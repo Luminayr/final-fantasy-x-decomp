@@ -55,32 +55,28 @@ extern char D_005753B0[];
 extern u8 D_00704012;
 extern R6Obj *D_0054D5E8[];
 
-typedef struct R6Hb {       /* DEBT(NAME): small work block, h + b */
-    u16 h0;
-    u8 b2;
-} R6Hb;
+
+/* The slot retains the key whose delta is subtracted at teardown. */
+typedef struct T6_VKeyF { int key; u8 pad4[0xC]; float d[3]; } T6_VKeyF;
+typedef struct T6_VKeyI { int key; u8 pad4[0xC]; int d[3]; } T6_VKeyI;
 
 typedef struct R6Fvec {
-    float x;
-    float y;
-    float z;
-    u8 pad[4];
-    int w10;
+    float x, y, z;
+    u8 padC[4];
+    T6_VKeyF *key;
 } R6Fvec;
 
 typedef struct R6Wvec {
-    int w0;
-    int w4;
-    int w8;
+    int x, y, z;
     u8 padC[4];
-    int w10;
+    T6_VKeyI *key;
 } R6Wvec;
 
 extern u8 D_006EA450[];
 
 void func_00297210(R6Obj *obj, int a);
 void func_002973B8(R6Obj *obj, int a);
-void func_0027F2E8(R6Hb *dst, DataRef **p);
+void func_0027F2E8(ParticleFrameCursor *dst, ShapeAnimation **p);
 
 typedef struct R6Wkw0w1C {
     int w0;
@@ -148,36 +144,6 @@ typedef struct R6HeapRef2 {
     void *p4;
 } R6HeapRef2;
 
-typedef struct R6VecSrc {
-    u8 pad0[0x10];
-    float f10;
-    float f14;
-    float f18;
-} R6VecSrc;
-
-typedef struct R6VecSrcI {
-    u8 pad0[0x10];
-    int w10;
-    int w14;
-    int w18;
-} R6VecSrcI;
-
-typedef struct R6VecSub {
-    float f0;
-    float f4;
-    float f8;
-    u8 padC[4];
-    R6VecSrc *p10;
-} R6VecSub;
-
-typedef struct R6VecSubI {
-    int w0;
-    int w4;
-    int w8;
-    u8 padC[4];
-    R6VecSrcI *p10;
-} R6VecSubI;
-
 typedef struct R6Dump {     /* record printed by func_00256EB8. DEBT(NAME): guessed */
     u16 h0;
     u8 pad2[2];
@@ -221,22 +187,6 @@ extern R6Ent8 D_006EA550[32];
 
 typedef struct R6W8 { u8 pad0[8]; int *p8; int hC; } R6W8;
 
-/* Request block built on the stack by the 0x28C310 family. DEBT(NAME): guessed */
-typedef struct R6Req5 {
-    void *self;
-    int w4;
-    void *tbl;
-    float fC;
-    void *sub;
-} R6Req5;
-typedef struct R6Req6 {
-    void *self;
-    int w4;
-    void *tbl;
-    float fC;
-    float f10;
-    void *sub;
-} R6Req6;
 typedef struct R6EmitA {    /* DEBT(NAME): object handed to func_0027FD60 */
     u8 pad0[0x10];
     u8 sub[0x20];
@@ -251,8 +201,6 @@ typedef struct R6EmitB {    /* DEBT(NAME): object handed to func_0027F960 */
     int w58;
 } R6EmitB;
 extern u8 D_006A3A70[];
-void func_0027FD60(void *req, int n);
-void func_0027F960(void *req, int n);
 
 
 

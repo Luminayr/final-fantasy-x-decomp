@@ -8,7 +8,7 @@
 #include "ffx/v0.h"
 
 int func_0012C2D0(Actor *a) {
-    return (func_0013C9C8(a, a->slotIdx)->info->flags & 0x1F) != 0;
+    return (func_0013C9C8(a, a->slotIdx)->rotation->flags & 0x1F) != 0;
 }
 
 int func_0012C300(Actor *a) {
@@ -31,7 +31,7 @@ int func_0012C320(Actor *a, void *op, ScriptCtx *ctx)
 float func_0014D7E0(void);
 
 s32 func_0012C3B0(Actor *a) {
-    float f = a->slotB[a->slotIdx].f2C;
+    float f = a->slotB[a->slotIdx].delta.yaw;
     s32 r = 0;
 
     if (f > 0.0f) {
@@ -58,7 +58,7 @@ int func_0012C488(Actor *a, void *op, ScriptCtx *ctx) {
     int p1 = AtelPopStackInteger(a, ctx);
     int p2 = AtelPopStackInteger(a, ctx);
     int flags = AtelPopStackInteger(a, ctx);
-    float ang = func_002D4338(slot->f20 - s->f34);
+    float ang = func_002D4338(slot->target.yaw - s->f34);
     float f;
     float t;
 
@@ -92,7 +92,7 @@ int func_0012C610(Actor *a, void *op, ScriptCtx *ctx) {
     int v1 = AtelPopStackInteger(a, ctx);
     int v2 = AtelPopStackInteger(a, ctx);
     int v3 = AtelPopStackInteger(a, ctx);
-    float diff = __builtin_fabsf(func_002D4338(s->f20 - st->f34));
+    float diff = __builtin_fabsf(func_002D4338(s->target.yaw - st->f34));
     float res;
 
     if (v3 & 2) {

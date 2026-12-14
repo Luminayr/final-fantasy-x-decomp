@@ -1,32 +1,25 @@
 /* tu_080 0x148f40-0x14b260: low; ~Atel (config/tu_map.tsv) */
-#define func_00149080 _hdr_func_00149080
-#define AtelGetGuideMapActorInfo _hdr_AtelGetGuideMapActorInfo
-#define func_001499A8 _hdr_func_001499A8
 #include "common.h"
 #include "ffx/q2.h"
 #include "ffx/r1.h"
 #include "ffx/s1.h"
 #include "ffx/u0.h"
 #include "ffx/actor_resources.h"
-#undef func_001499A8
-#undef AtelGetGuideMapActorInfo
-#undef func_00149080
 
-char *func_00139178(char *p, int kind, int i);
-void func_00148F40(char *p);
+void func_00148F40(ScrBlobQ *p);
 void func_001387F0(void);
 void func_00138800(int a, int b);
-int func_00138E90(char *p);
-int func_00138ED8(char *p, int i);
-int func_001390C8(char *p, int i);
-int func_00139120(char *p, int i);
+int func_00138E90(ScrBlobQ *p);
+int func_00138ED8(ScrBlobQ *p, int i);
+int func_001390C8(ScrBlobQ *p, int i);
+int func_00139120(ScrBlobQ *p, int i);
 int func_00145558(void);
 float func_0013B7B8(int id);
 int func_00139B30(int v);
 
 extern struct { int id; int flags; } D_0058E8F0[];
 
-void func_00148F40(char *p)
+void func_00148F40(ScrBlobQ *p)
 {
     int n = func_00138E90(p);
     int i;
@@ -56,7 +49,7 @@ void func_00148F40(char *p)
     }
 }
 
-int func_00149080(char *p, int *hdr, int sep_only, int idx, int flag)
+int func_00149080(ScrBlobQ *p, AtelSepHeader *hdr, int sep_only, int idx, int flag)
 {
     int ret = 0;
     int saved_idx = idx;
@@ -74,12 +67,12 @@ int func_00149080(char *p, int *hdr, int sep_only, int idx, int flag)
     if (hdr == 0) {
         return 0;
     }
-    q = hdr;
+    q = hdr->sizes;
     {
         int w0 = *q++;
 
         if ((w0 & 0xC0000000) != 0 && w0 >= 0) {
-            char *data = (char *)q + 0x1C;
+            char *data = (char *)q + (sizeof(*hdr) - sizeof(*q));
             int size = w0 & 0x3FFFFFFF;
 
             while (idx > 0) {
@@ -103,9 +96,9 @@ int func_00149080(char *p, int *hdr, int sep_only, int idx, int flag)
     return ret;
 }
 
-int AtelSndTransSepSPKDataGroup(int a, int b, int c)
+int AtelSndTransSepSPKDataGroup(ScrBlobQ *a, AtelSepHeader *b, int c)
 {
-    int r = func_00149080((char *)a, (int *)b, 1, c, 0);
+    int r = func_00149080(a, b, 1, c, 0);
 
     SndSyncTrans(1);
     return r;
@@ -148,15 +141,15 @@ int func_00149210(int id, int flags)
 }
 
 int AtelGetHyoukaMenuEnable(void) {
-    int old = AtelChangeCurrentCtrl(0);
-    int enable = (D_0058E3D8->flags >> 12) & 1;
+    EvGameState *old = AtelChangeCurrentCtrl(0);
+    int enable = (D_0058E3D8->flags.u >> 12) & 1;
 
     if (TkGetTGS() != 0) {
         enable = 0;
     }
     if (MsBattleCheck() != 0) {
         enable = 0;
-    } else if ((D_0058E3D8->flags & 0x87200403) != 3) {
+    } else if ((D_0058E3D8->flags.u & 0x87200403) != 3) {
         enable = 0;
     }
     if (func_002D6730() != 0 || func_0015A550() != 0) {
@@ -171,13 +164,13 @@ int AtelGetHyoukaMenuEnable(void) {
 
 void func_001493C8(int v)
 {
-    int old;
+    EvGameState *old;
     int on;
 
     if (ffx_debugmode) {
         old = AtelChangeCurrentCtrl(0);
         on = v != 0;
-        S1SYS()->flags = (S1SYS()->flags & ~0x200000) | (on << 21);
+        D_0058E3D8->flags.u = (D_0058E3D8->flags.u & ~0x200000) | (on << 21);
         AtelSetCurrentCtrl(old);
     }
 }
@@ -250,11 +243,11 @@ void func_001495A8(int id, float *px, float *py, float *pz)
 }
 
 float func_00149678(void) {
-    int old = AtelChangeCurrentCtrl(0);
+    EvGameState *old = AtelChangeCurrentCtrl(0);
     float v;
 
-    if ((D_0058E3D8->flags & 1) && D_0058E3D8->p48 != 0) {
-        v = func_00138FC8(D_0058E3D8->p48);
+    if ((D_0058E3D8->flags.u & 1) && D_0058E3D8->script != 0) {
+        v = func_00138FC8(D_0058E3D8->script);
     } else {
         v = 0.0f;
     }
@@ -263,11 +256,11 @@ float func_00149678(void) {
 }
 
 float func_001496F0(int i) {
-    int old = AtelChangeCurrentCtrl(0);
+    EvGameState *old = AtelChangeCurrentCtrl(0);
     float v;
 
-    if ((D_0058E3D8->flags & 1) && D_0058E3D8->p48 != 0) {
-        v = func_00138FF0(D_0058E3D8->p48, i);
+    if ((D_0058E3D8->flags.u & 1) && D_0058E3D8->script != 0) {
+        v = func_00138FF0(D_0058E3D8->script, i);
     } else {
         v = 0.0f;
     }
@@ -276,14 +269,14 @@ float func_001496F0(int i) {
 }
 
 s32 func_00149770(void) {
-    s32 temp_17;
+    EvGameState *temp_17;
     s32 var_16;
-    s8 *temp_4;
+    ScrBlobQ *temp_4;
 
     temp_17 = AtelChangeCurrentCtrl(0);
-    if (D_0058E3D8->flags & 1) {
+    if (D_0058E3D8->flags.u & 1) {
         var_16 = 0;
-        temp_4 = D_0058E3D8->p48;
+        temp_4 = D_0058E3D8->script;
         if (temp_4 != 0) {
             var_16 = func_00139080(temp_4);
         }
@@ -299,40 +292,31 @@ int func_001497E0(void)
     return func_00149770();
 }
 
-typedef struct GuideMapActorInfo {
-    int id;
-    int flags;
-    float x;
-    float y;
-    float z;
-    float dir;
-} GuideMapActorInfo;
-
 int AtelGetGuideMapActorInfo(int idx, GuideMapActorInfo *out)
 {
     int res = 0;
-    int old = AtelChangeCurrentCtrl(0);
+    EvGameState *old = AtelChangeCurrentCtrl(0);
 
-    if ((D_0058E3D8->flags & 1) && D_0058E3D8->p48 != 0 && out != 0) {
-        if (idx < func_00139080(D_0058E3D8->p48)) {
-            int id = func_001390C8(D_0058E3D8->p48, idx);
-            int flags = func_00139120(D_0058E3D8->p48, idx);
+    if ((D_0058E3D8->flags.u & 1) && D_0058E3D8->script != 0 && out != 0) {
+        if (idx < func_00139080(D_0058E3D8->script)) {
+            int id = func_001390C8(D_0058E3D8->script, idx);
+            int flags = func_00139120(D_0058E3D8->script, idx);
             Actor *a = AtelGetBasicWork(id);
-            int wBC;
+            int overrideFlags;
 
-            res = (*(u32 *)&a->flags34 >> 27) & 1;
+            res = (a->flags34.u >> 27) & 1;
             out->id = id;
-            wBC = *(int *)((u8 *)a + 0xBC);
-            if (wBC < 0) {
-                flags = wBC & 0x7FFFFFFF;
+            overrideFlags = (s32)a->wBC;
+            if (overrideFlags < 0) {
+                flags = overrideFlags & 0x7FFFFFFF;
             }
-            if (D_0058E3D8->flags & 0x800000) {
+            if (D_0058E3D8->flags.u & 0x800000) {
                 if (id == func_00145558()) {
                     flags |= 0x800;
                 }
             }
             out->flags = flags;
-            func_001495A8(*(u16 *)((u8 *)a + 0x2E), &out->x, &out->y, &out->z);
+            func_001495A8(a->id, &out->x, &out->y, &out->z);
             switch (a->hdr->type) {
             case 2:
             case 3:
@@ -341,7 +325,7 @@ int AtelGetGuideMapActorInfo(int idx, GuideMapActorInfo *out)
                 out->dir = 0.0f;
                 break;
             default:
-                out->dir = func_0013B7B8(*(u16 *)((u8 *)a + 0x2E));
+                out->dir = func_0013B7B8(a->id);
                 break;
             }
         } else {
@@ -365,12 +349,12 @@ int func_001499A8(int idx, GuideMapActorInfo *out)
 int func_001499C8(int v)
 {
     int on = v != 0;
-    int old = AtelChangeCurrentCtrl(0);
-    S1Sys *s = S1SYS();
-    u32 w = s->flags;
+    EvGameState *old = AtelChangeCurrentCtrl(0);
+    EvGameState *s = D_0058E3D8;
+    u32 w = s->flags.u;
     int prev;
 
-    s->flags = (w & ~0x20000000) | (on << 29);
+    s->flags.u = (w & ~0x20000000) | (on << 29);
     prev = (w >> 29) & 1;
     AtelSetCurrentCtrl(old);
     return prev;
@@ -379,12 +363,12 @@ int func_001499C8(int v)
 int func_00149A30(int v)
 {
     int on = v != 0;
-    int old = AtelChangeCurrentCtrl(0);
-    S1Sys *s = S1SYS();
-    u32 w = s->flags;
+    EvGameState *old = AtelChangeCurrentCtrl(0);
+    EvGameState *s = D_0058E3D8;
+    u32 w = s->flags.u;
     int prev;
 
-    s->flags = (w & ~0x40000000) | (on << 30);
+    s->flags.u = (w & ~0x40000000) | (on << 30);
     prev = (w >> 30) & 1;
     AtelSetCurrentCtrl(old);
     return prev;
@@ -393,123 +377,44 @@ int func_00149A30(int v)
 int func_00149A98(int v)
 {
     int on = v != 0;
-    int old = AtelChangeCurrentCtrl(0);
-    S1Sys *s = S1SYS();
-    u32 w = s->flags;
+    EvGameState *old = AtelChangeCurrentCtrl(0);
+    EvGameState *s = D_0058E3D8;
+    u32 w = s->flags.u;
     int prev;
 
-    s->flags = (w & ~0x8000000) | (on << 27);
+    s->flags.u = (w & ~0x8000000) | (on << 27);
     prev = (w >> 27) & 1;
     AtelSetCurrentCtrl(old);
     return prev;
 }
 
 void SndSetFootSep(s32 a, s32 b, s32 c, s32 d);
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void AtelEventRegistFootInfo(void *p) {
-    s32 *temp_2;
-    s32 *temp_2_2;
-    s32 *temp_2_3;
-    s32 *temp_2_4;
-    register s32 temp_20 __asm__("$20");
-    s32 temp_20_3;
-    s32 temp_20_4;
-    s32 var_16;
-    s32 var_16_3;
-    s32 var_16_4;
-    s32 var_18;
-    s32 var_18_2;
-    s32 var_18_3;
-    s32 var_18_4;
-    s32 var_19;
-    s32 var_19_2;
-    s32 var_19_3;
-    s32 var_19_4;
-    register void * var_17 __asm__("$17");
-    void *var_17_2;
-    void *var_17_3;
-    void *var_17_4;
+/* The two alternating banks share channel 4, set only from the first row. */
+static inline void registerFootBank(ScrBlobQ *p, int kind, int ch0, int ch1, int ch2, int ch3) {
+    int slot, i;
 
-    var_18 = 0;
-    do {
-        temp_2 = (s32 *)func_00139178(p, 0, var_18);
-        var_17 = ((s32 *)((u8 *)temp_2 + (4)));
-        if ((temp_2 != 0) && (temp_20 = *temp_2, var_16 = 0, (temp_20 > 0))) {
-            var_19 = var_18 + 1;
-            do {
-                SndSetFootSep(0, var_18, var_16, *(s32 *)((u8 *)var_17 + 0));
-                SndSetFootSep(1, var_18, var_16, *(s32 *)((u8 *)var_17 + 4));
-                if (var_16 == 0) {
-                    SndSetFootSep(4, var_18, 0, *(s32 *)((u8 *)var_17 + 8));
+    for (slot = 0; slot < 16; slot++) {
+        AtelFootTable *table = func_00139178(p, kind, slot);
+        if (table) {
+            AtelFootRow *row = table->rows;
+            int count = table->count;
+            for (i = 0; i < count; i++, row++) {
+                SndSetFootSep(ch0, slot, i, row->sound[0]);
+                SndSetFootSep(ch1, slot, i, row->sound[1]);
+                if (ch2 != 4 || i == 0) {
+                    SndSetFootSep(ch2, slot, i, row->sound[2]);
                 }
-                SndSetFootSep(5, var_18, var_16, *(s32 *)((u8 *)var_17 + 0xC));
-                var_16 += 1;
-                var_17 += 0x10;
-            } while (var_16 < temp_20);
-        } else {
-            var_19 = var_18 + 1;
+                SndSetFootSep(ch3, slot, i, row->sound[3]);
+            }
         }
-        var_18 = var_19;
-    } while (var_18 < 0x10);
-    var_18_2 = 0;
-    do {
-        temp_2_2 = (s32 *)func_00139178(p, 1, var_18_2);
-        var_17_2 = ((s32 *)((u8 *)temp_2_2 + (4)));
-        if ((temp_2_2 != 0) && (temp_20 = *temp_2_2, var_16 = 0, (temp_20 > 0))) {
-            var_19_2 = var_18_2 + 1;
-            do {
-                SndSetFootSep(2, var_18_2, var_16, *(s32 *)((u8 *)var_17_2 + 0));
-                SndSetFootSep(3, var_18_2, var_16, *(s32 *)((u8 *)var_17_2 + 4));
-                SndSetFootSep(6, var_18_2, var_16, *(s32 *)((u8 *)var_17_2 + 8));
-                SndSetFootSep(7, var_18_2, var_16, *(s32 *)((u8 *)var_17_2 + 0xC));
-                var_16 += 1;
-                var_17_2 += 0x10;
-            } while (var_16 < temp_20);
-        } else {
-            var_19_2 = var_18_2 + 1;
-        }
-        var_18_2 = var_19_2;
-    } while (var_18_2 < 0x10);
-    var_18_3 = 0;
-    do {
-        temp_2_3 = (s32 *)func_00139178(p, 2, var_18_3);
-        var_17_3 = ((s32 *)((u8 *)temp_2_3 + (4)));
-        if ((temp_2_3 != 0) && (temp_20_3 = *temp_2_3, var_16_3 = 0, (temp_20_3 > 0))) {
-            var_19_3 = var_18_3 + 1;
-            do {
-                SndSetFootSep(8, var_18_3, var_16_3, *(s32 *)((u8 *)var_17_3 + 0));
-                SndSetFootSep(9, var_18_3, var_16_3, *(s32 *)((u8 *)var_17_3 + 4));
-                if (var_16_3 == 0) {
-                    SndSetFootSep(4, var_18_3, 0, *(s32 *)((u8 *)var_17_3 + 8));
-                }
-                SndSetFootSep(0xD, var_18_3, var_16_3, *(s32 *)((u8 *)var_17_3 + 0xC));
-                var_16_3 += 1;
-                var_17_3 += 0x10;
-            } while (var_16_3 < temp_20_3);
-        } else {
-            var_19_3 = var_18_3 + 1;
-        }
-        var_18_3 = var_19_3;
-    } while (var_18_3 < 0x10);
-    var_18_4 = 0;
-    do {
-        temp_2_4 = (s32 *)func_00139178(p, 3, var_18_4);
-        var_17_4 = ((s32 *)((u8 *)temp_2_4 + (4)));
-        if ((temp_2_4 != 0) && (temp_20_4 = *temp_2_4, var_16_4 = 0, (temp_20_4 > 0))) {
-            var_19_4 = var_18_4 + 1;
-            do {
-                SndSetFootSep(0xA, var_18_4, var_16_4, *(s32 *)((u8 *)var_17_4 + 0));
-                SndSetFootSep(0xB, var_18_4, var_16_4, *(s32 *)((u8 *)var_17_4 + 4));
-                SndSetFootSep(0xE, var_18_4, var_16_4, *(s32 *)((u8 *)var_17_4 + 8));
-                SndSetFootSep(0xF, var_18_4, var_16_4, *(s32 *)((u8 *)var_17_4 + 0xC));
-                var_16_4 += 1;
-                var_17_4 += 0x10;
-            } while (var_16_4 < temp_20_4);
-        } else {
-            var_19_4 = var_18_4 + 1;
-        }
-        var_18_4 = var_19_4;
-    } while (var_18_4 < 0x10);
+    }
+}
+
+void AtelEventRegistFootInfo(ScrBlobQ *p) {
+    registerFootBank(p, 0, 0, 1, 4, 5);
+    registerFootBank(p, 1, 2, 3, 6, 7);
+    registerFootBank(p, 2, 8, 9, 4, 13);
+    registerFootBank(p, 3, 10, 11, 14, 15);
 }
 
 /* DEBT(TYPE): this caller passes the id unmasked, the shared prototypes take u16 */
@@ -536,7 +441,7 @@ void func_00149E00(int on)
     }
 }
 
-void func_00149E88(char *p, int on)
+void func_00149E88(ScrBlobQ *p, int on)
 {
     int i = 0;
     int n = func_00138E90(p);
@@ -548,7 +453,7 @@ void func_00149E88(char *p, int on)
         if (flags & 2) {
             int play = 0;
 
-            if ((D_0058E3D8->flags & 0x80000) && (u32)SYS()->w1F4 >= 4) {
+            if ((D_0058E3D8->flags.u & 0x80000) && (u32)D_0058E3D8->w1F4 >= 4) {
                 if (flags & 0x100) {
                     play = on ? play : 1;
                 }
@@ -585,8 +490,8 @@ void func_0014A000(int v)
 
     if (v != r->x28) {
         r->x28 = v;
-        if (S1SYS()->p48) {
-            func_00149E88(S1SYS()->p48, v);
+        if (D_0058E3D8->script) {
+            func_00149E88(D_0058E3D8->script, v);
         }
         func_00149E00(v);
     }
@@ -594,10 +499,10 @@ void func_0014A000(int v)
 
 void AtelExecEventSound(void)
 {
-    ActorInitTable *table;
-    ActorInitRecord *record;
+    AtelSoundTable *table;
+    AtelSoundRecord *record;
     s32 context;
-    s32 table1;
+    EvGameState *table1;
     s32 i;
     s32 mode;
     u32 flagsAfter;
@@ -605,25 +510,23 @@ void AtelExecEventSound(void)
 
     table1 = AtelChangeCurrentCtrl(0);
     func_00135F50();
-    flags = D_0058E3D8->flags;
-    if ((flags & 1) && (D_0058E3D8->p48 != 0))
+    flags = D_0058E3D8->flags.u;
+    if ((flags & 1) && (D_0058E3D8->script != 0))
     {
         if (((flags & 0x03000008) == 8) && (MsBattleCheck() == 0))
         {
-            /* DEBT(CAST): resource bytes contain a count and typed trailing records. */
-            table = (ActorInitTable *)func_00139228(D_0058E3D8->p48);
-            context = SYS()->w1F4;
+            table = func_00139228(D_0058E3D8->script);
+            context = D_0058E3D8->w1F4;
             if (table != 0)
             {
                 for (i = 0; i < table->count; i++)
                 {
                     record = &table->records[i];
-                    record->payload.self = record;
-                    /* DEBT(CAST): initializer API takes an integer payload address. */
-                    func_00135F60((s32)&record->payload, 0, context);
+                    record->work.param = &record->params;
+                    func_00135F60(&record->work, 0, context);
                 }
             }
-            flagsAfter = D_0058E3D8->flags;
+            flagsAfter = D_0058E3D8->flags.u;
             if (flagsAfter & 0x40000)
             {
                 mode = (flagsAfter >> 0x11) & 1;
@@ -861,39 +764,39 @@ void func_0014A650(Actor *a, int id, float x, float y, float z)
     }
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
+/* DEBT(CAST): advance the base by one binding so the load retains the actor field displacement. */
 void func_0014A730(Actor *a, s32 v) {
-    Actor *var_16;
-    s32 var_17;
-    register s32 mask __asm__("$18");
+    Actor *cursor;
+    s32 remaining;
+    register s32 mask __asm__("$18"); /* DEBT(REG): retain the particle ID mask in s2 across cleanup calls */
 
     if (a->hdr->type == 1) {
-        var_16 = a;
+        cursor = a;
         if (v == 0) {
             mask = 0xFFFF7FFF;
-            __asm__ volatile("" : "+r"(mask));
-            var_17 = 3;
+            __asm__ volatile("" : "+r"(mask)); /* DEBT(ORDER): finish the mask before loading the countdown */
+            remaining = 3;
             do {
-                if ((*(u16 *)((u8 *)(var_16) + (0xB18))) & mask) {
-                    (*(u16 *)((u8 *)(var_16) + (0xB18))) = 0U;
+                if (cursor->fp[0].id & mask) {
+                    cursor->fp[0].id = 0U;
                     func_00269DA8(v);
                 }
-                var_17 -= 1;
-                var_16 = (Actor *)((u8 *)var_16 + (0x10));
-            } while (var_17 >= 0);
+                remaining -= 1;
+                cursor = (Actor *)((u8 *)cursor + sizeof(*cursor->fp));
+            } while (remaining >= 0);
             return;
         }
         mask = 0xFFFF7FFF;
-        __asm__ volatile("" : "+r"(mask));
-        var_17 = 3;
+        __asm__ volatile("" : "+r"(mask)); /* DEBT(ORDER): finish the mask before loading the countdown */
+        remaining = 3;
         do {
-            if (((*(u16 *)((u8 *)(var_16) + (0xB18))) & mask) == v) {
-                (*(u16 *)((u8 *)(var_16) + (0xB18))) = 0U;
+            if ((cursor->fp[0].id & mask) == v) {
+                cursor->fp[0].id = 0U;
                 func_00269DA8(v);
             }
-            var_17 -= 1;
-            var_16 = (Actor *)((u8 *)var_16 + (0x10));
-        } while (var_17 >= 0);
+            remaining -= 1;
+            cursor = (Actor *)((u8 *)cursor + sizeof(*cursor->fp));
+        } while (remaining >= 0);
     }
 }
 
@@ -987,9 +890,9 @@ int func_0014AA50(int bit)
     return (D_0058E420 >> bit) & 1;
 }
 
-void AtelEventLoadMusic(char *unused)
+void AtelEventLoadMusic(ScrBlobQ *script)
 {
-    int n = func_00138DF0();
+    int n = func_00138DF0(script);
 
     if (n < 0) {
         n &= 0xFFFF;
@@ -1000,9 +903,9 @@ void AtelEventLoadMusic(char *unused)
     }
 }
 
-void AtelEventPlayMusic(char *unused)
+void AtelEventPlayMusic(ScrBlobQ *script)
 {
-    int v = func_00138DF0();
+    int v = func_00138DF0(script);
 
     if (v < 0) {
         int fade = ((u32)v >> 16) & 0x7FFF;
@@ -1262,7 +1165,7 @@ void func_0014B0B0(Actor *actor, s32 index)
 
     /* DEBT(ORDER): calculate the slot displacement before resolving its base. */
     offset = index * sizeof(Chr *);
-    base = actor->chrAF4;
+    base = actor->attachments.parts.characters;
     /* DEBT(CAST): byte displacement; indexing base[index] schedules the address add differently. */
     entry = (Chr **)((u8 *)base + offset);
     chr = *entry;

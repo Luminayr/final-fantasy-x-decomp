@@ -147,7 +147,7 @@ int func_00137F88(Actor *a, void *op, ScriptCtx *ctx) {
 int func_00138020(Actor *a, void *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
 
-    return AtelGetRealVarAdrs(a, v);
+    return (int)AtelGetRealVarAdrs(a, v);
 }
 
 int func_00138058(Actor *a, void *op, ScriptCtx *ctx) {

@@ -524,10 +524,10 @@ int MsMessageCueProcess(void) {
 }
 
 int MsSystemMessageOpen(int a) {
-    int p = D_003172F0.h32[0].w14;
+    V3TxtOfs *p = D_003172F0.h32[0].messages;
     D_003172F0.f1980 = a;
     if (p != 0 && func_001BD320() != 0) {
-        TODrawAMES_CENTERMES(7, p + *(u16 *)(p + (a * 2 + MsGetSaveConfigHiragana()) * 4)); /* DEBT(CAST): pointer/offset table kept as int */
+        TODrawAMES_CENTERMES(7, (u8 *)p + p[a * 2 + MsGetSaveConfigHiragana()].ofs);
     }
     return 0;
 }

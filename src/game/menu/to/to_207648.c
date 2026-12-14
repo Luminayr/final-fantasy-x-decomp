@@ -143,7 +143,7 @@ void func_00207AA0(int id)
     }
 }
 
-s32 TOFuncPadMessageSelect(int id)
+void TOFuncPadMessageSelect(int id)
 {
     int previous = D_00669AE0[id]->b2;
     if (D_003238D0.h14 & 0x40) {

@@ -10,16 +10,16 @@
 #include "ffx/v6.h"
 #include "ffx/g4.h"
 
-void func_0027ED88(int a, R6Wvec *w) {
-    w->w0 = a;
-    w->w8 = 0;
-    w->w4 = 0;
+void func_0027ED88(U4WrapKey *key, U4WrapPos *w) {
+    w->key = key;
+    w->y = 0;
+    w->x = 0;
 }
 
-void func_0027ED98(char *base, ScriptCtx *ctx) {
-    Wkw0w4w8 *w = SLOT_WORK(Wkw0w4w8, base, ctx, 1);
+void func_0027ED98(ScriptWork *base, T6_PrEnt *ctx) {
+    U4WrapPos *w = SLOT_WORK(U4WrapPos, base, ctx, 1);
 
-    w->w0 = 0;
+    w->key = 0;
 }
 
 void func_0027EDB0(void) {
@@ -28,18 +28,18 @@ void func_0027EDB0(void) {
 void func_0027EDB8(void) {
 }
 
-void func_0027EDC0(char *base, U4WrapKey *k, ScriptCtx *ctx)
+void func_0027EDC0(ScriptWork *base, U4WrapKey *k, T6_PrEnt *ctx)
 {
-    R6Wvec *w = SLOT_WORK(R6Wvec, base, ctx, 1);
+    U4WrapPos *w = SLOT_WORK(U4WrapPos, base, ctx, 1);
 
-    if (w->w0 == 0) {
-        func_0027ED88((int)k, w);
+    if (w->key == 0) {
+        func_0027ED88(k, w);
     }
     func_0027EE38(base, k, ctx);
     func_0027EED0(base, k, ctx);
 }
 
-void func_0027EE38(char *base, U4WrapKey *k, ScriptCtx *ctx)
+void func_0027EE38(ScriptWork *base, U4WrapKey *k, T6_PrEnt *ctx)
 {
     U4WrapPos *p = SLOT_WORK(U4WrapPos, base, ctx, 1);
     u32 w;
@@ -80,33 +80,34 @@ extern void prcPacketDataClose(PrcPacket27EED0 *);
 extern void rcCalcTex0Prm(int w, int h, int *tw, int *th, int *tbw);
 extern void func_002B2E50(void *fn, void *arg, int a, int b);
 
-void func_0027EED0(char *base, U4WrapKey *k_raw, ScriptCtx *ctx)
+void func_0027EED0(void *base, U4WrapKey *k, T6_PrEnt *ctx)
 {
     PrcPacket27EED0 pkt;
     union { u64 d; u32 w; u8 b[4]; } col; /* 8 bytes of frame */
     int tw;
     int th;
     int tbw;
-    u8 *k = (u8 *)k_raw;
     QW27EED0 *q;
     U4WrapPos *p;
     char *src;
 
     pkt.base = (QW27EED0 *)D_006A3BCC;
     q = pkt.ptr = pkt.base + 1;
-    src = base + (ctx->info->slot[0] + 0xA0);
-    base = (char *)SLOT_WORK(U4WrapPos, base, ctx, 1); /* the position work replaces base (same register) */
+    src = SLOT_WORK(char, base, ctx, 0);
+    /* Reuse the script pointer for the position slot to keep it live across rcCalcTex0Prm. */
+    base = SLOT_WORK(U4WrapPos, base, ctx, 1);
+    p = base;
     pkt.size = 0x7FFFFFFF;
     MMI_MUL_COLOR(&col, src, ppvMng_27EED0 + 0x70);
-    rcCalcTex0Prm(*(s32 *)(k + 0xC), *(s32 *)(k + 0x10), &tw, &th, &tbw);
+    rcCalcTex0Prm(k->w, k->h, &tw, &th, &tbw);
     q->d[0] = 0x1000000000000006ULL;
     q->d[1] = 0xE;
     q++;
-    q->d[0] = SCE_GS_SET_TEX0(*(u32 *)(k + 4), tbw, 0x13, tw, th, 1, 0, *(u32 *)(k + 8), 0, 0, 0, 1);
+    q->d[0] = SCE_GS_SET_TEX0(k->tbp0, tbw, 0x13, tw, th, 1, 0, k->cbp, 0, 0, 0, 1);
     q->d[1] = 6;
     q++;
-    q->w[0] = k[0x24];
-    q->w[1] = k[0x25];
+    q->w[0] = k->alpha;
+    q->w[1] = k->fix;
     q->d[1] = 0x42;
     q++;
     q->w[0] = col.w;
@@ -123,10 +124,10 @@ void func_0027EED0(char *base, U4WrapKey *k_raw, ScriptCtx *ctx)
     q->d[1] = 0x4E;
     q++;
     {
-        int x = ((U4WrapPos *)base)->x >> 4;
-        int y = ((U4WrapPos *)base)->y >> 4;
-        int w = *(s32 *)(k + 0x14);
-        int h = *(s32 *)(k + 0x18);
+        int x = p->x >> 4;
+        int y = p->y >> 4;
+        int w = k->drawWidth;
+        int h = k->drawHeight;
         int sx = 0x6FF8; /* DEBT(ORDER): a named local; the constant is materialised here, before the tag below */
 
     q->d[0] = 0x40AB400000000001ULL;

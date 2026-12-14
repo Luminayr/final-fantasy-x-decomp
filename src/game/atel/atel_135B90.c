@@ -5,12 +5,12 @@
 #include "ffx/u0.h"
 
 void func_00135B90(int i) {
-    CbEnt *e = D_0058CF48[i];
+    AtelCallbackEntry *e = D_0058CF48[i];
     int j;
 
     for (j = 15; j >= 0; j--) {
         e->fn = 0;
-        e->w4 = 0;
+        e->state = 0;
         e->name[0] = 0;
         e++;
     }
@@ -24,13 +24,13 @@ void func_00135BD0(void) {
     }
 }
 
-void AtelRegistCallbackQue2(int i, int (*fn)(int *arg), char *name) {
+void AtelRegistCallbackQue2(int i, AtelQueueCallback fn, char *name) {
     int n;
 
     for (n = 0; n < 15; n++) {
         if (D_0058CF48[i][n].fn == 0) {
             D_0058CF48[i][n].fn = fn;
-            D_0058CF48[i][n].w4 = 0;
+            D_0058CF48[i][n].state = 0;
             func_002F0C10(D_0058CF48[i][n].name, name, 7);
             D_0058CF48[i][n].name[7] = 0;
             D_0058CF48[i][n + 1].fn = 0;
@@ -39,34 +39,31 @@ void AtelRegistCallbackQue2(int i, int (*fn)(int *arg), char *name) {
     }
 }
 
-void func_00135C80(int i, int (*fn)(int *arg)) {
+void func_00135C80(int i, AtelQueueCallback fn) {
     AtelRegistCallbackQue2(i, fn, D_0056A510);
 }
 
-/* DEBT(FAKE) */
 s32 AtelExecCallbackQue(s32 i) {
-    CbEnt *dst = D_0058CF48[i];
+    AtelCallbackEntry *dst = D_0058CF48[i];
     int n;
-    CbEnt *p;
-    register s32 fn_val __asm__("$3");
+    register AtelQueueCallback head __asm__("$3"); /* DEBT(REG): test the next callback in v1 while v0 holds the queue address */
 
     if (dst->fn != 0) {
-        if (dst->fn(&D_0058CF48[i][0].w4) != 0) {
-            CbEnt *src = &D_0058CF48[i][1];
+        if (dst->fn(&D_0058CF48[i][0].state) != 0) {
+            AtelCallbackEntry *src = &D_0058CF48[i][1];
 
             for (n = 0; n < 0xF; n++) {
                 dst->fn = src->fn;
-                dst->w4 = src->w4;
+                dst->state = src->state;
                 func_002F072C(dst->name, src->name);
                 src++;
                 dst++;
             }
             D_0058CF48[i][0xF].fn = 0;
         }
-        p = D_0058CF48[i];
-        fn_val = (s32)p->fn;
-        __asm__("" : "+r"(fn_val));
-        return fn_val == 0;
+        head = D_0058CF48[i][0].fn;
+        __asm__("" : "+r"(head)); /* DEBT(ORDER): keep the head load separate from the boolean result */
+        return head == 0;
     }
     return 1;
 }
@@ -77,7 +74,7 @@ int AtelCheckCallbackQue(int i) {
 
 int func_00135D70(int i) {
     if (D_0058CF48[i][0].fn != 0) {
-        return D_0058CF48[i][0].w4;
+        return D_0058CF48[i][0].state;
     }
     return 0;
 }
@@ -89,31 +86,30 @@ char *func_00135DA0(int i) {
     return D_0056A518;
 }
 
-/* DEBT(FAKE) */
 s32 func_00135DD0(s32 arg0) {
-    CbEnt *var_4;
-    register s32 var_3 __asm__("$3");
-    s32 var_5;
+    AtelCallbackEntry *entry;
+    register s32 index __asm__("$3"); /* DEBT(REG): keep the queue bound check in v1 across entry loads */
+    s32 count;
 
-    var_5 = 0;
-    var_4 = D_0058CF48[arg0];
-    __asm__ volatile("" : "+r"(var_5));
-    if (var_4->fn != 0) {
-        var_3 = 0;
-        var_5 = 1;
+    count = 0;
+    entry = D_0058CF48[arg0];
+    __asm__ volatile("" : "+r"(count)); /* DEBT(ORDER): initialize the count before checking the head */
+    if (entry->fn != 0) {
+        index = 0;
+        count = 1;
         do {
-            var_3 += 1;
-            if (var_3 >= 0x10) {
+            index += 1;
+            if (index >= 0x10) {
                 break;
             }
-            var_4++;
-            if (var_4->fn == 0) {
+            entry++;
+            if (entry->fn == 0) {
                 break;
             }
-            var_5 += 1;
+            count += 1;
         } while (1);
     }
-    return var_5;
+    return count;
 }
 
 void func_00135E28(s32 a)

@@ -5,16 +5,21 @@
 #include "ffx/types.h"
 
 /* ======== 0x197xxx: helper object behind W3Owner.sub ======== */
-/* DEBT(NAME): member names are guesses from field usage only. */
 struct W3Sub {
-    int w00;
-    int w04;
-    int w08;
-    u8 pad0C[0x60];
+    struct S2Vt *borrowedModel;
+    struct GuideSrc *src;
+    struct S2Vt *model;  /* owned geometry generated from src */
+    u8 pad0C[4];
+    float matrix[16];
+    float center[4];
+    float extent, width, depth;
     float f6C;       /* saved/restored through D_0065FD30 */
+    u8 *walkBits; /* 64 by 64 map cells, one bit per cell */
+    int frame;
+    u8 pad78[8];
 };
 
-void *func_00197C90(struct W3Sub *sub);
+struct S2Vt *func_00197C90(struct W3Sub *sub);
 int func_00197CB8(void);
 int func_00197CC8(void);
 
@@ -70,23 +75,6 @@ extern u_long128 D_0065FE10;
 typedef union V2Vec4 { u_long128 q; float f[4]; } V2Vec4;
 extern V2Vec4 D_0065FE20;
 
-/* ======== 0x1986xx: parts of R2ObjA8 ======== */
-/* DEBT(NAME): guesses from use in func_00198690 */
-typedef struct V2PartData {
-    u8 pad00[8];
-    int off8;       /* offset of the vertex data from this header */
-    u8 pad0C[6];
-    s16 count;      /* 0x12 */
-} V2PartData;
-
-typedef struct V2Part {
-    u32 id;
-    void *p4;
-    void (*update)(struct V2Part *p);  /* 0x08 */
-    void (*draw)(struct V2Part *p);    /* 0x0C */
-    u8 pad10[4];
-    V2PartData *data;                  /* 0x14 */
-} V2Part;
 
 void rcfxParticleSetTime(struct R2Obj1A44 *o, float f);
 float func_00195688(void *p);
@@ -152,19 +140,6 @@ void func_00198888(W3Blk *b, int n);
 
 u8 *func_00193C80(W3Voice *v);
 
-/* GS TEX0 register (sceGsTex0 layout) */
-typedef struct V2Tex0 {
-    u64 tbp0 : 14; u64 tbw : 6; u64 psm : 6; u64 tw : 4; u64 th : 4; u64 tcc : 1; u64 tfx : 2;
-    u64 cbp : 14; u64 cpsm : 4; u64 csm : 1; u64 csa : 5; u64 cld : 3;
-} V2Tex0;
-
-void func_0019A610(void *o, V2Tex0 tex); /* (moved here from funcs.h: needs V2Tex0) */
-
-/* ======== 0x19AB50: model data reached through an entity slot (DEBT(NAME): guesses) ======== */
-typedef struct V2MdlEnt { u8 pad00[0xC]; int *offs; } V2MdlEnt; /* 0x10 */
-typedef struct V2MdlHdr { u8 pad00[0x28]; V2MdlEnt ent[1]; } V2MdlHdr;
-typedef struct V2Mdl { u8 pad00[8]; V2MdlHdr **hdr; } V2Mdl;
-
 void func_0019B4F8(V2Obj7C *o);
 void rcbgFPm173ProcJect(V2Obj7C *o);
 void rcbgFPm173ProcKonjyo(V2Obj7C *o);
@@ -182,7 +157,7 @@ void func_001A0C70(S2Obj1A *o);
 /* ======== 0x1A0Bxx ======== */
 void func_001A0B38(void *p);
 void rcefParInit(R2Obj1A14 *o);
-void rcefAnimeInit(Obj1A1740 *o);
+void rcefAnimeInit(RcefAnimation *o);
 void func_001A19F0(void *b);
 #endif
 
@@ -283,7 +258,9 @@ typedef struct V2State17AE {
 typedef struct V2Save17AE {
     u8 pad00[0x50];
     u8 v50[16], v60[16];
-    u8 pad70[16];
+    u8 *walkBits; /* 64 by 64 map cells, one bit per cell */
+    int frame;
+    u8 pad78[8];
     u16 h80, h82, h84, h86;
     int w88, w8C;
     u16 h90[4];

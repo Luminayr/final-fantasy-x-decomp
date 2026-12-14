@@ -1,5 +1,7 @@
 /* tu_298 0x270bb8-0x276e00: medium; pppYanagi (config/tu_map.tsv) */
+#include "ffx/model_draw.h"
 #include "common.h"
+#include "ffx/particle_sim.h"
 #include "vu0.h"
 #include "ffx/r6.h"
 #include "ffx/w8.h"
@@ -213,43 +215,43 @@ void prcPrintPacket(u64 *p, u64 *end)
     }
 }
 
-int func_002713C0(T6_PObj *o, T6_PKey *k, ScriptCtx *ctx)
+int func_002713C0(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx)
 {
     T6_PSysW *s = SLOT_WORK(T6_PSysW, o, ctx, 0);
 
-    s->parts = pppMemAlloc(D_006A3924, D_006A3924->sub, k->count * 0xA0);
+    s->parts = pppMemAlloc(D_006A3924, D_006A3924->sub, k->count * sizeof(*s->parts));
     if (s->parts == 0) {
         return 0;
     }
-    func_002EF0D0(s->parts, 0, k->count * 0xA0);
+    func_002EF0D0(s->parts, 0, k->count * sizeof(*s->parts));
     s->aux = pppMemAlloc(D_006A3924, D_006A3924->sub, 0xC);
     if (s->aux == 0) {
         return 0;
     }
-    s->rec = pppMemAlloc(D_006A3924, D_006A3924->sub, s->nrec * 8);
+    s->rec = pppMemAlloc(D_006A3924, D_006A3924->sub, s->nrec * sizeof(*s->rec));
     if (s->rec == 0) {
         return 0;
     }
-    func_002EF0D0(s->rec, 0, s->nrec * 8);
+    func_002EF0D0(s->rec, 0, s->nrec * sizeof(*s->rec));
     return 1;
 }
 
-void func_002714A0(T6_PObj *o, ScriptCtx *ctx)
+void func_002714A0(T6_PObj *o, T6_PrEnt *ctx)
 {
     T6_PLife *life = *o->life;
     T6_PSysW *s = SLOT_WORK(T6_PSysW, o, ctx, 0);
 
     func_002DD128(s);
-    s->w48 = 0;
+    s->delay = 0;
     s->parts = 0;
-    s->w4C = 0;
+    s->next = 0;
     s->aux = 0;
     s->nrec = (life->len2 - life->start2) / 4096 + 1;
     s->rec = 0;
     s->done = 0;
 }
 
-void func_00271528(T6_PObj *o, ScriptCtx *ctx)
+void func_00271528(T6_PObj *o, T6_PrEnt *ctx)
 {
     T6_PSysW *s = SLOT_WORK(T6_PSysW, o, ctx, 0);
 
@@ -267,7 +269,7 @@ void func_00271528(T6_PObj *o, ScriptCtx *ctx)
     }
 }
 
-void func_002715A8(T6_PObj *o, T6_PKey *k, ScriptCtx *ctx)
+void func_002715A8(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx)
 {
     T6_PLife *life = *o->life;
     T6_PSysW *s = SLOT_WORK(T6_PSysW, o, ctx, 0);
@@ -308,7 +310,7 @@ void func_002715A8(T6_PObj *o, T6_PKey *k, ScriptCtx *ctx)
         }
         s->done = 1;
     }
-    if (D_006A3BC4 == 0 && ppvMng->b1D == 0) {
+    if (D_006A3BC4 == 0 && ppvMng->stopMode == 0) {
         func_002718A0(o, k, ctx);
     }
     func_00271988(o, k, ctx, s);
@@ -324,115 +326,60 @@ void func_00271788(int *a)
 
 extern void op_rot_m_z(void *, void *, float);
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void func_00271790(void *arg0, void *arg1, void *arg2) {
-    u8 *s0 = (u8 *)arg0;
-    u8 *s1 = (u8 *)arg1;
-    register float f1 __asm__("$f1");
-    float f0;
-    register s32 z __asm__("$0");
-    void *a0;
-    void *a1;
-    register s32 a2 __asm__("$6");
-
-    *(s16 *)(s0 + 4) = 0;
-    *(s16 *)(s0 + 6) = 0;
-    *(s32 *)(s0 + 8) = 0;
-    *(s32 *)(s0 + 0) |= 1;
-    VU0_SQC2(0, 0, s0 + 0x10);
-
-    f1 = *(float *)(s1 + 0x40);
-    a0 = s0 + 0x20;
-    a1 = s1 + 0x50;
-    a2 = 0;
-    *(float *)(s0 + 0x20) = f1;
-    f0 = *(float *)(s1 + 0x44);
-    *(float *)(s0 + 0x24) = f0;
-    f1 = *(float *)(s1 + 0x48);
-    __asm__("" : "=r"(z) : "f"(f1), "r"(a0), "r"(a1), "r"(a2));
-    *(s32 *)(s0 + 0x2C) = z;
-    __asm__ volatile("" : "+f"(f1) : : "memory");
-    *(float *)(s0 + 0x28) = f1;
-    func_00270E40((float *)a0, (float *)a1, a2);
-
-    f1 = *(float *)(s1 + 0x70);
-    a0 = s0 + 0x30;
-    a1 = s1 + 0x80;
-    a2 = 0;
-    *(float *)(s0 + 0x30) = f1;
-    f0 = *(float *)(s1 + 0x74);
-    *(float *)(s0 + 0x34) = f0;
-    f1 = *(float *)(s1 + 0x78);
-    __asm__("" : "=r"(z) : "f"(f1), "r"(a0), "r"(a1), "r"(a2));
-    *(s32 *)(s0 + 0x3C) = z;
-    __asm__ volatile("" : "+f"(f1) : : "memory");
-    *(float *)(s0 + 0x38) = f1;
-    func_00270EE8((float *)a0, (float *)a1, a2);
-
-    f1 = *(float *)(s1 + 0x90);
-    a0 = s0 + 0x50;
-    *(float *)(s0 + 0x40) = f1;
-    f0 = *(float *)(s1 + 0x94);
-    *(float *)(s0 + 0x44) = f0;
-    f1 = *(float *)(s1 + 0x98);
-    __asm__("" : "=r"(z) : "f"(f1), "r"(a0));
-    *(s32 *)(s0 + 0x4C) = z;
-    __asm__ volatile("" : "+f"(f1) : : "memory");
-    *(float *)(s0 + 0x48) = f1;
-    VU0_SQC2(0, 0, a0);
-    func_00270E40((float *)a0, (float *)(s1 + 0xB0), 0);
-
-    func_002DD128(s0 + 0x60);
-    op_rot_m_z((void *)(s0 + 0x60), (void *)(s0 + 0x60), (*(float *)(s0 + 0x58) * 4096.0f) / 360.0f);
+void func_00271790(Particle *p, PtEmitter *k, T6_PSysW *s)
+{
+    p->time = 0;
+    p->frame = 0;
+    p->age = 0;
+    p->flags |= 1;
+    VU0_SQC2(0, 0, &p->position);
+    p->vel.x = k->velocity.x;
+    p->vel.y = k->velocity.y;
+    p->vel.z = k->velocity.z;
+    p->vel.w = 0.0f;
+    func_00270E40(&p->vel.x, k->velocityRange, 0);
+    p->scale.x = k->scale.x;
+    p->scale.y = k->scale.y;
+    p->scale.z = k->scale.z;
+    p->scale.w = 0.0f;
+    func_00270EE8(&p->scale.x, k->scaleRange, 0);
+    p->scaleStep.x = k->scaleStep.x;
+    p->scaleStep.y = k->scaleStep.y;
+    p->scaleStep.z = k->scaleStep.z;
+    p->scaleStep.w = 0.0f;
+    VU0_SQC2(0, 0, &p->rotation);
+    func_00270E40(&p->rotation.x, k->rotationRange, 0);
+    func_002DD128(p->transform);
+    op_rot_m_z(p->transform, p->transform, p->rotation.z * 4096.0f / 360.0f);
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void func_002718A0(T6_PObj *o, T6_PKey *k, ScriptCtx *ctx) {
-    u8 *arg0 = (u8 *)o;
-    u8 *arg1 = (u8 *)k;
-    u8 *arg2 = (u8 *)ctx;
-    u8 *s1;
-    u8 *s0;
-    s32 i;
-    s32 v0;
+void func_002718A0(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx)
+{
+    T6_PSysW *s = SLOT_WORK(T6_PSysW, o, ctx, 0);
+    int i;
+    int delay = s->delay;
 
-    s1 = arg0 + (**(s32 **)(arg2 + 0xC) + 0xA0);
-    v0 = *(s32 *)(s1 + 0x48);
-    if (v0 == 0) {
-        __asm__("" : "+r"(v0));
-        for (i = 0; i < *(u8 *)(arg1 + 0xC0); i++) {
-            s0 = *(u8 **)(s1 + 0x40) + *(s32 *)(s1 + 0x4C) * 0xA0;
-            func_00271790(s0, arg1, s1);
-            s0 += 0x10;
-            VU0_SQC2(0, 0, s0);
-            func_00270E40((float *)s0, (float *)(arg1 + 0x10), *(u8 *)(arg1 + 0x20));
-            *(u32 *)(s1 + 0x4C) += 1;
-            if (*(u32 *)(s1 + 0x4C) >= *(u32 *)(arg1 + 8)) {
-                *(u32 *)(s1 + 0x4C) = 0;
+    if (delay == 0) {
+        __asm__("" : "+r"(delay)); /* DEBT(ORDER): separate the zero delay test from the loop counter initialization */
+        for (i = 0; i < k->draw.burst; i++) {
+            Particle *p = &s->parts[s->next];
+            func_00271790(p, k, s);
+            VU0_SQC2(0, 0, &p->position);
+            func_00270E40(&p->position.x, k->spread, k->spreadMode);
+            if (++s->next >= (u32)k->count) {
+                s->next = 0;
             }
         }
-        v0 = *(u8 *)(arg1 + 0xC1);
+        delay = k->draw.interval;
     }
-    *(s32 *)(s1 + 0x48) = v0 - 1;
-    __asm__ volatile("" : : : "memory");
+    s->delay = delay - 1;
+    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): store the delay before restoring ra */
 }
 
-typedef struct {
-    /* 0x00 */ u16 unk00;
-    /* 0x02 */ u16 flags;
-    /* 0x04 */ u8 col[4];
-    /* 0x08 */ u64 unk08;
-    /* 0x10 */ void *mtx;
-    /* 0x14 */ u8 *pkt;
-    /* 0x18 */ u8 unk18;
-    /* 0x1C */ void *mtx2;
-    /* 0x20 */ u32 pad20[4];
-} Pkt271988;
 
-#define k ((u8 *)k_)
-void func_00271988(T6_PObj *o, T6_PKey *k_, ScriptCtx *ctx, T6_PSysW *s_)
+void func_00271988(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx, T6_PSysW *s)
 {
-    Pkt271988 pkt;
+    ShapeDrawWork shapeWork;
     float m30[4][4] __attribute__((aligned(16)));
     float m70[4][4] __attribute__((aligned(16)));
     float mB0[4][4] __attribute__((aligned(16)));
@@ -441,37 +388,36 @@ void func_00271988(T6_PObj *o, T6_PKey *k_, ScriptCtx *ctx, T6_PSysW *s_)
     float m170[4][4] __attribute__((aligned(16)));
     float m1B0[4][4] __attribute__((aligned(16)));
     float m1F0[4][4] __attribute__((aligned(16)));
-    u8 *s = (u8 *)s_;
-    u8 **entry;
+    ShapeAnimation **entry;
     u8 *shape;
-    u8 *data;
-    u8 *part;
+    ShapeAnimation *data;
+    Particle *part;
     float *w;
     s32 n;
     s32 i;
     float zero;
 
-    if (*(u32 *)(k + 4) == 0xFFFF) {
+    if (k->id == 0xFFFF) {
         return;
     }
-    entry = *(u8 ***)((u8 *)D_006A3924 + 0x24) + *(u32 *)(k + 4);
-    pkt.flags = 0;
-    if (k[0xC2] != 0) {
-        pkt.flags = 0x800;
+    entry = D_006A3924->tbl + k->id;
+    shapeWork.draw.flags = 0;
+    if (k->draw.flag800 != 0) {
+        shapeWork.draw.flags = 0x800;
     }
-    if (k[0xC3] != 0) {
-        pkt.flags |= 0x400;
+    if (k->draw.flag400 != 0) {
+        shapeWork.draw.flags |= 0x400;
     }
-    if (k[0xC4] != 0) {
-        pkt.mtx2 = m70;
+    if (k->draw.secondMatrix != 0) {
+        shapeWork.draw.secondMatrix = m70;
     } else {
-        pkt.mtx2 = 0;
+        shapeWork.draw.secondMatrix = 0;
     }
-    pkt.unk18 = 0;
+    shapeWork.draw.field18 = 0;
     data = *entry;
     zero = 0.0f;
-    pkt.unk08 = 0;
-    pkt.mtx = m30;
+    __builtin_memset(shapeWork.draw.params, 0, sizeof(shapeWork.draw.params));
+    shapeWork.draw.matrix = m30;
     func_002DD0C0(mF0, D_006A3970);
     mF0[3][2] = zero;
     mF0[3][1] = zero;
@@ -487,43 +433,42 @@ void func_00271988(T6_PObj *o, T6_PKey *k_, ScriptCtx *ctx, T6_PSysW *s_)
     func_002DCF48(m170, m170);
     func_002DCE38(mF0, m170, mF0);
     func_002DD128(m170);
-    if (*(float *)(k + 0xE0) != zero || *(float *)(k + 0xE4) != zero || *(float *)(k + 0xE8) != zero) {
-        m170[0][0] = *(float *)(k + 0xE0);
-        m170[1][1] = *(float *)(k + 0xE4);
-        m170[2][2] = *(float *)(k + 0xE8);
+    if (k->draw.local.scale.x != zero || k->draw.local.scale.y != zero || k->draw.local.scale.z != zero) {
+        m170[0][0] = k->draw.local.scale.x;
+        m170[1][1] = k->draw.local.scale.y;
+        m170[2][2] = k->draw.local.scale.z;
     } else {
         m170[2][2] = 1.0f;
         m170[1][1] = 1.0f;
         m170[0][0] = 1.0f;
     }
-    m170[3][0] = *(float *)(k + 0xD0);
-    m170[3][1] = *(float *)(k + 0xD4);
-    m170[3][2] = *(float *)(k + 0xD8);
+    m170[3][0] = k->draw.local.translation.x;
+    m170[3][1] = k->draw.local.translation.y;
+    m170[3][2] = k->draw.local.translation.z;
     func_002DD128(m130);
     VU0_MUL_MATRIX(m1B0, D_006A3A70, D_006A3970);
     VU0_MUL_MATRIX(m1F0, m1B0, D_006A3930);
-    part = *(u8 **)(s + 0x40);
-    w = (float *)((u8 *)o + (ctx->info->slot[2] + 0xA0));
-    n = *(s32 *)(k + 8);
-    for (i = 0; i < n; i++, part += 0xA0) {
-        if (*(u32 *)part & 1) {
-            /* DEBT(CAST): keys[h6].ofs of the shape header at +0x10; the integer sum keeps the index first */
-            shape = data + *(s16 *)(((*(u16 *)(part + 6) << 3) + (s32)data) + 0x10);
-            MMI_MUL_COLOR(pkt.col, *(u8 **)(s + 0x50) + (*(s32 *)(part + 8) << 3), (u8 *)ppvMng + 0x70);
+    part = s->parts;
+    w = SLOT_WORK(float, o, ctx, 2);
+    n = k->count;
+    for (i = 0; i < n; i++, part++) {
+        if (part->flags & 1) {
+            shape = (u8 *)data + (part->frame + data->frames)->offset;
+            MMI_MUL_COLOR(shapeWork.draw.color.channel, &s->rec[part->age], ppvMng->scale);
             func_002DD128(mB0);
-            mB0[0][0] = *(float *)(part + 0x30);
-            mB0[1][1] = *(float *)(part + 0x34);
-            mB0[2][2] = *(float *)(part + 0x38);
-            VU0_MUL_MATRIX(mB0, part + 0x60, mB0);
-            m130[3][0] = *(float *)(part + 0x10) + w[0];
-            m130[3][1] = *(float *)(part + 0x14) + w[1];
-            m130[3][2] = *(float *)(part + 0x18) + w[2];
+            mB0[0][0] = part->scale.x;
+            mB0[1][1] = part->scale.y;
+            mB0[2][2] = part->scale.z;
+            VU0_MUL_MATRIX(mB0, part->transform, mB0);
+            m130[3][0] = part->position.x + w[0];
+            m130[3][1] = part->position.y + w[1];
+            m130[3][2] = part->position.z + w[2];
             VU0_MUL_MATRIX(m30, mF0, mB0);
             VU0_MUL_MATRIX(m30, m130, m30);
             VU0_MUL_MATRIX(m30, m1F0, m30);
-            if (k[0xC4] != 0) {
+            if (k->draw.secondMatrix != 0) {
                 VU0_MUL_MATRIX(m70, mF0, mB0);
-                switch (k[0xF0]) {
+                switch (k->draw.local.mode) {
                 case 0:
                     VU0_MUL_MATRIX(m70, m170, m70);
                     VU0_MUL_MATRIX(m70, m130, m70);
@@ -544,19 +489,18 @@ void func_00271988(T6_PObj *o, T6_PKey *k_, ScriptCtx *ctx, T6_PSysW *s_)
                     break;
                 }
             }
-            pkt.pkt = D_006A3BCC;
-            D_006A3BCC = (u8 *)func_002CD590(shape, &pkt);
+            shapeWork.draw.packet = D_006A3BCC;
+            D_006A3BCC = func_002CD590(shape, &shapeWork.draw);
         }
     }
 }
-#undef k
 
 
 void func_002725B8(PtEmitter *e, PtOwner *o)
 {
-    PtAnim *anim = D_006A3924->tbl[e->id];
+    ShapeAnimation *anim = D_006A3924->tbl[e->id];
     Particle *p = o->parts;
-    PtKey *k;
+    ShapeFrame *k;
     int i;
     u16 f;
     int n = e->count;
@@ -564,25 +508,25 @@ void func_002725B8(PtEmitter *e, PtOwner *o)
     for (i = 0; i < n; i++, p++) {
         if (p->flags & 1) {
             p->age++;
-            k = &anim->keys[p->frame];
+            k = &anim->frames[p->frame];
             if (p->age >= o->nrec) {
                 p->flags &= ~1;
             }
-            p->vel.x += e->vel.x;
-            p->vel.y += e->vel.y;
-            p->vel.z += e->vel.z;
-            func_002DD020(&p->v10, &p->v10, &p->vel);
-            p->acc.x += e->acc.x;
-            p->acc.y += e->acc.y;
-            p->acc.z += e->acc.z;
-            p->pos.x += p->acc.x;
-            p->pos.y += p->acc.y;
-            p->pos.z += p->acc.z;
+            p->vel.x += e->acceleration.x;
+            p->vel.y += e->acceleration.y;
+            p->vel.z += e->acceleration.z;
+            func_002DD020(&p->position, &p->position, &p->vel);
+            p->scaleStep.x += e->scaleAccel.x;
+            p->scaleStep.y += e->scaleAccel.y;
+            p->scaleStep.z += e->scaleAccel.z;
+            p->scale.x += p->scaleStep.x;
+            p->scale.y += p->scaleStep.y;
+            p->scale.z += p->scaleStep.z;
             p->time += e->speed.h;
-            if (p->time >= k->dur) {
-                p->time -= k->dur;
+            if (p->time >= k->duration) {
+                p->time -= k->duration;
                 f = p->frame;
-                if (++p->frame >= anim->frames) {
+                if (++p->frame >= anim->packetCount) {
                     if (k->flags & 0x80) {
                         p->frame = 0;
                     } else {
@@ -619,8 +563,8 @@ typedef struct {
 int func_00272780(u8 *arg0, YanagiWork272780 *arg1)
 {
     volatile u8 pad[0x20];
-    u8 *s2;
-    void *s1;
+    T6_LtShape *shape;
+    W3ImgPair *anim;
     void *p;
     int i;
     u8 *src;
@@ -631,7 +575,7 @@ int func_00272780(u8 *arg0, YanagiWork272780 *arg1)
     u8 b51;
 
     (void)pad;
-    s2 = (u8 *)D_006A3924->res[*(s32 *)(arg0 + 4)].shape;
+    shape = D_006A3924->res[*(s32 *)(arg0 + 4)].shape;
     f0 = 0.0f;
     arg1->f48 = f0;
     arg1->f44 = f0;
@@ -649,10 +593,10 @@ int func_00272780(u8 *arg0, YanagiWork272780 *arg1)
     arg1->b76 = 0;
     arg1->b74 = b51;
     arg1->b75 = 0;
-    s1 = (void *)func_0019CFE0(*(u8 *)(arg0 + 0x50));
-    if (s1 != 0) {
-        func_0019D030(s1, *(unsigned long *)(s2 + *(s32 *)(s2 + 4) + 8));
-        arg1->b76 = arg1->b75 = func_0019D010(s1);
+    anim = func_0019CFE0(*(u8 *)(arg0 + 0x50));
+    if (anim != 0) {
+        func_0019D030(anim, T6_GetShapeTexture(shape)->tex0);
+        arg1->b76 = arg1->b75 = func_0019D010(anim);
     }
     if (*(float *)(arg0 + 0x20) == f0 && *(float *)(arg0 + 0x24) == f0 && *(float *)(arg0 + 0x28) == f0) {
         arg1->b77 = 0;
@@ -660,19 +604,19 @@ int func_00272780(u8 *arg0, YanagiWork272780 *arg1)
         arg1->b77 = 1;
     }
     if (arg1->b77 != 0) {
-        p = pppMemAlloc(D_006A3924, D_006A3924->sub, *(s16 *)(s2 + 0x12) * 6);
+        p = pppMemAlloc(D_006A3924, D_006A3924->sub, shape->n * 6);
         arg1->p68 = p;
         if (p == 0) {
             return 0;
         }
-        p = pppMemAlloc(D_006A3924, D_006A3924->sub, *(s16 *)(s2 + 0x12));
+        p = pppMemAlloc(D_006A3924, D_006A3924->sub, shape->n);
         arg1->p6C = p;
         if (p == 0) {
             return 0;
         }
-        func_002EF0D0(p, 1, *(s16 *)(s2 + 0x12));
-        src = s2 + *(s32 *)(s2 + 8);
-        for (i = 0; i < *(s16 *)(s2 + 0x12); i++) {
+        func_002EF0D0(p, 1, shape->n);
+        src = (u8 *)shape + shape->ofs;
+        for (i = 0; i < shape->n; i++) {
             s = (u16 *)((int)(i * 6) + (int)src);
             d = (u16 *)((int)(i * 6) + (int)arg1->p68);
             d[0] = s[0];
@@ -684,20 +628,20 @@ int func_00272780(u8 *arg0, YanagiWork272780 *arg1)
     return 1;
 }
 
-void func_00272978(char *base, ScriptCtx *ctx) {
+void func_00272978(char *base, T6_PrEnt *ctx) {
     R6Wkw68w6Cw70 *w = SLOT_WORK(R6Wkw68w6Cw70, base, ctx, 2);
 
     w->w70 = w->w6C = w->w68 = 0;
 }
 
-void func_00272998(char *base, ScriptCtx *ctx)
+void func_00272998(char *base, T6_PrEnt *ctx)
 {
     Wkf54f58f60f64 *w = SLOT_WORK(Wkf54f58f60f64, base, ctx, 2);
 
     w->f54 = w->f58 = w->f60 = w->f64 = 0.0f;
 }
 
-void func_002729C0(char *base, ScriptCtx *ctx)
+void func_002729C0(char *base, T6_PrEnt *ctx)
 {
     Wkp68p6C *w = SLOT_WORK(Wkp68p6C, base, ctx, 2);
 
@@ -712,37 +656,12 @@ void func_002729C0(char *base, ScriptCtx *ctx)
 }
 
 extern double func_002E8D40(double, double);
-struct OpMdDrawReq;
-extern int op1_md_draw(int a, struct OpMdDrawReq *req);
 extern u8 *D_006A3BCC;
 extern s32 D_00303550;
 extern Vec4 D_006A3B30[4];
 extern Vec4 D_006A3B70[4];
 extern float eff_sin_t[];
 
-typedef struct {
-    /* 0x00 */ s32 flags;
-    /* 0x04 */ s32 x04;
-    /* 0x08 */ u16 x08;
-    /* 0x0A */ u8 x0A;
-    /* 0x0B */ u8 pad0B;
-    /* 0x0C */ u32 x0C;
-    /* 0x10 */ s32 x10;
-    /* 0x14 */ s32 x14;
-    /* 0x18 */ u8 col[4];
-    /* 0x1C */ u32 x1C;
-    /* 0x20 */ void *x20;
-    /* 0x24 */ void *x24;
-    /* 0x28 */ void *x28;
-    /* 0x2C */ void *x2C;
-    /* 0x30 */ void *x30;
-    /* 0x34 */ u8 *x34;
-    /* 0x38 */ u32 x38;
-    /* 0x3C */ u32 x3C;
-    /* 0x40 */ u32 x40;
-    /* 0x44 */ void *x44;
-    /* 0x48 */ u32 pad48[10];
-} Draw272A28;
 
 #define MUL_COL_272A28(dst_p, src_p, mng_p) { \
         register void *_d __asm__("$16") = (dst_p); \
@@ -759,15 +678,15 @@ typedef struct {
         __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
     }
 
-void func_00272A28(char *base, void *k, ScriptCtx *ctx)
+void func_00272A28(char *base, void *k, T6_PrEnt *ctx)
 {
-    Draw272A28 draw;
+    OpMdDrawReq draw;
     float mat[16] __attribute__((aligned(16)));
     u8 *w;
     u8 *mdl;
     u8 *mdl2;
 
-    w = (u8 *)(base + (ctx->info->slot[2] + 0xA0));
+    w = SLOT_WORK(u8, base, ctx, 2);
     if (*(u32 *)((u8 *)k + 4) == 0xFFFF) {
         return;
     }
@@ -815,7 +734,7 @@ void func_00272A28(char *base, void *k, ScriptCtx *ctx)
         if (((u8 *)k)[0x51] != 0) {
             w[0x74]++;
             if (w[0x74] >= ((u8 *)k)[0x51]) {
-                int anim = func_0019CFE0(((u8 *)k)[0x50]);
+                W3ImgPair *anim = func_0019CFE0(((u8 *)k)[0x50]);
                 if (anim != 0) {
                     w[0x75]++;
                     if (w[0x75] >= w[0x76]) {
@@ -827,8 +746,8 @@ void func_00272A28(char *base, void *k, ScriptCtx *ctx)
             }
         }
     }
-    MUL_COL_272A28(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
-    if (draw.col[3] == 0) {
+    MUL_COL_272A28(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    if (draw.color.channel[3] == 0) {
         return;
     }
     mdl2 = ((u8 ***)((u8 *)D_006A3924 + 0x20))[0][(*(u32 *)((u8 *)k + 4) << 3) + 7];
@@ -851,25 +770,25 @@ void func_00272A28(char *base, void *k, ScriptCtx *ctx)
     }
     draw.x04 = D_00303550;
     if (((u8 *)k)[0x52] == 0xFF) {
-        draw.x08 = *(u16 *)(mdl2 + 0x16);
+        draw.drawId = *(u16 *)(mdl2 + 0x16);
     } else {
-        draw.x08 = *(u16 *)((u8 *)k + 0x52);
+        draw.drawId = *(u16 *)((u8 *)k + 0x52);
     }
-    draw.x20 = base + 0x50;
-    draw.x24 = D_006A3B70;
-    draw.x28 = D_006A3B30;
-    draw.x10 = (s32)(*(float *)(w + 0x50) * 65536.0f);
-    draw.x2C = base + 0x10;
-    draw.x14 = (s32)(*(float *)(w + 0x5C) * 65536.0f);
-    draw.x34 = D_006A3BCC;
-    draw.x38 = *(u32 *)(base + 0x90);
+    draw.matrix = base + 0x50;
+    draw.lightColors = D_006A3B70;
+    draw.lightPositions = D_006A3B30;
+    draw.uv.offset.u = (s32)(*(float *)(w + 0x50) * 65536.0f);
+    draw.localMatrix = base + 0x10;
+    draw.uv.offset.v = (s32)(*(float *)(w + 0x5C) * 65536.0f);
+    draw.packet = D_006A3BCC;
+    draw.points = *(T6_LtPt **)(base + 0x90);
     draw.x3C = *(u32 *)(base + 0x94);
     draw.x0A = 0;
-    draw.x0C = 0;
+    draw.x0C.word = 0;
     draw.x1C = 0;
     draw.x44 = 0;
     draw.x40 = 0;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl2, (struct OpMdDrawReq *)&draw);
+    D_006A3BCC = (void *)op1_md_draw((int)mdl2, &draw);
 }
 
 int func_00272F80(u8 *k, u8 *w)
@@ -877,9 +796,9 @@ int func_00272F80(u8 *k, u8 *w)
     s16 minv[8];
     s16 maxv[8];
     T6_LtPt *vtx = 0;
-    u8 *mdl;
+    T6_LtShape *mdl;
     int i;
-    int anim;
+    W3ImgPair *anim;
 
     u32 id;
 
@@ -888,7 +807,7 @@ int func_00272F80(u8 *k, u8 *w)
     if (id == 0xFFFF) {
         return;
     }
-    mdl = ((u8 ***)((u8 *)D_006A3924 + 0x20))[0][(id << 3) + 7];
+    mdl = D_006A3924->res[id].shape;
     if (mdl == 0) {
         return;
     }
@@ -897,12 +816,12 @@ int func_00272F80(u8 *k, u8 *w)
     VU0_SQC2(0, 0, w + 0x50);
     VU0_SQC2(0, 0, w + 0x60);
     *(float *)(w + 0x80) = *(float *)(w + 0x84) = *(float *)(w + 0x88) = *(float *)(w + 0x70) = *(float *)(w + 0x74) = *(float *)(w + 0x78) = 0.0f;
-    if (*(s16 *)(mdl + 0x12) > 0) {
-        vtx = (T6_LtPt *)(mdl + *(u32 *)(mdl + 8));
+    if (mdl->n > 0) {
+        vtx = (T6_LtPt *)((u8 *)mdl + mdl->ofs);
         minv[0] = maxv[0] = vtx[0].x;
         minv[1] = maxv[1] = vtx[0].y;
         minv[2] = maxv[2] = vtx[0].z;
-        for (i = 1; i < *(s16 *)(mdl + 0x12); i++) {
+        for (i = 1; i < mdl->n; i++) {
             if (vtx[i].x < minv[0]) {
                 minv[0] = vtx[i].x;
             } else if (vtx[i].z < minv[2]) {
@@ -931,7 +850,7 @@ int func_00272F80(u8 *k, u8 *w)
     w[0xE1] = 0;
     anim = func_0019CFE0(k[0x80]);
     if (anim != 0) {
-        func_0019D030(anim, *(u64 *)(mdl + *(u32 *)(mdl + 4) + 8));
+        func_0019D030(anim, T6_GetShapeTexture(mdl)->tex0);
         w[0xE2] = w[0xE1] = func_0019D010(anim);
     }
     w[0xE3] = 0;
@@ -944,24 +863,24 @@ int func_00272F80(u8 *k, u8 *w)
     w[0xE5] = 0;
     w[0xE4] = 0;
     if (w[0xE3] != 0 && vtx != 0) {
-        *(T6_LtPt **)(w + 0xD0) = (T6_LtPt *)pppMemAlloc(D_006A3924, D_006A3924->sub, *(s16 *)(mdl + 0x12) * 6);
+        *(T6_LtPt **)(w + 0xD0) = (T6_LtPt *)pppMemAlloc(D_006A3924, D_006A3924->sub, mdl->n * 6);
         if (*(T6_LtPt **)(w + 0xD0) == 0) {
             return 0;
         }
-        for (i = 0; i < *(s16 *)(mdl + 0x12); i++) {
+        for (i = 0; i < mdl->n; i++) {
             (*(T6_LtPt **)(w + 0xD0))[i].x = vtx[i].x;
             (*(T6_LtPt **)(w + 0xD0))[i].y = vtx[i].y;
             (*(T6_LtPt **)(w + 0xD0))[i].z = vtx[i].z;
         }
-        *(s16 **)(w + 0xD4) = (s16 *)pppMemAlloc(D_006A3924, D_006A3924->sub, *(s16 *)(mdl + 0x12) * 2);
+        *(s16 **)(w + 0xD4) = (s16 *)pppMemAlloc(D_006A3924, D_006A3924->sub, mdl->n * 2);
         if (*(s16 **)(w + 0xD4) == 0) {
             return 0;
         }
-        *(s16 **)(w + 0xD8) = (s16 *)pppMemAlloc(D_006A3924, D_006A3924->sub, *(s16 *)(mdl + 0x12) * 2);
+        *(s16 **)(w + 0xD8) = (s16 *)pppMemAlloc(D_006A3924, D_006A3924->sub, mdl->n * 2);
         if (*(s16 **)(w + 0xD8) == 0) {
             return 0;
         }
-        for (i = 0; i < *(s16 *)(mdl + 0x12); i++) {
+        for (i = 0; i < mdl->n; i++) {
             (*(s16 **)(w + 0xD4))[i] = (s16)(((float)vtx[i].x - *(float *)(w + 0x90)) * 65536.0f / *(float *)(w + 0xB0));
             (*(s16 **)(w + 0xD8))[i] = (s16)(((float)vtx[i].z - *(float *)(w + 0x98)) * 65536.0f / *(float *)(w + 0xB4));
         }
@@ -969,13 +888,13 @@ int func_00272F80(u8 *k, u8 *w)
     return 1;
 }
 
-void func_00273488(char *base, ScriptCtx *ctx) {
+void func_00273488(char *base, T6_PrEnt *ctx) {
     R6WkwD0wD4wD8wDC *w = SLOT_WORK(R6WkwD0wD4wD8wDC, base, ctx, 2);
 
     w->wDC = w->wD8 = w->wD4 = w->wD0 = 0;
 }
 
-void func_002734B0(char *base, ScriptCtx *ctx)
+void func_002734B0(char *base, T6_PrEnt *ctx)
 {
     WkfBCfC0fC8fCC *w = SLOT_WORK(WkfBCfC0fC8fCC, base, ctx, 2);
 
@@ -995,7 +914,7 @@ typedef struct Yanagi34D8Work {
     Yanagi34D8Key *pDC;
 } Yanagi34D8Work;
 
-void func_002734D8(char *base, ScriptCtx *ctx)
+void func_002734D8(char *base, T6_PrEnt *ctx)
 {
     Yanagi34D8Work *w = SLOT_WORK(Yanagi34D8Work, base, ctx, 2);
     T6_LtShape *shape;
@@ -1046,7 +965,7 @@ extern void func_002DD0C0(void *, void *);
 
 void func_002735F8(void *base_, void *k_, void *ctx_)
 {
-    Draw272A28 draw;
+    OpMdDrawReq draw;
     float pos[4] __attribute__((aligned(16)));
     float box[4][4] __attribute__((aligned(16)));
     float rot[4] __attribute__((aligned(16)));
@@ -1063,7 +982,7 @@ void func_002735F8(void *base_, void *k_, void *ctx_)
     float matG[16] __attribute__((aligned(16)));
     char *base = base_;
     u8 *k = k_;
-    ScriptCtx *ctx = ctx_;
+    T6_PrEnt *ctx = ctx_;
     u8 *w;
     u8 *mdl;
     u8 *mdl2;
@@ -1077,7 +996,7 @@ void func_002735F8(void *base_, void *k_, void *ctx_)
     float px, py, pz;
     int ax, ay, az, mx, my, mz;
 
-    w = (u8 *)(base + (ctx->info->slot[2] + 0xA0));
+    w = SLOT_WORK(u8, base, ctx, 2);
     if (*(u32 *)(k + 4) == 0xFFFF) {
         return;
     }
@@ -1185,7 +1104,7 @@ void func_002735F8(void *base_, void *k_, void *ctx_)
         if (k[0x81] != 0) {
             w[0xE0]++;
             if (w[0xE0] >= k[0x81]) {
-                int anim = func_0019CFE0(k[0x80]);
+                W3ImgPair *anim = func_0019CFE0(k[0x80]);
                 if (anim != 0) {
                     w[0xE0] = 0;
                     w[0xE1]++;
@@ -1237,8 +1156,8 @@ void func_002735F8(void *base_, void *k_, void *ctx_)
         ofs[0] = (float)((double)ofs[0] - func_002E8D40((double)ofs[0], (double)stepx));
         ofs[2] = (float)((double)ofs[2] - func_002E8D40((double)ofs[2], (double)stepz));
     }
-    MMI_MUL_COLOR(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
-    if (draw.col[3] == 0) {
+    MMI_MUL_COLOR(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    if (draw.color.channel[3] == 0) {
         return;
     }
     draw.flags = 4;
@@ -1259,24 +1178,24 @@ void func_002735F8(void *base_, void *k_, void *ctx_)
     }
     draw.x04 = D_00303550;
     if (k[0x82] == 0xFF) {
-        draw.x08 = *(u16 *)(mdl + 0x16);
+        draw.drawId = *(u16 *)(mdl + 0x16);
     } else {
-        draw.x08 = *(u16 *)(k + 0x82);
+        draw.drawId = *(u16 *)(k + 0x82);
     }
-    draw.x24 = D_006A3B70;
-    draw.x38 = *(u32 *)(base + 0x90);
-    draw.x28 = D_006A3B30;
-    draw.x10 = (s32)(*(float *)(w + 0xB8) * 65536.0f);
+    draw.lightColors = D_006A3B70;
+    draw.points = *(T6_LtPt **)(base + 0x90);
+    draw.lightPositions = D_006A3B30;
+    draw.uv.offset.u = (s32)(*(float *)(w + 0xB8) * 65536.0f);
     nz = (s32)(*(float *)(k + 0x8C) / stepz + 1.0f);
     nx = (s32)(*(float *)(k + 0x8C) / stepx + 1.0f);
-    draw.x14 = (s32)(*(float *)(w + 0xC4) * 65536.0f);
+    draw.uv.offset.v = (s32)(*(float *)(w + 0xC4) * 65536.0f);
     draw.x3C = *(u32 *)(base + 0x94);
     draw.x0A = 0;
-    draw.x0C = 0;
+    draw.x0C.word = 0;
     draw.x1C = 0;
-    draw.x20 = matE;
+    draw.matrix = matE;
     draw.x44 = 0;
-    draw.x2C = base + 0x10;
+    draw.localMatrix = base + 0x10;
     draw.x30 = matF;
     draw.x40 = 0;
     pos[1] = pos[3] = 0.0f;
@@ -1315,8 +1234,8 @@ void func_002735F8(void *base_, void *k_, void *ctx_)
                 func_002DCE38(matE, D_006A3A70, matF);
                 func_002DCE38(matB, matA, matF);
                 if (func_00270DD8((char *)matB, (char *)box, 4) == 0) {
-                    draw.x34 = D_006A3BCC;
-                    D_006A3BCC = (void *)op1_md_draw((int)mdl2, (struct OpMdDrawReq *)&draw);
+                    draw.packet = D_006A3BCC;
+                    D_006A3BCC = (void *)op1_md_draw((int)mdl2, &draw);
                 }
             }
         }
@@ -1329,40 +1248,52 @@ int func_00274340(void)
     return D_00372FF4;
 }
 
-extern void *func_00197CF8(void);
-extern void rcbgPSimCreateFromOMD(void *o, int n, float f);
-extern void func_00198820(void *, s32);
-extern void rcbgPSimAddNail(void *, s32, void *, s32);
-extern void rcbgPSimAddDamp(void *, float);
-extern void rcbgPSimAddGravity(void *, void *);
-extern void rcbgPSimAddWind(void *, void *, void *, float);
-extern int func_00198860(int *p);
 extern void _274350_free(void *, void *, void *) __asm__("func_00267028");
 
-typedef struct {
-    u8 pad00[0x1C];
-    void *mdl;
-} Res274350;
+typedef struct SimulationEvent {
+    s32 frameTime;
+    u32 model;
+    float uvDelta[2][3];
+    u16 drawId;
+    u8 anchorCount;
+    u8 useDamping;
+    float damping;
+    u8 useGravity;
+    u8 pad29[7];
+    Vec4 gravity;
+    u8 useWind;
+    u8 pad41[15];
+    Vec4 direction;
+    Vec4 variation;
+    float windInterval;
+    u8 b74;
+    u8 useMatrix;
+    u8 b76;
+    u8 b77;
+    u8 b78;
+    u8 pad79;
+    s16 group[4];
+} SimulationEvent;
 
 typedef struct {
-    void *p00;
+    R2ObjA8 *simulation;
     float f04;
     float f08;
     float f0C;
     float f10;
     float f14;
     float f18;
-    void *p1C;
+    SimulationEvent *event;
 } Work274350;
 
-s32 func_00274350(u8 *base, u8 *key, Work274350 *w)
+s32 func_00274350(ScriptWork *base, SimulationEvent *key, Work274350 *w)
 {
     float v0[4] __attribute__((aligned(16)));
     float v1[4] __attribute__((aligned(16)));
     float v2[4] __attribute__((aligned(16)));
-    s32 id = *(s32 *)(key + 4);
-    void *mdl;
-    register void *sim __asm__("$4");
+    s32 id = key->model;
+    T6_LtShape *mdl;
+    register R2ObjA8 *sim __asm__("$4"); /* DEBT(REG): retain the handle in a0 for model initialization */
     s32 n;
     s32 i;
     s32 *drawFlags;
@@ -1370,14 +1301,14 @@ s32 func_00274350(u8 *base, u8 *key, Work274350 *w)
     if (id == 0xFFFF) {
         return;
     }
-    mdl = ((Res274350 *)D_006A3924->res)[id].mdl;
+    mdl = D_006A3924->res[id].shape;
     if (mdl == 0) {
         return;
     }
     sim = func_00197CF8();
-    w->p00 = sim;
+    w->simulation = sim;
     {
-        register void *r0 __asm__("$3") = base + 0x10;
+        register void *r0 __asm__("$3") = base->m10; /* DEBT(REG): feed the first basis vector to VU0 through v1 */
         VU0_LQC2(10, 0, r0);
         VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
         VU0_OP("vmove.xyz $vf9, $vf10");
@@ -1389,168 +1320,145 @@ s32 func_00274350(u8 *base, u8 *key, Work274350 *w)
         VU0_SQC2(10, 0, v0);
     }
     rcbgPSimCreateFromOMD(sim, (int)mdl, v0[0]);
-    n = key[0x22];
+    n = key->anchorCount;
     if (n >= 5) {
         n = 4;
     }
-    func_00198820(w->p00, n);
+    func_00198820(w->simulation, n);
     for (i = 0; i < n; i++) {
         T6_LtGrp *grp = 0;
-        u32 *buf;
+        s32 *buf;
         s32 j;
 
         switch (i) {
         case 0:
-            grp = &D_006A3924->grp[*(s16 *)(key + 0x7A)];
+            grp = &D_006A3924->grp[key->group[0]];
             break;
         case 1:
-            grp = &D_006A3924->grp[*(s16 *)(key + 0x7C)];
+            grp = &D_006A3924->grp[key->group[1]];
             break;
         case 2:
-            grp = &D_006A3924->grp[*(s16 *)(key + 0x7E)];
+            grp = &D_006A3924->grp[key->group[2]];
             break;
         case 3:
-            grp = &D_006A3924->grp[*(s16 *)(key + 0x80)];
+            grp = &D_006A3924->grp[key->group[3]];
             break;
         }
-        buf = (u32 *)pppMemAlloc(D_006A3924, D_006A3924->sub, grp->n * 4);
+        buf = pppMemAlloc(D_006A3924, D_006A3924->sub, grp->n * sizeof(*buf));
         if (buf == 0) {
             return 0;
         }
         for (j = 0; j < grp->n; j++) {
             buf[j] = grp->idx[j];
         }
-        rcbgPSimAddNail(w->p00, i, buf, grp->n);
+        rcbgPSimAddNail(w->simulation, i, buf, grp->n);
         _274350_free(D_006A3924, D_006A3924->sub, buf);
     }
-    if (key[0x23] != 0) {
-        rcbgPSimAddDamp(w->p00, *(float *)(key + 0x24));
+    if (key->useDamping != 0) {
+        rcbgPSimAddDamp(w->simulation, key->damping);
     }
-    if (key[0x28] != 0) {
-        v0[0] = *(float *)(key + 0x30);
-        v0[1] = *(float *)(key + 0x34);
-        v0[2] = *(float *)(key + 0x38);
+    if (key->useGravity != 0) {
+        v0[0] = key->gravity.x;
+        v0[1] = key->gravity.y;
+        v0[2] = key->gravity.z;
         *(u32 *)&v0[3] = 0;
-        rcbgPSimAddGravity(w->p00, v0);
+        rcbgPSimAddGravity(w->simulation, v0);
     }
-    if (key[0x40] != 0) {
-        v1[0] = *(float *)(key + 0x50);
-        v1[1] = *(float *)(key + 0x54);
-        v1[2] = *(float *)(key + 0x58);
+    if (key->useWind != 0) {
+        v1[0] = key->direction.x;
+        v1[1] = key->direction.y;
+        v1[2] = key->direction.z;
         *(u32 *)&v1[3] = 0;
-        v2[0] = *(float *)(key + 0x60);
-        v2[1] = *(float *)(key + 0x64);
-        v2[2] = *(float *)(key + 0x68);
+        v2[0] = key->variation.x;
+        v2[1] = key->variation.y;
+        v2[2] = key->variation.z;
         *(u32 *)&v2[3] = 0;
-        rcbgPSimAddWind(w->p00, v1, v2, *(float *)(key + 0x70));
+        rcbgPSimAddWind(w->simulation, (Vec4 *)v1, (Vec4 *)v2, key->windInterval);
     }
-    drawFlags = (s32 *)func_00198860(w->p00);
+    drawFlags = &func_00198860(w->simulation)->flags;
     *drawFlags = 4;
-    if (key[0x74] != 0) {
+    if (key->b74 != 0) {
         *drawFlags = 0x14;
     }
-    if (key[0x75] != 0) {
+    if (key->useMatrix != 0) {
         *drawFlags = (*drawFlags & ~0x10) | 0x2000;
     }
-    if (key[0x76] != 0) {
+    if (key->b76 != 0) {
         *drawFlags |= 0x200;
     }
-    if (key[0x77] != 0) {
+    if (key->b77 != 0) {
         *drawFlags |= 8;
     }
-    if (key[0x78] == 0) {
+    if (key->b78 == 0) {
         *drawFlags |= 0x20;
     }
-    w->p1C = key;
+    w->event = key;
     w->f04 = w->f08 = w->f0C = w->f10 = w->f14 = w->f18 = 0.0f;
     return 1;
 }
 
-void func_002746A8(char *base, ScriptCtx *ctx) {
-    R6Wkw0w1C *w = SLOT_WORK(R6Wkw0w1C, base, ctx, 2);
+void func_002746A8(char *base, T6_PrEnt *ctx) {
+    Work274350 *w = SLOT_WORK(Work274350, base, ctx, 2);
 
-    w->w1C = w->w0 = 0;
+    w->simulation = 0;
+    w->event = 0;
 }
 
-void func_002746C8(char *base, ScriptCtx *ctx)
+void func_002746C8(char *base, T6_PrEnt *ctx)
 {
-    Wkf8fCf14f18 *w = SLOT_WORK(Wkf8fCf14f18, base, ctx, 2);
+    Work274350 *w = SLOT_WORK(Work274350, base, ctx, 2);
 
-    w->f8 = w->fC = w->f14 = w->f18 = 0.0f;
+    w->f08 = w->f0C = w->f14 = w->f18 = 0.0f;
 }
 
-void func_002746F0(char *base, ScriptCtx *ctx) {
-    R6Ptr0 *w = SLOT_WORK(R6Ptr0, base, ctx, 2);
+void func_002746F0(char *base, T6_PrEnt *ctx) {
+    Work274350 *w = SLOT_WORK(Work274350, base, ctx, 2);
 
-    if (w->p0 != 0) {
-        func_00198318(w->p0);
-        func_00197D38((int)w->p0);
-        w->p0 = 0;
+    if (w->simulation != 0) {
+        func_00198318(w->simulation);
+        func_00197D38(w->simulation);
+        w->simulation = 0;
     }
 }
 
-/* op1_md_draw parameter block as this function fills it (same layout as Draw272A28). DEBT(FAKE): x34 is an integer and
- * x3C a pointer here; the field types decide which loads the scheduler may move across the stores. */
-typedef struct {
-    /* 0x00 */ s32 flags;
-    /* 0x04 */ s32 x04;
-    /* 0x08 */ u16 x08;
-    /* 0x0A */ u8 x0A;
-    /* 0x0B */ u8 pad0B;
-    /* 0x0C */ u32 x0C;
-    /* 0x10 */ s32 x10;
-    /* 0x14 */ s32 x14;
-    /* 0x18 */ u8 col[4];
-    /* 0x1C */ u32 x1C;
-    /* 0x20 */ void *x20;
-    /* 0x24 */ void *x24;
-    /* 0x28 */ void *x28;
-    /* 0x2C */ void *x2C;
-    /* 0x30 */ void *x30;
-    /* 0x34 */ u32 x34;
-    /* 0x38 */ u32 x38;
-    /* 0x3C */ void *x3C;
-    /* 0x40 */ u32 x40;
-    /* 0x44 */ void *x44;
-} Draw274740;
 
-/* DEBT(FAKE): the simulation handle read through a union (alias set 0), so that the load stays behind the stores */
-typedef union {
-    void *p;
-    u32 u;
-} Sim274740;
+/* DEBT(FAKE): alias the handle so EE GCC keeps its load after the draw stores. */
+typedef union SimulationHandle {
+    R2ObjA8 *simulation;
+    u32 word;
+} SimulationHandle;
 
-void func_00274740(char *base, u8 *k, ScriptCtx *ctx)
+void func_00274740(ScriptWork *base, SimulationEvent *k, T6_PrEnt *ctx)
 {
+    R2ObjA8 *sim;
     float mat[16] __attribute__((aligned(16)));
     Work274350 *w;
-    u8 *mdl;
-    Draw274740 *draw;
-    u32 bcc;
-    u32 v90;
-    void *sim;
+    T6_LtShape *mdl;
+    OpMdDrawReq *draw;
+    u32 packetAddress;
+    T6_LtPt *points;
 
-    w = (Work274350 *)(base + (ctx->info->slot[2] + 0xA0));
-    if (*(u32 *)(k + 4) == 0xFFFF) {
+    w = SLOT_WORK(Work274350, base, ctx, 2);
+    if (k->model == 0xFFFF) {
         return;
     }
-    mdl = ((u8 ***)((u8 *)D_006A3924 + 0x20))[0][(*(u32 *)(k + 4) << 3) + 7];
+    mdl = D_006A3924->res[k->model].shape;
     if (mdl == 0) {
         return;
     }
-    if (w->p1C == 0) {
-        if (func_00274350((u8 *)base, k, w) == 0) {
+    if (w->event == 0) {
+        if (func_00274350(base, k, w) == 0) {
             return;
         }
     }
     if (D_006A3BC4 == 0) {
-        if (*(u32 *)k == *(u32 *)(base + 0xC)) {
-            w->f04 += *(float *)(k + 0x08);
-            w->f08 += *(float *)(k + 0x0C);
-            w->f0C += *(float *)(k + 0x10);
-            w->f10 += *(float *)(k + 0x14);
-            w->f14 += *(float *)(k + 0x18);
-            w->f18 += *(float *)(k + 0x1C);
+        if (k->frameTime == base->frameTime) {
+            w->f04 += k->uvDelta[0][0];
+            w->f08 += k->uvDelta[0][1];
+            w->f0C += k->uvDelta[0][2];
+            w->f10 += k->uvDelta[1][0];
+            w->f14 += k->uvDelta[1][1];
+            w->f18 += k->uvDelta[1][2];
         }
         w->f08 += w->f0C;
         w->f04 += w->f08;
@@ -1559,90 +1467,91 @@ void func_00274740(char *base, u8 *k, ScriptCtx *ctx)
         w->f04 = (float)func_002E8D40((double)w->f04, 32768.0);
         w->f10 = (float)func_002E8D40((double)w->f10, 32768.0);
     }
-    draw = (Draw274740 *)func_00198860(w->p00);
-    MMI_MUL_COLOR(draw->col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
-    if (draw->col[3] == 0) {
+    draw = func_00198860(w->simulation);
+    MMI_MUL_COLOR(draw->color.channel, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    if (draw->color.channel[3] == 0) {
         return;
     }
     draw->x04 = D_00303550;
-    if (k[0x20] == 0xFF) {
-        draw->x08 = *(u16 *)(mdl + 0x16);
+    if ((u8)k->drawId == 0xFF) {
+        draw->drawId = mdl->drawId;
     } else {
-        draw->x08 = *(u16 *)(k + 0x20);
+        draw->drawId = k->drawId;
     }
     draw->x0A = 0;
-    draw->x0C = 0;
-    draw->x10 = (s32)(w->f04 * 65536.0f);
-    draw->x14 = (s32)(w->f10 * 65536.0f);
-    if (k[0x75] != 0) {
+    {
+        float u = w->f04 * 65536.0f;
+        float v = w->f10 * 65536.0f;
+        draw->x0C.word = 0;
+        draw->uv.offset.u = (s32)u;
+        draw->uv.offset.v = (s32)v;
+    }
+    if (k->useMatrix != 0) {
         draw->x30 = mat;
-        func_002DCE38(mat, D_006A39B0, base + 0x10);
+        func_002DCE38(mat, D_006A39B0, base->m10);
     } else {
         draw->x30 = 0;
     }
     draw->x1C = 0;
-    /* DEBT(ORDER): the two integer values are read before the stores (as arguments of an inline setter would be) */
-    bcc = *(u32 *)&D_006A3BCC;
-    v90 = *(u32 *)(base + 0x90);
-    draw->x34 = bcc;
-    draw->x38 = v90;
-    draw->x3C = *(void **)(base + 0x94);
-    draw->x2C = base + 0x10;
-    sim = ((Sim274740 *)w)->p;
+    /* DEBT(ORDER): read the packet address and point table before updating the borrowed request. */
+    packetAddress = *(u32 *)&D_006A3BCC; /* DEBT(CAST): read the packet address as an EE word to retain the original load order */
+    points = base->pts;
+    draw->packet = (u8 *)packetAddress;
+    draw->points = points;
+    draw->x3C = (u32)*(void **)&base->w94; /* DEBT(CAST): keep the final point parameter load with the packet address */
+    draw->localMatrix = base->m10;
+    sim = ((SimulationHandle *)w)->simulation;
     draw->x44 = 0;
     draw->x40 = 0;
-    draw->x20 = base + 0x50;
-    draw->x24 = D_006A3B70;
-    draw->x28 = D_006A3B30;
+    draw->matrix = base->m50;
+    draw->lightColors = D_006A3B70;
+    draw->lightPositions = D_006A3B30;
     func_00198690(sim);
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)draw);
+    D_006A3BCC = (void *)op1_md_draw((int)mdl, draw);
 }
 
 
-void func_00274A30(char *m, void *k, void *buf, int a) {
-    float *out = (float *)m;
-    float *key = (float *)k;
-    float *pos = (float *)buf;
+void func_00274A30(YanagiStreak *m, YanagiFieldKey *key, float *pos, int a) {
     float *p1;
     float *p2;
     float f;
     s32 v;
 
-    out[0] = pos[0] + func_002B3DB0(key[1]);
-    out[1] = pos[1] + func_002B3DB0(key[1]);
-    out[2] = pos[2] + func_002B3DB0(key[1]);
-    out[3] = 1.0f;
+    m->pos[0] = pos[0] + func_002B3DB0(key->radius);
+    m->pos[1] = pos[1] + func_002B3DB0(key->radius);
+    m->pos[2] = pos[2] + func_002B3DB0(key->radius);
+    m->pos[3] = 1.0f;
     switch (a) {
     case 1:
-        out[0] = pos[0] - key[1];
+        m->pos[0] = pos[0] - key->radius;
         break;
     case 2:
-        out[0] = pos[0] + key[1];
+        m->pos[0] = pos[0] + key->radius;
         break;
     case 3:
-        out[1] = pos[1] - key[1];
+        m->pos[1] = pos[1] - key->radius;
         break;
     case 4:
-        out[1] = pos[1] + key[1];
+        m->pos[1] = pos[1] + key->radius;
         break;
     case 5:
-        out[2] = pos[2] - key[1];
+        m->pos[2] = pos[2] - key->radius;
         break;
     case 6:
-        out[2] = pos[2] + key[1];
+        m->pos[2] = pos[2] + key->radius;
         break;
     }
-    p1 = out + 4;
-    p2 = out + 8;
-    out[4] = key[4];
-    out[5] = key[5];
-    out[6] = key[6];
-    out[7] = 0.0f;
-    func_00270E40(p1, key + 8, 0);
+    p1 = m->vel;
+    p2 = m->ofs;
+    m->vel[0] = key->velocity[0];
+    m->vel[1] = key->velocity[1];
+    m->vel[2] = key->velocity[2];
+    m->vel[3] = 0.0f;
+    func_00270E40(p1, key->variation, 0);
     VU0_LQC2(31, 0, p1);
     VU0_SQC2(31, 0, p2);
     func_002DCEC8(p2, p2);
-    f = -(key[12] + func_002B3DB0(key[13]));
+    f = -(key->length + func_002B3DB0(key->lengthVariation));
     MIPS_MFC1(v, f);
     VU0_LQC2(31, 0, p2);
     VU0_QMTC2_NI(30, v);
@@ -1650,79 +1559,66 @@ void func_00274A30(char *m, void *k, void *buf, int a) {
     VU0_SQC2(31, 0, p2);
 }
 
-int func_00274BC8(void *k, int *w)
+int func_00274BC8(YanagiFieldKey *key, YanagiFieldWork *w)
 {
-    u32 *key = k; /* DEBT(TYPE): key record with the part count at 0x8 */
-    u8 buf[16];
-    char *m;
+    float buf[4];
+    YanagiStreak *m;
     u32 i;
 
     func_00275320(buf);
-    m = pppMemAlloc(D_006A3924, D_006A3924->sub, key[2] * 0x30);
-    w[1] = (int)m;
+    m = pppMemAlloc(D_006A3924, D_006A3924->sub, key->count * sizeof(*m));
+    w->particles = m;
     if (m == 0) {
         return 0;
     }
-    for (i = 0; i < key[2]; i++) {
-        func_00274A30(m, k, buf, 0);
-        m += 0x30;
+    for (i = 0; i < key->count; i++) {
+        func_00274A30(m, key, buf, 0);
+        m++;
     }
-    w[0] = (int)k;
+    w->key = key;
     return 1;
 }
 
-void func_00274C80(char *base, ScriptCtx *ctx) {
-    Wkw0w4 *w = SLOT_WORK(Wkw0w4, base, ctx, 1);
+void func_00274C80(ScriptWork *base, T6_PrEnt *ctx) {
+    YanagiFieldWork *w = SLOT_WORK(YanagiFieldWork, base, ctx, 1);
 
-    w->w4 = w->w0 = 0;
+    w->key = 0;
+    w->particles = 0;
 }
 
-void func_00274CA0(char *base, ScriptCtx *ctx) {
-    R6HeapRef2 *w = SLOT_WORK(R6HeapRef2, base, ctx, 1);
+void func_00274CA0(ScriptWork *base, T6_PrEnt *ctx) {
+    YanagiFieldWork *w = SLOT_WORK(YanagiFieldWork, base, ctx, 1);
 
-    if (w->p4 != 0) {
-        func_00267028(D_006A3924, D_006A3924->sub, w->p4);
-        w->p4 = 0;
+    if (w->particles != 0) {
+        func_00267028(D_006A3924, D_006A3924->sub, w->particles);
+        w->particles = 0;
     }
 }
 
-void func_00274CE8(char *base, void *k, ScriptCtx *ctx)
+void func_00274CE8(ScriptWork *base, YanagiFieldKey *k, T6_PrEnt *ctx)
 {
-    int *w = SLOT_WORK(int, base, ctx, 1);
+    YanagiFieldWork *w = SLOT_WORK(YanagiFieldWork, base, ctx, 1);
 
-    if (*w == 0 && func_00274BC8(k, w) == 0) {
+    if (w->key == 0 && func_00274BC8(k, w) == 0) {
         return;
     }
     func_00274D80(base, k, ctx);
     func_00274FB0(base, k, ctx);
 }
 
-typedef struct Yanagi4D80Key {
-    u32 w00;
-    float f04;
-    u32 count;
-} Yanagi4D80Key;
-
-typedef struct Yanagi4D80Ent {
-    float pos[4];
-    float vel[4];
-    float ofs[4];
-} Yanagi4D80Ent;
-
-void func_00274D80(char *base, void *k_raw, ScriptCtx *ctx)
+void func_00274D80(ScriptWork *base, YanagiFieldKey *k, T6_PrEnt *ctx)
 {
     float center[4];
     float minv[4];
     float maxv[4];
     float tmp[4];
-    Yanagi4D80Key *k = (Yanagi4D80Key *)k_raw;
-    Yanagi4D80Ent *p;
+    YanagiStreak *p;
     u32 i;
     float r;
 
-    p = (Yanagi4D80Ent *)(SLOT_WORK(R6HeapRef2, base, ctx, 1)->p4);
+    p = SLOT_WORK(YanagiFieldWork, base, ctx, 1)->particles;
     func_00275320(center);
-    r = k->f04;
+    r = k->radius;
     minv[0] = center[0] - r;
     minv[1] = center[1] - r;
     minv[2] = center[2] - r;
@@ -1731,7 +1627,7 @@ void func_00274D80(char *base, void *k_raw, ScriptCtx *ctx)
     maxv[2] = center[2] + r;
     for (i = 0; i < k->count; i++, p++) {
         float *v1 = p->vel;
-        register float *v2 __asm__("$3");
+        register float *v2 __asm__("$3"); /* DEBT(REG): use v1 for the VU load of the streak endpoint offset */
         VU0_LQC2(31, 0, p->pos);
         VU0_LQC2(30, 0, v1);
         VU0_OP("vadd.xyzw $vf31, $vf31, $vf30");
@@ -1765,7 +1661,7 @@ void func_00274D80(char *base, void *k_raw, ScriptCtx *ctx)
 void func_002DCFD8(void *dst, void *src, float s);
 int func_002DD9B0(void *v);
 
-void func_00274FB0(char *base, void *k_raw, ScriptCtx *ctx)
+void func_00274FB0(ScriptWork *base, YanagiFieldKey *k, T6_PrEnt *ctx)
 {
     float v0[4];
     float v1[4];
@@ -1775,15 +1671,14 @@ void func_00274FB0(char *base, void *k_raw, ScriptCtx *ctx)
     struct W3Whole m1;
     struct W3Whole m2;
     PrcPacket_Yanagi pkt;
-    Yanagi4D80Key *k = (Yanagi4D80Key *)k_raw;
-    Yanagi4D80Ent *p;
+    YanagiStreak *p;
     s16 *c;
     QWunion_Yanagi *q;
     u32 i;
 
     pkt.base = (QWunion_Yanagi *)D_006A3BCC;
     q = pkt.ptr = pkt.base + 1;
-    p = (Yanagi4D80Ent *)(SLOT_WORK(R6HeapRef2, base, ctx, 1)->p4);
+    p = SLOT_WORK(YanagiFieldWork, base, ctx, 1)->particles;
     c = SLOT_WORK(s16, base, ctx, 0);
     pkt.size = 0x7FFFFFFF;
     func_00270CD8(&m1);
@@ -1879,17 +1774,15 @@ int func_00275360(int a0, int *p) /* DEBT(TYPE): no value, but func_00275388 ret
     *p = a0;
 }
 
-void func_00275368(int base, ScriptCtx *ctx)
+void func_00275368(ScriptWork *base, T6_PrEnt *ctx)
 {
-    ScriptWorkA0 *w = (ScriptWorkA0 *)(ctx->info->slot[1] + base); /* DEBT(CAST): script memory base arrives as an int */
-
-    w->wA0 = 0;
+    *SLOT_WORK(int, base, ctx, 1) = 0;
 }
 
 void func_00275380(void) {
 }
 
-int func_00275388(char *base, int ev, ScriptCtx *ctx) /* DEBT(TYPE): returns func_00275360() (no value) */
+int func_00275388(char *base, int ev, T6_PrEnt *ctx) /* DEBT(TYPE): returns func_00275360() (no value) */
 {
     int *w = SLOT_WORK(int, base, ctx, 1);
 
@@ -1898,57 +1791,75 @@ int func_00275388(char *base, int ev, ScriptCtx *ctx) /* DEBT(TYPE): returns fun
     }
 }
 
-/* DEBT(CAST) */
-void func_002753C8(void *a0, void *a1) {
-    u8 *arg0 = (u8 *)a0;
-    u8 *arg1 = (u8 *)a1;
-    u8 *s2;
-    void *s1;
-    float f0;
-    u32 v0_u;
+typedef struct YanagiMotionKey {
+    u32 frame;
+    u32 model;
+    float u, du, ddu;
+    float v, dv, ddv;
+    u8 animId, frameDelay;
+    u16 drawId;
+    u8 flag10, flag2000, flag200, flag8, disable20, mode;
+} YanagiMotionKey;
 
-    if (*(s32 *)(arg0 + 4) != 0xFFFF) {
-        s2 = *(u8 **)((*(s32 *)(arg0 + 4) << 5) + *(s32 *)((u8 *)D_006A3924 + 0x20) + 0x1C);
-        if (s2 == 0) {
+typedef struct YanagiMotion {
+    u8 matrix[0x40];
+    Vec4 translation;
+    Vec4 rotation;
+    Vec4 step;
+    float u, du, ddu;
+    float v, dv, ddv;
+    YanagiMotionKey *key;
+    u8 timer;
+    u8 animFrame, frameCount;
+    u8 b8F;
+} YanagiMotion;
+
+void func_002753C8(YanagiMotionKey *k, YanagiMotion *w) {
+    T6_LtShape *shape;
+    W3ImgPair *anim;
+    float f0;
+    u32 delay;
+
+    if (k->model != 0xFFFF) {
+        shape = (k->model + D_006A3924->res)->shape;
+        if (shape == 0) {
             return;
         }
-        func_002DD128(arg1);
-        VU0_SQC2(0, 0, arg1 + 0x40);
-        VU0_SQC2(0, 0, arg1 + 0x50);
-        VU0_SQC2(0, 0, arg1 + 0x60);
+        func_002DD128(w->matrix);
+        VU0_SQC2(0, 0, &w->translation);
+        VU0_SQC2(0, 0, &w->rotation);
+        VU0_SQC2(0, 0, &w->step);
         f0 = 0.0f;
-        *(u8 **)(arg1 + 0x88) = arg0;
-        *(float *)(arg1 + 0x84) = f0;
-        *(float *)(arg1 + 0x80) = f0;
-        *(float *)(arg1 + 0x7C) = f0;
-        *(float *)(arg1 + 0x78) = f0;
-        *(float *)(arg1 + 0x74) = f0;
-        *(float *)(arg1 + 0x70) = f0;
-        v0_u = *(u8 *)(arg0 + 0x21);
-        *(u8 *)(arg1 + 0x8E) = 0;
-        *(u8 *)(arg1 + 0x8C) = v0_u;
-        *(u8 *)(arg1 + 0x8D) = 0;
-        s1 = (void *)func_0019CFE0(*(u8 *)(arg0 + 0x20));
-        if (s1 != 0) {
-            func_0019D030(s1, *(unsigned long *)(s2 + *(s32 *)(s2 + 4) + 8));
-            *(s8 *)(arg1 + 0x8E) = *(s8 *)(arg1 + 0x8D) = func_0019D010(s1);
+        w->key = k;
+        w->ddv = f0;
+        w->dv = f0;
+        w->v = f0;
+        w->ddu = f0;
+        w->du = f0;
+        w->u = f0;
+        delay = k->frameDelay;
+        w->frameCount = 0;
+        w->timer = delay;
+        w->animFrame = 0;
+        anim = func_0019CFE0(k->animId);
+        if (anim != 0) {
+            func_0019D030(anim, T6_GetShapeTexture(shape)->tex0);
+            w->frameCount = w->animFrame = func_0019D010(anim);
         }
-        *(u8 *)(arg1 + 0x8F) = 0;
+        w->b8F = 0;
     }
 }
 
-void func_002754B8(int base, ScriptCtx *ctx)
+void func_002754B8(ScriptWork *base, T6_PrEnt *ctx)
 {
-    ScriptWork128 *w = (ScriptWork128 *)(ctx->info->slot[2] + base); /* DEBT(CAST): see func_00275368 */
-
-    w->w128 = 0;
+    SLOT_WORK(YanagiMotion, base, ctx, 2)->key = 0;
 }
 
-void func_002754D0(char *base, ScriptCtx *ctx)
+void func_002754D0(ScriptWork *base, T6_PrEnt *ctx)
 {
-    Wkf74f78f80f84 *w = SLOT_WORK(Wkf74f78f80f84, base, ctx, 2);
+    YanagiMotion *w = SLOT_WORK(YanagiMotion, base, ctx, 2);
 
-    w->f74 = w->f78 = w->f80 = w->f84 = 0.0f;
+    w->du = w->ddu = w->dv = w->ddv = 0.0f;
 }
 
 void func_002754F8(void) {
@@ -1987,9 +1898,9 @@ extern u8 D_006A3A70[];
         VU0_SQC2(10, 0, tmp); \
     } while (0)
 
-void func_00275500(char *base, void *k, ScriptCtx *ctx)
+void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
 {
-    Draw272A28 draw;
+    OpMdDrawReq draw;
     float rot[4] __attribute__((aligned(16)));
     float trans[4] __attribute__((aligned(16)));
     float scale[4] __attribute__((aligned(16)));
@@ -1998,176 +1909,177 @@ void func_00275500(char *base, void *k, ScriptCtx *ctx)
     float tmp[4] __attribute__((aligned(16)));
     float matC[16] __attribute__((aligned(16)));
     float matD[16] __attribute__((aligned(16)));
-    u8 *w;
-    u8 *mdl;
-    char *b10;
-    register float *tmp_p __asm__("$4");
+    YanagiMotion *w;
+    T6_LtShape *mdl;
+    Vec4 *b10;
+    register float *tmp_p __asm__("$4"); /* DEBT(REG): keep the VU length result address in a0 across all three stores */
     float len;
 
-    w = (u8 *)(base + (ctx->info->slot[2] + 0xA0));
-    if (*(u32 *)((u8 *)k + 4) == 0xFFFF) {
+    w = SLOT_WORK(YanagiMotion, base, ctx, 2);
+    if (k->model == 0xFFFF) {
         return;
     }
-    mdl = ((u8 ***)((u8 *)D_006A3924 + 0x20))[0][(*(u32 *)((u8 *)k + 4) << 3) + 7];
+    mdl = D_006A3924->res[k->model].shape;
     if (mdl == 0) {
         return;
     }
-    if (*(u32 *)(w + 0x88) == 0) {
+    if (w->key == 0) {
         func_002753C8(k, w);
     }
     if (D_006A3BC4 == 0) {
-        if (w[0x8F] == 0) {
-            if (*(u32 *)k == *(u32 *)(base + 0xC)) {
-                *(float *)(w + 0x70) += *(float *)((u8 *)k + 0x08);
-                *(float *)(w + 0x74) += *(float *)((u8 *)k + 0x0C);
-                *(float *)(w + 0x78) += *(float *)((u8 *)k + 0x10);
-                *(float *)(w + 0x7C) += *(float *)((u8 *)k + 0x14);
-                *(float *)(w + 0x80) += *(float *)((u8 *)k + 0x18);
-                *(float *)(w + 0x84) += *(float *)((u8 *)k + 0x1C);
+        if (w->b8F == 0) {
+            if (k->frame == (u32)base->frameTime) {
+                w->u += k->u;
+                w->du += k->du;
+                w->ddu += k->ddu;
+                w->v += k->v;
+                w->dv += k->dv;
+                w->ddv += k->ddv;
             }
-            *(float *)(w + 0x74) += *(float *)(w + 0x78);
-            *(float *)(w + 0x70) += *(float *)(w + 0x74);
-            *(float *)(w + 0x80) += *(float *)(w + 0x84);
-            *(float *)(w + 0x7C) += *(float *)(w + 0x80);
+            w->du += w->ddu;
+            w->u += w->du;
+            w->dv += w->ddv;
+            w->v += w->dv;
         } else {
-            *(float *)(w + 0x70) += *(float *)(w + 0x60);
-            *(float *)(w + 0x7C) += *(float *)(w + 0x64);
+            w->u += w->step.x;
+            w->v += w->step.y;
         }
-        *(float *)(w + 0x70) = (float)func_002E8D40((double)*(float *)(w + 0x70), 32768.0);
-        *(float *)(w + 0x7C) = (float)func_002E8D40((double)*(float *)(w + 0x7C), 32768.0);
-        if (((u8 *)k)[0x21] != 0) {
-            w[0x8C]++;
-            if (w[0x8C] >= ((u8 *)k)[0x21]) {
-                int anim = func_0019CFE0(((u8 *)k)[0x20]);
+        w->u = (float)func_002E8D40((double)w->u, 32768.0);
+        w->v = (float)func_002E8D40((double)w->v, 32768.0);
+        if (k->frameDelay != 0) {
+            w->timer++;
+            if (w->timer >= k->frameDelay) {
+                W3ImgPair *anim = func_0019CFE0(k->animId);
                 if (anim != 0) {
-                    w[0x8C] = 0;
-                    w[0x8D]++;
-                    if (w[0x8D] >= w[0x8E]) {
-                        w[0x8D] = 0;
+                    w->timer = 0;
+                    w->animFrame++;
+                    if (w->animFrame >= w->frameCount) {
+                        w->animFrame = 0;
                     }
-                    func_0019D008(anim, w[0x8D]);
+                    func_0019D008(anim, w->animFrame);
                 }
             }
         }
     }
-    rot[0] = *(float *)(w + 0x50) * 651.89862060546875f;
-    rot[1] = *(float *)(w + 0x54) * 651.89862060546875f;
-    rot[2] = *(float *)(w + 0x58) * 651.89862060546875f;
+    rot[0] = w->rotation.x * 651.89862060546875f;
+    rot[1] = w->rotation.y * 651.89862060546875f;
+    rot[2] = w->rotation.z * 651.89862060546875f;
     rot[3] = 0.0f;
     VU0_SQC2(0, 0, trans);
-    b10 = base + 0x10;
+    b10 = base->m10;
     tmp_p = tmp;
     VU0_LEN_275500(b10, tmp_p);
     len = tmp[0];
     {
-        register char *b20 __asm__("$3") = base + 0x20;
+        register Vec4 *b20 __asm__("$3") = &base->m10[1]; /* DEBT(REG): load the second basis vector through v1 */
+        /* DEBT(ORDER): form the second basis address before storing scale[0]. */
         __asm__ volatile("" : "+r"(b20));
         scale[0] = len;
         VU0_LEN_275500(b20, tmp_p);
     }
     scale[1] = len;
     {
-        register char *b30 __asm__("$3") = base + 0x30;
+        register Vec4 *b30 __asm__("$3") = &base->m10[2]; /* DEBT(REG): reuse v1 for the third basis vector */
         VU0_LEN_275500(b30, tmp_p);
     }
     {
-        register float one __asm__("$f1") = 1.0f;
+        register float one __asm__("$f1") = 1.0f; /* DEBT(REG): keep the unit scale in f1 and the measured length in f0 */
         scale[2] = len;
         scale[3] = one;
     }
     func_002DD128(matA);
-    MUL_COL_275500(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
-    if (draw.col[3] == 0) {
+    MUL_COL_275500(draw.color.channel, SLOT_WORK(s16, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    if (draw.color.channel[3] == 0) {
         return;
     }
     draw.flags = 0;
-    if (((u8 *)k)[0x29] & 2) {
+    if (k->mode & 2) {
         draw.flags = 4;
-    } else if (((u8 *)k)[0x29] & 1) {
+    } else if (k->mode & 1) {
         draw.flags = 0x80;
     }
-    if (((u8 *)k)[0x24] != 0) {
+    if (k->flag10 != 0) {
         draw.flags |= 0x10;
     }
-    if (((u8 *)k)[0x25] != 0) {
+    if (k->flag2000 != 0) {
         draw.flags = (draw.flags & ~0x10) | 0x2000;
     }
-    if (((u8 *)k)[0x26] != 0) {
+    if (k->flag200 != 0) {
         draw.flags |= 0x200;
     }
-    if (((u8 *)k)[0x27] != 0) {
+    if (k->flag8 != 0) {
         draw.flags |= 0x8;
     }
-    if (((u8 *)k)[0x28] == 0) {
+    if (k->disable20 == 0) {
         draw.flags |= 0x20;
     }
     draw.x04 = D_00303550;
-    if (((u8 *)k)[0x22] == 0xFF) {
-        draw.x08 = *(u16 *)(mdl + 0x16);
+    if ((u8)k->drawId == 0xFF) {
+        draw.drawId = mdl->drawId;
     } else {
-        draw.x08 = *(u16 *)((u8 *)k + 0x22);
+        draw.drawId = k->drawId;
     }
-    draw.x28 = D_006A3B30;
+    draw.lightPositions = D_006A3B30;
     {
-        register u32 s90 __asm__("$5") = *(u32 *)(base + 0x90);
-        draw.x38 = s90;
+        register T6_LtPt *s90 __asm__("$5") = base->pts; /* DEBT(REG): stage the point table in a1 before setting up the draw call */
+        draw.points = s90;
     }
-    draw.x24 = D_006A3B70;
-    draw.x3C = *(u32 *)(base + 0x94);
-    draw.x10 = (s32)(*(float *)(w + 0x70) * 65536.0f);
+    draw.lightColors = D_006A3B70;
+    draw.x3C = base->w94;
+    draw.uv.offset.u = (s32)(w->u * 65536.0f);
     draw.x0A = 0;
-    draw.x14 = (s32)(*(float *)(w + 0x7C) * 65536.0f);
-    draw.x0C = 0;
+    draw.uv.offset.v = (s32)(w->v * 65536.0f);
+    draw.x0C.word = 0;
     draw.x1C = 0;
-    draw.x20 = matC;
+    draw.matrix = matC;
     draw.x44 = 0;
-    draw.x2C = b10;
+    draw.localMatrix = b10;
     draw.x30 = matD;
     draw.x40 = 0;
     func_002DCF48(matB, D_006A3970);
-    matA[12] = matB[12] + *(float *)(w + 0x40);
-    matA[13] = matB[13] + *(float *)(w + 0x44);
-    matA[14] = matB[14] + *(float *)(w + 0x48);
-    op_rt_m_yxz(w, matA, rot, trans);
-    func_002DCE38(matD, w, b10);
+    matA[12] = matB[12] + w->translation.x;
+    matA[13] = matB[13] + w->translation.y;
+    matA[14] = matB[14] + w->translation.z;
+    op_rt_m_yxz(w->matrix, matA, rot, trans);
+    func_002DCE38(matD, w->matrix, b10);
     func_002DCE38(matD, D_006A3970, matD);
     func_002DCE38(matC, D_006A3A70, matD);
-    draw.x34 = D_006A3BCC;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
+    draw.packet = D_006A3BCC;
+    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
 }
 
-int func_00275A68(T6_PObj *o, T6_PKey *k, ScriptCtx *ctx)
+int func_00275A68(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx)
 {
     T6_PSysB *s = SLOT_WORK(T6_PSysB, o, ctx, 0);
 
-    s->parts = pppMemAlloc(D_006A3924, D_006A3924->sub, k->count * 0xA0);
+    s->parts = pppMemAlloc(D_006A3924, D_006A3924->sub, k->count * sizeof(*s->parts));
     if (s->parts == 0) {
         return 0;
     }
-    func_002EF0D0(s->parts, 0, k->count * 0xA0);
-    s->rec = pppMemAlloc(D_006A3924, D_006A3924->sub, s->nrec * 8);
+    func_002EF0D0(s->parts, 0, k->count * sizeof(*s->parts));
+    s->rec = pppMemAlloc(D_006A3924, D_006A3924->sub, s->nrec * sizeof(*s->rec));
     if (s->rec == 0) {
         return 0;
     }
-    func_002EF0D0(s->rec, 0, s->nrec * 8);
+    func_002EF0D0(s->rec, 0, s->nrec * sizeof(*s->rec));
     return 1;
 }
 
-void func_00275B30(T6_PObj *o, ScriptCtx *ctx)
+void func_00275B30(T6_PObj *o, T6_PrEnt *ctx)
 {
     T6_PLife *life = *o->life;
     T6_PSysB *s = SLOT_WORK(T6_PSysB, o, ctx, 0);
 
     func_002DD128(s);
-    s->w44 = 0;
-    s->w48 = 0;
+    s->delay = 0;
+    s->next = 0;
     s->parts = 0;
     s->rec = 0;
     s->nrec = (life->len - life->start) / 4096 + 1;
     s->done = 0;
 }
 
-void func_00275BB8(char *base, ScriptCtx *ctx)
+void func_00275BB8(char *base, T6_PrEnt *ctx)
 {
     Wkp40p4C *w = SLOT_WORK(Wkp40p4C, base, ctx, 0);
 
@@ -2181,10 +2093,10 @@ void func_00275BB8(char *base, ScriptCtx *ctx)
     }
 }
 
-void func_00275F00(T6_PObj *o, T6_PKey *k, ScriptCtx *ctx);
+void func_00275F00(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx);
 void func_00276C38(PtEmitterB *e, PtOwnerB *o);
 
-void func_00275C20(T6_PObj *o, T6_PKey *k, ScriptCtx *ctx)
+void func_00275C20(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx)
 {
     T6_PLife *life = *o->life;
     T6_PSysB *s = SLOT_WORK(T6_PSysB, o, ctx, 0);
@@ -2226,7 +2138,7 @@ void func_00275C20(T6_PObj *o, T6_PKey *k, ScriptCtx *ctx)
         s->done = 1;
     }
     if (D_006A3BC4 == 0) {
-        if (ppvMng->b1D == 0) {
+        if (ppvMng->stopMode == 0) {
             func_00275F00(o, k, ctx);
         }
         func_00276008(o, k, ctx, s);
@@ -2234,117 +2146,64 @@ void func_00275C20(T6_PObj *o, T6_PKey *k, ScriptCtx *ctx)
     }
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void func_00275DF0(void *arg0, void *arg1, void *arg2) {
-    u8 *s0 = (u8 *)arg0;
-    u8 *s1 = (u8 *)arg1;
-    register float f1 __asm__("$f1");
-    float f0;
-    register s32 z __asm__("$0");
-    void *a0;
-    void *a1;
-    register s32 a2 __asm__("$6");
-
-    *(s16 *)(s0 + 4) = 0;
-    *(s16 *)(s0 + 6) = 0;
-    *(s32 *)(s0 + 8) = 0;
-    *(s32 *)(s0 + 0) |= 1;
-    VU0_SQC2(0, 0, s0 + 0x10);
-
-    f1 = *(float *)(s1 + 0x30);
-    a0 = s0 + 0x20;
-    a1 = s1 + 0x40;
-    a2 = 0;
-    *(float *)(s0 + 0x20) = f1;
-    f0 = *(float *)(s1 + 0x34);
-    *(float *)(s0 + 0x24) = f0;
-    f1 = *(float *)(s1 + 0x38);
-    __asm__("" : "=r"(z) : "f"(f1), "r"(a0), "r"(a1), "r"(a2));
-    *(s32 *)(s0 + 0x2C) = z;
-    __asm__ volatile("" : "+f"(f1) : : "memory");
-    *(float *)(s0 + 0x28) = f1;
-    func_00270E40((float *)a0, (float *)a1, a2);
-
-    f1 = *(float *)(s1 + 0x60);
-    a0 = s0 + 0x30;
-    a1 = s1 + 0x70;
-    a2 = 0;
-    *(float *)(s0 + 0x30) = f1;
-    f0 = *(float *)(s1 + 0x64);
-    *(float *)(s0 + 0x34) = f0;
-    f1 = *(float *)(s1 + 0x68);
-    __asm__("" : "=r"(z) : "f"(f1), "r"(a0), "r"(a1), "r"(a2));
-    *(s32 *)(s0 + 0x3C) = z;
-    __asm__ volatile("" : "+f"(f1) : : "memory");
-    *(float *)(s0 + 0x38) = f1;
-    func_00270EE8((float *)a0, (float *)a1, a2);
-
-    f1 = *(float *)(s1 + 0x80);
-    a0 = s0 + 0x50;
-    *(float *)(s0 + 0x40) = f1;
-    f0 = *(float *)(s1 + 0x84);
-    *(float *)(s0 + 0x44) = f0;
-    f1 = *(float *)(s1 + 0x88);
-    __asm__("" : "=r"(z) : "f"(f1), "r"(a0));
-    *(s32 *)(s0 + 0x4C) = z;
-    __asm__ volatile("" : "+f"(f1) : : "memory");
-    *(float *)(s0 + 0x48) = f1;
-    VU0_SQC2(0, 0, a0);
-    func_00270E40((float *)a0, (float *)(s1 + 0xA0), 0);
-
-    func_002DD128(s0 + 0x60);
-    op_rot_m_z((void *)(s0 + 0x60), (void *)(s0 + 0x60), (*(float *)(s0 + 0x58) * 4096.0f) / 360.0f);
+void func_00275DF0(Particle *p, PtEmitterB *k, T6_PSysB *s)
+{
+    p->time = 0;
+    p->frame = 0;
+    p->age = 0;
+    p->flags |= 1;
+    VU0_SQC2(0, 0, &p->position);
+    p->vel.x = k->velocity.x;
+    p->vel.y = k->velocity.y;
+    p->vel.z = k->velocity.z;
+    p->vel.w = 0.0f;
+    func_00270E40(&p->vel.x, k->velocityRange, 0);
+    p->scale.x = k->scale.x;
+    p->scale.y = k->scale.y;
+    p->scale.z = k->scale.z;
+    p->scale.w = 0.0f;
+    func_00270EE8(&p->scale.x, k->scaleRange, 0);
+    p->scaleStep.x = k->scaleStep.x;
+    p->scaleStep.y = k->scaleStep.y;
+    p->scaleStep.z = k->scaleStep.z;
+    p->scaleStep.w = 0.0f;
+    VU0_SQC2(0, 0, &p->rotation);
+    func_00270E40(&p->rotation.x, k->rotationRange, 0);
+    func_002DD128(p->transform);
+    op_rot_m_z(p->transform, p->transform, p->rotation.z * 4096.0f / 360.0f);
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void func_00275F00(T6_PObj *o, T6_PKey *k, ScriptCtx *ctx) {
-    u8 *arg0 = (u8 *)o;
-    u8 *arg1 = (u8 *)k;
-    u8 *arg2 = (u8 *)ctx;
-    u8 sp[0x40];
-    u8 *s1;
-    u8 *s0;
-    s32 i;
-    register s32 v0 __asm__("$2");
+void func_00275F00(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx)
+{
+    T6_PSysB *s = SLOT_WORK(T6_PSysB, o, ctx, 0);
+    float mat[4][4];
+    int i;
+    register int delay __asm__("$2") = s->delay; /* DEBT(REG): reuse v0 for the delay before and after the burst */
 
-    s1 = arg0 + (**(s32 **)(arg2 + 0xC) + 0xA0);
-    v0 = *(s32 *)(s1 + 0x44);
-    if (v0 == 0) {
-        func_002DCF48(sp, D_006A3970);
-        for (i = 0; i < *(u8 *)(arg1 + 0xB0); i++) {
-            s0 = *(u8 **)(s1 + 0x40) + *(s32 *)(s1 + 0x48) * 0xA0;
-            func_00275DF0(s0, arg1, s1);
-            s0 += 0x10;
-            VU0_LQC2(31, 0, sp + 0x30);
-            VU0_SQC2(31, 0, s0);
-            func_00270E40((float *)s0, (float *)(arg1 + 0x10), *(u8 *)(arg1 + 0x20));
-            *(u32 *)(s1 + 0x48) += 1;
-            if (*(u32 *)(s1 + 0x48) >= *(u32 *)(arg1 + 8)) {
-                *(u32 *)(s1 + 0x48) = 0;
+    if (delay == 0) {
+        func_002DCF48(mat, D_006A3970);
+        for (i = 0; i < k->draw.burst; i++) {
+            Particle *p = &s->parts[s->next];
+            Vec4 *position;
+            func_00275DF0(p, k, s);
+            position = &p->position;
+            VU0_LQC2(31, 0, mat[3]);
+            VU0_SQC2(31, 0, position);
+            func_00270E40(&position->x, k->spread, k->spreadMode);
+            if (++s->next >= (u32)k->count) {
+                s->next = 0;
             }
         }
-        v0 = *(u8 *)(arg1 + 0xB1);
+        delay = k->draw.interval;
     }
-    *(s32 *)(s1 + 0x44) = v0 - 1;
-    __asm__ volatile("" : : : "memory");
+    s->delay = delay - 1;
+    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): store the delay before restoring ra */
 }
 
-typedef struct {
-    /* 0x00 */ u16 unk00;
-    /* 0x02 */ u16 flags;
-    /* 0x04 */ u8 col[4];
-    /* 0x08 */ u64 unk08;
-    /* 0x10 */ void *mtx;
-    /* 0x14 */ u8 *pkt;
-    /* 0x18 */ u8 unk18;
-    /* 0x1C */ void *mtx2;
-    /* 0x20 */ u32 pad20[4];
-} Pkt276008;
 
-#define k ((u8 *)k_)
-void func_00276008(T6_PObj *o, T6_PKey *k_, ScriptCtx *ctx, T6_PSysB *s_)
+void func_00276008(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx, T6_PSysB *s)
 {
-    Pkt276008 pkt;
+    ShapeDrawWork shapeWork;
     float m30[4][4] __attribute__((aligned(16)));
     float m70[4][4] __attribute__((aligned(16)));
     float mB0[4][4] __attribute__((aligned(16)));
@@ -2353,37 +2212,36 @@ void func_00276008(T6_PObj *o, T6_PKey *k_, ScriptCtx *ctx, T6_PSysB *s_)
     float m170[4][4] __attribute__((aligned(16)));
     float m1B0[4][4] __attribute__((aligned(16)));
     float m1F0[4][4] __attribute__((aligned(16)));
-    u8 *s = (u8 *)s_;
-    u8 **entry;
+    ShapeAnimation **entry;
     u8 *shape;
-    u8 *data;
-    u8 *part;
+    ShapeAnimation *data;
+    Particle *part;
     float *w;
     s32 n;
     s32 i;
     float zero;
 
-    if (*(u32 *)(k + 4) == 0xFFFF) {
+    if (k->id == 0xFFFF) {
         return;
     }
-    entry = *(u8 ***)((u8 *)D_006A3924 + 0x24) + *(u32 *)(k + 4);
-    pkt.flags = 0;
-    if (k[0xB2] != 0) {
-        pkt.flags = 0x800;
+    entry = D_006A3924->tbl + k->id;
+    shapeWork.draw.flags = 0;
+    if (k->draw.flag800 != 0) {
+        shapeWork.draw.flags = 0x800;
     }
-    if (k[0xB3] != 0) {
-        pkt.flags |= 0x400;
+    if (k->draw.flag400 != 0) {
+        shapeWork.draw.flags |= 0x400;
     }
-    if (k[0xB4] != 0) {
-        pkt.mtx2 = m70;
+    if (k->draw.secondMatrix != 0) {
+        shapeWork.draw.secondMatrix = m70;
     } else {
-        pkt.mtx2 = 0;
+        shapeWork.draw.secondMatrix = 0;
     }
-    pkt.unk18 = 0;
+    shapeWork.draw.field18 = 0;
     data = *entry;
     zero = 0.0f;
-    pkt.unk08 = 0;
-    pkt.mtx = m30;
+    __builtin_memset(shapeWork.draw.params, 0, sizeof(shapeWork.draw.params));
+    shapeWork.draw.matrix = m30;
     func_002DD0C0(mF0, D_006A3970);
     mF0[3][2] = zero;
     mF0[3][1] = zero;
@@ -2399,43 +2257,42 @@ void func_00276008(T6_PObj *o, T6_PKey *k_, ScriptCtx *ctx, T6_PSysB *s_)
     func_002DCF48(m170, m170);
     func_002DCE38(mF0, m170, mF0);
     func_002DD128(m170);
-    if (*(float *)(k + 0xD0) != zero || *(float *)(k + 0xD4) != zero || *(float *)(k + 0xD8) != zero) {
-        m170[0][0] = *(float *)(k + 0xD0);
-        m170[1][1] = *(float *)(k + 0xD4);
-        m170[2][2] = *(float *)(k + 0xD8);
+    if (k->draw.local.scale.x != zero || k->draw.local.scale.y != zero || k->draw.local.scale.z != zero) {
+        m170[0][0] = k->draw.local.scale.x;
+        m170[1][1] = k->draw.local.scale.y;
+        m170[2][2] = k->draw.local.scale.z;
     } else {
         m170[2][2] = 1.0f;
         m170[1][1] = 1.0f;
         m170[0][0] = 1.0f;
     }
-    m170[3][0] = *(float *)(k + 0xC0);
-    m170[3][1] = *(float *)(k + 0xC4);
-    m170[3][2] = *(float *)(k + 0xC8);
+    m170[3][0] = k->draw.local.translation.x;
+    m170[3][1] = k->draw.local.translation.y;
+    m170[3][2] = k->draw.local.translation.z;
     func_002DD128(m130);
     VU0_MUL_MATRIX(m1B0, D_006A3A70, D_006A3970);
     VU0_MUL_MATRIX(m1F0, m1B0, D_006A3930);
-    part = *(u8 **)(s + 0x40);
-    w = (float *)((u8 *)o + (ctx->info->slot[2] + 0xA0));
-    n = *(s32 *)(k + 8);
-    for (i = 0; i < n; i++, part += 0xA0) {
-        if (*(u32 *)part & 1) {
-            /* DEBT(CAST): keys[h6].ofs of the shape header at +0x10; the integer sum keeps the index first */
-            shape = data + *(s16 *)(((*(u16 *)(part + 6) << 3) + (s32)data) + 0x10);
-            MMI_MUL_COLOR(pkt.col, *(u8 **)(s + 0x4C) + (*(s32 *)(part + 8) << 3), (u8 *)ppvMng + 0x70);
+    part = s->parts;
+    w = SLOT_WORK(float, o, ctx, 2);
+    n = k->count;
+    for (i = 0; i < n; i++, part++) {
+        if (part->flags & 1) {
+            shape = (u8 *)data + (part->frame + data->frames)->offset;
+            MMI_MUL_COLOR(shapeWork.draw.color.channel, &s->rec[part->age], ppvMng->scale);
             func_002DD128(mB0);
-            mB0[0][0] = *(float *)(part + 0x30);
-            mB0[1][1] = *(float *)(part + 0x34);
-            mB0[2][2] = *(float *)(part + 0x38);
-            VU0_MUL_MATRIX(mB0, part + 0x60, mB0);
-            m130[3][0] = *(float *)(part + 0x10) + w[0];
-            m130[3][1] = *(float *)(part + 0x14) + w[1];
-            m130[3][2] = *(float *)(part + 0x18) + w[2];
+            mB0[0][0] = part->scale.x;
+            mB0[1][1] = part->scale.y;
+            mB0[2][2] = part->scale.z;
+            VU0_MUL_MATRIX(mB0, part->transform, mB0);
+            m130[3][0] = part->position.x + w[0];
+            m130[3][1] = part->position.y + w[1];
+            m130[3][2] = part->position.z + w[2];
             VU0_MUL_MATRIX(m30, mF0, mB0);
             VU0_MUL_MATRIX(m30, m130, m30);
             VU0_MUL_MATRIX(m30, m1F0, m30);
-            if (k[0xB4] != 0) {
+            if (k->draw.secondMatrix != 0) {
                 VU0_MUL_MATRIX(m70, mF0, mB0);
-                switch (k[0xE0]) {
+                switch (k->draw.local.mode) {
                 case 0:
                     VU0_MUL_MATRIX(m70, m170, m70);
                     VU0_MUL_MATRIX(m70, m130, m70);
@@ -2456,19 +2313,18 @@ void func_00276008(T6_PObj *o, T6_PKey *k_, ScriptCtx *ctx, T6_PSysB *s_)
                     break;
                 }
             }
-            pkt.pkt = D_006A3BCC;
-            D_006A3BCC = (u8 *)func_002CD590(shape, &pkt);
+            shapeWork.draw.packet = D_006A3BCC;
+            D_006A3BCC = func_002CD590(shape, &shapeWork.draw);
         }
     }
 }
-#undef k
 
 
 void func_00276C38(PtEmitterB *e, PtOwnerB *o)
 {
-    PtAnim *anim = D_006A3924->tbl[e->id];
+    ShapeAnimation *anim = D_006A3924->tbl[e->id];
     Particle *p = o->parts;
-    PtKey *k;
+    ShapeFrame *k;
     int i;
     u16 f;
     int n = e->count;
@@ -2476,25 +2332,25 @@ void func_00276C38(PtEmitterB *e, PtOwnerB *o)
     for (i = 0; i < n; i++, p++) {
         if (p->flags & 1) {
             p->age++;
-            k = &anim->keys[p->frame];
+            k = &anim->frames[p->frame];
             if (p->age >= o->nrec) {
                 p->flags &= ~1;
             }
-            p->vel.x += e->velB.x;
-            p->vel.y += e->velB.y;
-            p->vel.z += e->velB.z;
-            func_002DD020(&p->v10, &p->v10, &p->vel);
-            p->acc.x += e->accB.x;
-            p->acc.y += e->accB.y;
-            p->acc.z += e->accB.z;
-            p->pos.x += p->acc.x;
-            p->pos.y += p->acc.y;
-            p->pos.z += p->acc.z;
+            p->vel.x += e->acceleration.x;
+            p->vel.y += e->acceleration.y;
+            p->vel.z += e->acceleration.z;
+            func_002DD020(&p->position, &p->position, &p->vel);
+            p->scaleStep.x += e->scaleAccel.x;
+            p->scaleStep.y += e->scaleAccel.y;
+            p->scaleStep.z += e->scaleAccel.z;
+            p->scale.x += p->scaleStep.x;
+            p->scale.y += p->scaleStep.y;
+            p->scale.z += p->scaleStep.z;
             p->time += e->speed.h;
-            if (p->time >= k->dur) {
-                p->time -= k->dur;
+            if (p->time >= k->duration) {
+                p->time -= k->duration;
                 f = p->frame;
-                if (++p->frame >= anim->frames) {
+                if (++p->frame >= anim->packetCount) {
                     if (k->flags & 0x80) {
                         p->frame = 0;
                     } else {

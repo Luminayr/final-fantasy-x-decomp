@@ -19,37 +19,25 @@ void func_00207F60(int a, int b, int c, u8 d)
     func_00207F70((u8 *)a, b, c, d, 0x80);
 }
 
-typedef struct {
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-    s16 x;
-    s16 y;
-    u8 pad[10];
-    u8 b12;
-    u8 b13;
-} ToFont207F70;
-
-extern ToFont207F70 D_00323918;
+extern TextItem D_00323918;
 extern u8 D_00323930[];
 void TOMakePktFont1612(void *p, void *q);
 
 void func_00207F70(u8 *str, int x, int y, u8 a3, u8 a4)
 {
-    ToFont207F70 *p = &D_00323918;
+    TextItem *p = &D_00323918;
     u8 *q = D_00323930;
 
     func_002EF0D0(q, 0, 0x20);
     func_002EF0D0(p, 0, 0x14);
-    p->x = x;
-    p->y = y;
-    p->r = 0x80;
-    p->g = 0x80;
-    p->b = 0x80;
-    p->a = a4;
-    p->b12 = 0;
-    p->b13 = a3;
+    p->box.x0 = x;
+    p->box.y0 = y;
+    p->col.c[0] = 0x80;
+    p->col.c[1] = 0x80;
+    p->col.c[2] = 0x80;
+    p->col.c[3] = a4;
+    p->f12 = 0;
+    p->f13 = a3;
     while (*str != 0) {
         str = func_00204CA8(str, q);
         TOMakePktFont1612(p, q);
@@ -94,19 +82,19 @@ void func_002082B8(s32 arg0, u8 *arg1, TextItem *arg2);
 
 void func_00208100(s32 a0, u8 *s, int x, int y, int b13)
 {
-    ToFont207F70 *p = &D_00323918;
+    TextItem *p = &D_00323918;
     u8 *q = D_00323930;
 
     func_002EF0D0(q, 0, 0x20);
     func_002EF0D0(p, 0, 0x14);
-    p->x = x;
-    p->y = y;
-    D_00323918.r = 0x80;
-    p->g = 0x80;
-    p->b = 0x80;
-    p->a = 0x80;
-    p->b13 = b13;
-    p->b12 = 0;
+    p->box.x0 = x;
+    p->box.y0 = y;
+    D_00323918.col.c[0] = 0x80;
+    p->col.c[1] = 0x80;
+    p->col.c[2] = 0x80;
+    p->col.c[3] = 0x80;
+    p->f13 = b13;
+    p->f12 = 0;
     while (*s != 0) {
         switch (TOGetGroup(*s)) {
         case 4:
@@ -115,14 +103,14 @@ void func_00208100(s32 a0, u8 *s, int x, int y, int b13)
             break;
         case 2:
             if (*s == 0x10 && (u32)(s[1] - 0x50) < 8) {
-                func_002082B8(a0, s, (TextItem *)p);
+                func_002082B8(a0, s, p);
             } else if (*s == 0x0B) {
-                func_001FABF0(s[1], p->x, p->y);
-                p->x += func_002083E8(s[1]);
+                func_001FABF0(s[1], p->box.x0, p->box.y0);
+                p->box.x0 += func_002083E8(s[1]);
             }
             break;
         case 3:
-            func_002082B8(a0, s, (TextItem *)p);
+            func_002082B8(a0, s, p);
             break;
         }
         s = (u8 *)TOSkipCode(s);
@@ -143,7 +131,7 @@ void func_002082B8(s32 arg0, u8 *arg1, TextItem *arg2) {
             do {
                 if (var_2 == 7) {
                     if ((u32) ((var_16[1] + 0x20) & 0xFF) < 0x10U) {
-                        arg2->x += var_16[1] + 0xFF20;
+                        arg2->box.x0 += var_16[1] + 0xFF20;
                     }
                 } else if (TOGetGroup(var_16[0]) == 3) {
                     { u8 *_a1 = var_16; __asm__ volatile("" : "+r"(_a1)); func_002082B8(arg0, _a1, arg2); }

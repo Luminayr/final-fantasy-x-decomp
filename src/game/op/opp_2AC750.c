@@ -134,7 +134,6 @@ void _anm_op_rot_m_z(void *a, void *b, float f) __asm__("op_rot_m_z");
 void _anm_func_002B56D8(void *a, void *b, void *c) __asm__("func_002B56D8");
 void _anm_op_m_copy(void *a, void *b) __asm__("op_m_copy");
 void _anm_opus_draw_off(void *o, s16 id) __asm__("opus_draw_off");
-s32 _anm_func_002CD590(void *a, void *b) __asm__("func_002CD590");
 
 /* one float of the sub, clamped to 0..255 and stored as a byte (alpha); a plain block, not do/while(0): a loop end
  * would get an 8-byte label alignment */
@@ -290,7 +289,7 @@ void opp_anm(u8 *th, u8 *b)
         }
     }
     if (!(_anm_drawoff[sub[0x18]] & sub[0xB3])) {
-        *(s32 *)(b + 0x54) = _anm_func_002CD590(*(void **)(sub + 0xE8), th);
+        *(void **)(b + 0x54) = func_002CD590(*(void **)(sub + 0xE8), (ShapeDrawParams *)th);
     }
 }
 
@@ -299,7 +298,6 @@ extern u8 _acd_drawoff[] __asm__("owu_chr_drawoff_back");
 void _acd_func_002B5880(void *dst, void *m, void *src) __asm__("func_002B5880");
 void _acd_func_002B56D8(void *a, void *b, void *c) __asm__("func_002B56D8");
 void _acd_op_m_copy(void *a, void *b) __asm__("op_m_copy");
-u8 *_acd_func_002CD590(u32 a, void *b) __asm__("func_002CD590");
 
 /* DEBT(FAKE): values the original keeps in stack slots (spilled by its register allocator) and reloads at each use.
  * Not volatile: the epilogue sharing of the early returns depends on plain memory accesses. */
@@ -653,7 +651,7 @@ void func_002ACD20(u8 *th_, u8 *b_)
             VU0_SQC2(28, 0x10, w);
             {
                 u32 a0p = md;
-                rv = _acd_func_002CD590(a0p, th);
+                rv = func_002CD590((void *)a0p, (ShapeDrawParams *)th);
             }
         }
         t += dt;
@@ -728,7 +726,6 @@ void _yod_func_002B5880(void *dst, void *m, void *src) __asm__("func_002B5880");
 void _yod_func_002B56D8(void *a, void *b, void *c) __asm__("func_002B56D8");
 void _yod_func_002B5978(void *dst, void *src, float s) __asm__("func_002B5978");
 void _yod_op_m_copy(void *a, void *b) __asm__("op_m_copy");
-u8 *_yod_func_002CD590(u32 a, void *b) __asm__("func_002CD590");
 u8 *_yod_opus_no_get(void *o, void *sub, s16 id) __asm__("opus_no_get");
 float _yod_MsGetChrGround(s32 id) __asm__("MsGetChrGround");
 
@@ -1222,7 +1219,7 @@ void opp_anm_yodare(u8 *th_, u8 *b_)
                 VU0_SQC2(28, 0x10, w);
                 {
                     u32 a0p = md;
-                    rv = _yod_func_002CD590(a0p, th);
+                    rv = func_002CD590((void *)a0p, (ShapeDrawParams *)th);
                 }
             }
             i += 1;
@@ -1479,7 +1476,6 @@ void _amm_func_002B5880(void *dst, void *m, void *src) __asm__("func_002B5880");
 void _amm_func_002B56D8(void *a, void *b, void *c) __asm__("func_002B56D8");
 void _amm_func_002B5978(void *dst, void *src, float s) __asm__("func_002B5978");
 void _amm_op_m_copy(void *a, void *b) __asm__("op_m_copy");
-u8 *_amm_func_002CD590(u8 *a, void *b) __asm__("func_002CD590");
 void _amm_func_00107428(void *chr, s32 bone, void *in, void *out) __asm__("func_00107428");
 float _amm_func_00110AF0(void *chr) __asm__("func_00110AF0");
 void _amm_opus_chara_root_m_get(void *m, void *chr) __asm__("opus_chara_root_m_get");
@@ -1971,7 +1967,7 @@ dispatch:
             pk = AMM_V(u8 *, sp.pkt);
             a = (u8 *)((s32)a + (s32)an);
             *(u8 **)(th + 0x14) = pk;
-            sp.pkt = _amm_func_002CD590(a, tha);
+            sp.pkt = func_002CD590(a, (ShapeDrawParams *)tha);
         }
         goto cont_reload;
     }

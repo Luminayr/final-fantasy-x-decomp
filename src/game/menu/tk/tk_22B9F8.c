@@ -224,7 +224,7 @@ int MsGetSaveChrArmorModel(int);
 int TkMn2ArmsRefreshArms(int *stp)
 {
     int ret = 0;
-    int prevCtrl = AtelChangeCurrentCtrl(0);
+    EvGameState *prevCtrl = AtelChangeCurrentCtrl(0);
     int total = AtelGetTotalActorNumber2();
     int st = *stp;
 
@@ -376,7 +376,6 @@ void TkMenuSetMP(int, int);
 Task *TOMenuGetYesNoWindow(void);
 void TOMenuCloseYesNoWindow(void);
 void TkMsSetSaveParamAll(void);
-void AtelRegistCallbackQue2(int, int (*)(int *), void *);
 void TkMenuMainSleepMenu(int);
 int TkMenuMainActiveMenu(int, int);
 

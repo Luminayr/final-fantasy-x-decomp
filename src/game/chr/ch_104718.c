@@ -363,7 +363,7 @@ struct MotionTblOld2 {
     s32 count;
     s32 w8;
     s32 wC;
-    ChrBoneMap *ptrs[0];
+    ChrBoneRemap *ptrs[0];
 };
 
 extern s8 D_003035A8[];
@@ -386,7 +386,7 @@ void Ch_SetSysMotion(Chr *chr, int grp, int idx)
             if (seqs == 0) {
                 return;
             }
-            if (((int)((u64)chr->flags >> 41) & 1) && grp == 1 && idx == 0x10) {
+            if (((int)((u64)chr->flags.raw >> 41) & 1) && grp == 1 && idx == 0x10) {
                 func_00117D38(chr, 4, 1);
             }
             seq = seqs[idx];
@@ -489,7 +489,7 @@ void Chb_AttachMotionTBL_OLD(ChrParam *blk)
         p2->self = p2;
         if (diff != 0) {
             for (i = 0; i < p2->count; i++) {
-                p2->ptrs[i] = (ChrBoneMap *)((s32)p2->ptrs[i] + diff);
+                p2->ptrs[i] = (ChrBoneRemap *)((s32)p2->ptrs[i] + diff);
             }
         }
     }
@@ -859,19 +859,19 @@ int Ch_SetSequence(Chr *chr, u32 seq)
     HdlRec *hdl;
     ChrParam *m;
 
-    chr->p764 = 0;
+    chr->boneRemap = 0;
     m = chr->param;
     if (chr->h00 != grp) {
         if (m->w70 & 1) {
-            ChrBoneMap **arr = m->p114;
+            ChrBoneRemap **arr = m->p114;
             if (arr != 0) {
                 register s32 v __asm__("$2") = m->h110;
                 s32 i = 0;
                 if (v > 0) {
                     s32 n = v;
                     do {
-                        if ((*arr)->id == (s32)grp) {
-                            chr->p764 = *arr;
+                        if ((s16)(*arr)->h00 == (s32)grp) {
+                            chr->boneRemap = *arr;
                             break;
                         }
                         i++;
@@ -885,12 +885,12 @@ int Ch_SetSequence(Chr *chr, u32 seq)
             if (old != 0) {
                 s32 i = 0;
                 if (old->count > 0) {
-                    ChrBoneMap *p0 = old->ptrs[0];
-                    if (p0->id == (s32)grp) {
-                        chr->p764 = p0;
+                    ChrBoneRemap *p0 = old->ptrs[0];
+                    if ((s16)p0->h00 == (s32)grp) {
+                        chr->boneRemap = p0;
                     } else {
                         s32 hv;
-                        register ChrBoneMap *pi __asm__("$2");
+                        register ChrBoneRemap *pi __asm__("$2");
                         do {
                             register s32 cnt __asm__("$2") = old2->count;
                             i++;
@@ -900,17 +900,17 @@ int Ch_SetSequence(Chr *chr, u32 seq)
                             {
                                 register u32 addr __asm__("$2") = (u32)old + (i << 2);
                                 __asm__("" : "+r"(addr));
-                                pi = *(ChrBoneMap **)(addr + 16);
+                                pi = *(ChrBoneRemap **)(addr + 16);
                             }
-                            hv = pi->id;
+                            hv = (s16)pi->h00;
                         } while (hv != (s32)grp);
-                        chr->p764 = pi;
+                        chr->boneRemap = pi;
                     done_old:;
                     }
                 }
             }
         }
-        if (chr->p764 == 0) {
+        if (chr->boneRemap == 0) {
             vm->b2A = 0;
             vm->h1C = 1;
             return 1;
@@ -967,11 +967,11 @@ int Ch_SetSequence(Chr *chr, u32 seq)
                     } else {
                         vm->h2E = 4;
                     }
-                    d1a0 = chr->flags | 0x1000000;
+                    d1a0 = chr->flags.raw | 0x1000000;
                     w10 = hdl->w10;
                     chr->w7F0 = c_neg1;
                     chr->w7F4 = w10;
-                    chr->flags = d1a0;
+                    chr->flags.raw = d1a0;
                     chr->b7F9 = 0;
                     chr->b7FA = 0;
                     vm->b32 = c_1;

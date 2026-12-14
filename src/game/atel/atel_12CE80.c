@@ -70,9 +70,6 @@ int func_0012CFC0(Actor *a, void *op, ScriptCtx *ctx) {
 }
 
 int SndIsSepPlay(int a);
-int func_00138E90(ScrBlobQ *b);
-int func_00138ED8(ScrBlobQ *b, int i);
-int func_00138F30(ScrBlobQ *b, int i);
 void SndSepVolumeTranslate(int a, int b, int c);
 
 int func_0012CFF8(Actor *a, void *op, ScriptCtx *ctx)

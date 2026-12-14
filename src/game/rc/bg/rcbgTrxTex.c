@@ -109,80 +109,69 @@ void func_0019A420(W3Img *o) {
     }
 }
 
-void *func_0019A4A8(void) {
-    void *p = _rcAlloc(0xA0, D_0056DB70, 0x18);
+W3ImgPair *func_0019A4A8(void) {
+    W3ImgPair *p = _rcAlloc(0xA0, D_0056DB70, 0x18);
 
     func_0019A510(p);
     return p;
 }
 
-void func_0019A4E8(void *p) {
+void func_0019A4E8(W3ImgPair *p) {
     func_0019A578(p);
     func_0018FC10(p);
 }
 
-void func_0019A510(void *p) {
-    S2Obj9A *o = p;
-
-    o->w0 = 0x20003;
-    o->p4 = func_0019A4E8;
-    o->w8 = 0;
-    o->pC = func_0019A6A8;
-    o->h12 = 0;
-    o->h10 = 0;
+void func_0019A510(W3ImgPair *o) {
+    o->id = 0x20003;
+    o->dtor = func_0019A4E8;
+    o->update = 0;
+    o->draw = func_0019A6A8;
+    o->height = 0;
+    o->width = 0;
     o->w14 = -1;
-    o->f18 = 0;
-    func_00199F40(o->sub20);
-    func_00199F40(o->sub60);
+    o->tex0.raw = 0;
+    func_00199F40(&o->image);
+    func_00199F40(&o->palette);
 }
 
-void func_0019A578(void *p) {
-    S2Obj9A *o = p;
-
-    func_00199F90(o->sub20);
-    func_00199F90(o->sub60);
+void func_0019A578(W3ImgPair *o) {
+    func_00199F90(&o->image);
+    func_00199F90(&o->palette);
 }
 
 void func_0019A5A8(void) {
 }
 
-void func_0019A5B0(void *p, int v) {
-    S2Obj9A *o = p;
-
-    func_0019A1A0(o->sub20, v);
-    func_0019A1A0(o->sub60, v);
+void func_0019A5B0(W3ImgPair *o, int v) {
+    func_0019A1A0(&o->image, v);
+    func_0019A1A0(&o->palette, v);
 }
 
-int func_0019A5F0(void *p)
+int func_0019A5F0(W3ImgPair *o)
 {
-    S2Obj9A *o = p;
-
-    return func_0019A1A8((W3Img *)o->sub20);
+    return func_0019A1A8(&o->image);
 }
 
-void func_0019A610(void *p, V2Tex0 tex)
+void func_0019A610(W3ImgPair *o, V2Tex0 tex)
 {
-    S2Obj9A *o = p;
     int tbp = tex.tbp0;
     int tbw = tex.tbw;
     int cbp = tex.cbp;
 
-    *(V2Tex0 *)&o->f18 = tex; /* DEBT(CAST): S2Obj9A.f18 holds the TEX0 value */
-    func_0019A078(o->sub20, tbp, tbw, 0x13, 0, 0, o->h10, o->h12);
-    func_0019A078(o->sub60, cbp, 1, 0, 0, 0, 0x10, 0x10);
+    o->tex0.fields = tex;
+    func_0019A078(&o->image, tbp, tbw, 0x13, 0, 0, o->width, o->height);
+    func_0019A078(&o->palette, cbp, 1, 0, 0, 0, 0x10, 0x10);
 }
 
-void func_0019A6A8(void *p)
+void func_0019A6A8(W3ImgPair *o)
 {
-    S2Obj9A *o = p;
-
-    rcbgTrxDraw((W3Img *)o->sub60);
-    rcbgTrxDraw((W3Img *)o->sub20);
+    rcbgTrxDraw(&o->palette);
+    rcbgTrxDraw(&o->image);
 }
 
-void *func_0019A6D8(void) {
-    S2Obj9A *o = func_0019A4A8();
+W3ImgPair *func_0019A6D8(void) {
+    W3ImgPair *o = func_0019A4A8();
 
-    o->w0 = 0x20006;
+    o->id = 0x20006;
     return o;
 }

@@ -1,9 +1,6 @@
 /* tu_277 0x254028-0x254a38: medium; decode (config/tu_map.tsv) */
-#define TkMtCalcSpline _hdr_TkMtCalcSpline
-#define func_002D5448 _hdr_func_002D5448
-#define spline_get_near_point _hdr_spline_get_near_point
-#define spline_get_near_point_init _hdr_spline_get_near_point_init
 #include "common.h"
+#include "ffx/s2.h"
 #include "ffx/q3.h"
 #include "ffx/r6.h"
 #include "ffx/w8.h"
@@ -11,10 +8,6 @@
 #include "ffx/s6.h"
 #include "ffx/u4.h"
 #include "ffx/v6.h"
-#undef spline_get_near_point_init
-#undef spline_get_near_point
-#undef func_002D5448
-#undef TkMtCalcSpline
 
 int func_00254028(Actor *a, int b, ScriptCtx *ctx) {
     AtelPopStackInteger(a, ctx);
@@ -23,16 +16,7 @@ int func_00254028(Actor *a, int b, ScriptCtx *ctx) {
 
 extern float D_00327068;
 extern float D_0032706C;
-void TkMtCalcSpline(s32 a, void *b, s32 c, float f);
-void func_002D5448(s32 a, void *b, s32 c, float f);
-
-typedef struct {
-    int count;
-    int pad[3];
-    float pts[1][4];
-} DecodeSpline;
-
-float spline_get_near_point(DecodeSpline *sp, float x, float y, float z, float *ox, float *oy, float *oz, int flag)
+float spline_get_near_point(ScriptSpline *sp, float x, float y, float z, float *ox, float *oy, float *oz, int flag)
 {
     float p0[4];
     float p1[4];
@@ -40,7 +24,8 @@ float spline_get_near_point(DecodeSpline *sp, float x, float y, float z, float *
     float *pp1 = p1;
     float *pp2 = p2;
     int i;
-    register void *pts __asm__("$21") = sp->pts;
+    /* DEBT(REG): keep the point table in s5 across all three samples. */
+    register Vec4 *pts __asm__("$21") = sp->points;
     int count = sp->count;
     float step = 10.0f / D_0032706C;
 
@@ -50,9 +35,9 @@ float spline_get_near_point(DecodeSpline *sp, float x, float y, float z, float *
         float dx, dy, dz;
 
         if (flag == 0) {
-            TkMtCalcSpline((s32)pp1, pts, count, D_00327068 - dt);
+            TkMtCalcSpline(pp1, pts, count, D_00327068 - dt);
         } else {
-            func_002D5448((s32)pp1, pts, count, D_00327068 - dt);
+            func_002D5448(pp1, pts, count, D_00327068 - dt);
         }
         dx = p1[0] - x;
         dy = p1[1] - y;
@@ -60,9 +45,9 @@ float spline_get_near_point(DecodeSpline *sp, float x, float y, float z, float *
         d1 = dx * dx + dy * dy + dz * dz;
 
         if (flag == 0) {
-            TkMtCalcSpline((s32)pp2, pts, count, D_00327068 + dt);
+            TkMtCalcSpline(pp2, pts, count, D_00327068 + dt);
         } else {
-            func_002D5448((s32)pp2, pts, count, D_00327068 + dt);
+            func_002D5448(pp2, pts, count, D_00327068 + dt);
         }
         dx = p2[0] - x;
         dy = p2[1] - y;
@@ -70,9 +55,9 @@ float spline_get_near_point(DecodeSpline *sp, float x, float y, float z, float *
         d2 = dx * dx + dy * dy + dz * dz;
 
         if (flag == 0) {
-            TkMtCalcSpline((s32)p0, pts, count, D_00327068);
+            TkMtCalcSpline(p0, pts, count, D_00327068);
         } else {
-            func_002D5448((s32)p0, pts, count, D_00327068);
+            func_002D5448(p0, pts, count, D_00327068);
         }
         dx = p0[0] - x;
         dy = p0[1] - y;
@@ -126,7 +111,7 @@ float spline_get_near_point(DecodeSpline *sp, float x, float y, float z, float *
 
 float sqrtf(float);
 
-float spline_get_near_point_init(DecodeSpline *sp, float x, float y, float z, int flag)
+float spline_get_near_point_init(ScriptSpline *sp, float x, float y, float z, int flag)
 {
     float p[4];
     float prev[4];
@@ -135,7 +120,7 @@ float spline_get_near_point_init(DecodeSpline *sp, float x, float y, float z, in
     float rz = z;
     float ry = y;
     int count;
-    void *pts;
+    Vec4 *pts;
     float t;
     float step;
     float min_d2;
@@ -143,21 +128,21 @@ float spline_get_near_point_init(DecodeSpline *sp, float x, float y, float z, in
     *(s32 *)&D_0032706C = 0;
     t = D_0032706C;
     D_00327068 = t;
-    pts = sp->pts;
+    pts = sp->points;
     count = sp->count;
     step = 1.0f / (float)(count * 10);
     min_d2 = 999999.0f;
     if (flag == 0) {
-        TkMtCalcSpline((s32)prev, pts, count, t);
+        TkMtCalcSpline(prev, pts, count, t);
     } else {
-        func_002D5448((s32)prev, pts, count, t);
+        func_002D5448(prev, pts, count, t);
     }
     for (;;) {
         float d2;
         if (flag == 0) {
-            TkMtCalcSpline((s32)p, pts, count, t);
+            TkMtCalcSpline(p, pts, count, t);
         } else {
-            func_002D5448((s32)p, pts, count, t);
+            func_002D5448(p, pts, count, t);
         }
         diff[0] = p[0] - prev[0];
         diff[1] = p[1] - prev[1];
@@ -233,7 +218,6 @@ void func_00254730(float *a0, int a1, int a2, S58FE54 *a3)
 {
     MsScreen *scr = &_dec_ms_screen;
     float f20 = (float)a1;
-    /* DEBT(FAKE): register pins fix $f0..$f4 allocation in tanf argument */
     float pi = 3.1415f;
     float d180 = 180.0f;
     float f4 = 4.0f;
@@ -243,8 +227,11 @@ void func_00254730(float *a0, int a1, int a2, S58FE54 *a3)
     float sx;
 
     {
+        /* DEBT(REG): load the angle into the argument register. */
         register float fov __asm__("$f12") = a0[9];
+        /* DEBT(REG): reuse the pi register for the product. */
         register float prod __asm__("$f1") = fov * pi;
+        /* DEBT(REG): divide into the tanf argument register. */
         register float q __asm__("$f12") = prod / d180;
         t = q * 0.5f;
     }

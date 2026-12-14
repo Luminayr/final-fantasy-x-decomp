@@ -47,7 +47,6 @@ extern s8 D_0058F931;
 extern s8 D_0058F932;
 
 /* callee prototypes used by the wrappers in this range (parameter lists reconstructed from call sites) */
-void AtelRegistCallbackQue2(int a, void (*fn)(void), char *name); /* DEBT(TYPE): registers a callback + name */
 void func_00139D48(int a, int b, int c);
 void opd_exit_from_ovl(void);
 void Sg_EventjumpDispose(void);
@@ -78,8 +77,8 @@ int MsSetSaveCommand(int id, int cmd, int on);
 int func_00146B40(s32 *state);
 int func_00146CB8(s32 *state);
 int func_00147290(s32 *st);
-int func_00147C78(int *st); /* DEBT(TYPE): registered through AtelRegistCallbackQue2 as a void (*)(void) */
-int func_00147CD8(int *st); /* DEBT(TYPE): see func_00147C78 */
+int func_00147C78(int *st);
+int func_00147CD8(int *st);
 extern char D_0056AE00[];
 extern char D_0056AE08[];
 extern char D_0056AE70[];
@@ -87,16 +86,15 @@ extern char D_0056AE98[];
 extern char D_0056AEA0[];
 extern u8 D_0056B590[];
 
-/* small zeroable record at func_0014CE48 / func_0014D028 (DEBT(NAME): fields unnamed, layout from stores) */
-typedef struct Rec14CE48 {
-    u8 *x0;
-    s16 x4;
-    s16 x6;
-    u8 x8;
-    u8 x9;
-    u8 xA;
+typedef struct AtelRumbleChannel {
+    AtelRumbleKey *next;
+    s16 elapsed;
+    s16 duration;
+    u8 start;
+    u8 target;
+    u8 current;
     u8 padB[5]; /* DEBT(PADDING): records are 0x10 apart (func_0014D0A0) */
-} Rec14CE48;
+} AtelRumbleChannel;
 
 /* table accessor header at func_0014B428 / func_0014B448 (DEBT(NAME)) */
 typedef struct TblHdr {
@@ -122,46 +120,46 @@ int Ch_DataRead(int);
 void func_001AAA38(int, int);
 void MsScreenResetShake(int);
 
-/* 0x1C-byte and 0x24-byte table entries (DEBT(NAME)) */
-typedef struct Ent1C {
-    u8 b0;
-    u8 b1;
+typedef struct AtelShapeSlot {
+    u8 active;
+    u8 brightness;
     u8 b2;
-    u8 b3;
-    s16 h4;
-    s16 h6;
-    u16 h8;
-    u16 hA;
-    u16 hC;
+    u8 drawMode;
+    s16 x;
+    s16 y;
+    u16 scaleX;
+    u16 scaleY;
+    u16 frame;
     u8 padE[2];
-    u8 b10;
-    u8 b11;
-    u8 b12;
-    u8 b13;
-    int w14;
-    int w18;
-} Ent1C;
-typedef struct Ent24 {
-    Rec14CE48 rec[2];
-    u16 x20;
-    u8 x22;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 alpha;
+    ShapeAnimation *animation;
+    int elapsed;
+} AtelShapeSlot;
+
+typedef struct AtelRumbleSlot {
+    AtelRumbleChannel channels[2];
+    u16 starts;
+    u8 mode;
     u8 pad23;
-} Ent24;
-extern Ent1C IsAtelTextureLoaded[];
-extern Ent24 D_0058F7F8[];
-extern u8 *D_0058E9A8[];
+} AtelRumbleSlot;
+extern AtelShapeSlot IsAtelTextureLoaded[128];
+extern AtelRumbleSlot D_0058F7F8[8];
+extern AtelOperation *D_0058E9A8[];
 extern s32 D_0058E3E8;
 extern s32 D_0058E3EC;
 extern char D_0056AE88[];
-extern s32 D_0058F7E8;
-extern s32 D_0058F7EC;
-extern s32 D_0058F7F0;
+extern u64 *D_0058F7E8;
+extern volatile u32 D_0058F7EC;
+extern struct OpTim2 *D_0058F7F0;
 
 int func_00147A28(s32 *state);
 int func_0013CCA0(int a);
 int MsEventEffectRead(int a);
 void func_00173190(void);
-Ent24 *func_0014CE18(int i);
+AtelRumbleSlot *func_0014CE18(int i);
 void func_001478A8(void);
 void func_001387D0(int, int, int);
 void TkSetVibrateMask(int);
@@ -173,10 +171,9 @@ void func_0014AD08(u8 v);
 int AtelGetCurrentActorTotal(void);
 int AtelGetActorType(int);
 int func_0013B318(Actor *a, int i);
-int func_00149080(char *p, int *hdr, int sep_only, int idx, int flag);
+int func_00149080(ScrBlobQ *p, AtelSepHeader *hdr, int sep_only, int idx, int flag);
 int func_00149770(void);
-struct GuideMapActorInfo;
-int AtelGetGuideMapActorInfo(int idx, struct GuideMapActorInfo *out);
+#include "ffx/guide_actor.h"
 void Sg_Flash(int, int, int, int);
 void Sg_FilterAdd(int, int, int, int);
 void Sg_FilterSub(int, int, int, int);
@@ -246,16 +243,15 @@ void func_001AB668(int a, int b, int c, float f, int d, int e, int g);
 void func_001ABFD8(int, int);
 void func_001574A8(int, int);
 void func_001574F8(int, int);
-int func_00157208(int, int);
-void func_001A8C28(int a, int b, R2AreaObj *obj, float f, int type);
-struct R2AreaObj;
-void func_001A7530(int h, int which, struct R2AreaObj *var, int n);
+ScriptSpline *func_00157208(Actor *a, int i);
+void func_001A8C28(int a, int b, ScriptSpline *obj, float f, int type);
+void func_001A7530(int h, int which, ScriptSpline *var, int n);
 
 /* prototypes of functions defined in chunks c_146180..c_156900 */
 void func_00146E30(void);
 void func_00146E48(void);
 void func_00147890(void);
-int func_00147950(void);
+int func_00147950(int *state);
 void func_001479E8(int a, int b);
 void func_00147B78(s32 a, s32 b);
 void func_00147CC0(void);
@@ -281,7 +277,6 @@ Chr *AtelGetEventCharHandleFromID(int id);
 void AtelSetEventElemHandleFromID(int a, int b, int c);
 void func_00149200(void);
 int func_001497E0(void);
-int func_001499A8(int idx, struct GuideMapActorInfo *out);
 u8 func_0014A330(void);
 s32 func_0014A350(s32 a, s32 b);
 void TkChSetBattleChrNum(Actor *a);
@@ -319,14 +314,15 @@ int func_0014B740(int a, int b, int c);
 int func_0014B760(int a, int b, int c);
 int func_0014B780(int a, int b, int c, int d);
 int func_0014B8B8(void);
-u8 *func_0014B8C0(u32 v);
+AtelOperation *func_0014B8C0(u32 v);
+void func_0014B8E8(int group, AtelOperation *ops);
 void func_0014BF60(void);
-void func_0014C7F8(s32 a, s32 b, s32 c);
+void func_0014C7F8(u64 *buffer, s32 size, struct OpTim2 *texture);
 void func_0014C828(s32 v);
 void func_0014CB88(void);
-void func_0014CE48(Rec14CE48 *r);
+void func_0014CE48(AtelRumbleChannel *r);
 int func_0014CEB0(int i);
-void func_0014D3F0(int a, int b, int c);
+void func_0014D3F0(int slot, int effect, AtelRumbleBank *bank);
 void func_0014D4E8(u8 v);
 void AtelPs2DebugString(const char *a);
 void func_0014D7B8(char *a);

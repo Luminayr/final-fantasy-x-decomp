@@ -27,7 +27,7 @@ int func_0012B5A0(Actor *a, void *op, ScriptCtx *ctx)
     float v[4];
     float f = AtelPopStackInteger(a, ctx);
 
-    func_0013D928((int)v, (int *)AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx)), f); /* DEBT(CAST): q1.h declares (int, int *, float) */
+    func_0013D928(v, AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx)), f);
     AtelSetPos3d(a, 0, v[0], v[1], v[2]);
     return 1;
 }
@@ -37,7 +37,7 @@ int func_0012B628(Actor *a, void *op, ScriptCtx *ctx)
     float v[4];
     float f = AtelPopStackInteger(a, ctx);
 
-    func_0013D9D0((int)v, (int *)AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx)), f); /* DEBT(CAST): q1.h declares (int, int *, float) */
+    func_0013D9D0(v, AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx)), f);
     AtelSetPos3d(a, 0, v[0], v[1], v[2]);
     return 1;
 }
@@ -91,7 +91,7 @@ s32 func_0012B8B8(Actor *a, void *op, ScriptCtx *ctx)
 {
     s32 v = AtelPopStackInteger(a, ctx);
 
-    AtelGetMesWinWork(AtelPopStackInteger(a, ctx))->w10 = v;
+    AtelGetMesWinWork(AtelPopStackInteger(a, ctx))->col.w = v;
     return v;
 }
 
@@ -146,8 +146,9 @@ int func_0012BB78(Actor *a, void *op, ScriptCtx *ctx)
     int r = AtelPopStackInteger(a, ctx);
     int v = AtelPopStackInteger(a, ctx);
 
-    r = AtelGetRealVarAdrs(a, r);
-    q = AtelGetRealVarAdrs(a, q);
-    func_001495A8(v, (float *)r, (float *)q, (float *)AtelGetRealVarAdrs(a, p));
+    /* DEBT(CAST): keep each resolved address in its original operand register. */
+    r = (int)AtelGetRealVarAdrs(a, r);
+    q = (int)AtelGetRealVarAdrs(a, q);
+    func_001495A8(v, (float *)r, (float *)q, AtelGetRealVarAdrs(a, p));
     return 0;
 }

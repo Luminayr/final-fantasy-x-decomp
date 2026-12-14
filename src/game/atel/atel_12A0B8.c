@@ -12,7 +12,7 @@ u8 *func_00205AA0(int i);
 int func_0012A0B8(Actor *a, void *op, ScriptCtx *ctx) {
     int p = AtelPopStackInteger(a, ctx);
     int q = AtelPopStackInteger(a, ctx);
-    Effect *e = AtelGetMesWinWork(AtelPopStackInteger(a, ctx));
+    AtelMessageWindow *e = AtelGetMesWinWork(AtelPopStackInteger(a, ctx));
 
     e->h04 = q;
     e->h06 = p;
@@ -31,40 +31,14 @@ int func_0012A1B8(Actor *a, void *op, ScriptCtx *ctx) {
     int p = AtelPopStackInteger(a, ctx);
     int q = AtelPopStackInteger(a, ctx);
     int id = AtelPopStackInteger(a, ctx);
-    Effect *e = AtelGetMesWinWork(id);
+    AtelMessageWindow *e = AtelGetMesWinWork(id);
 
     e->b1E = q;
     e->b1F = p;
     return id;
 }
 
-typedef struct {
-    s16 h00;
-    s16 h02;
-    s16 h04;
-    s16 h06;
-    s32 w08;
-    s32 w0C;
-    union {
-        u32 w;
-        u8 c[4];
-    } col;
-    s16 h14;
-    s16 h16;
-    u32 w18;
-    u8 b1C;
-    u8 b1D;
-    s8 b1E;
-    s8 b1F;
-    s8 b20;
-    s8 b21;
-    u8 b22;
-    u8 b23;
-    s32 w24;
-    u32 w28;
-} MesWin238;
-
-extern int AtelSetUpMesWin(void *, int);
+extern int AtelSetUpMesWin(AtelMessageWindow *, int);
 extern void _w238_TOInitMessageWindow(int) __asm__("TOInitMessageWindow");
 extern void func_00209760(int, u8, u8, u8, u8);
 extern void _w238_func_0020AEB8(int, int, u32) __asm__("func_0020AEB8");
@@ -81,17 +55,17 @@ int func_0012A238(Actor *a, void *op, ScriptCtx *ctx) {
     ScriptCtx *c_a1 = ctx;
     int flags;
     int id;
-    MesWin238 *e;
+    AtelMessageWindow *e;
     int has40;
     u32 w;
     int al, b, r, g;
 
-    __asm__("" : "+r"(c_a0), "+r"(c_a1));
+    __asm__("" : "+r"(c_a0), "+r"(c_a1)); /* DEBT(ORDER): prepare the first stack pop before reusing the original arguments. */
     flags = AtelPopStackInteger(c_a0, c_a1);
     id = AtelPopStackInteger(a, ctx);
-    e = (MesWin238 *)AtelGetMesWinWork(id);
+    e = AtelGetMesWinWork(id);
 
-    e->h14 = 1;
+    e->kind = 1;
     flags = AtelSetUpMesWin(e, flags);
     w = e->col.w;
     e->b21 = 1;
@@ -107,7 +81,7 @@ int func_0012A238(Actor *a, void *op, ScriptCtx *ctx) {
     if (has40) {
         func_0020B478(id, e->b22, e->b23, e->w24);
     }
-    TOSetMessageAuto(id, e->w08, e->w0C);
+    TOSetMessageAuto(id, e->message, e->alternateMessage);
     __asm__ volatile("" ::: "$3"); /* DEBT(ORDER): keep the window flag test in v0. */
     if (flags & 8) {
         TOSetMessageWindowPositionRect(id, e->b1C, e->h00, e->h02, e->h04, e->h06);

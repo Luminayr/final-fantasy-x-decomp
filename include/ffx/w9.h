@@ -9,10 +9,10 @@
 
 /* DEBT(CAST): work-area element types unknown, accessed at base + slot offset + literal */
 #define SLOT_WORK(type, base, ctx, i) \
-    ((type *)((char *)(base) + ((ctx)->info->slot[i] + 0xA0)))
+    ((type *)((char *)(base) + ((ctx)->slot[i] + (int)sizeof(ScriptWork))))
 
 #define SLOT_FIELD(type, base, ctx, i, ofs) \
-    (*(type *)((ctx)->info->slot[i] + (base) + (ofs)))
+    (*(type *)((ctx)->slot[i] + (base) + (ofs)))
 
 typedef struct Wk9CA8 {
     u8 pad0[0x9C];
@@ -201,11 +201,6 @@ typedef struct Wkw80w84w88 {
     int w84;
     int w88;
 } Wkw80w84w88;
-
-typedef struct Wkw10 {
-    u8 pad0[0x10];
-    int w10;
-} Wkw10;
 
 typedef struct WkSubB0 {
     u8 pad0[0xB0];

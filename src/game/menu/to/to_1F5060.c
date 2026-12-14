@@ -674,18 +674,18 @@ void *func_001F7798(void *list, int a, int b, int c)
     func_002EF0D0(&D_00323918, 0, 0x14);
     InvokedFromSelectCursor = list;
     it = &D_00323918;
-    it->x = b;
-    it->y = c;
-    it->col[0] = 0x80;
-    it->col[1] = 0x80;
-    it->col[2] = 0x80;
-    it->col[3] = 0x80;
+    it->box.x0 = b;
+    it->box.y0 = c;
+    it->col.c[0] = 0x80;
+    it->col.c[1] = 0x80;
+    it->col.c[2] = 0x80;
+    it->col.c[3] = 0x80;
     it->f13 = 0;
     it->f12 = 0;
     func_00204CA8((u8 *)a, glyph);
     func_001F11E0(it, glyph);
     func_001F0EC0(it, glyph);
-    it->x += glyph->h10 + 2;
+    it->box.x0 += glyph->h10 + 2;
     return InvokedFromSelectCursor;
 }
 
@@ -718,12 +718,12 @@ void *func_001F7920(void *list, int s_, int x, int y, int style, int r, int g, i
     func_002EF0D0(glyph, 0, 0x20);
     func_002EF0D0(it, 0, 0x14);
     InvokedFromSelectCursor = list;
-    it->x = rx;
-    it->y = y;
-    it->col[0] = r;
-    it->col[1] = g;
-    it->col[2] = b;
-    it->col[3] = a;
+    it->box.x0 = rx;
+    it->box.y0 = y;
+    it->col.c[0] = r;
+    it->col.c[1] = g;
+    it->col.c[2] = b;
+    it->col.c[3] = a;
     it->f12 = 0;
     it->f13 = style;
     while (*s != 0) {
@@ -732,7 +732,7 @@ void *func_001F7920(void *list, int s_, int x, int y, int style, int r, int g, i
             func_00204CA8(s, glyph);
             func_001F11E0(it, glyph);
             func_001F0EC0(it, glyph);
-            it->x += glyph->h10 + 2;
+            it->box.x0 += glyph->h10 + 2;
             break;
         case 2:
             if (*s == 10) {
@@ -744,8 +744,8 @@ void *func_001F7920(void *list, int s_, int x, int y, int style, int r, int g, i
                 }
             }
             if (*s == 11) {
-                *(void *volatile *)&InvokedFromSelectCursor = func_001F9D50(InvokedFromSelectCursor, s[1], it->x, it->y);
-                it->x += 0x16;
+                *(void *volatile *)&InvokedFromSelectCursor = func_001F9D50(InvokedFromSelectCursor, s[1], it->box.x0, it->box.y0);
+                it->box.x0 += 0x16;
             }
             break;
         }
@@ -781,8 +781,8 @@ void *func_001F7BC8(void *list, int a1, u8 *s, int x, int y, int style, int r, i
     func_002EF0D0(glyph, 0, 0x20);
     func_002EF0D0(it, 0, 0x14);
     InvokedFromSelectCursor = list;
-    it->x = x;
-    it->y = y;
+    it->box.x0 = x;
+    it->box.y0 = y;
     ((u8 *)it)[0] = r;
     ((u8 *)it)[1] = g;
     ((u8 *)it)[2] = b;
@@ -795,11 +795,11 @@ void *func_001F7BC8(void *list, int a1, u8 *s, int x, int y, int style, int r, i
             func_00204CA8(s, glyph);
             func_001F11E0(it, glyph);
             func_001F0EC0(it, glyph);
-            it->x += glyph->h10 + 2;
+            it->box.x0 += glyph->h10 + 2;
             break;
         case 1:
-            it->x = x;
-            it->y += 0x14;
+            it->box.x0 = x;
+            it->box.y0 += 0x14;
             break;
         case 2:
             if (*s == 0x10 && (u32)(s[1] - 0x50) < 8) {
@@ -814,8 +814,8 @@ void *func_001F7BC8(void *list, int a1, u8 *s, int x, int y, int style, int r, i
                     it->f13 = (it->f13 & 0xF) | ((s[1] & 0xF0) - 0x40);
                 }
             } else if (*s == 11) {
-                *(void *volatile *)&InvokedFromSelectCursor = func_001F9D50(InvokedFromSelectCursor, s[1], it->x, it->y);
-                it->x += 0x16;
+                *(void *volatile *)&InvokedFromSelectCursor = func_001F9D50(InvokedFromSelectCursor, s[1], it->box.x0, it->box.y0);
+                it->box.x0 += 0x16;
             }
             break;
         case 3:
@@ -844,7 +844,7 @@ void *TOAddPktChangeMacro(int a0, u8 *s, TextItem *it)
     while ((c = *s) != 0) {
         if (c == 7) {
             if ((u8)(s[1] + 0x20) < 0x10) {
-                it->x += (s[1] + 0xFF20);
+                it->box.x0 += (s[1] + 0xFF20);
             }
             s = TOSkipCode(s);
         } else if ((u32)(c - 0x12) < 0x11) {
@@ -855,11 +855,11 @@ void *TOAddPktChangeMacro(int a0, u8 *s, TextItem *it)
             if (it->f12 == 1) {
                 func_001F1630(it, glyph);
                 func_001F0EC0(it, glyph);
-                it->x += glyph->h10 + 4;
+                it->box.x0 += glyph->h10 + 4;
             } else {
                 func_001F11E0(it, glyph);
                 func_001F0EC0(it, glyph);
-                it->x += glyph->h10 + 2;
+                it->box.x0 += glyph->h10 + 2;
             }
         }
     }
@@ -876,12 +876,12 @@ void *func_001F7FC0(void *list, void *p, int x, int y, int style)
     func_002EF0D0(glyph, 0, 32);
     func_002EF0D0(it, 0, 20);
     InvokedFromSelectCursor = list;
-    it->x = rx;
-    it->y = y;
-    it->col[0] = 0x80;
-    it->col[1] = 0x80;
-    it->col[2] = 0x80;
-    it->col[3] = 0x80;
+    it->box.x0 = rx;
+    it->box.y0 = y;
+    it->col.c[0] = 0x80;
+    it->col.c[1] = 0x80;
+    it->col.c[2] = 0x80;
+    it->col.c[3] = 0x80;
     it->f12 = 0;
     it->f13 = style;
     for (; *s; s = TOSkipCode(s)) {
@@ -910,12 +910,12 @@ void *func_001F8138(void *list, int number, int x, int y, int style)
     InvokedFromSelectCursor = list;
     func_002F0008(buf, D_0056FF90, number);
     it = &D_00323918;
-    it->x = x;
-    it->y = y;
-    it->col[0] = 0x80;
-    it->col[1] = 0x80;
-    it->col[2] = 0x80;
-    it->col[3] = 0x80;
+    it->box.x0 = x;
+    it->box.y0 = y;
+    it->col.c[0] = 0x80;
+    it->col.c[1] = 0x80;
+    it->col.c[2] = 0x80;
+    it->col.c[3] = 0x80;
     it->f12 = 0;
     it->f13 = style;
     for (s = (u8 *)buf; *s; s = TOSkipCode(s)) {
@@ -937,12 +937,12 @@ void *func_001F8258(void *list, int number, int x, int y, int style)
     func_002F0008(buf, D_0056FF90, number);
     x -= func_002F0840(buf) * 11;
     it = &D_00323918;
-    it->x = x;
-    it->y = y;
-    it->col[0] = 0x80;
-    it->col[1] = 0x80;
-    it->col[2] = 0x80;
-    it->col[3] = 0x80;
+    it->box.x0 = x;
+    it->box.y0 = y;
+    it->col.c[0] = 0x80;
+    it->col.c[1] = 0x80;
+    it->col.c[2] = 0x80;
+    it->col.c[3] = 0x80;
     it->f12 = 0;
     it->f13 = style;
     for (s = (u8 *)buf; *s; s = TOSkipCode(s)) {

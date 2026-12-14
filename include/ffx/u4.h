@@ -65,15 +65,6 @@ typedef struct WkfBCfC0fC8fCC {
     float fCC;
 } WkfBCfC0fC8fCC;
 
-typedef struct Wkf74f78f80f84 {
-    u8 pad0[0x74];
-    float f74;
-    float f78;
-    u8 pad7C[4];
-    float f80;
-    float f84;
-} Wkf74f78f80f84;
-
 typedef struct Wkf0f4f8fCf10f14 {
     float f0;
     float f4;
@@ -214,23 +205,44 @@ extern char D_00574D28[];
 void opus_check_forced_draw(void);
 void opus_map_rgba_free(void);
 void func_0014D468(int v);
-int func_00274BC8(void *k, int *w);
+typedef struct YanagiFieldKey {
+    u32 frame;
+    float radius;
+    u32 count;
+    u8 padC[4];
+    float velocity[4];
+    float variation[4];
+    float length;
+    float lengthVariation;
+} YanagiFieldKey;
+
+typedef struct YanagiStreak {
+    float pos[4];
+    float vel[4];
+    float ofs[4];
+} YanagiStreak;
+
+typedef struct YanagiFieldWork {
+    YanagiFieldKey *key;
+    YanagiStreak *particles;
+} YanagiFieldWork;
+
+int func_00274BC8(YanagiFieldKey *key, YanagiFieldWork *w);
 void func_00275320(void *buf);
-void func_00274A30(char *m, void *k, void *buf, int a);
-void func_00274D80(char *base, void *k, ScriptCtx *ctx);
-void func_00274FB0(char *base, void *k, ScriptCtx *ctx);
+void func_00274A30(YanagiStreak *m, YanagiFieldKey *key, float *pos, int a);
+void func_00274D80(ScriptWork *base, YanagiFieldKey *k, T6_PrEnt *ctx);
+void func_00274FB0(ScriptWork *base, YanagiFieldKey *k, T6_PrEnt *ctx);
 
 /* script key with two wrap sizes (in 1/256 units) and a step */
 typedef struct U4WrapKey {
-    u8 pad0[0xC];
-    int w;
-    int h;
-    u8 pad14[8];
-    int dx;
-    int dy;
+    u32 frame, tbp0, cbp;
+    int w, h;
+    int drawWidth, drawHeight;
+    int dx, dy;
+    u8 alpha, fix;
 } U4WrapKey;
 typedef struct U4WrapPos {
-    int w0;
+    U4WrapKey *key;
     int x;
     int y;
 } U4WrapPos;

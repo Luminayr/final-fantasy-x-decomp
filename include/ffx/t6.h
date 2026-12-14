@@ -103,58 +103,7 @@ void func_002992B8(Chr *key, u16 v);
 typedef ChrSub T6_MenuEnt;
 extern char D_005739D0[]; /* "addMenuPrim error!!!  menu->mprimn >= MAXMENUPRIM\n" */
 
-/* ---- func_002671C0 ---- */
-/* Each class definition ends in n property descriptors. Each live object
- * stores its current event pointers at the byte offset specified by ofs. */
-typedef struct T6_PrCls T6_PrCls;
-typedef struct T6_PrDef T6_PrDef;
-typedef struct T6_PrEnt T6_PrEnt;
-typedef void (*PropertyFrameCb)(ScriptWork *object, void *event, T6_PrEnt *property);
-typedef void (*PropertyObjectCb)(ScriptWork *object, T6_PrEnt *property);
-
-typedef struct T6_PrOps {
-    u8 pad0[4];
-    void (*fn4)(T6_PrCls *cls, T6_PrDef *def, T6_PrEnt *property, int index);
-    PropertyFrameCb fn8;
-    PropertyFrameCb fnC;
-    u8 pad10[0xC];
-    PropertyObjectCb f1C;
-    PropertyObjectCb f20;
-    PropertyObjectCb f24;
-} T6_PrOps;
-
-struct T6_PrEnt {
-    T6_PrOps *ops;
-    u16 eventSize;
-    u8 pad6[2];
-    u8 *init;
-    u8 padC[4];
-};
-
-struct T6_PrDef {
-    u8 pad0[0xC];
-    s32 flag : 1;
-    u8 pad10[4];
-    s32 w14;
-    s32 w18;
-    s32 w1C;
-    s32 ofs;
-    s16 prio;
-    s16 n;
-    T6_PrEnt ent[1];
-};
-
-/* Objects of a class are contiguous in the manager list. */
-struct T6_PrCls {
-    T6_PrDef *def;
-    ScriptWork *first;
-    int w8;
-    u16 count;
-    u16 padE;
-};
-
 /* ---- pppFpSaveStat ---- */
-typedef struct T6_Slot50 { u32 flags; u32 id; u32 idx; u8 padC[0x44]; } T6_Slot50; /* DEBT(NAME): view of Slot50 with the words printed by pppFpDispDebug */
 int func_00269BA8(u16 id);
 
 /* ---- func_0026FAF0 ---- */
@@ -184,7 +133,17 @@ typedef struct T6_PObj { u8 pad0[8]; T6_PLife **life; int t; } T6_PObj;
 /* DEBT(NAME): views used by the 0x278000 point-light emitters */
 typedef struct T6_LtKey { u8 pad0[4]; float f4; u8 b8; u8 pad9[3]; float size; u32 id; } T6_LtKey;
 typedef struct T6_LtRot { s16 x; s16 y; s16 z; u16 s; } T6_LtRot;
-typedef struct T6_LtShape { u8 pad0[8]; int ofs; u8 padC[6]; s16 n; } T6_LtShape;
+typedef struct T6_LtShape { u32 flags; int animOffset; int ofs; u8 padC[6]; s16 n; u8 pad14[2]; u16 drawId; } T6_LtShape;
+typedef struct T6_ShapeTexture {
+    u8 pad0[8];
+    V2Tex0 tex0;
+} T6_ShapeTexture;
+
+static inline T6_ShapeTexture *T6_GetShapeTexture(T6_LtShape *shape)
+{
+    return (T6_ShapeTexture *)((u8 *)shape + shape->animOffset);
+}
+
 typedef struct T6_LtRes { u8 pad0[0x14]; T6_LtPt *pts; u8 pad18[4]; T6_LtShape *shape; } T6_LtRes;
 typedef struct T6_LtGrp { s16 res; s16 n; u16 *idx; } T6_LtGrp;
 typedef struct T6_LtHeap { u8 pad0[0x20]; T6_LtRes *res; u8 pad24[4]; T6_LtGrp *grp; } T6_LtHeap;
@@ -192,10 +151,7 @@ typedef struct T6_LtKeyG { u8 pad0[4]; float f4; u8 b8; u8 pad9[3]; float size; 
 void Sg_PLightDefine(int idx, float x, float y, float z, float w, int a, int b, int c, int d);
 
 /* ---- func_00279080 ---- */
-/* DEBT(NAME): key records of the 0x279008 vector channels (key = owner, d = per-frame delta) */
-typedef struct T6_VKeyF { int key; u8 pad4[0xC]; float d[3]; } T6_VKeyF;
-typedef struct T6_VKeyI { int key; u8 pad4[0xC]; int d[3]; } T6_VKeyI;
-void func_00279008(int a, R6Fvec *v);
+void func_00279008(T6_VKeyF *key, R6Fvec *v);
 
 /* ---- pppFpLoadStat ---- */
 void pppFpIDon(int id);
@@ -214,13 +170,10 @@ extern char *D_003708F0[];  /* "END ", "RUN ", "STOP" */
 extern char *D_00370900[];  /* "-----", "MAP-D", ... */
 
 /* ---- func_002791A0 ---- */
-void func_00279128(int a, R6Wvec *w);
+void func_00279128(T6_VKeyI *key, R6Wvec *w);
 
 /* ---- func_002792C0 ---- */
-void func_00279248(int a, R6Fvec *v);
-
-/* ---- func_0027C478 ---- */
-typedef struct T6_PSysC { u8 pad0[0x40]; u32 *parts; void *aux; int w48; int w4C; T6_PRec *rec; float (*vec)[4]; u32 nrec; int done; } T6_PSysC;
+void func_00279248(T6_VKeyF *key, R6Fvec *v);
 
 /* ---- func_0026FC68 ---- */
 float func_0026FC00(u8 range);
@@ -257,25 +210,16 @@ typedef struct T6_RKey { u8 pad0[0xD]; u8 bD; u8 bE; u8 bF; } T6_RKey; /* DEBT(N
 float func_002700A8(u8 range);
 s8 func_00270080(s8 a, float s);
 
-/* ---- func_002851D8 ---- */
-/* DEBT(NAME): object at ppvMng; table at 0x3C, block at 0x60 handed to func_002DD0B0, colour scale (4.12 fixed) at 0x70 */
-typedef struct T6_ColMgr {
-    u8 pad0[8];
-    int w8;                     /* age limit compared with T6_PrCls.w8 (func_00267F10) */
-    u8 padC[0x18 - 0xC];
-    int count;                  /* 0x18: entries in p3C */
-    u8 pad1C;
-    u8 b1D;
-    u8 pad1E[0x30 - 0x1E];
-    ScriptWork *list;
-    u8 pad34[8];
-    T6_PrCls *p3C;
-    u8 pad40[0x20];
-    float m60[4];
-    u16 scale[4];
-    int w78;
-} T6_ColMgr;
+void func_00267070(T6_ColMgr *grp);
+void func_002670E0(T6_ColMgr *grp);
+void func_00267150(T6_ColMgr *grp);
 extern T6_ColMgr *ppvMng;
+
+/* Resolve a live reference after the caller handles the missing-class sentinel. */
+static inline void *scriptWorkRef(ScriptWorkRef *ref)
+{
+    return ppvMng->classes[ref->classIndex].first->data + ref->offset;
+}
 ScriptWork *func_00267320(T6_ColMgr *mgr, T6_PrCls *cls);
 void func_00282798(void *dst, void *src);
 void func_002DCE08(void *out, void *m, void *in);
@@ -315,7 +259,7 @@ typedef struct T6_ReqB480 {
 extern u8 D_006A39B0[];
 extern u8 D_006A3A70[];
 void KeLnsLp_Update(T6_ReqB480 *req);
-void pppKeLnsLpDraw(ScriptWork *base, void *msg, ScriptCtx *ctx);
+void pppKeLnsLpDraw(ScriptWork *base, void *msg, T6_PrEnt *ctx);
 
 /* ---- func_0028B658 ---- */
 /* DEBT(NAME): colour message of the 0x28C230 family */
@@ -351,40 +295,6 @@ typedef struct T6_WkCol50 {
     float f54;
     u8 col[4];
 } T6_WkCol50;
-/* DEBT(NAME): R6Req5 with its word at 4 filled byte by byte (colour) */
-typedef struct T6_ColReq {
-    void *self;
-    u8 col[4];
-    void *tbl;
-    float fC;
-    void *sub;
-} T6_ColReq;
-
-/* ---- func_0028B808 ---- */
-/* DEBT(NAME): R6Req6 with its word at 4 filled byte by byte (colour) */
-typedef struct T6_ColReq6 {
-    void *self;
-    u8 col[4];
-    void *tbl;
-    float fC;
-    float f10;
-    void *sub;
-} T6_ColReq6;
-
-/* ---- func_0028B9B8 ---- */
-/* DEBT(NAME): request of func_0027FF18/func_00280180 */
-typedef struct T6_ColReqH {
-    void *self;
-    u8 col[4];
-    void *tbl;
-    float fC;
-    u16 h10;
-    u16 h12;
-    void *sub;
-} T6_ColReqH;
-void func_0027FF18(T6_ColReqH *req, int n);
-void func_00280180(T6_ColReqH *req, int n);
-
 /* ---- pppKeLnsLpTDraw ---- */
 /* DEBT(NAME): message of pppKeLnsLpTDraw */
 typedef struct T6_MsgBC58 {
@@ -416,9 +326,8 @@ typedef struct T6_Wkf9CfA8 {
 
 /* ---- func_0028CDB0 ---- */
 typedef struct T6_MsgCDB0 {
-    int id;
-    int idx;
-    int ofs;
+    int frameTime;
+    ScriptWorkRef target;
     u8 bC;
 } T6_MsgCDB0;
 typedef struct T6_WkB10 {
@@ -728,8 +637,7 @@ typedef struct T6TransformRecord {
     float scale[4];
 } T6TransformRecord;
 extern int *D_00327980; /* DEBT(TYPE): table of word-sized resource handles. */
-struct PppMngFull;
-void _pppStartPart(struct PppMngFull *mng, s32 a1, u32 *pdt, s32 a3);
+void _pppStartPart(T6_ColMgr *mng, s32 a1, u32 *pdt, s32 a3);
 
 /* DEBT(NAME): language-bearing resource configurations used by pc_fat_index_filename_set. */
 typedef struct T6LanguageConfig {

@@ -38,7 +38,7 @@ typedef struct {
     u16 d5[4];
 } PppTailArg28;
 
-void func_00289808(u8 *base, PppTailArg28 *arg, ScriptCtx *ctx)
+void func_00289808(u8 *base, PppTailArg28 *arg, T6_PrEnt *ctx)
 {
     PppTailWork28 *w;
     float tmp[4];
@@ -124,33 +124,7 @@ typedef struct Ev289B68 {
 } Ev289B68;
 
 /* Shape set header as read here: per frame the offset of the shape. */
-typedef struct TailAnm {
-    u8 pad0[6];
-    s16 frames;
-    u8 pad8[8];
-    struct {
-        s16 ofs;
-        s16 div;    /* frames per shape; only entry 0's is read */
-        u8 pad4[4];
-    } ent[1];
-} TailAnm;
 
-/* draw parameter block of func_002CD590 (see Draw25CD18 in abm_25AEB0.c) */
-typedef struct TailDraw {
-    u16 x00;
-    u16 x02;
-    u8 col[4];
-    u16 x08;
-    u16 x0A;
-    u16 x0C;
-    u16 x0E;
-    void *x10;
-    u8 *x14;
-    u8 x18;
-    u8 pad19[3];
-    void *x1C;
-    u8 pad20[0x10];
-} TailDraw;
 
 /* Scratch block of the tail drawers (0x180 bytes from func_002B3888): the two matrices, the scaled axes, the
  * matrix handed to func_002CD590 and the VU0 registers saved around that call. */
@@ -166,7 +140,7 @@ typedef struct TailBuf {
 void func_002DCFB8(void *dst, void *a, float s);
 extern float eff_sin_t[];
 
-void func_00289B68(ScriptWork *base, Ev289B68 *ev, ScriptCtx *ctx)
+void func_00289B68(ScriptWork *base, Ev289B68 *ev, T6_PrEnt *ctx)
 {
     struct {
         Vec4 m0[4];
@@ -178,14 +152,15 @@ void func_00289B68(ScriptWork *base, Ev289B68 *ev, ScriptCtx *ctx)
         Vec4 tmp;
         Vec4 col;
         Vec4 dcol;
-        TailDraw draw;
+        ShapeDrawParams draw;
+        u8 padDraw[16];
     } wk;
     T6_ColMgr *mng = ppvMng;
     PppTailWork28 *w;
     TailBuf *buf;
     Vec4 *pts;
-    TailAnm *anm;
-    TailAnm **ref;
+    ShapeAnimation *anm;
+    ShapeAnimation **ref;
     u8 *shape;
     int n;
     int idx0;
@@ -220,7 +195,7 @@ void func_00289B68(ScriptWork *base, Ev289B68 *ev, ScriptCtx *ctx)
         *(u_long128 *)(u32)&buf->proj[3] = ((u_long128 *)D_006A3A70)[3];
         buf->out[0].w = 0.0f;
         buf->out[1].w = 0.0f;
-        VU0_TAIL_SETUP(buf, base->m10, mng->m60);
+        VU0_TAIL_SETUP(buf, base->m10, mng->pose.scale);
     }
 
     if (D_006A3BC4 != 0) {
@@ -247,16 +222,16 @@ void func_00289B68(ScriptWork *base, Ev289B68 *ev, ScriptCtx *ctx)
     func_002DD038(&wk.prev, &wk.col, &wk.cur);
     func_002DCFB8(&wk.dcol, &wk.prev, seg);
     /* DEBT(ORDER): the table slot's address in a variable puts the x18 store before the load */
-    ref = (TailAnm **)&D_006A3924->tbl[ev->id];
-    wk.draw.x18 = 0;
+    ref = &D_006A3924->tbl[ev->id];
+    wk.draw.field18 = 0;
     anm = *ref;
-    wk.draw.x10 = buf->out;
-    wk.draw.x02 = 0x80;
-    wk.draw.x0E = 0;
-    wk.draw.x0C = 0;
-    wk.draw.x0A = 0;
-    wk.draw.x08 = 0;
-    wk.draw.x1C = 0;
+    wk.draw.matrix = buf->out;
+    wk.draw.flags = 0x80;
+    wk.draw.params[3] = 0;
+    wk.draw.params[2] = 0;
+    wk.draw.params[1] = 0;
+    wk.draw.params[0] = 0;
+    wk.draw.secondMatrix = 0;
     func_002DD0C0(wk.m0, base->m10);
     func_002DD128(wk.m1);
     t = ev->fC;
@@ -281,8 +256,8 @@ void func_00289B68(ScriptWork *base, Ev289B68 *ev, ScriptCtx *ctx)
     acc = KeVu0VecLen(&wk.diff);
     seg = acc;
     time = w->w1F0;
-    div = anm->ent[0].div;
-    frames = anm->frames;
+    div = anm->frames[0].duration;
+    frames = anm->packetCount;
     seed = (u16)w->h1F6;
     setup();
     VU0_TAIL_LOAD_RING(&wk.cur, &wk.prev, &wk.diff, &wk.next);
@@ -292,8 +267,8 @@ void func_00289B68(ScriptWork *base, Ev289B68 *ev, ScriptCtx *ctx)
     for (;;) {
         seed = (seed * 0x80D + 7) & 0xFFFF;
         r = (float)seed / 65535.0f;
-        shape = (u8 *)anm + anm->ent[((time + seed) / div) % frames].ofs;
-        VU0_KE_FTOI0_SB4(&wk.draw.col[0], &wk.col);
+        shape = (u8 *)anm + anm->frames[((time + seed) / div) % frames].offset;
+        VU0_KE_FTOI0_SB4(&wk.draw.color.channel[0], &wk.col);
         /* DEBT(REG): r reused for the factor keeps the original's $f0/$f1/$f2 assignment */
         r = 1.0f - r * ev->f14;
         wk.tmp.x = t * r;
@@ -305,9 +280,9 @@ void func_00289B68(ScriptWork *base, Ev289B68 *ev, ScriptCtx *ctx)
         }
         /* the original never builds the third column (vf4) but still projects and stores it: see VU0_TAIL_PROJECT */
         VU0_TAIL_PROJECT();
-        wk.draw.x14 = D_006A3BCC;
+        wk.draw.packet = D_006A3BCC;
         VU0_TAIL_STORE(buf);
-        D_006A3BCC = (u8 *)func_002CD590(shape, &wk.draw);
+        D_006A3BCC = func_002CD590(shape, &wk.draw);
         VU0_TAIL_LOAD_STATE(buf);
     skip:
         if (n == 0) {
@@ -352,7 +327,7 @@ done:
 }
 
 
-void func_0028A2F8(char *base, ScriptCtx *ctx)
+void func_0028A2F8(char *base, T6_PrEnt *ctx)
 {
     Wkq0q8q10q18q20q28w1F0h1F4b1F8 *w = SLOT_WORK(Wkq0q8q10q18q20q28w1F0h1F4b1F8, base, ctx, 0);
 
@@ -368,7 +343,7 @@ void func_0028A2F8(char *base, ScriptCtx *ctx)
     w->q28 = 0;
 }
 
-void func_0028A350(char *base, ScriptCtx *ctx) {
+void func_0028A350(char *base, T6_PrEnt *ctx) {
     Wkq0q8q10q18q20q28w1F0h1F4b1F8 *w = SLOT_WORK(Wkq0q8q10q18q20q28w1F0h1F4b1F8, base, ctx, 0);
 
     w->b1F8 = 0;
@@ -414,7 +389,7 @@ typedef struct {
     u16 d5[4];
 } PppTailArg27;
 
-void func_0028A388(u8 *base, PppTailArg27 *arg, ScriptCtx *ctx)
+void func_0028A388(u8 *base, PppTailArg27 *arg, T6_PrEnt *ctx)
 {
     PppTailWork27 *w;
     float tmp[4];
@@ -534,7 +509,7 @@ typedef struct EvTailPht {
 
 /* The trail drawer of func_00289B68 with a refraction ("Pht") quad drawn behind every copy: draws the shape n times
  * along the ring of recorded positions with fading colour and scale, each copy optionally rolled by a random angle. */
-void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, ScriptCtx *ctx)
+void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, T6_PrEnt *ctx)
 {
     /* DEBT(FAKE): the work data is one struct, so that each member address is a single frame-pointer sum (see
      * func_00289160 in particle_288570.c). */
@@ -549,13 +524,14 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, ScriptCtx *ctx)
         Vec4 col;
         Vec4 dcol;
         Ppp28B148Ctx ctx;
-        TailDraw draw;
+        ShapeDrawParams draw;
+        u8 padDraw[16];
         float sx;
         float sy;
     } wk;
     s32 dbIdx;
     Vec4 *pts;
-    TailAnm *anm;
+    ShapeAnimation *anm;
     int idx0;
     u32 time;
     int div;
@@ -565,7 +541,7 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, ScriptCtx *ctx)
     u16 *q;         /* second colour of the work area (w->v1) */
     float al;
     PppTailWork27 *w;
-    TailAnm **ref;
+    ShapeAnimation **ref;
     u8 *shape;
     u8 *dbuf;
     u8 *ent;
@@ -611,22 +587,22 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, ScriptCtx *ctx)
     seg = n;
     func_002DD038(&wk.prev, &wk.col, &wk.cur);
     func_002DCFB8(&wk.dcol, &wk.prev, seg);
-    ref = (TailAnm **)&D_006A3924->tbl[ev->id];
-    wk.draw.x18 = 0;
-    wk.draw.x02 = 0x80;
+    ref = &D_006A3924->tbl[ev->id];
+    wk.draw.field18 = 0;
+    wk.draw.flags = 0x80;
     anm = *ref;
-    wk.draw.x0E = 0;
-    wk.draw.x0C = 0;
-    wk.draw.x0A = 0;
-    wk.draw.x08 = 0;
-    wk.draw.x10 = wk.m1;
-    wk.draw.x1C = 0;
+    wk.draw.params[3] = 0;
+    wk.draw.params[2] = 0;
+    wk.draw.params[1] = 0;
+    wk.draw.params[0] = 0;
+    wk.draw.matrix = wk.m1;
+    wk.draw.secondMatrix = 0;
     func_002DD0C0(wk.m0, base->m10);
     func_002DD128(wk.m1);
     wk.ctx.p28 = D_006A3A70;
     wk.ctx.p20 = D_006A3A70;
-    wk.sx = ev->f28 * mng->m60[0];
-    wk.sy = ev->f2C * mng->m60[1];
+    wk.sx = ev->f28 * mng->pose.scale[0];
+    wk.sy = ev->f2C * mng->pose.scale[1];
     dbuf = (u8 *)Sg_GetDBuffDC(&dbIdx);
     wk.ctx.v30[0] = wk.ctx.v30[2] = wk.ctx.v30[3] = 0.0f;
     wk.ctx.v30[1] = -w->f1E0;
@@ -662,9 +638,9 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, ScriptCtx *ctx)
     func_002DD038(&wk.diff, &wk.next, &wk.prev);
     acc = KeVu0VecLen(&wk.diff);
     seg = acc;
-    div = anm->ent[0].div;
+    div = anm->frames[0].duration;
     time = w->w1EC;
-    frames = anm->frames;
+    frames = anm->packetCount;
     /* roll matrix: the z/w part is constant, the 2x2 rotation is filled in per copy.
      * DEBT(FAKE): the two 1.0 stores go through a block-scope pointer, as in the original (register-relative stores,
      * and the address temporary is created here, after those of the vectors above). */
@@ -691,11 +667,11 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, ScriptCtx *ctx)
     for (;;) {
         seed = (seed * 0x80D + 7) & 0xFFFF;
         r = (float)seed / 65535.0f;
-        shape = (u8 *)anm + anm->ent[((time + seed) / div) % frames].ofs;
-        VU0_KE_FTOI0_SB4(&wk.draw.col[0], &wk.col);
+        shape = (u8 *)anm + anm->frames[((time + seed) / div) % frames].offset;
+        VU0_KE_FTOI0_SB4(&wk.draw.color.channel[0], &wk.col);
         r = 1.0f - r * ev->f14;
-        VU0_KE_SCALE_XYZ(&wk.m1[0], &wk.m0[0], t * mng->m60[0] * r);
-        VU0_KE_SCALE_XYZ(&wk.m1[1], &wk.m0[1], t * mng->m60[1] * r);
+        VU0_KE_SCALE_XYZ(&wk.m1[0], &wk.m0[0], t * mng->pose.scale[0] * r);
+        VU0_KE_SCALE_XYZ(&wk.m1[1], &wk.m0[1], t * mng->pose.scale[1] * r);
         VU0_KE_APPLY_MATRIX(&wk.m1[3], D_006A39B0, &wk.cur);
         *(u_long128 *)wk.ctx.v00 = *(u_long128 *)&wk.m1[3];
         if (ev->b62 != 0) {
@@ -708,8 +684,8 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, ScriptCtx *ctx)
             VU0_MUL_MATRIX(wk.m1, wk.m1, wk.rot);
         }
         VU0_MUL_MATRIX(wk.m1, D_006A3A70, wk.m1);
-        wk.draw.x14 = D_006A3BCC;
-        p = (u8 *)func_002CD590(shape, &wk.draw);
+        wk.draw.packet = D_006A3BCC;
+        p = func_002CD590(shape, &wk.draw);
         wk.ctx.p24 = p + 0x10;
         wk.ctx.v10[3] = wk.col.w;
         D_006A3BCC = p;
@@ -760,7 +736,7 @@ done:
     w->w1EC += ev->rate;
 }
 
-void func_0028B050(char *base, ScriptCtx *ctx)
+void func_0028B050(char *base, T6_PrEnt *ctx)
 {
     Wkq0q8q10q18q20q28f1E0f1E4f1E8w1ECh1F0b1F4 *w = SLOT_WORK(Wkq0q8q10q18q20q28f1E0f1E4f1E8w1ECh1F0b1F4, base, ctx, 0);
 
@@ -777,7 +753,7 @@ void func_0028B050(char *base, ScriptCtx *ctx)
     w->f1E0 = w->f1E4 = w->f1E8 = 0.0f;
 }
 
-void func_0028B0B8(char *base, ScriptCtx *ctx)
+void func_0028B0B8(char *base, T6_PrEnt *ctx)
 {
     Wkq0q8q10q18q20q28f1E0f1E4f1E8w1ECh1F0b1F4 *w = SLOT_WORK(Wkq0q8q10q18q20q28f1E0f1E4f1E8w1ECh1F0b1F4, base, ctx, 0);
 
@@ -799,7 +775,7 @@ void func_0028B100(void) {
 void func_0028B108(void) {
 }
 
-void func_0028B110(char *base, ScriptCtx *ctx) {
+void func_0028B110(char *base, T6_PrEnt *ctx) {
     Wkb0b1h2h4b6 *w = SLOT_WORK(Wkb0b1h2h4b6, base, ctx, 0);
 
     w->h2 = 0;
@@ -823,11 +799,11 @@ typedef struct {
     u8 b19;
 } Ppp28B148Arg;
 
-void func_0028B148(char *base, Ppp28B148Arg *arg, ScriptCtx *ctx)
+void func_0028B148(char *base, Ppp28B148Arg *arg, T6_PrEnt *ctx)
 {
     Ppp28B148Ctx sp;
     s32 dbIdx;
-    s32 *slots = ctx->info->slot;
+    s32 *slots = ctx->slot;
     u8 *mng = (u8 *)ppvMng;
     u8 *w2 = SLOT_WORK(u8, base, ctx, 2);
     float *w0 = SLOT_WORK(float, base, ctx, 0);
@@ -893,7 +869,7 @@ void func_0028B148(char *base, Ppp28B148Arg *arg, ScriptCtx *ctx)
     }
 }
 
-void func_0028B460(char *base, ScriptCtx *ctx) {
+void func_0028B460(char *base, T6_PrEnt *ctx) {
     Wkq0w8 *w = SLOT_WORK(Wkq0w8, base, ctx, 0);
 
     w->q0 = 0;

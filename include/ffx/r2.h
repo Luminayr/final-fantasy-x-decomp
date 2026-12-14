@@ -5,20 +5,16 @@
 #include "ffx/types.h"
 #include "ffx/globals.h"
 #include "ffx/funcs.h"
+#include "ffx/particle_sim.h"
 
 /* ---- r2 area (0x17B178-0x1BA050) ---- */
 
 typedef struct R2Cam30 { u8 pad0[0x30]; float f30; float f34; u8 pad38[8]; float f40, f44, f48, f4C; float f50, f54, f58, f5C; u8 pad60[0xC1 - 0x60]; u8 bC1; u8 padC2[2]; int wC4; } R2Cam30;
 extern R2Cam30 *ms_screen_now;
 
-/* object with a float vector at 0xC0 and a sub-object pointer at 0x14 */
-typedef struct R2Obj195 { u8 pad0[0x14]; void *f14; u8 pad18[0xA8]; float fC0; } R2Obj195;
-
 void func_0018F260(float *m, float x, float y, float z);
 void func_2038588(void);
 
-/* 0x58-byte record initialised by func_001A1780 */
-typedef struct R2Rec1A17 { int f0; int f4; u8 pad8[0x18]; void *f20; u8 pad24[0x24]; void *f48; void *f4C; u8 f50[1]; } R2Rec1A17;
 
 typedef struct R2Pair08 { int f0; int f4; int f8; } R2Pair08;
 typedef struct R2Obj6C { u8 pad0[0x6C]; float f6C; } R2Obj6C;
@@ -58,7 +54,8 @@ typedef struct R2Mark { u8 pad0[0x3A]; s8 b3A; } R2Mark;
 typedef struct R2Obj3A { void *p0; u8 pad4[0x36]; s8 b3A; } R2Obj3A;
 int MsRegistSEdata(void *a, void *p);
 int func_001B0940(void);
-void *func_001B1C70(int a, int b, int c, int *out);
+MsAtelTarget *func_001B1BD8(MsAtelRequestTable *table, int idx, int *out);
+MsAtelTarget *func_001B1C70(int a, int b, int c, int *out);
 
 
 /* ---- batch 8 ---- */
@@ -68,18 +65,32 @@ extern char D_0056D3A0[];
 void func_00192708(u64 *pkt);
 typedef union R2Qw { struct { u64 lo, hi; } d; u_long128 q; u32 w[4]; struct { u16 qwc; u16 id; u32 addr; u64 pad; } tag; } R2Qw; /* one quadword of a DMA packet */
 typedef struct R2Pkt { R2Qw *base; R2Qw *cur; } R2Pkt; /* DMA packet being built: base is the tag quadword */
-typedef struct R2Sub195 { int w0; int w4; int w8; int wC; s16 h10; s16 h12; s16 h14; } R2Sub195;
-typedef struct R2Obj195b { u8 pad0[0x14]; R2Sub195 *f14; } R2Obj195b;
 typedef struct R2Vt { u32 id; void *fn4; void *fn8; int wC; } R2Vt;
 
 
 /* ---- batch 9 ---- */
 typedef struct R2Cam314870 { Unk317120Rec rec[2]; u8 padC40[0xDA0 - 0xC40]; } R2Cam314870; /* DEBT(NAME): same layout as Unk314840 at +0x30 */
 extern R2Cam314870 D_00314870[];
-typedef struct R2Vec4 { float x, y, z, w; } R2Vec4;
 struct R2Obj1A44;
-typedef struct R2Cb { u8 pad0[0x10]; void (*fn10)(struct R2Cb *, struct R2Obj1A44 *); } R2Cb;
-typedef struct R2Obj1A44 { int w0; float f4; int w8; float fC; int w10; float f14; void *p18, *p1C; R2Vec4 *p20; void *p24; int w28; R2Cb **p2C; int w30; } R2Obj1A44;
+typedef struct RcfxForce {
+    u32 id;
+    void (*destroy)(struct RcfxForce *);
+    int w8, wC;
+    void (*reset)(struct RcfxForce *, struct R2Obj1A44 *);
+    void (*apply)(struct RcfxForce *, struct R2Obj1A44 *);
+    s32 priority;
+} RcfxForce;
+
+typedef struct R2Obj1A44 {
+    float time, step, endTime, fC;
+    int count;
+    float mass;
+    Vec4 *positions;
+    Vec4 *normals, *velocity, *force;
+    int forceCount;
+    RcfxForce **forces;
+    int w30;
+} R2Obj1A44;
 typedef struct R2Obj19B1 { int w0, w4; float f8; int wC, w10; } R2Obj19B1;
 
 extern u8 D_00661920[];
@@ -91,10 +102,8 @@ int func_001807A8(char *name);
 int func_001808C8(int a, int b, int c);
 void func_00180950(int a);
 void *rcbgModelNew(void);
-void rcbgModelCreateFromOMD(int *p, int v);
+void rcbgModelCreateFromOMD(struct S2Vt *model, int v);
 void rcbgModelSetScale(void *p, float v);
-void func_00197E10(void *o, void *t);
-typedef struct R2Obj18 { u8 pad0[0x18]; void *f18; } R2Obj18;
 typedef struct R2OwnerBC { u8 pad0[0xBC]; void *fBC; } R2OwnerBC;
 
 extern s32 D_00317138[];
@@ -111,7 +120,6 @@ float func_00110288(Chr *chr);
 void func_0019DE78(W3Reader *r, void *dst, int n);
 void func_0019A420(W3Img *o);
 void func_001A47F0(struct R2Obj1A44 *o);
-void rcfxWindCalc(void *p, const Vec4 *direction, const Vec4 *variation, float strength);
 void func_001B6660(BtlChr *c, float *v);
 void func_001BF470(int i, int v);
 void func_001BF4C0(int i, int v);
@@ -122,8 +130,6 @@ int MsSetCheckChange(int a, int b, int c, int d);
 
 void *_rcRealloc(void *p, int size, const char *file, int line);
 
-#define R2_CALL0(f) (((int (*)(void))(f))())
-int AtelGetCtrlworkActorTotal(); /* DEBT(TYPE): q1.h takes char *; this caller passes nothing */
 int AtelDecodeCommand(int id, int c);
 void AtelDecodeSignal(int i, int v);
 int AtelGetRequestLevel(int id);
@@ -171,33 +177,81 @@ typedef struct R2CfgC0 {
 typedef struct R2ResEnt { u16 h0; u8 pad2[2]; u16 h4; u16 h6; u16 h8; u16 hA; u8 padC[8]; int w14; int w18; u8 pad1C[0x28 - 0x1C]; } R2ResEnt; /* DEBT(NAME): guess */
 typedef struct R2ResTbl { u8 pad0[0x9F200]; u32 cnt; R2ResEnt ent[0x40]; } R2ResTbl; /* DEBT(NAME): guess */
 
-typedef struct R2Obj1A52 {
-    int w0;
-    void *p4;
-    int w8, wC, w10;
-    void *p14;
-    int w18;
+typedef struct RcfxEdge {
+    s32 a, b;
+} RcfxEdge;
+
+typedef struct RcfxSpring {
+    RcfxForce base;
+    int count;
+    RcfxEdge *pairs;
+    float *rest;
+    float k, damp;
+} RcfxSpring;
+
+typedef struct RcfxGravity {
+    RcfxForce base;
     u8 pad1C[4];
-    float f20, f24;
-    int w28, w2C, w30, w34;
-    float f38;
-    int w3C;
-    float f40, f44, f48, f4C, f50;
-} R2Obj1A52; /* DEBT(NAME): guess */
+    Vec4 acceleration;
+} RcfxGravity;
+
+typedef struct RcfxDamp {
+    RcfxForce base;
+    float damping;
+} RcfxDamp;
+
+RcfxSpring *func_001A4A38(void);
+void func_001A4AA0(RcfxSpring *o);
+void func_001A4B10(RcfxSpring *o);
+void func_001A4B60(RcfxSpring *o, s32 n);
+void func_001A4BD0(RcfxForce *base, R2Obj1A44 *particles);
+void func_001A4BD8(RcfxForce *base, R2Obj1A44 *particles);
+RcfxGravity *rcfxGravityNew(void);
+void func_001A5558(RcfxGravity *o);
+void func_001A55A8(RcfxForce *base, R2Obj1A44 *particles);
+RcfxDamp *rcfxDampNew(void);
+void func_001A5650(RcfxDamp *o);
+void func_001A5698(RcfxForce *base, R2Obj1A44 *particles);
+
+typedef struct RcfxWind {
+    RcfxForce base;
+    u8 pad1C[4];
+    Vec4 direction, variation;
+    float interval;
+    float startTime, endTime;
+    float startValue, endValue;
+    u8 pad54[12];
+} RcfxWind;
+
+RcfxWind *rcfxWindNew(void);
+void func_001A52B0(RcfxWind *o);
+void rcfxWindCalc(RcfxWind *wind, const Vec4 *direction, const Vec4 *variation, float windInterval);
+void func_001A5358(RcfxForce *force, R2Obj1A44 *particles);
 
 typedef struct R2Vt2 { u32 id; void *p4; void *p8; void *pC; } R2Vt2; /* DEBT(NAME): guess, object head: id and two code pointers */
-struct R2ObjA8;
-void func_00198690(struct R2ObjA8 *o);
 void *func_0019ACB8(void);
 void rcbgFPm097Proc010(void *p);
 void *rcbgFPm173New(void);
 void func_0019B4F0(void *p);
 void *func_0019B888(void);
 void rcbgFPm565Proc010(void *p);
-void *rcfxNailNew(void);
-void func_001A4F20(void *arg0, s32 n);
+typedef struct RcfxNail {
+    RcfxForce base;
+    s32 count;
+    s32 *indices;
+    Vec4 *local, *target, *current;
+    float lastTime;
+    float (*anchor)[4];
+} RcfxNail;
 
-typedef struct R2Obj1A4E { u32 id; void *p4; int w8, wC; void *p10; void *p14; int w18, w1C, w20, w24, w28, w2C, w30, w34; } R2Obj1A4E; /* DEBT(NAME): guess */
+RcfxNail *rcfxNailNew(void);
+void func_001A4E18(RcfxForce *force);
+void func_001A4E40(RcfxNail *o);
+void func_001A4EA0(RcfxNail *p);
+void func_001A4FC8(RcfxForce *force, R2Obj1A44 *particles);
+void func_001A50B8(RcfxForce *force, R2Obj1A44 *particles);
+void func_001A4F20(RcfxNail *o, s32 n);
+
 
 extern u32 D_0030ECB8;
 extern u32 D_0030ECBC;
@@ -222,9 +276,9 @@ extern int D_00313730;
 void func_00197C08(struct W3Sub *sub, int a);
 int func_00197C70(struct W3Sub *sub);
 
-typedef struct R2F1C { u8 pad0[0x1C]; float f1C; } R2F1C; /* DEBT(NAME): guess */
-typedef struct R2ObjA8 { u32 id; void *p4; void *p8; void *pC; u32 w10; struct V2Part *p14; struct R2Obj1A44 *p18; u8 pad1C[0x34]; float v50[4]; u8 pad60[0x30]; float v90[4]; int setA0; int setA4; int wA8; float fAC; } R2ObjA8; /* DEBT(NAME): guess; 0xB0 bytes (func_00197CF8) */
-void rcfxParticleAddForce(void *a, void *b);
+R2Obj1A44 *func_001A43B8(void);
+void func_001A4508(R2Obj1A44 *o, int n);
+void rcfxParticleAddForce(R2Obj1A44 *particles, RcfxForce *force);
 void rcfxParticleResetForce(struct R2Obj1A44 *o);
 
 #endif

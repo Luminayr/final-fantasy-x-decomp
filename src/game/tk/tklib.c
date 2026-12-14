@@ -26,7 +26,7 @@ u8 func_00124488(void)
     return D_00580E67;
 }
 
-s32 *func_00124498(void)
+AtelRumbleBank *func_00124498(void)
 {
     return &D_00588EC0;
 }

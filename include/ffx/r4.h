@@ -236,7 +236,7 @@ void func_001F6AA8(int a, int b, int c, int d, int e, int f, int g, int h);
 void func_001F3A00(int a, void *b, int c, int d, int e, int f, int g, int h, int i);
 
 extern u32 D_0066B584;
-int func_001AF320(void);
+u8 *func_001AF320(void);
 
 #endif
 
@@ -317,7 +317,7 @@ typedef struct R4Msg {
 } R4Msg;
 
 #define R4PT(i) (D_0068F0A8[i])
-s32 TOFuncPadMessageSelect();
+void TOFuncPadMessageSelect(int id);
 
 /* 0xCC-byte record of D_003249C0. DEBT(NAME): guessed */
 typedef struct R4Rec {
@@ -382,27 +382,10 @@ extern s32 D_003238BC;
 extern s32 D_003238C0;
 extern s32 D_003238C4;
 
-/* Menu state object, members used by the 0x2030B0 init callbacks. DEBT(NAME): guessed from use */
-typedef struct R4Menu {
-    u8 pad00[0x2E];
-    s16 h2E;
-    u8 pad30[0x48 - 0x30];
-    u8 b48;
-    u8 b49;
-    u8 b4A;
-    u8 b4B;
-    u8 pad4C[0x90 - 0x4C];
-    s32 w90;
-    u8 pad94[0x9C - 0x94];
-    s32 w9C;
-    s32 wA0;
-    s32 wA4;
-    u8 padA8[0xF8 - 0xA8];
-    MenuFn fF8;
-} R4Menu;
+
 void TOMkpShapeXY(int a, int b, int c);
 int TOGetFFXVideoMode(void);
-s32 _TOInitMessageWaitNormal();
+s32 _TOInitMessageWaitNormal(MenuCmd *win);
 
 extern s32 D_003249B4;
 extern s32 D_00690674;

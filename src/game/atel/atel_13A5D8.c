@@ -4,20 +4,20 @@
 #include "ffx/r0.h"
 #include "ffx/u0.h"
 
-int AtelGetActorBufferSize(Actor *actor)
+int AtelGetActorBufferSize(ScrBlobQ *bin)
 {
-    int actors = AtelGetActorNumber(actor);
-    int lines = AtelGetLineNumber(actor);
-    int event_lines = AtelGetELineNumber(actor);
-    int backgrounds = AtelGetBgNumber(actor);
-    int namespaces = AtelGetNamespaceNumber(actor);
+    int actors = AtelGetActorNumber(bin);
+    int lines = AtelGetLineNumber(bin);
+    int event_lines = AtelGetELineNumber(bin);
+    int backgrounds = AtelGetBgNumber(bin);
+    int namespaces = AtelGetNamespaceNumber(bin);
     namespaces -= actors;
     actors -= event_lines + lines + backgrounds;
-    actors *= 0xB58;
-    lines *= 0x5B8;
-    event_lines *= 0x2E8;
-    backgrounds *= 0x558;
-    namespaces *= 0x30;
+    actors *= ATEL_ACTOR_BYTES;
+    lines *= ATEL_LINE_BYTES;
+    event_lines *= ATEL_EVENT_LINE_BYTES;
+    backgrounds *= ATEL_BACKGROUND_BYTES;
+    namespaces *= ATEL_NAMESPACE_BYTES;
     actors += lines;
     actors += event_lines;
     actors += backgrounds;
@@ -28,7 +28,7 @@ ActorState *AtelGetPosWorkAdrs(Actor *a) {
     switch (a->hdr->type) {
     case 5:
     case 6:
-        return &a->st284;
+        return &a->work.compact.position;
     case 4:
         return 0;
     default:
@@ -37,7 +37,7 @@ ActorState *AtelGetPosWorkAdrs(Actor *a) {
 }
 
 void func_0013A6D8(int id) {
-    Effect *e = AtelGetMesWinWork(id);
+    AtelMessageWindow *e = AtelGetMesWinWork(id);
     int kind = e->kind;
 
     e->b1E = -1;
@@ -50,13 +50,13 @@ void func_0013A6D8(int id) {
     }
 }
 
-int AtelSetUpMesWin(Effect *q, int flags) {
+int AtelSetUpMesWin(AtelMessageWindow *q, int flags) {
     int lo;
     int hi;
 
     if (flags & 2) {
-        lo = q->h16 & 0xF;
-        hi = q->h16 >> 8;
+        lo = q->options & 0xF;
+        hi = q->options >> 8;
         if (lo == 0) {
             q->b22 = 0;
             flags &= ~0x40;

@@ -199,12 +199,7 @@ extern s16 D_00326278[2];
 extern s16 D_00326280[2];
 
 void *func_001F6BD8(void *list, char *s, int x, int a, int b, int c, int d, int e, int f);
-typedef struct U3Rect {
-    s16 x0;
-    s16 y0;
-    s16 x1;
-    s16 y1;
-} U3Rect;
+
 void *func_00201AE0(void *list, int a, int x, int y, u32 c0, u32 c1);
 
 extern char D_00570088[];

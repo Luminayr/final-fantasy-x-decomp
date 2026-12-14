@@ -89,8 +89,6 @@ typedef struct ChrUpdateLink {
 
 typedef struct { s64 lo, hi; } V128; /* DEBT(TYPE): 16-byte value copied as two doublewords (vector/quad) */
 
-typedef struct { float f; u8 pad[12]; } ChrFx; /* 16-byte stride record at Chr+0x53C, only first float known */
-
 typedef struct ChrHdr ChrHdr;
 
 typedef struct {
@@ -100,7 +98,7 @@ typedef struct {
     s32 count;
 } ChrClut;
 
-typedef struct { float cur, dst; s32 frames; } FloatTween; /* DEBT(NAME): guessed from func_00110390 */
+typedef struct { float cur, dst; s32 frames; } FloatTween; /* Linear interpolation advanced by JobSchedule_Ch_CalcMiddle_Batch. */
 
 typedef struct GsPt {
     union {
@@ -150,7 +148,7 @@ struct ChrHdr {
     s32 w10;
     ChrNormEntry *p14;
     u8 pad18[4];
-    ChrBoneInit *p1C;
+    ChrBoneInit *boneInit;
     u8 pad20[4];
     ChrNormEntry *p24;
     u8 pad28[4];
@@ -185,19 +183,22 @@ typedef struct ChrParamSub {
     s32 w20; /* Animation offset or relocated address, present from version 0x1126. */
 } ChrParamSub; /* DEBT(NAME): texture block behind ChrParam+0x14 */
 
-typedef struct ChrBoneMap {
-    s16 id;
-    u16 count;
+typedef struct ChrBoneRemap {
+    u16 h00, count;
     u8 pad04[4];
-    u16 indices[0];
-} ChrBoneMap;
+    u16 indices[1];
+} ChrBoneRemap;
 
-typedef struct ChrMotionSlot {
-    s16 h00;
-    u8 pad02[2];
-    void *data;
+typedef struct ChrMotionClip {
+    s16 frameCount;
+    s16 pad02;
+    s16 *samples;
+} ChrMotionClip;
+
+typedef struct ChrViewerSlot {
+    ChrMotionClip clip;
     char *name;
-} ChrMotionSlot;
+} ChrViewerSlot;
 
 typedef struct MotionTblOld1 MotionTblOld1;
 typedef struct MotionTblOld2 MotionTblOld2;
@@ -244,17 +245,85 @@ struct ChrParam {
     u8 motionName[0x40];
     s8 bF8;
     u8 padF9[3];
-    ChrMotionSlot viewer;
+    ChrViewerSlot viewer;
     MotionTblOld1 *p108;
     MotionTblOld2 *p10C;
     s16 h110;
     u8 pad112[2];
-    ChrBoneMap **p114;
+    ChrBoneRemap **p114;
     u8 pad118[4];
     s32 w11C;
     s32 w120;
     s32 w124;
     s32 w128;
+};
+
+/* Eight-byte alignment allows the EE to copy a vector in two doublewords. */
+typedef struct U0Vec { float x, y, z, w; } __attribute__((aligned(8))) U0Vec;
+
+typedef union ChrVector {
+    V128 packed;
+    U0Vec value;
+} ChrVector;
+
+typedef union ChrFlagWord {
+    s64 raw;
+    struct {
+        u32 pad0 : 5;
+        u32 b5 : 1;
+        u32 pad6 : 1;
+        u32 b7 : 1;
+        u32 b8 : 1;
+        u32 b9 : 1;
+        u32 pad10 : 4;
+        u32 b14 : 1;
+        u32 b15 : 1;
+        u32 pad16 : 14;
+        u32 b30 : 1;
+    } collision;
+} ChrFlagWord;
+
+enum {
+    CHR_TWEEN_SHADE_R,
+    CHR_TWEEN_SHADE_G,
+    CHR_TWEEN_SHADE_B,
+    CHR_TWEEN_ALPHA,
+    CHR_TWEEN_SHADE_SCALE,
+    CHR_TWEEN_LINKED_SCALE,
+    CHR_TWEEN_EFFECT,
+    CHR_TWEEN_COUNT
+};
+
+typedef struct ChrBoneS16Vec {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 pad;
+} ChrBoneS16Vec;
+
+typedef struct ChrBoneRaw120 {
+    ChrBoneS16Vec rot;
+    ChrBoneS16Vec pos;
+    ChrBoneS16Vec scl;
+} ChrBoneRaw120;
+
+struct ChrSlot {
+    const ChrSlot *parent;
+    s32 index;
+    u8 pad08[8];
+    float matrix10[4][4];
+    float matrix50[4][4];
+    u8 u90[0x30];
+    float pos[4];
+    s32 wD0, wD4;
+    u8 padD8[0x10];
+    float fE8;
+    u8 padEC[4];
+    float rotation[3], fFC;
+    float translation[3], f10C;
+    float scale[3], f11C;
+    ChrBoneRaw120 raw120;
+    u8 pad138[8];
 };
 
 /* Animation command stream and the interpreter state at Chr +0x718. */
@@ -312,18 +381,11 @@ struct Chr {
     u8 pad03[0x1];
     s32 w04;
     u8 pad08[0x8];
-    float f10;
-    float f14;
-    float f18;
-    u8 pad1C[0x4];
-    float f20;
-    float f24;
-    float f28;
-    u8 pad2C[0x4];
-    float f30;
-    float f34;
-    float f38;
-    u8 pad3C[0x24];
+    ChrVector position;
+    ChrVector previousPosition;
+    ChrVector lastDrawPosition;
+    float mapPosition[4];
+    float displacement[4];
     float f60;
     float f64;
     float f68;
@@ -332,13 +394,8 @@ struct Chr {
     float f74;
     float f78;
     u8 pad7C[0x4];
-    s32 w80;
-    float f84;
-    s32 w88;
-    u8 pad8C[0x1C];
-    u16 hA8;
-    u8 bAA;
-    u8 padAB[0x15];
+    float normal[4];
+    float triangle[3][4]; /* ATEL also reads bytes 0xA8 and 0xAA of the second vertex. */
     float fC0;
     float fC4;
     float fC8;
@@ -354,7 +411,7 @@ struct Chr {
     float f178;
     float f17C;
     float f180;
-    u8 pad184[0x4];
+    float cameraDistance;
     float f188;
     s8 b18C;
     s8 b18D;
@@ -368,7 +425,7 @@ struct Chr {
     u8 pad195[0x3];
     s32 w198;
     s32 w19C;
-    s64 flags;
+    ChrFlagWord flags;
     Chr *p1A8;
     s32 w1AC;
     float v1B0[4];
@@ -378,19 +435,10 @@ struct Chr {
     ChrHdr * hdr;
     ChrParam * param;
     u8 pad1D4[0xC];
-    u8 u1E0[0x10]; /* DEBT(TYPE): default slot data, compared by func_00103358 */
-    u8 u1F0[0x40];
-    u8 u230[0x40];
-    u8 pad270[0xB0];
+    ChrSlot rootBone;
     ChrSlot * slots;
-    u8 pad324[0x4];
-    FloatTween t328;
-    FloatTween t334;
-    FloatTween t340;
-    FloatTween t34C;
-    FloatTween t358;
-    FloatTween t364;
-    FloatTween t370;
+    void *p324;
+    FloatTween tweens[CHR_TWEEN_COUNT];
     u8 pad37C[0x88];
     s32 w404;
     u8 pad408[0x9];
@@ -411,23 +459,26 @@ struct Chr {
     s8 b4E0;
     u8 pad4E1[0xF];
     float f4F0;
-    u8 pad4F4[0x4];
+    float collisionRadius;
     float f4F8;
     float f4FC;
     float f500;
     float f504;
-    u8 pad508[0x4];
+    float f508;
     float f50C;
     float f510;
-    u8 pad514[0x14];
+    u8 pad514[8];
+    float optHeight;
+    float f520;
+    u8 pad524[4];
     float f528;
-    u8 pad52C[0x10];
-    ChrFx fx[1];
-    u8 pad54C[0x154];
-    V128 v6A0;
-    V128 v6B0;
-    V128 v6C0;
-    u8 pad6D0[0x10];
+    float collisionTop;
+    ChrVector optPositions[22];
+    ChrVector previous6A0;
+    ChrVector v6A0;
+    ChrVector v6B0;
+    ChrVector v6C0;
+    ChrVector v6D0;
     s32 w6E0;
     s32 w6E4;
     u8 *work6E8; /* DEBT(NAME): allocation used by Ch_TextureReMapping. */
@@ -451,10 +502,8 @@ struct Chr {
     ChrUpdateLink *p754;
     ChrUpdateLink *p758;
     s16 h75C;
-    s16 h75E;
-    s16 h760;
-    s16 h762;
-    ChrBoneMap *p764;
+    s16 h75E, h760, h762;
+    ChrBoneRemap *boneRemap;
     s32 w768[20];
     u8 pad7B8[0x7E8 - 0x7B8];
     s32 w7E8;
@@ -462,15 +511,13 @@ struct Chr {
     s32 w7F0;
     s32 w7F4;
     s8 b7F8;
-    s8 b7F9;
-    s8 b7FA;
+    s8 b7F9, b7FA;
     u8 pad7FB;
-    u16 h7FC;
-    u8 pad7FE[2];
+    u16 h7FC, pad7FE;
     void *p800;
     s32 w804;
     s32 w808;
-    ChrMotionSlot *p80C;
+    ChrMotionClip *motionClip;
     float f810;
     float f814;
     float f818;
@@ -485,46 +532,13 @@ struct Chr {
             s16 h82E;
         } s;
     } u828;
-    s32 w830;
+    s32 surface; /* cached triangle flags, read as u32 to extract RGB555 */
     u8 pad834[0xC];
 };
 
 typedef struct { s8 b0; s8 kind; s16 off; } RegEntry; /* DEBT(NAME): guessed 4-byte table record, only .off known */
 
 typedef struct { u16 h0; u8 pad2[2]; s32 w4; } ChrSlotData;
-
-typedef struct ChrBoneS16Vec {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 pad;
-} ChrBoneS16Vec;
-
-typedef struct ChrBoneRaw120 {
-    ChrBoneS16Vec rot;
-    ChrBoneS16Vec pos;
-    ChrBoneS16Vec scl;
-} ChrBoneRaw120;
-
-struct ChrSlot { /* size 0x140 */
-    ChrSlotData *data;
-    u8 pad04[0x8C];
-    u8 u90[0x30];      /* 4x4 element matrix; its translation row is split out as pos */
-    float pos[4];
-    s32 wD0;
-    s32 wD4;
-    u8 padD8[0x10];
-    float fE8;
-    u8 padEC[4];
-    float rotation[3];
-    float fFC;
-    float translation[3];
-    float f10C;
-    float scale[3];
-    u8 pad11C[4];
-    ChrBoneRaw120 raw120;
-    u8 pad138[8];
-};
 
 struct ChrEnt { /* size 0x30 */
     ChrSlotData *data;
@@ -538,7 +552,7 @@ struct ChrEnt { /* size 0x30 */
 
 typedef struct { s32 w0, w4, w8; } Triple; /* DEBT(NAME) */
 
-typedef struct { u16 key; s16 val; u8 pad[12]; } ParamEntry; /* DEBT(NAME) 16-byte records */
+typedef struct { u16 key; s16 val; float offset[3]; } ParamEntry;
 
 /* Archive entries start at +0x10. Their payload depends on the slot. */
 typedef struct ParamTblEntry {
@@ -593,43 +607,59 @@ typedef struct {
  * Script-VM opcode handlers (chunks 0x127880-0x12DD80).  Every handler is
  * int/float f(Actor *a, <per-opcode state block> *op, ScriptCtx *ctx); operands
  * are popped from the script stream with AtelPopStackInteger (int) / AtelPopStackFloat (float).
- * DEBT(NAME): all type names below (Actor, ActorSlot, Effect, ScriptCtx, ...) are guesses
+ * DEBT(NAME): all type names below (Actor, ActorSlot, AtelMessageWindow, ScriptCtx, ...) are guesses
  * made from field usage only.
  * DEBT(TYPE): the "op" parameter type differs per opcode family, so unknown ones are void *.
  */
 
+/* Movement and rotation use separate slots. Several bindings can share one slot. */
+typedef struct AtelPosition {
+    float x, y, z;
+} AtelPosition;
+
+typedef struct AtelAngles {
+    float yaw, pitch, roll;
+} AtelAngles;
+
+/* Script variable shared by actor movement and camera spline commands.
+   The 16-byte header is followed by count four-component control points. */
+typedef struct ScriptSpline {
+    s32 count;
+    u8 flags;
+    u8 pad05[11];
+    Vec4 points[0];
+} ScriptSpline;
+
+/* Battle playback buffers reserve slot zero for the script header. */
+typedef union SplineBuffer {
+    ScriptSpline path;
+    float slots[33][4];
+} SplineBuffer;
+
 typedef struct ActorSlot {
-    /* 0x00 */ u8 pad0[2];
-    /* 0x02 */ u16 flags;
-    /* 0x04 */ u8 pad4[4];
-    /* 0x08 */ float f08;
-    /* 0x0C */ float f0C;
-    /* 0x10 */ u8 pad10[8];
-    /* 0x18 */ float f18;
-    /* 0x1C */ u8 pad1C[0xC];
-    /* 0x28 */ float f28;
-    /* 0x2C */ float f2C;
-    /* 0x30 */ float f30;
-    /* 0x34 */ u8 pad34[4];
-    float f38;
-    u8 pad3C[8];
-    /* 0x44 */ float f44;
-    /* 0x48 */ float f48;
+    u16 targetActor;
+    u16 flags;
+    s16 frameLimit;
+    s16 elapsedFrames;
+    float f08, f0C, f10;
+    ScriptSpline *spline;
+    float f18;
+    AtelPosition start;
+    AtelPosition target;
+    float f34, f38, f3C, f40;
+    float f44, f48;
 } ActorSlot; /* size 0x4C */
 
 typedef struct ActorSlotB {
-    u8 pad0[2];
+    u16 targetActor;
     u16 flags;
-    u8 pad4[4];
+    s16 frameLimit;
+    s16 elapsedFrames;
     float f08, f0C;
-    u8 pad10[0x10];
-    float f20;
-    float f24;
-    float f28;
-    float f2C;
-    float f30;
-    float f34;
-    u8 pad38[0xC];
+    float f10, f14, f18, f1C;
+    AtelAngles target;
+    AtelAngles delta;
+    AtelAngles saved;
 } ActorSlotB; /* size 0x44 */
 
 /* flag word of an Actor at 0x34 (DEBT(NAME): bit meanings unknown; fields named by bit position).
@@ -653,9 +683,43 @@ typedef struct ActorFlags {
     unsigned b31 : 1;
 } ActorFlags;
 
+/* A signal from an actor with bit 28 set queues a cycle on its receiver. */
+enum {
+    ATEL_ACTIVE_CYCLES = 3 << 23,
+    ATEL_QUEUED_CYCLES = 3 << 25,
+    ATEL_PROPAGATE_CYCLE = 1 << 28
+};
+
 typedef union ActorFlagWord {
+    struct {
+        unsigned b0 : 1;
+        unsigned b1 : 1;
+        unsigned b2 : 1;
+        unsigned b3 : 1;
+        unsigned b4 : 1;
+        unsigned b5 : 1;
+        unsigned b6 : 1;
+        unsigned b7 : 1;
+        unsigned b8 : 1;
+        unsigned b9 : 1;
+        unsigned b10_12 : 3;
+        unsigned b13_14 : 2;
+        unsigned b15 : 1;
+        unsigned b16 : 1;
+        unsigned b17_18 : 2;
+        unsigned b19 : 1;
+        unsigned b20 : 1;
+        unsigned b21 : 1;
+        unsigned b22 : 1;
+        unsigned activeCycles : 2;
+        unsigned queuedCycles : 2;
+        unsigned b27 : 1;
+        unsigned propagateCycle : 1;
+        unsigned b29_30 : 2;
+        unsigned b31 : 1;
+    } bits;
+
     ActorFlags b;
-    float f; /* DEBT(FAKE): union member only so the type-based alias analysis keeps float stores before flag updates */
     s32 w; /* whole word, for updates of bits that have no single member (bit 7 lies inside b6) */
     u32 u; /* whole word, for unsigned reads of sub-fields (bits 10..12 lie inside b6) */
 } ActorFlagWord;
@@ -678,26 +742,170 @@ typedef union GameFlags {
     s32 w;
     u32 u;
     u8 byte;
+    struct {
+        unsigned b0 : 1;
+        unsigned b1 : 1;
+        unsigned b2 : 1;
+        unsigned b3 : 1;
+        unsigned b4 : 1;
+        unsigned b5 : 1;
+        unsigned b6 : 1;
+        unsigned b7 : 1;
+        unsigned b8 : 1;
+        unsigned b9 : 1;
+        unsigned b10 : 1;
+        unsigned b11 : 1;
+        unsigned b12 : 1;
+        unsigned b13 : 1;
+        unsigned b14 : 1;
+        unsigned b15 : 1;
+        unsigned b16 : 1;
+        unsigned b17 : 1;
+        unsigned b18 : 1;
+        unsigned b19 : 1;
+        unsigned b20 : 1;
+        unsigned b21 : 1;
+        unsigned b22 : 1;
+        unsigned b23 : 1;
+        unsigned b24_25 : 2;
+        unsigned b26 : 1;
+        unsigned b27 : 1;
+        unsigned b28 : 1;
+        unsigned b29 : 1;
+        unsigned b30 : 1;
+        unsigned b31 : 1;
+    } init;
 } GameFlags;
 
 typedef struct ActorHdr {
     u8 type;
-    u8 pad01[0x13];
+    u8 pad01[0xF];
+    int localBytes;
     int o14;
-    u8 p18[8];
+    int intConstantsOffset;
+    int floatConstantsOffset;
     int o20;
     int o24;
     int o28;
-    int o2C;
+    int localsOffset;
     int o30;
 } ActorHdr;
 
+/* Shared by ATEL sound slots, event resources and footstep playback. */
+typedef struct Snd3dParam {
+    u16 flags;
+    u8 farVolume, nearVolume;
+    float panScale;
+    float volumeNear, volumeFar;
+    float panNear, panFar;
+} Snd3dParam;
+
+typedef struct Snd3dWork {
+    s32 sep;
+    Snd3dParam *param;
+    union {
+        u16 actorId;
+        struct {
+            float start[3];
+            float end[3];
+        } pos;
+    } source;
+    u8 pan, volume;
+    u8 pad22[2];
+} Snd3dWork;
+
+typedef struct AtelSoundRecord {
+    Snd3dParam params;
+    Snd3dWork work;
+} AtelSoundRecord;
+
+typedef struct AtelSoundTable {
+    s32 count;
+    AtelSoundRecord records[1];
+} AtelSoundTable;
+
+typedef struct AtelSepHeader {
+    s32 sizes[8]; /* Top two bits of the first size encode format flags. */
+} AtelSepHeader;
+
+typedef struct AtelTextEntry {
+    u16 offset;
+    u16 options;
+    u16 secondaryOffset;
+    u16 h06;
+} AtelTextEntry;
+
+typedef struct AtelDebugEntry {
+    void *buffer;
+    char *source;
+    int size;
+} AtelDebugEntry;
+
+typedef struct AtelDbgWork {
+    int count;
+    AtelDebugEntry entries[8];
+} AtelDbgWork;
+
+typedef struct AtelEventHeader {
+    char magic[4];
+    int scriptOffset;
+    int textOffset;
+    int sepOffset;
+    int transferOffset;
+    int alternateTextOffset;
+} AtelEventHeader;
+
 typedef struct ScrBlobQ {
-    u8 p00[0x20];
-    int o20;
-    u8 p24[0xC];
-    int o30;
+    u8 p00[4];
+    int cameraOffset;
+    int cameraEnd;
+    int initOffset;
+    int byteSize;
+    u16 lineCount;
+    u16 backgroundCount;
+    u16 h18;
+    u16 h1A;
+    u16 eventLineCount;
+    u16 h1E;
+    int sharedVarsOffset;
+    int w24;
+    union {
+        float value;
+        s32 dictionaryOffset;
+    } data28;
+    int expansionOffset;
+    int codeOffset;
+    u16 namespaceCount;
+    u16 actorCount;
+    int actorOffsets[1];
 } ScrBlobQ;
+
+typedef struct AtelSignalRequest {
+    int sender;
+    int receiver;
+    int kind;
+    int level;
+    int entry;
+} AtelSignalRequest;
+
+/* Multi-bin controllers take the script location from the request. */
+typedef struct AtelScriptSignal {
+    AtelSignalRequest request;
+    int controller;
+    int bin;
+    int index;
+} AtelScriptSignal;
+
+typedef struct AtelBasicInitInfo {
+    int initialize;
+    int id;
+    int controller;
+    int bin;
+    int index;
+    ActorHdr *hdr;
+    ScrBlobQ *blob;
+    int w1C;
+} AtelBasicInitInfo;
 
 typedef struct ActorState {
     float x, y, z;
@@ -719,114 +927,221 @@ typedef struct ActorState {
     float f4C;
 } ActorState;
 
+/* Atel operand stack. Values and type tags use the same stack index. */
+enum {
+    ATEL_STACK_INTEGER = 1,
+    ATEL_STACK_FLOAT = 2,
+    ATEL_STACK_SLOTS = 20,
+    /* The push handlers reject a depth of 19. */
+    ATEL_STACK_LIMIT = ATEL_STACK_SLOTS - 1
+};
+
+typedef union AtelStackValue {
+    int integer;
+    float real;
+} AtelStackValue;
+
+typedef struct ScriptCtx {
+    int argc;
+    AtelStackValue values[ATEL_STACK_SLOTS];
+    u8 tag[ATEL_STACK_SLOTS];
+} ScriptCtx;
+
+typedef struct ActorBind {
+    /* Four entries are reserved. Opcode 0x33 rejects a call at depth 3. */
+    u32 returnOffsets[4];
+    u16 callActors[4];
+    char *pc;
+    u8 b1C;
+    s8 callDepth;
+    u8 externalState;
+    u8 waitKind;
+    int intRegs[2];
+    float floatReg;
+    u16 waitArgs[8];
+    u16 index;
+    u16 bin;
+    u16 controller;
+    u8 pad42[2];
+    ActorSlot *movement;
+    ActorSlotB *rotation;
+} ActorBind;
+
+typedef struct NodeQ { struct NodeQ *next; struct NodeQ *prev; } NodeQ; /* DEBT(NAME): doubly linked list node, next at 0 and prev at 4 */
+typedef struct AtelSignal {
+    struct AtelSignal *next;
+    struct AtelSignal *prev;
+    u16 entry;
+    u16 sender;
+    union {
+        u32 raw;
+        struct { u16 receiver, flags; } half;
+        struct { u8 pad[3], kind; } bytes;
+        struct {
+            unsigned receiver : 16;
+            unsigned level : 4;
+            unsigned state : 3;
+            unsigned fresh : 1;
+            unsigned kind : 8;
+        } bits;
+    } meta;
+    u16 index;
+    u16 bin;
+    u16 controller;
+} AtelSignal;
+
+/* Free nodes use the same first two words as a queued signal. */
+typedef union ObjPoolNode { NodeQ link; AtelSignal signal; } ObjPoolNode;
+typedef struct ObjPoolSlot { u16 id; u16 count; u8 flags; u8 pad5[3]; } ObjPoolSlot;
+typedef struct ObjExtraPool { ObjPoolSlot slot[8]; ObjPoolNode node[16]; } ObjExtraPool;
+/* Types 5 and 6 have two bindings and reuse the rest of the work area. */
+typedef union ActorWork {
+    ActorBind bindings[9];
+    struct {
+        ActorBind bindings[2];
+        ObjPoolNode signalNodes[8];
+        ActorState position;
+        u8 pad2D4[0x2E4 - 0x2D4];
+        ObjExtraPool *extraPool;
+    } compact;
+} ActorWork;
+
+typedef struct ActorClipFlags { unsigned enabled : 1; unsigned mode : 1; unsigned rest : 30; } ActorClipFlags;
+
+typedef union ActorAttachment {
+    Chr *character;
+    int value;
+} ActorAttachment;
+
 typedef struct Actor {
     /* 0x000 */ ActorHdr *hdr;
     /* 0x004 */ ScrBlobQ *blob;
-    /* 0x008 */ u8 pad8[0x18 - 8];
-    /* 0x018 */ u16 h18; /* id passed to func_00142530 by func_00143DB8, 0xFFFF = none */
-    /* 0x01A */ u8 pad1A[0x2C - 0x1A];
+    /* 0x008 */ int w8;
+    /* 0x00C */ union {
+        void *debugBuffers[8];
+        struct {
+            u8 pad0C[0xC];
+            u16 h18;
+        } fields;
+    } data;
     /* 0x02C */ u16 h2C;
     /* 0x02E */ u16 id;
-    /* 0x030 */ u8 pad30[2];
+    /* 0x030 */ u16 h30;
     /* 0x032 */ u8 slotIdx;
     /* 0x033 */ u8 b33;
     /* 0x034 */ ActorFlagWord flags34;
-    /* 0x038 */ s32 w38;
+    /* 0x038 */ union {
+        s32 raw;
+        struct {
+            unsigned b0 : 1;
+            unsigned b1 : 1;
+            unsigned b2 : 1;
+            unsigned b3 : 1;
+            unsigned b4 : 1;
+            unsigned b5 : 1;
+            unsigned b6 : 1;
+            unsigned b7 : 1;
+            unsigned b8 : 1;
+            unsigned b9 : 1;
+            unsigned b10 : 1;
+            unsigned b11 : 1;
+            unsigned b12 : 1;
+            unsigned pad : 19;
+        } bits;
+    } flags38;
     /* 0x03C */ int w3C;
-    /* 0x040 */ int w40;
+    /* 0x040 */ u32 w40;
     /* 0x044 */ int w44;
-    /* 0x048 */ u8 pad48[0x90 - 0x48];
-    /* 0x090 */ struct ObjNodeR *node90; /* DEBT(NAME): list passed to func_001426F0/00142218. */
-    /* 0x094 */ u8 pad94[8];
+    /* 0x048 */ int intRegs[4];
+    /* 0x058 */ float floatRegs[10];
+    /* 0x080 */ struct {
+        AtelSignal *first;
+        AtelSignal *prev;
+    } signals;
+    /* 0x088 */ NodeQ freeSignals;
+    /* 0x090 */ AtelSignal *activeSignal;
+    /* 0x094 */ float f94;
+    /* 0x098 */ float frameAccumulator;
     /* 0x09C */ Chr *ptr9C;
     /* 0x0A0 */ s32 wA0; /* hide-event state saved by AtelEventRemoveForBattle */
     /* 0x0A4 */ s32 wA4; /* DEBT(NAME): argument passed to func_00102288. */
     /* 0x0A8 */ u16 hA8;
     /* 0x0AA */ u8 stateAA;
     /* 0x0AB */ u8 flagsAB;
-    /* 0x0AC */ u8 padAC[3];
-    /* 0x0AF */ u8 bAF;
-    /* 0x0B0 */ u8 padB0[0xBC - 0xB0];
+    /* 0x0AC */ union {
+        u32 raw;
+        struct { u16 lo, hi; } half;
+        struct { s8 bAC; u8 bAD, bAE, soundId; } bytes;
+        struct {
+            unsigned pad0 : 16;
+            unsigned controller : 4;
+            unsigned bin : 4;
+            unsigned pad24 : 8;
+        } origin;
+    } config;
+    /* 0x0B0 */ u8 padB0[8];
+    /* 0x0B8 */ char *localVars;
     /* 0x0BC */ u32 wBC;
     /* 0x0C0 */ u8 idC0; /* DEBT(NAME): name guessed; func_00144158 returns &idC0 and callers pass it to MsGetChr */
-    /* 0x0C1 */ u8 padC1[0x284 - 0xC1];
-    /* 0x284 */ ActorState st284; /* position work of type 5/6 actors (AtelGetPosWorkAdrs) */
-    /* 0x2D4 */ u8 pad2D4[0x2E4 - 0x2D4];
-    /* 0x2E4 */ struct PoolEntQ *poolEntries;
-    /* 0x2E8 */ u8 pad2E8[0x558 - 0x2E8];
+    /* 0x0C1 */ u8 padC1[3];
+    /* 0x0C4 */ ScriptCtx stack;
+    /* 0x12C */ ActorWork work;
+    /* 0x3D8 */ ObjPoolNode signalNodes[16];
     /* 0x558 */ ActorState st558; /* position work of the other actor types */
     /* 0x5A8 */ u8 pad5A8[0x5B8 - 0x5A8];
-    /* 0x5B8 */ ActorSlot slot[9]; /* DEBT(TYPE): length 9 inferred from next array at 0x864 */
-    /* 0x864 */ ActorSlotB slotB[9]; /* DEBT(TYPE): length 9 guessed from the gap up to 0xAC8 */
+    /* 0x5B8 */ ActorSlot slot[9];
+    /* 0x864 */ ActorSlotB slotB[9];
     /* 0xAC8 */ u8 padAC8[0xAE0 - 0xAC8];
     /* 0xAE0 */ int arrAE0[4]; /* DEBT(TYPE): length guessed from next member */
     /* 0xAF0 */ int wAF0;
-    /* 0xAF4 */ Chr *chrAF4[2]; /* characters bound by func_00127260, freed by func_0014B0B0 */
-    /* 0xAFC */ int valueAFC[2]; /* DEBT(TYPE): indexed words, ending at hB04. */
+    /* 0xAF4 */ union {
+        ActorAttachment entries[4];
+        struct {
+            Chr *characters[2];
+            int values[2];
+        } parts;
+    } attachments;
     /* 0xB04 */ u16 hB04[2]; /* data ids of chrAF4[] */
-    /* 0xB08 */ u32 wB08;
-    /* 0xB0C */ u32 wB0C;
+    /* 0xB08 */ ActorClipFlags clipFlags[2];
     /* 0xB10 */ s32 wB10;
     /* 0xB14 */ u16 hB14;
     /* 0xB16 */ s16 hB16;
     /* 0xB18 */ struct ActorFp { u16 id; u16 h2; float x, y, z; } fp[4]; /* particles bound by AtelBindFp; id bit 15 = position set */
 } Actor;
 
-typedef struct BindInfo {
-    u8 pad0[2];
-    u16 flags;
-    u8 pad4[4];
-    float offset; /* DEBT(NAME): interpretation inferred from func_001279E0. */
-    float scale;
-    u8 pad10[0x10];
-    float f20, f24, f28, f2C, f30, f34;
-    float f38;
-    float f3C;
-    float f40;
-} BindInfo;
+typedef char *(*AtelVarResolver)(Actor *actor, u32 offset);
 
-typedef struct ActorBind {
-    u8 p00[0x10];
-    u16 h10[4];
-    char *p18;
-    u8 b1C;
-    s8 b1D;
-    u8 b1E;
-    u8 b1F;
-    u8 pad20[8];
-    int pending;
-    u8 pad2C[0x10];
-    u16 h3C;
-    u16 h3E;
-    u16 h40;
-    u8 pad42[2];
-    ActorSlot *slotInfo44;
-    BindInfo *info;
-} ActorBind;
+/* Each opcode group is indexed by the low twelve bits of the operation ID. */
+typedef struct AtelOperation {
+    int (*invoke)(Actor *, void *, ScriptCtx *);
+    int (*poll)(Actor *, void *);
+    float (*floatResult)(Actor *, void *, ScriptCtx *);
+    int (*intResult)(Actor *, void *, ScriptCtx *);
+} AtelOperation;
 
 /* effect/particle record returned by AtelGetMesWinWork (DEBT(NAME): guess, member names too) */
-typedef struct Effect {
+typedef struct AtelMessageWindow {
     /* 0x00 */ s16 h00;
     /* 0x02 */ s16 h02;
     /* 0x04 */ s16 h04;
     /* 0x06 */ s16 h06;
-    /* 0x08 */ int w08;
-    /* 0x0C */ int w0C;
-    /* 0x10 */ int w10;
+    /* 0x08 */ char *message;
+    /* 0x0C */ char *alternateMessage;
+    /* 0x10 */ union { u32 w; u8 c[4]; } col;
     /* 0x14 */ u16 kind;
-    /* 0x16 */ u16 h16;
+    /* 0x16 */ u16 options;
     /* 0x18 */ int w18;
     /* 0x1C */ u8 b1C;
     /* 0x1D */ u8 b1D;
     /* 0x1E */ s8 b1E;
     /* 0x1F */ s8 b1F;
     /* 0x20 */ s8 b20;
-    /* 0x21 */ u8 pad21;
+    /* 0x21 */ s8 b21;
     /* 0x22 */ u8 b22;
     /* 0x23 */ u8 b23;
     /* 0x24 */ int w24;
     /* 0x28 */ int w28;
-} Effect;
+} AtelMessageWindow;
 
 /* DEBT(TYPE): per-opcode state blocks; the real layout is probably one union */
 typedef struct OpArgs {
@@ -842,88 +1157,189 @@ typedef struct OpList {
 } OpList;
 
 typedef struct CamInfo {
-    u8 pad0[6];
+    s16 mapIndex;
+    u8 pad2[4];
     s16 h06;
     float f08;
     float f0C;
     float f10;
     float f14;
+    u8 pad18[8];
 } CamInfo;
 
 typedef struct Pair32 {
     s32 w0, w4;
 } Pair32;
 
+typedef void (*AtelExecHook)(Actor *, ActorBind *);
+/* Opcode 0x40 replaces the saved byte until the breakpoint is cleared. */
+typedef struct AtelBreakpoint {
+    int key;
+    int subkey;
+    char *address;
+    u8 padC[2];
+    u8 savedOpcode;
+    u8 resume;
+} AtelBreakpoint;
+typedef union W10TextureTag {
+    s64 value;
+    u32 words[2];
+} W10TextureTag;
+
+typedef struct W10TexturePacket {
+    u16 flags;
+    s16 count;
+    u8 pad04[12];
+    W10TextureTag tag;
+} W10TexturePacket;
+
+/* Shared by ATEL, animated effects and particle trails. */
+typedef struct ShapeDrawParams {
+    u16 field00;
+    u16 flags;
+    union { u32 word; u8 channel[4]; } color;
+    s16 params[4] __attribute__((aligned(8)));
+    void *matrix;
+    void *packet;
+    u8 field18;
+    u8 pad19[3];
+    void *secondMatrix;
+} ShapeDrawParams;
+
+/* Standalone callers reserve a trailing quadword. Particle players embed
+   just the 0x20-byte parameter block. */
+typedef struct ShapeDrawWork {
+    ShapeDrawParams draw;
+    u8 pad20[16];
+} ShapeDrawWork;
+
+/* Shape animation and texture relocation share the same eight-byte entries.
+   ATEL wraps at frameCount. Effects and texture relocation use packetCount. */
+typedef struct ShapeFrame {
+    s16 offset;
+    s16 duration;
+    s8 flags;
+    u8 pad05[3];
+} ShapeFrame;
+
+typedef struct ShapeAnimation {
+    u8 pad00[4];
+    s16 frameCount;
+    s16 packetCount;
+    u8 pad08[8];
+    ShapeFrame frames[0];
+} ShapeAnimation;
+
+typedef struct RcefAnimation {
+    u32 flags;
+    ShapeAnimation *animation;
+    u8 pad08[8];
+    ShapeDrawParams draw;
+    u8 pad30[16];
+    s16 elapsed;
+    s16 frame;
+    s16 step;
+    u8 pad46[2];
+    void *matrix;
+    float *color;
+    float transformed[16];
+} RcefAnimation;
+
+/* Byte offsets are relative to the bank. Zero denotes an absent effect.
+   Each effect starts with two channel lengths followed by packed keys. */
+typedef struct AtelRumbleBank {
+    s32 offsets[64];
+} AtelRumbleBank;
+
+typedef struct AtelRumbleEffect {
+    u16 lengths[2];
+} AtelRumbleEffect;
+
+typedef struct AtelRumbleKey {
+    u8 strength;
+    u8 duration;
+} AtelRumbleKey;
+
+struct EvGameState;
+typedef void (*AtelCtrlHook)(struct EvGameState *);
+
 typedef struct EvGameState {
     GameFlags flags;
-    u16 h4;
-    u16 h6;
-    u8 pad8[4];
-    u16 hC;
-    u8 padE[6];
-    u16 h14;
-    u16 h16;
-    u16 h18;
-    u16 h1A;
-    int w1C;
-    void *p20;
-    u8 pad24[8];
-    int w2C;
-    u8 pad30[0x34 - 0x30];
-    char *p34; /* text tables (func_0013A820), also Sys3D8.p34/p38 */
-    char *p38;
-    u8 pad3C[0x44 - 0x3C];
-    int w44;
-    int w48;
-    void *p4C;
-    u8 pad50[8];
-    void *p58;
-    void *p5C;
-    void *p60;
-    u8 pad64[0x1A4 - 0x64];
+    u16 h4, h6;
+    u8 b08, pad09;
+    u16 hA, actorCount, hE;
+    u16 namespaceCount, h12, lineCount, backgroundCount, eventLineCount, h1A;
+    u8 *actorWork;
+    Actor *(*getActor)(int id);
+    int actorWorkSize;
+    void (*onOpcode)(int id, u32 op);
+    char *vars0;
+    char *vars1;
+    AtelTextEntry *messages;
+    AtelTextEntry *alternateMessages;
+    u8 pad3C[8];
+    AtelRumbleBank *rumbleBank;
+    ScrBlobQ *script;
+    AtelCtrlHook onEvent;
+    AtelCtrlHook onInit;
+    AtelVarResolver resolveVar3;
+    AtelExecHook beforeExec;
+    AtelExecHook afterExec;
+    int (*allowSignal)(void);
+    AtelBreakpoint breakpoints[4];
+    struct {
+        unsigned b0 : 8;
+        unsigned b1 : 8;
+        u8 pad[6];
+    } subA4[32];
     Pair32 pairs1A4[8];
-    u8 pad1E4[0x1F0 - 0x1E4];
-    float f1F0;
-    u32 w1F4; /* counter, compared unsigned */
-    int *a1F8;
-    int *a1FC;
-    u8 pad200[0x208 - 0x200];
+    u8 b1E4, pad1E5, b1E6, b1E7;
+    u16 h1E8;
+    u8 b1EA, pad1EB;
+    float f1EC, f1F0;
+    u32 w1F4;
+    ScrBlobQ **scripts;
+    s32 *scriptFlags;
+    int w200;
+    AtelSepHeader *sepHeader;
     float f208;
-    u8 pad20C[4];
-    s32 w210; /* flag bits */
-    int w214;
-    u8 pad218[0x238 - 0x218];
+    int w20C;
+    union {
+        s32 w;
+        struct {
+            unsigned b0 : 1;
+            unsigned b1 : 1;
+            unsigned b2 : 1;
+            unsigned b3 : 1;
+            unsigned b4 : 1;
+            unsigned b5 : 1;
+            unsigned b6 : 1;
+            unsigned pad : 25;
+        } b;
+    } f210;
+    s32 w214;
+    float cur[4];
+    float prev[4];
 } EvGameState;
+extern EvGameState *D_0058E3D8;
 
-/* Script VM context shared by the three opcode-handler families (0x127880.., 0x24DCD0.., 0x278000..).
-   DEBT(NAME): merged from the w1/w8/w9 "ScriptCtx": argc at 0 (w1), the slot-offset table at 0xC (w9 "info" ==
-   w8 "mem"; both add base[i] + offset to the script memory block). */
-typedef struct SlotInfo {
-    int slot[3];                /* DEBT(NAME): byte offsets of the work areas inside the script memory */
-} SlotInfo;
+/* Queue callbacks update their state in place and return nonzero when done. */
+typedef int (*AtelQueueCallback)(int *state);
+typedef struct AtelCallbackEntry {
+    AtelQueueCallback fn;
+    int state;
+    char name[8];
+} AtelCallbackEntry;
 
-typedef struct ScriptWorkFlags { /* work area at slot[1] (script memory), only byte 0xA1 written */
-    u8 pad00[0xA1];
-    u8 bA1;
-} ScriptWorkFlags;
-
-typedef struct ScriptWorkA0 { /* work area at slot[1] (script memory), only word 0xA0 written */
-    u8 pad00[0xA0];
-    int wA0;
-} ScriptWorkA0;
-
-typedef struct ScriptWork128 { /* work area at slot[2] (script memory), only word 0x128 written */
-    u8 pad00[0x128];
-    int w128;
-} ScriptWork128;
-
-typedef struct ScriptCtx {
-    int argc;
-    int v[2];
-    SlotInfo *info;
-    int v_rest[0x11];
-    u8 tag[0x14];
-} ScriptCtx;
+/* An operand holds a variable ID until the VM resolves it in place. */
+typedef union AtelVarRef {
+    int id;
+    void *address;
+    float *real;
+    int *integer;
+    char *text;
+    char **strings;
+} AtelVarRef;
 
 typedef struct T6_LtPt { s16 x; s16 y; s16 z; } T6_LtPt;
 
@@ -932,8 +1348,8 @@ typedef struct ScriptWork {
     struct ScriptWork *next;
     struct ScriptWork *user;    /* script that spawned this object */
     struct T6_PrCls *cls;
-    int owner;
-    u8 m10[0x30];
+    s32 frameTime;              /* advances by 0x1000 per unpaused frame */
+    Vec4 m10[3];                /* basis vectors of the local transform */
     Vec4 position;              /* 0x40: translation of the local transform */
     float m50[4][4];
     T6_LtPt *pts;               /* 0x90: optional point table override */
@@ -1018,6 +1434,28 @@ typedef struct W3Img {
     u8 *buf;             /* 0x38 */
     int i3C;
 } W3Img;
+
+/* GS TEX0 register (sceGsTex0 layout) */
+typedef struct V2Tex0 {
+    u64 tbp0 : 14; u64 tbw : 6; u64 psm : 6; u64 tw : 4; u64 th : 4; u64 tcc : 1; u64 tfx : 2;
+    u64 cbp : 14; u64 cpsm : 4; u64 csm : 1; u64 csa : 5; u64 cld : 3;
+} V2Tex0;
+
+/* Shared by resource types 0x20003 and 0x20006. */
+typedef struct W3ImgPair {
+    u32 id;
+    void (*dtor)(struct W3ImgPair *);
+    void (*update)(struct W3ImgPair *);
+    void (*draw)(struct W3ImgPair *);
+    s16 width, height;
+    int w14;
+    union {
+        u64 raw;
+        V2Tex0 fields;
+    } tex0;
+    W3Img image;
+    W3Img palette;
+} W3ImgPair;
 
 typedef struct W3Blk { /* DEBT(NAME): guess: 0x10-byte member handled by func_002DD948 */
     u32 flags;           /* bit0: hidden (func_00198908) */
@@ -1217,6 +1655,25 @@ typedef struct GsEnt48 { /* 0x48-byte entry */
    DEBT(NAME): merged from the w4 "BtlChr" and the w5 "Chr" (same record: both come from MsGetChr) -- member names
    are f<hex offset>; only members touched by decompiled code are named. Signedness of fB3/fE0/f1C5/f1C8 differs between
    the two views (see the DEBT(TYPE) notes). */
+/* Each map byte selects a four-byte record after the even-padded map.
+ * A record points to a counted list of signal entries relative to the header. */
+typedef struct MsAtelRequestTable {
+    u8 actorCount;
+    u8 count;
+    u8 map[1];
+} MsAtelRequestTable;
+
+typedef struct MsAtelTarget {
+    u8 actor;
+    u8 b1;
+    s16 listOffset;
+} MsAtelTarget;
+
+typedef struct MsAtelEntryList {
+    u16 count;
+    u16 entries[1];
+} MsAtelEntryList;
+
 typedef struct BtlChr {
     Chr *chr; /* 3D model character (Ch_GetWaitMotion/func_00110B78 take it) */
     s32 f04;
@@ -1609,8 +2066,8 @@ typedef struct BtlChr {
     u8 fAB2;
     s8 fAB3;
     u8 fAB4;
-    u8 fAB5;
-    u8 fAB6;
+    s8 scriptBin;
+    s8 scriptActorCount;
     u8 padAB7[0x1];
     s8 fAB8;
     u8 padAB9[0x2];
@@ -1674,8 +2131,8 @@ typedef struct BtlChr {
     s16 fC26;
     u8 padC28[0xe];
     u16 fC36;
-    u8 *pC38;
-    u8 *pC3C;
+    ScrBlobQ *battleScript;
+    MsAtelRequestTable *requests;
     u8 *pC40;
     u8 *pC44;
     u8 padC48[0x4];
@@ -1765,8 +2222,6 @@ typedef struct R2Limit {
 } R2Limit;
 
 /* 0x130-byte area block, four of them in each Unk317120Rec at 0xC0 */
-typedef struct R2AreaObj { u8 pad0[4]; u8 flags; } R2AreaObj; /* DEBT(NAME): object from AtelGetRealVarAdrs, only flags known */
-
 typedef struct R2Area {
     s8 b00;
     u8 b01;
@@ -1776,7 +2231,7 @@ typedef struct R2Area {
     u8 b05;
     u8 b06;
     s8 b07;     /* bit flags */
-    R2AreaObj *obj;
+    ScriptSpline *obj;
     u16 actorIds[2]; /* 0xFFFF means no actor */
     u8 pad_10[0xC];
     u8 b1C;
@@ -1864,15 +2319,15 @@ typedef struct TblEnt {
 
 typedef struct Unk33D0 { s16 f0; s16 f2; s16 f4; } Unk33D0;
 
-typedef struct Unk65FF88 { /* 0x54-byte record, array at D_0065FF88; DEBT(NAME): guessed from MsAtelRegist */
+typedef struct MsAtelRegistry {
     s32 count;
-    void *w4; /* work buffer, w8 bytes */
-    s32 w8;
-    void *wC; /* local buffer, w10 bytes */
-    s32 w10;
-    void *a14[8]; /* DEBT(TYPE): objects passed to AtelGetActorBufferSize/func_00144810 */
-    s32 a34[8];
-} Unk65FF88;
+    void *actorWork;
+    s32 actorBytes;
+    void *localWork;
+    s32 localBytes;
+    ScrBlobQ *scripts[8];
+    s32 scriptFlags[8];
+} MsAtelRegistry;
 
 typedef struct Unk1BFED8 { u16 h0; u8 b2; u8 b3; u8 b4; u8 b5; u8 b6; u8 pad7[5]; u16 fC; u16 fE[4]; } Unk1BFED8;
 
@@ -1947,11 +2402,28 @@ typedef struct GsEnt8 { /* 8-byte entry: id/sub pair */
     u8 pad5[3];
 } GsEnt8;
 
+typedef struct V3TxtOfs { u16 ofs; u16 pad; } V3TxtOfs;
+
+typedef struct MsSceneHeader {
+    int w0;
+    int scriptOffset;
+    int requestOffset;
+    int flagsOffset;
+    int dataOffset;
+    int messageOffset;
+    int transferOffset;
+    int alternateMessageOffset;
+} MsSceneHeader;
+
 typedef struct Gs32 { /* 32-byte record, copied as a whole by func_001AF990 */
-    s32 w0;
+    s8 actorCount;
+    u8 pad1[3];
     s32 handle;
-    s32 w8, wC, w10, w14;
-    s32 w18;
+    ScrBlobQ *script;
+    u8 *data;
+    MsAtelRequestTable *requests;
+    V3TxtOfs *messages;
+    u8 *transferData;
     s8 *p1C;
 } Gs32;
 
@@ -1992,7 +2464,8 @@ typedef struct GameState {
     u8 f17;
     s8 f18;
     u8 f19;
-    u8 pad1A[0x20 - 0x1A];
+    u8 pad1A[2];
+    s32 f1C;
     s32 f20;
     u8 pad24[0x1];
     s8 f25;
@@ -2002,7 +2475,8 @@ typedef struct GameState {
     u8 pad2A[0x2C - 0x2A];
     u8 f2C;
     u8 f2D;
-    u8 pad2E[0x30 - 0x2E];
+    s8 f2E;
+    u8 pad2F;
     s8 f30;
     u8 pad31[0x33 - 0x31];
     s8 f33;
@@ -2011,7 +2485,10 @@ typedef struct GameState {
     u8 pad36[0x3B - 0x36];
     s8 f3B; /* debug print switch (func_001ED990) */
     s8 f3C;
-    u8 pad3D[0x4F - 0x3D];
+    u8 pad3D[0x48 - 0x3D];
+    s8 f48;
+    u8 f49;
+    u8 pad4A[0x4F - 0x4A];
     s8 f4F;
     u8 pad50[0x2];
     s8 f52;
@@ -2049,7 +2526,7 @@ typedef struct GameState {
     u16 hAE;
     u16 hB0;
     u8 padB2[0xB4 - 0xB2];
-    Gs32 h32[2]; /* DEBT(TYPE): count guessed (indexed up to 2 elsewhere) */
+    Gs32 h32[2]; /* 0xB4..0xF3, bank indices checked in func_001B1C70 */
     GsTbl *pF4;
     GsEnt14 *pF8;
     void *pFC;
@@ -2097,7 +2574,7 @@ typedef struct GameState {
     s32 f195C[8];
     s32 f197C;
     s32 f1980;
-    u8 pad1984[0x1986 - 0x1984];
+    s16 f1984;
     s16 h1986;
     s8 f1988; /* scene indices set by MsBattleLabelExe */
     s8 f1989;
@@ -2146,9 +2623,10 @@ typedef struct GameState {
     s8 f2104;
     s8 f2105;
     s8 f2106;
-    u8 f2107;
+    s8 f2107;
     s8 f2108;
-    u8 pad2109[2];
+    s8 f2109;
+    s8 f210A;
     s8 f210B; /* set by func_001B0528 when monsters were registered */
     s8 f210C; /* passed to MsSetFirstCTB */
     u8 pad210D[1];
@@ -2295,54 +2773,23 @@ typedef struct TblEntry {
 /* Entry of the table at func_0020EC90(), reached by byte offset from the table base. */
 #define TBL_ENTRY(base, off) ((TblEntry *)((u8 *)(base) + (off)))
 
-/* Text window / label (c_2020A0 .. c_2040E8). DEBT(NAME): member names guessed from use. */
-typedef struct TextWin {
-    /* 0x00 */ s16 f00;
-    /* 0x02 */ u8 pad02[2];
-    /* 0x04 */ s16 font;
-    /* 0x06 */ u8 pad06[0x14];
-    /* 0x1A */ s16 style;
-    /* 0x1C */ u8 pad1C[8];
-    /* 0x24 */ s16 f24;
-    /* 0x26 */ u8 pad26[6];
-    /* 0x2C */ s16 f2C;
-    /* 0x2E */ s16 f2E;
-    /* 0x30 */ u8 pad30[8];
-    /* 0x38 */ s16 textW;
-    /* 0x3A */ s16 textH;
-    /* 0x3C */ u8 pad3C[4];
-    /* 0x40 */ s16 x0;
-    /* 0x42 */ s16 y0;
-    /* 0x44 */ s16 x1;
-    /* 0x46 */ u8 pad46[2];
-    /* 0x48 */ u8 col[4]; /* rgba, 0x80 = neutral */
-    /* 0x4C */ u8 pad4C[0x30];
-    /* 0x7C */ u8 *cur;
-    /* 0x80 */ u8 *text;
-    /* 0x84 */ s32 f84;
-    /* 0x88 */ u8 pad88[4];
-    /* 0x8C */ s32 f8C;
-    /* 0x90 */ s32 f90;
-    /* 0x94 */ u8 pad94[4];
-    /* 0x98 */ s32 f98;
-    /* 0x9C */ s32 f9C;
-    /* 0xA0 */ u8 padA0[4];
-    /* 0xA4 */ s32 fA4;
-    /* 0xA8 */ u8 padA8[0x3C];
-    /* 0xE4 */ s32 fE4;
-    /* 0xE8 */ u8 padE8[0xC];
-    /* 0xF4 */ s32 fF4;
-    /* 0xF8 */ int (*fF8)(struct TextWin *);
-} TextWin;
+typedef struct U3Rect {
+    s16 x0;
+    s16 y0;
+    s16 x1;
+    s16 y1;
+} U3Rect;
+typedef struct V4Rgba4 {
+    u8 c[4];
+} V4Rgba4;
 
-/* Text draw item built on the stack by the label code (0x14 bytes). DEBT(NAME): names guessed. */
+/* Font packet state also saved in the current and previous page slots. */
 typedef struct TextItem {
-    /* 0x00 */ u8 col[4]; /* rgba, 0x80 = neutral */
-    /* 0x04 */ s16 x;
-    /* 0x06 */ s16 y;
-    /* 0x08 */ u8 pad08[0xA];
-    /* 0x12 */ u8 f12;
-    /* 0x13 */ u8 f13;
+    V4Rgba4 col;
+    U3Rect box;
+    u8 pad0C[6];
+    u8 f12;
+    u8 f13;
 } TextItem;
 
 /* Small frame-counter record (c_213EF8). DEBT(NAME): all names guessed. */
@@ -2853,20 +3300,96 @@ typedef struct CfgBlock {
     u8 b1B;
 } CfgBlock;
 
-typedef struct Slot80 {
-    int f0;
-    int f4;
-    int f8;
-    u8 padC[0x1D - 0xC];
-    u8 f1D;
-    u16 h1E;                  /* index into D_006EA8B0 (func_002B1D88) */
-    u8 pad20[0x30 - 0x20];
-    void *objs;               /* 0x30: chain released by _pppAllFreePObject */
-    u8 pad34[0x3C - 0x34];
-    void *buf;                /* 0x3C: heap block released by _pppAllFreePObject */
-    u8 pad40[0x80 - 0x40];
-} Slot80;
+/* Copies of the three aligned vectors in the effect definition. */
+typedef struct ParticlePose {
+    Vec4 position;
+    s32 angles[4];
+    float scale[4];
+} __attribute__((aligned(16))) ParticlePose;
 
+/* Each class definition ends in n property descriptors. Each live object
+ * stores its current event pointers at the byte offset specified by eventTableOffset. */
+typedef struct T6_PrCls T6_PrCls;
+typedef struct T6_PrDef T6_PrDef;
+typedef struct T6_PrEnt T6_PrEnt;
+/* Event stride includes this timestamp and a property-specific payload. */
+typedef struct PropertyEvent {
+    s32 frameTime;
+    u8 payload[0];
+} PropertyEvent;
+typedef void (*PropertyFrameCb)(ScriptWork *object, PropertyEvent *event, T6_PrEnt *property);
+typedef void (*PropertyObjectCb)(ScriptWork *object, T6_PrEnt *property);
+
+typedef struct PppMngFull T6_ColMgr;
+typedef void (*PropertyManagerCb)(T6_ColMgr *manager);
+
+typedef struct T6_PrOps {
+    u8 pad0[4];
+    void (*runClass)(T6_PrCls *cls, T6_PrDef *def, T6_PrEnt *property, int index);
+    PropertyFrameCb onFrame;
+    PropertyFrameCb afterFrame;
+    PropertyManagerCb onStart;
+    PropertyManagerCb beforeStep;
+    PropertyManagerCb afterStep;
+    PropertyObjectCb onCreate;
+    PropertyObjectCb onLoop;
+    PropertyObjectCb onDelete;
+} T6_PrOps;
+
+struct T6_PrEnt {
+    T6_PrOps *ops;
+    u16 eventSize;
+    u8 pad6[2];
+    PropertyEvent *initialEvent;
+    s32 *slot;                 /* byte offsets into ScriptWork.data */
+};
+
+struct T6_PrDef {
+    T6_PrDef *next;
+    u8 pad4[8];
+    s32 skipAfterFrame : 1;
+    s32 startTime;
+    s32 endTime;
+    s32 loopStart;
+    s32 loopEnd;
+    s32 eventTableOffset;
+    s16 prio;
+    s16 n;
+    T6_PrEnt ent[1];
+};
+
+/* Objects of a class are contiguous in the manager list. */
+struct T6_PrCls {
+    T6_PrDef *def;
+    ScriptWork *first;
+    s32 spawnTime;
+    u16 count;
+    u8 callbackIndex;
+    u8 padF;
+};
+
+typedef struct PppMngFull {
+    s32 status;
+    s32 duration;
+    s32 currentTime;
+    s32 previousTime;
+    s32 step;
+    s32 callbackCount;
+    s32 count;                 /* runtime classes */
+    u8 looping;
+    u8 stopMode;
+    u16 h1E;
+    float bounds[3];
+    T6_PrDef *p2C;
+    ScriptWork *list;
+    T6_PrOps **callbacks;
+    T6_PrDef **definitions;
+    T6_PrCls *classes;
+    ParticlePose pose;
+    u16 scale[4];              /* 4.12 fixed-point colour multipliers */
+    int w78;
+    u8 pad7C[4];
+} Slot80;
 typedef struct SizeInfo {
     u8 pad0[4];
     u8 *f4;
@@ -2877,37 +3400,38 @@ typedef struct SizeInfo {
 } SizeInfo;
 
 typedef struct Ent50 {
-    u8 pad[0x44];
+    ParticlePose pose;
+    s32 f30;
+    u32 partIndex;
+    float bounds[3];
     u16 f44;
     u16 f46;
-    u8 pad48[0x50 - 0x48];
+    u8 pad48[2];
+    u8 kind;
+    u8 rotationOrder;
+    u8 pad4C[4];
 } Ent50;
 
-typedef struct Ent50Tbl {
-    u8 pad[4];
+typedef struct FpPdtTbl {
+    u8 b0;
+    u8 heapPages;
+    u8 bufTier;
+    u8 pad3;
     u16 count;
-    u8 pad6[0x20 - 6];
+    u8 pad6[0xA];
+    u32 **parts;
+    u8 pad14[0xC];
     Ent50 ents[1];
 } Ent50Tbl;
 
+/* Flags select a character and bone, a map object or a display object. */
 typedef struct Slot50 {
     u32 flags;
-    u8 pad[0x4C];
+    int target;                  /* character handle or object id */
+    int idx;
+    u32 padC;
+    float mtx[4][4];
 } Slot50;
-
-typedef struct Child {
-    u8 pad[0x10];
-    void (*fn10)();
-    void (*fn14)();
-    void (*fn18)();
-} Child;
-
-typedef struct ObjGroup {
-    u8 pad0[0x14];
-    int count;
-    u8 pad18[0x34 - 0x18];
-    Child **children;
-} ObjGroup;
 
 /* DEBT(NAME): guess, system vtable returned by GetCD */
 typedef struct SysVt {
@@ -3155,48 +3679,128 @@ typedef struct ScriptMsg {
     int idx;
 } ScriptMsg;
 
-typedef struct PtKey {      /* one frame of a particle animation */
-    u8 pad0[2];
-    s16 dur;
-    s8 flags;               /* 0x80: loop */
-    u8 pad5[3];
-} PtKey;
 
+/* The renderer indexes the color history by particle age. */
 typedef struct Particle {   /* 0xA0 bytes */
     u32 flags;              /* bit 0: alive */
-    u16 time;
-    u16 frame;
+    u16 time, frame;
     u32 age;
     u8 padC[4];
-    Vec4 v10;
+    Vec4 position;
     Vec4 vel;
-    Vec4 pos;
-    Vec4 acc;
-    u8 pad50[0x50];
+    Vec4 scale;
+    Vec4 scaleStep;
+    Vec4 rotation;
+    float transform[4][4];
 } Particle;
 
-typedef struct DataRef {
-    u8 pad0[6];
-    s16 frames;
-    u8 pad8[8];
-    PtKey keys[1];
-} DataRef, PtAnim;
-
-typedef struct T6_PKey {
-    u8 pad0[4];
-    u32 id;
-    int count;
-    union {                 /* DEBT(TYPE): union guessed; the load must alias the float stores */
-        u16 h;
-        float f;
-    } speed;
-    u8 pad10[0x40];
-    Vec4 velB;
+typedef struct ParticleExt { /* 0xB0 bytes, with per-particle acceleration */
+    u32 flags;
+    u16 time, frame;
+    u32 age;
+    u8 padC[4];
+    Vec4 position;
     Vec4 vel;
-    u8 pad70[0x20];
-    Vec4 accB;
-    Vec4 acc;
-} T6_PKey, PtEmitter, PtEmitterB;
+    Vec4 acceleration;
+    Vec4 scale;
+    Vec4 scaleStep;
+    Vec4 rotation;
+    float transform[4][4];
+} ParticleExt;
+
+typedef struct ParticleFrameCursor {
+    u16 elapsed;
+    union { u16 word; u8 index; } frame;
+} ParticleFrameCursor;
+
+/* DEBT(TYPE): the speed load must alias float stores for the original schedule. */
+typedef union ParticleSpeed {
+    u16 h;
+    float f;
+} ParticleSpeed;
+
+typedef struct ParticleTransform {
+    Vec4 translation;
+    Vec4 scale;
+    u8 mode;
+    u8 flipMask;
+} ParticleTransform;
+
+/* Slot zero of the trail renderers combines the point ring and frame clock. */
+typedef struct ParticleTrail {
+    u8 count;
+    u8 cur;
+    u16 time;
+    u16 frame;
+    u8 pad06[10];
+    Vec4 points[0];
+} ParticleTrail;
+
+typedef struct ParticleTrailKey {
+    u8 pad00[4];
+    u32 id;
+    u16 rate;
+    u8 pad0A[6];
+    s16 color[4];
+    float endScale;
+    float spacing;
+    u16 copies;
+    u8 flag800, flag400, secondMatrix;
+} ParticleTrailKey;
+
+typedef struct ParticleGradientKey {
+    u8 pad00[4];
+    u32 id;
+    u16 rate;
+    u8 pad0A[2];
+    float startScale, endScale;
+    u8 startColor[4], endColor[4];
+    float spacing;
+    u16 copies;
+    u8 drawFirst;
+    u8 flag800, flag400, secondMatrix;
+} ParticleGradientKey;
+
+typedef struct ParticleDrawKey {
+    u8 burst, interval;
+    u8 flag800, flag400, secondMatrix;
+    u8 pad5[11];
+    ParticleTransform local;
+} ParticleDrawKey;
+
+typedef struct PtEmitter {
+    u32 frame, id;
+    int count;
+    ParticleSpeed speed;
+    float spread[4];
+    u8 spreadMode;
+    u8 pad21[0x1F];
+    Vec4 velocity;
+    float velocityRange[4];
+    Vec4 acceleration;
+    Vec4 scale;
+    float scaleRange[4];
+    Vec4 scaleStep, scaleAccel;
+    float rotationRange[4];
+    ParticleDrawKey draw;
+} PtEmitter;
+
+typedef struct PtEmitterB {
+    u32 frame, id;
+    int count;
+    ParticleSpeed speed;
+    float spread[4];
+    u8 spreadMode;
+    u8 pad21[0xF];
+    Vec4 velocity;
+    float velocityRange[4];
+    Vec4 acceleration;
+    Vec4 scale;
+    float scaleRange[4];
+    Vec4 scaleStep, scaleAccel;
+    float rotationRange[4];
+    ParticleDrawKey draw;
+} PtEmitterB;
 
 typedef struct T6_PRec { u16 h[4]; } T6_PRec;
 
@@ -3204,8 +3808,8 @@ typedef struct T6_PSysW {
     u8 pad0[0x40];
     Particle *parts;            /* 0xA0-byte particles, flag word first */
     void *aux;
-    int w48;
-    int w4C;
+    int delay;
+    u32 next;
     T6_PRec *rec;
     u32 nrec;
     int done;
@@ -3214,8 +3818,8 @@ typedef struct T6_PSysW {
 typedef struct T6_PSysB {
     u8 pad0[0x40];
     Particle *parts;
-    int w44;
-    int w48;
+    int delay;
+    u32 next;
     T6_PRec *rec;
     u32 nrec;
     int done;
@@ -3227,21 +3831,66 @@ typedef struct HeapMgr {
     u8 pad00[0x10];
     u8 sub[0x10];
     struct T6_LtRes *res;
-    DataRef **tbl;
+    ShapeAnimation **tbl;
     struct T6_LtGrp *grp;
 } HeapMgr;
 
+typedef struct {
+    ParticleFrameCursor hb;
+    float f4;
+} KeLnsItem;
+
+typedef struct {
+    void *w;
+    ShapeAnimation **anim;
+    u8 cnt;
+    u8 flags;
+    s16 hA;
+    s16 hC;
+    u8 bE;
+    u8 padF;
+    KeLnsItem items[0];
+} KeLnsSlot;
+
 typedef struct AttachWork {
     void *ref;
-    DataRef **cur;
-    u16 h8;
-    union {
-        u16 h;
-        u8 b;
-    } a;                        /* 0xA, accessed as byte or halfword */
+    ShapeAnimation **cur;
+    ParticleFrameCursor cursor;
     u16 hC;
     u8 bE;
 } AttachWork;
+
+typedef union ParticleDrawColor {
+    u32 word;
+    u8 channel[4];
+} ParticleDrawColor;
+
+typedef struct ParticleAttachDraw {
+    AttachWork *work;
+    ParticleDrawColor color;
+    void *matrix;
+    float scale;
+    float *axisScale;
+} ParticleAttachDraw;
+
+typedef struct ParticleLineDraw {
+    KeLnsSlot *slot;
+    ParticleDrawColor color;
+    void *matrix;
+    float scale;
+    float length;
+    float *axisScale;
+} ParticleLineDraw;
+
+typedef struct ParticleTimedDraw {
+    AttachWork *work;
+    ParticleDrawColor color;
+    void *matrix;
+    float scale;
+    u16 duration;
+    u16 mode; /* fade duration or two per-axis scale modes */
+    float *axisScale;
+} ParticleTimedDraw;
 
 /* NAME guess: attach message with extra fields, see func_0028B758 */
 typedef struct AttachMsg {
@@ -3255,7 +3904,14 @@ typedef struct AttachMsg {
     u8 b17;
 } AttachMsg;
 
-/* NAME guess: event-trigger message, two layouts (A used by 0x284A60, B by 0x284C50) */
+/* Offsets are relative to ScriptWork.data. Readers use the first live
+ * object of the class. Spawn events write into the newly created child. */
+typedef struct ScriptWorkRef {
+    u32 classIndex;
+    s32 offset;
+} ScriptWorkRef;
+
+/* Position and direction are written into the same spawned object. */
 typedef struct EvMsgA {
     u8 pad0[4];
     s16 h4;
@@ -3265,10 +3921,8 @@ typedef struct EvMsgA {
     u8 bD;
     u8 bE;
     u8 padF;
-    u32 w10;
-    int positionOffset;
-    u32 w18;
-    int directionOffset;
+    ScriptWorkRef position;
+    ScriptWorkRef direction;
 } EvMsgA;
 
 typedef struct EvMsgB {
@@ -3278,10 +3932,8 @@ typedef struct EvMsgB {
     u8 b7;
     u8 b8;
     u8 pad9[3];
-    u32 wC;
-    int positionOffset;
-    u32 w14;
-    int orientationOffset;
+    ScriptWorkRef position;
+    ScriptWorkRef orientation;
 } EvMsgB;
 
 /* NAME guess: event message, third layout (used by 0x2859B8) */
@@ -3289,8 +3941,7 @@ typedef struct EvMsgC {
     u8 pad0[4];
     u8 count;
     u8 pad5[3];
-    u32 w8;
-    int positionOffset;
+    ScriptWorkRef position;
     u32 w10;
 } EvMsgC;
 
@@ -3644,16 +4295,19 @@ typedef union {
 } GsDmaPkt;
 
 /* Menu command object, one per slot of D_00668740 (state machine driven through the
-   handler slots h[]). DEBT(NAME): member names are guesses from use. */
+   handlers in fn[]). DEBT(NAME): member names are guesses from use. */
 typedef s32 (*MenuFn)();
+struct MenuCmd;
+typedef s32 (*MessageHandler)(struct MenuCmd *window);
+typedef void (*MessagePadHandler)(int id);
 typedef struct MenuCmd {
     /* 0x00 */ s16 w00;
-    /* 0x02 */ u8 pad02[2];
+    /* 0x02 */ s16 h02;
     /* 0x04 */ s16 id;
     /* 0x06 */ u8 pad06[0x08 - 0x06];
     /* 0x08 */ s32 x08;
     /* 0x0C */ s16 h0C;
-    /* 0x0E */ u8 pad0E[2];
+    /* 0x0E */ s16 h0E;
     /* 0x10 */ u16 h10;
     /* 0x12 */ s16 w12;
     /* 0x14 */ s16 h14;
@@ -3662,7 +4316,12 @@ typedef struct MenuCmd {
     /* 0x1A */ s16 h1A;
     /* 0x1C */ s16 w1C;
     /* 0x1E */ s16 w1E;
-    /* 0x20 */ u8 pad20[0x2C - 0x20];
+    /* 0x20 */ s16 h20;
+    /* 0x22 */ s16 creditName;
+    /* 0x24 */ s16 prefixWords;
+    /* 0x26 */ s16 h26;
+    /* 0x28 */ s16 totalWords;
+    /* 0x2A */ s16 prefixWidth;
     /* 0x2C */ s16 state;
     /* 0x2E */ s16 sub;
     /* 0x30 */ s16 x;
@@ -3673,10 +4332,19 @@ typedef struct MenuCmd {
     /* 0x3A */ s16 h;
     /* 0x3C */ s16 h3C;
     /* 0x3E */ s16 h3E;
-    /* 0x40 */ u8 pad40[0x4B - 0x40];
-    /* 0x4B */ u8 b4B;
-    /* 0x4C */ u8 pad4C[0x84 - 0x4C];
-    /* 0x84 */ s32 x84;
+    /* 0x40 */ U3Rect box;
+    /* 0x48 */ V4Rgba4 color;
+    /* 0x4C */ u8 *primaryText;
+    /* 0x50 */ u8 *primaryPage;
+    /* 0x54 */ u8 *primaryEnd;
+    /* 0x58 */ u8 pad58[0xC];
+    /* 0x64 */ u8 *alternateText;
+    /* 0x68 */ u8 *alternatePage;
+    /* 0x6C */ u8 *alternateEnd;
+    /* 0x70 */ u8 pad70[0xC];
+    /* 0x7C */ u8 *cursor;
+    /* 0x80 */ u8 *messageStart;
+    /* 0x84 */ u8 *pageStart;
     /* 0x88 */ u8 *text;
     /* 0x8C */ s32 x8C;
     /* 0x90 */ s32 x90;
@@ -3685,14 +4353,15 @@ typedef struct MenuCmd {
     /* 0x9C */ s32 x9C;
     /* 0xA0 */ s32 xA0; /* accumulated message reveal time */
     /* 0xA4 */ s32 xA4;
-    /* 0xA8 */ u8 padA8[0xD0 - 0xA8];
+    /* 0xA8 */ TextItem pageItem;
+    /* 0xBC */ TextItem nextItem;
     /* 0xD0 */ struct SlotZ *slot;
-    /* 0xD4 */ MenuFn fD4;
-    /* 0xD8 */ MenuFn fD8;
-    /* 0xDC */ MenuFn fDC;
-    /* 0xE0 */ MenuFn fn[10];
-    /* 0x108 */ MenuFn f108;
-    /* 0x10C */ MenuFn f10C;
+    /* 0xD4 */ MessageHandler initText;
+    /* 0xD8 */ MessageHandler initWindow;
+    /* 0xDC */ MessagePadHandler handlePad;
+    /* 0xE0 */ MessageHandler fn[10];
+    /* 0x108 */ MessageHandler f108;
+    /* 0x10C */ MessageHandler draw;
 } MenuCmd;
 
 /* Smaller menu slot object of D_0066B508. */

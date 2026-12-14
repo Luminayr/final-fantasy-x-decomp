@@ -136,7 +136,7 @@ int TkMn2ArmsRefreshArms(s32 *p);
 void func_00233398();
 int func_00233520(int a0, int a1);
 void func_002396F8();
-extern u8 D_00572078[];
+extern char D_00572078[];
 extern u8 D_00572068[];
 extern u8 D_00572070[];
 extern u8 D_00571FA0[];

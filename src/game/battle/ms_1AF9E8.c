@@ -60,7 +60,7 @@ int yiGetRenderStatus(void);
 void MsCalcChrDirAll(void);
 int MsGetFirstAttack(int);
 void func_002D8778(int);
-int MsAtelRequestCamera(int a, int b, int c, int d, int e, int f, void *g, void *h);
+int MsAtelRequestCamera(int a, int b, int c, int d, int e, int f, Actor *g, int *h);
 int MsSetChrVisibleEvent(int, int);
 void func_001B1490(int id, int mask);
 int func_001B1058(void);
@@ -70,47 +70,13 @@ int MsMessageCueRegist(int, int, int, int, int);
 int MsSEPtransCheck(void);
 int func_001B0FE8(void);
 void func_0010AE48(void);
-s32 MsAtelRequestSystemCheckExe(int, int, int, int);
-
-typedef struct {
-    u8 pad00[0x10];
-    s8 f10;
-    u8 pad11[0x1C - 0x11];
-    s32 f1C;
-    u8 pad20[0x48 - 0x20];
-    s8 f48;
-    u8 f49;
-    u8 pad4A[0x53 - 0x4A];
-    u8 f53;
-    u8 pad54[0xBC - 0x54];
-    void *pBC;
-    u8 padC0[0xD4 - 0xC0];
-    u8 scene[0x1C];
-    void *pF0;
-    u8 padF4[0x1752 - 0xF4];
-    s8 f1752;
-    u8 pad1753[0x1984 - 0x1753];
-    u16 f1984;
-    u8 pad1986[4];
-    u8 f198A[0x2040 - 0x198A];
-    s32 w2040;
-    u8 pad2044[0x20FC - 0x2044];
-    s8 f20FC;
-    u8 pad20FD[0x2109 - 0x20FD];
-    s8 f2109;
-    s8 f210A;
-    u8 pad210B;
-    s8 f210C;
-    u8 pad210D[0x2115 - 0x210D];
-    u8 f2115;
-} GsReadView;
+s32 MsAtelRequestSystemCheckExe(int, int, Actor *, int *);
 
 typedef struct {
     u8 pad0[0x3D14];
     u32 w3D14;
 } Save3D14;
 
-extern GsReadView _gs_read __asm__("D_003172F0");
 extern Save3D14 _save_3d14 __asm__("D_003194D0");
 extern int D_0065FF78;
 extern int D_0065FF7C;
@@ -119,28 +85,28 @@ void MsBtlReadCueRegist(int a, int b, int c, int d, int e);
 
 void MsBtlReadManage(void)
 {
-    u8 *s;
+    Gs32 *s;
     int i;
     BtlChr *c;
     int id;
 
-    if (_gs_read.f48 != 0 && (s8)_gs_read.f49 != 0) {
-        _gs_read.f49--;
+    if (D_003172F0.f48 != 0 && (s8)D_003172F0.f49 != 0) {
+        D_003172F0.f49--;
         return;
     }
-    s = _gs_read.scene;
-    switch (_gs_read.f10) {
+    s = &D_003172F0.h32[1];
+    switch (D_003172F0.f10) {
     case 4:
         if (AtelIsCallbackQue() != 0) {
             break;
         }
-        _gs_read.f10 = 5;
+        D_003172F0.f10 = 5;
     case 5:
         {
-            void *p = *(void **)(s + 4);
-            _gs_read.f10 = 6;
-            func_001AE4A8(_gs_read.f2109, _gs_read.f1C);
-            GetCD()->f0(_gs_read.f1C, p, func_001B0100, 0);
+            void *p = (void *)s->handle;
+            D_003172F0.f10 = 6;
+            func_001AE4A8(D_003172F0.f2109, D_003172F0.f1C);
+            GetCD()->f0(D_003172F0.f1C, p, func_001B0100, 0);
         }
         break;
     case 7:
@@ -149,11 +115,11 @@ void MsBtlReadManage(void)
             goto state_10;
         }
     case 8:
-        _gs_read.f10 = 9;
-        _gs_read.f210A = 1;
+        D_003172F0.f10 = 9;
+        D_003172F0.f210A = 1;
         {
-            int fld = _gs_read.f1984 & 0x3FF;
-            if (_gs_read.f1984 & 0x400) {
+            int fld = (u16)D_003172F0.f1984 & 0x3FF;
+            if ((u16)D_003172F0.f1984 & 0x400) {
                 func_00173068(fld, 0);
             } else {
                 func_00173010(fld, 0);
@@ -167,24 +133,24 @@ void MsBtlReadManage(void)
         if ((yiGetRenderStatus() & 0x40) != 0) {
             break;
         }
-        _gs_read.f10 = 10;
+        D_003172F0.f10 = 10;
     case 10:
     state_10:
-        _gs_read.f20FC = 1;
+        D_003172F0.f20FC = 1;
         MsCalcChrDirAll();
-        _gs_read.f210C = MsGetFirstAttack(0x20);
-        MsAtelRegist(0, _gs_read.f198A, _gs_read.pBC);
-        MsAtelRegist(0, _gs_read.f198A, *(void **)(s + 8));
+        D_003172F0.f210C = MsGetFirstAttack(0x20);
+        MsAtelRegist(0, D_003172F0.s198A, D_003172F0.h32[0].script);
+        MsAtelRegist(0, D_003172F0.s198A, s->script);
         func_001B1700(0);
-        if (_gs_read.f53 != 0xFF) {
-            _gs_read.f210C = _gs_read.f53;
+        if (D_003172F0.f53 != 0xFF) {
+            D_003172F0.f210C = D_003172F0.f53;
         }
-        func_002D8778(((s8 *)_gs_read.pF0)[1] == 1);
-        if (_save_3d14.w3D14 < 0xFFFFFFF && _gs_read.f2115 != 2) {
+        func_002D8778(D_003172F0.h32[1].p1C[1] == 1);
+        if (_save_3d14.w3D14 < 0xFFFFFFF && D_003172F0.f2115 != 2) {
             _save_3d14.w3D14++;
         }
         MsAtelRequestCamera(0, 0xFF, 0x18, 0xFFFF, 0, 1, 0, 0);
-        _gs_read.f49 = 0x3C;
+        D_003172F0.f49 = 0x3C;
         for (i = 0; i < 18; i++) {
             c = MsGetChr(i);
             MsSetChrVisibleEvent(i, 0);
@@ -194,10 +160,10 @@ void MsBtlReadManage(void)
                 MsSetMotion(i, 0x3F, 0, 0, 1, 0, 0);
             }
         }
-        if (_gs_read.f210A != 0) {
+        if (D_003172F0.f210A != 0) {
             func_001B1058();
         }
-        _gs_read.f10 = 11;
+        D_003172F0.f10 = 11;
     case 11:
         for (i = 0; i < 18; i++) {
             c = MsGetChr(i);
@@ -214,13 +180,13 @@ void MsBtlReadManage(void)
                 func_001B1490(id, 3);
             }
         }
-        _gs_read.f10 = 12;
+        D_003172F0.f10 = 12;
     case 12:
         if (MsBtlReadCueLevel() != 0) {
             break;
         }
         MsAtelRequestCamera(0, 0xFF, 0x75, 0xFFFF, 0, 1, 0, 0);
-        _gs_read.f49 = 0x3C;
+        D_003172F0.f49 = 0x3C;
         func_001B0290();
         break;
     case 14:
@@ -237,18 +203,18 @@ void MsBtlReadManage(void)
                 MsBtlReadCueRegist(2, id, id, f08, 3);
             }
         }
-        _gs_read.f10 = 15;
+        D_003172F0.f10 = 15;
         break;
     case 15:
         if (MsBtlReadCueLevel() != 0) {
             break;
         }
         MsAtelRequestCamera(0, 0xFF, 0x76, 0xFFFF, 0, 1, 0, 0);
-        _gs_read.f49 = 0x3C;
-        _gs_read.f10 = 16;
+        D_003172F0.f49 = 0x3C;
+        D_003172F0.f10 = 16;
     case 16:
-        _gs_read.f10 = 17;
-        func_001B0AB0(((s8 *)(*(void **)(s + 0x1C)))[2]);
+        D_003172F0.f10 = 17;
+        func_001B0AB0(s->p1C[2]);
         break;
     case 19:
         for (i = 0; i < 18; i++) {
@@ -258,14 +224,14 @@ void MsBtlReadManage(void)
                 MsBtlReadCueRegist(2, id, id, c->f08, 2);
             }
         }
-        _gs_read.f10 = 20;
+        D_003172F0.f10 = 20;
     case 20:
         if (MsBtlReadCueLevel() != 0) {
             break;
         }
-        _gs_read.f10 = 21;
+        D_003172F0.f10 = 21;
     case 21:
-        switch (_gs_read.f210C) {
+        switch (D_003172F0.f210C) {
         case 0:
             break;
         case 1:
@@ -275,9 +241,9 @@ void MsBtlReadManage(void)
             MsMessageCueRegist(3, 0, 0, 0x11, 0x19);
             break;
         }
-        _gs_read.f10 = 22;
+        D_003172F0.f10 = 22;
     case 22:
-        if (_gs_read.w2040 != 0) {
+        if (D_003172F0.f2040 != 0) {
             break;
         }
         if (MsSEPtransCheck() != 0) {
@@ -288,8 +254,8 @@ void MsBtlReadManage(void)
         }
         func_0010AE48();
         __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0010AE48. */
-        _gs_read.f10 = 1;
-        _gs_read.f1752 = 1;
+        D_003172F0.f10 = 1;
+        D_003172F0.f1752 = 1;
         MsAtelRequestSystemCheckExe(5, 1, 0, 0);
         MsAtelRequestCamera(0, 0xFF, 0x7C, 0xFFFF, 0, 1, 0, 0);
         break;
@@ -300,45 +266,6 @@ void MsBtlReadManage(void)
 void func_001B0100(void) {
     D_00317300 = 7;
 }
-
-typedef struct {
-    int w0;
-    int w4;
-    int w8;
-    int wC;
-    int w10;
-    int w14;
-    int w18;
-    int w1C;
-} SceneBlob;
-
-typedef struct {
-    u8 b0;
-    u8 pad1[3];
-    SceneBlob *p4;
-    u8 *p8;
-    u8 *pC;
-    u8 *p10;
-    u8 *p14;
-    u8 *p18;
-    u8 *p1C;
-} SceneState;
-
-typedef struct {
-    u8 pad0[0x10];
-    s8 f10;
-    u8 pad11[0x5A - 0x11];
-    s8 f5A;
-    u8 pad5B[0xD4 - 0x5B];
-    SceneState scene;
-    u8 padF4[0x1984 - 0xF4];
-    s16 f1984;
-    u8 pad1986[0x20FE - 0x1986];
-    u8 f20FE;
-    u8 pad20FF[0x2109 - 0x20FF];
-    s8 f2109;
-} GsScene_View;
-extern GsScene_View _gs_scene __asm__("D_003172F0");
 
 int TOFTCTransfer(void *p);
 void func_20471E0(void);
@@ -352,35 +279,35 @@ int MsGetChrID(BtlChr *c);
 void func_001B0460(Q4Link *p);
 
 int MsBtlReadSetScene(void) {
-    s8 flag = _gs_scene.f2109;
-    SceneState *s = &_gs_scene.scene;
-    SceneBlob *p = s->p4;
+    s8 flag = D_003172F0.f2109;
+    Gs32 *s = &D_003172F0.h32[1];
+    MsSceneHeader *p = (MsSceneHeader *)s->handle;
     int off1;
     int off2;
     int next;
 
-    s->p8 = (u8 *)p + p->w4;
-    s->p10 = (u8 *)p + p->w8;
-    s->p1C = (u8 *)p + p->wC;
-    s->pC = (u8 *)p + p->w10;
-    s->p14 = 0;
-    s->p18 = 0;
-    off1 = p->w14;
-    off2 = p->w18;
+    s->script = (ScrBlobQ *)((u8 *)p + p->scriptOffset);
+    s->requests = (MsAtelRequestTable *)((u8 *)p + p->requestOffset);
+    s->p1C = (s8 *)p + p->flagsOffset;
+    s->data = (u8 *)p + p->dataOffset;
+    s->messages = 0;
+    s->transferData = 0;
+    off1 = p->messageOffset;
+    off2 = p->transferOffset;
     if (flag == 0 && func_001BD360() != 0) {
-        off1 = p->w1C;
+        off1 = p->alternateMessageOffset;
         off2 = 0;
     }
     if (off1 != 0) {
-        s->p14 = (u8 *)p + off1;
+        s->messages = (V3TxtOfs *)((u8 *)p + off1);
         if (off2 != 0 && flag == 0) {
             u8 *ptr = (u8 *)p + off2;
-            s->p18 = ptr;
+            s->transferData = ptr;
             TOFTCTransfer(ptr);
         }
     }
-    s->b0 = *s->p10;
-    _gs_scene.f20FE = s->p1C[3];
+    s->actorCount = s->requests->actorCount;
+    D_003172F0.f20FE = s->p1C[3];
     if (flag == 0 && FFXIsDebug() != 0) {
         func_20471E0();
     }
@@ -390,16 +317,16 @@ int MsBtlReadSetScene(void) {
         MsSetRamChrData();
         MsPushBtlPosAll();
         MsBtlBridgeEvent2Btl();
-        AtelEventRemoveForBattle(_gs_scene.f1984);
+        AtelEventRemoveForBattle(D_003172F0.f1984);
         Sg_SetPlayer(0);
         Sg_IdSetEffectTableIndex(1);
-        if (func_0013A278() != _gs_scene.f1984) {
+        if (func_0013A278() != D_003172F0.f1984) {
             next = 8;
         } else {
             next = 10;
         }
     }
-    _gs_scene.f10 = next;
+    D_003172F0.f10 = next;
     return next;
 }
 
@@ -411,10 +338,10 @@ typedef struct {
 } CdMonArg;
 
 int func_001B0290(void) {
-    int i = _gs_scene.f5A;
+    int i = (s8)D_003172F0.f5A;
     CdMonArg sp0;
 
-    _gs_scene.f10 = 0xD;
+    D_003172F0.f10 = 0xD;
     for (; i < 8; i++) {
         BtlChr *m = MsGetMon(i);
         if (m->fE != 0xFFFF) {
@@ -441,7 +368,7 @@ int func_001B0290(void) {
                     buf = user_malloc(sz, 5, D_0056E230, -1);
                     sp0.fC = i;
                     m->p48 = buf;
-                    _gs_scene.f5A = i + 1;
+                    D_003172F0.f5A = i + 1;
                     GetCD()->f0(id, buf, func_001B0460, &sp0);
                     return -1;
                 } else {
@@ -452,7 +379,7 @@ int func_001B0290(void) {
         }
     }
     func_001B0528();
-    _gs_scene.f10 = 0xE;
+    D_003172F0.f10 = 0xE;
     return 0;
 }
 
@@ -467,8 +394,8 @@ void func_001B0480(int id) {
     s8 se = c->f11;
     int n = h->w0;
 
-    c->pC38 = (u8 *)h + h->w4;
-    c->pC3C = (u8 *)h + h->w8;
+    c->battleScript = (ScrBlobQ *)((u8 *)h + h->w4);
+    c->requests = (MsAtelRequestTable *)((u8 *)h + h->w8);
     c->pC40 = (u8 *)h + h->wC;
     c->pC44 = (u8 *)h + h->w1C;
     if (se != 0) {
@@ -478,8 +405,8 @@ void func_001B0480(int id) {
             MsRegistSEdata(c, (u8 *)h + off);
         }
     }
-    c->fAB6 = *c->pC3C;
-    c->fAB5 = D_0065FF70;
+    c->scriptActorCount = c->requests->actorCount;
+    c->scriptBin = D_0065FF70;
     D_0065FF70++;
 }
 
@@ -501,7 +428,7 @@ void func_001B0528(void) {
         if (c->p48 != 0) {
             n++;
             func_002F0008(name, D_0056E240, c->fE & 0x3FF);
-            MsAtelRegist(1, (int)name, (int)c->pC38); /* DEBT(CAST): s2.h declares MsAtelRegist (int, int, int) */
+            MsAtelRegist(1, name, c->battleScript);
         }
         i++;
     } while (i < 8);

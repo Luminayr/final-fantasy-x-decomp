@@ -176,16 +176,16 @@ int func_00136B50(void) {
 /* DEBT(CAST): existing handle-based prototypes require pointer conversions. */
 s32 func_00136B70(Actor *arg0, int unused1, ScriptCtx *arg2)
 {
-    s32 value0;
+    s8 *path;
     s32 value1;
     s32 value2;
     s32 value3;
     void *value4;
 
-    value0 = AtelGetRealVarAdrs(arg0, AtelPopStackInteger(arg0, arg2));
+    path = AtelGetRealVarAdrs(arg0, AtelPopStackInteger(arg0, arg2));
     if (TkIsDebug() != 0)
     {
-        value1 = func_2058460((s8 *) value0);
+        value1 = func_2058460(path);
         if (value1 >= 0)
         {
             value2 = func_2058630(value1);
@@ -212,10 +212,10 @@ int func_00136C60(Actor *a, void *op, ScriptCtx *ctx) {
 
 int func_00136C88(Actor *a, void *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
-    int r = AtelGetRealVarAdrs(a, v);
+    const char *r = AtelGetRealVarAdrs(a, v);
 
     if (TkIsDebug() != 0) {
-        return SqsSetProjectBase((const char *)r); /* DEBT(CAST): value passed as pointer */
+        return SqsSetProjectBase(r);
     }
     return 1;
 }
@@ -301,27 +301,33 @@ int func_00137078(Actor *a, void *op, ScriptCtx *ctx) {
 }
 
 int func_001370C0(Actor *a, void *op, ScriptCtx *ctx) {
-    int vx = AtelPopStackInteger(a, ctx);
-    int vy = AtelPopStackInteger(a, ctx);
-    int vz = AtelPopStackInteger(a, ctx);
-    int joint = AtelPopStackInteger(a, ctx);
-    int id = AtelPopStackInteger(a, ctx);
+    AtelVarRef vx;
+    AtelVarRef vy;
+    AtelVarRef vz;
+    int joint;
+    int id;
     Chr *chr;
     float m[16]; /* 4x4 matrix, translation at [12..14] */
 
-    vz = AtelGetRealVarAdrs(a, vz);
-    vy = AtelGetRealVarAdrs(a, vy);
-    vx = AtelGetRealVarAdrs(a, vx);
+    vx.id = AtelPopStackInteger(a, ctx);
+    vy.id = AtelPopStackInteger(a, ctx);
+    vz.id = AtelPopStackInteger(a, ctx);
+    joint = AtelPopStackInteger(a, ctx);
+    id = AtelPopStackInteger(a, ctx);
+
+    vz.real = AtelGetRealVarAdrs(a, vz.id);
+    vy.real = AtelGetRealVarAdrs(a, vy.id);
+    vx.real = AtelGetRealVarAdrs(a, vx.id);
     chr = AtelGetBasicWork(id)->ptr9C;
     if (chr == 0) {
-        *(float *)vz = 0; /* DEBT(CAST): script slot address used as float pointer */
-        *(float *)vy = 0;
-        *(float *)vx = 0;
+        *vz.real = 0;
+        *vy.real = 0;
+        *vx.real = 0;
     } else {
         func_001072F8(chr, joint, m);
-        *(float *)vz = m[12];
-        *(float *)vy = m[13];
-        *(float *)vx = m[14];
+        *vz.real = m[12];
+        *vy.real = m[13];
+        *vx.real = m[14];
     }
     return 1;
 }

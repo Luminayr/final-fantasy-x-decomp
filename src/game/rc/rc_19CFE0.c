@@ -6,19 +6,19 @@
 #include "ffx/s2.h"
 #include "ffx/v2.h"
 
-int func_0019CFE0(int a) {
-    return func_00194B10(0x20006, a);
+W3ImgPair *func_0019CFE0(int a) {
+    return (W3ImgPair *)func_00194B10(0x20006, a);
 }
 
-void func_0019D008(void *p, int v) {
+void func_0019D008(W3ImgPair *p, int v) {
     func_0019A5B0(p, v);
 }
 
-int func_0019D010(void *o) {
+int func_0019D010(W3ImgPair *o) {
     return func_0019A5F0(o);
 }
 
-void func_0019D030(void *o, V2Tex0 tex) {
+void func_0019D030(W3ImgPair *o, V2Tex0 tex) {
     func_0019A610(o, tex);
 }
 

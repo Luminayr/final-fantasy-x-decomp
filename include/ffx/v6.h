@@ -82,20 +82,6 @@ typedef struct WkRing {
     Vec4 v[1];
 } WkRing;
 
-/* DEBT(NAME): reference to a work area in another script memory (ppvMng->p3C[idx], slot offset ofs) */
-typedef struct EvRef {
-    int idx;
-    int ofs;
-} EvRef;
-
-/* DEBT(NAME): work area holding a position pointer and an s16 rotation (1/16384 units) */
-typedef struct WkPosRot {
-    u8 pad0[8];
-    float w;
-    Vec4 *pos;
-    s16 *rot;
-} WkPosRot;
-
 /* ---- particle update (func_002725B8, func_0027BA78). DEBT(NAME): names guessed from the use ---- */
 void func_002DD020(Vec4 *dst, Vec4 *a, Vec4 *b); /* DEBT(NAME): dst = a + b guess */
 
@@ -121,7 +107,7 @@ int pppFree(HHead *h, HBlk *p);
 typedef struct HeapCfg {
     u8 pad0[0x14];
     int w14;
-    DataRef **tbl;
+    ShapeAnimation **tbl;
     char *p1C;
 } HeapCfg;
 
@@ -129,26 +115,15 @@ typedef struct HeapMgrV {
     HHead main;
     HHead sub;
     int w20;
-    DataRef **tbl;
+    ShapeAnimation **tbl;
     char *p28;
 } HeapMgrV;
 
 void pppCreateHeap(HHead *h, HBlk *buf, int size);
 
-/* DEBT(NAME): per-slot callback table, indexed by the script header's byte 0xE (func_0026ABD8) */
-extern void (**D_006A3BC8)(char *base, int arg);
+typedef void (*ScriptSlotCallback)(ScriptWork *base, int arg);
+extern ScriptSlotCallback *D_006A3BC8;
 void pppDeletePObject(ScriptWork *o);
-
-/* DEBT(NAME): views used by func_0026ABD8: event word 4, script memory header with an info block at +8 */
-typedef struct ScrInfoE {
-    u8 pad0[0xE];
-    u8 bE;
-} ScrInfoE;
-
-typedef struct ScrMemE {
-    u8 pad0[8];
-    ScrInfoE *info;
-} ScrMemE;
 
 typedef struct EvW4 {
     int w0;
@@ -223,7 +198,7 @@ typedef struct V6Obj300 {
     int res[4];                 /* = ScriptThread.res */
 } V6Obj300;
 
-/* DEBT(NAME): objects whose frame callbacks fill a T6_ColReqH (func_0028C690, func_0028C868) */
+/* DEBT(NAME): objects whose frame callbacks fill a ParticleTimedDraw (func_0028C690, func_0028C868) */
 typedef struct V6EmitH {
     u8 pad0[0x10];
     u8 sub[0x20];
@@ -255,7 +230,8 @@ struct Chr;
 int Ch_CheckHandle(struct Chr *chr); /* as in r1.h */
 
 struct U4WrapKey;
-void func_0027EED0(char *base, struct U4WrapKey *k, ScriptCtx *ctx);
+void func_0027EE38(ScriptWork *base, struct U4WrapKey *k, T6_PrEnt *ctx);
+void func_0027EED0(void *base, struct U4WrapKey *k, T6_PrEnt *ctx);
 
 extern char D_00574CD8[]; /* "(op)\top_et_battle_effect_free( battle end )\n" */
 void func_00298D80(void);
@@ -296,8 +272,7 @@ typedef struct EvPointSpawn {
     u8 wait;
     u8 mode;
     u8 pad9[3];
-    s32 idx;
-    s32 ofs;
+    ScriptWorkRef destination;
 } EvPointSpawn;
 
 typedef struct PointSpawnState {
@@ -321,21 +296,22 @@ void *opus_local_get(ScriptThread *th, ScriptSub *sub);
 u16 *func_002A4AA0(ScriptThread *thread, u16 *op);
 void op_md_draw_map_test(int a, int b, int c); /* defined in c_2B7AC0.c */
 
+void func_00270E40(float *v, float *d, int mode);
+void func_00270EE8(float *v, float *d, int mode);
 struct T6_PObj;
-struct T6_PKey;
 struct T6_PSysB;
-void func_00275F00(struct T6_PObj *o, struct T6_PKey *k, ScriptCtx *ctx);
-void func_00276008(struct T6_PObj *o, struct T6_PKey *k, ScriptCtx *ctx, struct T6_PSysB *s);
+void func_00275F00(struct T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx);
+void func_00276008(struct T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx, struct T6_PSysB *s);
 
-void func_00277298(struct T6_PObj *o, struct T6_PKey *k, ScriptCtx *ctx);
-void func_002773A0(struct T6_PObj *o, struct T6_PKey *k, ScriptCtx *ctx, struct T6_PSysB *s);
+void func_00277298(struct T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx);
+void func_002773A0(struct T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx, struct T6_PSysB *s);
 void func_00278000(PtEmitterB *e, PtOwnerB *o);
 
 struct T6_PSysW;
-void func_002718A0(struct T6_PObj *o, struct T6_PKey *k, ScriptCtx *ctx);
-void func_00271988(struct T6_PObj *o, struct T6_PKey *k, ScriptCtx *ctx, struct T6_PSysW *s);
-void func_0027AD60(struct T6_PObj *o, struct T6_PKey *k, ScriptCtx *ctx);
-void func_0027AE48(struct T6_PObj *o, struct T6_PKey *k, ScriptCtx *ctx, struct T6_PSysW *s);
+void func_002718A0(struct T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx);
+void func_00271988(struct T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx, struct T6_PSysW *s);
+void func_0027AD60(struct T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx);
+void func_0027AE48(struct T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx, struct T6_PSysW *s);
 void func_0027BA78(PtEmitter *e, PtOwner *o);
 void func_002725B8(PtEmitter *e, PtOwner *o);
 

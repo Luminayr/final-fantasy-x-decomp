@@ -24,9 +24,9 @@ static __inline__ float wrapMotionAngle(float radians)
 
 void func_00111B58(Chr *chr, s16 *arg1, s32 arg2, s32 arg3)
 {
-    register s16 *base __asm__("$10");
+    register s16 *base __asm__("$10"); /* DEBT(REG): reuse t2 for the sample base before loading the next frame */
     s16 *f1;
-    register s16 *f0 __asm__("$7");
+    register s16 *f0 __asm__("$7"); /* DEBT(REG): keep the first frame in a3 across the bone count check */
     s32 stride;
     s32 bones;
     s32 i;
@@ -42,7 +42,7 @@ void func_00111B58(Chr *chr, s16 *arg1, s32 arg2, s32 arg3)
         s32 sh3 = arg3 >> 8;
         u32 h0a = chr->hdr->h0A;
         sh3 <<= 1;
-        __asm__ volatile("" : "+r"(sh3), "+r"(base), "+r"(h0a) : "r"(bones));
+        __asm__ volatile("" : "+r"(sh3), "+r"(base), "+r"(h0a) : "r"(bones)); /* DEBT(ORDER): finish stride and base calculations before clamping the bone count */
         {
             s32 sh2 = arg2 >> 8;
             stride = arg1[0];
@@ -50,20 +50,20 @@ void func_00111B58(Chr *chr, s16 *arg1, s32 arg2, s32 arg3)
             f1 = (s16 *)((u8 *)base + sh3);
             arg1 = (s16 *)((u8 *)base + sh2);
         }
-        __asm__("" : "+r"(arg1));
+        __asm__("" : "+r"(arg1)); /* DEBT(ORDER): keep the clip pointer live across the frame selection */
         f0 = arg1;
         if ((s32)h0a < bones) {
             bones = h0a;
         }
     }
-    __asm__ volatile("");
+    __asm__ volatile(""); /* DEBT(ORDER): separate frame setup from the interpolation loop */
     for (i = 0; i < bones; i++) {
-        register s32 si __asm__("$3") = stride * i;
-        register s16 *p0 __asm__("$5") = f0 + si * 9;
-        register s16 *p1 __asm__("$10") = f1 + si * 9;
+        register s32 si __asm__("$3") = stride * i; /* DEBT(REG): compute the sample offset in v1 before remapping */
+        register s16 *p0 __asm__("$5") = f0 + si * 9; /* DEBT(REG): walk current samples in a1 */
+        register s16 *p1 __asm__("$10") = f1 + si * 9; /* DEBT(REG): walk next samples in t2 */
         ChrSlot *bone;
-        if (chr->p764 != 0) {
-            u32 idx = *(chr->p764->indices + i);
+        if (chr->boneRemap != 0) {
+            u32 idx = *(chr->boneRemap->indices + i);
             if (idx == 0xFFFF) {
                 continue;
             }
@@ -73,7 +73,7 @@ void func_00111B58(Chr *chr, s16 *arg1, s32 arg2, s32 arg3)
         }
         j = 0;
         {
-            register s32 frac __asm__("$12") = arg2 & 0xFF;
+            register s32 frac __asm__("$12") = arg2 & 0xFF; /* DEBT(REG): retain the interpolation weight in t4 across all nine channels */
             for (; j < 9; j++, p0 += stride, p1 += stride) {
                 s32 val;
                 if (frac != 0) {
@@ -378,7 +378,7 @@ void Ch_MotionCalcHokan(Chr *chr, int n)
     ChrUpdateLink *p;
     int i;
 
-    if ((int)(chr->flags >> 16) & 1) {
+    if ((int)(chr->flags.raw >> 16) & 1) {
         for (p = chr->p758; p != 0; p = p->next) {
             if (p->b05 != 0) {
                 p->h1E = _ch_HokanAngle(p->h1E, p->h1C, n);
@@ -401,7 +401,7 @@ void Ch_MotionCalcHokan(Chr *chr, int n)
             p[0].b24 = p[1].b24 = p[2].b24 = p[3].b24 = p[4].b24 = p[5].b24 = p[6].b24 = p[7].b24 = p[8].b24 = 1;
         }
         if (n == 1) {
-            chr->flags |= 0x10000;
+            chr->flags.raw |= 0x10000;
         }
     }
 }
@@ -420,27 +420,6 @@ s8 Ch_GetWaitMotion(Chr *chr)
 {
     return chr->vm.b2A;
 }
-
-typedef struct ChrFrameView {
-    u8 pad000[0x1A0];
-    union {
-        s64 flags;
-        s16 h;
-    } u1A0;
-    u8 pad1A8[0x718 - 0x1A8];
-    ChrVm vm;
-    s32 w74C;
-    s32 w750;
-    ChrUpdateLink *p754;
-    ChrUpdateLink *p758;
-    s16 h75C;
-    s16 h75E;
-    s16 h760;
-    s16 h762;
-    u8 pad764[0x84];
-    s32 w7E8;
-    s32 w7EC;
-} ChrFrameView;
 
 s32 Ch_IncrementFrame(Chr *chr)
 {
@@ -541,10 +520,9 @@ void Ch_MotionSetupFcurve(Chr *chr, void *arg);
 
 s32 func_00112A70(Chr *chr, void *arg, s32 id, s32 x, s32 y)
 {
-    ChrFrameView *fv = (ChrFrameView *)chr;
     ChrVm *vm = &chr->vm;
 
-    fv->w7EC = 0x1E00;
+    chr->w7EC = 0x1E00;
     Ch_MotionSetupFcurve(chr, arg);
     vm->frameStart = x;
     if (y < 0) {
@@ -558,13 +536,13 @@ s32 func_00112A70(Chr *chr, void *arg, s32 id, s32 x, s32 y)
         vm->h18 = vm->h1A;
     }
     vm->h1A = -1;
-    fv->h760 = 0x100;
-    fv->w74C = vm->frameStart;
-    fv->h75E = vm->h2E;
-    if (fv->h75E == 0) {
-        fv->h75E = 1;
+    chr->h760 = 0x100;
+    chr->w74C = vm->frameStart;
+    chr->h75E = vm->h2E;
+    if (chr->h75E == 0) {
+        chr->h75E = 1;
     }
-    fv->u1A0.flags &= ~0x10000L;
+    chr->flags.raw &= ~0x10000L;
     vm->h1C = 1;
 }
 
@@ -576,18 +554,18 @@ void Ch_AnimCopy2(Chr *chr)
     s32 i;
 
     p = chr->p754;
-    if (chr->p764 != 0) {
-        remap_cnt = chr->p764->count;
+    if (chr->boneRemap != 0) {
+        remap_cnt = chr->boneRemap->count;
     }
     for (i = 0; i < chr->hdr->h0A; i++, p += 9) {
         ChrSlot *bone;
 
-        if (chr->p764 != 0) {
+        if (chr->boneRemap != 0) {
             u32 idx;
             if (i >= remap_cnt) {
                 break;
             }
-            idx = *(chr->p764->indices + i);
+            idx = *(chr->boneRemap->indices + i);
             if (idx == 0xFFFF) {
                 continue;
             }
@@ -679,7 +657,7 @@ void func_00112F78(Chr *chr, s32 apply)
     if (FLAGS_BIT(chr, 6)) {
         s32 n;
 
-        if (chr->p80C == 0) {
+        if (chr->motionClip == 0) {
             return;
         }
         if (!FLAGS_BIT(chr, 31)) {
@@ -696,23 +674,23 @@ void func_00112F78(Chr *chr, s32 apply)
             step /= 2;
         }
         chr->w74C += step;
-        while (chr->w74C >= chr->p80C->h00 << 8) {
-            chr->w74C -= chr->p80C->h00 << 8;
+        while (chr->w74C >= chr->motionClip->frameCount << 8) {
+            chr->w74C -= chr->motionClip->frameCount << 8;
         }
         while (chr->w74C < 0) {
-            chr->w74C += chr->p80C->h00 << 8;
+            chr->w74C += chr->motionClip->frameCount << 8;
         }
         n = (chr->w74C >> 8) + 1;
-        while (n >= chr->p80C->h00) {
-            n -= chr->p80C->h00;
+        while (n >= chr->motionClip->frameCount) {
+            n -= chr->motionClip->frameCount;
         }
         while (n < 0) {
-            n += chr->p80C->h00;
+            n += chr->motionClip->frameCount;
         }
-        func_00111B58(chr, chr->p80C->data, chr->w74C, n);
+        func_00111B58(chr, chr->motionClip->samples, chr->w74C, n);
     } else if (chr->vm.pc != 0) {
         step = (chr->h760 * chr->h75C) >> 8;
-        step = step * chr->w7EC / 0x1E00;
+            step = step * chr->w7EC / 0x1E00;
         if (FLAGS_BIT(chr, 20)) {
             if (Sg_GetKeepFps() != 0) {
                 step = (u32)(step * D_00307F38) >> 8;

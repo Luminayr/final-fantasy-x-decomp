@@ -237,7 +237,7 @@ void Ch_ClothReset2(void *a)
     s32 pad;
     s32 i;
 
-    if (!((s32)(((s64)chr->flags << 11) >> 32) & 1)) {
+    if (!((s32)(((s64)chr->flags.raw << 11) >> 32) & 1)) {
         return;
     }
 
@@ -270,7 +270,7 @@ void Ch_ClothReset2(void *a)
         }
     }
 
-    chr->flags |= 0x800000;
+    chr->flags.raw |= 0x800000;
     Ch_ClothResetRelation(chr);
     __asm__ volatile("" : : "m"(pad)); /* DEBT(ORDER): prevent sibling tail-call and keep stack padding */
 }
@@ -321,7 +321,7 @@ void func_00114968(Chr *chr, s32 v)
 
 s32 func_00114998(Chr *chr)
 {
-    return (s32)((u64)chr->flags >> 33) & 1;
+    return (s32)((u64)chr->flags.raw >> 33) & 1;
 }
 
 void func_001149A8(Chr *chr, float x, float y, float z)
@@ -508,10 +508,10 @@ s32 func_00114BA0(Chr *chr)
     ClothVert *v;
     ClothVec4 *spr = (ClothVec4 *)0x70000000;
 
-    if (!((s32)(((s64)chr->flags << 11) >> 32) & 1)) {
+    if (!((s32)(((s64)chr->flags.raw << 11) >> 32) & 1)) {
         return;
     }
-    if (!((s32)(((s64)chr->flags << 10) >> 32) & 1)) {
+    if (!((s32)(((s64)chr->flags.raw << 10) >> 32) & 1)) {
         return;
     }
     scale = *(float *)(CF(0x1D0, u8 *) + 0x3C);
@@ -519,7 +519,7 @@ s32 func_00114BA0(Chr *chr)
         chr->u828.flags2 &= ~(1UL << 34);
     }
     has_plane = (u32)(chr->u828.flags2 >> 35) & 1;
-    if ((u32)((u64)chr->flags >> 33) & 1) {
+    if ((u32)((u64)chr->flags.raw >> 33) & 1) {
         wind = chr->f818 * scale;
         func_001201B0(&v120, chr->f810, chr->f814);
     } else {
@@ -594,7 +594,7 @@ s32 func_00114BA0(Chr *chr)
             }
             func_002DCE38(m1, &CF(0x1F0, float), BONE(info->h0));
             soft = chr->h81C == 0;
-            if ((s32)(((s64)chr->flags << 9) >> 32) & 1) {
+            if ((s32)(((s64)chr->flags.raw << 9) >> 32) & 1) {
                 v150.x = v150.y = v150.z = 0.0f;
             } else {
                 v150.x = work->f20 - m1[12];
@@ -842,7 +842,7 @@ s32 func_00114BA0(Chr *chr)
         reset = 0;
     } while (repeat-- != 0);
     chr->h81C = 0;
-    chr->flags &= ~0x800000;
+    chr->flags.raw &= ~0x800000;
 }
 
 void func_00115DF0(Vec4 *dst, const Vec4 *a, const Vec4 *b)

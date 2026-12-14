@@ -4,13 +4,13 @@
 #include "ffx/r1.h"
 
 int func_00143910(int id, int b, int a) {
-    Ent3D8 *e;
+    AtelBreakpoint *e;
     int i;
 
     AtelGetBasicWork(id);
-    e = D_0058E3D8->ent;
+    e = D_0058E3D8->breakpoints;
     for (i = 0; i < 4; i++, e++) {
-        if (e->w0 == a && e->w4 == b) {
+        if (e->key == a && e->subkey == b) {
             return i;
         }
     }
@@ -19,11 +19,11 @@ int func_00143910(int id, int b, int a) {
 
 int func_00143988(int id, int off) {
     char *p = func_0013CC00(AtelGetBasicWork(id), off);
-    Ent3D8 *e = D_0058E3D8->ent;
+    AtelBreakpoint *e = D_0058E3D8->breakpoints;
     int i;
 
     for (i = 0; i < 4; i++, e++) {
-        if (e->w0 >= 0 && e->w8 == (int)p) {
+        if (e->key >= 0 && e->address == p) {
             return i;
         }
     }
@@ -43,18 +43,18 @@ void func_00143A00(int id, int slot, int a, int b, int c) {
         slot = max;
     }
     work = AtelGetBasicWork(id);
-    prev = D_0058E3D8->ent[slot].w0;
-    D_0058E3D8->ent[slot].w0 = c;
-    D_0058E3D8->ent[slot].w4 = b;
-    D_0058E3D8->ent[slot].bF = 0;
+    prev = D_0058E3D8->breakpoints[slot].key;
+    D_0058E3D8->breakpoints[slot].key = c;
+    D_0058E3D8->breakpoints[slot].subkey = b;
+    D_0058E3D8->breakpoints[slot].resume = 0;
     if (c >= 0) {
         p = func_0013CC00(work, a);
-        D_0058E3D8->ent[slot].w8 = (int)p;
-        D_0058E3D8->ent[slot].bE = *p;
+        D_0058E3D8->breakpoints[slot].address = p;
+        D_0058E3D8->breakpoints[slot].savedOpcode = *p;
         *p = 0x40;
     } else if (prev >= 0) {
-        p = (char *)D_0058E3D8->ent[slot].w8;
-        *p = D_0058E3D8->ent[slot].bE;
+        p = D_0058E3D8->breakpoints[slot].address;
+        *p = D_0058E3D8->breakpoints[slot].savedOpcode;
     }
 }
 
@@ -66,7 +66,7 @@ int func_00143AF8(void) {
     int i;
 
     for (i = 0; i < 4; i++) {
-        if (D_0058E3D8->ent[i].w0 < 0) {
+        if (D_0058E3D8->breakpoints[i].key < 0) {
             return i;
         }
     }
@@ -76,11 +76,11 @@ int func_00143AF8(void) {
 int func_00143B30(int id, int off) {
     int i = 0;
     char *p = func_0013CC00(AtelGetBasicWork(id), off);
-    Ent3D8 *e;
+    AtelBreakpoint *e;
 
-    e = D_0058E3D8->ent;
+    e = D_0058E3D8->breakpoints;
     do {
-        if (e->w0 >= 0 && e->w8 == (int)p) {
+        if (e->key >= 0 && e->address == p) {
             func_00143AE8(id, i);
         }
         i++;

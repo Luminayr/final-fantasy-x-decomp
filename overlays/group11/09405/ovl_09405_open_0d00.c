@@ -51,7 +51,6 @@ extern void func_001A3BB0(int chr_id);
 extern void func_001A3DC8(int chr_id, int a1, float *m, float *rot);
 extern void func_001A41D0(int chr_id, float *out);
 extern void func_002B54E0(void *out, void *m, float *rot, float *pos);
-extern void func_002DCE38(void *out, void *a, void *b);
 
 void func_01B00DC0(W3Task *t);
 void func_01B01118(W3Task *t);

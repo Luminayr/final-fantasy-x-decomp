@@ -8,11 +8,11 @@
 #include "ffx/g2.h"
 
 void func_001944C0(W3ImgPair *o, W3Reader *r) {
-    func_0019DE78(r, &o->h10, 2);
-    func_0019DE78(r, &o->h12, 2);
+    func_0019DE78(r, &o->width, 2);
+    func_0019DE78(r, &o->height, 2);
     func_0019D878(r, 12);
-    func_00194420(&o->img20, r);
-    func_00194420(&o->img60, r);
+    func_00194420(&o->image, r);
+    func_00194420(&o->palette, r);
 }
 
 void func_00194530(void) {
@@ -191,9 +191,9 @@ void *func_00194AB0(int a, int b) {
     return ret;
 }
 
-int func_00194B10(int a, int b) {
+W3Item *func_00194B10(int a, int b) {
     W3Core *c;
-    int ret;
+    W3Item *ret;
     W3Pool *p;
     int i;
 
@@ -202,10 +202,10 @@ int func_00194B10(int a, int b) {
     if (c != 0) {
         p = G2_GetPool();
         if (p != 0) {
-            ret = (int)func_00199288(p, a, b);
+            ret = func_00199288(p, a, b);
             if (ret == 0) {
                 for (i = 0; i < c->npool; i++) {
-                    ret = (int)func_00199288(&c->pools[i], a, b);
+                    ret = func_00199288(&c->pools[i], a, b);
                     if (ret != 0) {
                         break;
                     }

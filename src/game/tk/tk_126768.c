@@ -37,8 +37,8 @@ float func_00126908(Actor *a, void *op, ScriptCtx *ctx)
     int x = AtelPopStackInteger(a, ctx);
     int y = AtelPopStackInteger(a, ctx);
 
-    x = AtelGetRealVarAdrs(a, x);
-    ((void (*)(int, int, int, float))TkMtCalcSpline)(AtelGetRealVarAdrs(a, y), x, c, f); /* DEBT(CAST): declared without the float argument */
+    x = (int)AtelGetRealVarAdrs(a, x); /* DEBT(CAST): reuse the input operand register for the resolved point table. */
+    TkMtCalcSpline(AtelGetRealVarAdrs(a, y), (Vec4 *)x, c, f);
     return 0.0f;
 }
 
@@ -48,7 +48,7 @@ float func_001269C0(Actor *a, void *op, ScriptCtx *ctx)
     float y = AtelPopStackFloat(a, ctx);
     float x = AtelPopStackFloat(a, ctx);
 
-    func_002D4D58((float *)AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx)), x, y, z);
+    func_002D4D58(AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx)), x, y, z);
     return 0.0f;
 }
 
@@ -109,7 +109,7 @@ Pair32 *func_00126C20(Actor *a, void *op, ScriptCtx *ctx)
     p = &AtelGetCurCtrlWork()->pairs1A4[i];
 
     if (v != 0) {
-        v = AtelGetRealVarAdrs(a, v);
+        v = (int)AtelGetRealVarAdrs(a, v);
     }
     p->w0 = v;
     return p;

@@ -87,7 +87,7 @@ void func_001109F0(float fparg0) {
 
 void Ch_MotionSetHokan(Chr *chr, int v)
 {
-    chr->flags &= ~0x10000;
+    chr->flags.raw &= ~0x10000;
     chr->vm.h2E = v;
     if (v == 0) {
         chr->u828.flags2 |= 1L << 34;
@@ -119,7 +119,7 @@ s32 func_00110B08(Chr *chr)
 {
     s32 r = 0;
 
-    if (chr->b18D != 0 || FLAGS_BIT(chr, 13) || chr->t34C.cur == 0.0f) {
+    if (chr->b18D != 0 || FLAGS_BIT(chr, 13) || chr->tweens[CHR_TWEEN_ALPHA].cur == 0.0f) {
         r = 1;
     }
     return r;

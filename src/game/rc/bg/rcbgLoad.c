@@ -209,11 +209,11 @@ void func_00194318(W3Voice *v) {
 void rcbgModelLoad(S2Vt *o, W3Reader *r) {
     int n;
 
-    func_0019DE78(r, &o->w10, 4);
+    func_0019DE78(r, &o->flags, 4);
     func_0019DE78(r, &n, 4);
-    o->w14 = _rcAlloc(n, D_0056D810, 0x12B);
-    func_0019DE78(r, o->w14, n);
-    func_0019DE78(r, o->body20, 0x70);
+    o->data = _rcAlloc(n, D_0056D810, 0x12B);
+    func_0019DE78(r, o->data, n);
+    func_0019DE78(r, o->drawState.bytes, 0x70);
     func_0019DE78(r, &o->v90, 0x20);
     func_0019DE78(r, &o->fB0, 0x10);
     func_0019DE78(r, o->matC0, 0x40);

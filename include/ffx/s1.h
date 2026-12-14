@@ -22,14 +22,7 @@ extern char D_0056BF60[];
 extern char D_0056BF78[];
 extern char D_0056BF90[];
 
-/* DEBT(CAST)/DEBT(NAME): flag word and pointer at +0x48 of the block behind D_0058E3D8; q1.h's Sys3D8 is not visible with q2.h */
-typedef struct S1Sys { u32 flags; u8 pad4[0x44]; void *p48; u8 pad4C[0x1B8]; s32 w204; } S1Sys;
-#ifndef FFX_Q1_H
-extern S1Sys *D_0058E3D8;
-#define S1SYS() D_0058E3D8
-#else
-#define S1SYS() ((S1Sys *)D_0058E3D8)
-#endif
+
 
 void func_00148320(void);
 void func_00138408(void);
@@ -37,7 +30,7 @@ void func_0014CED0(int a, int b);
 void func_00147FA8(void);
 void func_001481F0(void);
 void func_001460E0(void);
-void AtelEventRegistFootInfo(void *p);
+void AtelEventRegistFootInfo(ScrBlobQ *p);
 void func_00147C38(s32 a, s32 b);
 void func_00146FB8(int a);
 void func_00147988(int a);
@@ -109,6 +102,6 @@ extern s32 D_0058E3E4;
 
 int func_00138C58(void);
 
-int AtelEventKickBGSep();
+void AtelEventKickBGSep(ScrBlobQ *p, int flag);
 
 #endif

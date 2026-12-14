@@ -340,7 +340,7 @@ extern s8 D_00580B04;
 extern s8 D_00580B05;
 extern s8 D_00580B24;
 extern float D_00580B30;
-extern s32 D_00580B34;
+extern struct GuideSrc *D_00580B34;
 extern s8 D_00580BA0;
 extern s8 D_00580C50;
 extern s8 D_00580DE0;
@@ -359,17 +359,17 @@ extern u8 D_00580E68;
 extern s32 D_00580E6C;
 extern s32 D_00580E80;
 extern u8 D_00588E80[];
-extern s32 D_00588EC0;
+extern AtelRumbleBank D_00588EC0;
 extern s32 D_0058CEC0;
 extern struct W3Whole D_0065FD40; /* DEBT(NAME): guess: global object operated on by func_002DD0C0 */
 extern s32 D_0065FF40;
 extern s32 D_0065FF70;
 extern struct R2Hdr0 *D_0065FF74;
-extern Unk65FF88 D_0065FF88[];
+extern MsAtelRegistry D_0065FF88[3];
 extern s32 D_00661888;
 extern s8 D_00661910;
-extern s32 D_00661914;
-extern s32 D_00661918;
+extern ScrBlobQ *D_00661914;
+extern MsAtelRequestTable *D_00661918;
 extern u8 *D_00662570; /* 31 BtlChr records (0xC50 each), allocated by MsBtlChrGetMem */
 extern BtlChr *D_00662574;
 extern u8 *D_00662578; /* 0x50-byte weapon records (MsGetWeapon) */
@@ -473,7 +473,7 @@ extern W10Evt D_0078BA30;
 extern W10Evt D_0078BA38;
 extern W10Evt D_0078BA40;
 extern s32 D_0078BA48;
-extern s32 D_0078BA4C;
+extern AtelSoundRecord *D_0078BA4C;
 extern u32 *D_0078BA50; /* table: word 0 = entry count, entries follow (func_002D6E10) */
 extern int D_0078BA58[];
 extern s32 D_0078BA98[16];

@@ -943,7 +943,7 @@ int func_001E6CF8(int v) {
 }
 
 s32 func_001E6D18(Actor *arg0, s32 arg1, ScriptCtx *arg2) {
-    s32 temp_16;
+    V3TxtOfs *temp_16;
     s32 temp_17;
     s32 temp_18;
     s32 temp_19;
@@ -955,16 +955,16 @@ s32 func_001E6D18(Actor *arg0, s32 arg1, ScriptCtx *arg2) {
     temp_19 = AtelPopStackInteger(arg0, arg2);
     temp_18 = AtelPopStackInteger(arg0, arg2);
     temp_17 = func_001E6CF8(AtelPopStackInteger(arg0, arg2));
-    temp_16 = D_003172F0.h32[1].w14;
+    temp_16 = D_003172F0.h32[1].messages;
     D_003172F0.f1980 = temp_18;
     if (temp_16 != 0) {
-        func_00217610(temp_17, temp_16 + *(u16 *)((((temp_18 * 2) + MsGetSaveConfigHiragana()) * 4) + temp_16), temp_19, temp_20, temp_21);
+        func_00217610(temp_17, (u8 *)temp_16 + temp_16[temp_18 * 2 + MsGetSaveConfigHiragana()].ofs, temp_19, temp_20, temp_21);
     }
     return 0;
 }
 
 s32 func_001E6E08(Actor *arg0, s32 arg1, ScriptCtx *arg2) {
-    s32 temp_16;
+    V3TxtOfs *temp_16;
     s32 temp_17;
     s32 temp_18;
     s32 temp_19;
@@ -976,30 +976,28 @@ s32 func_001E6E08(Actor *arg0, s32 arg1, ScriptCtx *arg2) {
     temp_19 = AtelPopStackInteger(arg0, arg2);
     temp_18 = AtelPopStackInteger(arg0, arg2);
     temp_17 = func_001E6CF8(AtelPopStackInteger(arg0, arg2));
-    temp_16 = D_003172F0.h32[0].w14;
+    temp_16 = D_003172F0.h32[0].messages;
     D_003172F0.f1980 = temp_18;
     if (temp_16 != 0) {
         if (func_001BD320() != 0) {
-            func_00217610(temp_17, temp_16 + *(u16 *)((((temp_18 * 2) + MsGetSaveConfigHiragana()) * 4) + temp_16), temp_19, temp_20, temp_21);
+            func_00217610(temp_17, (u8 *)temp_16 + temp_16[temp_18 * 2 + MsGetSaveConfigHiragana()].ofs, temp_19, temp_20, temp_21);
         }
     }
     return 0;
 }
 
-extern void _ms_func_002176B0(int w, int x) __asm__("func_002176B0");
-extern void _ms_func_002177B0(int w, int x) __asm__("func_002177B0");
 
 int func_001E6F08(Actor *a, void *unused, ScriptCtx *ctx)
 {
     int x = AtelPopStackInteger(a, ctx);
     int y = func_001E6CF8(AtelPopStackInteger(a, ctx));
     GameState *g = &D_003172F0;
-    u8 *p;
+    V3TxtOfs *p;
 
     g->f1980 = x;
-    p = (u8 *)g->h32[1].w14; /* DEBT(TYPE): text table pointer kept as int */
+    p = g->h32[1].messages;
     if (p != 0) {
-        _ms_func_002176B0(y, (int)(p + ((V3TxtOfs *)p)[x * 2 + MsGetSaveConfigHiragana()].ofs));
+        func_002176B0(y, (u8 *)p + p[x * 2 + MsGetSaveConfigHiragana()].ofs);
     }
     return 0;
 }
@@ -1019,12 +1017,12 @@ int func_001E7000(Actor *a, void *unused, ScriptCtx *ctx)
     int x = AtelPopStackInteger(a, ctx);
     int y = func_001E6CF8(AtelPopStackInteger(a, ctx));
     GameState *g = &D_003172F0;
-    u8 *p;
+    V3TxtOfs *p;
 
     g->f1980 = x;
-    p = (u8 *)g->h32[1].w14; /* DEBT(TYPE): text table pointer kept as int */
+    p = g->h32[1].messages;
     if (p != 0) {
-        _ms_func_002177B0(y, (int)(p + ((V3TxtOfs *)p)[x * 2 + MsGetSaveConfigHiragana()].ofs));
+        func_002177B0(y, (u8 *)p + p[x * 2 + MsGetSaveConfigHiragana()].ofs);
     }
     return 0;
 }
@@ -1033,11 +1031,11 @@ int func_001E7098(Actor *a, void *unused, ScriptCtx *ctx) {
     int x = AtelPopStackInteger(a, ctx);
     int y = func_001E6CF8(AtelPopStackInteger(a, ctx));
     GameState *g = &D_003172F0;
-    u8 *p;
+    V3TxtOfs *p;
     g->f1980 = x;
-    p = (u8 *)g->h32[0].w14; /* DEBT(TYPE): text table pointer kept as int */
+    p = g->h32[0].messages;
     if (p != 0 && func_001BD320() != 0) {
-        _ms_func_002177B0(y, (int)(p + ((V3TxtOfs *)p)[x * 2 + MsGetSaveConfigHiragana()].ofs));
+        func_002177B0(y, (u8 *)p + p[x * 2 + MsGetSaveConfigHiragana()].ofs);
     }
     return 0;
 }

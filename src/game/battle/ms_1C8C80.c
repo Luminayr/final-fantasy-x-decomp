@@ -424,7 +424,7 @@ extern int func_002D6730(void);
 extern int SndGetStreamState(void);
 extern int SndIsReadShoutVoiceStatus(void);
 extern int MsSystemMessageCheck(void);
-extern s32 MsAtelRequestSystemCheckExe(int, int, int, int);
+extern s32 MsAtelRequestSystemCheckExe(int, int, Actor *, int *);
 extern void TOAllCloseMessageWindow(void);
 extern int AtelGetPlayStatusFanfare(void);
 extern int AtelGetPlayStatusGameOver(void);
