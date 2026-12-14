@@ -1,4 +1,4 @@
-#include "ffx/particle_step.h"
+#include "particle_step.h"
 #include "p8_effects.h"
 #include "vu0.h"
 
@@ -13,8 +13,6 @@ extern s32 D_006A3BC4;
 extern u8 *D_006A3BCC;
 
 extern s32 func_00116068(void);
-extern void func_00267530(P8PObj *);
-extern s32 func_00267FA0(P8PObj *, s32);
 extern void func_002DCE08(float *, float *, float *);
 extern void func_002DCE38(float *, float *, float *);
 extern void func_002DD0C0(float *, float *);
@@ -63,6 +61,7 @@ s32 func_01B07440(P8PppMgr *manager, u8 *packet) {
         if (cur->flags & 0x8000) {
             if (!(cur->flags & 1)) {
                 if (cur->delay == 0) {
+                    Slot80 *slot = (Slot80 *)cur;
                     s32 ret;
 
                     if (func_00116068() != 0) {
@@ -115,7 +114,7 @@ s32 func_01B07440(P8PppMgr *manager, u8 *packet) {
 
                     if (!(cur->flags & 0x4000)) {
                         D_006A3924 = manager;
-                        ret = func_00267FA0(cur, PARTICLE_STEP_CALLBACKS);
+                        ret = func_00267FA0(slot, PARTICLE_STEP_CALLBACKS);
                     } else {
                         cur->flags &= ~0x4000;
                         ret = 1;
@@ -123,11 +122,11 @@ s32 func_01B07440(P8PppMgr *manager, u8 *packet) {
 
                     if (ret == 1) {
                         D_006A3924 = manager;
-                        func_00267530(cur);
+                        func_00267530(slot);
                         cur->flags &= ~0x8000;
                         func_01B07BF8(list, cur);
                     } else if (cur->partCallbacks != 0) {
-                        func_00268610((struct PppMngFull *)cur, cur->partCallbacks, cur);
+                        func_00268610(slot, cur->partCallbacks, cur);
                     }
 
                     if (func_00116068() != 0) {

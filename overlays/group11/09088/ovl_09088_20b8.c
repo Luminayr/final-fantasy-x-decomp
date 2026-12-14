@@ -1,4 +1,4 @@
-#include "ffx/particle_step.h"
+#include "particle_step.h"
 #include "ffx/types.h"
 #include "scene.h"
 
@@ -18,7 +18,7 @@ extern u8 D_006A3AB0[];
 extern u8 D_006A3BB0[];
 extern void *D_006A3BCC;
 
-extern void func_00267658(void *, s32, PppPdt *, s32);
+extern void func_00267658(Slot80 *, s32, PppPdt *, s32);
 extern void func_01B02038(void *, s32, s32, s32);
 extern void func_01B017F8(void *, void *);
 extern void func_002DD128(void *);
@@ -31,8 +31,6 @@ extern void func_002DD998(void *, void *, float);
 extern void func_002DD948(void *, void *);
 extern void func_002DD0C0(void *, void *);
 extern void func_002DCE38(void *, void *, void *);
-extern s32 func_00267FA0(void *, s32);
-extern void func_00267530(void *);
 extern s32 func_01B01B20(SoundSequence *);
 
 SceneParticle *ovl_09088_20b8(ParticleManager *mgr, SceneParticle *obj, s32 idx, s32 a3, s32 t0, s32 t1, float scale)
@@ -42,7 +40,7 @@ SceneParticle *ovl_09088_20b8(ParticleManager *mgr, SceneParticle *obj, s32 idx,
     obj->scaleX = obj->scaleY = obj->scaleZ = obj->scaleW = scale;
     D_006A3924 = mgr;
     obj->angles[0] = obj->angles[1] = obj->angles[2] = obj->angles[3] = 0;
-    func_00267658(obj, 0x1000, mgr->cfg->parts[idx], 1);
+    func_00267658((Slot80 *)obj, 0x1000, mgr->cfg->parts[idx], 1);
     func_01B02038(obj, a3, t0, t1);
     func_01B026C0(&mgr->list, obj);
     return obj;
@@ -73,6 +71,7 @@ s32 ovl_09088_2198(ParticleManager *mgr, void *a1)
         if (e->flags & 0x8000) {
             if (!(e->flags & 1)) {
                 if (e->delay == 0) {
+                    Slot80 *slot = (Slot80 *)e;
                     if (e->onTick != 0) {
                         e->onTick(e);
                     }
@@ -126,13 +125,13 @@ s32 ovl_09088_2198(ParticleManager *mgr, void *a1)
                     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
                     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
                     D_006A3924 = mgr;
-                    if (func_00267FA0(e, PARTICLE_STEP_CALLBACKS) == 1) {
+                    if (func_00267FA0(slot, PARTICLE_STEP_CALLBACKS) == 1) {
                         D_006A3924 = mgr;
-                        func_00267530(e);
+                        func_00267530(slot);
                         e->flags &= 0x7FFF;
                         func_01B02820(list, e);
                     } else if (e->partCallbacks != 0) {
-                        func_00268610((struct PppMngFull *)e, e->partCallbacks, 0);
+                        func_00268610(slot, e->partCallbacks, 0);
                     }
                     if (e->sound != 0) {
                         if (func_01B01B20(e->sound) == 1) {

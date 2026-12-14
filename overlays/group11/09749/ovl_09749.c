@@ -2,23 +2,7 @@
 /* EE Battle-Effect Overlay: group 0x11, file 09749
  * Load base: 0x01B00000, .text: 0x01B00618..0x01B019A8 (20 functions)
  */
-#include "oef_overlay.h"
-
-typedef struct P49Part {
-    u8 pad00[8];
-    int cnt;           /* 0x08 */
-    u8 pad0C[0x12];
-    u16 enabled;       /* 0x1E */
-    u8 pad20[0x20];
-    union {
-        float f[4];
-        u_long128 q;
-    } position;        /* 0x40 */
-    int rotation[3];   /* 0x50 */
-    int flag5C;        /* 0x5C */
-    float scale[4];    /* 0x60 */
-    u8 pad70[0x10];
-} P49Part;
+#include "oef_particle_slot.h"
 
 typedef struct P49Ent {
     int chr;           /* 0x00 */
@@ -49,10 +33,10 @@ extern void *D_01B01BB8;
 extern int D_01B01BBC;
 extern int D_01B01BC0;
 extern int D_01B01BC4;
-extern P49Part D_01B01BD0;
-extern P49Part D_01B01C50;
-extern P49Part D_01B01CD0[16];
-extern P49Part D_01B024D0[12];
+extern OefParticleSlot D_01B01BD0;
+extern OefParticleSlot D_01B01C50;
+extern OefParticleSlot D_01B01CD0[16];
+extern OefParticleSlot D_01B024D0[12];
 extern void *D_01B019B0[5];
 extern OefHeapMgr D_01B02AD0;
 extern u8 D_01B02B00[];
@@ -93,9 +77,7 @@ int func_00116068(void);
 void func_00110BC8(void *h, int a, int b);
 void func_002678E0(void *a, void *b);
 void func_00267A68(void *a, void *b, void *c, int d);
-void func_00267658(void *o, int a, int b, int c);
-void func_002675B0(void);
-int func_00267FA0(void *o, int a);
+void func_00267658(Slot80 *o, int a, int b, int c);
 int func_001B6790(int chr, float *pos);
 void func_00173720(float *v);
 void func_00173A70(int n);
@@ -311,36 +293,36 @@ void func_01B00AB8(int cur, int start, int fin, int hold, int fout, int alpha)
     }
 }
 
-void func_01B00CC8(P49Part *o, int id,
+void func_01B00CC8(OefParticleSlot *o, int id,
     float x, float y, float z, float rx, float ry, float rz,
     float sx, float sy, float sz)
 {
     D_006A3924 = &D_01B02AD0;
-    func_00267658(o, 0x1000, D_01D02C10.pdt[id], 1);
-    o->rotation[0] = (int)rx;
-    o->rotation[1] = (int)ry;
-    o->position.f[0] = x;
-    o->rotation[2] = (int)rz;
-    o->position.f[1] = y;
-    o->position.f[2] = z;
-    o->scale[0] = sx;
-    o->scale[1] = sy;
-    o->scale[2] = sz;
-    o->position.f[3] = 1.0f;
-    o->enabled = 1;
-    o->flag5C = 1;
-    o->scale[3] = 1.0f;
+    func_00267658(&o->runtime, 0x1000, D_01D02C10.pdt[id], 1);
+    o->effect.rotation[0] = (int)rx;
+    o->effect.rotation[1] = (int)ry;
+    o->effect.position[0] = x;
+    o->effect.rotation[2] = (int)rz;
+    o->effect.position[1] = y;
+    o->effect.position[2] = z;
+    o->effect.scale[0] = sx;
+    o->effect.scale[1] = sy;
+    o->effect.scale[2] = sz;
+    o->effect.position[3] = 1.0f;
+    o->effect.enabled = 1;
+    o->effect.flag5C = 1;
+    o->effect.scale[3] = 1.0f;
 }
 
-void func_01B00DD8(P49Part *o)
+void func_01B00DD8(OefParticleSlot *o)
 {
-    if (o->enabled != 0) {
-        pppSetMatrix((OefPartObj *)o);
+    if (o->effect.enabled != 0) {
+        pppSetMatrix(&o->effect);
         func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
         func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
         D_006A3924 = &D_01B02AD0;
-        if (_pppRunPart((OefPartObj *)o, PARTICLE_STEP_CALLBACKS) != 0) {
-            o->enabled = 0;
+        if (_pppRunPart(&o->effect, PARTICLE_STEP_CALLBACKS) != 0) {
+            o->effect.enabled = 0;
         }
     }
 }
@@ -416,9 +398,9 @@ int func_01B01198(void)
     P49Ent *e;
     float v[4];
     float ry;
-    register float sz __asm__("$f2"); /* DEBT(FAKE): pin $f2 to match register allocation */
-    register float tt __asm__("$f2"); /* DEBT(FAKE): pin $f2 to match register allocation */
-    register float mm __asm__("$f0"); /* DEBT(FAKE): pin $f0 to match register allocation */
+    register float sz __asm__("$f2"); /* DEBT(REG): reuse f2 for the uniform scale passed three times */
+    register float tt __asm__("$f2"); /* DEBT(REG): subtract the unit offset in f2 before scaling */
+    register float mm __asm__("$f0"); /* DEBT(REG): multiply in f0 before adding the scale bias in f2 */
     P49Ent *e2;
     static void *keep[5] = { &&L_c0, &&L_c1, &&L_c2, &&L_c3, &&L_c4 };
 
@@ -495,16 +477,16 @@ int func_01B01198(void)
             D_01B01BBC++;
         }
     }
-    if (D_01B01BD0.enabled != 0) {
-        func_01B010B8(D_01B01BD0.position.f, 20.0f);
-        if (D_01B01BD0.cnt == 0x3C000) {
+    if (D_01B01BD0.effect.enabled != 0) {
+        func_01B010B8(D_01B01BD0.effect.position, 20.0f);
+        if (D_01B01BD0.runtime.currentTime == 0x3C000) {
             func_01B00CC8(&D_01B01C50, 1, 0.0f, 0.0f, 0.0f, -3640.0f,
                 (float)(-D_01D02B30.a14 - 0x4000), 0.0f, 0.3f, 0.3f, 0.3f);
             D_01B01BC4 = 0;
         }
     }
-    if (D_01B01C50.enabled != 0) {
-        func_01B010B8(D_01B01C50.position.f, 15.0f);
+    if (D_01B01C50.effect.enabled != 0) {
+        func_01B010B8(D_01B01C50.effect.position, 15.0f);
     }
     if (D_01B01BC4 >= 0 && D_01B01BC0 < 16) {
         n = D_01B01BC4 - 0x50;
@@ -546,14 +528,14 @@ int func_01B01770(void)
 {
     float m[16];
     union { float f[4]; u_long128 q; } t;
-    P49Part *p;
+    OefParticleSlot *p;
     P49Ent *e;
     int i;
     int k;
     int alive;
 
     if (D_01B00548 == 0 || D_01D02B00 < 0) {
-        __asm__ volatile(""); /* DEBT(FAKE): prevent early-return block merge */
+        __asm__ volatile(""); /* DEBT(ORDER): prevent early-return block merge */
         return 0;
     }
     D_006A3BCC = D_01C02B00;
@@ -568,7 +550,7 @@ int func_01B01770(void)
     p = D_01B01CD0;
     for (i = 0; i < 16; i++, p++) {
         func_01B00DD8(p);
-        if (p->enabled != 0) {
+        if (p->effect.enabled != 0) {
             alive = 0;
         }
     }
@@ -576,11 +558,11 @@ int func_01B01770(void)
     i = 12;
     func_001072F8(D_01D02B30.hnd, 6, m);
     for (; i != 0; i--, p++) {
-        if (p->enabled != 0) {
-            t.q = p->position.q;
-            func_002DCE08(&p->position, m, &t);
+        if (p->effect.enabled != 0) {
+            t.q = p->savedPose.position;
+            func_002DCE08(&p->runtime.pose.position, m, &t);
             func_01B00DD8(p);
-            p->position.q = t.q;
+            p->savedPose.position = t.q;
         }
     }
     if (D_01B01BC0 != 0 && alive != 0) {
@@ -593,7 +575,7 @@ int func_01B01770(void)
     }
     func_01B00AB8(D_01B01BC4, 0, 1, 100, 20, 96);
     if (D_006A3BC4 == 0) {
-        register int c __asm__("$3"); /* DEBT(FAKE): pin $v1 to match increment reg */
+        register int c __asm__("$3"); /* DEBT(REG): increment the frame counter in v1 */
         c = D_01D02B00;
         D_01D02B00 = c + 1;
     }

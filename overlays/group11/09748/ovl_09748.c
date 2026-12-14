@@ -2,20 +2,7 @@
 /* EE Battle-Effect Overlay: group 0x11, file 09748
  * Load base: 0x01B00000, .text: 0x01B00738..0x01B01258 (14 functions)
  */
-#include "oef_overlay.h"
-
-typedef struct P48Part {
-    u8 pad00[8];
-    int cnt;           /* 0x08 */
-    u8 pad0C[0x12];
-    u16 enabled;       /* 0x1E */
-    u8 pad20[0x20];
-    float position[4]; /* 0x40 */
-    int rotation[3];   /* 0x50 */
-    int flag5C;        /* 0x5C */
-    float scale[4];    /* 0x60 */
-    u8 pad70[0x10];
-} P48Part;
+#include "oef_particle_slot.h"
 
 typedef struct P48Ent {
     int chr;           /* 0x00 */
@@ -35,8 +22,8 @@ extern int D_01B01280;
 extern void *D_01B01284;
 extern void *D_01B01288;
 extern void *D_01B0128C;
-extern P48Part D_01B01290;
-extern P48Part D_01B01310;
+extern OefParticleSlot D_01B01290;
+extern OefParticleSlot D_01B01310;
 extern OefHeapMgr D_01B01390;
 extern u8 D_01B013C0[];
 extern u8 D_01C013C0[];
@@ -70,11 +57,6 @@ void *func_002B49A0(void *res, int a, int b);
 void func_002B4980(void *res);
 int func_00116068(void);
 void func_00110BC8(void *h, int a, int b);
-void func_002678E0(void *a, void *b);
-void func_00267A68(void *a, void *b, void *c, int d);
-void func_00267658(void *o, int a, int b, int c);
-void func_002675B0(void);
-int func_00267FA0(void *o, int a);
 
 void func_01B00738(float *out, float len, int angle)
 {
@@ -170,36 +152,36 @@ void func_01B009D8(P48Ent *e, int state)
     }
 }
 
-void func_01B00A18(P48Part *o, int id,
+void func_01B00A18(OefParticleSlot *o, int id,
     float x, float y, float z, float rx, float ry, float rz,
     float sx, float sy, float sz)
 {
     D_006A3924 = &D_01B01390;
-    _pppStartPart((struct PppMngFull *)o, 0x1000, (u32 *)D_01D01450.pdt[id], 1);
-    o->rotation[0] = (int)rx;
-    o->rotation[1] = (int)ry;
-    o->position[0] = x;
-    o->rotation[2] = (int)rz;
-    o->position[1] = y;
-    o->position[2] = z;
-    o->scale[0] = sx;
-    o->scale[1] = sy;
-    o->scale[2] = sz;
-    o->position[3] = 1.0f;
-    o->enabled = 1;
-    o->flag5C = 1;
-    o->scale[3] = 1.0f;
+    _pppStartPart(&o->runtime, 0x1000, (u32 *)D_01D01450.pdt[id], 1);
+    o->effect.rotation[0] = (int)rx;
+    o->effect.rotation[1] = (int)ry;
+    o->effect.position[0] = x;
+    o->effect.rotation[2] = (int)rz;
+    o->effect.position[1] = y;
+    o->effect.position[2] = z;
+    o->effect.scale[0] = sx;
+    o->effect.scale[1] = sy;
+    o->effect.scale[2] = sz;
+    o->effect.position[3] = 1.0f;
+    o->effect.enabled = 1;
+    o->effect.flag5C = 1;
+    o->effect.scale[3] = 1.0f;
 }
 
-void func_01B00B28(P48Part *o)
+void func_01B00B28(OefParticleSlot *o)
 {
-    if (o->enabled != 0) {
-        pppSetMatrix((OefPartObj *)o);
+    if (o->effect.enabled != 0) {
+        pppSetMatrix(&o->effect);
         func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
         func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
         D_006A3924 = &D_01B01390;
-        if (_pppRunPart((OefPartObj *)o, PARTICLE_STEP_CALLBACKS) != 0) {
-            o->enabled = 0;
+        if (_pppRunPart(&o->effect, PARTICLE_STEP_CALLBACKS) != 0) {
+            o->effect.enabled = 0;
         }
     }
 }
@@ -255,6 +237,7 @@ int func_01B00CE0(void)
         if (func_001CDAF8(D_01B01280) > 0) {
             D_01B00728 += 1;
         } else {
+            /* DEBT(ORDER): keep the failed poll on a separate return path. */
             __asm__ volatile("");
             return 0;
         }
@@ -285,13 +268,14 @@ int func_01B00CE0(void)
             if (i == 0 && e->cnt == 34) {
                 func_01B00A18(&D_01B01290, 0, 0.0f, 0.0f, 0.0f, 0.0f,
                     (float)(-e->a16 - 0x4000), 0.0f, 0.15f, 0.15f, 0.15f);
-                func_00107428(D_01D013F0[0].hnd, 38, 0, (struct Vec4 *)D_01B01290.position);
+                func_00107428(D_01D013F0[0].hnd, 38, 0, &D_01B01290.runtime.pose.position);
+                /* DEBT(REG): stage the angle in a1 for the vector helper. */
                 { register int ang __asm__("$5") = D_01D013F0[0].a16;
                 func_01B00738(v, 10.0f, ang); }
-                D_01B01290.position[0] += v[0];
-                D_01B01290.position[1] -= 20.0f;
-                D_01B01290.position[2] += v[2];
-                D_01B01290.position[3] = 1.0f;
+                D_01B01290.effect.position[0] += v[0];
+                D_01B01290.effect.position[1] -= 20.0f;
+                D_01B01290.effect.position[2] += v[2];
+                D_01B01290.effect.position[3] = 1.0f;
                 func_00294B70(D_01B01288, 64, 256);
             }
             if (e->cnt == 90) {
@@ -302,16 +286,16 @@ int func_01B00CE0(void)
             break;
         }
     }
-    if (D_01B01290.enabled != 0) {
-        if (D_01B01290.cnt == 0x50000) {
+    if (D_01B01290.effect.enabled != 0) {
+        if (D_01B01290.runtime.currentTime == 0x50000) {
             func_00294B70(D_01B0128C, 64, 256);
             func_01B00A18(&D_01B01310, 1, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.3f, 0.3f, 0.3f);
         }
     }
-    if (D_01B01310.enabled != 0) {
-        func_001B6790(D_01D013C8, D_01B01310.position);
-        D_01B01310.position[1] = func_001B5400(D_01D013C8) - 1.0f;
-        if (D_01B01310.cnt == 0xf000) {
+    if (D_01B01310.effect.enabled != 0) {
+        func_001B6790(D_01D013C8, D_01B01310.effect.position);
+        D_01B01310.effect.position[1] = func_001B5400(D_01D013C8) - 1.0f;
+        if (D_01B01310.runtime.currentTime == 0xf000) {
             func_001C5E90(D_01B01280, -5, 0);
         }
     }
@@ -339,8 +323,8 @@ int func_01B010B0(void)
     D_006A3924 = &D_01B01390;
     func_001AACA0(D_006A3A70);
     func_001A9EE0(D_006A3970);
-    if (D_01B01290.enabled != 0) {
-        n = D_01B01290.cnt >> 12;
+    if (D_01B01290.effect.enabled != 0) {
+        n = D_01B01290.runtime.currentTime >> 12;
         if (n < 30) {
             func_002B2FF0(((n << 6) / 30) << 24, 0x44, 0);
         } else if (n < 80) {

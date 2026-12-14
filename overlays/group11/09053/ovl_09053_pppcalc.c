@@ -1,4 +1,4 @@
-#include "ffx/particle_step.h"
+#include "particle_step.h"
 /* Shared 09053-family ppp object update loop (TU rank 17, 912 B, 211 containers).
  * Pure-C u_long128 (TI-mode) vector copies emit native lq/sq with zero inline asm instructions. */
 
@@ -11,8 +11,6 @@ extern void fn_ovl_3fa0(P8List *, P8PObj *);
 extern void fn_ovl_40d0(P8List *);
 extern P8PObj *fn_ovl_4130(P8List *);
 
-extern int func_00267FA0(P8PObj *, int);
-extern void func_00267530(P8PObj *);
 
 static __inline__ void copy_vec(P8Vec *dst, const P8Vec *src)
 {
@@ -67,6 +65,7 @@ int ovl_09053_pppcalc(P8PppMgr *manager, void *arg1)
         if (node->flags & 0x8000) {
             if (!(node->flags & 1)) {
                 if (node->delay == 0) {
+                    Slot80 *slot = (Slot80 *)node;
                     int ret;
                     P8Vec *rm1;
                     /* DEBT(REG): Keep rm2 in $17 to avoid a register copy during setup. */
@@ -134,18 +133,18 @@ int ovl_09053_pppcalc(P8PppMgr *manager, void *arg1)
                     func_002DCE38(&D_006A3AB0, &D_006A3A70, &D_006A39B0);
                     if (!(node->flags & 0x4000)) {
                         D_006A3924 = mgr;
-                        ret = func_00267FA0(node, PARTICLE_STEP_CALLBACKS);
+                        ret = func_00267FA0(slot, PARTICLE_STEP_CALLBACKS);
                     } else {
                         node->flags &= 0xBFFF;
                         ret = 1;
                     }
                     if (ret == 1) {
                         D_006A3924 = mgr;
-                        func_00267530(node);
+                        func_00267530(slot);
                         node->flags &= 0x7FFF;
                         fn_ovl_3fa0(list, node);
                     } else if (node->partCallbacks != 0) {
-                        func_00268610((struct PppMngFull *)node, node->partCallbacks, node);
+                        func_00268610(slot, node->partCallbacks, node);
                     }
                     if (node->attachment != 0) {
                         fn_ovl_30e0(node->attachment, rm3);

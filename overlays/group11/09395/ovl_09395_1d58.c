@@ -1,15 +1,7 @@
-#include "ffx/particle_step.h"
+#include "particle_step.h"
+#include "particle_runtime.h"
 #include "common.h"
 
-typedef struct {
-    u8 pad00[0x60];
-    float f60;
-    float f64;
-    float f68;
-    float f6C;
-} Obj1D58;
-
-extern void *D_006A3924;
 extern u8 D_006A3930[];
 extern u8 D_006A3970[];
 extern u8 D_006A39B0[];
@@ -17,7 +9,7 @@ extern u8 D_006A3A70[];
 extern u8 D_006A3AB0[];
 extern float D_01B00970;
 extern void *D_01B009C4;
-extern u8 D_01B009D8;
+extern HeapMgr D_01B009D8;
 extern s32 D_01B00F58;
 extern s32 D_01B00F60[];
 extern s32 D_01B00F6C;
@@ -27,11 +19,10 @@ extern s32 D_01B011F0;
 
 extern void func_00294B70(void *, s32, s32);
 extern void func_00117F58(s32, s32, s32, s32);
-extern void func_002675B0(void *);
+extern void func_002675B0(Slot80 *);
 extern void func_002DCE38(void *, void *, void *);
-extern s32 func_00267FA0(void *, s32);
 
-s32 func_01B01D58(Obj1D58 *s1) {
+s32 func_01B01D58(Slot80 *s1) {
     s32 i;
     float f;
 
@@ -39,10 +30,10 @@ s32 func_01B01D58(Obj1D58 *s1) {
         return 0;
     }
     f = D_01B00970;
-    s1->f60 = f;
-    s1->f64 = f;
-    s1->f68 = f;
-    s1->f6C = 1.0f;
+    s1->pose.scale[0] = f;
+    s1->pose.scale[1] = f;
+    s1->pose.scale[2] = f;
+    s1->pose.scale[3] = 1.0f;
     for (i = 0; i < 3; i++) {
         if (i > D_01B00F58 - 1) {
             break;
@@ -65,9 +56,6 @@ s32 func_01B01D58(Obj1D58 *s1) {
     func_002675B0(s1);
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
-    {
-        void *v0 = &D_01B009D8;
-        D_006A3924 = v0;
-    }
+    SelectParticleHeap(&D_01B009D8);
     return func_00267FA0(s1, PARTICLE_STEP_CALLBACKS) == 0;
 }
