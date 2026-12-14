@@ -7,15 +7,15 @@ with compiled code that matches the original game.
 
 ## Progress
 
-C coverage excludes proven handwritten assembly from its denominator. For the overlays, each proven placement
-matches every byte of a complete rebuilt resident `INCLUDE_HASM` function. Other VU0/MMI candidates remain
+C coverage excludes proven handwritten assembly from its denominator. For the overlays, a function counts as
+proven only when its own instructions show it is assembly as a whole. Other VU0/MMI candidates remain
 in the denominator until individually verified.
 
 | Part | Files | Code in C | Functions in C | Proven handwritten asm (outside the counts) |
 |---|---:|---:|---:|---|
-| Main ELF | 1 | 100.00% | 11,399 / 11,399 | 213 functions, 112 KB (`INCLUDE_HASM`) |
+| Main ELF | 1 | 100.00% | 11,399 / 11,399 | 210 functions, 109 KB (`INCLUDE_HASM`) |
 | Completed overlays | 408 | 100% | 408 / 584 fully matched | none |
-| Partially decompiled overlays | 176 | 87.47% | 170 of them have only VU0/MMI code left (proven handwritten parts excluded); 83.98% of distinct decompilable overlay bytes are C | 1.49 MB proven handwritten: copies of resident handwritten functions, plus functions whose own instructions prove asm (see `docs/ASM_POLICY.md`) |
+| Partially decompiled overlays | 176 | 87.47% | 170 of them have only VU0/MMI code left (proven handwritten parts excluded); 83.98% of distinct decompilable overlay bytes are C | 1.46 MB proven handwritten: functions whose own instructions prove asm (see `docs/ASM_POLICY.md`) |
 | IOP (`IOPSOUND.IRX`) | 1 (+24 SDK) | 100% | 422 / 422 functions in C. The full 90,240-byte `.text` matches, including 67 SDK import stubs. | 24 Sony SDK modules |
 | VU1 (`.vutext`) | 2 | 100% | 1,788 / 1,788 insns (14.0 KB microcode, built from `vu/*.vsm`) | none |
 

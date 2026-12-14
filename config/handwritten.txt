@@ -46,7 +46,6 @@ func_002B5458 cop2,mmi
 func_002B5568 cop2,mmi
 func_002B55F0 cop2,mmi
 func_002B73D8 mmi
-func_002B7EA0 cop2,sdk
 func_002B7FB0 cop2,mmi,sdk
 func_002BAF68 cop2,mmi,sdk
 func_002BCB60 cop2,mmi,sdk

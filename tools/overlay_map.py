@@ -100,7 +100,10 @@ def symbol_text(path, name):
 
 
 def verify_placements(root, audit):
-    manifest = json.loads((root / "overlays/handwritten_aliases.json").read_text())
+    path = root / "overlays/handwritten_aliases.json"
+    if not path.is_file():
+        return {}       # no overlay copy of a resident INCLUDE_HASM function is currently allowlisted
+    manifest = json.loads(path.read_text())
     name = manifest["resident_symbol"]
     policy = (root / "config/handwritten.txt").read_text().splitlines()
     source = (root / manifest["resident_source"]).read_text()
