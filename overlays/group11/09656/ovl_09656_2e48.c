@@ -1,45 +1,42 @@
-#include "common.h"
+#include "model_particle_scene.h"
 #include "vu0.h"
 
-#define MMI_COPY_LQ_A3_V0(src, dst) __asm__ volatile("lq $7, 0(%1)" : : "r"(dst), "r"(src) : "$7", "memory")
-#define MMI_COPY_SQ_A3_V1(dst) __asm__ volatile("sq $7, 0(%0)" : "=r"(dst) : "0"(dst) : "memory")
-
 extern u8 D_01B0A860[];
-extern u8 *D_01B0A988;
+extern ParticleScene9607 *D_01B0A988;
 
-void func_01B05E08(void *a0);
+void func_01B05E08(P8Task *a0);
 void func_01B06558(void *a0, void *a1);
-void func_01B060E8(void *a0, void *a1, int a2, int a3, int a4, void *a5, float f0);
+void func_01B060E8(void *, ParticleModel *, int, int, int, int, float);
 
 void func_01B02E48(void)
 {
-    u8 *s1 = D_01B0A988;
+    ParticleScene9607 *s1 = D_01B0A988;
 
-    if (*(void **)(s1 + 0x3BF0) != 0) {
-        func_01B05E08(*(void **)(s1 + 0x3BF0));
-        *(void **)(s1 + 0x3BF0) = 0;
+    if (s1->updateTask != 0) {
+        func_01B05E08(s1->updateTask);
+        s1->updateTask = 0;
     }
-    func_01B06558(D_01B0A860, s1 + 0x5F0);
-    func_01B06558(D_01B0A860, s1 + 0x980);
+    func_01B06558(D_01B0A860, &s1->sourceModel);
+    func_01B06558(D_01B0A860, &s1->model);
 }
 
 void func_01B02EA8(void)
 {
-    u8 *s0 = D_01B0A988;
-    u8 *s1 = s0 + 0x5F0;
+    ParticleScene9607 *s0 = D_01B0A988;
+    ParticleModel *model = &s0->sourceModel;
 
-    func_01B060E8(D_01B0A860, s1, 5, 0, 0, 0, 0.15f);
+    func_01B060E8(D_01B0A860, model, 5, 0, 0, 0, 0.15f);
     {
-        u8 *dst = s0 + 0x6C0;
-        u8 *src = s0 + 0x2B30;
-        MMI_COPY_LQ_A3_V0(src, dst);
-        MMI_COPY_SQ_A3_V1(dst);
-        *(float *)(s1 + 0xC4) = *(float *)(s0 + 0x3BF4);
-        *(float *)(s1 + 0xD4) -= 60.0f;
+        float *dst = model->position;
+        float *src = s0->ground;
+        MMI_COPY_LQ_A3(dst, src);
+        MMI_COPY_SQ_A3(dst);
+        model->heading = s0->heading;
+        model->position[1] -= 60.0f;
         {
-            u8 *dst2 = s0 + 0x2B40;
-            MMI_COPY_LQ_A3_V0(dst, dst2);
-            MMI_COPY_SQ_A3_V1(dst2);
+            float *dst2 = s0->origin;
+            MMI_COPY_LQ_A3(dst2, dst);
+            MMI_COPY_SQ_A3(dst2);
         }
     }
 }

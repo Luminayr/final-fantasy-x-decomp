@@ -1,27 +1,6 @@
-#include "particle_emit_types.h"
+#include "model_particle_scene.h"
 
-typedef struct {
-    u8 pad00[0xD0];
-    float position[4];
-    u8 padE0[0x24];
-    void (*update)(void);
-    u8 pad108[0x1E], mode, pad127[9];
-} Model;
-
-typedef struct {
-    u8 before_model[MODEL_OFFSET];
-    Model model;
-    u8 before_origin[ORIGIN_OFFSET - MODEL_OFFSET - sizeof(Model)];
-    float origin[4];
-    u8 before_emitter[EMITTER_OFFSET - ORIGIN_OFFSET - sizeof(float[4])];
-    Emitter emitter;
-    u8 before_colors[COLORS_OFFSET - EMITTER_OFFSET - sizeof(Emitter)];
-    ColorTrack colors[2];
-    u8 before_burst[BURST_OFFSET - COLORS_OFFSET - sizeof(ColorTrack[2])];
-    Burst burst;
-} Effect;
-
-extern Effect *EFFECT;
+extern PARTICLE_SCENE *EFFECT;
 extern u8 RESOURCES[];
 extern struct {
     int unused, count;
@@ -32,7 +11,7 @@ extern void func_002DCE38(void *, void *, void *);
 extern void func_002DCE08(void *, void *, void *);
 extern void func_002DD998(void *, void *, float);
 extern float func_002B3DB0(float);
-extern void INIT_MODEL(void *, Model *, int, int, int, int, float);
+extern void INIT_MODEL(void *, ParticleModel *, int, int, int, int, float);
 extern void MODEL_UPDATE(void);
 extern void INIT_COLOR(ColorTrack *, int);
 extern void SET_OBJECT(int, int);
@@ -41,18 +20,16 @@ extern void INIT_BURST(Burst *, int);
 void EMIT_PARTICLES(void) {
     float matrix[4][4], point[4];
     /* DEBT(REG): Keep effect in $17 for the assignment to Emitter *emitter. */
-    register Effect *effect __asm__("$17") = EFFECT;
+    register PARTICLE_SCENE *effect __asm__("$17") = EFFECT;
     Emitter *emitter = &effect->emitter;
-    /* DEBT(REG): Keep p in $16 for the assignment from emitter->particles. */
-    register Particle *p __asm__("$16");
+    Particle *p;
     float *dst, *src;
     float *refs[2];
     /* DEBT(REG): Keep burst in $22 for the update burst = &effect->burst. */
     register Burst *burst __asm__("$22");
 
     {
-        /* DEBT(REG): Keep velocity in $3 for the EMITTER_ADD_VECTOR operands. */
-        register float *velocity __asm__("$3") = effect->emitter.velocity;
+        float *velocity = effect->emitter.velocity;
         /* DEBT(REG): Keep accel in $4 for the EMITTER_ADD_VECTOR operands. */
         register float *accel __asm__("$4") = effect->emitter.acceleration;
         /* DEBT(REG): Keep position in $2 for the update position = effect->emitter.position. */
@@ -69,8 +46,7 @@ void EMIT_PARTICLES(void) {
     /* DEBT(ORDER): Keep effect, emitter live across this point. */
     __asm__("" : "+r"(effect), "+r"(emitter));
     if (--emitter->countdown == 0) {
-        /* DEBT(REG): Keep position_scale in $f21 for the assignment from 0.2f. */
-        register float position_scale __asm__("$f21");
+        float position_scale;
         int i;
         /* DEBT(REG): Keep point_buffer in $17 for the assignment from point. */
         register float *point_buffer __asm__("$17");
@@ -78,7 +54,7 @@ void EMIT_PARTICLES(void) {
         /* DEBT(REG): Keep second in $20 for the assignment from &effect->colors[1]. */
         register ColorTrack *first __asm__("$19"), *second __asm__("$20");
         /* DEBT(REG): Keep model in $18 for the assignment to dst. */
-        register Model *model __asm__("$18");
+        register ParticleModel *model __asm__("$18");
         /* DEBT(REG): Preserve the emitter matrix in s8 across point-transform calls. */
         register float (*transform)[4] __asm__("$30");
         dst = effect->model.position;
@@ -89,8 +65,6 @@ void EMIT_PARTICLES(void) {
         second = &effect->colors[1];
         burst = &effect->burst;
         position_scale = 0.2f;
-        /* DEBT(ORDER): Keep effect live across this point with position_scale available. */
-        __asm__("" : "+r"(effect) : "f"(position_scale));
         /* DEBT(ORDER): Require burst, transform, model, second at this point to constrain instruction scheduling. */
         __asm__("" : : "r"(burst), "r"(transform), "r"(model), "r"(second));
         refs[0] = dst;
@@ -124,12 +98,10 @@ void EMIT_PARTICLES(void) {
 
         INIT_MODEL(RESOURCES, model, MODEL_ID, 0, 0, 0, 0.2f);
         {
-            /* DEBT(REG): Carry MODEL_UPDATE in v1 until the store to the model callback. */
-            register void (*callback)(void) __asm__("$3") = MODEL_UPDATE;
+            void (*callback)(void) = MODEL_UPDATE;
             /* DEBT(REG): Keep position in $2 for the assignment from refs[0]. */
             register float *position __asm__("$2");
-            /* DEBT(REG): Keep phase in $2 for the assignment from 2. */
-            register int phase __asm__("$2");
+            int phase;
             {
                 /* DEBT(REG): Keep tag in $2 for the assignment to model->mode. */
                 register int tag __asm__("$2") = 2;

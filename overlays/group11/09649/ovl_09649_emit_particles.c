@@ -1,8 +1,4 @@
-#define MODEL_OFFSET 0x4c0
-#define ORIGIN_OFFSET 0x14b0
-#define EMITTER_OFFSET 0x1f80
-#define COLORS_OFFSET 0x2ad0
-#define BURST_OFFSET 0x2fc0
+#define PARTICLE_SCENE ParticleScene9649
 #define MODEL_ID 4
 #define ROTATION -0.122173056f
 #define HORIZONTAL_SPEED 0.05f

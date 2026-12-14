@@ -1,6 +1,6 @@
-#include "common.h"
+#include "model_particle_scene.h"
 
-extern u8 *D_01B0A988;
+extern ParticleScene9607 *D_01B0A988;
 extern u32 D_01B0A97C;
 
 extern void func_01B037C8(s32, void *, s32);
@@ -22,47 +22,49 @@ void func_01B012B8(void) {
     float v0[4];
     float v1[4];
     float v2[4];
-    u8 *base = D_01B0A988;
-    u8 *p2b20 = base + 0x2B20;
-    u8 *p2b30;
+    ParticleScene9607 *scene = D_01B0A988;
+    float *start = scene->start;
+    float *ground;
 
     func_01B037C8(-1, v0, 0);
-    COPY_VEC(p2b20, v0);
+    COPY_VEC(start, v0);
 
-    p2b30 = base + 0x2B30;
-    *(float *)(base + 0x2B34) = func_01B03C18(func_01B03EF8(p2b30));
+    ground = scene->ground;
+    scene->ground[1] = func_01B03C18(func_01B03EF8(ground));
 
-    func_01B06E18(v1, v0, p2b30);
+    func_01B06E18(v1, v0, ground);
     v1[0] = 0.0f;
-    COPY_VEC(base + 0x2B00, v1);
+    COPY_VEC(scene->facing, v1);
     {
-        u8 *dst1 = base + 0x2B10;
-        COPY_VEC(dst1, v0);
+        float *source = scene->source;
+        COPY_VEC(source, v0);
     }
 
     {
-        u8 *p2ac0 = base + 0x2AC0;
-        register s32 neg1 __asm__("$4") = -1;
-        __asm__("" : "+r"(p2ac0), "+r"(neg1));
-        func_01B04A38(neg1, p2ac0);
-        func_01B04FB8(-1, p2ac0, v1);
+        u8 *transform = scene->transform;
+        /* DEBT(REG): Load the actor selector into a0 before setting up the transform argument. */
+        register s32 actor __asm__("$4") = -1;
+        /* DEBT(ORDER): Keep the a1 move in the call delay slot. */
+        __asm__("" : "+r"(transform), "+r"(actor));
+        func_01B04A38(actor, transform);
+        func_01B04FB8(-1, transform, v1);
     }
 
-    *(float *)(base + 0x3BF4) = v1[1];
+    scene->heading = v1[1];
     {
-        u8 *p2b50 = base + 0x2B50;
+        float *offsetPoint = scene->offsetPoint;
         float f_neg60 = -60.0f;
         float f_one = 1.0f;
         v2[2] = f_neg60;
         v2[3] = f_one;
         v2[0] = 0.0f;
         v2[1] = 0.0f;
-        COPY_VEC(p2b50, p2b20);
-        func_01B06F20(v1, p2b50, v2);
+        COPY_VEC(offsetPoint, start);
+        func_01B06F20(v1, offsetPoint, v2);
     }
 
-    *(float *)(base + 0x3BF0) = 0.0f;
-    *(float *)(base + 0x3BF8) = 0.0f;
+    scene->updateTask = 0;
+    scene->finished = 0;
     D_01B0A97C = 1;
     func_01B013D8();
     func_01B01628();

@@ -1,27 +1,8 @@
-#include "particle_emit_types.h"
+#include "model_particle_scene.h"
 
-typedef struct {
-    u8 pad00[0xC60];
-    float origin[4];
-    u8 padC70[0xAC0];
-    Emitter emitter;
-    u8 pad1ED8[0x3A8];
-    ColorTrack colors[2];
-    u8 pad23C0[0x3C0];
-    Burst burst;
-} Effect;
-
-typedef struct {
-    u8 pad00[0xD0];
-    float position[4];
-    u8 padE0[0x24];
-    void (*update)(void);
-    u8 pad108[0x1E], mode;
-} Model;
-
-extern Effect *D_01B0E828;
+extern ParticleScene9351 *D_01B0E828;
 extern u8 D_01B0D6B8[];
-extern Model D_01B0D700;
+extern ParticleModel D_01B0D700;
 extern struct {
     int unused, count;
 } D_01B011F0;
@@ -31,7 +12,7 @@ extern void func_002DCE38(void *, void *, void *);
 extern void func_002DCE08(void *, void *, void *);
 extern void func_002DD998(void *, void *, float);
 extern float func_002B3DB0(float);
-extern void func_01B08B18(void *, Model *, int, int, int, int, float);
+extern void func_01B08B18(void *, ParticleModel *, int, int, int, int, float);
 extern void func_01B04ED8(void);
 extern void func_01B0C4E0(ColorTrack *, int);
 extern void func_01B07588(int, int);
@@ -39,11 +20,11 @@ extern void func_01B0D208(Burst *, int);
 
 void func_01B04F20(void) {
     float matrix[4][4], point[4];
-    Effect *effect = D_01B0E828;
+    ParticleScene9351 *effect = D_01B0E828;
     Emitter *emitter = &effect->emitter;
     Particle *p;
     float (*transform)[4];
-    Model *model;
+    ParticleModel *model;
     ColorTrack *first, *second;
     Burst *burst;
     int i;

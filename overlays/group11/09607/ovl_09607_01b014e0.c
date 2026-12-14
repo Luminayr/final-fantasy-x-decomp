@@ -1,7 +1,7 @@
-#include "common.h"
+#include "model_particle_scene.h"
 #include "vu0.h"
 
-extern u8 *D_01B0BC98;
+extern ParticleScene9607 *D_01B0BC98;
 extern u32 D_01B0BCA0;
 extern u32 D_01B010A4;
 extern u8 D_01B0BBB8[];
@@ -12,11 +12,11 @@ extern int func_01B0A8A0(void *);
 extern void func_01B06470(void *);
 extern void func_01B08EA0(void);
 extern void func_01B020C8(void);
-extern void func_01B07010(void *);
+extern void func_01B07010(P8Task *);
 
-void func_01B014E0(void *a0)
+void func_01B014E0(P8Task *a0)
 {
-    u8 *s1 = D_01B0BC98;
+    ParticleScene9607 *s1 = D_01B0BC98;
     int s0;
 
     func_01B08678();
@@ -24,14 +24,11 @@ void func_01B014E0(void *a0)
     s0 = func_01B0A8A0(D_01B0BBB8);
     func_01B0A8A0(D_01B0BC18);
     if (s0 == 0) {
-        void *dst = s1 + 0x2AF0;
-        register void *src __asm__("$2") = s1 + 0x2B10;
-        MMI_COPY_LQ_A3(dst, src);
-        MMI_COPY_SQ_A3(dst);
+        RestoreParticleSource(s1);
         func_01B06470(D_01B0BC78);
         func_01B08EA0();
     } else {
-        *(int *)(s1 + 0x3BF8) = 1;
+        s1->finished = 1;
         func_01B020C8();
         func_01B07010(a0);
     }

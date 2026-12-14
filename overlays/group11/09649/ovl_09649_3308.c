@@ -14,7 +14,7 @@ void func_01B03308(void)
 
     func_00173CD8(D_01B0B1FC, scene->bounds.min, scene->bounds.max, 128,
                   0x201C8UL, 0x007F0000007F0000UL, 1.0f);
-    InitModelEmitter(&scene->emitter, &scene->heading);
+    InitModelEmitter(&scene->emitter, &scene->facing[1]);
 
     task = func_01B06658(func_01B03288);
     func_01B06820(task);

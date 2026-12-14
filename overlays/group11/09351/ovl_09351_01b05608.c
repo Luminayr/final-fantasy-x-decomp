@@ -1,20 +1,20 @@
-#include "common.h"
+#include "model_particle_scene.h"
 
-extern u8 *D_01B0E828;
+extern ParticleScene9351 *D_01B0E828;
 extern u8 D_01B0D6B8[];
-extern u8 D_01B0D700[];
+extern ParticleModel D_01B0D700;
 
-extern void func_01B08838(void *);
+extern void func_01B08838(P8Task *);
 extern void func_01B08F88(void *, void *);
 
 void func_01B05608(void)
 {
-    u8 *s0 = D_01B0E828;
-    void *p = *(void **)(s0 + 0x2934);
+    ParticleScene9351 *s0 = D_01B0E828;
+    P8Task *p = s0->updateTask;
 
     if (p != 0) {
         func_01B08838(p);
-        *(void **)(s0 + 0x2934) = 0;
+        s0->updateTask = 0;
     }
-    func_01B08F88(D_01B0D6B8, D_01B0D700);
+    func_01B08F88(D_01B0D6B8, &D_01B0D700);
 }

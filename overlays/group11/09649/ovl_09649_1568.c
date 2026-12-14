@@ -2,6 +2,6 @@
 #define MESH_MODEL_ENTRY func_01B06F38
 #define MESH_MODEL_TABLE D_01B0B130
 #define MESH_WORK D_01B0B1F8
-#define MESH_CENTROID_OFFSET 0x1F80
+#define MESH_SCENE ParticleScene9649
 #define MESH_FIRST_MODEL 0xD
 #include "group11/mesh_centroids.inc"

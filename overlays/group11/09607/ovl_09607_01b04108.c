@@ -1,15 +1,15 @@
-#include "common.h"
+#include "model_particle_scene.h"
 #include "vu0.h"
 
-extern u8 *D_01B0BC98;
+extern ParticleScene9607 *D_01B0BC98;
 extern u8 D_01B0BB70[];
 extern u8 D_01B0BC78[];
 extern int D_01B00E98[];
-extern void func_01B049D0(int, void *, int);
+extern void func_01B049D0(int, float *, int);
 extern float func_01B048A8(int);
 extern int func_001ACEA0(void);
 extern float func_002B3DB0(float);
-extern int func_01B072F0(void *, void *, int, int, int, int, float);
+extern int func_01B072F0(void *, ParticleModel *, int, int, int, int, float);
 extern void func_01B078B0(void);
 extern void *func_01B04780(int);
 extern void func_01B05C40(int, void *);
@@ -18,36 +18,36 @@ extern void func_01B057D8(int);
 
 void func_01B04108(void)
 {
-    u8 buf[0x10];
-    u8 *s0 = D_01B0BC98 + 0xBE0;
-    int s2;
+    float buf[4];
+    ParticleModel *obj = D_01B0BC98->targetModels;
+    int target;
 
-    for (s2 = 0; s2 < D_01B00E98[1]; s2++) {
-        float f22;
-        int s1;
-        int s3;
+    for (target = 0; target < D_01B00E98[1]; target++) {
+        float heading;
+        int delay;
+        int j;
 
-        func_01B049D0(s2, buf, 5);
-        f22 = func_01B048A8(s2);
-        s1 = func_001ACEA0() % 5;
-        for (s3 = 0; s3 < 3; s3++) {
-            float r = (func_002B3DB0(0.2f) + 1.0f) * 0.2f;
-            u8 *dst;
+        func_01B049D0(target, buf, 5);
+        heading = func_01B048A8(target);
+        delay = func_001ACEA0() % 5;
+        for (j = 0; j < 3; j++) {
+            float speed = (func_002B3DB0(0.2f) + 1.0f) * 0.2f;
+            float *dst;
 
-            func_01B072F0(D_01B0BB70, s0, 9, s1, 0, 0, r);
-            dst = s0 + 0xD0;
+            func_01B072F0(D_01B0BB70, obj, 9, delay, 0, 0, speed);
+            dst = obj->position;
             MMI_COPY_LQ_A3(dst, buf);
             MMI_COPY_SQ_A3(dst);
-            *(float *)(s0 + 0xE0) = func_002B3DB0(20.0f);
-            *(float *)(s0 + 0xE4) = func_002B3DB0(20.0f);
-            *(float *)(s0 + 0xE8) = func_002B3DB0(10.0f);
-            *(float *)(s0 + 0xC4) = f22;
-            if (s3 == 2) {
-                *(void **)(s0 + 0x100) = (void *)func_01B078B0;
-                *(void **)(s0 + 0x120) = func_01B04780(s2);
+            obj->scale[0] = func_002B3DB0(20.0f);
+            obj->scale[1] = func_002B3DB0(20.0f);
+            obj->scale[2] = func_002B3DB0(10.0f);
+            obj->heading = heading;
+            if (j == 2) {
+                obj->onEvent = func_01B078B0;
+                obj->arg.ptr = func_01B04780(target);
             }
-            s1 += func_001ACEA0() % 10 + 5;
-            s0 += 0x130;
+            delay += func_001ACEA0() % 10 + 5;
+            obj++;
         }
     }
     func_01B05C40(-1, 0);
