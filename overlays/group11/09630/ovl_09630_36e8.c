@@ -23,38 +23,38 @@ void func_01B036E8(void) {
     MeshEffect09630 *s0 = D_01B0C0B0;
 
     func_01B04DA8(-1, sp0, 0);
-    MMI_COPY_LQ_A3(s0->v970.f, sp0);
-    MMI_COPY_SQ_A3(s0->v970.f);
+    MMI_COPY_LQ_A3(s0->origin.f, sp0);
+    MMI_COPY_SQ_A3(s0->origin.f);
     sp10[0] = 0.0f;
     sp10[1] = func_01B04C80(-1);
     sp10[2] = 0.0f;
     sp10[3] = 0.0f;
-    MMI_COPY_LQ_A3(s0->v910.f, sp10);
-    MMI_COPY_SQ_A3(s0->v910.f);
-    MMI_COPY_LQ_A3(s0->v920.f, sp0);
-    MMI_COPY_SQ_A3(s0->v920.f);
+    MMI_COPY_LQ_A3(s0->poses[0].rotation.f, sp10);
+    MMI_COPY_SQ_A3(s0->poses[0].rotation.f);
+    MMI_COPY_LQ_A3(s0->poses[0].position.f, sp0);
+    MMI_COPY_SQ_A3(s0->poses[0].position.f);
     func_01B06018(-1, s0->transforms[0].r);
     func_01B06598(-1, s0->transforms[0].r, sp10);
-    MMI_COPY_LQ_A3(s0->transforms[0].r[3].f, s0->v920.f);
+    MMI_COPY_LQ_A3(s0->transforms[0].r[3].f, s0->poses[0].position.f);
     MMI_COPY_SQ_A3(s0->transforms[0].r[3].f);
     func_01B05B10(-1, 1);
     func_01B05A70(-1, 0);
     func_01B059E8(-1, 0);
 
     s0->heading = sp10[1];
-    MMI_COPY_LQ_A3(s0->v980.f, sp0);
-    MMI_COPY_SQ_A3(s0->v980.f);
+    MMI_COPY_LQ_A3(s0->emissionPosition.f, sp0);
+    MMI_COPY_SQ_A3(s0->emissionPosition.f);
     sp20[0] = 0.0f;
     sp20[1] = 0.0f;
     sp20[2] = 15.0f;
-    func_01B08500(sp10, s0->v980.f, sp20);
+    func_01B08500(sp10, s0->emissionPosition.f, sp20);
 
-    MMI_COPY_LQ_A3(s0->v990.f, sp0);
-    MMI_COPY_SQ_A3(s0->v990.f);
+    MMI_COPY_LQ_A3(s0->restorePosition.f, sp0);
+    MMI_COPY_SQ_A3(s0->restorePosition.f);
     sp20[0] = 0.0f;
     sp20[1] = 0.0f;
     sp20[2] = 24.0f;
-    func_01B08500(sp10, s0->v990.f, sp20);
+    func_01B08500(sp10, s0->restorePosition.f, sp20);
 
     func_01B01060();
     s0->finished = 0;

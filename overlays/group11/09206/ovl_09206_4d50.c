@@ -12,7 +12,7 @@ void func_01B04D50(void)
     P8PObj *s0 = &s2->objects[4];
     s32 i;
 
-    s2->v9C0.v.y -= 30.0f;
+    s2->poses[3].position.v.y -= 30.0f;
     for (i = 0; i < 3; i++) {
         func_01B082F0(&D_01B0C700, s0);
         s0++;

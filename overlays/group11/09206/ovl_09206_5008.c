@@ -29,21 +29,21 @@ void func_01B05008(void)
     float *s1;
     float *s0;
 
-    wrap_angle(&s2->v950.v.y, 0.7853982f);
-    s1 = s2->v960.f;
+    wrap_angle(&s2->poses[0].rotation.v.y, 0.7853982f);
+    s1 = s2->poses[0].position.f;
     v0[0] = 0.0f;
     v0[1] = s2->heading;
     v0[2] = 0.0f;
     v0[3] = 0.0f;
-    s0 = s2->v950.f;
+    s0 = s2->poses[0].rotation.f;
     v1[0] = 25.0f;
     v1[1] = 0.0f;
     v1[2] = 15.0f;
     v1[3] = 1.0f;
     func_01B08CB8(v0, s1, v1);
     func_01B06D50(0, s2->transforms[0].r, s0);
-    copy_vec(s2->v9B0.f, s0);
-    copy_vec(s2->v9C0.f, s1);
-    func_01B06D50(2, s2->transforms[3].r, s2->v9B0.f);
+    copy_vec(s2->poses[3].rotation.f, s0);
+    copy_vec(s2->poses[3].position.f, s1);
+    func_01B06D50(2, s2->transforms[3].r, s2->poses[3].rotation.f);
     func_01B0BA88(&s2->fades[1], 30, 0x55, 0.5f, 1.0f);
 }

@@ -62,9 +62,9 @@ void func_01B04380(void) {
     P8Task *s0;
 
     func_01B07B38(&D_01B0BF48, &s1->objects[3]);
-    MMI_COPY_LQ_A3(s1->mesh.modelRotation, s1->v910.f);
+    MMI_COPY_LQ_A3(s1->mesh.modelRotation, s1->poses[0].rotation.f);
     MMI_COPY_SQ_A3(s1->mesh.modelRotation);
-    MMI_COPY_LQ_A3(s1->mesh.modelPosition, s1->v920.f);
+    MMI_COPY_LQ_A3(s1->mesh.modelPosition, s1->poses[0].position.f);
     MMI_COPY_SQ_A3(s1->mesh.modelPosition);
     sp0[0] = 0.0f;
     sp0[1] = -16.0f;
@@ -82,7 +82,7 @@ void func_01B04380(void) {
     if (func_001ACEA0() & 1) {
         float ang1;
         float ang2;
-        MMI_COPY_LQ_A3(sp10, s1->v910.f);
+        MMI_COPY_LQ_A3(sp10, s1->poses[0].rotation.f);
         MMI_COPY_SQ_A3(sp10);
         ang1 = sp10[1] - 1.0995574f;
         if (ang1 > 3.1415927f) {
@@ -94,7 +94,7 @@ void func_01B04380(void) {
         func_01B06598(-1, s1->transforms[0].r, sp10);
         func_01B06598(1, s1->transforms[1].r, sp10);
 
-        ang2 = s1->v910.v.y - 1.5707964f;
+        ang2 = s1->poses[0].rotation.v.y - 1.5707964f;
         if (ang2 > 3.1415927f) {
             ang2 -= 6.2831855f;
         } else if (ang2 < -3.1415927f) {
@@ -104,12 +104,12 @@ void func_01B04380(void) {
         sp0[0] = 0.0f;
         sp0[1] = 0.6f;
         sp0[2] = 1.5f;
-        func_01B08500(sp10, s1->v920.f, sp0);
-        MMI_COPY_LQ_A3(s1->v940.f, s1->v920.f);
-        MMI_COPY_SQ_A3(s1->v940.f);
-        s1->w85E8 = 1;
+        func_01B08500(sp10, s1->poses[0].position.f, sp0);
+        MMI_COPY_LQ_A3(s1->poses[1].position.f, s1->poses[0].position.f);
+        MMI_COPY_SQ_A3(s1->poses[1].position.f);
+        s1->restorePose = 1;
     } else {
-        s1->w85E8 = 0;
+        s1->restorePose = 0;
     }
 
     s0 = func_01B07368(func_01B04200);

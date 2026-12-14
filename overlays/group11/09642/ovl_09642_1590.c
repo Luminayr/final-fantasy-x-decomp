@@ -27,13 +27,13 @@ void func_01B01590(void)
 
     p = &w->objects[4];
     func_01B049F8(&D_01B08FE0, p, 0, 0, 0, 0, 0.00069999998f);
-    copy_vec4_a3(&p->trans.v, &w->v980.v);
+    copy_vec4_a3(&p->trans.v, &w->emissionPosition.v);
     p->rot.v.y = w->heading;
     p->trans.v.y -= 15.0f;
 
     p = &w->objects[5];
     func_01B049F8(&D_01B08FE0, p, 0, 0, 0, 0, 0.000525f);
-    copy_vec4_a3(&p->trans.v, &w->v980.v);
+    copy_vec4_a3(&p->trans.v, &w->emissionPosition.v);
     {
         float f_d48 = w->heading;
         float f_pi4 = 0.785398185f;
@@ -55,7 +55,7 @@ void func_01B01590(void)
 
     p++;
     func_01B049F8(&D_01B08FE0, p, 0, 0, 0, 0, 0.00034999999f);
-    copy_vec4_a3(&p->trans.v, &w->v980.v);
+    copy_vec4_a3(&p->trans.v, &w->emissionPosition.v);
     a = w->heading + -0.785398185f;
     if (a > 3.14159274f) {
         a -= 6.28318548f;
@@ -74,12 +74,12 @@ void func_01B01590(void)
         p->offset.v.x = e0;
     }
 
-    copy_vec4_a3(&w->v940.v, &w->v990.v);
+    copy_vec4_a3(&w->poses[1].position.v, &w->restorePosition.v);
     func_01B03348(1, w->transforms[2].r);
-    copy_vec4_a3(&w->v950.v, &w->v930.v);
-    copy_vec4_a3(&w->v960.v, &w->v940.v);
-    func_01B038C8(1, w->transforms[2].r, &w->v950.v);
-    copy_vec4_a3(&w->transforms[2].r[3].v, &w->v960.v);
+    copy_vec4_a3(&w->poses[2].rotation.v, &w->poses[1].rotation.v);
+    copy_vec4_a3(&w->poses[2].position.v, &w->poses[1].position.v);
+    func_01B038C8(1, w->transforms[2].r, &w->poses[2].rotation.v);
+    copy_vec4_a3(&w->transforms[2].r[3].v, &w->poses[2].position.v);
     func_01B031C8(1, 1);
 
     {

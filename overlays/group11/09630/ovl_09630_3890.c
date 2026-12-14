@@ -69,7 +69,7 @@ void func_01B03890(void)
     o->b146 = 1;
     func_002DD128(o);
     func_002DD318(o, o, w->heading);
-    copy_vec(&o->v30, &w->v920);
+    copy_vec(&o->v30, &w->poses[0].position);
 }
 
 void func_01B03908(void)

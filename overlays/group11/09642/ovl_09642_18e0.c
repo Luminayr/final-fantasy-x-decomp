@@ -11,7 +11,7 @@ void func_01B018E0(void)
     Scene9642 *w = D_01B09148;
     int i;
 
-    w->v960.v.y -= 30.0f;
+    w->poses[2].position.v.y -= 30.0f;
     for (i = 0; i < 3; i++) {
         func_01B04E68(&D_01B08FE0, &w->objects[4 + i]);
     }

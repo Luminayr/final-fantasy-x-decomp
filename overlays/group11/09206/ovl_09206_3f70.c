@@ -20,17 +20,17 @@ void func_01B03F70(void) {
     register P8Vec *p8d0 __asm__("$18");
 
     func_01B07E80(&D_01B0C700, obj, 2, 0, 0, 0, 0.2f);
-    copy_vec(obj->trans.f, s->v9F0.f);
+    copy_vec(obj->trans.f, s->restorePosition.f);
     obj->rot.v.y = s->heading;
     obj->trans.v.y -= 120.0f;
 
-    copy_vec(s->v980.f, s->v9F0.f);
-    s->v980.v.y -= 100.0f;
+    copy_vec(s->poses[1].position.f, s->restorePosition.f);
+    s->poses[1].position.v.y -= 100.0f;
 
     p8d0 = s->transforms[2].r;
     func_01B067D0(1, p8d0);
-    copy_vec(s->v990.f, s->v970.f);
-    copy_vec(s->v9A0.f, s->v980.f);
-    func_01B06D50(1, p8d0, s->v990.f);
-    copy_vec(s->transforms[2].r[3].f, s->v9A0.f);
+    copy_vec(s->poses[2].rotation.f, s->poses[1].rotation.f);
+    copy_vec(s->poses[2].position.f, s->poses[1].position.f);
+    func_01B06D50(1, p8d0, s->poses[2].rotation.f);
+    copy_vec(s->transforms[2].r[3].f, s->poses[2].position.f);
 }

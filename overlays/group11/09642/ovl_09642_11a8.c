@@ -35,7 +35,7 @@ void func_01B011A8(void)
     Scene9642 *w = D_01B09148;
 
     func_01B020D8(0, &v0, 0);
-    copy_vec4_a3(&w->v970.v, &v0);
+    copy_vec4_a3(&w->origin.v, &v0);
     v1.x = 0.0f;
     {
         float y = func_01B01FB0(0);
@@ -45,38 +45,38 @@ void func_01B011A8(void)
         v1.y = y;
         /* DEBT(ORDER): Store heading before constructing the rotation vector. */
         __asm__("" : : "m"(v1.y));
-        dst = &w->v910.v;
+        dst = &w->poses[0].rotation.v;
         v1.z = 0.0f;
         pv1 = &v1;
         v1.w = 0.0f;
         copy_vec4_a3_m(dst, pv1);
-        copy_vec4_a3(&w->v920.v, &v0);
+        copy_vec4_a3(&w->poses[0].position.v, &v0);
         func_01B03348(0, w->transforms[0].r);
         func_01B038C8(0, w->transforms[0].r, pv1);
-        copy_vec4_a3(&w->transforms[0].r[3].f, &w->v920.v);
+        copy_vec4_a3(&w->transforms[0].r[3].f, &w->poses[0].position.v);
         {
             /* DEBT(REG): Keep the copy destination in v1. */
-            register VecF *dst930 __asm__("$3") = &w->v930.v;
+            register VecF *dst930 __asm__("$3") = &w->poses[1].rotation.v;
             copy_vec4_a3_m(dst930, pv1);
         }
-        copy_vec4_a3(&w->v940.v, &v0);
+        copy_vec4_a3(&w->poses[1].position.v, &v0);
         func_01B03348(-1, w->transforms[1].r);
         func_01B038C8(-1, w->transforms[1].r, pv1);
-        copy_vec4_a3(&w->transforms[1].r[3].f, &w->v940.v);
+        copy_vec4_a3(&w->transforms[1].r[3].f, &w->poses[1].position.v);
         func_01B02E40(-1, 1);
         func_01B02DA0(-1, 0);
         func_01B02D18(-1, 0);
         w->heading = v1.y;
-        copy_vec4_a3(&w->v980.v, &w->v920.v);
+        copy_vec4_a3(&w->emissionPosition.v, &w->poses[0].position.v);
         v2.x = 0.0f;
         v2.y = 0.0f;
         v2.z = 15.0f;
-        func_01B05830(pv1, &w->v980.v, &v2);
-        copy_vec4_a3(&w->v990.v, &w->v920.v);
+        func_01B05830(pv1, &w->emissionPosition.v, &v2);
+        copy_vec4_a3(&w->restorePosition.v, &w->poses[0].position.v);
         v2.x = 0.0f;
         v2.y = 0.0f;
         v2.z = 24.0f;
-        func_01B05830(pv1, &w->v990.v, &v2);
+        func_01B05830(pv1, &w->restorePosition.v, &v2);
     }
     w->finished = 0;
     D_01B090FC = 1;

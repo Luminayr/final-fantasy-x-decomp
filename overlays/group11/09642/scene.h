@@ -2,13 +2,15 @@
 #define FFX_SCENE_09642_H
 
 #include "blur_track.h"
+#include "mesh_pose.h"
 #include "p8_effects.h"
 #include "particle_emit_types.h"
 
 typedef struct {
     P8PObj objects[7];
     P8Mtx transforms[3];
-    P8Vec v910, v920, v930, v940, v950, v960, v970, v980, v990;
+    MeshPose poses[3];
+    P8Vec origin, emissionPosition, restorePosition;
     ColorTrack flash;         /* 0x9A0 */
     u8 padA40[0xA0];
     BlurTrack blur;

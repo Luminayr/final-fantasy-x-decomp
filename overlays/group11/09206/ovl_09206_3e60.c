@@ -19,7 +19,7 @@ void func_01B03E60(void) {
     ParticleShake *p2;
 
     func_01B07E80(&D_01B0C700, obj, 3, 0, 0, 0, 0.12f);
-    copy_vec(obj->trans.f, s->v9E0.f);
+    copy_vec(obj->trans.f, s->emissionPosition.f);
     *(obj->rot.f + 1) = s->heading;
     obj->trans.v.y -= 1.0f;
 

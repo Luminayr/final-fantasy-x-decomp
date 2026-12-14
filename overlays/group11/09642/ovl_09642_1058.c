@@ -31,10 +31,10 @@ void func_01B01058(P8Task *a0)
     r = func_01B07FA8(D_01B09028);
     func_01B07FA8(D_01B09088);
     if (r == 0) {
-        copy_vec4_a3(w->transforms[0].r[3].f, w->v920.f);
-        copy_vec4_a3(w->transforms[1].r[3].f, w->v940.f);
+        copy_vec4_a3(w->transforms[0].r[3].f, w->poses[0].position.f);
+        copy_vec4_a3(w->transforms[1].r[3].f, w->poses[1].position.f);
         {
-            void *src = w->v960.f;
+            void *src = w->poses[2].position.f;
             /* DEBT(REG): Use v0 for the translation destination. */
             register void *dst __asm__("$2");
             /* DEBT(ORDER): Materialize the source before the destination. */

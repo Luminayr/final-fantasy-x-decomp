@@ -42,35 +42,35 @@ void func_01B03928(void)
     MeshEffect09206 *s = D_01B0C888;
 
     func_01B05560(0, &v0, 0);
-    copy_vec(&s->v9D0, &v0);
+    copy_vec(&s->origin, &v0);
     v1.x = 0.0f;
     v1.y = func_01B05438(0);
     v1.z = 0.0f;
     v1.w = 0.0f;
-    copy_vec(&s->v950, &v1);
-    copy_vec(&s->v960, &v0);
+    copy_vec(&s->poses[0].rotation, &v1);
+    copy_vec(&s->poses[0].position, &v0);
     func_01B067D0(0, s->transforms[0].r);
     func_01B06D50(0, s->transforms[0].r, &v1);
-    copy_vec(&s->transforms[0].r[3].f, &s->v960);
-    copy_vec(&s->v970, &v1);
-    copy_vec(&s->v980, &v0);
+    copy_vec(&s->transforms[0].r[3].f, &s->poses[0].position);
+    copy_vec(&s->poses[1].rotation, &v1);
+    copy_vec(&s->poses[1].position, &v0);
     func_01B067D0(-1, s->transforms[1].r);
     func_01B06D50(-1, s->transforms[1].r, &v1);
-    copy_vec(&s->transforms[1].r[3].f, &s->v980);
+    copy_vec(&s->transforms[1].r[3].f, &s->poses[1].position);
     func_01B062C8(-1, 1);
     func_01B06228(-1, 0);
     func_01B061A0(-1, 0);
     s->heading = v1.y;
-    copy_vec(&s->v9E0, &s->v960);
+    copy_vec(&s->emissionPosition, &s->poses[0].position);
     v2.x = 0.0f;
     v2.y = 0.0f;
     v2.z = 15.0f;
-    func_01B08CB8(&v1, &s->v9E0, &v2);
-    copy_vec(&s->v9F0, &s->v960);
+    func_01B08CB8(&v1, &s->emissionPosition, &v2);
+    copy_vec(&s->restorePosition, &s->poses[0].position);
     v2.x = 0.0f;
     v2.y = 0.0f;
     v2.z = 24.0f;
-    func_01B08CB8(&v1, &s->v9F0, &v2);
+    func_01B08CB8(&v1, &s->restorePosition, &v2);
     func_01B012B0();
     {
         /* DEBT(REG): Keep the first motion address in a0 during reset. */

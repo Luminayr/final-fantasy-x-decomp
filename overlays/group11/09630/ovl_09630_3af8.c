@@ -15,7 +15,7 @@ void func_01B03AF8(void) {
     ParticleShake *p;
 
     func_01B076C8(&D_01B0BF48, s1, 3, 0, 0, 0, 0.12f);
-    MMI_COPY_LQ_A3(s1->trans.f, s0->v980.f);
+    MMI_COPY_LQ_A3(s1->trans.f, s0->emissionPosition.f);
     MMI_COPY_SQ_A3(s1->trans.f);
     *(s1->rot.f + 1) = s0->heading;
     *(s1->trans.f + 1) -= 1.0f;

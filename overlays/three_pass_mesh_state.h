@@ -2,9 +2,15 @@
 #define FFX_THREE_PASS_MESH_STATE_H
 
 #include "blur_track.h"
+#include "mesh_pose.h"
 #include "p8_effects.h"
 #include "particle_emit_types.h"
 #include "particle_shake.h"
+
+typedef struct {
+    int finalWeight, overlayWeight;
+    int stage, remaining;
+} MeshBlend;
 
 typedef float MeshPassVector[4] __attribute__((aligned(16)));
 
@@ -25,8 +31,8 @@ typedef struct {
 typedef struct {
     P8PObj objects[7];
     P8Mtx transforms[4];       /* 0x850, translation in row 3 */
-    P8Vec v950, v960, v970, v980;
-    P8Vec v990, v9A0, v9B0, v9C0, v9D0, v9E0, v9F0;
+    MeshPose poses[4];
+    P8Vec origin, emissionPosition, restorePosition;
     ThreePassMeshState mesh;   /* 0xA00 */
     ColorTrack flash;
     u8 pad82F0[0xA0];
@@ -41,14 +47,15 @@ typedef struct {
     P8Task *meshTask, *drawTask;
     float heading;
     u8 pad860C[8];
-    int w8614, w8618, stage, remaining;
-    int emissionFrames, w8628, finished;
+    MeshBlend blend;
+    int emissionFrames, restorePose, finished;
 } MeshEffect09206;
 
 typedef struct {
     P8PObj objects[7];
     P8Mtx transforms[3];
-    P8Vec v910, v920, v930, v940, v950, v960, v970, v980, v990;
+    MeshPose poses[3];
+    P8Vec origin, emissionPosition, restorePosition;
     ThreePassMeshState mesh;    /* 0x9A0 */
     ColorTrack flash;
     u8 pad8290[0xA0];
@@ -63,8 +70,8 @@ typedef struct {
     P8Task *meshTask, *drawTask;
     float heading;
     u8 pad85CC[8];
-    int w85D4, w85D8, stage, remaining;
-    int emissionFrames, w85E8, finished;
+    MeshBlend blend;
+    int emissionFrames, restorePose, finished;
 } MeshEffect09630;
 
 #endif

@@ -26,13 +26,13 @@ void func_01B04640(void) {
 
     s2 = &s3->objects[4];
     func_01B076C8(&D_01B0BF48, s2, 0, 0, 0, 0, 0.0007f);
-    copy_vec(s2->trans.f, s3->v980.f);
+    copy_vec(s2->trans.f, s3->emissionPosition.f);
     *(s2->rot.f + 1) = s3->heading;
     *(s2->trans.f + 1) -= 15.0f;
 
     s2 = &s3->objects[5];
     func_01B076C8(&D_01B0BF48, s2, 0, 0, 0, 0, 0.000525f);
-    copy_vec(s2->trans.f, s3->v980.f);
+    copy_vec(s2->trans.f, s3->emissionPosition.f);
     ang1 = s3->heading + 0.7853982f;
     if (ang1 > 3.1415927f) {
         ang1 -= 6.2831855f;
@@ -46,7 +46,7 @@ void func_01B04640(void) {
 
     s2++;
     func_01B076C8(&D_01B0BF48, s2, 0, 0, 0, 0, 0.00035f);
-    MMI_COPY_LQ_A3(s2->trans.f, s3->v980.f);
+    MMI_COPY_LQ_A3(s2->trans.f, s3->emissionPosition.f);
     MMI_COPY_SQ_A3(s2->trans.f);
     ang2 = s3->heading + -0.7853982f;
     if (ang2 > 3.1415927f) {
@@ -59,19 +59,19 @@ void func_01B04640(void) {
     *(s2->trans.f + 1) -= 15.0f;
     *(s2->offset.f) = -15.0f;
 
-    if (s3->w85E8 == 1) {
-        func_01B06598(-1, s3->transforms[0].r, s3->v910.f);
-        MMI_COPY_LQ_A3(s3->v920.f, s3->v990.f);
-        MMI_COPY_SQ_A3(s3->v920.f);
+    if (s3->restorePose == 1) {
+        func_01B06598(-1, s3->transforms[0].r, s3->poses[0].rotation.f);
+        MMI_COPY_LQ_A3(s3->poses[0].position.f, s3->restorePosition.f);
+        MMI_COPY_SQ_A3(s3->poses[0].position.f);
     }
 
     func_01B06018(2, s3->transforms[2].r);
-    MMI_COPY_LQ_A3(s3->v950.f, s3->v910.f);
-    MMI_COPY_SQ_A3(s3->v950.f);
-    MMI_COPY_LQ_A3(s3->v960.f, s3->v920.f);
-    MMI_COPY_SQ_A3(s3->v960.f);
-    func_01B06598(2, s3->transforms[2].r, s3->v950.f);
-    MMI_COPY_LQ_A3(s3->transforms[2].r[3].f, s3->v960.f);
+    MMI_COPY_LQ_A3(s3->poses[2].rotation.f, s3->poses[0].rotation.f);
+    MMI_COPY_SQ_A3(s3->poses[2].rotation.f);
+    MMI_COPY_LQ_A3(s3->poses[2].position.f, s3->poses[0].position.f);
+    MMI_COPY_SQ_A3(s3->poses[2].position.f);
+    func_01B06598(2, s3->transforms[2].r, s3->poses[2].rotation.f);
+    MMI_COPY_LQ_A3(s3->transforms[2].r[3].f, s3->poses[2].position.f);
     MMI_COPY_SQ_A3(s3->transforms[2].r[3].f);
     func_01B05E98(2, 1);
 

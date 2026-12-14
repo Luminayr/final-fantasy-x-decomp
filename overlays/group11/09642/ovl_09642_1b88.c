@@ -22,7 +22,7 @@ void func_01B01B88(void)
     float *py;
     float a;
 
-    py = &w->v910.v.y;
+    py = &w->poses[0].rotation.v.y;
     a = *py + 0.785398185f;
     if (a > 3.14159274f) {
         a -= 6.28318548f;
@@ -39,10 +39,10 @@ void func_01B01B88(void)
     v1.y = 0.0f;
     v1.z = 15.0f;
     v1.w = 1.0f;
-    func_01B05830(&v0, &w->v920.v, &v1);
-    func_01B038C8(0, w->transforms[0].r, &w->v910.v);
-    copy_vec4_a3(&w->v950.v, &w->v910.v);
-    copy_vec4_a3(&w->v960.v, &w->v920.v);
-    func_01B038C8(1, w->transforms[2].r, &w->v950.v);
+    func_01B05830(&v0, &w->poses[0].position.v, &v1);
+    func_01B038C8(0, w->transforms[0].r, &w->poses[0].rotation.v);
+    copy_vec4_a3(&w->poses[2].rotation.v, &w->poses[0].rotation.v);
+    copy_vec4_a3(&w->poses[2].position.v, &w->poses[0].position.v);
+    func_01B038C8(1, w->transforms[2].r, &w->poses[2].rotation.v);
     func_01B08368(&w->fades[1], 0x1E, 0x55, 0.5f, 1.0f);
 }

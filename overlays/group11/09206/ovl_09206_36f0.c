@@ -31,10 +31,10 @@ void func_01B036F0(P8Task *a0)
     s0 = func_01B0B430(D_01B0C748);
     func_01B0B430(D_01B0C7A8);
     if (s0 == 0) {
-        copy_vec(s1->transforms[0].r[3].f, s1->v960.f);
-        copy_vec(s1->transforms[1].r[3].f, s1->v980.f);
-        copy_vec(s1->transforms[2].r[3].f, s1->v9A0.f);
-        copy_vec(s1->transforms[3].r[3].f, s1->v9C0.f);
+        copy_vec(s1->transforms[0].r[3].f, s1->poses[0].position.f);
+        copy_vec(s1->transforms[1].r[3].f, s1->poses[1].position.f);
+        copy_vec(s1->transforms[2].r[3].f, s1->poses[2].position.f);
+        copy_vec(s1->transforms[3].r[3].f, s1->poses[3].position.f);
         func_01B07000(D_01B0C808);
         func_01B07000(D_01B0C828);
         func_01B07000(D_01B0C848);

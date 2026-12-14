@@ -1,24 +1,13 @@
 #include "common.h"
 
-typedef struct {
-    u8 pad00[0x85EC];
-    int w85EC;
-} Work9630;
-
-extern int D_01B0BF40;
-extern u8 D_01B0BF48[];
-extern int D_01B0BF8C;
-extern Work9630 *D_01B0C0B0;
 extern int D_01B0C0B8;
 extern int D_01B0C0BC;
 
 extern void func_0010D380(int, int, int);
 extern int func_0010D3A8(int, int, int);
-extern void func_001CDDD8(int);
 struct Chr;
 extern void func_002A7308(void *buffer, struct Chr *chr, s32 mode, s32 work);
 extern int func_01B04BF0(int);
-extern int func_01B077A8(void *, int);
 
 void func_01B03628(void)
 {

@@ -27,11 +27,11 @@ void func_01B034A0(void *s2) {
     s0 = func_01B0AC78(D_01B0BF90);
     func_01B0AC78(D_01B0BFF0);
     if (s0 == 0) {
-        MMI_COPY_LQ_A3(s1->transforms[0].r[3].f, s1->v920.f);
+        MMI_COPY_LQ_A3(s1->transforms[0].r[3].f, s1->poses[0].position.f);
         MMI_COPY_SQ_A3(s1->transforms[0].r[3].f);
-        MMI_COPY_LQ_A3(s1->transforms[1].r[3].f, s1->v940.f);
+        MMI_COPY_LQ_A3(s1->transforms[1].r[3].f, s1->poses[1].position.f);
         MMI_COPY_SQ_A3(s1->transforms[1].r[3].f);
-        MMI_COPY_LQ_A3(s1->transforms[2].r[3].f, s1->v960.f);
+        MMI_COPY_LQ_A3(s1->transforms[2].r[3].f, s1->poses[2].position.f);
         MMI_COPY_SQ_A3(s1->transforms[2].r[3].f);
         func_01B06848(D_01B0C050);
         func_01B06848(D_01B0C070);

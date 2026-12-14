@@ -30,7 +30,7 @@ void func_01B01970(void)
     v1.y = 0.0f;
     v1.z = 0.0f;
     v1.w = 1.0f;
-    func_01B05830(&v0, &w->v960.v, &v1);
+    func_01B05830(&v0, &w->poses[2].position.v, &v1);
 
     if (w->emissionFrames > 0) {
         ShapeAnimation **ptr;

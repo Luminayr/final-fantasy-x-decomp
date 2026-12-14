@@ -28,13 +28,13 @@ void ovl_09206_49a8(void) {
     float a, b;
 
     fn_01b07e80(&D_01B0C700, s2, 0, 0, 0, 0, 0.0007f);
-    copy_vec(s2->trans.f, s3->v9E0.f);
+    copy_vec(s2->trans.f, s3->emissionPosition.f);
     *(s2->rot.f + 1) = s3->heading;
     *(s2->trans.f + 1) -= 15.0f;
 
     s2 = &s3->objects[5];
     fn_01b07e80(&D_01B0C700, s2, 0, 0, 0, 0, 0.000525f);
-    copy_vec(s2->trans.f, s3->v9E0.f);
+    copy_vec(s2->trans.f, s3->emissionPosition.f);
     a = s3->heading + 0.785398185f;
     if (a > 3.14159274f) {
         a -= 6.28318548f;
@@ -48,7 +48,7 @@ void ovl_09206_49a8(void) {
 
     s2++;
     fn_01b07e80(&D_01B0C700, s2, 0, 0, 0, 0, 0.00035f);
-    copy_vec(s2->trans.f, s3->v9E0.f);
+    copy_vec(s2->trans.f, s3->emissionPosition.f);
     b = s3->heading + -0.785398185f;
     if (b > 3.14159274f) {
         b -= 6.28318548f;
@@ -60,16 +60,16 @@ void ovl_09206_49a8(void) {
     *(s2->trans.f + 1) -= 15.0f;
     *(s2->offset.f) = -15.0f;
 
-    if (s3->w8628 == 1) {
-        fn_01b06d50(-1, s3->transforms[1].r, s3->v970.f);
-        copy_vec_m(s3->v980.f, s3->v9F0.f);
+    if (s3->restorePose == 1) {
+        fn_01b06d50(-1, s3->transforms[1].r, s3->poses[1].rotation.f);
+        copy_vec_m(s3->poses[1].position.f, s3->restorePosition.f);
     }
 
     fn_01b067d0(2, s3->transforms[3].r);
-    copy_vec(s3->v9B0.f, s3->v970.f);
-    copy_vec(s3->v9C0.f, s3->v980.f);
-    fn_01b06d50(2, s3->transforms[3].r, s3->v9B0.f);
-    copy_vec(s3->transforms[3].r[3].f, s3->v9C0.f);
+    copy_vec(s3->poses[3].rotation.f, s3->poses[1].rotation.f);
+    copy_vec(s3->poses[3].position.f, s3->poses[1].position.f);
+    fn_01b06d50(2, s3->transforms[3].r, s3->poses[3].rotation.f);
+    copy_vec(s3->transforms[3].r[3].f, s3->poses[3].position.f);
     fn_01b06650(2, 1);
 
     {

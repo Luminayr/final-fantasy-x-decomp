@@ -11,10 +11,10 @@ void func_01B04088(void)
     MeshEffect09630 *s0 = D_01B0C0B0;
     P8Task *h;
 
-    s0->w85D4 = 0;
-    s0->w85D8 = 0;
-    s0->stage = 0;
-    s0->remaining = 0xA0;
+    s0->blend.finalWeight = 0;
+    s0->blend.overlayWeight = 0;
+    s0->blend.stage = 0;
+    s0->blend.remaining = 0xA0;
     func_01B05E98(-1, 1);
     func_01B05E98(1, 1);
     s0->mesh.rotation.vectors.overlay[1] = 0;

@@ -36,9 +36,9 @@ void func_01B046E8(void)
     P8Task *t;
 
     func_01B082F0(&D_01B0C700, &s1->objects[3]);
-    s3 = s1->v970.f;
+    s3 = s1->poses[1].rotation.f;
     copy_vec(s1->mesh.modelRotation, s3);
-    s2 = s1->v980.f;
+    s2 = s1->poses[1].position.f;
     copy_vec(s1->mesh.modelPosition, s2);
     v0[0] = 0.0f;
     v0[1] = -16.0f;
@@ -56,15 +56,15 @@ void func_01B046E8(void)
         v1[1] = wrap_val(v1[1] - 1.0995574f);
         func_01B06D50(-1, s1->transforms[1].r, v1);
         func_01B06D50(1, s1->transforms[2].r, v1);
-        v1[1] = wrap_val(s1->v970.v.y - 1.5707964f);
+        v1[1] = wrap_val(s1->poses[1].rotation.v.y - 1.5707964f);
         v0[0] = 0.0f;
         v0[1] = 0.6f;
         v0[2] = 1.5f;
         func_01B08CB8(v1, s2, v0);
-        copy_vec(s1->v9A0.f, s2);
-        s1->w8628 = 1;
+        copy_vec(s1->poses[2].position.f, s2);
+        s1->restorePose = 1;
     } else {
-        s1->w8628 = 0;
+        s1->restorePose = 0;
     }
     t = func_01B07B20(func_01B04568);
     func_01B07CE8(t);

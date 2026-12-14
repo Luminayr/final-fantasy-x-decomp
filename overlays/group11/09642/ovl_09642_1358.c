@@ -30,5 +30,5 @@ void func_01B01358(void)
     o->f146 = 1;
     func_002DD128(o);
     func_002DD318(o, o, w->heading);
-    copy_vec4_a3(o->v30, w->v920.f);
+    copy_vec4_a3(o->v30, w->poses[0].position.f);
 }
