@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/oef2.h"
 
 typedef struct {
     u8 pad00[0x14];
@@ -26,7 +27,6 @@ extern float D_01B00F70[4];
 extern void op_oef2_set2(char *);
 extern int func_002D02E8(void *, u16, u16, int);
 extern int op_oef2_sound_cue_multi(void *, u16, u16, int);
-extern void *op_oef2_a_get(void *, int, int);
 extern void _pppInitData(void *, void *);
 extern void pppInitEnv(void *, void *, void *, int);
 extern int Ch_DataRead(int);

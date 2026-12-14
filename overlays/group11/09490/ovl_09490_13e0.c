@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/oef2.h"
 
 typedef struct {
     float unk00;
@@ -24,9 +25,8 @@ typedef struct {
 
 extern u32 D_00307F2C;
 extern u8 D_01B0B2D0[];
-extern u8 D_01B10AB0[];
+extern Oef2Hdr D_01B10AB0;
 
-extern void *op_oef2_a_get(void *, s32, s32);
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
 extern void **func_01B07948(void *, s32);
@@ -42,7 +42,7 @@ void func_01B013E0(float *pos) {
         return;
     }
 
-    tex = op_oef2_a_get(D_01B10AB0, 9, 0);
+    tex = op_oef2_a_get(&D_01B10AB0, 9, 0);
     func_01B08760(p->unk30, tex);
     p->unk00 = pos[0] + func_002B3DB0(2.0f);
     p->unk04 = pos[1];

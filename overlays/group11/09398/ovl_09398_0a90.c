@@ -1,3 +1,4 @@
+#include "ffx/oef2.h"
 #include "p8_effects.h"
 #include "vu0.h"
 
@@ -6,11 +7,6 @@
 typedef struct {
     float x, y, z, w;
 } __attribute__((aligned(16))) Vec4;
-
-typedef struct {
-    u8 pad00[0x2C];
-    void *w2C;
-} OvlMgr;
 
 typedef struct {
     u8 pad00[0x14];
@@ -42,15 +38,14 @@ extern P8SoundFollower D_01B06420;
 extern s32 D_01B06480;
 extern s32 D_01B06484;
 extern u8 *D_01B06488;
-extern OvlMgr D_01B06490;
+extern P8PppMgr D_01B06490;
 extern ObjEff D_01B06600;
 extern ObjEff D_01B06730;
 extern u8 *D_01B06860;
 extern u8 *D_01B06864;
-extern u8 D_01B0BF40[];
+extern Oef2Hdr D_01B0BF40;
 extern u8 D_01BA7F40[];
 
-extern void *op_oef2_a_get(void *, int, int);
 
 extern void func_01B015A8(int, Vec4 *, int);
 extern void func_01B01780(int, Vec4 *);
@@ -58,8 +53,8 @@ extern void func_01B02F90(int, void *, void *);
 extern void func_01B03650(void *, void *, void *);
 extern P8Task *func_01B03B68(P8TaskFn);
 extern void func_01B03D30(P8Task *);
-extern void func_01B03DF0(OvlMgr *, void *, void *, int);
-extern void func_01B03EC8(OvlMgr *, ObjEff *, int, float, int, int, void *);
+extern void func_01B03DF0(P8PppMgr *, void *, void *, int);
+extern void func_01B03EC8(P8PppMgr *, ObjEff *, int, float, int, int, void *);
 extern void func_01B04BF8(Vec4 *, Vec4 *, Vec4 *);
 extern float func_01B04DA0(Vec4 *, Vec4 *);
 extern void func_01B05900(Obj6360 *, int, Vec4 *, float, float, float, int);
@@ -72,7 +67,7 @@ int ovl_09398_0a90(void)
     Vec4 v1;
     Vec4 v2;
     u8 *heap = D_01BA7F40;
-    OvlMgr *mgr;
+    P8PppMgr *mgr;
     Obj6360 *o6360;
     ObjEff *eff;
     P8Task *t;
@@ -84,7 +79,7 @@ int ovl_09398_0a90(void)
     D_01B06488 = heap + 0x140000;
     D_01B06860 = heap;
     mgr = &D_01B06490;
-    mgr->w2C = op_oef2_a_get(D_01B0BF40, 8, 0);
+    mgr->cfg = op_oef2_a_get(&D_01B0BF40, 8, 0);
     func_01B03DF0(mgr, D_01B00040, D_01B06860, 0x40000);
     func_01B015A8(-1, &v0, 0);
     func_01B01780(-1, &v1);
@@ -116,7 +111,7 @@ int ovl_09398_0a90(void)
     }
     eff->fC4 = ang;
     q = heap + 0x170000;
-    func_01B03650(q, D_01B0BF40, D_01B005F8);
+    func_01B03650(q, &D_01B0BF40, D_01B005F8);
     eff->p110 = q;
     eff = &D_01B06600;
     func_01B03EC8(mgr, eff, 1, 0.15f, D_01B06480 + 4, 0, 0);
@@ -130,7 +125,7 @@ int ovl_09398_0a90(void)
         f1 -= 0.5f;
         eff->vD0.y = f1;
         eff->fC4 = v2.y;
-        func_01B061C0(o6420, D_01B0BF40, D_01B005E0, 1);
+        func_01B061C0(o6420, &D_01B0BF40, D_01B005E0, 1);
         o6420->target = -1;
     }
     func_01B02F90(-1, D_01B06338, D_01B00610);

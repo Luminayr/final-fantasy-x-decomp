@@ -1,3 +1,4 @@
+#include "ffx/oef2.h"
 #include "particle_runtime.h"
 
 extern u8 D_01B93DE0[];
@@ -26,7 +27,6 @@ extern int D_01B008BC;
 extern void op_oef2_set2(char *);
 extern int func_002D02E8(void *, u16, u16, int);
 extern int op_oef2_sound_cue_multi(void *, u16, u16, int);
-extern void *op_oef2_a_get(void *, int, int);
 extern int MsGetEff2Chr(int);
 extern void *MsGetChrHandle(int);
 extern u8 *MsGetTargetList(int, int *);
@@ -60,7 +60,7 @@ int func_01B011A8(int a0)
     op_oef2_sound_cue_multi(D_01B00754, 0, 1000, 0x2000);
     load_se(&D_01B00758, D_01B00754, 0);
     load_se(&D_01B0075C, D_01B00754, 1);
-    D_01B00760 = op_oef2_a_get(D_01B00754, 8, 0);
+    D_01B00760 = op_oef2_a_get((Oef2Hdr *)D_01B00754, 8, 0);
     _pppInitData(D_01B00760, D_01B00040);
     pppInitEnv(&D_01B00768, D_01B00760, D_01B00748, 0x80000);
     BindParticleResources(&D_01B00768, D_01B00760);

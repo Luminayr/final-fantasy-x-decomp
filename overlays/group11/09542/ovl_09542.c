@@ -4,6 +4,7 @@
  * Particle scene shell ("tt_scene"): ppp part start/run/free, a small timed-callback ring
  * (24-byte entries, 8-byte slots) and debug-print stubs.
  */
+#include "ffx/oef2.h"
 #include "timed_effect.h"
 #include "particle_runtime.h"
 extern char D_01B016F0[];
@@ -15,7 +16,7 @@ extern int D_01B00668;
 extern u8 *D_01B0066C;
 extern u8 *D_01B00670;
 extern int D_01B00674;
-extern int *D_01B00678;
+extern Oef2Hdr *D_01B00678;
 extern HeapCfg *D_01B0067C;
 extern HeapMgr D_01B00680;
 extern char D_01B016C0[];
@@ -48,7 +49,6 @@ extern int D_006A3BCC;
 
 void op_oef2_set2(void *tbl);
 int func_002D02E8(void *a, unsigned short b, unsigned short c, int d);
-int *op_oef2_a_get(void *tbl, int a, int b);
 void func_002DCE38(void *a, void *b, void *c);
 int func_0029B830(int a);
 void MsEffectReady(int id, int flag);
@@ -151,10 +151,10 @@ int func_01B00C18(int a)
     D_01B0066C = base;
     D_01B00670 = base + 0x80000;
     D_01B00674 = a;
-    D_01B00678 = (int *)D_01B017A0;
+    D_01B00678 = (Oef2Hdr *)D_01B017A0;
     op_oef2_set2(D_01B00678);
     func_002D02E8(D_01B00678, 0, 1000, 0x2000);
-    D_01B0067C = (HeapCfg *)op_oef2_a_get(D_01B00678, 8, 0);
+    D_01B0067C = op_oef2_a_get(D_01B00678, 8, 0);
     _pppInitData(D_01B0067C, D_01B00040);
     pppInitEnv(&D_01B00680, D_01B0067C, D_01B0066C, 0x80000);
     c = D_01B0067C;

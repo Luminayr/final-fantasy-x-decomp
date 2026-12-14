@@ -1,3 +1,4 @@
+#include "ffx/oef2.h"
 #include "../../dual_texture_mesh.h"
 
 typedef float Vec4[4] __attribute__((aligned(16)));
@@ -29,11 +30,10 @@ typedef struct {
 
 extern Ovl09517Work *D_01B087B0;
 extern MdcHdr *D_01B087B4;
-extern u8 D_01B0DF20[];
+extern Oef2Hdr D_01B0DF20;
 
 void func_01B04A30(void);
 s32 func_002EFD78(void);
-unsigned long *op_oef2_a_get(void *, s32, s32);
 void *func_01B02238(s32);
 void func_01B02940(s32, Mat4);
 void func_002DD128(Mat4);
@@ -154,8 +154,8 @@ void ovl_09517_01b01920(void) {
     col2.rgba[2] = b + 128;
     col2.rgba[3] = a;
 
-    t1 = *op_oef2_a_get(D_01B0DF20, 2, 2);
-    t2 = *op_oef2_a_get(D_01B0DF20, 2, 10);
+    t1 = *(unsigned long *)op_oef2_a_get(&D_01B0DF20, 2, 2);
+    t2 = *(unsigned long *)op_oef2_a_get(&D_01B0DF20, 2, 10);
     s3 = func_01B02238(-1);
     func_01B02940(-1, m10);
     func_002DD128(m50);

@@ -1,8 +1,8 @@
 #include "common.h"
+#include "ffx/oef2.h"
 
 extern u8 *D_01B0C0B0;
-extern u8 D_01B11810[];
-extern void *op_oef2_a_get(void *, int, int);
+extern Oef2Hdr D_01B11810;
 extern void func_01B010D0(void *, void *);
 
 void func_01B01060(void)
@@ -11,7 +11,7 @@ void func_01B01060(void)
     int i;
 
     for (i = 0; i < 20; i++) {
-        func_01B010D0(op_oef2_a_get(D_01B11810, 4, i), s0);
+        func_01B010D0(op_oef2_a_get(&D_01B11810, 4, i), s0);
         s0 += 0x600;
     }
 }

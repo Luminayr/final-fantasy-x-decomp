@@ -1,4 +1,5 @@
 typedef struct { void * v; } ASlot;
+#include "ffx/oef2.h"
 #include "particle_runtime.h"
 
 extern u8 D_01B8BE20[], D_01B06B70[];
@@ -19,7 +20,6 @@ extern u8 D_01B00C48[], D_01B00660[];
 extern void op_oef2_set2(char *);
 extern int func_002D02E8(void *, u16, u16, int);
 extern int op_oef2_sound_cue_multi(void *, u16, u16, int);
-extern void *op_oef2_a_get(void *, int, int);
 extern int func_001134A8(int);
 extern void func_00105018(int, int);
 extern int MsGetEff2Chr(int);

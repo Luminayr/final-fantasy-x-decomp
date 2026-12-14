@@ -2,13 +2,14 @@
  * .text 0x01B008A0..0x01B00BB4.
  * Shared vector/matrix, particle scene, and timed callback helpers.
  */
+#include "ffx/oef2.h"
 #include "timed_effect.h"
 #include "particle_runtime.h"
 
 extern u8 *D_01B005BC;
 extern u8 *D_01B005C0;
 extern int D_01B005C4;
-extern int *D_01B005C8;
+extern Oef2Hdr *D_01B005C8;
 extern HeapCfg *D_01B005CC;
 extern HeapMgr D_01B005D0;
 extern char D_01B01548[];
@@ -32,7 +33,6 @@ extern u8 D_006A3AB0[];
 
 void op_oef2_set2(void *tbl);
 int func_002D02E8(void *a, unsigned short b, unsigned short c, int d);
-int *op_oef2_a_get(void *tbl, int a, int b);
 void func_002DCE38(void *a, void *b, void *c);
 
 int func_01B011C0(char *fmt, ...);
@@ -91,10 +91,10 @@ int func_01B00A80(int a)
     D_01B005BC = base;
     D_01B005C0 = base + 0x80000;
     D_01B005C4 = a;
-    D_01B005C8 = (int *)D_01B01600;
+    D_01B005C8 = (Oef2Hdr *)D_01B01600;
     op_oef2_set2(D_01B005C8);
     func_002D02E8(D_01B005C8, 0, 1000, 0x2000);
-    D_01B005CC = (HeapCfg *)op_oef2_a_get(D_01B005C8, 8, 0);
+    D_01B005CC = op_oef2_a_get(D_01B005C8, 8, 0);
     _pppInitData(D_01B005CC, D_01B00040);
     pppInitEnv(&D_01B005D0, D_01B005CC, D_01B005BC, 0x80000);
     c = D_01B005CC;

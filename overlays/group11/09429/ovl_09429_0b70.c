@@ -1,4 +1,6 @@
 #include "common.h"
+#include "ffx/oef2.h"
+#include "p8_types.h"
 #include "vu0.h"
 
 static inline void copy_vec(void *dst, void *src)
@@ -73,8 +75,8 @@ extern u8 g_heap_base[];
 extern u8 *g_ptr_6920;
 extern u8 *g_ptr_6924;
 extern u8 *g_ptr_68dc;
-extern u8 g_mgr_68e0[];
-extern u8 g_res_data[];
+extern P8PppMgr g_mgr_68e0;
+extern Oef2Hdr g_res_data;
 extern u8 g_hdr_40[];
 extern struct { int w00; int w04; } g_738;
 extern int g_tbl_0688[];
@@ -94,7 +96,6 @@ extern u8 fn_1400[];
 extern u8 fn_4730[];
 extern u8 fn_4740[];
 
-extern void *op_oef2_a_get(void *, int, int);
 extern void fn_4098(void *, void *, void *, int);
 extern void fn_1728(int);
 extern void fn_4170(void *, void *, int, float, int, int, void *);
@@ -133,12 +134,12 @@ int ovl_09429_0b70(void)
     g_ptr_6924 = heap + 0x40000;
     g_ptr_68dc = heap + 0x140000;
     {
-        u8 *mgr = g_mgr_68e0;
+        P8PppMgr *mgr = &g_mgr_68e0;
         int k0 = 0;
         register int k1 __asm__("$20") = 1;
         OvlObj *o1;
 
-        *(void **)(mgr + 0x2C) = op_oef2_a_get(g_res_data, 8, 0);
+        mgr->cfg = op_oef2_a_get(&g_res_data, 8, 0);
         fn_4098(mgr, g_hdr_40, g_ptr_6920, 0x40000);
         fn_1728(-1);
 
@@ -174,7 +175,7 @@ int ovl_09429_0b70(void)
             void *cb;
             t += func_002EFD78() % 8 + 13;
             cb = (j == 2) ? fn_4730 : fn_4740;
-            fn_4170(g_mgr_68e0, obj, 0, 0.2f, t, 0, cb);
+            fn_4170(&g_mgr_68e0, obj, 0, 0.2f, t, 0, cb);
             obj->fC0 = func_002B3DB0(0.17453293f);
             obj->fC4 = func_002B3DB0(6.2831855f);
             obj->fC8 = func_002B3DB0(0.17453293f);
@@ -200,7 +201,7 @@ int ovl_09429_0b70(void)
             if (n == 0) {
                 break;
             }
-            fn_5538(n->sub10, *fn_4700(g_mgr_68e0, 3));
+            fn_5538(n->sub10, *fn_4700(&g_mgr_68e0, 3));
             __asm__("" : : "r"(_blk4));
             n->w30 = cm1;
             n->f1C = 0.2f;
@@ -259,9 +260,9 @@ int ovl_09429_0b70(void)
     fn_6020(a1);
 
     p = heap + 0x169520;
-    fn_6738(p, g_res_data, g_0630, 1);
+    fn_6738(p, &g_res_data, g_0630, 1);
     *(int *)(p + 0x54) = -1;
-    fn_6738(p + 0x60, g_res_data, g_0658, 2);
+    fn_6738(p + 0x60, &g_res_data, g_0658, 2);
 
     fn_3238(-1, g_68a8, g_06e0);
     q = fn_3e10(fn_10f0);

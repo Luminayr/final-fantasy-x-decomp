@@ -22,17 +22,17 @@ extern void *D_01D00D90;
 extern float D_01D00DA0[4];
 extern float D_01D00DB0[4];
 extern OefHeapCfg D_01D00DD0;
-extern OefResHeader D_01D089F0;
+extern Oef2Hdr D_01D089F0;
 
-void func_01B00508(OefResHeader *res)
+void func_01B00508(Oef2Hdr *res)
 {
     int i;
 
     op_oef2_set2(res);
-    for (i = 0; i < res->tex_count; i++) {
+    for (i = 0; i < res->cnt[2]; i++) {
         op_oef2_texture_load(op_oef2_a_get(res, 2, i), 1);
     }
-    for (i = 0; i < res->clut_count; i++) {
+    for (i = 0; i < res->cnt[3]; i++) {
         op_oef2_clut_load(op_oef2_a_get(res, 3, i), 1);
     }
     op_oef2_sound_cue_multi(res, 0, 1000, 0x100);

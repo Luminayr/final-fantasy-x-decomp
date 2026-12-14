@@ -2,6 +2,8 @@
  * Load base: 0x01B00000, .text: 0x01B00C10..0x01B00DB4 (3 functions)
  */
 #include "common.h"
+#include "ffx/oef2.h"
+#include "p8_types.h"
 
 typedef struct Cfg09393 {
     int unk00;
@@ -14,15 +16,14 @@ typedef struct Cfg09393 {
 extern u8 D_01B00040[];
 extern u8 D_01B00678[];
 extern Cfg09393 D_01B00740;
-extern u8 D_01B07AE8[];
+extern P8PppMgr D_01B07AE8;
 extern int D_01B07B28;
 extern void *D_01B07B2C;
 extern u8 D_01B07B30[];
 extern void *D_01B07C10;
-extern u8 D_01B0DB50[];
+extern Oef2Hdr D_01B0DB50;
 extern u8 D_01B93700[];
 
-void *op_oef2_a_get(void *res, int type, int idx);
 
 void func_01B00DB8(void *a0);
 void func_01B00EB8(void);
@@ -49,7 +50,7 @@ int func_01B00C40(void)
 {
     Cfg09393 *p = &D_01B00740;
     u8 *buf = D_01B93700;
-    u8 *mgr;
+    P8PppMgr *mgr;
     int i;
     u8 *t;
 
@@ -60,8 +61,8 @@ int func_01B00C40(void)
         p->ids[i + 3] = p->ids[i];
     }
     p->count += 3;
-    mgr = D_01B07AE8;
-    *(void **)(mgr + 0x2C) = op_oef2_a_get(D_01B0DB50, 8, 0);
+    mgr = &D_01B07AE8;
+    mgr->cfg = op_oef2_a_get(&D_01B0DB50, 8, 0);
     func_01B044E8(mgr, D_01B00040, buf, 0x40000);
     func_01B00F20();
     func_01B074A0(D_01B07B30, D_01B00678);

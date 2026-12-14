@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/oef2.h"
 #include "vu0.h"
 
 typedef float Vec4[4] __attribute__((aligned(16)));
@@ -51,14 +52,13 @@ typedef struct {
 } Ovl09315Task;
 
 extern Ovl09315Work *D_01B06318;
-extern u8 D_01B0BCC0[];
+extern Oef2Hdr D_01B0BCC0;
 extern u8 D_01B01090[];
 extern u8 D_01B06320[];
 extern Ovl09315S0 D_01B06490;
 extern u8 D_01B04BD0[];
 extern u8 D_01B004C8[];
 
-void *op_oef2_a_get(void *, s32, s32);
 void func_01B01298(void *, void *);
 void func_01B01250(void *);
 void func_01B01D10(s32, Vec4, s32);
@@ -95,7 +95,7 @@ void ovl_09315_01b00c28(void *arg0) {
     }
 
     w->w1F48--;
-    tex = op_oef2_a_get(D_01B0BCC0, 9, 1);
+    tex = op_oef2_a_get(&D_01B0BCC0, 9, 1);
     e = &w->elems[w->w1F48];
     {
         Ovl09315Sub *sub = &e->sub170;
@@ -196,7 +196,7 @@ void ovl_09315_01b00c28(void *arg0) {
         }
         s0->vD0[1] -= 3.0f;
         s0->fC4 = w->f1F40;
-        func_01B03DB8(b1f00, D_01B0BCC0, D_01B004C8);
+        func_01B03DB8(b1f00, &D_01B0BCC0, D_01B004C8);
         {
             float f05 = 0.5f;
             float f10;

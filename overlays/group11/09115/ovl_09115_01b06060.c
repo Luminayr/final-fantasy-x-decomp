@@ -1,4 +1,5 @@
 /* PAL 0x01B06060 (1880 B): effect script state machine (task->work->state). */
+#include "ffx/oef2.h"
 #include "script.h"
 
 typedef struct {
@@ -111,7 +112,6 @@ extern void func_01B079B0(void *);
 extern void func_0014D3F0(int a, int b, int c);
 extern int func_001CE050(s32, s32);
 extern s32 MsEffectCheckMotion(s32);
-extern void *op_oef2_a_get(void *, s32, s32);
 extern void func_002DD0B0(void *, void *);
 
 void func_01B06060(SceneTask *task)

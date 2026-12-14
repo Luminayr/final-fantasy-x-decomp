@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/oef2.h"
 
 typedef unsigned long u64;
 
@@ -13,10 +14,9 @@ typedef struct {
 
 extern Work2788 *D_01B09E00;
 extern u8 *D_01B09E04;
-extern u8 D_01B0F490[];
+extern Oef2Hdr D_01B0F490;
 extern void func_01B00CB0(void);
 extern s32 func_01B03518(s32);
-extern u64 *op_oef2_a_get(void *, s32, s32);
 extern void func_002DD128(float *);
 extern void func_002DD318(float *, float *, float);
 extern void func_01B03C20(s32, float *);
@@ -50,7 +50,7 @@ void ovl_09397_01b02788(void *a0)
 
     func_01B00CB0();
     id = func_01B03518(-1);
-    tex = *op_oef2_a_get(D_01B0F490, 2, 12);
+    tex = *(u64 *)op_oef2_a_get(&D_01B0F490, 2, 12);
     func_002DD128(m1);
     func_002DD318(m1, m1, 1.5707964f);
     func_01B03C20(-1, m0);

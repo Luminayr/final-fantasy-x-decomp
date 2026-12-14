@@ -1,3 +1,4 @@
+#include "ffx/oef2.h"
 #include "p8_effects.h"
 #include "vu0.h"
 
@@ -6,11 +7,6 @@
 typedef struct {
     float x, y, z, w;
 } __attribute__((aligned(16))) Vec4;
-
-typedef struct {
-    u8 pad00[0x2C];
-    void *w2C;
-} OvlMgr;
 
 typedef struct {
     u8 pad00[0xC4];
@@ -44,14 +40,13 @@ extern u8 D_01B056C8[];
 extern u8 *D_01B056E8;
 extern Work09319 *D_01B056EC;
 extern u8 *D_01B056F0;
-extern OvlMgr D_01B056F8;
+extern P8PppMgr D_01B056F8;
 extern ObjEff D_01B059A0;
 extern u8 *D_01B05C00;
 extern u8 *D_01B05C04;
-extern u8 D_01B0B310[];
+extern Oef2Hdr D_01B0B310;
 extern u8 D_01B93040[];
 
-extern void *op_oef2_a_get(void *, int, int);
 extern void func_002DCE08(Vec4 *, float *, Vec4 *);
 extern void func_002DD128(float *);
 extern void func_002DD318(float *, float *, float);
@@ -63,8 +58,8 @@ extern void func_01B018B0(int, Vec4 *, int);
 extern void func_01B03298(int, void *, void *);
 extern P8Task *func_01B03E70(P8TaskFn);
 extern void func_01B04038(P8Task *);
-extern void func_01B040F8(OvlMgr *, void *, void *, int);
-extern void func_01B041D0(OvlMgr *, ObjEff *, int, float, int, int, void *);
+extern void func_01B040F8(P8PppMgr *, void *, void *, int);
+extern void func_01B041D0(P8PppMgr *, ObjEff *, int, float, int, int, void *);
 extern void func_01B05558(P8SoundFollower *, void *, void *, int);
 
 int ovl_09319_0b50(void)
@@ -72,7 +67,7 @@ int ovl_09319_0b50(void)
     float mat[16];
     Vec4 v40;
     u8 *heap = D_01B93040;
-    OvlMgr *mgr = &D_01B056F8;
+    P8PppMgr *mgr = &D_01B056F8;
     Work09319 *w;
     ObjEff *eff;
     P8Task *t;
@@ -84,7 +79,7 @@ int ovl_09319_0b50(void)
     D_01B056E8 = heap + 0x140000;
     D_01B056F0 = heap + 0x190000;
     D_01B056EC = (Work09319 *)(heap + 0x194000);
-    mgr->w2C = op_oef2_a_get(D_01B0B310, 8, 0);
+    mgr->cfg = op_oef2_a_get(&D_01B0B310, 8, 0);
     func_01B040F8(mgr, D_01B00040, D_01B05C00, 0x40000);
     w = D_01B056EC;
     ang = func_01B01788(-1);
@@ -131,7 +126,7 @@ int ovl_09319_0b50(void)
     func_01B01318();
     {
         P8SoundFollower *sub = &w->subA0;
-        func_01B05558(sub, D_01B0B310, D_01B006A8, 1);
+        func_01B05558(sub, &D_01B0B310, D_01B006A8, 1);
         sub->target = -1;
     }
     func_01B03298(-1, D_01B056C8, D_01B00700);

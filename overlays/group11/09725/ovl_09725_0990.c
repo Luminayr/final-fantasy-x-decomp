@@ -1,3 +1,4 @@
+#include "ffx/oef2.h"
 #include "p8_types.h"
 /* 09725 unique init function (632 B). */
 
@@ -5,9 +6,9 @@ extern u8 g_heap_base[];
 extern u8 *g_ptr_5090;
 extern u8 *g_ptr_63e0;
 extern u8 *g_ptr_63e4;
-extern u8 g_work_5098[];
+extern P8PppMgr g_work_5098;
 extern u8 g_obj_50e0[];
-extern u8 g_res_data[];
+extern Oef2Hdr g_res_data;
 extern u8 g_hdr_40[];
 extern u8 g_tbl_478[];
 extern u8 g_tbl_540[];
@@ -17,7 +18,6 @@ extern u8 fn_ovl_0c90[];
 extern void fn_ovl_0c08(P8Task *);
 extern u8 fn_ovl_3fa8[];
 
-extern void *op_oef2_a_get(void *, int, int);
 extern void fn_ovl_3910(void *, void *, void *, int);
 extern void fn_ovl_24b8(void *);
 extern float fn_ovl_0fa0(int);
@@ -36,7 +36,7 @@ int ovl_09725_0990(void)
 {
     s8 targets[16];
     u8 *s6 = g_heap_base;
-    u8 *fp;
+    P8PppMgr *fp;
     u8 *s1;
     int s3;
     int s2 = 0;
@@ -46,8 +46,8 @@ int ovl_09725_0990(void)
     g_ptr_63e0 = s6;
     g_ptr_63e4 = s6 + 0x40000;
     g_ptr_5090 = s6 + 0x120000;
-    fp = g_work_5098;
-    *(void **)(fp + 0x2C) = op_oef2_a_get(g_res_data, 8, 0);
+    fp = &g_work_5098;
+    fp->cfg = op_oef2_a_get(&g_res_data, 8, 0);
     fn_ovl_3910(fp, g_hdr_40, g_ptr_63e0, 0x40000);
     fn_ovl_24b8(targets);
     s1 = g_obj_50e0;
@@ -66,7 +66,7 @@ int ovl_09725_0990(void)
         *(float *)(s1 + 0xC4) = f20;
         *(int *)(s1 + 0x120) = fn_ovl_0e78(s0);
         buf = s6 + ((s3 << 6) + 0x200000);
-        fn_ovl_3170(buf, g_res_data, g_tbl_540);
+        fn_ovl_3170(buf, &g_res_data, g_tbl_540);
         *(void **)(s1 + 0x110) = buf;
         *(void **)(s1 + 0x108) = g_tbl_478;
         s1 += 0x130;

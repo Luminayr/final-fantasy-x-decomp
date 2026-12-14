@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/oef2.h"
 
 typedef struct {
     u8 pad0[0x1C];
@@ -27,9 +28,8 @@ typedef struct {
 } SlotMgr35F0;
 
 extern SlotMgr35F0 D_01B0DF88;
-extern u8 D_01C03DD0[];
+extern Oef2Hdr D_01C03DD0;
 
-extern void *op_oef2_a_get(void *, s32, s32);
 extern void op_oef2_texture_load(void *, s32);
 extern void op_oef2_clut_load(void *, s32);
 extern s32 func_01B024A8(Reel35F0 *);
@@ -70,8 +70,8 @@ void func_01B036E0(void *arg0, void *arg1) {
     s32 i, j;
 
     for (i = 0xC; i < 0x17; i++) {
-        op_oef2_texture_load(op_oef2_a_get(D_01C03DD0, 2, i), 0);
-        op_oef2_clut_load(op_oef2_a_get(D_01C03DD0, 3, i), 0);
+        op_oef2_texture_load(op_oef2_a_get(&D_01C03DD0, 2, i), 0);
+        op_oef2_clut_load(op_oef2_a_get(&D_01C03DD0, 3, i), 0);
     }
 
     func_01B02A10();

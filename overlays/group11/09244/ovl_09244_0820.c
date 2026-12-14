@@ -1,3 +1,4 @@
+#include "ffx/oef2.h"
 #include "p8_effects.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09244 (0x01B00820..0x01B00AF4)
  * Load base: 0x01B00000, .text: 0x01B00820..0x01B00AF4 (1 function)
@@ -7,11 +8,6 @@
 typedef struct Vec4 {
     float x, y, z, w;
 } Vec4;
-
-typedef struct OvlMgr {
-    u8 pad00[0x2C];
-    void *w2C;
-} OvlMgr;
 
 typedef struct OvlCtx {
     u8 pad00[0xC0];
@@ -47,17 +43,16 @@ extern OvlCtx D_01B05150[4];
 extern SubC0 D_01B05610[2];
 extern P8SoundFollower D_01B05790;
 extern int D_01B057F0;
-extern OvlMgr D_01B057F8;
+extern P8PppMgr D_01B057F8;
 extern void *D_01B05838;
 extern void *D_01B0583C;
-extern u8 D_01B0B1B0[];
+extern Oef2Hdr D_01B0B1B0;
 extern u8 D_01B76600[];
 
 extern void func_01B00AF8(void *);
 extern void func_01B03EC0(void);
 extern void func_01B03ED0(void);
 
-void *op_oef2_a_get(void *, int, int);
 float func_002B3DB0(float);
 void func_01B03828(void *, void *, void *, int);
 void func_01B00FE0(int, void *, int);
@@ -77,7 +72,7 @@ int func_01B00820(void)
     Vec4 v1;
     Vec4 v2;
     u8 *buf = D_01B76600;
-    OvlMgr *mgr;
+    P8PppMgr *mgr;
     OvlCtx *ctx;
     int i;
     u8 *t;
@@ -85,7 +80,7 @@ int func_01B00820(void)
     D_01B05838 = buf;
     D_01B0583C = buf + 0x40000;
     mgr = &D_01B057F8;
-    mgr->w2C = op_oef2_a_get(D_01B0B1B0, 8, 0);
+    mgr->cfg = op_oef2_a_get(&D_01B0B1B0, 8, 0);
     func_01B03828(mgr, D_01B00040, D_01B05838, 0x40000);
 
     ctx = D_01B05150;
@@ -123,7 +118,7 @@ int func_01B00820(void)
     func_01B04C88(&D_01B05610[0], -1, &v0, 0x1E, 0.5f, 0.7f, 0.99f);
     D_01B057F0 = 0;
     D_01B05610[0].w14 = 1;
-    func_01B04FB0(&D_01B05790, D_01B0B1B0, D_01B00398, 1);
+    func_01B04FB0(&D_01B05790, &D_01B0B1B0, D_01B00398, 1);
     D_01B05790.target = -1;
     func_01B029C8(-1, D_01B05128, D_01B003C8);
     t = func_01B035A0(func_01B00AF8);

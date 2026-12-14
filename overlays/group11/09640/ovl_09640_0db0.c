@@ -1,3 +1,4 @@
+#include "ffx/oef2.h"
 #include "p8_types.h"
 #include "vu0.h"
 
@@ -6,11 +7,6 @@
 typedef struct {
     float x, y, z, w;
 } __attribute__((aligned(16))) Vec4;
-
-typedef struct {
-    u8 pad00[0x2C];
-    void *w2C;
-} OvlMgr;
 
 typedef struct {
     u8 pad00[0x390];
@@ -42,7 +38,7 @@ extern u8 D_01B005B8[];
 extern u8 D_01B00738[];
 extern void *D_01B00AA4;
 extern void *D_01B087F0;
-extern OvlMgr D_01B087F8;
+extern P8PppMgr D_01B087F8;
 extern s32 D_01B08838;
 extern u8 *D_01B0883C;
 extern u8 D_01B08840[];
@@ -53,10 +49,9 @@ extern u8 D_01B08920[];
 extern s32 D_01B08934;
 extern Work09640 *D_01B08940;
 extern u8 *D_01B08944;
-extern u8 D_01B0E0A0[];
+extern Oef2Hdr D_01B0E0A0;
 extern u8 D_01B89D80[];
 
-extern void *op_oef2_a_get(void *, int, int);
 extern void MsEffectTerminate(int arg);
 extern void func_002DD128(void *);
 extern void func_002DD318(void *, void *, float);
@@ -73,8 +68,8 @@ extern void func_01B035F8(int);
 extern P8Task *func_01B03D88(P8TaskFn);
 extern void func_01B03E08(void *);
 extern void func_01B03F50(P8Task *);
-extern void func_01B04010(OvlMgr *, void *, void *, int);
-extern int func_01B041C8(OvlMgr *, void *);
+extern void func_01B04010(P8PppMgr *, void *, void *, int);
+extern int func_01B041C8(P8PppMgr *, void *);
 extern void func_01B04F20(Vec4 *, Vec4 *, Vec4 *);
 extern void func_01B05470(void);
 extern void func_01B05B20(int);
@@ -92,14 +87,14 @@ void ovl_09640_1180(void);
 int ovl_09640_0db0(void)
 {
     u8 *heap = D_01B89D80;
-    OvlMgr *mgr = &D_01B087F8;
+    P8PppMgr *mgr = &D_01B087F8;
     P8Task *t;
 
     D_01B0883C = heap + 0x80000;
     D_01B08838 = 0;
     D_01B08944 = heap + 0x160000;
     D_01B08940 = (Work09640 *)(heap + 0x1C0000);
-    mgr->w2C = op_oef2_a_get(D_01B0E0A0, 8, 0);
+    mgr->cfg = op_oef2_a_get(&D_01B0E0A0, 8, 0);
     func_01B04010(mgr, D_01B00040, heap + 0x60000, 0x20000);
     ovl_09640_1008();
     ovl_09640_1180();

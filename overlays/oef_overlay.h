@@ -2,6 +2,7 @@
 #define FFX_OEF_OVERLAY_H
 
 #include "common.h"
+#include "ffx/oef2.h"
 #include "ffx/chr_shade.h"
 
 typedef struct OefPartObj {
@@ -31,12 +32,6 @@ typedef struct OefHeapMgr {
     void *p28;         /* 0x28 */
     int pad2C;         /* 0x2C */
 } OefHeapMgr;
-
-typedef struct OefResHeader {
-    u8 pad00[0x44];
-    u16 tex_count;     /* 0x44 */
-    u16 clut_count;    /* 0x46 */
-} OefResHeader;
 
 extern float D_004F4610[];
 extern OefHeapMgr *D_006A3924;
@@ -95,7 +90,6 @@ void func_002A3BD8(struct Chr *chr, struct T6_PackBuf *buf);
 void op_chara_hsv(void *chr, void *buf, int a, int b, int c, int d);
 u8 *func_002B2F30(u8 *pkt, u32 rgba, unsigned char a2, unsigned char a3);
 void op_oef2_set2(void *res);
-void *op_oef2_a_get(void *res, int type, int idx);
 void op_oef2_texture_load(void *tex, int mode);
 void op_oef2_clut_load(void *clut, int mode);
 int func_002D02E8(void *res, unsigned short from, unsigned short to, int flags);

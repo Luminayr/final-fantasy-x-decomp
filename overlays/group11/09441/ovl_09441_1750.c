@@ -1,3 +1,4 @@
+#include "ffx/oef2.h"
 #include "scene.h"
 
 extern u8 D_01B00040[];
@@ -6,10 +7,9 @@ extern void *D_01B09320;
 extern void *D_01B09324;
 extern u8 D_01B09328[];
 extern void *D_01B093AC;
-extern u8 D_01B10250[];
+extern Oef2Hdr D_01B10250;
 extern u8 D_01C01380[];
 
-void *op_oef2_a_get(void *, int, int);
 void func_01B05B70(void *, void *, void *, int);
 void func_01B01958(void);
 void func_01B08B28(void *, void *);
@@ -25,7 +25,7 @@ int func_01B01750(void)
     D_01B093AC = buf + 0x140000;
     D_01B093A8 = (SceneWork *)(buf + 0x1A8000);
     D_01B09320 = buf;
-    mgr->cfg = op_oef2_a_get(D_01B10250, 8, 0);
+    mgr->cfg = op_oef2_a_get(&D_01B10250, 8, 0);
     func_01B05B70(mgr, D_01B00040, D_01B09320, 0x40000);
     func_01B01958();
     func_01B08B28(D_01B09328, D_01B005B0);

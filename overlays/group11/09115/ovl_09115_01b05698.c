@@ -1,4 +1,5 @@
 /* PAL 0x01B05698 (2344 B): effect script state machine (states 0/10/11/50/10000). */
+#include "ffx/oef2.h"
 #include "script.h"
 #include "vu0.h"
 
@@ -65,7 +66,6 @@ extern void func_01B117E8(void *);
 extern void func_01B127F0(void *);
 extern void func_0014D3F0(int a, int b, int c);
 extern int func_001C5E90(s32, s32, s32);
-extern void *op_oef2_a_get(void *, s32, s32);
 extern void func_002DCEC8(void *, void *);
 extern void func_002DD068(void *, void *, float);
 extern void func_002DD020(void *, void *, void *);

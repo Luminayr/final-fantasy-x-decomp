@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/oef2.h"
 
 typedef unsigned long u64;
 
@@ -16,9 +17,8 @@ typedef struct {
 } SymTex;
 
 extern SymTex D_01B00A58[];
-extern u8 D_01C03DD0[];
+extern Oef2Hdr D_01C03DD0;
 
-extern void *op_oef2_a_get(void *, s32, s32);
 extern int func_002DA610(s32, s32);
 extern void *func_002DB6D8(s32);
 extern void func_002DBA28(void *address, int memory);
@@ -64,7 +64,7 @@ void func_01B02B30(s32 sym, s32 x, s32 y16, s32 w, s32 h, s32 rgb, s32 alpha) {
     p->d[1] = 0x0005125125125126ULL;
     p++;
 
-    tex = (u64 *)op_oef2_a_get(D_01C03DD0, 2, t->tex_idx);
+    tex = (u64 *)op_oef2_a_get(&D_01C03DD0, 2, t->tex_idx);
     p->d[0] = *tex;
     p++;
 

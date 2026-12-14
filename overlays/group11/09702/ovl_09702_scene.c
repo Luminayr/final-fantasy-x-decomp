@@ -1,4 +1,5 @@
 /* Overlay 09702: scene; byte-exact C. */
+#include "ffx/oef2.h"
 #include "timed_effect.h"
 #include "particle_runtime.h"
 
@@ -8,7 +9,7 @@ extern int D_01B00628;
 extern u8 *D_01B0062C;
 extern u8 *D_01B00630;
 extern int D_01B00634;
-extern int *D_01B00638;
+extern Oef2Hdr *D_01B00638;
 extern HeapCfg *D_01B0063C;
 extern HeapMgr D_01B00640;
 extern char D_01B014A8[];
@@ -32,7 +33,6 @@ extern int D_006A3BCC;
 
 void op_oef2_set2(void *tbl);
 int func_002D02E8(void *a, unsigned short b, unsigned short c, int d);
-int *op_oef2_a_get(void *tbl, int a, int b);
 void func_002DCE38(void *a, void *b, void *c);
 int func_0029B830(int a);
 void MsEffectReady(int id, int flag);
@@ -94,10 +94,10 @@ int func_01B009B0(int a)
     D_01B0062C = base;
     D_01B00630 = base + 0x80000;
     D_01B00634 = a;
-    D_01B00638 = (int *)D_01B01550;
+    D_01B00638 = (Oef2Hdr *)D_01B01550;
     op_oef2_set2(D_01B00638);
     func_002D02E8(D_01B00638, 0, 1000, 0x2000);
-    D_01B0063C = (HeapCfg *)op_oef2_a_get(D_01B00638, 8, 0);
+    D_01B0063C = op_oef2_a_get(D_01B00638, 8, 0);
     _pppInitData(D_01B0063C, D_01B00040);
     pppInitEnv(&D_01B00640, D_01B0063C, D_01B0062C, 0x80000);
     c = D_01B0063C;

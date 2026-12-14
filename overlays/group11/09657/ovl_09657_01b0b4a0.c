@@ -1,3 +1,4 @@
+#include "ffx/oef2.h"
 #include "effect_character.h"
 #include "particle_tracker.h"
 #include "model_light_fade.h"
@@ -72,7 +73,6 @@ extern int func_001C5E90(s32, s32, s32);
 extern void MsEffectEndMotion(s32, s32);
 extern int MsGetSummonerNum(int);
 extern void func_00282060(struct Pool *, u8, u8);
-extern void *op_oef2_a_get(struct Oef2Hdr *, int, int);
 extern void func_002DD020(void *, void *, void *);
 extern void func_002DD0B0(void *, void *);
 

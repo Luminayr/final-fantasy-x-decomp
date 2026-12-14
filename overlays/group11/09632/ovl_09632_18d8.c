@@ -1,12 +1,8 @@
+#include "ffx/oef2.h"
 #include "p8_types.h"
 
-typedef struct {
-    u8 pad00[0x2C];
-    void *w2C;
-} Env18D8;
-
 extern u8 D_01BFBCC0[];
-extern u8 D_01B0EDE0[];
+extern Oef2Hdr D_01B0EDE0;
 extern u8 D_01B00040[];
 extern u8 D_01B095A0[];
 extern u8 D_01B00810[];
@@ -14,14 +10,13 @@ extern u8 D_01B09600[];
 extern u8 D_01B009C0[];
 extern void D_01B01A20(P8Task *);
 extern void D_01B01AF0(P8Task *);
-extern Env18D8 D_01B09558;
+extern P8PppMgr D_01B09558;
 extern void *D_01B09598;
 extern void *D_01B0959C;
 extern void *D_01B096A0;
 extern void *D_01B096A4;
 extern s32 D_01B096A8;
 
-extern void *op_oef2_a_get(void *, int, int);
 extern void func_01B05258(void *, void *, void *, int);
 extern void func_01B01B58(void);
 extern void func_01B01C50(void);
@@ -34,14 +29,14 @@ extern void func_01B08ED8(void *, int);
 
 int func_01B018D8(void) {
     u8 *p = D_01BFBCC0;
-    Env18D8 *env = &D_01B09558;
+    P8PppMgr *env = &D_01B09558;
     P8Task *t;
 
     D_01B09598 = 0;
     D_01B0959C = p + 0x40000;
     D_01B096A4 = p + 0x140000;
     D_01B096A0 = p + 0x1D1400;
-    env->w2C = op_oef2_a_get(D_01B0EDE0, 8, 0);
+    env->cfg = op_oef2_a_get(&D_01B0EDE0, 8, 0);
     func_01B05258(env, D_01B00040, p, 0x40000);
     func_01B01B58();
     func_01B01C50();

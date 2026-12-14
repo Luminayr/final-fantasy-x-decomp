@@ -1,3 +1,4 @@
+#include "ffx/oef2.h"
 #include "oef_overlay.h"
 #include "ffx/op_timed.h"
 
@@ -105,7 +106,6 @@ void func_002DD0B0(float *, float *);
 int MsGetSummonerNum(int);
 u8 *MsGetBattleList(int, int *);
 int MsGetDamageInfo(int a, int b, int *outA, int *outB, int *outC);
-void *op_oef2_a_get(void *, int, int);
 
 void func_01B05268(ChrInfo *);
 int func_01B05230(ChrInfo *, int, int);

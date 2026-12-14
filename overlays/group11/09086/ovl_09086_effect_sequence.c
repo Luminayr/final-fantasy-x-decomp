@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/oef2.h"
 #include "vu0.h"
 
 typedef struct {
@@ -143,7 +144,6 @@ extern s32 graphicLevelGetNameHash(void *, s32);
 extern void Ch_MotionSetHokan(void *, s32);
 extern signed char Ch_GetWaitMotion(void *);
 extern s32 op_oef2_sound_cue_check(s32);
-extern void *op_oef2_a_get(void *, s32, s32);
 extern void func_0014D3F0(int a, int b, int c);
 extern u32 func_001ACEA0(void);
 extern float func_001ACED8(void);

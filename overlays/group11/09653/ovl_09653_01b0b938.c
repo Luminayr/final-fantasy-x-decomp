@@ -1,3 +1,4 @@
+#include "ffx/oef2.h"
 #include "../../scene_translation.h"
 #include "../../scene_controller_state.h"
 #include "../../effect_character.h"
@@ -70,7 +71,6 @@ extern void *D_01B1B71C;
 extern void func_0014D3F0(s32, s32, s32);
 extern int MsGetSummonerNum(int);
 extern void func_00282060(struct Pool *, u8, u8);
-extern void *op_oef2_a_get(struct Oef2Hdr *, int, int);
 extern void func_002DD0B0(void *, void *);
 
 extern void func_01B0AEF0(void *, void *, void *, void *, void *, void *);

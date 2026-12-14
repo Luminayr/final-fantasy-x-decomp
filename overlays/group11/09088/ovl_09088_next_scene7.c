@@ -1,6 +1,6 @@
+#include "ffx/oef2.h"
 #include "scene.h"
 
-void *op_oef2_a_get(void *, int, int);
 struct PtrHolder8;
 int func_002943B8(struct PtrHolder8 *h);
 void func_002D7980(int);

@@ -1,6 +1,7 @@
 /* EE battle-effect overlay 09531: byte-exact C.
  * .text 0x01B00A40..0x01B00E74 (4 functions).
  */
+#include "ffx/oef2.h"
 #include "timed_effect.h"
 #include "particle_runtime.h"
 
@@ -39,7 +40,6 @@ extern u8 D_006A3AB0[];
 
 void op_oef2_set2(void *tbl);
 int func_002D02E8(void *a, unsigned short b, unsigned short c, int d);
-int *op_oef2_a_get(void *tbl, int a, int b);
 void func_002DCE38(void *a, void *b, void *c);
 void *func_0013B150(int a);
 
@@ -121,7 +121,7 @@ int func_01B00D10(int a0)
     D_01B0045C = D_01B015F0;
     op_oef2_set2(D_01B015F0);
     func_002D02E8(D_01B0045C, 0, 0x3E8, 0x2000);
-    D_01B00468 = (HeapCfg *)op_oef2_a_get(D_01B0045C, 8, 0);
+    D_01B00468 = op_oef2_a_get(D_01B0045C, 8, 0);
     _pppInitData(D_01B00468, D_01B00040);
     pppInitEnv(&D_01B00470, D_01B00468, D_01B00460, 0x80000);
     BindParticleResources(&D_01B00470, D_01B00468);

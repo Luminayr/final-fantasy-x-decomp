@@ -1,7 +1,7 @@
 #include "common.h"
+#include "ffx/oef2.h"
 #include "vu0.h"
 
-void *op_oef2_a_get(void *res, int type, int id);
 void opus_rt_m_chara(void *dst, int id, float scale, void *a2, void *a3, int live);
 void *rcefChrDraw(void *ctx, void *th, void *obj300, void *sub, int id);
 void func_002B0DC8(void *ctx, void *th, void *obj300, void *sub, s16 *pc);

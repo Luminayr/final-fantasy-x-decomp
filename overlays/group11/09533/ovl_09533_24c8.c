@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/oef2.h"
 
 typedef struct {
     u8 pad00[0x14];
@@ -64,7 +65,6 @@ extern int func_01B02BF0(void *, ...);
 extern void func_01B034E0(void *, void *, s32);
 extern void op_oef2_set2(void *);
 extern int func_002D02E8(void *, unsigned short, unsigned short, s32);
-extern OefData *op_oef2_a_get(void *, s32, s32);
 extern void func_002678E0(void *, void *);
 extern void func_00267A68(void *, void *, void *, s32);
 extern void *func_002EF0D0(void *, s32, s32);
@@ -96,7 +96,7 @@ int func_01B024C8(s32 a0)
 
     op_oef2_set2(D_01B03AB0);
     func_002D02E8(D_01B006C4, 0, 1000, 0x2000);
-    D_01B006C8 = op_oef2_a_get(D_01B006C4, 8, 0);
+    D_01B006C8 = op_oef2_a_get((Oef2Hdr *)D_01B006C4, 8, 0);
     func_002678E0(D_01B006C8, D_01B00040);
     func_00267A68(&D_01B006D0, D_01B006C8, D_01B006AC, 0x80000);
 

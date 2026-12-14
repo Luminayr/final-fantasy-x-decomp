@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/oef2.h"
 
 typedef struct {
     void *p0;
@@ -26,7 +27,6 @@ extern void func_01B01CE0(void);
 extern void func_01B0CB30(void *);
 extern void func_01B035F0(Arg35F0 *);
 extern void op_oef2_set2(void *);
-extern void *op_oef2_a_get(void *, int, int);
 extern void _pppInitData(void *, void *);
 extern void pppInitEnv(void *, void *, void *, int);
 extern int func_002D02E8(void *, unsigned short, unsigned short, int);

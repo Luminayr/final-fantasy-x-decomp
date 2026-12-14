@@ -1,3 +1,4 @@
+#include "ffx/oef2.h"
 #include "vu0.h"
 #include "../../directional_sprite_emitter.h"
 #include "../../scene_controller_state.h"
@@ -94,7 +95,6 @@ extern void func_0014D3F0(s32, s32, s32);
 extern s32 func_001CE050(s32, s32);
 extern s32 MsEffectCheckMotion(s32);
 extern void op_et_bindeff(struct Chr *);
-extern void *op_oef2_a_get(struct Oef2Hdr *, s32, s32);
 extern s32 func_002D0570(s32);
 extern void func_002DCE08(void *, void *, void *);
 extern void func_002DD0B0(void *, void *);

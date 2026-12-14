@@ -1,3 +1,4 @@
+#include "ffx/oef2.h"
 #include "p6_overlay.h"
 
 /* F2 TU rank 75: P6SeObj start / constructor. Compiled with -O0. */
@@ -16,8 +17,6 @@ typedef struct P6SeInit {
     int idx;                /* 0x14 */
 } P6SeInit;
 
-struct Oef2Hdr;
-void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
 void func_01B0A550(P6SeInit *a);
 
 void func_01B0A260(register P6SeStart *a)

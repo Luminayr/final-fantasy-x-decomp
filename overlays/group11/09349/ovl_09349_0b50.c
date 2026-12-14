@@ -1,4 +1,6 @@
 #include "common.h"
+#include "ffx/oef2.h"
+#include "p8_types.h"
 #include "vu0.h"
 
 typedef struct {
@@ -41,12 +43,12 @@ extern u8 *g_ptr_7014;
 extern u8 *g_ptr_69d0;
 extern int g_69d4;
 extern int g_69d8;
-extern u8 g_mgr_69e0[];
+extern P8PppMgr g_mgr_69e0;
 extern OvlObj g_objs_6a20[4];
 extern OvlProj g_proj_65b0;
 extern u8 g_fade_6950[];
 extern u8 g_data_6588[];
-extern u8 g_res_data[];
+extern Oef2Hdr g_res_data;
 extern u8 g_hdr_40[];
 extern u8 g_data_06a8[];
 extern u8 g_data_06c0[];
@@ -57,7 +59,6 @@ extern u8 fn_1188[];
 extern u8 fn_11a0[];
 extern u8 fn_45b0[];
 
-extern void *op_oef2_a_get(void *, int, int);
 extern void fn_3f38(void *, void *, void *, int);
 extern float fn_1b40(int);
 extern void fn_16f0(int, void *, int);
@@ -89,7 +90,7 @@ int ovl_09349_0b50(void)
     float v20[4];
     float v30[4];
     u8 *heap = g_heap_base;
-    u8 *mgr;
+    P8PppMgr *mgr;
     OvlObj *obj;
     float y;
     int t;
@@ -103,8 +104,8 @@ int ovl_09349_0b50(void)
     g_ptr_7010 = heap;
     g_ptr_7014 = heap + 0x40000;
     g_ptr_69d0 = heap + 0x140000;
-    mgr = g_mgr_69e0;
-    *(void **)(mgr + 0x2C) = op_oef2_a_get(g_res_data, 8, 0);
+    mgr = &g_mgr_69e0;
+    mgr->cfg = op_oef2_a_get(&g_res_data, 8, 0);
     fn_3f38(mgr, g_hdr_40, g_ptr_7010, 0x40000);
 
     y = fn_1b40(0) - 10.0f;
@@ -140,7 +141,7 @@ int ovl_09349_0b50(void)
         register int off __asm__("$16") = 0x168000;
         buf = heap + off;
     }
-    fn_3798(buf, g_res_data, g_data_06a8);
+    fn_3798(buf, &g_res_data, g_data_06a8);
     ((OvlProj *)obj)->p110 = buf;
     COPY_VEC(((OvlProj *)obj)->pos2, p20);
     ((OvlProj *)obj)->mgr = mgr;
@@ -173,7 +174,7 @@ int ovl_09349_0b50(void)
         register int off __asm__("$16") = 0x168040;
         buf = heap + off;
     }
-    fn_3798(buf, g_res_data, g_data_06c0);
+    fn_3798(buf, &g_res_data, g_data_06c0);
     obj->p110 = buf;
 
     obj = &g_objs_6a20[0];

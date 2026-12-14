@@ -1,4 +1,5 @@
-#include "p8_types.h"
+#include "ffx/oef2.h"
+#include "p8_effects.h"
 /* 09136 unique init function (736 B). */
 #include "vu0.h"
 
@@ -23,41 +24,32 @@ typedef struct {
     u8 pad114[0x1C];
 } OvlObj; /* size 0x130 */
 
-typedef struct {
-    u8 pad00[8];
-    float f08;
-    u8 pad0C[0xC];
-    float f18;
-    u8 pad1C[0x24];
-} OvlFade; /* size 0x40 */
-
 extern u8 g_heap_base[];
 extern u8 *g_ptr_51f0;
 extern u8 *g_ptr_55d0;
 extern u8 *g_ptr_55d4;
-extern u8 g_work_51f8[];
+extern P8PppMgr g_work_51f8;
 extern OvlObj g_obj_5240[];
-extern u8 g_res_data[];
+extern Oef2Hdr g_res_data;
 extern u8 g_hdr_40[];
 extern void *g_tbl_450[];
 extern void *g_tbl_4d8[];
 extern u8 g_tbl_5a0[];
-extern OvlFade g_fade_5170[];
+extern P8Fade g_fade_5170[];
 extern void fn_ovl_0cf0(P8Task *);
-extern u8 fn_ovl_0d78[];
-extern u8 fn_ovl_0df0[];
-extern u8 fn_ovl_40e8[];
+extern void fn_ovl_0d78(struct ScriptWork *, int);
+extern void fn_ovl_0df0(struct ScriptWork *, int);
+extern void fn_ovl_40e8(P8PObj *);
 
-extern void *op_oef2_a_get(void *, int, int);
-extern void fn_ovl_3a70(void *, void *, void *, int);
+extern void fn_ovl_3a70(P8PppMgr *, void *, void *, int);
 extern float fn_ovl_1100(int);
 extern void fn_ovl_1228(int, void *, int);
 extern int fn_ovl_1b68(int);
-extern void fn_ovl_3b48(void *, void *, int, int, int, void *, float);
+extern void fn_ovl_3b48(P8PppMgr *, void *, int, int, int, P8PObjFn, float);
 extern void fn_ovl_32d0(void *, void *, void *);
 extern float fn_ovl_1678(int);
 extern void fn_ovl_4648(float, float);
-extern void fn_ovl_4f18(void *, int, int, float, float);
+extern void fn_ovl_4f18(P8Fade *, int, int, float, float);
 extern void fn_ovl_3058(int);
 extern P8Task *fn_ovl_37e8(P8TaskFn);
 extern void fn_ovl_39b0(P8Task *);
@@ -66,16 +58,16 @@ int ovl_09136_0a10(void)
 {
     u_long128 pos;
     u8 *s3 = g_heap_base;
-    u8 *s2;
+    P8PppMgr *s2;
     OvlObj *s1;
-    OvlFade *fade;
+    P8Fade *fade;
     float f20;
 
     g_ptr_55d0 = s3;
     g_ptr_55d4 = s3 + 0x40000;
     g_ptr_51f0 = s3 + 0xC0000;
-    s2 = g_work_51f8;
-    *(void **)(s2 + 0x2C) = op_oef2_a_get(g_res_data, 8, 0);
+    s2 = &g_work_51f8;
+    s2->cfg = op_oef2_a_get(&g_res_data, 8, 0);
     fn_ovl_3a70(s2, g_hdr_40, g_ptr_55d0, 0x40000);
     f20 = fn_ovl_1100(-1);
     fn_ovl_1228(0, &pos, 5);
@@ -88,7 +80,7 @@ int ovl_09136_0a10(void)
         copy_vec(&s1->vD0, &pos);
         s1->fC4 = f20;
         s0 = s3 + 0x140000;
-        fn_ovl_32d0(s0, g_res_data, g_tbl_5a0);
+        fn_ovl_32d0(s0, &g_res_data, g_tbl_5a0);
         s1->p110 = s0;
 
         s1 = &g_obj_5240[0];
@@ -120,7 +112,7 @@ int ovl_09136_0a10(void)
         copy_vec(&s1->vD0, &pos);
         s1->fC4 = f20;
         s0 = s3 + 0x140000;
-        fn_ovl_32d0(s0, g_res_data, g_tbl_5a0);
+        fn_ovl_32d0(s0, &g_res_data, g_tbl_5a0);
         {
             float f0 = 0.0f;
             float f13;
@@ -142,10 +134,10 @@ int ovl_09136_0a10(void)
 
     fade = &g_fade_5170[0];
     fn_ovl_4f18(fade, 8, 0, 1.0f, 0.33f);
-    fade->f18 = 0.45f;
+    fade->end[2] = 0.45f;
     fade = &g_fade_5170[1];
     fn_ovl_4f18(fade, 0x10, 0x46, 0.33f, 1.0f);
-    fade->f08 = 0.45f;
+    fade->start[2] = 0.45f;
     fn_ovl_3058(1);
     fn_ovl_39b0(fn_ovl_37e8(fn_ovl_0cf0));
     return 0;

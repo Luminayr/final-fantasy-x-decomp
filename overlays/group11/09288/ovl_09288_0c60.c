@@ -1,3 +1,4 @@
+#include "ffx/oef2.h"
 #include "p8_types.h"
 
 typedef struct {
@@ -19,8 +20,6 @@ extern u8 D_01C13CC0[];
 extern u8 D_01C93CC0[];
 extern u8 D_01D13CC0[];
 
-struct Oef2Hdr;
-extern void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
 extern void func_01B03AB8(void *, void *, void *, s32);
 extern void func_01B03B90(void *, void *, s32, s32, s32, void *, float);
 extern P8Task *func_01B03830(P8TaskFn);

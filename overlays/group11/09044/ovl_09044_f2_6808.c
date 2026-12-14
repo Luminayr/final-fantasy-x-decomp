@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/oef2.h"
 #include "vu0.h"
 
 typedef struct F2Work5 {
@@ -72,7 +73,6 @@ void *opus_local_get(F2Th *th, F2Sub *sub);
 void opus_rt_m_chara(void *dst, int id, float scale, void *a2, void *a3, int live);
 F2Model *rcefChrDraw(F2DrawCtx *ctx, F2Th *th, void *obj300, F2Sub *sub, int id);
 void func_002B0DC8(F2DrawCtx *ctx, F2Th *th, void *obj300, F2Sub *sub, s16 *pc);
-void *op_oef2_a_get(void *res, int type, int id);
 void func_002B56D8(void *dst, void *a, void *b);
 void func_002B5978(void *dst, void *src, float scale);
 

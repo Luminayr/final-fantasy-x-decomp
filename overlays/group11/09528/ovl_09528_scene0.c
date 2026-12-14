@@ -1,4 +1,5 @@
 /* Overlay 09528: particle scene and timed callback helpers. */
+#include "ffx/oef2.h"
 #include "timed_effect.h"
 #include "particle_runtime.h"
 
@@ -8,7 +9,7 @@ extern int D_01B00494;
 extern u8 *D_01B00498;
 extern u8 *D_01B0049C;
 extern int D_01B004A0;
-extern int *D_01B004A4;
+extern Oef2Hdr *D_01B004A4;
 extern HeapCfg *D_01B004A8;
 extern HeapMgr D_01B004B0;
 void func_002DD0B0(void *, void *);
@@ -32,7 +33,6 @@ extern int D_006A3BCC;
 
 void op_oef2_set2(void *tbl);
 int func_002D02E8(void *a, unsigned short b, unsigned short c, int d);
-int *op_oef2_a_get(void *tbl, int a, int b);
 void func_002DCE38(void *a, void *b, void *c);
 int func_0029B830(int a);
 void MsEffectReady(int id, int flag);
@@ -184,10 +184,10 @@ int func_01B00C30(int a)
     D_01B00498 = base;
     D_01B0049C = base + 0x80000;
     D_01B004A0 = a;
-    D_01B004A4 = (int *)D_01B01490;
+    D_01B004A4 = (Oef2Hdr *)D_01B01490;
     op_oef2_set2(D_01B004A4);
     func_002D02E8(D_01B004A4, 0, 1000, 0x2000);
-    D_01B004A8 = (HeapCfg *)op_oef2_a_get(D_01B004A4, 8, 0);
+    D_01B004A8 = op_oef2_a_get(D_01B004A4, 8, 0);
     _pppInitData(D_01B004A8, D_01B00040);
     pppInitEnv(&D_01B004B0, D_01B004A8, D_01B00498, 0x80000);
     c = D_01B004A8;

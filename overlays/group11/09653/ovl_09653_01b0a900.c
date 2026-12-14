@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/oef2.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -34,8 +35,6 @@ extern void func_01B10F60(void *);
 extern float MsGetChrWidth(int);
 extern void func_01B16360(void *);
 extern void func_01B19338(void *);
-struct Oef2Hdr;
-extern void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
 extern void func_0014D3F0(int, int, int);
 extern void func_01B18AC8(void *);
 extern void func_01B18A90(void *);

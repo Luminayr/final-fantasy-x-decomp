@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/oef2.h"
 #include "vu0.h"
 
 typedef struct Ovl09116Elem {
@@ -27,12 +28,11 @@ extern s32 D_01B06D18;
 extern s32 D_01B06D1C;
 extern s32 D_01B06D20;
 extern u8 D_01B06D38[];
-extern u8 D_01B0C730[];
+extern Oef2Hdr D_01B0C730;
 
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
 extern s32 func_002EFD78(void);
-extern void *op_oef2_a_get(void *, s32, s32);
 extern void func_002DCE08(float *, float *, float *);
 extern void func_002DCE38(float *, float *, float *);
 extern void func_002DD0C0(float *, float *);
@@ -129,7 +129,7 @@ void func_01B00DB8(void) {
         if (elem == 0) {
             return;
         }
-        tex = op_oef2_a_get(D_01B0C730, 9, 0);
+        tex = op_oef2_a_get(&D_01B0C730, 9, 0);
         MMI_COPY_LQ_A3(elem->pos, pos);
         MMI_COPY_SQ_A3(elem->pos);
         elem->vel[0] = 0.0f;
