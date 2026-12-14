@@ -2863,6 +2863,67 @@ typedef int (*MenuSelectionCheck)(struct Task *window, int index, int action);
 typedef void (*MenuWindowCallback)(struct Task *window);
 typedef int (*MenuWindowCloseCheck)(struct Task *window);
 
+/* The list renderer indexes each choice in 32-bit words. */
+enum MenuChoiceColumn {
+    MENU_CHOICE_LABEL,
+    MENU_CHOICE_HELP,
+    MENU_CHOICE_WIDTH,
+    MENU_CHOICE_STRIDE
+};
+
+/* Window-specific storage is cleared as sixteen words on allocation. */
+typedef union MenuWindowData {
+    struct { s32 words[16]; } raw;
+    struct {
+        s32 mode;
+        s32 color;
+        struct Task *background;
+        struct Task *panel;
+    } status;
+    struct {
+        s32 player;
+        s32 active;
+    } learn;
+    struct {
+        s32 kind;
+        s32 sub;
+        s32 page;
+        s32 mode;
+        s32 width;
+    } page;
+    struct {
+        s32 positions[15]; /* columns followed by the scroll row for each selection */
+        s32 count;
+    } grid;
+    struct {
+        s32 first;
+        s32 second;
+        s32 offsetY;
+        s32 reserved[11];
+        s32 waitForInput;
+        s32 style;
+    } prompt;
+    struct {
+        s32 choices[4 * MENU_CHOICE_STRIDE];
+        s32 reserved[2];
+        s32 cursorOffset;
+        s32 hidePlate;
+    } list;
+    struct {
+        struct Task *source;
+        s32 item;
+        s32 price;
+        s32 owned;
+        s32 gil;
+        s32 inventoryIndex;
+    } shop;
+    struct {
+        s32 color[3];
+        s32 alpha;
+        s32 alphaStep;
+    } map;
+} MenuWindowData;
+
 /* Event/task (UI element) record handled by the 0x22xxxx-0x24xxxx state-handler callbacks.
    DEBT(TYPE): only the members touched so far are known; names are offsets until meaning is clear. */
 typedef struct Task {
@@ -2878,37 +2939,42 @@ typedef struct Task {
         MenuSelectionCheck check; /* selection filter for a list window */
     } control;
     /* 0x20 */ s32 x20;
-    /* 0x24 */ s32 x24;
+    /* 0x24 */ s32 message;
     /* 0x28 */ s32 state;
-    /* 0x2C */ s16 x2C;
-    /* 0x2E */ s16 x2E;
-    /* 0x30 */ s16 x30;
-    /* 0x32 */ s16 x32;
-    /* 0x34 */ s16 x34;
+    /* 0x2C */ s16 results[2];
+    /* 0x30 */ s16 itemCount;
+    /* 0x32 */ s16 firstRow;
+    /* 0x34 */ s16 targetRow;
     /* 0x36 */ u8 group;
-    /* 0x37 */ u8 b37;
-    /* 0x38 */ s16 x38;
-    /* 0x3A */ s16 x3A;
-    /* 0x3C */ u8 pad3C[2];
+    /* 0x37 */ u8 playSound;
+    /* 0x38 */ s16 transitionStep;
+    /* 0x3A */ u16 extent; /* visible rows or total label width for horizontal choices */
+    /* 0x3C */ u16 choiceSpacing;
     /* 0x3E */ u8 layer;
     /* 0x3F */ u8 owner;
     /* 0x40 */ u8 active;
     /* 0x41 */ u8 closeRequested;
-    /* 0x42 */ u8 b42;
+    /* 0x42 */ u8 requiredSelections;
     /* 0x43 */ u8 b43;
     /* 0x44 */ u8 b44;
-    /* 0x45 */ s8 b45;
-    /* 0x46 */ s16 x46;
-    /* 0x48 */ s16 x48;
-    /* 0x4A */ s16 x4A;
-    /* 0x4C */ s16 x4C;
-    /* 0x4E */ s16 x4E;
+    /* 0x45 */ s8 selectionStep; /* negative on cancellation */
+    /* 0x46 */ s16 transition;
+    /* 0x48 */ s16 selection;
+    /* 0x4A */ s16 x;
+    /* 0x4C */ s16 y;
+    /* 0x4E */ s16 width;
     /* 0x50 */ s16 x50;
-    /* 0x52 */ s16 x52;
-    /* 0x54 */ s16 x54;
+    /* 0x52 */ s16 openRatio;
+    /* 0x54 */ s16 openStep;
     /* 0x56 */ u8 pad56[2];
-    /* 0x58 */ s32 ext[16]; /* x64 = ext[3], x68 = ext[4], x90 = ext[14] */
+    /* 0x58 */ MenuWindowData data;
 } Task;
+
+#define MENU_PAGE(window) (&(window)->data.page)
+#define MENU_GRID(window) (&(window)->data.grid)
+#define MENU_SHOP(window) (&(window)->data.shop)
+#define MENU_MAP(window) (&(window)->data.map)
+#define MENU_RAW(window) (&(window)->data.raw)
 
 /* DEBT(TYPE): record whose word at 0x08 is a flag (func_00235230/func_002351F8); probably the same family as Task */
 typedef struct FlagRec { s16 rect[4]; s32 x08; s32 x0C; s32 x10; s32 x14; } FlagRec;

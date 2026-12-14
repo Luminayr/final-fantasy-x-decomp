@@ -172,7 +172,7 @@ Task *func_00233280(int a)
     t->draw = func_002331A8;
     t->canClose = func_00233278;
     t->layer = 3;
-    t->ext[0] = a;
+    MENU_RAW(t)->words[0] = a;
     TkMenuMainRegistWindow(t);
     D_003258CC = a;
     D_003258D0 = a;
@@ -633,11 +633,11 @@ void func_002338D0(Task *t)
         Task *yn = TOMenuGetYesNoWindow();
 
         if (yn != 0) {
-            if (yn->b45 < 0) {
+            if (yn->selectionStep < 0) {
                 ((int (*)(void))TOMenuCloseYesNoWindow)();
                 *state = 3;
-            } else if (yn->b45 != 0) {
-                int sel = yn->x48;
+            } else if (yn->selectionStep != 0) {
+                int sel = yn->selection;
 
                 ((int (*)(void))TOMenuCloseYesNoWindow)();
                 switch (sel) {
@@ -666,11 +666,11 @@ void func_002338D0(Task *t)
         *state = 10;
     case 10:
         if ((TkMenuMainGetMenuActiveMask() & 8) != 0 || TkMn2GetMainFrameRatio() >= 0x80) {
-            if (t->ext[2] != 0) {
-                ((Task *)t->ext[2])->closeRequested = 1;
+            if (t->data.status.background != 0) {
+                t->data.status.background->closeRequested = 1;
             }
-            ((Task *)t->ext[3])->closeRequested = 1;
-            t->x30 = 1;
+            t->data.status.panel->closeRequested = 1;
+            t->itemCount = 1;
             *state = 11;
         }
         break;
@@ -862,8 +862,8 @@ Task *func_002346D8(int a0, int a1)
     TkMn2InitStatusBG();
     SET_ANGLE_I(0x155);
     t = func_00243400();
-    t->ext[0] = a0;
-    t->ext[1] = a1;
+    t->data.status.mode = a0;
+    t->data.status.color = a1;
     t->onRegister = func_002335D8;
     t->update = func_002338D0;
     t->draw = func_00234628;
@@ -879,7 +879,7 @@ Task *func_002346D8(int a0, int a1)
     D_00693E28 = D_00693E24;
     D_00693E30 = 0;
     if (a0 == 0) {
-        t->ext[2] = (s32)func_00233280(a1);
+        t->data.status.background = func_00233280(a1);
         D_00693E38 = 1;
         if (func_0020B850() == 0) {
             if (func_001BD360() == 0) {
@@ -895,13 +895,13 @@ Task *func_002346D8(int a0, int a1)
             D_00693E34 = 1;
         }
     } else {
-        t->ext[2] = 0;
+        t->data.status.background = 0;
         D_00693E38 = 0;
         D_00693E34 = 0;
     }
     func_00232DB8();
     TkMn2GetStatusPos();
-    t->ext[3] = (s32)func_00233560();
+    t->data.status.panel = func_00233560();
     if (a1 >= 0) {
         func_00233060(TOGetSaveChrName(a1));
     } else {

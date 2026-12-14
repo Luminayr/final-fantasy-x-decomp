@@ -813,8 +813,8 @@ void func_0022ACF8(Task *t)
     func_002492F0();
     func_00225A38();
     func_00225920_void();
-    func_0022A768(0, 0, v, 0, &D_003258C8, &D_003258CC, &D_003258D0, &D_003258D4, t->x52);
-    func_0022A9A0(0, 0, v, t->x52);
+    func_0022A768(0, 0, v, 0, &D_003258C8, &D_003258CC, &D_003258D0, &D_003258D4, t->openRatio);
+    func_0022A9A0(0, 0, v, t->openRatio);
     func_002297A0(func_00228B80(), 0);
     func_00225B00();
 }
@@ -830,19 +830,19 @@ Task * func_0022ADB0(void)
     t->canClose = func_0022ADA8;
     t->layer = 0x2;
     t->group = 0x3;
-    t->x54 = 0x155;
+    t->openStep = 0x155;
     TkMenuMainRegistWindow(t);
     return t;
 }
 
 void func_0022AE20(Task *o) {
-    if (o->x54 != 0) {
-        o->x52 += o->x54;
-        if (o->x52 >= 0x1000) {
-            o->x52 = 0x1000;
+    if (o->openStep != 0) {
+        o->openRatio += o->openStep;
+        if (o->openRatio >= 0x1000) {
+            o->openRatio = 0x1000;
         }
-        if (o->x52 <= 0) {
-            o->x52 = 0;
+        if (o->openRatio <= 0) {
+            o->openRatio = 0;
         }
     }
 }
@@ -1061,14 +1061,14 @@ void func_0022B598(Task *t)
     int x;
     int y;
 
-    kind = t->ext[0];
-    sub = t->ext[1];
-    page = t->ext[2];
+    kind = MENU_PAGE(t)->kind;
+    sub = MENU_PAGE(t)->sub;
+    page = MENU_PAGE(t)->page;
     func_002492F0();
     func_002492F0();
     func_00225A38();
     V5_func_00225920_void();
-    if (t->ext[3] == 0) {
+    if (MENU_PAGE(t)->mode == 0) {
         chr = TkMenuGetCurrentPlayer();
         baseY = D_00693A58[1];
         step = D_00693A5C;
@@ -1080,8 +1080,8 @@ void func_0022B598(Task *t)
         headY = D_00693A48[1] + 0xB;
     }
     count = TkMenuGetDispCommand(page, kind, sub, chr, cmds);
-    slide = func_002292B8(t->x52, t->x54);
-    if (t->x54 > 0) {
+    slide = func_002292B8(t->openRatio, t->openStep);
+    if (t->openStep > 0) {
         dx = 0;
         dy = slide * 0xD0 / 4096;
     } else {
@@ -1089,8 +1089,8 @@ void func_0022B598(Task *t)
         dx = slide / 16;
     }
     func_00225420();
-    func_002253F8(0x80, 0x80, 0x80, t->x52 >> 5);
-    func_00226290(D_00693A48[0], headY + dy, t->ext[4]);
+    func_002253F8(0x80, 0x80, 0x80, t->openRatio >> 5);
+    func_00226290(D_00693A48[0], headY + dy, MENU_PAGE(t)->width);
     func_00225498();
     for (i = 0; i < count; i++) {
         id = cmds[i];
@@ -1121,7 +1121,7 @@ void func_0022B598(Task *t)
 void func_0022B878(Task *window) {
 }
 
-int func_0022B880(Task *o) { return o->x52 == 0; }
+int func_0022B880(Task *o) { return o->openRatio == 0; }
 
 Task *TkMenuOpenStatusPageWindow(int a, int idx, int c, int d)
 {
@@ -1151,18 +1151,18 @@ Task *TkMenuOpenStatusPageWindow(int a, int idx, int c, int d)
     t = func_00243400();
     D_00693860[idx] = t;
     cb = func_0022B878;
-    t->ext[0] = c;
-    t->ext[1] = d;
+    MENU_PAGE(t)->kind = c;
+    MENU_PAGE(t)->sub = d;
     prio = idx + 3;
-    t->ext[2] = idx;
-    t->ext[3] = a;
-    t->ext[4] = k;
+    MENU_PAGE(t)->page = idx;
+    MENU_PAGE(t)->mode = a;
+    MENU_PAGE(t)->width = k;
     t->onRegister = cb;
     t->update = func_0022AE20;
     t->draw = func_0022B598;
     t->canClose = func_0022B880;
     t->layer = prio;
-    t->x54 = 0xAA;
+    t->openStep = 0xAA;
     TkMenuMainRegistWindow(t);
     return t;
 }
@@ -1175,6 +1175,6 @@ void TkMenuCloseStatusPageWindow(int i)
         D_00693860[i]->closeRequested = 1;
         t = D_00693860[i];
         D_00693860[i] = 0;
-        t->x54 = -0xAA;
+        t->openStep = -0xAA;
     }
 }

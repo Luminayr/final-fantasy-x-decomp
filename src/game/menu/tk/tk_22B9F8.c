@@ -103,9 +103,9 @@ void func_0022BC18(Task *t, int x, int y, int i, int b)
     s32 buf;
 
     if (b == 0) {
-        y -= t->x46 / 128;
+        y -= t->transition / 128;
     }
-    if (i >= 0 && i < (u16)t->x30) {
+    if (i >= 0 && i < (u16)t->itemCount) {
         SysEntry *e = SYS_TBL;
 
         e += i;
@@ -118,7 +118,7 @@ void func_0022BC18(Task *t, int x, int y, int i, int b)
     }
 }
 
-void func_0022BCF0(Task *o, int a1, int a2) { func_002270F8(a1, a2 + ((o->x48 - o->x32) << 5), 0); }
+void func_0022BCF0(Task *o, int a1, int a2) { func_002270F8(a1, a2 + ((o->selection - o->firstRow) << 5), 0); }
 
 void func_0022BD18(int a, int b, int c, int x, int y)
 {
@@ -137,18 +137,18 @@ void func_0022BDB8(Task *t)
 {
     func_00225A38();
     func_00225920();
-    if (t->x32 == t->x34) {
-        func_002274A0(D_00693AD0[1], 0xA0, 0, t->x46);
-        func_0022BD18((int)t, 0, t->x32, 0, -0x20);
+    if (t->firstRow == t->targetRow) {
+        func_002274A0(D_00693AD0[1], 0xA0, 0, t->transition);
+        func_0022BD18((int)t, 0, t->firstRow, 0, -0x20);
     } else {
-        func_002274A0(D_00693AD0[1], 0xA0, 1, t->x46);
-        func_0022BD18((int)t, 1, t->x32, 0, -0x20);
-        func_002274A0(D_00693AD0[1], 0xA0, 2, t->x46);
-        func_0022BD18((int)t, 2, t->x34, 0, (-(t->x46 * 0xA0)) / 4096 - 0x20);
+        func_002274A0(D_00693AD0[1], 0xA0, 1, t->transition);
+        func_0022BD18((int)t, 1, t->firstRow, 0, -0x20);
+        func_002274A0(D_00693AD0[1], 0xA0, 2, t->transition);
+        func_0022BD18((int)t, 2, t->targetRow, 0, (-(t->transition * 0xA0)) / 4096 - 0x20);
     }
     func_00225908();
     func_0022BCF0(t, D_00693AD0[0] + 0xC, D_00693AD0[1] + 1);
-    func_00225E88(D_00693AE8[0], D_00693AE8[1], D_00693AE8[2], D_00693AE8[3], t->x32, (u16)t->x3A, (u16)t->x30);
+    func_00225E88(D_00693AE8[0], D_00693AE8[1], D_00693AE8[2], D_00693AE8[3], t->firstRow, t->extent, (u16)t->itemCount);
     func_00225B00();
 }
 
@@ -165,21 +165,21 @@ void func_0022BF20(int a, int b)
     func_0022BA70(a, b);
     t->owner = 2;
     t->layer = 1;
-    t->b42 = 1;
+    t->requiredSelections = 1;
     t->update = TkMenuCtrlSelFileWindow;
     t->draw = func_0022BDB8;
     t->canClose = func_0022BF08;
     t->control.check = func_0022BF18;
     t->onRegister = func_0022BF10;
-    t->x30 = D_00693AB0;
-    t->x48 = 0;
-    t->x32 = 0;
-    t->x34 = 0;
+    t->itemCount = D_00693AB0;
+    t->selection = 0;
+    t->firstRow = 0;
+    t->targetRow = 0;
     t->group = 3;
-    t->x3A = 5;
-    t->x4A = 0x1D;
-    t->x4C = 0x32;
-    t->b37 = 0;
+    t->extent = 5;
+    t->x = 0x1D;
+    t->y = 0x32;
+    t->playSound = 0;
     TkMenuMainRegistWindow(t);
     D_00693AA8 = t;
 }
@@ -187,7 +187,7 @@ void func_0022BF20(int a, int b)
 void func_0022C008(void)
 {
     if (D_00693AA8 != 0) {
-        D_00693AA8->b45 = 0;
+        D_00693AA8->selectionStep = 0;
         D_00693AA8->state = 0;
     }
 }
@@ -209,7 +209,7 @@ void func_0022C060(void)
 {
     SysEntry *e = SYS_TBL;
 
-    e += D_00693AA8->x48;
+    e += D_00693AA8->selection;
     if (e->h0 != 0) {
         D_00693AC0 = e->h0;
     } else {
@@ -513,11 +513,11 @@ again:
         break;
     case 19:
         func_0022C060();
-        if (D_00693AA8->b45 > 0) {
+        if (D_00693AA8->selectionStep > 0) {
             *stp = 20;
             break;
         }
-        if (D_00693AA8->b45 < 0) {
+        if (D_00693AA8->selectionStep < 0) {
             *stp = 26;
         }
         break;
@@ -541,7 +541,7 @@ again:
         }
         type = func_0022C050();
         e = SYS_TBL;
-        e += D_00693AA8->x2C;
+        e += D_00693AA8->results[0];
         item = (e->h0 != 0) ? e->h0 : 0xFF;
         MsEquipSaveWeapon(chr, type, item);
         TkMsSetSaveParam(chr);
@@ -585,13 +585,13 @@ again:
     case 22: {
         Task *w = TOMenuGetYesNoWindow();
         if (w != 0) {
-            if (w->b45 < 0) {
+            if (w->selectionStep < 0) {
                 TOMenuCloseYesNoWindow();
                 st = 16;
                 goto again;
             }
-            if (w->b45 != 0) {
-                int sel = w->x2C;
+            if (w->selectionStep != 0) {
+                int sel = w->results[0];
                 TOMenuCloseYesNoWindow();
                 switch (sel) {
                 case 0:
@@ -612,7 +612,7 @@ again:
         int type = func_0022C050();
         SysEntry *e = SYS_TBL;
         int item;
-        e += D_00693AA8->x2C;
+        e += D_00693AA8->results[0];
         item = (e->h0 != 0) ? e->h0 : 0xFF;
         MsEquipSaveWeapon(chr, type, item);
         TkMsSetSaveParam(chr);

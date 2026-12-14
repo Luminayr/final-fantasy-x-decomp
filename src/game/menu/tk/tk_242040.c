@@ -484,34 +484,34 @@ void func_00243298(Task *window) {
     window->canClose = 0;
     window->close = 0;
     window->control.check = 0;
-    window->x46 = 0;
-    window->x38 = 0;
-    window->x48 = 0;
-    window->x3A = 0;
-    window->b37 = 1;
-    window->x24 = 0;
+    window->transition = 0;
+    window->transitionStep = 0;
+    window->selection = 0;
+    window->extent = 0;
+    window->playSound = 1;
+    window->message = 0;
     window->state = 0;
-    window->x2C = -1;
-    window->x30 = 0;
-    window->x32 = 0;
-    window->x34 = 0;
+    window->results[0] = -1;
+    window->itemCount = 0;
+    window->firstRow = 0;
+    window->targetRow = 0;
     window->group = 0;
     window->layer = 1;
-    window->b42 = 0;
+    window->requiredSelections = 0;
     window->b43 = 0;
-    window->x2E = -1;
+    window->results[1] = -1;
     window->owner = 1;
     window->b44 = 0;
     window->active = 0;
     window->closeRequested = 0;
-    window->b45 = 0;
-    window->x4A = 0;
-    window->x4C = 0;
-    window->x4E = 0;
+    window->selectionStep = 0;
+    window->x = 0;
+    window->y = 0;
+    window->width = 0;
     window->x50 = 0;
-    window->x52 = 0;
-    window->x54 = 0;
-    entry = &window->ext[15];
+    window->openRatio = 0;
+    window->openStep = 0;
+    entry = &MENU_RAW(window)->words[15];
     do {
         *entry = 0;
         index -= 1;
@@ -532,7 +532,7 @@ void TkMenuMainFreeWindow(Task *o) {
 
 void func_002433B8(Task *o) {
     if (o != 0) {
-        o->b45 = 0;
+        o->selectionStep = 0;
         o->state = 0;
     }
 }
@@ -582,12 +582,12 @@ void TkMenuMainFreeWindowGroup(int a0)
 }
 
 void func_00243508(Task *o) {
-    o->x52 += o->x54;
-    if (o->x52 < 0) {
-        o->x52 = 0;
+    o->openRatio += o->openStep;
+    if (o->openRatio < 0) {
+        o->openRatio = 0;
     }
-    if (o->x52 >= 0x1000) {
-        o->x52 = 0x1000;
+    if (o->openRatio >= 0x1000) {
+        o->openRatio = 0x1000;
     }
 }
 
@@ -720,9 +720,9 @@ void func_002439A0(void)
     }
     t->layer = 6;
     t->group = 1;
-    t->x4A = 0;
-    t->x4C = 9;
-    t->x4E = 0x200;
+    t->x = 0;
+    t->y = 9;
+    t->width = 0x200;
     TkMenuHelpMessage = 0;
     D_0069BB90 = 0;
     D_0069BB94 = 0;

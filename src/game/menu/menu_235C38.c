@@ -23,11 +23,11 @@ again:
     {
         switch (st) {
         case 0:
-            o->x48 = 1;
-            o->b45 = 0;
-            if (o->ext[0] != 0) {
+            o->selection = 1;
+            o->selectionStep = 0;
+            if (o->data.prompt.first != 0) {
                 *state = 1;
-            } else if (o->ext[14] == 1) {
+            } else if (o->data.prompt.waitForInput == 1) {
                 *state = 2;
             } else {
                 *state = 3;
@@ -46,28 +46,28 @@ again:
             }
             if (held & 0x5000) {
                 PLAY_SE(0x80000001);
-                o->x48 = o->x48 == 0;
+                o->selection = o->selection == 0;
             }
             return;
         case 2:
             if (trig == 0) {
                 return;
             }
-            if (o->b37 != 0) {
+            if (o->playSound != 0) {
                 PLAY_SE(0x80000001);
             }
         case 3:
             *state = 4;
             return;
         case 4:
-            o->b45 = 1;
-            o->x2C = o->x48;
+            o->selectionStep = 1;
+            o->results[0] = o->selection;
             *state = 5;
             st = 5;
             goto again;
         case 6:
-            o->x2C = (o->b45 = 1);
-            o->x48 = 1;
+            o->results[0] = (o->selectionStep = 1);
+            o->selection = 1;
             *state = 7;
             st = 7;
             goto again;
@@ -92,17 +92,17 @@ void func_00235DC8(Task *o)
     s32 tmp;
 
     w2 = 0;
-    w = func_00245520(*(void **)((u8 *)o + 0x24), 0);
+    w = func_00245520((void *)o->message, 0);
     h2 = (u32)w >> 16;
     w &= 0xFFFF;
     h = h2;
     w &= 0xFFFF;
-    if (*(s32 *)((u8 *)o + 0x58) != 0) {
+    if (o->data.prompt.first != 0) {
         s32 a;
         s32 b;
         h2 = h + 0x26;
-        a = func_00245520(*(void **)((u8 *)o + 0x58), 0) & 0xFFFF;
-        b = func_00245520(*(void **)((u8 *)o + 0x5C), 0) & 0xFFFF;
+        a = func_00245520((void *)o->data.prompt.first, 0) & 0xFFFF;
+        b = func_00245520((void *)o->data.prompt.second, 0) & 0xFFFF;
         w2 = b;
         if (b < a) {
             w2 = a;
@@ -110,22 +110,22 @@ void func_00235DC8(Task *o)
     }
     tmp = (0xC6 - h2) / 2;
     x = (0x1DC - w) / 2;
-    y = tmp + *(s32 *)((u8 *)o + 0x60);
+    y = tmp + o->data.prompt.offsetY;
     if (func_00247050(x, y, w + 0x24, h2 + 0xA) != 0) {
         y += 5;
-        func_002462C0(*(s32 *)((u8 *)o + 0x24), 0, x + 0x12, y);
-        if (*(s32 *)((u8 *)o + 0x58) != 0) {
+        func_002462C0(o->message, 0, x + 0x12, y);
+        if (o->data.prompt.first != 0) {
             s32 x2 = (0x1DC - w2) / 2;
             s32 y0 = y + h;
             s32 y2 = y0 + 8;
 
-            func_00246238(*(s32 *)((u8 *)o + 0x58), x2, y2);
-            if (o->x48 == 0) {
+            func_00246238(o->data.prompt.first, x2, y2);
+            if (o->selection == 0) {
                 func_00246220(x2, y2, w2);
             }
             y2 = y0 + 0x17;
-            func_00246238(*(s32 *)((u8 *)o + 0x5C), x2, y2);
-            if (o->x48 != 0) {
+            func_00246238(o->data.prompt.second, x2, y2);
+            if (o->selection != 0) {
                 func_00246220(x2, y2, w2);
             }
         }
@@ -146,18 +146,18 @@ s32 func_00235F50(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     temp_2->canClose = func_00235F48;
     temp_2->onRegister = 0;
     temp_2->control.step = 0;
-    temp_2->x30 = 2;
-    temp_2->b42 = temp_2->x48 = 1;
-    temp_2->x3A = 2;
+    temp_2->itemCount = 2;
+    temp_2->requiredSelections = temp_2->selection = 1;
+    temp_2->extent = 2;
     if (arg1 != 0) {
         temp_2->layer = 2;
     } else {
         temp_2->layer = 3;
     }
-    temp_2->x24 = arg0;
-    temp_2->ext[0] = arg1;
-    temp_2->ext[1] = arg2;
-    temp_2->ext[2] = arg3;
+    temp_2->message = arg0;
+    temp_2->data.prompt.first = arg1;
+    temp_2->data.prompt.second = arg2;
+    temp_2->data.prompt.offsetY = arg3;
     TkMenuMainRegistWindow(temp_2);
     return (s32) temp_2;
 }
@@ -194,11 +194,11 @@ again:
     {
         switch (st) {
         case 0:
-            o->x48 = 1;
-            o->b45 = 0;
-            if (o->ext[0] != 0) {
+            o->selection = 1;
+            o->selectionStep = 0;
+            if (o->data.prompt.first != 0) {
                 *state = 1;
-            } else if (o->ext[14] == 1) {
+            } else if (o->data.prompt.waitForInput == 1) {
                 *state = 2;
             } else {
                 *state = 3;
@@ -206,7 +206,7 @@ again:
             return;
         case 1:
             if (trig & 0x20) {
-                if (o->b37 != 0) {
+                if (o->playSound != 0) {
                     PLAY_SE(0x80000001);
                 }
                 st = 4;
@@ -219,7 +219,7 @@ again:
             }
             if (held & 0x5000) {
                 PLAY_SE(0x80000001);
-                o->x48 = o->x48 == 0;
+                o->selection = o->selection == 0;
             }
             return;
         case 2:
@@ -234,14 +234,14 @@ again:
             *state = 4;
             return;
         case 4:
-            o->b45 = 1;
-            o->x2C = o->x48;
+            o->selectionStep = 1;
+            o->results[0] = o->selection;
             *state = 5;
             st = 5;
             goto again;
         case 6:
-            o->x2C = 1;
-            o->b45 = -1;
+            o->results[0] = 1;
+            o->selectionStep = -1;
             *state = 7;
             st = 7;
             goto again;
@@ -258,12 +258,12 @@ int func_00236228(Task *t)
     int w;
     int h;
 
-    _TOGetMessageWH(0, (u8 *)t->x24, (s16 *)&w, (s16 *)&h, 0, 0); /* DEBT(CAST): text pointer in x24, sizes filled as words here */
-    if (t->ext[0] != 0) {
+    _TOGetMessageWH(0, (u8 *)t->message, (s16 *)&w, (s16 *)&h, 0, 0); /* DEBT(CAST): message address and dimensions are held in word-sized slots */
+    if (t->data.prompt.first != 0) {
         h += 0x30;
     }
     h += 0x10;
-    if (t->ext[15] != 0) {
+    if (t->data.prompt.style != 0) {
         h += 0xA;
         if (h < 30) {
             h = 30;

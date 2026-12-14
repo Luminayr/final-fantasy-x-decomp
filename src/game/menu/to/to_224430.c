@@ -93,15 +93,15 @@ Task * func_00224608(void)
         s32 *step = &t->control.step;
         *step = 0;
     }
-    t->ext[3] = 0;
+    MENU_MAP(t)->alpha = 0;
     t->onRegister = func_002246B8;
     t->update = func_002246C0;
     t->draw = TOMenuDrawWorldMapWindow;
     t->layer = 0x7;
-    t->ext[0] = 0x80;
-    t->ext[1] = 0x80;
-    t->ext[2] = 0x80;
-    t->ext[4] = 0x6;
+    MENU_MAP(t)->color[0] = 0x80;
+    MENU_MAP(t)->color[1] = 0x80;
+    MENU_MAP(t)->color[2] = 0x80;
+    MENU_MAP(t)->alphaStep = 0x6;
     TkMenuMainRegistWindow(t);
     return t;
 }
@@ -118,12 +118,12 @@ void func_002246B8(Task *window) {
 }
 
 void func_002246C0(Task *o) {
-    o->ext[3] += o->ext[4];
-    if (o->ext[3] < 0) {
-        o->ext[3] = 0;
+    MENU_MAP(o)->alpha += MENU_MAP(o)->alphaStep;
+    if (MENU_MAP(o)->alpha < 0) {
+        MENU_MAP(o)->alpha = 0;
     }
-    if (o->ext[3] > 0x80) {
-        o->ext[3] = 0x80;
+    if (MENU_MAP(o)->alpha > 0x80) {
+        MENU_MAP(o)->alpha = 0x80;
     }
 }
 
@@ -188,10 +188,10 @@ void TOMenuDrawWorldMapWindow(Task *t)
 
 s32 func_00224910(void)
 {
-    return D_00693360->ext[3];
+    return MENU_MAP(D_00693360)->alpha;
 }
 
 void func_00224920(s32 v)
 {
-    D_00693360->ext[4] = v;
+    MENU_MAP(D_00693360)->alphaStep = v;
 }

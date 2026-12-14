@@ -67,7 +67,7 @@ Task *TkMenuOpenStatusPageWindow(int a0, int idx, int a2, int a3);
 
 extern s32 D_00325F1C;
 extern s32 D_00693F60;
-extern s32 D_00693F64;
+extern Task *D_00693F64;
 void func_00235390(void);
 int TOSwapInternationalEnvExecNonBlock(void);
 void TOSwapInternationalEnvInitMenu(int a);

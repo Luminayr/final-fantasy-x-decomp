@@ -407,7 +407,7 @@ void TkMenuCtrlConfig(Task *t)
             *step = 11;
             break;
         case 6: {
-            s32 *p = &D_00693F64;
+            Task **p = &D_00693F64;
             *p = func_002369A0((int)TkMenuConfigMes(0x22), 0, 0);
             TOSwapInternationalEnvInit(func_001BD360());
             *step = 7;

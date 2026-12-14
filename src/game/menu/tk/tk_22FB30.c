@@ -45,9 +45,9 @@ void TkMn2DrawSelItemsHelp(Task *t)
     SysEntry *e;
     int r = 0;
 
-    if (t->x48 < (u16)t->x30) {
+    if (t->selection < (u16)t->itemCount) {
         e = SYS_TBL;
-        e += t->x48;
+        e += t->selection;
         switch (e->b2) {
         case 18:
             if (e->h0 != 0) {
@@ -88,30 +88,11 @@ void TkMn2DrawSelItemsHelp(Task *t)
     TkMenuSetHelpMessage(r);
 }
 
-typedef struct {
-    u8 pad00[0x1C];
-    int (*f1C)(void *, int, int);
-    u8 pad20[0x08];
-    s32 state;
-    s16 h2C[2];
-    u16 h30;
-    s16 h32;
-    s16 h34;
-    u8 b36;
-    u8 b37;
-    u8 pad38[0x02];
-    u16 h3A;
-    u8 pad3C[0x09];
-    s8 b45;
-    s16 h46;
-    s16 h48;
-} SelWin;
-
 int func_002429E0(int);
 
 void func_0022FCE0(Task *o)
 {
-    SelWin *t = (SelWin *)o;
+    Task *t = o;
     s32 *statep = &t->state;
     u16 s5 = func_00220318();
     u16 s4 = TOMenuGetControlPadRep();
@@ -132,12 +113,12 @@ loop:
         }
         *statep = 3;
     case 3: {
-        int row = t->h48 >> 1;
-        int maxrow = (t->h30 + 1) >> 1;
+        int row = t->selection >> 1;
+        int maxrow = ((u16)t->itemCount + 1) >> 1;
 
         if (s2 & 0x20) {
-            if (t->f1C != 0) {
-                int r = t->f1C(t, t->h48, t->b45);
+            if (t->control.check != 0) {
+                int r = t->control.check(t, t->selection, t->selectionStep);
                 if (r < 0) {
                     break;
                 }
@@ -146,7 +127,7 @@ loop:
                     break;
                 }
             }
-            if (t->b37 != 0) {
+            if (t->playSound != 0) {
                 ((int (*)(int))SndSepPlaySimple)(0x80000001);
             }
             *statep = 12;
@@ -158,57 +139,57 @@ loop:
             break;
         }
         if (s2 & 0x8000) {
-            if (!(t->h48 & 1)) {
+            if (!(t->selection & 1)) {
                 break;
             }
             ((int (*)(int))SndSepPlaySimple)(0x80000001);
-            t->h48 &= ~1;
+            t->selection &= ~1;
             TkMn2DrawSelItemsHelp(o);
             break;
         }
         if (s2 & 0x2000) {
-            if (t->h48 & 1) {
+            if (t->selection & 1) {
                 break;
             }
-            if (t->h48 < t->h30 - 1) {
-                t->h48 |= 1;
+            if (t->selection < (u16)t->itemCount - 1) {
+                t->selection |= 1;
             } else {
                 if (row == 0) {
                     break;
                 }
-                t->h48 -= 1;
+                t->selection -= 1;
             }
             ((int (*)(int))SndSepPlaySimple)(0x80000001);
             TkMn2DrawSelItemsHelp(o);
             break;
         }
         if ((s4 & 1) && s5 == 1 && row > 0) {
-            int dst = t->h32 - t->h3A;
+            int dst = t->firstRow - t->extent;
             if (dst < 0) {
                 dst = 0;
             }
-            if (dst == t->h32) {
+            if (dst == t->firstRow) {
                 break;
             }
-            t->h34 = dst;
+            t->targetRow = dst;
             ((int (*)(int))SndSepPlaySimple)(0x80000001);
             func_002429E0(0);
             state = 6;
             goto loop;
         }
         if ((s4 & 2) && s5 == 2 && row < maxrow - 1) {
-            int lim = maxrow - t->h3A;
-            int dst = t->h32 + t->h3A;
+            int lim = maxrow - t->extent;
+            int dst = t->firstRow + t->extent;
             if (dst >= lim) {
                 dst = lim;
                 if (dst < 0) {
                     dst = 0;
                 }
             }
-            if (dst == t->h32) {
+            if (dst == t->firstRow) {
                 break;
             }
-            t->h34 = dst;
+            t->targetRow = dst;
             ((int (*)(int))SndSepPlaySimple)(0x80000001);
             func_002429E0(0);
             state = 10;
@@ -217,9 +198,9 @@ loop:
         if ((s4 & 0x1000) && row > 0) {
             row--;
             ((int (*)(int))SndSepPlaySimple)(0x80000001);
-            t->h48 -= 2;
+            t->selection -= 2;
             TkMn2DrawSelItemsHelp(o);
-            if (row >= t->h32) {
+            if (row >= t->firstRow) {
                 break;
             }
             func_002429E0(0);
@@ -228,15 +209,15 @@ loop:
         }
         if ((s4 & 0x4000) && row < maxrow - 1) {
             ((int (*)(int))SndSepPlaySimple)(0x80000001);
-            if (t->h48 < t->h30 - 2) {
-                t->h48 += 2;
+            if (t->selection < (u16)t->itemCount - 2) {
+                t->selection += 2;
                 row++;
             } else {
-                t->h48 += 1;
+                t->selection += 1;
                 row++;
             }
             TkMn2DrawSelItemsHelp(o);
-            if (row < t->h32 + t->h3A) {
+            if (row < t->firstRow + t->extent) {
                 break;
             }
             func_002429E0(0);
@@ -246,17 +227,17 @@ loop:
         break;
     }
     case 4:
-        t->h46 = 0x1000;
+        t->transition = 0x1000;
         *statep = 5;
-        t->h34 = t->h32 = t->h32 - 1;
+        t->targetRow = t->firstRow = t->firstRow - 1;
         s2 = 0;
     case 5:
-        t->h46 -= 0x333;
-        if (t->h46 <= 0 || (s2 & 0x1000)) {
+        t->transition -= 0x333;
+        if (t->transition <= 0 || (s2 & 0x1000)) {
             s2 = 0;
-            t->h46 = 0;
-            t->h48 -= (t->h32 - t->h34) * 2;
-            t->h32 = t->h34;
+            t->transition = 0;
+            t->selection -= (t->firstRow - t->targetRow) * 2;
+            t->firstRow = t->targetRow;
             TkMn2DrawSelItemsHelp(o);
             func_002429E0(1);
             *statep = 3;
@@ -265,15 +246,15 @@ loop:
         }
         break;
     case 6:
-        t->h46 = 0x1000;
+        t->transition = 0x1000;
         *statep = 7;
     case 7:
-        t->h46 -= 0x111;
-        if (t->h46 <= 0) {
+        t->transition -= 0x111;
+        if (t->transition <= 0) {
             s2 = 0;
-            t->h46 = 0;
-            t->h48 -= (t->h32 - t->h34) * 2;
-            t->h32 = t->h34;
+            t->transition = 0;
+            t->selection -= (t->firstRow - t->targetRow) * 2;
+            t->firstRow = t->targetRow;
             TkMn2DrawSelItemsHelp(o);
             func_002429E0(1);
             *statep = 3;
@@ -282,19 +263,19 @@ loop:
         }
         break;
     case 8:
-        t->h46 = -0x1000;
+        t->transition = -0x1000;
         *statep = 9;
-        t->h34 = t->h32 = t->h32 + 1;
+        t->targetRow = t->firstRow = t->firstRow + 1;
         s2 = 0;
     case 9:
-        t->h46 += 0x333;
-        if (t->h46 >= 0 || (s2 & 0x4000)) {
-            t->h46 = 0;
-            t->h48 += (t->h34 - t->h32) * 2;
-            t->h32 = t->h34;
+        t->transition += 0x333;
+        if (t->transition >= 0 || (s2 & 0x4000)) {
+            t->transition = 0;
+            t->selection += (t->targetRow - t->firstRow) * 2;
+            t->firstRow = t->targetRow;
             TkMn2DrawSelItemsHelp(o);
-            if (t->h48 >= t->h30) {
-                t->h48 = t->h30 - 1;
+            if (t->selection >= (u16)t->itemCount) {
+                t->selection = (u16)t->itemCount - 1;
             }
             s2 = 0;
             func_002429E0(1);
@@ -304,16 +285,16 @@ loop:
         }
         break;
     case 10:
-        t->h46 = -0x1000;
+        t->transition = -0x1000;
         *statep = 11;
     case 11:
-        t->h46 += 0x111;
-        if (t->h46 >= 0) {
-            t->h46 = 0;
-            t->h48 += (t->h34 - t->h32) * 2;
-            t->h32 = t->h34;
-            if (t->h48 >= t->h30) {
-                t->h48 = t->h30 - 1;
+        t->transition += 0x111;
+        if (t->transition >= 0) {
+            t->transition = 0;
+            t->selection += (t->targetRow - t->firstRow) * 2;
+            t->firstRow = t->targetRow;
+            if (t->selection >= (u16)t->itemCount) {
+                t->selection = (u16)t->itemCount - 1;
             }
             s2 = 0;
             TkMn2DrawSelItemsHelp(o);
@@ -324,12 +305,12 @@ loop:
         }
         break;
     case 12:
-        t->h2C[t->b45] = t->h48;
-        t->b45++;
+        t->results[t->selectionStep] = t->selection;
+        t->selectionStep++;
         *statep = 13;
         break;
     case 14:
-        t->b45--;
+        t->selectionStep--;
         *statep = 15;
         break;
     case 13:
@@ -341,13 +322,13 @@ loop:
 
 void func_002302E8(Task *o) {
     if (o != 0) {
-        o->b45 = 0;
+        o->selectionStep = 0;
         o->state = 1;
     }
 }
 
 void func_00230300(Task *o) {
-    if (o->b45 == 0) {
+    if (o->selectionStep == 0) {
         func_0022FCE0(o);
     }
 }
@@ -366,9 +347,9 @@ void func_00230320(Task *t, int x, int y, int idx, int mode)
     LearnEntry *e;
 
     if (mode == 0) {
-        y -= t->x46 / 128;
+        y -= t->transition / 128;
     }
-    if (idx < 0 || idx >= (u16)t->x30) {
+    if (idx < 0 || idx >= (u16)t->itemCount) {
         return;
     }
     func_00226D88(x, y, 0x10);
@@ -412,9 +393,9 @@ void func_00230480(Task *a, int b, int page, int x, int y)
 void func_00230560(Task *t, int a1, int a2)
 {
     int x;
-    int y = D_00693C38[1] + a2 + (((t->x48 >> 1) - t->x32) << 5);
+    int y = D_00693C38[1] + a2 + (((t->selection >> 1) - t->firstRow) << 5);
 
-    if (t->x48 & 1) {
+    if (t->selection & 1) {
         x = a1 + D_00693C38[0];
     } else {
         x = a1 + D_00693C30[0];
@@ -426,19 +407,19 @@ void func_002305B8(Task *t, s32 unused)
 {
     s16 y = D_00693C38[1];
 
-    if (t->x32 == t->x34) {
-        func_002274A0(y, 0xE0, 0, t->x46);
-        func_00230480(t, 0, t->x32, 0, -0x20);
+    if (t->firstRow == t->targetRow) {
+        func_002274A0(y, 0xE0, 0, t->transition);
+        func_00230480(t, 0, t->firstRow, 0, -0x20);
     } else {
-        func_002274A0(y, 0xE0, 1, t->x46);
-        func_00230480(t, 1, t->x32, 0, -0x20);
-        func_002274A0(y, 0xE0, 2, t->x46);
-        func_00230480(t, 2, t->x34, 0, -(t->x46 * 0xE0) / 0x1000 - 0x20);
+        func_002274A0(y, 0xE0, 1, t->transition);
+        func_00230480(t, 1, t->firstRow, 0, -0x20);
+        func_002274A0(y, 0xE0, 2, t->transition);
+        func_00230480(t, 2, t->targetRow, 0, -(t->transition * 0xE0) / 0x1000 - 0x20);
     }
     func_00225908();
-    func_00225E88(D_00693C40[0], D_00693C40[1], D_00693C40[2], D_00693C40[3], t->x32, (u16)t->x3A,
-                  ((u16)t->x30 + 1) >> 1);
-    if (t->b45 >= 0) {
+    func_00225E88(D_00693C40[0], D_00693C40[1], D_00693C40[2], D_00693C40[3], t->firstRow, t->extent,
+                  ((u16)t->itemCount + 1) >> 1);
+    if (t->selectionStep >= 0) {
         func_00230560(t, 0xC, 1);
     }
 }
@@ -455,7 +436,7 @@ void func_00230700(Task *t)
     func_002492F0();
     func_00225A38();
     V5_func_00225920_void();
-    if (t->ext[1] != 0) {
+    if (t->data.learn.active != 0) {
         func_00226FC0(&D_00693C18);
         text = TkMn2GetCommandName(e[1]);
         w = func_00226AD0((u8 *)text);
@@ -479,7 +460,7 @@ void func_00230838(void)
 
     if (t != 0) {
         t->state = 0;
-        t->b45 = 0;
+        t->selectionStep = 0;
     }
 }
 
@@ -489,7 +470,7 @@ void func_00230858(void)
 
     if (t != 0) {
         t->state = 0;
-        t->b45 = 0;
+        t->selectionStep = 0;
     }
 }
 
@@ -509,36 +490,6 @@ void func_00230898(void)
     }
 }
 
-typedef struct {
-    u8 pad00[0x08];
-    void *f08;
-    void *f0C;
-    void *f10;
-    void *f14;
-    u8 pad18[0x04];
-    s32 w1C;
-    u8 pad20[0x10];
-    s16 h30;
-    s16 h32;
-    s16 h34;
-    s8 b36;
-    s8 b37;
-    u8 pad38[0x02];
-    s16 h3A;
-    u8 pad3C[0x02];
-    s8 b3E;
-    s8 b3F;
-    u8 pad40[0x02];
-    s8 b42;
-    u8 pad43[0x02];
-    s8 b45;
-    u8 pad46[0x02];
-    s16 h48;
-    u8 pad4A[0x0E];
-    s32 w58;
-    s32 w5C;
-} LimitWin;
-
 int func_00224998(void);
 void func_002253E8(int);
 void func_002308B8(int);
@@ -555,25 +506,25 @@ void func_002308B8(int player)
 
     {
         int kind = 2;
-        task->ext[0] = player;
-        task->x48 = 0;
-        task->x32 = 0;
-        task->x34 = 0;
-        task->ext[1] = active;
+        task->data.learn.player = player;
+        task->selection = 0;
+        task->firstRow = 0;
+        task->targetRow = 0;
+        task->data.learn.active = active;
         task->update = func_00230300;
         task->draw = func_00230700;
         task->canClose = func_00230820;
         task->layer = 1;
         task->owner = kind;
-        task->b42 = 1;
-        task->b45 = -1;
+        task->requiredSelections = 1;
+        task->selectionStep = -1;
         task->onRegister = func_00230830;
     }
     windowId = func_00224998();
-    task->b37 = active;
-    task->x30 = (s16)windowId;
+    task->playSound = active;
+    task->itemCount = (s16)windowId;
     task->group = 3;
-    task->x3A = 7;
+    task->extent = 7;
     TkMenuMainRegistWindow(task);
     D_00693C50 = task;
     func_00227480(D_00571E00);
@@ -588,26 +539,26 @@ void func_00230998(int a)
     func_002253E8(1);
     t->control.step = 0;
     two = 2; /* DEBT(FAKE): early constant load */
-    t->ext[0] = a;
+    t->data.learn.player = a;
     t->layer = 1;
-    t->x48 = 0;
-    t->x32 = 0;
-    t->x34 = 0;
-    t->ext[1] = 0;
+    t->selection = 0;
+    t->firstRow = 0;
+    t->targetRow = 0;
+    t->data.learn.active = 0;
     t->update = func_00230300;
     t->draw = func_00230700;
     t->canClose = func_00230820;
     t->owner = two;
-    t->b42 = 1;
-    t->b45 = -1;
+    t->requiredSelections = 1;
+    t->selectionStep = -1;
     t->onRegister = func_00230830;
-    t->x30 = func_00224998();
+    t->itemCount = func_00224998();
     t->group = 3;
-    t->x3A = 7;
-    t->b37 = 0;
-    t->x32 = ((u32 *)D_00693CD8)[a];
-    t->x34 = ((u32 *)D_00693CD8)[a];
-    t->x48 = ((u32 *)D_00693D18)[a];
+    t->extent = 7;
+    t->playSound = 0;
+    t->firstRow = ((u32 *)D_00693CD8)[a];
+    t->targetRow = ((u32 *)D_00693CD8)[a];
+    t->selection = ((u32 *)D_00693D18)[a];
     TkMenuMainRegistWindow(t);
     D_00693C54 = t;
 }
@@ -652,23 +603,23 @@ loop:
         state = 3;
         goto loop;
     case 3: {
-        LimitWin *m = (LimitWin *)D_00326030;
-        s16 s2 = m->h48;
-        s8 s7 = m->b45;
+        Task *m = D_00326030;
+        s16 s2 = m->selection;
+        s8 s7 = m->selectionStep;
 
         switch (s2) {
         case 0: {
             int p = TkMenuGetCurrentPlayer();
             if (D_00693C50 == 0) {
                 func_002308B8(p);
-                D_00693C50->b45 = -1;
+                D_00693C50->selectionStep = -1;
             } else {
                 func_002253E8(0);
             }
-            D_00693C50->x30 = func_00224998();
-            D_00693C50->x32 = D_00693C58[p];
-            D_00693C50->x34 = D_00693C58[p];
-            D_00693C50->x48 = D_00693C98[p];
+            D_00693C50->itemCount = func_00224998();
+            D_00693C50->firstRow = D_00693C58[p];
+            D_00693C50->targetRow = D_00693C58[p];
+            D_00693C50->selection = D_00693C98[p];
             func_00230898();
             break;
         }
@@ -676,14 +627,14 @@ loop:
             int p = TkMenuGetCurrentPlayer();
             if (D_00693C54 == 0) {
                 func_00230998(p);
-                D_00693C54->b45 = -1;
+                D_00693C54->selectionStep = -1;
             } else {
                 func_002253E8(1);
             }
-            D_00693C54->x30 = func_00224998();
-            D_00693C54->x32 = ((u32 *)D_00693CD8)[p];
-            D_00693C54->x34 = ((u32 *)D_00693CD8)[p];
-            D_00693C54->x48 = ((u32 *)D_00693D18)[p];
+            D_00693C54->itemCount = func_00224998();
+            D_00693C54->firstRow = ((u32 *)D_00693CD8)[p];
+            D_00693C54->targetRow = ((u32 *)D_00693CD8)[p];
+            D_00693C54->selection = ((u32 *)D_00693D18)[p];
             func_00230878();
             break;
         }
@@ -713,23 +664,23 @@ loop:
     case 6:
         if (D_00693C54 != 0) {
             int p2 = TkMenuGetCurrentPlayer();
-            if (D_00693C54->b45 > 0) {
+            if (D_00693C54->selectionStep > 0) {
                 LearnEntry *table = (LearnEntry *)0x1D57300;
                 func_002EF240(D_00571E10);
-                if (func_00225648(p2) != table[D_00693C54->x48].id) {
-                    func_002EF240(D_00571E28, func_00225648(p2), table[D_00693C54->x48].id);
+                if (func_00225648(p2) != table[D_00693C54->selection].id) {
+                    func_002EF240(D_00571E28, func_00225648(p2), table[D_00693C54->selection].id);
                     SndSepPlaySimple(0x80000064);
                 } else {
                     SndSepPlaySimple(0x80000003);
                 }
                 func_002253E8(1);
-                func_00225620(p2, table[D_00693C54->x48].id);
+                func_00225620(p2, table[D_00693C54->selection].id);
                 func_00230858();
                 break;
             }
-            if (D_00693C54->b45 < 0) {
-                ((s32 *)D_00693CD8)[p2] = D_00693C54->x32;
-                ((s32 *)D_00693D18)[p2] = D_00693C54->x48;
+            if (D_00693C54->selectionStep < 0) {
+                ((s32 *)D_00693CD8)[p2] = D_00693C54->firstRow;
+                ((s32 *)D_00693D18)[p2] = D_00693C54->selection;
                 *statep = 2;
                 break;
             }
@@ -743,16 +694,16 @@ loop:
         if ((s5 & 4) && s6 == 4) {
             p = TkMenuGetCurrentPlayer();
             SndSepPlaySimple(0x80000004);
-            ((s32 *)D_00693CD8)[p] = D_00693C54->x32;
-            ((s32 *)D_00693D18)[p] = D_00693C54->x48;
+            ((s32 *)D_00693CD8)[p] = D_00693C54->firstRow;
+            ((s32 *)D_00693D18)[p] = D_00693C54->selection;
             func_002429F0();
             p = TkMenuGetCurrentPlayer();
             func_002253E8(1);
             if (D_00693C54 != 0) {
-                D_00693C54->x30 = func_00224998();
-                D_00693C54->x32 = ((u32 *)D_00693CD8)[p];
-                D_00693C54->x34 = ((u32 *)D_00693CD8)[p];
-                D_00693C54->x48 = ((u32 *)D_00693D18)[p];
+                D_00693C54->itemCount = func_00224998();
+                D_00693C54->firstRow = ((u32 *)D_00693CD8)[p];
+                D_00693C54->targetRow = ((u32 *)D_00693CD8)[p];
+                D_00693C54->selection = ((u32 *)D_00693D18)[p];
                 TkMn2DrawSelItemsHelp(D_00693C54);
             }
             break;
@@ -760,16 +711,16 @@ loop:
         if ((s5 & 8) && s6 == 8) {
             p = TkMenuGetCurrentPlayer();
             SndSepPlaySimple(0x80000004);
-            ((s32 *)D_00693CD8)[p] = D_00693C54->x32;
-            ((s32 *)D_00693D18)[p] = D_00693C54->x48;
+            ((s32 *)D_00693CD8)[p] = D_00693C54->firstRow;
+            ((s32 *)D_00693D18)[p] = D_00693C54->selection;
             func_00242980();
             p = TkMenuGetCurrentPlayer();
             func_002253E8(1);
             if (D_00693C54 != 0) {
-                D_00693C54->x30 = func_00224998();
-                D_00693C54->x32 = ((u32 *)D_00693CD8)[p];
-                D_00693C54->x34 = ((u32 *)D_00693CD8)[p];
-                D_00693C54->x48 = ((u32 *)D_00693D18)[p];
+                D_00693C54->itemCount = func_00224998();
+                D_00693C54->firstRow = ((u32 *)D_00693CD8)[p];
+                D_00693C54->targetRow = ((u32 *)D_00693CD8)[p];
+                D_00693C54->selection = ((u32 *)D_00693D18)[p];
                 TkMn2DrawSelItemsHelp(D_00693C54);
             }
             break;
@@ -782,11 +733,11 @@ loop:
         func_00230838();
         *statep = 9;
     case 9:
-        if (D_00693C50 != 0 && D_00693C50->b45 != 0) {
+        if (D_00693C50 != 0 && D_00693C50->selectionStep != 0) {
             int p2 = TkMenuGetCurrentPlayer();
-            D_00693C58[p2] = D_00693C50->x32;
-            D_00693C98[p2] = D_00693C50->x48;
-            D_00693C50->b45 = -1;
+            D_00693C58[p2] = D_00693C50->firstRow;
+            D_00693C98[p2] = D_00693C50->selection;
+            D_00693C50->selectionStep = -1;
             *statep = 2;
             break;
         }
@@ -799,16 +750,16 @@ loop:
         if ((s5 & 4) && s6 == 4) {
             p = TkMenuGetCurrentPlayer();
             SndSepPlaySimple(0x80000004);
-            D_00693C58[p] = D_00693C50->x32;
-            D_00693C98[p] = D_00693C50->x48;
+            D_00693C58[p] = D_00693C50->firstRow;
+            D_00693C98[p] = D_00693C50->selection;
             func_002429F0();
             p = TkMenuGetCurrentPlayer();
             func_002253E8(0);
             if (D_00693C50 != 0) {
-                D_00693C50->x30 = func_00224998();
-                D_00693C50->x32 = D_00693C58[p];
-                D_00693C50->x34 = D_00693C58[p];
-                D_00693C50->x48 = D_00693C98[p];
+                D_00693C50->itemCount = func_00224998();
+                D_00693C50->firstRow = D_00693C58[p];
+                D_00693C50->targetRow = D_00693C58[p];
+                D_00693C50->selection = D_00693C98[p];
                 TkMn2DrawSelItemsHelp(D_00693C50);
             }
             break;
@@ -816,16 +767,16 @@ loop:
         if ((s5 & 8) && s6 == 8) {
             p = TkMenuGetCurrentPlayer();
             SndSepPlaySimple(0x80000004);
-            D_00693C58[p] = D_00693C50->x32;
-            D_00693C98[p] = D_00693C50->x48;
+            D_00693C58[p] = D_00693C50->firstRow;
+            D_00693C98[p] = D_00693C50->selection;
             func_00242980();
             p = TkMenuGetCurrentPlayer();
             func_002253E8(0);
             if (D_00693C50 != 0) {
-                D_00693C50->x30 = func_00224998();
-                D_00693C50->x32 = D_00693C58[p];
-                D_00693C50->x34 = D_00693C58[p];
-                D_00693C50->x48 = D_00693C98[p];
+                D_00693C50->itemCount = func_00224998();
+                D_00693C50->firstRow = D_00693C58[p];
+                D_00693C50->targetRow = D_00693C58[p];
+                D_00693C50->selection = D_00693C98[p];
                 TkMn2DrawSelItemsHelp(D_00693C50);
             }
             break;

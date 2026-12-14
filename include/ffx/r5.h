@@ -50,7 +50,7 @@ extern int D_00693E20;
 /* 4-byte records, first byte is an in-use flag */
 typedef struct Flag4 { u8 on; u8 b1; u8 b2; u8 pad3; } Flag4; /* D_00693E48: text cells, on = first byte of the character */
 extern Flag4 D_00693E48[];
-extern Task *func_002373D8(MenuSelectionCheck check, s32 *values, s32 *limits, s32 count, s32 width, s32 mode);
+extern Task *func_002373D8(MenuSelectionCheck check, s32 *labels, s32 *help, s32 count, s32 width, s32 mode);
 extern long func_00266DE8();
 
 extern Task D_0069A880[32];
