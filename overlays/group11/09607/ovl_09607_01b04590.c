@@ -3,7 +3,7 @@
 extern float D_01B00B3C[3];
 extern float D_01B00B58[3];
 
-void func_01B044F8(void *a0);
+void func_01B044F8(float *out);
 
 void func_01B04590(void)
 {
