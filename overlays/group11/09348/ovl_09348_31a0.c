@@ -5,7 +5,7 @@ extern void func_01B02A60(struct ScriptWork *, void *);
 extern void func_01B02A90(struct ScriptWork *, void *);
 extern void func_01B02AC0(void);
 extern void func_01B02D98(void);
-extern void func_01B09960(PartTimer *, s32);
+extern void func_01B09960(BlurTrack *, s32);
 extern void func_01B09A68(ParticleShake *, s32);
 
 void func_01B031A0(void) {
@@ -16,7 +16,7 @@ void func_01B031A0(void) {
     PartCallback *secondCallbacks = base->parts.secondCallbacks;
     ParticlePart *secondParts = base->parts.second;
     P8PObj *secondObject = &base->parts.objects[5];
-    PartTimer *timer = &base->timers[0];
+    BlurTrack *blur = &base->blurs[0];
     ParticleShake *shake = &base->shakes[0];
     ParticlePart *p;
     s32 i;
@@ -48,11 +48,11 @@ void func_01B031A0(void) {
     func_01B02AC0();
     func_01B02D98();
 
-    base->timers[0].w00 = 0;
-    timer->w04 = 0x64;
-    timer->w08 = 0x28;
-    timer->delay = 0;
-    func_01B09960(timer, 0x50);
+    ClearBlurCallback(&base->blurs[0]);
+    blur->start = 0x64;
+    blur->end = 0x28;
+    blur->delay = 0;
+    func_01B09960(blur, 0x50);
 
     func_01B09A68(shake, 0x28);
     SetPartShake(shake);

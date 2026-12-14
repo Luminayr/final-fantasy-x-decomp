@@ -1,9 +1,11 @@
+#include "blur_track.h"
+#include "color_track.h"
 #include "common.h"
 
 extern u8 *D_01B0BD58;
 extern void func_01B03BE8(void);
-extern void func_01B0ACF8(void *, s32);
-extern void func_01B0AE68(void *, s32);
+extern void func_01B0ACF8(ColorTrack *, s32);
+extern void func_01B0AE68(BlurTrack *, s32);
 extern s32 func_01B072E8(void (*)(void));
 extern void func_01B074B0(s32);
 
@@ -13,28 +15,30 @@ void ovl_09209_01b04520(void)
     s32 r;
 
     {
-        u8 *p = base + 0x5BE0;
-        p[0x82] = 0xFF;
-        p[0x81] = 0xFF;
-        p[0x80] = 0xFF;
-        p[0x83] = 0x80;
-        p[0x84] = 0xFF;
-        p[0x85] = 0xFF;
-        p[0x86] = 0xFF;
-        p[0x87] = 0;
-        *(s32 *)(p + 0x88) = 0;
-        p[0x98] = 0x48;
-        p[0x99] = 0;
+        ColorTrack *p = (ColorTrack *)(base + 0x5BE0);
+        p->start[2] = 0xFF;
+        p->start[1] = 0xFF;
+        p->start[0] = 0xFF;
+        p->start[3] = 0x80;
+        p->end[0] = 0xFF;
+        p->end[1] = 0xFF;
+        p->end[2] = 0xFF;
+        p->end[3] = 0;
+        p->delay = 0;
+        p->blend = 0x48;
+        p->fix = 0;
         func_01B0ACF8(p, 0x18);
     }
     {
-        u8 *p = base + 0x5C9C;
+        BlurTrack *p = (BlurTrack *)(base + 0x5C9C);
+        /* DEBT(REG): Reuse a1 for the end strength before passing the duration. */
         register s32 c __asm__("$5") = 0x14;
+        /* DEBT(ORDER): Load the end strength before clearing the callback. */
         __asm__ volatile("" : "+r"(c));
-        *(s32 *)(p + 0) = 0;
-        *(s32 *)(p + 4) = 0x50;
-        *(s32 *)(p + 8) = c;
-        *(s32 *)(p + 12) = 0;
+        ClearBlurCallback(p);
+        p->start = 0x50;
+        p->end = c;
+        p->delay = 0;
         func_01B0AE68(p, 0x5A);
     }
 

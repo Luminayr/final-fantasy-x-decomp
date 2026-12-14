@@ -1,48 +1,32 @@
+#include "blur_track.h"
 #include "particle_shake.h"
 #include "p8_types.h"
 #include "vu0.h"
 
-typedef struct {
-    u8 pad00[0x18];
-    u16 h18;
-} OvlObj18;
-
-typedef struct {
-    u8 pad00[0x80];
-    float m80[16];
-    float fC0;
-    float fC4;
-    float fC8;
-    u8 padCC[0x04];
-    float pos[4];
-    u8 padE0[0x40];
-    int idx120;
-} OvlObj;
-
 extern u8 g_68a8[];
-extern u8 g_68e0[];
-extern int g_6924;
+extern P8PppMgr g_68e0;
+extern u8 *g_6924;
 extern int g_68c8;
 extern int g_68cc;
 extern int g_68d0;
-extern OvlObj18 *g_68d4;
+extern BlurTrack *g_68d4;
 extern ParticleShake *g_68d8;
 extern int g_0688[];
 extern void fn_0b50(P8Task *);
 
 extern int func_01B032F0(void *);
-extern int func_01B04250(void *, int);
+extern int func_01B04250(P8PppMgr *, u8 *);
 extern void func_01B01E98(void *);
 extern float func_01B01CA0(int);
 extern void func_01B01850(int, void *, int);
 extern void func_01B04EA0(void *, void *, void *);
 extern void func_002DD128(void *);
 extern void func_002DD318(void *, void *, float);
-extern OvlObj *func_01B05F98(void);
+extern P8PObj *func_01B05F98(void);
 extern float func_002B3DB0(float);
 extern void func_002DCE38(void *, void *, void *);
 extern void func_002DCE08(void *, void *, void *);
-extern void func_01B04170(void *, void *, int, int, int, int, float);
+extern void func_01B04170(P8PppMgr *, P8PObj *, int, float, int, int, P8PObjFn);
 extern void func_01B01E10(int, int, void *);
 extern void func_002DD1C8(void *, void *, float);
 
@@ -52,8 +36,8 @@ void ovl_09429_1120(P8Task *task)
     int r1;
 
     r0 = func_01B032F0(g_68a8);
-    r1 = func_01B04250(g_68e0, g_6924);
-    if (r1 == 1 && r0 == 1 && g_68d0 <= 0 && (g_68d8->flags & 0x8000) && (g_68d4->h18 & 0x8000)) {
+    r1 = func_01B04250(&g_68e0, g_6924);
+    if (r1 == 1 && r0 == 1 && g_68d0 <= 0 && (g_68d8->flags & 0x8000) && (g_68d4->flags & 0x8000)) {
         task->arg.value = 3;
         task->top->fn = fn_0b50;
     }
@@ -69,7 +53,7 @@ void ovl_09429_11d8(void)
     float vB0[4];
     float vC0[4];
     int i;
-    OvlObj *obj;
+    P8PObj *obj;
 
     if (g_68cc > 0) {
         g_68cc--;
@@ -106,25 +90,25 @@ void ovl_09429_11d8(void)
         func_002DD318(m0, m0, func_002B3DB0(3.1415927f));
         func_002DCE38(m0, m1, m0);
         func_002DCE08(vC0, m0, vB0);
-        func_01B04170(g_68e0, obj, 0, 0, 0, 0, 0.2f);
-        obj->fC0 = func_002B3DB0(0.17453294f);
-        obj->fC4 = func_002B3DB0(6.2831855f);
-        obj->fC8 = func_002B3DB0(0.17453294f);
-        obj->pos[0] = vA0[0] + vC0[0];
-        obj->pos[1] = vA0[1] + vC0[1];
-        obj->pos[2] = vA0[2] + vC0[2];
+        func_01B04170(&g_68e0, obj, 0, 0.2f, 0, 0, 0);
+        obj->rot.v.x = func_002B3DB0(0.17453294f);
+        obj->rot.v.y = func_002B3DB0(6.2831855f);
+        obj->rot.v.z = func_002B3DB0(0.17453294f);
+        obj->trans.f[0] = vA0[0] + vC0[0];
+        obj->trans.f[1] = vA0[1] + vC0[1];
+        obj->trans.f[2] = vA0[2] + vC0[2];
     }
 }
 
-void ovl_09429_1400(OvlObj *obj)
+void ovl_09429_1400(P8PObj *obj)
 {
     float m0[16];
     float m1[16];
 
-    func_01B01E10(-1, g_0688[obj->idx120], m0);
+    func_01B01E10(-1, g_0688[obj->param.chr], m0);
     func_002DD128(m1);
     func_002DD1C8(m1, m1, 1.5707964f);
-    func_002DCE38(obj->m80, m0, m1);
-    MMI_COPY_LQ_A3(obj->pos, &m0[12]);
-    MMI_COPY_SQ_A3(obj->pos);
+    func_002DCE38(obj->basis.matrix[0], m0, m1);
+    MMI_COPY_LQ_A3(obj->trans.f, &m0[12]);
+    MMI_COPY_SQ_A3(obj->trans.f);
 }

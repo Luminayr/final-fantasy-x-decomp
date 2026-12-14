@@ -9,7 +9,7 @@ extern u8 D_01B0A448;
 extern PartScene9612 *D_01B0A568;
 
 extern P8PObj *func_01B05CB0(void *, P8PObj *, int, int, int, P8PObjFn, float);
-extern void func_01B09360(PartTimer *, int);
+extern void func_01B09360(BlurTrack *, int);
 extern void func_01B09468(ParticleShake *, int);
 extern void func_01B09748(void *, int, int, float, float);
 extern void func_01B09F18(void *, int);
@@ -27,7 +27,7 @@ void func_01B02E20(void) {
 void func_01B02E40(void) {
     PartScene9612 *s = D_01B0A568;
     P8PObj *obj = &s->parts.objects[7];
-    PartTimer *timer;
+    BlurTrack *blur;
     ParticleShake *wave;
     u8 *p;
 
@@ -36,13 +36,13 @@ void func_01B02E40(void) {
     *(obj->rot.f + 1) = s->f1800;
     *(obj->trans.f + 1) -= 2.0f;
 
-    timer = &s->timers[1];
-    s->timers[1].w00 = 0;
-    timer->w04 = 40;
-    timer->w08 = 0;
-    timer->delay = 50;
+    blur = &s->blurs[1];
+    s->blurs[1].onFinish = 0;
+    blur->start = 40;
+    blur->end = 0;
+    blur->delay = 50;
     s->vec1500[1] = s->vec1510[1];
-    func_01B09360(timer, 1);
+    func_01B09360(blur, 1);
 
     wave = &s->shakes[1];
     func_01B09468(wave, 25);

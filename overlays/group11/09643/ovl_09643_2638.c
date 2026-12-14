@@ -1,3 +1,4 @@
+#include "blur_track.h"
 #include "particle_shake.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09643 (0x01B02638..0x01B02830)
  * .text: 1 function (504 bytes)
@@ -13,7 +14,7 @@ void func_01B05980(void *a0, void *a1);
 void func_01B06348(void *a0, void *a1, void *a2);
 void func_01B043E0(int a0, void *a1, void *a2);
 void func_01B05510(void *a0, void *a1, int a2, int a3, int a4, void *a5, float f0);
-void func_01B08D30(void *a0, int a1);
+void func_01B08D30(BlurTrack *a0, int a1);
 void func_01B08E38(ParticleShake *a0, int a1);
 void func_01B04A60(int a0);
 
@@ -24,7 +25,7 @@ void func_01B02638(void)
     u8 *s0;
     u8 *s2;
     u8 *s3;
-    u8 *v0;
+    BlurTrack *v0;
     ParticleShake *q;
 
     func_00118098(0, 0x10000);
@@ -64,11 +65,11 @@ void func_01B02638(void)
     }
     *(float *)(s0 + 0xC4) = *(float *)(s0 + 0x31C8);
     *(float *)(s0 + 0xD4) -= 1.0f;
-    v0 = s0 + 0xC5C;
-    *(int *)(v0 + 0x00) = 0;
-    *(int *)(v0 + 0x04) = 0x28;
-    *(int *)(v0 + 0x0C) = 0x28;
-    *(int *)(v0 + 0x08) = 0;
+    v0 = (BlurTrack *)(s0 + 0xC5C);
+    v0->onFinish = 0;
+    v0->start = 0x28;
+    v0->delay = 0x28;
+    v0->end = 0;
     func_01B08D30(v0, 0x96);
     q = (ParticleShake *)(s0 + 0xC78);
     func_01B08E38(q, 0x1E);

@@ -1,3 +1,4 @@
+#include "blur_track.h"
 #include "model_trail.h"
 #include "vu0.h"
 
@@ -13,7 +14,7 @@ void func_01B05138(int a0, void *a1, void *a2);
 void **func_01B067F8(void *a0, int a1);
 void func_01B01CA8(ModelTrail *trail, TrailRes *resource);
 void func_01B04AC8(int a0, int a1, float f0, float f1, float f2);
-void func_01B09A88(void *a0, int a1);
+void func_01B09A88(BlurTrack *a0, int a1);
 
 void func_01B02888(void)
 {
@@ -23,7 +24,7 @@ void func_01B02888(void)
     u8 *s2 = s3 + 0xA60;
     void *tex;
     ModelTrail *trail;
-    u8 *s4;
+    BlurTrack *s4;
     int i;
 
     func_01B066D8(D_01B0A0B8, s3 + 0x5F0);
@@ -56,11 +57,11 @@ void func_01B02888(void)
         trail->startColor.rgba[3] = 0x18;
         trail++;
     }
-    s4 = s3 + 0xBE0;
+    s4 = (BlurTrack *)(s3 + 0xBE0);
     func_01B04AC8(-1, 1, 1.0f, 1.0f, 1.0f);
-    *(float *)(s3 + 0xBE0) = 0.0f;
-    *(int *)(s4 + 0x04) = 0x50;
-    *(int *)(s4 + 0x08) = 0;
-    *(int *)(s4 + 0x0C) = 0;
+    s4->onFinish = 0;
+    s4->start = 0x50;
+    s4->end = 0;
+    s4->delay = 0;
     func_01B09A88(s4, 0x2D);
 }

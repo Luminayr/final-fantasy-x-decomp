@@ -1,3 +1,4 @@
+#include "blur_track.h"
 #ifndef FFX_MODEL_PARTICLE_SCENE_H
 #define FFX_MODEL_PARTICLE_SCENE_H
 
@@ -51,14 +52,6 @@ typedef struct {
 } BeamPath;
 
 typedef struct {
-    float phase;
-    s32 duration;
-    s32 delay;
-    s32 mode;
-    u8 pad10[12];
-} ParticleTimer;
-
-typedef struct {
     s32 unused, count;
 } ParticleObjectConfig;
 
@@ -101,9 +94,9 @@ typedef struct {
     Emitter emitter;
     u8 pad3668[0x8];
     ColorTrack colors[2];
-    ParticleTimer phaseTimer;
-    ParticleTimer beamTimer;
-    ParticleTimer impactTimer;
+    BlurTrack phaseBlur;
+    BlurTrack beamBlur;
+    BlurTrack impactBlur;
     ParticleShake shakes[2];
     u8 pad3864[0xC];
     u8 effect[0x10];
@@ -205,9 +198,9 @@ typedef struct {
     u8 pad1ED8[8];
     ParticleImpactModel impactModel;
     ColorTrack colors[2];
-    ParticleTimer phaseTimer;
-    ParticleTimer beamTimer;
-    ParticleTimer impactTimer;
+    BlurTrack phaseBlur;
+    BlurTrack beamBlur;
+    BlurTrack impactBlur;
     ParticleShake shakes[8];
     u8 pad2594[12];
     ParticleTransition transitions[2];

@@ -8,7 +8,7 @@ void func_01B025B8(BeamPath *a0, float *a1, float *a2, float a3);
 void func_01B04E70(int a0, int a1, int a2, float *a3);
 P8Task *func_01B06F90(P8TaskFn);
 void func_01B07158(P8Task *);
-void func_01B0AB10(ParticleTimer *a0, int a1);
+void func_01B0AB10(BlurTrack *a0, int a1);
 
 static inline void copy_vec(void *dst, void *src)
 {
@@ -21,7 +21,7 @@ void func_01B027B8(void)
     float v00[4];
     float v10[4];
     ParticleScene9607 *w = D_01B0BC98;
-    ParticleTimer *oc;
+    BlurTrack *blur;
 
     copy_vec(v10, w->ground);
     v10[1] -= 30.0f;
@@ -34,10 +34,10 @@ void func_01B027B8(void)
 
     func_01B07158(func_01B06F90(func_01B02338));
 
-    oc = &w->beamTimer;
-    oc->phase = 0.0f;
-    oc->duration = 0x3C;
-    oc->mode = 2;
-    oc->delay = 0;
-    func_01B0AB10(oc, 0xE);
+    blur = &w->beamBlur;
+    blur->onFinish = 0;
+    blur->start = 0x3C;
+    blur->delay = 2;
+    blur->end = 0;
+    func_01B0AB10(blur, 0xE);
 }

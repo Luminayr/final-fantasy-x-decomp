@@ -8,7 +8,7 @@ extern ParticleScene9607 *D_01B0BC98;
 void func_01B05D60(int a0, int a1);
 extern s32 func_01B072F0(void *, ParticleModel *, int, int, int, ParticleModelUpdate, float);
 void func_01B0A9A0(ColorTrack *a0, int a1);
-void func_01B0AB10(ParticleTimer *a0, int a1);
+void func_01B0AB10(BlurTrack *a0, int a1);
 void func_01B0AC18(ParticleShake *a0, int a1);
 
 static inline void copy_vec(void *dst, void *src)
@@ -21,7 +21,7 @@ void func_01B028A0(void)
 {
     ParticleScene9607 *w = D_01B0BC98;
     ColorTrack *f;
-    ParticleTimer *oc;
+    BlurTrack *blur;
     ParticleShake *sh;
     ParticleModel *s;
     int i;
@@ -40,12 +40,12 @@ void func_01B028A0(void)
     f->fix = 0;
     func_01B0A9A0(f, 0x10);
 
-    oc = &w->phaseTimer;
-    oc->duration = 0x64;
-    oc->mode = 3;
-    oc->phase = 0.0f;
-    oc->delay = 0;
-    func_01B0AB10(oc, 0x64);
+    blur = &w->phaseBlur;
+    blur->start = 0x64;
+    blur->delay = 3;
+    blur->onFinish = 0;
+    blur->end = 0;
+    func_01B0AB10(blur, 0x64);
 
     sh = &w->shakes[0];
     func_01B0AC18(sh, 0x30);

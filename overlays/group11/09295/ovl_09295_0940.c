@@ -1,3 +1,4 @@
+#include "blur_track.h"
 #include "p8_effects.h"
 #include "p8_particle_setup.h"
 #include "vu0.h"
@@ -37,13 +38,6 @@ typedef struct {
     u8 padDC[0x4];
 } EntryE0;
 
-typedef struct {
-    float f00;
-    s32 w04;
-    s32 w08;
-    s32 w0C;
-} Obj8450;
-
 extern u8 D_01B90BC0[];
 extern void *D_01B088B0;
 extern u8 *D_01B088B4;
@@ -57,7 +51,7 @@ extern s32 D_01B00510[];
 extern P8PObj D_01B07AD0[];
 extern EntryE0 D_01B073D0[];
 extern P8SoundFollower D_01B08470;
-extern Obj8450 D_01B08450;
+extern BlurTrack D_01B08450;
 extern u8 D_01B00450[];
 extern u8 D_01B00490[];
 extern u8 D_01B004A0[];
@@ -79,7 +73,7 @@ extern void func_01B04148(P8Task *);
 extern void func_01B06B98(P8SoundFollower *, void *, void *, s32);
 extern void func_01B05D18(void *, s32);
 extern void func_01B06170(void *, s32);
-extern void func_01B06A90(void *, s32);
+extern void func_01B06A90(BlurTrack *, s32);
 extern void func_01B00E20(P8Task *);
 extern void func_01B00E50(P8Task *);
 extern void func_01B00F88(P8Task *);
@@ -182,11 +176,11 @@ s32 ovl_09295_0940(void)
 
     {
         /* DEBT(REG): Keep o in $3 to avoid an extra move. */
-        register Obj8450 *o __asm__("$3") = &D_01B08450;
-        o->f00 = 0.0f;
-        o->w04 = 0x3C;
-        o->w08 = 0;
-        o->w0C = 0x25;
+        register BlurTrack *o __asm__("$3") = &D_01B08450;
+        o->onFinish = 0;
+        o->start = 0x3C;
+        o->end = 0;
+        o->delay = 0x25;
         func_01B06A90(o, 0x3C);
     }
 

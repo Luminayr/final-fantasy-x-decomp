@@ -1,3 +1,4 @@
+#include "blur_track.h"
 #include "p8_types.h"
 
 typedef struct {
@@ -16,8 +17,8 @@ typedef struct {
     u8 pad260[0x700];
     Vec4 v960;
     u8 pad970[0x7A20];
-    int w8390[4];
-    u8 pad83A0[0x90];
+    BlurTrack blur;
+    u8 pad83AC[0x84];
     u8 f8430[0x1D8];
     float f8608;
 } Work3D48;
@@ -26,20 +27,20 @@ extern u8 D_01B0C700[];
 extern Work3D48 *D_01B0C888;
 extern void func_00118098(int, int);
 extern void func_01B07E80(void *, void *, int, int, int, int, float);
-extern void func_01B0B6A0(void *, int);
+extern void func_01B0B6A0(BlurTrack *, int);
 extern void func_01B0BA88(void *, int, int, float, float);
 
 void func_01B03D48(void)
 {
     Work3D48 *w = D_01B0C888;
-    int *p;
+    BlurTrack *p;
 
     func_01B0BA88(w->f8430, 0x1E, 0, 1.0f, 0.5f);
-    p = w->w8390;
-    p[1] = 0x64;
-    p[0] = 0;
-    p[2] = 0;
-    p[3] = 0;
+    p = &w->blur;
+    p->start = 0x64;
+    p->onFinish = 0;
+    p->end = 0;
+    p->delay = 0;
     func_01B0B6A0(p, 0x96);
     func_00118098(0, 0x10000);
     func_00118098(1, 0x8000);

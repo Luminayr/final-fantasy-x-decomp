@@ -1,3 +1,4 @@
+#include "blur_track.h"
 #include "particle_shake.h"
 #include "common.h"
 #include "vu0.h"
@@ -14,13 +15,6 @@ typedef struct {
     u8 padC8[0x08];
     Vec4 vD0;
 } Eff260;
-
-typedef struct {
-    s32 w00;
-    s32 w04;
-    s32 w08;
-    s32 w0C;
-} Sub48C;
 
 typedef struct {
     u8 pad00[0xF0];
@@ -51,8 +45,8 @@ typedef struct {
     Vec4 v440;
     Vec4 v450;
     u8 pad460[0x2C];
-    Sub48C sub48C;
-    u8 pad49C[0x3C];
+    BlurTrack sub48C;
+    u8 pad4A8[0x30];
     ParticleShake sub4D8;
     u8 pad508[0x08];
     u8 sub510[0x40];
@@ -67,7 +61,7 @@ extern Work09640 *D_01B08940;
 
 extern void Sg_SetFocus(int, int);
 extern void func_01B040E8(void *, void *, int, float, int, int, int);
-extern void func_01B07798(void *, int, int);
+extern void func_01B07798(BlurTrack *, int);
 extern void func_01B078A0(ParticleShake *, int);
 extern void func_01B07B80(void *, int, int, float, float);
 extern void func_01B08350(void *, int);
@@ -85,12 +79,11 @@ void ovl_09640_1250(void)
 {
     Work09640 *s1 = D_01B08940;
     Eff260 *s2 = &s1->eff260;
-    Sub48C *a48c;
+    BlurTrack *a48c;
     ParticleShake *s0;
     Sub5C0 *v0;
     float y;
-    /* DEBT(REG): Keep the delay in a2 for timer setup. */
-    register s32 n50 __asm__("$6");
+    s32 n50;
 
     func_01B040E8(D_01B087F8, s2, 2, 0.3f, 21, 0, 0);
     VEC_COPY(&s1->eff260.vD0, &s1->v450);
@@ -103,29 +96,30 @@ void ovl_09640_1250(void)
         register float f3 __asm__("$f3");
         float f9;
         a48c = &s1->sub48C;
+        /* DEBT(ORDER): Form the blur address before the transform constants. */
         __asm__ volatile("");
         f2 = 2.0f;
         n40 = 40;
         f3 = s1->f740;
         n50 = 50;
-        /* DEBT(ORDER): Load the position and offset before the timer constants. */
+        /* DEBT(ORDER): Load the position and offset before the blur constants. */
         __asm__("" : "+f"(f0), "+r"(a48c), "+f"(f2));
-        /* DEBT(ORDER): Keep both timer values live across the subtraction. */
+        /* DEBT(ORDER): Keep both blur parameters live across the subtraction. */
         __asm__("" : "+r"(n40), "+f"(f3), "+r"(n50));
         f0 = f0 - f2;
         f9 = 9.0f;
         s0 = &s1->sub4D8;
         *(volatile float *)&s2->fC4 = f3;
-        *(s32 volatile *)&s1->sub48C.w00 = 0;
+        *(volatile BlurFinish *)&s1->sub48C.onFinish = 0;
         *(volatile float *)&s2->vD0.y = f0;
-        *(s32 volatile *)&a48c->w04 = n40;
+        *(s32 volatile *)&a48c->start = n40;
         y = s1->v450.y;
-        *(s32 volatile *)&a48c->w0C = n50;
+        *(s32 volatile *)&a48c->delay = n50;
         s1->v440.y = y;
-        *(s32 volatile *)&a48c->w08 = 0;
+        *(s32 volatile *)&a48c->end = 0;
         s1->v420.y = y - f9;
         s1->v3C0.y = y - f9;
-        func_01B07798(a48c, 1, n50);
+        func_01B07798(a48c, 1);
     }
     func_01B078A0(s0, 25);
     s0->flags |= 3;

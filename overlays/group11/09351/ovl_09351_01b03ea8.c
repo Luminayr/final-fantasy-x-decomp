@@ -16,7 +16,7 @@ extern ParticleModel D_01B0E540[];
 extern ParticleScene9351 *D_01B0E828;
 
 extern void func_01B0C4E0(ColorTrack *, s32);
-extern void func_01B0C650(ParticleTimer *, s32);
+extern void func_01B0C650(BlurTrack *, s32);
 extern void func_01B0C758(ParticleShake *, s32);
 extern void func_01B08F88(void *, void *);
 extern void func_01B08B18(void *, void *, s32, s32, s32, s32, float);
@@ -26,7 +26,7 @@ void func_01B03EA8(ParticleImpactModel *a0)
     ParticleScene9351 *s3 = D_01B0E828;
     ColorTrack *v0 = &s3->colors[1];
     ParticleShake *s0 = &s3->shakes[1];
-    ParticleTimer *timer;
+    BlurTrack *blur;
     ParticleModel *s5;
     s32 i;
     ParticleTarget *e;
@@ -44,12 +44,12 @@ void func_01B03EA8(ParticleImpactModel *a0)
     v0->fix = 0;
     func_01B0C4E0(v0, 0x14);
 
-    timer = &s3->impactTimer;
-    timer->duration = 100;
-    timer->mode = 3;
-    timer->phase = 0.0f;
-    timer->delay = 0;
-    func_01B0C650(timer, 100);
+    blur = &s3->impactBlur;
+    blur->start = 100;
+    blur->delay = 3;
+    blur->onFinish = 0;
+    blur->end = 0;
+    func_01B0C650(blur, 100);
 
     func_01B0C758(s0, 0x30);
     s0->curve[0][0] = 4.0f;

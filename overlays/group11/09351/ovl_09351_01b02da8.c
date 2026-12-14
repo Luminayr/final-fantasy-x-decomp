@@ -7,7 +7,7 @@ extern ParticleModel D_01B0DE20[];
 extern ParticleScene9351 *D_01B0E828;
 
 extern void func_01B0C4E0(ColorTrack *, s32);
-extern void func_01B0C650(ParticleTimer *, s32);
+extern void func_01B0C650(BlurTrack *, s32);
 extern void func_01B0C758(ParticleShake *, s32);
 extern void func_01B08B18(void *, ParticleModel *, s32, s32, s32, s32, float);
 
@@ -17,7 +17,7 @@ void func_01B02DA8(void)
     ColorTrack *color = &scene->colors[0];
     ParticleShake *shake = &scene->shakes[0];
     float *ground = scene->ground;
-    ParticleTimer *timer;
+    BlurTrack *blur;
     ParticleModel *model;
 
     color->start[2] = 0xFF;
@@ -33,12 +33,12 @@ void func_01B02DA8(void)
     color->fix = 0;
     func_01B0C4E0(color, 0x18);
 
-    timer = &scene->phaseTimer;
-    timer->duration = 100;
-    timer->mode = 3;
-    timer->phase = 0.0f;
-    timer->delay = 0;
-    func_01B0C650(timer, 100);
+    blur = &scene->phaseBlur;
+    blur->start = 100;
+    blur->delay = 3;
+    blur->onFinish = 0;
+    blur->end = 0;
+    func_01B0C650(blur, 100);
 
     func_01B0C758(shake, 0x30);
     shake->curve[0][0] = 4.0f;

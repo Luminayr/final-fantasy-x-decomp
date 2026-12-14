@@ -1,3 +1,4 @@
+#include "blur_track.h"
 #include "particle_shake.h"
 #include "p8_particle_setup.h"
 /* 09342 effect init + shadow setup (1344 B, 2 funcs). */
@@ -27,13 +28,6 @@ typedef struct {
     u8 pad54[0x0C];
 } OvlWork;
 
-typedef struct {
-    void *w00;
-    int w04;
-    int w08;
-    int w0C;
-} OvlFade;
-
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
 extern u8 g_ovl_dat_0040[];
@@ -42,7 +36,7 @@ extern u8 g_ovl_dat_0520[];
 extern u8 g_ovl_dat_0540[];
 extern OvlCount g_ovl_dat_0588;
 extern u8 g_ovl_55f8[];
-extern OvlFade g_ovl_5618;
+extern BlurTrack g_ovl_5618;
 extern ParticleShake g_ovl_5638;
 extern void *g_ovl_ptr_5668;
 extern OvlWork g_ovl_5670[];
@@ -76,7 +70,7 @@ extern void fn_ovl_3de8(void *, void *, void *, int);
 extern int fn_ovl_3ec0(void *, void *, float, int, int, int, void *);
 extern void fn_ovl_4bf0(void *, void *, void *);
 extern void fn_ovl_4cf8(void *, void *, void *);
-extern void fn_ovl_5248(void *, int);
+extern void fn_ovl_5248(BlurTrack *, int);
 extern void fn_ovl_5350(ParticleShake *, int);
 
 void ovl_09342_0d50(void);
@@ -98,7 +92,7 @@ int ovl_09342_0990(void)
     P8PObj *ctx;
     OvlWork *work;
     ParticleShake *shk;
-    OvlFade *f;
+    BlurTrack *f;
     P8Task *t;
     int i;
 
@@ -170,10 +164,10 @@ int ovl_09342_0990(void)
     shk->delay = 76;
     f = &g_ovl_5618;
 
-    f->w00 = 0;
-    f->w04 = 80;
-    f->w08 = 0;
-    f->w0C = 71;
+    f->onFinish = 0;
+    f->start = 80;
+    f->end = 0;
+    f->delay = 71;
     fn_ovl_5248(f, 80);
 
     ovl_09342_0d50();

@@ -1,3 +1,4 @@
+#include "blur_track.h"
 #include "p8_effects.h"
 #include "p8_particle_setup.h"
 /* 09343 effect init (916 B). */
@@ -18,14 +19,6 @@ typedef struct {
     u8 pad18[0x28];
 } OvlLight;
 
-typedef struct {
-    void *w00;
-    int w04;
-    int w08;
-    int w0C;
-    u8 pad10[0x0C];
-} OvlFade;
-
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
 extern u8 g_ovl_dat_0040[];
@@ -37,7 +30,7 @@ extern OvlCount g_ovl_dat_0590;
 extern u8 g_ovl_dat_4040[];
 extern u8 g_ovl_5308[];
 extern P8PObj g_ovl_5330[];
-extern OvlFade g_ovl_5cb0[];
+extern BlurTrack g_ovl_5cb0[];
 extern OvlLight g_ovl_5cf0[];
 extern P8SoundFollower g_ovl_5d70;
 extern P8PppMgr g_ovl_mgr;
@@ -58,7 +51,7 @@ extern void fn_ovl_39a8(void *, void *, void *, int);
 extern int fn_ovl_3a80(void *, void *, float, int, int, int, void *);
 extern void fn_ovl_47b0(void *, void *, void *);
 extern float fn_ovl_4958(void *, void *);
-extern void fn_ovl_4e08(void *, int);
+extern void fn_ovl_4e08(BlurTrack *, int);
 extern void fn_ovl_4f58(void *, float, float, int, int);
 extern void fn_ovl_5190(P8SoundFollower *, void *, void *, int);
 
@@ -71,7 +64,7 @@ int ovl_09343_0988(void)
     P8PppMgr *mgr;
     P8PObj *ctx;
     OvlLight *l;
-    OvlFade *f;
+    BlurTrack *f;
     /* DEBT(REG): Keep sub in $16 to avoid an extra move. */
     register u8 *sub __asm__("$16");
     int i;
@@ -121,16 +114,16 @@ int ovl_09343_0988(void)
     fn_ovl_2f90(1);
 
     f = g_ovl_5cb0;
-    f->w08 = 80;
-    f->w04 = 0;
-    f->w0C = 0;
-    f->w00 = 0;
+    f->end = 80;
+    f->start = 0;
+    f->delay = 0;
+    f->onFinish = 0;
     fn_ovl_4e08(f, 30);
     f++;
-    f->w00 = 0;
-    f->w04 = 80;
-    f->w08 = 0;
-    f->w0C = 110;
+    f->onFinish = 0;
+    f->start = 80;
+    f->end = 0;
+    f->delay = 110;
     fn_ovl_4e08(f, 16);
 
     fn_ovl_5190(&g_ovl_5d70, g_ovl_res, g_ovl_dat_04f0, 1);

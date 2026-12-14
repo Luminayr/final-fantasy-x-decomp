@@ -38,7 +38,7 @@ extern int func_001AF358(void);
 extern P8PObj *func_01B062B0(void *, P8PObj *, int, int, int, P8PObjFn, float);
 extern void func_01B05A38(void *, void *, void *);
 extern void func_01B09D48(void *, float, float, int, int);
-extern void func_01B09960(PartTimer *, int);
+extern void func_01B09960(BlurTrack *, int);
 extern void func_01B09A68(ParticleShake *, int);
 
 void func_01B02328(void)
@@ -55,8 +55,8 @@ void func_01B02328(void)
     float base_y;
     P8PObj *sub1;
     P8PObj *sub2;
-    PartTimer *p1590;
-    PartTimer *p15AC;
+    BlurTrack *firstBlur;
+    BlurTrack *secondBlur;
     ParticleShake *p15C8;
 
     s->liftVelocity = 0.0f;
@@ -102,19 +102,19 @@ void func_01B02328(void)
     sub1->offset.v.x = opacity;
     func_01B09D48(s->buf1630, 1.0f, half, 0x1E, 0);
 
-    p1590 = &s->timers[0];
-    p1590->w04 = 0x50;
-    s->timers[0].w00 = 0;
-    p1590->w08 = 0;
-    p1590->delay = 0x89;
-    func_01B09960(p1590, 0x1C);
+    firstBlur = &s->blurs[0];
+    firstBlur->start = 0x50;
+    s->blurs[0].onFinish = 0;
+    firstBlur->end = 0;
+    firstBlur->delay = 0x89;
+    func_01B09960(firstBlur, 0x1C);
 
-    p15AC = &s->timers[1];
-    p15AC->w04 = 0x50;
-    p15AC->delay = 0xCC;
-    s->timers[1].w00 = 0;
-    p15AC->w08 = 0x28;
-    func_01B09960(p15AC, 0x4C);
+    secondBlur = &s->blurs[1];
+    secondBlur->start = 0x50;
+    secondBlur->delay = 0xCC;
+    s->blurs[1].onFinish = 0;
+    secondBlur->end = 0x28;
+    func_01B09960(secondBlur, 0x4C);
 
     p15C8 = &s->shakes[0];
     func_01B09A68(p15C8, 0x4C);

@@ -14,13 +14,13 @@ extern u8 D_01B01008[];
 P8PObj *fn_01b05cb0(void *, P8PObj *, int, int, int, P8PObjFn, float);
 void fn_01b05438(void *, void *, void *);
 void fn_01b09748(void *, s32, float, float, s32);
-void fn_01b09360(PartTimer *, s32);
+void fn_01b09360(BlurTrack *, s32);
 void fn_01b09468(ParticleShake *, s32);
 
 void ovl_09612_2040(void) {
     PartScene9612 *s1 = D_01B0A568;
     P8PObj *s4 = &s1->parts.objects[2];
-    PartTimer *v1;
+    BlurTrack *v1;
     ParticleShake *s0;
 
     s1->w1804 = 0;
@@ -39,18 +39,18 @@ void ovl_09612_2040(void) {
     s4->offset.v.x = -0.7f;
     fn_01b09748(s1->buf15D0, 30, 1.0f, 0.5f, 0);
 
-    v1 = &s1->timers[0];
-    v1->w00 = 0;
-    v1->w04 = 80;
+    v1 = &s1->blurs[0];
+    v1->onFinish = 0;
+    v1->start = 80;
     v1->delay = 35;
-    v1->w08 = 0;
+    v1->end = 0;
     fn_01b09360(v1, 28);
 
-    v1 = &s1->timers[1];
-    v1->w00 = 0;
-    v1->w04 = 80;
+    v1 = &s1->blurs[1];
+    v1->onFinish = 0;
+    v1->start = 80;
     v1->delay = 102;
-    v1->w08 = 40;
+    v1->end = 40;
     fn_01b09360(v1, 76);
 
     s0 = &s1->shakes[0];

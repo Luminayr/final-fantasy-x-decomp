@@ -1,3 +1,4 @@
+#include "blur_track.h"
 #include "particle_shake.h"
 #include "attached_particle.h"
 #include "common.h"
@@ -38,8 +39,8 @@ extern u8 g_68a8[];
 extern int g_68c8;
 extern int g_68cc;
 extern int g_68d0;
-extern int g_68d4;
-extern void *g_68d8;
+extern BlurTrack *g_68d4;
+extern ParticleShake *g_68d8;
 extern u8 fn_10f0[];
 extern u8 fn_1120[];
 extern u8 fn_11d8[];
@@ -59,7 +60,7 @@ extern P8Task *fn_6148(AttachedParticle *, int);
 extern AttachedParticle *fn_61e0(void);
 extern ShapeAnimation **fn_4700(P8PppMgr *, int);
 extern void fn_5538(ShapePlayer *, ShapeAnimation *);
-extern void fn_5ba8(void *, int);
+extern void fn_5ba8(BlurTrack *, int);
 extern void fn_5cb0(ParticleShake *, int);
 extern void fn_6020(void *);
 extern void fn_6738(void *, void *, void *, int);
@@ -75,7 +76,7 @@ int ovl_09429_0b70(void)
     int j;
     int t;
     P8PObj *obj;
-    int *s0;
+    BlurTrack *s0;
     ParticleShake *s1;
     OvlA1 *a1;
     u8 *p;
@@ -179,13 +180,13 @@ int ovl_09429_0b70(void)
         }
     }
 
-    s0 = (int *)(heap + 0x1686A0);
-    s0[0] = 0;
-    s0[1] = 80;
-    s0[2] = 0;
-    s0[3] = 144;
+    s0 = (BlurTrack *)(heap + 0x1686A0);
+    s0->onFinish = 0;
+    s0->start = 80;
+    s0->end = 0;
+    s0->delay = 144;
     fn_5ba8(s0, 76);
-    g_68d4 = (int)s0;
+    g_68d4 = s0;
 
     s1 = (ParticleShake *)(heap + 0x1686BC);
     fn_5cb0(s1, 76);

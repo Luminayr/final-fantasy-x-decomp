@@ -7,14 +7,14 @@ extern void g_fn_6698(int, int, int, void *);
 extern void g_fn_2ae0(BeamPath *, float *, float *, float);
 extern P8Task *g_fn_87b8(P8TaskFn);
 extern void g_fn_8980(P8Task *);
-extern void g_fn_c650(ParticleTimer *, int);
+extern void g_fn_c650(BlurTrack *, int);
 
 void func_01B02CE0(void)
 {
     float start[4];
     ParticleScene9351 *scene = g_st_e828;
     float *end;
-    ParticleTimer *timer;
+    BlurTrack *blur;
 
     g_fn_6698(-1, 17, 0, start);
     end = scene->groundCopy;
@@ -25,10 +25,10 @@ void func_01B02CE0(void)
 
     g_fn_8980(g_fn_87b8(g_sym_2860));
 
-    timer = &scene->beamTimer;
-    timer->phase = 0.0f;
-    timer->duration = 60;
-    timer->mode = 2;
-    timer->delay = 0;
-    g_fn_c650(timer, 14);
+    blur = &scene->beamBlur;
+    blur->onFinish = 0;
+    blur->start = 60;
+    blur->delay = 2;
+    blur->end = 0;
+    g_fn_c650(blur, 14);
 }

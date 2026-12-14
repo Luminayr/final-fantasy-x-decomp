@@ -1,20 +1,11 @@
+#include "blur_track.h"
+#include "color_track.h"
 #include "vu0.h"
 
 typedef union {
     float v[4];
     u_long128 quad;
 } Vector;
-
-typedef struct {
-    u8 pad[0x80];
-    u8 color0[4];
-    u8 color1[4];
-    int duration;
-    u8 gap[0xC];
-    u8 mode;
-    u8 flags;
-    u8 tail[6];
-} Emitter;
 
 typedef struct {
     u8 pad[BASIS_OFFSET];
@@ -24,17 +15,17 @@ typedef struct {
     u8 beforeDestination[DESTINATION_OFFSET - POSITION_OFFSET - sizeof(Vector)];
     Vector destination;
     Vector source;
-    u8 beforeEmitter[0xA0];
-    Emitter emitter;
-    int timer[4];
-    u8 beforeAngle[0x98];
+    u8 beforeColorTrack[0xA0];
+    ColorTrack emitter;
+    BlurTrack blur;
+    u8 beforeAngle[0x8C];
     float angle;
 } Effect;
 
 extern Effect *EFFECT_STATE;
 extern void APPLY_OFFSET(float *, float *, float *);
-extern void SET_EMITTER(Emitter *, int);
-extern void SET_TIMER(int *, int);
+extern void SET_EMITTER(ColorTrack *, int);
+extern void SET_TIMER(BlurTrack *, int);
 
 /* Scale all four components of a basis vector in place. */
 #define SCALE_BASIS(p, factor) \
@@ -47,17 +38,17 @@ void INIT_EMITTER(void)
 {
     float angle[4], offset[4];
     Effect *s = EFFECT_STATE;
-    /* DEBT(REG): retain the aligned copy and timer register allocation. */
+    /* DEBT(REG): retain the aligned copy and blur register allocation. */
     /* DEBT(REG): Keep dst in $5 for the assignment from quad. */
     register Vector *dst __asm__("$5") = &s->position;
     Vector *src = &s->source;
     /* DEBT(REG): Keep quad in $7 for the update quad = src->quad. */
     register u_long128 quad __asm__("$7");
-    Emitter *emitter;
-    int *timer;
+    ColorTrack *emitter;
+    BlurTrack *blur;
     float y, delta;
-    /* DEBT(REG): Keep duration in $3 for the assignment from 150. */
-    register int duration __asm__("$3");
+    /* DEBT(REG): Keep end in $3 for the assignment from 150. */
+    register int end __asm__("$3");
     /* DEBT(REG): Keep start in $4 for the assignment from 50. */
     register int start __asm__("$4");
 
@@ -78,14 +69,14 @@ void INIT_EMITTER(void)
     APPLY_OFFSET(angle, dst->v, offset);
 
     emitter = &s->emitter;
-    emitter->color1[3] = 128;
-    emitter->duration = 150;
-    emitter->mode = 68;
-    emitter->color0[0] = emitter->color0[1] = emitter->color0[2] = emitter->color0[3] = 0;
-    emitter->color1[0] = 0;
-    emitter->color1[1] = 0;
-    emitter->color1[2] = 0;
-    emitter->flags = 0;
+    emitter->end[3] = 128;
+    emitter->delay = 150;
+    emitter->blend = 68;
+    emitter->start[0] = emitter->start[1] = emitter->start[2] = emitter->start[3] = 0;
+    emitter->end[0] = 0;
+    emitter->end[1] = 0;
+    emitter->end[2] = 0;
+    emitter->fix = 0;
     SET_EMITTER(emitter, 11);
 
     SCALE_BASIS(&s->basis[0], 0.7f);
@@ -93,21 +84,21 @@ void INIT_EMITTER(void)
     SCALE_BASIS(&s->basis[2], 0.7f);
 
     y = s->position.v[1];
-    timer = s->timer;
-    /* DEBT(ORDER): Require y, timer at this point to constrain instruction scheduling. */
-    __asm__ volatile("" : : "f"(y), "r"(timer));
+    blur = &s->blur;
+    /* DEBT(ORDER): Require y, blur at this point to constrain instruction scheduling. */
+    __asm__ volatile("" : : "f"(y), "r"(blur));
     delta = 10.0f;
     start = 50;
     /* DEBT(ORDER): Keep start live across this point with delta available. */
     __asm__("" : "+r"(start) : "f"(delta));
-    timer[0] = 0;
-    duration = 100;
+    ClearBlurCallback(blur);
+    end = 100;
     y -= delta;
     /* DEBT(ORDER): Keep y live across this point. */
     __asm__("" : "+f"(y));
-    timer[1] = start;
-    timer[2] = duration;
-    timer[3] = 0;
+    blur->start = start;
+    blur->end = end;
+    blur->delay = 0;
     s->destination.v[1] = y;
-    SET_TIMER(timer, 158);
+    SET_TIMER(blur, 158);
 }

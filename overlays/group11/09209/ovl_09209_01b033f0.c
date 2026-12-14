@@ -1,3 +1,4 @@
+#include "blur_track.h"
 #include "common.h"
 
 typedef struct {
@@ -13,8 +14,8 @@ typedef struct {
 typedef struct {
     Item33f0 items[8];
     u8 pad980[0x5300];
-    s32 f5C80[4];
-    u8 pad5C90[0x5E8];
+    BlurTrack blur;
+    u8 pad5C9C[0x5DC];
     float f6278;
     u8 pad627C[0x30];
     s32 idx;
@@ -24,14 +25,14 @@ extern State33f0 *D_01B0BD58;
 extern u8 D_01B0BC30[];
 extern void func_01B033E8(void);
 extern void func_01B07648(void *, void *, s32, s32, s32, s32, float);
-extern void func_01B0AE68(void *, s32);
+extern void func_01B0AE68(BlurTrack *, s32);
 
 void ovl_09209_01b033f0(void)
 {
     State33f0 *s = D_01B0BD58;
     Item33f0 *obj = &s->items[2];
     Item33f0 *cur;
-    s32 *p;
+    BlurTrack *p;
 
     func_01B07648(D_01B0BC30, obj, 2, 0, 0, 0, 0.11f);
     {
@@ -41,11 +42,11 @@ void ovl_09209_01b033f0(void)
         cur = &s->items[s->idx];
         obj->fn104 = fn;
         obj->fC4 = *(volatile float *)&s->f6278;
-        p = s->f5C80;
-        *(volatile s32 *)&p[0] = 0;
-        p[1] = v80;
-        p[2] = v20;
-        p[3] = 0;
+        p = &s->blur;
+        p->onFinish = 0;
+        p->start = v80;
+        p->end = v20;
+        p->delay = 0;
         cur->h124 |= 1;
         func_01B0AE68(p, 0x3C);
     }

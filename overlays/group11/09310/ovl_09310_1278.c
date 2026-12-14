@@ -1,3 +1,4 @@
+#include "blur_track.h"
 #include "p8_particle_setup.h"
 #include "vu0.h"
 
@@ -24,7 +25,7 @@ extern u8 D_01B004A0[];
 extern u8 D_01B004B8[];
 extern u8 D_01B06C48[];
 extern Elem90 D_01B06C70[];
-extern int D_01B070F0[4];
+extern BlurTrack D_01B070F0;
 extern u8 D_01B07110[];
 extern u8 *D_01B07150;
 extern u8 *D_01B07154;
@@ -62,7 +63,7 @@ extern void func_01B04C98(void *, void *, int, int, int, void *, float);
 extern void func_01B05238(void);
 extern void func_01B05AD0(float *, float *, float *);
 extern void func_01B066D0(void *, int);
-extern void func_01B06B28(void *, int);
+extern void func_01B06B28(BlurTrack *, int);
 
 static inline float wrap_angle(float v)
 {
@@ -156,22 +157,22 @@ int func_01B01278(void)
 
     func_01B066D0(base + 0x1A0000, 0x100);
     {
-        int *p = D_01B070F0;
+        BlurTrack *p = &D_01B070F0;
         /* DEBT(REG): Keep c76 in $5 to avoid an extra move. */
         register int c76 __asm__("$5") = 0x76;
         int c50 = 0x50;
-        int *a0p;
+        BlurTrack *a0p;
         /* DEBT(ORDER): Keep c50 live across this instruction boundary. */
         __asm__ volatile("" : "+r"(c50));
-        p[3] = c76;
-        D_01B070F0[0] = 0;
+        p->delay = c76;
+        D_01B070F0.onFinish = 0;
         /* DEBT(ORDER): Prevent the compiler from moving adjacent memory accesses across this point. */
         __asm__ volatile("");
         a0p = p;
         /* DEBT(ORDER): Keep a0p live across this instruction boundary. */
         __asm__ volatile("" : "+r"(a0p));
-        p[1] = c50;
-        p[2] = 0;
+        p->start = c50;
+        p->end = 0;
         func_01B06B28(a0p, 0x50);
     }
 

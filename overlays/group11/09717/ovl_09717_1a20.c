@@ -1,3 +1,4 @@
+#include "blur_track.h"
 #include "particle_shake.h"
 #include "color_track.h"
 #include "p8_particle_setup.h"
@@ -33,14 +34,6 @@ typedef struct {
 } OvlObj;
 
 typedef struct {
-    float w00;
-    int w04;
-    int w08;
-    int w0C;
-    u8 pad10[0x0C];
-} OvlBlur;
-
-typedef struct {
     u8 pad00[0xF0];
     u8 bF0;
     u8 bF1;
@@ -62,8 +55,8 @@ typedef struct {
     OvlObj objs[0x2E];
     OvlObj objs2[0x1C];
     ColorTrack flashes[3];
-    OvlBlur blur0;
-    OvlBlur blur1;
+    BlurTrack blur0;
+    BlurTrack blur1;
     ParticleShake lights[10];
     u8 pad5BD8[0x1A8];
     OvlFadeObj fade;
@@ -144,7 +137,7 @@ extern float func_01B074A0(void);
 extern void func_01B08938(void *, int);
 extern void func_01B08BB0(ParticleShake *, int);
 extern void func_01B093E0(void *, int);
-extern void func_01B08AA8(void *, int);
+extern void func_01B08AA8(BlurTrack *, int);
 
 void ovl_09717_1b60(P8Task *a0);
 void ovl_09717_1be8(P8Task *);
@@ -511,21 +504,21 @@ void ovl_09717_2480(void)
 
 void ovl_09717_24e0(void)
 {
-    OvlBlur *b = &g_ovl_998c->blur0;
-    b->w00 = 0.0f;
-    b->w04 = 80;
-    b->w08 = 0;
-    b->w0C = 0;
+    BlurTrack *b = &g_ovl_998c->blur0;
+    b->onFinish = 0;
+    b->start = 80;
+    b->end = 0;
+    b->delay = 0;
     func_01B08AA8(b, 60);
 }
 
 void ovl_09717_2510(void)
 {
-    OvlBlur *b = &g_ovl_998c->blur1;
-    b->w00 = 0.0f;
-    b->w04 = 0;
-    b->w08 = 60;
-    b->w0C = 0;
+    BlurTrack *b = &g_ovl_998c->blur1;
+    b->onFinish = 0;
+    b->start = 0;
+    b->end = 60;
+    b->delay = 0;
     func_01B08AA8(b, 45);
 }
 

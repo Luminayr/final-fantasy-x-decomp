@@ -1,3 +1,4 @@
+#include "blur_track.h"
 #ifndef FFX_PARTICLE_PART_SCENE_H
 #define FFX_PARTICLE_PART_SCENE_H
 
@@ -20,18 +21,13 @@ typedef struct {
 } ParticleParts;
 
 typedef struct {
-    int w00, w04, w08, delay;
-    u8 pad10[0xC];
-} PartTimer;
-
-typedef struct {
     ParticleParts parts;
     u8 buf14B0[0x30];
     float vec14E0[4];
     u8 buf14F0[0x30];
     float vec1520[4], vec1530[4], vec1540[4], vec1550[4];
     float vec1560[4], vec1570[4], vec1580[4];
-    PartTimer timers[2];
+    BlurTrack blurs[2];
     ParticleShake shakes[2];
     u8 pad1628[8];
     u8 buf1630[0x90];
@@ -47,7 +43,7 @@ typedef struct {
     u8 buf14B0[0x30];
     float vec14E0[4], vec14F0[4];
     float vec1500[4], vec1510[4], vec1520[4];
-    PartTimer timers[2];
+    BlurTrack blurs[2];
     ParticleShake shakes[2];
     u8 pad15C8[8];
     u8 buf15D0[0xB0];

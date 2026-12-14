@@ -8,14 +8,14 @@ extern void D_01B03800(ParticleModel *);
 
 extern void func_01B08B18(void *, ParticleModel *, s32, s32, s32, s32, float);
 extern void func_002DCE08(void *, void *, void *);
-extern void func_01B0C650(ParticleTimer *, s32);
+extern void func_01B0C650(BlurTrack *, s32);
 
 void func_01B03930(void)
 {
     ParticleScene9351 *scene = D_01B0E828;
     ParticleModel *model = D_01B0E080;
     ParticleModelMotion *motion;
-    ParticleTimer *timer;
+    BlurTrack *blur;
 
     func_01B08B18(D_01B0D6B8, model, 8, 0, 0, 0, 0.04f);
     model->pitch = scene->facing[0];
@@ -35,7 +35,7 @@ void func_01B03930(void)
     motion->acceleration[3] = 0.0f;
     func_002DCE08(motion->acceleration, scene->transform, motion->acceleration);
 
-    /* DEBT(ORDER): Preserve the countdown and velocity store sequence before starting the timer. */
+    /* DEBT(ORDER): Preserve the countdown and velocity store sequence before starting the blur. */
     {
         volatile ParticleModelMotion *state = motion;
         state->remaining = 43;
@@ -44,14 +44,13 @@ void func_01B03930(void)
         state->velocity[1] = 0.0f;
         state->velocity[2] = 0.0f;
     }
-    timer = &scene->phaseTimer;
-    /* DEBT(ORDER): Use an integer store for the timer reset after the motion update. */
-    __builtin_memset(&timer->phase, 0, sizeof(timer->phase));
+    blur = &scene->phaseBlur;
+    ClearBlurCallback(blur);
     {
-        s32 delay = 60;
-        timer->duration = 40;
-        timer->delay = delay;
+        s32 end = 60;
+        blur->start = 40;
+        blur->end = end;
     }
-    timer->mode = 0;
-    func_01B0C650(timer, 0x2B);
+    blur->delay = 0;
+    func_01B0C650(blur, 0x2B);
 }
