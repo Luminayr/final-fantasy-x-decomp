@@ -3729,25 +3729,57 @@ typedef struct HeapMgr {
 } HeapMgr;
 
 typedef struct {
-    ParticleFrameCursor hb;
-    float f4;
+    ParticleFrameCursor cursor;
+    float fraction;
 } KeLnsItem;
 
+typedef struct ParticleLensWork {
+    Vec4 transform[4];
+    union {
+        Vec4 rows[4];
+        struct {
+            Vec4 axes[3];
+            float x, y, z, intensity;
+        } offset;
+    } basis;
+    float position[3];
+    u8 phase;
+    u8 intervalMinusOne;
+    u8 rangeBias;
+    u8 directional;
+    /* func_00282798 replaces xyz and preserves the angular limit in W. */
+    struct {
+        float xyz[3];
+        float angularLimit;
+    } direction;
+    u8 padA0[4];
+    float distanceXY;
+    float range;
+    float attenuation;
+} ParticleLensWork;
+
+typedef struct ParticleLensUpdate {
+    ParticleLensWork *work;
+    Vec4 *position;
+    void *view;
+    void *projection;
+} ParticleLensUpdate;
+
 typedef struct {
-    void *w;
+    ParticleLensWork *lens;
     ShapeAnimation **anim;
-    u8 cnt;
+    u8 count;
     u8 flags;
-    s16 hA;
-    s16 hC;
-    u8 bE;
+    s16 spacing;
+    s16 start;
+    u8 invertAlpha;
     u8 padF;
     KeLnsItem items[0];
 } KeLnsSlot;
 
 typedef struct AttachWork {
-    void *ref;
-    ShapeAnimation **cur;
+    ParticleLensWork *lens;
+    ShapeAnimation **anim;
     ParticleFrameCursor cursor;
     u16 hC;
     u8 bE;
@@ -3785,17 +3817,26 @@ typedef struct ParticleTimedDraw {
     float *axisScale;
 } ParticleTimedDraw;
 
-/* NAME guess: attach message with extra fields, see func_0028B758 */
-typedef struct AttachMsg {
-    int id;
-    int idx;
-    u8 pad8[8];
-    u16 h10;
-    u16 h12;
-    u8 pad14[2];
-    u8 b16;
-    u8 b17;
-} AttachMsg;
+typedef struct ParticleAttachMessage {
+    ScriptMsg animation;
+    u8 color[4];
+    float scale;
+} ParticleAttachMessage;
+
+typedef struct ParticleTimedMessage {
+    ParticleAttachMessage draw;
+    u16 duration;
+    u16 mode;
+} ParticleTimedMessage;
+
+typedef struct ParticleLineMessage {
+    ParticleAttachMessage draw;
+    u16 start;
+    u16 spacing;
+    u16 length;
+    u8 seed;
+    u8 invertAlpha;
+} ParticleLineMessage;
 
 /* Offsets are relative to ScriptWork.data. Readers use the first live
  * object of the class. Spawn events write into the newly created child. */
@@ -4146,6 +4187,7 @@ typedef union Qword {
     u_long128 ul128;
     u64 ul64[2];
     u32 ui32[4];
+    float f32[4];
 } Qword;
 
 typedef struct {

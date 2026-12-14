@@ -8,65 +8,62 @@
 #include "ffx/u4.h"
 #include "ffx/v6.h"
 
-void pppKeLnsLpDraw(ScriptWork *base, void *p, T6_PrEnt *ctx)
+void pppKeLnsLpDraw(ScriptWork *base, ParticleLensMessage *msg, T6_PrEnt *ctx)
 {
-    ScriptWork *hdr = base;
-    T6_MsgB480 *msg = p;
-    T6_WkB480 *w = SLOT_WORK(T6_WkB480, base, ctx, 0);
-    float v[4];
-    T6_ReqB480 req;
+    ParticleLensWork *w = SLOT_WORK(ParticleLensWork, base, ctx, 0);
+    Qword v;
+    ParticleLensUpdate req;
 
     if (msg->id == base->frameTime) {
-        w->fA8 += msg->f8;
-        w->b8E = msg->bC;
-        w->f9C += msg->f4;
-        w->b8F = msg->bD;
+        w->range += msg->rangeDelta;
+        w->rangeBias = msg->rangeBias;
+        w->direction.angularLimit += msg->angularDelta;
+        w->directional = msg->directional;
     }
-    if (w->b8F != 0) {
-        *(u_long128 *)v = 0; /* DEBT(CAST): vector cleared with one quadword store */
-        v[2] = 1.0f;
-        v[3] = 1.0f;
-        func_002DCE08(v, hdr->m10, v);
-        func_00282798(w->m90, v);
+    if (w->directional != 0) {
+        v.ul128 = 0;
+        v.f32[2] = 1.0f;
+        v.f32[3] = 1.0f;
+        func_002DCE08(v.f32, base->m10, v.f32);
+        func_00282798(&w->direction, v.f32);
     }
-    w->f80 = hdr->position.x;
-    w->f84 = hdr->position.y;
-    w->f88 = hdr->position.z;
-    req.pos = &hdr->position;
-    req.a = D_006A39B0;
-    req.b = D_006A3A70;
-    req.self = w;
+    w->position[0] = base->position.x;
+    w->position[1] = base->position.y;
+    w->position[2] = base->position.z;
+    req.position = &base->position;
+    req.view = D_006A39B0;
+    req.projection = D_006A3A70;
+    req.work = w;
     KeLnsLp_Update(&req);
 }
 
 void func_0028B578(char *base, T6_PrEnt *ctx) {
-    Wk9CA8 *w = SLOT_WORK(Wk9CA8, base, ctx, 0);
+    ParticleLensWork *w = SLOT_WORK(ParticleLensWork, base, ctx, 0);
 
     func_0027F928(w);
-    w->w9C = 0;
-    w->wA8 = 0;
+    w->direction.angularLimit = 0.0f;
+    w->range = 0.0f;
 }
 
 void func_0028B5B8(char *base, T6_PrEnt *ctx) {
-    Wk9CA8 *w = SLOT_WORK(Wk9CA8, base, ctx, 0);
+    ParticleLensWork *w = SLOT_WORK(ParticleLensWork, base, ctx, 0);
 
-    w->w9C = 0;
-    w->wA8 = 0;
+    w->direction.angularLimit = 0.0f;
+    w->range = 0.0f;
 }
 
-void func_0028B5D8(ScriptWork *base, void *m, T6_PrEnt *ctx) {
-    ScriptMsg *msg = m;
+void func_0028B5D8(ScriptWork *base, ScriptMsg *msg, T6_PrEnt *ctx) {
     AttachWork *w = SLOT_WORK(AttachWork, base, ctx, 0);
     ShapeAnimation **p;
 
     if (msg->id == base->frameTime) {
-        w->ref = SLOT_WORK(char, base, ctx, 1);
+        w->lens = SLOT_WORK(ParticleLensWork, base, ctx, 1);
         if (msg->idx == 0xFFFF) {
-            w->cur = 0;
+            w->anim = 0;
         } else {
             p = D_006A3924->tbl + msg->idx;
-            if (p != w->cur) {
-                w->cur = p;
+            if (p != w->anim) {
+                w->anim = p;
                 w->cursor.elapsed = (*p)->frames[0].duration;
                 w->cursor.frame.index = 0;
             }
@@ -74,18 +71,18 @@ void func_0028B5D8(ScriptWork *base, void *m, T6_PrEnt *ctx) {
     }
 }
 
-void func_0028B658(ScriptWork *base, T6_ColMsg *msg, T6_PrEnt *ctx)
+void func_0028B658(ScriptWork *base, ParticleAttachMessage *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
     ParticleAttachDraw req;
 
-    func_0028B5D8(base, msg, ctx);
-    req.color.channel[0] = (msg->col[0] * ppvMng->scale[0]) >> 12;
-    req.color.channel[1] = (msg->col[1] * ppvMng->scale[1]) >> 12;
-    req.color.channel[2] = (msg->col[2] * ppvMng->scale[2]) >> 12;
-    req.color.channel[3] = (msg->col[3] * ppvMng->scale[3]) >> 12;
+    func_0028B5D8(base, &msg->animation, ctx);
+    req.color.channel[0] = (msg->color[0] * ppvMng->scale[0]) >> 12;
+    req.color.channel[1] = (msg->color[1] * ppvMng->scale[1]) >> 12;
+    req.color.channel[2] = (msg->color[2] * ppvMng->scale[2]) >> 12;
+    req.color.channel[3] = (msg->color[3] * ppvMng->scale[3]) >> 12;
     req.matrix = D_006A3A70;
-    req.scale = msg->fC;
+    req.scale = msg->scale;
     req.axisScale = mgr->pose.scale;
     req.work = SLOT_WORK(void, base, ctx, 0);
     func_0027FD60(&req, 0);
@@ -95,39 +92,38 @@ void func_0028B740(char *base, T6_PrEnt *ctx) {
     func_0027FF00(SLOT_WORK(AttachWork, base, ctx, 0));
 }
 
-void func_0028B758(ScriptWork *base, void *m, T6_PrEnt *ctx) {
-    AttachMsg *msg = m;
+void func_0028B758(ScriptWork *base, ParticleLineMessage *msg, T6_PrEnt *ctx) {
     KeLnsSlot *w = SLOT_WORK(KeLnsSlot, base, ctx, 0);
     ShapeAnimation **p;
 
-    if (msg->id == base->frameTime) {
-        w->w = SLOT_WORK(char, base, ctx, 1);
-        if (msg->idx == 0xFFFF) {
+    if (msg->draw.animation.id == base->frameTime) {
+        w->lens = SLOT_WORK(ParticleLensWork, base, ctx, 1);
+        if (msg->draw.animation.idx == 0xFFFF) {
             w->anim = 0;
         } else {
-            p = D_006A3924->tbl + msg->idx;
+            p = D_006A3924->tbl + msg->draw.animation.idx;
             if (p != w->anim) {
-                func_0027FC48(w, p, msg->b16);
+                func_0027FC48(w, p, msg->seed);
             }
         }
-        w->hA = msg->h12;
-        w->hC = msg->h10;
-        w->bE = msg->b17;
+        w->spacing = msg->spacing;
+        w->start = msg->start;
+        w->invertAlpha = msg->invertAlpha;
     }
 }
 
-void func_0028B808(ScriptWork *base, T6_ColMsg *msg, T6_PrEnt *ctx)
+void func_0028B808(ScriptWork *base, ParticleLineMessage *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
     ParticleLineDraw req;
 
     func_0028B758(base, msg, ctx);
-    req.color.channel[0] = (msg->col[0] * ppvMng->scale[0]) >> 12;
-    req.color.channel[1] = (msg->col[1] * ppvMng->scale[1]) >> 12;
-    req.color.channel[2] = (msg->col[2] * ppvMng->scale[2]) >> 12;
-    req.color.channel[3] = (msg->col[3] * ppvMng->scale[3]) >> 12;
-    req.scale = msg->fC;
-    req.length = msg->h14;
+    req.color.channel[0] = (msg->draw.color[0] * ppvMng->scale[0]) >> 12;
+    req.color.channel[1] = (msg->draw.color[1] * ppvMng->scale[1]) >> 12;
+    req.color.channel[2] = (msg->draw.color[2] * ppvMng->scale[2]) >> 12;
+    req.color.channel[3] = (msg->draw.color[3] * ppvMng->scale[3]) >> 12;
+    req.scale = msg->draw.scale;
+    req.length = msg->length;
     req.matrix = D_006A3A70;
     req.axisScale = mgr->pose.scale;
     req.slot = SLOT_WORK(void, base, ctx, 0);
@@ -138,40 +134,39 @@ void func_0028B900(char *base, T6_PrEnt *ctx) {
     KeLnsSlot *w = SLOT_WORK(KeLnsSlot, base, ctx, 0);
 
     func_0027FD48(w);
-    w->cnt = 4;
+    w->count = 4;
 }
 
-void func_0028B940(ScriptWork *base, void *m, T6_PrEnt *ctx) {
-    ScriptMsg *msg = m;
+void func_0028B940(ScriptWork *base, ScriptMsg *msg, T6_PrEnt *ctx) {
     AttachWork *w = SLOT_WORK(AttachWork, base, ctx, 0);
     ShapeAnimation **p;
 
     if (msg->id == base->frameTime) {
-        w->ref = SLOT_WORK(char, base, ctx, 1);
+        w->lens = SLOT_WORK(ParticleLensWork, base, ctx, 1);
         if (msg->idx == 0xFFFF) {
-            w->cur = 0;
+            w->anim = 0;
         } else {
             p = D_006A3924->tbl + msg->idx;
-            if (p != w->cur) {
+            if (p != w->anim) {
                 func_00280150(w, p);
             }
         }
     }
 }
 
-void func_0028B9B8(ScriptWork *base, T6_ColMsg *msg, T6_PrEnt *ctx)
+void func_0028B9B8(ScriptWork *base, ParticleTimedMessage *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
     ParticleTimedDraw req;
 
-    func_0028B940(base, msg, ctx);
-    req.color.channel[0] = (msg->col[0] * ppvMng->scale[0]) >> 12;
-    req.color.channel[1] = (msg->col[1] * ppvMng->scale[1]) >> 12;
-    req.color.channel[2] = (msg->col[2] * ppvMng->scale[2]) >> 12;
-    req.color.channel[3] = (msg->col[3] * ppvMng->scale[3]) >> 12;
-    req.duration = msg->h10;
-    req.mode = msg->h12;
-    req.scale = msg->fC;
+    func_0028B940(base, &msg->draw.animation, ctx);
+    req.color.channel[0] = (msg->draw.color[0] * ppvMng->scale[0]) >> 12;
+    req.color.channel[1] = (msg->draw.color[1] * ppvMng->scale[1]) >> 12;
+    req.color.channel[2] = (msg->draw.color[2] * ppvMng->scale[2]) >> 12;
+    req.color.channel[3] = (msg->draw.color[3] * ppvMng->scale[3]) >> 12;
+    req.duration = msg->duration;
+    req.mode = msg->mode;
+    req.scale = msg->draw.scale;
     req.matrix = D_006A3A70;
     req.axisScale = mgr->pose.scale;
     req.work = SLOT_WORK(void, base, ctx, 0);
@@ -182,19 +177,18 @@ void func_0028BAB0(char *base, T6_PrEnt *ctx) {
     func_00280168(SLOT_WORK(AttachWork, base, ctx, 0));
 }
 
-void func_0028BAC8(ScriptWork *base, void *m, T6_PrEnt *ctx) {
-    ScriptMsg *msg = m;
+void func_0028BAC8(ScriptWork *base, ScriptMsg *msg, T6_PrEnt *ctx) {
     AttachWork *w = SLOT_WORK(AttachWork, base, ctx, 0);
     ShapeAnimation **p;
 
     if (msg->id == base->frameTime) {
-        w->ref = SLOT_WORK(char, base, ctx, 1);
+        w->lens = SLOT_WORK(ParticleLensWork, base, ctx, 1);
         if (msg->idx == 0xFFFF) {
-            w->cur = 0;
+            w->anim = 0;
         } else {
             p = D_006A3924->tbl + msg->idx;
-            if (p != w->cur) {
-                w->cur = p;
+            if (p != w->anim) {
+                w->anim = p;
                 w->cursor.elapsed = (*p)->frames[0].duration;
                 w->cursor.frame.index = 0;
             }
@@ -202,20 +196,20 @@ void func_0028BAC8(ScriptWork *base, void *m, T6_PrEnt *ctx) {
     }
 }
 
-void func_0028BB48(ScriptWork *base, T6_ColMsg *msg, T6_PrEnt *ctx)
+void func_0028BB48(ScriptWork *base, ParticleTimedMessage *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
     ParticleTimedDraw req;
 
-    func_0028BAC8(base, msg, ctx);
-    req.color.channel[0] = (msg->col[0] * ppvMng->scale[0]) >> 12;
-    req.color.channel[1] = (msg->col[1] * ppvMng->scale[1]) >> 12;
-    req.color.channel[2] = (msg->col[2] * ppvMng->scale[2]) >> 12;
-    req.color.channel[3] = (msg->col[3] * ppvMng->scale[3]) >> 12;
-    req.scale = msg->fC;
+    func_0028BAC8(base, &msg->draw.animation, ctx);
+    req.color.channel[0] = (msg->draw.color[0] * ppvMng->scale[0]) >> 12;
+    req.color.channel[1] = (msg->draw.color[1] * ppvMng->scale[1]) >> 12;
+    req.color.channel[2] = (msg->draw.color[2] * ppvMng->scale[2]) >> 12;
+    req.color.channel[3] = (msg->draw.color[3] * ppvMng->scale[3]) >> 12;
+    req.scale = msg->draw.scale;
     req.matrix = D_006A3A70;
-    req.duration = msg->h10;
-    req.mode = msg->h12;
+    req.duration = msg->duration;
+    req.mode = msg->mode;
     req.axisScale = mgr->pose.scale;
     req.work = SLOT_WORK(void, base, ctx, 0);
     func_00280180(&req, 0);
@@ -225,17 +219,17 @@ void func_0028BC40(char *base, T6_PrEnt *ctx) {
     func_002803A8(SLOT_WORK(AttachWork, base, ctx, 0));
 }
 
-void pppKeLnsLpTDraw(ScriptWork *base, T6_MsgBC58 *msg, T6_PrEnt *ctx)
+void pppKeLnsLpTDraw(ScriptWork *base, ParticleLensSampleMessage *msg, T6_PrEnt *ctx)
 {
     ParticleLensEmitter *w;
     float v[4];
 
-    pppKeLnsLpDraw(base, msg, ctx);
+    pppKeLnsLpDraw(base, &msg->lens, ctx);
     w = SLOT_WORK(ParticleLensEmitter, base, ctx, 0);
-    if (msg->id == base->frameTime) {
-        w->bD0 = msg->bE << 3;
-        w->bD1 = msg->bF << 2;
-        w->intervalMinusOne = msg->b10;
+    if (msg->sample.id == base->frameTime) {
+        w->sampleWidth = msg->sample.width << 3;
+        w->sampleHeight = msg->sample.height << 2;
+        w->work.intervalMinusOne = msg->sample.intervalMinusOne;
     }
     v[0] = 0.0f;
     v[1] = 0.0f;
@@ -326,17 +320,17 @@ void func_0028BD28(void *context, int index, int frame)
     /* DEBT(ORDER): separate the slot base from the incoming pointer for rectangle load scheduling. */
     __asm__("" : "+r"(w));
     if (w->projected.stamped.frame != D_0036F1F0.u.head.frame) {
-        w->intensity = 0.0f;
+        w->work.basis.offset.intensity = 0.0f;
         return;
     }
-    if (w->intensity == 0.0f) {
+    if (w->work.basis.offset.intensity == 0.0f) {
         return;
     }
-    div = w->intervalMinusOne + 1;
-    b8c = w->phase;
+    div = w->work.intervalMinusOne + 1;
+    b8c = w->work.phase;
     i = div;
     if ((b8c % div) != (frame % div)) {
-        w->intensity *= w->attenuation;
+        w->work.basis.offset.intensity *= w->work.attenuation;
         return;
     }
     db = (u8 *)Sg_GetDBuffDC(&i);
@@ -352,8 +346,8 @@ void func_0028BD28(void *context, int index, int frame)
     rect2[2] = s7 + ((rect2[2] + 1) << 4);
     rect2[3] = s6 + ((rect2[3] + 1) << 4);
     func_002DD0E8(v10, w->projected.vector);
-    d0 = w->bD0;
-    d1 = w->bD1;
+    d0 = w->sampleWidth;
+    d1 = w->sampleHeight;
     rect1[0] = v10[0] - (d0 << 3);
     rect1[2] = v10[0] + (d0 << 3);
     rect1[1] = v10[1] - (d1 << 3);
@@ -381,8 +375,8 @@ void func_0028BD28(void *context, int index, int frame)
     s2 = (rect1[2] - rect1[0] + 0xF) >> 4;
     s5 = (rect1[3] - rect1[1] + 0xF) >> 4;
     if (s2 <= 0 || s5 <= 0) {
-        w->intensity = 0.0f;
-        w->attenuation = 0.0f;
+        w->work.basis.offset.intensity = 0.0f;
+        w->work.attenuation = 0.0f;
         return;
     }
     s4 = (s2 + 7) & ~7;
@@ -410,20 +404,20 @@ void func_0028BD28(void *context, int index, int frame)
     }
     func_002B39C0(0x3060);
     f20 /= (float)(d0 * d1);
-    w->attenuation = f20;
-    w->intensity *= f20;
+    w->work.attenuation = f20;
+    w->work.basis.offset.intensity *= f20;
 }
 
 void func_0028C150(char *base, T6_PrEnt *ctx) {
     ParticleLensEmitter *w = SLOT_WORK(ParticleLensEmitter, base, ctx, 0);
 
-    func_0027F928(w);
-    w->w9C = 0;
-    w->wA8 = 0;
-    w->phase = D_003730E4;
-    w->bD0 = 0;
-    w->bD1 = 0;
-    w->intervalMinusOne = 2;
+    func_0027F928(&w->work);
+    w->work.direction.angularLimit = 0.0f;
+    w->work.range = 0.0f;
+    w->work.phase = D_003730E4;
+    w->sampleWidth = 0;
+    w->sampleHeight = 0;
+    w->work.intervalMinusOne = 2;
     func_00266EB8(&D_0036F1F0, &w->node, func_0028BD28, w);
     w->projected.stamped.frame = ~D_0036F1F0.u.head.frame;
     D_003730E4++;
@@ -432,27 +426,27 @@ void func_0028C150(char *base, T6_PrEnt *ctx) {
 void func_0028C1F0(char *base, T6_PrEnt *ctx) {
     ParticleLensEmitter *w = SLOT_WORK(ParticleLensEmitter, base, ctx, 0);
 
-    w->w9C = 0;
-    w->wA8 = 0;
+    w->work.direction.angularLimit = 0.0f;
+    w->work.range = 0.0f;
 }
 
 void func_0028C210(char *base, T6_PrEnt *ctx) {
     func_00266EE8(&D_0036F1F0, &SLOT_WORK(ParticleLensEmitter, base, ctx, 0)->node);
 }
 
-void func_0028C230(ScriptWork *base, T6_ColMsg *msg, T6_PrEnt *ctx)
+void func_0028C230(ScriptWork *base, ParticleAttachMessage *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
     ParticleAttachEmitter *w = SLOT_WORK(ParticleAttachEmitter, base, ctx, 0);
 
-    func_0028B5D8(base, msg, ctx);
-    if (msg->id == base->frameTime) {
-        w->scale = msg->fC;
+    func_0028B5D8(base, &msg->animation, ctx);
+    if (msg->animation.id == base->frameTime) {
+        w->scale = msg->scale;
     }
-    w->color.channel[0] = (msg->col[0] * ppvMng->scale[0]) >> 12;
-    w->color.channel[1] = (msg->col[1] * ppvMng->scale[1]) >> 12;
-    w->color.channel[2] = (msg->col[2] * ppvMng->scale[2]) >> 12;
-    w->color.channel[3] = (msg->col[3] * ppvMng->scale[3]) >> 12;
+    w->color.channel[0] = (msg->color[0] * ppvMng->scale[0]) >> 12;
+    w->color.channel[1] = (msg->color[1] * ppvMng->scale[1]) >> 12;
+    w->color.channel[2] = (msg->color[2] * ppvMng->scale[2]) >> 12;
+    w->color.channel[3] = (msg->color[3] * ppvMng->scale[3]) >> 12;
     func_002DD0B0(w->axisScale, mgr->pose.scale);
 }
 
@@ -479,20 +473,20 @@ void func_0028C3B0(char *base, T6_PrEnt *ctx) {
     func_00266EE8(&D_0036F1F0, &SLOT_WORK(ParticleAttachEmitter, base, ctx, 0)->node);
 }
 
-void func_0028C3D0(ScriptWork *base, T6_ColMsg *msg, T6_PrEnt *ctx)
+void func_0028C3D0(ScriptWork *base, ParticleLineMessage *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
     ParticleLineEmitter *w = SLOT_WORK(ParticleLineEmitter, base, ctx, 0);
 
     func_0028B758(base, msg, ctx);
-    if (msg->id == base->frameTime) {
-        w->scale = msg->fC;
-        w->length = msg->h14;
+    if (msg->draw.animation.id == base->frameTime) {
+        w->scale = msg->draw.scale;
+        w->length = msg->length;
     }
-    w->color.channel[0] = (msg->col[0] * ppvMng->scale[0]) >> 12;
-    w->color.channel[1] = (msg->col[1] * ppvMng->scale[1]) >> 12;
-    w->color.channel[2] = (msg->col[2] * ppvMng->scale[2]) >> 12;
-    w->color.channel[3] = (msg->col[3] * ppvMng->scale[3]) >> 12;
+    w->color.channel[0] = (msg->draw.color[0] * ppvMng->scale[0]) >> 12;
+    w->color.channel[1] = (msg->draw.color[1] * ppvMng->scale[1]) >> 12;
+    w->color.channel[2] = (msg->draw.color[2] * ppvMng->scale[2]) >> 12;
+    w->color.channel[3] = (msg->draw.color[3] * ppvMng->scale[3]) >> 12;
     func_002DD0B0(w->axisScale, mgr->pose.scale);
 }
 
@@ -513,7 +507,7 @@ void func_0028C518(char *base, T6_PrEnt *ctx) {
     ParticleLineEmitter *w = SLOT_WORK(ParticleLineEmitter, base, ctx, 0);
 
     func_0027FD48(&w->slot);
-    w->slot.cnt = 4;
+    w->slot.count = 4;
     func_00266EB8(&D_0036F1F0, &w->node, func_0028C4C0, w);
 }
 
@@ -521,21 +515,21 @@ void func_0028C570(char *base, T6_PrEnt *ctx) {
     func_00266EE8(&D_0036F1F0, &SLOT_WORK(ParticleLineEmitter, base, ctx, 0)->node);
 }
 
-void func_0028C590(ScriptWork *base, T6_ColMsg *msg, T6_PrEnt *ctx)
+void func_0028C590(ScriptWork *base, ParticleTimedMessage *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
     ParticleTimedEmitter *w = SLOT_WORK(ParticleTimedEmitter, base, ctx, 0);
 
-    func_0028B940(base, msg, ctx);
-    if (msg->id == base->frameTime) {
-        w->draw.scale = msg->fC;
-        w->duration = msg->h10;
-        w->fade = msg->h12;
+    func_0028B940(base, &msg->draw.animation, ctx);
+    if (msg->draw.animation.id == base->frameTime) {
+        w->draw.scale = msg->draw.scale;
+        w->duration = msg->duration;
+        w->fade = msg->mode;
     }
-    w->draw.color.channel[0] = (msg->col[0] * ppvMng->scale[0]) >> 12;
-    w->draw.color.channel[1] = (msg->col[1] * ppvMng->scale[1]) >> 12;
-    w->draw.color.channel[2] = (msg->col[2] * ppvMng->scale[2]) >> 12;
-    w->draw.color.channel[3] = (msg->col[3] * ppvMng->scale[3]) >> 12;
+    w->draw.color.channel[0] = (msg->draw.color[0] * ppvMng->scale[0]) >> 12;
+    w->draw.color.channel[1] = (msg->draw.color[1] * ppvMng->scale[1]) >> 12;
+    w->draw.color.channel[2] = (msg->draw.color[2] * ppvMng->scale[2]) >> 12;
+    w->draw.color.channel[3] = (msg->draw.color[3] * ppvMng->scale[3]) >> 12;
     func_002DD0B0(w->draw.axisScale, mgr->pose.scale);
 }
 
@@ -565,21 +559,21 @@ void func_0028C750(char *base, T6_PrEnt *ctx) {
     func_00266EE8(&D_0036F1F0, &SLOT_WORK(ParticleTimedEmitter, base, ctx, 0)->draw.node);
 }
 
-void func_0028C770(ScriptWork *base, T6_ColMsg *msg, T6_PrEnt *ctx)
+void func_0028C770(ScriptWork *base, ParticleTimedMessage *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
     ParticleAxisEmitter *w = SLOT_WORK(ParticleAxisEmitter, base, ctx, 0);
 
-    func_0028BAC8(base, msg, ctx);
-    if (msg->id == base->frameTime) {
-        w->draw.scale = msg->fC;
-        w->duration = msg->h10;
-        w->mode = msg->h12;
+    func_0028BAC8(base, &msg->draw.animation, ctx);
+    if (msg->draw.animation.id == base->frameTime) {
+        w->draw.scale = msg->draw.scale;
+        w->duration = msg->duration;
+        w->mode = msg->mode;
     }
-    w->draw.color.channel[0] = (msg->col[0] * ppvMng->scale[0]) >> 12;
-    w->draw.color.channel[1] = (msg->col[1] * ppvMng->scale[1]) >> 12;
-    w->draw.color.channel[2] = (msg->col[2] * ppvMng->scale[2]) >> 12;
-    w->draw.color.channel[3] = (msg->col[3] * ppvMng->scale[3]) >> 12;
+    w->draw.color.channel[0] = (msg->draw.color[0] * ppvMng->scale[0]) >> 12;
+    w->draw.color.channel[1] = (msg->draw.color[1] * ppvMng->scale[1]) >> 12;
+    w->draw.color.channel[2] = (msg->draw.color[2] * ppvMng->scale[2]) >> 12;
+    w->draw.color.channel[3] = (msg->draw.color[3] * ppvMng->scale[3]) >> 12;
     func_002DD0B0(w->draw.axisScale, mgr->pose.scale);
 }
 
@@ -611,29 +605,29 @@ void func_0028C920(char *base, T6_PrEnt *ctx) {
 
 void func_0028C940(ScriptWork *base, R6FMsg2 *msg, T6_PrEnt *ctx)
 {
-    T6_Wkf9CfA8 *w;
-    Wkf0f4f8 *d;
+    ParticleLensWork *w;
+    ParticleLensDelta *d;
 
     if (D_006A3BC4 == 0) {
-        d = SLOT_WORK(Wkf0f4f8, base, ctx, 0);
-        w = SLOT_WORK(T6_Wkf9CfA8, base, ctx, 1);
+        d = SLOT_WORK(ParticleLensDelta, base, ctx, 0);
+        w = SLOT_WORK(ParticleLensWork, base, ctx, 1);
         if (base->frameTime == msg->id) {
-            d->f0 += msg->f4;
-            d->f4 += msg->f8;
+            d->angularDelta += msg->f4;
+            d->rangeDelta += msg->f8;
             if (base->frameTime == 0) {
                 return;
             }
         }
-        w->f9C += d->f0;
-        w->fA8 += d->f4;
+        w->direction.angularLimit += d->angularDelta;
+        w->range += d->rangeDelta;
     }
 }
 
 void func_0028C9C8(char *base, T6_PrEnt *ctx) {
-    Wkw0w4 *w = SLOT_WORK(Wkw0w4, base, ctx, 0);
+    ParticleLensDelta *w = SLOT_WORK(ParticleLensDelta, base, ctx, 0);
 
-    w->w0 = 0;
-    w->w4 = 0;
+    w->angularDelta = 0.0f;
+    w->rangeDelta = 0.0f;
 }
 
 typedef struct {

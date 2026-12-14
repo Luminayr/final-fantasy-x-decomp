@@ -228,50 +228,19 @@ void func_002DD068(void *dst, void *v, float s);
 double func_002E76D0(double x); /* newlib libm atan (s_atan.c) */
 
 /* ---- pppKeLnsLpDraw ---- */
-/* DEBT(NAME): message of pppKeLnsLpDraw */
-typedef struct T6_MsgB480 {
+typedef struct ParticleLensMessage {
     int id;
-    float f4;
-    float f8;
-    u8 bC;
-    u8 bD;
-} T6_MsgB480;
-/* DEBT(NAME): slot-0 work of pppKeLnsLpDraw */
-typedef struct T6_WkB480 {
-    u8 pad0[0x80];
-    float f80;
-    float f84;
-    float f88;
-    u8 pad8C[2];
-    u8 b8E;
-    u8 b8F;
-    u8 m90[0xC];
-    float f9C;
-    u8 padA0[8];
-    float fA8;
-} T6_WkB480;
-typedef struct T6_ReqB480 {
-    void *self;
-    void *pos;
-    void *a;
-    void *b;
-} T6_ReqB480;
+    float angularDelta;
+    float rangeDelta;
+    u8 rangeBias;
+    u8 directional;
+} ParticleLensMessage;
+
 extern u8 D_006A39B0[];
 extern u8 D_006A3A70[];
-void KeLnsLp_Update(T6_ReqB480 *req);
-void pppKeLnsLpDraw(ScriptWork *base, void *msg, T6_PrEnt *ctx);
+void pppKeLnsLpDraw(ScriptWork *base, ParticleLensMessage *msg, T6_PrEnt *ctx);
 
 /* ---- func_0028B658 ---- */
-/* DEBT(NAME): colour message of the 0x28C230 family */
-typedef struct T6_ColMsg {
-    int id;
-    int idx;
-    u8 col[4];
-    float fC;
-    u16 h10;
-    u16 h12;
-    u16 h14;
-} T6_ColMsg;
 /* Each script slot owns the list node for its deferred draw. */
 typedef struct ParticleAttachEmitter {
     AttachWork work;
@@ -304,25 +273,23 @@ typedef struct ParticleAxisEmitter {
 } ParticleAxisEmitter;
 
 /* ---- pppKeLnsLpTDraw ---- */
-/* DEBT(NAME): message of pppKeLnsLpTDraw */
-typedef struct T6_MsgBC58 {
-    int id;
-    u8 pad4[0xA];
-    u8 bE;
-    u8 bF;
-    u8 b10;
-} T6_MsgBC58;
+/* Sampling uses the two tail padding bytes of the base message. */
+typedef union ParticleLensSampleMessage {
+    ParticleLensMessage lens;
+    struct {
+        int id;
+        float angularDelta;
+        float rangeDelta;
+        u8 rangeBias;
+        u8 directional;
+        u8 width;
+        u8 height;
+        u8 intervalMinusOne;
+    } sample;
+} ParticleLensSampleMessage;
+
 typedef struct ParticleLensEmitter {
-    u8 pad0[0x7C];
-    float intensity;
-    u8 pad80[0xC];
-    u8 phase;
-    u8 intervalMinusOne;
-    u8 pad8E[0xE];
-    int w9C;
-    u8 padA0[8];
-    int wA8;
-    float attenuation;
+    ParticleLensWork work;
     ListNode node;
     /* Projection stores all four lanes before the frame stamp replaces part of W. */
     union {
@@ -333,17 +300,15 @@ typedef struct ParticleLensEmitter {
             u16 pad;
         } stamped;
     } projected;
-    u8 bD0;
-    u8 bD1;
+    u8 sampleWidth;
+    u8 sampleHeight;
 } ParticleLensEmitter;
 
 /* ---- func_0028C940 ---- */
-typedef struct T6_Wkf9CfA8 {
-    u8 pad0[0x9C];
-    float f9C;
-    u8 padA0[8];
-    float fA8;
-} T6_Wkf9CfA8;
+typedef struct ParticleLensDelta {
+    float angularDelta;
+    float rangeDelta;
+} ParticleLensDelta;
 
 /* ---- func_0028CDB0 ---- */
 typedef struct T6_MsgCDB0 {

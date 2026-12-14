@@ -14,12 +14,6 @@
 #define SLOT_FIELD(type, base, ctx, i, ofs) \
     (*(type *)((ctx)->slot[i] + (base) + (ofs)))
 
-typedef struct Wk9CA8 {
-    u8 pad0[0x9C];
-    int w9C;
-    u8 padA0[8];
-    int wA8;
-} Wk9CA8;
 
 typedef struct IdTable {
     u8 pad0[0x60];

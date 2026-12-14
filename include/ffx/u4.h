@@ -76,11 +76,6 @@ typedef struct Wkf0f4f8fCf10f14 {
 
 extern char D_005745E0[]; /* printf format of func_00293FD8/op_dvd_debug_print2 */
 
-typedef struct WkM40fAC {
-    u8 pad0[0x40];
-    u8 m40[0x6C];
-    float fAC;
-} WkM40fAC;
 
 void func_00245548(void);
 void func_00245598(void);
