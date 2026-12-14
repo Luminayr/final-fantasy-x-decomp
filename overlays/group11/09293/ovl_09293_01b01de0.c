@@ -1,25 +1,11 @@
 #include "p8_types.h"
+#include "shape_particle.h"
 
 typedef struct Ovl09293Sub {
     u8 pad00[0x14];
     s16 h14;
     s16 h16;
 } Ovl09293Sub;
-
-typedef struct Ovl09293Part {
-    u8 pad00[0x10];
-    float pos[4];
-    float f20;
-    float f24;
-    float f28;
-    float f2C;
-    float f30;
-    u8 pad34[4];
-    int w38;
-    int w3C;
-    u8 pad40[0xB];
-    u8 b4B;
-} Ovl09293Part;
 
 typedef struct Ovl09293Node {
     u_long128 q00;
@@ -64,8 +50,8 @@ int func_01B04260(void *a0);
 void func_01B04E00(void);
 int func_01B051C0(void *a0, int a1);
 float func_01B05BC8(float a0, float a1, float a2, float a3);
-void func_01B064A8(Ovl09293Part *a0, void *a1);
-Ovl09293Part *func_01B06BB0(void);
+void func_01B064A8(ShapeParticle *a0, void *a1);
+ShapeParticle *func_01B06BB0(void);
 
 int func_01B02210(void);
 int func_01B022A8(void);
@@ -92,7 +78,7 @@ void func_01B01DE0(P8Task *a0)
 void func_01B01EA0(Ovl09293Sub *a0)
 {
     float pos[4];
-    Ovl09293Part *p;
+    ShapeParticle *p;
     int i;
 
     if (a0->h14 != 0) {
@@ -117,13 +103,13 @@ void func_01B01EA0(Ovl09293Sub *a0)
         pos[1] = 0.0f;
         pos[2] = 0.0f;
         pos[3] = 1.0f;
-        func_01B02C60(-1, 0x45, pos, p->pos);
-        p->f20 = p->f24 = p->f28 = 0.0f;
-        p->f2C = func_002B3DB0(3.1415927f);
-        p->f30 = 0.5f;
-        p->w38 = 0x20;
-        p->w3C = 0;
-        p->b4B = 0x40;
+        func_01B02C60(-1, 0x45, pos, p->position);
+        p->velocity[0] = p->velocity[1] = p->velocity[2] = 0.0f;
+        p->angle = func_002B3DB0(3.1415927f);
+        p->scale = 0.5f;
+        p->life = 0x20;
+        p->colorDuration = 0;
+        p->endColor.rgba[3] = 0x40;
 
         i = 0;
         {
@@ -140,15 +126,15 @@ void func_01B01EA0(Ovl09293Sub *a0)
                 pos[1] = func_002B3DB0(500.0f);
                 pos[2] = func_002B3DB0(500.0f);
                 pos[3] = 1.0f;
-                func_01B02C60(-1, 0x45, pos, p->pos);
-                p->f20 = func_002B3DB0(0.3f);
-                p->f24 = func_002B3DB0(0.3f);
-                p->f28 = func_002B3DB0(0.3f);
-                p->f2C = func_002B3DB0(3.1415927f);
-                p->f30 = 0.1f;
-                p->w38 = c20;
-                p->w3C = 0;
-                p->b4B = c40;
+                func_01B02C60(-1, 0x45, pos, p->position);
+                p->velocity[0] = func_002B3DB0(0.3f);
+                p->velocity[1] = func_002B3DB0(0.3f);
+                p->velocity[2] = func_002B3DB0(0.3f);
+                p->angle = func_002B3DB0(3.1415927f);
+                p->scale = 0.1f;
+                p->life = c20;
+                p->colorDuration = 0;
+                p->endColor.rgba[3] = c40;
             } while (i < 3);
         }
     }

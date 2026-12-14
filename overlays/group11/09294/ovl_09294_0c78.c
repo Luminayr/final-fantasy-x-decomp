@@ -1,5 +1,5 @@
 #include "task_transition.h"
-#include "p9_motion_types.h"
+#include "shape_particle.h"
 
 typedef struct {
     u8 pad00[0x04];
@@ -18,17 +18,6 @@ typedef struct {
     int wA4;
 } OvlArg;
 
-typedef struct {
-    ShapePlayer animation;
-    u8 pad0C[4];
-    float position[4];
-    float velocity[3], angle;
-    float scale;
-    u8 pad34[4];
-    int life, colorDuration, colorFrame;
-    ShapeColor startColor, endColor;
-} OvlPart;
-
 extern OvlHdr g_04d8;
 extern OvlEntryC0 g_6a40[];
 extern u8 g_6a18[];
@@ -38,7 +27,7 @@ extern void fn_08e0(P8Task *);
 
 extern int func_01B03278(void *);
 extern int func_01B041D8(void *, int);
-extern OvlPart *func_01B05BC8(void);
+extern ShapeParticle *func_01B05BC8(void);
 extern int func_001B6790(int, void *);
 extern ShapeAnimation **func_01B04688(P8PppMgr *, int);
 extern void func_01B054C0(ShapePlayer *, ShapeAnimation *);
@@ -69,7 +58,7 @@ void ovl_09294_0c78(P8Task *task)
 void ovl_09294_0da0(OvlArg *arg)
 {
     float pos[4];
-    OvlPart *p;
+    ShapeParticle *p;
 
     if (arg->wA4 & 1) {
         return;

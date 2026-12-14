@@ -1,4 +1,5 @@
 #include "p8_types.h"
+#include "shape_particle.h"
 /* 09286 projectile/particle update task (528 B). */
 
 typedef struct {
@@ -13,24 +14,6 @@ typedef struct {
     int w28;
 } OvlState;
 
-typedef struct {
-    u8 pad00[0x10];
-    float f10;
-    float f14;
-    float f18;
-    float f1C;
-    float f20;
-    float f24;
-    float f28;
-    int w2C;
-    float f30;
-    int w34;
-    int w38;
-    int w3C;
-    u8 pad40[0x0B];
-    u8 b4B;
-} OvlPart;
-
 extern OvlState g_ovl_state;
 extern P8PObj g_ovl_ctx;
 extern u8 g_ovl_mgr[];
@@ -40,7 +23,7 @@ extern void func_002DD968(void *, void *, void *, float);
 extern float fn_ovl_4698(float, float, float, float);
 extern void fn_ovl_4020(void *, void *);
 extern int fn_ovl_38d0(void *);
-extern OvlPart *fn_ovl_5680(void);
+extern ShapeParticle *fn_ovl_5680(void);
 extern int *fn_ovl_4140(void *, int);
 extern void fn_ovl_4f78(void *, int);
 extern void func_002DD0B0(void *, void *);
@@ -70,23 +53,23 @@ void ovl_09286_0c78(void *arg0)
     } else {
         i = 0;
         do {
-            OvlPart *p = fn_ovl_5680();
+            ShapeParticle *p = fn_ovl_5680();
             if (p == 0) {
                 break;
             }
             fn_ovl_4f78(p, *fn_ovl_4140(g_ovl_mgr, 0));
-            func_002DD0B0(&p->f10, &ctx->trans.v.x);
-            p->f10 += func_002B3DB0(1.0f);
-            p->f14 += func_002B3DB0(1.0f);
-            p->f18 += func_002B3DB0(1.0f);
-            p->f20 = (func_001ACED8() - 1.5f) * 0.5f;
-            p->f24 = (func_001ACED8() - 1.5f) * 0.5f;
-            p->f28 = (func_001ACED8() - 1.5f) * 0.5f;
-            p->w2C = 0;
-            p->f30 = 0.01f;
-            p->w38 = 24;
-            p->w3C = 24;
-            p->b4B = 0;
+            func_002DD0B0(&p->position[0], &ctx->trans.v.x);
+            p->position[0] += func_002B3DB0(1.0f);
+            p->position[1] += func_002B3DB0(1.0f);
+            p->position[2] += func_002B3DB0(1.0f);
+            p->velocity[0] = (func_001ACED8() - 1.5f) * 0.5f;
+            p->velocity[1] = (func_001ACED8() - 1.5f) * 0.5f;
+            p->velocity[2] = (func_001ACED8() - 1.5f) * 0.5f;
+            p->angle = 0.0f;
+            p->scale = 0.01f;
+            p->life = 24;
+            p->colorDuration = 24;
+            p->endColor.rgba[3] = 0;
             i++;
         } while (i < 4);
     }

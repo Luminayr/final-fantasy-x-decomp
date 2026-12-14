@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shape_particle.h"
 #include "vu0.h"
 
 static inline void copy_vec(void *dst, void *src)
@@ -13,58 +14,12 @@ typedef struct {
     s32 wA4;
 } Arg1130;
 
-typedef struct {
-    u8 pad00[0x10];
-    float f10;
-    float f14;
-    float f18;
-    float f1C;
-    float f20;
-    float f24;
-    float f28;
-    float f2C;
-    float f30;
-    u8 pad34[0x4];
-    s32 w38;
-    s32 w3C;
-    s32 w40;
-    u8 pad44[0x3];
-    u8 b47;
-    u8 pad48[0x3];
-    u8 b4B;
-} PartA;
-
-typedef struct {
-    u8 pad00[0x10];
-    float f10;
-    float f14;
-    float f18;
-    float f1C;
-    float f20;
-    float f24;
-    float f28;
-    float f2C;
-    float f30;
-    float f34;
-    float f38;
-    u8 pad3C[0x4];
-    float f40;
-    float f44;
-    float f48;
-    float f4C;
-    s32 w50;
-    s32 w54;
-    s32 w58;
-    u8 pad5C[0x7];
-    u8 b63;
-} PartB;
-
 extern u8 D_01B0DC20[];
 
 extern int func_001B6790(s32, void *);
 extern int func_001B6E48(s32, void *);
-extern PartA *func_01B05DB0(void);
-extern PartB *func_01B061F8(void);
+extern ShapeParticle *func_01B05DB0(void);
+extern BurstParticle *func_01B061F8(void);
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
 extern void func_01B05118(void *, void *, void *);
@@ -98,7 +53,7 @@ void ovl_09295_1130(Arg1130 *arg)
     v30[1] = ang;
 
     for (i = 0; i < 3; i++) {
-        PartA *p = func_01B05DB0();
+        ShapeParticle *p = func_01B05DB0();
         if (p == 0) {
             return;
         }
@@ -108,32 +63,34 @@ void ovl_09295_1130(Arg1130 *arg)
         copy_vec(v10, v00);
         func_01B05118(v30, v10, v20);
         func_01B056A8(p, func_002B49A0(D_01B0DC20, 9, 0));
-        p->f10 = v10[0];
-        p->f14 = v00[1] - 4.0f;
-        p->f18 = v10[2];
-        p->f1C = 1.0f;
-        p->f20 = 0.0f;
-        p->f28 = 0.0f;
-        p->f24 = -0.2f;
-        p->f2C = func_002B3DB0(3.1415927f);
-        p->f30 = (func_002B3DF8(0.4f) + 1.0f) * 0.6f;
-        p->w38 = 12;
-        p->w3C = 8;
-        p->w40 = -4;
-        p->b47 = 0x40;
-        p->b4B = 0;
+        p->position[0] = v10[0];
+        p->position[1] = v00[1] - 4.0f;
+        p->position[2] = v10[2];
+        p->position[3] = 1.0f;
+        p->velocity[0] = 0.0f;
+        p->velocity[2] = 0.0f;
+        p->velocity[1] = -0.2f;
+        p->angle = func_002B3DB0(3.1415927f);
+        p->scale = (func_002B3DF8(0.4f) + 1.0f) * 0.6f;
+        p->life = 12;
+        p->colorDuration = 8;
+        p->colorFrame = -4;
+        p->startColor.rgba[3] = 0x40;
+        p->endColor.rgba[3] = 0;
     }
 
     {
         float f1 = 1.0f;
         float f2;
+        /* DEBT(REG): Keep the frame count in s5 across allocator calls. */
         register s32 six __asm__("$21");
         i = 0;
         f2 = 2.0f;
+        /* DEBT(ORDER): Keep floating constants live across the burst loop. */
         __asm__ volatile("" : "+f"(f2));
         six = 6;
         do {
-            PartB *p = func_01B061F8();
+            BurstParticle *p = func_01B061F8();
             if (p == 0) {
                 return;
             }
@@ -145,11 +102,11 @@ void ovl_09295_1130(Arg1130 *arg)
             func_01B05118(v30, v10, v20);
             i++;
             func_01B056A8(p, func_002B49A0(D_01B0DC20, 9, 1));
-            p->f10 = v10[0];
+            p->position[0] = v10[0];
             p->f20 = 0.0f;
-            p->f14 = v00[1] - 4.0f;
-            p->f18 = v10[2];
-            p->f1C = f1;
+            p->position[1] = v00[1] - 4.0f;
+            p->position[2] = v10[2];
+            p->position[3] = f1;
             p->f24 = func_002B3DB0(f2);
             p->f28 = -5.0f;
             p->f2C = func_002B3DB0(f2);
@@ -157,22 +114,28 @@ void ovl_09295_1130(Arg1130 *arg)
             p->f34 = f1;
             p->f38 = f2;
             p->f40 = v00[1];
-            p->f44 = func_002B3DB0(3.1415927f);
+            p->angle = func_002B3DB0(3.1415927f);
             p->f48 = 0.0f;
-            p->f4C = (func_002B3DF8(0.4f) + f1) * 0.006f;
-            *(volatile u8 *)&p->b63 = 0;
-            *(volatile s32 *)&p->w50 = six;
-            *(volatile s32 *)&p->w54 = six;
-            *(volatile s32 *)&p->w58 = 0;
+            p->scale = (func_002B3DF8(0.4f) + f1) * 0.006f;
+            {
+                /* DEBT(ORDER): Store alpha before the three frame counters. */
+                volatile BurstParticle *fade = p;
+                fade->endColor.rgba[3] = 0;
+                fade->life = six;
+                fade->colorDuration = six;
+                fade->colorFrame = 0;
+            }
         } while (i < 4);
 
         f1 = 1.0f;
+        /* DEBT(ORDER): Keep floating constants live across the burst loop. */
         __asm__ volatile("" : "+f"(f1));
         i = 0;
+        /* DEBT(ORDER): Keep the loop index live across particle initialization. */
         __asm__ volatile("" : "+r"(i));
         six = 6;
         do {
-            PartA *p = func_01B05DB0();
+            ShapeParticle *p = func_01B05DB0();
             if (p == 0) {
                 return;
             }
@@ -184,23 +147,29 @@ void ovl_09295_1130(Arg1130 *arg)
             i++;
             func_01B056A8(p, func_002B49A0(D_01B0DC20, 9, 2));
             {
+                /* DEBT(REG): Keep the position load in f1 before the height adjustment. */
                 register float x10 __asm__("$f1") = v10[0];
                 float f4 = 4.0f;
+                /* DEBT(ORDER): Delay the constant until the particle allocation. */
                 __asm__("" : "+f"(f4) : "r"(p));
-                p->f10 = x10;
-                p->f14 = v00[1] - f4;
+                p->position[0] = x10;
+                p->position[1] = v00[1] - f4;
             }
-            p->f18 = v10[2];
-            p->f1C = f1;
-            p->f20 = func_002B3DB0(f2);
-            p->f24 = -2.0f;
-            p->f28 = func_002B3DB0(f2);
-            p->f2C = func_002B3DB0(3.1415927f);
-            p->f30 = (func_002B3DF8(0.4f) + f1) * 0.05f;
-            *(volatile u8 *)&p->b4B = 0;
-            *(volatile s32 *)&p->w38 = six;
-            *(volatile s32 *)&p->w3C = six;
-            *(volatile s32 *)&p->w40 = 0;
+            p->position[2] = v10[2];
+            p->position[3] = f1;
+            p->velocity[0] = func_002B3DB0(f2);
+            p->velocity[1] = -2.0f;
+            p->velocity[2] = func_002B3DB0(f2);
+            p->angle = func_002B3DB0(3.1415927f);
+            p->scale = (func_002B3DF8(0.4f) + f1) * 0.05f;
+            {
+                /* DEBT(ORDER): Store alpha before the three frame counters. */
+                volatile ShapeParticle *fade = p;
+                fade->endColor.rgba[3] = 0;
+                fade->life = six;
+                fade->colorDuration = six;
+                fade->colorFrame = 0;
+            }
         } while (i < 3);
     }
 }
