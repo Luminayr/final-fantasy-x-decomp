@@ -461,8 +461,19 @@ void op_spline_xyz(float *dst, float t, float *pts, float *tbl, int n)
 double func_002E9290(double);
 double func_002E8C28(double, double);
 
-float op_deg_get(float *dist, float x0, float y0, float x1, float y1);
-INCLUDE_HASM("game/op/op_2B4FF8", op_deg_get);
+float op_deg_get(float *dist, float x0, float y0, float x1, float y1)
+{
+    float dx = x0 - x1;
+    float dy = y0 - y1;
+
+    if (dist) {
+        float d = dx * dx + dy * dy;
+        /* DEBT(FAKE): The original converts d to double once more than it uses; the dead copy keeps that call. */
+        double dd = d;
+        *dist = func_002E9290(d);
+    }
+    return (int)(-((float)func_002E8C28(dy, dx) * 2048.0f / 3.141592f) + -1024.0f) & 0xFFF;
+}
 
 extern float D_004F4120[4];
 extern float D_004F4130[4];

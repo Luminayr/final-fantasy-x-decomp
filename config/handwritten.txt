@@ -625,7 +625,6 @@ func_002FAC84 convention lone jr $ra (4 bytes): its delay slot is the first inst
 func_002FC220 cop0,sdk
 func_003002C8 cop0,sdk
 op_2point_shadow mmi
-op_deg_get convention assembler delay-slot control
 op_gs1_transfer mmi
 op_init_ffx cop2
 op_length_get cop2,mmi
