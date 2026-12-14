@@ -1,11 +1,5 @@
-#include "p8_types.h"
-
-typedef struct Ovl09116Part {
-    u8 pad00[0x6C];
-    int active;
-} Ovl09116Part;
-
-extern Ovl09116Part *D_01B06D28;
+#include "impact_particle.h"
+extern ImpactParticle *D_01B06D28;
 extern int D_01B06D2C;
 extern int D_01B06D30;
 extern int D_01B06D34;
@@ -14,7 +8,7 @@ extern void D_01B01440(P8Task *);
 P8Task *func_01B042B8(P8TaskFn);
 void func_01B04480(P8Task *);
 
-void *func_01B01320(Ovl09116Part *a0, int a1)
+P8Task *func_01B01320(ImpactParticle *a0, int a1)
 {
     int i;
     P8Task *s0;

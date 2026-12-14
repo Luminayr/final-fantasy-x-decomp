@@ -1,3 +1,4 @@
+#include "impact_particle.h"
 #include "p8_particle_setup.h"
 
 typedef struct Ovl09116Fade {
@@ -30,7 +31,7 @@ extern u8 D_01B0C730[];
 extern u8 D_01B7E0C0[];
 
 int func_002EFD78(void);
-void func_01B01320(void *a0, int a1);
+P8Task *func_01B01320(ImpactParticle *a0, int a1);
 int func_01B01AA8(int a0);
 void func_01B01CF8(int a0, float *a1, int a2);
 void func_01B036E0(int a0, void *a1, void *a2);
@@ -113,7 +114,7 @@ int func_01B00950(void)
     t->group = 1;
     func_01B04480(t);
 
-    func_01B01320(base + 0x180000, 0x200);
+    func_01B01320((ImpactParticle *)(base + 0x180000), 0x200);
 
     t = func_01B042B8(D_01B00D28);
     t->group = 2;

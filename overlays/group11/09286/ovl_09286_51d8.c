@@ -1,53 +1,8 @@
-/* 09286 trail draw (1036 B). */
-
-#include "common.h"
+#include "animated_trail.h"
 #include "vu0.h"
+#include "ffx/types.h"
 
-typedef struct {
-    float x, y, z, w;
-} __attribute__((aligned(16))) Vec4;
-
-typedef struct {
-    s16 h00;
-    s16 h02;
-    s8 b04;
-    u8 pad05[3];
-} TrailFrame;
-
-typedef struct {
-    u8 pad00[6];
-    s16 count;
-    u8 pad08[8];
-    TrailFrame frames[1];
-} TrailRes;
-
-typedef struct {
-    TrailRes *res;
-    int active;
-    s16 frame;
-    s16 timer;
-    u8 pad0C[4];
-    Vec4 pos[32];
-    u8 c0[4];
-    u8 c1[4];
-    float f218;
-    float f21C;
-    float f220;
-    int head;
-    int steps;
-} OvlTrail;
-
-typedef struct {
-    u8 pad00[4];
-    u8 rgba[4];
-    u8 pad08[8];
-    void *mat;
-    void *w14;
-    u8 pad18[4];
-    void *w1C;
-} OvlDraw;
-
-extern OvlDraw g_ovl_draw;
+extern ShapeDrawParams g_ovl_draw;
 
 extern void fn_ovl_2960(void *, void *);
 extern void func_002DD038(void *, void *, void *);
@@ -56,58 +11,40 @@ extern void func_002DD020(void *, void *, void *);
 extern void func_002DD128(void *);
 extern void func_002DCE08(void *, void *, void *);
 extern void func_002DCE38(void *, void *, void *);
-extern void *func_002CD590(void *, void *);
+extern void *func_002CD590(void *, ShapeDrawParams *);
 
-void ovl_09286_51d8(OvlTrail *tr, Vec4 *basis, Vec4 *curPos)
+void ovl_09286_51d8(AnimatedTrail *tr, P9Vec *basis, P9Vec *curPos)
 {
-    Vec4 mat0[4];
-    Vec4 mat1[4];
-    Vec4 mat2[4];
-    Vec4 p0;
-    Vec4 diff;
-    Vec4 interp;
-    OvlDraw *draw;
+    P9Vec mat0[4];
+    P9Vec mat1[4];
+    P9Vec mat2[4];
+    P9Vec p0;
+    P9Vec diff;
+    P9Vec interp;
+    ShapeDrawParams *draw;
     int remain;
-    Vec4 *m1 = mat1;
-    Vec4 *m2 = mat2;
+    P9Vec *m1 = mat1;
+    P9Vec *m2 = mat2;
     int i;
     int idx;
     float acc;
     float segLen;
-    TrailFrame *fr;
+    ShapeFrame *fr;
 
     fn_ovl_2960(m1, m2);
-    fr = &tr->res->frames[tr->frame];
-    if (tr->active != 0) {
-        tr->timer -= 512;
-        if (tr->timer <= 0) {
-            tr->frame++;
-            if (tr->frame >= tr->res->count) {
-                if (fr->b04 & 0x80) {
-                    tr->frame = 0;
-                } else {
-                    tr->frame--;
-                    tr->active = 0;
-                    goto done_anim;
-                }
-            }
-            fr = &tr->res->frames[tr->frame];
-            tr->timer = fr->h02;
-        }
-    }
-done_anim:
+    fr = ShapePlayerTick(&tr->animation);
     {
         int h = tr->head + 1;
         draw = &g_ovl_draw;
-        draw->mat = mat0;
-        draw->w1C = 0;
+        draw->matrix = mat0;
+        draw->secondMatrix = 0;
         tr->head = h;
         if (h >= 32) {
             tr->head = 0;
         }
     }
     {
-        Vec4 *dst = (Vec4 *)((u32)(tr->head << 4) + (u32)tr + 16);
+        P9Vec *dst = ShapeTrailSample(tr, tr->head);
         MMI_COPY_LQ_A3(dst, curPos);
         MMI_COPY_SQ_A3(dst);
     }
@@ -119,14 +56,15 @@ done_anim:
     for (i = 0; i < tr->steps; i++) {
         if (acc >= segLen) {
             int prev = idx - 1;
+            /* DEBT(REG): Transfer the VU length bits through a3 before mtc1. */
             register u32 lenBits __asm__("$7");
             if (prev < 0) {
                 prev = 31;
             }
             acc -= segLen;
-            MMI_COPY_LQ_A3(&p0, (Vec4 *)((u32)(idx << 4) + (u32)tr + 16));
+            MMI_COPY_LQ_A3(&p0, ShapeTrailSample(tr, idx));
             MMI_COPY_SQ_A3(&p0);
-            func_002DD038(&diff, &tr->pos[prev], &p0);
+            func_002DD038(&diff, &tr->position[prev], &p0);
             VU0_LQC2(1, 0, &diff);
             VU0_OP("vmul.xyz $vf1, $vf1, $vf1");
             VU0_OP("vaddy.x $vf1, $vf1, $vf1");
@@ -135,7 +73,7 @@ done_anim:
             VU0_OP("vwaitq");
             VU0_OP("vaddq.x $vf1, $vf0, Q");
             VU0_QMFC2(lenBits, 1);
-            __asm__ volatile("mtc1 %1, %0" : "=f"(segLen) : "r"(lenBits));
+            MIPS_MTC1(segLen, lenBits);
             idx--;
             if (idx < 0) {
                 idx = 31;
@@ -148,10 +86,10 @@ done_anim:
             }
         }
 
-        draw->rgba[0] = (tr->c1[0] * i + tr->c0[0] * (tr->steps - i)) / tr->steps;
-        draw->rgba[1] = (tr->c1[1] * i + tr->c0[1] * (tr->steps - i)) / tr->steps;
-        draw->rgba[2] = (tr->c1[2] * i + tr->c0[2] * (tr->steps - i)) / tr->steps;
-        draw->rgba[3] = (tr->c1[3] * i + tr->c0[3] * (tr->steps - i)) / tr->steps;
+        draw->color.channel[0] = (tr->endColor.rgba[0] * i + tr->startColor.rgba[0] * (tr->steps - i)) / tr->steps;
+        draw->color.channel[1] = (tr->endColor.rgba[1] * i + tr->startColor.rgba[1] * (tr->steps - i)) / tr->steps;
+        draw->color.channel[2] = (tr->endColor.rgba[2] * i + tr->startColor.rgba[2] * (tr->steps - i)) / tr->steps;
+        draw->color.channel[3] = (tr->endColor.rgba[3] * i + tr->startColor.rgba[3] * (tr->steps - i)) / tr->steps;
 
         if (acc >= segLen) {
             MMI_COPY_LQ_A3(&interp, &p0);
@@ -159,12 +97,12 @@ done_anim:
         } else {
             func_002DD998(&interp, &diff, acc / segLen);
             func_002DD020(&interp, &p0, &interp);
-            acc += tr->f220;
+            acc += tr->spacing;
         }
 
         {
             float t = (float)(i + 1) / (float)tr->steps;
-            float scale = tr->f218 * (1.0f - t) + tr->f21C * t;
+            float scale = tr->startScale * (1.0f - t) + tr->endScale * t;
             interp.w = 1.0f;
             func_002DD128(mat0);
             func_002DD998(&mat0[0], &basis[0], scale);
@@ -174,8 +112,8 @@ done_anim:
             func_002DCE38(mat0, m1, mat0);
         }
 
-        if (draw->rgba[3] != 0) {
-            draw->w14 = func_002CD590((u8 *)tr->res + fr->h00, draw);
+        if (draw->color.channel[3] != 0) {
+            draw->packet = func_002CD590((u8 *)tr->animation.data + fr->offset, draw);
         }
     }
 }

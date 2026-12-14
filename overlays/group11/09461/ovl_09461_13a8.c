@@ -1,36 +1,21 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad00[0x40];
-    u32 w40;
-    u32 w44;
-    u8 pad48[0x10];
-    float f58;
-    u8 pad5C[0x10];
-    u32 w6C;
-    u32 w70;
-    u32 w74;
-    u32 w78;
-    u32 w7C;
-} Elem80;
-
-extern Elem80 *D_01B06D68;
+#include "impact_particle.h"
+extern ScaledImpactParticle *D_01B06D68;
 extern s32 D_01B06D6C;
 extern s32 D_01B06D70;
 extern s32 D_01B06D74;
-extern u8 D_01B014D8;
+extern void D_01B014D8(P8Task *);
 
-extern void *func_1B042F8(void *);
-extern void func_1B044C0(void *);
+extern P8Task *func_1B042F8(P8TaskFn);
+extern void func_1B044C0(P8Task *);
 
-void *ovl_09461_13a8(Elem80 *a0, s32 a1)
+P8Task *ovl_09461_13a8(ScaledImpactParticle *a0, s32 a1)
 {
     s32 i;
-    void *s0;
+    P8Task *s0;
 
     D_01B06D68 = a0;
     for (i = 0; i < a1; i++) {
-        a0->w7C = 0;
+        a0->active = 0;
         a0++;
     }
     D_01B06D6C = 0;
@@ -41,11 +26,11 @@ void *ovl_09461_13a8(Elem80 *a0, s32 a1)
     return s0;
 }
 
-Elem80 *ovl_09461_1440(void)
+ScaledImpactParticle *ovl_09461_1440(void)
 {
     s32 i;
     s32 idx;
-    Elem80 *e;
+    ScaledImpactParticle *e;
 
     idx = D_01B06D6C;
     for (i = 0; i < D_01B06D70; i++) {
@@ -54,14 +39,14 @@ Elem80 *ovl_09461_1440(void)
         if (idx >= D_01B06D70) {
             idx = 0;
         }
-        if (e->w7C == 0) {
-            e->w40 = 0x80808080;
-            e->w44 = 0x80808080;
-            e->f58 = 1.0f;
-            e->w7C = 1;
-            e->w78 = 0;
-            e->w6C = 0;
-            e->w70 = 0;
+        if (e->active == 0) {
+            e->motion.startColor.packed = 0x80808080;
+            e->motion.endColor.packed = 0x80808080;
+            e->endScale = 1.0f;
+            e->active = 1;
+            e->stopOnLastFrame = 0;
+            e->colorFrame = 0;
+            e->scaleDuration = 0;
             D_01B06D6C = idx;
             return e;
         }

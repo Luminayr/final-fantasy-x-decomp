@@ -1,17 +1,8 @@
 #include "seeded_trail.h"
 #include "vu0.h"
+#include "ffx/types.h"
 
-typedef struct {
-    u8 pad00[4];
-    u8 rgba[4];
-    u8 pad08[8];
-    void *mat;
-    void *w14;
-    u8 pad18[4];
-    void *w1C;
-} OvlDraw;
-
-extern OvlDraw D_01B00730;
+extern ShapeDrawParams D_01B00730;
 
 extern void func_01B033E0(void *, void *);
 extern void func_002DD038(void *, void *, void *);
@@ -22,7 +13,7 @@ extern void func_002DD128(void *);
 extern void func_002DD1C8(void *, void *, float);
 extern void func_002DCE08(void *, void *, void *);
 extern void func_002DCE38(void *, void *, void *);
-extern void *func_002CD590(void *, void *);
+extern void *func_002CD590(void *, ShapeDrawParams *);
 
 typedef struct {
     P9Vec pos;
@@ -54,7 +45,7 @@ void func_01B01318(SeededTrail *tr, P9Vec *basis, P9Vec *curPos) {
     P9Vec interpolated;
     /* DEBT(REG): Keep the interpolated haze position in $19 while building the trail. */
     register P9Vec *interp __asm__("$19");
-    OvlDraw *draw;
+    ShapeDrawParams *draw;
     int remain;
     P9Vec *m1 = mat1;
     P9Vec *m2 = mat2;
@@ -92,8 +83,8 @@ void func_01B01318(SeededTrail *tr, P9Vec *basis, P9Vec *curPos) {
     haze.xyoffset = D_006F2CE0[8];
     haze.size.draw.flags = 0;
     draw = &D_01B00730;
-    draw->mat = mat0;
-    draw->w1C = 0;
+    draw->matrix = mat0;
+    draw->secondMatrix = 0;
 
     {
         P9Vec *dst = ShapeTrailSample(tr, tr->head);
@@ -139,7 +130,7 @@ void func_01B01318(SeededTrail *tr, P9Vec *basis, P9Vec *curPos) {
             VU0_OP("vaddq.x $vf1, $vf0, Q");
             VU0_QMFC2(lenBits, 1);
             /* DEBT(FAKE): Handwritten template uses mtc1 to control the emitted instructions. */
-            __asm__ volatile("mtc1 %1, %0" : "=f"(segLen) : "r"(lenBits));
+            MIPS_MTC1(segLen, lenBits);
             idx--;
             if (idx < 0) {
                 idx = 31;
@@ -153,10 +144,10 @@ void func_01B01318(SeededTrail *tr, P9Vec *basis, P9Vec *curPos) {
         }
 
         seed = (seed * 0x80D + 7) & 0xFFFF;
-        draw->rgba[0] = (tr->endColor.rgba[0] * i + tr->startColor.rgba[0] * (tr->steps - i)) / tr->steps;
-        draw->rgba[1] = (tr->endColor.rgba[1] * i + tr->startColor.rgba[1] * (tr->steps - i)) / tr->steps;
-        draw->rgba[2] = (tr->endColor.rgba[2] * i + tr->startColor.rgba[2] * (tr->steps - i)) / tr->steps;
-        draw->rgba[3] = (tr->endColor.rgba[3] * i + tr->startColor.rgba[3] * (tr->steps - i)) / tr->steps;
+        draw->color.channel[0] = (tr->endColor.rgba[0] * i + tr->startColor.rgba[0] * (tr->steps - i)) / tr->steps;
+        draw->color.channel[1] = (tr->endColor.rgba[1] * i + tr->startColor.rgba[1] * (tr->steps - i)) / tr->steps;
+        draw->color.channel[2] = (tr->endColor.rgba[2] * i + tr->startColor.rgba[2] * (tr->steps - i)) / tr->steps;
+        draw->color.channel[3] = (tr->endColor.rgba[3] * i + tr->startColor.rgba[3] * (tr->steps - i)) / tr->steps;
 
         if (acc >= segLen) {
             interp = &interpolated;
@@ -186,15 +177,15 @@ void func_01B01318(SeededTrail *tr, P9Vec *basis, P9Vec *curPos) {
             func_002DCE38(mat0, m1, mat0);
         }
 
-        if (draw->rgba[3] != 0) {
-            draw->w14 = func_002CD590(SeededTrailImage(tr, seed), draw);
-            haze.packet = (u8 *)draw->w14 + 16;
+        if (draw->color.channel[3] != 0) {
+            draw->packet = func_002CD590(SeededTrailImage(tr, seed), draw);
+            haze.packet = (u8 *)draw->packet + 16;
             haze.height = haze.width = scale * 1.5f;
             func_002830A0(&haze);
             if (func_002832F0(&haze)) {
-                u8 *packet = draw->w14;
+                u8 *packet = draw->packet;
                 func_002B2AD8(packet, ((u32)haze.packet - (u32)packet) >> 4, haze.depth / 0x3000, 0);
-                draw->w14 = haze.packet;
+                draw->packet = haze.packet;
             }
         }
     }

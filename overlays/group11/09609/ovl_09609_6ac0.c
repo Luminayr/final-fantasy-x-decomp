@@ -1,17 +1,8 @@
 #include "seeded_trail.h"
 #include "vu0.h"
+#include "ffx/types.h"
 
-typedef struct {
-    u8 pad00[4];
-    u8 rgba[4];
-    u8 pad08[8];
-    void *mat;
-    void *w14;
-    u8 pad18[4];
-    void *w1C;
-} OvlDraw;
-
-extern OvlDraw D_01B01240;
+extern ShapeDrawParams D_01B01240;
 
 extern void func_01B08CC8(void *, void *);
 extern void func_002DD038(void *, void *, void *);
@@ -21,7 +12,7 @@ extern void func_002DD128(void *);
 extern void func_002DD1C8(void *, void *, float);
 extern void func_002DCE08(void *, void *, void *);
 extern void func_002DCE38(void *, void *, void *);
-extern void *func_002CD590(void *, void *);
+extern void *func_002CD590(void *, ShapeDrawParams *);
 
 void func_01B06AC0(SeededTrail *tr, P9Vec *basis, P9Vec *curPos) {
     P9Vec mat0[4];
@@ -30,7 +21,7 @@ void func_01B06AC0(SeededTrail *tr, P9Vec *basis, P9Vec *curPos) {
     P9Vec p0;
     P9Vec diff;
     P9Vec interp;
-    OvlDraw *draw;
+    ShapeDrawParams *draw;
     int remain;
     P9Vec *m1 = mat1;
     P9Vec *m2 = mat2;
@@ -42,8 +33,8 @@ void func_01B06AC0(SeededTrail *tr, P9Vec *basis, P9Vec *curPos) {
 
     func_01B08CC8(m1, m2);
     draw = &D_01B01240;
-    draw->mat = mat0;
-    draw->w1C = 0;
+    draw->matrix = mat0;
+    draw->secondMatrix = 0;
 
     {
         P9Vec *dst = ShapeTrailSample(tr, tr->head);
@@ -88,7 +79,7 @@ void func_01B06AC0(SeededTrail *tr, P9Vec *basis, P9Vec *curPos) {
             VU0_OP("vwaitq");
             VU0_OP("vaddq.x $vf1, $vf0, Q");
             VU0_QMFC2(lenBits, 1);
-            __asm__ volatile("mtc1 %1, %0" : "=f"(segLen) : "r"(lenBits));
+            MIPS_MTC1(segLen, lenBits);
             idx--;
             if (idx < 0) {
                 idx = 31;
@@ -102,10 +93,10 @@ void func_01B06AC0(SeededTrail *tr, P9Vec *basis, P9Vec *curPos) {
         }
 
         seed = (seed * 0x80D + 7) & 0xFFFF;
-        draw->rgba[0] = (tr->endColor.rgba[0] * i + tr->startColor.rgba[0] * (tr->steps - i)) / tr->steps;
-        draw->rgba[1] = (tr->endColor.rgba[1] * i + tr->startColor.rgba[1] * (tr->steps - i)) / tr->steps;
-        draw->rgba[2] = (tr->endColor.rgba[2] * i + tr->startColor.rgba[2] * (tr->steps - i)) / tr->steps;
-        draw->rgba[3] = (tr->endColor.rgba[3] * i + tr->startColor.rgba[3] * (tr->steps - i)) / tr->steps;
+        draw->color.channel[0] = (tr->endColor.rgba[0] * i + tr->startColor.rgba[0] * (tr->steps - i)) / tr->steps;
+        draw->color.channel[1] = (tr->endColor.rgba[1] * i + tr->startColor.rgba[1] * (tr->steps - i)) / tr->steps;
+        draw->color.channel[2] = (tr->endColor.rgba[2] * i + tr->startColor.rgba[2] * (tr->steps - i)) / tr->steps;
+        draw->color.channel[3] = (tr->endColor.rgba[3] * i + tr->startColor.rgba[3] * (tr->steps - i)) / tr->steps;
 
         if (acc >= segLen) {
             MMI_COPY_LQ_A3(&interp, &p0);
@@ -129,8 +120,8 @@ void func_01B06AC0(SeededTrail *tr, P9Vec *basis, P9Vec *curPos) {
             func_002DCE38(mat0, m1, mat0);
         }
 
-        if (draw->rgba[3] != 0) {
-            draw->w14 = func_002CD590(SeededTrailImage(tr, seed), draw);
+        if (draw->color.channel[3] != 0) {
+            draw->packet = func_002CD590(SeededTrailImage(tr, seed), draw);
         }
     }
 }

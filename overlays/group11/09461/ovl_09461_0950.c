@@ -1,3 +1,4 @@
+#include "impact_particle.h"
 #include "p8_particle_setup.h"
 
 typedef struct {
@@ -41,7 +42,7 @@ extern void func_01B03B68(int);
 extern void func_01B03720(int, void *, void *);
 extern P8Task *func_01B042F8(P8TaskFn);
 extern void func_01B044C0(P8Task *);
-extern void func_01B013A8(void *, int);
+extern P8Task *func_01B013A8(ScaledImpactParticle *, int);
 extern void func_01B01928(P8PObj *);
 extern void func_01B00D48(P8Task *);
 extern void func_01B00D78(P8Task *);
@@ -119,7 +120,7 @@ int func_01B00950(void)
     task->group = 1;
     func_01B044C0(task);
 
-    func_01B013A8(heap + 0x1E0000, 0x200);
+    func_01B013A8((ScaledImpactParticle *)(heap + 0x1E0000), 0x200);
 
     task = func_01B042F8(func_01B00D78);
     task->group = 2;

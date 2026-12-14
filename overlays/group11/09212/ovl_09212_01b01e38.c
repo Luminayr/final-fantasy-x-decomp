@@ -1,25 +1,14 @@
 #include "model_trail.h"
 #include "vu0.h"
+#include "ffx/types.h"
 
-typedef TrailPoint4 Vec4;
-
-static __inline__ Vec4 *trailPosition(ModelTrail *trail, int index)
+static __inline__ TrailPoint4 *trailPosition(ModelTrail *trail, int index)
 {
     /* DEBT(ORDER): Add the scaled index to the record before the position array offset. */
-    return (Vec4 *)(index * sizeof(Vec4) + (u32)trail + (u32)&((ModelTrail *)0)->pos);
+    return (TrailPoint4 *)(index * sizeof(TrailPoint4) + (u32)trail + (u32)&((ModelTrail *)0)->pos);
 }
 
-typedef struct {
-    u8 pad00[4];
-    u8 rgba[4];
-    u8 pad08[8];
-    void *mat;
-    void *w14;
-    u8 pad18[4];
-    void *w1C;
-} OvlDraw;
-
-extern OvlDraw D_01B012F0;
+extern ShapeDrawParams D_01B012F0;
 
 extern void func_01B05268(void *, void *);
 extern void func_002DD038(void *, void *, void *);
@@ -28,22 +17,22 @@ extern void func_002DD020(void *, void *, void *);
 extern void func_002DD128(void *);
 extern void func_002DCE08(void *, void *, void *);
 extern void func_002DCE38(void *, void *, void *);
-extern void *func_002CD590(void *, void *);
+extern void *func_002CD590(void *, ShapeDrawParams *);
 
-void func_01B01E38(ModelTrail *tr, Vec4 *basis, Vec4 *curPos)
+void func_01B01E38(ModelTrail *tr, TrailPoint4 *basis, TrailPoint4 *curPos)
 {
-    Vec4 mat0[4];
-    Vec4 mat1[4];
-    Vec4 mat2[4];
-    Vec4 p0;
-    Vec4 diff;
-    Vec4 interp;
-    OvlDraw *draw;
+    TrailPoint4 mat0[4];
+    TrailPoint4 mat1[4];
+    TrailPoint4 mat2[4];
+    TrailPoint4 p0;
+    TrailPoint4 diff;
+    TrailPoint4 interp;
+    ShapeDrawParams *draw;
     int remain;
-    Vec4 *m1 = mat1;
-    Vec4 *m2 = mat2;
+    TrailPoint4 *m1 = mat1;
+    TrailPoint4 *m2 = mat2;
     /* DEBT(REG): Keep the basis in s7 throughout the interpolation loop. */
-    register Vec4 *b __asm__("$23") = basis;
+    register TrailPoint4 *b __asm__("$23") = basis;
     /* DEBT(REG): Carry the draw step in s2 between segments. */
     register int i __asm__("$18");
     int idx;
@@ -72,10 +61,10 @@ void func_01B01E38(ModelTrail *tr, Vec4 *basis, Vec4 *curPos)
     }
 done_anim:
     {
-        Vec4 *dst = trailPosition(tr, tr->head);
+        TrailPoint4 *dst = trailPosition(tr, tr->head);
         draw = &D_01B012F0;
-        draw->mat = mat0;
-        draw->w1C = 0;
+        draw->matrix = mat0;
+        draw->secondMatrix = 0;
         MMI_COPY_LQ_A3(dst, curPos);
         MMI_COPY_SQ_A3(dst);
     }
@@ -103,7 +92,7 @@ done_anim:
         }
         if (tr->valid[prev] != 0) {
             /* DEBT(REG): Keep the first endpoint in s4 across vector calls. */
-            register Vec4 *pp0 __asm__("$20") = &p0;
+            register TrailPoint4 *pp0 __asm__("$20") = &p0;
 next_seg:
             {
                 /* DEBT(REG): Transfer the VU length to the FPU through a3. */
@@ -119,7 +108,7 @@ next_seg:
                 VU0_OP("vwaitq");
                 VU0_OP("vaddq.x $vf1, $vf0, Q");
                 VU0_QMFC2_NI(lenBits, 1);
-                __asm__ volatile("mtc1 %1, %0" : "=f"(segLen) : "r"(lenBits));
+                MIPS_MTC1(segLen, lenBits);
                 idx--;
                 if (idx < 0) {
                     idx = 127;
@@ -130,10 +119,10 @@ next_seg:
             }
             if (segLen != 0.0f) {
 draw_step:
-                draw->rgba[0] = (tr->endColor.rgba[0] * i + tr->startColor.rgba[0] * (tr->steps - i)) / tr->steps;
-                draw->rgba[1] = (tr->endColor.rgba[1] * i + tr->startColor.rgba[1] * (tr->steps - i)) / tr->steps;
-                draw->rgba[2] = (tr->endColor.rgba[2] * i + tr->startColor.rgba[2] * (tr->steps - i)) / tr->steps;
-                draw->rgba[3] = (tr->endColor.rgba[3] * i + tr->startColor.rgba[3] * (tr->steps - i)) / tr->steps;
+                draw->color.channel[0] = (tr->endColor.rgba[0] * i + tr->startColor.rgba[0] * (tr->steps - i)) / tr->steps;
+                draw->color.channel[1] = (tr->endColor.rgba[1] * i + tr->startColor.rgba[1] * (tr->steps - i)) / tr->steps;
+                draw->color.channel[2] = (tr->endColor.rgba[2] * i + tr->startColor.rgba[2] * (tr->steps - i)) / tr->steps;
+                draw->color.channel[3] = (tr->endColor.rgba[3] * i + tr->startColor.rgba[3] * (tr->steps - i)) / tr->steps;
 
                 if (acc >= segLen) {
                     MMI_COPY_LQ_A3(&interp, pp0);
@@ -157,8 +146,8 @@ draw_step:
                     func_002DCE38(mat0, m1, mat0);
                 }
 
-                if (draw->rgba[3] != 0) {
-                    draw->w14 = func_002CD590((u8 *)tr->res + fr->shapeOffset, draw);
+                if (draw->color.channel[3] != 0) {
+                    draw->packet = func_002CD590((u8 *)tr->res + fr->shapeOffset, draw);
                 }
             } else {
                 i++;

@@ -1,27 +1,6 @@
-#include "common.h"
+#include "impact_particle.h"
 #include "ffx/oef2.h"
 #include "vu0.h"
-
-typedef struct Ovl09116Elem {
-    u8 pad00[0x10];
-    float pos[4];
-    float vel[4];
-    float rot[4];
-    u8 pad40[2];
-    u8 unk42;
-    u8 unk43;
-    u8 pad44[3];
-    u8 unk47;
-    float unk48;
-    u8 pad4C[4];
-    float unk50;
-    float unk54;
-    float unk58;
-    s32 unk5C;
-    s32 unk60;
-    u8 pad64[4];
-    s32 unk68;
-} Ovl09116Elem;
 
 extern s32 D_01B06D14;
 extern s32 D_01B06D18;
@@ -40,10 +19,10 @@ extern void func_002DD128(float *);
 extern void func_002DD270(float *, float *, float);
 extern void func_002DD318(float *, float *, float);
 
-extern Ovl09116Elem *func_01B013B8(void);
+extern ImpactParticle *func_01B013B8(void);
 extern void func_01B022B8(s32, s32, float *);
-extern void **func_01B04BA8(void *, s32);
-extern void func_01B059E0(Ovl09116Elem *, void *);
+extern ShapeAnimation **func_01B04BA8(void *, s32);
+extern void func_01B059E0(ShapePlayer *, ShapeAnimation *);
 
 static __inline__ float wrap_rad_9116(float a) {
     if (a > 3.1415927f) {
@@ -61,8 +40,8 @@ void func_01B00DB8(void) {
     float off[4];
     s32 i;
     s32 frame;
-    Ovl09116Elem *elem;
-    void *tex;
+    ImpactParticle *elem;
+    ShapeAnimation *tex;
 
     if (D_01B06D18 > 0) {
         D_01B06D18--;
@@ -130,54 +109,54 @@ void func_01B00DB8(void) {
             return;
         }
         tex = op_oef2_a_get(&D_01B0C730, 9, 0);
-        MMI_COPY_LQ_A3(elem->pos, pos);
-        MMI_COPY_SQ_A3(elem->pos);
-        elem->vel[0] = 0.0f;
-        elem->vel[1] = 0.0f;
-        elem->vel[2] = func_002B3DB0(1.5f) + 2.5f;
-        elem->vel[3] = 0.0f;
-        func_002DCE08(elem->vel, mat1, elem->vel);
-        elem->vel[3] = func_002B3DB0(3.1415927f);
-        elem->rot[0] = 0.0f;
-        elem->rot[1] = 0.0f;
-        elem->rot[2] = 0.0f;
-        elem->rot[3] = 1.0f;
-        elem->unk48 = (float)frame;
-        func_01B059E0(elem, tex);
-        elem->unk42 = 0x60;
-        elem->unk43 = (func_002EFD78() % 65) + 32;
-        elem->unk47 = 0;
-        elem->unk60 = 8;
-        elem->unk50 = (func_002B3DF8(1.0f) + 1.0f) * 0.3f;
-        elem->unk54 = -20.0f;
-        elem->unk58 = -6.0f;
-        elem->unk5C = 0;
+        MMI_COPY_LQ_A3(elem->motion.position, pos);
+        MMI_COPY_SQ_A3(elem->motion.position);
+        elem->motion.velocity[0] = 0.0f;
+        elem->motion.velocity[1] = 0.0f;
+        elem->motion.velocity[2] = func_002B3DB0(1.5f) + 2.5f;
+        elem->motion.velocity[3] = 0.0f;
+        func_002DCE08(elem->motion.velocity, mat1, elem->motion.velocity);
+        elem->motion.velocity[3] = func_002B3DB0(3.1415927f);
+        elem->motion.acceleration[0] = 0.0f;
+        elem->motion.acceleration[1] = 0.0f;
+        elem->motion.acceleration[2] = 0.0f;
+        elem->motion.acceleration[3] = 1.0f;
+        elem->motion.colorHold = (float)frame;
+        func_01B059E0(&elem->motion.animation, tex);
+        elem->motion.startColor.rgba[2] = 0x60;
+        elem->motion.startColor.rgba[3] = (func_002EFD78() % 65) + 32;
+        elem->motion.endColor.rgba[3] = 0;
+        elem->colorDuration = 8;
+        elem->scale = (func_002B3DF8(1.0f) + 1.0f) * 0.3f;
+        elem->zOffset = -20.0f;
+        elem->floorY = -6.0f;
+        elem->delay = 0;
 
         elem = func_01B013B8();
         if (elem == 0) {
             return;
         }
         tex = *func_01B04BA8(D_01B06D38, 1);
-        MMI_COPY_LQ_A3(elem->pos, pos);
-        MMI_COPY_SQ_A3(elem->pos);
-        elem->vel[0] = 0.0f;
-        elem->vel[1] = 0.0f;
-        elem->vel[2] = func_002B3DB0(1.0f) + 2.0f;
-        elem->vel[3] = 0.0f;
-        func_002DCE08(elem->vel, mat1, elem->vel);
-        elem->vel[3] = func_002B3DB0(3.1415927f);
-        elem->rot[0] = 0.0f;
-        elem->rot[1] = 0.0f;
-        elem->rot[2] = 0.0f;
-        elem->rot[3] = 1.0f;
-        elem->unk48 = (float)frame;
-        func_01B059E0(elem, tex);
-        elem->unk47 = 0;
-        elem->unk60 = 8;
-        elem->unk50 = (func_002B3DF8(1.0f) + 1.0f) * 0.5f;
-        elem->unk54 = -20.0f;
-        elem->unk58 = -6.0f;
-        elem->unk5C = 0;
+        MMI_COPY_LQ_A3(elem->motion.position, pos);
+        MMI_COPY_SQ_A3(elem->motion.position);
+        elem->motion.velocity[0] = 0.0f;
+        elem->motion.velocity[1] = 0.0f;
+        elem->motion.velocity[2] = func_002B3DB0(1.0f) + 2.0f;
+        elem->motion.velocity[3] = 0.0f;
+        func_002DCE08(elem->motion.velocity, mat1, elem->motion.velocity);
+        elem->motion.velocity[3] = func_002B3DB0(3.1415927f);
+        elem->motion.acceleration[0] = 0.0f;
+        elem->motion.acceleration[1] = 0.0f;
+        elem->motion.acceleration[2] = 0.0f;
+        elem->motion.acceleration[3] = 1.0f;
+        elem->motion.colorHold = (float)frame;
+        func_01B059E0(&elem->motion.animation, tex);
+        elem->motion.endColor.rgba[3] = 0;
+        elem->colorDuration = 8;
+        elem->scale = (func_002B3DF8(1.0f) + 1.0f) * 0.5f;
+        elem->zOffset = -20.0f;
+        elem->floorY = -6.0f;
+        elem->delay = 0;
     }
 
     elem = func_01B013B8();
@@ -185,25 +164,25 @@ void func_01B00DB8(void) {
         return;
     }
     tex = *func_01B04BA8(D_01B06D38, 2);
-    MMI_COPY_LQ_A3(elem->pos, pos);
-    MMI_COPY_SQ_A3(elem->pos);
-    elem->vel[0] = 0.0f;
-    elem->vel[1] = 0.0f;
-    elem->vel[2] = func_002B3DB0(1.0f) + 7.0f;
-    elem->vel[3] = 0.0f;
-    func_002DCE08(elem->vel, mat1, elem->vel);
-    elem->vel[3] = func_002B3DB0(3.1415927f);
-    elem->rot[0] = 0.0f;
-    elem->rot[1] = 0.2f;
-    elem->rot[2] = 0.0f;
-    elem->rot[3] = 1.0f;
-    elem->unk48 = (float)frame;
-    func_01B059E0(elem, tex);
-    elem->unk47 = 0;
-    elem->unk60 = 8;
-    elem->unk50 = (func_002B3DF8(0.5f) + 1.0f) * 0.01f;
-    elem->unk54 = 0.0f;
-    elem->unk58 = 1000.0f;
-    elem->unk5C = 0;
-    elem->unk68 = 1;
+    MMI_COPY_LQ_A3(elem->motion.position, pos);
+    MMI_COPY_SQ_A3(elem->motion.position);
+    elem->motion.velocity[0] = 0.0f;
+    elem->motion.velocity[1] = 0.0f;
+    elem->motion.velocity[2] = func_002B3DB0(1.0f) + 7.0f;
+    elem->motion.velocity[3] = 0.0f;
+    func_002DCE08(elem->motion.velocity, mat1, elem->motion.velocity);
+    elem->motion.velocity[3] = func_002B3DB0(3.1415927f);
+    elem->motion.acceleration[0] = 0.0f;
+    elem->motion.acceleration[1] = 0.2f;
+    elem->motion.acceleration[2] = 0.0f;
+    elem->motion.acceleration[3] = 1.0f;
+    elem->motion.colorHold = (float)frame;
+    func_01B059E0(&elem->motion.animation, tex);
+    elem->motion.endColor.rgba[3] = 0;
+    elem->colorDuration = 8;
+    elem->scale = (func_002B3DF8(0.5f) + 1.0f) * 0.01f;
+    elem->zOffset = 0.0f;
+    elem->floorY = 1000.0f;
+    elem->delay = 0;
+    elem->stopOnLastFrame = 1;
 }

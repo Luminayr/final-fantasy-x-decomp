@@ -1,39 +1,10 @@
-#include "common.h"
+#include "impact_particle.h"
 #include "vu0.h"
 
 typedef union {
     float v[4];
     u_long128 q;
 } Vec128;
-
-typedef struct {
-    u8 pad00[0x10];
-    Vec128 vec10;
-    float vec20[4];
-    float vec30[4];
-    u8 b40;
-    u8 b41;
-    u8 b42;
-    u8 b43;
-    u8 b44;
-    u8 b45;
-    u8 b46;
-    u8 b47;
-    float f48;
-    u8 pad4C[4];
-    float f50;
-    float f54;
-    float f58;
-    float f5C;
-    float f60;
-    u32 w64;
-    s32 w68;
-    u32 w6C;
-    s32 w70;
-    u32 w74;
-    s32 w78;
-    u32 w7C;
-} Part80;
 
 extern s32 D_01B06D58;
 extern s32 D_01B06D5C;
@@ -49,11 +20,11 @@ extern float func_002B3DF8(float);
 extern void func_002DD128(float (*)[4]);
 extern void func_002DD270(float (*)[4], float (*)[4], float);
 extern void func_002DD318(float (*)[4], float (*)[4], float);
-extern Part80 *func_1B01440(void);
+extern ScaledImpactParticle *func_1B01440(void);
 extern void *func_002B49A0(void *, s32, s32);
-extern void **func_1B04BE8(void *, s32);
+extern ShapeAnimation **func_1B04BE8(void *, s32);
 extern void func_002DCE08(float *, float (*)[4], float *);
-extern void func_1B05A20(Part80 *, void *);
+extern void func_1B05A20(ShapePlayer *, ShapeAnimation *);
 extern s32 func_002EFD78(void);
 
 static inline void *call_2b49a0(void *a0, s32 a1, s32 a2)
@@ -74,6 +45,7 @@ void ovl_09461_0e18(void)
     s32 cnt;
     float t;
     float spread;
+    /* DEBT(REG): Preserve the X angle in f22 across the random samples. */
     register float rx __asm__("$f22");
     float ry;
     float ang;
@@ -120,104 +92,107 @@ void ovl_09461_0e18(void)
 
     for (i = 0; i < 2; i++) {
         {
-            Part80 *p1 = func_1B01440();
-            register void *s1 __asm__("$17");
+            ScaledImpactParticle *p1 = func_1B01440();
+            /* DEBT(REG): Keep the animation in s1 across the motion setup calls. */
+            register ShapeAnimation *data __asm__("$17");
             float sc;
             if (p1 == 0) {
                 return;
             }
-            s1 = call_2b49a0(&D_01B0D3E0, 9, 0);
-            copy_vec(p1->vec10.v, vec40.v);
-            p1->vec20[0] = 0.0f;
-            p1->vec20[1] = 0.0f;
-            p1->vec20[2] = func_002B3DB0(1.5f) + 6.0f;
-            p1->vec20[3] = 0.0f;
-            func_002DCE08(p1->vec20, mat, p1->vec20);
-            p1->vec20[3] = func_002B3DB0(3.1415927410125732f);
-            p1->vec30[0] = 0.0f;
-            p1->vec30[1] = 0.0f;
-            p1->vec30[2] = 0.0f;
-            p1->vec30[3] = 1.0f;
-            p1->f48 = (float)d54;
-            func_1B05A20(p1, s1);
-            p1->b42 = 0x60;
-            p1->b43 = (func_002EFD78() % 0x41) + 0x20;
-            p1->b47 = 0;
-            p1->w68 = 8;
+            data = call_2b49a0(&D_01B0D3E0, 9, 0);
+            copy_vec(p1->motion.position, vec40.v);
+            p1->motion.velocity[0] = 0.0f;
+            p1->motion.velocity[1] = 0.0f;
+            p1->motion.velocity[2] = func_002B3DB0(1.5f) + 6.0f;
+            p1->motion.velocity[3] = 0.0f;
+            func_002DCE08(p1->motion.velocity, mat, p1->motion.velocity);
+            p1->motion.velocity[3] = func_002B3DB0(3.1415927410125732f);
+            p1->motion.acceleration[0] = 0.0f;
+            p1->motion.acceleration[1] = 0.0f;
+            p1->motion.acceleration[2] = 0.0f;
+            p1->motion.acceleration[3] = 1.0f;
+            p1->motion.colorHold = (float)d54;
+            func_1B05A20(&p1->motion.animation, data);
+            p1->motion.startColor.rgba[2] = 0x60;
+            p1->motion.startColor.rgba[3] = (func_002EFD78() % 0x41) + 0x20;
+            p1->motion.endColor.rgba[3] = 0;
+            p1->colorDuration = 8;
             sc = (func_002B3DF8(1.0f) + 1.0f) * 0.30000001192092896f;
-            p1->w64 = 0;
-            p1->f54 = 0.10000000149011612f;
-            p1->f58 = 1.0f;
-            p1->w70 = 10;
-            p1->w74 = 0;
-            p1->f5C = -5.0f;
-            p1->f50 = sc;
-            p1->f60 = sc * -18.0f;
+            p1->delay = 0;
+            p1->startScale = 0.10000000149011612f;
+            p1->endScale = 1.0f;
+            p1->scaleDuration = 10;
+            p1->scaleFrame = 0;
+            p1->zOffset = -5.0f;
+            p1->scale = sc;
+            p1->floorY = sc * -18.0f;
         }
 
         {
-            Part80 *p2 = func_1B01440();
-            register void *s1 __asm__("$17");
+            ScaledImpactParticle *p2 = func_1B01440();
+            /* DEBT(REG): Keep the animation in s1 across the motion setup calls. */
+            register ShapeAnimation *data __asm__("$17");
             float sc;
             if (p2 == 0) {
                 return;
             }
-            s1 = *func_1B04BE8(&D_01B06D78, 1);
-            copy_vec(p2->vec10.v, vec40.v);
-            p2->vec20[0] = 0.0f;
-            p2->vec20[1] = 0.0f;
-            p2->vec20[2] = func_002B3DB0(1.0f) + 4.800000190734863f;
-            p2->vec20[3] = 0.0f;
-            func_002DCE08(p2->vec20, mat, p2->vec20);
-            p2->vec20[3] = func_002B3DB0(3.1415927410125732f);
-            p2->vec30[0] = 0.0f;
-            p2->vec30[1] = 0.0f;
-            p2->vec30[2] = 0.0f;
-            p2->vec30[3] = 1.0f;
-            p2->f48 = (float)d54;
-            func_1B05A20(p2, s1);
-            p2->b47 = 0;
-            p2->w68 = 8;
+            data = *func_1B04BE8(&D_01B06D78, 1);
+            copy_vec(p2->motion.position, vec40.v);
+            p2->motion.velocity[0] = 0.0f;
+            p2->motion.velocity[1] = 0.0f;
+            p2->motion.velocity[2] = func_002B3DB0(1.0f) + 4.800000190734863f;
+            p2->motion.velocity[3] = 0.0f;
+            func_002DCE08(p2->motion.velocity, mat, p2->motion.velocity);
+            p2->motion.velocity[3] = func_002B3DB0(3.1415927410125732f);
+            p2->motion.acceleration[0] = 0.0f;
+            p2->motion.acceleration[1] = 0.0f;
+            p2->motion.acceleration[2] = 0.0f;
+            p2->motion.acceleration[3] = 1.0f;
+            p2->motion.colorHold = (float)d54;
+            func_1B05A20(&p2->motion.animation, data);
+            p2->motion.endColor.rgba[3] = 0;
+            p2->colorDuration = 8;
             sc = (func_002B3DF8(1.0f) + 1.0f) * 0.699999988079071f;
-            p2->f54 = 0.10000000149011612f;
-            p2->w70 = 10;
-            p2->f5C = -5.0f;
-            p2->w64 = 0;
-            p2->f50 = sc;
-            p2->f58 = 1.0f;
-            p2->w74 = 0;
-            p2->f60 = sc * -10.0f;
+            p2->startScale = 0.10000000149011612f;
+            p2->scaleDuration = 10;
+            p2->zOffset = -5.0f;
+            p2->delay = 0;
+            p2->scale = sc;
+            p2->endScale = 1.0f;
+            p2->scaleFrame = 0;
+            p2->floorY = sc * -10.0f;
         }
     }
 
     {
-        Part80 *p3 = func_1B01440();
-        register void *s1 __asm__("$17");
+        ScaledImpactParticle *p3 = func_1B01440();
+        /* DEBT(REG): Keep the animation in s1 across the motion setup calls. */
+        register ShapeAnimation *data __asm__("$17");
         float sc;
         if (p3 == 0) {
             return;
         }
-        s1 = *func_1B04BE8(&D_01B06D78, 2);
-        copy_vec(p3->vec10.v, vec40.v);
-        p3->vec20[0] = 0.0f;
-        p3->vec20[1] = 0.0f;
-        p3->vec20[2] = func_002B3DB0(1.0f) + 16.799999237060547f;
-        p3->vec20[3] = 0.0f;
-        func_002DCE08(p3->vec20, mat, p3->vec20);
-        p3->vec20[3] = func_002B3DB0(3.1415927410125732f);
-        p3->f48 = (float)d54;
-        p3->vec30[0] = 0.0f;
-        p3->vec30[2] = 0.0f;
-        p3->vec30[3] = 1.0f;
-        p3->vec30[1] = 0.20000000298023224f;
-        func_1B05A20(p3, s1);
-        p3->w68 = 8;
-        p3->b47 = 0;
+        data = *func_1B04BE8(&D_01B06D78, 2);
+        copy_vec(p3->motion.position, vec40.v);
+        p3->motion.velocity[0] = 0.0f;
+        p3->motion.velocity[1] = 0.0f;
+        p3->motion.velocity[2] = func_002B3DB0(1.0f) + 16.799999237060547f;
+        p3->motion.velocity[3] = 0.0f;
+        func_002DCE08(p3->motion.velocity, mat, p3->motion.velocity);
+        p3->motion.velocity[3] = func_002B3DB0(3.1415927410125732f);
+        p3->motion.colorHold = (float)d54;
+        p3->motion.acceleration[0] = 0.0f;
+        p3->motion.acceleration[2] = 0.0f;
+        p3->motion.acceleration[3] = 1.0f;
+        p3->motion.acceleration[1] = 0.20000000298023224f;
+        func_1B05A20(&p3->motion.animation, data);
+        p3->colorDuration = 8;
+        p3->motion.endColor.rgba[3] = 0;
         sc = (func_002B3DF8(0.5f) + 1.0f) * 0.009999999776482582f;
-        p3->w78 = 1;
-        p3->f60 = 1000.0f;
-        p3->f5C = 0.0f;
-        p3->w64 = 0;
-        p3->f50 = sc;
+        p3->stopOnLastFrame = 1;
+        p3->floorY = 1000.0f;
+        p3->zOffset = 0.0f;
+        p3->delay = 0;
+        p3->scale = sc;
     }
 }
