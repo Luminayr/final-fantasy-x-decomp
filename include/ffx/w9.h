@@ -21,24 +21,6 @@ typedef struct Wk9CA8 {
     int wA8;
 } Wk9CA8;
 
-typedef struct Wkb8 {
-    u8 pad0[8];
-    s8 b8;
-} Wkb8;
-
-/* DEBT(NAME): work area with an embedded sub-object at +0x20 handed to func_00266EB8 */
-typedef struct WkSub20 {
-    u8 pad0[0x20];
-    u8 sub[1];
-} WkSub20;
-
-typedef struct Wkb8Sub40 {
-    u8 pad0[8];
-    s8 b8;
-    u8 pad9[0x37];
-    u8 sub[1];
-} Wkb8Sub40;
-
 typedef struct IdTable {
     u8 pad0[0x60];
     int id[16];
@@ -49,21 +31,6 @@ typedef struct Wkb2 {
     u8 b2;
 } Wkb2;
 
-typedef struct WkB0 {
-    u8 pad0[0x8C];
-    u8 b8C;
-    u8 b8D;
-    u8 pad8E[0xE];
-    int w9C;
-    u8 padA0[8];
-    int wA8;
-    u8 padAC[4];
-    u8 sub[0x1C];
-    u16 hCC;
-    u8 padCE[2];
-    u8 bD0;
-    u8 bD1;
-} WkB0;
 
 typedef struct QueueReq { u8 type; u8 pad1[7]; int w8; } QueueReq;
 
@@ -183,12 +150,6 @@ typedef struct Wkb0b1h2h4b6 {
     s8 b6;
 } Wkb0b1h2h4b6;
 
-typedef struct Wkw9CwA8 {
-    u8 pad0[0x9C];
-    int w9C;
-    u8 padA0[0x8];
-    int wA8;
-} Wkw9CwA8;
 
 typedef struct Wkw0w4 {
     int w0;
@@ -202,10 +163,6 @@ typedef struct Wkw80w84w88 {
     int w88;
 } Wkw80w84w88;
 
-typedef struct WkSubB0 {
-    u8 pad0[0xB0];
-    u8 sub[1];
-} WkSubB0;
 
 /*W9STRUCTSEND*/
 

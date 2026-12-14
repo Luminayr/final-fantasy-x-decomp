@@ -808,7 +808,7 @@ void func_00293140(void) {
 }
 
 void func_00293148(void) {
-    func_00266EA0((ListNode *)&D_0036F1F0); /* DEBT(CAST): ObjTable vs ListNode */
+    func_00266EA0(&D_0036F1F0);
 }
 
 void func_00293158(void *unused1, void *unused2) {

@@ -198,25 +198,6 @@ typedef struct V6Obj300 {
     int res[4];                 /* = ScriptThread.res */
 } V6Obj300;
 
-/* DEBT(NAME): objects whose frame callbacks fill a ParticleTimedDraw (func_0028C690, func_0028C868) */
-typedef struct V6EmitH {
-    u8 pad0[0x10];
-    u8 sub[0x20];
-    float f30;
-    int w34;                    /* copied as the request colour word */
-    float f38;
-    float f3C;
-} V6EmitH;
-
-typedef struct V6EmitH2 {
-    u8 pad0[0x10];
-    u8 sub[0x20];
-    float f30;
-    int w34;
-    float f38;
-    u16 h3C;
-} V6EmitH2;
-
 void func_00262740(void);
 void func_00262360(void);
 

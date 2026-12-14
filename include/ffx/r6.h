@@ -187,19 +187,6 @@ extern R6Ent8 D_006EA550[32];
 
 typedef struct R6W8 { u8 pad0[8]; int *p8; int hC; } R6W8;
 
-typedef struct R6EmitA {    /* DEBT(NAME): object handed to func_0027FD60 */
-    u8 pad0[0x10];
-    u8 sub[0x20];
-    float f30;
-    int w34;
-} R6EmitA;
-typedef struct R6EmitB {    /* DEBT(NAME): object handed to func_0027F960 */
-    u8 pad0[0x30];
-    u8 sub[0x20];
-    float f50;
-    float f54;
-    int w58;
-} R6EmitB;
 extern u8 D_006A3A70[];
 
 

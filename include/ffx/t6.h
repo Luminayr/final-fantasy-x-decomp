@@ -272,29 +272,37 @@ typedef struct T6_ColMsg {
     u16 h12;
     u16 h14;
 } T6_ColMsg;
-typedef struct T6_WkCol30 {
-    u8 pad0[0x10];
-    u8 m10[0x20];
-    float f30;
-    u8 col[4];
-    float f38;
-    float f3C;
-} T6_WkCol30;
-typedef struct T6_WkCol30h {
-    u8 pad0[0x10];
-    u8 m10[0x20];
-    float f30;
-    u8 col[4];
-    float f38;
-    u16 h3C;
-} T6_WkCol30h;
-typedef struct T6_WkCol50 {
-    u8 pad0[0x30];
-    u8 m30[0x20];
-    float f50;
-    float f54;
-    u8 col[4];
-} T6_WkCol50;
+/* Each script slot owns the list node for its deferred draw. */
+typedef struct ParticleAttachEmitter {
+    AttachWork work;
+    float axisScale[4];
+    ListNode node;
+    float scale;
+    ParticleDrawColor color;
+} ParticleAttachEmitter;
+
+typedef struct ParticleLineEmitter {
+    KeLnsSlot slot;
+    KeLnsItem items[4];
+    float axisScale[4];
+    ListNode node;
+    float length;
+    float scale;
+    ParticleDrawColor color;
+} ParticleLineEmitter;
+
+typedef struct ParticleTimedEmitter {
+    ParticleAttachEmitter draw;
+    float duration;
+    float fade;
+} ParticleTimedEmitter;
+
+typedef struct ParticleAxisEmitter {
+    ParticleAttachEmitter draw;
+    float duration;
+    u16 mode;
+} ParticleAxisEmitter;
+
 /* ---- pppKeLnsLpTDraw ---- */
 /* DEBT(NAME): message of pppKeLnsLpTDraw */
 typedef struct T6_MsgBC58 {
@@ -304,17 +312,30 @@ typedef struct T6_MsgBC58 {
     u8 bF;
     u8 b10;
 } T6_MsgBC58;
-/* DEBT(NAME): view of WkB0 with the block at 0xC0 (inside WkB0.sub) */
-typedef struct T6_WkBC58 {
-    u8 pad0[0x8D];
-    u8 b8D;
-    u8 pad8E[0x32];
-    u8 mC0[0xC];
-    u16 hCC;
-    u8 padCE[2];
+typedef struct ParticleLensEmitter {
+    u8 pad0[0x7C];
+    float intensity;
+    u8 pad80[0xC];
+    u8 phase;
+    u8 intervalMinusOne;
+    u8 pad8E[0xE];
+    int w9C;
+    u8 padA0[8];
+    int wA8;
+    float attenuation;
+    ListNode node;
+    /* Projection stores all four lanes before the frame stamp replaces part of W. */
+    union {
+        float vector[4];
+        struct {
+            float xyz[3];
+            u16 frame;
+            u16 pad;
+        } stamped;
+    } projected;
     u8 bD0;
     u8 bD1;
-} T6_WkBC58;
+} ParticleLensEmitter;
 
 /* ---- func_0028C940 ---- */
 typedef struct T6_Wkf9CfA8 {

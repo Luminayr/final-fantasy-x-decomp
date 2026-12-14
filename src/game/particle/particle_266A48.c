@@ -405,13 +405,13 @@ void func_00266E08(ObjTable *tbl)
 
     func_001AACA0(D_006A3A70);
     func_001A9EE0(D_006A3970);
-    frame = tbl->hE;
+    frame = tbl->u.head.frame;
     n = tbl->prev;
-    for (i = 0; i < tbl->count; i++) {
-        n->callback(n->u.b, i, frame);
+    for (i = 0; i < tbl->u.head.count; i++) {
+        n->callback(n->u.context, i, frame);
         n = n->prev;
     }
-    tbl->hE++;
+    tbl->u.head.frame++;
 }
 
 void func_00266EA0(ListNode *n)
@@ -419,5 +419,5 @@ void func_00266EA0(ListNode *n)
     n->next = n;
     n->prev = n;
     n->u.head.count = 0;
-    n->u.head.flags = 0;
+    n->u.head.frame = 0;
 }

@@ -3101,6 +3101,7 @@ int func_00265EE0(void);
 void func_00265EE8(void);
 int func_00265F28(void);
 u8 *func_00265F48(int i);
+void func_00266E08(ObjTable *tbl);
 void func_00266EA0(ListNode *n);
 void func_00266F40(void);
 void func_00267AC0(void);
@@ -3472,8 +3473,8 @@ u16 *func_002A1658(ScriptThread *th, u16 *pc);
 u16 *func_002A1680(ScriptThread *th, u16 *pc);
 /* Callees below are partly INCLUDE_ASM. For those, argument count, void/int return and pointer-vs-int were read from the disassembly; widths stay `int` (narrowing parameters to u8/u16 changes caller codegen, tested). Prototypes that still disagree with the asm carry their own DEBT(TYPE). */
 void MsDamageSetMotion(int a, int b, int c);
-void func_00266EB8(ObjTable *tbl, void *obj, void *cb, void *arg);
-void func_00266EE8(ObjTable *t, char *p);
+void func_00266EB8(ObjTable *tbl, ListNode *node, ListCallback cb, void *context);
+void func_00266EE8(ObjTable *t, ListNode *n);
 void *pppAlloc(struct HHead *h, int size);
 /* The callback stores the spawned object in out, or null on allocation failure. */
 typedef void (*EvFrameCb)(ScriptWork *base, void *ev, const T6_LtPt *point, ScriptWork **out);
@@ -3484,11 +3485,11 @@ void func_0027FD60(ParticleAttachDraw *req, int flags);
 void func_0027FF18(ParticleTimedDraw *req, int flags);
 void func_00280180(ParticleTimedDraw *req, int flags);
 void func_0027FC48(KeLnsSlot *slot, ShapeAnimation **anim, int seed);
-void func_0027FD48(R6VObj *w);
-void func_0027FF00(R6VObj *w);
+void func_0027FD48(KeLnsSlot *w);
+void func_0027FF00(AttachWork *w);
 void func_00280150(AttachWork *w, ShapeAnimation **p);
-void func_00280168(R6VObj *w);
-void func_002803A8(R6VObj *w);
+void func_00280168(AttachWork *w);
+void func_002803A8(AttachWork *w);
 void KeThBP_Quit(KeThBP *o);
 int func_00282628(void);
 float KeVu0VecLen(Vec4 *v);
@@ -3497,11 +3498,11 @@ void func_00284B38(ScriptWork *base, void *ev, const T6_LtPt *point, ScriptWork 
 void func_002851D8(ScriptWork *base, void *ev, const T6_LtPt *point, ScriptWork **out);
 void func_00285540(ScriptWork *base, void *ev, const T6_LtPt *point, ScriptWork **out);
 void KeBornPtCmlp(ScriptWork *base, EvMsgC *p, T6_PrEnt *ctx, ScriptWork **out);
-void func_0028BD28(int a, int b, int c);
-void func_0028C310(void *p);
-void func_0028C4C0(void *p);
-void func_0028C690(void *p);
-void func_0028C868(void *p);
+void func_0028BD28(void *context, int index, int frame);
+void func_0028C310(void *context, int index, int frame);
+void func_0028C4C0(void *context, int index, int frame);
+void func_0028C690(void *context, int index, int frame);
+void func_0028C868(void *context, int index, int frame);
 void op_oef2_sound_cue_loop(void);
 void opus_draw_on(IdList *o, s16 id); /* id list add */
 void opus_draw_off(IdList *o, s16 id); /* id list remove */

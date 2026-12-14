@@ -2877,18 +2877,17 @@ typedef struct OfsTbl {
 
 /* ======== types from the 0x24DCD0-0x276C38 (w8) ======== */
 
-/* DEBT(NAME): guess, circular doubly linked list; the head uses count/flags where nodes carry data words */
-/* DEBT(TYPE): callback argument words follow the invocation in func_00266E08. */
-typedef void (*ListCallback)(int argument, int index, int frame);
+/* The sentinel holds the count and frame in place of the callback context. */
+typedef void (*ListCallback)(void *context, int index, int frame);
 typedef struct ListNode {
     struct ListNode *prev;
     struct ListNode *next;
     ListCallback callback;
     union {
-        int b;
+        void *context;
         struct {
             u16 count;
-            u16 flags;
+            u16 frame;
         } head;
     } u;
 } ListNode;
@@ -3536,13 +3535,7 @@ typedef struct HwRegs2008250 {
     int wBC;                    /* passed with w98 by op_et_encount_effect_on */
 } HwRegs2008250;
 
-typedef struct ObjTable {   /* list head of ListNode entries (func_00266EA0/EB8/EE8) */
-    struct ListNode *prev;
-    struct ListNode *next;
-    u8 pad8[4];
-    u16 count;
-    u16 hE;
-} ObjTable;
+typedef ListNode ObjTable;
 
 typedef struct SysObj {
     u8 pad0[0x320];
@@ -4146,14 +4139,6 @@ extern Rec0E D_006930B8[];
 
 /* 8-byte entry of the D_00692928 queue (4 entries); DEBT(NAME): fields named by offset */
 typedef struct Ent8 { s16 h0; s16 h2; s16 h4; s16 h6; } Ent8;
-
-/* Object with a vtable-like pointer at +0 (D_006EA450), second word cleared. */
-typedef struct R6VObj {
-    void *vt;
-    int w4;
-    u8 pad8[1];
-    u8 b9;
-} R6VObj;
 
 /* One 16-byte GS/DMA packet quadword. It is a union because the display-list code writes it through the union
  * members, which keeps the stores ordered against the InvokedFromSelectCursor cursor updates (alias set 0 in ee-gcc 2.9). */

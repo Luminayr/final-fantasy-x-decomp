@@ -335,10 +335,10 @@ void func_0027FC48(KeLnsSlot *s, ShapeAnimation **anim, int seed)
     }
 }
 
-void func_0027FD48(R6VObj *o) {
-    o->w4 = 0;
-    o->b9 = 0;
-    o->vt = D_006EA450;
+void func_0027FD48(KeLnsSlot *o) {
+    o->anim = 0;
+    o->flags = 0;
+    o->w = D_006EA450;
 }
 
 
@@ -390,9 +390,9 @@ void func_0027FD60(ParticleAttachDraw *arg, int flags)
     }
 }
 
-void func_0027FF00(R6VObj *o) {
-    o->w4 = 0;
-    o->vt = D_006EA450;
+void func_0027FF00(AttachWork *o) {
+    o->cur = 0;
+    o->ref = D_006EA450;
 }
 
 void func_0027FF18(ParticleTimedDraw *arg, int flags)
@@ -457,9 +457,9 @@ void func_00280150(AttachWork *w, ShapeAnimation **p) {
     func_0027F2E8(&w->cursor, p);
 }
 
-void func_00280168(R6VObj *o) {
-    o->w4 = 0;
-    o->vt = D_006EA450;
+void func_00280168(AttachWork *o) {
+    o->cur = 0;
+    o->ref = D_006EA450;
 }
 
 void func_00280180(ParticleTimedDraw *arg, int flags)
@@ -537,7 +537,7 @@ void func_00280180(ParticleTimedDraw *arg, int flags)
     func_0027F3A0(&pl);
 }
 
-void func_002803A8(R6VObj *o) {
-    o->w4 = 0;
-    o->vt = D_006EA450;
+void func_002803A8(AttachWork *o) {
+    o->cur = 0;
+    o->ref = D_006EA450;
 }
