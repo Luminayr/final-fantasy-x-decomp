@@ -1,30 +1,44 @@
-#include "common.h"
+#include "controller.h"
 
-extern u8 g_sym_a478[];
+extern void g_sym_a478(ActorTask *);
 extern u8 g_sym_0ce8[];
 
 extern void g_fn_19ff0(void *);
 extern void g_fn_1a3f8(void *);
 extern void g_fn_10990(void *);
 
-void func_01B0A6C0(u8 *a0, int a1)
+void func_01B0A6C0(ActorController *controller, P5Chr *actor)
 {
-    void *msg[4];
+    union {
+        struct {
+            ActorController *object;
+            void (*callback)(ActorTask *);
+            ActorController *work;
+        } start;
+        struct {
+            void *parent;
+            ActorController *child;
+        } attach;
+        struct {
+            P5Chr *actor;
+            int id;
+        } animation;
+    } msg;
 
-    msg[0] = a0;
-    msg[1] = g_sym_a478;
-    msg[2] = a0;
-    g_fn_19ff0(msg);
+    msg.start.object = controller;
+    msg.start.callback = g_sym_a478;
+    msg.start.work = controller;
+    g_fn_19ff0(&msg.start);
 
-    msg[0] = g_sym_0ce8;
-    msg[1] = a0;
-    g_fn_1a3f8(msg);
+    msg.attach.parent = g_sym_0ce8;
+    msg.attach.child = controller;
+    g_fn_1a3f8(&msg.attach);
 
-    *(int *)(a0 + 0x1C) = a1;
-    msg[0] = (void *)a1;
-    msg[1] = (void *)188;
-    g_fn_10990(msg);
+    controller->actor = actor;
+    msg.animation.actor = actor;
+    msg.animation.id = 188;
+    g_fn_10990(&msg.animation);
 
-    *(int *)(a0 + 0x2C) = 0;
-    *(int *)(a0 + 0x18) = 0;
+    controller->stateFrames = 0;
+    controller->state = 0;
 }

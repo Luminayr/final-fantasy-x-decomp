@@ -7,7 +7,7 @@
 #include "particle_node_init.h"
 #include "effect_resource_nodes.h"
 #include "scene_translation.h"
-#include "scene_controller_state.h"
+#include "controller.h"
 #include "scene_animation_restart.h"
 
 typedef struct {
@@ -25,10 +25,6 @@ typedef struct {
     ObjB4A0 *obj;
 } ArgB4A0;
 
-typedef struct {
-    u8 pad00[0x16B0];
-    float vec16B0[4];
-} Table5450;
 
 typedef BlurPositionNode Node30;
 
@@ -51,14 +47,11 @@ extern ParticleNode D_01B05130;
 extern ParticleNode D_01B05190;
 extern LinkedEffectNode D_01B051F0[2];
 extern ParticleTracker D_01B05290[2];
-extern Table5450 D_01B05450;
 extern SceneCharacterTransform D_01B06BF0;
-extern ModelLight D_01B06D50;
 extern u8 D_01B06E10[];
 extern BlurNode D_01B06E50;
 extern ColorTransition D_01B06F50;
 extern P5Chr D_01B07010;
-extern P5Chr D_01B070B0;
 extern SceneTranslation D_01B07150;
 extern u8 D_01B071A0[];
 extern Node30 D_01B07290[9];
@@ -66,10 +59,8 @@ extern u8 D_01B07770[];
 extern ComponentTransformNode D_01B077D0[6];
 extern AnimationNode D_01B08CD0[6];
 extern ResourceNode D_01B09B40[3];
-extern SceneControllerState D_01B09BE8; /* Updated by func_01B0A478. */
 extern u8 D_01B09C20[];
 extern s32 D_01B09C38; /* State at D_01B09C20 + 0x18. */
-extern SceneControllerState D_01B09C68; /* Updated by func_01B0AA28. */
 extern u8 D_01B1B400[];
 extern AnimationPrograms *D_01B1B42C;
 
@@ -213,7 +204,7 @@ void func_01B0B4A0(ArgB4A0 *arg)
     ComponentTransformNode *p7e60 = &D_01B077D0[5];
     Node30 *p7290 = &D_01B07290[0];
     BlurNode *p6e50 = &D_01B06E50;
-    Table5450 *p5450 = &D_01B05450;
+    TargetGroup *targets = &D_01B05450;
     struct Pool *p0d80 = &D_01B00D80;
     Node30 *p7380 = p7290 + 5;
     AnimationNode *p91d0 = &D_01B08CD0[5];
@@ -278,12 +269,12 @@ retry:
                 m50.v.v10[2] = 0.0f;
                 m50.v.v10[3] = 0.0f;
                 func_001B6790(D_01B00918, s4->vec30);
-                func_002DD0B0(s4->vec40, p5450->vec16B0);
+                func_002DD0B0(s4->vec40, &targets->center.v);
                 if (func_001AF358() == 0x01590000) {
                     m50.v.v10[2] += 80.0f;
                     func_002DD020(m->v.v0, s4->vec30, m50.v.v10);
                     MsSetChrPos(D_01B00918, m->v.v0);
-                    func_002DD020(p5450->vec16B0, p5450->vec16B0, m50.v.v10);
+                    func_002DD020(&targets->center.v, &targets->center.v, m50.v.v10);
                 }
             }
             s4->state = 10;
@@ -919,7 +910,7 @@ retry:
         case 64:
             if (s4->stateFrames >= 58) {
                 MsSetChrPos(D_01B00918, s4->vec30);
-                func_002DD0B0(p5450->vec16B0, s4->vec40);
+                func_002DD0B0(&targets->center.v, s4->vec40);
                 m88 = p8ed0;
                 func_01B19198(&m88);
                 m8C = p8ed0;
