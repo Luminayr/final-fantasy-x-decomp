@@ -191,7 +191,7 @@ typedef struct {
 } Pkt2773A0;
 
 #define k ((u8 *)k_)
-void func_002773A0(T6_PObj *o, T6_PKey *k_, ScriptCtx *ctx, T6_PSysB *s_)
+void func_002773A0(T6_PObj *o, T6_PKey *k_, ScriptCtx *ctx, T6_PSysB *s)
 {
     Pkt2773A0 pkt;
     float m30[4][4] __attribute__((aligned(16)));
@@ -203,11 +203,10 @@ void func_002773A0(T6_PObj *o, T6_PKey *k_, ScriptCtx *ctx, T6_PSysB *s_)
     float m1B0[4][4] __attribute__((aligned(16)));
     float m1F0[4][4] __attribute__((aligned(16)));
     float pos[4];
-    u8 *s = (u8 *)s_;
     PtAnim **entry;
     u8 *shape;
     PtAnim *data;
-    PtShape *part;
+    Particle *part;
     float *w;
     s32 n;
     s32 i;
@@ -264,8 +263,8 @@ void func_002773A0(T6_PObj *o, T6_PKey *k_, ScriptCtx *ctx, T6_PSysB *s_)
     func_002DD128(m130);
     VU0_MUL_MATRIX(m1B0, D_006A3A70, D_006A3970);
     VU0_MUL_MATRIX(m1F0, m1B0, D_006A3930);
-    part = *(PtShape **)(s + 0x40);
-    w = (float *)((u8 *)o + (ctx->info->slot[2] + 0xA0));
+    part = s->parts;
+    w = SLOT_WORK(float, o, ctx, 2);
     n = *(s32 *)(k + 8);
     pos[0] = w[0] - ((float *)D_006A3930)[12];
     pos[1] = w[1] - ((float *)D_006A3930)[13];
@@ -274,15 +273,15 @@ void func_002773A0(T6_PObj *o, T6_PKey *k_, ScriptCtx *ctx, T6_PSysB *s_)
     for (i = 0; i < n; i++, part++) {
         if (part->flags & 1) {
             shape = (u8 *)data + (part->frame + data->keys)->ofs;
-            MMI_MUL_COLOR(pkt.col, *(u8 **)(s + 0x4C) + (part->colorIndex << 3), (u8 *)ppvMng + 0x70);
+            MMI_MUL_COLOR(pkt.col, &s->rec[part->age], ppvMng->scale);
             func_002DD128(mB0);
-            mB0[0][0] = part->scale[0];
-            mB0[1][1] = part->scale[1];
-            mB0[2][2] = part->scale[2];
+            mB0[0][0] = part->scale.x;
+            mB0[1][1] = part->scale.y;
+            mB0[2][2] = part->scale.z;
             VU0_MUL_MATRIX(mB0, part->transform, mB0);
-            m130[3][0] = part->position[0] + pos[0];
-            m130[3][1] = part->position[1] + pos[1];
-            m130[3][2] = part->position[2] + pos[2];
+            m130[3][0] = part->position.x + pos[0];
+            m130[3][1] = part->position.y + pos[1];
+            m130[3][2] = part->position.z + pos[2];
             VU0_MUL_MATRIX(m30, mF0, mB0);
             VU0_MUL_MATRIX(m30, m130, m30);
             VU0_MUL_MATRIX(m30, m1F0, m30);
@@ -336,13 +335,13 @@ void func_00278000(PtEmitterB *e, PtOwnerB *o)
             p->vel.x += e->velB.x;
             p->vel.y += e->velB.y;
             p->vel.z += e->velB.z;
-            func_002DD020(&p->v10, &p->v10, &p->vel);
-            p->acc.x += e->accB.x;
-            p->acc.y += e->accB.y;
-            p->acc.z += e->accB.z;
-            p->pos.x += p->acc.x;
-            p->pos.y += p->acc.y;
-            p->pos.z += p->acc.z;
+            func_002DD020(&p->position, &p->position, &p->vel);
+            p->scaleStep.x += e->accB.x;
+            p->scaleStep.y += e->accB.y;
+            p->scaleStep.z += e->accB.z;
+            p->scale.x += p->scaleStep.x;
+            p->scale.y += p->scaleStep.y;
+            p->scale.z += p->scaleStep.z;
             p->time += e->speed.h;
             if (p->time >= k->dur) {
                 p->time -= k->dur;

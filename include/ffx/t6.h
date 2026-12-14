@@ -228,9 +228,6 @@ void func_00279128(T6_VKeyI *key, R6Wvec *w);
 /* ---- func_002792C0 ---- */
 void func_00279248(T6_VKeyF *key, R6Fvec *v);
 
-/* ---- func_0027C478 ---- */
-typedef struct T6_PSysC { u8 pad0[0x40]; u32 *parts; void *aux; int w48; int w4C; T6_PRec *rec; float (*vec)[4]; u32 nrec; int done; } T6_PSysC;
-
 /* ---- func_0026FC68 ---- */
 float func_0026FC00(u8 range);
 float func_0026FBF8(float a, float b);

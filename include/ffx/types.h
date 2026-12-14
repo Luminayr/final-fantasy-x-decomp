@@ -3015,44 +3015,33 @@ typedef struct PtKey {      /* one frame of a particle animation */
     u8 pad5[3];
 } PtKey;
 
+/* The renderer indexes the color history by particle age. */
 typedef struct Particle {   /* 0xA0 bytes */
     u32 flags;              /* bit 0: alive */
-    u16 time;
-    u16 frame;
+    u16 time, frame;
     u32 age;
     u8 padC[4];
-    Vec4 v10;
+    Vec4 position;
     Vec4 vel;
-    Vec4 pos;
-    Vec4 acc;
-    u8 pad50[0x50];
+    Vec4 scale;
+    Vec4 scaleStep;
+    Vec4 rotation;
+    float transform[4][4];
 } Particle;
 
-/* Render records share the animation cursor. The longer variant has
- * one extra vector before the scale and transform. */
-typedef struct PtShape {
+typedef struct ParticleExt { /* 0xB0 bytes, with per-particle acceleration */
     u32 flags;
     u16 time, frame;
-    s32 colorIndex;
+    u32 age;
     u8 padC[4];
-    float position[4];
-    u8 pad20[0x10];
-    float scale[4];
-    u8 pad40[0x20];
+    Vec4 position;
+    Vec4 vel;
+    Vec4 acceleration;
+    Vec4 scale;
+    Vec4 scaleStep;
+    Vec4 rotation;
     float transform[4][4];
-} PtShape;
-
-typedef struct PtShapeExt {
-    u32 flags;
-    u16 time, frame;
-    s32 colorIndex;
-    u8 padC[4];
-    float position[4];
-    u8 pad20[0x20];
-    float scale[4];
-    u8 pad50[0x20];
-    float transform[4][4];
-} PtShapeExt;
+} ParticleExt;
 
 typedef struct DataRef {
     u8 pad0[6];
@@ -3061,14 +3050,17 @@ typedef struct DataRef {
     PtKey keys[1];
 } DataRef, PtAnim;
 
+/* DEBT(TYPE): the speed load must alias float stores for the original schedule. */
+typedef union ParticleSpeed {
+    u16 h;
+    float f;
+} ParticleSpeed;
+
 typedef struct T6_PKey {
     u8 pad0[4];
     u32 id;
     int count;
-    union {                 /* DEBT(TYPE): union guessed; the load must alias the float stores */
-        u16 h;
-        float f;
-    } speed;
+    ParticleSpeed speed;
     u8 pad10[0x40];
     Vec4 velB;
     Vec4 vel;
