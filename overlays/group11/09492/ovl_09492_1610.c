@@ -39,7 +39,6 @@ typedef struct {
     float intersection[4];
 } MotionVectors;
 
-/* DEBT(REG): Rebuild the vector address from sp instead of a saved pointer. */
 #define FRAME_VECTOR(field) ({ \
     register MotionVectors *frame __asm__("$29"); \
     /* DEBT(FAKE): Assumes EE GCC places the local MotionVectors at sp. */ \
@@ -212,8 +211,7 @@ void func_01B01610(TargetMotion *motion)
                         {
                             float r = func_01B02DA0(radiusTarget);
                             float s7 = 7.0f;
-                            /* DEBT(REG): Prepare the rotation argument in a0 before computing clearance. */
-                            register float *a0 __asm__("$4") = FRAME_VECTOR(rotation);
+                            float *a0 = FRAME_VECTOR(rotation);
                             /* DEBT(ORDER): Keep the returned radius live while loading clearance and rotation. */
                             __asm__("" : "+f"(s7), "+r"(a0) : "f"(r));
                             vectors.offset[3] = f20;
@@ -289,13 +287,10 @@ void func_01B01610(TargetMotion *motion)
                     float m32 = -32.0f;
                     {
                         float *a2 = vectors.offset;
-                        /* DEBT(ORDER): Prepare the third transform argument before the component stores. */
-                        __asm__ volatile("" : "+r"(a2));
-                        /* DEBT(ORDER): Store W before Z while preparing the transform arguments. */
-                        *(volatile float *)&vectors.offset[3] = f20;
+                        *(float *)&vectors.offset[3] = f20;
                         {
                             float *a0 = rotation;
-                            *(volatile float *)&vectors.offset[2] = m32;
+                            *(float *)&vectors.offset[2] = m32;
                             {
                                 float *a1 = position;
                                 vectors.rotation[0] = 0.0f;

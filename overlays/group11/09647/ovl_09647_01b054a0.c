@@ -135,7 +135,7 @@ void func_01B054A0(Obj54A0 *s1_arg, void *a1)
     }
 
     {
-        register void *v1_418 __asm__("$3") = *(void *volatile *)&sp.sub418;
+        register void *v1_418 __asm__("$3") = *(void**)&sp.sub418;
         void *a0p = p;
         __asm__("" : "+r"(v1_418), "+r"(a0p), "=m"(sp.flag));
         *(s32 volatile *)&sp.flag = s5_val;
@@ -191,7 +191,7 @@ void func_01B054A0(Obj54A0 *s1_arg, void *a1)
         *(void *volatile *)&p->p18 = D_01B01380;
         v1_1380 = *(void *volatile *)&sp.a1;
         {
-            void *v0_430 = *(void *volatile *)&sp.sub430;
+            void *v0_430 = *(void**)&sp.sub430;
             *(void *volatile *)&u.m.p08 = s1;
             *(void *volatile *)&u.m.p1C = a2_a40;
             u.m.p00 = v0_430;

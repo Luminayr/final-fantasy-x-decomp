@@ -33,7 +33,7 @@ typedef struct {
     MMI_COPY_SQ_A3(dst); \
 } while (0)
 
-#define ADD7(x) ({ register float _r __asm__("$f0") = (x); register float _s __asm__("$f1") = 7.0f; __asm__("" : "+f"(_s) : "f"(_r)); _r = _r + _s; _r; })
+#define ADD7(x) ({ float _r = (x); float _s = 7.0f; __asm__("" : "+f"(_s) : "f"(_r)); _r = _r + _s; _r; })
 #define F100() ({ float _h = 100.0f; __asm__("" : "+f"(_h)); _h; })
 #define SP_OFF(off) ({ register u8 *_sp __asm__("$29"); __asm__("" : "=r"(_sp)); (float *)(_sp + (off)); })
 

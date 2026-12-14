@@ -121,7 +121,6 @@ static inline void queryPosition(P5Chr *object, float *position) {
 }
 
 static inline void initRotation(SceneRotationNode *object, P6Node *parent) {
-    /* DEBT(ORDER): Constrain the owner store ahead of the resource field for 156A8. */
     SceneCommand message;
     SceneCommand *command = &message;
     *(SceneRotationNode *volatile *)&message.rotation.object = object;
@@ -231,7 +230,7 @@ static inline void call_15010_a(void *object, void *source) {
     SceneTranslationInit m;
     m.source = source;
     m.object = object;
-    /* DEBT(ORDER): A volatile parent store keeps the argument move in the call delay slot. */
+    /* DEBT(ORDER): A parent store keeps the argument move in the call delay slot. */
     *(P6Node *volatile *)&m.parent = (P6Node *)D_01B00D00;
     func_01B15010(&m);
 }
