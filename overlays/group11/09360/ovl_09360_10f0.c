@@ -1,3 +1,4 @@
+#include "color_track.h"
 #include "p8_particle_setup.h"
 #include "animated_particle_slot.h"
 
@@ -13,24 +14,7 @@ typedef struct {
     int w11C;
 } Part1270_9360;
 
-typedef struct {
-    u8 pad00[0x80];
-    u8 b80;
-    u8 b81;
-    u8 b82;
-    u8 b83;
-    u8 b84;
-    u8 b85;
-    u8 b86;
-    u8 b87;
-    int w88;
-    u8 pad8C[0x8];
-    int w94;
-    u8 b98;
-    u8 b99;
-} Obj9360_2;
-
-extern Obj9360_2 *D_01B0839C;
+extern ColorTrack *D_01B0839C;
 extern u8 D_01B0DBB0[];
 
 extern void func_01B03FE8(void *);
@@ -97,19 +81,19 @@ void func_01B012B8(void)
 
 void func_01B012C8(void)
 {
-    Obj9360_2 *s0 = D_01B0839C;
+    ColorTrack *s0 = D_01B0839C;
 
     func_01B07978(s0, 0x10);
-    s0->b83 = 0x80;
-    s0->b82 = 0x80;
-    s0->b81 = 0x80;
-    s0->b80 = 0x80;
-    s0->b87 = 0;
-    s0->b86 = 0;
-    s0->b85 = 0;
-    s0->b84 = 0;
-    s0->w88 = 0;
-    s0->w94 = 0;
-    s0->b98 = 0x48;
-    s0->b99 = 0;
+    s0->start[3] = 0x80;
+    s0->start[2] = 0x80;
+    s0->start[1] = 0x80;
+    s0->start[0] = 0x80;
+    s0->end[3] = 0;
+    s0->end[2] = 0;
+    s0->end[1] = 0;
+    s0->end[0] = 0;
+    s0->delay = 0;
+    s0->hold = 0;
+    s0->blend = 0x48;
+    s0->fix = 0;
 }

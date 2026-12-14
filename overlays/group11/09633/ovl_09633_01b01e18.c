@@ -1,3 +1,4 @@
+#include "color_track.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -11,22 +12,7 @@ typedef struct Ovl09633Sub {
     u8 padEC[0x44];
 } Ovl09633Sub; /* size 0x130 */
 
-typedef struct Ovl09633ObjA {
-    u8 pad00[0x80];
-    u8 b80;             /* 0x80 */
-    u8 b81;             /* 0x81 */
-    u8 b82;             /* 0x82 */
-    u8 b83;             /* 0x83 */
-    u8 b84;             /* 0x84 */
-    u8 b85;             /* 0x85 */
-    u8 b86;             /* 0x86 */
-    u8 b87;             /* 0x87 */
-    int w88;            /* 0x88 */
-    u8 pad8C[0xC];
-    u8 b98;             /* 0x98 */
-    u8 b99;             /* 0x99 */
-    u8 pad9A[0x6];
-} Ovl09633ObjA; /* size 0xA0 */
+ /* size 0xA0 */
 
 typedef struct Ovl09633ObjB {
     u8 pad00[0xF0];
@@ -69,7 +55,7 @@ typedef struct Ovl09633Work {
     float q1A00[4];         /* 0x1A00 */
     float q1A10[3][4];      /* 0x1A10 */
     float q1A40[3][4];      /* 0x1A40 */
-    Ovl09633ObjA objA[2];   /* 0x1A70, 0x1B10 */
+    ColorTrack objA[2];   /* 0x1A70, 0x1B10 */
     u8 b1BB0[0x40];         /* 0x1BB0 */
     u8 b1BF0[0x90];         /* 0x1BF0 */
     Ovl09633ObjB objB[3];   /* 0x1C80, 0x1DC0, 0x1F00 */
@@ -265,7 +251,7 @@ void func_01B02630(void)
 {
     Ovl09633Work *w = D_01B0A270;
     Ovl09633Sub *s;
-    Ovl09633ObjA *oa;
+    ColorTrack *oa;
     Ovl09633ObjB *ob;
 
     func_01B06078(D_01B0A0E8, &w->sub[5]);
@@ -280,17 +266,17 @@ void func_01B02630(void)
     s->pos[1] -= 12.0f;
 
     oa = &w->objA[0];
-    oa->w88 = 0xA;
-    oa->b82 = 0x80;
-    oa->b81 = 0x80;
-    oa->b80 = 0x80;
-    oa->b83 = 0x80;
-    oa->b98 = 0x48;
-    oa->b87 = 0;
-    oa->b86 = 0;
-    oa->b85 = 0;
-    oa->b84 = 0;
-    oa->b99 = 0;
+    oa->delay = 0xA;
+    oa->start[2] = 0x80;
+    oa->start[1] = 0x80;
+    oa->start[0] = 0x80;
+    oa->start[3] = 0x80;
+    oa->blend = 0x48;
+    oa->end[3] = 0;
+    oa->end[2] = 0;
+    oa->end[1] = 0;
+    oa->end[0] = 0;
+    oa->fix = 0;
     func_01B092B8(oa, 0xA);
 
     ob = &w->objB[0];
@@ -313,7 +299,7 @@ void func_01B027B8(void)
 {
     Ovl09633Work *w = D_01B0A270;
     Ovl09633Sub *s;
-    Ovl09633ObjA *oa;
+    ColorTrack *oa;
     Ovl09633ObjB *ob;
 
     s = &w->sub[2];
@@ -323,17 +309,17 @@ void func_01B027B8(void)
     s->pos[1] -= 10.0f;
 
     oa = &w->objA[0];
-    oa->w88 = 0xA;
-    oa->b82 = 0x80;
-    oa->b81 = 0x80;
-    oa->b80 = 0x80;
-    oa->b83 = 0x80;
-    oa->b98 = 0x48;
-    oa->b87 = 0;
-    oa->b86 = 0;
-    oa->b85 = 0;
-    oa->b84 = 0;
-    oa->b99 = 0;
+    oa->delay = 0xA;
+    oa->start[2] = 0x80;
+    oa->start[1] = 0x80;
+    oa->start[0] = 0x80;
+    oa->start[3] = 0x80;
+    oa->blend = 0x48;
+    oa->end[3] = 0;
+    oa->end[2] = 0;
+    oa->end[1] = 0;
+    oa->end[0] = 0;
+    oa->fix = 0;
     func_01B092B8(oa, 0xA);
 
     ob = &w->objB[1];
@@ -357,7 +343,7 @@ void func_01B02938(void)
 {
     Ovl09633Work *w = D_01B0A270;
     Ovl09633Sub *s;
-    Ovl09633ObjA *oa;
+    ColorTrack *oa;
     Ovl09633ObjB *ob;
 
     s = &w->sub[3];
@@ -367,17 +353,17 @@ void func_01B02938(void)
     s->pos[1] -= 6.0f;
 
     oa = &w->objA[0];
-    oa->w88 = 0xA;
-    oa->b82 = 0x80;
-    oa->b81 = 0x80;
-    oa->b80 = 0x80;
-    oa->b83 = 0x80;
-    oa->b98 = 0x48;
-    oa->b87 = 0;
-    oa->b86 = 0;
-    oa->b85 = 0;
-    oa->b84 = 0;
-    oa->b99 = 0;
+    oa->delay = 0xA;
+    oa->start[2] = 0x80;
+    oa->start[1] = 0x80;
+    oa->start[0] = 0x80;
+    oa->start[3] = 0x80;
+    oa->blend = 0x48;
+    oa->end[3] = 0;
+    oa->end[2] = 0;
+    oa->end[1] = 0;
+    oa->end[0] = 0;
+    oa->fix = 0;
     func_01B092B8(oa, 0xA);
 
     ob = &w->objB[2];
@@ -403,7 +389,7 @@ void func_01B02AB8(void)
     float ofs[4];
     Ovl09633Work *w = D_01B0A270;
     Ovl09633Sub *s;
-    Ovl09633ObjA *oa;
+    ColorTrack *oa;
 
     s = &w->sub[0];
     func_01B05C08(D_01B0A0E8, s, 0, 0, 0, 0, 0.01f);
@@ -412,17 +398,17 @@ void func_01B02AB8(void)
     s->pos[1] -= 0.5f;
 
     oa = &w->objA[1];
-    oa->b82 = 0xFF;
-    oa->b81 = 0xFF;
-    oa->b80 = 0xFF;
-    oa->b83 = 0x80;
-    oa->b87 = 0;
-    oa->b86 = 0;
-    oa->b85 = 0;
-    oa->b84 = 0;
-    oa->w88 = 0;
-    oa->b98 = 0x48;
-    oa->b99 = 0;
+    oa->start[2] = 0xFF;
+    oa->start[1] = 0xFF;
+    oa->start[0] = 0xFF;
+    oa->start[3] = 0x80;
+    oa->end[3] = 0;
+    oa->end[2] = 0;
+    oa->end[1] = 0;
+    oa->end[0] = 0;
+    oa->delay = 0;
+    oa->blend = 0x48;
+    oa->fix = 0;
     func_01B092B8(oa, 0x2D);
 
     rot[0] = 0.0f;
@@ -487,7 +473,9 @@ void func_01B02C48(void)
     s = &w->sub2[3];
     func_01B05C08(D_01B0A0E8, s, 0xD, 0x13, 0, 0, 0.015f);
     {
+        /* DEBT(REG): Keep the position destination in v1. */
         register float *d __asm__("$3") = s->pos;
+        /* DEBT(ORDER): Form the destination before loading the vector. */
         __asm__ volatile("" : "+r"(d));
         copy_vec(d, w->q1A40[0]);
     }
@@ -497,7 +485,9 @@ void func_01B02C48(void)
     s = &w->sub2[4];
     func_01B05C08(D_01B0A0E8, s, 0xD, 0x1B, 0, 0, 0.015f);
     {
+        /* DEBT(REG): Keep the position destination in v1. */
         register float *d __asm__("$3") = s->pos;
+        /* DEBT(ORDER): Form the destination before loading the vector. */
         __asm__ volatile("" : "+r"(d));
         copy_vec(d, w->q1A40[1]);
     }
@@ -509,11 +499,15 @@ void func_01B02E40(void)
 {
     float v[3][4];
     Ovl09633Work *w = D_01B0A270;
+    /* DEBT(REG): Use a0 for the source vector. */
     register float *dp __asm__("$4") = D_01B007C0;
     float *v1 = v[1];
     float *p1950 = w->q1950;
+    /* DEBT(REG): Keep the first work vector in t1. */
     register float *p1970 __asm__("$9") = w->q1970;
+    /* DEBT(REG): Keep the second work vector in t2. */
     register float *p1990 __asm__("$10") = w->q1990;
+    /* DEBT(REG): Use t0 for the third vector. */
     register float *v2 __asm__("$8") = v[2];
     float (*vp)[4] = v;
     int *tp = w->timer;

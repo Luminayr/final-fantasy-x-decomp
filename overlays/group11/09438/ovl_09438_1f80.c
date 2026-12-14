@@ -88,7 +88,7 @@ void func_01B01F80(void)
         func_01B04ED0(t);
     }
     color = &w->color;
-    color->opacity = 0x48;
+    color->blend = 0x48;
     color->start[3] = 0x80;
     color->start[2] = 0x80;
     color->start[1] = 0x80;
@@ -97,8 +97,8 @@ void func_01B01F80(void)
     color->end[1] = 0x80;
     color->end[2] = 0x80;
     color->end[3] = 0;
-    color->flags = 0;
-    color->step = 0;
+    color->delay = 0;
+    color->fix = 0;
     func_01B08718(color, 0x14);
     func_01B02920(-1, w->returnPoint);
     {

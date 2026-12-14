@@ -1,20 +1,5 @@
+#include "color_track.h"
 #include "p8_types.h"
-
-typedef struct {
-    u8 pad00[0x80];
-    u8 b80;
-    u8 b81;
-    u8 b82;
-    u8 b83;
-    u8 b84;
-    u8 b85;
-    u8 b86;
-    u8 b87;
-    int w88;
-    u8 pad8C[0xC];
-    u8 b98;
-    u8 b99;
-} Sub130_9517;
 
 typedef struct {
     u8 pad000[0xC4];
@@ -24,8 +9,8 @@ typedef struct {
     u8 pad0D4[0x14];
     float fE8;
     u8 pad0EC[0x44];
-    Sub130_9517 sub130;
-    u8 pad1CC[0x144];
+    ColorTrack sub130;
+    u8 pad1D0[0x140];
     u8 sub310[0x80];
     u8 sub390[0x10];
 } Obj9517_2;
@@ -100,19 +85,19 @@ void func_01B01E40(void)
 
 void func_01B01FB0(void)
 {
-    Sub130_9517 *v0 = &D_01B087B0->sub130;
+    ColorTrack *v0 = &D_01B087B0->sub130;
 
-    v0->b82 = 0xFF;
-    v0->b81 = 0xFF;
-    v0->b80 = 0xFF;
-    v0->b83 = 0x80;
-    v0->b84 = 0xFF;
-    v0->b85 = 0xFF;
-    v0->b86 = 0xFF;
-    v0->b87 = 0;
-    v0->w88 = 0;
-    v0->b98 = 0x48;
-    v0->b99 = 0;
+    v0->start[2] = 0xFF;
+    v0->start[1] = 0xFF;
+    v0->start[0] = 0xFF;
+    v0->start[3] = 0x80;
+    v0->end[0] = 0xFF;
+    v0->end[1] = 0xFF;
+    v0->end[2] = 0xFF;
+    v0->end[3] = 0;
+    v0->delay = 0;
+    v0->blend = 0x48;
+    v0->fix = 0;
     func_01B07D10(v0, 0x14);
 }
 

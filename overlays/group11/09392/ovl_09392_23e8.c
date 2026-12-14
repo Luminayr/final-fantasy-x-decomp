@@ -1,3 +1,4 @@
+#include "color_track.h"
 #include "p8_task_vector.h"
 #include "p8_types.h"
 
@@ -25,23 +26,6 @@ typedef struct Slot9392 {
     int w120;
     u8 pad124[0xC];
 } Slot9392;
-
-typedef struct {
-    u8 pad00[0x80];
-    u8 b80;
-    u8 b81;
-    u8 b82;
-    u8 b83;
-    u8 b84;
-    u8 b85;
-    u8 b86;
-    u8 b87;
-    int w88;
-    u8 pad8C[0xC];
-    u8 b98;
-    u8 b99;
-    u8 pad9A[0xDE];
-} SubD330_9392;
 
 typedef struct {
     u8 pad00[0x4];
@@ -80,7 +64,8 @@ typedef struct {
     int wD1C;
     u_long128 qD20;
     u8 subD30[0xC600];
-    SubD330_9392 subD330;
+    ColorTrack subD330;
+    u8 padD3D0[0xD8];
     SubD4A8_9392 subD4A8;
     u8 subD510[0x40];
     u8 subD550[0x40];
@@ -344,21 +329,21 @@ void func_01B02AD0(void)
 void func_01B02B10(void)
 {
     Obj9392 *s0 = D_01B09910;
-    SubD330_9392 *v0;
+    ColorTrack *v0;
 
     func_00269AA8(0x5A);
     v0 = &s0->subD330;
-    v0->b82 = 0xFF;
-    v0->b81 = 0xFF;
-    v0->b80 = 0xFF;
-    v0->b83 = 0x80;
-    v0->b84 = 0xFF;
-    v0->b85 = 0xFF;
-    v0->b86 = 0xFF;
-    v0->b87 = 0;
-    v0->w88 = 0;
-    v0->b98 = 0x48;
-    v0->b99 = 0;
+    v0->start[2] = 0xFF;
+    v0->start[1] = 0xFF;
+    v0->start[0] = 0xFF;
+    v0->start[3] = 0x80;
+    v0->end[0] = 0xFF;
+    v0->end[1] = 0xFF;
+    v0->end[2] = 0xFF;
+    v0->end[3] = 0;
+    v0->delay = 0;
+    v0->blend = 0x48;
+    v0->fix = 0;
     func_01B08BD8(v0, 30);
     s0->fD800 = 0.0f;
     s0->wD808 = 250;

@@ -35,9 +35,9 @@ void func_01B028A0(void)
     f->end[1] = 0xFF;
     f->end[2] = 0xFF;
     f->end[3] = 0;
-    f->flags = 0;
-    f->opacity = 0x48;
-    f->step = 0;
+    f->delay = 0;
+    f->blend = 0x48;
+    f->fix = 0;
     func_01B0A9A0(f, 0x10);
 
     oc = &w->phaseTimer;

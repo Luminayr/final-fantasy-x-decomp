@@ -1,3 +1,4 @@
+#include "color_track.h"
 #include "p8_particle_setup.h"
 
 typedef struct {
@@ -7,28 +8,12 @@ typedef struct {
     s16 hB0;
 } Struct6450;
 
-typedef struct {
-    u8 pad00[0x80];
-    u8 b80;
-    u8 b81;
-    u8 b82;
-    u8 b83;
-    u8 b84;
-    u8 b85;
-    u8 b86;
-    u8 b87;
-    s32 w88;
-    u8 pad8C[0xC];
-    u8 b98;
-    u8 b99;
-} Struct6510;
-
 extern u8 D_01B00040[];
 extern u8 D_01B004F0[];
 extern u8 D_01B00508[];
 extern u8 D_01B042F0[];
 extern Struct6450 D_01B06450;
-extern Struct6510 D_01B06510;
+extern ColorTrack D_01B06510;
 extern u8 D_01B065B0[];
 extern s32 D_01B06630;
 extern u8 *D_01B06634;
@@ -116,13 +101,13 @@ s32 func_01B00980(void) {
     func_01B025B0(-1, n, 2.0f, 0.3f, 0.3f);
 
     {
-        Struct6510 *s6510 = &D_01B06510;
+        ColorTrack *s6510 = &D_01B06510;
         u8 cff = 0xFF;
         s32 dur;
         u8 c80;
         u8 c48;
         /* DEBT(REG): Keep a0 in $4 to avoid an extra move. */
-        register Struct6510 *a0 __asm__("$4");
+        register ColorTrack *a0 __asm__("$4");
         /* DEBT(ORDER): Keep s6510, cff live across this instruction boundary. */
         __asm__("" : "+r"(s6510), "+r"(cff));
         dur = n + 5;
@@ -130,23 +115,23 @@ s32 func_01B00980(void) {
         c48 = 0x48;
         /* DEBT(ORDER): Keep dur, c80 live across this instruction boundary. */
         __asm__("" : "+r"(dur), "+r"(c80), "+r"(c48) : "r"(cff));
-        s6510->b80 = cff;
+        s6510->start[0] = cff;
         a0 = s6510;
         /* DEBT(ORDER): Preserve the order of writes to the effect state. */
-        *(volatile u8 *)&s6510->b83 = c80;
-        *(volatile s32 *)&s6510->w88 = dur;
-        *(volatile u8 *)&s6510->b98 = c48;
-        *(volatile u8 *)&s6510->b82 = cff;
-        *(volatile u8 *)&s6510->b81 = cff;
-        s6510->b87 = 0;
-        s6510->b86 = 0;
-        s6510->b85 = 0;
-        s6510->b84 = 0;
-        /* DEBT(ORDER): Keep s6510, s6510->b84 live across this instruction boundary. */
-        __asm__("" : "+r"(s6510) : "m"(s6510->b84));
-        s6510->b99 = 0;
+        *(volatile u8 *)&s6510->start[3] = c80;
+        *(volatile s32 *)&s6510->delay = dur;
+        *(volatile u8 *)&s6510->blend = c48;
+        *(volatile u8 *)&s6510->start[2] = cff;
+        *(volatile u8 *)&s6510->start[1] = cff;
+        s6510->end[3] = 0;
+        s6510->end[2] = 0;
+        s6510->end[1] = 0;
+        s6510->end[0] = 0;
+        /* DEBT(ORDER): Keep s6510, s6510->end[0] live across this instruction boundary. */
+        __asm__("" : "+r"(s6510) : "m"(s6510->end[0]));
+        s6510->fix = 0;
         func_01B05AB0(a0, 0x14, dur);
-        D_01B06630 = s6510->w88;
+        D_01B06630 = s6510->delay;
     }
     t = 16;
     if (6 >= n) {

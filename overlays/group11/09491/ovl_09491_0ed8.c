@@ -1,3 +1,4 @@
+#include "color_track.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -12,29 +13,12 @@ typedef struct {
 } SubObj9491;
 
 typedef struct {
-    u8 pad00[0x80];
-    u8 b80;
-    u8 b81;
-    u8 b82;
-    u8 b83;
-    u8 b84;
-    u8 b85;
-    u8 b86;
-    u8 b87;
-    int w88;
-    u8 pad8c[0xC];
-    u8 b98;
-    u8 b99;
-    u8 pad9a[0x6];
-} Sub630;
-
-typedef struct {
     SubObj9491 objs[5];
     u_long128 pos5f0;
     u_long128 pos600;
     u_long128 pos610;
     u_long128 pos620;
-    Sub630 sub630;
+    ColorTrack sub630;
     u8 sub6d0[0x40];
     u8 sub710[0x40];
     u8 sub750[0x60];
@@ -85,11 +69,13 @@ void ovl_09491_0ed8(void)
     ovl_cam_set(v0, &w->pos600, v1);
 
     {
+        /* DEBT(REG): Use a0 for the first position copy. */
         register void *d1 __asm__("$4") = &w->pos610;
         MMI_COPY_LQ_A3(d1, &w->pos5f0);
         MMI_COPY_SQ_A3(d1);
     }
     {
+        /* DEBT(REG): Use v1 for the second position copy. */
         register void *d2 __asm__("$3") = &w->pos620;
         MMI_COPY_LQ_A3(d2, &w->pos600);
         MMI_COPY_SQ_A3(d2);
@@ -128,7 +114,7 @@ void ovl_09491_10e8(void)
     int idx;
     void *tbl;
     SubObj9491 *obj;
-    Sub630 *p;
+    ColorTrack *p;
 
     if (w->f800 != 0) {
         idx = 1;
@@ -145,12 +131,12 @@ void ovl_09491_10e8(void)
     obj->f110 = w->sub7b0;
 
     p = &w->sub630;
-    p->b80 = p->b81 = p->b82 = p->b83 = 0x80;
-    p->b86 = p->b85 = p->b84 = 0x80;
-    p->b87 = 0;
-    p->w88 = 0;
-    p->b98 = 0x48;
-    p->b99 = 0;
+    p->start[0] = p->start[1] = p->start[2] = p->start[3] = 0x80;
+    p->end[2] = p->end[1] = p->end[0] = 0x80;
+    p->end[3] = 0;
+    p->delay = 0;
+    p->blend = 0x48;
+    p->fix = 0;
     ovl_6f68(p, 20);
     ovl_fade(w->sub710, 30, 35, 0.5f, 1.0f);
 }
@@ -170,6 +156,7 @@ void ovl_09491_1218(void)
         MMI_COPY_SQ_A3(d2);
     }
     {
+        /* DEBT(REG): Load the frame count in a0 before the stores. */
         register int c __asm__("$4") = 30;
         w->f7f8 = c;
         w->f7f4 = c;

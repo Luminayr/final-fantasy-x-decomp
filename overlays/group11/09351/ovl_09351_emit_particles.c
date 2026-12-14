@@ -100,19 +100,19 @@ void func_01B04F20(void) {
     first->start[3] = 0;
     first->end[0] = first->end[1] = first->end[2] = 255;
     first->end[3] = 128;
-    first->opacity = 72;
-    first->step = 0;
-    first->flags = 29;
+    first->blend = 72;
+    first->fix = 0;
+    first->delay = 29;
     func_01B0C4E0(first, 10);
-    first->mode = 4;
+    first->hold = 4;
     second = &effect->colors[1];
     second->start[0] = second->start[1] = second->start[2] = 255;
     second->start[3] = 128;
     second->end[0] = second->end[1] = second->end[2] = 0;
     second->end[3] = 0;
-    second->opacity = 72;
-    second->step = 0;
-    second->flags = 43;
+    second->blend = 72;
+    second->fix = 0;
+    second->delay = 43;
     func_01B0C4E0(second, 60);
 
     {

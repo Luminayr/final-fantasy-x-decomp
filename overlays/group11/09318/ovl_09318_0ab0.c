@@ -1,18 +1,6 @@
+#include "color_track.h"
 #include "p8_particle_setup.h"
 /* 09318 effect initializer (612 B). */
-
-typedef struct { u8 r, g, b, a; } OvlRgba;
-typedef struct {
-    u8 pad00[0x80];
-    OvlRgba c0;
-    OvlRgba c1;
-    int delay;
-    int cur;
-    int total;
-    int hold;
-    u8 b98;
-    u8 b99;
-} OvlObj;
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
@@ -22,7 +10,7 @@ extern u8 g_ovl_dat_0630[];
 extern u8 g_ovl_dat_0648[];
 extern u8 g_ovl_dat_0660[];
 extern u8 g_ovl_dat_4748[];
-extern OvlObj g_ovl_obj;
+extern ColorTrack g_ovl_obj;
 extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_ctx[];
 extern void *g_ovl_ptr_4ab0;
@@ -75,17 +63,17 @@ int ovl_09318_0ab0(void)
     q = p + 0x140040;
     fn_ovl_3260(q, g_ovl_res, g_ovl_dat_0648);
     ctx->attachment = q;
-    g_ovl_obj.c0.b = 128;
-    g_ovl_obj.c0.g = 128;
-    g_ovl_obj.c0.r = 128;
-    g_ovl_obj.c0.a = 128;
-    g_ovl_obj.c1.r = 128;
-    g_ovl_obj.c1.g = 128;
-    g_ovl_obj.c1.b = 128;
-    g_ovl_obj.c1.a = 0;
+    g_ovl_obj.start[2] = 128;
+    g_ovl_obj.start[1] = 128;
+    g_ovl_obj.start[0] = 128;
+    g_ovl_obj.start[3] = 128;
+    g_ovl_obj.end[0] = 128;
+    g_ovl_obj.end[1] = 128;
+    g_ovl_obj.end[2] = 128;
+    g_ovl_obj.end[3] = 0;
     g_ovl_obj.delay = 22;
-    g_ovl_obj.b98 = 72;
-    g_ovl_obj.b99 = 0;
+    g_ovl_obj.blend = 72;
+    g_ovl_obj.fix = 0;
     fn_ovl_45c0(&g_ovl_obj, 16);
     fn_ovl_2ba0(-1, g_ovl_dat_4748, g_ovl_dat_0660);
     fn_ovl_3940(fn_ovl_3778(fn_ovl_0d18));

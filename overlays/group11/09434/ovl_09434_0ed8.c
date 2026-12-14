@@ -1,3 +1,4 @@
+#include "color_track.h"
 #include "common.h"
 
 typedef struct {
@@ -17,27 +18,10 @@ typedef struct {
 } SubObj9434;
 
 typedef struct {
-    u8 pad00[0x80];
-    u8 b80;
-    u8 b81;
-    u8 b82;
-    u8 b83;
-    u8 b84;
-    u8 b85;
-    u8 b86;
-    u8 b87;
-    int w88;
-    u8 pad8c[0xC];
-    u8 b98;
-    u8 b99;
-    u8 pad9a[0x6];
-} SubAD0;
-
-typedef struct {
     SubObj9434 objs[9];
     float posab0[4];
     float posac0[4];
-    SubAD0 subad0;
+    ColorTrack subad0;
     u8 subb70[0x40];
     u8 subbb0[0x40];
     u8 subbf0[0x60];
@@ -178,7 +162,7 @@ void ovl_09434_1360(void)
     int idx;
     void *tbl;
     SubObj9434 *obj;
-    SubAD0 *p;
+    ColorTrack *p;
 
     if (w->fca4 != 0) {
         idx = 0;
@@ -200,12 +184,12 @@ void ovl_09434_1360(void)
     obj->f110 = w->subc50;
 
     p = &w->subad0;
-    p->b80 = p->b81 = p->b82 = p->b83 = 0x80;
-    p->b86 = p->b85 = p->b84 = 0x80;
-    p->b87 = 0;
-    p->w88 = 0;
-    p->b98 = 0x48;
-    p->b99 = 0;
+    p->start[0] = p->start[1] = p->start[2] = p->start[3] = 0x80;
+    p->end[2] = p->end[1] = p->end[0] = 0x80;
+    p->end[3] = 0;
+    p->delay = 0;
+    p->blend = 0x48;
+    p->fix = 0;
     ovl_71d8(p, 20);
     ovl_23b0(-1, w->fca0);
     ovl_fade(w->subbb0, 30, 35, 0.5f, 1.0f);

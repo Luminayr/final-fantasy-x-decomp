@@ -1,50 +1,8 @@
+#include "p8_character_path.h"
+#include "color_track.h"
 #include "p8_effects.h"
 #include "p8_particle_setup.h"
 #include "vu0.h"
-
-typedef struct {
-    float x, y, z, w;
-} Vec4;
-
-typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x08];
-    Vec4 pos;
-    u8 padE0[0x08];
-    float fE8;
-    u8 padEC[0x18];
-    void *p104;
-    u8 pad108[0x08];
-    void *p110;
-    u8 pad114[0x1C];
-} OvlCtx;
-
-typedef struct {
-    u8 pad00[0x14];
-    s32 w14;
-    u8 pad18[0x90];
-    s32 wA8;
-    u8 padAC[0x04];
-    u16 hB0;
-    u8 padB2[0x0E];
-} Obj59F0;
-
-typedef struct {
-    u8 pad00[0x80];
-    u8 b80;
-    u8 b81;
-    u8 b82;
-    u8 b83;
-    u8 b84;
-    u8 b85;
-    u8 b86;
-    u8 b87;
-    s32 w88;
-    u8 pad8C[0x0C];
-    u8 b98;
-    u8 b99;
-} Obj5B70;
 
 typedef struct {
     u8 pad00[0x04];
@@ -66,17 +24,17 @@ extern u8 D_01B005B8[];
 extern u8 D_01B005E0[];
 extern u8 D_01B005F8[];
 extern void D_01B00A38(P8Task *);
-extern u8 D_01B04338[];
+extern void D_01B04338(P8PObj *);
 extern u8 D_01B059C8[];
-extern Obj59F0 D_01B059F0[];
-extern Obj5B70 D_01B05B70;
+extern P8CharacterPath D_01B059F0[];
+extern ColorTrack D_01B05B70;
 extern Obj5C10 D_01B05C10;
 extern P8SoundFollower D_01B05C40;
 extern s32 D_01B05CA0;
 extern s32 D_01B05CA4;
 extern s32 D_01B05CA8;
 extern P8PppMgr D_01B05CB0;
-extern OvlCtx D_01B05CF0[];
+extern P8PObj D_01B05CF0[];
 extern u8 *D_01B061B0;
 extern u8 *D_01B061B4;
 extern u8 D_01B0B9B0[];
@@ -88,8 +46,8 @@ extern void func_00297CE8(struct Chr *key);
 
 extern void *func_01B012C0(int);
 extern float func_01B01350(int);
-extern void func_01B01478(int, Vec4 *, int);
-extern void func_01B01650(int, Vec4 *);
+extern void func_01B01478(int, P8Point *, int);
+extern void func_01B01650(int, P8Point *);
 extern float func_01B017E8(int);
 extern int func_01B01DB8(int, int, int);
 extern int func_01B01E78(int);
@@ -101,18 +59,18 @@ extern void func_01B03728(void *, int, int);
 extern P8Task *func_01B03A38(P8TaskFn);
 extern void func_01B03C00(P8Task *);
 extern void func_01B03CC0(void *, void *, void *, int);
-extern void func_01B03D98(void *, void *, float, int, int, int, void *);
-extern int func_01B03E78(void *, void *);
-extern void func_01B04BD0(Vec4 *, Vec4 *, Vec4 *);
-extern void func_01B05120(void *, int, Vec4 *, int, float, float, float);
+extern void func_01B03D98(P8PppMgr *, P8PObj *, float, int, int, int, P8PObjFn);
+extern int func_01B03E78(P8PppMgr *, void *);
+extern void func_01B04BD0(P8Point *, P8Point *, P8Point *);
+extern void func_01B05120(P8CharacterPath *, int, P8Point *, int, float, float, float);
 extern void func_01B05448(void *, int);
 extern void func_01B055B8(void *, int);
 extern void func_01B05850(P8SoundFollower *, void *, void *, int);
 
 void ovl_09552_0f30(P8Task *a0);
-void ovl_09552_1078(OvlCtx *a0);
+void ovl_09552_1078(P8PObj *a0);
 
-static inline void copy_vec(Vec4 *dst, Vec4 *src)
+static inline void copy_vec(P8Point *dst, P8Point *src)
 {
     MMI_COPY_LQ_A3(dst, src);
     MMI_COPY_SQ_A3(dst);
@@ -123,10 +81,10 @@ int ovl_09552_0a58(void)
     u8 *p = D_01BADF00;
     u8 *res;
     P8PppMgr *mgr;
-    OvlCtx *ctx;
-    Vec4 v00;
-    Vec4 v10;
-    Vec4 v20;
+    P8PObj *ctx;
+    P8Point v00;
+    P8Point v10;
+    P8Point v20;
     P8Task *t;
     int delay;
 
@@ -146,10 +104,10 @@ int ovl_09552_0a58(void)
 
     ctx = &D_01B05CF0[3];
     func_01B03D98(mgr, ctx, 0.01f, 3, 53, 0, 0);
-    func_01B01478(-1, &ctx->pos, 0);
-    ctx->fC4 = v10.y;
-    ctx->pos.y -= 0.5f;
-    ctx->fE8 = -4.0f;
+    func_01B01478(-1, &ctx->trans.v, 0);
+    ctx->rot.v.y = v10.y;
+    ctx->trans.v.y -= 0.5f;
+    ctx->offset.v.z = -4.0f;
 
     func_01B01478(0, &v00, 3);
     v20.x = 0.0f;
@@ -159,45 +117,45 @@ int ovl_09552_0a58(void)
 
     func_01B05120(&D_01B059F0[0], -1, &v00, 27, 0.2f, 1.0f, 1.0f);
     D_01B05CA8 = 120;
-    D_01B059F0[0].w14 = 1;
-    D_01B059F0[0].wA8 = 56;
-    D_01B059F0[1].hB0 = 0;
+    D_01B059F0[0].mode = 1;
+    D_01B059F0[0].delay = 56;
+    D_01B059F0[1].flags = 0;
 
     if (func_01B01DB8(0, 1, 56) == 0) {
         u8 *buf;
         ctx = &D_01B05CF0[1];
         func_01B03D98(mgr, ctx, 0.015f, 1, 83, 0, D_01B04338);
-        func_01B01478(0, &ctx->pos, 3);
-        copy_vec(&ctx->pos, &v00);
-        ctx->fC4 = v10.y;
-        ctx->pos.y -= 0.5f;
-        ctx->fE8 = -35.0f;
+        func_01B01478(0, &ctx->trans.v, 3);
+        copy_vec(&ctx->trans.v, &v00);
+        ctx->rot.v.y = v10.y;
+        ctx->trans.v.y -= 0.5f;
+        ctx->offset.v.z = -35.0f;
         buf = p + 0x140000;
         func_01B03520(buf, res, D_01B005E0);
-        ctx->p110 = buf;
+        ctx->attachment = buf;
         delay = 83;
     } else {
         u8 *buf;
         ctx = &D_01B05CF0[0];
         func_01B03D98(mgr, ctx, 0.015f, 0, 80, 0, D_01B04338);
-        func_01B01478(0, &ctx->pos, 4);
+        func_01B01478(0, &ctx->trans.v, 4);
         delay = 80;
-        ctx->fC4 = v10.y;
-        ctx->p104 = (void *)ovl_09552_1078;
-        ctx->pos.x = v00.x;
-        ctx->pos.z = v00.z;
-        ctx->fE8 = -35.0f;
+        ctx->rot.v.y = v10.y;
+        ctx->on_tick = ovl_09552_1078;
+        ctx->trans.v.x = v00.x;
+        ctx->trans.v.z = v00.z;
+        ctx->offset.v.z = -35.0f;
         buf = p + 0x140000;
         func_01B03520(buf, res, D_01B005E0);
-        ctx->p110 = buf;
+        ctx->attachment = buf;
 
         ctx = &D_01B05CF0[2];
         func_01B03D98(mgr, ctx, 0.015f, 2, 83, 0, 0);
-        func_01B01478(-1, &ctx->pos, 3);
-        ctx->fC4 = v10.y;
-        copy_vec(&ctx->pos, &v00);
-        ctx->pos.y -= 0.5f;
-        ctx->fE8 = -32.0f;
+        func_01B01478(-1, &ctx->trans.v, 3);
+        ctx->rot.v.y = v10.y;
+        copy_vec(&ctx->trans.v, &v00);
+        ctx->trans.v.y -= 0.5f;
+        ctx->offset.v.z = -32.0f;
     }
 
     {
@@ -211,7 +169,7 @@ int ovl_09552_0a58(void)
             Obj5C10 *c = &D_01B05C10;
             /* DEBT(REG): Keep h in $6 to avoid an extra move. */
             register u16 h __asm__("$6") = *(volatile u16 *)&c->h2C;
-            Obj5B70 *b;
+            ColorTrack *b;
             float f2;
             float f1;
             /* DEBT(REG): Keep f0 in $f0 to avoid an extra move. */
@@ -220,7 +178,7 @@ int ovl_09552_0a58(void)
             /* DEBT(REG): Keep c72 in $7 to avoid an extra move. */
             register u8 c72 __asm__("$7");
             /* DEBT(REG): Keep a0b in $4 to avoid an extra move. */
-            register Obj5B70 *a0b __asm__("$4");
+            register ColorTrack *a0b __asm__("$4");
             int c20;
             /* DEBT(ORDER): Keep h live across this instruction boundary. */
             __asm__ volatile("" : "+r"(h));
@@ -244,23 +202,23 @@ int ovl_09552_0a58(void)
             __asm__ volatile("" : "+r"(c20));
             *(volatile float *)&c->f14 = f2;
             *(volatile u16 *)&c->h2C = h;
-            *(volatile u8 *)&b->b83 = c128;
-            *(volatile u8 *)&b->b98 = c72;
+            *(volatile u8 *)&b->start[3] = c128;
+            *(volatile u8 *)&b->blend = c72;
             *(volatile float *)&c->f04 = f2;
             *(volatile s32 *)&c->w0C = 0;
             *(volatile s32 *)&c->w18 = 0;
-            *(volatile s32 *)&b->w88 = delay;
-            *(volatile u8 *)&b->b82 = c128;
-            *(volatile u8 *)&b->b81 = c128;
-            b->b80 = c128;
-            b->b87 = 0;
+            *(volatile s32 *)&b->delay = delay;
+            *(volatile u8 *)&b->start[2] = c128;
+            *(volatile u8 *)&b->start[1] = c128;
+            b->start[0] = c128;
+            b->end[3] = 0;
             /* DEBT(ORDER): Preserve the order of writes to the effect state. */
-            *(volatile u8 *)&b->b86 = 0;
-            b->b85 = 0;
-            b->b84 = 0;
+            *(volatile u8 *)&b->end[2] = 0;
+            b->end[1] = 0;
+            b->end[0] = 0;
             /* DEBT(ORDER): Prevent the compiler from moving adjacent memory accesses across this point. */
             __asm__ volatile("");
-            b->b99 = 0;
+            b->fix = 0;
             func_01B05448(a0b, c20);
         }
 
@@ -281,14 +239,14 @@ int ovl_09552_0a58(void)
 
 void ovl_09552_0f30(P8Task *a0)
 {
-    Vec4 v00;
+    P8Point v00;
     int r;
 
     if (D_01B05CA8 > 0) {
         if (--D_01B05CA8 == 0) {
             func_01B01650(-1, &v00);
             func_01B05120(&D_01B059F0[1], -1, &v00, 19, 0.1f, 1.2f, 1.0f);
-            D_01B059F0[1].w14 = 1;
+            D_01B059F0[1].mode = 1;
         }
     }
     if (D_01B05CA4 > 0) {
@@ -297,17 +255,17 @@ void ovl_09552_0f30(P8Task *a0)
         }
     }
     r = func_01B02F18(D_01B059C8);
-    if (func_01B03E78(&D_01B05CB0, D_01B061B4) == 1 && r == 1 && D_01B05CA4 == 0 && (D_01B059F0[1].hB0 & 0x8000)) {
+    if (func_01B03E78(&D_01B05CB0, D_01B061B4) == 1 && r == 1 && D_01B05CA4 == 0 && (D_01B059F0[1].flags & 0x8000)) {
         func_01B031B8(D_01B059C8, 0);
         a0->arg.value = 3;
         a0->top->fn = D_01B00A38;
     }
 }
 
-void ovl_09552_1078(OvlCtx *a0)
+void ovl_09552_1078(P8PObj *a0)
 {
-    Vec4 v00;
+    P8Point v00;
     func_01B01478(0, &v00, 4);
-    a0->pos.y = v00.y;
-    a0->p104 = 0;
+    a0->trans.v.y = v00.y;
+    a0->on_tick = 0;
 }

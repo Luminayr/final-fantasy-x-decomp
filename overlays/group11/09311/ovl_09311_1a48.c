@@ -1,3 +1,4 @@
+#include "color_track.h"
 #include "p8_particle_setup.h"
 #include "ffx/op_timed.h"
 #include "vu0.h"
@@ -21,22 +22,6 @@ typedef struct {
     int w6C;
 } OvlWork65C0;
 
-typedef struct {
-    u8 pad00[0x80];
-    u8 b80;
-    u8 b81;
-    u8 b82;
-    u8 b83;
-    u8 b84;
-    u8 b85;
-    u8 b86;
-    u8 b87;
-    int w88;
-    u8 pad8C[0x0C];
-    u8 b98;
-    u8 b99;
-} OvlWork6630;
-
 extern u8 D_01B9D100[];
 extern u8 D_01B0BD20[];
 extern u8 D_01B00040[];
@@ -46,7 +31,7 @@ extern Work7F0 D_01B007F0;
 extern int D_01B06590;
 extern u8 D_01B06598[];
 extern OvlWork65C0 D_01B065C0;
-extern OvlWork6630 D_01B06630;
+extern ColorTrack D_01B06630;
 extern u8 D_01B066D0[];
 extern float D_01B06710;
 extern int D_01B06714;
@@ -133,21 +118,21 @@ int func_01B01A48(void)
         w->f64 = f64;
         w->w6C = w6c;
         w->f68 = -1.0f / 90.0f;
-        D_01B06630.b82 = 0xFF;
-        D_01B06630.b81 = 0xFF;
-        D_01B06630.b80 = 0xFF;
+        D_01B06630.start[2] = 0xFF;
+        D_01B06630.start[1] = 0xFF;
+        D_01B06630.start[0] = 0xFF;
         c80 = 0x80;
-        D_01B06630.b83 = c80;
-        D_01B06630.b87 = 0;
-        D_01B06630.b86 = 0;
-        D_01B06630.b85 = 0;
-        D_01B06630.b84 = 0;
+        D_01B06630.start[3] = c80;
+        D_01B06630.end[3] = 0;
+        D_01B06630.end[2] = 0;
+        D_01B06630.end[1] = 0;
+        D_01B06630.end[0] = 0;
         c48 = 0x48;
-        D_01B06630.b98 = c48;
+        D_01B06630.blend = c48;
         w->w60 = 0;
         cf0 = 0xF0;
-        D_01B06630.w88 = cf0;
-        D_01B06630.b99 = 0;
+        D_01B06630.delay = cf0;
+        D_01B06630.fix = 0;
     }
     func_01B06418(&D_01B06630, 0x40);
 

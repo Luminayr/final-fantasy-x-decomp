@@ -1,3 +1,4 @@
+#include "color_track.h"
 #include "p8_particle_setup.h"
 #include "animated_particle_slot.h"
 #include "p8_types.h"
@@ -29,23 +30,6 @@ typedef struct {
     u8 b126;
     u8 pad127[0x09];
 } OvlObj;
-
-typedef struct {
-    u8 pad00[0x80];
-    u8 b80;
-    u8 b81;
-    u8 b82;
-    u8 b83;
-    u8 b84;
-    u8 b85;
-    u8 b86;
-    u8 b87;
-    int w88;
-    u8 pad8C[0x0C];
-    u8 b98;
-    u8 b99;
-    u8 pad9A[0x06];
-} OvlFlash;
 
 typedef struct {
     float w00;
@@ -91,7 +75,7 @@ typedef struct {
 typedef struct {
     OvlObj objs[0x2E];
     OvlObj objs2[0x1C];
-    OvlFlash flashes[3];
+    ColorTrack flashes[3];
     OvlBlur blur0;
     OvlBlur blur1;
     OvlLight lights[10];
@@ -319,51 +303,51 @@ void ovl_09717_1e70(OvlObj *obj)
 void ovl_09717_1f20(void)
 {
     OvlWork *w;
-    OvlFlash *fl;
+    ColorTrack *fl;
 
     w = g_ovl_998c;
     w->objs[0].p104 = ovl_09717_1e70;
     w->objs[0].b126 = 2;
 
     fl = &w->flashes[0];
-    fl->b80 = fl->b81 = fl->b82 = 0xFF;
-    fl->b83 = 0;
-    fl->b84 = 0xFF;
-    fl->b85 = 0xFF;
-    fl->b86 = 0xFF;
-    fl->b87 = 0x80;
-    fl->w88 = 4;
-    fl->b98 = 0x48;
-    fl->b99 = 0;
+    fl->start[0] = fl->start[1] = fl->start[2] = 0xFF;
+    fl->start[3] = 0;
+    fl->end[0] = 0xFF;
+    fl->end[1] = 0xFF;
+    fl->end[2] = 0xFF;
+    fl->end[3] = 0x80;
+    fl->delay = 4;
+    fl->blend = 0x48;
+    fl->fix = 0;
     func_01B08938(fl, 6);
 
     fl = &w->flashes[1];
-    fl->b80 = fl->b81 = fl->b82 = 0xFF;
-    fl->b83 = 0x80;
-    fl->b84 = 0xFF;
-    fl->b85 = 0xFF;
-    fl->b86 = 0xFF;
-    fl->b87 = 0;
-    fl->w88 = 10;
-    fl->b98 = 0x48;
-    fl->b99 = 0;
+    fl->start[0] = fl->start[1] = fl->start[2] = 0xFF;
+    fl->start[3] = 0x80;
+    fl->end[0] = 0xFF;
+    fl->end[1] = 0xFF;
+    fl->end[2] = 0xFF;
+    fl->end[3] = 0;
+    fl->delay = 10;
+    fl->blend = 0x48;
+    fl->fix = 0;
     func_01B08938(fl, 15);
 }
 
 void ovl_09717_1ff8(void)
 {
-    OvlFlash *fl;
+    ColorTrack *fl;
 
     fl = &g_ovl_998c->flashes[2];
-    fl->b80 = fl->b81 = fl->b82 = 0x80;
-    fl->b83 = 0x80;
-    fl->b84 = 0x80;
-    fl->b85 = 0x80;
-    fl->b86 = 0x80;
-    fl->b87 = 0;
-    fl->w88 = 0;
-    fl->b98 = 0x48;
-    fl->b99 = 0;
+    fl->start[0] = fl->start[1] = fl->start[2] = 0x80;
+    fl->start[3] = 0x80;
+    fl->end[0] = 0x80;
+    fl->end[1] = 0x80;
+    fl->end[2] = 0x80;
+    fl->end[3] = 0;
+    fl->delay = 0;
+    fl->blend = 0x48;
+    fl->fix = 0;
     func_01B08938(fl, 45);
 }
 

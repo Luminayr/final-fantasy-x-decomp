@@ -1,22 +1,7 @@
+#include "color_track.h"
 #include "p8_effects.h"
 #include "p8_particle_setup.h"
 #include "vu0.h"
-
-typedef struct Ovl09293Fog {
-    u8 pad00[0x80];
-    u8 b80;
-    u8 b81;
-    u8 b82;
-    u8 b83;
-    u8 b84;
-    u8 b85;
-    u8 b86;
-    u8 b87;
-    int w88;
-    u8 pad8C[0x0C];
-    u8 b98;
-    u8 b99;
-} Ovl09293Fog;
 
 typedef struct Ovl09293Fade {
     u8 pad00[0x04];
@@ -43,7 +28,7 @@ extern u8 D_01B02140[];
 extern int D_01B074D0;
 extern u8 D_01B074D8[];
 extern P8PObj D_01B07760[];
-extern Ovl09293Fog D_01B08000;
+extern ColorTrack D_01B08000;
 extern Ovl09293Fade D_01B080A0[];
 extern P8SoundFollower D_01B08120;
 extern u8 *D_01B08180;
@@ -150,17 +135,17 @@ int func_01B01898(void)
     func_01B07360(&D_01B08120, D_01B0D520, D_01B00658, 1);
     D_01B08120.target = -1;
 
-    D_01B08000.b82 = 0x40;
-    D_01B08000.b81 = 0x40;
-    D_01B08000.b80 = 0x40;
-    D_01B08000.b83 = 0x80;
-    D_01B08000.b84 = 0x40;
-    D_01B08000.b85 = 0x40;
-    D_01B08000.b86 = 0x40;
-    D_01B08000.b87 = 0;
-    D_01B08000.w88 = 0;
-    D_01B08000.b98 = 0x48;
-    D_01B08000.b99 = 0;
+    D_01B08000.start[2] = 0x40;
+    D_01B08000.start[1] = 0x40;
+    D_01B08000.start[0] = 0x40;
+    D_01B08000.start[3] = 0x80;
+    D_01B08000.end[0] = 0x40;
+    D_01B08000.end[1] = 0x40;
+    D_01B08000.end[2] = 0x40;
+    D_01B08000.end[3] = 0;
+    D_01B08000.delay = 0;
+    D_01B08000.blend = 0x48;
+    D_01B08000.fix = 0;
     func_01B06F70(&D_01B08000, 0x18);
 
     func_01B07128(&D_01B080A0[0], 0x5A, 0, 1.0f, 0.45f);

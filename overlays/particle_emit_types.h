@@ -2,6 +2,7 @@
 #define FFX_PARTICLE_EMIT_TYPES_H
 
 #include "vu0.h"
+#include "color_track.h"
 
 typedef struct {
     float offset[4], angles[4], spin[4], position[4], velocity[4], acceleration[4];
@@ -18,15 +19,6 @@ typedef struct {
     u8 pad790[0x10];
     int countdown, phase;
 } Emitter;
-
-typedef struct {
-    u8 pad00[0x80], start[4], end[4];
-    int flags;
-    u8 pad8C[8];
-    int mode;
-    u8 opacity, step;
-    u8 pad9A[6];
-} ColorTrack;
 
 typedef struct {
     u8 pad00[0xF0], color[4], padF4[4];

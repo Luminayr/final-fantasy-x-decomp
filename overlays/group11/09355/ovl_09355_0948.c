@@ -1,34 +1,15 @@
+#include "p8_character_path.h"
+#include "color_track.h"
 #include "p8_effects.h"
 #include "p8_particle_setup.h"
-
-typedef struct {
-    u8 pad00[0x80];
-    u8 b80;
-    u8 b81;
-    u8 b82;
-    u8 b83;
-    u8 b84;
-    u8 b85;
-    u8 b86;
-    u8 b87;
-    s32 w88;
-    u8 pad8C[0x0C];
-    u8 b98;
-    u8 b99;
-} Obj54E0;
-
-typedef struct {
-    u8 pad00[0xB0];
-    u16 hB0;
-} Obj5420;
 
 extern u8 D_01B00040[];
 extern u8 D_01B004F0[];
 extern u8 D_01B00508[];
 extern void D_01B00928(P8Task *);
-extern u8 D_01B03F08[];
-extern Obj5420 D_01B05420;
-extern Obj54E0 D_01B054E0;
+extern void D_01B03F08(P8PObj *);
+extern P8CharacterPath D_01B05420;
+extern ColorTrack D_01B054E0;
 extern P8Fade D_01B05580[];
 extern s32 D_01B05600;
 extern P8PppMgr D_01B05608;
@@ -47,11 +28,11 @@ extern void func_01B030F0(void *, void *, void *);
 extern P8Task *func_01B03608(P8TaskFn);
 extern void func_01B037D0(P8Task *);
 extern void func_01B03890(void *, void *, void *, int);
-extern void func_01B03968(void *, void *, float, int, int, int, void *);
+extern void func_01B03968(P8PppMgr *, P8PObj *, float, int, int, int, P8PObjFn);
 extern int func_01B03A48(void *, void *);
 extern void func_01B04698(P8Vec *, P8Vec *, P8Vec *);
 extern void func_01B047A0(P8Vec *, P8Vec *, P8Vec *);
-extern void func_01B04CF0(void *, int, P8Vec *, int, float, float, float);
+extern void func_01B04CF0(P8CharacterPath *, int, P8Point *, int, float, float, float);
 extern void func_01B05018(void *, int);
 extern void func_01B051D0(P8Fade *, float, float, int, int);
 
@@ -97,23 +78,23 @@ int ovl_09355_0948(void)
     ctx->trans.v.x = v10.v.x;
     ctx->trans.v.z = v10.v.z;
 
-    func_01B04CF0(&D_01B05420, -1, &v10, 30, 0.5f, 1.2f, 0.99f);
+    func_01B04CF0(&D_01B05420, -1, &v10.v, 30, 0.5f, 1.2f, 0.99f);
     func_01B02A30(-1, &D_01B05420, D_01B00508);
 
-    D_01B054E0.b82 = 255;
-    D_01B054E0.b81 = 255;
-    D_01B054E0.b80 = 255;
-    D_01B054E0.b83 = 128;
-    D_01B054E0.b87 = 0;
-    D_01B054E0.b86 = 0;
-    D_01B054E0.b85 = 0;
-    D_01B054E0.b84 = 0;
-    D_01B054E0.w88 = 32;
-    D_01B054E0.b98 = 72;
-    D_01B054E0.b99 = 0;
+    D_01B054E0.start[2] = 255;
+    D_01B054E0.start[1] = 255;
+    D_01B054E0.start[0] = 255;
+    D_01B054E0.start[3] = 128;
+    D_01B054E0.end[3] = 0;
+    D_01B054E0.end[2] = 0;
+    D_01B054E0.end[1] = 0;
+    D_01B054E0.end[0] = 0;
+    D_01B054E0.delay = 32;
+    D_01B054E0.blend = 72;
+    D_01B054E0.fix = 0;
     func_01B05018(&D_01B054E0, 10);
 
-    D_01B05600 = D_01B054E0.w88;
+    D_01B05600 = D_01B054E0.delay;
     func_01B051D0(&D_01B05580[0], 1.0f, 0.5f, 30, 0);
     func_01B051D0(&D_01B05580[1], 0.5f, 1.0f, 16, 54);
     func_01B02E78(1);
@@ -128,7 +109,7 @@ void ovl_09355_0bf8(P8Task *a0)
             func_01B01D10(-1, 0);
         }
     }
-    if (func_01B03A48(&D_01B05608, D_01B05784) == 1 && (D_01B05420.hB0 & 0x8000)) {
+    if (func_01B03A48(&D_01B05608, D_01B05784) == 1 && (D_01B05420.flags & 0x8000)) {
         a0->arg.value = 3;
         a0->top->fn = D_01B00928;
     }

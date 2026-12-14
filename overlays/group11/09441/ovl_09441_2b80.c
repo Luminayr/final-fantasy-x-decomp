@@ -37,8 +37,8 @@ void func_01B02B80(void) {
     p->end[1] = 0xFF;
     p->end[2] = 0xFF;
     p->end[3] = 0;
-    p->flags = 0;
-    p->opacity = 0x48;
-    p->step = 0;
+    p->delay = 0;
+    p->blend = 0x48;
+    p->fix = 0;
     func_01B08C48(p, 0x1E);
 }

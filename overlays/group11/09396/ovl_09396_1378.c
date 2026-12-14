@@ -1,3 +1,4 @@
+#include "color_track.h"
 #include "p8_types.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09396 (0x01B01378..0x01B01798)
  * Load base: 0x01B00000, .text: 0x01B01378..0x01B01798 (1 function)
@@ -23,22 +24,6 @@ typedef struct RetCtx {
     u8 pad00[0x64];
     float f64;
 } RetCtx;
-
-typedef struct Sub9A0 {
-    u8 pad00[0x80];
-    u8 b80;
-    u8 b81;
-    u8 b82;
-    u8 b83;
-    u8 b84;
-    u8 b85;
-    u8 b86;
-    u8 b87;
-    int w88;
-    u8 pad8C[0x0C];
-    u8 b98;
-    u8 b99;
-} Sub9A0;
 
 typedef struct SubAC0 {
     u8 pad00[0xF0];
@@ -66,8 +51,8 @@ typedef struct Work09396 {
     OvlCtx ctx4;      /* 0x4C0 */
     OvlCtx ctx5;      /* 0x5F0 */
     u8 pad720[0x280];
-    Sub9A0 sub9A0;    /* 0x9A0 */
-    u8 padA3C[0x84];
+    ColorTrack sub9A0;    /* 0x9A0 */
+    u8 padA40[0x80];
     SubAC0 subAC0;    /* 0xAC0 */
     u8 padBE8[0x1C];
     int wC04;         /* 0xC04 */
@@ -111,7 +96,7 @@ void func_01B01378(void)
     float sc;
     float sc2;
     RetCtx *r;
-    Sub9A0 *s9;
+    ColorTrack *s9;
     SubAC0 *sa;
 
     func_002DA610(0, 0);
@@ -226,17 +211,17 @@ void func_01B01378(void)
     ctx->p104 = func_01B00FB0;
 
     s9 = &w->sub9A0;
-    s9->b82 = 0xFF;
-    s9->b81 = 0xFF;
-    s9->b80 = 0xFF;
-    s9->b83 = 0x80;
-    s9->b84 = 0xFF;
-    s9->b85 = 0xFF;
-    s9->b86 = 0xFF;
-    s9->b87 = 0;
-    s9->w88 = 0;
-    s9->b98 = 0x48;
-    s9->b99 = 0;
+    s9->start[2] = 0xFF;
+    s9->start[1] = 0xFF;
+    s9->start[0] = 0xFF;
+    s9->start[3] = 0x80;
+    s9->end[0] = 0xFF;
+    s9->end[1] = 0xFF;
+    s9->end[2] = 0xFF;
+    s9->end[3] = 0;
+    s9->delay = 0;
+    s9->blend = 0x48;
+    s9->fix = 0;
     func_01B07488(s9, 12);
 
     sa = &w->subAC0;

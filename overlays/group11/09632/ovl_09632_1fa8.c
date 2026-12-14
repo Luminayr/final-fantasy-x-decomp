@@ -1,3 +1,4 @@
+#include "color_track.h"
 #include "common.h"
 
 static inline void copy_vec(void *src, void *dst)
@@ -15,29 +16,12 @@ typedef struct {
 } Sub980;
 
 typedef struct {
-    u8 pad00[0x80];
-    u8 b80;
-    u8 b81;
-    u8 b82;
-    u8 b83;
-    u8 b84;
-    u8 b85;
-    u8 b86;
-    u8 b87;
-    int w88;
-    u8 pad8C[0xC];
-    u8 b98;
-    u8 b99;
-    u8 pad9A[2];
-} SubC20;
-
-typedef struct {
     u8 pad00[0x980];
     Sub980 sub980;
     u8 padA58[0x1B8];
     float vecC10[4];
-    SubC20 subC20;
-    u8 padCBC[0x14C];
+    ColorTrack subC20;
+    u8 padCC0[0x148];
     float fE08;
 } OvlState;
 
@@ -53,7 +37,7 @@ void func_01B01FA8(void)
     int arr[4];
     OvlState *s = D_01B096A0;
     Sub980 *sub = &s->sub980;
-    SubC20 *c20;
+    ColorTrack *c20;
 
     func_01B05330(D_01B09558, sub, 8, 0, 0, 0, 0.01f);
     copy_vec(s->vecC10, (u8 *)s + 0xA50);
@@ -63,17 +47,17 @@ void func_01B01FA8(void)
     sub->fD4 -= 30.0f;
 
     c20 = &s->subC20;
-    c20->b87 = 64;
-    c20->w88 = 130;
-    c20->b98 = 68;
-    c20->b83 = 0;
-    c20->b82 = 0;
-    c20->b81 = 0;
-    c20->b80 = 0;
-    c20->b84 = 0;
-    c20->b85 = 0;
-    c20->b86 = 0;
-    c20->b99 = 0;
+    c20->end[3] = 64;
+    c20->delay = 130;
+    c20->blend = 68;
+    c20->start[3] = 0;
+    c20->start[2] = 0;
+    c20->start[1] = 0;
+    c20->start[0] = 0;
+    c20->end[0] = 0;
+    c20->end[1] = 0;
+    c20->end[2] = 0;
+    c20->fix = 0;
     func_01B089E0(c20, 20);
 
     arr[0] = 0;

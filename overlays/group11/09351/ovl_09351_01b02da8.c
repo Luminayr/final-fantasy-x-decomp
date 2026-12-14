@@ -28,9 +28,9 @@ void func_01B02DA8(void)
     color->end[1] = 0xFF;
     color->end[2] = 0xFF;
     color->end[3] = 0;
-    color->flags = 0;
-    color->opacity = 0x48;
-    color->step = 0;
+    color->delay = 0;
+    color->blend = 0x48;
+    color->fix = 0;
     func_01B0C4E0(color, 0x18);
 
     timer = &scene->phaseTimer;

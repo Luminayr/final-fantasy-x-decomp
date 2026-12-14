@@ -1,3 +1,4 @@
+#include "color_track.h"
 #include "p8_types.h"
 #include "vu0.h"
 
@@ -29,24 +30,6 @@ typedef struct {
 } MgrA0E8;
 
 typedef struct {
-    u8 pad00[0x80];
-    u8 b80;
-    u8 b81;
-    u8 b82;
-    u8 b83;
-    u8 b84;
-    u8 b85;
-    u8 b86;
-    u8 b87;
-    s32 w88;
-    u8 pad8C[0x8];
-    s32 w94;
-    u8 b98;
-    u8 b99;
-    u8 pad9A[0x6];
-} ObjA;
-
-typedef struct {
     u8 pad00[0x17C0];
     u8 m17C0[0x30];
     float v17F0[4];
@@ -74,7 +57,7 @@ typedef struct {
     float v19F0[4];
     float v1A00[4];
     u8 pad1A10[0x60];
-    ObjA objA[2];
+    ColorTrack objA[2];
     u8 b1BB0[0x40];
     u8 pad1BF0[0x680];
     float f2270;
@@ -382,55 +365,55 @@ void ovl_09633_1a80(void)
 void ovl_09633_1c88(void)
 {
     Work9633 *w = D_01B0A270;
-    ObjA *a;
+    ColorTrack *a;
 
     func_01B09470(w->b1BB0, 1, 0, 1.0f, 1.2f);
     a = &w->objA[0];
-    a->b82 = 0xFF;
-    a->b81 = 0xFF;
-    a->b80 = 0xFF;
-    a->b83 = 0x80;
-    a->b87 = 0;
-    a->b86 = 0;
-    a->b85 = 0;
-    a->b84 = 0;
-    a->w88 = 0;
-    a->b98 = 0x48;
-    a->b99 = 0;
+    a->start[2] = 0xFF;
+    a->start[1] = 0xFF;
+    a->start[0] = 0xFF;
+    a->start[3] = 0x80;
+    a->end[3] = 0;
+    a->end[2] = 0;
+    a->end[1] = 0;
+    a->end[0] = 0;
+    a->delay = 0;
+    a->blend = 0x48;
+    a->fix = 0;
     func_01B092B8(a, 0x4B);
 }
 
 void ovl_09633_1d18(void)
 {
     Work9633 *w = D_01B0A270;
-    ObjA *a = &w->objA[0];
+    ColorTrack *a = &w->objA[0];
 
-    a->b86 = 0xFF;
-    a->b85 = 0xFF;
-    a->b84 = 0xFF;
-    a->b87 = 0x80;
-    a->b98 = 0x48;
-    a->b83 = 0;
-    a->b82 = 0;
-    a->b81 = 0;
-    a->b80 = 0;
-    a->w88 = 0;
-    a->b99 = 0;
+    a->end[2] = 0xFF;
+    a->end[1] = 0xFF;
+    a->end[0] = 0xFF;
+    a->end[3] = 0x80;
+    a->blend = 0x48;
+    a->start[3] = 0;
+    a->start[2] = 0;
+    a->start[1] = 0;
+    a->start[0] = 0;
+    a->delay = 0;
+    a->fix = 0;
     func_01B092B8(a, 0x14);
-    a->w94 = 1;
+    a->hold = 1;
 
     a = &w->objA[1];
-    *(volatile u8 *)&a->b80 = 0xFF;
-    *(volatile u8 *)&a->b83 = 0x80;
-    *(volatile u8 *)&a->b98 = 0x48;
-    *(volatile u8 *)&a->b82 = 0xFF;
-    *(volatile u8 *)&a->b81 = 0xFF;
-    a->b87 = 0;
-    a->b86 = 0;
-    a->b85 = 0;
-    a->b84 = 0;
-    a->b99 = 0;
-    a->w88 = 0x15;
+    *(volatile u8 *)&a->start[0] = 0xFF;
+    *(volatile u8 *)&a->start[3] = 0x80;
+    *(volatile u8 *)&a->blend = 0x48;
+    *(volatile u8 *)&a->start[2] = 0xFF;
+    *(volatile u8 *)&a->start[1] = 0xFF;
+    a->end[3] = 0;
+    a->end[2] = 0;
+    a->end[1] = 0;
+    a->end[0] = 0;
+    a->fix = 0;
+    a->delay = 0x15;
     func_01B092B8(a, 0x1E);
 }
 

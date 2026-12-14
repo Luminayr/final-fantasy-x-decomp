@@ -1,7 +1,9 @@
+#include "color_track.h"
 #include "common.h"
 #include "vu0.h"
 
 static inline void copy_vec_v1(void *dst, void *src) {
+    /* DEBT(REG): Keep the vector destination in v1. */
     register void *d __asm__("$3") = dst;
     MMI_COPY_LQ_A3(d, src);
     MMI_COPY_SQ_A3(d);
@@ -26,16 +28,6 @@ typedef struct {
     float fE0;
     u8 padE4[0x4C];
 } Ovl09206Obj;
-
-typedef struct {
-    u8 pad00[0x80];
-    u8 b80, b81, b82, b83;
-    u8 b84, b85, b86, b87;
-    s32 w88;
-    u8 pad8C[0x0C];
-    u8 b98;
-    u8 b99;
-} Ovl09206Eff;
 
 typedef struct {
     u8 pad00[0xF0];
@@ -69,8 +61,8 @@ typedef struct {
     float vec9E0[4];
     float vec9F0[4];
     u8 padA00[0x7850];
-    Ovl09206Eff eff8250;
-    u8 pad82EC[0x1D4];
+    ColorTrack eff8250;
+    u8 pad82F0[0x1D0];
     Ovl09206Wave wave84C0;
     u8 pad85E8[0x20];
     float f8608;
@@ -140,18 +132,18 @@ void ovl_09206_49a8(void) {
     fn_01b06650(2, 1);
 
     {
-        Ovl09206Eff *v0 = &s3->eff8250;
-        v0->b82 = 128;
-        v0->b81 = 128;
-        v0->b80 = 128;
-        v0->b83 = 128;
-        v0->b84 = 128;
-        v0->b85 = 128;
-        v0->b86 = 128;
-        v0->b98 = 72;
-        v0->b87 = 0;
-        v0->w88 = 0;
-        v0->b99 = 0;
+        ColorTrack *v0 = &s3->eff8250;
+        v0->start[2] = 128;
+        v0->start[1] = 128;
+        v0->start[0] = 128;
+        v0->start[3] = 128;
+        v0->end[0] = 128;
+        v0->end[1] = 128;
+        v0->end[2] = 128;
+        v0->blend = 72;
+        v0->end[3] = 0;
+        v0->delay = 0;
+        v0->fix = 0;
         fn_01b0b530(v0, 24);
     }
 

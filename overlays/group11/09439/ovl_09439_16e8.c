@@ -121,8 +121,8 @@ void func_01B018A0(void)
     func_01B041C8(attachment, D_01B0DF70, D_01B00540);
     p->attachment = attachment;
     color = &w->color;
-    color->flags = 8;
-    color->opacity = 0x48;
+    color->delay = 8;
+    color->blend = 0x48;
     color->start[3] = 0x80;
     color->start[2] = 0x80;
     color->start[1] = 0x80;
@@ -131,7 +131,7 @@ void func_01B018A0(void)
     color->end[1] = 0x80;
     color->end[2] = 0x80;
     color->end[3] = 0;
-    color->step = 0;
+    color->fix = 0;
     func_01B07A40(color, 0x14);
     if (D_01B081B4 == 0) {
         func_01B03B08(-1, D_01B08180, D_01B00610);

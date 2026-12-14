@@ -1,3 +1,4 @@
+#include "color_track.h"
 #include "animated_particle_slot.h"
 #include "vu0.h"
 
@@ -17,22 +18,6 @@ typedef struct Sub5F0 {
     float vD0[4];             /* 0xD0 */
 } Sub5F0;
 
-typedef struct Sub1490 {
-    u8 pad00[0x80];
-    u8 b80;
-    u8 b81;
-    u8 b82;
-    u8 b83;
-    u8 b84;
-    u8 b85;
-    u8 b86;
-    u8 b87;
-    s32 w88;
-    u8 pad8C[0x0C];
-    u8 b98;
-    u8 b99;
-} Sub1490;
-
 typedef struct Global6B70 {
     u8 pad00[0x5F0];
     Sub5F0 sub5F0;            /* 0x05F0 */
@@ -46,8 +31,8 @@ typedef struct Global6B70 {
     float vC90[4];            /* 0x0C90 */
     float vCA0[4];            /* 0x0CA0 */
     u8 padCB0[0x7E0];
-    Sub1490 sub1490;          /* 0x1490 */
-    u8 pad152A[0x2C4];
+    ColorTrack sub1490;          /* 0x1490 */
+    u8 pad1530[0x2C0];
     u8 sub17F0[0x310];        /* 0x17F0 */
     void *p1B00;              /* 0x1B00 */
     u8 pad1B04[0x04];
@@ -157,7 +142,7 @@ void ovl_09478_01b06d48(void)
 {
     Global6B70 *g = D_01B102F0;
     Sub5F0 *s2 = &g->sub5F0;
-    Sub1490 *v0;
+    ColorTrack *v0;
 
     func_01B0B690(D_01B101A8, s2, 5, 0, 0, 0, 0.006f);
     s2->fC4 = g->f1B08;
@@ -170,17 +155,17 @@ void ovl_09478_01b06d48(void)
     s2->fC4 = g->f1B08;
 
     v0 = &g->sub1490;
-    v0->b83 = 128;
-    v0->b82 = 128;
-    v0->b81 = 128;
-    v0->b80 = 128;
-    v0->b84 = 128;
-    v0->b85 = 128;
-    v0->b86 = 128;
-    v0->b87 = 0;
-    v0->w88 = 0;
-    v0->b98 = 72;
-    v0->b99 = 0;
+    v0->start[3] = 128;
+    v0->start[2] = 128;
+    v0->start[1] = 128;
+    v0->start[0] = 128;
+    v0->end[0] = 128;
+    v0->end[1] = 128;
+    v0->end[2] = 128;
+    v0->end[3] = 0;
+    v0->delay = 0;
+    v0->blend = 72;
+    v0->fix = 0;
     func_01B0F2A0(v0, 20);
     func_01B0F458(g->sub17F0, 30, 0, 0.7f, 0.5f);
 }

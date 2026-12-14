@@ -1,3 +1,4 @@
+#include "color_track.h"
 #include "p8_particle_setup.h"
 #include "vu0.h"
 
@@ -30,23 +31,6 @@ typedef struct {
     float pos[4];
     u8 padE0[0x50];
 } Sub130;
-
-typedef struct {
-    u8 pad00[0x80];
-    u8 b80;
-    u8 b81;
-    u8 b82;
-    u8 b83;
-    u8 b84;
-    u8 b85;
-    u8 b86;
-    u8 b87;
-    s32 w88;
-    u8 pad8C[0xC];
-    u8 b98;
-    u8 b99;
-    u8 pad9A[0x6];
-} ObjA;
 
 typedef struct {
     u8 pad00[0xF0];
@@ -102,7 +86,7 @@ typedef struct {
     float v1A60[4];
     float v1A70[3][4];
     float v1AA0[3][4];
-    ObjA objA[2];         /* 0x1AD0, 0x1B70 */
+    ColorTrack objA[2];         /* 0x1AD0, 0x1B70 */
     u8 b1C10[0x40];
     u8 b1C50[0xB0];
     ObjB objB[3];         /* 0x1D00, 0x1E40, 0x1F80 */
@@ -491,7 +475,7 @@ void ovl_09646_1c60(void)
     Work9646 *w = D_01B098A0;
     P8PppMgr *mgr = &D_01B09718;
     Sub130 *s;
-    ObjA *a;
+    ColorTrack *a;
     ObjB *b;
 
     func_01B056A8(mgr, &w->sub[5]);
@@ -506,17 +490,17 @@ void ovl_09646_1c60(void)
     s->pos[1] -= 12.0f;
 
     a = &w->objA[0];
-    a->w88 = 10;
-    a->b82 = 0x80;
-    a->b81 = 0x80;
-    a->b80 = 0x80;
-    a->b83 = 0x80;
-    a->b98 = 0x48;
-    a->b87 = 0;
-    a->b86 = 0;
-    a->b85 = 0;
-    a->b84 = 0;
-    a->b99 = 0;
+    a->delay = 10;
+    a->start[2] = 0x80;
+    a->start[1] = 0x80;
+    a->start[0] = 0x80;
+    a->start[3] = 0x80;
+    a->blend = 0x48;
+    a->end[3] = 0;
+    a->end[2] = 0;
+    a->end[1] = 0;
+    a->end[0] = 0;
+    a->fix = 0;
     func_01B088E8(a, 10);
 
     b = &w->objB[0];
@@ -539,7 +523,7 @@ void ovl_09646_1de8(void)
 {
     Work9646 *w = D_01B098A0;
     Sub130 *s = &w->sub[2];
-    ObjA *a;
+    ColorTrack *a;
     ObjB *b;
 
     func_01B05238(&D_01B09718, s, 2, 6, 0, 0, 0.012f);
@@ -548,17 +532,17 @@ void ovl_09646_1de8(void)
     s->pos[1] -= 10.0f;
 
     a = &w->objA[0];
-    a->w88 = 10;
-    a->b82 = 0x80;
-    a->b81 = 0x80;
-    a->b80 = 0x80;
-    a->b83 = 0x80;
-    a->b98 = 0x48;
-    a->b87 = 0;
-    a->b86 = 0;
-    a->b85 = 0;
-    a->b84 = 0;
-    a->b99 = 0;
+    a->delay = 10;
+    a->start[2] = 0x80;
+    a->start[1] = 0x80;
+    a->start[0] = 0x80;
+    a->start[3] = 0x80;
+    a->blend = 0x48;
+    a->end[3] = 0;
+    a->end[2] = 0;
+    a->end[1] = 0;
+    a->end[0] = 0;
+    a->fix = 0;
     func_01B088E8(a, 10);
 
     b = &w->objB[1];
@@ -582,7 +566,7 @@ void ovl_09646_1f68(void)
 {
     Work9646 *w = D_01B098A0;
     Sub130 *s = &w->sub[3];
-    ObjA *a;
+    ColorTrack *a;
     ObjB *b;
 
     func_01B05238(&D_01B09718, s, 3, 6, 0, 0, 0.008f);
@@ -591,17 +575,17 @@ void ovl_09646_1f68(void)
     s->pos[1] -= 6.0f;
 
     a = &w->objA[0];
-    a->w88 = 10;
-    a->b82 = 0x80;
-    a->b81 = 0x80;
-    a->b80 = 0x80;
-    a->b83 = 0x80;
-    a->b98 = 0x48;
-    a->b87 = 0;
-    a->b86 = 0;
-    a->b85 = 0;
-    a->b84 = 0;
-    a->b99 = 0;
+    a->delay = 10;
+    a->start[2] = 0x80;
+    a->start[1] = 0x80;
+    a->start[0] = 0x80;
+    a->start[3] = 0x80;
+    a->blend = 0x48;
+    a->end[3] = 0;
+    a->end[2] = 0;
+    a->end[1] = 0;
+    a->end[0] = 0;
+    a->fix = 0;
     func_01B088E8(a, 10);
 
     b = &w->objB[2];
@@ -626,7 +610,7 @@ void ovl_09646_20e8(void)
     float v00[4];
     float v10[4];
     Work9646 *w = D_01B098A0;
-    ObjA *a;
+    ColorTrack *a;
 
     func_01B05238(&D_01B09718, &w->sub[0], 0, 0, 0, 0, 0.01f);
     copy_vec(w->sub[0].pos, w->v1A60);
@@ -634,17 +618,17 @@ void ovl_09646_20e8(void)
     w->sub[0].pos[1] -= 0.5f;
 
     a = &w->objA[1];
-    a->b82 = 0xFF;
-    a->b81 = 0xFF;
-    a->b80 = 0xFF;
-    a->b83 = 0x80;
-    a->b87 = 0;
-    a->b86 = 0;
-    a->b85 = 0;
-    a->b84 = 0;
-    a->w88 = 0;
-    a->b98 = 0x48;
-    a->b99 = 0;
+    a->start[2] = 0xFF;
+    a->start[1] = 0xFF;
+    a->start[0] = 0xFF;
+    a->start[3] = 0x80;
+    a->end[3] = 0;
+    a->end[2] = 0;
+    a->end[1] = 0;
+    a->end[0] = 0;
+    a->delay = 0;
+    a->blend = 0x48;
+    a->fix = 0;
     func_01B088E8(a, 0x2D);
 
     v00[0] = 0.0f;

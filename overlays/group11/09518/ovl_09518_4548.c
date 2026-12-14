@@ -1,47 +1,34 @@
+#include "color_track.h"
 /* Shared 09518-family RGBA color lerp task update (300 B, 68 containers). */
 
-typedef unsigned char u8;
-typedef struct {
-    u8 r, g, b, a;
-} OvlRgba;
-typedef struct {
-    u8 pad[0x80];
-    OvlRgba c0;
-    OvlRgba c1;
-    int delay;
-    int cur;
-    int total;
-    int hold;
-    u8 b98;
-    u8 b99;
-} OvlObj;
-typedef struct { int pad[5]; OvlObj *arg; } OvlTask;
+#include "p8_types.h"
 
 extern void fn_ovl_3740(void);
 extern void *func_002B2F30(u8 *p, unsigned int col, u8 a2, u8 a3);
 
-void ovl_09518_4548(OvlTask *t)
+void ovl_09518_4548(P8Task *t)
 {
-    OvlObj *obj = t->arg;
+    ColorTrack *obj = t->arg.work;
     u8 c[4];
+    u32 packed;
 
     if (obj->delay > 0) {
         obj->delay--;
         return;
     }
-    if (obj->cur == 0) {
+    if (obj->remaining == 0) {
         if (obj->hold == 0) {
             fn_ovl_3740();
             return;
         }
         obj->hold--;
     } else {
-        obj->cur--;
+        obj->remaining--;
     }
-    c[0] = (obj->c0.r * obj->cur + obj->c1.r * (obj->total - obj->cur)) / obj->total;
-    c[1] = (obj->c0.g * obj->cur + obj->c1.g * (obj->total - obj->cur)) / obj->total;
-    c[2] = (obj->c0.b * obj->cur + obj->c1.b * (obj->total - obj->cur)) / obj->total;
-    c[3] = (obj->c0.a * obj->cur + obj->c1.a * (obj->total - obj->cur)) / obj->total;
-    /* DEBT(CAST): type-pun 4-byte RGBA array on stack as u32 arg for func_002B2F30. */
-    func_002B2F30((u8 *)obj, *(unsigned int *)c, obj->b98, obj->b99);
+    c[0] = (obj->start[0] * obj->remaining + obj->end[0] * (obj->duration - obj->remaining)) / obj->duration;
+    c[1] = (obj->start[1] * obj->remaining + obj->end[1] * (obj->duration - obj->remaining)) / obj->duration;
+    c[2] = (obj->start[2] * obj->remaining + obj->end[2] * (obj->duration - obj->remaining)) / obj->duration;
+    c[3] = (obj->start[3] * obj->remaining + obj->end[3] * (obj->duration - obj->remaining)) / obj->duration;
+    __builtin_memcpy(&packed, c, sizeof(packed));
+    func_002B2F30(obj->packet, packed, obj->blend, obj->fix);
 }

@@ -39,9 +39,9 @@ void func_01B03EA8(ParticleImpactModel *a0)
     v0->end[1] = 0x20;
     v0->end[2] = 0x20;
     v0->end[3] = 0;
-    v0->flags = 0;
-    v0->opacity = 0x48;
-    v0->step = 0;
+    v0->delay = 0;
+    v0->blend = 0x48;
+    v0->fix = 0;
     func_01B0C4E0(v0, 0x14);
 
     timer = &s3->impactTimer;

@@ -1,3 +1,4 @@
+#include "color_track.h"
 #include "p8_task_vector.h"
 #include "p8_types.h"
 
@@ -15,23 +16,6 @@ typedef struct Slot9397_D {
     int w120;
     u8 pad124[0xD1C];
 } Slot9397_D;
-
-typedef struct {
-    u8 pad00[0x80];
-    u8 b80;
-    u8 b81;
-    u8 b82;
-    u8 b83;
-    u8 b84;
-    u8 b85;
-    u8 b86;
-    u8 b87;
-    int w88;
-    u8 pad8C[0xC];
-    u8 b98;
-    u8 b99;
-    u8 pad9A[0x6];
-} SubE60_9397_D;
 
 typedef struct {
     u8 pad00[0x4];
@@ -80,7 +64,7 @@ typedef struct {
     int wE48;
     int wE4C;
     u_long128 qE50;
-    SubE60_9397_D subE60[4];
+    ColorTrack subE60[4];
     Sub10E0_9397_D sub10E0;
     u8 pad1110[0x40];
     Sub1150_9397_D sub1150;
@@ -124,24 +108,24 @@ void func_01B02D90(Slot9397_D *a0)
 void func_01B02DA8(void)
 {
     Obj9397_D *s0 = D_01B09E00;
-    SubE60_9397_D *v0;
+    ColorTrack *v0;
 
     func_01B05FF0(D_01B09D38, &s0->slot0, 0, 0, 500, func_01B02D90, 0.3f);
     P8CopyTaskVector(&s0->slot0.fD0, &s0->qE50);
     s0->slot0.fD4 -= 20.0f;
     s0->slot0.fC4 = s0->fE44;
     v0 = &s0->subE60[0];
-    v0->w88 = 0;
-    v0->b82 = 0xFF;
-    v0->b81 = 0xFF;
-    v0->b80 = 0xFF;
-    v0->b83 = 0x80;
-    v0->b87 = 0;
-    v0->b86 = 0;
-    v0->b85 = 0;
-    v0->b84 = 0;
-    v0->b98 = 0x48;
-    v0->b99 = 0;
+    v0->delay = 0;
+    v0->start[2] = 0xFF;
+    v0->start[1] = 0xFF;
+    v0->start[0] = 0xFF;
+    v0->start[3] = 0x80;
+    v0->end[3] = 0;
+    v0->end[2] = 0;
+    v0->end[1] = 0;
+    v0->end[0] = 0;
+    v0->blend = 0x48;
+    v0->fix = 0;
     func_01B08FF0(v0, 60);
 }
 

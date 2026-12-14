@@ -1,3 +1,4 @@
+#include "color_track.h"
 #include "animated_particle_slot.h"
 #include "vu0.h"
 
@@ -33,24 +34,6 @@ typedef struct {
     void *cb104;          /* 0x104 */
     u8 pad108[0x28];      /* total 0x130 */
 } Sub130;
-
-typedef struct {
-    u8 pad00[0x80];
-    u8 b80;
-    u8 b81;
-    u8 b82;
-    u8 b83;
-    u8 b84;
-    u8 b85;
-    u8 b86;
-    u8 b87;
-    s32 w88;
-    u8 pad8C[0x8];
-    s32 w94;
-    u8 b98;
-    u8 b99;
-    u8 pad9A[0x6];
-} ObjA;
 
 typedef struct {
     u8 pad00[0x210];
@@ -94,7 +77,7 @@ typedef struct {
     float v1A50[4];
     float v1A60[4];
     u8 pad1A70[0x60];
-    ObjA objA[2];         /* 0x1AD0, 0x1B70 */
+    ColorTrack objA[2];         /* 0x1AD0, 0x1B70 */
     u8 b1C10[0x40];
     u8 b1C50[0xB0];
     u8 pad1D00[0x3C0];
@@ -274,68 +257,68 @@ void func_01B02078(void)
 void func_01B020F8(void)
 {
     Work9555 *w = D_01B0ABE8;
-    ObjA *a = &w->objA[0];
+    ColorTrack *a = &w->objA[0];
 
-    a->b86 = 0xFF;
-    a->b85 = 0xFF;
-    a->b84 = 0xFF;
-    a->b87 = 0x80;
-    a->b98 = 0x48;
-    a->b83 = 0;
-    a->b82 = 0;
-    a->b81 = 0;
-    a->b80 = 0;
-    a->w88 = 0;
-    a->b99 = 0;
+    a->end[2] = 0xFF;
+    a->end[1] = 0xFF;
+    a->end[0] = 0xFF;
+    a->end[3] = 0x80;
+    a->blend = 0x48;
+    a->start[3] = 0;
+    a->start[2] = 0;
+    a->start[1] = 0;
+    a->start[0] = 0;
+    a->delay = 0;
+    a->fix = 0;
     func_01B09C30(a, 0x14);
-    a->w94 = 1;
+    a->hold = 1;
 
     a = &w->objA[1];
-    a->b82 = 0xFF;
-    a->b81 = 0xFF;
-    a->b80 = 0xFF;
-    a->b83 = 0x80;
-    a->b98 = 0x48;
-    a->b87 = 0;
-    a->b86 = 0;
-    a->b85 = 0;
-    a->b84 = 0;
-    a->b99 = 0;
-    a->w88 = 0x15;
+    a->start[2] = 0xFF;
+    a->start[1] = 0xFF;
+    a->start[0] = 0xFF;
+    a->start[3] = 0x80;
+    a->blend = 0x48;
+    a->end[3] = 0;
+    a->end[2] = 0;
+    a->end[1] = 0;
+    a->end[0] = 0;
+    a->fix = 0;
+    a->delay = 0x15;
     func_01B09C30(a, 0x3C);
 }
 
 void func_01B021C8(void)
 {
     Work9555 *w = D_01B0ABE8;
-    ObjA *a = &w->objA[0];
+    ColorTrack *a = &w->objA[0];
 
-    a->b86 = 0xFF;
-    a->b85 = 0xFF;
-    a->b84 = 0xFF;
-    a->b87 = 0x80;
-    a->b98 = 0x48;
-    a->b83 = 0;
-    a->b82 = 0;
-    a->b81 = 0;
-    a->b80 = 0;
-    a->w88 = 0;
-    a->b99 = 0;
+    a->end[2] = 0xFF;
+    a->end[1] = 0xFF;
+    a->end[0] = 0xFF;
+    a->end[3] = 0x80;
+    a->blend = 0x48;
+    a->start[3] = 0;
+    a->start[2] = 0;
+    a->start[1] = 0;
+    a->start[0] = 0;
+    a->delay = 0;
+    a->fix = 0;
     func_01B09C30(a, 0x14);
-    a->w94 = 1;
+    a->hold = 1;
 
     a = &w->objA[1];
-    a->b82 = 0xFF;
-    a->b81 = 0xFF;
-    a->b80 = 0xFF;
-    a->b83 = 0x80;
-    a->b98 = 0x48;
-    a->b87 = 0;
-    a->b86 = 0;
-    a->b85 = 0;
-    a->b84 = 0;
-    a->b99 = 0;
-    a->w88 = 0x15;
+    a->start[2] = 0xFF;
+    a->start[1] = 0xFF;
+    a->start[0] = 0xFF;
+    a->start[3] = 0x80;
+    a->blend = 0x48;
+    a->end[3] = 0;
+    a->end[2] = 0;
+    a->end[1] = 0;
+    a->end[0] = 0;
+    a->fix = 0;
+    a->delay = 0x15;
     func_01B09C30(a, 0x1E);
 }
 
