@@ -2,7 +2,7 @@
 
 The resident ELF (`SCES_504.90`) contains C code compiled with `ee-gcc 2.9-991111-01` alongside handwritten assembly routines (kernel stubs, VU0 macro-mode routines, R5900 MMI routines, and Sony SDK assembly).
 
-The rule is simple: **write C where `ee-gcc` produces the exact bytes from C, and keep assembly as `INCLUDE_ASM` where it cannot.** Never wrap assembly bodies inside C functions via `__asm__`.
+The rule is simple: **write C where `ee-gcc` produces the exact bytes from C, and keep assembly as `INCLUDE_ASM` where it cannot.** Never wrap assembly bodies inside C functions via `__asm__`; the only exceptions are the narrow, evidence-bound cases in §4–§6.
 
 ## 1. Function Classification
 
@@ -130,3 +130,29 @@ Rules:
 4. Translation units whose wrappers need the period assembler (it fills the `jr $ra` delay slot with the last asm
    instruction) get `-Btools/cc/ee-as-delay/` in `config/cflags.txt`; this is only kept when the whole TU still matches.
 5. `lq`/`sq` alone is not a reason for asm (see §3); functions that contain nothing else are C candidates.
+
+## 6. Hand-scheduled blocks inside compiled functions
+
+Some large game functions were evidently C with hand-scheduled inline-asm loops: the prologue, epilogue, calls, flag
+tests that pick a variant and packet assembly are plain `ee-gcc` output, while the VU0 transform loops inside show
+hand-scheduling no compiler emits. Representing such a function as `INCLUDE_HASM` hides real C; representing the loops
+as tier-1 macros is impossible. The original structure, C around asm blocks, is kept, but only under all of these
+conditions:
+
+1. **The C part is really compiled code.** Prologue, epilogue, every call, and the control flow between and around
+   the blocks are C, and that C reproduces the original bytes. A block may not contain a `jal`, the frame setup or
+   teardown, or the branches that choose which block runs. A function that is one block, or whose C part is only glue
+   around blocks, stays `INCLUDE_HASM` (or tier 2 for leaf library routines).
+2. **Each block is backed by evidence in its own bytes.** It covers one contiguous region of the original showing
+   hand-scheduling: VU pipeline-hazard `vnop`/`nop` padding, `.set noreorder` delay-slot use, trapping `add`/`dadd`
+   arithmetic, or fixed scratch registers carried through a loop. Instructions at a block's edges that C can produce
+   belong in C, not in the block.
+3. **One block, one operation.** Each block is a named macro (or `static inline`) for one loop or operation, with a
+   comment saying what it consumes and produces. Pointers and counters enter as operands; hard-wired registers are only
+   scratch registers listed as clobbers. Prefer one shared macro over per-function copies when the same loop recurs.
+4. **Marked.** The macro's comment starts with `INLINE_ASM:` and names the evidence from rule 2, so every such block can
+   be found with `git grep INLINE_ASM:`. Reviewers reject blocks without it.
+
+A function written this way counts as C. Deviations from the likely original around the blocks (register pins standing
+in for operand constraints, ordering barriers, padding locals) are still marked with the usual `DEBT(...)` comments; the
+blocks themselves are not debt.
