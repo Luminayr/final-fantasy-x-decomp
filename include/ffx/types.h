@@ -3539,6 +3539,12 @@ typedef struct SgTimer {
 } SgTimer;
 
 
+typedef struct MenuCommandEntry {
+    u8 group;  /* character or Sphere Grid category, 0xFF terminates the table */
+    u8 subgroup;
+    u16 id;
+} MenuCommandEntry;
+
 /* Entry of the tables handed out by MsGetExcelData (idx, table handle D_003173xx, pos out).
    DEBT(NAME)/DEBT(TYPE): merged from the w5 "W5Ent" (f69), the w6 "ResEntry" (u16 ofs at 0 == a[0].x, flags at 0x1C)
    and the w7 "OfsTbl" views, which all describe the entries of the tables behind MsGetRomPlyCommand..MsGetRomAbility (same

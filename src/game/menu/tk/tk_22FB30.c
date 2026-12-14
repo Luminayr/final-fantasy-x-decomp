@@ -20,7 +20,6 @@
 char *func_0014F1C0(int id);
 
 void func_00226770(int id, int x, int y, int f);
-int TkMenuGetCommandOffset(void *p, int flag, int a2, int a3);
 u16 func_00226AD0(u8 *text);
 void func_00226FC0(FlagRec *r);
 void func_00230700(Task *t);
@@ -429,16 +428,16 @@ void func_00230700(Task *t)
     int text;
     int w;
     int k = TkMenuGetCurrentPlayer();
-    u16 *e = (u16 *)MsMenuStatusNum(0, &text);
+    MenuCommandEntry *e = MsMenuStatusNum(0, &text);
 
-    e += TkMenuGetCommandOffset(e, 5, k, 0x48) * 2;
+    e += TkMenuGetCommandOffset(e, 5, k, 0x48);
     func_002492F0();
     func_002492F0();
     func_00225A38();
     V5_func_00225920_void();
     if (t->data.learn.active != 0) {
         func_00226FC0(&D_00693C18);
-        text = TkMn2GetCommandName(e[1]);
+        text = TkMn2GetCommandName(e->id);
         w = func_00226AD0((u8 *)text);
         func_00226350(D_00693C18.rect[0] + (D_00693C18.rect[2] - w) / 2, D_00693C18.rect[1] + 4, text, 0);
     } else {

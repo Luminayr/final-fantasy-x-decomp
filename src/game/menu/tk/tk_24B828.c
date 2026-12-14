@@ -678,7 +678,7 @@ int func_0024CD68(void) {
 
 int func_0024CD78(int p)
 {
-    ScriptRec *rec;
+    MenuCommandEntry *rec;
     SysEntry *e;
     OfsTbl *t;
     s32 buf;
@@ -687,7 +687,7 @@ int func_0024CD78(int p)
     int i;
     u16 id;
 
-    rec = (ScriptRec *)MsMenuStatusNum(0, 0); /* DEBT(CAST): declared as OfsTbl * */
+    rec = MsMenuStatusNum(0, 0);
     D_0069BE72 = -1;
     lim = TkMenuGetMP(p);
     e = SYS_TBL;
@@ -698,9 +698,9 @@ int func_0024CD78(int p)
         e++;
     }
     e = SYS_TBL;
-    while (rec->op != 0xFF) {
-        if (rec->flag == 0) {
-            switch (rec->op) {
+    while (rec->group != 0xFF) {
+        if (rec->subgroup == 0) {
+            switch (rec->group) {
             case 0x40:
             case 0x41:
             case 0x44:

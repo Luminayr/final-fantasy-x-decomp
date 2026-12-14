@@ -422,11 +422,7 @@ void TkMenuExchangePlayerPos(int first, int unused_a1)
 
 void func_00243088(int unused)
 {
-    typedef struct {
-        u16 a;
-        u16 b;
-    } CmdPair;
-    CmdPair *tbl = (CmdPair *)MsMenuStatusNum(0, 0);
+    MenuCommandEntry *tbl = MsMenuStatusNum(0, 0);
     int i;
     int max;
     int ofs;
@@ -443,7 +439,7 @@ void func_00243088(int unused)
     ofs = TkMenuGetCommandOffset(tbl, 5, 1, 0);
     D_0069BBEC = max;
     for (i = 0; i < max; i++) {
-        u16 id = *(u16 *)((ofs << 2) + (u32)&tbl[i] + 2);
+        u16 id = (tbl + i)[ofs].id;
 
         if (id == 0x64) {
             if (MsGetSavePlyJoin(0xF) != 0) {

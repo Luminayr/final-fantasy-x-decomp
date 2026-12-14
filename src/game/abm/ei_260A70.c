@@ -1523,30 +1523,20 @@ void func_00264400(void)
 #ifndef ATTR_REG_PREC_S3
 #define ATTR_REG_PREC_S3 __attribute__((register_precision(s3, 128)))
 #endif
-/* DEBT(CAST) */
-void ATTR_REG_PREC_S3 func_00264418(s32 arg0, s32 arg1) {
-    u8 sp[0x10];
-    OfsTbl *temp_2_2;
-    s32 temp_2;
-    s32 var_17;
-    s32 var_4;
-    u16 temp_5;
+void ATTR_REG_PREC_S3 func_00264418(int slot, int group)
+{
+    s32 pos;
+    int i;
+    int count = func_001DC0D8();
 
-    var_17 = 0;
-    temp_2 = func_001DC0D8();
-    if (temp_2 > 0) {
-        __asm__ volatile("" : "+r"(var_17));
-        var_4 = var_17;
-        do {
-            temp_2_2 = MsMenuStatusNum(var_4, 0);
-            if ((*(u8 *)((u8 *)(temp_2_2) + (0))) == arg1) {
-                MsGetRomPlyCommand((s32) temp_2_2->a[0].y, sp);
-                temp_5 = temp_2_2->a[0].y;
-                func_0025B050(arg0, temp_5, temp_5 - 0x3000);
-            }
-            var_17 += 1;
-            var_4 = var_17;
-        } while (var_17 < temp_2);
+    for (i = 0; i < count; i++) {
+        MenuCommandEntry *entry = MsMenuStatusNum(i, 0);
+        if (entry->group == group) {
+            u16 id;
+            MsGetRomPlyCommand(entry->id, &pos);
+            id = entry->id;
+            func_0025B050(slot, id, id - 0x3000);
+        }
     }
 }
 

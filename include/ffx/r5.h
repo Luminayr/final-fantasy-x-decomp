@@ -92,8 +92,6 @@ extern u32 D_00325880;
 extern s16 D_00693D6A;
 extern u8 D_00693F68;
 extern FlagRec **D_00693F70;
-/* 4-byte records ended by b0 == 0xFF */
-typedef struct R5Rec4 { u8 b0; u8 b1; u8 b2; u8 b3; } R5Rec4;
 
 typedef struct R5Rec1C { u8 pad00[4]; int w4; u8 pad08[0x14]; } R5Rec1C;
 extern R5Rec1C D_00325900[];

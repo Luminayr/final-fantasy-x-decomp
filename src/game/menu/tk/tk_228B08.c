@@ -847,15 +847,15 @@ void func_0022AE20(Task *o) {
     }
 }
 
-int TkMenuGetCommandMax(R5Rec4 *p, int flag, int a2, int a3)
+int TkMenuGetCommandMax(MenuCommandEntry *p, int flag, int a2, int a3)
 {
     int n = 0;
 
     if (flag == 0) {
         return 8;
     }
-    while (p->b0 != 0xFF) {
-        if (p->b0 == a2 && p->b1 == a3) {
+    while (p->group != 0xFF) {
+        if (p->group == a2 && p->subgroup == a3) {
             n++;
         }
         p++;
@@ -863,15 +863,15 @@ int TkMenuGetCommandMax(R5Rec4 *p, int flag, int a2, int a3)
     return n;
 }
 
-int TkMenuGetCommandOffset(R5Rec4 *p, int flag, int a2, int a3)
+int TkMenuGetCommandOffset(MenuCommandEntry *p, int flag, int a2, int a3)
 {
     int n = 0;
 
     if (flag == 0) {
         return 0;
     }
-    while (p->b0 != 0xFF) {
-        if (p->b0 == a2 && p->b1 == a3) {
+    while (p->group != 0xFF) {
+        if (p->group == a2 && p->subgroup == a3) {
             return n;
         }
         p++;
@@ -880,63 +880,62 @@ int TkMenuGetCommandOffset(R5Rec4 *p, int flag, int a2, int a3)
     return 0;
 }
 
-typedef struct { u8 b0; u8 b1; u16 h2; } TkCmdRec;
 extern int MsGetSaveCommandMenuPanel(int);
 
 void TkMenuFlushSummonCommand(int chr)
 {
     s32 dummy;
-    TkCmdRec *tbl;
+    MenuCommandEntry *tbl;
     int n;
     int off;
     u16 cmd;
     int i;
 
-    tbl = (TkCmdRec *)MsMenuStatusNum(0, &dummy);
+    tbl = MsMenuStatusNum(0, &dummy);
     func_002423F0();
 
-    n = TkMenuGetCommandMax((R5Rec4 *)tbl, 1, chr, 1);
-    off = TkMenuGetCommandOffset((R5Rec4 *)tbl, 1, chr, 1);
+    n = TkMenuGetCommandMax(tbl, 1, chr, 1);
+    off = TkMenuGetCommandOffset(tbl, 1, chr, 1);
     D_00693A98 = 0;
     for (i = 0; i < n; i++) {
-        cmd = (tbl + off)[i].h2;
+        cmd = (tbl + off)[i].id;
         if (MsGetSaveCommand(chr, cmd)) {
             D_00693A78[D_00693A98++] = cmd;
         }
     }
 
-    n = TkMenuGetCommandMax((R5Rec4 *)tbl, 1, chr, 3);
-    off = TkMenuGetCommandOffset((R5Rec4 *)tbl, 1, chr, 3);
+    n = TkMenuGetCommandMax(tbl, 1, chr, 3);
+    off = TkMenuGetCommandOffset(tbl, 1, chr, 3);
     for (i = 0; i < n; i++) {
-        cmd = (tbl + off)[i].h2;
+        cmd = (tbl + off)[i].id;
         if (MsGetSaveCommand(chr, cmd)) {
             D_00693A78[D_00693A98++] = cmd;
         }
     }
 
-    n = TkMenuGetCommandMax((R5Rec4 *)tbl, 1, chr, 4);
-    off = TkMenuGetCommandOffset((R5Rec4 *)tbl, 1, chr, 4);
+    n = TkMenuGetCommandMax(tbl, 1, chr, 4);
+    off = TkMenuGetCommandOffset(tbl, 1, chr, 4);
     for (i = 0; i < n; i++) {
-        if (MsGetSaveCommand(chr, (tbl + off)[i].h2)) {
-            D_00693A78[D_00693A98++] = (tbl + off)->h2;
+        if (MsGetSaveCommand(chr, (tbl + off)[i].id)) {
+            D_00693A78[D_00693A98++] = tbl[off].id;
             break;
         }
     }
 
-    n = TkMenuGetCommandMax((R5Rec4 *)tbl, 1, chr, 5);
-    off = TkMenuGetCommandOffset((R5Rec4 *)tbl, 1, chr, 5);
+    n = TkMenuGetCommandMax(tbl, 1, chr, 5);
+    off = TkMenuGetCommandOffset(tbl, 1, chr, 5);
     for (i = 0; i < n; i++) {
-        cmd = (tbl + off)[i].h2;
+        cmd = (tbl + off)[i].id;
         if (MsGetSaveCommand(chr, cmd)) {
             D_00693A78[D_00693A98++] = cmd;
         }
     }
 
-    n = TkMenuGetCommandMax((R5Rec4 *)tbl, 1, chr, 2);
-    off = TkMenuGetCommandOffset((R5Rec4 *)tbl, 1, chr, 2);
+    n = TkMenuGetCommandMax(tbl, 1, chr, 2);
+    off = TkMenuGetCommandOffset(tbl, 1, chr, 2);
     D_00693A9A = 0;
     for (i = 0; i < n; i++) {
-        cmd = (tbl + off)[i].h2;
+        cmd = (tbl + off)[i].id;
         if (MsGetSaveCommand(chr, cmd)) {
             D_00693A78[D_00693A98 + D_00693A9A] = cmd;
             D_00693A9A++;
@@ -949,15 +948,15 @@ int TkMenuGetDispCommand(int a0, int a1, int a2, int chr, int *out)
     s32 dummy;
     s32 dummy2;
     int count = 0;
-    TkCmdRec *tbl;
+    MenuCommandEntry *tbl;
     int n;
     int off;
     int ret;
     int i;
 
-    tbl = (TkCmdRec *)MsMenuStatusNum(0, &dummy);
-    n = TkMenuGetCommandMax((R5Rec4 *)tbl, a0, a1, a2);
-    off = TkMenuGetCommandOffset((R5Rec4 *)tbl, a0, a1, a2);
+    tbl = MsMenuStatusNum(0, &dummy);
+    n = TkMenuGetCommandMax(tbl, a0, a1, a2);
+    off = TkMenuGetCommandOffset(tbl, a0, a1, a2);
     ret = n;
     for (i = 0; i < ret; i++) {
         out[i] = 0;
@@ -968,7 +967,7 @@ int TkMenuGetDispCommand(int a0, int a1, int a2, int chr, int *out)
             u16 id;
             int arg;
 
-            id = (tbl + i)[off].h2;
+            id = (tbl + i)[off].id;
             arg = 0xF;
             if (id != c64) {
                 __asm__("");
@@ -1009,7 +1008,7 @@ int TkMenuGetDispCommand(int a0, int a1, int a2, int chr, int *out)
         }
         MsGetSavePlayerPtr(chr);
         for (i = 0; i < n; i++) {
-            u16 id = (tbl + i)[off].h2;
+            u16 id = (tbl + i)[off].id;
             if (MsGetSaveCommand(chr, id)) {
                 *out++ = id;
                 count++;
@@ -1025,7 +1024,7 @@ int TkMenuGetDispCommand(int a0, int a1, int a2, int chr, int *out)
     other_cmd:
         func_002423F0();
         for (i = 0; i < n; i++) {
-            u16 id = (tbl + i)[off].h2;
+            u16 id = (tbl + i)[off].id;
             if (MsGetSaveCommand(chr, id)) {
                 *out++ = id;
                 count++;

@@ -62,18 +62,12 @@ typedef struct GrowEntry {
     u8 pad7;
 } GrowEntry;
 
-typedef struct CmdPair {
-    u16 h0;
-    u16 h2;
-} CmdPair;
 
 extern u8 D_0036F1D8[];
 u16 *MsSaveItemTypeBuffer(s32 *count);
 u8 *MsSaveItemNumBuffer(s32 *count);
 int TkMenuSummonEnableMask(void);
 int func_00242940(void);
-int TkMenuGetCommandMax(void *tbl, int a, int b, int c);
-int TkMenuGetCommandOffset(void *tbl, int a, int b, int c);
 int MsGetSaveCommandMenuPanel(int id);
 int MsImportantGet(int id);
 
@@ -97,13 +91,13 @@ void func_002249E8(int mode, int arg1)
     SysEntry *p;
     SysEntry *end;
     u16 *p2;
-    CmdPair *statusTbl;
+    MenuCommandEntry *statusTbl;
     int chr;
     int flag;
 
     p = SYS_TBL;
     p2 = (u16 *)0x1D56F00;
-    statusTbl = (CmdPair *)MsMenuStatusNum(0, &buf30);
+    statusTbl = MsMenuStatusNum(0, &buf30);
     chr = TkMenuGetCurrentPlayer();
     for (i = 0; i < 512; i++, p++, p2++) {
         p->h0 = 0;
@@ -268,7 +262,7 @@ void func_002249E8(int mode, int arg1)
         max = TkMenuGetCommandMax(statusTbl, 5, chr, 0);
         ofs = TkMenuGetCommandOffset(statusTbl, 5, chr, 0);
         for (i = 0; i < max; i++, p++) {
-            u16 cmd = ((CmdPair *)((u8 *)statusTbl + ofs * 4))[i].h2;
+            u16 cmd = (statusTbl + ofs)[i].id;
 
             if (MsGetSaveCommand(chr, cmd) != 0) {
                 p->h0 = cmd;

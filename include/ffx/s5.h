@@ -34,8 +34,6 @@ void TOMenuCloseYesNoWindow(void);
 extern char D_00694000[];
 extern s16 D_003260C2;
 
-/* 4-byte script record walked by func_0024CD78 (DEBT(NAME): fields named by use) */
-typedef struct ScriptRec { u8 op; u8 flag; u16 id; } ScriptRec;
 extern s16 D_0069BE72;
 extern s32 D_00693FF8;
 int func_0020CDB8(void);

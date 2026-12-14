@@ -228,7 +228,7 @@ int MsGetRomBtlText(int a, int b)
     return MsMenuGetText(0, a, b);
 }
 
-OfsTbl *MsMenuStatusNum(int a, s32 *b)
+MenuCommandEntry *MsMenuStatusNum(int a, s32 *b)
 {
     return MsGetExcelData(a, D_00317378, b);
 }
