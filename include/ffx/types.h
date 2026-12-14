@@ -65,15 +65,25 @@ typedef struct ChrSlot ChrSlot;
 
 typedef struct ChrEnt ChrEnt;
 
-/* DEBT(NAME): state snapshots/reset fields used by func_001121C8. */
+/* Nine links per bone. Remapping adjusts the stored addresses before use.
+ * DEBT(NAME): snapshot field names inferred from func_001121C8. */
 typedef struct ChrUpdateLink {
     struct ChrUpdateLink *next;
-    u8 pad04[2];
-    s16 h06;
-    s32 value08, previous0C;
-    u8 pad10[4];
+    s8 b04;
+    s8 b05;
+    u16 h06;
+    s8 *value08;
+    s8 *previous0C;
+    s32 w10;
     s16 h14;
-    u16 flags16, previous18, saved1A;
+    s16 flags16;
+    s16 previous18;
+    s16 saved1A;
+    s16 h1C;
+    s16 h1E;
+    u8 pad20[4];
+    s8 b24;
+    u8 pad25[3];
 } ChrUpdateLink;
 
 
@@ -323,8 +333,8 @@ struct Chr {
     u8 pad74B;
     s32 w74C;
     u8 pad750[0x4];
-    s32 *p754; /* DEBT(TYPE): array of 0x28-byte records whose first word is a pointer (Ch_MotionRemappingFcurve) */
-    s32 w758; /* Offset before relocation; ChrUpdateLink pointer afterwards. */
+    ChrUpdateLink *p754;
+    ChrUpdateLink *p758;
     s16 h75C;
     u8 pad75E[0xA];
     s32 w768[20];

@@ -86,7 +86,7 @@ typedef struct {
     ChrBoneObj *p320;
     void *p324;
     u8 pad328[0x42C];
-    void *p754;
+    ChrUpdateLink *p754;
 } ChrSetupView;
 
 void func_001008D8(Chr *chr_in)
@@ -102,11 +102,11 @@ void func_001008D8(Chr *chr_in)
     func_0011CFB8(chr->p320, 1);
     CALL_func_002ED0E0_INT(chr->p320, hdr->h0A * sizeof(ChrBoneObj));
 
-    chr->p754 = user_malloc(hdr->h0A * 0x168, 6, D_00568F00, 0xE7);
+    chr->p754 = user_malloc(hdr->h0A * 9 * sizeof(ChrUpdateLink), 6, D_00568F00, 0xE7);
     func_002F0008(buf, D_00568F30, chr->w04);
     func_0011BB08(chr->p754, buf, -1);
     func_0011CFB8(chr->p754, 1);
-    CALL_func_002ED0E0_INT(chr->p754, hdr->h0A * 0x168);
+    func_002ED0E0((u8 *)chr->p754, hdr->h0A * 9 * sizeof(ChrUpdateLink));
 
     chr->p1C8 = user_malloc(hdr->h06 * sizeof(ChrPartObj), 6, D_00568F00, 0xED);
     func_002F0008(buf, D_00568F38, chr->w04);
@@ -1467,7 +1467,7 @@ s32 Ch_MemMove(void)
             }
         }
         {
-            int d = func_0011CDE8((u8 *)c + 0x754, &moved);
+            int d = func_0011CDE8(&c->p754, &moved);
             if (d != 0) {
                 Ch_MotionRemappingFcurve(c, d);
             }
