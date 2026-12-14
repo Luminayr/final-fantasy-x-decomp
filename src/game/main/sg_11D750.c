@@ -1,5 +1,4 @@
 /* tu_032 0x11d750-0x11e2c8: low; ~Sg (config/tu_map.tsv) */
-#define Sg_GsXYZF2L _hdr_Sg_GsXYZF2L
 #include "common.h"
 #include "ffx/q0.h"
 #include "ffx/r0.h"
@@ -7,7 +6,6 @@
 #include "ffx/u0.h"
 #include "ffx/w6.h"
 #include "ffx/v0.h"
-#undef Sg_GsXYZF2L
 
 #define GS_REG_XYOFFSET_2 0x19
 #define GS_REG_SCISSOR_2  0x41
@@ -328,7 +326,7 @@ void func_0011E180(int x, int y, int z)
     D_00580920 = i + 1;
 }
 
-void Sg_GsXYZF2L(s16 arg0, s16 arg1, s32 arg2) {
+void Sg_GsXYZF2L(int arg0, int arg1, s32 arg2) {
     D_00580928[D_00580920].cmd.q.v.x = arg0;
     D_00580928[D_00580920].cmd.q.v.y = arg1;
     D_00580928[D_00580920].cmd.q.v.z = 0;

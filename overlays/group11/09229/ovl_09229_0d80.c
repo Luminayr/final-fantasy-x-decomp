@@ -120,7 +120,7 @@ void func_002CD590(void *a, DrawReq *r);
 void *func_002CD590_p(void *a, DrawReq *r) __asm__("func_002CD590");
 int func_0029B830(int eff_id);
 void func_001AACA0(void *m);
-int func_001A9EE0(void *m);
+void func_001A9EE0(void *m);
 
 #define RAND01(r) \
     __asm__ volatile("addi $8, $0, -1\n\tqmtc2 $8, $vf2\n\t.word 0x4A00143F\n\t.word 0x4B02113C\n\t.word 0x4B01043C\n\t.word 0x4B020868\n\tqmfc2 $2, $vf1\n\tmtc1 $2, %0" \

@@ -168,6 +168,7 @@ int func_01B00A80(void)
     }
     func_001AACA0(D_006A3A70);
     func_001A9EE0(D_006A3970);
+    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after the call. */
     D_006A3BCC = D_01B98D10;
     if (func_0014AA50(4)) {
         float a[4];

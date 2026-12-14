@@ -96,7 +96,7 @@ int func_002985E0(void *h);
 int Ch_SetCalcNorm(void *h, int a1);
 void MsChrSEfoot(int chr, int a1);
 void func_001B7498(int chr, int a1);
-void MsSetChrMoveFlag(int chr, int a1);
+int MsSetChrMoveFlag(int chr, int a1);
 void op_et_bindeff(void *h);
 void func_00299218(void *h);
 int func_002994B8(void *h);

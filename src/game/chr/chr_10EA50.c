@@ -34,7 +34,7 @@ void func_0010EA90(u8 v)
     D_0057EB49 = v;
 }
 
-void func_0010EAA0(s8 a, s8 b, s8 c)
+void func_0010EAA0(int a, int b, int c)
 {
     D_0057EB46 = a;
     D_0057EB47 = b;
@@ -68,7 +68,7 @@ void func_0010EB00(float v)
     D_0057EB50 = v;
 }
 
-void func_0010EB10(s8 a, s8 b, s8 c, s8 d)
+void func_0010EB10(int a, int b, int c, int d)
 {
     D_0057EB54 = a;
     D_0057EB55 = b;

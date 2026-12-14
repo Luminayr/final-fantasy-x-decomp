@@ -1,3 +1,4 @@
+#include "particle_slot.h"
 #include "common.h"
 
 typedef struct HeapCfg {
@@ -47,7 +48,7 @@ extern HeapMgrV D_01B0BEB0;
 extern Oef2Res D_01B0C520;
 extern u8 D_01B0CBC0[];
 
-extern int _pppInitData(void *c, void *d);
+extern void _pppInitData(void *c, void *d);
 extern void *opu_init(int a, void *b, Oef2Res *c, void *d, int e, int f, int g);
 extern void op_oef2_set2(Oef2Res *a);
 extern void *op_oef2_a_get(Oef2Res *a, int b, int c);
@@ -70,21 +71,9 @@ void func_01B00E60(int a)
     func_01B00438(opu_init(1, op_oef2_a_get(h, 1, 0), h, end, 0x200, 0, a));
 }
 
-int func_01B00F18(V6HeapOwner *o)
+void func_01B00F18(V6HeapOwner *o)
 {
-    HeapCfg *c;
-    int i;
-
-    c = o->u.cfg;
-    D_01B0BEB0.w20 = c->w14;
-    D_01B0BEB0.tbl = c->tbl;
-    D_01B0BEB0.p28 = c->p1C;
-    D_006A3924 = &D_01B0BEB0;
-    i = func_01B00DE0(o->u.cfg);
-    if (i >= 0 && D_01B09BB0[i] == 0) {
-        D_01B09BB0[i] = o->u.cfg;
-        return _pppInitData(o->u.cfg, D_01B00210[i]);
-    }
+    INIT_PARTICLE_SLOT(o, D_01B0BEB0, func_01B00DE0, D_01B09BB0, D_01B00210);
 }
 
 void func_01B00FB0(void)

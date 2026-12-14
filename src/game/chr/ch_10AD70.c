@@ -4,15 +4,9 @@
 #define func_0010BE38 _hdr_func_0010BE38
 #define func_0010BFA0 _hdr_func_0010BFA0
 #define Sg_GsloadSetBase _hdr_Sg_GsloadSetBase
-#define func_0010EA60 _hdr_func_0010EA60
 #define func_0010EA70 _hdr_func_0010EA70
-#define func_0010EA80 _hdr_func_0010EA80
 #define func_0010EA90 _hdr_func_0010EA90
-#define func_0010EAA0 _hdr_func_0010EAA0
-#define func_0010EAC0 _hdr_func_0010EAC0
-#define func_0010EAD0 _hdr_func_0010EAD0
 #define func_0010EAE0 _hdr_func_0010EAE0
-#define func_0010EB10 _hdr_func_0010EB10
 #include "common.h"
 #include "ffx/q0.h"
 #include "ffx/r0.h"
@@ -23,15 +17,9 @@
 #undef func_0010BE38
 #undef func_0010BFA0
 #undef Sg_GsloadSetBase
-#undef func_0010EA60
 #undef func_0010EA70
-#undef func_0010EA80
 #undef func_0010EA90
-#undef func_0010EAA0
-#undef func_0010EAC0
-#undef func_0010EAD0
 #undef func_0010EAE0
-#undef func_0010EB10
 
 s32 Sg_GsloadSetBase(V0TexUpload *t);
 
@@ -911,13 +899,13 @@ extern float D_003037A0[4][4];
 extern float D_003037E0[4][4];
 extern float D_00303820[4][4];
 
-s32 func_0010EA60(s32);
+void func_0010EA60(s32);
 s32 func_0010EA70(s32);
-s32 func_0010EA80(s32);
+void func_0010EA80(s32);
 void func_0010EA90(u8);
-s32 func_0010EAA0(s32, s32, s32);
-s32 func_0010EAC0(s32);
-s32 func_0010EAD0(s32);
+void func_0010EAA0(s32, s32, s32);
+void func_0010EAC0(s32);
+void func_0010EAD0(s32);
 void func_0010EAE0(s8);
 void func_0010EAF0(float);
 void func_0010EB00(float);
@@ -967,13 +955,17 @@ void func_0010C278(Chr *chr)
     func_0010EA70(func_0010AEA0());
     if (mode == 2 || mode == 3) {
         func_0010EA80(1);
+        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0010EA80. */
         func_0010EAC0(((u8 *)chr->param)[0x65]);
+        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0010EAC0. */
         func_0010EAA0(D_0057EAEC, D_0057EAED, D_0057EAEE);
+        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0010EAA0. */
         func_0010EA90(D_0057EAEB);
     } else {
         func_0010EA80(0);
     }
     func_0010EAD0(D_003036A6);
+    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0010EAD0. */
     func_0010EAE0(D_003036A7 == 0);
     if (D_003036A5 == 0) {
         float f = chr->t370.cur;

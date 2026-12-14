@@ -157,7 +157,7 @@ void func_01B01258(char *base, u16 *offs);
 void func_01B01370(void);
 int func_01B01378(void *target);
 void func_01B013F8(int a);
-int func_01B014D0(V6HeapOwner *o);
+void func_01B014D0(V6HeapOwner *o);
 void func_01B009B8(OvlR6Obj *o)
 {
     Slot80 *s;

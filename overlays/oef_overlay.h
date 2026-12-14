@@ -61,7 +61,7 @@ void Ch_ClutDispose(void *chr);
 void Ch_ClutCreate(void *chr);
 void *func_0013B150(int chr_id);
 int func_0014AA50(int a0);
-int func_001A9EE0(void *m);
+void func_001A9EE0(void *m);
 void func_001AACA0(void *m);
 void *MsGetChrHandle(int chr_id);
 int MsGetChrMotionSignal(int eff_id);

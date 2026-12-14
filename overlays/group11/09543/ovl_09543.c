@@ -200,6 +200,7 @@ int func_01B00B98(void)
     }
     func_001AACA0(D_006A3A70);
     func_001A9EE0(D_006A3970);
+    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after the call. */
     D_006A3BCC = D_01B83A50;
     func_01B00688(&D_01B00CA0[0]);
     func_01B00688(&D_01B00CA0[1]);

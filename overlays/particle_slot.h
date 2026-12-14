@@ -1,0 +1,26 @@
+#ifndef OVL_PARTICLE_SLOT_H
+#define OVL_PARTICLE_SLOT_H
+
+/* The V6 controllers store configurations and resources in parallel tables.
+ * Each overlay has its own tables, lookup routine and active heap record. */
+#define PARTICLE_SLOT(table, offset) (*(void **)((char *)(table) + (offset)))
+#define INIT_PARTICLE_SLOT(owner, heap, lookup, configs, resources) { \
+    HeapCfg *cfg; \
+    /* DEBT(REG): keep the signed lookup in v1 across the offset calculation. */ \
+    register int slot __asm__("$3"); \
+    unsigned offset; \
+    cfg = (owner)->u.cfg; \
+    (heap).w20 = cfg->w14; \
+    (heap).tbl = cfg->tbl; \
+    (heap).p28 = cfg->p1C; \
+    D_006A3924 = &(heap); \
+    slot = lookup((owner)->u.cfg); \
+    offset = (unsigned)slot * sizeof(*(configs)); \
+    if (slot >= 0 && PARTICLE_SLOT(configs, offset) == 0) { \
+        PARTICLE_SLOT(configs, offset) = (owner)->u.cfg; \
+        _pppInitData((owner)->u.cfg, PARTICLE_SLOT(resources, offset)); \
+        __asm__ volatile(""); /* DEBT(ORDER): keep the shared epilogue after the call. */ \
+    } \
+}
+
+#endif

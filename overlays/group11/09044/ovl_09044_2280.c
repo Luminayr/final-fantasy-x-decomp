@@ -47,8 +47,7 @@ int yiDObjToOMD(int a, int b);
 int func_00173B90(void *buf, int size, void *aux, int flags, void *matrix, float *min, float *max, int debug);
 extern int func_00173CD8(void *mesh, float *min, float *max, int height, unsigned long frame, unsigned long scissor, float scale);
 void func_001AF2E8(float *v);
-/* DEBT(TYPE): original caller requires this return convention for register allocation. */
-int func_002967E8(void *thread, u16 *b);
+void func_002967E8(void *thread, u16 *b);
 void *op_malloc(void *heap, int size);
 void op_free(void *heap, void *p);
 void func_002B37A0(void);
@@ -134,6 +133,7 @@ s16 *func_01B02280(P2TexObj *th, s16 *pc)
         break;
     case 0x3000:
         func_002967E8(th, pc);
+        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after the call. */
         src = (s16 *)((u8 *)pc + pc[1]);
         pc += 2;
         th->t.h[0] = src[0];

@@ -1,3 +1,4 @@
+#include "particle_slot.h"
 #include "common.h"
 
 typedef struct HBlk {
@@ -117,7 +118,7 @@ void func_001A9EE0(void *a);
 void func_001AACA0(void *a);
 void _pppAllFreePObject(Slot80 *s);
 void _pppStartPart(Slot80 *s, int a, void *b, int c);
-int _pppInitData(void *c, void *d);
+void _pppInitData(void *c, void *d);
 struct HeapMgr;
 struct HeapCfg;
 void pppInitEnv(struct HeapMgr *m, struct HeapCfg *cfg, void *buf, int size);
@@ -157,20 +158,8 @@ void func_01B010C8(char *base, u16 *offs);
 void func_01B011E0(void);
 int func_01B011E8(void *target);
 void func_01B01268(int a);
-int func_01B01340(V6HeapOwner *o);
-int func_01B01340(V6HeapOwner *o)
+void func_01B01340(V6HeapOwner *o);
+void func_01B01340(V6HeapOwner *o)
 {
-    HeapCfg *c;
-    int i;
-
-    c = o->u.cfg;
-    D_01B0C880.w20 = c->w14;
-    D_01B0C880.tbl = c->tbl;
-    D_01B0C880.p28 = c->p1C;
-    D_006A3924 = &D_01B0C880;
-    i = func_01B011E8(o->u.cfg);
-    if (i >= 0 && D_01B0A580[i] == 0) {
-        D_01B0A580[i] = o->u.cfg;
-        return _pppInitData(o->u.cfg, D_01B005F8[i]);
-    }
+    INIT_PARTICLE_SLOT(o, D_01B0C880, func_01B011E8, D_01B0A580, D_01B005F8);
 }
