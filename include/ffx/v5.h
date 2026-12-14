@@ -1,6 +1,28 @@
 #ifndef FFX_V5_H
 #define FFX_V5_H
 
+typedef struct TkSprPart {
+    u8 u;
+    u8 v;
+    s8 dx;
+    s8 dy;
+    u16 tw;
+    u16 th;
+    u16 w;
+    u16 h;
+} TkSprPart;
+
+typedef struct TkSpr {
+    u32 count;
+    TkSprPart parts[1];
+} TkSpr;
+
+typedef struct TkSpriteTable {
+    u32 count;
+    u32 offsets[1]; /* byte offsets from the start of the table */
+} TkSpriteTable;
+
+
 void func_0022F720(int x, int y, int id);
 int TkMenuGetCurrentPlayer(void);
 int func_00249A08(void);
@@ -32,13 +54,12 @@ extern int D_0069BED4, D_0069BED8;
 extern char D_00573608[];
 Task *func_002500A0(int a);
 void TkMenuItemImportantRefresh(void);
-int func_00248680(void *a0, int a1, int a2, int a3, int t0);
 extern FlagRec D_00325AD0;
-extern int D_003264A0[];
-void func_002476C8(void *a, int b, int c, int d);
-void func_00247640(void *a, int b, int c, int d);
-void func_00247750(void *a, int b, int c, int d, int e);
-void *func_00247F48(u32 i, int *tbl);
+extern TkSpriteTable D_003264A0;
+void func_002476C8(TkSpr *a, int b, int c, int d);
+void func_00247640(TkSpr *a, int b, int c, int d);
+void func_00247750(TkSpr *a, int b, int c, int d, int e);
+TkSpr *func_00247F48(u32 i, TkSpriteTable *tbl);
 void func_00247408(int a, int b, int c);
 extern struct S6Pt D_00326DA0; /* s16 x, y (S6Pt, s6.h) */
 extern int D_00326D98, D_00326DA4;

@@ -3,6 +3,7 @@
 #define SndSepPlaySimple _hdr_SndSepPlaySimple
 #define TkMenuGetCurrentPlayer _hdr_TkMenuGetCurrentPlayer
 #include "common.h"
+#include "ffx/menu_packet.h"
 #include "ffx/menu_transition.h"
 #include "ffx/w7.h"
 #include "ffx/q6.h"
@@ -43,18 +44,12 @@ int TkMenuGetCommandHelp(int id) {
 
 void func_00249988(int a, int b, int c) {
     u8 *p = D_0069BCDC;
-    DmaTag *tag = (DmaTag *)p;
-    u32 n;
+    TkDmaTag *tag = (TkDmaTag *)p;
+
 
     D_0069BCDC = p + 0x10;
     D_0069BCDC = (u8 *)func_001FE170(p + 0x10, c, a, b);
-    n = ((u32)(D_0069BCDC - p) + 15) >> 4;
-    tag->b3 = 0x10;
-    tag->b2 = 0;
-    tag->qwc = n - 1;
-    tag->w4 = 0;
-    tag->w8 = 0;
-    tag->wC = 0x50000000 | (n - 1);
+    tkFinishPacket(tag, D_0069BCDC);
 }
 
 int func_00249A08(void) {
@@ -126,7 +121,7 @@ void TkMn2SetMainFrameRatioDiff(int a);
 int func_0024AE50(int i);
 int func_0024AE78(int i);
 int func_0024AE68(void);
-extern int func_00241FD0();
+extern int func_00241FD0(int v); /* DEBT(TYPE): the void setter needs v0 reserved after calls in this unit. */
 int func_00242818(void);
 void func_00242930(int a);
 void func_00242A90(void);
@@ -483,17 +478,13 @@ int func_00242040(void);
 int func_002424C8(void);
 void func_0024AD20(u32 val, int x, int y, int c1, int c2);
 int func_001BD360(void);
-void func_00207F50(int name, int x, int y);
 
 void func_0024A4A0(void)
 {
     char buf[16];
-    s32 x1;
-    s32 y1;
-    s32 x2;
-    s32 y2;
-    s32 x3;
-    s32 y3;
+    /* DEBT(TYPE): TOSeqGetPoint writes the low halfword, but the original
+     * caller loads the entire stack word, including its untouched upper half. */
+    union { s16 low; s32 word; } x1, y1, x2, y2, x3, y3;
     int base_x;
     int plate_w;
     int max_ply;
@@ -536,7 +527,7 @@ void func_0024A4A0(void)
                               py + D_0032422A + D_0032422E, 0);
             }
             {
-                register int cur __asm__("v0") = D_0069BCEC;
+                register int cur __asm__("v0") = D_0069BCEC; /* DEBT(REG): compare the player in v0 while v1 holds the global address. */
                 if (cur == ply) {
                     func_001FE7F8(0, dx + base_x + D_00324214, py + D_00324216);
                 }
@@ -556,22 +547,22 @@ void func_0024A4A0(void)
             }
         }
     }
-    TOSeqGetPoint(1, D_00573200, &x1, &y1);
-    func_001F63B8(func_002424C8(), x1, y1, 0x25);
+    TOSeqGetPoint(1, D_00573200, &x1.low, &y1.low);
+    func_001F63B8(func_002424C8(), x1.word, y1.word, 0x25);
     {
         u32 t = ((u32 (*)(void))func_002423B0)();
-        TOSeqGetPoint(1, D_00573210, &x2, &y2);
-        func_0024AD20(t, x2, y2, 0x25, (t & 1) ? 0x25 : 1);
+        TOSeqGetPoint(1, D_00573210, &x2.low, &y2.low);
+        func_0024AD20(t, x2.word, y2.word, 0x25, (t & 1) ? 0x25 : 1);
     }
-    TOSeqGetPoint(1, D_00573220, &x3, &y3);
-    TOSeqGetPoint(1, D_00573230, &x2, &y2);
-    TOMkpShapeXY(0xD5, x3, y3);
-    TOMkpShapeXY(0xD6, x3 + x2, y3 + y2);
+    TOSeqGetPoint(1, D_00573220, &x3.low, &y3.low);
+    TOSeqGetPoint(1, D_00573230, &x2.low, &y2.low);
+    TOMkpShapeXY(0xD5, x3.word, y3.word);
+    TOMkpShapeXY(0xD6, x3.word + x2.word, y3.word + y2.word);
     func_001FF1D8(0xD2, 0xD3, D_00324270, D_00324272, D_00324274, D_00324278, D_0032427C);
     func_001FF1D8(0xD8, 0xD9, D_00324280, D_00324282, D_00324284, D_00324288, D_0032428C);
     TOMkpShapeXY(0x27, D_00324280 + D_00324290, D_00324282 + D_00324292);
     {
-        int dic = (int)AtelGetSaveDicName(func_001487D0(), func_001BD360());
+        u8 *dic = AtelGetSaveDicName(func_001487D0(), func_001BD360());
         func_002454E0(dic);
         func_00207F50(dic, D_00324280 + D_00324294, D_00324282 + D_00324296);
     }
@@ -590,7 +581,6 @@ void func_0024AB60(void)
 
 void func_0024ABA8(void)
 {
-    extern int func_00241FD0(); /* DEBT(TYPE): defined void in c_241240.c, int return matches the original register use */
 
     TkMenuSetHelpMessage(TkMenuMainHelp(func_0024AE38(D_0069BCE8)));
     D_0069BD00[0] = -1;
@@ -902,7 +892,7 @@ void TkMenuAppearMainCmdWindow(int flag, int mode)
     t->close = 0;
     t->control.step = 0;
     for (i = 0; i < func_0024AE68(); i++) {
-        int w = func_002454E0(TkMenuMainMes(func_0024AE38(i)));
+        int w = func_002454E0((u8 *)TkMenuMainMes(func_0024AE38(i)));
         if (D_0069BCF0 < w) {
             D_0069BCF0 = w;
         }

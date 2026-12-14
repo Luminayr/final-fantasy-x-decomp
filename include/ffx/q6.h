@@ -158,8 +158,6 @@ void func_0023DC18();
 extern u8 D_0069BBA0[];
 extern int D_0069BBB8;
 
-/* DEBT(NAME): guess, 16-byte DMA packet header (qword count in h0, VIF word at 0xC) written in front of GS packets */
-typedef struct DmaTag { s16 qwc; u8 b2; u8 b3; int w4; int w8; int wC; } DmaTag;
 extern u8 *D_0069BCDC;
 u8 *func_001F85A8();
 u8 *func_001F91D8();

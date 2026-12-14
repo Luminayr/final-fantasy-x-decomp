@@ -1,17 +1,14 @@
 /* tu_229 0x207f50-0x208448: low; ~TOGetButtonIconWidth (config/tu_map.tsv) */
 #include "common.h"
-#define func_00207F70 _hdr_func_00207F70
 #include "ffx/q5.h"
-#undef func_00207F70
 #include "ffx/w6.h"
 #include "ffx/r4.h"
 #include "ffx/u3.h"
 
-void func_00207F70(u8 *str, int x, int y, u8 a3, u8 a4);
 
-void func_00207F50(int a, int b, int c)
+void func_00207F50(u8 *name, int x, int y)
 {
-    func_00207F70((u8 *)a, b, c, 0, 0x80);
+    func_00207F70(name, x, y, 0, 0x80);
 }
 
 void func_00207F60(int a, int b, int c, u8 d)
