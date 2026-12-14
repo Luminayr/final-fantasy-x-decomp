@@ -46,10 +46,10 @@ void func_0026B318(char *base, ScriptCtx *ctx) {
     w->h2 = w->h0 = 0;
 }
 
-void func_0026B338(ScriptWork *base, V6EvRefC *ev, T6_LtPt *pt)
+void func_0026B338(ScriptWork *base, EvPointSpawn *ev, T6_LtPt *pt)
 {
     T6_MemEnt *e;
-    T6_Mem *m;
+    ScriptWork *m;
     R6Vec3 *dst;
     Vec4 v;
 
@@ -69,28 +69,12 @@ void func_0026B338(ScriptWork *base, V6EvRefC *ev, T6_LtPt *pt)
         v.z = pt->z;
         v.w = 1.0f;
         func_002DCE08(&v, base->m10, &v);
-        dst = (R6Vec3 *)((char *)m + (ev->ofs + 0xA0));
+        dst = (R6Vec3 *)(m->data + ev->ofs);
         dst->x = v.x;
         dst->y = v.y;
         dst->z = v.z;
     }
 }
-
-typedef struct {
-    u16 h0;
-    u16 h2;
-} Wku16_26B;
-
-typedef struct {
-    s32 w0;
-    s16 grp;
-    u8 count;
-    u8 wait;
-    u8 mode;
-    u8 pad9[3];
-    s32 idx;
-    s32 ofs;
-} EvSpawn26B;
 
 static inline float rand_01(void) {
     float a;
@@ -106,9 +90,9 @@ static inline float rand_01(void) {
     return a;
 }
 
-void func_0026B430(ScriptWork *base, EvSpawn26B *ev, ScriptCtx *ctx)
+void func_0026B430(ScriptWork *base, EvPointSpawn *ev, ScriptCtx *ctx)
 {
-    Wku16_26B *w = SLOT_WORK(Wku16_26B, base, ctx, 0);
+    PointSpawnState *w = SLOT_WORK(PointSpawnState, base, ctx, 0);
     T6_LtGrp *grp;
     T6_LtPt *pts;
     T6_LtPt pt;
@@ -120,9 +104,9 @@ void func_0026B430(ScriptWork *base, EvSpawn26B *ev, ScriptCtx *ctx)
     if (ev->grp < 0) {
         return;
     }
-    if (w->h2 == 0) {
+    if (w->delay == 0) {
         grp = &D_006A3924->grp[ev->grp];
-        pts = *(T6_LtPt **)((char *)base + 0x90);
+        pts = base->pts;
         if (pts == 0) {
             pts = D_006A3924->res[grp->res].pts;
         }
@@ -130,24 +114,24 @@ void func_0026B430(ScriptWork *base, EvSpawn26B *ev, ScriptCtx *ctx)
         switch (ev->mode) {
         case 0:
             while (i-- != 0) {
-                if (w->h0 >= grp->n) {
-                    w->h0 = 0;
+                if (w->index >= grp->n) {
+                    w->index = 0;
                 }
-                pt = pts[grp->idx[w->h0++]];
-                func_0026B338(base, (V6EvRefC *)ev, &pt);
+                pt = pts[grp->idx[w->index++]];
+                func_0026B338(base, ev, &pt);
             }
             break;
         case 1:
             while (i-- != 0) {
                 register float r __asm__("$f1") = rand_01();
                 pt = pts[grp->idx[(int)(r * (float)grp->n)]];
-                func_0026B338(base, (V6EvRefC *)ev, &pt);
+                func_0026B338(base, ev, &pt);
             }
             break;
         }
-        w->h2 = ev->wait;
+        w->delay = ev->wait;
     }
-    w->h2--;
+    w->delay--;
 }
 
 void func_0026B648(void) {
@@ -162,38 +146,33 @@ void func_0026B658(char *base, ScriptCtx *ctx) {
     w->h2 = w->h0 = 0;
 }
 
-/* DEBT(CAST) */ /* DEBT(GOTO) */
-void func_0026B678(ScriptWork *arg0, void *arg1, void *arg2) {
-    T6_Mem *var_4;
-    T6_MemEnt *temp_5;
-    s32 temp_3;
-    void *temp_2;
+void func_0026B678(ScriptWork *base, EvPointSpawn *ev, const T6_LtPt *point)
+{
+    ScriptWork *child;
+    T6_MemEnt *entry;
+    R6Vec3 *dst;
 
-    temp_3 = (*(s32 *)((u8 *)(arg1) + (0xC)));
-    if (temp_3 != 0xFFFFFFFF) {
-        temp_5 = &ppvMng->p3C[temp_3];
-        __asm__ volatile("" : "+r"(temp_5));
-        if (temp_5 != 0) {
-            var_4 = func_00267320(ppvMng, temp_5);
-            if (var_4 != 0) {
-                var_4->user = arg0;
-                goto block_4;
-            }
+    if (ev->idx != 0xFFFFFFFF) {
+        entry = &ppvMng->p3C[ev->idx];
+        if (entry == 0) {
+            child = 0;
         } else {
-            var_4 = 0;
-block_4:
-            __asm__ volatile("" : : : "memory");
-            temp_2 = ((T6_Mem *)((u8 *)var_4 + (((*(s32 *)((u8 *)(arg1) + (0x10))) + 0xA0))));
-            (*(float *)((u8 *)(temp_2) + (0))) = (float) (*(s16 *)((u8 *)(arg2) + (0)));
-            (*(float *)((u8 *)(temp_2) + (4))) = (float) (*(s16 *)((u8 *)(arg2) + (2)));
-            (*(float *)((u8 *)(temp_2) + (8))) = (float) (*(s16 *)((u8 *)(arg2) + (4)));
+            child = func_00267320(ppvMng, entry);
+            if (child == 0) {
+                return;
+            }
+            child->user = base;
         }
+        dst = (R6Vec3 *)(child->data + ev->ofs);
+        dst->x = point->x;
+        dst->y = point->y;
+        dst->z = point->z;
     }
 }
 
-void func_0026B730(ScriptWork *base, EvSpawn26B *ev, ScriptCtx *ctx)
+void func_0026B730(ScriptWork *base, EvPointSpawn *ev, ScriptCtx *ctx)
 {
-    Wku16_26B *w = SLOT_WORK(Wku16_26B, base, ctx, 0);
+    PointSpawnState *w = SLOT_WORK(PointSpawnState, base, ctx, 0);
     T6_LtGrp *grp;
     T6_LtPt *pts;
     T6_LtPt pt;
@@ -205,9 +184,9 @@ void func_0026B730(ScriptWork *base, EvSpawn26B *ev, ScriptCtx *ctx)
     if (ev->grp < 0) {
         return;
     }
-    if (w->h2 == 0) {
+    if (w->delay == 0) {
         grp = &D_006A3924->grp[ev->grp];
-        pts = *(T6_LtPt **)((char *)base + 0x90);
+        pts = base->pts;
         if (pts == 0) {
             pts = D_006A3924->res[grp->res].pts;
         }
@@ -215,24 +194,24 @@ void func_0026B730(ScriptWork *base, EvSpawn26B *ev, ScriptCtx *ctx)
         switch (ev->mode) {
         case 0:
             while (i-- != 0) {
-                if (w->h0 >= grp->n) {
-                    w->h0 = 0;
+                if (w->index >= grp->n) {
+                    w->index = 0;
                 }
-                pt = pts[grp->idx[w->h0++]];
-                func_0026B678(base, (V6EvRefC *)ev, &pt);
+                pt = pts[grp->idx[w->index++]];
+                func_0026B678(base, ev, &pt);
             }
             break;
         case 1:
             while (i-- != 0) {
                 register float r __asm__("$f1") = rand_01();
                 pt = pts[grp->idx[(int)(r * (float)grp->n)]];
-                func_0026B678(base, (V6EvRefC *)ev, &pt);
+                func_0026B678(base, ev, &pt);
             }
             break;
         }
-        w->h2 = ev->wait;
+        w->delay = ev->wait;
     }
-    w->h2--;
+    w->delay--;
 }
 
 void func_0026B948(char *base, ScriptCtx *ctx) {
@@ -241,10 +220,10 @@ void func_0026B948(char *base, ScriptCtx *ctx) {
     w->h2 = w->h0 = 0;
 }
 
-void func_0026B968(ScriptWork *base, V6EvRefC *ev, u16 h)
+void func_0026B968(ScriptWork *base, EvPointSpawn *ev, u16 h)
 {
     T6_MemEnt *e;
-    T6_Mem *m;
+    ScriptWork *m;
 
     if (ev->idx != 0xFFFFFFFF) {
         e = &ppvMng->p3C[ev->idx];
@@ -257,13 +236,13 @@ void func_0026B968(ScriptWork *base, V6EvRefC *ev, u16 h)
             }
             m->user = base;
         }
-        *(u16 *)((char *)m + (ev->ofs + 0xA0)) = h; /* DEBT(CAST): work field of the other memory */
+        *(u16 *)(m->data + ev->ofs) = h; /* DEBT(CAST): work field of the other memory */
     }
 }
 
-void func_0026B9F8(ScriptWork *base, EvSpawn26B *ev, ScriptCtx *ctx)
+void func_0026B9F8(ScriptWork *base, EvPointSpawn *ev, ScriptCtx *ctx)
 {
-    Wku16_26B *w = SLOT_WORK(Wku16_26B, base, ctx, 0);
+    PointSpawnState *w = SLOT_WORK(PointSpawnState, base, ctx, 0);
     T6_LtGrp *grp;
     int i;
 
@@ -273,28 +252,28 @@ void func_0026B9F8(ScriptWork *base, EvSpawn26B *ev, ScriptCtx *ctx)
     if (ev->grp < 0) {
         return;
     }
-    if (w->h2 == 0) {
+    if (w->delay == 0) {
         grp = &D_006A3924->grp[ev->grp];
         i = ev->count;
         switch (ev->mode) {
         case 0:
             while (i-- != 0) {
-                if (w->h0 >= grp->n) {
-                    w->h0 = 0;
+                if (w->index >= grp->n) {
+                    w->index = 0;
                 }
-                func_0026B968(base, (V6EvRefC *)ev, w->h0++);
+                func_0026B968(base, ev, w->index++);
             }
             break;
         case 1:
             while (i-- != 0) {
                 u16 r = (int)(rand_01() * (float)grp->n);
-                func_0026B968(base, (V6EvRefC *)ev, r);
+                func_0026B968(base, ev, r);
             }
             break;
         }
-        w->h2 = ev->wait;
+        w->delay = ev->wait;
     }
-    w->h2--;
+    w->delay--;
 }
 
 /* Morph between two s16 point lists: out[i] = a[i] + (b[i] - a[i]) * t, one inline VU0 block per point. */

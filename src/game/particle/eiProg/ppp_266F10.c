@@ -163,7 +163,7 @@ typedef struct PppMgr {
     PppObj *list;
 } PppMgr;
 
-T6_Mem *func_00267320(T6_ColMgr *mgr, T6_MemEnt *e)
+ScriptWork *func_00267320(T6_ColMgr *mgr, T6_MemEnt *e)
 {
     PppMgr *m = (PppMgr *)mgr;
     PppCls *cls = (PppCls *)e;
@@ -210,7 +210,7 @@ T6_Mem *func_00267320(T6_ColMgr *mgr, T6_MemEnt *e)
 done:
     cls->refs++;
     func_00267270((T6_PrObj *)o);
-    return (T6_Mem *)o;
+    return (ScriptWork *)o;
 }
 
 void pppDeletePObject(T6_PrObj *o)

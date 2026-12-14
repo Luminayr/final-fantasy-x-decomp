@@ -1113,7 +1113,7 @@ void func_0028F650(ScriptWork *base, void *ev, ScriptCtx *ctx)
         w = SLOT_WORK(WkRing, base, ctx, 0);
         if (base->owner == 0) {
             p = w->v;
-            func_002DD0B0(&v, &base->f40);
+            func_002DD0B0(&v, &base->position);
             v.w = 1.0f;
             for (n = w->count; n > 0; n--) {
                 func_002DD0B0(p, &v);
@@ -1124,7 +1124,7 @@ void func_0028F650(ScriptWork *base, void *ev, ScriptCtx *ctx)
             w->cur = w->count;
         }
         w->cur--;
-        func_00282798(&w->v[w->cur], &base->f40);
+        func_00282798(&w->v[w->cur], &base->position);
     }
 }
 

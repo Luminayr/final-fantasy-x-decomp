@@ -53,7 +53,7 @@ void func_0026DB88(ScriptWork *base, Db88Key *k, ScriptCtx *ctx)
     float *w0 = SLOT_WORK(float, base, ctx, 0);
     Db88Flags *w1 = SLOT_WORK(Db88Flags, base, ctx, 1);
     T6_MemEnt *ent;
-    T6_Mem *mem;
+    ScriptWork *mem;
     float *dst;
 
     if (D_006A3BC4 != 0) {
@@ -73,7 +73,7 @@ void func_0026DB88(ScriptWork *base, Db88Key *k, ScriptCtx *ctx)
             }
             mem->user = base;
         }
-        dst = (float *)((char *)mem + (k->ofs + 0xA0));
+        dst = (float *)(mem->data + k->ofs);
         dst[0] = w0[0];
         dst[1] = w0[1];
         dst[2] = w0[2];
@@ -117,7 +117,7 @@ void func_0026DC88(ScriptWork *base, Dc88Key *k, ScriptCtx *ctx)
     Db88Flags *w1 = SLOT_WORK(Db88Flags, base, ctx, 1);
     float *w0;
     T6_MemEnt *ent;
-    T6_Mem *mem;
+    ScriptWork *mem;
     float *pos;
     float *vel;
     float ra, rc;
@@ -149,8 +149,8 @@ void func_0026DC88(ScriptWork *base, Dc88Key *k, ScriptCtx *ctx)
         VU0_RAND_UNIT(ra); /* the same variable takes both random numbers */
         rc = ra * 32768.0f;
         ang = rc + rc;
-        pos = (float *)((char *)mem + (k->pos + 0xA0));
-        vel = (float *)((char *)mem + (k->vel + 0xA0));
+        pos = (float *)(mem->data + k->pos);
+        vel = (float *)(mem->data + k->vel);
         x = DC88_SIN(ang) * h;
         z = h * DC88_COS(ang);
         pos[0] = w0[0] + x;

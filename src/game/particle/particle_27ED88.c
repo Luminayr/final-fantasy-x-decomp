@@ -166,16 +166,16 @@ void func_0027F178(int a) {
 
 #include "ffx/t6.h"
 
-int func_0027F180(char *base, void *ev, EvFrameCb cb, u16 *work, int a, int b, int c)
+int func_0027F180(ScriptWork *base, void *ev, EvFrameCb cb, u16 *work, int a, int b, int c)
 {
-    int out[4];
+    ScriptWork *out;
     T6_LtGrp *grp;
     T6_LtPt *pts;
     u8 rand_mode = b;
     u8 count = c;
     int idx;
 
-    pts = ((T6_LtWork *)base)->pts;
+    pts = base->pts;
     grp = &D_006A3924->grp[(s16)a];
     if (pts == 0) {
         pts = D_006A3924->res[grp->res].pts;
@@ -186,8 +186,8 @@ int func_0027F180(char *base, void *ev, EvFrameCb cb, u16 *work, int a, int b, i
         idx = *work;
     }
     while (count != 0) {
-        cb(base, ev, &pts[grp->idx[idx]], out);
-        if (out[0] == 0) {
+        cb(base, ev, &pts[grp->idx[idx]], &out);
+        if (out == 0) {
             return 0;
         }
         if (rand_mode != 0) {

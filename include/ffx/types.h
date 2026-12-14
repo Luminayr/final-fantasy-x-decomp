@@ -771,17 +771,21 @@ typedef struct ScriptCtx {
     u8 tag[0x14];
 } ScriptCtx;
 
-/* script memory block header; work areas follow at slot offsets */
+typedef struct T6_LtPt { s16 x; s16 y; s16 z; } T6_LtPt;
+
+/* Property slots start at offset 0xA0 from the script object. */
 typedef struct ScriptWork {
-    u8 pad0[0xC];
+    struct ScriptWork *next;
+    struct ScriptWork *user;    /* script that spawned this object */
+    struct T6_PrCls *cls;
     int owner;
     u8 m10[0x30];
-    float f40;
-    float f44;
-    float f48;
-    float f4C;
+    Vec4 position;              /* 0x40: translation of the local transform */
     float m50[4][4];
-    struct T6_LtPt *pts;
+    T6_LtPt *pts;               /* 0x90: optional point table override */
+    int w94;
+    u8 pad98[8];
+    char data[0];               /* variable-length work area */
 } ScriptWork;
 
 
@@ -3101,14 +3105,16 @@ typedef struct AttachMsg {
 typedef struct EvMsgA {
     u8 pad0[4];
     s16 h4;
-    u8 pad6[6];
+    u8 pad6[2];
+    float scale;
     u8 bC;
     u8 bD;
     u8 bE;
     u8 padF;
     u32 w10;
-    u8 pad14[4];
+    int positionOffset;
     u32 w18;
+    int directionOffset;
 } EvMsgA;
 
 typedef struct EvMsgB {
@@ -3119,15 +3125,18 @@ typedef struct EvMsgB {
     u8 b8;
     u8 pad9[3];
     u32 wC;
-    u8 pad10[4];
+    int positionOffset;
     u32 w14;
+    int orientationOffset;
 } EvMsgB;
 
 /* NAME guess: event message, third layout (used by 0x2859B8) */
 typedef struct EvMsgC {
-    u8 pad0[8];
+    u8 pad0[4];
+    u8 count;
+    u8 pad5[3];
     u32 w8;
-    u8 padC[4];
+    int positionOffset;
     u32 w10;
 } EvMsgC;
 

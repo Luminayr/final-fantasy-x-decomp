@@ -144,12 +144,10 @@ typedef struct T6_PObj { u8 pad0[8]; T6_PLife **life; int t; } T6_PObj;
 typedef struct T6_LtKey { u8 pad0[4]; float f4; u8 b8; u8 pad9[3]; float size; u32 id; } T6_LtKey;
 typedef struct T6_LtRot { s16 x; s16 y; s16 z; u16 s; } T6_LtRot;
 typedef struct T6_LtShape { u8 pad0[8]; int ofs; u8 padC[6]; s16 n; } T6_LtShape;
-typedef struct T6_LtPt { s16 x; s16 y; s16 z; } T6_LtPt;
 typedef struct T6_LtRes { u8 pad0[0x14]; T6_LtPt *pts; u8 pad18[4]; T6_LtShape *shape; } T6_LtRes;
 typedef struct T6_LtGrp { s16 res; s16 n; u16 *idx; } T6_LtGrp;
 typedef struct T6_LtHeap { u8 pad0[0x20]; T6_LtRes *res; u8 pad24[4]; T6_LtGrp *grp; } T6_LtHeap;
 typedef struct T6_LtKeyG { u8 pad0[4]; float f4; u8 b8; u8 pad9[3]; float size; s16 grp; } T6_LtKeyG;
-typedef struct T6_LtWork { u8 pad0[0x90]; T6_LtPt *pts; } T6_LtWork;
 void Sg_PLightDefine(int idx, float x, float y, float z, float w, int a, int b, int c, int d);
 
 /* ---- func_00279080 ---- */
@@ -242,26 +240,10 @@ typedef struct T6_ColMgr {
     int w78;
 } T6_ColMgr;
 extern T6_ColMgr *ppvMng;
-/* DEBT(NAME): script memory handed out by func_00267320; word 4 records the requester */
-typedef struct T6_Mem {
-    int w0;
-    ScriptWork *user;
-} T6_Mem;
-T6_Mem *func_00267320(T6_ColMgr *mgr, T6_MemEnt *e);
+ScriptWork *func_00267320(T6_ColMgr *mgr, T6_MemEnt *e);
 void func_00282798(void *dst, void *src);
 void func_002DCE08(void *out, void *m, void *in);
 void func_002DD068(void *dst, void *v, float s);
-/* DEBT(NAME): EvMsgA as seen by the frame callbacks (members beyond EvMsgA's named ones) */
-typedef struct T6_EvA {
-    u8 pad0[8];
-    float f8;
-    u8 padC[4];
-    int idx;
-    int ofs14;
-    u8 pad18[4];
-    int ofs1C;
-} T6_EvA;
-
 /* ---- func_002853C0 ---- */
 double func_002E76D0(double x); /* newlib libm atan (s_atan.c) */
 

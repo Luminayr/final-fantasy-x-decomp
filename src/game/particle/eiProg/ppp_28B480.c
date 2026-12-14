@@ -29,10 +29,10 @@ void pppKeLnsLpDraw(ScriptWork *base, void *p, ScriptCtx *ctx)
         func_002DCE08(v, hdr->m10, v);
         func_00282798(w->m90, v);
     }
-    w->f80 = hdr->f40;
-    w->f84 = hdr->f44;
-    w->f88 = hdr->f48;
-    req.pos = &hdr->f40;
+    w->f80 = hdr->position.x;
+    w->f84 = hdr->position.y;
+    w->f88 = hdr->position.z;
+    req.pos = &hdr->position;
     req.a = D_006A39B0;
     req.b = D_006A3A70;
     req.self = w;
@@ -800,7 +800,7 @@ void func_0028CDB0(ScriptWork *base, T6_MsgCDB0 *msg, ScriptCtx *ctx)
     u8 *flags = SLOT_WORK(u8, base, ctx, 2);
     T6_WkB10 *w;
     T6_MemEnt *e;
-    T6_Mem *m;
+    ScriptWork *m;
     char *dst;
     void *src;
 
@@ -828,7 +828,7 @@ void func_0028CDB0(ScriptWork *base, T6_MsgCDB0 *msg, ScriptCtx *ctx)
                 m->user = base;
             }
             src = SLOT_WORK(void, base, ctx, 0);
-            dst = (char *)m + (msg->ofs + 0xA0);
+            dst = m->data + msg->ofs;
             if (!(*flags & 1)) {
                 *flags |= 2;
                 func_00282798(dst, w);

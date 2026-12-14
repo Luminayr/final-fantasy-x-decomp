@@ -3016,7 +3016,7 @@ void func_00284138(T6TransformFrame *frame, KeTh4138Ev *ev, ScriptCtx *ctx)
         while (o != 0) {
             if (o->flags & 0x800) {
                 T6_MemEnt *e = &ppvMng->p3C[ev->memIdx];
-                T6_Mem *m;
+                ScriptWork *m;
                 if (e != 0) {
                     m = func_00267320(ppvMng, e);
                     if (m == 0) {
@@ -3026,7 +3026,7 @@ void func_00284138(T6TransformFrame *frame, KeTh4138Ev *ev, ScriptCtx *ctx)
                 } else {
                     m = 0;
                 }
-                func_00282798((u8 *)m + (ev->memOfs + 0xA0), o->v[o->tailIdx].pos);
+                func_00282798(m->data + ev->memOfs, o->v[o->tailIdx].pos);
             }
             o = o->next;
         }
@@ -3034,7 +3034,7 @@ void func_00284138(T6TransformFrame *frame, KeTh4138Ev *ev, ScriptCtx *ctx)
         while (o != 0) {
             if ((*(u64 *)&o->activeTail & 0x0840000000000000ULL) == 0x0800000000000000ULL) { /* DEBT(TYPE): 64-bit mask on activeTail..flags (bits 0x0840 of flags) */
                 T6_MemEnt *e = &ppvMng->p3C[ev->memIdx];
-                T6_Mem *m;
+                ScriptWork *m;
                 if (e != 0) {
                     m = func_00267320(ppvMng, e);
                     if (m == 0) {
@@ -3044,7 +3044,7 @@ void func_00284138(T6TransformFrame *frame, KeTh4138Ev *ev, ScriptCtx *ctx)
                 } else {
                     m = 0;
                 }
-                func_00282798((u8 *)m + (ev->memOfs + 0xA0), o->v[o->tailIdx].pos);
+                func_00282798(m->data + ev->memOfs, o->v[o->tailIdx].pos);
             }
             o = o->next;
         }
@@ -3156,7 +3156,7 @@ typedef struct Ke4638Ent {
 
 typedef struct Ke4638Tbl20 {
     u8 pad00[0x14];
-    void *p14;
+    T6_LtPt *p14;
     u8 pad18[0x8];
 } Ke4638Tbl20;
 
@@ -3221,7 +3221,7 @@ void func_00284638(u8 *base, Ke4638Ev *ev, ScriptCtx *ctx)
     for (; cnt > 0; cnt--) {
         T6_MemEnt *e = &ppvMng->p3C[ev->w0C];
         u16 vi = entB->p04[idx];
-        T6_Mem *m;
+        ScriptWork *m;
         void *dst1;
 
         if (e == 0) {
@@ -3235,9 +3235,9 @@ void func_00284638(u8 *base, Ke4638Ev *ev, ScriptCtx *ctx)
         }
         {
             s32 off = vi * 6;
-            void *dst0 = (u8 *)m + (ev->w10 + 0xA0);
+            void *dst0 = m->data + ev->w10;
             s16 *vp = (s16 *)(ptrB + off);
-            dst1 = (u8 *)m + (ev->w18 + 0xA0);
+            dst1 = m->data + ev->w18;
             v.x = vp[0];
             v.y = vp[1];
             v.z = vp[2];
@@ -3267,42 +3267,44 @@ void func_00284920(char *base, ScriptCtx *ctx) {
     w->h0 = 0;
 }
 
-void func_00284938(char *base, void *p, void *entry, int *out)
+static inline void spawnPointDirection(ScriptWork *base, EvMsgA *ev, const T6_LtPt *point, ScriptWork **out)
 {
-    T6_EvA *ev = p;
-    s16 *pos = entry;
-    T6_Mem **mp = (T6_Mem **)out; /* DEBT(CAST): EvFrameCb declares the out slot as int * */
-    T6_MemEnt *e = &ppvMng->p3C[ev->idx];
-    T6_Mem *m;
+    T6_MemEnt *e = &ppvMng->p3C[ev->w10];
+    ScriptWork *m;
     char *dir;
     char *at;
     Vec4 v;
 
     if (e == 0) {
-        *mp = 0;
+        *out = 0;
     } else {
         m = func_00267320(ppvMng, e);
-        *mp = m;
+        *out = m;
         if (m == 0) {
             return;
         }
-        m->user = (ScriptWork *)base;
+        m->user = base;
     }
-    v.x = pos[0];
-    v.y = pos[1];
-    v.z = pos[2];
+    v.x = point->x;
+    v.y = point->y;
+    v.z = point->z;
     v.w = 1.0f;
-    at = (char *)*mp + (ev->ofs14 + 0xA0);
-    dir = (char *)*mp + (ev->ofs1C + 0xA0);
-    func_002DCE08(&v, base + 0x10, &v);
+    at = (*out)->data + ev->positionOffset;
+    dir = (*out)->data + ev->directionOffset;
+    func_002DCE08(&v, base->m10, &v);
     func_00282798(at, &v);
-    func_002DD038(&v, &v, (Vec4 *)(base + 0x40)); /* DEBT(CAST): position inside the script memory header */
+    func_002DD038(&v, &v, &base->position);
     func_002DCEC8(&v, &v);
-    func_002DD068(&v, &v, ev->f8);
+    func_002DD068(&v, &v, ev->scale);
     func_00282798(dir, &v);
 }
 
-int func_00284A60(char *base, EvMsgA *ev, ScriptCtx *ctx) {
+void func_00284938(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork **out)
+{
+    spawnPointDirection(base, p, point, out);
+}
+
+int func_00284A60(ScriptWork *base, EvMsgA *ev, ScriptCtx *ctx) {
     if (D_006A3BC4 == 0) {
         if (ev->bD != 0xFF) {
             if (!((func_00282628() >> 8) & ev->bD)) {
@@ -3320,49 +3322,39 @@ void func_00284B20(char *base, ScriptCtx *ctx) {
     w->h0 = 0;
 }
 
-typedef struct KeEvB {
-    u8 pad0[0xC];
-    int idx;
-    int ofs10;
-    u8 pad14[4];
-    int ofs18;
-} KeEvB;
-
-void func_00284B38(char *base, void *p, void *entry, int *out)
+void func_00284B38(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork **out)
 {
-    KeEvB *ev = p;
-    s16 *pos = entry;
-    T6_Mem **mp = (T6_Mem **)out;
-    T6_MemEnt *e = &ppvMng->p3C[ev->idx];
-    T6_Mem *m;
+    EvMsgB *ev = p;
+    T6_MemEnt *e = &ppvMng->p3C[ev->wC];
+    ScriptWork *m;
     char *dir;
     char *at;
     Vec4 v;
 
     if (e == 0) {
-        *mp = 0;
+        *out = 0;
     } else {
         m = func_00267320(ppvMng, e);
-        *mp = m;
+        *out = m;
         if (m == 0) {
             return;
         }
-        m->user = (ScriptWork *)base;
+        m->user = base;
     }
-    v.x = pos[0];
-    v.y = pos[1];
-    v.z = pos[2];
+    v.x = point->x;
+    v.y = point->y;
+    v.z = point->z;
     v.w = 1.0f;
-    at = (char *)*mp + (ev->ofs10 + 0xA0);
-    dir = (char *)*mp + (ev->ofs18 + 0xA0);
-    func_002DCE08(&v, base + 0x10, &v);
+    at = (*out)->data + ev->positionOffset;
+    dir = (*out)->data + ev->orientationOffset;
+    func_002DCE08(&v, base->m10, &v);
     func_00282798(at, &v);
-    func_002DD038(&v, &v, (Vec4 *)(base + 0x40));
+    func_002DD038(&v, &v, &base->position);
     func_002DCEC8(&v, &v);
     func_00282798(dir, &v);
 }
 
-int func_00284C50(char *base, EvMsgB *ev, ScriptCtx *ctx) {
+int func_00284C50(ScriptWork *base, EvMsgB *ev, ScriptCtx *ctx) {
     if (D_006A3BC4 == 0) {
         if (ev->b7 != 0xFF) {
             if (!((func_00282628() >> 8) & ev->b7)) {
@@ -3378,56 +3370,6 @@ void func_00284D10(char *base, ScriptCtx *ctx) {
     Wkh0h2 *w = SLOT_WORK(Wkh0h2, base, ctx, 0);
 
     w->h0 = 0;
-}
-
-typedef struct KeEvC {
-    u8 pad0[8];
-    float f8;
-    u8 padC[4];
-    int idx;
-    int ofs14;
-    u8 pad18[4];
-    int ofs1C;
-    u8 pad20[4];
-    int ofs24;
-} KeEvC;
-
-void func_00284D28(char *base, void *p, void *entry, int *out)
-{
-    KeEvC *ev = p;
-    s16 *pos = entry;
-    T6_Mem **mp = (T6_Mem **)out;
-    T6_MemEnt *e = &ppvMng->p3C[ev->idx];
-    T6_Mem *m;
-    char *dir;
-    char *at;
-    char *norm;
-    Vec4 v;
-
-    if (e == 0) {
-        *mp = 0;
-    } else {
-        m = func_00267320(ppvMng, e);
-        *mp = m;
-        if (m == 0) {
-            return;
-        }
-        m->user = (ScriptWork *)base;
-    }
-    v.x = pos[0];
-    v.y = pos[1];
-    v.z = pos[2];
-    v.w = 1.0f;
-    at = (char *)*mp + (ev->ofs14 + 0xA0);
-    dir = (char *)*mp + (ev->ofs1C + 0xA0);
-    norm = (char *)*mp + (ev->ofs24 + 0xA0);
-    func_002DCE08(&v, base + 0x10, &v);
-    func_00282798(at, &v);
-    func_002DD038(&v, &v, (Vec4 *)(base + 0x40));
-    func_002DCEC8(&v, &v);
-    func_00282798(norm, &v);
-    func_002DD068(&v, &v, ev->f8);
-    func_00282798(dir, &v);
 }
 
 typedef struct Ke4E70Ev {
@@ -3447,14 +3389,50 @@ typedef struct Ke4E70Ev {
     s32 w24;
 } Ke4E70Ev;
 
-void func_00284E70(u8 *base, Ke4E70Ev *ev, ScriptCtx *ctx)
+void func_00284D28(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork **out)
+{
+    Ke4E70Ev *ev = p;
+    T6_MemEnt *e = &ppvMng->p3C[ev->w10];
+    ScriptWork *m;
+    char *dir;
+    char *at;
+    char *norm;
+    Vec4 v;
+
+    if (e == 0) {
+        *out = 0;
+    } else {
+        m = func_00267320(ppvMng, e);
+        *out = m;
+        if (m == 0) {
+            return;
+        }
+        m->user = base;
+    }
+    v.x = point->x;
+    v.y = point->y;
+    v.z = point->z;
+    v.w = 1.0f;
+    at = (*out)->data + ev->w14;
+    dir = (*out)->data + ev->w1C;
+    norm = (*out)->data + ev->w24;
+    func_002DCE08(&v, base->m10, &v);
+    func_00282798(at, &v);
+    func_002DD038(&v, &v, &base->position);
+    func_002DCEC8(&v, &v);
+    func_00282798(norm, &v);
+    func_002DD068(&v, &v, ev->f08);
+    func_00282798(dir, &v);
+}
+
+void func_00284E70(ScriptWork *base, Ke4E70Ev *ev, ScriptCtx *ctx)
 {
     Vec4 v;
     u16 *wk;
     u32 mode;
     Ke4638Res *res;
     Ke4638Ent *ent;
-    void *ptr;
+    T6_LtPt *ptr;
     s32 r;
     s32 idx;
     s32 cnt;
@@ -3465,7 +3443,7 @@ void func_00284E70(u8 *base, Ke4E70Ev *ev, ScriptCtx *ctx)
                 if (ev->w10 == 0xFFFFFFFFU || ev->w18 == 0xFFFFFFFFU || ev->w20 == 0xFFFFFFFFU) {
                     return;
                 }
-                if (func_0027F180((char *)base, ev, func_00284D28, &SLOT_WORK(Wkh0h2, base, ctx, 0)->h0, ev->h04, ev->b0E, ev->b0C) == 0) {
+                if (func_0027F180(base, ev, func_00284D28, &SLOT_WORK(Wkh0h2, base, ctx, 0)->h0, ev->h04, ev->b0E, ev->b0C) == 0) {
                     return;
                 }
             }
@@ -3486,7 +3464,7 @@ void func_00284E70(u8 *base, Ke4E70Ev *ev, ScriptCtx *ctx)
         res = (Ke4638Res *)D_006A3924;
         wk = SLOT_WORK(u16, base, ctx, 0);
         ent = &res->tbl28[ev->h04];
-        ptr = *(void **)(base + 0x90);
+        ptr = base->pts;
         if (ptr == 0) {
             ptr = res->tbl20[ent->h00].p14;
         }
@@ -3499,9 +3477,9 @@ void func_00284E70(u8 *base, Ke4E70Ev *ev, ScriptCtx *ctx)
         cnt = ev->b0C;
         for (; cnt > 0; cnt--) {
             T6_MemEnt *e = &ppvMng->p3C[ev->w10];
-            T6_Mem *m;
+            ScriptWork *m;
             u16 vi;
-            s16 *vp;
+            T6_LtPt *vp;
             void *at;
             void *dir;
             void *norm;
@@ -3513,20 +3491,20 @@ void func_00284E70(u8 *base, Ke4E70Ev *ev, ScriptCtx *ctx)
                 if (m == 0) {
                     return;
                 }
-                m->user = (ScriptWork *)base;
+                m->user = base;
             }
             vi = ent->p04[idx];
-            at = (u8 *)m + (ev->w14 + 0xA0);
-            dir = (u8 *)m + (ev->w1C + 0xA0);
-            norm = (u8 *)m + (ev->w24 + 0xA0);
-            vp = (s16 *)((u8 *)ptr + vi * 6);
-            v.x = vp[0];
-            v.y = vp[1];
-            v.z = vp[2];
+            at = m->data + ev->w14;
+            dir = m->data + ev->w1C;
+            norm = m->data + ev->w24;
+            vp = &ptr[vi];
+            v.x = vp->x;
+            v.y = vp->y;
+            v.z = vp->z;
             v.w = 1.0f;
-            func_002DCE08(&v, base + 0x10, &v);
+            func_002DCE08(&v, base->m10, &v);
             func_00282798(at, &v);
-            func_002DD038(&v, &v, (Vec4 *)(base + 0x40));
+            func_002DD038(&v, &v, &base->position);
             func_002DCEC8(&v, &v);
             func_00282798(norm, &v);
             func_002DD068(&v, &v, ev->f08);
@@ -3550,42 +3528,12 @@ void func_002851C0(char *base, ScriptCtx *ctx) {
     w->h0 = 0;
 }
 
-void func_002851D8(char *base, void *p, void *entry, int *out)
+void func_002851D8(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork **out)
 {
-    T6_EvA *ev = p;
-    s16 *pos = entry;
-    T6_Mem **mp = (T6_Mem **)out; /* DEBT(CAST): EvFrameCb declares the out slot as int * */
-    T6_MemEnt *e = &ppvMng->p3C[ev->idx];
-    T6_Mem *m;
-    char *dir;
-    char *at;
-    Vec4 v;
-
-    if (e == 0) {
-        *mp = 0;
-    } else {
-        m = func_00267320(ppvMng, e);
-        *mp = m;
-        if (m == 0) {
-            return;
-        }
-        m->user = (ScriptWork *)base;
-    }
-    v.x = pos[0];
-    v.y = pos[1];
-    v.z = pos[2];
-    v.w = 1.0f;
-    at = (char *)*mp + (ev->ofs14 + 0xA0);
-    dir = (char *)*mp + (ev->ofs1C + 0xA0);
-    func_002DCE08(&v, base + 0x10, &v);
-    func_00282798(at, &v);
-    func_002DD038(&v, &v, (Vec4 *)(base + 0x40)); /* DEBT(CAST): position inside the script memory header */
-    func_002DCEC8(&v, &v);
-    func_002DD068(&v, &v, ev->f8);
-    func_00282798(dir, &v);
+    spawnPointDirection(base, p, point, out);
 }
 
-void func_00285300(char *base, EvMsgA *ev, ScriptCtx *ctx) {
+void func_00285300(ScriptWork *base, EvMsgA *ev, ScriptCtx *ctx) {
     Wkh0b2 *w;
     int cnt;
 
@@ -3659,13 +3607,11 @@ double func_002EBF18(double a, double b);
 int func_002EC2A0(double a);
 
 /* DEBT(FAKE): This C reconstruction reproduces handwritten assembly for hand-allocated $at. */
-void func_00285540(char *base, void *p, void *entry, int *out)
+void func_00285540(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork **out)
 {
-    KeEvB *ev = p;
-    s16 *pos = entry;
-    T6_Mem **mp = (T6_Mem **)out;
-    T6_MemEnt *e = &ppvMng->p3C[ev->idx];
-    T6_Mem *m;
+    EvMsgB *ev = p;
+    T6_MemEnt *e = &ppvMng->p3C[ev->wC];
+    ScriptWork *m;
     int *rot;
     char *at;
     Vec4 v;
@@ -3674,23 +3620,23 @@ void func_00285540(char *base, void *p, void *entry, int *out)
     float vy;
 
     if (e == 0) {
-        *mp = 0;
+        *out = 0;
     } else {
         m = func_00267320(ppvMng, e);
-        *mp = m;
+        *out = m;
         if (m == 0) {
             return;
         }
-        m->user = (ScriptWork *)base;
+        m->user = base;
     }
-    v.x = pos[0];
-    v.y = pos[1];
-    v.z = pos[2];
+    v.x = point->x;
+    v.y = point->y;
+    v.z = point->z;
     v.w = 1.0f;
-    at = (char *)*mp + (ev->ofs10 + 0xA0);
+    at = (*out)->data + ev->positionOffset;
     func_00282798(at, &v);
     vy = v.y;
-    rot = (int *)((char *)*mp + (ev->ofs18 + 0xA0));
+    rot = (int *)((*out)->data + ev->orientationOffset);
     vx = v.x;
     v.y = vx;
     v.x = -vy;

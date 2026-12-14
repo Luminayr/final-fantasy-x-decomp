@@ -554,10 +554,10 @@ void func_00279BF0(char *base, ScriptCtx *ctx) {
     w->h2 = 0;
 }
 
-void func_00279C10(ScriptWork *base, V6EvRefC *ev, T6_LtPt *pt)
+void func_00279C10(ScriptWork *base, EvPointSpawn *ev, T6_LtPt *pt)
 {
     T6_MemEnt *e;
-    T6_Mem *m;
+    ScriptWork *m;
     R6Vec3 *dst;
     Vec4 v;
 
@@ -577,28 +577,12 @@ void func_00279C10(ScriptWork *base, V6EvRefC *ev, T6_LtPt *pt)
         v.z = pt->z;
         v.w = 1.0f;
         func_002DCE08(&v, base->m10, &v);
-        dst = (R6Vec3 *)((char *)m + (ev->ofs + 0xA0));
+        dst = (R6Vec3 *)(m->data + ev->ofs);
         dst->x = v.x - D_006A3930->x;
         dst->y = v.y - D_006A3930->y;
         dst->z = v.z - D_006A3930->z;
     }
 }
-
-typedef struct {
-    u16 h0;
-    u16 h2;
-} Wku16_278;
-
-typedef struct {
-    s32 w0;
-    s16 grp;
-    u8 count;
-    u8 wait;
-    u8 mode;
-    u8 pad9[3];
-    s32 idx;
-    s32 ofs;
-} EvSpawn278;
 
 static inline float rand_01(void) {
     float a;
@@ -614,9 +598,9 @@ static inline float rand_01(void) {
     return a;
 }
 
-void func_00279D28(ScriptWork *base, EvSpawn278 *ev, ScriptCtx *ctx)
+void func_00279D28(ScriptWork *base, EvPointSpawn *ev, ScriptCtx *ctx)
 {
-    Wku16_278 *w = SLOT_WORK(Wku16_278, base, ctx, 0);
+    PointSpawnState *w = SLOT_WORK(PointSpawnState, base, ctx, 0);
     T6_LtGrp *grp;
     T6_LtPt *pts;
     T6_LtPt pt;
@@ -628,9 +612,9 @@ void func_00279D28(ScriptWork *base, EvSpawn278 *ev, ScriptCtx *ctx)
     if (ev->grp < 0) {
         return;
     }
-    if (w->h2 == 0) {
+    if (w->delay == 0) {
         grp = &D_006A3924->grp[ev->grp];
-        pts = *(T6_LtPt **)((char *)base + 0x90);
+        pts = base->pts;
         if (pts == 0) {
             pts = D_006A3924->res[grp->res].pts;
         }
@@ -638,22 +622,22 @@ void func_00279D28(ScriptWork *base, EvSpawn278 *ev, ScriptCtx *ctx)
         switch (ev->mode) {
         case 0:
             while (i-- != 0) {
-                if (w->h0 >= grp->n) {
-                    w->h0 = 0;
+                if (w->index >= grp->n) {
+                    w->index = 0;
                 }
-                pt = pts[grp->idx[w->h0++]];
-                func_00279C10(base, (V6EvRefC *)ev, &pt);
+                pt = pts[grp->idx[w->index++]];
+                func_00279C10(base, ev, &pt);
             }
             break;
         case 1:
             while (i-- != 0) {
                 register float r __asm__("$f1") = rand_01();
                 pt = pts[grp->idx[(int)(r * (float)grp->n)]];
-                func_00279C10(base, (V6EvRefC *)ev, &pt);
+                func_00279C10(base, ev, &pt);
             }
             break;
         }
-        w->h2 = ev->wait;
+        w->delay = ev->wait;
     }
-    w->h2--;
+    w->delay--;
 }

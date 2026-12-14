@@ -20,7 +20,7 @@ void func_0028FDD8(ScriptWork *base, void *ev, ScriptCtx *ctx)
         w = SLOT_WORK(WkRing, base, ctx, 0);
         if (base->owner == 0) {
             p = w->v;
-            func_002DD0B0(&v, &base->f40);
+            func_002DD0B0(&v, &base->position);
             v.w = 1.0f;
             for (n = w->count; n > 0; n--) {
                 func_002DD0B0(p, &v);
@@ -31,7 +31,7 @@ void func_0028FDD8(ScriptWork *base, void *ev, ScriptCtx *ctx)
             w->cur = w->count;
         }
         w->cur--;
-        func_00282798(&w->v[w->cur], &base->f40);
+        func_00282798(&w->v[w->cur], &base->position);
     }
 }
 
@@ -315,7 +315,7 @@ void func_00290578(ScriptWork *base, Ev290578 *ev, ScriptCtx *ctx)
     w = SLOT_WORK(Wk290578, base, ctx, 0);
     if (base->owner == 0) {
         p = w->ring;
-        func_002DD0B0(&v, &base->f40);
+        func_002DD0B0(&v, &base->position);
         v.w = 1.0f;
         for (n = 28; n > 0; n--) {
             func_002DD0B0(p, &v);
@@ -326,7 +326,7 @@ void func_00290578(ScriptWork *base, Ev290578 *ev, ScriptCtx *ctx)
         w->cur = 28;
     }
     w->cur--;
-    func_00282798(&w->ring[w->cur], &base->f40);
+    func_00282798(&w->ring[w->cur], &base->position);
     w->va[0] += w->aa[0];
     w->a[0] += w->va[0];
     w->va[1] += w->aa[1];

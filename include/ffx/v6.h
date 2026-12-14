@@ -290,12 +290,21 @@ extern char D_005757F0[]; /* "(op)\topu_bind2\t\tno ground id(%d)\n" */
 void func_002EA328(int a) __attribute__((noreturn)); /* exit(), as in t6.h */
 void func_00120108(char *fmt, ...); /* debug print, as in t6.h */
 
-/* DEBT(NAME): message naming a work field in another script memory (entry idx, slot offset) */
-typedef struct V6EvRefC {
-    u8 pad0[0xC];
-    int idx;
-    int ofs;
-} V6EvRefC;
+typedef struct EvPointSpawn {
+    s32 w0;
+    s16 grp;
+    u8 count;
+    u8 wait;
+    u8 mode;
+    u8 pad9[3];
+    s32 idx;
+    s32 ofs;
+} EvPointSpawn;
+
+typedef struct PointSpawnState {
+    u16 index;
+    u16 delay;
+} PointSpawnState;
 
 /* DEBT(NAME): pool of 256 Slot80 records with an in-use table (func_002B1720 init, func_002B1CF8 release) */
 extern Slot80 D_006EACB0[0x100];
