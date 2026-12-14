@@ -1067,9 +1067,6 @@ void *func_0011D230(s32 size, u32 align, s32 heap, u8 *name, s32 line)
     return p;
 }
 
-/* DEBT(TYPE): int return alias preserves $v1 allocation for %hi(D_00569D30) */
-extern int _int_func_0011BFE0(s32 a) __asm__("func_0011BFE0");
-
 void *user_malloc(int size, int heap, const char *name, int line)
 {
     char buf[0x400];
@@ -1083,7 +1080,8 @@ void *user_malloc(int size, int heap, const char *name, int line)
         t7 = rp;
         MIPS_STORE_RA(t7);
     }
-    _int_func_0011BFE0(ra_save);
+    func_0011BFE0(ra_save);
+    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0011BFE0. */
     func_002F0008(buf, D_00569D30, name != 0 ? (char *)name : D_00569D38, line);
     p = Sg_MemGet(0, 0, heap + 1, size, buf);
     func_0011BB08(p, (u8 *)name, line);
@@ -1121,7 +1119,8 @@ void *func_0011D4B8(s32 size, s32 heap, u8 *name, s32 line)
         t7 = rp;
         MIPS_STORE_RA(t7);
     }
-    _int_func_0011BFE0(ra_save);
+    func_0011BFE0(ra_save);
+    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0011BFE0. */
     func_002F0008(buf, D_00569D30, name != 0 ? (char *)name : D_00569D38, line);
     p = Sg_MemGet(1, 0, heap + 1, size, buf);
     func_0011BB08(p, name, line);

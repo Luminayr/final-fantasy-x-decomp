@@ -594,7 +594,7 @@ void func_001731C0(int a, float x, float y, float z) {
     D_00597F00.wC0E08 = a;
 }
 
-void func_001731E8(u8 a, u8 b, u8 c) {
+void func_001731E8(int a, int b, int c) {
     D_00597F00.bC0E0C = a;
     D_00597F00.bC0E0D = b;
     D_00597F00.bC0E0E = c;

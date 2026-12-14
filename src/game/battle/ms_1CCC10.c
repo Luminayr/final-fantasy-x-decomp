@@ -746,7 +746,7 @@ int MsEffectCheck(void) {
     return n;
 }
 
-u8 MsGetEff2Chr(int xArg) {
+int MsGetEff2Chr(int xArg) {
     u8 x = xArg;
     return x;
 }

@@ -47,7 +47,7 @@ extern Ovl09229PppData D_01D02EF0;
 extern u8 D_01D0E790[];
 extern void *D_006A3924;
 
-unsigned char MsGetEff2Chr(s32);
+int MsGetEff2Chr(s32);
 u8 *MsGetTargetList(s32, s32 *);
 struct Chr;
 struct Chr *MsGetChrHandle(int arg);

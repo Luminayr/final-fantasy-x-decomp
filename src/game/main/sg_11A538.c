@@ -20,7 +20,7 @@ extern s8 D_00580821;
 void MsCameraProcess(void);
 void MsEffectProcess(int);
 void Sg_SetDBuffDc(int);
-int op_gs1_transfer(void);
+void op_gs1_transfer(void);
 void func_00125010(void);
 int func_002D3FF0(s32);
 
@@ -795,6 +795,7 @@ void Sg_MainLoop(void)
                         }
                     }
                     op_gs1_transfer();
+                    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after op_gs1_transfer. */
                     if (D_0058082F != 0) {
                         yiCallFieldParticle();
                     }

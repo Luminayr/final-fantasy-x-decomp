@@ -1080,7 +1080,7 @@ void func_20645E0(void);
 void func_002D8978(void);
 void func_002D2370(void);
 void TkInitMc(void);
-int func_00162DE0(void);
+void func_00162DE0(void);
 void func_00165B08(void);
 void TOInit(void);
 void func_00145950(void);
@@ -1128,6 +1128,7 @@ void func_00125E40(void)
     }
     func_00125638();
     func_00162DE0();
+    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_00162DE0. */
     if (D_00576479 == 0) {
         func_00165B08();
     }

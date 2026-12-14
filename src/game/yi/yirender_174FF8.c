@@ -856,7 +856,7 @@ void _r778_func_00175C08(void *) __asm__("func_00175C08");
 void _r778_func_00176138(float, float) __asm__("func_00176138");
 /* seen as returning int here, like func_00175270: after a call whose int result is unused the allocator
  * starts the next temporaries in $v1, as the original does */
-int _r778_func_0018B680(void *) __asm__("func_0018B680");
+void func_0018B680(void *);
 void _r778_func_00178608(void *, void *) __asm__("func_00178608");
 void _r778_func_001766D0(void *) __asm__("func_001766D0");
 void _r778_func_00176368(void *, u32, void *, u32) __asm__("func_00176368");
@@ -1081,7 +1081,8 @@ void func_00176778(void *p, int v)
     s->wC0E18 = 0x400;
     r778_ref(s, s->pkt27630, 0x4008);
     if (s->w67F20 & 0x100) {
-        _r778_func_0018B680(s);
+        func_0018B680(s);
+        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0018B680. */
         r778_ref(s, s->pkt13B20, s->w13B10);
     } else {
         r778_ref(s, s, s->w13B10);

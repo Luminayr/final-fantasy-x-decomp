@@ -573,7 +573,7 @@ int func_001B8548(int id) {
     return r;
 }
 
-u8 func_001B85B0(int arg) {
+int func_001B85B0(int arg) {
     u8 id = arg;
     if (MsBtlChrNumCheck(id)) {
         return MsGetChr(id)->fDF;

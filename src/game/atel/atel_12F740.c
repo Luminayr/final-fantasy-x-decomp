@@ -2120,15 +2120,17 @@ int func_00133B38(Actor *a) {
     return 0;
 }
 
-int func_00133B78(void) {
-    return func_00173150();
+void func_00133B78(void) {
+    func_00173150();
+    __asm__ volatile(""); /* DEBT(ORDER): keep the call before the handler epilogue. */
 }
 
-int func_00133B98(void) {
-    return func_00173190();
+void func_00133B98(void) {
+    func_00173190();
+    __asm__ volatile(""); /* DEBT(ORDER): keep the call before the handler epilogue. */
 }
 
-int func_00133BB8(Actor *a, void *op, ScriptCtx *ctx) {
+void func_00133BB8(Actor *a, void *op, ScriptCtx *ctx) {
     int id = AtelPopStackInteger(a, ctx);
     float z = AtelPopStackFloat(a, ctx);
     float y = AtelPopStackFloat(a, ctx);
@@ -2136,8 +2138,9 @@ int func_00133BB8(Actor *a, void *op, ScriptCtx *ctx) {
     register float fy __asm__("$f13") = y; /* DEBT(FAKE): y/z are moved to the argument registers before id */
     float fz = z;
 
-    __asm__ volatile("" : "+f"(fy), "+f"(fz));
-    return func_001731C0(id, x, fy, fz);
+    __asm__ volatile("" : "+f"(fy), "+f"(fz)); /* DEBT(ORDER): prepare y and z before id. */
+    func_001731C0(id, x, fy, fz);
+    __asm__ volatile(""); /* DEBT(ORDER): keep the call before the handler epilogue. */
 }
 
 int func_00133C48(void) {
@@ -2145,12 +2148,13 @@ int func_00133C48(void) {
     return 1;
 }
 
-int func_00133C68(Actor *a, void *op, ScriptCtx *ctx) {
+void func_00133C68(Actor *a, void *op, ScriptCtx *ctx) {
     int x = AtelPopStackInteger(a, ctx);
     int y = AtelPopStackInteger(a, ctx);
     int z = AtelPopStackInteger(a, ctx);
 
-    return func_001731E8(z, y, x);
+    func_001731E8(z, y, x);
+    __asm__ volatile(""); /* DEBT(ORDER): keep the call before the handler epilogue. */
 }
 
 int func_00133CE0(Actor *a, void *op, ScriptCtx *ctx) {

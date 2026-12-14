@@ -41,7 +41,7 @@ u8 MsGetChrGroup(int id) {
     return 0;
 }
 
-s8 MsGetChrFly(int id) {
+int MsGetChrFly(int id) {
     if (MsBtlChrNumCheck((u8)id)) {
         return MsGetChr((u8)id)->f1C5;
     }

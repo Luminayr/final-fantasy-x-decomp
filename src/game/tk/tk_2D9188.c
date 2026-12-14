@@ -136,7 +136,7 @@ extern int func_00300138(void);
 extern int func_002E18F8(int);
 extern int func_002FC4A8(void);
 extern void func_001660B8(void);
-extern int func_00164A70(int);
+extern void func_00164A70(int);
 extern void func_2031988(void);
 
 void TkSg_IOPInit(void)
@@ -255,6 +255,7 @@ void TkSg_IOPInit(void)
 
     func_001660B8();
     func_00164A70(hdd_flag);
+    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_00164A70. */
     if (ffx_debugmode != 0) {
         func_2031988();
     }

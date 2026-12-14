@@ -792,7 +792,7 @@ s32 func_00112F68(void)
     return D_003038B8;
 }
 
-s32 Ch_SeqFrame(Chr *chr);
+void Ch_SeqFrame(Chr *chr);
 typedef struct { u64 a, b; } BoneQ16;
 
 #define ce ((ChrMotionExt *)chr)
@@ -846,6 +846,7 @@ void func_00112F78(Chr *chr, s32 apply)
         }
         ce->h762 = step;
         Ch_SeqFrame(chr);
+        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after Ch_SeqFrame. */
         if (D_003038B8 != 0) {
             step /= 2;
         }

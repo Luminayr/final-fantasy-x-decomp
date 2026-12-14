@@ -440,7 +440,7 @@ u16 *opu_v_get(ScriptThread *th, u16 *pc)
 
 int _opu_func_002A06A0(int id, float *out) __asm__("func_002A06A0");
 float _opu_func_002965F8(int id, int v) __asm__("func_002965F8");
-s8 _opu_MsGetChrFly(int id) __asm__("MsGetChrFly");
+int _opu_MsGetChrFly(int id) __asm__("MsGetChrFly");
 s8 _opu_func_001ADA00(void) __asm__("func_001ADA00");
 void _opu_opus_get_bone_vertex(float *out, Chr *chr, int id) __asm__("opus_get_bone_vertex");
 s32 _opu_MsGetChrBtlPos(int id, float *out) __asm__("MsGetChrBtlPos");

@@ -109,7 +109,7 @@ s8 func_00110818(Chr *chr)
     return chr->b18E;
 }
 
-void Ch_SetMotionSpeed(Chr *chr, s16 v)
+void Ch_SetMotionSpeed(Chr *chr, int v)
 {
     chr->h75C = v;
 }

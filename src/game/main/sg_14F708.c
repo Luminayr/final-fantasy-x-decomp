@@ -78,12 +78,13 @@ int func_0014F9A8(Actor *a, void *op, ScriptCtx *ctx)
     return Sg_EnFocus(AtelPopStackInteger(a, ctx));
 }
 
-int func_0014F9D0(Actor *a, void *op, ScriptCtx *ctx)
+void func_0014F9D0(Actor *a, void *op, ScriptCtx *ctx)
 {
     int v1;
 
     v1 = AtelPopStackInteger(a, ctx);
-    return Sg_SetFocus(AtelPopStackInteger(a, ctx), v1);
+    Sg_SetFocus(AtelPopStackInteger(a, ctx), v1);
+    __asm__ volatile(""); /* DEBT(ORDER): keep the call before the handler epilogue. */
 }
 
 int func_0014FA28(Actor *a, void *op, ScriptCtx *ctx)

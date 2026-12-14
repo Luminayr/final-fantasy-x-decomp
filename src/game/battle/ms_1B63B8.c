@@ -406,7 +406,8 @@ int MsSetChrDirF(int arg, float v) {
     return 0;
 }
 
-s8 func_001B6FB8(u8 id) {
+int func_001B6FB8(int arg) {
+    u8 id = arg;
     return MsGetChr(id)->fE0;
 }
 

@@ -69,7 +69,7 @@ void func_001B0AB0(int arg);
 int MsMessageCueRegist(int, int, int, int, int);
 int MsSEPtransCheck(void);
 int func_001B0FE8(void);
-int _m_func_0010AE48(void) __asm__("func_0010AE48");
+void func_0010AE48(void);
 s32 MsAtelRequestSystemCheckExe(int, int, int, int);
 
 typedef struct {
@@ -286,7 +286,8 @@ void MsBtlReadManage(void)
         if (func_001B0FE8() != 0) {
             break;
         }
-        _m_func_0010AE48();
+        func_0010AE48();
+        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0010AE48. */
         _gs_read.f10 = 1;
         _gs_read.f1752 = 1;
         MsAtelRequestSystemCheckExe(5, 1, 0, 0);

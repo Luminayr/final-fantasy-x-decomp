@@ -46,7 +46,7 @@ void *func_01B03AD0(int chr);
 void func_01B03B08(int arg, P7Targets *t, u8 *list);
 
 /* resident */
-unsigned char MsGetEff2Chr(int arg);
+int MsGetEff2Chr(int arg);
 u8 *MsGetTargetList(int arg, int *count);
 u8 *MsGetTargetSortList(int arg, int *count, int a2);
 int MsGetWeaponHandle(int id, int n);

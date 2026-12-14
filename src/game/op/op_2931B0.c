@@ -291,7 +291,7 @@ extern char D_00574568[];
 extern char D_00574578[];
 void func_002D41F0(int);
 int TkGetSyncH(int);
-int func_002D41E8(int);
+void func_002D41E8(int);
 int func_00293CD8(u8 *p);
 void func_2068188(void);
 void func_2068988(void);
@@ -318,6 +318,7 @@ void func_00293740(void)
         sync = TkGetSyncH(3);
         D_00551C90 = sync;
         func_002D41E8(3);
+        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_002D41E8. */
         ((int (*)(int, int, int))func_206C3F8)(func_00293CD8((u8 *)D_00764AD8), 0x60000, 0x800);
         q = (int *)&D_006F2CB0;
         {

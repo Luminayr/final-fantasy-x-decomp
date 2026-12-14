@@ -9,8 +9,8 @@
 
 /* resident (SCES_504.90) */
 int func_001B4E18(int id);
-signed char MsGetChrFly(int id);
-int MsGetEff2Chr(int id);               /* DEBT(TYPE): u8 x / u8 return in include/ffx/funcs.h */
+int MsGetChrFly(int id);
+int MsGetEff2Chr(int id);
 u8 *MsGetTargetList(int id, int *n);
 int MsGetChrBtlPos(int id, float *v);
 float MsGetChrGround(int id);

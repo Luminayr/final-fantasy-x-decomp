@@ -962,11 +962,12 @@ s8 func_0014F158(void)
     return D_0058F933;
 }
 
-void func_0014F168(void)
+int func_0014F168(void)
 {
     if (D_0030BDCC < 0) {
         D_0030BDCC = (TkCdSize(0x2A, 0) + 0x3FF) / 1024 + 0x1F;
     }
+    return D_0030BDCC;
 }
 
 char *func_0014F1C0(int id)

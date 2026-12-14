@@ -967,7 +967,7 @@ typedef struct {
 } SaveData3D14;
 
 extern int brnd(int);
-extern int func_00117E28(int);
+extern void func_00117E28(int);
 
 #define BTL_ENC_GS ((BtlEncGS *)&D_003172F0)
 
@@ -1022,6 +1022,7 @@ int MsBattleEncountExe(int field_id, int enc, float dt)
                     if (r < sum) {
                         if (BTL_ENC_GS->f27 != 0) {
                             func_00117E28(3);
+                            __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_00117E28. */
                             ((SaveData3D14 *)&D_003194D0)->f3D14++;
                         } else {
                             BTL_ENC_GS->f12 = 1;

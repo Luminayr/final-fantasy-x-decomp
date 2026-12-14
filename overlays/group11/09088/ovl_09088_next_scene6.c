@@ -27,7 +27,7 @@ void *func_01B00C08(int);
 int func_01B00BE0(int);
 float Ch_GetFixHeight(void *);
 float func_001109E0(void *);
-s8 MsGetChrFly(int);
+int MsGetChrFly(int);
 int MsSetChrVisible(int, int);
 void *func_01B01BF0(int);
 void Ch_SetMotionSpeed(void *, int);

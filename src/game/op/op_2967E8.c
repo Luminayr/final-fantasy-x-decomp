@@ -27,7 +27,7 @@
 int MsEffectGetLastMagicNum2(int id);
 u8 *MsGetTargetRandomList(int id, int *cnt, int mode);
 u8 *MsGetTargetList(int id, int *cnt);
-u8 MsGetEff2Chr(int id);
+int MsGetEff2Chr(int id);
 
 void func_00295EB8(void *obj300, s16 id);
 
@@ -874,8 +874,8 @@ void op_et_battle_effect_free(void)
 void func_00297DA8(void) {
 }
 
-extern int _op_opus_clip_off_all(void) __asm__("opus_clip_off_all_in_battle");
-extern int _op_func_00299AD8(void) __asm__("func_00299AD8");
+extern void opus_clip_off_all_in_battle(void);
+extern void func_00299AD8(void);
 
 void op_ovl_effect_init(void)
 {
@@ -883,7 +883,8 @@ void op_ovl_effect_init(void)
     op_oef2_tex_clut_ovl_clear(0xFFFF);
     op_oef2_sep_free_all(0xFFFF);
     op_mdc_mem_transfer_cue_free_all();
-    _op_opus_clip_off_all();
+    opus_clip_off_all_in_battle();
+    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after opus_clip_off_all_in_battle. */
     D_00703FF0.bA = 1;
     D_00703FF0.hC = 0;
     D_00703FF0.b23 = 0;
@@ -932,7 +933,8 @@ void op_event_effect_init(void) {
 void op_event_effect_free(void)
 {
     func_00120108((char *)D_00574DA8);
-    _op_func_00299AD8();
+    func_00299AD8();
+    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_00299AD8. */
     D_00703FFB = 0;
 }
 

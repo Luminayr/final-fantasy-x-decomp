@@ -27,10 +27,10 @@ void *func_01B00C08(int);
 int func_01B00BE0(int);
 float Ch_GetFixHeight(void *);
 float func_001109E0(void *);
-s8 MsGetChrFly(int);
+int MsGetChrFly(int);
 int MsSetChrVisible(int, int);
 void *func_01B01BF0(int);
-void Ch_SetMotionSpeed(void *, short);
+void Ch_SetMotionSpeed(void *, int);
 void func_001CE2F0(int);
 void func_00173730(void *);
 void func_001737A8(void *);
@@ -42,7 +42,7 @@ int func_002943B8(struct PtrHolder8 *h);
 void *func_002D7980(void *);
 void func_01B013E8(int,int);
 
-s8 func_01B011D0(int i)
+int func_01B011D0(int i)
 {
     return MsGetChrFly(func_01B00BE0(i));
 }

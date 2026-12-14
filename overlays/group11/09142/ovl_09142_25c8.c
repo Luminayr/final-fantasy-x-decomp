@@ -39,7 +39,7 @@ extern void _pppInitData(void *, void *);
 extern void pppInitEnv(void *, void *, void *, int);
 extern int func_001134A8(int);
 extern void func_00105018(int, int);
-extern unsigned char MsGetEff2Chr(int);
+extern int MsGetEff2Chr(int);
 extern void *MsGetChrHandle(int);
 extern void *func_001E5728(int, int *, int);
 extern void func_01B03700(void *, void *);

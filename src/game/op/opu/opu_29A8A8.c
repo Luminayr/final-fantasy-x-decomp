@@ -414,7 +414,7 @@ tail:
     if ((s8)DBG.b0 != 0 || flag != 0) {
         for (i = 0; i < 0xF0; i++) {
             if (owu_chr_hd[i] != 0) {
-                Ch_SetMotionSpeed(owu_chr_hd[i], speed);
+                Ch_SetMotionSpeed(owu_chr_hd[i], (s16)speed);
             }
         }
     }

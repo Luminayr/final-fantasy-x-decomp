@@ -46,7 +46,7 @@ Chr *func_0013B0F8(int a);
 /* resident: battle (Ms*) */
 Chr *MsGetChrHandle(int id);
 int MsGetWeaponHandle(int id, int n);
-s8 MsGetChrFly(int id);
+int MsGetChrFly(int id);
 float MsGetChrGround(int id);
 int MsSetChrVisible(int id, int b);
 int MsSetChrTransparent(int id, float f, int b);
