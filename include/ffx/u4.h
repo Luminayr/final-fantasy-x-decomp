@@ -65,15 +65,6 @@ typedef struct WkfBCfC0fC8fCC {
     float fCC;
 } WkfBCfC0fC8fCC;
 
-typedef struct Wkf74f78f80f84 {
-    u8 pad0[0x74];
-    float f74;
-    float f78;
-    u8 pad7C[4];
-    float f80;
-    float f84;
-} Wkf74f78f80f84;
-
 typedef struct Wkf0f4f8fCf10f14 {
     float f0;
     float f4;

@@ -29,11 +29,14 @@ void func_0026DAD8(ScriptWork *base, u32 *k, ScriptCtx *ctx)
     }
 }
 
-void func_0026DB70(int base, ScriptCtx *ctx)
-{
-    ScriptWorkFlags *w = (ScriptWorkFlags *)(ctx->info->slot[1] + base); /* DEBT(CAST): script memory base arrives as an int */
+typedef struct Db88Flags {
+    u8 b0;
+    u8 b1;
+} Db88Flags;
 
-    w->bA1 = 0;
+void func_0026DB70(ScriptWork *base, ScriptCtx *ctx)
+{
+    SLOT_WORK(Db88Flags, base, ctx, 1)->b1 = 0;
 }
 
 typedef struct Db88Key {
@@ -42,11 +45,6 @@ typedef struct Db88Key {
     int ofs;
     u8 cnt;
 } Db88Key;
-
-typedef struct Db88Flags {
-    u8 b0;
-    u8 b1;
-} Db88Flags;
 
 void func_0026DB88(ScriptWork *base, Db88Key *k, ScriptCtx *ctx)
 {
@@ -82,11 +80,9 @@ void func_0026DB88(ScriptWork *base, Db88Key *k, ScriptCtx *ctx)
     w1->b1--;
 }
 
-void func_0026DC70(int base, ScriptCtx *ctx)
+void func_0026DC70(ScriptWork *base, ScriptCtx *ctx)
 {
-    ScriptWorkFlags *w = (ScriptWorkFlags *)(ctx->info->slot[1] + base); /* DEBT(CAST): see func_0026DB70 */
-
-    w->bA1 = 0;
+    SLOT_WORK(Db88Flags, base, ctx, 1)->b1 = 0;
 }
 
 #define VU0_RAND(out, t) \

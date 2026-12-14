@@ -748,21 +748,6 @@ typedef struct SlotInfo {
     int slot[3];                /* DEBT(NAME): byte offsets of the work areas inside the script memory */
 } SlotInfo;
 
-typedef struct ScriptWorkFlags { /* work area at slot[1] (script memory), only byte 0xA1 written */
-    u8 pad00[0xA1];
-    u8 bA1;
-} ScriptWorkFlags;
-
-typedef struct ScriptWorkA0 { /* work area at slot[1] (script memory), only word 0xA0 written */
-    u8 pad00[0xA0];
-    int wA0;
-} ScriptWorkA0;
-
-typedef struct ScriptWork128 { /* work area at slot[2] (script memory), only word 0x128 written */
-    u8 pad00[0x128];
-    int w128;
-} ScriptWork128;
-
 typedef struct ScriptCtx {
     int argc;
     int v[2];

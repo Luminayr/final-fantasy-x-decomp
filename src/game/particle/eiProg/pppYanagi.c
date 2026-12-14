@@ -1879,11 +1879,9 @@ int func_00275360(int a0, int *p) /* DEBT(TYPE): no value, but func_00275388 ret
     *p = a0;
 }
 
-void func_00275368(int base, ScriptCtx *ctx)
+void func_00275368(ScriptWork *base, ScriptCtx *ctx)
 {
-    ScriptWorkA0 *w = (ScriptWorkA0 *)(ctx->info->slot[1] + base); /* DEBT(CAST): script memory base arrives as an int */
-
-    w->wA0 = 0;
+    *SLOT_WORK(int, base, ctx, 1) = 0;
 }
 
 void func_00275380(void) {
@@ -1898,10 +1896,22 @@ int func_00275388(char *base, int ev, ScriptCtx *ctx) /* DEBT(TYPE): returns fun
     }
 }
 
+typedef struct YanagiMotion {
+    u8 matrix[0x40];
+    Vec4 translation;
+    Vec4 rotation;
+    Vec4 step;
+    float u, du, ddu;
+    float v, dv, ddv;
+    void *key;
+    u8 b8C;
+    u8 b8D, b8E;
+    u8 b8F;
+} YanagiMotion;
+
 /* DEBT(CAST) */
-void func_002753C8(void *a0, void *a1) {
+void func_002753C8(void *a0, YanagiMotion *w) {
     u8 *arg0 = (u8 *)a0;
-    u8 *arg1 = (u8 *)a1;
     u8 *s2;
     void *s1;
     float f0;
@@ -1912,43 +1922,41 @@ void func_002753C8(void *a0, void *a1) {
         if (s2 == 0) {
             return;
         }
-        func_002DD128(arg1);
-        VU0_SQC2(0, 0, arg1 + 0x40);
-        VU0_SQC2(0, 0, arg1 + 0x50);
-        VU0_SQC2(0, 0, arg1 + 0x60);
+        func_002DD128(w->matrix);
+        VU0_SQC2(0, 0, &w->translation);
+        VU0_SQC2(0, 0, &w->rotation);
+        VU0_SQC2(0, 0, &w->step);
         f0 = 0.0f;
-        *(u8 **)(arg1 + 0x88) = arg0;
-        *(float *)(arg1 + 0x84) = f0;
-        *(float *)(arg1 + 0x80) = f0;
-        *(float *)(arg1 + 0x7C) = f0;
-        *(float *)(arg1 + 0x78) = f0;
-        *(float *)(arg1 + 0x74) = f0;
-        *(float *)(arg1 + 0x70) = f0;
+        w->key = arg0;
+        w->ddv = f0;
+        w->dv = f0;
+        w->v = f0;
+        w->ddu = f0;
+        w->du = f0;
+        w->u = f0;
         v0_u = *(u8 *)(arg0 + 0x21);
-        *(u8 *)(arg1 + 0x8E) = 0;
-        *(u8 *)(arg1 + 0x8C) = v0_u;
-        *(u8 *)(arg1 + 0x8D) = 0;
+        w->b8E = 0;
+        w->b8C = v0_u;
+        w->b8D = 0;
         s1 = (void *)func_0019CFE0(*(u8 *)(arg0 + 0x20));
         if (s1 != 0) {
             func_0019D030(s1, *(unsigned long *)(s2 + *(s32 *)(s2 + 4) + 8));
-            *(s8 *)(arg1 + 0x8E) = *(s8 *)(arg1 + 0x8D) = func_0019D010(s1);
+            w->b8E = w->b8D = func_0019D010(s1);
         }
-        *(u8 *)(arg1 + 0x8F) = 0;
+        w->b8F = 0;
     }
 }
 
-void func_002754B8(int base, ScriptCtx *ctx)
+void func_002754B8(ScriptWork *base, ScriptCtx *ctx)
 {
-    ScriptWork128 *w = (ScriptWork128 *)(ctx->info->slot[2] + base); /* DEBT(CAST): see func_00275368 */
-
-    w->w128 = 0;
+    SLOT_WORK(YanagiMotion, base, ctx, 2)->key = 0;
 }
 
 void func_002754D0(char *base, ScriptCtx *ctx)
 {
-    Wkf74f78f80f84 *w = SLOT_WORK(Wkf74f78f80f84, base, ctx, 2);
+    YanagiMotion *w = SLOT_WORK(YanagiMotion, base, ctx, 2);
 
-    w->f74 = w->f78 = w->f80 = w->f84 = 0.0f;
+    w->du = w->ddu = w->dv = w->ddv = 0.0f;
 }
 
 void func_002754F8(void) {
@@ -1998,13 +2006,13 @@ void func_00275500(char *base, void *k, ScriptCtx *ctx)
     float tmp[4] __attribute__((aligned(16)));
     float matC[16] __attribute__((aligned(16)));
     float matD[16] __attribute__((aligned(16)));
-    u8 *w;
+    YanagiMotion *w;
     u8 *mdl;
     char *b10;
     register float *tmp_p __asm__("$4");
     float len;
 
-    w = (u8 *)(base + (ctx->info->slot[2] + 0xA0));
+    w = SLOT_WORK(YanagiMotion, base, ctx, 2);
     if (*(u32 *)((u8 *)k + 4) == 0xFFFF) {
         return;
     }
@@ -2012,47 +2020,47 @@ void func_00275500(char *base, void *k, ScriptCtx *ctx)
     if (mdl == 0) {
         return;
     }
-    if (*(u32 *)(w + 0x88) == 0) {
+    if (w->key == 0) {
         func_002753C8(k, w);
     }
     if (D_006A3BC4 == 0) {
-        if (w[0x8F] == 0) {
+        if (w->b8F == 0) {
             if (*(u32 *)k == *(u32 *)(base + 0xC)) {
-                *(float *)(w + 0x70) += *(float *)((u8 *)k + 0x08);
-                *(float *)(w + 0x74) += *(float *)((u8 *)k + 0x0C);
-                *(float *)(w + 0x78) += *(float *)((u8 *)k + 0x10);
-                *(float *)(w + 0x7C) += *(float *)((u8 *)k + 0x14);
-                *(float *)(w + 0x80) += *(float *)((u8 *)k + 0x18);
-                *(float *)(w + 0x84) += *(float *)((u8 *)k + 0x1C);
+                w->u += *(float *)((u8 *)k + 0x08);
+                w->du += *(float *)((u8 *)k + 0x0C);
+                w->ddu += *(float *)((u8 *)k + 0x10);
+                w->v += *(float *)((u8 *)k + 0x14);
+                w->dv += *(float *)((u8 *)k + 0x18);
+                w->ddv += *(float *)((u8 *)k + 0x1C);
             }
-            *(float *)(w + 0x74) += *(float *)(w + 0x78);
-            *(float *)(w + 0x70) += *(float *)(w + 0x74);
-            *(float *)(w + 0x80) += *(float *)(w + 0x84);
-            *(float *)(w + 0x7C) += *(float *)(w + 0x80);
+            w->du += w->ddu;
+            w->u += w->du;
+            w->dv += w->ddv;
+            w->v += w->dv;
         } else {
-            *(float *)(w + 0x70) += *(float *)(w + 0x60);
-            *(float *)(w + 0x7C) += *(float *)(w + 0x64);
+            w->u += w->step.x;
+            w->v += w->step.y;
         }
-        *(float *)(w + 0x70) = (float)func_002E8D40((double)*(float *)(w + 0x70), 32768.0);
-        *(float *)(w + 0x7C) = (float)func_002E8D40((double)*(float *)(w + 0x7C), 32768.0);
+        w->u = (float)func_002E8D40((double)w->u, 32768.0);
+        w->v = (float)func_002E8D40((double)w->v, 32768.0);
         if (((u8 *)k)[0x21] != 0) {
-            w[0x8C]++;
-            if (w[0x8C] >= ((u8 *)k)[0x21]) {
+            w->b8C++;
+            if (w->b8C >= ((u8 *)k)[0x21]) {
                 int anim = func_0019CFE0(((u8 *)k)[0x20]);
                 if (anim != 0) {
-                    w[0x8C] = 0;
-                    w[0x8D]++;
-                    if (w[0x8D] >= w[0x8E]) {
-                        w[0x8D] = 0;
+                    w->b8C = 0;
+                    w->b8D++;
+                    if (w->b8D >= w->b8E) {
+                        w->b8D = 0;
                     }
-                    func_0019D008(anim, w[0x8D]);
+                    func_0019D008(anim, w->b8D);
                 }
             }
         }
     }
-    rot[0] = *(float *)(w + 0x50) * 651.89862060546875f;
-    rot[1] = *(float *)(w + 0x54) * 651.89862060546875f;
-    rot[2] = *(float *)(w + 0x58) * 651.89862060546875f;
+    rot[0] = w->rotation.x * 651.89862060546875f;
+    rot[1] = w->rotation.y * 651.89862060546875f;
+    rot[2] = w->rotation.z * 651.89862060546875f;
     rot[3] = 0.0f;
     VU0_SQC2(0, 0, trans);
     b10 = base + 0x10;
@@ -2114,9 +2122,9 @@ void func_00275500(char *base, void *k, ScriptCtx *ctx)
     }
     draw.x24 = D_006A3B70;
     draw.x3C = *(u32 *)(base + 0x94);
-    draw.x10 = (s32)(*(float *)(w + 0x70) * 65536.0f);
+    draw.x10 = (s32)(w->u * 65536.0f);
     draw.x0A = 0;
-    draw.x14 = (s32)(*(float *)(w + 0x7C) * 65536.0f);
+    draw.x14 = (s32)(w->v * 65536.0f);
     draw.x0C = 0;
     draw.x1C = 0;
     draw.x20 = matC;
@@ -2125,11 +2133,11 @@ void func_00275500(char *base, void *k, ScriptCtx *ctx)
     draw.x30 = matD;
     draw.x40 = 0;
     func_002DCF48(matB, D_006A3970);
-    matA[12] = matB[12] + *(float *)(w + 0x40);
-    matA[13] = matB[13] + *(float *)(w + 0x44);
-    matA[14] = matB[14] + *(float *)(w + 0x48);
-    op_rt_m_yxz(w, matA, rot, trans);
-    func_002DCE38(matD, w, b10);
+    matA[12] = matB[12] + w->translation.x;
+    matA[13] = matB[13] + w->translation.y;
+    matA[14] = matB[14] + w->translation.z;
+    op_rt_m_yxz(w->matrix, matA, rot, trans);
+    func_002DCE38(matD, w->matrix, b10);
     func_002DCE38(matD, D_006A3970, matD);
     func_002DCE38(matC, D_006A3A70, matD);
     draw.x34 = D_006A3BCC;

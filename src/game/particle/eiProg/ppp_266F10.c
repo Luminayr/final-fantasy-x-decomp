@@ -280,7 +280,7 @@ typedef struct PppMngFull {
     s32 w30;
     void *p34;
     void *p38;
-    void *p3C;
+    T6_PrCls *p3C;
     u8 pad40[0x30];
     s16 h70;
     s16 h72;
@@ -289,31 +289,14 @@ typedef struct PppMngFull {
     s32 w78;
 } PppMngFull;
 
-typedef struct PppPartNode {
-    struct PppPartNode *next;
-    u8 pad04[0xC];
-    s32 w10;
-    u8 pad14[0x12];
-    s16 h26;
-} PppPartNode;
-
-typedef struct PppClsSlot {
-    PppPartNode *node;
-    s32 w04;
-    s32 w08;
-    s16 h0C;
-    u8 b0E;
-    u8 b0F;
-} PppClsSlot;
-
 void _pppStartPart(PppMngFull *mng, s32 a1, u32 *pdt, s32 a3)
 {
     register u8 *base __asm__("$4");
     u32 *p34;
     u32 *p38;
     s32 cnt;
-    PppPartNode *node;
-    PppClsSlot *slot;
+    T6_PrDef *node;
+    T6_PrCls *slot;
     u8 idx;
 
     ppvMng = (void *)mng;
@@ -338,7 +321,7 @@ void _pppStartPart(PppMngFull *mng, s32 a1, u32 *pdt, s32 a3)
     mng->p38 = p38;
     mng->w18 = cnt;
     if (cnt != 0) {
-        void *mem = pppMemAlloc(D_006A3924, (u8 *)D_006A3924 + 0x10, cnt << 4);
+        void *mem = pppMemAlloc(D_006A3924, D_006A3924->sub, cnt * sizeof(T6_PrCls));
         mng->p3C = mem;
         if (mem == 0) {
             mng->w00 = -0x1000;
@@ -347,7 +330,7 @@ void _pppStartPart(PppMngFull *mng, s32 a1, u32 *pdt, s32 a3)
     } else {
         mng->p3C = 0;
     }
-    node = (PppPartNode *)pdt;
+    node = (T6_PrDef *)pdt;
     if (node->next != 0) {
         mng->p2C = 0;
     }
@@ -360,15 +343,15 @@ void _pppStartPart(PppMngFull *mng, s32 a1, u32 *pdt, s32 a3)
     }
     mng->w10 = a1;
     mng->w30 = 0;
-    slot = (PppClsSlot *)mng->p3C;
+    slot = mng->p3C;
     idx = 0;
     do {
-        s32 w10 = node->w10;
-        slot->b0E = idx++;
-        slot->node = node;
-        slot->w08 = w10;
-        slot->w04 = 0;
-        slot->h0C = 0;
+        s32 w10 = node->startTime;
+        slot->callbackIndex = idx++;
+        slot->def = node;
+        slot->w8 = w10;
+        slot->first = 0;
+        slot->count = 0;
         node = node->next;
         slot++;
     } while (node != 0);

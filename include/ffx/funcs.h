@@ -3121,15 +3121,15 @@ void func_0026ABD0(void);
 void func_0026B648(void);
 void func_0026B650(void);
 void func_0026CCE0(void);
-void func_0026DB70(int base, ScriptCtx *ctx);
-void func_0026DC70(int base, ScriptCtx *ctx);
+void func_0026DB70(ScriptWork *base, ScriptCtx *ctx);
+void func_0026DC70(ScriptWork *base, ScriptCtx *ctx);
 void func_00270C80(int a);
 void func_00271788(int *a);
 int func_00274340(void);
 int func_00275360(int a0, int *p); /* DEBT(TYPE): see c_2746A8.c */
-void func_00275368(int base, ScriptCtx *ctx);
+void func_00275368(ScriptWork *base, ScriptCtx *ctx);
 void func_00275380(void);
-void func_002754B8(int base, ScriptCtx *ctx);
+void func_002754B8(ScriptWork *base, ScriptCtx *ctx);
 void func_002754F8(void);
 /* Callees below are partly INCLUDE_ASM. For those, argument count, void/int return and pointer-vs-int were read from the disassembly; widths stay `int` (narrowing parameters to u8/u16 changes caller codegen, tested). Prototypes that still disagree with the asm carry their own DEBT(TYPE). */
 SysVt *GetCD(void);

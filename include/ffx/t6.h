@@ -132,9 +132,10 @@ struct T6_PrEnt {
 };
 
 struct T6_PrDef {
-    u8 pad0[0xC];
+    T6_PrDef *next;
+    u8 pad4[8];
     s32 flag : 1;
-    u8 pad10[4];
+    s32 startTime;
     s32 w14;
     s32 w18;
     s32 w1C;
@@ -150,7 +151,8 @@ struct T6_PrCls {
     ScriptWork *first;
     int w8;
     u16 count;
-    u16 padE;
+    u8 callbackIndex;
+    u8 padF;
 };
 
 /* ---- pppFpSaveStat ---- */

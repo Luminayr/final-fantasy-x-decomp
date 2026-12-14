@@ -135,20 +135,9 @@ typedef struct HeapMgrV {
 
 void pppCreateHeap(HHead *h, HBlk *buf, int size);
 
-/* DEBT(NAME): per-slot callback table, indexed by the script header's byte 0xE (func_0026ABD8) */
-extern void (**D_006A3BC8)(char *base, int arg);
+typedef void (*ScriptSlotCallback)(ScriptWork *base, int arg);
+extern ScriptSlotCallback *D_006A3BC8;
 void pppDeletePObject(ScriptWork *o);
-
-/* DEBT(NAME): views used by func_0026ABD8: event word 4, script memory header with an info block at +8 */
-typedef struct ScrInfoE {
-    u8 pad0[0xE];
-    u8 bE;
-} ScrInfoE;
-
-typedef struct ScrMemE {
-    u8 pad0[8];
-    ScrInfoE *info;
-} ScrMemE;
 
 typedef struct EvW4 {
     int w0;
