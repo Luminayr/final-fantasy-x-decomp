@@ -1,7 +1,5 @@
 #include "trail_scene.h"
 
-extern void func_01B03E00(float *);
-
 void func_01B03500(void) {
     TrailScene *work = D_01B0B398;
     P8PObj *sub = &work->objects[2];

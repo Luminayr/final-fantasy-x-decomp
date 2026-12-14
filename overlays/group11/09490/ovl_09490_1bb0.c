@@ -1,17 +1,8 @@
-#include "trail_flight.h"
+#include "trail_scene.h"
 #include "vu0.h"
 
-extern P8PppMgr D_01B0B2D0;
-extern TrailScene *D_01B0B398;
-
 extern s32 func_00116068(void);
-extern void func_002DD128(float *);
-extern void func_01B01B58(s32, float *);
-extern void func_01B03E00(float *);
-extern void func_01B03E98(SeededTrail *, ShapeAnimation *);
-extern void func_01B03F18(SeededTrail *, float *, float *);
-extern void func_01B07080(P8Task *);
-extern ShapeAnimation **func_01B07948(P8PppMgr *, s32);
+extern void func_002DD128(P9Vec *);
 
 static inline void copy_vec(void *dst, void *src) {
     MMI_COPY_LQ_A3(dst, src);
@@ -19,7 +10,7 @@ static inline void copy_vec(void *dst, void *src) {
 }
 
 void func_01B01BB0(P8Task *arg0) {
-    float mat[16];
+    P9Vec mat[4];
     float pos[4];
     TrailGroup *blk = &D_01B0B398->group;
     SeededTrail *trail;
@@ -54,9 +45,9 @@ void func_01B01BB0(P8Task *arg0) {
 
     if (blk->mode == 0) {
         func_002DD128(mat);
-        mat[10] = 0.2f;
-        mat[5] = 0.2f;
-        mat[0] = 0.2f;
+        mat[2].z = 0.2f;
+        mat[1].y = 0.2f;
+        mat[0].x = 0.2f;
         func_01B03F18(trail, mat, pos);
     }
 }

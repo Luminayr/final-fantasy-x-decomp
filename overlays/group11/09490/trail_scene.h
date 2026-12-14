@@ -2,6 +2,7 @@
 #define FFX_09490_SCENE_H
 
 #include "trail_flight.h"
+#include "animated_particle_slot.h"
 
 /* DEBT(ORDER): keep the source address live until the paired store. */
 #define TRAIL_SQ_A3(dst, src) __asm__ volatile("sq $7, 0(%0)" : : "r"(dst), "r"(src) : "memory")
@@ -21,5 +22,39 @@ void func_01B07080(P8Task *);
 void func_01B071C8(P8Task *);
 P8PObj *func_01B07360(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
 int func_01B07828(P8PppMgr *, P8PObj *);
+
+struct Chr;
+struct MdcHdr;
+extern struct MdcHdr *D_01B0B39C;
+
+void func_01B013E0(float *);
+void func_01B01638(float *);
+void func_01B018B8(float *);
+void func_01B01B58(int mode, float *position);
+void func_01B01BB0(P8Task *);
+void func_01B01CE8(SeededTrail *);
+void func_01B01E90(TrailFlight *, float *, int);
+void func_01B02170(TrailFlight *, int);
+void func_01B02658(TrailFlight *, int);
+
+struct Chr *func_01B03CD8(void);
+void func_01B03CF8(void);
+void func_01B03E00(float *position);
+void func_01B03E48(void);
+void func_01B03E70(void);
+void func_01B03E98(SeededTrail *, ShapeAnimation *);
+void func_01B03F18(SeededTrail *, P9Vec *basis, float *position);
+void func_01B04478(float *angles, float *position, int alpha);
+void func_01B046A8(P8PObj *);
+int func_01B04838(int);
+void func_01B04A88(int, float *position, int);
+ShapeAnimation **func_01B07948(P8PppMgr *, int);
+void func_01B07978(P8PObj *);
+
+extern AnimatedParticleSlot *D_01B10470;
+void func_01B0AAC8(TrailFlash *, int);
+void func_01B0AB08(P8Task *);
+P8Task *func_01B0AC80(AnimatedParticleSlot *, int);
+void func_01B0ADC8(P8Task *);
 
 #endif

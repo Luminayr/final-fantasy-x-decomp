@@ -4,10 +4,6 @@
 extern s32 D_01B00D2C;
 extern void D_01B02510(P8Task *);
 
-extern void func_01B02658(TrailFlight *, s32);
-extern void func_01B03E00(float *);
-extern void func_01B03E48(void);
-extern void func_01B04A88(s32, float *, s32);
 extern void func_01B080C8(void *, float *, float *);
 extern float func_01B08270(float *, float *);
 

@@ -1,17 +1,9 @@
-#include "trail_flight.h"
+#include "trail_scene.h"
 #include "vu0.h"
 
 extern s32 D_01B00D2C;
 extern void D_01B01F38(P8Task *);
-extern TrailScene *D_01B0B398;
 
-extern void func_01B01CE8(SeededTrail *);
-extern void func_01B02170(TrailFlight *, s32);
-extern void func_01B03E00(float *);
-extern void func_01B03E48(void);
-extern void func_01B04A88(s32, float *, s32);
-extern P8Task *func_01B07000(P8TaskFn);
-extern void func_01B071C8(P8Task *);
 extern void func_01B080C8(void *, float *, float *);
 extern float func_01B08270(float *, float *);
 

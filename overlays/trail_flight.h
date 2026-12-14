@@ -54,9 +54,8 @@ typedef struct {
 typedef struct {
     u8 pad00[0x80];
     ShapeColor startColor, endColor;
-    int unk88;
-    u8 pad8C[0xC];
-    u8 unk98, unk99;
+    int delay, remaining, duration, hold;
+    u8 drawArgs[2];
     u8 pad9A[0x86];
 } TrailFlash;
 

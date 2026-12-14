@@ -1,12 +1,10 @@
+#include "trail_scene.h"
 #include "mdc_draw.h"
 #include "vu0.h"
 
 typedef float Mtx4[4][4];
 
-extern MdcHdr *D_01B0B39C;
-
 extern s32 Sg_PacketGetPtr(void);
-extern void *func_01B03CD8(void);
 extern void func_002DD128(Mtx4);
 extern float func_00110AF0(void *);
 extern float Ch_GetScaleX(void *);
@@ -22,7 +20,7 @@ extern int Ch_TextureSetClutBase(void *, s32, s32);
 extern void Ch_TextureLoadImage(void *, s32);
 extern void func_0010D4D8(void *, s32);
 
-void func_01B04478(void *arg0, u_long128 *arg1, s32 arg2) {
+void func_01B04478(float *angles, float *position, s32 alpha) {
     OverlayDraw draw;
     Mtx4 mtx0;
     Mtx4 mtx1;
@@ -30,13 +28,13 @@ void func_01B04478(void *arg0, u_long128 *arg1, s32 arg2) {
     Mtx4 mtx3;
     Mtx4 mtx4;
     Mtx4 mtx5;
-    void *ch;
+    struct Chr *ch;
     float s;
 
     draw.flags = 0x1C;
     draw.packetStart = (void *)Sg_PacketGetPtr();
     draw.drawIdLo = 0x44;
-    draw.alpha = arg2;
+    draw.alpha = alpha;
     draw.drawIdHi = 0x80;
     draw.red = 0x80;
     draw.green = 0x80;
@@ -68,8 +66,8 @@ void func_01B04478(void *arg0, u_long128 *arg1, s32 arg2) {
     mtx0[1][1] *= Ch_GetScaleY(ch);
     mtx0[2][2] *= Ch_GetScaleZ(ch);
 
-    func_01B082F0(mtx0, arg0);
-    MMI_COPY_LQ_A3(mtx0[3], arg1);
+    func_01B082F0(mtx0, angles);
+    MMI_COPY_LQ_A3(mtx0[3], position);
     MMI_COPY_SQ_A3(mtx0[3]);
 
     func_01B06120(mtx2, mtx3);

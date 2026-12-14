@@ -1,8 +1,6 @@
 #include "trail_scene.h"
 #include "vu0.h"
 
-extern void func_01B046A8(P8PObj *);
-
 void func_01B03380(void) {
     func_01B07828(&D_01B0B2D0, &D_01B0B398->objects[16]);
 }

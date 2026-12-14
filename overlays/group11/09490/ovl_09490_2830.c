@@ -9,11 +9,8 @@ extern s32 func_00116068(void);
 extern s32 func_001C00A0(s32);
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
-extern void func_01B04478(void *, void *, s32);
-extern s32 func_01B04838(s32);
 extern void func_01B080C8(void *, void *, void *);
 extern void func_01B081D0(void *, void *, void *);
-extern void func_01B0AAC8(void *, s32);
 
 void func_01B02830(void) {
     TrailScene *s = D_01B0B398;
@@ -173,7 +170,7 @@ void func_01B02970(P8Task *arg0) {
     if (obj->remaining < 20) {
         alpha = (obj->remaining * 0x80) / 20;
     }
-    func_01B04478(&obj->angles, pos, alpha);
+    func_01B04478(&obj->angles.x, &pos->x, alpha);
 
     if (obj->remaining <= 0) {
         sub->completed++;
@@ -217,7 +214,7 @@ void func_01B02CD0(P8Task *arg0) {
     }
     pos.w = 1.0f;
 
-    func_01B04478(anglesPtr, &pos, 0x80);
+    func_01B04478(&anglesPtr->x, &pos.x, 0x80);
 
     if (obj->remaining <= 0) {
         /* DEBT(REG): keep the random z component in f3 through the threshold checks. */
@@ -280,19 +277,19 @@ void func_01B02CD0(P8Task *arg0) {
         obj->remaining = 0x28;
 
         if (sub->mode == 1) {
-            TrailFlash *sub2 = &s->flash;
-            sub2->unk98 = 0x48;
-            sub2->startColor.rgba[3] = 0x80;
-            sub2->startColor.rgba[2] = 0x80;
-            sub2->startColor.rgba[1] = 0x80;
-            sub2->startColor.rgba[0] = 0x80;
-            sub2->endColor.rgba[0] = 0x80;
-            sub2->endColor.rgba[1] = 0x80;
-            sub2->endColor.rgba[2] = 0x80;
-            sub2->endColor.rgba[3] = 0;
-            sub2->unk88 = 0;
-            sub2->unk99 = 0;
-            func_01B0AAC8(sub2, 0x14);
+            TrailFlash *flash = &s->flash;
+            flash->drawArgs[0] = 0x48;
+            flash->startColor.rgba[3] = 0x80;
+            flash->startColor.rgba[2] = 0x80;
+            flash->startColor.rgba[1] = 0x80;
+            flash->startColor.rgba[0] = 0x80;
+            flash->endColor.rgba[0] = 0x80;
+            flash->endColor.rgba[1] = 0x80;
+            flash->endColor.rgba[2] = 0x80;
+            flash->endColor.rgba[3] = 0;
+            flash->delay = 0;
+            flash->drawArgs[1] = 0;
+            func_01B0AAC8(flash, 0x14);
         }
 
         arg0->top->fn = func_01B02970;

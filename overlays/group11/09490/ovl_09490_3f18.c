@@ -1,17 +1,6 @@
-#include "seeded_trail.h"
+#include "trail_draw.h"
+#include "trail_scene.h"
 #include "vu0.h"
-
-typedef struct {
-    u8 pad00[4];
-    u8 rgba[4];
-    u8 pad08[8];
-    void *mat;
-    void *w14;
-    u8 pad18[4];
-    void *w1C;
-} OvlDraw;
-
-extern OvlDraw D_01B00F20;
 
 extern s32 func_00116068(void);
 extern void func_01B06120(void *, void *);
@@ -23,9 +12,8 @@ extern void func_002DD128(void *);
 extern void func_002DD1C8(void *, void *, float);
 extern void func_002DCE08(void *, void *, void *);
 extern void func_002DCE38(void *, void *, void *);
-extern void *func_002CD590(void *, void *);
 
-void func_01B03F18(SeededTrail *tr, P9Vec *basis, P9Vec *curPos) {
+void func_01B03F18(SeededTrail *tr, P9Vec *basis, float *curPos) {
     P9Vec mat0[4];
     P9Vec mat1[4];
     P9Vec mat2[4];
@@ -33,7 +21,7 @@ void func_01B03F18(SeededTrail *tr, P9Vec *basis, P9Vec *curPos) {
     P9Vec p0;
     P9Vec diff;
     P9Vec interp;
-    OvlDraw *draw;
+    ShapeDrawParams *draw;
     int remain;
     P9Vec *m1 = mat1;
     P9Vec *m2 = mat2;
@@ -47,8 +35,8 @@ void func_01B03F18(SeededTrail *tr, P9Vec *basis, P9Vec *curPos) {
 
     func_01B06120(m1, m2);
     draw = &D_01B00F20;
-    draw->mat = mat0;
-    draw->w1C = mat3;
+    draw->matrix = mat0;
+    draw->secondMatrix = mat3;
 
     {
         P9Vec *dst = ShapeTrailSample(tr, tr->head);
@@ -111,7 +99,7 @@ done_anim:
             VU0_OP("vwaitq");
             VU0_OP("vaddq.x $vf1, $vf0, Q");
             VU0_QMFC2(lenBits, 1);
-            __asm__ volatile("mtc1 %1, %0" : "=f"(segLen) : "r"(lenBits));
+            MIPS_MTC1(segLen, lenBits);
             idx--;
             if (idx < 0) {
                 idx = 31;
@@ -125,10 +113,10 @@ done_anim:
         }
 
         seed = (seed * 0x80D + 7) & 0xFFFF;
-        draw->rgba[0] = (tr->endColor.rgba[0] * i + tr->startColor.rgba[0] * (tr->steps - i)) / tr->steps;
-        draw->rgba[1] = (tr->endColor.rgba[1] * i + tr->startColor.rgba[1] * (tr->steps - i)) / tr->steps;
-        draw->rgba[2] = (tr->endColor.rgba[2] * i + tr->startColor.rgba[2] * (tr->steps - i)) / tr->steps;
-        draw->rgba[3] = (tr->endColor.rgba[3] * i + tr->startColor.rgba[3] * (tr->steps - i)) / tr->steps;
+        draw->color.channel[0] = (tr->endColor.rgba[0] * i + tr->startColor.rgba[0] * (tr->steps - i)) / tr->steps;
+        draw->color.channel[1] = (tr->endColor.rgba[1] * i + tr->startColor.rgba[1] * (tr->steps - i)) / tr->steps;
+        draw->color.channel[2] = (tr->endColor.rgba[2] * i + tr->startColor.rgba[2] * (tr->steps - i)) / tr->steps;
+        draw->color.channel[3] = (tr->endColor.rgba[3] * i + tr->startColor.rgba[3] * (tr->steps - i)) / tr->steps;
 
         if (acc >= segLen) {
             MMI_COPY_LQ_A3(&interp, &p0);
@@ -155,8 +143,8 @@ done_anim:
             func_002DCE38(mat0, m1, mat0);
         }
 
-        if (draw->rgba[3] != 0) {
-            draw->w14 = func_002CD590(SeededTrailImage(tr, seed), draw);
+        if (draw->color.channel[3] != 0) {
+            draw->packet = func_002CD590(SeededTrailImage(tr, seed), draw);
         }
     }
 }

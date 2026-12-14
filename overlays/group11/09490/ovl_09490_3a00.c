@@ -11,12 +11,10 @@ extern s32 D_01B0B310;
 extern u8 *D_01B0B314;
 extern u8 D_01B0B318[];
 extern u8 D_01B0B378[];
-extern u8 *D_01B0B39C;
 extern u8 *D_01B0B3A0;
 
 extern void op_oef2_set2(void *);
 extern void func_01B01210(P8Task *);
-extern void func_01B03CF8(void);
 extern void func_01B03D78(void);
 extern void func_01B03DD8(void);
 extern void func_01B060C8(void *, s32, s32);
@@ -27,7 +25,6 @@ extern s32 func_01B07440(P8PppMgr *, void *);
 extern void func_01B08720(void);
 extern void func_01B0A9A0(void *, s32);
 extern s32 func_01B0A9C0(void *);
-extern void func_01B0AC80(void *, s32);
 
 void func_01B03B50(P8Task *task);
 void func_01B03C58(P8Task *task);
@@ -45,7 +42,7 @@ s32 func_01B03A38(void) {
     D_01B0B310 = 0;
     D_01B0B314 = base + 0x40000;
     D_01B0B3A0 = base + 0x180000;
-    D_01B0B39C = base + 0x1C0000;
+    D_01B0B39C = (struct MdcHdr *)(base + 0x1C0000);
     D_01B0B398 = (TrailScene *)(base + 0x1D8000);
 
     st = &D_01B0B2D0;
@@ -59,7 +56,7 @@ s32 func_01B03A38(void) {
     task->group = 1;
     func_01B071C8(task);
 
-    func_01B0AC80(base + 0x1C8000, 0x200);
+    func_01B0AC80((AnimatedParticleSlot *)(base + 0x1C8000), 0x200);
 
     task = func_01B07000(func_01B03C58);
     task->group = 2;

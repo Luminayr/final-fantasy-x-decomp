@@ -6,14 +6,12 @@ extern s32 func_001ACEA0(void);
 extern float func_002B3DB0(float);
 extern void func_01B02CD0(P8Task *);
 extern void func_01B03080(P8PObj *);
-extern void func_01B03E00(void *);
-extern void func_01B04A88(s32, void *, s32);
 extern void func_01B080C8(void *, void *, void *);
 extern void func_01B081D0(void *, void *, void *);
 extern float func_01B08270(void *, void *);
 
 void func_01B030C8(TrailCommand *arg0) {
-    P9Vec v0;
+    P8Vec v0;
     P9Vec v1;
     P9Vec v2;
     TrailScene *s;
@@ -38,7 +36,7 @@ void func_01B030C8(TrailCommand *arg0) {
         MMI_COPY_LQ_A3(&v0, &s->origin);
         MMI_COPY_SQ_A3(&v0);
     } else {
-        func_01B03E00(&v0);
+        func_01B03E00(v0.f);
     }
 
     v1.x = 0.0f;
@@ -62,7 +60,7 @@ void func_01B030C8(TrailCommand *arg0) {
     MMI_COPY_SQ_A3(positionPtr);
 
     destinationPtr = &obj->motion.destination;
-    func_01B04A88(0, destinationPtr, 4);
+    func_01B04A88(0, &destinationPtr->x, 4);
     if (sub->mode == 0) {
         obj->motion.destination.x += func_002B3DB0(4.0f);
         obj->motion.destination.y += func_002B3DB0(4.0f);

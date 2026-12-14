@@ -2,8 +2,6 @@
 
 extern s32 D_01B00A30[];
 
-extern void func_01B046A8(P8PObj *);
-
 void func_01B023C0(TrailCommand *arg0) {
     TrailScene *s = D_01B0B398;
     TrailVolley *sub = &s->volley;

@@ -1,4 +1,4 @@
-#include "seeded_trail.h"
+#include "trail_scene.h"
 
 extern void func_01B08760(ShapePlayer *, ShapeAnimation *);
 

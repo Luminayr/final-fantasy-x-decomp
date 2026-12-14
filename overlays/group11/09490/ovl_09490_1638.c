@@ -1,11 +1,10 @@
+#include "trail_scene.h"
 #include "animated_particle_slot.h"
 
 extern s32 D_00307F2C;
-extern u8 D_01B0B2D0;
 
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
-extern ShapeAnimation **func_01B07948(void *, s32);
 extern void func_01B08760(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *func_01B0AD18(void);
 

@@ -1,7 +1,5 @@
 #include "trail_scene.h"
 
-extern void func_01B03E48(void);
-
 void func_01B03028(void) {
     TrailScene *work = D_01B0B398;
     BounceGroup *blk = &work->bounce;

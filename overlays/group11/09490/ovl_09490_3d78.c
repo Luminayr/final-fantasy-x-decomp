@@ -3,9 +3,7 @@
 extern u8 D_01B0B378[];
 extern s32 D_01B0B38C;
 
-extern void func_01B03E70(void);
 extern float func_01B04960(s32);
-extern void func_01B04A88(s32, void *, s32);
 extern void func_01B06770(void *, s32);
 
 void func_01B03D78(void) {

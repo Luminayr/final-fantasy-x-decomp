@@ -5,9 +5,6 @@ extern void D_01B07958(P8PObj *);
 
 extern s32 func_00116068(void);
 extern float func_002B3DB0(float);
-extern void func_01B03E00(float *);
-extern void func_01B03E48(void);
-extern void func_01B04478(void *, float *, s32);
 extern float func_01B04EA0(s32);
 extern void func_01B05098(float *);
 extern void func_01B080C8(void *, float *, float *);

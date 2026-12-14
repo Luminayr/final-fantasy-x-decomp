@@ -1,13 +1,12 @@
+#include "trail_scene.h"
 #include "animated_particle_slot.h"
 #include "ffx/oef2.h"
 
 extern u32 D_00307F2C;
-extern u8 D_01B0B2D0[];
 extern Oef2Hdr D_01B10AB0;
 
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
-extern ShapeAnimation **func_01B07948(void *, s32);
 extern void func_01B08760(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *func_01B0AD18(void);
 
@@ -42,7 +41,7 @@ void func_01B013E0(float *pos) {
     if ((D_00307F2C & 3) == 0) {
         p = func_01B0AD18();
         if (p != 0) {
-            tex = *func_01B07948(D_01B0B2D0, 8);
+            tex = *func_01B07948(&D_01B0B2D0, 8);
             func_01B08760(&p->animation, tex);
             p->pos[0] = pos[0] + func_002B3DB0(2.0f);
             p->pos[1] = pos[1];
