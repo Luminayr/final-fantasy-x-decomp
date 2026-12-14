@@ -1,18 +1,13 @@
 /* tu_080 0x148f40-0x14b260: low; ~Atel (config/tu_map.tsv) */
 #define func_00149080 _hdr_func_00149080
-#define AtelGetGuideMapActorInfo _hdr_AtelGetGuideMapActorInfo
-#define func_001499A8 _hdr_func_001499A8
 #include "common.h"
 #include "ffx/q2.h"
 #include "ffx/r1.h"
 #include "ffx/s1.h"
 #include "ffx/u0.h"
 #include "ffx/actor_resources.h"
-#undef func_001499A8
-#undef AtelGetGuideMapActorInfo
 #undef func_00149080
 
-char *func_00139178(char *p, int kind, int i);
 void func_00148F40(char *p);
 void func_001387F0(void);
 void func_00138800(int a, int b);
@@ -299,15 +294,6 @@ int func_001497E0(void)
     return func_00149770();
 }
 
-typedef struct GuideMapActorInfo {
-    int id;
-    int flags;
-    float x;
-    float y;
-    float z;
-    float dir;
-} GuideMapActorInfo;
-
 int AtelGetGuideMapActorInfo(int idx, GuideMapActorInfo *out)
 {
     int res = 0;
@@ -318,13 +304,13 @@ int AtelGetGuideMapActorInfo(int idx, GuideMapActorInfo *out)
             int id = func_001390C8(D_0058E3D8->p48, idx);
             int flags = func_00139120(D_0058E3D8->p48, idx);
             Actor *a = AtelGetBasicWork(id);
-            int wBC;
+            int overrideFlags;
 
-            res = (*(u32 *)&a->flags34 >> 27) & 1;
+            res = (a->flags34.u >> 27) & 1;
             out->id = id;
-            wBC = *(int *)((u8 *)a + 0xBC);
-            if (wBC < 0) {
-                flags = wBC & 0x7FFFFFFF;
+            overrideFlags = (s32)a->wBC;
+            if (overrideFlags < 0) {
+                flags = overrideFlags & 0x7FFFFFFF;
             }
             if (D_0058E3D8->flags & 0x800000) {
                 if (id == func_00145558()) {
@@ -332,7 +318,7 @@ int AtelGetGuideMapActorInfo(int idx, GuideMapActorInfo *out)
                 }
             }
             out->flags = flags;
-            func_001495A8(*(u16 *)((u8 *)a + 0x2E), &out->x, &out->y, &out->z);
+            func_001495A8(a->id, &out->x, &out->y, &out->z);
             switch (a->hdr->type) {
             case 2:
             case 3:
@@ -341,7 +327,7 @@ int AtelGetGuideMapActorInfo(int idx, GuideMapActorInfo *out)
                 out->dir = 0.0f;
                 break;
             default:
-                out->dir = func_0013B7B8(*(u16 *)((u8 *)a + 0x2E));
+                out->dir = func_0013B7B8(a->id);
                 break;
             }
         } else {
@@ -405,111 +391,32 @@ int func_00149A98(int v)
 }
 
 void SndSetFootSep(s32 a, s32 b, s32 c, s32 d);
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void AtelEventRegistFootInfo(void *p) {
-    s32 *temp_2;
-    s32 *temp_2_2;
-    s32 *temp_2_3;
-    s32 *temp_2_4;
-    register s32 temp_20 __asm__("$20");
-    s32 temp_20_3;
-    s32 temp_20_4;
-    s32 var_16;
-    s32 var_16_3;
-    s32 var_16_4;
-    s32 var_18;
-    s32 var_18_2;
-    s32 var_18_3;
-    s32 var_18_4;
-    s32 var_19;
-    s32 var_19_2;
-    s32 var_19_3;
-    s32 var_19_4;
-    register void * var_17 __asm__("$17");
-    void *var_17_2;
-    void *var_17_3;
-    void *var_17_4;
+/* The two alternating banks share channel 4, set only from the first row. */
+static inline void registerFootBank(void *p, int kind, int ch0, int ch1, int ch2, int ch3) {
+    int slot, i;
 
-    var_18 = 0;
-    do {
-        temp_2 = (s32 *)func_00139178(p, 0, var_18);
-        var_17 = ((s32 *)((u8 *)temp_2 + (4)));
-        if ((temp_2 != 0) && (temp_20 = *temp_2, var_16 = 0, (temp_20 > 0))) {
-            var_19 = var_18 + 1;
-            do {
-                SndSetFootSep(0, var_18, var_16, *(s32 *)((u8 *)var_17 + 0));
-                SndSetFootSep(1, var_18, var_16, *(s32 *)((u8 *)var_17 + 4));
-                if (var_16 == 0) {
-                    SndSetFootSep(4, var_18, 0, *(s32 *)((u8 *)var_17 + 8));
+    for (slot = 0; slot < 16; slot++) {
+        AtelFootTable *table = func_00139178(p, kind, slot);
+        if (table) {
+            AtelFootRow *row = table->rows;
+            int count = table->count;
+            for (i = 0; i < count; i++, row++) {
+                SndSetFootSep(ch0, slot, i, row->sound[0]);
+                SndSetFootSep(ch1, slot, i, row->sound[1]);
+                if (ch2 != 4 || i == 0) {
+                    SndSetFootSep(ch2, slot, i, row->sound[2]);
                 }
-                SndSetFootSep(5, var_18, var_16, *(s32 *)((u8 *)var_17 + 0xC));
-                var_16 += 1;
-                var_17 += 0x10;
-            } while (var_16 < temp_20);
-        } else {
-            var_19 = var_18 + 1;
+                SndSetFootSep(ch3, slot, i, row->sound[3]);
+            }
         }
-        var_18 = var_19;
-    } while (var_18 < 0x10);
-    var_18_2 = 0;
-    do {
-        temp_2_2 = (s32 *)func_00139178(p, 1, var_18_2);
-        var_17_2 = ((s32 *)((u8 *)temp_2_2 + (4)));
-        if ((temp_2_2 != 0) && (temp_20 = *temp_2_2, var_16 = 0, (temp_20 > 0))) {
-            var_19_2 = var_18_2 + 1;
-            do {
-                SndSetFootSep(2, var_18_2, var_16, *(s32 *)((u8 *)var_17_2 + 0));
-                SndSetFootSep(3, var_18_2, var_16, *(s32 *)((u8 *)var_17_2 + 4));
-                SndSetFootSep(6, var_18_2, var_16, *(s32 *)((u8 *)var_17_2 + 8));
-                SndSetFootSep(7, var_18_2, var_16, *(s32 *)((u8 *)var_17_2 + 0xC));
-                var_16 += 1;
-                var_17_2 += 0x10;
-            } while (var_16 < temp_20);
-        } else {
-            var_19_2 = var_18_2 + 1;
-        }
-        var_18_2 = var_19_2;
-    } while (var_18_2 < 0x10);
-    var_18_3 = 0;
-    do {
-        temp_2_3 = (s32 *)func_00139178(p, 2, var_18_3);
-        var_17_3 = ((s32 *)((u8 *)temp_2_3 + (4)));
-        if ((temp_2_3 != 0) && (temp_20_3 = *temp_2_3, var_16_3 = 0, (temp_20_3 > 0))) {
-            var_19_3 = var_18_3 + 1;
-            do {
-                SndSetFootSep(8, var_18_3, var_16_3, *(s32 *)((u8 *)var_17_3 + 0));
-                SndSetFootSep(9, var_18_3, var_16_3, *(s32 *)((u8 *)var_17_3 + 4));
-                if (var_16_3 == 0) {
-                    SndSetFootSep(4, var_18_3, 0, *(s32 *)((u8 *)var_17_3 + 8));
-                }
-                SndSetFootSep(0xD, var_18_3, var_16_3, *(s32 *)((u8 *)var_17_3 + 0xC));
-                var_16_3 += 1;
-                var_17_3 += 0x10;
-            } while (var_16_3 < temp_20_3);
-        } else {
-            var_19_3 = var_18_3 + 1;
-        }
-        var_18_3 = var_19_3;
-    } while (var_18_3 < 0x10);
-    var_18_4 = 0;
-    do {
-        temp_2_4 = (s32 *)func_00139178(p, 3, var_18_4);
-        var_17_4 = ((s32 *)((u8 *)temp_2_4 + (4)));
-        if ((temp_2_4 != 0) && (temp_20_4 = *temp_2_4, var_16_4 = 0, (temp_20_4 > 0))) {
-            var_19_4 = var_18_4 + 1;
-            do {
-                SndSetFootSep(0xA, var_18_4, var_16_4, *(s32 *)((u8 *)var_17_4 + 0));
-                SndSetFootSep(0xB, var_18_4, var_16_4, *(s32 *)((u8 *)var_17_4 + 4));
-                SndSetFootSep(0xE, var_18_4, var_16_4, *(s32 *)((u8 *)var_17_4 + 8));
-                SndSetFootSep(0xF, var_18_4, var_16_4, *(s32 *)((u8 *)var_17_4 + 0xC));
-                var_16_4 += 1;
-                var_17_4 += 0x10;
-            } while (var_16_4 < temp_20_4);
-        } else {
-            var_19_4 = var_18_4 + 1;
-        }
-        var_18_4 = var_19_4;
-    } while (var_18_4 < 0x10);
+    }
+}
+
+void AtelEventRegistFootInfo(void *p) {
+    registerFootBank(p, 0, 0, 1, 4, 5);
+    registerFootBank(p, 1, 2, 3, 6, 7);
+    registerFootBank(p, 2, 8, 9, 4, 13);
+    registerFootBank(p, 3, 10, 11, 14, 15);
 }
 
 /* DEBT(TYPE): this caller passes the id unmasked, the shared prototypes take u16 */
@@ -861,39 +768,39 @@ void func_0014A650(Actor *a, int id, float x, float y, float z)
     }
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
+/* DEBT(CAST): advance the base by one binding so the load retains the actor field displacement. */
 void func_0014A730(Actor *a, s32 v) {
-    Actor *var_16;
-    s32 var_17;
-    register s32 mask __asm__("$18");
+    Actor *cursor;
+    s32 remaining;
+    register s32 mask __asm__("$18"); /* DEBT(REG): retain the particle ID mask in s2 across cleanup calls */
 
     if (a->hdr->type == 1) {
-        var_16 = a;
+        cursor = a;
         if (v == 0) {
             mask = 0xFFFF7FFF;
-            __asm__ volatile("" : "+r"(mask));
-            var_17 = 3;
+            __asm__ volatile("" : "+r"(mask)); /* DEBT(ORDER): finish the mask before loading the countdown */
+            remaining = 3;
             do {
-                if ((*(u16 *)((u8 *)(var_16) + (0xB18))) & mask) {
-                    (*(u16 *)((u8 *)(var_16) + (0xB18))) = 0U;
+                if (cursor->fp[0].id & mask) {
+                    cursor->fp[0].id = 0U;
                     func_00269DA8(v);
                 }
-                var_17 -= 1;
-                var_16 = (Actor *)((u8 *)var_16 + (0x10));
-            } while (var_17 >= 0);
+                remaining -= 1;
+                cursor = (Actor *)((u8 *)cursor + sizeof(*cursor->fp));
+            } while (remaining >= 0);
             return;
         }
         mask = 0xFFFF7FFF;
-        __asm__ volatile("" : "+r"(mask));
-        var_17 = 3;
+        __asm__ volatile("" : "+r"(mask)); /* DEBT(ORDER): finish the mask before loading the countdown */
+        remaining = 3;
         do {
-            if (((*(u16 *)((u8 *)(var_16) + (0xB18))) & mask) == v) {
-                (*(u16 *)((u8 *)(var_16) + (0xB18))) = 0U;
+            if ((cursor->fp[0].id & mask) == v) {
+                cursor->fp[0].id = 0U;
                 func_00269DA8(v);
             }
-            var_17 -= 1;
-            var_16 = (Actor *)((u8 *)var_16 + (0x10));
-        } while (var_17 >= 0);
+            remaining -= 1;
+            cursor = (Actor *)((u8 *)cursor + sizeof(*cursor->fp));
+        } while (remaining >= 0);
     }
 }
 

@@ -271,36 +271,36 @@ int func_00138D10(int n) {
     return (w[n / 32] >> n) & 1;
 }
 
-Fmt138 *func_00138D60(char *p) {
+AtelExpansion *func_00138D60(char *p) {
     int off = *(int *)(p + 0x2C);
 
-    return off ? (Fmt138 *)(p + off) : 0;
+    return off ? (AtelExpansion *)(p + off) : 0;
 }
 
-Sub138 *func_00138D78(char *p) {
-    Sub138 *r = 0;
-    Fmt138 *q = func_00138D60(p);
+AtelExpansionExtra *func_00138D78(char *p) {
+    AtelExpansionExtra *r = 0;
+    AtelExpansion *q = func_00138D60(p);
 
     if (q != 0) {
-        if (q->w3C != 0) {
-            r = (Sub138 *)(p + q->w3C);
+        if (q->extraOffset != 0) {
+            r = (AtelExpansionExtra *)(p + q->extraOffset);
         }
     }
     return r;
 }
 
 int AtelGetBinHdrExpandAddChr(char *p) {
-    Fmt138 *q = func_00138D60(p);
+    AtelExpansion *q = func_00138D60(p);
     int v = 0;
 
     if (q != 0) {
-        v = q->w4;
+        v = q->addChr;
     }
     return v;
 }
 
 int func_00138DF0(char *p) {
-    Fmt138 *q = func_00138D60(p);
+    AtelExpansion *q = func_00138D60(p);
     int v = 0;
 
     if (q != 0) {
@@ -310,7 +310,7 @@ int func_00138DF0(char *p) {
 }
 
 char *func_00138E20(char *p) {
-    Fmt138 *q = func_00138D60(p);
+    AtelExpansion *q = func_00138D60(p);
 
     if (q == 0) {
         return 0;
@@ -319,7 +319,7 @@ char *func_00138E20(char *p) {
 }
 
 int func_00138E60(char *p) {
-    Fmt138 *q = func_00138D60(p);
+    AtelExpansion *q = func_00138D60(p);
     int v = 0;
 
     if (q != 0) {
@@ -329,25 +329,25 @@ int func_00138E60(char *p) {
 }
 
 int func_00138E90(char *p) {
-    Fmt138 *f = func_00138D60(p);
+    AtelExpansion *f = func_00138D60(p);
 
-    return f ? (f->wC ? *(int *)(p + f->wC) : 0) : 0;
+    return f ? (f->actorsOffset ? ((AtelActorTable *)(p + f->actorsOffset))->count : 0) : 0;
 }
 
 int func_00138ED8(char *p, int i) {
-    Fmt138 *f = func_00138D60(p);
+    AtelExpansion *f = func_00138D60(p);
 
-    return f ? (f->wC ? ((U0Tbl *)(p + f->wC))->e[i].a : 0) : 0;
+    return f ? (f->actorsOffset ? ((AtelActorTable *)(p + f->actorsOffset))->entries[i].id : 0) : 0;
 }
 
 int func_00138F30(char *p, int i) {
-    Fmt138 *f = func_00138D60(p);
+    AtelExpansion *f = func_00138D60(p);
 
-    return f ? (f->wC ? ((U0Tbl *)(p + f->wC))->e[i].b : 0) : 0;
+    return f ? (f->actorsOffset ? ((AtelActorTable *)(p + f->actorsOffset))->entries[i].flags : 0) : 0;
 }
 
 char *func_00138F88(char *p) {
-    Fmt138 *q = func_00138D60(p);
+    AtelExpansion *q = func_00138D60(p);
 
     if (q != 0) {
         if (q->w10 != 0) {
@@ -358,25 +358,25 @@ char *func_00138F88(char *p) {
 }
 
 float func_00138FC8(char *p) {
-    Fmt138 *q = func_00138D60(p);
+    AtelExpansion *q = func_00138D60(p);
 
     if (q != 0) {
-        return q->f14;
+        return q->guideRotation;
     }
     return 0.0f;
 }
 
 float func_00138FF0(char *p, int i) {
-    Sub138 *r = func_00138D78(p);
+    AtelExpansionExtra *r = func_00138D78(p);
 
     if (r == 0) {
         return func_00138FC8(p);
     }
-    return r->f44[i];
+    return r->guideRotations[i];
 }
 
 char *func_00139048(char *p) {
-    Sub138 *r = func_00138D78(p);
+    AtelExpansionExtra *r = func_00138D78(p);
     char *v = 0;
 
     if (r != 0) {
@@ -386,40 +386,40 @@ char *func_00139048(char *p) {
 }
 
 int func_00139080(char *p) {
-    Fmt138 *f = func_00138D60(p);
+    AtelExpansion *f = func_00138D60(p);
 
-    return f ? (f->w18 ? *(int *)(p + f->w18) : 0) : 0;
+    return f ? (f->guideActorsOffset ? ((AtelGuideActors *)(p + f->guideActorsOffset))->count : 0) : 0;
 }
 
 int func_001390C8(char *p, int i) {
-    Fmt138 *f = func_00138D60(p);
+    AtelExpansion *f = func_00138D60(p);
 
-    return f ? (f->w18 ? ((U0TblH *)(p + f->w18))->e[i].h : 0) : 0;
+    return f ? (f->guideActorsOffset ? ((AtelGuideActors *)(p + f->guideActorsOffset))->entries[i].actorId : 0) : 0;
 }
 
 int func_00139120(char *p, int i) {
-    Fmt138 *f = func_00138D60(p);
+    AtelExpansion *f = func_00138D60(p);
 
-    return f ? (f->w18 ? ((U0TblH *)(p + f->w18))->e[i].a : 0) : 0;
+    return f ? (f->guideActorsOffset ? ((AtelGuideActors *)(p + f->guideActorsOffset))->entries[i].flags : 0) : 0;
 }
 
-char *func_00139178(char *p, int kind, int i) {
-    Fmt138 *q = func_00138D60(p);
-    char *r = 0;
+AtelFootTable *func_00139178(char *p, int kind, int i) {
+    AtelExpansion *q = func_00138D60(p);
+    AtelFootTable *r = 0;
 
     if (q != 0) {
         switch (kind) {
         case 0:
-            kind = q->w1C;
+            kind = q->footOffset0;
             break;
         case 1:
-            kind = q->w20;
+            kind = q->footOffset1;
             break;
         case 2:
-            kind = q->w30;
+            kind = q->footOffset2;
             break;
         case 3:
-            kind = q->w34;
+            kind = q->footOffset3;
             break;
         }
         if (kind != 0) {
@@ -427,7 +427,7 @@ char *func_00139178(char *p, int kind, int i) {
             u16 *e = t + i;
             int h = *e;
 
-            r = (char *)t + h;
+            r = (AtelFootTable *)((char *)t + h);
             if (h == 0) {
                 r = 0;
             }
@@ -437,7 +437,7 @@ char *func_00139178(char *p, int kind, int i) {
 }
 
 char *func_00139228(char *p) {
-    Fmt138 *q = func_00138D60(p);
+    AtelExpansion *q = func_00138D60(p);
     char *r = 0;
 
     if (q != 0) {
@@ -466,7 +466,7 @@ int func_00139298(char *t, int key, int key2) {
 }
 
 char *func_001392C8(char *p) {
-    Sub138 *s = func_00138D78(p);
+    AtelExpansionExtra *s = func_00138D78(p);
     char *r = 0;
 
     if (s != 0) {
@@ -513,7 +513,7 @@ void func_00139308(int unused, int key, int key2) {
 }
 
 char *func_00139400(char *p) {
-    Fmt138 *q = func_00138D60(p);
+    AtelExpansion *q = func_00138D60(p);
 
     if (q != 0) {
         if (q->w28 != 0) {
@@ -885,7 +885,7 @@ void func_00139EA0(int id) {
 
 int AtelGetMapIndex(char *p, int i) {
     int v = *(int *)(p + 4);
-    Sub138 *s;
+    AtelExpansionExtra *s;
 
     if (v == 0) {
         func_002EF240(D_0056A6A8);

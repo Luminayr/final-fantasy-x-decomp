@@ -62,10 +62,10 @@ void func_0018F1F0(Vec4 *dst, Vec4 *a, Vec4 *b, float t)
     dst->z = a->z + (b->z - a->z) * t;
 }
 
-void rcMat4fSetTranslate(Q3Vec30 *o, float x, float y, float z) {
-    o->x = x;
-    o->y = y;
-    o->z = z;
+void rcMat4fSetTranslate(float *matrix, float x, float y, float z) {
+    matrix[12] = x;
+    matrix[13] = y;
+    matrix[14] = z;
 }
 
 void func_0018F250(void *o, float *v) {

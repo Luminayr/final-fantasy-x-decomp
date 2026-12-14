@@ -233,6 +233,9 @@ typedef struct W3Sub GuideMap;
 extern char D_0056D980[];
 extern char D_0056D990[]; /* "Guide Map Error:ID MAP no POLYGON oosugi desu!! [%d MAX:%d]" */
 void func_00195378(S2Vt *m, int type, int n, int nvtx, int normals);
+void func_001927F8(void);
+void rcMat4fSetTranslate(float *matrix, float x, float y, float z);
+void func_0018F250(void *out, float *v);
 void rcBBoxSet(W3Obj20 *box, Vec4 *v, int n);
 float func_0018F458(W3Obj20 *box);
 void rcbgModelFToS0(void *dst, Vec4 *v, int n, float f);

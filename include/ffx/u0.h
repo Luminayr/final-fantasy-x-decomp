@@ -65,8 +65,27 @@ void func_00252768(int a, int b);
 int func_00126DA0(Actor *a, void *op, ScriptCtx *ctx);
 extern char D_0056A1D8[];
 extern char D_0056A1E8[];
-typedef struct U0Tbl { s32 n; struct { s32 a; s32 b; } e[1]; } U0Tbl; /* DEBT(NAME): counted table behind Fmt138.wC */
-typedef struct U0TblH { s32 n; struct { s32 a; u16 h; u16 pad; } e[1]; } U0TblH; /* DEBT(NAME): counted table behind Fmt138.w18 */
+typedef struct AtelActorTable {
+    s32 count;
+    struct { s32 id, flags; } entries[1];
+} AtelActorTable;
+
+typedef struct AtelFootRow { s32 sound[4]; } AtelFootRow;
+typedef struct AtelFootTable {
+    s32 count;
+    AtelFootRow rows[1];
+} AtelFootTable;
+
+AtelFootTable *func_00139178(char *script, int kind, int index);
+
+typedef struct AtelGuideActors {
+    s32 count;
+    struct {
+        s32 flags;
+        u16 actorId;
+        u16 pad;
+    } entries[1];
+} AtelGuideActors;
 int func_2065BA8(int a, int b, int c);
 int func_0012E998(Actor *a, void *op, ScriptCtx *ctx);
 int func_001478B8(void);

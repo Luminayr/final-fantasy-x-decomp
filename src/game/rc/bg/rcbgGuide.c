@@ -1,5 +1,6 @@
 /* tu_152 0x195378-0x197cd8: medium; rcbgGuide (config/tu_map.tsv) */
 #include "ffx/model_draw.h"
+#include "ffx/guide_actor.h"
 #include "common.h"
 #include "ffx/r2.h"
 #include "ffx/q3.h"
@@ -442,12 +443,11 @@ typedef struct {
 } GuideTbl5;
 
 extern GuideTbl5 D_0056D9D0;
-int _rcbgGuide_func_0013A278(void) __asm__("func_0013A278");
 
 void func_00195FF8(GuideMap *g) {
     GuideTbl5 tbl = D_0056D9D0;
     int idx = -1;
-    int id = _rcbgGuide_func_0013A278();
+    int id = func_0013A278();
     int i;
     S2Vt *m;
 
@@ -642,35 +642,17 @@ void func_00196638(struct W3Sub *sub) {
     func_00196640(sub, 1);
 }
 
-typedef struct G640Info {
-    int id;
-    int flags;
-    float x;
-    float y;
-    float z;
-    float dir;
-    int pad[2];
-} G640Info;
 extern float D_00313780[];
-extern s32 _g640_D_00313720 __asm__("D_00313720");
-extern s32 _g640_D_00313748 __asm__("D_00313748");
-float _g640_func_001496F0(int) __asm__("func_001496F0");
-int _g640_func_001499A8(int, G640Info *) __asm__("func_001499A8");
+void func_001AC5E0(float *dst, float *src, float angle);
+void func_002DCFD8(void *dst, const void *src, float divisor);
+void func_00190C98(int color, float cx, float cy, float radius);
+void rcbgSetViewMatrix(void *out, float *eye, float *target, void *up, float angle);
 void func_00197A00(void *, float *, float *);
-void _g640_rcbgSetViewMatrix(float *, float *, float *, float *, float) __asm__("rcbgSetViewMatrix");
 float rcbgSetProjectionMatrixSub(void *out, int a1, float fov, float *out_f, float ox, float oy);
-void _g640_rcMat4fSetTranslate(void *, float, float, float) __asm__("rcMat4fSetTranslate");
-void _g640_func_0018F250(void *, float *) __asm__("func_0018F250");
-void _g640_func_001AC5E0(float *, float *, float) __asm__("func_001AC5E0");
 void func_00190588(float cx, float cy, float w, float h, int a);
 void func_00190DE8(float x0, float y0, float x1, float y1, int a);
-void _g640_func_00190C98(int a, float cx, float cy, float r) __asm__("func_00190C98");
-void _g640_func_002DCFD8(void *, void *, float) __asm__("func_002DCFD8");
 void rcbgGuideUpdateWalk(GuideMap *, void *, float *);
-void _g640_AtelGetActorStartPos(int, float *, float *, float *) __asm__("AtelGetActorStartPos");
-void _g640_AtelGetActorEndPos(int, float *, float *, float *) __asm__("AtelGetActorEndPos");
 void func_00197868(GuideMap *, float, float);
-void _g640_func_001927F8(void) __asm__("func_001927F8");
 /* GS SCISSOR_1 register value (the libgraph SCE_GS_SET_SCISSOR form). */
 #define G640_SCISSOR(a, b, c, d) ((u64)(a) | ((u64)(b) << 16) | ((u64)(c) << 32) | ((u64)(d) << 48))
 
@@ -690,7 +672,7 @@ void func_00196640(struct W3Sub *sub, int a)
     float rect[4];
     float pos[4];
     float col[4];
-    G640Info info;
+    GuideMapActorInfo info;
     float mt[16];
     float ms[16];
     float mr[16];
@@ -718,31 +700,31 @@ void func_00196640(struct W3Sub *sub, int a)
     float blink;
     float ca;
     W3Pool *pool;
-    u8 *p;
+    RcDrawSetup *setup;
 
     m = func_00197C90(sub);
     if (m == 0) {
         return;
     }
-    if (!(_g640_D_00313720 & 1)) {
+    if (!(D_00313720 & 1)) {
         rcbgGuideUpdateEx();
         return;
     }
     func_00196498(a);
-    if (_g640_D_00313748 == 0) {
+    if (D_00313748 == 0) {
         return;
     }
-    alpha = (float)_g640_D_00313748 * (1.0f / 128.0f);
-    p = m->drawState.bytes;
-    p[8] = 0x48;
-    p[0x18] = 0x20;
-    p[0x19] = 0x20;
-    p[0x1A] = 0x40;
-    p[0x1B] = (_g640_D_00313748 * 0x60) / 128;
+    alpha = (float)D_00313748 * (1.0f / 128.0f);
+    setup = &m->drawState.setup;
+    setup->b08 = 0x48;
+    setup->c18[0] = 0x20;
+    setup->c18[1] = 0x20;
+    setup->c18[2] = 0x40;
+    setup->c18[3] = (D_00313748 * 0x60) / 128;
     m->drawState.request.flags &= ~8;
     pool = (W3_CORE() != 0) ? W3_CORE()->pool : 0;
     zoom = pool->fFC;
-    rot = _g640_func_001496F0(pool->curItem);
+    rot = func_001496F0(pool->curItem);
     func_00197A00(sub, &scale, pos);
     up[0] = 0.0f;
     up[2] = 1.0f;
@@ -755,7 +737,7 @@ void func_00196640(struct W3Sub *sub, int a)
         v[1] = -sub->f6C;
         n = func_001497E0();
         for (i = 0; i < n; i++) {
-            if (_g640_func_001499A8(i, &info) && (info.flags & 0x800)) {
+            if (func_001499A8(i, &info) && (info.flags & 0x800)) {
                 tgt[0] = info.x;
                 tgt[2] = info.z;
                 tgt[1] = 0.0f;
@@ -766,17 +748,17 @@ void func_00196640(struct W3Sub *sub, int a)
             }
         }
     }
-    _g640_rcbgSetViewMatrix(view, v, tgt, up, 0.0f);
+    rcbgSetViewMatrix(view, v, tgt, up, 0.0f);
     rcbgSetProjectionMatrixSub(proj, 0, 45.0f, 0, pos[0], pos[1]);
     RC_VEC3_SCALE(sv, tgt, 10.0f);
     gw = 32;
     gh = 34;
     func_002DD128(mt);
-    _g640_rcMat4fSetTranslate(mt, -sv[0], -sv[1], -sv[2]);
+    rcMat4fSetTranslate(mt, -sv[0], -sv[1], -sv[2]);
     func_002DD128(ms);
-    _g640_func_0018F250(ms, sv);
+    func_0018F250(ms, sv);
     func_002DD128(mr);
-    _g640_func_001AC5E0(mr, mr, rot);
+    func_001AC5E0(mr, mr, rot);
     func_002DCE38(m->mat100, mr, mt);
     func_002DCE38(m->mat100, ms, m->mat100);
     func_002DCE38(sub->matrix, m->mat100, m->matC0);
@@ -828,7 +810,7 @@ void func_00196640(struct W3Sub *sub, int a)
     v[2] = 1.0f;
     v[3] = 1.0f;
     func_002DCE08(v, mvp, v);
-    _g640_func_002DCFD8(v, v, v[3]);
+    func_002DCFD8(v, v, v[3]);
     ox = x0 - 256;
     oy = y0 - 208;
     fy1 = (float)(y1 + 0x730);
@@ -854,7 +836,7 @@ void func_00196640(struct W3Sub *sub, int a)
         rcbgGuideUpdateWalk(sub, mvp, rect);
         gs0[4] = 0x44;
     }
-    if (_g640_D_00313720 & 0x100) {
+    if (D_00313720 & 0x100) {
         rcbgModelDraw(m);
     }
     idx = -1;
@@ -869,7 +851,7 @@ void func_00196640(struct W3Sub *sub, int a)
     for (i = 0; i < n; i++) {
         int kind;
         int k2;
-        if (!_g640_func_001499A8(i, &info)) {
+        if (!func_001499A8(i, &info)) {
             continue;
         }
         flags = info.flags;
@@ -888,7 +870,7 @@ void func_00196640(struct W3Sub *sub, int a)
         v[3] = 1.0f;
         v[1] = 0.0f;
         func_002DCE08(v, mvp, v);
-        _g640_func_002DCFD8(v, v, v[3]);
+        func_002DCFD8(v, v, v[3]);
         if (flags & 0x800) {
             idx = i;
             RC_VEC4_COPY(cur, v);
@@ -910,20 +892,20 @@ void func_00196640(struct W3Sub *sub, int a)
         case 0x10000: {
             int type = AtelGetActorType(info.id);
             if (type == 2 || type == 5) {
-                _g640_AtelGetActorStartPos(info.id, &ps[0], &ps[1], &ps[2]);
-                _g640_AtelGetActorEndPos(info.id, &pe[0], &pe[1], &pe[2]);
+                AtelGetActorStartPos(info.id, &ps[0], &ps[1], &ps[2]);
+                AtelGetActorEndPos(info.id, &pe[0], &pe[1], &pe[2]);
                 pe[3] = 1.0f;
                 ps[3] = 1.0f;
                 func_002DCE08(ps, mvp, ps);
-                _g640_func_002DCFD8(ps, ps, ps[3]);
+                func_002DCFD8(ps, ps, ps[3]);
                 func_002DCE08(pe, mvp, pe);
-                _g640_func_002DCFD8(pe, pe, pe[3]);
+                func_002DCFD8(pe, pe, pe[3]);
                 func_00190DE8(ps[0], ps[1], pe[0], pe[1], (int)col);
             }
             break;
         }
         case 0x20000:
-            _g640_func_00190C98((int)col, v[0], v[1], 8.0f);
+            func_00190C98((int)col, v[0], v[1], 8.0f);
             break;
         }
         if (flags & 0x400) {
@@ -934,20 +916,20 @@ void func_00196640(struct W3Sub *sub, int a)
         gs1[0] = G640_SCISSOR(0, 511, 0, 415);
         func_00192708(gs1);
         for (i = 0; i < n; i++) {
-            if (_g640_func_001499A8(i, &info) && (info.flags & 0x2000)) {
+            if (func_001499A8(i, &info) && (info.flags & 0x2000)) {
                 v[0] = info.x;
                 v[2] = info.z;
                 v[3] = 1.0f;
                 v[1] = 0.0f;
                 func_002DCE08(v, mvp, v);
-                _g640_func_002DCFD8(v, v, v[3]);
+                func_002DCFD8(v, v, v[3]);
                 func_001961F8(sub, cur, v, rect, rot, alpha);
             }
         }
         gs1[0] = G640_SCISSOR(x0, xe, y0, ye);
         func_00192708(gs1);
     }
-    if (idx != -1 && _g640_func_001499A8(idx, &info)) {
+    if (idx != -1 && func_001499A8(idx, &info)) {
         float *c = D_00313780;
         dir = info.dir + rot;
         RC_VEC4_COPY(col, c);
@@ -962,11 +944,10 @@ void func_00196640(struct W3Sub *sub, int a)
     }
     gs1[0] = G640_SCISSOR(0, 511, 0, 415);
     func_00192708(gs1);
-    _g640_func_001927F8();
+    func_001927F8();
     sub->frame++;
 }
 
-void func_002DCFD8(void *, void *, float);
 
 void rcbgGuideUpdateWalk(GuideMap *arg0, void *mtx, float *pos)
 {

@@ -487,11 +487,6 @@ typedef struct Q3Px { /* DEBT(NAME): 4-byte element of which only the first byte
     u8 pad[3];
 } Q3Px;
 
-typedef struct Q3Vec30 { /* DEBT(NAME): object with a float triple at 0x30 */
-    u8 pad_00[0x30];
-    float x, y, z;
-} Q3Vec30;
-
 typedef struct Obj190E70 { /* DEBT(NAME): named after its chunk; owns a buffer at 0xC */
     u8 pad_00[0xC];
     void *buf;

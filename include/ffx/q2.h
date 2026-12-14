@@ -175,8 +175,7 @@ int AtelGetActorType(int);
 int func_0013B318(Actor *a, int i);
 int func_00149080(char *p, int *hdr, int sep_only, int idx, int flag);
 int func_00149770(void);
-struct GuideMapActorInfo;
-int AtelGetGuideMapActorInfo(int idx, struct GuideMapActorInfo *out);
+#include "ffx/guide_actor.h"
 void Sg_Flash(int, int, int, int);
 void Sg_FilterAdd(int, int, int, int);
 void Sg_FilterSub(int, int, int, int);
@@ -282,7 +281,6 @@ Chr *AtelGetEventCharHandleFromID(int id);
 void AtelSetEventElemHandleFromID(int a, int b, int c);
 void func_00149200(void);
 int func_001497E0(void);
-int func_001499A8(int idx, struct GuideMapActorInfo *out);
 u8 func_0014A330(void);
 s32 func_0014A350(s32 a, s32 b);
 void TkChSetBattleChrNum(Actor *a);

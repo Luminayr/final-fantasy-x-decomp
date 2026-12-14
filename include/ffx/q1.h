@@ -331,12 +331,27 @@ typedef struct ActorBits38 { unsigned lo : 5; unsigned b5 : 1; unsigned b6 : 1; 
 
 extern u32 D_0058E93C;
 
-typedef struct Fmt138 { u8 p0[4]; int w4; int w8; int wC; int w10; float f14; int w18; int w1C; int w20; int w24; int w28; int w2C; int w30; int w34; int w38; int w3C; } Fmt138; /* DEBT(NAME): header of the data blob handled by 0x138D60.. (offsets only) */
-typedef struct Sub138 { u8 p0[4]; int w4; int w8; int wC; u8 p10[0x34]; float f44[1]; } Sub138; /* DEBT(NAME): sub-block of Fmt138 at +w3C */
+/* Optional ATEL header. Offsets are relative to the start of the script. */
+typedef struct AtelExpansion {
+    u8 p0[4];
+    int addChr, w8, actorsOffset, w10;
+    float guideRotation;
+    int guideActorsOffset;
+    int footOffset0, footOffset1, w24, w28, w2C, footOffset2, footOffset3, w38;
+    int extraOffset;
+} AtelExpansion;
+
+typedef struct AtelExpansionExtra {
+    u8 p0[4];
+    int w4, w8, wC;
+    u8 p10[0x34];
+    float guideRotations[1];
+} AtelExpansionExtra;
+
 extern char D_0056A6A0[];
 
-Fmt138 *func_00138D60(char *p);
-Sub138 *func_00138D78(char *p);
+AtelExpansion *func_00138D60(char *p);
+AtelExpansionExtra *func_00138D78(char *p);
 float func_00138FC8(char *p);
 
 extern int D_0058E40C;
