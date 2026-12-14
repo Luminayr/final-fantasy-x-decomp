@@ -117,8 +117,6 @@ extern void func_002F8660(s32);
 extern void func_01B02AE0(Node **);
 extern void func_01B03920(Node **);
 
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((u8 *)(expr) + (offset)))
-
 /* Keep repeated stack addresses local to each vector-library call. */
 static __inline__ DrawFrame *draw_frame(DrawFrame *frame)
 {
@@ -359,12 +357,12 @@ void func_01B02B28(Visitor *visitor)
             frame.ctx.f50 = f94_r;
 
             {
-                u8 *spr;
+                ChrSpr *spr;
                 u8 *nrm_base;
                 register u8 *cur __asm__("$8");
-                u8 *tri;
-                register u8 *prim __asm__("$9");
-                u8 *next_tri;
+                ChrTri *tri;
+                register ChrPrim *prim __asm__("$9");
+                ChrTri *next_tri;
                 u_long128 *tbl;
                 u32 init_cnt;
                 u32 mesh_cnt;
@@ -378,25 +376,25 @@ void func_01B02B28(Visitor *visitor)
                 unsigned long q08;
                 u8 *buf_end;
                 u_long128 q;
-                M2C_FIELD(spr, unsigned long *, 0x18) = c6;
+                spr->tex0_reg = c6;
                 __asm__ volatile("");
                 t = D_01B014C0;
                 __asm__("" : "+r"(spr) : "r"(t));
-                buf0 = spr + 0x1E0;
+                buf0 = spr->dma_buf[0];
                 __asm__("" : "+r"(buf0) : : "memory");
                 q08 = frame.ctx.q08;
                 __asm__("" : "+r"(spr) : "r"(q08));
-                buf_end = spr + 0x1DE0;
+                buf_end = spr->dma_buf[1];
                 __asm__("" : "+r"(t) : "r"(buf_end));
                 q = *(volatile u_long128 *)t;
-                *(u8 *volatile *)(spr + 0x108) = buf_end;
+                *(u8 *volatile *)&spr->buf_end = buf_end;
                 t--;
-                *(u8 *volatile *)(spr + 0x10C) = buf0;
-                *(volatile u_long128 *)spr = q;
-                *(volatile unsigned long *)(spr + 0x110) = q08;
-                *(volatile unsigned long *)(spr + 0x118) = c6;
-                *(volatile u32 *)(spr + 0x100) = 0;
-                *(u8 *volatile *)(spr + 0x104) = buf0;
+                *(u8 *volatile *)&spr->cur = buf0;
+                *(volatile u_long128 *)&spr->gif_tag = q;
+                *(volatile unsigned long *)&spr->fog_tex0 = q08;
+                *(volatile unsigned long *)&spr->fog_reg = c6;
+                *(volatile u32 *)&spr->buf_toggle = 0;
+                *(u8 *volatile *)&spr->buf_start = buf0;
                 tbl = t;
             }
 
@@ -409,38 +407,39 @@ void func_01B02B28(Visitor *visitor)
             }
 
             {
-                register u8 *pl __asm__("$7") = frame.ctx.payload;
-                M2C_FIELD(spr, u8 **, 0x1DC) = pl + 0x10;
-                init_cnt = (M2C_FIELD(spr, u8 *, 0x39E6) = M2C_FIELD(pl, u8 *, 4));
+                register ChrPayload *pl __asm__("$7") = frame.ctx.payload;
+                spr->mesh = pl->meshes;
+                init_cnt = (spr->mesh_cnt = pl->mesh_cnt);
             }
 
             if (init_cnt != 0) {
-                cur = M2C_FIELD(spr, u8 **, 0x10C);
+                cur = spr->cur;
                 do {
-                    u8 *mesh = M2C_FIELD(spr, u8 **, 0x1DC);
-                    u8 *model;
-                    u8 *vtx, *pr;
+                    ChrMesh *mesh = spr->mesh;
+                    ChrModel *model;
+                    u8 *vtx;
+                    ChrPrim *pr;
                     u32 offC;
-                    CHR_VU0_MUL_MTX(spr, M2C_FIELD(mesh, void **, 4));
-                    model = M2C_FIELD(mesh, u8 **, 0);
-                    vtx = model + M2C_FIELD(model, u32 *, 8);
-                    pr = model + M2C_FIELD(model, u32 *, 4);
-                    offC = M2C_FIELD(model, u32 *, 0xC);
-                    *(volatile u8 **)(spr + 0x1D4) = vtx;
-                    *(volatile u8 **)(spr + 0x1D8) = pr;
+                    CHR_VU0_MUL_MTX(spr, mesh->local_mtx);
+                    model = mesh->model;
+                    vtx = (u8 *)model + model->vtx_off;
+                    pr = (ChrPrim *)((u8 *)model + model->prim_off);
+                    offC = model->nrm_off;
+                    spr->vtx_base = vtx;
+                    spr->prim = pr;
                     __asm__("" : "+r"(offC) : : "memory");
-                    nrm_base = model + offC;
-                    M2C_FIELD(spr, u8 **, 0x1D0) = model;
+                    nrm_base = (u8 *)model + offC;
+                    spr->model = model;
                     __asm__("" : : : "memory");
                     do {
                         s32 tri_cnt;
-                        prim = M2C_FIELD(spr, u8 **, 0x1D8);
-                        if (M2C_FIELD(prim, s8 *, 1) != 0x10) {
+                        prim = spr->prim;
+                        if (prim->type != 0x10) {
                             goto flush_cur_live;
                         }
-                        tri = prim + 0x20;
-                        tri_cnt = M2C_FIELD(prim, u16 *, 2);
-                        M2C_FIELD(spr, u16 *, 0x39E4) = tri_cnt;
+                        tri = (ChrTri *)(prim + 1);
+                        tri_cnt = prim->tri_cnt;
+                        spr->tri_cnt = tri_cnt;
                         if ((tri_cnt << 16) > 0) {
                             register volatile u32 *d_stat __asm__("$22") = (volatile u32 *)0x1000E010;
                             register volatile u32 *d2_madr __asm__("$21") = (volatile u32 *)0x1000A010;
@@ -449,11 +448,11 @@ void func_01B02B28(Visitor *visitor)
                             u32 c4 = 4;
                             goto tri_loop_entry;
                             do {
-                                prim = M2C_FIELD(spr, u8 **, 0x1D8);
-                                cur = M2C_FIELD(spr, u8 **, 0x10C);
+                                prim = spr->prim;
+                                cur = spr->cur;
                             tri_loop_entry:
                                 {
-                                    u8 *lim = M2C_FIELD(spr, u8 **, 0x108) - 0x10;
+                                    u8 *lim = spr->buf_end - 0x10;
                                     register u8 *vtx_base __asm__("$6");
                                     register u32 i0 __asm__("$24");
                                     register u32 i1 __asm__("$11");
@@ -464,27 +463,27 @@ void func_01B02B28(Visitor *visitor)
                                     u32 v1;
                                     register u32 u2 __asm__("$17");
                                     register u32 v2 __asm__("$18");
-                                    u8 *vp0;
-                                    u8 *vp1;
-                                    u8 *vp2;
+                                    ChrVtx *vp0;
+                                    ChrVtx *vp1;
+                                    ChrVtx *vp2;
                                     if ((u32)(lim - cur) < 0x160U) {
                                         u8 *buf_start;
                                         u32 toggle;
                                         u8 *new_buf;
                                         register u8 *end_adj __asm__("$3");
-                                        M2C_FIELD(cur, unsigned long *, 0) = 0x8000UL;
-                                        next_tri = tri + 0x1C;
-                                        buf_start = M2C_FIELD(spr, u8 **, 0x104);
-                                        i0 = M2C_FIELD(tri, u16 *, 0);
-                                        vtx_base = M2C_FIELD(spr, u8 **, 0x1D4);
-                                        i1 = M2C_FIELD(tri, u16 *, 2);
-                                        i2 = M2C_FIELD(tri, u16 *, 4);
-                                        u0 = M2C_FIELD(tri, u16 *, 8);
-                                        v0 = M2C_FIELD(tri, u16 *, 0xA);
-                                        u1 = M2C_FIELD(tri, u16 *, 0xC);
-                                        v1 = M2C_FIELD(tri, u16 *, 0xE);
-                                        u2 = M2C_FIELD(tri, u16 *, 0x10);
-                                        v2 = M2C_FIELD(tri, u16 *, 0x12);
+                                        *(unsigned long *)cur = 0x8000UL;
+                                        next_tri = tri + 1;
+                                        buf_start = spr->buf_start;
+                                        i0 = tri->i0;
+                                        vtx_base = spr->vtx_base;
+                                        i1 = tri->i1;
+                                        i2 = tri->i2;
+                                        u0 = tri->u0;
+                                        v0 = tri->v0;
+                                        u1 = tri->u1;
+                                        v1 = tri->v1;
+                                        u2 = tri->u2;
+                                        v2 = tri->v2;
                                         while (*(volatile u32 *)0x1000A000 & 0x100) {
                                         }
                                         __asm__("" : "+r"(buf_start) : : "memory");
@@ -509,26 +508,26 @@ void func_01B02B28(Visitor *visitor)
                                             c7168 = 0x1C00;
                                             __asm__("" : "+r"(c256) : "r"(c7168));
                                             *d2_chcr = c256;
-                                            toggle = M2C_FIELD(spr, u32 *, 0x100) + 1;
-                                            M2C_FIELD(spr, u32 *, 0x100) = toggle;
-                                            new_buf = spr + ((toggle & 1) * c7168 + 0x1E0);
+                                            toggle = spr->buf_toggle + 1;
+                                            spr->buf_toggle = toggle;
+                                            new_buf = (u8 *)spr + ((toggle & 1) * c7168 + 0x1E0);
                                         }
-                                        M2C_FIELD(spr, u8 **, 0x10C) = new_buf;
-                                        M2C_FIELD(spr, u8 **, 0x108) = new_buf + 0x1C00;
+                                        spr->cur = new_buf;
+                                        spr->buf_end = new_buf + 0x1C00;
                                         __asm__("" : "+r"(new_buf));
-                                        M2C_FIELD(spr, u8 **, 0x104) = new_buf;
+                                        spr->buf_start = new_buf;
                                     } else {
-                                        i0 = M2C_FIELD(tri, u16 *, 0);
-                                        next_tri = tri + 0x1C;
-                                        vtx_base = M2C_FIELD(spr, u8 **, 0x1D4);
-                                        i1 = M2C_FIELD(tri, u16 *, 2);
-                                        i2 = M2C_FIELD(tri, u16 *, 4);
-                                        u0 = M2C_FIELD(tri, u16 *, 8);
-                                        v0 = M2C_FIELD(tri, u16 *, 0xA);
-                                        u1 = M2C_FIELD(tri, u16 *, 0xC);
-                                        v1 = M2C_FIELD(tri, u16 *, 0xE);
-                                        u2 = M2C_FIELD(tri, u16 *, 0x10);
-                                        v2 = M2C_FIELD(tri, u16 *, 0x12);
+                                        i0 = tri->i0;
+                                        next_tri = tri + 1;
+                                        vtx_base = spr->vtx_base;
+                                        i1 = tri->i1;
+                                        i2 = tri->i2;
+                                        u0 = tri->u0;
+                                        v0 = tri->v0;
+                                        u1 = tri->u1;
+                                        v1 = tri->v1;
+                                        u2 = tri->u2;
+                                        v2 = tri->v2;
                                     }
                                     __asm__("" : "+r"(i0), "+r"(i1), "+r"(i2), "+r"(vtx_base));
                                     {
@@ -537,68 +536,66 @@ void func_01B02B28(Visitor *visitor)
                                         register u32 o2 __asm__("$3");
                                         float f0;
                                         register float f1 __asm__("$f1");
-                                        vp0 = vtx_base + o0;
-                                        vp1 = vtx_base + o1;
-                                        f0 = M2C_FIELD(vp0, float *, 0);
+                                        vp0 = (ChrVtx *)(vtx_base + o0);
+                                        vp1 = (ChrVtx *)(vtx_base + o1);
+                                        f0 = vp0->x;
                                         __asm__("" : "+r"(i2) : "r"(vp1), "f"(f0));
                                         o2 = i2 << 4;
-                                        vp2 = vtx_base + o2;
+                                        vp2 = (ChrVtx *)(vtx_base + o2);
                                         __asm__("" : "+r"(u0) : "r"(vp2));
-                                        *(volatile u32 *)(spr + 0xD0) = u0;
-                                        *(volatile float *)(spr + 0x60) = f0;
-                                        *(volatile u32 *)(spr + 0xD4) = v0;
-                                        f0 = M2C_FIELD(vp0, float *, 4);
-                                        *(volatile u32 *)(spr + 0xE0) = u1;
-                                        *(volatile float *)(spr + 0x64) = f0;
-                                        *(volatile u32 *)(spr + 0xE4) = v1;
-                                        f0 = *(volatile float *)(vp0 + 8);
-                                        *(volatile u32 *)(spr + 0xF0) = u2;
-                                        *(volatile float *)(spr + 0x68) = f0;
-                                        *(volatile u32 *)(spr + 0xF4) = v2;
-                                        f1 = M2C_FIELD(vp1, float *, 0);
-                                        *(u8 *volatile *)(spr + 0x39E0) = vp2;
-                                        *(float *)(spr + 0x70) = f1;
-                                        M2C_FIELD(spr, float *, 0x74) = M2C_FIELD(vp1, float *, 4);
-                                        f1 = M2C_FIELD(vp1, float *, 8);
-                                        M2C_FIELD(spr, float *, 0x78) = f1;
-                                        M2C_FIELD(spr, float *, 0x80) = M2C_FIELD(vp2, float *, 0);
-                                        f1 = M2C_FIELD(vp2, float *, 4);
-                                        M2C_FIELD(spr, float *, 0x84) = f1;
-                                        M2C_FIELD(spr, float *, 0x88) = M2C_FIELD(vp2, float *, 8);
+                                        *(volatile u32 *)&spr->st[0].u = u0;
+                                        *(volatile float *)&spr->vtx[0].x = f0;
+                                        *(volatile u32 *)&spr->st[0].v = v0;
+                                        f0 = vp0->y;
+                                        *(volatile u32 *)&spr->st[1].u = u1;
+                                        *(volatile float *)&spr->vtx[0].y = f0;
+                                        *(volatile u32 *)&spr->st[1].v = v1;
+                                        f0 = *(volatile float *)&vp0->z;
+                                        *(volatile u32 *)&spr->st[2].u = u2;
+                                        *(volatile float *)&spr->vtx[0].z = f0;
+                                        *(volatile u32 *)&spr->st[2].v = v2;
+                                        f1 = vp1->x;
+                                        *(ChrVtx *volatile *)&spr->vp2_save = vp2;
+                                        spr->vtx[1].x = f1;
+                                        spr->vtx[1].y = vp1->y;
+                                        f1 = vp1->z;
+                                        spr->vtx[1].z = f1;
+                                        spr->vtx[2].x = vp2->x;
+                                        f1 = vp2->y;
+                                        spr->vtx[2].y = f1;
+                                        spr->vtx[2].z = vp2->z;
                                     }
-                                    M2C_FIELD(spr, unsigned long *, 0x10) =
-                                        ((unsigned long)M2C_FIELD(prim, u32 *, 0xC) << 32) |
-                                        (unsigned long)M2C_FIELD(prim, u32 *, 8);
+                                    spr->tex0 = ((unsigned long)prim->tex0_hi << 32) | (unsigned long)prim->tex0_lo;
                                     CHR_VU0_DRAW_TRI(spr, tri, nrm_base);
                                     tri = next_tri;
                                 }
                                 {
-                                    s32 tc = M2C_FIELD(spr, u16 *, 0x39E4) - 1;
-                                    M2C_FIELD(spr, u16 *, 0x39E4) = tc;
+                                    s32 tc = spr->tri_cnt - 1;
+                                    spr->tri_cnt = tc;
                                     tri_cnt = tc;
                                 }
                             } while ((tri_cnt << 16) > 0);
-                            cur = M2C_FIELD(spr, u8 **, 0x10C);
+                            cur = spr->cur;
                         }
-                        M2C_FIELD(spr, u8 **, 0x1D8) = tri;
-                    } while (M2C_FIELD(tri, s8 *, 1) != -1);
+                        spr->prim = (ChrPrim *)tri;
+                    } while (((ChrPrim *)tri)->type != -1);
                     {
-                        u32 rem = M2C_FIELD(spr, u8 *, 0x39E6) - 1;
-                        M2C_FIELD(spr, u8 **, 0x1DC) += 0x10;
-                        M2C_FIELD(spr, u8 *, 0x39E6) = rem;
+                        u32 rem = spr->mesh_cnt - 1;
+                        spr->mesh++;
+                        spr->mesh_cnt = rem;
                         mesh_cnt = rem & 0xFF;
                     }
                 } while (mesh_cnt != 0);
             } else {
-                cur = M2C_FIELD(spr, u8 **, 0x10C);
+                cur = spr->cur;
             }
 
         flush_cur_live:
             {
-                u8 *buf_start = M2C_FIELD(spr, u8 **, 0x104);
+                u8 *buf_start = spr->buf_start;
                 if (cur != buf_start) {
                     register u8 *end_adj __asm__("$6");
-                    M2C_FIELD(cur, unsigned long *, 0) = 0x8000UL;
+                    *(unsigned long *)cur = 0x8000UL;
                     while (*(volatile u32 *)0x1000A000 & 0x100) {
                     }
                     __asm__("" : "+r"(buf_start) : : "memory");
@@ -618,7 +615,7 @@ void func_01B02B28(Visitor *visitor)
                     }
                 }
             }
-            func_002B39C0(0x39F0);
+            func_002B39C0(sizeof(ChrSpr));
             }
         }
     }

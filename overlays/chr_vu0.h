@@ -2,9 +2,114 @@
 #define OVERLAYS_CHR_VU0_H
 
 /*
- * Shared VU0/MMI macro-mode helpers for two-pass height-fog character mesh
- * rendering (overlays 09470:0x01B03F40 and 09341:0x01B02B28).
+ * Shared VU0/MMI macro-mode helpers and scratchpad/model types for two-pass
+ * height-fog character mesh rendering (overlays 09470:0x01B03F40 and
+ * 09341:0x01B02B28).
  */
+
+typedef struct {
+    float x;
+    float y;
+    float z;
+    float w;
+} ChrVtx;
+
+typedef struct {
+    u32 u;
+    u32 v;
+    u32 pad08;
+    u32 pad0C;
+} ChrSt;
+
+typedef struct {
+    u16 i0;
+    u16 i1;
+    u16 i2;
+    u16 pad06;
+    u16 u0;
+    u16 v0;
+    u16 u1;
+    u16 v1;
+    u16 u2;
+    u16 v2;
+    u16 n0;
+    u16 n1;
+    u16 n2;
+    u16 pad1A;
+} ChrTri;
+
+typedef struct {
+    u8 type0;
+    s8 type;
+    u16 tri_cnt;
+    u8 pad04[4];
+    u32 tex0_lo;
+    u32 tex0_hi;
+    u8 pad10[0x10];
+} ChrPrim;
+
+typedef struct {
+    u32 flags;
+    u32 prim_off;
+    u32 vtx_off;
+    u32 nrm_off;
+} ChrModel;
+
+typedef struct {
+    ChrModel *model;
+    void *local_mtx;
+    u32 pad08;
+    u32 pad0C;
+} ChrMesh;
+
+typedef struct {
+    u8 pad00[4];
+    u8 mesh_cnt;
+    u8 pad05[0xB];
+    ChrMesh meshes[1];
+} ChrPayload;
+
+typedef struct {
+    u8 pad00[8];
+    unsigned long q08;
+    void *light_colors;
+    void *light_directions;
+    u8 pad18[0x18];
+    void *col;
+    u8 pad34[0x10];
+    void *mtx;
+    ChrPayload *payload;
+    void *scl;
+    float f50;
+    float f54;
+    unsigned long q58;
+} ChrDrawCtx;
+
+typedef struct {
+    u_long128 gif_tag;       /* 0x0000 */
+    unsigned long tex0;      /* 0x0010 */
+    unsigned long tex0_reg;  /* 0x0018 */
+    u8 pad20[0x40];          /* 0x0020 */
+    ChrVtx vtx[3];           /* 0x0060 */
+    u8 pad90[0x40];          /* 0x0090 */
+    ChrSt st[3];             /* 0x00D0 */
+    u32 buf_toggle;          /* 0x0100 */
+    u8 *buf_start;           /* 0x0104 */
+    u8 *buf_end;             /* 0x0108 */
+    u8 *cur;                 /* 0x010C */
+    unsigned long fog_tex0;  /* 0x0110 */
+    unsigned long fog_reg;   /* 0x0118 */
+    u8 vu0_state[0xB0];      /* 0x0120 */
+    ChrModel *model;         /* 0x01D0 */
+    u8 *vtx_base;            /* 0x01D4 */
+    ChrPrim *prim;           /* 0x01D8 */
+    ChrMesh *mesh;           /* 0x01DC */
+    u8 dma_buf[2][0x1C00];   /* 0x01E0 */
+    ChrVtx *vp2_save;        /* 0x39E0 */
+    u16 tri_cnt;             /* 0x39E4 */
+    u8 mesh_cnt;             /* 0x39E6 */
+    u8 pad39E7[9];           /* 0x39E7 */
+} ChrSpr;
 
 /* INLINE_ASM: Initialize VU0 registers, GIF header packet, scaled view-projection
  * matrix, height-fog reciprocal, color scale, and light arrays in scratchpad.

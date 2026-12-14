@@ -1,6 +1,6 @@
 /* Overlay 09621 func_01B05808 (0x01B05808..0x01B06960, 4440 bytes).
  * DEBT(asm-barrier, register-pin, volatile): uses empty __asm__ barriers, explicit register
- * pins, and volatile casts to match ee-gcc 2.9-991111 scheduling and reload1.c spill slots.
+ * pins, and casts to match ee-gcc 2.9-991111 scheduling and reload1.c spill slots.
  */
 #include "common.h"
 #include "effect_resource_nodes.h"
@@ -226,7 +226,7 @@ again:
             
             q = &a.attach.command;
             a.attach.command.position = &w->glow;
-            *(void *volatile *)&a.attach.command.object = &w->bodyTransform;
+            *(void**)&a.attach.command.object = &w->bodyTransform;
             w->bodyRotation.angles[0] = 0;
             comp = D_01B00970;
             w->bodyRotation.angles[2] = 0;
@@ -683,7 +683,7 @@ again:
             p->resource.parent = par;
             p->resource.source = srcp;
             p->resource.target = tgtp;
-            *(struct Oef2Hdr *volatile *)&a.resource.resource = res;
+            *(struct Oef2Hdr**)&a.resource.resource = res;
             p->resource.index = idx;
             *(volatile float *)&w->focus.value[1] = fm250;
             *(volatile float *)&w->eye.offset[0] = z;
@@ -693,7 +693,7 @@ again:
             a.resource.object = &w->sound;
         }
         func_01B15278(p);
-        *(void *volatile *)&a.start.object = &w->sound;
+        *(void**)&a.start.object = &w->sound;
         w->sound.flags |= 6;
         a.start.delay = 0;
         func_01B15240(p);

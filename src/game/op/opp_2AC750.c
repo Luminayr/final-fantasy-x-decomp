@@ -308,7 +308,7 @@ typedef struct {
         md = tbl[r]; \
     } \
     __asm__ volatile(""); /* DEBT(ORDER): Select the frame before reloading the draw buffer. */ \
-    dst = (*(u8 *volatile *)&(buffer)); /* DEBT(ORDER): Reload the saved draw pointer at the color transfer. */ \
+    dst = (*(u8**)&(buffer)); /* DEBT(ORDER): Reload the saved draw pointer at the color transfer. */ \
     VU0_LQC2_OFF_IN3(31, 0x10, 0, w, dst, md); \
     VU0_LQC2(30, 0x20, w); \
     VU0_OP("vftoi0.xyzw $vf29, $vf31"); \
@@ -363,7 +363,7 @@ typedef struct {
 } AcdSpill;
 /* DEBT(FAKE): empty asm statement that makes the compiler forget the spill-slot contents (forces the reload) */
 #define ACD_MEM() __asm__ volatile("" : : : "memory")
-/* DEBT(FAKE): volatile read of a spill slot (reload at this use) */
+/* DEBT(FAKE): read of a spill slot (reload at this use) */
 #define ACD_V(T, x) (*(T volatile *)&(x))
 /* DEBT(ORDER): empty asm statement, a scheduling barrier */
 #define ACD_SEQ() __asm__ volatile("")
@@ -721,7 +721,7 @@ typedef struct {
     s32 n;
     s32 s7;
 } YodSpill;
-/* DEBT(FAKE): volatile read of a spill slot (reload at this use) */
+/* DEBT(FAKE): read of a spill slot (reload at this use) */
 #define YOD_V(T, x) (*(T volatile *)&(x))
 /* DEBT(ORDER): empty asm statement, a scheduling barrier */
 #define YOD_SEQ() __asm__ volatile("")
