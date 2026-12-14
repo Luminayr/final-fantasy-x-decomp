@@ -54,10 +54,10 @@ void func_002040F8(int i)
     int j;
 
     for (j = 0; j < 32; j++) {
-        D_0066AB00[i][j]->b1 = D_0066AB00[i][j]->b0;
+        D_0066AB00[i][j]->type = D_0066AB00[i][j]->baseType;
     }
     for (j = 0; j < 32; j++) {
-        D_0066AB00[i][j]->b0 = -1;
+        D_0066AB00[i][j]->baseType = -1;
     }
 }
 
@@ -69,7 +69,7 @@ void func_00204168(int i)
     func_002EF0D0(D_00669AE0[i], 0, 0x138);
     D_00668740[i]->slot = D_00669AE0[i];
     for (j = 0; j < 32; j++) {
-        D_0066AB00[i][j]->b1 = D_0066AB00[i][j]->b0;
+        D_0066AB00[i][j]->type = D_0066AB00[i][j]->baseType;
     }
 }
 
@@ -81,8 +81,8 @@ extern MenuCmd D_00667640[];
 extern MenuCmd D_00667EC0[];
 extern SlotZFull D_00668760[];
 extern SlotZFull D_00669120[];
-extern Cell D_00669B00[][32];
-extern Cell D_0066A300[][32];
+extern MenuMacroArg D_00669B00[][32];
+extern MenuMacroArg D_0066A300[][32];
 
 void TOSetExeMessageArea(s32 a)
 {
@@ -116,9 +116,9 @@ void TOInitMacroCmd(int r)
     int c;
 
     for (c = 0; c < 32; c++) {
-        D_0066AB00[r][c]->b0 = -1;
-        D_0066AB00[r][c]->b1 = -1;
-        D_0066AB00[r][c]->w4 = -1;
+        D_0066AB00[r][c]->baseType = -1;
+        D_0066AB00[r][c]->type = -1;
+        D_0066AB00[r][c]->value = -1;
     }
 }
 
@@ -1168,38 +1168,38 @@ void _TOScanSelecterWH(int id, u8 *s, int a2, int a3)
 
 void func_00206860(int r, int c, int v)
 {
-    D_0066AB00[r][c]->b0 = v;
+    D_0066AB00[r][c]->baseType = v;
 }
 
 void func_00206888(int r, int c, int v)
 {
-    D_0066AB00[r][c]->w4 = v;
+    D_0066AB00[r][c]->value = v;
 }
 
 int TOBtlSetMacroCommandType(int r, int c, int v)
 {
-    D_0066AB00[r][c]->b0 = v;
-    D_0066AB00[r][c]->b1 = v;
+    D_0066AB00[r][c]->baseType = v;
+    D_0066AB00[r][c]->type = v;
 }
 
 void TOBtlSetMacroCommandValue(int r, int c, int v)
 {
-    D_0066AB00[r][c]->w4 = v;
+    D_0066AB00[r][c]->value = v;
 }
 
-int TOMenuSetMacroCommandType(int r, int c, int v)
+void TOMenuSetMacroCommandType(int r, int c, int v)
 {
-    D_0066AB00[r][c]->b1 = v;
+    D_0066AB00[r][c]->type = v;
 }
 
-int TOMenuSetMacroCommandValue(int r, int c, int v)
+void TOMenuSetMacroCommandValue(int r, int c, int v)
 {
-    D_0066AB00[r][c]->w4 = v;
+    D_0066AB00[r][c]->value = v;
 }
 
 int func_00206958(int r, int c)
 {
-    return D_0066AB00[r][c]->w4;
+    return D_0066AB00[r][c]->value;
 }
 
 extern void *D_0066AF40;
@@ -1260,39 +1260,39 @@ u8 *TOGetChangeMacroAddress(int id, u8 *s)
     switch (s[0]) {
     case 0x12:
         if (s[1] < 0x50) {
-            if (D_0066AB00[id][idx]->b1 == -1) {
+            if (D_0066AB00[id][idx]->type == -1) {
                 return D_00323708;
             }
-            if (D_0066AB00[id][idx]->b1 == 0) {
-                ret = (u8 *)D_0066AB00[id][idx]->w4;
+            if (D_0066AB00[id][idx]->type == 0) {
+                ret = (u8 *)D_0066AB00[id][idx]->value;
             }
-            if (D_0066AB00[id][idx]->b1 == 1) {
+            if (D_0066AB00[id][idx]->type == 1) {
                 ret = (u8 *)func_00207538((U3NumFmt *)D_0066AB00[id][idx]);
             }
-            if (D_0066AB00[id][idx]->b1 == 2) {
+            if (D_0066AB00[id][idx]->type == 2) {
                 ret = (u8 *)func_00207538((U3NumFmt *)D_0066AB00[id][idx]);
             }
-            if (D_0066AB00[id][idx]->b1 == 0x33) {
-                ret = (u8 *)func_00208068(D_0066AB00[id][idx]->w4);
+            if (D_0066AB00[id][idx]->type == 0x33) {
+                ret = (u8 *)func_00208068(D_0066AB00[id][idx]->value);
                 break;
             }
-            if (D_0066AB00[id][idx]->b1 == 0x34) {
-                ret = (u8 *)func_00208090(D_0066AB00[id][idx]->w4);
+            if (D_0066AB00[id][idx]->type == 0x34) {
+                ret = (u8 *)func_00208090(D_0066AB00[id][idx]->value);
                 break;
             }
-            if (D_0066AB00[id][idx]->b1 == 0x35) {
-                ret = (u8 *)func_002080B0(D_0066AB00[id][idx]->w4);
+            if (D_0066AB00[id][idx]->type == 0x35) {
+                ret = (u8 *)func_002080B0(D_0066AB00[id][idx]->value);
                 break;
             }
-            if (D_0066AB00[id][idx]->b1 == 0x36) {
-                ret = (u8 *)func_002080D8(D_0066AB00[id][idx]->w4);
+            if (D_0066AB00[id][idx]->type == 0x36) {
+                ret = (u8 *)func_002080D8(D_0066AB00[id][idx]->value);
                 break;
             }
-            if (D_0066AB00[id][idx]->b1 == 0x37) {
+            if (D_0066AB00[id][idx]->type == 0x37) {
                 BtlGetDataMes *b;
                 s16 total;
 
-                MsFieldItemGetMes(D_0066AB00[id][idx]->w4);
+                MsFieldItemGetMes(D_0066AB00[id][idx]->value);
                 b = (BtlGetDataMes *)&btlgetdata_mes;
                 total = 0;
                 if (b->wCC > 0) {
@@ -1322,16 +1322,16 @@ u8 *TOGetChangeMacroAddress(int id, u8 *s)
                     break;
                 }
             }
-            if ((u8)D_0066AB00[id][idx]->b1 >= 0x13 && (u8)D_0066AB00[id][idx]->b1 <= 0x23) {
-                D_0066AB00[id][idx]->b1 += D_0066AB00[id][idx]->w4 / 0xD0;
-                D_0066AB00[id][idx]->w4 %= 0xD0;
-                tmp[0] = D_0066AB00[id][idx]->b1;
-                tmp[1] = D_0066AB00[id][idx]->w4 + 0x30;
+            if ((u8)D_0066AB00[id][idx]->type >= 0x13 && (u8)D_0066AB00[id][idx]->type <= 0x23) {
+                D_0066AB00[id][idx]->type += D_0066AB00[id][idx]->value / 0xD0;
+                D_0066AB00[id][idx]->value %= 0xD0;
+                tmp[0] = D_0066AB00[id][idx]->type;
+                tmp[1] = D_0066AB00[id][idx]->value + 0x30;
                 tmp[2] = 0;
                 ret = TOGetChangeMacroAddress(id, tmp);
             }
-            if ((u8)D_0066AB00[id][idx]->b1 >= 0x2B && (u8)D_0066AB00[id][idx]->b1 <= 0x32) {
-                _TOIntToMes(D_0066AB00[id][idx]->w4, D_00667600, D_0066AB00[id][idx]->b1 - 0x2A, 0);
+            if ((u8)D_0066AB00[id][idx]->type >= 0x2B && (u8)D_0066AB00[id][idx]->type <= 0x32) {
+                _TOIntToMes(D_0066AB00[id][idx]->value, D_00667600, D_0066AB00[id][idx]->type - 0x2A, 0);
                 ret = D_00667600;
             }
         } else {

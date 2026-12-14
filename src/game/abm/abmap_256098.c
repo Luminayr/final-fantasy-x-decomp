@@ -1,5 +1,4 @@
 /* tu_281 0x256098-0x258140: low; ~abmap (config/tu_map.tsv) */
-#define func_002571B8 _hdr_func_002571B8
 #include "common.h"
 #include "ffx/particle_slot.h"
 #include "ffx/dma_channel.h"
@@ -12,7 +11,6 @@
 
 #include "ffx/r6.h"
 #include "ffx/g4.h"
-#undef func_002571B8
 
 float spline_get_near_point(); /* DEBT(TYPE): this stub also calls the search without setting arguments. */
 float spline_get_near_point_init(); /* DEBT(TYPE): This stub forwards incoming registers without setting arguments. */
@@ -492,44 +490,37 @@ void func_002571B8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
 }
 
 void func_00257288(s32 a) {
-    s16 temp_4;
-    s32 temp_4_2;
+    s16 kind;
+    s32 text;
 
-    if (lpamng->f1161A > 0) {
-        temp_4 = lpamng->f11618;
-        lpamng->f1161A = (u16) lpamng->f1161A - 1;
-        switch (temp_4) {                           /* irregular */
+    if (lpamng->notice.framesLeft > 0) {
+        kind = lpamng->notice.kind;
+        lpamng->notice.framesLeft--;
+        switch (kind) {
         case 0:
             TOMenuSetMacroCommandType(7, 0, 0);
-    __asm__ volatile("" : : : "$3");
-            TOMenuSetMacroCommandValue(7, 0, lpamng->f1160C);
+            TOMenuSetMacroCommandValue(7, 0, lpamng->notice.firstText);
             TOMenuSetMacroCommandType(7, 1, 0);
-    __asm__ volatile("" : : : "$3");
-            TOMenuSetMacroCommandValue(7, 1, lpamng->f11610);
+            TOMenuSetMacroCommandValue(7, 1, lpamng->notice.secondText);
             TOMenuSetMacroCommandType(7, 2, 1);
-    __asm__ volatile("" : : : "$3");
-            TOMenuSetMacroCommandValue(7, 2, lpamng->f11614);
+            TOMenuSetMacroCommandValue(7, 2, lpamng->notice.amount);
             break;
         case 1:
             TOMenuSetMacroCommandType(7, 0, 0);
-    __asm__ volatile("" : : : "$3");
-            TOMenuSetMacroCommandValue(7, 0, lpamng->f1160C);
+            TOMenuSetMacroCommandValue(7, 0, lpamng->notice.firstText);
             TOMenuSetMacroCommandType(7, 1, 0);
-    __asm__ volatile("" : : : "$3");
-            TOMenuSetMacroCommandValue(7, 1, lpamng->f11610);
+            TOMenuSetMacroCommandValue(7, 1, lpamng->notice.secondText);
             break;
         case 2:
             TOMenuSetMacroCommandType(7, 0, 0);
-    __asm__ volatile("" : : : "$3");
-            TOMenuSetMacroCommandValue(7, 0, lpamng->f1160C);
+            TOMenuSetMacroCommandValue(7, 0, lpamng->notice.firstText);
             TOMenuSetMacroCommandType(7, 1, 0);
-    __asm__ volatile("" : : : "$3");
-            TOMenuSetMacroCommandValue(7, 1, lpamng->f11610);
+            TOMenuSetMacroCommandValue(7, 1, lpamng->notice.secondText);
             break;
         }
-        temp_4_2 = lpamng->f11608;
-        if (temp_4_2 != 0) {
-            func_002571B8(temp_4_2, 0x28, 4, 0, 0x80, 0x80, 0x80, lpamng->f11569);
+        text = lpamng->notice.text;
+        if (text != 0) {
+            func_002571B8(text, 0x28, 4, 0, 0x80, 0x80, 0x80, lpamng->f11569);
         }
     } else if (a != 0) {
         func_00257108(a, 0x28, 4);

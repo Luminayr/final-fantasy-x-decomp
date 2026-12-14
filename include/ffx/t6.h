@@ -98,8 +98,6 @@ extern u16 D_00704010;
 void func_002992B8(Chr *key, u16 v);
 
 /* ---- func_0025B050 ---- */
-/* DEBT(NAME): view of ChrSub (12-byte menu entry) */
-typedef ChrSub T6_MenuEnt;
 extern char D_005739D0[]; /* "addMenuPrim error!!!  menu->mprimn >= MAXMENUPRIM\n" */
 
 /* ---- pppFpSaveStat ---- */

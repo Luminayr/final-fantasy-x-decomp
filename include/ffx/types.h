@@ -3604,7 +3604,7 @@ typedef struct ListNode {
     } u;
 } ListNode;
 
-/* DEBT(NAME): guess, 0x340-byte character slot, array pointed to by D_006A391C */
+/* Sphere Grid menu row. Slot 8 uses the low halfword for the item ID. */
 typedef struct ChrSub {
     int id;
     u8 off;
@@ -3616,6 +3616,8 @@ typedef struct ChrSub {
 } ChrSub;
 
 struct ChrWork;
+typedef void (*AbmMenuDrawFn)(struct ChrWork *menu, ChrSub *entry, int index, int x, int y);
+typedef void (*AbmMenuHelpFn)(struct ChrWork *menu, ChrSub *entry, int index);
 typedef void (*AbmMenuReqFn)(struct ChrWork *menu, ChrSub *entry, int index, int confirmed);
 
 typedef struct ChrWork {
@@ -3648,9 +3650,9 @@ typedef struct ChrWork {
     u16 rect2[4];
     u8 f32;
     u8 pad33;
-    void (*f34)();
-    void (*f38)(struct ChrWork *w, ChrSub *sub, int idx, int x, int y); /* per-entry callback of func_0025B6E8 */
-    int f3C;
+    void (*update)(struct ChrWork *menu);
+    AbmMenuDrawFn drawEntry;
+    AbmMenuHelpFn drawHelp;
     ChrSub sub[64];
 } ChrWork;
 
@@ -3789,6 +3791,16 @@ typedef struct AbmGridVtx {
     float q;
 } AbmGridVtx;
 
+/* Message shown temporarily in place of the selected row's help text. */
+typedef struct AbmNotice {
+    s32 text;
+    s32 firstText;
+    s32 secondText;
+    s32 amount;
+    s16 kind;
+    s16 framesLeft;
+} AbmNotice;
+
 typedef struct GlobalWork {
     s16 markerCount;          /* entries starting at offset 8, drawn by func_0025C350 */
     s16 count;
@@ -3892,12 +3904,7 @@ typedef struct GlobalWork {
     u16 f11602;
     u8 f11604;
     u8 pad11605[3];
-    s32 f11608;
-    s32 f1160C;
-    s32 f11610;
-    s32 f11614;
-    s16 f11618;
-    s16 f1161A;
+    AbmNotice notice;
     AbmLinkSample *nextSample;
     u16 f11620;
     u16 f11622;               /* button bits tested by func_00263DE8 */
@@ -3912,14 +3919,6 @@ typedef struct GlobalWork {
     AbmGridVtx gridVertices[(ABM_GRID_ROWS + 1) * ABM_GRID_STRIDE];
     u8 visibleCells[ABM_GRID_ROWS * ABM_GRID_COLS];
 } GlobalWork;
-
-/* Event/command argument block of func_00251360-style requests */
-typedef struct EvtObj {
-    int f0;
-    u8 b4;
-    u8 pad5[3];
-    u16 h8;
-} EvtObj;
 
 /* DEBT(NAME): guess, system interface table returned by func_00241FC0 */
 typedef struct SysIf {

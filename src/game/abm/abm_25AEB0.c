@@ -22,9 +22,9 @@ void func_0025AEB0(ChrWork *chr)
     D_006A391C[12].a.req.id = -1;
 }
 
-/* DEBT(NAME): sets up list window slot: cols in 16-pixel units, rows of 20 pixels */
+/* Window dimensions use 16-pixel columns and 20-pixel rows. */
 void func_0025AEF0(int slot, int x, int y, int cols, int rows, int b, int wide, int c,
-                   void (*fn)(ChrWork *w, ChrSub *sub, int idx, int x, int y), int arg)
+                   AbmMenuDrawFn drawEntry, AbmMenuHelpFn drawHelp)
 {
     ChrWork *w = &D_006A391C[slot];
 
@@ -52,11 +52,11 @@ void func_0025AEF0(int slot, int x, int y, int cols, int rows, int b, int wide, 
     w->f26 = 0;
     w->f20 = c;
     w->f22 = b;
-    w->f38 = fn;
+    w->drawEntry = drawEntry;
     w->f24 = 0;
     w->f28 = 0;
-    w->f3C = arg;
-    w->f34 = 0;
+    w->drawHelp = drawHelp;
+    w->update = 0;
 }
 
 void func_0025AFA0(int i) {
@@ -91,10 +91,10 @@ ChrWork *func_0025B010(int slot, AbmMenuReqFn fn)
     return chr;
 }
 
-T6_MenuEnt *func_0025B050(int slot, int id, int arg)
+ChrSub *func_0025B050(int slot, int id, int arg)
 {
     ChrWork *w = &D_006A391C[slot];
-    T6_MenuEnt *e;
+    ChrSub *e;
 
     if (w->f1E >= 64) {
         func_002EF240(D_005739D0, 64);
@@ -119,8 +119,8 @@ void func_0025B108(void)
     int n = 12;
 
     do {
-        if (chr->f34 != 0) {
-            chr->f34(chr);
+        if (chr->update != 0) {
+            chr->update(chr);
         }
         chr++;
     } while (--n != 0);
@@ -315,7 +315,7 @@ void func_0025B6E8(ChrWork *w, int ofs)
         ChrSub *sub = &w->sub[idx];
 
         for (i = 0; i < total && idx < w->f1E; i++, idx++, sub++) {
-            w->f38(w, sub, idx, curX, curY);
+            w->drawEntry(w, sub, idx, curX, curY);
             curX += colW;
             if (++col >= w->f22) {
                 col = 0;
@@ -334,7 +334,7 @@ void func_0025B6E8(ChrWork *w, int ofs)
         func_00257048(sc, 0x40);
         curY += (w->f27 >> 3) - 20;
         for (i = 0; i < (s16)w->f16 + 1; i++, curY += 20, idx++, sub++) {
-            w->f38(w, sub, idx, baseX, curY);
+            w->drawEntry(w, sub, idx, baseX, curY);
         }
         w->f27 += 0x35;
         if (w->f27 >= 0x8C) {
@@ -352,7 +352,7 @@ void func_0025B6E8(ChrWork *w, int ofs)
         func_00257048(sc, 0x40);
         curY -= (w->f27 >> 3);
         for (i = 0; i < (s16)w->f16 + 1; i++, curY += 20, idx++, sub++) {
-            w->f38(w, sub, idx, baseX, curY);
+            w->drawEntry(w, sub, idx, baseX, curY);
         }
         w->f27 += 0x35;
         if (w->f27 >= 0x8C) {
@@ -376,7 +376,7 @@ void func_0025B6E8(ChrWork *w, int ofs)
 
             func_00257048(sc, 0x40);
             for (i = 0; i < total; i++, idx++, sub++) {
-                w->f38(w, sub, idx, baseX, curY);
+                w->drawEntry(w, sub, idx, baseX, curY);
                 curY += 20;
             }
         }
@@ -390,7 +390,7 @@ void func_0025B6E8(ChrWork *w, int ofs)
         sub = &w->sub[idx];
         curY = (s16)w->rect1[1] + dy - (s16)w->rect1[3];
         for (i = 0; i < total; i++, idx++, sub++) {
-            w->f38(w, sub, idx, baseX, curY);
+            w->drawEntry(w, sub, idx, baseX, curY);
             curY += 20;
         }
         func_00257048(D_006F2CE0.scissor.ad.data, GS_REG_SCISSOR_1);
@@ -411,7 +411,7 @@ void func_0025B6E8(ChrWork *w, int ofs)
 
             func_00257048(sc, 0x40);
             for (i = 0; i < total; i++, idx++, sub++) {
-                w->f38(w, sub, idx, baseX, curY);
+                w->drawEntry(w, sub, idx, baseX, curY);
                 curY += 20;
             }
         }
@@ -425,7 +425,7 @@ void func_0025B6E8(ChrWork *w, int ofs)
         sub = &w->sub[idx];
         curY = (s16)w->rect1[1] + dy;
         for (i = 0; i < total; i++, idx++, sub++) {
-            w->f38(w, sub, idx, baseX, curY);
+            w->drawEntry(w, sub, idx, baseX, curY);
             curY += 20;
         }
         func_00257048(D_006F2CE0.scissor.ad.data, GS_REG_SCISSOR_1);
@@ -437,7 +437,6 @@ void func_0025B6E8(ChrWork *w, int ofs)
     }
 }
 
-typedef void (*AbmChrCbFn)(ChrWork *w, ChrSub *sub, int idx);
 
 void func_0025BE90(void)
 {
@@ -552,8 +551,8 @@ void func_0025BE90(void)
             ChrWork *c = &base[id];
             ChrSub *sub = &c->sub[c->f18];
 
-            if (c->f3C != 0) {
-                ((AbmChrCbFn)c->f3C)(c, sub, c->f18);
+            if (c->drawHelp != 0) {
+                c->drawHelp(c, sub, c->f18);
             }
         }
     }
@@ -2846,7 +2845,7 @@ void func_00260370(void)
         pos = (lpamng->windowSide != 0) ? 0 : 0xA0;
     }
     if (pos > 0) {
-        u8 *name;
+        int name;
         int x = pos - 2;
         int x2 = pos - 0xD;
 
@@ -2854,8 +2853,8 @@ void func_00260370(void)
         func_00257090(0, 0xBF, x2, 0xE3);
         func_00256A90(D_0033B050, (float)x, 151.0f, 29440.0f);
         func_002600F8(pos - 0x82, 0x5A);
-        name = (u8 *)TOGetSaveChrName(lpamng->currentPlayer);
-        TOGetEasyMesWHFontL(name, &w, &h);
+        name = TOGetSaveChrName(lpamng->currentPlayer);
+        TOGetEasyMesWHFontL((u8 *)name, &w, &h);
         {
             int hw = w / 2 + 0x50;
             func_00257108(name, x - hw, 0x3B);
@@ -2863,7 +2862,7 @@ void func_00260370(void)
         func_00257810(func_001BE7B8(lpamng->currentPlayer) - lpamng->moveCost, pos - 0x16, 0xC6, 0);
     }
     if (pos < 0xA0) {
-        u8 *name;
+        int name;
         int x = pos + 0x169;
         int x2 = pos + 0x174;
 
@@ -2871,8 +2870,8 @@ void func_00260370(void)
         func_00257090(x2, 0xBF, 0x200, 0xE3);
         func_00256A90(D_0033B3D0, (float)x, 151.0f, 29440.0f);
         func_002600F8(pos + 0x18E, 0x5A);
-        name = (u8 *)TOGetSaveChrName(lpamng->currentPlayer);
-        TOGetEasyMesWHFontL(name, &w, &h);
+        name = TOGetSaveChrName(lpamng->currentPlayer);
+        TOGetEasyMesWHFontL((u8 *)name, &w, &h);
         {
             int hw = w / 2 - 0x52;
             func_00257108(name, x - hw, 0x3B);

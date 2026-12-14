@@ -8,14 +8,14 @@
 
 extern SlotZ *D_00669AE0[];
 
-/* Cell reached through the 32-wide pointer table D_0066AB00. DEBT(NAME): guessed. */
-typedef struct Cell {
-    /* 0x00 */ s8 b0;
-    /* 0x01 */ s8 b1;
-    /* 0x02 */ u8 pad02[2];
-    /* 0x04 */ s32 w4;
-} Cell;
-extern Cell *D_0066AB00[][32];
+/* Each macro argument keeps the original type while the formatter edits its working copy. */
+typedef struct MenuMacroArg {
+    s8 baseType;
+    s8 type;
+    u8 pad02[2];
+    s32 value;
+} MenuMacroArg;
+extern MenuMacroArg *D_0066AB00[][32];
 
 /* Pad state block at D_003238D0 (0x40 bytes). DEBT(NAME): guessed from the h12/h22 accessors. */
 typedef struct PadBlock {

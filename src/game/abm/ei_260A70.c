@@ -3,7 +3,6 @@
 #define func_002DD968 _hdr_func_002DD968
 #define func_001BE7B8 _hdr_func_001BE7B8
 #define SndSepPlaySimple _hdr_SndSepPlaySimple
-#define func_00262C90 _hdr_func_00262C90
 #include "common.h"
 #include "ffx/particle_slot.h"
 #include "vu0.h"
@@ -14,14 +13,12 @@
 #include "ffx/u4.h"
 #include "ffx/v6.h"
 #include "ffx/r6.h"
-#undef func_00262C90
 #undef SndSepPlaySimple
 #undef func_001BE7B8
 #undef func_002DD968
 #undef func_00264248
 
 S6Pt50 *func_0025A0C8(int i);
-T6_MenuEnt *func_0025B050(int slot, int id, int arg);
 
 int SndSepPlaySimple(int handle);
 
@@ -30,7 +27,6 @@ void func_002DD968(float *dst, float *src1, float *src2, float t);
 int func_001BE7B8(int id);
 void func_00258618(u16 id, u16 n, int bit);
 void func_00258410(int n, u8 mode);
-void func_00262C90(ChrWork *w);
 
 
 
@@ -354,40 +350,40 @@ void func_002614E0(int ch, int idx)
     EiParaEnt14 *ent = (EiParaEnt14 *)func_00256F08(lpamng->ents[idx].parameterId, &out);
     u16 f = ent->h10;
 
-    lpamng->f1161A = 0x78;
-    lpamng->f11610 = 0;
-    lpamng->f1160C = 0;
-    lpamng->f11614 = ent->b14;
-    lpamng->f11608 = func_00256FA0(0x21);
-    lpamng->f1160C = TOGetSaveChrName(ch);
-    lpamng->f11618 = 0;
+    lpamng->notice.framesLeft = 0x78;
+    lpamng->notice.secondText = 0;
+    lpamng->notice.firstText = 0;
+    lpamng->notice.amount = ent->b14;
+    lpamng->notice.text = func_00256FA0(0x21);
+    lpamng->notice.firstText = TOGetSaveChrName(ch);
+    lpamng->notice.kind = 0;
     if (f & 1) {
-        lpamng->f11610 = func_00257010(7);
+        lpamng->notice.secondText = func_00257010(7);
     } else if (f & 2) {
-        lpamng->f11610 = func_00257010(8);
+        lpamng->notice.secondText = func_00257010(8);
     } else if (f & 4) {
-        lpamng->f11610 = func_00257010(9);
+        lpamng->notice.secondText = func_00257010(9);
     } else if (f & 8) {
-        lpamng->f11610 = func_00257010(10);
+        lpamng->notice.secondText = func_00257010(10);
     } else if (f & 0x10) {
-        lpamng->f11610 = func_00257010(11);
+        lpamng->notice.secondText = func_00257010(11);
     } else if (f & 0x20) {
-        lpamng->f11610 = func_00257010(12);
+        lpamng->notice.secondText = func_00257010(12);
     } else if (f & 0x40) {
-        lpamng->f11610 = func_00257010(13);
+        lpamng->notice.secondText = func_00257010(13);
     } else if (f & 0x80) {
-        lpamng->f11610 = func_00257010(14);
+        lpamng->notice.secondText = func_00257010(14);
     } else if (f & 0x100) {
-        lpamng->f11610 = func_00257010(0);
-        lpamng->f11614 *= 50;
+        lpamng->notice.secondText = func_00257010(0);
+        lpamng->notice.amount *= 50;
     } else if (f & 0x200) {
-        lpamng->f11610 = func_00257010(1);
-        lpamng->f11614 *= 5;
+        lpamng->notice.secondText = func_00257010(1);
+        lpamng->notice.amount *= 5;
     } else if (ent->h12 != 0) {
         Pt16 *cmd = (Pt16 *)MsGetRomPlyCommand(ent->h12, &pos);
-        lpamng->f11608 = func_00256FA0(0x20);
-        lpamng->f11610 = func_00256F58(pos, cmd);
-        lpamng->f11618 = 1;
+        lpamng->notice.text = func_00256FA0(0x20);
+        lpamng->notice.secondText = func_00256F58(pos, cmd);
+        lpamng->notice.kind = 1;
     }
 }
 
@@ -529,12 +525,12 @@ void func_00261DC8(int a, int b)
 
     p0 = func_00256F08(lpamng->ents[b].parameterId, &out0);
     p1 = func_00256F08(a, &out1);
-    lpamng->f1161A = 0x78;
-    lpamng->f11614 = 0;
-    lpamng->f11608 = func_00256FA0(0x22);
-    lpamng->f1160C = func_00256F58(out0, p0);
-    lpamng->f11610 = func_00256F58(out1, p1);
-    lpamng->f11618 = 2;
+    lpamng->notice.framesLeft = 0x78;
+    lpamng->notice.amount = 0;
+    lpamng->notice.text = func_00256FA0(0x22);
+    lpamng->notice.firstText = func_00256F58(out0, p0);
+    lpamng->notice.secondText = func_00256F58(out1, p1);
+    lpamng->notice.kind = 2;
 }
 
 void func_00261E98(void)
@@ -842,7 +838,7 @@ void func_00262B28(ChrWork *w)
         w->rect1[1] = w->rect2[1];
         w->rect1[2] = w->rect2[2];
         w->rect1[3] = w->rect2[3];
-        w->f34 = 0;
+        w->update = 0;
     } else {
         t = (w->f32 << 16) / 4;
         d = (s16)w->rect2[0] - (s16)w->a.rect[0];
@@ -864,7 +860,7 @@ void func_00262C40(int i, int a, int b, int c, int d) {
     a += 0x20;
     c = (c << 4) + 0x20;
     d *= 0x14;
-    w->f34 = func_00262B28;
+    w->update = func_00262B28;
     w->rect2[0] = a;
     w->rect2[1] = b;
     w->rect2[2] = c;
@@ -884,7 +880,7 @@ void func_00262C90(ChrWork *w)
         w->rect1[3] = w->a.rect[3];
         w->f14 = w->f10;
         w->f16 = w->f12;
-        w->f34 = 0;
+        w->update = 0;
     } else {
         t = ((3 - w->f32) << 16) / 4;
         d = (s16)w->rect2[0] - (s16)w->a.rect[0];
@@ -904,7 +900,7 @@ void func_00262DC8(int slot)
 {
     ChrWork *chr = &D_006A391C[slot];
 
-    chr->f34 = func_00262C90;
+    chr->update = func_00262C90;
     chr->rect2[0] = chr->rect1[0];
     chr->rect2[1] = chr->rect1[1];
     chr->rect2[2] = chr->rect1[2];
@@ -1219,7 +1215,7 @@ void func_002587A0(int ch, int idx, int item);
 void func_002639B8(void)
 {
     func_002632D8(func_002638B0);
-    if (lpamng->f1157D != 0 || lpamng->next_a != 0 || D_006A391C[8].f34 != 0) {
+    if (lpamng->f1157D != 0 || lpamng->next_a != 0 || D_006A391C[8].update != 0) {
         return;
     }
     if (lpamng->f11622 & 0x20) {
@@ -1258,7 +1254,7 @@ void func_00263B30(ChrWork *w)
     w->f29++;
     if (w->f29 >= 3) {
         w->f23 = 0;
-        w->f34 = 0;
+        w->update = 0;
         return;
     }
     w->rect1[1] = w->a.rect[1] + (w->f29 * (s16)w->a.rect[3]) / 3 + (s16)w->a.rect[3] / 6; /* DEBT(TYPE): rect read signed */
@@ -1268,9 +1264,9 @@ void func_00263B98(int slot)
 {
     ChrWork *chr = &D_006A391C[slot];
 
-    if (chr->f23 != 0 || chr->f34 != 0) {
+    if (chr->f23 != 0 || chr->update != 0) {
         chr->f29 = 0;
-        chr->f34 = func_00263B30;
+        chr->update = func_00263B30;
     }
 }
 
@@ -1279,7 +1275,7 @@ void func_00263BD8(ChrWork *w)
     w->f23 = 1;
     w->f29++;
     if (w->f29 >= 3) {
-        w->f34 = 0;
+        w->update = 0;
         w->rect1[1] = w->a.rect[1];
         return;
     }
@@ -1290,9 +1286,9 @@ void func_00263C58(int slot)
 {
     ChrWork *chr = &D_006A391C[slot];
 
-    if (chr->f23 == 0 || chr->f34 != 0) {
+    if (chr->f23 == 0 || chr->update != 0) {
         chr->f29 = 0;
-        chr->f34 = func_00263BD8;
+        chr->update = func_00263BD8;
     }
 }
 
@@ -1348,7 +1344,7 @@ void func_00263DE8(void)
     pad = lpamng->f11622;
     if (pad & 0x20) {
         SndSepPlaySimple(0x80000001);
-        lpamng->f1161A = 0;
+        lpamng->notice.framesLeft = 0;
         func_00263B98(6);
         func_00263B98(1);
         func_00263B98(2);
@@ -1486,31 +1482,24 @@ void ATTR_REG_PREC_S3 func_00264248(void) {
 #ifndef ATTR_REG_PREC_S3
 #define ATTR_REG_PREC_S3 __attribute__((register_precision(s3, 128)))
 #endif
-/* DEBT(FAKE) */
-void ATTR_REG_PREC_S3 func_00264330(s32 a, s32 b) {
-    register u8 *saved_reg_s1 __asm__("$17");
-    u8 sp[0x10];
-    s32 temp_2;
-    s32 temp_2_2;
-    s32 var_17;
-    s32 _v0;
-    s32 var_18;
+void ATTR_REG_PREC_S3 func_00264330(int slot, int filter)
+{
+    s32 pos;
+    int count;
+    int i;
+    /* DEBT(FAKE): retain the incoming high half of s1. Only the low item ID is consumed. */
+    register u32 packed __asm__("$17"); /* DEBT(REG): s1 carries the unused high half across the item loop. */
 
-    var_17 = (s32)saved_reg_s1;
-    var_18 = 0;
-    func_0024CB58(b);
-    temp_2 = MsGetSaveSP();
-    if (temp_2 > 0) {
-        do {
-            temp_2_2 = TOAmapGetItemType(var_18);
-            if ((func_001BFE30(temp_2_2) > 0) && (MsGetRomItem(temp_2_2, (s32 *)sp)->b5D != 0xFF)) {
-                _v0 = temp_2_2 & 0xFFFF;
-                var_17 &= 0xFFFF0000;
-                var_17 |= _v0;
-                func_0025B050(a, 0, var_17);
-            }
-            var_18 += 1;
-        } while (var_18 < temp_2);
+    func_0024CB58(filter);
+    count = MsGetSaveSP();
+    for (i = 0; i < count; i++) {
+        int item = TOAmapGetItemType(i);
+
+        if (func_001BFE30(item) > 0 && MsGetRomItem(item, &pos)->b5D != 0xFF) {
+            u16 id = item;
+            packed = (packed & 0xFFFF0000U) | id;
+            func_0025B050(slot, 0, packed);
+        }
     }
 }
 
@@ -1564,64 +1553,64 @@ void func_00264578(void)
     func_002644C0(5);
 }
 
-void func_002645A8(int a, EvtObj *p, int c, int d, int e)
+void func_002645A8(ChrWork *menu, ChrSub *entry, int index, int x, int y)
 {
-    d += 0xE;
-    if (p->b4 != 0) {
-        func_00257490(p->f0, d, e, 1);
+    x += 0xE;
+    if (entry->off != 0) {
+        func_00257490(entry->id, x, y, 1);
     } else {
-        func_00257108(p->f0, d);
+        func_00257108(entry->id, x, y);
     }
 }
 
-void func_002645D8(int a, int *b) /* DEBT(TYPE) */
+void func_002645D8(ChrWork *menu, ChrSub *entry, int index)
 {
-    func_00257288(func_00256FD8(b[2]));
+    func_00257288(func_00256FD8(entry->arg.word));
 }
 
-void func_002645F8(ChrWork *arg0, EvtObj *arg1, s32 arg2, s32 arg3, s32 arg4) {
-    s32 temp_20;
-    u16 temp_17;
+void func_002645F8(ChrWork *menu, ChrSub *entry, s32 index, s32 x, s32 y) {
+    s32 count;
+    u16 item;
 
-    temp_17 = arg1->h8;
-    temp_20 = func_001BFE30((s32) temp_17);
-    if (arg1->b4 != 0) {
-        func_002576B8((s32) temp_17, arg3, arg4, 1);
-        func_00257810(temp_20, (arg3 + (s16)arg0->rect1[2]) - 0x11, arg4, 1);
+    item = entry->arg.itemId;
+    count = func_001BFE30(item);
+    if (entry->off != 0) {
+        func_002576B8(item, x, y, 1);
+        func_00257810(count, (x + (s16)menu->rect1[2]) - 0x11, y, 1);
         return;
     }
-    func_002576B8((s32) temp_17, arg3, arg4, 0);
-    func_00257810(temp_20, (arg3 + (s16)arg0->rect1[2]) - 0x11, arg4, 0);
+    func_002576B8(item, x, y, 0);
+    func_00257810(count, (x + (s16)menu->rect1[2]) - 0x11, y, 0);
 }
 
-void func_002646E0(int a, EvtObj *p, int c, int d, int e)
+void func_002646E0(ChrWork *menu, ChrSub *entry, int index, int x, int y)
 {
-    if (p->b4 != 0) {
-        func_00257490(p->f0, d, e, 1);
+    if (entry->off != 0) {
+        func_00257490(entry->id, x, y, 1);
     } else {
-        func_00257108(p->f0, d);
+        func_00257108(entry->id, x, y);
     }
 }
 
-void func_00264708(int a, EvtObj *p)
+void func_00264708(ChrWork *menu, ChrSub *entry, int index)
 {
     int arg;
-    AbmSphereParam *tbl = func_00257E18(p->h8, &arg);
+    AbmSphereParam *tbl = func_00257E18(entry->arg.itemId, &arg);
 
     if (tbl != 0) {
         func_00257288(func_00256F58(arg, tbl->text));
     }
 }
 
-void func_00264748(int a, EvtObj *p, int c, int d, int e)
+void func_00264748(ChrWork *menu, ChrSub *entry, int index, int x, int y)
 {
-    func_002571B8(p->f0, d + 4, e - 4, 0, 0x80, 0x80, 0x80, lpamng->f11569);
+    func_002571B8(entry->id, x + 4, y - 4, 0, 0x80, 0x80, 0x80, lpamng->f11569);
 }
 
 #ifndef ATTR_REG_PREC_S3
 #define ATTR_REG_PREC_S3 __attribute__((register_precision(s3, 128)))
 #endif
-void ATTR_REG_PREC_S3 func_00264780(s32 arg0, ChrSub *entry, s32 arg2, s32 x, s32 rowY) {
+void ATTR_REG_PREC_S3 func_00264780(ChrWork *menu, ChrSub *entry, s32 index, s32 x, s32 rowY) {
     PartySlot *player;
     register s32 y __asm__("$19"); /* DEBT(REG): keeps row Y in s3 across the label and number draws. */
     s32 value;
@@ -1671,35 +1660,35 @@ void ATTR_REG_PREC_S3 func_00264780(s32 arg0, ChrSub *entry, s32 arg2, s32 x, s3
     func_00257810(value, x + 0xA0, y, 0);
 }
 
-void func_002648C0(int a, EvtObj *p, int c, int d, int e)
+void func_002648C0(ChrWork *menu, ChrSub *entry, int index, int x, int y)
 {
-    if (p->b4 == 0) {
-        func_00257720(p->f0, d - 0x1C, e - 4, 0);
+    if (entry->off == 0) {
+        func_00257720(entry->id, x - 0x1C, y - 4, 0);
     }
 }
 
-void func_002648E8(int a, EvtObj *p, int c, int d, int e)
+void func_002648E8(ChrWork *menu, ChrSub *entry, int index, int x, int y)
 {
-    if (p->b4 == 0) {
-        d -= 0x1C;
-        if ((c & 3) == 3) {
-            d -= 0x14;
-            func_00257720(p->f0, d, e - 4, 0);
+    if (entry->off == 0) {
+        x -= 0x1C;
+        if ((index & 3) == 3) {
+            x -= 0x14;
+            func_00257720(entry->id, x, y - 4, 0);
         } else {
-            func_00257720(p->f0, d, e - 4, 0);
+            func_00257720(entry->id, x, y - 4, 0);
         }
     }
 }
 
-void func_00264938(int a, EvtObj *p, int c, int d, int e)
+void func_00264938(ChrWork *menu, ChrSub *entry, int index, int x, int y)
 {
-    if (p->b4 == 0) {
-        d -= 0x1C;
-        if ((c & 3) >= 2) {
-            d += 0x10;
-            func_00257720(p->f0, d, e - 4, 0);
+    if (entry->off == 0) {
+        x -= 0x1C;
+        if ((index & 3) >= 2) {
+            x += 0x10;
+            func_00257720(entry->id, x, y - 4, 0);
         } else {
-            func_00257720(p->f0, d, e - 4, 0);
+            func_00257720(entry->id, x, y - 4, 0);
         }
     }
 }
@@ -1737,7 +1726,6 @@ extern void func_00260F60(void);
 extern void func_00259678(void);
 extern void func_00256478(void);
 extern void func_002622D0(void);
-extern void func_0025AEF0(int, int, int, int, int, int, int, int, void *, void *);
 extern void func_0025AFA0(int);
 
 void func_00264B20(void) __attribute__((register_precision(s3, 128)));

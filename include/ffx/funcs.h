@@ -2866,8 +2866,8 @@ void TODrawScissorXYWH(int x, int y, int w, int h);
 void func_001FF1D8(int a, int b, int x, int y, int w, u32 c0, u32 c1);
 void func_002018D8(int a, int b, int c);
 void func_00201D20(int i, int v);
-int TOMenuSetMacroCommandType(int a, int b, int c);
-int TOMenuSetMacroCommandValue(int a, int b, int c);
+void TOMenuSetMacroCommandType(int a, int b, int c);
+void TOMenuSetMacroCommandValue(int a, int b, int c);
 int TOSeqStartScene(int a, const char *name);
 int TOSeqStopScene(int a, const char *name);
 void TOSeqGetRect(int a, const char *name, s16 *b, s16 *c, s16 *d, s16 *e);
@@ -3126,13 +3126,13 @@ void func_00264108(void);
 void func_00264210(void);
 void func_00264400(void);
 void func_00264578(void);
-void func_002645A8(int a, EvtObj *p, int c, int d, int e);
-void func_002646E0(int a, EvtObj *p, int c, int d, int e);
-void func_00264708(int a, EvtObj *p);
-void func_00264748(int a, EvtObj *p, int c, int d, int e);
-void func_002648C0(int a, EvtObj *p, int c, int d, int e);
-void func_002648E8(int a, EvtObj *p, int c, int d, int e);
-void func_00264938(int a, EvtObj *p, int c, int d, int e);
+void func_002645A8(ChrWork *menu, ChrSub *entry, int index, int x, int y);
+void func_002646E0(ChrWork *menu, ChrSub *entry, int index, int x, int y);
+void func_00264708(ChrWork *menu, ChrSub *entry, int index);
+void func_00264748(ChrWork *menu, ChrSub *entry, int index, int x, int y);
+void func_002648C0(ChrWork *menu, ChrSub *entry, int index, int x, int y);
+void func_002648E8(ChrWork *menu, ChrSub *entry, int index, int x, int y);
+void func_00264938(ChrWork *menu, ChrSub *entry, int index, int x, int y);
 void func_002653D8(void);
 void func_00265B50(void);
 int func_00265ED0(void);
@@ -3216,9 +3216,9 @@ int func_002518C8(int a);
 int func_00254BB0(int a);
 s32 func_00255020(const char *name, s32 *size_out);
 s32 func_00255100(const char *name, s32 *size_out); /* DEBT(TYPE): returns the loaded buffer; kept as the int handle that func_0011D590 takes, real type is a pointer */
-void func_00257108(); /* DEBT(TYPE): asm reads (int a, int b, int c); C callers c_264330.c:30,c_264330.c:43 pass 0 */
+void func_00257108(int text, int x, int y);
 void func_002606E0(void);
-void func_002571B8(); /* DEBT(TYPE): asm reads >=8 arg registers (varargs or many); count unverified */
+void func_002571B8(int text, int x, int y, int style, int r, int g, int b, int alpha);
 void func_00257288(int a);
 void func_00257490(int a, int b, int c, int d);
 void func_00257810(int val, int x, int y, int z);
@@ -3228,6 +3228,9 @@ void eiAbmParaGet(int a);
 float func_00259698(int a);
 void func_0025A8D0(void);
 void func_0025AFA0(int a);
+void func_0025AEF0(int slot, int x, int y, int cols, int rows, int b, int wide, int c,
+                   AbmMenuDrawFn drawEntry, AbmMenuHelpFn drawHelp);
+ChrSub *func_0025B050(int slot, int id, int arg);
 ChrWork *func_0025B010(int slot, AbmMenuReqFn fn);
 void func_0025C2B0(void);
 void func_002560D0(struct PppMngFull *slot, int id,
