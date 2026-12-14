@@ -1,20 +1,5 @@
+#include "particle_shake.h"
 #include "p8_types.h"
-
-typedef struct OscObj OscObj;
-struct OscObj {
-    void (*fn00)(OscObj *);
-    float f04;
-    float f08;
-    float f0C;
-    float f10;
-    float f14;
-    float f18;
-    float f1C;
-    float f20;
-    s32 w24;
-    s32 w28;
-    u16 h2C;
-};
 
 extern float D_01B00F6C;
 extern float D_01B00F70;
@@ -27,17 +12,17 @@ float func_002B3DB0(float a0);
 
 void func_01B0B818(P8Task *t);
 
-void func_01B0B7A8(OscObj *a0, s32 a1)
+void func_01B0B7A8(ParticleShake *a0, s32 a1)
 {
     float step = 1.0f / (float)a1;
     P8Task *t;
 
-    a0->fn00 = 0;
-    a0->f1C = 0.0f;
-    a0->w24 = 0;
-    a0->h2C = 0;
-    a0->w28 = a1;
-    a0->f20 = step;
+    a0->onFinish = 0;
+    a0->phase = 0.0f;
+    a0->delay = 0;
+    a0->flags = 0;
+    a0->remaining = a1;
+    a0->increment = step;
     t = func_01B07B20(func_01B0B818);
     t->arg.work = a0;
     t->group = 1;
@@ -48,38 +33,38 @@ double fabs(double x);
 
 void func_01B0B818(P8Task *t)
 {
-    OscObj *s0 = t->arg.work;
+    ParticleShake *s0 = t->arg.work;
     float f20;
     float f21;
 
-    if (s0->w24 > 0) {
-        s0->w24--;
+    if (s0->delay > 0) {
+        s0->delay--;
         return;
     }
 
-    if (s0->w28 > 0 && --s0->w28 > 0) {
-        s0->f1C += s0->f20;
-        f20 = func_01B08968(s0->f04, s0->f08, s0->f0C, s0->f1C);
-        f21 = func_01B08968(s0->f10, s0->f14, s0->f18, s0->f1C);
-        if (s0->h2C & 1) {
+    if (s0->remaining > 0 && --s0->remaining > 0) {
+        s0->phase += s0->increment;
+        f20 = func_01B08968(s0->curve[0][0], s0->curve[0][1], s0->curve[0][2], s0->phase);
+        f21 = func_01B08968(s0->curve[1][0], s0->curve[1][1], s0->curve[1][2], s0->phase);
+        if (s0->flags & 1) {
             f20 = func_002B3DB0(f20);
         }
-        if (s0->h2C & 2) {
+        if (s0->flags & 2) {
             f21 = func_002B3DB0(f21);
         }
     } else {
         f21 = 0.0f;
         f20 = f21;
-        if (s0->fn00 != 0) {
-            s0->fn00(s0);
+        if (s0->onFinish != 0) {
+            s0->onFinish(s0);
         }
-        if (!(s0->h2C & 4)) {
-            s0->h2C |= 0x8000;
+        if (!(s0->flags & 4)) {
+            s0->flags |= 0x8000;
             func_01B07BA0(t);
         }
     }
 
-    if (s0->w28 & 1) {
+    if (s0->remaining & 1) {
         f20 = -f20;
         f21 = -f21;
     }

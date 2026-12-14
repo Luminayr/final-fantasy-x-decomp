@@ -56,12 +56,12 @@ void func_01B044E8(void)
     s1 = &s2->shakes[0];
     func_01B0C758(s1, 0x10);
     s1->flags |= 3;
-    s1->start[1] = 1.0f;
-    s1->end[1] = 1.0f;
-    s1->start[0] = 2.0f;
-    s1->start[2] = 0.0f;
-    s1->end[0] = 2.0f;
-    s1->end[2] = 0.0f;
+    s1->curve[0][1] = 1.0f;
+    s1->curve[1][1] = 1.0f;
+    s1->curve[0][0] = 2.0f;
+    s1->curve[0][2] = 0.0f;
+    s1->curve[1][0] = 2.0f;
+    s1->curve[1][2] = 0.0f;
     s1->delay = 0xF;
 
     s1 = &s2->shakes[1];

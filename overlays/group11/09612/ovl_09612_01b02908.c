@@ -1,3 +1,4 @@
+#include "particle_part_scene.h"
 #include "animated_particle_slot.h"
 
 static inline void copy_vec(void *dst, void *src) {
@@ -5,34 +6,16 @@ static inline void copy_vec(void *dst, void *src) {
     __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
 }
 
-typedef struct {
-    u8 pad0[0xC0];
-    float fC0;
-    float fC4;
-    u8 padC8[0x08];
-    float pos[4];
-    u8 padE0[0x50];
-} OvlObj;
-
-typedef struct {
-    u8 pad0[0x720];
-    OvlObj obj720;
-    u8 pad850[0xCB0];
-    float vec1500[4];
-    u8 pad1510[0x2F0];
-    float f1800;
-} OvlState;
-
 extern u8 D_01B0A408;
 extern u8 D_01B0A448;
-extern OvlState *D_01B0A568;
+extern PartScene9612 *D_01B0A568;
 
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
 extern void func_002DCE08(void *, void *, void *);
 extern void func_002DD128(void *);
 extern void func_002DD318(void *, void *, float);
-extern void func_01B05CB0(void *, void *, int, int, int, int, float);
+extern P8PObj *func_01B05CB0(void *, P8PObj *, int, int, int, P8PObjFn, float);
 extern ShapeAnimation **func_01B06240(void *, int);
 extern void func_01B07078(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *func_01B09A18(void);
@@ -42,7 +25,7 @@ void func_01B02908(void) {
     float mat1[16];
     float v80[4];
     float v90[4];
-    OvlState *s = D_01B0A568;
+    PartScene9612 *s = D_01B0A568;
     int i, j;
 
     func_002DD128(mat0);
@@ -88,15 +71,15 @@ void func_01B02908(void) {
 }
 
 void func_01B02B90(void) {
-    OvlState *s = D_01B0A568;
+    PartScene9612 *s = D_01B0A568;
     s->vec1500[1] -= 1.0f;
 }
 
 void func_01B02BB0(void) {
-    OvlState *s = D_01B0A568;
-    OvlObj *obj = &s->obj720;
+    PartScene9612 *s = D_01B0A568;
+    P8PObj *obj = &s->parts.objects[6];
     func_01B05CB0(&D_01B0A448, obj, 1, 0, 0, 0, 0.055f);
-    copy_vec(obj->pos, s->vec1500);
-    obj->fC4 = s->f1800;
-    obj->pos[1] += 20.0f;
+    copy_vec(obj->trans.f, s->vec1500);
+    obj->rot.v.y = s->f1800;
+    obj->trans.f[1] += 20.0f;
 }

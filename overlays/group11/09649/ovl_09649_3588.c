@@ -73,12 +73,12 @@ void func_01B03588(void) {
 
         func_01B0A1D8(shake, 10);
         model++;
-        shake->start[0] = 2.0f;
-        shake->start[1] = 1.0f;
-        shake->start[2] = 0;
-        shake->end[0] = 2.0f;
-        shake->end[1] = 1.0f;
-        shake->end[2] = 0;
+        shake->curve[0][0] = 2.0f;
+        shake->curve[0][1] = 1.0f;
+        shake->curve[0][2] = 0;
+        shake->curve[1][0] = 2.0f;
+        shake->curve[1][1] = 1.0f;
+        shake->curve[1][2] = 0;
         shake->delay = trigger;
         shake->flags |= 3;
         shake++;

@@ -94,12 +94,12 @@ void ovl_09351_01b056f0(void)
         model->arg.value = i;
         func_01B0C758(shake, 10);
 
-        shake->start[0] = 2.0f;
-        shake->start[1] = 1.0f;
-        shake->start[2] = 0;
-        shake->end[0] = 2.0f;
-        shake->end[1] = 1.0f;
-        shake->end[2] = 0;
+        shake->curve[0][0] = 2.0f;
+        shake->curve[0][1] = 1.0f;
+        shake->curve[0][2] = 0;
+        shake->curve[1][0] = 2.0f;
+        shake->curve[1][1] = 1.0f;
+        shake->curve[1][2] = 0;
         shake->delay = trigger;
         shake->flags |= 3;
 

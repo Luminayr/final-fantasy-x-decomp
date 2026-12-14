@@ -35,12 +35,12 @@ void func_01B02468(void) {
 
     shake = &s->shakes[0];
     func_01B0A1D8(shake, 0x65);
-    shake->start[0] = 1.5f;
-    shake->start[1] = 0.0f;
-    shake->start[2] = 1.0f;
-    shake->end[0] = 1.5f;
-    shake->end[1] = 0.0f;
-    shake->end[2] = 1.0f;
+    shake->curve[0][0] = 1.5f;
+    shake->curve[0][1] = 0.0f;
+    shake->curve[0][2] = 1.0f;
+    shake->curve[1][0] = 1.5f;
+    shake->curve[1][1] = 0.0f;
+    shake->curve[1][2] = 1.0f;
     shake->delay = 0x28;
     shake->flags |= 3;
 

@@ -1,3 +1,4 @@
+#include "particle_shake.h"
 #include "color_track.h"
 #include "p8_task_vector.h"
 #include "p8_types.h"
@@ -16,19 +17,6 @@ typedef struct Slot9397_D {
     int w120;
     u8 pad124[0xD1C];
 } Slot9397_D;
-
-typedef struct {
-    u8 pad00[0x4];
-    float f04;
-    float f08;
-    int w0C;
-    float f10;
-    float f14;
-    int w18;
-    u8 pad1C[0x10];
-    u16 h2C;
-    u8 pad2E[0x2];
-} Sub10E0_9397_D;
 
 typedef struct {
     float f00;
@@ -65,7 +53,7 @@ typedef struct {
     int wE4C;
     u_long128 qE50;
     ColorTrack subE60[4];
-    Sub10E0_9397_D sub10E0;
+    ParticleShake sub10E0;
     u8 pad1110[0x40];
     Sub1150_9397_D sub1150;
     Sub1190_9397_D sub1190;
@@ -80,7 +68,7 @@ extern void func_01B02D48(Slot9397_D *);
 
 extern void func_01B05FF0(void *, void *, int, int, int, void *, float);
 extern void func_01B08FF0(void *, int);
-extern void func_01B09160(void *, int);
+extern void func_01B09160(ParticleShake *, int);
 extern float func_002B3DF8(float);
 extern int func_002EFD78(void);
 extern float func_01B06AD8(float, float, float, float);
@@ -131,16 +119,16 @@ void func_01B02DA8(void)
 
 void func_01B02E70(void)
 {
-    Sub10E0_9397_D *s0 = &D_01B09E00->sub10E0;
+    ParticleShake *s0 = &D_01B09E00->sub10E0;
 
     func_01B09160(s0, 85);
-    s0->h2C |= 3;
-    s0->f04 = 0.2f;
-    s0->f08 = 0.1f;
-    s0->f10 = 5.0f;
-    s0->f14 = 3.0f;
-    s0->w18 = 0;
-    s0->w0C = 0;
+    s0->flags |= 3;
+    s0->curve[0][0] = 0.2f;
+    s0->curve[0][1] = 0.1f;
+    s0->curve[1][0] = 5.0f;
+    s0->curve[1][1] = 3.0f;
+    s0->curve[1][2] = 0.0f;
+    s0->curve[0][2] = 0.0f;
 }
 
 int func_01B02EF0(void)

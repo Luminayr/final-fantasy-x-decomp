@@ -1,4 +1,4 @@
-#include "common.h"
+#include "particle_part_scene.h"
 #include "vu0.h"
 
 #define copy_vec_m(dst, src) do { \
@@ -12,6 +12,7 @@ static inline void copy_vec(void *dst, void *src) {
 }
 
 static inline void copy_vec_s3(void *dst, void *src) {
+    /* DEBT(REG): Hold the destination in s3 across the quadword copy. */
     register void *d __asm__("$19") = dst;
     MMI_COPY_LQ_A3(d, src);
     MMI_COPY_SQ_A3(d);
@@ -23,25 +24,7 @@ static inline void copy_vec_v1(void *dst, void *src) {
     MMI_COPY_SQ_A3(d);
 }
 
-typedef struct {
-    u8 pad00[0x14B0];
-    u8 buf14B0[0x30];
-    float vec14E0[4];
-    u8 buf14F0[0x30];
-    float vec1520[4];
-    float vec1530[4];
-    float vec1540[4];
-    float vec1550[4];
-    float vec1560[4];
-    float vec1570[4];
-    float vec1580[4];
-    u8 pad1590[0x2B0];
-    float f1840;
-    u8 pad1844[8];
-    s32 w184C;
-} Ovl09348Work;
-
-extern Ovl09348Work *D_01B0AB88;
+extern PartScene9348 *D_01B0AB88;
 extern s32 D_01B0AB7C;
 extern s32 D_01B0AB5C;
 
@@ -57,7 +40,8 @@ void ovl_09348_20a0(void) {
     float v0[4];
     float v1[4];
     float v2[4];
-    Ovl09348Work *s1 = D_01B0AB88;
+    PartScene9348 *s1 = D_01B0AB88;
+    /* DEBT(REG): Keep the rotation vector in s2 across transform calls. */
     register float *s2 __asm__("$18");
 
     fn_01b03990(0, v0, 0);
@@ -78,6 +62,7 @@ void ovl_09348_20a0(void) {
     copy_vec(s1->vec1560, v0);
     s1->vec1560[1] += 47.0f;
     {
+        /* DEBT(REG): Preserve the second buffer in s0 across setup calls. */
         register u8 *b14f0 __asm__("$16") = s1->buf14F0;
         fn_01b04c00(-1, b14f0);
         fn_01b05180(-1, b14f0, s2);
@@ -91,7 +76,7 @@ void ovl_09348_20a0(void) {
     v2[1] = 0.0f;
     v2[2] = -5.0f;
     fn_01b070e8(s2, s1->vec1580, v2);
-    s1->w184C = 0;
+    s1->finished = 0;
     D_01B0AB5C = 1;
     D_01B0AB7C = 1;
 }

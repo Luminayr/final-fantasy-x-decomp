@@ -2,6 +2,7 @@
 #define FFX_MODEL_PARTICLE_SCENE_H
 
 #include "particle_emit_types.h"
+#include "particle_shake.h"
 #include "p8_types.h"
 #include "mdc_draw.h"
 
@@ -48,17 +49,6 @@ typedef struct {
     s32 remaining;
     u8 pad18C[4];
 } BeamPath;
-
-typedef struct {
-    u8 pad00[4];
-    float start[3];
-    float end[3];
-    u8 pad1C[8];
-    s32 delay;
-    u8 pad28[4];
-    u16 flags;
-    u8 pad2E[2];
-} ParticleShake;
 
 typedef struct {
     float phase;
@@ -246,12 +236,12 @@ static inline void SetImpactShake(volatile ParticleShake *shake)
 {
     /* DEBT(ORDER): Preserve the retail shake parameter store order. */
     shake->flags |= 3;
-    shake->end[2] = 1.0f;
-    shake->start[2] = 1.0f;
-    shake->end[0] = 1.5f;
-    shake->start[0] = 1.5f;
-    shake->start[1] = 0.0f;
-    shake->end[1] = 0.0f;
+    shake->curve[1][2] = 1.0f;
+    shake->curve[0][2] = 1.0f;
+    shake->curve[1][0] = 1.5f;
+    shake->curve[0][0] = 1.5f;
+    shake->curve[0][1] = 0.0f;
+    shake->curve[1][1] = 0.0f;
     shake->delay = 124;
 }
 

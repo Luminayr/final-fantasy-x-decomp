@@ -1,3 +1,4 @@
+#include "particle_shake.h"
 #include "common.h"
 
 typedef struct {
@@ -35,20 +36,6 @@ typedef struct {
 } OvlSubBFC;
 
 typedef struct {
-    u8 pad00[0x4];
-    float f04;
-    float f08;
-    s32 w0C;
-    float f10;
-    float f14;
-    s32 w18;
-    u8 pad1C[0x8];
-    s32 w24;
-    u8 pad28[0x4];
-    u16 h2C;
-} OvlSubC18;
-
-typedef struct {
     OvlObj obj[8]; /* 0x000..0x980 */
     u8 f980[0x40]; /* 0x980 */
     Vec4 v9C0;     /* 0x9C0 */
@@ -61,7 +48,7 @@ typedef struct {
     u8 padA70[0x18C];
     OvlSubBFC sBFC;/* 0xBFC */
     u8 padC0C[0xC];
-    OvlSubC18 sC18;/* 0xC18 */
+    ParticleShake sC18;/* 0xC18 */
     u8 padC48[0x38];
     u8 fC80[0x24C4];/* 0xC80 */
     void *p3144;   /* 0x3144 */

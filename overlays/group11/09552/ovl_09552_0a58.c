@@ -1,23 +1,9 @@
+#include "particle_shake.h"
 #include "p8_character_path.h"
 #include "color_track.h"
 #include "p8_effects.h"
 #include "p8_particle_setup.h"
 #include "vu0.h"
-
-typedef struct {
-    u8 pad00[0x04];
-    float f04;
-    float f08;
-    s32 w0C;
-    float f10;
-    float f14;
-    s32 w18;
-    u8 pad1C[0x08];
-    s32 w24;
-    u8 pad28[0x04];
-    u16 h2C;
-    u8 pad2E[0x02];
-} Obj5C10;
 
 extern u8 D_01B00040[];
 extern u8 D_01B005B8[];
@@ -28,7 +14,7 @@ extern void D_01B04338(P8PObj *);
 extern u8 D_01B059C8[];
 extern P8CharacterPath D_01B059F0[];
 extern ColorTrack D_01B05B70;
-extern Obj5C10 D_01B05C10;
+extern ParticleShake D_01B05C10;
 extern P8SoundFollower D_01B05C40;
 extern s32 D_01B05CA0;
 extern s32 D_01B05CA4;
@@ -64,7 +50,7 @@ extern int func_01B03E78(P8PppMgr *, void *);
 extern void func_01B04BD0(P8Point *, P8Point *, P8Point *);
 extern void func_01B05120(P8CharacterPath *, int, P8Point *, int, float, float, float);
 extern void func_01B05448(void *, int);
-extern void func_01B055B8(void *, int);
+extern void func_01B055B8(ParticleShake *, int);
 extern void func_01B05850(P8SoundFollower *, void *, void *, int);
 
 void ovl_09552_0f30(P8Task *a0);
@@ -166,9 +152,9 @@ int ovl_09552_0a58(void)
         func_01B055B8(&D_01B05C10, 20);
         res2 = D_01B0B9B0;
         {
-            Obj5C10 *c = &D_01B05C10;
+            ParticleShake *c = &D_01B05C10;
             /* DEBT(REG): Keep h in $6 to avoid an extra move. */
-            register u16 h __asm__("$6") = *(volatile u16 *)&c->h2C;
+            register u16 h __asm__("$6") = *(volatile u16 *)&c->flags;
             ColorTrack *b;
             float f2;
             float f1;
@@ -188,25 +174,25 @@ int ovl_09552_0a58(void)
             h |= 3;
             f0 = 3.0f;
             c128 = 128;
-            c->w24 = n83;
+            c->delay = n83;
             c72 = 72;
             /* DEBT(ORDER): Keep c72 live across this instruction boundary. */
             __asm__ volatile("" : "+r"(c72));
-            c->f08 = f1;
+            c->curve[0][1] = f1;
             a0b = b;
             /* DEBT(ORDER): Keep a0b live across this instruction boundary. */
             __asm__ volatile("" : "+r"(a0b));
-            c->f10 = f0;
+            c->curve[1][0] = f0;
             c20 = 20;
             /* DEBT(ORDER): Keep c20 live across this instruction boundary. */
             __asm__ volatile("" : "+r"(c20));
-            *(volatile float *)&c->f14 = f2;
-            *(volatile u16 *)&c->h2C = h;
+            *(volatile float *)&c->curve[1][1] = f2;
+            *(volatile u16 *)&c->flags = h;
             *(volatile u8 *)&b->start[3] = c128;
             *(volatile u8 *)&b->blend = c72;
-            *(volatile float *)&c->f04 = f2;
-            *(volatile s32 *)&c->w0C = 0;
-            *(volatile s32 *)&c->w18 = 0;
+            *(volatile float *)&c->curve[0][0] = f2;
+            *(volatile float *)&c->curve[0][2] = 0.0f;
+            *(volatile float *)&c->curve[1][2] = 0.0f;
             *(volatile s32 *)&b->delay = delay;
             *(volatile u8 *)&b->start[2] = c128;
             *(volatile u8 *)&b->start[1] = c128;

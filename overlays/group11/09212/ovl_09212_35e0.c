@@ -1,3 +1,4 @@
+#include "particle_shake.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -10,7 +11,7 @@ void func_01B072F0(void *a0, void *a1, void *a2);
 void func_01B05388(int a0, void *a1, void *a2);
 void func_01B064B8(void *a0, void *a1, int a2, int a3, int a4, void *a5, float f0);
 void func_01B09CD8(void *a0, int a1);
-void func_01B09DE0(void *a0, int a1);
+void func_01B09DE0(ParticleShake *a0, int a1);
 void func_01B05A08(int a0);
 
 void func_01B035E0(void)
@@ -21,7 +22,7 @@ void func_01B035E0(void)
     u8 *s2;
     u8 *s3;
     u8 *v0;
-    u8 *q;
+    ParticleShake *q;
 
     func_00118098(0, 0x10000);
     func_00118098(1, 0x20000);
@@ -44,6 +45,7 @@ void func_01B035E0(void)
     func_01B05388(-1, s0 + 0x9C0, s0 + 0xAA0);
     func_01B064B8(D_01B0A7A0, s2, 2, 0x15, 0, 0, 0.15f);
     {
+        /* DEBT(REG): Keep the third object translation destination in v1. */
         register u8 *dst __asm__("$3") = s0 + 0x330;
         MMI_COPY_LQ_A3(dst, s3);
         MMI_COPY_SQ_A3(dst);
@@ -52,6 +54,7 @@ void func_01B035E0(void)
     *(float *)(s2 + 0xD4) = *(float *)(s0 + 0xAB4) - 120.0f;
     func_01B064B8(D_01B0A7A0, s0, 0, 0x3A, 0, 0, 0.22500001f);
     {
+        /* DEBT(REG): Keep the first object translation destination in v1. */
         register u8 *dst __asm__("$3") = s0 + 0xD0;
         MMI_COPY_LQ_A3(dst, s3);
         MMI_COPY_SQ_A3(dst);
@@ -64,15 +67,15 @@ void func_01B035E0(void)
     *(int *)(v0 + 0x0C) = 0x28;
     *(int *)(v0 + 0x08) = 0;
     func_01B09CD8(v0, 0x96);
-    q = s0 + 0xC78;
+    q = (ParticleShake *)(s0 + 0xC78);
     func_01B09DE0(q, 0x1E);
-    *(float *)(q + 0x04) = 1.0f;
-    *(float *)(q + 0x08) = 1.0f;
-    *(float *)(q + 0x10) = 4.0f;
-    *(float *)(q + 0x14) = 2.0f;
-    *(int *)(q + 0x24) = 0x3A;
-    *(float *)(q + 0x0C) = 0.0f;
-    *(float *)(q + 0x18) = 0.0f;
-    *(u16 *)(q + 0x2C) |= 3;
+    q->curve[0][0] = 1.0f;
+    q->curve[0][1] = 1.0f;
+    q->curve[1][0] = 4.0f;
+    q->curve[1][1] = 2.0f;
+    q->delay = 0x3A;
+    q->curve[0][2] = 0.0f;
+    q->curve[1][2] = 0.0f;
+    q->flags |= 3;
     func_01B05A08(1);
 }

@@ -1,3 +1,4 @@
+#include "particle_shake.h"
 #include "p8_particle_setup.h"
 /* 09342 effect init + shadow setup (1344 B, 2 funcs). */
 
@@ -27,20 +28,6 @@ typedef struct {
 } OvlWork;
 
 typedef struct {
-    u8 pad00[0x04];
-    float f04;
-    float f08;
-    float f0C;
-    float f10;
-    float f14;
-    float f18;
-    u8 pad1C[0x08];
-    int w24;
-    u8 pad28[0x04];
-    u16 h2C;
-} OvlShake;
-
-typedef struct {
     void *w00;
     int w04;
     int w08;
@@ -56,7 +43,7 @@ extern u8 g_ovl_dat_0540[];
 extern OvlCount g_ovl_dat_0588;
 extern u8 g_ovl_55f8[];
 extern OvlFade g_ovl_5618;
-extern OvlShake g_ovl_5638;
+extern ParticleShake g_ovl_5638;
 extern void *g_ovl_ptr_5668;
 extern OvlWork g_ovl_5670[];
 extern P8PppMgr g_ovl_mgr;
@@ -90,7 +77,7 @@ extern int fn_ovl_3ec0(void *, void *, float, int, int, int, void *);
 extern void fn_ovl_4bf0(void *, void *, void *);
 extern void fn_ovl_4cf8(void *, void *, void *);
 extern void fn_ovl_5248(void *, int);
-extern void fn_ovl_5350(void *, int);
+extern void fn_ovl_5350(ParticleShake *, int);
 
 void ovl_09342_0d50(void);
 
@@ -110,7 +97,7 @@ int ovl_09342_0990(void)
     P8PppMgr *mgr;
     P8PObj *ctx;
     OvlWork *work;
-    OvlShake *shk;
+    ParticleShake *shk;
     OvlFade *f;
     P8Task *t;
     int i;
@@ -173,14 +160,14 @@ int ovl_09342_0990(void)
 
     shk = &g_ovl_5638;
     fn_ovl_5350(shk, 32);
-    shk->f04 = 4.0f;
-    shk->f08 = 2.0f;
-    shk->f10 = 4.0f;
-    shk->f14 = 2.0f;
-    shk->f0C = 0.0f;
-    shk->f18 = 0.0f;
-    shk->h2C |= 3;
-    shk->w24 = 76;
+    shk->curve[0][0] = 4.0f;
+    shk->curve[0][1] = 2.0f;
+    shk->curve[1][0] = 4.0f;
+    shk->curve[1][1] = 2.0f;
+    shk->curve[0][2] = 0.0f;
+    shk->curve[1][2] = 0.0f;
+    shk->flags |= 3;
+    shk->delay = 76;
     f = &g_ovl_5618;
 
     f->w00 = 0;

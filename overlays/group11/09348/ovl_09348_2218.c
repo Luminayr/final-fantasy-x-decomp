@@ -1,4 +1,4 @@
-#include "common.h"
+#include "particle_part_scene.h"
 
 static inline void copy_vec(void *src, void *dst)
 {
@@ -6,14 +6,7 @@ static inline void copy_vec(void *src, void *dst)
     __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
 }
 
-typedef struct {
-    u8 pad00[0x1540];
-    float vec1540[4];
-    u8 pad1550[0x2F0];
-    float f1840;
-} OvlState;
-
-extern OvlState *D_01B0AB88;
+extern PartScene9348 *D_01B0AB88;
 
 extern void func_002DD128(void *);
 extern void func_002DD318(void *, void *, float);
@@ -22,7 +15,7 @@ extern u8 *func_01B08018(int);
 
 void func_01B02218(void)
 {
-    OvlState *s = D_01B0AB88;
+    PartScene9348 *s = D_01B0AB88;
     u8 *p;
 
     func_01B07CE8(0);

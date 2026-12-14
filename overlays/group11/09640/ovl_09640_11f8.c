@@ -1,3 +1,4 @@
+#include "particle_shake.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -20,20 +21,6 @@ typedef struct {
     s32 w08;
     s32 w0C;
 } Sub48C;
-
-typedef struct {
-    u8 pad00[0x04];
-    float f04;
-    float f08;
-    float f0C;
-    float f10;
-    float f14;
-    float f18;
-    u8 pad1C[0x08];
-    s32 w24;
-    u8 pad28[0x04];
-    u16 h2C;
-} Sub4D8;
 
 typedef struct {
     u8 pad00[0xF0];
@@ -66,7 +53,7 @@ typedef struct {
     u8 pad460[0x2C];
     Sub48C sub48C;
     u8 pad49C[0x3C];
-    Sub4D8 sub4D8;
+    ParticleShake sub4D8;
     u8 pad508[0x08];
     u8 sub510[0x40];
     u8 sub550[0x70];
@@ -81,7 +68,7 @@ extern Work09640 *D_01B08940;
 extern void Sg_SetFocus(int, int);
 extern void func_01B040E8(void *, void *, int, float, int, int, int);
 extern void func_01B07798(void *, int, int);
-extern void func_01B078A0(void *, int);
+extern void func_01B078A0(ParticleShake *, int);
 extern void func_01B07B80(void *, int, int, float, float);
 extern void func_01B08350(void *, int);
 
@@ -99,17 +86,20 @@ void ovl_09640_1250(void)
     Work09640 *s1 = D_01B08940;
     Eff260 *s2 = &s1->eff260;
     Sub48C *a48c;
-    Sub4D8 *s0;
+    ParticleShake *s0;
     Sub5C0 *v0;
     float y;
+    /* DEBT(REG): Keep the delay in a2 for timer setup. */
     register s32 n50 __asm__("$6");
 
     func_01B040E8(D_01B087F8, s2, 2, 0.3f, 21, 0, 0);
     VEC_COPY(&s1->eff260.vD0, &s1->v450);
     {
         float f0 = s2->vD0.y;
+        /* DEBT(REG): Use f2 for the vertical offset. */
         register float f2 __asm__("$f2");
         s32 n40;
+        /* DEBT(REG): Hold rotation in f3 until the transform store. */
         register float f3 __asm__("$f3");
         float f9;
         a48c = &s1->sub48C;
@@ -118,7 +108,9 @@ void ovl_09640_1250(void)
         n40 = 40;
         f3 = s1->f740;
         n50 = 50;
+        /* DEBT(ORDER): Load the position and offset before the timer constants. */
         __asm__("" : "+f"(f0), "+r"(a48c), "+f"(f2));
+        /* DEBT(ORDER): Keep both timer values live across the subtraction. */
         __asm__("" : "+r"(n40), "+f"(f3), "+r"(n50));
         f0 = f0 - f2;
         f9 = 9.0f;
@@ -136,14 +128,14 @@ void ovl_09640_1250(void)
         func_01B07798(a48c, 1, n50);
     }
     func_01B078A0(s0, 25);
-    s0->h2C |= 3;
-    s0->w24 = 22;
-    s0->f04 = 1.0f;
-    s0->f08 = 1.0f;
-    s0->f10 = 4.0f;
-    s0->f18 = 0.0f;
-    s0->f14 = 4.0f;
-    s0->f0C = 0.0f;
+    s0->flags |= 3;
+    s0->delay = 22;
+    s0->curve[0][0] = 1.0f;
+    s0->curve[0][1] = 1.0f;
+    s0->curve[1][0] = 4.0f;
+    s0->curve[1][2] = 0.0f;
+    s0->curve[1][1] = 4.0f;
+    s0->curve[0][2] = 0.0f;
     v0 = &s1->sub5C0;
     v0->bF0 = 128;
     v0->bF1 = 128;

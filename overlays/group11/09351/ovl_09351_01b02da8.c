@@ -41,12 +41,12 @@ void func_01B02DA8(void)
     func_01B0C650(timer, 100);
 
     func_01B0C758(shake, 0x30);
-    shake->start[0] = 4.0f;
-    shake->start[1] = 2.0f;
-    shake->start[2] = 0;
-    shake->end[0] = 4.0f;
-    shake->end[1] = 2.0f;
-    shake->end[2] = 0;
+    shake->curve[0][0] = 4.0f;
+    shake->curve[0][1] = 2.0f;
+    shake->curve[0][2] = 0;
+    shake->curve[1][0] = 4.0f;
+    shake->curve[1][1] = 2.0f;
+    shake->curve[1][2] = 0;
     shake->flags |= 3;
 
     model = &D_01B0DE20[0];

@@ -1,3 +1,4 @@
+#include "particle_part_scene.h"
 #include "p8_particle_setup.h"
 
 extern u8 D_01B00040[];
@@ -12,7 +13,7 @@ extern u8 D_01B0A408[];
 extern u8 D_01B0A448[];
 extern u8 D_01B0A488[];
 extern u8 D_01B0A4E8[];
-extern u8 *D_01B0A568;
+extern PartScene9612 *D_01B0A568;
 extern u8 *D_01B0A56C;
 extern u8 D_01B0FC10[];
 extern u8 D_01C80100[];
@@ -36,7 +37,7 @@ s32 func_01B01B80(void) {
     D_01B0A400 = 0;
     D_01B0A404 = base + 0x80000;
     D_01B0A56C = base + 0x160000;
-    D_01B0A568 = base + 0x1C0000;
+    D_01B0A568 = (PartScene9612 *)(base + 0x1C0000);
 
     t = (P8PppMgr *)D_01B0A3C0;
     t->cfg = P8ParticleConfig(D_01B0FC10, 0);

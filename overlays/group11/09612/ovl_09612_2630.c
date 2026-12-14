@@ -1,7 +1,8 @@
+#include "particle_part_scene.h"
 #include "animated_particle_slot.h"
 #include "vu0.h"
 
-extern u8 *D_01B0A568;
+extern PartScene9612 *D_01B0A568;
 extern u8 D_01B0A448[];
 
 extern void func_002DD128(float *mat);
@@ -30,7 +31,7 @@ void func_01B02630(void) {
     float vec0[4];
     float vec1[4];
     float pos[4];
-    u8 *src_pos = D_01B0A568 + 0x1500;
+    float *src_pos = D_01B0A568->vec1500;
     s32 i;
     /* DEBT(REG): Keep j in $17 across the inner emission loop. */
     register s32 j __asm__("$17");

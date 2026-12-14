@@ -1,3 +1,4 @@
+#include "particle_shake.h"
 #include "p8_types.h"
 #include "vu0.h"
 
@@ -5,11 +6,6 @@ typedef struct {
     u8 pad00[0x18];
     u16 h18;
 } OvlObj18;
-
-typedef struct {
-    u8 pad00[0x2C];
-    u16 h2C;
-} OvlObj2C;
 
 typedef struct {
     u8 pad00[0x80];
@@ -30,7 +26,7 @@ extern int g_68c8;
 extern int g_68cc;
 extern int g_68d0;
 extern OvlObj18 *g_68d4;
-extern OvlObj2C *g_68d8;
+extern ParticleShake *g_68d8;
 extern int g_0688[];
 extern void fn_0b50(P8Task *);
 
@@ -57,7 +53,7 @@ void ovl_09429_1120(P8Task *task)
 
     r0 = func_01B032F0(g_68a8);
     r1 = func_01B04250(g_68e0, g_6924);
-    if (r1 == 1 && r0 == 1 && g_68d0 <= 0 && (g_68d8->h2C & 0x8000) && (g_68d4->h18 & 0x8000)) {
+    if (r1 == 1 && r0 == 1 && g_68d0 <= 0 && (g_68d8->flags & 0x8000) && (g_68d4->h18 & 0x8000)) {
         task->arg.value = 3;
         task->top->fn = fn_0b50;
     }

@@ -1,21 +1,6 @@
+#include "particle_shake.h"
 #include "p8_types.h"
 #include "vu0.h"
-
-typedef struct {
-    int w00;
-    float f04;
-    float f08;
-    float f0C;
-    float f10;
-    float f14;
-    float f18;
-    int w1C;
-    int w20;
-    int w24;
-    int w28;
-    u16 h2C;
-    u16 h2E;
-} SubB18_9394;
 
 typedef struct {
     u8 pad000[0x250];
@@ -32,7 +17,7 @@ typedef struct {
     u8 pad988[0x8];
     u_long128 q990;
     u8 pad9A0[0x178];
-    SubB18_9394 subB18[3];
+    ParticleShake subB18[3];
     u8 padBA8[0x8];
     u8 subBB0[0x80];
     SubC30_9394 subC30;
@@ -52,7 +37,7 @@ extern void func_01B01928(P8Task *);
 
 extern void func_01B04F98(void *, void *, int, int, int, int, float);
 extern void func_01B08928(void *, int, int, float, float);
-extern void func_01B08648(void *, int);
+extern void func_01B08648(ParticleShake *, int);
 extern void func_01B09330(void *, int, float *, int);
 extern void func_01B09360(void *, int, float *, int);
 extern P8Task *func_01B04C38(P8TaskFn);
@@ -64,7 +49,7 @@ void func_01B01AA0(void)
     float v2[2];
     Obj9394_2 *s0 = D_01B097A8;
     P8PObj *s1 = &s0->sub130;
-    SubB18_9394 *s3;
+    ParticleShake *s3;
     SubC30_9394 *s2;
 
     func_01B04F98(D_01B096E0, s1, 1, 0, 0, 0, 0.23f);
@@ -77,35 +62,35 @@ void func_01B01AA0(void)
     func_01B08928(s0->subBB0, 30, 0, 1.0f, 0.5f);
 
     func_01B08648(s3, 150);
-    s3->f04 = 0.0f;
-    s3->f08 = 0.2f;
-    s3->f0C = 0.0f;
-    s3->f10 = 0.0f;
-    s3->f14 = 5.0f;
-    s3->f18 = 0.5f;
-    s3->h2C |= 3;
+    s3->curve[0][0] = 0.0f;
+    s3->curve[0][1] = 0.2f;
+    s3->curve[0][2] = 0.0f;
+    s3->curve[1][0] = 0.0f;
+    s3->curve[1][1] = 5.0f;
+    s3->curve[1][2] = 0.5f;
+    s3->flags |= 3;
 
     s3 = &s0->subB18[1];
     func_01B08648(s3, 100);
-    s3->f04 = 0.0f;
-    s3->f08 = 0.2f;
-    s3->f0C = 0.0f;
-    s3->f10 = 0.5f;
-    s3->f14 = 5.0f;
-    s3->f18 = 0.0f;
-    s3->h2C |= 3;
-    s3->w24 = 150;
+    s3->curve[0][0] = 0.0f;
+    s3->curve[0][1] = 0.2f;
+    s3->curve[0][2] = 0.0f;
+    s3->curve[1][0] = 0.5f;
+    s3->curve[1][1] = 5.0f;
+    s3->curve[1][2] = 0.0f;
+    s3->flags |= 3;
+    s3->delay = 150;
 
     s3 = &s0->subB18[2];
     func_01B08648(s3, 40);
-    s3->f04 = 0.0f;
-    s3->f08 = 0.2f;
-    s3->f0C = 0.0f;
-    s3->f10 = 4.0f;
-    s3->f14 = 1.0f;
-    s3->f18 = 0.0f;
-    s3->h2C |= 3;
-    s3->w24 = 352;
+    s3->curve[0][0] = 0.0f;
+    s3->curve[0][1] = 0.2f;
+    s3->curve[0][2] = 0.0f;
+    s3->curve[1][0] = 4.0f;
+    s3->curve[1][1] = 1.0f;
+    s3->curve[1][2] = 0.0f;
+    s3->flags |= 3;
+    s3->delay = 352;
 
     v2[0] = 2.4434611797332764f;
     v2[1] = -3.071779727935791f;

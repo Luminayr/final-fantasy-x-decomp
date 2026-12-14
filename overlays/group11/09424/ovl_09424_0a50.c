@@ -1,3 +1,4 @@
+#include "particle_shake.h"
 #include "p8_particle_setup.h"
 
 typedef struct {
@@ -28,19 +29,6 @@ typedef struct {
     u16 h18;
 } Obj8250;
 
-typedef struct {
-    u8 pad00[0x4];
-    float f04;
-    float f08;
-    float f0C;
-    float f10;
-    float f14;
-    float f18;
-    u8 pad1C[0xC];
-    float f28;
-    u16 h2C;
-} Obj8270;
-
 extern u8 D_01B99D80[];
 extern u8 *D_01B08800;
 extern u8 *D_01B08804;
@@ -60,7 +48,7 @@ extern u8 D_01B005B0[];
 extern Obj6378 D_01B06378;
 extern u8 D_01B005C8[];
 extern Obj8250 D_01B08250;
-extern Obj8270 D_01B08270;
+extern ParticleShake D_01B08270;
 
 extern void func_01B04010(void *, void *, void *, s32);
 extern void func_01B040E8(void *, void *, s32, s32, s32, void *, float);
@@ -70,7 +58,7 @@ extern void func_01B061D8(void *, void *, void *, s32);
 extern s32 func_01B031B0(s32, void *, void *);
 extern s32 func_01B01330(void);
 extern void func_01B05E38(void *, s32);
-extern void func_01B05F40(void *, s32);
+extern void func_01B05F40(ParticleShake *, s32);
 extern void func_01B00D10(P8Task *);
 extern void func_01B00DD8(P8Task *);
 extern void func_01B010D0(P8Task *);
@@ -138,18 +126,18 @@ s32 ovl_09424_0a50(void)
     D_01B08250.h18 |= 1;
 
     {
-        Obj8270 *o = &D_01B08270;
+        ParticleShake *o = &D_01B08270;
         func_01B05F40(o, 1);
-        o->h2C |= 7;
-        o->f04 = 1.0f;
-        o->f08 = 1.0f;
-        o->f0C = 0.0f;
-        o->f10 = 4.0f;
-        o->f14 = 4.0f;
-        o->f18 = 0.0f;
+        o->flags |= 7;
+        o->curve[0][0] = 1.0f;
+        o->curve[0][1] = 1.0f;
+        o->curve[0][2] = 0.0f;
+        o->curve[1][0] = 4.0f;
+        o->curve[1][1] = 4.0f;
+        o->curve[1][2] = 0.0f;
         /* DEBT(ORDER): Keep o live across this instruction boundary. */
         __asm__("" : "+r"(o));
-        o->f28 = 0.0f;
+        o->remaining = 0;
     }
 
     t = func_01B03D88(func_01B010D0);

@@ -1,22 +1,8 @@
+#include "particle_shake.h"
 #include "color_track.h"
 #include "p8_effects.h"
 #include "p8_particle_setup.h"
 #include "vu0.h"
-
-typedef struct {
-    u8 pad00[0x04];
-    float f04;
-    float f08;
-    s32 w0C;
-    float f10;
-    float f14;
-    s32 w18;
-    u8 pad1C[0x08];
-    s32 w24;
-    u8 pad28[0x04];
-    u16 h2C;
-    u8 pad2E[0x02];
-} Obj5820;
 
 extern u8 D_01B00040[];
 extern u8 D_01B00568[];
@@ -24,7 +10,7 @@ extern u8 D_01B00580[];
 extern void D_01B009C0(P8Task *);
 extern u8 D_01B04198[];
 extern ColorTrack D_01B05780;
-extern Obj5820 D_01B05820;
+extern ParticleShake D_01B05820;
 extern P8Fade D_01B05850[];
 extern P8SoundFollower D_01B058D0;
 extern P8PObj D_01B05930[];
@@ -50,7 +36,7 @@ extern void func_01B03B20(void *, void *, void *, int);
 extern int func_01B03BF8(void *, void *, float, int, int, int, void *);
 extern int func_01B03CD8(void *, void *);
 extern void func_01B04F80(void *, int);
-extern void func_01B050F0(void *, int);
+extern void func_01B050F0(ParticleShake *, int);
 extern void func_01B053D0(P8Fade *, float, float, int, int);
 extern void func_01B05608(P8SoundFollower *, void *, void *, int);
 
@@ -138,14 +124,14 @@ int ovl_09207_09e0(void)
 
     D_01B05CC4 = 14;
     func_01B050F0(&D_01B05820, 12);
-    D_01B05820.f04 = 1.0f;
-    D_01B05820.f08 = 1.0f;
-    D_01B05820.w0C = 0;
-    D_01B05820.f10 = 4.0f;
-    D_01B05820.f14 = 4.0f;
-    D_01B05820.w18 = 0;
-    D_01B05820.w24 = 16;
-    D_01B05820.h2C |= 3;
+    D_01B05820.curve[0][0] = 1.0f;
+    D_01B05820.curve[0][1] = 1.0f;
+    D_01B05820.curve[0][2] = 0.0f;
+    D_01B05820.curve[1][0] = 4.0f;
+    D_01B05820.curve[1][1] = 4.0f;
+    D_01B05820.curve[1][2] = 0.0f;
+    D_01B05820.delay = 16;
+    D_01B05820.flags |= 3;
 
     func_01B053D0(&D_01B05850[0], 1.0f, 0.5f, 8, 0);
     func_01B053D0(&D_01B05850[1], 0.5f, 1.0f, 16, 55);

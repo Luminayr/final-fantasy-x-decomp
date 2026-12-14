@@ -1,3 +1,4 @@
+#include "particle_part_scene.h"
 #include "animated_particle_slot.h"
 
 static inline void copy_vec(void *dst, void *src) {
@@ -5,43 +6,16 @@ static inline void copy_vec(void *dst, void *src) {
     __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
 }
 
-typedef struct {
-    u8 pad0[0xC0];
-    float fC0;
-    float fC4;
-    u8 padC8[0x08];
-    float pos[4];
-    u8 padE0[0x50];
-} OvlObj;
-
-typedef struct {
-    u8 pad0[0x720];
-    OvlObj obj720;
-    u8 pad850[0xC90];
-    float f14E0;
-    float f14E4;
-    u8 pad14E8[0x4C];
-    float f1534;
-    u8 pad1538[0x08];
-    float f1540;
-    float f1544;
-    u8 pad1548[0x18];
-    float vec1560[4];
-    float vec1570[4];
-    u8 pad1580[0x2C0];
-    float f1840;
-} OvlState;
-
 extern u8 D_01B0AA08;
 extern u8 D_01B0AA48;
-extern OvlState *D_01B0AB88;
+extern PartScene9348 *D_01B0AB88;
 
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
 extern void func_002DCE08(void *, void *, void *);
 extern void func_002DD128(void *);
 extern void func_002DD318(void *, void *, float);
-extern void func_01B062B0(void *, void *, int, int, int, int, float);
+extern P8PObj *func_01B062B0(void *, P8PObj *, int, int, int, P8PObjFn, float);
 extern ShapeAnimation **func_01B06840(void *, int);
 extern void func_01B07678(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *func_01B0A018(void);
@@ -51,7 +25,7 @@ void func_01B02D98(void) {
     float mat1[16];
     float v80[4];
     float v90[4];
-    OvlState *s = D_01B0AB88;
+    PartScene9348 *s = D_01B0AB88;
     int i, j;
 
     func_002DD128(mat0);
@@ -97,45 +71,45 @@ void func_01B02D98(void) {
 }
 
 void func_01B03020(void) {
-    OvlState *s = D_01B0AB88;
-    float y = s->f1544 - 1.0f;
-    s->f1544 = y;
-    s->f14E4 = y;
+    PartScene9348 *s = D_01B0AB88;
+    float y = s->vec1540[1] - 1.0f;
+    s->vec1540[1] = y;
+    s->vec14E0[1] = y;
 }
 
 void func_01B03048(void) {
     float mat[16];
     float v[4];
-    OvlState *s = D_01B0AB88;
+    PartScene9348 *s = D_01B0AB88;
     float y;
 
     func_002DD128(mat);
-    func_002DD318(mat, mat, s->f1534);
+    func_002DD318(mat, mat, s->vec1530[1]);
     v[0] = -10.0f;
     v[1] = 0.0f;
     v[2] = 0.0f;
     v[3] = 1.0f;
     func_002DCE08(v, mat, v);
-    s->f14E0 = s->f1540 + v[0];
+    s->vec14E0[0] = s->vec1540[0] + v[0];
     y = s->vec1570[1] - 80.0f;
-    s->f1544 = y;
-    s->f14E4 = y;
+    s->vec1540[1] = y;
+    s->vec14E0[1] = y;
 }
 
 void func_01B030E0(void) {
-    OvlState *s = D_01B0AB88;
+    PartScene9348 *s = D_01B0AB88;
     float y;
     s->vec1560[1] -= 1.0f;
-    y = s->f1544 - 0.5f;
-    s->f1544 = y;
-    s->f14E4 = y;
+    y = s->vec1540[1] - 0.5f;
+    s->vec1540[1] = y;
+    s->vec14E0[1] = y;
 }
 
 void func_01B03118(void) {
-    OvlState *s = D_01B0AB88;
-    OvlObj *obj = &s->obj720;
+    PartScene9348 *s = D_01B0AB88;
+    P8PObj *obj = &s->parts.objects[6];
     func_01B062B0(&D_01B0AA48, obj, 1, 0, 0, 0, 0.055f);
-    copy_vec(obj->pos, s->vec1560);
-    obj->fC4 = s->f1840;
-    obj->pos[1] += 20.0f;
+    copy_vec(obj->trans.f, s->vec1560);
+    obj->rot.v.y = s->f1840;
+    obj->trans.f[1] += 20.0f;
 }

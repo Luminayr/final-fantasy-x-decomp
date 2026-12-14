@@ -1,3 +1,4 @@
+#include "particle_shake.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -21,7 +22,7 @@ extern Cnt24C8 D_01B008F8;
 extern void func_01B05548(void *, void *, s32, s32, s32, s32, float);
 extern void func_01B04CD0(void *, void *, void *);
 extern void func_01B08BF8(void *, s32);
-extern void func_01B08D68(void *, s32);
+extern void func_01B08D68(ParticleShake *, s32);
 extern void func_01B03178(s32, void *);
 extern void func_01B03E98(s32, void *);
 extern s32 func_002EFD78(void);
@@ -71,7 +72,7 @@ void func_01B024C8(void) {
     void *tbl;
     u8 *obj;
     u8 *p;
-    u8 *s1;
+    ParticleShake *s1;
     Item24C8 *it;
     s32 i;
     u8 *task;
@@ -106,15 +107,15 @@ void func_01B024C8(void) {
     p[0x99] = 0;
     func_01B08BF8(p, 0x14);
 
-    s1 = s + 0x1130;
+    s1 = (ParticleShake *)(s + 0x1130);
     func_01B08D68(s1, 50);
-    *(u16 *)(s1 + 0x2C) |= 3;
-    *(float *)(s1 + 0x08) = 0.2f;
-    *(float *)(s1 + 0x10) = 3.0f;
-    *(float *)(s1 + 0x14) = 1.5f;
-    *(float *)(s1 + 0x0C) = 0.0f;
-    *(float *)(s1 + 0x18) = 0.0f;
-    *(float *)(s1 + 0x04) = 0.0f;
+    s1->flags |= 3;
+    s1->curve[0][1] = 0.2f;
+    s1->curve[1][0] = 3.0f;
+    s1->curve[1][1] = 1.5f;
+    s1->curve[0][2] = 0.0f;
+    s1->curve[1][2] = 0.0f;
+    s1->curve[0][0] = 0.0f;
 
     it = (Item24C8 *)(s + 0x4D20);
     for (i = 0; i < D_01B008F8.count; i++, it++) {

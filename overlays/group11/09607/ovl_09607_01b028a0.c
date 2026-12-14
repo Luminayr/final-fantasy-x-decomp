@@ -50,12 +50,12 @@ void func_01B028A0(void)
     sh = &w->shakes[0];
     func_01B0AC18(sh, 0x30);
     sh->flags |= 3;
-    sh->start[0] = 4.0f;
-    sh->start[1] = 2.0f;
-    sh->end[0] = 4.0f;
-    sh->end[1] = 2.0f;
-    sh->end[2] = 0;
-    sh->start[2] = 0;
+    sh->curve[0][0] = 4.0f;
+    sh->curve[0][1] = 2.0f;
+    sh->curve[1][0] = 4.0f;
+    sh->curve[1][1] = 2.0f;
+    sh->curve[1][2] = 0;
+    sh->curve[0][2] = 0;
 
     s = &w->sourceModel;
     func_01B072F0(D_01B0BB70, s, 5, 0, 0, 0, 0.15f);

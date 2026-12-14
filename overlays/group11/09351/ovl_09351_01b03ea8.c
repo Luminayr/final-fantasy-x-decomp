@@ -52,12 +52,12 @@ void func_01B03EA8(ParticleImpactModel *a0)
     func_01B0C650(timer, 100);
 
     func_01B0C758(s0, 0x30);
-    s0->start[0] = 4.0f;
-    s0->start[1] = 2.0f;
-    s0->start[2] = 0;
-    s0->end[0] = 4.0f;
-    s0->end[1] = 2.0f;
-    s0->end[2] = 0;
+    s0->curve[0][0] = 4.0f;
+    s0->curve[0][1] = 2.0f;
+    s0->curve[0][2] = 0;
+    s0->curve[1][0] = 4.0f;
+    s0->curve[1][1] = 2.0f;
+    s0->curve[1][2] = 0;
     s0->flags |= 3;
 
     {

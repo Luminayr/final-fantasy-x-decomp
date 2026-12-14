@@ -1,3 +1,4 @@
+#include "particle_shake.h"
 #include "color_track.h"
 #include "p8_particle_setup.h"
 #include "animated_particle_slot.h"
@@ -40,21 +41,6 @@ typedef struct {
 } OvlBlur;
 
 typedef struct {
-    u8 pad00[0x04];
-    float f04;
-    float f08;
-    float f0C;
-    float f10;
-    float f14;
-    float f18;
-    u8 pad1C[0x08];
-    int w24;
-    u8 pad28[0x04];
-    u16 h2C;
-    u8 pad2E[0x02];
-} OvlLight;
-
-typedef struct {
     u8 pad00[0xF0];
     u8 bF0;
     u8 bF1;
@@ -78,7 +64,7 @@ typedef struct {
     ColorTrack flashes[3];
     OvlBlur blur0;
     OvlBlur blur1;
-    OvlLight lights[10];
+    ParticleShake lights[10];
     u8 pad5BD8[0x1A8];
     OvlFadeObj fade;
     u8 pad5EA8[0x18];
@@ -156,7 +142,7 @@ extern void func_002DCF48(void *, void *);
 extern void func_002DCE08(void *, void *, void *);
 extern float func_01B074A0(void);
 extern void func_01B08938(void *, int);
-extern void func_01B08BB0(void *, int);
+extern void func_01B08BB0(ParticleShake *, int);
 extern void func_01B093E0(void *, int);
 extern void func_01B08AA8(void *, int);
 
@@ -487,7 +473,7 @@ void ovl_09717_22b8(OvlEvt *e)
 
 void ovl_09717_23e0(OvlEvt *e)
 {
-    OvlLight *lt;
+    ParticleShake *lt;
     OvlTblD00 *t;
     int idx;
 
@@ -495,14 +481,14 @@ void ovl_09717_23e0(OvlEvt *e)
     lt = &g_ovl_998c->lights[idx];
     t = &g_tbl_0d00[idx];
     func_01B08BB0(lt, t->w18);
-    lt->f04 = t->f00;
-    lt->w24 = t->w1C;
-    lt->f08 = t->f04;
-    lt->h2C |= 3;
-    lt->f0C = t->f08;
-    lt->f10 = t->f0C;
-    lt->f14 = t->f10;
-    lt->f18 = t->f14;
+    lt->curve[0][0] = t->f00;
+    lt->delay = t->w1C;
+    lt->curve[0][1] = t->f04;
+    lt->flags |= 3;
+    lt->curve[0][2] = t->f08;
+    lt->curve[1][0] = t->f0C;
+    lt->curve[1][1] = t->f10;
+    lt->curve[1][2] = t->f14;
 }
 
 void ovl_09717_2480(void)

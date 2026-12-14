@@ -1,3 +1,4 @@
+#include "particle_shake.h"
 #include "attached_particle.h"
 #include "common.h"
 #include "ffx/oef2.h"
@@ -8,20 +9,6 @@ static inline void copy_vec(void *dst, void *src)
     MMI_COPY_LQ_A3(dst, src);
     MMI_COPY_SQ_A3(dst);
 }
-
-typedef struct {
-    int w00;
-    float f04;
-    float f08;
-    float f0C;
-    float f10;
-    float f14;
-    float f18;
-    u8 pad1C[0x8];
-    int w24;
-    u8 pad28[0x4];
-    u16 h2C;
-} OvlS1;
 
 typedef struct {
     float f00;
@@ -73,7 +60,7 @@ extern AttachedParticle *fn_61e0(void);
 extern ShapeAnimation **fn_4700(P8PppMgr *, int);
 extern void fn_5538(ShapePlayer *, ShapeAnimation *);
 extern void fn_5ba8(void *, int);
-extern void fn_5cb0(void *, int);
+extern void fn_5cb0(ParticleShake *, int);
 extern void fn_6020(void *);
 extern void fn_6738(void *, void *, void *, int);
 extern void fn_3238(int, void *, void *);
@@ -89,7 +76,7 @@ int ovl_09429_0b70(void)
     int t;
     P8PObj *obj;
     int *s0;
-    OvlS1 *s1;
+    ParticleShake *s1;
     OvlA1 *a1;
     u8 *p;
     u8 *q;
@@ -200,16 +187,16 @@ int ovl_09429_0b70(void)
     fn_5ba8(s0, 76);
     g_68d4 = (int)s0;
 
-    s1 = (OvlS1 *)(heap + 0x1686BC);
+    s1 = (ParticleShake *)(heap + 0x1686BC);
     fn_5cb0(s1, 76);
-    s1->w24 = 144;
-    s1->f04 = 1.0f;
-    s1->f08 = 1.0f;
-    s1->f0C = 0.0f;
-    s1->f10 = 4.0f;
-    s1->f14 = 4.0f;
-    s1->f18 = 0.0f;
-    s1->h2C |= 3;
+    s1->delay = 144;
+    s1->curve[0][0] = 1.0f;
+    s1->curve[0][1] = 1.0f;
+    s1->curve[0][2] = 0.0f;
+    s1->curve[1][0] = 4.0f;
+    s1->curve[1][1] = 4.0f;
+    s1->curve[1][2] = 0.0f;
+    s1->flags |= 3;
     g_68d8 = s1;
     g_68cc = 140;
     g_68d0 = 64;
