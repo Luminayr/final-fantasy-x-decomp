@@ -8,30 +8,42 @@
 #include "ffx/w10.h"
 #include "ffx/r7.h"
 
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((u8 *)(expr) + (offset)))
 extern s32 D_004F4140[];
 
-/* DEBT(CAST) */
+typedef struct {
+    u8 pad00[0x12];
+    s16 vtx_cnt;
+    s16 nrm_cnt;
+    u8 pad16[0x0A];
+} OpMdSizeHdr;
+
+typedef struct {
+    u8 pad00;
+    s8 type;
+    s16 cnt;
+} OpMdChunkHdr;
+
 s32 op_md_size_get(void *arg0) {
+    OpMdSizeHdr *hdr = (OpMdSizeHdr *)arg0;
     u8 *p = (u8 *)arg0 + 0x20;
     s32 sz;
     s32 t;
     s32 cnt;
     s32 prod;
     while (1) {
-        switch (M2C_FIELD(p, s8 *, 1) & 0xF0) {
+        switch (((OpMdChunkHdr *)p)->type & 0xF0) {
         case 0x10:
         case 0x20:
             return 0;
         case 0xF0:
             p += 0x10;
             sz = (s32)p - (s32)arg0;
-            sz += M2C_FIELD(arg0, s16 *, 0x12) * 6;
-            sz += M2C_FIELD(arg0, s16 *, 0x14) * 6;
+            sz += hdr->vtx_cnt * 6;
+            sz += hdr->nrm_cnt * 6;
             return (sz + 0xF) & 0x7FFFFFF0;
         }
-        t = M2C_FIELD(p, u8 *, 1) & 7;
-        cnt = M2C_FIELD(p, s16 *, 2);
+        t = (u8)((OpMdChunkHdr *)p)->type & 7;
+        cnt = ((OpMdChunkHdr *)p)->cnt;
         t = D_004F4140[t];
         prod = t * cnt;
         p = prod + p;
@@ -405,7 +417,6 @@ void *func_002B7388(W10PackedResource *resource, int index)
     entryAddress = resource->entries;
     if (entryAddress > 0xFFFFF)
     {
-        /* DEBT(ORDER): advance the cursor separately on the absolute and relative paths. */
         entryAddress += index * sizeof(W10PackedResourceEntry);
         /* DEBT(CAST): packed resources store target addresses as 32-bit words. */
         value = ((W10PackedResourceEntry *)entryAddress)->value;
@@ -1965,7 +1976,7 @@ int func_002C0068(int omdArg, void *reqArg)
 
     (void)stackPad;
     __asm__ volatile("" : "=r"(reqPtr), "=r"(omd), "=r"(keepS0), "=r"(keepS1), "=r"(keepS2)
-                     : "0"(reqArg), "1"(omdArg)); /* DEBT(REG): pin $t6, $t7 and save $s0..$s2 */
+                     : "0"(reqArg), "1"(omdArg));
 
     spIdx = D_004F3F80;
     {
@@ -2219,23 +2230,22 @@ int func_002C19A0(int omdArg, void *reqArg)
         __asm__("" : "+r"(reqBuf)); /* DEBT(CSE): keep reqBuf in $s6 */
         spTab[spIdx] = nextSpr;
     }
-    __asm__("" : "=r"(keepS7)); /* DEBT(REG): occupy $s7 so clip ptr takes $fp */
 
     {
-        register u8 *reqPtr __asm__("$5") = (u8 *)reqArg;
+        u8 *reqPtr = (u8 *)reqArg;
         OP_MD_COPY_QW(reqBuf, reqPtr);
         OP_MD_COPY_QW(spr + 0x310, reqPtr + 0x10);
         OP_MD_COPY_QW(spr + 0x320, reqPtr + 0x20);
         OP_MD_COPY_QW(spr + 0x330, reqPtr + 0x30);
         {
-            register u8 *src4 __asm__("$5") = reqPtr + 0x40;
+            u8 *src4 = reqPtr + 0x40;
             OP_MD_COPY_QW(spr + 0x340, src4);
         }
     }
     MMI_SQ_ZERO(0x1E0, spr2);
 
     {
-        register u8 *vs __asm__("$2") = *(u8 **)(reqBuf + 0x38);
+        u8 *vs = *(u8 **)(reqBuf + 0x38);
         vertSrc = vs;
         if (vs == 0) {
             register s32 vofs __asm__("$2") = *(s32 *)(omd + 0x8);
@@ -2271,7 +2281,7 @@ int func_002C19A0(int omdArg, void *reqArg)
         *(float *)(mtx + 0x2C) = one;
         *(u32 *)(mtx + 0x3C) = 0;
         {
-            register float f1 __asm__("$f1") = 1.000030517578125f;
+            float f1 = 1.000030517578125f;
             register float f0 __asm__("$f0") = -2.000030517578125f;
             *(float *)(mtx + 0x28) = f1;
             *(float *)(mtx + 0x38) = f0;
@@ -2288,23 +2298,20 @@ int func_002C19A0(int omdArg, void *reqArg)
         register u8 *clipBuf __asm__("$9");
         register s32 primOfs __asm__("$16");
         register u8 *rawOut __asm__("$14");
-        register u32 gsFlag __asm__("$15");
+        u32 gsFlag;
 
-        __asm__("" : "+r"(scrBuf), "+r"(zBias), "+r"(mvp)); /* DEBT(ORDER): pin setup regs */
         *(u8 **)(spr + 0x390) = scrBuf;
         {
-            register u_long128 q0 __asm__("$2");
-            register u_long128 q1 __asm__("$2");
+            u_long128 q0;
+            u_long128 q1;
             register s32 sh4 __asm__("$3");
             register s32 sh5 __asm__("$4");
-            __asm__ volatile("" : "+r"(mvp) : : "memory"); /* DEBT(ORDER): load mvp qw0 after sw 0x390 */
             q0 = *(u_long128 *)(mvp + 0x00);
             vcnt = *(s16 *)(omd + 0x12);
             __asm__ volatile("" : "+r"(q0) : "r"(vcnt)); /* DEBT(ORDER): lh vcnt before sq 0x240 */
             *(u_long128 *)(spr + 0x240) = q0;
             sh4 = vcnt << 4;
             sh5 = vcnt << 5;
-            __asm__ volatile("" : "+r"(sh4), "+r"(sh5) : : "memory"); /* DEBT(ORDER): shifts before lq 0x10 */
             q1 = *(u_long128 *)(mvp + 0x10);
             __asm__ volatile("" : "+r"(q1) : : "memory"); /* DEBT(ORDER): lq 0x10 before addu */
             rawBuf = scrBuf + sh4;
@@ -2317,8 +2324,8 @@ int func_002C19A0(int omdArg, void *reqArg)
         __asm__ volatile("" : "+r"(rawBuf), "+r"(clipBuf) : : "memory"); /* DEBT(ORDER): finish buffer ptrs */
         *(u_long128 *)(spr + 0x260) = *(u_long128 *)(mvp + 0x20);
         {
-            register u32 rf __asm__("$3") = *(u32 *)reqBuf;
-            register u32 of __asm__("$4") = *(u32 *)omd;
+            u32 rf = *(u32 *)reqBuf;
+            u32 of = *(u32 *)omd;
             *(u_long128 *)(spr + 0x270) = *(u_long128 *)(mvp + 0x30);
             if ((rf | of) & 0x400) {
                 register u8 *clipMtx __asm__("$3") = mtx;
@@ -2331,7 +2338,7 @@ int func_002C19A0(int omdArg, void *reqArg)
                     goto f32_zero;
                 }
                 {
-                    register s32 n __asm__("$2") = vcnt;
+                    s32 n = vcnt;
                     primOfs = *(s32 *)(omd + 0x4);
                     rawOut = rawBuf;
                     gsFlag = *(u16 *)(reqBuf + 0x8);
@@ -2390,10 +2397,10 @@ int func_002C19A0(int omdArg, void *reqArg)
 
     setup_gs:
         {
-            register u64 dma75 __asm__("$2") = 0x70000005ULL;
-            register u64 g40 __asm__("$3") = 0x4000000000008001ULL;
-            register u64 regE __asm__("$4") = 0xEEEEULL;
-            register u64 six __asm__("$5") = 6ULL;
+            u64 dma75 = 0x70000005ULL;
+            u64 g40 = 0x4000000000008001ULL;
+            u64 regE = 0xEEEEULL;
+            u64 six = 6ULL;
             u8 *pCE0;
             u8 *pD90;
             u8 *clipTab;
@@ -2439,8 +2446,8 @@ next_prim:
     case 1:
         {
             register u64 reglist __asm__("$8") = 0x41ULL;
-            register u64 tag0 __asm__("$2") = 0x2025C00000008000ULL;
-            register u64 tag1 __asm__("$3") = 0x2026C00000008000ULL;
+            u64 tag0 = 0x2025C00000008000ULL;
+            u64 tag1 = 0x2026C00000008000ULL;
             *(u64 *)(spr + 0x1F0) = tag0;
             *(u64 *)(spr + 0x280) = tag1;
             *(u64 *)(spr + 0x1F8) = reglist;
@@ -2450,7 +2457,7 @@ next_prim:
         count = *(s16 *)(prim + 2);
         {
             register s32 *st __asm__("$8") = D_006F2E60;
-            register s32 c __asm__("$2") = st[1];
+            s32 c = st[1];
             prim += 0x10;
             st[1] = c + count;
         }
@@ -2468,19 +2475,17 @@ next_prim:
     case 3:
         {
             register u32 p120 __asm__("$2") = *(u32 *)(prim + 0x8);
-            register u64 reglist __asm__("$7");
-            register u32 e12 __asm__("$4");
+            u64 reglist;
+            u32 e12;
             register u64 tag0 __asm__("$5");
-            register u32 e14 __asm__("$3");
-            register u64 tag1 __asm__("$6");
+            u32 e14;
+            u64 tag1;
             register u32 *texTab __asm__("$19");
-            __asm__("" : "+r"(p120)); /* DEBT(ORDER): load p120 first */
             reglist = 0x412ULL;
             __asm__("" : "+r"(reglist) : "r"(p120)); /* DEBT(ORDER): build reglist before e12 */
             e12 = *(u16 *)(reqBuf + 0xC);
             __asm__("" : "+r"(e12) : "r"(reglist)); /* DEBT(ORDER): load e12 before tag0 */
             tag0 = 0x302DC00000008000ULL;
-            __asm__("" : "+r"(tag0) : "r"(e12)); /* DEBT(ORDER): build tag0 before e14 */
             e14 = *(u16 *)(reqBuf + 0xE);
             __asm__("" : "+r"(e14) : "r"(tag0)); /* DEBT(ORDER): load e14 before tag1 */
             tag1 = 0x302EC00000008000ULL;
@@ -2505,7 +2510,7 @@ next_prim:
         count = *(s16 *)(prim + 2);
         {
             register s32 *st __asm__("$8") = D_006F2E60;
-            register s32 c __asm__("$2") = st[1];
+            s32 c = st[1];
             prim += 0x10;
             st[1] = c + count;
         }
@@ -2516,8 +2521,8 @@ next_prim:
     case 5:
         {
             register u64 reglist __asm__("$8") = 0x41ULL;
-            register u64 tag0 __asm__("$2") = 0x2026400000008000ULL;
-            register u64 tag1 __asm__("$3") = 0x2026C00000008000ULL;
+            u64 tag0 = 0x2026400000008000ULL;
+            u64 tag1 = 0x2026C00000008000ULL;
             *(u64 *)(spr + 0x1F0) = tag0;
             *(u64 *)(spr + 0x280) = tag1;
             *(u64 *)(spr + 0x1F8) = reglist;
@@ -2526,7 +2531,7 @@ next_prim:
         OP_MD_KICK_STATE(spr2);
         count = *(s16 *)(prim + 2);
         {
-            register s32 c __asm__("$2") = D_006F2E60[0];
+            s32 c = D_006F2E60[0];
             prim += 0x10;
             D_006F2E60[0] = c + count;
         }
@@ -2537,19 +2542,17 @@ next_prim:
     case 7:
         {
             register u32 p120 __asm__("$2") = *(u32 *)(prim + 0x8);
-            register u64 reglist __asm__("$7");
-            register u32 e12 __asm__("$4");
+            u64 reglist;
+            u32 e12;
             register u64 tag0 __asm__("$5");
-            register u32 e14 __asm__("$3");
-            register u64 tag1 __asm__("$6");
+            u32 e14;
+            u64 tag1;
             register u32 *texTab __asm__("$19");
-            __asm__("" : "+r"(p120)); /* DEBT(ORDER): load p120 first */
             reglist = 0x412ULL;
             __asm__("" : "+r"(reglist) : "r"(p120)); /* DEBT(ORDER): build reglist before e12 */
             e12 = *(u16 *)(reqBuf + 0xC);
             __asm__("" : "+r"(e12) : "r"(reglist)); /* DEBT(ORDER): load e12 before tag0 */
             tag0 = 0x302E400000008000ULL;
-            __asm__("" : "+r"(tag0) : "r"(e12)); /* DEBT(ORDER): build tag0 before e14 */
             e14 = *(u16 *)(reqBuf + 0xE);
             __asm__("" : "+r"(e14) : "r"(tag0)); /* DEBT(ORDER): load e14 before tag1 */
             tag1 = 0x302EC00000008000ULL;
@@ -2573,7 +2576,7 @@ next_prim:
         }
         count = *(s16 *)(prim + 2);
         {
-            register s32 c __asm__("$2") = D_006F2E60[0];
+            s32 c = D_006F2E60[0];
             prim += 0x10;
             D_006F2E60[0] = c + count;
         }
@@ -2589,8 +2592,7 @@ next_prim:
     OP_MD_WAIT_GIF_DMA();
     __asm__("" : : "r"(keepS0), "r"(keepS1), "r"(keepS2), "r"(keepS7)); /* DEBT(REG): occupy $s0-$s2/$s7 across switch */
     {
-        register s32 idx __asm__("$2") = D_004F3F80;
-        __asm__("" : "+r"(idx)); /* DEBT(TYPE): keep lb instead of lbu */
+        s32 idx = D_004F3F80;
         D_004F3F80 = idx - 1;
     }
     return *(int *)(spr + 0x334);
@@ -2598,18 +2600,18 @@ next_prim:
 
 int op_md_one8(int omdArg, void *reqArg)
 {
-    volatile u32 stackPad[8]; /* DEBT(PADDING): preserve original 0x140 stack frame */
+    u32 stackPad[8]; /* DEBT(PADDING): preserve original 0x140 stack frame */
     u8 mtxBuf[0x80];
     u8 *reqPtr = (u8 *)reqArg;
     register u32 keepS1 __asm__("$17");
     register u8 *omd __asm__("$18");
     register u8 *spr2 __asm__("$19");
     register u8 *vtxBuf __asm__("$20");
-    register u8 *spr __asm__("$21");
-    register u8 *reqBuf __asm__("$22");
-    register u8 *normBuf __asm__("$23");
-    register s32 count __asm__("$24");
-    register u8 *prim __asm__("$25");
+    u8 *spr;
+    u8 *reqBuf;
+    u8 *normBuf;
+    s32 count;
+    u8 *prim;
     register u32 keepS0 __asm__("$16");
     int spIdx;
 
@@ -2623,13 +2625,12 @@ int op_md_one8(int omdArg, void *reqArg)
 
     spIdx = D_004F3F80;
     {
-        register u8 **spTab __asm__("$5") = (u8 **)&D_00703F20;
+        u8 **spTab = (u8 **)&D_00703F20;
         register u8 *nextSpr __asm__("$3");
         spr = spTab[spIdx];
         spIdx++;
         D_004F3F80 = spIdx;
         nextSpr = spr + 0x2800;
-        __asm__("" : "+r"(nextSpr) : "r"(spTab)); /* DEBT(ORDER): addiu $v1 before move $s3 */
         spr2 = spr;
         __asm__("" : "+r"(spr2)); /* DEBT(ORDER): move $s3 before addiu $s6 */
         reqBuf = spr + 0x300;
@@ -2642,7 +2643,7 @@ int op_md_one8(int omdArg, void *reqArg)
     OP_MD_COPY_QW(spr + 0x320, reqPtr + 0x20);
     OP_MD_COPY_QW(spr + 0x330, reqPtr + 0x30);
     {
-        register u8 *src4 __asm__("$5") = reqPtr + 0x40;
+        u8 *src4 = reqPtr + 0x40;
         OP_MD_COPY_QW(spr + 0x340, src4);
     }
     reqPtr = reqBuf;
@@ -2650,10 +2651,10 @@ int op_md_one8(int omdArg, void *reqArg)
     MMI_SQ_ZERO(0x1E0, spr2);
     {
         register u32 p34 __asm__("$2") = *(u32 *)(reqBuf + 0x34);
-        register u32 mask __asm__("$3") = 0x0FFFFFC0;
-        register void *vp0 __asm__("$4") = *(void **)(reqBuf + 0x38);
+        u32 mask = 0x0FFFFFC0;
+        void *vp0 = *(void **)(reqBuf + 0x38);
         register void *vp __asm__("$3");
-        register void *np __asm__("$2");
+        void *np;
         p34 = (p34 + 0x3F) & mask;
         *(u32 *)(reqBuf + 0x34) = p34;
         if (vp0 == 0) {
@@ -2683,12 +2684,12 @@ int op_md_one8(int omdArg, void *reqArg)
     {
         register s32 vc __asm__("$2") = *(s16 *)(omd + 0x12);
         register u8 *vb __asm__("$12") = *(u8 **)(reqBuf + 0x4);
-        register u8 *nb __asm__("$13") = vb + (vc << 4);
-        register u32 flags __asm__("$14");
+        u8 *nb = vb + (vc << 4);
+        u32 flags;
         register u8 *vbOut __asm__("$14");
         register u8 *nbOut __asm__("$12");
         register s32 primOfs __asm__("$11");
-        register u32 blendVal __asm__("$10");
+        u32 blendVal;
         *(u8 **)(spr + 0x394) = vb;
         *(u8 **)(spr + 0x390) = nb;
         __asm__ volatile("" : "+r"(vb), "+r"(nb) : : "memory"); /* DEBT(ORDER): store 0x394/0x390 before loading flags */
@@ -2710,7 +2711,7 @@ int op_md_one8(int omdArg, void *reqArg)
                 OP_MD_LOAD_LIGHT_MATRICES(mtxBuf, reqBuf);
                 {
                     register s32 ncnt __asm__("$24") = *(s16 *)(omd + 0x14);
-                    register u8 *nsrc __asm__("$2") = *(u8 **)(reqBuf + 0x3C);
+                    u8 *nsrc = *(u8 **)(reqBuf + 0x3C);
                     if (ncnt > 0) {
                         vbOut = *(u8 **)(spr + 0x394);
                         nbOut = *(u8 **)(spr + 0x390);
@@ -2751,10 +2752,10 @@ int op_md_one8(int omdArg, void *reqArg)
         {
             u8 *env0;
             u8 *env1;
-            register u64 c20 __asm__("$2") = 0x20000000ULL;
-            register u64 g0 __asm__("$3") = 0x5000000000008001ULL;
-            register u64 e5 __asm__("$4") = 0xEEEEEULL;
-            register u64 c6 __asm__("$5") = 6ULL;
+            u64 c20 = 0x20000000ULL;
+            u64 g0 = 0x5000000000008001ULL;
+            u64 e5 = 0xEEEEEULL;
+            u64 c6 = 6ULL;
 
             __asm__("" : "+r"(c20), "+r"(g0), "+r"(e5), "+r"(c6), "+r"(primOfs)); /* DEBT(ORDER): build 4 constants before moves & keep addu in gs_setup */
             vtxBuf = vbOut;
@@ -2791,9 +2792,9 @@ int op_md_one8(int omdArg, void *reqArg)
             }
             {
                 register u64 g2e0 __asm__("$3") = 0x1000000000008001ULL;
-                register u64 c8 __asm__("$2");
+                u64 c8;
                 register u64 ce __asm__("$4");
-                register u8 *clipTab __asm__("$2");
+                u8 *clipTab;
                 __asm__("" : "+r"(g2e0)); /* DEBT(ORDER): build g2e0 before c8 */
                 c8 = 8ULL;
                 __asm__("" : "+r"(c8)); /* DEBT(ORDER): build c8 before sd 0x2E0 */
@@ -2854,9 +2855,9 @@ next_prim:
         *(u64 *)(spr + 0x1F8) = 0x412412412ULL;
         *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (*(u16 *)(reqBuf + 0xE) << 5);
         {
-            register u32 *texTab __asm__("$8") = D_003F3900;
-            register u32 scrollU __asm__("$7") = *(u32 *)(reqBuf + 0x10);
-            register u32 scrollV __asm__("$6") = *(u32 *)(reqBuf + 0x14);
+            u32 *texTab = D_003F3900;
+            u32 scrollU = *(u32 *)(reqBuf + 0x10);
+            u32 scrollV = *(u32 *)(reqBuf + 0x14);
             OP_MD_OT_UV_SCROLL(spr2, texTab, scrollU, scrollV);
         }
         count = *(s16 *)(prim + 2);
@@ -2893,9 +2894,9 @@ next_prim:
         *(u64 *)(spr + 0x1F8) = 0x412412412412ULL;
         *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (*(u16 *)(reqBuf + 0xE) << 5);
         {
-            register u32 *texTab __asm__("$8") = D_003F3900;
-            register u32 scrollU __asm__("$7") = *(u32 *)(reqBuf + 0x10);
-            register u32 scrollV __asm__("$6") = *(u32 *)(reqBuf + 0x14);
+            u32 *texTab = D_003F3900;
+            u32 scrollU = *(u32 *)(reqBuf + 0x10);
+            u32 scrollV = *(u32 *)(reqBuf + 0x14);
             OP_MD_OT_UV_SCROLL(spr2, texTab, scrollU, scrollV);
         }
         count = *(s16 *)(prim + 2);
@@ -2921,8 +2922,7 @@ next_prim:
     D_006F2E60[3] += *(s32 *)(spr + 0x1E4);
     OP_MD_FLUSH_ONE8_OT(spr2);
     {
-        register s32 idx __asm__("$8") = D_004F3F80;
-        __asm__("" : "+r"(idx)); /* DEBT(TYPE): keep lb instead of lbu */
+        s32 idx = D_004F3F80;
         D_004F3F80 = idx - 1;
     }
     __asm__("" : : "r"(omd), "r"(keepS1), "r"(keepS0)); /* DEBT(REG): keep $s2, $s1, $s0 live */
@@ -2931,7 +2931,7 @@ next_prim:
 
 int op_md_one8_fog(int omdArg, void *reqArg)
 {
-    volatile u32 stackPad[32]; /* DEBT(PADDING): preserve original 0x120 stack frame */
+    u32 stackPad[32]; /* DEBT(PADDING): preserve original 0x120 stack frame */
     u8 *reqPtr = (u8 *)reqArg;
     register u8 *omd __asm__("$17");
     register u32 keepS2 __asm__("$18");
@@ -2940,7 +2940,7 @@ int op_md_one8_fog(int omdArg, void *reqArg)
     register u8 *spr __asm__("$21");
     register u8 *reqBuf __asm__("$22");
     register u8 *fogBuf __asm__("$23");
-    register s32 count __asm__("$24");
+    s32 count;
     register u8 *spr2 __asm__("$25");
     int spIdx;
     u8 *vbTmp;
@@ -2956,13 +2956,12 @@ int op_md_one8_fog(int omdArg, void *reqArg)
 
     spIdx = D_004F3F80;
     {
-        register u8 **spTab __asm__("$5") = (u8 **)&D_00703F20;
+        u8 **spTab = (u8 **)&D_00703F20;
         register u8 *nextSpr __asm__("$3");
         spr = spTab[spIdx];
         spIdx++;
         D_004F3F80 = spIdx;
         nextSpr = spr + 0x2800;
-        __asm__("" : "+r"(nextSpr) : "r"(spTab)); /* DEBT(ORDER): addiu $v1 before move $t9 */
         spr2 = spr;
         __asm__("" : "+r"(spr2)); /* DEBT(ORDER): move $t9 before addiu $s6 */
         reqBuf = spr + 0x300;
@@ -2975,7 +2974,7 @@ int op_md_one8_fog(int omdArg, void *reqArg)
     OP_MD_COPY_QW(spr + 0x320, reqPtr + 0x20);
     OP_MD_COPY_QW(spr + 0x330, reqPtr + 0x30);
     {
-        register u8 *src4 __asm__("$5") = reqPtr + 0x40;
+        u8 *src4 = reqPtr + 0x40;
         OP_MD_COPY_QW(spr + 0x340, src4);
     }
     reqPtr = reqBuf;
@@ -2983,10 +2982,10 @@ int op_md_one8_fog(int omdArg, void *reqArg)
     MMI_SQ_ZERO(0x1E0, spr2);
     {
         register u32 p34 __asm__("$2") = *(u32 *)(reqBuf + 0x34);
-        register u32 mask __asm__("$3") = 0x0FFFFFC0;
-        register void *vp0 __asm__("$4") = *(void **)(reqBuf + 0x38);
+        u32 mask = 0x0FFFFFC0;
+        void *vp0 = *(void **)(reqBuf + 0x38);
         register void *vp __asm__("$3");
-        register void *np __asm__("$2");
+        void *np;
         p34 = (p34 + 0x3F) & mask;
         *(u32 *)(reqBuf + 0x34) = p34;
         if (vp0 == 0) {
@@ -3015,8 +3014,8 @@ int op_md_one8_fog(int omdArg, void *reqArg)
 
     {
         register u8 *vb __asm__("$13") = *(u8 **)(reqBuf + 0x4);
-        register u8 *fogTab __asm__("$12") = D_00703FA0;
-        register s32 vc __asm__("$11");
+        u8 *fogTab = D_00703FA0;
+        s32 vc;
         register u8 *fb __asm__("$11");
         *(u8 **)(spr + 0x394) = vb;
         vc = *(s16 *)(omd + 0x12);
@@ -3024,7 +3023,6 @@ int op_md_one8_fog(int omdArg, void *reqArg)
         *(u8 **)(spr + 0x39C) = fb;
         vbTmp = vb;
         OP_MD_TRANSFORM_VERTS_S16_FOG(omd, reqPtr, spr2, fogTab);
-        __asm__("" : "+r"(fb)); /* DEBT(REG): keep fb in $t3 across transform */
         fbTmp = fb;
     }
 
@@ -3040,7 +3038,6 @@ int op_md_one8_fog(int omdArg, void *reqArg)
             __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): keep env0 out of transform loop */
             env0 = D_006F2CE0;
             e5 = 0xEEEEEULL;
-            __asm__("" : "+r"(e5)); /* DEBT(ORDER): build e5 before c20 */
             c20 = 0x20000000ULL;
             __asm__ volatile("" : "+r"(c20) : "r"(e5)); /* DEBT(ORDER): build c20 before sd 0x118 */
             *(u64 *)(spr + 0x118) = e5;
@@ -3055,7 +3052,6 @@ int op_md_one8_fog(int omdArg, void *reqArg)
             __asm__ volatile("" : "+r"(vtxBuf) : : "memory"); /* DEBT(ORDER): move $s4 before sd 0x128 */
             *(u64 *)(spr + 0x128) = c6;
             fogBuf = fbTmp;
-            __asm__ volatile("" : "+r"(fogBuf) : : "memory"); /* DEBT(ORDER): move $s7 before sd 0x108 */
             *(u64 *)(spr + 0x108) = 0ULL;
         }
         {
@@ -3095,8 +3091,8 @@ next_prim:
     switch (*(s8 *)(prim + 1)) {
     case 0:
         {
-            register u64 tag0 __asm__("$2") = 0x6035C00000008001ULL;
-            register u64 reglist __asm__("$4") = 0x414141ULL;
+            u64 tag0 = 0x6035C00000008001ULL;
+            u64 reglist = 0x414141ULL;
             register s32 *st __asm__("$3");
             register s32 c __asm__("$2");
             *(u64 *)(spr + 0x1F0) = tag0;
@@ -3113,7 +3109,7 @@ next_prim:
     case 2:
         {
             register u64 reglist __asm__("$6") = 0x412412412ULL;
-            register u64 tag0 __asm__("$5") = 0x903DC00000008001ULL;
+            u64 tag0 = 0x903DC00000008001ULL;
             *(u64 *)(spr + 0x1F8) = reglist;
             *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + *(u16 *)(reqBuf + 0xC);
             *(u64 *)(spr + 0x1F0) = tag0;
@@ -3122,7 +3118,7 @@ next_prim:
         {
             register u32 *texTab __asm__("$9") = D_003F3900;
             register u32 scrollU __asm__("$8") = *(u32 *)(reqBuf + 0x10);
-            register u32 scrollV __asm__("$6") = *(u32 *)(reqBuf + 0x14);
+            u32 scrollV = *(u32 *)(reqBuf + 0x14);
             OP_MD_OT_UV_SCROLL(spr2, texTab, scrollU, scrollV);
         }
         count = *(s16 *)(prim + 2);
@@ -3140,7 +3136,7 @@ next_prim:
         *(u64 *)(spr + 0x1F8) = 0x41414141ULL;
         count = *(s16 *)(prim + 2);
         {
-            register s32 c __asm__("$2") = D_006F2E60[0];
+            s32 c = D_006F2E60[0];
             prim += 0x10;
             D_006F2E60[0] = c + count;
             __asm__("" : : "r"(reqPtr)); /* DEBT(REG): give reqPtr loop weight so it keeps $s0 and case 4 uses $a0 */
@@ -3151,7 +3147,7 @@ next_prim:
     case 6:
         {
             register u64 reglist __asm__("$6") = 0x412412412412ULL;
-            register u64 tag0 __asm__("$5") = 0xC03E400000008001ULL;
+            u64 tag0 = 0xC03E400000008001ULL;
             *(u64 *)(spr + 0x1F8) = reglist;
             *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + *(u16 *)(reqBuf + 0xC);
             *(u64 *)(spr + 0x1F0) = tag0;
@@ -3166,8 +3162,7 @@ next_prim:
         count = *(s16 *)(prim + 2);
         {
             register u32 r3 __asm__("$3"), r4 __asm__("$4"), r5 __asm__("$5"), r6 __asm__("$6"), r7 __asm__("$7"), r8 __asm__("$8");
-            register s32 c __asm__("$2");
-            __asm__("" : "=r"(r3), "=r"(r4), "=r"(r5), "=r"(r6), "=r"(r7), "=r"(r8)); /* DEBT(REG): use $t1 for %hi(D_006F2E60) */
+            s32 c;
             c = D_006F2E60[0];
             prim += 0x10;
             D_006F2E60[0] = c + count;
@@ -3192,8 +3187,7 @@ next_prim:
     D_006F2E60[3] += *(s32 *)(spr + 0x1E4);
     OP_MD_FLUSH_ONE8_OT(spr2);
     {
-        register s32 idx __asm__("$8") = D_004F3F80;
-        __asm__("" : "+r"(idx)); /* DEBT(TYPE): keep lb instead of lbu */
+        s32 idx = D_004F3F80;
         D_004F3F80 = idx - 1;
     }
     __asm__("" : : "r"(omd), "r"(reqPtr), "r"(keepS2)); /* DEBT(REG): keep $s1, $s0, $s2 live */
@@ -3202,13 +3196,13 @@ next_prim:
 
 int func_002C9B78(void *omdArg, OpMdDrawReq *reqArg)
 {
-    volatile u32 stackPad[8]; /* DEBT(PADDING): preserve original 0xC0 stack frame */
+    u32 stackPad[8]; /* DEBT(PADDING): preserve original 0xC0 stack frame */
     register u8 *omd __asm__("$16");
     register u8 *reqPtr __asm__("$17");
     register u32 keepS2 __asm__("$18");
     register s32 count __asm__("$19");
-    register u8 *spr __asm__("$20");
-    register u8 *spr2 __asm__("$21");
+    u8 *spr;
+    u8 *spr2;
     register u8 *reqBuf __asm__("$22");
     register u8 *normBuf __asm__("$23");
     register u8 *prim __asm__("$24");
@@ -3246,7 +3240,7 @@ int func_002C9B78(void *omdArg, OpMdDrawReq *reqArg)
     MMI_SQ_ZERO(0x1E0, spr2);
     {
         register void *vp0 __asm__("$2") = *(void **)(reqBuf + 0x38);
-        register void *vp __asm__("$3") = vp0;
+        void *vp = vp0;
         register void *np __asm__("$2");
         if (vp0 == 0) {
             register s32 vofs __asm__("$2") = *(s32 *)(omd + 0x8);
@@ -3274,7 +3268,7 @@ int func_002C9B78(void *omdArg, OpMdDrawReq *reqArg)
     }
 
     {
-        register s32 vertCnt __asm__("$4") = *(s16 *)(omd + 0x12);
+        s32 vertCnt = *(s16 *)(omd + 0x12);
         u8 *vb = *(u8 **)(reqBuf + 0x4);
         *(u8 **)(spr + 0x394) = vb;
         *(u8 **)(spr + 0x390) = vb + (vertCnt << 5);
@@ -3354,7 +3348,7 @@ next_prim:
     case_10:
         *(u64 *)(spr + 0x1F0) = 0x903DC00000008001ULL;
         {
-            register u32 t0 __asm__("$4") = *(u16 *)(reqBuf + 0xC);
+            u32 t0 = *(u16 *)(reqBuf + 0xC);
             register u32 t1 __asm__("$3");
             *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + t0;
             *(u64 *)(spr + 0x1F8) = 0x412412412ULL;
@@ -3383,8 +3377,7 @@ done_prims:
     OP_MD_WAIT_GIF_DMA();
     __asm__("" : : "r"(keepS2)); /* DEBT(REG): keep $s2 live to end of function */
     {
-        register s32 idx __asm__("$2") = D_004F3F80;
-        __asm__("" : "+r"(idx)); /* DEBT(TYPE): keep lb instead of lbu */
+        s32 idx = D_004F3F80;
         D_004F3F80 = idx - 1;
     }
     return *(int *)(spr + 0x334);
@@ -3405,7 +3398,7 @@ void func_002CA930(void *omdArg, void *reqArg, void *envTexArg, float param)
     u8 *envBuf;
 
     __asm__ volatile("" : "=r"(omd), "=r"(reqBuf), "=r"(envTex), "=r"(keepS1), "=r"(keepS2)
-                     : "0"(omdArg), "1"(reqArg), "2"(envTexArg)); /* DEBT(REG): pin $s0, $s5, $s7 and save $s1, $s2 */
+                     : "0"(omdArg), "1"(reqArg), "2"(envTexArg));
 
     spr = (u8 *)func_002B3888(0x1800);
     __asm__("" : "+r"(spr)); /* DEBT(CSE): keep spr in $s4 */
@@ -3458,7 +3451,7 @@ next_prim:
         count = *(s16 *)(prim + 2);
         {
             register s32 *st __asm__("$8") = D_006F2E60;
-            register s32 c __asm__("$2") = st[1];
+            s32 c = st[1];
             st[1] = c + count;
         }
         prim += 0x10;
@@ -3478,7 +3471,7 @@ next_prim:
         }
         count = *(s16 *)(prim + 2);
         {
-            register s32 c __asm__("$2") = D_006F2E60[0];
+            s32 c = D_006F2E60[0];
             D_006F2E60[0] = c + count;
         }
         prim += 0x10;
@@ -3499,7 +3492,7 @@ next_prim:
         count = *(s16 *)(prim + 2);
         {
             register s32 *st __asm__("$8") = D_006F2E60;
-            register s32 c __asm__("$2") = st[1];
+            s32 c = st[1];
             st[1] = c + count;
         }
         prim += 0x20;
@@ -3533,13 +3526,13 @@ int func_002CBCC0(void *omdArg, void *reqArg, s32 zValArg, u32 alphaRegArg)
     int spIdx;
 
     __asm__("" : "=r"(reqBuf), "=r"(alphaReg), "=r"(zVal), "=r"(omd)
-            : "0"(reqArg), "1"(alphaRegArg), "2"(zValArg), "3"(omdArg)); /* DEBT(REG): pin $s6, $s2, $s1, $s0 */
+            : "0"(reqArg), "1"(alphaRegArg), "2"(zValArg), "3"(omdArg));
     __asm__ volatile("" : "+r"(reqBuf)); /* DEBT(ORDER): keep prologue saves before body */
 
     *(u32 *)reqBuf |= 8;
     spIdx = D_004F3F80;
     {
-        register u8 **spTab __asm__("$7") = (u8 **)&D_00703F20;
+        u8 **spTab = (u8 **)&D_00703F20;
         spr = spTab[spIdx];
         spIdx++;
         D_004F3F80 = spIdx;
@@ -3576,7 +3569,7 @@ int func_002CBCC0(void *omdArg, void *reqArg, s32 zValArg, u32 alphaRegArg)
 
     {
         float zf = (float)zVal;
-        register s32 n16 __asm__("$5");
+        s32 n16;
         u8 *vp;
         register s32 i __asm__("$19");
         __asm__("" : "+f"(zf)); /* DEBT(ORDER): cvt.s.w before sll */
@@ -3604,23 +3597,21 @@ int func_002CBCC0(void *omdArg, void *reqArg, s32 zValArg, u32 alphaRegArg)
     }
 
     {
-        register u64 dmaTag __asm__("$6") = 0x70000004ULL;
-        register u64 gifTag0 __asm__("$7") = 0x3000000000008001ULL;
-        register u64 gifTag1 __asm__("$8") = 0xEEEEEEEEULL;
+        u64 dmaTag = 0x70000004ULL;
+        u64 gifTag0 = 0x3000000000008001ULL;
+        u64 gifTag1 = 0xEEEEEEEEULL;
         register u8 *env0 __asm__("$3");
 
         *(u64 *)(spr + 0x400) = dmaTag;
         *(u64 *)(spr + 0x408) = 0ULL;
         __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): store 0x408 before 0x410 */
         env0 = D_006F2CE0;
-        __asm__("" : "+r"(env0)); /* DEBT(ORDER): addiu env0 before sd 0x410 */
         *(u64 *)(spr + 0x410) = gifTag0;
         __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): sd 0x410 before lui c03 */
         {
             register u32 c03 __asm__("$2") = 0x30000;
-            register u_long128 q60 __asm__("$4");
-            register u64 d68 __asm__("$5");
-            __asm__("" : "+r"(c03)); /* DEBT(ORDER): lui c03 before sd 0x418 */
+            u_long128 q60;
+            u64 d68;
             *(u64 *)(spr + 0x418) = gifTag1;
             c03 |= 0xD;
             __asm__("" : "+r"(c03), "+r"(env0)); /* DEBT(ORDER): ori c03 before loading q60 */
@@ -3630,24 +3621,19 @@ int func_002CBCC0(void *omdArg, void *reqArg, s32 zValArg, u32 alphaRegArg)
             __asm__("" : "+r"(q60), "+r"(d68)); /* DEBT(ORDER): load q60 & d68 before sw 0x420 */
             *(u32 *)(spr + 0x420) = c03;
             *(u64 *)(spr + 0x428) = d68;
-            __asm__ volatile("" : "+r"(q60) : : "memory"); /* DEBT(ORDER): store 0x428 before 0x4A0 */
             *(u_long128 *)(spr + 0x4A0) = q60;
         }
-        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): finish 0x4A0 before loading 0x28 */
         {
-            register u64 d28 __asm__("$5") = *(u64 *)(env0 + 0x28);
+            u64 d28 = *(u64 *)(env0 + 0x28);
             register u32 w20 __asm__("$2");
-            register u_long128 q20 __asm__("$4");
+            u_long128 q20;
             __asm__ volatile("" : "+r"(d28) : : "memory"); /* DEBT(ORDER): ld 0x28 before lw 0x20 */
             w20 = *(u32 *)(env0 + 0x20);
-            __asm__("" : "+r"(w20)); /* DEBT(ORDER): lw 0x20 before lq 0x20 */
             q20 = *(u_long128 *)(env0 + 0x20);
-            __asm__("" : "+r"(q20)); /* DEBT(ORDER): lq 0x20 before sw 0x430 */
             *(u32 *)(spr + 0x430) = w20;
             *(u32 *)(spr + 0x434) = alphaReg;
             __asm__ volatile("" : "+r"(d28), "+r"(q20) : : "memory"); /* DEBT(ORDER): sw 0x434 before sd 0x438 */
             *(u64 *)(spr + 0x438) = d28;
-            __asm__ volatile("" : "+r"(q20) : : "memory"); /* DEBT(ORDER): sd 0x438 before sq 0x4B0 */
             *(u_long128 *)(spr + 0x4B0) = q20;
         }
 
@@ -3668,7 +3654,6 @@ int func_002CBCC0(void *omdArg, void *reqArg, s32 zValArg, u32 alphaRegArg)
     vtxBuf = *(u8 **)(spr + 0x394);
     __asm__("" : "+r"(vtxBuf)); /* DEBT(ORDER): load vtxBuf before normBuf */
     normBuf = *(u8 **)(spr + 0x390);
-    __asm__("" : "+r"(normBuf)); /* DEBT(REG): preserve lw $s7, 0x390($s5) and keep $s7 live so D_004F3F80 uses $fp */
     OP_MD_LOAD_CLIP_BOUNDS(D_004F43A0);
     __asm__("" : "=r"(zVal)); /* DEBT(REG): mark $s1 live after clip load so case 4/6 use $t0 for D_006F2E60 */
 
@@ -3676,7 +3661,7 @@ next_prim:
     switch (*(s8 *)(prim + 1)) {
     case 0:
         {
-            register u64 tag0 __asm__("$2") = 0x6025C00000008001ULL;
+            u64 tag0 = 0x6025C00000008001ULL;
             register u64 reglist __asm__("$8");
             __asm__("" : "+r"(tag0)); /* DEBT(ORDER): build tag0 before reglist */
             reglist = 0x414141ULL;
@@ -3688,7 +3673,7 @@ next_prim:
         count = *(s16 *)(prim + 2);
         {
             register s32 *st __asm__("$8") = D_006F2E60;
-            register s32 c __asm__("$2") = st[1];
+            s32 c = st[1];
             st[1] = c + count;
         }
         prim += 0x10;
@@ -3709,7 +3694,7 @@ next_prim:
         count = *(s16 *)(prim + 2);
         {
             register s32 *st __asm__("$8") = D_006F2E60;
-            register s32 c __asm__("$2") = st[1];
+            s32 c = st[1];
             st[1] = c + count;
         }
         prim += 0x10;
@@ -3718,7 +3703,7 @@ next_prim:
 
     case 4:
         {
-            register u64 tag0 __asm__("$2") = 0x8026400000008001ULL;
+            u64 tag0 = 0x8026400000008001ULL;
             register u64 reglist __asm__("$8");
             __asm__("" : "+r"(tag0)); /* DEBT(ORDER): build tag0 before reglist */
             reglist = 0x41414141ULL;
@@ -3730,8 +3715,7 @@ next_prim:
         count = *(s16 *)(prim + 2);
         {
             register u32 r3 __asm__("$3"), r4 __asm__("$4"), r5 __asm__("$5"), r6 __asm__("$6"), r7 __asm__("$7");
-            register s32 c __asm__("$2");
-            __asm__("" : "=r"(r3), "=r"(r4), "=r"(r5), "=r"(r6), "=r"(r7)); /* DEBT(REG): use $t0 for %hi(D_006F2E60) */
+            s32 c;
             c = D_006F2E60[0];
             prim += 0x10;
             D_006F2E60[0] = c + count;
@@ -3754,8 +3738,7 @@ next_prim:
         count = *(s16 *)(prim + 2);
         {
             register u32 r3 __asm__("$3"), r4 __asm__("$4"), r5 __asm__("$5"), r6 __asm__("$6"), r7 __asm__("$7");
-            register s32 c __asm__("$2");
-            __asm__("" : "=r"(r3), "=r"(r4), "=r"(r5), "=r"(r6), "=r"(r7)); /* DEBT(REG): use $t0 for %hi(D_006F2E60) */
+            s32 c;
             c = D_006F2E60[0];
             prim += 0x10;
             D_006F2E60[0] = c + count;
@@ -3784,7 +3767,6 @@ next_prim:
     __asm__("" : : "r"(normBuf), "r"(omd), "r"(alphaReg), "r"(zVal)); /* DEBT(REG): keep $s7, $s0, $s2, $s1 live */
     {
         register s32 idx __asm__("$3") = D_004F3F80;
-        __asm__("" : "+r"(idx)); /* DEBT(TYPE): keep lb instead of lbu */
         D_004F3F80 = idx - 1;
     }
     return *(int *)(spr + 0x334);
@@ -3811,15 +3793,15 @@ extern void func_002B3778(void);
 
 void *func_002CD590(void *shapeArg, ShapeDrawParams *draw)
 {
-    volatile u32 stackPad[8]; /* DEBT(PADDING): preserve original 0x80 stack frame */
-    register u8 *pkt __asm__("$16");
+    u32 stackPad[8]; /* DEBT(PADDING): preserve original 0x80 stack frame */
+    u8 *pkt;
     register OpShapeHdr *shape __asm__("$17") = (OpShapeHdr *)shapeArg;
     register u8 *hdr __asm__("$18");
-    register u16 flags __asm__("$24");
-    register u16 shapeFlags __asm__("$25");
+    u16 flags;
+    u16 shapeFlags;
     register u8 *verts __asm__("$5");
     register u8 *attrs __asm__("$7");
-    register u32 drawn __asm__("$9");
+    u32 drawn;
     u32 primFog;
     s32 qwc;
     s32 otIdx;
@@ -3834,11 +3816,10 @@ void *func_002CD590(void *shapeArg, ShapeDrawParams *draw)
         pkt = (u8 *)func_002B3888(0x1800);
         flags = draw->flags;
     }
-    __asm__("" : "+r"(flags)); /* DEBT(CSE): keep flags&4 unhoisted so s4 holds %hi(D_006F2E60) */
 
     {
         register s32 *st __asm__("$5") = D_006F2E60;
-        register s32 cnt0 __asm__("$6") = shape->count;
+        s32 cnt0 = shape->count;
         register s32 attrOfs __asm__("$4");
         s32 prevCnt;
         s32 nextCnt;
@@ -3863,8 +3844,8 @@ void *func_002CD590(void *shapeArg, ShapeDrawParams *draw)
     __asm__("" : "+r"(pkt)); /* DEBT(ORDER): keep pkt+0x40 in s0 before movn */
     shapeFlags = shape->flags;
     {
-        register u32 hasEnv __asm__("$4") = flags & 0x18;
-        register u8 *pktExt __asm__("$2") = pkt + 0x20;
+        u32 hasEnv = flags & 0x18;
+        u8 *pktExt = pkt + 0x20;
         if (hasEnv) {
             pkt = pktExt;
         }

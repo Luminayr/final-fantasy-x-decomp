@@ -100,7 +100,7 @@ void func_001D2958(int arg0)
         TkMtCalcSpline(pos, sp->points, sp->count, (float)chr->f112 / (float)chr->f11A);
         MsSetChrPos(arg0, pos);
         {
-            register int a __asm__("$3") = chr->f112;
+            int a = chr->f112;
             func_002D5188(pos, sp->points, sp->count, (float)a / (float)chr->f11A);
         }
         if ((double)chr->f12C != 0.0) {
@@ -214,7 +214,7 @@ void func_001D2958(int arg0)
             chr->f112 += 1;
             MsSetChrPos(arg0, pos);
             {
-                register int lim __asm__("$3") = chr->f11A;
+                int lim = chr->f11A;
                 if (chr->f112 > lim * 2) {
                     float dist = (((s8 *)chr)[0x34] != 0) ? func_001AC348(pos, tp) : func_001AC388(pos, tp);
                     register int f0 __asm__("$2") = (int)(dist / chr->maxSpeed);
