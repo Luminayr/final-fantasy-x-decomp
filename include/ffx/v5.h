@@ -44,7 +44,7 @@ extern struct S6Pt D_00326DA0; /* s16 x, y (S6Pt, s6.h) */
 extern int D_00326D98, D_00326DA4;
 extern s16 D_00326DAE;
 void func_002362B8();
-void func_00230320(int a, int x, int y, int n, int b);
+void func_00230320(Task *a, int x, int y, int n, int b);
 void func_0023B838(int a, int x, int y, int n, int b);
 void func_00237180();
 void func_00236090(Task *o);

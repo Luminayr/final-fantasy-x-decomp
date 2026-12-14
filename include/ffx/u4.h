@@ -161,10 +161,6 @@ void *func_001F6F88(void *list, int a, int b, int c, int d);
 
 extern s16 D_0032628C;
 extern int D_0069408C;
-void func_00237630(int a, int b, int c, int d, int e, int f);
-/* DEBT(CAST): the callers pass two int arrays and see an int-returning declaration (v0/v1 choice after the call) */
-#define FUNC_00237630(a, vals, maxs, n, b, c) \
-    (((int (*)(int, int *, int *, int, int, int))func_00237630)((a), (vals), (maxs), (n), (b), (c)))
 Task *func_002397D8(void);
 Task *func_0023BDD0(void);
 void func_002421B0(int dst, int src, int size);
@@ -221,7 +217,7 @@ typedef struct U4WrapPos {
     int y;
 } U4WrapPos;
 
-void func_002331A8(void);
+void func_002331A8(Task *window);
 extern u16 D_0069BEA8[7][2]; /* sizes of the two halves of 7 blocks */
 void func_0024B900(int base, int ofs, int size);
 
@@ -251,9 +247,9 @@ struct GsStoreImage;
 int func_002DADD0(struct GsStoreImage *sp, u_long128 *dstaddr);
 extern DrawArgs D_00693F30;
 void func_00226FE0(DrawArgs *a);
-void func_002341E8(int a);
-void func_00234428(int a);
-void func_00234100(int a, int b, int c);
+void func_002341E8(Task *a);
+void func_00234428(Task *a);
+void func_00234100(Task *a, int b, int c);
 extern float D_006A3BB0[2];
 
 int func_00241FE0(void);

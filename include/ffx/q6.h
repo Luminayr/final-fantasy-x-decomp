@@ -133,9 +133,9 @@ void func_00262B28(ChrWork *w); /* a ChrWork f34 callback */
 
 Task *func_00243400(void);
 int TkMn2ArmsRefreshArms(s32 *p);
-void func_00233398();
-int func_00233520(int a0, int a1);
-void func_002396F8();
+void func_00233398(Task *a);
+int func_00233520(Task *window, int a1, int action);
+void func_002396F8(Task *window);
 extern char D_00572078[];
 extern u8 D_00572068[];
 extern u8 D_00572070[];
@@ -152,7 +152,7 @@ extern Pt16s D_003261E8;
 extern u8 D_0069A7E0[4];
 extern u8 D_0069A7E8[4];
 void func_0023D990();
-void func_0023D750();
+void func_0023D750(Task *window);
 void func_0023DC18();
 
 extern u8 D_0069BBA0[];

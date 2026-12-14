@@ -50,7 +50,7 @@ extern int D_00693E20;
 /* 4-byte records, first byte is an in-use flag */
 typedef struct Flag4 { u8 on; u8 b1; u8 b2; u8 pad3; } Flag4; /* D_00693E48: text cells, on = first byte of the character */
 extern Flag4 D_00693E48[];
-extern Task *func_002373D8();
+extern Task *func_002373D8(MenuSelectionCheck check, s32 *values, s32 *limits, s32 count, s32 width, s32 mode);
 extern long func_00266DE8();
 
 extern Task D_0069A880[32];
@@ -132,19 +132,19 @@ extern s32 D_00693328;
 extern u16 *D_003257B4;
 extern void func_0022F3A8();
 extern void func_0022F918();
-extern int func_0022F9E8();
+extern int func_0022F9E8(Task *window, int index, int action);
 extern void TOMenuDrawWorldMapWindow();
 extern void func_0022ACF8();
 extern void func_00231840();
 extern void func_00232180();
-extern void func_00232350();
+extern void func_00232350(Task *window);
 extern void func_00238440();
 extern void func_00238718();
 extern void func_0023B1C0();
 extern void func_0023B4C8();
-extern void func_0023BD68();
-extern void func_00243800();
-extern void func_00243880();
+extern void func_0023BD68(Task *window);
+extern void func_00243800(Task *window);
+extern void func_00243880(Task *window);
 
 extern u16 D_00693D64;
 extern u16 D_00693FF0;

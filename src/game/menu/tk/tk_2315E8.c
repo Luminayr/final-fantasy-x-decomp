@@ -129,7 +129,7 @@ loop:
                     buf = TOMenuGetSummonMes(0x1B);
                 }
                 func_00236940(buf, 0, 0);
-                TOMenuGetYesNoWindow()->b3E = 4;
+                TOMenuGetYesNoWindow()->layer = 4;
                 st = 3;
                 goto loop;
             }
@@ -190,7 +190,7 @@ loop:
             }
             PLAY_SE(0x80000003);
             func_00236940(mes, 0, 0);
-            TOMenuGetYesNoWindow()->b3E = 4;
+            TOMenuGetYesNoWindow()->layer = 4;
             st = 9;
             goto loop;
         }
@@ -221,7 +221,7 @@ loop:
 
         func_00236940(m0, m1, m2);
         yn = TOMenuGetYesNoWindow();
-        yn->b3E = 4;
+        yn->layer = 4;
         yn->b37 = 0;
         *state = 0xC;
         break;
@@ -275,7 +275,7 @@ loop:
         TkMn2SetMacroParam(0, 0, D_00693DA0);
         TkMn2SetMacroParam(2, 0, D_00693DE0);
         func_00236940(mes, 0, 0);
-        TOMenuGetYesNoWindow()->b3E = 4;
+        TOMenuGetYesNoWindow()->layer = 4;
         *state = 0xA;
         break;
     }
@@ -408,13 +408,13 @@ void func_00232180(Task *t)
     func_00225B00();
 }
 
-int func_00232348(void) { return 1; }
+int func_00232348(Task *window) { return 1; }
 
-void func_00232350(void) {
+void func_00232350(Task *window) {
     D_00693D9C = 0;
 }
 
-int func_00232360(int a, int i) {
+int func_00232360(Task *window, int i, int action) {
     return func_002317C0(D_00693D60[i], 1) != 0;
 }
 
@@ -422,19 +422,19 @@ void func_00232398(void)
 {
     Task *t = func_00243400();
 
-    t->b3E = 1;
+    t->layer = 1;
     t->x48 = 0;
     t->x32 = 0;
     t->x34 = 0;
-    t->cb = func_00232350;
-    t->x0C = func_00231840;
-    t->x10 = (s32)func_00232180;
-    t->x14 = (s32)func_00232348;
-    t->x1C = (s32)func_00232360;
-    t->b3F = 1;
+    t->onRegister = func_00232350;
+    t->update = func_00231840;
+    t->draw = func_00232180;
+    t->canClose = func_00232348;
+    t->control.check = func_00232360;
+    t->owner = 1;
     t->b42 = 1;
     t->x30 = D_00693D64;
-    t->b36 = 3;
+    t->group = 3;
     t->b37 = 0;
     t->x3A = 9;
     TkMenuMainRegistWindow(t);
@@ -449,7 +449,7 @@ void func_00232448(void) {
 
 void func_00232468(void) {
     if (D_00693D58) {
-        D_00693D58->b41 = 1;
+        D_00693D58->closeRequested = 1;
         D_00693D58 = 0;
     }
 }
@@ -459,7 +459,7 @@ void func_00232488(Task *o) {
     TkMn2DrawSelItemsHelp(o);
 }
 
-int func_002324B0(int a, int idx)
+int func_002324B0(Task *window, int idx, int action)
 {
     SysEntry *e = SYS_TBL;
 
@@ -574,7 +574,7 @@ void func_00232728(Task *t)
     func_00225B00();
 }
 
-int func_00232930(void) { return 1; }
+int func_00232930(Task *window) { return 1; }
 
 void func_00232938(Task *o) { o->state = 0; }
 
@@ -584,19 +584,19 @@ void func_00232940(int a)
 
     func_00231780(a);
     t->ext[0] = a;
-    t->b3E = 3;
+    t->layer = 3;
     t->x48 = 0;
     t->x32 = 0;
     t->x34 = 0;
-    t->cb = func_00232938;
-    t->x0C = func_00232488;
-    t->x10 = (s32)func_00232728;
-    t->x14 = (s32)func_00232930;
-    t->x1C = (s32)func_002324B0;
-    t->b3F = 2;
+    t->onRegister = func_00232938;
+    t->update = func_00232488;
+    t->draw = func_00232728;
+    t->canClose = func_00232930;
+    t->control.check = func_002324B0;
+    t->owner = 2;
     t->b42 = 1;
     t->x30 = func_002249A8();
-    t->b36 = 3;
+    t->group = 3;
     t->b37 = 0;
     t->x3A = 9;
     TkMenuMainRegistWindow(t);
@@ -612,14 +612,14 @@ void func_00232A18(void) {
 
 void func_00232A38(void) {
     if (D_00693D5C) {
-        D_00693D5C->b41 = 1;
+        D_00693D5C->closeRequested = 1;
         D_00693D5C = 0;
     }
 }
 
 void TkMenuCtrlKaizou(Task *o)
 {
-    s32 *state = &o->x1C;
+    s32 *state = &o->control.step;
 
     func_00220318();
     TOMenuGetControlPadRep();
@@ -655,7 +655,7 @@ void func_00232B58(Task *o)
     s32 idx;
     int i;
 
-    o->x1C = 0;
+    o->control.step = 0;
     D_00693D60 = MsGetSaveWeaponList(-1, -1, 0, &count);
     for (i = count - 1; i > 0; i--) {
         if (MsGetSaveWeapon(D_00693D60[i], &idx)->b2 != 0) {

@@ -1,6 +1,5 @@
 /* tu_258 0x232c88-0x234910: low; ~Tk (config/tu_map.tsv) */
 #define func_00225E70 _hdr_func_00225E70
-#define func_002341E8 _hdr_func_002341E8
 #define func_002346D8 _hdr_func_002346D8
 #include "common.h"
 #include "ffx/r5.h"
@@ -10,7 +9,6 @@
 #include "ffx/u4.h"
 #include "ffx/v5.h"
 #undef func_00225E70
-#undef func_002341E8
 #undef func_002346D8
 
 extern U4Id4 D_00325BA8;
@@ -138,13 +136,13 @@ void func_00233110(int i)
     }
 }
 
-void func_00233198(void) {
+void func_00233198(Task *window) {
 }
 
-void func_002331A0(void) {
+void func_002331A0(Task *window) {
 }
 
-void func_002331A8(void)
+void func_002331A8(Task *window)
 {
     func_002492F0();
     func_002492F0();
@@ -163,17 +161,17 @@ void func_002331A8(void)
     func_00225B00();
 }
 
-int func_00233278(void) { return 1; }
+int func_00233278(Task *window) { return 1; }
 
 Task *func_00233280(int a)
 {
     Task *t = func_00243400();
 
-    t->cb = func_00233198;
-    t->x0C = func_002331A0;
-    t->x10 = (s32)func_002331A8;
-    t->x14 = (s32)func_00233278;
-    t->b3E = 3;
+    t->onRegister = func_00233198;
+    t->update = func_002331A0;
+    t->draw = func_002331A8;
+    t->canClose = func_00233278;
+    t->layer = 3;
     t->ext[0] = a;
     TkMenuMainRegistWindow(t);
     D_003258CC = a;
@@ -183,13 +181,13 @@ Task *func_00233280(int a)
     return t;
 }
 
-void func_00233318(void) {
+void func_00233318(Task *window) {
 }
 
-void func_00233320(void) {
+void func_00233320(Task *window) {
 }
 
-void func_00233328(int a, int x, int y) {
+void func_00233328(Task *a, int x, int y) {
     if (D_00693E38 == 1) {
         x += D_00693F18.x;
         y += D_00693F18.y;
@@ -202,7 +200,7 @@ extern s32 D_00693E28;
 extern s32 D_00693E2C;
 extern s32 D_00693E3C;
 
-void func_00233398(int a)
+void func_00233398(Task *a)
 {
     DrawArgs box;
     int x;
@@ -253,9 +251,9 @@ void func_00233398(int a)
     func_00225B00();
 }
 
-int func_00233518(void) { return 1; }
+int func_00233518(Task *window) { return 1; }
 
-int func_00233520(int a0, int a1)
+int func_00233520(Task *window, int a1, int action)
 {
     if (a1 == 4) {
         return D_00693E48[0].on != 0;
@@ -271,17 +269,17 @@ int func_00233520(int a0, int a1)
 Task *func_00233560(void) {
     Task *t = func_00243400();
 
-    t->cb = func_00233318;
-    t->x0C = func_00233320;
-    t->x10 = (s32)func_00233398;
-    t->x14 = (s32)func_00233518;
-    t->x1C = (s32)func_00233520;
-    t->b3E = 3;
+    t->onRegister = func_00233318;
+    t->update = func_00233320;
+    t->draw = func_00233398;
+    t->canClose = func_00233518;
+    t->control.check = func_00233520;
+    t->layer = 3;
     TkMenuMainRegistWindow(t);
     return t;
 }
 
-void func_002335D8(void) {
+void func_002335D8(Task *window) {
 }
 
 /* zero-terminated id lists (three u16 per entry) */
@@ -627,7 +625,7 @@ void func_002338D0(Task *t)
         int m2 = TOMenuGetNameMes(0x200A);
 
         func_00236940(m0, m1, m2);
-        TOMenuGetYesNoWindow()->b3E = 5;
+        TOMenuGetYesNoWindow()->layer = 5;
         *state = 8;
         break;
     }
@@ -669,9 +667,9 @@ void func_002338D0(Task *t)
     case 10:
         if ((TkMenuMainGetMenuActiveMask() & 8) != 0 || TkMn2GetMainFrameRatio() >= 0x80) {
             if (t->ext[2] != 0) {
-                ((Task *)t->ext[2])->b41 = 1;
+                ((Task *)t->ext[2])->closeRequested = 1;
             }
-            ((Task *)t->ext[3])->b41 = 1;
+            ((Task *)t->ext[3])->closeRequested = 1;
             t->x30 = 1;
             *state = 11;
         }
@@ -691,7 +689,7 @@ extern s16 D_00693EF8[];
 extern s16 D_00693F00[];
 extern s16 D_00693F08[];
 
-void func_00234100(int unused, int a1, int a2)
+void func_00234100(Task *unused, int a1, int a2)
 {
     int idx = D_00693E30;
     int col = idx % 15;
@@ -719,7 +717,7 @@ void func_00234100(int unused, int a1, int a2)
     }
 }
 
-void func_002341E8(int unused)
+void func_002341E8(Task *unused)
 {
     FlagRec box;
     u16 *info;
@@ -758,7 +756,7 @@ void func_002341E8(int unused)
     }
 }
 
-void func_00234428(int unused)
+void func_00234428(Task *unused)
 {
     u8 ch[4];
     u16 *tbl;
@@ -823,7 +821,7 @@ void func_00234428(int unused)
     }
 }
 
-void func_00234628(int a)
+void func_00234628(Task *a)
 {
     DrawArgs box;
 
@@ -839,7 +837,7 @@ void func_00234628(int a)
     func_00225B00();
 }
 
-int func_002346D0(void) { return 1; }
+int func_002346D0(Task *window) { return 1; }
 
 extern char D_00572210[];
 int TkMn2GetMenuMode(void);
@@ -866,11 +864,11 @@ Task *func_002346D8(int a0, int a1)
     t = func_00243400();
     t->ext[0] = a0;
     t->ext[1] = a1;
-    t->cb = func_002335D8;
-    t->x0C = func_002338D0;
-    t->x10 = (s32)func_00234628;
-    t->x14 = (s32)func_002346D0;
-    t->b3E = 4;
+    t->onRegister = func_002335D8;
+    t->update = func_002338D0;
+    t->draw = func_00234628;
+    t->canClose = func_002346D0;
+    t->layer = 4;
     TkMenuMainRegistWindow(t);
     D_00693E20 = a1;
     if (func_0020B850() == 0 && func_001BD360() == 0 && D_00693E20 >= 0) {

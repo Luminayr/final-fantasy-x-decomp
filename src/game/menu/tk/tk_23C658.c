@@ -73,8 +73,8 @@ void TkMenuCtrlTuto(Task *o)
     for (i = -i; i <= 0; i++) {
         TkGetControlerTrigHist(0, 0, i);
     }
-    st = &o->x1C;
-    switch (o->x1C) {
+    st = &o->control.step;
+    switch (o->control.step) {
     case 0:
         TkMenuSetDummyControlerFlag(1);
         *st = 1;
@@ -154,7 +154,7 @@ void TkMenuCtrlTuto(Task *o)
 void func_0023CB90(void) {
 }
 
-void func_0023CB98(Task *o) { o->x1C = 0; }
+void func_0023CB98(Task *o) { o->control.step = 0; }
 
 void func_0023CBA0(int a, int b) {
     D_00323954 = 1;

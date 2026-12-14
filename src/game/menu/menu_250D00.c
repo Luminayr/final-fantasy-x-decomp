@@ -12,12 +12,12 @@ extern void (*D_0030E074)(void);
 
 void TkMenuCtrlHelp(Task *o)
 {
-    s32 *state = &o->x1C;
+    s32 *state = &o->control.step;
 
     func_00220318();
     TOMenuGetControlPadRep();
     TOMenuGetControlPadTrg();
-    switch (o->x1C) {
+    switch (o->control.step) {
     case 0:
         *state = 1;
     case 1:
@@ -62,7 +62,7 @@ void func_00250E78(void)
 void func_00250EA8(Task *t, int v) {
     D_0069BEF8 = v & 0xFFFF;
     D_0069BEF4 = v & 0xFFF;
-    t->x1C = 0;
+    t->control.step = 0;
 }
 
 void func_00250EC8(void)

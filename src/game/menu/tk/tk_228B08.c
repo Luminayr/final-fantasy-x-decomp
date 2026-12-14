@@ -152,7 +152,7 @@ extern void TkMenuMainSleepMenu(int);
 
 void TkMenuCtrlStatus(Task *t)
 {
-    s32 *st = &t->x1C;
+    s32 *st = &t->control.step;
     int pad = func_00220318();
     int rep = TOMenuGetControlPadRep();
     int trg = TOMenuGetControlPadTrg();
@@ -778,7 +778,7 @@ void func_0022AC08(Task *o, int a1)
     D_003258D0 = TkMenuGetCurrentPlayerPos();
     D_003258D4 = TkMenuGetCurrentPlayerPos();
     o->x20 = a1;
-    o->x1C = 0;
+    o->control.step = 0;
     {
         Task *task = func_0022ADB0();
         D_00693878 = task;
@@ -819,17 +819,17 @@ void func_0022ACF8(Task *t)
     func_00225B00();
 }
 
-int func_0022ADA8(void) { return 1; }
+int func_0022ADA8(Task *window) { return 1; }
 
 Task * func_0022ADB0(void)
 {
     Task *t = func_00243400();
 
-    t->x0C = func_0022ACF0;
-    t->x10 = (s32)func_0022ACF8;
-    t->x14 = (s32)func_0022ADA8;
-    t->b3E = 0x2;
-    t->b36 = 0x3;
+    t->update = func_0022ACF0;
+    t->draw = func_0022ACF8;
+    t->canClose = func_0022ADA8;
+    t->layer = 0x2;
+    t->group = 0x3;
     t->x54 = 0x155;
     TkMenuMainRegistWindow(t);
     return t;
@@ -1118,7 +1118,7 @@ void func_0022B598(Task *t)
     graphicUiRemapY2();
 }
 
-void func_0022B878(void) {
+void func_0022B878(Task *window) {
 }
 
 int func_0022B880(Task *o) { return o->x52 == 0; }
@@ -1128,7 +1128,7 @@ Task *TkMenuOpenStatusPageWindow(int a, int idx, int c, int d)
     Task *t;
     int k;
     int prio;
-    void (*cb)();
+    MenuWindowCallback cb;
 
     k = 0;
     switch (idx) {
@@ -1150,19 +1150,18 @@ Task *TkMenuOpenStatusPageWindow(int a, int idx, int c, int d)
     }
     t = func_00243400();
     D_00693860[idx] = t;
-    /* DEBT(CAST): callbacks are stored as s32 in the task record */
-    cb = (void (*)())func_0022B878;
+    cb = func_0022B878;
     t->ext[0] = c;
     t->ext[1] = d;
     prio = idx + 3;
     t->ext[2] = idx;
     t->ext[3] = a;
     t->ext[4] = k;
-    t->cb = cb;
-    t->x0C = func_0022AE20;
-    t->x10 = (s32)func_0022B598;
-    t->x14 = (s32)func_0022B880;
-    t->b3E = prio;
+    t->onRegister = cb;
+    t->update = func_0022AE20;
+    t->draw = func_0022B598;
+    t->canClose = func_0022B880;
+    t->layer = prio;
     t->x54 = 0xAA;
     TkMenuMainRegistWindow(t);
     return t;
@@ -1173,7 +1172,7 @@ void TkMenuCloseStatusPageWindow(int i)
     Task *t;
 
     if (D_00693860[i] != 0) {
-        D_00693860[i]->b41 = 1;
+        D_00693860[i]->closeRequested = 1;
         t = D_00693860[i];
         D_00693860[i] = 0;
         t->x54 = -0xAA;

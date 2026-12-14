@@ -9,13 +9,13 @@
 
 void TkMenuCtrlWorldMap(Task *o)
 {
-    s32 *state = &o->x1C;
+    s32 *state = &o->control.step;
     u16 trig;
 
     func_00220318();
     TOMenuGetControlPadRep();
     trig = TOMenuGetControlPadTrg();
-    switch (o->x1C) {
+    switch (o->control.step) {
     case 0:
         *state = 1;
         break;
@@ -75,7 +75,7 @@ void func_002245E0(void) {
 void func_002245E8(void) {
 }
 
-void func_002245F0(Task *o) { o->x1C = 0; }
+void func_002245F0(Task *o) { o->control.step = 0; }
 
 void func_002245F8(void) {
 }
@@ -88,13 +88,16 @@ Task * func_00224608(void)
     Task *t = func_00243400();
 
     D_00693360 = t;
-    t->x14 = 0;
-    t->x1C = 0;
+    t->canClose = 0;
+    {
+        s32 *step = &t->control.step;
+        *step = 0;
+    }
     t->ext[3] = 0;
-    t->cb = func_002246B8;
-    t->x0C = func_002246C0;
-    t->x10 = (s32)TOMenuDrawWorldMapWindow;
-    t->b3E = 0x7;
+    t->onRegister = func_002246B8;
+    t->update = func_002246C0;
+    t->draw = TOMenuDrawWorldMapWindow;
+    t->layer = 0x7;
     t->ext[0] = 0x80;
     t->ext[1] = 0x80;
     t->ext[2] = 0x80;
@@ -106,12 +109,12 @@ Task * func_00224608(void)
 void func_00224698(void)
 {
     if (D_00693360 != 0) {
-        D_00693360->b41 = 1;
+        D_00693360->closeRequested = 1;
         D_00693360 = 0;
     }
 }
 
-void func_002246B8(void) {
+void func_002246B8(Task *window) {
 }
 
 void func_002246C0(Task *o) {

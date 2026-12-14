@@ -2850,17 +2850,33 @@ typedef struct FrameCounter {
 /* Area 0x2237B0-0x24CC70: UI/menu state-handler callbacks (Task/FlagRec objects), pad-flag toggles,
    party-slot accessors (PartySlot) and GS packet helpers. No source-file name string found. */
 
+/* Vertical bounds used by the animated menu scissor. */
+typedef struct MenuClipBounds {
+    u8 pad00[0x14];
+    s32 y;
+    u8 pad18[4];
+    s32 height;
+} MenuClipBounds;
+
+struct Task;
+typedef int (*MenuSelectionCheck)(struct Task *window, int index, int action);
+typedef void (*MenuWindowCallback)(struct Task *window);
+typedef int (*MenuWindowCloseCheck)(struct Task *window);
+
 /* Event/task (UI element) record handled by the 0x22xxxx-0x24xxxx state-handler callbacks.
    DEBT(TYPE): only the members touched so far are known; names are offsets until meaning is clear. */
 typedef struct Task {
     /* 0x00 */ s32 x00;
     /* 0x04 */ s32 x04;
-    /* 0x08 */ void (*cb)();
-    /* 0x0C */ void (*x0C)(); /* per-frame callback, called with the Task */
-    /* 0x10 */ s32 x10;
-    /* 0x14 */ s32 x14;
-    /* 0x18 */ s32 x18;
-    /* 0x1C */ s32 x1C;
+    /* 0x08 */ MenuWindowCallback onRegister;
+    /* 0x0C */ MenuWindowCallback update;
+    /* 0x10 */ MenuWindowCallback draw;
+    /* 0x14 */ MenuWindowCloseCheck canClose;
+    /* 0x18 */ MenuWindowCallback close;
+    /* 0x1C */ union {
+        s32 step; /* controller state for a full menu */
+        MenuSelectionCheck check; /* selection filter for a list window */
+    } control;
     /* 0x20 */ s32 x20;
     /* 0x24 */ s32 x24;
     /* 0x28 */ s32 state;
@@ -2869,15 +2885,15 @@ typedef struct Task {
     /* 0x30 */ s16 x30;
     /* 0x32 */ s16 x32;
     /* 0x34 */ s16 x34;
-    /* 0x36 */ u8 b36;
+    /* 0x36 */ u8 group;
     /* 0x37 */ u8 b37;
     /* 0x38 */ s16 x38;
     /* 0x3A */ s16 x3A;
     /* 0x3C */ u8 pad3C[2];
-    /* 0x3E */ u8 b3E;
-    /* 0x3F */ u8 b3F;
-    /* 0x40 */ u8 b40;
-    /* 0x41 */ u8 b41;
+    /* 0x3E */ u8 layer;
+    /* 0x3F */ u8 owner;
+    /* 0x40 */ u8 active;
+    /* 0x41 */ u8 closeRequested;
     /* 0x42 */ u8 b42;
     /* 0x43 */ u8 b43;
     /* 0x44 */ u8 b44;

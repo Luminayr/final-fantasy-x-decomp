@@ -353,7 +353,7 @@ void TkMenuCtrlConfig(Task *t)
         D_00325F1C = 1;
     }
     {
-        s32 *step = &t->x1C;
+        s32 *step = &t->control.step;
         switch (*step) {
         case 0:
             *step = 1;
@@ -552,7 +552,7 @@ void func_00235B48(Task *task) {
     int i = 0;
 
     D_00693F60 = func_001BD360();
-    task->x1C = 0;
+    task->control.step = 0;
     D_00693F68 = 0;
     for (; i < D_00693F6C; i++) {
         FlagRec *record = D_00693F70[i];

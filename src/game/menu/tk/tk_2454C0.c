@@ -1,7 +1,6 @@
 /* tu_270 0x2454c0-0x249328: low; ~Tk (config/tu_map.tsv) */
 #define func_002455C0 _hdr_func_002455C0
 #define func_00245978 _hdr_func_00245978
-#define func_002471B8 _hdr_func_002471B8
 #define func_00247F70 _hdr_func_00247F70
 #define func_00248168 _hdr_func_00248168
 #define func_00248350 _hdr_func_00248350
@@ -14,14 +13,12 @@
 #include "ffx/menu_draw.h"
 #undef func_002455C0
 #undef func_00245978
-#undef func_002471B8
 #undef func_00247F70
 #undef func_00248168
 #undef func_00248350
 
 u64 func_001F6EA0(void);
 void func_00245978(int x, int y, int w, int h);
-void func_002471B8(Task *o, int mode, int v);
 GsAdPacket *func_00247F70(GsAdPacket *q, int unused, int x, int y, int id, int offx, int offy, int alpha);
 GsAdPacket *func_00248168(GsAdPacket *q, int unused, int x, int y, int id, int offx, int offy, int alpha);
 GsAdPacket *func_00248350(GsAdPacket *q, int unused, int x, int y, int id, int offx, int offy, int alpha);
@@ -943,19 +940,19 @@ void func_00247138(int a, int b) {
     tag->wC = 0x50000000 | (n - 1);
 }
 
-void func_002471B8(Task *o, int mode, int v)
+void func_002471B8(MenuClipBounds *o, int mode, int v)
 {
     int y, h, d, t1, t2;
 
     switch (mode) {
     case 1:
-        y = o->x1C;
+        y = o->height;
         h = (y * (v < 0 ? -v : v)) / 4096;
         if (v >= 0) {
             t1 = y - h + 3;
-            y = o->x14 + t1;
+            y = o->y + t1;
         } else {
-            y = o->x14;
+            y = o->y;
         }
         h = h - 6;
         if (h < 0) {
@@ -963,13 +960,13 @@ void func_002471B8(Task *o, int mode, int v)
         }
         break;
     case 2:
-        h = o->x1C;
+        h = o->height;
         d = (h * (v < 0 ? -v : v)) / 4096;
         if (v >= 0) {
-            y = o->x14 + 3;
+            y = o->y + 3;
         } else {
             t2 = d + 3;
-            y = o->x14 + t2;
+            y = o->y + t2;
         }
         h = h - d - 6;
         if (h < 0) {
@@ -978,22 +975,22 @@ void func_002471B8(Task *o, int mode, int v)
         break;
     case 0:
     default:
-        y = o->x14 + 3;
-        h = o->x1C - 6;
+        y = o->y + 3;
+        h = o->height - 6;
         break;
     }
     func_00245978(0, y, 0x1FF, h);
 }
 
-void func_002472A8(Task *o) {
-    int b = o->x14;
-    int a = o->x1C;
+void func_002472A8(MenuClipBounds *o, int mode, int v) {
+    int b = o->y;
+    int a = o->height;
 
-    o->x1C = a - 10;
-    o->x14 = b + 10;
-    ((void (*)(Task *))func_002471B8)(o); /* DEBT(CAST): passes mode/v through untouched registers */
-    o->x14 = b;
-    o->x1C = a;
+    o->height = a - 10;
+    o->y = b + 10;
+    func_002471B8(o, mode, v);
+    o->y = b;
+    o->height = a;
 }
 
 void func_00247300(int a, int b) {

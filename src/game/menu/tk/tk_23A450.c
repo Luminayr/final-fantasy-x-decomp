@@ -75,7 +75,7 @@ void func_0023A8C8(void)
     maxs[0] = TkMenuMainHelp(0x16);
     maxs[1] = TkMenuMainHelp(0x17);
     maxs[2] = TkMenuMainHelp(0x18);
-    FUNC_00237630(0, vals, maxs, 3, 2, D_0032628C);
+    ((int (*)(MenuSelectionCheck, int *, int *, int, int, int))func_00237630)(0, vals, maxs, 3, 2, D_0032628C); /* DEBT(CAST): preserve the result register across the two window resets. */
     D_00694124 = 0;
     D_00694128 = 0;
 }
@@ -229,19 +229,19 @@ void func_0023ACD0(Task *t) {
     func_00225B00();
 }
 
-int func_0023AD38(void) { return 1; }
+int func_0023AD38(Task *window) { return 1; }
 
 Task *func_0023AD40(Task *src)
 {
     Task *t = func_00243400();
     u16 *tbl = func_00228220(D_00694110, D_0069411C);
 
-    t->b3E = 4;
-    t->b36 = 3;
+    t->layer = 4;
+    t->group = 3;
     t->ext[0] = (s32)src; /* DEBT(CAST): ext slots are typed s32 */
-    t->x0C = func_0023AA90;
-    t->x10 = (s32)func_0023ACD0;
-    t->x14 = (s32)func_0023AD38;
+    t->update = func_0023AA90;
+    t->draw = func_0023ACD0;
+    t->canClose = func_0023AD38;
     tbl += src->x48;
     t->ext[1] = tbl[1];
     t->ext[2] = func_0023A960(t->ext[1]);
@@ -257,10 +257,10 @@ void func_0023AE10(void) {
     Task *t;
 
     if (D_0069412C) {
-        D_0069412C->b41 = 1;
+        D_0069412C->closeRequested = 1;
         t = D_0069412C;
         D_0069412C = 0;
-        t->x10 = 0;
+        t->draw = 0;
     }
 }
 
@@ -371,7 +371,7 @@ void func_0023B040(Task *t) {
     func_00225B00();
 }
 
-int func_0023B0B0(void) { return 1; }
+int func_0023B0B0(Task *window) { return 1; }
 
 Task *func_0023B0B8(Task *src)
 {
@@ -382,12 +382,12 @@ Task *func_0023B0B8(Task *src)
     t = func_00243400();
 
     func_00228220(D_00694110, D_0069411C);
-    t->b3E = 4;
-    t->b36 = 3;
+    t->layer = 4;
+    t->group = 3;
     t->ext[0] = (s32)src; /* DEBT(CAST): ext slots are typed s32 */
-    t->x0C = func_0023AE38;
-    t->x10 = (s32)func_0023B040;
-    t->x14 = (s32)func_0023B0B0;
+    t->update = func_0023AE38;
+    t->draw = func_0023B040;
+    t->canClose = func_0023B0B0;
     t->ext[1] = e->h0;
     t->ext[2] = func_0023A9C0(e->h0);
     t->ext[3] = func_001BFE30(e->h0);
@@ -402,10 +402,10 @@ void func_0023B198(void) {
     Task *t;
 
     if (D_00694130) {
-        D_00694130->b41 = 1;
+        D_00694130->closeRequested = 1;
         t = D_00694130;
         D_00694130 = 0;
-        t->x10 = 0;
+        t->draw = 0;
     }
 }
 
@@ -531,20 +531,20 @@ void func_0023B4C8(Task *t)
     func_00225B00();
 }
 
-int func_0023B700(void) { return 1; }
+int func_0023B700(Task *window) { return 1; }
 
 Task *func_0023B708(void) {
     Task *temp_2;
 
     temp_2 = func_00243400();
-    temp_2->b36 = temp_2->b3E = 3;
+    temp_2->group = temp_2->layer = 3;
     temp_2->b42 = 1;
     temp_2->x48 = 0;
     temp_2->x32 = 0;
     temp_2->x34 = 0;
-    temp_2->x0C = func_0023B1C0;
-    temp_2->x10 = (s32) func_0023B4C8;
-    temp_2->x14 = (s32) func_0023B700;
+    temp_2->update = func_0023B1C0;
+    temp_2->draw = func_0023B4C8;
+    temp_2->canClose = func_0023B700;
     temp_2->x30 = (s16) D_00694114;
     temp_2->b45 = -1;
     temp_2->b37 = 0;
@@ -560,11 +560,11 @@ void func_0023B7B8(void)
     Task *t;
 
     if (D_00694124) {
-        D_00694124->b41 = 1;
+        D_00694124->closeRequested = 1;
         t = D_00694124;
-        t->b3E = 2;
+        t->layer = 2;
         D_00694124 = 0;
-        t->x10 = 0;
+        t->draw = 0;
     }
     func_00227490(D_00572A70);
 }
@@ -575,7 +575,7 @@ void func_0023B7F0(void) {
     }
 }
 
-void func_0023B810(void *a)
+void func_0023B810(Task *a)
 {
     if (D_00326030->b45 > 0) {
         func_0022FCE0(a);
@@ -663,9 +663,9 @@ void func_0023BAA0(Task *t)
     func_00225B00();
 }
 
-int func_0023BC28(void) { return 1; }
+int func_0023BC28(Task *window) { return 1; }
 
-int func_0023BC30(int a, int idx)
+int func_0023BC30(Task *window, int idx, int action)
 {
     SysEntry *e = SYS_TBL;
 
@@ -680,12 +680,12 @@ Task *func_0023BC48(void)
     t->x48 = 0;
     t->x32 = 0;
     t->x34 = 0;
-    t->x0C = func_0023B810;
-    t->x10 = (s32)func_0023BAA0;
-    t->x14 = (s32)func_0023BC28;
-    t->x1C = (s32)func_0023BC30;
-    t->b3E = 3;
-    t->b36 = 3;
+    t->update = func_0023B810;
+    t->draw = func_0023BAA0;
+    t->canClose = func_0023BC28;
+    t->control.check = func_0023BC30;
+    t->layer = 3;
+    t->group = 3;
     t->b42 = 1;
     t->x30 = func_00224998();
     t->b45 = 0;
@@ -701,11 +701,11 @@ void func_0023BD00(void) {
     Task *t;
 
     if (D_00694128) {
-        D_00694128->b41 = 1;
+        D_00694128->closeRequested = 1;
         t = D_00694128;
-        t->b3E = 2;
+        t->layer = 2;
         D_00694128 = 0;
-        t->x10 = 0;
+        t->draw = 0;
         func_00227490(D_00572A78);
     }
 }
@@ -716,10 +716,10 @@ void func_0023BD40(void) {
     }
 }
 
-void func_0023BD60(void) {
+void func_0023BD60(Task *window) {
 }
 
-void func_0023BD68(void)
+void func_0023BD68(Task *window)
 {
     int n = MsGetGIL();
 
@@ -731,17 +731,17 @@ void func_0023BD68(void)
     func_00225B00();
 }
 
-int func_0023BDC8(void) { return 1; }
+int func_0023BDC8(Task *window) { return 1; }
 
 Task * func_0023BDD0(void)
 {
     Task *t = func_00243400();
 
-    t->x0C = func_0023BD60;
-    t->x10 = (s32)func_0023BD68;
-    t->x14 = (s32)func_0023BDC8;
-    t->b3E = 0x2;
-    t->b36 = 0x3;
+    t->update = func_0023BD60;
+    t->draw = func_0023BD68;
+    t->canClose = func_0023BDC8;
+    t->layer = 0x2;
+    t->group = 0x3;
     D_00694120 = t;
     TkMenuMainRegistWindow(t);
     return t;
@@ -751,10 +751,10 @@ void func_0023BE40(void) {
     Task *t;
 
     if (D_00694120) {
-        D_00694120->b41 = 1;
+        D_00694120->closeRequested = 1;
         t = D_00694120;
         D_00694120 = 0;
-        t->x10 = 0;
+        t->draw = 0;
     }
 }
 
@@ -765,13 +765,13 @@ extern u8 *_wshop_D_0069411C __asm__("D_0069411C");
 
 void TkMenuCtrlWShop(Task *o)
 {
-    s32 *state = &o->x1C;
+    s32 *state = &o->control.step;
     int st;
 
     func_00220318();
     TOMenuGetControlPadRep();
     TOMenuGetControlPadTrg();
-    st = o->x1C;
+    st = o->control.step;
 
 again:
     switch (st) {
@@ -893,7 +893,7 @@ again:
             msg = TkMenuMainMes(0x1A);
         }
         func_00236940(msg, 0, 0);
-        TOMenuGetYesNoWindow()->b3E = 4;
+        TOMenuGetYesNoWindow()->layer = 4;
         *state = 0xE;
         break;
     }

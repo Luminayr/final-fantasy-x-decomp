@@ -29,7 +29,7 @@ void func_00237888(void)
     maxs[2] = TkMenuMainHelp(0x18);
     D_00693FD0 = 0;
     D_00693FD4 = 0;
-    FUNC_00237630(0, vals, maxs, 3, 2, D_0032628C);
+    func_00237630(0, vals, maxs, 3, 2, D_0032628C);
     func_002397D8();
 }
 
@@ -411,20 +411,20 @@ void func_00238718(Task *t)
     func_00225B00();
 }
 
-int func_00238898(void) { return 1; }
+int func_00238898(Task *window) { return 1; }
 
 Task *func_002388A0(void)
 {
     Task *t = func_00243400();
 
-    t->b3E = 3;
+    t->layer = 3;
     t->b42 = 1;
     t->x48 = 0;
     t->x32 = 0;
     t->x34 = 0;
-    t->x0C = func_00238440;
-    t->x10 = (s32)func_00238718;
-    t->x14 = (s32)func_00238898;
+    t->update = func_00238440;
+    t->draw = func_00238718;
+    t->canClose = func_00238898;
     t->x30 = D_00693FF0;
     t->b37 = 0;
     t->b45 = -1;
@@ -439,10 +439,10 @@ void func_00238940(void) {
     Task *t;
 
     if (D_00693FD0) {
-        D_00693FD0->b41 = 1;
+        D_00693FD0->closeRequested = 1;
         t = D_00693FD0;
         D_00693FD0 = 0;
-        t->x10 = 0;
+        t->draw = 0;
     }
 }
 
@@ -540,9 +540,9 @@ void func_00238C48(Task *t)
     func_00225B00();
 }
 
-int func_00238DC8(void) { return 1; }
+int func_00238DC8(Task *window) { return 1; }
 
-int func_00238DD0(int a, int idx)
+int func_00238DD0(Task *window, int idx, int action)
 {
     SysEntry *e = SYS_TBL;
 
@@ -560,11 +560,11 @@ void func_00238DF0(void)
     one = 1;
     t->x32 = 0;
     t->x34 = 0;
-    t->x0C = func_00238968;
-    t->x10 = (s32)func_00238C48;
-    t->x14 = (s32)func_00238DC8;
-    t->x1C = (s32)func_00238DD0;
-    t->b3E = three;
+    t->update = func_00238968;
+    t->draw = func_00238C48;
+    t->canClose = func_00238DC8;
+    t->control.check = func_00238DD0;
+    t->layer = three;
     t->b42 = one;
     t->x30 = func_002249A8();
     t->b37 = 0;
@@ -580,10 +580,10 @@ void func_00238E98(void) {
     Task *t;
 
     if (D_00693FD4) {
-        D_00693FD4->b41 = 1;
+        D_00693FD4->closeRequested = 1;
         t = D_00693FD4;
         D_00693FD4 = 0;
-        t->x10 = 0;
+        t->draw = 0;
     }
 }
 
@@ -620,7 +620,7 @@ again:
             func_00236940(a, b, TkMenuMainMes(0x1D));
             t = TOMenuGetYesNoWindow();
             t->b37 = 0;
-            t->b3E = 5;
+            t->layer = 5;
             r = func_00236228(t);
             r = -r / 2 - 0xD4;
             t->ext[2] = r + D_003260C2;
@@ -671,18 +671,18 @@ void func_00239070(Task *t) {
     func_00225B00();
 }
 
-int func_002390D0(void) { return 1; }
+int func_002390D0(Task *window) { return 1; }
 
 Task *func_002390D8(Task *src)
 {
     Task *t = func_00243400();
     u16 *tbl = func_00228220(D_00694080, D_0069408C);
 
-    t->x0C = func_00238EC0;
-    t->x10 = (s32)func_00239070;
-    t->b3E = 4;
+    t->update = func_00238EC0;
+    t->draw = func_00239070;
+    t->layer = 4;
     t->ext[0] = (s32)src; /* DEBT(CAST): ext slots are typed s32 */
-    t->x14 = (s32)func_002390D0;
+    t->canClose = func_002390D0;
     tbl += src->x48;
     t->ext[1] = (s32)func_00237E00(tbl[1]);
     t->ext[2] = func_002381F0(t->ext[1]);
@@ -698,10 +698,10 @@ void func_002391A0(void) {
     Task *t;
 
     if (D_00693FD8) {
-        D_00693FD8->b41 = 1;
+        D_00693FD8->closeRequested = 1;
         t = D_00693FD8;
         D_00693FD8 = 0;
-        t->x10 = 0;
+        t->draw = 0;
     }
 }
 
@@ -737,7 +737,7 @@ void func_002391C8(Task *o)
             func_00236940(a, b, TkMenuMainMes(0x1D));
             t = TOMenuGetYesNoWindow();
             t->b37 = 0;
-            t->b3E = 5;
+            t->layer = 5;
             r = func_00236228(t);
             r = -r / 2 - 0xD4;
             t->ext[2] = r + D_003260C2;
@@ -785,7 +785,7 @@ void func_00239370(Task *t) {
     func_00225B00();
 }
 
-int func_002393D0(void) { return 1; }
+int func_002393D0(Task *window) { return 1; }
 
 Task *func_002393D8(Task *src)
 {
@@ -796,10 +796,10 @@ Task *func_002393D8(Task *src)
     func_00228220(D_00694080, D_0069408C);
     id = SYS_TBL[src->x48].h0;
     t->ext[0] = (s32)src; /* DEBT(CAST): ext slots are typed s32 */
-    t->x0C = func_002391C8;
-    t->x10 = (s32)func_00239370;
-    t->x14 = (s32)func_002393D0;
-    t->b3E = 4;
+    t->update = func_002391C8;
+    t->draw = func_00239370;
+    t->canClose = func_002393D0;
+    t->layer = 4;
     t->ext[1] = (s32)MsGetSaveWeapon(id, &pos);
     t->ext[2] = func_002382D0(t->ext[1]);
     t->ext[3] = 1;
@@ -815,10 +815,10 @@ void func_002394C0(void) {
     Task *t;
 
     if (D_00693FDC) {
-        D_00693FDC->b41 = 1;
+        D_00693FDC->closeRequested = 1;
         t = D_00693FDC;
         D_00693FDC = 0;
-        t->x10 = 0;
+        t->draw = 0;
     }
 }
 
@@ -897,10 +897,10 @@ void func_00239638(void)
     }
 }
 
-void func_002396F0(void) {
+void func_002396F0(Task *window) {
 }
 
-void func_002396F8(void)
+void func_002396F8(Task *window)
 {
     int n = MsGetGIL();
 
@@ -918,26 +918,26 @@ void func_002396F8(void)
     func_00225B00();
 }
 
-int func_002397A8(void) { return 1; }
+int func_002397A8(Task *window) { return 1; }
 
 void func_002397B0(void) {
     Task *t;
 
     if (D_00693FE0) {
-        D_00693FE0->b41 = 1;
+        D_00693FE0->closeRequested = 1;
         t = D_00693FE0;
         D_00693FE0 = 0;
-        t->x10 = 0;
+        t->draw = 0;
     }
 }
 
 Task *func_002397D8(void) {
     Task *t = func_00243400();
 
-    t->b3E = 1;
-    t->x0C = func_002396F0;
-    t->x10 = (s32)func_002396F8;
-    t->x14 = (s32)func_002397A8;
+    t->layer = 1;
+    t->update = func_002396F0;
+    t->draw = func_002396F8;
+    t->canClose = func_002397A8;
     D_00693FE0 = t;
     TkMenuMainRegistWindow(t);
     return t;
@@ -1096,7 +1096,7 @@ again:
                 msg = TkMenuMainMes(0x19);
             }
             func_00236940(msg, 0, 0);
-            TOMenuGetYesNoWindow()->b3E = 4;
+            TOMenuGetYesNoWindow()->layer = 4;
             *st_p = 0x10;
             return;
         }
@@ -1155,7 +1155,7 @@ again:
             func_00236940(msg, m1, m2);
             {
                 Task *yn = TOMenuGetYesNoWindow();
-                yn->b3E = 5;
+                yn->layer = 5;
                 yn->b37 = 0;
             }
             *st_p = 0x16;
@@ -1236,7 +1236,7 @@ again:
                 msg = TkMenuMainMes(0x36);
             }
             func_00236940(msg, 0, 0);
-            TOMenuGetYesNoWindow()->b3E = 4;
+            TOMenuGetYesNoWindow()->layer = 4;
             *st_p = 0x1D;
             return;
         }

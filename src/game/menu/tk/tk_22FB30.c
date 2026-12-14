@@ -24,7 +24,7 @@ int TkMenuGetCommandOffset(void *p, int flag, int a2, int a3);
 u16 func_00226AD0(u8 *text);
 void func_00226FC0(FlagRec *r);
 void func_00230700(Task *t);
-int func_00230820(void);
+int func_00230820(Task *window);
 void func_00230830(Task *o);
 extern u16 D_00693CD8[32];
 extern u16 D_00693D18[32];
@@ -360,9 +360,8 @@ typedef struct LearnEntry {
     u8 active;
 } LearnEntry;
 
-void func_00230320(int t_, int x, int y, int idx, int mode)
+void func_00230320(Task *t, int x, int y, int idx, int mode)
 {
-    Task *t = (Task *)t_; /* DEBT(CAST): v5.h declares int */
     LearnEntry *table = (LearnEntry *)0x1D57300;
     LearnEntry *e;
 
@@ -393,7 +392,7 @@ void func_00230320(int t_, int x, int y, int idx, int mode)
     }
 }
 
-void func_00230480(int a, int b, int page, int x, int y)
+void func_00230480(Task *a, int b, int page, int x, int y)
 {
     int i;
     int r = page * 2 - 1;
@@ -429,12 +428,12 @@ void func_002305B8(Task *t, s32 unused)
 
     if (t->x32 == t->x34) {
         func_002274A0(y, 0xE0, 0, t->x46);
-        func_00230480((int)t, 0, t->x32, 0, -0x20);
+        func_00230480(t, 0, t->x32, 0, -0x20);
     } else {
         func_002274A0(y, 0xE0, 1, t->x46);
-        func_00230480((int)t, 1, t->x32, 0, -0x20);
+        func_00230480(t, 1, t->x32, 0, -0x20);
         func_002274A0(y, 0xE0, 2, t->x46);
-        func_00230480((int)t, 2, t->x34, 0, -(t->x46 * 0xE0) / 0x1000 - 0x20);
+        func_00230480(t, 2, t->x34, 0, -(t->x46 * 0xE0) / 0x1000 - 0x20);
     }
     func_00225908();
     func_00225E88(D_00693C40[0], D_00693C40[1], D_00693C40[2], D_00693C40[3], t->x32, (u16)t->x3A,
@@ -468,7 +467,7 @@ void func_00230700(Task *t)
     func_00225B00();
 }
 
-int func_00230820(void) { return 1; }
+int func_00230820(Task *window) { return 1; }
 
 int func_00230828(void) { return -1; }
 
@@ -497,7 +496,7 @@ void func_00230858(void)
 void func_00230878(void)
 {
     if (D_00693C50 != 0) {
-        D_00693C50->b41 = 1;
+        D_00693C50->closeRequested = 1;
         D_00693C50 = 0;
     }
 }
@@ -505,7 +504,7 @@ void func_00230878(void)
 void func_00230898(void)
 {
     if (D_00693C54 != 0) {
-        D_00693C54->b41 = 1;
+        D_00693C54->closeRequested = 1;
         D_00693C54 = 0;
     }
 }
@@ -561,19 +560,19 @@ void func_002308B8(int player)
         task->x32 = 0;
         task->x34 = 0;
         task->ext[1] = active;
-        task->x0C = (s32)func_00230300;
-        task->x10 = (s32)func_00230700;
-        task->x14 = (s32)func_00230820;
-        task->b3E = 1;
-        task->b3F = kind;
+        task->update = func_00230300;
+        task->draw = func_00230700;
+        task->canClose = func_00230820;
+        task->layer = 1;
+        task->owner = kind;
         task->b42 = 1;
         task->b45 = -1;
-        task->cb = func_00230830;
+        task->onRegister = func_00230830;
     }
     windowId = func_00224998();
     task->b37 = active;
     task->x30 = (s16)windowId;
-    task->b36 = 3;
+    task->group = 3;
     task->x3A = 7;
     TkMenuMainRegistWindow(task);
     D_00693C50 = task;
@@ -587,23 +586,23 @@ void func_00230998(int a)
     Task *t = func_00243400();
 
     func_002253E8(1);
-    t->x1C = 0;
+    t->control.step = 0;
     two = 2; /* DEBT(FAKE): early constant load */
     t->ext[0] = a;
-    t->b3E = 1;
+    t->layer = 1;
     t->x48 = 0;
     t->x32 = 0;
     t->x34 = 0;
     t->ext[1] = 0;
-    t->x0C = (s32)func_00230300; /* DEBT(CAST): Task callbacks are typed s32 */
-    t->x10 = (s32)func_00230700;
-    t->x14 = (s32)func_00230820;
-    t->b3F = two;
+    t->update = func_00230300;
+    t->draw = func_00230700;
+    t->canClose = func_00230820;
+    t->owner = two;
     t->b42 = 1;
     t->b45 = -1;
-    t->cb = func_00230830;
+    t->onRegister = func_00230830;
     t->x30 = func_00224998();
-    t->b36 = 3;
+    t->group = 3;
     t->x3A = 7;
     t->b37 = 0;
     t->x32 = ((u32 *)D_00693CD8)[a];
@@ -868,7 +867,6 @@ void func_00242930(int);
 int TkMenuGetPlayerFromIndex2(int);
 int func_00220A78(int);
 int func_00220CE0(int);
-void func_002375F8(int a, int b, int c, int d, int e);
 void func_00237690(void);
 void func_00237790(int);
 
@@ -929,7 +927,7 @@ void func_00231348(s32 *a0, s32 a1)
     arr0[1] = func_00220A78(3);
     arr1[0] = func_00220CE0(2);
     arr1[1] = func_00220CE0(3);
-    func_002375F8(0, (int)arr0, (int)arr1, 2, 0);
+    func_002375F8(0, arr0, arr1, 2, 0);
     func_00237690();
     func_002308B8(TkMenuGetCurrentPlayer());
     func_00237790(0);

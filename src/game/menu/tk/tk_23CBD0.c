@@ -261,7 +261,7 @@ void func_0023D4B8(int arg0, int arg1, int arg2)
     func_002F072C(sys->icon3, buf);
 }
 
-void func_0023D748(void) {
+void func_0023D748(Task *window) {
 }
 
 extern s32 D_0069A65C;
@@ -269,7 +269,7 @@ void func_001FA548(int, int, int, int);
 void TOMkpShapeXY(int, int, int);
 void func_001F3808(void *a, int b, int c, int d);
 
-void func_0023D750(void)
+void func_0023D750(Task *window)
 {
     s16 w0;
     s16 h0;
@@ -353,30 +353,30 @@ void func_0023D990(Task *o)
     TOSeqStopScene(1, D_00572CF0);
 }
 
-int func_0023DA88(void) { return 1; }
+int func_0023DA88(Task *window) { return 1; }
 
 Task *func_0023DA90(int v) {
     Task *t = func_00243400();
 
     D_0069A64C = t;
     t->ext[0] = v;
-    t->cb = func_0023D990;
-    t->x0C = func_0023D748;
-    t->x10 = (s32)func_0023D750;
-    t->x14 = (s32)func_0023DA88;
-    t->b3E = 1;
+    t->onRegister = func_0023D990;
+    t->update = func_0023D748;
+    t->draw = func_0023D750;
+    t->canClose = func_0023DA88;
+    t->layer = 1;
     TkMenuMainRegistWindow(t);
     return t;
 }
 
 void func_0023DB10(void) {
     if (D_0069A64C) {
-        D_0069A64C->b41 = 1;
+        D_0069A64C->closeRequested = 1;
         D_0069A64C = 0;
     }
 }
 
-int func_0023DB30(int a, int i) {
+int func_0023DB30(Task *window, int i, int action) {
     int ret;
 
     if (D_0069A688 != 0) {
@@ -393,26 +393,26 @@ int func_0023DB30(int a, int i) {
     return ret;
 }
 
-void func_0023DB90(void) {
+void func_0023DB90(Task *window) {
 }
 
 Task *func_0023DB98(void) {
     Task *t = func_00243400();
 
     D_0069A658 = t;
-    t->cb = 0;
-    t->x0C = 0;
-    t->x14 = 0;
-    t->x1C = 0;
-    t->x10 = (s32)func_0023DB90; /* DEBT(CAST): Task callbacks are typed s32 */
-    t->b3E = 4;
+    t->onRegister = 0;
+    t->update = 0;
+    t->canClose = 0;
+    t->control.step = 0;
+    t->draw = func_0023DB90;
+    t->layer = 4;
     TkMenuMainRegistWindow(t);
     return t;
 }
 
 void func_0023DBF8(void) {
     if (D_0069A658) {
-        D_0069A658->b41 = 1;
+        D_0069A658->closeRequested = 1;
         D_0069A658 = 0;
     }
 }
@@ -453,19 +453,19 @@ Task *func_0023DD60(int v) {
 
     t->ext[0] = v;
     D_0069A648 = t;
-    t->cb = 0;
-    t->x0C = 0;
-    t->x14 = 0;
-    t->x1C = 0;
-    t->x10 = (s32)func_0023DC18; /* DEBT(CAST): Task callbacks are typed s32 */
-    t->b3E = 4;
+    t->onRegister = 0;
+    t->update = 0;
+    t->canClose = 0;
+    t->control.step = 0;
+    t->draw = func_0023DC18;
+    t->layer = 4;
     TkMenuMainRegistWindow(t);
     return t;
 }
 
 void func_0023DDD0(void) {
     if (D_0069A648) {
-        D_0069A648->b41 = 1;
+        D_0069A648->closeRequested = 1;
         D_0069A648 = 0;
     }
 }
@@ -495,8 +495,8 @@ loop:
         break;
     case 2:
         if (trg & 0x20) {
-            if (t->x1C != 0) {
-                if (((int (*)(Task *, int, int))t->x1C)(t, t->x48, t->b45) != 0) {
+            if (t->control.check != 0) {
+                if (t->control.check(t, t->x48, t->b45) != 0) {
                     if (t->b45 == t->b42 - 1) {
                         if (t->b37 != 0) {
                             SndSepPlaySimple(0x80000001);
@@ -857,7 +857,7 @@ void func_0023E798(Task *o)
 
 void func_0023E928(Task *o) { o->state = 0; }
 
-int func_0023E930(void) { return 1; }
+int func_0023E930(Task *window) { return 1; }
 
 Task *func_0023E938(s32 arg0)
 {
@@ -870,17 +870,17 @@ Task *func_0023E938(s32 arg0)
         TkMenuSetHelpMessage(func_002493D0(0x201F));
     }
     t->ext[0] = arg0;
-    t->cb = func_0023E928;
-    t->x0C = TkMenuCtrlSelFileWindow;
-    t->x10 = (s32)func_0023E798;
-    t->x14 = (s32)func_0023E930;
-    t->x1C = (s32)func_0023DB30;
+    t->onRegister = func_0023E928;
+    t->update = TkMenuCtrlSelFileWindow;
+    t->draw = func_0023E798;
+    t->canClose = func_0023E930;
+    t->control.check = func_0023DB30;
     t->x30 = 0x63;
     t->x48 = 0;
     t->x32 = 0;
     t->x3A = 5;
     t->b42 = 1;
-    t->b3E = 1;
+    t->layer = 1;
     TkMenuMainRegistWindow(t);
     TOSeqStartScene(1, D_00572CE0);
     TOSeqStartScene(1, D_00572CE8);
@@ -890,7 +890,7 @@ Task *func_0023E938(s32 arg0)
 
 void func_0023EA48(void) {
     if (D_0069A644) {
-        D_0069A644->b41 = 1;
+        D_0069A644->closeRequested = 1;
         D_0069A644 = 0;
     }
 }
@@ -1237,7 +1237,7 @@ void TOSwapInternationalEnvInit(int);
 
 void func_0023F298(Task *t)
 {
-    s32 *state = &t->x1C;
+    s32 *state = &t->control.step;
     u32 pad = func_00220318();
     u32 rep = TOMenuGetControlPadRep();
     u32 trg = TOMenuGetControlPadTrg();
@@ -2624,7 +2624,10 @@ void func_00241278(Task *t)
     D_0069A7CC = 0;
     func_002D89C8(1);
     D_0069A640 = 0;
-    t->x1C = 0;
+    {
+        s32 *step = &t->control.step;
+        *step = 0;
+    }
     for (i = 0; i < 2; i++) {
         D_0069A660[i] = 0;
     }
@@ -2641,7 +2644,10 @@ void func_00241308(Task *t)
     D_0069A7CC = 0;
     func_002D89C8(1);
     D_0069A640 = 0;
-    t->x1C = 0;
+    {
+        s32 *step = &t->control.step;
+        *step = 0;
+    }
     for (i = 0; i < 2; i++) {
         D_0069A660[i] = 0;
     }

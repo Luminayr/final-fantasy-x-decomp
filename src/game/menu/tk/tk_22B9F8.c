@@ -152,30 +152,30 @@ void func_0022BDB8(Task *t)
     func_00225B00();
 }
 
-int func_0022BF08(void) { return 1; }
+int func_0022BF08(Task *window) { return 1; }
 
 void func_0022BF10(Task *o) { o->state = 0; }
 
-int func_0022BF18(void) { return 1; }
+int func_0022BF18(Task *window, int index, int action) { return 1; }
 
 void func_0022BF20(int a, int b)
 {
     Task *t = func_00243400();
 
     func_0022BA70(a, b);
-    t->b3F = 2;
-    t->b3E = 1;
+    t->owner = 2;
+    t->layer = 1;
     t->b42 = 1;
-    t->x0C = TkMenuCtrlSelFileWindow;
-    t->x10 = (s32)func_0022BDB8;
-    t->x14 = (s32)func_0022BF08;
-    t->x1C = (s32)func_0022BF18;
-    t->cb = func_0022BF10;
+    t->update = TkMenuCtrlSelFileWindow;
+    t->draw = func_0022BDB8;
+    t->canClose = func_0022BF08;
+    t->control.check = func_0022BF18;
+    t->onRegister = func_0022BF10;
     t->x30 = D_00693AB0;
     t->x48 = 0;
     t->x32 = 0;
     t->x34 = 0;
-    t->b36 = 3;
+    t->group = 3;
     t->x3A = 5;
     t->x4A = 0x1D;
     t->x4C = 0x32;
@@ -195,7 +195,7 @@ void func_0022C008(void)
 void func_0022C030(void)
 {
     if (D_00693AA8 != 0) {
-        D_00693AA8->b41 = 1;
+        D_00693AA8->closeRequested = 1;
         D_00693AA8 = 0;
     }
 }
@@ -398,8 +398,8 @@ void TkMenuCtrlEquip(Task *t)
     if (D_00693AA0 < 0) {
         D_00693AA0 = 0;
     }
-    st = t->x1C;
-    stp = &t->x1C;
+    st = t->control.step;
+    stp = &t->control.step;
 again:
     switch (st) {
     case 0:
@@ -672,7 +672,7 @@ void func_0022CCE8(Task *t)
     int i;
     int p;
 
-    t->x1C = 0;
+    t->control.step = 0;
     D_00693ABC = 0;
     D_00693AC0 = 0xFF;
     D_003258C8 = 0;

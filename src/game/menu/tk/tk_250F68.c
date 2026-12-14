@@ -30,10 +30,10 @@ void TkMenuCtrlHdd(Task *t)
     func_00220318();
     TOMenuGetControlPadRep();
     TOMenuGetControlPadTrg();
-    switch (t->x1C) {
+    switch (t->control.step) {
     case 0:
         func_00250F90();
-        t->x1C = 1;
+        t->control.step = 1;
         break;
     case 1:
         if (*(volatile s32 *)&D_00326FFC != 0) {

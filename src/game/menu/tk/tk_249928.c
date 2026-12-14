@@ -152,8 +152,8 @@ void TkMenuCtrlMain(Task *o)
     if (D_0069BCE4 >= 0x1000) {
         D_0069BCE4 = 0x1000;
     }
-    st = o->x1C;
-    state = &o->x1C;
+    st = o->control.step;
+    state = &o->control.step;
 again:
     switch (st) {
     case 0:
@@ -628,7 +628,7 @@ void func_0024ACC8(void) {
 
 void func_0024ACD8(void) {
     if (D_0069BCE0) {
-        D_0069BCE0->b41 = 1;
+        D_0069BCE0->closeRequested = 1;
         D_0069BCE0 = 0;
     }
     func_00241F70(0);
@@ -672,7 +672,7 @@ int func_0024AE78(int i) {
     return D_0069BD08[i].h6;
 }
 
-void func_0024AE90(void)
+void func_0024AE90(Task *window)
 {
     int i;
 
@@ -745,7 +745,7 @@ void func_0024AF68(int idx, int x, int y_unused, int dy_unused, int ratio)
     }
 }
 
-void func_0024B140(void)
+void func_0024B140(Task *window)
 {
     int i;
 
@@ -893,14 +893,14 @@ void TkMenuAppearMainCmdWindow(int flag, int mode)
     }
     t = func_00243400();
     D_0069BCE0 = t;
-    t->x0C = func_0024AE90;
-    t->x10 = (s32)func_0024B140;
-    t->b36 = 2;
-    t->b3E = 7;
-    t->cb = 0;
-    t->x14 = 0;
-    t->x18 = 0;
-    t->x1C = 0;
+    t->update = func_0024AE90;
+    t->draw = func_0024B140;
+    t->group = 2;
+    t->layer = 7;
+    t->onRegister = 0;
+    t->canClose = 0;
+    t->close = 0;
+    t->control.step = 0;
     for (i = 0; i < func_0024AE68(); i++) {
         int w = func_002454E0(TkMenuMainMes(func_0024AE38(i)));
         if (D_0069BCF0 < w) {
@@ -931,13 +931,13 @@ void func_0024B650(void) {
 }
 
 void TkMenuCtrlAbilityMap2(Task *o) {
-    s32 *state = &o->x1C;
+    s32 *state = &o->control.step;
     int st;
 
     func_00220318();
     TOMenuGetControlPadRep();
     TOMenuGetControlPadTrg();
-    st = o->x1C;
+    st = o->control.step;
     /* DEBT(GOTO): state machine re-dispatches with goto (no loop alignment in the original) */
 again:
     switch (st) {
@@ -964,7 +964,7 @@ void func_0024B6E8(Task *o) {
     func_00124F08();
     func_002492F0();
     func_002492F0();
-    if (o->x1C != 0) {
+    if (o->control.check != 0) {
         func_002659F8();
     }
     func_002492F0();
@@ -973,7 +973,7 @@ void func_0024B6E8(Task *o) {
 }
 
 void func_0024B788(Task *t) {
-    t->x1C = 0;
+    t->control.step = 0;
     func_00241F70(0);
     D_00326438 = 1;
 }

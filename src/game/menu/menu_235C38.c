@@ -133,7 +133,7 @@ void func_00235DC8(Task *o)
     TkMenuDrawScissorClear();
 }
 
-int func_00235F48(void) { return 1; }
+int func_00235F48(Task *window) { return 1; }
 
 void func_00235DC8();
 s32 func_00235F50(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -141,18 +141,18 @@ s32 func_00235F50(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
     temp_2 = func_00243400();
     D_0032602C = temp_2;
-    temp_2->x0C = func_00235C38;
-    temp_2->x10 = (s32) &func_00235DC8;
-    temp_2->x14 = (s32) func_00235F48;
-    temp_2->cb = 0;
-    temp_2->x1C = 0;
+    temp_2->update = func_00235C38;
+    temp_2->draw = func_00235DC8;
+    temp_2->canClose = func_00235F48;
+    temp_2->onRegister = 0;
+    temp_2->control.step = 0;
     temp_2->x30 = 2;
     temp_2->b42 = temp_2->x48 = 1;
     temp_2->x3A = 2;
     if (arg1 != 0) {
-        temp_2->b3E = 2;
+        temp_2->layer = 2;
     } else {
-        temp_2->b3E = 3;
+        temp_2->layer = 3;
     }
     temp_2->x24 = arg0;
     temp_2->ext[0] = arg1;
@@ -165,7 +165,7 @@ s32 func_00235F50(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 void func_00236020(void)
 {
     if (D_0032602C) {
-        D_0032602C->b41 = 1;
+        D_0032602C->closeRequested = 1;
         D_0032602C = 0;
     }
 }
