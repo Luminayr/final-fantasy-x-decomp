@@ -34,7 +34,6 @@ void func_0025AEF0(int slot, int x, int y, int cols, int rows, int b, int wide, 
         w->rect1[0] = x + 0x20;
         w->rect1[2] = (cols << 4) + 0x20;
     }
-    /* DEBT(ORDER): store order chosen to reproduce the schedule */
     w->a.rect[0] = w->rect1[0];
     w->rect1[3] = rows * 20;
     w->a.rect[1] = w->rect1[1];
@@ -1705,7 +1704,7 @@ void func_0025DFD0(AbmLitStrip *w, AbmLinkSample *src, int n)
     int cnt;
     s64 e;
     int x, r, g, r6, g6, r0, g0;
-    u_long128 t0, t5, t6, t1, t2, t3, t4; /* DEBT(REG): declaration order fixes the register order of the quad copies */
+    u_long128 t0, t5, t6, t1, t2, t3, t4;
     AbmLinkSample *s;
 
     *(u64 *)w->input[0] = src->pairs[0];
@@ -1860,7 +1859,6 @@ void func_0025DFD0(AbmLitStrip *w, AbmLinkSample *src, int n)
             register AbmScreenPoint *d6 __asm__("$6") = &w->current[6]; /* DEBT(REG): local allocation of the last destination pointer */
             FTOI_25DFD0(o2, d6);
         }
-        /* DEBT(ORDER): the packet index store and the last vertex add are split around the first packet stores, as scheduled in the original */
         x = D_00327914 ^ 1;
         p = (AbmStripPkt *)D_006A3900[x];
         i = 0x16;
@@ -2045,13 +2043,13 @@ void func_0025EDA0(void)
     u8 *clip0;
     u8 *out;
     float *v1p;
-    register float z0 __asm__("$f3");
+    float z0;
     int y;
     int x;
 
     v0[2] = 0.0f;
     v0[3] = 1.0f;
-    z0 = *(volatile float *)&v0[2];
+    z0 = *(float *)&v0[2];
     dst = lpamng->gridVertices;
     cp = clip;
     clip0 = cp;
@@ -2218,9 +2216,9 @@ void func_0025EFC0(void)
                 qwc = 13;
                 while (GIF_CHCR & 0x100) {
                 }
-                *(volatile u32 *)0x1000E010 = 4;
-                *(volatile u32 *)0x1000A010 = (u32)p | 0x80000000;
-                *(volatile u32 *)0x1000A020 = qwc;
+                *(u32 *)0x1000E010 = 4;
+                *(u32 *)0x1000A010 = (u32)p | 0x80000000;
+                *(u32 *)0x1000A020 = qwc;
                 GIF_CHCR = 0x100;
             }
             v++;
@@ -2565,7 +2563,7 @@ void func_0025F898(void)
         MIPS_LUI_HI(thi, D_003278F0);
         __asm__("" : : "r"(c)); /* DEBT(ORDER): no instruction */
         vp = x;
-        z = *(volatile float *)&modelMatrix[14]; /* DEBT(FAKE): the original reloads the zero it just stored */
+        z = *(float *)&modelMatrix[14]; /* DEBT(FAKE): the original reloads the zero it just stored */
         hi16 = 0x10000;
         param.flags = c;
         ang = ang0;
@@ -2691,7 +2689,7 @@ void func_0025F898(void)
             int x, y, x0, y0, dx, dw, dh;
             u8 *q;
             u8 *b2;
-            volatile u32 *madr;
+            u32 *madr;
             int qwc;
 
             p = D_006A3900[D_00327914 ^= 1];
@@ -2751,7 +2749,7 @@ void func_0025F898(void)
             while (GIF_CHCR & 0x100) {
             }
             madr = (volatile u32 *)0x1000A010;
-            *(volatile u32 *)0x1000E010 = 4;
+            *(u32 *)0x1000E010 = 4;
             *madr = (u32)p | 0x80000000;
             *(volatile u32 *)0x1000A020 = qwc;
             GIF_CHCR = 0x100;

@@ -19,11 +19,11 @@ float _op2_Ch_DrawGetModelAlpha(Chr *, s32) __asm__("Ch_DrawGetModelAlpha");
 
 #define OP_CLAMP_RGBA(out, base, off) \
     { \
-        /* DEBT(REG): Load the clamp limit into v0 for the VU control register transfer. */ \
+ \
         register u32 _c255 __asm__("$2"); \
         VU0_LQC2(31, off, base); \
         _c255 = 0x437F0000U; \
-        /* DEBT(ORDER): Keep _c255 live here to preserve instruction scheduling. */ \
+ \
         __asm__ volatile("" : "+r"(_c255)); \
         VU0_CTC2_NI(21, _c255); \
         VU0_OP("vsub.xyzw $vf30, $vf0, $vf0"); \
@@ -363,7 +363,7 @@ s16 *opu_ffxlight(ScriptThread *o, s16 *p)
     case 0x2000:
         buf = t->pBC;
         if (buf != 0) {
-            u8 *volatile lp[6];
+            u8 *lp[6];
             u8 *dst = (u8 *)o;
             s16 *sp = p;
             u8 *src;
