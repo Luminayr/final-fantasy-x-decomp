@@ -70,7 +70,6 @@ typedef struct {
     ToGsXyoffset xyoffset1;
 } ToDBuffDC;
 
-void _to_func_001EF940(void) __asm__("func_001EF940");
 void _to_func_002004D0(s32, s32, s32, s32, s32) __asm__("func_002004D0");
 
 void TODrawMovieMessage(void)
@@ -87,7 +86,7 @@ void TODrawMovieMessage(void)
         TOTransTexture();
         db = (ToDBuffDC *)Sg_GetDBuffDC(&dc);
         TOSetPktBuffAdrs(D_0068F434, D_0068F438, (D_0068F438 / 4) * 3);
-        _to_func_001EF940();
+        func_001EF940();
         if (Sg_GetDispMode() == 6) {
             TOMakePktScissor(0, 0, 0x1FF, 0x19F);
         } else {
@@ -102,7 +101,8 @@ void TODrawMovieMessage(void)
         func_001EF978();
         TODrawKick();
         if (Sg_GetDispMode() != 0 && Sg_GetDispMode() != 6) {
-            _to_func_001EF940();
+            func_001EF940();
+            __asm__ volatile("" ::: "$3"); /* DEBT(ORDER): keep the display buffer parity test in v0. */
             if ((dc & 1) == 0) {
                 func_001F1E18(db->frame0.FBP, db->frame0.FBW, db->frame0.PSM, (s32)db->frame0.FBMSK);
             } else {

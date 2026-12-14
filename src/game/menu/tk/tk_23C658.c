@@ -1,6 +1,5 @@
 /* tu_265 0x23c658-0x23cbd0: medium; ~TOClearMessageWindowForMenu (config/tu_map.tsv) */
 #define TkMenuSetDummyControlerFlag _hdr_TkMenuSetDummyControlerFlag
-#define TkMenuMainActiveMenu _hdr_TkMenuMainActiveMenu
 #include "common.h"
 #include "ffx/r5.h"
 #include "ffx/w7.h"
@@ -8,11 +7,9 @@
 #include "ffx/s5.h"
 #include "ffx/u4.h"
 #include "ffx/v5.h"
-#undef TkMenuMainActiveMenu
 #undef TkMenuSetDummyControlerFlag
 
 void TkMenuSetDummyControlerFlag(int a);
-void TkMenuMainActiveMenu(int a, int b);
 
 void func_0023C658(void)
 {
@@ -116,6 +113,7 @@ void TkMenuCtrlTuto(Task *o)
         TkMn2SetMainFrameRatioDiff(-16);
         __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after TkMn2SetMainFrameRatioDiff. */
         TkMenuMainActiveMenu(D_00326290[D_0069A610].w0, 0);
+        __asm__ volatile("" ::: "$3"); /* DEBT(ORDER): keep the menu index reload in v0. */
         func_002EF240(D_00572C10, D_00326290[D_0069A610].w0);
         func_002EF240(D_00572C28, func_00242818());
         func_002EF240(D_00572C40, TkMenuGetSummonListMax());

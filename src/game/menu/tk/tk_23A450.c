@@ -1017,9 +1017,13 @@ void func_0023C468(void) {
 void func_0023C4B0(void) {
 }
 
-/* DEBT(TYPE): both are void (tk_237888); this unit was compiled against implicit int declarations */
-int func_0023A1F8(char *label, Task *t);
+void func_0023A1F8(char *label, Task *t);
 void func_0023A250(char *label, V5Proc *p);
+
+/* DEBT(ORDER): keep v0 unavailable while loading the next task pointer. */
+#define PRINT_TASK_ROW(label, task) \
+    func_0023A1F8(label, task); \
+    __asm__ volatile("" ::: "$2")
 
 void func_0023C4B8(void)
 {
@@ -1043,11 +1047,13 @@ void func_0023C4B8(void)
         TODapsPrintf(D_00572B78, rep);
         TODapsPrintf(D_00572B88, trg);
         __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): splits the reload round-robin of the global address regs */
-        func_0023A1F8(D_00572B98, D_00326030);
-        func_0023A1F8(D_00572BA0, D_00694124);
-        func_0023A1F8(D_00572BA8, D_00694128);
-        func_0023A1F8(D_00572BB0, D_0069412C);
+        PRINT_TASK_ROW(D_00572B98, D_00326030);
+        PRINT_TASK_ROW(D_00572BA0, D_00694124);
+        PRINT_TASK_ROW(D_00572BA8, D_00694128);
+        PRINT_TASK_ROW(D_00572BB0, D_0069412C);
         func_0023A1F8(D_00572BB8, D_00694130);
         func_0023A250(D_00572BC0, &D_00326148);
     }
 }
+
+#undef PRINT_TASK_ROW

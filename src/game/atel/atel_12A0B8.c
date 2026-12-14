@@ -69,7 +69,6 @@ extern void _w238_TOInitMessageWindow(int) __asm__("TOInitMessageWindow");
 extern void func_00209760(int, u8, u8, u8, u8);
 extern void _w238_func_0020AEB8(int, int, u32) __asm__("func_0020AEB8");
 extern void func_0020B478(int, int, int, int);
-extern void _w238_TOSetMessageAuto(int, int, int) __asm__("TOSetMessageAuto");
 extern void TOSetMessageWindowPositionRect(int, int, int, int, int, int);
 extern void TOSetMessageWindowPosition(int, int, int, int);
 extern void TOSetMessageWindowPriority(int, int);
@@ -108,7 +107,8 @@ int func_0012A238(Actor *a, void *op, ScriptCtx *ctx) {
     if (has40) {
         func_0020B478(id, e->b22, e->b23, e->w24);
     }
-    _w238_TOSetMessageAuto(id, e->w08, e->w0C);
+    TOSetMessageAuto(id, e->w08, e->w0C);
+    __asm__ volatile("" ::: "$3"); /* DEBT(ORDER): keep the window flag test in v0. */
     if (flags & 8) {
         TOSetMessageWindowPositionRect(id, e->b1C, e->h00, e->h02, e->h04, e->h06);
     } else {

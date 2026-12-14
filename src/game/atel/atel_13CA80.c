@@ -1165,7 +1165,6 @@ typedef struct {
     float f40;
 } AtelSlotARU;
 
-void _atel_func_0013BD70(Actor *a, int v) __asm__("func_0013BD70");
 
 void func_0013EC80(Actor *a, void *op_p)
 {
@@ -1233,7 +1232,7 @@ void func_0013EC80(Actor *a, void *op_p)
     case 7:
     case 9:
         if (s->f08 > s->fC) {
-            _atel_func_0013BD70(a, -1);
+            func_0013BD70(a, -1);
             s->h2.raw = 0;
             st->x = s->f28;
             st->y = s->f2C;
@@ -1243,7 +1242,7 @@ void func_0013EC80(Actor *a, void *op_p)
     case 5:
     case 6:
         if (s->f08 > s->fC) {
-            _atel_func_0013BD70(a, -1);
+            func_0013BD70(a, -1);
             s->h2.raw = 0;
             s->w14 = 0;
         }
@@ -1257,13 +1256,14 @@ void func_0013EC80(Actor *a, void *op_p)
         }
         if (r != 0) {
             if ((u8)s->h2.bf.mode) {
-                _atel_func_0013BD70(a, -1);
+                func_0013BD70(a, -1);
             }
             s->h2.raw = 0;
         }
         if (s->h2.raw & 0x1000) {
             if ((u8)s->h2.bf.mode) {
-                _atel_func_0013BD70(a, -1);
+                func_0013BD70(a, -1);
+                __asm__ volatile("" ::: "$3"); /* DEBT(ORDER): keep the actor flag reload in v0. */
                 s->h2.raw &= 0x800;
             }
         }
