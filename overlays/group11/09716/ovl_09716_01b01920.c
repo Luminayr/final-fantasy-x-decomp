@@ -1,5 +1,5 @@
 #include "common.h"
-#include "ffx/oef2.h"
+#include "oef_texture.h"
 
 typedef unsigned long u64;
 
@@ -49,7 +49,7 @@ void ovl_09716_01b01920(void *a0)
 
     func_01B00AD0();
     id = func_01B020D8(-1);
-    tex = *(u64 *)op_oef2_a_get(&D_01B0D630, 2, 7);
+    tex = oef2Texture(&D_01B0D630, 7)->header.tex0;
     func_002DD128(m1);
     func_01B027E0(-1, m0);
     func_01B00CB0(id, D_01B07ED4, m0, m1, tex, alpha, 0.0f, w->f5B4);

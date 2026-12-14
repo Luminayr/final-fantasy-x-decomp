@@ -1,4 +1,4 @@
-#include "ffx/oef2.h"
+#include "oef_texture.h"
 #include "../../dual_texture_mesh.h"
 
 typedef float Vec4[4] __attribute__((aligned(16)));
@@ -154,8 +154,8 @@ void ovl_09517_01b01920(void) {
     col2.rgba[2] = b + 128;
     col2.rgba[3] = a;
 
-    t1 = *(unsigned long *)op_oef2_a_get(&D_01B0DF20, 2, 2);
-    t2 = *(unsigned long *)op_oef2_a_get(&D_01B0DF20, 2, 10);
+    t1 = oef2Texture(&D_01B0DF20, 2)->header.tex0;
+    t2 = oef2Texture(&D_01B0DF20, 10)->header.tex0;
     s3 = func_01B02238(-1);
     func_01B02940(-1, m10);
     func_002DD128(m50);

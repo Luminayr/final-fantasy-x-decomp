@@ -12,8 +12,11 @@ typedef struct Oef2Hdr {
 
 /* Tables 2 and 3 hold inline descriptors. Relocation fills their data addresses. */
 typedef struct Oef2Texture {
-    union { u32 word; u16 halfwords[2]; } header;
-    u8 pad04[4];
+    union {
+        unsigned long long tex0;
+        u32 word;
+        u16 halfwords[2];
+    } header;
     u8 x;
     u8 y;
     u8 bufferWidth;

@@ -4040,6 +4040,17 @@ typedef struct PppPdt {
     T6_PrDef first;
 } PppPdt;
 
+/* Shared by the heap and the effect definition. Shape is the last
+ * pointer in each 0x20-byte resource, fixed up by the particle loader. */
+typedef struct T6_LtRes {
+    u8 pad0[0xC];
+    s32 tex0Lo;
+    s32 tex0Hi;
+    T6_LtPt *pts;
+    void *data18;
+    OmdH *shape;
+} T6_LtRes;
+
 typedef struct HeapCfg {
     u8 b0;
     u8 heapPages;

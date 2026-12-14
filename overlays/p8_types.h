@@ -83,7 +83,7 @@ typedef struct P8PppCfg {
 typedef struct P8PppMgr {
     u8 main[0x10];     /* 0x00 */
     u8 sub[0x10];      /* 0x10 */
-    u8 *rec20;         /* 0x20: 0x20-byte records */
+    struct T6_LtRes *res; /* 0x20 */
     void **tbl;        /* 0x24 */
     void *p28;         /* 0x28 */
     P8PppCfg *cfg;     /* 0x2C */

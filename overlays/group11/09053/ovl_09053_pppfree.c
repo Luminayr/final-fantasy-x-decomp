@@ -1,3 +1,4 @@
+#include "ffx/types.h"
 #include "p8_overlay.h"
 
 int func_01B04578(P8PppMgr *mgr, P8PObj *o)
@@ -31,9 +32,9 @@ int func_01B045D8(P8PppMgr *mgr)
     return n;
 }
 
-u8 *func_01B04688(P8PppMgr *mgr, int idx)
+T6_LtRes *func_01B04688(P8PppMgr *mgr, int idx)
 {
-    return mgr->rec20 + idx * 32;
+    return &mgr->res[idx];
 }
 
 void **func_01B04698(P8PppMgr *mgr, int idx)
