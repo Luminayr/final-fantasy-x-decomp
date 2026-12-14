@@ -24,7 +24,7 @@ void Ch_SoundSetId(Chr *, int);
 void ChN_ReadSystemMGRPstart(int, int);
 
 void func_00145938(void) {
-    D_0058E3F8 = 0x10001;
+    D_0058E3F8 = ATEL_END_DEFAULT;
 }
 
 typedef struct Str5 {
@@ -87,8 +87,8 @@ void func_00145950(void)
     D_0058E93C = 0;
     func_002D1F48(2, func_00138AA8);
     {
-        register u32 v __asm__("$3") = 0x10001; /* DEBT(FAKE): match v0/v1 allocation */
-        D_0058E3F8 = v;
+        register s32 status __asm__("$3") = ATEL_END_DEFAULT; /* DEBT(REG): keep the initial status in v1 while v0 holds the global address. */
+        D_0058E3F8 = status;
     }
     func_00138BF8(0);
     func_00138B40(0, 0);
@@ -400,9 +400,9 @@ void func_001463F0(int unused)
 
     func_002D67F8(0);
     if (func_001AF348() == 0) {
-        u32 *p = (u32 *)func_00124828();
-        D_0058E3F8 &= ~0x10000;
-        D_0058E3F8 |= p[0xE4 / 4];
+        SaveData *p = func_00124828();
+        D_0058E3F8 &= ~ATEL_END_NO_WINDOW_FADE;
+        D_0058E3F8 |= p->battleEnd;
     }
     func_001463B0();
     func_0014CED0(1, 0);
@@ -583,34 +583,21 @@ void AtelEventRemoveForBattle(int v)
     AtelSetCurrentCtrl(save);
 }
 
-typedef struct Tbl146A68Ent {
-    int w0;
-    u16 h4;
-    u16 h6;
-    int w8;
-    int wC;
-} Tbl146A68Ent;
-
-typedef struct Tbl146A68 {
-    u32 count;
-    Tbl146A68Ent ent[1];
-} Tbl146A68;
-
-void func_00146A68(int a)
+void func_00146A68(int battleKey)
 {
-    char *p = (char *)D_0058E3D8->script;
+    ScrBlobQ *script = D_0058E3D8->script;
     int off;
 
-    if (p != 0 && (off = *(int *)(p + 0x24)) != 0) {
-        Tbl146A68 *t = (Tbl146A68 *)(p + off);
+    if (script != 0 && (off = script->battleEndSignalsOffset) != 0) {
+        AtelBattleEndTable *table = (AtelBattleEndTable *)((u8 *)script + off);
         u32 i;
 
-        for (i = 0; i < t->count; i++) {
-            if (t->ent[i].w0 == a || func_0014DC98() != 0) {
-                u16 id = t->ent[i].h4;
+        for (i = 0; i < table->count; i++) {
+            if (table->signals[i].battleKey == battleKey || func_0014DC98() != 0) {
+                u16 receiver = table->signals[i].receiver;
 
-                func_00142530(0xFFFF, id, 0, 8, t->ent[i].h6);
-                AtelDecodeSignal(id, -1);
+                func_00142530(0xFFFF, receiver, 0, 8, table->signals[i].entry);
+                AtelDecodeSignal(receiver, -1);
             }
         }
     }
@@ -817,7 +804,7 @@ void func_00147048(Actor *a, s32 arg1) {
     a->flags38.raw &= ~8;
     a->flags38.raw &= ~0x100;
     pos = (float *)AtelGetPosWorkAdrs(a);
-    if (arg1 == 0 || (u32)(*(u8 *)&D_0058E3FC - 3) >= 2 || a->w40 != D_0058E404) {
+    if (arg1 == 0 || (u32)((D_0058E3FC & ATEL_END_MODE_MASK) - 3) >= 2 || a->w40 != D_0058E404) {
         if (b2 && a->stateAA == 1 && a->ptr9C != 0) {
             Ch_GetPos(a->ptr9C, &pos[0], &pos[1], &pos[2]);
             func_0013E850(a);
@@ -1097,12 +1084,12 @@ void func_00147988(int a)
     }
 }
 
-void func_001479E8(int a, int b)
+void func_001479E8(int a, int battleKey)
 {
     EvGameState *v1;
 
     v1 = AtelChangeCurrentCtrl(0);
-    func_00146A68(b);
+    func_00146A68(battleKey);
     AtelSetCurrentCtrl(v1);
 }
 
@@ -1222,9 +1209,9 @@ void func_00147D20(void)
     AtelRegistCallbackQue2(0, func_00147CD8, D_0056AEA0);
 }
 
-void AtelSetEncountBattleEndStatus(s32 a, s32 b, s32 c)
+void AtelSetEncountBattleEndStatus(AtelBattleEndStatus status, s32 b, s32 c)
 {
-    D_0058E3F8 = a;
+    D_0058E3F8 = status;
     D_0058E400 = b;
     D_0058E404 = c;
 }
@@ -1239,7 +1226,7 @@ int func_00147D58(void)
 
 int AtelGetStatusWinFadeOut(void)
 {
-    if (D_0058E3F8 & 0x10000) {
+    if (D_0058E3F8 & ATEL_END_NO_WINDOW_FADE) {
         return 0;
     }
     return 1;
@@ -1247,7 +1234,7 @@ int AtelGetStatusWinFadeOut(void)
 
 int AtelGetPlayStatusFanfare(void)
 {
-    if (D_0058E3F8 & 0x100) {
+    if (D_0058E3F8 & ATEL_END_NO_FANFARE) {
         return 0;
     }
     return 1;
@@ -1255,7 +1242,7 @@ int AtelGetPlayStatusFanfare(void)
 
 int AtelGetPlayStatusGameOver(void)
 {
-    if (D_0058E3F8 & 0x200) {
+    if (D_0058E3F8 & ATEL_END_NO_GAME_OVER) {
         return 0;
     }
     return 1;
@@ -1263,7 +1250,7 @@ int AtelGetPlayStatusGameOver(void)
 
 int func_00147DB8(void)
 {
-    if (D_0058E3FC & 0x100) {
+    if (D_0058E3FC & ATEL_END_NO_FANFARE) {
         return 0;
     }
     return 1;
@@ -1279,7 +1266,7 @@ int func_00147DD0(void)
 
 void AtelSetBattleEndKeepRecoverType(s32 v)
 {
-    D_0058E3FC = v & ~0xFF;
+    D_0058E3FC = v & ~ATEL_END_MODE_MASK;
 }
 
 int func_00147E00(void)
@@ -1291,11 +1278,11 @@ int func_00147E00(void)
 }
 
 int func_00147E18(void) {
-    return *(u8 *)&D_0058E3FC == 0; /* DEBT(CAST): only the low byte is tested */
+    return (D_0058E3FC & ATEL_END_MODE_MASK) == 0;
 }
 
 int func_00147E28(void) {
-    return *(u8 *)&D_0058E3F8 == 0; /* DEBT(CAST): only the low byte is tested */
+    return (D_0058E3F8 & ATEL_END_MODE_MASK) == 0;
 }
 
 int func_00147E38(void)
@@ -1470,7 +1457,7 @@ void func_00148320(void)
     }
 }
 
-int func_00148390(int a, int b, int c, int d)
+int func_00148390(int a, int battleKey, int c, int d)
 {
     SaveData *r;
     EvGameState *saved;
@@ -1496,7 +1483,7 @@ int func_00148390(int a, int b, int c, int d)
             func_001481F0();
         } else {
             func_0014F148();
-            func_001479E8(a, b);
+            func_001479E8(a, battleKey);
             func_001460E0();
             ok = 0;
             if (D_0058E3D8->script != 0) {
@@ -1508,7 +1495,7 @@ int func_00148390(int a, int b, int c, int d)
                 if (!(D_0058E3F8 & 0x4000)) {
                     func_00147D20();
                 }
-                switch (D_0058E3F8 & 0xFF) {
+                switch (D_0058E3F8 & ATEL_END_MODE_MASK) {
                 case 2:
                     AtelRegistMusicNumber(-1);
                     func_00147B78(D_0058E400, D_0058E404);
@@ -1534,7 +1521,7 @@ int func_00148390(int a, int b, int c, int d)
             func_00146E48();
             func_00146FB8(c);
             func_00147890();
-            if (a == 1 && (u8)D_0058E3F8 == 3) {
+            if (a == 1 && (D_0058E3F8 & ATEL_END_MODE_MASK) == 3) {
                 func_00147CC0();
             }
             func_00147988(ok);
@@ -1543,11 +1530,11 @@ int func_00148390(int a, int b, int c, int d)
                 {
                     /* DEBT(REG): the status flags are cleared in v1 after closing the save screen. */
                     register s32 flags __asm__("$3") = D_0058E3FC;
-                    D_0058E3FC = flags & -0x100;
+                    D_0058E3FC = flags & ~ATEL_END_MODE_MASK;
                 }
             }
         }
-        D_0058E3F8 = 0x10001;
+        D_0058E3F8 = ATEL_END_DEFAULT;
         func_00135E28(0);
         AtelSetCurrentCtrl(saved);
     }

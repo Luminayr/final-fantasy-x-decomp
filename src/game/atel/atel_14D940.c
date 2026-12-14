@@ -134,28 +134,28 @@ void func_0014DC48(void)
 {
     SaveData *r = func_00124828();
 
-    r->xE4 = 0;
-    r->xE8 = 0;
+    r->battleEnd = 0;
+    r->dispatchAllBattleEndSignals = 0;
 }
 
 void func_0014DC70(int v)
 {
-    func_00124828()->xE8 = v;
+    func_00124828()->dispatchAllBattleEndSignals = v;
 }
 
 u16 func_0014DC98(void)
 {
-    return func_00124828()->xE8;
+    return func_00124828()->dispatchAllBattleEndSignals;
 }
 
 void func_0014DCB8(s32 v)
 {
-    func_00124828()->xE4 = v;
+    func_00124828()->battleEnd = v;
 }
 
 s32 func_0014DCE0(void)
 {
-    return func_00124828()->xE4;
+    return func_00124828()->battleEnd;
 }
 
 void func_0014DD00(void)

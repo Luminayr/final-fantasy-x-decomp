@@ -10,9 +10,9 @@
 
 /* ---- chunks c_146180 .. c_156900 ---- */
 
-/* flag words polled by the func_00147D58 family */
-extern s32 D_0058E3F8;
-extern s32 D_0058E3FC;
+/* Requested and active battle end status. */
+extern AtelBattleEndStatus D_0058E3F8;
+extern AtelBattleEndStatus D_0058E3FC;
 extern s32 D_0058E400;
 extern s32 D_0058E404;
 extern s32 D_0058E40C;
@@ -246,7 +246,7 @@ void func_001479E8(int a, int b);
 void func_00147B78(s32 a, s32 b);
 void func_00147CC0(void);
 void func_00147D20(void);
-void AtelSetEncountBattleEndStatus(s32 a, s32 b, s32 c);
+void AtelSetEncountBattleEndStatus(AtelBattleEndStatus status, s32 b, s32 c);
 int func_00147D58(void);
 int AtelGetStatusWinFadeOut(void);
 int AtelGetPlayStatusFanfare(void);

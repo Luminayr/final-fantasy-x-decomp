@@ -29,7 +29,7 @@ void Sg_SetMovieGomiAvoid();
 void func_0011BD80();
 void Sg_SetMapAlphaFast();
 
-extern s32 D_0058E3F8;
+extern AtelBattleEndStatus D_0058E3F8;
 extern u8 D_0058F918;
 extern u8 D_0058F919;
 void func_0010A220(Chr *c);

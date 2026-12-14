@@ -699,8 +699,8 @@ enum {
 
 typedef struct AtelVarDescriptor {
     u32 operand;
-    u16 count;
-    u16 h06;
+    u16 count;     /* Total element count, including all rows. */
+    u16 rowStride; /* Bytecode computes column + row * rowStride in elements. */
 } AtelVarDescriptor;
 
 /* All offsets are relative to the script blob. The event compiler shares
@@ -792,6 +792,19 @@ typedef struct AtelEventHeader {
     int alternateTextOffset;
 } AtelEventHeader;
 
+/* Battle exit supplies the packed key to func_00146A68. */
+typedef struct AtelBattleEndSignal {
+    s32 battleKey;
+    u16 receiver;
+    u16 entry;
+    u32 w08, w0C; /* Both zero in the PAL event tables. */
+} AtelBattleEndSignal;
+
+typedef struct AtelBattleEndTable {
+    u32 count;
+    AtelBattleEndSignal signals[1];
+} AtelBattleEndTable;
+
 typedef struct ScrBlobQ {
     u32 codeBytes;
     int cameraOffset;
@@ -805,7 +818,7 @@ typedef struct ScrBlobQ {
     u16 eventLineCount;
     u16 h1E;
     int sharedVarsOffset;
-    int w24;
+    int battleEndSignalsOffset;
     union {
         float value;
         s32 dictionaryOffset;
@@ -2237,6 +2250,18 @@ typedef union AtelSaveVars {
     } fields;
 } AtelSaveVars;
 
+/* ATEL copies the requested status to the active status on battle exit.
+ * Clearing the low byte preserves the independent playback and fade flags. */
+typedef s32 AtelBattleEndStatus;
+
+enum {
+    ATEL_END_MODE_MASK = 0xFF,
+    ATEL_END_NO_FANFARE = 0x100,
+    ATEL_END_NO_GAME_OVER = 0x200,
+    ATEL_END_NO_WINDOW_FADE = 0x10000,
+    ATEL_END_DEFAULT = ATEL_END_NO_WINDOW_FADE | 1
+};
+
 typedef struct SaveData {
     /* 0x00 */ u16 x00;
     /* 0x02 */ u16 x02;
@@ -2285,8 +2310,8 @@ typedef struct SaveData {
     /* 0xD8 */ s32 xD8;
     /* 0xDC */ s32 xDC;
     /* 0xE0 */ s32 xE0;
-    /* 0xE4 */ s32 xE4;
-    /* 0xE8 */ u16 xE8;
+    /* 0xE4 */ AtelBattleEndStatus battleEnd;
+    /* 0xE8 */ u16 dispatchAllBattleEndSignals;
     /* 0xEA */ u16 xEA;
     /* 0xEC */ u8 padEC[0x1EC - 0xEC];
     /* 0x1EC */ AtelSaveVars eventVars;

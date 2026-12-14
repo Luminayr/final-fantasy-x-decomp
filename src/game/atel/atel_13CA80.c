@@ -72,7 +72,7 @@ int func_0013CC60(Actor *s, int i) {
     ActorHdr *h = s->hdr;
     AtelVarDescriptor *table = (AtelVarDescriptor *)((char *)s->blob + h->varDescriptorsOffset);
     table += i;
-    return table->h06;
+    return table->rowStride;
 }
 
 u32 func_0013CC80(Actor *s, int i) {
