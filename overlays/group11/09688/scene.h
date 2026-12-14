@@ -1,6 +1,7 @@
 #ifndef OVL_09688_SCENE_H
 #define OVL_09688_SCENE_H
 
+#include "color_track.h"
 #include "p8_types.h"
 #include "p9_vm.h"
 #include "seeded_trail.h"
@@ -45,7 +46,8 @@ typedef struct {
 typedef struct {
     P8PObj items[39];
     float origin[4];
-    u8 pad2E60[0x120];
+    ColorTrack flash;
+    u8 pad2F00[0x80];
     TrailGroup subA;   /* 0x2F80 */
     DirectGroup subB;  /* 0x5B00 */
     BurstGroup subC;   /* 0x8420 */

@@ -1,5 +1,4 @@
-#include "p9_vm.h"
-#include "common.h"
+#include "scene.h"
 #include "ffx/chr_shade.h"
 #include "vu0.h"
 
@@ -22,55 +21,7 @@ static inline void wrap_angle(float *dst, float delta)
     *dst = a;
 }
 
-typedef struct S4b80Work {
-    u8 pad00[0xC0];
-    float fC0;
-    float fC4;
-    u8 padC8[8];
-    u_long128 qD0;
-    u8 padE0[0x40];
-    u8 *p120;
-} S4b80Work; /* size 0x130 */
-
-typedef struct S4b80Sub {
-    u8 pad00[0xC0];
-    u_long128 qC0;
-    u_long128 qD0;
-    u8 padE0[0x50];
-    S4b80Work w130;
-    float v260[4];
-    float v270[4];
-    float v280[4];
-    float v290[4];
-    float v2A0[4];
-    float v2B0[4];
-    u8 pad2C0[0x250];
-    s32 s510;
-    s32 s514;
-    s32 s518;
-    s32 s51C;
-} S4b80Sub; /* size 0x520 */
-
-typedef struct S4b80List {
-    u32 u00;
-    s32 count;
-    u8 arr[1];
-} S4b80List;
-
-typedef struct S4b80TaskVtbl {
-    u8 pad00[0x10];
-    void *fn10;
-} S4b80TaskVtbl;
-
-typedef struct S4b80Task {
-    u8 pad00[8];
-    S4b80TaskVtbl *p08;
-    u8 pad0C[8];
-    S4b80Sub *sub;
-} S4b80Task;
-
-extern u8 *D_01B0DCA8;
-extern u8 D_01B0DBE0[];
+extern P8PppMgr D_01B0DBE0;
 extern u8 D_01B17B30[];
 extern u8 D_01BFC030[];
 extern s32 D_01B00DB0[];
@@ -83,9 +34,9 @@ void func_01B07328(u32 a0, void *a1, s32 a2);
 void func_01B0AAF0(void *a0, void *a1, void *a2);
 float func_01B0AC98(void *a0, void *a1);
 void func_01B04B40(void *a0, s32 a1);
-void func_01B04A10(void);
-S4b80Task *func_01B098E8(void *fn);
-void func_01B09AB0(S4b80Task *t);
+void func_01B04A10(P8Task *);
+P8Task *func_01B098E8(P8TaskFn fn);
+void func_01B09AB0(P8Task *t);
 void func_01B0A0B8(void *a0, void *a1);
 void func_01B066E8(void);
 void *func_01B06578(void);
@@ -96,77 +47,77 @@ void func_01B0A208(void);
 void func_01B095D8(void *a0, s32 a1, s32 a2);
 void func_01B09338(void *a0, s32 a1, void *a2, s32 a3);
 void func_01B06CD8(void *a0, void *a1, s32 a2);
-void func_01B09968(void *a0);
+void func_01B09968(P8Task *a0);
 void func_01B08D10(s32 a0, void *a1, void *a2);
 void func_01B06710(void);
 float func_01B0A8A8(float f0, float f1, float f2, float f3);
 void func_01B07828(s32 a0, s32 a1, void *a2);
-void func_01B0D470(void *a0, s32 a1);
+void func_01B0D470(ColorTrack *a0, s32 a1);
 float func_002B3DB0(float f);
 float func_002B3DF8(float f);
 void func_01B0ABF8(void *a0, void *a1, void *a2);
 
-void func_01B04EE8(S4b80Task *task);
-void func_01B050A0(S4b80Task *task);
+void func_01B04EE8(P8Task *task);
+void func_01B050A0(P8Task *task);
 
 void func_01B04B80(void)
 {
     float v0[4];
-    u8 *base = D_01B0DCA8;
-    u8 *arr_base = base + 0x5B00;
-    S4b80Sub *sub = (S4b80Sub *)arr_base;
+    Scene9688 *base = D_01B0DCA8;
+    DirectGroup *group = &base->subB;
+    SceneMotion *sub = group->entries;
     s32 cnt;
     s32 i;
 
-    cnt = (*(S4b80List **)(base + 0xEB74))->count;
+    cnt = base->cur_slot->count;
     func_01B066A0(v0);
     for (i = 0; i < cnt; i++, sub++) {
-        u8 id = (*(S4b80List **)(base + 0xEB74))->arr[i];
-        copy_vec(sub->v260, v0);
-        func_01B07328(id, sub->v270, 4);
-        func_01B0AAF0(sub->v280, sub->v260, sub->v270);
-        sub->s510 = (s32)(func_01B0AC98(sub->v260, sub->v270) * 0.125f);
-        if (sub->s510 < 0) {
-            sub->s510 = 1;
+        u8 id = base->cur_slot->targets[i];
+        copy_vec(sub->start, v0);
+        func_01B07328(id, sub->end, 4);
+        func_01B0AAF0(sub->rotation, sub->start, sub->end);
+        sub->remaining = (s32)(func_01B0AC98(sub->start, sub->end) * 0.125f);
+        if (sub->remaining < 0) {
+            sub->remaining = 1;
         }
-        sub->s514 = sub->s510;
-        func_01B04B40(sub, *(s32 *)(arr_base + 0x2904));
-        copy_vec(&sub->qC0, sub->v280);
-        sub->s51C = i;
-        sub->s518 = id;
+        sub->duration = sub->remaining;
+        func_01B04B40(sub, group->mode);
+        copy_vec(&sub->object.rot.q, sub->rotation);
+        sub->index = i;
+        sub->target = id;
         {
-            S4b80Task *t = func_01B098E8(func_01B04A10);
-            t->sub = sub;
+            P8Task *t = func_01B098E8(func_01B04A10);
+            t->arg.work = sub;
             func_01B09AB0(t);
         }
     }
-    *(s32 *)(arr_base + 0x2908) = cnt;
-    *(s32 *)(arr_base + 0x290C) = 0;
-    func_01B0A0B8(D_01B0DBE0, *(void **)(arr_base + 0x2900));
+    group->count = cnt;
+    group->completed = 0;
+    func_01B0A0B8(&D_01B0DBE0, group->source);
     func_01B066E8();
     func_00110540(func_01B06578(), 0.0f, 1);
 }
 
 void func_01B04D18(P9Vm *task)
 {
-    u8 *arr_base = D_01B0DCA8 + 0x5B00;
+    DirectGroup *group = &D_01B0DCA8->subB;
 
-    if (*(s32 *)(arr_base + 0x2908) == *(s32 *)(arr_base + 0x290C)) {
-        *(s32 *)(arr_base + 0x2910) = 1;
+    if (group->count == group->completed) {
+        group->done = 1;
         task->state = P9_RUNNING;
     }
 }
 
 void func_01B04D48(void)
 {
-    u8 *base = D_01B0DCA8;
-    S4b80Work *w = (S4b80Work *)(base + 0x11D0);
+    Scene9688 *base = D_01B0DCA8;
+    P8PObj *w = &base->items[15];
 
-    func_01B09C48(D_01B0DBE0, w, 15, 0, 0, 0, 0.5f);
+    func_01B09C48(&D_01B0DBE0, w, 15, 0, 0, 0, 0.5f);
     {
         /* DEBT(REG): Keep the vector destination in a0 through the quadword copy. */
-        register void *dst __asm__("$4") = &w->qD0;
-        COPY_VEC(dst, base + 0x2E50);
+        register void *dst __asm__("$4") = &w->trans.q;
+        COPY_VEC(dst, base->origin);
     }
     {
         /* DEBT(REG): Keep the high work offset in v1 for the address calculation. */
@@ -174,36 +125,38 @@ void func_01B04D48(void)
         u8 *hi;
         /* DEBT(ORDER): Form the high offset before adding the work pointer. */
         __asm__("" : "+r"(off));
-        hi = base + off;
+        hi = (u8 *)base + off;
         *(s32 *)(hi + 0x5628) = 0;
-        w->fC4 = *(float *)(hi + 0x6AD0);
+        w->rot.v.y = *(float *)(hi + 0x6AD0);
     }
 }
 
-void func_01B04DC8(S4b80Sub *sub, float *ang)
+void func_01B04DC8(SceneMotion *sub, float *ang)
 {
-    S4b80Work *w = &sub->w130;
+    P8PObj *w = &sub->impact;
     s32 idx;
-    s32 id;
+    s32 id, target;
+    /* DEBT(REG): Keep pitch in f1 so yaw uses f0 in the call delay slot. */
+    register float pitch __asm__("$f1");
 
     idx = func_001C00A0(func_01B070D8(-1)) - 16425;
-    func_01B09C48(D_01B0DBE0, w, D_01B00DB0[idx], 0, 0, func_01B0A208, D_01B00DC8[idx]);
-    copy_vec(&w->qD0, sub->v270);
-    w->fC0 = ang[0];
-    w->fC4 = ang[1];
+    func_01B09C48(&D_01B0DBE0, w, D_01B00DB0[idx], 0, 0, func_01B0A208, D_01B00DC8[idx]);
+    copy_vec(&w->trans.q, sub->end);
+    pitch = ang[0];
+    target = sub->target;
+    w->rot.v.x = pitch;
+    w->rot.v.y = ang[1];
     {
-        u8 *p120 = func_01B070D8(sub->s518);
-        u8 *base;
-        u32 off;
+        u8 *p120 = func_01B070D8(target);
+        Scene9688 *base;
         s32 flag;
         /* DEBT(ORDER): Form the vector pointer separately from the v1 temporary. */
         __asm__("" : "+r"(p120) : : "$3");
-        w->p120 = p120;
+        w->param.chr = (s32)p120;
         base = D_01B0DCA8;
         /* DEBT(ORDER): Adjust the work base before accessing the next field. */
         __asm__ volatile("" : "+r"(base));
-        off = 0x8000;
-        flag = *(s32 *)(base + off + 0x5628);
+        flag = base->subC.mode;
         if (flag == 0) {
             id = 13;
             func_01B095D8(D_01B17B30, 1, 0);
@@ -212,150 +165,150 @@ void func_01B04DC8(S4b80Sub *sub, float *ang)
             func_01B095D8(D_01B17B30, 1, 1);
         }
     }
-    func_01B09338(D_01BFC030, id, &w->qD0, 256);
+    func_01B09338(D_01BFC030, id, &w->trans.q, 256);
 }
 
-void func_01B04EE8(S4b80Task *task)
+void func_01B04EE8(P8Task *task)
 {
     float tmp[4];
-    S4b80Sub *sub = task->sub;
-    u8 *arr_base = D_01B0DCA8 + 0x8420;
+    SceneMotion *sub = task->arg.work;
+    BurstGroup *group = &D_01B0DCA8->subC;
     float a;
     s32 alpha;
 
-    if (sub->s510 > 0) {
-        sub->s510--;
+    if (sub->remaining > 0) {
+        sub->remaining--;
     }
     {
-        float *pos = sub->v260;
+        float *pos = sub->start;
         float y;
         float *vel;
         COPY_VEC(tmp, pos);
-        y = sub->v2A0[1];
+        y = sub->velocity[1];
         /* DEBT(ORDER): Compute the height before updating the velocity pointer. */
         __asm__ volatile("" : "+f"(y));
-        vel = sub->v2A0;
+        vel = sub->velocity;
         /* DEBT(ORDER): Keep the velocity address live until the height update. */
         __asm__ volatile("" : "+r"(vel));
-        sub->v2A0[1] = y + 0.05f;
+        sub->velocity[1] = y + 0.05f;
         VU0_LQC2(1, 0, pos);
         VU0_LQC2(2, 0, vel);
         VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
         VU0_SQC2(1, 0, pos);
     }
 
-    wrap_angle(&sub->v280[0], sub->v290[0]);
-    wrap_angle(&sub->v280[1], sub->v290[2]);
+    wrap_angle(&sub->rotation[0], sub->spin[0]);
+    wrap_angle(&sub->rotation[1], sub->spin[2]);
 
     alpha = 128;
-    if (sub->s510 < 20) {
-        alpha = (sub->s510 * 128) / 20;
+    if (sub->remaining < 20) {
+        alpha = (sub->remaining * 128) / 20;
     }
-    func_01B06CD8(sub->v280, sub->v260, alpha);
-    if (sub->s510 <= 0) {
-        *(s32 *)(arr_base + 0x5210) += 1;
+    func_01B06CD8(sub->rotation, sub->start, alpha);
+    if (sub->remaining <= 0) {
+        group->completed += 1;
         func_01B09968(task);
     }
 }
 
-void func_01B050A0(S4b80Task *task)
+void func_01B050A0(P8Task *task)
 {
     float tmp[4];
-    S4b80Sub *sub = task->sub;
-    u8 *arr_base = D_01B0DCA8 + 0x8420;
+    SceneMotion *sub = task->arg.work;
+    BurstGroup *group = &D_01B0DCA8->subC;
     float t;
     float omt;
     s32 i;
 
-    if (sub->s510 > 0) {
-        sub->s510--;
-        if (sub->s510 == 8) {
+    if (sub->remaining > 0) {
+        sub->remaining--;
+        if (sub->remaining == 8) {
             func_01B08D10(-1, D_01B0DC88, D_01B00FB8);
-            *(s32 *)(arr_base + 0x5200) = 39;
+            group->delay = 39;
         }
-        if (sub->s510 == 0) {
+        if (sub->remaining == 0) {
             func_01B06710();
         }
     }
 
-    t = (float)sub->s510 / (float)sub->s514;
+    t = (float)sub->remaining / (float)sub->duration;
     omt = 1.0f - t;
     for (i = 0; i < 3; i++) {
-        tmp[i] = sub->v260[i] * omt + sub->v270[i] * t;
+        tmp[i] = sub->start[i] * omt + sub->end[i] * t;
     }
-    tmp[1] = func_01B0A8A8(sub->v260[1], sub->v260[1] - 15.0f, sub->v270[1], t);
+    tmp[1] = func_01B0A8A8(sub->start[1], sub->start[1] - 15.0f, sub->end[1], t);
     tmp[3] = 1.0f;
 
-    if (sub->s510 <= 0) {
-        *(s32 *)(arr_base + 0x5200) -= 1;
+    if (sub->remaining <= 0) {
+        group->delay -= 1;
         func_01B07828(-1, 5, tmp);
     }
-    if (sub->s510 > 0) {
-        func_01B06CD8(sub->v280, tmp, 128);
+    if (sub->remaining > 0) {
+        func_01B06CD8(sub->rotation, tmp, 128);
     }
-    if (sub->s510 <= 0 && *(s32 *)(arr_base + 0x5200) <= 0) {
-        *(s32 *)(arr_base + 0x5210) += 1;
+    if (sub->remaining <= 0 && group->delay <= 0) {
+        group->completed += 1;
         func_01B09968(task);
     }
 }
 
-void func_01B05230(S4b80Task *task)
+void func_01B05230(P8Task *task)
 {
     float tmp[4];
     float v1[4];
     float v2[4];
-    S4b80Sub *sub = task->sub;
-    u8 *base = D_01B0DCA8;
-    u8 *arr_base = base + 0x8420;
+    SceneMotion *sub = task->arg.work;
+    Scene9688 *base = D_01B0DCA8;
+    BurstGroup *group = &base->subC;
     s32 rem;
     float t;
     float omt;
     s32 i;
 
-    rem = sub->s510;
+    rem = sub->remaining;
     if (rem > 0) {
         rem--;
-        sub->s510 = rem;
+        sub->remaining = rem;
     }
 
-    t = (float)rem / (float)sub->s514;
+    t = (float)rem / (float)sub->duration;
     omt = 1.0f - t;
     for (i = 0; i < 3; i++) {
-        tmp[i] = sub->v270[i] * omt + sub->v260[i] * t;
+        tmp[i] = sub->end[i] * omt + sub->start[i] * t;
     }
     tmp[3] = 1.0f;
-    func_01B06CD8(sub->v280, tmp, 128);
+    func_01B06CD8(sub->rotation, tmp, 128);
 
-    if (sub->s510 <= 0) {
-        func_01B04DC8(sub, sub->v280);
-        if (*(s32 *)(arr_base + 0x5208) == 1) {
-            u8 *p = base + 0x2E60;
+    if (sub->remaining <= 0) {
+        func_01B04DC8(sub, sub->rotation);
+        if (group->mode == 1) {
+            ColorTrack *p = &base->flash;
             s32 next_t;
-            p[0x98] = 72;
-            p[0x83] = 128;
-            p[0x82] = 128;
-            p[0x81] = 128;
-            p[0x80] = 128;
-            p[0x84] = 128;
-            p[0x85] = 128;
-            p[0x86] = 128;
-            p[0x87] = 0;
-            *(u32 *)(p + 0x88) = 0;
-            p[0x99] = 0;
+            p->blend = 72;
+            p->start[3] = 128;
+            p->start[2] = 128;
+            p->start[1] = 128;
+            p->start[0] = 128;
+            p->end[0] = 128;
+            p->end[1] = 128;
+            p->end[2] = 128;
+            p->end[3] = 0;
+            p->delay = 0;
+            p->fix = 0;
             func_01B0D470(p, 20);
-            next_t = sub->s514 + 8;
-            sub->s514 = next_t;
-            sub->s510 = next_t;
-            func_01B07828(-1, 11, sub->v260);
-            task->p08->fn10 = (void *)func_01B050A0;
+            next_t = sub->duration + 8;
+            sub->duration = next_t;
+            sub->remaining = next_t;
+            func_01B07828(-1, 11, sub->start);
+            task->top->fn = func_01B050A0;
         } else {
             /* DEBT(REG): Preserve the random rotation increment in f3 through the clamp. */
             register float r __asm__("$f3");
             float *v2a0;
             float *v2b0;
             __asm__ volatile("lq $7, 0(%0)" : : "r"(tmp) : "$7", "memory");
-            __asm__ volatile("sq $7, 0(%0)" : : "r"(sub->v260) : "memory");
-            v2a0 = sub->v2A0;
+            __asm__ volatile("sq $7, 0(%0)" : : "r"(sub->start) : "memory");
+            v2a0 = sub->velocity;
             v2[0] = 0.0f;
             v2[1] = 0.0f;
             v2[2] = 0.0f;
@@ -377,7 +330,7 @@ void func_01B05230(S4b80Task *task)
                 float *p2;
                 float one;
                 float prod;
-                p0 = sub->v280;
+                p0 = sub->rotation;
                 /* DEBT(ORDER): Form the first transform argument before loading the unit constant. */
                 __asm__ volatile("" : "+r"(p0));
                 one = 1.0f;
@@ -411,7 +364,7 @@ void func_01B05230(S4b80Task *task)
             __asm__ volatile("sq $7, 0(%0)" : : "r"(v2b0) : "memory");
             func_01B0ABF8(v1, v2b0, tmp);
             __asm__ volatile("lq $7, 0(%0)" : : "r"(v2a0) : "$7", "memory");
-            __asm__ volatile("sq $7, 0(%0)" : : "r"(sub->v270) : "memory");
+            __asm__ volatile("sq $7, 0(%0)" : : "r"(sub->end) : "memory");
             {
                 /* DEBT(REG): Receive the squared length from VU0 in a3. */
                 register u32 len_bits __asm__("$7");
@@ -425,29 +378,32 @@ void func_01B05230(S4b80Task *task)
                 VU0_OP("vaddq.x $vf1x, $vf0x, Q");
                 VU0_QMFC2(len_bits, 1);
                 __asm__ volatile("mtc1 %1, %0" : "=f"(len) : "r"(len_bits));
-                sub->v270[3] = len;
+                sub->end[3] = len;
             }
-            sub->v290[0] = (func_002B3DB0(0.1f) + 0.05f) * 3.1415927f;
-            sub->v290[1] = -(func_002B3DF8(0.1f) + 0.05f) * 3.1415927f;
-            sub->v290[2] = 0.0f;
-            sub->s510 = 40;
-            task->p08->fn10 = (void *)func_01B04EE8;
+            sub->spin[0] = (func_002B3DB0(0.1f) + 0.05f) * 3.1415927f;
+            sub->spin[1] = -(func_002B3DF8(0.1f) + 0.05f) * 3.1415927f;
+            sub->spin[2] = 0.0f;
+            sub->remaining = 40;
+            task->top->fn = func_01B04EE8;
         }
     }
 }
 
 void func_01B05598(void)
 {
-    u8 *base = D_01B0DCA8;
-    u8 *arr_base = base + 0x8420;
+    Scene9688 *base = D_01B0DCA8;
+    BurstGroup *group = &base->subC;
 
-    if (*(s32 *)(arr_base + 0x5208) == 1) {
+    if (group->mode == 1) {
         func_01B066E8();
-        *(s32 *)(arr_base + 0x5200) = 0;
+        group->delay = 0;
     } else {
-        *(s32 *)(arr_base + 0x5200) = 0;
+        group->delay = 0;
     }
-    *(s32 *)(arr_base + 0x5204) = 0;
-    *(s32 *)(arr_base + 0x520C) = (*(S4b80List **)(base + 0xEB74))->count;
-    *(s32 *)(arr_base + 0x5210) = 0;
+    {
+        SceneSlot *slot = base->cur_slot;
+        group->next = 0;
+        group->count = slot->count;
+    }
+    group->completed = 0;
 }
