@@ -1,20 +1,10 @@
+#include "p9_camera.h"
 #include "three_pass_mesh_state.h"
-
-typedef struct {
-    float x, y, z, w;
-} __attribute__((aligned(16))) Vec4;
 
 static inline void copy_vec(void *dst, void *src) {
     __asm__ volatile("lq $7, 0(%0)" : : "r"(src), "r"(dst) : "$7", "memory");
     __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
 }
-
-typedef struct {
-    u8 pad00[0x30];
-    Vec4 v30;
-    u8 pad40[0x106];
-    u8 b146;
-} Obj9430;
 
 typedef struct {
     u8 pad00[0x04];
@@ -55,21 +45,21 @@ extern void func_01B06AE8(void *, int);
 extern void func_01B07B98(void *);
 extern void func_01B09100(int);
 extern void func_01B09240(void);
-extern Obj9430 *func_01B09430(int);
+extern P9Camera *func_01B09430(int);
 extern void func_01B0AEE8(BlurTrack *, int);
 extern void func_01B0B2D0(P8Fade *, int, int, float, float);
 
 void func_01B03890(void)
 {
     MeshEffect09630 *w = D_01B0C0B0;
-    Obj9430 *o;
+    P9Camera *o;
 
     func_01B09100(0);
     o = func_01B09430(0);
-    o->b146 = 1;
+    o->useTransform = 1;
     func_002DD128(o);
     func_002DD318(o, o, w->heading);
-    copy_vec(&o->v30, &w->poses[0].position);
+    copy_vec(&o->transform.m[3], &w->poses[0].position);
 }
 
 void func_01B03908(void)

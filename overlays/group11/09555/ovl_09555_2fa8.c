@@ -1,3 +1,4 @@
+#include "screen_projection.h"
 #include "color_track.h"
 #include "common.h"
 #include "vu0.h"
@@ -15,24 +16,6 @@ typedef struct {
     float pos[4];
     u8 padE0[0x50];
 } Sub130;
-
-typedef struct {
-    u8 pad00[0xF0];
-    u8 bF0;
-    u8 bF1;
-    u8 bF2;
-    u8 bF3;
-    u8 padF4[0x4];
-    float fF8;
-    float fFC;
-    s32 w100;
-    u8 pad104[0xC];
-    s32 w110;
-    u8 pad114[0xC];
-    s32 w120;
-    s16 h124;
-    u8 pad126[0x1A];
-} ObjB;
 
 typedef struct {
     Sub130 sub[12];       /* 0x000..0xE40 */
@@ -56,7 +39,7 @@ typedef struct {
     ColorTrack objA[2];         /* 0x1AD0, 0x1B70 */
     u8 b1C10[0x40];
     u8 b1C50[0xB0];
-    ObjB objB[3];         /* 0x1D00, 0x1E40, 0x1F80 */
+    ScreenProjection objB[3];         /* 0x1D00, 0x1E40, 0x1F80 */
     u8 pad20C0[0x230];
     float f22F0;          /* 0x22F0 */
     u8 pad22F4[0xC];
@@ -81,7 +64,7 @@ void func_01B02FA8(void)
     u8 *mgr = D_01B0AA60;
     Sub130 *s;
     ColorTrack *a;
-    ObjB *b;
+    ScreenProjection *b;
 
     func_01B069F0(mgr, &w->sub[5]);
     func_01B069F0(mgr, &w->sub[8]);
@@ -109,16 +92,16 @@ void func_01B02FA8(void)
     func_01B09C30(a, 10);
 
     b = &w->objB[0];
-    b->bF0 = 0x80;
-    b->bF1 = 0x80;
-    b->bF2 = 0x80;
-    b->bF3 = 0x40;
-    b->h124 = 4;
-    b->fF8 = 0.02f;
-    b->fFC = 0.01f;
-    b->w120 = 0;
+    b->rgba[0] = 0x80;
+    b->rgba[1] = 0x80;
+    b->rgba[2] = 0x80;
+    b->rgba[3] = 0x40;
+    b->mode = 4;
+    b->params[0] = 0.02f;
+    b->params[1] = 0.01f;
+    b->target = 0;
     b->w110 = 0;
-    b->w100 = 0;
+    b->params[2] = 0;
     func_01B0A5B8(b, 50);
 
     func_01B09DE8(w->b1C50, 20, 10, 0.34f, 1.0f);
@@ -129,7 +112,7 @@ void func_01B03130(void)
     Work9555 *w = D_01B0ABE8;
     Sub130 *s = &w->sub[2];
     ColorTrack *a;
-    ObjB *b;
+    ScreenProjection *b;
 
     func_01B06580(D_01B0AA60, s, 2, 6, 0, 0, 0.012f);
     copy_vec(s->pos, w->v19B0);
@@ -151,16 +134,16 @@ void func_01B03130(void)
     func_01B09C30(a, 10);
 
     b = &w->objB[1];
-    b->bF0 = 0x80;
-    b->bF1 = 0x80;
-    b->bF2 = 0x80;
-    b->bF3 = 0x40;
-    b->h124 = 4;
-    b->fF8 = 0.02f;
-    b->fFC = 0.01f;
-    b->w120 = 0;
+    b->rgba[0] = 0x80;
+    b->rgba[1] = 0x80;
+    b->rgba[2] = 0x80;
+    b->rgba[3] = 0x40;
+    b->mode = 4;
+    b->params[0] = 0.02f;
+    b->params[1] = 0.01f;
+    b->target = 0;
     b->w110 = 0;
-    b->w100 = 0;
+    b->params[2] = 0;
     func_01B0A5B8(b, 50);
 
     func_01B09DE8(w->b1C10, 1, 0, 1.0f, 0.34f);
@@ -172,7 +155,7 @@ void func_01B032B0(void)
     Work9555 *w = D_01B0ABE8;
     Sub130 *s = &w->sub[3];
     ColorTrack *a;
-    ObjB *b;
+    ScreenProjection *b;
 
     func_01B06580(D_01B0AA60, s, 3, 6, 0, 0, 0.008f);
     copy_vec(s->pos, w->v19F0);
@@ -194,16 +177,16 @@ void func_01B032B0(void)
     func_01B09C30(a, 10);
 
     b = &w->objB[2];
-    b->bF0 = 0x80;
-    b->bF1 = 0x80;
-    b->bF2 = 0x80;
-    b->bF3 = 0x40;
-    b->h124 = 4;
-    b->fF8 = 0.02f;
-    b->fFC = 0.01f;
-    b->w120 = 0;
+    b->rgba[0] = 0x80;
+    b->rgba[1] = 0x80;
+    b->rgba[2] = 0x80;
+    b->rgba[3] = 0x40;
+    b->mode = 4;
+    b->params[0] = 0.02f;
+    b->params[1] = 0.01f;
+    b->target = 0;
     b->w110 = 0;
-    b->w100 = 0;
+    b->params[2] = 0;
     func_01B0A5B8(b, 50);
 
     func_01B09DE8(w->b1C10, 1, 0, 1.0f, 0.34f);

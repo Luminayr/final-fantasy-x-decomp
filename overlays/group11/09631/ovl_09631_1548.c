@@ -1,3 +1,4 @@
+#include "p9_camera.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -54,7 +55,7 @@ void func_01B046B0(int a0, int a1);
 void func_01B04610(int a0, int a1);
 void func_01B019A8(void *a0, int a1);
 void func_01B07CA0(int a0);
-u8 *func_01B07FD0(int a0);
+P9Camera *func_01B07FD0(int a0);
 void func_002DD128(void *a0);
 void func_002DD318(void *a0, void *a1, float a2);
 void func_01B049E0(int a0, int a1);
@@ -138,6 +139,7 @@ void func_01B017B8(void)
 {
     float v0[4];
     float v1[4];
+    /* DEBT(REG): Preserve the work base in s1 across setup calls. */
     register u8 *s1 __asm__("$17") = D_01B0A1E0;
     u8 *s0;
     u8 *s3;
@@ -160,6 +162,7 @@ void func_01B017B8(void)
         MMI_COPY_SQ_A3_V1(dst);
     }
     {
+        /* DEBT(REG): Retain the position destination in s3 across calls. */
         register u8 *dst __asm__("$19") = s1 + 0xA50;
         MMI_COPY_LQ_A3_V0(v0, dst);
         MMI_COPY_SQ_A3_V1(dst);
@@ -191,15 +194,15 @@ void func_01B017B8(void)
 void func_01B018D0(void)
 {
     u8 *s1 = D_01B0A1E0;
-    u8 *s0;
+    P9Camera *s0;
 
     func_01B07CA0(0);
     s0 = func_01B07FD0(0);
-    s0[0x146] = 1;
+    s0->useTransform = 1;
     func_002DD128(s0);
     func_002DD318(s0, s0, *(float *)(s1 + 0x3148));
     {
-        u8 *dst = s0 + 0x30;
+        u8 *dst = (u8 *)s0->transform.m[3];
         u8 *src = s1 + 0xA50;
         MMI_COPY_LQ_A3_V0(src, dst);
         MMI_COPY_SQ_A3_V1(dst);
@@ -229,6 +232,7 @@ void func_01B019A8(void *a0, int a1)
         MMI_COPY_SQ_A3_V1(dst);
     }
     {
+        /* DEBT(REG): Form the copy destination in v0. */
         register u8 *dst __asm__("$2") = v0 + 0xE60;
         MMI_COPY_LQ_A3_V0(a0, dst);
         MMI_COPY_SQ_A3_V1(dst);

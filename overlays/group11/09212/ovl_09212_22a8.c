@@ -1,3 +1,4 @@
+#include "screen_projection.h"
 #include "common.h"
 
 extern u8 *D_01B0A8E8;
@@ -41,18 +42,18 @@ void func_01B022A8(void)
     a2[0x99] = 0;
     func_01B09B68(a2, 0x28);
     {
-        u8 *p = s0 + 0xD80;
-        p[0xF0] = 0x80;
-        p[0xF1] = 0x80;
-        p[0xF2] = 0x80;
-        p[0xF3] = 0x50;
-        *(s16 *)(p + 0x124) = 2;
-        *(int *)(p + 0x120) = 0x80;
-        *(float *)(p + 0xF8) = 0.01f;
-        *(float *)(p + 0xFC) = 0.04f;
-        *(float *)(p + 0x100) = 0.02f;
-        *(int *)(p + 0x11C) = 0;
-        *(int *)(p + 0x110) = 0;
+        ScreenProjection *p = (ScreenProjection *)(s0 + 0xD80);
+        p->rgba[0] = 0x80;
+        p->rgba[1] = 0x80;
+        p->rgba[2] = 0x80;
+        p->rgba[3] = 0x50;
+        p->mode = 2;
+        p->target = 0x80;
+        p->params[0] = 0.01f;
+        p->params[1] = 0.04f;
+        p->params[2] = 0.02f;
+        p->actor = 0;
+        p->w110 = 0;
         func_01B0A2F8(p, 0x6E, 0x80);
     }
 }

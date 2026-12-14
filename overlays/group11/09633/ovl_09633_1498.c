@@ -1,3 +1,4 @@
+#include "p9_camera.h"
 #include "color_track.h"
 #include "p8_types.h"
 #include "vu0.h"
@@ -65,13 +66,6 @@ typedef struct {
     s32 w228C;
 } Work9633;
 
-typedef struct {
-    u8 pad00[0x30];
-    float v30[4];
-    u8 pad40[0x106];
-    u8 b146;
-} MatObj;
-
 extern u8 D_01BEB920[];
 extern u8 D_01C501C0[];
 extern u8 D_01B00040[];
@@ -121,7 +115,7 @@ extern void func_01B04AD8(s32, void *, void *);
 extern void func_01B04050(s32, s32);
 extern void func_01B03FB0(s32, s32);
 extern void func_01B07640(s32);
-extern MatObj *func_01B07970(s32);
+extern P9Camera *func_01B07970(s32);
 extern void func_002DD128(void *);
 extern void func_002DD318(void *, void *, float);
 extern s32 func_01B03130(s32);
@@ -281,14 +275,14 @@ void ovl_09633_17c8(void)
 void ovl_09633_1980(void)
 {
     Work9633 *w = D_01B0A270;
-    MatObj *m;
+    P9Camera *m;
 
     func_01B07640(0);
     m = func_01B07970(0);
-    m->b146 = 1;
+    m->useTransform = 1;
     func_002DD128(m);
     func_002DD318(m, m, w->f2270);
-    copy_vec(m->v30, w->v1950);
+    copy_vec(m->transform.m[3], w->v1950);
 }
 
 void ovl_09633_19f0(void)

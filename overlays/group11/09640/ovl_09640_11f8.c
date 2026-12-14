@@ -1,3 +1,4 @@
+#include "screen_projection.h"
 #include "blur_track.h"
 #include "particle_shake.h"
 #include "common.h"
@@ -17,24 +18,6 @@ typedef struct {
 } Eff260;
 
 typedef struct {
-    u8 pad00[0xF0];
-    u8 bF0;
-    u8 bF1;
-    u8 bF2;
-    u8 bF3;
-    u8 padF4[0x04];
-    s32 wF8;
-    float fFC;
-    s32 w100;
-    u8 pad104[0x0C];
-    s32 w110;
-    u8 pad114[0x08];
-    s32 w11C;
-    s32 w120;
-    s16 h124;
-} Sub5C0;
-
-typedef struct {
     u8 pad00[0x260];
     Eff260 eff260;
     u8 pad340[0x80];
@@ -51,8 +34,8 @@ typedef struct {
     u8 pad508[0x08];
     u8 sub510[0x40];
     u8 sub550[0x70];
-    Sub5C0 sub5C0;
-    u8 pad6E8[0x58];
+    ScreenProjection sub5C0;
+    u8 pad700[0x40];
     float f740;
 } Work09640;
 
@@ -81,7 +64,7 @@ void ovl_09640_1250(void)
     Eff260 *s2 = &s1->eff260;
     BlurTrack *a48c;
     ParticleShake *s0;
-    Sub5C0 *v0;
+    ScreenProjection *v0;
     float y;
     s32 n50;
 
@@ -131,17 +114,17 @@ void ovl_09640_1250(void)
     s0->curve[1][1] = 4.0f;
     s0->curve[0][2] = 0.0f;
     v0 = &s1->sub5C0;
-    v0->bF0 = 128;
-    v0->bF1 = 128;
-    v0->bF2 = 128;
-    v0->bF3 = 64;
-    v0->h124 = 2;
-    v0->w11C = -1;
-    v0->w120 = 92;
+    v0->rgba[0] = 128;
+    v0->rgba[1] = 128;
+    v0->rgba[2] = 128;
+    v0->rgba[3] = 64;
+    v0->mode = 2;
+    v0->actor = -1;
+    v0->target = 92;
     v0->w110 = 118;
-    v0->fFC = 0.05f;
-    v0->wF8 = 0;
-    v0->w100 = 0;
+    v0->params[1] = 0.05f;
+    v0->params[0] = 0;
+    v0->params[2] = 0;
     func_01B08350(v0, 48);
     func_01B07B80(s1->sub550, 16, 180, 0.5f, 1.0f);
 }

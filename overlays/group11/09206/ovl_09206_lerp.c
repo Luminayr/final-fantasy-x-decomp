@@ -2,10 +2,10 @@
 
 /* Interpolator setup (family F9, TU rank 42, file09206). */
 
-P9Track *func_01B0A0D0(P9Lerp *obj, int sel);
+P9Track *func_01B0A0D0(P9Camera *obj, int sel);
 float func_01B08E88(float a, float b);
 
-void func_01B09D00(P9Lerp *obj, int sel, float *src, int count, int n)
+void func_01B09D00(P9Camera *obj, int sel, float *src, int count, int n)
 {
     P9Track *t = func_01B0A0D0(obj, sel);
 
@@ -17,7 +17,7 @@ void func_01B09D00(P9Lerp *obj, int sel, float *src, int count, int n)
     t->step = 1.0f / n;
 }
 
-void func_01B09D78(P9Lerp *obj, int sel, float *src, float *arg, int count, int n)
+void func_01B09D78(P9Camera *obj, int sel, float *src, float *arg, int count, int n)
 {
     P9Track *t = func_01B0A0D0(obj, sel);
 
@@ -30,7 +30,7 @@ void func_01B09D78(P9Lerp *obj, int sel, float *src, float *arg, int count, int 
     t->step = 1.0f / t->total;
 }
 
-void func_01B09E00(P9Lerp *obj, int sel, float *src, int count, int n)
+void func_01B09E00(P9Camera *obj, int sel, float *src, int count, int n)
 {
     P9Track *t = func_01B0A0D0(obj, sel);
 
@@ -47,7 +47,7 @@ void func_01B09E00(P9Lerp *obj, int sel, float *src, int count, int n)
     t->step = 1.0f / n;
 }
 
-void func_01B09EA8(P9Lerp *obj, int sel, float *src, float *arg, int count, int n)
+void func_01B09EA8(P9Camera *obj, int sel, float *src, float *arg, int count, int n)
 {
     P9Track *t = func_01B0A0D0(obj, sel);
 
@@ -65,7 +65,7 @@ void func_01B09EA8(P9Lerp *obj, int sel, float *src, float *arg, int count, int 
     t->step = 1.0f / t->total;
 }
 
-void func_01B09F60(P9Lerp *obj, int n, float from, float to)
+void func_01B09F60(P9Camera *obj, int n, float from, float to)
 {
     P9Ramp *r = &obj->ramp[0];
 
@@ -77,7 +77,7 @@ void func_01B09F60(P9Lerp *obj, int n, float from, float to)
     r->type = 1;
 }
 
-void func_01B09FC8(P9Lerp *obj, float *table, int count, int n)
+void func_01B09FC8(P9Camera *obj, float *table, int count, int n)
 {
     P9Ramp *r = &obj->ramp[0];
 
@@ -89,7 +89,7 @@ void func_01B09FC8(P9Lerp *obj, float *table, int count, int n)
     r->b = 1.0f / n;
 }
 
-void func_01B0A010(P9Lerp *obj, float *table, int count, int n)
+void func_01B0A010(P9Camera *obj, float *table, int count, int n)
 {
     P9Ramp *r = &obj->ramp[1];
 
@@ -101,7 +101,7 @@ void func_01B0A010(P9Lerp *obj, float *table, int count, int n)
     r->b = 1.0f / n;
 }
 
-void func_01B0A058(P9Lerp *obj)
+void func_01B0A058(P9Camera *obj)
 {
     obj->track[0].type = 0;
     obj->track[1].type = 0;
@@ -109,18 +109,18 @@ void func_01B0A058(P9Lerp *obj)
     obj->ramp[1].type = 0;
 }
 
-void func_01B0A070(P9Lerp *obj, int a, int b, float x, float y)
+void func_01B0A070(P9Camera *obj, int a, int b, float x, float y)
 {
-    P9Pt *p = &obj->pt;
+    P9CameraShake *p = &obj->shake;
 
-    p->x = x;
-    p->y = y;
-    p->a = a;
-    p->b = b;
-    obj->on = 1;
+    p->amplitude1 = x;
+    p->amplitude0 = y;
+    p->samples1 = a;
+    p->samples0 = b;
+    obj->shakeMode = 1;
 }
 
-void func_01B0A090(P9Lerp *obj)
+void func_01B0A090(P9Camera *obj)
 {
-    obj->on = 0;
+    obj->shakeMode = 0;
 }

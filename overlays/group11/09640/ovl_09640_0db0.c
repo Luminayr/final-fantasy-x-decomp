@@ -1,3 +1,4 @@
+#include "p9_camera.h"
 #include "ffx/oef2.h"
 #include "p8_types.h"
 #include "vu0.h"
@@ -25,13 +26,6 @@ typedef struct {
     u8 pad744[0x08];
     s32 w74C;
 } Work09640;
-
-typedef struct {
-    u8 pad00[0x30];
-    Vec4 v30;
-    u8 pad40[0x106];
-    u8 b146;
-} MatObj;
 
 extern u8 D_01B00040[];
 extern u8 D_01B005B8[];
@@ -74,7 +68,7 @@ extern void func_01B04F20(Vec4 *, Vec4 *, Vec4 *);
 extern void func_01B05470(void);
 extern void func_01B05B20(int);
 extern void func_01B05C98(void);
-extern MatObj *func_01B05E50(int);
+extern P9Camera *func_01B05E50(int);
 extern void func_01B07678(void *, void *);
 extern int func_01B07698(void *);
 extern void func_01B07DB8(void *, int);
@@ -215,12 +209,12 @@ void ovl_09640_1008(void)
 void ovl_09640_1180(void)
 {
     Work09640 *s1 = D_01B08940;
-    MatObj *s0;
+    P9Camera *s0;
 
     func_01B05B20(0);
     s0 = func_01B05E50(0);
-    s0->b146 = 1;
+    s0->useTransform = 1;
     func_002DD128(s0);
     func_002DD318(s0, s0, s1->f740);
-    VEC_COPY(&s0->v30, &s1->v420);
+    VEC_COPY(&s0->transform.m[3], &s1->v420);
 }

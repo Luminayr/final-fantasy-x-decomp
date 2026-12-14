@@ -1,3 +1,4 @@
+#include "p9_camera.h"
 #include "p8_types.h"
 
 #define LQ_A3(src) __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory")
@@ -20,13 +21,6 @@ typedef struct Ovl09212Mgr {
     u8 pad00[0x2C];
     s32 w2C;
 } Ovl09212Mgr;
-
-typedef struct Ovl09212Obj {
-    u8 pad00[0x30];
-    u_long128 q30;
-    u8 pad40[0x106];
-    u8 b146;
-} Ovl09212Obj;
 
 typedef struct Ovl09212Work {
     u8 pad00[0x980];
@@ -117,7 +111,7 @@ void func_01B07840(void);
 void func_01B07EF0(s32);
 void func_01B08030(void);
 void func_01B08068(void);
-Ovl09212Obj *func_01B08220(s32);
+P9Camera *func_01B08220(s32);
 void func_01B09A48(void *, void *);
 s32 func_01B09A68(void *);
 
@@ -234,14 +228,14 @@ void func_01B01888(void)
 void func_01B019E8(void)
 {
     Ovl09212Work *w = D_01B0A8E8;
-    Ovl09212Obj *obj;
+    P9Camera *obj;
 
     func_01B07EF0(0);
     obj = func_01B08220(0);
-    obj->b146 = 1;
+    obj->useTransform = 1;
     func_002DD128(obj);
     func_002DD318(obj, obj, w->f31C8);
-    copy_q(&obj->q30, &w->qA90);
+    copy_q(&obj->transform.q[3], &w->qA90);
 }
 
 void func_01B01A58(void)

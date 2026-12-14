@@ -1,3 +1,4 @@
+#include "p9_camera.h"
 #include "particle_part_scene.h"
 
 static inline void copy_vec(void *src, void *dst)
@@ -11,17 +12,17 @@ extern PartScene9612 *D_01B0A568;
 extern void func_002DD128(void *);
 extern void func_002DD318(void *, void *, float);
 extern void func_01B076E8(int);
-extern u8 *func_01B07A18(int);
+extern P9Camera *func_01B07A18(int);
 
 void func_01B01FA0(void)
 {
     PartScene9612 *s = D_01B0A568;
-    u8 *p;
+    P9Camera *p;
 
     func_01B076E8(0);
     p = func_01B07A18(0);
-    p[0x146] = 1;
+    p->useTransform = 1;
     func_002DD128(p);
     func_002DD318(p, p, s->f1800);
-    copy_vec(s->vec1500, p + 0x30);
+    copy_vec(s->vec1500, p->transform.m[3]);
 }

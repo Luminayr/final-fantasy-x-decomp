@@ -1,3 +1,4 @@
+#include "p9_camera.h"
 #include "common.h"
 
 static inline void copy_vec(void *src, void *dst)
@@ -5,13 +6,6 @@ static inline void copy_vec(void *src, void *dst)
     __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
     __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
 }
-
-typedef struct {
-    u8 pad00[0x30];
-    float vec30[4];
-    u8 pad40[0x106];
-    u8 b146;
-} ModelObj;
 
 typedef struct {
     u8 pad00[0xBE0];
@@ -41,19 +35,19 @@ extern void func_01B04750(void *, int);
 extern void func_01B05800(void *);
 extern void func_01B06D68(int);
 extern void func_01B06EA8(void);
-extern ModelObj *func_01B07098(int);
+extern P9Camera *func_01B07098(int);
 
 void func_01B01C50(void)
 {
     OvlState *s = D_01B096A0;
-    ModelObj *m;
+    P9Camera *m;
 
     func_01B06D68(0);
     m = func_01B07098(0);
-    m->b146 = 1;
+    m->useTransform = 1;
     func_002DD128(m);
     func_002DD318(m, m, s->fE08);
-    copy_vec(s->vecBE0, m->vec30);
+    copy_vec(s->vecBE0, m->transform.m[3]);
 }
 
 void func_01B01CC0(void)

@@ -1,3 +1,4 @@
+#include "screen_projection.h"
 #include "color_track.h"
 #include "common.h"
 #include "vu0.h"
@@ -13,24 +14,6 @@ typedef struct Ovl09633Sub {
 } Ovl09633Sub; /* size 0x130 */
 
  /* size 0xA0 */
-
-typedef struct Ovl09633ObjB {
-    u8 pad00[0xF0];
-    u8 bF0;             /* 0xF0 */
-    u8 bF1;             /* 0xF1 */
-    u8 bF2;             /* 0xF2 */
-    u8 bF3;             /* 0xF3 */
-    u8 padF4[0x4];
-    float fF8;          /* 0xF8 */
-    float fFC;          /* 0xFC */
-    int w100;           /* 0x100 */
-    u8 pad104[0xC];
-    int w110;           /* 0x110 */
-    u8 pad114[0xC];
-    int w120;           /* 0x120 */
-    s16 h124;           /* 0x124 */
-    u8 pad126[0x1A];
-} Ovl09633ObjB; /* size 0x140 */
 
 typedef struct Ovl09633Arg {
     u8 pad00[0x2C];
@@ -58,7 +41,7 @@ typedef struct Ovl09633Work {
     ColorTrack objA[2];   /* 0x1A70, 0x1B10 */
     u8 b1BB0[0x40];         /* 0x1BB0 */
     u8 b1BF0[0x90];         /* 0x1BF0 */
-    Ovl09633ObjB objB[3];   /* 0x1C80, 0x1DC0, 0x1F00 */
+    ScreenProjection objB[3];   /* 0x1C80, 0x1DC0, 0x1F00 */
     u8 pad2040[0x230];
     float f2270;            /* 0x2270 */
     u8 pad2274[0xC];
@@ -252,7 +235,7 @@ void func_01B02630(void)
     Ovl09633Work *w = D_01B0A270;
     Ovl09633Sub *s;
     ColorTrack *oa;
-    Ovl09633ObjB *ob;
+    ScreenProjection *ob;
 
     func_01B06078(D_01B0A0E8, &w->sub[5]);
     func_01B06078(D_01B0A0E8, &w->sub[8]);
@@ -280,16 +263,16 @@ void func_01B02630(void)
     func_01B092B8(oa, 0xA);
 
     ob = &w->objB[0];
-    ob->bF0 = 0x80;
-    ob->bF1 = 0x80;
-    ob->bF2 = 0x80;
-    ob->bF3 = 0x40;
-    ob->h124 = 4;
-    ob->fF8 = 0.02f;
-    ob->fFC = 0.01f;
-    ob->w120 = 0;
+    ob->rgba[0] = 0x80;
+    ob->rgba[1] = 0x80;
+    ob->rgba[2] = 0x80;
+    ob->rgba[3] = 0x40;
+    ob->mode = 4;
+    ob->params[0] = 0.02f;
+    ob->params[1] = 0.01f;
+    ob->target = 0;
     ob->w110 = 0;
-    ob->w100 = 0;
+    ob->params[2] = 0;
     func_01B09C40(ob, 0x32);
 
     func_01B09470(w->b1BF0, 0x14, 0xA, 0.34f, 1.0f);
@@ -300,7 +283,7 @@ void func_01B027B8(void)
     Ovl09633Work *w = D_01B0A270;
     Ovl09633Sub *s;
     ColorTrack *oa;
-    Ovl09633ObjB *ob;
+    ScreenProjection *ob;
 
     s = &w->sub[2];
     func_01B05C08(D_01B0A0E8, s, 2, 6, 0, 0, 0.012f);
@@ -323,16 +306,16 @@ void func_01B027B8(void)
     func_01B092B8(oa, 0xA);
 
     ob = &w->objB[1];
-    ob->bF3 = 0x40;
-    ob->bF0 = 0x80;
-    ob->bF1 = 0x80;
-    ob->bF2 = 0x80;
-    ob->h124 = 4;
-    ob->fF8 = 0.02f;
-    ob->fFC = 0.01f;
-    ob->w120 = 0;
+    ob->rgba[3] = 0x40;
+    ob->rgba[0] = 0x80;
+    ob->rgba[1] = 0x80;
+    ob->rgba[2] = 0x80;
+    ob->mode = 4;
+    ob->params[0] = 0.02f;
+    ob->params[1] = 0.01f;
+    ob->target = 0;
     ob->w110 = 0;
-    ob->w100 = 0;
+    ob->params[2] = 0;
     func_01B09C40(ob, 0x32);
 
     func_01B09470(w->b1BB0, 1, 0, 1.0f, 0.34f);
@@ -344,7 +327,7 @@ void func_01B02938(void)
     Ovl09633Work *w = D_01B0A270;
     Ovl09633Sub *s;
     ColorTrack *oa;
-    Ovl09633ObjB *ob;
+    ScreenProjection *ob;
 
     s = &w->sub[3];
     func_01B05C08(D_01B0A0E8, s, 3, 6, 0, 0, 0.008f);
@@ -367,16 +350,16 @@ void func_01B02938(void)
     func_01B092B8(oa, 0xA);
 
     ob = &w->objB[2];
-    ob->bF3 = 0x40;
-    ob->bF0 = 0x80;
-    ob->bF1 = 0x80;
-    ob->bF2 = 0x80;
-    ob->h124 = 4;
-    ob->fF8 = 0.02f;
-    ob->fFC = 0.01f;
-    ob->w120 = 0;
+    ob->rgba[3] = 0x40;
+    ob->rgba[0] = 0x80;
+    ob->rgba[1] = 0x80;
+    ob->rgba[2] = 0x80;
+    ob->mode = 4;
+    ob->params[0] = 0.02f;
+    ob->params[1] = 0.01f;
+    ob->target = 0;
     ob->w110 = 0;
-    ob->w100 = 0;
+    ob->params[2] = 0;
     func_01B09C40(ob, 0x32);
 
     func_01B09470(w->b1BB0, 1, 0, 1.0f, 0.34f);
