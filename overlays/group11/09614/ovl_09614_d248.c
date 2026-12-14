@@ -165,6 +165,7 @@ extern SceneRotationNode D_01B05150;
 extern SceneRotationNode D_01B051B0;
 /* Matrix-bearing effect records, indexed in 0x150-byte strides. */
 extern ComponentTransformNode D_01B05210[];
+/* DEBT(ORDER): Keep a separate relocation for node 3 in the first state 12 transform. */
 extern ComponentTransformNode D_01B05600[];
 extern AnimationNode D_01B061D0[9];
 extern DirectionalSpriteEmitter D_01B06AD0;
@@ -534,24 +535,31 @@ retry:
             parent = &D_01B00F70;
             command = &m60.h;
             p4e20 = &D_01B04DC0[2];
+            /* DEBT(ORDER): Form the command address after the position address. */
             asm("" : "+r"(command) : "r"(p4e20));
+            /* DEBT(ORDER): Finish the parent address before storing the position. */
             asm("" : "+r"(command) : "r"(parent));
             (&m60.h.p)->p0 = p4e20;
+            /* DEBT(ORDER): Keep the position store ahead of the state update. */
             asm("" : : : "memory");
             *(u32 *)&D_01B0ACA8.state = 160;
             initial = command;
             component = &D_01B05210[1];
+            /* DEBT(ORDER): Reserve v0 while forming the component address and first argument. */
             asm("" : "+m"(D_01B0ACA8.state) : "r"(initial), "r"(component) : "$2");
             (&command->vectorNode)->parent = parent;
+            /* DEBT(ORDER): Leave the next position calculation in the call delay slot. */
             asm("" : : "m"((&command->vectorNode)->parent));
             p4e50 = p4e20 + 1;
             func_01B16A10(initial);
+            /* DEBT(ORDER): Load the unit scale before the position query. */
             asm("" : : "f"(1.0f));
             m60.h.p.p0 = p4af0;
             m60.h.p.p4 = p4e20->vector;
             func_01B12C00(command);
             animationIndex = 1;
             slot = &D_01B061D0[1];
+            /* DEBT(ORDER): Keep the slot index live from the position query through resource setup. */
             asm("" : "+r"(animationIndex));
             p4e20->vector[1] -= 3.0f;
             /* DEBT(ORDER): Finish the position vector before storing the scale node's parent. */
@@ -573,6 +581,7 @@ retry:
                 (&command->link)->source = D_01B00D30;
                 m60.h.link.rotation = rotation;
                 m60.h.link.position = p4e20;
+                /* DEBT(ORDER): Store position and rotation before publishing the scale pointer. */
                 asm("" : "+r"(p4e50) : "m"(m60.h.link.position), "m"(m60.h.link.rotation));
             }
             m60.h.link.scale = p4e50;
@@ -581,6 +590,7 @@ retry:
             command->link.parent = parent;
             func_01B18230(&command->link);
             {
+                /* DEBT(REG): Keep the program table in a2 while v0 is reused for activation. */
                 /* DEBT(ORDER): Load the table before the component state changes. */
                 register AnimationPrograms *programs asm("$6") = *(AnimationPrograms *volatile *)&D_01B1D5EC;
                 /* DEBT(REG): Use a1 for the data address while v0 holds the activation byte. */
@@ -600,6 +610,7 @@ retry:
                 command->particle.index = animationIndex;
             }
             func_01B1B208(&command->particle);
+            /* DEBT(ORDER): Keep the controller's saved slot live across animation setup. */
             asm("" : : "r"(p62d0));
             {
                 struct Oef2Hdr *resource = D_01B00960;
@@ -699,6 +710,7 @@ retry:
                 extern Obj4B90 trailActor asm("D_01B04B90");
                 /* DEBT(REG): Use v0 for the actor address before reusing it for the joint. */
                 register Obj4B90 *actor asm("$2") = &trailActor;
+                /* DEBT(ORDER): Materialize the actor pointer before accessing the character. */
                 asm("" : "+r"(actor));
                 character = actor->chr;
             }
@@ -771,8 +783,10 @@ retry:
                     int index = 7;
 
                     xf->state = active;
+                    /* DEBT(ORDER): Keep the activation byte live through the state store. */
                     asm("" : : "r"(active));
                     m60.h.particle.resource = programs;
+                    /* DEBT(ORDER): Form the data pointer before storing the transform. */
                     asm("" : : "r"(D_01B1D5C0));
                     {
                         /* DEBT(FAKE): Name this parent separately so GCC forms its address
@@ -802,10 +816,12 @@ retry:
                     scale = (P6Node30 *)p5360->scale;
                     /* DEBT(FAKE): Split the rotation address after preparing the scale and width. */
                     MIPS_LUI_HI_AFTER_RF(rotation, D_01B05120, scale, 0.126f);
+                    /* DEBT(ORDER): Delay the flag address in a1 until the rotation store. */
                     asm("" : "+r"(position) : : "$5");
                     /* DEBT(FAKE): Finish the address in a0 after forming the position pointer. */
                     MIPS_ADDIU_LO(rotation, rotation, D_01B05120);
                     ((volatile ComponentTransformNode *)p5360)->rotation = rotation;
+                    /* DEBT(ORDER): Keep the width store between the rotation and position stores. */
                     asm("" : "+m"(scale->v.w));
                     *(volatile float *)&scale->v.w = 0.126f;
                     m60.h.b1.p0 = p5360;
@@ -911,6 +927,7 @@ retry:
     case 71:
         {
             MsgU *first = &m60.h;
+            /* DEBT(ORDER): Pass this argument directly in a0 before forming the flag message. */
             asm("" : "+r"(first));
             m60.h.p.p4 = NULL;
             m60.h.p.p0 = p4b90;
@@ -956,14 +973,17 @@ retry:
         if (s->timer >= 2) {
             {
                 MsgU *first = &m60.h;
+                /* DEBT(ORDER): Form the first call argument directly in a0. */
                 asm("" : "+r"(first));
                 m60.h.p.p0 = p62d0;
+                /* DEBT(ORDER): Store slot 1 before forming the call argument. */
                 asm("" : "+m"(m60.h.p.p0));
                 m60.h.p.p4 = NULL;
                 func_01B1B160(first);
             }
             {
                 MsgU *second = &m60.h;
+                /* DEBT(ORDER): Form the slot 3 address alongside the second argument pointer. */
                 asm("" : "+r"(second) : "r"(&D_01B061D0[3]));
                 m60.h.p.p0 = &D_01B061D0[3];
                 m60.h.p.p4 = NULL;
@@ -997,6 +1017,7 @@ retry:
             float z = -50.0f;
             float w = 1.0f;
 
+            /* DEBT(ORDER): Prepare both addresses before the Z store, leaving v1 for the matrix base. */
             asm("" : : "r"(vec40), "r"(p5600) : "$2");
             vec40[2] = z;
             matrix = p5600->matrix;
@@ -1044,7 +1065,9 @@ retry:
             register float *origin asm("$3");
             /* DEBT(REG): Compute the velocity row in a1 before a0 becomes the call argument. */
             register float *velocity asm("$5");
+            /* DEBT(ORDER): Form the stack address before completing the matrix and parent addresses. */
             asm("" : "=m"(m60.h.emitter.parent) : "r"(emitter));
+            /* DEBT(ORDER): Reserve v1 and a1 for the origin and velocity calculations. */
             asm("" : : "r"(matrix), "r"(root) : "$3", "$5");
             origin = &base->node.v.x;
             velocity = matrix->matrix[2];
@@ -1130,6 +1153,7 @@ retry:
             register int timer asm("$4") = 0;
             D_01B0ACA8.state = next;
             rot = &D_01B051B0;
+            /* DEBT(ORDER): Prepare the timer and load Y and Z before clearing the first rotation angle. */
             asm("" : : "r"(timer), "f"(p4f70->vector[1]), "f"(p4f70->vector[2]));
             rot->angles[0] = 0;
             p4f70->vector[1] -= 60.0f;
@@ -1194,12 +1218,16 @@ retry:
             /* DEBT(REG): Keep X in f1 while f0 holds Z. */
             register float x asm("$f1") = -10.0f;
             actor = D_01B00B84;
+            /* DEBT(ORDER): Start the character ID load before materializing X. */
             asm("" : "+r"(actor));
+            /* DEBT(ORDER): Reserve v0 for the position after X so v1 loads the ID. */
             asm("" : "+f"(x) : : "$2");
             z = -60.0f;
             n = &D_01B04DC0[9];
+            /* DEBT(ORDER): Prepare the position and Z before using the actor ID. */
             asm("" : "+r"(actor) : "r"(n), "f"(z));
             rotation = &D_01B051B0;
+            /* DEBT(ORDER): Reuse v1 for the rotation after the ID load and before the vector stores. */
             asm("" : "+r"(rotation) : "r"(actor) : "memory");
             n->vector[0] = x;
             n->vector[1] = 0.0f;
@@ -1211,6 +1239,7 @@ retry:
         {
             /* DEBT(REG): Use a1 for the character node before clearing the second argument. */
             register Obj4B90 *ch asm("$5") = p4b90;
+            /* DEBT(ORDER): Materialize the node address before loading its character pointer. */
             asm("" : "+r"(ch));
             Ch_MotionSetHokan(ch->chr, 0);
         }
@@ -1291,12 +1320,16 @@ retry:
             command = &m60.h;
             node = &D_01B0AB50[5];
             resource = D_01B00960;
+            /* DEBT(ORDER): Complete the header load before setting up the links. */
             asm("" : "+r"(resource));
+            /* DEBT(ORDER): Keep the command address live across the header load. */
             asm("" : "+r"(command) : "r"(resource));
             component = &D_01B05210[0];
             target = D_01B00CA0;
+            /* DEBT(ORDER): Form the target address across the parent store. */
             asm("" : "+r"(target));
             command->a9.parent = &D_01B00F70;
+            /* DEBT(ORDER): Keep the source in a1 through the parent store. */
             asm("" : "+r"(component));
             index = 5;
             m60.h.a9.source = component;
@@ -1366,6 +1399,7 @@ retry:
             D_01B04970.color[0] = 1.0f;
             {
                 LightFadeWithThreshold *fade = &m60.h.lightThreshold;
+                /* DEBT(ORDER): Address the mode from the stack in the call delay slot. */
                 (&m60.h.light)->mode = 0;
                 fade->fade.object = &D_01B04970;
                 fade->fade.rate = 0.05f;

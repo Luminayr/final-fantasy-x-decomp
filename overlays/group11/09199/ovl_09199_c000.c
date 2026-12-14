@@ -165,6 +165,7 @@ typedef union {
     } m60;
 } Msg50;
 
+/* DEBT(ORDER): Pass the same message twice to preserve stack and register addressing. */
 static inline void setup_animation(Msg50 *msg, Msg50 *m, AnimationNode *node,
                                    ComponentTransformNode *component, int program)
 {
@@ -375,6 +376,7 @@ retry:
         m50.resource.resource = D_01B00848;
         /* DEBT(ORDER): Store the resource node before clearing its index. */
         *(ResourceNode *volatile *)&m50.resource.object = &D_01B09AB0[0];
+        /* DEBT(ORDER): Keep the source address live through the parent store. */
         asm("" : "+m"(m50.resource.parent) : "r"(&D_01B00AB0));
         /* DEBT(ORDER): Clear the index after the node address is ready. */
         *(volatile s32 *)&m50.resource.index = 0;
@@ -403,6 +405,7 @@ retry:
             {
                 /* DEBT(REG): Reuse v0 for the rotation address after storing component data. */
                 register u8 *rotation asm("$2");
+                /* DEBT(ORDER): Write component data before the scale factor and position. */
                 m50.transform.object = p77b0;
                 *(void *volatile *)&m->transform.componentData = &D_01B00AB0;
                 p7270->v.x = 1.0f;
@@ -446,6 +449,7 @@ retry:
                 register P6Node30 *node asm("$4") = &D_01B07390;
                 m50.transform.object = p7cf0;
                 m->transform.componentData = &D_01B00AB0;
+                /* DEBT(ORDER): Keep the W store after component data while using a separate position pointer. */
                 asm("" : "+r"(node) : "m"(m50.transform.componentData));
                 /* DEBT(ORDER): Keep the node in a0 through the object store
                    so the position address is ready before the parent store. */
@@ -510,6 +514,7 @@ retry:
                 register AnimationNode *node asm("$3") = &D_01B08CB0[3];
                 /* DEBT(REG): Reuse a1 for its transform after the index store. */
                 register ComponentTransformNode *xf asm("$5") = &D_01B077B0[3];
+                /* DEBT(ORDER): Form both addresses before the final two stores. */
                 asm("" : "+r"(node), "+r"(xf));
                 m50.animation.object = node;
                 m50.animation.transform = xf;
@@ -542,6 +547,7 @@ retry:
             p72a0->v.y = 1.0f;
             p72a0->v.z = 1.0f;
             p72a0->v.w = 0.03f;
+            /* DEBT(ORDER): As in state 11, store the ring parent after Z and W. */
             ((P6LinkArg *)m)->ringParent = parent;
             ((ComponentTransformInit *)&m50)->position = p7130;
             ((ComponentTransformInit *)&m50)->rotation = rotationBase;
@@ -589,6 +595,7 @@ retry:
                 step = 1.0f / 24.0f;
                 m50.color.transition = p6f30;
                 m->color.step = step;
+                /* DEBT(ORDER): Delay the unit scale load until after the fade call. */
                 asm("" : "+m"(m50.color.step) : : "$f20");
                 m->color.repetitions = 1;
             }
@@ -679,6 +686,7 @@ retry:
         p73f0->v.w = 0.12f;
         m50.transform.object = p7e40;
         m->transform.componentData = &D_01B00AB0;
+        /* DEBT(ORDER): As in state 11, store the ring parent after Z and W. */
         ((P6LinkArg *)m)->ringParent = &D_01B00CF0;
         ((ComponentTransformInit *)&m50)->position = p6df0;
         ((ComponentTransformInit *)&m50)->rotation = rotationBase;
@@ -726,6 +734,7 @@ retry:
         asm volatile("" ::: "$17");
         {
             void **stop;
+            /* DEBT(ORDER): The single iteration keeps the scale node in s6 across the restart. */
             do {
                 D_01B09E40.state = 410;
                 stop = &m84;
@@ -760,8 +769,10 @@ retry:
                 asm("" : "=r"(hold));
                 *(void *volatile *)&message->parent = &D_01B00CF0;
                 source = &D_01B00AB0;
+                /* DEBT(ORDER): Prepare the source before reusing v0 for the target. */
                 asm("" : "+r"(source));
                 message->source = source;
+                /* DEBT(ORDER): Complete the source store before preparing the target. */
                 asm("" : "+m"(m50.resource.source) : "r"(source));
                 m50.resource.target = p7130;
                 /* DEBT(FAKE): End the dummy range with the index ready at the target store. */
@@ -827,7 +838,9 @@ retry:
                 {
                     /* DEBT(REG): Pass the command in a0 before the final node store. */
                     register ResourceNodeInit *arg asm("$4") = message;
+                    /* DEBT(ORDER): Finish the index store before moving the argument. */
                     asm("" : "+m"(m50.resource.index));
+                    /* DEBT(ORDER): Leave the object store in the call delay slot. */
                     asm("" : "+r"(arg));
                     m50.resource.object = node;
                     func_01B19500(arg);
@@ -868,6 +881,7 @@ retry:
         {
             Msg50 *m = &m50;
             {
+                /* DEBT(REG): Keep the program table in a2 until the resource store. */
                 /* DEBT(ORDER): Load the program table before storing the parent pointer. */
                 register AnimationPrograms *programs asm("$6") = *(void *volatile *)&D_01B1C15C;
                 /* DEBT(REG): Keep the data pointer in a1 before reusing a1 for the transform. */
@@ -885,6 +899,7 @@ retry:
                 register ResourceNode *node asm("$17");
                 /* DEBT(REG): Reuse a1 for index 3 after the animation call. */
                 register int index asm("$5");
+                /* DEBT(REG): Load the resource header in a2 before preparing the parent. */
                 /* DEBT(ORDER): The load must precede the parent store. */
                 register struct Oef2Hdr *header asm("$6") = *(struct Oef2Hdr *volatile *)&D_01B00848;
                 node = &D_01B09AB0[3];
@@ -1019,9 +1034,12 @@ retry:
         m50.lightFade.fade.object = p6d30;
         m->lightFade.fade.rate = 0.1f;
         m->lightFade.endThreshold = 1.0f;
+        /* DEBT(ORDER): Signal the first companion before resetting the light channels. */
         *(u32 *)&D_01B09DC0.state = 10000;
+        /* DEBT(ORDER): Keep the message pointer live across the first shutdown signal. */
         asm("" : "+r"(m) : "m"(D_01B09DC0.state));
         call = m;
+        /* DEBT(ORDER): Keep the argument move between the stores to factors[3] and factors[2]. */
         asm("" : "+r"(call));
         p6d30->factors[2] = 1.0f;
         p6d30->factors[1] = 1.0f;
