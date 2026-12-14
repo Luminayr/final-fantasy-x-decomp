@@ -1,26 +1,28 @@
 #include "common.h"
+#include "target_geometry.h"
 
 extern void func_01B03DF0(float *);
 extern double sqrt(double);
 
-int func_01B00FA0(float *out, float *p1, float *p2)
+int func_01B00FA0(float *out, float *start, float *end)
 {
     float center[4];
     float a, b, c;
     float ab2;
     float ac, bc;
     float disc1, disc2;
-    /* DEBT(FAKE): pin float temporaries for exact register allocation */
+    /* DEBT(REG): Keep the first X root in f22 across the second square root. */
     register float x1 __asm__("$f22");
+    /* DEBT(REG): Keep the first Z root in f21 across the second square root. */
     register float z1 __asm__("$f21");
     float x2;
     float z2;
     double db, da;
 
     func_01B03DF0(center);
-    a = p2[2] - p1[2];
-    b = p1[0] - p2[0];
-    c = p2[0] * p1[2] - p1[0] * p2[2];
+    a = end[2] - start[2];
+    b = start[0] - end[0];
+    c = end[0] * start[2] - start[0] * end[2];
     c += a * center[0] + b * center[2];
     ab2 = a * a + b * b;
     ac = a * c;
@@ -61,6 +63,7 @@ int func_01B00FA0(float *out, float *p1, float *p2)
     }
 
     {
+        /* DEBT(REG): Reuse the center X coordinate in f1 for both roots. */
         register float cx __asm__("$f1") = center[0];
         float cz = center[2];
         x1 += cx;
@@ -76,13 +79,15 @@ int func_01B00FA0(float *out, float *p1, float *p2)
 
     {
         float f6 = out[1];
-        register float f2 __asm__("$f2") = p1[0];
-        float f0 = p2[0];
+        /* DEBT(REG): Hold the starting X coordinate in f2 for both differences. */
+        register float f2 __asm__("$f2") = start[0];
+        float f0 = end[0];
+        /* DEBT(REG): Keep the X displacement in f3 until the direction test. */
         register float f3 __asm__("$f3") = x1 - f2;
-        float f5 = p1[2];
+        float f5 = start[2];
         float f1;
         f0 = f0 - f2;
-        f1 = p2[2];
+        f1 = end[2];
         f0 = f0 * f3;
         f1 = f1 - f5;
         if (f0 >= f6) {
@@ -91,6 +96,7 @@ int func_01B00FA0(float *out, float *p1, float *p2)
                 goto done;
             }
         }
+        /* DEBT(ORDER): Replace the Z coordinate before X for the second root. */
         *(volatile float *)&out[2] = z2;
         *(volatile float *)&out[0] = x2;
     done:
