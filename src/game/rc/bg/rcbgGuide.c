@@ -578,7 +578,7 @@ void func_001961F8(void *obj, float *p0, float *p1, float *rect, float f12_unuse
     dir[0] = p1[0] - p0[0];
     dir[1] = p1[1] - p0[1];
     dir[2] = dir[3] = 0.0f;
-    rcVec3fNormalize((R2Vec4 *)dir);
+    rcVec3fNormalize((Vec4 *)dir);
     ang = func_002E93A0(dir[0]);
     if (dir[1] > 0.0f) {
         ang = 6.2831854820251465f - ang;

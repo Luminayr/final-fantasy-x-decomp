@@ -1,6 +1,4 @@
 /* tu_171 0x1a43b0-0x1a4a38: medium; rcfxParticle (config/tu_map.tsv) */
-#define func_001A43B0 _hdr_func_001A43B0
-#define rcfxParticleAddForce _hdr_rcfxParticleAddForce
 #include "common.h"
 #include "ffx/q3.h"
 #include "ffx/s2.h"
@@ -8,8 +6,6 @@
 #include "ffx/v2.h"
 #include "ffx/r2.h"
 #include "ffx/g2.h"
-#undef rcfxParticleAddForce
-#undef func_001A43B0
 
 void func_001A43B0(void)
 {
@@ -28,49 +24,49 @@ void func_001A43F8(void *p) {
 }
 
 void func_001A4420(R2Obj1A44 *o) {
-    o->f4 = 0.03f;
+    o->step = 0.03f;
     o->fC = 0.001f;
-    o->f14 = 0.1f;
-    o->w0 = 0;
-    o->w8 = 0;
-    o->w10 = 0;
-    o->p18 = 0;
-    o->p1C = 0;
-    o->p20 = 0;
-    o->p24 = 0;
-    o->w28 = 0;
-    o->p2C = 0;
+    o->mass = 0.1f;
+    o->time = 0;
+    o->endTime = 0;
+    o->count = 0;
+    o->positions = 0;
+    o->normals = 0;
+    o->velocity = 0;
+    o->force = 0;
+    o->forceCount = 0;
+    o->forces = 0;
     o->w30 = 0;
 }
 
 void func_001A4480(void *p) {
     R2Obj1A44 *o = p;
 
-    if (o->p18) {
-        func_0018FC10(o->p18);
-        o->p18 = 0;
+    if (o->positions) {
+        func_0018FC10(o->positions);
+        o->positions = 0;
     }
-    if (o->p1C) {
-        func_0018FC10(o->p1C);
-        o->p1C = 0;
+    if (o->normals) {
+        func_0018FC10(o->normals);
+        o->normals = 0;
     }
-    if (o->p20) {
-        func_0018FC10(o->p20);
-        o->p20 = 0;
+    if (o->velocity) {
+        func_0018FC10(o->velocity);
+        o->velocity = 0;
     }
-    if (o->p24) {
-        func_0018FC10(o->p24);
-        o->p24 = 0;
+    if (o->force) {
+        func_0018FC10(o->force);
+        o->force = 0;
     }
     func_001A46E8(o);
 }
 
 void func_001A4508(R2Obj1A44 *o, int n) {
-    o->w10 = n;
-    o->p18 = _rcRealloc(o->p18, n * 16, D_0056DE20, 0x46);
-    o->p1C = _rcRealloc(o->p1C, n * 16, D_0056DE20, 0x47);
-    o->p20 = _rcRealloc(o->p20, n * 16, D_0056DE20, 0x48);
-    o->p24 = _rcRealloc(o->p24, n * 16, D_0056DE20, 0x49);
+    o->count = n;
+    o->positions = _rcRealloc(o->positions, n * 16, D_0056DE20, 0x46);
+    o->normals = _rcRealloc(o->normals, n * 16, D_0056DE20, 0x47);
+    o->velocity = _rcRealloc(o->velocity, n * 16, D_0056DE20, 0x48);
+    o->force = _rcRealloc(o->force, n * 16, D_0056DE20, 0x49);
 }
 
 void rcfxParticleAddForce(R2Obj1A44 *o, void *f)
@@ -78,53 +74,48 @@ void rcfxParticleAddForce(R2Obj1A44 *o, void *f)
     int i;
     int j;
 
-    for (i = 0; i < o->w28; i++) {
-        if (*(s32 *)((u8 *)f + 0x18) < *(s32 *)((u8 *)o->p2C[i] + 0x18)) {
+    for (i = 0; i < o->forceCount; i++) {
+        if (((RcfxForce *)f)->priority < o->forces[i]->priority) {
             int n;
-            o->p2C = _rcRealloc(o->p2C, (o->w28 + 1) * 4, D_0056DE20, 0x58);
-            n = o->w28;
-            o->w28 = n + 1;
+            o->forces = _rcRealloc(o->forces, (o->forceCount + 1) * 4, D_0056DE20, 0x58);
+            n = o->forceCount;
+            o->forceCount = n + 1;
             for (j = n; j > i; j--) {
-                o->p2C[j] = o->p2C[j - 1];
+                o->forces[j] = o->forces[j - 1];
             }
-            o->p2C[i] = f;
+            o->forces[i] = f;
             return;
         }
     }
-    o->p2C = _rcRealloc(o->p2C, (o->w28 + 1) * 4, D_0056DE20, 0x65);
+    o->forces = _rcRealloc(o->forces, (o->forceCount + 1) * 4, D_0056DE20, 0x65);
     {
-        int n = o->w28;
-        o->w28 = n + 1;
-        o->p2C[n] = f;
+        int n = o->forceCount;
+        o->forceCount = n + 1;
+        o->forces[n] = f;
     }
 }
-
-typedef struct RcfxForce {
-    int w0;
-    void (*fn4)(struct RcfxForce *);
-} RcfxForce;
 
 void func_001A46E8(void *p) {
     R2Obj1A44 *o = p;
     int i;
 
-    for (i = 0; i < o->w28; i++) {
-        RcfxForce *f = (RcfxForce *)o->p2C[i];
-        if (f->fn4 != 0) {
-            f->fn4(f);
+    for (i = 0; i < o->forceCount; i++) {
+        RcfxForce *f = o->forces[i];
+        if (f->destroy != 0) {
+            f->destroy(f);
         }
     }
-    if (o->p2C != 0) {
-        func_0018FC10(o->p2C);
-        o->p2C = 0;
+    if (o->forces != 0) {
+        func_0018FC10(o->forces);
+        o->forces = 0;
     }
 }
 
 void rcfxParticleResetForce(R2Obj1A44 *o) {
     int i;
-    for (i = 0; i < o->w28; i++) {
-        if (o->p2C[i]->fn10 != 0) {
-            o->p2C[i]->fn10(o->p2C[i], o);
+    for (i = 0; i < o->forceCount; i++) {
+        if (o->forces[i]->reset != 0) {
+            o->forces[i]->reset(o->forces[i], o);
         }
     }
     func_001A47F0(o);
@@ -132,46 +123,41 @@ void rcfxParticleResetForce(R2Obj1A44 *o) {
 
 void func_001A47F0(R2Obj1A44 *o) {
     int i;
-    for (i = 0; i < o->w10; i++) {
-        o->p20[i].x = o->p20[i].y = o->p20[i].z = o->p20[i].w = 0.0f;
+    for (i = 0; i < o->count; i++) {
+        o->velocity[i].x = o->velocity[i].y = o->velocity[i].z = o->velocity[i].w = 0.0f;
     }
 }
 
 #include "vu0.h"
 
-typedef struct RcfxForce2 {
-    u8 pad0[0x14];
-    void (*fn14)(struct RcfxForce2 *, R2Obj1A44 *);
-} RcfxForce2;
-
 void rcfxParticleCalcForce(R2Obj1A44 *o)
 {
     int i;
-    int n = o->w10;
-    R2Vec4 *force = (R2Vec4 *)o->p24;
-    R2Vec4 *pos = (R2Vec4 *)o->p18;
-    R2Vec4 *vel = o->p20;
-    register float mass __asm__("$f0") = o->f14;
-    float dt = o->f4;
-    register float dt_mass __asm__("$f21");
+    int n = o->count;
+    Vec4 *force = o->force;
+    Vec4 *pos = o->positions;
+    Vec4 *vel = o->velocity;
+    register float mass __asm__("$f0") = o->mass; /* DEBT(REG): divide by the mass in f0 before dispatch */
+    register float dt_mass __asm__("$f21"); /* DEBT(REG): preserve the step to mass ratio across force callbacks */
+    float dt = o->step;
     float tmp[4];
 
     for (i = 0; i < n; i++) {
         force[i].x = force[i].y = force[i].z = force[i].w = 0.0f;
     }
     dt_mass = dt / mass;
-    for (i = 0; i < o->w28; i++) {
-        RcfxForce2 *f = (RcfxForce2 *)o->p2C[i];
-        if (f->fn14 != 0) {
-            f->fn14(f, o);
+    for (i = 0; i < o->forceCount; i++) {
+        RcfxForce *f = o->forces[i];
+        if (f->apply != 0) {
+            f->apply(f, o);
         }
     }
     {
         int k_dm;
         MIPS_MFC1(k_dm, dt_mass);
         for (i = 0; i < n; i++) {
-            register float *t __asm__("$2") = tmp;
-            register int k_dt __asm__("$7");
+            register float *t __asm__("$2") = tmp; /* DEBT(REG): keep the VU0 scratch vector address in v0 */
+            register int k_dt __asm__("$7"); /* DEBT(REG): feed the time step to VU0 through a3 */
             VU0_LQC2(31, 0, &force[i]);
             VU0_QMTC2_NI(30, k_dm);
             VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
@@ -194,28 +180,19 @@ void rcfxParticleCalcForce(R2Obj1A44 *o)
             VU0_SQC2(31, 0, &pos[i]);
         }
     }
-    o->f4 = dt;
+    o->step = dt;
 }
-
-typedef struct {
-    float t;
-    float dt;
-    float end;
-} RcfxTime;
-
-extern void rcfxParticleCalcForce(struct R2Obj1A44 *o);
 
 void rcfxParticleSetTime(struct R2Obj1A44 *o, float f)
 {
-    RcfxTime *tm = (RcfxTime *)o;
     int i = 0x20;
-    float end = tm->t + 0.5f;
+    float end = o->time + 0.5f;
 
-    tm->end = end;
-    while (tm->t < end) {
+    o->endTime = end;
+    while (o->time < end) {
         rcfxParticleCalcForce(o);
         i--;
-        tm->t += tm->dt;
+        o->time += o->step;
         if (i <= 0) {
             break;
         }

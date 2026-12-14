@@ -25,7 +25,7 @@ void rcbgPSimCreateFromOMD(R2ObjA8 *sim, int model, float scale);
 void rcbgPSimAddNail(R2ObjA8 *sim, int which, s32 *indices, int count);
 void rcbgPSimAddDamp(R2ObjA8 *sim, float damping);
 void rcbgPSimAddGravity(R2ObjA8 *sim, float *gravity);
-void rcbgPSimAddWind(R2ObjA8 *sim, const Vec4 *direction, const Vec4 *variation, float strength);
+void rcbgPSimAddWind(R2ObjA8 *sim, const Vec4 *direction, const Vec4 *variation, float windInterval);
 void func_00198690(R2ObjA8 *sim);
 void func_00198730(R2ObjA8 *sim);
 void func_00198820(R2ObjA8 *sim, int count);

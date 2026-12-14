@@ -104,7 +104,7 @@ void func_00197E10(R2ObjA8 *o, S2Vt *model)
     o->particles = part;
     hdr = model->data;
     func_001A4508(part, hdr->count);
-    pos = o->particles->p18;
+    pos = o->particles->positions;
     {
         float sc = func_00195688(model);
         V2PartData *h = model->data;
@@ -181,7 +181,7 @@ void func_00197E10(R2ObjA8 *o, S2Vt *model)
     }
 
     _psim_spring_alloc(spring, n_unique);
-    pos = o->particles->p18;
+    pos = o->particles->positions;
     dst = spring->idx;
     sp_len = spring->len;
     for (i = 0; i < n_edges; i++) {
@@ -230,12 +230,10 @@ void func_00198318(void *a) {
 
 #include "vu0.h"
 
-extern void _nail_set_count(void *, int) __asm__("func_001A4F20");
 
 void rcbgPSimAddNail(R2ObjA8 *arg0, int which, s32 *indices, int count)
 {
-    u8 *o = (u8 *)arg0;
-    u8 *nail;
+    RcfxNail *nail;
     float center[4];
     u32 pos;
     register int i __asm__("$5"); /* DEBT(REG): reuse a1 for the centroid loop index */
@@ -243,8 +241,8 @@ void rcbgPSimAddNail(R2ObjA8 *arg0, int which, s32 *indices, int count)
     float inv;
     int kinv;
 
-    nail = (u8 *)rcfxNailNew();
-    pos = *(u32 *)(*(u8 **)(o + 0x18) + 0x18);
+    nail = rcfxNailNew();
+    pos = (u32)arg0->particles->positions;
     center[0] = center[1] = center[2] = center[3] = 0.0f;
     for (i = 0; i < count; i++) {
         u32 p = (indices[i] << 4) + pos;
@@ -260,9 +258,9 @@ void rcbgPSimAddNail(R2ObjA8 *arg0, int which, s32 *indices, int count)
     VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
     VU0_SQC2(31, 0, center);
 
-    _nail_set_count(nail, count);
+    func_001A4F20(nail, count);
     {
-        R2Vec4 *dst = *(R2Vec4 **)(nail + 0x24);
+        Vec4 *dst = nail->local;
         for (j = 0; j < count; j++) {
             u32 p = (indices[j] << 4) + pos;
             float *c = center;
@@ -277,20 +275,20 @@ void rcbgPSimAddNail(R2ObjA8 *arg0, int which, s32 *indices, int count)
             }
         }
     }
-    func_002EEF1C(*(void **)(nail + 0x20), indices, count * 4);
+    func_002EEF1C(nail->indices, indices, count * 4);
     if (which != 0) {
-        *(void **)(nail + 0x34) = o + 0x60;
+        nail->anchor = arg0->anchors[1];
     } else {
-        *(void **)(nail + 0x34) = o + 0x20;
+        nail->anchor = arg0->anchors[0];
     }
-    func_002DD128(*(void **)(nail + 0x34));
+    func_002DD128(nail->anchor);
     {
-        float *m = *(float **)(nail + 0x34);
-        m[12] = center[0];
-        m[13] = center[1];
-        m[14] = center[2];
+        float (*m)[4] = nail->anchor;
+        m[3][0] = center[0];
+        m[3][1] = center[1];
+        m[3][2] = center[2];
     }
-    rcfxParticleAddForce(*(void **)(o + 0x18), nail);
+    rcfxParticleAddForce(arg0->particles, &nail->base);
 }
 
 void rcbgPSimAddDamp(R2ObjA8 *o, float f) {
@@ -321,11 +319,11 @@ void rcbgPSimAddGravity(R2ObjA8 *o, float *g)
     rcfxParticleAddForce(o->particles, p);
 }
 
-void rcbgPSimAddWind(R2ObjA8 *o, const Vec4 *direction, const Vec4 *variation, float strength) {
-    void *p = rcfxWindNew();
+void rcbgPSimAddWind(R2ObjA8 *o, const Vec4 *direction, const Vec4 *variation, float windInterval) {
+    RcfxWind *p = rcfxWindNew();
 
-    rcfxWindCalc(p, direction, variation, strength);
-    rcfxParticleAddForce(o->particles, p);
+    rcfxWindCalc(p, direction, variation, windInterval);
+    rcfxParticleAddForce(o->particles, &p->base);
 }
 
 void func_00198690(R2ObjA8 *o) {
@@ -340,7 +338,7 @@ void func_00198690(R2ObjA8 *o) {
     part = o->model;
     f = func_00195688(part);
     d = part->data;
-    rcbgModelFToS0((u8 *)d + d->off8, o->particles->p18, d->count, f);
+    rcbgModelFToS0((u8 *)d + d->off8, o->particles->positions, d->count, f);
     if (o->model->update != 0) {
         o->model->update(o->model);
     }

@@ -74,10 +74,26 @@ typedef struct R2Vt { u32 id; void *fn4; void *fn8; int wC; } R2Vt;
 /* ---- batch 9 ---- */
 typedef struct R2Cam314870 { Unk317120Rec rec[2]; u8 padC40[0xDA0 - 0xC40]; } R2Cam314870; /* DEBT(NAME): same layout as Unk314840 at +0x30 */
 extern R2Cam314870 D_00314870[];
-typedef struct R2Vec4 { float x, y, z, w; } R2Vec4;
 struct R2Obj1A44;
-typedef struct R2Cb { u8 pad0[0x10]; void (*fn10)(struct R2Cb *, struct R2Obj1A44 *); } R2Cb;
-typedef struct R2Obj1A44 { int w0; float f4; int w8; float fC; int w10; float f14; void *p18, *p1C; R2Vec4 *p20; void *p24; int w28; R2Cb **p2C; int w30; } R2Obj1A44;
+typedef struct RcfxForce {
+    u32 id;
+    void (*destroy)(struct RcfxForce *);
+    int w8, wC;
+    void (*reset)(struct RcfxForce *, struct R2Obj1A44 *);
+    void (*apply)(struct RcfxForce *, struct R2Obj1A44 *);
+    s32 priority;
+} RcfxForce;
+
+typedef struct R2Obj1A44 {
+    float time, step, endTime, fC;
+    int count;
+    float mass;
+    Vec4 *positions;
+    Vec4 *normals, *velocity, *force;
+    int forceCount;
+    RcfxForce **forces;
+    int w30;
+} R2Obj1A44;
 typedef struct R2Obj19B1 { int w0, w4; float f8; int wC, w10; } R2Obj19B1;
 
 extern u8 D_00661920[];
@@ -107,7 +123,6 @@ float func_00110288(Chr *chr);
 void func_0019DE78(W3Reader *r, void *dst, int n);
 void func_0019A420(W3Img *o);
 void func_001A47F0(struct R2Obj1A44 *o);
-void rcfxWindCalc(void *p, const Vec4 *direction, const Vec4 *variation, float strength);
 void func_001B6660(BtlChr *c, float *v);
 void func_001BF470(int i, int v);
 void func_001BF4C0(int i, int v);
@@ -167,19 +182,18 @@ typedef struct R2CfgC0 {
 typedef struct R2ResEnt { u16 h0; u8 pad2[2]; u16 h4; u16 h6; u16 h8; u16 hA; u8 padC[8]; int w14; int w18; u8 pad1C[0x28 - 0x1C]; } R2ResEnt; /* DEBT(NAME): guess */
 typedef struct R2ResTbl { u8 pad0[0x9F200]; u32 cnt; R2ResEnt ent[0x40]; } R2ResTbl; /* DEBT(NAME): guess */
 
-typedef struct R2Obj1A52 {
-    int w0;
-    void *p4;
-    int w8, wC, w10;
-    void *p14;
-    int w18;
+typedef struct RcfxWind {
+    RcfxForce base;
     u8 pad1C[4];
-    float f20, f24;
-    int w28, w2C, w30, w34;
-    float f38;
-    int w3C;
-    float f40, f44, f48, f4C, f50;
-} R2Obj1A52; /* DEBT(NAME): guess */
+    Vec4 direction, variation;
+    float interval;
+    float startTime, endTime;
+    float startValue, endValue;
+    u8 pad54[12];
+} RcfxWind;
+
+void rcfxWindCalc(RcfxWind *wind, const Vec4 *direction, const Vec4 *variation, float windInterval);
+void func_001A5358(RcfxForce *force, R2Obj1A44 *particles);
 
 typedef struct R2Vt2 { u32 id; void *p4; void *p8; void *pC; } R2Vt2; /* DEBT(NAME): guess, object head: id and two code pointers */
 void *func_0019ACB8(void);
@@ -188,10 +202,23 @@ void *rcbgFPm173New(void);
 void func_0019B4F0(void *p);
 void *func_0019B888(void);
 void rcbgFPm565Proc010(void *p);
-void *rcfxNailNew(void);
-void func_001A4F20(void *arg0, s32 n);
+typedef struct RcfxNail {
+    RcfxForce base;
+    s32 count;
+    s32 *indices;
+    Vec4 *local, *target, *current;
+    float lastTime;
+    float (*anchor)[4];
+} RcfxNail;
 
-typedef struct R2Obj1A4E { u32 id; void *p4; int w8, wC; void *p10; void *p14; int w18, w1C, w20, w24, w28, w2C, w30, w34; } R2Obj1A4E; /* DEBT(NAME): guess */
+RcfxNail *rcfxNailNew(void);
+void func_001A4E18(RcfxForce *force);
+void func_001A4E40(RcfxNail *o);
+void func_001A4EA0(RcfxNail *p);
+void func_001A4FC8(RcfxForce *force, R2Obj1A44 *particles);
+void func_001A50B8(RcfxForce *force, R2Obj1A44 *particles);
+void func_001A4F20(RcfxNail *o, s32 n);
+
 
 extern u32 D_0030ECB8;
 extern u32 D_0030ECBC;
@@ -217,7 +244,7 @@ void func_00197C08(struct W3Sub *sub, int a);
 int func_00197C70(struct W3Sub *sub);
 
 typedef struct R2F1C { u8 pad0[0x1C]; float f1C; } R2F1C; /* DEBT(NAME): guess */
-void rcfxParticleAddForce(void *a, void *b);
+void rcfxParticleAddForce(R2Obj1A44 *a, void *b);
 void rcfxParticleResetForce(struct R2Obj1A44 *o);
 
 #endif

@@ -7,37 +7,32 @@
 #include "ffx/g2.h"
 #include "vu0.h"
 
-typedef struct {
-    float x, y, z, w;
-} GravVec;
-
 float func_0018F0E8(void *, void *);
 
-void func_001A5358(void *arg0, void *arg1)
+void func_001A5358(RcfxForce *force, R2Obj1A44 *particles)
 {
-    u8 *a = (u8 *)arg0;
-    u8 *b = (u8 *)arg1;
-    GravVec t0;
-    GravVec t1;
-    float t = *(float *)b;
-    GravVec *nrm = *(GravVec **)(b + 0x1C);
-    s32 cnt = *(s32 *)(b + 0x10);
-    GravVec *dst = *(GravVec **)(b + 0x24);
+    RcfxWind *wind = (RcfxWind *)force;
+    Vec4 t0;
+    Vec4 t1;
+    float t = particles->time;
+    Vec4 *nrm = particles->normals;
+    s32 cnt = particles->count;
+    Vec4 *dst = particles->force;
     float s;
     s32 i;
 
-    if (*(float *)(a + 0x48) < t) {
-        *(float *)(a + 0x44) = *(float *)(a + 0x48);
-        *(float *)(a + 0x4C) = *(float *)(a + 0x50);
-        *(float *)(a + 0x48) = *(float *)(a + 0x48) + *(float *)(a + 0x40);
-        *(float *)(a + 0x50) = 1.0f - (func_002EFD78() * 4.656613e-10f) * 2.0f;
+    if (wind->endTime < t) {
+        wind->startTime = wind->endTime;
+        wind->startValue = wind->endValue;
+        wind->endTime = wind->endTime + wind->interval;
+        wind->endValue = 1.0f - (func_002EFD78() * 4.656613e-10f) * 2.0f;
     }
-    t = (t - *(float *)(a + 0x44)) / *(float *)(a + 0x40);
+    t = (t - wind->startTime) / wind->interval;
     t = t * t * (3.0f - (t + t));
-    s = *(float *)(a + 0x4C) + (*(float *)(a + 0x50) - *(float *)(a + 0x4C)) * t;
+    s = wind->startValue + (wind->endValue - wind->startValue) * t;
     {
-        GravVec *tp = &t1;
-        u8 *src = a + 0x30;
+        Vec4 *tp = &t1;
+        Vec4 *src = &wind->variation;
         u32 bits;
 
         MIPS_MFC1(bits, s);
@@ -47,7 +42,7 @@ void func_001A5358(void *arg0, void *arg1)
         VU0_SQC2(31, 0, tp);
     }
 
-    VU0_LQC2(31, 0, a + 0x20);
+    VU0_LQC2(31, 0, &wind->direction);
     VU0_LQC2(30, 0, &t1);
     VU0_OP("vadd.xyz $vf31, $vf31, $vf30");
     VU0_SQC2_NR(31, 0, &t0);
@@ -66,8 +61,8 @@ void func_001A5358(void *arg0, void *arg1)
             VU0_SQC2(31, 0, &dst[i]);
         }
     } else if (cnt > 0) {
-        GravVec *p = dst;
-        GravVec *q = &t0;
+        Vec4 *p = dst;
+        Vec4 *q = &t0;
         i = cnt;
         do {
             VU0_LQC2(31, 0, p);
@@ -76,6 +71,7 @@ void func_001A5358(void *arg0, void *arg1)
             VU0_SQC2(31, 0, p);
             p++;
             i--;
+            /* DEBT(FAKE): reproduce the handwritten VU0 loop padding before the branch. */
             VU0_OP("nop");
             VU0_OP_NR("nop");
         } while (i != 0);

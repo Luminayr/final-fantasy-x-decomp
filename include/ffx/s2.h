@@ -86,7 +86,6 @@ extern void func_001A2FD8(int a, int b, float *c);
 typedef struct S2CamEnt { u8 pad0[0xC5]; u8 fC5; u8 padC6; u8 fC7; u8 padC8[0x130 - 0xC8]; } S2CamEnt;
 
 extern float func_001AC348(float *a, float *b);
-typedef struct S2Four { u32 id; void *dtor; int w08; int w0C; void *fn10; void *fn14; int w18; int w1C; void *p20, *p24, *p28, *p2C; int w30; int w34; } S2Four; /* 0x38 bytes (rcfxNailNew); DEBT(NAME) */
 extern void MsAtelRegistInit(void);extern char D_0056CDC8[], D_0056D820[];
 extern int func_001808E8(int h);
 extern int func_00180818(int h, char *buf, int size);
@@ -154,14 +153,11 @@ extern void func_001A46E8(void *o);
 extern char D_0056DB70[], D_0056DE30[], D_0056DE40[];
 extern void func_0019A4E8(W3ImgPair *p);
 extern void func_001A4A78(void *p);
-extern void func_001A4E18(void *p);
 extern void func_0019A510(W3ImgPair *p);
 extern void func_001A4AA0(void *p);
-extern void func_001A4E40(void *p);
 extern void func_0019A578(W3ImgPair *p);
 struct RcfxSpring;
 void func_001A4B60(struct RcfxSpring *o, s32 n);
-void func_001A4F20(void *arg0, s32 n);
 typedef struct RcfxSpring {
     u32 id;
     void (*dtor)(void *);
@@ -189,7 +185,6 @@ typedef struct RcfxGravity {
     float f20, f24, f28, f2C;
 } RcfxGravity; /* 0x30 bytes (rcfxGravityNew); DEBT(NAME) */
 void func_001A55A8(u8 *obj, u8 *desc);
-extern void func_001A4EA0(S2Four *p);
 extern char D_0056DB98[], D_0056DBD0[];
 struct R2Vt2;
 extern void func_0019AD20(struct R2Vt2 *p);

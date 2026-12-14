@@ -1276,7 +1276,7 @@ typedef struct SimulationEvent {
     u8 pad41[15];
     Vec4 direction;
     Vec4 variation;
-    float strength;
+    float windInterval;
     u8 b74;
     u8 useMatrix;
     u8 b76;
@@ -1384,7 +1384,7 @@ s32 func_00274350(ScriptWork *base, SimulationEvent *key, Work274350 *w)
         v2[1] = key->variation.y;
         v2[2] = key->variation.z;
         *(u32 *)&v2[3] = 0;
-        rcbgPSimAddWind(w->simulation, (Vec4 *)v1, (Vec4 *)v2, key->strength);
+        rcbgPSimAddWind(w->simulation, (Vec4 *)v1, (Vec4 *)v2, key->windInterval);
     }
     drawFlags = &func_00198860(w->simulation)->flags;
     *drawFlags = 4;
