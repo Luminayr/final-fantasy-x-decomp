@@ -13,7 +13,6 @@ void func_01B02340(void) {
     dst = &w->trans;
     MMI_COPY_LQ_A3(dst, &s->origin);
     MMI_COPY_SQ_A3(dst);
-    /* DEBT(FAKE): form the 0x8000 base here to reach scene yaw at 0xEC00. */
-    __asm__("ori %0, $0, 0x8000" : "=r"(off));
-    w->rot.v.y = *(float *)((u8 *)s + off + 0x6C00);
+    off = 0x8000;
+    w->rot.v.y = *(float *)((u8 *)s + off + (offsetof(TrailScene, yaw) - 0x8000));
 }

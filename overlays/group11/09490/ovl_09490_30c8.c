@@ -10,7 +10,7 @@ extern void func_01B080C8(void *, void *, void *);
 extern void func_01B081D0(void *, void *, void *);
 extern float func_01B08270(void *, void *);
 
-void func_01B030C8(TrailCommand *arg0) {
+void func_01B030C8(P9Vm *arg0) {
     P8Vec v0;
     P9Vec v1;
     P9Vec v2;
@@ -85,6 +85,6 @@ void func_01B030C8(TrailCommand *arg0) {
         P8PObj *w = &s->objects[16];
         w->on_tick = func_01B03080;
         w->param.countdown = 0x3C;
-        arg0->finished = 1;
+        arg0->state = P9_RUNNING;
     }
 }

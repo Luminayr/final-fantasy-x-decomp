@@ -26,12 +26,11 @@ void func_01B02830(void) {
     dst = &w->trans;
     src = &s->origin;
     MMI_COPY_LQ_A3(dst, src);
-    TRAIL_SQ_A3(dst, src);
-    /* DEBT(FAKE): form the 0x8000 base here to reach scene yaw at 0xEC00. */
-    __asm__("ori %0, $0, 0x8000" : "=r"(off));
+    MMI_COPY_SQ_A3(dst);
+    off = 0x8000;
     hi = (u8 *)s + off;
-    *(w->rot.f + 1) = *(float *)(hi + 0x6C00);
-    *(s32 *)(hi + 0x5758) = 0;
+    *(w->rot.f + 1) = *(float *)(hi + (offsetof(TrailScene, yaw) - 0x8000));
+    *(s32 *)(hi + (offsetof(TrailScene, bounce.mode) - 0x8000)) = 0;
 }
 
 void func_01B028B0(BounceFlight *arg0, float *arg1) {
