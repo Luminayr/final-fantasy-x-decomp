@@ -1,91 +1,57 @@
-#include "common.h"
+#include "trail_flight.h"
 #include "vu0.h"
 
-typedef struct {
-    u8 pad0[0x14];
-    void *unk14;
-} Unk21B0Task;
-
-typedef struct {
-    u8 pad0[0xC0];
-    float unkC0[4];
-    u8 padD0[0x190];
-    float unk260[4];
-    float unk270[4];
-    float unk280[4];
-    u8 pad290[0x30];
-    u8 unk2C0[0x250];
-    s32 unk510;
-    s32 unk514;
-    s32 unk518;
-    s32 unk51C;
-} Unk21B0Item;
-
-typedef struct {
-    u8 pad0[0x10];
-    Unk21B0Item items[8];
-    u8 pad2910[0x258];
-    s32 unk2B68;
-    s32 unk2B6C;
-    s32 unk2B70;
-} Unk21B0Block;
-
-typedef struct {
-    u8 pad0[0x30B0];
-    Unk21B0Block unk30B0;
-} Unk21B0Work;
-
 extern s32 D_01B00D2C;
-extern u8 D_01B01F38;
-extern Unk21B0Work *D_01B0B398;
+extern void D_01B01F38(P8Task *);
+extern TrailScene *D_01B0B398;
 
-extern void func_01B01CE8(void *);
-extern void func_01B02170(Unk21B0Item *, s32);
+extern void func_01B01CE8(SeededTrail *);
+extern void func_01B02170(TrailFlight *, s32);
 extern void func_01B03E00(float *);
 extern void func_01B03E48(void);
 extern void func_01B04A88(s32, float *, s32);
-extern Unk21B0Task *func_01B07000(void *);
-extern void func_01B071C8(Unk21B0Task *);
+extern P8Task *func_01B07000(P8TaskFn);
+extern void func_01B071C8(P8Task *);
 extern void func_01B080C8(void *, float *, float *);
 extern float func_01B08270(float *, float *);
 
 void func_01B021B0(void) {
     float pos[4];
-    Unk21B0Block *blk = &D_01B0B398->unk30B0;
-    Unk21B0Item *item = blk->items;
+    TrailGroup *blk = &D_01B0B398->group;
+    TrailFlight *item = blk->items;
     s32 count = D_01B00D2C;
     s32 i;
 
     func_01B03E00(pos);
 
     for (i = 0; i < count; i++, item++) {
-        Unk21B0Task *task;
-        MMI_COPY_LQ_A3(item->unk260, pos);
-        MMI_COPY_SQ_A3(item->unk260);
-        func_01B04A88(i, item->unk270, 4);
-        func_01B080C8(item->unk280, item->unk260, item->unk270);
-        item->unk510 = (s32)(func_01B08270(item->unk260, item->unk270) / 6.0f);
-        if (item->unk510 < 0) {
-            item->unk510 = 1;
+        P8Task *task;
+        MMI_COPY_LQ_A3(item->start, pos);
+        MMI_COPY_SQ_A3(item->start);
+        func_01B04A88(i, item->end, 4);
+        func_01B080C8(item->angles, item->start, item->end);
+        item->remaining = (s32)(func_01B08270(item->start, item->end) / 6.0f);
+        if (item->remaining < 0) {
+            item->remaining = 1;
         }
-        item->unk514 = item->unk510;
+        item->duration = item->remaining;
         {
-            s32 kind = blk->unk2B68;
+            s32 kind = blk->mode;
             if (kind == 0) {
-                func_01B01CE8(item->unk2C0);
+                func_01B01CE8(&item->trail);
             } else {
                 func_01B02170(item, kind);
-                MMI_COPY_LQ_A3(item->unkC0, item->unk280);
-                MMI_COPY_SQ_A3(item->unkC0);
+                MMI_COPY_LQ_A3(item->moving.rot.f, item->angles);
+                MMI_COPY_SQ_A3(item->moving.rot.f);
             }
         }
-        item->unk518 = i;
-        task = func_01B07000(&D_01B01F38);
-        task->unk14 = item;
+        item->target = i;
+        task = func_01B07000(D_01B01F38);
+        task->arg.work = item;
         func_01B071C8(task);
     }
 
-    blk->unk2B6C = count;
-    blk->unk2B70 = 0;
+    blk->count = count;
+    blk->completed = 0;
     func_01B03E48();
 }

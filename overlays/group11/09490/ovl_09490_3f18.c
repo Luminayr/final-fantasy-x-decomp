@@ -1,41 +1,5 @@
-#include "common.h"
+#include "seeded_trail.h"
 #include "vu0.h"
-
-typedef struct {
-    float x, y, z, w;
-} __attribute__((aligned(16))) Vec4;
-
-typedef struct {
-    s16 h00;
-    s16 h02;
-    s8 b04;
-    u8 pad05[3];
-} TrailFrame;
-
-typedef struct {
-    u8 pad00[6];
-    s16 count;
-    u8 pad08[8];
-    TrailFrame frames[1];
-} TrailRes;
-
-typedef struct {
-    TrailRes *res;
-    int active;
-    s16 frame;
-    s16 timer;
-    u8 pad0C[4];
-    Vec4 pos[32];
-    u8 c0[4];
-    u8 c1[4];
-    float f218;
-    float f21C;
-    float f220;
-    int seed;
-    int head;
-    int steps;
-    s8 flags[32];
-} OvlTrail3F18;
 
 typedef struct {
     u8 pad00[4];
@@ -61,25 +25,25 @@ extern void func_002DCE08(void *, void *, void *);
 extern void func_002DCE38(void *, void *, void *);
 extern void *func_002CD590(void *, void *);
 
-void func_01B03F18(OvlTrail3F18 *tr, Vec4 *basis, Vec4 *curPos) {
-    Vec4 mat0[4];
-    Vec4 mat1[4];
-    Vec4 mat2[4];
-    Vec4 mat3[4];
-    Vec4 p0;
-    Vec4 diff;
-    Vec4 interp;
+void func_01B03F18(SeededTrail *tr, P9Vec *basis, P9Vec *curPos) {
+    P9Vec mat0[4];
+    P9Vec mat1[4];
+    P9Vec mat2[4];
+    P9Vec mat3[4];
+    P9Vec p0;
+    P9Vec diff;
+    P9Vec interp;
     OvlDraw *draw;
     int remain;
-    Vec4 *m1 = mat1;
-    Vec4 *m2 = mat2;
+    P9Vec *m1 = mat1;
+    P9Vec *m2 = mat2;
     int i;
     int idx;
     int seed;
+    ShapeAnimation *data;
+    ShapeFrame *frame;
     float segLen;
     float acc;
-    TrailRes *res;
-    TrailFrame *fr;
 
     func_01B06120(m1, m2);
     draw = &D_01B00F20;
@@ -87,11 +51,11 @@ void func_01B03F18(OvlTrail3F18 *tr, Vec4 *basis, Vec4 *curPos) {
     draw->w1C = mat3;
 
     {
-        Vec4 *dst = (Vec4 *)((u32)(tr->head << 4) + (u32)tr + 16);
+        P9Vec *dst = ShapeTrailSample(tr, tr->head);
         MMI_COPY_LQ_A3(dst, curPos);
         MMI_COPY_SQ_A3(dst);
     }
-    tr->flags[tr->head] = 1;
+    tr->valid[tr->head] = 1;
     idx = tr->head;
     if (func_00116068() != 0) {
         int h = tr->head + 1;
@@ -105,43 +69,40 @@ void func_01B03F18(OvlTrail3F18 *tr, Vec4 *basis, Vec4 *curPos) {
     segLen = 0.0f;
     seed = tr->seed;
     acc = segLen;
-    res = tr->res;
-    fr = &res->frames[tr->frame];
-    if (func_00116068() == 0 && tr->frame <= 0) {
-    } else {
-        if (func_00116068() != 0 && tr->active != 0) {
-            tr->timer -= 512;
-            if (tr->timer <= 0) {
-                tr->frame++;
-                if (tr->frame >= res->count) {
-                    if (fr->b04 & 0x80) {
-                        tr->frame = 0;
-                    } else {
-                        tr->frame--;
-                        tr->active = 0;
-                        goto done_anim;
-                    }
+    /* The pause checks can change playback state. Capture the old frame first. */
+    data = tr->animation.data;
+    frame = ShapePlayerFrame(data, tr->animation.frame);
+    if ((func_00116068() != 0 || tr->animation.frame > 0) && func_00116068() != 0) {
+        if (tr->animation.playing && (tr->animation.timer -= 0x200) <= 0) {
+            if (++tr->animation.frame >= data->packetCount) {
+                if (frame->flags & 0x80) {
+                    tr->animation.frame = 0;
+                } else {
+                    tr->animation.frame--;
+                    tr->animation.playing = 0;
+                    goto done_anim;
                 }
-                fr = &res->frames[tr->frame];
-                tr->timer = fr->h02;
             }
+            frame = ShapePlayerFrame(data, tr->animation.frame);
+            tr->animation.timer = frame->duration;
         }
     }
 done_anim:
     for (i = 0; i < tr->steps; i++) {
         if (acc >= segLen) {
             int prev = idx - 1;
+            /* DEBT(REG): Transfer the VU length bits through a3 before mtc1. */
             register u32 lenBits __asm__("$7");
             if (prev < 0) {
                 prev = 31;
             }
             acc -= segLen;
-            if (tr->flags[prev] != 1) {
+            if (tr->valid[prev] != 1) {
                 break;
             }
-            MMI_COPY_LQ_A3(&p0, (Vec4 *)((u32)(idx << 4) + (u32)tr + 16));
+            MMI_COPY_LQ_A3(&p0, ShapeTrailSample(tr, idx));
             MMI_COPY_SQ_A3(&p0);
-            func_002DD038(&diff, &tr->pos[prev], &p0);
+            func_002DD038(&diff, &tr->position[prev], &p0);
             VU0_LQC2(1, 0, &diff);
             VU0_OP("vmul.xyz $vf1, $vf1, $vf1");
             VU0_OP("vaddy.x $vf1, $vf1, $vf1");
@@ -164,10 +125,10 @@ done_anim:
         }
 
         seed = (seed * 0x80D + 7) & 0xFFFF;
-        draw->rgba[0] = (tr->c1[0] * i + tr->c0[0] * (tr->steps - i)) / tr->steps;
-        draw->rgba[1] = (tr->c1[1] * i + tr->c0[1] * (tr->steps - i)) / tr->steps;
-        draw->rgba[2] = (tr->c1[2] * i + tr->c0[2] * (tr->steps - i)) / tr->steps;
-        draw->rgba[3] = (tr->c1[3] * i + tr->c0[3] * (tr->steps - i)) / tr->steps;
+        draw->rgba[0] = (tr->endColor.rgba[0] * i + tr->startColor.rgba[0] * (tr->steps - i)) / tr->steps;
+        draw->rgba[1] = (tr->endColor.rgba[1] * i + tr->startColor.rgba[1] * (tr->steps - i)) / tr->steps;
+        draw->rgba[2] = (tr->endColor.rgba[2] * i + tr->startColor.rgba[2] * (tr->steps - i)) / tr->steps;
+        draw->rgba[3] = (tr->endColor.rgba[3] * i + tr->startColor.rgba[3] * (tr->steps - i)) / tr->steps;
 
         if (acc >= segLen) {
             MMI_COPY_LQ_A3(&interp, &p0);
@@ -175,12 +136,12 @@ done_anim:
         } else {
             func_002DD998(&interp, &diff, acc / segLen);
             func_002DD020(&interp, &p0, &interp);
-            acc += tr->f220;
+            acc += tr->spacing;
         }
 
         {
             float t = (float)(i + 1) / (float)tr->steps;
-            float scale = tr->f218 * (1.0f - t) + tr->f21C * t;
+            float scale = tr->startScale * (1.0f - t) + tr->endScale * t;
             interp.w = 1.0f;
             func_002DD128(mat0);
             func_002DD998(&mat0[0], &basis[0], scale);
@@ -195,11 +156,7 @@ done_anim:
         }
 
         if (draw->rgba[3] != 0) {
-            int f = (seed % tr->res->count) + tr->frame;
-            if (f >= tr->res->count) {
-                f -= tr->res->count;
-            }
-            draw->w14 = func_002CD590((u8 *)tr->res + ((TrailFrame *)((u32)(f << 3) + (u32)tr->res + 16))->h00, draw);
+            draw->w14 = func_002CD590(SeededTrailImage(tr, seed), draw);
         }
     }
 }

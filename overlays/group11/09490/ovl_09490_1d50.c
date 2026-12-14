@@ -1,32 +1,21 @@
-#include "p8_types.h"
+#include "trail_flight.h"
 
-typedef struct {
-    u8 pad0[0x2B64];
-    s32 unk2B64;
-    s32 unk2B68;
-} Sub30B0;
-
-typedef struct {
-    u8 pad0[0x30B0];
-    Sub30B0 unk30B0;
-} State1D50;
-
-extern State1D50 *D_01B0B398;
+extern TrailScene *D_01B0B398;
 
 extern void func_01B01BB0(P8Task *);
-extern void func_01B01CE8(void *);
+extern void func_01B01CE8(SeededTrail *);
 extern P8Task *func_01B07000(P8TaskFn);
 extern void func_01B071C8(P8Task *);
 
 void func_01B01D50(void) {
-    State1D50 *s = D_01B0B398;
-    Sub30B0 *sub = &s->unk30B0;
+    TrailScene *s = D_01B0B398;
+    TrailGroup *sub = &s->group;
 
-    if (sub->unk2B68 == 0) {
-        func_01B01CE8((u8 *)s + 0x59C0);
+    if (sub->mode == 0) {
+        func_01B01CE8(&sub->trail);
     }
-    if (sub->unk2B68 != 1) {
-        sub->unk2B64 = 0x71;
+    if (sub->mode != 1) {
+        sub->remaining = 0x71;
         func_01B071C8(func_01B07000(func_01B01BB0));
     }
 }

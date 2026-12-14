@@ -1,0 +1,38 @@
+#ifndef FFX_09315_HAZE_SCENE_H
+#define FFX_09315_HAZE_SCENE_H
+
+#include "ffx/oef2.h"
+#include "p8_effects.h"
+#include "seeded_trail.h"
+
+typedef struct {
+    P8Vec control[4];
+    P8PObj impact;            /* 0x040 */
+    SeededTrail trail;        /* 0x170 */
+    int remaining;            /* 0x3C0 */
+    int unk3C4;
+    u8 pad3C8[8];
+} HazeParticle;
+
+typedef struct {
+    HazeParticle particles[8];
+    P8Fade fades[2];          /* 0x1E80 */
+    u8 attachment[0x40];      /* 0x1F00 */
+    float yaw;
+    int spawnDelay;
+    int pending;
+    int finished;
+} HazeScene;
+
+extern HazeScene *D_01B06318;
+extern P8PppMgr D_01B06320;
+extern Oef2Hdr D_01B0BCC0;
+
+P8PObj *func_01B04630(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
+P8Task *func_01B042D0(P8TaskFn);
+void func_01B04498(P8Task *);
+void func_01B04350(P8Task *);
+void func_01B060B0(P8Fade *, int, int, float, float);
+void func_01B01250(HazeParticle *);
+
+#endif

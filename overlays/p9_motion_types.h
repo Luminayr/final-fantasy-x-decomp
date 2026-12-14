@@ -21,6 +21,13 @@ typedef struct {
     s16 timer;  /* 0x200 ticks per update */
 } ShapePlayer;
 
+/* AnimatedTrail and SeededTrail both start with one padded player.
+ * EE GCC needs the index scaled before adding the base and header size. */
+static inline P9Vec *ShapeTrailSample(void *trail, int index)
+{
+    return (P9Vec *)(index * sizeof(P9Vec) + (__SIZE_TYPE__)trail + sizeof(P9Vec));
+}
+
 /* The initial index is -1 until the first tick advances to frame zero. */
 static inline ShapeFrame *ShapePlayerFrame(ShapeAnimation *data, int index)
 {

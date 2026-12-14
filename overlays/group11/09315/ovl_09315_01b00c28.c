@@ -1,66 +1,14 @@
-#include "common.h"
-#include "ffx/oef2.h"
+#include "haze_scene.h"
 #include "vu0.h"
 
 typedef float Vec4[4] __attribute__((aligned(16)));
 
-typedef struct {
-    u8 pad00[0x21C];
-    float f21C;
-    float f220;
-    u8 pad224[8];
-    s32 w22C;
-    u8 pad230[0x20];
-} Ovl09315Sub; /* size 0x250 */
-
-typedef struct {
-    Vec4 v00;
-    Vec4 v10;
-    Vec4 v20;
-    Vec4 v30;
-    u8 pad40[0x130];
-    Ovl09315Sub sub170;
-    s32 w3C0;
-    s32 w3C4;
-    u8 pad3C8[8];
-} Ovl09315Elem; /* size 0x3D0 */
-
-typedef struct {
-    Ovl09315Elem elems[8];
-    u8 pad1E80[0x40];
-    Vec4 v1EC0;
-    u8 pad1ED0[0x30];
-    u8 b1F00[0x40];
-    float f1F40;
-    s32 w1F44;
-    s32 w1F48;
-    s32 w1F4C;
-} Ovl09315Work;
-
-typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[8];
-    Vec4 vD0;
-    u8 padE0[0x30];
-    void *p110;
-} Ovl09315S0;
-
-typedef struct {
-    u8 pad00[0x14];
-    s32 w14;
-} Ovl09315Task;
-
-extern Ovl09315Work *D_01B06318;
-extern Oef2Hdr D_01B0BCC0;
-extern u8 D_01B01090[];
-extern u8 D_01B06320[];
-extern Ovl09315S0 D_01B06490;
-extern u8 D_01B04BD0[];
+extern void D_01B01090(P8Task *);
+extern P8PObj D_01B06490;
+extern void D_01B04BD0(P8PObj *);
 extern u8 D_01B004C8[];
 
-void func_01B01298(void *, void *);
-void func_01B01250(void *);
+void func_01B01298(SeededTrail *, ShapeAnimation *);
 void func_01B01D10(s32, Vec4, s32);
 float func_002B3DB0(float);
 float func_002B3DF8(float);
@@ -71,53 +19,38 @@ float func_01B02160(s32);
 void func_01B05360(Vec4, Vec4, Vec4);
 void func_002DD1C8(float *, float *, float);
 void func_002DD968(Vec4, Vec4, Vec4, float);
-Ovl09315Task *func_01B042D0(void *);
-void func_01B04498(Ovl09315Task *);
 s32 func_002EFD78(void);
-void func_01B04630(void *, void *, s32, s32, s32, void *, float);
 void func_01B03DB8(void *, void *, void *);
-void func_01B060B0(Vec4, s32, s32, float, float);
-void func_01B04350(void *);
 
-void ovl_09315_01b00c28(void *arg0) {
+void ovl_09315_01b00c28(P8Task *arg0) {
     float mat[16];
     Vec4 sp40;
     Vec4 sp50;
-    Ovl09315Work *w = D_01B06318;
-    Ovl09315Elem *e;
-    void *tex;
+    HazeScene *w = D_01B06318;
+    HazeParticle *e;
+    ShapeAnimation *tex;
     float ang;
     float lim;
 
-    w->w1F44--;
-    if (w->w1F44 > 0) {
+    w->spawnDelay--;
+    if (w->spawnDelay > 0) {
         return;
     }
 
-    w->w1F48--;
+    w->pending--;
     tex = op_oef2_a_get(&D_01B0BCC0, 9, 1);
-    e = &w->elems[w->w1F48];
+    e = &w->particles[w->pending];
     {
-        Ovl09315Sub *sub = &e->sub170;
-        float f15;
-        s32 v16;
-        float f07;
+        SeededTrail *sub = &e->trail;
         func_01B01298(sub, tex);
-        f15 = 1.5f;
-        __asm__("" : "+f"(f15));
-        v16 = 16;
-        __asm__("" : "+r"(v16) : "f"(f15));
-        f07 = 0.7f;
-        __asm__("" : "+f"(f07) : "r"(v16));
-        sub->w22C = v16;
-        sub->f21C = f07;
-        __asm__("" : "+f"(f15) : "m"(sub->f21C));
-        sub->f220 = f15;
+        sub->steps = 16;
+        sub->spacing = 1.5f;
+        sub->endScale = 0.7f;
     }
     func_01B01250(e);
 
-    func_01B01D10(0, e->v30, 1);
-    e->v30[1] += func_002B3DB0(5.0f);
+    func_01B01D10(0, e->control[3].f, 1);
+    e->control[3].f[1] += func_002B3DB0(5.0f);
 
     sp50[0] = 0.0f;
     sp50[1] = 0.0f;
@@ -125,7 +58,7 @@ void ovl_09315_01b00c28(void *arg0) {
     sp50[3] = 1.0f;
     func_002DD128(mat);
 
-    ang = w->f1F40 + func_002B3DB0(1.41371667f);
+    ang = w->yaw + func_002B3DB0(1.41371667f);
     if (ang > 3.1415927f) {
         ang -= 6.2831855f;
     } else if (ang < -3.1415927f) {
@@ -134,11 +67,11 @@ void ovl_09315_01b00c28(void *arg0) {
     func_002DD318(mat, mat, ang);
     func_002DCE08(sp50, mat, sp50);
 
-    e->v30[0] += sp50[0];
-    e->v30[2] += sp50[2];
+    e->control[3].f[0] += sp50[0];
+    e->control[3].f[2] += sp50[2];
 
     lim = func_01B02160(0) + 5.0f;
-    func_01B05360(sp40, e->v00, e->v30);
+    func_01B05360(sp40, e->control[0].f, e->control[3].f);
 
     func_002DD128(mat);
     func_002DD1C8(mat, mat, func_002B3DB0(1.5707964f));
@@ -150,63 +83,66 @@ void ovl_09315_01b00c28(void *arg0) {
     sp50[3] = 1.0f;
     func_002DCE08(sp50, mat, sp50);
 
-    func_002DD968(e->v10, e->v00, e->v30, 0.33f);
-    VU0_LQC2(1, 0, e->v10);
+    func_002DD968(e->control[1].f, e->control[0].f, e->control[3].f, 0.33f);
+    VU0_LQC2(1, 0, e->control[1].f);
     VU0_LQC2(2, 0, sp50);
     VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-    VU0_SQC2(1, 0, e->v10);
-    e->v10[3] = 1.0f;
-    if (e->v10[1] > lim) {
-        e->v10[1] = lim;
+    VU0_SQC2(1, 0, e->control[1].f);
+    e->control[1].f[3] = 1.0f;
+    if (e->control[1].f[1] > lim) {
+        e->control[1].f[1] = lim;
     }
 
-    func_002DD968(e->v20, e->v00, e->v30, 0.66f);
+    func_002DD968(e->control[2].f, e->control[0].f, e->control[3].f, 0.66f);
     sp50[0] = -sp50[0];
     sp50[1] = -sp50[1];
     sp50[2] = -sp50[2];
-    VU0_LQC2(1, 0, e->v20);
+    VU0_LQC2(1, 0, e->control[2].f);
     VU0_LQC2(2, 0, sp50);
     VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-    VU0_SQC2(1, 0, e->v20);
-    e->v20[3] = 1.0f;
-    if (e->v20[1] > lim) {
-        e->v20[1] = lim;
+    VU0_SQC2(1, 0, e->control[2].f);
+    e->control[2].f[3] = 1.0f;
+    if (e->control[2].f[1] > lim) {
+        e->control[2].f[1] = lim;
     }
 
-    e->w3C0 = 30;
-    e->w3C4 = 0;
+    e->remaining = 30;
+    e->unk3C4 = 0;
     {
-        Ovl09315Task *t = func_01B042D0(D_01B01090);
-        t->w14 = w->w1F48;
+        P8Task *t = func_01B042D0(D_01B01090);
+        t->arg.value = w->pending;
         func_01B04498(t);
     }
 
-    w->w1F44 = (func_002EFD78() % 6) + 1;
-    if (w->w1F48 <= 0) {
-        Ovl09315S0 *s0 = &D_01B06490;
+    w->spawnDelay = (func_002EFD78() % 6) + 1;
+    if (w->pending <= 0) {
+        P8PObj *s0 = &D_01B06490;
         u8 *b1f00;
         float *v;
-        func_01B04630(D_01B06320, s0, 1, 0x23, 0, D_01B04BD0, 0.18f);
-        b1f00 = w->b1F00;
-        v = w->v1EC0;
+        func_01B04630(&D_01B06320, s0, 1, 0x23, 0, D_01B04BD0, 0.18f);
+        b1f00 = w->attachment;
+        v = w->fades[1].start;
         {
+            /* DEBT(REG): Keep the target index in a0 before the position lookup. */
             register s32 z __asm__("$4") = 0;
+            /* DEBT(ORDER): Materialize the fade address before the position lookup. */
             __asm__ volatile("" : "+r"(z) : "r"(v));
-            func_01B01D10(z, s0->vD0, 0);
+            func_01B01D10(z, s0->trans.f, 0);
         }
-        s0->vD0[1] -= 3.0f;
-        s0->fC4 = w->f1F40;
+        s0->trans.f[1] -= 3.0f;
+        s0->rot.v.y = w->yaw;
         func_01B03DB8(b1f00, &D_01B0BCC0, D_01B004C8);
         {
             float f05 = 0.5f;
             float f10;
             f10 = 1.0f;
+            /* DEBT(ORDER): Load the fade endpoint before attaching the script. */
             __asm__ volatile("" : "+r"(b1f00) : "f"(f10));
-            s0->p110 = b1f00;
-            func_01B060B0(v, 16, 60, f05, f10);
+            s0->attachment = b1f00;
+            func_01B060B0(&w->fades[1], 16, 60, f05, f10);
         }
-        w->w1F4C = 1;
-        w->v1EC0[0] = 0.7f;
+        w->finished = 1;
+        w->fades[1].start[0] = 0.7f;
         v[2] = 0.7f;
         func_01B04350(arg0);
     }

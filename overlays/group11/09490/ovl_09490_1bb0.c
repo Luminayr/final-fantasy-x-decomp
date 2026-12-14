@@ -1,68 +1,44 @@
-#include "common.h"
+#include "trail_flight.h"
 #include "vu0.h"
 
-typedef struct {
-    u8 pad0[0x213];
-    u8 unk213;
-    u8 pad214[0x8];
-    float unk21C;
-    float unk220;
-    u8 pad224[0x8];
-    s32 unk22C;
-} Unk1BB0Trail;
-
-typedef struct {
-    float unk0[4];
-    u8 pad10[0x2900];
-    Unk1BB0Trail unk2910;
-    u8 pad2B40[0x24];
-    s32 unk2B64;
-    s32 unk2B68;
-} Unk1BB0Block;
-
-typedef struct {
-    u8 pad0[0x30B0];
-    Unk1BB0Block unk30B0;
-} Unk1BB0Work;
-
-extern u8 D_01B0B2D0;
-extern Unk1BB0Work *D_01B0B398;
+extern P8PppMgr D_01B0B2D0;
+extern TrailScene *D_01B0B398;
 
 extern s32 func_00116068(void);
 extern void func_002DD128(float *);
 extern void func_01B01B58(s32, float *);
 extern void func_01B03E00(float *);
-extern void func_01B03E98(void *, s32);
-extern void func_01B03F18(void *, float *, float *);
-extern void func_01B07080(void *);
-extern s32 *func_01B07948(void *, s32);
+extern void func_01B03E98(SeededTrail *, ShapeAnimation *);
+extern void func_01B03F18(SeededTrail *, float *, float *);
+extern void func_01B07080(P8Task *);
+extern ShapeAnimation **func_01B07948(P8PppMgr *, s32);
 
 static inline void copy_vec(void *dst, void *src) {
     MMI_COPY_LQ_A3(dst, src);
     MMI_COPY_SQ_A3(dst);
 }
 
-void func_01B01BB0(void *arg0) {
+void func_01B01BB0(P8Task *arg0) {
     float mat[16];
     float pos[4];
-    Unk1BB0Block *blk = &D_01B0B398->unk30B0;
-    Unk1BB0Trail *trail;
+    TrailGroup *blk = &D_01B0B398->group;
+    SeededTrail *trail;
 
-    if (blk->unk2B64 > 0) {
+    if (blk->remaining > 0) {
         if (func_00116068() != 0) {
-            blk->unk2B64--;
+            blk->remaining--;
         }
     }
 
-    trail = &blk->unk2910;
+    trail = &blk->trail;
     func_01B03E00(pos);
 
-    if (blk->unk2B64 <= 0) {
-        if (blk->unk2B68 == 0 && trail->unk22C > 0) {
+    if (blk->remaining <= 0) {
+        if (blk->mode == 0 && trail->steps > 0) {
             if (func_00116068() != 0) {
-                trail->unk22C--;
+                trail->steps--;
             }
-            MMI_COPY_LQ_A3(pos, blk->unk0);
+            MMI_COPY_LQ_A3(pos, blk->lastPosition);
             MMI_COPY_SQ_A3(pos);
         } else {
             func_01B07080(arg0);
@@ -70,13 +46,13 @@ void func_01B01BB0(void *arg0) {
         }
     } else {
         if (func_00116068() != 0) {
-            func_01B01B58(blk->unk2B68, pos);
+            func_01B01B58(blk->mode, pos);
         }
-        MMI_COPY_LQ_A3(blk->unk0, pos);
-        MMI_COPY_SQ_A3(blk->unk0);
+        MMI_COPY_LQ_A3(blk->lastPosition, pos);
+        MMI_COPY_SQ_A3(blk->lastPosition);
     }
 
-    if (blk->unk2B68 == 0) {
+    if (blk->mode == 0) {
         func_002DD128(mat);
         mat[10] = 0.2f;
         mat[5] = 0.2f;
@@ -85,10 +61,10 @@ void func_01B01BB0(void *arg0) {
     }
 }
 
-void func_01B01CE8(Unk1BB0Trail *arg0) {
+void func_01B01CE8(SeededTrail *arg0) {
     func_01B03E98(arg0, *func_01B07948(&D_01B0B2D0, 9));
-    arg0->unk22C = 0x10;
-    arg0->unk220 = 1.0f;
-    arg0->unk21C = 0.5f;
-    arg0->unk213 = 0x40;
+    arg0->steps = 0x10;
+    arg0->spacing = 1.0f;
+    arg0->endScale = 0.5f;
+    arg0->startColor.rgba[3] = 0x40;
 }
