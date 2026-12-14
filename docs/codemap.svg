@@ -26,7 +26,7 @@
 <rect x="32" y="84" width="322" height="4" rx="2" fill="#22c55e"/>
 <text x="48" y="110" class="kpi-lbl">Main ELF (SCES_504.90)</text>
 <text x="48" y="142" class="kpi-val" style="fill:#22c55e">100.00%</text>
-<text x="48" y="162" class="kpi-sub">95.79% of all function bytes in C</text>
+<text x="48" y="162" class="kpi-sub">95.79% of bytes in C (1,983,716 B)</text>
 <text x="48" y="178" class="tiny muted">11,409 / 11,409 funcs  |  203 HASM (87,212 B)</text>
 <rect x="370" y="84" width="322" height="104" rx="8" fill="#161b22" stroke="#30363d"/>
 <rect x="370" y="84" width="322" height="4" rx="2" fill="#06b6d4"/>
