@@ -6,7 +6,7 @@ The [generated progress report](../docs/overlay-progress.json) tracks matching C
 ## Files
 
 - `group11/<reference>/`: matching C sources and a `units.json` manifest.
-- `wip/<reference>/`: unfinished drafts, excluded from progress.
+- `wip/<reference>/`: local unfinished drafts, git-ignored and excluded from progress.
 - `resident_symbols.json`: extra names for symbols in the main ELF.
 - `*_overlay.h`: shared types and declarations.
 

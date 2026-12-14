@@ -1,10 +1,5 @@
 /* TU rank 22 (docs/overlay-tus.tsv): func_01B026A8, 1132 B, byte-identical in 129 containers
- * (file09065..file09756, start per container in overlays/wip/p2_units.py).
- * STATUS: MATCHES all 129 containers (verified with verify_overlays.py --unit, .text 0x46C).
- * PARKED only because it needs VU0_STORE_VF0 (`sqc2 $vf0, 0(reg)`, two vectors set to
- * (0,0,0,1)), which docs/ASM_POLICY.md does not allow yet. To register: add the intrinsic
- * to the policy/common.h, move this file to overlays/group11/ and overlays/wip/p2_units.py to
- * overlays/units/p2.py.
+ * (file09065..file09756; placements in units.json).
  * Matching facts: func_00173B90 must be declared as returning int (v0 liveness steers the
  * register of the tw/64 compare); args t0/t1 of func_00173CD8 are GS BITBLTBUF/SCISSOR-style
  * 64-bit words; arg0+0 is a GS TEX0 u64. */

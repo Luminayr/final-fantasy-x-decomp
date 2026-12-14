@@ -1,7 +1,7 @@
 #include "p7_overlay.h"
 
 /* F3 TU rank 53 without its last function (func_01B03600, a 16-byte copy through lq/sq a3,
- * see overlays/wip/ovl_09053_f3_01b03600.c). */
+ * see ovl_09053_01b03600.c). */
 
 typedef struct P7Motion {
     int w00;

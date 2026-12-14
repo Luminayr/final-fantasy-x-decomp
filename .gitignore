@@ -17,3 +17,7 @@ external/
 
 # Object files (compiled drafts never belong in the repo)
 *.o
+
+# Scratch drafts stay local; finished code lives in src/ or overlays/group11/
+/wip/
+/overlays/wip/
