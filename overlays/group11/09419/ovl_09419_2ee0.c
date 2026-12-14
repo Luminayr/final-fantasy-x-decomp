@@ -1,3 +1,4 @@
+#include "p8_particle_setup.h"
 #include "particle_runtime.h"
 
 typedef struct {
@@ -36,7 +37,6 @@ extern void func_01B03438(char *);
 extern void func_01B03D28(void *, void *, int);
 extern void *func_0013B150(int);
 extern void func_002B4980(void *);
-extern HeapCfg *func_002B49A0(void *, int, int);
 extern int func_002D02E8(void *, unsigned short, unsigned short, int);
 extern void *func_002EF0D0(void *, int, int);
 
@@ -52,7 +52,7 @@ int func_01B02EE0(int a0)
     D_01B007DC = &D_01B043E0;
     func_002B4980(D_01B007DC);
     func_002D02E8(D_01B007DC, 0, 1000, 0x2000);
-    D_01B007E0 = func_002B49A0(D_01B007DC, 8, 0);
+    D_01B007E0 = P8ParticleConfig(D_01B007DC, 0);
     func_002678E0(D_01B007E0, &D_01B00040);
     func_00267A68(&D_01B007E8, D_01B007E0, D_01B007C4, 0x80000);
     BindParticleResources(&D_01B007E8, D_01B007E0);

@@ -1,3 +1,4 @@
+#include "p8_particle_setup.h"
 #include "particle_runtime.h"
 
 typedef struct PPool {
@@ -61,7 +62,6 @@ struct Chr;
 void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 struct Chr *func_0013B150(int id);
 void func_002B4980(void *);
-void *func_002B49A0(void *, int, int);
 int func_002D02E8(void *, unsigned short, unsigned short, int);
 void *func_002EF0D0(void *, int, int);
 
@@ -90,7 +90,7 @@ int func_01B19CD0(int a0)
     D_01B00508 = D_01B1B260;
     func_002B4980(D_01B1B260);
     func_002D02E8(D_01B00508, 0, 1000, 0x2000);
-    D_01B0050C = func_002B49A0(D_01B00508, 8, 0);
+    D_01B0050C = P8ParticleConfig(D_01B00508, 0);
     func_002678E0(D_01B0050C, D_01B00040);
     func_00267A68(&D_01B00510, D_01B0050C, D_01B004F4, 0x80000);
     BindParticleResources(&D_01B00510, D_01B0050C);

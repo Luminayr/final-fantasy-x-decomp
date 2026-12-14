@@ -1,3 +1,5 @@
+#include "p8_particle_setup.h"
+#include "particle_runtime.h"
 #include "common.h"
 
 extern void func_01B05680(void);
@@ -7,18 +9,15 @@ extern void func_01B0DDB8(void *);
 extern void func_01B0B7D8(void *);
 extern void func_01B0A008(void *);
 extern void func_002B4980(void *);
-extern void *func_002B49A0(void *, s32, s32);
-extern void func_002678E0(void *, void *);
-extern void func_00267A68(void *, void *, void *, s32);
 extern int func_002D02E8(void *, unsigned short, unsigned short, s32);
-extern void func_002944B0(void *, s32, s32, s32);
+extern int func_002944B0(void *, u16, u16, int);
 extern void func_00105018(s32, s32);
 extern void func_001134A8(s32);
 extern void func_01B06960(void *, void *, void *);
 extern void func_01B09A60(void *, void *, void *);
 
 extern void *D_01B0004C;
-extern u8 D_01B00050[];
+extern T6_PrOps D_01B00050;
 extern void *D_01B00708;
 extern void *D_01B0070C;
 extern void *D_01B007BC;
@@ -34,8 +33,8 @@ extern u8 D_01B00C60[];
 extern u8 D_01B00D20[];
 extern u8 D_01B015B0[];
 extern u8 D_01B01650[];
-extern u8 D_01B17E88[];
-extern void *D_01B17EB4;
+extern HeapMgr D_01B17E88;
+extern HeapCfg *D_01B17EB4;
 extern u8 D_01DF2BE0[];
 extern u8 D_01CF2BE0[];
 
@@ -103,7 +102,9 @@ s32 func_01B09AE0(void) {
     {
         float f0 = 128.0f;
         float fz = 0.0f;
+        /* DEBT(REG): keep 1.0 in f2 across the parameter stores */
         register float f2 __asm__("$f2") = 1.0f;
+        /* DEBT(ORDER): materialize all three constants before the parameter stores */
         __asm__("" : "+f"(f0), "+f"(fz), "+f"(f2));
         *(volatile float *)(D_01B00C60 + 0x64) = f2;
         *(volatile float *)(D_01B00C60 + 0x20) = f0;
@@ -114,6 +115,7 @@ s32 func_01B09AE0(void) {
         *(volatile float *)(D_01B00C60 + 0x28) = f0;
         *(volatile float *)(D_01B00C60 + 0x24) = f0;
         *(volatile float *)(D_01B00C60 + 0x3C) = fz;
+        /* DEBT(ORDER): store the zero at 0x3C before reusing 1.0 at 0x60 */
         __asm__("" : "+f"(f2) : "m"(*(float *)(D_01B00C60 + 0x3C)));
         *(float *)(D_01B00C60 + 0x60) = f2;
         func_002B4980(D_01B00708);
@@ -121,11 +123,12 @@ s32 func_01B09AE0(void) {
 
     func_002B4980(D_01B0070C);
     {
+        /* DEBT(REG): retain the high half of the config address across particle init */
         register u8 *s6 __asm__("$22") = (u8 *)0x01B10000;
-        void *p = func_002B49A0(D_01B00708, 8, 0);
-        *(void **)(s6 + 0x7EB4) = p;
-        func_002678E0(p, D_01B00050);
-        func_00267A68(D_01B17E88, *(void **)(s6 + 0x7EB4), D_01CF2BE0, 0x00100000);
+        HeapCfg *p = P8ParticleConfig(D_01B00708, 0);
+        *(HeapCfg **)(s6 + 0x7EB4) = p;
+        func_002678E0(p, &D_01B00050);
+        func_00267A68(&D_01B17E88, *(HeapCfg **)(s6 + 0x7EB4), D_01CF2BE0, 0x00100000);
     }
     func_002D02E8(D_01B0070C, 0, 10, 2);
     func_002944B0(D_01B0070C, 0, 1000, 2);

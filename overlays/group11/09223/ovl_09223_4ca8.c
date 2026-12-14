@@ -1,3 +1,5 @@
+#include "p8_particle_setup.h"
+#include "particle_runtime.h"
 #include "common.h"
 
 extern void func_01B04250(void);
@@ -13,19 +15,16 @@ extern int func_001B6790(s32, void *);
 extern void func_002DD038(void *, void *, void *);
 extern float func_01B0C600(void *);
 extern int func_001B6EF8(s32, float);
-extern void func_002B4980(s32);
-extern void *func_002B49A0(s32, s32, s32);
-extern void func_002678E0(void *, void *);
-extern void func_00267A68(void *, void *, void *, s32);
+extern void func_002B4980(struct Oef2Hdr *);
 struct Oef2Hdr;
 extern int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);
-extern void func_002944B0(s32, s32, s32, s32);
+extern int func_002944B0(struct Oef2Hdr *, u16, u16, int);
 extern s32 func_001BBBD8(s32, u8, void *, void *, void *);
 extern void func_01B04C48(void);
 
 extern void *D_01B0004C;
-extern u8 D_01B00050[];
-extern s32 D_01B004D8;
+extern T6_PrOps D_01B00050;
+extern struct Oef2Hdr *D_01B004D8;
 extern s32 D_01B004E8;
 extern s32 D_01B004EC;
 extern u8 D_01B004F8;
@@ -47,8 +46,8 @@ extern u8 D_01B00DB0[];
 extern u8 D_01B00DE0[];
 extern float D_01B00E10;
 extern s32 D_01B00E14;
-extern u8 D_01B0D1C8[];
-extern void *D_01B0D1F4;
+extern HeapMgr D_01B0D1C8;
+extern HeapCfg *D_01B0D1F4;
 extern u8 D_01D58200[];
 extern u8 D_01B58200[];
 
@@ -182,10 +181,10 @@ s32 func_01B04CA8(void) {
     *(s32 *)(D_01B00DE0 + 0x24) = (s32)((4.712389f - D_01B00E10) * 32768.0f / 3.1415927f);
 
     func_002B4980(D_01B004D8);
-    D_01B0D1F4 = func_002B49A0(D_01B004D8, 8, 0);
-    func_002678E0(D_01B0D1F4, D_01B00050);
-    func_00267A68(D_01B0D1C8, D_01B0D1F4, D_01B58200, 0x200000);
-    func_002D02E8((struct Oef2Hdr *)D_01B004D8, 0, 1000, 2);
+    D_01B0D1F4 = P8ParticleConfig(D_01B004D8, 0);
+    func_002678E0(D_01B0D1F4, &D_01B00050);
+    func_00267A68(&D_01B0D1C8, D_01B0D1F4, D_01B58200, 0x200000);
+    func_002D02E8(D_01B004D8, 0, 1000, 2);
     func_002944B0(D_01B004D8, 0, 1000, 2);
     D_01B00E14 = (func_001BBBD8(D_01B004E8, D_01B004F8, &tmp, &tmp, &tmp) == 1);
     func_01B04C48();

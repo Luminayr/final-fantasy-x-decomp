@@ -1,3 +1,4 @@
+#include "p8_particle_setup.h"
 /* Battle-effect overlay 09530: 0x01B00BB8..0x01B015E0 (17 functions) */
 #include "particle_runtime.h"
 
@@ -60,7 +61,6 @@ void func_001A9EE0(void *);
 void func_002DCE38(void *, void *, void *);
 void func_002B4980(void *);
 int func_002D02E8(void *, unsigned short, unsigned short, int);
-HeapCfg *func_002B49A0(void *, int, int);
 struct Chr *func_0013B0F8(int id);
 int func_0029B830(int);
 void func_001CDC58(int, int);
@@ -216,7 +216,7 @@ int func_01B01208(int a0)
     D_01B00490 = D_01B01B00;
     func_002B4980(D_01B01B00);
     func_002D02E8(D_01B00490, 0, 1000, 0x2000);
-    D_01B00494 = func_002B49A0(D_01B00490, 8, 0);
+    D_01B00494 = P8ParticleConfig(D_01B00490, 0);
     func_002678E0(D_01B00494, D_01B00040);
     func_00267A68(&D_01B00498, D_01B00494, D_01B0047C, 0x80000);
     BindParticleResources(&D_01B00498, D_01B00494);

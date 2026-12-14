@@ -1,3 +1,4 @@
+#include "p8_particle_setup.h"
 #include "particle_runtime.h"
 #include "animated_particle.h"
 
@@ -38,7 +39,6 @@ struct Vec4;
 extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 extern struct Chr *func_0013B150(int id);
 extern void func_002B4980(void *);
-extern void *func_002B49A0(void *, int, int);
 extern int func_002D02E8(void *, unsigned short, unsigned short, int);
 extern void *func_002EF0D0(void *, int, int);
 
@@ -78,7 +78,7 @@ int func_01B05B60(void *a0)
     D_01B004B4 = a0;
     func_002B4980(D_01B004B8);
     func_002D02E8(D_01B004B8, 0, 1000, 0x2000);
-    D_01B004BC = func_002B49A0(D_01B004B8, 8, 0);
+    D_01B004BC = P8ParticleConfig(D_01B004B8, 0);
     func_002678E0(D_01B004BC, &D_01B00040);
     func_00267A68(&D_01B004C0, D_01B004BC, D_01B004A4, 0x80000);
     BindParticleResources(&D_01B004C0, D_01B004BC);

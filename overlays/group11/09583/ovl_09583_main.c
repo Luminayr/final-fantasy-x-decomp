@@ -1,3 +1,4 @@
+#include "p8_particle_setup.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09583
  * .text: 0x01B00FB8..0x01B013B0 (6 functions: two ppp part init/run/free triples).
  */
@@ -29,7 +30,6 @@ extern void func_00267530(void *);
 extern void func_002675B0(void *);
 extern int func_00267FA0(void *, int);
 extern void func_002B4980(void *);
-extern HeapCfg *func_002B49A0(void *, int, int);
 extern int func_002D02E8(void *, unsigned short, unsigned short, int);
 extern void func_002D05F0(int);
 extern void func_002DCE38(void *, void *, void *);
@@ -87,7 +87,7 @@ void func_01B01170(void)
     func_002B4980(D_01B30E00);
     func_002D02E8(D_01B00BB8, 0, 0x3E8, 0x2000);
     func_002D05F0(0x2000);
-    D_01B00BC0 = func_002B49A0(D_01B00BB8, 8, 0);
+    D_01B00BC0 = P8ParticleConfig(D_01B00BB8, 0);
     func_002678E0(D_01B00BC0, D_01B004A0);
     func_00267A68(&D_01B00BC8, D_01B00BC0, D_01B00BAC, 0x80000);
     c = D_01B00BC0;

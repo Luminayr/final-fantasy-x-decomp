@@ -1,3 +1,4 @@
+#include "p8_particle_setup.h"
 #include "particle_runtime.h"
 
 extern T6_PrOps D_01B00040;
@@ -24,7 +25,6 @@ extern void func_01B01CA0(void *, void *, int);
 struct Chr;
 extern struct Chr *func_0013B150(int id);
 extern void func_002B4980(void *);
-extern HeapCfg *func_002B49A0(void *, int, int);
 extern int func_002D02E8(void *, unsigned short, unsigned short, int);
 
 int func_01B00F78(void *a0)
@@ -41,7 +41,7 @@ int func_01B00F78(void *a0)
     D_01B00508 = &D_01B02140;
     func_002B4980(D_01B00508);
     func_002D02E8(D_01B00508, 0, 1000, 0x2000);
-    D_01B00520 = func_002B49A0(D_01B00508, 8, 0);
+    D_01B00520 = P8ParticleConfig(D_01B00508, 0);
     func_002678E0(D_01B00520, &D_01B00040);
     func_00267A68(&D_01B00528, D_01B00520, D_01B0050C, 0x80000);
     BindParticleResources(&D_01B00528, D_01B00520);

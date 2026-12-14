@@ -1,4 +1,5 @@
-typedef unsigned char u8;
+#include "p8_particle_setup.h"
+#include "particle_runtime.h"
 
 extern void fn_ovl_14e0(void);
 extern void fn_ovl_c768(void *);
@@ -8,16 +9,13 @@ extern void fn_ovl_83a0(void *);
 extern void fn_ovl_7710(void *);
 extern void fn_ovl_9308(void *);
 extern void func_002B4980(void *);
-extern void *func_002B49A0(void *, int, int);
-extern void func_002678E0(void *, void *);
-extern void func_00267A68(void *, void *, void *, int);
 extern int func_002D02E8(void *, unsigned short, unsigned short, int);
-extern void func_002944B0(void *, int, int, int);
+extern int func_002944B0(void *, u16, u16, int);
 extern void func_00294468(void *, int, int);
 extern void fn_ovl_1778(void *);
 
 extern void *g_ovl_p4c;
-extern u8 g_ovl_dat_0050[];
+extern T6_PrOps g_ovl_dat_0050;
 extern void *g_ovl_p4d8;
 extern u8 g_ovl_b4f0;
 extern u8 g_ovl_dat_0690[];
@@ -29,8 +27,8 @@ extern u8 g_ovl_obj_940[];
 extern u8 g_ovl_obj_980[];
 extern u8 g_ovl_dat_09d0[];
 extern u8 g_ovl_dat_0cf0[];
-extern u8 g_ovl_mgr[];
-extern void *g_ovl_res;
+extern HeapMgr g_ovl_mgr;
+extern HeapCfg *g_ovl_res;
 extern u8 g_ovl_buf_ba[];
 extern u8 g_ovl_buf_ca[];
 
@@ -80,9 +78,9 @@ int ovl_09135_19f0(void) {
     fn_ovl_9308(m16);
 
     func_002B4980(g_ovl_p4d8);
-    g_ovl_res = func_002B49A0(g_ovl_p4d8, 8, 1);
-    func_002678E0(g_ovl_res, g_ovl_dat_0050);
-    func_00267A68(g_ovl_mgr, g_ovl_res, g_ovl_buf_ba, 0x100000);
+    g_ovl_res = P8ParticleConfig(g_ovl_p4d8, 1);
+    func_002678E0(g_ovl_res, &g_ovl_dat_0050);
+    func_00267A68(&g_ovl_mgr, g_ovl_res, g_ovl_buf_ba, 0x100000);
     func_002D02E8(g_ovl_p4d8, 0, 1000, 2);
     func_002944B0(g_ovl_p4d8, 0, 1000, 2);
     func_00294468(func_002B49A0(g_ovl_p4d8, 6, 1), 0, 2);

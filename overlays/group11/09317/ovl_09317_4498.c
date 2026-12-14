@@ -1,3 +1,5 @@
+#include "p8_particle_setup.h"
+#include "particle_runtime.h"
 #include "common.h"
 
 typedef struct {
@@ -14,24 +16,21 @@ typedef struct {
     void *p00;
 } Arg4;
 
-extern u8 D_01B00050[];
+extern T6_PrOps D_01B00050;
 extern u8 D_01B00990[];
 extern Ovl9A8 D_01B009A8;
 extern u8 D_01B009C8[];
 extern u8 D_01B02270[];
 extern void *D_01B0004C;
 extern void *D_01B005C8;
-extern u8 D_01B0EE70[];
-extern void *D_01B0EE9C;
+extern HeapMgr D_01B0EE70;
+extern HeapCfg *D_01B0EE9C;
 extern void *D_01B0EEA0;
 extern u8 D_01BC4920[];
 extern u8 D_01DC4920[];
 
-extern void func_002678E0(void *, void *);
-extern void func_00267A68(void *, void *, void *, int);
-extern void func_002944B0(void *, int, int, int);
+extern int func_002944B0(void *, u16, u16, int);
 extern void func_002B4980(void *);
-extern void *func_002B49A0(void *, int, int);
 extern int func_002D02E8(void *, unsigned short, unsigned short, int);
 extern void func_01B02D60(void);
 extern void func_01B04440(void *);
@@ -58,9 +57,9 @@ int func_01B04498(void)
     a0.p04 = 0;
     func_01B05C18(&a0);
     func_002B4980(D_01B005C8);
-    D_01B0EE9C = func_002B49A0(D_01B005C8, 8, 0);
-    func_002678E0(D_01B0EE9C, D_01B00050);
-    func_00267A68(D_01B0EE70, D_01B0EE9C, D_01BC4920, 0x200000);
+    D_01B0EE9C = P8ParticleConfig(D_01B005C8, 0);
+    func_002678E0(D_01B0EE9C, &D_01B00050);
+    func_00267A68(&D_01B0EE70, D_01B0EE9C, D_01BC4920, 0x200000);
     func_002D02E8(D_01B005C8, 0, 1000, 2);
     func_002944B0(D_01B005C8, 0, 1000, 2);
     func_01B04440(D_01B02270);

@@ -1,3 +1,4 @@
+#include "p8_particle_setup.h"
 #include "particle_runtime.h"
 
 extern u8 D_01B6E300[];
@@ -19,7 +20,6 @@ extern void *D_01B00760;
 extern void func_002B4980(char *);
 extern int func_002D02E8(void *, u16, u16, int);
 extern int func_002944B0(void *, u16, u16, int);
-extern void *func_002B49A0(void *, int, int);
 extern void *func_001B4E58(int);
 extern u8 *func_001E53D0(int, int *);
 extern void func_01B013D0(void *, void *, int);
@@ -47,7 +47,7 @@ int func_01B00AD0(int a0)
     func_002D02E8(D_01B006A0, 0, 1000, 0x2000);
     func_002944B0(D_01B006A0, 0, 1000, 0x2000);
     load_se(&D_01B006A4, D_01B006A0, 0);
-    D_01B006AC = func_002B49A0(D_01B006A0, 8, 0);
+    D_01B006AC = P8ParticleConfig(D_01B006A0, 0);
     func_002678E0(D_01B006AC, D_01B00040);
     func_00267A68(&D_01B006B0, D_01B006AC, D_01B00694, 0x80000);
     BindParticleResources(&D_01B006B0, D_01B006AC);

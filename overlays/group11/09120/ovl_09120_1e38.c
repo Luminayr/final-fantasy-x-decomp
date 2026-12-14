@@ -1,14 +1,12 @@
-typedef unsigned char u8;
+#include "p8_particle_setup.h"
+#include "particle_runtime.h"
 
 extern void fn_ovl_1870(void);
 extern void fn_ovl_a868(void *msg);
 extern void fn_ovl_26b0(void *msg);
 extern void func_002B4980(void *);
-extern void *func_002B49A0(void *, int, int);
-extern void func_002678E0(void *, void *);
-extern void func_00267A68(void *, void *, void *, int);
 extern int func_002D02E8(void *, unsigned short, unsigned short, int);
-extern void func_002944B0(void *, int, int, int);
+extern int func_002944B0(void *, u16, u16, int);
 extern void func_00294468(void *, int, int);
 extern void fn_ovl_1cc8(void *);
 
@@ -18,16 +16,16 @@ extern u8 g_ovl_dat_0750[];
 extern u8 g_ovl_dat_0768[];
 extern u8 g_ovl_dat_0788[];
 extern void *g_ovl_p370;
-extern void *g_ovl_res;
-extern u8 g_ovl_dat_0050[];
-extern u8 g_ovl_mgr[];
+extern HeapCfg *g_ovl_res;
+extern T6_PrOps g_ovl_dat_0050;
+extern HeapMgr g_ovl_mgr;
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_eff[];
 
 int ovl_09120_1e38(void) {
     void *m0[4];
     void *m16;
-    void *p;
+    HeapCfg *p;
 
     fn_ovl_1870();
 
@@ -45,10 +43,10 @@ int ovl_09120_1e38(void) {
     fn_ovl_26b0(m0);
 
     func_002B4980(g_ovl_p370);
-    p = func_002B49A0(g_ovl_p370, 8, 2);
+    p = P8ParticleConfig(g_ovl_p370, 2);
     g_ovl_res = p;
-    func_002678E0(p, g_ovl_dat_0050);
-    func_00267A68(g_ovl_mgr, g_ovl_res, g_ovl_buf, 0x100000);
+    func_002678E0(p, &g_ovl_dat_0050);
+    func_00267A68(&g_ovl_mgr, g_ovl_res, g_ovl_buf, 0x100000);
     func_002D02E8(g_ovl_p370, 0, 1000, 2);
     func_002944B0(g_ovl_p370, 0, 1000, 2);
     func_00294468(func_002B49A0(g_ovl_p370, 6, 1), 0, 2);

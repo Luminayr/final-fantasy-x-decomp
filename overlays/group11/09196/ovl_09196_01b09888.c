@@ -1,3 +1,5 @@
+#include "p8_particle_setup.h"
+#include "particle_runtime.h"
 #include "common.h"
 
 typedef struct Ovl09196FlagObj {
@@ -20,9 +22,9 @@ typedef struct Ovl09196Node {
 } Ovl09196Node;
 
 extern void *D_01B0004C;
-extern u8 D_01B00050[];
-extern s32 D_01B00730;
-extern s32 D_01B00734;
+extern T6_PrOps D_01B00050;
+extern struct Oef2Hdr *D_01B00730;
+extern struct Oef2Hdr *D_01B00734;
 extern s32 D_01B00740;
 extern u8 D_01B00750;
 extern u8 D_01B00890[];
@@ -61,8 +63,8 @@ extern Ovl09196VecObj D_01B026C0;
 extern Ovl09196Node D_01B026F0;
 extern u8 D_01B02C50[];
 extern u8 D_01B032C0[];
-extern u8 D_01B196F0[];
-extern void *D_01B1971C;
+extern HeapMgr D_01B196F0;
+extern HeapCfg *D_01B1971C;
 extern u8 D_01C4B540[];
 extern u8 D_01D4B540[];
 
@@ -74,12 +76,9 @@ void func_001B6B40(s32, void *);
 int func_001B6E48(s32, float *);
 void func_001B72F0(s32, void *);
 void func_001D9F08(s32);
-void func_002678E0(void *, void *);
-void func_00267A68(void *, void *, void *, s32);
 void func_00294468(void *, s32, s32);
-void func_002944B0(s32, s32, s32, s32);
-void func_002B4980(s32);
-void *func_002B49A0(s32, s32, s32);
+int func_002944B0(struct Oef2Hdr *, u16, u16, int);
+void func_002B4980(struct Oef2Hdr *);
 struct Oef2Hdr;
 int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);
 void func_002DD0B0(void *, void *);
@@ -109,10 +108,13 @@ DEF_CALL2(func_01B13678)
 static __inline__ void call_func_01B11270_store(void *a, void *b, s32 *dst, s32 val)
 {
     void *m[2];
+    /* DEBT(ORDER): materialize the first argument before writing slot 1 */
     __asm__("" : "=r"(val), "=m"(m[1]) : "0"(val), "r"(a));
     m[1] = b;
+    /* DEBT(ORDER): write slot 1 before slot 0 and free a0 for the call */
     __asm__("" : "=r"(val), "=m"(m[0]) : "0"(val), "m"(m[1]) : "$4");
     m[0] = a;
+    /* DEBT(ORDER): finish the message before updating the destination */
     __asm__("" : "+r"(val) : "m"(m[0]));
     *dst = val;
     func_01B11270(m);
@@ -121,6 +123,7 @@ static __inline__ void call_func_01B11270_store(void *a, void *b, s32 *dst, s32 
 static __inline__ void call_func_01B14AC8_a(void *a, void *b, void *c, void *d, void *e, void *f)
 {
     void *m[6];
+    /* DEBT(REG): use a0 for the first word before passing the message address */
     register void *a0_tmp __asm__("$4") = a;
     m[0] = a0_tmp;
     m[4] = e;
@@ -134,7 +137,9 @@ static __inline__ void call_func_01B14AC8_a(void *a, void *b, void *c, void *d, 
 static __inline__ void call_func_01B14AC8_c(void *a, void *b, void *c, void *d, void *e, void *f)
 {
     void *m[6];
+    /* DEBT(REG): form the stack message address in a0 */
     register void **a0_sp __asm__("$4") = m;
+    /* DEBT(ORDER): form the stack argument before filling the message */
     __asm__("" : "+r"(a0_sp));
     m[3] = d;
     m[4] = e;
@@ -155,15 +160,16 @@ s32 func_01B09888(void)
     D_01B0004C = D_01D4B540;
     func_002B4980(D_01B00730);
     func_002B4980(D_01B00734);
-    D_01B1971C = func_002B49A0(D_01B00730, 8, 0);
-    func_002678E0(D_01B1971C, D_01B00050);
-    func_00267A68(D_01B196F0, D_01B1971C, D_01C4B540, 0x100000);
-    func_002D02E8((struct Oef2Hdr *)D_01B00730, 0, 0xB, 2);
+    D_01B1971C = P8ParticleConfig(D_01B00730, 0);
+    func_002678E0(D_01B1971C, &D_01B00050);
+    func_00267A68(&D_01B196F0, D_01B1971C, D_01C4B540, 0x100000);
+    func_002D02E8(D_01B00730, 0, 0xB, 2);
     func_002944B0(D_01B00734, 0, 0x3E8, 2);
     func_00294468(func_002B49A0(D_01B00734, 6, 6), 0, 2);
     func_00294468(func_002B49A0(D_01B00734, 6, 7), 1, 2);
 
     {
+        /* DEBT(REG): stage the node address in v1 before building the message */
         register void *v1 __asm__("$3") = D_01B00B00;
         call_func_01B18650(v1);
     }
@@ -212,9 +218,12 @@ s32 func_01B09888(void)
     {
         s32 y = D_01B02480.v20.w[1];
         s32 z = D_01B02480.v20.w[2];
+        /* DEBT(REG): use v1 for the middle store of the Y/X/Z copy */
         register s32 x __asm__("$3");
+        /* DEBT(ORDER): load Y and Z before X */
         __asm__("" : "+r"(y), "+r"(z));
         x = D_01B02480.v20.w[0];
+        /* DEBT(ORDER): finish loading the vector before storing Y */
         __asm__("" : "+r"(y), "+r"(z) : "r"(x));
         D_01B01CD0.v20.w[1] = y;
         D_01B01CD0.v20.w[0] = x;

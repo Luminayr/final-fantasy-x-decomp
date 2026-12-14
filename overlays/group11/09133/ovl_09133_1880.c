@@ -1,3 +1,5 @@
+#include "p8_particle_setup.h"
+#include "particle_runtime.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09133 (shared by 9132, 9133)
  * .text: 0x01B01880..0x01B01A3C (1 function, 444B).
  */
@@ -24,7 +26,7 @@ typedef struct {
 } Ovl9133S1;
 
 extern void *D_01B0004C;
-extern u8 D_01B00050[];
+extern T6_PrOps D_01B00050;
 extern void *D_01B004D8;
 extern u8 D_01B004F0;
 extern u8 D_01B00690[];
@@ -36,8 +38,8 @@ extern Ovl9133S2 D_01B00940;
 extern Ovl9133S1 D_01B00980;
 extern u8 D_01B009D0[];
 extern u8 D_01B00CF0[];
-extern u8 D_01B0D800[];
-extern void *D_01B0D82C;
+extern HeapMgr D_01B0D800;
+extern HeapCfg *D_01B0D82C;
 extern u8 D_01BBD370[];
 extern u8 D_01DBD370[];
 
@@ -49,11 +51,8 @@ extern void func_01B08398(void *);
 extern void func_01B07708(void *);
 extern void func_01B09300(void *);
 extern void func_002B4980(void *);
-extern void *func_002B49A0(void *, int, int);
-extern void func_002678E0(void *, void *);
-extern void func_00267A68(void *, void *, void *, int);
 extern int func_002D02E8(void *, unsigned short, unsigned short, int);
-extern void func_002944B0(void *, int, int, int);
+extern int func_002944B0(void *, u16, u16, int);
 extern void func_01B01650(void *);
 
 static __inline__ void call_c760(void *a0)
@@ -114,9 +113,9 @@ int func_01B01880(void)
     call_9300(D_01B009D0, &D_01B008B8, D_01B00690, &D_01B00900, &D_01B00940, &D_01B00980);
 
     func_002B4980(D_01B004D8);
-    D_01B0D82C = func_002B49A0(D_01B004D8, 8, 0);
-    func_002678E0(D_01B0D82C, D_01B00050);
-    func_00267A68(D_01B0D800, D_01B0D82C, D_01BBD370, 0x200000);
+    D_01B0D82C = P8ParticleConfig(D_01B004D8, 0);
+    func_002678E0(D_01B0D82C, &D_01B00050);
+    func_00267A68(&D_01B0D800, D_01B0D82C, D_01BBD370, 0x200000);
     func_002D02E8(D_01B004D8, 0, 1000, 2);
     func_002944B0(D_01B004D8, 0, 1000, 2);
     func_01B01650(D_01B00CF0);

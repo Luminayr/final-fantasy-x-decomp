@@ -1,3 +1,5 @@
+#include "p8_particle_setup.h"
+#include "particle_runtime.h"
 #include "common.h"
 
 typedef struct Ovl09086FlagObj {
@@ -33,9 +35,9 @@ typedef struct MsgBB48 {
 } MsgBB48;
 
 extern void *D_01B0004C;
-extern u8 D_01B00050[];
-extern s32 D_01B00730;
-extern s32 D_01B00734;
+extern T6_PrOps D_01B00050;
+extern struct Oef2Hdr *D_01B00730;
+extern struct Oef2Hdr *D_01B00734;
 extern u8 D_01B00890[];
 extern u8 D_01B008C0[];
 extern u8 D_01B008F0[];
@@ -64,16 +66,13 @@ extern u8 D_01B022F0[];
 extern Ovl09086Actor D_01B02440;
 extern u8 D_01B027A0[];
 extern u8 D_01B05330[];
-extern u8 D_01B17380[];
-extern void *D_01B173AC;
+extern HeapMgr D_01B17380;
+extern HeapCfg *D_01B173AC;
 extern u8 D_01C1E680[];
 extern u8 D_01D1E680[];
 
-void func_002678E0(void *, void *);
-void func_00267A68(void *, void *, void *, s32);
-void func_002944B0(s32, s32, s32, s32);
-void func_002B4980(s32);
-void *func_002B49A0(s32, s32, s32);
+int func_002944B0(struct Oef2Hdr *, u16, u16, int);
+void func_002B4980(struct Oef2Hdr *);
 struct Oef2Hdr;
 int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);
 void func_002DD0B0(void *, void *);
@@ -113,6 +112,7 @@ DEF_CALL6(func_01B12760)
 static __inline__ void call_func_01B12760_a(void *a, void *b, void *c, void *d, void *e, void *f, float *pf)
 {
     void *m[6];
+    /* DEBT(REG): keep the first message word in v1 while filling the other slots */
     register void *r_a __asm__("$3") = a;
     m[0] = r_a;
     *pf = 1.0f;
@@ -140,14 +140,14 @@ s32 ovl_09086_01b07e68(void)
     D_01B0004C = D_01D1E680;
     func_002B4980(D_01B00730);
     func_002B4980(D_01B00734);
-    D_01B173AC = func_002B49A0(D_01B00730, 8, 0);
-    func_002678E0(D_01B173AC, D_01B00050);
-    func_00267A68(D_01B17380, D_01B173AC, D_01C1E680, 0x100000);
-    func_002D02E8((struct Oef2Hdr *)D_01B00730, 0, 0xB, 2);
+    D_01B173AC = P8ParticleConfig(D_01B00730, 0);
+    func_002678E0(D_01B173AC, &D_01B00050);
+    func_00267A68(&D_01B17380, D_01B173AC, D_01C1E680, 0x100000);
+    func_002D02E8(D_01B00730, 0, 0xB, 2);
     func_002944B0(D_01B00734, 0, 0x3E8, 2);
 
     {
-        register void *v1 __asm__("$3") = D_01B00B00;
+        void *v1 = D_01B00B00;
         call_func_01B162E8(v1);
     }
 

@@ -1,9 +1,11 @@
+#include "p8_particle_setup.h"
+#include "particle_runtime.h"
 #include "common.h"
 
 extern s32 D_01B0004C;
-extern s32 D_01B00960;
+extern struct Oef2Hdr *D_01B00960;
 extern s32 D_01B00B84;
-extern u8 D_01B00050[];
+extern T6_PrOps D_01B00050;
 extern u8 D_01B009C0[];
 extern u8 D_01B00B20[];
 extern u8 D_01B00F40[];
@@ -15,8 +17,8 @@ extern u8 D_01B00FD0[];
 extern u8 D_01B0ACA8[];
 extern u8 D_01B0ACF0[];
 extern u8 D_01B0B5E8[];
-extern u8 D_01B1A040[];
-extern void *D_01B1A06C;
+extern HeapMgr D_01B1A040;
+extern HeapCfg *D_01B1A06C;
 extern u8 D_01B1A070[];
 extern void *D_01B1B0C0;
 extern u8 D_01C072E0[];
@@ -25,13 +27,10 @@ extern u8 D_01D072E0[];
 extern void func_01B0B460(void);
 extern void func_01B18F80(void *);
 extern void func_01B0EC00(void *);
-extern void func_002B4980(s32);
-extern void *func_002B49A0(s32, s32, s32);
-extern void func_002678E0(void *, void *);
-extern void func_00267A68(void *, void *, void *, s32);
+extern void func_002B4980(struct Oef2Hdr *);
 struct Oef2Hdr;
 extern int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);
-extern void func_002944B0(s32, s32, s32, s32);
+extern int func_002944B0(struct Oef2Hdr *, u16, u16, int);
 extern void func_00294468(void *, s32, s32);
 extern int func_001B57F0(s32, s32);
 extern void func_001B5810(s32, s32);
@@ -78,9 +77,9 @@ s32 func_01B0CDB8(void) {
     func_01B0EC00(&msg);
 
     func_002B4980(D_01B00960);
-    D_01B1A06C = func_002B49A0(D_01B00960, 8, 0);
-    func_002678E0(D_01B1A06C, D_01B00050);
-    func_00267A68(D_01B1A040, D_01B1A06C, D_01C072E0, 0x100000);
+    D_01B1A06C = P8ParticleConfig(D_01B00960, 0);
+    func_002678E0(D_01B1A06C, &D_01B00050);
+    func_00267A68(&D_01B1A040, D_01B1A06C, D_01C072E0, 0x100000);
 
     for (i = 0x56; i >= 0; i--) {
         void **tbl = (void **)D_01B009C0;
@@ -88,7 +87,7 @@ s32 func_01B0CDB8(void) {
         tbl[D_01B00B20[i]] = D_01B0B5E8;
     }
 
-    func_002D02E8((struct Oef2Hdr *)D_01B00960, 0, 9, 2);
+    func_002D02E8(D_01B00960, 0, 9, 2);
     func_002944B0(D_01B00960, 0, 0x3E8, 2);
     func_00294468(func_002B49A0(D_01B00960, 6, 2), 0, 2);
     func_001B57F0(D_01B00B84, 1);
