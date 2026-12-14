@@ -50,6 +50,12 @@ The [motion interpreter](overlays/group11/09088/ovl_09088_18a8.c) can change pla
 starting the next motion. The [sound interpreter](overlays/group11/09088/ovl_09088_1b20.c) plays
 successive cues in one tick until it reaches a wait or stop command.
 
+[Particle objects](overlays/p8_types.h) store a [script callback table](include/ffx/script_slot.h)
+at offset `0x108`. The [dispatcher](src/game/particle/eiProg/ppp_26A9A8.c) uses the script class’s
+`callbackIndex` to select an entry. The [shared effect layouts](overlays/p8_effects.h) also describe
+how a [sound task](overlays/group11/09193/ovl_09193_4f28.c) follows a target and how a
+[fade task](overlays/group11/09116/ovl_09116_6110.c) interpolates colors after its delay expires.
+
 The [particle runtime](overlays/particle_runtime.h) shows how five effects decide when a fade ends.
 For example, [effect 09708](overlays/group11/09708/ovl_09708_open_10f8.c) subtracts 409 from the
 alpha channel each step. It reads the result as a signed 16-bit value so a step that crosses zero
