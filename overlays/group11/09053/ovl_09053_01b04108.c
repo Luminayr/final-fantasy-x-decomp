@@ -1,38 +1,19 @@
 /* Shared 09053-family helper (TU rank 29, 221 containers): start ppp particle object. */
-#include "common.h"
+#include "p8_overlay.h"
+#include "ffx/types.h"
 
-typedef struct {
-    u8 pad[0x10];
-    void **pdt;
-} P8StartCfg;
+extern void func_01B04088(P8PObj *, int, int, P8PObjFn);
 
-typedef struct {
-    u8 pad[0x2C];
-    P8StartCfg *cfg;
-    u8 list[0x10];
-} P8StartMgr;
-
-typedef struct {
-    u8 pad[0x40];
-    float px, py, pz, pw;
-    int rx, ry, rz, rw;
-    float sx, sy, sz, sw;
-} P8StartObj;
-
-extern P8StartMgr *D_006A3924;
-extern void _pppStartPart(P8StartObj *, int, void *, int);
-extern void func_01B04088(P8StartObj *, int, int, void *);
-extern void func_01B047E8(void *, P8StartObj *);
-
-P8StartObj *func_01B04108(P8StartMgr *mgr, P8StartObj *o, int idx, int delay, int trigger, void *on_frame, float scale)
+P8PObj *func_01B04108(P8PppMgr *mgr, P8PObj *o, int idx, int delay, int trigger, P8PObjFn on_frame, float scale)
 {
-    o->px = o->py = o->pz = 0.0f;
-    o->pw = 1.0f;
-    o->rx = o->ry = o->rz = o->rw = 0;
-    o->sx = o->sy = o->sz = o->sw = scale;
+    /* EE GCC changes store scheduling with indexed union members. */
+    *o->position.f = *(o->position.f + 1) = *(o->position.f + 2) = 0.0f;
+    *(o->position.f + 3) = 1.0f;
+    o->rotation[0] = o->rotation[1] = o->rotation[2] = o->rotation[3] = 0;
+    *o->scale.f = *(o->scale.f + 1) = *(o->scale.f + 2) = *(o->scale.f + 3) = scale;
     D_006A3924 = mgr;
-    _pppStartPart(o, 0x1000, mgr->cfg->pdt[idx], 1);
+    _pppStartPart(o, 0x1000, mgr->cfg->parts[idx], 1);
     func_01B04088(o, delay, trigger, on_frame);
-    func_01B047E8(mgr->list, o);
+    func_01B047E8(&mgr->list, o);
     return o;
 }

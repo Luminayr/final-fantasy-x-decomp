@@ -16,7 +16,8 @@ extern P8Vec D_006A3BB0;
 extern void *D_006A3BCC;
 
 void _pppAllFreePObject(P8PObj *o);
-void _pppStartPart(P8PObj *o, int a1, void *pdt, int a3);
+struct PppPdt;
+void _pppStartPart(P8PObj *o, int a1, struct PppPdt *pdt, int a3);
 void _pppInitData(P8PppCfg *cfg, void *data);
 void pppInitEnv(P8PppMgr *mgr, P8PppCfg *cfg, void *buf, int size);
 int _pppRunPart(P8PObj *o, int stride);

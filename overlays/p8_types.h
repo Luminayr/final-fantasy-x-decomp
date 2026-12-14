@@ -74,18 +74,15 @@ typedef struct P8Mtx {
     P8Vec r[4];
 } P8Mtx;
 
-typedef struct P8PppCfg {
-    u8 pad00[0x10];
-    void **pdt;        /* 0x10 */
-} P8PppCfg;
+typedef struct HeapCfg P8PppCfg;
 
 /* ppp particle manager: OefHeapMgr header + config + live object list. */
 typedef struct P8PppMgr {
     u8 main[0x10];     /* 0x00 */
     u8 sub[0x10];      /* 0x10 */
     struct T6_LtRes *res; /* 0x20 */
-    void **tbl;        /* 0x24 */
-    void *p28;         /* 0x28 */
+    struct ShapeAnimation **tbl; /* 0x24 */
+    struct T6_LtGrp *grp; /* 0x28 */
     P8PppCfg *cfg;     /* 0x2C */
     P8List list;       /* 0x30 */
 } P8PppMgr;
