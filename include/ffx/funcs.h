@@ -4193,15 +4193,12 @@ void func_00199F40(W3Img *o);
 struct R2Obj1A44;
 void func_001A4420(struct R2Obj1A44 *o);
 
-void func_001A5650(void *p);
 
 void func_00194C80(); /* DEBT(TYPE): asm reads a0 */
 
 void func_00198F88(int a);
 
-void func_001A52B0(void *p);
 
-void func_001A5558(void *p);
 
 void rcbgGuideUpdateEx(void);
 

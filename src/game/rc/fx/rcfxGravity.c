@@ -78,28 +78,26 @@ void func_001A5358(RcfxForce *force, R2Obj1A44 *particles)
     }
 }
 
-void *rcfxGravityNew(void) {
-    void *p = _rcAlloc(0x30, D_0056DE60, 0x12);
+RcfxGravity *rcfxGravityNew(void) {
+    RcfxGravity *p = _rcAlloc(sizeof(*p), D_0056DE60, 0x12);
 
     func_001A5558(p);
     return p;
 }
 
-void func_001A5550(void *p) {
+void func_001A5550(RcfxForce *p) {
     func_0018FC10(p);
 }
 
-void func_001A5558(void *p) {
-    RcfxGravity *o = p;
-
-    o->id = 0x30002;
-    o->dtor = func_001A5550;
-    o->fn14 = func_001A55A8;
-    o->w08 = 0;
-    o->w0C = 0;
-    o->w10 = 0;
-    o->w18 = 0;
-    o->f28 = o->f2C = 0.0f;
-    o->f24 = 0.0f;
-    o->f20 = 0.0f;
+void func_001A5558(RcfxGravity *o) {
+    o->base.id = 0x30002;
+    o->base.destroy = func_001A5550;
+    o->base.apply = func_001A55A8;
+    o->base.w8 = 0;
+    o->base.wC = 0;
+    o->base.reset = 0;
+    o->base.priority = 0;
+    o->acceleration.z = o->acceleration.w = 0.0f;
+    o->acceleration.y = 0.0f;
+    o->acceleration.x = 0.0f;
 }

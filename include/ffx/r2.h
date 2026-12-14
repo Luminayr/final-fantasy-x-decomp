@@ -182,6 +182,42 @@ typedef struct R2CfgC0 {
 typedef struct R2ResEnt { u16 h0; u8 pad2[2]; u16 h4; u16 h6; u16 h8; u16 hA; u8 padC[8]; int w14; int w18; u8 pad1C[0x28 - 0x1C]; } R2ResEnt; /* DEBT(NAME): guess */
 typedef struct R2ResTbl { u8 pad0[0x9F200]; u32 cnt; R2ResEnt ent[0x40]; } R2ResTbl; /* DEBT(NAME): guess */
 
+typedef struct RcfxEdge {
+    s32 a, b;
+} RcfxEdge;
+
+typedef struct RcfxSpring {
+    RcfxForce base;
+    int count;
+    RcfxEdge *pairs;
+    float *rest;
+    float k, damp;
+} RcfxSpring;
+
+typedef struct RcfxGravity {
+    RcfxForce base;
+    u8 pad1C[4];
+    Vec4 acceleration;
+} RcfxGravity;
+
+typedef struct RcfxDamp {
+    RcfxForce base;
+    float damping;
+} RcfxDamp;
+
+RcfxSpring *func_001A4A38(void);
+void func_001A4AA0(RcfxSpring *o);
+void func_001A4B10(RcfxSpring *o);
+void func_001A4B60(RcfxSpring *o, s32 n);
+void func_001A4BD0(RcfxForce *base, R2Obj1A44 *particles);
+void func_001A4BD8(RcfxForce *base, R2Obj1A44 *particles);
+RcfxGravity *rcfxGravityNew(void);
+void func_001A5558(RcfxGravity *o);
+void func_001A55A8(RcfxForce *base, R2Obj1A44 *particles);
+RcfxDamp *rcfxDampNew(void);
+void func_001A5650(RcfxDamp *o);
+void func_001A5698(RcfxForce *base, R2Obj1A44 *particles);
+
 typedef struct RcfxWind {
     RcfxForce base;
     u8 pad1C[4];
@@ -192,6 +228,8 @@ typedef struct RcfxWind {
     u8 pad54[12];
 } RcfxWind;
 
+RcfxWind *rcfxWindNew(void);
+void func_001A52B0(RcfxWind *o);
 void rcfxWindCalc(RcfxWind *wind, const Vec4 *direction, const Vec4 *variation, float windInterval);
 void func_001A5358(RcfxForce *force, R2Obj1A44 *particles);
 
@@ -243,8 +281,9 @@ extern int D_00313730;
 void func_00197C08(struct W3Sub *sub, int a);
 int func_00197C70(struct W3Sub *sub);
 
-typedef struct R2F1C { u8 pad0[0x1C]; float f1C; } R2F1C; /* DEBT(NAME): guess */
-void rcfxParticleAddForce(R2Obj1A44 *a, void *b);
+R2Obj1A44 *func_001A43B8(void);
+void func_001A4508(R2Obj1A44 *o, int n);
+void rcfxParticleAddForce(R2Obj1A44 *particles, RcfxForce *force);
 void rcfxParticleResetForce(struct R2Obj1A44 *o);
 
 #endif

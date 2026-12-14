@@ -125,8 +125,8 @@ void func_001A50B8(RcfxForce *force, R2Obj1A44 *particles)
     }
 }
 
-void *rcfxWindNew(void) {
-    void *p = _rcAlloc(sizeof(RcfxWind), D_0056DE50, 0x15);
+RcfxWind *rcfxWindNew(void) {
+    RcfxWind *p = _rcAlloc(sizeof(*p), D_0056DE50, 0x15);
 
     func_001A52B0(p);
     return p;
@@ -136,9 +136,7 @@ void func_001A52A8(RcfxForce *p) {
     func_0018FC10(p);
 }
 
-void func_001A52B0(void *p) {
-    RcfxWind *o = p;
-
+void func_001A52B0(RcfxWind *o) {
     o->base.id = 0x30006;
     o->base.destroy = func_001A52A8;
     o->base.w8 = 0;

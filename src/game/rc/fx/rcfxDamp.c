@@ -1,75 +1,72 @@
 /* tu_176 0x1a55a8-0x1a56f8: medium; rcfxDamp (config/tu_map.tsv) */
-#define func_001A5698 _hdr_func_001A5698
 #include "common.h"
 #include "ffx/r2.h"
 #include "ffx/q3.h"
 #include "ffx/s2.h"
 #include "ffx/v2.h"
 #include "vu0.h"
-#undef func_001A5698
 
-void func_001A5698(u8 *obj, u8 *desc);
-
-void func_001A55A8(u8 *obj, u8 *desc)
+void func_001A55A8(RcfxForce *base, R2Obj1A44 *particles)
 {
-    int dst = *(int *)(desc + 0x24); /* DEBT(CAST) */
-    int scale = *(int *)(desc + 0x14);
-    int n = *(int *)(desc + 0x10);
+    RcfxGravity *gravity = (RcfxGravity *)base;
+    Vec4 *dst = particles->force;
+    float scale = particles->mass;
+    int n = particles->count;
     u_long128 tmp;
     int i;
 
     for (i = 0; i < n; i++) {
-        VU0_LQC2(31, 0, obj + 0x20);
+        VU0_LQC2(31, 0, &gravity->acceleration);
         VU0_QMTC2_NI(30, scale);
         VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
         VU0_SQC2(31, 0, &tmp);
-        VU0_LQC2(31, 0, (u8 *)(i * 16 + dst));
+        VU0_LQC2(31, 0, i * sizeof(*dst) + (u32)dst);
         VU0_LQC2(30, 0, &tmp);
         VU0_OP("vadd.xyz $vf31, $vf31, $vf30");
-        VU0_SQC2(31, 0, (u8 *)(i * 16 + dst));
+        VU0_SQC2(31, 0, i * sizeof(*dst) + (u32)dst);
     }
 }
 
-void *rcfxDampNew(void) {
-    void *p = _rcAlloc(0x20, D_0056DE70, 0x12);
+RcfxDamp *rcfxDampNew(void) {
+    RcfxDamp *p = _rcAlloc(sizeof(*p), D_0056DE70, 0x12);
 
     func_001A5650(p);
     return p;
 }
 
-void func_001A5648(void *p) {
+void func_001A5648(RcfxForce *p) {
     func_0018FC10(p);
 }
 
-void func_001A5650(void *p) {
-    S2Obj1A5 *o = p;
-
-    o->w0 = 0x30003;
-    o->p4 = func_001A5648;
-    o->w8 = 0;
-    o->wC = 0;
-    o->w10 = 0;
-    o->p14 = func_001A5698;
-    o->w18 = 0;
-    o->f1C = 0.0001f;
+void func_001A5650(RcfxDamp *o) {
+    o->base.id = 0x30003;
+    o->base.destroy = func_001A5648;
+    o->base.w8 = 0;
+    o->base.wC = 0;
+    o->base.reset = 0;
+    o->base.apply = func_001A5698;
+    o->base.priority = 0;
+    o->damping = 0.0001f;
 }
 
-void func_001A5698(u8 *obj, u8 *desc)
+void func_001A5698(RcfxForce *base, R2Obj1A44 *particles)
 {
-    int n = *(int *)(desc + 0x10);
-    register u8 *src0 __asm__("$3") = *(u8 **)(desc + 0x20);
-    u8 *dst = *(u8 **)(desc + 0x24);
+    RcfxDamp *damp = (RcfxDamp *)base;
+    int n = particles->count;
+    register Vec4 *src0 __asm__("$3") = particles->velocity; /* DEBT(REG): load velocity through v1 before reusing it for the count */
+    Vec4 *dst = particles->force;
     u_long128 tmp;
 
     if (n > 0) {
-        u8 *src = src0;
-        register int cnt __asm__("$3") = n;
+        Vec4 *src = src0;
+        register int cnt __asm__("$3") = n; /* DEBT(REG): reuse v1 as the countdown register */
         u_long128 *tp = &tmp;
 
+        /* DEBT(ORDER): transfer the velocity pointer before reusing v1 for the loop. */
         __asm__("" : "+r"(src), "+r"(cnt), "+r"(tp));
         do {
-            float scale = *(float *)(obj + 0x1C);
-            register u32 sbits __asm__("$7");
+            float scale = damp->damping;
+            register u32 sbits __asm__("$7"); /* DEBT(REG): pass damping bits to VU0 through a3 */
 
             MIPS_MFC1(sbits, scale);
             VU0_LQC2(31, 0, src);
@@ -80,10 +77,11 @@ void func_001A5698(u8 *obj, u8 *desc)
             VU0_LQC2(30, 0, tp);
             VU0_OP("vsub.xyz $vf31, $vf31, $vf30");
             VU0_SQC2(31, 0, dst);
-            dst += 0x10;
+            dst++;
             cnt--;
+            /* DEBT(ORDER): advance the velocity pointer in the branch delay slot. */
             __asm__ volatile("" : "+r"(dst), "+r"(cnt));
-            src += 0x10;
+            src++;
         } while (cnt != 0);
     }
 }

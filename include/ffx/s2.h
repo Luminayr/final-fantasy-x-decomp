@@ -152,39 +152,8 @@ extern char D_00319438[], D_0056E048[], D_0056E078[];
 extern void func_001A46E8(void *o);
 extern char D_0056DB70[], D_0056DE30[], D_0056DE40[];
 extern void func_0019A4E8(W3ImgPair *p);
-extern void func_001A4A78(void *p);
 extern void func_0019A510(W3ImgPair *p);
-extern void func_001A4AA0(void *p);
 extern void func_0019A578(W3ImgPair *p);
-struct RcfxSpring;
-void func_001A4B60(struct RcfxSpring *o, s32 n);
-typedef struct RcfxSpring {
-    u32 id;
-    void (*dtor)(void *);
-    int w08;
-    int w0C;
-    void (*fn10)(void);
-    void (*fn14)();
-    int w18;
-    int count;      /* 0x1C */
-    s32 *pairs;     /* 0x20: count index pairs */
-    float *rest;    /* 0x24: count rest lengths */
-    float k;        /* 0x28 */
-    float damp;     /* 0x2C */
-} RcfxSpring; /* 0x30 bytes (func_001A4A38); DEBT(NAME) */
-extern void func_001A4B10(RcfxSpring *o);
-typedef struct RcfxGravity {
-    u32 id;
-    void (*dtor)(void *);
-    int w08;
-    int w0C;
-    int w10;
-    void (*fn14)(u8 *obj, u8 *desc);
-    int w18;
-    u8 pad1C[4];
-    float f20, f24, f28, f2C;
-} RcfxGravity; /* 0x30 bytes (rcfxGravityNew); DEBT(NAME) */
-void func_001A55A8(u8 *obj, u8 *desc);
 extern char D_0056DB98[], D_0056DBD0[];
 struct R2Vt2;
 extern void func_0019AD20(struct R2Vt2 *p);
@@ -210,8 +179,6 @@ extern int MsBindCamera(Actor *a, int kind, int i);
 typedef struct S2Hdr { int w0; int off4; int off8; } S2Hdr;
 extern void func_001B1700(int a);
 extern void MsAtelActorWorkInit(int a, int b, int c);
-typedef struct S2Obj1A5 { int w0; void *p4; int w8; int wC; int w10; void *p14; int w18; float f1C; } S2Obj1A5;
-void func_001A5698(u8 *obj, u8 *desc);
 extern void Ch_Dispose(int v);
 extern int func_001B4350(int id, BtlChr *c, int flags);
 extern int Ch_DataReadSync(int h);

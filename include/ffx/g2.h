@@ -40,7 +40,6 @@ typedef struct G2Sub90 {
     s16 hC, hE, h10, h12;
 } G2Sub90;
 
-void *rcfxWindNew(void);
 int func_001AAAB0(u32 idx, int b);
 int func_001AE5D8(void);
 #ifndef FFX_R3_H

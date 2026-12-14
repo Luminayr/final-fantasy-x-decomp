@@ -11,8 +11,8 @@ void func_001A43B0(void)
 {
 }
 
-void *func_001A43B8(void) {
-    void *p = _rcAlloc(0x34, D_0056DE20, 0x14);
+R2Obj1A44 *func_001A43B8(void) {
+    R2Obj1A44 *p = _rcAlloc(sizeof(*p), D_0056DE20, 0x14);
 
     func_001A4420(p);
     return p;
@@ -69,13 +69,13 @@ void func_001A4508(R2Obj1A44 *o, int n) {
     o->force = _rcRealloc(o->force, n * 16, D_0056DE20, 0x49);
 }
 
-void rcfxParticleAddForce(R2Obj1A44 *o, void *f)
+void rcfxParticleAddForce(R2Obj1A44 *o, RcfxForce *f)
 {
     int i;
     int j;
 
     for (i = 0; i < o->forceCount; i++) {
-        if (((RcfxForce *)f)->priority < o->forces[i]->priority) {
+        if (f->priority < o->forces[i]->priority) {
             int n;
             o->forces = _rcRealloc(o->forces, (o->forceCount + 1) * 4, D_0056DE20, 0x58);
             n = o->forceCount;

@@ -48,10 +48,6 @@ void rcbgPSimCreate(void *p) {
 
 #include "vu0.h"
 
-void *rcfxDampNew(void);
-void *rcfxGravityNew(void);
-void *rcfxWindNew(void);
-
 typedef struct {
     u8 b[8];
 } PSimStrideTbl;
@@ -64,33 +60,18 @@ typedef struct {
     s16 count;
 } PSimPrimHdr;
 
-typedef struct {
-    s32 a;
-    s32 b;
-} PSimEdge;
-
-typedef struct {
-    u8 pad00[0x20];
-    PSimEdge *idx;
-    float *len;
-} PSimSpring;
-
-void *func_001A43B8(void);
-void func_001A4508(void *o, int n);
 void rcbgModelDump(void *dst, void *src, int n, float scale);
-void *func_001A4A38(void);
 void *rcbgModelGetPrimHeader(void *o, int n);
-extern void _psim_spring_alloc(void *s, int n) __asm__("func_001A4B60");
 
 void func_00197E10(R2ObjA8 *o, S2Vt *model)
 {
     R2Obj1A44 *part;
     V2PartData *hdr;
-    PSimSpring *spring;
+    RcfxSpring *spring;
     PSimStrideTbl tbl;
     PSimPrimHdr *p;
-    PSimEdge *edges;
-    PSimEdge *dst;
+    RcfxEdge *edges;
+    RcfxEdge *dst;
     s32 *dup;
     int n_edges = 0;
     int n_unique;
@@ -110,7 +91,7 @@ void func_00197E10(R2ObjA8 *o, S2Vt *model)
         V2PartData *h = model->data;
         rcbgModelDump(pos, (u8 *)h + h->off8, hdr->count, sc);
     }
-    spring = (PSimSpring *)func_001A4A38();
+    spring = func_001A4A38();
     tbl = D_0056DA98;
 
     p = (PSimPrimHdr *)rcbgModelGetPrimHeader(model, 0);
@@ -123,7 +104,7 @@ void func_00197E10(R2ObjA8 *o, S2Vt *model)
         p = (PSimPrimHdr *)((u8 *)p + (tbl.b[p->type] * p->count + 0x10));
     }
 
-    edges = (PSimEdge *)_rcAlloc(n_edges * 8, D_0056DA88, 0x7E);
+    edges = (RcfxEdge *)_rcAlloc(n_edges * sizeof(*edges), D_0056DA88, 0x7E);
     dst = edges;
     p = (PSimPrimHdr *)rcbgModelGetPrimHeader(model, 0);
     while (p->type != -1) {
@@ -180,10 +161,10 @@ void func_00197E10(R2ObjA8 *o, S2Vt *model)
         }
     }
 
-    _psim_spring_alloc(spring, n_unique);
+    func_001A4B60(spring, n_unique);
     pos = o->particles->positions;
-    dst = spring->idx;
-    sp_len = spring->len;
+    dst = spring->pairs;
+    sp_len = spring->rest;
     for (i = 0; i < n_edges; i++) {
         if (dup[i] == 0) {
             register int a __asm__("$3") = edges[i].a; /* DEBT(REG): use v1 for the first endpoint index when building the spring */
@@ -208,7 +189,7 @@ void func_00197E10(R2ObjA8 *o, S2Vt *model)
     if (edges != 0) {
         func_0018FC10(edges);
     }
-    rcfxParticleAddForce(o->particles, spring);
+    rcfxParticleAddForce(o->particles, &spring->base);
     rcfxParticleResetForce(o->particles);
 }
 
@@ -229,7 +210,6 @@ void func_00198318(void *a) {
 }
 
 #include "vu0.h"
-
 
 void rcbgPSimAddNail(R2ObjA8 *arg0, int which, s32 *indices, int count)
 {
@@ -292,10 +272,10 @@ void rcbgPSimAddNail(R2ObjA8 *arg0, int which, s32 *indices, int count)
 }
 
 void rcbgPSimAddDamp(R2ObjA8 *o, float f) {
-    R2F1C *p = rcfxDampNew();
+    RcfxDamp *p = rcfxDampNew();
 
-    p->f1C = f;
-    rcfxParticleAddForce(o->particles, p);
+    p->damping = f;
+    rcfxParticleAddForce(o->particles, &p->base);
 }
 
 extern char D_0056DAA0[];
@@ -303,8 +283,8 @@ extern char D_0056DAD0[];
 
 void rcbgPSimAddGravity(R2ObjA8 *o, float *g)
 {
-    void *p;
-    register u8 *dst;
+    RcfxGravity *p;
+    Vec4 *dst;
 
     func_0018F5E8(D_0056DAA0, o, (double)g[0], (double)g[1], (double)g[2]);
     g[0] = 0.0f;
@@ -313,10 +293,10 @@ void rcbgPSimAddGravity(R2ObjA8 *o, float *g)
     g[3] = 0.0f;
     func_0018F5E8(D_0056DAD0, (double)g[0], (double)g[1], (double)g[2]);
     p = rcfxGravityNew();
-    dst = (u8 *)p + 0x20;
+    dst = &p->acceleration;
     VU0_LQC2(31, 0, g);
     VU0_SQC2(31, 0, dst);
-    rcfxParticleAddForce(o->particles, p);
+    rcfxParticleAddForce(o->particles, &p->base);
 }
 
 void rcbgPSimAddWind(R2ObjA8 *o, const Vec4 *direction, const Vec4 *variation, float windInterval) {
