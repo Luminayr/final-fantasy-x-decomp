@@ -1,40 +1,19 @@
-#include "common.h"
+#include "animated_particle.h"
 
-typedef struct AnimFrame { s16 offset; s16 duration; int unused; } AnimFrame;
-typedef struct AnimData { int unused0; s16 count; u8 pad6[10]; AnimFrame frames[1]; } AnimData;
-typedef struct AnimState {
-    AnimData *data; AnimFrame *frame; s16 index; s16 padA; void *image; s16 timer; u8 pad12[14];
-    float pos[4]; float scale; float rotation; int r, g, b; float alpha; u8 pad48[8];
-} AnimState;
-typedef struct Particle {
-    int active; u8 pad4[12]; float pos[4]; float velocity[4]; int life, remaining, flags; int pad3C;
-    AnimState anim; int color0[4]; int color1[4]; float scale0, scale1; u8 padB8[8];
-} Particle;
-typedef struct Pool {
-    int count; Particle *items; u8 pad8[8]; int gravity_on; float gravity; int drag_on; float drag; int matrix_on; u8 pad24[12]; float matrix[16];
-} Pool;
+void *func_01B03DB0(ParticleAnimation *, ShapeDrawParams *, void *, float);
+void func_01B03FA0(AnimatedParticle *, ShapeAnimation *);
+void func_01B04000(AnimatedParticle *);
+int func_01B04030(AnimatedParticle *);
 
-void *func_002EF0D0(void *, int, int);
-void func_002DD0C0(void *, void *);
-void func_002DD0B0(void *, void *);
-void func_002DCE08(void *, void *, void *);
-double func_002ED038(float);
-double func_002E9290(double);
-float func_002EC440(double);
-int func_01B03DB0(AnimState *, void *, int, float);
-void func_01B03FA0(Particle *, AnimData *);
-void func_01B04000(Particle *);
-int func_01B04030(Particle *);
-
-void func_01B04230(Particle *p, float alpha)
+void func_01B04230(AnimatedParticle *p, float alpha)
 {
     p->anim.alpha = alpha;
 }
 
-void func_01B04238(Pool *p, Particle *items, int n)
+void func_01B04238(AnimatedParticlePool *p, AnimatedParticle *items, int n)
 {
     int i;
-    func_002EF0D0(p, 0, 0x70);
+    func_002EF0D0(p, 0, sizeof(*p));
     p->count = n;
     p->items = items;
     p->gravity_on = 0;
@@ -45,41 +24,26 @@ void func_01B04238(Pool *p, Particle *items, int n)
     }
 }
 
-void func_01B042B8(Pool *p)
+void func_01B042B8(AnimatedParticlePool *p)
 {
     int i;
-    Particle *q;
-    float len;
-    float speed;
+    AnimatedParticle *q;
     q = p->items;
     for (i = 0; i < p->count; i++, q++) {
         if (q->active != 0) {
             if (func_01B04030(q) == 0) {
                 func_01B04000(q);
             } else {
-                if (p->gravity_on != 0) {
-                    q->velocity[1] += p->gravity;
-                }
-                if (p->drag_on != 0) {
-                    len = func_002EC440(func_002E9290(func_002ED038(q->velocity[0] * q->velocity[0] + q->velocity[1] * q->velocity[1] + q->velocity[2] * q->velocity[2])));
-                    if (len != 0.0f) {
-                        speed = len - p->drag;
-                        if (speed < 0.0f) speed = 0.0f;
-                        speed = speed / len;
-                        q->velocity[0] *= speed;
-                        q->velocity[1] *= speed;
-                        q->velocity[2] *= speed;
-                    }
-                }
+                ApplyParticleForces(p, q);
             }
         }
     }
 }
 
-Particle *func_01B04400(Pool *p, AnimData *a)
+AnimatedParticle *func_01B04400(AnimatedParticlePool *p, ShapeAnimation *a)
 {
     int i;
-    Particle *q = p->items;
+    AnimatedParticle *q = p->items;
     for (i = 0; i < p->count; i++, q++) {
         if (q->active == 0) {
             func_01B03FA0(q, a);
@@ -89,22 +53,15 @@ Particle *func_01B04400(Pool *p, AnimData *a)
     return 0;
 }
 
-int func_01B04460(Pool *p, void *draw, int packet, float depth)
+void *func_01B04460(AnimatedParticlePool *p, ShapeDrawParams *draw, void *packet, float depth)
 {
     int i;
-    Particle *q = p->items;
-    float pos[4];
+    AnimatedParticle *q = p->items;
     for (i = 0; i < p->count; i++, q++) {
         if (q->active != 0) {
-            if (p->matrix_on == 0) {
-                func_002DD0B0(q->anim.pos, q->pos);
-            } else {
-                func_002DCE08(pos, p->matrix, q->pos);
-                func_002DD0B0(q->anim.pos, pos);
-            }
+            UpdateParticlePosition(p, q);
             packet = func_01B03DB0(&q->anim, draw, packet, depth);
         }
     }
     return packet;
 }
-
