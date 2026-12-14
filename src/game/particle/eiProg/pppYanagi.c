@@ -213,7 +213,7 @@ void prcPrintPacket(u64 *p, u64 *end)
     }
 }
 
-int func_002713C0(T6_PObj *o, PtEmitter *k, ScriptCtx *ctx)
+int func_002713C0(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx)
 {
     T6_PSysW *s = SLOT_WORK(T6_PSysW, o, ctx, 0);
 
@@ -234,7 +234,7 @@ int func_002713C0(T6_PObj *o, PtEmitter *k, ScriptCtx *ctx)
     return 1;
 }
 
-void func_002714A0(T6_PObj *o, ScriptCtx *ctx)
+void func_002714A0(T6_PObj *o, T6_PrEnt *ctx)
 {
     T6_PLife *life = *o->life;
     T6_PSysW *s = SLOT_WORK(T6_PSysW, o, ctx, 0);
@@ -249,7 +249,7 @@ void func_002714A0(T6_PObj *o, ScriptCtx *ctx)
     s->done = 0;
 }
 
-void func_00271528(T6_PObj *o, ScriptCtx *ctx)
+void func_00271528(T6_PObj *o, T6_PrEnt *ctx)
 {
     T6_PSysW *s = SLOT_WORK(T6_PSysW, o, ctx, 0);
 
@@ -267,7 +267,7 @@ void func_00271528(T6_PObj *o, ScriptCtx *ctx)
     }
 }
 
-void func_002715A8(T6_PObj *o, PtEmitter *k, ScriptCtx *ctx)
+void func_002715A8(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx)
 {
     T6_PLife *life = *o->life;
     T6_PSysW *s = SLOT_WORK(T6_PSysW, o, ctx, 0);
@@ -351,7 +351,7 @@ void func_00271790(Particle *p, PtEmitter *k, T6_PSysW *s)
     op_rot_m_z(p->transform, p->transform, p->rotation.z * 4096.0f / 360.0f);
 }
 
-void func_002718A0(T6_PObj *o, PtEmitter *k, ScriptCtx *ctx)
+void func_002718A0(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx)
 {
     T6_PSysW *s = SLOT_WORK(T6_PSysW, o, ctx, 0);
     int i;
@@ -386,7 +386,7 @@ typedef struct {
     /* 0x20 */ u32 pad20[4];
 } Pkt271988;
 
-void func_00271988(T6_PObj *o, PtEmitter *k, ScriptCtx *ctx, T6_PSysW *s)
+void func_00271988(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx, T6_PSysW *s)
 {
     Pkt271988 pkt;
     float m30[4][4] __attribute__((aligned(16)));
@@ -637,20 +637,20 @@ int func_00272780(u8 *arg0, YanagiWork272780 *arg1)
     return 1;
 }
 
-void func_00272978(char *base, ScriptCtx *ctx) {
+void func_00272978(char *base, T6_PrEnt *ctx) {
     R6Wkw68w6Cw70 *w = SLOT_WORK(R6Wkw68w6Cw70, base, ctx, 2);
 
     w->w70 = w->w6C = w->w68 = 0;
 }
 
-void func_00272998(char *base, ScriptCtx *ctx)
+void func_00272998(char *base, T6_PrEnt *ctx)
 {
     Wkf54f58f60f64 *w = SLOT_WORK(Wkf54f58f60f64, base, ctx, 2);
 
     w->f54 = w->f58 = w->f60 = w->f64 = 0.0f;
 }
 
-void func_002729C0(char *base, ScriptCtx *ctx)
+void func_002729C0(char *base, T6_PrEnt *ctx)
 {
     Wkp68p6C *w = SLOT_WORK(Wkp68p6C, base, ctx, 2);
 
@@ -712,7 +712,7 @@ typedef struct {
         __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
     }
 
-void func_00272A28(char *base, void *k, ScriptCtx *ctx)
+void func_00272A28(char *base, void *k, T6_PrEnt *ctx)
 {
     Draw272A28 draw;
     float mat[16] __attribute__((aligned(16)));
@@ -720,7 +720,7 @@ void func_00272A28(char *base, void *k, ScriptCtx *ctx)
     u8 *mdl;
     u8 *mdl2;
 
-    w = (u8 *)(base + (ctx->info->slot[2] + 0xA0));
+    w = SLOT_WORK(u8, base, ctx, 2);
     if (*(u32 *)((u8 *)k + 4) == 0xFFFF) {
         return;
     }
@@ -780,7 +780,7 @@ void func_00272A28(char *base, void *k, ScriptCtx *ctx)
             }
         }
     }
-    MUL_COL_272A28(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
+    MUL_COL_272A28(draw.col, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
     if (draw.col[3] == 0) {
         return;
     }
@@ -922,13 +922,13 @@ int func_00272F80(u8 *k, u8 *w)
     return 1;
 }
 
-void func_00273488(char *base, ScriptCtx *ctx) {
+void func_00273488(char *base, T6_PrEnt *ctx) {
     R6WkwD0wD4wD8wDC *w = SLOT_WORK(R6WkwD0wD4wD8wDC, base, ctx, 2);
 
     w->wDC = w->wD8 = w->wD4 = w->wD0 = 0;
 }
 
-void func_002734B0(char *base, ScriptCtx *ctx)
+void func_002734B0(char *base, T6_PrEnt *ctx)
 {
     WkfBCfC0fC8fCC *w = SLOT_WORK(WkfBCfC0fC8fCC, base, ctx, 2);
 
@@ -948,7 +948,7 @@ typedef struct Yanagi34D8Work {
     Yanagi34D8Key *pDC;
 } Yanagi34D8Work;
 
-void func_002734D8(char *base, ScriptCtx *ctx)
+void func_002734D8(char *base, T6_PrEnt *ctx)
 {
     Yanagi34D8Work *w = SLOT_WORK(Yanagi34D8Work, base, ctx, 2);
     T6_LtShape *shape;
@@ -1016,7 +1016,7 @@ void func_002735F8(void *base_, void *k_, void *ctx_)
     float matG[16] __attribute__((aligned(16)));
     char *base = base_;
     u8 *k = k_;
-    ScriptCtx *ctx = ctx_;
+    T6_PrEnt *ctx = ctx_;
     u8 *w;
     u8 *mdl;
     u8 *mdl2;
@@ -1030,7 +1030,7 @@ void func_002735F8(void *base_, void *k_, void *ctx_)
     float px, py, pz;
     int ax, ay, az, mx, my, mz;
 
-    w = (u8 *)(base + (ctx->info->slot[2] + 0xA0));
+    w = SLOT_WORK(u8, base, ctx, 2);
     if (*(u32 *)(k + 4) == 0xFFFF) {
         return;
     }
@@ -1190,7 +1190,7 @@ void func_002735F8(void *base_, void *k_, void *ctx_)
         ofs[0] = (float)((double)ofs[0] - func_002E8D40((double)ofs[0], (double)stepx));
         ofs[2] = (float)((double)ofs[2] - func_002E8D40((double)ofs[2], (double)stepz));
     }
-    MMI_MUL_COLOR(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
+    MMI_MUL_COLOR(draw.col, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
     if (draw.col[3] == 0) {
         return;
     }
@@ -1419,20 +1419,20 @@ s32 func_00274350(u8 *base, u8 *key, Work274350 *w)
     return 1;
 }
 
-void func_002746A8(char *base, ScriptCtx *ctx) {
+void func_002746A8(char *base, T6_PrEnt *ctx) {
     R6Wkw0w1C *w = SLOT_WORK(R6Wkw0w1C, base, ctx, 2);
 
     w->w1C = w->w0 = 0;
 }
 
-void func_002746C8(char *base, ScriptCtx *ctx)
+void func_002746C8(char *base, T6_PrEnt *ctx)
 {
     Wkf8fCf14f18 *w = SLOT_WORK(Wkf8fCf14f18, base, ctx, 2);
 
     w->f8 = w->fC = w->f14 = w->f18 = 0.0f;
 }
 
-void func_002746F0(char *base, ScriptCtx *ctx) {
+void func_002746F0(char *base, T6_PrEnt *ctx) {
     R6Ptr0 *w = SLOT_WORK(R6Ptr0, base, ctx, 2);
 
     if (w->p0 != 0) {
@@ -1473,7 +1473,7 @@ typedef union {
     u32 u;
 } Sim274740;
 
-void func_00274740(char *base, u8 *k, ScriptCtx *ctx)
+void func_00274740(char *base, u8 *k, T6_PrEnt *ctx)
 {
     float mat[16] __attribute__((aligned(16)));
     Work274350 *w;
@@ -1483,7 +1483,7 @@ void func_00274740(char *base, u8 *k, ScriptCtx *ctx)
     u32 v90;
     void *sim;
 
-    w = (Work274350 *)(base + (ctx->info->slot[2] + 0xA0));
+    w = SLOT_WORK(Work274350, base, ctx, 2);
     if (*(u32 *)(k + 4) == 0xFFFF) {
         return;
     }
@@ -1513,7 +1513,7 @@ void func_00274740(char *base, u8 *k, ScriptCtx *ctx)
         w->f10 = (float)func_002E8D40((double)w->f10, 32768.0);
     }
     draw = (Draw274740 *)func_00198860(w->p00);
-    MMI_MUL_COLOR(draw->col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
+    MMI_MUL_COLOR(draw->col, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
     if (draw->col[3] == 0) {
         return;
     }
@@ -1620,14 +1620,14 @@ int func_00274BC8(YanagiFieldKey *key, YanagiFieldWork *w)
     return 1;
 }
 
-void func_00274C80(ScriptWork *base, ScriptCtx *ctx) {
+void func_00274C80(ScriptWork *base, T6_PrEnt *ctx) {
     YanagiFieldWork *w = SLOT_WORK(YanagiFieldWork, base, ctx, 1);
 
     w->key = 0;
     w->particles = 0;
 }
 
-void func_00274CA0(ScriptWork *base, ScriptCtx *ctx) {
+void func_00274CA0(ScriptWork *base, T6_PrEnt *ctx) {
     YanagiFieldWork *w = SLOT_WORK(YanagiFieldWork, base, ctx, 1);
 
     if (w->particles != 0) {
@@ -1636,7 +1636,7 @@ void func_00274CA0(ScriptWork *base, ScriptCtx *ctx) {
     }
 }
 
-void func_00274CE8(ScriptWork *base, YanagiFieldKey *k, ScriptCtx *ctx)
+void func_00274CE8(ScriptWork *base, YanagiFieldKey *k, T6_PrEnt *ctx)
 {
     YanagiFieldWork *w = SLOT_WORK(YanagiFieldWork, base, ctx, 1);
 
@@ -1647,7 +1647,7 @@ void func_00274CE8(ScriptWork *base, YanagiFieldKey *k, ScriptCtx *ctx)
     func_00274FB0(base, k, ctx);
 }
 
-void func_00274D80(ScriptWork *base, YanagiFieldKey *k, ScriptCtx *ctx)
+void func_00274D80(ScriptWork *base, YanagiFieldKey *k, T6_PrEnt *ctx)
 {
     float center[4];
     float minv[4];
@@ -1702,7 +1702,7 @@ void func_00274D80(ScriptWork *base, YanagiFieldKey *k, ScriptCtx *ctx)
 void func_002DCFD8(void *dst, void *src, float s);
 int func_002DD9B0(void *v);
 
-void func_00274FB0(ScriptWork *base, YanagiFieldKey *k, ScriptCtx *ctx)
+void func_00274FB0(ScriptWork *base, YanagiFieldKey *k, T6_PrEnt *ctx)
 {
     float v0[4];
     float v1[4];
@@ -1815,7 +1815,7 @@ int func_00275360(int a0, int *p) /* DEBT(TYPE): no value, but func_00275388 ret
     *p = a0;
 }
 
-void func_00275368(ScriptWork *base, ScriptCtx *ctx)
+void func_00275368(ScriptWork *base, T6_PrEnt *ctx)
 {
     *SLOT_WORK(int, base, ctx, 1) = 0;
 }
@@ -1823,7 +1823,7 @@ void func_00275368(ScriptWork *base, ScriptCtx *ctx)
 void func_00275380(void) {
 }
 
-int func_00275388(char *base, int ev, ScriptCtx *ctx) /* DEBT(TYPE): returns func_00275360() (no value) */
+int func_00275388(char *base, int ev, T6_PrEnt *ctx) /* DEBT(TYPE): returns func_00275360() (no value) */
 {
     int *w = SLOT_WORK(int, base, ctx, 1);
 
@@ -1891,12 +1891,12 @@ void func_002753C8(YanagiMotionKey *k, YanagiMotion *w) {
     }
 }
 
-void func_002754B8(ScriptWork *base, ScriptCtx *ctx)
+void func_002754B8(ScriptWork *base, T6_PrEnt *ctx)
 {
     SLOT_WORK(YanagiMotion, base, ctx, 2)->key = 0;
 }
 
-void func_002754D0(ScriptWork *base, ScriptCtx *ctx)
+void func_002754D0(ScriptWork *base, T6_PrEnt *ctx)
 {
     YanagiMotion *w = SLOT_WORK(YanagiMotion, base, ctx, 2);
 
@@ -1939,7 +1939,7 @@ extern u8 D_006A3A70[];
         VU0_SQC2(10, 0, tmp); \
     } while (0)
 
-void func_00275500(ScriptWork *base, YanagiMotionKey *k, ScriptCtx *ctx)
+void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
 {
     Draw272A28 draw;
     float rot[4] __attribute__((aligned(16)));
@@ -2089,7 +2089,7 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, ScriptCtx *ctx)
     D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
 }
 
-int func_00275A68(T6_PObj *o, PtEmitterB *k, ScriptCtx *ctx)
+int func_00275A68(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx)
 {
     T6_PSysB *s = SLOT_WORK(T6_PSysB, o, ctx, 0);
 
@@ -2106,7 +2106,7 @@ int func_00275A68(T6_PObj *o, PtEmitterB *k, ScriptCtx *ctx)
     return 1;
 }
 
-void func_00275B30(T6_PObj *o, ScriptCtx *ctx)
+void func_00275B30(T6_PObj *o, T6_PrEnt *ctx)
 {
     T6_PLife *life = *o->life;
     T6_PSysB *s = SLOT_WORK(T6_PSysB, o, ctx, 0);
@@ -2120,7 +2120,7 @@ void func_00275B30(T6_PObj *o, ScriptCtx *ctx)
     s->done = 0;
 }
 
-void func_00275BB8(char *base, ScriptCtx *ctx)
+void func_00275BB8(char *base, T6_PrEnt *ctx)
 {
     Wkp40p4C *w = SLOT_WORK(Wkp40p4C, base, ctx, 0);
 
@@ -2134,10 +2134,10 @@ void func_00275BB8(char *base, ScriptCtx *ctx)
     }
 }
 
-void func_00275F00(T6_PObj *o, PtEmitterB *k, ScriptCtx *ctx);
+void func_00275F00(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx);
 void func_00276C38(PtEmitterB *e, PtOwnerB *o);
 
-void func_00275C20(T6_PObj *o, PtEmitterB *k, ScriptCtx *ctx)
+void func_00275C20(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx)
 {
     T6_PLife *life = *o->life;
     T6_PSysB *s = SLOT_WORK(T6_PSysB, o, ctx, 0);
@@ -2214,7 +2214,7 @@ void func_00275DF0(Particle *p, PtEmitterB *k, T6_PSysB *s)
     op_rot_m_z(p->transform, p->transform, p->rotation.z * 4096.0f / 360.0f);
 }
 
-void func_00275F00(T6_PObj *o, PtEmitterB *k, ScriptCtx *ctx)
+void func_00275F00(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx)
 {
     T6_PSysB *s = SLOT_WORK(T6_PSysB, o, ctx, 0);
     float mat[4][4];
@@ -2253,7 +2253,7 @@ typedef struct {
     /* 0x20 */ u32 pad20[4];
 } Pkt276008;
 
-void func_00276008(T6_PObj *o, PtEmitterB *k, ScriptCtx *ctx, T6_PSysB *s)
+void func_00276008(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx, T6_PSysB *s)
 {
     Pkt276008 pkt;
     float m30[4][4] __attribute__((aligned(16)));

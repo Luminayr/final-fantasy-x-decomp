@@ -244,8 +244,8 @@ struct Chr;
 int Ch_CheckHandle(struct Chr *chr); /* as in r1.h */
 
 struct U4WrapKey;
-void func_0027EE38(ScriptWork *base, struct U4WrapKey *k, ScriptCtx *ctx);
-void func_0027EED0(void *base, struct U4WrapKey *k, ScriptCtx *ctx);
+void func_0027EE38(ScriptWork *base, struct U4WrapKey *k, T6_PrEnt *ctx);
+void func_0027EED0(void *base, struct U4WrapKey *k, T6_PrEnt *ctx);
 
 extern char D_00574CD8[]; /* "(op)\top_et_battle_effect_free( battle end )\n" */
 void func_00298D80(void);
@@ -315,18 +315,18 @@ void func_00270E40(float *v, float *d, int mode);
 void func_00270EE8(float *v, float *d, int mode);
 struct T6_PObj;
 struct T6_PSysB;
-void func_00275F00(struct T6_PObj *o, PtEmitterB *k, ScriptCtx *ctx);
-void func_00276008(struct T6_PObj *o, PtEmitterB *k, ScriptCtx *ctx, struct T6_PSysB *s);
+void func_00275F00(struct T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx);
+void func_00276008(struct T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx, struct T6_PSysB *s);
 
-void func_00277298(struct T6_PObj *o, PtEmitterB *k, ScriptCtx *ctx);
-void func_002773A0(struct T6_PObj *o, PtEmitterB *k, ScriptCtx *ctx, struct T6_PSysB *s);
+void func_00277298(struct T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx);
+void func_002773A0(struct T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx, struct T6_PSysB *s);
 void func_00278000(PtEmitterB *e, PtOwnerB *o);
 
 struct T6_PSysW;
-void func_002718A0(struct T6_PObj *o, PtEmitter *k, ScriptCtx *ctx);
-void func_00271988(struct T6_PObj *o, PtEmitter *k, ScriptCtx *ctx, struct T6_PSysW *s);
-void func_0027AD60(struct T6_PObj *o, PtEmitter *k, ScriptCtx *ctx);
-void func_0027AE48(struct T6_PObj *o, PtEmitter *k, ScriptCtx *ctx, struct T6_PSysW *s);
+void func_002718A0(struct T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx);
+void func_00271988(struct T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx, struct T6_PSysW *s);
+void func_0027AD60(struct T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx);
+void func_0027AE48(struct T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx, struct T6_PSysW *s);
 void func_0027BA78(PtEmitter *e, PtOwner *o);
 void func_002725B8(PtEmitter *e, PtOwner *o);
 

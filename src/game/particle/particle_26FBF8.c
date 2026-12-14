@@ -40,7 +40,7 @@ float func_0026FC00(u8 range) {
     return a;
 }
 
-void func_0026FC68(ScriptWork *base, T6_FxKeyF *k, ScriptCtx *ctx)
+void func_0026FC68(ScriptWork *base, T6_FxKeyF *k, T6_PrEnt *ctx)
 {
     float *v;
     float *dst;
@@ -97,7 +97,7 @@ float func_0026FD78(u8 range) {
     return a;
 }
 
-void func_0026FDE0(ScriptWork *base, T6_FxKeyF *k, ScriptCtx *ctx)
+void func_0026FDE0(ScriptWork *base, T6_FxKeyF *k, T6_PrEnt *ctx)
 {
     float *v;
     float *dst;
@@ -156,7 +156,7 @@ float func_0026FF18(u8 range) {
 }
 
 
-void func_0026FF70(ScriptWork *base, T6_FxKeyB *k, ScriptCtx *ctx)
+void func_0026FF70(ScriptWork *base, T6_FxKeyB *k, T6_PrEnt *ctx)
 {
     float *v;
     u8 *dst;
@@ -210,7 +210,7 @@ float func_002700A8(u8 range) {
     return a;
 }
 
-void func_00270110(ScriptWork *base, T6_FxKeyB *k, ScriptCtx *ctx)
+void func_00270110(ScriptWork *base, T6_FxKeyB *k, T6_PrEnt *ctx)
 {
     float *v;
     u8 *dst;

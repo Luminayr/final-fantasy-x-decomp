@@ -11,7 +11,7 @@
 void func_0026CCE0(void) {
 }
 
-void func_0026CCE8(char *base, int a, ScriptCtx *ctx)
+void func_0026CCE8(char *base, int a, T6_PrEnt *ctx)
 {
     WkMtx10 *w = (WkMtx10 *)base;
     float *trans = SLOT_WORK(float, base, ctx, 0);
@@ -46,7 +46,7 @@ void func_0026CD70(char *a0, int *a1) {
     }
 }
 
-void func_0026CDC0(R6Mtx40 *o, void *unused, ScriptCtx *ctx) {
+void func_0026CDC0(R6Mtx40 *o, void *unused, T6_PrEnt *ctx) {
     Wkf0f4f8 *w = SLOT_WORK(Wkf0f4f8, o, ctx, 0);
 
     func_002DD128(o->m);
@@ -250,7 +250,7 @@ typedef struct {
         __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
     }
 
-void func_0026D3A8(u8 *base, u8 *param, ScriptCtx *ctx)
+void func_0026D3A8(u8 *base, u8 *param, T6_PrEnt *ctx)
 {
     MdDrawParam26C draw;
     u8 *mdl;
@@ -258,7 +258,7 @@ void func_0026D3A8(u8 *base, u8 *param, ScriptCtx *ctx)
     if (*(u32 *)(param + 4) == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
+    PPP_MUL_COL(draw.col, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
     if (draw.col[3] == 0) {
         return;
     }
@@ -289,7 +289,7 @@ void func_0026D3A8(u8 *base, u8 *param, ScriptCtx *ctx)
     D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
 }
 
-void func_0026D500(u8 *base, u8 *param, ScriptCtx *ctx)
+void func_0026D500(u8 *base, u8 *param, T6_PrEnt *ctx)
 {
     MdDrawParam26C draw;
     u8 *mdl;
@@ -297,7 +297,7 @@ void func_0026D500(u8 *base, u8 *param, ScriptCtx *ctx)
     if (*(u32 *)(param + 4) == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
+    PPP_MUL_COL(draw.col, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
     if (draw.col[3] == 0) {
         return;
     }
@@ -323,7 +323,7 @@ void func_0026D500(u8 *base, u8 *param, ScriptCtx *ctx)
     D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
 }
 
-void func_0026D640(char *base, ScriptCtx *ctx)
+void func_0026D640(char *base, T6_PrEnt *ctx)
 {
     Wkf0f4f8fCf10f14 *w = SLOT_WORK(Wkf0f4f8fCf10f14, base, ctx, 2);
 
@@ -339,10 +339,10 @@ typedef struct {
     float av;
 } WkUv6;
 
-void func_0026D670(u8 *base, u8 *param, ScriptCtx *ctx)
+void func_0026D670(u8 *base, u8 *param, T6_PrEnt *ctx)
 {
     MdDrawParam26C draw;
-    s32 *slot = ctx->info->slot;
+    s32 *slot = ctx->slot;
     WkUv6 *w = (WkUv6 *)(base + (slot[2] + 0xA0));
     u8 *mdl;
 
@@ -395,7 +395,7 @@ void func_0026D670(u8 *base, u8 *param, ScriptCtx *ctx)
     D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
 }
 
-void func_0026D890(char *base, ScriptCtx *ctx) {
+void func_0026D890(char *base, T6_PrEnt *ctx) {
     Wkh0h2 *w = SLOT_WORK(Wkh0h2, base, ctx, 0);
 
     w->h0 = w->h2 = 0;
@@ -425,7 +425,7 @@ typedef struct {
     /* 0x02 */ u16 h2;
 } Work26D8B0;
 
-void func_0026D8B0(u8 *base, u8 *k, ScriptCtx *ctx)
+void func_0026D8B0(u8 *base, u8 *k, T6_PrEnt *ctx)
 {
     Pkt26D8B0 pkt;
     u8 *col_src;
@@ -519,7 +519,7 @@ void func_0026DA30(P26List *a0, P26Arg1 *a1, P26Arg2 *a2, int a3)
                 p = next;
                 *slot = p;
             }
-            func_0026D8B0((u8 *)s0, (u8 *)p, (ScriptCtx *)a2);
+            func_0026D8B0((u8 *)s0, (u8 *)p, (T6_PrEnt *)a2);
             s1--;
             s0 = s0->next;
         } while (s1 != 0);

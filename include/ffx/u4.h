@@ -230,8 +230,8 @@ typedef struct YanagiFieldWork {
 int func_00274BC8(YanagiFieldKey *key, YanagiFieldWork *w);
 void func_00275320(void *buf);
 void func_00274A30(YanagiStreak *m, YanagiFieldKey *key, float *pos, int a);
-void func_00274D80(ScriptWork *base, YanagiFieldKey *k, ScriptCtx *ctx);
-void func_00274FB0(ScriptWork *base, YanagiFieldKey *k, ScriptCtx *ctx);
+void func_00274D80(ScriptWork *base, YanagiFieldKey *k, T6_PrEnt *ctx);
+void func_00274FB0(ScriptWork *base, YanagiFieldKey *k, T6_PrEnt *ctx);
 
 /* script key with two wrap sizes (in 1/256 units) and a step */
 typedef struct U4WrapKey {

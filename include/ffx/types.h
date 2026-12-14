@@ -741,19 +741,11 @@ typedef struct EvGameState {
     u8 pad218[0x238 - 0x218];
 } EvGameState;
 
-/* Script VM context shared by the three opcode-handler families (0x127880.., 0x24DCD0.., 0x278000..).
-   DEBT(NAME): merged from the w1/w8/w9 "ScriptCtx": argc at 0 (w1), the slot-offset table at 0xC (w9 "info" ==
-   w8 "mem"; both add base[i] + offset to the script memory block). */
-typedef struct SlotInfo {
-    int slot[3];                /* DEBT(NAME): byte offsets of the work areas inside the script memory */
-} SlotInfo;
-
+/* Atel operand stack. Values and type tags use the same stack index. */
 typedef struct ScriptCtx {
     int argc;
-    int v[2];
-    SlotInfo *info;
-    int v_rest[0x11];
-    u8 tag[0x14];
+    int v[20];
+    u8 tag[20];
 } ScriptCtx;
 
 typedef struct T6_LtPt { s16 x; s16 y; s16 z; } T6_LtPt;

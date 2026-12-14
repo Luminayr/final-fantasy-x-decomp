@@ -38,7 +38,7 @@ typedef struct {
     u16 d5[4];
 } PppTailArg28;
 
-void func_00289808(u8 *base, PppTailArg28 *arg, ScriptCtx *ctx)
+void func_00289808(u8 *base, PppTailArg28 *arg, T6_PrEnt *ctx)
 {
     PppTailWork28 *w;
     float tmp[4];
@@ -166,7 +166,7 @@ typedef struct TailBuf {
 void func_002DCFB8(void *dst, void *a, float s);
 extern float eff_sin_t[];
 
-void func_00289B68(ScriptWork *base, Ev289B68 *ev, ScriptCtx *ctx)
+void func_00289B68(ScriptWork *base, Ev289B68 *ev, T6_PrEnt *ctx)
 {
     struct {
         Vec4 m0[4];
@@ -352,7 +352,7 @@ done:
 }
 
 
-void func_0028A2F8(char *base, ScriptCtx *ctx)
+void func_0028A2F8(char *base, T6_PrEnt *ctx)
 {
     Wkq0q8q10q18q20q28w1F0h1F4b1F8 *w = SLOT_WORK(Wkq0q8q10q18q20q28w1F0h1F4b1F8, base, ctx, 0);
 
@@ -368,7 +368,7 @@ void func_0028A2F8(char *base, ScriptCtx *ctx)
     w->q28 = 0;
 }
 
-void func_0028A350(char *base, ScriptCtx *ctx) {
+void func_0028A350(char *base, T6_PrEnt *ctx) {
     Wkq0q8q10q18q20q28w1F0h1F4b1F8 *w = SLOT_WORK(Wkq0q8q10q18q20q28w1F0h1F4b1F8, base, ctx, 0);
 
     w->b1F8 = 0;
@@ -414,7 +414,7 @@ typedef struct {
     u16 d5[4];
 } PppTailArg27;
 
-void func_0028A388(u8 *base, PppTailArg27 *arg, ScriptCtx *ctx)
+void func_0028A388(u8 *base, PppTailArg27 *arg, T6_PrEnt *ctx)
 {
     PppTailWork27 *w;
     float tmp[4];
@@ -534,7 +534,7 @@ typedef struct EvTailPht {
 
 /* The trail drawer of func_00289B68 with a refraction ("Pht") quad drawn behind every copy: draws the shape n times
  * along the ring of recorded positions with fading colour and scale, each copy optionally rolled by a random angle. */
-void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, ScriptCtx *ctx)
+void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, T6_PrEnt *ctx)
 {
     /* DEBT(FAKE): the work data is one struct, so that each member address is a single frame-pointer sum (see
      * func_00289160 in particle_288570.c). */
@@ -760,7 +760,7 @@ done:
     w->w1EC += ev->rate;
 }
 
-void func_0028B050(char *base, ScriptCtx *ctx)
+void func_0028B050(char *base, T6_PrEnt *ctx)
 {
     Wkq0q8q10q18q20q28f1E0f1E4f1E8w1ECh1F0b1F4 *w = SLOT_WORK(Wkq0q8q10q18q20q28f1E0f1E4f1E8w1ECh1F0b1F4, base, ctx, 0);
 
@@ -777,7 +777,7 @@ void func_0028B050(char *base, ScriptCtx *ctx)
     w->f1E0 = w->f1E4 = w->f1E8 = 0.0f;
 }
 
-void func_0028B0B8(char *base, ScriptCtx *ctx)
+void func_0028B0B8(char *base, T6_PrEnt *ctx)
 {
     Wkq0q8q10q18q20q28f1E0f1E4f1E8w1ECh1F0b1F4 *w = SLOT_WORK(Wkq0q8q10q18q20q28f1E0f1E4f1E8w1ECh1F0b1F4, base, ctx, 0);
 
@@ -799,7 +799,7 @@ void func_0028B100(void) {
 void func_0028B108(void) {
 }
 
-void func_0028B110(char *base, ScriptCtx *ctx) {
+void func_0028B110(char *base, T6_PrEnt *ctx) {
     Wkb0b1h2h4b6 *w = SLOT_WORK(Wkb0b1h2h4b6, base, ctx, 0);
 
     w->h2 = 0;
@@ -823,11 +823,11 @@ typedef struct {
     u8 b19;
 } Ppp28B148Arg;
 
-void func_0028B148(char *base, Ppp28B148Arg *arg, ScriptCtx *ctx)
+void func_0028B148(char *base, Ppp28B148Arg *arg, T6_PrEnt *ctx)
 {
     Ppp28B148Ctx sp;
     s32 dbIdx;
-    s32 *slots = ctx->info->slot;
+    s32 *slots = ctx->slot;
     u8 *mng = (u8 *)ppvMng;
     u8 *w2 = SLOT_WORK(u8, base, ctx, 2);
     float *w0 = SLOT_WORK(float, base, ctx, 0);
@@ -893,7 +893,7 @@ void func_0028B148(char *base, Ppp28B148Arg *arg, ScriptCtx *ctx)
     }
 }
 
-void func_0028B460(char *base, ScriptCtx *ctx) {
+void func_0028B460(char *base, T6_PrEnt *ctx) {
     Wkq0w8 *w = SLOT_WORK(Wkq0w8, base, ctx, 0);
 
     w->q0 = 0;

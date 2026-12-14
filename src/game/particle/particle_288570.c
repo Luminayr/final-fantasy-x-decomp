@@ -180,7 +180,7 @@ void func_00288780(void)
 }
 
 
-void func_00288910(ScriptWork *base, void *ev, ScriptCtx *ctx)
+void func_00288910(ScriptWork *base, void *ev, T6_PrEnt *ctx)
 {
     WkRing *w;
     Vec4 *p;
@@ -266,7 +266,7 @@ void func_002DCFB8(void *dst, void *a, float s);
 
 /* Draws the shape n times along the ring of recorded positions, stepping a fixed distance back along the path for
  * each copy while the colour and the scale fade linearly, then advances the shape animation. */
-void func_002889F0(ScriptWork *base, Ev2889F0 *ev, ScriptCtx *ctx)
+void func_002889F0(ScriptWork *base, Ev2889F0 *ev, T6_PrEnt *ctx)
 {
     /* DEBT(FAKE): the work data is one struct, so that each member address is a single frame-pointer sum; as separate
      * locals &draw.col is formed from &draw and the hoisted address computations come out in another order. */
@@ -417,7 +417,7 @@ done:
 }
 
 
-void func_00289058(char *base, ScriptCtx *ctx) {
+void func_00289058(char *base, T6_PrEnt *ctx) {
     Wkb0b1h2h4 *w = SLOT_WORK(Wkb0b1h2h4, base, ctx, 0);
 
     w->b0 = 0x1F;
@@ -426,7 +426,7 @@ void func_00289058(char *base, ScriptCtx *ctx) {
     w->h2 = 0;
 }
 
-void func_00289080(ScriptWork *base, void *ev, ScriptCtx *ctx)
+void func_00289080(ScriptWork *base, void *ev, T6_PrEnt *ctx)
 {
     WkRing *w;
     Vec4 *p;
@@ -468,7 +468,7 @@ typedef struct Ev289160 {
 } Ev289160;
 
 /* Like func_002889F0, with 8-bit colours faded by the alpha of slot 1 and an optional first copy. */
-void func_00289160(ScriptWork *base, Ev289160 *ev, ScriptCtx *ctx)
+void func_00289160(ScriptWork *base, Ev289160 *ev, T6_PrEnt *ctx)
 {
     /* DEBT(FAKE): the work data is one struct, so that each member address is a single frame-pointer sum; as separate
      * locals &draw.col is formed from &draw and the hoisted address computations come out in another order. */
@@ -625,7 +625,7 @@ done:
 }
 
 
-void func_002897E0(char *base, ScriptCtx *ctx) {
+void func_002897E0(char *base, T6_PrEnt *ctx) {
     Wkb0b1h2h4 *w = SLOT_WORK(Wkb0b1h2h4, base, ctx, 0);
 
     w->b0 = 0x1F;

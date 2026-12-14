@@ -253,7 +253,7 @@ typedef struct T6_ReqB480 {
 extern u8 D_006A39B0[];
 extern u8 D_006A3A70[];
 void KeLnsLp_Update(T6_ReqB480 *req);
-void pppKeLnsLpDraw(ScriptWork *base, void *msg, ScriptCtx *ctx);
+void pppKeLnsLpDraw(ScriptWork *base, void *msg, T6_PrEnt *ctx);
 
 /* ---- func_0028B658 ---- */
 /* DEBT(NAME): colour message of the 0x28C230 family */

@@ -41,7 +41,7 @@ float func_00270248(u8 range) {
     return a;
 }
 
-void func_002702B0(ScriptWork *base, T6_FxKeyB *k, ScriptCtx *ctx)
+void func_002702B0(ScriptWork *base, T6_FxKeyB *k, T6_PrEnt *ctx)
 {
     float *v;
     u8 *dst;
@@ -97,7 +97,7 @@ float func_002703F0(u8 range) {
     return a;
 }
 
-void func_00270448(ScriptWork *base, T6_FxKeyH *k, ScriptCtx *ctx)
+void func_00270448(ScriptWork *base, T6_FxKeyH *k, T6_PrEnt *ctx)
 {
     float *v;
     u16 *dst;
@@ -151,7 +151,7 @@ float func_00270580(u8 range) {
     return a;
 }
 
-void func_002705E8(ScriptWork *base, T6_FxKeyH *k, ScriptCtx *ctx)
+void func_002705E8(ScriptWork *base, T6_FxKeyH *k, T6_PrEnt *ctx)
 {
     float *v;
     u16 *dst;
@@ -206,7 +206,7 @@ float func_00270720(u8 range) {
     return a;
 }
 
-void func_00270788(ScriptWork *base, T6_FxKeyH *k, ScriptCtx *ctx)
+void func_00270788(ScriptWork *base, T6_FxKeyH *k, T6_PrEnt *ctx)
 {
     float *v;
     u16 *dst;
@@ -231,7 +231,7 @@ void func_00270788(ScriptWork *base, T6_FxKeyH *k, ScriptCtx *ctx)
     }
 }
 
-void func_00270898(char *base, ScriptCtx *ctx)
+void func_00270898(char *base, T6_PrEnt *ctx)
 {
     U4Wk10 *w = SLOT_WORK(U4Wk10, base, ctx, 0);
 
@@ -266,7 +266,7 @@ typedef struct {
     float f24;
 } Wk2708C8;
 
-void func_002708C8(ScriptWork *base, FxKey2708C8 *k, ScriptCtx *ctx)
+void func_002708C8(ScriptWork *base, FxKey2708C8 *k, T6_PrEnt *ctx)
 {
     Wk2708C8 *w = SLOT_WORK(Wk2708C8, base, ctx, 0);
 
@@ -300,10 +300,10 @@ void func_002708C8(ScriptWork *base, FxKey2708C8 *k, ScriptCtx *ctx)
 
 extern float func_002DCEA0(void *, void *);
 
-void func_002709B0(u8 *base, u8 *param, ScriptCtx *ctx)
+void func_002709B0(u8 *base, u8 *param, T6_PrEnt *ctx)
 {
     float vec[4] __attribute__((aligned(16)));
-    float *p0 = (float *)(base + (ctx->info->slot[0] + 0xA0));
+    float *p0 = SLOT_WORK(float, base, ctx, 0);
     float *src1;
     float *src2;
     int bits;
@@ -343,7 +343,7 @@ void func_002709B0(u8 *base, u8 *param, ScriptCtx *ctx)
         if (dot > src1[6]) {
             float t1 = (dot - src1[6]) / (1.0f - src1[6]);
             float t2 = (src1[4] - dist) / src1[4];
-            float *dst = (float *)(base + (ctx->info->slot[1] + 0xA0));
+            float *dst = SLOT_WORK(float, base, ctx, 1);
             float f = ((src1[7] * t1) * t2) / *(float *)(param + 0x14);
             dst[0] += vec[0] * f;
             dst[1] += vec[1] * f;

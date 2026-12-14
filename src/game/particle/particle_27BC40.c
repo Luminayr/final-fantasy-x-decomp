@@ -16,13 +16,13 @@ void func_0027BC40(R6Src *s, R6Dst *d) {
     d->f8 = d->fC = d->f14 = d->f18 = 0.0f;
 }
 
-void func_0027BC70(char *base, ScriptCtx *ctx) {
+void func_0027BC70(char *base, T6_PrEnt *ctx) {
     Wkw0w4w8 *w = SLOT_WORK(Wkw0w4w8, base, ctx, 2);
 
     w->w0 = 0;
 }
 
-void func_0027BC88(char *base, ScriptCtx *ctx) {
+void func_0027BC88(char *base, T6_PrEnt *ctx) {
     Wkf8fCf14f18 *w = SLOT_WORK(Wkf8fCf14f18, base, ctx, 2);
 
     w->f8 = w->fC = w->f14 = w->f18 = 0.0f;
@@ -78,7 +78,7 @@ typedef struct {
         __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
     }
 
-void func_0027BCB8(char *base, R6Src *k, ScriptCtx *ctx)
+void func_0027BCB8(char *base, R6Src *k, T6_PrEnt *ctx)
 {
     Draw27BCB8 draw;
     float mat[16] __attribute__((aligned(16)));
@@ -107,7 +107,7 @@ void func_0027BCB8(char *base, R6Src *k, ScriptCtx *ctx)
         w->f4 = (float)func_002E8D40((double)w->f4, 32768.0);
         w->f10 = (float)func_002E8D40((double)w->f10, 32768.0);
     }
-    MUL_COL_27BCB8(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
+    MUL_COL_27BCB8(draw.col, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
     if (draw.col[3] == 0) {
         return;
     }
@@ -147,7 +147,7 @@ void func_0027BCB8(char *base, R6Src *k, ScriptCtx *ctx)
     draw.x10 = (s32)(w->f4 * 65536.0f);
     draw.x14 = (s32)(w->f10 * 65536.0f);
     if (*(u8 *)((u8 *)k + 0x26) != 0) {
-        draw.x44 = base + (ctx->info->slot[3] + 0xA0);
+        draw.x44 = SLOT_WORK(u8, base, ctx, 3);
     } else {
         draw.x44 = 0;
     }
@@ -170,13 +170,13 @@ void func_0027C028(R6Src *s, R6Dst *d) {
     d->f8 = d->fC = d->f14 = d->f18 = 0.0f;
 }
 
-void func_0027C058(char *base, ScriptCtx *ctx) {
+void func_0027C058(char *base, T6_PrEnt *ctx) {
     Wkw0w4w8 *w = SLOT_WORK(Wkw0w4w8, base, ctx, 2);
 
     w->w0 = 0;
 }
 
-void func_0027C070(char *base, ScriptCtx *ctx) {
+void func_0027C070(char *base, T6_PrEnt *ctx) {
     Wkf8fCf14f18 *w = SLOT_WORK(Wkf8fCf14f18, base, ctx, 2);
 
     w->f8 = w->fC = w->f14 = w->f18 = 0.0f;
@@ -187,7 +187,7 @@ void func_0027C098(void) {
 
 extern u8 D_006A3960[];
 
-void func_0027C0A0(char *base, R6Src *k, ScriptCtx *ctx)
+void func_0027C0A0(char *base, R6Src *k, T6_PrEnt *ctx)
 {
     Draw27BCB8 draw;
     float mat0[16] __attribute__((aligned(16)));
@@ -219,7 +219,7 @@ void func_0027C0A0(char *base, R6Src *k, ScriptCtx *ctx)
         w->f4 = (float)func_002E8D40((double)w->f4, 32768.0);
         w->f10 = (float)func_002E8D40((double)w->f10, 32768.0);
     }
-    MUL_COL_27BCB8(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
+    MUL_COL_27BCB8(draw.col, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
     if (draw.col[3] == 0) {
         return;
     }
@@ -266,7 +266,7 @@ void func_0027C0A0(char *base, R6Src *k, ScriptCtx *ctx)
     draw.x10 = (s32)(w->f4 * 65536.0f);
     draw.x14 = (s32)(w->f10 * 65536.0f);
     if (*(u8 *)((u8 *)k + 0x26) != 0) {
-        draw.x44 = base + (ctx->info->slot[3] + 0xA0);
+        draw.x44 = SLOT_WORK(u8, base, ctx, 3);
     } else {
         draw.x44 = 0;
     }
@@ -339,7 +339,7 @@ typedef struct ParticleAccelWork {
     int done;
 } ParticleAccelWork;
 
-int func_0027C478(T6_PObj *o, ParticleTrackKey *k, ScriptCtx *ctx)
+int func_0027C478(T6_PObj *o, ParticleTrackKey *k, T6_PrEnt *ctx)
 {
     ParticleTrackWork *s = SLOT_WORK(ParticleTrackWork, o, ctx, 0);
 
@@ -365,7 +365,7 @@ int func_0027C478(T6_PObj *o, ParticleTrackKey *k, ScriptCtx *ctx)
     return 1;
 }
 
-void func_0027C588(T6_PObj *o, ScriptCtx *ctx)
+void func_0027C588(T6_PObj *o, T6_PrEnt *ctx)
 {
     T6_PLife *life = *o->life;
     ParticleTrackWork *s = SLOT_WORK(ParticleTrackWork, o, ctx, 0);
@@ -381,7 +381,7 @@ void func_0027C588(T6_PObj *o, ScriptCtx *ctx)
     s->done = 0;
 }
 
-void func_0027C618(T6_PObj *o, ScriptCtx *ctx)
+void func_0027C618(T6_PObj *o, T6_PrEnt *ctx)
 {
     ParticleTrackWork *s = SLOT_WORK(ParticleTrackWork, o, ctx, 0);
 
@@ -401,11 +401,11 @@ void func_0027C618(T6_PObj *o, ScriptCtx *ctx)
 }
 
 extern s32 D_006A3BC4;
-void func_0027C9C8(T6_PObj *, ParticleTrackKey *, ScriptCtx *);
-void func_0027CAB0(T6_PObj *, ParticleTrackKey *, ScriptCtx *, ParticleTrackWork *);
+void func_0027C9C8(T6_PObj *, ParticleTrackKey *, T6_PrEnt *);
+void func_0027CAB0(T6_PObj *, ParticleTrackKey *, T6_PrEnt *, ParticleTrackWork *);
 void func_0027D6E0(ParticleTrackKey *, ParticleTrackWork *);
 
-void func_0027C6A8(T6_PObj *o, ParticleTrackKey *k, ScriptCtx *ctx)
+void func_0027C6A8(T6_PObj *o, ParticleTrackKey *k, T6_PrEnt *ctx)
 {
     ParticleTrackWork *s = SLOT_WORK(ParticleTrackWork, o, ctx, 0);
     T6_PLife *life = *o->life;
@@ -494,7 +494,7 @@ void func_0027C8B8(Particle *p, ParticleTrackKey *k, ParticleTrackWork *s)
     op_rot_m_z(p->transform, p->transform, p->rotation.z * 4096.0f / 360.0f);
 }
 
-void func_0027C9C8(T6_PObj *o, ParticleTrackKey *k, ScriptCtx *ctx)
+void func_0027C9C8(T6_PObj *o, ParticleTrackKey *k, T6_PrEnt *ctx)
 {
     ParticleTrackWork *s = SLOT_WORK(ParticleTrackWork, o, ctx, 0);
     register int i __asm__("$19"); /* DEBT(REG): keep the burst counter in s3 across the randomization calls */
@@ -539,7 +539,7 @@ typedef struct {
     /* 0x20 */ u32 pad20[4];
 } Pkt27CAB0;
 
-void func_0027CAB0(T6_PObj *o, ParticleTrackKey *k, ScriptCtx *ctx, ParticleTrackWork *s)
+void func_0027CAB0(T6_PObj *o, ParticleTrackKey *k, T6_PrEnt *ctx, ParticleTrackWork *s)
 {
     Pkt27CAB0 pkt;
     float m30[4][4] __attribute__((aligned(16)));
@@ -703,7 +703,7 @@ typedef struct ParticleTransformKey {
     ParticleTransform local;
 } ParticleTransformKey;
 
-void func_0027D888(ScriptWork *o, ParticleTransformKey *k, ScriptCtx *ctx)
+void func_0027D888(ScriptWork *o, ParticleTransformKey *k, T6_PrEnt *ctx)
 {
     float m[4][4];
     T6_ColMgr *mng = ppvMng;
@@ -742,7 +742,7 @@ void func_0027D888(ScriptWork *o, ParticleTransformKey *k, ScriptCtx *ctx)
     func_002DCE38(dst, D_006A3A70, m);
 }
 
-int func_0027DA88(T6_PObj *o, ParticleAccelKey *k, ScriptCtx *ctx)
+int func_0027DA88(T6_PObj *o, ParticleAccelKey *k, T6_PrEnt *ctx)
 {
     ParticleAccelWork *s = SLOT_WORK(ParticleAccelWork, o, ctx, 0);
 
@@ -759,7 +759,7 @@ int func_0027DA88(T6_PObj *o, ParticleAccelKey *k, ScriptCtx *ctx)
     return 1;
 }
 
-void func_0027DB50(T6_PObj *o, ScriptCtx *ctx)
+void func_0027DB50(T6_PObj *o, T6_PrEnt *ctx)
 {
     T6_PLife *life = *o->life;
     ParticleAccelWork *s = SLOT_WORK(ParticleAccelWork, o, ctx, 0);
@@ -773,7 +773,7 @@ void func_0027DB50(T6_PObj *o, ScriptCtx *ctx)
     s->done = 0;
 }
 
-void func_0027DBD8(ScriptWork *base, ScriptCtx *ctx)
+void func_0027DBD8(ScriptWork *base, T6_PrEnt *ctx)
 {
     ParticleAccelWork *w = SLOT_WORK(ParticleAccelWork, base, ctx, 0);
 
@@ -787,11 +787,11 @@ void func_0027DBD8(ScriptWork *base, ScriptCtx *ctx)
     }
 }
 
-void func_0027DF48(T6_PObj *, ParticleAccelKey *, ScriptCtx *);
-void func_0027E080(T6_PObj *, ParticleAccelKey *, ScriptCtx *, ParticleAccelWork *);
+void func_0027DF48(T6_PObj *, ParticleAccelKey *, T6_PrEnt *);
+void func_0027E080(T6_PObj *, ParticleAccelKey *, T6_PrEnt *, ParticleAccelWork *);
 void func_0027EBD8(ParticleAccelKey *, ParticleAccelWork *);
 
-void func_0027DC40(T6_PObj *o, ParticleAccelKey *k, ScriptCtx *ctx)
+void func_0027DC40(T6_PObj *o, ParticleAccelKey *k, T6_PrEnt *ctx)
 {
     ParticleAccelWork *s = SLOT_WORK(ParticleAccelWork, o, ctx, 0);
     T6_PLife *life = *o->life;
@@ -874,7 +874,7 @@ void func_0027DE20(ParticleExt *p, ParticleAccelKey *k, ParticleAccelWork *s)
 
 extern u8 D_006A3960[];
 
-void func_0027DF48(T6_PObj *o, ParticleAccelKey *k, ScriptCtx *ctx)
+void func_0027DF48(T6_PObj *o, ParticleAccelKey *k, T6_PrEnt *ctx)
 {
     ParticleAccelWork *s = SLOT_WORK(ParticleAccelWork, o, ctx, 0);
     float mat[4][4];
@@ -924,7 +924,7 @@ typedef struct {
     /* 0x20 */ u32 pad20[4];
 } Pkt27E080;
 
-void func_0027E080(T6_PObj *o, ParticleAccelKey *k, ScriptCtx *ctx, ParticleAccelWork *s)
+void func_0027E080(T6_PObj *o, ParticleAccelKey *k, T6_PrEnt *ctx, ParticleAccelWork *s)
 {
     Pkt27E080 pkt;
     float m30[4][4] __attribute__((aligned(16)));

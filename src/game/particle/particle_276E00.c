@@ -8,7 +8,7 @@
 #include "ffx/r6.h"
 #include "ffx/v6.h"
 
-int func_00276E00(T6_PObj *o, PtEmitterB *k, ScriptCtx *ctx)
+int func_00276E00(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx)
 {
     T6_PSysB *s = SLOT_WORK(T6_PSysB, o, ctx, 0);
 
@@ -25,7 +25,7 @@ int func_00276E00(T6_PObj *o, PtEmitterB *k, ScriptCtx *ctx)
     return 1;
 }
 
-void func_00276EC8(T6_PObj *o, ScriptCtx *ctx)
+void func_00276EC8(T6_PObj *o, T6_PrEnt *ctx)
 {
     T6_PLife *life = *o->life;
     T6_PSysB *s = SLOT_WORK(T6_PSysB, o, ctx, 0);
@@ -39,7 +39,7 @@ void func_00276EC8(T6_PObj *o, ScriptCtx *ctx)
     s->done = 0;
 }
 
-void func_00276F50(char *base, ScriptCtx *ctx)
+void func_00276F50(char *base, T6_PrEnt *ctx)
 {
     Wkp40p4C *w = SLOT_WORK(Wkp40p4C, base, ctx, 0);
 
@@ -53,7 +53,7 @@ void func_00276F50(char *base, ScriptCtx *ctx)
     }
 }
 
-void func_00276FB8(T6_PObj *o, PtEmitterB *k, ScriptCtx *ctx)
+void func_00276FB8(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx)
 {
     T6_PLife *life = *o->life;
     T6_PSysB *s = SLOT_WORK(T6_PSysB, o, ctx, 0);
@@ -135,7 +135,7 @@ void func_00277188(Particle *p, PtEmitterB *k, T6_PSysB *s)
 
 extern u8 D_006A3970[];
 
-void func_00277298(struct T6_PObj *o, struct PtEmitterB *k, ScriptCtx *ctx)
+void func_00277298(struct T6_PObj *o, struct PtEmitterB *k, T6_PrEnt *ctx)
 {
     T6_PSysB *s = SLOT_WORK(T6_PSysB, o, ctx, 0);
     float mat[4][4];
@@ -187,7 +187,7 @@ typedef struct {
     /* 0x20 */ u32 pad20[4];
 } Pkt2773A0;
 
-void func_002773A0(T6_PObj *o, PtEmitterB *k, ScriptCtx *ctx, T6_PSysB *s)
+void func_002773A0(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx, T6_PSysB *s)
 {
     Pkt2773A0 pkt;
     float m30[4][4] __attribute__((aligned(16)));

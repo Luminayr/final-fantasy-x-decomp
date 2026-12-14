@@ -9,7 +9,7 @@
 #include "ffx/u4.h"
 #include "ffx/v6.h"
 
-void func_0028D740(char *base, ScriptCtx *ctx) {
+void func_0028D740(char *base, T6_PrEnt *ctx) {
     Wkw0w4w8 *w = SLOT_WORK(Wkw0w4w8, base, ctx, 0);
 
     w->w0 = 0;
@@ -17,7 +17,7 @@ void func_0028D740(char *base, ScriptCtx *ctx) {
     w->w8 = 0;
 }
 
-void func_0028D760(T6_SWorkMtx *base, void *msg, ScriptCtx *ctx)
+void func_0028D760(T6_SWorkMtx *base, void *msg, T6_PrEnt *ctx)
 {
     void *dst = SLOT_WORK(void, base, ctx, 1);
 
@@ -26,7 +26,7 @@ void func_0028D760(T6_SWorkMtx *base, void *msg, ScriptCtx *ctx)
     func_002DCE38(base->b, D_006A3A70, base->b);
 }
 
-void func_0028D7D0(T6_SWorkMtx *base, void *msg, ScriptCtx *ctx)
+void func_0028D7D0(T6_SWorkMtx *base, void *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
     void *dst = SLOT_WORK(void, base, ctx, 1);
@@ -39,7 +39,7 @@ void func_0028D7D0(T6_SWorkMtx *base, void *msg, ScriptCtx *ctx)
     func_002DCE38(base->b, D_006A3A70, base->b);
 }
 
-void func_0028D888(T6_SWorkMtx *base, void *msg, ScriptCtx *ctx)
+void func_0028D888(T6_SWorkMtx *base, void *msg, T6_PrEnt *ctx)
 {
     float *pos = SLOT_WORK(float, base, ctx, 0);
     s32 *rot = SLOT_WORK(s32, base, ctx, 1);
@@ -73,7 +73,7 @@ void func_0028D888(T6_SWorkMtx *base, void *msg, ScriptCtx *ctx)
     func_002DD0B0(base->a[3], m + 12);
 }
 
-void func_0028D990(T6_SWorkMtx *base, void *msg, ScriptCtx *ctx)
+void func_0028D990(T6_SWorkMtx *base, void *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
 
@@ -85,7 +85,7 @@ void func_0028D990(T6_SWorkMtx *base, void *msg, ScriptCtx *ctx)
     func_002DCE38(base->b, D_006A3A70, base->b);
 }
 
-void func_0028DA50(T6_SWorkMtx *base, void *msg, ScriptCtx *ctx)
+void func_0028DA50(T6_SWorkMtx *base, void *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
     T6_Row *dst = SLOT_WORK(T6_Row, base, ctx, 1);
@@ -152,7 +152,7 @@ typedef struct {
         __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
     }
 
-void func_0028DB58(u8 *base, u8 *param, ScriptCtx *ctx)
+void func_0028DB58(u8 *base, u8 *param, T6_PrEnt *ctx)
 {
     MdDrawParam28D draw;
     u8 *mdl;
@@ -160,7 +160,7 @@ void func_0028DB58(u8 *base, u8 *param, ScriptCtx *ctx)
     if (*(u32 *)(param + 4) == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
+    PPP_MUL_COL(draw.col, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
     if (draw.col[3] == 0) {
         return;
     }
@@ -202,7 +202,7 @@ void func_0028DB58(u8 *base, u8 *param, ScriptCtx *ctx)
     D_006A3BCC = op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
 }
 
-void func_0028DD08(u8 *base, u8 *param, ScriptCtx *ctx)
+void func_0028DD08(u8 *base, u8 *param, T6_PrEnt *ctx)
 {
     MdDrawParam28D draw;
     s16 *colSrc;
@@ -211,7 +211,7 @@ void func_0028DD08(u8 *base, u8 *param, ScriptCtx *ctx)
     if (*(u32 *)(param + 4) == 0xFFFF) {
         return;
     }
-    colSrc = (s16 *)(base + (ctx->info->slot[0] + 0xA0));
+    colSrc = SLOT_WORK(s16, base, ctx, 0);
     draw.col[3] = (colSrc[3] * *(u16 *)((u8 *)ppvMng + 0x76)) >> 19;
     PPP_MUL_COL(draw.col, colSrc, (u8 *)ppvMng + 0x70);
     if (draw.col[3] == 0) {
@@ -252,17 +252,17 @@ void func_0028DD08(u8 *base, u8 *param, ScriptCtx *ctx)
     D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
 }
 
-void func_0028DEB8(char *base, ScriptCtx *ctx)
+void func_0028DEB8(char *base, T6_PrEnt *ctx)
 {
     Wkf0f4f8fCf10f14 *w = SLOT_WORK(Wkf0f4f8fCf10f14, base, ctx, 2);
 
     w->f0 = w->f4 = w->f8 = w->fC = w->f10 = w->f14 = 0.0f;
 }
 
-void func_0028DEE8(u8 *base, u8 *param, ScriptCtx *ctx)
+void func_0028DEE8(u8 *base, u8 *param, T6_PrEnt *ctx)
 {
     MdDrawParam28D draw;
-    float *work = (float *)(base + (ctx->info->slot[2] + 0xA0));
+    float *work = SLOT_WORK(float, base, ctx, 2);
     u8 *mdl;
 
     if (D_006A3BC4 == 0) {
@@ -282,7 +282,7 @@ void func_0028DEE8(u8 *base, u8 *param, ScriptCtx *ctx)
     if (*(u32 *)(param + 4) == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
+    PPP_MUL_COL(draw.col, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
     if (draw.col[3] == 0) {
         return;
     }
@@ -353,10 +353,10 @@ void func_0028DEE8(u8 *base, u8 *param, ScriptCtx *ctx)
         VU0_SQC2(27, 0x30, (dst_m)); \
     } while (0)
 
-void func_0028E148(u8 *base, u8 *param, ScriptCtx *ctx)
+void func_0028E148(u8 *base, u8 *param, T6_PrEnt *ctx)
 {
     Vec4 mat[4];
-    register s32 slot0 __asm__("$2") = ctx->info->slot[0];
+    register s32 slot0 __asm__("$2") = ctx->slot[0]; /* DEBT(REG): form the work address from v0 before the VU0 transform */
     u8 *p20 = param + 0x20;
     u8 *mng = (u8 *)ppvMng;
     register u8 *b10 __asm__("$5") = base + 0x10;
@@ -423,11 +423,11 @@ void func_0028E148(u8 *base, u8 *param, ScriptCtx *ctx)
     VU0_MUL_MAT4(D_006A3A70, mat, dst);
 }
 
-void func_0028E4A0(u8 *base, u8 *param, ScriptCtx *ctx)
+void func_0028E4A0(u8 *base, u8 *param, T6_PrEnt *ctx)
 {
     Vec4 mat[4];
     Vec4 v;
-    register s32 slot0 __asm__("$2") = ctx->info->slot[0];
+    register s32 slot0 __asm__("$2") = ctx->slot[0]; /* DEBT(REG): form the work address from v0 before the VU0 transform */
     u8 *mng60 = (u8 *)ppvMng + 0x60;
     u8 *b10 = base + 0x10;
     u8 *dst = base + (slot0 + 0xA0);
@@ -574,7 +574,7 @@ typedef struct {
     float av;
 } WkUv6_28D;
 
-void func_0028E6B0(u8 *base, u8 *param, ScriptCtx *ctx)
+void func_0028E6B0(u8 *base, u8 *param, T6_PrEnt *ctx)
 {
     MdDrawParam28D draw;
     float mat[16];
@@ -583,7 +583,7 @@ void func_0028E6B0(u8 *base, u8 *param, ScriptCtx *ctx)
     if (*(u32 *)(param + 4) == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
+    PPP_MUL_COL(draw.col, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
     if (draw.col[3] == 0) {
         return;
     }
@@ -624,7 +624,7 @@ void func_0028E6B0(u8 *base, u8 *param, ScriptCtx *ctx)
         func_002DCE38(mat, D_006A39B0, base + 0x10);
     }
     if (*(u8 *)(param + 0xC)) {
-        draw.x44 = base + (ctx->info->slot[2] + 0xA0);
+        draw.x44 = SLOT_WORK(u8, base, ctx, 2);
     } else {
         draw.x44 = 0;
     }
@@ -648,7 +648,7 @@ void func_0028E6B0(u8 *base, u8 *param, ScriptCtx *ctx)
     }
 }
 
-void func_0028E938(u8 *base, u8 *param, ScriptCtx *ctx)
+void func_0028E938(u8 *base, u8 *param, T6_PrEnt *ctx)
 {
     MdDrawParam28D draw;
     float mat[16];
@@ -658,7 +658,7 @@ void func_0028E938(u8 *base, u8 *param, ScriptCtx *ctx)
     if (*(u32 *)(param + 4) == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
+    PPP_MUL_COL(draw.col, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
     if (draw.col[3] == 0) {
         return;
     }
@@ -693,7 +693,7 @@ void func_0028E938(u8 *base, u8 *param, ScriptCtx *ctx)
         func_002DCE38(mat, D_006A39B0, base + 0x10);
     }
     if (*(u8 *)(param + 0xE)) {
-        draw.x44 = base + (ctx->info->slot[2] + 0xA0);
+        draw.x44 = SLOT_WORK(u8, base, ctx, 2);
     } else {
         draw.x44 = 0;
     }
@@ -714,18 +714,18 @@ void func_0028E938(u8 *base, u8 *param, ScriptCtx *ctx)
     D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
 }
 
-void func_0028EB80(char *base, ScriptCtx *ctx)
+void func_0028EB80(char *base, T6_PrEnt *ctx)
 {
     Wkf0f4f8fCf10f14 *w = SLOT_WORK(Wkf0f4f8fCf10f14, base, ctx, 2);
 
     w->f0 = w->f4 = w->f8 = w->fC = w->f10 = w->f14 = 0.0f;
 }
 
-void func_0028EBB0(u8 *base, u8 *param, ScriptCtx *ctx)
+void func_0028EBB0(u8 *base, u8 *param, T6_PrEnt *ctx)
 {
     MdDrawParam28D draw;
     float mat[16];
-    s32 *slot = ctx->info->slot;
+    s32 *slot = ctx->slot;
     WkUv6_28D *w = (WkUv6_28D *)(base + (slot[2] + 0xA0));
     u8 *mdl;
     u8 flg;
@@ -782,7 +782,7 @@ void func_0028EBB0(u8 *base, u8 *param, ScriptCtx *ctx)
         func_002DCE38(mat, D_006A39B0, base + 0x10);
     }
     if (*(u8 *)(param + 0x24)) {
-        draw.x44 = base + (ctx->info->slot[3] + 0xA0);
+        draw.x44 = SLOT_WORK(u8, base, ctx, 3);
     } else {
         draw.x44 = 0;
     }
@@ -809,7 +809,7 @@ void func_00282B88(s32 c0, s32 c1, u8 *dst, float f);
 void func_00282E68(void *base, s32 mdl_idx, void *col_src, s32 arg3, s32 u_off, s32 v_off, u8 flags, void *arg7, u16 *arg8, s32 arg9);
 void func_002B2A28(u8 *p, s32 n, s32 a, s32 b); /* DEBT(TYPE): s6.h leaves it unprototyped */
 
-void func_0028EEC8(u8 *base, u8 *ev, ScriptCtx *ctx)
+void func_0028EEC8(u8 *base, u8 *ev, T6_PrEnt *ctx)
 {
     Wkf0f4f8 *w = SLOT_WORK(Wkf0f4f8, base, ctx, 2);
     s32 id;
@@ -855,7 +855,7 @@ void func_0028EEC8(u8 *base, u8 *ev, ScriptCtx *ctx)
     }
 }
 
-void func_0028F0D8(char *base, ScriptCtx *ctx) {
+void func_0028F0D8(char *base, T6_PrEnt *ctx) {
     Wkw0w4w8 *w = SLOT_WORK(Wkw0w4w8, base, ctx, 2);
 
     w->w0 = 0;
@@ -863,7 +863,7 @@ void func_0028F0D8(char *base, ScriptCtx *ctx) {
     w->w8 = 0;
 }
 
-void func_0028F0F8(u8 *base, u8 *ev, ScriptCtx *ctx)
+void func_0028F0F8(u8 *base, u8 *ev, T6_PrEnt *ctx)
 {
     Wkf0f4f8f10f14f18f1Cf20f24 *w = SLOT_WORK(Wkf0f4f8f10f14f18f1Cf20f24, base, ctx, 2);
     s32 id;
@@ -930,14 +930,14 @@ void func_0028F0F8(u8 *base, u8 *ev, ScriptCtx *ctx)
     }
 }
 
-void func_0028F3A8(char *base, ScriptCtx *ctx)
+void func_0028F3A8(char *base, T6_PrEnt *ctx)
 {
     Wkf0f4f8f10f14f18f1Cf20f24 *w = SLOT_WORK(Wkf0f4f8f10f14f18f1Cf20f24, base, ctx, 2);
 
     w->f0 = w->f4 = w->f8 = w->f10 = w->f14 = w->f18 = w->f1C = w->f20 = w->f24 = 0.0f;
 }
 
-void func_0028F3E8(char *base, ScriptCtx *ctx) {
+void func_0028F3E8(char *base, T6_PrEnt *ctx) {
     Wkh0h2 *w = SLOT_WORK(Wkh0h2, base, ctx, 0);
 
     w->h2 = 0;
@@ -1101,7 +1101,7 @@ void func_0028F408(P28List *a0, P28Arg1 *a1, P28Arg2 *a2, s32 a3)
     }
 }
 
-void func_0028F650(ScriptWork *base, void *ev, ScriptCtx *ctx)
+void func_0028F650(ScriptWork *base, void *ev, T6_PrEnt *ctx)
 {
     WkRing *w;
     Vec4 *p;
@@ -1193,7 +1193,7 @@ void func_002DCFB8(void *dst, void *a, float s);
 
 /* Draws the shape n times along the ring of recorded positions, stepping a fixed distance back along the path for
  * each copy while the colour and the scale fade linearly, then advances the shape animation. */
-void func_0028F730(ScriptWork *base, Ev28F730 *ev, ScriptCtx *ctx)
+void func_0028F730(ScriptWork *base, Ev28F730 *ev, T6_PrEnt *ctx)
 {
     /* DEBT(FAKE): the work data is one struct, so that each member address is a single frame-pointer sum; as separate
      * locals &draw.col is formed from &draw and the hoisted address computations come out in another order. */
@@ -1352,7 +1352,7 @@ done:
 }
 
 
-void func_0028FDB0(char *base, ScriptCtx *ctx) {
+void func_0028FDB0(char *base, T6_PrEnt *ctx) {
     Wkb0b1h2h4 *w = SLOT_WORK(Wkb0b1h2h4, base, ctx, 0);
 
     w->b0 = 0x1F;

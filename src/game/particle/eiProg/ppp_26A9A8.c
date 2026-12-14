@@ -141,7 +141,7 @@ void func_0026ABC8(void) {
 void func_0026ABD0(void) {
 }
 
-void func_0026ABD8(ScriptWork *base, EvW4 *ev, ScriptCtx *ctx)
+void func_0026ABD8(ScriptWork *base, EvW4 *ev, T6_PrEnt *ctx)
 {
     ScriptSlotCallback *tbl = D_006A3BC8;
     ScriptSlotCallback fn;

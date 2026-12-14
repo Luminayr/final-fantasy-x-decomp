@@ -178,7 +178,7 @@ typedef struct ScriptPosition {
     VU0_SQC2(12, 0x20, basis); \
 }
 
-static inline void applyScriptTransform(ScriptWork *o, ScriptCtx *ctx, void (*rotate)(void *, s32 *))
+static inline void applyScriptTransform(ScriptWork *o, T6_PrEnt *ctx, void (*rotate)(void *, s32 *))
 {
     /* DEBT(REG): retain the position in s0 across the rotation call. */
     register ScriptPosition *position __asm__("$16");
@@ -189,7 +189,7 @@ static inline void applyScriptTransform(ScriptWork *o, ScriptCtx *ctx, void (*ro
     int angles;
 
     basis = o->m10;
-    slots = ctx->info->slot;
+    slots = ctx->slot;
     RESOLVE_TRANSFORM(o, slots, position, angles, scale);
     rotate(basis, (s32 *)((char *)o + angles));
     SCALE_SCRIPT_BASIS(basis, scale);
@@ -198,37 +198,37 @@ static inline void applyScriptTransform(ScriptWork *o, ScriptCtx *ctx, void (*ro
     o->position.z = position->z;
 }
 
-void func_0026C6F8(ScriptWork *o, void *key, ScriptCtx *ctx)
+void func_0026C6F8(ScriptWork *o, void *key, T6_PrEnt *ctx)
 {
     applyScriptTransform(o, ctx, pppGetRotMatrixXYZ);
 }
 
-void func_0026C7A0(ScriptWork *o, void *key, ScriptCtx *ctx)
+void func_0026C7A0(ScriptWork *o, void *key, T6_PrEnt *ctx)
 {
     applyScriptTransform(o, ctx, func_0026C068);
 }
 
-void func_0026C848(ScriptWork *o, void *key, ScriptCtx *ctx)
+void func_0026C848(ScriptWork *o, void *key, T6_PrEnt *ctx)
 {
     applyScriptTransform(o, ctx, func_0026C308);
 }
 
-void func_0026C8F0(ScriptWork *o, void *key, ScriptCtx *ctx)
+void func_0026C8F0(ScriptWork *o, void *key, T6_PrEnt *ctx)
 {
     applyScriptTransform(o, ctx, func_0026C1B8);
 }
 
-void func_0026C998(ScriptWork *o, void *key, ScriptCtx *ctx)
+void func_0026C998(ScriptWork *o, void *key, T6_PrEnt *ctx)
 {
     applyScriptTransform(o, ctx, func_0026C458);
 }
 
-void func_0026CA40(ScriptWork *o, void *key, ScriptCtx *ctx)
+void func_0026CA40(ScriptWork *o, void *key, T6_PrEnt *ctx)
 {
     applyScriptTransform(o, ctx, func_0026C5A8);
 }
 
-void func_0026CAE8(ScriptWork *o, void *key, ScriptCtx *ctx)
+void func_0026CAE8(ScriptWork *o, void *key, T6_PrEnt *ctx)
 {
     Vec4 local[4] __attribute__((aligned(16)));
     register ScriptPosition *position __asm__("$16"); /* DEBT(REG): retain the position in s0 across rotation */
@@ -240,7 +240,7 @@ void func_0026CAE8(ScriptWork *o, void *key, ScriptCtx *ctx)
     void *projection;
     int angles;
 
-    slots = ctx->info->slot;
+    slots = ctx->slot;
     RESOLVE_TRANSFORM(o, slots, position, angles, scale);
     pppGetRotMatrixXYZ(local, (s32 *)((char *)o + angles));
     SCALE_SCRIPT_BASIS(local, scale);
@@ -265,7 +265,7 @@ void func_0026CAE8(ScriptWork *o, void *key, ScriptCtx *ctx)
     VU0_ABM_MUL_MATRIX(result, projection, local);
 }
 
-void func_0026CC38(ScriptWork *o, void *key, ScriptCtx *ctx)
+void func_0026CC38(ScriptWork *o, void *key, T6_PrEnt *ctx)
 {
     applyScriptTransform(o, ctx, pppGetRotMatrixXYZ);
 }

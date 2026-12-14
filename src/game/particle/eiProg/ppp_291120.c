@@ -156,7 +156,7 @@ static inline void KeOfsPtCenter(Vec4 *out, OfsPtOmdH *h)
     func_002DD0B0(out, &sum);
 }
 
-void pppKeOfsPt(ScriptWork *base, KeOfsPtKey *key, ScriptCtx *ctx)
+void pppKeOfsPt(ScriptWork *base, KeOfsPtKey *key, T6_PrEnt *ctx)
 {
     KeOfsPtWork *w = SLOT_WORK(KeOfsPtWork, base, ctx, 0);
     OfsPtOmdH *h;
@@ -182,7 +182,7 @@ void pppKeOfsPt(ScriptWork *base, KeOfsPtKey *key, ScriptCtx *ctx)
     w->f20[2] = key->f20[2];
 }
 
-void func_002918F0(char *base, ScriptCtx *ctx) {
+void func_002918F0(char *base, T6_PrEnt *ctx) {
     Wkf0f4f8f2C *w = SLOT_WORK(Wkf0f4f8f2C, base, ctx, 0);
 
     w->f2C = w->f0 = w->f4 = w->f8 = 0.0f;
@@ -261,17 +261,17 @@ void pppKeOfsMatXYZ(u8 *s1, void *arg1, u8 *arg2) {
     *(float *)(s1 + 0x4C) = f20;
 }
 
-void func_00291A70(ScriptWork *base, ScriptAxisEvent *event, ScriptCtx *ctx)
+void func_00291A70(ScriptWork *base, ScriptAxisEvent *event, T6_PrEnt *ctx)
 {
-    SlotInfo *slots = ctx->info;
+    s32 *slots = ctx->slot;
     ScriptAxisWork *work = SLOT_WORK(ScriptAxisWork, base, ctx, 0);
     float velocity;
 
     if (D_006A3BC4 == 0) {
         if (event->owner == base->owner) {
             work->axis.acceleration += event->delta[0][0];
-            work->velocitySource = (char *)base + (slots->slot[1] + 0xA0);
-            work->positionSource = (char *)base + (slots->slot[2] + 0xA0);
+            work->velocitySource = (char *)base + (slots[1] + 0xA0);
+            work->positionSource = (char *)base + (slots[2] + 0xA0);
             work->axis.velocity += event->delta[0][1];
             work->axis.position += event->delta[0][2];
         }
@@ -281,13 +281,13 @@ void func_00291A70(ScriptWork *base, ScriptAxisEvent *event, ScriptCtx *ctx)
     }
 }
 
-void func_00291B18(char *base, ScriptCtx *ctx) {
+void func_00291B18(char *base, T6_PrEnt *ctx) {
     Wkf0f4f8 *w = SLOT_WORK(Wkf0f4f8, base, ctx, 0);
 
     w->f0 = w->f4 = w->f8 = 0.0f;
 }
 
-void func_00291B40(ScriptWork *base, ScriptAxisEvent *event, ScriptCtx *ctx)
+void func_00291B40(ScriptWork *base, ScriptAxisEvent *event, T6_PrEnt *ctx)
 {
     ScriptAxisPair *work = SLOT_WORK(ScriptAxisPair, base, ctx, 0);
     float first;
@@ -311,7 +311,7 @@ void func_00291B40(ScriptWork *base, ScriptAxisEvent *event, ScriptCtx *ctx)
     }
 }
 
-void func_00291C10(char *base, ScriptCtx *ctx)
+void func_00291C10(char *base, T6_PrEnt *ctx)
 {
     Wkf0f4f8fCf10f14 *w = SLOT_WORK(Wkf0f4f8fCf10f14, base, ctx, 0);
 
@@ -390,7 +390,7 @@ typedef struct {
         __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
     }
 
-void func_00291DA8(u8 *base, u8 *param, ScriptCtx *ctx)
+void func_00291DA8(u8 *base, u8 *param, T6_PrEnt *ctx)
 {
     MdDrawParam draw;
     u8 *mdl;
@@ -399,7 +399,7 @@ void func_00291DA8(u8 *base, u8 *param, ScriptCtx *ctx)
     if (*(u32 *)(param + 4) == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
+    PPP_MUL_COL(draw.col, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
     if (draw.col[3] == 0) {
         return;
     }
@@ -463,7 +463,7 @@ void func_00292008(Vec4 *pos, Vec4 *rot, EvRef *ref)
     }
 }
 
-void func_00292170(u8 *base, u8 *param, ScriptCtx *ctx)
+void func_00292170(u8 *base, u8 *param, T6_PrEnt *ctx)
 {
     MdDrawParam draw;
     u8 *mdl;
@@ -472,7 +472,7 @@ void func_00292170(u8 *base, u8 *param, ScriptCtx *ctx)
     if (*(u32 *)(param + 4) == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
+    PPP_MUL_COL(draw.col, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
     if (draw.col[3] == 0) {
         return;
     }
@@ -509,7 +509,7 @@ void func_00292170(u8 *base, u8 *param, ScriptCtx *ctx)
     D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
 }
 
-void func_002923C0(char *base, ScriptCtx *ctx)
+void func_002923C0(char *base, T6_PrEnt *ctx)
 {
     Wkf0f4f8fCf10f14 *w = SLOT_WORK(Wkf0f4f8fCf10f14, base, ctx, 2);
 
@@ -539,10 +539,10 @@ void func_002923F0(Vec4 *pos, Vec4 *rot, EvRef *ref)
     }
 }
 
-void func_00292558(u8 *base, u8 *param, ScriptCtx *ctx)
+void func_00292558(u8 *base, u8 *param, T6_PrEnt *ctx)
 {
     MdDrawParam draw;
-    float *work = (float *)(base + (ctx->info->slot[2] + 0xA0));
+    float *work = SLOT_WORK(float, base, ctx, 2);
     u8 *mdl;
     u32 idx;
 
@@ -563,7 +563,7 @@ void func_00292558(u8 *base, u8 *param, ScriptCtx *ctx)
     if (*(u32 *)(param + 4) == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
+    PPP_MUL_COL(draw.col, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
     if (draw.col[3] == 0) {
         return;
     }
@@ -605,7 +605,7 @@ void func_00292558(u8 *base, u8 *param, ScriptCtx *ctx)
     D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
 }
 
-void func_00292880(char *base, ScriptCtx *ctx) {
+void func_00292880(char *base, T6_PrEnt *ctx) {
     Wkh0h2 *w = SLOT_WORK(Wkh0h2, base, ctx, 0);
 
     w->h2 = 0;
@@ -708,14 +708,14 @@ typedef struct {
         __asm__ volatile("sw $8, 0(%0)" : : "r"(_d) : "memory"); \
     }
 
-void func_00292B20(u8 *base, u8 *param, ScriptCtx *ctx)
+void func_00292B20(u8 *base, u8 *param, T6_PrEnt *ctx)
 {
     ShpDraw292B20 draw;
     union {
         float f[4];
         u_long128 q;
     } col;
-    s32 *info = ctx->info->slot;
+    s32 *info = ctx->slot;
     Wk292B20 *w = (Wk292B20 *)(base + (info[0] + 0xA0));
     s16 *colSrc = (s16 *)(base + (info[1] + 0xA0));
     ShpHdr292B20 *hdr;
@@ -842,7 +842,7 @@ typedef struct {
     float f14;
 } Ppp3010Src;
 
-void func_00293010(u8 *arg0, Ppp3010Param *arg1, ScriptCtx *arg2) {
+void func_00293010(u8 *arg0, Ppp3010Param *arg1, T6_PrEnt *arg2) {
     Ppp3010Src *s0;
     Ppp3010Work *s2;
     s32 idx;

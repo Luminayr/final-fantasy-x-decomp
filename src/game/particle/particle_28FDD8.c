@@ -9,7 +9,7 @@
 #include "ffx/v6.h"
 #include "ffx/q6.h"
 
-void func_0028FDD8(ScriptWork *base, void *ev, ScriptCtx *ctx)
+void func_0028FDD8(ScriptWork *base, void *ev, T6_PrEnt *ctx)
 {
     WkRing *w;
     Vec4 *p;
@@ -105,7 +105,7 @@ void func_002DCFB8(void *dst, void *a, float s);
 
 /* Draws the shape n times along the ring of recorded positions (see func_002889F0 and func_00289160 in
  * particle_288570.c), with 8-bit colours faded by the alpha of slot 1, an optional first copy and draw flags. */
-void func_0028FEB8(ScriptWork *base, Ev28FEB8 *ev, ScriptCtx *ctx)
+void func_0028FEB8(ScriptWork *base, Ev28FEB8 *ev, T6_PrEnt *ctx)
 {
     /* DEBT(FAKE): the work data is one struct, so that each member address is a single frame-pointer sum; as separate
      * locals &draw.col is formed from &draw and the hoisted address computations come out in another order. */
@@ -270,7 +270,7 @@ done:
 }
 
 
-void func_00290550(char *base, ScriptCtx *ctx) {
+void func_00290550(char *base, T6_PrEnt *ctx) {
     Wkb0b1h2h4 *w = SLOT_WORK(Wkb0b1h2h4, base, ctx, 0);
 
     w->b0 = 0x1F;
@@ -302,7 +302,7 @@ typedef struct Ev290578 {
     s16 ab[4];
 } Ev290578;
 
-void func_00290578(ScriptWork *base, Ev290578 *ev, ScriptCtx *ctx)
+void func_00290578(ScriptWork *base, Ev290578 *ev, T6_PrEnt *ctx)
 {
     Wk290578 *w;
     Vec4 *p;
@@ -414,7 +414,7 @@ typedef struct TailBuf {
 
 extern float eff_sin_t[];
 
-void func_002908D0(ScriptWork *base, Ev2908D0 *ev, ScriptCtx *ctx)
+void func_002908D0(ScriptWork *base, Ev2908D0 *ev, T6_PrEnt *ctx)
 {
     struct {
         Vec4 m0[4];
@@ -604,7 +604,7 @@ done:
 }
 
 
-void func_00291090(char *base, ScriptCtx *ctx)
+void func_00291090(char *base, T6_PrEnt *ctx)
 {
     Wkq0q8q10q18q20q28w1F0h1F4b1F8 *w = SLOT_WORK(Wkq0q8q10q18q20q28w1F0h1F4b1F8, base, ctx, 0);
 
@@ -620,7 +620,7 @@ void func_00291090(char *base, ScriptCtx *ctx)
     w->q28 = 0;
 }
 
-void func_002910E8(char *base, ScriptCtx *ctx) {
+void func_002910E8(char *base, T6_PrEnt *ctx) {
     Wkq0q8q10q18q20q28w1F0h1F4b1F8 *w = SLOT_WORK(Wkq0q8q10q18q20q28w1F0h1F4b1F8, base, ctx, 0);
 
     w->b1F8 = 0;

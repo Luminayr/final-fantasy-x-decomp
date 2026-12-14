@@ -16,7 +16,7 @@ typedef struct P26B218Key {
     s16 grp;
 } P26B218Key;
 
-void func_0026B218(T6_MtxNode *base, P26B218Key *k, ScriptCtx *ctx)
+void func_0026B218(T6_MtxNode *base, P26B218Key *k, T6_PrEnt *ctx)
 {
     T6_LtGrp *grp;
     T6_LtPt *pt;
@@ -40,7 +40,7 @@ void func_0026B218(T6_MtxNode *base, P26B218Key *k, ScriptCtx *ctx)
     }
 }
 
-void func_0026B318(char *base, ScriptCtx *ctx) {
+void func_0026B318(char *base, T6_PrEnt *ctx) {
     Wkh0h2 *w = SLOT_WORK(Wkh0h2, base, ctx, 0);
 
     w->h2 = w->h0 = 0;
@@ -90,7 +90,7 @@ static inline float rand_01(void) {
     return a;
 }
 
-void func_0026B430(ScriptWork *base, EvPointSpawn *ev, ScriptCtx *ctx)
+void func_0026B430(ScriptWork *base, EvPointSpawn *ev, T6_PrEnt *ctx)
 {
     PointSpawnState *w = SLOT_WORK(PointSpawnState, base, ctx, 0);
     T6_LtGrp *grp;
@@ -140,7 +140,7 @@ void func_0026B648(void) {
 void func_0026B650(void) {
 }
 
-void func_0026B658(char *base, ScriptCtx *ctx) {
+void func_0026B658(char *base, T6_PrEnt *ctx) {
     Wkh0h2 *w = SLOT_WORK(Wkh0h2, base, ctx, 0);
 
     w->h2 = w->h0 = 0;
@@ -170,7 +170,7 @@ void func_0026B678(ScriptWork *base, EvPointSpawn *ev, const T6_LtPt *point)
     }
 }
 
-void func_0026B730(ScriptWork *base, EvPointSpawn *ev, ScriptCtx *ctx)
+void func_0026B730(ScriptWork *base, EvPointSpawn *ev, T6_PrEnt *ctx)
 {
     PointSpawnState *w = SLOT_WORK(PointSpawnState, base, ctx, 0);
     T6_LtGrp *grp;
@@ -214,7 +214,7 @@ void func_0026B730(ScriptWork *base, EvPointSpawn *ev, ScriptCtx *ctx)
     w->delay--;
 }
 
-void func_0026B948(char *base, ScriptCtx *ctx) {
+void func_0026B948(char *base, T6_PrEnt *ctx) {
     Wkh0h2 *w = SLOT_WORK(Wkh0h2, base, ctx, 0);
 
     w->h2 = w->h0 = 0;
@@ -240,7 +240,7 @@ void func_0026B968(ScriptWork *base, EvPointSpawn *ev, u16 h)
     }
 }
 
-void func_0026B9F8(ScriptWork *base, EvPointSpawn *ev, ScriptCtx *ctx)
+void func_0026B9F8(ScriptWork *base, EvPointSpawn *ev, T6_PrEnt *ctx)
 {
     PointSpawnState *w = SLOT_WORK(PointSpawnState, base, ctx, 0);
     T6_LtGrp *grp;
@@ -277,9 +277,9 @@ void func_0026B9F8(ScriptWork *base, EvPointSpawn *ev, ScriptCtx *ctx)
 }
 
 /* Morph between two s16 point lists: out[i] = a[i] + (b[i] - a[i]) * t, one inline VU0 block per point. */
-void func_0026BB78(char *base, u8 *k, ScriptCtx *ctx)
+void func_0026BB78(char *base, u8 *k, T6_PrEnt *ctx)
 {
-    float *w = (float *)(base + (ctx->info->slot[0] + 0xA0));
+    float *w = SLOT_WORK(float, base, ctx, 0);
     T6_LtRes *res;
     u32 ia;
     u32 ib;
@@ -340,14 +340,14 @@ void func_0026BB78(char *base, u8 *k, ScriptCtx *ctx)
 }
 
 
-void func_0026BD48(char *base, ScriptCtx *ctx)
+void func_0026BD48(char *base, T6_PrEnt *ctx)
 {
     Wkf0f4f8 *w = SLOT_WORK(Wkf0f4f8, base, ctx, 0);
 
     w->f0 = w->f4 = w->f8 = 0.0f;
 }
 
-void func_0026BD70(char *base, ScriptCtx *ctx)
+void func_0026BD70(char *base, T6_PrEnt *ctx)
 {
     Wkf0f4f8wC *w = SLOT_WORK(Wkf0f4f8wC, base, ctx, 0);
 
@@ -355,7 +355,7 @@ void func_0026BD70(char *base, ScriptCtx *ctx)
     w->wC = 0;
 }
 
-void func_0026BD98(char *base, ScriptCtx *ctx) {
+void func_0026BD98(char *base, T6_PrEnt *ctx) {
     R6HeapRef1 *w = SLOT_WORK(R6HeapRef1, base, ctx, 0);
 
     if (w->pC != 0) {

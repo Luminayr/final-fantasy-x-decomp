@@ -16,7 +16,7 @@ void func_0027ED88(U4WrapKey *key, U4WrapPos *w) {
     w->x = 0;
 }
 
-void func_0027ED98(ScriptWork *base, ScriptCtx *ctx) {
+void func_0027ED98(ScriptWork *base, T6_PrEnt *ctx) {
     U4WrapPos *w = SLOT_WORK(U4WrapPos, base, ctx, 1);
 
     w->key = 0;
@@ -28,7 +28,7 @@ void func_0027EDB0(void) {
 void func_0027EDB8(void) {
 }
 
-void func_0027EDC0(ScriptWork *base, U4WrapKey *k, ScriptCtx *ctx)
+void func_0027EDC0(ScriptWork *base, U4WrapKey *k, T6_PrEnt *ctx)
 {
     U4WrapPos *w = SLOT_WORK(U4WrapPos, base, ctx, 1);
 
@@ -39,7 +39,7 @@ void func_0027EDC0(ScriptWork *base, U4WrapKey *k, ScriptCtx *ctx)
     func_0027EED0(base, k, ctx);
 }
 
-void func_0027EE38(ScriptWork *base, U4WrapKey *k, ScriptCtx *ctx)
+void func_0027EE38(ScriptWork *base, U4WrapKey *k, T6_PrEnt *ctx)
 {
     U4WrapPos *p = SLOT_WORK(U4WrapPos, base, ctx, 1);
     u32 w;
@@ -80,7 +80,7 @@ extern void prcPacketDataClose(PrcPacket27EED0 *);
 extern void rcCalcTex0Prm(int w, int h, int *tw, int *th, int *tbw);
 extern void func_002B2E50(void *fn, void *arg, int a, int b);
 
-void func_0027EED0(void *base, U4WrapKey *k, ScriptCtx *ctx)
+void func_0027EED0(void *base, U4WrapKey *k, T6_PrEnt *ctx)
 {
     PrcPacket27EED0 pkt;
     union { u64 d; u32 w; u8 b[4]; } col; /* 8 bytes of frame */

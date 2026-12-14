@@ -1272,10 +1272,6 @@ void func_0026A770(u16 id)
     }
 }
 
-/* DEBT(NAME): module guessed: script VM opcode handlers (ctx->info->slot[n] + 0xA0 + offset, see ScriptCtx in w8.h)
- * plus the slot table at D_006E7BFC/D_006E3BD0. Handlers using the "(base + 0xA0) + off" address form
- * were left as INCLUDE_ASM: gcc keeps folding the constant into the offset. */
-
 void func_0026A838(u16 id)
 {
     Ent50Tbl *info = D_006E7BFC;

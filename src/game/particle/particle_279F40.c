@@ -19,10 +19,10 @@ typedef struct {
 void func_00279F40(void *base_v, void *arg1, void *ctx_v)
 {
     u8 *base = (u8 *)base_v;
-    ScriptCtx *ctx = (ScriptCtx *)ctx_v;
+    T6_PrEnt *ctx = (T6_PrEnt *)ctx_v;
     float s[4];
     u8 *mat = base + 0x10;
-    s32 *ofs = (s32 *)ctx->info;
+    s32 *ofs = ctx->slot;
     s32 o2 = ofs[2];
     register s32 o5 __asm__("$2") = ofs[5];
     register s32 o0 __asm__("$6") = ofs[0];
@@ -107,7 +107,7 @@ void func_0027A078(T6_RKey *k, Wkb0b1b2b3 *w)
     }
 }
 
-void func_0027A150(char *base, ScriptCtx *ctx) {
+void func_0027A150(char *base, T6_PrEnt *ctx) {
     Wkb0b1b2b3 *w = SLOT_WORK(Wkb0b1b2b3, base, ctx, 5);
 
     w->b0 = 0;
@@ -162,21 +162,21 @@ typedef struct {
         __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
     }
 
-void func_0027A178(char *base, T6_RKey *k, ScriptCtx *ctx)
+void func_0027A178(char *base, T6_RKey *k, T6_PrEnt *ctx)
 {
     Draw27A178 draw;
     float mat[16] __attribute__((aligned(16)));
     u8 *w;
     u8 *mdl;
 
-    w = (u8 *)(base + (ctx->info->slot[5] + 0xA0));
+    w = SLOT_WORK(u8, base, ctx, 5);
     if (*(u32 *)((u8 *)k + 4) == 0xFFFF) {
         return;
     }
     if (*w == 0) {
         func_0027A078(k, (Wkb0b1b2b3 *)w);
     }
-    MUL_COL_27A178(draw.col, base + (ctx->info->slot[3] + 0xA0), (u8 *)ppvMng + 0x70);
+    MUL_COL_27A178(draw.col, SLOT_WORK(u8, base, ctx, 3), (u8 *)ppvMng + 0x70);
     if (draw.col[3] == 0) {
         return;
     }
@@ -211,7 +211,7 @@ void func_0027A178(char *base, T6_RKey *k, ScriptCtx *ctx)
         func_002DCE38(mat, D_006A39B0, base + 0x10);
     }
     if (*(u8 *)((u8 *)k + 0xC) != 0) {
-        draw.x44 = base + (ctx->info->slot[4] + 0xA0);
+        draw.x44 = SLOT_WORK(u8, base, ctx, 4);
     } else {
         draw.x44 = 0;
     }
@@ -289,7 +289,7 @@ void func_0027A520(T6_RKey *k, Wkb0b1h2h4 *w)
     }
 }
 
-void func_0027A5D8(char *base, ScriptCtx *ctx) {
+void func_0027A5D8(char *base, T6_PrEnt *ctx) {
     Wkb0b1h2h4 *w = SLOT_WORK(Wkb0b1h2h4, base, ctx, 0);
 
     w->b0 = 0;
@@ -341,7 +341,7 @@ typedef struct {
         __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(src_p), "r"(_m) : "memory"); \
     }
 
-void func_0027A600(char *base, T6_RKey *k, ScriptCtx *ctx)
+void func_0027A600(char *base, T6_RKey *k, T6_PrEnt *ctx)
 {
     Pkt27A600 pkt;
     u8 *col_src;
@@ -369,7 +369,7 @@ void func_0027A600(char *base, T6_RKey *k, ScriptCtx *ctx)
         pkt.flags |= 0x400;
     }
     if (*(u8 *)((u8 *)k + 0xE) != 0) {
-        pkt.unk1C = base + (ctx->info->slot[4] + 0xA0);
+        pkt.unk1C = SLOT_WORK(u8, base, ctx, 4);
     } else {
         pkt.unk1C = 0;
     }
@@ -403,7 +403,7 @@ void func_0027A600(char *base, T6_RKey *k, ScriptCtx *ctx)
     }
 }
 
-int func_0027A7F0(T6_PObj *o, PtEmitter *k, ScriptCtx *ctx)
+int func_0027A7F0(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx)
 {
     T6_PSysW *s = SLOT_WORK(T6_PSysW, o, ctx, 0);
 
@@ -424,7 +424,7 @@ int func_0027A7F0(T6_PObj *o, PtEmitter *k, ScriptCtx *ctx)
     return 1;
 }
 
-void func_0027A8D0(T6_PObj *o, ScriptCtx *ctx)
+void func_0027A8D0(T6_PObj *o, T6_PrEnt *ctx)
 {
     T6_PLife *life = *o->life;
     T6_PSysW *s = SLOT_WORK(T6_PSysW, o, ctx, 0);
@@ -439,7 +439,7 @@ void func_0027A8D0(T6_PObj *o, ScriptCtx *ctx)
     s->done = 0;
 }
 
-void func_0027A958(T6_PObj *o, ScriptCtx *ctx)
+void func_0027A958(T6_PObj *o, T6_PrEnt *ctx)
 {
     T6_PSysW *s = SLOT_WORK(T6_PSysW, o, ctx, 0);
 
@@ -454,7 +454,7 @@ void func_0027A958(T6_PObj *o, ScriptCtx *ctx)
     }
 }
 
-void func_0027A9D0(T6_PObj *o, PtEmitter *k, ScriptCtx *ctx)
+void func_0027A9D0(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx)
 {
     T6_PLife *life = *o->life;
     T6_PSysW *s = SLOT_WORK(T6_PSysW, o, ctx, 0);
@@ -543,7 +543,7 @@ void func_0027ABB0(Particle *p, PtEmitter *k, T6_PSysW *s)
     }
 }
 
-void func_0027AD60(struct T6_PObj *o, struct PtEmitter *k, ScriptCtx *ctx)
+void func_0027AD60(struct T6_PObj *o, struct PtEmitter *k, T6_PrEnt *ctx)
 {
     T6_PSysW *s = SLOT_WORK(T6_PSysW, o, ctx, 0);
     register int i __asm__("$19"); /* DEBT(REG): keep the burst counter in s3 across calls */
@@ -588,7 +588,7 @@ typedef struct {
     /* 0x20 */ u32 pad20[4];
 } Pkt27AE48;
 
-void func_0027AE48(T6_PObj *o, PtEmitter *k, ScriptCtx *ctx, T6_PSysW *s)
+void func_0027AE48(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx, T6_PSysW *s)
 {
     Pkt27AE48 pkt;
     float m30[4][4] __attribute__((aligned(16)));

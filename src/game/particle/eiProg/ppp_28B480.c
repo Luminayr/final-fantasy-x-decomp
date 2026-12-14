@@ -8,7 +8,7 @@
 #include "ffx/u4.h"
 #include "ffx/v6.h"
 
-void pppKeLnsLpDraw(ScriptWork *base, void *p, ScriptCtx *ctx)
+void pppKeLnsLpDraw(ScriptWork *base, void *p, T6_PrEnt *ctx)
 {
     ScriptWork *hdr = base;
     T6_MsgB480 *msg = p;
@@ -39,7 +39,7 @@ void pppKeLnsLpDraw(ScriptWork *base, void *p, ScriptCtx *ctx)
     KeLnsLp_Update(&req);
 }
 
-void func_0028B578(char *base, ScriptCtx *ctx) {
+void func_0028B578(char *base, T6_PrEnt *ctx) {
     Wk9CA8 *w = SLOT_WORK(Wk9CA8, base, ctx, 0);
 
     func_0027F928(w);
@@ -47,20 +47,20 @@ void func_0028B578(char *base, ScriptCtx *ctx) {
     w->wA8 = 0;
 }
 
-void func_0028B5B8(char *base, ScriptCtx *ctx) {
+void func_0028B5B8(char *base, T6_PrEnt *ctx) {
     Wkw9CwA8 *w = SLOT_WORK(Wkw9CwA8, base, ctx, 0);
 
     w->w9C = 0;
     w->wA8 = 0;
 }
 
-void func_0028B5D8(ScriptWork *base, void *m, ScriptCtx *ctx) {
+void func_0028B5D8(ScriptWork *base, void *m, T6_PrEnt *ctx) {
     ScriptMsg *msg = m;
     AttachWork *w = SLOT_WORK(AttachWork, base, ctx, 0);
     DataRef **p;
 
     if (msg->id == base->owner) {
-        w->ref = (char *)base + (ctx->info->slot[1] + 0xA0);
+        w->ref = SLOT_WORK(char, base, ctx, 1);
         if (msg->idx == 0xFFFF) {
             w->cur = 0;
         } else {
@@ -74,7 +74,7 @@ void func_0028B5D8(ScriptWork *base, void *m, ScriptCtx *ctx) {
     }
 }
 
-void func_0028B658(ScriptWork *base, T6_ColMsg *msg, ScriptCtx *ctx)
+void func_0028B658(ScriptWork *base, T6_ColMsg *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
     T6_ColReq req;
@@ -91,17 +91,17 @@ void func_0028B658(ScriptWork *base, T6_ColMsg *msg, ScriptCtx *ctx)
     func_0027FD60(&req, 0);
 }
 
-void func_0028B740(char *base, ScriptCtx *ctx) {
-    func_0027FF00(base + (ctx->info->slot[0] + 0xA0));
+void func_0028B740(char *base, T6_PrEnt *ctx) {
+    func_0027FF00(SLOT_WORK(u8, base, ctx, 0));
 }
 
-void func_0028B758(ScriptWork *base, void *m, ScriptCtx *ctx) {
+void func_0028B758(ScriptWork *base, void *m, T6_PrEnt *ctx) {
     AttachMsg *msg = m;
     AttachWork *w = SLOT_WORK(AttachWork, base, ctx, 0);
     DataRef **p;
 
     if (msg->id == base->owner) {
-        w->ref = (char *)base + (ctx->info->slot[1] + 0xA0);
+        w->ref = SLOT_WORK(char, base, ctx, 1);
         if (msg->idx == 0xFFFF) {
             w->cur = 0;
         } else {
@@ -116,7 +116,7 @@ void func_0028B758(ScriptWork *base, void *m, ScriptCtx *ctx) {
     }
 }
 
-void func_0028B808(ScriptWork *base, T6_ColMsg *msg, ScriptCtx *ctx)
+void func_0028B808(ScriptWork *base, T6_ColMsg *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
     T6_ColReq6 req;
@@ -134,20 +134,20 @@ void func_0028B808(ScriptWork *base, T6_ColMsg *msg, ScriptCtx *ctx)
     func_0027F960(&req, 0);
 }
 
-void func_0028B900(char *base, ScriptCtx *ctx) {
+void func_0028B900(char *base, T6_PrEnt *ctx) {
     Wkb8 *w = SLOT_WORK(Wkb8, base, ctx, 0);
 
     func_0027FD48(w);
     w->b8 = 4;
 }
 
-void func_0028B940(ScriptWork *base, void *m, ScriptCtx *ctx) {
+void func_0028B940(ScriptWork *base, void *m, T6_PrEnt *ctx) {
     ScriptMsg *msg = m;
     AttachWork *w = SLOT_WORK(AttachWork, base, ctx, 0);
     DataRef **p;
 
     if (msg->id == base->owner) {
-        w->ref = (char *)base + (ctx->info->slot[1] + 0xA0);
+        w->ref = SLOT_WORK(char, base, ctx, 1);
         if (msg->idx == 0xFFFF) {
             w->cur = 0;
         } else {
@@ -159,7 +159,7 @@ void func_0028B940(ScriptWork *base, void *m, ScriptCtx *ctx) {
     }
 }
 
-void func_0028B9B8(ScriptWork *base, T6_ColMsg *msg, ScriptCtx *ctx)
+void func_0028B9B8(ScriptWork *base, T6_ColMsg *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
     T6_ColReqH req;
@@ -178,17 +178,17 @@ void func_0028B9B8(ScriptWork *base, T6_ColMsg *msg, ScriptCtx *ctx)
     func_0027FF18(&req, 0);
 }
 
-void func_0028BAB0(char *base, ScriptCtx *ctx) {
-    func_00280168(base + (ctx->info->slot[0] + 0xA0));
+void func_0028BAB0(char *base, T6_PrEnt *ctx) {
+    func_00280168(SLOT_WORK(u8, base, ctx, 0));
 }
 
-void func_0028BAC8(ScriptWork *base, void *m, ScriptCtx *ctx) {
+void func_0028BAC8(ScriptWork *base, void *m, T6_PrEnt *ctx) {
     ScriptMsg *msg = m;
     AttachWork *w = SLOT_WORK(AttachWork, base, ctx, 0);
     DataRef **p;
 
     if (msg->id == base->owner) {
-        w->ref = (char *)base + (ctx->info->slot[1] + 0xA0);
+        w->ref = SLOT_WORK(char, base, ctx, 1);
         if (msg->idx == 0xFFFF) {
             w->cur = 0;
         } else {
@@ -202,7 +202,7 @@ void func_0028BAC8(ScriptWork *base, void *m, ScriptCtx *ctx) {
     }
 }
 
-void func_0028BB48(ScriptWork *base, T6_ColMsg *msg, ScriptCtx *ctx)
+void func_0028BB48(ScriptWork *base, T6_ColMsg *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
     T6_ColReqH req;
@@ -221,11 +221,11 @@ void func_0028BB48(ScriptWork *base, T6_ColMsg *msg, ScriptCtx *ctx)
     func_00280180(&req, 0);
 }
 
-void func_0028BC40(char *base, ScriptCtx *ctx) {
-    func_002803A8(base + (ctx->info->slot[0] + 0xA0));
+void func_0028BC40(char *base, T6_PrEnt *ctx) {
+    func_002803A8(SLOT_WORK(u8, base, ctx, 0));
 }
 
-void pppKeLnsLpTDraw(ScriptWork *base, T6_MsgBC58 *msg, ScriptCtx *ctx)
+void pppKeLnsLpTDraw(ScriptWork *base, T6_MsgBC58 *msg, T6_PrEnt *ctx)
 {
     T6_WkBC58 *w;
     float v[4];
@@ -428,7 +428,7 @@ void func_0028BD28(int a, int b, int c)
     w->f7C *= f20;
 }
 
-void func_0028C150(char *base, ScriptCtx *ctx) {
+void func_0028C150(char *base, T6_PrEnt *ctx) {
     WkB0 *w = SLOT_WORK(WkB0, base, ctx, 0);
 
     func_0027F928(w);
@@ -443,18 +443,18 @@ void func_0028C150(char *base, ScriptCtx *ctx) {
     D_003730E4++;
 }
 
-void func_0028C1F0(char *base, ScriptCtx *ctx) {
+void func_0028C1F0(char *base, T6_PrEnt *ctx) {
     Wkw9CwA8 *w = SLOT_WORK(Wkw9CwA8, base, ctx, 0);
 
     w->w9C = 0;
     w->wA8 = 0;
 }
 
-void func_0028C210(char *base, ScriptCtx *ctx) {
+void func_0028C210(char *base, T6_PrEnt *ctx) {
     func_00266EE8(&D_0036F1F0, SLOT_WORK(WkSubB0, base, ctx, 0)->sub);
 }
 
-void func_0028C230(ScriptWork *base, T6_ColMsg *msg, ScriptCtx *ctx)
+void func_0028C230(ScriptWork *base, T6_ColMsg *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
     T6_WkCol30 *w = SLOT_WORK(T6_WkCol30, base, ctx, 0);
@@ -482,18 +482,18 @@ void func_0028C310(void *p) {
     func_0027FD60(&req, 4);
 }
 
-void func_0028C360(char *base, ScriptCtx *ctx) {
+void func_0028C360(char *base, T6_PrEnt *ctx) {
     WkSub20 *w = SLOT_WORK(WkSub20, base, ctx, 0);
 
     func_0027FF00(w);
     func_00266EB8(&D_0036F1F0, w->sub, func_0028C310, w);
 }
 
-void func_0028C3B0(char *base, ScriptCtx *ctx) {
+void func_0028C3B0(char *base, T6_PrEnt *ctx) {
     func_00266EE8(&D_0036F1F0, SLOT_WORK(WkSub20, base, ctx, 0)->sub);
 }
 
-void func_0028C3D0(ScriptWork *base, T6_ColMsg *msg, ScriptCtx *ctx)
+void func_0028C3D0(ScriptWork *base, T6_ColMsg *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
     T6_WkCol50 *w = SLOT_WORK(T6_WkCol50, base, ctx, 0);
@@ -523,7 +523,7 @@ void func_0028C4C0(void *p) {
     func_0027F960(&req, 4);
 }
 
-void func_0028C518(char *base, ScriptCtx *ctx) {
+void func_0028C518(char *base, T6_PrEnt *ctx) {
     Wkb8Sub40 *w = SLOT_WORK(Wkb8Sub40, base, ctx, 0);
 
     func_0027FD48(w);
@@ -531,11 +531,11 @@ void func_0028C518(char *base, ScriptCtx *ctx) {
     func_00266EB8(&D_0036F1F0, w->sub, func_0028C4C0, w);
 }
 
-void func_0028C570(char *base, ScriptCtx *ctx) {
+void func_0028C570(char *base, T6_PrEnt *ctx) {
     func_00266EE8(&D_0036F1F0, SLOT_WORK(Wkb8Sub40, base, ctx, 0)->sub);
 }
 
-void func_0028C590(ScriptWork *base, T6_ColMsg *msg, ScriptCtx *ctx)
+void func_0028C590(ScriptWork *base, T6_ColMsg *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
     T6_WkCol30 *w = SLOT_WORK(T6_WkCol30, base, ctx, 0);
@@ -568,18 +568,18 @@ void func_0028C690(void *p)
     func_0027FF18(&req, 4);
 }
 
-void func_0028C700(char *base, ScriptCtx *ctx) {
+void func_0028C700(char *base, T6_PrEnt *ctx) {
     WkSub20 *w = SLOT_WORK(WkSub20, base, ctx, 0);
 
     func_00280168(w);
     func_00266EB8(&D_0036F1F0, w->sub, func_0028C690, w);
 }
 
-void func_0028C750(char *base, ScriptCtx *ctx) {
+void func_0028C750(char *base, T6_PrEnt *ctx) {
     func_00266EE8(&D_0036F1F0, SLOT_WORK(WkSub20, base, ctx, 0)->sub);
 }
 
-void func_0028C770(ScriptWork *base, T6_ColMsg *msg, ScriptCtx *ctx)
+void func_0028C770(ScriptWork *base, T6_ColMsg *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
     T6_WkCol30h *w = SLOT_WORK(T6_WkCol30h, base, ctx, 0);
@@ -612,18 +612,18 @@ void func_0028C868(void *p)
     func_00280180(&req, 4);
 }
 
-void func_0028C8D0(char *base, ScriptCtx *ctx) {
+void func_0028C8D0(char *base, T6_PrEnt *ctx) {
     WkSub20 *w = SLOT_WORK(WkSub20, base, ctx, 0);
 
     func_002803A8(w);
     func_00266EB8(&D_0036F1F0, w->sub, func_0028C868, w);
 }
 
-void func_0028C920(char *base, ScriptCtx *ctx) {
+void func_0028C920(char *base, T6_PrEnt *ctx) {
     func_00266EE8(&D_0036F1F0, SLOT_WORK(WkSub20, base, ctx, 0)->sub);
 }
 
-void func_0028C940(ScriptWork *base, R6FMsg2 *msg, ScriptCtx *ctx)
+void func_0028C940(ScriptWork *base, R6FMsg2 *msg, T6_PrEnt *ctx)
 {
     T6_Wkf9CfA8 *w;
     Wkf0f4f8 *d;
@@ -643,7 +643,7 @@ void func_0028C940(ScriptWork *base, R6FMsg2 *msg, ScriptCtx *ctx)
     }
 }
 
-void func_0028C9C8(char *base, ScriptCtx *ctx) {
+void func_0028C9C8(char *base, T6_PrEnt *ctx) {
     Wkw0w4 *w = SLOT_WORK(Wkw0w4, base, ctx, 0);
 
     w->w0 = 0;
@@ -672,7 +672,7 @@ void func_002DCFF8(void *dst, void *a, void *b, float t);
 int func_00282628(void);
 void func_00282830(void *dst, void *a, void *b);
 
-void pppKeHmgEff(ScriptWork *base, void *m, ScriptCtx *ctx)
+void pppKeHmgEff(ScriptWork *base, void *m, T6_PrEnt *ctx)
 {
     Vec4U v0;
     Vec4U v10;
@@ -715,7 +715,7 @@ void pppKeHmgEff(ScriptWork *base, void *m, ScriptCtx *ctx)
 void func_0028CBA8(void) {
 }
 
-void func_0028CBB0(ScriptWork *base, R6FMsg2 *msg, ScriptCtx *ctx) {
+void func_0028CBB0(ScriptWork *base, R6FMsg2 *msg, T6_PrEnt *ctx) {
     R6FPPtr *w;
 
     if (base->owner == msg->id) {
@@ -726,7 +726,7 @@ void func_0028CBB0(ScriptWork *base, R6FMsg2 *msg, ScriptCtx *ctx) {
     }
 }
 
-void func_0028CC00(char *base, ScriptCtx *ctx) {
+void func_0028CC00(char *base, T6_PrEnt *ctx) {
     Wkw0w4w8 *w = SLOT_WORK(Wkw0w4w8, base, ctx, 1);
 
     w->w8 = 0;
@@ -742,12 +742,12 @@ typedef struct {
     R6FPPtr *p0;
 } PullWk;
 
-void func_0028CC18(ScriptWork *base, void *m, ScriptCtx *ctx)
+void func_0028CC18(ScriptWork *base, void *m, T6_PrEnt *ctx)
 {
     Vec4U v0;
     PullMsg *msg = m;
     register ScriptWork *b __asm__("$7") = base;
-    register s32 *slot __asm__("$8") = ctx->info->slot;
+    register s32 *slot __asm__("$8") = ctx->slot; /* DEBT(REG): keep the slot table in t0 across the owner check */
     PullWk *wk = (PullWk *)((u8 *)b + (slot[2] + 0xA0));
     s32 owner = b->owner;
 
@@ -782,7 +782,7 @@ void func_0028CC18(ScriptWork *base, void *m, ScriptCtx *ctx)
 void func_0028CD58(void) {
 }
 
-void func_0028CD60(ScriptWork *base, R6FMsg *msg, ScriptCtx *ctx) {
+void func_0028CD60(ScriptWork *base, R6FMsg *msg, T6_PrEnt *ctx) {
     R6FPtr *w;
 
     if (base->owner == msg->id) {
@@ -795,7 +795,7 @@ void func_0028CD60(ScriptWork *base, R6FMsg *msg, ScriptCtx *ctx) {
 void func_0028CDA8(void) {
 }
 
-void func_0028CDB0(ScriptWork *base, T6_MsgCDB0 *msg, ScriptCtx *ctx)
+void func_0028CDB0(ScriptWork *base, T6_MsgCDB0 *msg, T6_PrEnt *ctx)
 {
     u8 *flags = SLOT_WORK(u8, base, ctx, 2);
     T6_WkB10 *w;
@@ -839,7 +839,7 @@ void func_0028CDB0(ScriptWork *base, T6_MsgCDB0 *msg, ScriptCtx *ctx)
     }
 }
 
-void func_0028CEF8(char *base, ScriptCtx *ctx) {
+void func_0028CEF8(char *base, T6_PrEnt *ctx) {
     Wkb0b1b2b3 *w = SLOT_WORK(Wkb0b1b2b3, base, ctx, 2);
 
     w->b0 = 0;
@@ -865,7 +865,7 @@ extern int _hit_D_006A3BC4 __asm__("D_006A3BC4.NON_MATCHING");
 int KeVu0ItrsBallLine(BallLineReq *req);
 void func_00282810(void *a, void *b, void *c);
 
-void pppKeHitChkPxB(ScriptWork *base, T6_MsgCDB0 *msg, ScriptCtx *ctx)
+void pppKeHitChkPxB(ScriptWork *base, T6_MsgCDB0 *msg, T6_PrEnt *ctx)
 {
     BallLineReq ball;
     Vec4 sp30;
@@ -916,7 +916,7 @@ void pppKeHitChkPxB(ScriptWork *base, T6_MsgCDB0 *msg, ScriptCtx *ctx)
     }
 }
 
-void func_0028D100(char *base, ScriptCtx *ctx)
+void func_0028D100(char *base, T6_PrEnt *ctx)
 {
     WkfCb10 *w = SLOT_WORK(WkfCb10, base, ctx, 2);
 
@@ -924,7 +924,7 @@ void func_0028D100(char *base, ScriptCtx *ctx)
     w->b10 = 0;
 }
 
-void func_0028D128(ScriptWork *base, R6FMsg3 *msg, ScriptCtx *ctx) {
+void func_0028D128(ScriptWork *base, R6FMsg3 *msg, T6_PrEnt *ctx) {
     Wkf0f4f8 *w;
 
     if (base->owner == msg->id) {
@@ -935,7 +935,7 @@ void func_0028D128(ScriptWork *base, R6FMsg3 *msg, ScriptCtx *ctx) {
     }
 }
 
-void func_0028D168(char *base, ScriptCtx *ctx)
+void func_0028D168(char *base, T6_PrEnt *ctx)
 {
     SLOT_WORK(WkfCw1C, base, ctx, 0)->fC = 1.0f;
 }
@@ -946,7 +946,7 @@ typedef struct IVec4 {
 
 extern u_long128 D_003730A0;
 
-void func_0028D188(char *base, int unused, ScriptCtx *ctx) {
+void func_0028D188(char *base, int unused, T6_PrEnt *ctx) {
     IVec4 t;
     IVec4 *s = SLOT_WORK(IVec4, base, ctx, 1);
     IVec4 *d = SLOT_WORK(IVec4, base, ctx, 0);
@@ -966,7 +966,7 @@ void func_0028D188(char *base, int unused, ScriptCtx *ctx) {
     *(u_long128 *)(d + 7) = D_003730A0;
 }
 
-void func_0028D230(char *base, ScriptCtx *ctx) {
+void func_0028D230(char *base, T6_PrEnt *ctx) {
     Wkw80w84w88 *w = SLOT_WORK(Wkw80w84w88, base, ctx, 0);
 
     w->w80 = 0;
@@ -1045,7 +1045,7 @@ typedef struct ClutBuf {
     ClutTbl32 tbl;
 } ClutBuf;
 
-void func_0028D2F0(ScriptWork *base, void *p_v, ScriptCtx *ctx)
+void func_0028D2F0(ScriptWork *base, void *p_v, T6_PrEnt *ctx)
 {
     register ClutGradMsg *msg __asm__("$17") = (ClutGradMsg *)p_v;
     ClutGradWork *w = SLOT_WORK(ClutGradWork, base, ctx, 0);
