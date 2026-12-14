@@ -1,6 +1,6 @@
+#include "p8_particle_setup.h"
 #include "scene.h"
 
-#include "p8_types.h"
 
 extern u8 D_01B6F3C0[];
 extern u8 *D_01B02DB0;
@@ -11,7 +11,6 @@ extern void D_01B00900(P8Task *);
 extern SceneParticle D_01B02C80;
 extern ParticleManager D_01B02C48;
 
-extern void *func_002B49A0(void *, int, int);
 extern P8Task *func_01B01D58(P8TaskFn);
 extern void func_01B01F20(P8Task *);
 
@@ -21,7 +20,7 @@ int func_01B00958(void)
     ParticleManager *mgr = &D_01B02C48;
     D_01B02DB4 = p + 0x40000;
     D_01B02DB0 = p;
-    mgr->cfg = func_002B49A0(D_01B07A10, 8, 0);
+    mgr->cfg = P8ParticleConfig(D_01B07A10, 0);
     func_01B01FE0(mgr, D_01B00040, D_01B02DB0, 0x40000);
     func_01B020B8(mgr, &D_01B02C80, 0, 0, 0, 0, 0.06f);
     func_01B00CF0(0, D_01B02C80.translation, 1);

@@ -1,3 +1,4 @@
+#include "p8_particle_setup.h"
 #include "particle_runtime.h"
 
 extern T6_PrOps D_01B00040[];
@@ -17,13 +18,7 @@ extern u8 D_01B01820[];
 extern u8 D_01BBE5E0[];
 
 extern void func_002B4980(void *);
-extern HeapCfg *func_002B49A0(void *, int, int);
 extern void func_01B013C0(void *, void *, int);
-
-static __inline__ void load_cfg(HeapCfg **dst, void *res)
-{
-    *dst = func_002B49A0(res, 8, 0);
-}
 
 static __inline__ void init_resources(int id, void **block0, int *id_slot)
 {
@@ -40,7 +35,7 @@ static __inline__ void init_resources(int id, void **block0, int *id_slot)
 int func_01B00A90(int a0) {
     init_resources(a0, &D_01B00404, &D_01B00420);
     func_002B4980(D_01B01820);
-    load_cfg(&D_01B0042C, D_01B0041C);
+    D_01B0042C = P8ParticleConfig(D_01B0041C, 0);
     func_002678E0(D_01B0042C, D_01B00040);
     func_00267A68(&D_01B00430, D_01B0042C, D_01B00404, 0x80000);
     BindParticleResources(&D_01B00430, D_01B0042C);

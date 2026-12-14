@@ -95,10 +95,7 @@ void func_01B01A08(MotionSequence *seq, int speed);
 void func_01B01A38(MotionSequence *seq, int mode);
 void func_01B01AD8(void *resource, int index);
 
-typedef struct {
-    u8 pad00[0x10];
-    void **parts;
-} ParticleConfig;
+struct HeapCfg;
 
 typedef struct PoolNode {
     struct PoolNode *prev;
@@ -116,7 +113,7 @@ typedef struct {
 
 typedef struct {
     u8 pad00[0x1C];
-    ParticleConfig *cfg;
+    struct HeapCfg *cfg;
     ParticleList list;
 } ParticleManager;
 

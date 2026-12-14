@@ -1,4 +1,7 @@
+#include "p8_particle_setup.h"
 #include "effect.h"
+#include "particle_runtime.h"
+#include "particle_scene_410.h"
 
 typedef struct {
     void *p00;
@@ -9,7 +12,7 @@ typedef struct {
 } Msg4078;
 
 extern void *D_01B0004C;
-extern u8 D_01B00050[];
+extern T6_PrOps D_01B00050;
 extern s32 D_01B00418;
 extern u8 D_01B00428;
 extern u8 D_01B005D0[];
@@ -24,19 +27,16 @@ extern u8 D_01B00A90[];
 extern u8 D_01B00AD0[];
 extern u8 D_01B00B20[];
 extern u8 D_01B00CA0[];
-extern u8 D_01B0F778[];
-extern void *D_01B0F7A4;
+extern HeapMgr D_01B0F778;
+extern HeapCfg *D_01B0F7A4;
 extern u8 D_01B73C20[];
 extern u8 D_01C73C20[];
 
 extern int func_001B6790(s32, float *);
 extern int func_001B6EF8(s32, float);
-extern void func_002678E0(void *, void *);
-extern void func_00267A68(void *, void *, void *, s32);
 extern void func_00294468(void *, s32, s32);
-extern void func_002944B0(s32, s32, s32, s32);
-extern void func_002B4980(s32);
-extern void *func_002B49A0(s32, s32, s32);
+extern int func_002944B0(struct Oef2Hdr *, u16, u16, int);
+extern void func_002B4980(struct Oef2Hdr *);
 struct Oef2Hdr;
 extern int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);
 extern void func_002DD038(float *, float *, float *);
@@ -58,6 +58,8 @@ extern float func_01B0EBB0(float *);
 
 int ovl_09464_2780(void)
 {
+    /* DEBT(REG): keep the overlay base in s7 across resource lookups. */
+    register ParticleScene410 *scene __asm__("$23") = (ParticleScene410 *)0x01B00000;
     union {
         void *p[6];
         Msg4078 m4078;
@@ -79,8 +81,6 @@ int ovl_09464_2780(void)
         } s30;
     } u;
     u8 *ca0;
-    /* DEBT(REG): Keep the overlay base across all five resource lookups. */
-    register u8 *b410 __asm__("$23") = (u8 *)0x01B00000;
 
     func_01B01C30();
 
@@ -187,13 +187,13 @@ int ovl_09464_2780(void)
         *(c70->value.f + 3) = 2.0f;
     }
 
-    func_002B4980(*(s32 *)(b410 + 0x410));
-    D_01B0F7A4 = func_002B49A0(*(s32 *)(b410 + 0x410), 8, 0);
-    func_002678E0(D_01B0F7A4, D_01B00050);
-    func_00267A68(D_01B0F778, D_01B0F7A4, D_01B73C20, 0x100000);
-    func_002D02E8((struct Oef2Hdr *)(*(s32 *)(b410 + 0x410)), 0, 1000, 2);
-    func_002944B0(*(s32 *)(b410 + 0x410), 0, 1000, 2);
-    func_00294468(func_002B49A0(*(s32 *)(b410 + 0x410), 6, 2), 0, 2);
+    func_002B4980(scene->resource);
+    D_01B0F7A4 = P8ParticleConfig(scene->resource, 0);
+    func_002678E0(D_01B0F7A4, &D_01B00050);
+    func_00267A68(&D_01B0F778, D_01B0F7A4, D_01B73C20, 0x100000);
+    func_002D02E8(scene->resource, 0, 1000, 2);
+    func_002944B0(scene->resource, 0, 1000, 2);
+    func_00294468(func_002B49A0(scene->resource, 6, 2), 0, 2);
     func_01B01EF8();
     func_01B025C0();
     func_01B02720();

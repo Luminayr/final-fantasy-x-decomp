@@ -1,4 +1,7 @@
-#include "common.h"
+#include "p8_particle_setup.h"
+#include "particle_runtime.h"
+#include "transform_node_init.h"
+#include "particle_scene_410.h"
 
 typedef struct {
     void *p00;
@@ -9,7 +12,7 @@ typedef struct {
 } Msg3FE8;
 
 extern void *D_01B0004C;
-extern u8 D_01B00050[];
+extern T6_PrOps D_01B00050;
 extern s32 D_01B00418;
 extern u8 D_01B00428;
 extern u8 D_01B005D0[];
@@ -20,25 +23,22 @@ extern u8 D_01B00840[];
 extern u8 D_01B00880[];
 extern u8 D_01B008C0[];
 extern u8 D_01B00910[];
-extern u8 D_01B00A60[];
+extern SceneVectorNode D_01B00A60;
 extern u8 D_01B00A90[];
 extern u8 D_01B00AD0[];
 extern u8 D_01B00B20[];
-extern u8 D_01B00C70[];
+extern SceneVectorNode D_01B00C70;
 extern u8 D_01B00CA0[];
-extern u8 D_01B0F6D0[];
-extern void *D_01B0F6FC;
+extern HeapMgr D_01B0F6D0;
+extern HeapCfg *D_01B0F6FC;
 extern u8 D_01B73120[];
 extern u8 D_01C73120[];
 
 extern int func_001B6790(s32, float *);
 extern int func_001B6EF8(s32, float);
-extern void func_002678E0(void *, void *);
-extern void func_00267A68(void *, void *, void *, s32);
 extern void func_00294468(void *, s32, s32);
-extern void func_002944B0(s32, s32, s32, s32);
-extern void func_002B4980(s32);
-extern void *func_002B49A0(s32, s32, s32);
+extern int func_002944B0(struct Oef2Hdr *, u16, u16, int);
+extern void func_002B4980(struct Oef2Hdr *);
 struct Oef2Hdr;
 extern int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);
 extern void func_002DD038(float *, float *, float *);
@@ -60,6 +60,8 @@ extern float func_01B0EB20(float *);
 
 int ovl_09222_26f0(void)
 {
+    /* DEBT(REG): keep the overlay base in s7 across resource lookups. */
+    register ParticleScene410 *scene __asm__("$23") = (ParticleScene410 *)0x01B00000;
     union {
         void *p[6];
         Msg3FE8 m3fe8;
@@ -81,7 +83,6 @@ int ovl_09222_26f0(void)
         } s30;
     } u;
     u8 *ca0;
-    register u8 *b410 __asm__("$23") = (u8 *)0x01B00000;
 
     func_01B01C30();
 
@@ -141,15 +142,15 @@ int ovl_09222_26f0(void)
         func_01B0AAA8(p1);
     }
 
-    u.p[0] = D_01B00A60;
+    u.p[0] = &D_01B00A60;
     u.p[1] = D_01B007F8;
     func_01B06D88(&u);
 
     u.p[0] = ca0;
-    u.p[1] = D_01B00A60 + 0x20;
+    u.p[1] = D_01B00A60.vector;
     func_01B03D10(&u);
 
-    *(float *)(D_01B00A60 + 0x2C) = 1.0f;
+    D_01B00A60.vector[3] = 1.0f;
 
     u.p[0] = D_01B00A90;
     u.p[1] = D_01B007F8;
@@ -165,7 +166,7 @@ int ovl_09222_26f0(void)
     u.p[0] = D_01B00B20;
     u.p[1] = D_01B007F8;
     u.p[2] = D_01B005D0;
-    u.p[3] = D_01B00A60;
+    u.p[3] = &D_01B00A60;
     u.p[4] = D_01B00A90;
     u.p[5] = D_01B00AD0;
     func_01B0AAA8(&u);
@@ -180,24 +181,24 @@ int ovl_09222_26f0(void)
 
     {
         void **p2 = u.s20.p;
-        u8 *c70 = D_01B00C70;
+        SceneVectorNode *c70 = &D_01B00C70;
         p2[1] = D_01B007F8;
         p2[0] = c70;
         func_01B06D88(p2);
 
-        *(float *)(c70 + 0x20) = 1.0f;
-        *(float *)(c70 + 0x24) = 1.0f;
-        *(float *)(c70 + 0x28) = 1.0f;
-        *(float *)(c70 + 0x2C) = 0.8f;
+        c70->vector[0] = 1.0f;
+        c70->vector[1] = 1.0f;
+        c70->vector[2] = 1.0f;
+        c70->vector[3] = 0.8f;
     }
 
-    func_002B4980(*(s32 *)(b410 + 0x410));
-    D_01B0F6FC = func_002B49A0(*(s32 *)(b410 + 0x410), 8, 0);
-    func_002678E0(D_01B0F6FC, D_01B00050);
-    func_00267A68(D_01B0F6D0, D_01B0F6FC, D_01B73120, 0x100000);
-    func_002D02E8((struct Oef2Hdr *)(*(s32 *)(b410 + 0x410)), 0, 1000, 2);
-    func_002944B0(*(s32 *)(b410 + 0x410), 0, 1000, 2);
-    func_00294468(func_002B49A0(*(s32 *)(b410 + 0x410), 6, 2), 0, 2);
+    func_002B4980(scene->resource);
+    D_01B0F6FC = P8ParticleConfig(scene->resource, 0);
+    func_002678E0(D_01B0F6FC, &D_01B00050);
+    func_00267A68(&D_01B0F6D0, D_01B0F6FC, D_01B73120, 0x100000);
+    func_002D02E8(scene->resource, 0, 1000, 2);
+    func_002944B0(scene->resource, 0, 1000, 2);
+    func_00294468(func_002B49A0(scene->resource, 6, 2), 0, 2);
     func_01B01EF8();
     func_01B02580();
     func_01B02690();

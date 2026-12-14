@@ -1,3 +1,4 @@
+#include "ffx/types.h"
 #include "scene.h"
 
 #include "vu0.h"
@@ -16,7 +17,7 @@ extern u8 D_006A3AB0[];
 extern u8 D_006A3BB0[];
 extern void *D_006A3BCC;
 
-extern void func_00267658(void *, s32, void *, s32);
+extern void func_00267658(void *, s32, PppPdt *, s32);
 extern void func_01B02038(void *, s32, s32, s32);
 extern void func_01B017F8(void *, void *);
 extern void func_002DD128(void *);
