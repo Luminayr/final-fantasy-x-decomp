@@ -882,17 +882,17 @@ int yiDObjToOMD(int a, int b) {
     return yiPacketConvToOMD(&D_00597F00, a, b);
 }
 
-void func_00173B90(int a, int b, int c, int d, int e, int f, int g, int h)
+int func_00173B90(void *buf, int size, void *aux, int flags, void *matrix, float *min, float *max, int debug)
 {
     if (!FFXIsDebug()) {
-        h = 0;
+        debug = 0;
     }
-    func_00184AA8(&D_00597F00, a, b, c, d, e, f, g, h);
+    return func_00184AA8(&D_00597F00, buf, size, aux, flags, matrix, min, max, debug);
 }
 
-void func_00173C38(int a, int b, int c, int d, int e, int f, int g)
+void func_00173C38(void *buf, int size, void *aux, int flags, void *matrix, float *min, float *max)
 {
-    func_00184AA8(&D_00597F00, a, b, c, d, e, f, g, FFXIsDebug() != 0);
+    func_00184AA8(&D_00597F00, buf, size, aux, flags, matrix, min, max, FFXIsDebug() != 0);
 }
 
 int func_00173CD8(struct YiMesh1854D8 *mesh, float *min, float *max, int height, u64 frame, u64 scissor, float scale) {

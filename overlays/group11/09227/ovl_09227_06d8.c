@@ -86,9 +86,9 @@ int func_01B006D8(int eff_id)
     _pppInitData(&D_01D01550, D_01B00040);
     pppInitEnv(&D_01B013D0, &D_01D01550, D_01B01400, 0x100000);
     D_006A3924 = &D_01B013D0;
-    _pppStartPart(&D_01B012D0, 0x1000, D_01D01550.pdt[0], 1);
+    _pppStartPart((struct PppMngFull *)&D_01B012D0, 0x1000, (u32 *)D_01D01550.pdt[0], 1);
     D_006A3924 = &D_01B013D0;
-    _pppStartPart(&D_01B01350, 0x1000, D_01D01550.pdt[1], 1);
+    _pppStartPart((struct PppMngFull *)&D_01B01350, 0x1000, (u32 *)D_01D01550.pdt[1], 1);
     D_01B01350.enabled = 1;
     D_01B012D0.enabled = 1;
     return 0;

@@ -28,8 +28,11 @@ extern u8 D_01B00BB0[];
 
 extern void func_00267658(void *, int, int, int);
 extern void func_001C69C8(void *, s32, s32);
-extern void func_00107428(s32, s32, void *, void *);
-extern void func_001072F8(s32, s32, void *);
+struct Chr;
+struct Vec4;
+extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
+struct Chr;
+extern void func_001072F8(struct Chr *chr, int i, void *dst);
 extern void func_01B02E90(void *, float);
 extern void func_002DCE38(void *, void *, void *);
 extern void func_002DCE08(void *, void *, void *);
@@ -76,9 +79,9 @@ s32 func_01B01DF0(Obj1DF0 *a0)
         register s32 a1 __asm__("$5") = D_01B0082C;
         s32 a0_val = D_01B00658;
         __asm__("" : "+r"(a0_val) : "r"(a1));
-        func_00107428(a0_val, a1, 0, v80);
+        func_00107428((struct Chr *)a0_val, a1, 0, (struct Vec4 *)v80);
     }
-    func_001072F8(D_01B00658, D_01B00830, m0);
+    func_001072F8((struct Chr *)D_01B00658, D_01B00830, m0);
     func_01B02E90(m1, 1000.0f);
     func_002DCE38(m0, m0, m1);
     func_002DCE08(v90, m0, v90);

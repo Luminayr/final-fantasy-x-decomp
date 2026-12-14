@@ -34,17 +34,19 @@ typedef struct {
     u32 *p08;
 } Arg49A8;
 
-extern s32 func_002A7120(void *, u32, u32);
+extern int func_002A7120(int a, int b, int c);
 extern void func_0010D380(void *, s32, u32);
 extern s32 func_0010D3A8(void *, s32, u32);
-extern void func_002A7308(void *, void *, u32, s32);
-extern void func_002A72F8(void *, void *, u32, s32);
+struct Chr;
+extern void func_002A7308(void *buffer, struct Chr *chr, s32 mode, s32 work);
+struct Chr;
+extern void func_002A72F8(void *buffer, struct Chr *chr, s32 mode, s32 work);
 
 void ovl_09470_48e0(Arg48E0 *s0)
 {
     OvlObj *s2 = s0->obj;
     void *s1 = s2->p88->p58;
-    s32 v1 = func_002A7120(s1, s0->w14, s0->w1C);
+    s32 v1 = func_002A7120((int)s1, s0->w14, s0->w1C);
 
     if (s0->w08 < v1) {
         return;

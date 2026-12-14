@@ -8,9 +8,9 @@
 
 extern void func_001A2B78(int chr_id, int a1, int a2, int a3, int t0, int t1, float f12, float f13, float f14, float f15, float f16);
 extern void func_001A2B88(int chr_id);
-extern int func_001BB930(int a0, int a1, int a2, int a3, int t0, int t1, int t2, int t3);
+extern int func_001BB930(int a, int b, u32 *o0, u32 *o1, u32 *o2, u32 *o3, u32 *o4, u32 *o5);
 extern int func_001B6620_i(int id) __asm__("func_001B6620"); /* DEBT(TYPE): original returns an unextended int; funcs.h says u8 */
-extern void *D_01B00540[];
+extern int D_01B00540[];
 extern u8 D_01B00548[0x38];
 extern u8 D_01B00ED0[8];
 extern int D_01B00EC0; /* current bind target pointer */
@@ -268,7 +268,7 @@ void func_01B00D50(W3Task *t)
 
 int func_01B00D88(int eff_id)
 {
-    func_0019FC00(&D_00313CB0, eff_id, D_01B00ED0, 0x01E80000, 0x00080000, 0x01D80000, 1, D_01B00540, D_01B00548);
+    func_0019FC00(&D_00313CB0, eff_id, D_01B00ED0, 0x01E80000, 0x00080000, (u8 *)0x01D80000, 1, D_01B00540, (struct HeapMgr *)D_01B00548);
     func_0019FF90(&D_00313CB0, func_01B00580);
     return 0;
 }

@@ -30,7 +30,7 @@ void func_01B00450(OefPartObj *o, int id,
     float sx, float sy, float sz)
 {
     D_006A3924 = &D_01B00C68;
-    _pppStartPart(o, 0x1000, D_01B011E0.pdt[id], 1);
+    _pppStartPart((struct PppMngFull *)o, 0x1000, (u32 *)D_01B011E0.pdt[id], 1);
     o->rotation[0] = (int)rx;
     o->rotation[1] = (int)ry;
     o->position[0] = x;
@@ -96,7 +96,7 @@ void func_01B00688(OefChrPartGroup *grp)
                 func_002DD068(&D_006A3930[0], m0[0], part->scale[0]);
                 func_002DD068(&D_006A3930[16], m0[1], part->scale[1]);
                 func_002DD068(&D_006A3930[32], m0[2], part->scale[2]);
-                func_00107428(grp->chr, D_01B00428[i], 0, &D_006A3930[48]);
+                func_00107428(grp->chr, D_01B00428[i], 0, (struct Vec4 *)&D_006A3930[48]);
                 func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
                 heap = &D_01B00C68;
                 func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
@@ -105,7 +105,7 @@ void func_01B00688(OefChrPartGroup *grp)
                     part->enabled = 0;
                 }
             } else {
-                func_00107428(grp->chr, D_01B00428[i], 0, part->position);
+                func_00107428(grp->chr, D_01B00428[i], 0, (struct Vec4 *)part->position);
                 func_01B00560(part);
             }
         }

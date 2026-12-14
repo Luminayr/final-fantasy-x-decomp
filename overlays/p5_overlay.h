@@ -16,9 +16,10 @@ extern u8 D_01B02650[]; /* overlay .data (relocated per container) */
 int Ch_SetSequence(Chr *chr, int v);
 int func_001072F8(Chr *chr, int i, void *dst);
 void *Ch_GetRootGlobalMatrix(Chr *chr, void *src);
-int func_00107428(Chr *chr, int bone, P5Vec *in, P5Vec *out);
+void func_00107428(Chr *chr, int bone, P5Vec *in, P5Vec *out);
 void Ch_CalcElement(Chr *chr);
-int Ch_OptposGet(Chr *chr, int i, float *out);
+struct Chr;
+void Ch_OptposGet(struct Chr *chr, int index, void *dst);
 void func_00108A28(Chr *chr, void *dst);
 void Ch_DrawEnEffect(Chr *chr, s32 v);
 void Ch_DrawSetSituation(Chr *chr, u8 v); /* DEBT(TYPE): resident decl has s8; these callers pass the byte unextended */
@@ -28,13 +29,14 @@ float func_00110288(Chr *chr);
 void func_00110300(Chr *chr, float v);
 void Ch_ResetMotion(Chr *chr);
 s32 Ch_EnClip(Chr *chr, s32 v);
-s32 func_00110718(Chr *chr, s32 b);
+s32 func_00110718(s32 a, s32 b);
 void Ch_SetScale(Chr *chr, s32 mask, float x, float y, float z);
 float Ch_GetScaleX(Chr *chr);
 float Ch_GetScaleY(Chr *chr);
 float Ch_GetScaleZ(Chr *chr);
 void func_001107D8(Chr *chr, float *x, float *y, float *z);
-void Ch_SetOrgMatrix(Chr *chr, void *m);
+struct Chr;
+void Ch_SetOrgMatrix(struct Chr *chr, s32 v);
 
 float func_00110AF0(Chr *chr);
 s8 Ch_GetWaitMotion(Chr *chr);
@@ -43,7 +45,7 @@ Chr *func_0013B0F8(int a);
 
 /* resident: battle (Ms*) */
 Chr *MsGetChrHandle(int id);
-Chr *MsGetWeaponHandle(int id, int n);
+int MsGetWeaponHandle(int id, int n);
 s8 MsGetChrFly(int id);
 float MsGetChrGround(int id);
 int MsSetChrVisible(int id, int b);

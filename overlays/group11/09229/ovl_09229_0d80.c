@@ -36,7 +36,7 @@ typedef union Mat {
     u_long128 q[4];
 } Mat;
 
-typedef union Vec4 {
+typedef union {
     float f[4];
     u_long128 q;
 } Vec4;
@@ -98,7 +98,9 @@ int func_001CE048(int id);
 u8 *func_001E53D0(int id, void *buf);
 float func_001102F8(void *chr);
 void func_00107378(void *chr, void *dst);
-void func_00107428_i(void *chr, int bone, int a2, void *dst) __asm__("func_00107428");
+struct Chr;
+struct Vec4;
+void func_00107428_i(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out) __asm__("func_00107428");
 void func_00110820(void *chr, int v);
 void func_00110830(void *chr, void *m);
 void func_00110820(void *chr, int v);

@@ -43,11 +43,13 @@ typedef struct {
     int f1C;        /* 0x1C */
 } MsgCEE0;
 
-extern int func_002A7120(void *, int, int);
+extern int func_002A7120(int a, int b, int c);
 extern int func_0010D380(void *, int, int);
 extern int func_0010D3A8(void *, int, int);
-extern int func_002A7308(void *, void *, int, int);
-extern int func_002A72F8(void *, void *, int, int);
+struct Chr;
+extern void func_002A7308(void *buffer, struct Chr *chr, s32 mode, s32 work);
+struct Chr;
+extern void func_002A72F8(void *buffer, struct Chr *chr, s32 mode, s32 work);
 
 void func_01B0CE90(NodeCE90 **a0)
 {
@@ -69,7 +71,7 @@ void func_01B0CEE0(MsgCEE0 *a0)
 {
     NodeCE90 *s2 = a0->node;
     void *s1 = s2->p68->p58;
-    int v1 = func_002A7120(s1, a0->f14, 0);
+    int v1 = func_002A7120((int)s1, a0->f14, 0);
 
     if (a0->f08 < v1) {
         return;

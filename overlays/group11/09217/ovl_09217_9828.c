@@ -58,7 +58,8 @@ extern u8 D_01B090E8[];
 extern u8 D_01B15B78[];
 extern u32 D_01B15BA4;
 
-extern u32 MsGetChrHandle(u32);
+struct Chr;
+extern struct Chr *MsGetChrHandle(int arg);
 extern s32 func_001C5E90(u32, u32, s32);
 extern s32 func_001CE050(u32, s32);
 extern s32 MsEffectCheckMotion(u32);
@@ -125,7 +126,7 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
         p8ab0 = D_01B08AB0;
         p8190 = D_01B08190;
         p8060 = D_01B08060;
-        msg.w[2] = MsGetChrHandle(D_01B006F8);
+        msg.w[2] = (int)MsGetChrHandle(D_01B006F8);
         msg.w[3] = 0x16;
         msg.w[0] = (u32)p8190;
         msg.w[1] = (u32)D_01B00AD8;

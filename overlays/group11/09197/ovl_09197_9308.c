@@ -149,7 +149,7 @@ extern u8 D_01B14860[];
 extern void *D_01B1488C;
 
 extern void func_00108910(void *, int, float *);
-extern void func_0014D3F0(int, int, void *);
+extern void func_0014D3F0(int a, int b, int c);
 extern void *func_001B4E58(int);
 extern void func_001C5E90(int, int, int);
 extern void func_001CE050(int, int);
@@ -201,7 +201,7 @@ void func_01B09308(Arg9308 *arg)
 
     switch (ctx->state) {
     case 0:
-        func_0014D3F0(7, 0, func_002B49A0(D_01B006E0, 5, 0));
+        func_0014D3F0(7, 0, (int)func_002B49A0(D_01B006E0, 5, 0));
 
         sc.c2.p00 = &D_01B00EE0;
         sc.c2.p04 = D_01B00AC8;
@@ -452,7 +452,7 @@ void func_01B09308(Arg9308 *arg)
         sc.c6.p14 = (void *)1;
         func_01B124C8(&sc.c6);
 
-        func_0014D3F0(7, 1, func_002B49A0(D_01B006E0, 5, 0));
+        func_0014D3F0(7, 1, (int)func_002B49A0(D_01B006E0, 5, 0));
 
         sc.c6.p00 = D_01B08B30;
         sc.c6.p04 = D_01B00AC8;

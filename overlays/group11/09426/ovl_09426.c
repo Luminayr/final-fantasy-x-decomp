@@ -4,7 +4,7 @@
 #include "rcef_overlay.h"
 #include "vu0.h"
 
-extern void *D_01B00720[];
+extern int D_01B00720[];
 extern u8 D_01B00728[];
 extern RcefObj *D_01B01740;
 extern RcefObj *D_01B01744;
@@ -455,7 +455,7 @@ void func_01B01578(W3Task *t)
 
 int func_01B01608(int eff_id)
 {
-    func_0019FC00(&D_00313CB0, eff_id, D_01B017A0, 0x01E80000, 0x00080000, 0x01D80000, 1, D_01B00720, D_01B00728);
+    func_0019FC00(&D_00313CB0, eff_id, D_01B017A0, 0x01E80000, 0x00080000, (u8 *)0x01D80000, 1, D_01B00720, (struct HeapMgr *)D_01B00728);
     func_0019FF90(&D_00313CB0, func_01B00760);
     return 0;
 }

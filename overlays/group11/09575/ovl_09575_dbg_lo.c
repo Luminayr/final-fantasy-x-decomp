@@ -5,14 +5,14 @@ extern void *D_01B03E50[2];
 extern void *func_002B3888(int);
 extern void func_002B39C0(int);
 extern int func_002DA610(int, int);
-extern void func_002DBA28(void *, void *);
-extern void func_002DBF78(void *, int, int);
+extern void func_002DBA28(void *address, int memory);
+extern int func_002DBF78(int address, int mode, int timeout);
 
 void func_01B02398(void *p)
 {
     while (func_002DA610(1, 0) & 0x10) {}
-    func_002DBF78((void *)0x1000A000, 0, 0);
-    func_002DBA28((void *)0x1000A000, (void *)((u32)p | 0x80000000));
+    func_002DBF78(0x1000A000, 0, 0);
+    func_002DBA28((void *)0x1000A000, ((u32)p | 0x80000000));
 }
 
 void func_01B023F8(void)

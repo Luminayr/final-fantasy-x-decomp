@@ -25,8 +25,10 @@ extern u8 D_01B009D8[];
 extern u8 *D_01B00F54;
 extern void *MsGetChrHandle(int);
 extern int func_001C5E90(int, int, int);
-extern void _pppStartPart(void *, int, int, int);
-extern int Ch_OptposGet(void *, int, float *);
+struct PppMngFull;
+extern void _pppStartPart(struct PppMngFull *mng, s32 a1, u32 *pdt, s32 a3);
+struct Chr;
+extern void Ch_OptposGet(struct Chr *chr, int index, void *dst);
 
 int func_01B02488(PppObj *p)
 {
@@ -50,7 +52,7 @@ int func_01B02488(PppObj *p)
         cfg = D_01B009D0;
         args = cfg->params;
         *slot = D_01B009D8;
-        _pppStartPart(p, 0x1000, args[2], 1);
+        _pppStartPart((struct PppMngFull *)p, 0x1000, (u32 *)args[2], 1);
     }
     Ch_OptposGet(actor, 16, p->pos);
     {

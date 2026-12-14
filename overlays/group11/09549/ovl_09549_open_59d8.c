@@ -37,7 +37,7 @@ extern void *D_01B005F0;
 extern SprParam D_01B00600;
 extern u8 D_01B00630;
 extern u8 D_01B05130;
-extern int D_01B051A0;
+extern struct Chr *D_01B051A0;
 extern u8 D_01B051A8;
 extern u8 D_01B052B8;
 extern char D_01B07068[];
@@ -54,8 +54,10 @@ extern void func_01B06A10(void *);
 extern void *func_01B06BA8(void *, void *, void *, float);
 extern void func_01B06C80(void *, int, float, float);
 extern void func_01B06D28(void *, void *, int);
-extern void func_00107428(int, int, int, void *);
-extern int func_0013B150(int);
+struct Chr;
+struct Vec4;
+extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
+extern struct Chr *func_0013B150(int id);
 extern void func_002678E0(void *, void *);
 extern void func_00267A68(void *, void *, void *, int);
 extern void func_002B4980(void *);
@@ -78,7 +80,7 @@ void func_01B05A88(void)
 {
     float pos[4];
 
-    func_00107428(D_01B051A0, 0, 0, pos);
+    func_00107428(D_01B051A0, 0, 0, (struct Vec4 *)pos);
     func_01B05400(&D_01B05130, D_01B005F0, pos);
     func_01B05400(&D_01B05130, D_01B005F0, pos);
     func_01B05400(&D_01B05130, D_01B005F0, pos);

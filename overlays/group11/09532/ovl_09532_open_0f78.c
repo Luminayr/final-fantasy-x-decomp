@@ -18,7 +18,7 @@ typedef struct {
 extern u8 D_01B00040;
 extern u8 D_01B00428;
 extern void *D_01B004EC;
-extern int D_01B004F0[];
+extern struct Chr *D_01B004F0[];
 extern void *D_01B00508;
 extern void *D_01B0050C;
 extern void *D_01B00510;
@@ -36,7 +36,8 @@ extern u8 D_01B1BE80;
 extern int func_01B01380(char *, ...);
 extern void func_01B013B0(char *, ...);
 extern void func_01B01CA0(void *, void *, int);
-extern int func_0013B150(int);
+struct Chr;
+extern struct Chr *func_0013B150(int id);
 extern void func_002678E0(void *, void *);
 extern void func_00267A68(void *, void *, void *, int);
 extern void func_002B4980(void *);

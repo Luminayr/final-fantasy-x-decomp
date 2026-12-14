@@ -43,7 +43,9 @@ extern int D_006A3BCC;
 
 void func_001AACA0(void *m);
 void func_001A9EE0(void *m);
-void func_00107428(void *a, int b, int c, void *d);
+struct Chr;
+struct Vec4;
+void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 int func_0014AA50(int a);
 void MsEffectTerminate(int id);
 
@@ -68,7 +70,7 @@ int func_01B00F40(void)
         D_01B005A0[i + 1][1] = D_01B005A0[i][1];
         D_01B005A0[i + 1][2] = D_01B005A0[i][2];
     }
-    func_00107428(D_01B00450, 0, 0, D_01B005A0);
+    func_00107428(D_01B00450, 0, 0, (struct Vec4 *)D_01B005A0);
     if (func_0014AA50(0) != 0) {
         func_01B01228(0x20, 0x1A);
         func_01B011E8(D_01B01588, D_01B00750.frame);

@@ -49,7 +49,8 @@ typedef struct {
 
 extern u8 g_vtbl_ad28[];
 extern u32 func_001B4E18(s32);
-extern void func_002A7308(void *, s32, s32, s32);
+struct Chr;
+extern void func_002A7308(void *buffer, struct Chr *chr, s32 mode, s32 work);
 
 void ovl_09194_01b0ad28(ArgAd28 *a0) {
     NodeAd28 *n = a0->obj;
@@ -120,7 +121,7 @@ void ovl_09194_01b0ad28(ArgAd28 *a0) {
     case 0x1088:
     case 0x1089:
     case 0x108C:
-        func_002A7308(n->f100, n->fF4->f58, 0, 0);
+        func_002A7308(n->f100, (struct Chr *)n->fF4->f58, 0, 0);
         break;
     default:
         n->f100 = 0;

@@ -116,7 +116,8 @@ extern u8 D_01B017B0[];
 extern u8 D_01B0FDF0[];
 extern void *D_01B0FE1C;
 
-extern s32 MsGetChrHandle(s32);
+struct Chr;
+extern struct Chr *MsGetChrHandle(int arg);
 extern void func_001CE050(s32, s32);
 extern s32 MsEffectCheckMotion(s32);
 extern void MsEffectEndMotion(s32, s32);
@@ -311,7 +312,7 @@ case_0:
             register void *d11e0 __asm__("$3");
             void **a0m;
             __asm__ volatile("" : "+r"(hv0));
-            r = MsGetChrHandle(*(s32 *)(hv0 + 0x05A8));
+            r = (int)MsGetChrHandle(*(s32 *)(hv0 + 0x05A8));
             msg0.w[2] = (void *)r;
             __asm__ volatile("" : : : "memory");
             d11e0 = D_01B011E0;

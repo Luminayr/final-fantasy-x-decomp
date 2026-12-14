@@ -25,7 +25,7 @@ extern u8 g_sym_08e8[];
 extern u8 g_sym_06c0[];
 extern void *g_ptr_0500;
 
-extern void func_001CE050(void *a0, s32 a1);
+extern int func_001CE050(int id, int b);
 extern s32 func_001CE1A8(void *a0);
 extern void func_001CE2F0(void *a0, s32 a1);
 extern void func_01B0B7B0(void *m);
@@ -48,21 +48,21 @@ void ovl_09556_01b03e58(Arg3E58 *arg)
     (void)pad0;
     switch (o->state) {
     case 0:
-        func_001CE050(sub->p54, 0xB8);
+        func_001CE050((int)sub->p54, 0xB8);
         st = o->state;
         __asm__ volatile("" : "+r"(st));
         tmr = o->timer;
         goto inc_state;
     case 1:
         if (func_001CE1A8(sub->p54) != 0) {
-            func_001CE050(sub->p54, 0xB9);
+            func_001CE050((int)sub->p54, 0xB9);
             st = o->state;
             tmr = o->timer;
             goto inc_state;
         }
         goto done_load;
     case 10000:
-        func_001CE050(sub->p54, 0xBA);
+        func_001CE050((int)sub->p54, 0xBA);
         st = o->state;
         __asm__ volatile("" : "+r"(st));
         *(volatile s32 *)&o->timer = 0x40;

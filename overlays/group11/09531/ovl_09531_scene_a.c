@@ -40,14 +40,15 @@ extern TtHeap D_01B00470;
 extern char D_01B01500[];
 extern void *D_006A3924;
 
-void _pppStartPart(void *part, int a, int b, int c);
+struct PppMngFull;
+void _pppStartPart(struct PppMngFull *mng, s32 a1, u32 *pdt, s32 a3);
 int func_01B01190(char *fmt, ...);
 
 void func_01B00890(TtPart *p)
 {
     func_01B01190(D_01B01500, D_01B00458);
     D_006A3924 = &D_01B00470;
-    _pppStartPart(p, 0x1000, D_01B00468->w10[1], 1);
+    _pppStartPart((struct PppMngFull *)p, 0x1000, (u32 *)D_01B00468->w10[1], 1);
     p->f40 = -182.49248f;
     p->f44 = -15.108843f;
     p->f48 = -265.34714f;

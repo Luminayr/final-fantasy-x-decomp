@@ -17,7 +17,7 @@ extern char D_01B049F8[];
 
 extern void func_01B027D8(char *, ...);
 extern void *func_002B49A0(void *, int, int);
-extern void func_002EF0D0(void *, int, int);
+extern void *func_002EF0D0(void *dst, int value, int count);
 extern void func_01B02D80(void *, void *, int);
 extern void func_01B03068(void *, int, float, float);
 

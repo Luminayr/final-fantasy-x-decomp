@@ -10,7 +10,9 @@ extern void func_01B01850(void *, void *, float *, float *);
 extern int func_01B02B00(float *);
 extern void func_01B031C8(void *);
 extern int func_01B03360(void *, void *, int, float);
-extern void func_00107428(int, int, int, float *);
+struct Chr;
+struct Vec4;
+extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 extern int func_0014AA50(int);
 extern void func_002DD998(float *, float *, float);
 
@@ -19,7 +21,7 @@ int func_01B01B08(void *pool)
     float pos[4];
     float dir[4];
 
-    func_00107428(D_01B00DA4, 0, 0, pos);
+    func_00107428((struct Chr *)D_01B00DA4, 0, 0, (struct Vec4 *)pos);
     dir[0] = D_01B00DC0[0][0] - D_01B00DC0[1][0];
     dir[1] = D_01B00DC0[0][1] - D_01B00DC0[1][1];
     dir[2] = D_01B00DC0[0][2] - D_01B00DC0[1][2];

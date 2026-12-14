@@ -178,11 +178,12 @@ int func_002B7E18(void *res);
 void func_002B7EA0(void *res, void *a1, void *a2, void *a3);
 void *func_002B3888(int size);          /* scratch alloc */
 void func_002B39C0(int size);           /* scratch free */
-void func_002B0178(P3Req *req, void *w, void *a2, void *a3, int a4);
+void *func_002B0178(void *arg0, void *arg1, void *arg2, void *arg3, s32 arg4);
 void func_002B0400(P3Req *req, void *w, void *a2, void *a3, void *a4);
 void func_002B56D8(void *dst, void *a, void *b);   /* matrix multiply */
 void op_m_copy(void *dst, void *src);
-int op1_md_draw(void *md, P3Req *req);
+struct OpMdDrawReq;
+int op1_md_draw(int a, struct OpMdDrawReq *req);
 
 ScriptSub *opus_no_get(void *obj300, ScriptSub *sub, int id);
 void *opus_local_get(P3Thread *th, ScriptSub *sub);

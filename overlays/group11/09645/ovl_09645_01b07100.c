@@ -70,8 +70,9 @@ extern u8 D_01B150A0[];
 extern void *D_01B150CC;
 
 extern void func_00105050(s32, s32);
-extern s32 func_00102B98(s32);
-extern void func_001108B8(s32, s32);
+struct Chr;
+extern struct Chr *func_00102B98(s32 id);
+extern s8 func_001108B8(struct Chr *chr, int v);
 extern void func_00110378(s32);
 extern void func_00110648(s32, s32);
 extern void func_00110718(s32, s32);
@@ -113,8 +114,8 @@ again:
 
     case 0x36:
         func_00105050(0x300F, 1);
-        D_01B00BAC = func_00102B98(0x300F);
-        func_001108B8(D_01B00BAC, 0);
+        D_01B00BAC = (int)func_00102B98(0x300F);
+        func_001108B8((struct Chr *)D_01B00BAC, 0);
         func_00110378(D_01B00BAC);
         func_00110648(D_01B00BAC, 0);
         func_00110718(D_01B00BAC, 1);

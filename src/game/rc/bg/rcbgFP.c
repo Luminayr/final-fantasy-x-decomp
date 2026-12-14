@@ -535,7 +535,7 @@ void rcbgFPm173ProcKieru(V2Obj7C *o)
     if (o->time >= t0) {
         if (o->time == t0) {
             func_00107428(o->chr, 0, 0, v0);
-            Ch_OptposGet((int)o->chr, 6, (int)v1);
+            Ch_OptposGet((Chr *)o->chr, 6, v1);
             pppFpSetStickChr(0x61, o->chr, 0);
             pppFpIDon(0x61);
         }

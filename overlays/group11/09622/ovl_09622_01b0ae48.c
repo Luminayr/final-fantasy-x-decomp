@@ -27,7 +27,7 @@ extern u8 D_01B00998[];
 extern u8 D_01B18A40[];
 extern void *D_01B18A6C;
 
-extern s32 func_001CE050(void *, s32);
+extern int func_001CE050(int id, int b);
 extern s32 func_001CE1A8(void *);
 extern void func_001CE2F0(void *, s32);
 extern void func_01B0EBD8(void *);
@@ -46,7 +46,7 @@ loop:
     switch (*(u32 *)(s4 + 0x18)) {
     case 0: {
         u8 *chr = *(u8 **)(s4 + 0x24);
-        func_001CE050(*(void **)(chr + 0x54), 178);
+        func_001CE050((int)(*(void **)(chr + 0x54)), 178);
         *(s32 *)(s4 + 0x18) += 1;
         break;
     }
@@ -57,7 +57,7 @@ loop:
             u8 *s1 = s4 + 0x60;
             u8 *s3 = s4 + 0xD0;
             chr = *(u8 **)(s4 + 0x24);
-            func_001CE050(*(void **)(chr + 0x54), 179);
+            func_001CE050((int)(*(void **)(chr + 0x54)), 179);
 
             a00[0] = s2;
             a00[1] = D_01B00978;
@@ -159,7 +159,7 @@ loop:
         break;
     case 20: {
         u8 *chr = *(u8 **)(s4 + 0x24);
-        func_001CE050(*(void **)(chr + 0x54), 180);
+        func_001CE050((int)(*(void **)(chr + 0x54)), 180);
         *(s32 *)(s4 + 0x20) = 0;
         *(s32 *)(s4 + 0x18) += 1;
         break;

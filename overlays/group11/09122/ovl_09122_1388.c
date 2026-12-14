@@ -15,7 +15,7 @@ typedef struct {
 } Ovl9122Msg1388;
 
 extern void *D_01B00558;
-extern void func_001C5E90(void *, int, int);
+extern int func_001C5E90(int a, int v, int z);
 extern void func_01B09DA8(void *);
 
 static __inline__ void call_9da8(void *a0)
@@ -36,7 +36,7 @@ void func_01B01388(Ovl9122Msg1388 *msg)
     if (eff->h2D4 == 0 && t >= 0.12f) {
         /* DEBT(FAKE): pin msg->p00 to v1 to match ee-gcc register choice */
         register void *p0 __asm__("$3");
-        func_001C5E90(D_01B00558, -5, 0);
+        func_001C5E90((int)D_01B00558, -5, 0);
         p0 = msg->p00;
         call_9da8(p0);
     }

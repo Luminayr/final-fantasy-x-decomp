@@ -88,7 +88,7 @@ extern u32 D_006F2E60[];
 
 void *func_002B3888(s32 size);
 u32 func_002DA610(s32 a0, s32 a1);
-void func_002DBA28(u32 a0, u32 a1);
+void func_002DBA28(void *address, int memory);
 void func_002B56D8(void *dst, void *a, void *b);
 void func_002B21E8(void);
 void func_002B39C0(s32 size);
@@ -152,7 +152,7 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
     {
         u32 a1_hi = 0x80000000;
         u32 a0_arg = D_003F395C;
-        func_002DBA28(a0_arg, (u32)buf | a1_hi);
+        func_002DBA28((void *)a0_arg, (u32)buf | a1_hi);
     }
     func_002DA610(0, 0);
 

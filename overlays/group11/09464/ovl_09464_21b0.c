@@ -29,7 +29,7 @@ extern u8 D_01B00818[];
 extern u8 D_01B00880[];
 extern u8 D_01B00CA0[];
 extern void func_01B03B70(void *);
-extern void func_0014D3F0(int, int, void *);
+extern void func_0014D3F0(int a, int b, int c);
 extern void *D_01B00410_d;
 extern u8 D_01B00A80[];
 extern u8 D_01B00B20[];
@@ -194,7 +194,7 @@ void func_01B021B0(u8 *s1)
         __asm__ volatile("" : "+r"(ha1), "+r"(a2v));
         a0p = *(void **)(ha1 + 0x0410);
         a1v = 5;
-        func_0014D3F0(7, 0, func_002B49A0(a0p, a1v, a2v));
+        func_0014D3F0(7, 0, (int)func_002B49A0(a0p, a1v, a2v));
     }
 
     {

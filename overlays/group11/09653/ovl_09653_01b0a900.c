@@ -34,7 +34,8 @@ extern void func_01B10F60(void *);
 extern float MsGetChrWidth(int);
 extern void func_01B16360(void *);
 extern void func_01B19338(void *);
-extern int op_oef2_a_get(void *, int, int);
+struct Oef2Hdr;
+extern void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
 extern void func_0014D3F0(int, int, int);
 extern void func_01B18AC8(void *);
 extern void func_01B18A90(void *);
@@ -231,7 +232,7 @@ case_21:
                     register void *v848;
                     __asm__("" : : : "$2", "$3", "$5", "$7", "$8");
                     v848 = D_01B00848;
-                    func_0014D3F0(7, 2, op_oef2_a_get(v848, 5, 0));
+                    func_0014D3F0(7, 2, (int)op_oef2_a_get(v848, 5, 0));
                 }
 
                 {

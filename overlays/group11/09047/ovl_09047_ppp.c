@@ -6,7 +6,8 @@
 
 extern struct HeapMgr *D_006A3924;
 
-void _pppStartPart(void *part, int a, int res, int b);
+struct PppMngFull;
+void _pppStartPart(struct PppMngFull *mng, s32 a1, u32 *pdt, s32 a3);
 void _pppAllFreePObject(void *part);
 void func_01B0B230(P6Obj150 *a);
 void func_01B0B258(P6PartArg *a);
@@ -23,7 +24,7 @@ void func_01B0ACD8(register P6PartArg *a)
     obj->flags = 0;
     obj->wait = 0;
     D_006A3924 = obj->heap;
-    _pppStartPart(obj->part, 4096, a->res->parts[a->idx], 1);
+    _pppStartPart((struct PppMngFull *)obj->part, 4096, (u32 *)a->res->parts[a->idx], 1);
     pos = &a->res->pos[a->idx];
     func_002DD0B0(&a->obj->pos, pos);
     obj->wF4 = 0;

@@ -62,7 +62,7 @@ extern u8 D_01B0E0A0[];
 extern u8 D_01B89D80[];
 
 extern void *op_oef2_a_get(void *, int, int);
-extern void MsEffectTerminate(void *);
+extern void MsEffectTerminate(int arg);
 extern void func_002DD128(void *);
 extern void func_002DD318(void *, void *, float);
 
@@ -147,7 +147,7 @@ void ovl_09640_0fa0(void)
     Work09640 *s0 = D_01B08940;
 
     if (func_01B041C8(&D_01B087F8, D_01B0883C) == 1 && s0->w74C == 1) {
-        MsEffectTerminate(D_01B087F0);
+        MsEffectTerminate((int)D_01B087F0);
     }
 }
 

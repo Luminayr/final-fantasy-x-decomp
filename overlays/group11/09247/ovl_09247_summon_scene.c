@@ -93,7 +93,8 @@ extern s8 MsEffectGetTargetFlag(u8 id);
 extern int func_001C5E90(int id, int v, int z);
 extern int func_001ACEA0(void);
 extern int MsGetSaveChrSummon(int a);
-extern void func_002D02E8(int a, int b, int c, int d);
+struct Oef2Hdr;
+extern int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);
 
 typedef union {
     void *p;
@@ -457,7 +458,7 @@ void func_01B02F90(Update *update)
         play_sound(v_, 0);
         start_sound(sound, D_01B00C38, transform, D_01B00980, D_01B00848, 3);
         play_sound(sound, 0);
-        func_002D02E8((int)D_01B00848, 17, 18, 2);
+        func_002D02E8((struct Oef2Hdr *)(int)D_01B00848, 17, 18, 2);
         call_func_01B04680(flash, D_01B00C58);
         flash->current.r = flash->current.g = flash->current.b = 0;
         flash->current.a = 128;

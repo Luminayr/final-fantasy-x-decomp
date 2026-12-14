@@ -103,7 +103,7 @@ float MsGetChrGround(int);
 void func_002DD0B0(float *, float *);
 int MsGetSummonerNum(int);
 u8 *MsGetBattleList(int, int *);
-void MsGetDamageInfo(int, int, int, int, int);
+int MsGetDamageInfo(int a, int b, int *outA, int *outB, int *outC);
 void *op_oef2_a_get(void *, int, int);
 int func_002B2E10(void *, int, int, int);
 

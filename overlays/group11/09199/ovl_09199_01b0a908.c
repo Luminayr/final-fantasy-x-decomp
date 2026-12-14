@@ -40,7 +40,8 @@ extern void func_01B16D98(void *);
 extern void func_01B19D70(void *);
 extern void func_01B19500(void *);
 extern void func_01B194C8(void *);
-extern int op_oef2_a_get(void *, int, int);
+struct Oef2Hdr;
+extern void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
 extern void func_0014D3F0(int, int, int);
 extern void func_01B1ADC8(void *);
 
@@ -234,7 +235,7 @@ case_21:
                 u.m0[1] = 0;
                 func_01B194C8(u.m0);
 
-                func_0014D3F0(7, 2, op_oef2_a_get(D_01B00848, 5, 0));
+                func_0014D3F0(7, 2, (int)op_oef2_a_get(D_01B00848, 5, 0));
 
                 fp->f34 &= ~(one << i);
             }

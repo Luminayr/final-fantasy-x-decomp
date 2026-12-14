@@ -37,7 +37,7 @@ void func_01B00578(OefPartObj *o, int id,
     float sx, float sy, float sz)
 {
     D_006A3924 = &D_01B00BD0;
-    _pppStartPart(o, 0x1000, D_01D00C50.pdt[id], 1);
+    _pppStartPart((struct PppMngFull *)o, 0x1000, (u32 *)D_01D00C50.pdt[id], 1);
     o->rotation[0] = (int)rx;
     o->rotation[1] = (int)ry;
     o->position[0] = x;

@@ -45,7 +45,8 @@ typedef struct Arg4178 {
 } Arg4178;
 
 extern u8 D_01B020E0[];
-extern void func_001072F8(int, int, void *);
+struct Chr;
+extern void func_001072F8(struct Chr *chr, int i, void *dst);
 extern void func_002DD068(void *, void *, float);
 extern void func_002DD0B0(void *, void *);
 
@@ -106,7 +107,7 @@ void func_01B04178(Arg4178 *a0)
             n->f148 = fC;
             n->f144 = f10;
             n->f1F8 = z;
-            func_001072F8(x, y, a2);
+            func_001072F8((struct Chr *)x, y, a2);
             func_002DD068(s0, s0, load_1e6());
             func_002DD068(n->sub160, n->sub160, load_1e6());
             func_002DD068(n->sub170, n->sub170, load_1e6());

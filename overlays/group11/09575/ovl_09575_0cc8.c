@@ -22,8 +22,10 @@ extern float D_01B008C0[];
 extern void *D_006A3924;
 
 extern void _pppStartPart(TtPart *, int, u32 *, int);
-extern void Ch_OptposGet(int, int, float *);
-extern void op_oef2_se_3d_on(void *, float *, int);
+struct Chr;
+extern void Ch_OptposGet(struct Chr *chr, int index, void *dst);
+struct PtrHolder8;
+extern int op_oef2_se_3d_on(struct PtrHolder8 *ent, int a, int b);
 
 static __inline__ void start_part(u8 *env, TtPart *p, void **envslot)
 {
@@ -35,7 +37,7 @@ static __inline__ void start_part(u8 *env, TtPart *p, void **envslot)
 int func_01B00CC8(TtPart *p)
 {
     start_part(D_01B00768, p, &D_006A3924);
-    Ch_OptposGet(D_01B008B0, 0x10, p->pos);
+    Ch_OptposGet((struct Chr *)D_01B008B0, 0x10, p->pos);
     {
         /* DEBT(CODEGEN): keep the character handle in a0 during the transform writes. */
         register int actor __asm__("$4");
@@ -49,10 +51,10 @@ int func_01B00CC8(TtPart *p)
         p->rot[1] = 0;
         p->rot[2] = 0;
         p->scale[2] = s;
-        Ch_OptposGet(actor, 0x10, D_01B008C0);
+        Ch_OptposGet((struct Chr *)actor, 0x10, D_01B008C0);
     }
     if (D_01B008BC != 0) {
-        op_oef2_se_3d_on(D_01B0075C, D_01B008C0, 0x100);
+        op_oef2_se_3d_on(D_01B0075C, (int)D_01B008C0, 0x100);
     }
     return 1;
 }

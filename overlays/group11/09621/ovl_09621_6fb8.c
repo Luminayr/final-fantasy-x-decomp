@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern void func_002DD0B0(void *, void *);
-extern void func_001CE050(void *, s32);
+extern int func_001CE050(int id, int b);
 extern s32 func_001CE1A8(void *);
 extern void func_01B0D610(void *);
 extern void func_002DCE08(void *, void *, void *);
@@ -36,7 +36,7 @@ retry:
             /* fallthrough */
         case 1:
             if (*(s32 *)(s + 0x2C) <= 0) {
-                func_001CE050(*(void **)(*(u8 **)(s + 0x48) + 0x54), 0xE2);
+                func_001CE050((int)(*(void **)(*(u8 **)(s + 0x48) + 0x54)), 0xE2);
                 {
                     register u32 st __asm__("$3") = *(u32 *)(s + 0x28);
                     *(u32 *)(s + 0x28) = st + 1;
@@ -50,13 +50,13 @@ retry:
             }
             break;
         case 30:
-            func_001CE050(*(void **)(*(u8 **)(s + 0x48) + 0x54), 0xE3);
+            func_001CE050((int)(*(void **)(*(u8 **)(s + 0x48) + 0x54)), 0xE3);
             *(s32 *)(s + 0x2C) = 130;
             (*(u32 *)(s + 0x28))++;
             break;
         case 31:
             if (*(s32 *)(s + 0x2C) <= 0) {
-                func_001CE050(*(void **)(*(u8 **)(s + 0x48) + 0x54), 0xE4);
+                func_001CE050((int)(*(void **)(*(u8 **)(s + 0x48) + 0x54)), 0xE4);
                 {
                     register u32 st __asm__("$3") = *(u32 *)(s + 0x28);
                     *(u32 *)(s + 0x28) = st + 1;
@@ -83,7 +83,7 @@ retry:
                 arg.a = *(void **)(s + 0x48);
                 arg.b = 0;
                 func_01B0D610(&arg);
-                func_001CE050(*(void **)(*(u8 **)(s + 0x48) + 0x54), 0xE5);
+                func_001CE050((int)(*(void **)(*(u8 **)(s + 0x48) + 0x54)), 0xE5);
                 {
                     s32 a = -0xE00;
                     register s32 b __asm__("$2") = 0x10000;
@@ -142,7 +142,7 @@ retry:
             break;
         case 10001:
             if (*(s32 *)(s + 0x2C) <= 0) {
-                func_001CE050(*(void **)(*(u8 **)(s + 0x48) + 0x54), 0xE6);
+                func_001CE050((int)(*(void **)(*(u8 **)(s + 0x48) + 0x54)), 0xE6);
                 {
                     register u32 st __asm__("$3") = *(u32 *)(s + 0x28);
                     *(u32 *)(s + 0x28) = st + 1;

@@ -72,9 +72,11 @@ void *func_002A48D8(void *a0, void *a1);
 void func_002B56D8(void *dst, void *a, void *b);
 void func_002A6EB8(void *dst, u32 a1, float f0, void *a2, void *a3, s32 a4);
 s32 func_01B05F98(void *mesh, F3aWork *work, F3aSub *sub, void *object, F3aMat *matrix);
-u8 *func_002A0820(void *a0, void *a1, void *a2, s32 a3);
+struct T6_Blk;
+struct T6_BlkPool;
+struct T6_Blk *func_002A0820(struct T6_BlkPool *p, int arg, int w, int key);
 F3aList *func_002B49A0(void *a0, s32 a1, s32 a2);
-u8 *func_002A7318(void *a0, u32 a1);
+s32 func_002A7318(char *a, s32 i);
 void func_002B5880(void *dst, void *a, void *b);
 void func_002B5978(void *dst, void *src, float f0);
 
@@ -142,7 +144,7 @@ u8 *func_01B05C48(F3aCtx *ctx, u8 *cmd)
             return cmd + 6;
         }
         if (sub->selectedVertex != 0) {
-            obj = func_002A0820(p300, sub, cmd + *(s16 *)(cmd + 2), 1);
+            obj = (void *)func_002A0820((struct T6_BlkPool *)p300, (int)sub, (int)(cmd + *(s16 *)(cmd + 2)), 1);
             if (obj != 0) {
                 u32 idx;
                 u8 *data;
@@ -152,7 +154,7 @@ u8 *func_01B05C48(F3aCtx *ctx, u8 *cmd)
                 idx = sub->selectedEntry;
                 ent = list->ents;
                 ent += idx;
-                data = func_002A7318(list, idx);
+                data = (void *)func_002A7318((char *)list, idx);
                 vert = data + *(u32 *)(data + 8) + (sub->selectedVertex << 4);
 
                 func_002A6EB8(ctx, sub->b18, 256.0f, sub->m30, sub->m90, ctx->b21E);

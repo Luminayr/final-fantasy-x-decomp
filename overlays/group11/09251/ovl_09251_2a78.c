@@ -140,7 +140,8 @@ extern void *volatile D_01B1065C_b;
 extern void *volatile D_01B1065C_c;
 extern void *volatile D_01B1065C_d;
 
-extern s32 MsGetChrHandle(s32 a0);
+struct Chr;
+extern struct Chr *MsGetChrHandle(int arg);
 extern void func_001C5E90(s32 a0, s32 a1, s32 a2);
 extern s32 func_001CE050(s32 a0, s32 a1);
 extern s32 MsEffectCheckMotion(s32 a0);
@@ -324,7 +325,7 @@ retry:
             s32 arg = D_01B00580_b;
             s32 one = 1;
             s2->b14C = one;
-            s2->w150 = MsGetChrHandle(arg);
+            s2->w150 = (int)MsGetChrHandle(arg);
         }
         s2->w154 = 0x16;
 
@@ -373,7 +374,7 @@ retry:
             p1 = (Sub19B0 *)(hv1_1 + 0x1B10);
             __asm__ volatile("" : "+r"(arg1), "+r"(p1), "+r"(one));
             p1->b14C = one;
-            h = MsGetChrHandle(arg1);
+            h = (int)MsGetChrHandle(arg1);
             {
                 u32 hv1 = 0x01B00000;
                 register u32 ha1 __asm__("$5") = 0x01B00000;

@@ -18,7 +18,7 @@ typedef struct {
 typedef struct { int pad[5]; OvlObj *arg; } OvlTask;
 
 extern void fn_ovl_3740(void);
-extern void func_002B2F30(OvlObj *, unsigned int, int, int);
+extern void *func_002B2F30(u8 *p, unsigned int col, u8 a2, u8 a3);
 
 void ovl_09518_4548(OvlTask *t)
 {
@@ -43,5 +43,5 @@ void ovl_09518_4548(OvlTask *t)
     c[2] = (obj->c0.b * obj->cur + obj->c1.b * (obj->total - obj->cur)) / obj->total;
     c[3] = (obj->c0.a * obj->cur + obj->c1.a * (obj->total - obj->cur)) / obj->total;
     /* DEBT(CAST): type-pun 4-byte RGBA array on stack as u32 arg for func_002B2F30. */
-    func_002B2F30(obj, *(unsigned int *)c, obj->b98, obj->b99);
+    func_002B2F30((u8 *)obj, *(unsigned int *)c, obj->b98, obj->b99);
 }

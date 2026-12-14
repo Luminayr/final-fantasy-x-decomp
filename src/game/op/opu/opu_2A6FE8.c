@@ -63,10 +63,9 @@ void func_002A7420(int id, int val);
 void opus_mdc_make_mimic(MdcHdr *hdr, int mode, int work);
 u8 *op_md_vn_index(u8 *pkt, u8 *end, int work);
 
-void func_002A7140(s32 a, s32 b, s32 mode, s32 flag, s32 check_mimic, s32 work)
+void func_002A7140(void *buffer, Chr *chr, s32 mode, s32 flag, s32 check_mimic, s32 work)
 {
-    MdcHdr *hdr = (MdcHdr *)a; /* DEBT(CAST): s32 ptr arg */
-    Chr *chr = (Chr *)b; /* DEBT(CAST): s32 ptr arg */
+    MdcHdr *hdr = buffer;
     MdcModelEntry *e;
     u8 *dst;
     int nb;
@@ -112,12 +111,12 @@ void func_002A7140(s32 a, s32 b, s32 mode, s32 flag, s32 check_mimic, s32 work)
     }
 }
 
-void func_002A72F8(s32 a, s32 b, s32 c, s32 d) {
-    func_002A7140(a, b, c, 0, 1, d);
+void func_002A72F8(void *buffer, Chr *chr, s32 mode, s32 work) {
+    func_002A7140(buffer, chr, mode, 0, 1, work);
 }
 
-void func_002A7308(s32 a, s32 b, s32 c, s32 d) {
-    func_002A7140(a, b, c, 1, 1, d);
+void func_002A7308(void *buffer, Chr *chr, s32 mode, s32 work) {
+    func_002A7140(buffer, chr, mode, 1, 1, work);
 }
 
 s32 func_002A7318(char *a, s32 i) {
@@ -3300,7 +3299,7 @@ s16 *opu_mimic(OpuMimicThread *th, s16 *p)
             buf = 0x01E80000;
         }
         m->mdcBuf = buf;
-        func_002A7140(buf, (s32)chr, 2, 0, 0, th->vnWork);
+        func_002A7140((void *)buf, chr, 2, 0, 0, th->vnWork);
         _opu_op_mdc_mem_transfer_cue_free(chr);
         nb = Ch_GetNbModel(chr);
         for (i = 0; i < nb; i++) {

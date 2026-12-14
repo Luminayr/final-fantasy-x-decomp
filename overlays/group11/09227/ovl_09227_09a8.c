@@ -30,7 +30,8 @@ extern void func_002DD068(float *, float *, float);
 extern void func_01B00938(float *, float);
 extern void func_002DCFF8(float *, float *, float *, float);
 extern void MsSetChrVisible(int, int);
-extern int func_001108B8(int, int);
+struct Chr;
+extern s8 func_001108B8(struct Chr *chr, int v);
 extern void Ch_SetOrgMatrix(int, float (*)[4]);
 
 int ovl_09227_09a8(void)
@@ -119,7 +120,7 @@ int ovl_09227_09a8(void)
     if (vec50[1] > D_01D01440[1]) {
         vec50[1] = D_01D01440[1];
     } else if (D_01D0141C == -1) {
-        D_01D0141C = func_001108B8(D_01D01410, 0);
+        D_01D0141C = func_001108B8((struct Chr *)D_01D01410, 0);
     }
 
     D_01D01490[3][0] = vec50[0] + vec40[0];

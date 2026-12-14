@@ -82,7 +82,8 @@ extern u8 D_01B08D60[];
 extern Ovl09493Work *D_01B08E28;
 extern u8 D_01B0F3A0[];
 
-extern void func_00297CE8(s32);
+struct Chr;
+extern void func_00297CE8(struct Chr *key);
 extern float func_002B3DB0(float);
 extern void func_002DCE08(float *, float *, float *);
 extern void func_002DD0C0(float *, float *);
@@ -228,6 +229,6 @@ void func_01B01F20(void) {
     func_01B04E80(p);
     func_01B08B18(&work->unk1210, 30, 50, 0.5f, 1.0f);
     work->unk1210 = 0.6f;
-    func_00297CE8(work->unk5728);
+    func_00297CE8((struct Chr *)work->unk5728);
     work->unk5728 = -1;
 }

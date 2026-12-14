@@ -17,7 +17,7 @@ extern void func_01B00C68(void);
 extern void func_0011ABA8(s32);
 extern void func_002DA610(s32, s32);
 extern void *func_002DB6D8(s32);
-extern void func_002DBA28(void *, void *);
+extern void func_002DBA28(void *address, int memory);
 
 void func_01B00F28(void) {
     void *ch;
@@ -53,7 +53,7 @@ void func_01B00F28(void) {
     p->d[1] = 0x42ULL;
     p++;
 
-    func_002DBA28(ch, (void *)0xF0000000);
+    func_002DBA28(ch, 0xF0000000);
     func_002DA610(0, 0);
 
     {
@@ -95,7 +95,7 @@ void func_01B00F28(void) {
         p++;
     }
 
-    func_002DBA28(ch, (void *)0xF0000000);
+    func_002DBA28(ch, 0xF0000000);
     func_002DA610(0, 0);
 
     {
@@ -214,7 +214,7 @@ void func_01B00F28(void) {
         p++;
     }
 
-    func_002DBA28(ch, (void *)0xF0000000);
+    func_002DBA28(ch, 0xF0000000);
     func_002DA610(0, 0);
 
     p = (Qword *)0x70000000;
@@ -231,6 +231,6 @@ void func_01B00F28(void) {
     p->d[1] = 0x47ULL;
     p++;
 
-    func_002DBA28(ch, (void *)0xF0000000);
+    func_002DBA28(ch, 0xF0000000);
     func_002DA610(0, 0);
 }

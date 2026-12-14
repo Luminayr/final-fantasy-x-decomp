@@ -54,7 +54,7 @@ extern u8 D_01B00E50[];
 extern u8 D_01B0F778[];
 extern void *D_01B0F7A4;
 
-extern void func_0014D3F0(s32, s32, void *);
+extern void func_0014D3F0(int a, int b, int c);
 extern void func_001C5E90(s32, s32, s32);
 extern void *func_002B49A0(s32, s32, s32);
 extern void func_01B06E18(void *);
@@ -150,7 +150,7 @@ void ovl_09464_1f00(Arg8 *ctx)
                 func_01B0D3C0(p);
             }
 
-            func_0014D3F0(7, 1, func_002B49A0(D_01B00410, 5, 0));
+            func_0014D3F0(7, 1, (int)func_002B49A0(D_01B00410, 5, 0));
 
             {
                 register s32 d410 __asm__("$6") = D_01B00410;

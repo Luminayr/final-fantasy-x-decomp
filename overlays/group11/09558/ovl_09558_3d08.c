@@ -12,7 +12,7 @@ typedef struct {
     u8 *chr;
 } Work3D08;
 
-extern s32 func_001CE050(void *, s32);
+extern int func_001CE050(int id, int b);
 extern s32 func_001CE1A8(void *);
 extern void func_001CE2F0(void *, s32);
 extern void func_01B0FC98(void *);
@@ -25,17 +25,17 @@ void func_01B03D08(TaskArg3D08 *s2) {
 loop:
     switch (s0->state) {
     case 0:
-        func_001CE050(*(void **)(s1 + 0x54), 184);
+        func_001CE050((int)(*(void **)(s1 + 0x54)), 184);
         s0->state++;
         break;
     case 1:
         if (func_001CE1A8(*(void **)(s1 + 0x54)) != 0) {
-            func_001CE050(*(void **)(s1 + 0x54), 185);
+            func_001CE050((int)(*(void **)(s1 + 0x54)), 185);
             s0->state++;
         }
         break;
     case 10:
-        func_001CE050(*(void **)(s1 + 0x54), 186);
+        func_001CE050((int)(*(void **)(s1 + 0x54)), 186);
         s0->timer = 96;
         s0->state++;
         break;
@@ -46,7 +46,7 @@ loop:
         }
         break;
     case 20:
-        func_001CE050(*(void **)(s1 + 0x54), 187);
+        func_001CE050((int)(*(void **)(s1 + 0x54)), 187);
         s0->state++;
         break;
     case 21:

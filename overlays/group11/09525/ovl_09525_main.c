@@ -240,7 +240,7 @@ int func_01B036B8(void)
             }
             op_spline_xyz_table(D_01B05720, D_01B00590, 4);
             D_006A3924 = &D_01B06270;
-            _pppStartPart(&D_01B05CF0, 0x1000, D_01B06360.pdt[14], 1);
+            _pppStartPart((struct PppMngFull *)&D_01B05CF0, 0x1000, (u32 *)D_01B06360.pdt[14], 1);
             D_01B05CF0.enabled = 1;
             D_01B062E0 = 1;
             D_01B05CF0.scale[2] = 0.360000014f;
@@ -322,7 +322,7 @@ int func_01B036B8(void)
             D_01B062D8 = 1;
             op_spline_xyz_table(D_01B057A0, D_01B00620, 4);
             D_006A3924 = &D_01B06270;
-            _pppStartPart(&D_01B05870, 0x1000, D_01B06360.pdt[14], 1);
+            _pppStartPart((struct PppMngFull *)&D_01B05870, 0x1000, (u32 *)D_01B06360.pdt[14], 1);
             D_01B05870.enabled = 1;
             D_01B05870.scale[2] = 0.540000021f;
             D_01B05870.scale[1] = 0.540000021f;

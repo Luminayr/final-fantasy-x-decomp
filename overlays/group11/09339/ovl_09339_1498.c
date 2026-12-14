@@ -41,12 +41,13 @@ extern u8 g_0bf0[];
 extern u8 g_0c10[];
 extern u8 g_0c50[];
 extern u8 g_0d50[];
-extern int g_0e50;
+extern struct Chr *g_0e50;
 extern u8 g_0e58[];
 extern u8 g_7d60[];
 extern int g_7d8c;
 
-extern int MsGetChrHandle(int);
+struct Chr;
+extern struct Chr *MsGetChrHandle(int arg);
 extern int func_001CE050(int, int);
 extern void func_001D41D8(int, int, int, int, int, int, float, float, float, float, float);
 extern int func_001B7178(int, int, int, int, int, int);

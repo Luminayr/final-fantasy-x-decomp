@@ -7,7 +7,7 @@ extern float func_001A3620(int, float, float, float);
 extern void func_001A2348(W3Task *t);
 extern void func_01B00558(W3Task *t);
 
-extern u8 D_01B00518[];
+extern int D_01B00518[];
 extern u8 D_01B00520[];
 extern int D_01B01108;
 extern int D_01B0110C;
@@ -238,7 +238,7 @@ void func_01B00F10(RcefObj *o)
 
 int func_01B00FD0(int eff_id)
 {
-    func_0019FC00(&D_00313CB0, eff_id, D_01B01130, 0x01E80000, 0x00080000, 0x01D80000, 1, D_01B00518, D_01B00520);
+    func_0019FC00(&D_00313CB0, eff_id, D_01B01130, 0x01E80000, 0x00080000, (u8 *)0x01D80000, 1, D_01B00518, (struct HeapMgr *)D_01B00520);
     func_0019FF90(&D_00313CB0, func_01B00558);
     return 0;
 }

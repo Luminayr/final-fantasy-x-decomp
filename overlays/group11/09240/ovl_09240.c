@@ -3,7 +3,7 @@
  */
 #include "rcef_overlay.h"
 
-extern void *D_01B00590[];
+extern int D_01B00590[];
 extern u8 D_01B00598[0x38];
 extern u8 D_01B00970[];
 
@@ -78,7 +78,7 @@ void func_01B00798(W3Task *t)
 
 int func_01B00838(int eff_id)
 {
-    func_0019FC00(&D_00313CB0, eff_id, D_01B00970, 0x01E80000, 0x00080000, 0x01D80000, 1, D_01B00590, D_01B00598);
+    func_0019FC00(&D_00313CB0, eff_id, D_01B00970, 0x01E80000, 0x00080000, (u8 *)0x01D80000, 1, D_01B00590, (struct HeapMgr *)D_01B00598);
     func_0019FF90(&D_00313CB0, func_01B005D0);
     return 0;
 }

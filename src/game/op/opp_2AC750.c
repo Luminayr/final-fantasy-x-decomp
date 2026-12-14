@@ -1480,7 +1480,7 @@ void _amm_func_002B56D8(void *a, void *b, void *c) __asm__("func_002B56D8");
 void _amm_func_002B5978(void *dst, void *src, float s) __asm__("func_002B5978");
 void _amm_op_m_copy(void *a, void *b) __asm__("op_m_copy");
 u8 *_amm_func_002CD590(u8 *a, void *b) __asm__("func_002CD590");
-s32 _amm_func_00107428(void *chr, s32 bone, void *in, void *out) __asm__("func_00107428");
+void _amm_func_00107428(void *chr, s32 bone, void *in, void *out) __asm__("func_00107428");
 float _amm_func_00110AF0(void *chr) __asm__("func_00110AF0");
 void _amm_opus_chara_root_m_get(void *m, void *chr) __asm__("opus_chara_root_m_get");
 void _amm_opus_get_bone_matrix(void *m, void *chr, s32 bone) __asm__("opus_get_bone_matrix");

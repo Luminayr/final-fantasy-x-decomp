@@ -124,7 +124,7 @@ extern void func_001736F0(u32);
 extern float func_001ACED8(void);
 extern void func_001AAC18(float, float);
 extern void *func_002B49A0(void *, s32, s32);
-extern void func_0014D3F0(s32, s32, void *);
+extern void func_0014D3F0(int a, int b, int c);
 
 void ovl_09086_01b05ec8(Arg5EC8 *arg0) {
     union {
@@ -370,7 +370,7 @@ void ovl_09086_01b05ec8(Arg5EC8 *arg0) {
             msg.p[1] = 0;
             fn_01b14740(&msg);
 
-            func_0014D3F0(7, 2, func_002B49A0(g_sym_0734, 5, 0));
+            func_0014D3F0(7, 2, (int)func_002B49A0(g_sym_0734, 5, 0));
 
             msg30 = s5->f390;
             fn_01b08980(&msg30);

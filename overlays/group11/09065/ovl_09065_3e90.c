@@ -26,8 +26,8 @@ typedef struct {
 extern void *func_002B3888(int size);
 extern void func_002B39C0(int size);
 extern void *func_01B04048(const P2Wave *, const P2Ring *, const P2Texture *, P2Mesh *, const Vec4 *, const Vec4 *, const Vec4 *);
-extern void func_002B0178(Ovl3E90Ctx *ctx, void *buf, Ovl3E90Obj *a0, P2Wave *a1, int a4);
-extern void func_002B0400(Ovl3E90Ctx *ctx, void *buf, Ovl3E90Obj *a0, P2Wave *a1, int a4);
+extern void *func_002B0178(void *arg0, void *arg1, void *arg2, void *arg3, s32 arg4);
+extern void func_002B0400(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4);
 extern void func_002B5830(void *dst, void *src);
 extern void func_002B56D8(void *dst, void *a, void *b);
 extern void func_002B7B20(P2Mesh *mesh, Ovl3E90Ctx *ctx);
@@ -54,7 +54,7 @@ void func_01B03E90(Ovl3E90Obj *a0, P2Wave *wave, const P2Ring *ring, const P2Tex
         ctx->w1C = 0;
         ctx->w04 = w04;
     }
-    func_002B0400(ctx, buf, a0, wave, a4);
+    func_002B0400(ctx, buf, a0, wave, (void *)a4);
 
     {
         /* DEBT(FAKE): pin scissor constants to v1/a0/a1 and b4C temp to v0 */

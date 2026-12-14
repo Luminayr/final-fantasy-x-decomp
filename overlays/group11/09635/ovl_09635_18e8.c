@@ -3,7 +3,8 @@
  */
 #include "common.h"
 
-void Ch_OptposGet(void *chr, int optpos, float *dst);
+struct Chr;
+void Ch_OptposGet(struct Chr *chr, int index, void *dst);
 float Ch_GetJimen(void *chr);
 void Ch_GetPos(void *chr, float *x, float *y, float *z);
 

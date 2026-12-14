@@ -1278,8 +1278,9 @@ void *func_001E4A30(u32 i) {
     return 0;
 }
 
-int func_001E4A58(u8 id)
+int func_001E4A58(int arg)
 {
+    u8 id = arg;
     int r = 0;
 
     if (MsBtlChrNumCheck(id)) {

@@ -15,9 +15,10 @@ typedef struct SeqCtrl {
 } SeqCtrl;
 
 extern void Ch_SetSysMotion(int, int, int);
-extern int Ch_GetSeqFrame(int);
-extern int func_00111B50(int);
-extern void Ch_ResetMotion(int);
+struct Chr;
+extern int Ch_GetSeqFrame(struct Chr *chr);
+extern s32 func_00111B50(struct Chr *chr);
+extern void Ch_ResetMotion(struct Chr *chr);
 
 void func_01B03858(SeqCtrl *s0)
 {
@@ -30,7 +31,7 @@ void func_01B03858(SeqCtrl *s0)
 
     if (s0->seq_frame == 0) {
         Ch_SetSysMotion(s0->chr, 1, tbl[s0->idx].mot);
-        s0->seq_frame = Ch_GetSeqFrame(s0->chr);
+        s0->seq_frame = Ch_GetSeqFrame((struct Chr *)s0->chr);
         if (s0->seq_frame == -1) {
             while (tbl[s0->idx].mot != 0) {
                 s0->idx++;
@@ -41,9 +42,9 @@ void func_01B03858(SeqCtrl *s0)
     {
         SeqEntry *e = (SeqEntry *)((s0->idx << 4) + (u32)tbl);
         if (e->end_frame == 0) {
-            done = s0->seq_frame == (func_00111B50(s0->chr) >> 8) + 1;
+            done = s0->seq_frame == (func_00111B50((struct Chr *)s0->chr) >> 8) + 1;
         } else {
-            done = e->end_frame == (func_00111B50(s0->chr) >> 8) + 1;
+            done = e->end_frame == (func_00111B50((struct Chr *)s0->chr) >> 8) + 1;
         }
     }
 
@@ -52,9 +53,9 @@ void func_01B03858(SeqCtrl *s0)
         if (tbl[s0->idx].mot == 0) {
             return;
         }
-        Ch_ResetMotion(s0->chr);
+        Ch_ResetMotion((struct Chr *)s0->chr);
         Ch_SetSysMotion(s0->chr, 1, tbl[s0->idx].mot);
-        s0->seq_frame = Ch_GetSeqFrame(s0->chr);
+        s0->seq_frame = Ch_GetSeqFrame((struct Chr *)s0->chr);
     }
 
     if (tbl[s0->idx].cb != 0) {

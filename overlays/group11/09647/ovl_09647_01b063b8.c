@@ -26,7 +26,7 @@ extern u8 D_01B01000[];
 extern u8 D_01B012E0[];
 extern u8 D_01B01490[];
 
-extern void func_0014D3F0(s32, s32, void *);
+extern void func_0014D3F0(int a, int b, int c);
 extern void *func_002B49A0(void *, s32, s32);
 extern void func_01B054A0(void *, void *);
 extern void func_01B08028(void *);
@@ -53,7 +53,7 @@ void func_01B063B8(TaskArg63B8 *s2) {
     switch (*(u8 *)(s4 + 0x1C)) {
     case 0: {
         void *tex = func_002B49A0(D_01B00668, 5, 0);
-        func_0014D3F0(7, 1, tex);
+        func_0014D3F0(7, 1, (int)tex);
         *(float *)(s4 + 0x18) = 0.0f;
         *(u8 *)(s4 + 0x1C) = 1;
     }

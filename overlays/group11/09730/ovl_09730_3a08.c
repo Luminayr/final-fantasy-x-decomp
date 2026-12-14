@@ -17,7 +17,7 @@ extern int D_01B032C4;
 
 extern void func_00294968(void *, void *, int);
 extern void func_01B03820(void *);
-extern void func_001C5E90(void *, int, int);
+extern int func_001C5E90(int a, int v, int z);
 extern void func_01B038D0(void *);
 
 int func_01B03A08(Elem3A08 *a0)
@@ -41,7 +41,7 @@ int func_01B03A08(Elem3A08 *a0)
                     }
                     a = D_01B007A0;
                     __asm__("" : : "r"(a), "r"(z0));
-                    func_001C5E90(a, p->w00, z0);
+                    func_001C5E90((int)a, p->w00, z0);
                 }
             }
             if (p->w08 == 0) {

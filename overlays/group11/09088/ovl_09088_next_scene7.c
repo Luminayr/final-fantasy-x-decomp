@@ -37,13 +37,14 @@ void func_001737A8(void *);
 void func_00173720(void *);
 void func_00173740(void *);
 void *op_oef2_a_get(void *,int,int);
-void *func_002943B8(void *);
+struct PtrHolder8;
+int func_002943B8(struct PtrHolder8 *h);
 void *func_002D7980(void *);
 void func_01B013E8(int,int);
 
 void func_01B01AD8(void *res,int index)
 {
-    func_002D7980(func_002943B8(op_oef2_a_get(res,6,index)));
+    func_002D7980((void *)func_002943B8(op_oef2_a_get(res,6,index)));
 }
 
 void func_01B01B08(Clip *p,int a,int b)

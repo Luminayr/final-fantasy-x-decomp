@@ -92,7 +92,7 @@ float MsGetChrGround(int);
 void func_002DD0B0(void *, void *);
 int MsGetSummonerNum(int);
 u8 *MsGetBattleList(int, int *);
-void MsGetDamageInfo(int, int, int, int, int);
+int MsGetDamageInfo(int a, int b, int *outA, int *outB, int *outC);
 void *func_002B2E10(void *, int, int, int);
 void func_01B05010(ChrSlot *);
 int func_01B04FD8(ChrSlot *, int, int);

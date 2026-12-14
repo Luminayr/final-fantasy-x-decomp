@@ -24,7 +24,8 @@ extern int D_01B0D294;
 
 void *MsGetChrHandle(int);
 void func_001B6790(int, void *);
-void Ch_GetRootGlobalMatrix(void *, void *);
+struct Chr;
+void *Ch_GetRootGlobalMatrix(struct Chr *chr, void *src);
 void func_002DD0C0(void *, void *);
 float MsGetChrBtlDir(int);
 float MsGetChrWidth(int);

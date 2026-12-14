@@ -18,7 +18,7 @@ typedef struct {
     u8 *posNode;
 } Work29E8;
 
-extern s32 func_001CE050(void *, s32);
+extern int func_001CE050(int id, int b);
 extern s32 func_001CE1A8(void *);
 extern void func_001CE2F0(void *, s32);
 extern void func_002DD038(void *, void *, void *);
@@ -36,48 +36,48 @@ void func_01B029E8(TaskArg29E8 *s2) {
 
     switch (s0->state) {
     case 0:
-        func_001CE050(*(void **)(s1 + 0x54), 184);
+        func_001CE050((int)(*(void **)(s1 + 0x54)), 184);
         s0->state++;
         break;
     case 1:
         if (func_001CE1A8(*(void **)(s1 + 0x54)) != 0) {
-            func_001CE050(*(void **)(s1 + 0x54), 185);
+            func_001CE050((int)(*(void **)(s1 + 0x54)), 185);
             s0->state++;
         }
         break;
     case 2:
         break;
     case 10:
-        func_001CE050(*(void **)(s1 + 0x54), 186);
+        func_001CE050((int)(*(void **)(s1 + 0x54)), 186);
         s0->state++;
         break;
     case 11:
         if (func_001CE1A8(*(void **)(s1 + 0x54)) != 0) {
-            func_001CE050(*(void **)(s1 + 0x54), 187);
+            func_001CE050((int)(*(void **)(s1 + 0x54)), 187);
             s0->state++;
         }
         break;
     case 12:
         break;
     case 30:
-        func_001CE050(*(void **)(s1 + 0x54), 188);
+        func_001CE050((int)(*(void **)(s1 + 0x54)), 188);
         s0->state++;
         break;
     case 31:
         if (func_001CE1A8(*(void **)(s1 + 0x54)) != 0) {
-            func_001CE050(*(void **)(s1 + 0x54), 189);
+            func_001CE050((int)(*(void **)(s1 + 0x54)), 189);
             s0->state++;
         }
         break;
     case 32:
         break;
     case 10000:
-        func_001CE050(*(void **)(s1 + 0x54), 181);
+        func_001CE050((int)(*(void **)(s1 + 0x54)), 181);
         s0->state++;
         break;
     case 10001:
         if (func_001CE1A8(*(void **)(s1 + 0x54)) != 0) {
-            float t = (float)func_001CE050(*(void **)(s1 + 0x54), 182);
+            float t = (float)func_001CE050((int)(*(void **)(s1 + 0x54)), 182);
             s0->cur = t;
             s0->total = t;
             func_002DD038(s0->delta, s0->posNode + 0x20, s0->base);
@@ -89,7 +89,7 @@ void func_01B029E8(TaskArg29E8 *s2) {
         func_002DD068(sp0, s0->delta, s0->cur / s0->total);
         func_002DD020(s0->posNode + 0x20, s0->base, sp0);
         if (func_001CE1A8(*(void **)(s1 + 0x54)) != 0) {
-            func_001CE050(*(void **)(s1 + 0x54), 183);
+            func_001CE050((int)(*(void **)(s1 + 0x54)), 183);
             s0->state++;
         }
         break;

@@ -29,7 +29,7 @@ typedef struct {
     u8 b18;
 } OvlTask;
 
-extern void func_001B6790(void *, Vec4 *);
+extern int func_001B6790(int id, float *pos);
 extern void func_001B6BB0(void *, Vec4 *);
 extern void func_002DD020(Vec4 *, Vec4 *, Vec4 *);
 extern void func_002DD038(Vec4 *, Vec4 *, Vec4 *);
@@ -59,7 +59,7 @@ void ovl_09355_4cf0(Obj4cf0 *a0, int a1, Vec4 *a2, int a3, float f12, float f13,
     OvlTask *t;
 
     p = func_01B00DF8(a1);
-    func_001B6790(p, &v00);
+    func_001B6790((int)p, (float *)&v00);
     {
         register Vec4 *d0 __asm__("$3") = &a0->v20;
         __asm__("" : "+r"(d0));

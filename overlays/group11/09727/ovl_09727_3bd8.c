@@ -43,7 +43,7 @@ extern u8 g_ovl_mgr[];
 extern void *g_ovl_res;
 
 extern void func_002DD0B0(void *, void *);
-extern int func_001C5E90(void *, int, int);
+extern int func_001C5E90(int a, int v, int z);
 extern void fn_ovl_9920(void *);
 extern void fn_ovl_9970(void *);
 extern void fn_ovl_9a68(void *);
@@ -128,7 +128,7 @@ void ovl_09727_3bd8(void **arg)
             m0[5] = 0;
             fn_ovl_cc08(m0);
 
-            func_001C5E90(g_ovl_ptr_814, eff->p590->w54, 32);
+            func_001C5E90((int)g_ovl_ptr_814, eff->p590->w54, 32);
             eff->w58C++;
         }
         break;

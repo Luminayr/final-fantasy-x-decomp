@@ -80,7 +80,8 @@ void func_00294468(void *, s32, s32);
 void func_002944B0(s32, s32, s32, s32);
 void func_002B4980(s32);
 void *func_002B49A0(s32, s32, s32);
-void func_002D02E8(s32, s32, s32, s32);
+struct Oef2Hdr;
+int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);
 void func_002DD0B0(void *, void *);
 
 void func_01B06360(void);
@@ -157,7 +158,7 @@ s32 func_01B09888(void)
     D_01B1971C = func_002B49A0(D_01B00730, 8, 0);
     func_002678E0(D_01B1971C, D_01B00050);
     func_00267A68(D_01B196F0, D_01B1971C, D_01C4B540, 0x100000);
-    func_002D02E8(D_01B00730, 0, 0xB, 2);
+    func_002D02E8((struct Oef2Hdr *)D_01B00730, 0, 0xB, 2);
     func_002944B0(D_01B00734, 0, 0x3E8, 2);
     func_00294468(func_002B49A0(D_01B00734, 6, 6), 0, 2);
     func_00294468(func_002B49A0(D_01B00734, 6, 7), 1, 2);

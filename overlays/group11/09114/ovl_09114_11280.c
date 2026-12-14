@@ -76,7 +76,7 @@ extern void func_002DD068(float *dst, float *src, float s);
 extern void func_01B118E0(void *dst, void *m1, void *m2);
 extern void func_001A7840(void *cam, s32 idx, float *v);
 extern void func_001A8128(void *cam, float v);
-extern void func_001AAC30(void *cam, float a, float b);
+extern void func_001AAC30(int a, float x, float y);
 extern void func_001A81E8(void *cam, float v);
 
 static inline void make_rot_zxy(void *dst, s32 *rot) {
@@ -311,7 +311,7 @@ void func_01B11280(Ovl09114Ctx1280 *ctx) {
         func_001A7840(node->unk134, 1, node->vec40);
         func_001A7840(node->unk134, 0, base);
         func_001A8128(node->unk134, node->unk7C);
-        func_001AAC30(node->unk134, node->unkB0, node->unkB4);
+        func_001AAC30((int)node->unk134, node->unkB0, node->unkB4);
         func_001A81E8(node->unk134, node->unk68);
     }
 }

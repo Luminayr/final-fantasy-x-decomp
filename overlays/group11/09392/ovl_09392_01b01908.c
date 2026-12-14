@@ -12,7 +12,7 @@ typedef union {
 extern void func_002DA610(s32 a0, s32 a1);
 extern void func_01B05170(s32 *a0, s32 *a1);
 extern void *func_002DB6D8(s32 a0);
-extern void func_002DBA28(void *ch, void *pkt);
+extern void func_002DBA28(void *address, int memory);
 
 void ovl_09392_01b01908(void)
 {
@@ -54,6 +54,6 @@ void ovl_09392_01b01908(void)
     spad->d[0] = 0x0000008000000048UL;
     spad->d[1] = 66;
 
-    func_002DBA28(ch, (void *)0xF0000000);
+    func_002DBA28(ch, 0xF0000000);
     func_002DA610(0, 0);
 }

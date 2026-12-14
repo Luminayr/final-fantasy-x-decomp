@@ -117,7 +117,8 @@ void Ch_NeckInit(Chr *chr)
 #define NECK_PI 3.141592f
 
 int Ch_CheckHandle(s32 h);
-int Ch_OptposGet(void *chr, int idx, float *out);
+struct Chr;
+void Ch_OptposGet(struct Chr *chr, int index, void *dst);
 void func_00119548(float *out);
 int func_001088E0(Chr *chr, int idx);
 double func_002E8C28(double y, double x);

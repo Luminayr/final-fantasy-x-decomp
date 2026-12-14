@@ -118,10 +118,12 @@ void func_001AACA0(void *a);
 void _pppAllFreePObject(Slot80 *s);
 void _pppStartPart(Slot80 *s, int a, void *b, int c);
 int _pppInitData(void *c, void *d);
-void pppInitEnv(HeapMgrV *m, int a, int b, int c);
+struct HeapMgr;
+struct HeapCfg;
+void pppInitEnv(struct HeapMgr *m, struct HeapCfg *cfg, void *buf, int size);
 int _pppRunPart(Slot80 *s, int b);
 int func_00293CD8(u8 *p);
-void func_00293D48(HeapMgrV *a, int b);
+void func_00293D48(int a, int b);
 void func_00294CD8(int a, int b);
 OvlR6Obj *opu_init(int a, void *b, Oef2Res *c, void *d, int e, int f, int g);
 void opu_test_data_read(int a);
@@ -403,9 +405,9 @@ void func_01B01060(OvlR6Obj *o)
     HeapMgrV *m = &D_01B0C880;
 
     if (m->w20 == 0) {
-        pppInitEnv(m, 0, o->wA0, o->wA4);
+        pppInitEnv((struct HeapMgr *)m, 0, (void *)o->wA0, o->wA4);
         if (D_007649A0 != 0) {
-            func_00293D48(m, 0x8003);
+            func_00293D48((int)m, 0x8003);
         }
     }
 }

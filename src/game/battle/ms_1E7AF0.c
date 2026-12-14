@@ -860,7 +860,8 @@ int func_001E9AA0(Actor *a, void *unused, ScriptCtx *ctx) {
     return 0;
 }
 
-void Ch_OptposGet(Chr *chr, int idx, float *out);
+struct Chr;
+void Ch_OptposGet(struct Chr *chr, int index, void *dst);
 
 int func_001E9BA8(Actor *a, void *unused, ScriptCtx *ctx) {
     float pos[4];

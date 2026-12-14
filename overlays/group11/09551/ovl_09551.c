@@ -43,7 +43,7 @@ void func_01B005E0(W3Task *t)
 
 int func_01B005F0(int eff_id)
 {
-    func_0019FC00(&D_00313CB0, eff_id, D_01B00730, 0x01E80000, 0x00080000, 0x01D80000, 1, D_01B004F0, D_01B004F8);
+    func_0019FC00(&D_00313CB0, eff_id, D_01B00730, 0x01E80000, 0x00080000, (u8 *)0x01D80000, 1, (int *)D_01B004F0, (struct HeapMgr *)D_01B004F8);
     func_0019FF90(&D_00313CB0, func_01B00530);
     return 0;
 }

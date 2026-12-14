@@ -18,7 +18,7 @@ typedef struct {
 } UnkAB08Task;
 
 extern s32 func_00116068(void);
-extern void func_002B2F30(UnkAB08Fade *, u32, u8, u8);
+extern void *func_002B2F30(u8 *p, u32 col, u8 a2, u8 a3);
 extern void func_01B07080(UnkAB08Task *);
 
 void func_01B0AB08(UnkAB08Task *task) {
@@ -55,6 +55,6 @@ void func_01B0AB08(UnkAB08Task *task) {
         col[1] = (fade->unk80[1] * fade->unk8C + fade->unk84[1] * (fade->unk90 - fade->unk8C)) / fade->unk90;
         col[2] = (fade->unk80[2] * fade->unk8C + fade->unk84[2] * (fade->unk90 - fade->unk8C)) / fade->unk90;
         col[3] = (fade->unk80[3] * fade->unk8C + fade->unk84[3] * (fade->unk90 - fade->unk8C)) / fade->unk90;
-        func_002B2F30(fade, *(u32 *)col, fade->unk98, fade->unk99);
+        func_002B2F30((u8 *)fade, *(u32 *)col, fade->unk98, fade->unk99);
     }
 }

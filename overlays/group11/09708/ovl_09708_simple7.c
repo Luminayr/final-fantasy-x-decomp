@@ -52,7 +52,8 @@ typedef struct TtPart {
 
 extern TtHeap D_01B00678;
 extern char D_01B027D8[];
-void func_001089A8(void *, void *);
+struct Chr;
+void func_001089A8(struct Chr *chr, void *dst);
 void *func_0013B150(int);
 extern int D_01B00C30;
 extern void *D_006A3924;
@@ -62,7 +63,8 @@ extern u8 D_006A39B0[];
 extern u8 D_006A3A70[];
 extern u8 D_006A3AB0[];
 extern int D_006A3BCC;
-void _pppStartPart(void *part, int a, int b, int c);
+struct PppMngFull;
+void _pppStartPart(struct PppMngFull *mng, s32 a1, u32 *pdt, s32 a3);
 void pppSetMatrix(void *part);
 int _pppRunPart(void *part, int n);
 void _pppAllFreePObject(void *part);

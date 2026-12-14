@@ -14,8 +14,9 @@ typedef struct {
     s16 h04;
 } Info4498;
 
-extern float func_00110288(int);
-extern int func_00298E38(int);
+struct Chr;
+extern float func_00110288(struct Chr *chr);
+extern struct Chr *func_00298E38(int key);
 
 void func_01B04460(u8 *base)
 {
@@ -31,7 +32,7 @@ void func_01B04460(u8 *base)
 
 void func_01B04498(Info4498 *s, int a1)
 {
-    int h = func_00298E38(a1);
+    int h = (int)func_00298E38(a1);
     s->w00 = h;
-    s->h04 = (s16)(func_00110288(h) * 32768.0f / 3.1415927f);
+    s->h04 = (s16)(func_00110288((struct Chr *)h) * 32768.0f / 3.1415927f);
 }

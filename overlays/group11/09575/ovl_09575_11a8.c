@@ -47,7 +47,7 @@ extern int MsGetEff2Chr(int);
 extern void *MsGetChrHandle(int);
 extern u8 *MsGetTargetList(int, int *);
 extern int MsGetMotionNum(int);
-extern void func_001BB930(int, int, int *, int, int, int, int, int);
+extern int func_001BB930(int a, int b, u32 *o0, u32 *o1, u32 *o2, u32 *o3, u32 *o4, u32 *o5);
 extern void func_01B01BD0(void *, void *, int);
 
 static __inline__ void load_se(void **dst, void *res, int idx)

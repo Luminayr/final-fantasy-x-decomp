@@ -133,7 +133,7 @@ extern P6SeObj D_01B021D0[2];
 extern u8 D_01B0DEB0[];
 extern void *D_01B0DEDC;
 
-extern void func_001C5E90(void *, void *, int);
+extern int func_001C5E90(int a, int v, int z);
 extern float func_002DCEA0(float *, float *);
 extern void func_002DCEC8(float *, float *);
 extern void func_002DD038(float *, float *, float *);
@@ -545,7 +545,7 @@ top:
                             call_99b0(&o17b0[i], D_01B008B8, D_01B00690, &p1150[i], &f00[i], &p11e0[i]);
                             o17b0[i].order = 1;
                             call_bb10(p1da0[i], D_01B008D8, &o17b0[i], D_01B0DEDC, D_01B0DEB0, 0);
-                            func_001C5E90(D_01B004E0, b00->items[i].p74, 0);
+                            func_001C5E90((int)D_01B004E0, (int)b00->items[i].p74, 0);
                             ctx->flags[i] = 0;
                         }
                     }

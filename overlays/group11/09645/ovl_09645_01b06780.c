@@ -130,7 +130,7 @@ extern void fn_01b13d60(void *);
 
 extern void func_001CE428(s32, s32);
 extern void *func_002B49A0(void *, s32, s32);
-extern void func_0014D3F0(s32, s32, void *);
+extern void func_0014D3F0(int a, int b, int c);
 extern void func_001B57F0(s32, s32);
 extern void func_001B5810(s32, s32);
 extern void func_001B6210(s32, s32);
@@ -160,7 +160,7 @@ void ovl_09645_01b06780(Arg6780 *arg0) {
     switch (g_sym_0b2c) {
         case 60:
             func_001CE428(g_sym_0740, 0x100);
-            func_0014D3F0(7, 2, func_002B49A0(g_sym_0734, 5, 0));
+            func_0014D3F0(7, 2, (int)func_002B49A0(g_sym_0734, 5, 0));
             func_001B57F0(g_sym_0740, 1);
             func_001B5810(g_sym_0740, 0);
             func_001B6210(g_sym_0740, 0);

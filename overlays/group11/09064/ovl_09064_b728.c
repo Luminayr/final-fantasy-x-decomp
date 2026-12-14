@@ -37,7 +37,7 @@ extern u8 *func_001E55F0(int, int *);
 extern void *MsGetChrHandle(int);
 extern void *func_001B4EA8(int, int);
 extern int func_00118080(int);
-extern void func_001BB930(int, int, int, int, int *, int, int, int);
+extern int func_001BB930(int a, int b, u32 *o0, u32 *o1, u32 *o2, u32 *o3, u32 *o4, u32 *o5);
 extern int func_001DC2E0(int);
 
 static __inline__ void load_se(void **dst, void *res, int idx)

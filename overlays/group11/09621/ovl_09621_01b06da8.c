@@ -22,7 +22,7 @@ extern u8 D_01B00B80[];
 
 extern s32 func_001CE1A8(s32 a0);
 extern void func_001CE050(s32 a0, s32 a1);
-extern void func_001C5E90(void *a0, s32 a1, s32 a2);
+extern int func_001C5E90(int a, int v, int z);
 extern void func_001C69C8(s32 a0, s32 a1, s32 a2);
 extern void func_001CE2F0(s32 a0, s32 a1);
 extern void func_01B16B40(void *a0);
@@ -69,7 +69,7 @@ set_motion:
         }
         break;
     case 10000:
-        func_001C5E90(D_01B007B8, s0->p20->s54, 2);
+        func_001C5E90((int)D_01B007B8, s0->p20->s54, 2);
         {
             register S6DA8Sub20 *q __asm__("$3") = s0->p20;
             func_001C69C8(q->s54, 15, 1);

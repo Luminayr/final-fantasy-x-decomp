@@ -78,7 +78,7 @@ extern s32 func_001B5D38(s32, s32, float);
 extern void func_01B0CB60(void *);
 extern void func_01B0CDB8(void *);
 extern s32 func_001D3A70(void *);
-extern void func_001CE050(void *, s32);
+extern int func_001CE050(int id, int b);
 extern void func_01B0B880(void *, void *, void *, s32, void *);
 extern void func_01B0BF88(void *, void *, void *, void *, s32);
 extern s32 func_001CE1A8(void *);
@@ -258,9 +258,9 @@ loop:
     case 11:
         if (w->timer <= 0) {
             if (func_001D3A70(w->chr84) == 16) {
-                func_001CE050(w->chr84, 176);
+                func_001CE050((int)w->chr84, 176);
             } else {
-                func_001CE050(w->chr84, 184);
+                func_001CE050((int)w->chr84, 184);
             }
             func_01B0B880(w->objF90, w->obj30, w->objD0, 0, w->obj210);
             func_01B0B880(w->obj5520, w->obj30, w->obj170, 1, w->obj240);

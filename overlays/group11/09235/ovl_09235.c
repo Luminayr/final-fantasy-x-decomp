@@ -4,7 +4,7 @@
 #include "rcef_overlay.h"
 #include "vu0.h"
 
-extern void *D_01B00450[];
+extern int D_01B00450[];
 extern u8 D_01B00458[0x38];
 extern int D_01B01158;
 extern u8 D_01B01160[];
@@ -19,10 +19,12 @@ float rcVec3fLength(Vec4 *v);
     __asm__ volatile("lqc2 $vf31, 0(%1)\n\tqmtc2.ni %2, $vf30\n\tvmulx.xyz $vf31, $vf31, $vf30x\n\tsqc2 $vf31, 0(%0)\n1:" \
                      : : "r"(d), "r"(a), "r"(ki) : "memory")
 
-void func_001A2CC0(int chr);
+struct Chr;
+void func_001A2CC0(struct Chr *arg0);
 void func_001A2C88(int a0, int a1, int a2, int a3);
 void func_001A2CA0(int chr, int a1, int a2);
-void func_001A2CB8(int chr);
+struct Chr;
+void func_001A2CB8(struct Chr *arg0);
 void func_001A3000(int chr_id, int idx, float *out);
 void func_0019FFD0(RcefMainCtx *ctx, RcefObj *o, int a2, int a3);
 void func_001A0000_k(RcefMainCtx *ctx, RcefObj *o, int idx) __asm__("func_001A0000");
@@ -47,7 +49,7 @@ void func_01B00F40(W3Task *t);
 void func_01B00490(W3Task *t)
 {
     D_01B01158 = 0;
-    func_001A2CC0(D_00313E48);
+    func_001A2CC0((struct Chr *)D_00313E48);
     func_001A1D08(t, func_01B004E0);
     func_001A1D50(t, func_001A2058);
 }
@@ -110,7 +112,7 @@ void func_01B006C8(W3Task *t)
 
 void func_01B00790(W3Task *t)
 {
-    func_001A2CB8(D_00313E48);
+    func_001A2CB8((struct Chr *)D_00313E48);
     func_001A2B68();
     func_001A1D08(t, func_01B007D0);
 }
@@ -342,7 +344,7 @@ void func_01B00F40(W3Task *t)
 
 int func_01B01020(int eff_id)
 {
-    func_0019FC00(&D_00313CB0, eff_id, D_01B01160, 0x01E80000, 0x00080000, 0x01D80000, 1, D_01B00450, D_01B00458);
+    func_0019FC00(&D_00313CB0, eff_id, D_01B01160, 0x01E80000, 0x00080000, (u8 *)0x01D80000, 1, D_01B00450, (struct HeapMgr *)D_01B00458);
     func_0019FF90(&D_00313CB0, func_01B00490);
     return 0;
 }

@@ -31,7 +31,7 @@ typedef struct {
 extern void *D_01B004E0;
 extern Ovl9141ObjC30 D_01B00C30;
 
-extern void func_001C5E90(void *, int, int);
+extern int func_001C5E90(int a, int v, int z);
 extern void func_01B060E8(void *);
 extern void func_01B0C4B8(void *);
 
@@ -65,7 +65,7 @@ void func_01B01668(Ovl9141Msg1668 *msg)
         if (t >= 0.25f) {
             /* DEBT(FAKE): pin h2D4 load to v1 to match ee-gcc register choice */
             register u16 h __asm__("$3");
-            func_001C5E90(D_01B004E0, -5, 0);
+            func_001C5E90((int)D_01B004E0, -5, 0);
             h = eff->h2D4;
             eff->h2D4 = h + 1;
         }

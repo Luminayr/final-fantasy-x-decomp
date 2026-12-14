@@ -1,12 +1,12 @@
 /* Battle-effect overlay 9465: byte-exact C helpers and callbacks. */
 #include "rcef_overlay.h"
-extern void *D_01B00540[];
+extern int D_01B00540[];
 extern u8 D_01B00548[0x38];
 extern u8 D_01B01C40[];
 void func_01B00580(W3Task *t);
 int func_01B01990(int id)
 {
-    func_0019FC00(&D_00313CB0,id,D_01B01C40,0x01e40000,0xc0000,0x01d40000,1,D_01B00540,D_01B00548);
+    func_0019FC00(&D_00313CB0,id,D_01B01C40,0x01e40000,0xc0000,(u8 *)0x01d40000,1,D_01B00540,(struct HeapMgr *)D_01B00548);
     func_0019FF90(&D_00313CB0,func_01B00580);
     return 0;
 }

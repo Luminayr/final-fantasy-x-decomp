@@ -70,8 +70,10 @@ extern Mat4 D_006A3A70;
 extern Mat4 D_006A3AB0;
 extern void *D_006A3BCC;
 
-void func_001072F8(s32, s32, void *);
-void func_00107428(s32, s32, s32, void *);
+struct Chr;
+void func_001072F8(struct Chr *chr, int i, void *dst);
+struct Vec4;
+void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 void func_00110830(s32, void *);
 void func_001A9EE0(void *);
 void func_001AACA0(void *);
@@ -140,14 +142,14 @@ s32 func_01B00CB8(void)
     t0 = frame - 0x83;
     if (t0 >= 0 || t1 >= 0 || t2 >= 0) {
         if (t0 >= 0) {
-            func_00107428(D_01D023CC, 0xA8, 0, &v0);
-            func_00107428(D_01D023CC, 0xEB, 0, &v1);
+            func_00107428((struct Chr *)D_01D023CC, 0xA8, 0, (struct Vec4 *)&v0);
+            func_00107428((struct Chr *)D_01D023CC, 0xEB, 0, (struct Vec4 *)&v1);
             D_01D02420[0] = (v0[0] + v1[0]) * 0.5;
             D_01D02420[1] = (v0[1] + v1[1]) * 0.5;
             D_01D02420[2] = (v0[2] + v1[2]) * 0.5;
             D_01D02420[3] = 1.0f;
 
-            func_001072F8(D_01D023CC, 0x2D, &D_01D02440);
+            func_001072F8((struct Chr *)D_01D023CC, 0x2D, &D_01D02440);
             func_002DD068(D_01D02440[0], D_01D02440[0], 100.0f);
             func_002DD068(D_01D02440[1], D_01D02440[1], 100.0f);
             func_002DD068(D_01D02440[2], D_01D02440[2], 100.0f);

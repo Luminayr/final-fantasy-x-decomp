@@ -398,8 +398,8 @@ void func_01B010B8(float *out, float len)
     float a[4];
     float b[4];
 
-    func_00107428(D_01D02B30.hnd, 0x11, 0, a);
-    func_00107428(D_01D02B30.hnd, 0x14, 0, b);
+    func_00107428(D_01D02B30.hnd, 0x11, 0, (struct Vec4 *)a);
+    func_00107428(D_01D02B30.hnd, 0x14, 0, (struct Vec4 *)b);
     func_01B00618(out, len, D_01D02B30.a14);
     out[0] += (a[0] + b[0]) * 0.5f;
     out[1] = (a[1] + b[1]) * 0.5f + 5.0f;

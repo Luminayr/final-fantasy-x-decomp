@@ -23,7 +23,9 @@ extern char D_01B04C10[];
 extern void *D_006A3924;
 
 extern int func_01B03970(char *, ...);
-extern void func_00107428(int, int, int, float *);
+struct Chr;
+struct Vec4;
+extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 extern void func_00267658(void *, int, int, int);
 
 int func_01B01D18(PppObj *p)
@@ -41,7 +43,7 @@ int func_01B01D18(PppObj *p)
     p->rot[3] = 1;
     p->scale[2] = p->scale[1] = p->scale[0] = 0.01647759974f;
     p->scale[3] = 1.0f;
-    func_00107428(D_01B012C4, 3, 0, p->pos);
+    func_00107428((struct Chr *)D_01B012C4, 3, 0, (struct Vec4 *)p->pos);
     p->pos[1] = D_01B007CC;
     return 1;
 }

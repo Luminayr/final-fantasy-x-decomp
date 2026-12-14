@@ -24,8 +24,8 @@ extern int func_001127F0(void *);
 extern void func_01B03520(P8MotCtrl *, int);
 extern void func_00110AC0(void *, int);
 extern void func_01B022C0(void *);
-extern void func_001CDD38(void *);
-extern int func_001CE050(void *, int);
+extern void func_001CDD38(int arg);
+extern int func_001CE050(int id, int b);
 extern void func_00110378(void *);
 extern void func_00105E50(void *, int);
 extern void func_001051A0(void *, int, int);
@@ -72,7 +72,7 @@ loop:
         func_01B022C0(m->w04);
         goto loop;
     case -5:
-        func_001CDD38(D_01B00788);
+        func_001CDD38((int)D_01B00788);
         wait_val = 1;
         break;
     case -1:
@@ -81,7 +81,7 @@ loop:
     default:
         switch (m->kind) {
         case 0:
-            wait_val = func_001CE050(m->w08, c->cmd);
+            wait_val = func_001CE050((int)m->w08, c->cmd);
             break;
         case 1:
             func_00110378(m->w0C);
@@ -122,7 +122,7 @@ loop:
     case -7:
         if (wait_val <= 0) {
             if (m->kind == 0) {
-                wait_val = func_001CE050(m->w08, 0x10);
+                wait_val = func_001CE050((int)m->w08, 0x10);
                 if (wait_val <= 0) {
                     wait_val = 1;
                 }

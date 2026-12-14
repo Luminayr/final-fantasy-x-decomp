@@ -40,8 +40,11 @@ extern u8 D_006A3A70[];
 extern u8 D_006A3AB0[];
 extern OefHeapMgr D_01B06068;
 
-extern void func_00107428(s32, s32, s32, float *);
-extern void func_001072F8(s32, s32, void *);
+struct Chr;
+struct Vec4;
+extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
+struct Chr;
+extern void func_001072F8(struct Chr *chr, int i, void *dst);
 extern void func_002DD068(float *, float *, float);
 extern void func_002DCE08(float *, void *, float *);
 extern void func_002DCE38(void *, void *, void *);
@@ -70,9 +73,9 @@ void func_01B04500(Obj4500 *a0) {
         switch (e->type) {
             case 0:
                 if (e->w04 != -1) {
-                    func_00107428(a0->w00, e->w04, 0, sub->pos);
+                    func_00107428((struct Chr *)a0->w00, e->w04, 0, (struct Vec4 *)sub->pos);
                     if (e->w08 != -1) {
-                        func_00107428(a0->w00, e->w08, 0, pos);
+                        func_00107428((struct Chr *)a0->w00, e->w08, 0, (struct Vec4 *)pos);
                         sub->pos[0] = (sub->pos[0] + pos[0]) * 0.5f;
                         sub->pos[1] = (sub->pos[1] + pos[1]) * 0.5f;
                         sub->pos[2] = (sub->pos[2] + pos[2]) * 0.5f;
@@ -90,7 +93,7 @@ void func_01B04500(Obj4500 *a0) {
                 break;
 
             case 1:
-                func_001072F8(a0->w00, e->w04, mat);
+                func_001072F8((struct Chr *)a0->w00, e->w04, mat);
                 {
                     float scale = sub->f60 * 1000.0f;
                     func_002DD068((float *)(D_006A3930 + 0x00), mat[0], scale);

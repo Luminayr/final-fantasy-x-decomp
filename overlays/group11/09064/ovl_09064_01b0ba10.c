@@ -27,7 +27,8 @@ extern s32 func_002B2E30(void *a0, s32 a1, s32 a2, s32 a3);
 extern void func_002B2C50(s32 a0);
 extern void func_0010C790(s32 a0, s32 a1);
 extern void func_001B6898(s32 a0, void *a1);
-extern float func_00110950(s32 a0);
+struct Chr;
+extern float func_00110950(struct Chr *chr);
 extern float func_001109B0(s32 a0);
 extern void func_00107378(s32 a0, float *a1);
 extern void func_002DD0B0(float *a0, float *a1);
@@ -89,7 +90,7 @@ s32 ovl_09064_01b0ba10(void)
         }
 
         func_001B6898(*D_01B00464, D_01B0A780);
-        D_01B0A7A0 = func_00110950(D_01B00470[0]);
+        D_01B0A7A0 = func_00110950((struct Chr *)D_01B00470[0]);
         D_01B0A7A4 = func_001109B0(D_01B00470[0]);
         func_00107378(D_01B00470[0], mtx);
         func_002DD0B0(D_01B0A790, &mtx[8]);

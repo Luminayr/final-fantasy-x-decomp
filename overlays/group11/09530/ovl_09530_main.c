@@ -49,7 +49,7 @@ extern TtHeap D_01B00498;
 extern PppObj D_01B004D0;
 extern PppObj D_01B00550;
 extern PppObj D_01B005D0;
-extern int D_01B00950;
+extern struct Chr *D_01B00950;
 extern int D_01B00954;
 extern u8 D_01B00958[];
 extern u8 D_01B00A68[];
@@ -79,7 +79,9 @@ void func_00267658(void *, int, int, int);
 void func_002678E0(void *, void *);
 void func_00267A68(void *, void *, void *, int);
 void func_00267FA0(void *, int);
-void func_00107428(int, int, int, float *);
+struct Chr;
+struct Vec4;
+void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 void func_00108910(int, int, float *);
 void func_001AACA0(void *);
 void func_001A9EE0(void *);
@@ -87,7 +89,7 @@ void func_002DCE38(void *, void *, void *);
 void func_002B4980(void *);
 void func_002D02E8(void *, int, int, int);
 TtCfg *func_002B49A0(void *, int, int);
-int func_0013B0F8(int);
+struct Chr *func_0013B0F8(int id);
 int func_0029B830(int);
 void func_001CDC58(int, int);
 int func_001CDAF8(int);
@@ -120,7 +122,7 @@ int func_01B00BC0(void)
 
 int func_01B00C70(void)
 {
-    func_00107428(D_01B00950, 0x66, 0, D_01B00B80);
+    func_00107428((struct Chr *)D_01B00950, 0x66, 0, (struct Vec4 *)D_01B00B80);
     D_01B00B80[1] -= 0.2f;
     D_006A3924 = &D_01B00498;
     func_001AACA0(D_006A3A70);
@@ -159,7 +161,7 @@ int func_01B00DD8(void)
     D_01B00550.rot[3] = 1;
     D_01B00550.scale[2] = D_01B00550.scale[1] = D_01B00550.scale[0] = 0.03125f;
     D_01B00550.scale[3] = 1.0f;
-    func_00108910(D_01B00950, 6, D_01B00B90);
+    func_00108910((int)D_01B00950, 6, D_01B00B90);
     return 1;
 }
 
@@ -202,7 +204,7 @@ int func_01B00FF0(void)
     D_01B005D0.rot[3] = 1;
     D_01B005D0.scale[2] = D_01B005D0.scale[1] = D_01B005D0.scale[0] = 0.0234375f;
     D_01B005D0.scale[3] = 1.0f;
-    func_00108910(D_01B00950, 6, D_01B00BA0);
+    func_00108910((int)D_01B00950, 6, D_01B00BA0);
     return 1;
 }
 

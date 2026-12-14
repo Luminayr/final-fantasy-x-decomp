@@ -148,7 +148,9 @@ void *func_002B3888(int n);
 void func_002B39C0(int n);
 void func_002C9B78(void *sub, void *ctx);
 int func_002B7CE8(void *mdc, void *req, void *m2, void *m3, void *m4, void *a5, float scale, void *m6);
-void *func_002A3BD8_v(void *h, void *b) __asm__("func_002A3BD8");
+struct Chr;
+struct T6_PackBuf;
+void func_002A3BD8_v(struct Chr *chr, struct T6_PackBuf *buf) __asm__("func_002A3BD8");
 void func_001B57F0_v(int chr, int v) __asm__("func_001B57F0");
 void func_0010D380(void *h, int a, int b);
 void func_0010D3A8(void *h, int a, int b);
@@ -158,8 +160,8 @@ void func_001178E0(void *h);
 void func_00117A68(void *h);
 int func_002A3B48(void *h);
 void func_00110830(void *h, void *m);
-int func_002A7120_v(void *h, int a, int b) __asm__("func_002A7120");
-void func_002A7308_v(void *a, void *b, int c, int d) __asm__("func_002A7308");
+int func_002A7120_v(int a, int b, int c) __asm__("func_002A7120");
+void func_002A7308_v(void *buffer, struct Chr *chr, s32 mode, s32 work) __asm__("func_002A7308");
 void *func_00266FA0(void *mgr, void *sub, int size);
 float func_001ACED8(void);
 void func_001B6790(int chr, float *pos);
@@ -473,7 +475,7 @@ void func_01B00E78(P52Part *o, int id,
     float sx, float sy, float sz)
 {
     D_006A3924 = &D_01B01B10;
-    _pppStartPart((OefPartObj *)o, 0x1000, D_01E024A0.pdt[id], 1);
+    _pppStartPart((struct PppMngFull *)o, 0x1000, (u32 *)D_01E024A0.pdt[id], 1);
     o->rotation[0] = (int)rx;
     o->rotation[1] = (int)ry;
     o->position.f[0] = x;
@@ -570,7 +572,7 @@ int func_01B010C8(void)
         func_001B57F0_v(D_01E023C4 + 2, 0);
         func_0010D380(D_01E023E0.hnd, -1, 0x3C00);
         func_0010D3A8(D_01E023E0.hnd, -1, 0x2EE0);
-        sz = func_002A7120_v(D_01E023E0.hnd, 1, 1);
+        sz = func_002A7120_v((int)D_01E023E0.hnd, 1, 1);
         D_01E023E0.p80 = func_00266FA0(&D_01B01B10, &D_01B01B10.sub, sz + 0x400);
         func_002A7308_v(D_01E023E0.p80, D_01E023E0.hnd, 1, 0);
         D_01E023E0.cntA4 = func_01B00E30(D_01E023E0.p80);

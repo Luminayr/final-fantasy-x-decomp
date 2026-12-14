@@ -87,7 +87,8 @@ extern void func_01B03368(void *);
 extern void func_01B07300(void *);
 extern void func_01B07388(void *);
 extern int func_001B4E58(int);
-extern float func_00110AF0(int);
+struct Chr;
+extern float func_00110AF0(struct Chr *chr);
 extern void func_01B02CD8(void *);
 extern void func_001CE050(int, int);
 extern void func_01B02ED0(void *);
@@ -187,7 +188,7 @@ void ovl_09203_1858(OvlTask *task)
                 pC40->v[0] = 1.0f;
                 pC40->v[1] = 1.0f;
                 pC40->v[2] = 1.0f;
-                pC40->v[3] = func_00110AF0(func_001B4E58(D_01B005F8)) * 0.001f;
+                pC40->v[3] = func_00110AF0((struct Chr *)func_001B4E58(D_01B005F8)) * 0.001f;
 
                 {
                     OvlArgs6 *a6 = (OvlArgs6 *)&args;

@@ -19,9 +19,12 @@ extern TtCfg *D_01B007D8;
 extern u8 D_01B007E0[];
 extern void *D_01B00918;
 
-extern void Ch_GetRootGlobalMatrix(void *, float *);
-extern void _pppStartPart(TtPart *, int, int, int);
-extern void op_oef2_se_3d_on(void *, float *, int);
+struct Chr;
+extern void *Ch_GetRootGlobalMatrix(struct Chr *chr, void *src);
+struct PppMngFull;
+extern void _pppStartPart(struct PppMngFull *mng, s32 a1, u32 *pdt, s32 a3);
+struct PtrHolder8;
+extern int op_oef2_se_3d_on(struct PtrHolder8 *ent, int a, int b);
 
 int func_01B00F80(TtPart *p)
 {
@@ -33,7 +36,7 @@ int func_01B00F80(TtPart *p)
         int *w10 = D_01B007D8->w10;
         u8 *env = D_01B007E0;
         *p3924 = env;
-        _pppStartPart(p, 0x1000, w10[1], 1);
+        _pppStartPart((struct PppMngFull *)p, 0x1000, (u32 *)w10[1], 1);
     }
 
     p->pos[0] = 0.0f;
@@ -54,6 +57,6 @@ int func_01B00F80(TtPart *p)
         p->rot[3] = one_i;
     }
 
-    op_oef2_se_3d_on(D_01B007D0, &mtx[12], 0x100);
+    op_oef2_se_3d_on(D_01B007D0, (int)&mtx[12], 0x100);
     return 1;
 }

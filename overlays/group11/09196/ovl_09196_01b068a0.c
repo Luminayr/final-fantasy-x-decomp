@@ -170,7 +170,7 @@ extern float func_001ACED8(void);
 extern void func_001AAC18(float, float);
 extern void func_001AAC30(s32, float, float);
 extern void *func_002B49A0(void *, s32, s32);
-extern void func_0014D3F0(s32, s32, void *);
+extern void func_0014D3F0(int a, int b, int c);
 extern s32 func_001AF358(void);
 
 void ovl_09196_01b068a0(Arg68A0 *arg0) {
@@ -552,7 +552,7 @@ void ovl_09196_01b068a0(Arg68A0 *arg0) {
             break;
 
         case 60:
-            func_0014D3F0(7, 2, func_002B49A0(g_sym_0734, 5, 0));
+            func_0014D3F0(7, 2, (int)func_002B49A0(g_sym_0734, 5, 0));
             g_sym_0b2c++;
         case 61:
             msg.p[0] = s7->f30;

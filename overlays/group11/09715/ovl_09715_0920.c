@@ -16,7 +16,7 @@ extern void *g_ovl_ptr_6b94;
 
 extern int func_002DA610(int, int);
 extern void *func_002DB6D8(int);
-extern void func_002DBA28(void *, void *);
+extern void func_002DBA28(void *address, int memory);
 extern void fn_ovl_3a88(void *, void *);
 
 void ovl_09715_0920(void)
@@ -40,7 +40,7 @@ void ovl_09715_0920(void)
     p++;
     p->d[0] = 0x0000008000000044ULL;
     p->d[1] = 0x42ULL;
-    func_002DBA28(ch, (void *)0xF0000000);
+    func_002DBA28(ch, 0xF0000000);
     func_002DA610(0, 0);
 
     p = (SprQword *)0x70000000;
@@ -65,7 +65,7 @@ void ovl_09715_0920(void)
     p->w[1] = 0x8CF8;
     p->w[2] = 0;
     p->w[3] = 0;
-    func_002DBA28(ch, (void *)0xF0000000);
+    func_002DBA28(ch, 0xF0000000);
     func_002DA610(0, 0);
 
     p = (SprQword *)0x70000000;
@@ -78,7 +78,7 @@ void ovl_09715_0920(void)
     p++;
     p->d[0] = D_006F2D40.d[0];
     p->d[1] = 0x47ULL;
-    func_002DBA28(ch, (void *)0xF0000000);
+    func_002DBA28(ch, 0xF0000000);
     func_002DA610(0, 0);
 
     fn_ovl_3a88(g_ovl_mgr, g_ovl_ptr_6b94);

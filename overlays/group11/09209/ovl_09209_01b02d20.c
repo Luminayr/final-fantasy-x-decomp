@@ -49,7 +49,8 @@ extern s32 g_val_bd5c;
 extern void func_01B066B8(s32 a0, s32 a1, s32 a2);
 extern s32 func_01B04B70(s32 a0);
 extern void func_0010D4A0(s32 a0, s32 a1);
-extern void func_0010D4D8(s32 a0, s32 a1);
+struct Chr;
+extern void func_0010D4D8(struct Chr *chr, int v);
 extern void *func_001038F8(void);
 extern void func_01B063F8(float *a0, float *a1);
 extern void func_002DD0C0(float *dst, float *src);
@@ -82,7 +83,7 @@ void ovl_09209_01b02d20(void)
     func_01B066B8(-1, 15360, 12000);
     id = func_01B04B70(-1);
     func_0010D4A0(id, -1);
-    func_0010D4D8(id, -1);
+    func_0010D4D8((struct Chr *)id, -1);
 
     param.w00 = 92;
     param.w04 = func_001038F8();

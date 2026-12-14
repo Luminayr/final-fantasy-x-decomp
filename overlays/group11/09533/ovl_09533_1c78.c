@@ -31,7 +31,9 @@ extern u8 D_006A3AB0;
 extern int D_006A3BC4;
 
 extern int func_01B02BC0(char *, ...);
-extern void func_00107428(int, int, int, float *);
+struct Chr;
+struct Vec4;
+extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 extern void func_00267530(void *);
 extern void func_002675B0(void *);
 extern void func_00267658(void *, int, int, int);
@@ -60,9 +62,9 @@ int func_01B01D28(PppObj *p)
 {
     if (D_006A3BC4 == 0) {
         if (p - D_01B00A80 == 0) {
-            func_00107428(D_01B00DB0, 7, 0, p->pos);
+            func_00107428((struct Chr *)D_01B00DB0, 7, 0, (struct Vec4 *)p->pos);
         } else {
-            func_00107428(D_01B00DB4, 7, 0, p->pos);
+            func_00107428((struct Chr *)D_01B00DB4, 7, 0, (struct Vec4 *)p->pos);
         }
     }
     func_002675B0(p);

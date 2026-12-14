@@ -72,7 +72,7 @@ extern void *D_01B0E3BC;
 
 void func_001B6210(u8, s32);
 s32 func_001B85B0(s32);
-void func_001C5E90(void *, s32, s32);
+int func_001C5E90(int a, int v, int z);
 
 void func_01B02C90(void *, void *, void *);
 void func_01B03308(void *, void *, void *, void *);
@@ -579,7 +579,7 @@ retry:
                 }
                 func_001B6210(D_01B00680, 0);
             } else {
-                func_001C5E90(D_01B00670, -5, 0);
+                func_001C5E90((int)D_01B00670, -5, 0);
                 p50 = D_01B00FC0;
                 func_01B04778(&p50);
                 p54 = D_01B00FC0;

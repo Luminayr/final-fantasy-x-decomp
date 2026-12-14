@@ -135,7 +135,7 @@ int MsLimitStatusProcess(int a, BtlChr *c, int b);
 void func_001AC258(float *dst, float *src, float *origin, float scale);
 
 void Ch_BindToElem(Chr *a, Chr *b, int c);
-int Ch_OptposGet(); /* DEBT(TYPE): q7.h declares (int, int, int); this caller passes (Chr *, int, float *) */
+void Ch_OptposGet(Chr *chr, int index, void *dst);
 
 /* ---- batch 12 ---- */
 typedef struct R2Cpy20 { int w0, w4, w8, wC, w10, w14; u8 pad18[8]; u64 q20; } R2Cpy20; /* DEBT(NAME): guess */

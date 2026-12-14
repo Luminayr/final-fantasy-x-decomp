@@ -18,7 +18,8 @@ void func_01B02F08(int id, P8Mtx *m);
 int func_01B03AD0(int slot); /* DEBT(TYPE): returns a character handle */
 
 P8Mtx *func_00106470(void);
-void func_001073C0(void *chr, int v);
+struct Chr;
+void *func_001073C0(struct Chr *chr, void *src);
 void Sg_LightGetColor(int i, P8Vec *v);
 void Ch_TextureSetImageBase(void *chr, int a, int b);
 void Ch_TextureSetClutBase(void *chr, int a, int b);
@@ -34,7 +35,7 @@ void func_01B02FD8(int id, P8Mtx *m, float *rot)
 
 void func_01B03038(int id, int v)
 {
-    func_001073C0(func_01B01630(id), v);
+    func_001073C0(func_01B01630(id), (void *)v);
 }
 
 void func_01B03068(P8Mtx *dst)

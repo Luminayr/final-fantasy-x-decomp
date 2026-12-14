@@ -30,9 +30,9 @@ extern void func_002DCE08(void *, void *, void *);
 extern void func_002DD020(void *, void *, void *);
 extern void func_01B0CAE0(void *);
 extern void func_01B0EC40(void *);
-extern s32 func_001C5E90(void *, u32, s32);
+extern int func_001C5E90(int a, int v, int z);
 extern void *func_002B49A0(void *, s32, s32);
-extern void func_0014D3F0(s32, s32, void *);
+extern void func_0014D3F0(int a, int b, int c);
 
 void func_01B045A8(u8 *s6, u8 *s8, void *s7, void *a3) {
     float vec[4];
@@ -114,8 +114,8 @@ void func_01B045A8(u8 *s6, u8 *s8, void *s7, void *a3) {
         func_01B0EC40(p);
     }
 
-    func_001C5E90(D_01B007BC, D_01B007C8, 0);
-    func_0014D3F0(7, 1, func_002B49A0(D_01B007A8, 5, 0));
+    func_001C5E90((int)D_01B007BC, D_01B007C8, 0);
+    func_0014D3F0(7, 1, (int)func_002B49A0(D_01B007A8, 5, 0));
 
     *(void **)(s6 + 0x170) = s8;
     *(s32 *)(s6 + 0x18) = 0;

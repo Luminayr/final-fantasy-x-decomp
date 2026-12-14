@@ -6,7 +6,7 @@
  */
 #include "rcef_overlay.h"
 
-extern void *D_01B00540[];
+extern int D_01B00540[];
 extern u8 D_01B00548[0x38];
 extern u8 D_01B00CC8[];
 extern u8 D_01B00CD0[8];
@@ -26,7 +26,7 @@ void func_01B00580(W3Task *t)
     Chr *chr = rcefGetChrHandle(D_00313CB0.caster);
 
     func_00110C30(chr, 1, 1.0f);
-    graphicCharacterInstanceSetMeshSegmentAlpha((int)chr, 1, 0);
+    graphicCharacterInstanceSetMeshSegmentAlpha((struct Chr *)(int)chr, 1, 0);
     D_01B00CC0 = 0;
     func_001A1D08(t, func_01B00608);
     func_001A1D50(t, func_001A2058);
@@ -71,7 +71,7 @@ void func_01B00698(W3Task *t)
 
             func_00110C30(chr, 1, 1.0f - v);
         } else {
-            graphicCharacterInstanceSetMeshSegmentAlpha((int)chr, 1, 1);
+            graphicCharacterInstanceSetMeshSegmentAlpha((struct Chr *)(int)chr, 1, 1);
             func_001A1D08(t, func_01B00838);
             func_001A1D50(t, func_001A21E0);
         }
@@ -176,7 +176,7 @@ void func_01B00B58(W3Task *t)
 
 int func_01B00B88(int eff_id)
 {
-    func_0019FC00(&D_00313CB0, eff_id, D_01B00CD0, 0x01E40000, 0x000C0000, 0x01D40000, 1, D_01B00540, D_01B00548);
+    func_0019FC00(&D_00313CB0, eff_id, D_01B00CD0, 0x01E40000, 0x000C0000, (u8 *)0x01D40000, 1, D_01B00540, (struct HeapMgr *)D_01B00548);
     func_0019FF90(&D_00313CB0, func_01B00580);
     return 0;
 }

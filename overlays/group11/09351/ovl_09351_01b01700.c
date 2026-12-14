@@ -5,7 +5,7 @@ typedef union {
     float f[4];
 } Vec4Q;
 
-extern void func_001B8670(void *, int, float);
+extern int func_001B8670(int id, int on, float f);
 extern void *func_01B05FA8(int);
 extern void func_01B061F8(int, void *, int);
 extern void func_01B075B8(void *);
@@ -28,5 +28,5 @@ void func_01B01700(void)
         ang += 6.2831855f;
     }
     v2.f[1] = ang;
-    func_001B8670(func_01B05FA8(-1), 1, v2.f[1]);
+    func_001B8670((int)func_01B05FA8(-1), 1, v2.f[1]);
 }

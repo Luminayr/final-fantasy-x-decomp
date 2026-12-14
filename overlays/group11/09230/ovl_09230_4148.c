@@ -59,8 +59,9 @@ typedef struct {
 } Arg42B8;
 
 extern u8 D_01B020E0[];
-extern void func_001072F8(int, int, void *);
-extern void func_00110C30(int, int, float);
+struct Chr;
+extern void func_001072F8(struct Chr *chr, int i, void *dst);
+extern void func_00110C30(struct Chr *chr, s32 i, float v);
 extern void func_002DD068(void *, void *, float);
 extern void func_002DD0B0(void *, void *);
 

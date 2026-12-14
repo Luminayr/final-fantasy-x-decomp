@@ -26,8 +26,9 @@ typedef struct {
 extern void func_0010D380(int, int, int);
 extern int func_0010D3A8(int, int, int);
 extern int func_002A7120(int, int, int);
-extern void func_002A72F8(int, int, int, int);
-extern void func_002A7308(int, int, int, int);
+struct Chr;
+extern void func_002A72F8(void *buffer, struct Chr *chr, s32 mode, s32 work);
+extern void func_002A7308(void *buffer, struct Chr *chr, s32 mode, s32 work);
 
 void func_01B05C78(Arg5C78 *a0)
 {
@@ -47,8 +48,8 @@ void func_01B05C78(Arg5C78 *a0)
     r = func_0010D3A8(h, -1, 0x2EE0);
     flag = a0->f1C;
     if (flag != 0) {
-        func_002A7308(a0->f04, h, a0->f14, a0->f18);
+        func_002A7308((void *)a0->f04, (struct Chr *)h, a0->f14, a0->f18);
     } else {
-        func_002A72F8(a0->f04, h, a0->f14, a0->f18);
+        func_002A72F8((void *)a0->f04, (struct Chr *)h, a0->f14, a0->f18);
     }
 }

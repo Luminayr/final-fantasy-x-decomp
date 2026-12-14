@@ -46,7 +46,8 @@ extern float D_006A3970[16];
 extern float D_006A3A70[16];
 extern s32 D_00303550;
 extern void func_002DCE38(float *dst, float *a, float *b);
-extern void op1_md_draw(Model7190 *mdl, DrawParam7190 *param);
+struct OpMdDrawReq;
+extern int op1_md_draw(int a, struct OpMdDrawReq *req);
 
 void ovl_09559_01b07190(void)
 {
@@ -85,5 +86,5 @@ void ovl_09559_01b07190(void)
     param.f2C = 0;
     param.f28 = 0;
     param.f24 = 0;
-    op1_md_draw(mdl, &param);
+    op1_md_draw((int)mdl, (struct OpMdDrawReq *)&param);
 }

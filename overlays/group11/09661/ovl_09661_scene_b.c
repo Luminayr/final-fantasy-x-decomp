@@ -71,7 +71,8 @@ extern u8 D_006A3970[];
 extern u8 D_006A3A70[];
 extern int D_006A3BCC;
 
-void _pppStartPart(void *part, int a, int b, int c);
+struct PppMngFull;
+void _pppStartPart(struct PppMngFull *mng, s32 a1, u32 *pdt, s32 a3);
 void pppSetMatrix(void *part);
 int _pppRunPart(void *part, int n);
 void _pppAllFreePObject(void *part);

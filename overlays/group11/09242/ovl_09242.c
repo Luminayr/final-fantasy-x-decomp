@@ -65,7 +65,7 @@ int func_01B005F0(int eff_id)
     _pppInitData(&D_01D00DD0, D_01B00040);
     pppInitEnv(&D_01B00D50, &D_01D00DD0, D_01B00D80, 0x100000);
     D_006A3924 = &D_01B00D50;
-    _pppStartPart(&D_01B00CD0, 0x1000, D_01D00DD0.pdt[0], 1);
+    _pppStartPart((struct PppMngFull *)&D_01B00CD0, 0x1000, (u32 *)D_01D00DD0.pdt[0], 1);
     D_01B00CD0.rotation[0] = 0;
     D_01B00CD0.rotation[1] = 0;
     D_01B00CD0.rotation[2] = 0;
@@ -145,12 +145,12 @@ int func_01B00870(void)
         MsSetChrPos(D_01D00D84, pos);
         if (t == 38) {
             Ch_SetMotionSpeed(D_01D00D8C, 0);
-            func_00107428(D_01D00D8C, 36, 0, D_01B00D10);
+            func_00107428(D_01D00D8C, 36, 0, (struct Vec4 *)D_01B00D10);
             Ch_SetShadeCol(D_01D00D8C, 1.0f, 0.5f, 0.5f, 15);
         }
     } else if (D_01D00D80 == 85) {
         op_oef2_se_on(D_01B00CC0, 64, 256);
-        func_00110718(D_01D00D8C, 1);
+        func_00110718((s32)D_01D00D8C, 1);
         func_001C5E90(D_01B00CC4, -5, 0);
     }
     return 0;

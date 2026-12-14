@@ -63,9 +63,12 @@ extern void func_01B047C0(int, int);
 extern void func_01B04768(int, int);
 extern void func_0010D380(int, int, int);
 extern void func_0010D3A8(int, int, int);
-extern void func_002A7308(void *, int, int, int);
+struct Chr;
+extern void func_002A7308(void *buffer, struct Chr *chr, s32 mode, s32 work);
 extern void func_00117A68(int);
-extern void func_002A3BD8(int, void *);
+struct Chr;
+struct T6_PackBuf;
+extern void func_002A3BD8(struct Chr *chr, struct T6_PackBuf *buf);
 
 void func_01B02530(void *a0);
 void func_01B025B0(void);
@@ -162,7 +165,7 @@ void func_01B026C0(void)
 
     func_0010D380(s0, -1, 0x3C00);
     func_0010D3A8(s0, -1, 0x2EE0);
-    func_002A7308(D_01B09E04, s0, 1, 0);
+    func_002A7308(D_01B09E04, (struct Chr *)s0, 1, 0);
     func_0010D380(s0, -1, -1);
     func_0010D3A8(s0, -1, -1);
     func_01B047C0(-1, 1);
@@ -173,5 +176,5 @@ void func_01B02748(void)
     int s0 = func_01B03518(-1);
 
     func_00117A68(s0);
-    func_002A3BD8(s0, D_01B09E08);
+    func_002A3BD8((struct Chr *)s0, (struct T6_PackBuf *)D_01B09E08);
 }

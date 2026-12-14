@@ -91,9 +91,9 @@ int func_01B00D38(void)
         func_00294B70(D_01B012C8, 0x40, 0x100);
     }
     if (ib >= 0 || ia >= 0) {
-        func_00107428(D_01D0140C, 0xA8, 0, a);
-        func_00107428(D_01D0140C, 0xEB, 0, b);
-        func_00107428(D_01D0140C, 0x2D, 0, D_01D01530);
+        func_00107428(D_01D0140C, 0xA8, 0, (struct Vec4 *)a);
+        func_00107428(D_01D0140C, 0xEB, 0, (struct Vec4 *)b);
+        func_00107428(D_01D0140C, 0x2D, 0, (struct Vec4 *)D_01D01530);
         mid[0] = (a[0] + b[0]) * 0.5;
         mid[1] = (a[1] + b[1]) * 0.5;
         mid[2] = (a[2] + b[2]) * 0.5;

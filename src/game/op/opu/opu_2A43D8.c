@@ -731,7 +731,7 @@ do_jack:
 
 float func_00110AF0(Chr *chr);
 int func_002B3D68(int n);
-int opus_get_bone_vertex(Vec4 *v, Chr *chr, int bone);
+void opus_get_bone_vertex(Vec4 *v, Chr *chr, int bone);
 extern float eff_sin_t[];
 extern u8 D_00373688[];
 
@@ -1351,17 +1351,19 @@ void opus_get_bone_matrix(void *dst, Chr *chr, int bone)
     }
 }
 
-extern int _opu_Ch_OptposGet(Chr *, int, Vec4 *) __asm__("Ch_OptposGet");
+struct Chr;
+extern void _opu_Ch_OptposGet(struct Chr *chr, int index, void *dst) __asm__("Ch_OptposGet");
 extern void *_opu_func_00110840(Chr *) __asm__("func_00110840");
 
-int opus_get_bone_vertex(Vec4 *v, Chr *chr, int bone)
+void opus_get_bone_vertex(Vec4 *v, Chr *chr, int bone)
 {
     Vec4 unused; /* DEBT(PADDING): the original frame has 16 more bytes */
 
     if (bone & 0x8000) {
-        return _opu_Ch_OptposGet(chr, bone & 0x7FFF, v);
+        _opu_Ch_OptposGet(chr, bone & 0x7FFF, v);
+    } else {
+        func_00107428(chr, bone, 0, v);
     }
-    return func_00107428(chr, bone, 0, v);
 }
 
 void opus_chara_root_m_get(void *dst, Chr *chr)

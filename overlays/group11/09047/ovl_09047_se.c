@@ -3,8 +3,10 @@
 /* F2 TU rank 51: positional sound emitter node (fn[7] message handler). Compiled with -O0. */
 
 int op_oef2_se_on(struct PtrHolder8 *se, int vol, int b);
-int op_oef2_se_3d_on(struct PtrHolder8 *se, P6Vec *pos, int b);
-int op_oef2_se_3d_move(struct PtrHolder8 *se, P6Vec *pos, int b);
+struct PtrHolder8;
+int op_oef2_se_3d_on(struct PtrHolder8 *ent, int a, int b);
+struct PtrHolder8;
+int op_oef2_se_3d_move(struct PtrHolder8 *ent, int a, int b);
 void func_01B0A640(P6Iter *it);
 
 void func_01B0A370(register P6Iter *it)
@@ -30,11 +32,11 @@ void func_01B0A370(register P6Iter *it)
             if (obj->flags & 2) {
                 op_oef2_se_on(obj->se, obj->vol, obj->w28);
             } else {
-                op_oef2_se_3d_on(obj->se, &pos, obj->w28);
+                op_oef2_se_3d_on(obj->se, (int)&pos, obj->w28);
             }
             obj->flags &= ~1;
         }
     } else if (!(obj->flags & 2)) {
-        op_oef2_se_3d_move(obj->se, &pos, obj->w28);
+        op_oef2_se_3d_move(obj->se, (int)&pos, obj->w28);
     }
 }

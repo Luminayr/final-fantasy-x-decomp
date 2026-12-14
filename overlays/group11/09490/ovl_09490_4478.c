@@ -41,7 +41,7 @@ typedef float Mtx4[4][4];
 
 extern void *D_01B0B39C;
 
-extern void *Sg_PacketGetPtr(void);
+extern s32 Sg_PacketGetPtr(void);
 extern void *func_01B03CD8(void);
 extern void func_002DD128(Mtx4);
 extern float func_00110AF0(void *);
@@ -71,7 +71,7 @@ void func_01B04478(void *arg0, u_long128 *arg1, s32 arg2) {
     float s;
 
     param.unk00 = 0x1C;
-    param.pkt = Sg_PacketGetPtr();
+    param.pkt = (void *)Sg_PacketGetPtr();
     param.unk08 = 0x44;
     param.unk1B = arg2;
     param.unk09 = 0x80;

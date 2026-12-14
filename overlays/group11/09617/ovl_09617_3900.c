@@ -15,7 +15,7 @@ extern void func_01B0AA58(void *);
 extern void func_01B0DA30(void *);
 extern void func_01B02DB0(void *, void *, void *);
 extern void func_01B0D9C0(void *);
-extern void func_001C5E90(void *, u32, s32);
+extern int func_001C5E90(int a, int v, int z);
 extern void func_01B0DB88(void *);
 extern void func_01B0DA80(void *);
 extern void func_01B04478(void *);
@@ -564,7 +564,7 @@ retry:
             break;
         case 52:
             if (*(s32 *)(s + 0x20) <= 0) {
-                func_001C5E90(D_01B0073C, D_01B00748, 4);
+                func_001C5E90((int)D_01B0073C, D_01B00748, 4);
                 {
                     register u32 st __asm__("$3") = *(u32 *)(s + 0x18);
                     *(u32 *)(s + 0x18) = st + 1;

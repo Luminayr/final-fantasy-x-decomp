@@ -52,8 +52,8 @@ extern RenderCfg D_01B009D0;
 extern PBuf D_01B00A00[2];
 
 extern PPool D_01B18100[2];
-extern int D_01B181E0;
-extern int D_01B181E4;
+extern struct Chr *D_01B181E0;
+extern struct Chr *D_01B181E4;
 extern u8 D_01B181F0[];
 extern u8 D_01B18300[];
 extern u8 D_01B18410[];
@@ -72,8 +72,10 @@ void func_01B1A378(char *);
 void func_01B1A8D8(void *, void *, int);
 void func_01B1ABC0(void *, int, float, float);
 void func_01B1AC68(void *, void *, int);
-void func_00107428(int, int, int, float *);
-int func_0013B150(int);
+struct Chr;
+struct Vec4;
+void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
+struct Chr *func_0013B150(int id);
 void func_002678E0(void *, void *);
 void func_00267A68(void *, void *, void *, int);
 void func_002B4980(void *);
@@ -86,7 +88,7 @@ int func_01B19C58(void)
     float v[4];
     int i;
 
-    func_00107428(D_01B181E4, 0, 0, v);
+    func_00107428(D_01B181E4, 0, 0, (struct Vec4 *)v);
     for (i = 0; i < 83; i++) {
         func_01B18968(&D_01B18100[1], D_01B009C0, v);
     }

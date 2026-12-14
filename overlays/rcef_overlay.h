@@ -59,7 +59,9 @@ typedef struct RcefObj {
 extern RcefMainCtx D_00313CB0;
 extern s32 D_00313E50;
 
-void func_0019FC00(RcefMainCtx *ctx, int eff_id, void *res, int a3, int t0, int t1, int count, void *tbl, void *work);
+struct RcefMainCtx;
+struct HeapMgr;
+void func_0019FC00(struct RcefMainCtx *o, int a1, u8 *a2, int a3, int t0, u8 *t1, int t2, int *t3, struct HeapMgr *env);
 void func_0019FE38(RcefMainCtx *ctx);
 void func_0019FE48(RcefMainCtx *ctx);
 void func_0019FE58(RcefMainCtx *ctx);
@@ -106,7 +108,8 @@ void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
 
 Chr *rcefGetChrHandle(int chr_id);   /* 0x001A2AB0 */
 void func_00110C30(Chr *chr, s32 i, float v);
-int graphicCharacterInstanceSetMeshSegmentAlpha(int chr, int seg, int alpha); /* 0x00110BC8 */
+struct Chr;
+s8 graphicCharacterInstanceSetMeshSegmentAlpha(struct Chr *chr, s32 i, s32 v); /* 0x00110BC8 */
 
 /* One-block VU0 vector helpers (xyz only): all address operands are materialised before the block.
  * VEC3_SUB: d = a - b; VEC3_SCALE: d = a * (scalar bit pattern in an int register). */

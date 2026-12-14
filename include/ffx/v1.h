@@ -96,7 +96,7 @@ typedef struct LoadReq {
 void *func_0017DBC8(int size);
 void yiTexReadCallback(LoadReq *req);
 extern Blk64 D_005FFFD0[2]; /* DEBT(TYPE): two matrices built by yiGetLightInfo */
-void func_00184AA8(struct Sys597F00 *s, int a, int b, int c, int d, int e, int f, int g, int h);
+int func_00184AA8(struct Sys597F00 *s, void *buf, u32 size, void *aux, u32 flags, void *matrix, float *min, float *max, int debug);
 
 /* c_159A88 */
 extern s8 D_0030D438[];

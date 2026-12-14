@@ -69,7 +69,9 @@ void func_01B03E60(void *);
 Particle *func_01B03F98(void *, void *);
 void *func_01B03FF8(void *, void *, void *, float);
 void func_01B040D0(void *, int, float, float);
-void func_00107428(int, int, int, float *);
+struct Chr;
+struct Vec4;
+void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 void func_00267658(void *, int, int, int);
 void *func_002B49A0(void *, int, int);
 int func_002EFD78(void);
@@ -111,7 +113,7 @@ int func_01B02758(PPool *pool)
     int i;
     Particle *p;
 
-    func_00107428(D_01B01250, 0x85, 0, pos);
+    func_00107428((struct Chr *)D_01B01250, 0x85, 0, (struct Vec4 *)pos);
     if (D_01B01590 < 100) {
         p = func_01B024D0(pool, D_01B01164, pos);
         if (p == 0) {
@@ -154,7 +156,7 @@ int func_01B029F8(PPool *pool)
     int i;
     Particle *p;
 
-    func_00107428(D_01B01254, 0xA, 0, pos);
+    func_00107428((struct Chr *)D_01B01254, 0xA, 0, (struct Vec4 *)pos);
     if (D_01B01260 < 0x235 && D_01B01260 % 5 == 0) {
         func_01B024D0(pool, D_01B01164, pos);
     }

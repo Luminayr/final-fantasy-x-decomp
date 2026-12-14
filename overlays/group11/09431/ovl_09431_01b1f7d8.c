@@ -51,7 +51,8 @@ extern u8 D_01B2E100[];
 extern void *D_01B00048;
 extern Matrix D_01B00980, D_01B00AB0, D_01B00A30;
 extern void func_01B1F758(TrailQuery *);
-extern void *op1_md_draw(OmdH *, Draw *);
+struct OpMdDrawReq;
+extern int op1_md_draw(int a, struct OpMdDrawReq *req);
 
 /* Half-width direction perpendicular to the XZ tangent from prev to next. */
 static inline void section(Vec *delta, Vec *side, const Vec *next, const Vec *prev)
@@ -559,7 +560,7 @@ last:
             draw.projection[2] = wp;
             draw.projection[1] = wp;
             {
-                register void *ret asm("$2") = op1_md_draw(hp, dp);
+                register void *ret asm("$2") = (void *)op1_md_draw((int)hp, (struct OpMdDrawReq *)dp);
                 register u32 d3 asm("$3"), d5 asm("$5"), d6 asm("$6"), d7 asm("$7");
                 __asm__ volatile("" : "=r"(d3), "=r"(d5), "=r"(d6), "=r"(d7), "+r"(ret));
                 D_01B00048 = ret;

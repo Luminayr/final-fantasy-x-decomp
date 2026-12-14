@@ -50,7 +50,7 @@ extern u8 g_ovl_dat_0788[];
 extern void *g_ovl_res;
 extern u8 g_ovl_mgr[];
 
-extern void func_001C5E90(void *, int, int);
+extern int func_001C5E90(int a, int v, int z);
 extern void fn_ovl_6280(void *msg);
 extern void func_002DD0B0(void *, void *);
 extern float func_001ACED8(void);
@@ -72,7 +72,7 @@ void ovl_09120_19f8(Ovl9120Task *task) {
     if (eff->fB10 >= g_ovl_tbl_0378[eff->wB14]) {
         u8 *p768;
         if (eff->wB14 >= 2) {
-            func_001C5E90(g_ovl_p38c, -5, 0);
+            func_001C5E90((int)g_ovl_p38c, -5, 0);
         }
 
         p768 = g_ovl_dat_0768;

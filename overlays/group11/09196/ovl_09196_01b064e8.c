@@ -21,8 +21,8 @@ typedef struct Work64E8 {
 
 extern void Sg_AccSetAlpha(int, int);
 extern void MsSetScreenInfo(int, int, int);
-extern void MsCameraFree(void *);
-extern void MsCameraSetRect(void *, int, void *);
+extern int MsCameraFree(int id);
+extern void MsCameraSetRect(int h, int which, void *v);
 extern void func_01B183A8(void *);
 
 void func_01B064E8(TaskArg *s1)
@@ -53,7 +53,7 @@ loop:
             register void *t __asm__("$3");
             MsSetScreenInfo(0, 1, 0);
             MsSetScreenInfo(1, 0, 1);
-            MsCameraFree(s0->cam);
+            MsCameraFree((int)s0->cam);
             t = s1->task;
             arg[0] = t;
             func_01B183A8(arg);
@@ -62,8 +62,8 @@ loop:
         break;
     }
 
-    MsCameraSetRect(s0->cam, 1, s0->p24 + 0x20);
-    MsCameraSetRect(s0->cam, 0, s0->p28 + 0x20);
+    MsCameraSetRect((int)s0->cam, 1, s0->p24 + 0x20);
+    MsCameraSetRect((int)s0->cam, 0, s0->p28 + 0x20);
     s0->fB0 -= 0.04f;
     s0->f154 += 0x90;
     s0->timer--;

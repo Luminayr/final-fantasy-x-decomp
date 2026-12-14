@@ -16,7 +16,8 @@ typedef struct P6SeInit {
     int idx;                /* 0x14 */
 } P6SeInit;
 
-void *op_oef2_a_get(int res, int kind, int idx);
+struct Oef2Hdr;
+void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
 void func_01B0A550(P6SeInit *a);
 
 void func_01B0A260(register P6SeStart *a)
@@ -30,7 +31,7 @@ void func_01B0A2A8(register P6SeInit *a)
     P6SeObj *obj = a->obj;
 
     func_01B0A550(a);
-    obj->se = op_oef2_a_get(a->res, 6, a->idx);
+    obj->se = op_oef2_a_get((struct Oef2Hdr *)a->res, 6, a->idx);
     obj->frame = a->frame;
     obj->pos = a->pos;
     obj->vol = 64;

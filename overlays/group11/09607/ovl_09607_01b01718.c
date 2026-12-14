@@ -16,7 +16,7 @@ extern void func_01B08128(float *, float *, float *);
 extern void func_002DD128(float *);
 extern void func_002DD3C0(float *, float *, float *);
 extern void func_002DCF48(float *, float *);
-extern void func_00173B90(s32, s32, s32, s32, float *, float *, float *, s32);
+extern int func_00173B90(void *buf, int size, void *aux, int flags, void *matrix, float *min, float *max, int debug);
 
 void ovl_09607_01b01718(void)
 {
@@ -85,7 +85,7 @@ void ovl_09607_01b01718(void)
     pmax[1] = 0.0f;
     pmax[2] = 4.80000019f;
     pmax[3] = 1.0f;
-    func_00173B90(D_01B0BC9C, 0x80000, 0, 0, &m1[0][0], pmin, pmax, 1);
+    func_00173B90((void *)D_01B0BC9C, 0x80000, 0, 0, &m1[0][0], pmin, pmax, 1);
 
     {
         register float *p2b80 __asm__("$3") = s3->v2B80;

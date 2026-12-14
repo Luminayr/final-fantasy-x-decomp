@@ -15,17 +15,19 @@ extern s8 D_007649A0;
 extern char *D_01B00650[];
 extern HeapMgrV D_01B0A8D0;
 
-extern void pppInitEnv(HeapMgrV *m, int a, int b, int c);
-extern void func_00293D48(HeapMgrV *a, int b);
+struct HeapMgr;
+struct HeapCfg;
+extern void pppInitEnv(struct HeapMgr *m, struct HeapCfg *cfg, void *buf, int size);
+extern void func_00293D48(int a, int b);
 
 void func_01B01038(OvlR6Obj *o)
 {
     HeapMgrV *m = &D_01B0A8D0;
 
     if (m->w20 == 0) {
-        pppInitEnv(m, 0, o->wA0, o->wA4);
+        pppInitEnv((struct HeapMgr *)m, 0, (void *)o->wA0, o->wA4);
         if (D_007649A0 != 0) {
-            func_00293D48(m, 0x8003);
+            func_00293D48((int)m, 0x8003);
         }
     }
 }

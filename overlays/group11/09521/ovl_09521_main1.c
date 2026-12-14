@@ -56,7 +56,9 @@ void func_00267530(void *);
 void func_002675B0(void *);
 void func_00267658(void *, int, int, int);
 void func_00267FA0(void *, int);
-void func_00107428(int, int, int, float *);
+struct Chr;
+struct Vec4;
+void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 void func_00108910(int, int, float *);
 void func_001AACA0(void *);
 void func_001A9EE0(void *);
@@ -89,7 +91,7 @@ int func_01B19868(void)
     D_01B00840.rot[3] = 1;
     D_01B00840.scale[2] = D_01B00840.scale[1] = D_01B00840.scale[0] = 0.0625f;
     D_01B00840.scale[3] = 1.0f;
-    func_00107428(D_01B181E0, 0x55, 0, D_01B187A0);
+    func_00107428((struct Chr *)D_01B181E0, 0x55, 0, (struct Vec4 *)D_01B187A0);
     return 1;
 }
 

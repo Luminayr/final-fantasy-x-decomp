@@ -4,7 +4,7 @@
 #include "rcef_overlay.h"
 #include "vu0.h"
 
-extern void *D_01B005B8[];
+extern int D_01B005B8[];
 extern u8 D_01B005C0[0x38];
 extern int D_01B01420;
 extern u8 D_01B01430[];
@@ -27,7 +27,7 @@ extern s32 D_00313E48;
                      : "=&r"(tmp) : "r"(d), "r"(a), "f"(kf) : "memory")
 
 W3Task *func_0019FF90_t(RcefMainCtx *ctx, W3TaskFn fn) __asm__("func_0019FF90");
-int func_001BB930_x(int eff, int chr, int a2, int a3, int *p, int t1, int t2, int t3) __asm__("func_001BB930");
+int func_001BB930_x(int a, int b, u32 *o0, u32 *o1, u32 *o2, u32 *o3, u32 *o4, u32 *o5) __asm__("func_001BB930");
 void func_001E4C80(int a0, int a1);
 void func_001A4288(int se_id);
 void func_001A4370(int a0, int a1);
@@ -36,7 +36,7 @@ void func_001A2B80(int chr_id, int motion_id);
 float func_001A31D0(int chr_id);
 float func_001A3620(int a0, float f12, float f13, float f14);
 void func_001A3848(int a0, int a1, int a2);
-void func_001A3A40(int chr_id, void *p, int a2);
+void func_001A3A40(s32 id, float *src, float *dst);
 void func_001A3BB0(int chr_id);
 void func_001A3C50(int chr_id, int a1, void *out, float *in);
 void func_001A3740(int a0, int a1, int a2, int a3, int t0, int t1, int t2, int t3, int s0);
@@ -259,7 +259,7 @@ void func_01B00D80(W3Task *t)
     VEC3_ADD(D_01B01430 + 48, D_01B01430 + 48, D_01B01470);
     VEC3_ADD(D_01B01470, D_01B01470, D_01B01480);
     VEC3_ADD(D_01B01480, D_01B01480, D_01B01490);
-    func_001A3A40(tgt, D_01B01430, 0);
+    func_001A3A40(tgt, (float *)D_01B01430, 0);
     D_01B01420++;
     if (D_01B01420 >= 21) {
         int caster = D_00313CB0.caster;
@@ -295,7 +295,7 @@ void func_01B00FB0(W3Task *t)
     VEC3_ADD(D_01B01430 + 48, D_01B01430 + 48, D_01B01470);
     VEC3_ADD(D_01B01470, D_01B01470, D_01B01480);
     VEC3_ADD(D_01B01480, D_01B01480, D_01B01490);
-    func_001A3A40(tgt, D_01B01430, 0);
+    func_001A3A40(tgt, (float *)D_01B01430, 0);
     if (D_01B01420 == 5) {
         func_001A3740(255, 255, 255, 64, 0, 0, 0, 0, 16);
     }
@@ -334,7 +334,7 @@ void func_01B01198(W3Task *t)
     VEC3_ADD(D_01B01430 + 48, D_01B01430 + 48, D_01B01470);
     VEC3_ADD(D_01B01470, D_01B01470, D_01B01480);
     VEC3_ADD(D_01B01480, D_01B01480, D_01B01490);
-    func_001A3A40(tgt, D_01B01430, 0);
+    func_001A3A40(tgt, (float *)D_01B01430, 0);
     D_01B01420++;
     if (D_01B01420 >= 21) {
         func_001A3800(tgt, 0);
@@ -345,7 +345,7 @@ void func_01B01198(W3Task *t)
 
 int func_01B012E0(int eff_id)
 {
-    func_0019FC00(&D_00313CB0, eff_id, D_01B014D0, 0x01E80000, 0x00080000, 0x01D80000, 1, D_01B005B8, D_01B005C0);
+    func_0019FC00(&D_00313CB0, eff_id, D_01B014D0, 0x01E80000, 0x00080000, (u8 *)0x01D80000, 1, D_01B005B8, (struct HeapMgr *)D_01B005C0);
     func_0019FF90(&D_00313CB0, func_01B005F8);
     return 0;
 }

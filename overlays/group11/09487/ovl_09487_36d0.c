@@ -9,7 +9,8 @@ extern float D_01B00A00[4];
 extern void func_01B04BB8(void *);
 extern void func_00107378(int, void *);
 extern int func_00107BE8(int, int);
-extern float func_001109E0(int);
+struct Chr;
+extern float func_001109E0(struct Chr *chr);
 extern void func_002DD020(void *, void *, void *);
 extern void func_002DD0B0(void *, void *);
 extern void func_002DD0C0(void *, void *);
@@ -29,7 +30,7 @@ void func_01B036D0(float (*dst)[4], int a1)
 
     func_00107378(a1, mat);
     func_01B04BB8(mat);
-    d = func_001109E0(a1);
+    d = func_001109E0((struct Chr *)a1);
     func_002DD998(v, mat[2], -(d + D_01B0074C));
     func_002DD020(mat[3], mat[3], v);
     mat[3][1] += D_01B00750;

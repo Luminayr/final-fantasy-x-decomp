@@ -92,7 +92,9 @@ void func_00267530(void *);
 void func_002675B0(void *);
 void func_00267658(void *, int, int, int);
 int func_00267FA0(void *, int);
-void func_00107428(int, int, int, float *);
+struct Chr;
+struct Vec4;
+void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 void func_00108910(int, int, float *);
 void func_001AACA0(void *);
 void func_001A9EE0(void *);
@@ -168,7 +170,7 @@ int func_01B18BE0(void)
 
 int func_01B18C90(void)
 {
-    func_00107428(D_01B181E0, 0x66, 0, D_01B18740);
+    func_00107428((struct Chr *)D_01B181E0, 0x66, 0, (struct Vec4 *)D_01B18740);
     D_01B18740[1] -= 0.2f;
     D_006A3924 = &D_01B00510;
     func_001AACA0(D_006A3A70);

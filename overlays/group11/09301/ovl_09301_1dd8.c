@@ -22,7 +22,8 @@ extern u8 D_01B0C090[];
 extern u32 D_01B0C0BC;
 
 void func_001CE050(u32 a0, int a1);
-s32 func_00110B78(u32 a0);
+struct Chr;
+s32 func_00110B78(struct Chr *chr);
 void func_00110B80(u32 a0, s32 a1);
 
 void func_01B026C0(void *arg);
@@ -167,7 +168,7 @@ void func_01B01DD8(Ovl09301Arg *a0)
         arg.c6.a5 = 0;
         func_01B09CF8(&arg);
 
-        func_00110B80(*(u32 *)(s5 + 0x58), func_00110B78(*(u32 *)(s5 + 0x58)) & ~3);
+        func_00110B80(*(u32 *)(s5 + 0x58), func_00110B78((struct Chr *)(*(u32 *)(s5 + 0x58))) & ~3);
 
         arg.c6.a0 = D_01B016C0;
         arg.c6.a1 = s4;

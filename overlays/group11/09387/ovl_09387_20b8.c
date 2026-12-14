@@ -117,10 +117,10 @@ extern void func_1B08E98(void *);
 extern void func_1B0AFF8(void *);
 extern void func_1B0A788(void *);
 extern void func_1B0A750(void *);
-extern int func_001CE050(void *, int);
+extern int func_001CE050(int id, int b);
 extern int func_002D02E8(void *, int, int, int);
 extern int func_002D0570(int);
-extern void func_002EF0D0(void *, int, int);
+extern void *func_002EF0D0(void *dst, int value, int count);
 extern void func_1B03C60(void *);
 extern void func_1B04130(void *);
 extern void func_1B07268(void *);
@@ -364,7 +364,7 @@ void func_01B020B8(Arg20B8 *arg)
         if (s->timer < 170) {
             break;
         }
-        func_001CE050(g_670, 0x4A);
+        func_001CE050((int)g_670, 0x4A);
         func_002D02E8(g_668, 8, 10, 2);
         s->timer = 0;
         s->phase = 60;

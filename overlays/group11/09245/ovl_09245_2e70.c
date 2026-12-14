@@ -84,7 +84,7 @@ extern u8 D_01B020B0[];
 extern u8 D_01B0E390[];
 extern void *D_01B0E3BC;
 
-extern void func_001C5E90(void *, int, int);
+extern int func_001C5E90(int a, int v, int z);
 extern void func_001CE050(int, int);
 extern void func_001CE428(int, int);
 extern void func_01B042B0(void *);
@@ -243,7 +243,7 @@ retry:
             D_01B01260.f54 = ctx->f38;
             func_001CE428(ctx->p1C->w54, 0x100);
             func_001CE050(ctx->p1C->w54, 0x38);
-            func_001C5E90(D_01B00670, ctx->p1C->w54, 2);
+            func_001C5E90((int)D_01B00670, ctx->p1C->w54, 2);
             {
                 register u32 st __asm__("$3") = ctx->state;
                 ctx->timer = 0;

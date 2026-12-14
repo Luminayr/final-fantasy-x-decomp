@@ -127,14 +127,15 @@ extern u8 D_01B0CBC0[];
 void func_01B00A78(int a0);
 void opu_test_data_read(int a);
 int func_00294CD8(int a, int b);
-int func_00293CD8(int a);
+int func_00293CD8(u8 *p);
 void func_00293D48(int a, int b);
 void func_002AC750(int a);
 void func_002B22F8(s32 a, s32 b);
 int func_0029A8A8(int a);
 void func_001A9EE0(void *a0);
 void func_001AACA0(void *a0);
-void *opu_init(int a, void *b, void *c, void *d, int e, int f, void *g);
+struct R6Obj;
+struct R6Obj *opu_init(int a0, void *a1, void *a2, void *a3, int a4, int a5, int a6);
 void *op_oef2_a_get(void *res, int type, int idx);
 void op_oef2_set2(char *a);
 

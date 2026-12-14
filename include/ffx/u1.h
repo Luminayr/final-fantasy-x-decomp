@@ -104,10 +104,10 @@ extern Rec36E230 D_0036E230[];
 
 /* ---- c_14F628 / c_150630: script opcode handlers ---- */
 void Sg_PLightDefine(int idx, float x, float y, float z, float w, int a, int b, int c, int d);
-int func_00107428(Chr *chr, int bone, Vec4 *in, Vec4 *out); /* same as q7.h */
+void func_00107428(Chr *chr, int bone, Vec4 *in, Vec4 *out); /* same as q7.h */
 void func_00107210(Chr *chr, Chr *target, int v);
 void func_00107250(Chr *chr, Chr *target, int v, float x, float y, float z);
-int Ch_OptposGet(); /* DEBT(TYPE): q7.h declares (int, int, int); called as (Chr *, int, float *) like r2.h */
+void Ch_OptposGet(Chr *chr, int index, void *dst);
 void func_00105500(Chr *chr, int a, int b, int c, int d, int e);
 void func_001055B0(Chr *chr, int a, int b, int c, int d, int e);
 void func_00105670(Chr *chr, int a, int b, int c, int d, int e);

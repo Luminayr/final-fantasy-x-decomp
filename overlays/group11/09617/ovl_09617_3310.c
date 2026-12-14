@@ -7,14 +7,14 @@ extern void func_01B05CD8(void *);
 extern void func_002DD038(void *, void *, void *);
 extern void func_002DD068(void *, void *, float);
 extern void func_002DD020(void *, void *, void *);
-extern void func_001CE050(void *, s32);
+extern int func_001CE050(int id, int b);
 extern void func_01B05A70(void *);
 extern void func_01B08CA8(void *);
 extern void func_01B0AA58(void *);
 extern void func_01B0DA30(void *);
 extern void func_01B0D1C0(void *);
 extern void func_01B0D188(void *);
-extern void func_001C5E90(void *, u32, s32);
+extern int func_001C5E90(int a, int v, int z);
 extern void func_001CE2F0(void *, s32);
 extern void func_01B0EA88(void *);
 
@@ -133,7 +133,7 @@ retry:
             func_002DD020(s + 0x2C0, s + 0x40, vec);
             *(float *)(s + 0x2CC) = 1.0f;
             if (*(s32 *)(s + 0x20) == 0) {
-                func_001CE050(*(void **)(*(u8 **)(s + 0x30) + 0x54), 0x49);
+                func_001CE050((int)(*(void **)(*(u8 **)(s + 0x30) + 0x54)), 0x49);
             }
             if (*(float *)(s + 0x2C) >= 1.0f) {
                 func_002DD020(s + 0x2C0, s + 0x40, s + 0x50);
@@ -243,7 +243,7 @@ retry:
             arg.p.b = 0;
             func_01B0D188(p);
 
-            func_001C5E90(D_01B0073C, D_01B00748, 2);
+            func_001C5E90((int)D_01B0073C, D_01B00748, 2);
             {
                 register u8 *v1 __asm__("$3") = *(u8 **)(s + 0x30);
                 func_001CE2F0(*(void **)(v1 + 0x54), 5);

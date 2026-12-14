@@ -59,7 +59,7 @@ extern void func_01B28CC0(void *m);
 extern void func_01B2BC98(void *m);
 extern s32 func_001ACEA0(void);
 extern void func_001C69C8(s32 a0, s32 a1, s32 a2);
-extern void func_001C5E90(void *a0, s32 a1, s32 a2);
+extern int func_001C5E90(int a, int v, int z);
 extern void func_01B26338(void *m);
 extern void func_01B26240(void *m);
 extern void func_01B28DB8(void *m);
@@ -209,7 +209,7 @@ retry:
                     func_001C69C8(*(s32 *)(e + 0x74), g_tbl_06a0[func_001ACEA0() & 1], 1);
                     {
                         u8 *p = (u8 *)o->p2C + i * 0xA0;
-                        func_001C5E90(g_ptr_0730, *(s32 *)(p + 0x74), 6);
+                        func_001C5E90((int)g_ptr_0730, *(s32 *)(p + 0x74), 6);
                     }
                 }
             } else {

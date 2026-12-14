@@ -87,8 +87,8 @@ void func_002B37C0(void);
 
 float func_00110288(Chr *chr);
 void func_00173720(float *v);
-int Ch_OptposGet(int a, int b, int c);
-int func_00107428(Chr *chr, int bone, Vec4 *in, Vec4 *out); /* in may be 0 */
+void Ch_OptposGet(Chr *chr, int index, void *dst);
+void func_00107428(Chr *chr, int bone, Vec4 *in, Vec4 *out); /* in may be 0 */
 void op_m_copy(void *dst, void *src);
 
 void func_2067600(void);

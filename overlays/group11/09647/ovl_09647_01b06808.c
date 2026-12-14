@@ -88,7 +88,8 @@ void func_00110648(s32, s32);
 float func_001107C0(s32);
 float func_001107C8(s32);
 float func_001107D0(s32);
-float func_00110AF0(s32);
+struct Chr;
+float func_00110AF0(struct Chr *chr);
 s32 func_001B4E18(s32);
 s32 func_001B4E58(s32);
 void func_001B6790(s32, float *);
@@ -102,7 +103,8 @@ void func_00294468(void *, s32, s32);
 void func_002944B0(s32, s32, s32, s32);
 void func_002B4980(s32);
 void *func_002B49A0(s32, s32, s32);
-void func_002D02E8(s32, s32, s32, s32);
+struct Oef2Hdr;
+int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);
 void func_002DCEC8(float *, float *);
 void func_002DD020(float *, float *, float *);
 void func_002DD038(float *, float *, float *);
@@ -234,7 +236,7 @@ s32 func_01B06808(void)
     D_01B011F0.v20[0] = func_001107C0(D_01B00FF0);
     D_01B011F0.v20[1] = func_001107C8(D_01B00FF0);
     D_01B011F0.v20[2] = func_001107D0(D_01B00FF0);
-    D_01B011F0.v20[3] = func_00110AF0(D_01B00FF0);
+    D_01B011F0.v20[3] = func_00110AF0((struct Chr *)D_01B00FF0);
 
     call_func_01B11318(&D_01B00B60, &D_01B00A78, D_01B00830, &D_01B00B00, &D_01B00B30, &D_01B011F0);
     D_01B00B60.b14C = 1;
@@ -333,7 +335,7 @@ s32 func_01B06808(void)
 
     func_00267A68(D_01B17B58, D_01B17B84, D_01C0B2A0, 0x80000);
 
-    func_002D02E8(D_01B00668, 0, 1000, 2);
+    func_002D02E8((struct Oef2Hdr *)D_01B00668, 0, 1000, 2);
 
     func_002944B0(D_01B00668, 0, 1000, 2);
 

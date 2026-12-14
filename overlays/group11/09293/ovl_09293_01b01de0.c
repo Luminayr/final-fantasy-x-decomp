@@ -59,7 +59,8 @@ void *func_002B49A0(void *a0, int a1, int a2);
 float func_002B3DB0(float a0);
 float func_002B3DF8(float a0);
 int func_002EFD78(void);
-void func_002A7308(int a0, void *a1, int a2, int a3);
+struct Chr;
+void func_002A7308(void *buffer, struct Chr *chr, s32 mode, s32 work);
 
 void func_01B00CF8(void *a0, int a1, void *a2, void *a3, void *a4, void *a5, int a6);
 void *func_01B02608(int a0);
@@ -211,7 +212,7 @@ void func_01B021C0(void)
     void *s0 = func_01B02608(-1);
 
     func_01B04150(-1, 0x3C00, 0x2EE0);
-    func_002A7308(D_01B08180, s0, 1, 0);
+    func_002A7308((void *)D_01B08180, s0, 1, 0);
 }
 
 int func_01B02210(void)

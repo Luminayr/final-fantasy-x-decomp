@@ -25,7 +25,7 @@ extern u8 D_01B01490[];
 extern u8 D_01B17B58[];
 extern void *D_01B17B84;
 
-extern void func_0014D3F0(s32, s32, void *);
+extern void func_0014D3F0(int a, int b, int c);
 extern s32 func_001CE1A8(void *);
 extern void func_001CE2F0(void *, s32);
 extern void *func_002B49A0(void *, s32, s32);
@@ -76,10 +76,10 @@ void func_01B06888(TaskArg6888 *s2)
                 a2 = 2;
             }
             tex = func_002B49A0(p668, a1, a2);
-            func_0014D3F0(7, 0, tex);
+            func_0014D3F0(7, 0, (int)tex);
         } else {
             tex = func_002B49A0(D_01B00668, 5, 0);
-            func_0014D3F0(7, 0, tex);
+            func_0014D3F0(7, 0, (int)tex);
         }
         *(float *)(s5 + 0x18) = 0.0f;
         *(u8 *)(s5 + 0x1C) = 1;

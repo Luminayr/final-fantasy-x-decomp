@@ -8,7 +8,9 @@ extern s32 D_01D01C00;
 extern s32 D_01D01C04;
 extern void *D_01D01C08;
 
-extern void func_00107428(void *, s32, s32, float *);
+struct Chr;
+struct Vec4;
+extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 extern s32 func_001CDAF8(s32);
 extern void func_001CDC58(s32, s32);
 extern void func_001CE050(s32, s32);
@@ -45,7 +47,7 @@ s32 ovl_09229_0f70(void)
         func_001CE050(D_01D01C04, 0xCB);
     }
     if ((u32)(D_01D01C00 - 0x28) < 0x23) {
-        func_00107428(D_01D01C08, 0x11, 0, pos);
+        func_00107428(D_01D01C08, 0x11, 0, (struct Vec4 *)pos);
         func_01B00D80(pos);
     }
     (void)mat;

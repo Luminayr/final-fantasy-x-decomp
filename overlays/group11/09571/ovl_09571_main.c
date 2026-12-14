@@ -62,7 +62,9 @@ extern void func_01B00EC0(void *, void *, int);
 extern void func_01B00F70(void *);
 extern void func_01B010C8(void *);
 
-extern void func_00107428(void *, int, int, float *);
+struct Chr;
+struct Vec4;
+extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 extern int func_00116068(void);
 extern void *func_0013B150(int);
 extern int func_0014AA50(int);
@@ -120,7 +122,7 @@ int func_01B00968(void)
     D_006A3924 = &D_01B00610;
     func_001AACA0(D_006A3A70);
     func_001A9EE0(D_006A3970);
-    func_00107428(D_01B006C0, 0x2B, 0, pos);
+    func_00107428(D_01B006C0, 0x2B, 0, (struct Vec4 *)pos);
     D_01B00640.x = pos[0];
     D_01B00640.y = pos[1];
     D_01B00640.z = pos[2];

@@ -102,7 +102,9 @@ int func_00294B70(void *h, int a, int b);
 void func_00107378(void *chr, void *dst);
 void func_00110830(void *chr, void *m);
 void func_0026BEB0(void *m, int angle);
-void func_00107428_i(void *chr, int bone, int a2, void *dst) __asm__("func_00107428");
+struct Chr;
+struct Vec4;
+void func_00107428_i(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out) __asm__("func_00107428");
 
 #define DRAW_PART(part, mtx, k) \
     if ((part).enabled != 0) { \

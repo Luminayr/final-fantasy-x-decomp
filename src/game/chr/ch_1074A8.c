@@ -679,7 +679,7 @@ typedef struct {
     OptVec opt530[1];
 } ChrOptView;
 
-void Ch_OptposGet(int a, int i, int b)
+void Ch_OptposGet(Chr *a, int i, void *b)
 {
     ChrOptView *chr = (ChrOptView *)a;
     OptVec *dst = (OptVec *)b;
@@ -703,7 +703,7 @@ void func_00108990(Chr *chr, V128 *dst)
     *dst = chr->v6C0;
 }
 
-void func_001089A8(int a, int b)
+void func_001089A8(Chr *a, void *b)
 {
     Ch_OptposGet(a, 0, b);
 }
@@ -790,15 +790,15 @@ void Ch_OptposCalc(Chr *chr)
         }
         ov->opt530[idx].v.w = 1.0f;
     }
-    Ch_OptposGet((int)chr, 0, (int)&v2);
+    Ch_OptposGet(chr, 0, &v2);
     *(Vec4D *)((u8 *)chr + 0x6C0) = v2;
     *(float *)((u8 *)chr + 0x6C4) -= *(float *)((u8 *)chr + 0x500);
-    Ch_OptposGet((int)chr, 7, (int)&v2);
-    Ch_OptposGet((int)chr, 8, (int)&v3);
+    Ch_OptposGet(chr, 7, &v2);
+    Ch_OptposGet(chr, 8, &v3);
     v2.v.x = (v2.v.x + v3.v.x) * 0.5f;
     v2.v.z = (v2.v.z + v3.v.z) * 0.5f;
     v2.v.y = (v2.v.y > v3.v.y) ? v2.v.y : v3.v.y;
-    Ch_OptposGet((int)chr, 1, (int)&v3);
+    Ch_OptposGet(chr, 1, &v3);
     *(Vec4D *)((u8 *)chr + 0x690) = *(Vec4D *)((u8 *)chr + 0x6A0);
     v2.v.x = v3.v.x = (v3.v.x + v2.v.x) * 0.5f;
     v2.v.z = v3.v.z = (v3.v.z + v2.v.z) * 0.5f;

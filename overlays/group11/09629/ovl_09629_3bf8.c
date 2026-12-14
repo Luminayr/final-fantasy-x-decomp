@@ -101,8 +101,9 @@ extern u8 D_01B0E470[];
 extern void *D_01B0E49C;
 extern u8 D_01B0E4A0[];
 
-extern s32 Ch_SetCalcNorm(s32 a0, s32 a1);
-extern s32 MsGetChrHandle(s32 a0);
+struct Chr;
+extern s32 Ch_SetCalcNorm(struct Chr *chr, s32 v);
+extern struct Chr *MsGetChrHandle(int arg);
 extern s32 MsSetChrVisible(s32 a0, s32 a1);
 extern s32 func_001CE050(s32 a0, s32 a1);
 extern s32 MsEffectCheckMotion(s32 a0);

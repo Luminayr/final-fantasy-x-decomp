@@ -19,7 +19,7 @@ typedef struct {
     Data1a198 *data;
 } Arg1a198;
 
-extern s32 func_001CE050(void *a0, s32 a1);
+extern int func_001CE050(int id, int b);
 extern s32 func_001CE1A8(void *a0);
 extern void func_01B2CCF0(void **a0);
 
@@ -31,12 +31,12 @@ void ovl_09431_01b1a198(Arg1a198 *arg)
 loop:
     switch (data->state) {
     case 0:
-        func_001CE050(sub->obj, 186);
+        func_001CE050((int)sub->obj, 186);
         data->state++;
         break;
     case 1:
         if (func_001CE1A8(sub->obj) != 0) {
-            func_001CE050(sub->obj, 187);
+            func_001CE050((int)sub->obj, 187);
             data->timer = 0;
             data->state++;
         }
@@ -48,7 +48,7 @@ loop:
         data->state = 10;
         goto loop;
     case 10:
-        func_001CE050(sub->obj, 188);
+        func_001CE050((int)sub->obj, 188);
         data->state++;
         break;
     case 11:
@@ -58,7 +58,7 @@ loop:
         }
         break;
     case 20:
-        func_001CE050(sub->obj, 190);
+        func_001CE050((int)sub->obj, 190);
         data->state++;
         break;
     case 21:

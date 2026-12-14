@@ -104,7 +104,7 @@ void func_001B66E0(BtlChr *c, float *v) {
     if (id != 0xFF) {
         t = MsGetChrHandle(id);
         if (t != 0) {
-            Ch_OptposGet(t, c->f101, v);
+            Ch_OptposGet((Chr *)t, c->f101, v);
         }
     }
     if (t == 0) {

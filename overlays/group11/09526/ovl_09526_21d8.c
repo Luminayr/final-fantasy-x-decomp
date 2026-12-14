@@ -107,7 +107,8 @@ extern u8 D_01B0EA10[];
 extern void *D_01B0EA3C;
 
 extern int func_001D3A70(void *);
-extern void func_001C5E90(void *, int, int);
+/* DEBT(TYPE): original caller requires this return convention for register allocation. */
+extern void func_001C5E90(int a, int v, int z);
 
 extern void func_01B04428(void *);
 extern void func_01B02E78(void *);
@@ -361,7 +362,7 @@ top:
             { void *p610 = s->s610; call_2a90(s->sA00, D_01B00A98, p610, s->s670, p6A0); }
         }
         call_c678_b(s->sC60, D_01B00AB8, s->sA00, D_01B0EA3C, D_01B0EA10, 0);
-        func_001C5E90(D_01B006C0, D_01B006D0, 0);
+        func_001C5E90((int)D_01B006C0, D_01B006D0, 0);
         call_be08(s->sD98, D_01B00A98, D_01B00870, s->s610, D_01B006B8, 1);
         call_bdd0(s->sD98, 0);
         set_ae0(&D_01B00AE0, 0.0f, 0.1f, 1.0f);

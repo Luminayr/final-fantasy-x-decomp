@@ -124,7 +124,7 @@ extern void func_01B0E7C0(void *);
 extern void func_01B096F0(void *);
 extern void func_01B07048(void *);
 extern void func_01B079B0(void *);
-extern void func_0014D3F0(s32, s32, void *);
+extern void func_0014D3F0(int a, int b, int c);
 extern void func_001CE050(s32, s32);
 extern s32 MsEffectCheckMotion(s32);
 extern void *op_oef2_a_get(void *, s32, s32);
@@ -155,7 +155,7 @@ void func_01B06060(Task *task)
 again:
     switch (work->state) {
     case 0:
-        func_0014D3F0(7, 0, op_oef2_a_get(D_01B00690, 5, 0));
+        func_0014D3F0(7, 0, (int)op_oef2_a_get(D_01B00690, 5, 0));
         a[0].p = &D_01B02C00[0];
         a[1].p = D_01B00A88;
         a[2].i = D_01B006A8;

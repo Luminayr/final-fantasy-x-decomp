@@ -2,7 +2,7 @@
 
 extern int g_ovl_6430;
 
-extern int func_001BB7F8(int, int, int *, int, int);
+extern int func_001BB7F8(int a, int b, int *outA, int *outB, int *outC);
 extern int fn_ovl_1660(int);
 
 int ovl_09391_0cd0(void)

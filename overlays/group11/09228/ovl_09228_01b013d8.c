@@ -70,8 +70,10 @@ extern Mat4 D_006A3A70;
 extern Mat4 D_006A3AB0;
 extern void *D_006A3BCC;
 
-void func_001072F8(s32, s32, void *);
-void func_00107428(s32, s32, s32, void *);
+struct Chr;
+void func_001072F8(struct Chr *chr, int i, void *dst);
+struct Vec4;
+void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 void func_00110830(s32, void *);
 void func_001A9EE0(void *);
 void func_001AACA0(void *);

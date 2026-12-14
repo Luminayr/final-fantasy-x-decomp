@@ -293,7 +293,8 @@ void MsMoveSplineSet(int v);
 void func_001AC3D0(float *dst, float *a, float *b);
 void func_001AC258(float *dst, float *a, float *b, float f);
 void func_001AC290(float *dst, float *a, float *b, float f1, float f2);
-int Ch_OptposGet(void *ch, int idx, float *out);
+struct Chr;
+void Ch_OptposGet(struct Chr *chr, int index, void *dst);
 
 void MsSetBallSpline(int id) {
     float pos[4];

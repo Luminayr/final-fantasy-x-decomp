@@ -105,7 +105,8 @@ extern u8 D_01B0B9B0[];
 extern u8 D_01BADF00[];
 
 extern s32 func_00297C28(void *, int, int, int, int, int, int);
-extern void func_00297CE8(s32);
+struct Chr;
+extern void func_00297CE8(struct Chr *key);
 extern void *func_002B49A0(void *, int, int);
 
 extern void *func_01B012C0(int);
@@ -304,7 +305,7 @@ void ovl_09552_0f30(OvlTask *a0)
     }
     if (D_01B05CA4 > 0) {
         if (--D_01B05CA4 == 0) {
-            func_00297CE8(D_01B05CA0);
+            func_00297CE8((struct Chr *)D_01B05CA0);
         }
     }
     r = func_01B02F18(D_01B059C8);

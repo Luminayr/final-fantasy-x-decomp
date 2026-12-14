@@ -66,7 +66,8 @@ extern void ovl_set_pos(int, void *);
 extern void ovl_spawn(void *, void *, int, int, int, void *, float);
 extern void ovl_init_7b0(void *, void *, void *);
 extern void ovl_6f68(void *, int);
-extern void func_00297CE8(int);
+struct Chr;
+extern void func_00297CE8(struct Chr *key);
 
 void ovl_09491_0ed8(void)
 {
@@ -179,6 +180,6 @@ void ovl_09491_1250(void)
 {
     Work9491 *w = g_work;
 
-    func_00297CE8(w->f7fc);
+    func_00297CE8((struct Chr *)w->f7fc);
     w->f7fc = -1;
 }

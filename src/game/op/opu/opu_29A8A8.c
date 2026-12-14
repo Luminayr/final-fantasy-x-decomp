@@ -359,7 +359,7 @@ do_tgt:
                         i = (s32)opd_target_handle_by_index(DBG.b3E);
                         if (i != 0) {
                             float pos[4];
-                            Ch_OptposGet(i, 0, (int)pos);
+                            Ch_OptposGet((Chr *)i, 0, pos);
                             func_002B5978(&D_0054B7C0.x, pos, 1.0f);
                             DBG.b45 = ((u16 (*)(int))func_0029B680)(DBG.b3E);
                         }
@@ -795,7 +795,7 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
         break;
     case 0xC000:
         f = Sg_GetSuimen();
-        Ch_OptposGet((int)owu_chr_hd[sub->b18], 1, (int)th);
+        Ch_OptposGet((Chr *)owu_chr_hd[sub->b18], 1, th);
         if (f <= ((float *)th)[1]) {
             ofs = (s16)pc[1];
             goto do_jump;

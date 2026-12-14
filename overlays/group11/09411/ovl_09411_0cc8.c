@@ -12,11 +12,12 @@ typedef struct {
 } EffObj;
 
 extern int func_01B01430(int);
-extern void func_001089E0(int, int, int, void *);
+struct Chr;
+extern void func_001089E0(struct Chr *a, s32 b, s32 c, void *d);
 
 void ovl_09411_0cc8(EffObj *o)
 {
-    func_001089E0(func_01B01430(-1), 2, 0, o->b80);
+    func_001089E0((struct Chr *)func_01B01430(-1), 2, 0, o->b80);
     o->b126 = 2;
     MMI_COPY_LQ_A3(o->bD0, o->bB0);
     MMI_COPY_SQ_A3(o->bD0);

@@ -20,7 +20,7 @@ extern void func_01B0C038(void *);
 extern void func_01B0E198(void *);
 extern void func_01B04328(void *);
 extern void *func_002B49A0(void *, int, int);
-extern void func_0014D3F0(int, int, void *);
+extern void func_0014D3F0(int a, int b, int c);
 
 static __inline__ void call_f148(void *a, void *b, void *c) { void *m[3]; m[0] = a; m[1] = b; m[2] = c; func_01B0F148(m); }
 static __inline__ void call_f550(void *a, void *b) { void *m[2]; m[0] = a; m[1] = b; func_01B0F550(m); }
@@ -74,6 +74,6 @@ void func_01B02D50(u8 *s0, void *s3, u8 *s2)
     call_e198(s0 + 0x200, D_01B00A48, s5, D_01B1055C, D_01B10530, 0);
     call_4328(D_01B00A68, 0, 0, 5.0f, 12.0f, 1.0f, 0, 5.0f, 0);
 
-    func_0014D3F0(7, 1, func_002B49A0(D_01B00640, 5, 0));
+    func_0014D3F0(7, 1, (int)func_002B49A0(D_01B00640, 5, 0));
     *(int *)(s0 + 0x18) = 0;
 }

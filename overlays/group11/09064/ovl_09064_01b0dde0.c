@@ -38,7 +38,7 @@ extern u128 D_006F2CE0[];
 extern u8 *func_0011A538(s32 *out);
 extern u32 *func_002DB6D8(s32 ch);
 extern void func_002F8660(s32 a0);
-extern void func_002DBA28(u32 *ch, void *pkt);
+extern void func_002DBA28(void *address, int memory);
 extern void func_002DA610(s32 a0, s32 a1);
 
 void ovl_09064_01b0dde0(PktDDE0 *pkt, u32 r, u32 g, u32 b, u32 a, float x0, float y0, float x1, float y1)
@@ -115,6 +115,6 @@ void ovl_09064_01b0dde0(PktDDE0 *pkt, u32 r, u32 g, u32 b, u32 a, float x0, floa
     ch = func_002DB6D8(2);
     *ch |= 0x40;
     func_002F8660(0);
-    func_002DBA28(ch, pkt);
+    func_002DBA28(ch, (int)pkt);
     func_002DA610(0, 0);
 }

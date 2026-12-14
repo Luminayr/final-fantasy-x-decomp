@@ -4,10 +4,10 @@
 
 extern struct HeapMgr *D_006A3924;
 
-int _pppRunPart(void *part, void *arg);
+int _pppRunPart(void *a, int flags);
 
 int func_01B0B568(register struct HeapMgr *heap, register void *part, register void *arg)
 {
     D_006A3924 = heap;
-    return _pppRunPart(part, arg);
+    return _pppRunPart(part, (int)arg);
 }

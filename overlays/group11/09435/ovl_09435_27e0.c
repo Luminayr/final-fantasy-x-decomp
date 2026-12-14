@@ -6,12 +6,13 @@ typedef struct {
 } Work9435;
 
 extern Work9435 *D_01B09248;
-extern void func_00297CE8(int);
+struct Chr;
+extern void func_00297CE8(struct Chr *key);
 
 void func_01B027E0(void)
 {
     Work9435 *w = D_01B09248;
 
-    func_00297CE8(w->wD34);
+    func_00297CE8((struct Chr *)w->wD34);
     w->wD34 = -1;
 }

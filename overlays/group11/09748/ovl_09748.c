@@ -174,7 +174,7 @@ void func_01B00A18(P48Part *o, int id,
     float sx, float sy, float sz)
 {
     D_006A3924 = &D_01B01390;
-    _pppStartPart((OefPartObj *)o, 0x1000, D_01D01450.pdt[id], 1);
+    _pppStartPart((struct PppMngFull *)o, 0x1000, (u32 *)D_01D01450.pdt[id], 1);
     o->rotation[0] = (int)rx;
     o->rotation[1] = (int)ry;
     o->position[0] = x;
@@ -284,7 +284,7 @@ int func_01B00CE0(void)
             if (i == 0 && e->cnt == 34) {
                 func_01B00A18(&D_01B01290, 0, 0.0f, 0.0f, 0.0f, 0.0f,
                     (float)(-e->a16 - 0x4000), 0.0f, 0.15f, 0.15f, 0.15f);
-                func_00107428(D_01D013F0[0].hnd, 38, 0, D_01B01290.position);
+                func_00107428(D_01D013F0[0].hnd, 38, 0, (struct Vec4 *)D_01B01290.position);
                 { register int ang __asm__("$5") = D_01D013F0[0].a16;
                 func_01B00738(v, 10.0f, ang); }
                 D_01B01290.position[0] += v[0];

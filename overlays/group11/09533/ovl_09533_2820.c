@@ -33,7 +33,9 @@ extern void *D_006A3BCC;
 extern void func_001AACA0(void *);
 extern void func_001A9EE0(void *);
 extern s32 func_0014AA50(s32);
-extern void func_00107428(void *, s32, s32, float *);
+struct Chr;
+struct Vec4;
+extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 extern void MsEffectTerminate(s32);
 extern int func_01B02BC0(void *, ...);
 extern int func_01B02C18(void *, ...);
@@ -66,7 +68,7 @@ int func_01B02820(void)
         func_01B02C18(D_01B03918, D_01B00F78.w00);
         if (D_01B00F78.w00 == 0) {
             for (i = 0; i < 10; i++) {
-                func_00107428(D_01B00DA4, 0, 0, D_01B00DC0[i]);
+                func_00107428(D_01B00DA4, 0, 0, (struct Vec4 *)D_01B00DC0[i]);
             }
         }
         if (D_01B00F78.w00 < 0xAA) {
@@ -76,7 +78,7 @@ int func_01B02820(void)
                 D_01B00DC0[j + 1][1] = D_01B00DC0[j][1];
                 D_01B00DC0[j + 1][2] = D_01B00DC0[j][2];
             }
-            func_00107428(D_01B00DA4, 0, 0, D_01B00DC0[0]);
+            func_00107428(D_01B00DA4, 0, 0, (struct Vec4 *)D_01B00DC0[0]);
             func_01B03590(&D_01B00F78);
         }
     }

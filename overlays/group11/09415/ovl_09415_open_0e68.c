@@ -58,7 +58,9 @@ extern void func_01B022B0(void *);
 extern PartItem *func_01B023E8(void *, void *);
 extern void *func_01B02448(void *, void *, void *, float);
 extern void func_01B02520(void *, int, float, float);
-extern void func_00107428(int, int, int, void *);
+struct Chr;
+struct Vec4;
+extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 extern void func_00267658(void *, int, int, int);
 extern void *func_002B49A0(void *, int, int);
 extern float func_002D56C0(float);
@@ -89,7 +91,7 @@ int func_01B01090(int idx)
     float pos[4];
     int i;
 
-    func_00107428(D_01B00588[idx], 0x39, 0, pos);
+    func_00107428((struct Chr *)D_01B00588[idx], 0x39, 0, (struct Vec4 *)pos);
     for (i = 0; i < 5; i++) {
         func_01B00E68(&D_01B00C50, D_01B00C00, pos);
     }

@@ -28,7 +28,9 @@ extern void func_01B018D0(void *, void *, float *);
 extern void func_01B03438(char *);
 extern void func_01B03A10(void *);
 extern int func_01B03BA8(void *, void *, int, float);
-extern void func_00107428(int, int, int, float *);
+struct Chr;
+struct Vec4;
+extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 extern int func_0014AA50(int);
 
 int func_01B01C68(PtPool *pool)
@@ -37,7 +39,7 @@ int func_01B01C68(PtPool *pool)
     int i;
     PtObj *obj;
 
-    func_00107428(D_01B01054, 1, 0, pos);
+    func_00107428((struct Chr *)D_01B01054, 1, 0, (struct Vec4 *)pos);
     if (D_01B01060 < 0x50) {
         for (i = 0; i < 12; i++) {
             func_01B01658(pool, D_01B00FD0, pos);

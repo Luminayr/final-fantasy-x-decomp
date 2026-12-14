@@ -263,7 +263,8 @@ s8 func_0010B348(void)
 }
 
 extern s8 D_00303698[];
-extern void Ch_OptposGet(Chr *, int, void *);
+struct Chr;
+extern void Ch_OptposGet(struct Chr *chr, int index, void *dst);
 extern void func_002DD900(void *, void *, void *, int);
 
 s32 func_0010B358(Chr *chr, void *m)

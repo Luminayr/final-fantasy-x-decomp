@@ -82,7 +82,8 @@ extern u8 D_01B00B88[];
 extern u8 D_01B0FA50[];
 extern int D_01B0FA7C;
 
-extern int func_00110B78(int);
+struct Chr;
+extern s32 func_00110B78(struct Chr *chr);
 extern void func_00110B80(int, int);
 extern void func_002DD0B0(void *, void *);
 extern void func_01B042E8(void *, void *);
@@ -210,7 +211,7 @@ retry:
             u00.s00.p04 = p2650;
             func_01B06898(&u00);
 
-            func_00110B80(st->w2368, func_00110B78(st->w2368) & ~0x10);
+            func_00110B80(st->w2368, func_00110B78((struct Chr *)st->w2368) & ~0x10);
             func_01B04EA0(st->sub22B0, p2310);
             func_01B04D28(st->sub20, p2310);
             func_01B042E8(st->sub22D4, p2650);

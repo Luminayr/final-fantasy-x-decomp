@@ -21,7 +21,7 @@ extern u8 D_01C03DD0[];
 extern void *op_oef2_a_get(void *, s32, s32);
 extern void func_002DA610(s32, s32);
 extern void *func_002DB6D8(s32);
-extern void func_002DBA28(void *, void *);
+extern void func_002DBA28(void *address, int memory);
 
 void func_01B02B30(s32 sym, s32 x, s32 y16, s32 w, s32 h, s32 rgb, s32 alpha) {
     void *ch;
@@ -135,6 +135,6 @@ void func_01B02B30(s32 sym, s32 x, s32 y16, s32 w, s32 h, s32 rgb, s32 alpha) {
     p->w[2] = 0;
     p->w[3] = 0;
 
-    func_002DBA28(ch, (void *)0xF0000000);
+    func_002DBA28(ch, 0xF0000000);
     func_002DA610(0, 0);
 }

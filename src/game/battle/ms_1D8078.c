@@ -47,7 +47,8 @@ void func_001D8128(int a, int b, int *outa, int *outb)
 void func_001AC188(void *dst, void *a, void *b);
 float func_001AC458(void *screen, void *matrix, void *vertex, int mode);
 void func_001B69D0(int id, void *pos);
-int Ch_OptposGet(Chr *chr, int idx, void *pos);
+struct Chr;
+void Ch_OptposGet(struct Chr *chr, int index, void *dst);
 
 static inline void _ms_clamp_min(int lo, int *p)
 {

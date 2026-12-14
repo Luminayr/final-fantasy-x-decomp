@@ -130,7 +130,8 @@ extern void func_01B09408(void *);
 extern int func_01B03100(int);
 extern void func_0010D380(int, int, int);
 extern void func_0010D3A8(int, int, int);
-extern void func_002A7308(void *, int, int, int);
+struct Chr;
+extern void func_002A7308(void *buffer, struct Chr *chr, s32 mode, s32 work);
 extern void func_01B05BD8(void *, void *, int, int, int, int, float);
 extern void func_01B094C8(void *, int, void *, int);
 extern void func_01B09028(void *, int, int, float, float);
@@ -249,7 +250,7 @@ void func_01B026B0(void)
 
     func_0010D380(s0, -1, 0x3C00);
     func_0010D3A8(s0, -1, 0x2EE0);
-    func_002A7308(D_01B09914, s0, 1, 0);
+    func_002A7308(D_01B09914, (struct Chr *)s0, 1, 0);
     func_0010D380(s0, -1, -1);
     func_0010D3A8(s0, -1, -1);
 }

@@ -41,7 +41,7 @@ extern void *g_ptr_1cdc;
 extern void func_01B0F0A0(void *m);
 extern void func_01B0F068(void *m);
 extern void func_01B0F910(void *m);
-extern void func_001C5E90(void *a0, u8 a1, s32 a2);
+extern int func_001C5E90(int a, int v, int z);
 extern void func_01B10968(void *m);
 
 void ovl_09556_01b05478(Arg5478 *arg)
@@ -206,7 +206,7 @@ state1:
                 func_01B0F910(a0r);
             }
         }
-        func_001C5E90(g_ptr_0508, g_byte_0518, 0);
+        func_001C5E90((int)g_ptr_0508, g_byte_0518, 0);
         {
             register s32 s __asm__("$3") = o->state;
             s++;

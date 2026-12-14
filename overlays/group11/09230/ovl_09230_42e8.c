@@ -41,15 +41,17 @@ typedef struct {
 } Motion;
 
 extern void (*D_01B022C8[])(Matrix, Vector);
-extern void func_00110C30(int, int, float);
+struct Chr;
+extern void func_00110C30(struct Chr *chr, s32 i, float v);
 extern void func_002DD0B0(void *, void *);
 extern void func_002DD068(void *, void *, float);
 extern void func_002DCE08(void *, void *, void *);
 extern void func_002DCE38(void *, void *, void *);
 extern void func_002DCEC8(void *, void *);
-extern void *Ch_GetRootGlobalMatrix(int, int);
+struct Chr;
+extern void *Ch_GetRootGlobalMatrix(struct Chr *chr, void *src);
 extern void func_002DCF48(void *, void *);
-extern void func_00108DA0(int, int, void *);
+extern void func_00108DA0(struct Chr *chr, s32 i, s32 v);
 
 static __inline__ float tenth(void)
 {
@@ -96,7 +98,7 @@ void func_01B042E8(Update *ctx)
                 m->animating = 0;
                 m->value = m->from + m->delta;
             }
-            func_00110C30(m->actor, m->channel, m->value);
+            func_00110C30((struct Chr *)m->actor, m->channel, m->value);
         }
         D_01B022C8[m->rotation_type](m->orientation, m->rotation->pos);
         func_002DD0B0(m->scale, m->scaling->pos);
@@ -141,11 +143,11 @@ void func_01B042E8(Update *ctx)
             func_002DD0B0(m->transform[3], ((Vector *)q)[3]);
             __asm__("" : "=r"(q));
         }
-        func_002DCF48(temp, Ch_GetRootGlobalMatrix(m->actor, 0));
+        func_002DCF48(temp, Ch_GetRootGlobalMatrix((struct Chr *)m->actor, 0));
         func_002DCE38(m->world, temp, combined);
         m->world[3][0] *= 1000000.0f;
         m->world[3][1] *= 1000000.0f;
         m->world[3][2] *= 1000000.0f;
-        func_00108DA0(m->actor, m->element, m->world);
+        func_00108DA0((struct Chr *)m->actor, m->element, (s32)m->world);
     }
 }

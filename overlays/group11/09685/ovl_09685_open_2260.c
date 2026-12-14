@@ -34,7 +34,7 @@ extern void func_001CDC58(void *, int);
 extern void func_001CDDD8(void *);
 extern int func_0029B830(int);
 extern void func_002B2C50(int);
-extern void func_002B2F20(void *);
+extern void func_002B2F20(u32 id);
 
 int func_01B02260(void)
 {
@@ -72,7 +72,7 @@ int func_01B02318(void)
     D_01B00464 = D_01B00460;
     if (func_0014AA50(0xD) != 0) {
         func_01B03450(D_01B00F98);
-        func_002B2F20(D_01B00E74);
+        func_002B2F20((u32)D_01B00E74);
         func_002B2C50(0);
         func_01B02910(D_01B04508);
         func_01B02910(D_01B04530, D_01B00E70);
@@ -85,7 +85,7 @@ int func_01B02318(void)
     if (func_0014AA50(0xC) != 0) {
         func_01B03450(D_01B00F98);
         func_01B03450(D_01B010A8);
-        func_002B2F20(D_01B00E74);
+        func_002B2F20((u32)D_01B00E74);
         func_002B2C50(0);
         func_01B02910(D_01B04530, D_01B00E70);
         func_001CDDD8(D_01B0046C);

@@ -44,7 +44,7 @@ typedef struct {
 extern State9475 *D_01B0A068;
 extern void *D_01B0A078;
 
-extern void *Sg_PacketGetPtr(void);
+extern s32 Sg_PacketGetPtr(void);
 extern void func_01B05078(void *, void *);
 extern void func_002DCE38(void *, void *, void *);
 extern void func_01B05258(void *);
@@ -68,7 +68,7 @@ void func_01B02AF8(void *arg0)
         draw.w00 = c28;
     }
     {
-        void *pkt = Sg_PacketGetPtr();
+        void *pkt = (void *)Sg_PacketGetPtr();
         int c128 = 128;
         int c68 = 68;
         int c20;

@@ -1,7 +1,6 @@
 /* tu_328 0x2b33f8-0x2b4630: low; ~op (config/tu_map.tsv) */
 /* DEBT(NAME): module and names guessed: EE kernel thread/semaphore wrappers (SDK) (see w10.h). */
 #define func_002B3EA8 _hdr_func_002B3EA8
-#define func_002B3888 _hdr_func_002B3888
 #define func_002B3938 _hdr_func_002B3938
 #define func_002B39C0 _hdr_func_002B39C0
 #define func_002B3A48 _hdr_func_002B3A48
@@ -13,7 +12,6 @@
 #include "ffx/w10.h"
 #include "ffx/g4.h"
 #include "ffx/r7.h"
-#undef func_002B3888
 #undef func_002B3938
 #undef func_002B39C0
 #undef func_002B3A48
@@ -290,8 +288,8 @@ void op_pad_set(int pad, int unused_arg, u16 in)
 }
 
 /* DEBT(FAKE): This C reconstruction reproduces handwritten assembly for hand-managed return address. */
-s32 func_002B3888(s32 a) {
-    register s32 ra __asm__("$31");
+void *func_002B3888(s32 a) {
+    register s32 ra __asm__("$31"); /* DEBT(REG): record the caller on scratch exhaustion. */
     s32 idx = D_004F3F80;
     s32 v6;
     s32 v7;
@@ -302,13 +300,13 @@ s32 func_002B3888(s32 a) {
             idx++;
             D_004F3F80 = idx;
             (&D_00703F20)[idx] = v7;
-            return v6;
+            return (void *)v6;
         }
     }
     *(s32 *)0x70003FE0 = a;
-    __asm__ volatile("");
+    __asm__ volatile(""); /* DEBT(ORDER): preserve diagnostic store order. */
     *(volatile s32 *)0x70003FF0 = ra;
-    __asm__ volatile("");
+    __asm__ volatile(""); /* DEBT(ORDER): preserve diagnostic store order. */
     func_00120108(D_00575B50);
     func_002EA328(1);
 }

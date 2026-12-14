@@ -54,10 +54,11 @@ typedef struct P2TexObj {
 } P2TexObj;
 
 int yiDObjToOMD(int a, int b);
-int func_00173B90(void *buf, int size, int a, int b, float *m, float *vmin, float *vmax, int c);
+int func_00173B90(void *buf, int size, void *aux, int flags, void *matrix, float *min, float *max, int debug);
 extern int func_00173CD8(void *mesh, float *min, float *max, int height, unsigned long frame, unsigned long scissor, float scale);
 void func_001AF2E8(float *v);
-int func_002967E8(P2TexObj *th, s16 *pc);
+/* DEBT(TYPE): original caller requires this return convention for register allocation. */
+int func_002967E8(int a0, u16 *b);
 void *op_malloc(void *heap, int size);
 void op_free(void *heap, void *p);
 void func_002B5318(void *dst, void *src, float *v);
@@ -65,9 +66,9 @@ void func_002B5348(void *dst, void *src, void *a, void *b);
 void func_002B56D8(void *dst, void *a, void *b);
 void func_002B5978(float *dst, float *src, float s);
 void op_unit_m_scale(void *m, float s);
-void op_md_draw_map_test(int a, void *m, int c);
-void func_002CF040(P2Upload *u, void *buf);
-void func_002CF1D0(P2Upload *u, void *buf);
+void op_md_draw_map_test(int a, int b, int c);
+void func_002CF040(s16 *v, int src);
+void func_002CF1D0(s16 *values, int destination);
 void *opus_local_get(P2TexObj *th, P2Param *sub);
 
 s16 *func_01B026A8(P2TexObj *th, s16 *pc)
@@ -98,10 +99,10 @@ s16 *func_01B026A8(P2TexObj *th, s16 *pc)
         func_002B5348(th->m80, th->m80, prm->v30, prm->v90);
         func_002B56D8(th->m80, opus_local_get(th, prm), th->m80);
         func_002B56D8(th->mC0, th->m2C0, th->m80);
-        op_md_draw_map_test(0x06800000, th->mC0, 0x01F00000);
+        op_md_draw_map_test(0x06800000, (int)th->mC0, 0x01F00000);
         break;
     case 0x2000:
-        func_002967E8(th, pc);
+        func_002967E8((int)th, pc);
         op_free(th->heap, prm->buf);
         prm->buf = op_malloc(th->heap, 0x40000);
         src = (s16 *)((u8 *)pc + pc[1]);
@@ -137,10 +138,10 @@ s16 *func_01B026A8(P2TexObj *th, s16 *pc)
         up.y = 0;
         up.w = 0x100;
         up.h = 0x100;
-        func_002CF1D0(&up, op_malloc(th->heap, 0x40000));
+        func_002CF1D0((s16 *)&up, (int)op_malloc(th->heap, 0x40000));
         break;
     case 0x3000:
-        func_002967E8(th, pc);
+        func_002967E8((int)th, pc);
         src = (s16 *)((u8 *)pc + pc[1]);
         pc += 2;
         th->t.h[0] = src[0];
@@ -156,7 +157,7 @@ s16 *func_01B026A8(P2TexObj *th, s16 *pc)
         up.y = 0;
         up.w = 0x100;
         up.h = 0x100;
-        func_002CF040(&up, prm->buf);
+        func_002CF040((s16 *)&up, (int)prm->buf);
         break;
     }
     return pc;

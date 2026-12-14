@@ -21,7 +21,7 @@ void func_002DA928(void *a0, int a1, int a2, int a3, int a4, int a5, int a6, int
 void func_002F8660(int a0);
 void func_002DAC50(void *a0, void *a1);
 void *func_002DB6D8(int a0);
-void func_002DBA28(void *a0, void *a1);
+void func_002DBA28(void *address, int memory);
 void func_01B041A8(void *a0);
 
 void func_01B01030(u8 *a0)
@@ -48,7 +48,7 @@ void func_01B01030(u8 *a0)
     p++;
     p->d[0] = 0;
     p->d[1] = 0x3FULL;
-    func_002DBA28(ch, (void *)0xF0000000);
+    func_002DBA28(ch, 0xF0000000);
     func_002DA610(0, 0);
 }
 
@@ -117,6 +117,6 @@ void func_01B01110(void *a0)
     p++;
     p->d[0] = D_006F2CE0[6];
     p->d[1] = 0x4EULL;
-    func_002DBA28(ch, (void *)0xF0000000);
+    func_002DBA28(ch, 0xF0000000);
     func_002DA610(0, 0);
 }

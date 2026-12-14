@@ -20,7 +20,8 @@ extern u8 D_01B009D8[];
 extern u8 *D_01B00F54;
 extern void *MsGetChrHandle(int);
 extern void _pppStartPart(PppObj *, int, u32 *, int);
-extern void Ch_OptposGet(void *, int, float *);
+struct Chr;
+extern void Ch_OptposGet(struct Chr *chr, int index, void *dst);
 
 extern float D_01B00964;
 extern float D_01B01020[][4], D_01B01010[4], D_01B01110[][4][4], D_01B01050[][4][4];
@@ -29,7 +30,8 @@ extern void func_002DD0B0(void *, void *);
 extern void func_01B015D0(float *, float *, float *, int);
 extern void op_spline_xyz_table(float *, float *, int);
 extern void op_spline_xyz(float *, float, float *, float *, int);
-extern int op_oef2_se_3d_on(void *, void *, int);
+struct PtrHolder8;
+extern int op_oef2_se_3d_on(struct PtrHolder8 *ent, int a, int b);
 
 typedef struct {
     u8 pad[0x3924];
@@ -178,7 +180,7 @@ int func_01B01F50(PppObj *obj)
             __asm__("" : "+r"(sound) : "m"(sound_position[3]));
             __asm__("" : : "r"(page));
 
-            op_oef2_se_3d_on(sound, pos, 0x100);
+            op_oef2_se_3d_on(sound, (int)pos, 0x100);
         }
     }
     return 1;

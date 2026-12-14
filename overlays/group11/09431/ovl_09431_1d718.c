@@ -7,7 +7,7 @@ extern void *D_01B2E0D4, *D_01B00730;
 extern void *D_01B00640;
 extern float func_001ACED8(void);
 extern int func_001ACEA0(void);
-extern int func_001C5E90(void *, void *, int);
+extern int func_001C5E90(int a, int v, int z);
 extern int func_001C69C8(void *, int, int);
 extern void func_002DCE08(void *, void *, void *);
 extern void func_01B261F0(void *);
@@ -264,7 +264,7 @@ again:
     case 0x12:
         if (obj->timer <= 0) {
             for (i = 0; i < obj->actors->count; i++)
-                func_001C5E90(D_01B00730, obj->actors->actors[i].handle, 0);
+                func_001C5E90((int)D_01B00730, (int)obj->actors->actors[i].handle, 0);
             obj->state = 0x1000;
             goto again;
         }

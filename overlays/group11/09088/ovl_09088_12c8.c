@@ -4,7 +4,7 @@ extern void *func_01B00BE0(int);
 extern int func_01B00C08(int);
 extern void func_001B5D38(void *, float, int);
 extern void func_00107378(int, void *);
-extern void func_001B6790(void *, void *);
+extern int func_001B6790(int id, float *pos);
 extern void func_001B6BB0(void *, void *);
 extern void func_00110830(int, void *);
 extern void func_001B7178(void *, int, void *, int, int);
@@ -26,7 +26,7 @@ void func_01B01308(int a0, void *a1)
         func_00107378(s2, a1);
     } else if (D_01B0062C == 0) {
         void *s0 = func_01B00BE0(a0);
-        func_001B6790(s0, buf);
+        func_001B6790((int)s0, buf);
         func_001B6BB0(s0, buf);
     }
     func_00110830(s2, a1);

@@ -11,7 +11,8 @@ void Ch_SoundSetId(Chr *chr, s8 v)
     chr->b190 = v;
 }
 
-void Ch_OptposGet(Chr *chr, int i, void *dst);
+struct Chr;
+void Ch_OptposGet(struct Chr *chr, int index, void *dst);
 void func_00299860(Chr *chr, void *pos, int a, int b);
 
 void func_00106DD0(Chr *chr)
@@ -211,7 +212,7 @@ s32 Ch_ElemGetParent(Chr *chr, s32 i)
 }
 
 /* DEBT(TYPE): legacy callers declare an integer result; no return value is consumed here. */
-int func_00107428(Chr *chr, int bone, Vec4 *in, Vec4 *out)
+void func_00107428(Chr *chr, int bone, Vec4 *in, Vec4 *out)
 {
     float matrix[4][4];
     func_002DCE38(matrix, chr->u1F0, chr->slots[bone].u90);

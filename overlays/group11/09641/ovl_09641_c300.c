@@ -139,7 +139,7 @@ extern u8 D_01B1A040[];
 extern void *D_01B1A06C;
 
 extern void func_00110A88(void *, s32);
-extern void func_0014D3F0(s32, s32, void *);
+extern void func_0014D3F0(int a, int b, int c);
 extern void func_001CE050(s32, s32);
 extern void func_00298F38(void *);
 extern void *func_002B49A0(s32, s32, s32);
@@ -281,7 +281,7 @@ static inline void do_case_90(FadeObj *p4330) {
     a2i = (s32)v0p;
     a0i = 7;
     a1i = 2;
-    func_0014D3F0(a0i, a1i, (void *)a2i);
+    func_0014D3F0(a0i, a1i, (int)a2i);
     __asm__ volatile("");
 
     s2_hi = 0x01B00000;

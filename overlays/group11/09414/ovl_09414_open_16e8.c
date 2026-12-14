@@ -29,7 +29,9 @@ extern u8 D_006A3A70;
 extern u8 D_006A3AB0;
 
 extern int func_01B01EB0(char *, ...);
-extern void func_00107428(int, int, int, void *);
+struct Chr;
+struct Vec4;
+extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 extern void func_001A9EE0(void *);
 extern void func_001AACA0(void *);
 extern void func_002675B0(void *);
@@ -60,7 +62,7 @@ int func_01B01798(void)
     D_006A3924 = &D_01B00478;
     func_001AACA0(&D_006A3A70);
     func_001A9EE0(&D_006A3970);
-    func_00107428(D_01B00450, 0xB, 0, D_01B00BE0);
+    func_00107428((struct Chr *)D_01B00450, 0xB, 0, (struct Vec4 *)D_01B00BE0);
     D_01B006B0.pos[0] = D_01B00BE0[0];
     D_01B006B0.pos[1] = D_01B00BE0[1];
     D_01B006B0.pos[2] = D_01B00BE0[2];

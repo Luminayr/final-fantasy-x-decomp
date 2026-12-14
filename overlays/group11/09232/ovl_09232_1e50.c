@@ -11,7 +11,8 @@ extern void func_00107BE8(int, int);
 extern void func_0010D720(void);
 extern void func_0010D728(int);
 extern void func_0010DB58(int, float, float, float, int, int, int, int, float);
-extern void func_0010DC38(int, int);
+struct Chr;
+extern void func_0010DC38(struct Chr *chr, s8 v);
 extern void func_002DD020(void *, void *, void *);
 
 int func_01B01E50(void)
@@ -21,7 +22,7 @@ int func_01B01E50(void)
     func_0010DB58(1, 0.0f, 0.0f, 0.0f, 1, 1, 1, 1, 100.0f);
     func_0010DB58(2, 0.0f, 0.0f, 0.0f, 1, 1, 1, 2, 100.0f);
     func_0010DB58(3, 0.0f, 0.0f, 0.0f, 1, 1, 1, 3, 100.0f);
-    func_0010DC38(D_01B006A8, 0xF);
+    func_0010DC38((struct Chr *)D_01B006A8, 0xF);
     func_00107BE8(D_01B006A8, 1);
     return 1;
 }

@@ -66,7 +66,7 @@ extern s32 func_0021BC98(void);
 extern void func_002B2F18(s32);
 extern void func_002DA610(s32, s32);
 extern void *func_002DB6D8(s32);
-extern void func_002DBA28(void *, void *);
+extern void func_002DBA28(void *address, int memory);
 extern void func_01B02168(SlotMgr *);
 extern void func_01B095C0(void *, s32, s32, s32);
 extern s32 func_01B0AB60(s32);
@@ -328,7 +328,7 @@ void func_01B02A10(void) {
     p->d[0] = 0x0003000DULL;
     p->d[1] = 0x47ULL;
 
-    func_002DBA28(ch, (void *)0xF0000000);
+    func_002DBA28(ch, 0xF0000000);
     func_002DA610(0, 0);
 }
 
@@ -352,6 +352,6 @@ void func_01B02AA0(void) {
     p->d[0] = D_006F2CE0[12];
     p->d[1] = 0x47ULL;
 
-    func_002DBA28(ch, (void *)0xF0000000);
+    func_002DBA28(ch, 0xF0000000);
     func_002DA610(0, 0);
 }

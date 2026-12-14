@@ -2,7 +2,7 @@
 
 int func_01B03AD0(int slot); /* DEBT(TYPE): returns a character handle */
 int MsGetDamageInfo(int eff, int chr, int *a, int *b, int *c);
-int func_001BB930(int eff, int chr, int *f, int a3, int *g, int t1, int t2, int t3);
+int func_001BB930(int a, int b, u32 *o0, u32 *o1, u32 *o2, u32 *o3, u32 *o4, u32 *o5);
 
 void func_01B03B08(int eff, P8Targets *t, u8 *list)
 {

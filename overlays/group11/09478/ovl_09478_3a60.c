@@ -12,7 +12,7 @@ extern u64 D_006F2CE0[];
 
 extern void func_002DA610(s32, s32);
 extern void *func_002DB6D8(s32);
-extern void func_002DBA28(void *, void *);
+extern void func_002DBA28(void *address, int memory);
 
 void func_01B03A60(void) {
     void *ch;
@@ -34,6 +34,6 @@ void func_01B03A60(void) {
     p->d[0] = D_006F2CE0[6];
     p->d[1] = 0x4EULL;
 
-    func_002DBA28(ch, (void *)0xF0000000);
+    func_002DBA28(ch, 0xF0000000);
     func_002DA610(0, 0);
 }

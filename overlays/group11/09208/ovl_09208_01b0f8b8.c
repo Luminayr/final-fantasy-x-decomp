@@ -26,7 +26,8 @@ extern void func_002B4980(int);
 extern int func_002B49A0(int, int, int);
 extern void func_002678E0(int, void *);
 extern void func_00267A68(void *, int, void *, int);
-extern void func_002D02E8(int, int, int, int);
+struct Oef2Hdr;
+extern int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);
 extern void func_002944B0(int, int, int, int);
 
 int func_01B0F8B8(void)
@@ -64,7 +65,7 @@ int func_01B0F8B8(void)
     g_sym_e36c = func_002B49A0(g_sym_0848, 8, 0);
     func_002678E0(g_sym_e36c, g_sym_0050);
     func_00267A68(g_sym_e340, g_sym_e36c, g_buf_start, 0x100000);
-    func_002D02E8(g_sym_0848, 0, 1000, 2);
+    func_002D02E8((struct Oef2Hdr *)g_sym_0848, 0, 1000, 2);
     func_002944B0(g_sym_0848, 0, 1000, 2);
     g_fn_f858(g_sym_bc90);
     g_fn_df40(g_sym_bc50);

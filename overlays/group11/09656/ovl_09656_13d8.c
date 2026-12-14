@@ -13,7 +13,7 @@ extern void func_01B06F20(float *, float *, float *);
 extern void func_002DD128(float (*)[4]);
 extern void func_002DD3C0(float (*)[4], float (*)[4], float *);
 extern void func_002DCF48(float (*)[4], float (*)[4]);
-extern void func_00173B90(void *, s32, s32, s32, float (*)[4], float *, float *, s32);
+extern int func_00173B90(void *buf, int size, void *aux, int flags, void *matrix, float *min, float *max, int debug);
 
 void func_01B013D8(void) {
     float m0[4][4];

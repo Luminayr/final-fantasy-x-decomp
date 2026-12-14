@@ -2,7 +2,7 @@
 extern int D_00313E48;
 void func_0019FDF0(void *);
 extern int D_01B01ABC;
-extern void *D_01B00540[];
+extern int D_01B00540[];
 extern u8 D_01B00548[];
 extern u8 D_01B01C10[];
 void func_01B00580(W3Task *t);
@@ -16,7 +16,7 @@ void func_01B00A68(W3Task *t);
 
 int func_01B01960(int eff_id)
 {
-    func_0019FC00(&D_00313CB0, eff_id, D_01B01C10, 0x01E40000, 0x000C0000, 0x01D40000, 1, D_01B00540, D_01B00548);
+    func_0019FC00(&D_00313CB0, eff_id, D_01B01C10, 0x01E40000, 0x000C0000, (u8 *)0x01D40000, 1, D_01B00540, (struct HeapMgr *)D_01B00548);
     func_0019FF90(&D_00313CB0, func_01B00580);
     return 0;
 }

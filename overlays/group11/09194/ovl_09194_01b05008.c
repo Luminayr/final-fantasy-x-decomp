@@ -49,7 +49,7 @@ extern u8 g_sym_14c8[];
 extern u8 g_sym_7b58[];
 extern void *g_sym_7b84;
 
-extern void func_001C5E90(void *, s32, s32);
+extern int func_001C5E90(int a, int v, int z);
 extern float func_001ACED8(void);
 extern void func_002DD0B0(void *, void *);
 extern void fn_01b10348(void *);
@@ -87,7 +87,7 @@ void ovl_09194_01b05008(TaskCtx5008 *s7) {
         s6->f2C98 += (1.0f / 30.0f);
         if (s6->f2C98 >= s6->f2C9C) {
             if (s6->f2C94 >= 5) {
-                func_001C5E90(g_sym_0680, -5, 0);
+                func_001C5E90((int)g_sym_0680, -5, 0);
             }
             if (s6->f460[s6->f2C94][3] > 0.0f) {
                 Obj5008 *b30;

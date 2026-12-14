@@ -41,7 +41,8 @@ extern void func_00267A68(void *, int, void *, int);
 extern void func_002944B0(int, int, int, int);
 extern void func_002B4980(int);
 extern int func_002B49A0(int, int, int);
-extern void func_002D02E8(int, int, int, int);
+struct Oef2Hdr;
+extern int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);
 
 extern void func_01B02860(void);
 extern void func_01B03760(void);
@@ -90,7 +91,7 @@ int func_01B03FD8(void)
     D_01B1055C = func_002B49A0(D_01B00640, 8, 0);
     func_002678E0(D_01B1055C, D_01B00050);
     func_00267A68(D_01B10530, D_01B1055C, D_01BADF80, 0x100000);
-    func_002D02E8(D_01B00640, 0, 1000, 2);
+    func_002D02E8((struct Oef2Hdr *)D_01B00640, 0, 1000, 2);
     func_002944B0(D_01B00640, 0, 1000, 2);
     func_01B03F78((Obj3F78 *)D_01B00B70);
     return 0;

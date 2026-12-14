@@ -41,7 +41,8 @@ extern u8 *D_01B0B39C;
 extern u8 *D_01B0B3A0;
 
 extern void op_oef2_set2(void *);
-extern s32 op_oef2_a_get(void *, s32, s32);
+struct Oef2Hdr;
+extern void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
 extern void func_01B01210(void);
 extern void func_01B03CF8(void);
 extern void func_01B03D78(void);
@@ -79,7 +80,7 @@ s32 func_01B03A38(void) {
     D_01B0B398 = (Unk3A00Work *)(base + 0x1D8000);
 
     st = &D_01B0B2D0;
-    st->unk2C = op_oef2_a_get(D_01B10AB0, 8, 0);
+    st->unk2C = (int)op_oef2_a_get((struct Oef2Hdr *)D_01B10AB0, 8, 0);
     func_01B07288(st, D_01B00040, base, 0x40000);
     func_01B03CF8();
     func_01B03D78();

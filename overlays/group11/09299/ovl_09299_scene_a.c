@@ -52,13 +52,16 @@ extern u8 D_006A39B0[];
 extern u8 D_006A3A70[];
 extern u8 D_006A3AB0[];
 
-void _pppStartPart(void *part, int a, int b, int c);
+struct PppMngFull;
+void _pppStartPart(struct PppMngFull *mng, s32 a1, u32 *pdt, s32 a3);
 void pppSetMatrix(void *part);
 int _pppRunPart(void *part, int n);
 void _pppAllFreePObject(void *part);
 void func_002DCE38(void *a, void *b, void *c);
 int func_0014AA50(int a);
-void func_00107428(void *a, int b, int c, void *d);
+struct Chr;
+struct Vec4;
+void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 
 int func_01B016D8(char *fmt, ...);
 
@@ -66,7 +69,7 @@ int func_01B00A20(TtPart *p)
 {
     func_01B016D8(D_01B01A70, D_01B00900);
     D_006A3924 = &D_01B00748;
-    _pppStartPart(p, 0x1000, D_01B00744->w10[0], 1);
+    _pppStartPart((struct PppMngFull *)p, 0x1000, (u32 *)D_01B00744->w10[0], 1);
     p->f40 = -2.0f;
     p->f44 = -1.0f;
     p->f48 = -67.0f;
@@ -109,7 +112,7 @@ int func_01B00C08(TtPart *p)
 {
     func_01B016D8(D_01B01AA0, D_01B00900);
     D_006A3924 = &D_01B00748;
-    _pppStartPart(p, 0x1000, D_01B00744->w10[0], 1);
+    _pppStartPart((struct PppMngFull *)p, 0x1000, (u32 *)D_01B00744->w10[0], 1);
     p->f40 = 7.0f;
     p->f44 = 3.0f;
     p->f48 = -61.0f;
@@ -146,7 +149,7 @@ int func_01B00DB0(TtPart *p)
 {
     func_01B016D8(D_01B01AD0, D_01B00900);
     D_006A3924 = &D_01B00748;
-    _pppStartPart(p, 0x1000, D_01B00744->w10[1], 1);
+    _pppStartPart((struct PppMngFull *)p, 0x1000, (u32 *)D_01B00744->w10[1], 1);
     p->f40 = 0.0f;
     p->f44 = 0.0f;
     p->f48 = 0.0f;
@@ -164,7 +167,7 @@ int func_01B00DB0(TtPart *p)
 
 int func_01B00E68(TtPart *p)
 {
-    func_00107428(D_01B00904, 0x20, 0, &p->f40);
+    func_00107428(D_01B00904, 0x20, 0, (struct Vec4 *)&p->f40);
     pppSetMatrix(p);
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);

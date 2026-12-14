@@ -13,7 +13,7 @@ extern void *D_01B00ED0;
 extern u8 D_01B00EE0[];
 
 extern void *func_002B49A0(void *, s32, s32);
-extern void func_002EF0D0(void *, s32, s32);
+extern void *func_002EF0D0(void *dst, int value, int count);
 extern void func_01B04238(void *, void *, s32);
 extern void func_01B04540(void *, s32, float, float);
 

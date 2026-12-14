@@ -24,7 +24,7 @@ typedef struct {
 extern u8 D_01B00040;
 extern u8 D_01B00400;
 extern void *D_01B0057C;
-extern int D_01B00580;
+extern struct Chr *D_01B00580;
 extern int D_01B00588[];
 extern int D_01B00594;
 extern void *D_01B00598;
@@ -49,7 +49,8 @@ extern u8 D_01B631B0;
 extern int func_01B01CA8(char *, ...);
 extern void func_01B01CD8(char *, ...);
 extern void func_01B025C8(void *, void *, int);
-extern int func_0013B150(int);
+struct Chr;
+extern struct Chr *func_0013B150(int id);
 extern void func_002678E0(void *, void *);
 extern void func_00267A68(void *, void *, void *, int);
 extern void func_002B4980(void *);
@@ -80,15 +81,15 @@ int func_01B01700(void *a0)
     if (D_01B00580 == 0) {
         func_01B01CA8(D_01B02970);
     }
-    D_01B00588[0] = func_0013B150(0x14);
+    D_01B00588[0] = (int)func_0013B150(0x14);
     if (D_01B00588[0] == 0) {
         func_01B01CD8(D_01B02980);
     }
-    D_01B00588[1] = func_0013B150(0x15);
+    D_01B00588[1] = (int)func_0013B150(0x15);
     if (D_01B00588[1] == 0) {
         func_01B01CD8(D_01B02990);
     }
-    D_01B00588[2] = func_0013B150(0x16);
+    D_01B00588[2] = (int)func_0013B150(0x16);
     if (D_01B00588[2] == 0) {
         func_01B01CD8(D_01B029A0);
     }

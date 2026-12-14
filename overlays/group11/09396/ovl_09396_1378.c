@@ -86,7 +86,7 @@ extern void func_01B01110(void);
 int func_002DA610(int, int);
 void *func_002DB6D8(int);
 void func_0011A538(int *);
-void func_002DBA28(void *, void *);
+void func_002DBA28(void *address, int memory);
 void func_002DAB10(void *, int, int, int, int, int, int, int);
 void func_002F8660(int);
 void func_002DADD0(void *, void *);
@@ -186,7 +186,7 @@ void func_01B01378(void)
     p->d[0] = D_006F2CE0[12];
     p->d[1] = 0x47ULL;
 
-    func_002DBA28(ch, (void *)0xF0000000);
+    func_002DBA28(ch, 0xF0000000);
     func_002DA610(0, 0);
 
     func_002DAB10(buf, 0x1A00, 8, 10, 0, 0, 0x200, 0x1A0);

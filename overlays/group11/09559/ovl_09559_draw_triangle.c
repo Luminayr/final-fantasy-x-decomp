@@ -17,7 +17,7 @@ extern void func_002DD318(void *, void *, float);
 extern void func_002DCE08(void *, void *, void *);
 extern void func_002DCE38(void *, void *, void *);
 extern int func_002DD9F8(void *, void *, void *);
-extern void func_002DBA28(void *, void *);
+extern void func_002DBA28(void *address, unsigned int memory);
 
 /* Transform a homogeneous point and divide xyz by its projected w. */
 #define PROJECT_POINT(dst, m, src)                                                                 \
@@ -111,7 +111,7 @@ void func_01B03800(void) {
             p++;
         }
         if (!func_002DD9F8(p0, p1, p2)) {
-            func_002DBA28(channel, (void *)0xF0000000);
+            func_002DBA28(channel, 0xF0000000);
             func_002DA610(0, 0);
         }
     }

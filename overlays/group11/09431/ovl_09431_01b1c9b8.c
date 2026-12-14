@@ -30,7 +30,7 @@ typedef struct Ctx1C9B8 {
 
 extern void *g_ptr_0730;
 extern float func_001ACED8(void);
-extern s32 func_001C5E90(void *, void *, s32);
+extern int func_001C5E90(int a, int v, int z);
 extern void g_fn_2ccf0(void *);
 extern void g_fn_2ccc8(void *);
 
@@ -66,7 +66,7 @@ retry:
                 r -= o->prob[idx];
                 idx++;
             }
-            func_001C5E90(g_ptr_0730, o->list->elems[idx].p74, 6);
+            func_001C5E90((int)g_ptr_0730, (int)o->list->elems[idx].p74, 6);
             if (--o->rem <= 0) {
                 o->state = 10000;
                 goto retry;

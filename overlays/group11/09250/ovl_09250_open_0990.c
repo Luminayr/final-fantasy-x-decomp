@@ -70,7 +70,9 @@ extern PartItem *func_01B02590(void *, void *);
 extern void *func_01B025F0(void *, void *, void *, float);
 extern void func_01B026C8(void *, int, float, float);
 extern int func_01B02730(void *);
-extern void func_00107428(int, int, int, void *);
+struct Chr;
+struct Vec4;
+extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 extern void func_00267658(void *, int, int, int);
 extern float func_002B3DF8(float);
 extern void *func_002B49A0(void *, int, int);
@@ -150,7 +152,7 @@ int func_01B00F60(void)
     if (bone == 0x98) {
         bone = 0x97;
     }
-    func_00107428(D_01B00854, bone, 0, pos);
+    func_00107428((struct Chr *)D_01B00854, bone, 0, (struct Vec4 *)pos);
     if (D_01B00878 < 0x168) {
         func_01B00C20(&D_01B007E0, D_01B00794, pos);
         func_01B00C20(&D_01B007E0, D_01B00794, pos);

@@ -65,7 +65,7 @@ extern void func_00108910(void *, int, void *);
 extern void func_01B015A0(void *, void *);
 extern void func_01B01040(void *);
 extern void func_001E4C30(int, float);
-extern void func_001BB930(int, int, int *, int, int, int, int, int);
+extern int func_001BB930(int a, int b, u32 *o0, u32 *o1, u32 *o2, u32 *o3, u32 *o4, u32 *o5);
 static __inline__ void load_se(void **dst, void *res, int idx)
 {
     *dst = op_oef2_a_get(res, 6, idx);

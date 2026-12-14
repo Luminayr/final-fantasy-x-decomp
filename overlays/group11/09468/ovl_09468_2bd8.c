@@ -53,7 +53,7 @@ extern void func_002DD0B0(void *, void *);
 extern void func_00267658(void *, int, int, int);
 extern void *func_002B2E30(void *, void *, int, int);
 extern float func_00267530(void *);
-extern void func_002B2F20(void *);
+extern void func_002B2F20(u32 id);
 void ovl_09468_2bd8(MsgSet *m) {
     Ovl9468Node *o = m->obj;
     if (!(o->flags & 4)) {

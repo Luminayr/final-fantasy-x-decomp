@@ -99,7 +99,8 @@ int Ch_TextureSetImageBase(P1Chr *chr, int v, int w);
 int Ch_TextureSetClutBase(P1Chr *chr, int v, int w);
 int Ch_TextureLoadImage(P1Chr *chr, int v);
 void func_0010D4D8(P1Chr *chr, int v);
-void func_002A72F8(u8 *model, P1Chr *chr, int c, u8 *dst);
+struct Chr;
+void func_002A72F8(void *buffer, struct Chr *chr, s32 mode, s32 work);
 void func_00117E08(int v);
 
 /* overlay-internal (other p1 units) */

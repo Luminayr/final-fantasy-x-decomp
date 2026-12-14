@@ -13,7 +13,9 @@ typedef struct {
 
 extern Particle *func_01B02D80(void);
 extern int func_0010B948(void *);
-extern void func_00107428(void *, int, int, float *);
+struct Chr;
+struct Vec4;
+extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 
 static inline float random_unit(void)
 {
@@ -48,7 +50,7 @@ void func_01B02DB8(void *model, int count, float bias, float scale)
         p->lifetime = life;
         p->age = 0;
         p->frame = 0;
-        func_00107428(model, (int)(points * random_unit()), 0, p->pos);
+        func_00107428(model, (int)(points * random_unit()), 0, (struct Vec4 *)p->pos);
         p->pos[3] = one;
         p->rate = (random_unit() + one) * rate;
         p->vel[0] = (random_unit() + bias) * scale;

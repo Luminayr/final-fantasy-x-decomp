@@ -9,8 +9,9 @@ typedef struct {
     u8 unkD0[0x10];
 } Unk3860Obj;
 
-extern void func_001072F8(s32, s32, void *);
-extern float func_00110AF0(s32);
+struct Chr;
+extern void func_001072F8(struct Chr *chr, int i, void *dst);
+extern float func_00110AF0(struct Chr *chr);
 extern void func_002DD998(void *, void *, float);
 extern s32 func_01B06880(void);
 extern void func_01B069A8(void *);
@@ -19,8 +20,8 @@ void func_01B03860(Unk3860Obj *obj) {
     s32 id = func_01B06880();
     float sc;
 
-    func_001072F8(id, 0, obj->unk80);
-    sc = 1000.0f / func_00110AF0(id);
+    func_001072F8((struct Chr *)id, 0, obj->unk80);
+    sc = 1000.0f / func_00110AF0((struct Chr *)id);
     func_002DD998(obj->unk80, obj->unk80, sc);
     func_002DD998(obj->unk90, obj->unk90, sc);
     func_002DD998(obj->unkA0, obj->unkA0, sc);

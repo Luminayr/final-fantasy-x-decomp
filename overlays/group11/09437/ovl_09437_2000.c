@@ -37,7 +37,8 @@ extern u8 D_01B0A228[];
 extern Ovl09494Work *D_01B0A310;
 
 extern int func_00297C28(int, int, int, int, int, int, int);
-extern void func_00297CE8(int);
+struct Chr;
+extern void func_00297CE8(struct Chr *key);
 
 extern int func_01B03630(int);
 extern void func_01B037E8(int, void *, int);
@@ -57,6 +58,6 @@ void func_01B01F90(void)
 void func_01B01FE0(void)
 {
     Ovl09494Work *w = D_01B0A310;
-    func_00297CE8(w->w1F14);
+    func_00297CE8((struct Chr *)w->w1F14);
     w->w1F14 = -1;
 }

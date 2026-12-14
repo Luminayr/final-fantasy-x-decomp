@@ -102,7 +102,7 @@ void func_01B00790(OefPartObj *o, int bone, float dx)
         o->scale[1] = 0.25f;
         o->scale[0] = 0.25f;
         o->scale[3] = 1.0f;
-        func_00107428(D_01B01570, bone, 0, o->position);
+        func_00107428(D_01B01570, bone, 0, (struct Vec4 *)o->position);
         o->position[0] -= dx;
         o->position[1] -= 4.0f;
         o->position[2] -= 6.0f;
@@ -144,7 +144,7 @@ int func_01B008A8(void)
             D_006A3924 = &D_01B01540;
             _pppAllFreePObject(&D_01B01340);
             D_006A3924 = &D_01B01540;
-            _pppStartPart(&D_01B013C0, 0x1000, D_01B015C0.pdt[0], 1);
+            _pppStartPart((struct PppMngFull *)&D_01B013C0, 0x1000, (u32 *)D_01B015C0.pdt[0], 1);
             pd = D_01B015C0.pdt[4];
             D_01B013C0.enabled = 1;
             D_01B013C0.rotation[2] = 0;
@@ -156,19 +156,19 @@ int func_01B008A8(void)
             D_01B013C0.scale[0] = 0.1f;
             D_01B013C0.position[3] = 1.0f;
             D_006A3924 = &D_01B01540;
-            _pppStartPart(&D_01B01440, 0x1000, pd, 1);
+            _pppStartPart((struct PppMngFull *)&D_01B01440, 0x1000, (u32 *)pd, 1);
             D_01B01440.enabled = 1;
             D_01B01440.position[3] = 1.0f;
             D_006A3924 = &D_01B01540;
-            _pppStartPart(&D_01B014C0, 0x1000, D_01B015C0.pdt[4], 1);
+            _pppStartPart((struct PppMngFull *)&D_01B014C0, 0x1000, (u32 *)D_01B015C0.pdt[4], 1);
             D_01B014C0.enabled = 1;
             D_01B014C0.position[3] = 1.0f;
             D_01B01588 = 1;
         }
         part = &D_01B013C0;
         if (part->enabled != 0) {
-            func_00107428(D_01B01570, 52, 0, a);
-            func_00107428(D_01B01570, 58, 0, b);
+            func_00107428(D_01B01570, 52, 0, (struct Vec4 *)a);
+            func_00107428(D_01B01570, 58, 0, (struct Vec4 *)b);
             x = (a[0] + b[0]) * 0.5f;
             y = (a[1] + b[1]) * 0.5f;
             z = (a[2] + b[2]) * 0.5f;
@@ -196,9 +196,9 @@ int func_01B008A8(void)
             _pppAllFreePObject(&D_01B01240);
             D_006A3924 = &D_01B01540;
             _pppAllFreePObject(&D_01B012C0);
-            func_00107428(D_01B01570, 21, 0, D_01B015A0);
+            func_00107428(D_01B01570, 21, 0, (struct Vec4 *)D_01B015A0);
             D_006A3924 = &D_01B01540;
-            _pppStartPart(&D_01B01340, 0x1000, D_01B015C0.pdt[1], 1);
+            _pppStartPart((struct PppMngFull *)&D_01B01340, 0x1000, (u32 *)D_01B015C0.pdt[1], 1);
             D_01B01340.enabled = 1;
             D_01B01340.rotation[2] = 0;
             D_01B01584++;
@@ -233,7 +233,7 @@ int func_01B008A8(void)
             if (D_01B01574 == 0 && D_01B01580 == 0) {
                 Ch_GetPos(D_01B01570, &D_01B01590[0], &D_01B01590[1], &D_01B01590[2]);
                 D_006A3924 = &D_01B01540;
-                _pppStartPart(&D_01B01240, 0x1000, D_01B015C0.pdt[2], 1);
+                _pppStartPart((struct PppMngFull *)&D_01B01240, 0x1000, (u32 *)D_01B015C0.pdt[2], 1);
                 D_006A3924 = &D_01B01540;
                 pd = D_01B015C0.pdt[3];
                 D_01B01240.position[3] = 1.0f;
@@ -245,7 +245,7 @@ int func_01B008A8(void)
                 D_01B01240.scale[1] = 0.0800000057f;
                 D_01B01240.scale[3] = 1.0f;
                 D_01B01240.scale[0] = 0.0800000057f;
-                _pppStartPart(&D_01B012C0, 0x1000, pd, 1);
+                _pppStartPart((struct PppMngFull *)&D_01B012C0, 0x1000, (u32 *)pd, 1);
                 D_01B012C0.rotation[1] = 16384;
                 D_01B012C0.rotation[2] = 0;
                 D_01B012C0.rotation[0] = 0;
@@ -262,7 +262,7 @@ int func_01B008A8(void)
             }
             part = &D_01B01240;
             if (part->enabled != 0) {
-                func_00107428(D_01B01570, 14, 0, part->position);
+                func_00107428(D_01B01570, 14, 0, (struct Vec4 *)part->position);
                 part->position[0] += -1.0f;
                 part->position[1] += -3.0f;
                 part->position[2] += -2.0f;

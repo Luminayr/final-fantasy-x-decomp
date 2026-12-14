@@ -84,7 +84,8 @@ extern u8 D_01B0EA20[];
 
 extern void func_001B60A8(int);
 extern void func_001CE540(int);
-extern void func_00297CE8(int);
+struct Chr;
+extern void func_00297CE8(struct Chr *key);
 extern float func_002B3DB0(float);
 
 extern void func_01B01610(Sub9492 *);

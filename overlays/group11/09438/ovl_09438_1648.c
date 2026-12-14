@@ -31,7 +31,8 @@ void func_01B00A38(void);
 void func_0011ABA8(int a0);
 int func_01B02590(int a0);
 int func_00297C28(int a0, int a1, int a2, int a3, int a4, int a5, int a6);
-void func_00297CE8(int a0);
+struct Chr;
+void func_00297CE8(struct Chr *key);
 void func_01B02878(int a0, void *a1);
 float func_01B05F80(void *a0, void *a1);
 void func_01B08E20(void *a0, void *a1, void *a2, int a3);
@@ -120,7 +121,7 @@ void func_01B01880(void)
 {
     u8 *w = D_01B09058;
 
-    func_00297CE8(*(int *)(w + 0xCA8));
+    func_00297CE8((struct Chr *)(*(int *)(w + 0xCA8)));
     *(int *)(w + 0xCA8) = -1;
 }
 

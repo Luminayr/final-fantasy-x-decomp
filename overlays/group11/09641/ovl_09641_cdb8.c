@@ -29,7 +29,8 @@ extern void func_002B4980(s32);
 extern void *func_002B49A0(s32, s32, s32);
 extern void func_002678E0(void *, void *);
 extern void func_00267A68(void *, void *, void *, s32);
-extern void func_002D02E8(s32, s32, s32, s32);
+struct Oef2Hdr;
+extern int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);
 extern void func_002944B0(s32, s32, s32, s32);
 extern void func_00294468(void *, s32, s32);
 extern void func_001B57F0(s32, s32);
@@ -87,7 +88,7 @@ s32 func_01B0CDB8(void) {
         tbl[D_01B00B20[i]] = D_01B0B5E8;
     }
 
-    func_002D02E8(D_01B00960, 0, 9, 2);
+    func_002D02E8((struct Oef2Hdr *)D_01B00960, 0, 9, 2);
     func_002944B0(D_01B00960, 0, 0x3E8, 2);
     func_00294468(func_002B49A0(D_01B00960, 6, 2), 0, 2);
     func_001B57F0(D_01B00B84, 1);

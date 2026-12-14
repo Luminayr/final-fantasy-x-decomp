@@ -102,7 +102,7 @@ extern float func_001ACED8(void);
 extern s32 func_001AF358(void);
 extern float func_001B5400(s32);
 extern s32 func_001B6FB8(s32);
-extern s32 func_001CE050(void *, s32);
+extern int func_001CE050(int id, int b);
 extern s32 func_001CE940(void *);
 extern void func_002DCE08(void *, void *, void *);
 extern void func_002DCEC8(void *, void *);
@@ -153,7 +153,7 @@ retry:
         func_01B08390(u00.m);
         func_001A81E8(D_01B00D10.p260, 600.0f);
         func_00110830(D_01B00FF0, D_01B00B80);
-        func_001CE050(D_01B00680, 0xB9);
+        func_001CE050((int)D_01B00680, 0xB9);
         D_01B01574++;
         /* fallthrough */
     case 1: {

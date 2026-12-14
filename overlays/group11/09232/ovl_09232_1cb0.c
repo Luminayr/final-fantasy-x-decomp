@@ -11,7 +11,8 @@ extern s32 D_01B00A4C;
 extern u8 D_01B00A80[];
 
 extern void func_00105050(s32, s32);
-extern s32 func_00102B98(s32);
+struct Chr;
+extern struct Chr *func_00102B98(s32 id);
 extern void func_00110550(s32, s32);
 extern void func_00110558(s32, s32);
 extern void func_00110810(s32, s32);
@@ -23,7 +24,7 @@ s32 func_01B01CB0(void)
     D_01B00AB4 = 0;
     if (D_01B006A8 == 0) {
         func_00105050(0x3015, 1);
-        D_01B006A8 = func_00102B98(0x3015);
+        D_01B006A8 = (int)func_00102B98(0x3015);
         func_00110550(D_01B006A8, 1);
         func_00110558(D_01B006A8, 1);
         func_00110810(D_01B006A8, 0);

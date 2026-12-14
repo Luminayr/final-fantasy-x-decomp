@@ -46,8 +46,8 @@ extern DbgPkt *D_01B03460[2];
 extern void *func_002B3888(int);
 extern void func_002B39C0(int);
 extern int func_002DA610(int, int);
-extern void func_002DBA28(void *, void *);
-extern void func_002DBF78(void *, int, int);
+extern void func_002DBA28(void *address, int memory);
+extern int func_002DBF78(int address, int mode, int timeout);
 extern void func_002DCE08(float *, void *, float *);
 extern void func_002DCE38(float *, void *, void *);
 extern void func_002DCFD8(void *dst, const void *src, float divisor);
@@ -56,8 +56,8 @@ extern int func_002DD9B0(float *);
 void func_01B01958(void *p)
 {
     while (func_002DA610(1, 0) & 0x10) {}
-    func_002DBF78((void *)0x1000A000, 0, 0);
-    func_002DBA28((void *)0x1000A000, (void *)((u32)p | 0x80000000));
+    func_002DBF78(0x1000A000, 0, 0);
+    func_002DBA28((void *)0x1000A000, ((u32)p | 0x80000000));
 }
 
 void func_01B019B8(void)

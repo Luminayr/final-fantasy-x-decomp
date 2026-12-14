@@ -11,8 +11,10 @@ extern int D_01B0D260;
 extern Actor D_01B0D2A0[3];
 extern Actor D_01B0D510[];
 
-void func_002994D8(int);
-void func_002994B8(int);
+struct Chr;
+int func_002994D8(struct Chr *key);
+struct Chr;
+int func_002994B8(struct Chr *key);
 void func_001B5810(int, int);
 int func_001B6210(int, int);
 float func_002E94A0(float y, float x);
@@ -20,7 +22,7 @@ float func_002E94A0(float y, float x);
 void func_01B04B18(Actor *a0, int a1) {
     while (a1-- != 0) {
         if (a0->id != 0xFF) {
-            func_002994D8(a0->handle);
+            func_002994D8((struct Chr *)a0->handle);
         }
     }
 }
@@ -28,7 +30,7 @@ void func_01B04B18(Actor *a0, int a1) {
 void func_01B04B80(Actor *a0, int a1) {
     while (a1-- != 0) {
         if (a0->id != 0xFF) {
-            func_002994B8(a0->handle);
+            func_002994B8((struct Chr *)a0->handle);
         }
     }
 }

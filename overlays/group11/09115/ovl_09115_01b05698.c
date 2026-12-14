@@ -124,7 +124,7 @@ extern void func_01B10EF0(void *);
 extern void func_01B118F0(void *);
 extern void func_01B117E8(void *);
 extern void func_01B127F0(void *);
-extern void func_0014D3F0(s32, s32, void *);
+extern void func_0014D3F0(int a, int b, int c);
 extern void func_001C5E90(s32, s32, s32);
 extern void *op_oef2_a_get(void *, s32, s32);
 extern void func_002DCEC8(void *, void *);
@@ -960,7 +960,7 @@ again:
                 arg0 = D_01B00690_1;
                 arg2 = 0;
                 __asm__("" : "+r"(arg2));
-                func_0014D3F0(7, 1, op_oef2_a_get(arg0, 5, arg2));
+                func_0014D3F0(7, 1, (int)op_oef2_a_get(arg0, 5, arg2));
             }
             {
                 s32 cond;

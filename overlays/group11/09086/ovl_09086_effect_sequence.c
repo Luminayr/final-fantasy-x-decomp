@@ -144,10 +144,11 @@ extern void Ch_MotionSetHokan(void *, s32);
 extern s32 Ch_GetWaitMotion(void *);
 extern s32 op_oef2_sound_cue_check(s32);
 extern void *op_oef2_a_get(void *, s32, s32);
-extern void func_0014D3F0(s32, s32, void *);
+extern void func_0014D3F0(int a, int b, int c);
 extern u32 func_001ACEA0(void);
 extern float func_001ACED8(void);
-extern s32 func_002D02E8(s32, s32, s32, s32);
+struct Oef2Hdr;
+extern int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);
 extern void func_002DD0B0(void *, void *);
 
 extern void func_01B099B8(void *);
@@ -275,7 +276,7 @@ again:
         if (w->frames < 25) {
             break;
         }
-        func_0014D3F0(7, 1, op_oef2_a_get(D_01B00734, 5, 0));
+        func_0014D3F0(7, 1, (int)op_oef2_a_get(D_01B00734, 5, 0));
         w->state++;
         break;
 
@@ -540,7 +541,7 @@ again:
             m72[0].p = w->nCE0;
             func_01B15140(m72);
             call_func_01B14FE8(w->nCE0, D_01B00B40, w->nDE0, D_01B173AC, D_01B17380, (void *)2);
-            func_002D02E8(D_01B00730, 12, 12, 2);
+            func_002D02E8((struct Oef2Hdr *)D_01B00730, 12, 12, 2);
             w->state++;
         }
 

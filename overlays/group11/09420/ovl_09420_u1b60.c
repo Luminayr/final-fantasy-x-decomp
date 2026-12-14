@@ -28,7 +28,9 @@ extern char D_01B044A8[];
 extern char D_01B044C0[];
 
 int func_01B03858(char *, ...);
-void func_00107428(int, int, int, float *);
+struct Chr;
+struct Vec4;
+void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 void func_002675B0(void *);
 void func_00267658(void *, int, int, int);
 int func_00267FA0(void *, int);
@@ -56,7 +58,7 @@ int func_01B01C18(TtPart *p)
 {
     int cnt;
 
-    func_00107428(D_01B01254, 0xB, 0, p->pos);
+    func_00107428((struct Chr *)D_01B01254, 0xB, 0, (struct Vec4 *)p->pos);
     func_002675B0(p);
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);

@@ -34,11 +34,13 @@ typedef struct {
     u32 *p08;
 } Arg2960;
 
-extern s32 func_002A7120(void *, u32, u32);
+extern int func_002A7120(int a, int b, int c);
 extern void func_0010D380(void *, s32, u32);
 extern s32 func_0010D3A8(void *, s32, u32);
-extern s32 func_002A7308(void *, void *, u32, s32);
-extern s32 func_002A72F8(void *, void *, u32, s32);
+struct Chr;
+extern void func_002A7308(void *buffer, struct Chr *chr, s32 mode, s32 work);
+struct Chr;
+extern void func_002A72F8(void *buffer, struct Chr *chr, s32 mode, s32 work);
 
 void ovl_09341_28b0(Arg28B0 *s0)
 {
@@ -54,7 +56,7 @@ void ovl_09341_28b0(Arg28B0 *s0)
         u32 w10 = s0->w10;
         u32 w18 = s0->w18;
         __asm__ __volatile__("" : "+r"(w18));
-        s0->w1C = func_002A7120(s1, w10, w18);
+        s0->w1C = func_002A7120((int)s1, w10, w18);
     }
     func_0010D380(s1, -1, s0->w08 >> 6);
     func_0010D3A8(s1, -1, s0->w0C >> 6);

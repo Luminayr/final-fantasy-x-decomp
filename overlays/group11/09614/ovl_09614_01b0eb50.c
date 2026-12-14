@@ -35,7 +35,8 @@ extern void func_002B4980(int);
 extern int func_002B49A0(int, int, int);
 extern void func_002678E0(int, void *);
 extern void func_00267A68(void *, int, void *, int);
-extern void func_002D02E8(int, int, int, int);
+struct Oef2Hdr;
+extern int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);
 extern void func_002944B0(int, int, int, int);
 extern void func_00294468(int, int, int);
 extern void func_001B57F0(int, int);
@@ -90,7 +91,7 @@ int func_01B0EB50(void)
         g_ptrs_09c0[g_tbl_0b20[i]] = g_sym_1b0b4b8;
     }
 
-    func_002D02E8(g_word_0960, 0, 9, 2);
+    func_002D02E8((struct Oef2Hdr *)g_word_0960, 0, 9, 2);
     func_002944B0(g_word_0960, 0, 1000, 2);
     func_00294468(func_002B49A0(g_word_0960, 6, 5), 0, 2);
 

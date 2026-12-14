@@ -33,7 +33,7 @@ extern void func_01B0B488(void);
 extern void func_01B19840(void *);
 extern void func_01B1DBE8(void *);
 extern void func_01B131F8(void *);
-extern void func_002B2F20(void *);
+extern void func_002B2F20(u32 id);
 extern void func_001CDDD8(void *);
 
 void func_01B0F2D8(void)
@@ -65,7 +65,7 @@ void func_01B0F2D8(void)
 
     if (D_01B00F58.f10 & D_01B00F50) {
         if (D_01B00FB0.f18 == 0) {
-            func_002B2F20(D_01B1FBD8);
+            func_002B2F20((u32)D_01B1FBD8);
             func_001CDDD8(D_01B00B80);
         }
     }
