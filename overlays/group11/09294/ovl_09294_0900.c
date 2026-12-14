@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_particle_setup.h"
 #include "vu0.h"
 
 static inline void copy_vec(void *dst, void *src)
@@ -6,19 +6,6 @@ static inline void copy_vec(void *dst, void *src)
     MMI_COPY_LQ_A3(dst, src);
     MMI_COPY_SQ_A3(dst);
 }
-
-typedef struct {
-    u8 pad00[0x2C];
-    s32 w2C;
-} Mgr7BA8;
-
-typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x8];
-    float pos[4];
-    u8 padE0[0x50];
-} Entry130;
 
 typedef struct {
     u8 pad00[0x14];
@@ -45,11 +32,11 @@ extern u8 D_01B6F3C0[];
 extern void *D_01B07F80;
 extern s32 *D_01B07F84;
 extern u8 *D_01B07BA0;
-extern Mgr7BA8 D_01B07BA8;
+extern P8PppMgr D_01B07BA8;
 extern u8 D_01B0D2E0[];
 extern u8 D_01B00040[];
-extern Entry130 D_01B07BF0;
-extern Entry130 D_01B071C0[];
+extern P8PObj D_01B07BF0;
+extern P8PObj D_01B071C0[];
 extern EntryC0 D_01B06A40[];
 extern s32 D_01B004D8[];
 extern Obj7B40 D_01B07B40;
@@ -58,7 +45,6 @@ extern u8 D_01B00468[];
 extern u8 D_01B00478[];
 extern u8 D_01B06A18[];
 
-extern s32 func_002B49A0(void *, s32, s32);
 extern void func_01B04020(void *, void *, void *, s32);
 extern void func_01B01E20(void *);
 extern void func_01B040F8(void *, void *, s32, s32, s32, void *, float);
@@ -85,8 +71,8 @@ s32 ovl_09294_0900(void)
 {
     float v00[4];
     u8 *p = D_01B6F3C0;
-    Mgr7BA8 *mgr;
-    Entry130 *e;
+    P8PppMgr *mgr;
+    P8PObj *e;
     EntryC0 *c;
     s32 i;
     Task *t;
@@ -95,19 +81,20 @@ s32 ovl_09294_0900(void)
     D_01B07BA0 = p + 0x140000;
     D_01B07F80 = p;
     mgr = &D_01B07BA8;
-    mgr->w2C = func_002B49A0(D_01B0D2E0, 8, 0);
+    mgr->cfg = P8ParticleConfig(D_01B0D2E0, 0);
     func_01B04020(mgr, D_01B00040, D_01B07F80, 0x40000);
 
     func_01B01E20(v00);
     {
-        Entry130 *e0 = &D_01B07BF0;
+        P8PObj *e0 = &D_01B07BF0;
+        /* DEBT(REG): Keep dst in $3 to avoid an extra move. */
         register float *dst __asm__("$3");
         func_01B040F8(mgr, e0, 1, 0x1D, 0, 0, 0.5f);
-        dst = e0->pos;
+        dst = e0->trans.f;
         MMI_COPY_LQ_A3(dst, v00);
         MMI_COPY_SQ_A3(dst);
-        e0->pos[1] -= 4.0f;
-        e0->fC4 = func_01B016B0(-1);
+        e0->trans.f[1] -= 4.0f;
+        e0->rot.v.y = func_01B016B0(-1);
     }
 
     c = D_01B06A40;
@@ -125,8 +112,8 @@ s32 ovl_09294_0900(void)
     e = D_01B071C0;
     for (i = 0; i < D_01B004D8[1]; i++, c++) {
         func_01B040F8(mgr, e, 0, 0x25, 0, (void *)func_01B046A8, 0.3f);
-        func_01B017D8(i, e->pos, 1);
-        e->fC4 = func_01B016B0(i);
+        func_01B017D8(i, e->trans.f, 1);
+        e->rot.v.y = func_01B016B0(i);
         func_01B019B0(i, v00);
         e++;
         func_01B06580(c, i, v00, 0x10, 0.6f, 1.2f, 1.0f);

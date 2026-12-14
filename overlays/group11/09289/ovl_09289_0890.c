@@ -1,4 +1,4 @@
-typedef unsigned char u8;
+#include "p8_particle_setup.h"
 
 typedef struct {
     int w00;
@@ -6,23 +6,9 @@ typedef struct {
 } OvlHdr;
 
 typedef struct {
-    u8 pad00[0x2C];
-    void *w2C;
-} OvlMgr;
-
-typedef struct {
     u8 pad00[0x64];
     float f64;
 } OvlNode;
-
-typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x08];
-    float fD0;
-    float fD4;
-    float fD8;
-} OvlCtx;
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
@@ -36,10 +22,9 @@ extern int g_ovl_arr_4e50[];
 extern void *g_ovl_ptr_4fe0;
 extern void *g_ovl_ptr_4fe4;
 extern OvlHdr g_ovl_hdr;
-extern OvlMgr g_ovl_mgr;
-extern OvlCtx g_ovl_ctx;
+extern P8PppMgr g_ovl_mgr;
+extern P8PObj g_ovl_ctx;
 
-extern void *func_002B49A0(void *, int, int);
 extern void fn_ovl_37f0(void *, void *, void *, int);
 extern OvlNode *fn_ovl_38c8(void *, void *, int, int, float, int, int);
 extern void fn_ovl_0fa8(int, void *, int);
@@ -53,29 +38,29 @@ extern void fn_ovl_3730(void *);
 int ovl_09289_0890(void) {
     float vec[4];
     u8 *p = g_ovl_buf;
-    OvlMgr *mgr = &g_ovl_mgr;
-    OvlCtx *ctx;
+    P8PppMgr *mgr = &g_ovl_mgr;
+    P8PObj *ctx;
     OvlNode *node;
     int i;
 
     g_ovl_ptr_4fe4 = p + 0x50000;
     g_ovl_ptr_4fe0 = p;
-    mgr->w2C = func_002B49A0(g_ovl_res, 8, 0);
+    mgr->cfg = P8ParticleConfig(g_ovl_res, 0);
     fn_ovl_37f0(mgr, g_ovl_dat_0040, g_ovl_ptr_4fe0, 0x50000);
 
     ctx = &g_ovl_ctx;
     node = fn_ovl_38c8(mgr, ctx, 0, 34, 1.0f, 0, 0);
-    fn_ovl_0fa8(-1, &ctx->fD0, 0);
-    ctx->fC4 = fn_ovl_0e80(-1);
-    ctx->fD4 -= 0.2f;
+    fn_ovl_0fa8(-1, &ctx->trans.v.x, 0);
+    ctx->rot.v.y = fn_ovl_0e80(-1);
+    ctx->trans.v.y -= 0.2f;
     node->f64 = 0.8f;
     fn_ovl_2990(-1, g_ovl_dat_4dc8, g_ovl_dat_0440);
 
     for (i = 0; i < g_ovl_hdr.count; i++) {
         float d;
         fn_ovl_0fa8(i, vec, 0);
-        vec[0] -= ctx->fD0;
-        vec[2] -= ctx->fD8;
+        vec[0] -= ctx->trans.v.x;
+        vec[2] -= ctx->trans.v.z;
         d = (float)sqrt((double)(vec[0] * vec[0] + vec[2] * vec[2]));
         g_ovl_arr_4e50[i] = (int)(d * 0.2f) + 34;
     }

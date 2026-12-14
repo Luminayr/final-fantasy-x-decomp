@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_particle_setup.h"
 #include "vu0.h"
 
 static inline void copy_vec(void *dst, void *src)
@@ -6,18 +6,6 @@ static inline void copy_vec(void *dst, void *src)
     MMI_COPY_LQ_A3(dst, src);
     MMI_COPY_SQ_A3(dst);
 }
-
-typedef struct {
-    u8 pad00[0x2C];
-    s32 w2C;
-} Mgr6528;
-
-typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x8];
-    float posD0[4];
-} Obj6418;
 
 typedef struct {
     u8 pad00[0x10];
@@ -47,7 +35,7 @@ extern u8 D_01B71CC0[];
 extern u8 *D_01B06568;
 extern u8 *D_01B0656C;
 extern u8 *D_01B06520;
-extern Mgr6528 D_01B06528;
+extern P8PppMgr D_01B06528;
 extern u8 D_01B0B8E0[];
 extern u8 D_01B00040[];
 extern float D_01B003D8[];
@@ -57,14 +45,13 @@ extern u8 D_01B003F0[];
 extern u8 D_01B064B8[];
 extern u8 D_01B00420[];
 
-extern s32 func_002B49A0(void *, s32, s32);
 extern void func_01B03FB8(void *, void *, void *, s32);
 extern void func_01B063C8(void *, s32);
 extern float func_01B01648(s32);
 extern void func_002DD128(void *);
 extern void func_01B01770(s32, void *, s32);
 extern void func_01B04EC8(void *, void *, void *);
-extern Obj6418 *func_01B06418(void);
+extern P8PObj *func_01B06418(void);
 extern void func_01B04090(void *, void *, s32, s32, s32, s32, float);
 extern float func_002B3DF8(float);
 extern float func_002B3DB0(float);
@@ -99,15 +86,15 @@ s32 ovl_09328_08a0(void)
     s32 s2;
     s32 s3 = 20;
     s32 s4 = 0;
-    Obj6418 *s0;
+    P8PObj *s0;
     Task *t;
-    Mgr6528 *mgr;
+    P8PppMgr *mgr;
 
     D_01B06568 = p;
     D_01B0656C = p + 0x40000;
     D_01B06520 = p + 0x140000;
     mgr = &D_01B06528;
-    mgr->w2C = func_002B49A0(D_01B0B8E0, 8, 0);
+    mgr->cfg = P8ParticleConfig(D_01B0B8E0, 0);
     func_01B03FB8(mgr, D_01B00040, D_01B06568, 0x40000);
     func_01B063C8(p + 0x164980, 0x80);
 
@@ -146,10 +133,10 @@ s32 ovl_09328_08a0(void)
             break;
         }
         func_01B04090(mgr, s0, 1, s3, 0, 0, 0.12f);
-        copy_vec(s0->posD0, v90);
-        s0->fC4 = fs0f;
-        s0->posD0[1] += D_01B003D8[s4];
-        copy_vec(s1->v10, s0->posD0);
+        copy_vec(s0->trans.f, v90);
+        s0->rot.v.y = fs0f;
+        s0->trans.f[1] += D_01B003D8[s4];
+        copy_vec(s1->v10, s0->trans.f);
         v80[1] = 60.0f - func_002B3DF8(50.0f);
         ang = fs0 + func_002B3DF8(1.5707964f);
         if (ang > 3.1415927f) {

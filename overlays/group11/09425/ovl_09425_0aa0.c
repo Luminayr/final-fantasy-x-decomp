@@ -1,7 +1,6 @@
+#include "p8_particle_setup.h"
 /* 09425 effect initializer (580 B). */
 
-typedef unsigned char u8;
-typedef struct { u8 pad00[0x2C]; void *w2C; } OvlMgr;
 typedef struct { u8 pad00[0x20]; } OvlSnd;
 typedef struct {
     int w0;
@@ -15,14 +14,6 @@ typedef struct {
     float f10;
     u8 pad14[0x2C];
 } OvlFade;
-typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x08];
-    float fD0;
-    float fD4;
-    u8 padD8[0x58];
-} OvlCtx;
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
@@ -35,13 +26,12 @@ extern int g_ovl_w4820;
 extern u8 g_ovl_snd0[];
 extern u8 g_ovl_snd1[];
 extern OvlFade g_ovl_fade[];
-extern OvlMgr g_ovl_mgr;
-extern OvlCtx g_ovl_ctx[];
+extern P8PppMgr g_ovl_mgr;
+extern P8PObj g_ovl_ctx[];
 extern void *g_ovl_ptr_4b90;
 extern void *g_ovl_ptr_4b94;
 
 extern void fn_ovl_0e40(int);
-extern void *func_002B49A0(void *, int, int);
 extern void fn_ovl_39d8(void *, void *, void *, int);
 extern void fn_ovl_3ab0(void *, void *, int, int, float, int, void *);
 extern void fn_ovl_1190(int, void *, int);
@@ -58,8 +48,8 @@ int ovl_09425_0aa0(void)
 {
     u8 *p = g_ovl_buf;
     u8 *res;
-    OvlMgr *mgr;
-    OvlCtx *ctx;
+    P8PppMgr *mgr;
+    P8PObj *ctx;
     OvlFade *fade;
 
     g_ovl_ptr_4b94 = p + 0x40000;
@@ -70,18 +60,18 @@ int ovl_09425_0aa0(void)
     fn_ovl_0e40(g_ovl_w4820);
     res = g_ovl_res;
     mgr = &g_ovl_mgr;
-    mgr->w2C = func_002B49A0(res, 8, 0);
+    mgr->cfg = P8ParticleConfig(res, 0);
     fn_ovl_39d8(mgr, g_ovl_dat_0040, g_ovl_ptr_4b90, 0x40000);
     ctx = &g_ovl_ctx[1];
     fn_ovl_3ab0(mgr, ctx, 1, 120, 0.35f, 110, g_ovl_dat_0d88);
-    fn_ovl_1190(-1, &ctx->fD0, 3);
-    ctx->fC4 = fn_ovl_1068(-1);
-    ctx->fD4 -= 10.0f;
+    fn_ovl_1190(-1, &ctx->trans.v.x, 3);
+    ctx->rot.v.y = fn_ovl_1068(-1);
+    ctx->trans.v.y -= 10.0f;
     ctx--;
     fn_ovl_3ab0(mgr, ctx, 0, 0, 0.15f, 0, 0);
-    fn_ovl_1190(-1, &ctx->fD0, 0);
-    ctx->fC4 = fn_ovl_1068(-1);
-    ctx->fD4 -= 1.0f;
+    fn_ovl_1190(-1, &ctx->trans.v.x, 0);
+    ctx->rot.v.y = fn_ovl_1068(-1);
+    ctx->trans.v.y -= 1.0f;
     fade = g_ovl_fade;
     fn_ovl_45e0(fade, 90, 0, 1.0f, 0.5f);
     fade->f10 = 0.75f;

@@ -1,9 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad00[0x2C];
-    void *w2C;
-} OvlMgr;
+#include "p8_particle_setup.h"
 
 typedef struct {
     u8 pad00[0xC4];
@@ -39,12 +34,11 @@ extern u8 D_01B056B8[];
 extern OvlCtx D_01B056E0[];
 extern OvlWork6060 D_01B06060;
 extern int D_01B0606C;
-extern OvlMgr D_01B06070;
+extern P8PppMgr D_01B06070;
 extern OvlCtx D_01B061E0;
 extern void *D_01B06310;
 extern void *D_01B06314;
 
-extern void *func_002B49A0(void *, int, int);
 extern void func_01B04248(void *, void *, void *, int);
 extern void func_01B04320(void *, void *, int, int, int, void *, float);
 extern void func_01B01A00(int, void *, int);
@@ -63,14 +57,14 @@ int func_01B00930(void)
     float vec[4];
     u8 *p = D_01B2C580;
     u8 *res = D_01B0B8C0;
-    OvlMgr *mgr;
+    P8PppMgr *mgr;
     OvlCtx *ctx;
     int i;
 
     D_01B06310 = p;
     D_01B06314 = p + 0x40000;
     mgr = &D_01B06070;
-    mgr->w2C = func_002B49A0(res, 8, 0);
+    mgr->cfg = P8ParticleConfig(res, 0);
     func_01B04248(mgr, D_01B00040, D_01B06310, 0x40000);
     ctx = &D_01B061E0;
     func_01B04320(mgr, ctx, 1, 0x16, 0, 0, 0.15f);

@@ -1,14 +1,9 @@
-#include "common.h"
+#include "p8_particle_setup.h"
 
 typedef struct {
     s32 w00;
     s32 w04;
 } Pair7E8;
-
-typedef struct {
-    u8 pad00[0x2C];
-    void *w2C;
-} Ctx7E88;
 
 typedef struct {
     u8 pad00[0xD0];
@@ -47,7 +42,7 @@ extern u8 *D_01B08130;
 extern u8 *D_01B08134;
 extern u8 *D_01B07E80;
 extern u8 D_01B0D6B0[];
-extern Ctx7E88 D_01B07E88;
+extern P8PppMgr D_01B07E88;
 extern u8 D_01B00040[];
 extern Obj8000 D_01B08000;
 extern u8 D_01B07DD8[];
@@ -63,7 +58,6 @@ extern u8 D_01B00F38[];
 extern s32 D_01B07E84;
 
 extern void func_01B01320(s32);
-extern void *func_002B49A0(void *, s32, s32);
 extern void func_01B03EB8(void *, void *, void *, s32);
 extern void func_01B03F90(void *, void *, s32, s32, s32, s32, float);
 extern void func_01B01670(s32, void *, s32);
@@ -82,7 +76,7 @@ s32 ovl_09347_0ce0(void)
     Vec4 v;
     u8 *s3 = D_01B92C00;
     u8 *s2;
-    Ctx7E88 *s1;
+    P8PppMgr *s1;
     CamObj *cam;
     Node3C30 *n;
 
@@ -95,7 +89,7 @@ s32 ovl_09347_0ce0(void)
 
     s2 = D_01B0D6B0;
     s1 = &D_01B07E88;
-    s1->w2C = func_002B49A0(s2, 8, 0);
+    s1->cfg = P8ParticleConfig(s2, 0);
     func_01B03EB8(s1, D_01B00040, D_01B08130, 0x40000);
     func_01B03F90(s1, &D_01B08000, 1, 0, 0, 0, 0.4f);
     func_01B01670(-1, D_01B08000.vecD0, 1);

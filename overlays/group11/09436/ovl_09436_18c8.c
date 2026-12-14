@@ -1,12 +1,7 @@
-#include "common.h"
+#include "p8_types.h"
 
 typedef float sceVu0FMATRIX[4][4];
 typedef float sceVu0FVECTOR[4];
-
-typedef struct {
-    u8 pad00[0xD0];
-    sceVu0FVECTOR vD0;
-} OvlCtx;
 
 extern void func_001072F8(void *, int, void *);
 extern float func_00110AF0(void *);
@@ -14,7 +9,7 @@ extern void func_002DCE08(void *, void *, void *);
 extern void func_002DD998(void *, void *, float);
 extern void *func_01B02AA8(int, int);
 
-void func_01B018C8(OvlCtx *ctx)
+void func_01B018C8(P8PObj *ctx)
 {
     sceVu0FMATRIX m;
     sceVu0FVECTOR v;
@@ -31,5 +26,5 @@ void func_01B018C8(OvlCtx *ctx)
     v[1] = 7.0f;
     v[2] = 0.0f;
     v[3] = 1.0f;
-    func_002DCE08(ctx->vD0, m, v);
+    func_002DCE08(ctx->trans.f, m, v);
 }

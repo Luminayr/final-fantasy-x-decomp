@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_particle_setup.h"
 #include "vu0.h"
 
 typedef struct {
@@ -12,14 +12,6 @@ typedef struct {
     int w18;
     int w1C;
 } SpawnTbl9732;
-
-typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x08];
-    Vec4 vD0;
-    u8 padE0[0x50];
-} OvlCtx9732;
 
 typedef struct {
     u8 pad00[0x2C];
@@ -37,7 +29,7 @@ typedef struct {
     int f50;
 } Particle9732;
 
-extern OvlCtx9732 *g_78bc;
+extern P8PObj *g_78bc;
 extern SpawnTbl9732 g_4f0[];
 extern u8 g_7818[];
 extern u8 g_res_data[];
@@ -45,24 +37,24 @@ extern int g_510[];
 
 extern void ovl_3bc0(void *, void *, int, int, float, int, int);
 extern Particle9732 *ovl_7308(void);
-extern void *func_002B49A0(void *, int, int);
 extern void ovl_4f88(void *, void *);
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
 extern int func_002EFD78(void);
 extern void ovl_1740(int, int, void *, void *);
 
-OvlCtx9732 *ovl_09732_0c90(int idx)
+P8PObj *ovl_09732_0c90(int idx)
 {
     SpawnTbl9732 *e = &g_4f0[idx];
-    OvlCtx9732 *ctx = &g_78bc[idx];
-    register Vec4 *dst __asm__("$3");
+    P8PObj *ctx = &g_78bc[idx];
+    /* DEBT(REG): Keep dst in $3 to avoid an extra move. */
+    register P8Vec *dst __asm__("$3");
 
     ovl_3bc0(g_7818, ctx, e->w18, 0, e->f10, 0, 0);
-    dst = &ctx->vD0;
+    dst = &ctx->trans;
     MMI_COPY_LQ_A3(dst, &e->pos);
     MMI_COPY_SQ_A3(dst);
-    ctx->fC4 = e->f14;
+    ctx->rot.v.y = e->f14;
     return ctx;
 }
 

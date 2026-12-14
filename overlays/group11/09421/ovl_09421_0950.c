@@ -1,11 +1,7 @@
+#include "p8_particle_setup.h"
 /* 09421 effect init (744 B). */
 
 #include "vu0.h"
-
-typedef struct {
-    u8 pad00[0x2C];
-    void *w2C;
-} OvlMgr;
 
 typedef struct {
     u8 pad00[0xC4];
@@ -47,12 +43,11 @@ extern u8 g_ovl_dat_43f8[];
 extern u8 g_ovl_5578[];
 extern OvlCtx g_ovl_55a0[];
 extern void *g_ovl_ptr_6020;
-extern OvlMgr g_ovl_mgr;
+extern P8PppMgr g_ovl_mgr;
 extern OvlCtx g_ovl_6070;
 extern void *g_ovl_ptr_62d0;
 extern void *g_ovl_ptr_62d4;
 
-extern void *func_002B49A0(void *, int, int);
 extern int func_002EFD78(void);
 extern void fn_ovl_0c38(void);
 extern void fn_ovl_0c68(void);
@@ -73,7 +68,7 @@ int ovl_09421_0950(void)
 {
     u8 *p = g_ovl_buf;
     u8 *res;
-    OvlMgr *mgr;
+    P8PppMgr *mgr;
     OvlCtx *ctx;
     OvlTaskObj *t;
     int i;
@@ -83,7 +78,7 @@ int ovl_09421_0950(void)
     res = g_ovl_res;
     g_ovl_ptr_6020 = p + 0x140000;
     mgr = &g_ovl_mgr;
-    mgr->w2C = func_002B49A0(res, 8, 0);
+    mgr->cfg = P8ParticleConfig(res, 0);
     fn_ovl_3d60(mgr, g_ovl_dat_0040, g_ovl_ptr_62d0, 0x40000);
 
     fn_ovl_3e38(mgr, &g_ovl_6070, 0, 23, 0, 0, 0.15f);

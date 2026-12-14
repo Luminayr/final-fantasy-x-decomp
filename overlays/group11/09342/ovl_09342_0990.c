@@ -1,20 +1,7 @@
+#include "p8_particle_setup.h"
 /* 09342 effect init + shadow setup (1344 B, 2 funcs). */
 
 #include "vu0.h"
-
-typedef struct {
-    u8 pad00[0x2C];
-    void *w2C;
-} OvlMgr;
-
-typedef struct {
-    u8 pad00[0xC0];
-    float rot[4];
-    float pos[4];
-    u8 padE0[0x30];
-    void *w110;
-    u8 pad114[0x1C];
-} OvlCtx;
 
 typedef struct {
     int pad00;
@@ -78,14 +65,13 @@ extern OvlFade g_ovl_5618;
 extern OvlShake g_ovl_5638;
 extern void *g_ovl_ptr_5668;
 extern OvlWork g_ovl_5670[];
-extern OvlMgr g_ovl_mgr;
-extern OvlCtx g_ovl_59b0;
+extern P8PppMgr g_ovl_mgr;
+extern P8PObj g_ovl_59b0;
 extern void *g_ovl_ptr_5ae0;
 extern void *g_ovl_ptr_5ae4;
 
 extern int func_00173B90(void *buf, int size, void *aux, int flags, void *matrix, float *min, float *max, int debug);
 extern int func_00173CD8(void *mesh, float *min, float *max, int height, unsigned long frame, unsigned long scissor, float scale);
-extern void *func_002B49A0(void *, int, int);
 extern void func_002DCE08(float *, float *, float *);
 extern void func_002DCF48(float *, float *);
 extern void func_002DCFD8(float *, float *, float);
@@ -123,11 +109,12 @@ int ovl_09342_0990(void)
     float vec[4];
     float rot[4];
     float tmp[4];
+    /* DEBT(REG): Keep pos0p in $23 to avoid an extra move. */
     register float *pos0p __asm__("$23");
     u8 *p = g_ovl_buf;
     u8 *res;
-    OvlMgr *mgr;
-    OvlCtx *ctx;
+    P8PppMgr *mgr;
+    P8PObj *ctx;
     OvlWork *work;
     OvlShake *shk;
     OvlFade *f;
@@ -139,19 +126,19 @@ int ovl_09342_0990(void)
     g_ovl_ptr_5668 = p + 0x140000;
     res = g_ovl_res;
     mgr = &g_ovl_mgr;
-    mgr->w2C = func_002B49A0(res, 8, 0);
+    mgr->cfg = P8ParticleConfig(res, 0);
     fn_ovl_3de8(mgr, g_ovl_dat_0040, g_ovl_ptr_5ae0, 0x40000);
 
     ctx = &g_ovl_59b0;
     fn_ovl_3ec0(mgr, ctx, 1.2f, 0, 66, 0, 0);
-    fn_ovl_15a0(-1, ctx->pos, 3);
-    ctx->rot[1] = fn_ovl_1478(-1);
+    fn_ovl_15a0(-1, ctx->trans.f, 3);
+    ctx->rot.f[1] = fn_ovl_1478(-1);
     p += 0x240000;
     fn_ovl_3648(p, res, g_ovl_dat_04f0);
-    ctx->w110 = p;
+    ctx->attachment = p;
 
     pos0p = pos0;
-    MMI_COPY_LQ_A3(pos0p, ctx->pos);
+    MMI_COPY_LQ_A3(pos0p, ctx->trans.f);
     MMI_COPY_SQ_A3(pos0p);
 
     off[0] = 0.0f;
@@ -225,25 +212,26 @@ void ovl_09342_0d50(void)
     float off[4];
     float v0[4];
     float v1[4];
-    OvlCtx *ctx = &g_ovl_59b0;
+    P8PObj *ctx = &g_ovl_59b0;
     int s;
 
     func_002DD128(m);
-    func_002DD3C0(m, m, ctx->rot);
-    MMI_COPY_LQ_A3(pos, ctx->pos);
+    func_002DD3C0(m, m, ctx->rot.f);
+    MMI_COPY_LQ_A3(pos, ctx->trans.f);
     MMI_COPY_SQ_A3(pos);
     pos[1] = fn_ovl_19f0(-1);
     off[0] = 1.5f;
     off[1] = 0.0f;
     off[2] = -1.5f;
     off[3] = 1.0f;
-    fn_ovl_4cf8(ctx->rot, pos, off);
+    fn_ovl_4cf8(ctx->rot.f, pos, off);
 
     {
         int sv;
         float sc = 0.1f;
         float *dst;
         dst = &m[12];
+        /* DEBT(ORDER): Keep dst, sc live across this instruction boundary. */
         __asm__("" : "+r"(dst) : "f"(sc));
         MIPS_MFC1(sv, sc);
         VU0_LQC2(1, 0, pos);

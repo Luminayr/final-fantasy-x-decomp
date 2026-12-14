@@ -1,16 +1,10 @@
+#include "p8_particle_setup.h"
 /* 09411 main init (276 B, 09411 @ 0x01B00B00). */
-
-#include "common.h"
 
 typedef struct {
     int w00;
     int w04;
 } StatePair;
-
-typedef struct {
-    u8 pad00[0x2C];
-    void *p2C;
-} EffMgr;
 
 typedef struct {
     u8 pad00[0x18];
@@ -23,7 +17,7 @@ extern StatePair g_state_0608;
 extern u8 *g_ptr_7f90;
 extern u8 *g_ptr_7f94;
 extern u8 *g_ptr_7f4c;
-extern EffMgr g_mgr_7f50;
+extern P8PppMgr g_mgr_7f50;
 extern u8 g_buf_d740[];
 extern u8 g_data_0040[];
 extern u8 g_data_7ef0[];
@@ -32,7 +26,6 @@ extern u8 g_fn_0c18[];
 extern u8 g_fn_0c48[];
 
 extern void func_01B01298(int);
-extern void *func_002B49A0(void *, int, int);
 extern void func_01B03E30(void *, void *, void *, int);
 extern void func_01B07498(void *, void *);
 extern TaskObj *func_01B03BA8(void *);
@@ -51,8 +44,8 @@ int ovl_09411_0b00(void)
     g_state_0608.w04 = 0;
     func_01B01298(g_arg_7a20);
     {
-        EffMgr *mgr = &g_mgr_7f50;
-        mgr->p2C = func_002B49A0(g_buf_d740, 8, 0);
+        P8PppMgr *mgr = &g_mgr_7f50;
+        mgr->cfg = P8ParticleConfig(g_buf_d740, 0);
         func_01B03E30(mgr, g_data_0040, g_ptr_7f90, 0x40000);
     }
     func_01B07498(g_data_7ef0, g_data_0590);

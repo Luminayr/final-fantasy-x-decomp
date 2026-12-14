@@ -1,15 +1,9 @@
+#include "p8_types.h"
 /* 09332 task update & completion check (616 B). */
 
-typedef unsigned char u8;
 typedef struct { int pad[4]; int cb; } OvlNode;
 typedef struct { int pad0[2]; OvlNode *node; int pad1[2]; int timer; } OvlTask;
 typedef struct { u8 pad00[0x14]; int w14; u8 pad18[0x08]; } OvlSnd;
-typedef struct {
-    u8 pad00[0xD0];
-    float fD0;
-    float fD4;
-    u8 padD8[0x58];
-} OvlCtx;
 
 extern OvlSnd g_ovl_snd[];
 extern u8 g_ovl_dat_4420[];
@@ -19,7 +13,7 @@ extern int g_ovl_w4468;
 extern float g_ovl_f446c;
 extern float g_ovl_f4470;
 extern u8 g_ovl_mgr[];
-extern OvlCtx g_ovl_ctx[];
+extern P8PObj g_ovl_ctx[];
 extern void *g_ovl_ptr_4724;
 
 extern void fn_ovl_38e0(void *, void *, int, int, float, int, void *);
@@ -34,7 +28,7 @@ extern void fn_ovl_0860(void);
 
 void ovl_09332_0998(OvlTask *t)
 {
-    OvlCtx *ctx;
+    P8PObj *ctx;
     float pos[4];
     int r0;
     int r1;
@@ -44,16 +38,16 @@ void ovl_09332_0998(OvlTask *t)
         if (--g_ovl_w4460 == 0) {
             ctx = &g_ovl_ctx[0];
             fn_ovl_38e0(g_ovl_mgr, ctx, 0, 0, 0.8f, 0, 0);
-            fn_ovl_0fc0(0, &ctx->fD0, 0);
-            ctx->fD4 -= 65.0f;
+            fn_ovl_0fc0(0, &ctx->trans.v.x, 0);
+            ctx->trans.v.y -= 65.0f;
         }
     }
     if (g_ovl_w4464 > 0) {
         if (--g_ovl_w4464 == 0) {
             ctx = &g_ovl_ctx[1];
             fn_ovl_38e0(g_ovl_mgr, ctx, 1, 0, 0.8f, 0, 0);
-            fn_ovl_0fc0(0, &ctx->fD0, 3);
-            ctx->fD4 -= 10.0f;
+            fn_ovl_0fc0(0, &ctx->trans.v.x, 3);
+            ctx->trans.v.y -= 10.0f;
         }
     }
     if (g_ovl_w4468 > 0) {

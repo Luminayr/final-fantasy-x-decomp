@@ -1,6 +1,5 @@
+#include "p8_types.h"
 /* 09286 projectile/particle update task (528 B). */
-
-#include "common.h"
 
 typedef struct {
     float x, y, z, w;
@@ -13,14 +12,6 @@ typedef struct {
     int w24;
     int w28;
 } OvlState;
-
-typedef struct {
-    u8 pad00[0xD0];
-    float fD0;
-    float fD4;
-    float fD8;
-    float fDC;
-} OvlCtx;
 
 typedef struct {
     u8 pad00[0x10];
@@ -41,7 +32,7 @@ typedef struct {
 } OvlPart;
 
 extern OvlState g_ovl_state;
-extern OvlCtx g_ovl_ctx;
+extern P8PObj g_ovl_ctx;
 extern u8 g_ovl_mgr[];
 
 extern void fn_ovl_0ea8(int, void *);
@@ -59,7 +50,7 @@ extern float func_001ACED8(void);
 void ovl_09286_0c78(void *arg0)
 {
     OvlState *st = &g_ovl_state;
-    OvlCtx *ctx;
+    P8PObj *ctx;
     int i;
 
     if (st->w24 > 0) {
@@ -70,8 +61,8 @@ void ovl_09286_0c78(void *arg0)
     }
 
     ctx = &g_ovl_ctx;
-    func_002DD968(&ctx->fD0, &st->v00, &st->v10, st->f20);
-    ctx->fD4 -= fn_ovl_4698(0.0f, 30.0f, 0.0f, st->f20);
+    func_002DD968(&ctx->trans.v.x, &st->v00, &st->v10, st->f20);
+    ctx->trans.v.y -= fn_ovl_4698(0.0f, 30.0f, 0.0f, st->f20);
     st->f20 += 0.05f;
     if (st->f20 >= 1.0f) {
         fn_ovl_4020(g_ovl_mgr, ctx);
@@ -84,7 +75,7 @@ void ovl_09286_0c78(void *arg0)
                 break;
             }
             fn_ovl_4f78(p, *fn_ovl_4140(g_ovl_mgr, 0));
-            func_002DD0B0(&p->f10, &ctx->fD0);
+            func_002DD0B0(&p->f10, &ctx->trans.v.x);
             p->f10 += func_002B3DB0(1.0f);
             p->f14 += func_002B3DB0(1.0f);
             p->f18 += func_002B3DB0(1.0f);

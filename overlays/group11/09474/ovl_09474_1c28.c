@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_particle_setup.h"
 #include "vu0.h"
 
 static inline void copy_vec(void *dst, void *src) {
@@ -28,7 +28,6 @@ extern u8 D_01B0FA30[];
 extern u8 D_01C028C0[];
 
 extern void *func_001B4E58(s32);
-extern void *func_002B49A0(void *, s32, s32);
 extern void func_01B05FF8(void *, void *, void *, s32);
 extern void func_01B01F28(void);
 extern void func_01B01F98(void);
@@ -43,15 +42,10 @@ extern void func_01B01EC0(void);
 
 extern void func_01B01DB8(void);
 
-typedef struct {
-    u8 pad[0x2C];
-    void *unk2C;
-} Tbl1C28;
-
 s32 func_01B01C28(void) {
     u8 *base = D_01C028C0;
     u8 *ea8 = D_01B00EA8;
-    Tbl1C28 *t;
+    P8PppMgr *t;
     u8 *p;
 
     D_01B0A338 = 0;
@@ -59,6 +53,7 @@ s32 func_01B01C28(void) {
     D_01B0A484 = base + 0x140000;
     {
         u8 *p18 = base + 0x180000;
+        /* DEBT(REG): Keep p1d in $5 to avoid an extra move. */
         register u8 *p1d __asm__("$5") = base + 0x1D1400;
         D_01B0A488 = p18;
         D_01B0A480 = p1d;
@@ -68,8 +63,8 @@ s32 func_01B01C28(void) {
     *(void **)(ea8 + 0xBC) = func_001B4E58(0x1E);
     *(s32 *)(ea8 + 0x4) = 2;
 
-    t = (Tbl1C28 *)D_01B0A2F8;
-    t->unk2C = func_002B49A0(D_01B0FA30, 8, 0);
+    t = (P8PppMgr *)D_01B0A2F8;
+    t->cfg = P8ParticleConfig(D_01B0FA30, 0);
     func_01B05FF8(t, D_01B00040, base, 0x40000);
 
     func_01B01F28();

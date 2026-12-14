@@ -1,20 +1,5 @@
+#include "p8_particle_setup.h"
 #include "vu0.h"
-
-typedef struct Ovl09606PppMgr {
-    u8 pad00[0x2C];
-    void *p2C;
-} Ovl09606PppMgr;
-
-typedef struct Ovl09606PppObj {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x08];
-    float pos[4];
-    float fE0;
-    float fE4;
-    float fE8;
-    u8 padEC[0x44];
-} Ovl09606PppObj;
 
 typedef struct Ovl09606Fog {
     u8 pad00[0x80];
@@ -66,7 +51,7 @@ extern u8 D_01B01E88[];
 extern u8 D_01B020B8[];
 extern u8 D_01B02128[];
 extern u8 D_01B074B8[];
-extern Ovl09606PppObj D_01B07740[];
+extern P8PObj D_01B07740[];
 extern Ovl09606Fog D_01B07FE0;
 extern Ovl09606Fade D_01B08080[];
 extern Ovl09606Snd D_01B08100;
@@ -74,13 +59,12 @@ extern u8 *D_01B08160;
 extern u8 *D_01B08164;
 extern int D_01B08168;
 extern int D_01B0816C;
-extern Ovl09606PppMgr D_01B08170;
+extern P8PppMgr D_01B08170;
 extern u8 *D_01B081B0;
 extern u8 *D_01B081B4;
 extern u8 D_01B0D450[];
 extern u8 D_01BB6500[];
 
-void *func_002B49A0(void *a0, int a1, int a2);
 void func_01B02160(void);
 void func_01B021A8(void);
 float func_01B02680(int a0);
@@ -102,8 +86,8 @@ int func_01B018A0(void)
     u8 *base = D_01BB6500;
     float v00[4];
     float dir;
-    Ovl09606PppMgr *mgr;
-    Ovl09606PppObj *p;
+    P8PppMgr *mgr;
+    P8PObj *p;
     Ovl09606TaskObj *t;
 
     D_01B081B0 = base;
@@ -112,7 +96,7 @@ int func_01B018A0(void)
     D_01B08160 = base + 0x150000;
 
     mgr = &D_01B08170;
-    mgr->p2C = func_002B49A0(D_01B0D450, 8, 0);
+    mgr->cfg = P8ParticleConfig(D_01B0D450, 0);
     func_01B04FF0(mgr, D_01B00040, D_01B081B0, 0x40000);
 
     func_01B027A8(-1, v00, 0);
@@ -120,45 +104,45 @@ int func_01B018A0(void)
 
     p = &D_01B07740[0];
     func_01B050C8(&D_01B08170, p, 3, 10, -1, 0, 0.06f);
-    MMI_COPY_LQ_A3(p->pos, v00);
-    MMI_COPY_SQ_A3(p->pos);
-    p->fC4 = dir;
-    p->pos[1] -= 30.0;
+    MMI_COPY_LQ_A3(p->trans.f, v00);
+    MMI_COPY_SQ_A3(p->trans.f);
+    p->rot.v.y = dir;
+    p->trans.f[1] -= 30.0;
 
     p = &D_01B07740[1];
     func_01B050C8(&D_01B08170, p, 3, 35, -1, 0, 0.06f);
-    MMI_COPY_LQ_A3(p->pos, v00);
-    MMI_COPY_SQ_A3(p->pos);
-    p->fC4 = dir;
-    p->pos[1] -= 30.0;
+    MMI_COPY_LQ_A3(p->trans.f, v00);
+    MMI_COPY_SQ_A3(p->trans.f);
+    p->rot.v.y = dir;
+    p->trans.f[1] -= 30.0;
 
     p = &D_01B07740[2];
     func_01B050C8(&D_01B08170, p, 1, 98, 0, D_01B020B8, 0.6f);
-    p->fE0 += 500.0f;
+    p->offset.v.x += 500.0f;
 
     p = &D_01B07740[3];
     func_01B050C8(&D_01B08170, p, 4, 118, -1, 0, 0.03f);
-    MMI_COPY_LQ_A3(p->pos, v00);
-    MMI_COPY_SQ_A3(p->pos);
-    p->fC4 = dir;
-    p->pos[1] -= 10.0f;
-    p->fE8 -= 20.0f;
+    MMI_COPY_LQ_A3(p->trans.f, v00);
+    MMI_COPY_SQ_A3(p->trans.f);
+    p->rot.v.y = dir;
+    p->trans.f[1] -= 10.0f;
+    p->offset.v.z -= 20.0f;
 
     p = &D_01B07740[4];
     func_01B050C8(&D_01B08170, p, 5, 168, -1, 0, 0.52f);
-    MMI_COPY_LQ_A3(p->pos, v00);
-    MMI_COPY_SQ_A3(p->pos);
-    p->fC4 = dir;
-    p->pos[1] -= 20.0f;
-    p->fE8 -= 5.0f;
+    MMI_COPY_LQ_A3(p->trans.f, v00);
+    MMI_COPY_SQ_A3(p->trans.f);
+    p->rot.v.y = dir;
+    p->trans.f[1] -= 20.0f;
+    p->offset.v.z -= 5.0f;
 
     p = &D_01B07740[5];
     func_01B050C8(&D_01B08170, p, 2, 208, 0, D_01B02128, 0.32f);
-    MMI_COPY_LQ_A3(p->pos, v00);
-    MMI_COPY_SQ_A3(p->pos);
-    p->fC4 = dir;
-    p->pos[1] -= 12.0f;
-    p->fE8 -= 7.0f;
+    MMI_COPY_LQ_A3(p->trans.f, v00);
+    MMI_COPY_SQ_A3(p->trans.f);
+    p->rot.v.y = dir;
+    p->trans.f[1] -= 12.0f;
+    p->offset.v.z -= 7.0f;
 
     func_01B021A8();
     func_01B03840(-1, 1);

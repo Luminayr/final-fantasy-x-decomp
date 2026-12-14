@@ -1,3 +1,4 @@
+#include "p8_particle_setup.h"
 #include "triangle_scene.h"
 
 extern u8 D_01B00040[];
@@ -10,21 +11,15 @@ extern u8 *D_01B0A06C;
 extern u8 D_01B0FCB0[];
 extern u8 D_01B91140[];
 
-extern void *func_002B49A0(void *, s32, s32);
 extern void func_01B061F0(void *, void *, void *, s32);
 extern void func_01B01700(void);
 extern void func_01B09858(void *, void *);
 extern void func_01B057D8(s32);
 extern void func_01B09978(void *, s32);
 
-typedef struct {
-    u8 pad[0x2C];
-    void *unk2C;
-} Tbl1490;
-
 s32 func_01B01490(void) {
     u8 *base = D_01B91140;
-    Tbl1490 *t;
+    P8PppMgr *t;
     SceneTask *p;
 
     D_01B09F60 = 0;
@@ -35,8 +30,8 @@ s32 func_01B01490(void) {
     D_01B0A078 = (MdcHdr *)(base + 0x1E0000);
     D_01B0A068 = (TriangleScene *)(base + 0x210000);
 
-    t = (Tbl1490 *)D_01B09F20;
-    t->unk2C = func_002B49A0(D_01B0FCB0, 8, 0);
+    t = (P8PppMgr *)D_01B09F20;
+    t->cfg = P8ParticleConfig(D_01B0FCB0, 0);
     func_01B061F0(t, D_01B00040, base, 0x40000);
 
     func_01B01700();

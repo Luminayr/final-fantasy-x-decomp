@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_particle_setup.h"
 #include "vu0.h"
 
 static inline void copy_vec(void *dst, void *src)
@@ -6,19 +6,6 @@ static inline void copy_vec(void *dst, void *src)
     MMI_COPY_LQ_A3(dst, src);
     MMI_COPY_SQ_A3(dst);
 }
-
-typedef struct {
-    u8 pad00[0x2C];
-    s32 w2C;
-} Mgr84D8;
-
-typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x8];
-    float pos[4];
-    u8 padE0[0x50];
-} Entry130;
 
 typedef struct {
     u8 pad00[0x90];
@@ -71,13 +58,13 @@ extern u8 D_01B90BC0[];
 extern void *D_01B088B0;
 extern u8 *D_01B088B4;
 extern u8 *D_01B084D0;
-extern Mgr84D8 D_01B084D8;
+extern P8PppMgr D_01B084D8;
 extern u8 D_01B0DC20[];
 extern u8 D_01B00040[];
-extern Entry130 D_01B08520;
+extern P8PObj D_01B08520;
 extern Obj6D10 D_01B06D10;
 extern s32 D_01B00510[];
-extern Entry130 D_01B07AD0[];
+extern P8PObj D_01B07AD0[];
 extern EntryE0 D_01B073D0[];
 extern Obj8470 D_01B08470;
 extern Obj8450 D_01B08450;
@@ -85,7 +72,6 @@ extern u8 D_01B00450[];
 extern u8 D_01B00490[];
 extern u8 D_01B004A0[];
 
-extern s32 func_002B49A0(void *, s32, s32);
 extern void func_01B04208(void *, void *, void *, s32);
 extern void func_01B02008(void *);
 extern void func_01B042E0(void *, void *, s32, s32, s32, void *, float);
@@ -115,28 +101,29 @@ s32 ovl_09295_0940(void)
     float v00[4];
     u8 *p = D_01B90BC0;
     s32 i;
-    Entry130 *e;
+    P8PObj *e;
     EntryE0 *s3;
     Task *t;
-    Mgr84D8 *mgr;
+    P8PppMgr *mgr;
 
     D_01B088B0 = p;
     D_01B088B4 = p + 0x40000;
     D_01B084D0 = p + 0x140000;
     mgr = &D_01B084D8;
-    mgr->w2C = func_002B49A0(D_01B0DC20, 8, 0);
+    mgr->cfg = P8ParticleConfig(D_01B0DC20, 0);
     func_01B04208(mgr, D_01B00040, D_01B088B0, 0x40000);
 
     func_01B02008(v00);
     {
-        Entry130 *e0 = &D_01B08520;
+        P8PObj *e0 = &D_01B08520;
+        /* DEBT(REG): Keep dst in $3 to avoid an extra move. */
         register float *dst __asm__("$3");
         func_01B042E0(mgr, e0, 1, 0x1D, 0, 0, 0.5f);
-        dst = e0->pos;
+        dst = e0->trans.f;
         MMI_COPY_LQ_A3(dst, v00);
         MMI_COPY_SQ_A3(dst);
-        e0->pos[1] -= 4.0f;
-        e0->fC4 = func_01B01898(-1);
+        e0->trans.f[1] -= 4.0f;
+        e0->rot.v.y = func_01B01898(-1);
     }
 
     {
@@ -152,8 +139,8 @@ s32 ovl_09295_0940(void)
     s3 = D_01B073D0;
     for (i = 0; i < D_01B00510[1]; i++, s3++) {
         func_01B042E0(mgr, e, 0, 0x25, 0, (void *)func_01B04890, 0.3f);
-        func_01B019C0(i, e->pos, 1);
-        e->fC4 = func_01B01898(i);
+        func_01B019C0(i, e->trans.f, 1);
+        e->rot.v.y = func_01B01898(i);
         func_01B02C30(i, s3->v20);
         e++;
         s3->v60[0] = 0.0f;
@@ -204,6 +191,7 @@ s32 ovl_09295_0940(void)
     func_01B06170(p + 0x166000, 0x80);
 
     {
+        /* DEBT(REG): Keep o in $3 to avoid an extra move. */
         register Obj8450 *o __asm__("$3") = &D_01B08450;
         o->f00 = 0.0f;
         o->w04 = 0x3C;

@@ -1,14 +1,9 @@
-#include "common.h"
+#include "p8_particle_setup.h"
 #include "vu0.h"
 
 typedef struct {
     float x, y, z, w;
 } Vec4;
-
-typedef struct {
-    u8 pad00[0x2C];
-    void *w2C;
-} OvlMgr;
 
 typedef struct {
     u8 pad00[0x0C];
@@ -38,7 +33,7 @@ extern u8 D_01B96640[];
 extern u8 D_01B96640_a[];
 extern void *D_01B07040;
 extern void *D_01B07044;
-extern OvlMgr D_01B04A00;
+extern P8PppMgr D_01B04A00;
 extern OvlCtx D_01B04A40[];
 extern u8 D_01B0DCB0[];
 extern u8 D_01B00040[];
@@ -51,7 +46,6 @@ extern u8 D_01B04958[];
 extern OvlFade D_01B04980[];
 extern u8 D_01B00E70[];
 
-extern void *func_002B49A0(void *, s32, s32);
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
 extern void func_01B03B08(void *, void *, void *, s32);
@@ -73,7 +67,8 @@ s32 ovl_09486_0b18(void)
     Vec4 v0;
     Vec4 v1;
     u8 *p = D_01B96640;
-    OvlMgr *mgr = &D_01B04A00;
+    P8PppMgr *mgr = &D_01B04A00;
+    /* DEBT(REG): Keep ctx in $17 to avoid an extra move. */
     register OvlCtx *ctx __asm__("$17");
     OvlFade *fade;
     s32 id;
@@ -86,7 +81,7 @@ s32 ovl_09486_0b18(void)
 
     D_01B07044 = p + 0x40000;
     D_01B07040 = p;
-    mgr->w2C = func_002B49A0(D_01B0DCB0, 8, 0);
+    mgr->cfg = P8ParticleConfig(D_01B0DCB0, 0);
     func_01B03B08(mgr, D_01B00040, D_01B07040, 0x40000);
 
     func_01B01908(&v0);
@@ -119,6 +114,7 @@ s32 ovl_09486_0b18(void)
         s = (func_002B3DF8(0.2f) + 1.0f) * 0.27f;
         func_01B03BE0(mgr, ctx, 0, delay, s, 30, D_01B04180);
         {
+            /* DEBT(REG): Keep vp in $3 to avoid an extra move. */
             register Vec4 *vp __asm__("$3") = &ctx->pos;
             MMI_COPY_LQ_A3(vp, &v1);
             MMI_COPY_SQ_A3(vp);
@@ -132,6 +128,7 @@ s32 ovl_09486_0b18(void)
 
         func_01B03BE0(mgr, ctx, 1, delay, s, 0, 0);
         {
+            /* DEBT(REG): Keep vp in $3 to avoid an extra move. */
             register Vec4 *vp __asm__("$3") = &ctx->pos;
             MMI_COPY_LQ_A3(vp, &v1);
             MMI_COPY_SQ_A3(vp);

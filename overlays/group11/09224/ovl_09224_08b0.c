@@ -1,26 +1,13 @@
-#include "common.h"
+#include "p8_particle_setup.h"
 #include "vu0.h"
 
+/* DEBT(FAKE): Hand-scheduled quadword copy keeps the value in a3 until the paired sq. */
 #define LQ_A3(src) __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory")
 #define SQ_A3(dst) __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory")
 
 typedef struct {
     float x, y, z, w;
 } Vec4;
-
-typedef struct {
-    u8 pad00[0x2C];
-    void *w2C;
-} Ctx6078;
-
-typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x8];
-    Vec4 vecD0;
-    u8 padE0[0x30];
-    void *p110;
-} Obj60C0;
 
 typedef struct {
     u8 pad00[0x10];
@@ -57,9 +44,9 @@ extern u8 *D_01B06320;
 extern u8 *D_01B06324;
 extern u8 *D_01B06070;
 extern u8 D_01B0B910[];
-extern Ctx6078 D_01B06078;
+extern P8PppMgr D_01B06078;
 extern u8 D_01B00040[];
-extern Obj60C0 D_01B060C0;
+extern P8PObj D_01B060C0;
 extern u8 D_01B05FF0[];
 extern u8 D_01B003D8[];
 extern Work5D50 D_01B05D50;
@@ -71,7 +58,6 @@ extern u8 D_01B00418[];
 extern u8 D_01B00B88[];
 extern u8 D_01B00BB8[];
 
-extern void *func_002B49A0(void *, s32, s32);
 extern void func_01B03AA8(void *, void *, void *, s32);
 extern void func_01B03B80(void *, void *, s32, s32, s32, s32, float);
 extern void func_01B01260(s32, void *, s32);
@@ -95,8 +81,8 @@ s32 ovl_09224_08b0(void)
     Vec4 v20;
     u8 *s6 = D_01B82540;
     u8 *s2;
-    Ctx6078 *s4;
-    Obj60C0 *s0;
+    P8PppMgr *s4;
+    P8PObj *s0;
     Work5D50 *w;
     void *tex;
     Node3820 *n;
@@ -106,29 +92,30 @@ s32 ovl_09224_08b0(void)
     D_01B06320 = s6;
     s2 = D_01B0B910;
     s4 = &D_01B06078;
-    s4->w2C = func_002B49A0(s2, 8, 0);
+    s4->cfg = P8ParticleConfig(s2, 0);
     func_01B03AA8(s4, D_01B00040, D_01B06320, 0x40000);
 
     s0 = &D_01B060C0;
     func_01B03B80(s4, s0, 0, 24, 0, 0, 0.03f);
-    func_01B01260(-1, &s0->vecD0, 0);
-    s0->fC4 = func_01B01138(-1);
-    s0->vecD0.y -= 8.0f;
+    func_01B01260(-1, &s0->trans.f, 0);
+    s0->rot.v.y = func_01B01138(-1);
+    s0->trans.v.y -= 8.0f;
     func_01B03308(D_01B05FF0, s2, D_01B003D8);
-    s0->p110 = D_01B05FF0;
+    s0->attachment = D_01B05FF0;
 
     func_01B01260(0, &v10, 1);
-    func_01B048B0(&v00, &s0->vecD0, &v10);
+    func_01B048B0(&v00, &s0->trans.f, &v10);
     v00.x = 0.0f;
     v20.x = -0.5f;
     v20.y = 0.0f;
     v20.z = -10.5f;
-    func_01B049B8(&v00, &s0->vecD0, &v20);
+    func_01B049B8(&v00, &s0->trans.f, &v20);
 
     w = &D_01B05D50;
     {
+        /* DEBT(REG): Keep pos in $21 to avoid an extra move. */
         register Vec4 *pos __asm__("$21") = &w->pos;
-        MMI_COPY_LQ_A3(pos, &s0->vecD0);
+        MMI_COPY_LQ_A3(pos, &s0->trans.f);
         MMI_COPY_SQ_A3(pos);
         MMI_COPY_LQ_A3(&w->pos260, &v10);
         MMI_COPY_SQ_A3(&w->pos260);

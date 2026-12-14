@@ -1,22 +1,11 @@
-#include "common.h"
+#include "p8_types.h"
 
 typedef struct {
     float f[4];
 } Vec4Q;
 
 typedef struct {
-    u8 pad00[0xC0];
-    float fC0;
-    float fC4;
-    u8 padC8[0x08];
-    Vec4Q vecD0;
-    u8 padE0[0x08];
-    float fE8;
-    u8 padEC[0x44];
-} Item130;
-
-typedef struct {
-    Item130 items[8];
+    P8PObj items[8];
     u8 pad980[0x70];
     Vec4Q vec9F0;
     u8 padA00[0x5878];
@@ -31,22 +20,26 @@ extern void func_01B07648(void *, void *, int, int, int, int, float);
 static inline void copy_vec(void *dst, void *src)
 {
     u_long128 *d = (u_long128 *)dst;
+    /* DEBT(REG): Keep s in $2 to avoid an extra move. */
     register u_long128 *s __asm__("$2") = (u_long128 *)src;
+    /* DEBT(REG): Keep v in $7 to avoid an extra move. */
     register u_long128 v __asm__("$7");
+    /* DEBT(ORDER): Keep d, s live across this instruction boundary. */
     __asm__ volatile("" : "+r"(d), "+r"(s));
     v = *s;
     *d = v;
+    /* DEBT(ORDER): Prevent the compiler from moving adjacent memory accesses across this point. */
     __asm__ volatile("" : : "m"(*d));
 }
 
 void func_01B036E8(void)
 {
-    Item130 *it = &D_01B0BD58->items[4];
+    P8PObj *it = &D_01B0BD58->items[4];
     OvlState *s = D_01B0BD58;
 
     func_01B07648(D_01B0BC30, it, 4, 0, 0, 0, 0.12f);
-    copy_vec(&s->items[4].vecD0, &s->vec9F0);
-    it->fC4 = s->f6278;
-    it->fE8 = 95.0f;
-    it->vecD0.f[1] -= 1.0f;
+    copy_vec(&s->items[4].trans.f, &s->vec9F0);
+    it->rot.v.y = s->f6278;
+    it->offset.v.z = 95.0f;
+    it->trans.f[1] -= 1.0f;
 }

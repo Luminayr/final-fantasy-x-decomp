@@ -1,9 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad00[0x2C];
-    void *w2C;
-} OvlMgr;
+#include "p8_particle_setup.h"
 
 typedef struct {
     u8 pad00[0x04];
@@ -16,18 +11,6 @@ typedef struct {
 } Obj63F0;
 
 typedef struct {
-    u8 pad00[0xC0];
-    float fC0;
-    u8 padC4[0x0C];
-    float pos[4];
-    u8 padE0[0x30];
-    void *p110;
-    u8 pad114[0x0C];
-    s32 w120;
-    u8 pad124[0x0C];
-} OvlCtx;
-
-typedef struct {
     u8 pad00[0x40];
 } Sub40;
 
@@ -35,10 +18,10 @@ extern u8 D_01B6B180[];
 extern void *D_01B06918;
 extern void *D_01B0691C;
 extern u8 D_01B0BEC0[];
-extern OvlMgr D_01B068D8;
+extern P8PppMgr D_01B068D8;
 extern u8 D_01B00040[];
 extern Cfg4D8 D_01B004D8;
-extern OvlCtx D_01B04E90[][6];
+extern P8PObj D_01B04E90[][6];
 extern u8 D_01B03F40[];
 extern Sub40 D_01B06450[][6];
 extern u8 D_01B00468[];
@@ -49,7 +32,6 @@ extern u8 D_01B04E68[];
 extern u8 D_01B00480[];
 extern u8 D_01B00BE0[];
 
-extern void *func_002B49A0(void *, s32, s32);
 extern float func_002B3DB0(float);
 extern double sqrt(double);
 extern s32 func_002EFD78(void);
@@ -67,16 +49,18 @@ s32 ovl_09291_08d0(void)
 {
     float v0[4];
     float v1[4];
+    /* DEBT(REG): Keep p in $2 to avoid an extra move. */
     register u8 *p __asm__("$2") = D_01B6B180;
-    OvlMgr *mgr = &D_01B068D8;
+    P8PppMgr *mgr = &D_01B068D8;
     s32 i, j;
 
     D_01B06918 = p;
     {
+        /* DEBT(REG): Keep end in $3 to avoid an extra move. */
         register u8 *end __asm__("$3") = p + 0x40000;
         D_01B0691C = end;
     }
-    mgr->w2C = func_002B49A0(D_01B0BEC0, 8, 0);
+    mgr->cfg = P8ParticleConfig(D_01B0BEC0, 0);
     func_01B03898(mgr, D_01B00040, D_01B06918, 0x40000);
 
     func_01B01050(-1, v0, 0);
@@ -90,19 +74,19 @@ s32 ovl_09291_08d0(void)
             delay = 84;
         }
         for (j = 0; j < 6; j++) {
-            OvlCtx *ctx = &D_01B04E90[i][j];
+            P8PObj *ctx = &D_01B04E90[i][j];
             Sub40 *sub;
 
             func_01B03970(mgr, ctx, 0, delay, 0.3f, 0, D_01B03F40);
-            func_01B01050(i, ctx->pos, 1);
-            ctx->fC0 += 0.34906587f;
-            ctx->pos[0] += func_002B3DB0(5.0f);
-            ctx->pos[1] += func_002B3DB0(5.0f);
-            ctx->pos[2] += func_002B3DB0(5.0f);
-            ctx->w120 = func_01B00E00(i);
+            func_01B01050(i, ctx->trans.f, 1);
+            ctx->rot.v.x += 0.34906587f;
+            ctx->trans.f[0] += func_002B3DB0(5.0f);
+            ctx->trans.f[1] += func_002B3DB0(5.0f);
+            ctx->trans.f[2] += func_002B3DB0(5.0f);
+            ctx->param.chr = func_01B00E00(i);
             sub = &D_01B06450[i][j];
             func_01B030F8(sub, D_01B0BEC0, D_01B00468);
-            ctx->p110 = sub;
+            ctx->attachment = sub;
             delay += 8 + (func_002EFD78() % 4);
         }
     }

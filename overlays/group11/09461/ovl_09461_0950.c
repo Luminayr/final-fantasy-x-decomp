@@ -1,25 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad00[0x2C];
-    void *w2C;
-} OvlMgr;
-
-typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x08];
-    float fD0[4];
-    u8 padE0[0x08];
-    float fE8;
-    u8 padEC[0x18];
-    void *w104;
-    u8 pad108[0x08];
-    void *w110;
-    u8 pad114[0x0C];
-    int w120;
-    u8 pad124[0x0C];
-} OvlCtx;
+#include "p8_particle_setup.h"
 
 typedef struct {
     u8 pad00[0x40];
@@ -40,7 +19,7 @@ extern int D_01B0052C;
 extern u8 D_01B01940[];
 extern u8 D_01B04C18[];
 extern u8 D_01B06328[];
-extern OvlCtx D_01B06350[];
+extern P8PObj D_01B06350[];
 extern OvlFade6CD0 D_01B06CD0[];
 extern void *D_01B06D50;
 extern int D_01B06D54;
@@ -48,12 +27,11 @@ extern int D_01B06D58;
 extern int D_01B06D5C;
 extern int D_01B06D60;
 extern float D_01B06D64;
-extern OvlMgr D_01B06D78;
-extern OvlCtx D_01B06DC0;
+extern P8PppMgr D_01B06D78;
+extern P8PObj D_01B06DC0;
 extern void *D_01B07020;
 extern void *D_01B07024;
 
-extern void *func_002B49A0(void *, int, int);
 extern int func_002EFD78(void);
 extern void func_01B04580(void *, void *, void *, int);
 extern void func_01B04658(void *, void *, int, float, int, int, void *);
@@ -69,7 +47,7 @@ extern void func_01B03720(int, void *, void *);
 extern OvlTask *func_01B042F8(void *);
 extern void func_01B044C0(OvlTask *);
 extern void func_01B013A8(void *, int);
-extern void func_01B01928(void);
+extern void func_01B01928(P8PObj *);
 extern void func_01B00D48(void);
 extern void func_01B00D78(void);
 
@@ -79,8 +57,8 @@ int func_01B00950(void)
     float v1[4];
     float v2[4];
     u8 *heap = D_01B7EE80;
-    OvlMgr *mgr;
-    OvlCtx *ctx;
+    P8PppMgr *mgr;
+    P8PObj *ctx;
     float maxDist;
     int i;
     int n;
@@ -91,17 +69,17 @@ int func_01B00950(void)
     D_01B06D50 = heap + 0x1A0000;
     D_01B07020 = D_01B7EE80;
     mgr = &D_01B06D78;
-    mgr->w2C = func_002B49A0(D_01B0D3E0, 8, 0);
+    mgr->cfg = P8ParticleConfig(D_01B0D3E0, 0);
     func_01B04580(mgr, D_01B00040, D_01B07020, 0x80000);
 
     ctx = &D_01B06DC0;
     func_01B04658(mgr, ctx, 0, 0.03f, 0x1D, 0, D_01B01940);
-    func_01B01D38(-1, ctx->fD0, 1);
-    ctx->fC4 = func_01B01C10(-1);
-    ctx->fE8 = -0.5f;
-    ctx->w104 = (void *)func_01B01928;
+    func_01B01D38(-1, ctx->trans.f, 1);
+    ctx->rot.v.y = func_01B01C10(-1);
+    ctx->offset.v.z = -0.5f;
+    ctx->on_tick = func_01B01928;
     func_01B03DE0(heap + 0x1F0000, D_01B0D3E0, D_01B004A0);
-    ctx->w110 = heap + 0x1F0000;
+    ctx->attachment = heap + 0x1F0000;
 
     func_01B01D38(-1, v0, 0);
     maxDist = 0.0f;
@@ -126,12 +104,12 @@ int func_01B00950(void)
         for (i = 0; i < n; i++, ctx++) {
             int r = func_002EFD78() % 10;
             func_01B04658(mgr, ctx, 1, 0.2f, t49 + r, 0, D_01B04C18);
-            func_01B01D38(i, ctx->fD0, 1);
-            ctx->w120 = func_01B01AE8(i);
-            func_01B05388(v2, ctx->fD0, v0);
-            ctx->fC4 = v2[1];
+            func_01B01D38(i, ctx->trans.f, 1);
+            ctx->param.chr = func_01B01AE8(i);
+            func_01B05388(v2, ctx->trans.f, v0);
+            ctx->rot.v.y = v2[1];
             func_01B03DE0(heap + 0x1F0040 + (i << 6), D_01B0D3E0, D_01B004B8);
-            ctx->w110 = heap + 0x1F0040 + (i << 6);
+            ctx->attachment = heap + 0x1F0040 + (i << 6);
         }
     }
 

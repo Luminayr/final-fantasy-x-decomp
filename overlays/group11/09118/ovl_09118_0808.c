@@ -1,9 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad00[0x2C];
-    void *w2C;
-} OvlMgr;
+#include "p8_particle_setup.h"
 
 typedef struct {
     u8 pad00[0x04];
@@ -16,30 +11,19 @@ typedef struct {
     u8 pad10[0x0C];
 } Entry4B4;
 
-typedef struct {
-    u8 pad00[0xD0];
-    float pos[4];
-    u8 padE0[0x30];
-    void *p110;
-    u8 pad114[0x0C];
-    s32 w120;
-    u8 pad124[0x0C];
-} OvlCtx;
-
 extern u8 D_01B47900[];
 extern void *D_01B04B80;
 extern void *D_01B04B84;
 extern u8 D_01B0B120[];
-extern OvlMgr D_01B041B8;
+extern P8PppMgr D_01B041B8;
 extern u8 D_01B00040[];
 extern Cfg3B0 D_01B003B0;
 extern Entry4B4 D_01B004B4[];
-extern OvlCtx D_01B04200[];
+extern P8PObj D_01B04200[];
 extern u8 D_01B03C78[];
 extern u8 D_01B00360[];
 extern u8 D_01B007B0[];
 
-extern void *func_002B49A0(void *, s32, s32);
 extern void func_01B035E0(void *, void *, void *, s32);
 extern void func_01B036B8(void *, void *, s32, s32, float, s32, void *);
 extern void func_01B00D98(s32, void *, s32);
@@ -52,18 +36,19 @@ s32 ovl_09118_0808(void)
 {
     u8 *buf = D_01B47900;
     u8 *p5;
-    OvlCtx *ctx;
+    P8PObj *ctx;
     s32 i, j;
     s32 delay = 0;
 
-    OvlMgr *m = &D_01B041B8;
+    P8PppMgr *m = &D_01B041B8;
 
     {
+        /* DEBT(REG): Keep end in $2 to avoid an extra move. */
         register u8 *end __asm__("$2") = buf + 0x40000;
         D_01B04B84 = end;
     }
     D_01B04B80 = buf;
-    m->w2C = func_002B49A0(D_01B0B120, 8, 0);
+    m->cfg = P8ParticleConfig(D_01B0B120, 0);
     func_01B035E0(m, D_01B00040, D_01B04B80, 0x40000);
 
     ctx = D_01B04200;
@@ -73,10 +58,10 @@ s32 ovl_09118_0808(void)
         for (j = 0; j < e->w0C; j++) {
             func_01B036B8(m, ctx, 0, delay, 0.2f, 18, D_01B03C78);
             delay += 15;
-            func_01B00D98(i, ctx->pos, 5);
-            ctx->w120 = func_01B00B48(i);
+            func_01B00D98(i, ctx->trans.f, 5);
+            ctx->param.chr = func_01B00B48(i);
             func_01B02E40(p5, D_01B0B120, D_01B00360);
-            ctx->p110 = p5;
+            ctx->attachment = p5;
             ctx++;
             p5 += 64;
         }

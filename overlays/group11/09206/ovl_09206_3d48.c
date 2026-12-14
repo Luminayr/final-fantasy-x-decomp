@@ -1,25 +1,19 @@
-#include "common.h"
+#include "p8_types.h"
 
 typedef struct {
     float x, y, z, w;
 } __attribute__((aligned(16))) Vec4;
 
 static inline void copy_vec(void *dst, void *src) {
+    /* DEBT(FAKE): Hand-scheduled quadword copy keeps the value in a3 until the paired sq. */
     __asm__ volatile("lq $7, 0(%0)" : : "r"(src), "r"(dst) : "$7", "memory");
     __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
 }
 
 typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x08];
-    Vec4 vD0;
-} Sub130;
-
-typedef struct {
     u8 pad00[0x130];
-    Sub130 s130;
-    u8 pad210[0x750];
+    P8PObj s130;
+    u8 pad260[0x700];
     Vec4 v960;
     u8 pad970[0x7A20];
     int w8390[4];
@@ -54,10 +48,10 @@ void func_01B03D48(void)
 void func_01B03DD0(void)
 {
     Work3D48 *w = D_01B0C888;
-    Sub130 *s = &w->s130;
+    P8PObj *s = &w->s130;
 
     func_01B07E80(D_01B0C700, s, 1, 0, 0, 0, 0.150000006f);
-    copy_vec(&s->vD0, &w->v960);
-    s->fC4 = w->f8608;
-    s->vD0.y -= 0.5f;
+    copy_vec(&s->trans.f, &w->v960);
+    s->rot.v.y = w->f8608;
+    s->trans.v.y -= 0.5f;
 }

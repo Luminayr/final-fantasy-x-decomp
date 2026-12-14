@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_particle_setup.h"
 #include "ffx/op_timed.h"
 #include "vu0.h"
 
@@ -10,19 +10,6 @@ typedef struct {
     int w00;
     int w04;
 } Work7F0;
-
-typedef struct {
-    u8 pad00[0x2C];
-    void *w2C;
-} OvlMgr;
-
-typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x08];
-    float fD0[4];
-    u8 padE0[0x50];
-} OvlCtx;
 
 typedef struct {
     u8 pad00[0x40];
@@ -71,12 +58,11 @@ extern int D_01B06714;
 extern int D_01B06718;
 extern int D_01B0671C;
 extern s32 D_01B06720;
-extern OvlMgr D_01B06728;
-extern OvlCtx D_01B06770[];
+extern P8PppMgr D_01B06728;
+extern P8PObj D_01B06770[];
 extern void *D_01B069D0;
 extern void *D_01B069D4;
 
-extern void *func_002B49A0(void *, int, int);
 extern void func_01B02420(int);
 extern void func_01B04FB8(void *, void *, void *, int);
 extern void func_01B05090(void *, void *, int, float, int, int, void *);
@@ -97,8 +83,10 @@ int func_01B01A48(void)
     u_long128 vec;
     u8 *p = D_01B9D100;
     u8 *res;
-    register OvlMgr *mgr __asm__("s0");
-    register OvlCtx *ctx __asm__("s1");
+    P8PppMgr *mgr;
+    /* DEBT(REG): Keep ctx in s1 to avoid an extra move. */
+    register P8PObj *ctx __asm__("s1");
+    /* DEBT(REG): Keep d0 in s2 to avoid an extra move. */
     register float *d0 __asm__("s2");
     OvlWork65C0 *w;
     OvlTask *t;
@@ -111,31 +99,31 @@ int func_01B01A48(void)
 
     res = D_01B0BD20;
     mgr = &D_01B06728;
-    mgr->w2C = func_002B49A0(res, 8, 0);
+    mgr->cfg = P8ParticleConfig(res, 0);
     func_01B04FB8(mgr, D_01B00040, D_01B069D0, 0x40000);
 
     ctx = D_01B06770;
     func_01B05090(mgr, ctx, 0, 0.55f, 0, 0, 0);
-    d0 = ctx->fD0;
+    d0 = ctx->trans.f;
     func_01B02770(-1, d0, 0);
-    ctx->fC4 = func_01B02648(-1);
-    ctx->fD0[1] += 35.0f;
+    ctx->rot.v.y = func_01B02648(-1);
+    ctx->trans.f[1] += 35.0f;
     VEC_COPY(&vec, d0);
 
     ctx++;
     func_01B05090(mgr, ctx, 1, 0.7f, 0xF0, 0, 0);
-    d0 = ctx->fD0;
+    d0 = ctx->trans.f;
     {
         float *a1 = d0;
         func_01B02770(-1, a1, 0);
     }
-    ctx->fC4 = func_01B02648(-1);
+    ctx->rot.v.y = func_01B02648(-1);
     VEC_COPY(d0, &vec);
 
     w = &D_01B065C0;
     func_01B039E0(-1, w);
     w->f40[0] = 0.0f;
-    w->f40[1] = ctx->fC4;
+    w->f40[1] = ctx->rot.v.y;
     w->f40[2] = 0.0f;
     w->f40[3] = 0.0f;
     func_01B02770(-1, w->f50, 0);
@@ -144,6 +132,7 @@ int func_01B01A48(void)
         int w6c = 0x70;
         int c80;
         int c48;
+        /* DEBT(REG): Keep cf0 in $7 to avoid an extra move. */
         register int cf0 __asm__("$7");
 
         w->f64 = f64;

@@ -1,13 +1,5 @@
-#include "common.h"
+#include "p8_types.h"
 #include "vu0.h"
-
-typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0xC];
-    float fD4;
-    u8 padD8[0x58];
-} Sub130_9394;
 
 typedef struct {
     int w00;
@@ -34,7 +26,7 @@ typedef struct {
 
 typedef struct {
     u8 pad000[0x130];
-    Sub130_9394 sub130;
+    P8PObj sub130;
     u8 pad260[0x724];
     float f984;
     u8 pad988[0x8];
@@ -71,15 +63,15 @@ void func_01B01AA0(void)
     float v3[4];
     float v2[2];
     Obj9394_2 *s0 = D_01B097A8;
-    Sub130_9394 *s1 = &s0->sub130;
+    P8PObj *s1 = &s0->sub130;
     SubB18_9394 *s3;
     SubC30_9394 *s2;
 
     func_01B04F98(D_01B096E0, s1, 1, 0, 0, 0, 0.23f);
     MMI_COPY_LQ_A3((u8 *)s0 + 0x200, &s0->q990);
     MMI_COPY_SQ_A3((u8 *)s0 + 0x200);
-    s1->fC4 = s0->f984;
-    s1->fD4 -= 0.5f;
+    s1->rot.v.y = s0->f984;
+    s1->trans.v.y -= 0.5f;
     s3 = &s0->subB18[0];
     s2 = &s0->subC30;
     func_01B08928(s0->subBB0, 30, 0, 1.0f, 0.5f);

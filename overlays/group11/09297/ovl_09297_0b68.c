@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_particle_setup.h"
 #include "vu0.h"
 
 typedef struct {
@@ -12,11 +12,6 @@ typedef struct {
     u8 pad0c[0x8];
     int f14;
 } OvlTask9297;
-
-typedef struct {
-    u8 pad00[0x2C];
-    void *f2c;
-} OvlMgr9297;
 
 typedef struct {
     u8 pad00[0x50];
@@ -69,7 +64,7 @@ typedef struct {
 extern u8 g_heap_buf[];
 extern void *g_7cf0;
 extern void *g_7cf4;
-extern OvlMgr9297 g_7590;
+extern P8PppMgr g_7590;
 extern Sub7440 g_7440;
 extern Sub7500 g_7500;
 extern u8 g_7530[];
@@ -81,7 +76,6 @@ extern u8 g_568[];
 extern u8 g_630[];
 extern u8 g_648[];
 
-extern void *func_002B49A0(void *, int, int);
 extern void ovl_3d90(void *, void *, void *, int);
 extern void ovl_6e68(void *, int, void *, int, float, float, float);
 extern void ovl_2f30(int, void *, void *);
@@ -114,12 +108,12 @@ int ovl_09297_0b68(void)
 {
     float pos[4];
     u8 *heap = g_heap_buf;
-    OvlMgr9297 *mgr = &g_7590;
+    P8PppMgr *mgr = &g_7590;
     Cam9297 *cam;
 
     g_7cf4 = heap + 0x40000;
     g_7cf0 = heap;
-    mgr->f2c = func_002B49A0(g_res_data, 8, 0);
+    mgr->cfg = P8ParticleConfig(g_res_data, 0);
     ovl_3d90(mgr, g_hdr_40, g_7cf0, 0x40000);
 
     pos[0] = -194.0f;

@@ -1,14 +1,9 @@
-#include "common.h"
+#include "p8_particle_setup.h"
 #include "vu0.h"
 
 typedef struct {
     float x, y, z, w;
 } Vec4;
-
-typedef struct {
-    u8 pad00[0x2C];
-    void *w2C;
-} OvlMgr;
 
 typedef struct {
     u8 pad00[0xC4];
@@ -97,7 +92,7 @@ extern Obj5C40 D_01B05C40;
 extern s32 D_01B05CA0;
 extern s32 D_01B05CA4;
 extern s32 D_01B05CA8;
-extern OvlMgr D_01B05CB0;
+extern P8PppMgr D_01B05CB0;
 extern OvlCtx D_01B05CF0[];
 extern u8 *D_01B061B0;
 extern u8 *D_01B061B4;
@@ -107,7 +102,6 @@ extern u8 D_01BADF00[];
 extern s32 func_00297C28(void *, int, int, int, int, int, int);
 struct Chr;
 extern void func_00297CE8(struct Chr *key);
-extern void *func_002B49A0(void *, int, int);
 
 extern void *func_01B012C0(int);
 extern float func_01B01350(int);
@@ -145,7 +139,7 @@ int ovl_09552_0a58(void)
 {
     u8 *p = D_01BADF00;
     u8 *res;
-    OvlMgr *mgr;
+    P8PppMgr *mgr;
     OvlCtx *ctx;
     Vec4 v00;
     Vec4 v10;
@@ -160,7 +154,7 @@ int ovl_09552_0a58(void)
     }
     res = D_01B0B9B0;
     mgr = &D_01B05CB0;
-    mgr->w2C = func_002B49A0(res, 8, 0);
+    mgr->cfg = P8ParticleConfig(res, 0);
     func_01B03CC0(mgr, D_01B00040, D_01B061B0, 0x40000);
 
     v10.x = 0.0f;
@@ -226,20 +220,26 @@ int ovl_09552_0a58(void)
     {
         int n83 = 83;
         u8 *res2;
+        /* DEBT(ORDER): Keep n83 live across this instruction boundary. */
         __asm__("" : "+r"(n83));
         func_01B055B8(&D_01B05C10, 20);
         res2 = D_01B0B9B0;
         {
             Obj5C10 *c = &D_01B05C10;
+            /* DEBT(REG): Keep h in $6 to avoid an extra move. */
             register u16 h __asm__("$6") = *(volatile u16 *)&c->h2C;
             Obj5B70 *b;
             float f2;
             float f1;
+            /* DEBT(REG): Keep f0 in $f0 to avoid an extra move. */
             register float f0 __asm__("$f0");
             u8 c128;
+            /* DEBT(REG): Keep c72 in $7 to avoid an extra move. */
             register u8 c72 __asm__("$7");
+            /* DEBT(REG): Keep a0b in $4 to avoid an extra move. */
             register Obj5B70 *a0b __asm__("$4");
             int c20;
+            /* DEBT(ORDER): Keep h live across this instruction boundary. */
             __asm__ volatile("" : "+r"(h));
             b = &D_01B05B70;
             f2 = 1.0f;
@@ -249,12 +249,15 @@ int ovl_09552_0a58(void)
             c128 = 128;
             c->w24 = n83;
             c72 = 72;
+            /* DEBT(ORDER): Keep c72 live across this instruction boundary. */
             __asm__ volatile("" : "+r"(c72));
             c->f08 = f1;
             a0b = b;
+            /* DEBT(ORDER): Keep a0b live across this instruction boundary. */
             __asm__ volatile("" : "+r"(a0b));
             c->f10 = f0;
             c20 = 20;
+            /* DEBT(ORDER): Keep c20 live across this instruction boundary. */
             __asm__ volatile("" : "+r"(c20));
             *(volatile float *)&c->f14 = f2;
             *(volatile u16 *)&c->h2C = h;
@@ -268,9 +271,11 @@ int ovl_09552_0a58(void)
             *(volatile u8 *)&b->b81 = c128;
             b->b80 = c128;
             b->b87 = 0;
+            /* DEBT(ORDER): Preserve the order of writes to the effect state. */
             *(volatile u8 *)&b->b86 = 0;
             b->b85 = 0;
             b->b84 = 0;
+            /* DEBT(ORDER): Prevent the compiler from moving adjacent memory accesses across this point. */
             __asm__ volatile("");
             b->b99 = 0;
             func_01B05448(a0b, c20);

@@ -1,10 +1,5 @@
-#include "common.h"
+#include "p8_particle_setup.h"
 #include "vu0.h"
-
-typedef struct {
-    u8 pad00[0x2C];
-    void *w2C;
-} OvlMgr;
 
 typedef struct {
     float x, y, z, w;
@@ -89,14 +84,12 @@ extern Obj58D0 D_01B058D0;
 extern OvlCtx D_01B05930[];
 extern float D_01B05CC0;
 extern s32 D_01B05CC4;
-extern OvlMgr D_01B05CC8;
+extern P8PppMgr D_01B05CC8;
 extern OvlCtx D_01B05D10[];
 extern u8 *D_01B06300;
 extern u8 *D_01B06304;
 extern u8 D_01B0C030[];
 extern u8 D_01BC9940[];
-
-extern void *func_002B49A0(void *, int, int);
 
 extern float func_01B011B0(int);
 extern void func_01B012D8(int, Vec4 *, int);
@@ -127,11 +120,11 @@ static inline void copy_vec(Vec4 *dst, Vec4 *src)
 int ovl_09207_09e0(void)
 {
     u8 *p = D_01BC9940;
-    OvlMgr *mgr = &D_01B05CC8;
+    P8PppMgr *mgr = &D_01B05CC8;
     OvlCtx *ctx;
     Vec4 pos0;
     Vec4 pos1;
-    /* DEBT(FAKE): pin &pos1 to s4 so mgr gets s3 */
+    /* DEBT(REG): pin &pos1 to s4 so mgr gets s3 */
     register Vec4 *pos1p __asm__("$20");
     float rot;
     int i;
@@ -140,7 +133,7 @@ int ovl_09207_09e0(void)
 
     D_01B06304 = p + 0x40000;
     D_01B06300 = p;
-    mgr->w2C = func_002B49A0(D_01B0C030, 8, 0);
+    mgr->cfg = P8ParticleConfig(D_01B0C030, 0);
     func_01B03B20(mgr, D_01B00040, D_01B06300, 0x40000);
     rot = func_01B011B0(0);
     if (func_01B01750(0) == 0x108C) {

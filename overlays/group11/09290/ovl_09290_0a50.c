@@ -1,21 +1,7 @@
+#include "p8_particle_setup.h"
 /* 09290 effect init (616 B). */
 
 #include "vu0.h"
-
-typedef struct {
-    u8 pad00[0x2C];
-    void *w2C;
-} OvlMgr;
-
-typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x08];
-    float pos[4];
-    u8 padE0[0x30];
-    void *w110;
-    u8 pad114[0x1C];
-} OvlCtx;
 
 typedef struct {
     float p0[4];
@@ -35,12 +21,11 @@ extern u8 g_ovl_dat_42e8[];
 extern u8 g_ovl_50e8[];
 extern OvlArc g_ovl_5110;
 extern int g_ovl_5f9c;
-extern OvlMgr g_ovl_mgr;
-extern OvlCtx g_ovl_5fe0[];
+extern P8PppMgr g_ovl_mgr;
+extern P8PObj g_ovl_5fe0[];
 extern void *g_ovl_ptr_64a0;
 extern void *g_ovl_ptr_64a4;
 
-extern void *func_002B49A0(void *, int, int);
 extern void fn_ovl_0cb8(void);
 extern void fn_ovl_0d48(void);
 extern float fn_ovl_1300(int);
@@ -65,9 +50,10 @@ int ovl_09290_0a50(void)
     float off[4];
     u8 *p = g_ovl_buf;
     u8 *res;
-    OvlMgr *mgr;
-    OvlCtx *ctx;
+    P8PppMgr *mgr;
+    P8PObj *ctx;
     OvlArc *arc;
+    /* DEBT(REG): Keep arc_p1 in $22 to avoid an extra move. */
     register float *arc_p1 __asm__("$22");
     u8 *sub;
 
@@ -75,34 +61,35 @@ int ovl_09290_0a50(void)
     g_ovl_ptr_64a4 = p + 0x40000;
     res = g_ovl_res;
     mgr = &g_ovl_mgr;
-    mgr->w2C = func_002B49A0(res, 8, 0);
+    mgr->cfg = P8ParticleConfig(res, 0);
     fn_ovl_3c70(mgr, g_ovl_dat_0040, g_ovl_ptr_64a0, 0x40000);
 
     ctx = g_ovl_5fe0;
     fn_ovl_3d48(mgr, ctx, 0.28f, 0, 12, 0, 0);
-    fn_ovl_1428(-1, ctx->pos, 0);
-    ctx->fC4 = fn_ovl_1300(-1);
+    fn_ovl_1428(-1, ctx->trans.f, 0);
+    ctx->rot.v.y = fn_ovl_1300(-1);
     sub = p + 0x140000;
     fn_ovl_34d0(sub, res, g_ovl_dat_05c0);
-    ctx->w110 = sub;
+    ctx->attachment = sub;
 
     rot[0] = 0.0f;
-    rot[1] = ctx->fC4;
+    rot[1] = ctx->rot.v.y;
     rot[2] = 0.0f;
     off[0] = 0.0f;
     off[1] = 0.0f;
     off[2] = -40.0f;
-    fn_ovl_4b80(rot, ctx->pos, off);
+    fn_ovl_4b80(rot, ctx->trans.f, off);
 
-    ctx->pos[1] -= 45.0f;
+    ctx->trans.f[1] -= 45.0f;
     arc = &g_ovl_5110;
     arc_p1 = arc->p1;
-    MMI_COPY_LQ_A3(arc_p1, ctx->pos);
+    MMI_COPY_LQ_A3(arc_p1, ctx->trans.f);
     MMI_COPY_SQ_A3(arc_p1);
     ctx++;
     fn_ovl_1428(0, arc->p0, 2);
     {
-        register float *pos2 __asm__("$19") = ctx->pos;
+        /* DEBT(REG): Keep pos2 in $19 to avoid an extra move. */
+        register float *pos2 __asm__("$19") = ctx->trans.f;
         arc->p0[1] += 4.0f;
         arc->f20 = 0.0f;
         arc->w28 = 16;
@@ -115,7 +102,7 @@ int ovl_09290_0a50(void)
     }
     p += 0x140040;
     fn_ovl_34d0(p, res, g_ovl_dat_05d8);
-    ctx->w110 = p;
+    ctx->attachment = p;
 
     fn_ovl_2e10(-1, g_ovl_50e8, g_ovl_dat_0600);
     fn_ovl_3bb0(fn_ovl_39e8((void *)fn_ovl_0d48));

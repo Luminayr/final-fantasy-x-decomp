@@ -1,7 +1,7 @@
+#include "p8_types.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09393 (shared 0x01B01348..0x01B0167C, also in 09635)
  * Load base: 0x01B00000, .text: 0x01B01348..0x01B0167C (1 function)
  */
-#include "common.h"
 
 typedef struct Task09393 {
     u8 pad00[0x14];
@@ -11,28 +11,14 @@ typedef struct Task09393 {
     s8 b17;
 } Task09393;
 
-typedef struct OvlCtx {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x08];
-    float pos[4];
-    u8 padE0[0x24];
-    void *p104;
-    u8 pad108[0x08];
-    void *p110;
-    u8 pad114[0x0C];
-    int w120;
-    u8 pad124[0x0C];
-} OvlCtx;
-
 typedef struct Sub20 {
     u8 pad00[0x20];
 } Sub20;
 
 typedef struct Work09393 {
     u8 pad0000[0xAB0];
-    OvlCtx ctxA[6];          /* 0xAB0 */
-    OvlCtx ctxB[6];          /* 0x11D0 */
+    P8PObj ctxA[6];          /* 0xAB0 */
+    P8PObj ctxB[6];          /* 0x11D0 */
     u8 unk18F0[3][0x40];     /* 0x18F0 */
     float unk19B0[3][4];     /* 0x19B0 */
     float unk19E0[3][4];     /* 0x19E0 */
@@ -49,7 +35,7 @@ extern Sub20 D_01B07BB0[3];
 extern Work09393 *D_01B07C10;
 extern u8 D_01B0DB50[];
 
-extern void func_01B012D8(void);
+extern void func_01B012D8(P8PObj *);
 extern void func_01B01338(void);
 extern void func_01B04B80(void);
 extern void func_01B04B90(void);
@@ -72,7 +58,7 @@ void func_01B01348(Task09393 *t)
     float vec[4];
     float tmp;
     float sc;
-    OvlCtx *ctx;
+    P8PObj *ctx;
     int owner;
     u8 *buf;
 
@@ -80,8 +66,10 @@ void func_01B01348(Task09393 *t)
         t->b14--;
     } else {
         int slot;
+        /* DEBT(REG): Keep chr in $20 to avoid an extra move. */
         register int chr __asm__("$20");
         int slot4;
+        /* DEBT(REG): Keep tgt in $22 to avoid an extra move. */
         register int tgt __asm__("$22");
         int idx;
         int fp_tgt;
@@ -90,7 +78,7 @@ void func_01B01348(Task09393 *t)
         idx = t->b17;
         {
             int c304 = 304;
-            ctx = (OvlCtx *)((u8 *)w->ctxA + idx * c304);
+            ctx = (P8PObj *)((u8 *)w->ctxA + idx * c304);
         }
         slot = t->b16;
         chr = t->b15;
@@ -99,9 +87,9 @@ void func_01B01348(Task09393 *t)
         fp_tgt = tgt;
 
         func_01B045C0(D_01B07AE8, ctx, 2, 2, 0.1f, 0, 0);
-        ctx->fC4 = w->unk1A14;
-        ctx->p104 = func_01B012D8;
-        ctx->w120 = chr;
+        ctx->rot.v.y = w->unk1A14;
+        ctx->on_tick = func_01B012D8;
+        ctx->param.chr = chr;
         func_01B01CA0(tgt, (u8 *)w->unk19E0 + slot4, 3);
 
         vec[1] = 0.0f;
@@ -145,17 +133,18 @@ void func_01B01348(Task09393 *t)
         sc = (func_002B3DB0(0.2f) + 1.0f) * 0.13f;
         {
             int off = idx * 304;
-            ctx = (OvlCtx *)((u8 *)w->ctxB + off);
+            ctx = (P8PObj *)((u8 *)w->ctxB + off);
         }
         func_01B045C0(D_01B07AE8, ctx, 0, 6, sc, 0, cb);
-        ctx->fC4 = w->unk1A14;
-        func_01B01CA0(tgt, ctx->pos, 3);
-        __asm__("" : "+r"(owner), "+r"(buf_off) : "r"(idx), "m"(ctx->pos[1]));
-        ctx->pos[1] -= 10.0f;
-        ctx->w120 = owner;
+        ctx->rot.v.y = w->unk1A14;
+        func_01B01CA0(tgt, ctx->trans.f, 3);
+        /* DEBT(ORDER): Keep owner, buf_off live across this instruction boundary. */
+        __asm__("" : "+r"(owner), "+r"(buf_off) : "r"(idx), "m"(ctx->trans.f[1]));
+        ctx->trans.f[1] -= 10.0f;
+        ctx->param.chr = owner;
         buf = (u8 *)w->unk1AE0 + buf_off;
         func_01B03D48(buf, D_01B0DB50, D_01B005F8);
-        ctx->p110 = buf;
+        ctx->attachment = buf;
         func_01B042E0(t);
     }
 }

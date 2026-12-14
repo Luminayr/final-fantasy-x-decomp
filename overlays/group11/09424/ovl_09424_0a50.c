@@ -1,15 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad00[0x2C];
-    s32 w2C;
-} Mgr8300;
-
-typedef struct {
-    u8 pad00[0x104];
-    void *p104;
-    u8 pad108[0x28];
-} Entry130;
+#include "p8_particle_setup.h"
 
 typedef struct {
     u8 pad00[0x4D0];
@@ -63,9 +52,9 @@ extern u8 *D_01B08800;
 extern u8 *D_01B08804;
 extern u8 D_01B0D9B0[];
 extern u8 D_01B00040[];
-extern Mgr8300 D_01B08300;
-extern Entry130 D_01B08340;
-extern Entry130 D_01B063A0[];
+extern P8PppMgr D_01B08300;
+extern P8PObj D_01B08340;
+extern P8PObj D_01B063A0[];
 extern Entry4E0 D_01B06990[];
 extern s32 D_01B00568[];
 extern s32 D_01B00628[];
@@ -79,7 +68,6 @@ extern u8 D_01B005C8[];
 extern Obj8250 D_01B08250;
 extern Obj8270 D_01B08270;
 
-extern s32 func_002B49A0(void *, s32, s32);
 extern void func_01B04010(void *, void *, void *, s32);
 extern void func_01B040E8(void *, void *, s32, s32, s32, void *, float);
 extern Task *func_01B03D88(void *);
@@ -92,16 +80,16 @@ extern void func_01B05F40(void *, s32);
 extern void func_01B00D10(void);
 extern void func_01B00DD8(void);
 extern void func_01B010D0(void);
-extern void func_01B012A8(void);
+extern void func_01B012A8(P8PObj *);
 extern void func_01B012B0(void);
 
 s32 ovl_09424_0a50(void)
 {
     u8 *p = D_01B99D80;
-    Mgr8300 *mgr;
+    P8PppMgr *mgr;
     s32 i;
     s32 n;
-    Entry130 *e;
+    P8PObj *e;
     Entry4E0 *p6990;
     s32 *p568;
     Entry0C *p1f0;
@@ -110,13 +98,14 @@ s32 ovl_09424_0a50(void)
     D_01B08804 = p + 0x40000;
     D_01B08800 = p;
     mgr = &D_01B08300;
-    mgr->w2C = func_002B49A0(D_01B0D9B0, 8, 0);
+    mgr->cfg = P8ParticleConfig(D_01B0D9B0, 0);
     func_01B04010(mgr, D_01B00040, D_01B08800, 0x40000);
     e = &D_01B08340;
     func_01B040E8(mgr, e, 0, 0, 0, 0, 0.05f);
     {
-        register void (*fn)(void) __asm__("$3") = func_01B012A8;
-        e->p104 = (void *)fn;
+        /* DEBT(REG): Keep fn in $3 to avoid an extra move. */
+        register P8PObjFn fn __asm__("$3") = func_01B012A8;
+        e->on_tick = fn;
     }
 
     e = D_01B063A0;
@@ -164,6 +153,7 @@ s32 ovl_09424_0a50(void)
         o->f10 = 4.0f;
         o->f14 = 4.0f;
         o->f18 = 0.0f;
+        /* DEBT(ORDER): Keep o live across this instruction boundary. */
         __asm__("" : "+r"(o));
         o->f28 = 0.0f;
     }

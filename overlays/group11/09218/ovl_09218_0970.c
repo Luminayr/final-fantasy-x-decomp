@@ -1,15 +1,10 @@
-#include "common.h"
+#include "p8_particle_setup.h"
 #include "vu0.h"
 
 typedef struct {
     u8 pad00[0x04];
     s32 w04;
 } Cfg578;
-
-typedef struct {
-    u8 pad00[0x2C];
-    void *w2C;
-} OvlMgr;
 
 typedef struct {
     u8 pad00[0x68];
@@ -80,14 +75,13 @@ extern u8 D_01B00950[];
 extern u8 D_01B043C0[];
 extern u8 D_01B048F8[];
 extern OvlCtx D_01B04920[];
-extern OvlMgr D_01B05420;
+extern P8PppMgr D_01B05420;
 extern OvlCtxSmall D_01B05460[];
 extern u8 *D_01B057F0;
 extern u8 *D_01B057F4;
 extern u8 D_01B0AE00[];
 extern u8 D_01B87EC0[];
 
-extern void *func_002B49A0(void *, int, int);
 extern void func_002DCE08(Vec4 *, float (*)[4], Vec4 *);
 extern void func_002DCE38(float (*)[4], float (*)[4], float (*)[4]);
 extern void func_002DD020(Vec4 *, Vec4 *, Vec4 *);
@@ -128,7 +122,7 @@ int ovl_09218_0970(void)
 {
     u8 *p = D_01B87EC0;
     u8 *res = D_01B0AE00;
-    OvlMgr *mgr = &D_01B05420;
+    P8PppMgr *mgr = &D_01B05420;
     OvlCtxSmall *ctx;
     PartObj *obj;
     Vec4 tmp;
@@ -137,7 +131,7 @@ int ovl_09218_0970(void)
 
     D_01B057F0 = p;
     D_01B057F4 = p + 0x40000;
-    mgr->w2C = func_002B49A0(res, 8, 0);
+    mgr->cfg = P8ParticleConfig(res, 0);
     func_01B03D28(mgr, D_01B00040, D_01B057F0, 0x40000);
 
     ctx = &D_01B05460[0];
@@ -253,8 +247,10 @@ void ovl_09218_0f28(OvlCtxSmall *a0)
     func_01B01AA0(-1, 21, a0->mat80);
     func_002DCE38(a0->mat80, a0->mat80, mat);
     {
+        /* DEBT(REG): Keep dst in $4 to avoid an extra move. */
         register Vec4 *dst __asm__("$4") = &a0->pos;
         Vec4 *src = (Vec4 *)a0->mat80[3];
+        /* DEBT(REG): Keep two in $3 to avoid an extra move. */
         register u8 two __asm__("$3");
         MMI_COPY_LQ_A3(dst, src);
         MMI_COPY_SQ_A3(dst);
@@ -282,21 +278,28 @@ void ovl_09218_0fd0(OvlCtxSmall *a0)
         float (*a1_)[4];
         float f2;
         Vec4 *a2_;
+        /* DEBT(ORDER): Keep z live across this instruction boundary. */
         __asm__("" : "+f"(z) : : "memory");
         a0_ = &out;
         f1 = -1000.0f;
+        /* DEBT(ORDER): Keep a0_, f1 live across this instruction boundary. */
         __asm__("" : "+r"(a0_), "+f"(f1) : : "memory");
         a1_ = mat;
         f2 = 1.0f;
+        /* DEBT(ORDER): Keep a1_, f2 live across this instruction boundary. */
         __asm__("" : "+r"(a1_), "+f"(f2) : : "memory");
         a2_ = &in;
+        /* DEBT(ORDER): Keep a2_ live across this instruction boundary. */
         __asm__("" : "+r"(a2_) : : "memory");
+        /* DEBT(ORDER): Preserve the order of writes to the effect state. */
         *(volatile float *)&in.x = f1;
         *(volatile float *)&in.z = z;
         in.w = f2;
+        /* DEBT(ORDER): Preserve the order of writes to the effect state. */
         *(volatile float *)&mat[3][2] = z;
         mat[3][1] = z;
         mat[3][0] = z;
+        /* DEBT(ORDER): Prevent the compiler from moving adjacent memory accesses across this point. */
         __asm__("" : : : "memory");
         in.y = z;
         func_002DCE08(a0_, a1_, a2_);

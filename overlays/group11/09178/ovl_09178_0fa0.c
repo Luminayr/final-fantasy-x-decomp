@@ -1,18 +1,9 @@
+#include "p8_particle_setup.h"
 /* Shared 09176/09391 impact burst (608 B). */
 
 #include "vu0.h"
 
 typedef float sceVu0FVECTOR[4] __attribute__((aligned(16)));
-
-typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x08];
-    sceVu0FVECTOR pos;
-    u8 padE0[0x40];
-    int w120;
-    u8 pad124[0x0C];
-} OvlCtx;
 
 typedef struct {
     float x;
@@ -41,7 +32,6 @@ extern u8 g_ovl_dat_4680[];
 extern u8 g_ovl_mgr[];
 
 extern float func_001ACED8(void);
-extern void *func_002B49A0(void *, int, int);
 extern void func_002DCEC8(void *, void *);
 extern int fn_ovl_0bd0(void);
 extern int fn_ovl_1550(int);
@@ -51,14 +41,14 @@ extern int fn_ovl_40c0(void *, void *, int, int, int, void *, float);
 extern void fn_ovl_5488(void *, void *);
 extern OvlPart *fn_ovl_5e10(void);
 
-void ovl_09178_0fa0(OvlCtx *work)
+void ovl_09178_0fa0(P8PObj *work)
 {
     sceVu0FVECTOR vec;
     int type;
     int count;
     int i;
     int delay;
-    OvlCtx *ctx;
+    P8PObj *ctx;
 
     fn_ovl_17a0(-1, vec, 5);
     switch (fn_ovl_0bd0()) {
@@ -78,10 +68,10 @@ void ovl_09178_0fa0(OvlCtx *work)
 
     ctx = work + 1;
     fn_ovl_40c0(g_ovl_mgr, ctx, type, 0, 0, g_ovl_dat_4680, 0.06f);
-    MMI_COPY_LQ_A3(ctx->pos, vec);
-    MMI_COPY_SQ_A3(ctx->pos);
-    ctx->fC4 = fn_ovl_1678(-1);
-    ctx->w120 = fn_ovl_1550(-1);
+    MMI_COPY_LQ_A3(ctx->trans.f, vec);
+    MMI_COPY_SQ_A3(ctx->trans.f);
+    ctx->rot.v.y = fn_ovl_1678(-1);
+    ctx->param.chr = fn_ovl_1550(-1);
 
     delay = 0;
     i = 0;

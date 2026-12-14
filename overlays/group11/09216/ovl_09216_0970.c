@@ -1,15 +1,10 @@
-#include "common.h"
+#include "p8_particle_setup.h"
 #include "vu0.h"
 
 typedef struct {
     u8 pad00[0x04];
     s32 w04;
 } Cfg578;
-
-typedef struct {
-    u8 pad00[0x2C];
-    void *w2C;
-} OvlMgr;
 
 typedef struct {
     u8 pad00[0x68];
@@ -63,14 +58,13 @@ extern u8 D_01B00950[];
 extern u8 D_01B04100[];
 extern u8 D_01B04638[];
 extern OvlCtx D_01B04660[];
-extern OvlMgr D_01B05160;
+extern P8PppMgr D_01B05160;
 extern OvlCtx D_01B052D0;
 extern u8 *D_01B05400;
 extern u8 *D_01B05404;
 extern u8 D_01B0A950[];
 extern u8 D_01B82100[];
 
-extern void *func_002B49A0(void *, int, int);
 extern void func_002DCE08(Vec4 *, float (*)[4], Vec4 *);
 extern void func_002DCE38(float (*)[4], float (*)[4], float (*)[4]);
 extern void func_002DD020(Vec4 *, Vec4 *, Vec4 *);
@@ -105,7 +99,7 @@ int ovl_09216_0970(void)
 {
     u8 *p = D_01B82100;
     u8 *res = D_01B0A950;
-    OvlMgr *mgr = &D_01B05160;
+    P8PppMgr *mgr = &D_01B05160;
     OvlCtx *ctx;
     PartObj *obj;
     Vec4 tmp;
@@ -114,7 +108,7 @@ int ovl_09216_0970(void)
 
     D_01B05400 = p;
     D_01B05404 = p + 0x40000;
-    mgr->w2C = func_002B49A0(res, 8, 0);
+    mgr->cfg = P8ParticleConfig(res, 0);
     func_01B03A68(mgr, D_01B00040, D_01B05400, 0x40000);
 
     ctx = &D_01B052D0;
@@ -203,9 +197,10 @@ void ovl_09216_0db8(OvlCtx *a0)
     func_01B017E0(-1, 21, a0->mat80);
     func_002DCE38(a0->mat80, a0->mat80, mat);
     {
-        /* DEBT(FAKE): match a0/v0/v1 register allocation for trailing copy + byte store */
+        /* DEBT(REG): match a0/v0/v1 register allocation for trailing copy + byte store */
         register Vec4 *dst __asm__("$4") = &a0->pos;
         Vec4 *src = (Vec4 *)a0->mat80[3];
+        /* DEBT(REG): Keep two in $3 to avoid an extra move. */
         register u8 two __asm__("$3");
         MMI_COPY_LQ_A3(dst, src);
         MMI_COPY_SQ_A3(dst);

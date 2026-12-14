@@ -1,23 +1,4 @@
-#include "common.h"
-
-typedef struct Ovl09116PppMgr {
-    u8 pad00[0x2C];
-    void *p2C;
-} Ovl09116PppMgr;
-
-typedef struct Ovl09116PppObj {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x08];
-    float pos[4];
-    u8 padE0[0x24];
-    void *p104;
-    u8 pad108[0x08];
-    void *p110;
-    u8 pad114[0x0C];
-    int w120;
-    u8 pad124[0x0C];
-} Ovl09116PppObj;
+#include "p8_particle_setup.h"
 
 typedef struct Ovl09116Fade {
     u8 pad00[0x40];
@@ -35,10 +16,10 @@ extern u8 D_01B004D0[];
 extern int D_01B0052C;
 extern u8 D_01B00CF8[];
 extern u8 D_01B00D28[];
-extern u8 D_01B01830[];
+extern void D_01B01830(P8PObj *);
 extern u8 D_01B04BD8[];
 extern u8 D_01B062E8[];
-extern Ovl09116PppObj D_01B06310[];
+extern P8PObj D_01B06310[];
 extern Ovl09116Fade D_01B06C90[];
 extern u8 *D_01B06D10;
 extern int D_01B06D14;
@@ -46,14 +27,13 @@ extern int D_01B06D18;
 extern int D_01B06D1C;
 extern int D_01B06D20;
 extern float D_01B06D24;
-extern Ovl09116PppMgr D_01B06D38;
-extern Ovl09116PppObj D_01B06D80;
+extern P8PppMgr D_01B06D38;
+extern P8PObj D_01B06D80;
 extern u8 *D_01B06FE0;
 extern u8 *D_01B06FE4;
 extern u8 D_01B0C730[];
 extern u8 D_01B7E0C0[];
 
-void *func_002B49A0(void *a0, int a1, int a2);
 int func_002EFD78(void);
 void func_01B01320(void *a0, int a1);
 int func_01B01AA8(int a0);
@@ -81,8 +61,8 @@ int func_01B00950(void)
     int i = 0;
     int d_int;
     int delay;
-    Ovl09116PppMgr *mgr;
-    Ovl09116PppObj *obj;
+    P8PppMgr *mgr;
+    P8PObj *obj;
     Ovl09116TaskObj *t;
 
     D_01B06FE0 = base;
@@ -90,15 +70,15 @@ int func_01B00950(void)
     D_01B06D10 = base + 0x140000;
 
     mgr = &D_01B06D38;
-    mgr->p2C = func_002B49A0(D_01B0C730, 8, 0);
+    mgr->cfg = P8ParticleConfig(D_01B0C730, 0);
     func_01B04540(mgr, D_01B00040, D_01B06FE0, 0x40000);
 
     obj = &D_01B06D80;
     func_01B04618(mgr, obj, 0, 0x1D, 0, 0, 0.12f);
-    func_01B01CF8(-1, obj->pos, 1);
-    obj->p104 = D_01B01830;
+    func_01B01CF8(-1, obj->trans.f, 1);
+    obj->on_tick = D_01B01830;
     func_01B03DA0(base + 0x18E000, D_01B0C730, D_01B004A0);
-    obj->p110 = base + 0x18E000;
+    obj->attachment = base + 0x18E000;
 
     func_01B01CF8(-1, v00, 1);
     n = D_01B0052C;
@@ -118,12 +98,12 @@ int func_01B00950(void)
     obj = D_01B06310;
     for (i = 0; i < n; i++, obj++) {
         func_01B04618(mgr, obj, 1, delay + (func_002EFD78() % 10), 0, D_01B04BD8, 0.2f);
-        func_01B01CF8(i, obj->pos, 1);
-        obj->w120 = func_01B01AA8(i);
-        func_01B05348(v20, obj->pos, v00);
-        obj->fC4 = v20[1];
+        func_01B01CF8(i, obj->trans.f, 1);
+        obj->param.chr = func_01B01AA8(i);
+        func_01B05348(v20, obj->trans.f, v00);
+        obj->rot.v.y = v20[1];
         func_01B03DA0(base + (i * 0x40 + 0x18E040), D_01B0C730, D_01B004B8);
-        obj->p110 = base + (i * 0x40 + 0x18E040);
+        obj->attachment = base + (i * 0x40 + 0x18E040);
     }
 
     func_01B06098(&D_01B06C90[0], 0x20, 0, 1.0f, 0.5f);

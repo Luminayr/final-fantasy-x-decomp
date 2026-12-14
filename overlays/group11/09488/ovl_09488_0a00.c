@@ -1,21 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad00[0x2C];
-    void *w2C;
-} OvlMgr;
-
-typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x08];
-    float pos[4];
-    u8 padE0[0x30];
-    void *w110;
-    u8 pad114[0x0C];
-    int w120;
-    u8 pad124[0x0C];
-} OvlCtx;
+#include "p8_particle_setup.h"
 
 typedef struct {
     u8 pad00[0x1E4];
@@ -39,13 +22,12 @@ extern OvlCount g_ovl_dat_0608;
 extern u8 g_ovl_dat_4050[];
 extern u8 g_ovl_4808[];
 extern OvlLight g_ovl_4830[];
-extern OvlMgr g_ovl_mgr;
-extern OvlCtx g_ovl_48f0[];
+extern P8PppMgr g_ovl_mgr;
+extern P8PObj g_ovl_48f0[];
 extern void *g_ovl_ptr_5bf0;
 extern void *g_ovl_ptr_5bf4;
 
 extern float func_002B3DF8(float);
-extern void *func_002B49A0(void *, int, int);
 extern void fn_ovl_0d20(void);
 extern int fn_ovl_0f20(int);
 extern float fn_ovl_1048(int);
@@ -65,8 +47,8 @@ int ovl_09488_0a00(void)
 {
     signed char ids[16];
     u8 *p = g_ovl_buf;
-    OvlMgr *mgr;
-    OvlCtx *ctx;
+    P8PppMgr *mgr;
+    P8PObj *ctx;
     OvlLight *l;
     float ang;
     int delay;
@@ -75,7 +57,7 @@ int ovl_09488_0a00(void)
     g_ovl_ptr_5bf0 = p;
     g_ovl_ptr_5bf4 = p + 0x40000;
     mgr = &g_ovl_mgr;
-    mgr->w2C = func_002B49A0(g_ovl_res, 8, 0);
+    mgr->cfg = P8ParticleConfig(g_ovl_res, 0);
     fn_ovl_39b8(mgr, g_ovl_dat_0040, g_ovl_ptr_5bf0, 0x40000);
     fn_ovl_2560(ids);
     ctx = g_ovl_48f0;
@@ -99,13 +81,13 @@ int ovl_09488_0a00(void)
         }
 
         fn_ovl_3a90(mgr, ctx, scale, 0, delay, 30, g_ovl_dat_4050);
-        fn_ovl_1170(id, ctx->pos, mode);
-        ctx->fC4 = ang;
-        ctx->pos[1] -= 0.5f;
-        ctx->w120 = fn_ovl_0f20(id);
+        fn_ovl_1170(id, ctx->trans.f, mode);
+        ctx->rot.v.y = ang;
+        ctx->trans.f[1] -= 0.5f;
+        ctx->param.chr = fn_ovl_0f20(id);
         sub = p + ((i << 6) + 0x140000);
         fn_ovl_3218(sub, g_ovl_res, g_ovl_dat_0590);
-        ctx->w110 = sub;
+        ctx->attachment = sub;
     }
 
     g_ovl_dat_05b8[1] = delay - 35;

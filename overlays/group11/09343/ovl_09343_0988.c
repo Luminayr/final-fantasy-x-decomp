@@ -1,23 +1,7 @@
+#include "p8_particle_setup.h"
 /* 09343 effect init (916 B). */
 
 #include "vu0.h"
-
-typedef struct {
-    u8 pad00[0x2C];
-    void *w2C;
-} OvlMgr;
-
-typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x08];
-    float pos[4];
-    u8 padE0[0x30];
-    void *w110;
-    u8 pad114[0x0C];
-    int w120;
-    u8 pad124[0x0C];
-} OvlCtx;
 
 typedef struct {
     int pad00;
@@ -56,16 +40,15 @@ extern u8 g_ovl_dat_0538[];
 extern OvlCount g_ovl_dat_0590;
 extern u8 g_ovl_dat_4040[];
 extern u8 g_ovl_5308[];
-extern OvlCtx g_ovl_5330[];
+extern P8PObj g_ovl_5330[];
 extern OvlFade g_ovl_5cb0[];
 extern OvlLight g_ovl_5cf0[];
 extern OvlObj5d70 g_ovl_5d70;
-extern OvlMgr g_ovl_mgr;
-extern OvlCtx g_ovl_5f40;
+extern P8PppMgr g_ovl_mgr;
+extern P8PObj g_ovl_5f40;
 extern void *g_ovl_ptr_6070;
 extern void *g_ovl_ptr_6074;
 
-extern void *func_002B49A0(void *, int, int);
 extern void fn_ovl_0d20(void);
 extern int fn_ovl_0f10(int);
 extern float fn_ovl_1038(int);
@@ -89,29 +72,30 @@ int ovl_09343_0988(void)
     float pos1[4];
     float vec[4];
     u8 *p = g_ovl_buf;
-    OvlMgr *mgr;
-    OvlCtx *ctx;
+    P8PppMgr *mgr;
+    P8PObj *ctx;
     OvlLight *l;
     OvlFade *f;
+    /* DEBT(REG): Keep sub in $16 to avoid an extra move. */
     register u8 *sub __asm__("$16");
     int i;
 
     g_ovl_ptr_6070 = p;
     g_ovl_ptr_6074 = p + 0x40000;
     mgr = &g_ovl_mgr;
-    mgr->w2C = func_002B49A0(g_ovl_res, 8, 0);
+    mgr->cfg = P8ParticleConfig(g_ovl_res, 0);
     fn_ovl_39a8(mgr, g_ovl_dat_0040, g_ovl_ptr_6070, 0x40000);
 
     ctx = &g_ovl_5f40;
     fn_ovl_3a80(mgr, ctx, 0.75f, 1, 27, 0, 0);
-    fn_ovl_1160(-1, ctx->pos, 3);
-    ctx->fC4 = fn_ovl_1038(-1);
-    ctx->pos[1] -= 8.0f;
+    fn_ovl_1160(-1, ctx->trans.f, 3);
+    ctx->rot.v.y = fn_ovl_1038(-1);
+    ctx->trans.f[1] -= 8.0f;
     sub = p + 0x140000;
     fn_ovl_3208(sub, g_ovl_res, g_ovl_dat_0508);
-    ctx->w110 = sub;
+    ctx->attachment = sub;
 
-    MMI_COPY_LQ_A3(pos0, ctx->pos);
+    MMI_COPY_LQ_A3(pos0, ctx->trans.f);
     MMI_COPY_SQ_A3(pos0);
     pos0[1] = 0.0f;
 
@@ -121,12 +105,12 @@ int ovl_09343_0988(void)
         pos1[1] = 0.0f;
         fn_ovl_47b0(vec, pos1, pos0);
         fn_ovl_3a80(mgr, ctx, 0.2f, 0, (int)(fn_ovl_4958(pos0, pos1) * 0.8f), 0, g_ovl_dat_4040);
-        fn_ovl_1160(i, ctx->pos, 1);
-        ctx->fC4 = vec[1];
-        ctx->w120 = fn_ovl_0f10(i);
+        fn_ovl_1160(i, ctx->trans.f, 1);
+        ctx->rot.v.y = vec[1];
+        ctx->param.chr = fn_ovl_0f10(i);
         sub = p + ((i << 6) + 0x140040);
         fn_ovl_3208(sub, g_ovl_res, g_ovl_dat_0520);
-        ctx->w110 = sub;
+        ctx->attachment = sub;
     }
 
     l = g_ovl_5cf0;
