@@ -2,6 +2,7 @@
 #define FFX_Q7_H
 
 #include "common.h"
+#include "ffx/oef2.h"
 #include "ffx/types.h"
 #include "ffx/globals.h"
 #include "ffx/funcs.h"
@@ -48,8 +49,6 @@ void func_00107428(Chr *chr, int bone, Vec4 *in, Vec4 *out); /* in may be 0 */
 void op_m_copy(void *dst, void *src);
 
 void func_2067600(void);
-struct Oef2Hdr;
-void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
 
 typedef struct SlotTbl18 { /* DEBT(NAME): object with a table at +0x18, either absolute pointer or offset from the object */
     u8 pad00[0x18];

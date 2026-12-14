@@ -3,6 +3,7 @@
 #define func_002CF8D0 _hdr_func_002CF8D0
 #define func_002D0940 _hdr_func_002D0940
 #include "common.h"
+#include "ffx/oef2.h"
 #include "ffx/gs_env.h"
 #include "vu0.h"
 #include "ffx/q7.h"
@@ -123,6 +124,7 @@ void func_002CF258(OpTim2 *tim2)
         func_002DA928(li1, tbp, bw / 4, psm,
                       pic->b2A << 4, pic->b2B << 4, pic->width, pic->height);
         /* DEBT(FAKE): keep tim2 live across call so it is allocated to $s0 */
+        /* DEBT(ORDER): Keep tim2 live here to preserve the original instruction order. */
         __asm__("" : : "r"(tim2));
         func_002DA610(0, 0);
         func_002F8660(0);
@@ -161,6 +163,7 @@ void func_002CF388(int addr, int n_, int tbp_, int flag)
             func_002DA928(buf, a1, 1, 0, 0, 0, 0x10, 0x10);
         }
         p = buf + 0x100;
+        /* DEBT(ORDER): Keep p live here to preserve the original instruction order. */
         __asm__ volatile("" : "+r"(p));
         k = 0x30000005;
         ((u32 *)p)[0] = k;
@@ -168,10 +171,12 @@ void func_002CF388(int addr, int n_, int tbp_, int flag)
         k = (u32)buf - k;
         ((u32 *)p)[1] = k;
         p = buf + 0x110;
+        /* DEBT(ORDER): Keep p live here to preserve the original instruction order. */
         __asm__ volatile("" : "+r"(p));
         func_002DA610(0, 0);
         {
             u64 c_e;
+            /* DEBT(REG): Keep the tag in a0 for the packet store. */
             register u64 c_tag __asm__("$4");
             int i;
             c_e = 0xE;
@@ -222,7 +227,9 @@ void func_002CF388(int addr, int n_, int tbp_, int flag)
         {
             u32 tadr;
             volatile u32 *d;
+            /* DEBT(REG): Keep the loop constant in v1 during DMA setup. */
             register u32 four __asm__("$3");
+            /* DEBT(REG): Reuse a0 for the DMA channel control word. */
             register u32 chcr __asm__("$4");
             tadr = 0x80000100;
             tadr = (u32)buf + tadr;
@@ -424,12 +431,15 @@ u16 func_002CF8B8(void *arg0, s32 arg1) {
 /* DEBT(CAST) */ /* DEBT(FAKE) */
 s32 func_002CF8D0(void *arg0, s32 arg1) {
     s32 _ret_v0;
+    /* DEBT(REG): Keep the halfword in a1 while preparing the return value. */
     register u16 temp_5 __asm__("$5");
 
+    /* DEBT(ORDER): Preserve the boundary between the preceding and following stores. */
     __asm__ volatile("" : : : "memory");
     (*(s8 *)((u8 *)(arg0) + (0xF))) = 1;
     temp_5 = (arg1 & 0x3FFF) + ((*(u16 *)((u8 *)(arg0) + (0))) & 0x3C);
     _ret_v0 = temp_5;
+    /* DEBT(ORDER): Keep _ret_v0 live here to preserve the original instruction order. */
     __asm__ volatile("" : "+r"(_ret_v0));
     (*(u16 *)((u8 *)(arg0) + (0))) = temp_5;
     return _ret_v0;
@@ -447,13 +457,15 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
     GsEnvPacket *env = &D_006F2CE0;
     int x;
     int y;
-    /* DEBT(REG): byte sizes pinned to their registers */
+    /* DEBT(REG): preserve the width across GS packet setup. */
     register u32 bw __asm__("$21");
+    /* DEBT(REG): Preserve the height across GS packet setup. */
     register u32 bh __asm__("$22");
     u64 km;
     int w;
     int h;
     u64 r;
+    /* DEBT(REG): Keep the quadword in a0 through packet setup. */
     register u_long128 q __asm__("$4");
     u32 one;
 
@@ -472,16 +484,22 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
         register u64 r20 __asm__("$5") = (u64)(v / 32) | ((u64)(w / 64) << 16);
         u64 r30 = ((u64)(w - 1) << 16) | ((u64)(h - 1) << 48);
         u64 k10;
+        /* DEBT(REG): Keep k18 in $6 until the corresponding GS packet store. */
         register u64 k18 __asm__("$6");
         u64 k28;
         u64 k38;
+        /* DEBT(REG): Keep k48 in $9 until the corresponding GS packet store. */
         register u64 k48 __asm__("$9");
+        /* DEBT(REG): Keep k50 in $10 until the corresponding GS packet store. */
         register u64 k50 __asm__("$10");
+        /* DEBT(REG): Keep k58 in $11 until the corresponding GS packet store. */
         register u64 k58 __asm__("$11");
+        /* DEBT(REG): Keep k68 in $12 until the corresponding GS packet store. */
         register u64 k68 __asm__("$12");
+        /* DEBT(REG): Keep k78 in $13 until the corresponding GS packet store. */
         register u64 k78 __asm__("$13");
         u64 k88;
-        /* DEBT(REG): the extra reference to tex keeps it in $s7 (x and y stay in caller-saved $t6/$t7) */
+        /* DEBT(ORDER): the extra reference to tex keeps it in $s7 (x and y stay in caller-saved $t6/$t7) */
         __asm__ volatile("" : : "r"(r20), "r"(r30), "r"(tex));
         k10 = 0xC02B400000000001; OPQ(k10);
         k18 = 0x42412EEEEEEE; OPQ(k18);
@@ -511,6 +529,7 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
         pkt[0x74] = s1_;
         MMI_ASM_SQ(4, 0x90, pkt);
         {
+            /* DEBT(REG): Keep TEX0 in v0 for the packet store. */
             register u64 tex0 __asm__("$2");
             tex0 = *(u64 *)tex; OPQ(tex0);
             *(u64 *)(pkt + 0x88) = k88;
@@ -520,6 +539,7 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
     {
         /* DEBT(REG): the colour is expanded in $v0 */
         u_long128 cc;
+        /* DEBT(REG): Expand the color in v0 before packing it. */
         register int ci __asm__("$2");
         ci = col; OPQ(ci);
         MMI_OP2Z("pextlb", cc, ci);
@@ -530,9 +550,11 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
     __asm__ volatile("" : : "r"(x));
     km = 0xFFFFFFFE;
     *(u64 *)(pkt + 0xB8) = km;
+    /* DEBT(ORDER): Preserve the boundary between the preceding and following stores. */
     __asm__ volatile("");
     *(int *)(pkt + 0xB0) = x;
     *(int *)(pkt + 0xB4) = y;
+    /* DEBT(ORDER): Preserve the boundary between the preceding and following stores. */
     __asm__ volatile("");
     one = 0x3F800000;
     MMI_OP3V("pextlw", one, one, one);
@@ -552,9 +574,11 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
         /* DEBT(REG)/DEBT(ORDER): the tail of the packet and the argument set-up of the call, in original order */
         u64 ke0;
         u64 ke8;
+        /* DEBT(REG): Keep the packet quadword in v0 while preparing the call. */
         register u_long128 c __asm__("$2");
         u8 *a0;
         int a1;
+        /* DEBT(REG): Build the third argument directly in a2. */
         register int a2 __asm__("$6");
         int a3;
         ke0 = 0x4000000000008001; OPQ(ke0);
@@ -569,6 +593,7 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
         c = env->test.quad; OPQ(c);
         *(int *)(pkt + 0xD4) = y;
         *(u_long128 *)(pkt + 0x110) = c;
+        /* DEBT(ORDER): Preserve the boundary between the preceding and following stores. */
         __asm__ volatile("");
         *(u64 *)(pkt + 0xD8) = km;
         c = env->tex1.quad; OPQ(c);
@@ -585,6 +610,7 @@ void func_002B2B30(void *pkt, int a1, int a2, int a3);
 
 void *func_002CFC70(u8 *arg0, int a1, OpTim2 *tim2, s16 tbp, s16 cbp)
 {
+    /* DEBT(REG): Preserve the packet pointer in s5 across calls. */
     register u8 *pkt __asm__("$21") = arg0;
     OpTim2Pic *pic = &tim2->pic;
     u8 *cur = pkt;
@@ -608,6 +634,7 @@ void *func_002CFC70(u8 *arg0, int a1, OpTim2 *tim2, s16 tbp, s16 cbp)
         clut = data + imgSize;
     }
     if (pic->clutSize != 0) {
+        /* DEBT(REG): Form the DMA tag in v1 before storing it. */
         register u32 tag __asm__("$3");
 
         func_002DA928(cur + 0x10, cbp, 1, 0, 0, 0, 16, 16);
@@ -633,6 +660,7 @@ void *func_002CFC70(u8 *arg0, int a1, OpTim2 *tim2, s16 tbp, s16 cbp)
     *(u32 *)cur = 0x10000006;
     func_002DA928(cur + 0x10, tbp, bw / 64, D_004F4600[pic->imageType], x, y, (s16)w, (s16)h);
     {
+        /* DEBT(REG): Form the DMA tag in v1 before storing it. */
         register u32 tag __asm__("$3") = (*(u32 *)(cur + 0x60) & 0x7FFF) | 0x30000000;
         MMI_SQ_ZERO(0x70, cur);
         *(u32 *)(cur + 0x74) = (u32)data;
@@ -668,8 +696,11 @@ int func_002CFE38(void *arg0, int mask, int kind)
 
     if (kind == 0) {
         int v0_tmp;
+        /* DEBT(REG): Reuse v1 for the vertical offset and the packed word. */
         register int v1_tmp __asm__("$3");
+        /* DEBT(REG): Retain the width in a1 while loading the texture dimensions. */
         register int a1_tmp __asm__("$5");
+        /* DEBT(REG): Keep the buffer width in a0 for the shift. */
         register int a0_tmp __asm__("$4");
         v0_tmp = p[8];
         v1_tmp = p[9];
@@ -718,9 +749,11 @@ int func_002CFE38(void *arg0, int mask, int kind)
                 y1 = 0;
                 bw1 = 16;
                 tbp1 = *(u16 *)q;
+                /* DEBT(ORDER): Keep q live here to preserve the original instruction order. */
                 __asm__("" : "+r"(q));
                 w1 = 15;
                 psm1 = q[8];
+                /* DEBT(ORDER): Keep psm1 live here to preserve the original instruction order. */
                 __asm__ volatile("" : "+r"(psm1));
                 h1 = 15;
             }
@@ -780,14 +813,6 @@ typedef struct Oef2Tex {
     int w10;
     int w14;
 } Oef2Tex;
-
-typedef struct Oef2Hdr {
-    u64 pad0[8];
-    u16 h40;
-    u16 h42;
-    u16 h44;
-    u16 h46;
-} Oef2Hdr;
 
 void op_oef2_texture_load(void *p, int a);
 
@@ -880,22 +905,22 @@ int func_002D02E8(Oef2Hdr *p, u16 start, u16 end, int mask)
     u16 end2;
     int i;
 
-    if (p->h44 == 0 && p->h46 == 0) {
+    if (p->cnt[2] == 0 && p->cnt[3] == 0) {
         return 0;
     }
     end1 = end + 1;
     end2 = end + 1;
-    if (end1 >= p->h44) {
-        end1 = p->h44;
+    if (end1 >= p->cnt[2]) {
+        end1 = p->cnt[2];
     }
-    if (end2 >= p->h46) {
-        end2 = p->h46;
+    if (end2 >= p->cnt[3]) {
+        end2 = p->cnt[3];
     }
     for (i = start; i < end1; i++) {
-        func_002D0180(op_oef2_a_get((struct Oef2Hdr *)p, 2, i), mask);
+        func_002D0180(op_oef2_a_get(p, 2, i), mask);
     }
     for (i = start; i < end2; i++) {
-        func_002D0238(op_oef2_a_get((struct Oef2Hdr *)p, 3, i), mask);
+        func_002D0238(op_oef2_a_get(p, 3, i), mask);
     }
 }
 

@@ -3,11 +3,11 @@
 extern HeapCfg *D_01B09BB0[64];
 
 /* 0x01B00BB0: free every ppp resource of sub a0 */
-void func_01B00BB0(Oef2Res *sub)
+void func_01B00BB0(Oef2Hdr *sub)
 {
     int i = 0;
 
-    if (sub->h50 != 0) {
+    if (sub->cnt[8] != 0) {
         do {
             void *o = op_oef2_a_get(sub, 8, i);
 
@@ -23,6 +23,6 @@ void func_01B00BB0(Oef2Res *sub)
                 }
             }
             i += 1;
-        } while (i < sub->h50);
+        } while (i < sub->cnt[8]);
     }
 }

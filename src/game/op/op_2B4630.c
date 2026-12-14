@@ -1,11 +1,10 @@
 /* tu_329 0x2b4630-0x2b4ff8: low; ~op (config/tu_map.tsv) */
 /* DEBT(NAME): module and names guessed: sound/debug dual-output dispatch wrappers (see w10.h). */
-#define op_oef2_a_get _hdr_op_oef2_a_get
 #include "common.h"
 #include "ffx/r7.h"
 #include "ffx/q7.h"
 #include "ffx/w10.h"
-#undef op_oef2_a_get
+#include "ffx/oef2.h"
 
 void *func_002CEF98(u8 *resource, int index);
 
@@ -27,11 +26,6 @@ typedef struct {
         u16 h[2];
     } pC;
 } Oef2Ent6;
-
-typedef struct Oef2Hdr {
-    u32 off[16];
-    u16 cnt[16];
-} Oef2Hdr;
 
 typedef struct {
     u8 pad0[0x10];
@@ -177,46 +171,44 @@ void op_oef2_set2(void *a) {
 }
 
 void op_oef2_set2_16(char *a) {
-    a += 0x10;
-    op_oef2_set(a, a + *(s32 *)(a + 0x3C)); /* DEBT(CAST): Oef2Hdr behind a 16-byte prefix; off[15] read raw */
+    Oef2Hdr *h = (Oef2Hdr *)(a + 0x10);
+    op_oef2_set(h, (u8 *)h + h->off[15]);
 }
 
 
-/* DEBT(CAST): raw OEF2 table offsets */
-/* DEBT(FAKE): register pins for idx ($v1), off/p ($a0), default off ($v0) */
 void *op_oef2_a_get(Oef2Hdr *base, int b, int c)
 {
     u32 idx = c & 0xFF;
 
     switch (b) {
     case 2: {
-        u32 off = idx << 5;
-        u8 *p = (u8 *)(base->off[2] + (u32)base) + off;
-        if (*(s32 *)(p + 0x10) != 0) {
+        Oef2Ent2 *p = (Oef2Ent2 *)(base->off[2] + (u32)base) + idx;
+        if (p->w10 != 0) {
             return p;
         }
         return 0;
     }
     case 3: {
-        u32 off = idx << 4;
-        u8 *p = (u8 *)(base->off[3] + (u32)base) + off;
-        if (*(u16 *)(p + 2) != 0) {
+        Oef2Ent3 *p = (Oef2Ent3 *)(base->off[3] + (u32)base) + idx;
+        if (p->h2 != 0) {
             return p;
         }
         return 0;
     }
     case 6: {
-        u32 off = idx << 4;
-        u8 *p;
+        Oef2Ent6 *p;
+        /* DEBT(REG): materialize the pointer threshold in v0 before the comparison. */
         register s32 lim __asm__("$2") = 0xFFFFF;
-        p = (u8 *)(base->off[6] + (u32)base) + off;
-        if (*(s32 *)(p + 8) <= lim) {
+        p = (Oef2Ent6 *)(base->off[6] + (u32)base) + idx;
+        if (p->p8.i <= lim) {
             p = 0;
         }
         return p;
     }
     default: {
+        /* DEBT(REG): reuse v0 for the table offset so v1 remains available for the index. */
         register u32 boff __asm__("$2") = b << 2;
+        /* DEBT(REG): overwrite the byte index with its offset in v0. */
         register u32 off __asm__("$2");
         off = *(u32 *)((u8 *)base + boff);
         return ((void **)(off + (u32)base))[idx];
@@ -224,35 +216,36 @@ void *op_oef2_a_get(Oef2Hdr *base, int b, int c)
     }
 }
 
-int func_002B4A58(u8 *base, int arg1)
+int func_002B4A58(Oef2Hdr *base, int kind)
 {
     int i;
-    u8 *p;
 
-    switch (arg1) {
-    case 2:
-        p = (u8 *)*(int *)(base + 8) + (int)base;
-        for (i = 0; i < *(u16 *)(base + 0x44); i++, p += 0x20) {
-            if (*(int *)(p + 0x10) != 0) {
-                return *(int *)(p + 0x14);
+    switch (kind) {
+    case 2: {
+        Oef2Ent2 *p = (Oef2Ent2 *)(base->off[2] + (u32)base);
+        for (i = 0; i < base->cnt[2]; i++, p++) {
+            if (p->w10 != 0) {
+                return p->p14;
             }
         }
         break;
-    case 3:
-        p = (u8 *)*(int *)(base + 0xC) + (int)base;
-        for (i = 0; i < *(u16 *)(base + 0x46); i++, p += 0x10) {
-            if (*(u16 *)(p + 2) != 0) {
-                return *(int *)(p + 4);
+    }
+    case 3: {
+        Oef2Ent3 *p = (Oef2Ent3 *)(base->off[3] + (u32)base);
+        for (i = 0; i < base->cnt[3]; i++, p++) {
+            if (p->h2 != 0) {
+                return p->p4;
             }
         }
         break;
+    }
     case 6:
         break;
     }
     return 0;
 }
 
-int op_oef2_obj_a_get(int a, int b, int c)
+int op_oef2_obj_a_get(Oef2Hdr *a, int b, int c)
 {
     int *t = op_oef2_a_get(a, 1, b);
 
@@ -260,12 +253,10 @@ int op_oef2_obj_a_get(int a, int b, int c)
 }
 
 /* DEBT(CAST): raw OEF2 table offsets */
-/* DEBT(FAKE): register pins for base ($a0), kind ($t0), addr ($a1), ok ($v1) */
 s32 op_oef2_a_set(Oef2Hdr *base_, s32 kind_, s32 idx, void *val)
 {
     Oef2Hdr *base = base_;
     s32 kind = kind_;
-    s32 n;
     s32 ret;
 
     switch (kind) {
@@ -279,13 +270,18 @@ s32 op_oef2_a_set(Oef2Hdr *base_, s32 kind_, s32 idx, void *val)
         ret = 0;
         goto ret0;
     default: {
+        /* DEBT(REG): Compute the count byte offset in v0 before forming the address in a1. */
         register u32 off2 __asm__("$2") = kind << 1;
+        /* DEBT(REG): Reuse a1 for the count address. */
         register u8 *p __asm__("$5");
+        /* DEBT(REG): Reuse v0 for the signed entry count before rounding. */
         register s32 n2 __asm__("$2");
         p = (u8 *)base + off2;
+        /* DEBT(ORDER): Keep p live here to preserve the original instruction order. */
         __asm__("" : "+r"(p));
         n2 = *(s16 *)(p + 0x40);
         if (n2 != 0) {
+            /* DEBT(REG): Keep the bounds result in v1 across the branch to the store. */
             register s32 ok __asm__("$3") = idx < ((n2 + 3) & 0xFC);
             if (ok) {
                 goto set;
@@ -298,15 +294,21 @@ s32 op_oef2_a_set(Oef2Hdr *base_, s32 kind_, s32 idx, void *val)
 ret0:
     return ret;
 set: {
+    /* DEBT(REG): Compute the table index in v0 before adding the header pointer. */
     register u32 koff __asm__("$2") = kind << 2;
     u32 ioff = idx << 2;
+    /* DEBT(REG): Reuse a1 for the location of the relative table offset. */
     register u8 *ap __asm__("$5") = (u8 *)base + koff;
+    /* DEBT(REG): Build the destination address in a1 before storing the pointer. */
     register u32 p __asm__("$5");
     s32 one;
+    /* DEBT(ORDER): Keep ap live here to preserve the original instruction order. */
     __asm__("" : "+r"(ap));
     p = *(u32 *)ap;
+    /* DEBT(ORDER): Keep p live here to preserve the original instruction order. */
     __asm__ volatile("" : "+r"(p));
     one = 1;
+    /* DEBT(ORDER): Keep one live here to preserve the original instruction order. */
     __asm__ volatile("" : "+r"(one));
     p += (u32)base;
     p += ioff;
@@ -319,7 +321,7 @@ void func_002B4BA8(Oef2Hdr *base, int a1, int a2, int a3, int a4)
 {
     int i;
     int j;
-    u8 *p;
+    HeapCfg *p;
     void *q;
 
     a1 = (u16)a1;
@@ -330,16 +332,16 @@ void func_002B4BA8(Oef2Hdr *base, int a1, int a2, int a3, int a4)
         return;
     }
     for (i = 0; i < base->cnt[8]; i++) {
-        p = op_oef2_a_get((int)base, 8, i);
+        p = op_oef2_a_get(base, 8, i);
         if (p != 0) {
-            for (j = 0; j < *(u16 *)(p + 8); j++) {
+            for (j = 0; j < p->resourceCount; j++) {
                 q = func_002B7388((void *)p, j);
                 if (q != 0) {
                     func_002B6EC8(q, a1, a2, a3, a4);
                 }
             }
-            for (j = 0; j < *(u16 *)(p + 0xA); j++) {
-                q = func_002CEF98(p, j);
+            for (j = 0; j < p->animationCount; j++) {
+                q = func_002CEF98((u8 *)p, j);
                 if (q != 0) {
                     func_002CEEE0(q, a1, a2, a3, a4);
                 }
@@ -347,7 +349,7 @@ void func_002B4BA8(Oef2Hdr *base, int a1, int a2, int a3, int a4)
         }
     }
     for (i = 0; i < base->cnt[4]; i++) {
-        u8 *r = op_oef2_a_get((int)base, 4, i);
+        u8 *r = op_oef2_a_get(base, 4, i);
         if (r != 0) {
             if (*(s8 *)r == 0x46) {
                 func_002CEEE0(r, a1, a2, a3, a4);

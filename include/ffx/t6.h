@@ -2,6 +2,7 @@
 #define FFX_T6_H
 
 #include "common.h"
+#include "ffx/oef2.h"
 #include "ffx/types.h"
 #include "ffx/r6.h"
 #include "ffx/w8.h"
@@ -362,8 +363,6 @@ void SndStandbyBattleWave(int h, u8 *p);
 int func_00294130(R6W8 *o);
 
 /* ---- op_oef2_sep_wave_load_all ---- */
-struct Oef2Hdr;
-void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
 int func_00294188(R6W8 *o, int flags);
 /* DEBT(NAME): resource header with an entry count at 0x4C */
 typedef struct T6_ResHdr {

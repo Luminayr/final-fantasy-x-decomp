@@ -233,13 +233,13 @@ int func_01B01260(V6HeapOwner *o)
     }
 }
 
-void func_01B012D8(Oef2Res *res)
+void func_01B012D8(Oef2Hdr *res)
 {
     int i;
     int j;
     void *p;
 
-    for (i = 0; i < res->h50; i++) {
+    for (i = 0; i < res->cnt[8]; i++) {
         p = op_oef2_a_get(res, 8, i);
         if (p != 0) {
             for (j = 0; j < 64; j++) {
@@ -274,11 +274,11 @@ void func_01B01500(void)
 
 int func_01B01508(void *target)
 {
-    Oef2Res *res = D_00703E20.ovl;
+    Oef2Hdr *res = D_00703E20.ovl;
     int i;
 
     if (res != 0) {
-        for (i = 0; i < res->h50; i++) {
+        for (i = 0; i < res->cnt[8]; i++) {
             if (op_oef2_a_get(res, 8, i) == target) {
                 return i;
             }

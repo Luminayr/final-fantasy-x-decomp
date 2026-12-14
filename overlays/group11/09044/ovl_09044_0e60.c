@@ -3,10 +3,10 @@
 extern T6_PrOps *D_01B00210[];
 extern HeapCfg *D_01B09BB0[64];
 extern HeapMgr D_01B0BEB0;
-extern Oef2Res D_01B0C520;
+extern Oef2Hdr D_01B0C520;
 extern u8 D_01B0CBC0[];
 
-extern void *opu_init(int a, void *b, Oef2Res *c, void *d, int e, int f, int g);
+extern void *opu_init(int a, void *b, Oef2Hdr *c, void *d, int e, int f, int g);
 extern void func_01B00438(void *);
 extern int func_01B00DE0(void *);
 
@@ -14,7 +14,7 @@ void func_01B00E60(int a)
 {
     V6DebugState *hw = &D_2008250;
     void *end = D_01B0CBC0;
-    Oef2Res *h;
+    Oef2Hdr *h;
 
     if (D_007649A0 != 0) {
         (&D_00703E20)->ovl = hw->wA8;

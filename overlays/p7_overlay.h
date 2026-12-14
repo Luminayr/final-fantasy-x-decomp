@@ -1,6 +1,8 @@
 #ifndef P7_OVERLAY_H
 #define P7_OVERLAY_H
 
+#include "ffx/oef2.h"
+
 /* P7: F3 family (docs/overlay-families.tsv), the battle-effect "target" helper library that is
  * linked next to ovl_09053_pool into ~215 containers. Names are file09053 addresses.
  * Overlay-internal addresses are relocated per container (overlays/units/p7.py). */
@@ -145,7 +147,6 @@ void func_00173740(void *p);
 void func_00173650(void *p);
 void yiRenderEnable(int a0);
 void yiRenderDisable(int a0);
-void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
 void func_0014D3F0(int a0, int a1, int a2);
 void *func_0013B0F8(int chr);
 

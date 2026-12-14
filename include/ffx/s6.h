@@ -2,6 +2,7 @@
 #define FFX_S6_H
 
 #include "common.h"
+#include "ffx/oef2.h"
 
 extern char D_00573DF0[];
 
@@ -115,8 +116,6 @@ u8 *func_001F3B60(void *a, int b, int c, int d, int e, int f, int g, int h, int 
 
 typedef struct S6Hdr { u8 pad0[0xC]; s16 x; s16 y; } S6Hdr; /* DEBT(NAME) */
 extern u8 D_00327920[];
-struct Oef2Hdr;
-void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
 int func_00259DB0(float a, float b, float c, float d);
 
 void func_00262C40(int a, int b, int c, int d, int e);

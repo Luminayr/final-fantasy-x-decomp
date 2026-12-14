@@ -10,10 +10,10 @@ extern HeapCfg *D_01B0A680[64];
 extern int D_01B0A780[64];
 extern Slot80 D_01B0A880[64];
 extern HeapMgr D_01B0C880;
-extern Oef2Res D_01B0CF30;
+extern Oef2Hdr D_01B0CF30;
 extern u8 D_01B54D10[];
 
-OvlR6Obj *opu_init(int a, void *b, Oef2Res *c, void *d, int e, int f, int g);
+OvlR6Obj *opu_init(int a, void *b, Oef2Hdr *c, void *d, int e, int f, int g);
 
 void func_01B00E90(int a);
 
@@ -207,13 +207,13 @@ int func_01B00F50(V6HeapOwner *o)
     }
 }
 
-void func_01B00FC8(Oef2Res *res)
+void func_01B00FC8(Oef2Hdr *res)
 {
     int i;
     int j;
     void *p;
 
-    for (i = 0; i < res->h50; i++) {
+    for (i = 0; i < res->cnt[8]; i++) {
         p = op_oef2_a_get(res, 8, i);
         if (p != 0) {
             for (j = 0; j < 64; j++) {
@@ -248,11 +248,11 @@ void func_01B011F0(void)
 
 int func_01B011F8(void *target)
 {
-    Oef2Res *res = D_00703E20.ovl;
+    Oef2Hdr *res = D_00703E20.ovl;
     int i;
 
     if (res != 0) {
-        for (i = 0; i < res->h50; i++) {
+        for (i = 0; i < res->cnt[8]; i++) {
             if (op_oef2_a_get(res, 8, i) == target) {
                 return i;
             }
@@ -265,7 +265,7 @@ void func_01B01278(int a)
 {
     V6DebugState *hw = &D_2008250;
     void *end = D_01B54D10;
-    Oef2Res *h;
+    Oef2Hdr *h;
 
     if (D_007649A0 == 0) {
         (&D_00703E20)->ovl = &D_01B0CF30;

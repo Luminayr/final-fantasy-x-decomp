@@ -1,6 +1,8 @@
 #ifndef FFX_V6_RUNTIME_H
 #define FFX_V6_RUNTIME_H
 
+#include "ffx/oef2.h"
+
 #include "particle_runtime.h"
 
 /* A controller looks up its particle slot by a 24-bit key and selects
@@ -36,11 +38,6 @@ typedef struct OvlR6Obj {
     int wB0;
 } OvlR6Obj;
 
-typedef struct Oef2Res {
-    u8 pad00[0x50];
-    u16 h50;
-} Oef2Res;
-
 typedef struct V6MirrorState {
     u8 pad0[0x10];
     s8 mirror;
@@ -49,14 +46,14 @@ typedef struct V6MirrorState {
 
 typedef struct V6HandlePool {
     int cur;
-    Oef2Res *ovl;
+    Oef2Hdr *ovl;
 } V6HandlePool;
 
 typedef struct V6DebugState {
     u8 pad00[0x40];
     u16 h40;
     u8 pad42[0x66];
-    Oef2Res *wA8;
+    Oef2Hdr *wA8;
 } V6DebugState;
 
 extern int D_003F3944;
@@ -79,8 +76,7 @@ void func_00294CD8(int a, int b);
 void opu_test_data_read(int a);
 void func_002AC750(unsigned short a);
 void func_002B22F8(int a, int b);
-void op_oef2_set2(Oef2Res *a);
-void *op_oef2_a_get(Oef2Res *a, int b, int c);
+void op_oef2_set2(Oef2Hdr *a);
 void func_002EA328(int a) __attribute__((noreturn));
 void *func_002EF0D0(void *dst, int val, int size);
 void func_206C3B8(int a);

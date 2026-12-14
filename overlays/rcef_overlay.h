@@ -2,6 +2,7 @@
 #define FFX_RCEF_OVERLAY_H
 
 #include "common.h"
+#include "ffx/oef2.h"
 #include "ffx/w3.h"
 
 /* Resident rcef effect-runtime context at 0x00313CB0 (0x240 bytes, see func_0019FC00). */
@@ -103,8 +104,6 @@ void MsDamageSetMotion(int chr_id, int a1, int a2);
 void func_001A0000(RcefObj *o, void *res, int idx);
 void func_001A2F00(int chr_id, int idx, void *out);
 void func_001A0040(RcefObj *o, void *res, int idx);
-struct Oef2Hdr;
-void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
 
 Chr *rcefGetChrHandle(int chr_id);   /* 0x001A2AB0 */
 void func_00110C30(Chr *chr, s32 i, float v);

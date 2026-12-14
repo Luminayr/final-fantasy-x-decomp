@@ -1,6 +1,8 @@
 #ifndef FFX_P4_OVERLAY_H
 #define FFX_P4_OVERLAY_H
 
+#include "ffx/oef2.h"
+
 /* Package p4: oef polygon-shard effect library shared by ~130 group 0x11 containers
  * (TU families F6, F10, F12 in docs/overlay-families.tsv). */
 
@@ -156,7 +158,6 @@ int func_002B3D10(int range);
 float op_deg_get(float *v, float x0, float z0, float x1, float z1);
 void *func_002B3888(int size);
 void func_002B39C0(int size);
-void *op_oef2_a_get(void *res, int type, int idx);
 void func_002F8660(int a);
 int func_002DA610(int a, int b);
 void func_002DBA28(void *chan, int addr);
