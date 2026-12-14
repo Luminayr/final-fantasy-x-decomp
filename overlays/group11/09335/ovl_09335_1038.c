@@ -1,31 +1,14 @@
-#include "common.h"
+#include "v6_runtime.h"
 
-typedef struct HeapMgrV {
-    u8 pad00[0x20];
-    int w20;
-} HeapMgrV;
-
-typedef struct OvlR6Obj {
-    u8 pad00[0xA0];
-    int wA0;
-    int wA4;
-} OvlR6Obj;
-
-extern s8 D_007649A0;
 extern char *D_01B00650[];
-extern HeapMgrV D_01B0A8D0;
-
-struct HeapMgr;
-struct HeapCfg;
-extern void pppInitEnv(struct HeapMgr *m, struct HeapCfg *cfg, void *buf, int size);
-extern void func_00293D48(int a, int b);
+extern HeapMgr D_01B0A8D0;
 
 void func_01B01038(OvlR6Obj *o)
 {
-    HeapMgrV *m = &D_01B0A8D0;
+    HeapMgr *m = &D_01B0A8D0;
 
-    if (m->w20 == 0) {
-        pppInitEnv((struct HeapMgr *)m, 0, (void *)o->wA0, o->wA4);
+    if (m->res == 0) {
+        pppInitEnv(m, 0, o->heapBuffer, o->heapSize);
         if (D_007649A0 != 0) {
             func_00293D48((int)m, 0x8003);
         }

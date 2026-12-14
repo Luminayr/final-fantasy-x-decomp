@@ -1,143 +1,19 @@
 #include "particle_slot.h"
-#include "common.h"
-
-typedef struct HBlk {
-    struct HBlk *next;
-    struct HBlk *prev;
-    int used;
-    int pad;
-} HBlk;
-
-typedef struct HHead {
-    HBlk *cur;
-    HBlk *first;
-    HBlk *last;
-    int used;
-} HHead;
-
-typedef struct HeapCfg {
-    u8 pad0[0x10];
-    void **p10;
-    int w14;
-    void *tbl;
-    char *p1C;
-} HeapCfg;
-
-typedef struct HeapMgrV {
-    HHead main;
-    HHead sub;
-    int w20;
-    void *tbl;
-    char *p28;
-} HeapMgrV;
-
-typedef struct Slot80 {
-    u8 pad00[0x1E];
-    u16 h1E;
-    u8 pad20[0x60];
-} Slot80;
-
-typedef struct V6HeapOwner {
-    u8 pad00[0x1A];
-    u16 h1A;
-    u8 pad1C[2];
-    u8 b1E;
-    u8 pad1F[0x9C];
-    u8 bBB;
-    Slot80 *slot;
-    u8 padC0[0x10];
-    union {
-        HeapCfg *cfg;
-    } u;
-    u8 bD4;
-} V6HeapOwner;
-
-typedef struct OvlR6Obj {
-    u8 pad00[0x0C];
-    void *p0C;
-    u8 pad10[0x40];
-    void *vt50;
-    int w54;
-    int w58;
-    u8 pad5C[0x44];
-    int wA0;
-    int wA4;
-    u8 *pA8;
-    int wAC;
-    int wB0;
-} OvlR6Obj;
-
-typedef struct Oef2Res {
-    u8 pad00[0x50];
-    u16 h50;
-} Oef2Res;
-
-typedef struct W10Dual {
-    u8 pad0[0x10];
-    s8 mirror;
-    s8 b11;
-} W10Dual;
-
-typedef struct HandlePool {
-    int cur;
-    Oef2Res *ovl;
-} HandlePool;
-
-typedef struct HwRegs2008250 {
-    u8 pad00[0x40];
-    u16 h40;
-    u8 pad42[0x66];
-    Oef2Res *wA8;
-} HwRegs2008250;
-
-extern int D_003F3944;
-extern OvlR6Obj *D_0054D5E8[];
-extern u16 D_00551C98;
-extern u16 D_00551CA0;
-extern u8 D_004F3FD0[];
-extern u8 D_004F4010[];
-extern HeapMgrV *D_006A3924;
-extern HandlePool D_00703E20;
-extern W10Dual D_00764990;
-extern s8 D_007649A0;
-extern HwRegs2008250 D_2008250;
 
 extern u8 D_01B00000[];
-extern void *D_01B003F0[];
+extern T6_PrOps *D_01B003F0[];
 extern char *D_01B00520[];
 extern char D_01B0A4A0[];
 extern char D_01B0A4D0[];
-extern void *D_01B0A4E0[64];
-extern void *D_01B0A5E0[64];
+extern HeapCfg *D_01B0A4E0[64];
+extern HeapCfg *D_01B0A5E0[64];
 extern int D_01B0A6E0[64];
 extern Slot80 D_01B0A7E0[64];
-extern HeapMgrV D_01B0C7E0;
+extern HeapMgr D_01B0C7E0;
 extern Oef2Res D_01B0D720;
 extern u8 D_01B7DD30[];
 
-void func_00120108(char *fmt, ...);
-void func_001A9EE0(void *a);
-void func_001AACA0(void *a);
-void _pppAllFreePObject(Slot80 *s);
-void _pppStartPart(Slot80 *s, int a, void *b, int c);
-void _pppInitData(void *c, void *d);
-struct HeapMgr;
-struct HeapCfg;
-void pppInitEnv(struct HeapMgr *m, struct HeapCfg *cfg, void *buf, int size);
-int _pppRunPart(Slot80 *s, int b);
-int func_00293CD8(u8 *p);
-void func_00293D48(int a, int b);
-void func_00294CD8(int a, int b);
 OvlR6Obj *opu_init(int a, void *b, Oef2Res *c, void *d, int e, int f, int g);
-void opu_test_data_read(int a);
-void func_002AC750(unsigned short a);
-void func_002B22F8(int a, int b);
-void op_oef2_set2(Oef2Res *a);
-void *op_oef2_a_get(Oef2Res *a, int b, int c);
-void func_002EA328(int a) __attribute__((noreturn));
-void *func_002EF0D0(void *dst, int val, int size);
-void func_206C3B8(int a);
-void func_206C3F8(int a, int b, int c);
 
 void func_01B00D50(int a);
 
@@ -148,7 +24,7 @@ void func_01B006F8(OvlR6Obj *o)
 
     func_002B22F8(0x3400, 0x800);
     if (D_007649A0 != 0) {
-        HwRegs2008250 *hw = &D_2008250;
+        V6DebugState *hw = &D_2008250;
 
         if (hw->h40 & 0x10) {
             s16 saved = hw->h40;
@@ -162,20 +38,20 @@ void func_01B006F8(OvlR6Obj *o)
     s = D_01B0A7E0;
     for (i = 0; i < 64; i++) {
         func_002EF0D0(s, 0, sizeof(Slot80));
-        s->h1E = i;
+        s->slotIndex = i;
         s++;
         D_01B0A6E0[i] = 0;
     }
     for (i = 63; i >= 0; i--) {
         D_01B0A4E0[i] = 0;
     }
-    func_002EF0D0(&D_01B0C7E0, 0, sizeof(HeapMgrV));
+    func_002EF0D0(&D_01B0C7E0, 0, sizeof(HeapMgr));
     o->p0C = (char *)o + 0x21200;
 }
 
 void func_01B00820(void)
 {
-    W10Dual *d = &D_00764990;
+    V6MirrorState *d = &D_00764990;
 
     D_0054D5E8[1] = 0;
     d->b11 = 0;
@@ -229,7 +105,7 @@ void func_01B00928(void)
     }
     if (D_007649A0 != 0) {
         D_00551CA0 = *(volatile u32 *)0x10000000 - t0;
-        if (o->wA0 != 0) {
+        if (o->heapBuffer != 0) {
             func_206C3F8(o->w54 - o->w58, o->wB0, 1);
             func_206C3F8(func_00293CD8(o->pA8), o->wAC, 2);
         }
@@ -263,11 +139,9 @@ void func_01B00A98(V6HeapOwner *o)
     int key;
 
     c = o->u.cfg;
-    D_01B0C7E0.w20 = c->w14;
-    D_01B0C7E0.tbl = c->tbl;
-    D_01B0C7E0.p28 = c->p1C;
+    V6BindResources(&D_01B0C7E0, c);
     D_006A3924 = &D_01B0C7E0;
-    key = (o->b1E << 16) + o->h1A;
+    key = (o->keyHigh << 16) + o->keyLow;
     for (i = 0; i < 64; i++) {
         if (D_01B0A6E0[i] == key) {
             goto found;
@@ -287,24 +161,22 @@ alloc:
     D_006A3924 = &D_01B0C7E0;
     D_01B0A6E0[i] = key;
     o->slot = &D_01B0A7E0[i];
-    _pppStartPart(&D_01B0A7E0[i], 0x1000, o->u.cfg->p10[o->bD4], 1);
+    _pppStartPart(&D_01B0A7E0[i], 0x1000, o->u.cfg->parts[o->partIndex], 1);
 }
 
 int func_01B00C30(V6HeapOwner *o)
 {
     Slot80 *s = o->slot;
     HeapCfg *c = o->u.cfg;
-    HeapMgrV *m = &D_01B0C7E0;
+    HeapMgr *m = &D_01B0C7E0;
     int r;
 
     D_006A3924 = m;
-    m->w20 = c->w14;
-    m->tbl = c->tbl;
-    m->p28 = c->p1C;
+    V6BindResources(m, c);
     r = _pppRunPart(s, 0x30);
     if (r != 0) {
         D_006A3924 = m;
-        D_01B0A6E0[s->h1E] = 0;
+        D_01B0A6E0[s->slotIndex] = 0;
         _pppAllFreePObject(s);
     }
     return r;
@@ -351,16 +223,16 @@ int func_01B00E10(V6HeapOwner *o)
 {
     Slot80 *s;
 
-    if (o->bBB == 3) {
+    if (o->state == 3) {
         s = o->slot;
         if (s != 0) {
-            HeapMgrV *m = &D_01B0C7E0;
+            HeapMgr *m = &D_01B0C7E0;
 
             D_006A3924 = m;
             _pppAllFreePObject(s);
-            D_01B0A6E0[s->h1E] = 0;
+            D_01B0A6E0[s->slotIndex] = 0;
             o->slot = 0;
-            o->bBB = 0;
+            o->state = 0;
         }
     }
 }
@@ -385,10 +257,10 @@ void func_01B00E88(Oef2Res *res)
 
 void func_01B00F30(OvlR6Obj *o)
 {
-    HeapMgrV *m = &D_01B0C7E0;
+    HeapMgr *m = &D_01B0C7E0;
 
-    if (m->w20 == 0) {
-        pppInitEnv((struct HeapMgr *)m, 0, (void *)o->wA0, o->wA4);
+    if (m->res == 0) {
+        pppInitEnv(m, 0, o->heapBuffer, o->heapSize);
         if (D_007649A0 != 0) {
             func_00293D48((int)m, 0x8003);
         }
@@ -461,7 +333,7 @@ int func_01B010B8(void *target)
 
 void func_01B01138(int a)
 {
-    HwRegs2008250 *hw = &D_2008250;
+    V6DebugState *hw = &D_2008250;
     void *end = D_01B7DD30;
     Oef2Res *h;
 
