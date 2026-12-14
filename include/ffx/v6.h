@@ -140,12 +140,6 @@ void op_et_battle_init(int h);
 
 extern T6_PrOps D_0036F210[];
 
-/* DEBT(NAME): argument block of func_00262E58 (halfword at 8) */
-typedef struct V6Arg8 {
-    u8 pad0[8];
-    u16 h8;
-} V6Arg8;
-
 /* DEBT(NAME): words saved/restored around func_00294CD8 by func_002B19C8 */
 extern u8 *D_003F3940;
 extern u8 *D_003F3944;

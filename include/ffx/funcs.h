@@ -3226,7 +3226,7 @@ void eiAbmParaGet(int a);
 float func_00259698(int a);
 void func_0025A8D0(void);
 void func_0025AFA0(int a);
-ChrWork *func_0025B010(int slot, void (*fn)(void));
+ChrWork *func_0025B010(int slot, AbmMenuReqFn fn);
 void func_0025C2B0(void);
 void func_00260A70(void *a);
 void func_00261288(void);
@@ -3236,8 +3236,8 @@ void func_00261C40(); /* DEBT(TYPE): asm reads (int a, int b); C callers c_25781
 void abmap_cheng_panel(); /* DEBT(TYPE): asm reads (int a, int b); C callers c_257810.c:15 pass 0 */
 struct ChrWork;
 void func_00262C90(struct ChrWork *w);
-void func_00262ED8(int a, int b, int c, int d);
-void func_002636B8(int a, int b, int c);
+void func_00262ED8(ChrWork *chr, ChrSub *sub, int sel, int ok);
+void func_002636B8(ChrWork *chr, ChrSub *sub, int sel, int ok);
 void func_00263B30(ChrWork *w);
 void func_00263BD8(ChrWork *w);
 void func_00263DE8(void);

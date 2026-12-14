@@ -3603,8 +3603,14 @@ typedef struct ChrSub {
     int id;
     u8 off;
     u8 pad5[3];
-    u32 arg;
+    union {
+        u32 word;
+        u16 itemId;
+    } arg;
 } ChrSub;
+
+struct ChrWork;
+typedef void (*AbmMenuReqFn)(struct ChrWork *menu, ChrSub *entry, int index, int confirmed);
 
 typedef struct ChrWork {
     union {
@@ -3612,7 +3618,7 @@ typedef struct ChrWork {
         struct {                /* slot 12 doubles as a request block */
             s16 id;
             s16 pad;
-            void (*fn)(void);
+            AbmMenuReqFn fn;
         } req;
     } a;
     u16 rect1[4];

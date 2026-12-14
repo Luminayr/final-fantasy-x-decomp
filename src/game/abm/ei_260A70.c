@@ -926,18 +926,18 @@ void func_00262E10(int slot)
     chr->f16 = chr->f12;
 }
 
-void func_00262E58(int a, V6Arg8 *b, int c, int d)
+void func_00262E58(ChrWork *chr, ChrSub *sub, int sel, int ok)
 {
-    if (d != 0) {
+    if (ok != 0) {
         func_0025AFA0(8);
         func_00262C40(8, 10, 0x174, 0xC, 1);
-        func_00262930(lpamng->currentPlayer, lpamng->points[lpamng->currentPlayer].h44, b->h8);
+        func_00262930(lpamng->currentPlayer, lpamng->points[lpamng->currentPlayer].h44, sub->arg.itemId);
     } else {
         func_00264210();
     }
 }
 
-void func_00262ED8(int a, int b, int sel, int ok) /* DEBT(NAME): argument meaning guessed (menu callback) */
+void func_00262ED8(ChrWork *chr, ChrSub *sub, int sel, int ok)
 {
     if (ok != 0) {
         if (sel == 0) {
@@ -1129,7 +1129,7 @@ void func_00263580(void)
 
 int func_001BE7D8(int ch, int b);
 
-void func_002636B8(int a0, int a1, int sel)
+void func_002636B8(ChrWork *chr, ChrSub *sub, int sel, int ok)
 {
     func_002628F0();
     if (sel == 0) {
@@ -1227,7 +1227,7 @@ void func_002639B8(void)
     if (lpamng->f11622 & 0x20) {
         ChrSub *sub = func_0025AFE0(8);
         ChrWork *chr = &D_006A391C[8];
-        u32 arg = sub->arg;
+        u32 arg = sub->arg.word;
 
         func_0025AFC0(8);
         func_00262E10(8);
@@ -1318,10 +1318,10 @@ void func_00263CE8(int id, float f)
     }
 }
 
-void func_00263D68(ChrWork *chr, ChrSub *sub, int cancel, int ok) /* DEBT(NAME): argument meaning guessed */
+void func_00263D68(ChrWork *chr, ChrSub *sub, int sel, int ok)
 {
     func_0025AFC0(10);
-    if (ok == 0 || cancel != 0) {
+    if (ok == 0 || sel != 0) {
         SndSepPlaySimple(0x80000004);
         func_00263C58(6);
         return;
@@ -1476,13 +1476,13 @@ void ATTR_REG_PREC_S3 func_00264248(void) {
     int i;
 
     for (i = 0; i < w->f1E; i++, sub++) {
-        if (func_00257FB0(lpamng->currentPlayer, cur, *(u16 *)&sub->arg) != 0) {
+        if (func_00257FB0(lpamng->currentPlayer, cur, sub->arg.itemId) != 0) {
             sub->off = 0;
         } else {
             sub->off = 1;
         }
     }
-    func_0025B010(8, (void (*)(void))func_00262E58);
+    func_0025B010(8, func_00262E58);
 }
 
 #ifndef ATTR_REG_PREC_S3
@@ -1560,7 +1560,7 @@ void func_002644C0(int slot)
     int i;
 
     for (i = 0; i < w->f1E; i++, e++) {
-        if ((p->h3E[e->arg >> 4] >> (e->arg & 0xF)) & 1) {
+        if ((p->h3E[e->arg.word >> 4] >> (e->arg.word & 0xF)) & 1) {
             e->off = 0;
         } else {
             e->off = 1;
@@ -1645,7 +1645,7 @@ void ATTR_REG_PREC_S3 func_00264780(s32 arg0, ChrSub *arg1, s32 arg2, s32 arg3, 
     temp_19 = arg4 - 4;
     temp_17 = MsGetSavePlayerPtr((s32) lpamng->currentPlayer);
     func_00257108(arg1->id, arg3, temp_19);
-    temp_3 = arg1->arg;
+    temp_3 = arg1->arg.word;
     switch (temp_3) {
     case 0:
         var_18 = temp_17->v24;

@@ -79,7 +79,7 @@ ChrSub *func_0025AFE0(int slot)
     return &chr->sub[chr->f18];
 }
 
-ChrWork *func_0025B010(int slot, void (*fn)(void))
+ChrWork *func_0025B010(int slot, AbmMenuReqFn fn)
 {
     ChrWork *chr = &D_006A391C[slot];
 
@@ -107,7 +107,7 @@ T6_MenuEnt *func_0025B050(int slot, int id, int arg)
             w->f28 = 0;
         }
         e->id = id;
-        e->arg = arg;
+        e->arg.word = arg;
         e->off = 0;
         return e;
     }
@@ -127,7 +127,6 @@ void func_0025B108(void)
 }
 
 #define PLAY_SE(h) ((int (*)(int))SndSepPlaySimple)(h)
-typedef void (*AbmMenuReqFn)(ChrWork *w, ChrSub *sub, int idx, int ok);
 
 void func_0025B160(void)
 {
@@ -211,7 +210,7 @@ void func_0025B160(void)
             }
             w->f23 = 0;
             D_006A391C[12].a.req.id = -1;
-            ((AbmMenuReqFn)D_006A391C[12].a.req.fn)(w, sub, w->f18, 1);
+            D_006A391C[12].a.req.fn(w, sub, w->f18, 1);
         } else {
             PLAY_SE(0x80000003);
         }
@@ -224,7 +223,7 @@ void func_0025B160(void)
                 PLAY_SE(0x80000004);
                 w->f23 = 0;
                 D_006A391C[12].a.req.id = -1;
-                ((AbmMenuReqFn)D_006A391C[12].a.req.fn)(w, &w->sub[w->f18], w->f18, 0);
+                D_006A391C[12].a.req.fn(w, &w->sub[w->f18], w->f18, 0);
             }
         } else {
             PLAY_SE(0x80000003);

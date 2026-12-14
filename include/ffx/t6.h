@@ -90,7 +90,7 @@ typedef int (*EntFilterFn)(WorkEnt *);
 void func_002632D8(EntFilterFn cb);
 void func_00263580(void);
 void func_00263CE8(int id, float f);
-void func_00263D68(ChrWork *chr, ChrSub *sub, int cancel, int ok);
+void func_00263D68(ChrWork *chr, ChrSub *sub, int sel, int ok);
 
 /* ---- opu_et_etc (script opcode: conditional jumps) ---- */
 extern u8 D_00703FFE;
