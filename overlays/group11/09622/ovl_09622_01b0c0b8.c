@@ -1,52 +1,35 @@
-#include "common.h"
+#include "paired_effect.h"
+#include "p6_messages.h"
+#include "p6_fade_model.h"
 
 typedef struct {
     void *task;
-    u8 *work;
+    struct WorkC0B8 *work;
 } TaskArgC0B8;
 
 typedef struct {
     s32 v[3];
 } Arr3;
 
-typedef struct {
+typedef struct WorkC0B8 {
     u8 pad00[0x18];
     u32 state;          /* 0x0018 */
     u8 pad1C[4];
     s32 timer;          /* 0x0020 */
     u8 pad24[0x0C];
-    u8 obj30[0x54];     /* 0x0030 */
-    void *chr84;        /* 0x0084 */
-    u8 pad88[0x48];
-    u8 objD0[0xA0];     /* 0x00D0 */
-    u8 obj170[0xA0];    /* 0x0170 */
-    u8 obj210[0x20];    /* 0x0210 */
-    float pos230[4];    /* 0x0230 */
-    u8 obj240[0x20];    /* 0x0240 */
-    float pos260[4];    /* 0x0260 */
-    u8 obj270[0x20];    /* 0x0270 */
-    float pos290[4];    /* 0x0290 */
-    u8 obj2A0[0x20];    /* 0x02A0 */
-    u8 obj2C0[0x10];    /* 0x02C0 */
-    u8 obj2D0[0x20];    /* 0x02D0 */
-    u8 obj2F0[0x10];    /* 0x02F0 */
-    u8 obj300[0x150];   /* 0x0300 */
-    u8 obj450[0x20];    /* 0x0450 */
-    float col470[8];    /* 0x0470 */
-    u8 pad490[0x20];
-    u8 obj4B0[0x18];    /* 0x04B0 */
-    u32 flag4C8;        /* 0x04C8 */
-    u8 pad4CC[0x554];
-    u8 objA20[0x18];    /* 0x0A20 */
-    u32 flagA38;        /* 0x0A38 */
-    u8 padA3C[0x554];
-    u8 objF90[0x18];    /* 0x0F90 */
-    u32 flagFA8;        /* 0x0FA8 */
-    u8 padFAC[0x4574];
-    u8 obj5520[0x18];   /* 0x5520 */
-    u32 flag5538;       /* 0x5538 */
-    u8 pad553C[0x4574];
-    u8 obj9AB0[0x100];  /* 0x9AB0 */
+    P6PairActor lead, actors[2];
+    P6Node30 origins[2], position, scale;
+    P6RotNode30 rotation;
+    P6Obj150 transform;
+    struct {
+        u8 pad00[0x20];
+        float rgba[4], secondary[4];
+        u8 pad40[0x20];
+    } color;
+    P6Pair9622 sequences[2];
+    PairedEffect effects[2];
+    P6FadeModel fade;
+    u8 pad9BA0[0x10];
     u16 ids[32];        /* 0x9BB0 */
     u16 id_count;       /* 0x9BF0 */
     u16 pad9BF2;
@@ -70,7 +53,7 @@ extern void func_01B12898(void *);
 extern void func_01B0EF20(void *);
 extern void func_01B0E698(void *);
 extern void func_01B13550(void *);
-extern void func_01B0B1F0(void *, void *, s32, void *);
+extern void func_01B0B1F0(P6Pair9622 *, P6PairActor *, s32, P6Node30 *);
 extern void func_01B15CB8(void *);
 extern void func_01B15C80(void *);
 extern u8 *func_001E4F58(s32, s32 *);
@@ -79,8 +62,7 @@ extern void func_01B0CB60(void *);
 extern void func_01B0CDB8(void *);
 extern s32 func_001D3A70(void *);
 extern int func_001CE050(int id, int b);
-extern void func_01B0B880(void *, void *, void *, s32, void *);
-extern void func_01B0BF88(void *, void *, void *, void *, s32);
+extern void func_01B0BF88(P6FadeModel *, P6PairActor *, P6Obj150 *, void *, s32);
 extern s32 func_001CE1A8(void *);
 extern void func_001CE2F0(void *, s32);
 extern void func_001B5810(s32, s32);
@@ -111,9 +93,10 @@ static inline void call_01B17580(void *p)
 
 void func_01B0C0B8(TaskArgC0B8 *arg)
 {
+    /* DEBT(PADDING): Reserve the quadword before the color message. */
     u8 pad00[16];
     s32 k;
-    WorkC0B8 *w = (WorkC0B8 *)arg->work;
+    WorkC0B8 *w = arg->work;
 
 loop:
     switch (w->state) {
@@ -121,101 +104,100 @@ loop:
     {
         Arr3 a1 = D_01B18A20;
         Arr3 a2 = D_01B18A30;
-        void *ptrs[3] = { w->obj30, w->objD0, w->obj170 };
-        void *m40[4];
-        void *m50[6];
+        void *ptrs[3] = { &w->lead, &w->actors[0], &w->actors[1] };
+        P6Messages6 args;
         s32 cnt70;
         s32 i, j;
         u8 *p;
-        void **mp = m40;
+        void **mp = args;
 
         for (i = 0; i < 3; i++) {
             for (j = 0; j < 3; j++) {
                 if (func_001B4E18(a1.v[j]) == a2.v[i]) {
-                    void **mp0 = m40;
-                    m40[0] = ptrs[i];
+                    void **mp0 = args;
+                    args[0] = ptrs[i];
                     *(volatile void **)&mp0[1] = D_01B00978;
-                    m40[2] = (void *)a1.v[j];
-                    *(u8 *)&m40[3] = 0;
+                    args[2] = (void *)a1.v[j];
+                    *(u8 *)&args[3] = 0;
                     func_01B0EF90(mp0);
                     break;
                 }
             }
         }
 
-        m40[0] = w->obj270;
+        args[0] = &w->position;
         *(volatile void **)&mp[1] = D_01B00978;
         func_01B11D30(mp);
 
-        m40[0] = w->obj30;
-        m40[1] = w->pos290;
+        args[0] = &w->lead;
+        args[1] = &w->position.v;
         func_01B0EBD8(mp);
-        w->pos290[3] = 1.0f;
+        w->position.v.w = 1.0f;
 
-        m40[0] = w->obj2D0;
+        args[0] = &w->rotation;
         *(volatile void **)&mp[1] = D_01B00978;
         func_01B12898(mp);
 
-        m40[0] = w->obj30;
-        m40[1] = w->obj2F0;
+        args[0] = &w->lead;
+        args[1] = &w->rotation.v;
         func_01B0EF20(mp);
 
-        m40[0] = w->obj2A0;
+        args[0] = &w->scale;
         *(volatile void **)&mp[1] = D_01B00978;
         func_01B11D30(mp);
 
-        m40[0] = w->obj30;
-        m40[1] = w->obj2C0;
+        args[0] = &w->lead;
+        args[1] = &w->scale.v;
         func_01B0E698(mp);
 
         {
-            void **p5 = m50;
-            *(volatile void **)&m50[0] = w->obj300;
+            void **p5 = &args[P6_SECOND];
+            *(volatile void **)&args[P6_SECOND] = &w->transform;
             *(volatile void **)&p5[2] = D_01B00750;
             *(volatile void **)&p5[1] = D_01B00978;
-            m50[3] = w->obj270;
-            m50[4] = w->obj2D0;
-            m50[5] = w->obj2A0;
+            args[P6_SECOND + 3] = &w->position;
+            args[P6_SECOND + 4] = &w->rotation;
+            args[P6_SECOND + 5] = &w->scale;
             func_01B13550(p5);
         }
 
-        m40[0] = w->obj210;
+        args[0] = &w->origins[0];
         *(volatile void **)&mp[1] = D_01B00978;
         func_01B11D30(mp);
 
-        m40[0] = w->objD0;
-        m40[1] = w->pos230;
+        args[0] = &w->actors[0];
+        args[1] = &w->origins[0].v;
         func_01B0EBD8(mp);
-        w->pos230[0] -= -12.0f;
-        w->pos230[1] -= 5.0f;
-        w->pos230[2] -= 0.0f;
-        w->pos230[3] = 1.0f;
+        w->origins[0].v.x -= -12.0f;
+        w->origins[0].v.y -= 5.0f;
+        w->origins[0].v.z -= 0.0f;
+        w->origins[0].v.w = 1.0f;
 
-        m40[0] = w->obj240;
+        args[0] = &w->origins[1];
         *(volatile void **)&mp[1] = D_01B00978;
         func_01B11D30(mp);
 
-        m40[0] = w->obj170;
-        m40[1] = w->pos260;
+        args[0] = &w->actors[1];
+        args[1] = &w->origins[1].v;
         func_01B0EBD8(mp);
-        w->pos260[0] -= 12.0f;
-        w->pos260[1] -= 5.0f;
-        w->pos260[2] -= 0.0f;
-        w->pos260[3] = 1.0f;
+        w->origins[1].v.x -= 12.0f;
+        w->origins[1].v.y -= 5.0f;
+        w->origins[1].v.z -= 0.0f;
+        w->origins[1].v.w = 1.0f;
 
-        func_01B0B1F0(w->obj4B0, w->objD0, 0, w->obj210);
-        func_01B0B1F0(w->objA20, w->obj170, 1, w->obj240);
+        func_01B0B1F0(&w->sequences[0], &w->actors[0], 0, &w->origins[0]);
+        func_01B0B1F0(&w->sequences[1], &w->actors[1], 1, &w->origins[1]);
 
-        m40[0] = w->obj9BF4;
+        args[0] = w->obj9BF4;
         *(volatile void **)&mp[1] = D_01B00978;
-        m40[2] = w->obj300;
+        args[2] = &w->transform;
         *(volatile void **)&mp[3] = D_01B006C0;
-        m50[0] = D_01B004D8;
-        m50[1] = 0;
+        args[P6_SECOND] = D_01B004D8;
+        args[P6_SECOND + 1] = 0;
         func_01B15CB8(mp);
 
-        m40[0] = w->obj9BF4;
-        m40[1] = 0;
+        args[0] = w->obj9BF4;
+        args[1] = 0;
         func_01B15C80(mp);
 
         w->id_count = 0;
@@ -237,13 +219,13 @@ loop:
         if (w->timer <= 0) {
             void *m10[3];
             void **mp = m10;
-            m10[0] = w->obj450;
+            m10[0] = &w->color;
             *(volatile void **)&mp[1] = D_01B00998;
             func_01B0CB60(mp);
-            w->col470[0] = w->col470[1] = w->col470[2] = 255.0f;
-            w->col470[3] = 64.0f;
-            w->col470[7] = w->col470[4] = w->col470[5] = w->col470[6] = 0.0f;
-            m10[0] = w->obj450;
+            w->color.rgba[0] = w->color.rgba[1] = w->color.rgba[2] = 255.0f;
+            w->color.rgba[3] = 64.0f;
+            w->color.secondary[3] = w->color.secondary[0] = w->color.secondary[1] = w->color.secondary[2] = 0.0f;
+            m10[0] = &w->color;
             *(volatile float *)&mp[1] = 0.05f;
             *(volatile void **)&mp[2] = (void *)1;
             func_01B0CDB8(mp);
@@ -257,27 +239,27 @@ loop:
         break;
     case 11:
         if (w->timer <= 0) {
-            if (func_001D3A70(w->chr84) == 16) {
-                func_001CE050((int)w->chr84, 176);
+            if (func_001D3A70(w->lead.animation) == 16) {
+                func_001CE050((int)w->lead.animation, 176);
             } else {
-                func_001CE050((int)w->chr84, 184);
+                func_001CE050((int)w->lead.animation, 184);
             }
-            func_01B0B880(w->objF90, w->obj30, w->objD0, 0, w->obj210);
-            func_01B0B880(w->obj5520, w->obj30, w->obj170, 1, w->obj240);
+            func_01B0B880(&w->effects[0], &w->lead, &w->actors[0], 0, &w->origins[0]);
+            func_01B0B880(&w->effects[1], &w->lead, &w->actors[1], 1, &w->origins[1]);
             w->timer = 40;
             w->state++;
         }
         break;
     case 12:
         if (w->timer <= 0) {
-            func_01B0BF88(w->obj9AB0, w->obj30, w->obj300, D_01B18A70, 0x60000);
+            func_01B0BF88(&w->fade, &w->lead, &w->transform, D_01B18A70, 0x60000);
             w->state++;
         }
         break;
     case 13:
-        if (func_001CE1A8(w->chr84) != 0) {
+        if (func_001CE1A8(w->lead.animation) != 0) {
             s32 i;
-            func_001CE2F0(w->chr84, 0);
+            func_001CE2F0(w->lead.animation, 0);
             for (i = 0; i < w->id_count; i++) {
                 func_001B5810(w->ids[i], 1);
                 func_001B5D38(w->ids[i], 15, 1.0f);
@@ -289,15 +271,15 @@ loop:
     case 10000:
     {
         u32 ok = 20000;
-        ok &= w->flag4C8 & 20000;
-        ok &= w->flagA38 & 20000;
-        ok &= w->flagFA8 & 20000;
-        ok &= w->flag5538 & 20000;
+        ok &= w->sequences[0].common.state & 20000;
+        ok &= w->sequences[1].common.state & 20000;
+        ok &= w->effects[0].state & 20000;
+        ok &= w->effects[1].state & 20000;
         if (ok != 0) {
-            call_01B0F138(w->objD0);
-            call_01B0F030(w->objD0);
-            call_01B0F138(w->obj170);
-            call_01B0F030(w->obj170);
+            call_01B0F138(&w->actors[0]);
+            call_01B0F030(&w->actors[0]);
+            call_01B0F138(&w->actors[1]);
+            call_01B0F030(&w->actors[1]);
             call_01B17580(arg->task);
         }
         break;

@@ -1,17 +1,7 @@
-#include "common.h"
+#include "p6_pair.h"
 #include "p6_messages.h"
 
-typedef struct {
-    void *task;
-    u8 *work;
-} TaskArgAE48;
-
-typedef struct {
-    s32 a;
-    s32 b;
-} Pair4E0;
-
-extern Pair4E0 D_01B004E0[];
+extern P6PairModes D_01B004E0[];
 extern u8 D_01B00720[];
 extern u8 D_01B00750[];
 extern u8 D_01B00978[];
@@ -28,40 +18,40 @@ extern void func_01B13550(void *);
 extern void func_01B16528(void *);
 extern void func_01B17580(void *);
 
-void func_01B0AE48(TaskArgAE48 *s0) {
+void func_01B0AE48(P6PairTask9622 *s0) {
     P6Messages6 args;
     void *m30[1];
-    u8 *s4 = s0->work;
+    P6Pair9622 *s4 = s0->work;
 
 loop:
-    switch (*(u32 *)(s4 + 0x18)) {
+    switch (s4->common.state) {
     case 0: {
-        u8 *chr = *(u8 **)(s4 + 0x24);
-        func_001CE050((int)(*(void **)(chr + 0x54)), 178);
-        *(s32 *)(s4 + 0x18) += 1;
+        P6PairActor *chr = s4->common.actor;
+        func_001CE050((int)(chr->animation), 178);
+        s4->common.state += 1;
         break;
     }
     case 1: {
-        u8 *chr = *(u8 **)(s4 + 0x24);
-        if (func_001CE1A8(*(void **)(chr + 0x54)) != 0) {
-            u8 *s2 = s4 + 0x30;
-            u8 *s1 = s4 + 0x60;
-            u8 *s3 = s4 + 0xD0;
-            chr = *(u8 **)(s4 + 0x24);
-            func_001CE050((int)(*(void **)(chr + 0x54)), 179);
+        P6PairActor *chr = s4->common.actor;
+        if (func_001CE1A8(chr->animation) != 0) {
+            P6Node30 *s2 = &s4->common.origin;
+            P6Node30 *s1 = &s4->common.scale;
+            P6Obj150 *s3 = &s4->first;
+            chr = s4->common.actor;
+            func_001CE050((int)(chr->animation), 179);
 
             args[0] = s2;
             args[1] = D_01B00978;
             func_01B11D30(args);
 
-            args[0] = *(void **)(s4 + 0x24);
-            args[1] = s4 + 0x50;
+            args[0] = s4->common.actor;
+            args[1] = &s4->common.origin.v;
             func_01B0EBD8(args);
 
-            *(float *)(s4 + 0x50) -= ((float)*(s32 *)(s4 + 0x20) * 2.0f + -1.0f) * 12.0f;
-            *(float *)(s4 + 0x54) += 25.0f;
-            *(float *)(s4 + 0x58) -= 4.0f;
-            *(float *)(s4 + 0x5C) = 1.0f;
+            s4->common.origin.v.x -= ((float)s4->common.side * 2.0f + -1.0f) * 12.0f;
+            s4->common.origin.v.y += 25.0f;
+            s4->common.origin.v.z -= 4.0f;
+            s4->common.origin.v.w = 1.0f;
 
             args[0] = s1;
             args[1] = D_01B00978;
@@ -70,10 +60,10 @@ loop:
             {
                 void **p = &args[P6_SECOND];
                 *(volatile void **)&args[P6_SECOND] = s3;
-                *(float *)(s4 + 0x80) = 1.0f;
-                *(float *)(s4 + 0x84) = 1.0f;
-                *(float *)(s4 + 0x88) = 1.0f;
-                *(float *)(s4 + 0x8C) = 0.13f;
+                s4->common.scale.v.x = 1.0f;
+                s4->common.scale.v.y = 1.0f;
+                s4->common.scale.v.z = 1.0f;
+                s4->common.scale.v.w = 0.13f;
                 *(volatile void **)&p[1] = D_01B00978;
                 *(volatile void **)&p[2] = D_01B00750;
                 args[P6_SECOND + 3] = s2;
@@ -84,43 +74,43 @@ loop:
 
             {
                 void **p = args;
-                p[0] = s4 + 0x370;
+                p[0] = s4->firstEffect;
                 p[1] = D_01B00998;
                 p[2] = s3;
                 p[3] = D_01B18A6C;
                 p[4] = D_01B18A40;
-                p[5] = (void *)D_01B004E0[*(s32 *)(s4 + 0x20)].a;
+                p[5] = (void *)D_01B004E0[s4->common.side].first;
                 func_01B16528(p);
             }
 
-            *(s32 *)(s4 + 0x1C) = 40;
-            *(s32 *)(s4 + 0x18) += 1;
+            s4->common.timer = 40;
+            s4->common.state += 1;
         }
         break;
     }
     case 2:
-        if (*(s32 *)(s4 + 0x1C) <= 0) {
-            *(s32 *)(s4 + 0x18) = 10;
+        if (s4->common.timer <= 0) {
+            s4->common.state = 10;
             goto loop;
         }
         break;
     case 10: {
-        u8 *s1 = s4 + 0xA0;
-        u8 *s2 = s4 + 0x220;
+        P6Node30 *s1 = &s4->common.secondScale;
+        P6Obj150 *s2 = &s4->second;
         args[0] = s1;
         args[1] = D_01B00978;
         func_01B11D30(args);
 
-        *(float *)(s4 + 0xC0) = 1.0f;
-        *(float *)(s4 + 0xC4) = 1.0f;
-        *(float *)(s4 + 0xC8) = 1.0f;
-        *(float *)(s4 + 0xCC) = 0.6f;
+        s4->common.secondScale.v.x = 1.0f;
+        s4->common.secondScale.v.y = 1.0f;
+        s4->common.secondScale.v.z = 1.0f;
+        s4->common.secondScale.v.w = 0.6f;
 
         {
             void **p = args;
             *(volatile void **)&p[1] = D_01B00978;
             *(volatile void **)&p[2] = D_01B00750;
-            p[3] = *(void **)(s4 + 0x90);
+            p[3] = s4->common.secondOrigin;
             p[4] = D_01B00720;
             p[5] = s1;
             p[0] = s2;
@@ -129,43 +119,43 @@ loop:
 
         {
             void **p = args;
-            p[0] = s4 + 0x470;
+            p[0] = s4->secondEffect;
             p[1] = D_01B00998;
             p[2] = s2;
             p[3] = D_01B18A6C;
             p[4] = D_01B18A40;
-            p[5] = (void *)D_01B004E0[*(s32 *)(s4 + 0x20)].b;
+            p[5] = (void *)D_01B004E0[s4->common.side].second;
             func_01B16528(p);
         }
 
-        *(s32 *)(s4 + 0x1C) = 110;
-        *(s32 *)(s4 + 0x18) += 1;
+        s4->common.timer = 110;
+        s4->common.state += 1;
         break;
     }
     case 11:
-        if (*(s32 *)(s4 + 0x1C) <= 0) {
-            *(s32 *)(s4 + 0x18) = 20;
+        if (s4->common.timer <= 0) {
+            s4->common.state = 20;
             goto loop;
         }
         break;
     case 20: {
-        u8 *chr = *(u8 **)(s4 + 0x24);
-        func_001CE050((int)(*(void **)(chr + 0x54)), 180);
-        *(s32 *)(s4 + 0x20) = 0;
-        *(s32 *)(s4 + 0x18) += 1;
+        P6PairActor *chr = s4->common.actor;
+        func_001CE050((int)(chr->animation), 180);
+        s4->common.side = 0;
+        s4->common.state += 1;
         break;
     }
     case 21: {
-        u8 *chr = *(u8 **)(s4 + 0x24);
-        if (func_001CE1A8(*(void **)(chr + 0x54)) != 0) {
-            chr = *(u8 **)(s4 + 0x24);
-            func_001CE2F0(*(void **)(chr + 0x54), 0);
+        P6PairActor *chr = s4->common.actor;
+        if (func_001CE1A8(chr->animation) != 0) {
+            chr = s4->common.actor;
+            func_001CE2F0(chr->animation, 0);
             m30[0] = s0->task;
             func_01B17580(m30);
-            *(s32 *)(s4 + 0x18) = 20000;
+            s4->common.state = 20000;
         }
         break;
     }
     }
-    *(s32 *)(s4 + 0x1C) -= 1;
+    s4->common.timer -= 1;
 }

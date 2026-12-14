@@ -1,5 +1,6 @@
 #include "p6_fade_model.h"
 #include "p6_messages.h"
+#include "p6_pair.h"
 
 extern void *D_00303550;
 extern void *D_01B004D8;
@@ -13,7 +14,7 @@ extern void *func_002B49A0(void *, s32, s32);
 extern void func_01B0D0D8(void *);
 extern void func_01B0CEE0(void *);
 
-void func_01B0BF88(P6FadeModel *s0, void *s3, void *s2, void *s4, void *s5) {
+void func_01B0BF88(P6FadeModel *s0, P6PairActor *s3, P6Obj150 *s2, void *s4, s32 size) {
     P6Messages5 args;
     P6FadeDraw *s1 = &s0->draw;
 
@@ -41,7 +42,7 @@ void func_01B0BF88(P6FadeModel *s0, void *s3, void *s2, void *s4, void *s5) {
         void **p = args;
         p[0] = s1;
         p[1] = s4;
-        p[2] = s5;
+        p[2] = (void *)size;
         p[3] = (void *)0xF0000;
         p[4] = (void *)0xBB800;
         p[5] = (void *)2;
