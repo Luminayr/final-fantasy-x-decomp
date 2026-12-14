@@ -1,11 +1,9 @@
 /* tu_105 0x15c5a8-0x160780: low; movie_str (config/tu_map.tsv) */
-#define func_0015FCE8 _hdr_func_0015FCE8
 #include "common.h"
 #include "ffx/q3.h"
 #include "ffx/w2.h"
 #include "ffx/r1.h"
 #include "ffx/v1.h"
-#undef func_0015FCE8
 
 void func_0015C5A8(int v) {
     D_0030DDF4 = v;
@@ -1838,19 +1836,17 @@ int func_0015FBA8(int a)
     return sum;
 }
 
-/* DEBT(CAST): I/O work blocks are still passed to func_0015FCE8 as integer handles. */
-void func_0015FCE8(u8 *arg, u8 *hdr);
-void func_0015FC20(ScriptIoWork *work)
+void func_0015FC20(MovieWork *work)
 {
-    D_0078E498.f10(work->handle);
-    D_0078E498.readFile(work->source, (void *)work->buffer, 0, 0);
+    D_0078E498.f10(work->group);
+    D_0078E498.readFile(work->source, work->buffer, 0, 0);
     D_0078E498.f8(0);
     func_002F8660(0);
-    func_0015FCE8((u8 *)work, (u8 *)work->buffer);
+    func_0015FCE8(work, work->buffer);
 }
 
-void func_0015FCA8(int a) {
-    func_0015FCE8((u8 *)a, *(u8 **)(a + 0xF7160)); /* DEBT(CAST): table base is a raw address */
+void func_0015FCA8(MovieWork *work) {
+    func_0015FCE8(work, work->buffer);
 }
 
 void func_0015FCB8(int a)
@@ -1866,112 +1862,112 @@ void func_0015C098(u32 tag, u32 data, int stride, int w, int h, int tbp, int psm
 void func_0015C328(u32 tag_addr, u32 data_addr, int size);
 void func_0017135C(int a);
 
-void func_0015FCE8(u8 *arg, u8 *hdr)
+void func_0015FCE8(MovieWork *arg, MovieHeader *hdr)
 {
     s32 buf_idx;
-    u8 *p = hdr + 0x20;
-    int w = *(u16 *)(hdr + 0xC);
-    int h = *(u16 *)(hdr + 0xE);
+    MovieChunk *p = (MovieChunk *)(hdr + 1);
+    int w = hdr->width;
+    int h = hdr->height;
     int size = ((w / 16) * (h / 16)) << 10;
-    u32 ipu_ctrl = *(u32 *)hdr;
+    u32 ipu_ctrl = hdr->ipuControl;
     int dither;
     int psm;
     int fmt;
-    register u32 frame __asm__("$19");
+    register u32 frame __asm__("$19"); /* DEBT(REG): keep the frame counter in s3 across decoder calls. */
 
     buf_idx = 0;
-    if (*(s32 *)(arg + 0xF7130) == 0) {
+    if (arg->output16 == 0) {
         fmt = 0;
         psm = 0x400;
         dither = 0;
     } else {
-        dither = *(s32 *)(arg + 0xF7134);
+        dither = arg->dither;
         fmt = 2;
         psm = 0x200;
     }
-    *(s32 *)(arg + 0xF7154) = w;
-    *(s32 *)(arg + 0xF7158) = h;
-    *(s32 *)(arg + 0xF714C) = 0;
-    *(s32 *)(arg + 0xF7150) = 0;
-    *(s32 *)(arg + 0xF7148) = 0;
+    arg->width = w;
+    arg->height = h;
+    arg->wF714C = 0;
+    arg->wF7150 = 0;
+    arg->wF7148 = 0;
     func_002E25F8();
     func_0015FB30();
-    func_0015C098((u32)(arg + 0xD0000), (u32)arg, psm, w, h, *(s32 *)(arg + 0xF7128), fmt, 0);
-    func_0015C098((u32)(arg + 0xE3850), (u32)arg, psm, w, h, *(s32 *)(arg + 0xF712C), fmt, 0);
+    func_0015C098((u32)arg->displayTags[0], (u32)arg, psm, w, h, arg->tbp0, fmt, 0);
+    func_0015C098((u32)arg->displayTags[1], (u32)arg, psm, w, h, arg->tbp1, fmt, 0);
     func_0015F140(D_00591EC8, D_0030DCF0, 0);
     func_0015F140(D_00591F08, D_0030DD30, 0);
     func_002F8660(0);
-    *(s32 *)(arg + 0xF713C) = 0;
+    arg->frame = 0;
     while (1) {
         u8 *data;
 
-        if (*(u32 *)(p + 8) == 0xFFFFFFFFU) {
-            p = hdr + 0x20;
-            *(s32 *)(arg + 0xF713C) = 0;
-            *(u32 *)(arg + 0xF7140) |= 0x2000;
+        if (p->frames == 0xFFFFFFFFU) {
+            p = (MovieChunk *)(hdr + 1);
+            arg->frame = 0;
+            arg->flags |= 0x2000;
         }
         func_002F8660(0);
-        data = p + 0x10;
-        func_0015C328((u32)(arg + 0xF70A0), (u32)data, *(s32 *)(p + 4));
+        data = (u8 *)(p + 1);
+        func_0015C328((u32)arg->inputTags, (u32)data, p->bytes);
         *(volatile u32 *)0x10002010 = 0x40000000;
         func_002E2528(0, 0);
         *(volatile u32 *)0x10002000 = 0;
         func_002E2528(0, 0);
-        func_0015FCB8((int)(arg + 0xF70A0));
+        func_0015FCB8((int)arg->inputTags);
         *(volatile u32 *)0x10002010 = ipu_ctrl | 0x1200000;
         frame = 0;
-        if (*(u32 *)(p + 8) != 0) {
+        if (p->frames != 0) {
             do {
-                *(volatile u32 *)0x10002000 = (*(s32 *)(arg + 0xF7130) << 27) | 0x10000000 | (dither << 26) | 0x10000;
+                *(volatile u32 *)0x10002000 = (arg->output16 << 27) | 0x10000000 | (dither << 26) | 0x10000;
                 frame++;
                 func_0015F1F8((int)arg, size);
-                if (*(u32 *)(arg + 0xF7140) & 0x400) {
+                if (arg->flags & 0x400) {
                     func_0017135C(1);
                 } else {
-                    func_0017135C(hdr[4]);
+                    func_0017135C(hdr->delay);
                 }
                 {
-                    register u32 cond2 __asm__("$2") = (frame < *(u32 *)(p + 8));
+                    register u32 cond2 __asm__("$2") = (frame < p->frames); /* DEBT(REG): test the remaining frame count in v0 before signaling the IPU. */
                     if (cond2) {
                         *(volatile u32 *)0x10002000 = 0x40000020;
                     }
                 }
                 func_002DA610(0, 0);
-                if (*(u32 *)(arg + 0xF7140) & 0x400) {
-                    register s32 b __asm__("$2");
+                if (arg->flags & 0x400) {
+                    register s32 b __asm__("$2"); /* DEBT(REG): increment the display buffer index in v0. */
                     Sg_GetDBuffDC(&buf_idx);
                     b = buf_idx;
                     buf_idx = (b + 1) & 1;
                 }
-                func_0015C068((int)(arg + 0xD0000 + buf_idx * 0x13850));
-                if (*(u32 *)(arg + 0xF7140) & 0x400) {
+                func_0015C068((int)arg->displayTags[buf_idx]);
+                if (arg->flags & 0x400) {
                     func_00119028(1);
                     func_00119038(1);
                 }
-                if (*(s8 *)(arg + 0xF715D) != 0) {
+                if (arg->stop != 0) {
                     goto exit;
                 }
                 {
-                    s32 cnt = *(s32 *)(arg + 0xF713C);
-                    register s32 b __asm__("$3") = buf_idx;
-                    *(s32 *)(arg + 0xF7144) = 1;
-                    *(s32 *)(arg + 0xF713C) = cnt + 1;
+                    s32 cnt = arg->frame;
+                    register s32 b __asm__("$3") = buf_idx; /* DEBT(REG): delay the v1 buffer toggle until the frame is published. */
+                    arg->frameReady = 1;
+                    arg->frame = cnt + 1;
                     buf_idx = b ^ 1;
                 }
                 {
-                    register u32 cond __asm__("$2") = (frame < *(u32 *)(p + 8));
+                    register u32 cond __asm__("$2") = (frame < p->frames); /* DEBT(REG): branch on the final frame comparison in v0. */
                     if (!cond) {
                         break;
                     }
                 }
             } while (1);
         }
-        p = data + *(s32 *)(p + 4);
+        p = (MovieChunk *)(data + p->bytes);
     }
     while (1) {
     exit:
         func_002DA610(0, 0);
-        *(s8 *)(arg + 0xF715D) = 0;
+        arg->stop = 0;
         return;
     }
 }

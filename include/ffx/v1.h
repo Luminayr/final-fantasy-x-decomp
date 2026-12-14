@@ -165,8 +165,16 @@ extern int D_0058FE6C;
 extern int D_0030DE54;
 int hdd_rmode_get(int i);
 void func_0020D468(void);
-/* DEBT(NAME): object behind D_0030D418, slot 1 is its shutdown hook */
-typedef struct MovIf { void (*f0)(void); void (*f4)(void); } MovIf;
+/* Movie task group prefix. The third slot starts a task with its work pointer. */
+typedef struct MovIf {
+    void (*enter)(void);
+    void (*leave)(void);
+    union {
+        MovieWork **(*start)(void (*)(MovieWork *), int, int);
+        void (*stream)(void (*)(void), int, int);
+        void (*streamWithGroup)(void (*)(void), int, int, struct MovIf *);
+    } call;
+} MovIf;
 extern MovIf *D_0030D418;
 extern char D_0056BEA8[]; /* "hdd_format_check_in" */
 extern char D_0056BEC8[]; /* "hdd_format_check_out" */

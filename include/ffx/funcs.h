@@ -4108,7 +4108,7 @@ void func_002DD0B0(void *a, void *b);
 
 void func_0015BFA0(int *p, int a, long b);
 
-void func_0015FCE8(u8 *arg, u8 *hdr);
+void func_0015FCE8(MovieWork *arg, MovieHeader *hdr);
 
 void func_00176778(void *p, int v);
 

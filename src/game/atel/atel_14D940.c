@@ -233,7 +233,7 @@ void func_0014DEA0(void)
         break;
     case 1: {
         s32 *p0 = &D_0058F920;
-        void **p1 = &D_0058F924;
+        MovieHeader **p1 = &D_0058F924;
         AtelPs2DebugString(D_0056B0E8);
         func_0014DD38(1);
         func_00159E80(func_0014DC08(), &a, &b);

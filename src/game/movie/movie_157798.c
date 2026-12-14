@@ -4,7 +4,6 @@
 #define func_00158D60 _hdr_func_00158D60
 #define func_0011A5A0 _hdr_func_0011A5A0
 #define func_00158200 _hdr_func_00158200
-#define func_00159CE8 _hdr_func_00159CE8
 #include "common.h"
 #include "ffx/q2.h"
 #include "ffx/w2.h"
@@ -15,7 +14,6 @@
 #include "ffx/u1.h"
 #include "ffx/v1.h"
 #include "ffx/g0.h"
-#undef func_00159CE8
 #undef func_00158200
 #undef func_0011A5A0
 #undef func_00158D60
@@ -159,7 +157,7 @@ void func_00157968(void)
             } else {
                 D_0058FE54->w505C0 |= 0x4040;
             }
-            D_0030D418->f0();
+            D_0030D418->enter();
             func_001577F0();
             if (D_0058FE54->b5076D != 0) {
                 func_002545E0(D_0058FE54);
@@ -193,7 +191,7 @@ void func_00157968(void)
             break;
         case 2:
             if (D_0030D408 != 0) {
-                D_0030D418->f0();
+                D_0030D418->enter();
             }
             break;
         }
@@ -428,12 +426,12 @@ void func_00158410(void) {
     s32 pkt;
 
     if (mode == 2 && D_0030D408 != 0) {
-        if (D_0058FE60->wF7144 != 0 && D_0058FE60->wF7148 != 0) {
+        if (D_0058FE60->frameReady != 0 && D_0058FE60->wF7148 != 0) {
             func_002DA610(0, 0);
             ch = func_002DB6D8(2);
-            psm = (D_0058FE60->wF7130 == 0) ? 0 : mode;
+            psm = (D_0058FE60->output16 == 0) ? 0 : mode;
             pkt = Sg_PacketGetPtr();
-            func_00158200((MovGifQword *)pkt, D_0058FE64, D_0058FE60->wF714C, D_0058FE60->wF7150, D_0058FE60->wF7154, D_0058FE60->wF7158, psm);
+            func_00158200((MovGifQword *)pkt, D_0058FE64, D_0058FE60->wF714C, D_0058FE60->wF7150, D_0058FE60->width, D_0058FE60->height, psm);
             func_002F8660(0);
             func_002DBA28(ch, pkt);
             func_002DA610(0, 0);
@@ -471,7 +469,7 @@ void func_001585D0(void)
         D_0058FE68 = 0;
         D_0058FE6C = 0;
     }
-    D_0030D418->f4();
+    D_0030D418->leave();
     D_0030D418 = 0;
     D_0030D3EC = 0;
     D_0030D410 = 0;
@@ -516,16 +514,16 @@ void func_001600B8(void);
 
 void func_00158768(void)
 {
-    D_0058FE60->bF715D = 1;
+    D_0058FE60->stop = 1;
     do {
-        D_0030D418->f0();
-    } while (D_0058FE60->bF715D != 0);
+        D_0030D418->enter();
+    } while (D_0058FE60->stop != 0);
     func_001600B8();
-    if (D_0058FE60->bF715C != 0) {
+    if (D_0058FE60->ownsBuffers != 0) {
         func_0011D590(D_0058FE5C, 10);
         func_0011D590(D_0058FE58, 10);
     }
-    D_0030D418->f4();
+    D_0030D418->leave();
     D_0030D418 = 0;
     D_0058FE58 = 0;
     D_0058FE5C = 0;
@@ -550,7 +548,7 @@ int func_00158868(void)
         inactive:
             return 0;
         }
-        result = D_0058FE60->wF7140;
+        result = D_0058FE60->flags;
         break;
     default:
         result = 0;
@@ -840,21 +838,10 @@ extern s8 D_0030D405;
 extern s8 D_0030D406;
 extern s8 D_0030D407;
 extern s32 D_0030D40C;
-void func_0015FCA8(int a);
+void func_0015FCA8(MovieWork *work);
 void func_001596C8(int id, int flags);
 int func_0015C5B8(char *a, char *b, int e, int f);
 void func_0015CAE0(void);
-
-typedef struct {
-    u8 pad0[0x4];
-    int (*f04)(int);
-    u8 pad8[0x8];
-    void (*f10)(int);
-    int (*f14)(int);
-    int w18;
-    u8 pad1C[0x3C];
-    char *(*f58)(int);
-} MovCdObj;
 
 extern char D_0056B790[];
 
@@ -865,13 +852,13 @@ void func_00159148(char *a0, char *a1, int arg2)
     s32 s0;
 
     {
-        register int d50 __asm__("$2") = D_0058FE50;
+        register int d50 __asm__("$2") = D_0058FE50; /* DEBT(REG): test the existing playback allocation in v0 before initialization. */
         if (d50 != 0) {
             func_001577A8(D_0056B778, D_0056B5C0, 0x564);
         }
     }
     new_var2 = 0x15;
-    if (((MovCdObj *)&D_0078E498)->w18 != 0) {
+    if (D_0078E498.mode != 0) {
         func_001577A8(D_0056B790, D_0056B5C0, 0x565);
     }
     if (_mov_D_0030D3E8 != 0) {
@@ -884,19 +871,19 @@ void func_00159148(char *a0, char *a1, int arg2)
     s0 = sa_task_buff_size_get(1);
     {
         void *t = (void *)sa_task_init2(1, (void *)0x1B00000, 0);
-        void (*f10)(int) = *(void (*volatile *)(int))&((MovCdObj *)&D_0078E498)->f10;
+        s16 (*f10)(int) = *(s16 (*volatile *)(int))&D_0078E498.f10;
         u8 *p68;
-        register u8 *p6c __asm__("$3");
+        register u8 *p6c __asm__("$3"); /* DEBT(REG): retain a separate v1 base for the second playback counter. */
         u8 *p50;
-        __asm__("" : "+r"(f10));
+        __asm__("" : "+r"(f10)); /* DEBT(ORDER): load the group selector before writing the task group. */
         s0 += 0x1B00000;
         *(void *volatile *)&D_0030D418 = t;
-        __asm__("" : "+r"(s0) : "r"(f10), "r"(t));
+        __asm__("" : "+r"(s0) : "r"(f10), "r"(t)); /* DEBT(ORDER): keep the work address calculation after the callback load. */
         p68 = (u8 *)0x590000;
         p6c = (u8 *)0x590000;
-        __asm__("" : "+r"(p68), "+r"(p6c) : "r"(s0));
+        __asm__("" : "+r"(p68), "+r"(p6c) : "r"(s0)); /* DEBT(ORDER): materialize separate bases for both playback counters. */
         p50 = (u8 *)0x590000;
-        __asm__("" : "+r"(p50) : "r"(p6c));
+        __asm__("" : "+r"(p50) : "r"(p6c)); /* DEBT(ORDER): load the allocation base after the second counter base. */
         *(void *volatile *)&D_0058FE54 = (void *)s0;
         *(volatile s32 *)(p50 - 0x1B0) = s0;
         *(s32 *)(p68 - 0x198) = 0;
@@ -917,8 +904,8 @@ void func_00159148(char *a0, char *a1, int arg2)
     D_0058FE54->b50761 = 0;
     D_0058FE54->b5076C = 1;
     D_0058FE54->b5076E = (a2 >> 11) & 1;
-    ((void (*)(void (*)(void), int, int, void *))((void **)D_0030D418)[2])(func_0015CAE0, 1, 0, D_0030D418);
-    __asm__("" : : "r"(a2));
+    D_0030D418->call.streamWithGroup(func_0015CAE0, 1, 0, D_0030D418);
+    __asm__("" : : "r"(a2)); /* DEBT(ORDER): keep playback flags live across task creation. */
     func_00158508(0x100);
     D_0030D3EC = 1;
     D_0030D410 = 1;
@@ -928,13 +915,13 @@ extern char D_0056B7C0[];
 extern char D_0056B7E0[];
 extern char D_0056B7F0[];
 void func_00159148(char *, char *, int);
-void func_0015FC20(ScriptIoWork *work);
+void func_0015FC20(MovieWork *work);
 
 int func_00159368(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     char buf0[0x40];
     char buf1[0x40];
-    register MovCdObj *cd __asm__("$18"); /* DEBT(REG): retain the CD interface in s2 across task setup. */
+    register SysVt *cd __asm__("$18"); /* DEBT(REG): retain the CD interface in s2 across task setup. */
     s32 s0;
     u8 *str;
     int flags;
@@ -943,12 +930,12 @@ int func_00159368(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     int j;
 
     __asm__("" : "+r"(p)); /* DEBT(ORDER): separate the flags base from the path base before GetCD. */
-    cd = (MovCdObj *)GetCD();
+    cd = GetCD();
     __asm__("" : "+r"(cd)); /* DEBT(ORDER): capture the CD interface before checking movie state. */
     if (D_0058FE50 != 0) {
         func_001577A8(D_0056B778, D_0056B5C0, 0x5A0);
     }
-    if (cd->w18 != 0) {
+    if (cd->mode != 0) {
         func_001577A8(D_0056B7C0, D_0056B5C0, 0x5A1);
     }
     if (_mov_D_0030D3E8 != 0) {
@@ -973,7 +960,7 @@ int func_00159368(Actor *a, AtelOpState *op, ScriptCtx *ctx)
         func_001577A8(D_0056B7E0, D_0056B5C0, 0x5BC);
     }
     {
-        register void (*f10)(int) __asm__("$2"); /* DEBT(REG): keep the indirect CD call target in v0. */
+        register s16 (*f10)(int) __asm__("$2"); /* DEBT(REG): keep the indirect CD call target in v0. */
         if (str[0] == 0) {
             func_001577A8(D_0056B7F0, D_0056B5C0, 0x5BD);
             f10 = cd->f10;
@@ -1038,7 +1025,7 @@ void yiRenderDisable(int);
 void rcuiSceneInit(void)
 {
     int r = yiGetRenderStatus();
-    register int m __asm__("$3");
+    register int m __asm__("$3"); /* DEBT(REG): mask the render status in v1 while preserving the original in v0. */
     D_0030D3FC = r;
     m = r & 0x1000000;
     if (m != 0) {
@@ -1056,7 +1043,7 @@ void func_001596C8(int a0, int a1)
     int v80;
     int v84;
     s32 s0;
-    MovCdObj *cd;
+    SysVt *cd;
 
     if (D_0058FE50 != 0) {
         func_001577A8(D_0056B778, D_0056B5C0, 0x5FF);
@@ -1074,13 +1061,13 @@ void func_001596C8(int a0, int a1)
     s0 += 0x1B00000;
     D_0058FE50 = s0;
     D_0058FE54 = (S58FE54 *)s0;
-    cd = (MovCdObj *)GetCD();
+    cd = GetCD();
     func_00159E80(a0, &v80, &v84);
     cd->f10(v80);
     D_0058FE68 = 0;
     D_0058FE6C = 0;
-    if (cd->w18 == 0 && *(s8 *)&D_005661F4 == 0) {
-        u8 *str = (u8 *)cd->f58(v84);
+    if (cd->mode == 0 && *(s8 *)&D_005661F4 == 0) {
+        u8 *str = (u8 *)cd->fileName.pc(v84);
         int i = 0;
         while (1) {
             buf0[i] = str[i];
@@ -1093,7 +1080,7 @@ void func_001596C8(int a0, int a1)
         i--;
         if ((u8)buf1[i] != '.') {
             u8 *bp = (u8 *)buf1;
-            __asm__("" : "+r"(bp));
+            __asm__("" : "+r"(bp)); /* DEBT(ORDER): materialize the filename base before scanning backwards. */
             do {
                 i--;
             } while (bp[i] != '.');
@@ -1106,7 +1093,7 @@ void func_001596C8(int a0, int a1)
     } else {
         int id1 = v84 + 1;
         int p0 = cd->f04(id1);
-        register int (*f14)(int) __asm__("$3") = cd->f14;
+        register int (*f14)(int) __asm__("$3") = cd->f14; /* DEBT(REG): retain the size callback in v1 across the sector lookup. */
         int p1 = f14(id1);
         int p2 = cd->f04(v84);
         int p3 = cd->f14(v84);
@@ -1129,12 +1116,7 @@ void func_001596C8(int a0, int a1)
     }
     D_0058FE54->b5076E = (a1 >> 11) & 1;
     {
-        typedef struct {
-            void (*f0)(void);
-            void *f4;
-            void (*f8)(void (*)(void), int, int);
-        } MovTaskObj;
-        register void (*fn)(void (*)(void), int, int) __asm__("$2") = ((MovTaskObj *)D_0030D418)->f8;
+        register void (*fn)(void (*)(void), int, int) __asm__("$2") = D_0030D418->call.stream; /* DEBT(REG): load the stream task entry into v0 before passing the callback. */
         fn(func_0015CAE0, 1, 0);
     }
     func_00158508(0x100);
@@ -1205,14 +1187,15 @@ void func_00159C88(void)
     }
 }
 
-int func_00159CD8(void) {
-    return 0xF71C0;
+int func_00159CD8(const MovieHeader *header) {
+    /* Reserve alignment slack, then round the allocation to a cache line. */
+    return (sizeof(MovieWork) + 0x3F + 0x3F) & ~0x3F;
 }
 
-void func_00159CE8(int flags, void *a1, int a2, void *a3, void *a4)
+void func_00159CE8(int flags, MovieHeader *a1, int a2, MovieWork *a3, void *a4)
 {
-    void **task;
-    G0S58FE60 *p;
+    MovieWork **task;
+    MovieWork *p;
 
     if (_mov_D_0030D3E8 != 0) {
         func_001577A8(D_0056B7B0, D_0056B5C0, 0x6CC);
@@ -1222,32 +1205,32 @@ void func_00159CE8(int flags, void *a1, int a2, void *a3, void *a4)
     D_0058FE5C = (s32)a1;
     D_0058FE58 = (s32)a3;
     D_0058FE60 = a3;
-    ((G0S58FE60 *)a3)->bF715D = 0;
-    ((G0S58FE60 *)a3)->wF7124 = a2;
-    ((G0S58FE60 *)a3)->pF7160 = a1;
-    D_0058FE60->bF715C = 0;
-    task = ((void **(*)(void *, int, int))((void **)D_0030D418)[2])(func_0015FCA8, 0, 0);
+    a3->stop = 0;
+    a3->bytes = a2;
+    a3->buffer = a1;
+    D_0058FE60->ownsBuffers = 0;
+    task = D_0030D418->call.start(func_0015FCA8, 0, 0);
     p = D_0058FE60;
     *task = p;
     if (flags & 0x400) {
-        D_0058FE64 = p->wF7128 = 0;
-        D_0058FE64 = p->wF712C = 0xD00;
+        D_0058FE64 = p->tbp0 = 0;
+        D_0058FE64 = p->tbp1 = 0xD00;
     } else {
-        D_0058FE64 = p->wF7128 = 0x2F00;
-        D_0058FE64 = p->wF712C = 0x2F00;
+        D_0058FE64 = p->tbp0 = 0x2F00;
+        D_0058FE64 = p->tbp1 = 0x2F00;
     }
-    D_0058FE60->wF7120 = -1;
-    D_0058FE60->wF7140 = flags & 0x480;
-    D_0058FE60->wF7144 = 0;
-    D_0058FE60->wF713C = 0;
-    D_0058FE60->wF7134 = 0;
+    D_0058FE60->source = -1;
+    D_0058FE60->flags = flags & 0x480;
+    D_0058FE60->frameReady = 0;
+    D_0058FE60->frame = 0;
+    D_0058FE60->dither = 0;
     if (flags & 0x800) {
-        D_0058FE60->wF7130 = 1;
+        D_0058FE60->output16 = 1;
         if (flags & 0x1000) {
-            D_0058FE60->wF7134 = 1;
+            D_0058FE60->dither = 1;
         }
     } else {
-        D_0058FE60->wF7130 = 0;
+        D_0058FE60->output16 = 0;
     }
     D_0030D408 = 1;
     D_0030D410 = 2;
@@ -1270,10 +1253,10 @@ int func_00159EC8(Actor *a0, AtelOpState *unused, ScriptCtx *a2)
     int v4;
     int flags;
     int id;
-    MovCdObj *cd;
+    SysVt *cd;
     int size;
-    void **task;
-    G0S58FE60 *p;
+    MovieWork **task;
+    MovieWork *p;
     int one;
 
     flags = AtelPopStackInteger(a0, a2);
@@ -1283,64 +1266,55 @@ int func_00159EC8(Actor *a0, AtelOpState *unused, ScriptCtx *a2)
     }
     one = 1;
     _mov_D_0030D3E8 = one;
-    cd = (MovCdObj *)GetCD();
+    cd = GetCD();
     func_00159E80(id, &v0, &v4);
     cd->f10(v0);
     size = cd->f14(v4);
     D_0030D418 = (MovIf *)sa_task_init(1);
-    D_0058FE58 = (s32)user_malloc(0xF71A3, 10, D_0056B5C0, 0x781);
+    D_0058FE58 = (s32)user_malloc(sizeof(MovieWork) + 0x3F, 10, D_0056B5C0, 0x781);
     D_0058FE5C = (s32)user_malloc(size + 0x3F, 10, D_0056B5C0, 0x782);
     {
         s32 buf = D_0058FE5C;
-        register G0S58FE60 *p3 __asm__("$3") = (G0S58FE60 *)((D_0058FE58 + 0x3F) & 0xFFFFFFC0U);
+        register MovieWork *p3 __asm__("$3") = (MovieWork *)((D_0058FE58 + 0x3F) & 0xFFFFFFC0U); /* DEBT(REG): keep the aligned allocation in v1 for the initial stores. */
         D_0058FE60 = p3;
-        p3->bF715D = 0;
-        p3->wF7124 = size;
-        p3->pF7160 = (void *)((buf + 0x3F) & 0xFFFFFFC0U);
+        p3->stop = 0;
+        p3->bytes = size;
+        p3->buffer = (MovieHeader *)((buf + 0x3F) & 0xFFFFFFC0U);
     }
     {
-        register G0S58FE60 *p3b __asm__("$3") = D_0058FE60;
-        register int keep5 __asm__("$5");
-        __asm__("" : "=r"(keep5) : "r"(p3b));
-        p3b->bF715C = one;
-        {
-            typedef struct { u8 pad[0x7138]; s32 w7138; } MovOff7138;
-            register MovOff7138 *p2 __asm__("$2") = (MovOff7138 *)((u8 *)D_0058FE60 + 0xF0000);
-            int vv = v0;
-            __asm__("" : "+r"(p2) : "r"(keep5));
-            p2->w7138 = vv;
-        }
+        register MovieWork *p3b __asm__("$3") = D_0058FE60; /* DEBT(REG): reload the work pointer in v1 for the ownership flag. */
+        register int keep5 __asm__("$5"); /* DEBT(REG): reserve a1 at the ownership store to match task setup. */
+        __asm__("" : "=r"(keep5) : "r"(p3b)); /* DEBT(ORDER): separate allocation initialization from the ownership store. */
+        p3b->ownsBuffers = one;
+        D_0058FE60->group = v0;
     }
-    {
-        register void **t3 __asm__("$3") = (void **)D_0030D418;
-        register void **(*fn)(void *, int, int) __asm__("$2") = (void **(*)(void *, int, int))t3[2];
-        task = fn(func_0015FC20, 0, 0);
-    }
+    task = D_0030D418->call.start(func_0015FC20, 0, 0);
     p = D_0058FE60;
     *task = p;
     if (flags & 0x400) {
-        D_0058FE64 = p->wF7128 = 0;
-        D_0058FE64 = p->wF712C = 0xD00;
+        D_0058FE64 = p->tbp0 = 0;
+        D_0058FE64 = p->tbp1 = 0xD00;
     } else {
-        D_0058FE64 = p->wF7128 = 0x2F00;
-        D_0058FE64 = p->wF712C = 0x2F00;
+        D_0058FE64 = p->tbp0 = 0x2F00;
+        D_0058FE64 = p->tbp1 = 0x2F00;
     }
     {
-        G0S58FE60 *p3 = D_0058FE60;
+        MovieWork *p3 = D_0058FE60;
         int tmp4;
-        *(volatile s32 *)&p3->wF7144 = 0;
+        /* DEBT(ORDER): preserve the store sequence visible to the new movie task. */
+        *(volatile s32 *)&p3->frameReady = 0;
         tmp4 = v4;
-        *(volatile s32 *)&p3->wF7140 = flags & 0x480;
-        *(volatile s32 *)&p3->wF7120 = tmp4;
-        *(volatile s32 *)&p3->wF713C = 0;
-        p3->wF7134 = 0;
+        *(volatile u32 *)&p3->flags = flags & 0x480;
+        *(volatile s32 *)&p3->source = tmp4;
+        *(volatile s32 *)&p3->frame = 0;
+        p3->dither = 0;
         if (flags & 0x800) {
-            p3->wF7130 = 1;
+            p3->output16 = 1;
             if (flags & 0x1000) {
-                p3->wF7134 = 1;
+                p3->dither = 1;
             }
         } else {
-            p3->wF7130 = 0;
+            p3->output16 = 0;
         }
     }
     D_0030D408 = 1;
@@ -1380,7 +1354,7 @@ int func_0015A120(void)
         if (D_0058FE58 == 0) {
             return 1;
         }
-        f = D_0058FE60->wF7140;
+        f = D_0058FE60->flags;
         if (f & 0x80) {
             return 0;
         }
@@ -1441,7 +1415,7 @@ int func_0015A368(int a, int *p)
         if (D_0058FE58 == 0) {
             return 5;
         }
-        f = D_0058FE60->wF7140;
+        f = D_0058FE60->flags;
         if (f & 0x80) {
             return 0;
         }

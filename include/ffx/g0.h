@@ -45,30 +45,8 @@ struct AtelRumbleChannel;
 int func_0014D180(struct AtelRumbleSlot *e, struct AtelRumbleChannel *r, int duration);
 
 /* c_157938 */
-typedef struct G0S58FE60 {
-    u8 pad0[0xF7120];
-    s32 wF7120;
-    s32 wF7124;
-    s32 wF7128;
-    s32 wF712C;
-    s32 wF7130;
-    s32 wF7134;
-    s32 wF7138;
-    s32 wF713C;
-    s32 wF7140;
-    s32 wF7144;
-    s32 wF7148;
-    s32 wF714C;
-    s32 wF7150;
-    s32 wF7154;
-    s32 wF7158;
-    s8 bF715C;
-    s8 bF715D;
-    u8 padF715E[2];
-    void *pF7160;
-} G0S58FE60; /* DEBT(NAME): movie player work area (0xF71C0 bytes) */
 extern int D_0058FE58;
 extern int D_0058FE5C;
-extern G0S58FE60 *D_0058FE60;
+extern MovieWork *D_0058FE60;
 
 #endif

@@ -58,7 +58,7 @@ extern void *D_0030BDD0[2]; /* Actor work buffers. */
 extern void *D_0030BDD8[2]; /* Loaded event files. */
 void func_00174A90(int a);
 void func_00174AF8(int a);
-void func_00159CE8(int flags, void *a1, int a2, void *a3, void *a4);
+void func_00159CE8(int flags, MovieHeader *a1, int a2, MovieWork *a3, void *a4);
 void func_00158D60(void);
 void TkSetEventJumpMapNo(int a, int b);
 int TkGetNowEventJumpMapNo(void);

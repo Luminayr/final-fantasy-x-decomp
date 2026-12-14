@@ -26,6 +26,37 @@ typedef struct W3Whole {
     float m[4][4];
 } W3Whole;
 
+typedef struct MovieHeader {
+    u32 ipuControl;
+    u8 delay;
+    u8 pad05[7];
+    u16 width, height;
+    u8 pad10[0x10];
+} MovieHeader;
+
+typedef struct MovieChunk {
+    u32 w00;
+    s32 bytes;
+    u32 frames;
+    u32 w0C;
+} MovieChunk;
+
+/* Aligned to 64 bytes by the ATEL loader. The first region holds decoded pixels. */
+typedef struct MovieWork {
+    u8 pixels[0xD0000];
+    u8 displayTags[2][0x13850];
+    u8 inputTags[0x80];
+    s32 source, bytes;
+    s32 tbp0, tbp1;
+    s32 output16, dither, group, frame;
+    u32 flags;
+    s32 frameReady, wF7148, wF714C, wF7150;
+    s32 width, height;
+    s8 ownsBuffers, stop;
+    u8 padF715E[2];
+    MovieHeader *buffer;
+} MovieWork;
+
 typedef struct CdModelArgs {
     s32 is_object;
     void *data;

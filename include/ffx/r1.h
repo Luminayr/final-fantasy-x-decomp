@@ -85,19 +85,9 @@ void func_0013AC00(void);
 
 int func_00171680(int a, int b, int c, int d);
 
-extern void *D_0058F924;
+extern MovieHeader *D_0058F924;
 extern void *D_0058F928;
 extern void *D_0058F92C;
-
-/* DEBT(NAME): script I/O work fields inferred from func_0015FC20. */
-typedef struct ScriptIoWork {
-    u8 pad0[0xF7120];
-    int source;
-    u8 pad24[0x14];
-    int handle;
-    u8 pad3C[0x24];
-    int buffer;
-} ScriptIoWork;
 
 /* Word view of SaTaskGroup. The first three words hold the slot callbacks. */
 typedef struct SlotTaskContext {
