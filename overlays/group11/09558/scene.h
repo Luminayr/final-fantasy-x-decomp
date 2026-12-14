@@ -1,0 +1,112 @@
+#ifndef FFX_09558_SCENE_H
+#define FFX_09558_SCENE_H
+
+#include "model_node.h"
+
+typedef struct {
+    u8 pad00[0x18];
+    u32 state;
+    s32 timer;
+    CharacterNode *source;
+} Animation;
+
+typedef struct {
+    void *task;
+    Animation *work;
+} AnimationTask;
+
+typedef struct {
+    u8 pad00[0x18];
+    u32 state;
+    int timer;
+    P6Obj150 transform;
+    P6Node30 origin, scale;
+    u8 effect[0xE8];
+    u32 flags;
+    u8 pad2BC[0x14];
+} AttachedEffect;
+
+typedef struct {
+    void *task;
+    AttachedEffect *work;
+} AttachedTask;
+
+typedef struct {
+    void *task;
+    struct EffectBatch *work;
+} BatchTask;
+
+typedef struct {
+    u8 pad00[0x18];
+    s32 state;
+    u8 pad1C[0x2C4];
+} SecondaryEffect;
+
+typedef struct EffectBatch {
+    u8 pad00[0x18];
+    u32 state;
+    s32 timer;
+    s32 count;
+    u8 pad24[0x0C];
+    P6Obj150 transform;
+    P6Obj150 *source;
+    P6Obj150 *target;
+    u8 pad188[0x08];
+    P6Node30 origin;
+    P6Node30 scale;
+    u8 effect[0xE8];
+    u32 flags;
+    u8 pad2DC[0x14];
+    void *context;
+    P6Node30 *rotation;
+    u8 pad2F8[0x08];
+    MeshEffect meshes[5];
+    SecondaryEffect secondary[5];
+} EffectBatch;
+
+typedef struct {
+    u8 pad00[0x18];
+    u32 state;
+    s32 timer, count;
+    P6Obj150 *source, *target;
+    void *context;
+    P6Node30 *rotation;
+    u8 pad34[12];
+    EffectBatch batch[1];
+} Emitter;
+
+typedef struct {
+    u8 pad00[0x18];
+    u32 state;
+    s32 frame, timer;
+    u8 pad24[12];
+    u8 actor[0x20];
+    u8 context[0x520];
+    CharacterNode character;
+    u8 pad5CC[0x44];
+    P6Node30 origin, scale, targetOrigin, targetScale, rotation;
+    P6Obj150 source, target;
+    Animation animation;
+    u8 pad9C4[12];
+    AttachedEffect attached;
+    Emitter emitter;
+    CharacterEffect model;
+} EffectScene;
+
+typedef struct {
+    void *transform, *parent, *source;
+    P6Node30 *origin;
+    void *rotation;
+    P6Node30 *scale;
+} TransformLink;
+
+void func_01B03D08(AnimationTask *);
+void func_01B03E30(Animation *, CharacterNode *);
+void func_01B04080(CharacterEffect *, CharacterNode *, P6Obj150 *, MdcHdr *, s32);
+void func_01B04230(AttachedTask *);
+void func_01B04320(AttachedEffect *, P6Obj150 *);
+void func_01B04B18(BatchTask *);
+void func_01B04D48(EffectBatch *, P6Obj150 *, P6Obj150 *, void *, P6Node30 *);
+void func_01B05018(Emitter *, P6Obj150 *, P6Obj150 *, void *, P6Node30 *);
+
+#endif

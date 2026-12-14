@@ -1,38 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad00[0x18];
-    s32 state;
-    u8 pad1C[0x1E4];
-} SubA4D48;
-
-typedef struct {
-    u8 pad00[0x18];
-    s32 state;
-    u8 pad1C[0x2C4];
-} SubB4D48;
-
-typedef struct {
-    u8 pad00[0x18];
-    s32 state;        /* 0x18 */
-    s32 timer;        /* 0x1C */
-    s32 count;        /* 0x20 */
-    u8 pad24[0x0C];
-    u8 obj30[0x150];  /* 0x30 */
-    void *p180;       /* 0x180 */
-    void *p184;       /* 0x184 */
-    u8 pad188[0x08];
-    u8 obj190[0x30];  /* 0x190 */
-    u8 obj1C0[0x30];  /* 0x1C0 */
-    u8 obj1F0[0xE8];  /* 0x1F0 */
-    s32 w2D8;         /* 0x2D8 */
-    u8 pad2DC[0x14];
-    void *p2F0;       /* 0x2F0 */
-    void *p2F4;       /* 0x2F4 */
-    u8 pad2F8[0x08];
-    SubA4D48 subA[5]; /* 0x300, size 0x200 each -> 0xD00 */
-    SubB4D48 subB[5]; /* 0xD00, size 0x2E0 each */
-} Work4D48;
+#include "scene.h"
 
 extern u8 D_01B00940[];
 extern u8 D_01B00B80[];
@@ -41,82 +7,76 @@ extern u8 D_01B00BB8[];
 extern u8 D_01B110D0[];
 extern void *D_01B110FC;
 
-extern void func_01B04B18(void *);
 extern void func_01B0FBF0(void *);
 extern void func_01B0FFF8(void *);
 extern void func_01B0B2C0(void *);
 extern void func_01B0CAE0(void *);
 extern void func_01B0EC40(void *);
 
-void func_01B04D48(Work4D48 *s4, void *s5, void *s8, void *s7, void *s6) {
-    void *a00[4];
-    struct {
-        void *p0;
-        void *p4;
-        void *p8;
-        void *pC;
-        void *p10;
-        void *p14;
-    } a10;
+void func_01B04D48(EffectBatch *s4, P6Obj150 *s5, P6Obj150 *s8, void *s7, P6Node30 *s6) {
     s32 i;
 
-    a00[0] = s4;
-    a00[1] = (void *)func_01B04B18;
-    a00[2] = s4;
-    func_01B0FBF0(a00);
+    void *setup[4];
+    /* DEBT(ORDER): EE GCC puts this slot immediately after setup. EC40 reads
+     * the two tail words at sp + 0x10 after CAE0 consumes the transform. */
+    TransformLink link;
 
-    a00[0] = D_01B00B80;
-    a00[1] = s4;
-    func_01B0FFF8(a00);
+    setup[0] = s4;
+    setup[1] = (void *)func_01B04B18;
+    setup[2] = s4;
+    func_01B0FBF0(setup);
 
-    a00[0] = s4->obj190;
-    a00[1] = D_01B00B98;
-    func_01B0B2C0(a00);
+    setup[0] = D_01B00B80;
+    setup[1] = s4;
+    func_01B0FFF8(setup);
 
-    *(float *)(s4->obj190 + 0x20) = 0.0f;
-    *(float *)(s4->obj190 + 0x24) = -4.5f;
-    *(float *)(s4->obj190 + 0x28) = -3.2f;
-    *(float *)(s4->obj190 + 0x2C) = 1.0f;
+    setup[0] = &s4->origin;
+    setup[1] = D_01B00B98;
+    func_01B0B2C0(setup);
 
-    a00[0] = s4->obj1C0;
-    a00[1] = D_01B00B98;
-    func_01B0B2C0(a00);
+    s4->origin.v.x = 0.0f;
+    s4->origin.v.y = -4.5f;
+    s4->origin.v.z = -3.2f;
+    s4->origin.v.w = 1.0f;
+    setup[0] = &s4->scale;
+    setup[1] = D_01B00B98;
+    func_01B0B2C0(setup);
 
-    *(float *)(s4->obj1C0 + 0x20) = 1.0f;
-    *(float *)(s4->obj1C0 + 0x24) = 1.0f;
-    *(float *)(s4->obj1C0 + 0x28) = 1.0f;
-    *(volatile float *)(s4->obj1C0 + 0x2C) = 75.0f;
+    s4->scale.v.x = 1.0f;
+    s4->scale.v.y = 1.0f;
+    s4->scale.v.z = 1.0f;
+    *(volatile float *)&s4->scale.v.w = 75.0f;
 
     {
-        void **p = (void **)&a10;
-        *(volatile void **)&p[1] = D_01B00B98;
-        a10.p0 = s4->obj30;
-        a10.pC = s4->obj190;
-        *(volatile void **)&p[4] = D_01B00940;
-        a10.p14 = s4->obj1C0;
-        a10.p8 = s5;
+        TransformLink *p = &link;
+        *(volatile void **)&p->parent = D_01B00B98;
+        link.transform = &s4->transform;
+        link.origin = &s4->origin;
+        *(volatile void **)&p->rotation = D_01B00940;
+        link.scale = &s4->scale;
+        link.source = s5;
         func_01B0CAE0(p);
     }
 
     {
-        void **p = a00;
-        p[0] = s4->obj1F0;
+        void **p = setup;
+        p[0] = s4->effect;
         p[1] = D_01B00BB8;
-        p[2] = s4->obj30;
+        p[2] = &s4->transform;
         p[3] = D_01B110FC;
-        p[4] = D_01B110D0;
-        p[5] = (void *)1;
+        link.transform = D_01B110D0;
+        link.parent = (void *)1;
         func_01B0EC40(p);
     }
 
     for (i = 0; i < 5; i++) {
-        s4->subA[i].state = 20000;
-        s4->subB[i].state = 20000;
+        s4->meshes[i].state = 20000;
+        s4->secondary[i].state = 20000;
     }
 
-    s4->p2F4 = s6;
-    s4->p2F0 = s7;
-    s4->p184 = s8;
-    s4->p180 = s5;
+    s4->rotation = s6;
+    s4->context = s7;
+    s4->target = s8;
+    s4->source = s5;
     s4->state = 0;
 }
