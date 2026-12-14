@@ -123,7 +123,7 @@ int func_0012E0A0(Actor *a, void *op, ScriptCtx *ctx)
     int b23 = AtelPopStackInteger(a, ctx);
     int b22 = AtelPopStackInteger(a, ctx);
     int id = AtelPopStackInteger(a, ctx);
-    Effect *e = AtelGetMesWinWork(id);
+    AtelMessageWindow *e = AtelGetMesWinWork(id);
 
     e->b22 = b22;
     e->b23 = b23;

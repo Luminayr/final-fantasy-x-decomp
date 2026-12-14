@@ -5,7 +5,7 @@
 
 int func_00137250(Actor *a, void *op, ScriptCtx *ctx) {
     int ok = 0;
-    const char *s = (const char *)func_0013A8A0(AtelPopStackInteger(a, ctx)); /* DEBT(CAST): int returned, used as a string */
+    const char *s = func_0013A8A0(AtelPopStackInteger(a, ctx));
     int room = func_001BDDC8(0);
 
     if ((u32)func_002F0840(s) < (u32)room) {

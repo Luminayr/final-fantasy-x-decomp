@@ -181,7 +181,7 @@ int TOBtlDrawLearningMessageWindow(int a, int b)
     return 7;
 }
 
-void func_00217610(int w, int x, int px, int py, int align)
+void func_00217610(int w, u8 *x, int px, int py, int align)
 {
     TOInitMessageWindow(w);
     func_0020AEB8(w, 0, 0);
@@ -192,7 +192,7 @@ void func_00217610(int w, int x, int px, int py, int align)
     TOOpenMessageWindow(w);
 }
 
-void func_002176B0(int w, int x)
+void func_002176B0(int w, u8 *x)
 {
     TOInitMessageWindow(w);
     func_0020AEB8(w, 1, 0x2002);
@@ -203,7 +203,7 @@ void func_002176B0(int w, int x)
     TOOpenMessageWindow(w);
 }
 
-void TODrawAMES_CENTERMES(int w, int x)
+void TODrawAMES_CENTERMES(int w, u8 *x)
 {
     TOInitMessageWindow(w);
     func_0020AEB8(w, 1, 0x2402);
@@ -214,7 +214,7 @@ void TODrawAMES_CENTERMES(int w, int x)
     TOOpenMessageWindow(w);
 }
 
-void func_002177B0(int w, int x)
+void func_002177B0(int w, u8 *x)
 {
     TOInitMessageWindow(w);
     func_0020AEB8(w, 1, 0x6002);
@@ -225,7 +225,7 @@ void func_002177B0(int w, int x)
     TOOpenMessageWindow(w);
 }
 
-void func_00217830(int w, int a, int b, int c)
+void func_00217830(int w, u8 *a, int b, int c)
 {
     TOInitMessageWindow(w);
     func_0020AEB8(w, 10, 0x2000);

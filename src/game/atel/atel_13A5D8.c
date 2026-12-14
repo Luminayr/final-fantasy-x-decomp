@@ -37,7 +37,7 @@ ActorState *AtelGetPosWorkAdrs(Actor *a) {
 }
 
 void func_0013A6D8(int id) {
-    Effect *e = AtelGetMesWinWork(id);
+    AtelMessageWindow *e = AtelGetMesWinWork(id);
     int kind = e->kind;
 
     e->b1E = -1;
@@ -50,13 +50,13 @@ void func_0013A6D8(int id) {
     }
 }
 
-int AtelSetUpMesWin(Effect *q, int flags) {
+int AtelSetUpMesWin(AtelMessageWindow *q, int flags) {
     int lo;
     int hi;
 
     if (flags & 2) {
-        lo = q->h16 & 0xF;
-        hi = q->h16 >> 8;
+        lo = q->options & 0xF;
+        hi = q->options >> 8;
         if (lo == 0) {
             q->b22 = 0;
             flags &= ~0x40;

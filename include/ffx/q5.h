@@ -179,7 +179,8 @@ extern s32 D_006632B8;
 
 extern s32 D_006632BC;
 
-s32 TOGetWordCount(s32 id, s32 v);
+s32 TOGetWordCount(s32 id, u8 *text);
+int TOGetWordCountLimit(int id, u8 *text, int limit);
 s32 func_00202A10();
 s32 func_00202B18();
 
@@ -507,7 +508,6 @@ u32 func_001CF0C0(int id, int v);
 
 int func_001CA948(int id, BtlChr *c);
 
-struct AtelDbgWork;
-void AtelCommonSetUp(int ctrl_id, int arg1, void *bin, int arg3, int arg4, struct AtelDbgWork *dbg);
+void AtelCommonSetUp(int ctrl_id, int arg1, ScrBlobQ *bin, AtelTextEntry *messages, int arg4, AtelDbgWork *dbg);
 
 #endif

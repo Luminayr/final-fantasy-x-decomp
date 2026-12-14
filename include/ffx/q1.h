@@ -92,7 +92,7 @@ int func_00124530(void);
 int func_0014F168(void);
 void AtelBindEff2On(Actor *a, int v);
 void func_00138970(Actor *a, int v);
-int func_0013A8C0(int v);
+char *func_0013A8C0(int v);
 int func_002F05E8(const void *a, const void *b);
 void func_002D8778(int v);
 void Ch_Vu1SetClipmode(Chr *chr, int v);
@@ -348,13 +348,12 @@ void func_0013A510(u8 *d, const u8 *s);
 
 int *func_0013A468(Actor *a);
 int *func_0013A470(int id);
-char *func_0013A7E0(char *p, int i);
-char *func_0013A7F8(char *p, int i);
-int func_0013A810(char *p, int i);
+char *func_0013A7E0(AtelTextEntry *p, int i);
+char *func_0013A7F8(AtelTextEntry *p, int i);
+int func_0013A810(AtelTextEntry *p, int i);
 
 extern EvGameState D_0058D450[];
 
-typedef struct Ofs8 { u16 off; u16 h2; int w4; } Ofs8; /* DEBT(NAME): 8-byte offset-table entry */
 
 extern u16 D_0058E988;
 extern u16 D_0058E98A;
@@ -366,7 +365,7 @@ extern int D_0058E994;
 extern int D_0058E99C;
 char *func_0013A820(int a, int b, int c);
 
-extern Effect D_0058E630[][8];
+extern AtelMessageWindow D_0058E630[][8];
 extern char D_0030B8C0[];
 
 int func_00138C68(void);
@@ -378,7 +377,7 @@ u16 *func_0014B4F8(int type);
 void func_0013A3B8(Actor *a, int b, int i, int v);
 
 
-int AtelSetUpMesWin(Effect *e, int flags);
+int AtelSetUpMesWin(AtelMessageWindow *e, int flags);
 
 void func_00124CC8(int a, int b);
 int MsBattleExeClear(void);

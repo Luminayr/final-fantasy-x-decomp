@@ -662,7 +662,7 @@ int _TOSetNewPageMessageNormal(TextWinEx *win)
     win->p6C = (u8 *)TOGetPageEndAddress(win->p68);
     win->f90 = 0;
     win->f94 = 0;
-    win->f98 = TOGetWordCount(win->font, (int)win->p84); /* DEBT(CAST): ptr as int */
+    win->f98 = TOGetWordCount(win->font, win->p84);
     if (win->f9C == 0) {
         win->f90++;
     }
@@ -693,7 +693,7 @@ s32 _TOInitMessageNoWaitNormal(MenuCmd *m)
     } else {
         m->x9C = 0x1E;
     }
-    m->x98 = TOGetWordCount(m->id, m->x84);
+    m->x98 = TOGetWordCount(m->id, m->pageStart);
     m->fn[6] = _TOInitMessageNoWaitNormal;
     return 0;
 }
@@ -1069,10 +1069,10 @@ int _TOSetNewPageMessageNamesp(ToWin *win)
         win->w90++;
     }
     win->w94 = 0;
-    win->w98 = TOGetWordCount(win->font, (int)win->p84); /* DEBT(CAST): ptr as int */
+    win->w98 = TOGetWordCount(win->font, win->p84);
     if (win->h22 == 1) {
         if (win->h24 > 0) {
-            win->w98 += TOGetWordCount(0, (int)TOGetChangeMacroAddress(0, D_00323910)); /* DEBT(CAST): ptr as int */
+            win->w98 += TOGetWordCount(0, TOGetChangeMacroAddress(0, D_00323910));
         }
     }
     if (win->h24 > 0) {

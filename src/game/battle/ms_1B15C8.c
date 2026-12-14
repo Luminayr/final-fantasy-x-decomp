@@ -223,17 +223,6 @@ set_neg1:
 
 extern u8 D_003193FB;
 
-typedef struct {
-    u8 pad0[0xB4];
-    struct {
-        s8 b0;
-        u8 pad1[0xF];
-        void *w10;
-        u8 pad14[0xC];
-    } h32[2];
-} GameState1C70;
-extern GameState1C70 _gs_1C70 __asm__("D_003172F0");
-
 void *func_001B1C70(int a, int b, int c, int *out) {
     void *res = 0;
     int off = 0;
@@ -245,9 +234,9 @@ void *func_001B1C70(int a, int b, int c, int *out) {
         if ((u32)b >= 2) {
             return 0;
         }
-        res = func_001B1BD8(_gs_1C70.h32[b].w10, c, &sp0);
+        res = func_001B1BD8(D_003172F0.h32[b].requests, c, &sp0);
         for (i = 0; i < b; i++) {
-            off += _gs_1C70.h32[i].b0;
+            off += D_003172F0.h32[i].actorCount;
         }
         break;
     case 3:
@@ -308,7 +297,7 @@ int MsAtelRequestExe(int a0, int a1, int a2, int a3, int a4, int a5)
             case 2:
                 arg18 = D_00661890[i].h2;
                 kind = 0;
-                found = func_001B1BD8(_gs_1C70.h32[arg18].w10, D_00661890[i].h4, &req_val);
+                found = func_001B1BD8(D_003172F0.h32[arg18].requests, D_00661890[i].h4, &req_val);
                 break;
             case 3:
                 {

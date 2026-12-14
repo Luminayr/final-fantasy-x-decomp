@@ -682,7 +682,7 @@ extern int func_2058D08(int, int);
 extern void func_00124748(int);
 extern void func_00124708(int);
 extern int func_2058CF0(int);
-extern void AtelActorSetUp2(int a, ScrBlobQ *b, int c, int d, int e, int f, int g);
+extern void AtelActorSetUp2(int a, ScrBlobQ *b, AtelTextEntry *messages, AtelTextEntry *secondary, int e, AtelDbgWork *dbg, int g);
 extern int TkCdReadSync(int);
 extern void AtelEventLoadMusic(ScrBlobQ *script);
 extern void AtelEventSetUpSep(ScrBlobQ *a, AtelSepHeader *b, int c);
@@ -697,18 +697,9 @@ extern void AtelEventPlayMusic(ScrBlobQ *script);
 extern void func_0014AA00(void);
 extern void func_00138A48(void);
 
-typedef struct {
-    int count;
-    struct {
-        void *a;
-        char *b;
-        int c;
-    } ent[8];
-} EventSrcDbg;
-
 void AtelEventSetUp(int id)
 {
-    EventSrcDbg dbg;
+    AtelDbgWork dbg;
     int hasDbg;
     int mapIdx;
     char *ev;
@@ -717,8 +708,8 @@ void AtelEventSetUp(int id)
     int s1;
     int bufSize;
     int buf;
-    char *p8;
-    char *p14;
+    AtelTextEntry *p8;
+    AtelTextEntry *p14;
 
     AtelPs2DebugString(D_0056B278);
     func_00144A90();
@@ -773,10 +764,10 @@ void AtelEventSetUp(int id)
     buf = func_0014DA58(0, bufSize);
     AtelPs2DebugString(D_0056B348);
     if (header->textOffset != 0) {
-        p8 = ev + header->textOffset;
+        p8 = (AtelTextEntry *)(ev + header->textOffset);
     }
     if (header->alternateTextOffset != 0) {
-        p14 = ev + header->alternateTextOffset;
+        p14 = (AtelTextEntry *)(ev + header->alternateTextOffset);
     }
     if (header->transferOffset != 0) {
         char *p10 = ev + header->transferOffset;
@@ -802,22 +793,22 @@ void AtelEventSetUp(int id)
             }
             func_00124748(func_2058D08(0, i));
             a = func_2058D08(0, i);
-            dbg.ent[i].a = (void *)a;
-            dbg.ent[i].b = (char *)b;
-            dbg.ent[i].c = c;
+            dbg.entries[i].buffer = (void *)a;
+            dbg.entries[i].source = (char *)b;
+            dbg.entries[i].size = c;
         }
         dbg.count = i;
         if (hasDbg != 0) {
-            AtelActorSetUp2(buf, s3, (int)p8, (int)p14, func_2058CF0(0), (int)&dbg, bufSize);
+            AtelActorSetUp2(buf, s3, p8, p14, func_2058CF0(0), &dbg, bufSize);
             for (i = 0; i < dbg.count; i++) {
                 func_00124708(func_2058D08(0, i));
             }
         } else {
-            AtelActorSetUp2(buf, s3, (int)p8, (int)p14, 0, 0, bufSize);
+            AtelActorSetUp2(buf, s3, p8, p14, 0, 0, bufSize);
         }
     } else {
         AtelPs2DebugString(D_0056B380);
-        AtelActorSetUp2(buf, s3, (int)p8, (int)p14, 0, 0, bufSize);
+        AtelActorSetUp2(buf, s3, p8, p14, 0, 0, bufSize);
         AtelPs2DebugString(D_0056B390);
     }
     AtelPs2DebugString(D_0056B3A8);

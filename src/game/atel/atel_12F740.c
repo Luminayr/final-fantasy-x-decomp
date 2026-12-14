@@ -1867,7 +1867,7 @@ int func_001331C0(Actor *a, void *op, ScriptCtx *ctx)
 {
     Rec124828 *p = func_00124828();
     int v = AtelPopStackInteger(a, ctx);
-    int s;
+    char *s;
     int r;
 
     if (func_00138240()) {
@@ -2346,7 +2346,7 @@ void func_00134360(Actor *a, OpBlkR *op, ScriptCtx *ctx)
     int win = AtelPopStackInteger(a, ctx);
     int mes;
     EvGameState *ev;
-    Effect *eff;
+    AtelMessageWindow *eff;
 
     if (MsGetSaveCommand(chr, cmd)) {
         op->hE = 2;
@@ -2745,7 +2745,7 @@ int func_001352E8(void) {
     return func_0014B240();
 }
 
-int func_00135308(Actor *a, void *op, ScriptCtx *ctx) {
+char *func_00135308(Actor *a, void *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
 
     if (func_00138240()) {

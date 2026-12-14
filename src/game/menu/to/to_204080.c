@@ -170,7 +170,7 @@ void TODrawMessage(int id)
     if (D_00668740[id]->w00 == 0) {
         return;
     }
-    if (*(s16 *)D_00668740[id]->pad02 == 1) {
+    if (D_00668740[id]->h02 == 1) {
         return;
     }
     {
@@ -276,9 +276,8 @@ void TOSetMessageFunc(s32 i, s32 k)
     }
 }
 
-int TOGetWordCount(int id, int address)
+int TOGetWordCount(int id, u8 *s)
 {
-    u8 *s = (u8 *)address;
     int count = 0;
     while (*s >= 3) {
         switch (TOGetGroup(*s)) {
@@ -300,9 +299,8 @@ int TOGetWordCount(int id, int address)
     return count;
 }
 
-int TOGetWordCountLimit(int id, int address, int limit)
+int TOGetWordCountLimit(int id, u8 *s, int limit)
 {
-    u8 *s = (u8 *)address;
     int count = 0;
     while (*s > limit) {
         switch (TOGetGroup(*s)) {
@@ -569,8 +567,7 @@ int func_00205480(u8 *s)
     return n;
 }
 
-/* DEBT(CAST) */
-s32 TOSetMessageAuto(s32 w, s32 a, s32 b) {
+s32 TOSetMessageAuto(s32 w, u8 *a, u8 *b) {
     MenuCmd **temp_20;
     MenuCmd *temp_2_3;
     MenuCmd *temp_3;
@@ -578,7 +575,7 @@ s32 TOSetMessageAuto(s32 w, s32 a, s32 b) {
     MenuCmd *temp_4;
     s32 temp_2;
     s32 temp_2_2;
-    s32 var_17;
+    u8 *var_17;
 
     var_17 = b;
     temp_2 = TOGetFFXLangSwapFlag();
@@ -587,65 +584,29 @@ s32 TOSetMessageAuto(s32 w, s32 a, s32 b) {
     }
     temp_20 = &D_00668740[w];
     temp_3 = *temp_20;
-    (*(s32 *)((u8 *)(temp_3) + (0x4C))) = a;
-    (*(s32 *)((u8 *)(temp_3) + (0x64))) = var_17;
-    (*(s32 *)((u8 *)(temp_3) + (0x50))) = a;
-    (*(s32 *)((u8 *)(temp_3) + (0x68))) = var_17;
+    temp_3->primaryText = a;
+    temp_3->alternateText = var_17;
+    temp_3->primaryPage = a;
+    temp_3->alternatePage = var_17;
     temp_2_2 = TOGetFFXLangSwapFlag();
     if ((temp_2_2 == 1) && (func_001BD360() == temp_2_2)) {
         temp_2_3 = *temp_20;
-        (*(s32 *)((u8 *)(temp_2_3) + (0x80))) = (s32) (*(s32 *)((u8 *)(temp_2_3) + (0x64)));
-        temp_2_3->x84 = (*(s32 *)((u8 *)(temp_2_3) + (0x68)));
+        temp_2_3->messageStart = temp_2_3->alternateText;
+        temp_2_3->pageStart = temp_2_3->alternatePage;
     } else {
         temp_3_2 = D_00668740[w];
-        (*(s32 *)((u8 *)(temp_3_2) + (0x80))) = (s32) (*(s32 *)((u8 *)(temp_3_2) + (0x4C)));
-        temp_3_2->x84 = (*(s32 *)((u8 *)(temp_3_2) + (0x50)));
+        temp_3_2->messageStart = temp_3_2->primaryText;
+        temp_3_2->pageStart = temp_3_2->primaryPage;
     }
-    (*(s16 *)((u8 *)(D_00668740[w]) + (0x20))) = 0;
+    D_00668740[w]->h20 = 0;
     if (MsGetSaveConfigCreditName() == 1) {
-        (*(s16 *)((u8 *)(D_00668740[w]) + (0x22))) = 1;
+        D_00668740[w]->creditName = 1;
     } else {
-        (*(s16 *)((u8 *)(D_00668740[w]) + (0x22))) = 0;
+        D_00668740[w]->creditName = 0;
     }
     temp_4 = D_00668740[w];
     return temp_4->fD4(temp_4);
 }
-
-typedef struct {
-    s16 h00;
-    s16 h02;
-    s16 h04;
-    s16 h06;
-    s32 w08;
-    u8 pad0C[4];
-    u16 h10;
-    u8 pad12[8];
-    s16 h1A;
-    s16 h1C;
-    s16 h1E;
-    s16 h20;
-    s16 h22;
-    s16 h24;
-    s16 h26;
-    s16 h28;
-    s16 h2A;
-    u8 pad2C[4];
-    u16 h30;
-    u16 h32;
-    u8 pad34[4];
-    s16 h38;
-    s16 h3A;
-    s16 h3C;
-    s16 h3E;
-    u8 x40[0x44];
-    u8 *p84;
-    u8 pad88[8];
-    s32 w90;
-    s32 w94;
-    s32 w98;
-    u8 pad9C[0xD4 - 0x9C];
-    s32 (*fD4)();
-} RenewMsgCmd;
 
 extern u8 D_00323910[];
 int TOGetMessageWindowMode(void);
@@ -653,75 +614,74 @@ void _TOScanSelecterWH(int a, u8 *s, int b, int c);
 int TOGetChangeMacroWidth(int a, u8 *s, int b);
 u8 *TOGetChangeMacroAddress(int a, u8 *s);
 
-int TOSwapRenewMessage(MenuCmd *mc)
+int TOSwapRenewMessage(MenuCmd *m)
 {
-    RenewMsgCmd *m = (RenewMsgCmd *)mc; /* DEBT(CAST): MenuCmd lacks layout fields */
     s16 w = 0;
     s16 h = 0;
     u8 *p;
 
     m->fD4(m);
-    p = m->p84;
-    if (m->w08 == 0) {
+    p = m->pageStart;
+    if (m->x08 == 0) {
         int cnt;
         s16 gx, gy;
 
         m->h02 = 0;
-        cnt = TOGetWordCount(m->h04, p);
-        m->w98 = cnt;
-        m->w90 = cnt;
-        m->w94 = cnt;
-        _TOGetMessageWH(m->h04, p, &m->h3C, &m->h3E, m->h1A, 1);
+        cnt = TOGetWordCount(m->id, p);
+        m->x98 = cnt;
+        m->x90 = cnt;
+        m->x94 = cnt;
+        _TOGetMessageWH(m->id, p, &m->h3C, &m->h3E, m->h1A, 1);
         if (TOGetMessageWindowMode() == 1) {
-            gx = m->h30 + (m->h38 - m->h3C) / 2;
+            gx = m->x + (m->w - m->h3C) / 2;
             gy = 1;
         } else {
-            gx = m->h30 + (m->h38 - m->h3C) / 2;
-            gy = m->h32 + (m->h3A - m->h3E) / 2;
+            gx = m->x + (m->w - m->h3C) / 2;
+            gy = m->y + (m->h - m->h3E) / 2;
         }
-        graphicFontGetScreenWH(m->x40, gx, gy, m->h3C, m->h3E);
-        if (m->h1E == 1) {
-            _TOScanSelecterWH(m->h04, m->p84, m->h1A, 1);
+        graphicFontGetScreenWH(m->rect, gx, gy, m->h3C, m->h3E);
+        if (m->w1E == 1) {
+            _TOScanSelecterWH(m->id, m->pageStart, m->h1A, 1);
         }
     } else {
-        m->h24 = TOGetWordCountLimit(m->h04, p, 3);
-        m->h28 = m->h24;
-        if (m->h24 > 0) {
-            m->h28 += TOGetWordCountLimit(m->h04, D_00323910, 0);
+        m->prefixWords = TOGetWordCountLimit(m->id, p, 3);
+        m->totalWords = m->prefixWords;
+        if (m->prefixWords > 0) {
+            m->totalWords += TOGetWordCountLimit(m->id, D_00323910, 0);
         }
-        if (m->h22 == 1) {
-            p = (u8 *)_TOGetMessageWH(m->h04, p, &w, &h, m->h1A, m->h10 | 3);
+        if (m->creditName == 1) {
+            p = (u8 *)_TOGetMessageWH(m->id, p, &w, &h, m->h1A, m->h10 | 3);
             if (w > 0) {
-                w += TOGetChangeMacroWidth(m->h04, D_00323910, m->h1A);
+                w += TOGetChangeMacroWidth(m->id, D_00323910, m->h1A);
             }
-            m->h2A = w;
-            _TOGetMessageWH(m->h04, p, &m->h3C, &m->h3E, m->h1A, m->h10 | 1);
+            m->prefixWidth = w;
+            _TOGetMessageWH(m->id, p, &m->h3C, &m->h3E, m->h1A, m->h10 | 1);
             m->h3C += w;
-            m->w90 = m->h28;
+            m->x90 = m->totalWords;
         } else {
-            p = (u8 *)_TOGetMessageWH(m->h04, p, &w, &h, m->h1A, m->h10 | 3);
-            _TOGetMessageWH(m->h04, p, &m->h3C, &m->h3E, m->h1A, m->h10 | 1);
+            p = (u8 *)_TOGetMessageWH(m->id, p, &w, &h, m->h1A, m->h10 | 3);
+            _TOGetMessageWH(m->id, p, &m->h3C, &m->h3E, m->h1A, m->h10 | 1);
         }
-        graphicFontGetScreenWH(m->x40, (s16)(m->h30 + (m->h38 - m->h3C) / 2), (s16)(m->h32 + (m->h3A - m->h3E) / 2), m->h3C, m->h3E);
-        m->w98 = TOGetWordCount(m->h04, m->p84);
-        if (m->h22 == 1 && m->h24 > 0) {
-            m->w98 += TOGetWordCount(0, TOGetChangeMacroAddress(0, D_00323910));
+        graphicFontGetScreenWH(m->rect, (s16)(m->x + (m->w - m->h3C) / 2), (s16)(m->y + (m->h - m->h3E) / 2), m->h3C, m->h3E);
+        m->x98 = TOGetWordCount(m->id, m->pageStart);
+        if (m->creditName == 1 && m->prefixWords > 0) {
+            m->x98 += TOGetWordCount(0, TOGetChangeMacroAddress(0, D_00323910));
         }
-        if (m->h24 > 0) {
-            if (m->h22 == 1) {
-                if (m->w98 == m->h28) {
+        if (m->prefixWords > 0) {
+            if (m->creditName == 1) {
+                if (m->x98 == m->totalWords) {
                     m->h02 = 1;
                 }
             } else {
-                if (m->w98 == m->h24) {
+                if (m->x98 == m->prefixWords) {
                     m->h02 = 1;
                 }
             }
         }
-        m->w90 = m->w98;
-        m->w94 = m->w98;
-        if (m->h1E == 1) {
-            _TOScanSelecterWH(m->h04, m->p84, m->h1A, 1);
+        m->x90 = m->x98;
+        m->x94 = m->x98;
+        if (m->w1E == 1) {
+            _TOScanSelecterWH(m->id, m->pageStart, m->h1A, 1);
         }
     }
     return 0;
@@ -729,7 +689,7 @@ int TOSwapRenewMessage(MenuCmd *mc)
 
 void func_002059C8(int i, u8 *text)
 {
-    D_00668740[i]->x84 = (s32)text;
+    D_00668740[i]->pageStart = text;
     D_00668740[i]->text = TOGetPageEndAddress(text);
 }
 
@@ -877,7 +837,7 @@ int func_00205DB8(int i)
 void func_00205DD8(void) {
 }
 
-int func_00205DE0(int v)
+int func_00205DE0(const char *text)
 {
     return 0x640064;
 }
@@ -990,7 +950,7 @@ int _TOGetMessageWH(int id, u8 *s, s16 *outW, s16 *outH, int a4, int a5)
     do {
         switch (TOGetGroup(*s)) {
         case 4:
-            if (id >= 0 && ((RenewMsgCmd *)D_00668740[id])->h10 == 0x4000) {
+            if (id >= 0 && D_00668740[id]->h10 == 0x4000) {
                 func_002021F8(s, buf);
                 func_00205228(buf, a4, &charW);
             } else {
@@ -1036,7 +996,7 @@ int _TOGetMessageWH(int id, u8 *s, s16 *outW, s16 *outH, int a4, int a5)
             break;
         case 2:
             if (*s == 7) {
-                if (id >= 0 && s[1] == 0x38 && ((RenewMsgCmd *)D_00668740[id])->h24 == 0) {
+                if (id >= 0 && s[1] == 0x38 && D_00668740[id]->prefixWords == 0) {
                     ((s16 *)D_00668740[id])[7] = 1;
                 }
                 if ((s8)(s[1] - 0x40) >= 0) {
@@ -1109,7 +1069,7 @@ void _TOScanSelecterWH(int id, u8 *s, int a2, int a3)
     do {
         switch (TOGetGroup(*s)) {
         case 4:
-            if (((RenewMsgCmd *)D_00668740[id])->h10 == 0x4000) {
+            if (D_00668740[id]->h10 == 0x4000) {
                 func_002021F8(s, buf);
                 func_00205228(buf, a2, &charW);
             } else {
@@ -1376,7 +1336,7 @@ u8 *TOGetChangeMacroAddress(int id, u8 *s)
             }
         } else {
             tbl = (u8 *)D_003241C0;
-            off = *(u16 *)(tbl + (s[1] - 0x50) * 4 + ((RenewMsgCmd *)D_00668740[id])->h20 * 2);
+            off = *(u16 *)(tbl + (s[1] - 0x50) * 4 + D_00668740[id]->h20 * 2);
             ret = tbl + off;
         }
         break;
@@ -1404,7 +1364,7 @@ u8 *TOGetChangeMacroAddress(int id, u8 *s)
     case 0x21:
     case 0x22:
         tbl = (u8 *)(D_0066AF00[func_001BD360()]->w - 19)[s[0]];
-        off = *(u16 *)(tbl + idx * 4 + ((RenewMsgCmd *)D_00668740[id])->h20 * 2);
+        off = *(u16 *)(tbl + idx * 4 + D_00668740[id]->h20 * 2);
         ret = tbl + off;
         break;
     case 0x23:

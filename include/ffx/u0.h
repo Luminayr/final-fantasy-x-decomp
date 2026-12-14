@@ -13,7 +13,7 @@ void func_00104F28(int a, int b);
 struct R0Heap;
 void func_0011BF50(struct R0Heap *h);
 void Sg_MemCheckHeap(struct R0Heap *h, void *b, s32 c);
-void AtelActorSetUp2(int a, ScrBlobQ *b, int c, int d, int e, int f, int g);
+void AtelActorSetUp2(int a, ScrBlobQ *b, AtelTextEntry *messages, AtelTextEntry *secondary, int e, AtelDbgWork *dbg, int g);
 extern float D_0057F664;
 extern float D_003038F0;
 extern float D_0057F670;

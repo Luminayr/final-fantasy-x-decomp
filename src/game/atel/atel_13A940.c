@@ -72,7 +72,7 @@ s32 func_0013AB38(s32 a, s32 b) {
     return v0;
 }
 
-Effect *AtelGetMesWinWork(int id)
+AtelMessageWindow *AtelGetMesWinWork(int id)
 {
     id = id < 0 ? 0 : (id < 8 ? id : 7);
     return &D_0058E630[func_00138C68()][id];

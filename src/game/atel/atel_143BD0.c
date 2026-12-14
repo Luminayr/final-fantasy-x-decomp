@@ -302,7 +302,7 @@ void AtelInitBasicWork(AtelBasicInitInfo *arg, int clearMyWork)
     a->hdr = hdr;
     a->id = id;
     for (i = 7; i >= 0; i--) {
-        a->data.debugWords[i] = 0;
+        a->data.debugBuffers[i] = 0;
     }
     if (flag == 0) {
         return;
@@ -519,23 +519,14 @@ s32 func_00144810(ScrBlobQ *bin) {
     return size;
 }
 
-typedef struct SrcDebugEnt {
-    int a, b, c;
-} SrcDebugEnt;
-
-typedef struct SrcDebug {
-    int count;
-    SrcDebugEnt ent[8];
-} SrcDebug;
-
-void AtelInitSourceCodeDebugWork(int id, SrcDebug *src)
+void AtelInitSourceCodeDebugWork(int id, AtelDbgWork *src)
 {
     if (src != 0) {
         Actor *x = AtelGetBasicWork(id);
         int i = src->count - 1;
         i = (i >= 0) ? ((i < 8) ? i : 7) : 0;
         for (; i >= 0; i--) {
-            x->data.debugWords[i] = src->ent[i].a;
+            x->data.debugBuffers[i] = src->entries[i].buffer;
         }
     }
 }
@@ -573,7 +564,7 @@ void func_00138C78(int v);
 
 void func_001449D0(s32 mode) {
     s32 old = func_00138C68();
-    Effect *win;
+    AtelMessageWindow *win;
     s32 i;
 
     func_00138C78(mode);
@@ -583,11 +574,11 @@ void func_001449D0(s32 mode) {
         win->h02 = 0;
         win->h04 = 0x200;
         win->h06 = 0x1A0;
-        win->w10 = 0x50000080;
+        win->col.w = 0x50000080;
         win->w28 = 0;
-        win->w08 = (s32)D_0030B8C0;
+        win->message = D_0030B8C0;
         win->kind = 0;
-        win->h16 = 0;
+        win->options = 0;
         win->b1C = 0;
         win->b1D = 0;
         win->b1E = 0;
@@ -618,7 +609,7 @@ void AtelUpdateWindowStatus(void)
     int i;
 
     for (i = 0; i < 8; i++) {
-        Effect *eff = AtelGetMesWinWork(i);
+        AtelMessageWindow *eff = AtelGetMesWinWork(i);
         eff->kind = TOGetWindowStatus(i);
         if (eff->kind == 4) {
             eff->kind = 0;
@@ -666,7 +657,7 @@ void AtelUpdateWindowStatus(void)
 int func_00144CD0(void)
 {
     int i;
-    Effect *effect;
+    AtelMessageWindow *effect;
     u8 flags;
 
     for (i = 0; i < 8; i++)
@@ -677,7 +668,7 @@ int func_00144CD0(void)
             flags = effect->b1D;
             if (flags & 0x22)
                 return 2;
-            if (effect->h16)
+            if (effect->options)
                 return 1;
             if (flags & 0x10)
                 return 1;
@@ -743,7 +734,7 @@ EvGameState *AtelRequireCtrlWork(int a0, ScrBlobQ *a1, s32 a2, s32 a3)
     r->beforeExec = 0;
     r->afterExec = 0;
     r->f60 = 0;
-    r->p34 = 0;
+    r->messages = 0;
     r->h1A = a0;
     r->scriptData44 = 0;
     r->b1EA = 0;
@@ -1073,6 +1064,6 @@ void func_001458B0(int id, ScrBlobQ *bin, int aux, int index)
     x->w8 = aux;
     x->hdr = hdr;
     for (i = 7; i >= 0; i--) {
-        x->data.debugWords[i] = 0;
+        x->data.debugBuffers[i] = 0;
     }
 }

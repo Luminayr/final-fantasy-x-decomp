@@ -507,7 +507,7 @@ typedef struct {
  * Script-VM opcode handlers (chunks 0x127880-0x12DD80).  Every handler is
  * int/float f(Actor *a, <per-opcode state block> *op, ScriptCtx *ctx); operands
  * are popped from the script stream with AtelPopStackInteger (int) / AtelPopStackFloat (float).
- * DEBT(NAME): all type names below (Actor, ActorSlot, Effect, ScriptCtx, ...) are guesses
+ * DEBT(NAME): all type names below (Actor, ActorSlot, AtelMessageWindow, ScriptCtx, ...) are guesses
  * made from field usage only.
  * DEBT(TYPE): the "op" parameter type differs per opcode family, so unknown ones are void *.
  */
@@ -707,6 +707,24 @@ typedef struct AtelSepHeader {
     s32 sizes[8]; /* Top two bits of the first size encode format flags. */
 } AtelSepHeader;
 
+typedef struct AtelTextEntry {
+    u16 offset;
+    u16 options;
+    u16 secondaryOffset;
+    u16 h06;
+} AtelTextEntry;
+
+typedef struct AtelDebugEntry {
+    void *buffer;
+    char *source;
+    int size;
+} AtelDebugEntry;
+
+typedef struct AtelDbgWork {
+    int count;
+    AtelDebugEntry entries[8];
+} AtelDbgWork;
+
 typedef struct AtelEventHeader {
     char magic[4];
     int scriptOffset;
@@ -866,7 +884,7 @@ typedef struct Actor {
     /* 0x004 */ ScrBlobQ *blob;
     /* 0x008 */ int w8;
     /* 0x00C */ union {
-        int debugWords[8];
+        void *debugBuffers[8];
         struct {
             u8 pad0C[0xC];
             u16 h18;
@@ -968,28 +986,28 @@ typedef struct AtelOperation {
 } AtelOperation;
 
 /* effect/particle record returned by AtelGetMesWinWork (DEBT(NAME): guess, member names too) */
-typedef struct Effect {
+typedef struct AtelMessageWindow {
     /* 0x00 */ s16 h00;
     /* 0x02 */ s16 h02;
     /* 0x04 */ s16 h04;
     /* 0x06 */ s16 h06;
-    /* 0x08 */ int w08;
-    /* 0x0C */ int w0C;
-    /* 0x10 */ int w10;
+    /* 0x08 */ char *message;
+    /* 0x0C */ char *alternateMessage;
+    /* 0x10 */ union { u32 w; u8 c[4]; } col;
     /* 0x14 */ u16 kind;
-    /* 0x16 */ u16 h16;
+    /* 0x16 */ u16 options;
     /* 0x18 */ int w18;
     /* 0x1C */ u8 b1C;
     /* 0x1D */ u8 b1D;
     /* 0x1E */ s8 b1E;
     /* 0x1F */ s8 b1F;
     /* 0x20 */ s8 b20;
-    /* 0x21 */ u8 pad21;
+    /* 0x21 */ s8 b21;
     /* 0x22 */ u8 b22;
     /* 0x23 */ u8 b23;
     /* 0x24 */ int w24;
     /* 0x28 */ int w28;
-} Effect;
+} AtelMessageWindow;
 
 /* DEBT(TYPE): per-opcode state blocks; the real layout is probably one union */
 typedef struct OpArgs {
@@ -1044,8 +1062,8 @@ typedef struct EvGameState {
     void (*onOpcode)(int id, u32 op);
     char *vars0;
     char *vars1;
-    char *p34;
-    char *p38;
+    AtelTextEntry *messages;
+    AtelTextEntry *alternateMessages;
     u8 pad3C[8];
     void *scriptData44;
     ScrBlobQ *script;
@@ -2154,10 +2172,15 @@ typedef struct GsEnt8 { /* 8-byte entry: id/sub pair */
     u8 pad5[3];
 } GsEnt8;
 
+typedef struct V3TxtOfs { u16 ofs; u16 pad; } V3TxtOfs;
+
 typedef struct Gs32 { /* 32-byte record, copied as a whole by func_001AF990 */
-    s32 w0;
+    s8 actorCount;
+    u8 pad1[3];
     s32 handle;
-    s32 w8, wC, w10, w14;
+    s32 w8, wC;
+    void *requests;
+    V3TxtOfs *messages;
     s32 w18;
     s8 *p1C;
 } Gs32;
@@ -2256,7 +2279,7 @@ typedef struct GameState {
     u16 hAE;
     u16 hB0;
     u8 padB2[0xB4 - 0xB2];
-    Gs32 h32[2]; /* DEBT(TYPE): count guessed (indexed up to 2 elsewhere) */
+    Gs32 h32[2]; /* 0xB4..0xF3, bank indices checked in func_001B1C70 */
     GsTbl *pF4;
     GsEnt14 *pF8;
     void *pFC;
@@ -2526,7 +2549,7 @@ typedef struct TextWin {
     /* 0x4C */ u8 pad4C[0x30];
     /* 0x7C */ u8 *cur;
     /* 0x80 */ u8 *text;
-    /* 0x84 */ s32 f84;
+    /* 0x84 */ u8 *f84;
     /* 0x88 */ u8 pad88[4];
     /* 0x8C */ s32 f8C;
     /* 0x90 */ s32 f90;
@@ -3987,7 +4010,7 @@ typedef union {
 typedef s32 (*MenuFn)();
 typedef struct MenuCmd {
     /* 0x00 */ s16 w00;
-    /* 0x02 */ u8 pad02[2];
+    /* 0x02 */ s16 h02;
     /* 0x04 */ s16 id;
     /* 0x06 */ u8 pad06[0x08 - 0x06];
     /* 0x08 */ s32 x08;
@@ -4001,7 +4024,12 @@ typedef struct MenuCmd {
     /* 0x1A */ s16 h1A;
     /* 0x1C */ s16 w1C;
     /* 0x1E */ s16 w1E;
-    /* 0x20 */ u8 pad20[0x2C - 0x20];
+    /* 0x20 */ s16 h20;
+    /* 0x22 */ s16 creditName;
+    /* 0x24 */ s16 prefixWords;
+    /* 0x26 */ s16 h26;
+    /* 0x28 */ s16 totalWords;
+    /* 0x2A */ s16 prefixWidth;
     /* 0x2C */ s16 state;
     /* 0x2E */ s16 sub;
     /* 0x30 */ s16 x;
@@ -4012,10 +4040,17 @@ typedef struct MenuCmd {
     /* 0x3A */ s16 h;
     /* 0x3C */ s16 h3C;
     /* 0x3E */ s16 h3E;
-    /* 0x40 */ u8 pad40[0x4B - 0x40];
+    /* 0x40 */ s16 rect[4];
+    /* 0x48 */ u8 pad48[3];
     /* 0x4B */ u8 b4B;
-    /* 0x4C */ u8 pad4C[0x84 - 0x4C];
-    /* 0x84 */ s32 x84;
+    /* 0x4C */ u8 *primaryText;
+    /* 0x50 */ u8 *primaryPage;
+    /* 0x54 */ u8 pad54[0x10];
+    /* 0x64 */ u8 *alternateText;
+    /* 0x68 */ u8 *alternatePage;
+    /* 0x6C */ u8 pad6C[0x14];
+    /* 0x80 */ u8 *messageStart;
+    /* 0x84 */ u8 *pageStart;
     /* 0x88 */ u8 *text;
     /* 0x8C */ s32 x8C;
     /* 0x90 */ s32 x90;

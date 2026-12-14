@@ -732,15 +732,15 @@ void AtelRegistCallbackQue2(int queue, AtelQueueCallback fn, char *name);
 EvGameState *AtelGetCurCtrlWork(void);
 ActorState *AtelGetPosWorkAdrs(Actor *a);
 void func_0013A6D8(int v);
-int func_0013A8A0(int v);
-int func_0013A8E0(int v);
-int func_0013A900(int v, int w); /* DEBT(TYPE): asm reads (int a); C callers c_1298E8.c:99 pass 2 */
+char *func_0013A8A0(int v);
+char *func_0013A8E0(int v);
+int func_0013A900(int index, int unused);
 int func_0013AAD8(void);
 int func_0013AAF8(void);
 int func_0013AB08(void);
 int func_0013AB18(void);
 int func_0013AB28(void);
-Effect *AtelGetMesWinWork(int id);
+AtelMessageWindow *AtelGetMesWinWork(int id);
 Actor *AtelGetBasicWork(int id);
 int AtelRegistSignal2(AtelSignalRequest *request);
 int AtelGetActorBufferSize(ScrBlobQ *bin);
@@ -837,7 +837,7 @@ int brnd(int v);
 void MsSetSavePlyJoin(int v, int f);
 int MsExchangeSaveParty(int a, int b);
 int TOGetMessageStatus(int a);
-int func_00205DE0(int v); /* callee asm reads no argument register (unused parameter); C callers c_1298E8.c:135 pass 1 */
+int func_00205DE0(const char *text);
 int func_002075F8(int v);
 float func_002D4290(float v);
 float func_002D4338(float a);
@@ -2362,9 +2362,10 @@ void func_00216EF0(void);
 void func_00216FD8(int a);
 int func_00217200(int a, int b);
 int TOBtlDrawCaptureMonsterMessageWindow(int a, int b);
-void func_002176B0(int w, int x);
-void TODrawAMES_CENTERMES(int w, int x);
-void func_002177B0(int w, int x);
+void func_00217610(int w, u8 *x, int px, int py, int align);
+void func_002176B0(int w, u8 *x);
+void TODrawAMES_CENTERMES(int w, u8 *x);
+void func_002177B0(int w, u8 *x);
 struct R4Wk;
 void func_0021BDC0(struct R4Wk *wk);
 void func_0021FED8(void);
@@ -2445,7 +2446,7 @@ u8 *TOSkipCode(u8 *s); /* next character of a text string (handles multibyte cod
 int TOCloseMessage(int i);
 int TOSetMessageType(int i, int v);
 u8 *func_002052F8(u8 *s, int flags, int *width, int mode); /* DEBT(NAME): measures one glyph/cell, returns next char */ /* DEBT(TYPE): asm reads (int a, int b, int c, int d, int e); C callers c_205228.c:6,c_205228.c:12,... pass 4 */
-int TOSetMessageAuto(int w, int a, int b);
+int TOSetMessageAuto(int w, u8 *primary, u8 *alternate);
 /* measures string: width and height out. DEBT(TYPE): all args guessed */
 int _TOGetMessageWH(int font, u8 *text, s16 *w, s16 *h, int style, int flags);
 int TOBtlSetMacroCommandType(int a, int b, int c);
