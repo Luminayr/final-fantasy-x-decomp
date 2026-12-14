@@ -140,7 +140,7 @@ extern void *D_01B1A06C;
 
 extern void func_00110A88(void *, s32);
 extern void func_0014D3F0(int a, int b, int c);
-extern void func_001CE050(s32, s32);
+extern int func_001CE050(s32, s32);
 extern void func_00298F38(void *);
 extern void *func_002B49A0(s32, s32, s32);
 
@@ -903,6 +903,7 @@ loop:
         D_01B04F70.w = 1.0f;
         p51B0_91->x = 0;
         func_001CE050(D_01B00B84, 179);
+        __asm__ volatile("" ::: "$3"); /* DEBT(ORDER): form the character address in v0 after the call. */
         func_00110A88(ptr_char(&D_01B04B90_8)->p58, 0);
         w->w2C = 0;
         w->state++;
