@@ -11,7 +11,7 @@ typedef struct Oef2Hdr {
 } __attribute__((aligned(8))) Oef2Hdr;
 
 /* Tables 2 and 3 hold inline descriptors. Relocation fills their data addresses. */
-typedef struct {
+typedef struct Oef2Texture {
     union { u32 word; u16 halfwords[2]; } header;
     u8 pad04[4];
     u8 x;
@@ -27,7 +27,7 @@ typedef struct {
     s8 relocated;
 } Oef2Texture;
 
-typedef struct {
+typedef struct Oef2Clut {
     u16 address;
     u16 size16;
     u32 data;

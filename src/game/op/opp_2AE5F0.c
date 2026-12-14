@@ -370,17 +370,17 @@ u8 *func_002AECB8(ScriptThread *o, OpusPool *r, u8 *p, AnimWork *w)
     int v;
 
     if (!(o->flags & 0x1000)) {
-        v = D_00703E20.b6C[i] + 1;
+        v = D_00703E20.weaponLevel[i] + 1;
         if (v >= 0x7F) {
             v = 0x7F;
         }
     } else {
-        v = D_00703E20.b6C[i] - 1;
+        v = D_00703E20.weaponLevel[i] - 1;
         if (v <= 0) {
             v = 0;
         }
     }
-    D_00703E20.b6C[i] = v;
+    D_00703E20.weaponLevel[i] = v;
     return p + 2;
 }
 

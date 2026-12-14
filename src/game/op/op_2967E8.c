@@ -709,9 +709,9 @@ void op_et_monster_free(Chr *key)
                     mask <<= 1;
                 }
                 op_oef2_sep_free_all(mask);
-                func_002973A8(_mfree_D_00703E20.b[idx]);
-                _mfree_D_00703E20.b[idx] = 0;
-                _mfree_D_00703E20.b60[idx] = 0;
+                func_002973A8(_mfree_D_00703E20.resources[idx]);
+                _mfree_D_00703E20.resources[idx] = 0;
+                _mfree_D_00703E20.textureMask.bits[idx] = 0;
                 opus_mdc_free(e->w8, key, (int)o->heap);
             }
         }
@@ -737,13 +737,13 @@ int func_00297A10(int h)
         return -1;
     }
     for (i = 0; i < 8; i++) {
-        if (D_00703E20.b[i] == h) {
+        if (D_00703E20.resources[i] == h) {
             return 0;
         }
     }
     for (i = 0; i < 8; i++) {
-        if (D_00703E20.b[i] == 0) {
-            D_00703E20.b[i] = h;
+        if (D_00703E20.resources[i] == 0) {
+            D_00703E20.resources[i] = h;
             func_00297530(h);
             return 1;
         }
@@ -756,15 +756,15 @@ void op_et_weapon_init(int h, int f)
     int i;
 
     for (i = 0; i < 4; i++) {
-        if (D_00703E20.a[i] == h) {
+        if (D_00703E20.weapon[i] == h) {
             return;
         }
     }
     for (i = 0; i < 4; i++) {
-        if (D_00703E20.a[i] == 0) {
-            D_00703E20.a[i] = h;
-            D_00703E20.b68[i] = 0;
-            D_00703E20.b6C[i] = 0;
+        if (D_00703E20.weapon[i] == 0) {
+            D_00703E20.weapon[i] = h;
+            D_00703E20.weaponSequence[i] = 0;
+            D_00703E20.weaponLevel[i] = 0;
             D_00703E20.flags[i] = f;
             func_00297530(h);
             return;
@@ -778,10 +778,10 @@ void op_et_weapon_free(int v)
 
     if (i >= 0) {
         func_00120108(D_00574C88);
-        func_002973A8(D_00703E20.a[i]);
-        D_00703E20.a[i] = 0;
-        D_00703E20.b68[i] = 0;
-        D_00703E20.b6C[i] = 0;
+        func_002973A8(D_00703E20.weapon[i]);
+        D_00703E20.weapon[i] = 0;
+        D_00703E20.weaponSequence[i] = 0;
+        D_00703E20.weaponLevel[i] = 0;
         D_00703E20.flags[i] = 0xFF;
     }
 }
@@ -790,8 +790,8 @@ void func_00297BC0(void) {
     int i;
 
     for (i = 0; i < 4; i++) {
-        if (D_00703E20.a[i] != 0) {
-            op_et_weapon_free(D_00703E20.a[i]);
+        if (D_00703E20.weapon[i] != 0) {
+            op_et_weapon_free(D_00703E20.weapon[i]);
         }
     }
 }
@@ -820,8 +820,8 @@ int op_et_weapon_afterimage(Chr *key, int unused1, int unused2, int unused3, int
         idx = 0;
     }
     base = i + 0x30000000;
-    id = (D_00703E20.b68[idx] << 8) + base;
-    D_00703E20.b68[idx]++;
+    id = (D_00703E20.weaponSequence[idx] << 8) + base;
+    D_00703E20.weaponSequence[idx]++;
     opu_et_unit(h, 0, 9, id);
     return id;
 }
@@ -1236,7 +1236,7 @@ int func_00298698(int v) {
     int i;
 
     for (i = 0; i < 8; i++) {
-        if (v == D_00703E20.b[i]) {
+        if (v == D_00703E20.resources[i]) {
             return i;
         }
     }
@@ -1247,7 +1247,7 @@ int func_002986D0(int v) {
     int i;
 
     for (i = 0; i < 4; i++) {
-        if (v == D_00703E20.a[i]) {
+        if (v == D_00703E20.weapon[i]) {
             return i;
         }
     }
@@ -2357,7 +2357,6 @@ found:
 extern ScriptSub *D_00551F00;
 extern char D_00575338[];
 extern SlotEntry _astatus_owu_eff_status[] __asm__("owu_eff_status.NON_MATCHING");
-extern HandlePool _astatus_D_00703E20 __asm__("D_00703E20");
 
 #define MMI_SQ_SW_ZERO(p) __asm__ volatile("sq $0, 0(%0); sw $0, 0x10(%0)" : : "r"(p) : "memory")
 
@@ -2377,7 +2376,7 @@ void op_et_astatus_effect_change(Chr *key, int v)
         func_00120108(D_00575338, ce->key, key, v);
         e = opus_get_eff_status_index((Chr *)id, 0, 0);
         if (e <= 0) {
-            opu_et_unit(_astatus_D_00703E20.cur, 0, 0x40, id);
+            opu_et_unit(D_00703E20.cur, 0, 0x40, id);
             sub = D_00551F00;
         } else {
             SlotEntry *se = &_astatus_owu_eff_status[e];
@@ -2394,7 +2393,7 @@ void op_et_astatus_effect_change(Chr *key, int v)
         if (v & 2) {
             bits |= 8;
         }
-        p = (s16 *)op_oef2_obj_a_get(_astatus_D_00703E20.cur, 0, 0x40);
+        p = (s16 *)op_oef2_obj_a_get(D_00703E20.cur, 0, 0x40);
         if (!(bits & 8)) {
             if (!(sub->hB0 & 0xF)) {
                 MMI_SQ_SW_ZERO(sub);

@@ -4397,19 +4397,25 @@ typedef struct SlotEntry {
     u8 pad1E[2];
 } SlotEntry;
 
-/* NAME guess: small handle pools at D_00703E20 */
+/* ops_init_work clears 0x100 bytes. Each of the eight resource handles
+ * owns two texture/palette pairs, reloaded together by func_002D09E0. */
 typedef struct HandlePool {
-    int cur;                    /* 0x00 */
-    int pad4;
-    int w8;                     /* 0x08 */
-    u8 flags[4];                /* 0x0C */
-    int a[4];                   /* 0x10 */
+    int cur;
+    struct Oef2Hdr *ovl;
+    int w8;
+    u8 flags[4];
+    int weapon[4];              /* 0x10 */
     u8 pad20[0x20];
-    int b[8];                   /* 0x40 */
-    u8 b60[4];
-    u8 pad64[4];
-    u8 b68[4];                  /* 0x68 */
-    s8 b6C[4];                  /* 0x6C: per-handle level byte tested by opu_et_etc */
+    int resources[8];           /* 0x40 */
+    union {
+        u8 bits[8];             /* func_002963E0 and func_00296430 */
+        s8 used[8];             /* opu_tc_load tests bit 7 */
+    } textureMask;              /* 0x60 */
+    u8 weaponSequence[4];       /* 0x68 */
+    s8 weaponLevel[4];          /* 0x6C */
+    u8 pad70[0x10];
+    struct Oef2Texture *tex[8][2]; /* 0x80 */
+    struct Oef2Clut *clut[8][2];   /* 0xC0 */
 } HandlePool;
 
 typedef struct PtrSlots {

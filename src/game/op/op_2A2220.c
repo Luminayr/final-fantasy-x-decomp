@@ -474,15 +474,6 @@ void func_002A2C68(void) {
     }
 }
 
-typedef struct {
-    u8 pad00[0x60];
-    s8 used[8];
-    u8 pad68[0x18];
-    Oef2Texture *tex[8][2];
-    Oef2Clut *clut[8][2];
-} TcPool;
-
-extern TcPool _tc_D_00703E20 __asm__("D_00703E20");
 extern s8 D_00373680[];
 extern char D_005755E8[];
 extern char D_00575618[];
@@ -530,7 +521,7 @@ s16 *opu_tc_load(ScriptThread *o, s16 *p)
         if (idx < 0) {
             goto err;
         }
-        if (_tc_D_00703E20.used[idx] != 0) {
+        if (D_00703E20.textureMask.used[idx] != 0) {
             p += 2;
             break;
         }
@@ -540,7 +531,7 @@ s16 *opu_tc_load(ScriptThread *o, s16 *p)
             int i;
 
             for (i = 0; i < 8; i++) {
-                used_mask |= _tc_D_00703E20.used[i];
+                used_mask |= D_00703E20.textureMask.used[i];
             }
             bit = D_00373680[arg];
             for (i = 0; i < 2; i++) {
@@ -552,10 +543,10 @@ s16 *opu_tc_load(ScriptThread *o, s16 *p)
             goto err;
         found_slot:
             {
-                u8 *base = (u8 *)&_tc_D_00703E20;
-                int off0 = idx * sizeof(_tc_D_00703E20.tex[0]);
-                u8 *clut_b = (u8 *)_tc_D_00703E20.clut;
-                u8 *tex_b = (u8 *)_tc_D_00703E20.tex;
+                u8 *base = (u8 *)&D_00703E20;
+                int off0 = idx * sizeof(D_00703E20.tex[0]);
+                u8 *clut_b = (u8 *)D_00703E20.clut;
+                u8 *tex_b = (u8 *)D_00703E20.tex;
                 /* DEBT(ORDER): Keep base, clut_b, tex_b live here to preserve instruction scheduling. */
                 __asm__("" : "+r"(base), "+r"(clut_b), "+r"(tex_b));
                 base = base + idx;
@@ -565,7 +556,7 @@ s16 *opu_tc_load(ScriptThread *o, s16 *p)
                     int off0_c = off0;
                     /* DEBT(ORDER): Keep base, off0_c live here to preserve instruction scheduling. */
                     __asm__("" : "+r"(base), "+r"(off0_c));
-                    *(s8 *)(base + offsetof(TcPool, used)) = bit;
+                    *(s8 *)(base + offsetof(HandlePool, textureMask.used)) = bit;
                     /* DEBT(ORDER): Store the used mask before clearing either pair. */
                     __asm__ volatile("");
                     {
@@ -610,7 +601,7 @@ s16 *opu_tc_load(ScriptThread *o, s16 *p)
             if (idx < 0) {
                 goto err;
             }
-            if ((_tc_D_00703E20.used[idx] & 0x80) == 0) {
+            if ((D_00703E20.textureMask.used[idx] & 0x80) == 0) {
                 int t0 = func_002963E0(idx);
                 int t1;
                 Oef2Texture *tex;
@@ -633,7 +624,7 @@ s16 *opu_tc_load(ScriptThread *o, s16 *p)
                     func_002B4BA8(src, tex_id, clut_id, a, b);
                 }
                 {
-                    u8 *pool = (u8 *)&_tc_D_00703E20;
+                    u8 *pool = (u8 *)&D_00703E20;
                     /* DEBT(REG): Keep the texture pair offset in v1 through the slot scan. */
                     register int off __asm__("$3");
                     u8 *tex_p;
@@ -643,8 +634,8 @@ s16 *opu_tc_load(ScriptThread *o, s16 *p)
                     Oef2Texture **tp_cur;
                     /* DEBT(ORDER): Keep pool live here to preserve instruction scheduling. */
                     __asm__("" : "+r"(pool));
-                    off = idx * sizeof(_tc_D_00703E20.tex[0]);
-                    tex_p = (u8 *)((TcPool *)pool)->tex;
+                    off = idx * sizeof(D_00703E20.tex[0]);
+                    tex_p = (u8 *)((HandlePool *)pool)->tex;
                     /* DEBT(ORDER): Keep tex_p live here to preserve instruction scheduling. */
                     __asm__ volatile("" : "+r"(tex_p));
                     p_next = p + 2;
@@ -663,7 +654,7 @@ s16 *opu_tc_load(ScriptThread *o, s16 *p)
                             /* DEBT(ORDER): Keep cptr live here to preserve instruction scheduling. */
                             __asm__("" : "+r"(cptr));
                             *tp_cur = tex;
-                            *(Oef2Clut **)(cptr + offsetof(TcPool, clut)) = clut;
+                            *(Oef2Clut **)(cptr + offsetof(HandlePool, clut)) = clut;
                             break;
                         }
                         ii++;

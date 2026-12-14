@@ -1100,7 +1100,7 @@ int func_00296390(int v) {
         return -1;
     }
     for (i = 0; i < 8; i++) {
-        if (D_00703E20.b[i] == v) {
+        if (D_00703E20.resources[i] == v) {
             return i;
         }
     }
@@ -1108,7 +1108,7 @@ int func_00296390(int v) {
 }
 
 int func_002963E0(int k) {
-    int b = D_00703E20.b60[k];
+    int b = D_00703E20.textureMask.bits[k];
     int flag;
     int i;
 
@@ -1129,7 +1129,7 @@ int func_002963E0(int k) {
 }
 
 int func_00296430(int k) {
-    int b = D_00703E20.b60[k];
+    int b = D_00703E20.textureMask.bits[k];
     int flag;
     int i;
 
@@ -1153,7 +1153,7 @@ int opus_get_weapon_index(int v) {
     int i;
 
     for (i = 0; i < 4; i++) {
-        if (D_00703E20.a[i] == v) {
+        if (D_00703E20.weapon[i] == v) {
             return i;
         }
     }
@@ -1176,7 +1176,7 @@ int func_002964F0(int flag) {
 
     for (i = 0; i < 4; i++) {
         if (D_00703E20.flags[i] == flag) {
-            return D_00703E20.a[i];
+            return D_00703E20.weapon[i];
         }
     }
     return 0;

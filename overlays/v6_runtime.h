@@ -44,11 +44,6 @@ typedef struct V6MirrorState {
     s8 b11;
 } V6MirrorState;
 
-typedef struct V6HandlePool {
-    int cur;
-    Oef2Hdr *ovl;
-} V6HandlePool;
-
 typedef struct V6DebugState {
     u8 pad00[0x40];
     u16 h40;
@@ -62,7 +57,7 @@ extern u16 D_00551C98;
 extern u16 D_00551CA0;
 extern u8 D_004F3FD0[];
 extern u8 D_004F4010[];
-extern V6HandlePool D_00703E20;
+extern HandlePool D_00703E20;
 extern V6MirrorState D_00764990;
 extern s8 D_007649A0;
 extern V6DebugState D_2008250;

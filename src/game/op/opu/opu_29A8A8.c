@@ -194,15 +194,15 @@ do_reload:
                 }
             }
             {
-                int h0 = *(int *)&D_00703E20;
+                int h0 = D_00703E20.cur;
                 opu_et_init();
                 obj0 = D_0054D5E8[0];
                 obj0->callbacks = &D_003737A0;
                 op_et_battle_init(h0);
-                func_00297578(*(int *)((u8 *)&D_00703E20 + 8));
+                func_00297578(D_00703E20.w8);
             }
             if (!(*(u16 *)(hw + 0x40) & 0xFE) && (*(u16 *)(hw + 0x40) & 0x1) && reload != 0) {
-                ((void (*)(int, int, int, int))opu_et_unit)(*(int *)&D_00703E20, 0, *(int *)(hw + 0xB0), -2);
+                ((void (*)(int, int, int, int))opu_et_unit)(D_00703E20.cur, 0, *(int *)(hw + 0xB0), -2);
             }
             if ((*(u16 *)(hw + 0x40) & 0x20) && reload != 0 && *(int *)(hw + 0xBC) != 0) {
                 ((void (*)(int, int, int, int))opu_et_unit)(*(int *)(hw + 0x98), 0, *(int *)(hw + 0xBC), -3);

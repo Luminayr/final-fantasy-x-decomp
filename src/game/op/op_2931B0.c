@@ -77,12 +77,6 @@ typedef struct {
     s8 b44;
 } OpInitWork;
 
-typedef struct {
-    s32 w00;
-    s32 w04;
-    void *p08;
-} OpInit703E20;
-
 void op_init_ffx(void)
 {
     u8 *d2 = (u8 *)&D_2008250;
@@ -135,7 +129,7 @@ void op_init_ffx(void)
         opu_et_init();
         fn = D_003737A0.init;
         fn(0);
-        ((OpInit703E20 *)&D_00703E20)->p08 = D_004F8620;
+        D_00703E20.w8 = (int)D_004F8620;
         b10_2 = ((OpInitWork *)&D_00764990)->b10;
         if (b10_2 != 0) {
             register s32 b0d __asm__("$3"); /* DEBT(REG): branch on the second flag in v1 */
@@ -144,15 +138,15 @@ void op_init_ffx(void)
             if (b0d != 0) {
                 if (*(u16 *)(d2 + 0x40) & 1) {
                     s32 v = *(s32 *)(d2 + 0x80);
-                    ((OpInit703E20 *)&D_00703E20)->w00 = v;
+                    D_00703E20.cur = v;
                     op_et_battle_init(v);
                 }
                 if (*(u16 *)(d2 + 0x40) & 0x20) {
-                    ((OpInit703E20 *)&D_00703E20)->p08 = *(void **)(d2 + 0x98);
+                    D_00703E20.w8 = *(int *)(d2 + 0x98);
                 }
             }
         }
-        func_00297578((s32)((OpInit703E20 *)&D_00703E20)->p08);
+        func_00297578(D_00703E20.w8);
     }
     if (((OpInitWork *)&D_00764990)->w1C != 0) {
         func_002B4220(0x3000);
@@ -191,7 +185,7 @@ void ops_init_work(void)
     D_00764990.primary = primary;
     D_00764990.mode15 = 1;
     func_002B37C0();
-    func_002EF0D0(&D_00703E20, 0, 0x100);
+    func_002EF0D0(&D_00703E20, 0, sizeof(D_00703E20));
     p = &D_00703E20.flags[3];
     for (i = 3; i >= 0; i--, p--) {
         *p = 0xFF;

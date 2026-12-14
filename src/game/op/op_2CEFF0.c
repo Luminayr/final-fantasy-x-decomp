@@ -1107,14 +1107,6 @@ void func_002D09D0(u8 a) {
     D_00703FF6 = a;
 }
 
-typedef struct HandlePoolTex {
-    u8 pad0[0x60];
-    s8 b60[8];
-    u8 pad68[0x18];
-    void *tex[8][2];
-    Oef2Clut *clut[8][2];
-} HandlePoolTex;
-
 extern u8 D_00703FF3;
 
 void func_002D09E0(void)
@@ -1123,10 +1115,10 @@ void func_002D09E0(void)
     int j;
 
     if (D_00703FF3 != 0) {
-        HandlePoolTex *pool = (HandlePoolTex *)&D_00703E20;
+        HandlePool *pool = &D_00703E20;
 
         for (i = 0; i < 8; i++) {
-            if (pool->b60[i] != 0) {
+            if (pool->textureMask.used[i] != 0) {
                 for (j = 0; j < 2; j++) {
                     if (pool->tex[i][j] != 0) {
                         op_oef2_texture_load(pool->tex[i][j], 1);

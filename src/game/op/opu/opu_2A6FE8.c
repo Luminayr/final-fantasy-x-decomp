@@ -1452,7 +1452,7 @@ u16 *opu_et_etc(ScriptThread *th, u16 *pc)
         if (chr == 0) {
             pc += 3;
         } else {
-            if (hp->b6C[i] >= 0x21) {
+            if (hp->weaponLevel[i] >= 0x21) {
                 pc = (u16 *)((u8 *)pc + (s16)pc[2]);
             } else {
                 pc += 3;
