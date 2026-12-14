@@ -1,3 +1,4 @@
+#include "ffx/particle_step.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09527
  * Load base: 0x01B00000, .text: 0x01B005F8..0x01B011D0 (9 functions)
  */
@@ -110,7 +111,7 @@ void func_01B00790(OefPartObj *o, int bone, float dx)
         func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
         func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
         D_006A3924 = &D_01B01540;
-        if (_pppRunPart(o, 0x30) != 0) {
+        if (_pppRunPart(o, PARTICLE_STEP_CALLBACKS) != 0) {
             o->enabled = 0;
         }
     }
@@ -180,7 +181,7 @@ int func_01B008A8(void)
             func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
             func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
             D_006A3924 = &D_01B01540;
-            if (_pppRunPart(part, 0x30) != 0) {
+            if (_pppRunPart(part, PARTICLE_STEP_CALLBACKS) != 0) {
                 part->enabled = 0;
             }
         }
@@ -221,7 +222,7 @@ int func_01B008A8(void)
                 func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
                 func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
                 D_006A3924 = &D_01B01540;
-                if (_pppRunPart(part, 0x30) != 0) {
+                if (_pppRunPart(part, PARTICLE_STEP_CALLBACKS) != 0) {
                     part->enabled = 0;
                 }
             }
@@ -271,7 +272,7 @@ int func_01B008A8(void)
                 func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
                 func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
                 D_006A3924 = &D_01B01540;
-                if (_pppRunPart(part, 0x30) != 0) {
+                if (_pppRunPart(part, PARTICLE_STEP_CALLBACKS) != 0) {
                     part->enabled = 0;
                 }
             }
@@ -282,7 +283,7 @@ int func_01B008A8(void)
                     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
                     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
                     D_006A3924 = &D_01B01540;
-                    if (_pppRunPart(part, 0x30) != 0) {
+                    if (_pppRunPart(part, PARTICLE_STEP_CALLBACKS) != 0) {
                         part->enabled = 0;
                     }
                 }

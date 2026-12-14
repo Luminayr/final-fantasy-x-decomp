@@ -1,5 +1,6 @@
 /* tu_287 0x266f10-0x268680: low; ~ppp (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/particle_step.h"
 #include "vu0.h"
 #include "ffx/r6.h"
 #include "ffx/w8.h"
@@ -640,12 +641,12 @@ int _pppRunPart(void *a, int flags)
     T6_ColMgr *m = a;
 
     ppvMng = m;
-    if (flags & 0x10) {
+    if (flags & PARTICLE_BEFORE_STEP) {
         func_002670E0(m);
     }
     func_00267F10(m);
     func_00267AC8(m);
-    if (flags & 0x20) {
+    if (flags & PARTICLE_AFTER_STEP) {
         func_00267150(m);
     }
     return advanceManagerTime(m);
@@ -661,25 +662,25 @@ int _pppRunPartFp(void *a, int flags)
     T6_ColMgr *m = a;
 
     ppvMng = m;
-    if (flags & 0x10) {
+    if (flags & PARTICLE_BEFORE_STEP) {
         func_002670E0(m);
     }
     D_0036F204 = 0;
     func_00267F10(m);
     if (D_0036F204 != 0) {
-        if (flags & 0x20) {
+        if (flags & PARTICLE_AFTER_STEP) {
             func_00267150(m);
         }
         return 1;
     }
     func_00268080(m);
     if (D_0036F204 != 0) {
-        if (flags & 0x20) {
+        if (flags & PARTICLE_AFTER_STEP) {
             func_00267150(m);
         }
         return 1;
     }
-    if (flags & 0x20) {
+    if (flags & PARTICLE_AFTER_STEP) {
         func_00267150(m);
     }
     return advanceManagerTime(m);

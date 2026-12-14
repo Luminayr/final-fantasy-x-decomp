@@ -1,3 +1,4 @@
+#include "ffx/particle_step.h"
 #include "v6_runtime.h"
 
 extern char D_01B085B8[];
@@ -62,7 +63,7 @@ int func_01B00D38(V6HeapOwner *o)
 
     D_006A3924 = m;
     BindParticleResources(m, c);
-    r = _pppRunPart(s, 0x30);
+    r = _pppRunPart(s, PARTICLE_STEP_CALLBACKS);
     if (r != 0) {
         D_006A3924 = m;
         D_01B087D0[s->slotIndex] = 0;

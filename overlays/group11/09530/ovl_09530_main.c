@@ -1,3 +1,4 @@
+#include "particle_step.h"
 #include "p8_particle_setup.h"
 /* Battle-effect overlay 09530: 0x01B00BB8..0x01B015E0 (17 functions) */
 #include "particle_runtime.h"
@@ -50,9 +51,7 @@ void func_01B016D0(char *);
 void func_01B01740(void *, void *, int);
 void func_01B017F0(void *);
 int func_01B01948(void *);
-void func_00267530(void *);
 void func_002675B0(void *);
-void func_00267FA0(void *, int);
 struct Chr;
 void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 void func_00108910(int, int, float *);
@@ -106,7 +105,7 @@ int func_01B00C70(void)
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     D_006A3924 = &D_01B00498;
-    func_00267FA0(&D_01B004D0, 0x30);
+    func_00267FA0(&D_01B004D0, PARTICLE_STEP_CALLBACKS);
     return 1;
 }
 
@@ -149,7 +148,7 @@ int func_01B00EA0(void)
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     D_006A3924 = &D_01B00498;
-    func_00267FA0(&D_01B00550, 0x30);
+    func_00267FA0(&D_01B00550, PARTICLE_STEP_CALLBACKS);
     return 1;
 }
 
@@ -192,7 +191,7 @@ int func_01B010B0(void)
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     D_006A3924 = &D_01B00498;
-    func_00267FA0(&D_01B005D0, 0x30);
+    func_00267FA0(&D_01B005D0, PARTICLE_STEP_CALLBACKS);
     return 1;
 }
 

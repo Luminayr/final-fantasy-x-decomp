@@ -1,3 +1,4 @@
+#include "particle_step.h"
 #include "particle_runtime.h"
 #include "animated_particle.h"
 
@@ -31,9 +32,7 @@ extern AnimatedParticle *func_01B01AC0(void *, void *);
 extern void *func_01B01B20(void *, void *, void *, float);
 extern void func_01B01BF8(void *, int, float, float);
 extern void func_00107378(int, void *);
-extern void func_00267530(void *);
 extern void func_002675B0(void *);
-extern int func_00267FA0(void *, int);
 extern void *func_002B49A0(void *, int, int);
 extern float func_002D56C0(float);
 extern void func_002DCE38(void *, void *, void *);
@@ -124,7 +123,7 @@ int func_01B00DE8(Slot80 *p, void *m)
     func_002DCE38(&D_006A39B0, &D_006A3970, &D_006A3930);
     func_002DCE38(&D_006A3AB0, &D_006A3A70, &D_006A39B0);
     D_006A3924 = &D_01B00528;
-    return func_00267FA0(p, 0x30) == 0;
+    return func_00267FA0(p, PARTICLE_STEP_CALLBACKS) == 0;
 }
 
 int func_01B00E90(Slot80 *p)

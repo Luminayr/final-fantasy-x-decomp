@@ -1,3 +1,4 @@
+#include "particle_step.h"
 #include "particle_runtime.h"
 
 extern HeapCfg *D_01B004BC;
@@ -16,7 +17,6 @@ extern int func_01B063F0(char *, ...);
 extern void func_001A9EE0(void *);
 extern void func_001AACA0(void *);
 extern void func_002675B0(void *);
-extern int func_00267FA0(void *, int);
 extern void func_002DCE38(void *, void *, void *);
 
 void func_01B057B0(void)
@@ -55,6 +55,6 @@ int func_01B05888(void)
     func_002DCE38(&D_006A39B0, &D_006A3970, &D_006A3930);
     func_002DCE38(&D_006A3AB0, &D_006A3A70, &D_006A39B0);
     D_006A3924 = &D_01B004C0;
-    func_00267FA0(&D_01B00570, 0x30);
+    func_00267FA0(&D_01B00570, PARTICLE_STEP_CALLBACKS);
     return 1;
 }

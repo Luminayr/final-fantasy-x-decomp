@@ -1,3 +1,4 @@
+#include "ffx/particle_step.h"
 #include "p8_effects.h"
 #include "vu0.h"
 
@@ -114,7 +115,7 @@ s32 func_01B07440(P8PppMgr *manager, u8 *packet) {
 
                     if (!(cur->flags & 0x4000)) {
                         D_006A3924 = manager;
-                        ret = func_00267FA0(cur, 0x30);
+                        ret = func_00267FA0(cur, PARTICLE_STEP_CALLBACKS);
                     } else {
                         cur->flags &= ~0x4000;
                         ret = 1;

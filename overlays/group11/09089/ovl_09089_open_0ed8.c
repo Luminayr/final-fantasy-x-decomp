@@ -1,3 +1,4 @@
+#include "particle_step.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09089 (shared with 09710)
  * .text: 0x01B00ED8..0x01B01004 (1 function).
  */
@@ -17,8 +18,6 @@ extern void *D_01B008B4;
 extern void *D_01B008B8;
 
 extern void func_01B00D60(float *, void *, float, float);
-extern void func_00267530(void *);
-extern int func_00267FA0(void *, int);
 extern void func_002DCE38(void *, void *, void *);
 extern void func_002DD0C0(void *, float *);
 
@@ -35,7 +34,7 @@ int func_01B00ED8(Slot80 *o)
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     D_006A3924 = &D_01B005F8;
-    if (func_00267FA0(o, 0x30) != 0) {
+    if (func_00267FA0(o, PARTICLE_STEP_CALLBACKS) != 0) {
         D_006A3924 = &D_01B005F8;
         func_00267530(o);
         D_006A3924 = &D_01B005F8;

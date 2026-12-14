@@ -1,3 +1,4 @@
+#include "ffx/particle_step.h"
 #include "common.h"
 
 extern void *D_006A3924;
@@ -43,5 +44,5 @@ s32 func_01B01808(void *s4) {
         void *h = D_01B00808;
         *(volatile void **)&D_006A3924 = h;
     }
-    return func_00267FA0(s4, 0x30) == 0;
+    return func_00267FA0(s4, PARTICLE_STEP_CALLBACKS) == 0;
 }

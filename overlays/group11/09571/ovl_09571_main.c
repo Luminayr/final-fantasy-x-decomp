@@ -1,3 +1,4 @@
+#include "particle_step.h"
 #include "p8_particle_setup.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09571
  * .text: 0x01B007E0..0x01B00D60 (12 functions: tt_scene main + ppp part + delay loop).
@@ -49,9 +50,7 @@ extern void func_001AACA0(void *);
 extern int func_001CDAF8(void *);
 extern void func_001CDC58(void *, int);
 extern void func_001CDDD8(void *);
-extern void func_00267530(void *);
 extern void func_002675B0(void *);
-extern int func_00267FA0(void *, int);
 extern int func_0029B830(int);
 extern void func_002B4980(void *);
 extern int func_002D02E8(void *, unsigned short, unsigned short, int);
@@ -107,7 +106,7 @@ int func_01B00968(void)
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     D_006A3924 = &D_01B00610;
-    return func_00267FA0(&D_01B00640, 0x30) == 0;
+    return func_00267FA0(&D_01B00640, PARTICLE_STEP_CALLBACKS) == 0;
 }
 
 int func_01B00A60(void)

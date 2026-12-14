@@ -1,3 +1,4 @@
+#include "particle_step.h"
 #include "particle_runtime.h"
 
 typedef struct SceneVector {
@@ -28,9 +29,7 @@ extern char D_01B1B0C0[];
 
 void func_01B187C0(void *, void *, float *);
 int func_01B1A348(char *, ...);
-void func_00267530(void *);
 void func_002675B0(void *);
-void func_00267FA0(void *, int);
 struct Chr;
 void func_00107428(struct Chr *chr, int bone, struct SceneVector *in, struct SceneVector *out);
 void func_00108910(int, int, float *);
@@ -81,7 +80,7 @@ int func_01B19930(void)
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     D_006A3924 = &D_01B00510;
-    func_00267FA0(&D_01B00840, 0x30);
+    func_00267FA0(&D_01B00840, PARTICLE_STEP_CALLBACKS);
     return 1;
 }
 
@@ -125,7 +124,7 @@ int func_01B19B08(void)
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     D_006A3924 = &D_01B00510;
-    func_00267FA0(&D_01B00940, 0x30);
+    func_00267FA0(&D_01B00940, PARTICLE_STEP_CALLBACKS);
     return 1;
 }
 

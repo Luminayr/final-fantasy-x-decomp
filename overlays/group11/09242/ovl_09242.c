@@ -1,3 +1,4 @@
+#include "ffx/particle_step.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09242
  * Load base: 0x01B00000, .text: 0x01B00508..0x01B00CA8 (1952 bytes, 9 functions)
  */
@@ -175,7 +176,7 @@ int func_01B00AD0(void)
         func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
         D_006A3924 = &D_01B00D50;
         D_006A3BCC = D_01C00D80;
-        if (_pppRunPart(&D_01B00CD0, 0x30) != 0) {
+        if (_pppRunPart(&D_01B00CD0, PARTICLE_STEP_CALLBACKS) != 0) {
             Ch_EnBodyHit(D_01D00D8C, 1);
             Ch_EnBodyHit(D_01D00D90, 1);
             Ch_SetMotionSpeed(D_01D00D8C, 256);

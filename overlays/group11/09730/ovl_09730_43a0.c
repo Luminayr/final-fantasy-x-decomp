@@ -1,3 +1,4 @@
+#include "ffx/particle_step.h"
 extern void *D_006A3924;
 extern float D_006A3930[16];
 extern float D_006A3970[16];
@@ -19,5 +20,5 @@ int ovl_09730_43a0(void *a0)
         void *p = D_01B007B8;
         D_006A3924 = p;
     }
-    return func_00267FA0(a0, 48) == 0;
+    return func_00267FA0(a0, PARTICLE_STEP_CALLBACKS) == 0;
 }

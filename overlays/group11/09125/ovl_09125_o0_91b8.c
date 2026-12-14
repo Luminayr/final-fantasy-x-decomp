@@ -1,3 +1,4 @@
+#include "particle_step.h"
 #include "ffx/script_slot.h"
 /* Shared P6 -O0 helper (115 instances): P6 ppp effect update node. */
 #include "p6_overlay.h"
@@ -8,12 +9,9 @@ typedef struct P6PppObj {
     P6Vec col0;         /* 0x30 */
     P6Vec col1;         /* 0x40 */
     P6Obj150 *xform;    /* 0x50 */
-    void *mgr;          /* 0x54 */
+    HeapMgr *mgr;          /* 0x54 */
     u8 pad58[0x08];
-    u8 pobj[0x60];      /* 0x60..0xC0 */
-    P6Vec wC0;          /* 0xC0 */
-    u16 hD0[4];         /* 0xD0..0xD8 */
-    u8 padD8[0x08];
+    Slot80 particle;    /* 0x60 */
     PartCallback *partCallbacks;          /* 0xE0 */
     s16 hE4;            /* 0xE4 */
     s16 hE6;            /* 0xE6 */
@@ -32,13 +30,13 @@ extern void *D_006A3BCC;
 
 extern void func_01B096B0(P6Iter *it);
 extern void func_01B09888(P6Vec *dst, P6Vec *src, float s);
-extern int func_01B098D0(void *mgr, void *pobj, int stride);
+extern int func_01B098D0(HeapMgr *mgr, Slot80 *pobj, int flags);
 extern void func_01B09948(P6PppObj *o);
 
 void func_01B091B8(register P6Iter *it)
 {
     P6PppObj *o = (P6PppObj *)it->cur;
-    void *pobj = o->pobj;
+    Slot80 *pobj = &o->particle;
     P6Vec scl;
     int col[4];
     int dummy;
@@ -72,10 +70,10 @@ void func_01B091B8(register P6Iter *it)
             "vftoi12.xyzw $vf29, $vf29\n\t"
             "sqc2 $vf29, 0(%0)"
             : : "r"(col), "r"(&o->col0), "r"(&o->col1) : "memory");
-        o->hD0[0] = col[0];
-        o->hD0[1] = col[1];
-        o->hD0[2] = col[2];
-        o->hD0[3] = col[3];
+        o->particle.scale[0] = col[0];
+        o->particle.scale[1] = col[1];
+        o->particle.scale[2] = col[2];
+        o->particle.scale[3] = col[3];
         if (o->hE4 == 0) {
             o->flags &= ~1;
         }
@@ -93,17 +91,17 @@ void func_01B091B8(register P6Iter *it)
     func_01B09888(&scl, &scl, o->xform->scale.w);
     func_002DD050(&scl, &scl, &o->xform->scale);
     scl.w = 1.0f;
-    func_002DD0B0(&o->wC0, &scl);
+    func_002DD0B0(o->particle.pose.scale, &scl);
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     D_006A3BCC = D_01B00048;
-    if (func_01B098D0(o->mgr, pobj, 0x30) != 0) {
+    if (func_01B098D0(o->mgr, pobj, PARTICLE_STEP_CALLBACKS) != 0) {
         func_01B09948(o);
         o->flags |= 4;
     }
     D_01B00048 = D_006A3BCC;
     if (D_006A3BC4 == 0 && o->partCallbacks != 0) {
-        func_00268610((struct PppMngFull *)pobj, o->partCallbacks, o->wF4);
+        func_00268610(pobj, o->partCallbacks, o->wF4);
     }
     dummy = 0;
 }

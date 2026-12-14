@@ -1,3 +1,4 @@
+#include "ffx/particle_step.h"
 #include "common.h"
 
 typedef struct {
@@ -35,5 +36,5 @@ s32 func_01B01648(Obj1648 *s1) {
         void *h = D_01B00808;
         *(volatile void **)&D_006A3924 = h;
     }
-    return func_00267FA0(s1, 0x30) == 0;
+    return func_00267FA0(s1, PARTICLE_STEP_CALLBACKS) == 0;
 }

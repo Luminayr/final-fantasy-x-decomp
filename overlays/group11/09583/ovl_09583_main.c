@@ -1,3 +1,4 @@
+#include "particle_step.h"
 #include "p8_particle_setup.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09583
  * .text: 0x01B00FB8..0x01B013B0 (6 functions: two ppp part init/run/free triples).
@@ -26,9 +27,7 @@ extern char D_01B01B70[];
 extern u8 D_01B30E00[];
 
 extern int func_01B017B8(char *, ...);
-extern void func_00267530(void *);
 extern void func_002675B0(void *);
-extern int func_00267FA0(void *, int);
 extern void func_002B4980(void *);
 extern int func_002D02E8(void *, unsigned short, unsigned short, int);
 extern void func_002D05F0(int);
@@ -64,7 +63,7 @@ int func_01B01088(Slot80 *o)
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     D_006A3924 = &D_01B00BC8;
-    if (func_00267FA0(o, 0x30) != 0) {
+    if (func_00267FA0(o, PARTICLE_STEP_CALLBACKS) != 0) {
         return 0;
     }
     return D_01B00E98 != 0x1F;
@@ -114,7 +113,7 @@ int func_01B012D8(void)
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     D_006A3924 = &D_01B00BC8;
-    return func_00267FA0(&D_01B00D00, 0x30) == 0;
+    return func_00267FA0(&D_01B00D00, PARTICLE_STEP_CALLBACKS) == 0;
 }
 
 int func_01B01368(void)

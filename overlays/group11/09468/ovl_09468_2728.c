@@ -1,3 +1,4 @@
+#include "particle_step.h"
 #include "vu0.h"
 #include "ovl_09468_node.h"
 
@@ -18,8 +19,6 @@ extern void func_002DD0C0(float *, float *);
 extern void func_002DD068(float *, float *, float);
 extern void func_002DD050(float *, float *, float *);
 extern void func_002DCE38(float *, float *, float *);
-extern int func_00267FA0(void *, int);
-extern void func_00267530(Slot80 *);
 extern void fn_ovl_2ce0(void *);
 
 void ovl_09468_2728(void *node, void *unused)
@@ -107,7 +106,7 @@ void ovl_09468_2728(void *node, void *unused)
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     D_006A3BCC = g_ovl_w_48;
     D_006A3924 = o->mgr;
-    if (func_00267FA0(pobj, 48) != 0) {
+    if (func_00267FA0(pobj, PARTICLE_STEP_CALLBACKS) != 0) {
         D_006A3924 = o->mgr;
         func_00267530(pobj);
         msg[0] = o;

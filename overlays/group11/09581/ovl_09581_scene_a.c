@@ -1,3 +1,4 @@
+#include "ffx/particle_step.h"
 /* EE battle-effect overlay 09581: byte-exact C.
  * .text 0x01B007B0..0x01B00BD4, .rodata 0x01B012F8.
  */
@@ -78,7 +79,7 @@ int func_01B00A60(Slot80 *p)
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     D_006A3924 = &D_01B00540;
-    if (_pppRunPart(p, 0x30) != 0) {
+    if (_pppRunPart(p, PARTICLE_STEP_CALLBACKS) != 0) {
         D_006A3924 = &D_01B00540;
         _pppAllFreePObject(p);
         D_006A3924 = &D_01B00540;

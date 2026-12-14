@@ -1,3 +1,4 @@
+#include "ffx/particle_step.h"
 #include "scene.h"
 
 s32 func_01B013D8(void)
@@ -40,7 +41,7 @@ s32 func_01B013D8(void)
             func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
             func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
             SelectParticleHeap(&D_01B01B60);
-            if (func_00267FA0(&D_01B01AE0, 0x30) != 0) {
+            if (func_00267FA0(&D_01B01AE0, PARTICLE_STEP_CALLBACKS) != 0) {
                 D_01B01AE0.slotIndex = 0;
             }
         }
@@ -53,7 +54,7 @@ s32 func_01B013D8(void)
             func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
             func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
             SelectParticleHeap(&D_01B01B60);
-            if (func_00267FA0(&D_01B01960, 0x30) != 0) {
+            if (func_00267FA0(&D_01B01960, PARTICLE_STEP_CALLBACKS) != 0) {
                 D_01B01960.slotIndex = 0;
             }
         }
@@ -66,7 +67,7 @@ s32 func_01B013D8(void)
             func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
             func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
             SelectParticleHeap(&D_01B01B60);
-            if (func_00267FA0(&D_01B01A60, 0x30) != 0) {
+            if (func_00267FA0(&D_01B01A60, PARTICLE_STEP_CALLBACKS) != 0) {
                 D_01B01A60.slotIndex = 0;
             }
         }
@@ -79,7 +80,7 @@ s32 func_01B013D8(void)
             func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
             func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
             SelectParticleHeap(&D_01B01B60);
-            if (func_00267FA0(&D_01B019E0, 0x30) != 0) {
+            if (func_00267FA0(&D_01B019E0, PARTICLE_STEP_CALLBACKS) != 0) {
                 D_01B019E0.slotIndex = 0;
             }
         }

@@ -1,3 +1,4 @@
+#include "particle_step.h"
 /* Battle-effect overlay 09584: 0x01B010D8..0x01B01554 */
 #include "particle_runtime.h"
 #include "ffx/chr_shade.h"
@@ -31,9 +32,7 @@ int func_002DA610(int, int);
 void func_002B2730(int);
 void func_002675B0(void *);
 void func_002DCE38(void *, void *, void *);
-int func_00267FA0(void *, int);
 void func_00103788(int);
-void func_00267530(void *);
 
 void func_01B010D8(struct Chr **p)
 {
@@ -97,7 +96,7 @@ int func_01B012C0(Slot80 *p)
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     D_006A3924 = &D_01B00928;
-    if (func_00267FA0(p, 0x30) != 0) {
+    if (func_00267FA0(p, PARTICLE_STEP_CALLBACKS) != 0) {
         func_00103788(1);
         return 0;
     }

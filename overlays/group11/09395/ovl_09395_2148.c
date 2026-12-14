@@ -1,3 +1,4 @@
+#include "particle_step.h"
 #include "particle_runtime.h"
 
 typedef struct {
@@ -31,8 +32,6 @@ extern void func_002B5FE8(void *, void *, void *, s32, float);
 extern void func_002DD0B0(void *, void *);
 extern void func_002675B0(void *);
 extern void func_002DCE38(void *, void *, void *);
-extern s32 func_00267FA0(void *, s32);
-extern void func_00267530(void *);
 extern void func_00294A88(void *, void *, s32);
 
 s32 func_01B02148(Slot80 *s3)
@@ -72,7 +71,7 @@ s32 func_01B02148(Slot80 *s3)
         void *p9d8 = D_01B009D8;
         HeapMgr **p6a = &D_006A3924;
         *p6a = p9d8;
-        if (func_00267FA0(s3, 0x30) != 0) {
+        if (func_00267FA0(s3, PARTICLE_STEP_CALLBACKS) != 0) {
             *p6a = p9d8;
             func_00267530(s3);
             *p6a = p9d8;

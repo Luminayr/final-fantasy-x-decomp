@@ -1,3 +1,4 @@
+#include "particle_step.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09685
  * .text: 0x01B01778..0x01B02080 (11 functions).
  */
@@ -35,8 +36,6 @@ extern void func_01B025A8(float *, float);
 extern int func_01B02910(const char *, int);
 extern void func_01B04080(void *, float);
 extern void func_001A9EE0(float *);
-extern void func_00267530(void *);
-extern void func_00267FA0(void *, int);
 extern void func_002DCE08(float *, float *, float *);
 extern void func_002DCE38(void *, void *, void *);
 extern void func_002DCF48(float *, float *);
@@ -138,7 +137,7 @@ void func_01B01A30(int idx, Slot80 *o)
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     D_006A3924 = &D_01B00478;
-    func_00267FA0(o, 0x30);
+    func_00267FA0(o, PARTICLE_STEP_CALLBACKS);
 }
 
 void func_01B01B90(Slot80 *o)
@@ -222,7 +221,7 @@ void func_01B01D98(int idx, Slot80 *o, float alpha)
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     o->scale[3] = (s16)(alpha * 4096.0f);
     D_006A3924 = &D_01B00478;
-    func_00267FA0(o, 0x30);
+    func_00267FA0(o, PARTICLE_STEP_CALLBACKS);
 }
 
 void func_01B01F40(Slot80 *o)

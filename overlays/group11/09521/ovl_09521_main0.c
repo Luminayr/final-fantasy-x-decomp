@@ -1,3 +1,4 @@
+#include "particle_step.h"
 #include "particle_runtime.h"
 
 typedef struct SpawnParticle {
@@ -63,9 +64,7 @@ int func_01B1A348(char *, ...);
 int func_002EFD78(void);
 float func_002D56C0(float);
 void func_002DCEC8(float *, float *);
-void func_00267530(void *);
 void func_002675B0(void *);
-int func_00267FA0(void *, int);
 struct Chr;
 void func_00107428(struct Chr *chr, int bone, struct SceneVector *in, struct SceneVector *out);
 void func_00108910(int, int, float *);
@@ -155,7 +154,7 @@ int func_01B18C90(void)
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     D_006A3924 = &D_01B00510;
-    func_00267FA0(&D_01B00540, 0x30);
+    func_00267FA0(&D_01B00540, PARTICLE_STEP_CALLBACKS);
     return 1;
 }
 
@@ -198,7 +197,7 @@ int func_01B18EC0(void)
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     D_006A3924 = &D_01B00510;
-    if (func_00267FA0(&D_01B005C0, 0x30) != 0) {
+    if (func_00267FA0(&D_01B005C0, PARTICLE_STEP_CALLBACKS) != 0) {
         D_006A3924 = &D_01B00510;
         func_00267530(&D_01B005C0);
         func_01B1A348(D_01B1AF88);
@@ -238,7 +237,7 @@ int func_01B190B0(void)
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     D_006A3924 = &D_01B00510;
-    if (func_00267FA0(&D_01B00640, 0x30) != 0) {
+    if (func_00267FA0(&D_01B00640, PARTICLE_STEP_CALLBACKS) != 0) {
         D_006A3924 = &D_01B00510;
         func_00267530(&D_01B00640);
         func_01B1A348(D_01B1AFB0);
@@ -286,7 +285,7 @@ int func_01B19308(void)
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     D_006A3924 = &D_01B00510;
-    if (func_00267FA0(&D_01B00740, 0x30) != 0) {
+    if (func_00267FA0(&D_01B00740, PARTICLE_STEP_CALLBACKS) != 0) {
         D_006A3924 = &D_01B00510;
         func_00267530(&D_01B00740);
         func_01B1A348(D_01B1AFE8);
@@ -327,7 +326,7 @@ int func_01B19500(void)
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     D_006A3924 = &D_01B00510;
-    if (func_00267FA0(&D_01B006C0, 0x30) != 0) {
+    if (func_00267FA0(&D_01B006C0, PARTICLE_STEP_CALLBACKS) != 0) {
         D_006A3924 = &D_01B00510;
         func_00267530(&D_01B006C0);
         func_01B1A348(D_01B1B018);
@@ -368,7 +367,7 @@ int func_01B196E8(void)
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     D_006A3924 = &D_01B00510;
-    if (func_00267FA0(&D_01B007C0, 0x30) != 0) {
+    if (func_00267FA0(&D_01B007C0, PARTICLE_STEP_CALLBACKS) != 0) {
         D_006A3924 = &D_01B00510;
         func_00267530(&D_01B007C0);
         func_01B1A348(D_01B1B048);

@@ -1,3 +1,4 @@
+#include "ffx/particle_step.h"
 /* Battle-effect overlay 09580: byte-exact C helpers and callbacks. */
 #include "ffx/oef2.h"
 #include "timed_effect.h"
@@ -77,7 +78,7 @@ int func_01B00B28(Slot80 *p)
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     D_006A3924 = &D_01B005B8;
-    return _pppRunPart(p, 0x30) == 0;
+    return _pppRunPart(p, PARTICLE_STEP_CALLBACKS) == 0;
 }
 
 int func_01B00BB0(Slot80 *p)
@@ -132,7 +133,7 @@ int func_01B00D50(Slot80 *p)
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     D_006A3924 = &D_01B005B8;
-    return _pppRunPart(p, 0x30) == 0;
+    return _pppRunPart(p, PARTICLE_STEP_CALLBACKS) == 0;
 }
 
 int func_01B00DE8(Slot80 *p)

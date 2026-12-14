@@ -1,3 +1,4 @@
+#include "particle_step.h"
 #include "particle_runtime.h"
 extern u8 D_01B004F0[];
 extern u8 D_006A3930[], D_006A3970[], D_006A39B0[], D_006A3A70[], D_006A3AB0[];
@@ -12,8 +13,6 @@ extern void func_002DCE08(float *, float *, float *);
 extern void func_002DD0B0(void *, float *);
 extern void func_01B00F50(float *, float);
 extern void func_002DCE38(void *, void *, void *);
-extern int func_00267FA0(Slot80 *, int);
-extern void func_00267530(Slot80 *);
 
 int func_01B00900(Slot80 *p) {
     float m0[16], m1[16], m2[16], m3[16];
@@ -33,7 +32,7 @@ int func_01B00900(Slot80 *p) {
     }
     { HeapMgr *h = &D_01B00430;
     D_006A3924 = h;
-    if (func_00267FA0(p, 0x30)) {
+    if (func_00267FA0(p, PARTICLE_STEP_CALLBACKS)) {
         D_006A3924 = h;
         func_00267530(p);
         D_006A3924 = h;

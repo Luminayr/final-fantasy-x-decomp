@@ -1,3 +1,4 @@
+#include "ffx/particle_step.h"
 #include "common.h"
 
 typedef int int128 __attribute__((mode(TI)));
@@ -106,7 +107,7 @@ void func_01B04500(Obj4500 *a0) {
                 func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
                 func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
                 set_ctx(&D_01B06068);
-                if (func_00267FA0(sub, 0x30) != 0) {
+                if (func_00267FA0(sub, PARTICLE_STEP_CALLBACKS) != 0) {
                     sub->h1E = 0;
                 }
                 break;

@@ -1,3 +1,4 @@
+#include "ffx/particle_step.h"
 /* Overlay 09705: particle update and cleanup callbacks. */
 extern void *D_006A3924;
 extern unsigned char D_006A3930[], D_006A3970[], D_006A39B0[], D_006A3A70[], D_006A3AB0[];
@@ -16,7 +17,7 @@ int func_01B025B8(void *p)
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     D_006A3924 = D_01B01068;
-    return _pppRunPart(p, 0x30) == 0;
+    return _pppRunPart(p, PARTICLE_STEP_CALLBACKS) == 0;
 }
 
 int func_01B02640(void *p)

@@ -1,3 +1,4 @@
+#include "ffx/particle_step.h"
 #include "ffx/types.h"
 #include "scene.h"
 
@@ -125,7 +126,7 @@ s32 ovl_09088_2198(ParticleManager *mgr, void *a1)
                     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
                     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
                     D_006A3924 = mgr;
-                    if (func_00267FA0(e, 0x30) == 1) {
+                    if (func_00267FA0(e, PARTICLE_STEP_CALLBACKS) == 1) {
                         D_006A3924 = mgr;
                         func_00267530(e);
                         e->flags &= 0x7FFF;

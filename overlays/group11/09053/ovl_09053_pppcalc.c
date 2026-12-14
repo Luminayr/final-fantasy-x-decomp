@@ -1,3 +1,4 @@
+#include "ffx/particle_step.h"
 /* Shared 09053-family ppp object update loop (TU rank 17, 912 B, 211 containers).
  * Pure-C u_long128 (TI-mode) vector copies emit native lq/sq with zero inline asm instructions. */
 
@@ -133,7 +134,7 @@ int ovl_09053_pppcalc(P8PppMgr *manager, void *arg1)
                     func_002DCE38(&D_006A3AB0, &D_006A3A70, &D_006A39B0);
                     if (!(node->flags & 0x4000)) {
                         D_006A3924 = mgr;
-                        ret = func_00267FA0(node, 48);
+                        ret = func_00267FA0(node, PARTICLE_STEP_CALLBACKS);
                     } else {
                         node->flags &= 0xBFFF;
                         ret = 1;

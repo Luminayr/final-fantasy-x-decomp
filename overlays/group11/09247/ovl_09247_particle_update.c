@@ -1,3 +1,4 @@
+#include "particle_step.h"
 #include "ffx/script_slot.h"
 #include "vu0.h"
 
@@ -27,15 +28,9 @@ struct EffectNode {
     float dst40[4];     /* 0x40 */
     float color[4];
     Transform *owner;  /* 0x60 */
-    void *mgr;          /* 0x64 */
+    HeapMgr *mgr;          /* 0x64 */
     u8 pad58[8];        /* 0x68 */
-    u8 pobj[0x60];      /* 0x70 */
-    float scaleOut[4];       /* 0xD0 */
-    u16 red;            /* 0xE0 */
-    u16 green;            /* 0xE2 */
-    u16 blue;            /* 0xE4 */
-    u16 alpha;            /* 0xE6 */
-    u8 padE8[8];        /* 0xE8 */
+    Slot80 particle;    /* 0x70 */
     PartCallback *partCallbacks;          /* 0xF0 */
     s16 remaining;            /* 0xF4 */
     s16 duration;            /* 0xF6 */
@@ -46,7 +41,7 @@ struct EffectNode {
     EffectNode *modulator;          /* 0x108 */
 };
 
-extern void *D_006A3924;
+extern HeapMgr *D_006A3924;
 extern float D_006A3930[16];
 extern float D_006A3970[16];
 extern float D_006A39B0[16];
@@ -62,8 +57,6 @@ extern void func_002DD0C0(float *, float *);
 extern void func_002DD068(float *, float *, float);
 extern void func_002DD050(float *, float *, float *);
 extern void func_002DCE38(float *, float *, float *);
-extern int func_00267FA0(void *, int);
-extern void func_00267530(void *);
 extern void func_01B04618(void *);
 
 void func_01B04280(Update *ctx)
@@ -71,7 +64,7 @@ void func_01B04280(Update *ctx)
     EffectNode *o = ctx->node;
     float scale[4];
     volatile int framePair[4];
-    u8 *pobj = o->pobj;
+    Slot80 *pobj = &o->particle;
     EffectNode *msg[1];
 
     if (o->tick == ctx->tick) {
@@ -132,10 +125,10 @@ void func_01B04280(Update *ctx)
             o->remaining = previous - 1;
         }
     }
-    o->red = (int)(o->color[0] * o->modulator->pos20[0]);
-    o->green = (int)(o->color[1] * o->modulator->pos20[1]);
-    o->blue = (int)(o->color[2] * o->modulator->pos20[2]);
-    o->alpha = (int)(o->color[3] * o->modulator->pos20[3]);
+    o->particle.scale[0] = (int)(o->color[0] * o->modulator->pos20[0]);
+    o->particle.scale[1] = (int)(o->color[1] * o->modulator->pos20[1]);
+    o->particle.scale[2] = (int)(o->color[2] * o->modulator->pos20[2]);
+    o->particle.scale[3] = (int)(o->color[3] * o->modulator->pos20[3]);
     D_006A3BB0[0] = 1.0f;
     D_006A3BB0[1] = 1.0f;
     D_006A3BB0[2] = 1.0f;
@@ -159,12 +152,12 @@ void func_01B04280(Update *ctx)
         func_002DD050(scale, scale, owner->vec130);
     }
     scale[3] = 1.0f;
-    func_002DD0B0(o->scaleOut, scale);
+    func_002DD0B0(o->particle.pose.scale, scale);
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     D_006A3BCC = D_01B00048;
     D_006A3924 = o->mgr;
-    if (func_00267FA0(pobj, 48) != 0) {
+    if (func_00267FA0(pobj, PARTICLE_STEP_CALLBACKS) != 0) {
         D_006A3924 = o->mgr;
         func_00267530(pobj);
         msg[0] = o;
@@ -173,6 +166,6 @@ void func_01B04280(Update *ctx)
     }
     D_01B00048 = D_006A3BCC;
     if (D_006A3BC4 == 0 && o->partCallbacks != 0) {
-        func_00268610((struct PppMngFull *)pobj, o->partCallbacks, o->parameter);
+        func_00268610(pobj, o->partCallbacks, o->parameter);
     }
 }

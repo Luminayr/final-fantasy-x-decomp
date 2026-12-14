@@ -1,3 +1,4 @@
+#include "particle_step.h"
 #include "particle_runtime.h"
 
 extern u8 D_006A3930[];
@@ -18,7 +19,6 @@ int func_01B03858(char *, ...);
 struct Chr;
 void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 void func_002675B0(void *);
-int func_00267FA0(void *, int);
 void func_002DCE38(void *, void *, void *);
 
 int func_01B01B60(Slot80 *p)
@@ -59,5 +59,5 @@ int func_01B01C18(Slot80 *p)
         func_01B03858(D_01B044C0);
     }
     D_006A3924 = &D_01B00880;
-    return func_00267FA0(p, 0x30) == 0;
+    return func_00267FA0(p, PARTICLE_STEP_CALLBACKS) == 0;
 }

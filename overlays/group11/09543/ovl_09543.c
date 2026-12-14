@@ -1,3 +1,4 @@
+#include "ffx/particle_step.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09543
  * Load base: 0x01B00000, .text: 0x01B00450..0x01B00C58 (2056 bytes, 12 functions)
  */
@@ -53,7 +54,7 @@ void func_01B00560(OefPartObj *o)
         func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
         func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
         D_006A3924 = &D_01B00C68;
-        if (_pppRunPart(o, 0x30) != 0) {
+        if (_pppRunPart(o, PARTICLE_STEP_CALLBACKS) != 0) {
             o->enabled = 0;
         }
     }
@@ -101,7 +102,7 @@ void func_01B00688(OefChrPartGroup *grp)
                 heap = &D_01B00C68;
                 func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
                 D_006A3924 = heap;
-                if (_pppRunPart(part, 0x30) != 0) {
+                if (_pppRunPart(part, PARTICLE_STEP_CALLBACKS) != 0) {
                     part->enabled = 0;
                 }
             } else {

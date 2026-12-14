@@ -1,3 +1,4 @@
+#include "ffx/particle_step.h"
 #include "oef_overlay.h"
 
 extern OefHeapMgr D_01B0D100;
@@ -31,7 +32,7 @@ void func_01B04720(OefPartObj *o)
         func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
         func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
         D_006A3924 = &D_01B0D100;
-        if (_pppRunPart(o, 0x30) != 0) {
+        if (_pppRunPart(o, PARTICLE_STEP_CALLBACKS) != 0) {
             o->enabled = 0;
         }
     }

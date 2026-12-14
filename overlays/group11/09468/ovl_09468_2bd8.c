@@ -1,7 +1,7 @@
+#include "particle_step.h"
 #include "ovl_09468_node.h"
 
 extern void *D_006A3924;
-extern void func_00267530(Slot80 *);
 
 void ovl_09468_2bd8(MsgSet *m) {
     Ovl9468Node *o = m->obj;

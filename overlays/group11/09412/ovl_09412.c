@@ -1,3 +1,4 @@
+#include "ffx/particle_step.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09412
  * Load base: 0x01B00000, .text: 0x01B005C0..0x01B00E5C
  *
@@ -91,7 +92,7 @@ int func_01B00680(void)
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     D_006A3924 = &D_01B003E8;
-    return _pppRunPart(&D_01B00420, 0x30) == 0;
+    return _pppRunPart(&D_01B00420, PARTICLE_STEP_CALLBACKS) == 0;
 }
 
 int func_01B00710(void)

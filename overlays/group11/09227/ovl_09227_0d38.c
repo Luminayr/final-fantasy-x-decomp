@@ -1,3 +1,4 @@
+#include "ffx/particle_step.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09227
  * Load base: 0x01B00000, .text: 0x01B00648..0x01B012A8 (9 functions)
  */
@@ -152,7 +153,7 @@ int func_01B00D38(void)
             func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
             func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
             D_006A3924 = &D_01B013D0;
-            if (_pppRunPart(&D_01B012D0, 0x30) != 0) {
+            if (_pppRunPart(&D_01B012D0, PARTICLE_STEP_CALLBACKS) != 0) {
                 D_01B012D0.enabled = 0;
             }
         }
@@ -165,7 +166,7 @@ int func_01B00D38(void)
             func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
             func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
             D_006A3924 = &D_01B013D0;
-            if (_pppRunPart(&D_01B01350, 0x30) != 0) {
+            if (_pppRunPart(&D_01B01350, PARTICLE_STEP_CALLBACKS) != 0) {
                 D_01B01350.enabled = 0;
             }
         }

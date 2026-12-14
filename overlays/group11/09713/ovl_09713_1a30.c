@@ -1,3 +1,4 @@
+#include "particle_step.h"
 #include "particle_runtime.h"
 
 extern float D_01B0086C;
@@ -14,9 +15,7 @@ extern u8 D_006A3A70[];
 extern u8 D_006A3AB0[];
 
 extern void func_01B027D8(char *, ...);
-extern void func_00267530(void *);
 extern void func_002675B0(void *);
-extern int func_00267FA0(void *, int);
 extern void func_002DCE38(void *, void *, void *);
 extern void func_002DD0B0(void *, void *);
 
@@ -47,7 +46,7 @@ int func_01B01AE0(Slot80 *p)
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     D_006A3924 = &D_01B008A8;
-    if (func_00267FA0(p, 0x30) != 0) {
+    if (func_00267FA0(p, PARTICLE_STEP_CALLBACKS) != 0) {
         D_006A3924 = &D_01B008A8;
         func_00267530(p);
         D_006A3924 = &D_01B008A8;

@@ -1,3 +1,4 @@
+#include "particle_step.h"
 #include "p8_particle_setup.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09755
  * .text: 0x01B00630..0x01B00D88 (13 functions: GS tex-transfer + ppp part + tt_scene main + matrix norm).
@@ -51,8 +52,6 @@ extern void func_001AACA0(void *);
 extern int func_001CDAF8(void *);
 extern void func_001CDC58(void *, int);
 extern void func_001CDDD8(void *);
-extern void func_00267530(void *);
-extern int func_00267FA0(void *, int);
 extern int func_0029B830(int);
 extern void func_002B2730(int);
 extern void func_002B2C50(int);
@@ -138,7 +137,7 @@ int func_01B00870(Slot80 *o)
         D_006A3BC4 = 1;
     }
     D_006A3924 = &D_01B00408;
-    if (func_00267FA0(o, 0x30) != 0) {
+    if (func_00267FA0(o, PARTICLE_STEP_CALLBACKS) != 0) {
         D_006A3924 = &D_01B00408;
         func_00267530(o);
         D_006A3924 = &D_01B00408;

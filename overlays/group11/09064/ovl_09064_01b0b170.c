@@ -1,3 +1,4 @@
+#include "ffx/particle_step.h"
 #include "common.h"
 
 typedef struct {
@@ -69,7 +70,7 @@ s32 ovl_09064_01b0b170(ObjB170 *a0)
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
 
     set_ctx(D_01B004F8);
-    if (func_00267FA0(a0, 48) != 0) {
+    if (func_00267FA0(a0, PARTICLE_STEP_CALLBACKS) != 0) {
         set_ctx(D_01B004F8);
         func_00267530(a0);
         return 0;
