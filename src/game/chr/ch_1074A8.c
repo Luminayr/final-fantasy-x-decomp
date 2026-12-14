@@ -1268,7 +1268,7 @@ void Ch_CalcMain(void)
 void func_00109B80(void) {
 }
 
-void func_00109B88(Chr *chr, s8 v)
+void func_00109B88(Chr *chr, int v)
 {
     chr->b4E0 = v;
 }

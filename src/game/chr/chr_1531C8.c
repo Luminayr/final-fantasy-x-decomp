@@ -51,7 +51,7 @@ int func_00153340(Actor *a, void *op, ScriptCtx *ctx)
         return 0;
     }
     r2 = AtelPopStackInteger(a, ctx);
-    Ch_SetHideCalc_I(r1, r2);
+    Ch_SetHideCalc(r1, r2);
     return 0;
 }
 
@@ -135,7 +135,7 @@ int func_00153550(Actor *a, void *op, ScriptCtx *ctx)
         return 0;
     }
     r2 = AtelPopStackInteger(a, ctx);
-    func_00109B88_I(r1, r2);
+    func_00109B88(r1, r2);
     return 0;
 }
 
@@ -263,7 +263,7 @@ int func_00153988(Actor *a, void *op, ScriptCtx *ctx)
     if (r4 == 0) {
         return 0;
     }
-    func_00109B88_I(r4, r1);
+    func_00109B88(r4, r1);
     return 0;
 }
 

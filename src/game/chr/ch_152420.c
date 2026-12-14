@@ -20,7 +20,7 @@ int func_00152420(Actor *a, void *op, ScriptCtx *ctx)
     if (r4 == 0) {
         return 0;
     }
-    func_00105750_I(r4, r1);
+    func_00105750(r4, r1);
     return 0;
 }
 
@@ -220,7 +220,7 @@ int func_00152A68(Actor *a, void *op, ScriptCtx *ctx)
     if (r1 == 0) {
         return 0;
     }
-    func_001127E0_I(r1, r2);
+    func_001127E0(r1, r2);
     return 0;
 }
 
@@ -399,7 +399,7 @@ int func_00152FA0(Actor *a, void *op, ScriptCtx *ctx)
     if (r1 == 0) {
         return 0;
     }
-    func_0010DC38_I(r1, r2);
+    func_0010DC38(r1, r2);
     return 0;
 }
 

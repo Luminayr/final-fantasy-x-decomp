@@ -224,7 +224,7 @@ s32 func_00127260(Actor *a, void *op, ScriptCtx *ctx) {
         u8 *p = (u8 *)a + v20 * 4;
         u8 *p2;
         TkCh_BindToElem(a->hA8, (Chr *)*pchr, a->ptr9C, *pval, v20);
-        ((void (*)(Chr *, int))Ch_SetGravMode)((Chr *)*pchr, 0);
+        Ch_SetGravMode((Chr *)*pchr, 0);
         Ch_EnMapID((Chr *)*pchr, 0);
         ((s8 (*)(Chr *, int))func_001108B8)((Chr *)*pchr, 0);
         Ch_EnClip((Chr *)*pchr, *(u32 *)(p + 0xB08) & 1);

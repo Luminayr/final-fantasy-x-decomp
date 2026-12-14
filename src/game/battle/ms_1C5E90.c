@@ -1,5 +1,4 @@
 /* tu_194 0x1c5e90-0x1c8c80: medium; ~Ms (config/tu_map.tsv) */
-#define Ch_SetMotionSpeed _hdr_Ch_SetMotionSpeed
 #define MsThreatProcess _hdr_MsThreatProcess
 #define msResetHeadTarget _hdr_msResetHeadTarget
 #define MsMessageCueRegist _hdr_MsMessageCueRegist
@@ -10,7 +9,6 @@
 #include "ffx/s3.h"
 #include "ffx/u2.h"
 #undef MsMessageCueRegist
-#undef Ch_SetMotionSpeed
 #undef MsThreatProcess
 #undef msResetHeadTarget
 
@@ -20,7 +18,6 @@ int msResetHeadTarget(BtlChr *c);
 
 int MsThreatProcess(int id, BtlChr *c);
 int func_001C7D60(int id);
-void Ch_SetMotionSpeed(Chr *chr, int v);
 void func_00117D58(Chr *chr, int value);
 
 extern s8 D_003193F0;

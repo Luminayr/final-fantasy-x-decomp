@@ -597,7 +597,7 @@ s32 func_00105670(Chr *chr, s32 seq, s32 unused, s32 id, s32 idx1, s32 idx2)
     return 0;
 }
 
-s32 func_00105750(Chr *chr, s8 v)
+s32 func_00105750(Chr *chr, int v)
 {
     chr->b743 = v;
     return 0;
