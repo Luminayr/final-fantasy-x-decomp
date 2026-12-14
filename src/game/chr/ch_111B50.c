@@ -63,7 +63,7 @@ void func_00111B58(Chr *chr, s16 *arg1, s32 arg2, s32 arg3)
         register s16 *p1 __asm__("$10") = f1 + si * 9; /* DEBT(REG): walk next samples in t2 */
         ChrSlot *bone;
         if (chr->boneRemap != 0) {
-            u32 idx = ((u16 *)chr->boneRemap)[i + 4];
+            u32 idx = *(chr->boneRemap->indices + i);
             if (idx == 0xFFFF) {
                 continue;
             }
@@ -408,17 +408,17 @@ void Ch_MotionCalcHokan(Chr *chr, int n)
 
 void func_001127E0(Chr *chr, int v)
 {
-    chr->h732 = v;
+    chr->vm.h1A = v;
 }
 
 s16 func_001127E8(Chr *chr)
 {
-    return chr->h730;
+    return chr->vm.h18;
 }
 
 s8 Ch_GetWaitMotion(Chr *chr)
 {
-    return chr->b742;
+    return chr->vm.b2A;
 }
 
 s32 Ch_IncrementFrame(Chr *chr)
@@ -428,30 +428,30 @@ s32 Ch_IncrementFrame(Chr *chr)
     if (chr->w74C < 0) {
         chr->w74C = 0;
     }
-    end = chr->w728;
+    end = chr->vm.frameEnd;
     if (((chr->w74C + chr->h762 + 0x1FF) >> 8) > ((end + 1) >> 8)) {
-        if (chr->h730 == 1) {
-            chr->h734 = 0;
+        if (chr->vm.h18 == 1) {
+            chr->vm.h1C = 0;
             chr->w74C = end & 0xFFFFFF00U;
             return 1;
         }
     }
     while (chr->w74C > end) {
-        if (chr->h730 != 0) {
-            if (--chr->h730 != 0) {
-                chr->w74C -= chr->w72C;
+        if (chr->vm.h18 != 0) {
+            if (--chr->vm.h18 != 0) {
+                chr->w74C -= chr->vm.frameLength;
             } else {
                 chr->w74C = end & 0xFFFFFF00U;
-                chr->h734 = 0;
+                chr->vm.h1C = 0;
                 chr->h760 = 0;
                 return 1;
             }
         } else {
-            if (chr->w72C == 0) {
-                chr->w74C = chr->w724;
+            if (chr->vm.frameLength == 0) {
+                chr->w74C = chr->vm.frameStart;
                 return 1;
             }
-            chr->w74C -= chr->w72C;
+            chr->w74C -= chr->vm.frameLength;
         }
     }
     return 0;
@@ -461,16 +461,16 @@ void Ch_MotionApply(Chr *chr)
 {
     s32 f74C = chr->w74C;
     s32 frame = (f74C + 0x1FF) >> 8;
-    s32 end = (chr->w728 + 1) >> 8;
+    s32 end = (chr->vm.frameEnd + 1) >> 8;
     s32 diff;
     ChrUpdateLink *link;
 
     chr->w750 = f74C;
     if (frame > end) {
-        if (chr->h730 == 1) {
+        if (chr->vm.h18 == 1) {
             frame = end;
         } else {
-            frame -= chr->w72C >> 8;
+            frame -= chr->vm.frameLength >> 8;
         }
     }
     diff = frame - chr->w7E8;
@@ -516,34 +516,20 @@ void Ch_MotionApply(Chr *chr)
     }
 }
 
-typedef struct ChrVmSetupView {
-    s32 w00;
-    s32 w04;
-    s32 w08;
-    s32 w0C;
-    s32 w10;
-    s32 w14;
-    s16 h18;
-    s16 h1A;
-    s16 h1C;
-    u8 pad1E[0x10];
-    s16 h2E;
-} ChrVmSetupView;
-
 void Ch_MotionSetupFcurve(Chr *chr, void *arg);
 
 s32 func_00112A70(Chr *chr, void *arg, s32 id, s32 x, s32 y)
 {
-    ChrVmSetupView *vm = (ChrVmSetupView *)((u8 *)chr + 0x718);
+    ChrVm *vm = &chr->vm;
 
     chr->w7EC = 0x1E00;
     Ch_MotionSetupFcurve(chr, arg);
-    vm->w0C = x;
+    vm->frameStart = x;
     if (y < 0) {
         y = *(s16 *)arg << 8;
     }
-    vm->w14 = y - x;
-    vm->w10 = y - 1;
+    vm->frameLength = y - x;
+    vm->frameEnd = y - 1;
     if (vm->h1A == -1) {
         vm->h18 = id;
     } else {
@@ -551,7 +537,7 @@ s32 func_00112A70(Chr *chr, void *arg, s32 id, s32 x, s32 y)
     }
     vm->h1A = -1;
     chr->h760 = 0x100;
-    chr->w74C = vm->w0C;
+    chr->w74C = vm->frameStart;
     chr->h75E = vm->h2E;
     if (chr->h75E == 0) {
         chr->h75E = 1;
@@ -579,7 +565,7 @@ void Ch_AnimCopy2(Chr *chr)
             if (i >= remap_cnt) {
                 break;
             }
-            idx = ((u16 *)chr->boneRemap)[i + 4];
+            idx = *(chr->boneRemap->indices + i);
             if (idx == 0xFFFF) {
                 continue;
             }
@@ -702,7 +688,7 @@ void func_00112F78(Chr *chr, s32 apply)
             n += chr->motionClip->frameCount;
         }
         func_00111B58(chr, chr->motionClip->samples, chr->w74C, n);
-    } else if (chr->w720 != 0) {
+    } else if (chr->vm.pc != 0) {
         step = (chr->h760 * chr->h75C) >> 8;
             step = step * chr->w7EC / 0x1E00;
         if (FLAGS_BIT(chr, 20)) {

@@ -13,7 +13,7 @@ int func_001508A0(Actor *a)
     if (c == 0) {
         return 0;
     }
-    return c->b742 != 0;
+    return c->vm.b2A != 0;
 }
 
 int func_001508D0(Actor *a)

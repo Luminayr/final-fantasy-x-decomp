@@ -187,7 +187,6 @@ void Ch_MotionSetHokan(Chr *chr, int v);
 int Ch_GetSeqFrame(Chr *chr);
 float Ch_SetClipZ(Chr *chr, float v);
 void ChN_DisposeSystemMGRP(int, int);
-int Ch_SetSequence(Chr *chr, int v);
 void func_001109F0(float);
 s8 graphicCharacterInstanceSetMeshSegmentAlpha(Chr *chr, s32 i, s32 v);
 s8 Ch_ModelGetHide(Chr *chr, s32 i);

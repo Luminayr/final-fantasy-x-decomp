@@ -77,7 +77,6 @@ float func_001074D8(float a, float b, float step)
 }
 
 void func_00106E58(Chr *chr, s32 a);
-int Ch_SetSequence(Chr *, int);
 
 static inline float wrap_angle(float angle)
 {
@@ -93,7 +92,7 @@ static inline float wrap_angle(float angle)
 #define SET_MOTION_OR_SEQUENCE(chr, mode, id) { \
     int motion = (id); \
     if ((motion & 0xFFFF) < 0x1000) { \
-        Ch_SetSysMotion((int)(chr), (mode), motion); \
+        Ch_SetSysMotion((chr), (mode), motion); \
     } else { \
         Ch_SetSequence((chr), motion); \
     } \
@@ -117,17 +116,17 @@ void func_00107600(Chr *chr)
         to = wrap_angle(chr->f174);
         chr->f164 = func_001074D8(from, to, step);
     }
-    if (chr->b742) {
+    if (chr->vm.b2A) {
         chr->flags.raw &= (s32)0xF7FFFFFF;
         return;
     }
     if (chr->f160 > chr->f17C) {
         SET_MOTION_OR_SEQUENCE(chr, 0, chr->w768[2]);
-        chr->b742 = 0;
+        chr->vm.b2A = 0;
         chr->flags.raw |= 0x8000000;
     } else if (chr->f160 != 0.0f) {
         SET_MOTION_OR_SEQUENCE(chr, 0, chr->w768[1]);
-        chr->b742 = 0;
+        chr->vm.b2A = 0;
         chr->flags.raw |= 0x8000000;
     } else {
         if ((s32)((s64)((u64)chr->flags.raw << 5) >> 32) & 1) {
@@ -135,7 +134,7 @@ void func_00107600(Chr *chr)
         }
         chr->flags.raw &= (s32)0xF7FFFFFF;
         SET_MOTION_OR_SEQUENCE(chr, 0, chr->w768[0]);
-        chr->b742 = 0;
+        chr->vm.b2A = 0;
         chr->flags.raw |= 0x4000000;
     }
     func_001127E0(chr, 0);
@@ -178,20 +177,20 @@ void func_001078C0(Chr *chr)
         to = wrap_angle(chr->f174);
         chr->f164 = func_001074D8(from, to, step);
     }
-    if (chr->b742 == 0) {
+    if (chr->vm.b2A == 0) {
         if (chr->f160 != 0.0f) {
             if (chr->position.value.y < D_0057E9D0 + 1.0f) {
                 SET_MOTION_OR_SEQUENCE(chr, 2, chr->w768[18]);
             } else {
                 SET_MOTION_OR_SEQUENCE(chr, 2, chr->w768[19]);
             }
-            chr->b742 = 0;
+            chr->vm.b2A = 0;
             if (func_002EC198(func_002ED038(chr->f510), 1.0) < 0) {
                 chr->f510 = func_002EC440(func_002EBBB0(func_002ED038(chr->f510), 0.15));
             }
         } else {
             SET_MOTION_OR_SEQUENCE(chr, 2, chr->w768[16]);
-            chr->b742 = 0;
+            chr->vm.b2A = 0;
         }
     }
 }
@@ -323,24 +322,6 @@ void func_00107D80(void)
     }
 }
 
-typedef struct {
-    u16 h00;
-    u16 h02;
-    u16 h04;
-    s16 h06;
-    s32 w08;
-} NormEntry12;
-
-typedef struct {
-    u8 pad00[6];
-    u16 h06;
-    u16 h08;
-    u8 pad0A[10];
-    NormEntry12 *p14;
-    u8 pad18[12];
-    NormEntry12 *p24;
-} ChrHdrNormView;
-
 void func_002DCF48(void *dst, void *src);
 void func_00123EC4(s32 a, s32 b, void *m);
 void func_00123CD8(s32 a, s32 b, void *m);
@@ -371,8 +352,8 @@ void func_00107EC8(Chr *chr)
         }
     }
     prev = -1;
-    for (i = 0; i < ((ChrHdrNormView *)chr->hdr)->h08; i++) {
-        NormEntry12 *e = &((ChrHdrNormView *)chr->hdr)->p14[i];
+    for (i = 0; i < chr->hdr->h08; i++) {
+        ChrNormEntry *e = &chr->hdr->p14[i];
 
         if (prev != e->h04) {
             prev = e->h04;
@@ -385,7 +366,7 @@ void func_00107EC8(Chr *chr)
             func_00123CD8(e->w08, chr->ents[e->h02].w08, m0);
         }
         if (do_norm != 0) {
-            e = &((ChrHdrNormView *)chr->hdr)->p24[i];
+            e = &chr->hdr->p24[i];
             if (e->w08 != 0) {
                 if (e->h06 != 0) {
                     func_00124260(e->w08, chr->ents[e->h02].w04, m0);
@@ -396,7 +377,7 @@ void func_00107EC8(Chr *chr)
         }
     }
     if (do_norm != 0) {
-        for (i = 0; i < ((ChrHdrNormView *)chr->hdr)->h06; i++) {
+        for (i = 0; i < chr->hdr->h06; i++) {
             ChrEnt *ent = &chr->ents[i];
 
             func_001243E8((struct Vec4 *)ent->w04, *(u16 *)((u8 *)ent->data + 0x16));
@@ -594,10 +575,10 @@ s32 func_00108750(Chr *chr, s32 key)
 {
     ParamTbl *t = chr->param->tbl6C;
     ParamEntry *e;
-    s32 n = t->count;
+    s32 n = t->entries[2].count;
 
     n--;
-    e = t->ents;
+    e = t->entries[2].payload.data;
     while (n != -1) {
         if ((e->key & 0x3FFF) == key) {
             return e->val;
@@ -626,9 +607,9 @@ s32 Ch_ElemGetAttr(Chr *chr, s32 key, s32 *out, void *vec)
     if (t == 0) {
         return 0;
     }
-    n = t->count;
+    n = t->entries[2].count;
     n--;
-    e = t->ents;
+    e = t->entries[2].payload.data;
     while (n != -1) {
         if ((e->key & 0x3FFF) == key) {
             *out = e->val;
@@ -750,8 +731,8 @@ void Ch_OptposCalc(Chr *chr)
         return;
     }
     s = *(float *)(saved_reg_gp - 0x7EA4) / p->f30 / p->f30 * p->f38;
-    n = t->count;
-    e = t->ents;
+    n = t->entries[2].count;
+    e = t->entries[2].payload.data;
     for (i = 0; i < n; i++, e++) {
         s32 idx = e->key & 0x3FFF;
 
@@ -946,19 +927,18 @@ void func_001091C8(void)
     }
 }
 
-void Ch_CbArcMapping(Rec12C *blk, s32 a);
-void func_00102AF8(Chr *chr, Rec12C *blk);
+void Ch_CbArcMapping(ChrParam *blk, s32 a);
 void func_001603E0(ChrParamSub *a, int b);
 
 void Ch_MoveChrBlk(s32 a, s32 b)
 {
-    Rec12C *blk = 0;
+    ChrParam *blk = 0;
     s32 i;
     Chr *chr;
     s32 diff;
 
     for (i = 0; i < 40; i++) {
-        if (chrblk[i].w0 != -1 && chrblk[i].w6C == b) {
+        if (chrblk[i].w0 != -1 && (s32)chrblk[i].tbl6C == b) {
             blk = &chrblk[i];
         }
     }
@@ -966,7 +946,7 @@ void Ch_MoveChrBlk(s32 a, s32 b)
         Ch_CbArcMapping(blk, a);
         diff = a - b;
         for (chr = D_00300664; chr != D_00300664 + D_00300668; chr++) {
-            if (chr->active && (Rec12C *)chr->param == blk) {
+            if (chr->active && chr->param == blk) {
                 func_00102AF8(chr, blk);
                 ((s32 (*)(Chr *))Ch_TextureReMapping)(chr);
                 if (chr->textureAnim != 0) {
@@ -1012,7 +992,7 @@ void MoveChrBlk_(void)
 
     for (i = 0; i < 40; i++) {
         if (chrblk[i].w0 != -1) {
-            s32 old = chrblk[i].w6C;
+            s32 old = (s32)chrblk[i].tbl6C;
             s32 size = Sg_MemGetSize((u8 *)old);
             s32 mem;
 

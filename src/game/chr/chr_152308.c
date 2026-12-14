@@ -13,7 +13,7 @@ int func_00152308(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     if (c == 0) {
         return 0;
     }
-    return c->b742 != 0;
+    return c->vm.b2A != 0;
 }
 
 int func_00152348(Actor *a, AtelOpState *op, ScriptCtx *ctx)

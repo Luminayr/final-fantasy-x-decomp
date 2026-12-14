@@ -129,7 +129,7 @@ int func_00151108(Actor *a)
     if (c == 0) {
         return 0;
     }
-    return c->b742 ? 0 : 5;
+    return c->vm.b2A ? 0 : 5;
 }
 
 int func_00151140(Actor *a)
@@ -139,7 +139,7 @@ int func_00151140(Actor *a)
     if (c == 0) {
         return 0;
     }
-    return c->b742 != 0;
+    return c->vm.b2A != 0;
 }
 
 int func_00151170(Actor *a)
@@ -731,5 +731,5 @@ int func_001522E8(Actor *a, Chr **work)
     if (c == 0) {
         return 0;
     }
-    return c->b742 ? 0 : 5;
+    return c->vm.b2A ? 0 : 5;
 }

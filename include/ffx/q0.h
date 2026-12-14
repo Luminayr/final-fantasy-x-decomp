@@ -85,28 +85,8 @@ void func_00101DA8(void);
 void Ch_DisposeAllMGRP(void);
 s32 func_00110E38(s32 a, s32 b, s32 c); /* v0: returns -1/0/1 */
 void func_002F8270(s32 tid, s32 prio);
-typedef struct {
-    s32 w0;
-    s32 w4;
-    u8 pad08[0xC];
-    s32 w14;
-    u8 pad18[0x50];
-    s32 w68;
-    s32 w6C;
-    s32 w70;
-    u8 pad74[0x8C];
-    s32 w100;
-    u8 pad104[0x4];
-    s32 w108;
-    s32 w10C;
-    u8 pad110[0xC];
-    s32 w11C;
-    u8 pad120[0x4];
-    s32 w124;
-    u8 pad128[0x4];
-} Rec12C; /* DEBT(NAME): 0x12C-byte record, only the fields Ch_BlkDispose touches are named */
-extern Rec12C chrblk[];
-Rec12C *Ch_BlkGetHandleFast(s32 id);
+extern ChrParam chrblk[];
+ChrParam *Ch_BlkGetHandleFast(s32 id);
 extern s32 D_00580E4C;
 extern u8 D_005803D8[];
 extern s32 D_00580428;
@@ -133,7 +113,6 @@ extern s32 D_0057DA90;
 extern s32 D_0057DA94;
 extern float D_0058046C;
 extern float D_00580470;
-typedef struct { u32 *arr; u32 count; } OfsList; /* DEBT(NAME): relocation list */
 Snd3dWork *AtelGetSnd3dWork(s32 id);
 void func_00136428(Snd3dWork *a, int b);
 void func_0020A7B8(void);
@@ -165,7 +144,7 @@ void func_0014C8D8(s32 a, s32 b);
 void func_0014C9B0(s32 a, s32 b);
 void func_0014CA78(s32 a, s32 b);
 void func_002D85E8(s32 a, s32 b);
-void Ch_BlkDispose(Rec12C *r);
+void Ch_BlkDispose(ChrParam *r);
 void AtelDrawNoTrans(void);
 void func_00125028(void);
 extern s32 D_00580E00;

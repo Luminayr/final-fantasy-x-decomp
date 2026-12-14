@@ -302,17 +302,28 @@ typedef struct {
     s16 h12;
 } ChrBoneInit;
 
+typedef struct {
+    u16 h00;
+    u16 h02;
+    u16 h04;
+    s16 h06;
+    s32 w08;
+} ChrNormEntry;
+
 struct ChrHdr {
     u8 pad00[0x4];
     u16 h04;
     u16 h06;
-    u8 pad08[0x2];
+    u16 h08;
     u16 h0A;
     u8 pad0C[0x4];
     s32 w10;
-    u8 pad14[8];
+    ChrNormEntry *p14;
+    u8 pad18[4];
     ChrBoneInit *boneInit;
-    u8 pad20[12];
+    u8 pad20[4];
+    ChrNormEntry *p24;
+    u8 pad28[4];
     u16 h2C;
 };
 
@@ -353,23 +364,79 @@ typedef struct ChrParamSub {
     union { s32 offset; TexAnimHeader *header; } animation; /* From version 0x1126. */
 } ChrParamSub; /* DEBT(NAME): texture block behind ChrParam+0x14 */
 
+typedef struct ChrBoneRemap {
+    u16 h00, count;
+    u8 pad04[4];
+    u16 indices[1];
+} ChrBoneRemap;
+
+typedef struct ChrMotionClip {
+    s16 frameCount;
+    s16 pad02;
+    s16 *samples;
+} ChrMotionClip;
+
+typedef struct ChrViewerSlot {
+    ChrMotionClip clip;
+    char *name;
+} ChrViewerSlot;
+
+typedef struct MotionTblOld1 MotionTblOld1;
+typedef struct MotionTblOld2 MotionTblOld2;
+
+/* One of 40 model blocks. The archive and legacy motion paths share this layout. */
 struct ChrParam {
-    u8 pad00[0x14];
+    s32 w0;
+    ChrHdr *hdr;
+    u8 pad08[0xC];
     ChrParamSub *sub14;
-    u8 pad18[4];
+    u32 w18;
     float f1C;
     float f20;
     float f24;
     float f28;
     float f2C;
     float f30;
-    u8 pad34[0x4];
+    float f34;
     float f38;
-    u8 pad3C[0x30];
-    ParamTbl * tbl6C;
-    u8 pad70[0x48];
-    u8 bB8[0x6C]; /* DEBT(TYPE): block handed out by func_00101B70, contents unknown */
+    float f3C;
+    u8 b40;
+    u8 b41;
+    u8 b42;
+    u8 b43;
+    float f44;
+    float f48;
+    float f4C;
+    float f50;
+    s32 w54;
+    float f58;
+    float f5C;
+    u8 b60;
+    u8 b61;
+    u8 b62;
+    u8 b63;
+    u8 b64;
+    u8 b65;
+    u8 pad66[2];
+    s32 w68;
+    ParamTbl *tbl6C;
+    s32 w70; /* Low flag bits share the word with the name starting at +0x71. */
+    u8 pad74[0x40];
+    char *tag;
+    u8 motionName[0x40];
+    s8 bF8;
+    u8 padF9[3];
+    ChrViewerSlot viewer;
+    MotionTblOld1 *p108;
+    MotionTblOld2 *p10C;
+    s16 h110;
+    u8 pad112[2];
+    ChrBoneRemap **p114;
+    u8 pad118[4];
+    s32 w11C;
+    s32 w120;
     s32 w124;
+    s32 w128;
 };
 
 /* Eight-byte alignment allows the EE to copy a vector in two doublewords. */
@@ -440,17 +507,54 @@ struct ChrSlot {
     u8 pad138[8];
 };
 
-typedef struct ChrBoneRemap {
-    u16 h00, count;
-    u8 pad04[4];
-    u16 indices[1];
-} ChrBoneRemap;
+/* Animation command stream and the interpreter state at Chr +0x718. */
+typedef struct ChrVmRec { /* 16 bytes */
+    u8 pad00[8];
+    s16 *tab;
+    void *arg;
+} ChrVmRec;
 
-typedef struct ChrMotionClip {
-    s16 frameCount;
-    s16 pad02;
-    s16 *samples;
-} ChrMotionClip;
+typedef struct ChrVmHdr {
+    u16 h0;
+    u8 pad02[6];
+    s16 *ofs;
+    s8 *base;
+} ChrVmHdr;
+
+typedef struct ChrVmRes {
+    s32 w0;
+    u16 h4;
+    u16 h6;
+    s16 h8;
+    u16 hA;
+    ChrVmHdr *entries;
+    ChrVmRec *recs;
+} ChrVmRes;
+
+typedef struct ChrVm {
+    ChrVmHdr *hdr;
+    ChrVmRes *res;
+    s8 *pc;
+    s32 frameStart;
+    s32 frameEnd;
+    s32 frameLength;
+    s16 h18;
+    s16 h1A;
+    s16 h1C;
+    s16 h1E;
+    s32 sequence;
+    s32 w24;
+    u8 b28;
+    u8 pad29;
+    s8 b2A;
+    s8 b2B;
+    s8 b2C;
+    u8 pad2D;
+    s16 h2E;
+    s16 h30;
+    s8 b32;
+    u8 pad33;
+} ChrVm;
 
 /* Event records are followed by extraWords 32-bit payload words. */
 typedef struct ChrMotionEvent {
@@ -582,23 +686,8 @@ struct Chr {
     s32 textureAnimSlot;
     ChrClut *cluts;
     s8 clutEnabled;
-    u8 pad715[0xB];
-    s32 w720;
-    s32 w724, w728, w72C;
-    s16 h730;
-    s16 h732;
-    s16 h734;
-    u8 pad736[0x2];
-    s32 w738;
-    s32 w73C;
-    u8 pad740[0x2];
-    s8 b742;
-    s8 b743;
-    u8 pad744[0x2];
-    s16 h746;
-    s16 h748;
-    s8 b74A;
-    u8 pad74B;
+    u8 pad715[3];
+    ChrVm vm;
     s32 w74C;
     s32 w750;
     ChrUpdateLink *p754;
@@ -610,10 +699,11 @@ struct Chr {
     u8 pad7B8[0x7E8 - 0x7B8];
     s32 w7E8;
     s32 w7EC;
-    u8 pad7F0[4];
+    s32 w7F0;
     s32 w7F4;
     s8 b7F8;
-    u8 pad7F9[3];
+    s8 b7F9, b7FA;
+    u8 pad7FB;
     s16 eventCount, previousEventFrame;
     ChrMotionEvent *events;
     ChrMotionCallback eventCallback;
@@ -655,10 +745,20 @@ typedef struct { s32 w0, w4, w8; } Triple; /* DEBT(NAME) */
 
 typedef struct { u16 key; s16 val; float offset[3]; } ParamEntry;
 
+/* Archive entries start at +0x10. Their payload depends on the slot. */
+typedef struct ParamTblEntry {
+    union {
+        s32 address;
+        void *data;
+    } payload;
+    u32 count;
+} ParamTblEntry;
+
 struct ParamTbl {
-    u8 pad00[0x20];
-    ParamEntry *ents;
-    s32 count;
+    s32 base;
+    u32 count;
+    u8 pad08[8];
+    ParamTblEntry entries[0];
 };
 
 typedef struct { s8 flag; u8 pad1[7]; s32 ra; s32 arg; } Rec16; /* DEBT(NAME): Ch function-history entry: 7-char tag (flag = first char), caller ra, D_00307F2C */
