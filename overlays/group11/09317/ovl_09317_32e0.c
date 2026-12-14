@@ -423,7 +423,7 @@ loop_1:
             }
             func_001C5E90(D_01B005D0, -5, 2);
             {
-                register s32 cnt __asm__("$3");
+                s32 cnt;
                 idx = 0;
                 cnt = state->count;
                 if (cnt > 0) {

@@ -180,8 +180,6 @@ retry:
             __asm__ volatile("" : "+r"(s1_h), "+r"(v0_h2));
             s2->v.w = f0;
             v0_p = (void *)(v0_h2 + 0x780);
-            /* DEBT(ORDER): Keep v0_p live at this instruction boundary. */
-            __asm__ volatile("" : "+r"(v0_p));
             s0->setup.parent = s3;
             s0->setup.resource = v0_p;
             /* DEBT(ORDER): Finish storing s0->setup.parent, s0->setup.resource before continuing setup. */

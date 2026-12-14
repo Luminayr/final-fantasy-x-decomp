@@ -104,7 +104,7 @@ wait:
     }
 }
 
-static inline void d2_wait_ptr(volatile u32 *chcr)
+static inline void d2_wait_ptr(u32 *chcr)
 {
 wait:
     if (*chcr & 0x100) {

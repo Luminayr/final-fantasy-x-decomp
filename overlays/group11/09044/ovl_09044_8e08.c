@@ -153,7 +153,6 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
         u_long64 tag_lo = 0xB02DC00000000001ULL;
         /* DEBT(REG): Hold the DMA end tag bits apart from its quadword count. */
         register u_long64 tag_hi __asm__("$7") = 0x0412412412EEULL;
-        /* DEBT(ORDER): Materialize both halves of the GIF header and its address before copying the template. */
         *(u_long128 *)(p1100 + 0x10) = q3;
         *(u_long64 *)((u8 *)buf + 0x1100) = tag_lo;
         *(u_long64 *)(p1100 + 0x08) = tag_hi;
@@ -176,7 +175,7 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
 
     buf->f1200 = node->f30;
     {
-        float diff = *(volatile float *)&node->f30 - node->f34;
+        float diff = *(float *)&node->f30 - node->f34;
         if (diff < 0.0f) {
             diff = 0.0f;
         }
@@ -456,8 +455,8 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                                 __asm__ volatile("" : "+r"(next_tr), "+r"(qwc), "+r"(tp2));
                                 tagw = qwc + tag_hi;
                                 next_ir = ir + 1;
-                                *(volatile u32 *)start = tagw;
-                                tri_cnt = *(volatile u16 *)&tp2->count;
+                                *(u32 *)start = tagw;
+                                tri_cnt = *(u16 *)&tp2->count;
                             }
                             /* DEBT(ORDER): Advance the triangle index and reload the count before polling DMA. */
                             __asm__ volatile("" : "+r"(next_ir), "+r"(tri_cnt));

@@ -25,7 +25,7 @@ static inline s32 div_alpha(s32 x, s32 d)
 #define LOAD_VTX_POS0(idx, vf_out, dst_out) { \
     register float *_d __asm__("$4") = (dst_out); \
     register u32 _off; \
-    register s16 *_p __asm__("$2"); \
+    s16 *_p; \
     register s32 t2 __asm__("$10"); \
     register s32 a3 __asm__("$7"); \
     register s32 t0 __asm__("$8"); \
@@ -59,9 +59,9 @@ static inline s32 div_alpha(s32 x, s32 d)
 }
 
 #define LOAD_VTX_POS(idx, vf_out, dst_out) { \
-    register u32 _off __asm__("$2") = (idx) * stride6; \
+    u32 _off = (idx) * stride6; \
     register s16 *_p __asm__("$3") = (s16 *)(fp + _off); \
-    register float *_d __asm__("$2"); \
+    float *_d; \
     register s32 t2 __asm__("$10"); \
     register s32 a3 __asm__("$7"); \
     register s32 t0 __asm__("$8"); \
@@ -171,7 +171,7 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
         register u32 off4 __asm__("$9") = *(u32 *)(model + 4);
         s3 = model + off4;
     }
-    s2 = (u8 *)*(volatile u32 *)&g_pkt_cur;
+    s2 = (u8 *)*(u32 *)&g_pkt_cur;
 
     func_002DD128(rot_mtx);
     func_002DD3C0(rot_mtx, rot_mtx, g_rot_vec);
@@ -329,7 +329,6 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                         LOAD_VTX_NORM(s6 + *(u16 *)(s0 + 0x24) * stride6, 24, n_out, t3, "$3");
                         {
                             register float zero_f __asm__("$f1");
-                            __asm__("" : "=f"(zero_f));
                             if (n_out[2] > zero_f) {
                                 s5 = 1;
                             }
