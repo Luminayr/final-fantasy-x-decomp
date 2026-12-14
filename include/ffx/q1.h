@@ -69,7 +69,6 @@ extern s8 D_005661F4;
 
 int func_00124530(void);
 int func_0014F168(void);
-void AtelBindEff2On(Actor *a, int v);
 void func_00138970(Actor *a, int v);
 char *func_0013A8C0(int v);
 int func_002F05E8(const void *a, const void *b);
@@ -140,7 +139,7 @@ void TOSwapInternationalEnvInit(int v);
 int TOSwapInternationalEnvExec(void);
 void func_001382C0(int a, float f);
 int func_00138220(void);
-extern AtelCallbackEntry D_0058CF48[2][16];
+extern AtelCallbackQueue D_0058CF48[ATEL_QUEUE_COUNT];
 extern char D_0056A510[];
 
 
@@ -443,8 +442,6 @@ void func_0013CB60(Actor *s, ActorBind *e, int i);
 void func_0013CD40(Actor *s, ActorBind *e, int c);
 void func_0013CDC8(int id, int off);
 
-int AtelCheckCallbackQue(int i);
-int AtelExecCallbackQue(int i);
 void func_0013C000(Actor *a, int slot, int p, int q);
 void func_0013C170(Actor *a, int p, int q, int h);
 void AtelExecCtrlEvent(EvGameState *w);
@@ -523,7 +520,6 @@ int func_00142748(int id, int x);
 
 int func_00142988(Actor *a, int b, int c);
 void AtelSkipReqLevel(int id, int x);
-int AtelGetActorType(int id);
 void AtelExecReturn(int id, int b, int c);
 void AtelExecReturn2(int id, int b, int c);
 void func_00142F88(int id, int b, int c);
@@ -550,7 +546,6 @@ void func_00143BD0(int id);
 int AtelGetMyWorkSize(int id);
 void func_00143C60(Actor *a);
 void func_00143CD8(int id, char *vars);
-void AtelInitInternalActorWork(int id);
 
 extern int D_0058E3DC;
 void func_00142FF0(int id, float *px, float *py, float *pz);

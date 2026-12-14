@@ -165,7 +165,7 @@ void *AtelGetRealVarAdrs(Actor *a, u32 var) {
     switch (bank) {
     case ATEL_BANK_SAVE:
         uvar &= ATEL_VAR_CLEAR_BANK;
-        res = D_0058E3D8->saveVars + uvar;
+        res = (char *)D_0058E3D8->saveVars->bytes + uvar;
         break;
     case ATEL_BANK_EXTERNAL:
         uvar &= ATEL_VAR_CLEAR_BANK;

@@ -850,7 +850,6 @@ extern int ChN_ReadSystemMGRPsync(int, int);
 extern Chr *TkCh_Allocate2(int, int);
 extern void TkChSetBattleChrNum(Actor *);
 extern void op_et_bindeff(Chr *);
-extern void AtelBindEff2On(Actor *, int);
 extern Chr *TkCh_Allocate(int);
 extern void TkCh_BindToElem(int, Chr *, Chr *, int, int);
 extern void Ch_Vu1SetClipmode(Chr *, int);

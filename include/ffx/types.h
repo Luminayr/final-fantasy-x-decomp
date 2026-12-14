@@ -1491,7 +1491,7 @@ typedef struct EvGameState {
     Actor *(*getActor)(int id);
     int actorWorkSize;
     void (*onOpcode)(int id, u32 op);
-    char *saveVars;
+    union AtelSaveVars *saveVars;
     char *externalVars;
     AtelTextEntry *messages;
     AtelTextEntry *alternateMessages;
@@ -1541,13 +1541,25 @@ typedef struct EvGameState {
 } EvGameState;
 extern EvGameState *D_0058E3D8;
 
+/* Each queue reserves its last slot for a null callback. */
+enum {
+    ATEL_QUEUE_COUNT = 2,
+    ATEL_QUEUE_CAPACITY = 15,
+    ATEL_QUEUE_SLOTS = ATEL_QUEUE_CAPACITY + 1,
+    ATEL_CALLBACK_NAME_BYTES = 8
+};
+
 /* Queue callbacks update their state in place and return nonzero when done. */
 typedef int (*AtelQueueCallback)(int *state);
 typedef struct AtelCallbackEntry {
     AtelQueueCallback fn;
     int state;
-    char name[8];
+    char name[ATEL_CALLBACK_NAME_BYTES];
 } AtelCallbackEntry;
+
+typedef struct AtelCallbackQueue {
+    AtelCallbackEntry entries[ATEL_QUEUE_SLOTS];
+} AtelCallbackQueue;
 
 /* An operand holds a variable ID until the VM resolves it in place. */
 typedef union AtelVarRef {

@@ -801,7 +801,7 @@ void AtelSetUpCtrlWork(int i) {
         w->getActor = AtelGetBasicWork;
     }
     if (w->saveVars == 0) {
-        w->saveVars = (char *)func_00124828()->eventVars.bytes;
+        w->saveVars = &func_00124828()->eventVars;
     }
     if (w->onEvent == 0) {
         w->onEvent = func_0013C920;

@@ -134,7 +134,6 @@ extern s32 D_0057DA94;
 extern float D_0058046C;
 extern float D_00580470;
 typedef struct { u32 *arr; u32 count; } OfsList; /* DEBT(NAME): relocation list */
-s32 AtelCheckEventEffectStart(s32 id);
 Snd3dWork *AtelGetSnd3dWork(s32 id);
 void func_00136428(Snd3dWork *a, int b);
 void func_0020A7B8(void);
