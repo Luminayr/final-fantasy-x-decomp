@@ -1,21 +1,19 @@
-#include "common.h"
+#include "effect.h"
 
 typedef struct {
-    void *p00;
-} Arg4;
+    void *task;
+} TaskArg;
 
 extern s32 D_01B00418;
-extern u8 D_01B00E90[];
 extern u16 D_01B016D8;
 extern float D_01B016DC;
 
 extern s32 func_001CE050(s32, s32);
 extern void func_001CE2F0(s32, s32);
 extern s32 func_001DC7C0(s32);
-extern void func_01B021B0(void *);
 extern void func_01B0E418(void *);
 
-void ovl_09464_25c8(Arg4 *ctx)
+void ovl_09464_25c8(TaskArg *ctx)
 {
     switch (D_01B016D8) {
     case 0:
@@ -29,7 +27,7 @@ void ovl_09464_25c8(Arg4 *ctx)
     case 2:
         if (func_001DC7C0(D_01B00418) != 0) {
             func_001CE050(D_01B00418, 0xB9);
-            func_01B021B0(D_01B00E90);
+            func_01B021B0(&D_01B00E90);
             D_01B016D8 = 3;
         }
         break;
@@ -41,9 +39,9 @@ void ovl_09464_25c8(Arg4 *ctx)
         break;
     case 4:
         if (func_001DC7C0(D_01B00418) != 0) {
-            Arg4 arg;
+            TaskArg arg;
             func_001CE2F0(D_01B00418, 0);
-            arg.p00 = ctx->p00;
+            arg.task = ctx->task;
             func_01B0E418(&arg);
         }
         break;

@@ -1,37 +1,9 @@
-#include "common.h"
+#include "effect.h"
 
 typedef struct {
-    u8 pad000[0x2C8];
-    u8 u2C8[0x27];
-    u8 u2EF;
-    u8 pad2F0[0x210];
-    u8 pad500[0x20];
-    float f520;
-    float f524;
-    float f528;
-    u8 pad52C[0x18];
-    u16 u544;
-    u16 pad546;
-    u16 u548;
-    u8 pad54A[0x16];
-    s16 s560;
-    u8 pad562[0xE];
-    u8 u570[0x100];
-    u8 u670[0x20];
-    u_long128 q690;
-    u8 u6A0[0x20];
-    u32 w6C0;
-    u32 w6C4;
-    u32 w6C8;
-    u32 pad6CC;
-    u8 u6D0[0x150];
-    float f820;
-} Work09464;
-
-typedef struct {
-    void *p00;
-    Work09464 *p04;
-} Arg8;
+    void *task;
+    Work09464 *work;
+} EffectContext;
 
 typedef struct {
     u8 pad00[0x20];
@@ -49,7 +21,6 @@ extern u8 D_01B00818[];
 extern Data880 D_01B00880;
 extern u_long128 D_01B00A80;
 extern u8 D_01B00B20[];
-extern u8 D_01B00C70[];
 extern u8 D_01B00E50[];
 extern u8 D_01B0F778[];
 extern void *D_01B0F7A4;
@@ -66,7 +37,7 @@ extern void func_01B0CB50(void *);
 extern void func_01B0D3C0(void *);
 extern void func_01B0E418(void *);
 
-void ovl_09464_1f00(Arg8 *ctx)
+void ovl_09464_1f00(EffectContext *ctx)
 {
     u32 pad00[12];
     union {
@@ -78,72 +49,78 @@ void ovl_09464_1f00(Arg8 *ctx)
     } u;
     void *m60;
     void *m64;
-    Work09464 *w = ctx->p04;
-    float *sub = (float *)((u8 *)w + 0x500);
+    Work09464 *w = ctx->work;
 
-    w->f820 += (1.0f / 30.0f);
-    if (w->f820 >= 3.0f) {
-        w->s560 = 2;
+    EffectMotion *motion = &w->motion;
+
+    w->elapsed += (1.0f / 30.0f);
+    if (w->elapsed >= 3.0f) {
+        w->phase = 2;
     }
 
-    switch (w->s560) {
+    switch (w->phase) {
     case 0:
-        if (w->u548 == 0) {
+        if (w->motion.triggered == 0) {
             break;
         }
         /* fallthrough */
     case 1:
         {
             void **p = u.m30;
-            u8 *u670 = w->u670;
+            u8 *finalPosition = w->finalPosition.node;
+            /* DEBT(REG): Keep the node table live across the final model and effect calls. */
             register u8 *d7f8 __asm__("$18") = D_01B007F8;
-            u8 *u6a0;
-            u8 *u6d0;
+            u8 *finalRotation;
+            u8 *finalModel;
 
-            p[0] = u670;
+            p[0] = finalPosition;
             p[1] = d7f8;
             func_01B06E18(p);
 
-            u6a0 = w->u6A0;
-            u6d0 = w->u6D0;
-            p[0] = u6a0;
+            finalRotation = w->finalRotation;
+            finalModel = w->finalModel;
+            p[0] = finalRotation;
             {
                 u_long128 *qa = &D_01B00A80;
                 p[1] = d7f8;
-                w->q690 = *qa;
+                w->finalPosition.value.quad = *qa;
             }
             func_01B08E80(p);
 
             {
+                /* DEBT(REG): Read the three angles before the model call reuses this register. */
                 register Data880 *d880 __asm__("$5") = &D_01B00880;
                 u8 *d5d0 = D_01B005D0;
-                register u8 *dc70 __asm__("$7") = D_01B00C70;
+                /* DEBT(REG): Keep the scale node live while the rotation is updated. */
+                register VectorNode *dc70 __asm__("$7") = &D_01B00C70;
                 void **p2 = u.s40.m40;
-                w->w6C0 = d880->w20;
-                u.s40.m40[3] = u670;
+                w->finalAngles[0] = d880->w20;
+                u.s40.m40[3] = finalPosition;
                 {
                     u32 t = d880->w24;
-                    u.s40.m40[0] = u6d0;
+                    u.s40.m40[0] = finalModel;
                     t += 0x8000;
                     p2[2] = d5d0;
-                    w->w6C4 = t;
+                    w->finalAngles[1] = t;
                 }
-                u.s40.m40[4] = u6a0;
+                u.s40.m40[4] = finalRotation;
                 p2[5] = dc70;
                 p2[1] = d7f8;
-                w->w6C8 = d880->w28;
+                w->finalAngles[2] = d880->w28;
                 func_01B0AB38(p2);
             }
 
             {
+                /* DEBT(REG): Preserve the resource pointer while constructing the effect arguments. */
                 register void *fc __asm__("$6") = D_01B0F7A4;
-                u8 *u570;
+                u8 *finalEffect;
+                /* DEBT(REG): Prepare the effect table alongside the resource pointer. */
                 register u8 *f6d0 __asm__("$5");
                 p[1] = D_01B00818;
-                u570 = w->u570;
+                finalEffect = w->finalEffect;
                 f6d0 = D_01B0F778;
-                u.m30[0] = u570;
-                u.m30[2] = u6d0;
+                u.m30[0] = finalEffect;
+                u.m30[2] = finalModel;
                 u.m30[3] = fc;
                 p[4] = f6d0;
                 u.m30[5] = (void *)0;
@@ -153,13 +130,16 @@ void ovl_09464_1f00(Arg8 *ctx)
             func_0014D3F0(7, 1, (int)func_002B49A0(D_01B00410, 5, 0));
 
             {
+                /* DEBT(REG): Keep the resource handle across the velocity reversal. */
                 register s32 d410 __asm__("$6") = D_01B00410;
                 u8 *b20 = D_01B00B20;
                 u8 *d540 = D_01B00540;
+                /* DEBT(REG): Load the mode before filling the descriptor arguments. */
                 register s32 one __asm__("$5") = 1;
+                /* DEBT(REG): Retain the descriptor for the following reset call. */
                 register u8 *e50 __asm__("$17") = D_01B00E50;
-                sub[8] *= -0.2f;
-                sub[10] *= -0.2f;
+                motion->velocity[0] *= -0.2f;
+                motion->velocity[2] *= -0.2f;
                 p[1] = d7f8;
                 p[2] = b20;
                 p[3] = d540;
@@ -174,19 +154,16 @@ void ovl_09464_1f00(Arg8 *ctx)
             }
 
             func_001C5E90(D_01B00418, -5, 0);
-            {
-                register s16 two __asm__("$3") = 2;
-                w->s560 = two;
-            }
+            w->phase = 2;
         }
         break;
     case 2:
-        if (w->u544 != 0) {
-            w->u2EF -= 0x10;
-            if (w->u2EF == 0) {
-                m60 = w->u2C8;
+        if (w->motion.finished != 0) {
+            w->alpha -= 0x10;
+            if (w->alpha == 0) {
+                m60 = w->sprite;
                 func_01B0C4E8(&m60);
-                m64 = ctx->p00;
+                m64 = ctx->task;
                 func_01B0E418(&m64);
             }
         }

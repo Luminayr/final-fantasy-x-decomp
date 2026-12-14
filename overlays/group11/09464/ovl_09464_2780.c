@@ -1,4 +1,4 @@
-#include "common.h"
+#include "effect.h"
 
 typedef struct {
     void *p00;
@@ -20,11 +20,9 @@ extern u8 D_01B00840[];
 extern u8 D_01B00880[];
 extern u8 D_01B008C0[];
 extern u8 D_01B00910[];
-extern u8 D_01B00A60[];
 extern u8 D_01B00A90[];
 extern u8 D_01B00AD0[];
 extern u8 D_01B00B20[];
-extern u8 D_01B00C70[];
 extern u8 D_01B00CA0[];
 extern u8 D_01B0F778[];
 extern void *D_01B0F7A4;
@@ -81,6 +79,7 @@ int ovl_09464_2780(void)
         } s30;
     } u;
     u8 *ca0;
+    /* DEBT(REG): Keep the overlay base across all five resource lookups. */
     register u8 *b410 __asm__("$23") = (u8 *)0x01B00000;
 
     func_01B01C30();
@@ -141,15 +140,15 @@ int ovl_09464_2780(void)
         func_01B0AB38(p1);
     }
 
-    u.p[0] = D_01B00A60;
+    u.p[0] = &D_01B00A60;
     u.p[1] = D_01B007F8;
     func_01B06E18(&u);
 
     u.p[0] = ca0;
-    u.p[1] = D_01B00A60 + 0x20;
+    u.p[1] = D_01B00A60.value.f;
     func_01B03DA0(&u);
 
-    *(float *)(D_01B00A60 + 0x2C) = 1.0f;
+    D_01B00A60.value.f[3] = 1.0f;
 
     u.p[0] = D_01B00A90;
     u.p[1] = D_01B007F8;
@@ -165,7 +164,7 @@ int ovl_09464_2780(void)
     u.p[0] = D_01B00B20;
     u.p[1] = D_01B007F8;
     u.p[2] = D_01B005D0;
-    u.p[3] = D_01B00A60;
+    u.p[3] = &D_01B00A60;
     u.p[4] = D_01B00A90;
     u.p[5] = D_01B00AD0;
     func_01B0AB38(&u);
@@ -177,15 +176,15 @@ int ovl_09464_2780(void)
 
     {
         void **p2 = u.s20.p;
-        u8 *c70 = D_01B00C70;
+        VectorNode *c70 = &D_01B00C70;
         p2[1] = D_01B007F8;
         p2[0] = c70;
         func_01B06E18(p2);
 
-        *(float *)(c70 + 0x20) = 1.0f;
-        *(float *)(c70 + 0x24) = 1.0f;
-        *(float *)(c70 + 0x28) = 1.0f;
-        *(float *)(c70 + 0x2C) = 2.0f;
+        *(c70->value.f + 0) = 1.0f;
+        *(c70->value.f + 1) = 1.0f;
+        *(c70->value.f + 2) = 1.0f;
+        *(c70->value.f + 3) = 2.0f;
     }
 
     func_002B4980(*(s32 *)(b410 + 0x410));
