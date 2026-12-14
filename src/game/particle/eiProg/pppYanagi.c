@@ -671,7 +671,7 @@ void func_002729C0(char *base, T6_PrEnt *ctx)
 
 extern double func_002E8D40(double, double);
 extern u8 *D_006A3BCC;
-extern s32 D_00303550;
+extern void *D_00303550;
 extern Vec4 D_006A3B30[4];
 extern Vec4 D_006A3B70[4];
 extern float eff_sin_t[];
@@ -782,7 +782,7 @@ void func_00272A28(ScriptWork *base, YanagiWaveKey *k, T6_PrEnt *ctx)
     if (k->flag8 != 0) {
         draw.flags |= 0x8;
     }
-    draw.x04 = D_00303550;
+    draw.workBuffer = D_00303550;
     if ((u8)k->drawId == 0xFF) {
         draw.drawId = omdDrawId(mdl2);
     } else {
@@ -1219,7 +1219,7 @@ void func_002735F8(ScriptWork *base_, YanagiGridKey *k_, T6_PrEnt *ctx_)
     if (k->disableFlag20 == 0) {
         draw.flags |= 0x20;
     }
-    draw.x04 = D_00303550;
+    draw.workBuffer = D_00303550;
     if ((u8)k->drawId == 0xFF) {
         draw.drawId = omdDrawId(mdl);
     } else {
@@ -1508,7 +1508,7 @@ void func_00274740(ScriptWork *base, SimulationEvent *k, T6_PrEnt *ctx)
     if (draw->color.channel[3] == 0) {
         return;
     }
-    draw->x04 = D_00303550;
+    draw->workBuffer = D_00303550;
     if ((u8)k->drawId == 0xFF) {
         draw->drawId = omdDrawId(mdl);
     } else {
@@ -2049,7 +2049,7 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
     if (k->disable20 == 0) {
         draw.flags |= 0x20;
     }
-    draw.x04 = D_00303550;
+    draw.workBuffer = D_00303550;
     if ((u8)k->drawId == 0xFF) {
         draw.drawId = omdDrawId(mdl);
     } else {

@@ -238,7 +238,7 @@ void func_00191388(void *unused0, void *unused1)
     regs.r[2] = 0x44;
     func_00192708(regs.r);
     func_0018FCE0(&pkt);
-    func_0018FD88(&pkt, (void *)D_00303550); /* DEBT(TYPE) */
+    func_0018FD88(&pkt, D_00303550);
     for (i = 0; i < dbg->w828; i++) {
         item = dbg->arr874[i];
         func_001914C0(&pkt, item);
@@ -495,7 +495,7 @@ void func_00191BF8(int idx)
     func_0019A1A0(((R2Anim *)&v->sub90)->img, 0);
     func_00198CA8(&v->subB0, 0);
     func_0018FCE0(&pkt);
-    func_0018FD88(&pkt, (void *)D_00303550);
+    func_0018FD88(&pkt, D_00303550);
     q = pkt.cur;
     q->d.lo = 7 | ((u64)1 << 60);
     q->d.hi = 0xE;
@@ -568,7 +568,7 @@ void func_00191ED0(void *unused0, void *unused1)
     psm = D_0056D7C0;
     z = func_00192458(0.1f);
     func_0018FCE0(&pkt);
-    func_0018FD88(&pkt, (void *)D_00303550);
+    func_0018FD88(&pkt, D_00303550);
     q = pkt.cur;
     q->d.lo = 5 | ((u64)1 << 60);
     q->d.hi = 0xE;
@@ -869,7 +869,7 @@ void func_00192708(u64 *regs) {
         n++;
     }
     func_0018FCE0(&pkt);
-    func_0018FD88(&pkt, (void *)D_00303550); /* DEBT(TYPE): D_00303550 holds a buffer address but is declared s32 */
+    func_0018FD88(&pkt, D_00303550);
     q = pkt.cur;
     q->d.lo = n | (u64)1 << 60;
     q->d.hi = 0xE;
@@ -889,7 +889,7 @@ void func_001927F8(void) {
     R2Qw *q;
 
     func_0018FCE0(&pkt);
-    func_0018FD88(&pkt, (void *)D_00303550); /* DEBT(TYPE): D_00303550 holds a buffer address but is declared s32 */
+    func_0018FD88(&pkt, D_00303550);
     q = pkt.cur;
     q = func_00192848(q);
     pkt.cur = q;

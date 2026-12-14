@@ -520,7 +520,7 @@ void func_002B7590(void *model, void *matrix, void *local, void *transform, int 
     _b7590_func_002B2A80((u8 *)m, (q - (u8 *)m) / 16, 0, 0);
     _b7590_func_002DCF48((volatile u_long128 *)local, (const volatile u_long128 *)local);
     block.request.flags = 0x41C;
-    block.request.x04 = packet;
+    block.request.workBuffer = (void *)packet;
     block.request.drawId = 0x88;
     block.request.x0C.word = 0;
     block.request.color.packed = 0x80808080;
@@ -542,7 +542,7 @@ void op_md_draw_map_test(int model, void *matrix, int packet)
     OpMdDrawReq req;
 
     req.matrix = matrix;
-    req.x04 = packet;
+    req.workBuffer = (void *)packet;
     req.drawId = 0x88;
     req.color.packed = 0x80808080;
     req.flags = 0x41C;

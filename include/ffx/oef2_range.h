@@ -1,0 +1,10 @@
+#ifndef FFX_OEF2_RANGE_H
+#define FFX_OEF2_RANGE_H
+
+#include "ffx/oef2.h"
+
+/* Inclusive resource ranges used when loading effects and starting cues. */
+int func_002D02E8(Oef2Hdr *res, u16 from, u16 to, int mask);
+int op_oef2_sound_cue_multi(Oef2Hdr *res, u16 from, u16 to, int flags);
+
+#endif

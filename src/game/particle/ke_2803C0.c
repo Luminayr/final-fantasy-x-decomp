@@ -2263,7 +2263,7 @@ void func_00282E68(u8 *base, s32 mdl_idx, void *col_src, s32 arg3, s32 u_off, s3
     draw.x1C = arg9;
     draw.points = *(T6_LtPt **)(base + 0x90);
     draw.x3C = *(u32 *)(base + 0x94);
-    draw.x04 = D_00303550;
+    draw.workBuffer = D_00303550;
     draw.x0C.half.hi = arg3;
     draw.uv.offset.u = u_off << 16;
     draw.uv.offset.v = v_off << 16;

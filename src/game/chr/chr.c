@@ -1507,7 +1507,7 @@ void func_00103878(s32 *a0)
 
 s32 Sg_PacketGetPtr(void)
 {
-    return D_00303550;
+    return (s32)D_00303550;
 }
 
 s32 func_00103908(void)
@@ -1520,7 +1520,7 @@ void Sg_InitAll(void)
     Sg_LoadVramResource();
     *(volatile u32 *)0x10000010 = 0x83; /* EE timer 0 mode register */
     *(volatile u32 *)0x10000810 = 0x83; /* EE timer 1 mode register */
-    D_00303550 = 0x1F00000;
+    D_00303550 = (void *)0x1F00000;
     if (ffx_debugmode) {
         func_2026AC0();
     }

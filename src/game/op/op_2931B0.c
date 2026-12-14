@@ -5,6 +5,7 @@
 #define op_deg_get _hdr_op_deg_get
 #define func_002D41E8 _hdr_func_002D41E8
 #include "common.h"
+#include "ffx/oef2_range.h"
 #include "vu0.h"
 #include "ffx/w9.h"
 #include "ffx/q6.h"
@@ -772,16 +773,14 @@ int func_00294188(R6W8 *o, int flags)
     return 1;
 }
 
-extern void *_op_oef2_a_get(void *, int, int) __asm__("op_oef2_a_get");
-
-void op_oef2_sep_wave_load_all(T6_ResHdr *res, int flags)
+void op_oef2_sep_wave_load_all(Oef2Hdr *res, int flags)
 {
-    int n = res->count;
+    int n = res->cnt[6];
     int i;
     R6W8 *o;
 
     for (i = 0; i < n; i++) {
-        o = _op_oef2_a_get(res, 6, i);
+        o = op_oef2_a_get(res, 6, i);
         if (o != 0) {
             func_00294188(o, flags);
         }
@@ -873,21 +872,21 @@ int op_oef2_stream_cue(R6TypedObj *o, int i, int unusedMask) {
     return 0;
 }
 
-int op_oef2_sound_cue_multi(T6_ResHdr *res, u16 from, u16 to, int arg)
+int op_oef2_sound_cue_multi(Oef2Hdr *res, u16 from, u16 to, int arg)
 {
     u16 end;
     int i;
     QueueReq *p;
 
-    if (res->count == 0) {
+    if (res->cnt[6] == 0) {
         return 0;
     }
     end = to + 1;
-    if (end >= res->count) {
-        end = res->count;
+    if (end >= res->cnt[6]) {
+        end = res->cnt[6];
     }
     for (i = from; i < end; i++) {
-        p = _op_oef2_a_get(res, 6, i);
+        p = op_oef2_a_get(res, 6, i);
         if (p != 0 && p->type == 1) {
             func_00294408(p, arg);
         }

@@ -5,7 +5,7 @@
 #include "ffx/chr_shade.h"
 #include "vu0.h"
 #include "ffx/q7.h"
-#include "ffx/oef2.h"
+#include "ffx/oef2_range.h"
 #include "ffx/w10.h"
 #include "ffx/t6.h"
 #include "ffx/v6.h"

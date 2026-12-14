@@ -247,7 +247,7 @@ void func_0026D3A8(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
     draw.points = *(T6_LtPt **)(base + 0x90);
     draw.x3C = *(u32 *)(base + 0x94);
-    draw.x04 = D_00303550;
+    draw.workBuffer = D_00303550;
     draw.matrix = base + 0x50;
     draw.lightColors = D_006A3B70;
     draw.lightPositions = D_006A3B30;
@@ -282,7 +282,7 @@ void func_0026D500(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
     draw.points = *(T6_LtPt **)(base + 0x90);
     draw.x3C = *(u32 *)(base + 0x94);
-    draw.x04 = D_00303550;
+    draw.workBuffer = D_00303550;
     draw.x0C.word = 0;
     draw.uv.packed = 0;
     draw.x40 = 0;
@@ -352,7 +352,7 @@ void func_0026D670(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
     draw.points = *(T6_LtPt **)(base + 0x90);
     draw.x3C = *(u32 *)(base + 0x94);
-    draw.x04 = D_00303550;
+    draw.workBuffer = D_00303550;
     draw.matrix = base + 0x50;
     draw.lightColors = D_006A3B70;
     draw.lightPositions = D_006A3B30;

@@ -356,11 +356,6 @@ int func_00294130(R6W8 *o);
 
 /* ---- op_oef2_sep_wave_load_all ---- */
 int func_00294188(R6W8 *o, int flags);
-/* DEBT(NAME): resource header with an entry count at 0x4C */
-typedef struct T6_ResHdr {
-    u8 pad0[0x4C];
-    u16 count;
-} T6_ResHdr;
 
 /* ---- op_oef2_sound_cue_multi ---- */
 int func_00294408(QueueReq *ent, int arg);
@@ -484,8 +479,6 @@ AbmLinkSample *func_00259510(WorkEnt2 *l);
 
 /* ---- func_00260980 ---- */
 extern int D_006A38F8;
-struct Oef2Hdr;
-void func_002D02E8(struct Oef2Hdr *p, int start, int end, int mask); /* DEBT(TYPE): full word range with unused return here. */
 void func_00260600(void);
 void func_00260670(void);
 void func_0025EDA0(void);

@@ -55,7 +55,7 @@ R2Qw *func_0019A1F8(W3Img *img, R2Qw *p)
 
 void func_0019A2E0(W3Img *img)
 {
-    R2Qw *p = (R2Qw *)D_00303550;
+    R2Qw *p = D_00303550;
     int ch;
 
     p->tag.qwc = 5;
@@ -84,7 +84,7 @@ void func_0019A2E0(W3Img *img)
     p->tag.pad = 0;
     ch = func_002DB6D8(2);
     func_002F8660(0);
-    func_002DBA28(ch, D_00303550);
+    func_002DBA28(ch, (s32)D_00303550);
     func_002DBF78(ch, 0, 0);
 }
 

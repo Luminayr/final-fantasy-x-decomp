@@ -1,5 +1,6 @@
 /* tu_288 0x268680-0x26a9a8: medium; ~ppp (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/oef2_range.h"
 #include "vu0.h"
 #include "ffx/w8.h"
 #include "ffx/q6.h"
@@ -78,7 +79,6 @@ void pppSetFpTex(int h)
 }
 
 extern char *_fp_tex_buf __asm__("D_003708C8");
-extern int _fp_func_002D02E8(char *, u16, u16, int) __asm__("func_002D02E8");
 
 
 void pppSetFpTex2(char *src, int n)
@@ -87,7 +87,7 @@ void pppSetFpTex2(char *src, int n)
         _fp_tex_buf = user_malloc(n, 0xB, D_00573FF0, 0);
         func_002EEF1C(_fp_tex_buf, src, n);
         op_oef2_set2(_fp_tex_buf);
-        _fp_func_002D02E8(_fp_tex_buf, 0, 10000, 0x40000000);
+        func_002D02E8((Oef2Hdr *)_fp_tex_buf, 0, 10000, 0x40000000);
     }
 }
 

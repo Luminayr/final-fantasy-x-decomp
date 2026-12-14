@@ -34,7 +34,7 @@ void func_00278CB0(void) {
 
 extern double func_002E8D40(double, double);
 extern u8 *D_006A3BCC;
-extern s32 D_00303550;
+extern void *D_00303550;
 extern Vec4 D_006A3B30[4];
 extern Vec4 D_006A3B70[4];
 
@@ -112,7 +112,7 @@ void func_00278CB8(char *base, R6Src *k, T6_PrEnt *ctx)
     } else {
         draw.x30 = 0;
     }
-    draw.x04 = D_00303550;
+    draw.workBuffer = D_00303550;
     if (*(u8 *)((u8 *)k + 0x20) == 0xFF) {
         draw.drawId = *(u16 *)(mdl + 0x16);
     } else {
@@ -482,7 +482,7 @@ void func_00279770(ScriptWork *base, TextureMotionKey *k, T6_PrEnt *ctx)
     } else {
         draw.x30 = 0;
     }
-    draw.x04 = D_00303550;
+    draw.workBuffer = D_00303550;
     if ((u8)k->drawId == 0xFF) {
         draw.drawId = omdDrawId(mdl);
     } else {

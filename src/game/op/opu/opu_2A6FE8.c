@@ -2,6 +2,7 @@
 /* DEBT(NAME): module and names guessed: script call wrappers (see w10.h). */
 #define func_002A74A8 _hdr_func_002A74A8
 #include "common.h"
+#include "ffx/oef2_range.h"
 #include "ffx/model_draw.h"
 #include "vu0.h"
 #include "ffx/q7.h"
@@ -1233,8 +1234,6 @@ u8 *func_002A88F8(ShadowEntList *l, s32 prog, u8 *pkt_arg, u32 col0, u32 col1, s
 }
 
 extern int op_oef2_se_on(void *, int, int);
-struct T6_ResHdr;
-extern int op_oef2_sound_cue_multi(struct T6_ResHdr *res, u16 from, u16 to, int arg);
 extern void op_oef2_sep_free_all(int);
 extern int op_oef2_sound_cue_check(int);
 struct PtrHolder8;
@@ -1272,7 +1271,7 @@ s16 *func_002A8D08(ScriptThread *th, s16 *pc)
             op_oef2_se_on(op_oef2_a_get((struct Oef2Hdr *)res, 6, pc1), 0x40, 0x100);
             break;
         case 0x1000:
-            op_oef2_sound_cue_multi((struct T6_ResHdr *)res, 0, 0x3E8, mask);
+            op_oef2_sound_cue_multi((Oef2Hdr *)res, 0, 0x3E8, mask);
             pc += 1;
             break;
         case 0x2000:
@@ -1912,7 +1911,7 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, EncGrid *p_arg)
             ctx->x40 = w40;
             ctx->matrix = mC0;
             __asm__("" : "+r"(p4) : "r"(w40)); /* DEBT(ORDER): store the pool word after the parameters */
-            ctx->x04 = p4;
+            ctx->workBuffer = (void *)p4;
         }
         op_unit_m_scale(m40, sc);
     }
@@ -2007,8 +2006,8 @@ void op_ota_encount1_draw(void *arg0, void *slot)
         __asm__("" : : "r"(p0), "r"(p0), "r"(p0), "r"(p100), "r"(p100), "r"(pC0), "r"(pC0), "r"(pC0)); /* DEBT(ORDER): keep pool, request and transform pointers live across setup */
         *(volatile u32 *)&mem->scratch.draw.flags = c44c;
         *(volatile u32 *)&p100->x1C = 0;
-        *(volatile u32 *)&p100->x04 = c1f8;
-        __asm__("" : "+r"(mem) : "r"(w), "r"(w), "r"(w), "r"(w), "r"(w), "m"(p100->x04)); /* DEBT(ORDER): finish request stores before reusing the thread pointer */
+        *(void *volatile *)&p100->workBuffer = (void *)c1f8;
+        __asm__("" : "+r"(mem) : "r"(w), "r"(w), "r"(w), "r"(w), "r"(w), "m"(p100->workBuffer)); /* DEBT(ORDER): finish request stores before reusing the thread pointer */
         __asm__("" : "+r"(p4) : "r"(mem)); /* DEBT(ORDER): prepare the script slot after the thread */
         func_002B0400(p100, mem, p0, p4, p10 + 4);
     }
@@ -2865,7 +2864,7 @@ void func_002AAF30(void *models, void *command)
     drawId = &no->data.draw.mode.drawId;
     block.request.flags = 0x45C;
     ctx = &block.request;
-    ctx->x04 = poolWord;
+    ctx->workBuffer = (void *)poolWord;
     ctx->drawId = *drawId;
     ctx->x0C.word = 0;
     ctx->uv.packed = 0;
@@ -2947,7 +2946,7 @@ void func_002AB178(void *models, void *command)
         drawId = &no->data.draw.mode.drawId;
         block.request.flags = 0x45C;
         ctx = &block.request;
-        ctx->x04 = (s32)*(void **)&s1->slots.w28; /* DEBT(CAST): preserve the pool load before draw setup */
+        ctx->workBuffer = *(void **)&s1->slots.w28; /* DEBT(CAST): preserve the pool load before draw setup. */
         ctx->drawId = *drawId;
         *(u32 *)&ctx->x0C = 0;
         ((s32 *)&ctx->uv)[0] = (s32)(no->v30[0] * 65536.0f);

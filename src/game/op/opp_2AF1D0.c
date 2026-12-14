@@ -704,7 +704,7 @@ void *func_002B0178(OpMdDrawReq *d, ScriptThread *arg1, OpusPool *p2, ScriptSub 
     v1 = p3->data.draw.flags;
     *(volatile u8 *)&d->lightLevel = c80;
     *(volatile u8 *)&d->baseLevel = c80;
-    *(volatile u32 *)&d->x04 = v0;
+    *(volatile u32 *)&d->workBuffer = v0;
     *(volatile u32 *)&d->flags = v1;
     v0 = (u32)p2->packetCursor;
     v1 = *(volatile u16 *)&p3->data.draw.mode.drawId;
@@ -1048,7 +1048,7 @@ void *rcefChrDraw(OpMdDrawReq *a0, ScriptThread *a1, OpusPool *a2, ScriptSub *a3
     v6 = *(u32 *)&a3->data.draw.params;
     *(volatile u8 *)&a0->lightLevel = c80;
     a0->baseLevel = c80;
-    a0->x04 = v1;
+    a0->workBuffer = (void *)v1;
     v1 = a3->data.draw.mode.drawId;
     v0 = (u32)a2->packetCursor;
     a0->x40 = v6;
@@ -1110,7 +1110,7 @@ void *opps_mdc_init_notc(OpMdDrawReq *a0, ScriptThread *a1, OpusPool *a2, Script
     v6 = r_a3->data.draw.params.word;
     a0->lightLevel = c80;
     __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): write light level before the pool word */
-    a0->x04 = v3;
+    *(s32 *)&a0->workBuffer = v3; /* DEBT(CAST): store the pool word before baseLevel and x40. */
     a0->baseLevel = c80;
     a0->x40 = v6;
     c808080 = *(u32 *)&r_a2->packetCursor;

@@ -423,7 +423,7 @@ void func_00291DA8(ScriptWork *base, ModelEvent *param, T6_PrEnt *ctx)
         func_00291C40(&D_006A3B30[2], &D_006A3B70[2], &param->lights.light[2]);
         func_00291C40(&D_006A3B30[3], &D_006A3B70[3], &param->lights.light[3]);
     }
-    draw.x04 = D_00303550;
+    draw.workBuffer = D_00303550;
     draw.matrix = base->m50;
     draw.lightColors = D_006A3B70;
     draw.lightPositions = D_006A3B30;
@@ -477,7 +477,7 @@ void func_00292170(ScriptWork *base, ModelDrawEvent *param, T6_PrEnt *ctx)
     draw.x0C.word = 0;
     draw.uv.packed = 0;
     draw.x40 = 0;
-    draw.x04 = D_00303550;
+    draw.workBuffer = D_00303550;
     draw.matrix = base->m50;
     draw.x44 = base->m50;
     draw.lightColors = D_006A3B70;
@@ -552,7 +552,7 @@ void func_00292558(ScriptWork *base, ModelScrollEvent *param, T6_PrEnt *ctx)
         func_002923F0(&D_006A3B30[2], &D_006A3B70[2], &param->lights.light[2]);
         func_002923F0(&D_006A3B30[3], &D_006A3B70[3], &param->lights.light[3]);
     }
-    draw.x04 = D_00303550;
+    draw.workBuffer = D_00303550;
     draw.matrix = base->m50;
     draw.lightColors = D_006A3B70;
     draw.uv.offset.u = (s32)(work[0] * 65536.0f);

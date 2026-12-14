@@ -32,7 +32,7 @@ int MsGetEff2Chr(int id);
 void func_00295EB8(void *obj300, s16 id);
 
 extern s8 D_00373550;
-extern int D_00303550;
+extern void *D_00303550;
 extern char D_00373560[];
 extern char D_00764A30[];
 extern char D_00704130[];
@@ -463,7 +463,7 @@ void opu_et_init(void)
     o = opu_init(0, D_00373560, _D_00373560, o, 0x200, 0, -1);
     o->heap = op_heap_init(D_00704130, 0x60000);
     o->packetBase = 0;
-    o->slots.w2C = o->slots.w28 = D_00303550;
+    o->slots.w2C = o->slots.w28 = (s32)D_00303550;
     D_00373550 = 0;
     func_00295EB8(o, 0);
     o->cur_used = 0;

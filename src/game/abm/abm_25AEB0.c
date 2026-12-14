@@ -1,6 +1,7 @@
 /* tu_283 0x25aeb0-0x260a70: low; unk_25AEB0 (config/tu_map.tsv) */
 #define func_0025B558 _hdr_func_0025B558
 #include "common.h"
+#include "ffx/oef2_range.h"
 #include "ffx/gs_env.h"
 #include "ffx/model_draw.h"
 #include "vu0.h"
@@ -912,7 +913,7 @@ void func_0025CB68(void)
     param.color.packed = D_00327800[((GlobalWork *)base)->currentPlayer];
     param.color.channel[3] = *(u8 *)(base + 0x11575) >> 1;
     param.drawId = 0x48;
-    param.x04 = 0x01F00000;
+    param.workBuffer = (void *)0x01F00000;
     view = viewMatrix;
     placement = placementMatrix;
     param.x1C = 0;
@@ -1183,7 +1184,7 @@ void func_0025D050(void)
     }
     alpha8 = (alpha << 8) & 0xFFFF;
     ang = lpamng->frameCounter << 11;
-    param.x04 = 0x01F00000;
+    param.workBuffer = (void *)0x01F00000;
     view = viewMatrix;
     placement = placementMatrix;
     param.x1C = 0;
@@ -2439,7 +2440,7 @@ void func_0025F770(void)
     view = viewMatrix;
     placement = placementMatrix;
     param.color.packed = 0x40808080;
-    param.x04 = flags;
+    param.workBuffer = (void *)flags;
     param.x44 = placement;
     param.x1C = 0;
     param.x0A = 0;
@@ -2522,7 +2523,7 @@ void func_0025F898(void)
         key = ((S6Pt50 *)(record + offsetof(GlobalWork, points)))->h44;
     }
     flags = 0x01F00000;
-    param.x04 = flags;
+    param.workBuffer = (void *)flags;
     param.x1C = 0;
     ang0 = (*(u16 *)(base + 0x1164C) << 11) & 0xFFFF;
     e = lpamng->points;

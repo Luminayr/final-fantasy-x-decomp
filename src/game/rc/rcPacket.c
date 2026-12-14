@@ -287,7 +287,7 @@ void func_00190408(int prim, float *verts, int n, int col_arg)
         prim |= 0x80;
     }
     func_0018FCE0(&pkt);
-    func_0018FD88(&pkt, (void *)D_00303550);
+    func_0018FD88(&pkt, D_00303550);
     cur = pkt.cur;
     cur->d.hi = 0x51;
     cur->d.lo = (u64)n | 0x0000400000000000UL | ((u64)prim << 47) | 0x2000000000000000UL;

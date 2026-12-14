@@ -28,32 +28,16 @@ typedef struct RcefPar {
     int wAC;
 } RcefPar; /* DEBT(NAME) */
 
-/* Draw request filled here and handed to op1_md_draw by func_001A1AB0.
-   DEBT(NAME): guesses. DEBT(TYPE): the field types are chosen by what is stored in them, and they matter for the
-   bytes: each pointer type is its own alias class, and the order of the stores follows from those classes. With
-   p04 as an int (D_00303550 is declared s32), or with the object's pointers as void *, the order changes. */
-typedef struct RcefDrawReq {
-    int w00;
-    void *p04; /* buffer address (D_00303550) */
-    u8 b08;
-    u8 pad09[0x17];
-    void *p20;
-    void *p24;
-    void *p28;
-    void *p2C;
-    u8 pad30[0x40];
-} RcefDrawReq;
-
-/* The 0xD0-byte block cleared by func_001A19F0. DEBT(NAME): guesses. */
+/* Cleared by func_001A19F0, then submitted by func_001A1AB0. */
 typedef struct RcefDrawObj {
     u32 flags;
-    int *p04;   /* model, as op_oef2_a_get returns it */
+    int *model;
     u8 pad08[8];
-    RcefDrawReq req;
-    float *p80; /* matrix */
-    float *p84; /* four colour factors */
+    OpMdDrawBlock draw;
+    float *matrix;
+    float *color;
     u8 pad88[8];
-    float m90[16];
+    float transformed[4][4];
 } RcefDrawObj;
 
 /* rcefObjNew allocates one 0x490-byte scene node per scheduled effect. */
@@ -80,7 +64,7 @@ typedef struct RcefObj {
     u8 pad1A0[0x10];
     float localMatrix[16];      /* 0x1B0 */
     float worldMatrix[16];      /* 0x1F0 */
-    float parentMatrix[16];     /* 0x230 */
+    Vec4 parentMatrix[4];     /* 0x230 */
     int character;
     int optPos;
     u8 pad278[8];

@@ -3,6 +3,7 @@
 #define MsGetEff2Chr _hdr_MsGetEff2Chr
 #include "ffx/model_draw.h"
 #include "common.h"
+#include "ffx/oef2_range.h"
 #include "ffx/gs_env.h"
 #include "ffx/q3.h"
 #include "ffx/s2.h"
@@ -14,8 +15,6 @@
 #undef MsGetEff2Chr
 #undef Sg_Blur
 
-struct Oef2Hdr;
-void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
 
 void Sg_Blur(int);
 int MsGetEff2Chr(int);
@@ -456,7 +455,7 @@ void func_001A0700(int unused, u32 rgba, u8 alpha_lo, u8 alpha_hi)
     Qword *p;
 
     func_0018FCE0(&ctx);
-    func_0018FD88((struct R2Pkt *)&ctx, (void *)D_00303550);
+    func_0018FD88((struct R2Pkt *)&ctx, D_00303550);
     p = ctx.cur;
     p->ul64[0] = 0x1000000000000004UL;
     p->ul64[1] = 0xE;
@@ -640,13 +639,19 @@ void rcMat4fSetScaleVec3f(float *, float *);
 void rcVec3fMul(float *, float *, float *);
 void op_rt_m_yxz(float *, float *, float *, float *);
 
+/* VU transfers operate on four floats and the scalar normalizer uses Vec4. */
+typedef union RcefVector {
+    float v[4];
+    Vec4 vec;
+} RcefVector;
+
 void rcefObjCalcLocalMatrix(RcefObj *o)
 {
     float m0[4][4];
     float rot[4];
-    float m1[4][4];
+    union { float v[4][4]; Vec4 rows[4]; } basis;
     float m2[4][4];
-    float v0[4];
+    RcefVector direction;
     float v1[4];
     float m3[4][4];
     float v2[4];
@@ -727,28 +732,28 @@ void rcefObjCalcLocalMatrix(RcefObj *o)
         float neg1 = -1.0f;
         float *m1_2;
         u32 ni;
-        func_002DD128(m1);
-        v0[0] = v0[1] = v0[2] = v0[3] = 0.0f;
-        op_rt_m_yxz((float *)m2, (float *)m0, pRot, v0);
+        func_002DD128(basis.v);
+        direction.v[0] = direction.v[1] = direction.v[2] = direction.v[3] = 0.0f;
+        op_rt_m_yxz((float *)m2, (float *)m0, pRot, direction.v);
         rot[0] = rot[1] = rot[2] = rot[3] = 0.0f;
         MIPS_MFC1(ni, neg1);
         VU0_LQC2(31, 0, vel);
         VU0_QMTC2_NI(30, ni);
         VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-        VU0_SQC2(31, 0, v0);
-        rcVec3fNormalize(v0);
-        m1_2 = m1[2];
-        VU0_LQC2(31, 0, v0);
+        VU0_SQC2(31, 0, direction.v);
+        rcVec3fNormalize(&direction.vec);
+        m1_2 = basis.v[2];
+        VU0_LQC2(31, 0, direction.v);
         VU0_SQC2(31, 0, m1_2);
         v1[0] = 0.0f;
         v1[1] = neg1;
         v1[2] = 0.0f;
         v1[3] = 0.0f;
-        rcVec3fMul(m1[0], v0, v1);
-        rcVec3fNormalize(m1[0]);
-        rcVec3fMul(m1[1], m1[0], m1_2);
-        rcVec3fNormalize(m1[1]);
-        func_002DCE38(m0, m1, m2);
+        rcVec3fMul(basis.v[0], direction.v, v1);
+        rcVec3fNormalize(&basis.rows[0]);
+        rcVec3fMul(basis.v[1], basis.v[0], m1_2);
+        rcVec3fNormalize(&basis.rows[1]);
+        func_002DCE38(m0, basis.v, m2);
     }
     if (o->flagsBC & 0x4000) {
         rot[1] = 0.0f;
@@ -772,7 +777,7 @@ typedef struct {
     u32 b12 : 1;
 } RcefFlagsObj;
 
-extern void rcefObjCalcParentMatrix(RcefObj *o, float *m);
+extern void rcefObjCalcParentMatrix(RcefObj *o, Vec4 *rows);
 
 void func_001A0F58(RcefObj *o)
 {
@@ -788,71 +793,71 @@ void func_001A0F58(RcefObj *o)
 extern void func_001A2E10(int, int, float *);
 extern int yiGetMatrixDObj(int, float *);
 
-void rcefObjCalcParentMatrix(RcefObj *o, float *m)
+void rcefObjCalcParentMatrix(RcefObj *o, Vec4 *rows)
 {
-    float v0[4];
+    RcefVector direction;
     float v1[4];
     float v2[4];
 
     if ((o->flagsBC & 6) == 0) {
         if (o->parent != 0) {
-            func_002DD0C0(m, o->parent->worldMatrix);
+            func_002DD0C0(rows, o->parent->worldMatrix);
         } else {
-            func_002DD128(m);
+            func_002DD128(rows);
         }
     } else if (o->flagsBC & 2) {
-        func_001A2E10(o->character, o->optPos, m);
+        func_001A2E10(o->character, o->optPos, (float *)rows);
     } else {
-        yiGetMatrixDObj(o->character, m);
+        yiGetMatrixDObj(o->character, (float *)rows);
     }
     if (o->flagsBC & 0x20) {
-        float *m2 = m + 8;
+        float *m2 = (float *)&rows[2];
         VU0_LQC2(31, 0, m2);
-        VU0_SQC2(31, 0, v0);
-        v0[1] = 0.0f;
-        rcVec3fNormalize(v0);
-        if (v0[0] != 0.0f || v0[1] != 0.0f || v0[2] != 0.0f) {
-            VU0_LQC2(31, 0, v0);
+        VU0_SQC2(31, 0, direction.v);
+        direction.v[1] = 0.0f;
+        rcVec3fNormalize(&direction.vec);
+        if (direction.v[0] != 0.0f || direction.v[1] != 0.0f || direction.v[2] != 0.0f) {
+            VU0_LQC2(31, 0, direction.v);
             VU0_SQC2(31, 0, m2);
             v1[0] = 0.0f;
             v1[1] = 1.0f;
             v1[2] = 0.0f;
             v1[3] = 0.0f;
-            rcVec3fMul(m, v0, v1);
-            rcVec3fMul(m + 4, m, m2);
+            rcVec3fMul((float *)rows, direction.v, v1);
+            rcVec3fMul((float *)&rows[1], (float *)rows, m2);
         } else {
-            func_002DD128(m);
+            func_002DD128(rows);
         }
     }
     if (o->flagsBC & 0x10) {
         float *p1 = v1;
         float *m3;
-        m3 = m + 12;
+        m3 = (float *)&rows[3];
         VU0_LQC2(31, 0, m3);
         VU0_SQC2(31, 0, p1);
         v2[0] = v2[1] = v2[2] = v2[3] = 0.0f;
         v2[1] = -func_00110288(rcefGetChrHandle(o->character)) * 651.89862060546875f - 1024.0f;
-        func_002DD128(m);
-        op_rt_m_yxz(m, m, v2, p1);
+        func_002DD128(rows);
+        op_rt_m_yxz((float *)rows, (float *)rows, v2, p1);
     }
     if (o->flagsBC & 0x40) {
-        m[0] = 1.0f;
-        m[1] = 0.0f;
-        m[2] = 0.0f;
-        m[3] = 0.0f;
-        m[4] = 0.0f;
-        m[5] = 1.0f;
-        m[6] = 0.0f;
-        m[7] = 0.0f;
-        m[8] = 0.0f;
-        m[9] = 0.0f;
-        m[10] = 1.0f;
-        m[11] = 0.0f;
+        rows[0].x = 1.0f;
+        rows[0].y = 0.0f;
+        rows[0].z = 0.0f;
+        rows[0].w = 0.0f;
+        rows[1].x = 0.0f;
+        rows[1].y = 1.0f;
+        rows[1].z = 0.0f;
+        rows[1].w = 0.0f;
+        rows[2].x = 0.0f;
+        rows[2].y = 0.0f;
+        rows[2].z = 1.0f;
+        rows[2].w = 0.0f;
     }
     if (!(o->flagsBC & 0x80)) {
-        rcVec3fNormalize(m);
-        rcVec3fNormalize(m + 4);
-        rcVec3fNormalize(m + 8);
+        rcVec3fNormalize(&rows[0]);
+        rcVec3fNormalize(&rows[1]);
+        rcVec3fNormalize(&rows[2]);
     }
 }
 
@@ -1166,22 +1171,23 @@ extern Vec4 D_006A3B70[4];
 
 void func_001A1A08(RcefDrawObj *o, int *mdl, float *mtx, float *col)
 {
-    RcefDrawReq *req = &o->req;
+    OpMdDrawReq *req = &o->draw.request;
 
     o->flags = 1;
-    o->p04 = mdl;
-    o->p80 = mtx;
-    o->p84 = col;
-    req->w00 = 0x1C;
-    req->p04 = (void *)D_00303550; /* DEBT(CAST) */
-    req->b08 = 0x44;
-    req->p20 = o->m90;
-    req->p24 = D_006A3B70;
-    req->p28 = D_006A3B30;
-    req->p2C = mtx;
+    o->model = mdl;
+    o->matrix = mtx;
+    o->color = col;
+    req->flags = 0x1C;
+    req->workBuffer = D_00303550;
+    /* The EE writes only the low byte of drawId. */
+    ((u8 *)&req->drawId)[0] = 0x44;
+    req->matrix = o->transformed;
+    req->lightColors = D_006A3B70;
+    req->lightPositions = D_006A3B30;
+    req->localMatrix = mtx;
 }
 
-void func_001A1AB0(void *arg0);
+void func_001A1AB0(RcefDrawObj *effect);
 void func_001A1BE8(RcefDrawObj *unused);
 void func_001A1A68(RcefDrawObj *arg0) {
     if (arg0->flags & 1) {
@@ -1189,18 +1195,6 @@ void func_001A1A68(RcefDrawObj *arg0) {
         func_001A1BE8(arg0);
     }
 }
-
-typedef struct RcEffectDraw {
-    u32 flags;
-    s32 model;
-    u8 pad08[8];
-    OpMdDrawReq request;
-    u8 pad78[8];
-    void *matrix;
-    Vec4 *color;
-    u8 pad88[8];
-    float transformed[4][4];
-} RcEffectDraw;
 
 static inline void storeEffectChannel(u8 *dst, s32 value)
 {
@@ -1211,20 +1205,19 @@ static inline void storeEffectChannel(u8 *dst, s32 value)
     }
 }
 
-void func_001A1AB0(void *arg0) {
-    RcEffectDraw *effect = arg0;
-    OpMdDrawReq *request = &effect->request;
+void func_001A1AB0(RcefDrawObj *effect) {
+    OpMdDrawReq *request = &effect->draw.request;
     float (*transform)[4] = effect->transformed;
-    Vec4 *color;
+    float *color;
     s32 r, g, b, a;
 
     func_002DCE38(transform, D_006A3970, effect->matrix);
     func_002DCE38(transform, D_006A3A70, transform);
     color = effect->color;
-    r = (s32)(color->x * 128.0f);
-    g = (s32)(color->y * 128.0f);
-    b = (s32)(color->z * 128.0f);
-    a = (s32)(color->w * 128.0f);
+    r = (s32)(color[0] * 128.0f);
+    g = (s32)(color[1] * 128.0f);
+    b = (s32)(color[2] * 128.0f);
+    a = (s32)(color[3] * 128.0f);
     if (r >= 0) {
         request->color.channel[0] = r < 0x100 ? r : 0xFF;
     } else {
@@ -1234,7 +1227,7 @@ void func_001A1AB0(void *arg0) {
     storeEffectChannel(&request->color.channel[2], b);
     storeEffectChannel(&request->color.channel[3], a);
     request->packet = D_006A3BCC;
-    D_006A3BCC = (u8 *)op1_md_draw(effect->model, request);
+    D_006A3BCC = (u8 *)op1_md_draw((int)effect->model, request);
 }
 
 void func_001A1BE8(RcefDrawObj *unused)

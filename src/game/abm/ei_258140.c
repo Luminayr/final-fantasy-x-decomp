@@ -1,5 +1,6 @@
 /* tu_282 0x258140-0x25aeb0: low; ~ei (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/oef2_range.h"
 #include "vu0.h"
 #include "ffx/r6.h"
 #include "ffx/w8.h"

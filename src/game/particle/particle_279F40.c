@@ -119,7 +119,7 @@ void func_0027A150(char *base, T6_PrEnt *ctx) {
 
 extern void func_00279F40(void *, void *, void *);
 extern u8 *D_006A3BCC;
-extern s32 D_00303550;
+extern void *D_00303550;
 extern Vec4 D_006A3B30[4];
 extern Vec4 D_006A3B70[4];
 
@@ -197,7 +197,7 @@ void func_0027A178(char *base, T6_RKey *k, T6_PrEnt *ctx)
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
     draw.points = *(T6_LtPt **)(base + 0x90);
     draw.x3C = *(u32 *)(base + 0x94);
-    draw.x04 = D_00303550;
+    draw.workBuffer = D_00303550;
     draw.matrix = base + 0x50;
     draw.lightColors = D_006A3B70;
     draw.lightPositions = D_006A3B30;

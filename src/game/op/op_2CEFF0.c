@@ -3,7 +3,7 @@
 #define func_002CF8D0 _hdr_func_002CF8D0
 #define func_002D0940 _hdr_func_002D0940
 #include "common.h"
-#include "ffx/oef2.h"
+#include "ffx/oef2_range.h"
 #include "ffx/gs_env.h"
 #include "vu0.h"
 #include "ffx/q7.h"

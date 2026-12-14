@@ -978,7 +978,7 @@ void rcbgGuideUpdateWalk(GuideMap *arg0, void *mtx, float *pos)
     va[2] = (m->v90.v[6] + 2.0f) * 10.0f;
     va[3] = 1.0f;
     func_0018FCE0(&pkt);
-    func_0018FD88(&pkt, (void *)D_00303550);
+    func_0018FD88(&pkt, D_00303550);
     q = pkt.cur;
     q->d.lo = 3 | ((u64)1 << 60);
     q->d.hi = 0xE;

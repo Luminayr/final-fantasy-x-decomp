@@ -161,7 +161,7 @@ void func_0028DB58(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
     draw.points = *(T6_LtPt **)(base + 0x90);
     draw.x3C = *(u32 *)(base + 0x94);
-    draw.x04 = D_00303550;
+    draw.workBuffer = D_00303550;
     draw.x0C.word = 0;
     draw.uv.packed = 0;
     draw.x40 = 0;
@@ -211,7 +211,7 @@ void func_0028DD08(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
     draw.points = *(T6_LtPt **)(base + 0x90);
     draw.x3C = *(u32 *)(base + 0x94);
-    draw.x04 = D_00303550;
+    draw.workBuffer = D_00303550;
     draw.x0C.word = 0;
     draw.uv.packed = 0;
     draw.x40 = 0;
@@ -282,7 +282,7 @@ void func_0028DEE8(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.x3C = *(u32 *)(base + 0x94);
     draw.uv.offset.u = (s32)(work[0] * 65536.0f);
     draw.uv.offset.v = (s32)(work[3] * 65536.0f);
-    draw.x04 = D_00303550;
+    draw.workBuffer = D_00303550;
     draw.x0C.word = 0;
     draw.x40 = 0;
     draw.matrix = draw.x44 = base + 0x50;
@@ -603,7 +603,7 @@ void func_0028E6B0(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
     draw.points = *(T6_LtPt **)(base + 0x90);
     draw.x3C = *(u32 *)(base + 0x94);
-    draw.x04 = D_00303550;
+    draw.workBuffer = D_00303550;
     draw.matrix = base + 0x50;
     draw.lightColors = D_006A3B70;
     draw.lightPositions = D_006A3B30;
@@ -673,7 +673,7 @@ void func_0028E938(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
     draw.points = *(T6_LtPt **)(base + 0x90);
     draw.x3C = *(u32 *)(base + 0x94);
-    draw.x04 = D_00303550;
+    draw.workBuffer = D_00303550;
     draw.matrix = base + 0x50;
     draw.lightColors = D_006A3B70;
     draw.lightPositions = D_006A3B30;
@@ -762,7 +762,7 @@ void func_0028EBB0(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
     draw.points = *(T6_LtPt **)(base + 0x90);
     draw.x3C = *(u32 *)(base + 0x94);
-    draw.x04 = D_00303550;
+    draw.workBuffer = D_00303550;
     draw.matrix = base + 0x50;
     draw.lightColors = D_006A3B70;
     draw.lightPositions = D_006A3B30;

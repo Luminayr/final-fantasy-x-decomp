@@ -7,7 +7,7 @@
 
 extern Chr *D_00300664; /* character pool base */
 extern s32 D_00300668; /* pool size */
-extern s32 D_00303550;
+extern void *D_00303550;
 extern RegEntry D_00303558[];
 extern V128 D_003035C0;
 extern s8 D_00303634;
