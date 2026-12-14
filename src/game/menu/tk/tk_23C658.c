@@ -1,6 +1,7 @@
 /* tu_265 0x23c658-0x23cbd0: medium; ~TOClearMessageWindowForMenu (config/tu_map.tsv) */
 #define TkMenuSetDummyControlerFlag _hdr_TkMenuSetDummyControlerFlag
 #include "common.h"
+#include "ffx/menu_transition.h"
 #include "ffx/r5.h"
 #include "ffx/w7.h"
 #include "ffx/q6.h"
@@ -88,8 +89,7 @@ void TkMenuCtrlTuto(Task *o)
         D_0069A608 = (void *)func_002281E0();
         D_0069A60C = (Rec124828 *)&D_00694150;
         D_00694150 = *(SaveCopy64B8 *)&D_003194D0; /* DEBT(CAST): 0x64B8-byte save block copy */
-        TkCdReadNB(D_00326290[D_0069A610].w8, D_00326290[D_0069A610].wC, (int)D_0069A608);
-        *st = 4;
+        MENU_READ_AND_SET_STATE(D_00326290[D_0069A610].w8, D_00326290[D_0069A610].wC, (int)D_0069A608, st, 4);
         break;
     case 4:
         {

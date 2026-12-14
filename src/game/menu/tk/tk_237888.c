@@ -328,6 +328,7 @@ void func_00238440(Task *t)
     D_00694084 = -1;
     if (D_00326030->b45 > 0 && D_00326030->x48 != 2) {
         TkMenuCtrlSelFileWindow(t);
+        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): reload the task field in v1. */
         if (t->x48 >= 0) {
             U4IdList *l = func_00228220(D_00694080, D_0069408C);
 
@@ -976,8 +977,7 @@ again:
             if (TkCdReadSync(1) != 0) {
                 return;
             }
-            TkCdReadNB(0x2F, 0, D_00694088);
-            *st_p = 2;
+            MENU_READ_AND_SET_STATE(0x2F, 0, D_00694088, st_p, 2);
             return;
         case 2:
             if (TkCdReadSync(1) != 0) {
@@ -987,8 +987,7 @@ again:
             st = 3;
             goto again;
         case 3:
-            TkCdReadNB(0x2F, 2, D_0069408C);
-            *st_p = 4;
+            MENU_READ_AND_SET_STATE(0x2F, 2, D_0069408C, st_p, 4);
             return;
         case 4:
             if (TkCdReadSync(1) != 0) {
@@ -998,8 +997,7 @@ again:
             st = 5;
             goto again;
         case 5:
-            TkCdReadNB(0x2F, 4, D_00694090);
-            *st_p = 6;
+            MENU_READ_AND_SET_STATE(0x2F, 4, D_00694090, st_p, 6);
             return;
         case 6:
             if (TkCdReadSync(1) != 0) {

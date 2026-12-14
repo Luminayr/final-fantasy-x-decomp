@@ -1,5 +1,4 @@
 /* tu_266 0x23cbd0-0x2414f0: medium; ~Tk (config/tu_map.tsv) */
-#define TkMenuCtrlSelFileWindow _hdr_TkMenuCtrlSelFileWindow
 #define TOMenuCloseYesNoWindow _hdr_TOMenuCloseYesNoWindow
 #define func_002D9030 _hdr_func_002D9030
 #include "common.h"
@@ -9,10 +8,8 @@
 #include "ffx/s5.h"
 #include "ffx/u4.h"
 #include "ffx/v5.h"
-#undef TkMenuCtrlSelFileWindow
 #undef TOMenuCloseYesNoWindow
 #undef func_002D9030
-void TkMenuCtrlSelFileWindow(Task *t);
 int TOMenuCloseYesNoWindow(void);
 void func_002D9030(int);
 

@@ -1,6 +1,7 @@
 /* tu_269 0x242040-0x2454c0: low; ~Tk (config/tu_map.tsv) */
 #define func_00243088 _hdr_func_00243088
 #include "common.h"
+#include "ffx/menu_transition.h"
 #include "ffx/w7.h"
 #include "ffx/q6.h"
 #include "ffx/s5.h"
@@ -791,8 +792,7 @@ void func_00243A48(Task *o)
         break;
     case 8:
         if (func_0020CDB8() == 0) {
-            TOMenuAtelStart();
-            *state = 9;
+            MENU_CALL_AND_SET_STATE(TOMenuAtelStart(), state, 9);
         }
         break;
     case 9:
@@ -825,8 +825,7 @@ void func_00243A48(Task *o)
         }
         break;
     case 22:
-        TkCdReadNB(0x2A, 0, 0x1D60000);
-        *state = 23;
+        MENU_READ_AND_SET_STATE(0x2A, 0, 0x1D60000, state, 23);
         break;
     case 23:
         if (TkCdReadSync(1) == 0) {

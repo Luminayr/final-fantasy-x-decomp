@@ -785,8 +785,7 @@ again:
         if (TkCdReadSync(1) != 0) {
             break;
         }
-        TkCdReadNB(0x2F, 1, (s32)_wshop_D_00694118);
-        *state = 2;
+        MENU_READ_AND_SET_STATE(0x2F, 1, (s32)_wshop_D_00694118, state, 2);
         break;
     case 2:
         if (TkCdReadSync(1) != 0) {
@@ -795,8 +794,7 @@ again:
         *state = 3;
         break;
     case 3:
-        TkCdReadNB(0x2F, 3, (s32)_wshop_D_0069411C);
-        *state = 4;
+        MENU_READ_AND_SET_STATE(0x2F, 3, (s32)_wshop_D_0069411C, state, 4);
     case 4:
         if (TkCdReadSync(1) != 0) {
             break;

@@ -51,8 +51,8 @@ extern u16 D_0036E878[][4], D_0036E888[][4], D_0036E8D8[][4], D_0036E898[][4], D
 Unk1BFED8 *TkSetLegendAbility(int id);
 
 int TkCdReadSync(int v);
-void TkCdReadNB(int a, int b, int c);
-int TOMenuAtelStart(void);
+int TkCdReadNB(int a, int b, int c);
+void TOMenuAtelStart(void);
 void func_002369F0(void);
 int TOMenuGetFirstReadEndFlag(void);
 int TkMenuGetSummonListMax(void);

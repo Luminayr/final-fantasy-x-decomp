@@ -8,4 +8,11 @@
     *(state) = (next); \
 }
 
+/* The asynchronous read starts here. The next state polls for completion. */
+#define MENU_READ_AND_SET_STATE(file, index, dest, state, next) { \
+    TkCdReadNB(file, index, dest); \
+    __asm__ volatile("" ::: "$3"); /* DEBT(ORDER): load the next state in v0 after the read request. */ \
+    *(state) = (next); \
+}
+
 #endif

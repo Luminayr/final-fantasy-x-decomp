@@ -1,5 +1,4 @@
 /* tu_194 0x1c5e90-0x1c8c80: medium; ~Ms (config/tu_map.tsv) */
-#define MsCalcMotionSpeed _hdr_MsCalcMotionSpeed
 #define Ch_SetMotionSpeed _hdr_Ch_SetMotionSpeed
 #define MsThreatProcess _hdr_MsThreatProcess
 #define msResetHeadTarget _hdr_msResetHeadTarget
@@ -11,7 +10,6 @@
 #include "ffx/s3.h"
 #include "ffx/u2.h"
 #undef MsMessageCueRegist
-#undef MsCalcMotionSpeed
 #undef Ch_SetMotionSpeed
 #undef MsThreatProcess
 #undef msResetHeadTarget

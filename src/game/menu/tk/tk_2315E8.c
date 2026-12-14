@@ -112,6 +112,7 @@ loop:
         goto loop;
     case 2:
         TkMenuCtrlSelFileWindow(t);
+        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): reload the task field in v1. */
         if (t->b45 > 0) {
             if (func_002317C0(D_00693D60[t->x48], 0) != 0) {
                 PLAY_SE(0x80000001);

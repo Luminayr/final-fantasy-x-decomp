@@ -45,7 +45,6 @@ void AtelSetDolby(int v)
     TkRefreshSoundMode();
 }
 
-void func_002D3FF0(int);
 void func_002D6630(void);
 void func_002D88D8(void);
 
