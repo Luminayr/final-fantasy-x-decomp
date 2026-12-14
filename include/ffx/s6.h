@@ -18,7 +18,6 @@ extern int D_00326DA4;
 typedef struct S6Pt { s16 x; s16 y; } S6Pt; /* DEBT(NAME) */
 extern S6Pt D_00326DA0;
 extern s16 D_00326DAE;
-typedef struct S6Task { u8 pad0[0x1E]; u16 h1E; } S6Task; /* DEBT(NAME) */
 /* SIF DMA consumes pairs of 32-bit EE and IOP addresses. */
 typedef struct SqsDmaTransfer {
     int eeAddress;

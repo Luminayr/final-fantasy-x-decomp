@@ -23,7 +23,7 @@ typedef struct PppMngFull {
     s32 count;                 /* runtime classes */
     u8 looping;
     u8 stopMode;
-    u16 slotIndex;
+    u16 slotIndex;             /* ABM uses this as an active flag on its standalone slot */
     float bounds[3];
     struct T6_PrDef *p2C;
     ScriptWork *list;

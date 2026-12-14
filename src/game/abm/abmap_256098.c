@@ -1,6 +1,7 @@
 /* tu_281 0x256098-0x258140: low; ~abmap (config/tu_map.tsv) */
 #define func_002571B8 _hdr_func_002571B8
 #include "common.h"
+#include "ffx/particle_slot.h"
 #include "ffx/dma_channel.h"
 #include "vu0.h"
 #include "ffx/w8.h"
@@ -31,37 +32,37 @@ void func_002560C0(void) {
 void func_002560C8(void) {
 }
 
-void func_002560D0(T6TransformRecord *o, int id,
+void func_002560D0(Slot80 *o, int id,
     float x, float y, float z, float rx, float ry, float rz,
     float sx, float sy, float sz)
 {
     D_006A3924 = D_006A3690;
-    _pppStartPart((struct PppMngFull *)o, 0x1000, D_00327980[id], 1);
-    o->rotation[0] = (int)rx;
-    o->rotation[1] = (int)ry;
-    o->position[0] = x;
-    o->rotation[2] = (int)rz;
-    o->position[1] = y;
-    o->position[2] = z;
+    _pppStartPart(o, 0x1000, D_00327980[id], 1);
+    o->pose.angles[0] = (int)rx;
+    o->pose.angles[1] = (int)ry;
+    o->pose.position.x = x;
+    o->pose.angles[2] = (int)rz;
+    o->pose.position.y = y;
+    o->pose.position.z = z;
     /* DEBT(ORDER): independent vector stores retain original scheduling. */
-    o->scale[0] = sx;
-    o->scale[1] = sy;
-    o->scale[2] = sz;
-    o->position[3] = 1.0f;
-    o->enabled = 1;
-    o->flag5C = 1;
-    o->scale[3] = 1.0f;
+    o->pose.scale[0] = sx;
+    o->pose.scale[1] = sy;
+    o->pose.scale[2] = sz;
+    o->pose.position.w = 1.0f;
+    o->slotIndex = 1;
+    o->pose.angles[3] = 1;
+    o->pose.scale[3] = 1.0f;
 }
 
-void func_002561E0(S6Task *o)
+void func_002561E0(Slot80 *o)
 {
-    if (o->h1E != 0) {
+    if (o->slotIndex != 0) {
         pppSetMatrix(o);
         func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
         func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
         D_006A3924 = D_006A3690;
         if (_pppRunPart(o, 0x30) != 0) {
-            o->h1E = 0;
+            o->slotIndex = 0;
         }
     }
 }

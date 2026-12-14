@@ -563,16 +563,6 @@ typedef struct T6TransformInput {
     int *offsets;
 } T6TransformInput;
 
-/* DEBT(NAME): transform fields inferred from func_002560D0. */
-typedef struct T6TransformRecord {
-    u8 pad0[0x1E];
-    s16 enabled;
-    u8 pad20[0x20];
-    float position[4];
-    int rotation[3];
-    int flag5C;
-    float scale[4];
-} T6TransformRecord;
 extern PppPdt **D_00327980;
 
 /* DEBT(NAME): language-bearing resource configurations used by pc_fat_index_filename_set. */

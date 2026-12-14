@@ -3228,7 +3228,11 @@ void func_0025A8D0(void);
 void func_0025AFA0(int a);
 ChrWork *func_0025B010(int slot, AbmMenuReqFn fn);
 void func_0025C2B0(void);
-void func_00260A70(void *a);
+void func_002560D0(struct PppMngFull *slot, int id,
+    float x, float y, float z, float rx, float ry, float rz,
+    float sx, float sy, float sz);
+void func_002561E0(struct PppMngFull *slot);
+void func_00260A70(struct PppMngFull *slot);
 void func_00261288(void);
 void func_002613B8(int id, float step);
 void func_00261728(int a, int b);

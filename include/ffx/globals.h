@@ -409,8 +409,7 @@ extern int D_0069C93C;
 extern int D_006A3190[16];
 extern int D_006A31D0[16];
 extern GlobalWork *lpamng;
-extern u8 D_006A3610[0x1E];
-extern u16 D_006A362E;
+extern struct PppMngFull D_006A3610;
 extern void *D_006A38F0; /* table pointer for MsGetExcelData */
 extern void *D_006A38F4; /* table pointer for MsGetExcelData */
 extern void *D_006A3900[2];

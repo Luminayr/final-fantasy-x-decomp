@@ -1,11 +1,11 @@
 /* tu_284 0x260a70-0x265f78: low; ~ei (config/tu_map.tsv) */
-#define func_00260A70 _hdr_func_00260A70
 #define func_00264248 _hdr_func_00264248
 #define func_002DD968 _hdr_func_002DD968
 #define func_001BE7B8 _hdr_func_001BE7B8
 #define SndSepPlaySimple _hdr_SndSepPlaySimple
 #define func_00262C90 _hdr_func_00262C90
 #include "common.h"
+#include "ffx/particle_slot.h"
 #include "vu0.h"
 #include "ffx/w8.h"
 #include "ffx/q6.h"
@@ -19,7 +19,6 @@
 #undef func_001BE7B8
 #undef func_002DD968
 #undef func_00264248
-#undef func_00260A70
 
 S6Pt50 *func_0025A0C8(int i);
 T6_MenuEnt *func_0025B050(int slot, int id, int arg);
@@ -40,10 +39,10 @@ extern u_long128 D_00327790[];
 extern float eff_sin_t[];
 
 
-void func_00260A70(S6Task *arg0) __attribute__((register_precision(s3, 128)));
+void func_00260A70(Slot80 *arg0) __attribute__((register_precision(s3, 128)));
 /* DEBT(CAST) */
-void func_00260A70(S6Task *arg0) {
-    if (arg0->h1E != 0) {
+void func_00260A70(Slot80 *arg0) {
+    if (arg0->slotIndex != 0) {
         func_002DD0C0(D_006A3A70, lpamng->m11390);
         func_002DD0C0(D_006A3970, lpamng->transform.matrix);
         *(float *)(D_006A3A70 + 0x38) += 29184.0f;
@@ -52,7 +51,7 @@ void func_00260A70(S6Task *arg0) {
         func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
         D_006A3924 = D_006A3690;
         if (_pppRunPart(arg0, 0x30) != 0) {
-            arg0->h1E = 0U;
+            arg0->slotIndex = 0U;
         }
     }
 }
@@ -326,7 +325,7 @@ void func_00261430(int id, float f)
 
 void func_00261478(void)
 {
-    if (D_006A362E == 0) {
+    if (D_006A3610.slotIndex == 0) {
         lpamng->cb_a = lpamng->next_a;
         lpamng->cb_b = lpamng->next_b;
         lpamng->next_a = 0;
@@ -337,7 +336,7 @@ void func_00261478(void)
 void func_002614B8(void)
 {
     func_00257288(0);
-    func_00260A70(D_006A3610);
+    func_00260A70(&D_006A3610);
 }
 
 typedef struct {
@@ -392,7 +391,6 @@ void func_002614E0(int ch, int idx)
     }
 }
 
-void func_002560D0(void *o, int id, float x, float y, float z, float rx, float ry, float rz, float sx, float sy, float sz);
 void func_002614E0(int ch, int idx);
 void func_002618E0(void);
 void func_00259678(void);
@@ -404,9 +402,9 @@ void func_00261728(int ch, int idx)
 
     pppCreateHeap(&D_006A3690->main, (HBlk *)0x1E81000, 0x7D000);
     if (((*save >> 14) & 3) != 2) {
-        func_002560D0(D_006A3610, 0, e->x, e->y, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
+        func_002560D0(&D_006A3610, 0, e->x, e->y, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
     } else {
-        func_002560D0(D_006A3610, 4, e->x, e->y, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
+        func_002560D0(&D_006A3610, 4, e->x, e->y, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
     }
     e->flags |= 1 << ch;
     func_00258780();
@@ -436,7 +434,7 @@ void func_002618E0(void)
         if ((s8)lpamng->f11576 < 0) {
             lpamng->f11576 = 0x80;
         }
-        if (D_006A362E == 0) {
+        if (D_006A3610.slotIndex == 0) {
             s32 off = lpamng->movingPlayer * sizeof(S6Pt50) + offsetof(GlobalWork, points);
             ((S6Pt50 *)((u8 *)lpamng + off))->f3C = 0.0f;
             lpamng->u11600.b.b11600 = 1;
@@ -457,7 +455,7 @@ void func_002618E0(void)
             SndSepPlaySimple(0x80000070);
             LPA(u_long128, 0x11310) = *(u_long128 *)v0;
             pppCreateHeap(&D_006A3690->main, (HBlk *)0x1E81000, 0x7D000);
-            func_002560D0(D_006A3610, 1, v0[0], v0[1], 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
+            func_002560D0(&D_006A3610, 1, v0[0], v0[1], 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
             {
                 s32 off = lpamng->movingPlayer * sizeof(S6Pt50) + offsetof(GlobalWork, points);
                 ((S6Pt50 *)((u8 *)lpamng + off))->h44 = lpamng->moveTarget;
@@ -479,7 +477,7 @@ void func_002618E0(void)
         if ((s8)lpamng->f11576 < 0) {
             lpamng->f11576 = 0x80;
         }
-        if (D_006A362E == 0) {
+        if (D_006A3610.slotIndex == 0) {
             lpamng->f11576 = 0x80;
             lpamng->cb_a = lpamng->next_a;
             lpamng->cb_b = lpamng->next_b;
@@ -512,7 +510,7 @@ void func_00261C40(int ch, int idx)
     lpamng->moveProgress = 0.0f;
     lpamng->movingPlayer = ch;
     pppCreateHeap(&D_006A3690->main, (HBlk *)0x1E81000, 0x7D000);
-    func_002560D0(D_006A3610, 2, e->x, e->y, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
+    func_002560D0(&D_006A3610, 2, e->x, e->y, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
     if (lpamng->next_b == 0) {
         lpamng->next_b = lpamng->cb_b;
         lpamng->cb_b = func_00261C08;
@@ -559,7 +557,7 @@ void func_00261E98(void)
         lpamng->ents[lpamng->f11602].parameterId = lpamng->u11600.h11600;
         func_00259678();
     }
-    if (((S6Task *)D_006A3610)->h1E == 0) {
+    if (D_006A3610.slotIndex == 0) {
         p = lpamng->points;
         for (i = 0; i < 8; i++, p++) {
             if (p->f3C > 0.0f && p->h44 == lpamng->f11602) {
@@ -581,9 +579,9 @@ void abmap_cheng_panel(int a0, int idx)
 
     pppCreateHeap(&D_006A3690->main, (HBlk *)0x1E81000, 0x7D000);
     if (((*save >> 14) & 3) != 2) {
-        func_002560D0(D_006A3610, 3, e->x, e->y, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
+        func_002560D0(&D_006A3610, 3, e->x, e->y, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
     } else {
-        func_002560D0(D_006A3610, 5, e->x, e->y, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
+        func_002560D0(&D_006A3610, 5, e->x, e->y, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
     }
     lpamng->startRadius = func_002596D8(idx);
     lpamng->targetRadius = func_00259698(a0);
@@ -1633,56 +1631,54 @@ void func_00264748(int a, EvtObj *p, int c, int d, int e)
 #ifndef ATTR_REG_PREC_S3
 #define ATTR_REG_PREC_S3 __attribute__((register_precision(s3, 128)))
 #endif
-/* DEBT(FAKE) */
-void ATTR_REG_PREC_S3 func_00264780(s32 arg0, ChrSub *arg1, s32 arg2, s32 arg3, s32 arg4) {
-    u8 *saved_reg_s2;
-    PartySlot *temp_17;
-    register s32 temp_19 __asm__("$19");
-    register s32 var_18 __asm__("$18");
-    u32 temp_3;
+void ATTR_REG_PREC_S3 func_00264780(s32 arg0, ChrSub *entry, s32 arg2, s32 x, s32 rowY) {
+    PartySlot *player;
+    register s32 y __asm__("$19"); /* DEBT(REG): keeps row Y in s3 across the label and number draws. */
+    s32 value;
+    u32 stat;
 
-    var_18 = saved_reg_s2;
-    temp_19 = arg4 - 4;
-    temp_17 = MsGetSavePlayerPtr((s32) lpamng->currentPlayer);
-    func_00257108(arg1->id, arg3, temp_19);
-    temp_3 = arg1->arg.word;
-    switch (temp_3) {
+    y = rowY - 4;
+    player = MsGetSavePlayerPtr(lpamng->currentPlayer);
+    func_00257108(entry->id, x, y);
+    /* Slot 1 registers exactly ten stat rows with indices 0 through 9. */
+    stat = entry->arg.word;
+    switch (stat) {
     case 0:
-        var_18 = temp_17->v24;
+        value = player->v24;
         break;
     case 1:
-        var_18 = temp_17->v28;
+        value = player->v28;
         break;
     case 2:
-        var_18 = (s32) temp_17->pad2F[0];
+        value = player->pad2F[0];
         break;
     case 3:
-        var_18 = (s32) temp_17->pad32[1];
+        value = player->pad32[1];
         break;
     case 4:
-        var_18 = (s32) temp_17->pad2F[1];
+        value = player->pad2F[1];
         break;
     case 5:
-        var_18 = (s32) temp_17->pad32[2];
+        value = player->pad32[2];
         break;
     case 6:
-        var_18 = (s32) temp_17->b31;
+        value = player->b31;
         break;
     case 7:
-        var_18 = (s32) temp_17->pad32[3];
+        value = player->pad32[3];
         break;
     case 8:
-        var_18 = (s32) temp_17->pad32[0];
+        value = player->pad32[0];
         break;
     case 9:
-        var_18 = (s32) temp_17->pad32[4];
+        value = player->pad32[4];
         break;
     }
     if ((FFXGetLang() == 0) && (func_001BD360() == 0)) {
-        func_00257810(var_18, arg3 + 0x80, temp_19, 0);
+        func_00257810(value, x + 0x80, y, 0);
         return;
     }
-    func_00257810(var_18, arg3 + 0xA0, temp_19, 0);
+    func_00257810(value, x + 0xA0, y, 0);
 }
 
 void func_002648C0(int a, EvtObj *p, int c, int d, int e)
