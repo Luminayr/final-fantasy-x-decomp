@@ -1,5 +1,6 @@
 /* tu_323 0x2ae5f0-0x2af1d0: low; ~opp (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/gs_env.h"
 #include "vu0.h"
 #include "ffx/r7.h"
 #include "ffx/q7.h"
@@ -405,7 +406,7 @@ typedef struct {
 } OppXyzf;
 
 typedef struct {
-    /* 0x00 */ Qword dma;
+    /* 0x00 */ union { Qword tag; OpChain10 chain; } dma;
     /* 0x10 */ Qword setupTag;
     /* 0x20 */ GsAdPacket test;
     /* 0x30 */ GsAdPacket texa;
@@ -421,8 +422,7 @@ typedef struct {
     /* 0xD0 */ Qword restore;
 } OppSpritePacket;
 
-extern u_long128 D_006F2CE0[];
-void func_002B2A80(void *, int, int, int);
+void func_002B2A80(OpChain10 *, int, int, int);
 
 #define OPP_SEQ() __asm__ volatile("") /* DEBT(ORDER): Separate GS packet stores from adjacent field calculations. */
 #define OPP_KEEP(x) __asm__ volatile("" : "+r"(x)) /* DEBT(ORDER): Materialize the operand before subsequent packet fields are computed. */
@@ -431,7 +431,7 @@ void func_002AEDC0(ScriptThread *o, OpusPool *b)
 {
     /* DEBT(REG): the packet is built with every temporary in the register the original code used */
     ScriptSub *t;
-    u8 *g = (u8 *)D_006F2CE0;
+    GsEnvPacket *g = &D_006F2CE0;
     OppSpritePacket *p;
     u64 fl;
     u64 v0;
@@ -451,7 +451,7 @@ void func_002AEDC0(ScriptThread *o, OpusPool *b)
     float f1;
     register float f2 __asm__("$f2"); /* DEBT(REG): f2 in $f2 holds the floating-point intermediate used to derive the packet field. */
 
-    v0 = *(u64 *)(g + 0x20) & 0x1FF;
+    v0 = g->frame.ad.data & 0x1FF;
     OPP_KEEP(v0); /* DEBT(ORDER): Materialize v0 before computing p. */
     p = (OppSpritePacket *)b->packetCursor;
     OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of extracting the GS mode field. */
@@ -511,7 +511,7 @@ void func_002AEDC0(ScriptThread *o, OpusPool *b)
         VU0_QMTC2_NI(31, w);
         VU0_OP("vftoi0.xyzw $vf31, $vf31");
         VU0_QMFC2_NI(w, 31);
-        w0 = ((u8 *)&t->data.draw.hC2)[0];
+        w0 = t->data.draw.mode.alpha.low;
         a1 = 6;
         f2 = 16.0f;
         w <<= 4;
@@ -521,7 +521,7 @@ void func_002AEDC0(ScriptThread *o, OpusPool *b)
         t0 = 0x602B400000008001ULL;
         t1 = 0xE42412;
         OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing w0. */
-        w0 = ((u8 *)&t->data.draw.hC2)[1];
+        w0 = t->data.draw.mode.alpha.high;
         p->st1.f[1] = f1;
         p->st1.f[2] = f0;
         p->st0.f[2] = f0;
@@ -564,10 +564,10 @@ void func_002AEDC0(ScriptThread *o, OpusPool *b)
         MMI_OP2Z("pextlb", q, c);
         MMI_OP2Z("pextlh", q, q);
         p->rgbaq.ul128 = q;
-        e = *(u_long128 *)(g + 0x60);
+        e = g->test.quad;
         OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing pa. */
         {
-            u8 *pa = (u8 *)p;
+            OpChain10 *pa = &p->dma.chain;
             int n;
             int z;
             OPP_KEEP(pa); /* DEBT(ORDER): Materialize pa before computing n. */
@@ -596,7 +596,7 @@ void func_002AEFB8(ScriptSub *a)
     ScriptSub *t = a;
     OppSpritePacket *p = (OppSpritePacket *)func_002B3888(sizeof(OppSpritePacket));
     register u8 *gh __asm__("$3"); /* DEBT(REG): gh in $3 holds the address used to look up GS environment state. */
-    u8 *g;
+    GsEnvPacket *g;
     u64 fl;
     u64 v0;
     register u64 v1 __asm__("$3"); /* DEBT(REG): Keep v1 in $3 for the store to p->setupTag.ul64[1]. */
@@ -617,7 +617,7 @@ void func_002AEFB8(ScriptSub *a)
 
     MIPS_LUI_HI(gh, D_006F2CE0);
     MIPS_ADDIU_LO(g, gh, D_006F2CE0);
-    v0 = *(u64 *)(g + 0x20) & 0x1FF;
+    v0 = g->frame.ad.data & 0x1FF;
     OPP_KEEP(v0); /* DEBT(ORDER): Materialize v0 before extracting the GS mode field. */
     fl = v0 & 0xFFFF;
     if (fl != 0) {
@@ -658,7 +658,7 @@ void func_002AEFB8(ScriptSub *a)
     t3 = 0x8000;
     f1 = 0.8125f;
     a1 = 6;
-    w0 = ((u8 *)&t->data.draw.hC2)[0];
+    w0 = t->data.draw.mode.alpha.low;
     {
         register s32 w __asm__("$6"); /* DEBT(REG): w in $6 holds the scalar bits transferred into the packet's VU calculation. */
         s32 x;
@@ -680,7 +680,7 @@ void func_002AEFB8(ScriptSub *a)
         t0 = 0x602B400000008001ULL;
         t1 = 0xE42412;
         OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing w0. */
-        w0 = ((u8 *)&t->data.draw.hC2)[1];
+        w0 = t->data.draw.mode.alpha.high;
         p->st1.f[1] = f1;
         p->st1.f[2] = f0;
         p->st0.f[2] = f0;
@@ -724,9 +724,9 @@ void func_002AEFB8(ScriptSub *a)
         MMI_OP2Z("pextlb", q, c);
         MMI_OP2Z("pextlh", q, q);
         p->rgbaq.ul128 = q;
-        e = *(u_long128 *)(g + 0x60);
+        e = g->test.quad;
         OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing p. */
-        p->dma.ul64[0] = 0x7000000D;
+        p->dma.tag.ul64[0] = 0x7000000D;
         OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing z. */
         {
             int z = 0;

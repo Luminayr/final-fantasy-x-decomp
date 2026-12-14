@@ -1,5 +1,6 @@
 /* tu_323 0x2ac750-0x2ae320: low; ~opp (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/gs_env.h"
 #include "vu0.h"
 #include "ffx/r7.h"
 #include "ffx/q7.h"
@@ -1313,7 +1314,6 @@ void func_002AD890(ScriptThread *o, void *b)
 }
 
 extern u8 _dtt_drawoff[] __asm__("owu_chr_drawoff_back");
-extern u8 _dtt_gsenv[] __asm__("D_006F2CE0");
 void _dtt_func_002B5880(void *dst, void *m, void *src) __asm__("func_002B5880");
 void _dtt_op_unit_m(void *m) __asm__("op_unit_m");
 void _dtt_func_002B52C0(void *a, void *b, void *c) __asm__("func_002B52C0");
@@ -1328,7 +1328,7 @@ void opp_dtt(u8 *th, u8 *b)
 {
     u8 *sub = *(u8 **)(th + 0x220);
     u16 *tp;
-    u8 *g;
+    GsEnvPacket *g;
     u8 *w;
     u8 *m80;
     u8 *m40;
@@ -1344,7 +1344,7 @@ void opp_dtt(u8 *th, u8 *b)
         return;
     }
     tp = *(u16 **)(sub + 0xA8);
-    g = _dtt_gsenv;
+    g = &D_006F2CE0;
     w = th + 0x100;
     MMI_SQ_ZERO(0, w);
     one = 1.0f;
@@ -1406,7 +1406,7 @@ void opp_dtt(u8 *th, u8 *b)
         *(float *)(w + 0x30) = f0;
         f1 = (float)(s32)v1;
         DTT_SEQ();
-        v0q = *(u64 *)(g + 0x20);
+        v0q = g->frame.ad.data;
         f0 = *(float *)(th + 4);
         v0q &= 0x1FF;
         v1 = tp[0];
@@ -1453,9 +1453,9 @@ void opp_dtt(u8 *th, u8 *b)
             e = pkt + 0x10;
             *(u64 *)(w + 0x40) = bits;
             *(u8 **)(w + 0x24) = e;
-            q50 = *(u64 *)(g + 0x50);
+            q50 = g->scissor.ad.data;
             *(u64 *)(w + 0x48) = q50;
-            q40 = *(u64 *)(g + 0x40);
+            q40 = g->xyoffset.ad.data;
             *(u64 *)(w + 0x50) = q40;
             _dtt_func_002830A0(wa);
         }

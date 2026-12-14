@@ -241,7 +241,7 @@ u16 *func_002A4AA0(ScriptThread *thread, u16 *op)
     state->bBB = 2;
     state->data.draw.resource = entry;
     state->data.draw.flags = 0x80;
-    state->data.draw.hC2 = 0x48;
+    state->data.draw.mode.drawId = 0x48;
 
     state->a8.ub[0] = ((s16)thread->flags & 0xE000) >> 13;
     state->a8.ub[1] = ((u32)thread->flags & 0xE00) >> 9;

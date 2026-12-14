@@ -6,13 +6,6 @@
 #include "ffx/globals.h"
 #include "ffx/funcs.h"
 
-typedef struct OpChain10 {
-    u32 tag;
-    void *next;
-    struct OpChain10 *last;
-    u32 padC;
-} OpChain10;
-
 /* DEBT(NAME): script work area at slot[0] reset by func_00283B00/func_00283B60 */
 typedef struct V6Sub {
     u8 pad0[0xC];

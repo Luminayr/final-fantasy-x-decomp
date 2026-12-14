@@ -303,9 +303,6 @@ struct W11File;
 int func_002ED128(struct W11File *fp);
 /* GIF packet helpers of c_1921B8 (R2Pkt = DMA packet being built) */
 typedef struct R2DbgWork { u8 pad0[0x174]; char dir[1]; } R2DbgWork; /* DEBT(NAME): only the members used so far */
-typedef struct R2GsReg { u64 data; u64 addr; } R2GsReg; /* one A+D register write */
-typedef struct R2GsEnv { u8 pad0[0x30]; R2GsReg r30; u8 pad40[0x20]; R2GsReg r60, r70, r80; } R2GsEnv; /* DEBT(NAME): GS environment block at D_006F2CE0 */
-extern R2GsEnv D_006F2CE0;
 void func_0018FCE0(R2Pkt *pkt);
 void func_0018FD88(R2Pkt *pkt, void *buf);
 int func_0018FDD0(R2Pkt *pkt);

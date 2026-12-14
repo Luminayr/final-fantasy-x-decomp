@@ -1,6 +1,7 @@
 /* tu_283 0x25aeb0-0x260a70: low; unk_25AEB0 (config/tu_map.tsv) */
 #define func_0025B558 _hdr_func_0025B558
 #include "common.h"
+#include "ffx/gs_env.h"
 #include "ffx/model_draw.h"
 #include "vu0.h"
 #include "ffx/w8.h"
@@ -339,7 +340,7 @@ void func_0025B6E8(ChrWork *w, int ofs)
         if (w->f27 >= 0x8C) {
             w->f26 = 0;
         }
-        func_00257048(D_006F2CE0.scissor, GS_REG_SCISSOR_1);
+        func_00257048(D_006F2CE0.scissor.ad.data, GS_REG_SCISSOR_1);
         break;
     }
     case 2: {
@@ -357,7 +358,7 @@ void func_0025B6E8(ChrWork *w, int ofs)
         if (w->f27 >= 0x8C) {
             w->f26 = 0;
         }
-        func_00257048(D_006F2CE0.scissor, GS_REG_SCISSOR_1);
+        func_00257048(D_006F2CE0.scissor.ad.data, GS_REG_SCISSOR_1);
         break;
     }
     case 3: {
@@ -392,7 +393,7 @@ void func_0025B6E8(ChrWork *w, int ofs)
             w->f38(w, sub, idx, baseX, curY);
             curY += 20;
         }
-        func_00257048(D_006F2CE0.scissor, GS_REG_SCISSOR_1);
+        func_00257048(D_006F2CE0.scissor.ad.data, GS_REG_SCISSOR_1);
         break;
     }
     case 4: {
@@ -427,7 +428,7 @@ void func_0025B6E8(ChrWork *w, int ofs)
             w->f38(w, sub, idx, baseX, curY);
             curY += 20;
         }
-        func_00257048(D_006F2CE0.scissor, GS_REG_SCISSOR_1);
+        func_00257048(D_006F2CE0.scissor.ad.data, GS_REG_SCISSOR_1);
         break;
     }
     }

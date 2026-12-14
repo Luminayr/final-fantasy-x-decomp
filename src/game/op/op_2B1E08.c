@@ -1,6 +1,7 @@
 /* tu_327 0x2b1e08-0x2b33f8: low; ~op (config/tu_map.tsv) */
 /* DEBT(NAME): module and names guessed: wrappers (see w10.h). */
 #include "common.h"
+#include "ffx/gs_env.h"
 #include "vu0.h"
 #include "ffx/q7.h"
 #include "ffx/w10.h"
@@ -15,9 +16,7 @@ void func_002B1E08(void)
     func_002B37C0();
 }
 
-extern u_long128 D_006F2CE0[];
 extern u64 D_006F2F58;
-extern u64 D_006F2D90[];
 extern s32 D_006F2E60[6];
 extern s32 D_003F3824;
 extern s32 D_003F3828;
@@ -32,7 +31,7 @@ extern u_long128 D_00703C50;
 extern u_long128 D_00703D10;
 void func_002B2970(void);
 void func_002B29D8(void);
-void _call_func_002B2B30(void *, s32, s32, s32) __asm__("func_002B2B30");
+void func_002B2B30(OpChain10 *, int, int, int);
 
 extern s8 D_003F3820;
 extern u8 D_003F3A00[];
@@ -87,72 +86,63 @@ void func_002B1E30(void)
 void func_002B1F88(void) {
 }
 
+static inline void initGsEnvRegisters(GsEnvPacket *dst, const u64 *src)
+{
+    dst->zbuf.ad.reg = 0x4E;
+    dst->xyoffset.ad.data = src[4];
+    dst->xyoffset.ad.reg = 0x18;
+    dst->scissor.ad.data = src[6];
+    dst->scissor.ad.reg = 0x40;
+    dst->test.ad.data = 0x5000D;
+    dst->test.ad.reg = 0x47;
+    dst->tex1.ad.data = 0x21;
+    dst->tex1.ad.reg = 0x14;
+    dst->clamp.ad.reg = 8;
+    dst->texa.ad.data = 0x8000000000ULL;
+    dst->texa.ad.reg = 0x3B;
+    dst->clamp.ad.data = 0;
+    dst->fogcol.ad.data = (u64)((u8 *)&D_00703FA0)[0] | ((u64)((u8 *)&D_00703FA0)[1] << 8) | ((u64)((u8 *)&D_00703FA0)[2] << 16);
+    dst->fogcol.ad.reg = 0x3D;
+}
+
 void func_002B1F90(u8 *a0, int a1)
 {
     u64 *src = (u64 *)(a0 + ((a1 & 1) ? 0x150 : 0x60));
-    u64 *dst;
+    GsEnvPacket *dst;
 
     u64 mask;
 
     func_00293E70();
     mask = 0xFFFFFFFFULL;
-    dst = (u64 *)D_006F2CE0;
-    dst[2] = 0x9000000000008001ULL;
-    dst[3] = 0x00000EEEEEEEEEEEULL;
-    dst[4] = src[0];
-    dst[5] = 0x4C;
+    dst = &D_006F2CE0;
+    dst->gif.ul64[0] = 0x9000000000008001ULL;
+    dst->gif.ul64[1] = 0x00000EEEEEEEEEEEULL;
+    dst->frame.ad.data = src[0];
+    dst->frame.ad.reg = 0x4C;
     {
-        register u64 s2 __asm__("$8") = src[2];
-        register u64 a __asm__("$2") = s2 & mask;
-        register u64 o __asm__("$3") = s2 | (1ULL << 32);
+        register u64 s2 __asm__("$8") = src[2]; /* DEBT(REG): Keep ZBUF in t0 across the frame store and mask operation. */
+        register u64 a __asm__("$2") = s2 & mask; /* DEBT(REG): Hold the write-enabled ZBUF value in v0 for the global store. */
+        register u64 o __asm__("$3") = s2 | (1ULL << 32); /* DEBT(REG): Build the Z write mask in v1 before storing the first packet. */
         D_006F2F58 = a;
-        dst[6] = o;
+        dst->zbuf.ad.data = o;
     }
-    dst[7] = 0x4E;
-    dst[8] = src[4];
-    dst[9] = 0x18;
-    dst[10] = src[6];
-    dst[11] = 0x40;
-    dst[12] = 0x5000D;
-    dst[13] = 0x47;
-    dst[14] = 0x21;
-    dst[15] = 0x14;
-    dst[19] = 8;
-    dst[16] = 0x8000000000ULL;
-    dst[17] = 0x3B;
-    dst[18] = 0;
-    dst[20] = (u64)((u8 *)&D_00703FA0)[0] | ((u64)((u8 *)&D_00703FA0)[1] << 8) | ((u64)((u8 *)&D_00703FA0)[2] << 16);
-    dst[21] = 0x3D;
+    initGsEnvRegisters(dst, src);
 
-    dst = D_006F2D90;
-    dst[2] = 0x9000000000008001ULL;
-    dst[3] = 0x00000EEEEEEEEEEEULL;
-    dst[4] = src[0];
-    dst[5] = 0x4C;
+    dst = &D_006F2D90;
+    dst->gif.ul64[0] = 0x9000000000008001ULL;
+    dst->gif.ul64[1] = 0x00000EEEEEEEEEEEULL;
+    dst->frame.ad.data = src[0];
+    dst->frame.ad.reg = 0x4C;
     {
-        register u64 s2 __asm__("$8") = src[2];
+        register u64 s2 __asm__("$8") = src[2]; /* DEBT(REG): Keep ZBUF in t0 across the frame store and mask operation. */
         mask &= s2;
-        dst[6] = mask;
+        dst->zbuf.ad.data = mask;
     }
-    dst[7] = 0x4E;
-    dst[8] = src[4];
-    dst[9] = 0x18;
-    dst[10] = src[6];
-    dst[11] = 0x40;
-    dst[12] = 0x5000D;
-    dst[13] = 0x47;
-    dst[14] = 0x21;
-    dst[15] = 0x14;
-    dst[19] = 8;
-    dst[16] = 0x8000000000ULL;
-    dst[17] = 0x3B;
-    dst[18] = 0;
-    dst[20] = (u64)((u8 *)&D_00703FA0)[0] | ((u64)((u8 *)&D_00703FA0)[1] << 8) | ((u64)((u8 *)&D_00703FA0)[2] << 16);
-    dst[21] = 0x3D;
+    initGsEnvRegisters(dst, src);
 
     func_002B2970();
-    _call_func_002B2B30(D_006F2CE0, 0xB, 0, 0);
-    _call_func_002B2B30(D_006F2D90, 0xB, 0x103A, 0);
+    func_002B2B30(&D_006F2CE0.dma, sizeof(D_006F2CE0) / sizeof(Qword), 0, 0);
+    func_002B2B30(&D_006F2D90.dma, sizeof(D_006F2D90) / sizeof(Qword), 0x103A, 0);
     D_006F2E60[0] = 0;
     D_006F2E60[1] = 0;
     D_006F2E60[2] = 0;
@@ -165,25 +155,24 @@ void func_002B21E0(void *base, int page) {
     func_002B1F90(base, page);
 }
 
-extern u_long128 D_006F2CE0[];
 extern void *D_003F395C;
 
 void op_gs1_transfer(void)
 {
     u_long128 buf[11];
-    u_long128 *s = D_006F2CE0;
+    GsEnvPacket *s = &D_006F2CE0;
 
     buf[0] = 0x7000000A;
-    buf[1] = s[1];
-    buf[2] = s[2];
-    buf[3] = s[3];
-    buf[4] = s[4];
-    buf[5] = s[5];
-    buf[6] = s[6];
-    buf[7] = s[7];
-    buf[8] = s[8];
-    buf[9] = s[9];
-    buf[10] = s[10];
+    buf[1] = s->gif.ul128;
+    buf[2] = s->frame.quad;
+    buf[3] = s->zbuf.quad;
+    buf[4] = s->xyoffset.quad;
+    buf[5] = s->scissor.quad;
+    buf[6] = s->test.quad;
+    buf[7] = s->tex1.quad;
+    buf[8] = s->texa.quad;
+    buf[9] = s->clamp.quad;
+    buf[10] = s->fogcol.quad;
     func_002DA610(0, 0);
     func_002F8660(0);
     func_002DBA28(D_003F395C, (int)buf);

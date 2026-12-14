@@ -3,6 +3,7 @@
 #define func_002CF8D0 _hdr_func_002CF8D0
 #define func_002D0940 _hdr_func_002D0940
 #include "common.h"
+#include "ffx/gs_env.h"
 #include "vu0.h"
 #include "ffx/q7.h"
 #include "ffx/w10.h"
@@ -440,11 +441,10 @@ INCLUDE_HASM("game/op/op_2CEFF0", func_002CF8F8);
 #define OPQ(x) __asm__ volatile("" : "+r"(x))
 u64 _cfa_func_002CF8F8(u64 tex0, int a, int b) __asm__("func_002CF8F8");
 void _cfa_func_002B2A28(void *pkt, int qwc, int prio, int z) __asm__("func_002B2A28");
-extern u8 _cfa_D_006F2CE0[] __asm__("D_006F2CE0");
 
 u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int col, int s0_, int s1_)
 {
-    u8 *env = _cfa_D_006F2CE0;
+    GsEnvPacket *env = &D_006F2CE0;
     int x;
     int y;
     /* DEBT(REG): byte sizes pinned to their registers */
@@ -464,8 +464,8 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
     bh = tex[0xB];
     w = bw << 4;
     h = bh << 4;
-    x = *(int *)(env + 0x40);
-    y = *(int *)(env + 0x44);
+    x = env->xyoffset.words[0];
+    y = env->xyoffset.words[1];
     r = _cfa_func_002CF8F8(*(u64 *)tex, a5, a6);
     {
         /* DEBT(REG)/DEBT(ORDER): the GS register values are formed in fixed registers before the first store */
@@ -541,7 +541,7 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
     VU0_OP("vadd.xyzw $vf31, $vf31, $vf30");
     VU0_SQC2(31, 0xC0, pkt);
     {
-        register u_long128 t __asm__("$3") = *(u_long128 *)(env + 0x20);
+        register u_long128 t __asm__("$3") = env->frame.quad; /* DEBT(REG): Keep FRAME in v1 while scaling the sprite dimensions. */
         bw <<= 8;
         bh <<= 8;
         x += bw;
@@ -559,19 +559,19 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
         int a3;
         ke0 = 0x4000000000008001; OPQ(ke0);
         ke8 = 0xEEEE; OPQ(ke8);
-        c = *(u_long128 *)(env + 0x50); OPQ(c);
+        c = env->scissor.quad; OPQ(c);
         a0 = pkt; OPQ(a0);
         a2 = prio; OPQ(a2);
         a1 = 0x13; OPQ(a1);
         *(u_long128 *)(pkt + 0x100) = c;
         a3 = 0; OPQ(a3);
         *(int *)(pkt + 0xD0) = x;
-        c = *(u_long128 *)(env + 0x60); OPQ(c);
+        c = env->test.quad; OPQ(c);
         *(int *)(pkt + 0xD4) = y;
         *(u_long128 *)(pkt + 0x110) = c;
         __asm__ volatile("");
         *(u64 *)(pkt + 0xD8) = km;
-        c = *(u_long128 *)(env + 0x70); OPQ(c);
+        c = env->tex1.quad; OPQ(c);
         *(u64 *)(pkt + 0xE0) = ke0;
         *(u64 *)(pkt + 0xE8) = ke8;
         *(u_long128 *)(pkt + 0x120) = c;

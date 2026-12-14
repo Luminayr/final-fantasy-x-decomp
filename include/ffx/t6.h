@@ -43,8 +43,6 @@ void func_0024C8C0(void);
 #ifndef GS_REG_SCISSOR_1
 #define GS_REG_SCISSOR_1 0x40
 #endif
-typedef struct T6GsEnv { u8 pad0[0x50]; u64 scissor; } T6GsEnv; /* DEBT(NAME): only the default SCISSOR_1 at 0x50 is known */
-extern T6GsEnv D_006F2CE0;
 void func_00256B78(int x0, int y0, int x1, int y1);
 void func_00257048(s64 val, s64 reg);
 void func_0025B558(s16 x, s16 y, s16 h, int pos, int count, int view);

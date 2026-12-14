@@ -1779,7 +1779,7 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, EncGrid *p_arg)
         ctx->color.packed = 0x80808080;
         mC0 = th->mC0;
         m40 = th->m40;
-        h8 = sub->data.draw.hC2;
+        h8 = sub->data.draw.mode.drawId;
         *(volatile u16 *)&ctx->drawId = h8;
         *(volatile u64 *)&ctx->uv.packed = 0;
         sc = sub->f3C * k_sc;
@@ -2748,7 +2748,7 @@ void func_002AAF30(void *p_arg, s16 *pc)
     func_002A4A38(mat_cam);
 
     poolWord = s1->slots.w28;
-    drawId = &no->data.draw.hC2;
+    drawId = &no->data.draw.mode.drawId;
     block.request.flags = 0x45C;
     ctx = &block.request;
     ctx->x04 = poolWord;
@@ -2829,7 +2829,7 @@ void func_002AB178(void *p_arg, s16 *pc)
     func_002A4A38(mat_cam);
 
     {
-        drawId = &no->data.draw.hC2;
+        drawId = &no->data.draw.mode.drawId;
         block.request.flags = 0x45C;
         ctx = &block.request;
         ctx->x04 = (s32)*(void **)&s1->slots.w28; /* DEBT(CAST): preserve the pool load before draw setup */
@@ -2970,8 +2970,8 @@ void func_002AB678(ScriptThread *th_arg, ScriptSub *sub, EncRayWork *work, float
     pkt->clampReg = 0x8ULL;
     pkt->test = 0x7000DULL;
     pkt->testReg = 0x47ULL;
-    pkt->alphaLow = ((u8 *)&s_sub->data.draw.hC2)[0];
-    pkt->alphaHigh = ((u8 *)&s_sub->data.draw.hC2)[1];
+    pkt->alphaLow = s_sub->data.draw.mode.alpha.low;
+    pkt->alphaHigh = s_sub->data.draw.mode.alpha.high;
     pkt->alphaReg = 0x42;
     pkt->tex0 = 0x264A21A00ULL;
     pkt->tex0Reg = 0x6ULL;

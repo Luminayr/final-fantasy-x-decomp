@@ -1,5 +1,6 @@
 /* tu_082 0x14c3a8-0x14ce18: low; ~Atel (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/gs_env.h"
 #include "ffx/g0.h"
 #include "ffx/q2.h"
 #include "ffx/r1.h"
@@ -38,7 +39,6 @@ void func_0014C3A8(void) {
     }
 }
 
-extern u64 D_006F2CE0[];
 
 u64 *func_0014C478(int a, u64 *p)
 {
@@ -48,7 +48,7 @@ u64 *func_0014C478(int a, u64 *p)
     p[3] = 0xE;
     next = p + 6;
     p[4] = 1;
-    p[5] = D_006F2CE0[15];
+    p[5] = D_006F2CE0.tex1.ad.reg;
     func_002B2B30((int)p, 3, a, 0);
     return next;
 }
@@ -60,8 +60,8 @@ u64 *func_0014C4E0(int a, u64 *p)
     p[2] = 0x1000000000000001ULL;
     p[3] = 0xE;
     next = p + 6;
-    p[4] = D_006F2CE0[14];
-    p[5] = D_006F2CE0[15];
+    p[4] = D_006F2CE0.tex1.ad.data;
+    p[5] = D_006F2CE0.tex1.ad.reg;
     func_002B2B30((int)p, 3, a, 0);
     return next;
 }

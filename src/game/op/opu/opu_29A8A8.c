@@ -2,6 +2,7 @@
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
 #define MsCameraSetScrDpt _hdr_MsCameraSetScrDpt
 #include "common.h"
+#include "ffx/gs_env.h"
 #include "vu0.h"
 #include "ffx/r6.h"
 #include "ffx/w9.h"
@@ -1784,7 +1785,7 @@ void func_0029D9C0(ScriptThread *th, ScriptSub *sub, u16 *target)
     *(u_long128 *)(pkt + 0x80) = (u_long128)0x00000000FFFFFFFE0000880000008000;
     {
         u_long128 *gs = (u_long128 *)&D_006F2CE0;
-        *(u_long128 *)(pkt + 0x90) = gs[7];
+        *(u_long128 *)(pkt + 0x90) = gs[GS_ENV_TEX1_QWORD];
     }
     func_002DA610(0, 0);
     {

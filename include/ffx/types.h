@@ -4157,7 +4157,12 @@ typedef struct ScriptSub {
         float localMatrix[4][4];
         struct {
             u16 flags;
-            u16 hC2;
+            union {
+                u16 drawId;
+                struct {
+                    u8 low, high;
+                } alpha;
+            } mode;
             union {
                 s32 word;
                 s16 half[2];
@@ -5039,6 +5044,13 @@ typedef union Qword {
     u32 ui32[4];
     float f32[4];
 } Qword;
+
+typedef struct OpChain10 {
+    u32 tag;
+    void *next;
+    struct OpChain10 *last;
+    u32 padC;
+} OpChain10;
 
 typedef struct {
     u64 nloop : 15;

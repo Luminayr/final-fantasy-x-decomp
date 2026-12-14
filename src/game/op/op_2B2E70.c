@@ -1,5 +1,6 @@
 /* Task removal and packet emission in tu_327. */
 #include "common.h"
+#include "ffx/gs_env.h"
 #include "vu0.h"
 #include "ffx/q7.h"
 #include "ffx/w10.h"
@@ -7,7 +8,6 @@
 #include "ffx/v6.h"
 #include "ffx/g4.h"
 
-extern u_long128 D_006F2CE0[];
 extern void *D_003F395C;
 
 void func_002B2E70(u32 id, s32 bank)
@@ -108,10 +108,10 @@ void func_002B2FF0(s32 col, s32 a1, s32 a2)
     register u32 b1 __asm__("$17") = a1 & 0xFF;
     u8 *p;
     u_long128 v0, v1;
-    u_long128 *gs;
+    GsEnvPacket *gs;
 
     p = (u8 *)func_002B3888(0x100);
-    gs = D_006F2CE0;
+    gs = &D_006F2CE0;
     *(u64 *)(p + 0x00) = 0x70000007ULL;
     *(u64 *)(p + 0x10) = 0x60A3400000008001ULL;
     *(u64 *)(p + 0x18) = 0xE441EEULL;
@@ -131,7 +131,7 @@ void func_002B2FF0(s32 col, s32 a1, s32 a2)
         s32 z0 = 0;
         __asm__ volatile("" : "+r"(z0));
         *(u_long128 *)(p + 0x60) = v1;
-        *(u_long128 *)(p + 0x70) = gs[6];
+        *(u_long128 *)(p + 0x70) = gs->test.quad;
         func_002DA610(z0, 0);
     }
     func_002DBA28(D_003F395C, (s32)p | 0x80000000);
@@ -203,14 +203,14 @@ typedef struct {
 void func_002B3168(int arg0)
 {
     Pkt2B3168 pkt;
-    u_long128 *gs;
+    GsEnvPacket *gs;
     u16 fbp;
     u_long128 col;
     u32 c;
 
     op_gs1_transfer();
-    gs = D_006F2CE0;
-    fbp = *(u64 *)&gs[2] & 0x1FF;
+    gs = &D_006F2CE0;
+    fbp = gs->frame.ad.data & 0x1FF;
     if (arg0 == 0) {
         if (fbp != 0) {
             fbp = 0xD00;
@@ -266,11 +266,11 @@ void func_002B3168(int arg0)
     pkt.gif2_hi = 0xEEEEEEEEEEULL;
     __asm__ volatile("" ::: "memory");
     pkt.gif2_lo = 0x5000000000008001ULL;
-    pkt.gs2 = gs[2];
-    pkt.gs6 = gs[6];
-    pkt.gs7 = gs[7];
-    pkt.gs5 = gs[5];
-    pkt.gs8 = gs[8];
+    pkt.gs2 = gs->frame.quad;
+    pkt.gs6 = gs->test.quad;
+    pkt.gs7 = gs->tex1.quad;
+    pkt.gs5 = gs->scissor.quad;
+    pkt.gs8 = gs->texa.quad;
     pkt.dma_tag = 0x70000016ULL;
     pkt.dma_pad = 0ULL;
     func_002DA610(0, 0);

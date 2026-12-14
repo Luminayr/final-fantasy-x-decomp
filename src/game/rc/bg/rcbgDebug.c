@@ -6,6 +6,7 @@
 #define func_00191A70 _hdr_func_00191A70
 #define rcbgIDLoad _hdr_rcbgIDLoad
 #include "common.h"
+#include "ffx/gs_env.h"
 #include "ffx/r2.h"
 #include "ffx/q3.h"
 #include "ffx/s2.h"
@@ -903,17 +904,17 @@ R2Qw *func_00192848(R2Qw *p) {
     p->d.lo = 4 | (u64)1 << 60;
     p->d.hi = 0xE;
     p++;
-    p->d.lo = D_006F2CE0.r30.data;
-    p->d.hi = D_006F2CE0.r30.addr;
+    p->d.lo = D_006F2CE0.zbuf.ad.data;
+    p->d.hi = D_006F2CE0.zbuf.ad.reg;
     p++;
-    p->d.lo = D_006F2CE0.r60.data;
-    p->d.hi = D_006F2CE0.r60.addr;
+    p->d.lo = D_006F2CE0.test.ad.data;
+    p->d.hi = D_006F2CE0.test.ad.reg;
     p++;
-    p->d.lo = D_006F2CE0.r70.data;
-    p->d.hi = D_006F2CE0.r70.addr;
+    p->d.lo = D_006F2CE0.tex1.ad.data;
+    p->d.hi = D_006F2CE0.tex1.ad.reg;
     p++;
-    p->d.lo = D_006F2CE0.r80.data;
-    p->d.hi = D_006F2CE0.r80.addr;
+    p->d.lo = D_006F2CE0.texa.ad.data;
+    p->d.hi = D_006F2CE0.texa.ad.reg;
     return p + 1;
 }
 

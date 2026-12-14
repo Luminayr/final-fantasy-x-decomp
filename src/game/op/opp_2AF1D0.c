@@ -1,6 +1,7 @@
 /* tu_324 0x2af1d0-0x2b0fc0: low; ~opp (config/tu_map.tsv) */
 /* DEBT(NAME): module and names guessed: animation data readers (see w10.h). */
 #include "common.h"
+#include "ffx/gs_env.h"
 #include "ffx/model_draw.h"
 #include "ffx/q7.h"
 #include "ffx/w10.h"
@@ -67,11 +68,10 @@ void opp_dbg_draw_spl(ScriptThread *o, OpusPool *b)
     op_spline_draw_path3(spl->points, spl->table, spl->count, o, (u8 *)b->slots.w28);
 }
 
-extern u_long128 D_006F2CE0[];
-extern void func_002B2A80(void *, s32, s32, s32);
+extern void func_002B2A80(OpChain10 *, s32, s32, s32);
 
 typedef struct OppTextureHeader {
-    u32 dma[4];
+    OpChain10 dma;
     u64 tag, regs;
     u16 tex0[4];
     u64 tex0Reg, tex1, tex1Reg;
@@ -115,10 +115,10 @@ void func_002AF368(ScriptThread *o, OpusPool *b)
     pkt->sprite.st1 = (u_long128)0x000000003F8000003F8000003F800000;
     pkt->sprite.xyz1 = (u_long128)0x00000000FFFFFFFE0000880000008000;
     {
-        u_long128 *gs = D_006F2CE0;
-        pkt->sprite.restore = gs[7];
+        u_long128 *gs = (u_long128 *)&D_006F2CE0;
+        pkt->sprite.restore = gs[GS_ENV_TEX1_QWORD];
     }
-    func_002B2A80(pkt, 0xA, 0, 0);
+    func_002B2A80(&pkt->header.dma, sizeof(*pkt) / sizeof(Qword), 0, 0);
     b->packetCursor = (u8 *)(pkt + 1);
 }
 
@@ -148,9 +148,9 @@ void func_002AF4B8(u16 *src)
     pkt->sprite.xyz0 = (u_long128)0x00000000FFFFFFFE0000780000007200;
     pkt->sprite.st1 = (u_long128)0x000000003F8000003F8000003F800000;
     pkt->sprite.xyz1 = (u_long128)0x00000000FFFFFFFE0000880000008000;
-    pkt->sprite.restore = D_006F2CE0[7];
+    pkt->sprite.restore = D_006F2CE0.tex1.quad;
     MMI_SQ_ZERO(0x0, pkt);
-    pkt->header.dma[0] = 0x7000000A;
+    pkt->header.dma.tag = 0x7000000A;
     func_002F8660(0);
     func_002DA610(0, 0);
     func_002DBA28(D_003F395C, (int)pkt);
@@ -707,7 +707,7 @@ void *func_002B0178(OpMdDrawReq *d, ScriptThread *arg1, OpusPool *p2, ScriptSub 
     *(volatile u32 *)&d->x04 = v0;
     *(volatile u32 *)&d->flags = v1;
     v0 = (u32)p2->packetCursor;
-    v1 = *(volatile u16 *)&p3->data.draw.hC2;
+    v1 = *(volatile u16 *)&p3->data.draw.mode.drawId;
     *(volatile u32 *)&d->packet = v0;
     *(volatile u16 *)&d->drawId = v1;
     __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): finish the ID before writing matrices */
@@ -924,9 +924,9 @@ void opp_gline(ScriptThread *arg0, OpusPool *arg1)
     line = (OppLinePacket *)s0;
     line->tag = 0x5024C00000008001ULL;
     line->regs = 0x4141EULL;
-    line->alpha.b[0] = ((u8 *)&s1->data.draw.hC2)[0];
+    line->alpha.b[0] = s1->data.draw.mode.alpha.low;
     {
-        u8 c3 = ((u8 *)&s1->data.draw.hC2)[1];
+        u8 c3 = s1->data.draw.mode.alpha.high;
         line->alphaReg.q = 0x42ULL;
         line->color0.bytes[4] = c3;
     }
@@ -1049,7 +1049,7 @@ void *rcefChrDraw(OpMdDrawReq *a0, ScriptThread *a1, OpusPool *a2, ScriptSub *a3
     *(volatile u8 *)&a0->lightLevel = c80;
     a0->baseLevel = c80;
     a0->x04 = v1;
-    v1 = a3->data.draw.hC2;
+    v1 = a3->data.draw.mode.drawId;
     v0 = (u32)a2->packetCursor;
     a0->x40 = v6;
     *(volatile u32 *)&a0->packet = v0;
@@ -1115,7 +1115,7 @@ void *opps_mdc_init_notc(OpMdDrawReq *a0, ScriptThread *a1, OpusPool *a2, Script
     a0->x40 = v6;
     c808080 = *(u32 *)&r_a2->packetCursor;
     __asm__ volatile("" : "+r"(c808080) : : "memory"); /* DEBT(ORDER): load the packet before the draw ID */
-    v3 = r_a3->data.draw.hC2;
+    v3 = r_a3->data.draw.mode.drawId;
     a0->packet = (u8 *)c808080;
     a0->drawId = v3;
     a0->lightPositions = (Vec4 *)p40;

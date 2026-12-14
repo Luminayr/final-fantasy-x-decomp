@@ -4,6 +4,7 @@
 #define MsGetEff2Chr _hdr_MsGetEff2Chr
 #include "ffx/model_draw.h"
 #include "common.h"
+#include "ffx/gs_env.h"
 #include "ffx/q3.h"
 #include "ffx/s2.h"
 #include "ffx/v2.h"
@@ -410,7 +411,6 @@ typedef struct RcefPktCtx {
     u32 w0C;
 } RcefPktCtx;
 
-extern u64 D_006F2CE0[];
 void func_0018FCE0(RcefPktCtx *);
 struct R2Pkt;
 void func_0018FD88(struct R2Pkt *b, void *p);
@@ -464,11 +464,11 @@ void *func_001A04D8(int prio, void *buf, u32 rgba, u8 alpha_lo, u8 alpha_hi)
     p->ul64[0] = 0x1000000000000002UL;
     p->ul64[1] = 0xE;
     p++;
-    p->ul64[0] = D_006F2CE0[6];
-    p->ul64[1] = D_006F2CE0[7];
+    p->ul64[0] = D_006F2CE0.zbuf.ad.data;
+    p->ul64[1] = D_006F2CE0.zbuf.ad.reg;
     p++;
-    p->ul64[0] = D_006F2CE0[12];
-    p->ul64[1] = D_006F2CE0[13];
+    p->ul64[0] = D_006F2CE0.test.ad.data;
+    p->ul64[1] = D_006F2CE0.test.ad.reg;
     p++;
     ctx.cur = p;
     func_0018FDD0(&ctx);
@@ -530,11 +530,11 @@ void func_001A0700(int unused, u32 rgba, u8 alpha_lo, u8 alpha_hi)
     p->ul64[0] = 0x1000000000000002UL;
     p->ul64[1] = 0xE;
     p++;
-    p->ul64[0] = D_006F2CE0[6];
-    p->ul64[1] = D_006F2CE0[7];
+    p->ul64[0] = D_006F2CE0.zbuf.ad.data;
+    p->ul64[1] = D_006F2CE0.zbuf.ad.reg;
     p++;
-    p->ul64[0] = D_006F2CE0[12];
-    p->ul64[1] = D_006F2CE0[13];
+    p->ul64[0] = D_006F2CE0.test.ad.data;
+    p->ul64[1] = D_006F2CE0.test.ad.reg;
     p++;
     ctx.cur = p;
     func_0018FDD0(&ctx);

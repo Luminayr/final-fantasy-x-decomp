@@ -460,7 +460,7 @@ u16 *ope_anm(ScriptThread *th, u16 *pc)
     IdList *slots;
 
     __asm__ volatile("" : "+r"(c80), "+r"(c1), "+r"(c48), "+r"(c100)); /* DEBT(ORDER): materialize the four initial values before the stores. */
-    sub->data.draw.hC2 = c48;
+    sub->data.draw.mode.drawId = c48;
     sub->data.draw.resource = (int *)a;
     __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): store the resource before computing the argument address. */
     p = sub->a8.ub;
@@ -539,7 +539,7 @@ u16 *func_002A1658(ScriptThread *th, u16 *pc) {
 }
 
 u16 *func_002A1680(ScriptThread *th, u16 *pc) {
-    th->sub->data.draw.hC2 = pc[1];
+    th->sub->data.draw.mode.drawId = pc[1];
     return pc + 2;
 }
 

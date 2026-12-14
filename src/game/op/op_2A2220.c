@@ -1,6 +1,7 @@
 /* tu_320 0x2a2220-0x2a43d8: medium; ~opu_rgba_en (config/tu_map.tsv) */
 /* DEBT(NAME): module and names guessed: misc. engine helpers (see w10.h). */
 #include "common.h"
+#include "ffx/gs_env.h"
 #include "ffx/chr_shade.h"
 #include "vu0.h"
 #include "ffx/q7.h"
@@ -873,7 +874,6 @@ s16 *func_002A3678(ScriptThread *o, s16 *p)
     return p;
 }
 
-extern u8 _a38_gsenv[] __asm__("D_006F2CE0");
 extern void *_a38_D_003F395C __asm__("D_003F395C");
 
 /* DEBT(ORDER)/DEBT(REG): the original builds this GS packet with every value in a fixed register and the stores
@@ -892,7 +892,7 @@ extern void *_a38_D_003F395C __asm__("D_003F395C");
 
 void func_002A38A0(ScriptThread *p, u8 *t, int flag)
 {
-    u8 *g = _a38_gsenv;
+    GsEnvPacket *g = &D_006F2CE0;
     u16 fba;
     u64 q2;
     s32 r2;
@@ -916,7 +916,7 @@ void func_002A38A0(ScriptThread *p, u8 *t, int flag)
     u_long128 t2;
     register u_long128 t3 __asm__("$3");
 
-    fba = *(u64 *)(g + 0x20) & 0x1FF;
+    fba = g->frame.ad.data & 0x1FF;
     if (flag == 0) {
         if (fba != 0) {
             fba = 0xD00;
@@ -1042,7 +1042,7 @@ void func_002A38A0(ScriptThread *p, u8 *t, int flag)
     MMI_OP2Z("pextlb", r2, r2);
     MMI_OP2Z("pextlh", r2, r2);
     MMI_ASM_SQ(2, 0xD0, p);
-    t3 = *(u_long128 *)(g + 0x20);
+    t3 = g->frame.quad;
     q2 = 0x5000000000008001UL;
     A38_B(q2);
     A38_Q(0x110) = q2;
@@ -1058,17 +1058,17 @@ void func_002A38A0(ScriptThread *p, u8 *t, int flag)
         A38_Q(8) = 0;
         z1 = 0;
         A38_B(z1);
-        t2 = *(u_long128 *)(g + 0x60);
+        t2 = g->test.quad;
         A38_Q(0x118) = e;
         A38_T(0x120) = t2;
         A38_S();
         A38_Q(0) = r6;
-        t2 = *(u_long128 *)(g + 0x70);
+        t2 = g->tex1.quad;
         A38_B(t2);
         A38_T(0x140) = t2;
-        t3 = *(u_long128 *)(g + 0x50);
+        t3 = g->scissor.quad;
         A38_T(0x150) = t3;
-        t2 = *(u_long128 *)(g + 0x80);
+        t2 = g->texa.quad;
         A38_T(0x160) = t2;
         func_002DA610(z0, z1);
     }
