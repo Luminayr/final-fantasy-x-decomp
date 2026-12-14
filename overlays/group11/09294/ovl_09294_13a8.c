@@ -1,21 +1,13 @@
-typedef unsigned char u8;
-
-typedef struct {
-    u8 pad00[0x14];
-    int w14;
-    u8 pad18[0x90];
-    int wA8;
-} OvlObj;
-
-extern OvlObj g_7100;
+#include "burst_controller.h"
+extern BurstController g_7100;
 
 extern void func_01B019B0(int, void *);
-extern void func_01B06580(void *, int, void *, int, float, float, float);
+extern void func_01B06580(BurstController *, s32, float *, int, float, float, float);
 
 void ovl_09294_13a8(void)
 {
     float v[4];
-    OvlObj *obj;
+    BurstController *obj;
 
     obj = &g_7100;
     func_01B019B0(-1, v);

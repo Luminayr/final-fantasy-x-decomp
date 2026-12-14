@@ -1,3 +1,4 @@
+#include "burst_controller.h"
 #include "task_transition.h"
 #include "shape_particle.h"
 
@@ -6,20 +7,8 @@ typedef struct {
     int count;
 } OvlHdr;
 
-typedef struct {
-    u8 pad00[0xB0];
-    u16 hB0;
-    u8 padB2[0x0E];
-} OvlEntryC0;
-
-typedef struct {
-    u8 pad00[0xA0];
-    int wA0;
-    int wA4;
-} OvlArg;
-
 extern OvlHdr g_04d8;
-extern OvlEntryC0 g_6a40[];
+extern BurstController g_6a40[];
 extern u8 g_6a18[];
 extern int g_7f84;
 extern P8PppMgr g_7ba8;
@@ -43,7 +32,7 @@ void ovl_09294_0c78(P8Task *task)
 
     ok = 1;
     for (i = 0; i < g_04d8.count + 1; i++) {
-        if (!((i + g_6a40)->hB0 & 0x8000)) {
+        if (!(g_6a40[i].flags & 0x8000)) {
             ok = 0;
             break;
         }
@@ -55,19 +44,19 @@ void ovl_09294_0c78(P8Task *task)
     }
 }
 
-void ovl_09294_0da0(OvlArg *arg)
+void ovl_09294_0da0(BurstController *arg)
 {
     float pos[4];
     ShapeParticle *p;
 
-    if (arg->wA4 & 1) {
+    if (arg->frame & 1) {
         return;
     }
     p = func_01B05BC8();
     if (p == 0) {
         return;
     }
-    func_001B6790(arg->wA0, pos);
+    func_001B6790(arg->actor, pos);
     func_01B054C0(&p->animation, *func_01B04688(&g_7ba8, 3));
     p->position[0] = pos[0];
     p->position[1] = pos[1] - 4.0f;

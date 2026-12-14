@@ -15,16 +15,4 @@ typedef struct {
     ShapeColor startColor, endColor;
 } ShapeParticle;
 
-/* Alternate layout used by the second burst in 09294 and 09295. */
-typedef struct {
-    u8 pad00[0x10];
-    float position[4];
-    float f20, f24, f28, f2C;
-    float f30, f34, f38;
-    u8 pad3C[4];
-    float f40, angle, f48, scale;
-    s32 life, colorDuration, colorFrame;
-    ShapeColor startColor, endColor;
-} BurstParticle;
-
 #endif

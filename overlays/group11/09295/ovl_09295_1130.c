@@ -1,3 +1,4 @@
+#include "burst_controller.h"
 #include "common.h"
 #include "shape_particle.h"
 #include "vu0.h"
@@ -8,25 +9,19 @@ static inline void copy_vec(void *dst, void *src)
     MMI_COPY_SQ_A3(dst);
 }
 
-typedef struct {
-    u8 pad00[0xA0];
-    s32 wA0;
-    s32 wA4;
-} Arg1130;
-
 extern u8 D_01B0DC20[];
 
 extern int func_001B6790(s32, void *);
 extern int func_001B6E48(s32, void *);
 extern ShapeParticle *func_01B05DB0(void);
-extern BurstParticle *func_01B061F8(void);
+extern BounceParticle *func_01B061F8(void);
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
 extern void func_01B05118(void *, void *, void *);
 extern void *func_002B49A0(void *, s32, s32);
-extern void func_01B056A8(void *, void *);
+extern void func_01B056A8(ShapePlayer *, ShapeAnimation *);
 
-void ovl_09295_1130(Arg1130 *arg)
+void ovl_09295_1130(BurstController *arg)
 {
     float v00[4];
     float v10[4];
@@ -36,14 +31,14 @@ void ovl_09295_1130(Arg1130 *arg)
     float ang;
     float f10;
 
-    if (arg->wA4 >= 19) {
+    if (arg->frame >= 19) {
         return;
     }
 
-    func_001B6790(arg->wA0, v00);
+    func_001B6790(arg->actor, v00);
     v30[0] = 0.0f;
     v30[2] = 0.0f;
-    func_001B6E48(arg->wA0, &v30[1]);
+    func_001B6E48(arg->actor, &v30[1]);
     ang = 4.712389f - v30[1];
     if (ang > 3.1415927f) {
         ang -= 6.2831855f;
@@ -62,7 +57,7 @@ void ovl_09295_1130(Arg1130 *arg)
         v20[2] = func_002B3DB0(5.0f);
         copy_vec(v10, v00);
         func_01B05118(v30, v10, v20);
-        func_01B056A8(p, func_002B49A0(D_01B0DC20, 9, 0));
+        func_01B056A8(&p->animation, func_002B49A0(D_01B0DC20, 9, 0));
         p->position[0] = v10[0];
         p->position[1] = v00[1] - 4.0f;
         p->position[2] = v10[2];
@@ -90,7 +85,7 @@ void ovl_09295_1130(Arg1130 *arg)
         __asm__ volatile("" : "+f"(f2));
         six = 6;
         do {
-            BurstParticle *p = func_01B061F8();
+            BounceParticle *p = func_01B061F8();
             if (p == 0) {
                 return;
             }
@@ -101,25 +96,25 @@ void ovl_09295_1130(Arg1130 *arg)
             copy_vec(v10, v00);
             func_01B05118(v30, v10, v20);
             i++;
-            func_01B056A8(p, func_002B49A0(D_01B0DC20, 9, 1));
-            p->position[0] = v10[0];
-            p->f20 = 0.0f;
-            p->position[1] = v00[1] - 4.0f;
-            p->position[2] = v10[2];
-            p->position[3] = f1;
-            p->f24 = func_002B3DB0(f2);
-            p->f28 = -5.0f;
-            p->f2C = func_002B3DB0(f2);
-            p->f30 = 0.0f;
-            p->f34 = f1;
-            p->f38 = f2;
-            p->f40 = v00[1];
+            func_01B056A8(&p->animation, func_002B49A0(D_01B0DC20, 9, 1));
+            p->pos.x = v10[0];
+            p->update = 0;
+            p->pos.y = v00[1] - 4.0f;
+            p->pos.z = v10[2];
+            p->pos.w = f1;
+            p->vx = func_002B3DB0(f2);
+            p->vy = -5.0f;
+            p->vz = func_002B3DB0(f2);
+            p->fallSpeed = 0.0f;
+            p->gravity = f1;
+            p->gravityFactor = f2;
+            p->floorY = v00[1];
             p->angle = func_002B3DB0(3.1415927f);
-            p->f48 = 0.0f;
+            p->angularVelocity = 0.0f;
             p->scale = (func_002B3DF8(0.4f) + f1) * 0.006f;
             {
                 /* DEBT(ORDER): Store alpha before the three frame counters. */
-                volatile BurstParticle *fade = p;
+                volatile BounceParticle *fade = p;
                 fade->endColor.rgba[3] = 0;
                 fade->life = six;
                 fade->colorDuration = six;
@@ -145,7 +140,7 @@ void ovl_09295_1130(Arg1130 *arg)
             copy_vec(v10, v00);
             func_01B05118(v30, v10, v20);
             i++;
-            func_01B056A8(p, func_002B49A0(D_01B0DC20, 9, 2));
+            func_01B056A8(&p->animation, func_002B49A0(D_01B0DC20, 9, 2));
             {
                 /* DEBT(REG): Keep the position load in f1 before the height adjustment. */
                 register float x10 __asm__("$f1") = v10[0];

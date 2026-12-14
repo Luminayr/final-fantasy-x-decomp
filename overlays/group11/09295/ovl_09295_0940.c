@@ -1,3 +1,4 @@
+#include "burst_controller.h"
 #include "blur_track.h"
 #include "p8_effects.h"
 #include "p8_particle_setup.h"
@@ -8,15 +9,6 @@ static inline void copy_vec(void *dst, void *src)
     MMI_COPY_LQ_A3(dst, src);
     MMI_COPY_SQ_A3(dst);
 }
-
-typedef struct {
-    u8 pad00[0x90];
-    void *p90;
-    u8 pad94[0x14];
-    s32 wA8;
-    u8 padAC[0x4];
-    u16 hB0;
-} Obj6D10;
 
 typedef struct {
     u8 pad00[0x20];
@@ -46,7 +38,7 @@ extern P8PppMgr D_01B084D8;
 extern u8 D_01B0DC20[];
 extern u8 D_01B00040[];
 extern P8PObj D_01B08520;
-extern Obj6D10 D_01B06D10;
+extern BurstController D_01B06D10;
 extern s32 D_01B00510[];
 extern P8PObj D_01B07AD0[];
 extern EntryE0 D_01B073D0[];
@@ -60,7 +52,7 @@ extern void func_01B04208(void *, void *, void *, s32);
 extern void func_01B02008(void *);
 extern void func_01B042E0(void *, void *, s32, s32, s32, void *, float);
 extern float func_01B01898(s32);
-extern void func_01B06768(void *, s32, void *, s32, float, float, float);
+extern void func_01B06768(BurstController *, s32, float *, s32, float, float, float);
 extern void func_01B033A8(s32, void *, void *);
 extern void func_01B019C0(s32, void *, s32);
 extern void func_01B02C30(s32, void *);
@@ -72,12 +64,12 @@ extern P8Task *func_01B03F80(P8TaskFn);
 extern void func_01B04148(P8Task *);
 extern void func_01B06B98(P8SoundFollower *, void *, void *, s32);
 extern void func_01B05D18(void *, s32);
-extern void func_01B06170(void *, s32);
+extern P8Task *func_01B06170(BounceParticle *, s32);
 extern void func_01B06A90(BlurTrack *, s32);
 extern void func_01B00E20(P8Task *);
 extern void func_01B00E50(P8Task *);
 extern void func_01B00F88(P8Task *);
-extern void func_01B01130(void);
+extern void func_01B01130(BurstController *);
 extern void func_01B04890(void);
 
 s32 ovl_09295_0940(void)
@@ -111,12 +103,12 @@ s32 ovl_09295_0940(void)
     }
 
     {
-        Obj6D10 *o = &D_01B06D10;
+        BurstController *o = &D_01B06D10;
         func_01B06768(o, -1, v00, 0x1E, 0.02f, 0.03f, 0.99f);
         func_01B033A8(-1, o, D_01B004A0);
         o->wA8 = 0xE;
-        o->p90 = (void *)func_01B01130;
-        o->hB0 |= 1;
+        o->onTick = func_01B01130;
+        o->flags |= 1;
     }
 
     e = D_01B07AD0;
@@ -172,7 +164,7 @@ s32 ovl_09295_0940(void)
     func_01B04148(t);
 
     func_01B05D18(p + 0x160000, 0x100);
-    func_01B06170(p + 0x166000, 0x80);
+    func_01B06170((BounceParticle *)(p + 0x166000), 0x80);
 
     {
         /* DEBT(REG): Keep o in $3 to avoid an extra move. */
