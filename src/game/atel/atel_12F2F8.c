@@ -92,21 +92,14 @@ typedef struct {
     int (*fn8)(int);
 } CdObj12F608;
 
-typedef struct {
-    u8 pad0[0x48];
-    int x48;
-    u8 pad4C[0x204 - 0x4C];
-    int x204;
-} CtrlWork12F608;
-
 int func_002D6768(void);
-int AtelSndTransSepSPKDataGroup(int a, int b, int c);
+int AtelSndTransSepSPKDataGroup(ScrBlobQ *a, AtelSepHeader *b, int c);
 void SndStandbySepWave(void);
 
 int func_0012F608(Actor *a, Triple *op)
 {
     int ret = 0;
-    CtrlWork12F608 *ctrl = (CtrlWork12F608 *)AtelGetCurCtrlWork();
+    EvGameState *ctrl = AtelGetCurCtrlWork();
     int state = op->w0;
     int val = op->w4;
 
@@ -116,7 +109,7 @@ int func_0012F608(Actor *a, Triple *op)
             CdObj12F608 *cd = (CdObj12F608 *)GetCD();
 
             if (func_002D6768() == 0 && cd->fn8(1) == 0) {
-                AtelSndTransSepSPKDataGroup(ctrl->x48, ctrl->x204, val);
+                AtelSndTransSepSPKDataGroup(ctrl->script, ctrl->sepHeader, val);
                 state = 1;
             }
         }

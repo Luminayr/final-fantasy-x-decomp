@@ -1444,9 +1444,9 @@ s8 MsBattleCursorType(void) {
     return D_003193ED;
 }
 
-int func_001AF320(void) {
+u8 *func_001AF320(void) {
     if (D_003172F0.f10 != 0) {
-        return D_003172F0.h32[1].w18;
+        return D_003172F0.h32[1].transferData;
     }
     return 0;
 }

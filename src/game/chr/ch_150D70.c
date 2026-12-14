@@ -221,45 +221,44 @@ int func_00151300(Actor *a, void *op, ScriptCtx *ctx)
 
 int func_00151378(Actor *a, void *op, ScriptCtx *ctx)
 {
-    int z;
-    int y;
-    int x;
+    AtelVarRef z;
+    AtelVarRef y;
+    AtelVarRef x;
     int bone;
     int id;
     Chr *c;
     Vec4 out;
 
-    z = AtelPopStackInteger(a, ctx);
-    y = AtelPopStackInteger(a, ctx);
-    x = AtelPopStackInteger(a, ctx);
+    z.id = AtelPopStackInteger(a, ctx);
+    y.id = AtelPopStackInteger(a, ctx);
+    x.id = AtelPopStackInteger(a, ctx);
     bone = AtelPopStackInteger(a, ctx);
     id = AtelPopStackInteger(a, ctx);
-    /* the variable ids are replaced by the addresses of the variables */
-    x = AtelGetRealVarAdrs(a, x);
-    y = AtelGetRealVarAdrs(a, y);
-    z = AtelGetRealVarAdrs(a, z);
+    x.real = AtelGetRealVarAdrs(a, x.id);
+    y.real = AtelGetRealVarAdrs(a, y.id);
+    z.real = AtelGetRealVarAdrs(a, z.id);
     c = AtelGetCharHandle(AtelGetBasicWork(id));
     if (c == 0) {
         return 0;
     }
     func_00107428(c, bone, 0, &out);
-    if (x != 0) {
-        *(float *)x = out.x; /* DEBT(CAST): AtelGetRealVarAdrs returns the address as int */
+    if (x.real != 0) {
+        *x.real = out.x;
     }
-    if (y != 0) {
-        *(float *)y = out.y; /* DEBT(CAST) */
+    if (y.real != 0) {
+        *y.real = out.y;
     }
-    if (z != 0) {
-        *(float *)z = out.z; /* DEBT(CAST) */
+    if (z.real != 0) {
+        *z.real = out.z;
     }
     return 0;
 }
 
 int func_00151490(Actor *a, void *op, ScriptCtx *ctx)
 {
-    int z;
-    int y;
-    int x;
+    AtelVarRef z;
+    AtelVarRef y;
+    AtelVarRef x;
     float fz;
     float fy;
     float fx;
@@ -269,18 +268,17 @@ int func_00151490(Actor *a, void *op, ScriptCtx *ctx)
     Vec4 out;
     Vec4 in;
 
-    z = AtelPopStackInteger(a, ctx);
-    y = AtelPopStackInteger(a, ctx);
-    x = AtelPopStackInteger(a, ctx);
+    z.id = AtelPopStackInteger(a, ctx);
+    y.id = AtelPopStackInteger(a, ctx);
+    x.id = AtelPopStackInteger(a, ctx);
     fz = AtelPopStackFloat(a, ctx);
     fy = AtelPopStackFloat(a, ctx);
     fx = AtelPopStackFloat(a, ctx);
     bone = AtelPopStackInteger(a, ctx);
     id = AtelPopStackInteger(a, ctx);
-    /* the variable ids are replaced by the addresses of the variables */
-    x = AtelGetRealVarAdrs(a, x);
-    y = AtelGetRealVarAdrs(a, y);
-    z = AtelGetRealVarAdrs(a, z);
+    x.real = AtelGetRealVarAdrs(a, x.id);
+    y.real = AtelGetRealVarAdrs(a, y.id);
+    z.real = AtelGetRealVarAdrs(a, z.id);
     c = AtelGetCharHandle(AtelGetBasicWork(id));
     if (c == 0) {
         return 0;
@@ -290,14 +288,14 @@ int func_00151490(Actor *a, void *op, ScriptCtx *ctx)
     in.z = fz;
     in.w = 1.0f;
     func_00107428(c, bone, &in, &out);
-    if (x != 0) {
-        *(float *)x = out.x; /* DEBT(CAST): AtelGetRealVarAdrs returns the address as int */
+    if (x.real != 0) {
+        *x.real = out.x;
     }
-    if (y != 0) {
-        *(float *)y = out.y; /* DEBT(CAST) */
+    if (y.real != 0) {
+        *y.real = out.y;
     }
-    if (z != 0) {
-        *(float *)z = out.z; /* DEBT(CAST) */
+    if (z.real != 0) {
+        *z.real = out.z;
     }
     return 0;
 }
@@ -472,50 +470,46 @@ int func_00151AB8(Actor *a, void *op, ScriptCtx *ctx)
 int Ch_OptposGet_(Actor *actor, void *op, ScriptCtx *sc, int mode)
 {
     int bone = 0;
-    int z;
-    int y;
-    int x;
+    AtelVarRef z;
+    AtelVarRef y;
+    AtelVarRef x;
     int id;
     Chr *c;
-    union {
-        float f[4];
-        V128 v;
-    } pos;
+    ChrVector pos;
 
-    z = AtelPopStackInteger(actor, sc);
-    y = AtelPopStackInteger(actor, sc);
-    x = AtelPopStackInteger(actor, sc);
+    z.id = AtelPopStackInteger(actor, sc);
+    y.id = AtelPopStackInteger(actor, sc);
+    x.id = AtelPopStackInteger(actor, sc);
     if (mode == 0) {
         bone = AtelPopStackInteger(actor, sc);
     }
     id = AtelPopStackInteger(actor, sc);
-    /* the variable ids are replaced by the addresses of the variables */
-    x = AtelGetRealVarAdrs(actor, x);
-    y = AtelGetRealVarAdrs(actor, y);
-    z = AtelGetRealVarAdrs(actor, z);
+    x.real = AtelGetRealVarAdrs(actor, x.id);
+    y.real = AtelGetRealVarAdrs(actor, y.id);
+    z.real = AtelGetRealVarAdrs(actor, z.id);
     c = AtelGetCharHandle(AtelGetBasicWork(id));
     if (c == 0) {
         return 0;
     }
     switch (mode) {
     case 0:
-        Ch_OptposGet(c, bone, pos.f);
+        Ch_OptposGet(c, bone, &pos);
         break;
     case 1:
-        Ch_OptposGet(c, 0, pos.f);
+        Ch_OptposGet(c, 0, &pos);
         break;
     case 2:
-        pos.v = c->v6C0;
+        pos.packed = c->v6C0.packed;
         break;
     }
-    if (x != 0) {
-        *(float *)x = pos.f[0]; /* DEBT(CAST): AtelGetRealVarAdrs returns the address as int */
+    if (x.real != 0) {
+        *x.real = pos.value.x;
     }
-    if (y != 0) {
-        *(float *)y = pos.f[1]; /* DEBT(CAST) */
+    if (y.real != 0) {
+        *y.real = pos.value.y;
     }
-    if (z != 0) {
-        *(float *)z = pos.f[2]; /* DEBT(CAST) */
+    if (z.real != 0) {
+        *z.real = pos.value.z;
     }
     return 0;
 }

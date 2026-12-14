@@ -1,6 +1,7 @@
 /* tu_311 0x28d740-0x28fdd8: low; unk_28D740 (config/tu_map.tsv) */
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
 #include "common.h"
+#include "ffx/model_draw.h"
 #include "vu0.h"
 #include "ffx/w9.h"
 #include "ffx/q6.h"
@@ -9,7 +10,7 @@
 #include "ffx/u4.h"
 #include "ffx/v6.h"
 
-void func_0028D740(char *base, ScriptCtx *ctx) {
+void func_0028D740(char *base, T6_PrEnt *ctx) {
     Wkw0w4w8 *w = SLOT_WORK(Wkw0w4w8, base, ctx, 0);
 
     w->w0 = 0;
@@ -17,7 +18,7 @@ void func_0028D740(char *base, ScriptCtx *ctx) {
     w->w8 = 0;
 }
 
-void func_0028D760(T6_SWorkMtx *base, void *msg, ScriptCtx *ctx)
+void func_0028D760(T6_SWorkMtx *base, void *msg, T6_PrEnt *ctx)
 {
     void *dst = SLOT_WORK(void, base, ctx, 1);
 
@@ -26,26 +27,25 @@ void func_0028D760(T6_SWorkMtx *base, void *msg, ScriptCtx *ctx)
     func_002DCE38(base->b, D_006A3A70, base->b);
 }
 
-void func_0028D7D0(T6_SWorkMtx *base, void *msg, ScriptCtx *ctx)
+void func_0028D7D0(T6_SWorkMtx *base, void *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
     void *dst = SLOT_WORK(void, base, ctx, 1);
 
-    func_002DD068(base->b[0], base->a[0], mgr->m60[0]);
-    func_002DD068(base->b[1], base->a[1], mgr->m60[1]);
-    func_002DD068(base->b[2], base->a[2], mgr->m60[2]);
+    func_002DD068(base->b[0], base->a[0], mgr->pose.scale[0]);
+    func_002DD068(base->b[1], base->a[1], mgr->pose.scale[1]);
+    func_002DD068(base->b[2], base->a[2], mgr->pose.scale[2]);
     func_002DCE08(base->b[3], D_006A39B0, base->a[3]);
     func_002DD0C0(dst, base->b);
     func_002DCE38(base->b, D_006A3A70, base->b);
 }
 
-void func_0028D888(T6_SWorkMtx *base, void *msg, ScriptCtx *ctx)
+void func_0028D888(T6_SWorkMtx *base, void *msg, T6_PrEnt *ctx)
 {
-    s32 *slot = ctx->info->slot;
-    float *pos = (float *)((char *)base + (slot[0] + 0xA0));
-    float *rot = (float *)((char *)base + (slot[1] + 0xA0));
-    float *scl = (float *)((char *)base + (slot[2] + 0xA0));
-    float *m = (float *)((char *)base + (slot[3] + 0xA0));
+    float *pos = SLOT_WORK(float, base, ctx, 0);
+    s32 *rot = SLOT_WORK(s32, base, ctx, 1);
+    float *scl = SLOT_WORK(float, base, ctx, 2);
+    float *m = SLOT_WORK(float, base, ctx, 3);
     float *r1;
     float *r2;
 
@@ -74,69 +74,39 @@ void func_0028D888(T6_SWorkMtx *base, void *msg, ScriptCtx *ctx)
     func_002DD0B0(base->a[3], m + 12);
 }
 
-void func_0028D990(T6_SWorkMtx *base, void *msg, ScriptCtx *ctx)
+void func_0028D990(T6_SWorkMtx *base, void *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
 
     func_002DCE38(SLOT_WORK(void, base, ctx, 1), D_006A39B0, SLOT_WORK(void, base, ctx, 0));
-    func_002DD068(base->b[0], base->a[0], mgr->m60[0]);
-    func_002DD068(base->b[1], base->a[1], mgr->m60[1]);
-    func_002DD068(base->b[2], base->a[2], mgr->m60[2]);
+    func_002DD068(base->b[0], base->a[0], mgr->pose.scale[0]);
+    func_002DD068(base->b[1], base->a[1], mgr->pose.scale[1]);
+    func_002DD068(base->b[2], base->a[2], mgr->pose.scale[2]);
     func_002DCE08(base->b[3], D_006A39B0, base->a[3]);
     func_002DCE38(base->b, D_006A3A70, base->b);
 }
 
-void func_0028DA50(T6_SWorkMtx *base, void *msg, ScriptCtx *ctx)
+void func_0028DA50(T6_SWorkMtx *base, void *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
     T6_Row *dst = SLOT_WORK(T6_Row, base, ctx, 1);
     T6_Row *src = SLOT_WORK(T6_Row, base, ctx, 0);
 
-    func_002DD068(dst[0], src[0], mgr->m60[0]);
-    func_002DD068(dst[1], src[1], mgr->m60[1]);
-    func_002DD068(dst[2], src[2], mgr->m60[2]);
+    func_002DD068(dst[0], src[0], mgr->pose.scale[0]);
+    func_002DD068(dst[1], src[1], mgr->pose.scale[1]);
+    func_002DD068(dst[2], src[2], mgr->pose.scale[2]);
     func_002DCE08(dst[3], D_006A39B0, src[3]);
-    func_002DD068(base->b[0], base->a[0], mgr->m60[0]);
-    func_002DD068(base->b[1], base->a[1], mgr->m60[1]);
-    func_002DD068(base->b[2], base->a[2], mgr->m60[2]);
+    func_002DD068(base->b[0], base->a[0], mgr->pose.scale[0]);
+    func_002DD068(base->b[1], base->a[1], mgr->pose.scale[1]);
+    func_002DD068(base->b[2], base->a[2], mgr->pose.scale[2]);
     func_002DCE08(base->b[3], D_006A39B0, base->a[3]);
     func_002DCE38(base->b, D_006A3A70, base->b);
 }
 
 extern Vec4 D_006A3B30[4];
 extern Vec4 D_006A3B70[4];
-struct OpMdDrawReq;
-extern int op1_md_draw(int a, struct OpMdDrawReq *req);
 extern void func_002CBCC0(void *, void *, s32, u32);
 
-typedef struct {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ s32 x04;
-    /* 0x08 */ u16 x08;
-    /* 0x0A */ u8 x0A;
-    /* 0x0B */ u8 pad0B;
-    /* 0x0C */ u32 x0C;
-    /* 0x10 */ union {
-        u64 d;
-        struct { s32 a, b; } w;
-    } x10;
-    /* 0x18 */ u8 col[4];
-    /* 0x1C */ u32 x1C;
-    /* 0x20 */ void *x20;
-    /* 0x24 */ void *x24;
-    /* 0x28 */ void *x28;
-    /* 0x2C */ void *x2C;
-    /* 0x30 */ void *x30;
-    /* 0x34 */ u8 *x34;
-    /* 0x38 */ u32 x38;
-    /* 0x3C */ u32 x3C;
-    /* 0x40 */ u32 x40;
-    /* 0x44 */ void *x44;
-    /* 0x48 */ u32 x48;
-    /* 0x4C */ u8 x4C;
-    /* 0x4D */ u8 x4D;
-    /* 0x4E */ u8 pad4E[0x1A];
-} MdDrawParam28D;
 
 #define PPP_MUL_COL(dst_p, src_p, mng_p) { \
         void *_s = (src_p); \
@@ -153,16 +123,16 @@ typedef struct {
         __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
     }
 
-void func_0028DB58(u8 *base, u8 *param, ScriptCtx *ctx)
+void func_0028DB58(u8 *base, u8 *param, T6_PrEnt *ctx)
 {
-    MdDrawParam28D draw;
+    OpMdDrawReq draw;
     u8 *mdl;
 
     if (*(u32 *)(param + 4) == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
-    if (draw.col[3] == 0) {
+    PPP_MUL_COL(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    if (draw.color.channel[3] == 0) {
         return;
     }
     mdl = *(u8 **)(*(u8 **)((u8 *)D_006A3924 + 0x20) + (*(u32 *)(param + 4) << 5) + 0x1C);
@@ -186,36 +156,36 @@ void func_0028DB58(u8 *base, u8 *param, ScriptCtx *ctx)
     if (!(*(u32 *)mdl & 2)) {
         draw.flags |= 0x10;
     }
-    draw.x08 = *(u16 *)(mdl + 0x16);
+    draw.drawId = *(u16 *)(mdl + 0x16);
     draw.x0A = 0;
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
-    draw.x38 = *(u32 *)(base + 0x90);
+    draw.points = *(T6_LtPt **)(base + 0x90);
     draw.x3C = *(u32 *)(base + 0x94);
     draw.x04 = D_00303550;
-    draw.x0C = 0;
-    draw.x10.d = 0;
+    draw.x0C.word = 0;
+    draw.uv.packed = 0;
     draw.x40 = 0;
-    draw.x20 = draw.x44 = base + 0x50;
-    draw.x24 = D_006A3B70;
-    draw.x28 = D_006A3B30;
-    draw.x2C = base + 0x10;
-    draw.x34 = D_006A3BCC;
-    D_006A3BCC = op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
+    draw.matrix = draw.x44 = base + 0x50;
+    draw.lightColors = D_006A3B70;
+    draw.lightPositions = D_006A3B30;
+    draw.localMatrix = base + 0x10;
+    draw.packet = D_006A3BCC;
+    D_006A3BCC = op1_md_draw((int)mdl, &draw);
 }
 
-void func_0028DD08(u8 *base, u8 *param, ScriptCtx *ctx)
+void func_0028DD08(u8 *base, u8 *param, T6_PrEnt *ctx)
 {
-    MdDrawParam28D draw;
+    OpMdDrawReq draw;
     s16 *colSrc;
     u8 *mdl;
 
     if (*(u32 *)(param + 4) == 0xFFFF) {
         return;
     }
-    colSrc = (s16 *)(base + (ctx->info->slot[0] + 0xA0));
-    draw.col[3] = (colSrc[3] * *(u16 *)((u8 *)ppvMng + 0x76)) >> 19;
-    PPP_MUL_COL(draw.col, colSrc, (u8 *)ppvMng + 0x70);
-    if (draw.col[3] == 0) {
+    colSrc = SLOT_WORK(s16, base, ctx, 0);
+    draw.color.channel[3] = (colSrc[3] * *(u16 *)((u8 *)ppvMng + 0x76)) >> 19;
+    PPP_MUL_COL(draw.color.channel, colSrc, (u8 *)ppvMng + 0x70);
+    if (draw.color.channel[3] == 0) {
         return;
     }
     mdl = *(u8 **)(*(u8 **)((u8 *)D_006A3924 + 0x20) + (*(u32 *)(param + 4) << 5) + 0x1C);
@@ -237,33 +207,33 @@ void func_0028DD08(u8 *base, u8 *param, ScriptCtx *ctx)
         draw.flags |= 0x10;
     }
     draw.x0A = 0;
-    draw.x08 = *(u16 *)(param + 8);
+    draw.drawId = *(u16 *)(param + 8);
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
-    draw.x38 = *(u32 *)(base + 0x90);
+    draw.points = *(T6_LtPt **)(base + 0x90);
     draw.x3C = *(u32 *)(base + 0x94);
     draw.x04 = D_00303550;
-    draw.x0C = 0;
-    draw.x10.d = 0;
+    draw.x0C.word = 0;
+    draw.uv.packed = 0;
     draw.x40 = 0;
-    draw.x20 = draw.x44 = base + 0x50;
-    draw.x24 = D_006A3B70;
-    draw.x28 = D_006A3B30;
-    draw.x2C = base + 0x10;
-    draw.x34 = D_006A3BCC;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
+    draw.matrix = draw.x44 = base + 0x50;
+    draw.lightColors = D_006A3B70;
+    draw.lightPositions = D_006A3B30;
+    draw.localMatrix = base + 0x10;
+    draw.packet = D_006A3BCC;
+    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
 }
 
-void func_0028DEB8(char *base, ScriptCtx *ctx)
+void func_0028DEB8(char *base, T6_PrEnt *ctx)
 {
     Wkf0f4f8fCf10f14 *w = SLOT_WORK(Wkf0f4f8fCf10f14, base, ctx, 2);
 
     w->f0 = w->f4 = w->f8 = w->fC = w->f10 = w->f14 = 0.0f;
 }
 
-void func_0028DEE8(u8 *base, u8 *param, ScriptCtx *ctx)
+void func_0028DEE8(u8 *base, u8 *param, T6_PrEnt *ctx)
 {
-    MdDrawParam28D draw;
-    float *work = (float *)(base + (ctx->info->slot[2] + 0xA0));
+    OpMdDrawReq draw;
+    float *work = SLOT_WORK(float, base, ctx, 2);
     u8 *mdl;
 
     if (D_006A3BC4 == 0) {
@@ -283,8 +253,8 @@ void func_0028DEE8(u8 *base, u8 *param, ScriptCtx *ctx)
     if (*(u32 *)(param + 4) == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
-    if (draw.col[3] == 0) {
+    PPP_MUL_COL(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    if (draw.color.channel[3] == 0) {
         return;
     }
     mdl = *(u8 **)(*(u8 **)((u8 *)D_006A3924 + 0x20) + (*(u32 *)(param + 4) << 5) + 0x1C);
@@ -305,22 +275,22 @@ void func_0028DEE8(u8 *base, u8 *param, ScriptCtx *ctx)
     if (!(*(u32 *)mdl & 2)) {
         draw.flags |= 0x10;
     }
-    draw.x08 = *(u16 *)(mdl + 0x16);
+    draw.drawId = *(u16 *)(mdl + 0x16);
     draw.x0A = 0;
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
-    draw.x38 = *(u32 *)(base + 0x90);
+    draw.points = *(T6_LtPt **)(base + 0x90);
     draw.x3C = *(u32 *)(base + 0x94);
-    draw.x10.w.a = (s32)(work[0] * 65536.0f);
-    draw.x10.w.b = (s32)(work[3] * 65536.0f);
+    draw.uv.offset.u = (s32)(work[0] * 65536.0f);
+    draw.uv.offset.v = (s32)(work[3] * 65536.0f);
     draw.x04 = D_00303550;
-    draw.x0C = 0;
+    draw.x0C.word = 0;
     draw.x40 = 0;
-    draw.x20 = draw.x44 = base + 0x50;
-    draw.x24 = D_006A3B70;
-    draw.x28 = D_006A3B30;
-    draw.x2C = base + 0x10;
-    draw.x34 = D_006A3BCC;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
+    draw.matrix = draw.x44 = base + 0x50;
+    draw.lightColors = D_006A3B70;
+    draw.lightPositions = D_006A3B30;
+    draw.localMatrix = base + 0x10;
+    draw.packet = D_006A3BCC;
+    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
 }
 
 #define VU0_MUL_MAT4(m_ptr, src_m, dst_m) do { \
@@ -354,10 +324,10 @@ void func_0028DEE8(u8 *base, u8 *param, ScriptCtx *ctx)
         VU0_SQC2(27, 0x30, (dst_m)); \
     } while (0)
 
-void func_0028E148(u8 *base, u8 *param, ScriptCtx *ctx)
+void func_0028E148(u8 *base, u8 *param, T6_PrEnt *ctx)
 {
     Vec4 mat[4];
-    register s32 slot0 __asm__("$2") = ctx->info->slot[0];
+    register s32 slot0 __asm__("$2") = ctx->slot[0]; /* DEBT(REG): form the work address from v0 before the VU0 transform */
     u8 *p20 = param + 0x20;
     u8 *mng = (u8 *)ppvMng;
     register u8 *b10 __asm__("$5") = base + 0x10;
@@ -424,11 +394,11 @@ void func_0028E148(u8 *base, u8 *param, ScriptCtx *ctx)
     VU0_MUL_MAT4(D_006A3A70, mat, dst);
 }
 
-void func_0028E4A0(u8 *base, u8 *param, ScriptCtx *ctx)
+void func_0028E4A0(u8 *base, u8 *param, T6_PrEnt *ctx)
 {
     Vec4 mat[4];
     Vec4 v;
-    register s32 slot0 __asm__("$2") = ctx->info->slot[0];
+    register s32 slot0 __asm__("$2") = ctx->slot[0]; /* DEBT(REG): form the work address from v0 before the VU0 transform */
     u8 *mng60 = (u8 *)ppvMng + 0x60;
     u8 *b10 = base + 0x10;
     u8 *dst = base + (slot0 + 0xA0);
@@ -575,31 +545,31 @@ typedef struct {
     float av;
 } WkUv6_28D;
 
-void func_0028E6B0(u8 *base, u8 *param, ScriptCtx *ctx)
+void func_0028E6B0(u8 *base, u8 *param, T6_PrEnt *ctx)
 {
-    MdDrawParam28D draw;
+    OpMdDrawReq draw;
     float mat[16];
     register u8 *mdl __asm__("$17");
 
     if (*(u32 *)(param + 4) == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
-    if (draw.col[3] == 0) {
+    PPP_MUL_COL(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    if (draw.color.channel[3] == 0) {
         return;
     }
     mdl = *(u8 **)(*(u8 **)((u8 *)D_006A3924 + 0x20) + (*(u32 *)(param + 4) << 5) + 0x1C);
     draw.flags = 0;
     if (*(u8 *)(param + 8) & 4) {
         draw.flags = 0xC;
-        *(u8 *)&draw.x08 = 0x44;
+        *(u8 *)&draw.drawId = 0x44;
     } else if (*(u8 *)(param + 8) & 2) {
         draw.flags = 4;
         if (!(*(u32 *)mdl & 1)) {
             draw.flags = 0xC;
-            *(u8 *)&draw.x08 = 0x44;
+            *(u8 *)&draw.drawId = 0x44;
         } else {
-            draw.x08 = *(u16 *)(mdl + 0x16);
+            draw.drawId = *(u16 *)(mdl + 0x16);
         }
     } else {
         if (*(u8 *)(param + 8) & 1) {
@@ -608,7 +578,7 @@ void func_0028E6B0(u8 *base, u8 *param, ScriptCtx *ctx)
         if (!(*(u32 *)mdl & 1)) {
             draw.flags |= 8;
         }
-        draw.x08 = *(u16 *)(mdl + 0x16);
+        draw.drawId = *(u16 *)(mdl + 0x16);
     }
     if (!(*(u32 *)mdl & 2)) {
         draw.flags |= 0x10;
@@ -625,33 +595,33 @@ void func_0028E6B0(u8 *base, u8 *param, ScriptCtx *ctx)
         func_002DCE38(mat, D_006A39B0, base + 0x10);
     }
     if (*(u8 *)(param + 0xC)) {
-        draw.x44 = base + (ctx->info->slot[2] + 0xA0);
+        draw.x44 = SLOT_WORK(u8, base, ctx, 2);
     } else {
         draw.x44 = 0;
     }
     draw.x0A = 0;
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
-    draw.x38 = *(u32 *)(base + 0x90);
+    draw.points = *(T6_LtPt **)(base + 0x90);
     draw.x3C = *(u32 *)(base + 0x94);
     draw.x04 = D_00303550;
-    draw.x20 = base + 0x50;
-    draw.x24 = D_006A3B70;
-    draw.x28 = D_006A3B30;
-    draw.x2C = base + 0x10;
-    draw.x34 = D_006A3BCC;
-    draw.x0C = 0;
-    draw.x10.d = 0;
+    draw.matrix = base + 0x50;
+    draw.lightColors = D_006A3B70;
+    draw.lightPositions = D_006A3B30;
+    draw.localMatrix = base + 0x10;
+    draw.packet = D_006A3BCC;
+    draw.x0C.word = 0;
+    draw.uv.packed = 0;
     draw.x40 = 0;
     if (*(u8 *)(param + 8) & 4) {
         func_002CBCC0(mdl, &draw, 0, 0xFFFFFFFFU);
     } else {
-        D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
+        D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
     }
 }
 
-void func_0028E938(u8 *base, u8 *param, ScriptCtx *ctx)
+void func_0028E938(u8 *base, u8 *param, T6_PrEnt *ctx)
 {
-    MdDrawParam28D draw;
+    OpMdDrawReq draw;
     float mat[16];
     u8 *mdl;
     u8 flg;
@@ -659,8 +629,8 @@ void func_0028E938(u8 *base, u8 *param, ScriptCtx *ctx)
     if (*(u32 *)(param + 4) == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
-    if (draw.col[3] == 0) {
+    PPP_MUL_COL(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    if (draw.color.channel[3] == 0) {
         return;
     }
     mdl = *(u8 **)(*(u8 **)((u8 *)D_006A3924 + 0x20) + (*(u32 *)(param + 4) << 5) + 0x1C);
@@ -694,39 +664,39 @@ void func_0028E938(u8 *base, u8 *param, ScriptCtx *ctx)
         func_002DCE38(mat, D_006A39B0, base + 0x10);
     }
     if (*(u8 *)(param + 0xE)) {
-        draw.x44 = base + (ctx->info->slot[2] + 0xA0);
+        draw.x44 = SLOT_WORK(u8, base, ctx, 2);
     } else {
         draw.x44 = 0;
     }
     draw.x0A = 0;
-    draw.x08 = *(u16 *)(param + 8);
+    draw.drawId = *(u16 *)(param + 8);
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
-    draw.x38 = *(u32 *)(base + 0x90);
+    draw.points = *(T6_LtPt **)(base + 0x90);
     draw.x3C = *(u32 *)(base + 0x94);
     draw.x04 = D_00303550;
-    draw.x20 = base + 0x50;
-    draw.x24 = D_006A3B70;
-    draw.x28 = D_006A3B30;
-    draw.x2C = base + 0x10;
-    draw.x34 = D_006A3BCC;
-    draw.x0C = 0;
-    draw.x10.d = 0;
+    draw.matrix = base + 0x50;
+    draw.lightColors = D_006A3B70;
+    draw.lightPositions = D_006A3B30;
+    draw.localMatrix = base + 0x10;
+    draw.packet = D_006A3BCC;
+    draw.x0C.word = 0;
+    draw.uv.packed = 0;
     draw.x40 = 0;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
+    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
 }
 
-void func_0028EB80(char *base, ScriptCtx *ctx)
+void func_0028EB80(char *base, T6_PrEnt *ctx)
 {
     Wkf0f4f8fCf10f14 *w = SLOT_WORK(Wkf0f4f8fCf10f14, base, ctx, 2);
 
     w->f0 = w->f4 = w->f8 = w->fC = w->f10 = w->f14 = 0.0f;
 }
 
-void func_0028EBB0(u8 *base, u8 *param, ScriptCtx *ctx)
+void func_0028EBB0(u8 *base, u8 *param, T6_PrEnt *ctx)
 {
-    MdDrawParam28D draw;
+    OpMdDrawReq draw;
     float mat[16];
-    s32 *slot = ctx->info->slot;
+    s32 *slot = ctx->slot;
     WkUv6_28D *w = (WkUv6_28D *)(base + (slot[2] + 0xA0));
     u8 *mdl;
     u8 flg;
@@ -748,8 +718,8 @@ void func_0028EBB0(u8 *base, u8 *param, ScriptCtx *ctx)
     if (*(u32 *)(param + 4) == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.col, base + (slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
-    if (draw.col[3] == 0) {
+    PPP_MUL_COL(draw.color.channel, base + (slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
+    if (draw.color.channel[3] == 0) {
         return;
     }
     mdl = *(u8 **)(*(u8 **)((u8 *)D_006A3924 + 0x20) + (*(u32 *)(param + 4) << 5) + 0x1C);
@@ -783,26 +753,26 @@ void func_0028EBB0(u8 *base, u8 *param, ScriptCtx *ctx)
         func_002DCE38(mat, D_006A39B0, base + 0x10);
     }
     if (*(u8 *)(param + 0x24)) {
-        draw.x44 = base + (ctx->info->slot[3] + 0xA0);
+        draw.x44 = SLOT_WORK(u8, base, ctx, 3);
     } else {
         draw.x44 = 0;
     }
-    draw.x08 = *(u16 *)(mdl + 0x16);
+    draw.drawId = *(u16 *)(mdl + 0x16);
     draw.x0A = 0;
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
-    draw.x38 = *(u32 *)(base + 0x90);
+    draw.points = *(T6_LtPt **)(base + 0x90);
     draw.x3C = *(u32 *)(base + 0x94);
     draw.x04 = D_00303550;
-    draw.x20 = base + 0x50;
-    draw.x24 = D_006A3B70;
-    draw.x28 = D_006A3B30;
-    draw.x2C = base + 0x10;
-    draw.x34 = D_006A3BCC;
-    draw.x0C = 0;
-    draw.x10.w.a = (s32)(w->u * 65536.0f);
-    draw.x10.w.b = (s32)(w->v * 65536.0f);
+    draw.matrix = base + 0x50;
+    draw.lightColors = D_006A3B70;
+    draw.lightPositions = D_006A3B30;
+    draw.localMatrix = base + 0x10;
+    draw.packet = D_006A3BCC;
+    draw.x0C.word = 0;
+    draw.uv.offset.u = (s32)(w->u * 65536.0f);
+    draw.uv.offset.v = (s32)(w->v * 65536.0f);
     draw.x40 = 0;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
+    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
 }
 
 /* defined in ke_2803C0.c (u32 colours, u8 flags); these callers pass plain ints. DEBT(TYPE) */
@@ -810,7 +780,7 @@ void func_00282B88(s32 c0, s32 c1, u8 *dst, float f);
 void func_00282E68(void *base, s32 mdl_idx, void *col_src, s32 arg3, s32 u_off, s32 v_off, u8 flags, void *arg7, u16 *arg8, s32 arg9);
 void func_002B2A28(u8 *p, s32 n, s32 a, s32 b); /* DEBT(TYPE): s6.h leaves it unprototyped */
 
-void func_0028EEC8(u8 *base, u8 *ev, ScriptCtx *ctx)
+void func_0028EEC8(u8 *base, u8 *ev, T6_PrEnt *ctx)
 {
     Wkf0f4f8 *w = SLOT_WORK(Wkf0f4f8, base, ctx, 2);
     s32 id;
@@ -856,7 +826,7 @@ void func_0028EEC8(u8 *base, u8 *ev, ScriptCtx *ctx)
     }
 }
 
-void func_0028F0D8(char *base, ScriptCtx *ctx) {
+void func_0028F0D8(char *base, T6_PrEnt *ctx) {
     Wkw0w4w8 *w = SLOT_WORK(Wkw0w4w8, base, ctx, 2);
 
     w->w0 = 0;
@@ -864,7 +834,7 @@ void func_0028F0D8(char *base, ScriptCtx *ctx) {
     w->w8 = 0;
 }
 
-void func_0028F0F8(u8 *base, u8 *ev, ScriptCtx *ctx)
+void func_0028F0F8(u8 *base, u8 *ev, T6_PrEnt *ctx)
 {
     Wkf0f4f8f10f14f18f1Cf20f24 *w = SLOT_WORK(Wkf0f4f8f10f14f18f1Cf20f24, base, ctx, 2);
     s32 id;
@@ -931,51 +901,25 @@ void func_0028F0F8(u8 *base, u8 *ev, ScriptCtx *ctx)
     }
 }
 
-void func_0028F3A8(char *base, ScriptCtx *ctx)
+void func_0028F3A8(char *base, T6_PrEnt *ctx)
 {
     Wkf0f4f8f10f14f18f1Cf20f24 *w = SLOT_WORK(Wkf0f4f8f10f14f18f1Cf20f24, base, ctx, 2);
 
     w->f0 = w->f4 = w->f8 = w->f10 = w->f14 = w->f18 = w->f1C = w->f20 = w->f24 = 0.0f;
 }
 
-void func_0028F3E8(char *base, ScriptCtx *ctx) {
+void func_0028F3E8(char *base, T6_PrEnt *ctx) {
     Wkh0h2 *w = SLOT_WORK(Wkh0h2, base, ctx, 0);
 
     w->h2 = 0;
     w->h0 = 0;
 }
 
-typedef struct {
-    u16 f00;
-    u16 flags;
-    u32 col;
-    u64 f08;
-    void *matA;
-    void *pkt;
-    u8 f18;
-    u8 pad19[3];
-    void *matB;
-    u32 pad20[4];
-} Draw28F408;
 
 typedef struct {
     u16 time;
     u16 frame;
 } Wk28F408;
-
-typedef struct {
-    s16 ofs;
-    s16 dur;
-    s8 flags;
-    u8 pad5[3];
-} ShpKey28F408;
-
-typedef struct {
-    u8 pad0[6];
-    s16 frames;
-    u8 pad8[8];
-    ShpKey28F408 keys[1];
-} ShpHdr28F408;
 
 typedef struct P28Node {
     struct P28Node *next;
@@ -1022,7 +966,7 @@ typedef struct P28Arg2 {
 
 void func_0028F408(P28List *a0, P28Arg1 *a1, P28Arg2 *a2, s32 a3)
 {
-    Draw28F408 draw;
+    ShapeDrawWork shapeWork;
     P28Node *node;
     s32 count;
 
@@ -1031,9 +975,10 @@ void func_0028F408(P28List *a0, P28Arg1 *a1, P28Arg2 *a2, s32 a3)
     case 0:
         count = a0->count;
         {
-            u32 *colPtr = &draw.col;
+            u32 *colPtr = &shapeWork.draw.color.word;
             do {
                 u8 **slot = (u8 **)((u8 *)node + a1->ofs20 + a3 * 4);
+                /* DEBT(REG): preserve the per-node state in s1 across shape draws. */
                 register u8 *p __asm__("$17") = *slot;
                 u8 *next = p + a2->step4;
                 s32 *info;
@@ -1048,43 +993,43 @@ void func_0028F408(P28List *a0, P28Arg1 *a1, P28Arg2 *a2, s32 a3)
                 w = (Wk28F408 *)((u8 *)node + (info[0] + 0xA0));
                 colSrc = (u8 *)node + (info[1] + 0xA0);
                 if (*(u32 *)(p + 4) != 0xFFFF) {
-                    u8 **entry = *(u8 ***)((u8 *)D_006A3924 + 0x24) + *(u32 *)(p + 4);
-                    ShpHdr28F408 *hdr;
-                    ShpKey28F408 *key;
+                    ShapeAnimation **entry = D_006A3924->tbl + *(u32 *)(p + 4);
+                    ShapeAnimation *hdr;
+                    ShapeFrame *key;
                     s32 ofs;
 
-                    draw.flags = 0x80;
+                    shapeWork.draw.flags = 0x80;
                     if (p[0xC] != 0) {
-                        draw.flags = 0x880;
+                        shapeWork.draw.flags = 0x880;
                     }
                     if (p[0xD] != 0) {
-                        draw.flags |= 0x400;
+                        shapeWork.draw.flags |= 0x400;
                     }
                     if (p[0xE] != 0) {
-                        draw.matB = (u8 *)node + (info[3] + 0xA0);
+                        shapeWork.draw.secondMatrix = (u8 *)node + (info[3] + 0xA0);
                     } else {
-                        draw.matB = 0;
+                        shapeWork.draw.secondMatrix = 0;
                     }
-                    draw.matA = (u8 *)node + 0x50;
-                    draw.f08 = 0;
-                    draw.f18 = 0;
+                    shapeWork.draw.matrix = (u8 *)node + 0x50;
+                    __builtin_memset(shapeWork.draw.params, 0, sizeof(shapeWork.draw.params));
+                    shapeWork.draw.field18 = 0;
                     MUL_COL_28F408(colPtr, colSrc, (u8 *)ppvMng + 0x70);
-                    hdr = (ShpHdr28F408 *)*entry;
-                    key = &hdr->keys[w->frame];
-                    ofs = key->ofs;
-                    draw.pkt = D_006A3BCC;
-                    D_006A3BCC = (void *)func_002CD590((u8 *)hdr + ofs, &draw);
+                    hdr = *entry;
+                    key = &hdr->frames[w->frame];
+                    ofs = key->offset;
+                    shapeWork.draw.packet = D_006A3BCC;
+                    D_006A3BCC = func_002CD590((u8 *)hdr + ofs, &shapeWork.draw);
                     if (D_006A3BC4 == 0) {
                         w->time += *(u16 *)(p + 8);
-                        if (w->time >= key->dur) {
+                        if (w->time >= key->duration) {
                             u16 prev;
-                            w->time -= key->dur;
+                            w->time -= key->duration;
                             prev = w->frame;
                             w->frame++;
-                            if (w->frame >= hdr->frames) {
+                            if (w->frame >= hdr->packetCount) {
                                 if (key->flags & 0x80) {
                                     w->time = 0;
-                                    __asm__("" : : : "memory");
+                                    __asm__("" : : : "memory"); /* DEBT(ORDER): reset elapsed time before wrapping the frame index. */
                                     w->frame = 0;
                                 } else {
                                     w->frame = prev;
@@ -1102,7 +1047,7 @@ void func_0028F408(P28List *a0, P28Arg1 *a1, P28Arg2 *a2, s32 a3)
     }
 }
 
-void func_0028F650(ScriptWork *base, void *ev, ScriptCtx *ctx)
+void func_0028F650(ScriptWork *base, void *ev, T6_PrEnt *ctx)
 {
     WkRing *w;
     Vec4 *p;
@@ -1111,7 +1056,7 @@ void func_0028F650(ScriptWork *base, void *ev, ScriptCtx *ctx)
 
     if (D_006A3BC4 == 0) {
         w = SLOT_WORK(WkRing, base, ctx, 0);
-        if (base->owner == 0) {
+        if (base->frameTime == 0) {
             p = w->v;
             func_002DD0B0(&v, &base->position);
             v.w = 1.0f;
@@ -1134,67 +1079,11 @@ static inline void KeScaleRowXyz(Vec4 *dst, Vec4 *src, float f)
     VU0_KE_SCALE_XYZ(dst, src, f);
 }
 
-/* Event record of the trail drawers (func_0028F730 and its siblings). DEBT(NAME): field names are guesses. */
-typedef struct Ev28F730 {
-    u8 pad0[4];
-    u32 id;         /* 0x04 */
-    u16 rate;       /* 0x08 */
-    u8 padA[6];
-    s16 col[4];     /* 0x10 */
-    float f18;
-    float f1C;
-    u16 n;          /* 0x20 */
-    u8 b22;
-    u8 b23;
-    u8 b24;
-} Ev28F730;
-
-/* Work area at slot[0]: WkRing plus the animation clock of the shape drawn along the ring. */
-typedef struct WkTrail {
-    u8 count;
-    u8 cur;
-    u16 time;
-    u16 frame;
-    u8 pad6[0xA];
-    Vec4 v[1];
-} WkTrail;
-
-/* Animation table of a shape set: per frame the offset of the shape, its duration and a loop flag (0x80). */
-typedef struct TrailAnmEnt {
-    s16 ofs;
-    s16 dur;
-    s8 flag;
-    u8 pad5[3];
-} TrailAnmEnt;
-
-typedef struct TrailAnm {
-    u8 pad0[6];
-    s16 frames;
-    u8 pad8[8];
-    TrailAnmEnt ent[1];
-} TrailAnm;
-
-/* draw parameter block of func_002CD590 (see Draw25CD18 in abm_25AEB0.c) */
-typedef struct TrailDraw {
-    u16 x00;
-    u16 x02;
-    u8 col[4];
-    u32 x08;
-    u16 x0C;
-    u16 x0E;
-    void *x10;
-    u8 *x14;
-    u8 x18;
-    u8 pad19[3];
-    void *x1C;
-    u8 pad20[0x10];
-} TrailDraw;
-
 void func_002DCFB8(void *dst, void *a, float s);
 
 /* Draws the shape n times along the ring of recorded positions, stepping a fixed distance back along the path for
  * each copy while the colour and the scale fade linearly, then advances the shape animation. */
-void func_0028F730(ScriptWork *base, Ev28F730 *ev, ScriptCtx *ctx)
+void func_0028F730(ScriptWork *base, ParticleTrailKey *ev, T6_PrEnt *ctx)
 {
     /* DEBT(FAKE): the work data is one struct, so that each member address is a single frame-pointer sum; as separate
      * locals &draw.col is formed from &draw and the hoisted address computations come out in another order. */
@@ -1207,21 +1096,22 @@ void func_0028F730(ScriptWork *base, Ev28F730 *ev, ScriptCtx *ctx)
         Vec4 next;
         Vec4 col;
         Vec4 dcol;
-        TrailDraw draw;
+        ShapeDrawParams draw;
+        u8 padDraw[16];
     } wk;
     T6_ColMgr *mng = ppvMng;
     s16 *c;
-    WkTrail *w;
+    ParticleTrail *w;
     u8 *shape;
-    TrailAnm *anm;
-    TrailAnmEnt *ent;
+    ShapeAnimation *anm;
+    ShapeFrame *ent;
     Vec4 *pts;
     int n;
     int idx0;
     int idx;
     int last;
     u16 old;
-    TrailAnm **ref;
+    ShapeAnimation **ref;
     float t;
     float dt;
     float step;
@@ -1238,48 +1128,48 @@ void func_0028F730(ScriptWork *base, Ev28F730 *ev, ScriptCtx *ctx)
     wk.col.y = (c[1] * mng->scale[1]) >> 19;
     wk.col.z = (c[2] * mng->scale[2]) >> 19;
     wk.col.w = (c[3] * mng->scale[3]) >> 19;
-    wk.cur.x = (ev->col[0] * mng->scale[0]) >> 19;
-    wk.cur.y = (ev->col[1] * mng->scale[1]) >> 19;
-    wk.cur.z = (ev->col[2] * mng->scale[2]) >> 19;
-    wk.cur.w = (ev->col[3] * mng->scale[3]) >> 19;
-    n = ev->n - 1;
+    wk.cur.x = (ev->color[0] * mng->scale[0]) >> 19;
+    wk.cur.y = (ev->color[1] * mng->scale[1]) >> 19;
+    wk.cur.z = (ev->color[2] * mng->scale[2]) >> 19;
+    wk.cur.w = (ev->color[3] * mng->scale[3]) >> 19;
+    n = ev->copies - 1;
     seg = n;
     func_002DD038(&wk.prev, &wk.col, &wk.cur);
     func_002DCFB8(&wk.dcol, &wk.prev, seg);
-    w = SLOT_WORK(WkTrail, base, ctx, 0);
-    wk.draw.x02 = 0x80;
-    ref = (TrailAnm **)&D_006A3924->tbl[ev->id];
-    wk.draw.x08 = 0;
-    wk.draw.x18 = 0;
-    wk.draw.x10 = wk.m1;
-    if (ev->b22 != 0) {
-        wk.draw.x02 = 0x880;
+    w = SLOT_WORK(ParticleTrail, base, ctx, 0);
+    wk.draw.flags = 0x80;
+    ref = &D_006A3924->tbl[ev->id];
+    __builtin_memset(wk.draw.params, 0, sizeof(u32));
+    wk.draw.field18 = 0;
+    wk.draw.matrix = wk.m1;
+    if (ev->flag800 != 0) {
+        wk.draw.flags = 0x880;
     }
-    if (ev->b23 != 0) {
-        wk.draw.x02 |= 0x400;
+    if (ev->flag400 != 0) {
+        wk.draw.flags |= 0x400;
     }
-    if (ev->b24 != 0) {
-        wk.draw.x1C = SLOT_WORK(void, base, ctx, 3);
+    if (ev->secondMatrix != 0) {
+        wk.draw.secondMatrix = SLOT_WORK(void, base, ctx, 3);
     } else {
-        wk.draw.x1C = 0;
+        wk.draw.secondMatrix = 0;
     }
     anm = *ref;
-    ent = &anm->ent[w->frame];
-    wk.draw.x0C = 0;
-    wk.draw.x0E = 0;
-    shape = (u8 *)anm + ent->ofs;
+    ent = &anm->frames[w->frame];
+    wk.draw.params[2] = 0;
+    wk.draw.params[3] = 0;
+    shape = (u8 *)anm + ent->offset;
     func_002DD0C0(wk.m0, base->m10);
     t = 1.0f;
     func_002DD128(wk.m1);
-    step = ev->f1C;
-    dt = (t - ev->f18) / seg;
+    step = ev->spacing;
+    dt = (t - ev->endScale) / seg;
     dstep = step * dt;
     if (step == 0.0f) {
         n = -1;
     }
     idx = w->cur;
     idx0 = idx;
-    pts = w->v;
+    pts = w->points;
     last = w->count - 1;
     func_002DD0B0(&wk.cur, &pts[idx]);
     idx++;
@@ -1293,13 +1183,13 @@ void func_0028F730(ScriptWork *base, Ev28F730 *ev, ScriptCtx *ctx)
     acc = KeVu0VecLen(&wk.diff);
     seg = acc;
     for (;;) {
-        VU0_KE_FTOI0_SB4(&wk.draw.col[0], &wk.col);
-        KeScaleRowXyz(&wk.m1[0], &wk.m0[0], t * mng->m60[0]);
-        KeScaleRowXyz(&wk.m1[1], &wk.m0[1], t * mng->m60[1]);
+        VU0_KE_FTOI0_SB4(&wk.draw.color.channel[0], &wk.col);
+        KeScaleRowXyz(&wk.m1[0], &wk.m0[0], t * mng->pose.scale[0]);
+        KeScaleRowXyz(&wk.m1[1], &wk.m0[1], t * mng->pose.scale[1]);
         VU0_KE_APPLY_MATRIX(&wk.m1[3], D_006A39B0, &wk.cur);
         VU0_MUL_MATRIX(wk.m1, D_006A3A70, wk.m1);
-        wk.draw.x14 = D_006A3BCC;
-        D_006A3BCC = (void *)func_002CD590(shape, &wk.draw);
+        wk.draw.packet = D_006A3BCC;
+        D_006A3BCC = func_002CD590(shape, &wk.draw);
         if (n == 0) {
             goto done; /* DEBT(FAKE): a break here makes the compiler rotate the loop */
         }
@@ -1335,12 +1225,12 @@ void func_0028F730(ScriptWork *base, Ev28F730 *ev, ScriptCtx *ctx)
 done:
     if (D_006A3BC4 == 0) {
         w->time += ev->rate;
-        if (w->time >= ent->dur) {
-            w->time -= ent->dur;
+        if (w->time >= ent->duration) {
+            w->time -= ent->duration;
             old = w->frame;
             w->frame = old + 1;
-            if (w->frame >= anm->frames) {
-                if (ent->flag & 0x80) {
+            if (w->frame >= anm->packetCount) {
+                if (ent->flags & 0x80) {
                     w->frame = 0;
                     w->time = 0;
                 } else {
@@ -1353,7 +1243,7 @@ done:
 }
 
 
-void func_0028FDB0(char *base, ScriptCtx *ctx) {
+void func_0028FDB0(char *base, T6_PrEnt *ctx) {
     Wkb0b1h2h4 *w = SLOT_WORK(Wkb0b1h2h4, base, ctx, 0);
 
     w->b0 = 0x1F;

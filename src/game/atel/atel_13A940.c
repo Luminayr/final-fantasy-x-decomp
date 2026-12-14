@@ -56,15 +56,17 @@ int func_0013AB28(void) {
     return D_0058E992;
 }
 
-s32 func_0013AB38(s32 a, s32 b) {
+s32 func_0013AB38(Actor *a, s32 b) {
     s32 v0;
     if (b != 0xA) {
         D_0058E994 = 0;
     }
+    /* DEBT(ORDER): preserve the second test of the error code after resetting the counter. */
     __asm__ volatile("" : "+r"(b));
     if (b == 0xA) {
         v0 = (D_0058E994 + 1) & 0xFF;
         D_0058E994 = v0;
+        /* DEBT(ORDER): share the return path after storing the incremented counter. */
         __asm__ volatile("" : "+r"(v0));
     } else {
         v0 = D_0058E994;
@@ -72,25 +74,25 @@ s32 func_0013AB38(s32 a, s32 b) {
     return v0;
 }
 
-Effect *AtelGetMesWinWork(int id)
+AtelMessageWindow *AtelGetMesWinWork(int id)
 {
     id = id < 0 ? 0 : (id < 8 ? id : 7);
     return &D_0058E630[func_00138C68()][id];
 }
 
-int AtelGetCtrlworkActorTotal(char *p) {
-    return *(u16 *)(p + 0xC);
+int AtelGetCtrlworkActorTotal(EvGameState *p) {
+    return p->actorCount;
 }
 
 void func_0013ABD0(int v) {
 }
 
 int AtelGetCurrentActorTotal(void) {
-    Sys3D8 *s = D_0058E3D8;
+    EvGameState *s = D_0058E3D8;
     int r = 0;
 
-    if (s->flags & 1) {
-        r = s->hC;
+    if (s->flags.w & 1) {
+        r = s->actorCount;
     }
     return r;
 }
@@ -105,56 +107,56 @@ extern s16 D_0058E99A;
 Actor *AtelGetBasicWork(int id) {
     u8 *base;
     u8 *res;
-    int n14, n16, n18, n0;
+    int lines, backgrounds, eventLines, fullActors;
 
     if (D_0058E99C != 0 && D_0058E3D8->h1A == D_0058E998 && id == D_0058E99A) {
-        return (Actor *)D_0058E99C;
+        return D_0058E99C;
     }
     D_0058E998 = D_0058E3D8->h1A;
-    base = *(u8 **)((u8 *)D_0058E3D8 + 0x1C);
+    base = D_0058E3D8->actorWork;
     D_0058E99A = id;
     if (id < 0) {
         id = 0;
         func_0013AB38(0, 9);
     }
-    if (id >= *(u16 *)((u8 *)D_0058E3D8 + 0x10)) {
+    if (id >= D_0058E3D8->namespaceCount) {
         id = 0;
         func_0013AB38(0, 10);
     }
-    n14 = D_0058E3D8->h14;
-    n18 = D_0058E3D8->h18;
-    n16 = D_0058E3D8->h16;
-    n0 = D_0058E3D8->hC - (n14 + n18 + n16);
-    if (id < n0) {
-        res = base + id * 0xB58;
+    lines = D_0058E3D8->lineCount;
+    eventLines = D_0058E3D8->eventLineCount;
+    backgrounds = D_0058E3D8->backgroundCount;
+    fullActors = D_0058E3D8->actorCount - (lines + eventLines + backgrounds);
+    if (id < fullActors) {
+        res = base + id * ATEL_ACTOR_BYTES;
     } else {
-        id -= n0;
-        res = base + n0 * 0xB58;
-        if (id < n16) {
-            res += id * 0x558;
+        id -= fullActors;
+        res = base + fullActors * ATEL_ACTOR_BYTES;
+        if (id < backgrounds) {
+            res += id * ATEL_BACKGROUND_BYTES;
         } else {
-            id -= n16;
-            res += n16 * 0x558;
-            if (id < n14) {
-                res += id * 0x5B8;
+            id -= backgrounds;
+            res += backgrounds * ATEL_BACKGROUND_BYTES;
+            if (id < lines) {
+                res += id * ATEL_LINE_BYTES;
             } else {
-                id -= n14;
-                res += n14 * 0x5B8;
-                if (id < n18) {
-                    res += id * 0x2E8;
+                id -= lines;
+                res += lines * ATEL_LINE_BYTES;
+                if (id < eventLines) {
+                    res += id * ATEL_EVENT_LINE_BYTES;
                 } else {
-                    id -= n18;
-                    res += n18 * 0x2E8;
-                    res += id * 0x30;
+                    id -= eventLines;
+                    res += eventLines * ATEL_EVENT_LINE_BYTES;
+                    res += id * ATEL_NAMESPACE_BYTES;
                 }
             }
         }
     }
-    D_0058E99C = (int)res;
+    D_0058E99C = (Actor *)res;
     return (Actor *)res;
 }
 
-int AtelGetRealVarAdrs(Actor *a, int var) {
+void *AtelGetRealVarAdrs(Actor *a, int var) {
     char *res = 0;
     u32 uvar = var;
     u32 kind = (uvar >> 25) & 7;
@@ -163,14 +165,14 @@ int AtelGetRealVarAdrs(Actor *a, int var) {
     switch (kind) {
     case 0:
         uvar &= 0xF0FFFFFF;
-        res = (char *)D_0058E3D8->w2C + uvar;
+        res = D_0058E3D8->vars0 + uvar;
         break;
     case 1:
         uvar &= 0xF0FFFFFF;
-        res = (char *)D_0058E3D8->w30 + uvar;
+        res = D_0058E3D8->vars1 + uvar;
         break;
     case 6:
-        res = (char *)a->blob + a->blob->o20;
+        res = (char *)a->blob + a->blob->sharedVarsOffset;
         uvar &= 0xF0FFFFFF;
         res += uvar;
         break;
@@ -180,12 +182,12 @@ int AtelGetRealVarAdrs(Actor *a, int var) {
         res += uvar;
         break;
     case 3:
-        if (D_0058E3D8->f54 == 0) {
-            res = (char *)a->blob + a->hdr->o2C;
+        if (D_0058E3D8->resolveVar3 == 0) {
+            res = (char *)a->blob + a->hdr->localsOffset;
             uvar &= 0xF0FFFFFF;
             res += uvar;
         } else {
-            res = (char *)D_0058E3D8->f54(a, uvar & 0xF0FFFFFF);
+            res = D_0058E3D8->resolveVar3(a, uvar & 0xF0FFFFFF);
         }
         break;
     case 4:
@@ -204,21 +206,21 @@ int AtelGetRealVarAdrs(Actor *a, int var) {
     if (D_0058E3D8->h1A == 0) {
         char *base = (char *)func_00124828();
         char *blob = (char *)a->blob;
-        if (!(res < blob + *(int *)(blob + 0x10) && res >= blob)) {
+        if (!(res < blob + a->blob->byteSize && res >= blob)) {
             if (!(res >= base && res < base + 0x2000)) {
                 func_0013C9C8(a, a->slotIdx);
             }
         }
     }
-    return (int)res;
+    return res;
 }
 
 int func_0013AF90(int id) {
-    int n = D_0058E3D8->hC;
+    int n = D_0058E3D8->actorCount;
     int i;
 
     for (i = 0; i < n; i++) {
-        if (id == OBJR(AtelGetBasicWork(i))->w40) {
+        if (id == AtelGetBasicWork(i)->w40) {
             return i;
         }
     }
@@ -244,7 +246,7 @@ int func_0013B008(int v) {
 }
 
 int func_0013B068(Actor *a) {
-    return OBJR(a)->w40;
+    return a->w40;
 }
 
 int AtelGetBindPCFromID(int id) {
@@ -252,19 +254,19 @@ int AtelGetBindPCFromID(int id) {
 }
 
 int func_0013B098(Actor *a) {
-    return OBJR(a)->wA0;
+    return a->wA0;
 }
 
 int AtelGetHideStatusFromID(int id) {
-    return OBJR(AtelGetBasicWork(id))->wA0;
+    return AtelGetBasicWork(id)->wA0;
 }
 
 int func_0013B0C0(Actor *a) {
-    return (OBJR(a)->w38 >> 8) & 1;
+    return ((u32)a->flags38.raw >> 8) & 1;
 }
 
 int AtelGetKeepBattlePartyFromID(int id) {
-    return (OBJR(AtelGetBasicWork(id))->w38 >> 8) & 1;
+    return ((u32)AtelGetBasicWork(id)->flags38.raw >> 8) & 1;
 }
 
 Chr *func_0013B0F8(int id) {
@@ -276,7 +278,7 @@ Chr *func_0013B0F8(int id) {
     }
     a = AtelGetBasicWork(i);
     if (AtelIsBind(i)) {
-        return AQ(a)->ptr9C;
+        return a->ptr9C;
     }
     return 0;
 }
@@ -290,7 +292,7 @@ Chr *func_0013B150(int id) {
     }
     a = AtelGetBasicWork(i);
     if (AtelIsBind(i)) {
-        return AQ(a)->ptr9C;
+        return a->ptr9C;
     }
     return 0;
 }
@@ -319,45 +321,44 @@ int func_0013B210(int id, int idx) {
     return 0;
 }
 
-int AtelGetActorNumber(Actor *a) {
-    return OBJR(a)->h36;
+int AtelGetActorNumber(ScrBlobQ *bin) {
+    return bin->actorCount;
 }
 
-int AtelGetLineNumber(Actor *a) {
-    return OBJR(a)->h14;
+int AtelGetLineNumber(ScrBlobQ *bin) {
+    return bin->lineCount;
 }
 
-int AtelGetELineNumber(Actor *a) {
-    return OBJR(a)->h1C;
+int AtelGetELineNumber(ScrBlobQ *bin) {
+    return bin->eventLineCount;
 }
 
-int AtelGetBgNumber(Actor *a) {
-    return OBJR(a)->h16;
+int AtelGetBgNumber(ScrBlobQ *bin) {
+    return bin->backgroundCount;
 }
 
-int func_0013B298(Actor *a) {
-    return AtelGetBgNumber(a);
+int func_0013B298(ScrBlobQ *bin) {
+    return AtelGetBgNumber(bin);
 }
 
-int AtelGetNamespaceNumber(Actor *a) {
-    return OBJR(a)->h34;
+int AtelGetNamespaceNumber(ScrBlobQ *bin) {
+    return bin->namespaceCount;
 }
 
-char *AtelGetIndexWork(Actor *a, int i) {
-    int *t = (int *)((char *)a + i * 4);
-    return (char *)a + t[0x38 / 4];
+ActorHdr *AtelGetIndexWork(ScrBlobQ *bin, int i) {
+    return (ActorHdr *)((u8 *)bin + bin->actorOffsets[i]);
 }
 
-float func_0013B2D8(Actor *a) {
-    return OBJR(a)->f28;
+float func_0013B2D8(ScrBlobQ *bin) {
+    return bin->data28.value;
 }
 
 int func_0013B2E0(Actor *a, int slot, int v) {
-    OBJR(a)->slot[slot].h4 = v;
+    a->slot[slot].frameLimit = v;
 }
 
 int func_0013B2F8(Actor *a, int slot, int v) {
-    OBJR(a)->slotB[slot].h4 = v;
+    a->slotB[slot].frameLimit = v;
 }
 
 Chr *AtelGetCharHandle(Actor *a) {
@@ -365,11 +366,11 @@ Chr *AtelGetCharHandle(Actor *a) {
 }
 
 int func_0013B318(Actor *a, int i) {
-    return OBJR(a)->wAF4[i];
+    return a->attachments.entries[i].value;
 }
 
 void func_0013B328(Actor *a, int i, int v) {
-    OBJR(a)->wAF4[i] = v;
+    a->attachments.entries[i].value = v;
 }
 
 int func_0013B338(Actor *a, int v) {
@@ -389,23 +390,23 @@ int func_0013B398(Actor *a, int v) {
 }
 
 void func_0013B3F8(Actor *a, int i, float f) {
-    OBJR(a)->slot[i].f38 = f;
+    a->slot[i].f38 = f;
 }
 
 void func_0013B410(Actor *a, float f) {
     int i;
 
     for (i = 8; i >= 0; i--) {
-        OBJR(a)->slot[i].f38 = f;
+        a->slot[i].f38 = f;
     }
 }
 
 void func_0013B440(Actor *a, float f) {
-    OBJR(a)->slot[a->slotIdx].f10 = f;
+    a->slot[a->slotIdx].f10 = f;
 }
 
-void func_0013B458(Actor *a, int v) {
-    OBJR(a)->slot[a->slotIdx].w14 = v;
+void func_0013B458(Actor *a, ScriptSpline *data) {
+    a->slot[a->slotIdx].spline = data;
 }
 
 void func_0013B470(Actor *a, float v) {
@@ -417,39 +418,39 @@ void func_0013B488(Actor *a, float v) {
 }
 
 void func_0013B4A0(Actor *a, float f) {
-    OBJR(a)->slot[a->slotIdx].f34 = f;
+    a->slot[a->slotIdx].f34 = f;
 }
 
 void func_0013B4B8(Actor *a, float f) {
     int i;
 
     for (i = 8; i >= 0; i--) {
-        OBJR(a)->slot[i].f10 = f;
+        a->slot[i].f10 = f;
     }
 }
 
 float func_0013B4E8(Actor *a, int i, float v) {
-    return OBJR(a)->slot[i].f3C = v;
+    return a->slot[i].f3C = v;
 }
 
 float func_0013B500(Actor *a, int i, float v) {
-    return OBJR(a)->slot[i].f40 = v;
+    return a->slot[i].f40 = v;
 }
 
 float func_0013B518(Actor *a, int i, float v) {
-    return OBJR(a)->slotB[i].f10 = v;
+    return a->slotB[i].f10 = v;
 }
 
 float func_0013B530(Actor *a, int i, float v) {
-    return OBJR(a)->slotB[i].f14 = v;
+    return a->slotB[i].f14 = v;
 }
 
 float func_0013B548(Actor *a, int i, float v) {
-    return OBJR(a)->slotB[i].f18 = v;
+    return a->slotB[i].f18 = v;
 }
 
 float func_0013B560(Actor *a, int i, float v) {
-    return OBJR(a)->slotB[i].f1C = v;
+    return a->slotB[i].f1C = v;
 }
 
 void func_0013B578(Actor *a, float f) {
@@ -538,7 +539,7 @@ int AtelIsBind(int id) {
 int func_0013B8C0(int id, int idx) {
     Actor *a = AtelGetBasicWork(id);
 
-    if (a->stateAA == 1 && a->ptr9C && OBJR(a)->wAF4[idx]) {
+    if (a->stateAA == 1 && a->ptr9C && a->attachments.entries[idx].value) {
         return 1;
     }
     return 0;
@@ -547,16 +548,16 @@ int func_0013B8C0(int id, int idx) {
 void AtelSetPos(Actor *a, int flag, float x, float z) {
     ActorState *st = AtelGetPosWorkAdrs(a);
     ActorState *st2;
-    Sys3D8 *g;
+    EvGameState *g;
 
     st->x = x;
     st->y = 0.0f;
     st->z = z;
-    if (AQ(a)->stateAA == 1 && AQ(a)->ptr9C != 0) {
-        Ch_SetPos(AQ(a)->ptr9C, x, z);
-        Ch_ClothReset(AQ(a)->ptr9C);
+    if (a->stateAA == 1 && a->ptr9C != 0) {
+        Ch_SetPos(a->ptr9C, x, z);
+        Ch_ClothReset(a->ptr9C);
     }
-    if (AQ(a)->id == D_0058E3D8->hA) {
+    if (a->id == D_0058E3D8->hA) {
         st2 = AtelGetPosWorkAdrs(a);
         g = D_0058E3D8;
         g->prev[0] = g->cur[0];
@@ -567,26 +568,26 @@ void AtelSetPos(Actor *a, int flag, float x, float z) {
         g->cur[1] = st2->y;
         g->cur[2] = st2->z;
         g->cur[3] = 1.0f;
-        if (!(AQ(a)->w34.w & 0x10) || flag) {
+        if (!(a->flags34.w & 0x10) || flag) {
             g->prev[0] = g->cur[0];
             g->prev[1] = g->cur[1];
             g->prev[2] = g->cur[2];
             g->prev[3] = g->cur[3];
         }
-        if (AQ(a)->ptr9C != 0) {
-            AtelSetBattleSceneGroup(Ch_IdGetEncount(AQ(a)->ptr9C));
-            AtelSetSaveDicIndex(func_00121AB0(AQ(a)->ptr9C));
+        if (a->ptr9C != 0) {
+            AtelSetBattleSceneGroup(Ch_IdGetEncount(a->ptr9C));
+            AtelSetSaveDicIndex(func_00121AB0(a->ptr9C));
         } else {
             AtelSetBattleSceneGroup(0);
             AtelSetSaveDicIndex(0);
         }
     }
-    if (!(AQ(a)->w34.w & 0x10) || flag) {
+    if (!(a->flags34.w & 0x10) || flag) {
         st->px = st->x;
         st->py = st->y;
         st->pz = st->z;
     }
-    D_0058E3D8->flags |= 0x100000;
+    D_0058E3D8->flags.w |= 0x100000;
 }
 
 void graphicPreviousLevelGetNameHash(Chr *c, float x, float y, float z) {
@@ -603,11 +604,11 @@ void AtelSetPos3d(Actor *a, int flag, float x, float y, float z) {
     st->x = x;
     st->y = y;
     st->z = z;
-    switch (AQ(a)->stateAA) {
+    switch (a->stateAA) {
     case 1:
-        if (AQ(a)->ptr9C != 0) {
-            graphicPreviousLevelGetNameHash(AQ(a)->ptr9C, x, y, z);
-            Ch_ClothReset(AQ(a)->ptr9C);
+        if (a->ptr9C != 0) {
+            graphicPreviousLevelGetNameHash(a->ptr9C, x, y, z);
+            Ch_ClothReset(a->ptr9C);
         }
         break;
     case 2:
@@ -615,10 +616,10 @@ void AtelSetPos3d(Actor *a, int flag, float x, float y, float z) {
         v[1] = y;
         v[2] = z;
         v[3] = 1.0f;
-        MsCameraSetRect(AQ(a)->w3C, 1, v);
+        MsCameraSetRect(a->w3C, 1, v);
         break;
     }
-    if (AQ(a)->id == D_0058E3D8->hA) {
+    if (a->id == D_0058E3D8->hA) {
         D_0058E3D8->prev[0] = D_0058E3D8->cur[0];
         D_0058E3D8->prev[1] = D_0058E3D8->cur[1];
         D_0058E3D8->prev[2] = D_0058E3D8->cur[2];
@@ -627,42 +628,42 @@ void AtelSetPos3d(Actor *a, int flag, float x, float y, float z) {
         D_0058E3D8->cur[1] = st->y;
         D_0058E3D8->cur[2] = st->z;
         D_0058E3D8->cur[3] = 1.0f;
-        if (!(AQ(a)->w34.w & 0x10) || flag) {
+        if (!(a->flags34.w & 0x10) || flag) {
             D_0058E3D8->prev[0] = D_0058E3D8->cur[0];
             D_0058E3D8->prev[1] = D_0058E3D8->cur[1];
             D_0058E3D8->prev[2] = D_0058E3D8->cur[2];
             D_0058E3D8->prev[3] = D_0058E3D8->cur[3];
         }
-        if (AQ(a)->ptr9C != 0) {
-            AtelSetBattleSceneGroup(Ch_IdGetEncount(AQ(a)->ptr9C));
-            AtelSetSaveDicIndex(func_00121AB0(AQ(a)->ptr9C));
+        if (a->ptr9C != 0) {
+            AtelSetBattleSceneGroup(Ch_IdGetEncount(a->ptr9C));
+            AtelSetSaveDicIndex(func_00121AB0(a->ptr9C));
         } else {
             AtelSetBattleSceneGroup(0);
             AtelSetSaveDicIndex(0);
         }
     }
-    if (!(AQ(a)->w34.w & 0x10) || flag) {
+    if (!(a->flags34.w & 0x10) || flag) {
         st->px = st->x;
         st->py = st->y;
         st->pz = st->z;
     }
-    D_0058E3D8->flags |= 0x100000;
+    D_0058E3D8->flags.w |= 0x100000;
 }
 
-ObjSlotR *func_0013BCC8(Actor *a) {
-    return &OBJR(a)->slot[a->slotIdx];
+ActorSlot *func_0013BCC8(Actor *a) {
+    return &a->slot[a->slotIdx];
 }
 
 void func_0013BCE0(Actor *a, float x, float y, float z) {
     ActorState *st = AtelGetPosWorkAdrs(a);
-    ObjSlotR *s = &OBJR(a)->slot[a->slotIdx];
+    ActorSlot *s = &a->slot[a->slotIdx];
 
-    s->f28 = x;
-    s->f2C = y;
-    s->f30 = z;
-    s->f1C = st->x;
-    s->f20 = st->y;
-    s->f24 = st->z;
+    s->target.x = x;
+    s->target.y = y;
+    s->target.z = z;
+    s->start.x = st->x;
+    s->start.y = st->y;
+    s->start.z = st->z;
 }
 
 void func_0013BD60(Actor *a, float x, float z) {
@@ -683,7 +684,7 @@ s32 func_0013BD70(Actor *actor, s32 slotIndex)
     {
         selected = (s32) actor->slotIdx;
     }
-    source = func_0013C9C8(actor, selected)->slotInfo44;
+    source = func_0013C9C8(actor, selected)->movement;
     if (source->flags & 0x4000)
     {
         func_0013BE58(actor, selected);
@@ -694,13 +695,13 @@ s32 func_0013BD70(Actor *actor, s32 slotIndex)
     for (; (more = i < 9); i++)
     {
         bind = func_0013C9C8(actor, i);
-        if (bind->slotInfo44 == source)
+        if (bind->movement == source)
         {
-            bind->slotInfo44 = destination;
-            destination->f28 = source->f28;
+            bind->movement = destination;
+            destination->target.x = source->target.x;
             destination->flags = 0;
-            destination->f2C = source->f2C;
-            destination->f30 = source->f30;
+            destination->target.y = source->target.y;
+            destination->target.z = source->target.z;
             destination->f38 = (float) source->f38;
             destination->f44 = source->f44;
             destination->f48 = source->f48;
@@ -716,7 +717,7 @@ s32 func_0013BE58(Actor *actor, s32 slotIndex)
 {
     ActorBind *bind;
     ActorSlotB *destination;
-    BindInfo *source;
+    ActorSlotB *source;
     s32 more;
     s32 i;
     s32 selected;
@@ -728,24 +729,23 @@ s32 func_0013BE58(Actor *actor, s32 slotIndex)
     }
     i = 0;
     destination = actor->slotB;
-    source = func_0013C9C8(actor, selected)->info;
+    source = func_0013C9C8(actor, selected)->rotation;
     /* DEBT(ORDER): retain the loop condition as the returned completion status. */
     for (; (more = i < 9); i++)
     {
         bind = func_0013C9C8(actor, i);
-        if (bind->info == source)
+        if (bind->rotation == source)
         {
-            /* DEBT(CAST): embedded slot storage is exposed through the shared BindInfo view. */
-            bind->info = (BindInfo *) destination;
-            destination->f20 = source->f20;
+            bind->rotation = destination;
+            destination->target.yaw = source->target.yaw;
             destination->flags = 0;
-            destination->f24 = source->f24;
-            destination->f28 = source->f28;
-            destination->f2C = source->f2C;
-            destination->f30 = source->f30;
-            destination->f34 = source->f34;
-            destination->f0C = (float) source->scale;
-            destination->f08 = (float) source->offset;
+            destination->target.pitch = source->target.pitch;
+            destination->target.roll = source->target.roll;
+            destination->delta.yaw = source->delta.yaw;
+            destination->delta.pitch = source->delta.pitch;
+            destination->delta.roll = source->delta.roll;
+            destination->f0C = source->f0C;
+            destination->f08 = source->f08;
         }
         destination++;
     }
@@ -753,21 +753,21 @@ s32 func_0013BE58(Actor *actor, s32 slotIndex)
 }
 
 void func_0013BF20(Actor *a, int n, int mask, int flags) {
-    ObjSlotR *slot;
+    ActorSlot *slot;
     int i = 0;
 
-    OBJBIND(a, n)->s44 = slot = &OBJR(a)->slot[n];
+    func_0013C9C8(a, n)->movement = slot = &a->slot[n];
     mask |= 1 << n;
     if (flags & 0x20) {
         n = 7;
     }
     if (n >= 0) {
         do {
-            ObjBindR *b = OBJBIND(a, i);
+            ActorBind *b = func_0013C9C8(a, i);
 
             if ((mask >> i) & 1) {
-                if (!(flags & 0x100) || !(b->s44->h2 & 0xFF80)) {
-                    b->s44 = slot;
+                if (!(flags & 0x100) || !(b->movement->flags & 0xFF80)) {
+                    b->movement = slot;
                 }
             }
             i++;
@@ -776,21 +776,21 @@ void func_0013BF20(Actor *a, int n, int mask, int flags) {
 }
 
 void func_0013C000(Actor *a, int n, int mask, int flags) {
-    ObjSlotBR *slot;
+    ActorSlotB *slot;
     int i = 0;
 
-    OBJBIND(a, n)->s48 = slot = &OBJR(a)->slotB[n];
+    func_0013C9C8(a, n)->rotation = slot = &a->slotB[n];
     mask |= 1 << n;
     if (flags & 0x20) {
         n = 7;
     }
     if (n >= 0) {
         do {
-            ObjBindR *b = OBJBIND(a, i);
+            ActorBind *b = func_0013C9C8(a, i);
 
             if ((mask >> i) & 1) {
-                if (!(flags & 0x100) || !(b->s48->h2 & 0xFFE0)) {
-                    b->s48 = slot;
+                if (!(flags & 0x100) || !(b->rotation->flags & 0xFFE0)) {
+                    b->rotation = slot;
                 }
             }
             i++;
@@ -800,53 +800,52 @@ void func_0013C000(Actor *a, int n, int mask, int flags) {
 
 void func_0013C0E0(Actor *a, int p, int q, int h) {
     func_0013C9C8(a, a->slotIdx);
-    OBJR(a)->slot[a->slotIdx].h0 = h;
-    OBJR(a)->slot[a->slotIdx].h2 = q;
-    OBJR(a)->slot[a->slotIdx].h6 = 0;
+    a->slot[a->slotIdx].targetActor = h;
+    a->slot[a->slotIdx].flags = q;
+    a->slot[a->slotIdx].elapsedFrames = 0;
     func_0013BF20(a, a->slotIdx, p, q);
 }
 
 void func_0013C170(Actor *a, int p, int q, int h) {
-    OBJR(a)->slotB[a->slotIdx].h0 = h;
-    OBJR(a)->slotB[a->slotIdx].h2 = q;
-    OBJR(a)->slotB[a->slotIdx].h6 = 0;
+    a->slotB[a->slotIdx].targetActor = h;
+    a->slotB[a->slotIdx].flags = q;
+    a->slotB[a->slotIdx].elapsedFrames = 0;
     func_0013C000(a, a->slotIdx, p, q);
 }
 
 int func_0013C1C0(Actor *a, int mask) {
     ActorState *st = AtelGetPosWorkAdrs(a);
-    ObjSlotBR *b = OBJBIND(a, a->slotIdx)->s48;
+    ActorSlotB *b = func_0013C9C8(a, a->slotIdx)->rotation;
 
     if (mask & 1) {
-        b->f38 = st->f34;
+        b->saved.yaw = st->f34;
     }
     if (mask & 2) {
-        b->f3C = st->f30;
+        b->saved.pitch = st->f30;
     }
     if (mask & 4) {
-        b->f40 = st->f38;
+        b->saved.roll = st->f38;
     }
 }
 
-/* DEBT(CAST) */
-void AtelExecInitFunc(u32 *p) {
+void AtelExecInitFunc(EvGameState *p) {
     s32 temp_2;
     s32 var_16;
     u8 temp_19;
     Actor *temp_16;
 
-    temp_2 = AtelGetCtrlworkActorTotal((char *)p);
-    temp_19 = *((u8 *)p + 8);
+    temp_2 = AtelGetCtrlworkActorTotal(p);
+    temp_19 = p->b08;
     for (var_16 = 0; var_16 < temp_2; var_16++) {
         temp_16 = AtelGetBasicWork(var_16);
         do {
             func_00140B48(temp_16, temp_19, 1);
-        } while (!((*(s32 *)((u8 *)(temp_16) + (0x34))) & 0x10));
+        } while (!((temp_16->flags34.w) & 0x10));
     }
     for (var_16 = 0; var_16 < temp_2; var_16++) {
         AtelDecodeSignal(var_16, -1);
     }
-    *p |= 8;
+    p->flags.u |= 8;
 }
 
 void func_0013C308(int v) {
@@ -858,26 +857,6 @@ void func_0013C308(int v) {
 void func_0013C330(void) {
     D_0058E3D8->b1E4 = 0;
 }
-
-typedef struct CtrlWork13C710 {
-    struct {
-        unsigned b0 : 2;
-        unsigned b2 : 1;
-        unsigned b3 : 1;
-        unsigned rest : 28;
-    } flags;
-    u8 pad04[4];
-    u8 b08;
-    u8 pad09[0x48 - 0x09];
-    char *p48;
-    u8 pad4C[0x20C - 0x4C];
-    int w20C;
-    struct {
-        unsigned b0 : 4;
-        unsigned b4 : 1;
-        unsigned rest : 27;
-    } w210;
-} CtrlWork13C710;
 
 extern int func_0013AB18(void);
 extern int func_0013AAD8(void);
@@ -892,63 +871,38 @@ extern void AtelDecodeSignal(int, int);
 extern int D_0058E3DC;
 extern int D_0058E3E0;
 
-typedef struct {
-    u8 pad00[0x34];
-    union {
-        u32 w;
-        struct {
-            unsigned unusedLow : 23;
-            unsigned activeCycles : 2;
-            unsigned queuedCycles : 2;
-            unsigned flag27 : 1;
-            unsigned clearableFlag : 1;
-            unsigned unusedHigh : 3;
-        } bf;
-    } f34;
-} ActorExecFlags;
-
-typedef struct {
-    u8 pad0[8];
-    u8 state8;
-} CtrlState8;
-
-extern int _13C340_2D26C8(int, int, int) __asm__("func_002D26C8"); /* DEBT(TYPE): int return for u16 mask */
-extern s32 *_atel_func_00124828(void) __asm__("func_00124828");
-extern CtrlState8 *_atel_ctrl_st8 __asm__("D_0058E3D8");
-
-void func_0013C340(int *w_raw, int flag, int clear_flag)
+void func_0013C340(EvGameState *w, int flag, int clear_flag)
 {
-    CtrlWork13C710 *w = (CtrlWork13C710 *)w_raw; /* DEBT(CAST): CtrlWork view */
     int b8;
-    s32 *unk124;
+    SaveData *save;
     int total;
     int res;
     int i;
     u16 trig;
 
-    unk124 = _atel_func_00124828();
-    total = AtelGetCtrlworkActorTotal((char *)w);
+    save = func_00124828();
+    total = AtelGetCtrlworkActorTotal(w);
     b8 = w->b08;
 
     do {
         res = 0;
         if (flag != 0) {
             func_0013C330();
-            w->flags.b2 = 0;
+            w->flags.init.b2 = 0;
             if (D_0058E3E0 < 2) {
-                trig = _13C340_2D26C8(0, 0, func_0013AB18());
-                _13C340_2D26C8(0, 0, func_0013AAD8());
-                _13C340_2D26C8(0, 0, func_0013AAE8());
+                trig = func_002D26C8(0, 0, func_0013AB18());
+                func_002D26C8(0, 0, func_0013AAD8());
+                func_002D26C8(0, 0, func_0013AAE8());
             } else {
                 trig = 0;
             }
             func_001AEC30(0);
-            unk124[4] = (unk124[4] | 0x02000000) & ~0x04000000;
-            D_0058E3D8->flags &= ~0x10;
+            save->control10.flags = (save->control10.flags | 0x02000000) & ~0x04000000;
+            D_0058E3D8->flags.w &= ~0x10;
             if (trig & 0xA0) {
                 switch (func_00144CD0()) {
                     case 0:
-                        if (D_0058E3D8->flags & 0x22) {
+                        if (D_0058E3D8->flags.w & 0x22) {
                             int arg = 1;
                             if (trig & 0x20) {
                                 arg = 0;
@@ -958,7 +912,7 @@ void func_0013C340(int *w_raw, int flag, int clear_flag)
                         break;
                     case 1:
                         if (trig & 0x20) {
-                            w->flags.b2 = 1;
+                            w->flags.init.b2 = 1;
                         }
                         break;
                     case 2:
@@ -974,7 +928,7 @@ void func_0013C340(int *w_raw, int flag, int clear_flag)
             a = AtelGetBasicWork(i);
             if (flag != 0) {
                 r = func_00140B48(a, b8, 1);
-            } else if (a->flags34.w & 0x01800000) {
+            } else if (a->flags34.w & ATEL_ACTIVE_CYCLES) {
                 r = func_00140B48(a, b8, 0);
             } else {
                 r = 0;
@@ -982,35 +936,35 @@ void func_0013C340(int *w_raw, int flag, int clear_flag)
             res |= r;
         }
 
-        D_0058E3D8->flags &= ~0x00100000;
-        if (D_0058E3D8->b1E4 == 1 && D_0058E3D8->h1E8 != 0xFFFF && (D_0058E3D8->flags & 0x22) && flag != 0) {
+        D_0058E3D8->flags.w &= ~0x00100000;
+        if (D_0058E3D8->b1E4 == 1 && D_0058E3D8->h1E8 != 0xFFFF && (D_0058E3D8->flags.w & 0x22) && flag != 0) {
             func_001395A8(D_0058E3D8->h1E8, D_0058E3D8->b1E6);
             func_0014B720(0xFFFF, D_0058E3D8->h1E8, D_0058E3D8->b1E6);
         }
 
         for (i = 0; i < total; i++) {
-            ActorExecFlags *a = (ActorExecFlags *)AtelGetBasicWork(i); /* DEBT(CAST): Actor bitfield view */
+            Actor *a = AtelGetBasicWork(i);
             if (flag != 0) {
                 AtelDecodeSignal(i, -1);
-                a->f34.bf.activeCycles = a->f34.bf.queuedCycles;
-                a->f34.bf.queuedCycles = 0;
+                a->flags34.bits.activeCycles = a->flags34.bits.queuedCycles;
+                a->flags34.bits.queuedCycles = 0;
             } else {
-                if (a->f34.w & 0x06000000) {
-                    a->f34.bf.activeCycles = a->f34.bf.queuedCycles;
-                    a->f34.bf.queuedCycles = 0;
+                if (a->flags34.u & ATEL_QUEUED_CYCLES) {
+                    a->flags34.bits.activeCycles = a->flags34.bits.queuedCycles;
+                    a->flags34.bits.queuedCycles = 0;
                 }
-                if (a->f34.w & 0x01800000) {
+                if (a->flags34.u & ATEL_ACTIVE_CYCLES) {
                     AtelDecodeSignal(i, -1);
-                    a->f34.bf.activeCycles--;
+                    a->flags34.bits.activeCycles--;
                 }
             }
             if (clear_flag != 0) {
-                a->f34.bf.clearableFlag = 0;
+                a->flags34.bits.propagateCycle = 0;
             }
         }
 
         if (res & 0x8000) {
-            _atel_ctrl_st8->state8 = 3;
+            D_0058E3D8->b08 = 3;
             res &= ~0x8000;
         }
         res &= ~0xC000;
@@ -1026,9 +980,8 @@ extern int D_0058E3E0;
 void op_event_effect_init(void);
 void AtelClearPauseFlag(void);
 
-void func_0013C710(int *w_raw, int flag)
+void func_0013C710(EvGameState *w, int flag)
 {
-    CtrlWork13C710 *w = (CtrlWork13C710 *)w_raw;
     char buf[0x80];
     int total;
     int i;
@@ -1039,8 +992,8 @@ void func_0013C710(int *w_raw, int flag)
         MsBattleExeClear();
     }
     done = 1;
-    total = AtelGetCtrlworkActorTotal((char *)w);
-    w->flags.b2 = 0;
+    total = AtelGetCtrlworkActorTotal(w);
+    w->flags.init.b2 = 0;
     if (D_0058E3E0 < 2) {
         trig = func_002D26C8(0, 0, func_0013AB18());
     } else {
@@ -1048,11 +1001,11 @@ void func_0013C710(int *w_raw, int flag)
     }
     if (trig & 0x20) {
         if (func_00144CD0() == 1) {
-            w->flags.b2 = 1;
+            w->flags.init.b2 = 1;
         }
     }
-    if (*(int *)(w->p48 + 0xC) != 0) {
-        func_0014D7B8(w->p48 + *(int *)(w->p48 + 0xC));
+    if (w->script->initOffset != 0) {
+        func_0014D7B8((char *)w->script + w->script->initOffset);
     }
     for (i = 0; i < total; i++) {
         Actor *a;
@@ -1068,7 +1021,7 @@ void func_0013C710(int *w_raw, int flag)
             done = 0;
         }
     }
-    w->flags.b3 = done;
+    w->flags.init.b3 = done;
     if (done != 0) {
         i = 0;
         AtelPs2DebugString(D_0056A828);
@@ -1078,7 +1031,7 @@ void func_0013C710(int *w_raw, int flag)
         AtelPs2DebugString(D_0056A838);
         op_event_effect_init();
         AtelClearPauseFlag();
-        w->w210.b4 = 1;
+        w->f210.b.b4 = 1;
     } else {
         func_002F0008(buf, D_0056A848, w->w20C);
         AtelPs2DebugString(buf);
@@ -1086,16 +1039,16 @@ void func_0013C710(int *w_raw, int flag)
     }
 }
 
-void func_0013C920(int *w) {
-    if (*w & 8) {
+void func_0013C920(EvGameState *w) {
+    if (w->flags.w & 8) {
         func_0013C340(w, 1, 1);
     } else {
         func_0013C710(w, 0);
     }
 }
 
-void AtelExecCtrlEvent(int *w) {
-    if (*w & 8) {
+void AtelExecCtrlEvent(EvGameState *w) {
+    if (w->flags.w & 8) {
         func_0013C340(w, 1, 0);
         func_0013C340(w, 0, 0);
         func_0013C340(w, 0, 1);
@@ -1115,9 +1068,9 @@ ActorBind *func_0013C9C8(Actor *a, int slot) {
     if (t < 7) {
         if (t >= 5) {
             slot = slot < 2 ? slot : 1;
-            return (ActorBind *)((char *)a + (slot * 0x4C + 0x12C)); /* DEBT(CAST): bind table inside the actor */
+            return &a->work.compact.bindings[slot];
         }
     }
     slot = slot < 9 ? slot : 8;
-    return (ActorBind *)((char *)a + (slot * 0x4C + 0x12C)); /* DEBT(CAST): bind table inside the actor */
+    return &a->work.bindings[slot];
 }

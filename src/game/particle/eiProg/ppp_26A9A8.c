@@ -6,6 +6,7 @@
 #include "ffx/q6.h"
 #include "ffx/u4.h"
 #include "ffx/v6.h"
+#include "ffx/t6.h"
 
 void func_0026A9A8(int a0)
 {
@@ -89,7 +90,7 @@ search:
     }
 }
 
-int pppFree(HHead *h, HBlk *p) /* DEBT(TYPE): returns no value, but func_00267028 returns its result */
+void pppFree(HHead *h, HBlk *p)
 {
     HBlk *b = p - 1;
     HBlk *prev;
@@ -140,14 +141,14 @@ void func_0026ABC8(void) {
 void func_0026ABD0(void) {
 }
 
-void func_0026ABD8(char *base, EvW4 *ev, ScriptCtx *ctx)
+void func_0026ABD8(ScriptWork *base, EvW4 *ev, T6_PrEnt *ctx)
 {
-    void (**tbl)(char *, int) = D_006A3BC8;
-    void (*fn)(char *, int);
+    ScriptSlotCallback *tbl = D_006A3BC8;
+    ScriptSlotCallback fn;
 
     *SLOT_WORK(int, base, ctx, 0) = ev->w4;
     if (tbl != 0) {
-        fn = tbl[((ScrMemE *)base)->info->bE]; /* DEBT(CAST): base is the script memory header */
+        fn = tbl[base->cls->callbackIndex];
         if (fn != 0) {
             fn(base, ev->w4);
         }

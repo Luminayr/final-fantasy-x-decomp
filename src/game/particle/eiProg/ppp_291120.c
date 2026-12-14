@@ -1,6 +1,7 @@
 /* tu_313 0x291120-0x2931b0: medium; ~ppp (config/tu_map.tsv) */
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
 #include "common.h"
+#include "ffx/model_draw.h"
 #include "vu0.h"
 #include "ffx/r6.h"
 #include "ffx/w9.h"
@@ -9,58 +10,44 @@
 #include "ffx/t6.h"
 #include "ffx/v6.h"
 
-void func_002DCFD8(Vec4 *dst, Vec4 *src, float k); /* DEBT(NAME): DivVectorXYZ (vdiv reciprocal, xyz only) */
+void func_002DCFD8(void *dst, const void *src, float divisor);
 
-/* DEBT(NAME): local views of include/ffx/t2.h's OmdH / OmdPrimH (t2.h conflicts with this unit's headers) */
-typedef struct OfsPtOmdH { s32 flag; s32 pa, va, na; s16 pc; } OfsPtOmdH;
-typedef struct OfsPtPrimH { s8 flag; s8 ptype; s16 pc; u8 pad4[0xC]; } OfsPtPrimH;
-
-/* DEBT(NAME): OMD primitive records after an OmdPrimH; colour words, then u16 vertex indices */
-typedef struct OmdG3 { u32 col[3]; u16 v[3]; u16 pad; } OmdG3;              /* 0x14 */
-typedef struct OmdGT3 { u32 col[3]; u16 v[3]; u16 pad; u32 uv[3]; } OmdGT3; /* 0x20 */
-typedef struct OmdG4 { u32 col[4]; u16 v[4]; } OmdG4;                       /* 0x18 */
-typedef struct OmdGT4 { u32 col[4]; u16 v[4]; u32 uv[4]; } OmdGT4;          /* 0x28 */
-typedef struct OmdVtx { s16 x, y, z; } OmdVtx;
-
-/* DEBT(NAME): key and work views of pppKeOfsPt */
 typedef struct KeOfsPtKey {
-    int owner;                  /* 0x00 */
+    int frameTime;
     u8 pad4[0xC];
-    float ofs[3];               /* 0x10 */
+    float translationDelta[3];
     u8 pad1C[4];
-    float f20[3];               /* 0x20 */
-    u32 id;                     /* 0x2C */
+    float pivotOffset[3];
+    u32 model;
 } KeOfsPtKey;
 
 typedef struct KeOfsPtWork {
-    float ofs[3];               /* 0x00 */
-    float padC;
-    Vec4 center;                /* 0x10 */
-    float f20[3];               /* 0x20 */
-    float f2C;                  /* 0x2C: zeroed by the constructor; not read here */
+    Vec4 translation;
+    Vec4 center;
+    Vec4 pivotOffset;
 } KeOfsPtWork;
 
-/* DEBT(NAME): mean face centre of an OMD model; one caller */
-static inline void KeOfsPtCenter(Vec4 *out, OfsPtOmdH *h)
+/* Mean of the face centers. Each face has the same weight. */
+static inline void KeOfsPtCenter(Vec4 *out, OmdH *h)
 {
     Vec4 sum;
     Vec4 c;
-    OfsPtPrimH *g;
-    OfsPtPrimH *next;
-    OmdVtx *vb;
+    OmdPrimH *g;
+    OmdPrimH *next;
+    T6_LtPt *vb;
     int left;
     int i;
 
     c.w = 0.0f;
     sum.x = sum.y = sum.z = sum.w = 0.0f;
-    g = (OfsPtPrimH *)((u8 *)h + h->pa);
-    vb = (OmdVtx *)((u8 *)h + h->va);
+    g = omdPrimitives(h);
+    vb = omdVertices(h);
     left = h->pc;
     if (left > 0) {
         do {
             next = g + 1;
             switch (g->ptype) {
-            case 0: {
+            case OMD_G3: {
                 OmdG3 *p = (OmdG3 *)(g + 1);
 
                 for (i = 0; i < g->pc; i++, p++) {
@@ -76,10 +63,10 @@ static inline void KeOfsPtCenter(Vec4 *out, OfsPtOmdH *h)
                     func_002DCFD8(&c, &c, 3.0f);
                     func_002DD020(&sum, &sum, &c);
                 }
-                next = (OfsPtPrimH *)p;
+                next = (OmdPrimH *)p;
                 break;
             }
-            case 2: {
+            case OMD_GT3: {
                 OmdGT3 *p = (OmdGT3 *)(g + 1);
 
                 for (i = 0; i < g->pc; i++, p++) {
@@ -95,10 +82,10 @@ static inline void KeOfsPtCenter(Vec4 *out, OfsPtOmdH *h)
                     func_002DCFD8(&c, &c, 3.0f);
                     func_002DD020(&sum, &sum, &c);
                 }
-                next = (OfsPtPrimH *)p;
+                next = (OmdPrimH *)p;
                 break;
             }
-            case 4: {
+            case OMD_G4: {
                 OmdG4 *p = (OmdG4 *)(g + 1);
 
                 for (i = 0; i < g->pc; i++, p++) {
@@ -117,10 +104,10 @@ static inline void KeOfsPtCenter(Vec4 *out, OfsPtOmdH *h)
                     func_002DCFD8(&c, &c, 4.0f);
                     func_002DD020(&sum, &sum, &c);
                 }
-                next = (OfsPtPrimH *)p;
+                next = (OmdPrimH *)p;
                 break;
             }
-            case 6: {
+            case OMD_GT4: {
                 OmdGT4 *p = (OmdGT4 *)(g + 1);
 
                 for (i = 0; i < g->pc; i++, p++) {
@@ -139,7 +126,7 @@ static inline void KeOfsPtCenter(Vec4 *out, OfsPtOmdH *h)
                     func_002DCFD8(&c, &c, 4.0f);
                     func_002DD020(&sum, &sum, &c);
                 }
-                next = (OfsPtPrimH *)p;
+                next = (OmdPrimH *)p;
                 break;
             }
             default:
@@ -156,122 +143,120 @@ static inline void KeOfsPtCenter(Vec4 *out, OfsPtOmdH *h)
     func_002DD0B0(out, &sum);
 }
 
-void pppKeOfsPt(ScriptWork *base, KeOfsPtKey *key, ScriptCtx *ctx)
+void pppKeOfsPt(ScriptWork *base, KeOfsPtKey *key, T6_PrEnt *ctx)
 {
     KeOfsPtWork *w = SLOT_WORK(KeOfsPtWork, base, ctx, 0);
-    OfsPtOmdH *h;
+    OmdH *h;
 
     if (D_006A3BC4 != 0) {
         return;
     }
-    if (base->owner != key->owner) {
+    if (base->frameTime != key->frameTime) {
         return;
     }
-    if (base->owner == 0) {
-        if (key->id == 0xFFFF) {
+    if (base->frameTime == 0) {
+        if (key->model == 0xFFFF) {
             return;
         }
-        h = (OfsPtOmdH *)D_006A3924->res[key->id].shape; /* DEBT(CAST): the shape is an OMD model */
+        h = D_006A3924->res[key->model].shape;
         KeOfsPtCenter(&w->center, h);
     }
-    w->ofs[0] += key->ofs[0];
-    w->ofs[1] += key->ofs[1];
-    w->ofs[2] += key->ofs[2];
-    w->f20[0] = key->f20[0];
-    w->f20[1] = key->f20[1];
-    w->f20[2] = key->f20[2];
+    w->translation.x += key->translationDelta[0];
+    w->translation.y += key->translationDelta[1];
+    w->translation.z += key->translationDelta[2];
+    w->pivotOffset.x = key->pivotOffset[0];
+    w->pivotOffset.y = key->pivotOffset[1];
+    w->pivotOffset.z = key->pivotOffset[2];
 }
 
-void func_002918F0(char *base, ScriptCtx *ctx) {
-    Wkf0f4f8f2C *w = SLOT_WORK(Wkf0f4f8f2C, base, ctx, 0);
+void func_002918F0(char *base, T6_PrEnt *ctx) {
+    KeOfsPtWork *w = SLOT_WORK(KeOfsPtWork, base, ctx, 0);
 
-    w->f2C = w->f0 = w->f4 = w->f8 = 0.0f;
+    w->pivotOffset.w = w->translation.x = w->translation.y = w->translation.z = 0.0f;
 }
 
 void func_00291918(void) {
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void pppKeOfsMatXYZ(u8 *s1, void *arg1, u8 *arg2) {
-    float sp0[4];
-    float sp10[4];
-    register u8 *s0 __asm__("$16");
-    register u8 *s2 __asm__("$18");
-    u8 *s3;
-    s32 *v0_p;
-    u8 *v0;
-    void *a0;
-    register u8 *a1 __asm__("$5");
-    u8 *a2;
-    float f20;
-    float f0;
-    register float f1 __asm__("$f1");
+/* Rotate and scale around the model center plus the scripted pivot offset. */
+void pppKeOfsMatXYZ(ScriptWork *base, void *event, T6_PrEnt *ctx)
+{
+    Vec4 pivot;
+    Vec4 transformed;
+    Vec4 *matrix = base->m10;
+    s32 *slots = ctx->slot;
+    s32 scaleOffset = slots[2];
+    register s32 workOffset __asm__("$18") = slots[0]; /* DEBT(REG): start the pivot offset in s2. */
+    s32 angleOffset = slots[1];
+    Vec4 *scale;
+    register KeOfsPtWork *work __asm__("$18"); /* DEBT(REG): reuse s2 for the resolved pivot. */
+    Vec4 *row;
+    float zero;
+    float one;
+    Vec4 *offset;
+    Vec4 *sum;
+    Vec4 *center;
+    register float scaleZ __asm__("$f1"); /* DEBT(REG): z scale crosses into the VU through f1. */
 
-    s3 = s1 + 0x10;
-    v0_p = *(s32 **)(arg2 + 0xC);
-    s0 = (u8 *)v0_p[2];
-    s2 = (u8 *)v0_p[0];
-    a1 = (u8 *)v0_p[1];
-    s0 += 0xA0;
-    s2 += 0xA0;
-    __asm__("" : "+r"(s0), "+r"(s2), "+r"(a1));
-    s0 = s1 + (s32)s0;
-    a1 += 0xA0;
-    __asm__("" : "+r"(s0), "+r"(a1) : "r"(s2));
-    s2 = s1 + (s32)s2;
-    __asm__("" : "+r"(s2), "+r"(a1));
-    a1 = s1 + (s32)a1;
-    pppGetRotMatrixXYZ((void *)s3, (void *)a1);
-
-    VU0_QMTC2_NI(9, *(float *)(s0 + 0));
-    VU0_LQC2(10, 0, s3);
+    scaleOffset += sizeof(ScriptWork);
+    workOffset += sizeof(ScriptWork);
+    /* DEBT(ORDER): compute both work offsets before adding the object base. */
+    __asm__("" : "+r"(scaleOffset), "+r"(workOffset), "+r"(angleOffset));
+    scale = (Vec4 *)((char *)base + scaleOffset);
+    angleOffset += sizeof(ScriptWork);
+    /* DEBT(ORDER): form the rotation address in the delay slot of the call. */
+    __asm__("" : "+r"(scale), "+r"(angleOffset) : "r"(workOffset));
+    work = (KeOfsPtWork *)((char *)base + workOffset);
+    __asm__("" : "+r"(work), "+r"(angleOffset)); /* DEBT(ORDER): finish resolving the pivot first. */
+    pppGetRotMatrixXYZ(matrix, (s32 *)((char *)base + angleOffset));
+    VU0_QMTC2_NI(9, scale->x);
+    VU0_LQC2(10, 0, matrix);
     VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, s3);
+    VU0_SQC2(10, 0, matrix);
 
-    v0 = s1 + 0x20;
-    VU0_QMTC2_NI(9, *(float *)(s0 + 4));
-    VU0_LQC2(10, 0, v0);
+    row = &matrix[1];
+    VU0_QMTC2_NI(9, scale->y);
+    VU0_LQC2(10, 0, row);
     VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, v0);
+    VU0_SQC2(10, 0, row);
 
-    f1 = *(float *)(s0 + 8);
-    v0 = s1 + 0x30;
-    VU0_QMTC2_NI(9, f1);
-    VU0_LQC2(10, 0, v0);
+    scaleZ = scale->z;
+    row = &matrix[2];
+    VU0_QMTC2_NI(9, scaleZ);
+    VU0_LQC2(10, 0, row);
     VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, v0);
+    VU0_SQC2(10, 0, row);
 
-    f20 = 1.0f;
-    a1 = s2 + 0x10;
-    f0 = 0.0f;
-    a2 = s2 + 0x20;
-    *(float *)(s1 + 0x4C) = f20;
-    __asm__ volatile("" : "+r"(a2) : : "memory");
-    a0 = sp0;
-    __asm__("" : "+r"(a0), "+f"(f0));
-    *(float *)(s1 + 0x40) = f0;
-    *(float *)(s1 + 0x48) = f0;
-    __asm__ volatile("" : "+f"(f0) : "r"(a0), "r"(a1), "r"(a2) : "memory");
-    *(float *)(s1 + 0x44) = f0;
-    func_002DD020((void *)a0, (void *)a1, (void *)a2);
-    func_002DCE08(sp10, s3, sp0);
-    *(float *)(s1 + 0x40) = (sp0[0] + *(float *)(s2 + 0)) - sp10[0];
-    *(float *)(s1 + 0x44) = (sp0[1] + *(float *)(s2 + 4)) - sp10[1];
-    *(float *)(s1 + 0x48) = (sp0[2] + *(float *)(s2 + 8)) - sp10[2];
-    *(float *)(s1 + 0x4C) = f20;
+    one = 1.0f;
+    center = &work->center;
+    zero = 0.0f;
+    offset = &work->pivotOffset;
+    base->position.w = one;
+    __asm__ volatile("" : "+r"(offset) : : "memory"); /* DEBT(ORDER): set W before clearing XYZ. */
+    sum = &pivot;
+    __asm__("" : "+r"(sum), "+f"(zero)); /* DEBT(ORDER): prepare the output before the translation stores. */
+    base->position.x = zero;
+    base->position.z = zero;
+    __asm__ volatile("" : "+f"(zero) : "r"(sum), "r"(center), "r"(offset) : "memory"); /* DEBT(ORDER): store y in the vector add delay slot. */
+    base->position.y = zero;
+    func_002DD020(sum, center, offset);
+    func_002DCE08(&transformed, matrix, &pivot);
+    base->position.x = (pivot.x + work->translation.x) - transformed.x;
+    base->position.y = (pivot.y + work->translation.y) - transformed.y;
+    base->position.z = (pivot.z + work->translation.z) - transformed.z;
+    base->position.w = one;
 }
 
-void func_00291A70(ScriptWork *base, ScriptAxisEvent *event, ScriptCtx *ctx)
+void func_00291A70(ScriptWork *base, ScriptAxisEvent *event, T6_PrEnt *ctx)
 {
-    SlotInfo *slots = ctx->info;
     ScriptAxisWork *work = SLOT_WORK(ScriptAxisWork, base, ctx, 0);
     float velocity;
 
     if (D_006A3BC4 == 0) {
-        if (event->owner == base->owner) {
+        if (event->owner == base->frameTime) {
             work->axis.acceleration += event->delta[0][0];
-            work->velocitySource = (char *)base + (slots->slot[1] + 0xA0);
-            work->positionSource = (char *)base + (slots->slot[2] + 0xA0);
+            work->velocitySource = SLOT_WORK(void, base, ctx, 1);
+            work->positionSource = SLOT_WORK(void, base, ctx, 2);
             work->axis.velocity += event->delta[0][1];
             work->axis.position += event->delta[0][2];
         }
@@ -281,20 +266,20 @@ void func_00291A70(ScriptWork *base, ScriptAxisEvent *event, ScriptCtx *ctx)
     }
 }
 
-void func_00291B18(char *base, ScriptCtx *ctx) {
-    Wkf0f4f8 *w = SLOT_WORK(Wkf0f4f8, base, ctx, 0);
+void func_00291B18(char *base, T6_PrEnt *ctx) {
+    ScriptAxisWork *w = SLOT_WORK(ScriptAxisWork, base, ctx, 0);
 
-    w->f0 = w->f4 = w->f8 = 0.0f;
+    w->axis.acceleration = w->axis.velocity = w->axis.position = 0.0f;
 }
 
-void func_00291B40(ScriptWork *base, ScriptAxisEvent *event, ScriptCtx *ctx)
+void func_00291B40(ScriptWork *base, ScriptAxisEvent *event, T6_PrEnt *ctx)
 {
     ScriptAxisPair *work = SLOT_WORK(ScriptAxisPair, base, ctx, 0);
     float first;
     float second;
 
     if (D_006A3BC4 == 0) {
-        if (event->owner == base->owner) {
+        if (event->owner == base->frameTime) {
             work->axis[0].acceleration += event->delta[0][0];
             work->axis[0].velocity += event->delta[0][1];
             work->axis[0].position += event->delta[0][2];
@@ -311,69 +296,77 @@ void func_00291B40(ScriptWork *base, ScriptAxisEvent *event, ScriptCtx *ctx)
     }
 }
 
-void func_00291C10(char *base, ScriptCtx *ctx)
+void func_00291C10(char *base, T6_PrEnt *ctx)
 {
-    Wkf0f4f8fCf10f14 *w = SLOT_WORK(Wkf0f4f8fCf10f14, base, ctx, 0);
+    ScriptAxisPair *w = SLOT_WORK(ScriptAxisPair, base, ctx, 0);
 
-    w->fC = w->f10 = w->f14 = w->f0 = w->f4 = w->f8 = 0.0f;
+    w->axis[1].acceleration = w->axis[1].velocity = w->axis[1].position =
+        w->axis[0].acceleration = w->axis[0].velocity = w->axis[0].position = 0.0f;
 }
 
-void func_00291C40(Vec4 *pos, Vec4 *rot, EvRef *ref)
-{
-    WkPosRot *w;
-    s16 *r;
+typedef struct PointLightWork {
+    u8 pad0[8];
+    float radius;
+    Vec4 *pos;
+    s16 *color;                /* four fixed-point channels, 1.0 = 0x4000 */
+} PointLightWork;
 
-    if (ref->idx != 0xFFFFFFFF) {
-        w = (WkPosRot *)(ppvMng->p3C[ref->idx].first->data + ref->ofs);
-        r = w->rot;
-        pos->x = w->pos->x;
-        pos->y = w->pos->y;
-        pos->z = w->pos->z;
-        pos->w = w->w;
-        rot->x = func_002EC440(func_002EBC70(func_002ED038(r[0]), 1.0 / 16384));
-        rot->y = func_002EC440(func_002EBC70(func_002ED038(r[1]), 1.0 / 16384));
-        rot->z = func_002EC440(func_002EBC70(func_002ED038(r[2]), 1.0 / 16384));
-        rot->w = func_002EC440(func_002EBC70(func_002ED038(r[3]), 1.0 / 16384));
-    } else {
-        *(u_long128 *)pos = 0; /* DEBT(CAST): cleared with one quadword store */
-        *(u_long128 *)rot = 0; /* DEBT(CAST) */
-        pos->w = 1.0f;
-    }
+typedef struct ModelLights {
+    ScriptWorkRef light[4];
+    ScriptWorkRef levels;
+} ModelLights;
+
+typedef struct ModelEvent {
+    s32 frameTime;
+    u32 model;
+    ModelLights lights;
+} ModelEvent;
+
+typedef struct ModelDrawEvent {
+    s32 frameTime;
+    u32 model;
+    u16 drawId;
+    u8 padA[2];
+    ModelLights lights;
+} ModelDrawEvent;
+
+typedef struct ModelScrollEvent {
+    s32 frameTime;
+    u32 model;
+    float delta[6];
+    ModelLights lights;
+} ModelScrollEvent;
+
+/* The three model event handlers have separate entry points for the same light conversion. */
+#define DEFINE_MODEL_LIGHT(name) \
+void name(Vec4 *pos, Vec4 *color, ScriptWorkRef *ref) \
+{ \
+    PointLightWork *w; \
+    s16 *channels; \
+ \
+    if (ref->classIndex != 0xFFFFFFFF) { \
+        w = scriptWorkRef(ref); \
+        channels = w->color; \
+        pos->x = w->pos->x; \
+        pos->y = w->pos->y; \
+        pos->z = w->pos->z; \
+        pos->w = w->radius; \
+        color->x = func_002EC440(func_002EBC70(func_002ED038(channels[0]), 1.0 / 16384)); \
+        color->y = func_002EC440(func_002EBC70(func_002ED038(channels[1]), 1.0 / 16384)); \
+        color->z = func_002EC440(func_002EBC70(func_002ED038(channels[2]), 1.0 / 16384)); \
+        color->w = func_002EC440(func_002EBC70(func_002ED038(channels[3]), 1.0 / 16384)); \
+    } else { \
+        *(u_long128 *)pos = 0; /* DEBT(CAST): cleared with one quadword store */ \
+        *(u_long128 *)color = 0; /* DEBT(CAST): aligned colour vector clear */ \
+        pos->w = 1.0f; \
+    } \
 }
+
+DEFINE_MODEL_LIGHT(func_00291C40)
 
 extern Vec4 D_006A3B30[4];
 extern Vec4 D_006A3B70[4];
-struct OpMdDrawReq;
-extern int op1_md_draw(int a, struct OpMdDrawReq *req);
 
-typedef struct {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ s32 x04;
-    /* 0x08 */ u16 x08;
-    /* 0x0A */ u8 x0A;
-    /* 0x0B */ u8 pad0B;
-    /* 0x0C */ u32 x0C;
-    /* 0x10 */ union {
-        u64 d;
-        struct { s32 a, b; } w;
-    } x10;
-    /* 0x18 */ u8 col[4];
-    /* 0x1C */ u32 x1C;
-    /* 0x20 */ void *x20;
-    /* 0x24 */ void *x24;
-    /* 0x28 */ void *x28;
-    /* 0x2C */ void *x2C;
-    /* 0x30 */ u32 x30;
-    /* 0x34 */ u8 *x34;
-    /* 0x38 */ u32 x38;
-    /* 0x3C */ u32 x3C;
-    /* 0x40 */ u32 x40;
-    /* 0x44 */ void *x44;
-    /* 0x48 */ u32 x48;
-    /* 0x4C */ u8 x4C;
-    /* 0x4D */ u8 x4D;
-    /* 0x4E */ u8 pad4E[0x1A];
-} MdDrawParam;
 
 #define PPP_MUL_COL(dst_p, src_p, mng_p) { \
         void *_s = (src_p); \
@@ -390,160 +383,125 @@ typedef struct {
         __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
     }
 
-void func_00291DA8(u8 *base, u8 *param, ScriptCtx *ctx)
+void func_00291DA8(ScriptWork *base, ModelEvent *param, T6_PrEnt *ctx)
 {
-    MdDrawParam draw;
-    u8 *mdl;
+    OpMdDrawReq draw;
+    OmdH *mdl;
     u32 idx;
 
-    if (*(u32 *)(param + 4) == 0xFFFF) {
+    if (param->model == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
-    if (draw.col[3] == 0) {
+    PPP_MUL_COL(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
+    if (draw.color.channel[3] == 0) {
         return;
     }
-    mdl = *(u8 **)(*(u8 **)((u8 *)D_006A3924 + 0x20) + (*(u32 *)(param + 4) << 5) + 0x1C);
-    if (*(u32 *)mdl & 1) {
+    {
+        T6_LtRes *res = &D_006A3924->res[param->model];
+        mdl = res->shape;
+    }
+    if (mdl->flag & 1) {
         draw.flags = 0xC0;
     } else {
         draw.flags = 0x4C;
     }
-    if (!(*(u32 *)mdl & 2)) {
+    if (!(mdl->flag & 2)) {
         draw.flags |= 0x10;
     }
-    draw.x08 = *(u16 *)(mdl + 0x16);
+    draw.drawId = omdDrawId(mdl);
     draw.x0A = 0;
-    draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
-    draw.x38 = *(u32 *)(base + 0x90);
-    draw.x3C = *(u32 *)(base + 0x94);
-    idx = *(u32 *)(param + 0x28);
+    draw.x1C = ppvMng->w78;
+    draw.points = base->pts;
+    draw.x3C = base->w94;
+    idx = param->lights.levels.classIndex;
     if (idx != 0xFFFFFFFFU) {
-        u8 *p = ppvMng->p3C[idx].first->data + *(s32 *)(param + 0x2C);
-        draw.x4D = func_002EC338(func_002EBC70(func_002ED038(*(float *)(p + 8)), 128.0));
-        draw.x4C = func_002EC338(func_002EBC70(func_002ED038(*(float *)(p + 0x14)), 128.0));
-        func_00291C40(&D_006A3B30[0], &D_006A3B70[0], (EvRef *)(param + 0x8));
-        func_00291C40(&D_006A3B30[1], &D_006A3B70[1], (EvRef *)(param + 0x10));
-        func_00291C40(&D_006A3B30[2], &D_006A3B70[2], (EvRef *)(param + 0x18));
-        func_00291C40(&D_006A3B30[3], &D_006A3B70[3], (EvRef *)(param + 0x20));
+        ScriptAxisPair *p = scriptWorkRef(&param->lights.levels);
+        draw.lightLevel = func_002EC338(func_002EBC70(func_002ED038(p->axis[0].position), 128.0));
+        draw.baseLevel = func_002EC338(func_002EBC70(func_002ED038(p->axis[1].position), 128.0));
+        func_00291C40(&D_006A3B30[0], &D_006A3B70[0], &param->lights.light[0]);
+        func_00291C40(&D_006A3B30[1], &D_006A3B70[1], &param->lights.light[1]);
+        func_00291C40(&D_006A3B30[2], &D_006A3B70[2], &param->lights.light[2]);
+        func_00291C40(&D_006A3B30[3], &D_006A3B70[3], &param->lights.light[3]);
     }
     draw.x04 = D_00303550;
-    draw.x20 = base + 0x50;
-    draw.x24 = D_006A3B70;
-    draw.x28 = D_006A3B30;
-    draw.x2C = base + 0x10;
-    draw.x34 = D_006A3BCC;
-    draw.x0C = 0;
-    draw.x10.d = 0;
+    draw.matrix = base->m50;
+    draw.lightColors = D_006A3B70;
+    draw.lightPositions = D_006A3B30;
+    draw.localMatrix = base->m10;
+    draw.packet = D_006A3BCC;
+    draw.x0C.word = 0;
+    draw.uv.packed = 0;
     draw.x40 = 0;
     draw.x44 = 0;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
+    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
 }
 
-void func_00292008(Vec4 *pos, Vec4 *rot, EvRef *ref)
-{
-    WkPosRot *w;
-    s16 *r;
+DEFINE_MODEL_LIGHT(func_00292008)
 
-    if (ref->idx != 0xFFFFFFFF) {
-        w = (WkPosRot *)(ppvMng->p3C[ref->idx].first->data + ref->ofs);
-        r = w->rot;
-        pos->x = w->pos->x;
-        pos->y = w->pos->y;
-        pos->z = w->pos->z;
-        pos->w = w->w;
-        rot->x = func_002EC440(func_002EBC70(func_002ED038(r[0]), 1.0 / 16384));
-        rot->y = func_002EC440(func_002EBC70(func_002ED038(r[1]), 1.0 / 16384));
-        rot->z = func_002EC440(func_002EBC70(func_002ED038(r[2]), 1.0 / 16384));
-        rot->w = func_002EC440(func_002EBC70(func_002ED038(r[3]), 1.0 / 16384));
-    } else {
-        *(u_long128 *)pos = 0; /* DEBT(CAST): cleared with one quadword store */
-        *(u_long128 *)rot = 0; /* DEBT(CAST) */
-        pos->w = 1.0f;
-    }
-}
-
-void func_00292170(u8 *base, u8 *param, ScriptCtx *ctx)
+void func_00292170(ScriptWork *base, ModelDrawEvent *param, T6_PrEnt *ctx)
 {
-    MdDrawParam draw;
-    u8 *mdl;
+    OpMdDrawReq draw;
+    OmdH *mdl;
     u32 idx;
 
-    if (*(u32 *)(param + 4) == 0xFFFF) {
+    if (param->model == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
-    if (draw.col[3] == 0) {
+    PPP_MUL_COL(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
+    if (draw.color.channel[3] == 0) {
         return;
     }
     draw.flags = 0xC0;
-    mdl = *(u8 **)(*(u8 **)((u8 *)D_006A3924 + 0x20) + (*(u32 *)(param + 4) << 5) + 0x1C);
-    if (!(*(u32 *)mdl & 2)) {
+    {
+        T6_LtRes *res = &D_006A3924->res[param->model];
+        mdl = res->shape;
+    }
+    if (!(mdl->flag & 2)) {
         draw.flags |= 0x10;
     }
     draw.x0A = 0;
-    draw.x08 = *(u16 *)(param + 8);
-    draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
-    draw.x38 = *(u32 *)(base + 0x90);
-    draw.x3C = *(u32 *)(base + 0x94);
-    idx = *(u32 *)(param + 0x2C);
+    draw.drawId = param->drawId;
+    draw.x1C = ppvMng->w78;
+    draw.points = base->pts;
+    draw.x3C = base->w94;
+    idx = param->lights.levels.classIndex;
     if (idx != 0xFFFFFFFFU) {
-        u8 *p = ppvMng->p3C[idx].first->data + *(s32 *)(param + 0x30);
-        draw.x4D = func_002EC338(func_002EBC70(func_002ED038(*(float *)(p + 8)), 128.0));
-        draw.x4C = func_002EC338(func_002EBC70(func_002ED038(*(float *)(p + 0x14)), 128.0));
-        func_00292008(&D_006A3B30[0], &D_006A3B70[0], (EvRef *)(param + 0xC));
-        func_00292008(&D_006A3B30[1], &D_006A3B70[1], (EvRef *)(param + 0x14));
-        func_00292008(&D_006A3B30[2], &D_006A3B70[2], (EvRef *)(param + 0x1C));
-        func_00292008(&D_006A3B30[3], &D_006A3B70[3], (EvRef *)(param + 0x24));
+        ScriptAxisPair *p = scriptWorkRef(&param->lights.levels);
+        draw.lightLevel = func_002EC338(func_002EBC70(func_002ED038(p->axis[0].position), 128.0));
+        draw.baseLevel = func_002EC338(func_002EBC70(func_002ED038(p->axis[1].position), 128.0));
+        func_00292008(&D_006A3B30[0], &D_006A3B70[0], &param->lights.light[0]);
+        func_00292008(&D_006A3B30[1], &D_006A3B70[1], &param->lights.light[1]);
+        func_00292008(&D_006A3B30[2], &D_006A3B70[2], &param->lights.light[2]);
+        func_00292008(&D_006A3B30[3], &D_006A3B70[3], &param->lights.light[3]);
     }
-    draw.x0C = 0;
-    draw.x10.d = 0;
+    draw.x0C.word = 0;
+    draw.uv.packed = 0;
     draw.x40 = 0;
     draw.x04 = D_00303550;
-    draw.x20 = base + 0x50;
-    draw.x44 = base + 0x50;
-    draw.x24 = D_006A3B70;
-    draw.x28 = D_006A3B30;
-    draw.x2C = base + 0x10;
-    draw.x34 = D_006A3BCC;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
+    draw.matrix = base->m50;
+    draw.x44 = base->m50;
+    draw.lightColors = D_006A3B70;
+    draw.lightPositions = D_006A3B30;
+    draw.localMatrix = base->m10;
+    draw.packet = D_006A3BCC;
+    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
 }
 
-void func_002923C0(char *base, ScriptCtx *ctx)
+void func_002923C0(char *base, T6_PrEnt *ctx)
 {
     Wkf0f4f8fCf10f14 *w = SLOT_WORK(Wkf0f4f8fCf10f14, base, ctx, 2);
 
     w->f0 = w->f4 = w->f8 = w->fC = w->f10 = w->f14 = 0.0f;
 }
 
-void func_002923F0(Vec4 *pos, Vec4 *rot, EvRef *ref)
-{
-    WkPosRot *w;
-    s16 *r;
+DEFINE_MODEL_LIGHT(func_002923F0)
+#undef DEFINE_MODEL_LIGHT
 
-    if (ref->idx != 0xFFFFFFFF) {
-        w = (WkPosRot *)(ppvMng->p3C[ref->idx].first->data + ref->ofs);
-        r = w->rot;
-        pos->x = w->pos->x;
-        pos->y = w->pos->y;
-        pos->z = w->pos->z;
-        pos->w = w->w;
-        rot->x = func_002EC440(func_002EBC70(func_002ED038(r[0]), 1.0 / 16384));
-        rot->y = func_002EC440(func_002EBC70(func_002ED038(r[1]), 1.0 / 16384));
-        rot->z = func_002EC440(func_002EBC70(func_002ED038(r[2]), 1.0 / 16384));
-        rot->w = func_002EC440(func_002EBC70(func_002ED038(r[3]), 1.0 / 16384));
-    } else {
-        *(u_long128 *)pos = 0; /* DEBT(CAST): cleared with one quadword store */
-        *(u_long128 *)rot = 0; /* DEBT(CAST) */
-        pos->w = 1.0f;
-    }
-}
-
-void func_00292558(u8 *base, u8 *param, ScriptCtx *ctx)
+void func_00292558(ScriptWork *base, ModelScrollEvent *param, T6_PrEnt *ctx)
 {
-    MdDrawParam draw;
-    float *work = (float *)(base + (ctx->info->slot[2] + 0xA0));
-    u8 *mdl;
+    OpMdDrawReq draw;
+    float *work = SLOT_WORK(float, base, ctx, 2);
+    OmdH *mdl;
     u32 idx;
 
     if (D_006A3BC4 == 0) {
@@ -551,90 +509,93 @@ void func_00292558(u8 *base, u8 *param, ScriptCtx *ctx)
         work[4] += work[5];
         work[0] += work[1];
         work[3] += work[4];
-        if (*(s32 *)param == *(s32 *)(base + 0xC)) {
-            work[0] += *(float *)(param + 0x8);
-            work[1] += *(float *)(param + 0xC);
-            work[2] += *(float *)(param + 0x10);
-            work[3] += *(float *)(param + 0x14);
-            work[4] += *(float *)(param + 0x18);
-            work[5] += *(float *)(param + 0x1C);
+        if (param->frameTime == base->frameTime) {
+            work[0] += param->delta[0];
+            work[1] += param->delta[1];
+            work[2] += param->delta[2];
+            work[3] += param->delta[3];
+            work[4] += param->delta[4];
+            work[5] += param->delta[5];
         }
     }
-    if (*(u32 *)(param + 4) == 0xFFFF) {
+    if (param->model == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
-    if (draw.col[3] == 0) {
+    PPP_MUL_COL(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
+    if (draw.color.channel[3] == 0) {
         return;
     }
-    mdl = *(u8 **)(*(u8 **)((u8 *)D_006A3924 + 0x20) + (*(u32 *)(param + 4) << 5) + 0x1C);
-    if (*(u32 *)mdl & 1) {
+    {
+        T6_LtRes *res = &D_006A3924->res[param->model];
+        mdl = res->shape;
+    }
+    if (mdl->flag & 1) {
         draw.flags = 0xC0;
     } else {
         draw.flags = 0x4C;
     }
-    if (!(*(u32 *)mdl & 2)) {
+    if (!(mdl->flag & 2)) {
         draw.flags |= 0x10;
     }
-    draw.x08 = *(u16 *)(mdl + 0x16);
+    draw.drawId = omdDrawId(mdl);
     draw.x0A = 0;
-    draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
-    draw.x38 = *(u32 *)(base + 0x90);
-    draw.x3C = *(u32 *)(base + 0x94);
-    idx = *(u32 *)(param + 0x40);
+    draw.x1C = ppvMng->w78;
+    draw.points = base->pts;
+    draw.x3C = base->w94;
+    idx = param->lights.levels.classIndex;
     if (idx != 0xFFFFFFFFU) {
-        u8 *p = ppvMng->p3C[idx].first->data + *(s32 *)(param + 0x44);
-        draw.x4D = func_002EC338(func_002EBC70(func_002ED038(*(float *)(p + 8)), 128.0));
-        draw.x4C = func_002EC338(func_002EBC70(func_002ED038(*(float *)(p + 0x14)), 128.0));
-        func_002923F0(&D_006A3B30[0], &D_006A3B70[0], (EvRef *)(param + 0x20));
-        func_002923F0(&D_006A3B30[1], &D_006A3B70[1], (EvRef *)(param + 0x28));
-        func_002923F0(&D_006A3B30[2], &D_006A3B70[2], (EvRef *)(param + 0x30));
-        func_002923F0(&D_006A3B30[3], &D_006A3B70[3], (EvRef *)(param + 0x38));
+        ScriptAxisPair *p = scriptWorkRef(&param->lights.levels);
+        draw.lightLevel = func_002EC338(func_002EBC70(func_002ED038(p->axis[0].position), 128.0));
+        draw.baseLevel = func_002EC338(func_002EBC70(func_002ED038(p->axis[1].position), 128.0));
+        func_002923F0(&D_006A3B30[0], &D_006A3B70[0], &param->lights.light[0]);
+        func_002923F0(&D_006A3B30[1], &D_006A3B70[1], &param->lights.light[1]);
+        func_002923F0(&D_006A3B30[2], &D_006A3B70[2], &param->lights.light[2]);
+        func_002923F0(&D_006A3B30[3], &D_006A3B70[3], &param->lights.light[3]);
     }
     draw.x04 = D_00303550;
-    draw.x20 = base + 0x50;
-    draw.x24 = D_006A3B70;
-    draw.x10.w.a = (s32)(work[0] * 65536.0f);
-    draw.x28 = D_006A3B30;
-    draw.x10.w.b = (s32)(work[3] * 65536.0f);
-    draw.x2C = base + 0x10;
-    draw.x34 = D_006A3BCC;
-    draw.x0C = 0;
+    draw.matrix = base->m50;
+    draw.lightColors = D_006A3B70;
+    draw.uv.offset.u = (s32)(work[0] * 65536.0f);
+    draw.lightPositions = D_006A3B30;
+    draw.uv.offset.v = (s32)(work[3] * 65536.0f);
+    draw.localMatrix = base->m10;
+    draw.packet = D_006A3BCC;
+    draw.x0C.word = 0;
     draw.x40 = 0;
     draw.x44 = 0;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
+    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
 }
 
-void func_00292880(char *base, ScriptCtx *ctx) {
+void func_00292880(char *base, T6_PrEnt *ctx) {
     Wkh0h2 *w = SLOT_WORK(Wkh0h2, base, ctx, 0);
 
     w->h2 = 0;
     w->h0 = 0;
 }
 
-void func_002928A0(u8 *base, u32 *param, float *out)
+void func_002928A0(ScriptWork *base, ScriptWorkRef *param, float *out)
 {
     float pos[4] __attribute__((aligned(16)));
-    u8 *b40;
-    u8 *src;
-    float *p;
+    Vec4 *b40;
+    PointLightWork *src;
+    Vec4 *p;
     s16 *col;
     float dist;
     float r;
 
-    if (param[0] == 0xFFFFFFFF) {
+    if (param->classIndex == 0xFFFFFFFF) {
         return;
     }
     {
-        register T6_ColMgr *mng __asm__("$4") = ppvMng;
-        src = mng->p3C[param[0]].first->data + param[1];
+        register T6_ColMgr *mng __asm__("$4") = ppvMng; /* DEBT(REG): reuse a0 for the class table lookup after saving the object */
+        src = (PointLightWork *)(mng->classes[param->classIndex].first->data + param->offset);
     }
-    b40 = base + 0x40;
-    p = *(float **)(src + 0xC);
-    col = *(s16 **)(src + 0x10);
-    pos[0] = p[0];
-    pos[1] = p[1];
-    pos[2] = p[2];
+    b40 = &base->position;
+    p = src->pos;
+    col = src->color;
+    pos[0] = p->x;
+    pos[1] = p->y;
+    pos[2] = p->z;
     VU0_LQC2(9, 0, pos);
     VU0_LQC2(10, 0, b40);
     VU0_OP("vsub.xyz $vf10, $vf10, $vf9");
@@ -645,7 +606,7 @@ void func_002928A0(u8 *base, u32 *param, float *out)
     VU0_OP("vwaitq");
     VU0_OP("vaddq.x $vf10, $vf0, Q");
     VU0_QMFC2_NI(dist, 10);
-    r = *(float *)(src + 8);
+    r = src->radius;
     if (r < dist) {
         dist = (r / dist) * (1.0 / 64.0);
         out[0] += (float)col[0] * dist;
@@ -665,33 +626,6 @@ typedef struct {
     u16 frame;
 } Wk292B20;
 
-typedef struct {
-    s16 ofs;
-    s16 dur;
-    s8 flags;
-    u8 pad5[3];
-} ShpKey292B20;
-
-typedef struct {
-    u8 pad0[6];
-    s16 frames;
-    u8 pad8[8];
-    ShpKey292B20 keys[1];
-} ShpHdr292B20;
-
-typedef struct {
-    u16 pad0;
-    u16 flags;
-    u8 col[4];
-    u64 x08;
-    void *matA;
-    void *pkt;
-    u8 x18;
-    u8 pad19[3];
-    void *matB;
-    u8 pad20[0x10];
-} ShpDraw292B20;
-
 #define MUL_COL_292B20(dst, src, mng) \
     { \
         u8 *_s = (src); \
@@ -708,83 +642,87 @@ typedef struct {
         __asm__ volatile("sw $8, 0(%0)" : : "r"(_d) : "memory"); \
     }
 
-void func_00292B20(u8 *base, u8 *param, ScriptCtx *ctx)
+typedef struct ShapeLightEvent {
+    s32 frameTime;
+    u32 shape;
+    u16 step;
+    u8 padA[2];
+    ModelLights lights;
+} ShapeLightEvent;
+
+void func_00292B20(ScriptWork *base, ShapeLightEvent *param, T6_PrEnt *ctx)
 {
-    ShpDraw292B20 draw;
+    ShapeDrawWork shapeWork;
     union {
         float f[4];
         u_long128 q;
     } col;
-    s32 *info = ctx->info->slot;
-    Wk292B20 *w = (Wk292B20 *)(base + (info[0] + 0xA0));
-    s16 *colSrc = (s16 *)(base + (info[1] + 0xA0));
-    ShpHdr292B20 *hdr;
-    ShpKey292B20 *key;
+    Wk292B20 *w = SLOT_WORK(Wk292B20, base, ctx, 0);
+    s16 *colSrc = SLOT_WORK(s16, base, ctx, 1);
+    ShapeAnimation *hdr;
+    ShapeFrame *key;
 
-    if (*(u32 *)(param + 4) == 0xFFFF) {
+    if (param->shape == 0xFFFF) {
         return;
     }
 
     {
-        u32 idx = *(u32 *)(param + 0x2C);
+        u32 idx = param->lights.levels.classIndex;
         if (idx != 0xFFFFFFFFU) {
-            u8 *mng0 = (u8 *)ppvMng;
-            u32 tbl = *(u32 *)(mng0 + 0x3C);
-            u8 *ref = *(u8 **)((idx << 4) + tbl + 4) + (*(s32 *)(param + 0x30) + 0xA0);
-        u32 a0 = (u8)(u32)(*(float *)(ref + 8) * 128.0);
-        u32 a1 = (u8)(u32)(*(float *)(ref + 0x14) * 128.0);
-        s32 c;
-        u8 *mng;
+            ScriptAxisPair *ref = scriptWorkRef(&param->lights.levels);
+            u32 lightLevel = (u8)(u32)(ref->axis[0].position * 128.0);
+            u32 baseLevel = (u8)(u32)(ref->axis[1].position * 128.0);
+            s32 c;
+            T6_ColMgr *mng;
 
-        col.q = 0;
-        func_002928A0(base, (u32 *)(param + 0xC), col.f);
-        func_002928A0(base, (u32 *)(param + 0x14), col.f);
-        func_002928A0(base, (u32 *)(param + 0x1C), col.f);
-        func_002928A0(base, (u32 *)(param + 0x24), col.f);
+            col.q = 0;
+            func_002928A0(base, &param->lights.light[0], col.f);
+            func_002928A0(base, &param->lights.light[1], col.f);
+            func_002928A0(base, &param->lights.light[2], col.f);
+            func_002928A0(base, &param->lights.light[3], col.f);
 
-        mng = (u8 *)ppvMng;
-        c = ((colSrc[0] * (s32)a1) >> 7) + (s32)col.f[0] * (s32)a0;
-        if (c > 0x7FFF) c = 0x7FFF;
-        draw.col[0] = (c * *(u16 *)(mng + 0x70)) >> 19;
-        c = ((colSrc[1] * (s32)a1) >> 7) + (s32)col.f[1] * (s32)a0;
-        if (c > 0x7FFF) c = 0x7FFF;
-        draw.col[1] = (c * *(u16 *)(mng + 0x72)) >> 19;
-        c = ((colSrc[2] * (s32)a1) >> 7) + (s32)col.f[2] * (s32)a0;
-        if (c > 0x7FFF) c = 0x7FFF;
-        draw.col[2] = (c * *(u16 *)(mng + 0x74)) >> 19;
-        c = ((colSrc[3] * (s32)a1) >> 7) + (s32)col.f[3] * (s32)a0;
-        if (c > 0x7FFF) c = 0x7FFF;
-        draw.col[3] = (c * *(u16 *)(mng + 0x76)) >> 19;
-    } else {
-        MUL_COL_292B20(draw.col, (u8 *)colSrc, (u8 *)ppvMng + 0x70);
-    }
+            mng = ppvMng;
+            c = ((colSrc[0] * (s32)baseLevel) >> 7) + (s32)col.f[0] * (s32)lightLevel;
+            if (c > 0x7FFF) c = 0x7FFF;
+            shapeWork.draw.color.channel[0] = (c * mng->scale[0]) >> 19;
+            c = ((colSrc[1] * (s32)baseLevel) >> 7) + (s32)col.f[1] * (s32)lightLevel;
+            if (c > 0x7FFF) c = 0x7FFF;
+            shapeWork.draw.color.channel[1] = (c * mng->scale[1]) >> 19;
+            c = ((colSrc[2] * (s32)baseLevel) >> 7) + (s32)col.f[2] * (s32)lightLevel;
+            if (c > 0x7FFF) c = 0x7FFF;
+            shapeWork.draw.color.channel[2] = (c * mng->scale[2]) >> 19;
+            c = ((colSrc[3] * (s32)baseLevel) >> 7) + (s32)col.f[3] * (s32)lightLevel;
+            if (c > 0x7FFF) c = 0x7FFF;
+            shapeWork.draw.color.channel[3] = (c * mng->scale[3]) >> 19;
+        } else {
+            MUL_COL_292B20(shapeWork.draw.color.channel, (u8 *)colSrc, (u8 *)ppvMng->scale);
+        }
     }
 
     {
-        u8 **entry = *(u8 ***)((u8 *)D_006A3924 + 0x24) + *(u32 *)(param + 4);
+        ShapeAnimation **entry = D_006A3924->tbl + param->shape;
         s32 ofs;
-        draw.x18 = 0;
-        draw.x08 = 0;
-        draw.matA = draw.matB = base + 0x50;
-        draw.flags = 0x80;
-        hdr = (ShpHdr292B20 *)*entry;
-        key = &hdr->keys[w->frame];
-        ofs = key->ofs;
-        draw.pkt = D_006A3BCC;
-        D_006A3BCC = (void *)func_002CD590((u8 *)hdr + ofs, &draw);
+        shapeWork.draw.field18 = 0;
+        *(u64 *)shapeWork.draw.params = 0; /* DEBT(CAST): preserve the aligned 64-bit store after the frame lookup. */
+        shapeWork.draw.matrix = shapeWork.draw.secondMatrix = base->m50;
+        shapeWork.draw.flags = 0x80;
+        hdr = *entry;
+        key = &hdr->frames[w->frame];
+        ofs = key->offset;
+        shapeWork.draw.packet = D_006A3BCC;
+        D_006A3BCC = func_002CD590((u8 *)hdr + ofs, &shapeWork.draw);
     }
     if (D_006A3BC4 == 0) {
-        w->time += *(u16 *)(param + 8);
-        if (w->time >= key->dur) {
+        w->time += param->step;
+        if (w->time >= key->duration) {
             u16 prev;
-            w->time -= key->dur;
+            w->time -= key->duration;
             prev = w->frame;
             w->frame++;
-            if (w->frame >= hdr->frames) {
+            if (w->frame >= hdr->packetCount) {
                 if (key->flags & 0x80) {
-                    w->time = 0;
-                    __asm__("" : : : "memory");
                     w->frame = 0;
+                    w->time = 0;
                 } else {
                     w->frame = prev;
                     w->time = 0;
@@ -794,20 +732,20 @@ void func_00292B20(u8 *base, u8 *param, ScriptCtx *ctx)
     }
 }
 
-void func_00292E70(float *a0, float *a1, u32 *a2) {
-    u32 idx = a2[0];
+void func_00292E70(float *a0, float *a1, ScriptWorkRef *ref) {
+    u32 idx = ref->classIndex;
     if (idx != 0xFFFFFFFFU) {
         float sp00[4];
-        u8 *mng = (u8 *)ppvMng;
-        u8 *p = *(u8 **)(*(u8 **)(mng + 0x3C) + idx * 0x10 + 4) + (a2[1] + 0xA0);
-        float *src = *(float **)(p + 0xC);
-        s16 *s = *(s16 **)(p + 0x10);
-        sp00[0] = src[0];
-        sp00[1] = src[1];
-        sp00[2] = src[2];
+        T6_ColMgr *mng = ppvMng;
+        PointLightWork *p = (PointLightWork *)(mng->classes[idx].first->data + ref->offset);
+        Vec4 *src = p->pos;
+        s16 *s = p->color;
+        sp00[0] = src->x;
+        sp00[1] = src->y;
+        sp00[2] = src->z;
         sp00[3] = 1.0f;
         func_002DCE08((void *)a0, (void *)&D_006A3930, (void *)sp00);
-        a0[3] = *(float *)(p + 8) * *(float *)(mng + 0x60);
+        a0[3] = p->radius * mng->pose.scale[0];
         a1[0] = (float)((double)(float)s[0] * (1.0 / 16384.0));
         a1[1] = (float)((double)(float)s[1] * (1.0 / 16384.0));
         a1[2] = (float)((double)(float)s[2] * (1.0 / 16384.0));
@@ -820,44 +758,30 @@ void func_00292E70(float *a0, float *a1, u32 *a2) {
 }
 
 typedef struct {
-    u8 pad00[8];
-    u32 refs[4][2];
-    s32 idx;
-    s32 ofs;
-} Ppp3010Param;
-
-typedef struct {
-    float rot[4][4];
+    float color[4][4];
     float pos[4][4];
     s32 enabled;
     u32 pad84;
-    u8 f88;
-    u8 f89;
+    u8 lightLevel;
+    u8 baseLevel;
 } Ppp3010Work;
 
-typedef struct {
-    u8 pad00[8];
-    float f08;
-    u8 pad0C[8];
-    float f14;
-} Ppp3010Src;
-
-void func_00293010(u8 *arg0, Ppp3010Param *arg1, ScriptCtx *arg2) {
-    Ppp3010Src *s0;
+void func_00293010(u8 *arg0, ModelEvent *arg1, T6_PrEnt *arg2) {
+    ScriptAxisPair *s0;
     Ppp3010Work *s2;
     s32 idx;
 
-    idx = arg1->idx;
+    idx = arg1->lights.levels.classIndex;
     if (idx != 0xFFFFFFFF) {
         s2 = SLOT_WORK(Ppp3010Work, arg0, arg2, 0);
         if (s2->enabled != 0) {
-            s0 = (Ppp3010Src *)(ppvMng->p3C[idx].first->data + arg1->ofs);
-            s2->f88 = func_002EC338(func_002EBC70(func_002ED038(s0->f08), 128.0));
-            s2->f89 = func_002EC338(func_002EBC70(func_002ED038(s0->f14), 128.0));
-            func_00292E70(s2->pos[0], s2->rot[0], arg1->refs[0]);
-            func_00292E70(s2->pos[1], s2->rot[1], arg1->refs[1]);
-            func_00292E70(s2->pos[2], s2->rot[2], arg1->refs[2]);
-            func_00292E70(s2->pos[3], s2->rot[3], arg1->refs[3]);
+            s0 = scriptWorkRef(&arg1->lights.levels);
+            s2->lightLevel = func_002EC338(func_002EBC70(func_002ED038(s0->axis[0].position), 128.0));
+            s2->baseLevel = func_002EC338(func_002EBC70(func_002ED038(s0->axis[1].position), 128.0));
+            func_00292E70(s2->pos[0], s2->color[0], &arg1->lights.light[0]);
+            func_00292E70(s2->pos[1], s2->color[1], &arg1->lights.light[1]);
+            func_00292E70(s2->pos[2], s2->color[2], &arg1->lights.light[2]);
+            func_00292E70(s2->pos[3], s2->color[3], &arg1->lights.light[3]);
         }
     }
 }
@@ -869,7 +793,7 @@ void func_00293140(void) {
 }
 
 void func_00293148(void) {
-    func_00266EA0((ListNode *)&D_0036F1F0); /* DEBT(CAST): ObjTable vs ListNode */
+    func_00266EA0(&D_0036F1F0);
 }
 
 void func_00293158(void *unused1, void *unused2) {

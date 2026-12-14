@@ -4,25 +4,27 @@
 #include "ffx/r0.h"
 #include "ffx/u0.h"
 
-char *func_0013A7E0(char *p, int i) {
-    Ofs8 *e = &((Ofs8 *)p)[i];
+char *func_0013A7E0(AtelTextEntry *p, int i) {
+    AtelTextEntry *entry = &p[i];
 
-    return p + e->off;
+    return (char *)p + entry->offset;
 }
 
-char *func_0013A7F8(char *p, int i) {
-    return p + *(u16 *)(p + (i * 8 | 4));
+char *func_0013A7F8(AtelTextEntry *p, int i) {
+    int offset = i * (int)sizeof(*p) | (int)offsetof(AtelTextEntry, secondaryOffset);
+
+    return (char *)p + *(u16 *)((char *)p + offset);
 }
 
-int func_0013A810(char *p, int i) {
-    Ofs8 *e = &((Ofs8 *)p)[i];
+int func_0013A810(AtelTextEntry *p, int i) {
+    AtelTextEntry *entry = &p[i];
 
-    return e->h2;
+    return entry->options;
 }
 
 char *func_0013A820(int idx, int mode, int which) {
     EvGameState *g = AtelGetCurCtrlWork();
-    char *t = which ? g->p38 : g->p34;
+    void *t = which ? g->alternateMessages : g->messages;
 
     if (t != 0) {
         t = mode ? func_0013A7F8(t, idx) : func_0013A7E0(t, idx);
@@ -32,20 +34,20 @@ char *func_0013A820(int idx, int mode, int which) {
     return t;
 }
 
-int func_0013A8A0(int a) {
-    return (int)func_0013A820(a, 0, 0); /* DEBT(CAST): string pointer returned as int */
+char *func_0013A8A0(int a) {
+    return func_0013A820(a, 0, 0);
 }
 
-int func_0013A8C0(int a) {
-    return (int)func_0013A820(a, 1, 0); /* DEBT(CAST): string pointer returned as int */
+char *func_0013A8C0(int a) {
+    return func_0013A820(a, 1, 0);
 }
 
-int func_0013A8E0(int a) {
-    return (int)func_0013A820(a, 0, 1); /* DEBT(CAST): string pointer returned as int */
+char *func_0013A8E0(int a) {
+    return func_0013A820(a, 0, 1);
 }
 
-int func_0013A900(int i, int unused) { /* DEBT(TYPE): funcs.h declares (v, w) */
+int func_0013A900(int i, int unused) {
     EvGameState *g = AtelGetCurCtrlWork();
 
-    return g->p34 ? func_0013A810(g->p34, i) : 0;
+    return g->messages ? func_0013A810(g->messages, i) : 0;
 }

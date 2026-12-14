@@ -18,809 +18,254 @@ extern float eff_sin_t[];
 
 void func_0026BDE0(void *dst, u32 rot) {
     float (*m)[4] = dst;
-    float temp_f2;
-    float temp_f3;
+    float cosine;
+    float sine;
 
-    temp_f3 = EFF_SIN(rot);
-    temp_f2 = EFF_COS(rot);
+    sine = EFF_SIN(rot);
+    cosine = EFF_COS(rot);
     MMI_SQ_ZERO(0, m);
     MMI_SQ_ZERO(0x10, m);
     MMI_SQ_ZERO(0x20, m);
     MMI_SQ_ZERO(0x30, m);
     m[0][0] = 1.0f;
-    m[1][1] = temp_f2;
-    m[1][2] = temp_f3;
-    m[2][2] = temp_f2;
+    m[1][1] = cosine;
+    m[1][2] = sine;
+    m[2][2] = cosine;
     m[3][3] = 1.0f;
-    m[2][1] = (float)-temp_f3;
+    m[2][1] = -sine;
 }
 
-/* DEBT(FAKE) */
 void func_0026BE48(void *dst, u32 rot) {
     float (*m)[4] = dst;
-    float temp_f3;
-    register float temp_f0 __asm__("$f0");
+    float cosine;
+    register float sine __asm__("$f0"); /* DEBT(REG): retain sine in f0 for both off-diagonal elements */
 
-    temp_f0 = EFF_SIN(rot);
-    temp_f3 = EFF_COS(rot);
+    sine = EFF_SIN(rot);
+    cosine = EFF_COS(rot);
     MMI_SQ_ZERO(0, m);
     MMI_SQ_ZERO(0x10, m);
     MMI_SQ_ZERO(0x20, m);
     MMI_SQ_ZERO(0x30, m);
-    m[0][0] = temp_f3;
-    m[0][2] = (float)-temp_f0;
+    m[0][0] = cosine;
+    m[0][2] = -sine;
     m[1][1] = 1.0f;
-    m[2][0] = temp_f0;
-    m[2][2] = temp_f3;
+    m[2][0] = sine;
+    m[2][2] = cosine;
     m[3][3] = 1.0f;
 }
 
 void func_0026BEB0(void *dst, u32 rot) {
     float (*m)[4] = dst;
-    float temp_f2;
-    float temp_f3;
+    float cosine;
+    float sine;
 
-    temp_f3 = EFF_SIN(rot);
-    temp_f2 = EFF_COS(rot);
+    sine = EFF_SIN(rot);
+    cosine = EFF_COS(rot);
     MMI_SQ_ZERO(0, m);
     MMI_SQ_ZERO(0x10, m);
     MMI_SQ_ZERO(0x20, m);
     MMI_SQ_ZERO(0x30, m);
-    m[0][0] = temp_f2;
-    m[0][1] = temp_f3;
+    m[0][0] = cosine;
+    m[0][1] = sine;
     m[2][2] = 1.0f;
-    m[1][1] = temp_f2;
+    m[1][1] = cosine;
     m[3][3] = 1.0f;
-    m[1][0] = (float)-temp_f3;
+    m[1][0] = -sine;
 }
 
-/* DEBT(FAKE) */
-void pppGetRotMatrixXYZ(void *arg0, s32 *arg1) {
-    u_long128 sp0[4];
-    u_long128 sp40[4];
-    u_long128 sp80[4];
-    u_long128 spC0[4];
-    register void *s0 __asm__("$16");
-    s32 *s1;
-    void *s2;
+/* Each composite rotation builds the axes in reverse application order. */
+typedef struct RotationMatrices {
+    Vec4 first[4];
+    Vec4 second[4];
+    Vec4 combined[4];
+    Vec4 third[4];
+} RotationMatrices __attribute__((aligned(16)));
 
-    s1 = arg1;
-    func_0026BEB0(sp0, s1[2]);
-    s0 = sp40;
-    func_0026BE48(s0, s1[1]);
-    s2 = sp80;
-    VU0_LQC2(28, 0x0, sp0);
-    VU0_LQC2(29, 0x10, sp0);
-    VU0_LQC2(30, 0x20, sp0);
-    VU0_LQC2(31, 0x30, sp0);
-    VU0_LQC2(24, 0x0, s0);
-    VU0_LQC2(25, 0x10, s0);
-    VU0_LQC2(26, 0x20, s0);
-    VU0_LQC2(27, 0x30, s0);
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf24x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf24y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf24z");
-    VU0_OP("vmaddw.xyzw $vf24, $vf31, $vf24w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf25x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf25y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf25z");
-    VU0_OP("vmaddw.xyzw $vf25, $vf31, $vf25w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf26x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf26y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf26z");
-    VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf26w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
-    VU0_OP("vmaddw.xyzw $vf27, $vf31, $vf27w");
-    VU0_SQC2(24, 0x0, s2);
-    VU0_SQC2(25, 0x10, s2);
-    VU0_SQC2(26, 0x20, s2);
-    VU0_SQC2(27, 0x30, s2);
-    s0 = spC0;
-    func_0026BDE0(s0, s1[0]);
-    VU0_LQC2(28, 0x0, s2);
-    VU0_LQC2(29, 0x10, s2);
-    VU0_LQC2(30, 0x20, s2);
-    VU0_LQC2(31, 0x30, s2);
-    VU0_LQC2(24, 0x0, s0);
-    VU0_LQC2(25, 0x10, s0);
-    VU0_LQC2(26, 0x20, s0);
-    VU0_LQC2(27, 0x30, s0);
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf24x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf24y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf24z");
-    VU0_OP("vmaddw.xyzw $vf24, $vf31, $vf24w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf25x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf25y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf25z");
-    VU0_OP("vmaddw.xyzw $vf25, $vf31, $vf25w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf26x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf26y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf26z");
-    VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf26w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
-    VU0_OP("vmaddw.xyzw $vf27, $vf31, $vf27w");
-    VU0_SQC2(24, 0x0, arg0);
-    VU0_SQC2(25, 0x10, arg0);
-    VU0_SQC2(26, 0x20, arg0);
-    VU0_SQC2(27, 0x30, arg0);
+void pppGetRotMatrixXYZ(void *dst, s32 *angles)
+{
+    RotationMatrices m;
+
+    func_0026BEB0(m.first, angles[2]);
+    func_0026BE48(m.second, angles[1]);
+    VU0_ABM_MUL_MATRIX(m.combined, m.first, m.second);
+    func_0026BDE0(m.third, angles[0]);
+    VU0_ABM_MUL_MATRIX(dst, m.combined, m.third);
 }
 
-/* DEBT(FAKE) */
-void func_0026C068(void *arg0, s32 *arg1) {
-    u_long128 sp0[4];
-    u_long128 sp40[4];
-    u_long128 sp80[4];
-    u_long128 spC0[4];
-    register void *s0 __asm__("$16");
-    s32 *s1;
-    void *s2;
+void func_0026C068(void *dst, s32 *angles)
+{
+    RotationMatrices m;
 
-    s1 = arg1;
-    func_0026BE48(sp0, s1[1]);
-    s0 = sp40;
-    func_0026BEB0(s0, s1[2]);
-    s2 = sp80;
-    VU0_LQC2(28, 0x0, sp0);
-    VU0_LQC2(29, 0x10, sp0);
-    VU0_LQC2(30, 0x20, sp0);
-    VU0_LQC2(31, 0x30, sp0);
-    VU0_LQC2(24, 0x0, s0);
-    VU0_LQC2(25, 0x10, s0);
-    VU0_LQC2(26, 0x20, s0);
-    VU0_LQC2(27, 0x30, s0);
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf24x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf24y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf24z");
-    VU0_OP("vmaddw.xyzw $vf24, $vf31, $vf24w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf25x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf25y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf25z");
-    VU0_OP("vmaddw.xyzw $vf25, $vf31, $vf25w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf26x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf26y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf26z");
-    VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf26w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
-    VU0_OP("vmaddw.xyzw $vf27, $vf31, $vf27w");
-    VU0_SQC2(24, 0x0, s2);
-    VU0_SQC2(25, 0x10, s2);
-    VU0_SQC2(26, 0x20, s2);
-    VU0_SQC2(27, 0x30, s2);
-    s0 = spC0;
-    func_0026BDE0(s0, s1[0]);
-    VU0_LQC2(28, 0x0, s2);
-    VU0_LQC2(29, 0x10, s2);
-    VU0_LQC2(30, 0x20, s2);
-    VU0_LQC2(31, 0x30, s2);
-    VU0_LQC2(24, 0x0, s0);
-    VU0_LQC2(25, 0x10, s0);
-    VU0_LQC2(26, 0x20, s0);
-    VU0_LQC2(27, 0x30, s0);
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf24x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf24y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf24z");
-    VU0_OP("vmaddw.xyzw $vf24, $vf31, $vf24w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf25x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf25y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf25z");
-    VU0_OP("vmaddw.xyzw $vf25, $vf31, $vf25w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf26x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf26y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf26z");
-    VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf26w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
-    VU0_OP("vmaddw.xyzw $vf27, $vf31, $vf27w");
-    VU0_SQC2(24, 0x0, arg0);
-    VU0_SQC2(25, 0x10, arg0);
-    VU0_SQC2(26, 0x20, arg0);
-    VU0_SQC2(27, 0x30, arg0);
+    func_0026BE48(m.first, angles[1]);
+    func_0026BEB0(m.second, angles[2]);
+    VU0_ABM_MUL_MATRIX(m.combined, m.first, m.second);
+    func_0026BDE0(m.third, angles[0]);
+    VU0_ABM_MUL_MATRIX(dst, m.combined, m.third);
 }
 
-/* DEBT(FAKE) */
-void func_0026C1B8(void *arg0, s32 *arg1) {
-    u_long128 sp0[4];
-    u_long128 sp40[4];
-    u_long128 sp80[4];
-    u_long128 spC0[4];
-    register void *s0 __asm__("$16");
-    s32 *s1;
-    void *s2;
+void func_0026C1B8(void *dst, s32 *angles)
+{
+    RotationMatrices m;
 
-    s1 = arg1;
-    func_0026BDE0(sp0, s1[0]);
-    s0 = sp40;
-    func_0026BEB0(s0, s1[2]);
-    s2 = sp80;
-    VU0_LQC2(28, 0x0, sp0);
-    VU0_LQC2(29, 0x10, sp0);
-    VU0_LQC2(30, 0x20, sp0);
-    VU0_LQC2(31, 0x30, sp0);
-    VU0_LQC2(24, 0x0, s0);
-    VU0_LQC2(25, 0x10, s0);
-    VU0_LQC2(26, 0x20, s0);
-    VU0_LQC2(27, 0x30, s0);
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf24x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf24y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf24z");
-    VU0_OP("vmaddw.xyzw $vf24, $vf31, $vf24w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf25x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf25y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf25z");
-    VU0_OP("vmaddw.xyzw $vf25, $vf31, $vf25w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf26x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf26y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf26z");
-    VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf26w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
-    VU0_OP("vmaddw.xyzw $vf27, $vf31, $vf27w");
-    VU0_SQC2(24, 0x0, s2);
-    VU0_SQC2(25, 0x10, s2);
-    VU0_SQC2(26, 0x20, s2);
-    VU0_SQC2(27, 0x30, s2);
-    s0 = spC0;
-    func_0026BE48(s0, s1[1]);
-    VU0_LQC2(28, 0x0, s2);
-    VU0_LQC2(29, 0x10, s2);
-    VU0_LQC2(30, 0x20, s2);
-    VU0_LQC2(31, 0x30, s2);
-    VU0_LQC2(24, 0x0, s0);
-    VU0_LQC2(25, 0x10, s0);
-    VU0_LQC2(26, 0x20, s0);
-    VU0_LQC2(27, 0x30, s0);
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf24x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf24y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf24z");
-    VU0_OP("vmaddw.xyzw $vf24, $vf31, $vf24w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf25x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf25y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf25z");
-    VU0_OP("vmaddw.xyzw $vf25, $vf31, $vf25w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf26x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf26y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf26z");
-    VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf26w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
-    VU0_OP("vmaddw.xyzw $vf27, $vf31, $vf27w");
-    VU0_SQC2(24, 0x0, arg0);
-    VU0_SQC2(25, 0x10, arg0);
-    VU0_SQC2(26, 0x20, arg0);
-    VU0_SQC2(27, 0x30, arg0);
+    func_0026BDE0(m.first, angles[0]);
+    func_0026BEB0(m.second, angles[2]);
+    VU0_ABM_MUL_MATRIX(m.combined, m.first, m.second);
+    func_0026BE48(m.third, angles[1]);
+    VU0_ABM_MUL_MATRIX(dst, m.combined, m.third);
 }
 
-/* DEBT(FAKE) */
-void func_0026C308(void *arg0, s32 *arg1) {
-    u_long128 sp0[4];
-    u_long128 sp40[4];
-    u_long128 sp80[4];
-    u_long128 spC0[4];
-    register void *s0 __asm__("$16");
-    s32 *s1;
-    void *s2;
+void func_0026C308(void *dst, s32 *angles)
+{
+    RotationMatrices m;
 
-    s1 = arg1;
-    func_0026BEB0(sp0, s1[2]);
-    s0 = sp40;
-    func_0026BDE0(s0, s1[0]);
-    s2 = sp80;
-    VU0_LQC2(28, 0x0, sp0);
-    VU0_LQC2(29, 0x10, sp0);
-    VU0_LQC2(30, 0x20, sp0);
-    VU0_LQC2(31, 0x30, sp0);
-    VU0_LQC2(24, 0x0, s0);
-    VU0_LQC2(25, 0x10, s0);
-    VU0_LQC2(26, 0x20, s0);
-    VU0_LQC2(27, 0x30, s0);
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf24x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf24y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf24z");
-    VU0_OP("vmaddw.xyzw $vf24, $vf31, $vf24w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf25x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf25y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf25z");
-    VU0_OP("vmaddw.xyzw $vf25, $vf31, $vf25w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf26x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf26y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf26z");
-    VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf26w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
-    VU0_OP("vmaddw.xyzw $vf27, $vf31, $vf27w");
-    VU0_SQC2(24, 0x0, s2);
-    VU0_SQC2(25, 0x10, s2);
-    VU0_SQC2(26, 0x20, s2);
-    VU0_SQC2(27, 0x30, s2);
-    s0 = spC0;
-    func_0026BE48(s0, s1[1]);
-    VU0_LQC2(28, 0x0, s2);
-    VU0_LQC2(29, 0x10, s2);
-    VU0_LQC2(30, 0x20, s2);
-    VU0_LQC2(31, 0x30, s2);
-    VU0_LQC2(24, 0x0, s0);
-    VU0_LQC2(25, 0x10, s0);
-    VU0_LQC2(26, 0x20, s0);
-    VU0_LQC2(27, 0x30, s0);
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf24x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf24y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf24z");
-    VU0_OP("vmaddw.xyzw $vf24, $vf31, $vf24w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf25x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf25y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf25z");
-    VU0_OP("vmaddw.xyzw $vf25, $vf31, $vf25w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf26x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf26y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf26z");
-    VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf26w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
-    VU0_OP("vmaddw.xyzw $vf27, $vf31, $vf27w");
-    VU0_SQC2(24, 0x0, arg0);
-    VU0_SQC2(25, 0x10, arg0);
-    VU0_SQC2(26, 0x20, arg0);
-    VU0_SQC2(27, 0x30, arg0);
+    func_0026BEB0(m.first, angles[2]);
+    func_0026BDE0(m.second, angles[0]);
+    VU0_ABM_MUL_MATRIX(m.combined, m.first, m.second);
+    func_0026BE48(m.third, angles[1]);
+    VU0_ABM_MUL_MATRIX(dst, m.combined, m.third);
 }
 
-/* DEBT(FAKE) */
-void func_0026C458(void *arg0, s32 *arg1) {
-    u_long128 sp0[4];
-    u_long128 sp40[4];
-    u_long128 sp80[4];
-    u_long128 spC0[4];
-    register void *s0 __asm__("$16");
-    s32 *s1;
-    void *s2;
+void func_0026C458(void *dst, s32 *angles)
+{
+    RotationMatrices m;
 
-    s1 = arg1;
-    func_0026BE48(sp0, s1[1]);
-    s0 = sp40;
-    func_0026BDE0(s0, s1[0]);
-    s2 = sp80;
-    VU0_LQC2(28, 0x0, sp0);
-    VU0_LQC2(29, 0x10, sp0);
-    VU0_LQC2(30, 0x20, sp0);
-    VU0_LQC2(31, 0x30, sp0);
-    VU0_LQC2(24, 0x0, s0);
-    VU0_LQC2(25, 0x10, s0);
-    VU0_LQC2(26, 0x20, s0);
-    VU0_LQC2(27, 0x30, s0);
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf24x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf24y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf24z");
-    VU0_OP("vmaddw.xyzw $vf24, $vf31, $vf24w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf25x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf25y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf25z");
-    VU0_OP("vmaddw.xyzw $vf25, $vf31, $vf25w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf26x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf26y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf26z");
-    VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf26w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
-    VU0_OP("vmaddw.xyzw $vf27, $vf31, $vf27w");
-    VU0_SQC2(24, 0x0, s2);
-    VU0_SQC2(25, 0x10, s2);
-    VU0_SQC2(26, 0x20, s2);
-    VU0_SQC2(27, 0x30, s2);
-    s0 = spC0;
-    func_0026BEB0(s0, s1[2]);
-    VU0_LQC2(28, 0x0, s2);
-    VU0_LQC2(29, 0x10, s2);
-    VU0_LQC2(30, 0x20, s2);
-    VU0_LQC2(31, 0x30, s2);
-    VU0_LQC2(24, 0x0, s0);
-    VU0_LQC2(25, 0x10, s0);
-    VU0_LQC2(26, 0x20, s0);
-    VU0_LQC2(27, 0x30, s0);
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf24x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf24y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf24z");
-    VU0_OP("vmaddw.xyzw $vf24, $vf31, $vf24w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf25x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf25y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf25z");
-    VU0_OP("vmaddw.xyzw $vf25, $vf31, $vf25w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf26x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf26y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf26z");
-    VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf26w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
-    VU0_OP("vmaddw.xyzw $vf27, $vf31, $vf27w");
-    VU0_SQC2(24, 0x0, arg0);
-    VU0_SQC2(25, 0x10, arg0);
-    VU0_SQC2(26, 0x20, arg0);
-    VU0_SQC2(27, 0x30, arg0);
+    func_0026BE48(m.first, angles[1]);
+    func_0026BDE0(m.second, angles[0]);
+    VU0_ABM_MUL_MATRIX(m.combined, m.first, m.second);
+    func_0026BEB0(m.third, angles[2]);
+    VU0_ABM_MUL_MATRIX(dst, m.combined, m.third);
 }
 
-/* DEBT(FAKE) */
-void func_0026C5A8(void *arg0, s32 *arg1) {
-    u_long128 sp0[4];
-    u_long128 sp40[4];
-    u_long128 sp80[4];
-    u_long128 spC0[4];
-    register void *s0 __asm__("$16");
-    s32 *s1;
-    void *s2;
+void func_0026C5A8(void *dst, s32 *angles)
+{
+    RotationMatrices m;
 
-    s1 = arg1;
-    func_0026BDE0(sp0, s1[0]);
-    s0 = sp40;
-    func_0026BE48(s0, s1[1]);
-    s2 = sp80;
-    VU0_LQC2(28, 0x0, sp0);
-    VU0_LQC2(29, 0x10, sp0);
-    VU0_LQC2(30, 0x20, sp0);
-    VU0_LQC2(31, 0x30, sp0);
-    VU0_LQC2(24, 0x0, s0);
-    VU0_LQC2(25, 0x10, s0);
-    VU0_LQC2(26, 0x20, s0);
-    VU0_LQC2(27, 0x30, s0);
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf24x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf24y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf24z");
-    VU0_OP("vmaddw.xyzw $vf24, $vf31, $vf24w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf25x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf25y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf25z");
-    VU0_OP("vmaddw.xyzw $vf25, $vf31, $vf25w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf26x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf26y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf26z");
-    VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf26w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
-    VU0_OP("vmaddw.xyzw $vf27, $vf31, $vf27w");
-    VU0_SQC2(24, 0x0, s2);
-    VU0_SQC2(25, 0x10, s2);
-    VU0_SQC2(26, 0x20, s2);
-    VU0_SQC2(27, 0x30, s2);
-    s0 = spC0;
-    func_0026BEB0(s0, s1[2]);
-    VU0_LQC2(28, 0x0, s2);
-    VU0_LQC2(29, 0x10, s2);
-    VU0_LQC2(30, 0x20, s2);
-    VU0_LQC2(31, 0x30, s2);
-    VU0_LQC2(24, 0x0, s0);
-    VU0_LQC2(25, 0x10, s0);
-    VU0_LQC2(26, 0x20, s0);
-    VU0_LQC2(27, 0x30, s0);
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf24x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf24y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf24z");
-    VU0_OP("vmaddw.xyzw $vf24, $vf31, $vf24w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf25x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf25y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf25z");
-    VU0_OP("vmaddw.xyzw $vf25, $vf31, $vf25w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf26x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf26y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf26z");
-    VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf26w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
-    VU0_OP("vmaddw.xyzw $vf27, $vf31, $vf27w");
-    VU0_SQC2(24, 0x0, arg0);
-    VU0_SQC2(25, 0x10, arg0);
-    VU0_SQC2(26, 0x20, arg0);
-    VU0_SQC2(27, 0x30, arg0);
+    func_0026BDE0(m.first, angles[0]);
+    func_0026BE48(m.second, angles[1]);
+    VU0_ABM_MUL_MATRIX(m.combined, m.first, m.second);
+    func_0026BEB0(m.third, angles[2]);
+    VU0_ABM_MUL_MATRIX(dst, m.combined, m.third);
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void func_0026C6F8(void *arg0, void *arg1, void *arg2) {
-    register s32 s0 __asm__("$16");
-    register s32 s1 __asm__("$17");
-    register void *s3 __asm__("$19");
-    s32 *v0;
-    s32 a1;
+typedef struct ScriptPosition {
+    s64 xy;
+    float z, w;
+} ScriptPosition;
 
-    s3 = (u8 *)arg0 + 0x10;
-    v0 = *(s32 **)((u8 *)arg2 + 0xC);
-    s1 = v0[2] + 0xA0;
-    s0 = v0[0] + 0xA0;
-    a1 = v0[1];
-    s1 = (s32)((u8 *)arg0 + s1);
-    a1 += 0xA0;
-    s0 = (s32)((u8 *)arg0 + s0);
-    __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
-    pppGetRotMatrixXYZ(s3, (s32 *)((u8 *)arg0 + a1));
-    VU0_LQC2(9, 0x0, s1);
-    VU0_LQC2(10, 0x0, s3);
-    VU0_LQC2(11, 0x10, s3);
-    VU0_LQC2(12, 0x20, s3);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_OP("vmuly.xyz $vf11, $vf11, $vf9y");
-    VU0_OP("vmulz.xyz $vf12, $vf12, $vf9z");
-    VU0_SQC2(10, 0x0, s3);
-    VU0_SQC2(11, 0x10, s3);
-    VU0_SQC2(12, 0x20, s3);
-    *(s64 *)((u8 *)arg0 + 0x40) = *(s64 *)((u8 *)s0 + 0);
-    *(float *)((u8 *)arg0 + 0x48) = *(float *)((u8 *)s0 + 8);
+/* Script slots 0, 1 and 2 hold translation, Euler angles and scale. */
+#define RESOLVE_TRANSFORM(o, slots, position, angles, scale) { \
+    int scaleOffset = (slots)[2] + (int)sizeof(*(o)); \
+    /* DEBT(REG): build the position address in place in s0. */ \
+    register int positionOffset __asm__("$16") = (slots)[0] + (int)sizeof(*(o)); \
+    (angles) = (slots)[1]; \
+    (scale) = (Vec4 *)((char *)(o) + scaleOffset); \
+    (angles) += sizeof(*(o)); \
+    (position) = (ScriptPosition *)((char *)(o) + positionOffset); \
+    /* DEBT(ORDER): finish resolving the scale and position before the angle address. */ \
+    __asm__("" : "+r"(scale), "+r"(position), "+r"(angles)); \
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void func_0026C7A0(void *arg0, void *arg1, void *arg2) {
-    register s32 s0 __asm__("$16");
-    register s32 s1 __asm__("$17");
-    register void *s3 __asm__("$19");
-    s32 *v0;
-    s32 a1;
-
-    s3 = (u8 *)arg0 + 0x10;
-    v0 = *(s32 **)((u8 *)arg2 + 0xC);
-    s1 = v0[2] + 0xA0;
-    s0 = v0[0] + 0xA0;
-    a1 = v0[1];
-    s1 = (s32)((u8 *)arg0 + s1);
-    a1 += 0xA0;
-    s0 = (s32)((u8 *)arg0 + s0);
-    __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
-    func_0026C068(s3, (s32 *)((u8 *)arg0 + a1));
-    VU0_LQC2(9, 0x0, s1);
-    VU0_LQC2(10, 0x0, s3);
-    VU0_LQC2(11, 0x10, s3);
-    VU0_LQC2(12, 0x20, s3);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_OP("vmuly.xyz $vf11, $vf11, $vf9y");
-    VU0_OP("vmulz.xyz $vf12, $vf12, $vf9z");
-    VU0_SQC2(10, 0x0, s3);
-    VU0_SQC2(11, 0x10, s3);
-    VU0_SQC2(12, 0x20, s3);
-    *(s64 *)((u8 *)arg0 + 0x40) = *(s64 *)((u8 *)s0 + 0);
-    *(float *)((u8 *)arg0 + 0x48) = *(float *)((u8 *)s0 + 8);
+#define SCALE_SCRIPT_BASIS(basis, scale) { \
+    VU0_LQC2(9, 0x0, scale); \
+    VU0_LQC2(10, 0x0, basis); \
+    VU0_LQC2(11, 0x10, basis); \
+    VU0_LQC2(12, 0x20, basis); \
+    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x"); \
+    VU0_OP("vmuly.xyz $vf11, $vf11, $vf9y"); \
+    VU0_OP("vmulz.xyz $vf12, $vf12, $vf9z"); \
+    VU0_SQC2(10, 0x0, basis); \
+    VU0_SQC2(11, 0x10, basis); \
+    VU0_SQC2(12, 0x20, basis); \
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void func_0026C848(void *arg0, void *arg1, void *arg2) {
-    register s32 s0 __asm__("$16");
-    register s32 s1 __asm__("$17");
-    register void *s3 __asm__("$19");
-    s32 *v0;
-    s32 a1;
+static inline void applyScriptTransform(ScriptWork *o, T6_PrEnt *ctx, void (*rotate)(void *, s32 *))
+{
+    /* DEBT(REG): retain the position in s0 across the rotation call. */
+    register ScriptPosition *position __asm__("$16");
+    Vec4 *scale;
+    /* DEBT(REG): use s3 for the basis passed to the VU operations. */
+    register Vec4 *basis __asm__("$19");
+    int *slots;
+    int angles;
 
-    s3 = (u8 *)arg0 + 0x10;
-    v0 = *(s32 **)((u8 *)arg2 + 0xC);
-    s1 = v0[2] + 0xA0;
-    s0 = v0[0] + 0xA0;
-    a1 = v0[1];
-    s1 = (s32)((u8 *)arg0 + s1);
-    a1 += 0xA0;
-    s0 = (s32)((u8 *)arg0 + s0);
-    __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
-    func_0026C308(s3, (s32 *)((u8 *)arg0 + a1));
-    VU0_LQC2(9, 0x0, s1);
-    VU0_LQC2(10, 0x0, s3);
-    VU0_LQC2(11, 0x10, s3);
-    VU0_LQC2(12, 0x20, s3);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_OP("vmuly.xyz $vf11, $vf11, $vf9y");
-    VU0_OP("vmulz.xyz $vf12, $vf12, $vf9z");
-    VU0_SQC2(10, 0x0, s3);
-    VU0_SQC2(11, 0x10, s3);
-    VU0_SQC2(12, 0x20, s3);
-    *(s64 *)((u8 *)arg0 + 0x40) = *(s64 *)((u8 *)s0 + 0);
-    *(float *)((u8 *)arg0 + 0x48) = *(float *)((u8 *)s0 + 8);
+    basis = o->m10;
+    slots = ctx->slot;
+    RESOLVE_TRANSFORM(o, slots, position, angles, scale);
+    rotate(basis, (s32 *)((char *)o + angles));
+    SCALE_SCRIPT_BASIS(basis, scale);
+    /* DEBT(CAST): copy x and y together without overwriting w. */
+    *(s64 *)&o->position = position->xy;
+    o->position.z = position->z;
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void func_0026C8F0(void *arg0, void *arg1, void *arg2) {
-    register s32 s0 __asm__("$16");
-    register s32 s1 __asm__("$17");
-    register void *s3 __asm__("$19");
-    s32 *v0;
-    s32 a1;
-
-    s3 = (u8 *)arg0 + 0x10;
-    v0 = *(s32 **)((u8 *)arg2 + 0xC);
-    s1 = v0[2] + 0xA0;
-    s0 = v0[0] + 0xA0;
-    a1 = v0[1];
-    s1 = (s32)((u8 *)arg0 + s1);
-    a1 += 0xA0;
-    s0 = (s32)((u8 *)arg0 + s0);
-    __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
-    func_0026C1B8(s3, (s32 *)((u8 *)arg0 + a1));
-    VU0_LQC2(9, 0x0, s1);
-    VU0_LQC2(10, 0x0, s3);
-    VU0_LQC2(11, 0x10, s3);
-    VU0_LQC2(12, 0x20, s3);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_OP("vmuly.xyz $vf11, $vf11, $vf9y");
-    VU0_OP("vmulz.xyz $vf12, $vf12, $vf9z");
-    VU0_SQC2(10, 0x0, s3);
-    VU0_SQC2(11, 0x10, s3);
-    VU0_SQC2(12, 0x20, s3);
-    *(s64 *)((u8 *)arg0 + 0x40) = *(s64 *)((u8 *)s0 + 0);
-    *(float *)((u8 *)arg0 + 0x48) = *(float *)((u8 *)s0 + 8);
+void func_0026C6F8(ScriptWork *o, void *key, T6_PrEnt *ctx)
+{
+    applyScriptTransform(o, ctx, pppGetRotMatrixXYZ);
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void func_0026C998(void *arg0, void *arg1, void *arg2) {
-    register s32 s0 __asm__("$16");
-    register s32 s1 __asm__("$17");
-    register void *s3 __asm__("$19");
-    s32 *v0;
-    s32 a1;
-
-    s3 = (u8 *)arg0 + 0x10;
-    v0 = *(s32 **)((u8 *)arg2 + 0xC);
-    s1 = v0[2] + 0xA0;
-    s0 = v0[0] + 0xA0;
-    a1 = v0[1];
-    s1 = (s32)((u8 *)arg0 + s1);
-    a1 += 0xA0;
-    s0 = (s32)((u8 *)arg0 + s0);
-    __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
-    func_0026C458(s3, (s32 *)((u8 *)arg0 + a1));
-    VU0_LQC2(9, 0x0, s1);
-    VU0_LQC2(10, 0x0, s3);
-    VU0_LQC2(11, 0x10, s3);
-    VU0_LQC2(12, 0x20, s3);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_OP("vmuly.xyz $vf11, $vf11, $vf9y");
-    VU0_OP("vmulz.xyz $vf12, $vf12, $vf9z");
-    VU0_SQC2(10, 0x0, s3);
-    VU0_SQC2(11, 0x10, s3);
-    VU0_SQC2(12, 0x20, s3);
-    *(s64 *)((u8 *)arg0 + 0x40) = *(s64 *)((u8 *)s0 + 0);
-    *(float *)((u8 *)arg0 + 0x48) = *(float *)((u8 *)s0 + 8);
+void func_0026C7A0(ScriptWork *o, void *key, T6_PrEnt *ctx)
+{
+    applyScriptTransform(o, ctx, func_0026C068);
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void func_0026CA40(void *arg0, void *arg1, void *arg2) {
-    register s32 s0 __asm__("$16");
-    register s32 s1 __asm__("$17");
-    register void *s3 __asm__("$19");
-    s32 *v0;
-    s32 a1;
-
-    s3 = (u8 *)arg0 + 0x10;
-    v0 = *(s32 **)((u8 *)arg2 + 0xC);
-    s1 = v0[2] + 0xA0;
-    s0 = v0[0] + 0xA0;
-    a1 = v0[1];
-    s1 = (s32)((u8 *)arg0 + s1);
-    a1 += 0xA0;
-    s0 = (s32)((u8 *)arg0 + s0);
-    __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
-    func_0026C5A8(s3, (s32 *)((u8 *)arg0 + a1));
-    VU0_LQC2(9, 0x0, s1);
-    VU0_LQC2(10, 0x0, s3);
-    VU0_LQC2(11, 0x10, s3);
-    VU0_LQC2(12, 0x20, s3);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_OP("vmuly.xyz $vf11, $vf11, $vf9y");
-    VU0_OP("vmulz.xyz $vf12, $vf12, $vf9z");
-    VU0_SQC2(10, 0x0, s3);
-    VU0_SQC2(11, 0x10, s3);
-    VU0_SQC2(12, 0x20, s3);
-    *(s64 *)((u8 *)arg0 + 0x40) = *(s64 *)((u8 *)s0 + 0);
-    *(float *)((u8 *)arg0 + 0x48) = *(float *)((u8 *)s0 + 8);
+void func_0026C848(ScriptWork *o, void *key, T6_PrEnt *ctx)
+{
+    applyScriptTransform(o, ctx, func_0026C308);
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void func_0026CAE8(void *arg0, void *arg1, void *arg2) {
-    u_long128 sp0[4];
-    register s32 s0 __asm__("$16");
-    register s32 s1 __asm__("$17");
-    void *s2;
-    s32 *v0;
-    void *v1;
-    void *a0;
-    s32 a1;
+void func_0026C8F0(ScriptWork *o, void *key, T6_PrEnt *ctx)
+{
+    applyScriptTransform(o, ctx, func_0026C1B8);
+}
 
-    v0 = *(s32 **)((u8 *)arg2 + 0xC);
-    s1 = v0[2] + 0xA0;
-    s0 = v0[0] + 0xA0;
-    a1 = v0[1];
-    s1 = (s32)((u8 *)arg0 + s1);
-    a1 += 0xA0;
-    s0 = (s32)((u8 *)arg0 + s0);
-    __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
-    pppGetRotMatrixXYZ(sp0, (s32 *)((u8 *)arg0 + a1));
-    VU0_LQC2(9, 0x0, s1);
-    VU0_LQC2(10, 0x0, sp0);
-    VU0_LQC2(11, 0x10, sp0);
-    VU0_LQC2(12, 0x20, sp0);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_OP("vmuly.xyz $vf11, $vf11, $vf9y");
-    VU0_OP("vmulz.xyz $vf12, $vf12, $vf9z");
-    VU0_SQC2(10, 0x0, sp0);
-    VU0_SQC2(11, 0x10, sp0);
-    VU0_SQC2(12, 0x20, sp0);
-    *(s64 *)((u8 *)arg0 + 0x40) = *(s64 *)((u8 *)s0 + 0);
-    v1 = D_006A39B0;
-    a0 = &sp0[3];
-    *(float *)((u8 *)sp0 + 0x38) = *(float *)((u8 *)s0 + 8);
-    *(s64 *)((u8 *)sp0 + 0) = *(s64 *)((u8 *)s0 + 0);
-    VU0_LQC2(27, 0x0, a0);
-    VU0_LQC2(28, 0x0, v1);
-    VU0_LQC2(29, 0x10, v1);
-    VU0_LQC2(30, 0x20, v1);
-    VU0_LQC2(31, 0x30, v1);
+void func_0026C998(ScriptWork *o, void *key, T6_PrEnt *ctx)
+{
+    applyScriptTransform(o, ctx, func_0026C458);
+}
+
+void func_0026CA40(ScriptWork *o, void *key, T6_PrEnt *ctx)
+{
+    applyScriptTransform(o, ctx, func_0026C5A8);
+}
+
+void func_0026CAE8(ScriptWork *o, void *key, T6_PrEnt *ctx)
+{
+    Vec4 local[4] __attribute__((aligned(16)));
+    register ScriptPosition *position __asm__("$16"); /* DEBT(REG): retain the position in s0 across rotation */
+    Vec4 *scale;
+    void *result;
+    int *slots;
+    void *view;
+    void *translation;
+    void *projection;
+    int angles;
+
+    slots = ctx->slot;
+    RESOLVE_TRANSFORM(o, slots, position, angles, scale);
+    pppGetRotMatrixXYZ(local, (s32 *)((char *)o + angles));
+    SCALE_SCRIPT_BASIS(local, scale);
+    /* DEBT(CAST): paired x/y stores to the object and the first matrix row. */
+    *(s64 *)&o->position = position->xy;
+    view = D_006A39B0;
+    translation = &local[3];
+    local[3].z = position->z;
+    *(s64 *)&local[0] = position->xy;
+    VU0_LQC2(27, 0x0, translation);
+    VU0_LQC2(28, 0x0, view);
+    VU0_LQC2(29, 0x10, view);
+    VU0_LQC2(30, 0x20, view);
+    VU0_LQC2(31, 0x30, view);
     VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
     VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
     VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
     VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf0w");
-    VU0_SQC2(26, 0x0, a0);
-    s2 = (u8 *)arg0 + 0x50;
-    v0 = (s32 *)D_006A3A70;
-    VU0_LQC2(28, 0x0, v0);
-    VU0_LQC2(29, 0x10, v0);
-    VU0_LQC2(30, 0x20, v0);
-    VU0_LQC2(31, 0x30, v0);
-    VU0_LQC2(24, 0x0, sp0);
-    VU0_LQC2(25, 0x10, sp0);
-    VU0_LQC2(26, 0x20, sp0);
-    VU0_LQC2(27, 0x30, sp0);
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf24x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf24y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf24z");
-    VU0_OP("vmaddw.xyzw $vf24, $vf31, $vf24w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf25x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf25y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf25z");
-    VU0_OP("vmaddw.xyzw $vf25, $vf31, $vf25w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf26x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf26y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf26z");
-    VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf26w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
-    VU0_OP("vmaddw.xyzw $vf27, $vf31, $vf27w");
-    VU0_SQC2(24, 0x0, s2);
-    VU0_SQC2(25, 0x10, s2);
-    VU0_SQC2(26, 0x20, s2);
-    VU0_SQC2(27, 0x30, s2);
+    VU0_SQC2(26, 0x0, translation);
+    result = o->m50;
+    projection = D_006A3A70;
+    VU0_ABM_MUL_MATRIX(result, projection, local);
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void func_0026CC38(void *arg0, void *arg1, void *arg2) {
-    register s32 s0 __asm__("$16");
-    register s32 s1 __asm__("$17");
-    register void *s3 __asm__("$19");
-    s32 *v0;
-    s32 a1;
-
-    s3 = (u8 *)arg0 + 0x10;
-    v0 = *(s32 **)((u8 *)arg2 + 0xC);
-    s1 = v0[2] + 0xA0;
-    s0 = v0[0] + 0xA0;
-    a1 = v0[1];
-    s1 = (s32)((u8 *)arg0 + s1);
-    a1 += 0xA0;
-    s0 = (s32)((u8 *)arg0 + s0);
-    __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
-    pppGetRotMatrixXYZ(s3, (s32 *)((u8 *)arg0 + a1));
-    VU0_LQC2(9, 0x0, s1);
-    VU0_LQC2(10, 0x0, s3);
-    VU0_LQC2(11, 0x10, s3);
-    VU0_LQC2(12, 0x20, s3);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_OP("vmuly.xyz $vf11, $vf11, $vf9y");
-    VU0_OP("vmulz.xyz $vf12, $vf12, $vf9z");
-    VU0_SQC2(10, 0x0, s3);
-    VU0_SQC2(11, 0x10, s3);
-    VU0_SQC2(12, 0x20, s3);
-    *(s64 *)((u8 *)arg0 + 0x40) = *(s64 *)((u8 *)s0 + 0);
-    *(float *)((u8 *)arg0 + 0x48) = *(float *)((u8 *)s0 + 8);
+void func_0026CC38(ScriptWork *o, void *key, T6_PrEnt *ctx)
+{
+    applyScriptTransform(o, ctx, pppGetRotMatrixXYZ);
 }

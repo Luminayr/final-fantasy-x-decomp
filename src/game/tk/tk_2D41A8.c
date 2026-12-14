@@ -411,9 +411,8 @@ void func_002D4D58(float *out, float a, float b, float c)
     out[2] = (float) (func_002D4218(angleB) * a);
 }
 
-void func_002D4E50(s32 a, void *b, s32 n, s32 mode, float t)
+void func_002D4E50(float *out, Vec4 *pts, s32 n, s32 mode, float t)
 {
-    Vec4 *pts = (Vec4 *)b;
     float w[4] __attribute__((aligned(16)));
     float tt;
     float step;
@@ -443,10 +442,10 @@ void func_002D4E50(s32 a, void *b, s32 n, s32 mode, float t)
             }
             {
                 float s = 1.0f - tt;
-                ((Vec4 *)a)->x = s * pts[0].x + tt + pts[1].x;
-                ((Vec4 *)a)->y = s * pts[0].y + tt + pts[1].y;
-                ((Vec4 *)a)->z = s * pts[0].z + tt + pts[1].z;
-                ((Vec4 *)a)->w = s * pts[0].w + tt + pts[1].w;
+                out[0] = s * pts[0].x + tt + pts[1].x;
+                out[1] = s * pts[0].y + tt + pts[1].y;
+                out[2] = s * pts[0].z + tt + pts[1].z;
+                out[3] = s * pts[0].w + tt + pts[1].w;
             }
             return;
         }
@@ -454,18 +453,18 @@ void func_002D4E50(s32 a, void *b, s32 n, s32 mode, float t)
         switch (n) {
         case 0:
         case 1:
-            ((Vec4 *)a)->y = 0.0f;
-            ((Vec4 *)a)->x = 1.0f;
-            ((Vec4 *)a)->z = 0.0f;
-            ((Vec4 *)a)->w = 1.0f;
+            out[1] = 0.0f;
+            out[0] = 1.0f;
+            out[2] = 0.0f;
+            out[3] = 1.0f;
             return;
         case 2:
-            ((Vec4 *)a)->x = pts[1].x - pts[0].x;
-            ((Vec4 *)a)->y = pts[1].y - pts[0].y;
-            ((Vec4 *)a)->z = pts[1].z - pts[0].z;
-            ((Vec4 *)a)->w = 0.0f;
-            func_002D42C8((Vec4 *)a);
-            ((Vec4 *)a)->w = 1.0f;
+            out[0] = pts[1].x - pts[0].x;
+            out[1] = pts[1].y - pts[0].y;
+            out[2] = pts[1].z - pts[0].z;
+            out[3] = 0.0f;
+            func_002D42C8((Vec4 *)out);
+            out[3] = 1.0f;
             return;
         }
     }
@@ -505,7 +504,7 @@ void func_002D4E50(s32 a, void *b, s32 n, s32 mode, float t)
         VU0_OP("vmulax.xyzw ACC, $vf1, $vf4x");
         VU0_OP("vmadday.xyzw ACC, $vf2, $vf4y");
         VU0_OP("vmaddz.xyzw $vf5, $vf3, $vf4z");
-        VU0_SQC2(5, 0x0, a);
+        VU0_SQC2(5, 0x0, out);
     } else {
         w[2] = u;
         w[0] = u - 1.0f;
@@ -525,21 +524,20 @@ void func_002D4E50(s32 a, void *b, s32 n, s32 mode, float t)
         VU0_OP("vwaitq");
         VU0_OP("vmulq.xyz $vf6, $vf5, Q");
         VU0_OP("vaddx.w $vf6, $vf0, $vf0x");
-        VU0_SQC2(6, 0x0, a);
+        VU0_SQC2(6, 0x0, out);
     }
 }
 
-void TkMtCalcSpline(s32 a, void *b, s32 c, float f) {
-    func_002D4E50(a, b, c, 1, f);
+void TkMtCalcSpline(float *out, Vec4 *pts, s32 c, float f) {
+    func_002D4E50(out, pts, c, 1, f);
 }
 
-void func_002D5188(s32 a, void *b, s32 c, float f) {
-    func_002D4E50(a, b, c, 0, f);
+void func_002D5188(float *out, Vec4 *pts, s32 c, float f) {
+    func_002D4E50(out, pts, c, 0, f);
 }
 
-void func_002D5190(s32 a, void *b, s32 n, s32 mode, float t)
+void func_002D5190(float *out, Vec4 *pts, s32 n, s32 mode, float t)
 {
-    Vec4 *pts = (Vec4 *)b;
     float w[4] __attribute__((aligned(16)));
     float tt;
     float step;
@@ -560,7 +558,7 @@ void func_002D5190(s32 a, void *b, s32 n, s32 mode, float t)
     case 1:
     case 2:
     case 3:
-        func_002D4E50(a, b, n, mode, tt);
+        func_002D4E50(out, pts, n, mode, tt);
         return;
     }
 
@@ -606,7 +604,7 @@ void func_002D5190(s32 a, void *b, s32 n, s32 mode, float t)
         VU0_OP("vmadday.xyzw ACC, $vf2, $vf5y");
         VU0_OP("vmaddaz.xyzw ACC, $vf3, $vf5z");
         VU0_OP("vmaddw.xyzw $vf6, $vf4, $vf5w");
-        VU0_SQC2(6, 0x0, a);
+        VU0_SQC2(6, 0x0, out);
     } else {
         w[0] = u * -0.5f * u + u - 0.5f;
         w[1] = u * 1.5f * u - (u + u);
@@ -629,16 +627,16 @@ void func_002D5190(s32 a, void *b, s32 n, s32 mode, float t)
         VU0_OP("vwaitq");
         VU0_OP("vmulq.xyz $vf7, $vf6, Q");
         VU0_OP("vaddx.w $vf7, $vf0, $vf0x");
-        VU0_SQC2(7, 0x0, a);
+        VU0_SQC2(7, 0x0, out);
     }
 }
 
-void func_002D5448(s32 a, void *b, s32 c, float f) {
-    func_002D5190(a, b, c, 1, f);
+void func_002D5448(float *out, Vec4 *pts, s32 c, float f) {
+    func_002D5190(out, pts, c, 1, f);
 }
 
-void func_002D5450(s32 a, void *b, s32 c, float f) {
-    func_002D5190(a, b, c, 0, f);
+void func_002D5450(float *out, Vec4 *pts, s32 c, float f) {
+    func_002D5190(out, pts, c, 0, f);
 }
 
 int func_002D5458(Vec4 *p0, Vec4 *p1, Vec4 *p2, Vec4 *p3)

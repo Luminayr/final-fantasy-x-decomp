@@ -18,7 +18,7 @@ void func_002B1720(void)
         s++;
         D_006EA8B0[i] = 0;
     }
-    pppInitEnv((HeapMgr *)&D_006F2CB0, 0, D_00373820, 0x80000);
+    pppInitEnv(&D_006F2CB0, 0, D_00373820, 0x80000);
 }
 
 void func_002B17B8(void)
@@ -41,7 +41,6 @@ typedef struct {
 } D2008250View;
 
 extern D2008250View _op_d2008250 __asm__("D_2008250");
-extern HeapMgrV *_op_cur_heap __asm__("D_006A3924");
 
 void func_002B17D0(void)
 {
@@ -133,12 +132,12 @@ void func_002B19C8(void)
 void func_002B1A48(V6HeapOwner *o)
 {
     HeapCfg *c = o->cfg;
-    HeapMgrV *m = &D_006F2CB0;
+    HeapMgr *m = &D_006F2CB0;
 
-    m->w20 = c->w14;
+    m->res = c->res;
     m->tbl = c->tbl;
-    m->p28 = c->p1C;
-    _op_cur_heap = m;
+    m->grp = c->grp;
+    D_006A3924 = m;
     if (func_002A5488((char *)c) == 0) {
         _pppInitData(c, D_0036F210);
     }
@@ -146,7 +145,6 @@ void func_002B1A48(V6HeapOwner *o)
 
 extern char D_00575AF0[];
 struct PppMngFull;
-void _pppStartPart(struct PppMngFull *mng, s32 a1, u32 *pdt, s32 a3);
 
 typedef struct OpPartOwner {
     u8 pad0[0x1A];
@@ -166,18 +164,18 @@ typedef struct OpPartOwner {
 void func_002B1AB8(OpPartOwner *o)
 {
     HeapCfg *c = o->cfg.p;
-    HeapMgrV *m = &D_006F2CB0;
+    HeapMgr *m = &D_006F2CB0;
     s16 i;
     int key;
 
-    m->w20 = c->w14;
+    m->res = c->res;
     m->tbl = c->tbl;
-    m->p28 = c->p1C;
-    _op_cur_heap = m;
+    m->grp = c->grp;
+    D_006A3924 = m;
     key = (o->resIdx << 16) + o->partId;
     for (i = 0; i < 0x100; i++) {
         if ((int)D_006EA8B0[i] == key) {
-            _op_cur_heap = &D_006F2CB0;
+            D_006A3924 = &D_006F2CB0;
             _pppAllFreePObject(&D_006EACB0[i]);
             goto found;
         }
@@ -190,26 +188,26 @@ void func_002B1AB8(OpPartOwner *o)
     func_00120108(D_00575AF0);
     func_002EA328(1);
 found:
-    _op_cur_heap = &D_006F2CB0;
+    D_006A3924 = &D_006F2CB0;
     D_006EA8B0[i] = (void *)key;
     o->slot = &D_006EACB0[i];
-    _pppStartPart((struct PppMngFull *)&D_006EACB0[i], 0x1000, (u32 *)((*(int **)((u8 *)o->cfg.p + 0x10))[o->subIdx]), 1);
+    _pppStartPart(&D_006EACB0[i], 0x1000, o->cfg.p->parts[o->subIdx], 1);
 }
 
 int op_part_run(V6HeapOwner *o)
 {
     Slot80 *s = o->slot;
     HeapCfg *c = o->cfg;
-    HeapMgrV *m = &D_006F2CB0;
+    HeapMgr *m = &D_006F2CB0;
     int r;
 
-    _op_cur_heap = m;
-    m->w20 = c->w14;
+    D_006A3924 = m;
+    m->res = c->res;
     m->tbl = c->tbl;
-    m->p28 = c->p1C;
+    m->grp = c->grp;
     r = _pppRunPart(s, 0x30);
     if (r != 0) {
-        _op_cur_heap = m;
+        D_006A3924 = m;
         D_006EA8B0[s->h1E] = 0;
         _pppAllFreePObject(s);
     }
@@ -223,11 +221,11 @@ void func_002B1CF8(void)
 {
     int i;
 
-    D_006A3924 = (HeapMgr *)&D_006F2CB0;
+    D_006A3924 = &D_006F2CB0;
     for (i = 0; i < 0x100; i++) {
         if (D_006EA8B0[i] != 0) {
             D_006EA8B0[i] = 0;
-            D_006A3924 = (HeapMgr *)&D_006F2CB0;
+            D_006A3924 = &D_006F2CB0;
             _pppAllFreePObject(&D_006EACB0[i]);
         }
     }
@@ -246,7 +244,7 @@ void func_002B1D88(void *arg0) {
         if (temp_16 != 0) {
             hi = 0x006A0000;
             __asm__ volatile("" : "+r"(hi));
-            val = (HeapMgr *) &D_006F2CB0;
+            val = &D_006F2CB0;
             __asm__ volatile("" : "+r"(val));
             a0 = temp_16;
             __asm__ volatile("" : "+r"(a0));

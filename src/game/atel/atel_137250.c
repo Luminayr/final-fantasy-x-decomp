@@ -5,14 +5,14 @@
 
 int func_00137250(Actor *a, void *op, ScriptCtx *ctx) {
     int ok = 0;
-    const char *s = (const char *)func_0013A8A0(AtelPopStackInteger(a, ctx)); /* DEBT(CAST): int returned, used as a string */
+    const char *s = func_0013A8A0(AtelPopStackInteger(a, ctx));
     int room = func_001BDDC8(0);
 
     if ((u32)func_002F0840(s) < (u32)room) {
-        Rec14 *r = MsGetSaveChrName(0);
+        char *r = MsGetSaveChrName(0);
 
         if (r != 0) {
-            func_002F072C((char *)r, s); /* DEBT(CAST): record used as a string buffer */
+            func_002F072C(r, s);
             ok = 1;
         }
     }
@@ -23,7 +23,7 @@ int func_001372D8(Actor *a, void *op, ScriptCtx *ctx) {
     int x = AtelPopStackInteger(a, ctx);
     int y = AtelPopStackInteger(a, ctx);
 
-    SndMusicStandby(AtelGetRealVarAdrs(a, y), x);
+    SndMusicStandby((int)AtelGetRealVarAdrs(a, y), x);
     return 1;
 }
 
@@ -57,7 +57,7 @@ int func_001373F0(Actor *a, void *op, ScriptCtx *ctx) {
     int y = AtelPopStackInteger(a, ctx);
     int flags = AtelPopStackInteger(a, ctx);
 
-    func_002D4338(s->f20 - st->f34);
+    func_002D4338(s->target.yaw - st->f34);
     if (flags & 2) {
         return x;
     }
@@ -149,7 +149,7 @@ int func_00137718(Actor *a, void *op, ScriptCtx *ctx) {
     int z = AtelPopStackInteger(a, ctx);
     SysVt *vt;
 
-    x = AtelGetRealVarAdrs(a, x);
+    x = (int)AtelGetRealVarAdrs(a, x);
     vt = GetCD();
     vt->f10(z);
     vt->f0(y, x, 0, 0);

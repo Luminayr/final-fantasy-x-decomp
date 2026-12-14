@@ -21,22 +21,22 @@ void func_00154470(Actor *a, void *op, ScriptCtx *ctx, int which)
 {
     Actor *actor = a;
     ScriptCtx *sc = ctx;
-    int z = AtelGetRealVarAdrs(actor, AtelPopStackInteger(actor, sc));
-    int y = AtelGetRealVarAdrs(actor, AtelPopStackInteger(actor, sc));
-    int x = AtelGetRealVarAdrs(actor, AtelPopStackInteger(actor, sc));
+    float *z = AtelGetRealVarAdrs(actor, AtelPopStackInteger(actor, sc));
+    float *y = AtelGetRealVarAdrs(actor, AtelPopStackInteger(actor, sc));
+    float *x = AtelGetRealVarAdrs(actor, AtelPopStackInteger(actor, sc));
 
-    func_001A9EF0(func_00154218(a, 0, 0), which, (float *)x, (float *)y, (float *)z); /* DEBT(CAST): AtelGetRealVarAdrs returns the address as int */
+    func_001A9EF0(func_00154218(a, 0, 0), which, x, y, z);
 }
 
 void func_00154530(Actor *a, void *op, ScriptCtx *ctx, int which)
 {
     Actor *actor = a;
     ScriptCtx *sc = ctx;
-    int z = AtelGetRealVarAdrs(actor, AtelPopStackInteger(actor, sc));
-    int y = AtelGetRealVarAdrs(actor, AtelPopStackInteger(actor, sc));
-    int x = AtelGetRealVarAdrs(actor, AtelPopStackInteger(actor, sc));
+    float *z = AtelGetRealVarAdrs(actor, AtelPopStackInteger(actor, sc));
+    float *y = AtelGetRealVarAdrs(actor, AtelPopStackInteger(actor, sc));
+    float *x = AtelGetRealVarAdrs(actor, AtelPopStackInteger(actor, sc));
 
-    func_001A9F50(func_00154218(a, 0, 0), which, (float *)x, (float *)y, (float *)z); /* DEBT(CAST): AtelGetRealVarAdrs returns the address as int */
+    func_001A9F50(func_00154218(a, 0, 0), which, x, y, z);
 }
 
 void func_001545F0(Actor *a, void *op, ScriptCtx *ctx, int which, int mode)

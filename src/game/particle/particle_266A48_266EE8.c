@@ -8,12 +8,12 @@
 #include "ffx/u4.h"
 #include "ffx/v6.h"
 
-/* unlink p from the list headed by t */
-void func_00266EE8(ObjTable *t, char *p)
+/* unlink n from the list headed by t */
+void func_00266EE8(ObjTable *t, ListNode *n)
 {
-    ListNode *n = (ListNode *)p;
+    u16 *count = &t->u.head.count;
 
     n->next->prev = n->prev;
-    t->count--;
+    (*count)--;
     n->prev->next = n->next;
 }

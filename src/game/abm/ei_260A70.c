@@ -402,7 +402,7 @@ void func_00261728(int ch, int idx)
     WorkEnt *e = &lpamng->ents[idx];
     s32 *save = (s32 *)MsGetSaveMenu();
 
-    pppCreateHeap((HHead *)D_006A3690, (HBlk *)0x1E81000, 0x7D000);
+    pppCreateHeap(&D_006A3690->main, (HBlk *)0x1E81000, 0x7D000);
     if (((*save >> 14) & 3) != 2) {
         func_002560D0(D_006A3610, 0, e->x, e->y, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
     } else {
@@ -456,7 +456,7 @@ void func_002618E0(void)
             lpamng->u11600.b.f11601 = 0;
             SndSepPlaySimple(0x80000070);
             LPA(u_long128, 0x11310) = *(u_long128 *)v0;
-            pppCreateHeap((HHead *)D_006A3690, (HBlk *)0x1E81000, 0x7D000);
+            pppCreateHeap(&D_006A3690->main, (HBlk *)0x1E81000, 0x7D000);
             func_002560D0(D_006A3610, 1, v0[0], v0[1], 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
             {
                 s32 off = lpamng->movingPlayer * sizeof(S6Pt50) + offsetof(GlobalWork, points);
@@ -511,7 +511,7 @@ void func_00261C40(int ch, int idx)
     lpamng->moveTarget = idx;
     lpamng->moveProgress = 0.0f;
     lpamng->movingPlayer = ch;
-    pppCreateHeap((HHead *)D_006A3690, (HBlk *)0x1E81000, 0x7D000);
+    pppCreateHeap(&D_006A3690->main, (HBlk *)0x1E81000, 0x7D000);
     func_002560D0(D_006A3610, 2, e->x, e->y, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
     if (lpamng->next_b == 0) {
         lpamng->next_b = lpamng->cb_b;
@@ -579,7 +579,7 @@ void abmap_cheng_panel(int a0, int idx)
     WorkEnt *e = &lpamng->ents[idx];
     s32 *save = (s32 *)MsGetSaveMenu();
 
-    pppCreateHeap((HHead *)D_006A3690, (HBlk *)0x1E81000, 0x7D000);
+    pppCreateHeap(&D_006A3690->main, (HBlk *)0x1E81000, 0x7D000);
     if (((*save >> 14) & 3) != 2) {
         func_002560D0(D_006A3610, 3, e->x, e->y, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
     } else {
@@ -1751,7 +1751,6 @@ extern void func_00260F60(void);
 extern void func_00259678(void);
 extern void func_00256478(void);
 extern void func_002622D0(void);
-extern void pppInitEnv(void *, void *, void *, int);
 extern void func_0025AEF0(int, int, int, int, int, int, int, int, void *, void *);
 extern void func_0025AFA0(int);
 
@@ -1797,7 +1796,7 @@ void func_00264B20(void)
     func_00259678();
     func_00256478();
     func_002622D0();
-    pppInitEnv(&D_006A3690, &D_00327970, (void *)0x1E81000, 0x7D000);
+    pppInitEnv(D_006A3690, &D_00327970, (void *)0x1E81000, 0x7D000);
     func_0025AEF0(0, 0x12, 0, 0x1E, 1, 1, 0, 0, func_002645A8, func_002645D8);
     func_0025AFA0(0);
     if (D_006A3600 != 0) {

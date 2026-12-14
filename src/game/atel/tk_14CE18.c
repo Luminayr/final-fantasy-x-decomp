@@ -7,46 +7,42 @@
 #include "ffx/u0.h"
 #include "ffx/u1.h"
 
-static inline int ClampU8(int i)
+enum {
+    RUMBLE_SEQUENCE = 1,
+    RUMBLE_RAMP = 2,
+    RUMBLE_SEQUENCE_END = 0x200,
+    RUMBLE_RAMP_END = -2
+};
+
+AtelRumbleSlot *func_0014CE18(int i)
 {
-    if (i >= 0) {
-        if (i >= 0x100) {
-            return 0xFF;
-        }
-        return i;
-    }
-    return 0;
+    return RUMBLE_SLOT(i);
 }
 
-Ent24 *func_0014CE18(int i)
+void func_0014CE48(AtelRumbleChannel *r)
 {
-    return ENT24(i);
+    r->next = 0;
+    r->elapsed = 0;
+    r->duration = 0;
+    r->start = 0;
+    r->target = 0;
+    r->current = 0;
 }
 
-void func_0014CE48(Rec14CE48 *r)
-{
-    r->x0 = 0;
-    r->x4 = 0;
-    r->x6 = 0;
-    r->x8 = 0;
-    r->x9 = 0;
-    r->xA = 0;
-}
-
-void func_0014CE68(Ent24 *e)
+void func_0014CE68(AtelRumbleSlot *e)
 {
     int i;
 
-    e->x22 = 0;
-    e->x20 = 0;
+    e->mode = 0;
+    e->starts = 0;
     for (i = 0; i < 2; i++) {
-        func_0014CE48(&e->rec[i]);
+        func_0014CE48(&e->channels[i]);
     }
 }
 
 int func_0014CEB0(int i)
 {
-    return func_0014CE18(i)->x22;
+    return func_0014CE18(i)->mode;
 }
 
 void func_0014CED0(int bit, int on)
@@ -75,215 +71,217 @@ void func_0014CF38(void)
     func_0014D4E8(0);
 }
 
-Ent24 *func_0014CF88(int i)
+AtelRumbleSlot *func_0014CF88(int i)
 {
-    Ent24 *e = func_0014CE18(i);
+    AtelRumbleSlot *e = func_0014CE18(i);
 
-    e->x22 = 0;
-    e->x20++;
+    e->mode = 0;
+    e->starts++;
     return e;
 }
 
-u8 *func_0014CFB8(u32 a, int b, u8 *c)
+AtelRumbleKey *func_0014CFB8(u32 effect, int channel, AtelRumbleBank *bank)
 {
     int off;
+    AtelRumbleEffect *entry;
     u8 *p;
-    u16 *q;
+    u16 *length;
 
-    if (a >= 0x40 || c == 0) {
+    if (effect >= 64 || bank == 0) {
         return 0;
     }
-    off = ((s32 *)c)[a];
+    off = *(effect + bank->offsets);
     if (off == 0) {
         return 0;
     }
-    p = c + off;
-    if (*(u16 *)(p + (b << 1)) == 0) {
+    p = (u8 *)bank + off;
+    entry = (AtelRumbleEffect *)p;
+    if (entry->lengths[channel] == 0) {
         return 0;
     }
-    if (b > 0) {
-        q = (u16 *)p;
+    if (channel > 0) {
+        length = entry->lengths;
         do {
-            p += *q;
-            b--;
-            q++;
-        } while (b != 0);
+            p += *length;
+            channel--;
+            length++;
+        } while (channel != 0);
     }
-    return p + 4;
+    return (AtelRumbleKey *)(p + sizeof(*entry));
 }
 
-void func_0014D028(Rec14CE48 *r)
+void func_0014D028(AtelRumbleChannel *r)
 {
-    r->x0 = 0;
-    r->x4 = 0;
-    r->x8 = 0;
-    r->x9 = 0;
-    r->x6 = -2;
+    r->next = 0;
+    r->elapsed = 0;
+    r->start = 0;
+    r->target = 0;
+    r->duration = RUMBLE_RAMP_END;
 }
 
-void func_0014D048(Rec14CE48 *r, u8 *p)
+void func_0014D048(AtelRumbleChannel *r, AtelRumbleKey *p)
 {
-    r->x4 = 0;
-    r->x6 = (p[1] + 1) << 1;
-    r->x8 = p[0];
-    r->x9 = p[2];
-    p += 2;
-    r->x0 = p;
+    r->elapsed = 0;
+    r->duration = (p->duration + 1) << 1;
+    r->start = p->strength;
+    r->target = p[1].strength;
+    p++;
+    r->next = p;
 }
 
-void func_0014D078(Rec14CE48 *r, u8 *p)
+void func_0014D078(AtelRumbleChannel *r, AtelRumbleKey *p)
 {
     if (p) {
         func_0014D048(r, p);
     } else {
-        r->x0 = 0;
-        r->x4 = 0;
-        r->x8 = 0;
-        r->x9 = 0;
-        r->x6 = 0x200;
+        r->next = 0;
+        r->elapsed = 0;
+        r->start = 0;
+        r->target = 0;
+        r->duration = RUMBLE_SEQUENCE_END;
     }
 }
 
-void func_0014D0A0(Rec14CE48 *r, u8 *p, u8 *q)
+void func_0014D0A0(AtelRumbleChannel *r, AtelRumbleKey *p, AtelRumbleKey *q)
 {
     func_0014D078(r, p);
     func_0014D078(r + 1, q);
 }
 
-void func_0014D0D8(Ent24 *e, int on, u8 *b, u8 *c)
+void func_0014D0D8(AtelRumbleSlot *e, int on, AtelRumbleKey *b, AtelRumbleKey *c)
 {
-    if (on == 1) {
-        func_0014D0A0(e->rec, b, c);
+    if (on == RUMBLE_SEQUENCE) {
+        func_0014D0A0(e->channels, b, c);
     } else {
         on = 0;
     }
-    e->x22 = on;
+    e->mode = on;
 }
 
-void func_0014D130(Ent24 *e)
+void func_0014D130(AtelRumbleSlot *e)
 {
-    Rec14CE48 *r0 = &e->rec[0];
-    Rec14CE48 *r1 = &e->rec[1];
+    AtelRumbleChannel *r0 = &e->channels[0];
+    AtelRumbleChannel *r1 = &e->channels[1];
 
-    switch (e->x22) {
-    case 1:
-        if (r0->x6 == 0x200 && r1->x6 == 0x200) {
-            e->x22 = 0;
+    switch (e->mode) {
+    case RUMBLE_SEQUENCE:
+        if (r0->duration == RUMBLE_SEQUENCE_END && r1->duration == RUMBLE_SEQUENCE_END) {
+            e->mode = 0;
         }
         break;
-    case 2:
-        if (r0->x6 == -2 && r1->x6 == -2) {
-            e->x22 = 0;
+    case RUMBLE_RAMP:
+        if (r0->duration == RUMBLE_RAMP_END && r1->duration == RUMBLE_RAMP_END) {
+            e->mode = 0;
         }
         break;
     }
 }
 
-int func_0014D180(Ent24 *e, Rec14CE48 *r, int duration)
+int func_0014D180(AtelRumbleSlot *e, AtelRumbleChannel *r, int duration)
 {
     if (duration >= 0) {
-        r->x4++;
-        if (r->x4 >= duration) {
-            switch (e->x22) {
-            case 1:
-                if (r->x0) {
-                    func_0014D048(r, r->x0);
+        r->elapsed++;
+        if (r->elapsed >= duration) {
+            switch (e->mode) {
+            case RUMBLE_SEQUENCE:
+                if (r->next) {
+                    func_0014D048(r, r->next);
                 }
                 break;
-            case 2:
-                r->x6 = -2;
-                r->x8 = r->x9;
+            case RUMBLE_RAMP:
+                r->duration = RUMBLE_RAMP_END;
+                r->start = r->target;
                 break;
             }
         }
-        if (r->x8 != r->x9 && r->x6 > 0) {
-            return (r->x9 * r->x4 + r->x8 * (r->x6 - r->x4)) / r->x6;
+        if (r->start != r->target && r->duration > 0) {
+            return (r->target * r->elapsed + r->start * (r->duration - r->elapsed)) / r->duration;
         }
     }
-    return r->x8;
+    return r->start;
 }
 
-int func_0014D260(Ent24 *e, int idx)
+int func_0014D260(AtelRumbleSlot *e, int idx)
 {
-    Rec14CE48 *r = &e->rec[idx];
+    AtelRumbleChannel *r = &e->channels[idx];
     int v = 0;
-    int mode = e->x22;
-    int x6 = r->x6;
+    int mode = e->mode;
+    int duration = r->duration;
 
     if (mode >= 3 || mode == 0) {
-        r->xA = 0;
+        r->current = 0;
         return 0;
     }
-    if (x6 >= 0) {
+    if (duration >= 0) {
         switch (mode) {
-        case 1:
-            if (x6 >= 0x200) {
+        case RUMBLE_SEQUENCE:
+            if (duration >= RUMBLE_SEQUENCE_END) {
                 break;
             }
-        case 2:
-            v = func_0014D180(e, r, x6);
+        case RUMBLE_RAMP:
+            v = func_0014D180(e, r, duration);
             break;
         }
-        r->xA = v;
+        r->current = v;
         return v;
     } else {
-        v = r->x8;
-        r->xA = v;
+        v = r->start;
+        r->current = v;
         return v;
     }
 }
 
 void func_0014D2F8(int a, int idx, int v0, int v1, int dur)
 {
-    Ent24 *e = func_0014CF88(a);
-    Rec14CE48 *r;
+    AtelRumbleSlot *e = func_0014CF88(a);
+    AtelRumbleChannel *r;
     int c0;
     int c1;
 
     idx = (idx < 0) ? 0 : ((idx >= 2) ? 1 : idx);
-    r = &e->rec[idx];
-    r->x0 = 0;
-    e->x22 = 2;
+    r = &e->channels[idx];
+    r->next = 0;
+    e->mode = RUMBLE_RAMP;
     func_0014D028(r);
     if (v0 < 0) {
-        v0 = r->xA;
+        v0 = r->current;
     }
     if (v1 < 0) {
         v1 = 0;
     }
     c0 = (v0 < 0) ? 0 : ((v0 >= 0x80) ? 0x7F : v0);
     c1 = (v1 < 0) ? 0 : ((v1 >= 0x80) ? 0x7F : v1);
-    r->x4 = 0;
+    r->elapsed = 0;
     if (dur < 0) {
         dur = -1;
     }
-    r->x6 = dur;
-    if (r->x6 >= 0) {
-        r->x9 = c1;
+    r->duration = dur;
+    if (r->duration >= 0) {
+        r->target = c1;
     } else {
-        r->x9 = c0;
+        r->target = c0;
     }
-    r->x8 = c0;
+    r->start = c0;
 }
 
-void func_0014D3F0(int a, int b, int c)
+void func_0014D3F0(int slot, int effect, AtelRumbleBank *bank)
 {
-    Ent24 *v1;
-    u8 *v2;
+    AtelRumbleSlot *e;
+    AtelRumbleKey *first;
 
-    v1 = func_0014CF88(a);
-    v2 = func_0014CFB8(b, 0, c);
-    func_0014D0D8(v1, 1, func_0014CFB8(b, 1, c), v2);
+    e = func_0014CF88(slot);
+    first = func_0014CFB8(effect, 0, bank);
+    func_0014D0D8(e, RUMBLE_SEQUENCE, func_0014CFB8(effect, 1, bank), first);
 }
 
 void func_0014D468(int v)
 {
-    Ent24 *e = func_0014CE18(v);
+    AtelRumbleSlot *e = func_0014CE18(v);
     int i;
 
-    e->x22 = 0;
+    e->mode = 0;
     for (i = 0; i < 2; i++) {
-        func_0014CE48(&e->rec[i]);
+        func_0014CE48(&e->channels[i]);
     }
 }
 
@@ -313,7 +311,7 @@ void func_0014D4F8(void)
             u32 v1;
 
             if ((D_0058F91C >> i) & 1) {
-                Ent24 *e = func_0014CE18(i);
+                AtelRumbleSlot *e = func_0014CE18(i);
 
                 func_0014D130(e);
                 v0 = func_0014D260(e, 0);

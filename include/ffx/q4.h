@@ -77,8 +77,13 @@ extern s32 D_00662E08;
 int func_001EC5D0(int a, int b);
 int func_001CF6F8(int a, int b, int c, int d, int e);
 typedef struct Q4Cnt { u8 pad0[0x10]; int w10; int w14; } Q4Cnt; /* DEBT(NAME) */
-typedef struct Q4Ev8 { s16 h0, h2, h4, h6; } Q4Ev8; /* DEBT(NAME): 8-byte records at D_00661890 */
-extern Q4Ev8 D_00661890[];
+typedef struct MsAtelCandidate {
+    s16 controller;
+    s16 source;
+    s16 tag;
+    s16 index;
+} MsAtelCandidate;
+extern MsAtelCandidate D_00661890[16];
 int MsSetChrWeak(int a, int b);
 s32 MsCameraGet(s32 a, s32 b, s32 c);
 typedef struct Q4ObjC { u8 pad0[0xC]; u8 fC; } Q4ObjC; /* DEBT(NAME) */

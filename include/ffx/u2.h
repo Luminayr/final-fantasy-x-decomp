@@ -38,7 +38,7 @@ extern s8 D_00317321; /* also in s4.h */
 /* c_1B8BC8, c_1DF4E8, c_1E08F0 */
 int func_001B9578(int n);
 void MsAtelRequestAdd(int a, int b, int c, int d);
-int MsAtelRequestExe(int a, int b, int c, int d, int e, int f);
+int MsAtelRequestExe(int controller, int source, int tag, int flags, Actor *caller, int *sameActor);
 void func_001B60F8(s32 h);
 
 /* c_1B0528, c_1E2968 */

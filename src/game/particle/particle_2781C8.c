@@ -17,7 +17,7 @@ void func_002781C8(void) {
 void func_002781D0(void) {
 }
 
-void func_002781D8(ScriptWork *base, T6_LtKey *k, ScriptCtx *ctx)
+void func_002781D8(ScriptWork *base, T6_LtKey *k, T6_PrEnt *ctx)
 {
     T6_LtRot *rot = SLOT_WORK(T6_LtRot, base, ctx, 1);
     float *pos = SLOT_WORK(float, base, ctx, 2);
@@ -56,13 +56,13 @@ void func_002782F8(void) {
 void func_00278300(void) {
 }
 
-void func_00278308(ScriptWork *base, T6_LtKey *k, ScriptCtx *ctx)
+void func_00278308(ScriptWork *base, T6_LtKey *k, T6_PrEnt *ctx)
 {
     T6_LtRot *rot = SLOT_WORK(T6_LtRot, base, ctx, 1);
     float *pos = SLOT_WORK(float, base, ctx, 2);
     T6_LtCam *cam;
-    T6_LtShape *shape;
-    s16 *pt;
+    OmdH *shape;
+    T6_LtPt *pt;
     float size;
     float x;
     float y;
@@ -90,11 +90,11 @@ void func_00278308(ScriptWork *base, T6_LtKey *k, ScriptCtx *ctx)
         if (size == 0.0f) {
             size = 2.0f;
         }
-        pt = (s16 *)((char *)shape + shape->ofs);
-        for (i = 0; i < shape->n; i++, pt += 3) {
-            px = pt[0] + x;
-            py = pt[1] + y;
-            pz = pt[2] + z;
+        pt = omdVertices(shape);
+        for (i = 0; i < shape->vc; i++, pt++) {
+            px = pt->x + x;
+            py = pt->y + y;
+            pz = pt->z + z;
             if (D_003708BC < D_003708C0) {
                 Sg_PLightDefine(D_003708BC, px, py, pz, k->f4, rx, ry, rz, k->b8);
                 _part_PLightSetAttenuation(D_003708BC, func_002ED038(size));
@@ -111,14 +111,14 @@ void func_00278528(void) {
 void func_00278530(void) {
 }
 
-void func_00278538(ScriptWork *base, T6_LtKey *k, ScriptCtx *ctx)
+void func_00278538(ScriptWork *base, T6_LtKey *k, T6_PrEnt *ctx)
 {
     T6_LtRot *rot = SLOT_WORK(T6_LtRot, base, ctx, 1);
     float *pos = SLOT_WORK(float, base, ctx, 2);
     float *scl = SLOT_WORK(float, base, ctx, 3);
     T6_LtCam *cam;
-    T6_LtShape *shape;
-    s16 *pt;
+    OmdH *shape;
+    T6_LtPt *pt;
     float size;
     float x;
     float y;
@@ -146,11 +146,11 @@ void func_00278538(ScriptWork *base, T6_LtKey *k, ScriptCtx *ctx)
         if (size == 0.0f) {
             size = 2.0f;
         }
-        pt = (s16 *)((char *)shape + shape->ofs);
-        for (i = 0; i < shape->n; i++, pt += 3) {
-            px = pt[0] * scl[0] + x;
-            py = pt[1] * scl[1] + y;
-            pz = pt[2] * scl[2] + z;
+        pt = omdVertices(shape);
+        for (i = 0; i < shape->vc; i++, pt++) {
+            px = pt->x * scl[0] + x;
+            py = pt->y * scl[1] + y;
+            pz = pt->z * scl[2] + z;
             if (D_003708BC < D_003708C0) {
                 Sg_PLightDefine(D_003708BC, px, py, pz, k->f4, rx, ry, rz, k->b8);
                 _part_PLightSetAttenuation(D_003708BC, func_002ED038(size));
@@ -167,7 +167,7 @@ void func_00278778(void) {
 void func_00278780(void) {
 }
 
-void func_00278788(ScriptWork *base, T6_LtKeyG *k, ScriptCtx *ctx)
+void func_00278788(ScriptWork *base, T6_LtKeyG *k, T6_PrEnt *ctx)
 {
     T6_LtRot *rot = SLOT_WORK(T6_LtRot, base, ctx, 1);
     float *pos = SLOT_WORK(float, base, ctx, 2);
@@ -226,7 +226,7 @@ void func_002789D0(void) {
 void func_002789D8(void) {
 }
 
-void func_002789E0(ScriptWork *base, T6_LtKeyG *k, ScriptCtx *ctx)
+void func_002789E0(ScriptWork *base, T6_LtKeyG *k, T6_PrEnt *ctx)
 {
     T6_LtRot *rot = SLOT_WORK(T6_LtRot, base, ctx, 1);
     float *pos = SLOT_WORK(float, base, ctx, 2);

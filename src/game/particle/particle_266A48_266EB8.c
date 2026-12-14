@@ -10,19 +10,17 @@
 
 /* DEBT(ORDER): cache the count before link writes and increment it between them.
    This translation unit preserves that order with both instruction schedulers disabled. */
-/* DEBT(CAST): the public entry uses untyped callback/argument words and a separate list-head view. */
-void func_00266EB8(ObjTable *tbl, void *obj, void *cb, void *arg)
+void func_00266EB8(ObjTable *tbl, ListNode *node, ListCallback cb, void *context)
 {
-    ListNode *node = obj;
     ListNode *tail = tbl->next;
-    int count = tbl->count;
+    int count = tbl->u.head.count;
 
-    node->prev = (ListNode *)tbl;
+    node->prev = tbl;
     count++;
     tail->prev = node;
-    tbl->count = count;
-    node->callback = (ListCallback)cb;
-    node->u.b = (int)arg;
+    tbl->u.head.count = count;
+    node->callback = cb;
+    node->u.context = context;
     node->next = tail;
     tbl->next = node;
 }

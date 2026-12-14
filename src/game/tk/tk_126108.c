@@ -145,9 +145,9 @@ float func_001265A8(Actor *a, void *op, ScriptCtx *ctx)
     float f21 = AtelPopStackFloat(a, ctx);
     float f20 = AtelPopStackFloat(a, ctx);
     s32 s2 = AtelPopStackInteger(a, ctx);
-    float *s0 = (float *)AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx));
+    float *s0 = AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx));
 
-    func_002D45C0(s0, (float *)AtelGetRealVarAdrs(a, s2), f20, f21, f22, f23, f24, f25);
+    func_002D45C0(s0, AtelGetRealVarAdrs(a, s2), f20, f21, f22, f23, f24, f25);
     return *s0;
 }
 

@@ -5,31 +5,31 @@
 #include "ffx/u0.h"
 
 void func_00143BD0(int id) {
-    int old = AtelChangeCurrentCtrl(id);
+    EvGameState *old = AtelChangeCurrentCtrl(id);
     int i;
 
     for (i = 3; i >= 0; i--) {
-        D_0058E3D8->ent[i].w0 = -1;
+        D_0058E3D8->breakpoints[i].key = -1;
     }
     AtelSetCurrentCtrl(old);
 }
 
 int AtelGetMyWorkSize(int id) {
-    return (OBJR(AtelGetBasicWork(id))->hdr[4] + 15) / 16 * 16;
+    return (AtelGetBasicWork(id)->hdr->localBytes + 15) / 16 * 16;
 }
 
 void func_00143C60(Actor *a) {
-    int *hdr = OBJR(a)->hdr;
-    u8 *p = 0;
+    ActorHdr *hdr = a->hdr;
+    char *p = 0;
     int n = 0;
 
-    if (hdr[0x2C / 4] != 0) {
-        p = OBJR(a)->p4 + hdr[0x2C / 4];
-        n = hdr[0x10 / 4];
+    if (hdr->localsOffset != 0) {
+        p = (char *)a->blob + hdr->localsOffset;
+        n = hdr->localBytes;
     }
-    if (OBJR(a)->pB8 != 0) {
-        n = hdr[0x10 / 4];
-        p = OBJR(a)->pB8;
+    if (a->localVars != 0) {
+        n = hdr->localBytes;
+        p = a->localVars;
     }
     if (p != 0 && n != 0 && n > 0) {
         do {
@@ -39,10 +39,10 @@ void func_00143C60(Actor *a) {
     }
 }
 
-void func_00143CD8(int id, int v) {
+void func_00143CD8(int id, char *vars) {
     Actor *a = AtelGetBasicWork(id);
 
-    OBJR(a)->pB8 = (u8 *)v;
+    a->localVars = vars;
     func_00143C60(a);
 }
 
@@ -61,20 +61,20 @@ void AtelInitInternalActorWork(int id) {
 }
 
 int func_00143D78(void) {
-    int old = AtelChangeCurrentCtrl(0);
-    int r = ((ObjR *)D_0058E3D8->p48)->h18;
+    EvGameState *old = AtelChangeCurrentCtrl(0);
+    int r = D_0058E3D8->script->h18;
 
     AtelSetCurrentCtrl(old);
     return r;
 }
 
-int func_00143DB8(Actor *a) {
+int func_00143DB8(ScrBlobQ *a) {
     int x = a->h18;
     int r = 0;
     int t;
 
     if (x != 0xFFFF) {
-        t = *(s16 *)(func_0013A2E8((char *)a, -1) + 6); /* DEBT(CAST): the actor used as a camera blob */
+        t = func_0013A2E8(a, -1)->h06;
         if (t != 0) {
             func_00142530(0xFFFF, x, 0, 1, t);
             r = 1;
@@ -83,11 +83,9 @@ int func_00143DB8(Actor *a) {
     return r;
 }
 
-/* DEBT(CAST): ObjR supplies the existing object-pool view and intrusive head sentinel. */
 void func_00143E18(Actor *a)
 {
     int type = a->hdr->type;
-    ObjR *object = OBJR(a);
     ObjExtraPool *pool;
     ObjPoolNode *node;
     NodeQ *head;
@@ -96,17 +94,17 @@ void func_00143E18(Actor *a)
 
     if (type < 7) {
         if (type >= 5) {
-            pool = object->extraPool;
+            pool = a->work.compact.extraPool;
             if (pool != 0) {
                 node = pool->node;
-                head = (NodeQ *)&object->p88;
+                head = &a->freeSignals;
                 remaining = 15;
                 do {
-                    next = object->p88;
+                    next = a->freeSignals.next;
                     if (next != 0) {
                         next->prev = &node->link;
                     }
-                    object->p88 = &node->link;
+                    a->freeSignals.next = &node->link;
                     remaining--;
                     node->link.next = next;
                     node->link.prev = head;
@@ -125,7 +123,7 @@ void func_00143E78(Actor *a)
 
     if (type < 7) {
         if (type >= 5) {
-            pool = OBJR(a)->extraPool;
+            pool = a->work.compact.extraPool;
             if (pool != 0) {
                 for (index = 0; index < 8; index++) {
                     pool->slot[index].id = 0xFFFF;
@@ -147,7 +145,7 @@ int func_00143ED8(Actor *a, int id)
 
     if (type < 7) {
         if (type >= 5) {
-            pool = OBJR(a)->extraPool;
+            pool = a->work.compact.extraPool;
             p90 = *(u16 **)((u8 *)a + 0x90);
             if (pool != 0 && p90 != 0) {
                 u16 cnt = p90[4];
@@ -184,7 +182,7 @@ int func_00143FB8(Actor *a, int id, int count)
 
     if (type < 7) {
         if (type >= 5) {
-            pool = OBJR(a)->extraPool;
+            pool = a->work.compact.extraPool;
             if (pool != 0) {
                 for (i = 0; i < 8; i++) {
                     if (pool->slot[i].id == id) {
@@ -214,40 +212,38 @@ int func_00143FB8(Actor *a, int id, int count)
     return idx;
 }
 
-int func_00144080(Actor *a, int v) {
+int func_00144080(Actor *a, ObjExtraPool *v) {
     int type = a->hdr->type;
 
     if (type < 7) {
         if (type >= 5) {
-            *(int *)((char *)a + 0x2E4) = v; /* DEBT(CAST): pool pointer at +0x2E4 */
+            a->work.compact.extraPool = v;
         }
     }
     func_00143E18(a);
     func_00143E78(a);
 }
 
-/* DEBT(CAST): ObjR is the existing object-pool view of Actor; the head is an intrusive-list sentinel. */
 void func_001440C8(Actor *a)
 {
     int type = a->hdr->type;
-    ObjR *object = OBJR(a);
     NodeQ *head;
     NodeQ *next;
     ObjPoolNode *node;
     int remaining;
 
     if (type < 7) {
-        head = (NodeQ *)&object->p88;
+        head = &a->freeSignals;
         if (type >= 5) {
-            object->extraPool = 0;
-            node = object->node1C4;
+            a->work.compact.extraPool = 0;
+            node = a->work.compact.signalNodes;
             remaining = 7;
             do {
-                next = object->p88;
+                next = a->freeSignals.next;
                 if (next != 0) {
                     next->prev = &node->link;
                 }
-                object->p88 = &node->link;
+                a->freeSignals.next = &node->link;
                 remaining--;
                 node->link.next = next;
                 node->link.prev = head;
@@ -256,16 +252,16 @@ void func_001440C8(Actor *a)
             return;
         }
     } else {
-        head = (NodeQ *)&object->p88;
+        head = &a->freeSignals;
     }
-    node = object->node3D8;
+    node = a->signalNodes;
     remaining = 15;
     do {
-        next = object->p88;
+        next = a->freeSignals.next;
         if (next != 0) {
             next->prev = &node->link;
         }
-        object->p88 = &node->link;
+        a->freeSignals.next = &node->link;
         remaining--;
         node->link.next = next;
         node->link.prev = head;
@@ -281,289 +277,158 @@ u8 *AtelGetBattleIdAdrs(int id) {
     return func_00144158(AtelGetBasicWork(id));
 }
 
-typedef struct {
-    u8 *hdr;
-    void *blob;
-    int w8;
-    int arr0C[8];
-    u16 h2C;
-    u16 id;
-    u16 h30;
-    u8 b32;
-    u8 b33;
-    union {
-        u32 w;
-        struct {
-            unsigned b0 : 1;
-            unsigned b1 : 1;
-            unsigned b2 : 1;
-            unsigned b3 : 1;
-            unsigned b4 : 1;
-            unsigned b5 : 1;
-            unsigned b6 : 1;
-            unsigned b7 : 1;
-            unsigned b8 : 1;
-            unsigned b9 : 1;
-            unsigned b10_12 : 3;
-            unsigned b13_14 : 2;
-            unsigned b15 : 1;
-            unsigned b16 : 1;
-            unsigned b17_18 : 2;
-            unsigned b19 : 1;
-            unsigned b20 : 1;
-            unsigned b21 : 1;
-            unsigned b22 : 1;
-            unsigned b23_24 : 2;
-            unsigned b25_26 : 2;
-            unsigned b27 : 1;
-            unsigned b28 : 1;
-            unsigned b29_30 : 2;
-            unsigned b31 : 1;
-        } b;
-    } w34;
-    union {
-        u32 w;
-        struct {
-            unsigned b0 : 1;
-            unsigned b1 : 1;
-            unsigned b2 : 1;
-            unsigned b3 : 1;
-            unsigned b4 : 1;
-            unsigned b5 : 1;
-            unsigned b6 : 1;
-            unsigned b7 : 1;
-            unsigned b8 : 1;
-            unsigned b9 : 1;
-            unsigned b10 : 1;
-            unsigned b11 : 1;
-            unsigned b12 : 1;
-            unsigned pad : 19;
-        } b;
-    } w38;
-    int w3C;
-    u32 w40;
-    int w44;
-    int arr48[4];
-    int arr58[10];
-    int w80;
-    int w84;
-    int w88;
-    int w8C;
-    int w90;
-    float f94;
-    int w98;
-    int w9C;
-    int wA0;
-    int wA4;
-    u16 hA8;
-    u8 bAA;
-    u8 bAB;
-    union {
-        u32 w;
-        struct {
-            unsigned pad0 : 16;
-            unsigned b16_19 : 4;
-            unsigned b20_23 : 4;
-            unsigned pad24 : 8;
-        } b;
-    } wAC;
-    u8 padB0[8];
-    int wB8;
-    int wBC;
-    int wC0;
-    int wC4;
-    u8 padC8[0xAE0 - 0xC8];
-    int arrAE0[4];
-    int wAF0;
-    int arrAF4[2];
-    int arrAFC[2];
-    u16 arrB04[2];
-    union {
-        u32 w;
-        ActorBits2 b;
-    } arrB08[2];
-    int wB10;
-    u16 hB14;
-    u16 hB16;
-    struct {
-        u16 h0;
-        u16 h2;
-        int w4;
-        int w8;
-        int wC;
-    } ent[4];
-} AtelInitView;
-
-typedef struct {
-    u8 pad0[0x3C];
-    u16 h3C;
-    u16 h3E;
-    u16 h40;
-} AtelBindInitView;
-
-typedef struct {
-    int flag;
-    int id;
-    int p2;
-    int p3;
-    int p4;
-    u8 *hdr;
-    void *blob;
-    int w1C;
-} AtelInitArg;
-
 extern void func_00142CC0(Actor *a, int i);
 
-void AtelInitBasicWork(AtelInitArg *arg, int clearMyWork)
+void AtelInitBasicWork(AtelBasicInitInfo *arg, int clearMyWork)
 {
-    int flag = arg->flag;
+    int flag = arg->initialize;
     int id = arg->id;
-    int p2 = arg->p2;
-    int p3 = arg->p3;
-    int p4 = arg->p4;
-    u8 *hdr = arg->hdr;
+    int p2 = arg->controller;
+    int p3 = arg->bin;
+    int p4 = arg->index;
+    ActorHdr *hdr = arg->hdr;
     void *blob = arg->blob;
     int w1C = arg->w1C;
-    AtelInitView *a = (AtelInitView *)AtelGetBasicWork(id);
+    Actor *a = AtelGetBasicWork(id);
     int i;
     int j;
     int type;
     ActorState *pos;
-    AtelBindInitView *bind;
-    int sig[8];
+    ActorBind *bind;
+    AtelScriptSignal sig;
 
     a->blob = blob;
     a->w8 = w1C;
     a->hdr = hdr;
     a->id = id;
     for (i = 7; i >= 0; i--) {
-        a->arr0C[i] = 0;
+        a->data.debugBuffers[i] = 0;
     }
     if (flag == 0) {
         return;
     }
-    a->wAC.b.b16_19 = p2;
-    a->wAC.b.b20_23 = p3;
-    a->wB8 = 0;
-    func_0013D7A0(&a->wC4);
+    a->config.origin.controller = p2;
+    a->config.origin.bin = p3;
+    a->localVars = 0;
+    func_0013D7A0(&a->stack);
     {
-        u8 *h = a->hdr;
+        ActorHdr *h = a->hdr;
         int t;
         for (i = 3; i >= 0; i--) {
-            a->arr48[i] = 0;
+            a->intRegs[i] = 0;
         }
         for (i = 9; i >= 0; i--) {
-            a->arr58[i] = 0;
+            a->floatRegs[i] = 0;
         }
-        t = *h;
+        t = h->type;
         if (t < 7) {
             if (t >= 5) {
                 for (j = 0; j < 2; j++) {
-                    AtelBindInitView *b = (AtelBindInitView *)func_0013C9C8((Actor *)a, j);
-                    b->h40 = p2;
-                    b->h3E = p3;
-                    b->h3C = p4;
-                    func_00142CC0((Actor *)a, j);
+                    ActorBind *b = func_0013C9C8(a, j);
+                    b->controller = p2;
+                    b->bin = p3;
+                    b->index = p4;
+                    func_00142CC0(a, j);
                 }
                 goto after_bind;
             }
         }
         for (j = 0; j < 9; j++) {
-            bind = (AtelBindInitView *)func_0013C9C8((Actor *)a, j);
-            bind->h40 = p2;
-            bind->h3E = p3;
-            bind->h3C = p4;
-            func_00142CC0((Actor *)a, j);
-            if (*a->hdr == 1) {
-                func_00142C40((Actor *)a, (ActorBind *)bind, j);
+            bind = func_0013C9C8(a, j);
+            bind->controller = p2;
+            bind->bin = p3;
+            bind->index = p4;
+            func_00142CC0(a, j);
+            if (a->hdr->type == 1) {
+                func_00142C40(a, bind, j);
             }
         }
     after_bind:;
     }
     func_0013D830(id, 1.0f);
-    a->w34.b.b1 = 1;
-    a->w34.b.b2 = 1;
-    a->w34.b.b3 = 1;
-    a->w34.b.b4 = 0;
-    a->w34.b.b5 = 0;
-    a->w34.b.b6 = 0;
-    a->w34.b.b7 = 0;
-    a->w34.b.b8 = 0;
-    a->w34.b.b0 = 0;
-    a->w34.b.b9 = 0;
-    a->w34.b.b19 = 0;
-    a->w34.b.b10_12 = 1;
-    a->w34.b.b13_14 = 0;
-    a->w34.b.b15 = 0;
-    a->w34.b.b16 = 0;
-    a->w34.b.b17_18 = 3;
-    a->w34.b.b20 = 0;
-    a->w34.b.b21 = 0;
-    a->w38.b.b0 = 0;
-    a->w38.b.b1 = 0;
-    a->w38.b.b2 = 0;
-    a->w38.b.b3 = 0;
-    a->w38.b.b4 = 0;
-    a->w38.b.b5 = 1;
-    a->w38.b.b6 = 0;
-    a->w38.b.b7 = 0;
-    a->w38.b.b8 = 0;
-    a->w38.b.b9 = 0;
-    a->w38.b.b10 = 0;
-    a->w38.b.b11 = 0;
-    a->w38.b.b12 = 0;
+    a->flags34.bits.b1 = 1;
+    a->flags34.bits.b2 = 1;
+    a->flags34.bits.b3 = 1;
+    a->flags34.bits.b4 = 0;
+    a->flags34.bits.b5 = 0;
+    a->flags34.bits.b6 = 0;
+    a->flags34.bits.b7 = 0;
+    a->flags34.bits.b8 = 0;
+    a->flags34.bits.b0 = 0;
+    a->flags34.bits.b9 = 0;
+    a->flags34.bits.b19 = 0;
+    a->flags34.bits.b10_12 = 1;
+    a->flags34.bits.b13_14 = 0;
+    a->flags34.bits.b15 = 0;
+    a->flags34.bits.b16 = 0;
+    a->flags34.bits.b17_18 = 3;
+    a->flags34.bits.b20 = 0;
+    a->flags34.bits.b21 = 0;
+    a->flags38.bits.b0 = 0;
+    a->flags38.bits.b1 = 0;
+    a->flags38.bits.b2 = 0;
+    a->flags38.bits.b3 = 0;
+    a->flags38.bits.b4 = 0;
+    a->flags38.bits.b5 = 1;
+    a->flags38.bits.b6 = 0;
+    a->flags38.bits.b7 = 0;
+    a->flags38.bits.b8 = 0;
+    a->flags38.bits.b9 = 0;
+    a->flags38.bits.b10 = 0;
+    a->flags38.bits.b11 = 0;
+    a->flags38.bits.b12 = 0;
     a->b33 = 0;
-    a->b32 = 0;
-    a->w84 = 0;
-    a->w80 = 0;
-    a->w8C = 0;
-    a->w88 = 0;
-    a->w90 = 0;
+    a->slotIdx = 0;
+    a->signals.prev = 0;
+    a->signals.first = 0;
+    a->freeSignals.prev = 0;
+    a->freeSignals.next = 0;
+    a->activeSignal = 0;
     a->wBC = 0;
-    if (*(u16 *)((u8 *)D_0058E3D8 + 0x1A) < 2) {
-        a->w34.b.b22 = 0;
+    if (D_0058E3D8->h1A < 2) {
+        a->flags34.bits.b22 = 0;
     } else {
-        a->w34.b.b22 = 1;
+        a->flags34.bits.b22 = 1;
     }
-    a->w34.b.b23_24 = 0;
-    a->w34.b.b25_26 = 0;
-    a->w34.b.b27 = 1;
-    a->w34.b.b28 = 0;
-    a->w34.b.b29_30 = 0;
-    a->w34.b.b31 = 0;
-    ((u8 *)a)[0xAF] = 0xF;
+    a->flags34.bits.activeCycles = 0;
+    a->flags34.bits.queuedCycles = 0;
+    a->flags34.bits.b27 = 1;
+    a->flags34.bits.propagateCycle = 0;
+    a->flags34.bits.b29_30 = 0;
+    a->flags34.bits.b31 = 0;
+    a->config.bytes.soundId = 0xF;
     a->w40 = 0xFFFFFFFF;
     a->f94 = 1.0f;
     a->w44 = 0;
-    a->bAA = 0;
+    a->stateAA = 0;
     a->hA8 = 0;
-    a->w9C = 0;
-    a->w98 = 0;
+    a->ptr9C = 0;
+    a->frameAccumulator = 0;
     a->w3C = 0;
-    ((u8 *)a)[0xAD] = 0;
-    type = *a->hdr;
-    pos = AtelGetPosWorkAdrs((Actor *)a);
+    a->config.bytes.bAD = 0;
+    type = a->hdr->type;
+    pos = AtelGetPosWorkAdrs(a);
     switch (type) {
     case 4:
-        a->w34.b.b7 = 1;
+        a->flags34.bits.b7 = 1;
         break;
     case 1:
         for (i = 0; i < 2; i++) {
-            a->arrAF4[i] = 0;
-            a->arrAFC[i] = 0;
-            a->arrB04[i] = 0;
-            a->arrB08[i].b.b0 = 1;
-            a->arrB08[i].b.b1 = 0;
-            a->arrB08[i].b.rest = 0;
+            a->attachments.parts.characters[i] = 0;
+            a->attachments.parts.values[i] = 0;
+            a->hB04[i] = 0;
+            a->clipFlags[i].enabled = 1;
+            a->clipFlags[i].mode = 0;
+            a->clipFlags[i].rest = 0;
         }
         a->hB14 = 0;
-        a->w34.b.b7 = 1;
+        a->flags34.bits.b7 = 1;
         for (i = 0; i < 4; i++) {
-            a->ent[i].w4 = 0;
-            a->ent[i].w8 = 0;
-            a->ent[i].h0 = 0;
-            a->ent[i].h2 = 0;
-            a->ent[i].wC = 0;
+            a->fp[i].x = 0;
+            a->fp[i].y = 0;
+            a->fp[i].id = 0;
+            a->fp[i].h2 = 0;
+            a->fp[i].z = 0;
         }
     case 2:
     case 3:
@@ -604,74 +469,64 @@ void AtelInitBasicWork(AtelInitArg *arg, int clearMyWork)
         }
         break;
     }
-    switch (*hdr) {
+    switch (hdr->type) {
     case 1:
-        a->bAB = 0xF7;
+        a->flagsAB = 0xF7;
         break;
     case 4:
-        a->bAB = 0;
+        a->flagsAB = 0;
         break;
     case 2:
     case 3:
     case 5:
     case 6:
-        a->bAB = 0xFF;
+        a->flagsAB = 0xFF;
         break;
     }
-    func_001440C8((Actor *)a);
+    func_001440C8(a);
     if (clearMyWork != 0) {
-        func_00143C60((Actor *)a);
+        func_00143C60(a);
     }
     {
-        AtelBindInitView *b0 = (AtelBindInitView *)func_0013C9C8((Actor *)a, 0);
-        sig[0] = 0xFFFF;
-        sig[5] = b0->h40;
-        sig[6] = b0->h3E;
-        sig[7] = b0->h3C;
-        sig[3] = 7;
-        sig[1] = id;
-        sig[2] = 0;
-        sig[4] = 0;
+        ActorBind *b0 = func_0013C9C8(a, 0);
+        sig.request.sender = 0xFFFF;
+        sig.controller = b0->controller;
+        sig.bin = b0->bin;
+        sig.index = b0->index;
+        sig.request.level = 7;
+        sig.request.receiver = id;
+        sig.request.kind = 0;
+        sig.request.entry = 0;
     }
-    AtelRegistSignal2((void *)sig);
-    sig[3] = 0;
-    sig[4] = 1;
-    AtelRegistSignal2((void *)sig);
+    AtelRegistSignal2(&sig.request);
+    sig.request.level = 0;
+    sig.request.entry = 1;
+    AtelRegistSignal2(&sig.request);
     AtelDecodeSignal(id, 10);
 }
 
-/* DEBT(CAST) */
-s32 func_00144810(s32 a) {
-    s32 temp_2;
-    s32 var_16;
-    s32 var_17 = 0;
-    s8 *temp_2_2;
+s32 func_00144810(ScrBlobQ *bin) {
+    int count;
+    int i;
+    int size = 0;
+    ActorHdr *hdr;
 
-    temp_2 = AtelGetActorNumber((Actor *) a);
-    for (var_16 = 0; var_16 < temp_2; var_16++) {
-        temp_2_2 = AtelGetIndexWork((Actor *) a, var_16);
-        var_17 += (((*(s32 *)((u8 *)(temp_2_2) + (0x10))) + 0xF) / 16) * 0x10;
+    count = AtelGetActorNumber(bin);
+    for (i = 0; i < count; i++) {
+        hdr = AtelGetIndexWork(bin, i);
+        size += ((hdr->localBytes + 15) / 16) * 16;
     }
-    return var_17;
+    return size;
 }
 
-typedef struct SrcDebugEnt {
-    int a, b, c;
-} SrcDebugEnt;
-
-typedef struct SrcDebug {
-    int count;
-    SrcDebugEnt ent[8];
-} SrcDebug;
-
-void AtelInitSourceCodeDebugWork(int id, SrcDebug *src)
+void AtelInitSourceCodeDebugWork(int id, AtelDbgWork *src)
 {
     if (src != 0) {
-        ActorH1 *x = (ActorH1 *)AtelGetBasicWork(id);
+        Actor *x = AtelGetBasicWork(id);
         int i = src->count - 1;
         i = (i >= 0) ? ((i < 8) ? i : 7) : 0;
         for (; i >= 0; i--) {
-            x->wC[i] = src->ent[i].a;
+            x->data.debugBuffers[i] = src->entries[i].buffer;
         }
     }
 }
@@ -680,13 +535,13 @@ void func_00144938(int i) {
     EvGameState *r = AtelGetCtrlWork(i);
 
     r->flags.w &= ~1;
-    r->w48 = 0;
+    r->script = 0;
 }
 
 void func_00144968(int id)
 {
     ActorState *st;
-    Sys3D8 *s;
+    EvGameState *s;
     float x, y, z;
 
     D_0058E3D8->hA = id;
@@ -709,7 +564,7 @@ void func_00138C78(int v);
 
 void func_001449D0(s32 mode) {
     s32 old = func_00138C68();
-    Effect *win;
+    AtelMessageWindow *win;
     s32 i;
 
     func_00138C78(mode);
@@ -719,11 +574,11 @@ void func_001449D0(s32 mode) {
         win->h02 = 0;
         win->h04 = 0x200;
         win->h06 = 0x1A0;
-        win->w10 = 0x50000080;
+        win->col.w = 0x50000080;
         win->w28 = 0;
-        win->w08 = (s32)D_0030B8C0;
+        win->message = D_0030B8C0;
         win->kind = 0;
-        win->h16 = 0;
+        win->options = 0;
         win->b1C = 0;
         win->b1D = 0;
         win->b1E = 0;
@@ -745,25 +600,6 @@ int func_00144AC8(int id) {
     return AtelGetMesWinWork(id)->kind;
 }
 
-typedef struct SysWinView {
-    union {
-        u32 w;
-        s32 i;
-        struct {
-            unsigned b0 : 10;
-            unsigned b10 : 1;
-            unsigned b11 : 17;
-            unsigned b28 : 1;
-            unsigned b29 : 2;
-            unsigned b31 : 1;
-        } b;
-    } flags;
-    u8 pad4[0x1A - 4];
-    u16 h1A;
-    u8 pad1C[0x1EA - 0x1C];
-    u8 b1EA;
-} SysWinView;
-#define SYSW() ((SysWinView *)D_0058E3D8)
 
 void AtelUpdateWindowStatus(void)
 {
@@ -773,7 +609,7 @@ void AtelUpdateWindowStatus(void)
     int i;
 
     for (i = 0; i < 8; i++) {
-        Effect *eff = AtelGetMesWinWork(i);
+        AtelMessageWindow *eff = AtelGetMesWinWork(i);
         eff->kind = TOGetWindowStatus(i);
         if (eff->kind == 4) {
             eff->kind = 0;
@@ -789,31 +625,31 @@ void AtelUpdateWindowStatus(void)
             }
         }
     }
-    if (SYSW()->h1A == 0) {
-        if (SYSW()->b1EA != 0 && !func_0014F158() && !func_00138C68() && !MsBattleCheck()) {
-            int c = SYSW()->b1EA;
+    if (D_0058E3D8->h1A == 0) {
+        if (D_0058E3D8->b1EA != 0 && !func_0014F158() && !func_00138C68() && !MsBattleCheck()) {
+            int c = D_0058E3D8->b1EA;
             c--;
             if (c == 0) {
-                SYSW()->flags.b.b31 = 0;
+                D_0058E3D8->flags.init.b31 = 0;
                 v19 = 1;
             }
             if (c < 0) {
                 c = 0;
             }
-            SYSW()->b1EA = c;
+            D_0058E3D8->b1EA = c;
         }
-        if (SYSW()->flags.b.b10 != v18) {
-            if (!(SYSW()->flags.w & 0x800)) {
-                SYSW()->flags.b.b10 = 0;
+        if (D_0058E3D8->flags.init.b10 != v18) {
+            if (!(D_0058E3D8->flags.u & 0x800)) {
+                D_0058E3D8->flags.init.b10 = 0;
             } else {
-                SYSW()->flags.b.b10 = v18;
+                D_0058E3D8->flags.init.b10 = v18;
             }
             v19 = 1;
         }
         if (v19) {
             func_00145470();
         }
-        SYSW()->flags.b.b28 = ((SYSW()->flags.w & 0x402) != 2);
+        D_0058E3D8->flags.init.b28 = ((D_0058E3D8->flags.u & 0x402) != 2);
     }
     func_0020B6A8(v21);
 }
@@ -821,7 +657,7 @@ void AtelUpdateWindowStatus(void)
 int func_00144CD0(void)
 {
     int i;
-    Effect *effect;
+    AtelMessageWindow *effect;
     u8 flags;
 
     for (i = 0; i < 8; i++)
@@ -832,7 +668,7 @@ int func_00144CD0(void)
             flags = effect->b1D;
             if (flags & 0x22)
                 return 2;
-            if (effect->h16)
+            if (effect->options)
                 return 1;
             if (flags & 0x10)
                 return 1;
@@ -841,223 +677,108 @@ int func_00144CD0(void)
     return 0;
 }
 
-void func_00144D48(int v) {
-    D_0058E3D8->w44 = v;
+void func_00144D48(AtelRumbleBank *v) {
+    D_0058E3D8->rumbleBank = v;
 }
 
-typedef struct {
-    union {
-        u32 w;
-        struct {
-            unsigned b0 : 1;
-            unsigned b1 : 1;
-            unsigned b2 : 1;
-            unsigned b3 : 1;
-            unsigned b4 : 1;
-            unsigned b5 : 1;
-            unsigned b6 : 1;
-            unsigned b7 : 1;
-            unsigned b8 : 1;
-            unsigned b9 : 1;
-            unsigned b10 : 1;
-            unsigned b11 : 1;
-            unsigned b12 : 1;
-            unsigned b13 : 1;
-            unsigned b14 : 1;
-            unsigned b15 : 1;
-            unsigned b16 : 1;
-            unsigned b17 : 1;
-            unsigned b18 : 1;
-            unsigned b19 : 1;
-            unsigned b20 : 1;
-            unsigned b21 : 1;
-            unsigned b22 : 1;
-            unsigned b23 : 1;
-            unsigned b24_25 : 2;
-            unsigned b26 : 1;
-            unsigned b27 : 1;
-            unsigned b28 : 1;
-            unsigned b29 : 1;
-            unsigned b30 : 1;
-            unsigned b31 : 1;
-        } b;
-    } f00;
-    s16 h04;
-    s16 h06;
-    u8 b08;
-    u8 pad09;
-    u16 h0A;
-    u16 h0C;
-    u16 pad0E;
-    u16 h10;
-    u16 h12;
-    u16 h14;
-    u16 h16;
-    u16 h18;
-    s16 h1A;
-    s32 w1C;
-    s32 w20;
-    s32 w24;
-    s32 w28;
-    s32 w2C;
-    s32 w30;
-    s32 w34;
-    u8 pad38[0xC];
-    s32 w44;
-    s32 w48;
-    s32 w4C;
-    void *p50;
-    s32 w54;
-    s32 w58;
-    s32 w5C;
-    s32 w60;
-    u8 pad64[0x40];
-    struct {
-        unsigned b0 : 8;
-        unsigned b1 : 8;
-        u8 pad[6];
-    } subA4[32];
-    struct {
-        s32 w0;
-        s32 w4;
-    } sub1A4[8];
-    u8 b1E4;
-    u8 pad1E5[2];
-    u8 b1E7;
-    u16 h1E8;
-    u8 b1EA;
-    u8 pad1EB;
-    s32 w1EC;
-    s32 w1F0;
-    s32 w1F4;
-    s32 w1F8;
-    s32 w1FC;
-    s32 w200;
-    s32 w204;
-    s32 w208;
-    s32 w20C;
-    union {
-        u32 w;
-        struct {
-            unsigned b0 : 1;
-            unsigned b1 : 1;
-            unsigned b2 : 1;
-            unsigned b3 : 1;
-            unsigned b4 : 1;
-            unsigned b5 : 1;
-            unsigned b6 : 1;
-            unsigned pad : 25;
-        } b;
-    } f210;
-    s32 w214;
-    s32 w218;
-    s32 w21C;
-    s32 w220;
-    float f224;
-    s32 w228;
-    s32 w22C;
-    s32 w230;
-    float f234;
-} AtelCtrlWorkView;
-
-AtelCtrlWorkView *AtelRequireCtrlWork(int a0, Actor *a1, s32 a2, s32 a3)
+EvGameState *AtelRequireCtrlWork(int a0, ScrBlobQ *a1, u8 *actorWork, s32 actorWorkSize)
 {
-    AtelCtrlWorkView *r = (AtelCtrlWorkView *)AtelGetCtrlWork(a0);
+    EvGameState *r = AtelGetCtrlWork(a0);
     int i;
 
-    r->f00.b.b0 = 0;
-    r->f00.b.b2 = 0;
-    r->f00.b.b3 = 0;
-    r->f00.b.b7 = 1;
-    r->f00.b.b21 = 0;
-    r->f00.b.b4 = 0;
-    r->f00.b.b8 = 0;
-    r->f00.b.b9 = 0;
-    r->f00.b.b14 = 0;
-    r->f00.b.b15 = 1;
-    r->f00.b.b10 = 0;
-    r->f00.b.b26 = 0;
-    r->f00.b.b31 = 0;
-    r->f00.b.b11 = 1;
-    r->f00.b.b24_25 = 0;
-    r->f00.b.b22 = 1;
-    r->f00.b.b1 = 0;
-    r->f00.b.b5 = 0;
-    r->f00.b.b6 = 0;
-    r->f00.b.b12 = 1;
-    r->f00.b.b13 = 0;
-    r->f00.b.b16 = 0;
-    r->f00.b.b17 = 0;
-    r->f00.b.b18 = 0;
-    r->f00.b.b19 = 1;
-    r->f00.b.b23 = 1;
-    r->f00.b.b27 = 0;
+    r->flags.init.b0 = 0;
+    r->flags.init.b2 = 0;
+    r->flags.init.b3 = 0;
+    r->flags.init.b7 = 1;
+    r->flags.init.b21 = 0;
+    r->flags.init.b4 = 0;
+    r->flags.init.b8 = 0;
+    r->flags.init.b9 = 0;
+    r->flags.init.b14 = 0;
+    r->flags.init.b15 = 1;
+    r->flags.init.b10 = 0;
+    r->flags.init.b26 = 0;
+    r->flags.init.b31 = 0;
+    r->flags.init.b11 = 1;
+    r->flags.init.b24_25 = 0;
+    r->flags.init.b22 = 1;
+    r->flags.init.b1 = 0;
+    r->flags.init.b5 = 0;
+    r->flags.init.b6 = 0;
+    r->flags.init.b12 = 1;
+    r->flags.init.b13 = 0;
+    r->flags.init.b16 = 0;
+    r->flags.init.b17 = 0;
+    r->flags.init.b18 = 0;
+    r->flags.init.b19 = 1;
+    r->flags.init.b23 = 1;
+    r->flags.init.b27 = 0;
     r->f210.b.b0 = 1;
     r->f210.b.b1 = 0;
     r->f210.b.b2 = 0;
     r->f210.b.b3 = 1;
     r->f210.b.b4 = 0;
     r->f210.b.b5 = 0;
-    r->w1C = a2;
-    r->w24 = a3;
-    r->p50 = (void *)AtelExecInitFunc;
-    r->h04 = 4;
-    r->h06 = 2;
+    r->actorWork = actorWork;
+    r->actorWorkSize = actorWorkSize;
+    r->onInit = AtelExecInitFunc;
+    r->h4 = 4;
+    r->h6 = 2;
     r->b1E7 = 0xFF;
     r->w20C = 0;
-    r->w20 = 0;
-    r->w28 = 0;
-    r->w2C = 0;
-    r->w30 = 0;
-    r->w4C = 0;
-    r->w58 = 0;
-    r->w5C = 0;
-    r->w60 = 0;
-    r->w34 = 0;
+    r->getActor = 0;
+    r->onOpcode = 0;
+    r->vars0 = 0;
+    r->vars1 = 0;
+    r->onEvent = 0;
+    r->beforeExec = 0;
+    r->afterExec = 0;
+    r->allowSignal = 0;
+    r->messages = 0;
     r->h1A = a0;
-    r->w44 = 0;
+    r->rumbleBank = 0;
     r->b1EA = 0;
     r->w200 = 0;
-    r->w204 = 0;
-    r->w1F8 = 0;
-    r->w1FC = 0;
+    r->sepHeader = 0;
+    r->scripts = 0;
+    r->scriptFlags = 0;
     r->w1F4 = 0;
-    r->w54 = 0;
+    r->resolveVar3 = 0;
     r->b08 = 0;
-    r->h0A = 0xFFFF;
-    r->w48 = (s32)a1;
-    r->w228 = 0;
-    r->w22C = 0;
-    r->w230 = 0;
-    r->f234 = 1.0f;
-    r->f224 = 1.0f;
+    r->hA = 0xFFFF;
+    r->script = a1;
+    r->prev[0] = 0;
+    r->prev[1] = 0;
+    r->prev[2] = 0;
+    r->prev[3] = 1.0f;
+    r->cur[3] = 1.0f;
     r->h1E8 = 0xFFFF;
-    r->f00.b.b28 = 1;
-    r->f00.b.b29 = 1;
-    r->f00.b.b30 = 0;
+    r->flags.init.b28 = 1;
+    r->flags.init.b29 = 1;
+    r->flags.init.b30 = 0;
     r->f210.b.b6 = 1;
     r->w214 = -1;
-    r->w218 = 0;
-    r->w21C = 0;
-    r->w220 = 0;
+    r->cur[0] = 0;
+    r->cur[1] = 0;
+    r->cur[2] = 0;
     r->b1E4 = 0;
-    r->w1EC = 0;
-    r->w1F0 = 0;
-    r->w208 = 0;
+    r->f1EC = 0;
+    r->f1F0 = 0;
+    r->f208 = 0;
     if (a1 != 0) {
-        r->h0C = AtelGetActorNumber(a1);
-        r->h10 = AtelGetNamespaceNumber(a1);
-        r->h12 = r->h0C;
-        r->h14 = AtelGetLineNumber(a1);
-        r->h18 = AtelGetELineNumber(a1);
-        r->h16 = AtelGetBgNumber(a1);
+        r->actorCount = AtelGetActorNumber(a1);
+        r->namespaceCount = AtelGetNamespaceNumber(a1);
+        r->h12 = r->actorCount;
+        r->lineCount = AtelGetLineNumber(a1);
+        r->eventLineCount = AtelGetELineNumber(a1);
+        r->backgroundCount = AtelGetBgNumber(a1);
     } else {
-        r->h0C = 0;
-        r->h10 = 0;
+        r->actorCount = 0;
+        r->namespaceCount = 0;
         r->h12 = 0;
-        r->h14 = 0;
-        r->h18 = 0;
-        r->h16 = 0;
+        r->lineCount = 0;
+        r->eventLineCount = 0;
+        r->backgroundCount = 0;
     }
     func_00143BD0(a0);
     for (i = 0; i < 32; i++) {
@@ -1065,7 +786,7 @@ AtelCtrlWorkView *AtelRequireCtrlWork(int a0, Actor *a1, s32 a2, s32 a3)
         r->subA4[i].b1 = 0;
     }
     for (i = 7; i >= 0; i--) {
-        r->sub1A4[i].w0 = 0;
+        r->pairs1A4[i].w0 = 0;
     }
     func_0013AC00();
     return r;
@@ -1075,26 +796,26 @@ void AtelSetUpCtrlWork(int i) {
     EvGameState *w = AtelGetCtrlWork(i);
 
     w->flags.w |= 1;
-    if (w->w1C == 0) {
+    if (w->actorWork == 0) {
         func_0013AB38(0, 8);
     }
-    if (w->p20 == 0) {
-        w->p20 = AtelGetBasicWork;
+    if (w->getActor == 0) {
+        w->getActor = AtelGetBasicWork;
     }
-    if (w->w2C == 0) {
-        w->w2C = (int)func_00124828()->buf1EC;
+    if (w->vars0 == 0) {
+        w->vars0 = (char *)func_00124828()->buf1EC;
     }
-    if (w->p4C == 0) {
-        w->p4C = func_0013C920;
+    if (w->onEvent == 0) {
+        w->onEvent = func_0013C920;
     }
-    if (w->p58 == 0) {
-        w->p58 = func_00140468;
+    if (w->beforeExec == 0) {
+        w->beforeExec = func_00140468;
     }
-    if (w->p5C == 0) {
-        w->p5C = func_00140558;
+    if (w->afterExec == 0) {
+        w->afterExec = func_00140558;
     }
-    if (w->p60 == 0) {
-        w->p60 = func_001406E8;
+    if (w->allowSignal == 0) {
+        w->allowSignal = func_001406E8;
     }
 }
 
@@ -1116,48 +837,48 @@ int func_00145188(int id)
 void AtelUcOff(void)
 {
     int i = 0;
-    int total = AtelGetCtrlworkActorTotal((char *)D_0058E3D8);
+    int total = AtelGetCtrlworkActorTotal(D_0058E3D8);
 
     for (; i < total; i++) {
         int type = AtelGetActorType(i);
         if (type == 1) {
             Actor *a = AtelGetBasicWork(i);
             ActorState *pos = AtelGetPosWorkAdrs(a);
-            if (AR(a)->stateAA == type) {
-                if (AR(a)->w34.w & 0x20) {
-                    AR(a)->w34.b.b5 = 0;
+            if (a->stateAA == type) {
+                if (a->flags34.w & 0x20) {
+                    a->flags34.b.b5 = 0;
                     pos->f0C = 0.0f;
-                    if (AR(a)->ptr9C) {
-                        Ch_SetSp(AR(a)->ptr9C, 0.0f);
+                    if (a->ptr9C) {
+                        Ch_SetSp(a->ptr9C, 0.0f);
                     }
                 }
             }
         }
     }
     Sg_SetPlayer(0);
-    SYS()->flags.b.b1 = 0;
+    D_0058E3D8->flags.init.b1 = 0;
 }
 
 void AtelUcOn(void)
 {
     int set = 0;
     int i;
-    int total = AtelGetCtrlworkActorTotal((char *)D_0058E3D8);
+    int total = AtelGetCtrlworkActorTotal(D_0058E3D8);
 
-    if (!(SYS()->flags.w & 0x84000400)) {
+    if (!(D_0058E3D8->flags.u & 0x84000400)) {
         for (i = 0; i < total; i++) {
             if (AtelGetActorType(i) == 1) {
                 Actor *a = AtelGetBasicWork(i);
                 int ok;
-                if (SYS()->flags.w & 0x20) {
-                    ok = (AR(a)->w34.w >> 19) & 1;
+                if (D_0058E3D8->flags.u & 0x20) {
+                    ok = (a->flags34.u >> 19) & 1;
                 } else {
-                    ok = (AR(a)->w34.w >> 9) & 1;
+                    ok = (a->flags34.u >> 9) & 1;
                 }
-                if (AR(a)->stateAA == 1 && *(u32 *)((u8 *)a + 0x40) != 0xFFFFFFFFL && ok) {
-                    AR(a)->w34.b.b5 = 1;
-                    if (AR(a)->id == SYS()->hA && AR(a)->ptr9C) {
-                        Sg_SetPlayer((s32)AR(a)->ptr9C);
+                if (a->stateAA == 1 && *(u32 *)((u8 *)a + 0x40) != 0xFFFFFFFFL && ok) {
+                    a->flags34.b.b5 = 1;
+                    if (a->id == D_0058E3D8->hA && a->ptr9C) {
+                        Sg_SetPlayer((s32)a->ptr9C);
                         set = 1;
                     }
                 }
@@ -1167,50 +888,50 @@ void AtelUcOn(void)
     if (!set) {
         Sg_SetPlayer(0);
     }
-    SYS()->flags.b.b1 = 1;
+    D_0058E3D8->flags.init.b1 = 1;
 }
 
 void func_00145400(void)
 {
-    int f = (SYS()->flags.w & 0x22) != 0;
+    int f = (D_0058E3D8->flags.u & 0x22) != 0;
 
     AtelUcOff();
-    if (!(SYS()->flags.w & 0x84000400) && f) {
+    if (!(D_0058E3D8->flags.u & 0x84000400) && f) {
         AtelUcOn();
     }
 }
 
 void func_00145470(void)
 {
-    int f = (SYS()->flags.w >> 1) & 1;
+    int f = (D_0058E3D8->flags.u >> 1) & 1;
 
     func_00145400();
-    SYS()->flags.b.b1 = f;
+    D_0058E3D8->flags.init.b1 = f;
 }
 
 int func_001454C8(Actor *a, int on)
 {
     if (on) {
-        AR(a)->w34.b.b9 = 1;
+        a->flags34.bits.b9 = 1;
     } else {
-        AR(a)->w34.b.b9 = 0;
+        a->flags34.bits.b9 = 0;
     }
-    return AR(a)->w34.b.b9;
+    return a->flags34.bits.b9;
 }
 
 int func_001454F8(Actor *a, int on)
 {
     if (on) {
-        AR(a)->w34.b.b19 = 1;
+        a->flags34.bits.b19 = 1;
     } else {
-        AR(a)->w34.b.b19 = 0;
+        a->flags34.bits.b19 = 0;
     }
-    return AR(a)->w34.b.b19;
+    return a->flags34.bits.b19;
 }
 
 int AtelGetNowCtrlTopId(void)
 {
-    int h = SYS()->hA;
+    int h = D_0058E3D8->hA;
 
     if (h == 0xFFFF) {
         h = -1;
@@ -1220,7 +941,7 @@ int AtelGetNowCtrlTopId(void)
 
 int func_00145558(void)
 {
-    int a = AtelChangeCurrentCtrl(0);
+    EvGameState *a = AtelChangeCurrentCtrl(0);
     int r = AtelGetNowCtrlTopId();
 
     AtelSetCurrentCtrl(a);
@@ -1229,79 +950,79 @@ int func_00145558(void)
 
 int func_001455A0(void)
 {
-    AtelGetCtrlworkActorTotal((char *)D_0058E3D8);
-    return D_0058E3D8->hC;
+    AtelGetCtrlworkActorTotal(D_0058E3D8);
+    return D_0058E3D8->actorCount;
 }
 
 int AtelGetTotalActorNumber2(void)
 {
-    Sys3D8 *s = D_0058E3D8;
-    int a = s->h14;
-    int c = s->h16;
-    int b = s->h18;
+    EvGameState *s = D_0058E3D8;
+    int a = s->lineCount;
+    int c = s->backgroundCount;
+    int b = s->eventLineCount;
 
-    return AtelGetCtrlworkActorTotal((char *)s) - (a + b + c);
+    return AtelGetCtrlworkActorTotal(s) - (a + b + c);
 }
 
 int func_00145628(Actor *a) {
     return a->id;
 }
 
-int func_00145630(ActorV *a) {
-    return a->fAC.h.hi & 0xF;
+int func_00145630(Actor *a) {
+    return a->config.half.hi & 0xF;
 }
 
-int func_00145640(ActorV *a) {
-    return (a->fAC.w >> 20) & 0xF;
+int func_00145640(Actor *a) {
+    return (a->config.raw >> 20) & 0xF;
 }
 
 void AtelSetCtrlChar(int v)
 {
     if (v >= 0) {
-        if (!(SYS()->flags.w & 0x40)) {
-            SYS()->flags.w |= 0x40;
-            SYS()->hE = SYS()->hA;
+        if (!(D_0058E3D8->flags.u & 0x40)) {
+            D_0058E3D8->flags.u |= 0x40;
+            D_0058E3D8->hE = D_0058E3D8->hA;
         }
     } else {
-        if (SYS()->flags.w & 0x40) {
-            v = SYS()->hE;
-            SYS()->flags.i &= ~0x40;
+        if (D_0058E3D8->flags.u & 0x40) {
+            v = D_0058E3D8->hE;
+            D_0058E3D8->flags.w &= ~0x40;
         } else {
             v = -1;
         }
     }
-    if (SYS()->hA != 0xFFFF) {
-        func_001454F8(AtelGetBasicWork(SYS()->hA), 0);
+    if (D_0058E3D8->hA != 0xFFFF) {
+        func_001454F8(AtelGetBasicWork(D_0058E3D8->hA), 0);
         func_00145470();
     }
     if (v >= 0 && v != 0xFFFF) {
         func_00144968(v);
         func_001454F8(AtelGetBasicWork(v), 1);
-        SYS()->flags.w |= 0x20;
+        D_0058E3D8->flags.u |= 0x20;
     } else {
-        SYS()->flags.i &= ~0x20;
+        D_0058E3D8->flags.w &= ~0x20;
     }
     func_00145470();
 }
 
 void func_00145760(int from, int to)
 {
-    Sys3D8 *saved = D_0058E3D8;
+    EvGameState *saved = D_0058E3D8;
     int i;
 
     func_0013A940();
     for (i = from; i < to; i++) {
         AtelChangeCurrentCtrl(i);
         D_0058E3E0 = i;
-        if (SYS()->b8 < 3) {
-            if (SYS()->flags.w & 1) {
-                SYS()->f4C(SYS());
-                if (SYS()->flags.w & 8) {
-                    SYS()->w1F4++;
+        if (D_0058E3D8->b08 < 3) {
+            if (D_0058E3D8->flags.u & 1) {
+                D_0058E3D8->onEvent(D_0058E3D8);
+                if (D_0058E3D8->flags.u & 8) {
+                    D_0058E3D8->w1F4++;
                 }
             }
-            if (SYS()->b8 == 1 || SYS()->b8 == 2) {
-                SYS()->b8 = 3;
+            if (D_0058E3D8->b08 == 1 || D_0058E3D8->b08 == 2) {
+                D_0058E3D8->b08 = 3;
             }
         }
     }
@@ -1321,8 +1042,8 @@ void func_00145868(void)
 
 void AtelInitActor(void)
 {
-    if (SYS()->f50) {
-        SYS()->f50(SYS());
+    if (D_0058E3D8->onInit) {
+        D_0058E3D8->onInit(D_0058E3D8);
     }
 }
 
@@ -1331,18 +1052,18 @@ void func_001458A8(void)
     func_0014E800();
 }
 
-void func_001458B0(int id, int b, int c, int d)
+void func_001458B0(int id, ScrBlobQ *bin, int aux, int index)
 {
-    ActorH1 *x;
+    Actor *x;
     int i;
-    char *p;
+    ActorHdr *hdr;
 
-    x = (ActorH1 *)AtelGetBasicWork(id);
-    p = AtelGetIndexWork((Actor *)b, d); /* DEBT(TYPE): the first argument is passed through as an int */
-    x->w4 = b;
-    x->w8 = c;
-    x->p0 = p;
+    x = AtelGetBasicWork(id);
+    hdr = AtelGetIndexWork(bin, index);
+    x->blob = bin;
+    x->w8 = aux;
+    x->hdr = hdr;
     for (i = 7; i >= 0; i--) {
-        x->wC[i] = 0;
+        x->data.debugBuffers[i] = 0;
     }
 }

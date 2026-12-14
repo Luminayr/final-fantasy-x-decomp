@@ -60,12 +60,12 @@ void func_0020E388(u8 *s, s16 x, s16 y, int a)
 
     func_002EF0D0(&ci, 0, sizeof(ci));
     func_002EF0D0(&it, 0, sizeof(it));
-    it.x = x;
-    it.y = y;
-    it.col[0] = 0x80;
-    it.col[1] = 0x80;
-    it.col[2] = 0x80;
-    it.col[3] = 0x80;
+    it.box.x0 = x;
+    it.box.y0 = y;
+    it.col.c[0] = 0x80;
+    it.col.c[1] = 0x80;
+    it.col.c[2] = 0x80;
+    it.col.c[3] = 0x80;
     it.f13 = a;
     func_001F1EB8();
     while (*s) {

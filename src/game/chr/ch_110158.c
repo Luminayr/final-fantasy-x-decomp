@@ -28,11 +28,11 @@ float Ch_GetJimen(Chr *chr)
 
 void Ch_SetPos(Chr *chr, float x, float z)
 {
-    chr->f10 = x;
-    chr->f18 = z;
-    *(V128 *)&chr->f20 = *(V128 *)&chr->f10; /* DEBT(CAST): position vector copied as one quad */
+    chr->position.value.x = x;
+    chr->position.value.z = z;
+    chr->previousPosition = chr->position;
     chr->u828.s.h82E = -1;
-    chr->flags |= 0x2000000;
+    chr->flags.raw |= 0x2000000;
 }
 
 void func_001101C0(void)
@@ -46,24 +46,24 @@ void Ch_SetPos3(Chr *chr, float x, float y, float z)
         D_00303860 = 0;
         return;
     }
-    chr->f10 = x;
-    chr->f14 = y;
-    chr->f18 = z;
-    *(V128 *)&chr->f20 = *(V128 *)&chr->f10; /* DEBT(CAST): position vector copied as one quad */
+    chr->position.value.x = x;
+    chr->position.value.y = y;
+    chr->position.value.z = z;
+    chr->previousPosition = chr->position;
     chr->u828.s.h82E = -1;
-    chr->flags |= 0x2000000;
+    chr->flags.raw |= 0x2000000;
 }
 
 void Ch_GetPos(Chr *chr, float *x, float *y, float *z)
 {
     if (x) {
-        *x = chr->f10;
+        *x = chr->position.value.x;
     }
     if (y) {
-        *y = chr->f14;
+        *y = chr->position.value.y;
     }
     if (z) {
-        *z = chr->f18;
+        *z = chr->position.value.z;
     }
 }
 
@@ -74,7 +74,7 @@ void Ch_SetSp(Chr *chr, float v)
 
 void func_00110260(Chr *chr, float v)
 {
-    chr->f14 += v;
+    chr->position.value.y += v;
 }
 
 void func_00110270(Chr *chr, float v)
@@ -147,7 +147,7 @@ void func_00110390(FloatTween *t, float v, s32 frames)
 
 void func_001103A8(Chr *chr, float v, s32 frames)
 {
-    func_00110390(&chr->t358, v, frames);
+    func_00110390(&chr->tweens[CHR_TWEEN_SHADE_SCALE], v, frames);
 }
 
 void func_00110478(Chr *chr, float v, s32 frames);
@@ -165,15 +165,15 @@ void func_001103B0(Chr *chr, float v, s32 frames)
 
 void func_00110478(Chr *chr, float v, s32 frames)
 {
-    func_00110390(&chr->t364, v, frames);
+    func_00110390(&chr->tweens[CHR_TWEEN_LINKED_SCALE], v, frames);
     func_001103B0(chr, v, frames);
 }
 
 void Ch_SetShadeCol(Chr *chr, float x, float y, float z, s32 frames)
 {
-    func_00110390(&chr->t328, x, frames);
-    func_00110390(&chr->t334, y, frames);
-    func_00110390(&chr->t340, z, frames);
+    func_00110390(&chr->tweens[CHR_TWEEN_SHADE_R], x, frames);
+    func_00110390(&chr->tweens[CHR_TWEEN_SHADE_G], y, frames);
+    func_00110390(&chr->tweens[CHR_TWEEN_SHADE_B], z, frames);
 }
 
 void func_00110530(Chr *chr, float x, float y, float z)
@@ -185,12 +185,12 @@ void func_00110530(Chr *chr, float x, float y, float z)
 
 void func_00110540(Chr *chr, float v, s32 frames)
 {
-    func_00110390(&chr->t34C, v, frames);
+    func_00110390(&chr->tweens[CHR_TWEEN_ALPHA], v, frames);
 }
 
 void func_00110548(Chr *chr, float v, s32 frames)
 {
-    func_00110390(&chr->t370, v, frames);
+    func_00110390(&chr->tweens[CHR_TWEEN_EFFECT], v, frames);
 }
 
 void Ch_SetMotionType(Chr *chr, int v)
@@ -217,9 +217,9 @@ void Ch_EnMapID(Chr *chr, int v)
 {
     FLAGS_SET(chr, 7, 1 - v);
     if (FLAGS_BIT(chr, 7)) {
-        chr->w80 = 0;
-        chr->f84 = -1.0f;
-        chr->w88 = 0;
+        chr->normal[0] = 0;
+        chr->normal[1] = -1.0f;
+        chr->normal[2] = 0;
         Ch_IdEnableShade(chr, 0);
     } else {
         Ch_IdEnableShade(chr, 1);
@@ -232,15 +232,15 @@ void func_001105D8(Chr *chr, s32 v)
 
 s32 Ch_EnBodyHit(Chr *chr, int b)
 {
-    s64 old = chr->flags;
+    s64 old = chr->flags.raw;
 
-    chr->flags = (old & ~0x100) | (((1 - b) & 1) << 8);
+    chr->flags.raw = (old & ~0x100) | (((1 - b) & 1) << 8);
     return (s32)(old >> 8) & 1;
 }
 
 s32 func_00110618(Chr *chr)
 {
-    return ~(s32)(chr->flags >> 8) & 1;
+    return ~(s32)(chr->flags.raw >> 8) & 1;
 }
 
 s32 func_00110630(Chr *chr)

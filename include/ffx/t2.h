@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "ffx/types.h"
+#include "ffx/id_map.h"
 #include "ffx/globals.h"
 #include "ffx/funcs.h"
 #include "ffx/q3.h"
@@ -100,18 +101,9 @@ void rcbgPreLoad(W3Reader *r);
 void rcbgSceneLoad(W3Pool *p, W3Reader *r);
 void rcbgSceneModelLoad(void *owner, W3Reader *r);
 void func_001941A0(void *owner, W3Reader *r);
-void *func_0019A6D8(void);
+W3ImgPair *func_0019A6D8(void);
 void func_001949E0(void *o);
 #define W3_CORE() (g_pMainWork != 0 ? g_pMainWork->core : 0) /* core of the global owner, or 0 */
-/* object read by func_001944C0: two image blocks */
-typedef struct W3ImgPair {
-    u8 pad0[0x10];
-    s16 h10;
-    s16 h12;
-    u8 pad14[0xC];
-    W3Img img20;
-    W3Img img60;
-} W3ImgPair;
 void func_00194420(W3Img *o, W3Reader *r);
 void func_001944C0(W3ImgPair *o, W3Reader *r);
 W3Item *func_00199288(W3Pool *p, int id, int n);
@@ -221,47 +213,31 @@ int func_0019F258(W3Obj50 *o, char *file, int swizzle);
 void func_0019F658(Tim2Img *t, u8 *dst, int x, int y, int w, int h);
 int func_002DAC50(void *packet, void *src); /* same as r0.h; sceGsExecLoadImage-like */
 typedef struct Tim2Clut16 { u32 c[16]; } Tim2Clut16; /* a 16 colour CLUT */
-/* guide map source data returned by Sg_IdGetPtr (string "rcbgGuide.c") */
-typedef struct GuideTri { u16 v[3]; u8 pad6[10]; } GuideTri;
-typedef struct GuideGrp { u8 pad0[8]; s16 ntri; u8 padA[2]; GuideTri *tri; } GuideGrp;
-typedef struct GuideVtx { s16 x; s16 y; s16 z; s16 pad6; } GuideVtx;
-typedef struct GuideSrc {
-    u8 pad0[6];
-    s16 ngrp;
-    u8 pad8[2];
-    s16 nvtx;
-    float scale;
-    u8 pad10[8];
-    GuideVtx *vtx;
-    GuideGrp *grp;
-} GuideSrc;
 /* polygon written into the model by func_00195C58 */
 typedef struct GuidePoly { u8 col[3][4]; u16 v[3]; u16 h12; } GuidePoly;
 /* the W3Sub object (0x80 bytes, see rcbgGuideNew). DEBT(NAME): guess */
-typedef struct GuideMap {
-    int id;
-    GuideSrc *src;
-    S2Vt *model;
-} GuideMap;
+typedef struct W3Sub GuideMap;
 extern char D_0056D980[];
 extern char D_0056D990[]; /* "Guide Map Error:ID MAP no POLYGON oosugi desu!! [%d MAX:%d]" */
-void func_00195378(S2Vt *m, int type, int n, int nvtx, int nidx);
+void func_00195378(S2Vt *m, int type, int n, int nvtx, int normals);
+void func_001927F8(void);
+void rcMat4fSetTranslate(float *matrix, float x, float y, float z);
+void func_0018F250(void *out, float *v);
 void rcBBoxSet(W3Obj20 *box, Vec4 *v, int n);
 float func_0018F458(W3Obj20 *box);
 void rcbgModelFToS0(void *dst, Vec4 *v, int n, float f);
-u8 *func_001958F0(R2Obj195b *o, int n);
 void rcbgGuideSetModelSub(GuideMap *g);
 void func_00195C58(GuideMap *g);
 /* ---- end fork C ---- */
 
 /* ---- fork E ---- */
 extern u8 D_00319400;
-int func_00144810(int a);
-void AtelBattleSetUp(void **list, s32 *flags, int n, void *buf, void *local, void *work, int kind, void (*cb)(void));
+int func_00144810(ScrBlobQ *bin);
+void AtelBattleSetUp(ScrBlobQ **bins, s32 *scriptFlags, int count, void *vars, void *localWork, void *actorWork, int ctrl_id, AtelCtrlHook onEvent);
 void MsBattleError(char *name);
-void func_001B1960(void);
-void func_001B1A18(void);
-void func_001B1AC0(void);
+void func_001B1960(EvGameState *ctrl);
+void func_001B1A18(EvGameState *ctrl);
+void func_001B1AC0(EvGameState *ctrl);
 extern u8 D_00660088[];
 extern u8 D_00661088[];
 extern char D_0056E2A0[]; /* "act_work" */
@@ -315,9 +291,7 @@ void func_0026A770(u16 id);
 /* debug dumps of c_18EF98 (printf stub func_0018F5E8) */
 typedef struct RsdPoly { s32 type; s32 v[4]; u8 pad14[0x10]; s32 w24; u8 pad28[0x38]; } RsdPoly; /* 0x60 bytes */
 typedef struct Rsd { s32 nvert; float (*vert)[4]; s32 nnorm; float (*norm)[4]; s32 npoly; RsdPoly *poly; } Rsd;
-typedef struct OmdPrimH { s8 flag; s8 ptype; s16 pc; u8 tno; u8 timposx; u8 res[2]; u32 tex0[2]; } OmdPrimH; /* header of a variable-size primitive record */
-typedef struct OmdH { s32 flag; s32 pa, va, na; s16 pc, vc, nc; u8 alpha, alphafix; s16 res[2]; s32 vna; OmdPrimH prim[1]; } OmdH;
-typedef struct OmdPrimSize { u8 size[8]; } OmdPrimSize;   /* per-ptype word count of a primitive */
+typedef struct OmdPrimSize { u8 size[8]; } OmdPrimSize;   /* byte stride for each primitive type */
 typedef struct OmdPrimName { char *name[8]; } OmdPrimName; /* "OMD_G3", "OMD_G3L", ... */
 extern OmdPrimSize D_0056D490;
 extern OmdPrimName D_0056D4E8;

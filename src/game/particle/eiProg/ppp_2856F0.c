@@ -10,7 +10,7 @@
 #include "ffx/v6.h"
 #include "vu0.h"
 
-void func_002856F0(ScriptWork *base, EvMsgB *ev, ScriptCtx *ctx) {
+void func_002856F0(ScriptWork *base, EvMsgB *ev, T6_PrEnt *ctx) {
     Wkh0b2 *w;
     int cnt;
 
@@ -22,7 +22,7 @@ void func_002856F0(ScriptWork *base, EvMsgB *ev, ScriptCtx *ctx) {
                 w->b2--;
             } else {
                 w->b2 = cnt;
-                if (ev->wC != 0xFFFFFFFF && ev->w14 != 0xFFFFFFFF) {
+                if (ev->position.classIndex != 0xFFFFFFFF && ev->orientation.classIndex != 0xFFFFFFFF) {
                     if (func_0027F180(base, ev, func_00285540, &w->h0, ev->h4, ev->b8, ev->b6)) {
                         w->b2--;
                     }
@@ -32,7 +32,7 @@ void func_002856F0(ScriptWork *base, EvMsgB *ev, ScriptCtx *ctx) {
     }
 }
 
-void func_00285790(char *base, ScriptCtx *ctx) {
+void func_00285790(char *base, T6_PrEnt *ctx) {
     Wkh0b2 *w = SLOT_WORK(Wkh0b2, base, ctx, 0);
 
     w->h0 = 0;
@@ -47,8 +47,8 @@ typedef struct {
 
 void func_00282830(void *a0, void *a1, void *a2);
 
-void KeBornPtCmlp(ScriptWork *base, EvMsgC *p, ScriptCtx *ctx, ScriptWork **out) {
-    T6_PrCls *e = &ppvMng->p3C[p->w8];
+void KeBornPtCmlp(ScriptWork *base, EvMsgC *p, T6_PrEnt *ctx, ScriptWork **out) {
+    T6_PrCls *e = &ppvMng->classes[p->position.classIndex];
     ScriptWork *m;
     char *s7;
     WkBornCmlp *s5;
@@ -65,7 +65,7 @@ void KeBornPtCmlp(ScriptWork *base, EvMsgC *p, ScriptCtx *ctx, ScriptWork **out)
         }
         m->user = base;
     }
-    s7 = (*out)->data + p->positionOffset;
+    s7 = (*out)->data + p->position.offset;
     func_00282798(s7, SLOT_WORK(void, base, ctx, 1));
     s5 = SLOT_WORK(WkBornCmlp, base, ctx, 0);
     if (s5->p0 == 0) {
@@ -79,7 +79,7 @@ void KeBornPtCmlp(ScriptWork *base, EvMsgC *p, ScriptCtx *ctx, ScriptWork **out)
             char *s0;
             float t;
 
-            e = &ppvMng->p3C[p->w8];
+            e = &ppvMng->classes[p->position.classIndex];
             if (e == 0) {
                 *out = 0;
             } else {
@@ -91,7 +91,7 @@ void KeBornPtCmlp(ScriptWork *base, EvMsgC *p, ScriptCtx *ctx, ScriptWork **out)
                 m->user = base;
             }
             t = f21 * f20;
-            s0 = (*out)->data + p->positionOffset;
+            s0 = (*out)->data + p->position.offset;
             f20 -= 1.0f;
             func_002DD068(&sp20, &sp10, t);
             func_00282830(s0, &sp0, &sp20);
@@ -100,17 +100,17 @@ void KeBornPtCmlp(ScriptWork *base, EvMsgC *p, ScriptCtx *ctx, ScriptWork **out)
     s5->p0 = s7;
 }
 
-void func_002859B8(ScriptWork *base, EvMsgC *p, ScriptCtx *ctx) {
+void func_002859B8(ScriptWork *base, EvMsgC *p, T6_PrEnt *ctx) {
     ScriptWork *out;
 
     if (D_006A3BC4 == 0) {
-        if (p->w8 != 0xFFFFFFFF && p->w10 != 0xFFFFFFFF) {
+        if (p->position.classIndex != 0xFFFFFFFF && p->w10 != 0xFFFFFFFF) {
             KeBornPtCmlp(base, p, ctx, &out);
         }
     }
 }
 
-void func_00285A00(char *base, ScriptCtx *ctx) {
+void func_00285A00(char *base, T6_PrEnt *ctx) {
     Wkw0w4w8 *w = SLOT_WORK(Wkw0w4w8, base, ctx, 0);
 
     w->w0 = 0;
@@ -160,7 +160,7 @@ extern double D_00574408;
 extern double D_00574410;
 
 /* DEBT(FAKE): This C reconstruction reproduces handwritten assembly for hand-allocated $at. */
-void func_00285B98(char *base, void *unused, ScriptCtx *ctx) {
+void func_00285B98(char *base, void *unused, T6_PrEnt *ctx) {
     Wkf0f4f8 *s0;
     Wkw0w4w8 *s2;
     float f20, f21;
@@ -235,7 +235,7 @@ void func_00285CF0(void *arg0, void *arg1, void *arg2) {
     }
 }
 
-void func_00285EA8(char *base, ScriptCtx *ctx) {
+void func_00285EA8(char *base, T6_PrEnt *ctx) {
     Wkw0w4w8 *w = SLOT_WORK(Wkw0w4w8, base, ctx, 2);
 
     w->w0 = 0;
@@ -251,7 +251,7 @@ void func_00285EC8(void *arg0, void *arg1, void *arg2) {
     u8 *temp_s0;
     u8 *temp_s0_2;
 
-    temp_s3 = SLOT_WORK(Wkf0f4f8f10f14f18f1Cf20f24, arg0, (ScriptCtx *)arg2, 2);
+    temp_s3 = SLOT_WORK(Wkf0f4f8f10f14f18f1Cf20f24, arg0, (T6_PrEnt *)arg2, 2);
     if (D_006A3BC4 == 0) {
         temp_s3->f4 += temp_s3->f8;
         temp_s3->f0 += temp_s3->f4;
@@ -286,7 +286,7 @@ void func_00285EC8(void *arg0, void *arg1, void *arg2) {
     }
 }
 
-void func_00286110(char *base, ScriptCtx *ctx)
+void func_00286110(char *base, T6_PrEnt *ctx)
 {
     Wkf0f4f8f10f14f18f1Cf20f24 *w = SLOT_WORK(Wkf0f4f8f10f14f18f1Cf20f24, base, ctx, 2);
 
@@ -304,7 +304,7 @@ void func_00286150(void *arg0, void *arg1, void *arg2) {
     u8 *temp_s3;
     u8 *temp_s0_2;
 
-    temp_s0 = SLOT_WORK(Wkf0f4f8, arg0, (ScriptCtx *)arg2, 2);
+    temp_s0 = SLOT_WORK(Wkf0f4f8, arg0, (T6_PrEnt *)arg2, 2);
     if (D_006A3BC4 == 0) {
         temp_s0->f4 += temp_s0->f8;
         temp_s0->f0 += temp_s0->f4;
@@ -336,7 +336,7 @@ void func_00286150(void *arg0, void *arg1, void *arg2) {
     }
 }
 
-void func_00286348(char *base, ScriptCtx *ctx) {
+void func_00286348(char *base, T6_PrEnt *ctx) {
     Wkw0w4w8 *w = SLOT_WORK(Wkw0w4w8, base, ctx, 2);
 
     w->w0 = 0;
@@ -353,7 +353,7 @@ void func_00286368(void *arg0, void *arg1, void *arg2) {
     u8 *temp_s4;
     u8 *temp_s3;
 
-    temp_s0 = SLOT_WORK(Wkf0f4f8f10f14f18f1Cf20f24, arg0, (ScriptCtx *)arg2, 2);
+    temp_s0 = SLOT_WORK(Wkf0f4f8f10f14f18f1Cf20f24, arg0, (T6_PrEnt *)arg2, 2);
     if (D_006A3BC4 == 0) {
         temp_s0->f4 += temp_s0->f8;
         temp_s0->f0 += temp_s0->f4;
@@ -395,7 +395,7 @@ void func_00286368(void *arg0, void *arg1, void *arg2) {
     }
 }
 
-void func_002865F0(char *base, ScriptCtx *ctx)
+void func_002865F0(char *base, T6_PrEnt *ctx)
 {
     Wkf0f4f8f10f14f18f1Cf20f24 *w = SLOT_WORK(Wkf0f4f8f10f14f18f1Cf20f24, base, ctx, 2);
 
@@ -408,7 +408,7 @@ typedef struct {
     void *x10;
     void *x14;
     u8 *x18;
-    T6_LtShape *x1C;
+    OmdH *x1C;
     float x20;
     int x24;
     u64 x28;
@@ -463,9 +463,9 @@ void func_00286940(Req6630 *req);
      ((u64)(th) << 30) | ((u64)(tcc) << 34) | ((u64)(tfx) << 35) | ((u64)(cbp) << 37) | \
      ((u64)(cpsm) << 51) | ((u64)(csm) << 55) | ((u64)(csa) << 56) | ((u64)(cld) << 61))
 
-void func_00286630(ScriptWork *base, Ev6630 *msg, ScriptCtx *ctx) {
+void func_00286630(ScriptWork *base, Ev6630 *msg, T6_PrEnt *ctx) {
     T6_ColMgr *mgr = ppvMng_6630;
-    int *slot = ctx->info->slot;
+    int *slot = ctx->slot;
     void *w2 = (char *)base + (slot[2] + 0xA0);
     Wk6630 *s0 = (Wk6630 *)((char *)base + (slot[0] + 0xA0));
     s16 *t1;
@@ -478,7 +478,7 @@ void func_00286630(ScriptWork *base, Ev6630 *msg, ScriptCtx *ctx) {
     if (D_006A3BC4 == 0) {
         s0->f4 += s0->u.f8;
         s0->f0 += s0->f4;
-        if (base->owner == msg->id) {
+        if (base->frameTime == msg->id) {
             s0->f0 += msg->f8;
             s0->f4 += msg->fC;
             if (msg->b14 < 4) {
@@ -504,7 +504,7 @@ void func_00286630(ScriptWork *base, Ev6630 *msg, ScriptCtx *ctx) {
     req.x34 = col;
     req.x18 = D_006A3BCC_6630;
     req.x1C = D_006A3924->res[msg->idx].shape;
-    req.x20 = s0->f0 * mgr->m60[0];
+    req.x20 = s0->f0 * mgr->pose.scale[0];
     req.x24 = msg->b15;
     req.x44 = base->pts;
     if (msg->b14 >= 4 && s0->u.p8 != 0) {
@@ -530,14 +530,14 @@ void func_00286630(ScriptWork *base, Ev6630 *msg, ScriptCtx *ctx) {
     }
 }
 
-void func_00286900(char *base, ScriptCtx *ctx) {
+void func_00286900(char *base, T6_PrEnt *ctx) {
     Wkq0w8 *w = SLOT_WORK(Wkq0w8, base, ctx, 0);
 
     w->q0 = 0;
     w->w8 = 0;
 }
 
-void func_00286920(char *base, ScriptCtx *ctx) {
+void func_00286920(char *base, T6_PrEnt *ctx) {
     Wkq0w8 *w = SLOT_WORK(Wkq0w8, base, ctx, 0);
 
     w->q0 = 0;
@@ -623,74 +623,58 @@ typedef struct Ev287058 {
     u8 pad4[0x20];
     int shape;      /* 0x24 */
     int tri;        /* 0x28 */
-    int idx;        /* 0x2C */
-    int ofs;        /* 0x30 */
+    ScriptWorkRef target; /* 0x2C */
     u8 pad34[8];
     int dbg;        /* 0x3C */
 } Ev287058;
-
-typedef struct Tri287058 {
-    float n[3];
-    u16 v[3];       /* 0x0C */
-    u16 pad12;
-    u16 st[3][2];   /* 0x14 */
-} Tri287058;
-
-typedef struct TriHead287058 {
-    u8 b0;
-    u8 type;
-    s16 n;
-    u8 pad4[0xC];
-} TriHead287058;
 
 typedef struct Buf287058 {
     float f[8];
     int i[12];
 } Buf287058;
 
-typedef struct Req287058 {
-    float (*x00)[4];
-    float (*x04)[4];
-    u8 *x08;
-    T6_LtShape *x0C;
-    T6_LtShape *x10;
-    int pad14;
-    float *x18;
-    float *x1C;
-    float *x20;
-    int x24;
-} Req287058;
+typedef struct KeBmpReq_s {
+    void *mtx;
+    void *proj;
+    u8 *out;
+    OmdH *mdl;
+    OmdH *mdl2;
+    u32 pad14;
+    void *col;
+    void *v1C;
+    void *light;
+    s32 dbg;
+} KeBmpReq;
 
 extern char D_00574450[], D_00574460[], D_00574470[], D_00574480[], D_00574488[], D_00574490[], D_00574498[];
 void func_002DCF48(void *, void *);
-struct KeBmpReq_s;
-void pppKeMdlBmpDraw(struct KeBmpReq_s *);
+void pppKeMdlBmpDraw(KeBmpReq *req);
 
 #define FABS287(x) ({ double _d = (x); if (func_002EC198(_d, 0.0) < 0) _d = func_002EBC08(0.0, _d); _d; })
-#define VTX287(o, k) { _v = (s16 *)((char *)vtx + k * 6); buf->i[o] = _v[0]; buf->i[o + 1] = _v[1]; buf->i[o + 2] = _v[2]; }
+#define VTX287(o, k) { _v = &vtx[k]; buf->i[o] = _v->x; buf->i[o + 1] = _v->y; buf->i[o + 2] = _v->z; }
 
-void func_00287058(ScriptWork *base, Ev287058 *arg, ScriptCtx *ctx)
+void func_00287058(ScriptWork *base, Ev287058 *arg, T6_PrEnt *ctx)
 {
-    Req287058 req;
+    KeBmpReq req;
     float m[4][4];
     float col[4];
     float v[4];
     float m2[4][4];
-    TriHead287058 *p;
+    OmdPrimH *p;
     Buf287058 *buf;
-    Tri287058 *ent;
-    char *vtx;
+    OmdGT3 *ent;
+    T6_LtPt *vtx;
     char *dst;
-    char *q;
+    OmdH *q;
     int i;
     int a, b, c;
     int iz;
     u8 type;
-    s16 *_v;
+    T6_LtPt *_v;
     int i0, i1, i2;
     int flag;
 
-    if (D_006A3BC4 == 0 && base->owner == arg->id && base->owner == 0) {
+    if (D_006A3BC4 == 0 && base->frameTime == arg->id && base->frameTime == 0) {
         if (arg->shape == 0xFFFF) {
             return;
         }
@@ -698,18 +682,18 @@ void func_00287058(ScriptWork *base, Ev287058 *arg, ScriptCtx *ctx)
             return;
         }
         buf = func_002B3888(0x50);
-        q = (char *)D_006A3924->res[arg->shape].shape;
-        vtx = q + *(int *)(q + 8);
-        q = (char *)D_006A3924->res[arg->tri].shape;
-        p = (TriHead287058 *)(q + *(int *)(q + 4));
+        q = D_006A3924->res[arg->shape].shape;
+        vtx = omdVertices(q);
+        q = D_006A3924->res[arg->tri].shape;
+        p = omdPrimitives(q);
         do {
-            ent = (Tri287058 *)(p + 1);
-            i = p->n;
-            if ((s8)p->type != 2) {
+            ent = (OmdGT3 *)(p + 1);
+            i = p->pc;
+            if (p->ptype != OMD_GT3) {
                 func_002B39C0(0x50);
                 return;
             }
-            p = (TriHead287058 *)(ent + i);
+            p = (OmdPrimH *)(ent + i);
             for (; i > 0; i--, ent++) {
                 /* DEBT(ORDER): the three u coordinates are read again into a, b, c after their first use (the
                  * original has the raw loads plus register copies) */
@@ -777,14 +761,14 @@ void func_00287058(ScriptWork *base, Ev287058 *arg, ScriptCtx *ctx)
                     pppReverseTextureGradient();
                 }
                 pppStoreTextureNormal(buf);
-                ent->n[0] = ((float *)buf->i)[0];
-                ent->n[1] = ((float *)buf->i)[1];
-                ent->n[2] = ((float *)buf->i)[2];
+                ent->normal[0] = ((float *)buf->i)[0];
+                ent->normal[1] = ((float *)buf->i)[1];
+                ent->normal[2] = ((float *)buf->i)[2];
                 if (i == arg->dbg) {
-                    func_002EF240(D_00574498, func_002ED038(ent->n[0]), func_002ED038(ent->n[1]), func_002ED038(ent->n[2]));
+                    func_002EF240(D_00574498, func_002ED038(ent->normal[0]), func_002ED038(ent->normal[1]), func_002ED038(ent->normal[2]));
                 }
             }
-        } while ((s8)p->type != -1);
+        } while (p->ptype != -1);
         func_002B39C0(0x50);
     }
     if (arg->shape == 0xFFFF) {
@@ -793,8 +777,8 @@ void func_00287058(ScriptWork *base, Ev287058 *arg, ScriptCtx *ctx)
     if (arg->tri == 0xFFFF) {
         return;
     }
-    if (arg->idx != 0xFFFFFFFF) {
-        dst = ppvMng->p3C[arg->idx].first->data + arg->ofs;
+    if (arg->target.classIndex != 0xFFFFFFFF) {
+        dst = scriptWorkRef(&arg->target);
     } else {
         dst = (char *)D_006EA450;
     }
@@ -812,20 +796,20 @@ void func_00287058(ScriptWork *base, Ev287058 *arg, ScriptCtx *ctx)
     func_002DCE38(m, D_006A3930, base->m10);
     func_002DD038((Vec4 *)v, (Vec4 *)m[3], (Vec4 *)dst);
     func_002DCEC8(v, v);
-    req.x04 = base->m50;
-    req.x0C = D_006A3924->res[arg->shape].shape;
-    req.x10 = D_006A3924->res[arg->tri].shape;
-    req.x00 = m;
-    req.x18 = col;
-    req.x1C = col;
-    req.x08 = D_006A3BCC;
+    req.proj = base->m50;
+    req.mdl = D_006A3924->res[arg->shape].shape;
+    req.mdl2 = D_006A3924->res[arg->tri].shape;
+    req.mtx = m;
+    req.col = col;
+    req.v1C = col;
+    req.out = D_006A3BCC;
     func_002DCF48(m2, m);
     func_002DCE08(v, m2, v);
     func_002DCEC8(v, v);
-    req.x24 = arg->dbg;
-    req.x20 = v;
-    pppKeMdlBmpDraw((struct KeBmpReq_s *)&req);
-    D_006A3BCC = req.x08;
+    req.dbg = arg->dbg;
+    req.light = v;
+    pppKeMdlBmpDraw(&req);
+    D_006A3BCC = req.out;
 }
 
 void func_00287948(void) {
@@ -833,18 +817,6 @@ void func_00287948(void) {
 
 void func_00287950(void) {
 }
-
-typedef struct {
-    s16 x, y, z;
-} KeBmpS16V;
-
-typedef struct {
-    u8 b0;
-    u8 type;
-    s16 n;
-    u32 pad4;
-    u64 tex0;
-} KeBmpPolyHdr;
 
 typedef struct {
     u8 col[12];
@@ -856,41 +828,8 @@ typedef struct {
 } KeBmpTri;
 
 typedef struct {
-    u8 b0;
-    s8 type;
-    s16 pad2;
-    u32 pad4;
-    u64 tex0;
-} KeBmpFaceHdr;
-
-typedef struct {
     float f[8];
 } KeBmpFace;
-
-typedef struct {
-    u32 w0;
-    u32 polyOfs;
-    u32 vtxOfs;
-    u32 nrmOfs;
-} KeBmpMdl;
-
-typedef struct {
-    u32 w0;
-    u32 faceOfs;
-} KeBmpMdl2;
-
-typedef struct KeBmpReq_s {
-    void *mtx;
-    void *proj;
-    u8 *out;
-    KeBmpMdl *mdl;
-    KeBmpMdl2 *mdl2;
-    u32 pad14;
-    void *col;
-    void *v1C;
-    void *light;
-    s32 dbg;
-} KeBmpReq;
 
 typedef struct {
     u64 tag[22];
@@ -1171,17 +1110,17 @@ void func_002B2AD8(void *, s32, s32, s32);
 /* DEBT(FAKE): This C reconstruction reproduces handwritten assembly for hand-scheduled VU0 packet stages combine projection, lighting, stores and scalar constant loading. */
 void pppKeMdlBmpDraw(KeBmpReq *req)
 {
-    KeBmpMdl *mdl = req->mdl;
-    KeBmpMdl2 *mdl2 = req->mdl2;
-    KeBmpPolyHdr *ph = (KeBmpPolyHdr *)((u8 *)mdl + mdl->polyOfs);
-    KeBmpFaceHdr *fh = (KeBmpFaceHdr *)((u8 *)mdl2 + mdl2->faceOfs);
-    KeBmpS16V *vtx = (KeBmpS16V *)((u8 *)mdl + mdl->vtxOfs);
-    KeBmpS16V *nrm = (KeBmpS16V *)((u8 *)mdl + mdl->nrmOfs);
+    OmdH *mdl = req->mdl;
+    OmdH *mdl2 = req->mdl2;
+    OmdTexturedGroup *ph = omdTextureGroup(mdl);
+    OmdTexturedGroup *fh = omdTextureGroup(mdl2);
+    T6_LtPt *vtx = omdVertices(mdl);
+    T6_LtPt *nrm = (T6_LtPt *)((u8 *)mdl + mdl->na);
     u8 *out = req->out;
     KeBmpWork *wk = func_002B3888(0x1A0);
     KeBmpTri *tri;
     KeBmpFace *fc;
-    KeBmpS16V *v;
+    T6_LtPt *v;
     s16 n;
     s32 clip;
     u64 tex0;
@@ -1213,16 +1152,16 @@ void pppKeMdlBmpDraw(KeBmpReq *req)
     do {
         tri = (KeBmpTri *)(ph + 1);
         fc = (KeBmpFace *)(fh + 1);
-        n = ph->n;
-        if ((s8)ph->type != 3 || fh->type != 2) {
+        n = ph->header.pc;
+        if (ph->header.ptype != OMD_GT3L || fh->header.ptype != OMD_GT3) {
             func_002B39C0(0x1A0);
             return;
         }
-        tex0 = ph->tex0;
+        tex0 = ph->texture.tex0.packed;
         wk->tag[14] = tex0;
-        ph = (KeBmpPolyHdr *)&tri[n];
-        wk->tag[2] = fh->tex0;
-        fh = (KeBmpFaceHdr *)&fc[n];
+        ph = (OmdTexturedGroup *)&tri[n];
+        wk->tag[2] = fh->texture.tex0.packed;
+        fh = (OmdTexturedGroup *)&fc[n];
         wk->tw[0] = 1 << (s32)((tex0 >> 26) & 0xF);
         wk->tw[1] = 1 << (s32)((tex0 >> 30) & 0xF);
         VU0_LQC2(6, 0x10, wk);
@@ -1306,7 +1245,7 @@ void pppKeMdlBmpDraw(KeBmpReq *req)
         next:
             KE_BMP_BARRIER();
         }
-    } while ((s8)ph->type != -1);
+    } while (ph->header.ptype != -1);
     if (D_003730E0 != req->dbg) {
         D_003730E0 = req->dbg;
     }

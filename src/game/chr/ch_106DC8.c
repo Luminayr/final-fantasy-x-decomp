@@ -163,7 +163,7 @@ void func_001072F8(Chr *chr, int i, void *dst)
     ChrSlot *s = &chr->slots[i];
 
     if (dst) {
-        func_002DCE38(dst, chr->u1F0, s->u90);
+        func_002DCE38(dst, chr->rootBone.matrix10, s->u90);
     }
 }
 
@@ -186,10 +186,10 @@ void *Ch_GetRootGlobalMatrix(Chr *chr, void *src)
     void *dst;
 
     if (src) {
-        dst = &chr->u1F0;
+        dst = &chr->rootBone.matrix10;
         func_002DD0C0(src, dst);
     } else {
-        dst = &chr->u1F0;
+        dst = &chr->rootBone.matrix10;
     }
     return dst;
 }
@@ -199,24 +199,24 @@ void *func_001073C0(Chr *chr, void *src)
     void *dst;
 
     if (src) {
-        dst = &chr->u230;
+        dst = &chr->rootBone.matrix50;
         func_002DD0C0(src, dst);
     } else {
-        dst = &chr->u230;
+        dst = &chr->rootBone.matrix50;
     }
     return dst;
 }
 
 s32 Ch_ElemGetParent(Chr *chr, s32 i)
 {
-    return chr->slots[i].data->w4;
+    return chr->slots[i].parent->index;
 }
 
 /* DEBT(TYPE): legacy callers declare an integer result; no return value is consumed here. */
 void func_00107428(Chr *chr, int bone, Vec4 *in, Vec4 *out)
 {
     float matrix[4][4];
-    func_002DCE38(matrix, chr->u1F0, chr->slots[bone].u90);
+    func_002DCE38(matrix, chr->rootBone.matrix10, chr->slots[bone].u90);
     if (in != 0) {
         func_002DCE08(out, matrix, in);
     } else {

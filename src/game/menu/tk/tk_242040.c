@@ -77,7 +77,7 @@ s32 func_002423B0(int idx) { return func_00124828()->vBC; }
 
 int TkMenuGetWeapon(int idx) { return MsGetSavePlayerPtr(idx)->f2D; }
 
-u8 *func_002423F0(void) { return func_00124828()->blk3D48; }
+u8 *func_002423F0(void) { return (u8 *)&func_00124828()->f3D48; }
 
 int func_00242410(u16 *a0, int a1) { return (a0[a1 / 16] >> (a1 % 16)) & 1; }
 
@@ -1421,7 +1421,7 @@ void func_00244F00(int flag)
     int done;
     int step;
     int mask = 0x800;
-    int prev;
+    EvGameState *prev;
     u8 *work;
 
     prev = AtelChangeCurrentCtrl(0);

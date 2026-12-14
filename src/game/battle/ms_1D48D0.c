@@ -56,7 +56,7 @@ void MsActionInit(void) {
 extern int MsGetRamChrMonster(int);
 extern void MsAtelRequestInit(void);
 extern void MsAtelRequestAdd(int, int, int, int);
-extern int MsAtelRequestExe(int, int, int, int, int, int);
+extern int MsAtelRequestExe(int, int, int, int, Actor *, int *);
 extern int MsAtelParseSysTag(int, int, int);
 extern GsEnt48 _ent_D_00662CC8 __asm__("D_00662CC8");
 

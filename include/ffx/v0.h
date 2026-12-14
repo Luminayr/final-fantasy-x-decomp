@@ -153,8 +153,8 @@ void func_0013B488(Actor *a, float v);
 
 void AtelSetPos3d(Actor *a, int flag, float x, float y, float z); /* same as q1.h */
 
-void func_0013D928(int a, int *p, float f); /* same as q1.h */
-void func_0013D9D0(int a, int *p, float f); /* same as q1.h */
+void func_0013D928(float *out, ScriptSpline *path, float f); /* same as q1.h */
+void func_0013D9D0(float *out, ScriptSpline *path, float f); /* same as q1.h */
 
 int func_002D4850(float w, float x, float y, float z);
 float func_002D4338(float a);
@@ -165,14 +165,6 @@ void func_002D4D58(float *out, float a, float b, float c); /* DEBT(TYPE): asm, a
 
 float sqrtf(float x); /* libm, linked at 0x2E9708 */
 void func_001495A8(int id, float *px, float *py, float *pz); /* DEBT(TYPE): argument roles unknown */
-
-/* record returned by AtelGetSnd3dWork as used by func_0012DED0 (DEBT(NAME): field names unknown) */
-typedef struct V0Rec1364F0 {
-    /* 0x00 */ u32 w0;
-    /* 0x04 */ u16 *flags;
-    /* 0x08 */ float v8[3];
-    /* 0x14 */ float v14[3];
-} V0Rec1364F0;
 
 int func_002D47E8(float a, float b, float c, float d, float e, float f);
 

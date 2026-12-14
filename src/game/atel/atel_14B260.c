@@ -157,7 +157,7 @@ u16 func_0014B550(int type, int i, u16 *p)
 /* DEBT(GOTO): shared switch-result block retained pending structured matching. */
 s32 AtelEventSystemRequestDirectMain(s32 a, s32 b, s32 c, s32 d, s32 e)
 {
-    s32 saved0;
+    EvGameState *saved0;
     Actor *value0;
     s32 value1;
     s32 value2;
@@ -221,7 +221,7 @@ s32 func_0014B7A0(s32 ptr)
     s32 i = 0;
     EvGameState *ctrl = AtelGetCurCtrlWork();
 
-    for (; i < ctrl->hC; i++) {
+    for (; i < ctrl->actorCount; i++) {
         Actor *a = AtelGetBasicWork(i);
 
         if (a->stateAA == 1 && a->ptr9C == (Chr *)ptr) {
@@ -233,7 +233,7 @@ s32 func_0014B7A0(s32 ptr)
 
 s32 func_0014B838(s32 arg0, s32 arg1)
 {
-    s32 saved;
+    EvGameState *saved;
     s32 value;
     s32 result;
 
@@ -256,12 +256,12 @@ int func_0014B8B8(void)
     return 0;
 }
 
-u8 *func_0014B8C0(u32 v)
+AtelOperation *func_0014B8C0(u32 v)
 {
-    return D_0058E9A8[v >> 12] + (v & 0xFFF) * 16;
+    return D_0058E9A8[v >> 12] + (v & 0xFFF);
 }
 
-void func_0014B8E8(int i, u8 *p)
+void func_0014B8E8(int i, AtelOperation *p)
 {
     if (p) {
         D_0058E9A8[i] = p;
@@ -270,19 +270,18 @@ void func_0014B8E8(int i, u8 *p)
     }
 }
 
-/* DEBT(CAST): func_0014B8C0 exposes the operation descriptor as a byte pointer. */
-void func_0014B920(u32 opcode, Actor *a, int operand, ScriptCtx *ctx)
+void func_0014B920(u32 opcode, Actor *a, void *operand, ScriptCtx *ctx)
 {
-    float (*floatResult)(Actor *, int, ScriptCtx *);
-    int (*intResult)(Actor *, int, ScriptCtx *);
+    float (*floatResult)(Actor *, void *, ScriptCtx *);
+    int (*intResult)(Actor *, void *, ScriptCtx *);
     int result;
 
-    floatResult = ((U0Ops *)func_0014B8C0(opcode))->floatResult;
+    floatResult = func_0014B8C0(opcode)->floatResult;
     if (floatResult != 0) {
         func_0013CE10(a, ctx, floatResult(a, operand, ctx));
         return;
     }
-    intResult = ((U0Ops *)func_0014B8C0(opcode))->intResult;
+    intResult = func_0014B8C0(opcode)->intResult;
     if (intResult != 0) {
         result = intResult(a, operand, ctx);
     } else {
@@ -291,21 +290,19 @@ void func_0014B920(u32 opcode, Actor *a, int operand, ScriptCtx *ctx)
     AtelPushStackInteger(a, ctx, result);
 }
 
-int func_0014B9E0(u32 id, int a, int b)
+int func_0014B9E0(u32 id, Actor *a, void *state)
 {
-    U0Ops *o = (U0Ops *)func_0014B8C0(id); /* DEBT(CAST) */
+    AtelOperation *o = func_0014B8C0(id);
 
-    if (o->fn4) {
-        return o->fn4(a, b);
+    if (o->poll) {
+        return o->poll(a, state);
     }
     return 5;
 }
 
-/* DEBT(CAST): operation descriptors and Actor share the existing untyped dispatch interface. */
-void func_0014BA30(u32 opcode, void *arg, int b, int c)
+void func_0014BA30(u32 opcode, Actor *actor, void *state, ScriptCtx *ctx)
 {
-    int (*invoke)(void *, int, int);
-    Actor *actor = arg;
+    int (*invoke)(Actor *, void *, ScriptCtx *);
     int flags;
 
     if ((opcode >> 12) == 6) {
@@ -314,127 +311,80 @@ void func_0014BA30(u32 opcode, void *arg, int b, int c)
             actor->flags34.w = flags | 0x200000;
         }
     }
-    invoke = ((U0Ops *)func_0014B8C0(opcode))->invoke;
+    invoke = func_0014B8C0(opcode)->invoke;
     if (invoke != 0) {
-        invoke(arg, b, c);
+        invoke(actor, state, ctx);
     }
 }
 
-typedef struct {
-    int count;
-    struct {
-        int x0;
-        int x4;
-        int x8;
-    } entries[1];
-} AtelDbgWork;
-
-typedef struct {
-    u8 pad0[0xC];
-    s16 hC;
-    s16 hE;
-    s16 h10;
-    s16 h12;
-    s16 h14;
-    s16 h16;
-    s16 h18;
-    u8 pad1A[0x30 - 0x1A];
-    int x30;
-    int x34;
-    int x38;
-    u8 pad3C[0x4C - 0x3C];
-    void *x4C;
-    int x50;
-    void *x54;
-    u8 pad58[0x1F8 - 0x58];
-    void **x1F8;
-    void **x1FC;
-} AtelCtrlWorkLocal;
-
-typedef struct {
-    int x0;
-    int x4;
-    int x8;
-    int xC;
-    int x10;
-    void *x14;
-    void *x18;
-    int x1C;
-} AtelBasicInitInfo;
-
-int AtelGetActorNumber(void *bin);
-int AtelGetNamespaceNumber(void *bin);
-void func_20594F8(int a, int b, int c, int d, int e);
-AtelCtrlWorkLocal *AtelRequireCtrlWork(int id, void *bin, int a, int b);
+void func_20594F8(char *source, int size, int c, void *buffer, int capacity);
 void AtelSetUpCtrlWork(int id);
-void *AtelGetIndexWork(void *bin, int i);
-void AtelInitBasicWork(AtelBasicInitInfo *info, int a);
 void AtelInitSourceCodeDebugWork(int i, AtelDbgWork *dbg);
 void AtelInitActor(void);
-void AtelExecCtrlEvent(int *w);
-int func_00143DB8(void *bin);
+void AtelExecCtrlEvent(EvGameState *w);
+int func_00143DB8(ScrBlobQ *bin);
 void AtelSetBattleSceneGroup(int i);
 extern char D_0056AFA8[];
 extern char D_0056AFB8[];
 
-void AtelCommonSetUp(int ctrl_id, int arg1, void *bin, int arg3, int arg4, AtelDbgWork *dbg)
+void AtelCommonSetUp(int ctrl_id, u8 *actorWork, ScrBlobQ *bin, AtelTextEntry *messages, int arg4, AtelDbgWork *dbg)
 {
     int actor_num = AtelGetActorNumber(bin);
     int ns_num = AtelGetNamespaceNumber(bin);
     int i;
-    AtelCtrlWorkLocal *ctrl;
+    EvGameState *ctrl;
     AtelBasicInitInfo info;
 
     if (dbg != 0) {
         for (i = 0; i < dbg->count; i++) {
-            int x4 = dbg->entries[i].x4;
-            int x0 = dbg->entries[i].x0;
-            int x8 = dbg->entries[i].x8;
+            char *source = dbg->entries[i].source;
+            void *buffer = dbg->entries[i].buffer;
+            int size = dbg->entries[i].size;
 
             if (ctrl_id == 0) {
-                func_20594F8(x4, x8, arg4, x0, 0x100000);
+                func_20594F8(source, size, arg4, buffer, 0x100000);
             } else {
-                func_20594F8(x4, x8, arg4, x0, 0x20000);
+                func_20594F8(source, size, arg4, buffer, 0x20000);
             }
         }
     }
-    ctrl = AtelRequireCtrlWork(ctrl_id, bin, arg1, -1);
-    ctrl->x34 = arg3;
+    ctrl = AtelRequireCtrlWork(ctrl_id, bin, actorWork, -1);
+    ctrl->messages = messages;
     AtelSetUpCtrlWork(ctrl_id);
     AtelChangeCurrentCtrl(ctrl_id);
-    info.x0 = 1;
-    info.x8 = ctrl_id;
-    info.xC = 0;
-    info.x18 = bin;
-    info.x1C = arg4;
+    info.initialize = 1;
+    info.controller = ctrl_id;
+    info.bin = 0;
+    info.blob = bin;
+    info.w1C = arg4;
     for (i = 0; i < actor_num; i++) {
-        void *idx_work = AtelGetIndexWork(bin, i);
+        ActorHdr *idx_work = AtelGetIndexWork(bin, i);
 
-        info.x4 = i;
-        info.x10 = i;
-        info.x14 = idx_work;
+        info.id = i;
+        info.index = i;
+        info.hdr = idx_work;
         AtelInitBasicWork(&info, 1);
         AtelInitSourceCodeDebugWork(i, dbg);
     }
-    info.x0 = 0;
+    info.initialize = 0;
     for (; i < ns_num; i++) {
-        void *idx_work = AtelGetIndexWork(bin, i);
+        ActorHdr *idx_work = AtelGetIndexWork(bin, i);
 
-        info.x4 = i;
-        info.x10 = i;
-        info.x14 = idx_work;
+        info.id = i;
+        info.index = i;
+        info.hdr = idx_work;
         AtelInitBasicWork(&info, 1);
         AtelInitSourceCodeDebugWork(i, dbg);
     }
     AtelInitActor();
 }
 
-void AtelCharSetUp(char *p)
+void AtelCharSetUp(ScrBlobQ *p)
 {
     EvGameState *res = AtelGetCtrlWork(0);
-    int n = res->hC;
+    int n = res->actorCount;
 
-    n -= res->h14 + res->h18 + res->h16;
+    n -= res->lineCount + res->eventLineCount + res->backgroundCount;
     n += AtelGetBinHdrExpandAddChr(p);
     n += 8;
     if (n < 0x24) {
@@ -444,54 +394,53 @@ void AtelCharSetUp(char *p)
     func_00103AA8(n);
 }
 
-void AtelActorSetUp2(int a, int b, int c, int d, int e, int f, int g)
+void AtelActorSetUp2(u8 *actorWork, ScrBlobQ *b, AtelTextEntry *messages, AtelTextEntry *secondary, int e, AtelDbgWork *dbg, int g)
 {
-    void *bin = (void *)b;
-    AtelDbgWork *dbg = (AtelDbgWork *)f;
-    int x = d ? d : c;
+    ScrBlobQ *bin = b;
+    AtelTextEntry *alternate = secondary ? secondary : messages;
     int actor_num = AtelGetActorNumber(bin);
     int ns_num = AtelGetNamespaceNumber(bin);
     int i;
-    AtelCtrlWorkLocal *ctrl;
+    EvGameState *ctrl;
     AtelBasicInitInfo info;
 
     if (dbg != 0) {
         for (i = 0; i < dbg->count; i++) {
-            int x4 = dbg->entries[i].x4;
-            int x0 = dbg->entries[i].x0;
-            int x8 = dbg->entries[i].x8;
+            char *source = dbg->entries[i].source;
+            void *buffer = dbg->entries[i].buffer;
+            int size = dbg->entries[i].size;
 
-            func_20594F8(x4, x8, e, x0, 0x100000);
+            func_20594F8(source, size, e, buffer, 0x100000);
         }
     }
-    ctrl = AtelRequireCtrlWork(0, bin, a, g);
-    ctrl->x4C = AtelExecCtrlEvent;
-    ctrl->x34 = c;
-    ctrl->x38 = x;
-    ctrl->x50 = 0;
+    ctrl = AtelRequireCtrlWork(0, bin, actorWork, g);
+    ctrl->onEvent = AtelExecCtrlEvent;
+    ctrl->messages = messages;
+    ctrl->alternateMessages = alternate;
+    ctrl->onInit = 0;
     AtelSetUpCtrlWork(0);
     AtelChangeCurrentCtrl(0);
-    info.x0 = 1;
-    info.x8 = 0;
-    info.xC = 0;
-    info.x18 = bin;
-    info.x1C = e;
+    info.initialize = 1;
+    info.controller = 0;
+    info.bin = 0;
+    info.blob = bin;
+    info.w1C = e;
     for (i = 0; i < actor_num; i++) {
-        void *idx_work = AtelGetIndexWork(bin, i);
+        ActorHdr *idx_work = AtelGetIndexWork(bin, i);
 
-        info.x4 = i;
-        info.x10 = i;
-        info.x14 = idx_work;
+        info.id = i;
+        info.index = i;
+        info.hdr = idx_work;
         AtelInitBasicWork(&info, 1);
         AtelInitSourceCodeDebugWork(i, dbg);
     }
-    info.x0 = 0;
+    info.initialize = 0;
     for (; i < ns_num; i++) {
-        void *idx_work = AtelGetIndexWork(bin, i);
+        ActorHdr *idx_work = AtelGetIndexWork(bin, i);
 
-        info.x4 = i;
-        info.x10 = i;
-        info.x14 = idx_work;
+        info.id = i;
+        info.index = i;
+        info.hdr = idx_work;
         AtelInitBasicWork(&info, 1);
         AtelInitSourceCodeDebugWork(i, dbg);
     }
@@ -504,9 +453,9 @@ void AtelActorSetUp2(int a, int b, int c, int d, int e, int f, int g)
     AtelInitActor();
 }
 
-void AtelActorSetUp(int a, int b, int c, int d, int e, int f)
+void AtelActorSetUp(u8 *actorWork, ScrBlobQ *b, AtelTextEntry *c, int d, AtelDbgWork *e, int f)
 {
-    AtelActorSetUp2(a, b, c, c, d, e, f);
+    AtelActorSetUp2(actorWork, b, c, c, d, e, f);
 }
 
 void func_0014BF60(void)
@@ -519,39 +468,36 @@ void AtelCtrlRemove(int a)
     func_00145148(a);
 }
 
-u8 *func_0014BF70(U0Args *p, int off)
+char *func_0014BF70(Actor *actor, u32 off)
 {
-    return (u8 *)p->wB8 + off; /* DEBT(CAST) */
+    return actor->localVars + off;
 }
 
-int AtelGetLineNumber(void *bin);
-int AtelGetELineNumber(void *bin);
-int AtelGetBgNumber(void *bin);
-void func_00143CD8(int idx, int work_ptr);
+void func_00143CD8(int idx, char *work_ptr);
 int AtelGetMyWorkSize(int idx);
 int MsAtelChrInit(int ctrl_id);
 
-void AtelBattleSetUp(void **bins, void **arg1, int count, int arg3, int work_ptr, int arg5, int ctrl_id, void *arg7)
+void AtelBattleSetUp(ScrBlobQ **bins, s32 *scriptFlags, int count, void *vars, void *localWork, void *actorWork, int ctrl_id, AtelCtrlHook onEvent)
 {
     AtelBasicInitInfo info;
-    AtelCtrlWorkLocal *ctrl;
-    int r_arg3 = arg3;
-    int r_work = work_ptr;
-    register int total_actors __asm__("$20") = 0;
+    EvGameState *ctrl;
+    int actorId;
+    char *localVars = localWork;
+    register int total_actors __asm__("$20") = 0; /* DEBT(REG): accumulate the actor count in s4 across bin queries */
     int total_lines = 0;
     int total_bgs;
     int total_elines;
-    register int total_ns __asm__("$22") = 0;
-    register int actor_num __asm__("$20");
-    register int ns_num __asm__("$22");
+    register int total_ns __asm__("$22") = 0; /* DEBT(REG): accumulate the namespace count in s6 across bin queries */
+    register int actor_num __asm__("$20"); /* DEBT(REG): reuse s4 for the actor bound during initialization */
+    register int ns_num __asm__("$22"); /* DEBT(REG): reuse s6 for the namespace bound during initialization */
     int i;
     int j;
-    void *bin;
-    void *sub;
+    ScrBlobQ *bin;
+    s32 sub;
 
-    ctrl = AtelRequireCtrlWork(ctrl_id, 0, arg5, -1);
-    *(volatile int *)&ctrl->x34 = 0;
-    *(void *volatile *)&ctrl->x54 = func_0014BF70;
+    ctrl = AtelRequireCtrlWork(ctrl_id, 0, actorWork, -1);
+    ((volatile EvGameState *)ctrl)->messages = 0;
+    ((volatile EvGameState *)ctrl)->resolveVar3 = func_0014BF70;
     total_elines = 0;
     total_bgs = 0;
     for (i = 0; i < count; i++) {
@@ -563,59 +509,59 @@ void AtelBattleSetUp(void **bins, void **arg1, int count, int arg3, int work_ptr
         total_bgs += AtelGetBgNumber(bin);
         total_ns += AtelGetNamespaceNumber(bin);
     }
-    ctrl->x30 = r_arg3;
-    ctrl->hC = total_actors;
-    ctrl->h14 = total_lines;
-    ctrl->h16 = total_bgs;
-    ctrl->h18 = total_elines;
-    ctrl->h10 = total_ns;
-    ctrl->x4C = arg7;
-    ctrl->x1F8 = bins;
-    ctrl->x1FC = arg1;
+    ctrl->vars1 = vars;
+    ctrl->actorCount = total_actors;
+    ctrl->lineCount = total_lines;
+    ctrl->backgroundCount = total_bgs;
+    ctrl->eventLineCount = total_elines;
+    ctrl->namespaceCount = total_ns;
+    ctrl->onEvent = onEvent;
+    ctrl->scripts = bins;
+    ctrl->scriptFlags = scriptFlags;
     AtelSetUpCtrlWork(ctrl_id);
     AtelChangeCurrentCtrl(ctrl_id);
 
-    r_arg3 = 0;
-    info.x0 = 1;
-    info.x8 = ctrl_id;
+    actorId = 0;
+    info.initialize = 1;
+    info.controller = ctrl_id;
     for (i = 0; i < count; i++) {
         bin = bins[i];
-        sub = arg1 ? arg1[i] : 0;
+        sub = scriptFlags ? scriptFlags[i] : 0;
         actor_num = AtelGetActorNumber(bin);
         ns_num = AtelGetNamespaceNumber(bin);
-        info.x1C = (int)sub;
-        info.xC = i;
-        info.x18 = bin;
+        info.w1C = sub;
+        info.bin = i;
+        info.blob = bin;
         for (j = 0; j < actor_num; j++) {
-            void *idx_work = AtelGetIndexWork(bin, j);
+            ActorHdr *idx_work = AtelGetIndexWork(bin, j);
 
-            info.x4 = r_arg3;
-            info.x10 = j;
-            info.x14 = idx_work;
+            info.id = actorId;
+            info.index = j;
+            info.hdr = idx_work;
             AtelInitBasicWork(&info, 0);
-            func_00143CD8(r_arg3, r_work);
-            r_work += AtelGetMyWorkSize(r_arg3);
-            r_arg3++;
+            func_00143CD8(actorId, localVars);
+            localVars += AtelGetMyWorkSize(actorId);
+            actorId++;
         }
     }
 
-    info.x0 = 0;
+    info.initialize = 0;
     for (i = 0; i < count; i++) {
         bin = bins[i];
-        sub = arg1 ? arg1[i] : 0;
+        sub = scriptFlags ? scriptFlags[i] : 0;
         actor_num = AtelGetActorNumber(bin);
         ns_num = AtelGetNamespaceNumber(bin);
-        info.x1C = (int)sub;
-        info.xC = i;
-        info.x18 = bin;
+        info.w1C = sub;
+        info.bin = i;
+        info.blob = bin;
         for (j = actor_num; j < ns_num; j++) {
-            void *idx_work = AtelGetIndexWork(bin, j);
+            ActorHdr *idx_work = AtelGetIndexWork(bin, j);
 
-            info.x4 = r_arg3;
-            info.x10 = j;
-            info.x14 = idx_work;
+            info.id = actorId;
+            info.index = j;
+            info.hdr = idx_work;
             AtelInitBasicWork(&info, 0);
-            r_arg3++;
+            actorId++;
         }
     }
 
@@ -630,19 +576,19 @@ void TkCh_Dispose(int v);
 void AtelActorRemove(void)
 {
     int i = 0;
-    int old = AtelChangeCurrentCtrl(0);
+    EvGameState *old = AtelChangeCurrentCtrl(0);
     EvGameState *ctrl;
     int n;
 
     AtelSetUpCtrlWork(0);
     ctrl = AtelGetCurCtrlWork();
-    n = ctrl->hC;
+    n = ctrl->actorCount;
     for (; i < n; i++) {
         Actor *a = AtelGetBasicWork(i);
 
         if (a->stateAA == 1) {
             int j;
-            Chr **p = &AR(a)->arrAF4[0];
+            Chr **p = &a->attachments.parts.characters[0];
 
             for (j = 1; j >= 0; j--, p++) {
                 if (*p != 0) {
@@ -653,7 +599,7 @@ void AtelActorRemove(void)
             if (a->ptr9C != 0) {
                 TkCh_Dispose((int)a->ptr9C);
                 a->ptr9C = 0;
-                a->w38 &= ~0x10;
+                a->flags38.raw &= ~0x10;
             }
         }
     }

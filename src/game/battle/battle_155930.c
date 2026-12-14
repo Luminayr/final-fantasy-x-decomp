@@ -43,7 +43,7 @@ int func_00155A20(Actor *a, void *op, ScriptCtx *ctx)
     int h = func_00154218(a, 0, 0);
     float r = AtelPopStackFloat(a, ctx) * 3.1415927f / 180.0f;
 
-    func_001A83F0(h, 1, 1, (struct R2AreaObj *)AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx)), r);
+    func_001A83F0(h, 1, 1, AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx)), r);
     return h;
 }
 
@@ -52,7 +52,7 @@ int func_00155AD0(Actor *a, void *op, ScriptCtx *ctx)
     int h = func_00154218(a, 0, 0);
     float r = AtelPopStackFloat(a, ctx) * 3.1415927f / 180.0f;
 
-    func_001A83F0(h, 1, 0, (struct R2AreaObj *)AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx)), r);
+    func_001A83F0(h, 1, 0, AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx)), r);
     return h;
 }
 
@@ -63,7 +63,7 @@ int func_00155B80(Actor *a, void *op, ScriptCtx *ctx)
     float y = AtelPopStackFloat(a, ctx);
     float r = AtelPopStackFloat(a, ctx) * 3.1415927f / 180.0f;
 
-    func_001A8850(h, 1, 1, (struct R2AreaObj *)AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx)), r, y, z);
+    func_001A8850(h, 1, 1, AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx)), r, y, z);
     return h;
 }
 
@@ -74,7 +74,7 @@ int func_00155C68(Actor *a, void *op, ScriptCtx *ctx)
     float y = AtelPopStackFloat(a, ctx);
     float r = AtelPopStackFloat(a, ctx) * 3.1415927f / 180.0f;
 
-    func_001A8850(h, 1, 0, (struct R2AreaObj *)AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx)), r, y, z);
+    func_001A8850(h, 1, 0, AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx)), r, y, z);
     return h;
 }
 

@@ -1,5 +1,4 @@
 /* tu_227 0x2021e8-0x207648: medium; ~TOGetFFXToAlbhedTblAdrs (config/tu_map.tsv) */
-#define _TODrawMovieMessageWaitNamesp _hdr__TODrawMovieMessageWaitNamesp
 #include "common.h"
 #include "ffx/q5.h"
 #include "ffx/w6.h"
@@ -8,74 +7,10 @@
 #include "ffx/t4.h"
 #include "ffx/v4.h"
 #include "ffx/u3.h"
-#undef _TODrawMovieMessageWaitNamesp
-
-typedef struct ToItem {
-    /* 0x00 */ V4Rgba4 col;
-    /* 0x04 */ U3Rect box;
-    /* 0x0C */ u8 pad0C[6];
-    /* 0x12 */ u8 f12;
-    /* 0x13 */ u8 f13;
-} ToItem;
-
-typedef struct ToWin {
-    /* 0x00 */ s16 h00;
-    /* 0x02 */ s16 h02;
-    /* 0x04 */ s16 font;
-    /* 0x06 */ u8 pad06[8];
-    /* 0x0E */ s16 h0E;
-    /* 0x10 */ u16 h10;
-    /* 0x12 */ u8 pad12[8];
-    /* 0x1A */ s16 style;
-    /* 0x1C */ s16 h1C;
-    /* 0x1E */ s16 h1E;
-    /* 0x20 */ s16 h20;
-    /* 0x22 */ s16 h22;
-    /* 0x24 */ s16 h24;
-    /* 0x26 */ s16 h26;
-    /* 0x28 */ s16 h28;
-    /* 0x2A */ s16 h2A;
-    /* 0x2C */ s16 h2C;
-    /* 0x2E */ s16 h2E;
-    /* 0x30 */ s16 h30;
-    /* 0x32 */ s16 h32;
-    /* 0x34 */ s16 h34;
-    /* 0x36 */ s16 h36;
-    /* 0x38 */ s16 h38;
-    /* 0x3A */ s16 h3A;
-    /* 0x3C */ s16 h3C;
-    /* 0x3E */ s16 h3E;
-    /* 0x40 */ U3Rect box40;
-    /* 0x48 */ V4Rgba4 col48;
-    /* 0x4C */ s32 w4C;
-    /* 0x50 */ u8 *p50;
-    /* 0x54 */ u8 *p54;
-    /* 0x58 */ u8 pad58[0x10];
-    /* 0x68 */ u8 *p68;
-    /* 0x6C */ u8 *p6C;
-    /* 0x70 */ u8 pad70[0xC];
-    /* 0x7C */ u8 *cur;
-    /* 0x80 */ u8 *p80;
-    /* 0x84 */ u8 *p84;
-    /* 0x88 */ u8 *p88;
-    /* 0x8C */ s32 w8C;
-    /* 0x90 */ s32 w90;
-    /* 0x94 */ s32 w94;
-    /* 0x98 */ s32 w98;
-    /* 0x9C */ s32 w9C;
-    /* 0xA0 */ s32 wA0;
-    /* 0xA4 */ s32 wA4;
-    /* 0xA8 */ ToItem itemA8;
-    /* 0xBC */ ToItem itemBC;
-    /* 0xD0 */ u8 padD0[0x24];
-    /* 0xF4 */ s32 wF4;
-    /* 0xF8 */ s32 wF8;
-    /* 0xFC */ s32 wFC;
-} ToWin;
 
 extern u8 D_00323910[];
 int TOGetChangeMacroWidth(int a, u8 *b, int c);
-int _TODrawMovieMessageWaitNamesp(ToWin *win);
+int _TODrawMovieMessageWaitNamesp(MenuCmd *win);
 
 void *TOGetFFXToAlbhedTblAdrs(void)
 {
@@ -152,7 +87,7 @@ void TOSetAlbhedFlg(int v)
     if (v == -1) {
         D_0031D1E0 = 0;
     } else if ((u32)v < 0x1A) {
-        D_003194D0.f3D10 |= 1 << v;
+        D_003194D0.alBhedFlags |= 1 << v;
     } else if (v == 0xFF) {
         D_0031D1E0 = 0x3FFFFFF;
     }
@@ -261,24 +196,24 @@ u8 *TOSkipCode(u8 *s)
     return s;
 }
 
-void func_00202468(u8 *text, TextWin *win, TextItem *out)
+void func_00202468(u8 *text, MenuCmd *win, TextItem *out)
 {
     s16 size[2];
 
     switch (text[0]) {
     case 7:
         if ((u8)(text[1] + 0x20) < 0x10) {
-            out->x += text[1] - 0xE0;
+            out->box.x0 += text[1] - 0xE0;
         } else {
-            _TOGetMessageWH(win->font, text + 2, &size[0], &size[1], win->style, 0x103);
+            _TOGetMessageWH(win->id, text + 2, &size[0], &size[1], win->h1A, 0x103);
             if (text[1] == 0x31) {
-                out->x = win->x0 + (win->x1 - win->x0 - size[0]) / 2;
+                out->box.x0 = win->box.x0 + (win->box.x1 - win->box.x0 - size[0]) / 2;
             }
             if (text[1] == 0x32) {
-                out->x = win->x1 - size[0];
+                out->box.x0 = win->box.x1 - size[0];
             }
             if ((s8)(text[1] - 0x40) >= 0) {
-                out->x = win->x0 + (text[1] - 0x40) * 4;
+                out->box.x0 = win->box.x0 + (text[1] - 0x40) * 4;
             }
         }
         break;
@@ -287,7 +222,7 @@ void func_00202468(u8 *text, TextWin *win, TextItem *out)
     case 10:
         break;
     case 11:
-        out->x += func_002083E8(text[1]);
+        out->box.x0 += func_002083E8(text[1]);
         break;
     case 12:
     case 13:
@@ -298,41 +233,41 @@ void func_00202468(u8 *text, TextWin *win, TextItem *out)
     }
 }
 
-void func_002025A8(u8 *text, TextWin *win, TextItem *out)
+void func_002025A8(u8 *text, MenuCmd *win, TextItem *out)
 {
     s16 size[2];
 
     switch (text[0]) {
     case 7:
         if ((u8)(text[1] + 0x20) < 0x10) {
-            out->x += text[1] - 0xE0;
+            out->box.x0 += text[1] - 0xE0;
         } else {
-            _TOGetMessageWH(win->font, text + 2, &size[0], &size[1], win->style, 0x103);
-            if (text[1] == 0x38 && win->f24 == 0) {
-                func_00203EE8(win, win->cur + 2, out);
+            _TOGetMessageWH(win->id, text + 2, &size[0], &size[1], win->h1A, 0x103);
+            if (text[1] == 0x38 && win->prefixWords == 0) {
+                func_00203EE8(win, win->cursor + 2, out);
             }
             if (text[1] == 0x31) {
-                func_00203EE8(win, win->cur + 2, out);
+                func_00203EE8(win, win->cursor + 2, out);
             }
             if (text[1] == 0x32) {
-                out->x = win->x1 - size[0];
+                out->box.x0 = win->box.x1 - size[0];
             }
             if ((s8)(text[1] - 0x40) >= 0) {
-                out->x = win->x0 + (text[1] - 0x40) * 4;
+                out->box.x0 = win->box.x0 + (text[1] - 0x40) * 4;
             }
         }
         break;
     case 9:
         if (text[1] == 0x30) {
-            win->f9C = 0;
+            win->x9C = 0;
         }
         if (text[1] < 0xC0) {
             if (text[1] != 0x30) {
-                win->f9C = text[1] - 0x30;
+                win->x9C = text[1] - 0x30;
             }
         }
         if (text[1] >= 0xC0) {
-            win->fA4 = text[1] - 0xC0;
+            win->xA4 = text[1] - 0xC0;
         }
         break;
     case 10:
@@ -344,19 +279,19 @@ void func_002025A8(u8 *text, TextWin *win, TextItem *out)
         }
         break;
     case 11:
-        func_001F31A0(text[1], out->x, out->y);
-        win->f8C++;
-        if (win->f9C == 0 && win->f90 < win->f98) {
-            win->f90++;
+        func_001F31A0(text[1], out->box.x0, out->box.y0);
+        win->x8C++;
+        if (win->x9C == 0 && win->x90 < win->x98) {
+            win->x90++;
         }
-        out->x += func_002083E8(text[1]);
+        out->box.x0 += func_002083E8(text[1]);
         break;
     case 14:
         if ((u8)(text[1] - 0x30) < 4) {
             out->f12 = text[1] - 0x30;
         }
         if (out->f12 == 3 && text[1] == 0x41) {
-            out->x += 5;
+            out->box.x0 += 5;
         }
         if (text[1] == 0x40) {
             out->f12 = 3;
@@ -377,11 +312,11 @@ void func_002025A8(u8 *text, TextWin *win, TextItem *out)
 /* DEBT(ORDER): the handlers go through temporaries so all loads come before the stores */
 void TOInitMessageCallBack(MenuCmd *m)
 {
-    MenuFn f0 = D_00323648[m->x08].fn[0];
-    MenuFn f1 = D_00323648[m->x08].fn[1];
-    MenuFn f2 = D_00323648[m->x08].fn[2];
-    MenuFn f3 = D_00323648[m->x08].fn[3];
-    MenuFn f4 = D_00323648[m->x08].fn[4];
+    MessageHandler f0 = D_00323648[m->x08].fn[0];
+    MessageHandler f1 = D_00323648[m->x08].fn[1];
+    MessageHandler f2 = D_00323648[m->x08].fn[2];
+    MessageHandler f3 = D_00323648[m->x08].fn[3];
+    MessageHandler f4 = D_00323648[m->x08].fn[4];
 
     m->fn[0] = f0;
     m->fn[1] = f1;
@@ -389,64 +324,64 @@ void TOInitMessageCallBack(MenuCmd *m)
     m->fn[3] = f3;
     m->fn[4] = f4;
     if (TOGetMessageWindowMode() == 1) {
-        m->f10C = _TODrawMovieMessageWaitNamesp;
+        m->draw = _TODrawMovieMessageWaitNamesp;
     } else {
-        m->f10C = D_00323648[m->x08].f14;
+        m->draw = D_00323648[m->x08].draw;
     }
     {
-        MenuFn f5 = D_00323648[m->x08].f18;
-        MenuFn f6 = D_00323648[m->x08].f1C;
+        MessageHandler f5 = D_00323648[m->x08].initText;
+        MessageHandler f6 = D_00323648[m->x08].initWindow;
 
-        m->fD8 = f6;
-        m->fD4 = f5;
+        m->initWindow = f6;
+        m->initText = f5;
     }
 }
 
-int func_00202940(void)
+int func_00202940(MenuCmd *window)
 {
     return 0;
 }
 
-int func_00202948(TextWin *win)
+int func_00202948(MenuCmd *win)
 {
-    win->y0 -= 12;
-    win->f2C = 1;
-    win->fF4 = win->fE4;
+    win->box.y0 -= 12;
+    win->state = 1;
+    win->fn[5] = win->fn[1];
     return 0;
 }
 
-int _TOInitMessageWaitNormal(TextWin *win)
+int _TOInitMessageWaitNormal(MenuCmd *win)
 {
-    win->f90 = 0;
-    win->fA4 = 0;
+    win->x90 = 0;
+    win->xA4 = 0;
     switch (func_0020B850()) {
     case 0:
     case 1:
     case 16:
     case 17:
     case 18:
-        win->f9C = 30;
+        win->x9C = 30;
         break;
     case 2:
     case 3:
     case 4:
     case 5:
     case 6:
-        win->f9C = 25;
+        win->x9C = 25;
         break;
     }
-    win->f98 = TOGetWordCount(win->font, win->f84);
-    win->fF8 = _TOInitMessageWaitNormal;
-    win->col[0] = 0x80;
-    win->col[1] = 0x80;
-    win->col[2] = 0x80;
-    win->col[3] = 0x80;
-    win->f2E = 1;
+    win->x98 = TOGetWordCount(win->id, win->pageStart);
+    win->fn[6] = _TOInitMessageWaitNormal;
+    win->color.c[0] = 0x80;
+    win->color.c[1] = 0x80;
+    win->color.c[2] = 0x80;
+    win->color.c[3] = 0x80;
+    win->sub = 1;
     return 0;
 }
 
-/* DEBT(FAKE) */
 s32 func_00202A10(MenuCmd *arg0) {
+    /* DEBT(REG): keep the reloaded length in v0 before copying it for the clamp. */
     register s32 temp_2 __asm__("$2");
     s32 temp_4;
     s32 temp_4_2;
@@ -476,6 +411,7 @@ s32 func_00202A10(MenuCmd *arg0) {
     temp_2 = arg0->x98;
     temp_4_2 = arg0->x90;
     var_3_2 = temp_2;
+    /* DEBT(ORDER): keep both copies of the page length live through the comparison. */
     __asm__ volatile("" : "+r"(temp_2), "+r"(var_3_2), "+r"(temp_4_2));
     if (temp_2 >= temp_4_2) {
         var_3_2 = temp_4_2;
@@ -503,35 +439,35 @@ s32 func_00202B18(MenuCmd *m)
     return 0;
 }
 
-int func_00202B38(TextWin *win)
+int func_00202B38(MenuCmd *win)
 {
-    win->f00 = 0;
-    win->f2C = 0;
-    win->f2E = 0;
+    win->w00 = 0;
+    win->state = 0;
+    win->sub = 0;
     return 0;
 }
 
-int _TODrawMessageWaitNormal(ToWin *win)
+int _TODrawMessageWaitNormal(MenuCmd *win)
 {
     u8 font_buf[0x20];
-    ToItem item;
+    TextItem item;
     u8 albhed_buf[0x10];
 
-    win->cur = win->p84;
-    item = win->itemA8;
-    item.box = win->box40;
-    item.col = win->col48;
-    item.f12 = win->style;
-    win->w8C = 0;
-    while (win->w8C < win->w90) {
-        switch (TOGetGroup(*win->cur)) {
+    win->cursor = win->pageStart;
+    item = win->pageItem;
+    item.box = win->box;
+    item.col = win->color;
+    item.f12 = win->h1A;
+    win->x8C = 0;
+    while (win->x8C < win->x90) {
+        switch (TOGetGroup(*win->cursor)) {
         case 4:
-            win->w8C++;
-            if (win->wA4 == 0 && win->w9C == 0 && win->w90 < win->w98) {
-                win->w90++;
+            win->x8C++;
+            if (win->xA4 == 0 && win->x9C == 0 && win->x90 < win->x98) {
+                win->x90++;
             }
             if (win->h10 == 0x4000) {
-                switch (func_002021F8(win->cur, albhed_buf)) {
+                switch (func_002021F8(win->cursor, albhed_buf)) {
                 case 0:
                     item.f13 = 0x60;
                     break;
@@ -544,144 +480,98 @@ int _TODrawMessageWaitNormal(ToWin *win)
                 }
                 func_00204CA8(albhed_buf, font_buf);
             } else {
-                func_00204CA8(win->cur, font_buf);
+                func_00204CA8(win->cursor, font_buf);
             }
             TOMakePktFont1612(&item, font_buf);
             break;
         case 1:
-            item.box.x0 = win->box40.x0;
-            if (win->style == 1 || win->style == 3) {
+            item.box.x0 = win->box.x0;
+            if (win->h1A == 1 || win->h1A == 3) {
                 item.box.y0 += 0x16;
             } else {
                 item.box.y0 += 0x14;
             }
             if (win->h0E == 1) {
-                func_00203EE8(win, win->cur + 1, &item);
+                func_00203EE8(win, win->cursor + 1, &item);
             }
             break;
         case 2:
-            if (win->cur[0] == 0x10 && (u8)(win->cur[1] - 0x50) < 8) {
-                TODrawChangeMacro2(win, win->cur, &item);
-            } else if (win->cur[0] == 9) {
-                if (win->cur[1] >= 0xC0) {
-                    if (win->w90 != win->w94) {
-                        if (win->w8C + 1 == win->w90) {
-                            func_002025A8(win->cur, win, &item);
+            if (win->cursor[0] == 0x10 && (u8)(win->cursor[1] - 0x50) < 8) {
+                TODrawChangeMacro2(win, win->cursor, &item);
+            } else if (win->cursor[0] == 9) {
+                if (win->cursor[1] >= 0xC0) {
+                    if (win->x90 != win->x94) {
+                        if (win->x8C + 1 == win->x90) {
+                            func_002025A8(win->cursor, win, &item);
                         }
                     }
-                    win->w8C++;
-                } else if (win->w8C >= win->w94) {
-                    func_002025A8(win->cur, win, &item);
+                    win->x8C++;
+                } else if (win->x8C >= win->x94) {
+                    func_002025A8(win->cursor, win, &item);
                 }
             } else {
-                func_002025A8(win->cur, win, &item);
+                func_002025A8(win->cursor, win, &item);
             }
             break;
         case 3:
             if (win->h10 == 0x4000) {
                 item.f13 = 0x56;
             }
-            TODrawChangeMacro2(win, win->cur, &item);
+            TODrawChangeMacro2(win, win->cursor, &item);
             break;
         }
-        win->cur = (u8 *)TOSkipCode(win->cur);
+        win->cursor = (u8 *)TOSkipCode(win->cursor);
     }
-    win->w94 = win->w90;
-    win->itemBC = item;
+    win->x94 = win->x90;
+    win->nextItem = item;
     return 0;
 }
 
-int func_00202E98(TextWin *win)
+int func_00202E98(MenuCmd *win)
 {
-    _TOGetMessageWH(win->font, win->text, &win->textW, &win->textH, win->style, 0x100);
+    _TOGetMessageWH(win->id, win->messageStart, &win->w, &win->h, win->h1A, 0x100);
     return 0;
 }
 
-typedef struct TextWinCopy20 {
-    u8 b[0x14];
-} TextWinCopy20;
-
-typedef struct TextWinEx {
-    /* 0x00 */ s16 f00;
-    /* 0x02 */ u8 pad02[2];
-    /* 0x04 */ s16 font;
-    /* 0x06 */ u8 pad06[0x14];
-    /* 0x1A */ s16 style;
-    /* 0x1C */ s16 f1C;
-    /* 0x1E */ s16 f1E;
-    /* 0x20 */ u8 pad20[0xC];
-    /* 0x2C */ s16 f2C;
-    /* 0x2E */ s16 f2E;
-    /* 0x30 */ s16 f30;
-    /* 0x32 */ s16 f32;
-    /* 0x34 */ u8 pad34[4];
-    /* 0x38 */ s16 textW;
-    /* 0x3A */ s16 textH;
-    /* 0x3C */ s16 f3C;
-    /* 0x3E */ s16 f3E;
-    /* 0x40 */ s16 scr[4];
-    /* 0x48 */ u8 pad48[8];
-    /* 0x50 */ u8 *p50;
-    /* 0x54 */ u8 *p54;
-    /* 0x58 */ u8 pad58[0x10];
-    /* 0x68 */ u8 *p68;
-    /* 0x6C */ u8 *p6C;
-    /* 0x70 */ u8 pad70[0x14];
-    /* 0x84 */ u8 *p84;
-    /* 0x88 */ u8 *p88;
-    /* 0x8C */ s32 f8C;
-    /* 0x90 */ s32 f90;
-    /* 0x94 */ s32 f94;
-    /* 0x98 */ s32 f98;
-    /* 0x9C */ s32 f9C;
-    /* 0xA0 */ u8 padA0[8];
-    /* 0xA8 */ TextWinCopy20 dstA8;
-    /* 0xBC */ TextWinCopy20 srcBC;
-    /* 0xD0 */ u8 padD0[0x24];
-    /* 0xF4 */ s32 fF4;
-    /* 0xF8 */ s32 fF8;
-    /* 0xFC */ s32 fFC;
-} TextWinEx;
-
-int _TOSetNewPageMessageNormal(TextWinEx *win)
+int _TOSetNewPageMessageNormal(MenuCmd *win)
 {
     s16 x;
     s16 y;
 
-    if (win->p88 != 0) {
-        win->p84 = win->p88 + 1;
+    if (win->text != 0) {
+        win->pageStart = win->text + 1;
     }
-    win->p88 = (u8 *)TOGetPageEndAddress(win->p84);
-    if (win->p54 != 0) {
-        win->p50 = win->p54 + 1;
+    win->text = (u8 *)TOGetPageEndAddress(win->pageStart);
+    if (win->primaryEnd != 0) {
+        win->primaryPage = win->primaryEnd + 1;
     }
-    win->p54 = (u8 *)TOGetPageEndAddress(win->p50);
-    if (win->p6C != 0) {
-        win->p68 = win->p6C + 1;
+    win->primaryEnd = (u8 *)TOGetPageEndAddress(win->primaryPage);
+    if (win->alternateEnd != 0) {
+        win->alternatePage = win->alternateEnd + 1;
     }
-    win->p6C = (u8 *)TOGetPageEndAddress(win->p68);
-    win->f90 = 0;
-    win->f94 = 0;
-    win->f98 = TOGetWordCount(win->font, (int)win->p84); /* DEBT(CAST): ptr as int */
-    if (win->f9C == 0) {
-        win->f90++;
+    win->alternateEnd = (u8 *)TOGetPageEndAddress(win->alternatePage);
+    win->x90 = 0;
+    win->x94 = 0;
+    win->x98 = TOGetWordCount(win->id, win->pageStart);
+    if (win->x9C == 0) {
+        win->x90++;
     }
-    _TOGetMessageWH(win->font, win->p84, &win->f3C, &win->f3E, win->style, 1);
+    _TOGetMessageWH(win->id, win->pageStart, &win->h3C, &win->h3E, win->h1A, 1);
     if (TOGetMessageWindowMode() == 1) {
-        x = win->f30 + (win->textW - win->f3C) / 2;
+        x = win->x + (win->w - win->h3C) / 2;
         y = 1;
     } else {
-        x = win->f30 + (win->textW - win->f3C) / 2;
-        y = win->f32 + (win->textH - win->f3E) / 2;
+        x = win->x + (win->w - win->h3C) / 2;
+        y = win->y + (win->h - win->h3E) / 2;
     }
-    graphicFontGetScreenWH(win->scr, x, y, win->f3C, win->f3E);
-    if (win->f1E == 1) {
-        _TOScanSelecterWH(win->font, win->p84, win->style, 1);
+    graphicFontGetScreenWH(&win->box.x0, x, y, win->h3C, win->h3E);
+    if (win->w1E == 1) {
+        _TOScanSelecterWH(win->id, win->pageStart, win->h1A, 1);
     }
-    win->f2C = 1;
-    win->f2E = 1;
-    win->fF4 = win->fFC;
-    win->dstA8 = win->srcBC;
+    win->state = 1;
+    win->sub = 1;
+    win->fn[5] = win->fn[7];
+    win->pageItem = win->nextItem;
     return 0;
 }
 
@@ -693,7 +583,7 @@ s32 _TOInitMessageNoWaitNormal(MenuCmd *m)
     } else {
         m->x9C = 0x1E;
     }
-    m->x98 = TOGetWordCount(m->id, m->x84);
+    m->x98 = TOGetWordCount(m->id, m->pageStart);
     m->fn[6] = _TOInitMessageNoWaitNormal;
     return 0;
 }
@@ -736,23 +626,23 @@ int func_00203198(void)
     return 0;
 }
 
-int _TOFirstInitMessageNamesp(ToWin *win)
+int _TOFirstInitMessageNamesp(MenuCmd *win)
 {
     s16 w = 0;
     s16 h = 0;
     u8 *p;
     s16 w0;
 
-    win->h38 = 0;
-    win->h3A = 0;
+    win->w = 0;
+    win->h = 0;
     win->h3C = 0;
     win->h3E = 0;
-    p = win->p80;
+    p = win->messageStart;
     while (*p != 0) {
-        p = (u8 *)_TOGetMessageWH(win->font, p, &w, &h, win->style, win->h10 | 3);
-        if (win->h22 == 1) {
+        p = (u8 *)_TOGetMessageWH(win->id, p, &w, &h, win->h1A, win->h10 | 3);
+        if (win->creditName == 1) {
             if (w > 0) {
-                w += TOGetChangeMacroWidth(0, D_00323910, win->style);
+                w += TOGetChangeMacroWidth(0, D_00323910, win->h1A);
             }
             w0 = w;
             h = 0;
@@ -760,33 +650,33 @@ int _TOFirstInitMessageNamesp(ToWin *win)
             h = 0;
             w0 = 0;
         }
-        p = (u8 *)_TOGetMessageWH(win->font, p, &w, &h, win->style, win->h10 | 1);
-        if (win->h38 < w0 + w) {
-            win->h38 = w0 + w;
+        p = (u8 *)_TOGetMessageWH(win->id, p, &w, &h, win->h1A, win->h10 | 1);
+        if (win->w < w0 + w) {
+            win->w = w0 + w;
         }
-        if (win->h3A < h) {
-            win->h3A = h;
+        if (win->h < h) {
+            win->h = h;
         }
     }
     return 0;
 }
 
-int _TOInitMessageWaitNamesp(R4Menu *o)
+int _TOInitMessageWaitNamesp(MenuCmd *o)
 {
-    o->w90 = 0;
-    o->wA0 = 0;
-    o->wA4 = 0;
+    o->x90 = 0;
+    o->xA0 = 0;
+    o->xA4 = 0;
     if (TOGetFFXVideoMode() != 0) {
-        o->w9C = 0x19;
+        o->x9C = 0x19;
     } else {
-        o->w9C = 0x1E;
+        o->x9C = 0x1E;
     }
-    o->fF8 = _TOInitMessageWaitNormal;
-    o->b48 = 0x80;
-    o->b49 = 0x80;
-    o->b4A = 0x80;
-    o->b4B = 0x80;
-    o->h2E = 1;
+    o->fn[6] = _TOInitMessageWaitNormal;
+    o->color.c[0] = 0x80;
+    o->color.c[1] = 0x80;
+    o->color.c[2] = 0x80;
+    o->color.c[3] = 0x80;
+    o->sub = 1;
     return 0;
 }
 
@@ -806,42 +696,42 @@ s32 func_00203358(MenuCmd *m)
     return 0;
 }
 
-extern ToItem D_00323918;
+extern TextItem D_00323918;
 extern u8 D_00323930[];
 
-int _TODrawMessageWaitNamesp(ToWin *win)
+int _TODrawMessageWaitNamesp(MenuCmd *win)
 {
     u8 pad[0x40];
     u8 albhed_buf[0x10];
     int line = 0;
     s16 start_x;
-    ToItem *p = &D_00323918;
+    TextItem *p = &D_00323918;
     u8 *buf = D_00323930;
 
-    win->cur = win->p84;
-    D_00323918 = win->itemA8;
-    p->box = win->box40;
-    D_00323918.col = win->col48;
-    p->f12 = win->style;
-    win->w8C = 0;
-    start_x = win->box40.x0;
-    while (win->w8C < win->w90) {
-        switch (TOGetGroup(*win->cur)) {
+    win->cursor = win->pageStart;
+    D_00323918 = win->pageItem;
+    p->box = win->box;
+    D_00323918.col = win->color;
+    p->f12 = win->h1A;
+    win->x8C = 0;
+    start_x = win->box.x0;
+    while (win->x8C < win->x90) {
+        switch (TOGetGroup(*win->cursor)) {
         case 4:
-            win->w8C++;
-            if (win->wA4 == 0 && win->w9C == 0 && win->w90 < win->w98) {
-                win->w90++;
+            win->x8C++;
+            if (win->xA4 == 0 && win->x9C == 0 && win->x90 < win->x98) {
+                win->x90++;
             }
             if (line == 0) {
-                if (win->h22 != 1) {
+                if (win->creditName != 1) {
                     break;
                 }
                 if (win->h10 == 0x4000) {
                     p->f13 = 0;
                 }
-                func_00204CA8(win->cur, buf);
+                func_00204CA8(win->cursor, buf);
             } else if (win->h10 == 0x4000) {
-                switch (func_002021F8(win->cur, albhed_buf)) {
+                switch (func_002021F8(win->cursor, albhed_buf)) {
                 case 0:
                     p->f13 = 0x60;
                     break;
@@ -854,13 +744,13 @@ int _TODrawMessageWaitNamesp(ToWin *win)
                 }
                 func_00204CA8(albhed_buf, buf);
             } else {
-                func_00204CA8(win->cur, buf);
+                func_00204CA8(win->cursor, buf);
             }
             TOMakePktFont1612(p, buf);
             break;
         case 1:
             if (line == 0) {
-                if (win->h22 == 1 && win->h24 > 0) {
+                if (win->creditName == 1 && win->prefixWords > 0) {
                     u8 *macro = D_00323910;
                     __asm__("" : "+r"(macro), "+r"(p));
                     TODrawChangeMacro2(win, macro, p);
@@ -868,7 +758,7 @@ int _TODrawMessageWaitNamesp(ToWin *win)
                 start_x = p->box.x0;
             } else {
                 p->box.x0 = start_x;
-                if (win->style == 1) {
+                if (win->h1A == 1) {
                     p->box.y0 += 0x16;
                 } else {
                     p->box.y0 += 0x14;
@@ -876,86 +766,86 @@ int _TODrawMessageWaitNamesp(ToWin *win)
             }
             line++;
             if (win->h0E == 1) {
-                func_00203EE8(win, win->cur + 1, p);
+                func_00203EE8(win, win->cursor + 1, p);
             }
             break;
         case 2:
-            if (win->cur[0] == 9) {
-                if (win->cur[1] >= 0xC0) {
-                    if (win->w8C >= win->w94) {
-                        func_002025A8(win->cur, win, p);
-                        win->w90 = ++win->w8C;
+            if (win->cursor[0] == 9) {
+                if (win->cursor[1] >= 0xC0) {
+                    if (win->x8C >= win->x94) {
+                        func_002025A8(win->cursor, win, p);
+                        win->x90 = ++win->x8C;
                     } else {
-                        win->w8C++;
+                        win->x8C++;
                     }
-                } else if (win->w8C >= win->w94) {
-                    func_002025A8(win->cur, win, p);
+                } else if (win->x8C >= win->x94) {
+                    func_002025A8(win->cursor, win, p);
                 }
             } else {
-                func_002025A8(win->cur, win, p);
+                func_002025A8(win->cursor, win, p);
             }
             break;
         case 3:
-            if (line == 0 && win->h22 == 0) {
-                win->w8C += TOGetChangeMacroWordCount(win->font, win->cur);
+            if (line == 0 && win->creditName == 0) {
+                win->x8C += TOGetChangeMacroWordCount(win->id, win->cursor);
             } else {
                 if (win->h10 == 0x4000 && line > 0) {
                     p->f13 = 0x56;
                 }
-                TODrawChangeMacro2(win, win->cur, p);
+                TODrawChangeMacro2(win, win->cursor, p);
             }
             break;
         }
-        win->cur = (u8 *)TOSkipCode(win->cur);
+        win->cursor = (u8 *)TOSkipCode(win->cursor);
     }
-    win->w94 = win->w90;
-    win->itemBC = *p;
+    win->x94 = win->x90;
+    win->nextItem = *p;
     return 0;
 }
 
 s32 func_002037F0(MenuCmd *m)
 {
     m->fn[9] = func_00202B18;
-    m->b4B -= 0x10;
+    m->color.c[3] -= 0x10;
     m->state = 4;
     return 0;
 }
 
-int _TODrawMovieMessageWaitNamesp(ToWin *win)
+int _TODrawMovieMessageWaitNamesp(MenuCmd *win)
 {
     u8 font_buf[0x20];
-    ToItem item;
+    TextItem item;
     u8 pad[0x40];
     u8 albhed_buf[0x10];
     int line = 0;
     s16 start_x;
-    ToItem *p = &item;
+    TextItem *p = &item;
     u8 *buf = font_buf;
 
-    win->cur = win->p84;
-    item = win->itemA8;
-    item.box = win->box40;
-    item.col = win->col48;
-    p->f12 = win->style;
-    win->w8C = 0;
-    start_x = win->box40.x0;
-    while (win->w8C < win->w90) {
-        switch (TOGetGroup(*win->cur)) {
+    win->cursor = win->pageStart;
+    item = win->pageItem;
+    item.box = win->box;
+    item.col = win->color;
+    p->f12 = win->h1A;
+    win->x8C = 0;
+    start_x = win->box.x0;
+    while (win->x8C < win->x90) {
+        switch (TOGetGroup(*win->cursor)) {
         case 4:
-            win->w8C++;
-            if (win->wA4 == 0 && win->w9C == 0 && win->w90 < win->w98) {
-                win->w90++;
+            win->x8C++;
+            if (win->xA4 == 0 && win->x9C == 0 && win->x90 < win->x98) {
+                win->x90++;
             }
             if (line == 0) {
-                if (win->h22 != 1) {
+                if (win->creditName != 1) {
                     break;
                 }
                 if (win->h10 == 0x4000) {
                     p->f13 = 0;
                 }
-                func_00204CA8(win->cur, buf);
+                func_00204CA8(win->cursor, buf);
             } else if (win->h10 == 0x4000) {
-                switch (func_002021F8(win->cur, albhed_buf)) {
+                switch (func_002021F8(win->cursor, albhed_buf)) {
                 case 0:
                     p->f13 = 0x60;
                     break;
@@ -968,19 +858,19 @@ int _TODrawMovieMessageWaitNamesp(ToWin *win)
                 }
                 func_00204CA8(albhed_buf, buf);
             } else {
-                func_00204CA8(win->cur, buf);
+                func_00204CA8(win->cursor, buf);
             }
             TOMakePktMovieFont1612(p, buf);
             break;
         case 1:
             if (line == 0) {
-                if (win->h22 == 1 && win->h24 > 0) {
+                if (win->creditName == 1 && win->prefixWords > 0) {
                     TODrawChangeMacro2(win, D_00323910, p);
                 }
                 start_x = p->box.x0;
             } else {
                 p->box.x0 = start_x;
-                if (win->style == 1 || win->style == 3) {
+                if (win->h1A == 1 || win->h1A == 3) {
                     p->box.y0 += 0x16;
                 } else {
                     p->box.y0 += 0x16;
@@ -988,44 +878,44 @@ int _TODrawMovieMessageWaitNamesp(ToWin *win)
             }
             line++;
             if (win->h0E == 1) {
-                func_00203EE8(win, win->cur + 1, p);
+                func_00203EE8(win, win->cursor + 1, p);
             }
             break;
         case 2:
-            if (win->cur[0] == 9) {
-                if (win->cur[1] >= 0xC0) {
-                    if (win->w8C >= win->w94) {
-                        func_002025A8(win->cur, win, p);
-                        win->w90 = ++win->w8C;
+            if (win->cursor[0] == 9) {
+                if (win->cursor[1] >= 0xC0) {
+                    if (win->x8C >= win->x94) {
+                        func_002025A8(win->cursor, win, p);
+                        win->x90 = ++win->x8C;
                     } else {
-                        win->w8C++;
+                        win->x8C++;
                     }
-                } else if (win->w8C >= win->w94) {
-                    func_002025A8(win->cur, win, p);
+                } else if (win->x8C >= win->x94) {
+                    func_002025A8(win->cursor, win, p);
                 }
             } else {
-                func_002025A8(win->cur, win, p);
+                func_002025A8(win->cursor, win, p);
             }
             break;
         case 3:
-            if (line == 0 && win->h22 == 0) {
-                win->w8C += TOGetChangeMacroWordCount(win->font, win->cur);
+            if (line == 0 && win->creditName == 0) {
+                win->x8C += TOGetChangeMacroWordCount(win->id, win->cursor);
             } else {
                 if (win->h10 == 0x4000 && line > 0) {
                     p->f13 = 0x56;
                 }
-                TODrawMovieChangeMacro2(win, win->cur, p);
+                TODrawMovieChangeMacro2(win, win->cursor, p);
             }
             break;
         }
-        win->cur = (u8 *)TOSkipCode(win->cur);
+        win->cursor = (u8 *)TOSkipCode(win->cursor);
     }
-    win->w94 = win->w90;
-    win->itemBC = *p;
+    win->x94 = win->x90;
+    win->nextItem = *p;
     return 0;
 }
 
-int _TOSetNewPageMessageNamesp(ToWin *win)
+int _TOSetNewPageMessageNamesp(MenuCmd *win)
 {
     s16 w = 0;
     s16 h = 0;
@@ -1033,90 +923,90 @@ int _TOSetNewPageMessageNamesp(ToWin *win)
     s16 x;
     s16 y;
 
-    if (win->p88 != 0) {
-        win->p84 = win->p88 + 1;
+    if (win->text != 0) {
+        win->pageStart = win->text + 1;
     }
-    win->p88 = (u8 *)TOGetPageEndAddress(win->p84);
-    p = win->p84;
-    if (win->p54 != 0) {
-        win->p50 = win->p54 + 1;
+    win->text = (u8 *)TOGetPageEndAddress(win->pageStart);
+    p = win->pageStart;
+    if (win->primaryEnd != 0) {
+        win->primaryPage = win->primaryEnd + 1;
     }
-    win->p54 = (u8 *)TOGetPageEndAddress(win->p50);
-    if (win->p6C != 0) {
-        win->p68 = win->p6C + 1;
+    win->primaryEnd = (u8 *)TOGetPageEndAddress(win->primaryPage);
+    if (win->alternateEnd != 0) {
+        win->alternatePage = win->alternateEnd + 1;
     }
-    win->p6C = (u8 *)TOGetPageEndAddress(win->p68);
-    win->h24 = TOGetWordCountLimit(win->font, p, 3);
-    win->h28 = win->h24;
-    if (win->h24 > 0) {
-        win->h28 += TOGetWordCountLimit(win->font, D_00323910, 0);
+    win->alternateEnd = (u8 *)TOGetPageEndAddress(win->alternatePage);
+    win->prefixWords = TOGetWordCountLimit(win->id, p, 3);
+    win->totalWords = win->prefixWords;
+    if (win->prefixWords > 0) {
+        win->totalWords += TOGetWordCountLimit(win->id, D_00323910, 0);
     }
-    if (win->h22 == 1) {
-        p = (u8 *)_TOGetMessageWH(win->font, p, &w, &h, win->style, win->h10 | 3);
+    if (win->creditName == 1) {
+        p = (u8 *)_TOGetMessageWH(win->id, p, &w, &h, win->h1A, win->h10 | 3);
         if (w > 0) {
-            w += TOGetChangeMacroWidth(win->font, D_00323910, win->style);
+            w += TOGetChangeMacroWidth(win->id, D_00323910, win->h1A);
         }
-        win->h2A = w;
-        _TOGetMessageWH(win->font, p, &win->h3C, &win->h3E, win->style, win->h10 | 1);
+        win->prefixWidth = w;
+        _TOGetMessageWH(win->id, p, &win->h3C, &win->h3E, win->h1A, win->h10 | 1);
         win->h3C += w;
-        win->w90 = win->h28;
+        win->x90 = win->totalWords;
     } else {
-        p = (u8 *)_TOGetMessageWH(win->font, p, &w, &h, win->style, win->h10 | 3);
-        _TOGetMessageWH(win->font, p, &win->h3C, &win->h3E, win->style, win->h10 | 1);
-        win->w90 = win->h28;
+        p = (u8 *)_TOGetMessageWH(win->id, p, &w, &h, win->h1A, win->h10 | 3);
+        _TOGetMessageWH(win->id, p, &win->h3C, &win->h3E, win->h1A, win->h10 | 1);
+        win->x90 = win->totalWords;
     }
-    if (win->w9C == 0) {
-        win->w90++;
+    if (win->x9C == 0) {
+        win->x90++;
     }
-    win->w94 = 0;
-    win->w98 = TOGetWordCount(win->font, (int)win->p84); /* DEBT(CAST): ptr as int */
-    if (win->h22 == 1) {
-        if (win->h24 > 0) {
-            win->w98 += TOGetWordCount(0, (int)TOGetChangeMacroAddress(0, D_00323910)); /* DEBT(CAST): ptr as int */
+    win->x94 = 0;
+    win->x98 = TOGetWordCount(win->id, win->pageStart);
+    if (win->creditName == 1) {
+        if (win->prefixWords > 0) {
+            win->x98 += TOGetWordCount(0, TOGetChangeMacroAddress(0, D_00323910));
         }
     }
-    if (win->h24 > 0) {
-        s16 cnt = win->h24;
-        if (win->h22 == 1) {
-            cnt = win->h28;
+    if (win->prefixWords > 0) {
+        s16 cnt = win->prefixWords;
+        if (win->creditName == 1) {
+            cnt = win->totalWords;
         }
-        if (win->w98 == cnt) {
+        if (win->x98 == cnt) {
             win->h02 = 1;
         }
     }
-    x = win->h30 + (win->h38 - win->h3C) / 2;
-    y = win->h32 + (win->h3A - win->h3E) / 2;
-    graphicFontGetScreenWH(&win->box40, x, y, win->h3C, win->h3E);
-    if (win->h28 > 0) {
+    x = win->x + (win->w - win->h3C) / 2;
+    y = win->y + (win->h - win->h3E) / 2;
+    graphicFontGetScreenWH(&win->box.x0, x, y, win->h3C, win->h3E);
+    if (win->totalWords > 0) {
         win->h0E = 0;
     }
-    if (win->h1E == 1 && win->h1C > 0) {
-        _TOScanSelecterWH(win->font, win->p84, win->style, 1);
+    if (win->w1E == 1 && win->w1C > 0) {
+        _TOScanSelecterWH(win->id, win->pageStart, win->h1A, 1);
     }
-    win->h2C = 1;
-    win->h2E = 1;
-    win->wF4 = win->wFC;
-    win->itemA8 = win->itemBC;
+    win->state = 1;
+    win->sub = 1;
+    win->fn[5] = win->fn[7];
+    win->pageItem = win->nextItem;
     return 0;
 }
 
-void func_00203EE8(TextWin *win, u8 *text, TextItem *out)
+void func_00203EE8(MenuCmd *win, u8 *text, TextItem *out)
 {
     s16 size[2];
 
-    _TOGetMessageWH(win->font, text, &size[0], &size[1], win->style, 0x103);
-    out->x = win->x0 + (win->x1 - win->x0 - size[0]) / 2;
+    _TOGetMessageWH(win->id, text, &size[0], &size[1], win->h1A, 0x103);
+    out->box.x0 = win->box.x0 + (win->box.x1 - win->box.x0 - size[0]) / 2;
 }
 
-void func_00203F58(TextWin *win, int unused, TextItem *out)
+void func_00203F58(MenuCmd *win, int unused, TextItem *out)
 {
-    out->x = win->x0;
+    out->box.x0 = win->box.x0;
 }
 
-void func_00203F68(TextWin *win, u8 *text, TextItem *out)
+void func_00203F68(MenuCmd *win, u8 *text, TextItem *out)
 {
     s16 size[2];
 
-    _TOGetMessageWH(win->font, text, &size[0], &size[1], win->style, 3);
-    out->x = win->x1 - size[0];
+    _TOGetMessageWH(win->id, text, &size[0], &size[1], win->h1A, 3);
+    out->box.x0 = win->box.x1 - size[0];
 }

@@ -317,12 +317,12 @@ void *TOAddPktBaseMesFontLClutTypeRGBA(void *list, int win, void *str_arg, int x
     func_002EF0D0(glyph, 0, 0x20);
     func_002EF0D0(it, 0, 0x14);
     InvokedFromSelectCursor = list;
-    it->x = x;
-    it->y = y;
-    it->col[0] = r;
-    it->col[1] = g;
-    it->col[2] = b;
-    it->col[3] = a;
+    it->box.x0 = x;
+    it->box.y0 = y;
+    it->col.c[0] = r;
+    it->col.c[1] = g;
+    it->col.c[2] = b;
+    it->col.c[3] = a;
     it->f12 = f12;
     it->f13 = clut;
     while (*str != 0) {
@@ -332,25 +332,25 @@ void *TOAddPktBaseMesFontLClutTypeRGBA(void *list, int win, void *str_arg, int x
             if (it->f12 == 1) {
                 func_001F1630(it, glyph);
                 func_001F0EC0(it, glyph);
-                it->x += glyph->h10 + 4;
+                it->box.x0 += glyph->h10 + 4;
             } else {
                 func_001F11E0(it, glyph);
                 func_001F0EC0(it, glyph);
-                it->x += glyph->h10 + 2;
+                it->box.x0 += glyph->h10 + 2;
             }
             break;
         case 1:
-            it->x = x;
+            it->box.x0 = x;
             if (it->f12 == 0) {
-                it->y += 0x14;
+                it->box.y0 += 0x14;
             } else {
-                it->y += 0x16;
+                it->box.y0 += 0x16;
             }
             break;
         case 2:
             if (*str == 7) {
                 if ((u8)(str[1] + 0x1F) < 0xF) {
-                    it->x += str[1] + 0xFF20;
+                    it->box.x0 += str[1] + 0xFF20;
                 }
             } else {
                 if (*str == 0xA) {
@@ -362,8 +362,8 @@ void *TOAddPktBaseMesFontLClutTypeRGBA(void *list, int win, void *str_arg, int x
                     }
                 }
                 if (*str == 0xB) {
-                    InvokedFromSelectCursor = func_001F9D78(InvokedFromSelectCursor, str[1], it->x, it->y, (u8)r, (u8)g, (u8)b, (u8)a);
-                    it->x += func_002083E8(str[1]);
+                    InvokedFromSelectCursor = func_001F9D78(InvokedFromSelectCursor, str[1], it->box.x0, it->box.y0, (u8)r, (u8)g, (u8)b, (u8)a);
+                    it->box.x0 += func_002083E8(str[1]);
                 }
             }
             break;
@@ -402,19 +402,19 @@ void *func_001F46D0(void *list, int str_addr, int x, int y, int clut, int r, int
     func_002EF0D0(glyph, 0, 0x20);
     func_002EF0D0(it, 0, 0x14);
     InvokedFromSelectCursor = list;
-    it->x = rx;
-    it->y = ry;
-    it->col[0] = r;
-    it->col[1] = rg;
-    it->col[2] = rb;
-    it->col[3] = a;
+    it->box.x0 = rx;
+    it->box.y0 = ry;
+    it->col.c[0] = r;
+    it->col.c[1] = rg;
+    it->col.c[2] = rb;
+    it->col.c[3] = a;
     it->f12 = 0;
     it->f13 = clut;
     while (*str != 0) {
         TOGetFontInfoInterMode(str, glyph, inter);
         func_001F11E0(it, glyph);
         func_001F0EC0(it, glyph);
-        it->x += glyph->h10 + 2;
+        it->box.x0 += glyph->h10 + 2;
         str = TOSkipCode(str);
     }
     return InvokedFromSelectCursor;

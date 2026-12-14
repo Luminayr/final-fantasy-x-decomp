@@ -84,15 +84,15 @@ int func_00128D08(Actor *a, void *op, ScriptCtx *ctx) {
 }
 
 float func_00128D40(Actor *a) {
-    return func_0013C9C8(a, a->slotIdx)->info->f38;
+    return func_0013C9C8(a, a->slotIdx)->rotation->saved.yaw;
 }
 
 float func_00128D68(Actor *a) {
-    return func_0013C9C8(a, a->slotIdx)->info->f3C;
+    return func_0013C9C8(a, a->slotIdx)->rotation->saved.pitch;
 }
 
 float func_00128D90(Actor *a) {
-    return func_0013C9C8(a, a->slotIdx)->info->f40;
+    return func_0013C9C8(a, a->slotIdx)->rotation->saved.roll;
 }
 
 int func_00128DB8(Actor *a) {
@@ -128,7 +128,7 @@ int func_00128DE8(Actor *a, void *op, ScriptCtx *ctx)
         if (a->stateAA == 1 && a->ptr9C != 0) {
             ((void (*)(Chr *, int))Ch_SoundSetId)(a->ptr9C, s);
         }
-        a->bAF = s;
+        a->config.bytes.soundId = s;
         SndEventSetPcToActorFoot(s, a->id);
     }
     return v;
@@ -142,7 +142,7 @@ int func_00128EC8(Actor *a, void *op, ScriptCtx *ctx)
         if (a->stateAA == 1 && a->ptr9C != 0) {
             ((void (*)(Chr *, int))Ch_SoundSetId)(a->ptr9C, v); /* DEBT(CAST): declared with an s8, the original passes the int */
         }
-        a->bAF = v;
+        a->config.bytes.soundId = v;
         SndEventSetPcToActorFoot(v, a->id);
     }
     return v;
@@ -158,7 +158,7 @@ int func_00128F48(Actor *a, void *op, ScriptCtx *ctx)
         if (o->stateAA == 1 && o->ptr9C != 0) {
             ((void (*)(Chr *, int))Ch_SoundSetId)(o->ptr9C, v); /* DEBT(CAST): declared with an s8, the original passes the int */
         }
-        o->bAF = v;
+        o->config.bytes.soundId = v;
         SndEventSetPcToActorFoot(v, o->id);
     }
     return v;
@@ -314,12 +314,12 @@ int func_00129408(Actor *a, void *op, ScriptCtx *ctx)
 
 int func_00129528(Actor *a, void *op, ScriptCtx *ctx)
 {
-    float *p2 = (float *)AtelPopStackInteger(a, ctx);
+    float *p2 = (float *)AtelPopStackInteger(a, ctx); /* DEBT(CAST): reuse the second operand for its resolved address */
     int i1 = AtelPopStackInteger(a, ctx);
     float *p1;
 
-    p1 = (float *)AtelGetRealVarAdrs(a, i1);
-    p2 = (float *)AtelGetRealVarAdrs(a, (int)p2);
+    p1 = AtelGetRealVarAdrs(a, i1);
+    p2 = AtelGetRealVarAdrs(a, (int)p2);
     func_0013CE10(a, ctx, *p1++);
     func_0013CE10(a, ctx, *p1++);
     func_0013CE10(a, ctx, *p1);
@@ -515,11 +515,11 @@ void func_00129D08(Actor *a, void *op, ScriptCtx *ctx) {
 
 int func_00129D68(Actor *a, void *op, ScriptCtx *ctx) {
     int src = AtelPopStackInteger(a, ctx);
-    Effect *e = AtelGetMesWinWork(AtelPopStackInteger(a, ctx));
+    AtelMessageWindow *e = AtelGetMesWinWork(AtelPopStackInteger(a, ctx));
 
-    e->w08 = func_0013A8A0(src);
-    e->w0C = func_0013A8E0(src);
-    e->h16 = func_0013A900(src, func_00138240());
+    e->message = func_0013A8A0(src);
+    e->alternateMessage = func_0013A8E0(src);
+    e->options = func_0013A900(src, func_00138240());
     return 0;
 }
 
@@ -527,28 +527,28 @@ int func_00129DF0(Actor *a, void *op, ScriptCtx *ctx) {
     int p = AtelPopStackInteger(a, ctx);
     int q = AtelPopStackInteger(a, ctx);
     int r = AtelPopStackInteger(a, ctx);
-    Effect *e;
+    AtelMessageWindow *e;
 
-    p = AtelGetRealVarAdrs(a, p);
+    p = (int)AtelGetRealVarAdrs(a, p);
     e = AtelGetMesWinWork(r);
-    e->w0C = e->w08 = p;
-    e->h16 = q;
+    e->alternateMessage = e->message = (char *)p;
+    e->options = q;
     return 0;
 }
 
 int func_00129E88(Actor *a, void *op, ScriptCtx *ctx) {
     int p = AtelPopStackInteger(a, ctx);
     int q = AtelPopStackInteger(a, ctx);
-    Effect *e = AtelGetMesWinWork(AtelPopStackInteger(a, ctx));
+    AtelMessageWindow *e = AtelGetMesWinWork(AtelPopStackInteger(a, ctx));
 
-    e->w0C = e->w08 = p;
-    e->h16 = q;
+    e->alternateMessage = e->message = (char *)p;
+    e->options = q;
     return 0;
 }
 
 int func_00129F08(Actor *a, void *op, ScriptCtx *ctx) {
     int id = AtelPopStackInteger(a, ctx);
-    int v;
+    char *v;
 
     if (func_00138240()) {
         v = func_0013A8E0(id);
@@ -562,7 +562,7 @@ int func_00129F60(Actor *a, void *op, ScriptCtx *ctx) {
     int p = AtelPopStackInteger(a, ctx);
     int q = AtelPopStackInteger(a, ctx);
     int r = AtelPopStackInteger(a, ctx);
-    Effect *e = AtelGetMesWinWork(AtelPopStackInteger(a, ctx));
+    AtelMessageWindow *e = AtelGetMesWinWork(AtelPopStackInteger(a, ctx));
 
     e->b1C = p;
     e->h00 = r;

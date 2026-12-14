@@ -235,16 +235,8 @@ s32 func_002D6E10(u32 idx) {
 }
 
 extern int func_00135F50(void);
-extern void func_00135F60(int a, int b, int c);
+extern void func_00135F60(Snd3dWork *a, int b, int c);
 extern void SndSepPlaySimple(s32 sep);
-
-typedef struct {
-    u16 flags;
-    u8 pad2[0x16];
-    s32 sep;
-    void *self;
-    s16 h20;
-} SndFootWork; /* DEBT(NAME): guessed struct at D_0078BA4C */
 
 void func_002D6E48(s32 kind, s32 ch, s32 pan, s32 var)
 {
@@ -252,7 +244,7 @@ void func_002D6E48(s32 kind, s32 ch, s32 pan, s32 var)
     s32 sep;
     s32 v;
     s32 slot;
-    SndFootWork *wk;
+    AtelSoundRecord *wk;
 
     if (kind == 0xFF) {
         func_00135F50();
@@ -334,17 +326,17 @@ void func_002D6E48(s32 kind, s32 ch, s32 pan, s32 var)
     if (!((mask >> ch) & 1)) {
         return;
     }
-    if (!(((s32)D_0078BA28.cur >> ch) & 1) || (wk = (SndFootWork *)D_0078BA4C) == 0 || slot < 0) {
+    if (!(((s32)D_0078BA28.cur >> ch) & 1) || (wk = D_0078BA4C) == 0 || slot < 0) {
         D_0078BBA0 = 1;
         D_0078BBA1 = pan;
         SndSepPlaySimple(sep);
     } else {
-        wk->sep = sep;
-        wk->h20 = slot;
-        wk->self = wk;
-        wk->flags = (wk->flags | 2) & ~1;
+        wk->work.sep = sep;
+        wk->work.source.actorId = slot;
+        wk->work.param = &wk->params;
+        wk->params.flags = (wk->params.flags | 2) & ~1;
         D_0078BBA0 = 1;
         D_0078BBA1 = pan;
-        func_00135F60((int)&wk->sep, 1, 0x100);
+        func_00135F60(&wk->work, 1, 0x100);
     }
 }

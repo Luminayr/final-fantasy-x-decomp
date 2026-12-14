@@ -48,7 +48,7 @@ void func_00138408(void) {
 int func_00138520(void) {
     int best = 0;
     int max = -1;
-    int *p = func_00124828()->w2C;
+    int *p = func_00124828()->loveParams;
     int i;
 
     for (i = 0; i < 8; i++, p++) {

@@ -43,7 +43,7 @@ void func_00148758(int v)
 
 void func_00148780(u16 v)
 {
-    Rec124828 *r = func_00124828();
+    SaveData *r = func_00124828();
 
     r->xD4 = v;
     r->xD6 = 1;
@@ -56,7 +56,7 @@ void func_001487B0(void)
 
 u16 func_001487D0(void)
 {
-    Rec124828 *r = func_00124828();
+    SaveData *r = func_00124828();
 
     if (r->xD6) {
         return r->xD4;
@@ -89,17 +89,10 @@ void AtelSetBattleSceneGroup(int v)
     func_00124828()->control10.bytes[0] = v;
 }
 
-typedef struct DicHdr148 {
-    u8 pad00[0x1E];
-    u16 h1E;
-    u8 pad20[8];
-    s32 off28;
-} DicHdr148;
-
 int AtelSetSaveDicIndex(int idx)
 {
-    int old = AtelChangeCurrentCtrl(0);
-    DicHdr148 *p = S1SYS()->p48;
+    EvGameState *old = AtelChangeCurrentCtrl(0);
+    ScrBlobQ *p = D_0058E3D8->script;
     u16 v;
 
     if (p != 0) {
@@ -109,7 +102,7 @@ int AtelSetSaveDicIndex(int idx)
             if (idx >= v) {
                 idx = 0;
             }
-            v = ((u16 *)((u8 *)p + p->off28))[idx];
+            v = ((u16 *)((u8 *)p + p->data28.dictionaryOffset))[idx];
         }
         func_00148758(v);
     } else {
@@ -120,7 +113,7 @@ int AtelSetSaveDicIndex(int idx)
 
 int AtelGetEventActorLinkWork(int id)
 {
-    int old = AtelChangeCurrentCtrl(0);
+    EvGameState *old = AtelChangeCurrentCtrl(0);
     Actor *a = AtelGetBasicWork(id);
 
     AtelSetCurrentCtrl(old);
@@ -129,7 +122,7 @@ int AtelGetEventActorLinkWork(int id)
 
 void AtelSetEventActorLinkWork(int id, u8 v)
 {
-    int old = AtelChangeCurrentCtrl(0);
+    EvGameState *old = AtelChangeCurrentCtrl(0);
 
     AtelGetBasicWork(id)->b33 = v;
     AtelSetCurrentCtrl(old);
@@ -137,7 +130,7 @@ void AtelSetEventActorLinkWork(int id, u8 v)
 
 int func_001489F0(void)
 {
-    int v1;
+    EvGameState *v1;
     int v2;
 
     v1 = AtelChangeCurrentCtrl(0);
@@ -148,7 +141,7 @@ int func_001489F0(void)
 
 int func_00148A38(int a)
 {
-    int v1;
+    EvGameState *v1;
     int v2;
 
     v1 = AtelChangeCurrentCtrl(0);
@@ -159,7 +152,7 @@ int func_00148A38(int a)
 
 Chr *AtelGetEventCharHandleFromID(int id)
 {
-    int v1;
+    EvGameState *v1;
     Chr *chr;
 
     v1 = AtelChangeCurrentCtrl(0);
@@ -170,7 +163,7 @@ Chr *AtelGetEventCharHandleFromID(int id)
 
 int AtelGetEventElemHandleFromID(int id, int i)
 {
-    int old = AtelChangeCurrentCtrl(0);
+    EvGameState *old = AtelChangeCurrentCtrl(0);
     int r = func_0013B318(AtelGetBasicWork(id), i);
 
     AtelSetCurrentCtrl(old);
@@ -179,7 +172,7 @@ int AtelGetEventElemHandleFromID(int id, int i)
 
 int AtelGetEventElemStatus(int id, int bit)
 {
-    int saved = AtelChangeCurrentCtrl(0);
+    EvGameState *saved = AtelChangeCurrentCtrl(0);
     int status = AtelGetBasicWork(id)->hB14 & (1 << bit);
 
     AtelSetCurrentCtrl(saved);
@@ -192,7 +185,7 @@ int AtelGetEventElemStatus(int id, int bit)
 void AtelSetEventElemStatus(int id, int bit, int on)
 {
     Actor *actor;
-    int saved;
+    EvGameState *saved;
     int flags;
 
     saved = AtelChangeCurrentCtrl(0);
@@ -208,7 +201,7 @@ void AtelSetEventElemStatus(int id, int bit, int on)
 
 void AtelSetEventElemHandleFromID(int a, int b, int c)
 {
-    int v1;
+    EvGameState *v1;
 
     v1 = AtelChangeCurrentCtrl(0);
     func_0013B328(AtelGetBasicWork(a), b, c);
@@ -217,7 +210,7 @@ void AtelSetEventElemHandleFromID(int a, int b, int c)
 
 s32 func_00148CB0(s32 arg0, s32 arg1) {
     s32 temp_17;
-    s32 temp_17_2;
+    EvGameState *temp_17_2;
 
     temp_17_2 = AtelChangeCurrentCtrl(0);
     temp_17 = (((struct { u8 _pad[0xAFC]; s32 a[1]; } *)(AtelGetBasicWork(arg0)))->a[arg1]);
@@ -227,16 +220,16 @@ s32 func_00148CB0(s32 arg0, s32 arg1) {
 
 void AtelSetEventElemPosFromID(int id, int index, int value)
 {
-    int saved;
+    EvGameState *saved;
     Actor *actor;
     saved = AtelChangeCurrentCtrl(0);
     actor = AtelGetBasicWork(id);
-    actor->valueAFC[index] = value;
+    actor->attachments.parts.values[index] = value;
     AtelSetCurrentCtrl(saved);
 }
 
 u16 func_00148D78(s32 arg0, s32 arg1) {
-    s32 temp_17_2;
+    EvGameState *temp_17_2;
     u16 temp_17;
 
     temp_17_2 = AtelChangeCurrentCtrl(0);
@@ -247,15 +240,15 @@ u16 func_00148D78(s32 arg0, s32 arg1) {
 
 void AtelSetEventElemCharIDFromID(int id, int idx, int val)
 {
-    int old = AtelChangeCurrentCtrl(0);
+    EvGameState *old = AtelChangeCurrentCtrl(0);
 
-    AR(AtelGetBasicWork(id))->hB04[idx] = val;
+    AtelGetBasicWork(id)->hB04[idx] = val;
     AtelSetCurrentCtrl(old);
 }
 
 int AtelGetEventBindIdFromID(int id)
 {
-    int old = AtelChangeCurrentCtrl(0);
+    EvGameState *old = AtelChangeCurrentCtrl(0);
     int v = AtelGetBasicWork(id)->stateAA;
 
     AtelSetCurrentCtrl(old);
@@ -264,7 +257,7 @@ int AtelGetEventBindIdFromID(int id)
 
 int AtelGetEventCharIDFromID(int id)
 {
-    int old = AtelChangeCurrentCtrl(0);
+    EvGameState *old = AtelChangeCurrentCtrl(0);
     int v = AtelGetBasicWork(id)->hA8;
 
     AtelSetCurrentCtrl(old);
@@ -273,7 +266,7 @@ int AtelGetEventCharIDFromID(int id)
 
 void AtelSetEventCharHandleFromID(int id, Chr *c)
 {
-    int old = AtelChangeCurrentCtrl(0);
+    EvGameState *old = AtelChangeCurrentCtrl(0);
     Actor *a = AtelGetBasicWork(id);
 
     if (a->stateAA == 1) {

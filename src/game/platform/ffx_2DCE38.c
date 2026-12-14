@@ -5,7 +5,7 @@
 #include "ffx/q7.h"
 #include "ffx/v7.h"
 
-void func_002DCE38(void *dst, void *left, void *right)
+void func_002DCE38(void *dst, const void *left, const void *right)
 {
     register int columns __asm__("$7"); /* DEBT(REG): columns in $7 holds the number of matrix columns remaining to transform. */
     register int zero __asm__("$0"); /* DEBT(REG): zero in $0 holds the architectural zero used by the counted loop branch. */

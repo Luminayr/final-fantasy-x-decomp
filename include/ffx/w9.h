@@ -9,35 +9,11 @@
 
 /* DEBT(CAST): work-area element types unknown, accessed at base + slot offset + literal */
 #define SLOT_WORK(type, base, ctx, i) \
-    ((type *)((char *)(base) + ((ctx)->info->slot[i] + 0xA0)))
+    ((type *)((char *)(base) + ((ctx)->slot[i] + (int)sizeof(ScriptWork))))
 
 #define SLOT_FIELD(type, base, ctx, i, ofs) \
-    (*(type *)((ctx)->info->slot[i] + (base) + (ofs)))
+    (*(type *)((ctx)->slot[i] + (base) + (ofs)))
 
-typedef struct Wk9CA8 {
-    u8 pad0[0x9C];
-    int w9C;
-    u8 padA0[8];
-    int wA8;
-} Wk9CA8;
-
-typedef struct Wkb8 {
-    u8 pad0[8];
-    s8 b8;
-} Wkb8;
-
-/* DEBT(NAME): work area with an embedded sub-object at +0x20 handed to func_00266EB8 */
-typedef struct WkSub20 {
-    u8 pad0[0x20];
-    u8 sub[1];
-} WkSub20;
-
-typedef struct Wkb8Sub40 {
-    u8 pad0[8];
-    s8 b8;
-    u8 pad9[0x37];
-    u8 sub[1];
-} Wkb8Sub40;
 
 typedef struct IdTable {
     u8 pad0[0x60];
@@ -49,21 +25,6 @@ typedef struct Wkb2 {
     u8 b2;
 } Wkb2;
 
-typedef struct WkB0 {
-    u8 pad0[0x8C];
-    u8 b8C;
-    u8 b8D;
-    u8 pad8E[0xE];
-    int w9C;
-    u8 padA0[8];
-    int wA8;
-    u8 padAC[4];
-    u8 sub[0x1C];
-    u16 hCC;
-    u8 padCE[2];
-    u8 bD0;
-    u8 bD1;
-} WkB0;
 
 typedef struct QueueReq { u8 type; u8 pad1[7]; int w8; } QueueReq;
 
@@ -125,14 +86,6 @@ typedef struct Wkq0q8q10q18q20q28f1E0f1E4f1E8w1ECh1F0b1F4 {
     s8 b1F4;
 } Wkq0q8q10q18q20q28f1E0f1E4f1E8w1ECh1F0b1F4;
 
-typedef struct Wkf0f4f8f2C {
-    float f0;
-    float f4;
-    float f8;
-    u8 padC[0x20];
-    float f2C;
-} Wkf0f4f8f2C;
-
 typedef struct Wkw0w4w8 {
     int w0;
     int w4;
@@ -183,34 +136,13 @@ typedef struct Wkb0b1h2h4b6 {
     s8 b6;
 } Wkb0b1h2h4b6;
 
-typedef struct Wkw9CwA8 {
-    u8 pad0[0x9C];
-    int w9C;
-    u8 padA0[0x8];
-    int wA8;
-} Wkw9CwA8;
 
 typedef struct Wkw0w4 {
     int w0;
     int w4;
 } Wkw0w4;
 
-typedef struct Wkw80w84w88 {
-    u8 pad0[0x80];
-    int w80;
-    int w84;
-    int w88;
-} Wkw80w84w88;
 
-typedef struct Wkw10 {
-    u8 pad0[0x10];
-    int w10;
-} Wkw10;
-
-typedef struct WkSubB0 {
-    u8 pad0[0xB0];
-    u8 sub[1];
-} WkSubB0;
 
 /*W9STRUCTSEND*/
 

@@ -797,7 +797,7 @@ void func_001A70F0(Unk317120Rec *rec, R2Area *area, R2Area *other)
 }
 
 /* DEBT(CAST): the area object is supplied through the existing integer-address interface. */
-void MsCameraSetSpline(s32 h, s32 which, s32 var, float x, float y, s32 n)
+void MsCameraSetSpline(s32 h, s32 which, ScriptSpline *var, float x, float y, s32 n)
 {
     R2Area *area;
     Unk314840 *state;
@@ -810,7 +810,7 @@ void MsCameraSetSpline(s32 h, s32 which, s32 var, float x, float y, s32 n)
         state = &D_00314840[h & 0xFF];
         record = &state->rec[which];
         area = &record->area[(s32) (h & 0xFF00) >> 8];
-        area->obj = (R2AreaObj *) var;
+        area->obj = var;
         area->b02 = 0xE;
         area->b1C = (u8) n;
         area->f68 = x;
@@ -827,11 +827,11 @@ void MsCameraSetSpline(s32 h, s32 which, s32 var, float x, float y, s32 n)
 }
 
 void MsCameraSetRoll(s32 arg0, float fparg0);
-/* DEBT(TYPE): the original calls pass the spline parameter unprototyped (promoted to double) */
-int _m2c_func_002D5448_d() __asm__("func_002D5448");
-int _m2c_func_002D5450_d() __asm__("func_002D5450");
-int _m2c_TkMtCalcSpline_d() __asm__("TkMtCalcSpline");
-int _m2c_func_002D5188_d() __asm__("func_002D5188");
+/* DEBT(TYPE): these camera calls promote t to double and reserve v0 for an unused int result */
+int func_002D5448_promoted(float *out, Vec4 *points, int count, double t) __asm__("func_002D5448");
+int func_002D5450_promoted(float *out, Vec4 *points, int count, double t) __asm__("func_002D5450");
+int TkMtCalcSpline_promoted(float *out, Vec4 *points, int count, double t) __asm__("TkMtCalcSpline");
+int func_002D5188_promoted(float *out, Vec4 *points, int count, double t) __asm__("func_002D5188");
 
 void func_001A7308(int id, int which, Unk314840 *state, Unk317120Rec *rec, R2Area *area)
 {
@@ -850,9 +850,9 @@ void func_001A7308(int id, int which, Unk314840 *state, Unk317120Rec *rec, R2Are
     }
     c = *(s8 *)&area->b1C;
     if ((c & 3) == 3) {
-        _m2c_func_002D5448_d(pos, ((S2EntObj *)area->obj)->sub, ((S2EntObj *)area->obj)->flags, area->f68);
+        func_002D5448_promoted(pos, area->obj->points, area->obj->count, area->f68);
         if (c & 4) {
-            _m2c_func_002D5450_d(dir, ((S2EntObj *)area->obj)->sub, ((S2EntObj *)area->obj)->flags, area->f68);
+            func_002D5450_promoted(dir, area->obj->points, area->obj->count, area->f68);
             if (area->f6C >= 0.0f) {
                 func_001AC3D0(pos, pos, dir);
             } else {
@@ -860,9 +860,9 @@ void func_001A7308(int id, int which, Unk314840 *state, Unk317120Rec *rec, R2Are
             }
         }
     } else {
-        _m2c_TkMtCalcSpline_d(pos, ((S2EntObj *)area->obj)->sub, ((S2EntObj *)area->obj)->flags, area->f68);
+        TkMtCalcSpline_promoted(pos, area->obj->points, area->obj->count, area->f68);
         if (c & 4) {
-            _m2c_func_002D5188_d(dir, ((S2EntObj *)area->obj)->sub, ((S2EntObj *)area->obj)->flags, area->f68);
+            func_002D5188_promoted(dir, area->obj->points, area->obj->count, area->f68);
             if (area->f6C >= 0.0f) {
                 func_001AC3D0(pos, pos, dir);
             } else {
@@ -882,7 +882,7 @@ void func_001A7308(int id, int which, Unk314840 *state, Unk317120Rec *rec, R2Are
 
 void func_001A7648(int id, int which, Unk317120Rec *rec, R2Area *area, R2Area *area2);
 
-void func_001A7530(int h, int which, R2AreaObj *var, int n) {
+void func_001A7530(int h, int which, ScriptSpline *var, int n) {
     Unk317120Rec *record;
     R2Area *area;
     int current;
@@ -909,9 +909,9 @@ void func_001A7648(int id, int which, Unk317120Rec *rec, R2Area *area, R2Area *a
     int c = *(s8 *)&area->b1C;
 
     if ((c & 3) == 3) {
-        _m2c_func_002D5448_d(pos, ((S2EntObj *)area->obj)->sub, ((S2EntObj *)area->obj)->flags, area2->f24);
+        func_002D5448_promoted(pos, area->obj->points, area->obj->count, area2->f24);
     } else {
-        _m2c_TkMtCalcSpline_d(pos, ((S2EntObj *)area->obj)->sub, ((S2EntObj *)area->obj)->flags, area2->f24);
+        TkMtCalcSpline_promoted(pos, area->obj->points, area->obj->count, area2->f24);
     }
     MMI_COPY_LQ_T0(rec->v50, pos);
     MMI_COPY_SQ_T0(rec->v50);
@@ -1226,7 +1226,7 @@ void func_001A8340(int h, int which, int v)
     }
 }
 
-void func_001A83F0(int id, int which, int flags, R2AreaObj *obj, float r)
+void func_001A83F0(int id, int which, int flags, ScriptSpline *obj, float r)
 {
     Unk317120Rec *rec;
     R2Area *area;
@@ -1315,7 +1315,7 @@ void func_001A8518(Unk317120Rec *rec, R2Area *area)
     *(float *)rec->pad6C = s3 / wsum;
 }
 
-void func_001A8850(int id, int which, int flags, R2AreaObj *obj, float y, float x, float z) {
+void func_001A8850(int id, int which, int flags, ScriptSpline *obj, float y, float x, float z) {
     Unk317120Rec *rec;
     R2Area *area;
     int r;
@@ -1399,7 +1399,7 @@ void func_001A8B38(int a, int b, int ceil, float lo, float hi, float k) {
     }
 }
 
-void func_001A8C28(int a, int b, R2AreaObj *obj, float f, int type) {
+void func_001A8C28(int a, int b, ScriptSpline *obj, float f, int type) {
     R2Area *area;
     R2Limit *l;
 
@@ -1441,8 +1441,6 @@ void func_001A8DA0(int a, int b, int c) {
     }
 }
 
-float spline_get_near_point_init(R2AreaObj *obj, float x, float y, float z, int flag);
-float _m2c_spline_get_near_point(R2AreaObj *obj, float px, float py, float pz, float *x, float *y, float *z, int mode) __asm__("spline_get_near_point");
 int func_001A9040(Unk317120Rec *rec, R2Area *area);
 
 int func_001A8E28(int unused, Unk317120Rec *rec, R2Area *area) {
@@ -1466,7 +1464,7 @@ int func_001A8E28(int unused, Unk317120Rec *rec, R2Area *area) {
             if (type != 4) {
                 mode = 1;
             }
-            area->f24 = _m2c_spline_get_near_point(area->obj, rec->v50[0], rec->v50[1], rec->v50[2], &x, &y, &z, mode);
+            area->f24 = spline_get_near_point(area->obj, rec->v50[0], rec->v50[1], rec->v50[2], &x, &y, &z, mode);
         }
     }
     return count;
@@ -1560,14 +1558,14 @@ int func_001A9040(Unk317120Rec *rec, R2Area *area) {
             }
             break;
         case 4:
-            area->f24 = _m2c_spline_get_near_point(area->obj, rec->v50[0], rec->v50[1], rec->v50[2], &pt[0], &pt[1], &pt[2], 0);
+            area->f24 = spline_get_near_point(area->obj, rec->v50[0], rec->v50[1], rec->v50[2], &pt[0], &pt[1], &pt[2], 0);
             func_001AC3E8(diff, rec->v50, pt);
             func_001ACB10(diff, area->f20);
             func_001AC3D0(rec->v50, pt, diff);
             hit++;
             break;
         case 5:
-            area->f24 = _m2c_spline_get_near_point(area->obj, rec->v50[0], rec->v50[1], rec->v50[2], &pt[0], &pt[1], &pt[2], 1);
+            area->f24 = spline_get_near_point(area->obj, rec->v50[0], rec->v50[1], rec->v50[2], &pt[0], &pt[1], &pt[2], 1);
             func_001AC3E8(diff, rec->v50, pt);
             func_001ACB10(diff, area->f20);
             func_001AC3D0(rec->v50, pt, diff);
@@ -1918,7 +1916,7 @@ float MsCameraGetScrDpt(void) {
     return ms_camera_now->fCA4;
 }
 
-R2AreaObj *func_001AA048(int side)
+ScriptSpline *func_001AA048(int side)
 {
     int screen = ms_screen_now->bC1;
     u8 *data = (u8 *)&D_00314840[screen];

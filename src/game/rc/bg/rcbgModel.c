@@ -8,7 +8,7 @@
 #include "ffx/g2.h"
 
 void *rcbgModelNew(void) {
-    void *p = _rcAlloc(0x140, D_0056D938, 0x1C);
+    void *p = _rcAlloc(sizeof(S2Vt), D_0056D938, 0x1C);
 
     rcbgModelInit(p);
     return p;
@@ -22,13 +22,13 @@ void rcbgModelDelete(void *p) {
 void rcbgModelInit(void *p) {
     S2Vt *o = p;
 
-    o->w0 = 0x20001;
-    o->p4 = rcbgModelDelete;
-    o->p8 = (char *)func_001956B0 + 0xA0; /* DEBT(CAST): points into the middle of func_001956B0 */
-    o->pC = rcbgModelDraw;
-    o->w10 = 0;
-    o->w14 = 0;
-    func_002EF0D0(o->body20, 0, 0x70);
+    o->id = 0x20001;
+    o->destroy = rcbgModelDelete;
+    o->update = func_00195750;
+    o->draw = rcbgModelDraw;
+    o->flags = 0;
+    o->data = 0;
+    func_002EF0D0(o->drawState.bytes, 0, 0x70);
     func_0018F310(&o->v90);
     o->fB0 = o->fB4 = o->fB8 = o->fBC = 0.0f;
     func_002DD128(o->matC0);
@@ -36,73 +36,13 @@ void rcbgModelInit(void *p) {
 }
 
 void func_00195078(void *p) {
-    Obj195078 *o = p;
+    S2Vt *o = p;
 
-    if (o->buf != 0) {
-        func_0018FC10(o->buf);
-        o->buf = 0;
+    if (o->data != 0) {
+        func_0018FC10(o->data);
+        o->data = 0;
     }
 }
-
-typedef struct RcModelPartDesc {
-    s32 type;
-    s32 count;
-    s32 flags;
-} RcModelPartDesc;
-
-typedef struct RcModelDesc {
-    s32 num_parts;
-    RcModelPartDesc *parts;
-    s32 num_vtx;
-    s32 num_nrm;
-} RcModelDesc;
-
-typedef struct RcModelHdr {
-    s32 w00;
-    s32 w04;
-    s32 w08;
-    s32 w0C;
-    s16 h10;
-    s16 h12;
-    s16 h14;
-    u8 b16;
-    u8 b17;
-    s16 h18;
-    s16 h1A;
-    s32 w1C;
-} RcModelHdr;
-
-typedef struct RcModelPartHdr {
-    s8 b00;
-    s8 b01;
-    s16 h02;
-    u8 b04;
-    u8 b05;
-    u8 b06;
-    u8 b07;
-    u64 d08;
-} RcModelPartHdr;
-
-typedef struct RcBgSub {
-    s32 w00;
-    s32 p04;
-    u8 b08;
-    u8 b09;
-    u8 b0A;
-    u8 b0B;
-    s16 h0C;
-    s16 h0E;
-    s32 w10;
-    s32 w14;
-    u8 c18[4];
-    u8 c1C[4];
-    void *p20;
-    u8 pad24[0xC];
-    void *p30;
-    u8 pad34[0x10];
-    s32 w44;
-    u8 pad48[0x28];
-} RcBgSub;
 
 void func_001950B0(S2Vt *o, RcModelDesc *desc) {
     s32 i;
@@ -113,19 +53,19 @@ void func_001950B0(S2Vt *o, RcModelDesc *desc) {
     s32 total_size;
     RcModelHdr *hdr;
     u8 *ptr;
-    RcBgSub *sub;
+    RcDrawSetup *sub;
 
     for (i = 0; i < desc->num_parts; i++) {
-        register s32 stride __asm__("$2") = 12;
+        register s32 stride __asm__("$2") = sizeof(RcModelPartDesc); /* DEBT(REG): use v0 for the descriptor stride before multiplication */
         s32 off;
         u8 *tbl;
-        register RcModelPartDesc *p __asm__("$4");
+        register RcModelPartDesc *p __asm__("$4"); /* DEBT(REG): load the descriptor through a0 before reusing it for the count */
         s32 type;
-        register s32 cnt __asm__("$4");
+        register s32 cnt __asm__("$4"); /* DEBT(REG): replace the descriptor pointer with its count in a0 */
         off = i * stride;
         tbl = D_00313710;
         p = (RcModelPartDesc *)((u32)off + (u32)desc->parts);
-        __asm__("" : "+r"(p));
+        __asm__("" : "+r"(p)); /* DEBT(ORDER): keep the address calculation ahead of the type and count loads */
         type = p->type;
         cnt = p->count;
         prim_size += *(u8 *)((u32)type + (u32)tbl) * cnt + 0x10;
@@ -154,13 +94,13 @@ void func_001950B0(S2Vt *o, RcModelDesc *desc) {
     {
         s32 ofs = prim_size + 0x20;
         hdr->w00 = 0;
-        hdr->w04 = 0x20;
-        hdr->w08 = ofs;
-        hdr->w0C = ofs + vtx_size;
+        hdr->partsOffset = 0x20;
+        hdr->verticesOffset = ofs;
+        hdr->normalsOffset = ofs + vtx_size;
     }
-    hdr->h10 = total_prims;
-    hdr->h12 = desc->num_vtx;
-    hdr->h14 = desc->num_nrm;
+    hdr->primitiveCount = total_prims;
+    hdr->vertexCount = desc->num_vtx;
+    hdr->normalCount = desc->num_nrm;
     hdr->b16 = 0x44;
     hdr->b17 = 0;
     hdr->h18 = 0;
@@ -174,9 +114,9 @@ void func_001950B0(S2Vt *o, RcModelDesc *desc) {
             RcModelPartDesc *p = &desc->parts[i];
             ph = (RcModelPartHdr *)ptr;
             ph->b00 = 0;
-            ph->b01 = p->type;
-            ph->h02 = p->count;
-            ph->b04 = p->flags;
+            ph->type = p->type;
+            ph->count = p->count;
+            ph->flags = p->flags;
             ph->b05 = 0;
             ph->b06 = 0;
             ph->b07 = 0;
@@ -188,31 +128,32 @@ void func_001950B0(S2Vt *o, RcModelDesc *desc) {
             s8 neg1 = -1;
             s32 c1c;
             void *p30;
-            register u8 *p20_hi __asm__("$2");
+            register u8 *p20_hi __asm__("$2"); /* DEBT(REG): build the matrix address in v0 before loading the draw ID */
             u8 *p04_hi;
-            register void *p20 __asm__("$6");
-            register s32 p04 __asm__("$5");
+            register void *p20 __asm__("$6"); /* DEBT(REG): retain the matrix pointer in a2 until the draw state stores */
+            register s32 p04 __asm__("$5"); /* DEBT(REG): keep the packet address in a1 through the color setup */
             u8 c44;
             u8 c80;
             ph->b00 = neg1;
             c1c = 0x1C;
-            __asm__ volatile("" : "+r"(c1c) : "r"(neg1));
-            ph->b01 = neg1;
-            sub = (RcBgSub *)o->body20;
+            __asm__ volatile("" : "+r"(c1c) : "r"(neg1)); /* DEBT(ORDER): materialize the flags between the two sentinel stores */
+            ph->type = neg1;
+            sub = &o->drawState.setup;
             p30 = D_00313890;
             sub->w00 = c1c;
+            /* DEBT(FAKE): reproduce the split address loads for D_003138D0 and D_00303550. */
             p20_hi = (u8 *)0x310000;
-            __asm__ volatile("" : "+r"(p20_hi));
+            __asm__ volatile("" : "+r"(p20_hi)); /* DEBT(ORDER): separate the matrix base load from the low half addition */
             p04_hi = (u8 *)0x300000;
             p20 = p20_hi + 0x38D0;
-            __asm__ volatile("" : "+r"(p20));
+            __asm__ volatile("" : "+r"(p20)); /* DEBT(ORDER): finish the matrix address before fetching the packet pointer */
             p04 = *(s32 *)(p04_hi + 0x3550);
             c44 = 0x44;
-            __asm__ volatile("" : "+r"(p04), "+r"(c44));
-            o->w14 = hdr;
-            __asm__ volatile("" : "+m"(o->w14));
+            __asm__ volatile("" : "+r"(p04), "+r"(c44)); /* DEBT(ORDER): keep the packet and draw ID live across model publication */
+            o->data = hdr;
+            __asm__ volatile("" : "+m"(o->data)); /* DEBT(ORDER): commit the model data pointer before the draw setup */
             c80 = 0x80;
-            __asm__("" : "+r"(c80));
+            __asm__("" : "+r"(c80)); /* DEBT(ORDER): load the color byte after publishing the header */
             sub->p30 = p30;
             sub->p04 = p04;
             sub->b08 = c44;
@@ -227,6 +168,6 @@ void func_001950B0(S2Vt *o, RcModelDesc *desc) {
         }
     }
     sub->c1C[0] = sub->c1C[1] = sub->c1C[2] = sub->c1C[3] = 0;
-    __asm__("" : : : "memory");
+    __asm__("" : : : "memory"); /* DEBT(ORDER): finish clearing the four bytes before clearing the pointer */
     sub->w44 = 0;
 }

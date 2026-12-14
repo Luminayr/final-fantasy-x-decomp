@@ -2,6 +2,7 @@
 #define func_001A1A68 _hdr_func_001A1A68
 #define Sg_Blur _hdr_Sg_Blur
 #define MsGetEff2Chr _hdr_MsGetEff2Chr
+#include "ffx/model_draw.h"
 #include "common.h"
 #include "ffx/q3.h"
 #include "ffx/s2.h"
@@ -18,9 +19,6 @@ struct Oef2Hdr;
 void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
 
 void Sg_Blur(int);
-struct HeapMgr;
-struct HeapCfg;
-void pppInitEnv(struct HeapMgr *m, struct HeapCfg *cfg, void *buf, int size);
 int MsGetEff2Chr(int);
 
 typedef struct RcefMainCtx {
@@ -30,7 +28,7 @@ typedef struct RcefMainCtx {
     u8 *p0C;
     HeapMgr *w10;
     s32 w14;
-    void **w18;
+    Ent50Tbl **w18;
     W3Sched sched;
     s32 w198;
     s32 w19C;
@@ -54,7 +52,7 @@ typedef struct RcefMainCtx {
     s32 w238;
 } RcefMainCtx;
 
-void func_0019FC00(RcefMainCtx *o, int a1, u8 *a2, int a3, int t0, u8 *t1, int t2, int *t3, HeapMgr *env)
+void func_0019FC00(RcefMainCtx *o, int a1, u8 *a2, int a3, int t0, u8 *t1, int t2, T6_PrOps **t3, HeapMgr *env)
 {
     int i;
 
@@ -66,7 +64,7 @@ void func_0019FC00(RcefMainCtx *o, int a1, u8 *a2, int a3, int t0, u8 *t1, int t
     o->p0C = t1;
     o->w10 = env;
     o->w14 = t2;
-    o->w18 = (void **)pppMemAlloc(env, env->sub, t2 * 4);
+    o->w18 = pppMemAlloc(&env->main, &env->sub, t2 * sizeof(*o->w18));
     func_001A1ED8(&o->sched);
     if (rcefIsBattle() != 0) {
         s8 *list;
@@ -80,15 +78,15 @@ void func_0019FC00(RcefMainCtx *o, int a1, u8 *a2, int a3, int t0, u8 *t1, int t
     o->w238 = 0;
     o->b1F8 = 0x44;
     for (i = 0; i < t2; i++) {
-        u32 *d;
+        Ent50Tbl *d;
 
         op_oef2_set2(o->w08);
         d = op_oef2_a_get((struct Oef2Hdr *)o->w08, 8, i);
         o->w18[i] = d;
-        o->w10->res = (struct T6_LtRes *)d[5]; /* DEBT(CAST): untyped header fields */
-        o->w10->tbl = (DataRef **)d[6];
-        o->w10->grp = (struct T6_LtGrp *)d[7];
-        _pppInitData(d, t3[i]);
+        o->w10->res = d->header.res;
+        o->w10->tbl = d->header.tbl;
+        o->w10->grp = d->header.grp;
+        _pppInitData(&d->header, t3[i]);
     }
     if (FFXIsDebug() != 0 && FFXIsPC() != 0) {
         *(RcefMainCtx **)0x01B0003C = o;
@@ -106,7 +104,7 @@ void rcefMainProcRunAfter(void *p) {
     temp_6 = o->w18;
     D_006A3924 = temp_4;
     if (temp_6 != 0) {
-        func_00267028(temp_4, temp_4->sub, temp_6);
+        func_00267028(&temp_4->main, &temp_4->sub, temp_6);
         o->w18 = 0;
     }
     func_001A1F28(&o->sched);
@@ -171,9 +169,9 @@ void *func_0019FF90(S2Obj1C *o, int fn) {
     return p;
 }
 
-/* the embedded effect objects of S2Obj1A (b280/b330/b3C0) are not modelled yet: DEBT(CAST) */
-void func_001A14D0(R2Obj1A14D0 *o, R2Tbl50 *tbl, int n, void *a, void *b, void *c);
-void func_001A1780(R2Rec1A17 *r, void *mdl, void *mtx, void *col);
+/* DEBT(CAST): the effects at b280 and b3C0 still use local layouts. */
+void func_001A14D0(R2Obj1A14D0 *o, Ent50Tbl *tbl, int n, void *a, void *b, void *c);
+void func_001A1780(RcefAnimation *r, void *mdl, void *mtx, void *col);
 struct RcefDrawObj;
 void func_001A1A08(struct RcefDrawObj *o, int *mdl, float *mtx, float *col);
 
@@ -182,7 +180,7 @@ void rcefMainKickPar(S2Obj1C *arg0, S2Obj1A *arg1, s32 arg2, s32 arg3) {
 }
 
 void func_001A0000(S2Obj1C *arg0, S2Obj1A *arg1, s32 arg2) {
-    func_001A1780((R2Rec1A17 *)arg1->b330, op_oef2_a_get((struct Oef2Hdr *)arg0->w8, 4, arg2), arg1->m1F0, arg1->v170);
+    func_001A1780(&arg1->animation, op_oef2_a_get((struct Oef2Hdr *)arg0->w8, 4, arg2), arg1->m1F0, arg1->v170);
 }
 
 void func_001A0040(S2Obj1C *arg0, S2Obj1A *arg1, s32 arg2) {
@@ -629,7 +627,7 @@ void func_001A0AB0(void) {
 
 void *rcefObjNew(void)
 {
-    void *p = pppMemAlloc(D_006A3924, D_006A3924->sub, 0x490);
+    void *p = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, 0x490);
 
     rcefObjInit(p);
     return p;
@@ -638,7 +636,7 @@ void *rcefObjNew(void)
 void func_001A0B38(void *p)
 {
     rcefObjProc(p);
-    func_00267028(D_006A3924, D_006A3924->sub, p);
+    func_00267028(&D_006A3924->main, &D_006A3924->sub, p);
 }
 
 void rcefObjInit(void *p)
@@ -659,13 +657,13 @@ void rcefObjInit(void *p)
     func_002DD128(o->m1F0);
     func_002DD128(o->m230);
     rcefParInit(o->b280);
-    rcefAnimeInit(o->b330);
+    rcefAnimeInit(&o->animation);
     func_001A19F0(o->b3C0);
 }
 
 void rcefObjProc(S2Obj1A *o) {
     func_001A14C8(o->b280);
-    func_001A1778(o->b330);
+    func_001A1778(&o->animation);
     func_001A1A00(o->b3C0);
     func_001A1C40(&o->task);
 }
@@ -678,7 +676,7 @@ void func_001A0C70(S2Obj1A *o) {
     rcefObjCalcLocalMatrix(o);
     func_001A0F58(o);
     rcefParProc(o->b280);
-    func_001A17A0(o->b330);
+    func_001A17A0(&o->animation);
     func_001A1A68(o->b3C0);
 }
 
@@ -1028,24 +1026,16 @@ void rcefParInit(R2Obj1A14 *o) {
 void func_001A14C8(void *b) {
 }
 
-void func_001A14D0(R2Obj1A14D0 *o, R2Tbl50 *tbl, int n, void *a, void *b, void *c) {
+void func_001A14D0(R2Obj1A14D0 *o, Ent50Tbl *tbl, int n, void *a, void *b, void *c) {
     o->f0 = 1;
     o->f4 = (int)tbl;
     o->f8 = n;
     o->f70 = o->f74 = o->f78 = 1.0f;
-    o->fC = tbl->ent[n].b;
+    o->fC = &tbl->ents[n];
     o->f90 = a;
     o->f94 = b;
     o->f98 = c;
 }
-
-typedef struct RcefParTbl {
-    u8 pad00[0x10];
-    s32 *ids;
-    struct T6_LtRes *res;
-    DataRef **tbl;
-    struct T6_LtGrp *grp;
-} RcefParTbl; /* DEBT(NAME) */
 
 typedef struct RcefPart {
     u8 pad00[0x60];
@@ -1057,7 +1047,7 @@ typedef struct RcefPart {
 
 typedef struct RcefPar {
     u32 flags;
-    RcefParTbl *tbl;
+    HeapCfg *tbl;
     s32 idx;
     void *fC;
     RcefPart part;
@@ -1074,7 +1064,6 @@ extern float D_006A39B0_m[16] __asm__("D_006A39B0");
 extern float D_006A3AB0_m[16] __asm__("D_006A3AB0");
 extern float D_006A3BB0_v[4] __asm__("D_006A3BB0");
 struct PppMngFull;
-void _pppStartPart_(struct PppMngFull *mng, s32 a1, u32 *pdt, s32 a3) __asm__("_pppStartPart");
 void pppSetMatrix_(void *) __asm__("pppSetMatrix");
 int _pppRunPart_(void *, int) __asm__("_pppRunPart");
 void _pppAllFreePObject_(void *) __asm__("_pppAllFreePObject");
@@ -1084,13 +1073,13 @@ void rcefParProc(void *b)
 {
     RcefPar *o = b;
     HeapMgr *h;
-    RcefParTbl *t;
+    HeapCfg *t;
     float *s;
     float *c;
     int i;
     RcefPart *pp;
     struct T6_LtRes *res;
-    DataRef **tbl;
+    ShapeAnimation **tbl;
     struct T6_LtGrp *grp;
 
     if (o->flags & 1) {
@@ -1105,7 +1094,7 @@ void rcefParProc(void *b)
         h->grp = grp;
         if (!(o->flags & 2)) {
             D_006A3924 = h;
-            _pppStartPart_((struct PppMngFull *)pp, 0x1000, (u32 *)t->ids[o->idx], 1);
+            _pppStartPart((struct PppMngFull *)pp, 0x1000, t->parts[o->idx], 1);
             o->flags |= 2;
         }
         pppSetMatrix_(pp);
@@ -1143,120 +1132,85 @@ void rcefParProc(void *b)
 }
 
 
-void rcefAnimeInit(Obj1A1740 *o) {
-    func_002EF0D0(o, 0, 0x90);
-    o->h44 = 0x200;
+void rcefAnimeInit(RcefAnimation *o) {
+    func_002EF0D0(o, 0, sizeof(*o));
+    o->step = 0x200;
 }
 
 void func_001A1778(void *b) {
 }
 
-void func_001A1780(R2Rec1A17 *r, void *mdl, void *mtx, void *col) {
-    r->f0 = 1;
-    r->f4 = (int)mdl;
-    r->f48 = mtx;
-    r->f4C = col;
-    r->f20 = r->f50;
+void func_001A1780(RcefAnimation *r, void *mdl, void *mtx, void *col) {
+    r->flags = 1;
+    r->animation = mdl;
+    r->matrix = mtx;
+    r->color = col;
+    r->draw.matrix = r->transformed;
 }
 
 void func_001A17A0(void *b) {
-    u32 *o = b;
+    RcefAnimation *o = b;
 
-    if (*o & 1) {
+    if (o->flags & 1) {
         func_001A17E8(o);
         func_001A1948(o);
     }
 }
 
-/* DEBT(CAST) */
-void func_001A17E8(u32 *o) {
-    s16 *temp_20;
-    s32 temp_19;
-    s32 off;
-    s32 temp_f0;
-    s32 temp_f0_2;
-    s32 temp_f1;
-    s32 temp_f5;
-    u32 *temp_17;
-    u32 *temp_18;
-    void *temp_2;
+void func_001A17E8(RcefAnimation *o) {
+    ShapeAnimation *anim = o->animation;
+    ShapeDrawParams *draw = &o->draw;
+    ShapeFrame *frame = &anim->frames[o->frame];
+    float *matrix = o->transformed;
+    float *color;
+    int red, green, blue, alpha;
 
-    temp_17 = ((u32 *)((u8 *)o + (0x50)));
-    temp_19 = (*(s32 *)((u8 *)(o) + (4)));
-    temp_18 = ((u32 *)((u8 *)o + (0x10)));
-    off = ((*(s16 *)((u8 *)(o) + (0x42))) * 8) + 0x10;
-    temp_20 = (s16 *)(temp_19 + off);
-    func_002DCE38(temp_17, D_006A3970, (*(void **)((u8 *)(o) + (0x48))));
-    func_002DCE38(temp_17, D_006A3A70, temp_17);
-    temp_2 = (*(void **)((u8 *)(o) + (0x4C)));
-    temp_f5 = (s32) ((*(float *)((u8 *)(temp_2) + (0))) * 128.0f);
-    temp_f1 = (s32) ((*(float *)((u8 *)(temp_2) + (4))) * 128.0f);
-    temp_f0_2 = (s32) ((*(float *)((u8 *)(temp_2) + (8))) * 128.0f);
-    temp_f0 = (s32) ((*(float *)((u8 *)(temp_2) + (0xC))) * 128.0f);
-    if (temp_f5 >= 0) {
-        (*(s8 *)((u8 *)(temp_18) + (4))) = (s8) ((temp_f5 < 0x100) ? temp_f5 : 0xFF);
+    func_002DCE38(matrix, D_006A3970, o->matrix);
+    func_002DCE38(matrix, D_006A3A70, matrix);
+    color = o->color;
+    red = (int)(color[0] * 128.0f);
+    green = (int)(color[1] * 128.0f);
+    blue = (int)(color[2] * 128.0f);
+    alpha = (int)(color[3] * 128.0f);
+    if (red >= 0) {
+        draw->color.channel[0] = red < 256 ? red : 255;
     } else {
-        (*(s8 *)((u8 *)(temp_18) + (4))) = 0;
+        draw->color.channel[0] = 0;
     }
-    if (temp_f1 >= 0) {
-        (*(s8 *)((u8 *)(temp_18) + (5))) = (s8) ((temp_f1 < 0x100) ? temp_f1 : 0xFF);
+    if (green >= 0) {
+        draw->color.channel[1] = green < 256 ? green : 255;
     } else {
-        (*(s8 *)((u8 *)(temp_18) + (5))) = 0;
+        draw->color.channel[1] = 0;
     }
-    if (temp_f0_2 >= 0) {
-        (*(s8 *)((u8 *)(temp_18) + (6))) = (s8) ((temp_f0_2 < 0x100) ? temp_f0_2 : 0xFF);
+    if (blue >= 0) {
+        draw->color.channel[2] = blue < 256 ? blue : 255;
     } else {
-        (*(s8 *)((u8 *)(temp_18) + (6))) = 0;
+        draw->color.channel[2] = 0;
     }
-    if (temp_f0 >= 0) {
-        (*(s8 *)((u8 *)(temp_18) + (7))) = (s8) ((temp_f0 < 0x100) ? temp_f0 : 0xFF);
+    if (alpha >= 0) {
+        draw->color.channel[3] = alpha < 256 ? alpha : 255;
     } else {
-        (*(s8 *)((u8 *)(temp_18) + (7))) = 0;
+        draw->color.channel[3] = 0;
     }
-    (*(u8 **)((u8 *)(temp_18) + (0x14))) = (u8 *) D_006A3BCC;
-    D_006A3BCC = func_002CD590(temp_19 + *temp_20, temp_18, temp_f0_2, temp_f0);
+    draw->packet = D_006A3BCC;
+    D_006A3BCC = func_002CD590((u8 *)anim + frame->offset, draw);
 }
 
-typedef struct {
-    s16 h0;
-    s16 dur;
-    s8 flags;
-    u8 pad5[3];
-} RcefAnimEnt;
-
-typedef struct {
-    u8 pad0[6];
-    s16 count;
-    u8 pad8[8];
-    RcefAnimEnt ent[1];
-} RcefAnimHdr;
-
-typedef struct {
-    u32 flags;
-    RcefAnimHdr *hdr;
-    u8 pad8[0x38];
-    s16 h40;
-    s16 h42;
-    s16 h44;
-} RcefAnime;
-
-void func_001A1948(u32 *p)
+void func_001A1948(RcefAnimation *o)
 {
-    RcefAnime *o = (RcefAnime *)p;
-    RcefAnimEnt *ent;
+    ShapeFrame *frame = &o->animation->frames[o->frame];
 
-    ent = &o->hdr->ent[o->h42];
-    o->h40 += o->h44;
-    if (o->h40 >= ent->dur) {
-        o->h40 -= ent->dur;
-        o->h42++;
-        if (o->h42 >= o->hdr->count) {
-            if (ent->flags & 0x80) {
-                o->h42 = 0;
-                o->h40 = 0;
+    o->elapsed += o->step;
+    if (o->elapsed >= frame->duration) {
+        o->elapsed -= frame->duration;
+        o->frame++;
+        if (o->frame >= o->animation->packetCount) {
+            if (frame->flags & 0x80) {
+                o->frame = 0;
+                o->elapsed = 0;
             } else {
-                o->h42--;
-                o->h40 = 0;
+                o->frame--;
+                o->elapsed = 0;
                 o->flags &= ~1;
             }
         }
@@ -1328,48 +1282,51 @@ void func_001A1A68(s32 *arg0) {
     }
 }
 
-int op1_md_draw(int model, void *req);
-/* DEBT(CAST) */
-void func_001A1AB0(void *arg0) {
-    s32 temp_f0;
-    s32 temp_f0_2;
-    s32 temp_f1;
-    s32 temp_f5;
-    void *temp_16;
-    void *temp_17;
-    void *temp_2;
+typedef struct RcEffectDraw {
+    u32 flags;
+    s32 model;
+    u8 pad08[8];
+    OpMdDrawReq request;
+    u8 pad78[8];
+    void *matrix;
+    Vec4 *color;
+    u8 pad88[8];
+    float transformed[4][4];
+} RcEffectDraw;
 
-    temp_17 = arg0 + 0x10;
-    temp_16 = arg0 + 0x90;
-    func_002DCE38(temp_16, D_006A3970, (*(void **)((u8 *)(arg0) + (0x80))));
-    func_002DCE38(temp_16, D_006A3A70, temp_16);
-    temp_2 = (*(void **)((u8 *)(arg0) + (0x84)));
-    temp_f5 = (s32) ((*(float *)((u8 *)(temp_2) + (0))) * 128.0f);
-    temp_f1 = (s32) ((*(float *)((u8 *)(temp_2) + (4))) * 128.0f);
-    temp_f0_2 = (s32) ((*(float *)((u8 *)(temp_2) + (8))) * 128.0f);
-    temp_f0 = (s32) ((*(float *)((u8 *)(temp_2) + (0xC))) * 128.0f);
-    if (temp_f5 >= 0) {
-        (*(s8 *)((u8 *)(temp_17) + (0x18))) = (s8) ((temp_f5 < 0x100) ? temp_f5 : 0xFF);
+static inline void storeEffectChannel(u8 *dst, s32 value)
+{
+    if (value >= 0) {
+        *dst = value < 0x100 ? value : 0xFF;
     } else {
-        (*(s8 *)((u8 *)(temp_17) + (0x18))) = 0;
+        *dst = 0;
     }
-    if (temp_f1 >= 0) {
-        (*(s8 *)((u8 *)(temp_17) + (0x19))) = (s8) ((temp_f1 < 0x100) ? temp_f1 : 0xFF);
+}
+
+void func_001A1AB0(void *arg0) {
+    RcEffectDraw *effect = arg0;
+    OpMdDrawReq *request = &effect->request;
+    float (*transform)[4] = effect->transformed;
+    Vec4 *color;
+    s32 r, g, b, a;
+
+    func_002DCE38(transform, D_006A3970, effect->matrix);
+    func_002DCE38(transform, D_006A3A70, transform);
+    color = effect->color;
+    r = (s32)(color->x * 128.0f);
+    g = (s32)(color->y * 128.0f);
+    b = (s32)(color->z * 128.0f);
+    a = (s32)(color->w * 128.0f);
+    if (r >= 0) {
+        request->color.channel[0] = r < 0x100 ? r : 0xFF;
     } else {
-        (*(s8 *)((u8 *)(temp_17) + (0x19))) = 0;
+        request->color.channel[0] = 0;
     }
-    if (temp_f0_2 >= 0) {
-        (*(s8 *)((u8 *)(temp_17) + (0x1A))) = (s8) ((temp_f0_2 < 0x100) ? temp_f0_2 : 0xFF);
-    } else {
-        (*(s8 *)((u8 *)(temp_17) + (0x1A))) = 0;
-    }
-    if (temp_f0 >= 0) {
-        (*(s8 *)((u8 *)(temp_17) + (0x1B))) = (s8) ((temp_f0 < 0x100) ? temp_f0 : 0xFF);
-    } else {
-        (*(s8 *)((u8 *)(temp_17) + (0x1B))) = 0;
-    }
-    (*(u8 **)((u8 *)(temp_17) + (0x34))) = (u8 *) D_006A3BCC;
-    D_006A3BCC = (u8 *)op1_md_draw((*(s32 *)((u8 *)(arg0) + (4))), temp_17);
+    storeEffectChannel(&request->color.channel[1], g);
+    storeEffectChannel(&request->color.channel[2], b);
+    storeEffectChannel(&request->color.channel[3], a);
+    request->packet = D_006A3BCC;
+    D_006A3BCC = (u8 *)op1_md_draw(effect->model, request);
 }
 
 void func_001A1BE8(s32 *unused)
@@ -1467,7 +1424,7 @@ void rcefTaskKill(W3Task *t)
     t->prev->next = t->next;
     t->next->prev = t->prev;
     func_001A1CE0(t);
-    func_00267028(D_006A3924, D_006A3924->sub, t);
+    func_00267028(&D_006A3924->main, &D_006A3924->sub, t);
 }
 
 void func_001A1ED8(W3Sched *s)

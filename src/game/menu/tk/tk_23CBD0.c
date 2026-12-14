@@ -64,8 +64,8 @@ void func_0023CDB0(char *dst, int n)
     func_002F032C(dst, buf);
 }
 
-/* DEBT(NAME): 64-byte records at the fixed address 0x01D5E400 (99 entries) */
-void *func_0023CE08(int n)
+/* Cached summaries for the 99 memory card slots. */
+SaveSummary *func_0023CE08(int n)
 {
     int i;
 
@@ -78,7 +78,7 @@ void *func_0023CE08(int n)
     } else {
         i = 0;
     }
-    return (char *)0x1D5E400 + i * 64; /* DEBT(CAST): record type unknown */
+    return &((SaveSummary *)0x1D5E400)[i];
 }
 
 extern char D_00572CC8[], D_00572CD0[], D_00326F38[];
@@ -154,37 +154,12 @@ void func_0023CF70(char *dst, int slot, int secs, int area)
     }
 }
 
-typedef struct SaveDataBody {
-    u8 d[0x64B8];
-} SaveDataBody;
-
-void func_0023D190(SaveDataBody *dst, u8 *src)
+void func_0023D190(SaveData *dst, SaveFile *src)
 {
-    *dst = *(SaveDataBody *)(src + 0x40);
+    *dst = src->body;
 }
 
-typedef struct {
-    u8 d[0x64B8];
-} TkSaveBlk64B8;
-
-typedef struct {
-    u32 cnt;
-    u8 arg2;
-    u8 party[7];
-    u8 pad0C[4];
-    s32 w10;
-    s32 w14;
-    s16 h18;
-    u16 h1A;
-    u8 b1C;
-    u8 b1D;
-    u8 b1E;
-    u8 b1F;
-    char name[0x20];
-    TkSaveBlk64B8 body;
-} TkSaveHdr23D268;
-
-void TkSetEvSaveStatus(void *p);
+void TkSetEvSaveStatus(SaveData *p);
 int TkMenuGetPlayerListMax2(void);
 int TkMenuGetPlayerFromIndex2(int i);
 int func_002424C8(void);
@@ -192,29 +167,29 @@ u8 func_0014ABB0(void);
 int func_001BD360(void);
 int func_002510A0(int size, void *p);
 
-int func_0023D268(void *dst_p, void *src_p, int arg2)
+int func_0023D268(SaveFile *file, SaveData *src, int arg2)
 {
-    TkSaveHdr23D268 *hdr = (TkSaveHdr23D268 *)dst_p;
-    u8 *body = hdr->body.d;
+    SaveSummary *hdr = &file->summary;
+    SaveData *body = &file->body;
     u32 cnt;
     int max;
     int i;
     u32 crc;
 
-    func_002EF0D0(hdr, 0, 0x40);
-    hdr->body = *(TkSaveBlk64B8 *)src_p;
-    TkSetEvSaveStatus(&hdr->body);
+    func_002EF0D0(hdr, 0, sizeof(*hdr));
+    file->body = *src;
+    TkSetEvSaveStatus(&file->body);
     {
-        register u32 old __asm__("$3") = D_0069A678;
+        register u32 old __asm__("$3") = D_0069A678; /* DEBT(REG): retain the original save sequence in v1. */
         u32 tmp = old;
-        __asm__("" : "+r"(tmp));
+        __asm__("" : "+r"(tmp)); /* DEBT(ORDER): keep the global increment separate from the capped count. */
         cnt = old + 1;
         D_0069A678 = tmp + 1;
     }
     if (cnt > 0x80000000U) {
         cnt = 0x80000000U;
     }
-    hdr->cnt = cnt;
+    hdr->sequence = cnt;
     max = TkMenuGetPlayerListMax2();
     for (i = 0; i < max; i++) {
         hdr->party[i] = TkMenuGetPlayerFromIndex2(i);
@@ -222,20 +197,20 @@ int func_0023D268(void *dst_p, void *src_p, int arg2)
     for (; i < 7; i++) {
         hdr->party[i] = 0xFF;
     }
-    hdr->arg2 = arg2;
-    hdr->w10 = *(s32 *)(body + 0xBC);
+    hdr->slot = arg2;
+    hdr->seconds = body->vBC;
     hdr->w14 = func_002424C8();
-    hdr->h18 = func_001487D0();
+    hdr->area = func_001487D0();
     hdr->b1C = 0;
-    hdr->b1D = 1;
-    hdr->b1E = func_0014ABB0();
-    hdr->b1F = func_001BD360();
-    func_002F072C(hdr->name, (char *)MsGetSaveChrName(0));
-    *(u32 *)(body + 0x64B4) = 0;
-    crc = func_002510A0(0x64B8, body) & 0xFFFF;
-    *(u32 *)(body + 0x64B4) = crc;
-    hdr->h1A = crc;
-    return hdr->w10;
+    hdr->version = 1;
+    hdr->alternatePortrait = func_0014ABB0();
+    hdr->language = func_001BD360();
+    func_002F072C(hdr->name, MsGetSaveChrName(0));
+    body->checksum = 0;
+    crc = func_002510A0(sizeof(SaveData), body) & 0xFFFF;
+    body->checksum = crc;
+    hdr->checksum = crc;
+    return hdr->seconds;
 }
 
 typedef struct Blk40 { u8 d[0x40]; } Blk40;
@@ -701,10 +676,10 @@ loop:
     }
 }
 
-int func_0023E310(int sel, int a) {
+int func_0023E310(int sel, SaveSummary *summary) {
     switch (sel) {
     case 1:
-        return a + 0x20;
+        return (int)summary->name;
     case 2:
         func_002493D0(0x2019);
         break;
@@ -728,10 +703,10 @@ void func_0023E390(Task *o, int x, int y, int idx, int mode)
     char buf[0x10];
     u8 state;
     int gray;
-    u8 *rec;
+    SaveSummary *rec;
     int title;
     int x92;
-    register int x5a __asm__("$18");
+    register int x5a __asm__("$18"); /* DEBT(REG): keep the text position in s2 across draw calls. */
 
     switch (mode) {
     case 0:
@@ -786,9 +761,9 @@ void func_0023E390(Task *o, int x, int y, int idx, int mode)
         int a0;
         a0 = idx;
         x92 = x5a;
-        rec = (u8 *)func_0023CE08(a0);
+        rec = func_0023CE08(a0);
     }
-    title = func_0023E310(state, (int)rec);
+    title = func_0023E310(state, rec);
     if (func_0020B850() == 0) {
         if (state == 1) {
             func_001F3B10(title, x5a, y, gray, 1);
@@ -801,11 +776,11 @@ void func_0023E390(Task *o, int x, int y, int idx, int mode)
     if (state == 1) {
         int y11 = y + 0x11;
         if (func_0020B850() == 0) {
-            func_001F3B10(AtelGetSaveDicName(*(u16 *)(rec + 0x18), rec[0x1F]), x92, y11, gray, rec[0x1F]);
+            func_001F3B10(AtelGetSaveDicName(rec->area, rec->language), x92, y11, gray, rec->language);
         } else {
-            func_001F3808(AtelGetSaveDicName(*(u16 *)(rec + 0x18), func_001BD360()), x + 0x88, y11, gray);
+            func_001F3808(AtelGetSaveDicName(rec->area, func_001BD360()), x + 0x88, y11, gray);
         }
-        func_0024AD20(*(u32 *)(rec + 0x10), x + 0x1B3, y + 5, 0, 0);
+        func_0024AD20(rec->seconds, x + 0x1B3, y + 5, 0, 0);
     }
 }
 
@@ -819,17 +794,18 @@ void func_001FFE00(int id, int x, int y);
 void func_0023E6B0(Task *o, int x, int y)
 {
     u8 state = D_0069A690[o->x48];
-    u8 *rec = func_0023CE08(o->x48);
+    SaveSummary *rec = func_0023CE08(o->x48);
     int i;
 
     if (state == 1) {
         func_001FFDA0();
         TOMakePktScissor(0, 0, 0x1FF, 0x19F);
+        /* Byte offsets of the seven party IDs in the slot summary. */
         for (i = 5; i < 12; i++) {
-            if (rec[i] != 0xFF) {
-                int id = rec[i];
+            if (((u8 *)rec)[i] != 0xFF) {
+                int id = ((u8 *)rec)[i];
 
-                if (id == 6 && rec[0x1E] != 0) {
+                if (id == 6 && rec->alternatePortrait != 0) {
                     id = 7;
                 }
                 func_001FFE00(id, x, y);
@@ -863,7 +839,7 @@ void func_0023E798(Task *o)
         {
             int d = (o->x46 * 0xEC) / 4096;
             int c;
-            __asm__ volatile("" : "+r"(d));
+            __asm__ volatile("" : "+r"(d)); /* DEBT(ORDER): finish the scroll offset before subtracting it. */
             c = 0x5A;
             y = c - d;
         }
@@ -1105,7 +1081,7 @@ loop:
             D_0069A6F8[D_0069A7C0] += 1;
             D_0069A6F8[D_0069A7C0] += (D_0032648C + 0x3FF) / 1024;
             D_0069A6F8[D_0069A7C0] += 4;
-            if (D_0069A790 == 0x64F8) {
+            if (D_0069A790 == sizeof(SaveFile)) {
                 D_0069A7C1 = 3;
             } else {
                 D_0069A690[D_0069A7C0] = 2;
@@ -1143,7 +1119,7 @@ loop:
         D_0069A7C4 = res4;
         D_0069A7C1 = 5;
     case 5: {
-        int r = func_002D8CD0(D_0069A7C4, (s32)func_0023CE08(D_0069A7C0), 0x40);
+        int r = func_002D8CD0(D_0069A7C4, (s32)func_0023CE08(D_0069A7C0), sizeof(SaveSummary));
 
         if (r != 0) {
             if (r < 0) {
@@ -1162,12 +1138,12 @@ loop:
             break;
         }
         if (res6 == 0x40) {
-            if (((u8 *)func_0023CE08(D_0069A7C0))[0x1D] == 1) {
-                u32 *rec = func_0023CE08(D_0069A7C0);
+            if (func_0023CE08(D_0069A7C0)->version == 1) {
+                SaveSummary *rec = func_0023CE08(D_0069A7C0);
 
                 D_0069A690[D_0069A7C0] = 1;
-                if ((u32)D_0069A678 < rec[0]) {
-                    D_0069A678 = rec[0];
+                if ((u32)D_0069A678 < rec->sequence) {
+                    D_0069A678 = rec->sequence;
                     D_0069A67C = D_0069A7C0;
                 }
             } else {
@@ -2204,8 +2180,8 @@ loop:
     }
     case 0x4F: {
         int area = func_001487D0();
-        void *save = func_00124828();
-        int secs = func_0023D268((void *)0x01D57B00, save, D_0069A75C);
+        SaveData *save = func_00124828();
+        int secs = func_0023D268((SaveFile *)0x01D57B00, save, D_0069A75C);
         int r;
 
         func_0023D4B8(D_0069A75C, secs, area);
@@ -2302,7 +2278,7 @@ loop:
         break;
     }
     case 0x55: {
-        int r = func_002D8C78(D_0069A7C4, 0x01D57B00, 0x64F8);
+        int r = func_002D8C78(D_0069A7C4, 0x01D57B00, sizeof(SaveFile));
 
         if (r == 0) {
             *state = 0x56;
@@ -2389,7 +2365,7 @@ loop:
     }
     case 0x5C:
         TOMenuCloseYesNoWindow();
-        memcpy(func_0023CE08(D_0069A75C), (void *)0x01D57B00, 0x40);
+        memcpy(func_0023CE08(D_0069A75C), (void *)0x01D57B00, sizeof(SaveSummary));
         D_0069A690[D_0069A75C] = 1;
         D_0069A7CC = 1;
         func_002D89E8(D_0069A65C, D_0069A75C);
@@ -2457,7 +2433,7 @@ loop:
         break;
     }
     case 0x64: {
-        int r = func_002D8CD0(D_0069A7C4, 0x01D57B00, 0x64F8);
+        int r = func_002D8CD0(D_0069A7C4, 0x01D57B00, sizeof(SaveFile));
 
         if (r == 0) {
             *state = 0x65;
@@ -2517,14 +2493,14 @@ loop:
         break;
     }
     case 0x68: {
-        typedef struct { u8 pad[4]; s32 x; } Off4;
-        u8 *rec = func_0023CE08(D_0069A75C);
+        SaveData *body = &((SaveFile *)0x01D57B00)->body;
+        SaveSummary *rec = func_0023CE08(D_0069A75C);
 
-        if (*(u16 *)(rec + 0x1A) != 0) {
-            u16 crc = *(u16 *)0x01D5DFF4;
+        if (rec->checksum != 0) {
+            u16 crc = body->checksum;
 
-            ((Off4 *)0x01D5DFF0)->x = 0;
-            if (*(u16 *)(rec + 0x1A) != (u16)func_002510A0(0x64B8, (void *)0x01D57B40) || *(u16 *)(rec + 0x1A) != crc) {
+            body->checksum = 0;
+            if (rec->checksum != (u16)func_002510A0(sizeof(*body), body) || rec->checksum != crc) {
                 *state = 0x6B;
                 break;
             }
@@ -2539,7 +2515,7 @@ loop:
         func_002D89E8(D_0069A65C, D_0069A75C);
         func_0023EA48();
         TOMenuCloseYesNoWindow();
-        func_0023D190((SaveDataBody *)func_00124828(), (u8 *)0x01D57B00);
+        func_0023D190(func_00124828(), (SaveFile *)0x01D57B00);
         TkMenuSetHelpMessage((u8 *)func_002493D0(0x2008));
         TkRefreshSoundMode();
         TkRefreshHDD();
@@ -2615,7 +2591,7 @@ loop:
         break;
     case 0x71: {
         int _pad;
-        __asm__("" : : "m"(_pad));
+        __asm__("" : : "m"(_pad)); /* DEBT(FAKE): preserve the unused stack slot during menu teardown. */
         func_0023DDD0();
         if (D_0069A688 != 0) {
             TkMenuMainSleepMenu(0xF);

@@ -101,7 +101,7 @@ static inline float wrap_angle(float angle)
 
 void func_00107600(Chr *chr)
 {
-    if ((s32)((s64)((u64)chr->flags << 22) >> 32) & 1) {
+    if ((s32)((s64)((u64)chr->flags.raw << 22) >> 32) & 1) {
         float step;
         float from, to;
 
@@ -118,25 +118,25 @@ void func_00107600(Chr *chr)
         chr->f164 = func_001074D8(from, to, step);
     }
     if (chr->b742) {
-        chr->flags &= (s32)0xF7FFFFFF;
+        chr->flags.raw &= (s32)0xF7FFFFFF;
         return;
     }
     if (chr->f160 > chr->f17C) {
         SET_MOTION_OR_SEQUENCE(chr, 0, chr->w768[2]);
         chr->b742 = 0;
-        chr->flags |= 0x8000000;
+        chr->flags.raw |= 0x8000000;
     } else if (chr->f160 != 0.0f) {
         SET_MOTION_OR_SEQUENCE(chr, 0, chr->w768[1]);
         chr->b742 = 0;
-        chr->flags |= 0x8000000;
+        chr->flags.raw |= 0x8000000;
     } else {
-        if ((s32)((s64)((u64)chr->flags << 5) >> 32) & 1) {
+        if ((s32)((s64)((u64)chr->flags.raw << 5) >> 32) & 1) {
             func_00106E58(chr, 5);
         }
-        chr->flags &= (s32)0xF7FFFFFF;
+        chr->flags.raw &= (s32)0xF7FFFFFF;
         SET_MOTION_OR_SEQUENCE(chr, 0, chr->w768[0]);
         chr->b742 = 0;
-        chr->flags |= 0x4000000;
+        chr->flags.raw |= 0x4000000;
     }
     func_001127E0(chr, 0);
 }
@@ -163,7 +163,7 @@ void func_001078C0(Chr *chr)
     register float held __asm__("$f2");
 
     held = speed;
-    if ((s32)((s64)((u64)chr->flags << 22) >> 32) & 1) {
+    if ((s32)((s64)((u64)chr->flags.raw << 22) >> 32) & 1) {
         float step;
         float from, to;
 
@@ -180,7 +180,7 @@ void func_001078C0(Chr *chr)
     }
     if (chr->b742 == 0) {
         if (chr->f160 != 0.0f) {
-            if (chr->f14 < D_0057E9D0 + 1.0f) {
+            if (chr->position.value.y < D_0057E9D0 + 1.0f) {
                 SET_MOTION_OR_SEQUENCE(chr, 2, chr->w768[18]);
             } else {
                 SET_MOTION_OR_SEQUENCE(chr, 2, chr->w768[19]);
@@ -229,21 +229,21 @@ s32 func_00107B88(void)
 
 void func_00107B98(Chr *chr)
 {
-    if (!((s32)chr->flags & 1)) {
-        chr->flags |= 8;
+    if (!((s32)chr->flags.raw & 1)) {
+        chr->flags.raw |= 8;
     }
 }
 
 void Ch_ReserveCalcNorm2(Chr *chr)
 {
-    if (!((s32)chr->flags & 1)) {
-        chr->flags |= 0x10;
+    if (!((s32)chr->flags.raw & 1)) {
+        chr->flags.raw |= 0x10;
     }
 }
 
 s32 Ch_SetCalcNorm(Chr *chr, s32 v)
 {
-    s32 old = (s32)chr->flags & 1;
+    s32 old = (s32)chr->flags.raw & 1;
 
     FLAGS_SET(chr, 0, v);
     return old;
@@ -251,7 +251,7 @@ s32 Ch_SetCalcNorm(Chr *chr, s32 v)
 
 s32 func_00107C10(Chr *chr)
 {
-    return (s32)chr->flags & 0x1;
+    return (s32)chr->flags.raw & 0x1;
 }
 
 void func_00107C20(Chr *chr, s32 v)
@@ -312,7 +312,7 @@ void func_00107D80(void)
         if (p == (Chr *)D_0057E9E0) {
             break;
         }
-        if (p->active && (p->flags & 6) && ((s32)((u64)p->flags >> 38) & 1)) {
+        if (p->active && (p->flags.raw & 6) && ((s32)((u64)p->flags.raw >> 38) & 1)) {
             Ch_ReserveCalcNorm2(p);
             n--;
             D_0057E9E0 = (s32)p;
@@ -357,17 +357,17 @@ void func_00107EC8(Chr *chr)
     s32 prev;
     s32 i;
 
-    if (D_0057E9D8 != 0 || ((s32)chr->flags & 1) || (FLAGS_BIT(chr, 3) && D_0057E9DC != 0) || FLAGS_BIT(chr, 4)) {
+    if (D_0057E9D8 != 0 || ((s32)chr->flags.raw & 1) || (FLAGS_BIT(chr, 3) && D_0057E9DC != 0) || FLAGS_BIT(chr, 4)) {
         s32 b4;
 
         do_norm = 1;
         if (FLAGS_BIT(chr, 3)) {
-            chr->flags &= ~8;
+            chr->flags.raw &= ~8;
             D_0057E9DC--;
         }
         b4 = FLAGS_BIT(chr, 4);
         if (b4 != 0) {
-            chr->flags = (chr->flags & ~0x10) | ((s64)(b4 ^ 1) << 4);
+            chr->flags.raw = (chr->flags.raw & ~0x10) | ((s64)(b4 ^ 1) << 4);
         }
     }
     prev = -1;
@@ -406,7 +406,7 @@ void func_00107EC8(Chr *chr)
 
 void func_00108178(Chr *chr, float a, float b)
 {
-    register u8 *saved_reg_gp __asm__("$28");
+    register u8 *saved_reg_gp __asm__("$28"); /* DEBT(REG): address the animation constants relative to the EE global pointer */
     float c;
 
     if (b != 0.0f) {
@@ -473,7 +473,7 @@ void Ch_CalcElement(Chr *chr)
     float m40[4][4];
     Vec4CE v80;
     s32 i;
-    ChrSlot *slot = (ChrSlot *)chr->u1E0;
+    ChrSlot *slot = &chr->rootBone;
 
     func_002DD128(slot->u90);
     func_002DD128((u8 *)slot + 0x10);
@@ -545,9 +545,9 @@ void Ch_CalcElement(Chr *chr)
             ry += *(float *)(gp - 0x7EAC);
         }
         func_002DD318(SPAD_MAT, SPAD_MAT, ry);
-        SPAD_MAT[3][0] = chr->f10 + *(float *)((u8 *)chr + 0x70);
-        SPAD_MAT[3][1] = chr->f14 + *(float *)((u8 *)chr + 0x74);
-        SPAD_MAT[3][2] = chr->f18 + *(float *)((u8 *)chr + 0x78);
+        SPAD_MAT[3][0] = chr->position.value.x + *(float *)((u8 *)chr + 0x70);
+        SPAD_MAT[3][1] = chr->position.value.y + *(float *)((u8 *)chr + 0x74);
+        SPAD_MAT[3][2] = chr->position.value.z + *(float *)((u8 *)chr + 0x78);
         func_002DD0C0((u8 *)slot + 0x10, SPAD_MAT);
     }
     func_002DD128(m40);
@@ -582,7 +582,7 @@ void Ch_CalcElement(Chr *chr)
             SPAD_MAT[3][0] = *(float *)((u8 *)slot + 0x100);
             SPAD_MAT[3][1] = *(float *)((u8 *)slot + 0x104);
             SPAD_MAT[3][2] = *(float *)((u8 *)slot + 0x108);
-            func_002DCE38(slot->u90, (u8 *)slot->data + 0x90, SPAD_MAT);
+            func_002DCE38(slot->u90, slot->parent->u90, SPAD_MAT);
             if (slot->wD4 != 0) {
                 Ch_ElemCalcQuaternion(slot);
             }
@@ -646,9 +646,9 @@ s32 Ch_ElemGetAttr(Chr *chr, s32 key, s32 *out, void *vec)
 
                     __asm__("lwc1 %0, -0x7EA8($gp)" : "=f"(c));
                     s = c / p->f30 / p->f30 * p->f38;
-                    d->x = *(float *)&e->pad[0] * s;
-                    d->y = *(float *)&e->pad[4] * s;
-                    d->z = *(float *)&e->pad[8] * s;
+                    d->x = e->offset[0] * s;
+                    d->y = e->offset[1] * s;
+                    d->z = e->offset[2] * s;
                     d->w = 1.0f;
                 }
                 return 1;
@@ -665,43 +665,31 @@ s32 Ch_ElemGetAttr(Chr *chr, s32 key, s32 *out, void *vec)
 
 s32 func_001088E0(Chr *chr, s32 i)
 {
-    return chr->fx[i].f != 0;
+    return chr->optPositions[i].value.w != 0;
 }
-
-typedef union {
-    V128 q;
-    Vec4 v;
-} OptVec;
-
-typedef struct {
-    u8 pad000[0x220];
-    Vec4 pos220;
-    u8 pad230[0x300];
-    OptVec opt530[1];
-} ChrOptView;
 
 void Ch_OptposGet(Chr *a, int i, void *b)
 {
-    ChrOptView *chr = (ChrOptView *)a;
-    OptVec *dst = (OptVec *)b;
+    Chr *chr = a;
+    ChrVector *dst = b;
 
-    if (chr->opt530[i].v.w == 0.0f) {
-        if (chr->opt530[0].v.w == 0.0f) {
-            dst->v.x = chr->pos220.x;
-            dst->v.y = chr->pos220.y;
-            dst->v.z = chr->pos220.z;
-            dst->v.w = 1.0f;
+    if (chr->optPositions[i].value.w == 0.0f) {
+        if (chr->optPositions[0].value.w == 0.0f) {
+            dst->value.x = chr->rootBone.matrix10[3][0];
+            dst->value.y = chr->rootBone.matrix10[3][1];
+            dst->value.z = chr->rootBone.matrix10[3][2];
+            dst->value.w = 1.0f;
         } else {
-            dst->q = chr->opt530[0].q;
+            dst->packed = chr->optPositions[0].packed;
         }
     } else {
-        dst->q = chr->opt530[i].q;
+        dst->packed = chr->optPositions[i].packed;
     }
 }
 
 void func_00108990(Chr *chr, V128 *dst)
 {
-    *dst = chr->v6C0;
+    *dst = chr->v6C0.packed;
 }
 
 void func_001089A8(Chr *a, void *b)
@@ -727,41 +715,35 @@ void func_001089E0(Chr *a, s32 b, s32 c, void *d)
 
 void func_00108A28(Chr *chr, V128 *dst)
 {
-    *dst = chr->v6A0;
+    *dst = chr->v6A0.packed;
 }
 
 void func_00108A40(Chr *chr, V128 *dst)
 {
-    *dst = chr->v6B0;
+    *dst = chr->v6B0.packed;
 }
 
 void func_002DCE08(void *dst, void *m, void *v);
 
-typedef union {
-    u64 d[2];
-    Vec4 v;
-} Vec4D;
-
 void Ch_OptposCalc(Chr *chr)
 {
-    register u8 *saved_reg_gp __asm__("$28");
-    ChrOptView *ov = (ChrOptView *)chr;
+    register u8 *saved_reg_gp __asm__("$28"); /* DEBT(REG): address the animation constants relative to the EE global pointer */
     ChrParam *p = chr->param;
     ParamTbl *t;
     ParamEntry *e;
     s32 i;
     s32 n;
     float s;
-    Vec4D v0;
-    Vec4D v1;
-    Vec4D v2;
-    Vec4D v3;
+    ChrVector v0;
+    ChrVector v1;
+    ChrVector v2;
+    ChrVector v3;
     float m[4][4];
     float dy1;
     float dy2;
 
     for (i = 21; i >= 0; i--) {
-        ov->opt530[i].v.w = 0.0f;
+        chr->optPositions[i].value.w = 0.0f;
     }
     t = p->tbl6C;
     if (t == 0) {
@@ -773,50 +755,50 @@ void Ch_OptposCalc(Chr *chr)
     for (i = 0; i < n; i++, e++) {
         s32 idx = e->key & 0x3FFF;
 
-        func_002DCE38(m, (u8 *)chr + 0x1F0, chr->slots[e->val].u90);
+        func_002DCE38(m, chr->rootBone.matrix10, chr->slots[e->val].u90);
         switch ((s16)e->key & 0xC000) {
         case 0:
         case 0x8000:
-            ov->opt530[idx].v.x = m[3][0];
-            ov->opt530[idx].v.y = m[3][1];
-            ov->opt530[idx].v.z = m[3][2];
+            chr->optPositions[idx].value.x = m[3][0];
+            chr->optPositions[idx].value.y = m[3][1];
+            chr->optPositions[idx].value.z = m[3][2];
             break;
         case 0x4000:
-            v1.v.x = *(float *)&e->pad[0] * s;
-            v1.v.y = *(float *)&e->pad[4] * s;
-            v1.v.z = *(float *)&e->pad[8] * s;
-            v1.v.w = 1.0f;
-            func_002DCE08(&ov->opt530[idx], m, &v1);
+            v1.value.x = e->offset[0] * s;
+            v1.value.y = e->offset[1] * s;
+            v1.value.z = e->offset[2] * s;
+            v1.value.w = 1.0f;
+            func_002DCE08(&chr->optPositions[idx], m, &v1);
             break;
         }
-        ov->opt530[idx].v.w = 1.0f;
+        chr->optPositions[idx].value.w = 1.0f;
     }
     Ch_OptposGet(chr, 0, &v2);
-    *(Vec4D *)((u8 *)chr + 0x6C0) = v2;
-    *(float *)((u8 *)chr + 0x6C4) -= *(float *)((u8 *)chr + 0x500);
+    chr->v6C0 = v2;
+    chr->v6C0.value.y -= chr->f500;
     Ch_OptposGet(chr, 7, &v2);
     Ch_OptposGet(chr, 8, &v3);
-    v2.v.x = (v2.v.x + v3.v.x) * 0.5f;
-    v2.v.z = (v2.v.z + v3.v.z) * 0.5f;
-    v2.v.y = (v2.v.y > v3.v.y) ? v2.v.y : v3.v.y;
+    v2.value.x = (v2.value.x + v3.value.x) * 0.5f;
+    v2.value.z = (v2.value.z + v3.value.z) * 0.5f;
+    v2.value.y = (v2.value.y > v3.value.y) ? v2.value.y : v3.value.y;
     Ch_OptposGet(chr, 1, &v3);
-    *(Vec4D *)((u8 *)chr + 0x690) = *(Vec4D *)((u8 *)chr + 0x6A0);
-    v2.v.x = v3.v.x = (v3.v.x + v2.v.x) * 0.5f;
-    v2.v.z = v3.v.z = (v3.v.z + v2.v.z) * 0.5f;
-    *(Vec4D *)((u8 *)chr + 0x6A0) = v2;
-    *(Vec4D *)((u8 *)chr + 0x6B0) = v3;
-    dy1 = *(float *)((u8 *)chr + 0x6B4) - *(float *)((u8 *)chr + 0x6A4);
+    chr->previous6A0 = chr->v6A0;
+    v2.value.x = v3.value.x = (v3.value.x + v2.value.x) * 0.5f;
+    v2.value.z = v3.value.z = (v3.value.z + v2.value.z) * 0.5f;
+    chr->v6A0 = v2;
+    chr->v6B0 = v3;
+    dy1 = chr->v6B0.value.y - chr->v6A0.value.y;
     if (dy1 < 0.0f) {
         dy1 = -dy1;
     }
-    *(float *)((u8 *)chr + 0x51C) = dy1;
-    dy2 = chr->f14 - *(float *)((u8 *)chr + 0x6A4);
+    chr->optHeight = dy1;
+    dy2 = chr->position.value.y - chr->v6A0.value.y;
     if (dy2 < 0.0f) {
         dy2 = -dy2;
     }
-    v2.v.y -= dy1 * *(float *)(saved_reg_gp - 0x7EA0);
-    *(float *)((u8 *)chr + 0x520) = dy2;
-    *(Vec4D *)((u8 *)chr + 0x6D0) = v2;
+    v2.value.y -= dy1 * *(float *)(saved_reg_gp - 0x7EA0);
+    chr->f520 = dy2;
+    chr->v6D0 = v2;
 }
 
 void func_00108DA0(Chr *chr, s32 i, s32 v)
@@ -982,9 +964,9 @@ void func_001091C8(void)
 
     for (p = D_00300664; p != D_00300664 + D_00300668; p++) {
         if (p->active) {
-            p->flags &= ~(1L << 24);
-            p->flags &= ~(1L << 25);
-            p->flags &= ~(1L << 26);
+            p->flags.raw &= ~(1L << 24);
+            p->flags.raw &= ~(1L << 25);
+            p->flags.raw &= ~(1L << 26);
         }
     }
 }
@@ -1015,8 +997,8 @@ void Ch_MoveChrBlk(s32 a, s32 b)
                 if (chr->w708 != 0) {
                     func_001603E0(((Rec12C *)chr->param)->w14, chr->w70C);
                 }
-                if (*(s32 *)&chr->pad75E[6] != 0) {
-                    *(s32 *)&chr->pad75E[6] += diff;
+                if (chr->boneRemap != 0) {
+                    chr->boneRemap = (ChrBoneRemap *)((u8 *)chr->boneRemap + diff);
                 }
             }
         }
@@ -1070,16 +1052,16 @@ void MoveChrBlk_(void)
 
 void func_00109590(Chr *chr, float *out)
 {
-    out[0] = chr->f20 - chr->f10;
-    out[1] = chr->f24 - chr->f14;
-    out[2] = chr->f28 - chr->f18;
+    out[0] = chr->previousPosition.value.x - chr->position.value.x;
+    out[1] = chr->previousPosition.value.y - chr->position.value.y;
+    out[2] = chr->previousPosition.value.z - chr->position.value.z;
 }
 
 void func_001095C8(Chr *chr, float *out)
 {
-    out[0] = chr->f30 - chr->f10;
-    out[1] = chr->f34 - chr->f14;
-    out[2] = chr->f38 - chr->f18;
+    out[0] = chr->lastDrawPosition.value.x - chr->position.value.x;
+    out[1] = chr->lastDrawPosition.value.y - chr->position.value.y;
+    out[2] = chr->lastDrawPosition.value.z - chr->position.value.z;
 }
 
 extern float D_00307F3C;
@@ -1090,54 +1072,17 @@ float func_002E89C0(float);
 void func_00122450(void);
 void func_00112F78(Chr *chr, s32 a);
 
-typedef struct {
-    u16 h00;
-    s8 active;
-    u8 pad03[0xD];
-    Vec4D v10;
-    Vec4D v20;
-    u8 pad30[0x20];
-    float f50;
-    float f54;
-    float f58;
-    u8 pad5C[0x104];
-    float f160;
-    u8 pad164[0x10];
-    float f174;
-    float f178;
-    float f17C;
-    u8 pad180[0xC];
-    s8 b18C;
-    s8 b18D;
-    s8 b18E;
-    u8 pad18F[3];
-    s8 b192;
-    u8 pad193[0xD];
-    s64 flags;
-    u8 pad1A8[0x180];
-    FloatTween tw328[7];
-    u8 pad37C[0x174];
-    float f4F0;
-    u8 pad4F4[0x14];
-    float f508;
-    u8 pad50C[4];
-    float f510;
-    u8 pad514[0xC];
-    float f520;
-    u8 pad524[0x31C];
-} ChrMainView;
-
 void Ch_CalcMain(void)
 {
-    register u8 *gp __asm__("$28");
-    ChrMainView *p;
+    register u8 *gp __asm__("$28"); /* DEBT(REG): read movement constants relative to the EE global pointer */
+    Chr *p;
     float tmp;
     u32 t0;
 
     if (Sg_GetPause() != 0) {
         return;
     }
-    for (p = (ChrMainView *)D_00300664; p != (ChrMainView *)(D_00300664 + D_00300668); p++) {
+    for (p = D_00300664; p != (D_00300664 + D_00300668); p++) {
         if (!p->active) {
             continue;
         }
@@ -1148,10 +1093,10 @@ void Ch_CalcMain(void)
         if (!FLAGS_BIT(p, 6)) {
             switch (p->b192) {
             case 0:
-                func_00107600((Chr *)p);
+                func_00107600(p);
                 break;
             case 2:
-                func_001078C0((Chr *)p);
+                func_001078C0(p);
                 break;
             }
         }
@@ -1168,20 +1113,20 @@ void Ch_CalcMain(void)
             } else {
                 spd = p->f160 * *(float *)(gp - 0x7E98);
             }
-            p->f50 = func_002E8648(tmp) * spd;
-            p->f58 = func_002E89C0(tmp) * spd;
-            p->flags |= (1ULL << 25);
+            p->displacement[0] = func_002E8648(tmp) * spd;
+            p->displacement[2] = func_002E89C0(tmp) * spd;
+            p->flags.raw |= (1ULL << 25);
         } else {
-            *(volatile float *)&p->f58 = 0.0f;
-            *(volatile float *)&p->f50 = 0.0f;
+            *(volatile float *)&p->displacement[2] = 0.0f;
+            *(volatile float *)&p->displacement[0] = 0.0f;
         }
-        p->v20 = p->v10;
+        p->previousPosition = p->position;
     }
     func_00122450();
     if (D_0057E9D4 < D_0057E9D0) {
         D_0057E9D4 = D_0057E9D0;
     }
-    for (p = (ChrMainView *)D_00300664; p != (ChrMainView *)(D_00300664 + D_00300668); p++) {
+    for (p = D_00300664; p != (D_00300664 + D_00300668); p++) {
         if (!p->active) {
             continue;
         }
@@ -1189,23 +1134,23 @@ void Ch_CalcMain(void)
             continue;
         }
         {
-            s32 sub = (D_0057E9D0 < p->v10.v.y - 8.5f);
-            register s64 flg __asm__("$4") = p->flags;
+            s32 sub = (D_0057E9D0 < p->position.value.y - 8.5f);
+            register s64 flg __asm__("$4") = p->flags.raw; /* DEBT(REG): update the movement flag in a0 before the next character */
             flg = (flg & ~(1LL << 29)) | ((s64)sub << 29);
-            p->flags = flg;
+            p->flags.raw = flg;
         }
         switch (p->b18E) {
         case 0:
             p->f510 = 0.0f;
             if (!FLAGS_BIT(p, 7)) {
-                if (p->f178 < p->v10.v.y) {
-                    p->v10.v.y = p->f178;
+                if (p->f178 < p->position.value.y) {
+                    p->position.value.y = p->f178;
                 }
             }
             break;
         case 1:
             p->f510 = 0.0f;
-            p->v10.v.y = p->f178;
+            p->position.value.y = p->f178;
             break;
         case 2: {
             float damp;
@@ -1213,16 +1158,16 @@ void Ch_CalcMain(void)
             float g = *(volatile float *)(gp - 0x7E94);
 
             tmp = 0.0f;
-            if (D_0057E9D0 < p->v10.v.y - 8.5f) {
+            if (D_0057E9D0 < p->position.value.y - 8.5f) {
                 tmp = 1.0f;
-            } else if (D_0057E9D0 < p->v10.v.y) {
-                tmp = (p->v10.v.y - D_0057E9D0) / 8.5f;
+            } else if (D_0057E9D0 < p->position.value.y) {
+                tmp = (p->position.value.y - D_0057E9D0) / 8.5f;
             }
             if (tmp != 0.0f) {
                 damp = 0.5f;
                 p->f510 -= g * 0.5f;
-                if (p->v10.v.y < D_0057E9D4) {
-                    p->v10.v.y += (D_0057E9D4 - p->v10.v.y) / 10.0f;
+                if (p->position.value.y < D_0057E9D4) {
+                    p->position.value.y += (D_0057E9D4 - p->position.value.y) / 10.0f;
                     if (p->f510 < 0.0f) {
                         p->f510 = 0.0f;
                     }
@@ -1236,29 +1181,29 @@ void Ch_CalcMain(void)
             }
             target = (p->f520 < p->f4F0) ? p->f4F0 : p->f520;
             p->f508 += (target - p->f508) / 30.0f;
-            if (p->f178 < p->v10.v.y + p->f510 + p->f508) {
+            if (p->f178 < p->position.value.y + p->f510 + p->f508) {
                 p->f510 = 0.0f;
-                p->v10.v.y = p->f178 - p->f508;
+                p->position.value.y = p->f178 - p->f508;
             }
-            p->v10.v.y += p->f510 * damp;
+            p->position.value.y += p->f510 * damp;
             break;
         }
         }
     }
     t0 = *(volatile u32 *)0x10000000;
-    for (p = (ChrMainView *)D_00300664; p != (ChrMainView *)(D_00300664 + D_00300668); p++) {
+    for (p = D_00300664; p != (D_00300664 + D_00300668); p++) {
         if (!p->active) {
             continue;
         }
         if (p->b18C != 0 && p->b18D == 0) {
             continue;
         }
-        p->flags |= (1ULL << 24);
-        func_00112F78((Chr *)p, FLAGS_BIT(p, 24));
+        p->flags.raw |= (1ULL << 24);
+        func_00112F78(p, FLAGS_BIT(p, 24));
         {
             s32 i;
-            for (i = 0; i < 7; i++) {
-                JobSchedule_Ch_CalcMiddle_Batch(&p->tw328[i]);
+            for (i = 0; i < CHR_TWEEN_COUNT; i++) {
+                JobSchedule_Ch_CalcMiddle_Batch(&p->tweens[i]);
             }
         }
     }
@@ -1307,7 +1252,7 @@ s8 func_00109BE8(void)
 
 /* DEBT(CAST) */ /* DEBT(FAKE) */
 void func_00109BF8(void *arg0) {
-    register u8 *saved_reg_gp __asm__("$28");
+    register u8 *saved_reg_gp __asm__("$28"); /* DEBT(REG): address the animation constants relative to the EE global pointer */
     (*(float *)((u8 *)(arg0) + (0x4E4))) = (float) (*(float *)((u8 *)(saved_reg_gp) + (-0x7E90)));
 }
 

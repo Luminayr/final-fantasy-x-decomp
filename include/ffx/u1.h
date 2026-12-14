@@ -149,18 +149,12 @@ void func_001A99D0(int id, int k, float a, float b, float c);
 
 /* ---- c_1558A0 ---- */
 void func_001A6E10(int h, int which, int v);
-struct R2AreaObj;
-void func_001A83F0(int id, int which, int flags, struct R2AreaObj *obj, float r);
-void func_001A8850(int id, int which, int flags, struct R2AreaObj *obj, float y, float x, float z);
+void func_001A83F0(int id, int which, int flags, ScriptSpline *obj, float r);
+void func_001A8850(int id, int which, int flags, ScriptSpline *obj, float y, float x, float z);
 void MsCameraSetBtl(int h, int which, int id, int a, int b, int c, float x, float y, float z, float w);
 
 /* ---- c_156900 ---- */
-typedef struct Rec58F9F0 { /* DEBT(NAME): named after D_0058F9F0, 0x210-byte entries; count copied from D_0058F9E0 */
-    s32 n;
-    u8 pad_04[0x20C];
-} Rec58F9F0;
-
-extern Rec58F9F0 D_0058F9F0[2];
+extern SplineBuffer D_0058F9F0[2];
 extern int D_0030D408;
 extern int D_0058FE58;
 extern int D_0058FE5C;
@@ -170,7 +164,7 @@ extern u8 D_0030D3E8;
 int func_001AAAB0(int h, int which);
 int func_001AC0B8(int h, int which);
 void func_001608D0(void);
-void MsCameraSetSpline(int h, int which, int var, float x, float y, int n);
+void MsCameraSetSpline(int h, int which, ScriptSpline *var, float x, float y, int n);
 void func_00171648(int on);
 int func_002E08F0(int id, void *buf, int size);
 extern u8 D_0058FE70[0x2000];

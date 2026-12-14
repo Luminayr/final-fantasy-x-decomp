@@ -8,61 +8,55 @@
 
 #include "vu0.h"
 
-typedef struct {
-    float x, y, z, w;
-} WindVec;
-
-void func_001A4FC8(void *arg0, void *arg1)
+void func_001A4FC8(RcfxForce *force, R2Obj1A44 *particles)
 {
-    u8 *a = (u8 *)arg0;
-    u8 *b = (u8 *)arg1;
+    RcfxNail *nail = (RcfxNail *)force;
     s32 i;
-    u32 b18 = *(u32 *)(b + 0x18);
+    u32 b18 = (u32)particles->positions;
 
-    for (i = 0; i < *(s32 *)(a + 0x1C); i++) {
-        u32 src = ((*(s32 **)(a + 0x20))[i] << 4) + b18;
-        u32 dst = (i * 16) + *(u32 *)(a + 0x24);
+    for (i = 0; i < nail->count; i++) {
+        u32 src = (nail->indices[i] << 4) + b18;
+        u32 dst = (i * 16) + (u32)nail->local;
         VU0_LQC2(31, 0, src);
         VU0_SQC2(31, 0, dst);
-        if (*(s32 *)(a + 0x34) != 0) {
-            func_0018F038(&(*(WindVec **)(a + 0x28))[i], &(*(WindVec **)(a + 0x24))[i], *(void **)(a + 0x34));
+        if (nail->anchor != 0) {
+            func_0018F038(&nail->target[i], &nail->local[i], nail->anchor);
         } else {
-            u32 d2 = (i * 16) + *(u32 *)(a + 0x28);
-            u32 s2 = (i * 16) + *(u32 *)(a + 0x24);
+            u32 d2 = (i * 16) + (u32)nail->target;
+            u32 s2 = (i * 16) + (u32)nail->local;
             VU0_LQC2(31, 0, s2);
             VU0_SQC2(31, 0, d2);
         }
         {
-            u32 d3 = (i * 16) + *(u32 *)(a + 0x2C);
-            u32 s3 = (i * 16) + *(u32 *)(a + 0x28);
+            u32 d3 = (i * 16) + (u32)nail->current;
+            u32 s3 = (i * 16) + (u32)nail->target;
             VU0_LQC2(31, 0, s3);
             VU0_SQC2(31, 0, d3);
+            /* DEBT(ORDER): keep both vector addresses live through the last copy. */
             __asm__ volatile("" : : "r"(d3), "r"(s3));
         }
     }
-    *(float *)(a + 0x30) = *(float *)b;
+    nail->lastTime = particles->time;
 }
 
-void func_001A50B8(void *arg0, void *arg1)
+void func_001A50B8(RcfxForce *force, R2Obj1A44 *particles)
 {
-    u8 *a = (u8 *)arg0;
-    u8 *b = (u8 *)arg1;
-    WindVec tmp0;
-    WindVec tmp1;
-    u32 p28 = *(u32 *)(a + 0x28);
-    u32 p2C = *(u32 *)(a + 0x2C);
-    u32 p24 = *(u32 *)(a + 0x24);
-    void *p34 = *(void **)(a + 0x34);
-    s32 cnt = *(s32 *)(a + 0x1C);
-    u32 b24 = *(u32 *)(b + 0x24);
-    u32 b18 = *(u32 *)(b + 0x18);
+    RcfxNail *nail = (RcfxNail *)force;
+    Vec4 tmp0;
+    Vec4 tmp1;
+    u32 p28 = (u32)nail->target;
+    u32 p2C = (u32)nail->current;
+    u32 p24 = (u32)nail->local;
+    void *p34 = nail->anchor;
+    s32 cnt = nail->count;
+    u32 b24 = (u32)particles->force;
+    u32 b18 = (u32)particles->positions;
     s32 i;
-    float t;
     u32 ti;
 
     if (p34 != 0) {
         for (i = 0; i < cnt; i++) {
-            func_0018F038((void *)(p28 + (i << 4)), (void *)(p24 + (i << 4)), *(void **)(a + 0x34));
+            func_0018F038((void *)(p28 + (i << 4)), (void *)(p24 + (i << 4)), nail->anchor);
         }
     } else if (cnt > 0) {
         u32 src = p24;
@@ -74,30 +68,31 @@ void func_001A50B8(void *arg0, void *arg1)
             src += 16;
             dst += 16;
             i--;
+            /* DEBT(FAKE): reproduce the handwritten VU0 copy loop padding. */
             VU0_OP("nop");
         } while (i != 0);
     }
 
     {
-        float prev = *(float *)(a + 0x30);
-        register float denom __asm__("$f0");
+        float prev = nail->lastTime;
+        register float denom __asm__("$f0"); /* DEBT(REG): place the remaining interval in f0 for interpolation */
         float b0;
         i = 0;
-        denom = *(float *)(b + 8) - prev;
-        b0 = *(float *)b;
+        denom = particles->endTime - prev;
+        b0 = particles->time;
         prev = b0 - prev;
         prev = prev / denom;
         MIPS_MFC1(ti, prev);
-        *(float *)(a + 0x30) = b0;
+        nail->lastTime = b0;
     }
 
     if (cnt > 0) {
         do {
-            s32 idx = (*(s32 **)(a + 0x20))[i];
+            s32 idx = nail->indices[i];
             u32 v1 = (i * 16) + p28;
             u32 v0 = (i * 16) + p2C;
             u32 dst18;
-            WindVec *dst24;
+            Vec4 *dst24;
             float z;
 
             VU0_LQC2(31, 0, v1);
@@ -119,7 +114,7 @@ void func_001A50B8(void *arg0, void *arg1)
             VU0_LQC2(31, 0, v0);
             VU0_SQC2(31, 0, dst18);
 
-            dst24 = (WindVec *)((idx << 4) + b24);
+            dst24 = (Vec4 *)((idx << 4) + b24);
             z = 0.0f;
             dst24->w = z;
             dst24->z = z;
@@ -130,52 +125,49 @@ void func_001A50B8(void *arg0, void *arg1)
     }
 }
 
-void *rcfxWindNew(void) {
-    void *p = _rcAlloc(0x60, D_0056DE50, 0x15);
+RcfxWind *rcfxWindNew(void) {
+    RcfxWind *p = _rcAlloc(sizeof(*p), D_0056DE50, 0x15);
 
     func_001A52B0(p);
     return p;
 }
 
-void func_001A52A8(void *p) {
+void func_001A52A8(RcfxForce *p) {
     func_0018FC10(p);
 }
 
-void func_001A52B0(void *p) {
-    R2Obj1A52 *o = p;
-
-    o->w0 = 0x30006;
-    o->p4 = (u8 *)rcfxWindNew + 0x40; /* DEBT(CAST) */
-    o->w8 = 0;
-    o->wC = 0;
-    o->w10 = 0;
-    o->p14 = (u8 *)rcfxWindCalc + 0x20; /* DEBT(CAST) */
-    o->w18 = 0;
-    o->f20 = 1.0f;
-    o->f24 = 0.0f;
-    o->w28 = 0;
-    o->w2C = 0;
-    o->w30 = 0;
-    o->w34 = 0;
-    o->f38 = 0.1f;
-    o->w3C = 0;
-    o->f40 = 1.0f;
-    o->f48 = o->f24;
-    o->f44 = o->f24;
-    o->f50 = o->f24;
-    o->f4C = o->f24;
+void func_001A52B0(RcfxWind *o) {
+    o->base.id = 0x30006;
+    o->base.destroy = func_001A52A8;
+    o->base.w8 = 0;
+    o->base.wC = 0;
+    o->base.reset = 0;
+    o->base.apply = func_001A5358;
+    o->base.priority = 0;
+    o->direction.x = 1.0f;
+    o->direction.y = 0.0f;
+    o->direction.z = 0.0f;
+    o->direction.w = 0.0f;
+    o->variation.x = 0.0f;
+    o->variation.y = 0.0f;
+    o->variation.z = 0.1f;
+    o->variation.w = 0.0f;
+    o->interval = 1.0f;
+    o->endTime = o->direction.y;
+    o->startTime = o->direction.y;
+    o->endValue = o->direction.y;
+    o->startValue = o->direction.y;
 }
 
-void rcfxWindCalc(void *p, const Vec4 *direction, const Vec4 *variation, float strength)
+void rcfxWindCalc(RcfxWind *wind, const Vec4 *direction, const Vec4 *variation, float windInterval)
 {
-    R2Obj1A52 *wind = p;
-    float *dst = &wind->f20;
-    u32 *spread;
+    Vec4 *dst = &wind->direction;
+    Vec4 *spread;
 
     VU0_LQC2(31, 0, direction);
     VU0_SQC2(31, 0, dst);
-    spread = (u32 *)&wind->w30;
+    spread = &wind->variation;
     VU0_LQC2(31, 0, variation);
     VU0_SQC2(31, 0, spread);
-    wind->f40 = strength;
+    wind->interval = windInterval;
 }
