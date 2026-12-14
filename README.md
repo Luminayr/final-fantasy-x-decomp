@@ -38,6 +38,11 @@ The [script executor](src/game/op/opus_294CD8.c) and [draw loop](src/game/op/opp
 share a [ring buffer layout](overlays/trail_ring.h) that describes how to read points when a trail wraps
 around the end of the buffer.
 
+The [MDC draw request](overlays/mdc_draw.h) describes the 112-byte block that overlay renderers fill
+with color, matrix and lighting data. In [overlay 09558](overlays/group11/09558/model_node.h), character
+and mesh effects share a linked list of draw nodes. The renderer walks backwards from the last node
+and calls each node’s draw callback.
+
 Run `python3 -P tools/status.py` for current numbers and `python3 -P tools/codemap.py` to regenerate the map.
 See the [IOP and VU1 inventory](docs/IOP_VU_INVENTORY.md) for the other processors.
 

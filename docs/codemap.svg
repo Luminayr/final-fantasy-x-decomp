@@ -13,7 +13,7 @@
     </style>
 <rect width="1400" height="1860" fill="#0d1117"/>
 <text x="32" y="42" class="title">Final Fantasy X (PAL SCES_504.90) — Decompilation Code Map</text>
-<text x="32" y="64" class="small muted">Main ELF .text (2 MiB), 584 battle-effect overlays, IOP and VU1. Matched C can include inline assembly.</text>
+<text x="32" y="64" class="small muted">Coverage excludes proven handwritten assembly. Byte shares include it in the total. Matched C can contain inline assembly.</text>
 <rect x="760" y="30" width="12" height="12" rx="2" fill="#22c55e"/>
 <text x="778" y="40" class="small">Matched C</text>
 <rect x="846.5" y="30" width="12" height="12" rx="2" fill="#ef4444"/>
@@ -37,9 +37,9 @@
 <rect x="708" y="84" width="322" height="104" rx="8" fill="#161b22" stroke="#30363d"/>
 <rect x="708" y="84" width="322" height="4" rx="2" fill="#38bdf8"/>
 <text x="724" y="110" class="kpi-lbl">Combined Known EE</text>
-<text x="724" y="142" class="kpi-val" style="fill:#38bdf8">~100.00%</text>
+<text x="724" y="142" class="kpi-val" style="fill:#38bdf8">100.00%</text>
 <text x="724" y="162" class="kpi-sub">91.92% of all function bytes in C</text>
-<text x="724" y="178" class="tiny muted">17.85 / 17.85 MB  |  open 0.00 MB</text>
+<text x="724" y="178" class="tiny muted">17,845,208 / 19,413,608 bytes in C</text>
 <rect x="1046" y="84" width="322" height="104" rx="8" fill="#161b22" stroke="#30363d"/>
 <rect x="1046" y="84" width="322" height="4" rx="2" fill="#22c55e"/>
 <text x="1062" y="110" class="kpi-lbl">IOP &amp; VU1</text>
