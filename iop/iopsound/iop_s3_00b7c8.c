@@ -30,7 +30,7 @@ extern SepSlot *D_01938C;
 extern s32 func_009C14(BankSlot *);
 extern s32 func_009BB0(s32);
 
-s32 func_00B7C8(void) {
+s32 func_00B7C8(void *unused) {
     s32 i = 0;
 
     do {

@@ -662,7 +662,7 @@ void func_0022A728(int a, int b, int c, int mode)
         break;
     case 1:
     case 3:
-        func_0022F720(D_00693888[0], D_00693888[1]);
+        func_0022F720(D_00693888[0], D_00693888[1], c);
         break;
     case 2:
         break;
@@ -892,7 +892,7 @@ void TkMenuFlushSummonCommand(int chr)
     int i;
 
     tbl = (TkCmdRec *)MsMenuStatusNum(0, &dummy);
-    ((void (*)(void))func_002423F0)();
+    func_002423F0();
 
     n = TkMenuGetCommandMax((R5Rec4 *)tbl, 1, chr, 1);
     off = TkMenuGetCommandOffset((R5Rec4 *)tbl, 1, chr, 1);
@@ -1022,7 +1022,7 @@ int TkMenuGetDispCommand(int a0, int a1, int a2, int chr, int *out)
         }
     } else {
     other_cmd:
-        ((void (*)(void))func_002423F0)();
+        func_002423F0();
         for (i = 0; i < n; i++) {
             u16 id = (tbl + i)[off].h2;
             if (MsGetSaveCommand(chr, id)) {

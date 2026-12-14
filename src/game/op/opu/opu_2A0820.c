@@ -228,7 +228,7 @@ s16 *opu_unit_etc(ScriptThread *th, s16 *pc)
         pc += 1;
         break;
     case1_found:
-        ((void (*)(void *, int))func_00295EB8)(obj300, v);
+        func_00295EB8(obj300, v);
         func_00295E28(obj300, v, 1);
         *(u8 *)((u8 *)th + 0x210) = 1;
         *(s16 *)((u8 *)th + 0x216) = 0;

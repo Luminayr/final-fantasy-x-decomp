@@ -321,7 +321,7 @@ void func_002D63D8(int a) {
 extern char D_00576050[];
 extern int D_0078BA54;
 
-s32 func_002D63E0(void)
+s32 func_002D63E0(int unused)
 {
     s32 r = func_00253E98(D_00576479);
     s32 i;
@@ -359,7 +359,7 @@ s32 SndIsReadShoutVoiceStatus(void) {
     return D_0078BA0C;
 }
 
-s32 func_002D64E0(void) {
+s32 func_002D64E0(int unused) {
     s32 v = ((int (*)(void))func_002518C8)(); /* DEBT(TYPE): called without the wait argument */
 
     D_0078BA1C |= v;

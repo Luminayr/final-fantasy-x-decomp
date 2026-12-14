@@ -1126,7 +1126,7 @@ extern void op_oef2_sep_free_all(int);
 extern int op_oef2_sound_cue_check(int);
 extern void op_oef2_se_3d_on(void *, void *, int);
 extern void op_oef2_se_3d_move(void *, void *, int);
-extern void op_oef2_stream_cue(void *, int, int);
+extern int op_oef2_stream_cue(void *, int, int);
 extern void op_oef2_se_fade_out(void *, int);
 extern void _2A8D08_MsChrSEfoot(int, int) __asm__("MsChrSEfoot"); /* DEBT(TYPE): int arg 1 */
 extern int SndGetNowPlayMusic(void);

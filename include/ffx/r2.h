@@ -195,7 +195,7 @@ void func_0019B4F0(void *p);
 void *func_0019B888(void);
 void rcbgFPm565Proc010(void *p);
 void *rcfxNailNew(void);
-void func_001A4F20(void);
+void func_001A4F20(void *arg0, s32 n);
 
 typedef struct R2Obj1A4E { u32 id; void *p4; int w8, wC; void *p10; void *p14; int w18, w1C, w20, w24, w28, w2C, w30, w34; } R2Obj1A4E; /* DEBT(NAME): guess */
 

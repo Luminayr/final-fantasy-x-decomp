@@ -595,7 +595,7 @@ char *ch_create_name(s32 id);
 char *ch_create_section(s32 id);
 s32 Cache_Exist3(s32 a, s32 id);
 void Ch_DataRead(s32 id);
-void func_00113480(s32 a);
+s32 func_00113480(s32 a);
 s32 Cache_CheckYet(s32 a, s32 id);
 
 Rec12C *Ch_BlkGetHandle(s32 id)
@@ -1000,7 +1000,7 @@ typedef struct {
     u32 w[32];
 } ChrBlk80;
 
-extern void *AtelGetEventCharHandleFromID(s32 id);
+Chr *AtelGetEventCharHandleFromID(int id);
 
 #define COPY_FLAG_LO(dst, src, n) \
     ((dst)->flags = ((dst)->flags & ~(1LL << (n))) | ((s64)(((s32)((s64)(src)->flags >> (n))) & 1) << (n)))
@@ -1564,9 +1564,9 @@ void Ch_InitAll(void)
     Sg_InitCamera();
 }
 
-void func_00103788(void)
+void func_00103788(int mode)
 {
-    CALL0_func_0010C780();
+    func_0010C780(mode);
     func_0010DF20();
     func_0010CA88();
     func_0010E2D0();

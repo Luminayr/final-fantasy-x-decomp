@@ -744,7 +744,7 @@ void func_001A6E90(int h, int which, float x, float y, float z) {
 
 void func_001A70F0(Unk317120Rec *rec, R2Area *area, R2Area *other);
 
-void func_001A6FA0(int h, int which, float x, float y, float z)
+void func_001A6FA0(int h, int which, float x, float y, float z, float unused)
 {
     Unk317120Rec *rec;
     R2Area *area;
@@ -782,7 +782,7 @@ void func_001A70F0(Unk317120Rec *rec, R2Area *area, R2Area *other)
     for (i = 0; i < 2; i++) {
         if (ids[i] != 0xFFFF) {
             n++;
-            sum += S2_func_0013B7B8(ids[i]);
+            sum += func_0013B7B8(ids[i]);
         }
     }
     if (n > 0) {
@@ -2162,7 +2162,7 @@ void func_001AA878(u32 i, int v) {
     }
 }
 
-void MsSetScreenData(u32 idx, int a1, int a2, int a3, int a4, int a5) {
+void MsSetScreenData(u32 idx, int a1, int a2, int a3, int a4, int a5, int unused) {
     if (idx < 3) {
         Rec142F0 *p = &ms_screen[idx];
 

@@ -101,7 +101,7 @@ float func_001263A8(Actor *a, s32 unused, ScriptCtx *ctx)
 float func_001263D0(Actor *a, void *op, ScriptCtx *ctx) {
     float x = AtelPopStackFloat(a, ctx);
 
-    return ((float (*)(float, float))func_002E94A0)(AtelPopStackFloat(a, ctx), x); /* DEBT(CAST): atan2-like (y, x) */
+    return func_002E94A0(AtelPopStackFloat(a, ctx), x);
 }
 
 float func_00126428(Actor *a, void *op, ScriptCtx *ctx)

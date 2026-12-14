@@ -113,7 +113,7 @@ void func_0015C810(void)
 
     s->p5059C = p + n;
     if (n != 0x10) {
-        ((void (*)(u8 *, int, int, S58FE54 *))func_00254730)(data, s->w5051C, 0x1C0, s);
+        func_00254730((float *)data, s->w5051C, 0x1C0, (struct Decode503E0 *)s);
         ((S58FE54 *)D_0030DDF0)->b5076D = 1;
     }
 }
@@ -258,14 +258,14 @@ void func_00159640(int);
 void func_0015F508(int, int);
 void func_002D5F58(int);
 int func_002D64E0(int);
-void null_ac3_data_ten(int);
+void null_ac3_data_ten(int frames, S58FE54 *s0);
 void func_0015F3B8(void);
 void rcuiSceneInit(void);
 int func_0015FBA8(int);
 void func_0015D730(void);
 void func_0015E910(void);
 void func_0015DDB8(void);
-void func_0015A858(void);
+void func_0015A858(S58FE54 *s);
 void func_001586F8(void);
 void func_00158660(void);
 void mpegstrendsub(S58FE54 *s, int a);
@@ -310,8 +310,7 @@ void func_0015CB00(void)
             func_0015C808();
         }
         if (({ s32 _x = _movm_D_0030DDF0->w50714; __asm__("" : : : "$4"); _x; }) != 0) {
-            __asm__("" : : "r"(_movm_D_0030DDF0));
-            null_ac3_data_ten(0x5A);
+            null_ac3_data_ten(0x5A, (S58FE54 *)_movm_D_0030DDF0);
         }
         _movm_D_0030DDF0->w505C0 |= 0x200;
         while ((_movm_D_0030DDF0->w505C0 & 0x100) != 0 || ({ __asm__("" : : : "$4"); _movm_D_0030DDF0->w50534 != 0; })) {
@@ -479,7 +478,7 @@ void func_0015CB00(void)
                     func_0015C808();
                 }
             } else {
-                func_0015A858();
+                func_0015A858((S58FE54 *)_movm_D_0030DDF0);
                 func_0015C808();
             }
             if (*_movm_D_0030DDF0->p503D4 != 0x12345678) {
@@ -643,7 +642,7 @@ void func_0015D730(void)
     }
     if (_mov2_D_0030DDF0->b5075F != _mov2_D_0030DDF0->b50760) {
         _mov2_D_0030DDF0->b50760 = _mov2_D_0030DDF0->b5075F;
-        ((void (*)(int, int))func_0011A5A0)(_mov2_D_0030DDF0->b5075F, 0); /* DEBT(TYPE): header prototype has 1 arg */
+        ((void (*)(int, int))func_0011A5A0)(_mov2_D_0030DDF0->b5075F, 0); /* DEBT(TYPE): movie calls clear a1 */
         func_00159640(_mov2_D_0030DDF0->b5075F);
         func_0020D468();
         {

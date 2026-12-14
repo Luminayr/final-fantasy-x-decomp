@@ -60,7 +60,7 @@ void _pppInitData(void *, void *);
 void pppInitEnv(void *, void *, void *, s32);
 void _pppStartPart(void *, s32, void *, s32);
 void func_01B00468(void);
-void func_002EF240(char *, char *, s32);
+int func_002EF240(char *fmt, ...);
 
 s32 ovl_09228_01b008d0(s32 arg0) {
     Mat4 m00;

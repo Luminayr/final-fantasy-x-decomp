@@ -232,7 +232,7 @@ int func_00220D50(int id)
 int func_00220D88(int id)
 {
     s32 pos;
-    int sel = func_0013A398(id) != 0;
+    int sel = func_0013A398() != 0;
     OfsTbl *t = MsImportantPtr(id, &pos);
 
     pos += t->b[sel].x;
@@ -242,7 +242,7 @@ int func_00220D88(int id)
 int func_00220DE8(int id)
 {
     s32 pos;
-    int sel = func_0013A398(id) != 0;
+    int sel = func_0013A398() != 0;
     OfsTbl *t = MsImportantPtr(id, &pos);
 
     pos += t->a[sel].x;
@@ -252,7 +252,7 @@ int func_00220DE8(int id)
 int func_00220E40(int id)
 {
     s32 pos;
-    int sel = func_0013A398(id) != 0;
+    int sel = func_0013A398() != 0;
     OfsTbl *t = MsGetRomPlyCommand(id, &pos);
 
     pos += t->a[sel].x;
@@ -262,7 +262,7 @@ int func_00220E40(int id)
 int func_00220E98(int id)
 {
     s32 pos;
-    int sel = func_0013A398(id) != 0;
+    int sel = func_0013A398() != 0;
     OfsTbl *t = MsGetRomPlyCommand(id, &pos);
 
     pos += t->b[sel].x;

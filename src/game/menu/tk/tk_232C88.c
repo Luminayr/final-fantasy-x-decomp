@@ -719,7 +719,7 @@ void func_00234100(int unused, int a1, int a2)
     }
 }
 
-void func_002341E8(void)
+void func_002341E8(int unused)
 {
     FlagRec box;
     u16 *info;
@@ -833,7 +833,7 @@ void func_00234628(int a)
     ((void (*)(void))func_00225920)(); /* DEBT(CAST): the original call site sees a void declaration */
     box = D_00693F30;
     func_00226FE0(&box);
-    ((void (*)(int))func_002341E8)(a);
+    func_002341E8(a);
     func_00234428(a);
     func_00234100(a, 0, 0);
     func_00225B00();

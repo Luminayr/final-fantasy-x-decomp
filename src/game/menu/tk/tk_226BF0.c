@@ -301,7 +301,7 @@ void TkMn2DumpPlate(DrawArgs *a)
 
 int TkMn2GetCommandName(int id) {
     s32 pos;
-    int sel = func_0013A398(id) != 0;
+    int sel = func_0013A398() != 0;
     OfsTbl *t = MsGetRomPlyCommand(id, &pos);
 
     pos += t->a[sel].x;
@@ -310,7 +310,7 @@ int TkMn2GetCommandName(int id) {
 
 int TkMn2GetCommandHelp(int id) {
     s32 pos;
-    int sel = func_0013A398(id) != 0;
+    int sel = func_0013A398() != 0;
     OfsTbl *t = MsGetRomPlyCommand(id, &pos);
 
     pos += t->b[sel].x;
@@ -319,7 +319,7 @@ int TkMn2GetCommandHelp(int id) {
 
 int TkMn2GetItemHelp(int id) {
     s32 pos;
-    int sel = func_0013A398(id);
+    int sel = func_0013A398();
     OfsTbl *t = MsGetRomItem(id, &pos);
 
     if (sel != 0) {
@@ -331,7 +331,7 @@ int TkMn2GetItemHelp(int id) {
 
 int TkMn2GetAbilityHelp(int id) {
     s32 pos;
-    int sel = func_0013A398(id) != 0;
+    int sel = func_0013A398() != 0;
     OfsTbl *t = MsGetRomAbility(id, &pos);
 
     pos += t->b[sel].x;
@@ -340,7 +340,7 @@ int TkMn2GetAbilityHelp(int id) {
 
 int func_00227768(int id) {
     s32 pos;
-    int sel = func_0013A398(id) != 0;
+    int sel = func_0013A398() != 0;
     OfsTbl *t = MsGetRomAbility(id, &pos);
 
     pos += t->a[sel].x;
@@ -351,7 +351,7 @@ int func_002277C0(int a0) { return MsMenuGetText(5, a0, MsGetSaveConfigHiragana(
 
 extern s16 D_00325878[2];
 
-void func_002277F8(int x, int y, int id, int cost)
+void func_002277F8(int x, int y, int id, int cost, int unused)
 {
     FlagRec plate = D_00325A40;
     int px;

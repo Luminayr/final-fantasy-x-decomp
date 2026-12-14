@@ -555,7 +555,6 @@ extern s32 D_0057EAE0;
 extern s32 D_0057EAE4;
 Pkt16 *func_0010F0A8(Pkt16 *pkt);
 Pkt16 *func_00116E50(Pkt16 *pkt, V0TexUpload *t);
-Pkt16 *chr_texanim_draw(s32 a, Pkt16 *pkt, s32 b);
 Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt);
 
 Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
@@ -1072,7 +1071,7 @@ s32 func_0010C768(Chr **a, Chr **b)
     return (*a)->w6E0 - (*b)->w6E0;
 }
 
-void func_0010C780(s8 v)
+void func_0010C780(int v)
 {
     D_0057EAF8 = v;
 }

@@ -35,7 +35,7 @@ void func_002AF1D0(AnimCtx *o, int b)
 
 extern HwRegs2008250 D_2008250;
 extern char D_00575AA8[];
-void func_002B41B0(char *);
+void func_002B41B0(const char *fmt, ...);
 AnimTgt *opus_no_get(int, AnimTgt *, s16);
 void op_spline_draw_path3(int, int, s16, AnimCtx *, int);
 

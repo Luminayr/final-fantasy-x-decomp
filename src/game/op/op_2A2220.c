@@ -452,7 +452,6 @@ extern s8 D_00373680[];
 extern char D_005755E8[];
 extern char D_00575618[];
 
-void _tc_func_002D02E8(int src, int a, int b) __asm__("func_002D02E8");
 int func_002963E0(int idx);
 int func_00296430(int idx);
 int func_002CF880(void *tex, int a);
@@ -483,7 +482,7 @@ s16 *opu_tc_load(AnimCtx *o, s16 *p)
             u32 a1_ = (u16)arg;
             u32 a2_ = a1_;
             __asm__("" : "+r"(a2_) : "r"(p));
-            _tc_func_002D02E8(src, a1_, a2_);
+            func_002D02E8(src, a1_, a2_, mask);
         }
         p += 2;
         __asm__("" : "+r"(p));
@@ -645,7 +644,7 @@ s16 *opu_tc_load(AnimCtx *o, s16 *p)
         }
         break;
     case 0x4000:
-        _tc_func_002D02E8(src, (u16)arg, (u16)p[2]);
+        func_002D02E8(src, (u16)arg, (u16)p[2], mask);
         p += 3;
         break;
     case 0x5000:
@@ -1340,8 +1339,8 @@ u8 *_impl_op_hsv_to_rgba(u8 *dst, void *src_p, long n, int hue_deg, int arg4, in
     return (u8 *)src;
 }
 
-void func_002A4318(s32 a, s16 b) {
-    func_002D07A0(a, b);
+void func_002A4318(s32 a, s16 b, void *out) {
+    func_002D07A0(a, b, out);
 }
 
 void opus_all_clut_dispose(void) {

@@ -247,7 +247,4 @@ typedef struct W10MultiplierTable { u8 pad0[0x390]; Vec4 *values; } W10Multiplie
 /* DEBT(TYPE): preserve the integer-result declaration view used by this legacy caller. */
 #define CALL_func_002D3FF0_INT ((int (*)(s32))func_002D3FF0)
 
-/* DEBT(TYPE): this caller supplies two scalar floats to the legacy no-argument declaration. */
-#define CALL_func_002D4410_FLOAT ((int (*)(float, float))func_002D4410)
-
 #endif

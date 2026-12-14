@@ -93,7 +93,7 @@ void func_001631F0(s32 a, s32 b, s32 c, void *d);
 extern s32 D_00597A24;
 extern char D_0056C020[];
 extern char D_0056C140[];
-void yiAssert(int a, char *b, char *c);
+void yiAssert(int cont, char *file, char *fmt, ...);
 
 /* ---- c_171718 (func_00171898) ---- */
 extern s32 D_0057CB98;

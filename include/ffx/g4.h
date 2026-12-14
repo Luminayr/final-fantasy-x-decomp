@@ -94,7 +94,7 @@ int TkGetControlerBindAnalogIndex(int a, int b, int c);
 
 /* ---- #93, #94, #95 c_2D6260 ---- */
 s32 *func_002D6818(s32 a, s32 b, s32 c);
-void func_002D64E0(void);
+s32 func_002D64E0(int unused);
 void SndSetFootSep(s32 a, s32 b, s32 c, s32 d);
 
 /* ---- #96 c_2D9398 ---- */

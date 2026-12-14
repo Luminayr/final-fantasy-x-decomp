@@ -77,7 +77,7 @@ int func_001E4F20(int *out)
     return D_003172F0.ent[0].handle;
 }
 
-int func_001E4F40(void)
+int func_001E4F40(int unused)
 {
     return D_003188B0;
 }

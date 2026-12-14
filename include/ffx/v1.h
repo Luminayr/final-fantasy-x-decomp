@@ -94,7 +94,7 @@ typedef struct LoadReq {
     u8 pad1C[0x24];
 } LoadReq;
 void *func_0017DBC8(int size);
-void yiTexReadCallback(void);
+void yiTexReadCallback(LoadReq *req);
 extern Blk64 D_005FFFD0[2]; /* DEBT(TYPE): two matrices built by yiGetLightInfo */
 void func_00184AA8(struct Sys597F00 *s, int a, int b, int c, int d, int e, int f, int g, int h);
 
@@ -115,7 +115,8 @@ int func_0015B9E8(int a, struct S58FE54 *s);
 int func_206C650(int a, struct S58FE54 *s); /* DEBT(NAME): target outside the main image */
 int func_0015BBA8(struct S58FE54 *s);
 int func_0015B918(int n, u8 *buf, int *out, struct S58FE54 *s);
-void func_00254730(u8 *a, int b, int c);
+struct Decode503E0;
+void func_00254730(float *data, int width, int height, struct Decode503E0 *work);
 void audioDma(s16 *buf, int n, struct S58FE54 *s);
 int func_002E1F00(void);
 int func_002E1700(int a);

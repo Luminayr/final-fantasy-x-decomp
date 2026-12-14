@@ -415,7 +415,6 @@ void msSetEndDir(BtlChr *c) {
     c->f15C = c->f1D4[(s8)c->f1D1] + 3.1415927f;
 }
 
-extern int _ms_MsCheckMegas(void) __asm__("MsCheckMegas");
 extern void MsSetPartyRelifeTime(void);
 extern void MsDeathYoujinbou(int);
 extern void MsInsertChrCommand(int, int, int);
@@ -507,7 +506,7 @@ void func_001C9920(void)
             int st2 = MsGetEndBattleStatus(0);
             register int f2118 __asm__("$4") = _gs_end.f2118;
             if (f2118 != 0 && _gs_end.f2141 == 0 && (st2 == 1 || st2 == 3)) {
-                register int m __asm__("$17") = _ms_MsCheckMegas();
+                register int m __asm__("$17") = MsCheckMegas(f2118);
                 BtlChr *c = MsGetChr(m);
                 MsSetPartyRelifeTime();
                 MsDeathYoujinbou(m);

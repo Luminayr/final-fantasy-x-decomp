@@ -1,6 +1,5 @@
 /* tu_327 0x2b1e08-0x2b33f8: low; ~op (config/tu_map.tsv) */
 /* DEBT(NAME): module and names guessed: wrappers (see w10.h). */
-#define func_002B1F90 _hdr_func_002B1F90
 #include "common.h"
 #include "vu0.h"
 #include "ffx/q7.h"
@@ -8,7 +7,6 @@
 #include "ffx/r6.h"
 #include "ffx/v6.h"
 #include "ffx/g4.h"
-#undef func_002B1F90
 
 void func_002B1E08(void)
 {
@@ -89,9 +87,7 @@ void func_002B1E30(void)
 void func_002B1F88(void) {
 }
 
-void func_002B1F90(a0, a1)
-    u8 *a0;
-    int a1;
+void func_002B1F90(u8 *a0, int a1)
 {
     u64 *src = (u64 *)(a0 + ((a1 & 1) ? 0x150 : 0x60));
     u64 *dst;
@@ -165,8 +161,8 @@ void func_002B1F90(a0, a1)
     D_006F2E60[5] = 0;
 }
 
-void func_002B21E0(s32 a) {
-    func_002B1F90(a);
+void func_002B21E0(void *base, int page) {
+    func_002B1F90(base, page);
 }
 
 extern u_long128 D_006F2CE0[];
@@ -668,25 +664,25 @@ static inline void link_ordered_packet(OpChain10 *pkt, int priority, OpChain10 *
     head->last = pkt;
 }
 
-void func_002B2A28(OpChain10 *pkt, int qwc, int prio)
+void func_002B2A28(OpChain10 *pkt, int qwc, int prio, int unused)
 {
     int priority = init_ordered_packet(pkt, qwc, prio);
     link_ordered_packet(pkt, priority, D_006F3A20, 0x10);
 }
 
-void func_002B2A80(OpChain10 *pkt, int qwc, int prio)
+void func_002B2A80(OpChain10 *pkt, int qwc, int prio, int unused)
 {
     int priority = init_ordered_packet(pkt, qwc, prio);
     link_ordered_packet(pkt, priority, D_00703B60, 0xF);
 }
 
-void func_002B2AD8(OpChain10 *pkt, int qwc, int prio)
+void func_002B2AD8(OpChain10 *pkt, int qwc, int prio, int unused)
 {
     int priority = init_ordered_packet(pkt, qwc, prio);
     link_ordered_packet(pkt, priority, D_006F3B20, 0x1000);
 }
 
-void func_002B2B30(OpChain10 *pkt, int qwc, int prio)
+void func_002B2B30(OpChain10 *pkt, int qwc, int prio, int unused)
 {
     int priority = init_ordered_packet(pkt, qwc, prio);
     link_ordered_packet(pkt, priority, D_006F3960, 0x103C);

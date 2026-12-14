@@ -24,7 +24,7 @@ extern s32 D_0058E3F0;
 extern s32 D_0058E3F4;
 extern char D_0056ADD8[];
 extern char D_0056AE90[];
-void func_00146180(void);
+int func_00146180(s32 *st);
 int func_00121038(float *v);
 int func_002F46B0(char *buf, char *fmt, char *ap);
 int func_002EF240(const char *fmt, ...);

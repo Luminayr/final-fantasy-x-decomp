@@ -61,7 +61,7 @@ int func_002497E0(int a0) { return MsMenuGetHelp(5, a0, MsGetSaveConfigHiragana(
 
 int TOMenuGetGetImportantHelp(int id) {
     s32 pos;
-    int sel = func_0013A398(id) != 0;
+    int sel = func_0013A398() != 0;
     OfsTbl *t = MsImportantPtr(id, &pos);
 
     pos += t->b[sel].x;
@@ -70,7 +70,7 @@ int TOMenuGetGetImportantHelp(int id) {
 
 int func_00249878(int id) {
     s32 pos;
-    int sel = func_0013A398(id) != 0;
+    int sel = func_0013A398() != 0;
     OfsTbl *t = MsImportantPtr(id, &pos);
 
     pos += t->a[sel].x;
@@ -79,7 +79,7 @@ int func_00249878(int id) {
 
 int func_002498D0(int id) {
     s32 pos;
-    int sel = func_0013A398(id) != 0;
+    int sel = func_0013A398() != 0;
     OfsTbl *t = MsGetRomPlyCommand(id, &pos);
 
     pos += t->a[sel].x;

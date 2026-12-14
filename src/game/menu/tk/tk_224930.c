@@ -1,7 +1,6 @@
 /* tu_250 0x224930-0x226bf0: low; ~Tk (config/tu_map.tsv) */
 #define func_00225E88 _hdr_func_00225E88
 #define func_00225920 _hdr_func_00225920
-#define func_002423F0 _hdr_func_002423F0
 #include "common.h"
 #include "ffx/r5.h"
 #include "ffx/q5.h"
@@ -11,11 +10,8 @@
 #include "ffx/g3.h"
 #include "ffx/u4.h"
 #include "ffx/menu_draw.h"
-#undef func_002423F0
 #undef func_00225920
 #undef func_00225E88
-
-void func_002423F0(void);
 
 s32 func_00224930(void)
 {

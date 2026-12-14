@@ -76,7 +76,7 @@ s32 func_002423B0(int idx) { return func_00124828()->vBC; }
 
 u8 TkMenuGetWeapon(int idx) { return MsGetSavePlayerPtr(idx)->f2D; }
 
-u8 *func_002423F0(int idx) { return func_00124828()->blk3D48; }
+u8 *func_002423F0(void) { return func_00124828()->blk3D48; }
 
 int func_00242410(u16 *a0, int a1) { return (a0[a1 / 16] >> (a1 % 16)) & 1; }
 
@@ -128,7 +128,7 @@ void func_00242668(void) { func_00258B48(); }
 OfsTbl *TkMsGetRomItem(int id, s32 *out)
 {
     s32 pos;
-    int k = V5_CALL0_func_0013A398() != 0;
+    int k = func_0013A398() != 0;
     OfsTbl *t = MsGetRomItem(id, &pos);
 
     pos += t->a[k].x;
@@ -287,7 +287,7 @@ s8 func_00242B60(void) {
 
 int TkMenuGetItemHelp(int id) {
     s32 pos;
-    int sel = func_0013A398(id);
+    int sel = func_0013A398();
     OfsTbl *t = MsGetRomItem(id, &pos);
 
     if (sel != 0) {
@@ -1266,7 +1266,7 @@ extern int _tk_D_0069A86C __asm__("D_0069a86c");
 
 extern void func_0021FF58(void);
 extern void func_0020DC20(int);
-extern void AtelEnterMenuCallback(int);
+int AtelEnterMenuCallback(int mode);
 extern void func_00201CD0(void);
 extern void func_0014E5E0(int);
 extern void func_00265B50(void);
@@ -1541,7 +1541,7 @@ extern void TkCalcImportantListMax(void);
 extern void func_00244A90(int);
 extern int sa_task_buff_size_get(int);
 extern void *sa_task_init2(int, void *, int);
-extern void yiAssert(int, char *, char *);
+void yiAssert(int cont, char *file, char *fmt, ...);
 extern s32 TkCdSize(int, int);
 
 typedef struct {

@@ -21,8 +21,8 @@ extern s16 D_0069BE88[];
 extern s16 D_0069BE98[];
 int func_00242818(void);
 int func_002429D0(void);
-void func_002429F0(u16 a);
-void func_00242980(u16 a);
+void func_002429F0(void);
+void func_00242980(void);
 void func_0024CD78(int idx);
 int func_0024CD68(void);
 void func_0024E378(Task *t);
@@ -47,7 +47,7 @@ typedef struct T6GsEnv { u8 pad0[0x50]; u64 scissor; } T6GsEnv; /* DEBT(NAME): o
 extern T6GsEnv D_006F2CE0;
 void func_00256B78(int x0, int y0, int x1, int y1);
 void func_00257048(s64 val, s64 reg);
-void func_0025B558(s16 x, s16 y, s16 h, int pos, int count);
+void func_0025B558(s16 x, s16 y, s16 h, int pos, int count, int view);
 void func_0025B4E0(ChrWork *w, int top, int ofs);
 
 /* ---- NkzSetLuluLimitTbl: per-level growth digit tables ("1122333344444444") ---- */
@@ -461,7 +461,7 @@ extern char D_005745F0[];
 void func_002D8508(int v);
 
 /* ---- opu_end ---- */
-void func_00295EB8(void *obj300, int id, ScriptSub *sub, u16 *pc);
+void func_00295EB8(void *obj300, s16 id);
 void func_2069EB8(int id); /* DEBT(NAME): jal target outside the image (address 0x2069EB8) */
 
 /* ---- opu_et_end ---- */

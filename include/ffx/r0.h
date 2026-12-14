@@ -15,9 +15,6 @@ void func_002D0AD0(void);
 void func_002DAC50(void *dst, int n);
 void func_002DCE38(void *a, void *b, void *c);
 
-/* the original caller passes no argument to func_0010C780 */
-#define CALL0_func_0010C780() (((void (*)(void))func_0010C780)()) /* DEBT(CAST) */
-
 typedef struct R0Obj104158 {
     u8 pad00[8];
     s32 w08;
@@ -66,7 +63,7 @@ typedef struct R0Blk32 { V128 a, b; } R0Blk32;
 
 typedef struct R0Sort { u8 pad00[4]; s32 w04; u8 pad08[4]; u8 b0C; } R0Sort; /* DEBT(NAME): record compared by func_00119F30 */
 
-void func_002E9C18(int a);
+void func_002E9C18(void);
 void func_0011BE48(void);
 void SgStrdupD(int argc, char **argv);
 void Sg_MainInit(void);

@@ -4,7 +4,7 @@ extern u8 D_05A078[];
 extern u8 D_05A0D4[];
 extern u8 D_05AA20[];
 extern s32 D_05A118;
-extern void func_013EF0(void);
+extern void *func_013EF0(s32 cmd, s32 *buf);
 
 s32 func_014164(void) {
     s32 sd;

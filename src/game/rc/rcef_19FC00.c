@@ -1,6 +1,5 @@
 /* tu_169 0x19fc00-0x1a21e0: low; ~rcef (config/tu_map.tsv) */
 #define func_001A1A68 _hdr_func_001A1A68
-#define func_001A1BE8 _hdr_func_001A1BE8
 #define Sg_Blur _hdr_Sg_Blur
 #define MsGetEff2Chr _hdr_MsGetEff2Chr
 #include "common.h"
@@ -13,7 +12,6 @@
 #include "vu0.h"
 #undef MsGetEff2Chr
 #undef func_001A1A68
-#undef func_001A1BE8
 #undef Sg_Blur
 
 struct Oef2Hdr;
@@ -1318,15 +1316,15 @@ void func_001A1A08(RcefDrawObj *o, int *mdl, float *mtx, float *col)
 }
 
 s32 _m2c_func_001A1A68_func_001A1AB0() __asm__("func_001A1AB0");
-s32 _m2c_func_001A1A68_func_001A1BE8(s32 *) __asm__("func_001A1BE8");
+void func_001A1BE8(s32 *unused);
 void func_001A1A68(s32 *arg0) {
     if (*arg0 & 1) {
         _m2c_func_001A1A68_func_001A1AB0();
-        _m2c_func_001A1A68_func_001A1BE8(arg0);
+        func_001A1BE8(arg0);
     }
 }
 
-u8 *_m2c_func_001A1AB0_op1_md_draw(s32, void *, s32, s32) __asm__("op1_md_draw");
+int op1_md_draw(int model, void *req);
 /* DEBT(CAST) */
 void func_001A1AB0(void *arg0) {
     s32 temp_f0;
@@ -1367,10 +1365,10 @@ void func_001A1AB0(void *arg0) {
         (*(s8 *)((u8 *)(temp_17) + (0x1B))) = 0;
     }
     (*(u8 **)((u8 *)(temp_17) + (0x34))) = (u8 *) D_006A3BCC;
-    D_006A3BCC = _m2c_func_001A1AB0_op1_md_draw((*(s32 *)((u8 *)(arg0) + (4))), temp_17, temp_f0_2, temp_f0);
+    D_006A3BCC = (u8 *)op1_md_draw((*(s32 *)((u8 *)(arg0) + (4))), temp_17);
 }
 
-void func_001A1BE8(void)
+void func_001A1BE8(s32 *unused)
 {
 }
 

@@ -1,6 +1,4 @@
 /* tu_238 0x210340-0x212ea8: low; ~TOBtlInitAnm (config/tu_map.tsv) */
-#define _TOBtlGetLeftPad _hdr_TOBtlGetLeftPad
-#define _TOBtlGetRightPad _hdr_TOBtlGetRightPad
 #include "common.h"
 #include "ffx/g3.h"
 #include "ffx/q5.h"
@@ -9,11 +7,6 @@
 #include "ffx/t4.h"
 #include "ffx/u3.h"
 #include "ffx/s4.h"
-#undef _TOBtlGetLeftPad
-#undef _TOBtlGetRightPad
-
-void _TOBtlGetLeftPad();
-void _TOBtlGetRightPad();
 
 void TOBtlInitAnm(void)
 {
@@ -126,7 +119,7 @@ void TOBtlSetCallback(R4Task *o)
     }
 }
 
-typedef struct {
+typedef struct MenuListLocal {
     u8 pad0[6];
     s16 kind;
     s16 owner;
@@ -454,9 +447,9 @@ int func_00210D18(void)
     return 1;
 }
 
-int func_00210D50(void)
+int func_00210D50(void *work)
 {
-    _TOBtlGetLeftPad();
+    _TOBtlGetLeftPad(work);
     return 0;
 }
 
@@ -623,9 +616,9 @@ int func_002114A0(void)
     return 1;
 }
 
-int func_002114D8(void)
+int func_002114D8(void *work)
 {
-    _TOBtlGetRightPad();
+    _TOBtlGetRightPad(work);
     return 0;
 }
 
@@ -802,9 +795,9 @@ int func_00211C38(void)
     return 1;
 }
 
-int func_00211C70(void)
+int func_00211C70(void *work)
 {
-    _TOBtlGetStdPad();
+    _TOBtlGetStdPad(work);
     return 0;
 }
 
@@ -983,9 +976,9 @@ int func_00212338(void)
     return 1;
 }
 
-int func_00212370(void)
+int func_00212370(void *work)
 {
-    _TOBtlGetStdPad();
+    _TOBtlGetStdPad(work);
     return 1;
 }
 
@@ -1043,9 +1036,9 @@ int func_002124F8(void)
     return 1;
 }
 
-int func_00212530(void)
+int func_00212530(void *work)
 {
-    _TOBtlGetStdPad();
+    _TOBtlGetStdPad(work);
     return 1;
 }
 
@@ -1097,9 +1090,9 @@ int func_00212640(void)
     return 1;
 }
 
-int func_00212678(void)
+int func_00212678(void *work)
 {
-    _TOGetPadStatusPrepare();
+    _TOGetPadStatusPrepare(work);
     return 1;
 }
 
@@ -1180,8 +1173,9 @@ typedef struct {
 
 extern Pow10Tbl D_00570C98;
 
-int func_00212970(MenuListLocal *o)
+int func_00212970(void *work)
 {
+    MenuListLocal *o = work;
     Pow10Tbl pow10 = D_00570C98;
     u16 pad = D_003238E6;
 

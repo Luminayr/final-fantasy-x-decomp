@@ -987,7 +987,7 @@ int func_0014AA50(int bit)
     return (D_0058E420 >> bit) & 1;
 }
 
-void AtelEventLoadMusic(void)
+void AtelEventLoadMusic(char *unused)
 {
     int n = func_00138DF0();
 
@@ -1000,7 +1000,7 @@ void AtelEventLoadMusic(void)
     }
 }
 
-void AtelEventPlayMusic(void)
+void AtelEventPlayMusic(char *unused)
 {
     int v = func_00138DF0();
 

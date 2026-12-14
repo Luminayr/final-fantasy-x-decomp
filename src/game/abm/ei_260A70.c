@@ -1105,7 +1105,7 @@ void func_00263580(void)
         return;
     }
     if (lpamng->f11626 & 4) {
-        ((void (*)(void))func_002429F0)();
+        func_002429F0();
         lpamng->portraitSlideMode = 1;
     changed:
         lpamng->portraitSlideStep = 0;
@@ -1121,7 +1121,7 @@ void func_00263580(void)
         func_00264140();
     } else if (lpamng->f11626 & 8) {
         lpamng->portraitSlideMode = 2;
-        ((void (*)(void))func_00242980)();
+        func_00242980();
         goto changed;
     }
     func_002622D0();
@@ -2047,8 +2047,7 @@ int func_002659F8(void) /* DEBT(TYPE): funcs.h says int; nothing is returned */
         src = func_00245470(&D_006A36BC);
         D_006A36C0.a = src->a;
         D_006A36C0.b = src->b;
-        /* DEBT(TYPE): funcs.h types func_002B21E0 with one argument; it forwards two to func_002B1F90 */
-        ((void (*)(void *, int))func_002B21E0)(&D_006A36C0, D_006A36BC & 1);
+        func_002B21E0(&D_006A36C0, D_006A36BC & 1);
         op_gs1_transfer();
         func_002D0408();
         func_002D0698(0xFFFFFFFF);

@@ -181,7 +181,7 @@ float spline_get_near_point_init(DecodeSpline *sp, float x, float y, float z, in
     return spline_get_near_point(sp, rx, ry, rz, &diff[0], &diff[1], &diff[2], flag);
 }
 
-typedef struct {
+typedef struct Decode503E0 {
     u8 pad0[0x503E0];
     float m0[16];
     float m1[16];

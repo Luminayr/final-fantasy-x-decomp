@@ -377,13 +377,13 @@ void func_00258C48(float *out, float *p0, float *p1, float *center, float t)
     v0[1] = p0[1] - center[1];
     v0[2] = 0;
     v0[3] = 1.0f;
-    a0 = ((float (*)(float, float))func_002E94A0)(v0[1], v0[0]);
+    a0 = func_002E94A0(v0[1], v0[0]);
 
     v1[0] = p1[0] - center[0];
     v1[1] = p1[1] - center[1];
     v1[2] = 0;
     v1[3] = 1.0f;
-    a1 = ((float (*)(float, float))func_002E94A0)(v1[1], v1[0]);
+    a1 = func_002E94A0(v1[1], v1[0]);
 
     {
         register u32 r2 __asm__("$2"); /* DEBT(REG): preserve the VU0 normalization result register */
@@ -545,13 +545,13 @@ AbmLinkSample *func_00258FB8(AbmLinkSample *sample, float *p0, float *p1, float 
     v0[1] = p0[1] - center[1];
     v0[2] = 0;
     v0[3] = 1.0f;
-    a0 = ((float (*)(float, float))func_002E94A0)(v0[1], v0[0]);
+    a0 = func_002E94A0(v0[1], v0[0]);
 
     v1[0] = p1[0] - center[0];
     v1[1] = p1[1] - center[1];
     v1[2] = 0;
     v1[3] = 1.0f;
-    a1 = ((float (*)(float, float))func_002E94A0)(v1[1], v1[0]);
+    a1 = func_002E94A0(v1[1], v1[0]);
 
     {
         float *p = v0;

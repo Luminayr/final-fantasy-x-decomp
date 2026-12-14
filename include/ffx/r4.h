@@ -36,7 +36,7 @@ typedef struct R4Task {
     int (*f80)(void);
     int (*f84)();
     int (*f88)(void);
-    int (*f8C)(void);
+    int (*f8C)(void *);
     int (*f90)(void);
 } R4Task;
 
@@ -269,7 +269,7 @@ typedef struct R4Wk {
     s16 h64;
     s16 h66;
     u8 pad68[0x78 - 0x68];
-    void (*f78)(void);
+    void (*f78)(struct R4Wk *);
     u8 pad7C[0xA0 - 0x7C];
     s32 wA0;
     u8 *txt[1];

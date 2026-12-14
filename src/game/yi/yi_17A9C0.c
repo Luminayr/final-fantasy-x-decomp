@@ -1077,7 +1077,7 @@ extern char D_0056C450[];
 void *func_0017DBA0(int size);
 void func_0017DC70(void *p);
 int func_0017C1C8(int w, int h, u8 *src, u8 *dst);
-void func_002ED6A0(void *f, const char *fmt);
+int func_002ED6A0(void *f, const char *fmt, ...);
 
 int func_0017C470(int w, int h, u8 *src, u8 *dst)
 {

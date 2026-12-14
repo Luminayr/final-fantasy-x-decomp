@@ -137,7 +137,7 @@ int func_001376C0(Actor *a, void *op, ScriptCtx *ctx) {
     u16 *t = func_00208448();
     int i = v * 2;
 
-    if (CALL0_func_0013A398() != 0) {
+    if (func_0013A398() != 0) {
         i++;
     }
     return (int)t + t[i];

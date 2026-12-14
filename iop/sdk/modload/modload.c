@@ -477,7 +477,7 @@ int SearchModuleByAddress(void *addr)
     return id;
 }
 
-int LoadStartKelfModule(void)
+int LoadStartKelfModule(const char *path, int argc, const char *args, int *result)
 {
     return -1;
 }

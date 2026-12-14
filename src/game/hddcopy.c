@@ -174,7 +174,7 @@ char *get_hdd_name(int a) {
     return D_00597958;
 }
 
-int func_00166258(int i)
+int func_00166258(int i, int unused)
 {
     return func_00163188(i) - (int)D_00597490[i].q00;
 }
@@ -1074,7 +1074,7 @@ void hdd_ins_size_check(void)
     }
 }
 
-void hdd_install_init(void)
+void hdd_install_init(int unused)
 {
     int r;
 

@@ -27,7 +27,8 @@ void MsSetCameraMatrix(int a, int b, int c, int d, int e, int f);
 
 SaTaskGroup *sa_task_init(int n);
 
-void func_0011A5A0(int, int);
+/* DEBT(TYPE): movie calls clear a1. The single-argument startup call leaves a1 untouched. */
+void func_0011A5A0(int v, int unused);
 
 u8 *func_00157798(void)
 {
@@ -156,7 +157,8 @@ void func_00160978(void);
 void func_20728C0(void);
 void func_0015C5A8(void *);
 int Sg_GetCurExecFrames(void);
-void func_002545E0(void);
+struct Decode503E0;
+void func_002545E0(struct Decode503E0 *a);
 
 void func_00157968(void)
 {
@@ -203,7 +205,7 @@ void func_00157968(void)
                 register u8 *q __asm__("$2") = (u8 *)p + 0x50000; /* DEBT(REG): matches $v0 for offset base */
                 __asm__("" : "+r"(q)); /* DEBT(ORDER): keeps offset base in $v0 */
                 if (((s8 *)q)[0x76D] != 0) {
-                    func_002545E0();
+                    func_002545E0((struct Decode503E0 *)p);
                     D_0030D405 = 1;
                 }
             }
@@ -883,7 +885,7 @@ extern s8 D_0030D405;
 extern s8 D_0030D406;
 extern s8 D_0030D407;
 extern s32 D_0030D40C;
-void func_0015FCA8(void);
+void func_0015FCA8(int a);
 void func_001596C8(int id, int flags);
 int func_0015C5B8(char *, char *, void *, int);
 void func_0015CAE0(void);
@@ -973,7 +975,7 @@ extern char D_0056B7C0[];
 extern char D_0056B7E0[];
 extern char D_0056B7F0[];
 void func_00159148(char *, char *, int);
-void func_0015FC20(void);
+void func_0015FC20(ScriptIoWork *work);
 
 int func_00159368(int unused, int *arg1)
 {

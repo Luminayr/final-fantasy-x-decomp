@@ -9,7 +9,7 @@
 #define VIF0_FBRST (*(u32 *)0x10003810)
 #define VIF0_ERR (*(u32 *)0x10003820)
 
-void SqsStraightStreamingDataSend(int a, int b);
+void SqsStraightStreamingDataSend(int a0, int a1, int a2, int a3);
 void func_00253628(int a, int b);
 void func_00253788(int a, int b);
 extern s32 D_00791600;

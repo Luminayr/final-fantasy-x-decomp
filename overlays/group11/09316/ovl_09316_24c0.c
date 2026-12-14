@@ -15,7 +15,7 @@ extern void func_01B09CC0(void *);
 extern void func_002DD0C0(void *, void *);
 extern void func_002DCF48(void *, void *);
 extern void func_00173B90(void *, u32, s32, s32, void *, void *, void *, s32);
-extern void func_00173CD8(void *, void *, void *, s32, u32, unsigned long, float);
+extern int func_00173CD8(void *mesh, float *min, float *max, int height, unsigned long frame, unsigned long scissor, float scale);
 
 typedef struct {
     void *f0;

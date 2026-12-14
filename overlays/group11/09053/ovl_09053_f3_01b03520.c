@@ -23,10 +23,10 @@ void func_01B03520(P7Motion *m, int speed)
     func_01B02210(m->idx, speed);
 }
 
-void func_01B03528(P7Motion *m)
+void func_01B03528(P7Motion *m, int motion)
 {
     if (m->keep == 0) {
-        MsEffectEndMotion(m->chr);
+        MsEffectEndMotion(m->chr, motion);
     }
     m->done = 1;
 }

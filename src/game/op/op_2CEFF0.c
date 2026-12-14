@@ -1034,9 +1034,7 @@ extern u8 D_00703FF4;
 
 extern u64 D_006F2D00;
 
-/* DEBT(TYPE): include/ffx/funcs.h declares a two-argument prototype, so the definition goes through an asm label */
-void _def_func_002D07A0(int a0, s16 id, OpD07A0Out *out) __asm__("func_002D07A0");
-void _def_func_002D07A0(int a0, s16 id, OpD07A0Out *out)
+void func_002D07A0(int a0, s16 id, OpD07A0Out *out)
 {
     int v;
 

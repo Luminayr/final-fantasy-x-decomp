@@ -32,7 +32,7 @@ void func_002FB040(SifOtherDataPkt *req, SifRpcState *rd);
 void func_002FB248(SifRpcPkt *pkt, SifRpcState *rd);
 void func_002FB438(SifRpcPkt *pkt);
 
-void func_002FAC88(void) {
+void func_002FAC88(int unused) {
     func_00300280();
     if (D_00568DF0 != 0) {
         func_003002C8();

@@ -247,9 +247,9 @@ void func_002D76B0(void)
     SqsStraightStreamingStop();
 }
 
-void func_002D76B8(int a, int b)
+void func_002D76B8(int a, int b, int c, int d)
 {
-    SqsStraightStreamingDataSend(a, b);
+    SqsStraightStreamingDataSend(a, b, c, d);
 }
 
 int func_002D76C0(void)

@@ -35,7 +35,7 @@ void func_0024AF68(int a, int b, int c, int d, int e);
 
 int TkMenuGetCommandHelp(int id) {
     s32 pos;
-    int sel = func_0013A398(id) != 0;
+    int sel = func_0013A398() != 0;
     OfsTbl *t = MsGetRomPlyCommand(id, &pos);
 
     pos += t->b[sel].x;

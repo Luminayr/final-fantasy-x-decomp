@@ -189,7 +189,7 @@ void *opus_local_get(P3Thread *th, ScriptSub *sub);
 void opus_rt_m_chara(void *dst, int id, float scale, float *v, float *pos, int live);
 P3PartList *rcefChrDraw(P3Req *req, P3Thread *th, void *obj300, ScriptSub *sub, int a4);
 void func_002B0DC8(P3Req *req, P3Thread *th, void *obj300, ScriptSub *sub, s16 *pc);
-void func_002A4318(int res, int id, void *out);
+void func_002A4318(int res, s16 id, void *out);
 int func_002B7CE8(P3PartList *mdc, P3Req *req, void *m2, void *m3, void *m4, void *a5, float scale, void *m6);
 
 /* F1-internal */

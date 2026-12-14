@@ -548,7 +548,7 @@ void rcbgFPm173ProcKieru(V2Obj7C *o)
     }
 }
 
-Chr *AtelGetEventCharHandleFromID(s32 id); /* DEBT(TYPE): q2.h declares it as the (Actor *, void *, ScriptCtx *) script opcode */
+Chr *AtelGetEventCharHandleFromID(int id);
 void func_0019B810(void *p, s32 arg1, s32 arg2, s32 arg3) {
     V2Obj7C *arg0 = p;
     Chr *temp_2;

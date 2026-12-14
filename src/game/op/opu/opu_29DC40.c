@@ -444,6 +444,7 @@ int _opu_MsGetChrFly(int id) __asm__("MsGetChrFly");
 int _opu_func_001ADA00(void) __asm__("func_001ADA00");
 void _opu_opus_get_bone_vertex(float *out, Chr *chr, int id) __asm__("opus_get_bone_vertex");
 void _opu_MsGetChrBtlPos(int id, float *out) __asm__("MsGetChrBtlPos");
+/* DEBT(TYPE): the original call does not reload the live flag in a1 after func_002965F8. */
 int _opu_func_002966E8(int id) __asm__("func_002966E8");
 
 u16 *opu_v_en(ScriptThread *th, u16 *pc)

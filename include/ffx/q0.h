@@ -194,8 +194,8 @@ extern float D_0057F63C;
 extern s32 D_0057EB8C;
 void func_00125268(s32 a, s32 b, s32 c);
 void func_002EA328(s32 a);
-void tex_anim_no_set(s32 a);
-void tex_anim_timer(s32 a);
+void tex_anim_no_set(int a, int b, int c);
+void tex_anim_timer(int i, int v);
 
 /* Data used by the newly recovered script/debug helpers. */
 extern s8 D_00308918;

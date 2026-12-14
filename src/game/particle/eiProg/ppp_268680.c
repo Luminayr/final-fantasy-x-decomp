@@ -414,7 +414,7 @@ extern char D_00574058[];
 void func_002DCF48(void *, void *);
 void func_002DD0B0(void *, void *);
 void func_002B4390(s32, s32);
-void func_002B41B0(char *);
+void func_002B41B0(const char *fmt, ...);
 void func_001742A0(void *, void *);
 void yiGetMatrixDObj(void *, void *);
 

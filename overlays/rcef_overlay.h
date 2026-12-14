@@ -101,7 +101,8 @@ void MsDamageSetMotion(int chr_id, int a1, int a2);
 void func_001A0000(RcefObj *o, void *res, int idx);
 void func_001A2F00(int chr_id, int idx, void *out);
 void func_001A0040(RcefObj *o, void *res, int idx);
-void op_oef2_a_get(void);
+struct Oef2Hdr;
+void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
 
 Chr *rcefGetChrHandle(int chr_id);   /* 0x001A2AB0 */
 void func_00110C30(Chr *chr, s32 i, float v);

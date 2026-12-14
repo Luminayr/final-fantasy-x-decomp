@@ -15,11 +15,12 @@ void Ch_TextureLoadImage(Chr *chr, int v);
 void func_0010D4D8(Chr *chr, int v);
 int op1_mdc_draw(void *mdc, void *req, void *m2, void *m3, void *m4);
 void MsEffectReady(int id, int flag);
-void MsSetMove(); /* DEBT(TYPE): defined with eleven arguments; func_001A2B78 forwards its own registers */
+void MsSetMove(int id, int mode, int target, float speed, int frames, int d0, int d1,
+               float offset, float scale, float z, float accel);
 void MsSetChrPos(int id, float *pos);
 void *op_oef2_a_get(int a, int b, int c);
 int op_oef2_se_on(PtrHolder8 *ent, int vol, int b);
-int op_oef2_stream_cue(void *o, int i, int c); /* DEBT(TYPE): defined with two arguments */
+int op_oef2_stream_cue(void *o, int i, int c);
 void func_0014D3F0(int a, int b, int c);
 extern s32 D_00313CB8; /* oef2 handle of the effect data */
 extern s32 D_00313E48;
@@ -421,8 +422,9 @@ void func_001A2B68(void) {
     MsEffectEndMotion(D_00313E48, 0);
 }
 
-void func_001A2B78(void) {
-    MsSetMove();
+void func_001A2B78(int id, int mode, int target, int frames, int d0, int d1,
+                   float speed, float offset, float scale, float z, float accel) {
+    MsSetMove(id, mode, target, speed, frames, d0, d1, offset, scale, z, accel);
 }
 
 void func_001A2B80(int id, int b) {

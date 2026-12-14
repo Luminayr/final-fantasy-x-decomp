@@ -1,8 +1,6 @@
 /* tu_029 0x11a538-0x11ba20: low; ~Sg (config/tu_map.tsv) */
 #define func_0011B9D8 _hdr_func_0011B9D8
 #define Sg_MainInit _hdr_Sg_MainInit
-#define func_00293158 _hdr_func_00293158
-#define func_00293160 _hdr_func_00293160
 #define D_00580821 _hdr_D_00580821
 #define op_gs1_transfer _hdr_op_gs1_transfer
 #define func_002D3FF0 _hdr_func_002D3FF0
@@ -15,14 +13,10 @@
 #undef func_002D3FF0
 #undef op_gs1_transfer
 #undef D_00580821
-#undef func_00293160
-#undef func_00293158
 #undef Sg_MainInit
 #undef func_0011B9D8
 
 extern s8 D_00580821;
-void func_00293158(void *, void *);
-void func_00293160(void *, void *);
 void MsCameraProcess(void);
 void MsEffectProcess(int);
 void Sg_SetDBuffDc(int);
@@ -489,7 +483,7 @@ void func_001578B8();
 void func_001A56F8(s32, s32);
 void func_00293148();
 void func_00293570();
-void func_002D63E0(s32);
+s32 func_002D63E0(int unused);
 void func_002D98A8(s32, s32, s32, s32);
 void func_002D9A48();
 void func_002DB700(s32);
@@ -858,7 +852,7 @@ void Sg_MainLoop(void)
 
 /* program entry after crt0: init, then run the main loop forever */
 void func_0011B9D8(int argc, char **argv) {
-    ((void (*)(void))func_002E9C18)(); /* DEBT(TYPE): r0.h declares an int argument, none is passed */
+    func_002E9C18();
     func_0011BE48();
     SgStrdupD(argc, argv);
     Sg_MainInit();

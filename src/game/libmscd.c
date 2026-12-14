@@ -1646,7 +1646,6 @@ extern char D_0056BD50[];
 extern s32 _log_D_0030DE48 __asm__("D_0030DE48");
 extern char _log_D_00596070[0x80][0x28] __asm__("D_00596070");
 int func_002F46B0(char *, char *, va_list);
-void _log_func_002D9190(char *, char *, int) __asm__("func_002D9190"); /* DEBT(TYPE): funcs.h declares fewer args */
 void func_001715C0(char *);
 
 void func_00165828(char *fmt, va_list ap)
@@ -1704,7 +1703,7 @@ void func_00165828(char *fmt, va_list ap)
     case 3: {
         int len = func_002F0840(slot);
         if (len != 0) {
-            _log_func_002D9190(D_0056BD50, slot, len);
+            func_002D9190(D_0056BD50, slot, len);
         }
         break;
     }

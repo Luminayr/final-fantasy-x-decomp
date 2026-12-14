@@ -1161,11 +1161,11 @@ typedef struct {
 extern int _br_func_001489F0(void) __asm__("func_001489F0");
 extern int _br_AtelGetEventBindIdFromID(int) __asm__("AtelGetEventBindIdFromID");
 extern int _br_AtelGetEventCharIDFromID(int) __asm__("AtelGetEventCharIDFromID");
-extern void *_br_AtelGetEventCharHandleFromID(int) __asm__("AtelGetEventCharHandleFromID");
+Chr *AtelGetEventCharHandleFromID(int id);
 extern int _br_AtelGetEventActorLinkWork(int) __asm__("AtelGetEventActorLinkWork");
-extern int _br_AtelGetBindPCFromID(int) __asm__("AtelGetBindPCFromID");
-extern int _br_AtelGetHideStatusFromID(int) __asm__("AtelGetHideStatusFromID");
-extern int _br_AtelGetKeepBattlePartyFromID(int) __asm__("AtelGetKeepBattlePartyFromID");
+int AtelGetBindPCFromID(int id);
+int AtelGetHideStatusFromID(int id);
+int AtelGetKeepBattlePartyFromID(int id);
 extern void _br_AtelSetEventActorLinkWork(int, int) __asm__("AtelSetEventActorLinkWork");
 extern BridgeChr *_br_MsGetWeapon(int, int) __asm__("MsGetWeapon");
 extern int _br_func_00148D78(int, int) __asm__("func_00148D78");
@@ -1206,9 +1206,9 @@ void MsBtlBridgeEvent2Btl(void)
         bind_id = _br_AtelGetEventBindIdFromID(i);
         chr_idx = 0xFF;
         char_id = _br_AtelGetEventCharIDFromID(i);
-        handle = _br_AtelGetEventCharHandleFromID(i);
+        handle = AtelGetEventCharHandleFromID(i);
         link = _br_AtelGetEventActorLinkWork(i);
-        pc = _br_AtelGetBindPCFromID(i);
+        pc = AtelGetBindPCFromID(i);
 
         if (bind_id == 1 && handle != 0) {
             BridgeChr *found;
@@ -1313,11 +1313,11 @@ void MsBtlBridgeBtl2Event(void) {
         bind_id = _br_AtelGetEventBindIdFromID(i);
         chr_idx = 0xFF;
         char_id = _br_AtelGetEventCharIDFromID(i);
-        handle = _br_AtelGetEventCharHandleFromID(i);
+        handle = AtelGetEventCharHandleFromID(i);
         link = _br_AtelGetEventActorLinkWork(i);
-        pc = _br_AtelGetBindPCFromID(i);
-        hide = _br_AtelGetHideStatusFromID(i);
-        keep = _br_AtelGetKeepBattlePartyFromID(i);
+        pc = AtelGetBindPCFromID(i);
+        hide = AtelGetHideStatusFromID(i);
+        keep = AtelGetKeepBattlePartyFromID(i);
 
         if (bind_id == 1 && handle != 0) {
             BridgeChr *c = 0;

@@ -9,7 +9,7 @@
 void func_002D9188(void) {
 }
 
-void func_002D9190(void) {
+void func_002D9190(char *unusedFmt, char *unusedName, int unusedLen) {
 }
 
 typedef struct { s8 a; s8 b; } S2Bytes_2D9208;

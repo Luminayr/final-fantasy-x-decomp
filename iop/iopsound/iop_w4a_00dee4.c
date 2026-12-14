@@ -36,7 +36,7 @@ extern S00DEE4_Stream *D_018754;
 extern volatile s32 D_019350;
 extern s8 *D_019384;
 
-extern void func_00D014(s32, s8 *, S00DEE4_Stream *);
+extern void func_00D014(s32, void *);
 extern void func_00EFBC(s32, s32);
 extern void func_00F0D4(s32);
 extern void func_00F120(s32);
@@ -79,7 +79,7 @@ void func_00DEE4(s32 a0, s32 a1) {
             s->unk5C = (a0 + 64) << 12;
             s->unk64 = 0;
             s->unk58 = 0;
-            func_00D014(0, s->unk3C, s);
+            func_00D014(0, s->unk3C);
         } else {
             imp_sysmem_14(D_016468, D_016444, D_0164A8, D_016460);
             func_00F0D4(21);

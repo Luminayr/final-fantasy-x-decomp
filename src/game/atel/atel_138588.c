@@ -1038,7 +1038,7 @@ CamInfo *func_0013A378(Actor *a, int id) {
     return (CamInfo *)func_0013A2E8((char *)a->blob, id);
 }
 
-int func_0013A398(int id) { /* DEBT(TYPE): id is unused by the original too */
+int func_0013A398(void) {
     return MsGetSaveConfigHiragana();
 }
 

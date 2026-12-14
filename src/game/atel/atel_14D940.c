@@ -1024,9 +1024,9 @@ int func_0014F228(int mode,int group,int minimum, int unused)
     return result;
 }
 
-int func_0014F380(int a, int b)
+int func_0014F380(int a, int b, int on)
 {
-    return MsSetSaveCommand(a, (b & 0xFFF) | 0x3000);
+    return MsSetSaveCommand(a, (b & 0xFFF) | 0x3000, on);
 }
 
 u16 AtelGetItemMapX(void)

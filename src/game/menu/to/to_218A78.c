@@ -1,7 +1,6 @@
 /* tu_243 0x218a78-0x21d048: low; ~TOBtlDrawInfoWin (config/tu_map.tsv) */
 #define func_0021BAB8 _hdr_func_0021BAB8
 #define TOBtlSetInfoWinMes _hdr_TOBtlSetInfoWinMes
-#define func_001FCB88 _hdr_func_001FCB88
 #define MsMenuBitStatus _hdr_MsMenuBitStatus
 #define MsMenuCountStatus _hdr_MsMenuCountStatus
 #define MsMenuBitStatus2 _hdr_MsMenuBitStatus2
@@ -24,7 +23,6 @@
 #include "ffx/t4.h"
 #undef func_0021BAB8
 #undef TOBtlSetInfoWinMes
-#undef func_001FCB88
 #undef MsMenuBitStatus
 #undef MsMenuCountStatus
 #undef MsMenuBitStatus2
@@ -36,7 +34,7 @@
 #undef D_00692478
 #undef D_006925C0
 
-int func_001FCB88(float f, int x, int y, u32 c);
+void func_001FCB88(float f, int x, int y, u32 c);
 void TOBtlSetInfoWinMes(int id);
 int MsMenuBitStatus(int id);
 u8 *MsMenuCountStatus(int id);
@@ -183,7 +181,7 @@ extern s16 D_006925B8;
 extern s16 D_006925BA;
 extern s16 D_006925BC;
 
-void TOBtlInitInfoWinMes(int a)
+void TOBtlInitInfoWinMes(void)
 {
     int i;
 
@@ -339,7 +337,7 @@ void TOBtlSetInfoWinMes(int a)
     s16 size[2];
     int text;
 
-    TOBtlInitInfoWinMes(a);
+    TOBtlInitInfoWinMes();
     text = MsGetMenuChrInfo(a, 1);
     _to_GetMessageWH(0, text, &size[0], &size[1], 0, 0);
     if (size[0] < D_00692560[0].h6) {
@@ -759,13 +757,17 @@ void TOBtlCtrlLimitTimer(void)
 }
 
 
-int func_0021A8F0(void)
+void func_0021A8F0(void)
 {
     if (D_00692658.on != 0) {
         if (D_00692658.f18 < 1.0) {
-            return func_001FCB88(D_00692658.f18, D_00692658.x4, D_00692658.x6, 0x80008080);
+            func_001FCB88(D_00692658.f18, D_00692658.x4, D_00692658.x6, 0x80008080);
+            __asm__ volatile(""); /* DEBT(ORDER): prevent a sibling jump. */
+            return;
         } else {
-            return func_001FCB88(D_00692658.f18, D_00692658.x4, D_00692658.x6, 0x80808080);
+            func_001FCB88(D_00692658.f18, D_00692658.x4, D_00692658.x6, 0x80808080);
+            __asm__ volatile(""); /* DEBT(ORDER): prevent a sibling jump. */
+            return;
         }
     }
 }
@@ -1376,7 +1378,7 @@ void TOBtlDrawWakkaLimitWindow(void)
     }
 }
 
-void func_0021BDC0(void) {
+void func_0021BDC0(R4Wk *wk) {
 }
 
 void func_0021BDC8(R4Wk *o)
@@ -1489,7 +1491,7 @@ typedef struct {
 extern BtlMenuSlot _to_btl_menu_slots[] __asm__("D_003249C0");
 
 void func_0021D038(s8 v);
-extern u8 func_0021F960(int, int);
+s32 func_0021F960(int hp, int maxHp);
 
 void TOBtlCtrlStatusWin(void)
 {

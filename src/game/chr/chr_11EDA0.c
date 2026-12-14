@@ -9,7 +9,7 @@
 void func_0011EDA0(void) {
 }
 
-void func_0011EDA8(int unused0, s32 arg1)
+void func_0011EDA8(int unused0, s32 arg1, void *unused)
 {
     s32 remaining;
 

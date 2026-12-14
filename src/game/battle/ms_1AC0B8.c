@@ -242,7 +242,7 @@ void func_001AC400(Vec4 *dst, const Vec4 *matrix, const Vec4 *translation)
 float func_002E8648(float);
 float func_002E89C0(float);
 
-float func_001AC458(s32 *dst, float *m, float *v)
+float func_001AC458(s32 *dst, float *m, float *v, int unusedMode)
 {
     float out[4];
     register double k __asm__("$17");

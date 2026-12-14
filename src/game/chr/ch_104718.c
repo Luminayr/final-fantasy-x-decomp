@@ -379,7 +379,7 @@ typedef struct SysMotNewTbl {
 } SysMotNewTbl;
 
 extern s8 D_003035A8[];
-int func_00117D38(Chr *chr, int a, int b);
+void func_00117D38(Chr *chr, int group, int index);
 
 typedef struct {
     s32 w0;

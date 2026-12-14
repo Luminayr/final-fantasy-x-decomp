@@ -23,7 +23,7 @@ int msResetHeadTarget(BtlChr *c);
 int MsThreatProcess(int id, BtlChr *c);
 int func_001C7D60(int id);
 void Ch_SetMotionSpeed(Chr *chr, int v);
-int func_00117D58(Chr *chr, int v);
+void func_00117D58(Chr *chr, int value);
 
 extern s8 D_003193F0;
 extern s8 D_00319403;
@@ -1234,7 +1234,7 @@ int MsCalcMotionSpeed(BtlChr *c) {
     return spd;
 }
 
-int MsCalcEscape(int id) {
+int MsCalcEscape(int id, BtlChr *unusedChr) {
     s8 k = D_003172F0.f212F;
     int v = (u8)brnd(MsGetRndChr(id, 0));
     if (k != 1 && D_003172F0.f4F == 0 && (v < 0xBF || k == 2)) return 1;

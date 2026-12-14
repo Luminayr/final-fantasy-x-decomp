@@ -13,9 +13,7 @@ typedef struct S2Load {
 
 extern u32 yiImage_printusemem(u32 a, int b);
 
-/* DEBT(CAST): q1.h declares func_0013B7B8(void) but its callers pass an id in a0 */
-extern float func_0013B7B8(void);
-#define S2_func_0013B7B8(id) (((float (*)(int))func_0013B7B8)(id))
+float func_0013B7B8(int id);
 
 extern char D_0056DFC8[], D_0056DFD0[], D_0056DFD8[], D_0056DFE0[], D_0056DFE8[], D_0056DFF0[], D_0056DFF8[];
 
@@ -119,7 +117,7 @@ extern void func_0019A078(void *o, int a, int b, int c, int d, int e, int f, int
 extern void func_0019A100(void *o, short a, short b, short c, int d);
 typedef struct S2Vt { int w0; void *p4; void *p8; void *pC; int w10; void *w14; u8 pad18[8]; u8 body20[0x70]; W3Obj20 v90; float fB0, fB4, fB8, fBC; u8 matC0[0x40]; u8 mat100[0x40]; } S2Vt;
 extern void rcbgModelDelete(void *p);
-extern void func_001956B0(void);
+void func_001956B0(void *arg0, s32 arg1);
 extern void rcbgModelDraw(void);
 extern void rcbgModelInit(void *p);
 extern char D_0056E258[];
@@ -143,8 +141,9 @@ extern void func_0019A510(void *p);
 extern void func_001A4AA0(void *p);
 extern void func_001A4E40(void *p);
 extern void func_0019A578(void *p);
-extern void func_001A4B60(void);
-extern void func_001A4F20(void);
+struct RcfxSpring;
+void func_001A4B60(struct RcfxSpring *o, s32 n);
+void func_001A4F20(void *arg0, s32 n);
 typedef struct RcfxSpring {
     u32 id;
     void (*dtor)(void *);
@@ -199,7 +198,7 @@ typedef struct S2Hdr { int w0; int off4; int off8; } S2Hdr;
 extern void func_001B1700(int a);
 extern void MsAtelActorWorkInit(int a, int b, int c);
 typedef struct S2Obj1A5 { int w0; void *p4; int w8; int wC; int w10; void *p14; int w18; float f1C; } S2Obj1A5;
-extern void func_001A5698(void);
+void func_001A5698(u8 *obj, u8 *desc);
 extern void Ch_Dispose(int v);
 extern int func_001B4350(int id, BtlChr *c, int flags);
 extern int Ch_DataReadSync(int h);

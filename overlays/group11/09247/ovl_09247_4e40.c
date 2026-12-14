@@ -14,7 +14,7 @@ typedef struct {
     u8 mark;
 } Arg4E48;
 
-extern void func_00103788(void *);
+extern void func_00103788(int mode);
 extern void func_01B04C08(void **);
 extern void func_01B04D48(void **);
 extern void func_01B04F90(void **);
@@ -46,7 +46,7 @@ void func_01B04E48(Arg4E48 *a)
 
     if (a->flag & 1) {
         Obj4DB0 *obj = (Obj4DB0 *)a->obj;
-        func_00103788(obj->p24);
+        func_00103788((int)obj->p24);
         if (obj->flags & 1) {
             void *t0 = obj->p1C;
             void *t1;

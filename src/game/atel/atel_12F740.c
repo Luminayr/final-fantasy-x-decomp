@@ -18,7 +18,6 @@ int func_0012F740(Actor *a, void *op, ScriptCtx *ctx) {
     return on;
 }
 
-extern int _atel_func_0013A398(void) __asm__("func_0013A398");
 extern u32 *_atel_GetCurCtrlFlags(void) __asm__("AtelGetCurCtrlWork");
 extern int _atel_func_00130110(Actor *, void *, ScriptCtx *) __asm__("func_00130110");
 extern int _atel_func_00130140(Actor *, void *, ScriptCtx *) __asm__("func_00130140");
@@ -29,7 +28,7 @@ u8 *func_0012F788(Actor *a, void *op, ScriptCtx *ctx)
     int id = AtelPopStackInteger(a, ctx);
     u16 *t = (u16 *)func_00206EB0(id, func_00138240());
 
-    if (_atel_func_0013A398()) {
+    if (func_0013A398()) {
         k++;
     }
     return (u8 *)t + t[k];
@@ -72,7 +71,7 @@ int func_0012F808(Actor *a, void *op, ScriptCtx *ctx)
         int bit;
         char *s;
 
-        if (((int (*)(void))func_0013A398)()) {
+        if (func_0013A398()) {
             k++;
         }
         s = (char *)tab + tab[k];
@@ -256,7 +255,7 @@ float func_0012FE90(Actor *a, void *op, ScriptCtx *ctx)
     if (x * x + y * y < r * r) {
         return 0.0f;
     }
-    ang = ((float (*)(float, float))func_002D4410)((float)y, (float)x);
+    ang = func_002D4410((float)y, (float)x);
     if (ang == 0.0f) {
         ang = 0.000001f;
     }

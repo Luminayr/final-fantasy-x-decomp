@@ -13,7 +13,7 @@
 #include "ffx/v6.h"
 #include "ffx/g4.h"
 
-void func_00295EB8(void *obj300, s16 id, ScriptSub *sub, u16 *pc);
+void func_00295EB8(void *obj300, s16 id);
 ScriptSub *opus_no_get(void *obj300, ScriptSub *sub, s16 id);
 void op_free(void *heap, void *p);
 
@@ -320,7 +320,7 @@ u16 *opu_end(ScriptThread *th, u16 *pc)
             th->f210 = 0x78;
             return pc;
         }
-        func_00295EB8(th->obj300, th->h214, sub, pc);
+        func_00295EB8(th->obj300, th->h214);
         opus_draw_off((IdList *)th->obj300, th->h214); /* DEBT(CAST): obj300 is an IdList */
         if (D_007649A0) {
             func_2069EB8(th->h214);
@@ -913,7 +913,7 @@ found_slot:
     return j;
 }
 
-void func_00295EB8(void *obj300, s16 id, ScriptSub *sub_arg, u16 *pc)
+void func_00295EB8(void *obj300, s16 id)
 {
     OpusPool *o;
     s16 *p;

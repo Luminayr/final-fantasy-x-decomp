@@ -741,8 +741,8 @@ void func_00144A90(void) {
     } while (i < 2);
 }
 
-int func_00144AC8(void) {
-    return AtelGetMesWinWork_0()->kind;
+int func_00144AC8(int id) {
+    return AtelGetMesWinWork(id)->kind;
 }
 
 typedef struct SysWinView {
