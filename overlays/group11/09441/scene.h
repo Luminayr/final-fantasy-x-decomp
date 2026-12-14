@@ -1,7 +1,7 @@
 #ifndef FFX_09441_SCENE_H
 #define FFX_09441_SCENE_H
 
-#include "p8_types.h"
+#include "p8_motion.h"
 #include "particle_emit_types.h"
 #include "target_track.h"
 
@@ -29,12 +29,7 @@ typedef struct {
     int turnFrames, moveFrames, characterKey, ready;
 } SceneWork;
 
-typedef struct {
-    u8 pad00[0x14];
-    int word14;
-} SceneState;
-
-extern SceneState D_01B09388;
+extern P8Motion D_01B09388;
 extern SceneWork *D_01B093A8;
 extern P8PppMgr D_01B092E0;
 extern P8Targets D_01B007C0;

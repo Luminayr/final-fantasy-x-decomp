@@ -1,95 +1,51 @@
+#include "p9_camera.h"
+#include "particle_shake.h"
+#include "task_transition.h"
+#include "p8_character_path.h"
 #include "p9_vm.h"
 #include "p8_particle_setup.h"
 #include "vu0.h"
-
-typedef struct {
-    u8 pad00[0x50];
-    float f50;
-    float f54;
-    float f58;
-    u8 pad5c[0x4];
-    float f60;
-    float f64;
-    float f68;
-} Cam9297;
-
-typedef struct {
-    u8 pad00[0x20];
-    float v20[4];
-    float v30[4];
-    u8 pad40[0x10];
-    float v50[4];
-    float v60[4];
-    float v70[4];
-    float v80[4];
-    u8 pad90[0x8];
-    int f98;
-    float f9c;
-    int fa0;
-    int fa4;
-} Sub7440;
-
-typedef struct {
-    u8 pad00[0xC4];
-    float fc4;
-    u8 padc8[0x8];
-    float posd0[4];
-    float fe0;
-    u8 pade4[0x4];
-    float fe8;
-    u8 padec[0x44];
-} SubObj9297;
-
-typedef struct {
-    int f00;
-    int f04;
-    float f08;
-    int f0c;
-    int f10;
-    int f14;
-    int f18;
-} Sub7500;
 
 extern u8 g_heap_buf[];
 extern void *g_7cf0;
 extern void *g_7cf4;
 extern P8PppMgr g_7590;
-extern Sub7440 g_7440;
-extern Sub7500 g_7500;
+extern P8CharacterPath g_7440;
+extern ParticleShake g_7500;
 extern P9Vm g_7530;
-extern SubObj9297 g_objs[6];
+extern P8PObj g_objs[6];
 extern u8 g_res_data[];
 extern u8 g_hdr_40[];
-extern u8 g_5e0[];
+extern const P8MotCmd g_5e0[];
 extern P9Word g_568[];
-extern u8 g_630[];
-extern u8 g_648[];
+extern float g_630[];
+extern float g_648[];
 
-extern void ovl_3d90(void *, void *, void *, int);
-extern void ovl_6e68(void *, int, void *, int, float, float, float);
-extern void ovl_2f30(int, void *, void *);
+extern void ovl_3d90(P8PppMgr *, void *, void *, int);
+extern void ovl_6e68(P8CharacterPath *, int, void *, int, float, float, float);
+extern void ovl_2f30(int, P8Motion *, const P8MotCmd *);
 extern void ovl_20c0(int);
 extern void ovl_51f0(int);
 extern void ovl_54d8(int);
-extern Cam9297 *ovl_5520(int);
+extern P9Camera *ovl_5520(int);
 extern void ovl_6d48(P9Vm *, P9Word *);
 extern P8Task *ovl_3b08(P8TaskFn);
 extern void ovl_3cd0(P8Task *);
 extern int ovl_6d68(P9Vm *);
-extern int ovl_3f48(void *, void *);
-extern void ovl_3288(void *, int);
+extern int ovl_3f48(P8PppMgr *, void *);
+extern void ovl_3288(P8Motion *, int);
 extern void ovl_22b0(int, int);
 extern void ovl_5330(void);
 extern void ovl_0b48(P8Task *);
-extern void ovl_3e68(void *, void *, int, int, int, int, float);
+extern P8PObj *ovl_3e68(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
 extern void ovl_1548(int, void *, int);
 extern float ovl_1420(int);
 extern int func_001B6790(int, void *);
 extern void ovl_2040(int, int);
 extern int ovl_1390(int);
 extern void func_00110570(int, int);
-extern void ovl_5638(void *, int, void *, int, int);
-extern void ovl_7190(void *, int);
+extern void ovl_5638(P9Camera *, int, float *, int, int);
+extern void ovl_7190(ParticleShake *, int);
 
 void ovl_09297_0cf8(P8Task *task);
 
@@ -98,7 +54,7 @@ int ovl_09297_0b68(void)
     float pos[4];
     u8 *heap = g_heap_buf;
     P8PppMgr *mgr = &g_7590;
-    Cam9297 *cam;
+    P9Camera *cam;
 
     g_7cf4 = heap + 0x40000;
     g_7cf0 = heap;
@@ -110,18 +66,18 @@ int ovl_09297_0b68(void)
     pos[2] = 60.0f;
     pos[3] = 1.0f;
     ovl_6e68(&g_7440, -1, pos, 28, 0.7f, 1.3f, 0.99f);
-    ovl_2f30(-1, &g_7440, g_5e0);
+    ovl_2f30(-1, &g_7440.motion, g_5e0);
     ovl_20c0(-1);
     ovl_51f0(1);
     ovl_54d8(0);
 
     cam = ovl_5520(-1);
-    cam->f50 = -376.0f;
-    cam->f54 = 65.0f;
-    cam->f58 = 199.0f;
-    cam->f60 = -199.0f;
-    cam->f64 = -5.0f;
-    cam->f68 = 64.0f;
+    cam->ref1.x = -376.0f;
+    cam->ref1.y = 65.0f;
+    cam->ref1.z = 199.0f;
+    cam->ref0.x = -199.0f;
+    cam->ref0.y = -5.0f;
+    cam->ref0.z = 64.0f;
 
     ovl_6d48(&g_7530, g_568);
     ovl_3cd0(ovl_3b08(ovl_09297_0cf8));
@@ -134,100 +90,97 @@ void ovl_09297_0cf8(P8Task *task)
     int b = ovl_3f48(&g_7590, g_7cf4);
 
     if (b == 1 && a == 1) {
-        P8Task *sub;
-        ovl_3288(&g_7440, 1);
+        ovl_3288(&g_7440.motion, 1);
         ovl_22b0(-1, 0);
         ovl_5330();
-        sub = task->top;
-        task->arg.value = 3;
-        sub->fn = ovl_0b48;
+        SetTaskCountdown(task, 3, ovl_0b48);
     }
 }
 
 void ovl_09297_0d98(void)
 {
-    SubObj9297 *obj;
+    P8PObj *obj;
 
     obj = &g_objs[2];
     ovl_3e68(&g_7590, obj, 2, 0, 0, 0, 0.48f);
-    ovl_1548(-1, obj->posd0, 2);
-    obj->fc4 = ovl_1420(-1);
-    obj->posd0[1] -= 8.0f;
-    obj->fe0 = -20.0f;
-    obj->fe8 = 20.0f;
+    ovl_1548(-1, obj->trans.f, 2);
+    obj->rot.v.y = ovl_1420(-1);
+    obj->trans.f[1] -= 8.0f;
+    obj->offset.v.x = -20.0f;
+    obj->offset.v.z = 20.0f;
 
     obj = &g_objs[0];
     ovl_3e68(&g_7590, obj, 0, 0x30, 0, 0, 0.8f);
-    ovl_1548(-1, obj->posd0, 1);
-    obj->fc4 = ovl_1420(-1);
-    obj->posd0[1] += 5.0f;
-    obj->fe8 = 20.0f;
+    ovl_1548(-1, obj->trans.f, 1);
+    obj->rot.v.y = ovl_1420(-1);
+    obj->trans.f[1] += 5.0f;
+    obj->offset.v.z = 20.0f;
 
     obj = &g_objs[4];
     ovl_3e68(&g_7590, obj, 4, 0x30, 0, 0, 0.6f);
-    ovl_1548(-1, obj->posd0, 1);
-    obj->fc4 = ovl_1420(-1);
+    ovl_1548(-1, obj->trans.f, 1);
+    obj->rot.v.y = ovl_1420(-1);
 
     obj = &g_objs[1];
     ovl_3e68(&g_7590, obj, 1, 0x64, 0, 0, 0.6f);
-    obj->posd0[0] = -194.0f;
-    obj->posd0[1] = 50.0f;
-    obj->posd0[2] = 60.0f;
+    obj->trans.f[0] = -194.0f;
+    obj->trans.f[1] = 50.0f;
+    obj->trans.f[2] = 60.0f;
 
     obj = &g_objs[5];
     ovl_3e68(&g_7590, obj, 5, 0x8A, 0, 0, 0.5f);
-    obj->posd0[0] = -224.0f;
-    obj->posd0[1] = 30.0f;
-    obj->posd0[2] = 60.0f;
+    obj->trans.f[0] = -224.0f;
+    obj->trans.f[1] = 30.0f;
+    obj->trans.f[2] = 60.0f;
 }
 
 void ovl_09297_0f98(void)
 {
     float pos[4];
-    Sub7440 *s = &g_7440;
+    P8CharacterPath *s = &g_7440;
 
-    func_001B6790(s->fa0, pos);
+    func_001B6790(s->characterId, pos);
     pos[3] = 1.0f;
-    MMI_COPY_LQ_A3(s->v20, pos);
-    MMI_COPY_SQ_A3(s->v20);
+    MMI_COPY_LQ_A3(&s->origin, pos);
+    MMI_COPY_SQ_A3(&s->origin);
 
     pos[1] += 300.0f;
-    MMI_COPY_LQ_A3(s->v30, pos);
-    MMI_COPY_SQ_A3(s->v30);
+    MMI_COPY_LQ_A3(&s->destination, pos);
+    MMI_COPY_SQ_A3(&s->destination);
 
-    s->v80[0] = 0.0f;
-    s->v80[1] = 300.0f;
-    s->v80[2] = 0.0f;
-    s->v80[3] = 1.0f;
-    MMI_COPY_LQ_A3(s->v50, s->v80);
-    MMI_COPY_SQ_A3(s->v50);
-    MMI_COPY_LQ_A3(s->v60, s->v80);
-    MMI_COPY_SQ_A3(s->v60);
-    MMI_COPY_LQ_A3(s->v70, s->v80);
-    MMI_COPY_SQ_A3(s->v70);
+    s->control[4].x = 0.0f;
+    s->control[4].y = 300.0f;
+    s->control[4].z = 0.0f;
+    s->control[4].w = 1.0f;
+    MMI_COPY_LQ_A3(&s->control[1], &s->control[4]);
+    MMI_COPY_SQ_A3(&s->control[1]);
+    MMI_COPY_LQ_A3(&s->control[2], &s->control[4]);
+    MMI_COPY_SQ_A3(&s->control[2]);
+    MMI_COPY_LQ_A3(&s->control[3], &s->control[4]);
+    MMI_COPY_SQ_A3(&s->control[3]);
 
-    s->fa4 = 50;
-    s->f9c = 0.02f;
-    s->f98 = 0;
+    s->remaining = 50;
+    s->increment = 0.02f;
+    s->progress = 0.0f;
     ovl_2040(-1, 0);
     func_00110570(ovl_1390(-1), 0);
 }
 
 void ovl_09297_1078(void)
 {
-    Cam9297 *cam = ovl_5520(-1);
+    P9Camera *cam = ovl_5520(-1);
 
-    cam->f50 = 128.0f;
-    cam->f54 = -16.0f;
-    cam->f58 = 62.0f;
-    cam->f60 = -270.0f;
-    cam->f64 = -13.0f;
-    cam->f68 = 62.0f;
+    cam->ref1.x = 128.0f;
+    cam->ref1.y = -16.0f;
+    cam->ref1.z = 62.0f;
+    cam->ref0.x = -270.0f;
+    cam->ref0.y = -13.0f;
+    cam->ref0.z = 62.0f;
 }
 
 void ovl_09297_10d8(void)
 {
-    Cam9297 *cam = ovl_5520(-1);
+    P9Camera *cam = ovl_5520(-1);
 
     ovl_5638(cam, 0, g_630, 2, 40);
     ovl_5638(cam, 1, g_648, 2, 40);
@@ -235,13 +188,13 @@ void ovl_09297_10d8(void)
 
 void ovl_09297_1138(void)
 {
-    Sub7500 *s = &g_7500;
+    ParticleShake *s = &g_7500;
 
     ovl_7190(s, 0x30);
-    s->f04 = 0;
-    s->f08 = 2.0f;
-    s->f0c = 0;
-    s->f10 = 0;
-    s->f14 = 0;
-    s->f18 = 0;
+    s->curve[0][0] = 0.0f;
+    s->curve[0][1] = 2.0f;
+    s->curve[0][2] = 0.0f;
+    s->curve[1][0] = 0.0f;
+    s->curve[1][1] = 0.0f;
+    s->curve[1][2] = 0.0f;
 }

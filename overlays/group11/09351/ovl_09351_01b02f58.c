@@ -17,7 +17,7 @@ extern void func_002DD318(float *, float *, float);
 extern void func_002DD998(float *, float *, float);
 
 extern void func_01B079E8(s32, float *, float *);
-extern s32 func_01B07C98(ParticleTarget *);
+extern s32 func_01B07C98(P8Motion *);
 
 static __inline__ void wrap_ang_9351(float *p, float d) {
     float v = *p + d;
@@ -55,7 +55,7 @@ void func_01B02F58(P8Task *task) {
     v0[3] = 0.0f;
 
     for (i = 0; i < D_01B011F0.count; i++, elem++) {
-        if (func_01B07C98(elem) == 0) {
+        if (func_01B07C98(&elem->motion) == 0) {
             allDone = 0;
         }
         if (elem->finished == 0) {

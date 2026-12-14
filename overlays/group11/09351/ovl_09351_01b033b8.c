@@ -51,7 +51,7 @@ void func_01B033B8(void)
         float v;
         float dist;
 
-        e->active = 1;
+        e->motion.done = 1;
         func_01B061F8(i, v00, 0);
         h = func_01B06648(i);
         e->position[1] = v00[1];

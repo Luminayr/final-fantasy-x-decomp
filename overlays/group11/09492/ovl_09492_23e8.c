@@ -11,7 +11,7 @@ extern void func_01B021B0(TargetMotion *);
 extern void func_01B02358(TargetMotion *);
 extern void func_01B029C0(int, float);
 extern void func_01B02A30(int, void *, int);
-extern void func_01B04770(State9078 *, int);
+extern void func_01B04770(P8Motion *, int);
 extern void func_01B04A40(void *, int, void *, int);
 extern float func_01B06358(float, float);
 

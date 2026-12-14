@@ -1,18 +1,18 @@
 #include "scene.h"
 
-extern u8 g_data_620[];
-extern u8 g_data_630[];
-extern State9078 g_state_9078;
+extern const P8MotCmd g_data_620[];
+extern const P8MotCmd g_data_630[];
+extern P8Motion g_state_9078;
 
 extern void func_ovl_1610(TargetMotion *);
 extern void func_ovl_2a30(int, void *, int);
-extern void func_ovl_4418(int, State9078 *, void *);
+extern void func_ovl_4418(int, P8Motion *, const P8MotCmd *);
 extern float func_ovl_6358(float, float);
 
 void func_01B02358(TargetMotion *s)
 {
     float ang;
-    void *tbl;
+    const P8MotCmd *tbl;
 
     func_ovl_1610(s);
     ang = func_ovl_6358(s->initialRotation[1], s->targetRotation[1]);

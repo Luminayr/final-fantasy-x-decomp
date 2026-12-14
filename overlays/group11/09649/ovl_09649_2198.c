@@ -29,7 +29,7 @@ void func_01B02198(void) {
     for (i = 0; i < count; i++) {
         float dist, angle, speed;
 
-        target->active = 1;
+        target->motion.done = 1;
         func_01B04098(i, position, 0);
         func_01B044E8(i);
         target->position[1] = position[1];

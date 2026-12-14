@@ -1,7 +1,7 @@
 #ifndef OVL_09492_SCENE_H
 #define OVL_09492_SCENE_H
 
-#include "p8_types.h"
+#include "p8_motion.h"
 #include "p9_vm.h"
 
 typedef struct {
@@ -31,12 +31,7 @@ typedef struct {
     int unk0, count;
 } TargetList;
 
-typedef struct {
-    u8 pad00[0x14];
-    int f14;
-} State9078;
-
-extern State9078 D_01B09078;
+extern P8Motion D_01B09078;
 extern TargetList D_01B00678;
 extern P8PppMgr D_01B08FD0;
 extern TargetScene *D_01B09098;

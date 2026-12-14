@@ -1,4 +1,5 @@
 #include "scene.h"
+#include "p8_particle_setup.h"
 
 extern u8 D_01B00040[];
 extern P9Word D_01B00558[];
@@ -12,10 +13,9 @@ extern u8 D_01B0EA20[];
 extern u8 D_01B71000[];
 
 extern void func_001CDDD8(int);
-extern int func_002B49A0(void *, int, int);
 extern void func_01B00D88(void);
 extern void func_01B00ED8(void);
-extern int func_01B044D0(State9078 *);
+extern int func_01B044D0(P8Motion *);
 extern void func_01B04860(int);
 extern P8Task *func_01B04FF0(P8TaskFn);
 extern void func_01B05070(P8Task *);
@@ -41,7 +41,7 @@ int func_01B00B58(void)
     D_01B09010 = 0;
     D_01B0909C = base + 0x140000;
     D_01B09098 = (TargetScene *)(base + 0x190000);
-    ctx->cfg = (P8PppCfg *)func_002B49A0(D_01B0EA20, 8, 0);
+    ctx->cfg = P8ParticleConfig(D_01B0EA20, 0);
     func_01B05278(ctx, D_01B00040, base, 0x40000);
     func_01B00D88();
     func_01B088E0(&D_01B09018, D_01B00558);

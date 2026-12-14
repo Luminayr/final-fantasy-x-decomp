@@ -8,7 +8,7 @@ static inline void copy_vec(void *dst, void *src) {
 extern ParticleScene9649 *D_01B0B1F8;
 extern s32 D_01B008F4;
 extern u8 D_01B0B130[];
-extern u8 D_01B0B1D8[];
+extern P8Motion D_01B0B1D8;
 
 extern void func_01B04098(s32, float *, s32);
 extern void func_01B05888(s32, void *, void *);
@@ -17,7 +17,7 @@ extern void func_01B034F0(ParticleModel *);
 extern void func_01B0A1D8(void *, s32);
 extern s32 func_002EFD78(void);
 extern void func_01B05308(s32, void *);
-extern void func_01B05DD8(void *, s32);
+extern void func_01B05DD8(P8Motion *, s32);
 extern void func_01B04EA0(s32);
 
 void func_01B03588(void) {
@@ -32,7 +32,7 @@ void func_01B03588(void) {
 
     for (i = 0; i < count; i++) {
         s32 trigger;
-        target->active = 1;
+        target->motion.done = 1;
         func_01B04098(i, v, 3);
         trigger = delay + 16;
 
@@ -86,6 +86,6 @@ void func_01B03588(void) {
     }
 
     func_01B05308(-1, 0);
-    func_01B05DD8(D_01B0B1D8, 0);
+    func_01B05DD8(&D_01B0B1D8, 0);
     func_01B04EA0(1);
 }

@@ -4,7 +4,7 @@
 
 #include "particle_emit_types.h"
 #include "particle_shake.h"
-#include "p8_types.h"
+#include "p8_motion.h"
 #include "mdc_draw.h"
 
 typedef struct {
@@ -56,9 +56,7 @@ typedef struct {
 } ParticleObjectConfig;
 
 typedef struct {
-    u8 pad00[0x14];
-    s32 active;
-    u8 pad18[8];
+    P8Motion motion;
     float matrix[16];
     float velocity[4], acceleration[4];
     float rotation[4], position[4], scale[4];

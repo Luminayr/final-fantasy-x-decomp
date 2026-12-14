@@ -14,7 +14,7 @@ extern ParticleScene9351 *D_01B0E828;
 extern s32 D_01B011F4;
 extern u8 D_01B0D6B8[];
 extern void D_01B05658(ParticleModel *);
-extern u8 D_01B0E808[];
+extern P8Motion D_01B0E808;
 
 extern void func_01B061F8(s32, void *, s32);
 extern void func_01B079E8(s32, void *, void *);
@@ -22,7 +22,7 @@ extern s32 func_01B08B18(void *, ParticleModel *, s32, s32, s32, ParticleModelUp
 extern void func_01B0C758(ParticleShake *, s32);
 extern s32 func_002EFD78(void);
 extern void func_01B07468(s32, s32);
-extern void func_01B07F38(void *, s32);
+extern void func_01B07F38(P8Motion *, s32);
 extern void func_01B07000(s32);
 
 extern void func_01B06840(void *);
@@ -52,7 +52,7 @@ void ovl_09351_01b056f0(void)
 
     for (i = 0; i < count; i++) {
         s32 trigger;
-        target->active = 1;
+        target->motion.done = 1;
         func_01B061F8(i, &sp00, 3);
         trigger = delay + 16;
         target->position[0] = sp00.f[0];
@@ -110,7 +110,7 @@ void ovl_09351_01b056f0(void)
     }
 
     func_01B07468(-1, 0);
-    func_01B07F38(D_01B0E808, 0);
+    func_01B07F38(&D_01B0E808, 0);
     func_01B07000(1);
 }
 

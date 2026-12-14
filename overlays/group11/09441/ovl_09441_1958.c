@@ -5,7 +5,7 @@ extern s32 D_01B00590[];
 extern float func_01B03200(s32);
 extern s32 func_001AF358(void);
 extern void func_01B03B68(void *);
-extern void func_01B00C70(void *);
+extern void func_01B00C70(P8Motion *);
 
 void func_01B01958(void) {
     float v[4];
@@ -40,14 +40,15 @@ void func_01B01958(void) {
         /* DEBT(ORDER): Read yaw before initializing the scene counters. */
         float y = *(volatile float *)&v[1];
         /* DEBT(ORDER): Preserve the three state stores before the yaw update. */
-        *(volatile s32 *)&s->turnFrames = 0x10;
-        *(volatile s32 *)&s->characterKey = -1;
-        *(volatile s32 *)&s->ready = 0;
+        volatile SceneWork *state = s;
+        state->turnFrames = 0x10;
+        state->characterKey = -1;
+        state->ready = 0;
         {
             /* DEBT(REG): Pass the state pointer in $4 while storing the target yaw. */
-            register SceneState *q __asm__("$4") = &D_01B09388;
+            register P8Motion *q __asm__("$4") = &D_01B09388;
             s->targetYaw = y;
-            q->word14 = 1;
+            q->done = 1;
             func_01B00C70(q);
         }
     }

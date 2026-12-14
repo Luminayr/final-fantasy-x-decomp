@@ -15,7 +15,6 @@ void func_01B00D88(void)
     TargetMotion *s1 = &s2->motion;
     /* DEBT(REG): Keep the lookup key in a2 for both preset searches. */
     register int id __asm__("$6");
-    /* DEBT(REG): Keep the lookup key in a2 for both preset searches. */
     /* DEBT(REG): Advance the preset index in a1. */
     register int idx __asm__("$5");
     int res;
@@ -73,5 +72,5 @@ void func_01B00D88(void)
     func_01B00EE0(-1);
     s2->character = -1;
     s2->done = 0;
-    D_01B09078.f14 = 1;
+    D_01B09078.done = 1;
 }

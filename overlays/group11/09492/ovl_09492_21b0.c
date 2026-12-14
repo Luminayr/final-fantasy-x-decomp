@@ -1,20 +1,20 @@
 #include "scene.h"
 
 extern u8 g_data_540[];
-extern u8 g_data_5a0[];
-extern u8 g_data_5c0[];
-extern u8 g_data_5e0[];
-extern u8 g_data_600[];
+extern const P8MotCmd g_data_5a0[];
+extern const P8MotCmd g_data_5c0[];
+extern const P8MotCmd g_data_5e0[];
+extern const P8MotCmd g_data_600[];
 extern void g_data_5910(P8PObj *);
 extern P8PppMgr g_env_8fd0;
-extern State9078 g_state_9078;
+extern P8Motion g_state_9078;
 extern u8 g_buf_ea20[];
 
 extern float func_002B3DB0(float);
 extern void func_ovl_1610(TargetMotion *);
 extern int func_ovl_27e0(int);
 extern void func_ovl_2a30(int, void *, int);
-extern void func_ovl_4418(int, State9078 *, void *);
+extern void func_ovl_4418(int, P8Motion *, const P8MotCmd *);
 extern void func_ovl_4ad8(void *, void *, void *);
 extern void func_ovl_4ce0(void *, int, int);
 extern P8PObj *func_ovl_5350(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
@@ -24,7 +24,7 @@ void func_01B021B0(TargetMotion *s)
 {
     int flag = s->side;
     float ang;
-    void *tbl;
+    const P8MotCmd *tbl;
     float scale;
     int idx;
     P8PObj *p;
