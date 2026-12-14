@@ -58,9 +58,9 @@ void func_00254B68(int i)
     D_006A31D0[i] = 0;
 }
 
-int func_00254B90(void)
+s32 *func_00254B90(void)
 {
-    return ((int *)GetCD())[12]; /* DEBT(CAST): word 0x30 of the SysVt block */
+    return GetCD()->fileNames;
 }
 
 extern char D_006A3210[];
@@ -68,7 +68,7 @@ extern char *func_0011A480(void);
 
 int func_00254BB0(int idx)
 {
-    s32 *tbl = (s32 *)func_00254B90();
+    s32 *tbl = func_00254B90();
     char *src = 0;
 
     if (tbl != 0 && idx < tbl[0]) {
@@ -129,7 +129,7 @@ int CDfileName_PC(int a)
 {
     SysVt *vt = GetCD();
 
-    return func_00254BB0(vt->f20 + a);
+    return func_00254BB0(vt->groupBase + a);
 }
 
 int func_00254EB8(int i, int a)
@@ -158,7 +158,7 @@ s32 CDfileSize_PC(s32 id) {
     if (D_005661F4 != 0) {
         size = func_00162ED8(id);
     } else {
-        idx = cd->f20 + id;
+        idx = cd->groupBase + id;
         if (func_00254B90() != 0) {
             name = func_00254BB0(idx);
             if (name != 0) {
@@ -230,22 +230,6 @@ s32 func_00255100(const char *name, s32 *size_out) {
     return buf;
 }
 
-typedef struct {
-    s32 size;
-    u8 *dst;
-    s32 file_id;
-    u8 pad0C[0x10];
-    s32 lsn;
-    s32 callback;
-    u8 pad24[4];
-    s32 file_type;
-    s32 stored_size;
-    u8 pad30;
-    s8 active;
-    s8 cancel;
-    s8 compressed;
-    u8 pad34[4];
-} PcReadRequest;
 
 typedef struct {
     u8 pad00[0xC];
@@ -255,12 +239,10 @@ typedef struct {
     char name[1];
 } PcFileEntry;
 
-extern PcReadRequest D_0078E530[];
 extern char D_0078F330[][0x80];
 extern char D_006A3410[];
 extern char D_00573868[];
 extern volatile u8 D_0030DE34;
-extern PcReadRequest *D_0057CB80;
 
 extern s32 func_00162D68(void);
 extern void func_00162E00(int);
@@ -269,32 +251,22 @@ extern void func_0017135C(int);
 extern void func_002F8660(int);
 extern int Sa_CdRead_task(int, int, void *, void *, int);
 extern void TkSignalSemaBGThread(void);
-extern void cd_decode_data(s32);
-extern void func_00163958(void *);
-
-typedef struct {
-    u8 pad00[0x5C];
-    s32 fd;
-    u8 pad60[0x10];
-    s32 reading;
-    s32 request_index;
-} PcReadState;
 
 void func_00255238(void)
 {
     u8 read_mode[0x10];
     int status;
     u8 *scratch_payload;
-    PcReadState *cd;
+    SysVt *cd;
     u8 *scratch;
     int i;
-    int callback;
+    CdCompletion callback;
 
-    cd = (PcReadState *)GetCD();
+    cd = GetCD();
     scratch = (u8 *)func_00162D68();
     scratch_payload = scratch + 5;
     for (i = 0; i < 64; i++) {
-        PcReadRequest *req = &D_0078E530[i];
+        CdReadRequest *req = &D_0078E530[i];
         if (req->active == 0) {
             continue;
         }
@@ -330,7 +302,7 @@ void func_00255238(void)
                     func_0017135C(1);
                 }
                 func_002F8660(0);
-                func_002FCB20(fd, req->dst, entry->size);
+                func_002FCB20(fd, req->buffer.dst, entry->size);
                 while (1) {
                     func_002FD050(fd, 1, &status);
                     if (status == 0)
@@ -349,26 +321,26 @@ void func_00255238(void)
                     sectors = total / 0x800;
                     if (sectors != 0 && total > 0) {
                         remainder = sectors << 11;
-                        Sa_CdRead_task(req->lsn, total, req->dst, read_mode, req->file_type);
+                        Sa_CdRead_task(req->lsn, total, req->buffer.dst, read_mode, req->file_type);
                         total -= remainder;
                         func_002F8660(0);
-                        func_002EEF1C(req->dst, req->dst + 5, remainder);
+                        func_002EEF1C(req->buffer.dst, req->buffer.dst + 5, remainder);
                         Sa_CdRead_task(req->lsn + sectors, 0x800, scratch, read_mode,
                                        req->file_type);
                         func_002F8660(0);
-                        func_002EEF1C(req->dst + remainder, scratch, total - 5);
+                        func_002EEF1C(req->buffer.dst + remainder, scratch, total - 5);
                         goto check_callback;
                     } else {
                         Sa_CdRead_task(req->lsn, 0x800, scratch, read_mode, req->file_type);
                         func_002F8660(0);
-                        func_002EEF1C(req->dst, scratch_payload, total - 5);
+                        func_002EEF1C(req->buffer.dst, scratch_payload, total - 5);
                         goto check_callback;
                     }
                 } else {
                     total = req->stored_size;
                     sectors = total / 0x800;
                     if (sectors != 0) {
-                        Sa_CdRead_task(req->lsn, *(volatile int *)&req->stored_size, req->dst,
+                        Sa_CdRead_task(req->lsn, *(volatile int *)&req->stored_size, req->buffer.dst,
                                        read_mode, req->file_type);
                         remainder = total & 0x7FF;
                         if (remainder != 0) {
@@ -387,7 +359,7 @@ void func_00255238(void)
                         remainder = total & 0x7FF;
                     }
                     func_002F8660(0);
-                    func_002EEF1C(req->dst + total - remainder, scratch, remainder);
+                    func_002EEF1C(req->buffer.dst + total - remainder, scratch, remainder);
                 after_copy:
                     if (req->compressed == 0) {
                         goto sync_callback;
@@ -399,7 +371,7 @@ void func_00255238(void)
                         {
                             register int decode_state __asm__("$3");
                             D_0030DE34 = 1;
-                            D_0057CB80 = req;
+                            D_0057CB80.request = req;
                             TkSignalSemaBGThread();
                             decode_state = D_0030DE34;
                             __asm__("" : "+r"(decode_state));
@@ -411,7 +383,7 @@ void func_00255238(void)
                             }
                         }
                     } else {
-                        cd_decode_data((s32)req);
+                        cd_decode_data(req);
                         __asm__("" : : "r"(i));
                     }
                 }
@@ -419,53 +391,53 @@ void func_00255238(void)
                 if (req->lsn != 0) {
                     char *path = D_0078F330[i];
                     int fd = func_002FC4E0(path, 1);
-                    cd->fd = fd;
+                    cd->fd5C = fd;
                     func_00254FF8(fd, path);
-                    func_002FC8E8(cd->fd, req->lsn << 11, 0);
+                    func_002FC8E8(cd->fd5C, req->lsn << 11, 0);
                     func_002F8660(0);
-                    func_002FCB20(cd->fd, req->dst, req->size);
-                    func_002FC768(cd->fd);
+                    func_002FCB20(cd->fd5C, req->buffer.dst, req->size);
+                    func_002FC768(cd->fd5C);
                     func_002F8660(0);
                     goto check_callback;
                 } else {
                     char *path = D_0078F330[i];
                     int fd = func_002FC4E0(path, 0x8001);
-                    cd->fd = fd;
+                    cd->fd5C = fd;
                     func_00254FF8(fd, path);
                     func_002F8660(0);
-                    func_002FCB20(cd->fd, req->dst, req->size);
+                    func_002FCB20(cd->fd5C, req->buffer.dst, req->size);
                     while (1) {
-                        func_002FD050(cd->fd, 1, &status);
+                        func_002FD050(cd->fd5C, 1, &status);
                         if (status == 0)
                             break;
                         func_0017135C(1);
                     }
-                    func_002FC768(cd->fd);
+                    func_002FC768(cd->fd5C);
                     func_002F8660(0);
                 }
             }
         }
     sync_callback:
-        /* Reload the callback on paths that can complete through the background reader. */
+        /* DEBT(ORDER): reload the callback on paths that can complete through the background reader. */
         __asm__("" ::: "memory");
     check_callback:
-        callback = req->callback;
+        callback = req->completion.callback;
         if (callback != 0) {
             func_00163958(req);
         }
         cd->reading = 0;
         cd->request_index = -1;
-        cd->fd = -1;
+        cd->fd5C = -1;
         req->active = 0;
     }
 }
 
 void PcFileTblSet(int name) /* DEBT(TYPE): funcs.h declares the path as int */
 {
-    if (D_0078E498.f30 != 0) {
-        func_0011D590(D_0078E498.f30, 10);
+    if (D_0078E498.fileNames != 0) {
+        func_0011D590((s32)D_0078E498.fileNames, 10);
     }
-    D_0078E498.f30 = func_00255100((const char *)name, 0);
+    D_0078E498.fileNames = (s32 *)func_00255100((const char *)name, 0);
 }
 
 void pc_fat_index_filename_set(void)
@@ -482,18 +454,18 @@ void pc_fat_index_filename_set(void)
         D_003270E0.language[0] = language[0];
         D_003270E0.language[1] = language[1];
         /* DEBT(CAST): each T6LanguageConfig is the file path, patched with the language code */
-        D_0078E498.f28 = func_00255020((const char *)&D_00327080, 0);
-        D_0078E498.f2C = func_00255020((const char *)&D_003270B0, 0);
-        D_0078E498.f30 = func_00255100((const char *)&D_003270E0, 0);
+        D_0078E498.fat = (u32 *)func_00255020((const char *)&D_00327080, 0);
+        D_0078E498.groupOffsets = (s16 *)func_00255020((const char *)&D_003270B0, 0);
+        D_0078E498.fileNames = (s32 *)func_00255100((const char *)&D_003270E0, 0);
         return;
     }
     D_00327110.b1A = language[0];
     D_00327110.b1B = language[1];
     D_00327138.b1A = language[0];
     D_00327138.b1B = language[1];
-    D_0078E498.f28 = func_00255020(&D_00327110, 0);
-    D_0078E498.f2C = func_00255020(&D_00327138, 0);
-    D_0078E498.f30 = 0;
+    D_0078E498.fat = (u32 *)func_00255020(&D_00327110, 0);
+    D_0078E498.groupOffsets = (s16 *)func_00255020(&D_00327138, 0);
+    D_0078E498.fileNames = 0;
 }
 
 u8 *func_002558E0(void)
@@ -522,30 +494,30 @@ s32 func_00255920(void)
     return func_00255020((const char *)&D_00327190, 0);
 }
 
-int func_00255960(void)
+int func_00255960(int sector, u8 *dst, int size, CdCompletion callback, const CdReadRequest *args)
 {
-    return func_00164648();
+    return func_00164648(sector, dst, size, callback, args);
 }
 
-int func_00255980(void)
+int func_00255980(int group, int index)
 {
     return -1;
 }
 
-int func_00255988(void)
+int func_00255988(int sector)
 {
     return -1;
 }
 
 void PcReadFunc_set(void)
 {
-    T6_VT->f14 = (int (*)())CDfileSize_PC;
-    T6_VT->f58 = (int (*)())CDfileName_PC;
-    T6_VT->f54 = (int (*)())func_00255020;
+    T6_VT->f14 = CDfileSize_PC;
+    T6_VT->fileName.pc = CDfileName_PC;
+    T6_VT->loadFile.pc = func_00255020;
     T6_VT->f68 = func_00255238;
-    T6_VT->f60 = (int (*)())PcFileTblSet;
-    T6_VT->f78 = (int (*)())func_00255960;
-    T6_VT->f88 = (int (*)())func_00255980;
-    T6_VT->f8C = (int (*)())func_00255988;
-    T6_VT->f04 = (int (*)())func_00254FD0;
+    T6_VT->setFileTable.pc = PcFileTblSet;
+    T6_VT->readSectors = func_00255960;
+    T6_VT->f88 = func_00255980;
+    T6_VT->f8C = func_00255988;
+    T6_VT->f04 = func_00254FD0;
 }

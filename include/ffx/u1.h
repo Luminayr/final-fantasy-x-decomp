@@ -46,14 +46,7 @@ int func_002E0C98(struct CdFileInfo *fp, const u8 *name);
 void func_00165828(char *fmt, va_list ap);
 void func_00165A38(char *fmt, ...);
 
-typedef struct Rec57CB80 { /* DEBT(NAME): named after D_0057CB80 */
-    s32 w00;
-    s32 *sizes; /* in sectors, one per entry of D_00597490 */
-    s32 w08;
-    s32 w0C;
-} Rec57CB80;
 
-extern Rec57CB80 D_0057CB80;
 extern s8 D_0030DE4D;
 extern s8 D_0030DE4F;
 extern u8 D_00596070[0x1400];

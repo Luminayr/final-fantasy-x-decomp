@@ -244,11 +244,6 @@ extern char D_0056BB20[]; /* "libmscd.c" */
 
 extern char D_0056BB50[]; /* assert text "PCload  DVD MODE ONLY" */
 
-typedef struct Q3Obj20 { /* DEBT(NAME): guessed: object carrying a callback at 0x20 */
-    u8 pad_00[0x20];
-    void (*fn)(void);
-} Q3Obj20;
-
 extern u8 D_00591F50[]; /* DEBT(TYPE): element type unknown, only its address is used */
 
 extern int D_0030D414;

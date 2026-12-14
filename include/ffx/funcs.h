@@ -3037,9 +3037,9 @@ int func_00254FD0(int a);
 void PcFileTblSet(int a);
 u8 *func_002558E0(void);
 s32 func_00255920(void);
-int func_00255960(void);
-int func_00255980(void);
-int func_00255988(void);
+int func_00255960(int sector, u8 *dst, int size, CdCompletion callback, const CdReadRequest *args);
+int func_00255980(int group, int index);
+int func_00255988(int sector);
 void func_00256098(void);
 void func_002560B8(void);
 void func_002560C0(void);
@@ -3172,8 +3172,10 @@ void func_002754B8(ScriptWork *base, T6_PrEnt *ctx);
 void func_002754F8(void);
 /* Callees below are partly INCLUDE_ASM. For those, argument count, void/int return and pointer-vs-int were read from the disassembly; widths stay `int` (narrowing parameters to u8/u16 changes caller codegen, tested). Prototypes that still disagree with the asm carry their own DEBT(TYPE). */
 SysVt *GetCD(void);
-int func_00163158(u8 *p);
-int func_00164648(); /* DEBT(TYPE): asm reads (int a, int b, int c, int d, int e); C callers c_255780.c:36 pass 0 */
+int func_00163158(int index);
+void cd_decode_data(CdReadRequest *rec);
+void func_00163958(CdReadRequest *rec);
+int func_00164648(int sector, u8 *dst, int size, CdCompletion callback, const CdReadRequest *args);
 void func_001660B0(void);
 void func_00198318(void *a);
 int MsSetCountryName(void *a);

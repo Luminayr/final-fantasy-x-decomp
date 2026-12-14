@@ -219,7 +219,7 @@ typedef struct TexRect {
 void TODrawMenuPlateXYWC2_Rfix(int a, int b, int x, int y, int w, u32 c0, u32 c1);
 
 extern char D_00570A38[];
-void func_0020CC20(const char *name, int id, void *buf);
+void func_0020CC20(int group, int id, void *buf);
 
 extern s8 D_003238C8;
 extern s8 D_003238C9;

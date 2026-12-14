@@ -44,45 +44,11 @@ extern int D_0030DE30;
 #ifndef FFX_V1_H
 extern volatile u8 D_0030DE34;
 #endif
-void cd_decode_data(s32 a);
 void hd_file_read_th_main(void);
 
 /* ---- c_162DE0 (func_00162E00, func_001630B0, func_00163110, func_00163710) ---- */
-/* DEBT(NAME): 0x38-byte record at D_0078E530 */
-typedef struct G1Rec78E530 {
-    s32 w00;
-    s32 w04;
-    s32 w08;
-    s32 w0C;
-    s32 w10;
-    s32 w14;
-    s32 w18;
-    s32 w1C;
-    s32 w20;
-    s32 id;
-    s32 w28;
-    s32 w2C;
-    s8 b30;
-    s8 used;
-    s8 flag;
-    s8 b33;
-    s8 b34;
-    u8 pad35[3];
-} G1Rec78E530;
-
-/* DEBT(NAME): view of Unk78E498 (D_0078E498) exposing the table offset at +0x20 and table pointer at +0x28 */
-typedef struct G1Vt78E498 {
-    u8 pad00[0x20];
-    s32 w20;
-    s32 w24;
-    u32 *p28;
-    s16 *p2C;
-} G1Vt78E498;
-#define G1_VT78E498 ((G1Vt78E498 *)&D_0078E498) /* DEBT(CAST): Unk78E498 in types.h has pad18[0x18] over 0x20..0x2B */
-
 extern s32 D_0078E4B0;
 extern u8 D_0078F330[][0x80];
-extern G1Rec78E530 D_0078E530[];
 extern u8 D_0030DE20[];
 int func_0015B850(void);
 int func_002E1700(int a);

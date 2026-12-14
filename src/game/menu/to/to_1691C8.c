@@ -1711,15 +1711,15 @@ void func_0016BCE0(u32 arg0)
     D_0078E498.f10(_to_D_0030E070.w1C);
     size = D_0078E498.f14(_to_D_0030E070.w18);
     D_0030E0CC = func_0016BB88(0, size);
-    D_0078E498.f00(_to_D_0030E070.w18, D_0030E0CC, 0, 0);
-    D_0078E498.f08(0);
+    D_0078E498.f0(_to_D_0030E070.w18, D_0030E0CC, 0, 0);
+    D_0078E498.f8(0);
     _to_D_0030E070.w24 = D_00597E34 = func_0016B5B0(D_0030E0CC);
     func_0016BC30(size);
     D_0030E0CC = 0;
 
     D_0030E060 = func_0016BB88(1, D_0078E498.f14(0x12));
-    D_0078E498.f00(0x12, D_0030E060, 0, 0);
-    D_0078E498.f08(0);
+    D_0078E498.f0(0x12, D_0030E060, 0, 0);
+    D_0078E498.f8(0);
     TOFTCTransfer((struct FtcHdr *)D_0030E060);
 
     {
@@ -1747,38 +1747,38 @@ void func_0016BCE0(u32 arg0)
         size = ((int (*)(int))((s32 *)&D_0078E498)[5])(0xF);
         D_0057CB90 = size;
         _bce0_D8 = (void *)func_0016BB88(1, size);
-        D_0078E498.f00(0xF, _bce0_D8, 0, 0);
-        D_0078E498.f08(0);
+        D_0078E498.f0(0xF, _bce0_D8, 0, 0);
+        D_0078E498.f8(0);
 
         _bce0_D0 = (void *)func_0016BB88(1, D_0078E498.f14(0x10));
-        D_0078E498.f00(0x10, _bce0_D0, 0, 0);
-        D_0078E498.f08(0);
+        D_0078E498.f0(0x10, _bce0_D0, 0, 0);
+        D_0078E498.f8(0);
 
         _bce0_D4 = (void *)func_0016BB88(1, D_0078E498.f14(0x11));
-        D_0078E498.f00(0x11, _bce0_D4, 0, 0);
-        D_0078E498.f08(0);
+        D_0078E498.f0(0x11, _bce0_D4, 0, 0);
+        D_0078E498.f8(0);
 
         D_0078E498.f10(1);
         size = D_0078E498.f14(0xD);
         dvd_hdd_copy_system_cnf_buff = (u8 *)func_0016BB88(1, size + 4);
         D_0030E05C = size;
         dvd_hdd_copy_system_cnf_buff[0] = 0;
-        D_0078E498.f00(0xD, dvd_hdd_copy_system_cnf_buff, 0, 0);
-        D_0078E498.f08(0);
+        D_0078E498.f0(0xD, dvd_hdd_copy_system_cnf_buff, 0, 0);
+        D_0078E498.f8(0);
         dvd_hdd_copy_system_cnf_buff[D_0030E05C] = 0;
         D_0078E498.f10(_to_D_0030E070.w1C);
     } else {
         D_0030E0C0 = (ChrRec1D8 *)func_0016BB88(1, D_0078E498.f14(0));
-        D_0078E498.f00(0, D_0030E0C0, 0, 0);
-        D_0078E498.f08(0);
+        D_0078E498.f0(0, D_0030E0C0, 0, 0);
+        D_0078E498.f8(0);
     }
     {
         int p = func_0016BB88(1, D_0078E498.f14(_to_D_0030E070.w14));
         int id = _to_D_0030E070.w14;
         D_0030E0C8 = p;
-        D_0078E498.f00(id, p, 0, 0);
+        D_0078E498.f0(id, p, 0, 0);
     }
-    D_0078E498.f08(0);
+    D_0078E498.f8(0);
     D_0030E0BC = (s32)(void *)func_0016BB88(1, 0x42000);
     func_0016B7D8();
     if (arg0 == 4) {

@@ -7,13 +7,13 @@
 #include "ffx/t4.h"
 #include "ffx/v4.h"
 
-void *TODVDFileReadAuto(const char *name, int id)
+void *TODVDFileReadAuto(int group, int id)
 {
     SysVt *vt = GetCD();
     int size;
     void *buf;
 
-    vt->f10(name);
+    vt->f10(group);
     size = vt->f14(id);
     if (size == 0) {
         return 0;
@@ -22,7 +22,7 @@ void *TODVDFileReadAuto(const char *name, int id)
     if (buf == 0) {
         return 0;
     }
-    func_0020CC20(name, id, buf);
+    func_0020CC20(group, id, buf);
     return buf;
 }
 

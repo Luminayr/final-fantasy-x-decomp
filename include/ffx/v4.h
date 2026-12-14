@@ -74,7 +74,7 @@ extern V4Bar D_006928A8[];
 extern s16 D_00324354;
 int func_001B7028(int id);
 
-void *TODVDFileReadAuto(const char *name, int id); /* as defined in c_20C700.c */
+void *TODVDFileReadAuto(int group, int id); /* as defined in c_20C700.c */
 extern void *D_0066AF40; /* last block returned by TODVDFileReadAuto */
 
 /* 4 x s16 rectangle and 4-byte colour views of MenuSlot members (copied whole by _TODrawWindowHelp) */

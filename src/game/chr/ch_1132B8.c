@@ -31,11 +31,11 @@ void Ch_RomDataReadInit(void)
         buf = user_malloc(size, 6, D_00569748, 0x19);
         *p = buf;
         func_0011BB08(buf, D_00569750, i);
-        D_0078E498.f00(i, *p, 0, 0);
+        D_0078E498.f0(i, *p, 0, 0);
         i++;
         p++;
     } while (i < 7);
-    D_0078E498.f08(0);
+    D_0078E498.f8(0);
 }
 
 extern int (*D_0078E4A8)(int);
@@ -122,7 +122,7 @@ s32 Ch_DataRead(s32 id)
     req.w14 = 1;
     req.wC = id;
     req.w10 = mem;
-    D_0078E498.f00(idx, mem, Ch_RomReadChrCB, &req);
+    D_0078E498.f0(idx, mem, Ch_RomReadChrCB, &req);
     Cache_Entry(1, id, (s32)mem);
     Cache_Entry_NotYet(1, id, 1);
     return 0;
@@ -171,7 +171,7 @@ s32 Ch_MgrpRead(int id, int grp)
     req.w14 = 2;
     req.wC = key;
     req.w10 = mem;
-    D_0078E498.f00(idx, mem, Ch_RomReadChrCB, &req);
+    D_0078E498.f0(idx, mem, Ch_RomReadChrCB, &req);
     Cache_Entry(2, key, (s32)mem);
     Cache_Entry_NotYet(2, key, 1);
     return 0;
@@ -214,6 +214,6 @@ int Ch_RomReadEventMGRP(int file, int x)
     func_0011CFB8(mem, 3);
     req.wC = x;
     req.w10 = mem;
-    D_0078E498.f00(file, mem, func_00113810, &req);
+    D_0078E498.f0(file, mem, func_00113810, &req);
     return mem;
 }

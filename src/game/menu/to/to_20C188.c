@@ -261,11 +261,11 @@ void func_0020CBE8(void)
     TOTransImageHL(func_0020B8C0(), 0x3F00, 0x13, 0, 0, 0x100, 0x100);
 }
 
-void func_0020CC20(const char *name, int id, void *buf)
+void func_0020CC20(int group, int id, void *buf)
 {
     SysVt *vt = GetCD();
 
-    vt->f10(name);
+    vt->f10(group);
     vt->f0(id, buf, 0, 0);
     vt->f8(0);
 }

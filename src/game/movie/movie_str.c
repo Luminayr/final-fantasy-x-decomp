@@ -1843,8 +1843,8 @@ void func_0015FCE8(u8 *arg, u8 *hdr);
 void func_0015FC20(ScriptIoWork *work)
 {
     D_0078E498.f10(work->handle);
-    D_0078E498.f00(work->source, work->buffer, 0, 0);
-    D_0078E498.f08(0);
+    D_0078E498.f0(work->source, work->buffer, 0, 0);
+    D_0078E498.f8(0);
     func_002F8660(0);
     func_0015FCE8((u8 *)work, (u8 *)work->buffer);
 }

@@ -307,11 +307,11 @@ again:
         break;
     case 1:
         {
-            int (**cd)(int) = (int (**)(int))GetCD();
+            SysVt *cd = GetCD();
             if (func_002D6768() != 0) {
                 break;
             }
-            if (cd[2](1) != 0) {
+            if (cd->f8(1) != 0) {
                 break;
             }
             *st = 2;
@@ -343,11 +343,11 @@ again:
         break;
     case 5:
         {
-            int (**cd)(int) = (int (**)(int))GetCD();
+            SysVt *cd = GetCD();
             if (func_002D6768() != 0) {
                 break;
             }
-            if (cd[2](1) != 0) {
+            if (cd->f8(1) != 0) {
                 break;
             }
             s = 6;
@@ -1103,7 +1103,7 @@ loop:
     case 0:
         *state = 1;
     case 1:
-        if (((int (**)(int))GetCD())[2](1) == 0 && func_002D6730() == 0) {
+        if (GetCD()->f8(1) == 0 && func_002D6730() == 0) {
             *state = 2;
             s = 2;
             goto loop;
@@ -1345,10 +1345,10 @@ void func_00147F10(void)
 
 void func_00147FA8(void)
 {
-    int (**cd)(int);
+    SysVt *cd;
     EvGameState *prev;
 
-    cd = (int (**)(int))GetCD();
+    cd = GetCD();
     MsBtlGetInit();
     func_0014D4B0();
     func_0014CED0(-1, 1);
@@ -1358,7 +1358,7 @@ void func_00147FA8(void)
         func_002D3FF0(0);
         func_002D6630();
     }
-    if (func_002D6768() != 0 || cd[2](1) != 0) {
+    if (func_002D6768() != 0 || cd->f8(1) != 0) {
         func_002D3FF0(0);
         func_002D6630();
     }

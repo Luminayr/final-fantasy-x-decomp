@@ -692,12 +692,6 @@ typedef struct {
     float f230;
 } AtelBtlWork; /* DEBT(NAME): AtelCtrlWork offset view for AtelUpdateBattleStatus */
 
-typedef struct {
-    void *f0;
-    void *f4;
-    int (*f8)(int);
-} CdDriverVtable;
-
 extern int func_00145188(int);
 extern int MsBattleExeClear(void);
 extern float func_002D4278(float, float, float);
@@ -709,7 +703,6 @@ extern int func_0013A278(void);
 extern int func_0014AF40(int);
 extern int MsBattleEncountExe(int, int, float);
 extern AtelBtlWork *_atel_btl_work __asm__("D_0058E3D8");
-extern CdDriverVtable *_atel_GetCD(void) __asm__("GetCD");
 extern u32 *_atel_func_00124828(void) __asm__("func_00124828");
 
 #define BTL_W _atel_btl_work
@@ -718,7 +711,7 @@ void AtelUpdateBattleStatus(void)
 {
     int enc = 0;
     int walk = 0;
-    CdDriverVtable *cd = _atel_GetCD();
+    SysVt *cd = GetCD();
     float enc_dist = 0.0f;
 
     AtelChangeCurrentCtrl(0);

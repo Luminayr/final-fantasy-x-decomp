@@ -86,12 +86,6 @@ void func_0012F5D0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     op->sound.phase = 0;
 }
 
-typedef struct {
-    int x0;
-    int x4;
-    int (*fn8)(int);
-} CdObj12F608;
-
 int func_002D6768(void);
 int AtelSndTransSepSPKDataGroup(ScrBlobQ *a, AtelSepHeader *b, int c);
 void SndStandbySepWave(void);
@@ -106,9 +100,9 @@ int func_0012F608(Actor *a, AtelOpState *op)
     switch (state) {
     case 0:
         {
-            CdObj12F608 *cd = (CdObj12F608 *)GetCD();
+            SysVt *cd = GetCD();
 
-            if (func_002D6768() == 0 && cd->fn8(1) == 0) {
+            if (func_002D6768() == 0 && cd->f8(1) == 0) {
                 AtelSndTransSepSPKDataGroup(ctrl->script, ctrl->sepHeader, val);
                 state = 1;
             }

@@ -26,31 +26,72 @@ typedef struct W3Whole {
     float m[4][4];
 } W3Whole;
 
-typedef struct Unk78E498 { /* DEBT(NAME): callback table and resource handles at D_0078E498 */
-    int (*f00)();
-    int (*f04)();
-    int (*f08)();
-    int (*f0C)();
-    int (*f10)();
-    int (*f14)();
-    u8 pad18[0x10];
-    int f28; /* DEBT(NAME): loaded resource handle, paired with f2C/f30. */
-    int f2C;
-    int f30;
-    u8 pad34[0x54 - 0x34];
-    int (*f54)();
-    int (*f58)();
-    int fd5C; /* file of the async read job (hd_file_read_th_main) */
-    int (*f60)();
-    u8 pad64[4];
-    void (*f68)();
-    u8 pad6C[0xC];
-    int (*f78)();
-    u8 pad7C[0xC];
-    int (*f88)();
-    int (*f8C)();
-} Unk78E498;
+/* GetCD() owns one dispatch table and a pool of 64 asynchronous requests.
+ * The callback receives the queued copy, including four caller words at +0x0C. */
+typedef void (*CdCompletion)();
+typedef struct CdReadRequest {
+    s32 size;
+    union { u8 *dst; s32 address; } buffer;
+    s32 file_id;
+    s32 w0C, w10, w14, w18;
+    s32 lsn;
+    union { CdCompletion callback; s32 address; } completion;
+    s32 id;
+    s32 file_type;
+    s32 stored_size;
+    s8 kind, active, cancel, compressed;
+    s8 b34;
+    u8 pad35[3];
+} CdReadRequest;
 
+typedef struct CdDecodeWork {
+    CdReadRequest *request;
+    s32 *sizes;
+    s32 w08, w0C;
+} CdDecodeWork;
+
+typedef struct SysVt {
+    int (*f0)();
+    int (*f04)(int);
+    int (*f8)(int);
+    void (*setMode)(int);
+    s16 (*f10)(int);
+    int (*f14)(int);
+    int mode;
+    void (*cancel)(int);
+    int groupBase;
+    int group;
+    u32 *fat;
+    s16 *groupOffsets;
+    s32 *fileNames;
+    s32 w34, fatSector, groupSector, groupBytes, fatBytes;
+    s32 w48, w4C, w50;
+    union {
+        void (*dvd)(void);
+        s32 (*pc)(const char *, s32 *);
+    } loadFile;
+    union {
+        void *(*dvd)(void);
+        int (*pc)(int);
+    } fileName;
+    int fd5C;
+    union {
+        void (*dvd)(void);
+        void (*pc)(int);
+    } setFileTable;
+    void (*resetQueue)(void);
+    void (*f68)(void);
+    int (*groupSectorOf)(int, int);
+    int reading;
+    int request_index;
+    int (*readSectors)(int, u8 *, int, CdCompletion, const CdReadRequest *);
+    void (*f7C)(int);
+    int (*f80)(int, int);
+    void (*f84)(int);
+    int (*f88)(int, int);
+    int (*f8C)(int);
+    int (*readRange)(int, u8 *, int, int, CdCompletion, const CdReadRequest *);
+} SysVt;
 
 /* ======== types from the 0x100000-0x127880 chr/entity accessors (w0) ======== */
 
@@ -3659,35 +3700,6 @@ typedef struct Slot50 {
     u32 padC;
     float mtx[4][4];
 } Slot50;
-
-/* DEBT(NAME): guess, system vtable returned by GetCD */
-typedef struct SysVt {
-    int (*f0)();
-    int (*f04)(int);
-    int (*f8)();
-    u8 padC[4];
-    int (*f10)();
-    int (*f14)();
-    u8 pad18[0x20 - 0x18];
-    int f20;
-    int f24;
-    int f28;
-    int f2C;
-    int f30;
-    u8 pad34[0x54 - 0x34];
-    int (*f54)();
-    int (*f58)();
-    int fd5C;
-    int (*f60)();
-    u8 pad64[4];
-    void (*f68)(void);
-    u8 pad6C[0xC];
-    int (*f78)();
-    u8 pad7C[0xC];
-    int (*f88)(int a, int b);
-    int (*f8C)(int a);
-} SysVt;
-
 
 /* ======== types from the 0x278000-0x2A0718 event-script VM support (w9) ======== */
 

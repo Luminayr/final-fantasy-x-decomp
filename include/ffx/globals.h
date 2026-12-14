@@ -498,8 +498,10 @@ extern int D_0078BC00;
 extern int D_0078BC04;
 extern int D_0078BC0C;
 extern int D_0078BC10[];
-extern Unk78E498 D_0078E498;
-extern u8 *D_0078E4B8;
+extern SysVt D_0078E498;
+extern CdReadRequest D_0078E530[64];
+extern CdDecodeWork D_0057CB80;
+extern int D_0078E4B8;
 extern s16 *D_0078E4C4;
 extern fp_number_type D_00791608; /* libgcc fp-bit.c __thenan_df (all-zero CLASS_SNAN), returned by nan() for inf-inf, 0*inf, 0/0, inf/inf */
 extern fp_number_sf D_00791620; /* libgcc fp-bit.c __thenan_sf, the single-precision counterpart */

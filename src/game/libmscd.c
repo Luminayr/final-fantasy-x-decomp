@@ -225,7 +225,6 @@ void func_00162CD8(u8 v) {
 }
 
 extern char _cd_file_name[] __asm__("D_0056BB20");
-extern SysVt _cd_sys_vt __asm__("D_0078E498");
 
 void func_00162CE8(void) {
     Rec595F6C **p = &D_00595F6C; /* DEBT(FAKE): local pointer so gcc keeps %hi(D_00595F6C) in s0 across the call */
@@ -250,7 +249,7 @@ int func_00162D68(void) {
 void func_00162D78(void) {
     switch ((s8)D_0030DE34) {
     case 1:
-        cd_decode_data(D_0057CB80.w00);
+        cd_decode_data(D_0057CB80.request);
         break;
     case 3:
         hd_file_read_th_main();
@@ -266,7 +265,7 @@ void func_00162DE0(void) {
 }
 
 SysVt *GetCD(void) {
-    return &_cd_sys_vt;
+    return &D_0078E498;
 }
 
 void func_00162E00(int i)
@@ -274,14 +273,14 @@ void func_00162E00(int i)
     if (D_0078E4B0 == 0) {
         D_0078F330[i][0] = 0;
     }
-    D_0078E530[i].w08 = 0;
-    D_0078E530[i].w04 = 0;
-    D_0078E530[i].w00 = 0;
-    D_0078E530[i].b30 = 0;
-    D_0078E530[i].used = 0;
+    D_0078E530[i].file_id = 0;
+    D_0078E530[i].buffer.address = 0;
+    D_0078E530[i].size = 0;
+    D_0078E530[i].kind = 0;
+    D_0078E530[i].active = 0;
     D_0078E530[i].id = 0;
-    D_0078E530[i].flag = 0;
-    D_0078E530[i].b33 = 0;
+    D_0078E530[i].cancel = 0;
+    D_0078E530[i].compressed = 0;
 }
 
 
@@ -307,15 +306,15 @@ int func_00165D90(int type, int id);
 
 int func_00162ED8(int i)
 {
-    int idx = G1_VT78E498->w20 + i;
+    int idx = D_0078E498.groupBase + i;
     int off = idx * 3;
-    int ret = func_00165D90(G1_VT78E498->w24, i);
+    int ret = func_00165D90(D_0078E498.group, i);
     u32 *p;
 
     if (ret != 0) {
         return ret;
     }
-    p = (u32 *)(idx * 4 + D_0078E498.f28);
+    p = (u32 *)(idx * 4 + (int)D_0078E498.fat);
     if (!(*p & 0x800000)) {
         if (*p & 0x400000) {
             u8 *b = _mscd_D_00595F68 + off;
@@ -332,7 +331,7 @@ int func_00162ED8(int i)
 
 int func_00162FC0(int a, int b)
 {
-    int idx = G1_VT78E498->p2C[a] + b;
+    int idx = D_0078E498.groupOffsets[a] + b;
     int off = idx * 3;
     int ret = func_00165D90(a, b);
     u32 *p;
@@ -340,7 +339,7 @@ int func_00162FC0(int a, int b)
     if (ret != 0) {
         return ret;
     }
-    p = (u32 *)(idx * 4 + D_0078E498.f28);
+    p = (u32 *)(idx * 4 + (int)D_0078E498.fat);
     if (!(*p & 0x800000)) {
         if (*p & 0x400000) {
             u8 *b = _mscd_D_00595F68 + off;
@@ -358,7 +357,7 @@ int func_00162FC0(int a, int b)
 int func_001630B0(int i)
 {
     int ret = 0;
-    u32 *p = (u32 *)((G1_VT78E498->w20 + i) * 4 + D_0078E498.f28);
+    u32 *p = (u32 *)((D_0078E498.groupBase + i) * 4 + (int)D_0078E498.fat);
 
     if (!(*p & 0x800000)) {
         ret = (((p[1] & 0x3FFFFF) - (*p & 0x3FFFFF)) << 11) - ((*p >> 24) << 3);
@@ -368,7 +367,7 @@ int func_001630B0(int i)
 
 int func_00163110(int i)
 {
-    u32 *p = (u32 *)((G1_VT78E498->w20 + i) * 4 + D_0078E498.f28);
+    u32 *p = (u32 *)((D_0078E498.groupBase + i) * 4 + (int)D_0078E498.fat);
     register int ret __asm__("$2") = 0;
 
     if (!(*p & 0x800000)) {
@@ -380,12 +379,12 @@ int func_00163110(int i)
 }
 
 
-int func_00163158(u8 *p) {
-    return (D_0078E4C0[(int)p] & 0x3FFFFF) + D_0030DE2C; /* DEBT(TYPE): header declares a pointer, asm indexes with it */
+int func_00163158(int index) {
+    return (D_0078E4C0[index] & 0x3FFFFF) + D_0030DE2C;
 }
 
 int func_00163188(int i, int off) {
-    return func_00163158((u8 *)(D_0078E4C4[i] + off)); /* DEBT(TYPE): see func_00163158 */
+    return func_00163158(D_0078E4C4[i] + off);
 }
 
 int func_001631B8(int a) {
@@ -592,63 +591,13 @@ int func_00163710(void)
     return 1;
 }
 
-typedef struct Rec78E530View {
-    s32 w00;
-    s32 w04;
-    s32 w08;
-    s32 w0C;
-    s32 w10;
-    s32 w14;
-    s32 w18;
-    s32 w1C;
-    s32 w20;
-    s32 id;
-    s32 w28;
-    s32 w2C;
-    s8 b30;
-    s8 used;
-    s8 flag;
-    s8 b33;
-    s8 b34;
-    u8 pad35[3];
-} Rec78E530View;
-
-typedef struct Vt78E498View {
-    void *f00;
-    void *f04;
-    void *f08;
-    void *f0C;
-    void *f10;
-    void *f14;
-    s32 w18;
-    void *f1C;
-    u8 pad20[0x54 - 0x20];
-    void *f54;
-    void *f58;
-    s32 w5C;
-    void *f60;
-    void *f64;
-    void *f68;
-    void *f6C;
-    s32 w70;
-    s32 w74;
-    void *f78;
-    void *f7C;
-    void *f80;
-    void *f84;
-    void *f88;
-    void *f8C;
-    void *f90;
-} Vt78E498View;
-
 int func_00255CF8(u8 *dst, u8 *src, int len, int buf);
 int func_00255EC8(u8 *dst, u8 *src, int len, int buf);
 
-void cd_decode_data(s32 a)
+void cd_decode_data(CdReadRequest *rec)
 {
-    Rec78E530View *rec = (Rec78E530View *)a;
-    u8 *p = (u8 *)rec->w04;
-    u32 sz = rec->w2C;
+    u8 *p = rec->buffer.dst;
+    u32 sz = rec->stored_size;
     int out_sz = p[1] + (p[2] << 8) + (p[3] << 16) + (p[4] << 24);
 
     if (sz <= 0x1800) {
@@ -680,8 +629,8 @@ void cd_decode_data(s32 a)
     }
 }
 
-void func_00163958(Q3Obj20 *o) {
-    func_00171530(D_00591F50, 0x4000, o->fn, o);
+void func_00163958(CdReadRequest *o) {
+    func_00171530(D_00591F50, 0x4000, o->completion.callback, o);
 }
 
 extern char D_00595F70[];
@@ -720,56 +669,56 @@ u8 *func_002558E0(void);
 s32 func_00255920(void);
 Rec595F6C *func_00165D20(int type, int id);
 
-void func_00163970(SysVt *cd, G1Rec78E530 *rec, int idx)
+void func_00163970(SysVt *cd, CdReadRequest *rec, int idx)
 {
-    Vt78E498View *vcd = (Vt78E498View *)cd;
-    Rec78E530View *vrec = (Rec78E530View *)rec;
+    SysVt *vcd = cd;
+    CdReadRequest *vrec = rec;
     int start_tick;
     int len;
     Rec595F6C *hdd;
 
-    if (vcd->w70 != 0) {
+    if (vcd->reading != 0) {
         return;
     }
-    vcd->w74 = idx;
-    vcd->w70 = 1;
-    vcd->w5C = 0;
+    vcd->request_index = idx;
+    vcd->reading = 1;
+    vcd->fd5C = 0;
     start_tick = ((SlotTaskContext *)D_0057CB9C)->count;
-    len = vrec->w2C;
-    hdd = func_00165D20(vrec->w28, vrec->w08);
+    len = vrec->stored_size;
+    hdd = func_00165D20(vrec->file_type, vrec->file_id);
     if (hdd != 0) {
         func_002F0008(D_00595F70, D_0056BB68, (u8 *)hdd + 0x24);
-        func_001667B8(D_00595F70, (void *)vrec->w04, hdd->value, *(s32 *)((u8 *)hdd + 0xC));
+        func_001667B8(D_00595F70, vrec->buffer.dst, hdd->value, *(s32 *)((u8 *)hdd + 0xC));
         if (get_hdd_err() == 0) {
             goto done;
         }
         _mscd_D_005661F4 = 0;
         TkRefreshHDDMode();
     }
-    if (vrec->b33 != 0 && (u32)vrec->w00 < (u32)len) {
+    if (vrec->compressed != 0 && (u32)vrec->size < (u32)len) {
         int s4;
 
-        len = vrec->w00 + 5;
+        len = vrec->size + 5;
         s4 = len / 2048;
         if (s4 != 0 && len > 0) {
-            Sa_CdRead_task(vrec->w1C, len, (void *)vrec->w04, &_mscd_D_0030DE18_v, vrec->w28);
+            Sa_CdRead_task(vrec->lsn, len, vrec->buffer.dst, &_mscd_D_0030DE18_v, vrec->file_type);
             func_002F8660(0);
-            if (*(s8 *)vrec->w04 == 0) {
+            if (*(s8 *)vrec->buffer.dst == 0) {
                 register int aligned __asm__("$17") = s4 << 11;
 
-                func_002EEF1C((void *)vrec->w04, (u8 *)vrec->w04 + 5, aligned);
+                func_002EEF1C(vrec->buffer.dst, vrec->buffer.dst + 5, aligned);
                 len -= aligned;
-                Sa_CdRead_task(vrec->w1C + s4, 0x800, (void *)D_00595F50, &_mscd_D_0030DE18_v, vrec->w28);
+                Sa_CdRead_task(vrec->lsn + s4, 0x800, (void *)D_00595F50, &_mscd_D_0030DE18_v, vrec->file_type);
                 func_002F8660(0);
-                func_002EEF1C((u8 *)vrec->w04 + aligned, (void *)D_00595F50, len - 5);
+                func_002EEF1C(vrec->buffer.dst + aligned, (void *)D_00595F50, len - 5);
                 goto done;
             }
             goto read_rem;
         } else {
-            Sa_CdRead_task(vrec->w1C, 0x800, (void *)D_00595F50, &_mscd_D_0030DE18_v, vrec->w28);
+            Sa_CdRead_task(vrec->lsn, 0x800, (void *)D_00595F50, &_mscd_D_0030DE18_v, vrec->file_type);
             func_002F8660(0);
             if (*(s8 *)D_00595F50 == 0) {
-                func_002EEF1C((void *)vrec->w04, (u8 *)D_00595F50 + 5, len - 5);
+                func_002EEF1C(vrec->buffer.dst, (u8 *)D_00595F50 + 5, len - 5);
                 goto done;
             }
             goto copy_rem;
@@ -777,16 +726,16 @@ void func_00163970(SysVt *cd, G1Rec78E530 *rec, int idx)
     }
     if (len / 2048 != 0) {
         do {
-            Sa_CdRead_task(vrec->w1C, vrec->w2C, (void *)vrec->w04, &_mscd_D_0030DE18_v, vrec->w28);
+            Sa_CdRead_task(vrec->lsn, vrec->stored_size, vrec->buffer.dst, &_mscd_D_0030DE18_v, vrec->file_type);
         read_rem:
             if ((len & 0x7FF) != 0) {
-                Sa_CdRead_task(vrec->w1C + len / 2048, 0x800, (void *)D_00595F50, &_mscd_D_0030DE18_v, vrec->w28);
+                Sa_CdRead_task(vrec->lsn + len / 2048, 0x800, (void *)D_00595F50, &_mscd_D_0030DE18_v, vrec->file_type);
                 goto copy_rem;
             }
         } while (0);
         func_002F8660(0);
     } else {
-        Sa_CdRead_task(vrec->w1C, 0x800, (void *)D_00595F50, &_mscd_D_0030DE18_v, vrec->w28);
+        Sa_CdRead_task(vrec->lsn, 0x800, (void *)D_00595F50, &_mscd_D_0030DE18_v, vrec->file_type);
     copy_rem:
         {
             int rem0 = len & 0x7FF;
@@ -796,57 +745,57 @@ void func_00163970(SysVt *cd, G1Rec78E530 *rec, int idx)
             __asm__("" : "+r"(rem0));
             rem = rem0;
             a2 = rem;
-            func_002EEF1C((u8 *)vrec->w04 + len - rem, (void *)D_00595F50, a2);
+            func_002EEF1C(vrec->buffer.dst + len - rem, (void *)D_00595F50, a2);
         }
     }
-    if (vrec->b33 != 0) {
+    if (vrec->compressed != 0) {
         if (((s8 *)TkGetFFXCofingAdrs())[0x10] != 0) {
             while (_mscd_D_0030DE34_nv != 0) {
                 func_0017135C(1);
             }
-            D_0057CB80.w00 = (s32)rec;
+            D_0057CB80.request = rec;
             _mscd_D_0030DE34_nv = 1;
             TkSignalSemaBGThread();
             while (_mscd_D_0030DE34_nv != 0) {
                 func_0017135C(1);
             }
         } else {
-            cd_decode_data((s32)rec);
+            cd_decode_data(rec);
         }
     }
 done:
     start_tick = ((SlotTaskContext *)D_0057CB9C)->count - start_tick;
     D_0030DE00 = start_tick;
     D_0030DE04 = D_00595F58;
-    if (vrec->w20 != 0) {
-        func_00163958((Q3Obj20 *)rec);
+    if (vrec->completion.address != 0) {
+        func_00163958(rec);
     }
-    vcd->w70 = 0;
-    vcd->w74 = -1;
-    vcd->w5C = -1;
-    vrec->used = 0;
+    vcd->reading = 0;
+    vcd->request_index = -1;
+    vcd->fd5C = -1;
+    vrec->active = 0;
     vrec->id = 0;
 }
 
-extern G1Rec78E530 _mscd_D_0078E530[] __asm__("D_0078E530.NON_MATCHING");
+extern CdReadRequest _mscd_D_0078E530[] __asm__("D_0078E530.NON_MATCHING");
 
-void func_00163D40(SysVt *cd, G1Rec78E530 *rec, int idx)
+void func_00163D40(SysVt *cd, CdReadRequest *rec, int idx)
 {
     int i;
     int j;
     int cnt;
 
     if (_mscd_D_005661F4 == 0) {
-        ((Vt78E498View *)cd)->w74 = idx;
+        cd->request_index = idx;
         cnt = 0;
         for (i = 0; i < 0x40; i++) {
-            if (_mscd_D_0078E530[i].used != 0) {
+            if (_mscd_D_0078E530[i].active != 0) {
                 cnt++;
             }
         }
         if (cnt == 1) {
             for (j = 0; j < 16; j++) {
-                if (func_002E1BA0(((Rec78E530View *)rec)->w1C) == 1) {
+                if (func_002E1BA0(rec->lsn) == 1) {
                     break;
                 }
                 func_0017135C(1);
@@ -855,7 +804,7 @@ void func_00163D40(SysVt *cd, G1Rec78E530 *rec, int idx)
                 for (;;) {
                     cnt = 0;
                     for (i = 0; i < 0x40; i++) {
-                        if (_mscd_D_0078E530[i].used != 0) {
+                        if (_mscd_D_0078E530[i].active != 0) {
                             cnt++;
                         }
                     }
@@ -873,15 +822,15 @@ void func_00163D40(SysVt *cd, G1Rec78E530 *rec, int idx)
             }
         }
     }
-    ((Vt78E498View *)cd)->w70 = 0;
-    ((Vt78E498View *)cd)->w74 = -1;
+    cd->reading = 0;
+    cd->request_index = -1;
     cd->fd5C = -1;
-    rec->used = 0;
+    rec->active = 0;
     rec->id = 0;
 }
 
-void func_00163970(SysVt *cd, G1Rec78E530 *rec, int idx);
-void func_00163D40(SysVt *cd, G1Rec78E530 *rec, int idx);
+void func_00163970(SysVt *cd, CdReadRequest *rec, int idx);
+void func_00163D40(SysVt *cd, CdReadRequest *rec, int idx);
 
 void func_00163EB0(void)
 {
@@ -890,30 +839,30 @@ void func_00163EB0(void)
 
     for (;;) {
         for (i = 0; i < 0x40; i++) {
-            G1Rec78E530 *rec = &D_0078E530[i];
+            CdReadRequest *rec = &D_0078E530[i];
 
-            if (rec->used != 0) {
-                switch (rec->b30) {
+            if (rec->active != 0) {
+                switch (rec->kind) {
                 case 0:
-                    if (rec->flag != 0) {
+                    if (rec->cancel != 0) {
                         while (func_002E1FB8() == 0) {
                             func_0017135C(1);
                         }
-                        rec->flag = 0;
-                        func_00162E00(((Vt78E498View *)cd)->w74);
+                        rec->cancel = 0;
+                        func_00162E00(cd->request_index);
                         {
                             int j;
                             for (j = 0; j < 0x40; j++) {
-                                if (D_0078E530[j].used != 0) {
+                                if (D_0078E530[j].active != 0) {
                                     break;
                                 }
                             }
                             if (j == 0x40) {
-                                ((Vt78E498View *)cd)->w70 = 0;
+                                cd->reading = 0;
                                 cd->fd5C = -1;
                                 func_0015B350();
                             }
-                            ((Vt78E498View *)cd)->w74 = -1;
+                            cd->request_index = -1;
                         }
                     } else {
                         func_00163970(cd, rec, i);
@@ -936,11 +885,11 @@ s16 func_00163FF0(s32 idx) {
     if (_mscd_D_0030DDFD == 0) {
         func_001577A8(D_0056BB78, D_0056BB20, 0x534);
     }
-    v = G1_VT78E498->p2C[idx];
-    G1_VT78E498->w24 = idx;
-    G1_VT78E498->w20 = v;
+    v = D_0078E498.groupOffsets[idx];
+    D_0078E498.group = idx;
+    D_0078E498.groupBase = v;
     if (v < 0) {
-        G1_VT78E498->w20 = 0;
+        D_0078E498.groupBase = 0;
         v = -1;
     }
     return v;
@@ -953,22 +902,22 @@ extern s32 _f4648_D_0030DDF8 __asm__("D_0030DDF8.NON_MATCHING");
 extern SysVt _f4648_D_0078E498 __asm__("D_0078E498.NON_MATCHING");
 extern char _f4648_D_0078F330[][0x80] __asm__("D_0078F330");
 
-int func_00164060(int a0, int a1, int a2, Rec78E530View *a3)
+int func_00164060(int a0, u8 *a1, CdCompletion a2, const CdReadRequest *a3)
 {
     int i;
-    Rec78E530View *rec;
+    CdReadRequest *rec;
     char *name = 0;
 
-    for (i = 0; i < 0x40 && _mscd_D_0078E530[i].used != 0; i++)
+    for (i = 0; i < 0x40 && _mscd_D_0078E530[i].active != 0; i++)
         ;
     if (i == 0x40) {
         func_001577A8(D_0056BB90, _f4648_D_0056BB20, 0x550);
     }
-    rec = (Rec78E530View *)&_mscd_D_0078E530[i];
-    rec->used = 1;
-    rec->w04 = a1;
-    rec->w28 = ((G1Vt78E498 *)&_f4648_D_0078E498)->w24;
-    rec->w08 = a0;
+    rec = &_mscd_D_0078E530[i];
+    rec->active = 1;
+    rec->buffer.dst = a1;
+    rec->file_type = _f4648_D_0078E498.group;
+    rec->file_id = a0;
     if (a3 == 0) {
         rec->w0C = 0;
         rec->w10 = 0;
@@ -980,27 +929,27 @@ int func_00164060(int a0, int a1, int a2, Rec78E530View *a3)
         rec->w14 = a3->w14;
         rec->w18 = a3->w18;
     }
-    rec->b30 = 0;
-    rec->w20 = a2;
+    rec->kind = 0;
+    rec->completion.callback = a2;
     _f4648_D_0030DDF8++;
     if (_f4648_D_0030DDF8 > 0xFFFF) {
         _f4648_D_0030DDF8 = 1;
     }
     rec->id = _f4648_D_0030DDF8;
-    switch (((Vt78E498View *)&_f4648_D_0078E498)->w18) {
+    switch (_f4648_D_0078E498.mode) {
     case 0:
         if (_mscd_D_005661F4 == 0) {
-            rec->w2C = rec->w00 = CDfileSize_PC(a0);
+            rec->stored_size = rec->size = CDfileSize_PC(a0);
         } else {
-            rec->w00 = func_00162ED8(a0);
+            rec->size = func_00162ED8(a0);
         }
-        rec->w1C = 0;
+        rec->lsn = 0;
         if (_mscd_D_005661F4 == 0) {
             name = (char *)CDfileName_PC(a0);
             func_002D3FF0(2);
         } else {
-            rec->w1C = func_001631B8(a0);
-            rec->w2C = func_001630B0(a0);
+            rec->lsn = func_001631B8(a0);
+            rec->stored_size = func_001630B0(a0);
             name = D_0056BBA8;
         }
         {
@@ -1014,36 +963,36 @@ int func_00164060(int a0, int a1, int a2, Rec78E530View *a3)
         }
         break;
     case 1:
-        rec->w00 = func_00162ED8(a0);
-        rec->w1C = func_001631B8(a0);
-        rec->w2C = func_001630B0(a0);
+        rec->size = func_00162ED8(a0);
+        rec->lsn = func_001631B8(a0);
+        rec->stored_size = func_001630B0(a0);
         name = _f4648_D_0056BBB8;
         break;
     }
     if (func_0015A550() != 0) {
-        _mscd_yiAssert(1, D_0056BBC8, D_0056BBE0, name, ((G1Vt78E498 *)&_f4648_D_0078E498)->w24, a0);
+        _mscd_yiAssert(1, D_0056BBC8, D_0056BBE0, name, _f4648_D_0078E498.group, a0);
     }
-    rec->b33 = func_00163110(a0);
+    rec->compressed = func_00163110(a0);
     rec->b34 = 0;
     return _f4648_D_0030DDF8;
 }
 
-int func_00164340(int a0, int a1, int a2, int a3, int a4, Rec78E530View *a5)
+int func_00164340(int a0, u8 *a1, int a2, int a3, CdCompletion a4, const CdReadRequest *a5)
 {
     int i;
-    Rec78E530View *rec;
+    CdReadRequest *rec;
     char *name = 0;
 
-    for (i = 0; i < 0x40 && _mscd_D_0078E530[i].used != 0; i++)
+    for (i = 0; i < 0x40 && _mscd_D_0078E530[i].active != 0; i++)
         ;
     if (i == 0x40) {
         func_001577A8(D_0056BB90, _f4648_D_0056BB20, 0x5AA);
     }
-    rec = (Rec78E530View *)&_mscd_D_0078E530[i];
-    rec->used = 1;
-    rec->w04 = a1;
-    rec->w28 = ((G1Vt78E498 *)&_f4648_D_0078E498)->w24;
-    rec->w08 = a0;
+    rec = &_mscd_D_0078E530[i];
+    rec->active = 1;
+    rec->buffer.dst = a1;
+    rec->file_type = _f4648_D_0078E498.group;
+    rec->file_id = a0;
     if (a5 == 0) {
         rec->w0C = 0;
         rec->w10 = 0;
@@ -1055,28 +1004,28 @@ int func_00164340(int a0, int a1, int a2, int a3, int a4, Rec78E530View *a5)
         rec->w14 = a5->w14;
         rec->w18 = a5->w18;
     }
-    rec->b30 = 0;
-    rec->w20 = a4;
+    rec->kind = 0;
+    rec->completion.callback = a4;
     _f4648_D_0030DDF8++;
     if (_f4648_D_0030DDF8 > 0xFFFF) {
         _f4648_D_0030DDF8 = 1;
     }
     rec->id = _f4648_D_0030DDF8;
-    switch (((Vt78E498View *)&_f4648_D_0078E498)->w18) {
+    switch (_f4648_D_0078E498.mode) {
     case 0:
         if (_mscd_D_005661F4 == 0) {
-            rec->w00 = a3;
-            rec->w2C = a3;
+            rec->size = a3;
+            rec->stored_size = a3;
         } else {
-            rec->w00 = a3;
+            rec->size = a3;
         }
         if (_mscd_D_005661F4 == 0) {
-            rec->w1C = a2 / 2048;
+            rec->lsn = a2 / 2048;
             name = (char *)CDfileName_PC(a0);
             func_002D3FF0(2);
         } else {
-            rec->w1C = func_001631B8(a0) + a2 / 2048;
-            rec->w2C = a3;
+            rec->lsn = func_001631B8(a0) + a2 / 2048;
+            rec->stored_size = a3;
             name = D_0056BBA8;
         }
         {
@@ -1090,36 +1039,36 @@ int func_00164340(int a0, int a1, int a2, int a3, int a4, Rec78E530View *a5)
         }
         break;
     case 1:
-        rec->w00 = a3;
-        rec->w1C = func_001631B8(a0) + a2 / 2048;
-        rec->w2C = a3;
+        rec->size = a3;
+        rec->lsn = func_001631B8(a0) + a2 / 2048;
+        rec->stored_size = a3;
         name = _f4648_D_0056BBB8;
         break;
     }
     if (func_0015A550() != 0) {
-        _mscd_yiAssert(1, D_0056BBC8, D_0056BBE0, name, ((G1Vt78E498 *)&_f4648_D_0078E498)->w24, a0);
+        _mscd_yiAssert(1, D_0056BBC8, D_0056BBE0, name, _f4648_D_0078E498.group, a0);
     }
-    rec->b33 = func_00163110(a0);
+    rec->compressed = func_00163110(a0);
     rec->b34 = 0;
     return _f4648_D_0030DDF8;
 }
 
-int func_00164648(int a0, int a1, int a2, int a3, Rec78E530View *a4)
+int func_00164648(int a0, u8 *a1, int a2, CdCompletion a3, const CdReadRequest *a4)
 {
     int i;
-    Rec78E530View *rec;
+    CdReadRequest *rec;
     char *s;
 
-    for (i = 0; i < 0x40 && _mscd_D_0078E530[i].used != 0; i++)
+    for (i = 0; i < 0x40 && _mscd_D_0078E530[i].active != 0; i++)
         ;
     if (i == 0x40) {
         func_001577A8(D_0056BB90, _f4648_D_0056BB20, 0x604);
     }
-    rec = (Rec78E530View *)&_mscd_D_0078E530[i];
-    rec->used = 1;
-    rec->w04 = a1;
-    rec->w08 = -1;
-    rec->w28 = -1;
+    rec = &_mscd_D_0078E530[i];
+    rec->active = 1;
+    rec->buffer.dst = a1;
+    rec->file_id = -1;
+    rec->file_type = -1;
     if (a4 == 0) {
         rec->w0C = 0;
         rec->w10 = 0;
@@ -1131,17 +1080,17 @@ int func_00164648(int a0, int a1, int a2, int a3, Rec78E530View *a4)
         rec->w14 = a4->w14;
         rec->w18 = a4->w18;
     }
-    rec->w20 = a3;
+    rec->completion.callback = a3;
     _f4648_D_0030DDF8++;
     if (_f4648_D_0030DDF8 > 0xFFFF) {
         _f4648_D_0030DDF8 = 1;
     }
     rec->id = _f4648_D_0030DDF8;
-    rec->w00 = a2;
-    rec->w2C = a2;
-    rec->w1C = a0;
+    rec->size = a2;
+    rec->stored_size = a2;
+    rec->lsn = a0;
     s = _f4648_D_0056BBB8;
-    if (((Vt78E498View *)&_f4648_D_0078E498)->w18 == 0) {
+    if (_f4648_D_0078E498.mode == 0) {
         int j;
 
         for (j = 0; j < 0x80; j++) {
@@ -1150,7 +1099,7 @@ int func_00164648(int a0, int a1, int a2, int a3, Rec78E530View *a4)
             }
         }
     }
-    rec->b33 = 0;
+    rec->compressed = 0;
     rec->b34 = 0;
     return _f4648_D_0030DDF8;
 }
@@ -1164,7 +1113,7 @@ static __inline__ int check_4840(void)
     int i;
 
     for (i = 0; i < 0x40; i++) {
-        if (D_0078E530[i].used != 0) {
+        if (D_0078E530[i].active != 0) {
             if (TkSndIsStandbyVoice() != 0) {
                 func_001577A8(D_0056BC18, (char *)D_0056BB20, 0x642);
             }
@@ -1190,8 +1139,8 @@ int func_00164918(int a, int b)
     int i;
 
     for (i = 0; i < 0x40; i++) {
-        if (D_0078E530[i].used != 0 && D_0078E530[i].w28 == a && D_0078E530[i].w08 == b) {
-            if (((Vt78E498View *)&D_0078E498)->w70 != 0 && ((Vt78E498View *)&D_0078E498)->w74 == i) {
+        if (D_0078E530[i].active != 0 && D_0078E530[i].file_type == a && D_0078E530[i].file_id == b) {
+            if (D_0078E498.reading != 0 && D_0078E498.request_index == i) {
                 return 2;
             }
             return 1;
@@ -1215,7 +1164,7 @@ int func_00164990(int mode)
         return 0;
     case 1:
         for (i = 0; i < 0x40; i++) {
-            if (D_0078E530[i].used != 0) {
+            if (D_0078E530[i].active != 0) {
                 if (TkSndIsStandbyVoice() != 0) {
                     func_001577A8(D_0056BC18, (char *)D_0056BB20, 0x67E);
                 }
@@ -1247,24 +1196,9 @@ void func_00164A80(int v) {
     D_0030DE44 = v;
 }
 
-typedef struct {
-    u8 pad00[0x28];
-    void *f28;
-    void *f2C;
-    u8 pad30[4];
-    s32 w34;
-    s32 w38;
-    s32 w3C;
-    s32 w40;
-    s32 w44;
-    s32 w48;
-    s32 w4C;
-    s32 w50;
-} CdEnvVt;
-
 void CdEnvInit(int mode)
 {
-    CdEnvVt *vt;
+    SysVt *vt;
 
     D_0030DE34 = 0;
     if (_mscd_D_0030DDFD != 0) {
@@ -1273,13 +1207,13 @@ void CdEnvInit(int mode)
     _mscd_D_0030DDFD = 1;
     D_00595F64 = sa_task_init(1);
     func_001655A8(mode);
-    vt = (CdEnvVt *)&D_0078E498;
+    vt = &D_0078E498;
     vt->w50 = 0;
     vt->w34 = func_00162798();
-    vt->w38 = dvd_cd_fat_sector();
-    vt->w3C = dvd_cd_fid_sector();
-    vt->w40 = dvd_cd_id_size();
-    vt->w44 = dvd_cd_fat_size();
+    vt->fatSector = dvd_cd_fat_sector();
+    vt->groupSector = dvd_cd_fid_sector();
+    vt->groupBytes = dvd_cd_id_size();
+    vt->fatBytes = dvd_cd_fat_size();
     vt->w48 = func_00162B58();
     vt->w4C = func_00162C18();
     func_00165398(0);
@@ -1322,9 +1256,9 @@ void CdEnvInit(int mode)
                 }
                 sz = func_002FC8E8(fd, 0, 2);
                 func_0011C348(0x40);
-                ((CdEnvVt *)&D_0078E498)->f28 = user_malloc(sz, 10, (char *)D_0056BB20, 0x702);
+                D_0078E498.fat = user_malloc(sz, 10, (char *)D_0056BB20, 0x702);
                 func_002FC8E8(fd, 0, 0);
-                if (func_002FCB20(fd, ((CdEnvVt *)&D_0078E498)->f28, sz) != sz) {
+                if (func_002FCB20(fd, (char *)D_0078E498.fat, sz) != sz) {
                     BREAK();
                 }
                 func_002FC768(fd);
@@ -1336,9 +1270,9 @@ void CdEnvInit(int mode)
                 }
                 sz = func_002FC8E8(fd, 0, 2);
                 func_0011C348(0x40);
-                ((CdEnvVt *)&D_0078E498)->f2C = user_malloc(sz, 10, (char *)D_0056BB20, 0x712);
+                D_0078E498.groupOffsets = user_malloc(sz, 10, (char *)D_0056BB20, 0x712);
                 func_002FC8E8(fd, 0, 0);
-                if (func_002FCB20(fd, ((CdEnvVt *)&D_0078E498)->f2C, sz) != sz) {
+                if (func_002FCB20(fd, (char *)D_0078E498.groupOffsets, sz) != sz) {
                     BREAK();
                 }
                 func_002FC768(fd);
@@ -1390,8 +1324,8 @@ void CdEnvInit(int mode)
             }
             sz += 0x7FF;
             func_0011C348(0x40);
-            ((CdEnvVt *)&D_0078E498)->f28 = user_malloc(sz & 0xFFFFF800U, 10, (char *)D_0056BB20, 0x75B);
-            while (func_001631F0(sec, sz, (int)((CdEnvVt *)&D_0078E498)->f28, &_mscd_D_0030DE18_v) == 0) {
+            D_0078E498.fat = user_malloc(sz & 0xFFFFF800U, 10, (char *)D_0056BB20, 0x75B);
+            while (func_001631F0(sec, sz, (int)D_0078E498.fat, &_mscd_D_0030DE18_v) == 0) {
                 do {
                     func_002D3FF0(0);
                 } while (func_002E1700(1) != 2);
@@ -1409,8 +1343,8 @@ void CdEnvInit(int mode)
             }
             sz += 0x7FF;
             func_0011C348(0x40);
-            ((CdEnvVt *)&D_0078E498)->f2C = user_malloc(sz & 0xFFFFF800U, 10, (char *)D_0056BB20, 0x772);
-            while (func_001631F0(sec, sz, (int)((CdEnvVt *)&D_0078E498)->f2C, &_mscd_D_0030DE18_v) == 0) {
+            D_0078E498.groupOffsets = user_malloc(sz & 0xFFFFF800U, 10, (char *)D_0056BB20, 0x772);
+            while (func_001631F0(sec, sz, (int)D_0078E498.groupOffsets, &_mscd_D_0030DE18_v) == 0) {
                 do {
                     func_002D3FF0(0);
                 } while (func_002E1700(1) != 2);
@@ -1431,7 +1365,7 @@ void CdEnvInit(int mode)
             func_0011C348(0x40);
             sz += 0x7FF;
             _mscd_D_00595F68 = user_malloc(sz & 0xFFFFF800U, 10, (char *)D_0056BB20, 0x78D);
-            while (func_001631F0(func_00163158((u8 *)func_001626D8()), sz, (int)_mscd_D_00595F68, &_mscd_D_0030DE18_v) == 0) {
+            while (func_001631F0(func_00163158(func_001626D8()), sz, (int)_mscd_D_00595F68, &_mscd_D_0030DE18_v) == 0) {
                 do {
                     func_002D3FF0(0);
                 } while (func_002E1700(1) != 2);
@@ -1444,7 +1378,7 @@ void CdEnvInit(int mode)
             func_0011C348(0x40);
             sz += 0x7FF;
             *(void **)((u8 *)&D_0057CB80 + 4) = user_malloc(sz & 0xFFFFF800U, 10, (char *)D_0056BB20, 0x79C);
-            while (func_001631F0(func_00163158((u8 *)func_00162618()), sz, *(int *)((u8 *)&D_0057CB80 + 4), &_mscd_D_0030DE18_v) == 0) {
+            while (func_001631F0(func_00163158(func_00162618()), sz, *(int *)((u8 *)&D_0057CB80 + 4), &_mscd_D_0030DE18_v) == 0) {
                 do {
                     func_002D3FF0(0);
                 } while (func_002E1700(1) != 2);
@@ -1461,10 +1395,10 @@ void CdEnvInit(int mode)
     func_00162CE8();
     D_0030DE30 = hdd_install_check((int)D_00595F6C);
     hdd_install_init(0);
-    ((Vt78E498View *)&D_0078E498)->w5C = -1;
-    ((Vt78E498View *)&D_0078E498)->w74 = -1;
-    ((Vt78E498View *)&D_0078E498)->w70 = 0;
-    ((void (*)(void))((Vt78E498View *)&D_0078E498)->f64)();
+    D_0078E498.fd5C = -1;
+    D_0078E498.request_index = -1;
+    D_0078E498.reading = 0;
+    D_0078E498.resetQueue();
     ((void (*)(void *, int, int))((void **)D_00595F64)[2])(func_00164A40, 1, 0);
     func_00166390();
 }
@@ -1475,14 +1409,14 @@ void func_00165320(int id)
 
     if (id <= 0) {
         for (i = 0; i < 64; i++) {
-            if (D_0078E530[i].used) {
-                D_0078E530[i].flag = 1;
+            if (D_0078E530[i].active) {
+                D_0078E530[i].cancel = 1;
             }
         }
     } else {
         for (i = 0; i < 64; i++) {
-            if (D_0078E530[i].used && D_0078E530[i].id == id) {
-                D_0078E530[i].flag = 1;
+            if (D_0078E530[i].active && D_0078E530[i].id == id) {
+                D_0078E530[i].cancel = 1;
             }
         }
     }
@@ -1522,41 +1456,41 @@ void func_001653C0(int v)
 }
 
 s32 func_00165408(s32 a, s32 b, s32 c) {
-    G1Rec78E530 *rec;
+    CdReadRequest *rec;
     s32 id;
     s32 i;
 
     i = 0;
-    if (D_0078E530[0].used != 0) {
+    if (D_0078E530[0].active != 0) {
         do {
             i++;
-        } while (i < 0x40 && D_0078E530[i].used != 0);
+        } while (i < 0x40 && D_0078E530[i].active != 0);
     }
     if (i == 0x40) {
         func_001577A8(D_0056BB90, D_0056BB20, 0x816);
     }
     rec = &D_0078E530[i];
-    rec->w08 = c;
-    rec->used = 1;
-    rec->w04 = 0;
+    rec->file_id = c;
+    rec->active = 1;
+    rec->buffer.address = 0;
     id = D_0030DDF8 + 1;
-    rec->w28 = b;
+    rec->file_type = b;
     rec->w0C = 0;
     rec->w10 = 0;
     rec->w14 = 0;
     rec->w18 = 0;
-    rec->w00 = 0;
-    rec->w20 = 0;
+    rec->size = 0;
+    rec->completion.address = 0;
     D_0030DDF8 = id;
     if (id > 0xFFFF) {
         D_0030DDF8 = 1;
     }
     rec->id = D_0030DDF8;
-    rec->w1C = a;
-    rec->b33 = 0;
+    rec->lsn = a;
+    rec->compressed = 0;
     rec->b34 = 0;
-    rec->w2C = 0;
-    rec->b30 = 1;
+    rec->stored_size = 0;
+    rec->kind = 1;
     return D_0030DDF8;
 }
 
@@ -1570,35 +1504,35 @@ int func_00165568(int a, int b) {
 
 void PcReadFunc_set(void);
 
-#define VT78E498 ((Vt78E498View *)&D_0078E498)
+
 
 void func_001655A8(int a)
 {
-    VT78E498->w18 = a;
+    D_0078E498.mode = a;
     if (a == 0) {
         PcReadFunc_set();
     } else {
-        VT78E498->f14 = func_00162ED8;
-        VT78E498->f58 = func_00164A30;
-        VT78E498->f68 = func_00163EB0;
-        VT78E498->f54 = func_00162D50;
-        VT78E498->f60 = func_00162D38;
-        VT78E498->f04 = func_001631B8;
-        VT78E498->f78 = func_00164648;
-        VT78E498->f88 = func_00165568;
-        VT78E498->f8C = func_00165548;
+        D_0078E498.f14 = func_00162ED8;
+        D_0078E498.fileName.dvd = func_00164A30;
+        D_0078E498.f68 = func_00163EB0;
+        D_0078E498.loadFile.dvd = func_00162D50;
+        D_0078E498.setFileTable.dvd = func_00162D38;
+        D_0078E498.f04 = func_001631B8;
+        D_0078E498.readSectors = func_00164648;
+        D_0078E498.f88 = func_00165568;
+        D_0078E498.f8C = func_00165548;
     }
-    VT78E498->f08 = func_00164990;
-    VT78E498->f1C = func_00165320;
-    D_0078E498.f00 = (int (*)())func_00164060;
-    VT78E498->f90 = func_00164340;
-    VT78E498->f64 = func_00162E68;
-    VT78E498->f0C = func_001655A8;
-    VT78E498->f10 = func_00163FF0;
-    VT78E498->f7C = func_00165398;
-    VT78E498->f84 = func_001653C0;
-    VT78E498->f80 = func_00164918;
-    VT78E498->f6C = func_00163188;
+    D_0078E498.f8 = func_00164990;
+    D_0078E498.cancel = func_00165320;
+    D_0078E498.f0 = func_00164060;
+    D_0078E498.readRange = func_00164340;
+    D_0078E498.resetQueue = func_00162E68;
+    D_0078E498.setMode = func_001655A8;
+    D_0078E498.f10 = func_00163FF0;
+    D_0078E498.f7C = func_00165398;
+    D_0078E498.f84 = func_001653C0;
+    D_0078E498.f80 = func_00164918;
+    D_0078E498.groupSectorOf = func_00163188;
 }
 
 void func_001656D8(void) {

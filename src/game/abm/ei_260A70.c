@@ -2153,9 +2153,9 @@ void eiAbmSetLang(void)
     } else {
         T6_VT->f10(7);
     }
-    T6_VT->f00(0x12, D_006A38F4, 0, 0);
-    T6_VT->f00(0x11, D_006A38F0, 0, 0);
-    T6_VT->f08(0);
+    T6_VT->f0(0x12, D_006A38F4, 0, 0);
+    T6_VT->f0(0x11, D_006A38F0, 0, 0);
+    T6_VT->f8(0);
     func_002F8660(0);
 }
 
