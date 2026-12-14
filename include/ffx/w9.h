@@ -202,11 +202,6 @@ typedef struct Wkw80w84w88 {
     int w88;
 } Wkw80w84w88;
 
-typedef struct Wkw10 {
-    u8 pad0[0x10];
-    int w10;
-} Wkw10;
-
 typedef struct WkSubB0 {
     u8 pad0[0xB0];
     u8 sub[1];

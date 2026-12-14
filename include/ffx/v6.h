@@ -244,7 +244,8 @@ struct Chr;
 int Ch_CheckHandle(struct Chr *chr); /* as in r1.h */
 
 struct U4WrapKey;
-void func_0027EED0(char *base, struct U4WrapKey *k, ScriptCtx *ctx);
+void func_0027EE38(ScriptWork *base, struct U4WrapKey *k, ScriptCtx *ctx);
+void func_0027EED0(void *base, struct U4WrapKey *k, ScriptCtx *ctx);
 
 extern char D_00574CD8[]; /* "(op)\top_et_battle_effect_free( battle end )\n" */
 void func_00298D80(void);

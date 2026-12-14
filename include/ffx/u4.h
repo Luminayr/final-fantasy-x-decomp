@@ -235,15 +235,14 @@ void func_00274FB0(ScriptWork *base, YanagiFieldKey *k, ScriptCtx *ctx);
 
 /* script key with two wrap sizes (in 1/256 units) and a step */
 typedef struct U4WrapKey {
-    u8 pad0[0xC];
-    int w;
-    int h;
-    u8 pad14[8];
-    int dx;
-    int dy;
+    u32 frame, tbp0, cbp;
+    int w, h;
+    int drawWidth, drawHeight;
+    int dx, dy;
+    u8 alpha, fix;
 } U4WrapKey;
 typedef struct U4WrapPos {
-    int w0;
+    U4WrapKey *key;
     int x;
     int y;
 } U4WrapPos;

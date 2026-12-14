@@ -60,20 +60,20 @@ typedef struct R6Hb {       /* DEBT(NAME): small work block, h + b */
     u8 b2;
 } R6Hb;
 
+/* The slot retains the key whose delta is subtracted at teardown. */
+typedef struct T6_VKeyF { int key; u8 pad4[0xC]; float d[3]; } T6_VKeyF;
+typedef struct T6_VKeyI { int key; u8 pad4[0xC]; int d[3]; } T6_VKeyI;
+
 typedef struct R6Fvec {
-    float x;
-    float y;
-    float z;
-    u8 pad[4];
-    int w10;
+    float x, y, z;
+    u8 padC[4];
+    T6_VKeyF *key;
 } R6Fvec;
 
 typedef struct R6Wvec {
-    int w0;
-    int w4;
-    int w8;
+    int x, y, z;
     u8 padC[4];
-    int w10;
+    T6_VKeyI *key;
 } R6Wvec;
 
 extern u8 D_006EA450[];
@@ -147,36 +147,6 @@ typedef struct R6HeapRef2 {
     u8 pad0[4];
     void *p4;
 } R6HeapRef2;
-
-typedef struct R6VecSrc {
-    u8 pad0[0x10];
-    float f10;
-    float f14;
-    float f18;
-} R6VecSrc;
-
-typedef struct R6VecSrcI {
-    u8 pad0[0x10];
-    int w10;
-    int w14;
-    int w18;
-} R6VecSrcI;
-
-typedef struct R6VecSub {
-    float f0;
-    float f4;
-    float f8;
-    u8 padC[4];
-    R6VecSrc *p10;
-} R6VecSub;
-
-typedef struct R6VecSubI {
-    int w0;
-    int w4;
-    int w8;
-    u8 padC[4];
-    R6VecSrcI *p10;
-} R6VecSubI;
 
 typedef struct R6Dump {     /* record printed by func_00256EB8. DEBT(NAME): guessed */
     u16 h0;

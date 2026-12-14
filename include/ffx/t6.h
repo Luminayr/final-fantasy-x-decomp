@@ -204,10 +204,7 @@ typedef struct T6_LtKeyG { u8 pad0[4]; float f4; u8 b8; u8 pad9[3]; float size; 
 void Sg_PLightDefine(int idx, float x, float y, float z, float w, int a, int b, int c, int d);
 
 /* ---- func_00279080 ---- */
-/* DEBT(NAME): key records of the 0x279008 vector channels (key = owner, d = per-frame delta) */
-typedef struct T6_VKeyF { int key; u8 pad4[0xC]; float d[3]; } T6_VKeyF;
-typedef struct T6_VKeyI { int key; u8 pad4[0xC]; int d[3]; } T6_VKeyI;
-void func_00279008(int a, R6Fvec *v);
+void func_00279008(T6_VKeyF *key, R6Fvec *v);
 
 /* ---- pppFpLoadStat ---- */
 void pppFpIDon(int id);
@@ -226,10 +223,10 @@ extern char *D_003708F0[];  /* "END ", "RUN ", "STOP" */
 extern char *D_00370900[];  /* "-----", "MAP-D", ... */
 
 /* ---- func_002791A0 ---- */
-void func_00279128(int a, R6Wvec *w);
+void func_00279128(T6_VKeyI *key, R6Wvec *w);
 
 /* ---- func_002792C0 ---- */
-void func_00279248(int a, R6Fvec *v);
+void func_00279248(T6_VKeyF *key, R6Fvec *v);
 
 /* ---- func_0027C478 ---- */
 typedef struct T6_PSysC { u8 pad0[0x40]; u32 *parts; void *aux; int w48; int w4C; T6_PRec *rec; float (*vec)[4]; u32 nrec; int done; } T6_PSysC;

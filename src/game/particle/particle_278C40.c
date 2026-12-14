@@ -159,23 +159,23 @@ void func_00278CB8(char *base, R6Src *k, ScriptCtx *ctx)
     D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
 }
 
-void func_00279008(int a, R6Fvec *v) {
-    v->w10 = a;
+void func_00279008(T6_VKeyF *key, R6Fvec *v) {
+    v->key = key;
     v->x = v->y = v->z = 0.0f;
 }
 
-void func_00279020(char *base, ScriptCtx *ctx) {
-    Wkw10 *w = SLOT_WORK(Wkw10, base, ctx, 0);
+void func_00279020(ScriptWork *base, ScriptCtx *ctx) {
+    R6Fvec *w = SLOT_WORK(R6Fvec, base, ctx, 0);
 
-    w->w10 = 0;
+    w->key = 0;
 }
 
-void func_00279038(char *base, ScriptCtx *ctx) {
-    R6VecSub *w = SLOT_WORK(R6VecSub, base, ctx, 0);
+void func_00279038(ScriptWork *base, ScriptCtx *ctx) {
+    R6Fvec *w = SLOT_WORK(R6Fvec, base, ctx, 0);
 
-    w->f0 -= w->p10->f10;
-    w->f4 -= w->p10->f14;
-    w->f8 -= w->p10->f18;
+    w->x -= w->key->d[0];
+    w->y -= w->key->d[1];
+    w->z -= w->key->d[2];
 }
 
 void func_00279080(ScriptWork *base, T6_VKeyF *k, ScriptCtx *ctx)
@@ -183,8 +183,8 @@ void func_00279080(ScriptWork *base, T6_VKeyF *k, ScriptCtx *ctx)
     R6Fvec *v = SLOT_WORK(R6Fvec, base, ctx, 0);
 
     if (D_006A3BC4 == 0) {
-        if (v->w10 == 0) {
-            func_00279008((int)k, v); /* DEBT(CAST): the key record is remembered as a word */
+        if (v->key == 0) {
+            func_00279008(k, v);
         }
         if (k->key == base->owner) {
             v->x += k->d[0];
@@ -194,25 +194,25 @@ void func_00279080(ScriptWork *base, T6_VKeyF *k, ScriptCtx *ctx)
     }
 }
 
-void func_00279128(int a, R6Wvec *w) {
-    w->w10 = a;
-    w->w4 = 0;
-    w->w0 = 0;
-    w->w8 = 0;
+void func_00279128(T6_VKeyI *key, R6Wvec *w) {
+    w->key = key;
+    w->y = 0;
+    w->x = 0;
+    w->z = 0;
 }
 
-void func_00279140(char *base, ScriptCtx *ctx) {
-    Wkw10 *w = SLOT_WORK(Wkw10, base, ctx, 0);
+void func_00279140(ScriptWork *base, ScriptCtx *ctx) {
+    R6Wvec *w = SLOT_WORK(R6Wvec, base, ctx, 0);
 
-    w->w10 = 0;
+    w->key = 0;
 }
 
-void func_00279158(char *base, ScriptCtx *ctx) {
-    R6VecSubI *w = SLOT_WORK(R6VecSubI, base, ctx, 0);
+void func_00279158(ScriptWork *base, ScriptCtx *ctx) {
+    R6Wvec *w = SLOT_WORK(R6Wvec, base, ctx, 0);
 
-    w->w0 -= w->p10->w10;
-    w->w4 -= w->p10->w14;
-    w->w8 -= w->p10->w18;
+    w->x -= w->key->d[0];
+    w->y -= w->key->d[1];
+    w->z -= w->key->d[2];
 }
 
 void func_002791A0(ScriptWork *base, T6_VKeyI *k, ScriptCtx *ctx)
@@ -220,43 +220,8 @@ void func_002791A0(ScriptWork *base, T6_VKeyI *k, ScriptCtx *ctx)
     R6Wvec *v = SLOT_WORK(R6Wvec, base, ctx, 0);
 
     if (D_006A3BC4 == 0) {
-        if (v->w10 == 0) {
-            func_00279128((int)k, v); /* DEBT(CAST): the key record is remembered as a word */
-        }
-        if (k->key == base->owner) {
-            v->w0 += k->d[0];
-            v->w4 += k->d[1];
-            v->w8 += k->d[2];
-        }
-    }
-}
-
-void func_00279248(int a, R6Fvec *v) {
-    v->w10 = a;
-    v->x = v->y = v->z = 0.0f;
-}
-
-void func_00279260(char *base, ScriptCtx *ctx) {
-    Wkw10 *w = SLOT_WORK(Wkw10, base, ctx, 0);
-
-    w->w10 = 0;
-}
-
-void func_00279278(char *base, ScriptCtx *ctx) {
-    R6VecSub *w = SLOT_WORK(R6VecSub, base, ctx, 0);
-
-    w->f0 -= w->p10->f10;
-    w->f4 -= w->p10->f14;
-    w->f8 -= w->p10->f18;
-}
-
-void func_002792C0(ScriptWork *base, T6_VKeyF *k, ScriptCtx *ctx)
-{
-    R6Fvec *v = SLOT_WORK(R6Fvec, base, ctx, 0);
-
-    if (D_006A3BC4 == 0) {
-        if (v->w10 == 0) {
-            func_00279248((int)k, v); /* DEBT(CAST): the key record is remembered as a word */
+        if (v->key == 0) {
+            func_00279128(k, v);
         }
         if (k->key == base->owner) {
             v->x += k->d[0];
@@ -266,17 +231,52 @@ void func_002792C0(ScriptWork *base, T6_VKeyF *k, ScriptCtx *ctx)
     }
 }
 
-void func_00279368(u8 *p) {
-    func_002DCE38(p + 0x50, &D_006A3AB0, p + 0x10);
+void func_00279248(T6_VKeyF *key, R6Fvec *v) {
+    v->key = key;
+    v->x = v->y = v->z = 0.0f;
 }
 
-void func_00279380(char *base, ScriptCtx *ctx) {
-    Wkf0f4f8 *w = SLOT_WORK(Wkf0f4f8, base, ctx, 1);
+void func_00279260(ScriptWork *base, ScriptCtx *ctx) {
+    R6Fvec *w = SLOT_WORK(R6Fvec, base, ctx, 0);
 
-    w->f0 = w->f4 = w->f8 = 0.0f;
+    w->key = 0;
 }
 
-void func_002793A8(char *base, ScriptCtx *ctx) {
+void func_00279278(ScriptWork *base, ScriptCtx *ctx) {
+    R6Fvec *w = SLOT_WORK(R6Fvec, base, ctx, 0);
+
+    w->x -= w->key->d[0];
+    w->y -= w->key->d[1];
+    w->z -= w->key->d[2];
+}
+
+void func_002792C0(ScriptWork *base, T6_VKeyF *k, ScriptCtx *ctx)
+{
+    R6Fvec *v = SLOT_WORK(R6Fvec, base, ctx, 0);
+
+    if (D_006A3BC4 == 0) {
+        if (v->key == 0) {
+            func_00279248(k, v);
+        }
+        if (k->key == base->owner) {
+            v->x += k->d[0];
+            v->y += k->d[1];
+            v->z += k->d[2];
+        }
+    }
+}
+
+void func_00279368(ScriptWork *p) {
+    func_002DCE38(p->m50, &D_006A3AB0, p->m10);
+}
+
+void func_00279380(ScriptWork *base, ScriptCtx *ctx) {
+    float *d = SLOT_WORK(float, base, ctx, 1);
+
+    d[0] = d[1] = d[2] = 0.0f;
+}
+
+void func_002793A8(ScriptWork *base, ScriptCtx *ctx) {
     func_00279380(base, ctx);
 }
 
@@ -297,15 +297,15 @@ void func_002793B0(ScriptWork *base, T6_VKeyF *k, ScriptCtx *ctx)
     }
 }
 
-void func_00279458(char *base, ScriptCtx *ctx) {
-    Wkw0w4w8 *w = SLOT_WORK(Wkw0w4w8, base, ctx, 1);
+void func_00279458(ScriptWork *base, ScriptCtx *ctx) {
+    int *d = SLOT_WORK(int, base, ctx, 1);
 
-    w->w8 = 0;
-    w->w4 = 0;
-    w->w0 = 0;
+    d[2] = 0;
+    d[1] = 0;
+    d[0] = 0;
 }
 
-void func_00279478(char *base, ScriptCtx *ctx) {
+void func_00279478(ScriptWork *base, ScriptCtx *ctx) {
     func_00279458(base, ctx);
 }
 
@@ -326,13 +326,13 @@ void func_00279480(ScriptWork *base, T6_VKeyI *k, ScriptCtx *ctx)
     }
 }
 
-void func_00279528(char *base, ScriptCtx *ctx) {
-    Wkf0f4f8 *w = SLOT_WORK(Wkf0f4f8, base, ctx, 1);
+void func_00279528(ScriptWork *base, ScriptCtx *ctx) {
+    float *d = SLOT_WORK(float, base, ctx, 1);
 
-    w->f0 = w->f4 = w->f8 = 0.0f;
+    d[0] = d[1] = d[2] = 0.0f;
 }
 
-void func_00279550(char *base, ScriptCtx *ctx) {
+void func_00279550(ScriptWork *base, ScriptCtx *ctx) {
     func_00279528(base, ctx);
 }
 
