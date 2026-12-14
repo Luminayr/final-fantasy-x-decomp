@@ -518,7 +518,8 @@ typedef struct ActorSlot {
     /* 0x04 */ u8 pad4[4];
     /* 0x08 */ float f08;
     /* 0x0C */ float f0C;
-    /* 0x10 */ u8 pad10[8];
+    /* 0x10 */ float f10;
+    /* 0x14 */ void *scriptData;
     /* 0x18 */ float f18;
     /* 0x1C */ u8 pad1C[0xC];
     /* 0x28 */ float f28;
@@ -818,6 +819,16 @@ typedef struct AtelCallbackEntry {
     int state;
     char name[8];
 } AtelCallbackEntry;
+
+/* An operand holds a variable ID until the VM resolves it in place. */
+typedef union AtelVarRef {
+    int id;
+    void *address;
+    float *real;
+    int *integer;
+    char *text;
+    char **strings;
+} AtelVarRef;
 
 /* Atel operand stack. Values and type tags use the same stack index. */
 typedef struct ScriptCtx {

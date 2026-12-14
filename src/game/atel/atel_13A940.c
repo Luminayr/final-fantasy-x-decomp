@@ -154,7 +154,7 @@ Actor *AtelGetBasicWork(int id) {
     return (Actor *)res;
 }
 
-int AtelGetRealVarAdrs(Actor *a, int var) {
+void *AtelGetRealVarAdrs(Actor *a, int var) {
     char *res = 0;
     u32 uvar = var;
     u32 kind = (uvar >> 25) & 7;
@@ -210,7 +210,7 @@ int AtelGetRealVarAdrs(Actor *a, int var) {
             }
         }
     }
-    return (int)res;
+    return res;
 }
 
 int func_0013AF90(int id) {
@@ -404,8 +404,8 @@ void func_0013B440(Actor *a, float f) {
     OBJR(a)->slot[a->slotIdx].f10 = f;
 }
 
-void func_0013B458(Actor *a, int v) {
-    OBJR(a)->slot[a->slotIdx].w14 = v;
+void func_0013B458(Actor *a, void *data) {
+    a->slot[a->slotIdx].scriptData = data;
 }
 
 void func_0013B470(Actor *a, float v) {

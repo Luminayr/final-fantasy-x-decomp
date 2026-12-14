@@ -16,22 +16,26 @@ int func_0012D498(Actor *a, void *op, ScriptCtx *ctx) {
 }
 
 int func_0012D500(Actor *a, void *op, ScriptCtx *ctx) {
-    int v3 = AtelPopStackInteger(a, ctx);
-    int v2 = AtelPopStackInteger(a, ctx);
-    int v1 = AtelPopStackInteger(a, ctx);
+    AtelVarRef v3;
+    AtelVarRef v2;
+    AtelVarRef v1;
 
-    v3 = AtelGetRealVarAdrs(a, v3);
-    v2 = AtelGetRealVarAdrs(a, v2);
-    v1 = AtelGetRealVarAdrs(a, v1);
-    MsGetSavePartyMember((int *)v1, (int *)v2, (int *)v3);
-    if (*(int *)v1 == 0xFF) {
-        *(u32 *)v1 = 0xFFFFFFFF;
+    v3.id = AtelPopStackInteger(a, ctx);
+    v2.id = AtelPopStackInteger(a, ctx);
+    v1.id = AtelPopStackInteger(a, ctx);
+
+    v3.integer = AtelGetRealVarAdrs(a, v3.id);
+    v2.integer = AtelGetRealVarAdrs(a, v2.id);
+    v1.integer = AtelGetRealVarAdrs(a, v1.id);
+    MsGetSavePartyMember(v1.integer, v2.integer, v3.integer);
+    if (*v1.integer == 0xFF) {
+        *(u32 *)v1.integer = 0xFFFFFFFF;
     }
-    if (*(int *)v2 == 0xFF) {
-        *(u32 *)v2 = 0xFFFFFFFF;
+    if (*v2.integer == 0xFF) {
+        *(u32 *)v2.integer = 0xFFFFFFFF;
     }
-    if (*(int *)v3 == 0xFF) {
-        *(u32 *)v3 = 0xFFFFFFFF;
+    if (*v3.integer == 0xFF) {
+        *(u32 *)v3.integer = 0xFFFFFFFF;
     }
     return 1;
 }
@@ -85,7 +89,7 @@ int func_0012D748(Actor *a, void *op, ScriptCtx *ctx) {
 }
 
 int func_0012D790(Actor *a, void *op, ScriptCtx *ctx) {
-    int v = AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx));
+    struct PoolEntQ *v = AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx));
 
     func_00144080(a, v);
     return 1;
@@ -153,10 +157,10 @@ int func_0012D9D0(Actor *a, void *op, ScriptCtx *ctx)
 {
     int n = AtelPopStackInteger(a, ctx);
     int c = AtelPopStackInteger(a, ctx);
-    int o = AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx));
+    void *o = AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx));
 
     if (TkIsDebug()) {
-        func_002EF0D0((void *)o, c, n); /* DEBT(CAST): AtelGetRealVarAdrs returns the object address as int */
+        func_002EF0D0(o, c, n);
     }
     return n;
 }

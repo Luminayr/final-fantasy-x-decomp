@@ -214,12 +214,12 @@ int func_00143FB8(Actor *a, int id, int count)
     return idx;
 }
 
-int func_00144080(Actor *a, int v) {
+int func_00144080(Actor *a, struct PoolEntQ *v) {
     int type = a->hdr->type;
 
     if (type < 7) {
         if (type >= 5) {
-            *(int *)((char *)a + 0x2E4) = v; /* DEBT(CAST): pool pointer at +0x2E4 */
+            a->poolEntries = v;
         }
     }
     func_00143E18(a);
@@ -841,8 +841,8 @@ int func_00144CD0(void)
     return 0;
 }
 
-void func_00144D48(int v) {
-    D_0058E3D8->w44 = v;
+void func_00144D48(void *v) {
+    D_0058E3D8->scriptData44 = v;
 }
 
 typedef struct {

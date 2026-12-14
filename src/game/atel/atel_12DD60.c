@@ -35,7 +35,7 @@ int func_0012DDC8(Actor *a, void *op, ScriptCtx *ctx)
     int k = AtelPopStackInteger(a, ctx);
     OpArgs *r;
 
-    o = AtelGetRealVarAdrs(a, o);
+    o = (int)AtelGetRealVarAdrs(a, o);
     r = AtelGetSnd3dWork(k);
     r->v0 = v;
     r->v1 = o;
@@ -243,12 +243,15 @@ int func_0012E438(Actor *a, void *op, ScriptCtx *ctx)
 
 int func_0012E4D0(Actor *a, void *op, ScriptCtx *ctx)
 {
-    int x = AtelPopStackInteger(a, ctx);
-    int y = AtelPopStackInteger(a, ctx);
-    int z = AtelPopStackInteger(a, ctx);
+    int texture;
+    int size;
+    int buffer;
 
-    x = AtelGetRealVarAdrs(a, x);
-    func_0014C7F8(AtelGetRealVarAdrs(a, z), y, x);
+    texture = AtelPopStackInteger(a, ctx);
+    size = AtelPopStackInteger(a, ctx);
+    buffer = AtelPopStackInteger(a, ctx);
+    texture = (int)AtelGetRealVarAdrs(a, texture); /* DEBT(CAST): reuse the operand register until the buffer is resolved */
+    func_0014C7F8(AtelGetRealVarAdrs(a, buffer), size, (struct OpTim2 *)texture);
     return 1;
 }
 
@@ -256,7 +259,7 @@ int func_0012E568(Actor *a, void *op, ScriptCtx *ctx) {
     int n = AtelPopStackInteger(a, ctx);
     int m = AtelPopStackInteger(a, ctx);
 
-    AtelRegistShape(m, AtelGetRealVarAdrs(a, n));
+    AtelRegistShape(m, (int)AtelGetRealVarAdrs(a, n));
     return m;
 }
 

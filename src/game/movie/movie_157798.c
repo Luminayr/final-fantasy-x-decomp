@@ -822,7 +822,7 @@ s32 func_00159050(Actor *arg0, int unused1, ScriptCtx *arg2)
 void func_001590B0(Actor *a, void *op, ScriptCtx *ctx)
 {
     int first = AtelPopStackInteger(a, ctx);
-    int second = AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx));
+    int second = (int)AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx));
     int *out = op;
 
     out[0] = first;

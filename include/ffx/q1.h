@@ -126,7 +126,7 @@ void Ch_Vu1SetClipmode(Chr *chr, int v);
 void func_0014D2F8(int a, int b, int c, int d, int e);
 void func_0014D468(int v);
 int func_0014CEB0(int v);
-void func_00144D48(int v);
+void func_00144D48(void *v);
 void func_0014D3F0(int a, int b, int c);
 void func_00173150(void);
 void func_00173190(void);
@@ -360,7 +360,7 @@ typedef union Flg210 {
     } b;
 } Flg210; /* DEBT(NAME): flag word at +0x210 of the block behind D_0058E3D8 */
 typedef struct Ent3D8 { int w0; int w4; int w8; u8 pC[2]; u8 bE; u8 bF; } Ent3D8; /* DEBT(NAME): four 16-byte entries at +0x64 of the block behind D_0058E3D8 */
-typedef struct Sys3D8 { s32 flags; u8 pad4[6]; u16 hA; u16 hC; u8 padE[0x14 - 0xE]; u16 h14; u16 h16; u16 h18; u16 h1A; u8 pad1C[0x2C - 0x1C]; char *vars0; char *vars1; char *p34; char *p38; u8 pad3C[8]; int w44; char *p48; u8 pad4C[0x54 - 0x4C]; char *(*resolveVar3)(Actor *a, u32 offset); u8 pad58[8]; int (*f60)(void); Ent3D8 ent[4]; u8 padA4[0x1E4 - 0xA4]; u8 b1E4; u8 pad1E5; u8 b1E6; u8 pad1E7; u16 h1E8; u8 pad1EA[2]; float f1EC; float f1F0; u8 pad1F4[0x204 - 0x1F4]; int w204; u8 pad208[8]; Flg210 f210; u8 pad214[4]; float cur[4]; float prev[4]; } Sys3D8; /* DEBT(NAME): block at *D_0058E3D8, only the used members */
+typedef struct Sys3D8 { s32 flags; u8 pad4[6]; u16 hA; u16 hC; u8 padE[0x14 - 0xE]; u16 h14; u16 h16; u16 h18; u16 h1A; u8 pad1C[0x2C - 0x1C]; char *vars0; char *vars1; char *p34; char *p38; u8 pad3C[8]; void *scriptData44; char *p48; u8 pad4C[0x54 - 0x4C]; char *(*resolveVar3)(Actor *a, u32 offset); u8 pad58[8]; int (*f60)(void); Ent3D8 ent[4]; u8 padA4[0x1E4 - 0xA4]; u8 b1E4; u8 pad1E5; u8 b1E6; u8 pad1E7; u16 h1E8; u8 pad1EA[2]; float f1EC; float f1F0; u8 pad1F4[0x204 - 0x1F4]; int w204; u8 pad208[8]; Flg210 f210; u8 pad214[4]; float cur[4]; float prev[4]; } Sys3D8; /* DEBT(NAME): block at *D_0058E3D8, only the used members */
 extern Sys3D8 *D_0058E3D8;
 int func_00172FC8(int a, int b);
 int func_00172F80(int a, int b);
@@ -519,7 +519,7 @@ void func_0013B3F8(Actor *a, int i, float f);
 
 
 
-void func_0013B458(Actor *a, int v);
+void func_0013B458(Actor *a, void *data);
 ObjSlotR *func_0013BCC8(Actor *a);
 
 int func_0013AF90(int id);
@@ -590,7 +590,7 @@ int AtelGetCtrlworkActorTotal(char *p);
 
 extern float D_0058E590;
 int func_002D4850(float w, float x, float y, float z);
-int func_0013D068(Actor *a, int i);
+void *func_0013D068(Actor *a, int i);
 int func_0013D098(Actor *s, int i);
 int func_0013D0B8(Actor *s, int i);
 int func_0013D0D8(unsigned n);

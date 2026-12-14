@@ -225,7 +225,7 @@ float AtelPopStackFloat(Actor *a, ScriptCtx *ctx) {
     return r;
 }
 
-int func_0013D068(Actor *a, int i) {
+void *func_0013D068(Actor *a, int i) {
     return AtelGetRealVarAdrs(a, func_0013CC80(a, i));
 }
 
@@ -263,7 +263,7 @@ void *func_0013D120(Actor *a, int idx, int n) {
     int w = func_0013CC80(a, idx);
     int kind = (unsigned)w >> 28;
     int cnt = func_0013CC40(a, idx);
-    int addr = AtelGetRealVarAdrs(a, w);
+    char *addr = AtelGetRealVarAdrs(a, w);
 
     if (n < 0) {
         n = 0;
@@ -271,7 +271,7 @@ void *func_0013D120(Actor *a, int idx, int n) {
     if (n >= cnt) {
         n = cnt - 1;
     }
-    return (void *)(addr + func_0013D0D8(kind) * n);
+    return addr + func_0013D0D8(kind) * n;
 }
 
 void func_0013D1C0(Actor *a, int idx, int n, int val, int clamp)

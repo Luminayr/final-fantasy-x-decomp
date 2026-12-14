@@ -137,7 +137,7 @@ void AtelExecDrawShape(void) {
         return;
     }
     e = _ds_IsAtelTextureLoaded;
-    ptr = (u64 *)D_0058F7E8;
+    ptr = D_0058F7E8;
     ctx.h02 = 0x70;
     mode = 1;
     ctx.h00 = 0;
@@ -148,7 +148,7 @@ void AtelExecDrawShape(void) {
     ctx.b18 = 0;
     ctx.h0E = 0;
     if (D_0058F7F0 != 0) {
-        ptr = _ds_func_002CFC70((u8 *)ptr, 8, (struct OpTim2 *)D_0058F7F0, 0x1A00, 0x1B00);
+        ptr = _ds_func_002CFC70((u8 *)ptr, 8, D_0058F7F0, 0x1A00, 0x1B00);
     }
     for (i = 0; i < 0x80; i++, e++) {
         if (e->b0 != 0 && e->p14 != 0) {
@@ -186,11 +186,11 @@ void AtelExecDrawShape(void) {
     }
 }
 
-void func_0014C7F8(s32 a, s32 b, s32 c)
+void func_0014C7F8(u64 *buffer, s32 size, struct OpTim2 *texture)
 {
-    D_0058F7E8 = a;
-    D_0058F7EC = a + b - 0xA0;
-    D_0058F7F0 = c;
+    D_0058F7E8 = buffer;
+    D_0058F7EC = (s32)buffer + size - 0xA0;
+    D_0058F7F0 = texture;
     D_0058F7F4 = 1;
 }
 

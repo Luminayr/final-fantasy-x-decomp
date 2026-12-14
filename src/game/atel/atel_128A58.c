@@ -314,12 +314,12 @@ int func_00129408(Actor *a, void *op, ScriptCtx *ctx)
 
 int func_00129528(Actor *a, void *op, ScriptCtx *ctx)
 {
-    float *p2 = (float *)AtelPopStackInteger(a, ctx);
+    float *p2 = (float *)AtelPopStackInteger(a, ctx); /* DEBT(CAST): reuse the second operand for its resolved address */
     int i1 = AtelPopStackInteger(a, ctx);
     float *p1;
 
-    p1 = (float *)AtelGetRealVarAdrs(a, i1);
-    p2 = (float *)AtelGetRealVarAdrs(a, (int)p2);
+    p1 = AtelGetRealVarAdrs(a, i1);
+    p2 = AtelGetRealVarAdrs(a, (int)p2);
     func_0013CE10(a, ctx, *p1++);
     func_0013CE10(a, ctx, *p1++);
     func_0013CE10(a, ctx, *p1);
@@ -529,7 +529,7 @@ int func_00129DF0(Actor *a, void *op, ScriptCtx *ctx) {
     int r = AtelPopStackInteger(a, ctx);
     Effect *e;
 
-    p = AtelGetRealVarAdrs(a, p);
+    p = (int)AtelGetRealVarAdrs(a, p);
     e = AtelGetMesWinWork(r);
     e->w0C = e->w08 = p;
     e->h16 = q;

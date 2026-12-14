@@ -76,7 +76,7 @@ int func_00157208(int a, int i)
         }
         rec->n = D_0058F9E0[i];
     } else {
-        rec = (Rec58F9F0 *)AtelGetRealVarAdrs(a, i); /* DEBT(CAST): AtelGetRealVarAdrs returns a variable address as int */
+        rec = AtelGetRealVarAdrs(a, i);
     }
     return (int)rec; /* DEBT(CAST): q2.h declares an int result */
 }

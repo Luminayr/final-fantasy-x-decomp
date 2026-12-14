@@ -1043,7 +1043,7 @@ int func_0013A398(void) {
 }
 
 void func_0013A3B8(Actor *a, int b, int i, int v) {
-    u16 *p = (u16 *)AtelGetRealVarAdrs(a, b);
+    u16 *p = AtelGetRealVarAdrs(a, b);
 
     if (a->w44 == 0) {
         u16 *src = func_0014B4F8(a->hdr->type);

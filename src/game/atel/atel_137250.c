@@ -23,7 +23,7 @@ int func_001372D8(Actor *a, void *op, ScriptCtx *ctx) {
     int x = AtelPopStackInteger(a, ctx);
     int y = AtelPopStackInteger(a, ctx);
 
-    SndMusicStandby(AtelGetRealVarAdrs(a, y), x);
+    SndMusicStandby((int)AtelGetRealVarAdrs(a, y), x);
     return 1;
 }
 
@@ -149,7 +149,7 @@ int func_00137718(Actor *a, void *op, ScriptCtx *ctx) {
     int z = AtelPopStackInteger(a, ctx);
     SysVt *vt;
 
-    x = AtelGetRealVarAdrs(a, x);
+    x = (int)AtelGetRealVarAdrs(a, x);
     vt = GetCD();
     vt->f10(z);
     vt->f0(y, x, 0, 0);

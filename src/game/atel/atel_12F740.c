@@ -46,28 +46,28 @@ int func_0012F808(Actor *a, void *op, ScriptCtx *ctx)
     int mask;
     int prev;
     int dst_var;
-    int *arr;
+    char *dst;
+    AtelVarRef arrVar;
     int count;
     int id;
-    char *dst;
     u16 *tab;
     int i;
     int n_on = 0;
 
     dst_var = AtelPopStackInteger(a, ctx);
     prev = -1;
-    arr = (int *)AtelPopStackInteger(a, ctx);
+    arrVar.id = AtelPopStackInteger(a, ctx);
     mask = AtelPopStackInteger(a, ctx);
     count = AtelPopStackInteger(a, ctx);
     AtelPopStackInteger(a, ctx);
     id = AtelPopStackInteger(a, ctx);
-    dst = (char *)AtelGetRealVarAdrs(a, dst_var);
-    arr = (int *)AtelGetRealVarAdrs(a, (int)arr);
+    dst = AtelGetRealVarAdrs(a, dst_var);
+    arrVar.integer = AtelGetRealVarAdrs(a, arrVar.id);
     dst[0] = 0;
     tab = (u16 *)func_00206EB0(id, func_00138240());
     func_002F032C(dst, D_0056A400);
     for (i = 0; i < count; i++) {
-        int k = *arr++ * 2;
+        int k = *arrVar.integer++ * 2;
         int bit;
         char *s;
 
@@ -2210,14 +2210,19 @@ int func_00133EB0(Actor *a, void *op, ScriptCtx *ctx)
     int n = 0;
     int cnt = 0;
     int i;
-    int dst = AtelPopStackInteger(a, ctx);
-    int mask1 = AtelPopStackInteger(a, ctx);
-    int mask2 = AtelPopStackInteger(a, ctx);
-    int mask = mask1 | mask2;
+    AtelVarRef dstVar;
+    int mask1;
+    int mask2;
+    int mask;
 
-    dst = AtelGetRealVarAdrs(a, dst);
-    *(char *)dst = 0;
-    func_002F032C((char *)dst, D_0056A400);
+    dstVar.id = AtelPopStackInteger(a, ctx);
+    mask1 = AtelPopStackInteger(a, ctx);
+    mask2 = AtelPopStackInteger(a, ctx);
+    mask = mask1 | mask2;
+
+    dstVar.text = AtelGetRealVarAdrs(a, dstVar.id);
+    *dstVar.text = 0;
+    func_002F032C(dstVar.text, D_0056A400);
     for (i = 8; i < 16; i++) {
         int st = 0;
 
@@ -2230,23 +2235,23 @@ int func_00133EB0(Actor *a, void *op, ScriptCtx *ctx)
         }
         if (st != 0) {
             if (n != 0) {
-                func_002F032C((char *)dst, D_0056A3F0);
+                func_002F032C(dstVar.text, D_0056A3F0);
             }
             switch (st) {
             case 1:
-                func_002F032C((char *)dst, D_0056A3E8);
+                func_002F032C(dstVar.text, D_0056A3E8);
                 break;
             case 2:
                 tmp[0] = 0x10;
                 tmp[1] = cnt + '0';
                 tmp[2] = 0;
-                func_002F032C((char *)dst, D_0056A3E0);
+                func_002F032C(dstVar.text, D_0056A3E0);
                 cnt++;
-                func_002F032C((char *)dst, tmp);
+                func_002F032C(dstVar.text, tmp);
                 break;
             }
             n++;
-            func_002F032C((char *)dst, func_0014F1C0(i));
+            func_002F032C(dstVar.text, func_0014F1C0(i));
         }
     }
     return cnt << 8;
@@ -2754,25 +2759,30 @@ int func_00135358(Actor *a, void *op, ScriptCtx *ctx) {
     int cur = -1;
     int n = 0;
     int i;
-    int dst = AtelPopStackInteger(a, ctx);
-    int src = AtelPopStackInteger(a, ctx);
-    int mask = AtelPopStackInteger(a, ctx);
-    int cnt = AtelPopStackInteger(a, ctx);
+    AtelVarRef dstVar;
+    AtelVarRef srcVar;
+    int mask;
+    int cnt;
 
-    dst = AtelGetRealVarAdrs(a, dst); /* DEBT(TYPE): returns a text buffer / string table address, int in funcs.h */
-    src = AtelGetRealVarAdrs(a, src);
-    *(char *)dst = 0;
-    func_002F032C((char *)dst, D_0056A400);
+    dstVar.id = AtelPopStackInteger(a, ctx);
+    srcVar.id = AtelPopStackInteger(a, ctx);
+    mask = AtelPopStackInteger(a, ctx);
+    cnt = AtelPopStackInteger(a, ctx);
+
+    dstVar.text = AtelGetRealVarAdrs(a, dstVar.id);
+    srcVar.strings = AtelGetRealVarAdrs(a, srcVar.id);
+    *dstVar.text = 0;
+    func_002F032C(dstVar.text, D_0056A400);
     for (i = 0; i < cnt; i++) {
-        char *s = *(char **)src;
+        char *s = *srcVar.strings;
         int on = (mask >> i) & 1;
 
-        src += 4;
+        srcVar.strings++;
         if (on != cur) {
             if (on) {
-                func_002F032C((char *)dst, D_0056A3E0);
+                func_002F032C(dstVar.text, D_0056A3E0);
             } else {
-                func_002F032C((char *)dst, D_0056A3E8);
+                func_002F032C(dstVar.text, D_0056A3E8);
             }
         }
         cur = on;
@@ -2780,15 +2790,15 @@ int func_00135358(Actor *a, void *op, ScriptCtx *ctx) {
             tmp[0] = 0x10;
             tmp[1] = n + '0';
             tmp[2] = 0;
-            func_002F032C((char *)dst, tmp);
+            func_002F032C(dstVar.text, tmp);
             n++;
         }
-        func_002F032C((char *)dst, s);
+        func_002F032C(dstVar.text, s);
         if (i < cnt - 1) {
-            func_002F032C((char *)dst, D_0056A3F0);
+            func_002F032C(dstVar.text, D_0056A3F0);
         }
     }
-    func_002F032C((char *)dst, D_0056A3F8);
-    func_002F072C((char *)dst + func_002F0840((char *)dst) + 1, (char *)dst);
+    func_002F032C(dstVar.text, D_0056A3F8);
+    func_002F072C(dstVar.text + func_002F0840(dstVar.text) + 1, dstVar.text);
     return n << 8;
 }
