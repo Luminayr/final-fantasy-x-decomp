@@ -40,7 +40,7 @@ void func_01B01120(void)
     v2[3] = 1.0f;
     copy_vec(scene->front, v1);
     func_01B077F0(v3, scene->front, v2);
-    copy_vec(scene->frontCopy, scene->front);
+    copy_vec(scene->transform[3], scene->front);
     scene->heading = v3[1];
 
     v2[0] = 0.0f;
@@ -64,7 +64,7 @@ void func_01B01120(void)
     func_01B077F0(v3, scene->rear, v2);
 
     scene->finished = 0;
-    scene->object = 0;
+    scene->targetTask = 0;
     scene->updateTask = 0;
     scene->acknowledged = 0;
     D_01B0B1EC = 1;

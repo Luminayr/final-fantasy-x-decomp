@@ -1,42 +1,7 @@
-#include "common.h"
-#include "vu0.h"
+#include "model_particle_scene.h"
 
-typedef struct Ovl09649Cfg {
-    s32 unk00;
-    s32 count;
-} Ovl09649Cfg;
-
-typedef struct Ovl09649Elem {
-    u8 pad00[0x20];
-    float mat[16];
-    float unk60[4];
-    float unk70[4];
-    float rot[4];
-    float pos[4];
-    float scale[4];
-    float ang;
-    float angVel;
-    float dist0;
-    float dist1;
-    s32 timer;
-    s32 delay;
-    s32 flagC8;
-    s32 mode;
-    s32 flagD0;
-    u8 padD4[0xC];
-} Ovl09649Elem;
-
-typedef struct Ovl09649Work {
-    u8 pad00[0x14A0];
-    float basePos[4];
-    u8 pad14B0[0x3A0];
-    Ovl09649Elem elems[28];
-    u8 pad30D0[0xAC];
-    s32 doneFlag;
-} Ovl09649Work;
-
-extern Ovl09649Cfg D_01B008F0;
-extern Ovl09649Work *D_01B0B1F8;
+extern ParticleObjectConfig D_01B008F0;
+extern ParticleScene9649 *D_01B0B1F8;
 
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
@@ -46,7 +11,7 @@ extern void func_002DD318(float *, float *, float);
 extern void func_002DD998(float *, float *, float);
 
 extern void func_01B05888(s32, float *, float *);
-extern s32 func_01B05B38(Ovl09649Elem *);
+extern s32 func_01B05B38(ParticleTarget *);
 
 static __inline__ void wrap_ang_9649(float *p, float d) {
     float v = *p + d;
@@ -69,12 +34,12 @@ static __inline__ void wrap_ang_9649_f1(float *p, float d) {
     *p = v;
 }
 
-void func_01B01D38(void) {
+void func_01B01D38(P8Task *task) {
     float mat[16];
     float v0[4];
     float v1[4];
-    Ovl09649Work *work = D_01B0B1F8;
-    Ovl09649Elem *elem = work->elems;
+    ParticleScene9649 *work = D_01B0B1F8;
+    ParticleTarget *elem = work->targets;
     s32 allDone = 1;
     s32 i;
     float dist;
@@ -87,83 +52,90 @@ void func_01B01D38(void) {
         if (func_01B05B38(elem) == 0) {
             allDone = 0;
         }
-        if (elem->flagD0 == 0) {
+        if (elem->finished == 0) {
             allDone = 0;
         }
         if (elem->delay > 0) {
             elem->delay--;
             continue;
         }
-        if (elem->timer > 0) {
+        if (elem->remaining > 0) {
             float t;
             float sixty;
-            register float u60 __asm__("$f5");
-            register float u70 __asm__("$f0");
-            register float p1 __asm__("$f2");
-            register float av __asm__("$f4");
-            register float d1 __asm__("$f3");
+            /* DEBT(REG): Keep the updated velocity in $f5 through the position update. */
+            register float velocityY __asm__("$f5");
+            /* DEBT(REG): Load acceleration in $f0 before the radius interpolation. */
+            register float accelerationY __asm__("$f0");
+            /* DEBT(REG): Use $f2 for the vertical position while $f5 holds velocity. */
+            register float positionY __asm__("$f2");
+            /* DEBT(REG): Preserve the angular step in $f4 across both motion stores. */
+            register float angularStep __asm__("$f4");
+            /* DEBT(REG): Keep the end radius in $f3 for the weighted sum. */
+            register float endRadius __asm__("$f3");
             float one;
-            t = (float)elem->timer;
+            t = (float)elem->remaining;
             sixty = 60.0f;
             t /= sixty;
-            elem->timer--;
-            u60 = elem->unk60[1];
-            u70 = elem->unk70[1];
-            av = elem->angVel;
-            __asm__("" : "+f"(av));
-            u60 += u70;
-            elem->unk60[1] = u60;
-            p1 = elem->pos[1];
-            p1 += u60;
-            elem->pos[1] = p1;
+            elem->remaining--;
+            velocityY = elem->velocity[1];
+            accelerationY = elem->acceleration[1];
+            angularStep = elem->angularVelocity;
+            /* DEBT(ORDER): Load the angular step before updating velocity. */
+            __asm__("" : "+f"(angularStep));
+            velocityY += accelerationY;
+            elem->velocity[1] = velocityY;
+            positionY = elem->position[1];
+            positionY += velocityY;
+            elem->position[1] = positionY;
             one = 1.0f;
-            d1 = elem->dist1;
-            dist = d1 * (one - t) + elem->dist0 * t;
-            wrap_ang_9649_f1(&elem->ang, av);
+            endRadius = elem->endRadius;
+            dist = endRadius * (one - t) + elem->startRadius * t;
+            wrap_ang_9649_f1(&elem->angle, angularStep);
         } else {
-            dist = elem->dist1;
+            dist = elem->endRadius;
         }
 
         if (elem->mode == 1) {
-            if (elem->flagC8 == 0) {
-                wrap_ang_9649(&elem->rot[0], func_002B3DF8(0.015707964f) + 0.015707964f);
-                wrap_ang_9649(&elem->rot[1], func_002B3DB0(0.015707964f) + 0.09424778f);
+            if (elem->slowRotation == 0) {
+                wrap_ang_9649(&elem->rotation[0], func_002B3DF8(0.015707964f) + 0.015707964f);
+                wrap_ang_9649(&elem->rotation[1], func_002B3DB0(0.015707964f) + 0.09424778f);
             } else {
-                wrap_ang_9649(&elem->rot[0], 0.003141593f);
-                wrap_ang_9649(&elem->rot[1], 0.015707964f);
+                wrap_ang_9649(&elem->rotation[0], 0.003141593f);
+                wrap_ang_9649(&elem->rotation[1], 0.015707964f);
             }
         } else {
-            wrap_ang_9649(&elem->rot[0], 0.31415927f);
-            wrap_ang_9649(&elem->rot[1], 0.31415927f);
-            wrap_ang_9649(&elem->rot[2], 0.31415927f);
+            wrap_ang_9649(&elem->rotation[0], 0.31415927f);
+            wrap_ang_9649(&elem->rotation[1], 0.31415927f);
+            wrap_ang_9649(&elem->rotation[2], 0.31415927f);
         }
 
         v0[2] = -dist;
         func_002DD128(mat);
-        func_002DD318(mat, mat, elem->ang);
+        func_002DD318(mat, mat, elem->angle);
         {
+            /* DEBT(REG): Keep the transformed vector address in $18 across matrix calls. */
             register float *pv1 __asm__("$18") = v1;
             func_002DCE08(pv1, mat, v0);
-            func_01B05888(i, elem->mat, elem->rot);
-            func_002DD998(&elem->mat[0], &elem->mat[0], elem->scale[0]);
-            func_002DD998(&elem->mat[4], &elem->mat[4], elem->scale[1]);
-            func_002DD998(&elem->mat[8], &elem->mat[8], elem->scale[2]);
+            func_01B05888(i, elem->matrix, elem->rotation);
+            func_002DD998(&elem->matrix[0], &elem->matrix[0], elem->scale[0]);
+            func_002DD998(&elem->matrix[4], &elem->matrix[4], elem->scale[1]);
+            func_002DD998(&elem->matrix[8], &elem->matrix[8], elem->scale[2]);
 
             if (elem->mode == 1) {
-                float *dst = &elem->mat[12];
-                VU0_LQC2(1, 0, work->basePos);
+                float *dst = &elem->matrix[12];
+                VU0_LQC2(1, 0, work->ground);
                 VU0_LQC2(2, 0, pv1);
                 VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
                 VU0_SQC2(1, 0, dst);
             } else {
-                elem->mat[12] = elem->pos[0];
-                elem->mat[14] = elem->pos[2];
+                elem->matrix[12] = elem->position[0];
+                elem->matrix[14] = elem->position[2];
             }
-            elem->mat[13] = elem->pos[1];
+            elem->matrix[13] = elem->position[1];
         }
     }
 
     if (allDone == 1) {
-        work->doneFlag = 1;
+        work->finished = 1;
     }
 }

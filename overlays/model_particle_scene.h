@@ -68,6 +68,22 @@ typedef struct {
     u8 pad10[12];
 } ParticleTimer;
 
+typedef struct {
+    s32 unused, count;
+} ParticleObjectConfig;
+
+typedef struct {
+    u8 pad00[0x14];
+    s32 active;
+    u8 pad18[8];
+    float matrix[16];
+    float velocity[4], acceleration[4];
+    float rotation[4], position[4], scale[4];
+    float angle, angularVelocity, startRadius, endRadius;
+    s32 remaining, delay, slowRotation, mode, finished;
+    u8 padD4[12];
+} ParticleTarget;
+
 /* Scenes 09607 and 09656 share this layout. */
 typedef struct {
     u8 pad00[0x4C0];
@@ -111,9 +127,11 @@ typedef struct {
 typedef struct {
     u8 pad00[0x4C0];
     ParticleModel model;
-    u8 pad5F0[0xE40];
-    u8 transform[0x30];
-    float frontCopy[4];
+    u8 pad5F0[0x130];
+    ParticleModel originModel;
+    ParticleModel items[8];
+    u8 pad11D0[0x260];
+    float transform[4][4];
     float facing[4];
     float front[4];
     float groundCopy[4];
@@ -124,32 +142,28 @@ typedef struct {
     float rear[4];
     u8 pad14F0[0x20];
     ModelParticleBounds bounds;
-    u8 pad1530[0xA50];
+    u8 pad1530[0x320];
+    ParticleTarget targets[8];
+    u8 pad1F50[0x30];
     Emitter emitter;
     u8 pad2728[0x3A8];
     ColorTrack colors[2];
-    u8 pad2C10[0x3B0];
+    u8 pad2C10[0x54];
+    ParticleShake shakes[8];
+    u8 pad2DE4[0xC];
+    u8 effect[0x10];
+    u8 pad2E00[0x80];
+    Burst impact;
+    u8 pad2FA8[0x18];
     Burst burst;
     u8 pad30E8[0x18];
     OverlayDraw draw;
-    void *object;
+    P8Task *targetTask;
     P8Task *updateTask;
     float heading;
     int finished;
     int acknowledged;
 } ParticleScene9649;
-
-typedef struct {
-    u8 pad00[0x14];
-    s32 active;
-    u8 pad18[8];
-    float matrix[16];
-    float velocity[4], acceleration[4];
-    float rotation[4], position[4], scale[4];
-    float angle, angularVelocity, startRadius, endRadius;
-    s32 remaining, delay, slowRotation, mode, finished;
-    u8 padD4[12];
-} ParticleTarget;
 
 typedef struct {
     float acceleration[4], velocity[4];

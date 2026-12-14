@@ -2,16 +2,14 @@
 
 extern PARTICLE_SCENE *EFFECT;
 extern u8 RESOURCES[];
-extern struct {
-    int unused, count;
-} OBJECTS;
+extern ParticleObjectConfig OBJECTS;
 extern void func_002DD128(void *);
 extern void func_002DD270(void *, void *, float);
 extern void func_002DCE38(void *, void *, void *);
 extern void func_002DCE08(void *, void *, void *);
 extern void func_002DD998(void *, void *, float);
 extern float func_002B3DB0(float);
-extern void INIT_MODEL(void *, ParticleModel *, int, int, int, int, float);
+extern s32 INIT_MODEL(void *, ParticleModel *, int, int, int, ParticleModelUpdate, float);
 extern void MODEL_UPDATE(ParticleModel *);
 extern void INIT_COLOR(ColorTrack *, int);
 extern void SET_OBJECT(int, int);

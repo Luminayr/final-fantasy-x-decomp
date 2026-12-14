@@ -1,7 +1,7 @@
-#include "p8_types.h"
+#include "model_particle_scene.h"
 
-extern u8 *D_01B0B1F8;
-extern s32 D_01B008F0[];
+extern ParticleScene9649 *D_01B0B1F8;
+extern ParticleObjectConfig D_01B008F0;
 extern void D_01B01D38(P8Task *);
 
 extern void func_01B04098(s32, float *, s32);
@@ -16,87 +16,91 @@ extern P8Task *func_01B06658(P8TaskFn);
 extern void func_01B06820(P8Task *);
 
 void func_01B02198(void) {
-    float sp0[4];
-    float sp10[4];
-    u8 *s4 = D_01B0B1F8;
-    u8 *s0 = s4 + 0x1850;
-    u8 *s7 = s0;
-    s32 s6 = D_01B008F0[1];
-    float fs0f = 0.0f;
+    float position[4];
+    float angles[4];
+    ParticleScene9649 *scene = D_01B0B1F8;
+    ParticleTarget *target = scene->targets;
+    ParticleTarget *first = target;
+    s32 count = D_01B008F0.count;
+    float maxDistance = 0.0f;
     s32 i;
     P8Task *obj;
 
-    for (i = 0; i < s6; i++) {
-        float dist;
+    for (i = 0; i < count; i++) {
+        float dist, angle, speed;
 
-        *(s32 *)(s0 + 0x14) = 1;
-        func_01B04098(i, sp0, 0);
+        target->active = 1;
+        func_01B04098(i, position, 0);
         func_01B044E8(i);
-        *(float *)(s0 + 0x94) = sp0[1];
+        target->position[1] = position[1];
         func_002B3DB0(5.0f);
-        *(float *)(s0 + 0x94) = func_002B3DB0(5.0f) + -130.0f + sp0[1];
-        sp0[1] = *(float *)(s4 + 0x14A4);
-        dist = func_01B07890(sp0, (float *)(s4 + 0x14A0));
-        if (fs0f < dist) {
-            fs0f = dist;
+        target->position[1] = func_002B3DB0(5.0f) + -130.0f + position[1];
+        position[1] = scene->ground[1];
+        dist = func_01B07890(position, scene->ground);
+        if (maxDistance < dist) {
+            maxDistance = dist;
         }
-        *(float *)(s0 + 0xB8) = dist;
-        *(float *)(s0 + 0xBC) = dist;
-        func_01B076E8(sp10, (float *)(s4 + 0x14A0), sp0);
+        target->startRadius = dist;
+        target->endRadius = dist;
+        func_01B076E8(angles, scene->ground, position);
 
-        *(u32 *)(s0 + 0x60) = 0;
-        *(u32 *)(s0 + 0x64) = 0;
-        *(u32 *)(s0 + 0x68) = 0;
-        *(u32 *)(s0 + 0x6C) = 0;
-        *(u32 *)(s0 + 0x70) = 0;
-        *(u32 *)(s0 + 0x74) = 0;
-        *(u32 *)(s0 + 0x78) = 0;
-        *(u32 *)(s0 + 0x7C) = 0;
-        *(u32 *)(s0 + 0x80) = 0;
-        *(float *)(s0 + 0xB0) = sp10[1];
-        *(float *)(s0 + 0xB4) = 0.034906585f;
+        angle = angles[1];
+        speed = 0.034906585f;
+        target->velocity[0] = 0;
+        target->velocity[1] = 0;
+        target->velocity[2] = 0;
+        target->velocity[3] = 0;
+        target->acceleration[0] = 0;
+        target->acceleration[1] = 0;
+        target->acceleration[2] = 0;
+        target->acceleration[3] = 0;
+        target->rotation[0] = 0;
+        target->angle = angle;
+        target->angularVelocity = speed;
 
         {
-            float f84 = func_01B03F70(i);
-            float f75 = 0.75f;
-            s32 arg0 = i;
-            void *arg1;
-            /* DEBT(ORDER): Keep f75, arg0 live at this point to preserve instruction scheduling. */
-            __asm__ volatile("" : "+f"(f75), "+r"(arg0));
-            *(volatile s32 *)(s0 + 0xCC) = 1;
-            arg1 = s0 + 0x20;
-            *(volatile s32 *)(s0 + 0x88) = 0;
-            *(volatile s32 *)(s0 + 0x8C) = 0;
-            *(volatile s32 *)(s0 + 0xC0) = 0;
-            *(volatile s32 *)(s0 + 0xC4) = 0;
-            *(volatile s32 *)(s0 + 0xC8) = 1;
-            *(s32 *)(s0 + 0xD0) = 0;
-            *(float *)(s0 + 0x84) = f84;
-            *(float *)(s0 + 0xA8) = *(float *)(s0 + 0xA4) = *(float *)(s0 + 0xA0) = f75;
-            func_01B05308(arg0, arg1);
+            float yaw = func_01B03F70(i);
+            float scale = 0.75f;
+            s32 index = i;
+            void *matrix;
+            /* DEBT(ORDER): Keep mode and rotation resets before the timer stores. */
+            volatile ParticleTarget *state = target;
+            /* DEBT(ORDER): Keep scale, index live at this point to preserve instruction scheduling. */
+            __asm__ volatile("" : "+f"(scale), "+r"(index));
+            state->mode = 1;
+            matrix = target->matrix;
+            state->rotation[2] = 0;
+            state->rotation[3] = 0;
+            state->remaining = 0;
+            state->delay = 0;
+            state->slowRotation = 1;
+            target->finished = 0;
+            target->rotation[1] = yaw;
+            target->scale[2] = target->scale[1] = target->scale[0] = scale;
+            func_01B05308(index, matrix);
         }
 
-        s0 += 0xE0;
+        target++;
         func_01B051B8(i, 0);
     }
 
-    if (35.0f < fs0f) {
-        s32 *p = D_01B008F0;
+    if (35.0f < maxDistance) {
+        ParticleObjectConfig *p = &D_01B008F0;
         s32 n;
         /* DEBT(ORDER): Keep p live at this point to preserve instruction scheduling. */
         __asm__ volatile("" : "+r"(p));
-        fs0f = 35.0f / fs0f;
-        /* DEBT(ORDER): Keep fs0f, p live at this point to preserve instruction scheduling. */
-        __asm__ volatile("" : "+f"(fs0f) : "r"(p));
-        n = p[1];
-        s0 = s7;
+        maxDistance = 35.0f / maxDistance;
+        /* DEBT(ORDER): Keep maxDistance, p live at this point to preserve instruction scheduling. */
+        __asm__ volatile("" : "+f"(maxDistance) : "r"(p));
+        n = p->count;
+        target = first;
         for (i = 0; i < n; i++) {
-            *(float *)(s0 + 0xBC) *= fs0f;
-            s0 += 0xE0;
+            target->endRadius *= maxDistance;
+            target++;
         }
     }
 
     obj = func_01B06658(D_01B01D38);
     func_01B06820(obj);
-    *(void **)(s4 + 0x3170) = obj;
+    scene->targetTask = obj;
 }
