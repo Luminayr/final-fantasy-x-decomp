@@ -35,7 +35,7 @@ extern int D_006A3BCC;
 void func_01B04720(void *);
 void func_01B05780(void);
 void func_01B05C68(void);
-void func_01B069D0(void)
+void func_01B069D0(void *arg0, void *arg1)
 {
     D_006A3BCC=D_01B1DBAC; func_01B04720(D_01B0D080); func_01B05780(); func_01B05C68();
 }

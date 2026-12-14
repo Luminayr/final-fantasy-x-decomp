@@ -136,7 +136,7 @@ int func_01B01600(void)
     return 1;
 }
 
-void func_01B01628(void)
+void func_01B01628(void *arg0, void *arg1)
 {
     if (func_0014AA50(9) == 0) {
         return;

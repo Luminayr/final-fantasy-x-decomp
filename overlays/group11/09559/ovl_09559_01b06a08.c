@@ -1,4 +1,5 @@
 #include "oef_overlay.h"
+#include "ffx/op_timed.h"
 
 typedef struct ChrInfo {
     int chr;           /* 0x00 */
@@ -105,7 +106,6 @@ int MsGetSummonerNum(int);
 u8 *MsGetBattleList(int, int *);
 int MsGetDamageInfo(int a, int b, int *outA, int *outB, int *outC);
 void *op_oef2_a_get(void *, int, int);
-int func_002B2E10(void *, int, int, int);
 
 void func_01B05268(ChrInfo *);
 int func_01B05230(ChrInfo *, int, int);
@@ -115,7 +115,7 @@ void func_01B02780(int);
 void func_01B06278(void);
 void func_01B05638(void);
 void func_01B05BB8(void);
-void func_01B069D0(void);
+void func_01B069D0(void *arg0, void *arg1);
 
 int func_01B06A08(int eff_id)
 {

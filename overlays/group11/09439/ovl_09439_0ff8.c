@@ -22,7 +22,7 @@ int func_002DA610(int, int);
 void *func_002DB6D8(int);
 void func_002DBA28(void *address, int memory);
 
-void func_01B00FF8(void)
+void func_01B00FF8(void *arg0, void *arg1)
 {
     void *ch;
     Qword *p;

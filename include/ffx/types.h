@@ -5,6 +5,7 @@
  * prototype refers to stay in the w<N>.h of their area. Names are guesses unless a DEBT(NAME) says otherwise. */
 
 #include "common.h"
+#include "ffx/op_timed.h"
 #include "ffx/model_draw_types.h"
 
 typedef long s64; /* EE: long is 64 bit */
@@ -4206,8 +4207,6 @@ typedef struct ScriptSub {
 
 struct OpusPool;
 struct ScriptThread;
-/* Each EE argument holds a pointer or a 32-bit value such as a slot or priority. */
-typedef void (*OpTimedHandler)(void *arg0, void *arg1);
 typedef void (*OpusDrawHandler)(struct ScriptThread *, struct OpusPool *);
 typedef u16 *(*OpusCommandHandler)(struct ScriptThread *, u16 *);
 typedef void (*OpusUpdateHandler)(struct ScriptThread *, u16 *);

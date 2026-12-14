@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/op_timed.h"
 
 typedef struct {
     u8 pad00[0xE0C];
@@ -9,8 +10,7 @@ typedef struct {
 extern OvlState *D_01B096A0;
 extern int D_01B096A8;
 
-extern int func_002B2E10(void *, int, int, int);
-extern void func_01B01DE8(void);
+extern void func_01B01DE8(void *arg0, void *arg1);
 
 void func_01B01F58(void)
 {

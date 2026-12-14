@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/op_timed.h"
 
 extern s32 D_01B003FC;
 extern s32 D_01B00400;
@@ -12,7 +13,7 @@ extern u8 *D_01B00464;
 extern s32 D_01B00468;
 extern s32 D_01B00470[];
 extern s32 D_01B00338[];
-extern u8 D_01B0AFF8[];
+extern void D_01B0AFF8(void *arg0, void *arg1);
 extern u8 D_01B0A780[];
 extern float D_01B0A790[];
 extern float D_01B0A7A0;
@@ -23,7 +24,6 @@ extern s32 func_00116068(void);
 extern s32 func_0029B830(s32 a0);
 extern void func_001CDC58(s32 a0, s32 a1);
 extern s32 func_001CDAF8(s32 a0);
-extern s32 func_002B2E30(void *a0, s32 a1, s32 a2, s32 a3);
 extern void func_002B2C50(s32 a0);
 extern void func_0010C790(s32 a0, s32 a1);
 extern void func_001B6898(s32 a0, void *a1);

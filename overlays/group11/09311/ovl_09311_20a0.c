@@ -40,7 +40,7 @@ static __inline__ void wrap_angle(float *p, float d)
     *p = v;
 }
 
-void ovl_09311_20a0(void)
+void ovl_09311_20a0(void *arg0, void *arg1)
 {
     sceVu0FMATRIX m0;
     sceVu0FMATRIX m1;

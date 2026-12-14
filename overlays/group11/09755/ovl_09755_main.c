@@ -2,6 +2,7 @@
  * .text: 0x01B00630..0x01B00D88 (13 functions: GS tex-transfer + ppp part + tt_scene main + matrix norm).
  */
 #include "common.h"
+#include "ffx/op_timed.h"
 
 typedef struct TtCfg {
     u8 pad00[0x10];
@@ -81,8 +82,6 @@ extern int func_00267FA0(void *, int);
 extern int func_0029B830(int);
 extern void func_002B2730(int);
 extern void func_002B2C50(int);
-extern int func_002B2E30(void *, int, int, int);
-extern void func_002B2F20(int);
 extern void func_002B4980(void *);
 extern TtCfg *func_002B49A0(void *, int, int);
 extern int func_002D02E8(void *, unsigned short, unsigned short, int);
@@ -102,7 +101,7 @@ extern void func_002DD0B0(float *, float *);
 extern void func_002DD0C0(void *, void *);
 extern void func_002F8660(int);
 
-void func_01B00630(void)
+void func_01B00630(void *arg0, void *arg1)
 {
     func_002DAB10(D_01B01510, 0x2E00, 4, 0, 0, 0, 0x100, 0x100);
     func_002F8660(0);
@@ -255,7 +254,7 @@ int func_01B00BF0(void)
     D_006A3BCC = D_01B003E0;
     if (func_0014AA50(0) != 0) {
         if (D_01B003B0 == 0) {
-            D_01B003FC = func_002B2E30((void *)func_01B00630, 0, 0, 0);
+            D_01B003FC = func_002B2E30(func_01B00630, 0, 0, 0);
             func_002B2C50(1);
             D_01B003B0++;
         }

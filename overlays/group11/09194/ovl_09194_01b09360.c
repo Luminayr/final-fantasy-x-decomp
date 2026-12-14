@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/op_timed.h"
 
 typedef struct 
 {
@@ -82,14 +83,13 @@ extern s32 D_01B00048;
 extern u8 D_01B00980[];
 extern u8 D_01B00A00[];
 extern PktHdr9360 D_01B17B90;
-extern void func_002B2F18(s32);
 extern s32 func_002B7B20(void *, void *);
 extern void func_002DCE38(void *, void *, void *);
 extern void func_002DD0B0(void *, void *);
 extern u32 func_002ECF38(float);
 extern void func_01B0B508(void *);
 
-void func_01B09360(Node9360 *s2_arg)
+void func_01B09360(void *s2_arg, void *unused)
 {
   float c0[4];
   float dc0[4];
@@ -174,7 +174,7 @@ void func_01B09360(Node9360 *s2_arg)
       asm("" : "=r"(d7) : "r"(d2), "r"(d4));
       a1_980 = D_01B00980;
       a0_mA0 = p_matA0;
-      asm("" : "+r"(a0_mA0), "+r"(a1_980) : "r"(d7) : "memory");
+      asm("" : "+r"(a0_mA0), "+r"(a1_980) : "r"(d7) : "memory"); /* DEBT(ORDER): Separate the two scale stores. */
       func_002DCE38(a0_mA0, a1_980, s2->p920 + 0xA0);
     }
   }

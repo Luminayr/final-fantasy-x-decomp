@@ -18,7 +18,7 @@ extern int func_002DA928(void *, short, short, short, short, short, short, short
 extern int func_002DA610(int, int);
 extern int func_002DAC50(void *, void *);
 
-void func_01B00658(void) {
+void func_01B00658(void *arg0, void *arg1) {
     func_002DAB10(D_01B01650, 0x2E00, 4, 0, 0, 0, 0x100, 0x100);
     func_002F8660(0);
     func_002DADD0(D_01B01650, D_01B0040C);

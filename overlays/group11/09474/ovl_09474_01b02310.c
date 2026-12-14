@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/op_timed.h"
 
 static inline void copy_vec(void *dst, void *src) {
     __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
@@ -69,7 +70,6 @@ extern OvlState *D_01B0A480;
 extern int D_01B0A48C;
 extern u8 D_01B0FA30;
 
-extern void func_002B2F18(int);
 extern float func_002B3DB0(float);
 extern int func_002B49A0(void *, int, int);
 extern void func_01B016B0(float, int);
@@ -138,7 +138,7 @@ void func_01B02478(void) {
     obj->rotC0[1] = s->fEC8;
 }
 
-void func_01B02598(void) {
+void func_01B02598(void *arg0, void *arg1) {
     OvlState *s = D_01B0A480;
     float f = 0.0f;
     int a = 128;

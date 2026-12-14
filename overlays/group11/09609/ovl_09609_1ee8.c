@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/op_timed.h"
 
 typedef struct {
     u8 pad0[0x56];
@@ -18,10 +19,8 @@ extern void TOBtlInitWakkaLimitWindow(void);
 extern void func_0021BBC8(void);
 extern void TOBtlCloseWakkaLimitWindow(void);
 extern s32 func_0021BC30(void);
-extern s32 func_002B2E10(void (*)(void), s32, s32, s32);
-extern void func_002B2F18(s32);
 extern void func_01B01550(void);
-extern void func_01B01A40(void);
+extern void func_01B01A40(void *arg0, void *arg1);
 extern void func_01B020C0(void);
 extern s32 func_01B02818(void);
 extern void func_01B073A8(s32);

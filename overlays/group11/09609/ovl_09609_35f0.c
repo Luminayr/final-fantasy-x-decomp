@@ -64,7 +64,7 @@ void func_01B035F0(ReelGroup35F0 *grp, s32 x, s32 y) {
     func_01B02E18(x - 2, y - 2, 0x7C, 0x1D, 0x40, 0x20, alpha);
 }
 
-void func_01B036E0(void) {
+void func_01B036E0(void *arg0, void *arg1) {
     SlotMgr35F0 *mgr = &D_01B0DF88;
     ReelGroup35F0 *g;
     s32 i, j;

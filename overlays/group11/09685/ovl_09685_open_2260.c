@@ -2,6 +2,7 @@
  * .text: 0x01B02260..0x01B02458 (2 functions).
  */
 #include "common.h"
+#include "ffx/op_timed.h"
 
 extern void *D_006A3924;
 extern u8 D_006A3970[];
@@ -16,7 +17,7 @@ extern void *D_01B00464;
 extern void *D_01B0046C;
 extern u8 D_01B00478[];
 extern int D_01B00E70;
-extern void *D_01B00E74;
+extern s32 D_01B00E74;
 extern u8 D_01B00F98[];
 extern u8 D_01B010A8[];
 extern char D_01B04508[];
@@ -34,7 +35,6 @@ extern void func_001CDC58(void *, int);
 extern void func_001CDDD8(void *);
 extern int func_0029B830(int);
 extern void func_002B2C50(int);
-extern void func_002B2F20(u32 id);
 
 int func_01B02260(void)
 {

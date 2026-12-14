@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/op_timed.h"
 
 typedef struct {
     u8 pad0[0x74];
@@ -16,13 +17,12 @@ typedef struct {
 } Unk20C0Work;
 
 extern s32 D_01B00AE0[];
-extern u8 D_01B036E0;
+extern void D_01B036E0(void *arg0, void *arg1);
 extern void *D_01B0DEA8;
 extern Unk20C0Work D_01B0DF88;
 extern s32 D_01B0E194;
 
 extern int func_001E4A58(int id);
-extern s32 func_002B2E10(void *, s32, s32, s32);
 extern s32 func_01B073A8(s32);
 
 void func_01B020C0(void) {
@@ -41,5 +41,5 @@ void func_01B020C0(void) {
     for (i = 0; i < w->unk204; i++, it++) {
         it->unk74 = 0;
     }
-    D_01B0E194 = func_002B2E10(&D_01B036E0, 0, 0, 0);
+    D_01B0E194 = func_002B2E10(D_01B036E0, 0, 0, 0);
 }

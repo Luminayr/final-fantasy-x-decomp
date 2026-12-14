@@ -1,4 +1,5 @@
 #include "oef_overlay.h"
+#include "ffx/op_timed.h"
 
 typedef struct ChrSlot {
     int id;            /* 0x00 */
@@ -79,7 +80,7 @@ extern float D_01B0CB40[16];
 extern int D_01B0CB80;
 extern int D_01B0CB84;
 extern int D_01B0CB88;
-extern void *D_01B0CB8C;
+extern s32 D_01B0CB8C;
 extern ChrSlot D_01B0CBA0[3];
 extern ChrSlot D_01B0CE10[8];
 extern ChrSlot D_01B0D490[8];
@@ -93,7 +94,6 @@ void func_002DD0B0(void *, void *);
 int MsGetSummonerNum(int);
 u8 *MsGetBattleList(int, int *);
 int MsGetDamageInfo(int a, int b, int *outA, int *outB, int *outC);
-void *func_002B2E10(void *, int, int, int);
 void func_01B05010(ChrSlot *);
 int func_01B04FD8(ChrSlot *, int, int);
 void func_01B04358(void);
@@ -102,7 +102,7 @@ void func_01B02528(int);
 void func_01B05EB0(void);
 void func_01B05270(void);
 void func_01B057F0(void);
-void func_01B06608(void);
+void func_01B06608(void *arg0, void *arg1);
 
 int func_01B06640(int eff_id)
 {

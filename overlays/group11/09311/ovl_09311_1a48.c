@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/op_timed.h"
 #include "vu0.h"
 
 #define VEC_COPY(dst, src) \
@@ -69,14 +70,13 @@ extern float D_01B06710;
 extern int D_01B06714;
 extern int D_01B06718;
 extern int D_01B0671C;
-extern void *D_01B06720;
+extern s32 D_01B06720;
 extern OvlMgr D_01B06728;
 extern OvlCtx D_01B06770[];
 extern void *D_01B069D0;
 extern void *D_01B069D4;
 
 extern void *func_002B49A0(void *, int, int);
-extern void *func_002B2E10(void *, int, int, int);
 extern void func_01B02420(int);
 extern void func_01B04FB8(void *, void *, void *, int);
 extern void func_01B05090(void *, void *, int, float, int, int, void *);
@@ -90,7 +90,7 @@ extern OvlTask *func_01B04D30(void *);
 extern void func_01B04EF8(OvlTask *);
 extern void func_01B01D20(void);
 extern void func_01B01D28(void);
-extern void func_01B020A0(void);
+extern void func_01B020A0(void *arg0, void *arg1);
 
 int func_01B01A48(void)
 {
@@ -171,7 +171,7 @@ int func_01B01A48(void)
     D_01B06714 = 0;
     D_01B06718 = 0;
     D_01B0671C = 0;
-    D_01B06720 = func_002B2E10((void *)func_01B020A0, 0, 0, 0);
+    D_01B06720 = func_002B2E10(func_01B020A0, 0, 0, 0);
     func_01B04818(D_01B066D0, res, D_01B00770);
     func_01B04158(-1, D_01B06598, D_01B007A0);
 

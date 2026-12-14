@@ -75,7 +75,7 @@ int func_01B01158(void)
     return 1;
 }
 
-void func_01B01190(void)
+void func_01B01190(void *arg0, void *arg1)
 {
     D_006A3BCC = D_01B00910;
     func_01B02558(D_01B00DA0);

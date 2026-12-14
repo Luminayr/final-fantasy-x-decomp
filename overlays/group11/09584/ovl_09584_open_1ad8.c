@@ -1,5 +1,6 @@
 /* Battle-effect overlay 09584: 0x01B01AD8..0x01B01F38 */
 #include "common.h"
+#include "ffx/op_timed.h"
 
 typedef struct TtCfg {
     u8 pad00[0x10];
@@ -55,7 +56,7 @@ extern char D_01B02908[];
 extern u8 D_01B02970[];
 extern u8 D_01B8F220[];
 
-void func_01B01190(void);
+void func_01B01190(void *arg0, void *arg1);
 int func_01B023F0(char *, ...);
 void func_01B02420(char *);
 void func_01B024A8(void *, void *, int);
@@ -75,8 +76,6 @@ int func_001CDAF8(int);
 void func_001AACA0(void *);
 void func_001A9EE0(void *);
 int func_0014AA50(int);
-int func_002B2DF0(void *, int, int, int);
-void func_002B2F10(int);
 void func_001CDDD8(int);
 
 int func_01B01AD8(int a0)

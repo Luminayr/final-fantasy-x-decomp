@@ -1,6 +1,7 @@
 /* 09715/09757 camera-locked sprite update, spawn, and cleanup (420 B span / 416 B code, 3 funcs). */
 
 #include "common.h"
+#include "ffx/op_timed.h"
 
 typedef struct {
     float x, y, z, w;
@@ -38,10 +39,8 @@ extern void func_002DCE08(void *, void *, void *);
 extern float fn_ovl_5510(void);
 extern void func_00117E28(int);
 extern void fn_ovl_39a8(void *, void *, int, int, float, int, int);
-extern int func_002B2E10(void *, int, int, int);
-extern void fn_ovl_0920(void);
+extern void fn_ovl_0920(void *arg0, void *arg1);
 extern void fn_ovl_3e78(void *);
-extern void func_002B2F18(int);
 
 void ovl_09715_0b20(OvlCtx *ctx)
 {
@@ -78,7 +77,7 @@ void ovl_09715_0bd0(void)
         register int two __asm__("$2") = 2;
         ctx->b126 = two;
     }
-    g_ovl_w6a14 = func_002B2E10((void *)fn_ovl_0920, 0, 0, 0);
+    g_ovl_w6a14 = func_002B2E10(fn_ovl_0920, 0, 0, 0);
 }
 
 void ovl_09715_0c60(OvlScript *scr)

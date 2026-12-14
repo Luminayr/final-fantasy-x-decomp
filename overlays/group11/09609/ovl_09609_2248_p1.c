@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/op_timed.h"
 
 typedef unsigned long u64;
 
@@ -63,7 +64,6 @@ extern void TOBtlClearLimitTimer(void);
 extern float func_0021AA78(void);
 extern void TOBtlStartWakkaSuccessAnm(void);
 extern s32 func_0021BC98(void);
-extern void func_002B2F18(s32);
 extern int func_002DA610(s32, s32);
 extern void *func_002DB6D8(s32);
 extern void func_002DBA28(void *address, int memory);

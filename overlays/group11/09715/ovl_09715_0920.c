@@ -19,7 +19,7 @@ extern void *func_002DB6D8(int);
 extern void func_002DBA28(void *address, int memory);
 extern void fn_ovl_3a88(void *, void *);
 
-void ovl_09715_0920(void)
+void ovl_09715_0920(void *arg0, void *arg1)
 {
     void *ch;
     SprQword *p;

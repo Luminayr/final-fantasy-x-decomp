@@ -3,6 +3,7 @@
  * .text: 3 functions (404 bytes)
  */
 #include "common.h"
+#include "ffx/op_timed.h"
 
 extern int D_01B081A8;
 extern int D_01B081AC;
@@ -11,13 +12,11 @@ extern int D_01B081B4;
 extern int D_01B081B8;
 extern int D_01B080D0;
 
-void func_01B00FF8(void);
-int func_002B2E10(void *fn, int a1, int a2, int a3);
+void func_01B00FF8(void *arg0, void *arg1);
 int func_01B01ED0(int a0);
 void func_001E33E0(int a0, int a1);
 int func_001E34E0(int a0);
 void func_0011ABA8(signed char a0);
-void func_002B2F18(int a0);
 int func_001BBCF8(int a0, int a1);
 
 void func_01B01450(void)

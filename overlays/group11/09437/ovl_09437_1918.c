@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/op_timed.h"
 
 extern s32 D_01B0A500;
 extern s32 D_01B0A5FC;
@@ -11,9 +12,7 @@ extern void func_0011ABA8(signed char);
 extern s32 func_001BBCF8(s32, s32);
 extern void func_001E33E0(s32, s32);
 extern s32 func_001E34E0(s32);
-extern s32 func_002B2E10(void (*)(void), s32, s32, s32);
-extern void func_002B2F18(s32);
-extern void func_01B014C0(void);
+extern void func_01B014C0(void *arg0, void *arg1);
 extern s32 func_01B03878(s32);
 
 void func_01B01918(void) {

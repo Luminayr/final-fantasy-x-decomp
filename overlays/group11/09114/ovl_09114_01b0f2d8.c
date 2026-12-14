@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/op_timed.h"
 
 typedef struct {
     void *node;
@@ -33,10 +34,9 @@ extern void func_01B0B488(void);
 extern void func_01B19840(void *);
 extern void func_01B1DBE8(void *);
 extern void func_01B131F8(void *);
-extern void func_002B2F20(u32 id);
 extern void func_001CDDD8(void *);
 
-void func_01B0F2D8(void)
+void func_01B0F2D8(void *arg0, void *arg1)
 {
     CtxTick ctx;
     void *m[4];

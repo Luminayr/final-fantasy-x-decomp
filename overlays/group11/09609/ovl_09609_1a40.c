@@ -21,7 +21,7 @@ extern int func_002DA610(s32, s32);
 extern void *func_002DB6D8(s32);
 extern void func_002DBA28(void *address, int memory);
 
-void func_01B01A40(void) {
+void func_01B01A40(void *arg0, void *arg1) {
     void *ch;
     Qword *p;
     s32 a;
