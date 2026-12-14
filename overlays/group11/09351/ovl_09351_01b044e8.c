@@ -38,7 +38,7 @@ void func_01B044E8(void)
     *p = ang;
 
     func_01B079E8(-1, s2->transform, s2->facing);
-    COPY_VEC(s2->frontCopy, s2->rear);
+    COPY_VEC(s2->transform[3], s2->rear);
 
     s0 = D_01B0D960;
     func_01B08B18(D_01B0D6B8, s0, 2, 0x11, 0, 0, 0.12f);

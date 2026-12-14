@@ -36,7 +36,7 @@ void func_01B01908(P8Task *a0)
     }
 }
 
-void func_01B019B8(void)
+void func_01B019B8(P8Task *task)
 {
     ParticleScene9351 *s = D_01B0E828;
 

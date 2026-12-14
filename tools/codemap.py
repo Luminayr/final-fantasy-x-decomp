@@ -377,7 +377,7 @@ def build_svg():
             fill = C_OPEN
         share = 100.0 * c["matched_bytes"] / c["code_bytes"] if c["code_bytes"] else 0.0
         tip = (
-            f"file{int(c['container']):05d} | {dp:.1f}% of decompilable bytes matched"
+            f"file{int(c['container']):05d} | {c['functions']:,} functions | {dp:.1f}% of decompilable bytes matched"
             f" | {share:.1f}% of all code bytes in C"
             f" | C {c['matched_bytes']:,} B | proven asm {c.get('proven_handwritten_bytes', 0):,} B"
             f" | open {c['open_bytes']:,} B"

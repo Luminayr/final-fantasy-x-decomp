@@ -27,10 +27,11 @@ The remaining **1,471,204 bytes** belong to functions classified as handwritten 
 | Overlays, counting every copy | 15,886,056 | 17,342,680 | 91.60% |
 | Combined EE | 17,942,404 | 19,413,608 | 92.42% |
 
-Overlay sizes are [estimates](docs/overlay-progress.json). Counting each distinct overlay function body once
+Overlay sizes are [estimates](docs/overlay-progress.json). The 584 overlays contain 99,548 function instances.
+Counting each of the 4,219 distinct bodies once
 gives 1,546,400 of 1,576,788 bytes in C (98.07%).
 
-Open the [SVG map](docs/codemap.svg) in a browser and hover over an overlay tile to see both measures.
+Open the [SVG map](docs/codemap.svg) in a browser and hover over an overlay tile to see its function count and both percentages.
 For example, all decompilable code in `09341` matches. Its 46,628 bytes of C and 3,516 bytes of
 handwritten assembly put the C share at 93.0%.
 
@@ -75,6 +76,11 @@ The [MDC draw request](overlays/mdc_draw.h) describes the 112-byte block that ov
 with color, matrix and lighting data. In [overlay 09558](overlays/group11/09558/model_node.h), character
 and mesh effects share a linked list of draw nodes. The renderer walks backwards from the last node
 and calls each node’s draw callback.
+
+Scenes `09351`, `09607`, `09649` and `09656` embed that same request at different offsets in their
+[scene structures](overlays/model_particle_scene.h). Their [shared setup](overlays/particle_draw_setup.h)
+initializes the draw flags and packet pointer. In [scene 09351](overlays/group11/09351/ovl_09351_01b056f0.c),
+each of eight targets has its own motion and shake parameters.
 
 In [scene 09657](overlays/group11/09657/controller.h), the controller tracks elapsed frames for both the
 scene and its current state. The [paired effect in 09693](overlays/group11/09693/paired_effect.h) shares

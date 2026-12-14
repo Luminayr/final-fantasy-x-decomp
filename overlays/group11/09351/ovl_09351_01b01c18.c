@@ -1,17 +1,7 @@
-#include "vu0.h"
+#include "model_particle_scene.h"
 
-typedef struct {
-    char pad00[0xC24];
-    float ang;
-    char padC28[8];
-    float vC30[4];
-    char padC40[0x80];
-    float vCC0[4];
-    float vCD0[4];
-} Work1C18;
-
-extern Work1C18 *D_01B0E828;
-extern s32 D_01B0E82C;
+extern ParticleScene9351 *D_01B0E828;
+extern struct YiMesh1854D8 *D_01B0E82C;
 extern void func_01B09950(float *, float *, float *);
 extern void func_002DD128(float *);
 extern void func_002DD3C0(float *, float *, float *);
@@ -27,7 +17,7 @@ void ovl_09351_01b01c18(void)
     float off[4];
     float pmin[4];
     float pmax[4];
-    Work1C18 *s3;
+    ParticleScene9351 *s3;
     float a;
     s32 bits;
 
@@ -38,7 +28,7 @@ void ovl_09351_01b01c18(void)
     s3 = D_01B0E828;
 
     rot[0] = 0.0f;
-    a = s3->ang - 1.22173059f;
+    a = s3->facing[1] - 1.22173059f;
     if (a > 3.14159274f) {
         a -= 6.28318548f;
     } else if (a < -3.14159274f) {
@@ -48,11 +38,11 @@ void ovl_09351_01b01c18(void)
     rot[2] = 0.0f;
     rot[3] = 0.0f;
 
-    MMI_COPY_LQ_A3(v0, s3->vC30);
+    MMI_COPY_LQ_A3(v0, s3->front);
     MMI_COPY_SQ_A3(v0);
     func_01B09950(rot, v0, off);
 
-    a = s3->ang - 1.74532926f;
+    a = s3->facing[1] - 1.74532926f;
     if (a > 3.14159274f) {
         a -= 6.28318548f;
     } else if (a < -3.14159274f) {
@@ -67,6 +57,7 @@ void ovl_09351_01b01c18(void)
         float sc = 0.100000001f;
         float *dst;
         dst = m0[3];
+        /* DEBT(ORDER): Materialize the translation address before moving the scale into the VU. */
         __asm__ volatile("" : "+r"(dst));
         MIPS_MFC1(bits, sc);
         VU0_LQC2(1, 0, v0);
@@ -85,13 +76,13 @@ void ovl_09351_01b01c18(void)
     pmax[1] = 0.0f;
     pmax[2] = 4.80000019f;
     pmax[3] = 1.0f;
-    func_00173B90((void *)D_01B0E82C, 0x80000, 0, 0, &m1[0][0], pmin, pmax, 1);
+    func_00173B90(D_01B0E82C, 0x80000, 0, 0, &m1[0][0], pmin, pmax, 1);
 
     {
-        register float *pcc0 __asm__("$3") = s3->vCC0;
+        float *pcc0 = s3->bounds.min;
         MMI_COPY_LQ_A3(pcc0, pmin);
         MMI_COPY_SQ_A3(pcc0);
     }
-    MMI_COPY_LQ_A3(s3->vCD0, pmax);
-    MMI_COPY_SQ_A3(s3->vCD0);
+    MMI_COPY_LQ_A3(s3->bounds.max, pmax);
+    MMI_COPY_SQ_A3(s3->bounds.max);
 }

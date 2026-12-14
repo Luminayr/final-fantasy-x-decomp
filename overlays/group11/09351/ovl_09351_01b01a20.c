@@ -38,7 +38,7 @@ void ovl_09351_01b01a20(void)
     v20[3] = 1.0f;
     COPY_VEC(g->front, v10);
     func_01B09950(v30, g->front, v20);
-    COPY_VEC(g->frontCopy, g->front);
+    COPY_VEC(g->transform[3], g->front);
     g->heading = v30[1];
 
     v20[2] = -30.0f;

@@ -122,7 +122,7 @@ void func_01B03640(void)
     g->facing[1] = g->heading;
     g->facing[2] = 0.0f;
     func_01B079E8(-1, g->transform, g->facing);
-    COPY_VEC(g->frontCopy, g->offsetPoint);
+    COPY_VEC(g->transform[3], g->offsetPoint);
     v40[0] = 0.0f;
     v40[1] = 0.0f;
     v40[2] = 120.0f;
@@ -132,7 +132,7 @@ void func_01B03640(void)
     func_002DCE08(v40, m00, v40);
     func_002DD020(g->launchPoint, g->offsetPoint, v40);
     g->launchPoint[3] = 1.0f;
-    g->frontCopy[1] -= 110.0f;
+    g->transform[3][1] -= 110.0f;
     g->velocity[0] = 0.0f;
     g->velocity[1] = 0.5f;
     g->velocity[2] = 0.0f;

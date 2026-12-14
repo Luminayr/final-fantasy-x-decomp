@@ -3,6 +3,7 @@
 
 #include "particle_emit_types.h"
 #include "p8_types.h"
+#include "mdc_draw.h"
 
 typedef struct {
     float min[4];
@@ -100,7 +101,8 @@ typedef struct {
     Burst impact;
     u8 pad3A28[0x18];
     Burst burst;
-    u8 pad3B68[0x88];
+    u8 pad3B68[0x18];
+    OverlayDraw draw;
     P8Task *updateTask;
     float heading;
     int finished;
@@ -128,7 +130,8 @@ typedef struct {
     ColorTrack colors[2];
     u8 pad2C10[0x3B0];
     Burst burst;
-    u8 pad30E8[0x88];
+    u8 pad30E8[0x18];
+    OverlayDraw draw;
     void *object;
     P8Task *updateTask;
     float heading;
@@ -168,10 +171,14 @@ struct ParticleImpactModel {
     u8 pad39E[2];
 };
 
+/* Two adjacent 0x40-byte work areas passed to the scalar interpolation routine. */
+typedef struct {
+    u8 data[0x40];
+} ParticleTransition;
+
 typedef struct {
     ParticleModel items[10];
-    u8 transform[0x30];
-    float frontCopy[4];
+    float transform[4][4];
     float facing[4];
     float front[4];
     float groundCopy[4];
@@ -193,12 +200,15 @@ typedef struct {
     ParticleTimer phaseTimer;
     ParticleTimer beamTimer;
     ParticleTimer impactTimer;
-    ParticleShake shakes[2];
-    u8 pad2474[0x1CC];
+    ParticleShake shakes[8];
+    u8 pad2594[12];
+    ParticleTransition transitions[2];
+    u8 pad2620[0x20];
     Burst impact;
     u8 pad2768[0x18];
     Burst burst;
-    u8 pad28A8[0x88];
+    u8 pad28A8[0x18];
+    OverlayDraw draw;
     P8Task *targetTask;
     P8Task *updateTask;
     float heading;
