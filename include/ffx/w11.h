@@ -108,7 +108,10 @@ int func_2064278(W11SoundDevice *state, int a, int b, int c, int d); /* DEBT(TYP
 typedef union DmaControl {
     u32 word;
     struct {
-        unsigned int low : 8;
+        unsigned int direction : 1;
+        unsigned int reserved1 : 1;
+        unsigned int mode : 2;
+        unsigned int reserved2 : 4;
         unsigned int start : 1;
         unsigned int high : 23;
     } bits;
