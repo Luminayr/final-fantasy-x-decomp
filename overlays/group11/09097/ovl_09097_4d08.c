@@ -1,23 +1,13 @@
+#include "ffx/types.h"
 #include "../../animated_particle_slot.h"
 #include "vu0.h"
 
 typedef float Mtx44[4][4];
 
-typedef struct DrawCtx {
-    u32 w00;
-    u8 col[4];          /* 0x04 */
-    u32 w08;
-    u32 w0C;
-    void *p10;          /* 0x10 */
-    s32 w14;            /* 0x14 */
-    u32 w18;
-    void *p1C;          /* 0x1C */
-} DrawCtx;
-
 extern AnimatedParticleSlot *D_01B0A190;
 extern s32 D_01B0A198;
 extern s32 D_01B0A19C;
-extern DrawCtx D_01B002F0;
+extern ShapeDrawParams D_01B002F0;
 
 s32 func_0011ABB8(void);
 void func_01B02600(Mtx44 m1, Mtx44 m2);
@@ -27,7 +17,7 @@ void func_002DD1C8(Mtx44 dst, Mtx44 src, float ang);
 void func_002DCE08(float *dst, Mtx44 m, float *v);
 void func_002DD0C0(Mtx44 dst, Mtx44 src);
 void func_002DCE38(Mtx44 dst, Mtx44 m1, Mtx44 m2);
-s32 func_002CD590(u8 *p, DrawCtx *ctx);
+void *func_002CD590(void *p, ShapeDrawParams *ctx);
 
 static inline void add_rot(float *r, float d)
 {
@@ -48,7 +38,7 @@ void func_01B04D08(void)
     Mtx44 mtx3;
     Mtx44 mtx4;
     AnimatedParticleSlot *p;
-    DrawCtx *ctx;
+    ShapeDrawParams *ctx;
     s32 i;
     s32 active;
 
@@ -59,7 +49,7 @@ void func_01B04D08(void)
     p = D_01B0A190;
     func_01B02600(mtx1, mtx2);
     ctx = &D_01B002F0;
-    ctx->p10 = mtx3;
+    ctx->matrix = mtx3;
     func_002DD128(mtx0);
 
     active = 0;
@@ -115,12 +105,12 @@ void func_01B04D08(void)
         func_002DD1C8(mtx3, mtx0, p->angle);
         func_002DCE08(mtx3[3], mtx2, p->pos);
 
-        ctx->p1C = 0;
+        ctx->secondMatrix = 0;
         if (p->flags & 1) {
             func_002DD0C0(mtx4, mtx3);
             mtx4[3][2] += p->zOffset;
             func_002DCE38(mtx4, mtx1, mtx4);
-            ctx->p1C = mtx4;
+            ctx->secondMatrix = mtx4;
         }
         func_002DCE38(mtx3, mtx1, mtx3);
 
@@ -129,15 +119,15 @@ void func_01B04D08(void)
             if (cur < 0) {
                 cur = -cur;
             }
-            ctx->col[0] = (p->endColor.rgba[0] * cur + p->startColor.rgba[0] * (p->colorDuration - cur)) / p->colorDuration;
-            ctx->col[1] = (p->endColor.rgba[1] * cur + p->startColor.rgba[1] * (p->colorDuration - cur)) / p->colorDuration;
-            ctx->col[2] = (p->endColor.rgba[2] * cur + p->startColor.rgba[2] * (p->colorDuration - cur)) / p->colorDuration;
-            ctx->col[3] = (p->endColor.rgba[3] * cur + p->startColor.rgba[3] * (p->colorDuration - cur)) / p->colorDuration;
+            ctx->color.channel[0] = ShapeChannel(&p->startColor, &p->endColor, 0, cur, p->colorDuration);
+            ctx->color.channel[1] = ShapeChannel(&p->startColor, &p->endColor, 1, cur, p->colorDuration);
+            ctx->color.channel[2] = ShapeChannel(&p->startColor, &p->endColor, 2, cur, p->colorDuration);
+            ctx->color.channel[3] = ShapeChannel(&p->startColor, &p->endColor, 3, cur, p->colorDuration);
             if (++p->colorFrame > p->colorDuration) {
                 p->colorDuration = 0;
             }
         } else {
-            *(u32 *)ctx->col = p->endColor.packed;
+            ctx->color.word = p->endColor.packed;
         }
 
         anim = &p->animation;
@@ -149,7 +139,7 @@ void func_01B04D08(void)
                 draw = p->animation.playing;
             }
             if (draw == 1) {
-                ctx->w14 = func_002CD590((u8 *)data + entry->offset, ctx);
+                ctx->packet = func_002CD590((u8 *)data + entry->offset, ctx);
             } else {
                 p->life = 1;
             }

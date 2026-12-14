@@ -22,25 +22,10 @@ float func_002E94A0(float y, float x);
 
 /* Resident memset and the effect primitive submit used by the F11 motion code. */
 void *func_002EF0D0(void *dst, int c, int n);
-int func_002CD590(void *prim, void *ctx);
+struct ShapeDrawParams;
+void *func_002CD590(void *prim, struct ShapeDrawParams *ctx);
 
 #include "p9_motion_types.h"
-
-/* Global primitive context submitted to func_002CD590 (one per overlay, D_01B007A0 in file09053). */
-typedef struct P9MotCtx {
-    u16 pad0;
-    u16 flags;
-    union {
-        int word;
-        u8 rgba[4];
-    } col;
-    u8 pad8[8];
-    float (*mtx)[4];
-    int result;
-    u8 pad18[4];
-    int unk1C;
-    u8 pad20[0x10];
-} P9MotCtx;
 
 /* F9 interpolator object (file09206 0x01B09D00.. family). */
 typedef struct P9Track {

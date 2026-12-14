@@ -1,21 +1,15 @@
+#include "ffx/types.h"
 /* Update four rotating beam segments along the moving centerline. */
 #include "vu0.h"
 #include "rotating_beam.h"
 
-typedef struct {
-    u32 pad00, color;
-    u8 pad08[8];
-    void *matrix, *packet;
-    u32 pad18, flags;
-} BeamDraw;
-
-extern BeamDraw D_01B007A0;
+extern ShapeDrawWork D_01B007A0;
 extern u8 D_01B05B60[];
 extern void func_002DD968(void *, const void *, const void *, float);
 extern void func_002DD128(void *);
 extern void func_002DD1C8(void *, void *, float), func_002DD998(void *, const void *, float);
 extern void func_002DCE08(void *, const void *, const void *), func_002DCE38(void *, void *, void *);
-extern void *func_002CD590(void *, void *);
+extern void *func_002CD590(void *, ShapeDrawParams *);
 extern float func_01B04BF0(float, float, float, float);
 extern float func_01B04C80(float, float, float, float, float, float);
 extern void func_01B04E38(float out[3], float from[3], float to[3]);
@@ -78,8 +72,8 @@ void func_01B00F30(void *task)
             /* DEBT(REG): Keep the segment position in $20 across the transform and trail callbacks. */
             register float *point __asm__("$20");
             float angle = active->angle + step;
-            D_01B007A0.matrix = object;
-            D_01B007A0.flags = 0;
+            D_01B007A0.draw.matrix = object;
+            D_01B007A0.draw.secondMatrix = 0;
             if (angle > 3.1415927f)
                 angle -= 6.2831855f;
             else if (angle < -3.1415927f)
@@ -97,7 +91,7 @@ void func_01B00F30(void *task)
             __asm__("" : "+r"(point));
             MMI_COPY_LQ_A3(active->position, position);
             MMI_COPY_SQ_A3(point);
-            D_01B007A0.color = active->color.packed;
+            D_01B007A0.draw.color.word = active->color.packed;
             func_002DD128(object);
             func_002DD998(object[0], object[0], active->scale);
             func_002DD998(object[1], object[1], active->scale);
@@ -106,7 +100,7 @@ void func_01B00F30(void *task)
             func_002DCE38(object, view, object);
 
             frame = ShapePlayerTick(&seg->player);
-            D_01B007A0.packet = func_002CD590((u8 *)seg->player.data + frame->offset, &D_01B007A0);
+            D_01B007A0.draw.packet = func_002CD590((u8 *)seg->player.data + frame->offset, &D_01B007A0.draw);
             func_01B05730(&seg->trail, (P9Vec *)scale, (P9Vec *)point);
         }
         /* DEBT(FAKE): Two extra uses of the Z-axis address around the sequence-state copy raise its allocation

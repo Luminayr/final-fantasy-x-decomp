@@ -1,23 +1,5 @@
-#include "p8_types.h"
-
-typedef struct {
-    u8 pad00[0x20];
-    float f20;
-    u8 pad24[0x08];
-    float f2C;
-    u8 pad30[0x10];
-    int w40;
-    int w44;
-    u8 pad48[0x0C];
-    int w54;
-    u32 w58;
-    u32 w5C;
-    int active;
-    u16 flags;
-    u8 pad66[0x0A];
-} OvlPart;
-
-extern OvlPart *g_b5fc;
+#include "attached_particle.h"
+extern AttachedParticle *g_b5fc;
 extern int g_b600;
 extern int g_b604;
 extern int g_b608;
@@ -26,7 +8,7 @@ extern void fn_6290(P8Task *);
 extern P8Task *func_01B03E10(P8TaskFn);
 extern void func_01B03FD8(P8Task *);
 
-void *ovl_09429_6148(OvlPart *pool, int count)
+P8Task *ovl_09429_6148(AttachedParticle *pool, int count)
 {
     int i;
     P8Task *t;

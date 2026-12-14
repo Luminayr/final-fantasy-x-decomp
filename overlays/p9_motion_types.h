@@ -12,6 +12,13 @@ typedef union {
     u8 rgba[4];
 } ShapeColor;
 
+/* Called only during a fade, with duration > 0. Keep integer rounding. */
+static inline u8 ShapeChannel(const ShapeColor *start, const ShapeColor *end,
+                              int channel, int frame, int duration)
+{
+    return (end->rgba[channel] * frame + start->rgba[channel] * (duration - frame)) / duration;
+}
+
 /* The player ends at 0x0C. Trails align the next vector to 0x10,
  * while particles store baseScale immediately after the timer. */
 typedef struct {

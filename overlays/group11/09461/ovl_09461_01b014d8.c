@@ -70,10 +70,10 @@ void ovl_09461_01b014d8(P8Task *task) {
             if (t < 0) {
                 t = -t;
             }
-            draw->color.channel[0] = ImpactChannel(&e->motion, 0, t, e->colorDuration);
-            draw->color.channel[1] = ImpactChannel(&e->motion, 1, t, e->colorDuration);
-            draw->color.channel[2] = ImpactChannel(&e->motion, 2, t, e->colorDuration);
-            draw->color.channel[3] = ImpactChannel(&e->motion, 3, t, e->colorDuration);
+            draw->color.channel[0] = ShapeChannel(&e->motion.startColor, &e->motion.endColor, 0, t, e->colorDuration);
+            draw->color.channel[1] = ShapeChannel(&e->motion.startColor, &e->motion.endColor, 1, t, e->colorDuration);
+            draw->color.channel[2] = ShapeChannel(&e->motion.startColor, &e->motion.endColor, 2, t, e->colorDuration);
+            draw->color.channel[3] = ShapeChannel(&e->motion.startColor, &e->motion.endColor, 3, t, e->colorDuration);
             e->colorFrame++;
             if (e->colorFrame > e->colorDuration) {
                 e->colorDuration = 0;

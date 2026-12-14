@@ -1,6 +1,6 @@
+#include "attached_particle.h"
 #include "common.h"
 #include "ffx/oef2.h"
-#include "p8_types.h"
 #include "vu0.h"
 
 static inline void copy_vec(void *dst, void *src)
@@ -8,42 +8,6 @@ static inline void copy_vec(void *dst, void *src)
     MMI_COPY_LQ_A3(dst, src);
     MMI_COPY_SQ_A3(dst);
 }
-
-typedef struct {
-    u8 pad00[0xC0];
-    float fC0;
-    float fC4;
-    float fC8;
-    u8 padCC[0x4];
-    float pos[4];
-    u8 padE0[0x24];
-    void *p104;
-    u8 pad108[0x18];
-    int w120;
-    u8 pad124[0x2];
-    u8 b126;
-    u8 pad127[0x9];
-} OvlObj;
-
-typedef struct {
-    u8 pad00[0x10];
-    u8 sub10[0xC];
-    float f1C;
-    int w20;
-    u8 pad24[0x4];
-    int w28;
-    int w2C;
-    int w30;
-    int w34;
-    int w38;
-    int w3C;
-    u8 pad40[0x4];
-    int w44;
-    int w48;
-    int w4C;
-    int w50;
-    int w54;
-} OvlNode;
 
 typedef struct {
     int w00;
@@ -92,22 +56,22 @@ extern void *g_68d8;
 extern u8 fn_10f0[];
 extern u8 fn_1120[];
 extern u8 fn_11d8[];
-extern u8 fn_1400[];
-extern u8 fn_4730[];
-extern u8 fn_4740[];
+extern void fn_1400(P8PObj *);
+extern void fn_4730(P8PObj *);
+extern void fn_4740(P8PObj *);
 
 extern void fn_4098(void *, void *, void *, int);
 extern void fn_1728(int);
-extern void fn_4170(void *, void *, int, float, int, int, void *);
+extern void fn_4170(P8PppMgr *, P8PObj *, int, float, int, int, P8PObjFn);
 extern void fn_1850(int, void *, int);
 extern int func_002EFD78(void);
 extern float func_002B3DB0(float);
 extern int fn_1600(int);
 extern void fn_5f48(void *, int);
-extern void fn_6148(void *, int);
-extern OvlNode *fn_61e0(void);
-extern void **fn_4700(void *, int);
-extern void fn_5538(void *, void *);
+extern P8Task *fn_6148(AttachedParticle *, int);
+extern AttachedParticle *fn_61e0(void);
+extern ShapeAnimation **fn_4700(P8PppMgr *, int);
+extern void fn_5538(ShapePlayer *, ShapeAnimation *);
 extern void fn_5ba8(void *, int);
 extern void fn_5cb0(void *, int);
 extern void fn_6020(void *);
@@ -123,7 +87,7 @@ int ovl_09429_0b70(void)
     int i;
     int j;
     int t;
-    OvlObj *obj;
+    P8PObj *obj;
     int *s0;
     OvlS1 *s1;
     OvlA1 *a1;
@@ -136,25 +100,26 @@ int ovl_09429_0b70(void)
     {
         P8PppMgr *mgr = &g_mgr_68e0;
         int k0 = 0;
+        /* DEBT(REG): Keep the odd object index in s4 across both spawn calls. */
         register int k1 __asm__("$20") = 1;
-        OvlObj *o1;
+        P8PObj *o1;
 
         mgr->cfg = op_oef2_a_get(&g_res_data, 8, 0);
         fn_4098(mgr, g_hdr_40, g_ptr_6920, 0x40000);
         fn_1728(-1);
 
         t = 40;
-        obj = (OvlObj *)(heap + 0x165000);
+        obj = (P8PObj *)(heap + 0x165000);
         o1 = obj + 1;
         for (i = 0; i < 11; i++) {
             fn_4170(mgr, obj, 1, 0.15f, t, 0, 0);
-            obj->w120 = k0;
-            obj->p104 = fn_1400;
-            obj->b126 = 2;
+            obj->param.chr = k0;
+            obj->on_tick = fn_1400;
+            obj->mode = 2;
             fn_4170(mgr, o1, 1, 0.15f, t, 0, 0);
-            o1->w120 = k1;
-            o1->p104 = fn_1400;
-            o1->b126 = 2;
+            o1->param.chr = k1;
+            o1->on_tick = fn_1400;
+            o1->mode = 2;
             obj += 2;
             o1 += 2;
             k0 += 2;
@@ -168,60 +133,62 @@ int ovl_09429_0b70(void)
         int off = i * c912;
         int c6a20 = 0x166A20;
         off += c6a20;
-        obj = (OvlObj *)(heap + off);
+        obj = (P8PObj *)(heap + off);
         fn_1850(i, v00, 0);
         t = 140;
         for (j = 0; j < 3; j++) {
-            void *cb;
+            P8PObjFn cb;
             t += func_002EFD78() % 8 + 13;
             cb = (j == 2) ? fn_4730 : fn_4740;
             fn_4170(&g_mgr_68e0, obj, 0, 0.2f, t, 0, cb);
-            obj->fC0 = func_002B3DB0(0.17453293f);
-            obj->fC4 = func_002B3DB0(6.2831855f);
-            obj->fC8 = func_002B3DB0(0.17453293f);
-            copy_vec(obj->pos, v00);
-            obj->w120 = fn_1600(i);
+            obj->rot.v.x = func_002B3DB0(0.17453293f);
+            obj->rot.v.y = func_002B3DB0(6.2831855f);
+            obj->rot.v.z = func_002B3DB0(0.17453293f);
+            copy_vec(obj->trans.f, v00);
+            obj->param.chr = fn_1600(i);
             obj++;
         }
     }
 
     fn_5f48(heap + 0x160000, 64);
-    fn_6148(heap + 0x168720, 32);
+    fn_6148((AttachedParticle *)(heap + 0x168720), 32);
 
     t = 0;
     i = 0;
     {
-        register int _blk4 __asm__("$20");
         int cm1 = -1;
         int c40 = 40;
         int c15 = 15;
-        __asm__("" : "=r"(_blk4));
         for (; i < 22; i++) {
-            OvlNode *n = fn_61e0();
+            /* DEBT(ORDER): Preserve the store order from joint through scaleFrame. */
+            volatile AttachedParticle *ordered;
+            AttachedParticle *n = fn_61e0();
             if (n == 0) {
                 break;
             }
-            fn_5538(n->sub10, *fn_4700(&g_mgr_68e0, 3));
-            __asm__("" : : "r"(_blk4));
-            n->w30 = cm1;
-            n->f1C = 0.2f;
+            fn_5538(&n->animation, *fn_4700(&g_mgr_68e0, 3));
+            /* DEBT(FAKE): Keep s4 out of the loop constants across animation setup. */
+            __asm__ volatile("" : : : "$20");
+            n->target = cm1;
+            n->baseScale = 0.2f;
             {
                 int v = g_tbl_0688[i];
-                n->w54 = t;
-                *(volatile int *)&n->w34 = v;
+                n->delay = t;
+                ordered = n;
+                ordered->joint = v;
             }
             if (i & 1) {
                 t += 2;
             }
-            *(volatile int *)&n->w28 = 0;
-            *(volatile int *)&n->w2C = 0;
-            *(volatile int *)&n->w38 = c40;
-            *(volatile int *)&n->w3C = 0;
-            *(volatile int *)&n->w20 = 0;
-            *(volatile int *)&n->w44 = c15;
-            *(volatile int *)&n->w48 = 10;
-            *(volatile int *)&n->w4C = c15;
-            *(volatile int *)&n->w50 = 0;
+            ordered->angle = 0.0f;
+            ordered->angularVelocity = 0.0f;
+            ordered->life = c40;
+            ordered->colorDuration = 0;
+            ordered->scaleFactor = 0.0f;
+            ordered->growFrames = c15;
+            ordered->holdFrames = 10;
+            ordered->shrinkFrames = c15;
+            ordered->scaleFrame = 0;
         }
     }
 

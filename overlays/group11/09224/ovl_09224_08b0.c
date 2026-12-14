@@ -1,52 +1,18 @@
+#include "flight.h"
 #include "p8_particle_setup.h"
 #include "vu0.h"
-
-/* DEBT(FAKE): Hand-scheduled quadword copy keeps the value in a3 until the paired sq. */
-#define LQ_A3(src) __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory")
-#define SQ_A3(dst) __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory")
-
-typedef struct {
-    float x, y, z, w;
-} Vec4;
-
-typedef struct {
-    u8 pad00[0x10];
-    Vec4 pos;
-    u32 w20;
-    float f24;
-    u8 pad28[0x8];
-    u8 sub30[0x213];
-    u8 b243;
-    u8 pad244[0x8];
-    float f24C;
-    float f250;
-    u8 pad254[0x4];
-    s32 w258;
-    u8 pad25C[0x4];
-    Vec4 pos260;
-    u8 pad270[0x10];
-    void *cb280;
-    void *cb284;
-    u8 pad288[0x4];
-    float f28C;
-    s32 w290;
-    s32 w294;
-    u16 h298;
-} Work5D50;
 
 extern u8 D_01B82540[];
 extern u8 *D_01B06320;
 extern u8 *D_01B06324;
 extern u8 *D_01B06070;
 extern u8 D_01B0B910[];
-extern P8PppMgr D_01B06078;
 extern u8 D_01B00040[];
-extern P8PObj D_01B060C0;
 extern u8 D_01B05FF0[];
 extern u8 D_01B003D8[];
-extern Work5D50 D_01B05D50;
-extern u8 D_01B00C48[];
-extern u8 D_01B00DA0[];
+extern Flight D_01B05D50;
+extern void D_01B00C48(Flight *);
+extern void D_01B00DA0(Flight *);
 extern s32 D_01B06074;
 extern u8 D_01B05D28[];
 extern u8 D_01B00418[];
@@ -54,32 +20,26 @@ extern void D_01B00B88(P8Task *);
 extern void D_01B00BB8(P8Task *);
 
 extern void func_01B03AA8(void *, void *, void *, s32);
-extern void func_01B03B80(void *, void *, s32, s32, s32, s32, float);
 extern void func_01B01260(s32, void *, s32);
 extern float func_01B01138(s32);
 extern void func_01B03308(void *, void *, void *);
 extern void func_01B048B0(void *, void *, void *);
 extern void func_01B049B8(void *, void *, void *);
-extern void **func_01B04110(void *, s32);
-extern void func_01B04F48(void *, void *);
-extern void func_01B05128(void *, void *, void *);
-extern void func_01B05A10(void *, float);
+extern void func_01B05128(AnimatedTrail *, ShapeAnimation *, P9Vec *);
 extern void func_01B02C48(s32, void *, void *);
-extern P8Task *func_01B03820(P8TaskFn);
-extern void func_01B039E8(P8Task *);
-extern void func_01B055B8(void *, s32);
+extern void func_01B055B8(FlightParticle *, s32);
 
 s32 ovl_09224_08b0(void)
 {
-    Vec4 v00;
-    Vec4 v10;
-    Vec4 v20;
+    P9Vec v00;
+    P9Vec v10;
+    P9Vec v20;
     u8 *s6 = D_01B82540;
     u8 *s2;
     P8PppMgr *s4;
     P8PObj *s0;
-    Work5D50 *w;
-    void *tex;
+    Flight *w;
+    ShapeAnimation *tex;
     P8Task *n;
 
     D_01B06324 = s6 + 0x40000;
@@ -90,7 +50,7 @@ s32 ovl_09224_08b0(void)
     s4->cfg = P8ParticleConfig(s2, 0);
     func_01B03AA8(s4, D_01B00040, D_01B06320, 0x40000);
 
-    s0 = &D_01B060C0;
+    s0 = &D_01B060C0[0];
     func_01B03B80(s4, s0, 0, 24, 0, 0, 0.03f);
     func_01B01260(-1, &s0->trans.f, 0);
     s0->rot.v.y = func_01B01138(-1);
@@ -109,28 +69,28 @@ s32 ovl_09224_08b0(void)
     w = &D_01B05D50;
     {
         /* DEBT(REG): Keep pos in $21 to avoid an extra move. */
-        register Vec4 *pos __asm__("$21") = &w->pos;
+        register P9Vec *pos __asm__("$21") = &w->pos;
         MMI_COPY_LQ_A3(pos, &s0->trans.f);
         MMI_COPY_SQ_A3(pos);
-        MMI_COPY_LQ_A3(&w->pos260, &v10);
-        MMI_COPY_SQ_A3(&w->pos260);
-        w->h298 = 1;
-        w->cb280 = D_01B00C48;
-        w->cb284 = D_01B00DA0;
-        w->w290 = 28;
-        w->w294 = 0;
+        MMI_COPY_LQ_A3(&w->target, &v10);
+        MMI_COPY_SQ_A3(&w->target);
+        w->flags = 1;
+        w->cbMove = D_01B00C48;
+        w->cbHit = D_01B00DA0;
+        w->delay = 28;
+        w->unk294 = 0;
         tex = *func_01B04110(s4, 0);
-        func_01B04F48(w, tex);
-        w->h298 = 1;
-        w->w20 = 0x80808080;
-        w->f24 = 0.05f;
-        w->f28C = 0.05f;
-        func_01B05128(w->sub30, tex, pos);
+        func_01B04F48(&w->animation, tex);
+        w->flags = 1;
+        w->color.packed = 0x80808080;
+        w->scale = 0.05f;
+        w->trailScale = 0.05f;
+        func_01B05128(&w->trail, tex, pos);
     }
-    w->w258 = 64;
-    w->f250 = 0.8f;
-    w->b243 = 96;
-    w->f24C = 0.1f;
+    w->trail.steps = 64;
+    w->trail.spacing = 0.8f;
+    w->trail.startColor.rgba[3] = 96;
+    w->trail.endScale = 0.1f;
     func_01B05A10(w, 8.0f);
 
     D_01B06074 = 0;
@@ -138,7 +98,7 @@ s32 ovl_09224_08b0(void)
     n = func_01B03820(D_01B00B88);
     n->group = 1;
     func_01B039E8(n);
-    func_01B055B8(s6 + 0x160000, 128);
+    func_01B055B8((FlightParticle *)(s6 + 0x160000), 128);
     n = func_01B03820(D_01B00BB8);
     n->group = 2;
     func_01B039E8(n);

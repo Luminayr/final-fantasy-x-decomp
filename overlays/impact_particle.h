@@ -30,10 +30,4 @@ typedef struct {
     int stopOnLastFrame, active;
 } ScaledImpactParticle; /* 0x80 */
 
-static inline u8 ImpactChannel(const ImpactMotion *motion, int channel, int frame, int duration)
-{
-    return (motion->endColor.rgba[channel] * frame +
-            motion->startColor.rgba[channel] * (duration - frame)) / duration;
-}
-
 #endif

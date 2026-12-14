@@ -1,3 +1,4 @@
+#include "ffx/types.h"
 #include "p9_overlay.h"
 
 /* Draw a list of keyframed primitives under one parent matrix (family F11, TU rank 58). */
@@ -11,7 +12,7 @@ typedef struct P9MotObj {
     u8 pad[8];
 } P9MotObj;
 
-extern P9MotCtx D_01B007A0;
+extern ShapeDrawWork D_01B007A0;
 
 void func_01B02EB8(float a[4][4], float b[4][4]);
 
@@ -20,13 +21,13 @@ void func_01B054F0(P9MotObj *obj, float mtx[4][4], int count)
     float m[4][4] __attribute__((aligned(16)));
     float rot[4][4] __attribute__((aligned(16)));
     float wld[4][4] __attribute__((aligned(16)));
-    P9MotCtx *ctx;
+    ShapeDrawParams *ctx;
     int i;
 
     func_01B02EB8(rot, wld);
-    ctx = &D_01B007A0;
-    ctx->mtx = m;
-    ctx->unk1C = 0;
+    ctx = &D_01B007A0.draw;
+    ctx->matrix = m;
+    ctx->secondMatrix = 0;
     for (i = 0; i < count; i++, obj++) {
         ShapeAnimation *data;
         ShapeFrame *key;
@@ -35,7 +36,7 @@ void func_01B054F0(P9MotObj *obj, float mtx[4][4], int count)
             int col = obj->col;
             float s = obj->scale; /* DEBT(ORDER): loads hoisted above the colour store */
 
-            ctx->col.word = col;
+            ctx->color.word = col;
             func_002DD998(m[0], mtx[0], s);
         }
         func_002DD998(m[1], mtx[1], obj->scale);
@@ -44,6 +45,6 @@ void func_01B054F0(P9MotObj *obj, float mtx[4][4], int count)
         func_002DCE38(m, rot, m);
         data = obj->head.data;
         key = ShapePlayerTick(&obj->head);
-        ctx->result = func_002CD590((u8 *)data + key->offset, ctx);
+        ctx->packet = func_002CD590((u8 *)data + key->offset, ctx);
     }
 }
