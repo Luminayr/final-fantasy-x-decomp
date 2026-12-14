@@ -1,34 +1,5 @@
-#include "common.h"
+#include "scene.h"
 
-typedef struct {
-    u8 pad00[0x260];
-    u8 f260[0x20];
-    u8 f280[0x96C];
-    int fBEC;
-    int fBF0;
-    int fBF4;
-    int fBF8;
-    u8 padBFC[0x134];
-    float fD30;
-    int fD34;
-    int fD38;
-} Big9098;
-
-typedef struct {
-    u8 pad00[0x96C];
-    int f96C;
-    int f970;
-    int f974;
-    int f978;
-} Sub280;
-
-typedef struct {
-    u8 pad00[0x14];
-    int f14;
-} State9078;
-
-extern Big9098 *D_01B09098;
-extern State9078 D_01B09078;
 extern int D_01B004A0[];
 extern int D_01B004B0[];
 
@@ -40,16 +11,19 @@ extern void func_01B00EE0(int);
 
 void func_01B00D88(void)
 {
-    Big9098 *s2 = D_01B09098;
-    Sub280 *s1 = (Sub280 *)s2->f280;
+    TargetScene *s2 = D_01B09098;
+    TargetMotion *s1 = &s2->motion;
+    /* DEBT(REG): Keep the lookup key in a2 for both preset searches. */
     register int id __asm__("$6");
+    /* DEBT(REG): Keep the lookup key in a2 for both preset searches. */
+    /* DEBT(REG): Advance the preset index in a1. */
     register int idx __asm__("$5");
-    int *p;
     int res;
 
-    func_01B02A30(-1, s2->f260, 0);
-    s2->fD30 = func_01B02908(-1);
+    func_01B02A30(-1, s2->origin, 0);
+    s2->yaw = func_01B02908(-1);
     id = func_001AF358();
+    /* DEBT(ORDER): Finish the key lookup before scanning the preset table. */
     __asm__("" : "+r"(id) : : "memory");
 
     res = -1;
@@ -68,9 +42,10 @@ void func_01B00D88(void)
             idx++;
         }
     }
-    s1->f96C = res;
+    s1->preset = res;
     if (res == -1) {
         id = func_01B02EA8(0);
+        /* DEBT(ORDER): Finish the key lookup before scanning the preset table. */
         __asm__("" : "+r"(id) : : "memory");
         idx = 0;
         {
@@ -88,15 +63,15 @@ void func_01B00D88(void)
             }
         }
         if (res != -1) {
-            s1->f970 = res;
-            s1->f96C = -2;
+            s1->alternate = res;
+            s1->preset = -2;
         }
     }
 
-    s1->f974 = 0;
-    s1->f978 = 0;
+    s1->limitRadius = 0;
+    s1->alternateSide = 0;
     func_01B00EE0(-1);
-    s2->fD34 = -1;
-    s2->fD38 = 0;
+    s2->character = -1;
+    s2->done = 0;
     D_01B09078.f14 = 1;
 }

@@ -1,0 +1,50 @@
+#ifndef OVL_09492_SCENE_H
+#define OVL_09492_SCENE_H
+
+#include "p8_types.h"
+#include "p9_vm.h"
+
+typedef struct {
+    P8PObj parts[6];
+    float initialRotation[4], targetRotation[4], turnRotation[4]; /* 0x720 */
+    float destination[4], approach[4], waypoint[4];
+    u8 pad780[0x20];
+    float pivot[4], start[4], end[4];
+    u8 attachments[6][0x40];
+    int side, next, count; /* 0x950 */
+    int remaining, duration, turnFrames, phase;
+    int preset, alternate, limitRadius, alternateSide, unk97C;
+    u8 targets[16];
+} TargetMotion;
+
+typedef struct {
+    u8 pad00[0x260];
+    float origin[4];
+    u8 pad270[0x10];
+    TargetMotion motion; /* 0x280 */
+    u8 padC10[0x120];
+    float yaw;
+    int character, done;
+} TargetScene;
+
+typedef struct {
+    int unk0, count;
+} TargetList;
+
+typedef struct {
+    u8 pad00[0x14];
+    int f14;
+} State9078;
+
+extern State9078 D_01B09078;
+extern TargetList D_01B00678;
+extern P8PppMgr D_01B08FD0;
+extern TargetScene *D_01B09098;
+
+static __inline__ void copy_vec4_a3(void *dst, void *src)
+{
+    __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
+    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
+}
+
+#endif

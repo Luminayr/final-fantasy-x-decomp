@@ -1,58 +1,30 @@
-#include "p9_vm.h"
-#include "common.h"
+#include "scene.h"
 
-static __inline__ void copy_vec4_a3(void *dst, void *src)
-{
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
-}
-
-typedef struct {
-    u8 pad00[0x720];
-    float v720[4];
-    float v730[4];
-    float v740[4];
-    u8 pad750[0x204];
-    int f954;
-    int f958;
-    int f95C;
-    int f960;
-    int f964;
-    int f968;
-} Sub23E8;
-
-typedef struct {
-    u8 pad00[0x280];
-    Sub23E8 sub;
-} Work23E8;
-
-extern Work23E8 *D_01B09098;
-extern u8 D_01B09078[];
 extern u8 D_01B0EA20[];
 
-extern void func_01B01B70(Sub23E8 *);
-extern int func_01B01C88(Sub23E8 *);
-extern int func_01B01CE0(Sub23E8 *);
-extern int func_01B01E18(Sub23E8 *);
-extern int func_01B02078(Sub23E8 *);
-extern void func_01B021B0(Sub23E8 *);
-extern void func_01B02358(Sub23E8 *);
+extern void func_01B01B70(TargetMotion *);
+extern int func_01B01C88(TargetMotion *);
+extern int func_01B01CE0(TargetMotion *);
+extern int func_01B01E18(TargetMotion *);
+extern int func_01B02078(TargetMotion *);
+extern void func_01B021B0(TargetMotion *);
+extern void func_01B02358(TargetMotion *);
 extern void func_01B029C0(int, float);
 extern void func_01B02A30(int, void *, int);
-extern void func_01B04770(void *, int);
+extern void func_01B04770(State9078 *, int);
 extern void func_01B04A40(void *, int, void *, int);
 extern float func_01B06358(float, float);
 
 void func_01B023E8(P9Vm *a0)
 {
     float pos[4];
-    Sub23E8 *s = &D_01B09098->sub;
+    TargetMotion *s = &D_01B09098->motion;
 
-    switch (s->f968) {
+    switch (s->phase) {
     case 0:
         func_01B01B70(s);
-        s->f968 = 1;
-        s->f954++;
+        s->phase = 1;
+        s->next++;
         break;
     case 1:
         {
@@ -60,7 +32,7 @@ void func_01B023E8(P9Vm *a0)
             int r2 = func_01B01C88(s);
             if (r2 == 1 || r1 == 1) {
                 func_01B021B0(s);
-                s->f968 = 2;
+                s->phase = 2;
             }
         }
         break;
@@ -68,33 +40,33 @@ void func_01B023E8(P9Vm *a0)
         {
             int r1 = func_01B02078(s);
             if (r1 == 1) {
-                if (s->f954 < s->f958) {
-                    s->f968 = 0;
+                if (s->next < s->count) {
+                    s->phase = 0;
                 } else {
-                    func_01B04770(D_01B09078, 0);
+                    func_01B04770(&D_01B09078, 0);
                     a0->state = r1;
                 }
-            } else if (s->f95C == 0x17) {
+            } else if (s->remaining == 0x17) {
                 func_01B02A30(-1, pos, 0);
                 func_01B04A40(D_01B0EA20, 2, pos, 0x100);
                 {
                     /* DEBT(REG): Use a0 for the vector destination before the copy. */
-                    register void *d __asm__("$4") = s->v740;
+                    register void *d __asm__("$4") = s->turnRotation;
                     /* DEBT(ORDER): Materialize the destination address before copying the vector. */
                     __asm__("" : "+r"(d));
-                    copy_vec4_a3(d, s->v730);
+                    copy_vec4_a3(d, s->targetRotation);
                 }
                 {
                     /* DEBT(REG): Keep the countdown constant in v1 across the reset stores. */
                     register int ten __asm__("$3") = 10;
-                    s->f964 = ten;
+                    s->turnFrames = ten;
                 }
             }
         }
         break;
     case 3:
         func_01B01B70(s);
-        s->f968 = 4;
+        s->phase = 4;
         break;
     case 4:
         {
@@ -102,19 +74,19 @@ void func_01B023E8(P9Vm *a0)
             int r2 = func_01B01CE0(s);
             if (r2 == 1 || r1 == 1) {
                 func_01B02358(s);
-                s->f968 = 2;
+                s->phase = 2;
             }
         }
         break;
     }
 
-    if (s->f964 > 0) {
+    if (s->turnFrames > 0) {
         float ang;
         float t;
-        s->f964--;
-        ang = func_01B06358(s->v720[1], s->v740[1]);
-        t = (float)s->f964 / 10.0f;
-        ang = ang * (1.0f - t) + s->v720[1] * t;
+        s->turnFrames--;
+        ang = func_01B06358(s->initialRotation[1], s->turnRotation[1]);
+        t = (float)s->turnFrames / 10.0f;
+        ang = ang * (1.0f - t) + s->initialRotation[1] * t;
         if (ang > 3.14159274f) {
             ang -= 6.28318548f;
         } else if (ang < -3.14159274f) {

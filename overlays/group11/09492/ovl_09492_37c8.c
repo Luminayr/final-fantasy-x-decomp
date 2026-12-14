@@ -1,11 +1,5 @@
-#include "common.h"
+#include "scene.h"
 
-typedef struct {
-    int w0;
-    int count;
-} List9492;
-
-extern List9492 D_01B00678;
 extern void func_01B036F8(int, int);
 
 void func_01B037C8(int visible)

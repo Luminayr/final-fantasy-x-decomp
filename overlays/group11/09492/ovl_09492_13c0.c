@@ -1,25 +1,5 @@
-#include "common.h"
+#include "scene.h"
 #include "vu0.h"
-
-typedef struct {
-    u8 pad0[0x720];
-    float v720[4];
-    float v730[4];
-    u8 pad740[0x10];
-    float v750[4];
-    float v760[4];
-    u8 pad770[0x30];
-    float v7A0[4];
-    u8 pad7B0[0x1A0];
-    s32 w950;
-    s32 w954;
-    s32 w958;
-    u8 pad95C[0x10];
-    s32 w96C;
-    s32 w970;
-    s32 w974;
-    s32 w978;
-} State9492_13C0;
 
 #define COPY_VEC4(dst, src) do { \
     __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory"); \
@@ -42,7 +22,7 @@ extern void func_01B06080(float *, float *, float *);
 extern void func_01B06188(float *, float *, float *);
 extern float func_01B06358(float, float);
 
-void func_01B013C0(State9492_13C0 *s2)
+void func_01B013C0(TargetMotion *s2)
 {
     float v0[4];
     float v1[4];
@@ -54,12 +34,12 @@ void func_01B013C0(State9492_13C0 *s2)
     float *p4;
     float *pv1;
 
-    if (s2->w96C != -2) {
-        p3 = D_01B004C0[s2->w96C];
-        p4 = D_01B004F0[s2->w96C];
+    if (s2->preset != -2) {
+        p3 = D_01B004C0[s2->preset];
+        p4 = D_01B004F0[s2->preset];
     } else {
-        p3 = D_01B00520[s2->w970];
-        p4 = D_01B00530[s2->w970];
+        p3 = D_01B00520[s2->alternate];
+        p4 = D_01B00530[s2->alternate];
         v3[0] = 0.0f;
         v3[1] = func_01B02908(0);
         v3[2] = 0.0f;
@@ -73,13 +53,13 @@ void func_01B013C0(State9492_13C0 *s2)
     }
 
     pv1 = v1;
-    if (s2->w978 != 0 && (s2->w954 & 1) == 0) {
+    if (s2->alternateSide != 0 && (s2->next & 1) == 0) {
         COPY_VEC4(pv1, p4);
     } else {
         COPY_VEC4(pv1, p3);
     }
 
-    COPY_VEC4(v0, s2->v7A0);
+    COPY_VEC4(v0, s2->pivot);
     {
         float one = 1.0f;
         /* DEBT(REG): Keep a0 in $4 to avoid a register copy during setup. */
@@ -92,15 +72,18 @@ void func_01B013C0(State9492_13C0 *s2)
         func_01B06080(a0, a1, a2);
         v3[0] = 0.0f;
         {
-            float *p760 = s2->v760;
+            float *p760 = s2->approach;
             /* DEBT(REG): Keep pv2 in $3 to avoid a register copy during setup. */
             register float *pv2 __asm__("$3") = v2;
             float half = 0.5f;
             /* DEBT(REG): Keep f1 in $f1 to avoid a register copy during setup. */
             register float f1 __asm__("$f1");
+            /* DEBT(REG): Hold the first Y coordinate in f2 during interpolation. */
             register float f2 __asm__("$f2");
+            /* DEBT(ORDER): Form the approach address before the temporary vector. */
             __asm__("" : "+r"(p760));
             v3[2] = 0.0f;
+            /* DEBT(ORDER): Prepare the temporary before loading the control points. */
             __asm__("" : "+r"(pv2));
             f1 = p3[0];
             v2[0] = f1 + (p4[0] - f1) * half;
@@ -112,22 +95,22 @@ void func_01B013C0(State9492_13C0 *s2)
             COPY_VEC4_BOTH(p760, pv2);
         }
     }
-    COPY_VEC4_BOTH(s2->v750, pv1);
+    COPY_VEC4_BOTH(s2->destination, pv1);
 
-    s2->v720[0] = 0.0f;
-    s2->v720[1] = func_01B02908(-1);
+    s2->initialRotation[0] = 0.0f;
+    s2->initialRotation[1] = func_01B02908(-1);
     {
-        float *p730 = s2->v730;
-        s2->v720[2] = 0.0f;
-        s2->v720[3] = 0.0f;
+        float *p730 = s2->targetRotation;
+        s2->initialRotation[2] = 0.0f;
+        s2->initialRotation[3] = 0.0f;
         COPY_VEC4_BOTH(p730, v3);
     }
 
     func_01B02A30(0, pv1, 0);
     func_01B06080(v3, v0, pv1);
-    if (s2->v730[1] <= func_01B06358(s2->v730[1], v3[1])) {
-        s2->w950 = 0;
+    if (s2->targetRotation[1] <= func_01B06358(s2->targetRotation[1], v3[1])) {
+        s2->side = 0;
     } else {
-        s2->w950 = 1;
+        s2->side = 1;
     }
 }
