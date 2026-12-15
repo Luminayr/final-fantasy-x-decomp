@@ -422,8 +422,8 @@ void op_spline_xyz(float *dst, float t, float *pts, float *tbl, int n)
 
     idx = D_004F3F80;
     nxt = idx + 1;
-    buf = (float *)(&D_00703F20)[idx];
-    (&D_00703F20)[nxt] = (u32)(buf + ((n + 3) & 0xFC));
+    buf = D_00703F20.samples[idx];
+    D_00703F20.samples[nxt] = buf + ((n + 3) & 0xFC);
     D_004F3F80 = nxt;
     mx = tbl + n;
     my = mx + n;

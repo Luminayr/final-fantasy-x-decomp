@@ -38,8 +38,17 @@ typedef struct OpWeaponTrail {
 
 u8 *func_002A88F8(OpWeaponTrail *trail, s32 progress, u8 *packet, u32 startColor, u32 endColor, s16 alphaMode);
 
-extern u32 D_00703F20;
-extern u32 D_00764130;
+/* Scratchpad allocations grow from both ends of 0x70000000..0x70004000.
+ * Entry zero holds the initial cursor. Each allocation pushes one address. */
+enum { OP_SCRATCH_DEPTH = 32 };
+typedef union OpScratchStack {
+    u32 address[OP_SCRATCH_DEPTH];
+    u8 *cursor[OP_SCRATCH_DEPTH];
+    float *samples[OP_SCRATCH_DEPTH];
+} OpScratchStack;
+
+extern OpScratchStack D_00703F20;
+extern OpScratchStack D_00764130;
 extern s8 D_004F3F80;
 extern s8 D_004F4110;
 #define GIF_CHCR (*(volatile u32 *)0x1000A000)
@@ -159,12 +168,21 @@ void func_002DD610(void *a, float f0, float f1, float f2, float f3, float f4, fl
 float func_002E8750(float x);
 float func_002D4690(float a, float b);
 void op_md_tex0_reset(void *p, u64 v);
-/* opu_spl allocates two arrays of n four-float vectors after this header. */
+/* Points have a four-float stride. The following table has four contiguous
+ * arrays of count floats: normalized distances and X/Y/Z coefficients. */
+typedef struct OpuSplinePoint {
+    float x, y, z;
+    float pad;
+} OpuSplinePoint;
+
 typedef struct OpuSplBuf {
     s16 count;
     u8 pad02[5];
     s8 local;
-    float *points;
+    union {
+        OpuSplinePoint *points;
+        float *values; /* Flat view for the shared spline routines. */
+    } path;
     float *table;
 } OpuSplBuf;
 

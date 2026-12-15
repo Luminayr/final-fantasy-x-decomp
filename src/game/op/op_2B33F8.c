@@ -223,8 +223,8 @@ void func_002B37B8(void) {
 
 void func_002B37C0(void)
 {
-    D_00703F20 = 0x70000000;
-    D_00764130 = 0x70004000;
+    D_00703F20.address[0] = 0x70000000;
+    D_00764130.address[0] = 0x70004000;
     D_004F3F80 = 0;
     D_004F4110 = 0;
 }
@@ -278,13 +278,13 @@ void *func_002B3888(s32 a) {
     s32 idx = D_004F3F80;
     s32 v6;
     s32 v7;
-    if (idx < 0x1F) {
-        v6 = (&D_00703F20)[idx];
+    if (idx < OP_SCRATCH_DEPTH - 1) {
+        v6 = D_00703F20.address[idx];
         v7 = v6 + a;
-        if (v7 <= (s32)(&D_00764130)[D_004F4110]) {
+        if (v7 <= (s32)D_00764130.address[D_004F4110]) {
             idx++;
             D_004F3F80 = idx;
-            (&D_00703F20)[idx] = v7;
+            D_00703F20.address[idx] = v7;
             return (void *)v6;
         }
     }
@@ -300,13 +300,13 @@ s32 func_002B3938(s32 arg0) {
     s32 idx = D_004F4110;
     s32 v6;
     s32 v4;
-    if (idx < 0x1F) {
-        v6 = (&D_00764130)[idx];
+    if (idx < OP_SCRATCH_DEPTH - 1) {
+        v6 = D_00764130.address[idx];
         v4 = v6 - arg0;
-        if (v4 >= (s32)(&D_00703F20)[idx]) {
+        if (v4 >= (s32)D_00703F20.address[idx]) {
             idx++;
             D_004F4110 = idx;
-            (&D_00764130)[idx] = v6;
+            D_00764130.address[idx] = v6;
             return v4;
         }
     }
@@ -321,15 +321,15 @@ void func_002B39C0(s32 n) {
     s32 prev;
     if (idx > 0) {
         prev = idx - 1;
-        if ((s32)((&D_00703F20)[idx] - (&D_00703F20)[prev]) == n) {
+        if ((s32)(D_00703F20.address[idx] - D_00703F20.address[prev]) == n) {
             D_004F3F80 = prev;
             return;
         }
     }
     *(s32 *)0x70003FE0 = n;
-    __asm__ volatile("" : "=r"(ra));
+    __asm__ volatile("" : "=r"(ra)); /* DEBT(FAKE): Capture the caller in ra after storing the failed release size. */
     *(volatile s32 *)0x70003FF0 = ra;
-    __asm__ volatile("");
+    __asm__ volatile(""); /* DEBT(ORDER): Finish the diagnostic stores before printing the error. */
     func_00120108(D_00575B88);
     func_002EA328(1);
 }
@@ -340,7 +340,7 @@ void func_002B3A48(s32 n) {
     s32 prev;
     if (idx > 0) {
         prev = idx - 1;
-        if ((s32)((&D_00764130)[prev] - (&D_00764130)[idx]) == n) {
+        if ((s32)(D_00764130.address[prev] - D_00764130.address[idx]) == n) {
             D_004F4110 = prev;
             return;
         }
@@ -351,14 +351,14 @@ void func_002B3A48(s32 n) {
 }
 
 s32 func_002B3AC8(s32 arg0) {
-    if (arg0 + (s32)&D_00703F20 > *(s32 *)((s32)&D_00764130 + ((D_004F4110 + 1) << 2))) {
+    if (arg0 + (s32)&D_00703F20 > (s32)D_00764130.address[D_004F4110 + 1]) {
         return -1;
     }
     return 0;
 }
 
 s32 func_002B3B08(s32 arg0) {
-    if ((s32)&D_00764130 - arg0 < *(s32 *)((s32)&D_00703F20 + ((D_004F3F80 + 1) << 2))) {
+    if ((s32)&D_00764130 - arg0 < (s32)D_00703F20.address[D_004F3F80 + 1]) {
         return -1;
     }
     return 0;

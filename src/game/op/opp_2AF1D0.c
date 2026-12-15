@@ -67,7 +67,7 @@ void opp_dbg_draw_spl(ScriptThread *o, OpusPool *b)
     } else {
         func_002DCE38(o, o->m2C0, loc);
     }
-    op_spline_draw_path3(spl->points, spl->table, spl->count, o, b->slots.workBuffer);
+    op_spline_draw_path3(spl->path.values, spl->table, spl->count, o, b->slots.workBuffer);
 }
 
 extern void func_002B2A80(OpChain10 *, s32, s32, s32);

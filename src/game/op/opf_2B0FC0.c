@@ -334,7 +334,7 @@ void opf_spl_gw(ScriptThread *th, u16 *pc)
         func_00120108(D_00575AC0);
         func_002EA328(1);
     }
-    op_spline_xyz(th->result.values[0], *OPUS_FLOAT_AT(sub, sub->motion.spline.factorOffset) * (1.0f / 256.0f), sp->points, sp->table, sp->count);
+    op_spline_xyz(th->result.values[0], *OPUS_FLOAT_AT(sub, sub->motion.spline.factorOffset) * (1.0f / 256.0f), sp->path.values, sp->table, sp->count);
     if (sp->local != 0) {
         func_002B5978(sub->pos, th->result.values[0], 16.0f);
     } else {

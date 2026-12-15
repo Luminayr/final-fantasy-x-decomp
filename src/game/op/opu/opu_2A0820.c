@@ -373,47 +373,60 @@ extern void *op_malloc(void *, int);
 extern int func_002B6358(void *, void *, void *);
 extern void func_002B56D8(void *, void *, void *);
 
-u16 *opu_spl(ScriptThread *th, u16 *instruction)
+typedef struct {
+    u16 opcode;
+    s16 count;
+    s16 serialsOffset;
+    s16 mode;
+} OpuSplineBuild;
+
+typedef struct {
+    u16 opcode;
+    s16 source;
+    s16 scale;
+} OpuSplineSample;
+
+u16 *opu_spl(ScriptThread *th, u16 *pc)
 {
-    s16 *pc = (s16 *)instruction;
     ScriptSub *sub = th->sub;
     OpuSplBuf *buf;
     s16 i;
 
     switch ((s16)th->flags & 0xF000) {
     case 0x0000: {
+        const OpuSplineBuild *cmd = (const OpuSplineBuild *)pc;
         OpuSplBuf *b;
         s16 n;
         s16 mode;
         s16 *tbl;
-        float *dst;
+        OpuSplinePoint *dst;
 
-        n = pc[1];
+        n = cmd->count;
         op_free(th->pool.heap, sub->work.ptr);
-        b = (OpuSplBuf *)op_malloc(th->pool.heap, (n << 5) | sizeof(OpuSplBuf));
+        b = op_malloc(th->pool.heap, sizeof(OpuSplBuf) + n * (sizeof(OpuSplinePoint) + 4 * sizeof(float)));
         sub->work.spline = b;
         buf = b;
         buf->count = n;
-        buf->points = (float *)(buf + 1);
-        buf->table = buf->points + n * 4;
-        dst = buf->points;
-        tbl = (s16 *)((u8 *)pc + pc[2]);
-        mode = pc[3];
+        buf->path.points = (OpuSplinePoint *)(buf + 1);
+        buf->table = (float *)(buf->path.points + n);
+        dst = buf->path.points;
+        tbl = (s16 *)((u8 *)pc + cmd->serialsOffset);
+        mode = cmd->mode;
         for (i = 0; i < n; i++, tbl++) {
             ScriptSub *t = opus_no_get(&th->pool, sub, *tbl);
             if (mode == 0) {
-                dst[0] = t->params[1].xyz[0];
-                dst[1] = t->params[1].xyz[1];
-                dst[2] = t->params[1].xyz[2];
+                dst->x = t->params[1].xyz[0];
+                dst->y = t->params[1].xyz[1];
+                dst->z = t->params[1].xyz[2];
             } else {
-                dst[0] = t->pos[0];
-                dst[1] = t->pos[1];
-                dst[2] = t->pos[2];
+                dst->x = t->pos[0];
+                dst->y = t->pos[1];
+                dst->z = t->pos[2];
             }
-            dst += 4;
+            dst++;
         }
         pc += 4;
-        op_spline_xyz_table(b->table, b->points, n);
+        op_spline_xyz_table(b->table, b->path.values, n);
         if (mode == 0) {
             b->local = 1;
         } else {
@@ -422,16 +435,17 @@ u16 *opu_spl(ScriptThread *th, u16 *instruction)
         break;
     }
     case 0x1000: {
+        const OpuSplineSample *cmd = (const OpuSplineSample *)pc;
         ScriptSub *t;
-        i = pc[1];
+        i = cmd->source;
         if (i != 0) {
             t = opus_no_get(&th->pool, sub, i);
         } else {
             t = sub;
         }
         buf = t->work.spline;
-        op_spline_xyz(th->result.values[0], sub->params[1].w * (1.0f / 256.0f), buf->points, buf->table, buf->count);
-        if (pc[2] == 0) {
+        op_spline_xyz(th->result.values[0], sub->params[1].w * (1.0f / 256.0f), buf->path.values, buf->table, buf->count);
+        if (cmd->scale == 0) {
             func_002B5978(sub->params[1].xyz, th->result.values[0], 1.0f);
         } else {
             func_002B5978(sub->params[1].xyz, th->result.values[0], 16.0f);
@@ -441,9 +455,10 @@ u16 *opu_spl(ScriptThread *th, u16 *instruction)
         break;
     }
     case 0x2000: {
+        const OpuSplineSample *cmd = (const OpuSplineSample *)pc;
         ScriptSub *t;
         float f;
-        i = pc[1];
+        i = cmd->source;
         if (i != 0) {
             t = opus_no_get(&th->pool, sub, i);
         } else {
@@ -451,14 +466,14 @@ u16 *opu_spl(ScriptThread *th, u16 *instruction)
         }
         buf = t->work.spline;
         f = sub->params[1].w;
-        op_spline_xyz(th->result.values[0], f * (1.0f / 256.0f), buf->points, buf->table, buf->count);
+        op_spline_xyz(th->result.values[0], f * (1.0f / 256.0f), buf->path.values, buf->table, buf->count);
         if (sub->velocity[1].w == 0.0f) {
             f += 0.000001f;
         } else {
             f += sub->velocity[1].w;
         }
-        op_spline_xyz(th->result.values[1], f * (1.0f / 256.0f), buf->points, buf->table, buf->count);
-        if (pc[2] == 0) {
+        op_spline_xyz(th->result.values[1], f * (1.0f / 256.0f), buf->path.values, buf->table, buf->count);
+        if (cmd->scale == 0) {
             func_002B5978(sub->params[1].xyz, th->result.values[0], 1.0f);
         } else {
             func_002B5978(sub->params[1].xyz, th->result.values[0], 16.0f);
@@ -478,7 +493,7 @@ u16 *opu_spl(ScriptThread *th, u16 *instruction)
         pc += 3;
         break;
     }
-    return (u16 *)pc;
+    return pc;
 }
 
 u16 *ope_anm(ScriptThread *th, u16 *pc)

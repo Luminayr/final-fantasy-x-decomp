@@ -903,8 +903,8 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
 
     spIdx = D_004F3F80;
     {
-        register u8 **spTab __asm__("$5") = (u8 **)&D_00703F20;
-        register u8 *nextSpr __asm__("$3");
+        register u8 **spTab __asm__("$5") = D_00703F20.cursor; /* DEBT(REG): Keep the scratch stack base live through the cursor update. */
+        register u8 *nextSpr __asm__("$3"); /* DEBT(REG): Reuse v1 for the next scratch cursor before publishing it. */
         spr = spTab[spIdx];
         spIdx++;
         D_004F3F80 = spIdx;
@@ -1294,8 +1294,8 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
 
     spIdx = D_004F3F80;
     {
-        register u8 **spTab __asm__("$5") = (u8 **)&D_00703F20;
-        register u8 *nextSpr __asm__("$3");
+        register u8 **spTab __asm__("$5") = D_00703F20.cursor; /* DEBT(REG): Keep the scratch stack base live through the cursor update. */
+        register u8 *nextSpr __asm__("$3"); /* DEBT(REG): Reuse v1 for the next scratch cursor before publishing it. */
         spr = spTab[spIdx];
         spIdx++;
         D_004F3F80 = spIdx;
@@ -1569,7 +1569,7 @@ u8 *func_002BCB60(OmdH *model, OpMdDrawReq *req)
 
     spIdx = D_004F3F80;
     {
-        register u8 **spTab __asm__("$7") = (u8 **)&D_00703F20;
+        u8 **spTab = D_00703F20.cursor;
         spr = spTab[spIdx];
         spIdx++;
         D_004F3F80 = spIdx;
@@ -1988,8 +1988,8 @@ u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
 
     spIdx = D_004F3F80;
     {
-        register u8 **spTab __asm__("$5") = (u8 **)&D_00703F20;
-        register u8 *nextSpr __asm__("$3");
+        register u8 **spTab __asm__("$5") = D_00703F20.cursor; /* DEBT(REG): Keep the scratch stack base live through the cursor update. */
+        u8 *nextSpr;
         spr = spTab[spIdx];
         spIdx++;
         D_004F3F80 = spIdx;
@@ -2218,8 +2218,8 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
 
     spIdx = D_004F3F80;
     {
-        register u8 **spTab __asm__("$6") = (u8 **)&D_00703F20;
-        register u8 *nextSpr __asm__("$3");
+        register u8 **spTab __asm__("$6") = D_00703F20.cursor; /* DEBT(REG): Keep the scratch stack base live through the cursor update. */
+        u8 *nextSpr;
         spr = spTab[spIdx];
         spIdx++;
         D_004F3F80 = spIdx;
@@ -2620,8 +2620,8 @@ u8 *op_md_one8(OmdH *omdArg, OpMdDrawReq *reqArg)
 
     spIdx = D_004F3F80;
     {
-        u8 **spTab = (u8 **)&D_00703F20;
-        register u8 *nextSpr __asm__("$3");
+        u8 **spTab = D_00703F20.cursor;
+        register u8 *nextSpr __asm__("$3"); /* DEBT(REG): Reuse v1 for the next scratch cursor before publishing it. */
         spr = spTab[spIdx];
         spIdx++;
         D_004F3F80 = spIdx;
@@ -2937,8 +2937,8 @@ u8 *op_md_one8_fog(OmdH *omdArg, OpMdDrawReq *reqArg)
 
     spIdx = D_004F3F80;
     {
-        u8 **spTab = (u8 **)&D_00703F20;
-        register u8 *nextSpr __asm__("$3");
+        u8 **spTab = D_00703F20.cursor;
+        register u8 *nextSpr __asm__("$3"); /* DEBT(REG): Reuse v1 for the next scratch cursor before publishing it. */
         spr = spTab[spIdx];
         spIdx++;
         D_004F3F80 = spIdx;
@@ -3180,8 +3180,8 @@ u8 *func_002C9B78(OmdH *omdArg, OpMdDrawReq *reqArg)
     __asm__ volatile("" : "=r"(omd), "=r"(reqPtr), "=r"(keepS2) : "0"(omdArg), "1"(reqArg)); /* DEBT(REG): pin omd=$s0, reqPtr=$s1, reserve $s2 so D_004F3F80 uses $fp */
     spIdx = D_004F3F80;
     {
-        register u8 **spTab __asm__("$5") = (u8 **)&D_00703F20;
-        register u8 *nextSpr __asm__("$3");
+        register u8 **spTab __asm__("$5") = D_00703F20.cursor; /* DEBT(REG): Keep the scratch stack base live through the cursor update. */
+        register u8 *nextSpr __asm__("$3"); /* DEBT(REG): Reuse v1 for the next scratch cursor before publishing it. */
         spr = spTab[spIdx];
         spIdx++;
         D_004F3F80 = spIdx;
@@ -3519,7 +3519,7 @@ u8 *func_002CBCC0(OmdH *omdArg, OpMdDrawReq *reqArg, s32 zValArg, u32 alphaRegAr
     reqBuf->flags |= 8;
     spIdx = D_004F3F80;
     {
-        u8 **spTab = (u8 **)&D_00703F20;
+        u8 **spTab = D_00703F20.cursor;
         spr = spTab[spIdx];
         spIdx++;
         D_004F3F80 = spIdx;
