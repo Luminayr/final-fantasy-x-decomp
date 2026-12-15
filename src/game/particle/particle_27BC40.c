@@ -397,9 +397,8 @@ void func_0027C6A8(T6_PObj *o, ParticleTrackKey *k, T6_PrEnt *ctx)
     }
 }
 
-/* DEBT(TYPE): arguments of the forwarded call unknown */
-void func_0027C8B0(int *a) {
-    func_00270C78(a);
+void func_0027C8B0(ParticleGifPacket *packet) {
+    func_00270C78(packet);
 }
 
 extern void op_rot_m_z(void *, void *, float);

@@ -161,7 +161,7 @@ void func_0027EED0(void *base, U4WrapKey *k, T6_PrEnt *ctx)
 
 
 void func_0027F178(void *packet, void *unused) {
-    func_00270C80((s32)packet);
+    func_00270C80(packet);
 }
 
 #include "ffx/t6.h"

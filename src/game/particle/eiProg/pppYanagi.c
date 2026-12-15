@@ -15,47 +15,36 @@
 
 extern void func_002DCF48(void *dst, void *src);
 
-typedef union {
-    u_long128 q;
-    unsigned long d[2];
-    u32 w[4];
-} QWunion_Yanagi;
-typedef struct {
-    QWunion_Yanagi *base;
-    QWunion_Yanagi *ptr;
-    s32 size;
-} PrcPacket_Yanagi;
-
 extern u8 D_00574210[];
 extern u8 D_00574240[];
 extern u8 D_00574258[];
 
-void prcPacketDataClose(PrcPacket_Yanagi *arg0) {
+void prcPacketDataClose(ParticleGifPacket *packet) {
     s32 diff;
 
-    arg0->ptr->d[0] = 0x1000000000008000ULL;
-    arg0->ptr->d[1] = 0;
-    (++arg0->ptr)->q = 0x70000000;
-    arg0->ptr++;
-    diff = (s32)arg0->ptr - (s32)arg0->base;
-    if (arg0->size < diff) {
+    packet->cursor->ul64[0] = 0x1000000000008000ULL;
+    packet->cursor->ul64[1] = 0;
+    (++packet->cursor)->ul128 = 0x70000000;
+    packet->cursor++;
+    diff = (s32)packet->cursor - (s32)packet->base;
+    if (packet->capacityBytes < diff) {
         func_002EF240(D_00574210, D_00574240, D_00574258, 0x34);
     }
-    arg0->base->q = 0;
-    arg0->base->w[0] = (((u32)diff >> 4) - 2) | 0x10000000;
+    packet->base->ul128 = 0;
+    packet->base->ui32[0] = (((u32)diff >> 4) - 2) | 0x10000000;
 }
 
-void func_00270C78(int *a)
+void func_00270C78(ParticleGifPacket *packet)
 {
-    func_00270C80(*a);
+    func_00270C80(packet->base);
 }
 
-void func_00270C80(int a)
+void func_00270C80(const void *chain)
 {
     DmaChannel *h = func_002DB6D8(2);
 
     func_002F8660(0);
-    func_002DBA28(h, (void *)a);
+    func_002DBA28(h, chain);
     func_002DBF78(h, 0, 0);
 }
 
@@ -322,9 +311,9 @@ void func_002715A8(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx)
     }
 }
 
-void func_00271788(int *a)
+void func_00271788(ParticleGifPacket *packet)
 {
-    func_00270C78(a);
+    func_00270C78(packet);
 }
 
 extern void op_rot_m_z(void *, void *, float);
@@ -1686,17 +1675,17 @@ void func_00274FB0(ScriptWork *base, YanagiFieldKey *k, T6_PrEnt *ctx)
     s32 iv0[4];
     struct W3Whole m1;
     struct W3Whole m2;
-    PrcPacket_Yanagi pkt;
+    ParticleGifPacket pkt;
     YanagiStreak *p;
     s16 *c;
-    QWunion_Yanagi *q;
+    Qword *q;
     u32 i;
 
-    pkt.base = (QWunion_Yanagi *)D_006A3BCC;
-    q = pkt.ptr = pkt.base + 1;
+    pkt.base = (Qword *)D_006A3BCC;
+    q = pkt.cursor = pkt.base + 1;
     p = SLOT_WORK(YanagiFieldWork, base, ctx, 1)->particles;
     c = SLOT_WORK(s16, base, ctx, 0);
-    pkt.size = 0x7FFFFFFF;
+    pkt.capacityBytes = 0x7FFFFFFF;
     func_00270CD8(&m1);
     func_002DCE38(&m1, &m1, D_006A3970);
     func_002DCE38(&m2, D_006A3A70, D_006A3970);
@@ -1704,11 +1693,11 @@ void func_00274FB0(ScriptWork *base, YanagiFieldKey *k, T6_PrEnt *ctx)
     col[1] = (c[1] * *(u16 *)((u8 *)ppvMng + 0x72)) >> 19;
     col[2] = (c[2] * *(u16 *)((u8 *)ppvMng + 0x74)) >> 19;
     col[3] = (c[3] * *(u16 *)((u8 *)ppvMng + 0x76)) >> 19;
-    q->d[0] = 0x1000000000000001ULL;
-    q->d[1] = 0xE;
+    q->ul64[0] = 0x1000000000000001ULL;
+    q->ul64[1] = 0xE;
     q++;
-    q->d[0] = 0x44;
-    q->d[1] = 0x42;
+    q->ul64[0] = 0x44;
+    q->ul64[1] = 0x42;
     q++;
     for (i = 0; i < k->count; i++, p++) {
         float *ofs;
@@ -1727,13 +1716,13 @@ void func_00274FB0(ScriptWork *base, YanagiFieldKey *k, T6_PrEnt *ctx)
             if (func_002DD9B0(v0) == 0 && func_002DD9B0(v1) == 0) {
                 s32 *p4 = iv4;
                 s32 *p0;
-                q->d[0] = 0x4024C00000000001ULL;
-                q->d[1] = 0x5151;
+                q->ul64[0] = 0x4024C00000000001ULL;
+                q->ul64[1] = 0x5151;
                 q++;
-                q->w[0] = (s32)col[0];
-                q->w[1] = (s32)col[1];
-                q->w[2] = (s32)col[2];
-                q->w[3] = (s32)col[3];
+                q->ui32[0] = (s32)col[0];
+                q->ui32[1] = (s32)col[1];
+                q->ui32[2] = (s32)col[2];
+                q->ui32[3] = (s32)col[3];
                 q++;
                 VU0_LQC2(31, 0, v0);
                 VU0_OP("vftoi4.xyzw $vf31, $vf31");
@@ -1742,15 +1731,15 @@ void func_00274FB0(ScriptWork *base, YanagiFieldKey *k, T6_PrEnt *ctx)
                 VU0_LQC2(31, 0, v0);
                 VU0_OP("vftoi0.xyzw $vf31, $vf31");
                 VU0_SQC2(31, 0, p0);
-                q->w[0] = iv4[0];
-                q->w[1] = iv4[1];
-                q->w[2] = iv0[2];
-                q->w[3] = 0;
+                q->ui32[0] = iv4[0];
+                q->ui32[1] = iv4[1];
+                q->ui32[2] = iv0[2];
+                q->ui32[3] = 0;
                 q++;
-                q->w[0] = (s32)col[0];
-                q->w[1] = (s32)col[1];
-                q->w[2] = (s32)col[2];
-                q->w[3] = 0;
+                q->ui32[0] = (s32)col[0];
+                q->ui32[1] = (s32)col[1];
+                q->ui32[2] = (s32)col[2];
+                q->ui32[3] = 0;
                 q++;
                 VU0_LQC2(31, 0, v1);
                 VU0_OP("vftoi4.xyzw $vf31, $vf31");
@@ -1758,18 +1747,18 @@ void func_00274FB0(ScriptWork *base, YanagiFieldKey *k, T6_PrEnt *ctx)
                 VU0_LQC2(31, 0, v1);
                 VU0_OP("vftoi0.xyzw $vf31, $vf31");
                 VU0_SQC2(31, 0, p0);
-                q->w[0] = iv4[0];
-                q->w[1] = iv4[1];
-                q->w[2] = iv0[2];
-                q->w[3] = 0;
+                q->ui32[0] = iv4[0];
+                q->ui32[1] = iv4[1];
+                q->ui32[2] = iv0[2];
+                q->ui32[3] = 0;
                 q++;
             }
         }
     }
-    pkt.ptr = q;
+    pkt.cursor = q;
     prcPacketDataClose(&pkt);
-    D_006A3BCC = (u8 *)(++pkt.ptr);
-    func_00270C78((int *)&pkt);
+    D_006A3BCC = (u8 *)(++pkt.cursor);
+    func_00270C78(&pkt);
 }
 
 
@@ -1784,25 +1773,27 @@ void func_00275320(void *buf) {
     VU0_SQC2(31, 0, buf);
 }
 
-int func_00275360(int a0, int *p) /* DEBT(TYPE): no value, but func_00275388 returns its result */
+/* This property keeps the first event until the object slot is reset. */
+void func_00275360(PropertyEvent *event, PropertyEvent **slot)
 {
-    *p = a0;
+    *slot = event;
 }
 
 void func_00275368(ScriptWork *base, T6_PrEnt *ctx)
 {
-    *SLOT_WORK(int, base, ctx, 1) = 0;
+    *SLOT_WORK(PropertyEvent *, base, ctx, 1) = 0;
 }
 
 void func_00275380(void) {
 }
 
-int func_00275388(ScriptWork *base, int ev, T6_PrEnt *ctx) /* DEBT(TYPE): returns func_00275360() (no value) */
+void func_00275388(ScriptWork *base, PropertyEvent *ev, T6_PrEnt *ctx)
 {
-    int *w = SLOT_WORK(int, base, ctx, 1);
+    PropertyEvent **w = SLOT_WORK(PropertyEvent *, base, ctx, 1);
 
     if (*w == 0) {
-        return func_00275360(ev, w);
+        func_00275360(ev, w);
+        __asm__ volatile(""); /* DEBT(ORDER): keep the callback from becoming a tail jump. */
     }
 }
 

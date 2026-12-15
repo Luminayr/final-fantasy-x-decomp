@@ -6245,6 +6245,13 @@ typedef union Qword {
     float f32[4];
 } Qword;
 
+/* Particle GIF chain. The opening DMA tag is filled when the packet closes. */
+typedef struct ParticleGifPacket {
+    Qword *base;
+    Qword *cursor;
+    s32 capacityBytes;
+} ParticleGifPacket;
+
 typedef struct OpChain10 {
     u32 tag;
     void *next;
