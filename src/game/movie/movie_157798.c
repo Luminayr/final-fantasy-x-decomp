@@ -1246,6 +1246,7 @@ void func_00159E80(int c, int *a, int *b)
 
 int func_00159EC8(Actor *a0, AtelOpState *unused, ScriptCtx *a2)
 {
+    register MovieWork *r_3_1 __asm__("$3");
     int v0;
     int v4;
     int flags;
@@ -1272,16 +1273,16 @@ int func_00159EC8(Actor *a0, AtelOpState *unused, ScriptCtx *a2)
     D_0058FE5C = (s32)user_malloc(size + 0x3F, 10, D_0056B5C0, 0x782);
     {
         s32 buf = D_0058FE5C;
-        register MovieWork *p3 __asm__("$3") = (MovieWork *)((D_0058FE58 + 0x3F) & 0xFFFFFFC0U); /* DEBT(REG): keep the aligned allocation in v1 for the initial stores. */
-        D_0058FE60 = p3;
-        p3->stop = 0;
-        p3->bytes = size;
-        p3->buffer = (MovieHeader *)((buf + 0x3F) & 0xFFFFFFC0U);
+        r_3_1 = (MovieWork *)((D_0058FE58 + 0x3F) & 0xFFFFFFC0U); /* DEBT(REG): keep the aligned allocation in v1 for the initial stores. */
+        D_0058FE60 = r_3_1;
+        r_3_1->stop = 0;
+        r_3_1->bytes = size;
+        r_3_1->buffer = (MovieHeader *)((buf + 0x3F) & 0xFFFFFFC0U);
     }
     {
-        register MovieWork *p3b __asm__("$3") = D_0058FE60; /* DEBT(REG): reload the work pointer in v1 for the ownership flag. */
         int keep5;
-        p3b->ownsBuffers = one;
+        r_3_1 = D_0058FE60; /* DEBT(REG): reload the work pointer in v1 for the ownership flag. */
+        r_3_1->ownsBuffers = one;
         D_0058FE60->group = v0;
     }
     task = D_0030D418->call.movie(func_0015FC20, 0, 0);

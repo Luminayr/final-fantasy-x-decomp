@@ -828,6 +828,9 @@ int func_0017C470(int width, int height, u8 *src, u8 *dst);
 
 void func_0017BC40(YiLoadCtx *ctx, void *texture, void *pixels)
 {
+    register int nextBlock __asm__("$4");
+    register int block __asm__("$8");
+    register int word __asm__("$8");
     YiLoadTex28 *tex = texture;
     u32 (*src)[4] = pixels;
     u32 (*dst)[4] = (void *)(ctx->textureData + ((tex->w04 - 0x3C00) << 8));
@@ -841,9 +844,7 @@ void func_0017BC40(YiLoadCtx *ctx, void *texture, void *pixels)
         count = count / 32;
         {
             /* DEBT(REG): keep the current swizzle block in t0 across the inner loop. */
-            register int block __asm__("$8");
             /* DEBT(REG): carry the next swizzle block in a0. */
-            register int nextBlock __asm__("$4");
 
             block = 0;
             if (block < count) {
@@ -853,7 +854,6 @@ void func_0017BC40(YiLoadCtx *ctx, void *texture, void *pixels)
                         u32 *write = *dst;
                         u32 *read = *src;
                         /* DEBT(REG): reuse t0 for the word index inside the block. */
-                        register int word __asm__("$8");
 
                         dst++;
                         src++;
@@ -880,9 +880,7 @@ void func_0017BC40(YiLoadCtx *ctx, void *texture, void *pixels)
         count = count / 8;
         {
             /* DEBT(REG): keep the current swizzle block in t0 across the inner loop. */
-            register int block __asm__("$8");
             /* DEBT(REG): carry the next swizzle block in a0. */
-            register int nextBlock __asm__("$4");
 
             block = 0;
             if (block > minBlock && block < count) {
@@ -890,7 +888,6 @@ void func_0017BC40(YiLoadCtx *ctx, void *texture, void *pixels)
                     nextBlock = block + 1;
                     {
                         /* DEBT(REG): reuse t0 for the word index inside the block. */
-                        register int word __asm__("$8");
                         u32 *write = (u32 *)out;
                         /* DEBT(REG): load the source word pointer into v1. */
                         register u32 *read __asm__("$3") = *src++;

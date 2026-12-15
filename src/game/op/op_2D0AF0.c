@@ -34,32 +34,92 @@
 
 static inline void opTransposeDirections(void)
 {
-    u_long128 x;
-    register u_long128 y __asm__("$3"); /* DEBT(REG): y in $3 holds an input quadword for the packed transpose. */
-    u_long128 z;
-    register u_long128 w __asm__("$5"); /* DEBT(REG): w in $5 holds an input quadword for the packed transpose. */
-    register u_long128 lowXY __asm__("$6"); /* DEBT(REG): lowXY in $6 holds the interleaved pair of input rows used to assemble the transposed columns. */
-    register u_long128 highXY __asm__("$7"); /* DEBT(REG): highXY in $7 holds the interleaved pair of input rows used to assemble the transposed columns. */
-    register u_long128 lowZW __asm__("$8"); /* DEBT(REG): lowZW in $8 holds the interleaved pair of input rows used to assemble the transposed columns. */
-    register u_long128 highZW __asm__("$9"); /* DEBT(REG): highZW in $9 holds the interleaved pair of input rows used to assemble the transposed columns. */
+    u_long128 x, y, z, w, lowXY, highXY;
+    u64 lowZW, highZW;
 
-    __asm__ volatile("qmfc2.ni %0, $vf28\n"
-                     "qmfc2.ni %1, $vf29\n"
-                     "qmfc2.ni %2, $vf30\n"
-                     "qmfc2.ni %3, $vf31\n"
-                     "pextlw   %4, %1, %0\n"
-                     "pextuw   %5, %1, %0\n"
-                     "pextlw   %6, %3, %2\n"
-                     "pextuw   %7, %3, %2\n"
-                     "pcpyld   %0, %6, %4\n"
-                     "pcpyud   %1, %4, %6\n"
-                     "pcpyld   %2, %7, %5\n"
-                     "pcpyud   %3, %5, %7\n"
-                     "qmtc2.ni %0, $vf28\n"
-                     "qmtc2.ni %1, $vf29\n"
-                     "qmtc2.ni %2, $vf30\n"
-                     "qmtc2.ni %3, $vf31"
-                     : "=r"(x), "=r"(y), "=r"(z), "=r"(w), "=r"(lowXY), "=r"(highXY), "=r"(lowZW), "=r"(highZW));
+    __asm__ volatile("qmfc2.ni %3, $vf28\n"
+                     "qmfc2.ni %2, $vf29\n"
+                     "qmfc2.ni %1, $vf30\n"
+                     "qmfc2.ni %0, $vf31"
+                     : "=&r"(w), "=&r"(z), "=&r"(y), "=&r"(x));
+    __asm__ volatile("pextlw   %3, %5, %4\n"
+                     "pextuw   %2, %5, %4\n"
+                     "pextlw   %1, %7, %6\n"
+                     "pextuw   %0, %7, %6"
+                     : "=&r"(highZW), "=&r"(lowZW), "=&r"(highXY), "=&r"(lowXY)
+                     : "r"(x), "r"(y), "r"(z), "r"(w));
+    __asm__ volatile("pcpyld   %0, %3, %2\n"
+                     "pcpyud   %1, %2, %3"
+                     : "+r"(x), "+r"(y)
+                     : "r"(lowXY), "r"(lowZW));
+    __asm__ volatile("pcpyld   %0, %3, %2\n"
+                     "pcpyud   %1, %2, %3\n"
+                     "qmtc2.ni %4, $vf28\n"
+                     "qmtc2.ni %5, $vf29\n"
+                     "qmtc2.ni %0, $vf30\n"
+                     "qmtc2.ni %1, $vf31"
+                     : "+r"(z), "+r"(w)
+                     : "r"(highXY), "r"(highZW), "r"(x), "r"(y));
+}
+
+static inline void opTransposeVF16(void)
+{
+    u_long128 x, y, z, w, lowXY, highXY;
+    u64 lowZW, highZW;
+
+    __asm__ volatile("qmfc2.ni %3, $vf16\n"
+                     "qmfc2.ni %2, $vf17\n"
+                     "qmfc2.ni %1, $vf18\n"
+                     "qmfc2.ni %0, $vf19"
+                     : "=&r"(w), "=&r"(z), "=&r"(y), "=&r"(x));
+    __asm__ volatile("pextlw   %3, %5, %4\n"
+                     "pextuw   %2, %5, %4\n"
+                     "pextlw   %1, %7, %6\n"
+                     "pextuw   %0, %7, %6"
+                     : "=&r"(highZW), "=&r"(lowZW), "=&r"(highXY), "=&r"(lowXY)
+                     : "r"(x), "r"(y), "r"(z), "r"(w));
+    __asm__ volatile("pcpyld   %0, %3, %2\n"
+                     "pcpyud   %1, %2, %3"
+                     : "+r"(x), "+r"(y)
+                     : "r"(lowXY), "r"(lowZW));
+    __asm__ volatile("pcpyld   %0, %3, %2\n"
+                     "pcpyud   %1, %2, %3\n"
+                     "qmtc2.ni %4, $vf16\n"
+                     "qmtc2.ni %5, $vf17\n"
+                     "qmtc2.ni %0, $vf18\n"
+                     "qmtc2.ni %1, $vf19"
+                     : "+r"(z), "+r"(w)
+                     : "r"(highXY), "r"(highZW), "r"(x), "r"(y));
+}
+
+static inline void opTransposeVF8(void)
+{
+    u_long128 x, y, z, w, lowXY, highXY;
+    u64 lowZW, highZW;
+
+    __asm__ volatile("qmfc2.ni %3, $vf8\n"
+                     "qmfc2.ni %2, $vf9\n"
+                     "qmfc2.ni %1, $vf10\n"
+                     "qmfc2.ni %0, $vf11"
+                     : "=&r"(w), "=&r"(z), "=&r"(y), "=&r"(x));
+    __asm__ volatile("pextlw   %3, %5, %4\n"
+                     "pextuw   %2, %5, %4\n"
+                     "pextlw   %1, %7, %6\n"
+                     "pextuw   %0, %7, %6"
+                     : "=&r"(highZW), "=&r"(lowZW), "=&r"(highXY), "=&r"(lowXY)
+                     : "r"(x), "r"(y), "r"(z), "r"(w));
+    __asm__ volatile("pcpyld   %0, %3, %2\n"
+                     "pcpyud   %1, %2, %3"
+                     : "+r"(x), "+r"(y)
+                     : "r"(lowXY), "r"(lowZW));
+    __asm__ volatile("pcpyld   %0, %3, %2\n"
+                     "pcpyud   %1, %2, %3\n"
+                     "qmtc2.ni %4, $vf8\n"
+                     "qmtc2.ni %5, $vf9\n"
+                     "qmtc2.ni %0, $vf10\n"
+                     "qmtc2.ni %1, $vf11"
+                     : "+r"(z), "+r"(w)
+                     : "r"(highXY), "r"(highZW), "r"(x), "r"(y));
 }
 
 static inline void opComposeDirections(Vec4 *dst, const Vec4 *rows, const Vec4 *basis,
@@ -295,13 +355,11 @@ void func_002D10D8(u8 *p0, u8 *p1, u8 *p2)
     /* DEBT(REG): the second half is one asm block in the original, working in fixed registers; every register it
      * names is pinned */
     u64 v0;
-    register u64 v1 __asm__("$3");
-    u64 a0;
-    u32 a1;
-    register u32 a2 __asm__("$6");
-    register u32 a3 __asm__("$7");
-    register u32 t0 __asm__("$8");
-    register u32 t1 __asm__("$9");
+    u32 v1;
+    u64 c0;
+    u64 c1;
+    u32 mp;
+    register u64 a0 __asm__("$4");
     register u32 t2 __asm__("$10");
     u32 t3;
     u32 t4;
@@ -331,21 +389,21 @@ void func_002D10D8(u8 *p0, u8 *p1, u8 *p2)
     s0 = *(u32 *)(q0 + 0x1C); OPQ(s0);
     s0 = s0 + (u32)q0; OPQ(s0);
     s0 += 0x10; OPQ(s0);
-    v0 = *(u8 *)(q1 + 0x4C); OPQ(v0);
-    v1 = *(u8 *)(q1 + 0x4D); OPQ(v1);
+    c0 = *(u8 *)(q1 + 0x4C); OPQ(c0);
+    c1 = *(u8 *)(q1 + 0x4D); OPQ(c1);
     a0 = 0xFF; OPQ(a0);
     a0 = a0 << 32; OPQ(a0); /* dsll32 */
-    v1 = v1 | a0; OPQ(v1);
-    __asm__ volatile("pextlw %0, %1, %2" : "=r"(v0) : "r"(v1), "r"(v0));
-    v1 = (s32)0x3C000000; OPQ(v1);
+    c1 = c1 | a0; OPQ(c1);
+    __asm__ volatile("pextlw %0, %1, %2" : "=r"(c0) : "r"(c1), "r"(c0));
+    c1 = (s32)0x3C000000; OPQ(c1);
     __asm__ volatile("qmtc2.ni %0, $vf3\n"
                      "qmtc2.ni %1, $vf31\n"
                      "vitof0.xyzw $vf3, $vf3\n"
                      "vmulx.xy $vf3, $vf3, $vf31x\n"
                      "vsub.xyzw $vf2, $vf2, $vf2"
                      :
-                     : "r"(v0), "r"(v1));
-    v0 = *(s32 *)(q1 + 0x20); OPQ(v0);
+                     : "r"(c0), "r"(c1));
+    mp = *(s32 *)(q1 + 0x20); OPQ(mp);
     __asm__ volatile("lqc2     $vf16, 0x0(%0)\n"
                      "lqc2     $vf17, 0x10(%0)\n"
                      "lqc2     $vf18, 0x20(%0)\n"
@@ -355,26 +413,26 @@ void func_002D10D8(u8 *p0, u8 *p1, u8 *p2)
                      "sqc2     $vf18, 0x260(%1)\n"
                      "sqc2     $vf19, 0x270(%1)"
                      :
-                     : "r"(v0), "r"(q2)
+                     : "r"(mp), "r"(q2)
                      : "memory");
-    v0 = *(s32 *)(q1 + 0x24); OPQ(v0);
+    mp = *(s32 *)(q1 + 0x24); OPQ(mp);
     __asm__ volatile("lqc2     $vf20, 0x0(%0)\n"
                      "lqc2     $vf21, 0x10(%0)\n"
                      "lqc2     $vf22, 0x20(%0)\n"
                      "lqc2     $vf23, 0x30(%0)"
                      :
-                     : "r"(v0)
+                     : "r"(mp)
                      : "memory");
-    v0 = *(s32 *)(q1 + 0x28); OPQ(v0);
-    __asm__ volatile("lqc2 $vf24, 0x0(%0)" : : "r"(v0) : "memory");
-    __asm__ volatile("lqc2 $vf25, 0x10(%0)" : : "r"(v0) : "memory");
-    __asm__ volatile("lqc2 $vf26, 0x20(%0)" : : "r"(v0) : "memory");
-    __asm__ volatile("lqc2 $vf27, 0x30(%0)" : : "r"(v0) : "memory");
-    v0 = *(s32 *)(q1 + 0x2C); OPQ(v0);
-    __asm__ volatile("lqc2 $vf28, 0x0(%0)" : : "r"(v0) : "memory");
-    __asm__ volatile("lqc2 $vf29, 0x10(%0)" : : "r"(v0) : "memory");
-    __asm__ volatile("lqc2 $vf30, 0x20(%0)" : : "r"(v0) : "memory");
-    __asm__ volatile("lqc2 $vf31, 0x30(%0)" : : "r"(v0) : "memory");
+    mp = *(s32 *)(q1 + 0x28); OPQ(mp);
+    __asm__ volatile("lqc2 $vf24, 0x0(%0)" : : "r"(mp) : "memory");
+    __asm__ volatile("lqc2 $vf25, 0x10(%0)" : : "r"(mp) : "memory");
+    __asm__ volatile("lqc2 $vf26, 0x20(%0)" : : "r"(mp) : "memory");
+    __asm__ volatile("lqc2 $vf27, 0x30(%0)" : : "r"(mp) : "memory");
+    mp = *(s32 *)(q1 + 0x2C); OPQ(mp);
+    __asm__ volatile("lqc2 $vf28, 0x0(%0)" : : "r"(mp) : "memory");
+    __asm__ volatile("lqc2 $vf29, 0x10(%0)" : : "r"(mp) : "memory");
+    __asm__ volatile("lqc2 $vf30, 0x20(%0)" : : "r"(mp) : "memory");
+    __asm__ volatile("lqc2 $vf31, 0x30(%0)" : : "r"(mp) : "memory");
     __asm__ volatile("lqc2 $vf4, 0x80(%0)" : : "r"(s1) : "memory");
     __asm__ volatile("lqc2 $vf5, 0x90(%0)" : : "r"(s1) : "memory");
     __asm__ volatile("lqc2 $vf6, 0xA0(%0)" : : "r"(s1) : "memory");
@@ -446,22 +504,7 @@ L_002D1288:
     __asm__ volatile("vmove.w $vf17, $vf2");
     __asm__ volatile("vmove.w $vf18, $vf2");
     __asm__ volatile("vmove.w $vf19, $vf2");
-    __asm__ volatile("qmfc2.ni %0, $vf16" : "=r"(v0));
-    __asm__ volatile("qmfc2.ni %0, $vf17" : "=r"(v1));
-    __asm__ volatile("qmfc2.ni %0, $vf18" : "=r"(a0));
-    __asm__ volatile("qmfc2.ni %0, $vf19" : "=r"(a1));
-    __asm__ volatile("pextlw %0, %1, %2" : "=r"(a2) : "r"(v1), "r"(v0));
-    __asm__ volatile("pextuw %0, %1, %2" : "=r"(a3) : "r"(v1), "r"(v0));
-    __asm__ volatile("pextlw %0, %1, %2" : "=r"(t0) : "r"(a1), "r"(a0));
-    __asm__ volatile("pextuw %0, %1, %2" : "=r"(t1) : "r"(a1), "r"(a0));
-    __asm__ volatile("pcpyld %0, %1, %2" : "=r"(v0) : "r"(t0), "r"(a2));
-    __asm__ volatile("pcpyud %0, %1, %2" : "=r"(v1) : "r"(a2), "r"(t0));
-    __asm__ volatile("pcpyld %0, %1, %2" : "=r"(a0) : "r"(t1), "r"(a3));
-    __asm__ volatile("pcpyud %0, %1, %2" : "=r"(a1) : "r"(a3), "r"(t1));
-    __asm__ volatile("qmtc2.ni %0, $vf16" : : "r"(v0));
-    __asm__ volatile("qmtc2.ni %0, $vf17" : : "r"(v1));
-    __asm__ volatile("qmtc2.ni %0, $vf18" : : "r"(a0));
-    __asm__ volatile("qmtc2.ni %0, $vf19" : : "r"(a1));
+    opTransposeVF16();
     __asm__ volatile("lqc2 $vf1, 0x0(%0)" : : "r"(t6) : "memory");
     __asm__ volatile("lqc2 $vf12, 0x240(%0)" : : "r"(q2) : "memory");
     __asm__ volatile("lqc2 $vf13, 0x250(%0)" : : "r"(q2) : "memory");
@@ -549,7 +592,7 @@ L_002D14A4:
                      : "+r"(t6), "+r"(t7));
     goto L_002D1288;
 L_002D14B4:
-    ORD(v0); /* DEBT(FAKE): keeps the epilogue out of the loop branch delay slot */
+    ORD(t3); /* DEBT(FAKE): keeps the epilogue out of the loop branch delay slot */
 }
 #undef ORD
 #undef OPQ
@@ -567,12 +610,9 @@ void func_002D14D8(u8 *p0, u8 *p1, u8 *p2)
     /* DEBT(REG): the original is one asm block working in fixed registers; every register it names is pinned */
     register u32 v0 __asm__("$2");
     register u32 v1 __asm__("$3");
-    u32 a0;
-    register u32 a1 __asm__("$5");
     register u64 a2 __asm__("$6");
     register u64 a3 __asm__("$7");
     register u64 t0 __asm__("$8");
-    register u32 t1 __asm__("$9");
     register u64 t2 __asm__("$10");
     register u64 t3 __asm__("$11");
     u32 t4;
@@ -703,22 +743,7 @@ L_002D15FC:
     __asm__ volatile("vmove.w $vf9, $vf3");
     __asm__ volatile("vmove.w $vf10, $vf3");
     __asm__ volatile("vmove.w $vf11, $vf3");
-    __asm__ volatile("qmfc2.ni %0, $vf8" : "=r"(v0));
-    __asm__ volatile("qmfc2.ni %0, $vf9" : "=r"(v1));
-    __asm__ volatile("qmfc2.ni %0, $vf10" : "=r"(a0));
-    __asm__ volatile("qmfc2.ni %0, $vf11" : "=r"(a1));
-    __asm__ volatile("pextlw %0, %1, %2" : "=r"(a2) : "r"(v1), "r"(v0));
-    __asm__ volatile("pextuw %0, %1, %2" : "=r"(a3) : "r"(v1), "r"(v0));
-    __asm__ volatile("pextlw %0, %1, %2" : "=r"(t0) : "r"(a1), "r"(a0));
-    __asm__ volatile("pextuw %0, %1, %2" : "=r"(t1) : "r"(a1), "r"(a0));
-    __asm__ volatile("pcpyld %0, %1, %2" : "=r"(v0) : "r"(t0), "r"(a2));
-    __asm__ volatile("pcpyud %0, %1, %2" : "=r"(v1) : "r"(a2), "r"(t0));
-    __asm__ volatile("pcpyld %0, %1, %2" : "=r"(a0) : "r"(t1), "r"(a3));
-    __asm__ volatile("pcpyud %0, %1, %2" : "=r"(a1) : "r"(a3), "r"(t1));
-    __asm__ volatile("qmtc2.ni %0, $vf8" : : "r"(v0));
-    __asm__ volatile("qmtc2.ni %0, $vf9" : : "r"(v1));
-    __asm__ volatile("qmtc2.ni %0, $vf10" : : "r"(a0));
-    __asm__ volatile("qmtc2.ni %0, $vf11" : : "r"(a1));
+    opTransposeVF8();
     __asm__ volatile("vmulax.xyzw ACC, $vf8, $vf12x");
     __asm__ volatile("vmadday.xyzw ACC, $vf9, $vf12y");
     __asm__ volatile("vmaddz.xyzw $vf4, $vf10, $vf12z");
@@ -768,7 +793,7 @@ L_002D15FC:
     s1 += 0x10; /* delay slot */
     goto L_002D15FC;
 L_002D17D8:
-    ORD(v0); /* DEBT(FAKE): keeps the epilogue out of the loop branch delay slot */
+    ORD(t4); /* DEBT(FAKE): keeps the epilogue out of the loop branch delay slot */
 }
 #undef ORD
 #undef OPQ
@@ -786,12 +811,6 @@ void func_002D17F0(u8 *p0, u8 *p1, u8 *p2)
     /* DEBT(REG): the original is one asm block working in fixed registers; every register it names is pinned */
     register u32 v0 __asm__("$2");
     register u32 v1 __asm__("$3");
-    u32 a0;
-    u32 a1;
-    register u32 a2 __asm__("$6");
-    register u32 a3 __asm__("$7");
-    register u32 t0 __asm__("$8");
-    register u32 t1 __asm__("$9");
     register u64 t2 __asm__("$10");
     register u64 t3 __asm__("$11");
     register u32 t4 __asm__("$12");
@@ -870,7 +889,7 @@ L_002D1914:
         goto L_002D1AA4;
     }
     __asm__ volatile("addi     %0, %0, -0x1\n"
-                     "lqc2     $vf1, 0x0(%8)\n"
+                     "lqc2     $vf1, 0x0(%1)\n"
                      "vmulax.xyzw ACC, $vf28, $vf1x\n"
                      "vmadday.xyzw ACC, $vf29, $vf1y\n"
                      "vmaddaz.xyzw ACC, $vf30, $vf1z\n"
@@ -911,29 +930,12 @@ L_002D1914:
                      "vmove.w  $vf8, $vf3\n"
                      "vmove.w  $vf9, $vf3\n"
                      "vmove.w  $vf10, $vf3\n"
-                     "vmove.w  $vf11, $vf3\n"
-                     "qmfc2.ni %1, $vf8\n"
-                     "qmfc2.ni %2, $vf9\n"
-                     "qmfc2.ni %3, $vf10\n"
-                     "qmfc2.ni %4, $vf11\n"
-                     "pextlw   %5, %2, %1\n"
-                     "pextuw   %6, %2, %1\n"
-                     "pextlw   %7, %4, %3"
-                     : "+r"(t4), "=r"(v0), "=r"(v1), "=r"(a0), "=r"(a1), "=r"(a2), "=r"(a3), "=r"(t0)
+                     "vmove.w  $vf11, $vf3"
+                     : "+r"(t4)
                      : "r"(s0)
                      : "memory");
-    __asm__ volatile("pextuw   %0, %3, %4\n"
-                     "pcpyld   %1, %5, %6\n"
-                     "pcpyud   %2, %6, %5"
-                     : "=&r"(t1), "=&r"(v0), "=r"(v1)
-                     : "r"(a1), "r"(a0), "r"(t0), "r"(a2));
-    __asm__ volatile("pcpyld   %0, %2, %3\n"
-                     "pcpyud   %1, %3, %2\n"
-                     "qmtc2.ni %4, $vf8\n"
-                     "qmtc2.ni %5, $vf9\n"
-                     "qmtc2.ni %0, $vf10\n"
-                     "qmtc2.ni %1, $vf11\n"
-                     "vmulax.xyzw ACC, $vf8, $vf12x\n"
+    opTransposeVF8();
+    __asm__ volatile("vmulax.xyzw ACC, $vf8, $vf12x\n"
                      "vmadday.xyzw ACC, $vf9, $vf12y\n"
                      "vmaddz.xyzw $vf4, $vf10, $vf12z\n"
                      "vmulax.xyzw ACC, $vf8, $vf13x\n"
@@ -950,8 +952,8 @@ L_002D1914:
                      "vwaitq\n"
                      "vmulq.xyz $vf2, $vf2, Q\n"
                      "vmulq.w  $vf2, $vf0, Q\n"
-                     "sqc2     $vf2, 0x0(%6)\n"
-                     "lqc2     $vf1, 0x0(%7)\n"
+                     "sqc2     $vf2, 0x0(%0)\n"
+                     "lqc2     $vf1, 0x0(%1)\n"
                      "vmove.w  $vf1, $vf0\n"
                      "vsub.xyzw $vf3, $vf3, $vf3\n"
                      "vmulax.xyzw ACC, $vf4, $vf1x\n"
@@ -966,9 +968,9 @@ L_002D1914:
                      "vmax.xyzw $vf1, $vf1, $vf3\n"
                      "vmuly.xyzw $vf1, $vf1, $vf15y\n"
                      "vaddx.xyzw $vf1, $vf1, $vf15x\n"
-                     "sqc2     $vf1, 0x0(%8)"
-                     : "=&r"(a0), "=&r"(a1)
-                     : "r"(t1), "r"(a3), "r"(v0), "r"(v1), "r"(t6), "r"(t7), "r"(s1)
+                     "sqc2     $vf1, 0x0(%2)"
+                     :
+                     : "r"(t6), "r"(t7), "r"(s1)
                      : "memory");
     s0 += 0x10; OPQ(s0);
     t6 += 0x10; OPQ(t6);
@@ -976,7 +978,7 @@ L_002D1914:
     s1 += 0x10; /* delay slot */
     goto L_002D1914;
 L_002D1AA4:
-    ORD(v0); /* DEBT(FAKE): keeps the epilogue out of the loop branch delay slot */
+    ORD(t4); /* DEBT(FAKE): keeps the epilogue out of the loop branch delay slot */
 }
 #undef ORD
 #undef OPQ
@@ -1000,7 +1002,7 @@ void func_002D1AB8(u8 *p0, u8 *p1, u8 *p2, u8 *p3, int p4, u32 p5, u32 p6)
      * names is pinned */
     register int zero __asm__("$0");
     u64 v0;
-    register u64 v1 __asm__("$3");
+    u64 v1;
     register u32 a0 __asm__("$4");
     register u32 t0 __asm__("$8");
     register u32 t1 __asm__("$9");
@@ -1012,7 +1014,6 @@ void func_002D1AB8(u8 *p0, u8 *p1, u8 *p2, u8 *p3, int p4, u32 p5, u32 p6)
     register u32 t7 __asm__("$15");
     register u32 s0 __asm__("$16");
     register u32 s1 __asm__("$17");
-    float f;
 
     {
         /* DEBT(REG)/DEBT(ORDER): the second argument is loaded first and the matrix pointer is formed last (in the
@@ -1030,11 +1031,9 @@ void func_002D1AB8(u8 *p0, u8 *p1, u8 *p2, u8 *p3, int p4, u32 p5, u32 p6)
     __asm__ volatile(""); /* DEBT(ORDER): the copy below stays after the calls */
     /* DEBT(REG): the asm block of the original works on its own copy of these arguments */
     s1 = (u32)p3;
-    f = 1048576.0f;
-    __asm__ volatile("" : "+f"(f));
+    *(float *)((u8 *)s1 + 0x70) = 1048576.0f;
+    *(float *)((u8 *)s1 + 0x74) = 1048576.0f;
     s0 = 0x70003F00; OPQ(s0);
-    *(float *)((u8 *)s1 + 0x70) = f;
-    *(float *)((u8 *)s1 + 0x74) = f;
     /* DEBT(FAKE): keep the unused third argument in a register (it is an input of the original asm block) and
      * steer the allocation order of the fifth */
     __asm__ volatile("lqc2     $vf28, 0x0(%0)\n"
@@ -1048,19 +1047,22 @@ void func_002D1AB8(u8 *p0, u8 *p1, u8 *p2, u8 *p3, int p4, u32 p5, u32 p6)
                      :
                      : "r"(s1)
                      : "memory");
-    v0 = (s32)0x40400000; OPQ(v0);
-    v1 = (s32)0x3F000000; OPQ(v1);
-    __asm__ volatile("pextlw %0, %1, %2" : "=r"(v0) : "r"(v1), "r"(v0));
-    __asm__ volatile("qmtc2.ni %0, $vf18" : : "r"(v0));
-    __asm__ volatile("pextlw %0, %1, %2" : "=r"(v0) : "r"(p6), "r"(p5));
-    __asm__ volatile("qmtc2.ni %0, $vf19" : : "r"(v0));
-    __asm__ volatile("vitof0.xyzw $vf19, $vf19");
-    __asm__ volatile("pcpyld %0, %1, %2" : "=r"(t6) : "r"(p6), "r"(p5));
-    ORD(p2);
-    v0 = 0x1000; OPQ(v0);
-    __asm__ volatile("pextlw %0, %1, %2" : "=r"(v0) : "r"(v0), "r"(v0));
-    __asm__ volatile("pextlw %0, %1, %2" : "=r"(v0) : "r"(v0), "r"(v0));
-    __asm__ volatile("pdivw %0, %1" : : "r"(v0), "r"(t6));
+    {
+        u32 c0, c1, c3;
+        c0 = (s32)0x40400000; OPQ(c0);
+        c1 = (s32)0x3F000000;
+        __asm__ volatile("pextlw %0, %1, %0" : "+r"(c0) : "r"(c1));
+        __asm__ volatile("qmtc2.ni %0, $vf18" : : "r"(c0));
+        __asm__ volatile("pextlw %0, %1, %2" : "=r"(c3) : "r"(p6), "r"(p5));
+        __asm__ volatile("qmtc2.ni %0, $vf19" : : "r"(c3));
+        __asm__ volatile("vitof0.xyzw $vf19, $vf19");
+        __asm__ volatile("pcpyld %0, %1, %2" : "=r"(t6) : "r"(p6), "r"(p5));
+        ORD(p2);
+        c3 = 0x1000; OPQ(c3);
+        __asm__ volatile("pextlw %0, %0, %0" : "+r"(c3));
+        __asm__ volatile("pextlw %0, %0, %0" : "+r"(c3));
+        __asm__ volatile("pdivw %0, %1" : : "r"(c3), "r"(t6));
+    }
     __asm__ volatile("pmflo %0" : "=r"(t7));
     t1 = *(u32 *)(p1 + 0x38); OPQ(t1);
     t3 = *(u32 *)(p1 + 0x3C); OPQ(t3);
@@ -1179,7 +1181,7 @@ L_002D1CA0:
     }
     __asm__ volatile("nop");
 L_002D1D38:
-    ORD(v0); /* DEBT(FAKE): keeps the epilogue out of the loop branch delay slots */
+    ORD(t0); /* DEBT(FAKE): keeps the epilogue out of the loop branch delay slots */
 }
 #undef ORD
 #undef OPQ

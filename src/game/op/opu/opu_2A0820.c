@@ -211,29 +211,33 @@ u16 *opu_unit_etc(ScriptThread *th, u16 *pc)
     OpusPool *pool = &th->pool;
     ScriptSub *sub = th->sub;
     s16 flags = th->flags;
+    int s;
+    register void *v1_ptr __asm__("$3");
 
     switch (flags & 0xF000) {
     case 0: {
         OpuSlotCommand *cmd = (OpuSlotCommand *)pc;
         int id = cmd->serial;
-        register int off __asm__("$16") = cmd->operand.jump; /* DEBT(REG): Preserve the relative branch offset across slot comparisons. */
-        ScriptSub *p = opus_no_get(pool, sub, id);
-        register ScriptSub *first __asm__("$3") = pool->slots.subs; /* DEBT(REG): Compare the selected slot with the pool base in v1. */
+        ScriptSub *p;
 
-        if (p == first) {
+        s = cmd->operand.jump;
+        p = opus_no_get(pool, sub, id);
+        v1_ptr = pool->slots.subs;
+
+        if (p == (ScriptSub *)v1_ptr) {
             if (id != 0) {
                 pc += 3;
             } else if (sub == p) {
                 pc += 3;
             } else if (p->serial == 0) {
-                pc = (u16 *)((u8 *)pc + off);
+                pc = (u16 *)((u8 *)pc + s);
                 break;
             } else {
                 pc += 3;
             }
         } else {
             if (sub != p) {
-                pc = (u16 *)((u8 *)pc + off);
+                pc = (u16 *)((u8 *)pc + s);
             } else {
                 pc += 3;
             }
@@ -269,42 +273,38 @@ u16 *opu_unit_etc(ScriptThread *th, u16 *pc)
     case 0x2000: {
         OpuSlotCommand *cmd = (OpuSlotCommand *)pc;
         ScriptSub *p = opus_no_get(pool, sub, cmd->serial);
-        register int off __asm__("$16") = cmd->operand.fieldOffset; /* DEBT(REG): Keep the destination field offset in s0 after lookup. */
 
-        *OPUS_HALFWORDS_AT(p, off) = (u16)th->slotIndex;
+        s = cmd->operand.fieldOffset;
+        *OPUS_HALFWORDS_AT(p, s) = (u16)th->slotIndex;
         pc += 3;
         break;
     }
     case 0x3000: {
         OpuTaskRedirect *redirect = (OpuTaskRedirect *)pc;
-        register int idx __asm__("$16") = redirect->slotOffset; /* DEBT(REG): Reuse s0 for the field offset and indirect slot number. */
-        {
-            register u16 *ptr __asm__("$2") = OPUS_HALFWORDS_AT(sub, idx); /* DEBT(REG): Load the indirect slot through v0. */
-            __asm__("" : "+r"(ptr)); /* DEBT(ORDER): Form the field address before reading the indirect slot. */
-            idx = (s16)*ptr;
-        }
 
-        if (idx != 0) {
-            register int sh __asm__("$5") = idx * (int)sizeof(ScriptSub); /* DEBT(REG): Scale the slot number in a1 before adding the pool base. */
+        s = redirect->slotOffset;
+        s = (s16)*OPUS_HALFWORDS_AT(sub, s);
+        if (s != 0) {
+            register int sh __asm__("$5") = s * (int)sizeof(ScriptSub); /* DEBT(REG): Scale the slot number in a1 before adding the pool base. */
             int task = redirect->task;
             register ScriptSub *first __asm__("$4") = pool->slots.subs; /* DEBT(REG): Load the first slot in a0 before reusing it for the old task. */
             u32 mask = 0x80000000;
-            register int slot __asm__("$16") = task & (OPUS_TASK_COUNT - 1); /* DEBT(REG): Retain the task number in s0 across both address calculations. */
             int off = redirect->jump;
             register ScriptSub *base __asm__("$2") = (ScriptSub *)((u8 *)first + sh); /* DEBT(REG): Keep the target slot base in v0 for both task fields. */
-            register int *wp __asm__("$3") = &base->tasks.tagged[slot]; /* DEBT(REG): Address the tagged command pointer through v1. */
             register u8 *bp __asm__("$6"); /* DEBT(REG): Keep the per-task byte address in a2 until the final store. */
-            u32 old; /* DEBT(REG): Retain the previous task tag in a0 during the branch update. */
+            u32 old;
             int one;
             u32 nv;
-            __asm__("" : "+r"(wp)); /* DEBT(ORDER): Compute the command address before the counter address. */
-            bp = (u8 *)base + slot;
-            __asm__ volatile("" : "+r"(wp), "+r"(bp), "+r"(mask), "+r"(off)); /* DEBT(ORDER): Keep both task addresses and the branch operands live before the load. */
-            old = *wp;
+            s = task & (OPUS_TASK_COUNT - 1);
+            v1_ptr = &base->tasks.tagged[s];
+            __asm__("" : "+r"(v1_ptr)); /* DEBT(ORDER): Compute the command address before the counter address. */
+            bp = (u8 *)base + s;
+            __asm__ volatile("" : "+r"(v1_ptr), "+r"(bp), "+r"(mask), "+r"(off)); /* DEBT(ORDER): Keep both task addresses and the branch operands live before the load. */
+            old = *(int *)v1_ptr;
             one = 1;
             nv = old & mask;
             nv = (u32)pc + nv + off;
-            *wp = nv;
+            *(int *)v1_ptr = nv;
             bp[offsetof(ScriptSub, waitTicks)] = one;
         }
         pc += 4;
@@ -312,19 +312,18 @@ u16 *opu_unit_etc(ScriptThread *th, u16 *pc)
     }
     case 0x4000: {
         OpTimedHandler fn = pool->callbacks->timed;
-        int mode = (s16)pc[1];
+        s = (s16)pc[1];
 
-        if (mode == 0) {
+        if (s == 0) {
             func_002B2DF0(fn, 0, 0, 1);
         }
-        if (mode == 1) {
-            __asm__("" : "+r"(mode)); /* DEBT(ORDER): Retain the bank selector across the second callback registration. */
+        if (s == 1) {
             func_002B2E10(fn, 0, 0, 1);
         }
-        if (mode == 2) {
+        if (s == 2) {
             func_002B2E30(fn, 0, 0, 1);
         }
-        if (mode == 3) {
+        if (s == 3) {
             func_002B2E50(fn, 0, 0, 1);
         }
         pc += 2;
@@ -657,6 +656,8 @@ u16 *ope_anm_sippo(ScriptThread *th, u16 *pc)
     int cnt;
     int extra;
     int base_sz;
+    register u8 *cur __asm__("$8"); /* DEBT(REG): Advance the packet/point cursor in t0. */
+    register int r3 __asm__("$3"); /* DEBT(REG): Stage the signed division bias / ring base in v1. */
 
     opus_draw_on(&th->pool.slots, th->slotIndex);
     sub->data.draw.flags = 0x80;
@@ -668,7 +669,6 @@ u16 *ope_anm_sippo(ScriptThread *th, u16 *pc)
         ShapeFrame *p = a->frames;
         ShapeFrame *p0 = p;
         int sum = 0;
-        register int rounded __asm__("$3"); /* DEBT(REG): Stage the signed division bias in v1 before shifting into a1. */
         register int n __asm__("$5"); /* DEBT(REG): Carry the tick count into the allocation size in a1. */
         int mask;
         int sz;
@@ -680,13 +680,13 @@ u16 *ope_anm_sippo(ScriptThread *th, u16 *pc)
         /* Signed 8.8 durations truncate toward zero. */
         {
             int minusOne = -1;
-            rounded = sum + 255;
+            r3 = sum + 255;
             if (minusOne < sum) {
-                rounded = sum;
+                r3 = sum;
             }
         }
         mask = 0x7FFFFFF0;
-        n = rounded >> 8;
+        n = r3 >> 8;
         sub->data.draw.playback.yodare.count = n;
         sz = (n * (int)sizeof(OpShapePacket *) + 0xF) & mask;
         cnt = (s16)pc[2];
@@ -699,16 +699,16 @@ u16 *ope_anm_sippo(ScriptThread *th, u16 *pc)
         func_002B3EA8(sub->work.fifo, 0, 0x8001, cnt);
         {
             register u8 *base __asm__("$2") = sub->work.bytes; /* DEBT(REG): Add both ring sizes in v0 before setting the packet cursor. */
-            register OpShapePacket **dst __asm__("$8"); /* DEBT(REG): Advance the packet table cursor in t0 across frame repeats. */
             p = p0;
             i = 0;
-            dst = (OpShapePacket **)((base + base_sz) + extra);
-            sub->data.draw.playback.yodare.packets = dst;
+            cur = (base + base_sz) + extra;
+            sub->data.draw.playback.yodare.packets = (OpShapePacket **)cur;
             for (; i < a->packetCount; i++) {
                 OpShapePacket *ent = shapePacketAt(a, p->offset);
                 int j;
                 for (j = 0; j < p->duration; j += 0x100) {
-                    *dst++ = ent;
+                    *(OpShapePacket **)cur = ent;
+                    cur += sizeof(OpShapePacket *);
                 }
                 p++;
             }
@@ -721,14 +721,13 @@ u16 *ope_anm_sippo(ScriptThread *th, u16 *pc)
         pc += 3;
         break;
     case 0x1000: {
-        register u8 *base __asm__("$3"); /* DEBT(REG): Use v1 for the ring base while v0 carries the position. */
-        register u_long128 *q __asm__("$8"); /* DEBT(REG): Keep the second point cursor in t0 while copying the initial position. */
         sub->drawSelector = 17;
         func_002B3ED0(sub->work.fifo, sub->pos, 0);
-        base = sub->work.bytes;
-        q = (u_long128 *)(base + base_sz);
+        r3 = (int)sub->work.bytes;
+        cur = (u8 *)r3 + base_sz;
         for (i = 0; i < cnt; i++) {
-            *q++ = *(u_long128 *)sub->pos;
+            *(u_long128 *)cur = *(u_long128 *)sub->pos;
+            cur += sizeof(u_long128);
         }
         sub->a8.operands[0] = pc[3];
         sub->a8.operands[1] = pc[4];
@@ -746,29 +745,28 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
     ScriptSub *orig_sub = sub;
+    register OppAnimList *list __asm__("$7"); /* DEBT(REG): Keep the list header in a3 across header stores and cursor wrap. */
     AnimWork *entry;
     s32 step;
 
     switch (th->flags & 0x7000) {
     case 0x0000: {
         u16 cnt;
-        /* DEBT(ORDER): Preserve the individual header stores before publishing the list. */
-        register OppAnimList *mem __asm__("$7"); /* DEBT(REG): Keep the list base in a3 across header stores. */
 
         sub->drawSelector = OPUS_ANIM_LIST_DRAW;
         cnt = pc[1];
         {
             OppAnimList *p = op_malloc(th->pool.heap, cnt * sizeof(AnimWork) + sizeof(OppAnimList) + sizeof(AnimWork));
             sub->work.animations = p;
-            mem = p;
+            list = p;
         }
-        mem->count = cnt;
-        entry = mem->entries;
-        mem->writeCursor = 0;
-        mem->drawParams.half[0] = sub->data.draw.params.half[0];
-        mem->drawParams.half[1] = sub->data.draw.params.half[1];
-        mem->color.word = sub->data.draw.color.word;
-        sub->a8.animations = mem;
+        list->count = cnt;
+        entry = list->entries;
+        list->writeCursor = 0;
+        list->drawParams.half[0] = sub->data.draw.params.half[0];
+        list->drawParams.half[1] = sub->data.draw.params.half[1];
+        list->color.word = sub->data.draw.color.word;
+        sub->a8.animations = list;
         while (cnt != 0) {
             entry->pc = 0;
             cnt--;
@@ -787,36 +785,42 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
     common:
         if (th->updatesPaused == 0) {
             if (sub->drawSelector == OPUS_ANIM_LIST_DRAW) {
-                register OppAnimList *hdr __asm__("$7") = sub->a8.animations; /* DEBT(REG): Keep the header in a3 during cursor wrap. */
-                u16 cur = hdr->writeCursor;
-                u16 max = hdr->count;
-                u32 next_cur = cur + 1;
-                u32 idx = cur % max;
+                u16 cur;
+                u16 max;
+                u32 next_cur;
+                u32 idx;
 
-                hdr->writeCursor = next_cur;
-                entry = &hdr->entries[idx];
+                list = sub->a8.animations;
+                cur = list->writeCursor;
+                max = list->count;
+                next_cur = cur + 1;
+                idx = cur % max;
+
+                list->writeCursor = next_cur;
+                entry = &list->entries[idx];
                 __asm__ volatile("sq $0, 0(%0)" : : "r"(entry) : "memory");
                 {
-                    s32 off = (s16)pc[1];
+                    s32 v = (s16)pc[1];
                     entry->control.state.commandDelay = 1;
                     entry->animation = 0;
-                    entry->pc = (u8 *)pc + off;
-                }
-                /* SQ aligns down to clear the final quadword, including subIndex. */
-                __asm__ volatile("sq $0, 0x4C(%0)" : : "r"(entry) : "memory");
-                {
-                    register u32 d __asm__("$3") = ((u32)orig_sub - (u32)th->pool.slots.subs) / sizeof(ScriptSub); /* DEBT(REG): Compute the source slot in v1 before storing its low half. */
-                    entry->subIndex = d;
-                }
-                __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Commit the slot index before loading the motion vectors. */
-                entry->velocity.quad = OPUS_PARAM_QUAD(orig_sub->velocity[1]);
-                {
-                    register u_long128 q80 __asm__("$2") = OPUS_PARAM_QUAD(orig_sub->acceleration[1]); /* DEBT(REG): Transfer the acceleration vector through v0. */
-                    entry->acceleration.quad = q80;
-                }
-                {
-                    register s32 fl __asm__("$3") = (s16)th->flags; /* DEBT(REG): Test the position flag in v1 before the scale call. */
-                    if (fl & 0x8000) {
+                    entry->pc = (u8 *)pc + v;
+                    /* SQ aligns down to clear the final quadword, including subIndex. */
+                    __asm__ volatile("sq $0, 0x4C(%0)" : : "r"(entry) : "memory");
+                    {
+                        register u32 d __asm__("$3") = ((u32)orig_sub - (u32)th->pool.slots.subs) / sizeof(ScriptSub); /* DEBT(REG): Compute the source slot in v1 before storing its low half. */
+                        entry->subIndex = d;
+                    }
+                    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Commit the slot index before loading the motion vectors. */
+                    {
+                        u_long128 q;
+                        q = OPUS_PARAM_QUAD(orig_sub->velocity[1]);
+                        entry->velocity.quad = q;
+                        q = OPUS_PARAM_QUAD(orig_sub->acceleration[1]);
+                        entry->acceleration.quad = q;
+                    }
+                    v = (s16)th->flags;
+                    v &= 0x8000;
+                    if (v) {
                         func_002B5978(entry->position.parts.xyz, orig_sub->pos, 16.0f);
                     } else {
                         entry->position.quad = OPUS_PARAM_QUAD(orig_sub->params[1]);

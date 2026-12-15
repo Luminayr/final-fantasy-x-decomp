@@ -258,9 +258,8 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
     obj->slots.draw_list = (s16 *)q3;
     i = 0;
     if (cnt != 0) {
-        register u8 *q __asm__("$9"); /* DEBT(REG): advance the first list independently of its base. */
         long c;
-        q = q0;
+        half = (u32)q0;
         do {
             __asm__ volatile("sq       %2, 0(%3)\n"
                              "sq       %2, 0(%4)\n"
@@ -268,8 +267,8 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
                              "sq       %2, 0(%6)\n"
                              "addi     %0, %0, 0x10\n"
                              "addi     %1, %1, 0x10"
-                             : "+r"(q), "+r"(q1)
-                             : "r"(ones), "r"(q), "r"(q1), "r"(q2), "r"(q3)
+                             : "+r"(half), "+r"(q1)
+                             : "r"(ones), "r"(half), "r"(q1), "r"(q2), "r"(q3)
                              : "memory");
             __asm__ volatile("addi     %0, %0, 0x10\n"
                              "addi     %1, %1, 0x10"
@@ -281,13 +280,11 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
         } while (c);
     }
     {
-        int one;
-        int m;
+        int one = 1;
+        int m = -0x8000;
         u_long128 k;
         register OpusPool *c0 __asm__("$4"); /* DEBT(REG): prepare the pool argument before storing its kind. */
         int c2;
-        one = 1;
-        m = -0x8000;
         obj->slots.count = n;
         k = 0x3F8000003F8000003F8000003F800000;
         __asm__ volatile("" : "+r"(one), "+r"(m), "+r"(k)); /* DEBT(ORDER): prepare both initial counters before storing the capacity. */
@@ -310,17 +307,15 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
     func_00295C50(sub);
     {
         u16 *w;
-        register u32 hi __asm__("$3"); /* DEBT(REG): split the global sub pointer store around the task load. */
         u8 *base;
         u32 ff;
-        register int st_i __asm__("$4"); /* DEBT(REG): reuse a0 for the lookup result. */
         OpEffectStatus *st; /* DEBT(REG): reuse v1 for the scaled status address. */
         u32 b; /* DEBT(REG): select the target or source byte in v0. */
         /* DEBT(FAKE): D_00551F00 = sub, with the load of obj->slots.entryPc between the two halves of the store */
-        __asm__("lui %0, %%hi(D_00551F00)" : "=r"(hi));
+        __asm__("lui %0, %%hi(D_00551F00)" : "=r"(sh));
         w = obj->slots.entryPc;
         __asm__ volatile("" : "+r"(w)); /* DEBT(ORDER): load the task between the two halves of the global store. */
-        __asm__ volatile("sw %0, %%lo(D_00551F00)(%1)" : : "r"(sub), "r"(hi) : "memory");
+        __asm__ volatile("sw %0, %%lo(D_00551F00)(%1)" : : "r"(sub), "r"(sh) : "memory");
         {
             int c1;
             int c0;
@@ -332,11 +327,11 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
             sub->resourceIndex = idx;
             c2 = 1;
             sub->tasks.pc[0] = w;
-            st_i = opus_get_eff_status_index(c0, c1, c2);
+            i = opus_get_eff_status_index(c0, c1, c2);
         }
-        sub->effectIndex = st_i;
+        sub->effectIndex = i;
         base = (u8 *)owu_eff_status;
-        st = (OpEffectStatus *)(st_i * sizeof(*st));
+        st = (OpEffectStatus *)(i * sizeof(*st));
         st = (OpEffectStatus *)((u32)st + (u32)base);
         ff = 0xFF;
         b = st->targets[0];
@@ -379,11 +374,9 @@ u32 opu_et_unit(struct Oef2Hdr *effect, int table, int entry, int effectKey)
     sub->resourceIndex = idx;
     offsets = op_oef2_a_get(obj->resources[idx].effect, 1, table);
     sub->tasks.pc[0] = oef2ObjectAt(offsets, entry);
-    {
-        register int st_i __asm__("$5") = opus_get_eff_status_index(effectKey, idx, 1); /* DEBT(REG): keep the status index in a1 for the slot address calculation. */
-        sub->effectIndex = st_i;
-        st = &owu_eff_status[st_i];
-    }
+    i = opus_get_eff_status_index(effectKey, idx, 1);
+    sub->effectIndex = i;
+    st = &owu_eff_status[i];
     st->sub = sub;
     if ((effectKey & 0x70000000) != 0) {
         sub->flags.drawOffMask = 0x7F;
@@ -611,23 +604,16 @@ void op_et_monster_init(Chr *chr, int key)
 found:
             e = &owu_chr_status[i];
             Ch_EffectSetEffectLevel(e->chr, 1);
-            {
-                int d1, d2, d3;
-                int res = func_00297A10(e->effect);
-                /* DEBT(FAKE): occupy $v0..$a0 in local-alloc so res gets $a1 */
-                __asm__("" : "=r"(d1), "=r"(d2), "=r"(d3));
-                __asm__("" : : "r"(d1), "r"(d2), "r"(d3), "r"(d1), "r"(d2), "r"(d3));
-
-                switch (res) {
-                case 1:
-                    func_00120108(D_00574B10, e->key, chr, e->effect);
-                    break;
-                case 0:
-                    func_00120108(D_00574B90, e->key, chr);
-                    break;
-                case -1:
-                    break;
-                }
+            j = func_00297A10(e->effect);
+            switch (j) {
+            case 1:
+                func_00120108(D_00574B10, e->key, chr, e->effect);
+                break;
+            case 0:
+                func_00120108(D_00574B90, e->key, chr);
+                break;
+            case -1:
+                break;
             }
         }
     }
@@ -1111,7 +1097,7 @@ int func_002984F8(Chr *key) {
 int func_00298518(Chr *key, int off)
 {
     int i = opus_get_chr_status_index(key, 0, 0);
-    register OpCharacterStatus *e __asm__("$2"); /* DEBT(REG): form the character status address in v0. */
+    register u32 r2 __asm__("$2"); /* DEBT(REG): form the character status address and backup byte in v0. */
     int characterIndex;
     u8 *p;
     u8 old;
@@ -1119,25 +1105,23 @@ int func_00298518(Chr *key, int off)
     if (i < 0) {
         return 0;
     }
-    e = owu_chr_status;
-    i *= sizeof(*e);
-    e = (OpCharacterStatus *)(i + (int)e);
-    characterIndex = e->characterIndex;
+    r2 = (u32)owu_chr_status;
+    i *= sizeof(OpCharacterStatus);
+    r2 = i + r2;
+    characterIndex = ((OpCharacterStatus *)r2)->characterIndex;
     p = &owu_chr_drawoff[characterIndex];
     old = *p;
     if (off == 0) {
         register int clearIndex __asm__("$4") = characterIndex; /* DEBT(REG): keep a second character index in a0 for clearing the backup. */
         register u8 *back __asm__("$3") = owu_chr_drawoff_back; /* DEBT(REG): keep the backup table base in v1. */
         u8 *restore;
-        register u8 *clear __asm__("$4"); /* DEBT(REG): reuse a0 as the destination of the clear. */
-        register u8 bval __asm__("$2"); /* DEBT(REG): load the backup byte into v0 before restoring visibility. */
         __asm__ volatile("" : "+r"(clearIndex), "+r"(back)); /* DEBT(ORDER): keep the two character indices distinct until address calculation. */
         restore = (u8 *)(characterIndex + (int)back);
-        clear = (u8 *)(clearIndex + (int)back);
-        __asm__ volatile("" : "+r"(restore), "+r"(clear)); /* DEBT(ORDER): retain separate read and clear addresses for the backup byte. */
-        bval = *restore;
-        *clear = 0;
-        *p = bval | 0x80;
+        clearIndex += (int)back;
+        __asm__ volatile("" : "+r"(restore), "+r"(clearIndex)); /* DEBT(ORDER): retain separate read and clear addresses for the backup byte. */
+        r2 = *restore;
+        *(u8 *)clearIndex = 0;
+        *p = (u8)r2 | 0x80;
     } else {
         u8 *back = owu_chr_drawoff_back;
         u8 m = old & 0x7F;
@@ -2232,8 +2216,8 @@ int opus_end_all_sub(int a)
             u8 *p3 = *(u8 **)(o + 0x1C);
             u8 *p0 = *(u8 **)(o + 0x10);
             u8 *p1 = *(u8 **)(o + 0x14);
-            register u8 *p2 __asm__("$5") = *(u8 **)(o + 0x18);
             long c;
+            o = *(u8 **)(o + 0x18);
             do {
                 __asm__ volatile("sq       %2, 0(%3)\n"
                                  "sq       %2, 0(%4)\n"
@@ -2242,11 +2226,11 @@ int opus_end_all_sub(int a)
                                  "addi     %0, %0, 0x10\n"
                                  "addi     %1, %1, 0x10"
                                  : "+r"(p0), "+r"(p1)
-                                 : "r"(ones), "r"(p0), "r"(p1), "r"(p2), "r"(p3)
+                                 : "r"(ones), "r"(p0), "r"(p1), "r"(o), "r"(p3)
                                  : "memory");
                 __asm__ volatile("addi     %0, %0, 0x10\n"
                                  "addi     %1, %1, 0x10"
-                                 : "+r"(p2), "+r"(p3));
+                                 : "+r"(o), "+r"(p3));
                 i++;
                 c = i < n;
                 __asm__ volatile("nop\n"

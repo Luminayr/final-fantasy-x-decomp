@@ -111,6 +111,7 @@ void func_002B1F90(SgDBuff *base, int page)
     GsEnvPacket *dst;
 
     u64 mask;
+    register u64 s2 __asm__("$8"); /* DEBT(REG): Keep ZBUF in t0 across the frame store and mask operation. */
 
     func_00293E70();
     mask = 0xFFFFFFFFULL;
@@ -119,8 +120,8 @@ void func_002B1F90(SgDBuff *base, int page)
     dst->gif.ul64[1] = 0x00000EEEEEEEEEEEULL;
     dst->frame.ad.data = src->ad.frame.data;
     dst->frame.ad.reg = 0x4C;
+    s2 = src->ad.zbuf.data;
     {
-        register u64 s2 __asm__("$8") = src->ad.zbuf.data; /* DEBT(REG): Keep ZBUF in t0 across the frame store and mask operation. */
         register u64 a __asm__("$2") = s2 & mask; /* DEBT(REG): Hold the write-enabled ZBUF value in v0 for the global store. */
         register u64 o __asm__("$3") = s2 | (1ULL << 32); /* DEBT(REG): Build the Z write mask in v1 before storing the first packet. */
         D_006F2F58 = a;
@@ -133,11 +134,9 @@ void func_002B1F90(SgDBuff *base, int page)
     dst->gif.ul64[1] = 0x00000EEEEEEEEEEEULL;
     dst->frame.ad.data = src->ad.frame.data;
     dst->frame.ad.reg = 0x4C;
-    {
-        register u64 s2 __asm__("$8") = src->ad.zbuf.data; /* DEBT(REG): Keep ZBUF in t0 across the frame store and mask operation. */
-        mask &= s2;
-        dst->zbuf.ad.data = mask;
-    }
+    s2 = src->ad.zbuf.data;
+    mask &= s2;
+    dst->zbuf.ad.data = mask;
     initGsEnvRegisters(dst, src);
 
     func_002B2970();
@@ -207,6 +206,7 @@ void func_002B22F8(s32 x0, s32 n)
     u16 x;
     u8 *buf;
     register u32 *p __asm__("$6");
+    register u32 k0 __asm__("$4");
     u8 *tex;
     register u8 *qb __asm__("$20"); /* DEBT(REG) */
     u8 *c;
@@ -221,7 +221,6 @@ void func_002B22F8(s32 x0, s32 n)
     {
         /* DEBT(REG)/DEBT(ORDER): the two constants are built interleaved in $3/$4 */
         u32 k1;
-        register u32 k0 __asm__("$4");
         k1 = 0x80000000;
         k0 = 0x30000000;
         k1 |= 0x800;
@@ -256,10 +255,9 @@ void func_002B22F8(s32 x0, s32 n)
         q = qb;
         for (j = 7; j >= 0; j--) {
             /* DEBT(REG): the tag words are rebuilt in $4 on every iteration (not hoisted) */
-            register u32 k __asm__("$4");
             __asm__ volatile("sq $0, 0(%0)" : : "r"(q) : "memory");
-            k = 0x10000004;
-            *(u32 *)q = k;
+            k0 = 0x10000004;
+            *(u32 *)q = k0;
             __asm__ volatile(""); /* DEBT(ORDER) */
             *(u_long128 *)(q + 0x20) = *(u_long128 *)(buf + 0x10);
             *(u64 *)(q + 0x10) = tag;
@@ -270,9 +268,9 @@ void func_002B22F8(s32 x0, s32 n)
             __asm__ volatile(""); /* DEBT(ORDER) */
             *(u_long128 *)(q + 0x40) = *(u_long128 *)(buf + 0x50);
             __asm__ volatile("sq $0, 0x50(%0)" : : "r"(q) : "memory");
-            k = 0x30000040;
-            __asm__ volatile("" : "+r"(k));
-            *(u32 *)(q + 0x50) = k;
+            k0 = 0x30000040;
+            __asm__ volatile("" : "+r"(k0));
+            *(u32 *)(q + 0x50) = k0;
             *(u32 *)(q + 0x54) = (u32)tex;
             __asm__ volatile(""); /* DEBT(ORDER) */
             x += 4;
@@ -282,21 +280,19 @@ void func_002B22F8(s32 x0, s32 n)
         {
             /* DEBT(REG)/DEBT(ORDER): DMA channel kick of the original asm block: registers and order pinned,
              * including its unused `li $3, 4` */
-            register u32 k __asm__("$4");
             u32 addr;
             volatile u32 *d;
-            register u32 four __asm__("$3");
             u32 chcr;
-            k = 0x70000000;
-            *(u32 *)q = k;
+            k0 = 0x70000000;
+            *(u32 *)q = k0;
             __asm__ volatile("");
             addr = 0x80000100;
             addr = (u32)buf + addr;
             __asm__ volatile("" : "+r"(addr));
             d = (volatile u32 *)0x10008000;
             __asm__ volatile("" : "+r"(d));
-            four = 4;
-            __asm__ volatile("" : "+r"(four));
+            j = 4;
+            __asm__ volatile("" : "+r"(j));
             chcr = 0x105;
             __asm__ volatile("" : "+r"(chcr));
             d[0x2020 / 4] = 0;
@@ -417,7 +413,6 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
             u32 k;
             register u32 addr __asm__("$5");
             volatile u32 *d;
-            register u32 four __asm__("$3");
             u32 chcr;
             k = 0x70000000;
             *(u32 *)q = k;
@@ -428,8 +423,8 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
             __asm__ volatile("" : "+r"(addr));
             d = (volatile u32 *)0x10008000;
             __asm__ volatile("" : "+r"(d));
-            four = 4;
-            __asm__ volatile("" : "+r"(four));
+            j = 4;
+            __asm__ volatile("" : "+r"(j));
             chcr = 0x105;
             __asm__ volatile("" : "+r"(chcr));
             d[0x2020 / 4] = 0;
@@ -553,10 +548,9 @@ void func_002B2970(void)
     OpChain10 *bucket;
     s32 remaining;
     u_long128 val;
-    register u_long128 *p1 __asm__("$3"); /* DEBT(REG): address the first end tag through v1. */
+    register u_long128 *p1 __asm__("$3"); /* DEBT(REG): address the first and last end tags through v1. */
     u_long128 end;
     u_long128 *p2;
-    register u_long128 *p3 __asm__("$3"); /* DEBT(REG): reuse v1 for the last end tag. */
 
     bucket = D_006F3960;
     val = 0x20000000;
@@ -577,8 +571,8 @@ void func_002B2970(void)
     p2 = &D_00703C50;
     *p2 = end;
     __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): finish this end tag before loading the next address. */
-    p3 = &D_00703D10;
-    *p3 = end;
+    p1 = &D_00703D10;
+    *p1 = end;
 }
 
 void func_002B29D8(void) {

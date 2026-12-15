@@ -719,22 +719,10 @@ int func_00167488(void)
     s32 stride = 24;
 
     func_002F0008(path, D_0056BD70, func_001672C0(), D_0030DE68);
-    {
-        n = D_0030DE54;
-        for (i = 0; i < n; i++) {
-            if (hdd_rmode_get(i) != 0) {
-                register int k24 __asm__("$5") = stride;
-                int prod;
-                u8 *base;
-                s64 sum;
-                prod = i * k24;
-                base = (u8 *)D_00597490;
-                __asm__("" : "+r"(base) : "r"(prod));
-                sum = D_00597978;
-                base = (u8 *)((u32)base + (u32)prod);
-                sum += ((Rec597490 *)base)->q08;
-                D_00597978 = sum;
-            }
+    n = D_0030DE54;
+    for (i = 0; i < n; i++) {
+        if (hdd_rmode_get(i) != 0) {
+            D_00597978 += D_00597490[i].q08;
         }
     }
     if (0) {
@@ -825,9 +813,8 @@ int func_00167488(void)
             *(volatile s32 *)&D_005979DC = lba32;
             *(s32 *)&D_005979E0 = 0x100000;
             {
-                register s32 d3 __asm__("$3");
                 register s32 one __asm__("$3");
-                __asm__("" : "=r"(d3) : "m"(*(volatile s32 *)&D_005979E0));
+                __asm__("" : "=r"(one) : "m"(*(volatile s32 *)&D_005979E0));
                 one = 1;
                 D_005979D8 = one;
             }

@@ -515,6 +515,7 @@ void func_001B98A8(BtlChr *p) {
 
 void MsSetRamChr(int unused, int id)
 {
+    register int r_6_1 __asm__("$6");
     BtlChr *c = MsGetChr(id);
     BattleChrParams *params = &c->params;
 
@@ -613,19 +614,17 @@ void MsSetRamChr(int unused, int id)
                 mname = lang->text + loff;
             }
             {
-                register int j __asm__("$6"); /* DEBT(REG): copy the monster name using a2 as the byte index. */
-                for (j = 0; j < 0x28; j++) {
-                    params->name[j] = mname[j];
+                for (r_6_1 = 0; r_6_1 < 0x28; r_6_1++) {
+                    params->name[r_6_1] = mname[r_6_1];
                 }
             }
             {
                 register u8 *p52_base __asm__("$7") = params->equipmentIds; /* DEBT(REG): hold the first equipment slot in a3 for the reverse fill. */
                 u8 *p52;
                 u8 ff;
-                register int k __asm__("$6"); /* DEBT(REG): count down in a2 while clearing equipment IDs. */
                 p52 = p52_base + 1;
                 ff = 0xFF;
-                for (k = 1; k >= 0; k--) {
+                for (r_6_1 = 1; r_6_1 >= 0; r_6_1--) {
                     *p52-- = ff;
                 }
             }

@@ -630,6 +630,8 @@ unsigned long _libgraph_func_002F8720(unsigned long mask) __asm__("func_002F8720
 
 int func_002DADD0(GsStoreImage *sp, void *destination)
 {
+    register s32 r2_3_1 __asm__("$3");
+    int r_2_1;
     u_long128 *dstaddr = destination;
     union {
         u_long128 q;
@@ -660,13 +662,11 @@ int func_002DADD0(GsStoreImage *sp, void *destination)
             pad_qwc = 0;
         } else {
             int hv = h + 3;
-            register int m __asm__("$3");
-            register int q __asm__("$2");
             h_aligned = hv & 0x1FFC;
-            m = w * h_aligned;
-            __asm__("" : "+r"(m));
-            q = m >> 2;
-            pad_qwc = q - dma_qwc - rem_qwc - 1;
+            r2_3_1 = w * h_aligned;
+            __asm__("" : "+r"(r2_3_1));
+            r_2_1 = r2_3_1 >> 2;
+            pad_qwc = r_2_1 - dma_qwc - rem_qwc - 1;
         }
         break;
     case 0x01:
@@ -680,14 +680,12 @@ int func_002DADD0(GsStoreImage *sp, void *destination)
             pad_qwc = 0;
         } else {
             int m;
-            register int p3 __asm__("$2");
-            register int t __asm__("$3");
             h_aligned = (h + 15) & 0x1FF0;
             m = w * h_aligned;
             __asm__("" : "+r"(m));
-            p3 = (m * 3) >> 4;
-            t = p3 - dma_qwc;
-            pad_qwc = t - rem_qwc - 1;
+            r_2_1 = (m * 3) >> 4;
+            r2_3_1 = r_2_1 - dma_qwc;
+            pad_qwc = r2_3_1 - rem_qwc - 1;
         }
         break;
     case 0x02:
@@ -703,13 +701,11 @@ int func_002DADD0(GsStoreImage *sp, void *destination)
             pad_qwc = 0;
         } else {
             int hv = h + 7;
-            register int m __asm__("$3");
-            register int q __asm__("$2");
             h_aligned = hv & 0xFFFFFFF8UL;
-            m = w * h_aligned;
-            __asm__("" : "+r"(m));
-            q = m >> 3;
-            pad_qwc = q - dma_qwc - rem_qwc - 1;
+            r2_3_1 = w * h_aligned;
+            __asm__("" : "+r"(r2_3_1));
+            r_2_1 = r2_3_1 >> 3;
+            pad_qwc = r_2_1 - dma_qwc - rem_qwc - 1;
         }
         break;
     case 0x13:
@@ -723,13 +719,11 @@ int func_002DADD0(GsStoreImage *sp, void *destination)
             pad_qwc = 0;
         } else {
             int hv = h + 7;
-            register int m __asm__("$3");
-            register int q __asm__("$2");
             h_aligned = hv & 0xFFFFFFF8UL;
-            m = w * h_aligned;
-            __asm__("" : "+r"(m));
-            q = m >> 4;
-            pad_qwc = q - dma_qwc - rem_qwc - 1;
+            r2_3_1 = w * h_aligned;
+            __asm__("" : "+r"(r2_3_1));
+            r_2_1 = r2_3_1 >> 4;
+            pad_qwc = r_2_1 - dma_qwc - rem_qwc - 1;
         }
         break;
     case 0x14:
@@ -746,13 +740,11 @@ int func_002DADD0(GsStoreImage *sp, void *destination)
                 pad_qwc = 0;
             } else {
                 int hv = h + 7;
-                register int m __asm__("$3");
-                register int q __asm__("$2");
                 h_aligned = hv & 0xFFFFFFF8UL;
-                m = w * h_aligned;
-                __asm__("" : "+r"(m) : "r"(rem_qwc));
-                q = m >> 5;
-                pad_qwc = q - dma_qwc - rem_qwc - 1;
+                r2_3_1 = w * h_aligned;
+                __asm__("" : "+r"(r2_3_1) : "r"(rem_qwc));
+                r_2_1 = r2_3_1 >> 5;
+                pad_qwc = r_2_1 - dma_qwc - rem_qwc - 1;
             }
         }
         break;

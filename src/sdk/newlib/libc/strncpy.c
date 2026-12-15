@@ -6,6 +6,7 @@
 
 char *func_002F0C10(char *dst, const char *source, unsigned rawCount)
 {
+    unsigned shortCopy;
     register unsigned count __asm__("$6") = rawCount; /* DEBT(REG): count in $6 holds the number of bytes still available to the bounded copy. */
     register u_long128 payload __asm__("$3"); /* DEBT(REG): payload in $3 holds the 16-byte load whose low doubleword feeds the eight-byte copy loop. */
     unsigned before;
@@ -30,24 +31,23 @@ char *func_002F0C10(char *dst, const char *source, unsigned rawCount)
             if (!offset16) {
                 unsigned long bytePattern;
                 register u_long128 quadOnes __asm__("$9"), quadSigns __asm__("$10"); /* DEBT(REG): quadOnes in $9 holds the 16 one-byte lanes subtracted by psubb in the terminator test and quadSigns in $10 holds the 16 sign bits selecting zero-byte candidates after psubb. */
-                register u_long128 block __asm__("$3"); /* DEBT(REG): block in $3 holds the current 16-byte input to the packed-byte test. */
                 u_long128 mask;
                 register unsigned long upper __asm__("$3"); /* DEBT(REG): upper in $3 holds the upper doubleword folded into the scalar mask. */
                 unsigned long lower;
 
                 {
-                    register unsigned shortCopy __asm__("$2") = count < width; /* DEBT(REG): shortCopy in $2 holds the count check that selects scalar handling when a full block would overrun the bound. */
+                    shortCopy = count < width; /* DEBT(REG): shortCopy in $2 holds the count check that selects scalar handling when a full payload would overrun the bound. */
                     if (shortCopy)
                         goto bytes;
                 }
                 bytePattern = 0x0101010101010101UL;
-                block = *(const u_long128 *)source;
+                payload = *(const u_long128 *)source;
                 __asm__ volatile("pcpyld %0, %1, %2" : "=r"(quadOnes) : "r"(bytePattern), "r"(bytePattern));
-                __asm__ volatile("pnor %0, $0, %1" : "=r"(block) : "r"(block));
+                __asm__ volatile("pnor %0, $0, %1" : "=r"(payload) : "r"(payload));
                 bytePattern = 0x8080808080808080UL;
-                __asm__ volatile("psubb %0, %1, %2" : "=r"(mask) : "r"(block), "r"(quadOnes));
+                __asm__ volatile("psubb %0, %1, %2" : "=r"(mask) : "r"(payload), "r"(quadOnes));
                 __asm__ volatile("pcpyld %0, %1, %2" : "=r"(quadSigns) : "r"(bytePattern), "r"(bytePattern));
-                __asm__ volatile("pand %0, %1, %2" : "=r"(mask) : "r"(mask), "r"(block));
+                __asm__ volatile("pand %0, %1, %2" : "=r"(mask) : "r"(mask), "r"(payload));
                 __asm__ volatile("pand %0, %1, %2" : "=r"(mask) : "r"(mask), "r"(quadSigns));
                 __asm__ volatile("pcpyud %0, %1, %2" : "=r"(upper) : "r"(mask), "r"(dst));
                 __asm__("" : "=r"(lower) : "0"(mask)); /* DEBT(FAKE): Expose lower from mask without emitting a move. */
@@ -55,12 +55,12 @@ char *func_002F0C10(char *dst, const char *source, unsigned rawCount)
                 if (!(lower | upper)) {
                     u_long128 next;
                     u_long128 inverse;
-                    block = *(const u_long128 *)source;
+                    payload = *(const u_long128 *)source;
                     count -= 16;
                     source += 16;
                     {
                         unsigned short16 = count < 16;
-                        *(u_long128 *)out = block;
+                        *(u_long128 *)out = payload;
                         out += 16;
                         if (!short16) {
                             next = *(const u_long128 *)source;
@@ -86,7 +86,7 @@ char *func_002F0C10(char *dst, const char *source, unsigned rawCount)
                 }
             } else {
                 {
-                    register unsigned shortCopy __asm__("$2") = count < width; /* DEBT(REG): shortCopy in $2 holds the count check that selects scalar handling when a full block would overrun the bound. */
+                    shortCopy = count < width; /* DEBT(REG): shortCopy in $2 holds the count check that selects scalar handling when a full block would overrun the bound. */
                     if (shortCopy)
                         goto bytes;
                 }

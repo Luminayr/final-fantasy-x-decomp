@@ -1055,6 +1055,11 @@ typedef union {
 
 void func_0016AC00(void)
 {
+    register u32 tag __asm__("$4");
+    register u32 etag __asm__("$6");
+    register u32 qwc __asm__("$3");
+    register u32 htag __asm__("$2");
+    register u32 d __asm__("$2");
     int flag;
     int mw, mh;
     s32 w, h;
@@ -1181,11 +1186,6 @@ void func_0016AC00(void)
                         end = func_001F4350(pkt + 0x10, 7, (u8 *)D_0030E0B8, x, y, 0, 0x80, 0x80, 0x80, 0x80);
                         {
                             u_long128 z1 = 0;
-                            register u32 d __asm__("$2");
-                            register u32 qwc __asm__("$3");
-                            register u32 etag __asm__("$6");
-                            register u32 htag __asm__("$2");
-                            register u32 tag __asm__("$4");
                             register u_long128 z2 __asm__("$2");
                             __asm__("" : "+r"(end));
                             __asm__("" : "+r"(z1));
@@ -1248,11 +1248,6 @@ void func_0016AC00(void)
                     send_dma_tag:
                         {
                             u_long128 z1 = 0;
-                            register u32 d __asm__("$2");
-                            register u32 qwc __asm__("$3");
-                            register u32 etag __asm__("$6");
-                            register u32 htag __asm__("$2");
-                            register u32 tag __asm__("$4");
                             u_long128 z2;
                             __asm__("" : "+r"(end), "+r"(etag) : "r"(d));
                             ((ToDmaQword *)end)->q = z1;

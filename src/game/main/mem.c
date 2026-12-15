@@ -381,6 +381,8 @@ void func_0011C348(int a)
 
 void *Sg_MemGet(s32 from_tail, s32 heap_id, s32 kind, s32 size, void *name)
 {
+    register u32 align __asm__("$4");
+    s32 r_3_1;
     R0Heap *h;
     MemBlk *blk;
     MemBlk *new_blk;
@@ -409,8 +411,8 @@ retry:
             }
             {
                 register s32 diff __asm__("$2") = (u8 *)blk->end - (u8 *)blk; /* DEBT(REG): Compute the block span in v0 before subtracting the header. */
-                register s32 free_sz __asm__("$3") = diff - 0x10; /* DEBT(REG): Compare available payload bytes in v1. */
-                rem = free_sz - aligned_sz;
+                r_3_1 = diff - 0x10; /* DEBT(REG): Compare available payload bytes in v1. */
+                rem = r_3_1 - aligned_sz;
             }
             if (rem == min_rem) {
                 goto alloc_found;
@@ -445,7 +447,7 @@ retry:
             }
             end = blk->end;
             {
-                register u32 align __asm__("$4") = D_005808C0; /* DEBT(REG): Keep the requested alignment in a0 during the split. */
+                align = D_005808C0; /* DEBT(REG): Keep the requested alignment in a0 during the split. */
                 pad = 0;
                 free_sz = (u8 *)end - (u8 *)blk - 0x10;
                 if (align != 0) {
@@ -530,11 +532,11 @@ alloc_found:
     {
         u32 hid = heap_id & 3;
         register s32 f __asm__("$5") = (s32)((R0Blk *)blk)->flags; /* DEBT(REG): Build allocation flags in a1 while preparing the PC. */
-        register s32 km __asm__("$3") = -16; /* DEBT(REG): Clear the kind bits with the mask in v1. */
         u32 pc;
         u32 k;
         u32 v1;
-        f &= km;
+        r_3_1 = -16; /* DEBT(REG): Clear the kind bits with the mask in v1. */
+        f &= r_3_1;
         pc = D_00580910;
         __asm__ volatile("" : "+r"(pc)); /* DEBT(ORDER): Load the saved PC before inserting the allocation kind. */
         k = kind & 0xF;
@@ -547,16 +549,15 @@ alloc_found:
         }
         {
             register u32 hs __asm__("$6"); /* DEBT(REG): Shift the heap ID into a2 before combining flags. */
-            register u32 cmask __asm__("$4"); /* DEBT(REG): Build the checksum mask in a0 alongside the heap ID. */
             v1 &= 0xE7FFFFFFU;
             hs = hid << 27;
-            cmask = 0xFBFF0000U;
-            __asm__ volatile("" : "+r"(cmask)); /* DEBT(ORDER): Load the upper checksum mask before inserting the heap ID. */
+            align = 0xFBFF0000U;
+            __asm__ volatile("" : "+r"(align)); /* DEBT(ORDER): Load the upper checksum mask before inserting the heap ID. */
             v1 |= hs;
-            cmask |= 0xFFFFU;
+            align |= 0xFFFFU;
             D_005808C0 = 0;
             __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Clear the alignment request before committing flags. */
-            v1 &= cmask;
+            v1 &= align;
             ((R0Blk *)blk)->flags = v1;
         }
     }
@@ -816,6 +817,7 @@ void Sg_MemSetMoveHeapStartAddr(void *p)
 /* Move into an earlier free block or grow into the preceding free space. */
 s32 func_0011CDE8(void **ptr, s32 *moved_bytes)
 {
+    R0Blk *ne;
     void *orig = *ptr;
     R0Blk *cur = D_00580918;
     R0Blk *blk;
@@ -847,7 +849,7 @@ s32 func_0011CDE8(void **ptr, s32 *moved_bytes)
                 func_0011C838(blk);
                 cur->next = prev_blk;
                 {
-                    register R0Blk *ne __asm__("$3") = (R0Blk *)((u8 *)cur + (data_sz + 0x10)); /* DEBT(REG): Keep the split boundary in v1 across the link update. */
+                    ne = (R0Blk *)((u8 *)cur + (data_sz + 0x10)); /* DEBT(REG): Keep the split boundary in v1 across the link update. */
                     new_end = ne;
                 }
                 cur->end = new_end;
@@ -871,11 +873,11 @@ s32 func_0011CDE8(void **ptr, s32 *moved_bytes)
     prev_blk = cur->next;
     func_002EEFCC(cur, blk, blk_sz);
     {
-        register R0Blk *new_end __asm__("$3") = (R0Blk *)((u8 *)cur + blk_sz); /* DEBT(REG): Compute the new end in v1 before updating the merged block. */
+        ne = (R0Blk *)((u8 *)cur + blk_sz); /* DEBT(REG): Compute the new end in v1 before updating the merged block. */
         *ptr = cur + 1;
         cur->next = prev_blk;
-        cur->end = new_end;
-        func_0011C950(0, new_end, cur, end_blk);
+        cur->end = ne;
+        func_0011C950(0, ne, cur, end_blk);
     }
     ret = (u8 *)*ptr - (u8 *)orig;
     if (moved_bytes != 0) {

@@ -705,6 +705,7 @@ u8 *MsGetSaveOutParty(int *n);
 
 void MsSetSavePlyJoin(int id, int join)
 {
+    int c;
     int i;
     u8 *p;
 
@@ -718,7 +719,7 @@ void MsSetSavePlyJoin(int id, int join)
             p = MsGetSaveInParty(0);
             not_in = 1;
             {
-                register int c __asm__("$3") = p[0];
+                c = p[0];
                 i = 0;
                 goto chk_in;
                 do {
@@ -735,8 +736,8 @@ not_found:;
                 int cnt;
                 p = MsGetSaveOutParty(&cnt);
                 for (i = 0; i < cnt; i++) {
-                    register int v __asm__("$3") = p[i];
-                    if (v == 0xFF) {
+                    c = p[i];
+                    if (c == 0xFF) {
                         p[i] = id;
                         break;
                     }
@@ -749,8 +750,8 @@ not_found:;
             p = MsGetSaveInParty(0);
             for (i = 0; i < 0x14; i++) {
                 u8 *q = &p[i];
-                register int v __asm__("$3") = *q;
-                if (v == id) {
+                c = *q;
+                if (c == id) {
                     *q = 0xFF;
                     break;
                 }

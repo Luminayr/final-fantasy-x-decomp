@@ -658,6 +658,7 @@ typedef union RcefVector {
 
 void rcefObjCalcLocalMatrix(RcefObj *o)
 {
+    float *rot_acc;
     float m0[4][4];
     float rot[4];
     union { float v[4][4]; Vec4 rows[4]; } basis;
@@ -694,7 +695,7 @@ void rcefObjCalcLocalMatrix(RcefObj *o)
 
     {
         float *rot_vel = o->rot_vel;
-        register float *rot_acc __asm__("$3") = o->rot_acc; /* DEBT(REG): preserve the VU load base across vector updates. */
+        rot_acc = o->rot_acc; /* DEBT(REG): preserve the VU load base across vector updates. */
         __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                          "lqc2     $vf30, 0(%1)\n"
                          "vadd.xyz $vf31, $vf31, $vf30\n"
@@ -731,13 +732,13 @@ void rcefObjCalcLocalMatrix(RcefObj *o)
     }
     {
         float *rgba_vel = o->rgba_vel;
-        register float *rgba_acc __asm__("$3") = o->rgba_acc; /* DEBT(REG): preserve the VU load base across vector updates. */
+        rot_acc = o->rgba_acc; /* DEBT(REG): preserve the VU load base across vector updates. */
         __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                          "lqc2     $vf30, 0(%1)\n"
                          "vadd.xyzw $vf31, $vf31, $vf30\n"
                          "sqc2     $vf31, 0(%0)"
                          :
-                         : "r"(rgba_vel), "r"(rgba_acc)
+                         : "r"(rgba_vel), "r"(rot_acc)
                          : "memory");
         __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                          "lqc2     $vf30, 0(%1)\n"

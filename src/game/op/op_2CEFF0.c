@@ -205,13 +205,11 @@ void func_002CF388(u8 *addr, int n_, int tbp_, int flag)
                     __asm__ volatile("sq $0, 0(%0)" : : "r"(p) : "memory");
                     k = 0x10000003;
                     p->count.tag = k;
-                    ORD(p);
                     q = buf[1].ul128;
                     p->gif.tag = c_tag;
                     p->buffer.quad = q;
                     p->gif.registers = c_e;
                     p->buffer.bitblt.destination = tbp;
-                    ORD(p);
                     q = buf[5].ul128;
                     p->image.ul128 = q;
                     __asm__ volatile("sq $0, 0x40(%0)" : : "r"(p) : "memory");
@@ -471,36 +469,30 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
     y = env->xyoffset.words[1];
     r = func_002CF8F8(*(u64 *)tex, a5, a6);
     {
-        /* DEBT(REG)/DEBT(ORDER): the GS register values are formed in fixed registers before the first store */
         register u64 r20 __asm__("$5") = (u64)(v / 32) | ((u64)(w / 64) << 16);
         u64 r30 = ((u64)(w - 1) << 16) | ((u64)(h - 1) << 48);
         u64 k10;
-        /* DEBT(REG): Keep k18 in $6 until the corresponding GS packet store. */
         register u64 k18 __asm__("$6");
         u64 k28;
         u64 k38;
-        /* DEBT(REG): Keep k48 in $9 until the corresponding GS packet store. */
-        register u64 k48 __asm__("$9");
-        /* DEBT(REG): Keep k50 in $10 until the corresponding GS packet store. */
-        register u64 k50 __asm__("$10");
-        /* DEBT(REG): Keep k58 in $11 until the corresponding GS packet store. */
-        register u64 k58 __asm__("$11");
-        /* DEBT(REG): Keep k68 in $12 until the corresponding GS packet store. */
-        register u64 k68 __asm__("$12");
-        /* DEBT(REG): Keep k78 in $13 until the corresponding GS packet store. */
-        register u64 k78 __asm__("$13");
+        u64 k48;
+        u64 k50;
+        u64 k58;
+        u64 k68;
+        u64 k78;
         u64 k88;
         /* DEBT(ORDER): the extra reference to tex keeps it in $s7 (x and y stay in caller-saved $t6/$t7) */
         __asm__ volatile("" : : "r"(r20), "r"(r30), "r"(tex));
-        k10 = 0xC02B400000000001; OPQ(k10);
-        k18 = 0x42412EEEEEEE; OPQ(k18);
-        k28 = 0x4C; OPQ(k28);
-        k38 = 0x40; OPQ(k38);
-        k48 = 0x47; OPQ(k48);
-        k50 = 1; OPQ(k50);
-        k58 = 0x14; OPQ(k58);
-        k68 = 8; OPQ(k68);
-        k78 = 0x42; OPQ(k78);
+        k10 = 0xC02B400000000001;
+        k18 = 0x42412EEEEEEE;
+        k28 = 0x4C;
+        k38 = 0x40;
+        k48 = 0x47;
+        k50 = 1;
+        k58 = 0x14;
+        k68 = 8;
+        k78 = 0x42;
+        __asm__ volatile("" : : "r"(k10), "r"(k18), "r"(k28), "r"(k38), "r"(k48), "r"(k50), "r"(k58), "r"(k68), "r"(k78));
         *(u64 *)(pkt + 0x10) = k10;
         *(u64 *)(pkt + 0x18) = k18;
         __asm__ volatile("por %0, $0, %1" : "=r"(q) : "r"(r));
@@ -520,9 +512,7 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
         pkt[0x74] = s1_;
         __asm__ volatile("sq $4, 0x90(%0)" : : "r"(pkt) : "memory");
         {
-            /* DEBT(REG): Keep TEX0 in v0 for the packet store. */
-            register u64 tex0 __asm__("$2");
-            tex0 = *(u64 *)tex; OPQ(tex0);
+            register u64 tex0 __asm__("$2") = *(u64 *)tex;
             *(u64 *)(pkt + 0x88) = k88;
             *(u64 *)(pkt + 0x80) = tex0;
         }
@@ -532,7 +522,7 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
         u_long128 cc;
         /* DEBT(REG): Expand the color in v0 before packing it. */
         register int ci __asm__("$2");
-        ci = col; OPQ(ci);
+        ci = col;
         __asm__ volatile("pextlb   %0, $0, %1\n"
                          "pextlh   %0, $0, %0"
                          : "=r"(cc)
@@ -564,7 +554,6 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
         y += bh;
     }
     {
-        /* DEBT(REG)/DEBT(ORDER): the tail of the packet and the argument set-up of the call, in original order */
         u64 ke0;
         u64 ke8;
         /* DEBT(REG): Keep the packet quadword in v0 while preparing the call. */
@@ -575,18 +564,17 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
         register int a2 __asm__("$6");
         int a3;
         ke0 = 0x4000000000008001; OPQ(ke0);
-        ke8 = 0xEEEE; OPQ(ke8);
-        c = env->scissor.quad; OPQ(c);
+        ke8 = 0xEEEE;
+        c = env->scissor.quad;
         a0 = pkt; OPQ(a0);
-        a2 = prio; OPQ(a2);
+        a2 = prio;
         a1 = 0x13; OPQ(a1);
         *(u_long128 *)(pkt + 0x100) = c;
         a3 = 0; OPQ(a3);
         *(int *)(pkt + 0xD0) = x;
-        c = env->test.quad; OPQ(c);
+        c = env->test.quad;
         *(int *)(pkt + 0xD4) = y;
         *(u_long128 *)(pkt + 0x110) = c;
-        /* DEBT(ORDER): Write TEST before the mask at offset 0xD8. */
         __asm__ volatile("");
         *(u64 *)(pkt + 0xD8) = km;
         c = env->tex1.quad; OPQ(c);
@@ -601,10 +589,8 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
 
 void func_002B2B30(void *pkt, int a1, int a2, int a3);
 
-void *func_002CFC70(u8 *arg0, int a1, OpTim2 *tim2, s16 tbp, s16 cbp)
+void *func_002CFC70(u8 *pkt, int a1, OpTim2 *tim2, s16 tbp, s16 cbp)
 {
-    /* DEBT(REG): Preserve the packet pointer in s5 across calls. */
-    register u8 *pkt __asm__("$21") = arg0;
     OpTim2Pic *pic = &tim2->pic;
     u8 *cur = pkt;
     u8 *data;

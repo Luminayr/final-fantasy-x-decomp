@@ -537,10 +537,9 @@ u32 yiPacketConvToOMD(u8 *arg0, YiOmdHdr *dst, u32 idx)
             register u32 c1024 __asm__("$5") = 0x400;
             ep += c68;
             dst->w00 = c1024;
-            __asm__("" : "+r"(dst), "+r"(vout) : "m"(dst->w00));
             p = (u8 *)dst + 0x20;
             vbuf = vout;
-            __asm__("" : "+r"(c32) : "r"(p), "g"(vbuf));
+            __asm__ volatile("" : "+r"(dst), "+r"(vout), "+r"(c32) : "m"(dst->w00), "r"(p), "g"(vbuf));
             dst->w04 = c32;
             __asm__("" : "+r"(ep), "+r"(dst) : "m"(dst->w04), "r"(node));
             node = ((YiConvOff *)ep)->head;

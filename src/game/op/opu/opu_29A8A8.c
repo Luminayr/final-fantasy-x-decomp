@@ -1081,6 +1081,9 @@ Chr *opd_target_handle_by_index();
 
 u16 *opu_en_lock(ScriptThread *th, u16 *pc)
 {
+    register int off __asm__("$4");
+    register OpCharacterStatus *re __asm__("$2");
+    register u8 v __asm__("$5");
     ScriptSub *sub = th->sub;
     OpEffectStatus *e = &owu_eff_status[sub->effectIndex];
     Chr *w;
@@ -1088,7 +1091,7 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
 
     switch (((s16)th->flags & 0xF000) >> 12) {
     case 0: {
-        register u8 v __asm__("$5") = e->targets[0]; /* DEBT(REG): pass the resolved character byte through a1. */
+        v = e->targets[0]; /* DEBT(REG): pass the resolved character byte through a1. */
         if (v == 0xFF) {
             v = e->sources[0];
         }
@@ -1098,7 +1101,7 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
     }
     case 1:
         if (th->inBattle != 0) {
-            register u8 v __asm__("$5") = (u8)pc[1]; /* DEBT(REG): keep the immediate character index in a1. */
+            v = (u8)pc[1]; /* DEBT(REG): keep the immediate character index in a1. */
             sub->characterId = v;
         } else {
             func_00120108(D_005753E0);
@@ -1110,7 +1113,7 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
             u8 cid = (u8)pc[1];
             if (owu_chr_hd[cid] == 0) {
                 int i = opus_get_chr_status_index(opd_target_handle_by_index(0), 0, 0);
-                register u8 v __asm__("$5") = owu_chr_status[i].characterIndex; /* DEBT(REG): keep the fallback character index in a1. */
+                v = owu_chr_status[i].characterIndex; /* DEBT(REG): keep the fallback character index in a1. */
                 sub->characterId = v;
             } else {
                 sub->characterId = cid;
@@ -1130,8 +1133,8 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
         id = pc[1];
         idx = opus_get_chr_status_index_by_chrno(id);
         if (idx >= 0) {
-            register int off __asm__("$4") = idx * sizeof(OpCharacterStatus); /* DEBT(REG): form the character-number lookup offset in a0. */
-            register OpCharacterStatus *re __asm__("$2") = (OpCharacterStatus *)((u8 *)owu_chr_status + off); /* DEBT(REG): use v0 for the status entry before reading the character index. */
+            off = idx * sizeof(OpCharacterStatus); /* DEBT(REG): form the character-number lookup offset in a0. */
+            re = (OpCharacterStatus *)((u8 *)owu_chr_status + off); /* DEBT(REG): use v0 for the status entry before reading the character index. */
             __asm__("" : "+r"(re)); /* DEBT(ORDER): finish the character-number lookup before loading the index. */
             sub->characterId = re->characterIndex;
         } else {
@@ -1162,8 +1165,8 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
         } else {
             int idx = opus_get_chr_status_index(w, 0, 0);
             if (idx >= 0) {
-                register int off __asm__("$4") = idx * sizeof(OpCharacterStatus); /* DEBT(REG): form the handle lookup offset in a0. */
-                register OpCharacterStatus *re __asm__("$2") = (OpCharacterStatus *)((u8 *)owu_chr_status + off); /* DEBT(REG): use v0 for the resolved handle entry. */
+                off = idx * sizeof(OpCharacterStatus); /* DEBT(REG): form the handle lookup offset in a0. */
+                re = (OpCharacterStatus *)((u8 *)owu_chr_status + off); /* DEBT(REG): use v0 for the resolved handle entry. */
                 __asm__("" : "+r"(re)); /* DEBT(ORDER): finish the handle lookup before loading the index. */
                 sub->characterId = re->characterIndex;
             } else {

@@ -214,12 +214,12 @@ void func_00254730(float *a0, int a1, int a2, S58FE54 *a3)
 
     {
         /* DEBT(REG): load the angle into the argument register. */
-        register float fov __asm__("$f12") = a0[9];
+        float fov = a0[9];
         /* DEBT(REG): reuse the pi register for the product. */
-        register float prod __asm__("$f1") = fov * pi;
+        float prod = fov * pi;
         /* DEBT(REG): divide into the tanf argument register. */
-        register float q __asm__("$f12") = prod / d180;
-        t = q * 0.5f;
+        fov = prod / d180;
+        t = fov * 0.5f;
     }
 
     t = func_002E8AB0(t);

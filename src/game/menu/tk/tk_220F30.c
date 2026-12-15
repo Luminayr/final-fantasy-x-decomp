@@ -127,6 +127,7 @@ s32 func_00221228(void)
 /* DEBT(FAKE): cmp/sum pinned to v0/v1 and the asm barrier on diff reproduce the compare scheduling */
 void func_00221238(s32 id, s32 pos, s32 c)
 {
+    register s32 sum1 __asm__("$3");
     s32 cur;
     s32 next;
     s32 ap;
@@ -136,7 +137,7 @@ void func_00221238(s32 id, s32 pos, s32 c)
     cur = func_00221198(id);
     next = func_00221178(id);
     {
-        register s32 sum1 __asm__("$3") = cur + ap;
+        sum1 = cur + ap;
         cmp = sum1 < next;
     }
     if (!cmp) {
@@ -145,8 +146,8 @@ void func_00221238(s32 id, s32 pos, s32 c)
         __asm__("" : "+r"(diff));
         ap = ((r ^ 0x62) == 0) ? diff : ap;
         {
-            register s32 sum2 __asm__("$3") = cur + ap;
-            cmp = sum2 < next;
+            sum1 = cur + ap;
+            cmp = sum1 < next;
         }
         if (!cmp) {
             func_002210C8(id, c);

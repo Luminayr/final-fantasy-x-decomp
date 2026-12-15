@@ -725,10 +725,9 @@ void func_002341E8(Task *unused)
 
     info = (u16 *)func_00232C88();
     box = D_00693F48;
-    __asm__("" : "+m"(box));
+    __asm__("" : "+m"(box), "+r"(off));
     func_00226FE0(&box);
     off = ((10 - info[1]) * D_00693EEC) / 2;
-    __asm__("" : "+r"(off));
     x = off + (D_00693EE8[0] + box.rect[0]);
     y = box.rect[1] + D_00693EE8[1];
     for (i = 0; i < info[1]; i++) {

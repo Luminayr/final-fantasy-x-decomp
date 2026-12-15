@@ -751,10 +751,9 @@ int op_point_get_line_circle(Vec4 *out0, Vec4 *out1, float cx, float cy, float r
         } else {
             register float c __asm__("$f0") = 128.0f; /* DEBT(REG): hold 128.0f in $f0 */
             float hi = deg0 + c;
-            register float lo __asm__("$f20");
-            lo = deg0 - c;
-            if (op_deg_in_check(deg1, lo, hi)) {
-                if (op_deg_in_check(deg2, lo, hi)) {
+            sx1 = deg0 - c;
+            if (op_deg_in_check(deg1, sx1, hi)) {
+                if (op_deg_in_check(deg2, sx1, hi)) {
                     out0->x = p0.x;
                     out0->z = p0.z;
                     out1->x = p1.x;
@@ -765,7 +764,7 @@ int op_point_get_line_circle(Vec4 *out0, Vec4 *out1, float cx, float cy, float r
                 out0->z = p0.z;
                 return 1;
             }
-            if (op_deg_in_check(deg2, lo, hi)) {
+            if (op_deg_in_check(deg2, sx1, hi)) {
                 out0->x = p1.x;
                 out0->z = p1.z;
                 return 1;

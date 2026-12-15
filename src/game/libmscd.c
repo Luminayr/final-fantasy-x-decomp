@@ -666,6 +666,7 @@ HddInstallEntry *func_00165D20(int type, int id);
 
 void func_00163970(SysVt *cd, CdReadRequest *rec, int idx)
 {
+    register int aligned __asm__("$17");
     SysVt *vcd = cd;
     CdReadRequest *vrec = rec;
     int start_tick;
@@ -699,7 +700,7 @@ void func_00163970(SysVt *cd, CdReadRequest *rec, int idx)
             Sa_CdRead_task(vrec->lsn, len, vrec->buffer.dst, &_mscd_D_0030DE18_v, vrec->file_type);
             func_002F8660(0);
             if (*(s8 *)vrec->buffer.dst == 0) {
-                register int aligned __asm__("$17") = s4 << 11;
+                aligned = s4 << 11;
 
                 func_002EEF1C(vrec->buffer.dst, vrec->buffer.dst + 5, aligned);
                 len -= aligned;
@@ -734,13 +735,12 @@ void func_00163970(SysVt *cd, CdReadRequest *rec, int idx)
     copy_rem:
         {
             int rem0 = len & 0x7FF;
-            register int rem __asm__("$17");
             int a2;
             func_002F8660(0);
             __asm__("" : "+r"(rem0));
-            rem = rem0;
-            a2 = rem;
-            func_002EEF1C(vrec->buffer.dst + len - rem, (void *)D_00595F50, a2);
+            aligned = rem0;
+            a2 = aligned;
+            func_002EEF1C(vrec->buffer.dst + len - aligned, (void *)D_00595F50, a2);
         }
     }
     if (vrec->compressed != 0) {

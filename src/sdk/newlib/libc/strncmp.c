@@ -13,6 +13,7 @@ static inline unsigned long foldQuadword(u_long128 value, const char *left)
 
 int func_002F0A58(const char *left, const char *right, unsigned count)
 {
+    register unsigned tooShort __asm__("$7");
     u32 alignment = (u32)left | (u32)right;
     unsigned long ones;
     register const char *first __asm__("$7"); /* DEBT(REG): first in $7 holds the two read cursors used to compare corresponding bytes. */
@@ -26,7 +27,7 @@ compare:
         goto scalar;
     {
         unsigned mod16 = alignment & 15;
-        register unsigned tooShort __asm__("$7") = count < 16; /* DEBT(REG): tooShort in $7 holds the count check that selects scalar handling when a full block would overrun the bound. */
+        tooShort = count < 16; /* DEBT(REG): tooShort in $7 holds the count check that selects scalar handling when a full block would overrun the bound. */
         ones = 0x0101010101010101UL;
         __asm__("" : "+r"(mod16), "+r"(tooShort), "+r"(ones)); /* DEBT(ORDER): Complete both bulk-path predicates and materialize the subtraction mask before the first block load. */
         {
@@ -113,7 +114,6 @@ scalar:
         unsigned previous = count;
         int lhs;
         int rhs;
-        register unsigned zeroByte __asm__("$7"); /* DEBT(REG): zeroByte in $7 holds the terminator test which ends the bounded comparison. */
         count--;
         if (previous) {
             goto read_byte;
@@ -121,7 +121,7 @@ scalar:
                 if (!count)
                     goto equal;
                 left++;
-                if (!zeroByte)
+                if (!tooShort)
                     goto equal;
                 right++;
                 lhs = *(const signed char *)left;
@@ -131,7 +131,7 @@ scalar:
                 lhs = *(const signed char *)left;
             compare_bytes:
                 rhs = *(const signed char *)right;
-                zeroByte = *(const unsigned char *)left;
+                tooShort = *(const unsigned char *)left;
             } while (lhs == rhs);
         }
         {

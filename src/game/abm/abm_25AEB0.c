@@ -605,9 +605,9 @@ typedef struct { s64 tag[2]; s64 tex0; s64 reg; struct { float st[4]; u_long128 
 #define CLIP_25C350(p) \
     c1 = 0x44E0000044D80000ULL; \
     VU0_QMTC2_NI(4, c1); \
-    c2 = 0x4510000045140000ULL; \
+    c1 = 0x4510000045140000ULL; \
     VU0_LQC2(7, 0x0, p); \
-    VU0_QMTC2_NI(5, c2); \
+    VU0_QMTC2_NI(5, c1); \
     VU0_CTC2_NI_ZERO(16); \
     VU0_OP("vsub.xy $vf6, $vf7, $vf4"); \
     VU0_OP("vsub.xy $vf6, $vf5, $vf7"); \
@@ -729,19 +729,17 @@ void func_0025C350(void)
             XF_25C350(s, p3);
             if (v[3][3] <= 0.0f) goto next;
         }
-        DIV_25C350(v[0][3], v[0], qa);
         {
-            register float w __asm__("$f1") = v[1][3]; /* DEBT(REG) */
+            register float w __asm__("$f1"); /* DEBT(REG) */
+            DIV_25C350(v[0][3], v[0], qa);
+            w = v[1][3];
             DIV_25C350(w, q1, qb);
-        }
-        DIV_25C350(v[2][3], q2, qc);
-        {
-            register float w __asm__("$f1") = v[3][3]; /* DEBT(REG) */
+            DIV_25C350(v[2][3], q2, qc);
+            w = v[3][3];
             DIV_25C350(w, q3, qd);
         }
         {
-            register u64 c1 __asm__("$2");
-            register u64 c2 __asm__("$2");
+            u64 c1;
 
             {
                 float *plo = lo;
@@ -1033,12 +1031,11 @@ void func_0025CD18(void)
     float *view;
     float *placement;
     float *trans;
-    int col;
-    /* DEBT(REG): the loop constants and the counter are pinned to the saved registers of the original */
-    register u32 off __asm__("$22");
-    register u32 c1 __asm__("$21");
-    register u32 c2 __asm__("$20");
-    register int n __asm__("$19");
+    register int col __asm__("$23"); /* DEBT(REG): Keep col in s7 so loop invariants take s3..s6. */
+    u32 off;
+    u32 c1;
+    u32 c2;
+    int n;
     int cnt;
     int sel;
     u32 c;
@@ -1053,10 +1050,13 @@ void func_0025CD18(void)
     vis = ((GlobalWork *)base)->visibleCells;
     ent = ((GlobalWork *)base)->ents;
     tbl = ((GlobalWork *)base)->icons;
-    col = (eff_sin_t[((ang - 0x4000) & 0xFFFF) >> 4] + 1.0f) * 24.0f + 128.0f;
-    n = *(s16 *)(base + 2);
-    if (cnt < 16) {
-        col = col * cnt / 16;
+    {
+        int col0 = (eff_sin_t[((ang - 0x4000) & 0xFFFF) >> 4] + 1.0f) * 24.0f + 128.0f;
+        n = *(s16 *)(base + 2);
+        if (cnt < 16) {
+            col0 = col0 * cnt / 16;
+        }
+        col = col0;
     }
     c = D_00327820[sel].core;
     __asm__ volatile(""); /* DEBT(ORDER): keep the table load ahead of the MMI colour scaling */
@@ -1212,7 +1212,7 @@ void func_0025D050(void)
     u8 *base = (u8 *)lpamng;
     u8 *hi = base + 0x10000;
     WorkEnt *rec;
-    register int n __asm__("$16"); /* DEBT(REG) */
+    int n;
     float r2, rinv;
     float *placement;
     int k60 = 0x60;
@@ -1258,12 +1258,9 @@ void func_0025D050(void)
         rinv = 65536.0f / f;
         param.lightColors = b->lightColors;
     }
-    n--;
-    if (n != -1) {
+    if (n-- != 0) {
         matoff = 0x113D0;
         do {
-            register int n1 __asm__("$17"); /* DEBT(REG) */
-            WorkEnt *next; /* shares $16 with n (n is dead once n1 is computed) */
             if (rec->parameterId != 0xFFFF && tbl[rec->cell] != 0) {
                 AbmNodeIcon *obj = &lpamng->icons[rec->parameterId];
                 register float *pos __asm__("$20"); /* DEBT(REG) */
@@ -1337,8 +1334,6 @@ void func_0025D050(void)
                     int j;
                     int k80, k2c, k24;
                     float fa, fb, fc;
-                    u32 *pd;
-                    u32 *pb;
 
                     {
                         u32 ma = rec->flags;
@@ -1357,28 +1352,24 @@ void func_0025D050(void)
                         __asm__("pextlw %0, %1, %2" : "=r"(v) : "r"(v), "r"(v));
                         __asm__("pextlw %0, %1, %2" : "=r"(bright) : "r"(v), "r"(v));
                     }
-                    n1 = n - 1;
                     param.drawId = alpha8 | 0x64;
                     fc = 0.0008f;
                     fa = 28928.0f;
                     fb = 12544.0f;
-                    pd = D_003278D0;
-                    pb = D_003278B0;
-                    for (j = 0; j < 7; pd++, pb++, j++, offs++, mask >>= 1) {
-                        next = rec + 1;
+                    for (j = 0; j < 7; j++, offs++, mask >>= 1) {
                         k80 = 0x80;
                         k2c = 0x2C;
                         k24 = 0x24;
                         if (mask & 1) {
                             u32 c;
-                            MMI_ABM_COLOR_SCALE(c, pb, bright);
+                            MMI_ABM_COLOR_SCALE(c, &D_003278B0[j], bright);
                             param.color.packed = c;
                             param.color.channel[3] = k80;
                             param.flags = k2c;
                             placementMatrix[14] = fa;
                         } else {
                             param.flags = k24;
-                            param.color.packed = *pd;
+                            param.color.packed = D_003278D0[j];
                             placementMatrix[14] = fb;
                         }
                         s = obj->scale;
@@ -1404,16 +1395,10 @@ void func_0025D050(void)
                         }
                         op1_md_draw((OmdH *)D_0033A3F0, &param);
                     }
-                    goto adv;
                 }
             }
-            n1 = n - 1;
-            next = rec + 1;
-            __asm__("" : : "r"(next)); /* DEBT(REG): no instruction; extra reference */
-        adv:
-            rec = next;
-            n = n1;
-        } while (n != -1);
+            rec++;
+        } while (n-- != 0);
     }
 }
 
@@ -1748,6 +1733,7 @@ void func_0025DFD0(AbmLitStrip *w, AbmLinkSample *src, int n)
     u64 c;
     AbmStripPkt *p;
     register int i __asm__("$18"); /* DEBT(REG): setup pass counter, then the DMA QWC */
+    register int r2 __asm__("$2"); /* DEBT(REG): reuse v0 for matrix offset and GIF_CHCR start bit */
     int cnt;
     s64 e;
     int x, r, g, r6, g6, r0, g0;
@@ -1758,8 +1744,9 @@ void func_0025DFD0(AbmLitStrip *w, AbmLinkSample *src, int n)
     w->input[0][2] = 0.0f;
     w->input[0][3] = one;
     {
-        register u32 off __asm__("$2") = 0x113D0; /* DEBT(REG): as in func_0025CB68 */
-        u8 *mat = (u8 *)lpamng + off;
+        u8 *mat;
+        r2 = 0x113D0;
+        mat = (u8 *)lpamng + r2;
         XFORM1_25DFD0(w, mat, o0b);
     }
     qa = w->projected[0][3];
@@ -1900,11 +1887,12 @@ void func_0025DFD0(AbmLitStrip *w, AbmLinkSample *src, int n)
         w->current[5].pos.y += w->current[0].pos.y;
         FTOI_25DFD0(o2, &w->current[2]);
         STEP_25DFD0(w->projected[2], w->current[2], w->current[0]);
-        FTOI_25DFD0(o2, &w->current[4]);
-        STEP_25DFD0(w->projected[2], w->current[4], w->current[0]);
         {
-            register AbmScreenPoint *d6 __asm__("$6") = &w->current[6]; /* DEBT(REG): local allocation of the last destination pointer */
-            FTOI_25DFD0(o2, d6);
+            AbmScreenPoint *d = &w->current[4];
+            FTOI_25DFD0(o2, d);
+            STEP_25DFD0(w->projected[2], w->current[4], w->current[0]);
+            d = &w->current[6];
+            FTOI_25DFD0(o2, d);
         }
         x = D_00327914 ^ 1;
         p = (AbmStripPkt *)D_006A3900[x];
@@ -1949,12 +1937,9 @@ void func_0025DFD0(AbmLitStrip *w, AbmLinkSample *src, int n)
             DMA_STATUS = DMA_GIF_COMPLETE;
             DMA_GIF_MADR = DMA_SCRATCHPAD_ADDR(p);
             DMA_GIF_QWC = i;
-            {
-                register int k __asm__("$2") = 0x100; /* DEBT(REG): keeps the first quad store behind the constant load */
-
-                w->previous[0].q = t0;
-                GIF_CHCR = k;
-            }
+            r2 = 0x100;
+            w->previous[0].q = t0;
+            GIF_CHCR = r2;
             w->previous[1].q = t1;
             w->previous[2].q = t2;
             w->previous[3].q = t3;
@@ -2122,8 +2107,7 @@ void func_0025EDA0(void)
                 u32 qbits;
                 u32 cflag;
                 float qf;
-                register u64 c1 __asm__("$2");
-                register u64 c2 __asm__("$2");
+                u64 c;
 
                 __asm__ volatile("mfc1 %0, %1" : "=r"(bits) : "f"(v1[3]));
                 __asm__ volatile("lqc2 $vf4, 0x0(%0)" : : "r"(v1p) : "memory");
@@ -2135,9 +2119,9 @@ void func_0025EDA0(void)
                 __asm__ volatile("qmfc2.ni %0, $vf10" : "=r"(qbits));
                 __asm__ volatile("sqc2 $vf4, 0x0(%0)" : : "r"(v1p) : "memory");
                 __asm__("mtc1 %1, %0" : "=f"(qf) : "r"(qbits));
-                c1 = 0x44E0000044D80000ULL;
-                __asm__ volatile("qmtc2.ni %0, $vf4" : : "r"(c1));
-                c2 = 0x4510000045140000ULL;
+                c = 0x44E0000044D80000ULL;
+                __asm__ volatile("qmtc2.ni %0, $vf4" : : "r"(c));
+                c = 0x4510000045140000ULL;
                 __asm__ volatile("lqc2     $vf7, 0x0(%1)\n"
                                  "qmtc2.ni %2, $vf5\n"
                                  "ctc2.ni  $0, $vi16\n"
@@ -2150,7 +2134,7 @@ void func_0025EDA0(void)
                                  "vnop\n"
                                  "cfc2.ni  %0, $vi16"
                                  : "=r"(cflag)
-                                 : "r"(v1p), "r"(c2)
+                                 : "r"(v1p), "r"(c)
                                  : "memory");
                 *cp++ = cflag & 0xC0;
                 __asm__ volatile("lqc2     $vf8, 0x0(%0)\n"
@@ -2716,16 +2700,15 @@ void func_0025F898(void)
                 if (w->projected[0][3] > 0.0f) {
                     register u32 bits __asm__("$3"); /* DEBT(REG): pass the projected W bits to the perspective divide */
                     u32 cflag;
-                    register u64 c1 __asm__("$2"); /* DEBT(REG): load the first clip bound for vf4 */
-                    register u64 c2 __asm__("$2"); /* DEBT(REG): reuse the clip constant register for vf5 */
+                    u64 c;
 
                     __asm__ volatile("mfc1 %0, %1" : "=r"(bits) : "f"(w->projected[0][3]));
                     VU0_ABM_PERSP_DIV(v2, bits);
-                    c1 = 0x44E0000044D80000ULL;
-                    __asm__ volatile("qmtc2.ni %0, $vf4" : : "r"(c1));
-                    c2 = 0x4510000045140000ULL;
+                    c = 0x44E0000044D80000ULL;
+                    __asm__ volatile("qmtc2.ni %0, $vf4" : : "r"(c));
+                    c = 0x4510000045140000ULL;
                     __asm__ volatile("lqc2 $vf7, 0x0(%0)" : : "r"(v2) : "memory");
-                    __asm__ volatile("qmtc2.ni %0, $vf5" : : "r"(c2));
+                    __asm__ volatile("qmtc2.ni %0, $vf5" : : "r"(c));
                     __asm__ volatile("ctc2.ni $0, $vi16");
                     __asm__ volatile("vsub.xy $vf6, $vf7, $vf4");
                     __asm__ volatile("vsub.xy $vf6, $vf5, $vf7");

@@ -396,6 +396,7 @@ extern void func_001CEAD8(int);
 
 void func_001C9920(void)
 {
+    register BtlChr *r_16_1 __asm__("$16");
     register int st __asm__("$17") = D_003172F0.battlePhase; /* DEBT(REG): dispatch the phase switch through s1. */
     switch (st) {
     case 1:
@@ -457,9 +458,8 @@ void func_001C9920(void)
                 if (ff == 1) {
                     fade = 0xC;
                     bgm = 0x8A;
-                    __asm__("" : "+r"(fade), "+r"(bgm)); /* DEBT(ORDER): load both fanfare constants before setting the flag. */
+                    __asm__ volatile("" : "+r"(fade), "+r"(bgm) : "m"(g->ending.bytes.fanfare)); /* DEBT(ORDER): load both fanfare constants before setting the flag. */
                     g->ending.bytes.fanfare = ff;
-                    __asm__("" : : "m"(g->ending.bytes.fanfare)); /* DEBT(ORDER): store the fanfare flag before loading the wait interval. */
                     wait = 0xA;
                     goto set_bgm;
                 }
@@ -598,9 +598,9 @@ void func_001C9920(void)
         if (D_003172F0.ending.bytes.waitForEffects != 0) {
             int i;
             for (i = 0; i < 31; i++) {
-                register BtlChr *c __asm__("$16") = MsGetChr(i); /* DEBT(REG): retain the effect owner in s0 across the scan. */
-                __asm__("" : "+r"(c)); /* DEBT(ORDER): move the returned character before testing effect flags. */
-                if (c->fF2 != 0 || c->fF6 != 0) {
+                r_16_1 = MsGetChr(i); /* DEBT(REG): retain the effect owner in s0 across the scan. */
+                __asm__("" : "+r"(r_16_1)); /* DEBT(ORDER): move the returned character before testing effect flags. */
+                if (r_16_1->fF2 != 0 || r_16_1->fF6 != 0) {
                     break;
                 }
             }
@@ -611,10 +611,10 @@ void func_001C9920(void)
         if (D_003172F0.battleResult == 2 && D_003172F0.ending.bytes.fanfare != 0) {
             int i;
             for (i = 0; i < 18; i++) {
-                register BtlChr *c __asm__("$16") = MsGetChr(i); /* DEBT(REG): retain the character in s0 across the motion call. */
-                __asm__("" : "+r"(c)); /* DEBT(ORDER): move the returned character before testing motion flags. */
-                if (c->participation.bytes.active != 0 && c->fA92 != 0 && c->fFB != 0 && c->victoryMotionStarted == 0 && c->condition.bytes.stone == 0 && c->params.statusTurns[BTL_SLEEP] == 0 && c->condition.bytes.death == 0) {
-                    c->victoryMotionStarted = 1;
+                r_16_1 = MsGetChr(i); /* DEBT(REG): retain the character in s0 across the motion call. */
+                __asm__("" : "+r"(r_16_1)); /* DEBT(ORDER): move the returned character before testing motion flags. */
+                if (r_16_1->participation.bytes.active != 0 && r_16_1->fA92 != 0 && r_16_1->fFB != 0 && r_16_1->victoryMotionStarted == 0 && r_16_1->condition.bytes.stone == 0 && r_16_1->params.statusTurns[BTL_SLEEP] == 0 && r_16_1->condition.bytes.death == 0) {
+                    r_16_1->victoryMotionStarted = 1;
                     MsSetMotion(i, 0x2D, 0, 0, 1, 0, 0);
                 }
             }

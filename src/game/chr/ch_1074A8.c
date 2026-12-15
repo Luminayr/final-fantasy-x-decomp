@@ -12,6 +12,9 @@
 #undef tex_anim_no_set
 #undef Ch_ElemGetAttr
 
+/* DEBT(REG): address float constants relative to the EE global pointer ($gp). */
+register u8 *gp __asm__("$28");
+
 s32 func_001074A8(s32 i)
 {
     return D_0057E9B0[i];
@@ -24,7 +27,6 @@ void func_001074C0(s32 i, s32 v)
 
 float func_001074D8(float a, float b, float step)
 {
-    register u8 *gp __asm__("$28");
     float diff;
     register float c __asm__("$f2");
     float res;
@@ -57,21 +59,18 @@ float func_001074D8(float a, float b, float step)
         }
         res = a + step;
     }
-    {
-        register float c1 __asm__("$f1");
-        c1 = *(float *)(gp - 0x7F54);
-        if (res > c1) {
-            do {
-                res -= *(float *)(gp - 0x7F50);
-            } while (res > c1);
-        }
-        __asm__ volatile("" : "+r"(gp));
-        c1 = *(float *)(gp - 0x7F4C);
-        if (res < c1) {
-            do {
-                res += *(float *)(gp - 0x7F48);
-            } while (res < c1);
-        }
+    diff = *(float *)(gp - 0x7F54);
+    if (res > diff) {
+        do {
+            res -= *(float *)(gp - 0x7F50);
+        } while (res > diff);
+    }
+    __asm__ volatile("" : "+r"(gp));
+    diff = *(float *)(gp - 0x7F4C);
+    if (res < diff) {
+        do {
+            res += *(float *)(gp - 0x7F48);
+        } while (res < diff);
     }
     return res;
 }
@@ -387,40 +386,39 @@ void func_00107EC8(Chr *chr)
 
 void func_00108178(Chr *chr, float a, float b)
 {
-    register u8 *saved_reg_gp __asm__("$28"); /* DEBT(REG): address the animation constants relative to the EE global pointer */
     float c;
 
     if (b != 0.0f) {
-        c = *(float *)(saved_reg_gp - 0x7EEC);
+        c = *(float *)(gp - 0x7EEC);
         if (a > c) {
             do {
-                a -= *(float *)(saved_reg_gp - 0x7EE8);
+                a -= *(float *)(gp - 0x7EE8);
             } while (a > c);
         }
-        __asm__ volatile("" : "+r"(saved_reg_gp));
-        c = *(float *)(saved_reg_gp - 0x7EE4);
+        __asm__ volatile("" : "+r"(gp));
+        c = *(float *)(gp - 0x7EE4);
         if (a < c) {
             do {
-                a += *(float *)(saved_reg_gp - 0x7EE0);
+                a += *(float *)(gp - 0x7EE0);
             } while (a < c);
         }
-        __asm__ volatile("" : "+r"(saved_reg_gp));
-        c = *(float *)(saved_reg_gp - 0x7EDC);
+        __asm__ volatile("" : "+r"(gp));
+        c = *(float *)(gp - 0x7EDC);
         chr->f16C = a;
         chr->f170 = b * c / 180.0f;
     } else {
-        __asm__ volatile("" : "+r"(saved_reg_gp));
-        c = *(float *)(saved_reg_gp - 0x7ED8);
+        __asm__ volatile("" : "+r"(gp));
+        c = *(float *)(gp - 0x7ED8);
         if (a > c) {
             do {
-                a -= *(float *)(saved_reg_gp - 0x7ED4);
+                a -= *(float *)(gp - 0x7ED4);
             } while (a > c);
         }
-        __asm__ volatile("" : "+r"(saved_reg_gp));
-        c = *(float *)(saved_reg_gp - 0x7ED0);
+        __asm__ volatile("" : "+r"(gp));
+        c = *(float *)(gp - 0x7ED0);
         if (a < c) {
             do {
-                a += *(float *)(saved_reg_gp - 0x7ECC);
+                a += *(float *)(gp - 0x7ECC);
             } while (a < c);
         }
         chr->f16C = a;
@@ -449,7 +447,7 @@ typedef union {
 
 void Ch_CalcElement(Chr *chr)
 {
-    register u8 *gp __asm__("$28");
+    register float one __asm__("$f2");
     float m0[4][4];
     float m40[4][4];
     Vec4CE v80;
@@ -467,7 +465,7 @@ void Ch_CalcElement(Chr *chr)
         func_002DD128(SPAD_MAT);
         parent = chr->p1A8;
         {
-            register float one __asm__("$f2") = 1.0f;
+            one = 1.0f;
             sc = chr->f1C0 * (one / parent->param->f30);
         }
         SPAD_MAT[2][2] = sc;
@@ -487,29 +485,28 @@ void Ch_CalcElement(Chr *chr)
     } else if (chr->orgMatrix != 0) {
         func_002DD0C0(slot->matrix10, chr->orgMatrix);
     } else {
-        register float sc __asm__("$f2");
         register float ry __asm__("$f20");
         float ry2;
         float pi;
-        register float neg_pi __asm__("$f0");
+        register float f0 __asm__("$f0");
 
         func_002DD128(SPAD_MAT);
         {
             float f30 = chr->param->f30;
-            register float f38 __asm__("$f2") = chr->param->f38;
-            sc = f30 / f38 * *(float *)(gp - 0x7EC8);
+            one = chr->param->f38;
+            one = f30 / one * *(float *)(gp - 0x7EC8);
         }
-        SPAD_MAT[0][0] = chr->f60 * sc;
-        SPAD_MAT[1][1] = chr->f64 * sc;
-        SPAD_MAT[2][2] = chr->f68 * sc;
+        SPAD_MAT[0][0] = chr->f60 * one;
+        SPAD_MAT[1][1] = chr->f64 * one;
+        SPAD_MAT[2][2] = chr->f68 * one;
         if (chr->f16C != 0.0f) {
             chr->f168 = func_001074D8(chr->f168, chr->f16C, chr->f170);
             func_002DD270(SPAD_MAT, SPAD_MAT, chr->f168);
         }
         {
-            register float f164 __asm__("$f0") = chr->f164;
             register float c7ec4 __asm__("$f1") = *(float *)(gp - 0x7EC4);
-            ry = -f164 - c7ec4;
+            f0 = chr->f164;
+            ry = -f0 - c7ec4;
         }
         ry2 = ry;
         if (!(ry < *(float *)(gp - 0x7EC0) && ry > *(float *)(gp - 0x7EBC))) {
@@ -521,8 +518,8 @@ void Ch_CalcElement(Chr *chr)
                 ry -= *(volatile float *)(gp - 0x7EB4);
             } while (ry > pi);
         }
-        neg_pi = *(volatile float *)(gp - 0x7EB0);
-        while (ry < neg_pi) {
+        f0 = *(volatile float *)(gp - 0x7EB0);
+        while (ry < f0) {
             ry += *(float *)(gp - 0x7EAC);
         }
         func_002DD318(SPAD_MAT, SPAD_MAT, ry);
@@ -533,18 +530,11 @@ void Ch_CalcElement(Chr *chr)
     }
     func_002DD128(m40);
     {
-        register float f114 __asm__("$f3") = chr->f114;
-        float sx = chr->f60 * f114;
-        float sz = chr->f68 * f114;
-        float sy = chr->f64 * f114;
-        register float f3C __asm__("$f0") = chr->param->f3C;
-        register float d2 __asm__("$f1") = f3C / sz;
-        register float d0 __asm__("$f2") = f3C / sx;
-        register float d1 __asm__("$f0") = f3C / sy;
-
-        m40[2][2] = d2;
-        m40[0][0] = d0;
-        m40[1][1] = d1;
+        float f114 = chr->f114;
+        float f3C = chr->param->f3C;
+        m40[0][0] = f3C / (chr->f60 * f114);
+        m40[1][1] = f3C / (chr->f64 * f114);
+        m40[2][2] = f3C / (chr->f68 * f114);
     }
     func_002DCE38(slot->matrix50, slot->matrix10, m40);
     slot = chr->slots;
@@ -708,7 +698,6 @@ void func_002DCE08(void *dst, void *m, void *v);
 
 void Ch_OptposCalc(Chr *chr)
 {
-    register u8 *saved_reg_gp __asm__("$28"); /* DEBT(REG): address the animation constants relative to the EE global pointer */
     ChrParam *p = chr->param;
     ParamTbl *t;
     ParamEntry *e;
@@ -730,7 +719,7 @@ void Ch_OptposCalc(Chr *chr)
     if (t == 0) {
         return;
     }
-    s = *(float *)(saved_reg_gp - 0x7EA4) / p->f30 / p->f30 * p->f38;
+    s = *(float *)(gp - 0x7EA4) / p->f30 / p->f30 * p->f38;
     n = t->entries[2].count;
     e = t->entries[2].payload.data;
     for (i = 0; i < n; i++, e++) {
@@ -777,7 +766,7 @@ void Ch_OptposCalc(Chr *chr)
     if (dy2 < 0.0f) {
         dy2 = -dy2;
     }
-    v2.value.y -= dy1 * *(float *)(saved_reg_gp - 0x7EA0);
+    v2.value.y -= dy1 * *(float *)(gp - 0x7EA0);
     chr->f520 = dy2;
     chr->v6D0 = v2;
 }
@@ -1027,7 +1016,6 @@ void func_00112F78(Chr *chr, s32 a);
 
 void Ch_CalcMain(void)
 {
-    register u8 *gp __asm__("$28"); /* DEBT(REG): read movement constants relative to the EE global pointer */
     Chr *p;
     float tmp;
     u32 t0;
@@ -1216,14 +1204,15 @@ typedef struct {
 } MouthWork;
 
 void func_00109BF8(Chr *chr) {
-    register u8 *saved_reg_gp __asm__("$28"); /* DEBT(REG): address the animation constants relative to the EE global pointer */
-    ((MouthWork *)&chr->b4E0)->f04 = *(float *)(saved_reg_gp - 0x7E90);
+    ((MouthWork *)&chr->b4E0)->f04 = *(float *)(gp - 0x7E90);
 }
 
 extern u8 D_00303640[];
 
 void Ch_Mouth(Chr *chr)
 {
+    register float prod __asm__("$f0");
+    register float a __asm__("$f1");
     MouthWork *m = (MouthWork *)&chr->b4E0;
     s32 elem_idx;
 
@@ -1284,21 +1273,17 @@ void Ch_Mouth(Chr *chr)
 
     elem_idx = Ch_OptposGetElement(chr, 0xD, 0);
     if (elem_idx != 0) {
-        register u8 *gp __asm__("$28");
         float pi;
         float ang2;
         ChrSlot *elem = &chr->slots[elem_idx];
         ChrParam *info = chr->param;
         register float f44 __asm__("$f4");
         float f48;
-        register float f4C __asm__("$f1");
         float neg_pi;
         float ang;
 
         {
             register float deg __asm__("$f2");
-            register float a __asm__("$f1");
-            register float prod __asm__("$f0");
             deg = (float)m->h08;
             deg /= 10.0f;
             if ((s8)info->b43 != 0) {
@@ -1328,17 +1313,17 @@ void Ch_Mouth(Chr *chr)
         elem->rotation[0] = f44;
         f48 = info->f48;
         elem->rotation[1] = f48;
-        f4C = info->f4C;
-        elem->rotation[2] = f4C;
+        a = info->f4C;
+        elem->rotation[2] = a;
         switch ((s8)info->b42) {
         case 0:
             {
                 float tmp;
-                register float sum __asm__("$f0") = f44 + ang2;
+                prod = f44 + ang2;
                 __asm__ volatile("" : "+r"(gp));
                 pi = *(float *)(gp - 0x7E7C);
                 tmp = ang2;
-                elem->rotation[0] = sum;
+                elem->rotation[0] = prod;
                 if (tmp > pi) {
                     float two_pi = *(float *)(gp - 0x7E78);
                     do {
@@ -1381,24 +1366,23 @@ void Ch_Mouth(Chr *chr)
             break;
         case 2:
             {
-                register float tmp __asm__("$f1");
-                float sum = f4C + ang2;
+                float sum = a + ang2;
                 pi = *(float *)(gp - 0x7E5C);
-                tmp = ang2;
+                a = ang2;
                 elem->rotation[2] = sum;
-                if (tmp > pi) {
+                if (a > pi) {
                     float two_pi = *(float *)(gp - 0x7E58);
                     do {
-                        tmp -= two_pi;
-                    } while (tmp > pi);
+                        a -= two_pi;
+                    } while (a > pi);
                 }
                 __asm__ volatile("" : "+r"(gp));
                 neg_pi = *(float *)(gp - 0x7E54);
-                if (tmp < neg_pi) {
+                if (a < neg_pi) {
                     float two_pi = *(float *)(gp - 0x7E50);
                     do {
-                        tmp += two_pi;
-                    } while (tmp < neg_pi);
+                        a += two_pi;
+                    } while (a < neg_pi);
                 }
             }
             break;

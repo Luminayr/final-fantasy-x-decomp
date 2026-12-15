@@ -991,21 +991,22 @@ typedef float R778Mat[16] __attribute__((aligned(16)));
 /* frustum test of one node; returns the distance, or -1 when it is outside */
 static inline float r778_cull(float *pos, float *dv, float *sc, float *c, float *r, float *rad)
 {
+    register float nx __asm__("$f1");
     YIR_CULL_XFORM(pos, rad, sc, c, r);
     if (c[2] + r[3] < 0.0f) {
         return -1.0f;
     }
     {
-        register float nx __asm__("$f1") = -c[0]; /* DEBT(REG) */
+        nx = -c[0]; /* DEBT(REG) */
 
         if (r[3] < _r778_D_0065B540 * (_r778_D_0065B530 * c[2] + nx)) {
             return -1.0f;
         }
     }
     {
-        register float ny __asm__("$f1") = -c[1]; /* DEBT(REG) */
+        nx = -c[1]; /* DEBT(REG) */
 
-        if (r[3] < _r778_D_0065B544 * (_r778_D_0065B534 * c[2] + ny)) {
+        if (r[3] < _r778_D_0065B544 * (_r778_D_0065B534 * c[2] + nx)) {
             return -1.0f;
         }
     }

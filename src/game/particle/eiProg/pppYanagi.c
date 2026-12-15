@@ -1939,6 +1939,7 @@ extern u8 D_006A3A70[];
 
 void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
 {
+    register Vec4 *b20 __asm__("$3");
     OpMdDrawReq draw;
     float rot[4] __attribute__((aligned(16)));
     float trans[4] __attribute__((aligned(16)));
@@ -2006,7 +2007,7 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
     VU0_LEN_275500(b10, tmp_p);
     len = tmp[0];
     {
-        register Vec4 *b20 __asm__("$3") = &base->m10[1]; /* DEBT(REG): load the second basis vector through v1 */
+        b20 = &base->m10[1]; /* DEBT(REG): load the second basis vector through v1 */
         /* DEBT(ORDER): form the second basis address before storing scale[0]. */
         __asm__ volatile("" : "+r"(b20));
         scale[0] = len;
@@ -2014,8 +2015,8 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
     }
     scale[1] = len;
     {
-        register Vec4 *b30 __asm__("$3") = &base->m10[2]; /* DEBT(REG): reuse v1 for the third basis vector */
-        VU0_LEN_275500(b30, tmp_p);
+        b20 = &base->m10[2]; /* DEBT(REG): reuse v1 for the third basis vector */
+        VU0_LEN_275500(b20, tmp_p);
     }
     {
         register float one __asm__("$f1") = 1.0f; /* DEBT(REG): keep the unit scale in f1 and the measured length in f0 */

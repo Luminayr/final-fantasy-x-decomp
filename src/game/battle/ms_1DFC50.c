@@ -298,6 +298,7 @@ struct Chr;
 void Ch_OptposGet(struct Chr *chr, int index, void *dst);
 
 void MsSetBallSpline(int id) {
+    register double _x __asm__("$2");
     float pos[4];
     float tmp[4];
     float opt[4];
@@ -362,8 +363,8 @@ void MsSetBallSpline(int id) {
             tmp[1] += (chr->f50[1] - tmp[1]) * n * 0.03125f;
             MsMoveSplineRegist(2, 0, 0, tmp);
             {
-                register double _x __asm__("$2") = func_002ED038(dt);
                 double _d;
+                _x = func_002ED038(dt);
                 __asm__(".set noat\nlui $1, %%hi(D_0056F7E8)\n.set at" : "+r"(_x));
                 __asm__(".set noat\nld %0, %%lo(D_0056F7E8)($1)\n.set at" : "=r"(_d), "+r"(_x));
                 dt = func_002EC440(func_002EBC08(_x, _d));
@@ -396,8 +397,8 @@ void MsSetBallSpline(int id) {
                 tmp[1] += y_off;
                 MsMoveSplineRegist(2, 0, 0, tmp);
                 {
-                    register double _x __asm__("$2") = func_002ED038(dt);
                     double _d;
+                    _x = func_002ED038(dt);
                     __asm__(".set noat\nlui $1, %%hi(D_0056F7F0)\n.set at" : "+r"(_x));
                     __asm__(".set noat\nld %0, %%lo(D_0056F7F0)($1)\n.set at" : "=r"(_d), "+r"(_x));
                     dt = func_002EC440(func_002EBC08(_x, _d));

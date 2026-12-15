@@ -476,6 +476,7 @@ extern int _ms_printf(const char *, ...) __asm__("func_002EF240");
 
 void MsVectorRect2Polar(const void *src, const void *org, float *yaw, float *pitch, float *dist)
 {
+    register u32 bits __asm__("$3");
     float v[4];
     float len[4];
     float *plen = len;
@@ -508,7 +509,6 @@ void MsVectorRect2Polar(const void *src, const void *org, float *yaw, float *pit
     if (yaw != 0) {
         register float ratio __asm__("$f20") = v[2] / v[0];
         float ratio2;
-        register u32 bits __asm__("$3");
         u32 mask = 0x7F800000;
         u32 exp;
         __asm__ volatile("mfc1 %0, %1" : "=r"(bits) : "f"(ratio));
@@ -536,7 +536,6 @@ void MsVectorRect2Polar(const void *src, const void *org, float *yaw, float *pit
 
     if (pitch != 0) {
         float ratio = v[1] / len[1];
-        register u32 bits __asm__("$3");
         u32 mask = 0x7F800000;
         register u32 exp __asm__("$20");
         __asm__ volatile("mfc1 %0, %1" : "=r"(bits) : "f"(ratio));

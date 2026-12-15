@@ -68,6 +68,7 @@ int MsCameraMoveCalc(int, float *, R2Fade *, float);
 
 void func_001D2958(int arg0)
 {
+    register float a0 __asm__("$f0");
     float pos[4];
     float target_pos[4];
     float vel[4];
@@ -169,7 +170,6 @@ void func_001D2958(int arg0)
             {
                 float cur = chr->moveYaw + d;
                 register float d2 __asm__("$f1");
-                register float a0 __asm__("$f0");
                 chr->moveYaw = cur;
                 a0 = ang;
                 d2 = a0 - cur;
@@ -183,7 +183,6 @@ void func_001D2958(int arg0)
                 }
             }
             if (((s8 *)chr)[0x34] == 0) {
-                register float res __asm__("$f0");
 
                 chr->pitchSpeed += chr->pitchAccel;
                 pitch = MsNearRag(chr->movePitch, pitch);
@@ -194,13 +193,12 @@ void func_001D2958(int arg0)
                 if (d < -chr->pitchSpeed) {
                     d = -chr->pitchSpeed;
                 }
-                res = chr->movePitch + d;
-                chr->movePitch = res;
+                a0 = chr->movePitch + d;
+                chr->movePitch = a0;
             }
             func_001AC750(vel, 0, chr->moveYaw, chr->movePitch, chr->moveSpeed);
             func_001AC3D0(pos, pos, vel);
             if ((double)chr->f12C != 0.0) {
-                register float res __asm__("$f0");
 
                 ang = MsNearRag(chr->f150[0], chr->moveYaw);
                 d = ang - chr->f150[0];
@@ -210,9 +208,9 @@ void func_001D2958(int arg0)
                 if (d < -chr->f12C) {
                     d = -chr->f12C;
                 }
-                res = chr->f150[0] + d;
-                chr->f150[0] = res;
-                Ch_SetDirF(chr->chr, res);
+                a0 = chr->f150[0] + d;
+                chr->f150[0] = a0;
+                Ch_SetDirF(chr->chr, a0);
             }
             chr->f112 += 1;
             MsSetChrPos(arg0, pos);

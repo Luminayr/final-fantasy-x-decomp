@@ -24,7 +24,7 @@ static __inline__ float wrapMotionAngle(float radians)
 
 void func_00111B58(Chr *chr, s16 *arg1, s32 arg2, s32 arg3)
 {
-    register s16 *base __asm__("$10"); /* DEBT(REG): reuse t2 for the sample base before loading the next frame */
+    s16 *base; /* DEBT(REG): reuse t2 for the sample base before loading the next frame */
     s16 *f1;
     register s16 *f0 __asm__("$7"); /* DEBT(REG): keep the first frame in a3 across the bone count check */
     s32 stride;
@@ -60,8 +60,8 @@ void func_00111B58(Chr *chr, s16 *arg1, s32 arg2, s32 arg3)
     for (i = 0; i < bones; i++) {
         register s32 si __asm__("$3") = stride * i; /* DEBT(REG): compute the sample offset in v1 before remapping */
         register s16 *p0 __asm__("$5") = f0 + si * 9; /* DEBT(REG): walk current samples in a1 */
-        register s16 *p1 __asm__("$10") = f1 + si * 9; /* DEBT(REG): walk next samples in t2 */
         ChrSlot *bone;
+        base = f1 + si * 9; /* DEBT(REG): walk next samples in t2 */
         if (chr->boneRemap != 0) {
             u32 idx = *(chr->boneRemap->indices + i);
             if (idx == 0xFFFF) {
@@ -74,12 +74,12 @@ void func_00111B58(Chr *chr, s16 *arg1, s32 arg2, s32 arg3)
         j = 0;
         {
             s32 frac = arg2 & 0xFF;
-            for (; j < 9; j++, p0 += stride, p1 += stride) {
+            for (; j < 9; j++, p0 += stride, base += stride) {
                 s32 val;
                 if (frac != 0) {
                 if (j < 3 ? j >= 0 : 0) {
                     s32 a = *p0;
-                    s32 b = *p1;
+                    s32 b = *base;
                     s32 d;
 
                     a &= 0xFFF;
@@ -95,7 +95,7 @@ void func_00111B58(Chr *chr, s16 *arg1, s32 arg2, s32 arg3)
                     }
                     val = a + ((d * frac) >> 8);
                 } else {
-                    val = *p0 + (((*p1 - *p0) * frac) >> 8);
+                    val = *p0 + (((*base - *p0) * frac) >> 8);
                 }
             } else {
                 val = *p0;

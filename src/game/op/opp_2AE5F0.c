@@ -272,6 +272,8 @@ u8 *func_002AE9E0(ScriptThread *o, OpusPool *r, u8 *pc, AnimWork *w)
     register OppCmdFrameRange *t0 __asm__("$8") = p; /* DEBT(REG): t0 in $8 holds the original command pointer retained for reading operands and returning the next command. */
     register int cnt __asm__("$6"); /* DEBT(REG): cnt in $6 holds the range used to choose the random index offset. */
     register int base __asm__("$9"); /* DEBT(REG): base in $9 holds the first allowed index from the command. */
+    int r2;
+    u32 r3; /* DEBT(REG): Reuse v1 for VU constant and selected frame index. */
     ShapeAnimation *animation;
 
     cnt = t0->count;
@@ -279,17 +281,17 @@ u8 *func_002AE9E0(ScriptThread *o, OpusPool *r, u8 *pc, AnimWork *w)
     base = t0->first;
     animation = w->animation;
     if (cnt == -1) {
-        register int n __asm__("$2") = (u16)animation->frameCount; /* DEBT(REG): n in $2 holds the remaining entry count after subtracting the base index. */
-        n -= base;
-        cnt = (s16)n;
+        r2 = (u16)animation->frameCount;
+        r2 -= base;
+        r2 <<= 16;
+        cnt = r2 >> 16;
     }
     if (cnt != 0) {
-        register u32 c1 __asm__("$3"); /* DEBT(REG): c1 in $3 holds the constants transferred to VU registers for generating the random offset. */
         register u32 c2 __asm__("$5"); /* DEBT(REG): c2 in $5 holds the constants transferred to VU registers for generating the random offset. */
         register s32 res __asm__("$10"); /* DEBT(REG): res in $10 holds the randomized integer index offset returned by the VU. */
         __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(cnt));
-        c1 = 0x3F800000;
-        __asm__ volatile("" : "+r"(c1)); /* DEBT(ORDER): Keep c1 live here before the update of c2. */
+        r3 = 0x3F800000;
+        __asm__ volatile("" : "+r"(r3)); /* DEBT(ORDER): Keep r3 live here before the update of c2. */
         c2 = 0x3FF19120;
         __asm__ volatile("vrnext.xyzw $vf31, R\n"
                          "vitof0.x $vf30, $vf30\n"
@@ -302,23 +304,18 @@ u8 *func_002AE9E0(ScriptThread *o, OpusPool *r, u8 *pc, AnimWork *w)
                          "qmfc2.ni %0, $vf30\n"
                          "vrinit   R, $vf25w"
                          : "=r"(res)
-                         : "r"(c1), "r"(c2));
+                         : "r"(r3), "r"(c2));
         cnt = res;
         __asm__("" : "+r"(cnt)); /* DEBT(ORDER): Keep cnt live here before the update of cnt. */
         cnt = (s16)cnt;
     }
-    {
-        register int one __asm__("$2") = 1; /* DEBT(REG): one in $2 holds the active flag stored at work offset 0xA. */
-        register int sum __asm__("$3"); /* DEBT(REG): sum in $3 holds the selected index stored at work offset 0xB. */
-        sum = base + cnt;
-        w->control.state.frameDelay = one;
-        {
-            register OppCmdFrameRange *ret __asm__("$2") = t0 + 1; /* DEBT(REG): ret in $2 holds the command-stream pointer advanced past three halfwords. */
-            __asm__("" : "+r"(w) : "r"(ret)); /* DEBT(ORDER): Keep w, ret live here before the store to w->control.state.frame. */
-            w->control.state.frame = sum;
-            return (u8 *)ret;
-        }
-    }
+    r2 = 1;
+    r3 = base + cnt;
+    w->control.state.frameDelay = r2;
+    r2 = (int)(t0 + 1);
+    __asm__("" : "+r"(w) : "r"(r2)); /* DEBT(ORDER): Keep w, r2 live here before the store to w->control.state.frame. */
+    w->control.state.frame = r3;
+    return (u8 *)r2;
 }
 
 u8 *opp_anmm_fin_en_bone5(ScriptThread *arg0, OpusPool *r, u8 *pc, AnimWork *w)
@@ -484,7 +481,7 @@ void func_002AEDC0(ScriptThread *o, OpusPool *b)
     u32 t3;
     float f0;
     float f1;
-    register float f2 __asm__("$f2"); /* DEBT(REG): f2 in $f2 holds the floating-point intermediate used to derive the packet field. */
+    float f2;
 
     v0 = g->frame.ad.data & 0x1FF;
     OPP_KEEP(v0); /* DEBT(ORDER): Materialize v0 before computing p. */
@@ -573,17 +570,19 @@ void func_002AEDC0(ScriptThread *o, OpusPool *b)
         OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of writing packet offset 0x64. */
         p->alpha.ui32[1] = w0;
         OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing f0. */
-        f0 = t->pos[0];
-        f1 = t->pos[1];
-        f0 = f0 * f2;
-        p->tex0.data = v1;
-        f1 = f1 * f2;
-        p->alpha.ui32[2] = k42;
-        p->tex0.reg = a1;
-        x = (s32)f0;
-        p->spriteTag.ul64[0] = t0;
-        y = (s32)f1;
-        p->spriteTag.ul64[1] = t1;
+        {
+            float px = t->pos[0];
+            float py = t->pos[1];
+            px = px * f2;
+            p->tex0.data = v1;
+            py = py * f2;
+            p->alpha.ui32[2] = k42;
+            p->tex0.reg = a1;
+            x = (s32)px;
+            p->spriteTag.ul64[0] = t0;
+            y = (s32)py;
+            p->spriteTag.ul64[1] = t1;
+        }
         OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of writing packet offset 0xC8. */
         p->xyz1.z = t2;
         OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing x. */
@@ -636,7 +635,6 @@ void func_002AEFB8(ScriptSub *a)
     /* DEBT(REG): the packet is built with every temporary in the register the original code used */
     ScriptSub *t = a;
     OppSpritePacket *p = (OppSpritePacket *)func_002B3888(sizeof(OppSpritePacket));
-    register u8 *gh __asm__("$3"); /* DEBT(REG): gh in $3 holds the address used to look up GS environment state. */
     GsEnvPacket *g;
     u64 fl;
     u64 v0;
@@ -656,8 +654,8 @@ void func_002AEFB8(ScriptSub *a)
     float f1;
     register float f2 __asm__("$f2"); /* DEBT(REG): f2 in $f2 holds the floating-point intermediate used to derive the packet field. */
 
-    __asm__("lui %0, %%hi(D_006F2CE0)" : "=r"(gh)); /* DEBT(FAKE) */
-    __asm__("addiu %0, %1, %%lo(D_006F2CE0)" : "=r"(g) : "r"(gh));
+    __asm__("lui %0, %%hi(D_006F2CE0)" : "=r"(v1)); /* DEBT(FAKE) */
+    __asm__("addiu %0, %1, %%lo(D_006F2CE0)" : "=r"(g) : "r"(v1));
     v0 = g->frame.ad.data & 0x1FF;
     OPP_KEEP(v0); /* DEBT(ORDER): Materialize v0 before extracting the GS mode field. */
     fl = v0 & 0xFFFF;
@@ -737,19 +735,21 @@ void func_002AEFB8(ScriptSub *a)
         p->st0.bits[1] = 0;
         OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of writing packet offset 0x64. */
         p->alpha.ui32[1] = w0;
-        f0 = t->pos[0];
-        f1 = t->pos[1];
-        OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing f0. */
-        f0 = f0 * f2;
-        p->tex0.data = v1;
-        f1 = f1 * f2;
-        p->alpha.ui32[2] = k42;
-        p->tex0.reg = a1;
-        x = (s32)f0;
-        p->spriteTag.ul64[0] = t0;
-        OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing y. */
-        y = (s32)f1;
-        p->spriteTag.ul64[1] = t1;
+        {
+            float px = t->pos[0];
+            float py = t->pos[1];
+            OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing px. */
+            px = px * f2;
+            p->tex0.data = v1;
+            py = py * f2;
+            p->alpha.ui32[2] = k42;
+            p->tex0.reg = a1;
+            x = (s32)px;
+            p->spriteTag.ul64[0] = t0;
+            OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing y. */
+            y = (s32)py;
+            p->spriteTag.ul64[1] = t1;
+        }
         OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of writing packet offset 0xC8. */
         p->xyz1.z = t2;
         OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing x. */

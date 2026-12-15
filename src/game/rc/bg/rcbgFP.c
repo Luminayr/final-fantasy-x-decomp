@@ -78,7 +78,7 @@ void func_0019A910(FieldParticleEntry *e, void *sub)
     float v[4];
     float k = 11.3777781f; /* 0x41360B61 */
     Vec4 *p = &e->rotation;
-    register int ki __asm__("$3"); /* DEBT(REG): pass the angle factor from FPU to VU0 through v1. */
+    int ki; /* DEBT(REG): pass the angle factor from FPU to VU0 through v1. */
 
     __asm__ volatile("mfc1     %0, %1\n"
                      "lqc2     $vf31, 0(%2)\n"
