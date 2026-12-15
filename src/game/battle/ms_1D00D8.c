@@ -471,7 +471,7 @@ int MsParseCommand(BattleCommand *ent)
             break;
         case 0x3018:
             req_mcam = 1;
-            D_003172F0.f2125 = 1;
+            D_003172F0.ending.bytes.checkPartyPosition = 1;
             do_act = 0;
             c->fAAA = 5;
             mcam_a3 = 0x35;
@@ -486,7 +486,7 @@ int MsParseCommand(BattleCommand *ent)
                 t = ent->actions[idx].commandIds[1];
                 do_act = 0;
                 req_mcam = 1;
-                D_003172F0.f2125 = 1;
+                D_003172F0.ending.bytes.checkPartyPosition = 1;
                 c->fAAA = 6;
                 MsExchangeChr(id, t, 0, 0);
                 mcam_a3 = 0x36;
@@ -922,7 +922,7 @@ void MsReturnSummon(s32 reset)
         MsReturnParty();
         MsExchangePlayer(D_003172F0.f2118);
         MsChangeMonsterDir();
-        D_003172F0.f2125 = 1;
+        D_003172F0.ending.bytes.checkPartyPosition = 1;
         D_003172F0.f2118 = 0;
         D_003172F0.f2119 = -1;
     }

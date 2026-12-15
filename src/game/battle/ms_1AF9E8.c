@@ -93,16 +93,16 @@ void MsBtlReadManage(void)
         return;
     }
     s = &D_003172F0.sceneBanks[1];
-    switch (D_003172F0.f10) {
+    switch (D_003172F0.battlePhase) {
     case 4:
         if (AtelIsCallbackQue() != 0) {
             break;
         }
-        D_003172F0.f10 = 5;
+        D_003172F0.battlePhase = 5;
     case 5:
         {
             void *p = s->handle;
-            D_003172F0.f10 = 6;
+            D_003172F0.battlePhase = 6;
             func_001AE4A8(D_003172F0.f2109, D_003172F0.f1C);
             GetCD()->readFile(D_003172F0.f1C, p, func_001B0100, 0);
         }
@@ -113,7 +113,7 @@ void MsBtlReadManage(void)
             goto state_10;
         }
     case 8:
-        D_003172F0.f10 = 9;
+        D_003172F0.battlePhase = 9;
         D_003172F0.f210A = 1;
         {
             int fld = (u16)D_003172F0.f1984 & 0x3FF;
@@ -131,7 +131,7 @@ void MsBtlReadManage(void)
         if ((yiGetRenderStatus() & 0x40) != 0) {
             break;
         }
-        D_003172F0.f10 = 10;
+        D_003172F0.battlePhase = 10;
     case 10:
     state_10:
         D_003172F0.f20FC = 1;
@@ -161,7 +161,7 @@ void MsBtlReadManage(void)
         if (D_003172F0.f210A != 0) {
             func_001B1058();
         }
-        D_003172F0.f10 = 11;
+        D_003172F0.battlePhase = 11;
     case 11:
         for (i = 0; i < 18; i++) {
             c = MsGetChr(i);
@@ -178,7 +178,7 @@ void MsBtlReadManage(void)
                 func_001B1490(id, 3);
             }
         }
-        D_003172F0.f10 = 12;
+        D_003172F0.battlePhase = 12;
     case 12:
         if (MsBtlReadCueLevel() != 0) {
             break;
@@ -201,7 +201,7 @@ void MsBtlReadManage(void)
                 MsBtlReadCueRegist(2, id, id, f08, 3);
             }
         }
-        D_003172F0.f10 = 15;
+        D_003172F0.battlePhase = 15;
         break;
     case 15:
         if (MsBtlReadCueLevel() != 0) {
@@ -209,9 +209,9 @@ void MsBtlReadManage(void)
         }
         MsAtelRequestCamera(0, 0xFF, 0x76, 0xFFFF, 0, 1, 0, 0);
         D_003172F0.f49 = 0x3C;
-        D_003172F0.f10 = 16;
+        D_003172F0.battlePhase = 16;
     case 16:
-        D_003172F0.f10 = 17;
+        D_003172F0.battlePhase = 17;
         func_001B0AB0(s->scene->soundBank);
         break;
     case 19:
@@ -222,12 +222,12 @@ void MsBtlReadManage(void)
                 MsBtlReadCueRegist(2, id, id, c->f08, 2);
             }
         }
-        D_003172F0.f10 = 20;
+        D_003172F0.battlePhase = 20;
     case 20:
         if (MsBtlReadCueLevel() != 0) {
             break;
         }
-        D_003172F0.f10 = 21;
+        D_003172F0.battlePhase = 21;
     case 21:
         switch (D_003172F0.f210C) {
         case 0:
@@ -239,7 +239,7 @@ void MsBtlReadManage(void)
             MsMessageCueRegist(3, 0, 0, 0x11, 0x19);
             break;
         }
-        D_003172F0.f10 = 22;
+        D_003172F0.battlePhase = 22;
     case 22:
         if (D_003172F0.f2040 != 0) {
             break;
@@ -252,7 +252,7 @@ void MsBtlReadManage(void)
         }
         func_0010AE48();
         __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0010AE48. */
-        D_003172F0.f10 = 1;
+        D_003172F0.battlePhase = 1;
         D_003172F0.f1752 = 1;
         MsAtelRequestSystemCheckExe(5, 1, 0, 0);
         MsAtelRequestCamera(0, 0xFF, 0x7C, 0xFFFF, 0, 1, 0, 0);
@@ -323,7 +323,7 @@ int MsBtlReadSetScene(void) {
             next = 10;
         }
     }
-    D_003172F0.f10 = next;
+    D_003172F0.battlePhase = next;
     return next;
 }
 
@@ -331,7 +331,7 @@ int func_001B0290(void) {
     int i = (s8)D_003172F0.f5A;
     CdReadArgs sp0;
 
-    D_003172F0.f10 = 0xD;
+    D_003172F0.battlePhase = 0xD;
     for (; i < 8; i++) {
         BtlChr *m = MsGetMon(i);
         if (m->fE != 0xFFFF) {
@@ -369,7 +369,7 @@ int func_001B0290(void) {
         }
     }
     func_001B0528();
-    D_003172F0.f10 = 0xE;
+    D_003172F0.battlePhase = 0xE;
     return 0;
 }
 
@@ -514,7 +514,7 @@ int MsCDreadWeapon(int id, BtlChr *c, int mode) {
 
 int func_001B0940(void) {
     int i = (s8)D_003172F0.f59;
-    D_003172F0.f10 = 0x12;
+    D_003172F0.battlePhase = 0x12;
     for (; i < 0x12; i++) {
         BtlChr *c = MsGetChr(i);
         if (i < 0x12 && c->fA88 != 0) {
@@ -524,7 +524,7 @@ int func_001B0940(void) {
             }
         }
     }
-    D_003172F0.f10 = 0x13;
+    D_003172F0.battlePhase = 0x13;
     return 0;
 }
 

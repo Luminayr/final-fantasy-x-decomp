@@ -416,7 +416,7 @@ void MsBattleAllFree(void)
 }
 
 void MsBattleFree(void) {
-    if (D_003172F0.f10 != 0) {
+    if (D_003172F0.battlePhase != 0) {
         MsSaveEncountCheck();
         Sg_IdSetEffectTableIndex(0);
         func_001ADEF0();
@@ -435,7 +435,7 @@ void MsBattleFree(void) {
         func_001CCC40();
         func_001B41A0();
         D_003172F0.f1752 = 0;
-        D_003172F0.f10 = 0;
+        D_003172F0.battlePhase = 0;
         D_003172F0.h2078 = 0;
     }
 }
@@ -578,8 +578,8 @@ void MsBattleExe(int flag, int field, int enc, int grp)
     D_003172F0.f2106 = 0;
     D_003172F0.f2108 = 0;
     D_003172F0.commandQueue.ctbTicks = 0;
-    D_003172F0.f13 = 0;
-    D_003172F0.f2121 = 0;
+    D_003172F0.battleResult = 0;
+    D_003172F0.ending.bytes.result = 0;
     D_003172F0.f14 = 0;
     D_003172F0.f2115 = 0;
     D_003172F0.f212B = 0;
@@ -632,40 +632,40 @@ void MsBattleExe(int flag, int field, int enc, int grp)
     D_003172F0.pendingCameraRequest = 0;
     D_003172F0.limitCommand = 0;
     if (FFXGetLang() == 5) {
-        D_003172F0.f207E = 0x2C8;
+        D_003172F0.gameOverEffect = 0x2C8;
     } else {
-        D_003172F0.f207E = 0x29E;
+        D_003172F0.gameOverEffect = 0x29E;
     }
     D_003172F0.f201C = -1;
     D_003172F0.f212C = 1;
     D_003172F0.f2100 = 0;
     D_003172F0.f211A = 0;
     D_003172F0.defeatedMonsters = 0;
-    D_003172F0.f211C = 0;
-    D_003172F0.f211D = 0;
-    D_003172F0.f211F = 0;
-    D_003172F0.f2121 = 0;
-    D_003172F0.f2125 = 0;
+    D_003172F0.phaseDelay = 0;
+    D_003172F0.endDelay = 0;
+    D_003172F0.gameOverPhase = 0;
+    D_003172F0.ending.bytes.result = 0;
+    D_003172F0.ending.bytes.checkPartyPosition = 0;
     D_003172F0.f2107 = 0;
     D_003172F0.f20 = 0;
-    D_003172F0.f2122 = 0;
+    D_003172F0.ending.bytes.fanfare = 0;
     D_003172F0.f2010 = 0;
     D_003172F0.w2014 = 0;
     D_003172F0.f2018 = 0;
-    D_003172F0.f2123 = 0;
-    D_003172F0.f2124 = 0;
+    D_003172F0.ending.bytes.waitForEffects = 0;
+    D_003172F0.ending.bytes.gameOver = 0;
     D_003172F0.f20FD = 0;
     D_003172F0.f212D = 0;
     D_003172F0.f58 = 0;
     D_003172F0.f59 = 0;
     D_003172F0.f5B = 0;
-    D_003172F0.f2126 = 0;
+    D_003172F0.ending.bytes.partyMoving = 0;
     D_003172F0.f2101 = 0;
     D_003172F0.f2102 = 0;
     D_003172F0.f2103 = 0;
     D_003172F0.f2104 = 0;
     D_003172F0.f2105 = 0;
-    D_003172F0.f2127 = 0;
+    D_003172F0.ending.bytes.f2127 = 0;
     D_003172F0.f212A = 0;
     D_003172F0.f212E = 0;
     D_003172F0.f212F = 0;
@@ -685,7 +685,7 @@ void MsBattleExe(int flag, int field, int enc, int grp)
     D_003172F0.s198A[i] = 0;
     func_002F0008(D_003172F0.s198A, D_0056E140, D_003172F0.s198A, D_003172F0.currentMember->sceneId);
     if (flag != 0) {
-        D_003172F0.f10 = 5;
+        D_003172F0.battlePhase = 5;
     } else {
         D_003172F0.savedKeepFps = Sg_SetKeepFps(0);
         MsBtlChrGetMem();
@@ -700,7 +700,7 @@ void MsBattleExe(int flag, int field, int enc, int grp)
             MsEtEffectEncount(eff, eff_arg);
         }
         func_001463F0(D_003172F0.f1984);
-        D_003172F0.f10 = 4;
+        D_003172F0.battlePhase = 4;
     }
     MsBtlReadManage();
 }
@@ -761,7 +761,7 @@ int func_001AE5D8(void) {
     case 1:
     case 2:
     case 3:
-        if (D_003172F0.f10 == 21 || D_003172F0.f10 == 22 || D_003172F0.f10 == 1) {
+        if (D_003172F0.battlePhase == 21 || D_003172F0.battlePhase == 22 || D_003172F0.battlePhase == 1) {
             return 1;
         }
         break;
@@ -1217,7 +1217,7 @@ s8 MsBattleCursorType(void) {
 }
 
 u8 *func_001AF320(void) {
-    if (D_003172F0.f10 != 0) {
+    if (D_003172F0.battlePhase != 0) {
         return D_003172F0.sceneBanks[1].transferData;
     }
     return 0;
@@ -1229,7 +1229,7 @@ u8 func_001AF348(void) {
 
 int func_001AF358(void) {
     int r = 0;
-    if (D_003172F0.f10 != 0 && D_003172F0.currentField != 0) {
+    if (D_003172F0.battlePhase != 0 && D_003172F0.currentField != 0) {
         r = (D_003172F0.currentField->id << 16) + D_003172F0.currentMember->sceneId;
     }
     return r;
@@ -1399,6 +1399,6 @@ int func_001AF948(int idx) {
 
 void func_001AF990(void) {
     D_003172F0.sceneBanks[0] = D_003172F0.sceneBanks[1];
-    D_003172F0.f10 = 0;
+    D_003172F0.battlePhase = 0;
     D_003172F0.sceneBanks[1].handle = 0;
 }

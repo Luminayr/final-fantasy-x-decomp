@@ -49,7 +49,7 @@ void MsEffectCameraEnd(int flag) {
         }
     }
     if (flag == 0) {
-        if (D_003172F0.f10 != 0) {
+        if (D_003172F0.battlePhase != 0) {
             if (D_003172F0.f1753 != 0) {
                 D_003172F0.f1753 = 0;
                 MsAtelRequestCamera(0, 0, 0x1C, 0xFFFF, 1, 1, 0, 0);

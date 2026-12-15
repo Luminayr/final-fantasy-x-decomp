@@ -2925,7 +2925,7 @@ typedef struct BtlChr {
     u8 fF7;
     u8 fF8;
     u8 fF9;
-    u8 padFA;
+    s8 victoryMotionStarted;
     s8 fFB;
     u8 fFC;
     s8 fFD; /* display flags read by MsBtlChrRegist */
@@ -3801,15 +3801,32 @@ typedef union BattleEffectState {
 /* Command dispatch waits for both queued stone effects and stone motions. */
 #define BATTLE_STONE_BUSY_MASK ((0xFFULL << 24) | (0xFFULL << 40))
 
+typedef union BattleEndState {
+    struct {
+        u8 fadeFrames;
+        u8 result;
+        u8 fanfare;
+        u8 waitForEffects;
+        u8 gameOver;
+        u8 checkPartyPosition;
+        s8 partyMoving;
+        u8 f2127;
+    } bytes;
+    u64 packed;
+} BattleEndState;
+
+/* Either end music path requires an extra transition. */
+#define BATTLE_END_MUSIC_MASK ((0xFFULL << 16) | (0xFFULL << 32))
+
 /* Game/system work area at D_003172F0 (0x2148 bytes).
    DEBT(NAME): was "SysCfg" (w4) and "GameState" (w5) for the same global; merged. Member names are offset
    placeholders. Many small globals between 0x3172F0 and 0x319438 (D_00317304, D_0031731C, ...) alias members of it. */
 typedef struct GameState {
     u8 pad0[0x10];
-    s8 f10;
+    s8 battlePhase;
     u8 pad11[0x1];
     s8 f12;
-    s8 f13;
+    s8 battleResult;
     s8 f14;
     s8 f15;
     s8 f16;
@@ -3982,8 +3999,8 @@ typedef struct GameState {
     s8 f2077;
     u16 h2078;
     u16 limitCommand;
-    u8 pad207C[2];
-    s16 f207E;
+    u16 endMusic;
+    u16 gameOverEffect;
     s32 stoneQueue[BATTLE_STONE_CAPACITY];
     s8 f20FC;
     s8 f20FD;
@@ -4016,15 +4033,10 @@ typedef struct GameState {
     s8 f2119;
     s8 f211A;
     u8 defeatedMonsters;
-    u8 f211C, f211D;
-    u8 pad211E;
-    s8 f211F;
-    u8 pad2120;
-    s8 f2121;
-    s8 f2122, f2123, f2124;
-    u8 f2125;
-    s8 f2126;
-    u8 f2127;
+    u8 phaseDelay, endDelay;
+    u8 musicFadeFrames;
+    s8 gameOverPhase;
+    BattleEndState ending;
     s8 savedKeepFps;
     u8 pad2129;
     s8 f212A;

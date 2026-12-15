@@ -97,32 +97,32 @@ void func_001C8C80(void)
                 MsMenuCloseTitleWindow(0);
             }
         }
-        if (D_003172F0.f2125 != 0) {
-            D_003172F0.f2126 = MsCheckPlyBtlPosAll();
-            if (D_003172F0.f2126 == 0) {
-                D_003172F0.f2125 = 0;
+        if (D_003172F0.ending.bytes.checkPartyPosition != 0) {
+            D_003172F0.ending.bytes.partyMoving = MsCheckPlyBtlPosAll();
+            if (D_003172F0.ending.bytes.partyMoving == 0) {
+                D_003172F0.ending.bytes.checkPartyPosition = 0;
                 MsResetNormalCalc();
             }
         }
         MsSEPtransProcess();
-        if (func_001C90C0() != 0 && D_003172F0.f10 == 1) {
+        if (func_001C90C0() != 0 && D_003172F0.battlePhase == 1) {
             func_001CA248();
         }
         func_001CA480();
         func_001CA998();
         func_001E5FF8();
         D_003172F0.f211A = MsCheckChrHitMotionAll();
-        if (D_003172F0.f211C != 0) {
-            D_003172F0.f211C--;
+        if (D_003172F0.phaseDelay != 0) {
+            D_003172F0.phaseDelay--;
         }
-        if (D_003172F0.f211D != 0) {
-            D_003172F0.f211D--;
+        if (D_003172F0.endDelay != 0) {
+            D_003172F0.endDelay--;
         }
         if (func_001C90C0() != 0) {
-            if (D_003172F0.f211C == 0) {
+            if (D_003172F0.phaseDelay == 0) {
                 func_001C9920();
             }
-            if (D_003172F0.f10 == 1) {
+            if (D_003172F0.battlePhase == 1) {
                 func_001CA9D8();
             }
         }
@@ -135,16 +135,16 @@ void func_001C8C80(void)
         MsMotionPosCheckAll();
         MsEffectStart();
         if (TkCheckSoftWareReset() != 0 && func_001C9138() != 0) {
-            D_003172F0.f13 = 6;
+            D_003172F0.battleResult = 6;
         }
         if (_d_00576479 == 1) {
             if ((pad & 0x800) && func_001C9138() != 0) {
                 volatile GameState *gm = &D_003172F0;
                 int v5 = 5;
-                gm->f13 = v5;
-                gm->f10 = 1;
+                gm->battleResult = v5;
+                gm->battlePhase = 1;
             }
-            if (D_003172F0.f10 == 1 && (pad & 0x4F) == 0x4F) {
+            if (D_003172F0.battlePhase == 1 && (pad & 0x4F) == 0x4F) {
                 opd_exit_from_ovl();
                 MsNowMusicStop();
                 MsCameraInit();
@@ -160,7 +160,7 @@ void func_001C8C80(void)
                 return;
             }
         }
-        if (D_003172F0.f10 == 0x21 || D_003172F0.f13 == 5 || D_003172F0.f13 == 6) {
+        if (D_003172F0.battlePhase == 0x21 || D_003172F0.battleResult == 5 || D_003172F0.battleResult == 6) {
             func_001540C0(2);
             func_002D8778(0);
             Sg_SetKeepFps(D_003172F0.savedKeepFps);
@@ -171,7 +171,7 @@ void func_001C8C80(void)
                 MsSetSaveData();
             }
             MsBattleFree();
-            func_00148390(D_003172F0.f104, ((D_003172F0.currentField->id) << 16) | D_003172F0.currentMember->sceneId, D_003172F0.f1984, D_003172F0.f13);
+            func_00148390(D_003172F0.f104, ((D_003172F0.currentField->id) << 16) | D_003172F0.currentMember->sceneId, D_003172F0.f1984, D_003172F0.battleResult);
             D_003172F0.f104 = 0;
         }
         D_003172F0.w2038 = D_003172F0.w2034;
@@ -199,7 +199,7 @@ s32 func_001C90C0(void) {
 
 int func_001C9138(void) {
     int r = 0;
-    if (MsBtlReadCueLevel() == 0 && MsSEPtransAmount() == 0 && msVoiceCheckStanby(1) == 0 && D_003172F0.f10 == 1 && MsEffectCheck() == 0 && D_003172F0.f1754 == 0 && D_003172F0.f2106 == 0) {
+    if (MsBtlReadCueLevel() == 0 && MsSEPtransAmount() == 0 && msVoiceCheckStanby(1) == 0 && D_003172F0.battlePhase == 1 && MsEffectCheck() == 0 && D_003172F0.f1754 == 0 && D_003172F0.f2106 == 0) {
         if (MsStoneEffectCheck() == 0) {
             r = -1;
         }
@@ -284,7 +284,7 @@ void func_001C94C0(BattleCommand *e) {
 
 int MsSetBtlCommand(BattleCommand *p, int a, int b) {
     int r = -1;
-    D_003172F0.f2127 = 0;
+    D_003172F0.ending.bytes.f2127 = 0;
     if (p != 0) {
         int id = p->id;
         BtlChr *c = MsGetChr(id);
@@ -351,8 +351,8 @@ int MsGetEndBattleStatus(int unused) {
             status = (D_003172F0.defeatedMonsters != 0) ? 2 : 4;
         }
     }
-    if ((u8)D_003172F0.f2121 != 0) {
-        status = (u8)D_003172F0.f2121;
+    if ((u8)D_003172F0.ending.bytes.result != 0) {
+        status = (u8)D_003172F0.ending.bytes.result;
     }
     return status;
 }
@@ -395,71 +395,21 @@ extern void func_00117E18(int);
 extern void func_00139E98(int, int);
 extern void func_001CEAD8(int);
 
-typedef struct {
-    u8 pad0[0x10];
-    s8 f10;
-    u8 pad11[2];
-    s8 f13;
-    s8 f14;
-    u8 pad15[0x30 - 0x15];
-    s8 f30;
-    u8 pad31;
-    s8 f32;
-    u8 pad33[0x1511 - 0x33];
-    s8 f1511;
-    u8 pad1512[0x175B - 0x1512];
-    u8 f175B;
-    u8 pad175C[0x2034 - 0x175C];
-    s32 f2034;
-    s32 f2038;
-    u8 pad203C[0x207C - 0x203C];
-    u16 f207C;
-    u16 f207E;
-    u8 pad2080[0x2105 - 0x2080];
-    s8 f2105;
-    u8 pad2106[0x2118 - 0x2106];
-    s8 f2118;
-    u8 pad2119[3];
-    u8 f211C;
-    u8 f211D;
-    u8 f211E;
-    s8 f211F;
-    union {
-        u64 d2120;
-        struct {
-            u8 f2120;
-            u8 f2121;
-            u8 f2122;
-            u8 f2123;
-            u8 f2124;
-        } b;
-    } u2120;
-    u8 pad2128[0x2131 - 0x2128];
-    s8 f2131;
-    u8 f2132;
-    u8 pad2133[0x2138 - 0x2133];
-    u8 f2138;
-    u8 f2139;
-    u8 pad213A[0x2141 - 0x213A];
-    s8 f2141;
-} GsEndSeq;
-extern GsEndSeq _gs_end __asm__("D_003172F0");
-
 void func_001C9920(void)
 {
-    register int st __asm__("$17") = _gs_end.f10;
+    register int st __asm__("$17") = D_003172F0.battlePhase; /* DEBT(REG): dispatch the phase switch through s1. */
     switch (st) {
     case 1:
         if (MsGetEndBattleStatus(0) != 0) {
-            _gs_end.f10 = 2;
+            D_003172F0.battlePhase = 2;
         }
         break;
     case 2:
-        if (_gs_end.f1511 == 0 && _gs_end.f2105 == 0) {
+        if (D_003172F0.commandQueue.count == 0 && D_003172F0.f2105 == 0) {
             int st2 = MsGetEndBattleStatus(0);
-            int f2118 = _gs_end.f2118;
-            if (f2118 != 0 && _gs_end.f2141 == 0 && (st2 == 1 || st2 == 3)) {
-                register int m __asm__("$17") = MsCheckMegas(f2118);
+            int f2118 = D_003172F0.f2118;
+            if (f2118 != 0 && D_003172F0.f2141 == 0 && (st2 == 1 || st2 == 3)) {
+                register int m __asm__("$17") = MsCheckMegas(f2118); /* DEBT(REG): reuse s1 for the summon ID across the recovery calls. */
                 BtlChr *c = MsGetChr(m);
                 MsSetPartyRelifeTime();
                 MsDeathYoujinbou(m);
@@ -471,14 +421,14 @@ void func_001C9920(void)
                         MsCommandReturnChrStatusAll(0);
                     }
                 }
-                _gs_end.f10 = 1;
+                D_003172F0.battlePhase = 1;
             } else if (st2 != 0) {
-                _gs_end.f10 = 0x17;
+                D_003172F0.battlePhase = 0x17;
             } else {
-                _gs_end.f10 = 1;
+                D_003172F0.battlePhase = 1;
             }
         }
-        if (_gs_end.f10 != 0x17) {
+        if (D_003172F0.battlePhase != 0x17) {
             break;
         }
     case 0x17:
@@ -487,30 +437,30 @@ void func_001C9920(void)
         }
         {
             int end_st = MsGetEndBattleStatus(0);
-            _gs_end.f10 = 0x18;
-            _gs_end.u2120.b.f2121 = end_st;
+            D_003172F0.battlePhase = 0x18;
+            D_003172F0.ending.bytes.result = end_st;
         }
         MsAtelRequestSystemCheckExe(4, 1, 0, 0);
     case 0x18: {
-        GsEndSeq *g = &_gs_end;
+        GameState *g = &D_003172F0;
         if (g->f14 != 0 || func_002D6730() != 0 || SndGetStreamState() != 0 || SndIsReadShoutVoiceStatus() != 0 || MsSystemMessageCheck() != 0) {
             break;
         }
         TOAllCloseMessageWindow();
         {
             int wait = 0;
-            register int next __asm__("$17") = 0x1B;
+            register int next __asm__("$17") = 0x1B; /* DEBT(REG): keep the next battle phase in s1 across the status checks. */
             int fade;
-            register int bgm __asm__("$3");
-            switch (g->u2120.b.f2121) {
+            register int bgm __asm__("$3"); /* DEBT(REG): hold the selected music ID in v1 until the shared store. */
+            switch (g->ending.bytes.result) {
             case 2: {
                 int ff = AtelGetPlayStatusFanfare();
                 if (ff == 1) {
                     fade = 0xC;
                     bgm = 0x8A;
-                    __asm__("" : "+r"(fade), "+r"(bgm));
-                    g->u2120.b.f2122 = ff;
-                    __asm__("" : : "m"(g->u2120.b.f2122));
+                    __asm__("" : "+r"(fade), "+r"(bgm)); /* DEBT(ORDER): load both fanfare constants before setting the flag. */
+                    g->ending.bytes.fanfare = ff;
+                    __asm__("" : : "m"(g->ending.bytes.fanfare)); /* DEBT(ORDER): store the fanfare flag before loading the wait interval. */
                     wait = 0xA;
                     goto set_bgm;
                 }
@@ -520,44 +470,44 @@ void func_001C9920(void)
                 if (AtelGetPlayStatusGameOver() != 0) {
                     fade = 0x14;
                     bgm = 0x8C;
-                    __asm__("" : "+r"(fade), "+r"(bgm));
-                    g->u2120.b.f2124 = 1;
+                    __asm__("" : "+r"(fade), "+r"(bgm)); /* DEBT(ORDER): load both game over constants before setting the flag. */
+                    g->ending.bytes.gameOver = 1;
                     wait = 0x1E;
                 set_bgm:
-                    g->f211E = fade;
+                    g->musicFadeFrames = fade;
                     next = 0x19;
-                    __asm__("" : "+r"(bgm) : "m"(g->f211E), "r"(next));
-                    g->f207C = bgm;
+                    __asm__("" : "+r"(bgm) : "m"(g->musicFadeFrames), "r"(next)); /* DEBT(ORDER): set the fade duration and next phase before storing the music ID. */
+                    g->endMusic = bgm;
                 }
                 break;
             case 4:
                 wait = 0x1E;
                 break;
             }
-            _gs_end.f211C = wait;
-            __asm__("" : : "m"(_gs_end.f211C));
-            _gs_end.f10 = next;
+            D_003172F0.phaseDelay = wait;
+            __asm__("" : : "m"(D_003172F0.phaseDelay)); /* DEBT(ORDER): store the delay before switching phases. */
+            D_003172F0.battlePhase = next;
         }
         break;
     }
     case 0x19:
-        _gs_end.f10 = 0x1A;
-        _gs_end.f211C = _gs_end.f211E;
-        SndMusicVolumeFadeOut(SndGetNowPlayMusic(), _gs_end.f211E);
+        D_003172F0.battlePhase = 0x1A;
+        D_003172F0.phaseDelay = D_003172F0.musicFadeFrames;
+        SndMusicVolumeFadeOut(SndGetNowPlayMusic(), D_003172F0.musicFadeFrames);
         return;
     case 0x1A: {
         int _z = 0;
         if (_z) {
             ((void (*)(int, int, int, int, int, int, int, int, int))0)(0, 0, 0, 0, 0, 0, 0, 0, 0);
         }
-        _gs_end.f211C = 0xA;
-        MsMusicReadStart(_gs_end.f207C);
-        _gs_end.f10 = 0x1B;
+        D_003172F0.phaseDelay = 0xA;
+        MsMusicReadStart(D_003172F0.endMusic);
+        D_003172F0.battlePhase = 0x1B;
         break;
     }
     case 0x1C:
-        if (MsMusicSync(_gs_end.f207C) != 0) {
-            _gs_end.f10 = 0x1D;
+        if (MsMusicSync(D_003172F0.endMusic) != 0) {
+            D_003172F0.battlePhase = 0x1D;
         }
         break;
     case 0x1B: {
@@ -570,9 +520,9 @@ void func_001C9920(void)
             }
             if (c->fA8E == 0 && c->f15 != 0) {
                 if (c->f1C8 != 0 || c->fEE != 0 || c->fD5 != 0 || (c->fDC != 0 && c->fDD != 0)) {
-                    _gs_end.f2138 = i;
+                    D_003172F0.effects.bytes.actorId = i;
                     busy = 1;
-                    _gs_end.f2139 = 0xFD;
+                    D_003172F0.effects.bytes.effectId = 0xFD;
                     break;
                 }
             }
@@ -580,22 +530,22 @@ void func_001C9920(void)
         if (busy != 0) {
             break;
         }
-        if ((_gs_end.u2120.d2120 & 0x000000FF00FF0000ULL) != 0) {
-            _gs_end.f10 = 0x1C;
+        if ((D_003172F0.ending.packed & BATTLE_END_MUSIC_MASK) != 0) {
+            D_003172F0.battlePhase = 0x1C;
             break;
         }
-        _gs_end.f10 = 0x1D;
+        D_003172F0.battlePhase = 0x1D;
     }
     case 0x1D: {
         int sys = -1;
         int cam = -1;
         int wait1 = 0;
         int wait2 = 0xA;
-        _gs_end.f10 = 0x1E;
-        _gs_end.f13 = _gs_end.u2120.b.f2121;
+        D_003172F0.battlePhase = 0x1E;
+        D_003172F0.battleResult = D_003172F0.ending.bytes.result;
         func_001C98B8();
         MsEffectSepClearAll();
-        switch ((s8)(_gs_end.f13 - 1)) {
+        switch ((s8)(D_003172F0.battleResult - 1)) {
         case 0:
             wait2 = 0x2D;
             wait1 = 0x3C;
@@ -620,9 +570,9 @@ void func_001C9920(void)
         if (sys >= 0) {
             MsAtelRequestSystemCheckExe(sys, 1, 0, 0);
         }
-        if (AtelGetStatusWinFadeOut() == 0 && _gs_end.u2120.b.f2124 == 0) {
-            _gs_end.u2120.b.f2123 = 1;
-            if (_gs_end.f13 != 2 || _gs_end.u2120.b.f2122 == 0) {
+        if (AtelGetStatusWinFadeOut() == 0 && D_003172F0.ending.bytes.gameOver == 0) {
+            D_003172F0.ending.bytes.waitForEffects = 1;
+            if (D_003172F0.battleResult != 2 || D_003172F0.ending.bytes.fanfare == 0) {
                 wait1 = 0;
             }
         } else {
@@ -630,58 +580,58 @@ void func_001C9920(void)
                 MsAtelRequestCamera(0, 0xFF, cam, 0xFFFF, 1, 1, 0, 0);
             }
         }
-        _gs_end.f211D = wait1;
-        _gs_end.u2120.b.f2120 = wait2;
-        _gs_end.f211C = 0;
+        D_003172F0.endDelay = wait1;
+        D_003172F0.ending.bytes.fadeFrames = wait2;
+        D_003172F0.phaseDelay = 0;
         MsLimitTypeWinCheck();
         {
-            int f24 = _gs_end.u2120.b.f2124;
-            if (f24 != 0 && _gs_end.f30 == 0) {
+            int f24 = D_003172F0.ending.bytes.gameOver;
+            if (f24 != 0 && D_003172F0.f30 == 0) {
                 int p1 = 1;
                 int m1;
                 m1 = -1;
-                __asm__("" : "+r"(m1) : "r"(p1));
-                _gs_end.f2038 = m1;
-                __asm__("" : : "m"(_gs_end.f2038));
-                _gs_end.f211F = p1;
+                __asm__("" : "+r"(m1) : "r"(p1)); /* DEBT(ORDER): prepare the input mask and game over state together. */
+                D_003172F0.w2038 = m1;
+                __asm__("" : : "m"(D_003172F0.w2038)); /* DEBT(ORDER): write the previous input mask before the game over state. */
+                D_003172F0.gameOverPhase = p1;
             }
         }
     }
     case 0x1E:
-        if (_gs_end.u2120.b.f2123 != 0) {
+        if (D_003172F0.ending.bytes.waitForEffects != 0) {
             int i;
             for (i = 0; i < 31; i++) {
-                register BtlChr *c __asm__("$16") = MsGetChr(i);
-                __asm__("" : "+r"(c));
+                register BtlChr *c __asm__("$16") = MsGetChr(i); /* DEBT(REG): retain the effect owner in s0 across the scan. */
+                __asm__("" : "+r"(c)); /* DEBT(ORDER): move the returned character before testing effect flags. */
                 if (c->fF2 != 0 || c->fF6 != 0) {
                     break;
                 }
             }
             if (i >= 31 && op_et_battle_genko_counter_get() == 0) {
-                _gs_end.u2120.b.f2123 = 0;
+                D_003172F0.ending.bytes.waitForEffects = 0;
             }
         }
-        if (_gs_end.f13 == 2 && _gs_end.u2120.b.f2122 != 0) {
+        if (D_003172F0.battleResult == 2 && D_003172F0.ending.bytes.fanfare != 0) {
             int i;
             for (i = 0; i < 18; i++) {
-                register BtlChr *c __asm__("$16") = MsGetChr(i);
-                __asm__("" : "+r"(c));
-                if (c->fA88 != 0 && c->fA92 != 0 && ((s8 *)c)[0xFB] != 0 && ((s8 *)c)[0xFA] == 0 && c->fA8E == 0 && c->params.statusTurns[BTL_SLEEP] == 0 && c->fA8C == 0) {
-                    ((s8 *)c)[0xFA] = 1;
+                register BtlChr *c __asm__("$16") = MsGetChr(i); /* DEBT(REG): retain the character in s0 across the motion call. */
+                __asm__("" : "+r"(c)); /* DEBT(ORDER): move the returned character before testing motion flags. */
+                if (c->fA88 != 0 && c->fA92 != 0 && c->fFB != 0 && c->victoryMotionStarted == 0 && c->fA8E == 0 && c->params.statusTurns[BTL_SLEEP] == 0 && c->fA8C == 0) {
+                    c->victoryMotionStarted = 1;
                     MsSetMotion(i, 0x2D, 0, 0, 1, 0, 0);
                 }
             }
         }
-        if (_gs_end.f211D == 0) {
-            _gs_end.f2132 = 1;
+        if (D_003172F0.endDelay == 0) {
+            D_003172F0.f2132 = 1;
             MsSEP3DfadeOutAll(0xA);
         }
-        if (_gs_end.f211F != 0) {
+        if (D_003172F0.gameOverPhase != 0) {
             switch (MsEventEffectGetStat()) {
             case 0:
-                if (_gs_end.f14 == 0 && SndGetStreamState() == 0 && MsStoneEffectCheck() == 0 && MsSystemMessageCheck() == 0) {
-                    int id = _gs_end.f207E;
-                    if (_gs_end.f32 != 0) {
+                if (D_003172F0.f14 == 0 && SndGetStreamState() == 0 && MsStoneEffectCheck() == 0 && MsSystemMessageCheck() == 0) {
+                    int id = D_003172F0.gameOverEffect;
+                    if (D_003172F0.forceEffectZero != 0) {
                         id = 0;
                     }
                     MsEventEffectRead(id);
@@ -691,50 +641,50 @@ void func_001C9920(void)
                 int v;
                 MsEventEffectStart(0);
                 v = 0x3C;
-                _gs_end.f211D = v;
+                D_003172F0.endDelay = v;
                 break;
             }
             case 5: {
-                int pad = _gs_end.f2034;
-                if (_gs_end.f211D != 0) {
+                int pad = D_003172F0.w2034;
+                if (D_003172F0.endDelay != 0) {
                     return;
                 }
-                if (_gs_end.f2038 == 0 && (pad & 0xF0) != 0) {
-                    _gs_end.f211F = -1;
+                if (D_003172F0.w2038 == 0 && (pad & 0xF0) != 0) {
+                    D_003172F0.gameOverPhase = -1;
                 }
                 break;
             }
             }
         }
-        if (_gs_end.f211D != 0 || _gs_end.f211F > 0 || _gs_end.u2120.b.f2123 != 0 || _gs_end.f14 != 0 || _gs_end.f175B != 0 ||
+        if (D_003172F0.endDelay != 0 || D_003172F0.gameOverPhase > 0 || D_003172F0.ending.bytes.waitForEffects != 0 || D_003172F0.f14 != 0 || D_003172F0.f175B != 0 ||
             SndGetStreamState() != 0 || MsSystemMessageCheck() != 0 || MsStoneEffectCheck() != 0) {
             break;
         }
-        if (AtelGetStatusWinFadeOut() != 0 || _gs_end.u2120.b.f2124 != 0) {
-            _gs_end.f10 = 0x1F;
-            _gs_end.f211D = _gs_end.u2120.b.f2120;
-            func_00117E18(_gs_end.u2120.b.f2120);
-            if (_gs_end.u2120.b.f2124 != 0) {
-                func_00139E98(_gs_end.u2120.b.f2120, 0);
-                SndMusicVolumeFadeOut(SndGetNowPlayMusic(), _gs_end.u2120.b.f2120);
+        if (AtelGetStatusWinFadeOut() != 0 || D_003172F0.ending.bytes.gameOver != 0) {
+            D_003172F0.battlePhase = 0x1F;
+            D_003172F0.endDelay = D_003172F0.ending.bytes.fadeFrames;
+            func_00117E18(D_003172F0.ending.bytes.fadeFrames);
+            if (D_003172F0.ending.bytes.gameOver != 0) {
+                func_00139E98(D_003172F0.ending.bytes.fadeFrames, 0);
+                SndMusicVolumeFadeOut(SndGetNowPlayMusic(), D_003172F0.ending.bytes.fadeFrames);
             }
         } else {
-            _gs_end.f10 = 0x1F;
+            D_003172F0.battlePhase = 0x1F;
         }
     case 0x1F:
-        if (_gs_end.f211D != 0 || _gs_end.f2131 != 0 || SndGetStreamState() != 0 || MsSystemMessageCheck() != 0) {
+        if (D_003172F0.endDelay != 0 || D_003172F0.f2131 != 0 || SndGetStreamState() != 0 || MsSystemMessageCheck() != 0) {
             break;
         }
-        if (_gs_end.f211F != 0) {
-            func_001CEAD8(_gs_end.f207E);
-            _gs_end.f10 = 0x20;
+        if (D_003172F0.gameOverPhase != 0) {
+            func_001CEAD8(D_003172F0.gameOverEffect);
+            D_003172F0.battlePhase = 0x20;
         } else {
-            _gs_end.f10 = 0x21;
+            D_003172F0.battlePhase = 0x21;
         }
         break;
     case 0x20:
         if (MsEventEffectGetStat() == 0) {
-            _gs_end.f10 = 0x21;
+            D_003172F0.battlePhase = 0x21;
         }
         break;
     }
@@ -914,7 +864,7 @@ void func_001CA480(void)
             MsBtlChrFree(i, 0xC);
             break;
         case 6:
-            D_003172F0.f2125 = 1;
+            D_003172F0.ending.bytes.checkPartyPosition = 1;
             break;
         }
         if (D_003172F0.musicLowered != 0) {
@@ -1129,7 +1079,7 @@ int func_001CAD60(void)
     int ret = 0;
     int ok;
 
-    if (D_003172F0.f2125 != 0 || D_003172F0.f2104 != 0 || (D_003172F0.effects.packed & BATTLE_STONE_BUSY_MASK) || D_003172F0.f2074 != 0 || SndGetStreamState() != 0 || MsSystemMessageCheck() != 0) {
+    if (D_003172F0.ending.bytes.checkPartyPosition != 0 || D_003172F0.f2104 != 0 || (D_003172F0.effects.packed & BATTLE_STONE_BUSY_MASK) || D_003172F0.f2074 != 0 || SndGetStreamState() != 0 || MsSystemMessageCheck() != 0) {
         return 0;
     }
     while (1) {
@@ -1476,7 +1426,7 @@ void MsBattleProcess(void)
     char buf[0x40];
     int line = 0;
 
-    func_002F0008(buf, D_0056E7B8, D_003172F0.f10, MsBtlReadCueLevel(), GetCD()->f8(1), MsSEPtransCheckWave(), TkSndReportStatus(), MsGetEndBattleStatus(0));
+    func_002F0008(buf, D_0056E7B8, D_003172F0.battlePhase, MsBtlReadCueLevel(), GetCD()->f8(1), MsSEPtransCheckWave(), TkSndReportStatus(), MsGetEndBattleStatus(0));
     TODapsSetPos(0xBC, line * 13 + 8);
     TODapsString(buf);
     TODapsSetPos(0x188, line++ * 13 + 8);

@@ -769,7 +769,7 @@ int func_001E6718(Actor *ctx, AtelOpState *unused, ScriptCtx *arg)
     int r = 0;
     int v = AtelPopStackInteger(ctx, arg);
 
-    if (D_003172F0.f10 != 0) {
+    if (D_003172F0.battlePhase != 0) {
         if (D_003172F0.currentField != 0) {
             if (D_003172F0.currentField->id == v >> 16) {
                 r = 1;
@@ -805,9 +805,9 @@ int func_001E6778(Actor *a, AtelOpState *unused, ScriptCtx *ctx) {
 
 int func_001E6858(Actor *a, AtelOpState *u, ScriptCtx *c) {
     int v = AtelPopStackInteger(a, c);
-    D_003172F0.f2121 = v;
-    if (D_003172F0.f10 == 1) {
-        D_003172F0.f10 = 2;
+    D_003172F0.ending.bytes.result = v;
+    if (D_003172F0.battlePhase == 1) {
+        D_003172F0.battlePhase = 2;
     }
     return v;
 }
