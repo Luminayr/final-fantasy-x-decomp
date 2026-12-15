@@ -37,13 +37,13 @@ void func_00216FE0(int i)
     }
 }
 
-int func_002170F8(int i, int text)
+int func_002170F8(int i, u8 *text)
 {
     func_00216FA0(i);
     D_00692458[i].visible = 1;
     D_00692458[i].font = 7;
-    D_00692458[i].text = (u8 *)text;
-    _TOGetMessageWH(7, (u8 *)text, &D_00692458[i].width, &D_00692458[i].height, 1, 0);
+    D_00692458[i].text = text;
+    _TOGetMessageWH(7, text, &D_00692458[i].width, &D_00692458[i].height, 1, 0);
     return 1;
 }
 
@@ -65,7 +65,7 @@ int TOBtlOpenSignWindow(u16 id)
     if (!((t->flags >> 2) & 1)) {
         return 0;
     }
-    func_002170F8(1, (int)base + t->name.parts[0].offset);
+    func_002170F8(1, base + t->name.parts[0].offset);
     return 1;
 }
 
@@ -94,7 +94,7 @@ int func_00217270(int a, int b)
 
 int func_00217310(int a, int n)
 {
-    int text;
+    u8 *text;
 
     TOBtlSetMacroCommandType(7, 0, 0x33);
     TOBtlSetMacroCommandValue(7, 0, a);
@@ -118,7 +118,7 @@ int func_00217310(int a, int n)
 
 int func_00217400(int a)
 {
-    int s;
+    u8 *s;
 
     TOBtlSetMacroCommandType(7, 0, 1);
     TOBtlSetMacroCommandValue(7, 0, a);

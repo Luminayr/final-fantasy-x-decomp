@@ -1,16 +1,5 @@
 /* tu_243 0x218a78-0x21d048: low; ~TOBtlDrawInfoWin (config/tu_map.tsv) */
-#define func_0021BAB8 _hdr_func_0021BAB8
-#define TOBtlSetInfoWinMes _hdr_TOBtlSetInfoWinMes
-#define MsMenuBitStatus _hdr_MsMenuBitStatus
-#define MsMenuCountStatus _hdr_MsMenuCountStatus
-#define MsMenuBitStatus2 _hdr_MsMenuBitStatus2
 #define MsMenuCheckChrLive _hdr_MsMenuCheckChrLive
-#define MsGetChrLimitGauge _hdr_MsGetChrLimitGauge
-#define MsGetChrLimitGaugeMax _hdr_MsGetChrLimitGaugeMax
-#define D_00692658 _hdr_D_00692658
-#define D_00692560 _hdr_D_00692560
-#define D_00692478 _hdr_D_00692478
-#define D_006925C0 _hdr_D_006925C0
 #include "common.h"
 #include "ffx/g3.h"
 #include "ffx/q5.h"
@@ -21,65 +10,12 @@
 #include "ffx/s4.h"
 #include "ffx/text.h"
 #include "ffx/t4.h"
-#undef func_0021BAB8
-#undef TOBtlSetInfoWinMes
-#undef MsMenuBitStatus
-#undef MsMenuCountStatus
-#undef MsMenuBitStatus2
 #undef MsMenuCheckChrLive
-#undef MsGetChrLimitGauge
-#undef MsGetChrLimitGaugeMax
-#undef D_00692658
-#undef D_00692560
-#undef D_00692478
-#undef D_006925C0
 
 void func_001FCB88(float f, int x, int y, u32 c);
 void TOBtlSetInfoWinMes(int id);
-int MsMenuBitStatus(int id);
-u8 *MsMenuCountStatus(int id);
-int MsMenuBitStatus2(int id);
-int MsGetChrLimitGauge(int id);
-int MsGetChrLimitGaugeMax(int id);
 
-typedef struct InfoWinParam {
-    s16 h0;
-    s16 h2;
-    s16 h4;
-    s16 h6;
-    u16 h8[38];
-    s16 h54;
-    s16 h56;
-} InfoWinParam;
-
-typedef struct LimitTimerState {
-    s32 on;
-    s16 x4;
-    s16 x6;
-    s32 w8;
-    float fC;
-    float f10;
-    float f14;
-    float f18;
-} LimitTimerState;
-
-typedef struct Popup {
-    s16 h0;
-    s16 h2;
-    s16 h4;
-    s16 h6;
-    s16 h8;
-    s16 hA;
-    s16 hC;
-    s16 hE;
-    s32 w10;
-} Popup;
-
-extern u16 D_00692478;
 extern u16 D_00692502;
-extern InfoWinParam D_00692508;
-extern Popup D_00692560[4];
-extern LimitTimerState D_00692658;
 
 extern char D_00570E30[];
 extern void func_002198D8(int x, int y, int w, int h, int c);
@@ -116,11 +52,11 @@ void func_00218A78(int id, int x, int y)
             h += 0x10;
         }
         if (func_0020B850() == 0 && func_001BD360() == 0) {
-            if (D_00692508.h6 > 0) {
+            if (D_00692508.statusCount > 0) {
                 h += 0x12;
             }
         } else {
-            if (D_00692508.h6 > 0) {
+            if (D_00692508.statusCount > 0) {
                 h += 0x18;
             }
         }
@@ -162,7 +98,7 @@ void func_00218A78(int id, int x, int y)
             func_00219688(id, 3, x1, y1);
             y1 += 0x10;
         }
-        if (D_00692508.h6 > 0) {
+        if (D_00692508.statusCount > 0) {
             y1 += 2;
             if (func_0020B850() == 0 && func_001BD360() == 0) {
                 func_002198D8(x1, y1, 0xA3, 0x10, 5);
@@ -187,28 +123,28 @@ void TOBtlInitInfoWinMes(void)
 
     D_003249AD = 0;
     D_00692502 = 0xFF;
-    D_006925B2 = D_00692478 + 0x50;
+    D_006925B2 = (u16)D_00692478[0] + 0x50;
     D_006925B4 = 0xC;
-    D_006925B6 = D_00692478 + 0x50;
+    D_006925B6 = (u16)D_00692478[0] + 0x50;
     D_006925B8 = 0xC;
     D_006925BA = 0x1AE;
     D_006925BC = 0x24;
     D_006925B0 = 0;
     for (i = 0; i < 4; i++) {
-        D_00692560[i].h0 = 0;
-        D_00692560[i].h2 = D_006925B2;
-        D_00692560[i].h4 = D_006925B4;
-        D_00692560[i].h6 = D_006925BA - D_006925B6;
-        D_00692560[i].hA = D_006925B6;
-        D_00692560[i].hC = D_006925B8;
-        D_00692560[i].hE = 0;
-        D_00692560[i].w10 = 0;
+        D_00692560[i].state = 0;
+        D_00692560[i].originX = D_006925B2;
+        D_00692560[i].originY = D_006925B4;
+        D_00692560[i].windowWidth = D_006925BA - D_006925B6;
+        D_00692560[i].x = D_006925B6;
+        D_00692560[i].y = D_006925B8;
+        D_00692560[i].textWidth = 0;
+        D_00692560[i].text = 0;
     }
 }
 
 void TOBtlCtrlInfoWinMes(void)
 {
-    Popup tmp[4];
+    BattleMessagePopup tmp[4];
     int i;
     int n;
 
@@ -232,33 +168,33 @@ void TOBtlCtrlInfoWinMes(void)
         }
         D_003249AD = 1;
     }
-    if (D_00692560[0].h0 == 8) {
+    if (D_00692560[0].state == 8) {
         return;
     }
     func_002EF0D0(tmp, 0, sizeof(tmp));
     for (i = 0; i < 4; i++) {
-        if (D_00692560[i].h0 != 0) {
-            D_00692560[i].hA -= 2;
+        if (D_00692560[i].state != 0) {
+            D_00692560[i].x -= 2;
         }
     }
     for (i = 0; i < 3; i++) {
-        if (D_00692560[i].h0 == 2 && D_00692560[i].hA + D_00692560[i].hE < D_006925BA - 0x14) {
-            D_00692560[i + 1].h0 = 2;
-            D_00692560[i + 1].hA = D_006925BA;
-            D_00692560[i + 1].w10 = D_00692560[i].w10;
-            D_00692560[i + 1].hC = D_00692560[i].hC;
-            D_00692560[i + 1].hE = D_00692560[i].hE;
-            D_00692560[i].h0 = 3;
+        if (D_00692560[i].state == 2 && D_00692560[i].x + D_00692560[i].textWidth < D_006925BA - 0x14) {
+            D_00692560[i + 1].state = 2;
+            D_00692560[i + 1].x = D_006925BA;
+            D_00692560[i + 1].text = D_00692560[i].text;
+            D_00692560[i + 1].y = D_00692560[i].y;
+            D_00692560[i + 1].textWidth = D_00692560[i].textWidth;
+            D_00692560[i].state = 3;
         }
     }
     for (i = 0; i < 4; i++) {
-        if (D_00692560[i].h0 == 3 && D_00692560[i].hA + D_00692560[i].hE < D_006925B6) {
-            D_00692560[i].h0 = 0;
+        if (D_00692560[i].state == 3 && D_00692560[i].x + D_00692560[i].textWidth < D_006925B6) {
+            D_00692560[i].state = 0;
         }
     }
     n = 0;
     for (i = 0; i < 4; i++) {
-        if (D_00692560[i].h0 != 0) {
+        if (D_00692560[i].state != 0) {
             tmp[n] = D_00692560[i];
             n++;
         }
@@ -267,7 +203,6 @@ void TOBtlCtrlInfoWinMes(void)
     D_006925B0 = n;
 }
 
-extern int _to_GetMessageWH(int id, u8 *s, s16 *outW, s16 *outH, int a4, int a5) __asm__("_TOGetMessageWH");
 extern u8 *_to_MsGetMenuChrInfo(s32, s32) __asm__("MsGetMenuChrInfo");
 extern void _to_func_001F37C8(u8 *, int, int) __asm__("func_001F37C8");
 extern R4Fx _to_limit_timer __asm__("D_00692658");
@@ -279,8 +214,8 @@ void TOBtlDrawInfoWinMes(void)
     if (D_003249AD != 0 && (MsGetSaveMenu()->options.flags >> 10) & 1) {
         func_001F1D60(D_006925B6, D_006925B8, D_006925BA, D_006925BC);
         for (i = 0; i < 4; i++) {
-            if (D_00692560[i].h0 != 0) {
-                func_001F37C8((void *)D_00692560[i].w10, D_00692560[i].hA, D_00692560[i].hC);
+            if (D_00692560[i].state != 0) {
+                func_001F37C8(D_00692560[i].text, D_00692560[i].x, D_00692560[i].y);
             }
         }
         TODrawScissorXYWH(0, 0, 0x1FF, 0x19F);
@@ -296,59 +231,59 @@ void TOBtlSetInfoWinParam(int id)
     int bits;
     int i;
     u8 *cnt;
-    s32 info;
+    u8 *info;
 
     func_002EF0D0(&D_00692508, 0, sizeof(InfoWinParam));
-    D_00692508.h0 = id;
-    D_00692508.h2 = 0x14;
-    D_00692508.h4 = 0;
-    D_00692508.h6 = 0;
-    D_00692508.h54 = MsGetRamChrHP(id);
-    D_00692508.h56 = MsGetRamChrHPmax(id);
-    bits = MsMenuBitStatus(D_00692508.h0);
+    D_00692508.character = id;
+    D_00692508.framesLeft = 0x14;
+    D_00692508.statusIndex = 0;
+    D_00692508.statusCount = 0;
+    D_00692508.hp = MsGetRamChrHP(id);
+    D_00692508.maxHp = MsGetRamChrHPmax(id);
+    bits = MsMenuBitStatus(D_00692508.character);
     for (i = 0; i < 0xC; i++) {
         if ((bits >> i) & 1) {
-            D_00692508.h8[D_00692508.h6++] = i + 0x1006;
+            D_00692508.statusText[D_00692508.statusCount++] = i + 0x1006;
         }
     }
-    cnt = MsMenuCountStatus(D_00692508.h0);
+    cnt = MsMenuCountStatus(D_00692508.character);
     for (i = 0; i < 0xD; i++) {
         if (cnt[i] != 0) {
-            D_00692508.h8[D_00692508.h6++] = i + 0x1012;
+            D_00692508.statusText[D_00692508.statusCount++] = i + 0x1012;
         }
     }
-    bits = MsMenuBitStatus2(D_00692508.h0);
+    bits = MsMenuBitStatus2(D_00692508.character);
     for (i = 0; i < 0xF; i++) {
         if ((bits >> i) & 1) {
-            D_00692508.h8[D_00692508.h6++] = i + 0x1020;
+            D_00692508.statusText[D_00692508.statusCount++] = i + 0x1020;
         }
     }
-    info = (int)MsGetMenuChrInfo(id, 1);
-    _TOGetMessageWH(0, (u8 *)info, &w, &h, 0, 0);
-    D_00692560[0].h0 = 2;
-    D_00692560[0].hE = w;
-    D_00692560[0].w10 = info;
+    info = MsGetMenuChrInfo(id, 1);
+    _TOGetMessageWH(0, info, &w, &h, 0, 0);
+    D_00692560[0].state = 2;
+    D_00692560[0].textWidth = w;
+    D_00692560[0].text = info;
     D_006925B0 = 1;
 }
 
 void TOBtlSetInfoWinMes(int a)
 {
     s16 size[2];
-    int text;
+    u8 *text;
 
     TOBtlInitInfoWinMes();
-    text = (int)MsGetMenuChrInfo(a, 1);
-    _to_GetMessageWH(0, (u8 *)text, &size[0], &size[1], 0, 0);
-    if (size[0] < D_00692560[0].h6) {
-        D_00692560[0].h0 = 8;
+    text = MsGetMenuChrInfo(a, 1);
+    _TOGetMessageWH(0, text, &size[0], &size[1], 0, 0);
+    if (size[0] < D_00692560[0].windowWidth) {
+        D_00692560[0].state = 8;
     } else {
-        D_00692560[0].h0 = 2;
+        D_00692560[0].state = 2;
     }
     D_006925B0 = 1;
-    D_00692560[0].hA = D_006925B2;
-    D_00692560[0].hC = D_006925B4;
-    D_00692560[0].hE = size[0];
-    D_00692560[0].w10 = text;
+    D_00692560[0].x = D_006925B2;
+    D_00692560[0].y = D_006925B4;
+    D_00692560[0].textWidth = size[0];
+    D_00692560[0].text = text;
 }
 
 int func_002195F8(int id, int kind)
@@ -398,13 +333,13 @@ void func_00219798(int a, int x, int y)
     int w[2];
     u8 *text;
 
-    if (--D_00692508.h2 == -1) {
-        D_00692508.h2 = 0x14;
-        if (++D_00692508.h4 == D_00692508.h6) {
-            D_00692508.h4 = 0;
+    if (--D_00692508.framesLeft == -1) {
+        D_00692508.framesLeft = 0x14;
+        if (++D_00692508.statusIndex == D_00692508.statusCount) {
+            D_00692508.statusIndex = 0;
         }
     }
-    text = (u8 *)MsMenuGetText(1, D_00692508.h8[D_00692508.h4], 1);
+    text = MsMenuGetText(1, D_00692508.statusText[D_00692508.statusIndex], 1);
     if (func_0020B850() == 0 && func_001BD360() == 0) {
         func_0020E788(text, &w[0]);
         func_001F5790(text, x + (0xA9 - w[0]) / 2, y);
@@ -450,62 +385,47 @@ void func_002198D8(int x, int y, int w, int h, int col)
     func_001F26B0(&q);
 }
 
-typedef struct LibraState {
-    s16 h0;
-    s16 h2;
-    s16 h4;
-    s16 h6;
-    s16 h8;
-    u16 hA[36];
-    s16 h52;
-    s16 h54;
-    s16 h56;
-    s16 h58;
-} LibraState;
-
-extern LibraState D_006925C0;
-
 void func_00219DA0(int v)
 {
     int i;
     u8 *p;
     u16 b;
 
-    D_006925C0.h4 = 20;
-    D_006925C0.h2 = v;
-    D_006925C0.h6 = 0;
-    D_006925C0.h8 = 0;
-    D_006925C0.h56 = MsGetRamChrHP(v);
-    D_006925C0.h58 = MsGetRamChrHPmax(v);
-    p = (u8 *)((int (*)(int))func_001DC300)(v);
+    D_006925C0.info.framesLeft = 20;
+    D_006925C0.info.character = v;
+    D_006925C0.info.statusIndex = 0;
+    D_006925C0.info.statusCount = 0;
+    D_006925C0.info.hp = MsGetRamChrHP(v);
+    D_006925C0.info.maxHp = MsGetRamChrHPmax(v);
+    p = func_001DC300(v);
     for (i = 0; i < 12; i++) {
         if (i == 11) {
             if (p[11] == 0) {
-                D_006925C0.hA[D_006925C0.h8++] = 0x1011;
+                D_006925C0.info.statusText[D_006925C0.info.statusCount++] = 0x1011;
             }
         } else {
             if (p[i] == 0xFF) {
-                D_006925C0.hA[D_006925C0.h8++] = i + 0x1006;
+                D_006925C0.info.statusText[D_006925C0.info.statusCount++] = i + 0x1006;
             }
         }
     }
-    p = (u8 *)((int (*)(int))func_001DC320)(v);
+    p = func_001DC320(v);
     for (i = 0; i < 13; i++) {
         if (p[i] == 0xFF) {
-            D_006925C0.hA[D_006925C0.h8++] = i + 0x1012;
+            D_006925C0.info.statusText[D_006925C0.info.statusCount++] = i + 0x1012;
         }
     }
-    b = ((u16 (*)(int))func_001DC340)(v);
+    b = func_001DC340(v);
     for (i = 0; i < 15; i++) {
         if (i != 9 && ((b >> i) & 1)) {
-            D_006925C0.hA[D_006925C0.h8++] = i + 0x1020;
+            D_006925C0.info.statusText[D_006925C0.info.statusCount++] = i + 0x1020;
         }
     }
 }
 
 s16 func_00219F40(void)
 {
-    return D_006925C0.h0;
+    return D_006925C0.phase;
 }
 
 extern char D_00570EB8[];
@@ -562,22 +482,22 @@ void TOBtlInitLibraWindow(void)
     TOSeqGetPoint(2, D_00570EF8, &D_00692642, &D_00692644);
     TOSeqGetRect(2, D_00570F00, &D_00692646, &D_00692648, &D_0069264A, &D_0069264C);
     TOSeqGetRect(2, D_00570F08, &D_0069264E, &D_00692650, &D_00692652, &D_00692654);
-    func_002EF0D0(&D_006925C0, 0, 0x5A);
-    D_006925C0.h0 = 0;
+    func_002EF0D0(&D_006925C0, 0, sizeof(LibraState));
+    D_006925C0.phase = 0;
 }
 
 void func_0021A128(void)
 {
-    switch (D_006925C0.h0) {
+    switch (D_006925C0.phase) {
     case 0:
         break;
     case 1:
         TOSeqStartSceneDrawContinue(2, D_00570F10);
-        D_006925C0.h0++;
+        D_006925C0.phase++;
         break;
     case 2:
         if (TOSeqCheckTermScene(2, D_00570F10) == 1) {
-            D_006925C0.h0++;
+            D_006925C0.phase++;
         }
         break;
     case 4:
@@ -588,21 +508,21 @@ void func_0021A128(void)
         /* fallthrough */
     case 3:
     case 6:
-        D_006925C0.h0++;
+        D_006925C0.phase++;
         break;
     case 7:
         TOSeqStopScene(2, D_00570F10);
-        D_006925C0.h0++;
+        D_006925C0.phase++;
         break;
     case 8:
-        D_006925C0.h0 = 0;
+        D_006925C0.phase = 0;
         break;
     }
 }
 
 void func_0021A200(void)
 {
-    switch (D_006925C0.h0) {
+    switch (D_006925C0.phase) {
     case 0:
     case 1:
     case 2:
@@ -622,14 +542,14 @@ void func_0021A200(void)
 
 void func_0021A280(int v)
 {
-    D_006925C0.h0 = 1;
-    D_006925C0.h2 = v;
+    D_006925C0.phase = 1;
+    D_006925C0.info.character = v;
     func_00219DA0(v);
 }
 
 void func_0021A2A0(void)
 {
-    D_006925C0.h0 = 6;
+    D_006925C0.phase = 6;
 }
 
 extern s16 D_00692622, D_00692624, D_00692626, D_0069262A, D_0069262C;
@@ -637,8 +557,6 @@ extern s16 D_0069262E, D_00692630, D_00692632, D_00692634, D_00692636, D_0069263
 extern s16 D_0069263A, D_0069263C, D_0069263E, D_00692640, D_00692642, D_00692644;
 extern s16 D_00692646, D_00692648, D_0069264A;
 extern char D_00570E30[];
-
-extern void _void_func_001F63B8(int, int, int, int) __asm__("func_001F63B8"); /* DEBT(TYPE): funcs.h declares int */
 
 void _TOBtlDrawLibraLeft(s32 x, s32 y)
 {
@@ -648,42 +566,42 @@ void _TOBtlDrawLibraLeft(s32 x, s32 y)
     int py1;
     int i;
 
-    _TOGetMessageWH(0, (u8 *)func_001BB190(D_006925C0.h2), &dim[0], &dim[1], 0, 0);
-    func_001F3808((void *)func_001BB190(D_006925C0.h2), x + D_00692622 + (D_00692626 - dim[0]) / 2, y + D_00692624, 0);
+    _TOGetMessageWH(0, func_001BB190(D_006925C0.info.character), &dim[0], &dim[1], 0, 0);
+    func_001F3808(func_001BB190(D_006925C0.info.character), x + D_00692622 + (D_00692626 - dim[0]) / 2, y + D_00692624, 0);
     px = x + D_0069262A;
     py = y + D_0069262C;
     func_001F0328(px, py, 0x9D, 0xE, 0x42000000, 0x42000000);
     TOMkpShapeXY(0xE9, px, py);
     py1 = py + 1;
-    _void_func_001F63B8(MsGetRamChrHP(D_006925C0.h2), px + 0x50, py1, 0);
+    func_001F63B8(MsGetRamChrHP(D_006925C0.info.character), px + 0x50, py1, 0);
     func_001F64A0(D_00570E30, px + 0x55, py1);
-    _void_func_001F63B8(MsGetRamChrHPmax(D_006925C0.h2), px + 0x9B, py1, 0);
+    func_001F63B8(MsGetRamChrHPmax(D_006925C0.info.character), px + 0x9B, py1, 0);
     TOMkpShapeXY(0x1F8, D_0069261A + D_0069262E, D_0069261C + D_00692630);
-    func_001F5E80(MsGetRamChrStr(D_006925C0.h2), x + D_00692632, y + D_00692634, 0);
+    func_001F5E80(MsGetRamChrStr(D_006925C0.info.character), x + D_00692632, y + D_00692634, 0);
     TOMkpShapeXY(0x1F9, D_0069261A + D_00692636, D_0069261C + D_00692638);
-    func_001F5E80(MsGetRamChrMag(D_006925C0.h2), x + D_0069263A, y + D_0069263C, 0);
+    func_001F5E80(MsGetRamChrMag(D_006925C0.info.character), x + D_0069263A, y + D_0069263C, 0);
     px = x + D_0069263E;
     py = y + D_00692640;
     for (i = 0; i < 4; i++) {
         func_002198D8(px, py, 0xA3, 0x10, i);
         func_002198D8(px, py, 0xA3, 1, 6);
-        func_00219688(D_006925C0.h2, i, px, py);
+        func_00219688(D_006925C0.info.character, i, px, py);
         py += 0x10;
     }
     func_002198D8(px, py, 0xA3, 1, 6);
     TOMkpShapeXY(0x1FA, x + D_00692642, y + D_00692644);
-    if (D_006925C0.h8 > 0) {
-        int text;
-        D_006925C0.h4--;
-        if (D_006925C0.h4 == -1) {
-            D_006925C0.h4 = 20;
-            D_006925C0.h6++;
-            if (D_006925C0.h6 == D_006925C0.h8) {
-                D_006925C0.h6 = 0;
+    if (D_006925C0.info.statusCount > 0) {
+        u8 *text;
+        D_006925C0.info.framesLeft--;
+        if (D_006925C0.info.framesLeft == -1) {
+            D_006925C0.info.framesLeft = 20;
+            D_006925C0.info.statusIndex++;
+            if (D_006925C0.info.statusIndex == D_006925C0.info.statusCount) {
+                D_006925C0.info.statusIndex = 0;
             }
         }
-        text = MsMenuGetText(1, ((u16 *)((u8 *)&D_006925C0 + 0xA))[D_006925C0.h6], 1);
-        _TOGetMessageWH(0, (u8 *)text, &dim[0], &dim[1], 0, 0);
+        text = MsMenuGetText(1, D_006925C0.info.statusText[D_006925C0.info.statusIndex], 1);
+        _TOGetMessageWH(0, text, &dim[0], &dim[1], 0, 0);
         func_001F3808(text, x + D_00692646 + (D_0069264A - dim[0]) / 2, y + D_00692648, 0);
     }
 }
@@ -722,35 +640,35 @@ void TOBtlInitLimitTimer(void)
 
 void func_0021A7A8(s16 a, s16 b)
 {
-    D_00692658.x4 = a;
-    D_00692658.x6 = b;
+    D_00692658.x = a;
+    D_00692658.y = b;
 }
 
 void func_0021A7C0(float f)
 {
-    D_00692658.f10 = f;
-    D_00692658.f14 = f;
-    D_00692658.f18 = f;
-    D_00692658.on = 1;
+    D_00692658.duration = f;
+    D_00692658.remaining = f;
+    D_00692658.displayed = f;
+    D_00692658.state = 1;
 }
 
 void TOBtlCtrlLimitTimer(void)
 {
     int r;
 
-    if (D_00692658.on == 2) {
-        D_00692658.fC += 1.0f;
+    if (D_00692658.state == 2) {
+        D_00692658.elapsedFrames += 1.0f;
         if (TOGetFFXVideoMode() == 0) {
-            D_00692658.f14 = D_00692658.f10 - D_00692658.fC / 30.0f;
+            D_00692658.remaining = D_00692658.duration - D_00692658.elapsedFrames / 30.0f;
         } else {
-            D_00692658.f14 = D_00692658.f10 - D_00692658.fC / 25.0f;
+            D_00692658.remaining = D_00692658.duration - D_00692658.elapsedFrames / 25.0f;
         }
-        if (D_00692658.f14 <= 0.0) {
-            D_00692658.f14 = 0.0f;
-            D_00692658.f18 = 0.0f;
+        if (D_00692658.remaining <= 0.0) {
+            D_00692658.remaining = 0.0f;
+            D_00692658.displayed = 0.0f;
         } else {
             r = func_001ACEA0() % 10;
-            D_00692658.f18 = (float)((int)(D_00692658.f14 * 10.0f) * 10 + r) / 100.0f;
+            D_00692658.displayed = (float)((int)(D_00692658.remaining * 10.0f) * 10 + r) / 100.0f;
         }
     }
 }
@@ -758,13 +676,13 @@ void TOBtlCtrlLimitTimer(void)
 
 void func_0021A8F0(void)
 {
-    if (D_00692658.on != 0) {
-        if (D_00692658.f18 < 1.0) {
-            func_001FCB88(D_00692658.f18, D_00692658.x4, D_00692658.x6, 0x80008080);
+    if (D_00692658.state != 0) {
+        if (D_00692658.displayed < 1.0) {
+            func_001FCB88(D_00692658.displayed, D_00692658.x, D_00692658.y, 0x80008080);
             __asm__ volatile(""); /* DEBT(ORDER): prevent a sibling jump. */
             return;
         } else {
-            func_001FCB88(D_00692658.f18, D_00692658.x4, D_00692658.x6, 0x80808080);
+            func_001FCB88(D_00692658.displayed, D_00692658.x, D_00692658.y, 0x80808080);
             return;
         }
     }
@@ -772,8 +690,8 @@ void func_0021A8F0(void)
 
 void TOBtlStartLimitTimer(void)
 {
-    if (D_00692658.on != 2) {
-        D_00692658.on = 2;
+    if (D_00692658.state != 2) {
+        D_00692658.state = 2;
         if (SndIsSepPlay(0x8000004E) != 0) {
             return;
         }
@@ -783,7 +701,7 @@ void TOBtlStartLimitTimer(void)
 
 void TOBtlStopLimitTimer(void)
 {
-    D_00692658.on = 1;
+    D_00692658.state = 1;
     if (SndIsSepPlay(0x8000004E)) {
         SndSepStop(0x8000004E);
     }
@@ -791,7 +709,7 @@ void TOBtlStopLimitTimer(void)
 
 void TOBtlStandbyLimitTimer(void)
 {
-    D_00692658.on = 1;
+    D_00692658.state = 1;
     if (SndIsSepPlay(0x8000004E)) {
         SndSepStop(0x8000004E);
     }
@@ -799,7 +717,7 @@ void TOBtlStandbyLimitTimer(void)
 
 void TOBtlClearLimitTimer(void)
 {
-    D_00692658.on = 0;
+    D_00692658.state = 0;
     if (SndIsSepPlay(0x8000004E)) {
         SndSepStop(0x8000004E);
     }
@@ -908,7 +826,7 @@ void TOBtlCtrlAuronLimitWindow(void)
 void func_0021AD80(void)
 {
     s16 size[2];
-    int id;
+    u8 *text;
     int i;
 
     switch (D_00692678.state) {
@@ -927,9 +845,9 @@ void func_0021AD80(void)
         for (i = D_00692678.h8; i < D_00692678.wC; i++) {
             func_001FC770(D_00692678.w10[i], D_00692678.h2 + i * 30, D_00692678.h4);
         }
-        id = MsGetRomBtlText(0x3011, 0);
-        _to_GetMessageWH(0, (u8 *)id, &size[0], &size[1], 0, 0);
-        func_001F3808(id, (0x200 - size[0]) / 2, D_00692656, 0);
+        text = MsGetRomBtlText(0x3011, 0);
+        _TOGetMessageWH(0, text, &size[0], &size[1], 0, 0);
+        func_001F3808(text, (0x200 - size[0]) / 2, D_00692656, 0);
         break;
     }
 }
@@ -1077,7 +995,7 @@ void TOBtlCtrlTidusLimitWindow(void)
 void func_0021B358(void)
 {
     s16 size[2];
-    int id;
+    u8 *text;
 
     switch (D_00692690.state) {
     case 0:
@@ -1095,9 +1013,9 @@ void func_0021B358(void)
         func_00201B60(D_00692690.h2, D_00692690.h4, D_00692690.h6);
         func_001F0328(D_00692690.h8, D_00692690.h4, D_00692690.hC, 9, D_00692690.w14, D_00692690.w14);
         TOMkpShapeXY(0x1DD, D_00692690.hE, D_00692690.h4);
-        id = MsGetRomBtlText(0x3010, 0);
-        _to_GetMessageWH(0, (u8 *)id, &size[0], &size[1], 0, 0);
-        func_001F3808(id, (0x200 - size[0]) / 2, D_00692656, 0);
+        text = MsGetRomBtlText(0x3010, 0);
+        _TOGetMessageWH(0, text, &size[0], &size[1], 0, 0);
+        func_001F3808(text, (0x200 - size[0]) / 2, D_00692656, 0);
         break;
     }
 }
@@ -1260,7 +1178,7 @@ void TOBtlCtrlLuluLimitWindow(void)
 void func_0021B9C8(void)
 {
     s16 size[2];
-    int id;
+    u8 *text;
 
     switch (D_006926A8.state) {
     case 0:
@@ -1277,9 +1195,9 @@ void func_0021B9C8(void)
         func_001FCC88(D_006926A8.b17, D_006926A8.h10, D_006926A8.h12, 0x80808080);
         func_001F0580(D_006926A8.h2, D_006926A8.h4, D_006926A8.h14, 9, D_006926A8.w8, D_006926A8.wC, D_006926A8.h6);
         func_00201B60(D_006926A8.h2, D_006926A8.h4, D_006926A8.h6);
-        id = MsGetRomBtlText(0x3012, 0);
-        _to_GetMessageWH(0, (u8 *)id, &size[0], &size[1], 0, 0);
-        func_001F3808(id, (0x200 - size[0]) / 2, D_00692656, 0);
+        text = MsGetRomBtlText(0x3012, 0);
+        _TOGetMessageWH(0, text, &size[0], &size[1], 0, 0);
+        func_001F3808(text, (0x200 - size[0]) / 2, D_00692656, 0);
         break;
     }
 }
@@ -1358,7 +1276,7 @@ int func_0021BC98(void)
 void TOBtlDrawWakkaLimitWindow(void)
 {
     s16 size[2];
-    int text;
+    u8 *text;
 
     if (D_003249AE != 0) {
         TOTransTexture();
@@ -1368,7 +1286,7 @@ void TOBtlDrawWakkaLimitWindow(void)
         TOSeqDraw(2, 4);
         if (TOSeqGetSceneStatus(2, D_00571138) == 3) {
             text = MsGetRomBtlText(0x3013, 0);
-            _to_GetMessageWH(0, (u8 *)text, &size[0], &size[1], 0, 0);
+            _TOGetMessageWH(0, text, &size[0], &size[1], 0, 0);
             func_001F3808(text, (0x200 - size[0]) / 2, D_00692656, 0);
         }
         func_001EF978();
@@ -1669,8 +1587,8 @@ void TOBtlDrawStatusWin(void)
                     w = func_00205E78(MsGetSaveChrName(D_006926E8[i]), 1);
                     func_001F3B10(MsGetSaveChrName(D_006926E8[i]), p30[0] - w, p30[1], D_006926F0[i].pad19[0], 1);
                 } else {
-                    _TOGetMessageWH(0, (u8 *)func_001BB190(D_006926E8[i]), &w, &h, 0, 0);
-                    func_001F3808((void *)func_001BB190(D_006926E8[i]), p30[0] - w, p30[1], D_006926F0[i].pad19[0]);
+                    _TOGetMessageWH(0, func_001BB190(D_006926E8[i]), &w, &h, 0, 0);
+                    func_001F3808(func_001BB190(D_006926E8[i]), p30[0] - w, p30[1], D_006926F0[i].pad19[0]);
                 }
                 TOMkpShapeXY(0xE9, p60[0], p60[1]);
                 func_001F5E80(D_006926F0[i].hp_disp, p70[0], p70[1], D_006926F0[i].pad19[0]);
@@ -1690,8 +1608,8 @@ void TOBtlDrawStatusWin(void)
                     w = func_00205E78(MsGetSaveChrName(D_006926E8[i]), 1);
                     func_001F3B10(MsGetSaveChrName(D_006926E8[i]), p30[0] - w, p30[1], D_006926F0[i].pad19[0], 1);
                 } else {
-                    _TOGetMessageWH(0, (u8 *)func_001BB190(D_006926E8[i]), &w, &h, 0, 0);
-                    func_001F3808((void *)func_001BB190(D_006926E8[i]), p30[0] - w, p30[1], D_006926F0[i].pad19[0]);
+                    _TOGetMessageWH(0, func_001BB190(D_006926E8[i]), &w, &h, 0, 0);
+                    func_001F3808(func_001BB190(D_006926E8[i]), p30[0] - w, p30[1], D_006926F0[i].pad19[0]);
                 }
                 TOMkpShapeXY(0xE9, p60[0], p60[1]);
                 func_001F5E80(D_006926F0[i].hp_disp, p70[0], p70[1], D_006926F0[i].pad19[0]);
@@ -1710,8 +1628,8 @@ void TOBtlDrawStatusWin(void)
                     w = func_00205E78(MsGetSaveChrName(D_006926E8[i]), 1);
                     func_001F3B10(MsGetSaveChrName(D_006926E8[i]), p30[0] - w, p30[1], D_006926F0[i].pad19[0], 1);
                 } else {
-                    _TOGetMessageWH(0, (u8 *)func_001BB190(D_006926E8[i]), &w, &h, 0, 0);
-                    func_001F3808((void *)func_001BB190(D_006926E8[i]), p30[0] - w, p30[1], D_006926F0[i].pad19[0]);
+                    _TOGetMessageWH(0, func_001BB190(D_006926E8[i]), &w, &h, 0, 0);
+                    func_001F3808(func_001BB190(D_006926E8[i]), p30[0] - w, p30[1], D_006926F0[i].pad19[0]);
                 }
                 TOMkpShapeXY(0xEA, p60[0], p60[1]);
                 func_001F5E80(D_006926F0[i].mp_disp, p70[0], p70[1], D_006926F0[i].pad19[0]);
@@ -1730,8 +1648,8 @@ void TOBtlDrawStatusWin(void)
                     w = func_00205E78(MsGetSaveChrName(D_006926E8[i]), 1);
                     func_001F3B10(MsGetSaveChrName(D_006926E8[i]), p30[0] - w, p30[1], D_006926F0[i].pad19[0], 1);
                 } else {
-                    _TOGetMessageWH(0, (u8 *)func_001BB190(D_006926E8[i]), &w, &h, 0, 0);
-                    func_001F3808((void *)func_001BB190(D_006926E8[i]), p30[0] - w, p30[1], D_006926F0[i].pad19[0]);
+                    _TOGetMessageWH(0, func_001BB190(D_006926E8[i]), &w, &h, 0, 0);
+                    func_001F3808(func_001BB190(D_006926E8[i]), p30[0] - w, p30[1], D_006926F0[i].pad19[0]);
                 }
                 if (D_006926F0[i].st_cnt != 0) {
                     if (D_006926F0[i].timer-- <= 0) {
@@ -1741,9 +1659,9 @@ void TOBtlDrawStatusWin(void)
                         }
                     }
                     if (func_0020B850() == 0 && func_001BD360() == 0) {
-                        func_001F5790((u8 *)MsMenuGetText(1, D_006926F0[i].st_buf[D_006926F0[i].pad3E], 1), p60[0], p70[1]);
+                        func_001F5790(MsMenuGetText(1, D_006926F0[i].st_buf[D_006926F0[i].pad3E], 1), p60[0], p70[1]);
                     } else {
-                        func_001F37C8((void *)MsMenuGetText(1, D_006926F0[i].st_buf[D_006926F0[i].pad3E], 1), p60[0], p70[1]);
+                        func_001F37C8(MsMenuGetText(1, D_006926F0[i].st_buf[D_006926F0[i].pad3E], 1), p60[0], p70[1]);
                     }
                 }
                 break;

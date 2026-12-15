@@ -9,9 +9,6 @@
 #include "ffx/v5.h"
 #include "ffx/w7.h"
 
-/* ATEL passes the same address through an integer stack slot. */
-#define BATTLE_END_MESSAGE(id) ((u8 *)TkBtlEndGetText(id))
-
 int func_00220F30(void)
 {
     s32 buf;
@@ -31,9 +28,9 @@ int func_00220F30(void)
         func_00206860(7, 0, 0);
         func_00206888(7, 0, text);
         func_002040F8(7);
-        D_003257A8 = BATTLE_END_MESSAGE(0x401B);
+        D_003257A8 = TkBtlEndGetText(0x401B);
     } else {
-        D_003257A8 = BATTLE_END_MESSAGE(0x401C);
+        D_003257A8 = TkBtlEndGetText(0x401C);
     }
     return n;
 }
@@ -53,7 +50,7 @@ void func_00221040(u8 *a, u8 *b)
     }
 }
 
-int TkBtlEndGetText(int a)
+void *TkBtlEndGetText(int a)
 {
     return MsMenuGetBtlEndText(a, MsGetSaveConfigHiragana());
 }
@@ -524,13 +521,13 @@ again:
     case 20:
         *state = 0x15;
         D_00693314 = 0;
-        func_00221040(0, BATTLE_END_MESSAGE(0x4006));
+        func_00221040(0, TkBtlEndGetText(0x4006));
         break;
     case 21:
         TOSeqStartScene(1, D_005711C0);
         if (D_0069330C == 0) {
             D_00693314++;
-            D_003257A8 = BATTLE_END_MESSAGE(0x4014);
+            D_003257A8 = TkBtlEndGetText(0x4014);
             D_00693318 = 0x105;
             if (D_00693314 >= 7) {
                 if ((D_0031FCC0 & 0xFF00FF) == 0) {
@@ -566,7 +563,7 @@ again:
     case 25:
         SndSepStop(0x80000018);
         if (D_0069331C == 0) {
-            D_003257A4 = BATTLE_END_MESSAGE(0x4005);
+            D_003257A4 = TkBtlEndGetText(0x4005);
         }
         *state = 0x1A;
         break;
@@ -591,7 +588,7 @@ again:
     case 28:
         TOSeqStartScene(1, D_005711C8);
         D_0069330A = 0x80;
-        func_00221040(0, BATTLE_END_MESSAGE(0x4009));
+        func_00221040(0, TkBtlEndGetText(0x4009));
         *state = 0x1E;
         break;
     case 29: {
@@ -599,8 +596,8 @@ again:
         TOSeqStartScene(1, D_005711C0);
         TOSeqStartScene(1, D_005711C8);
         D_0069330A = 0x80;
-        t0 = BATTLE_END_MESSAGE(0x4009);
-        t1 = BATTLE_END_MESSAGE(0x4009);
+        t0 = TkBtlEndGetText(0x4009);
+        t1 = TkBtlEndGetText(0x4009);
         func_00221040(t0, t1);
         *state = 0x1E;
         break;
@@ -611,7 +608,7 @@ again:
         }
         break;
     case 31:
-        D_003257A4 = BATTLE_END_MESSAGE(0x400A);
+        D_003257A4 = TkBtlEndGetText(0x400A);
         *state = 0x20;
         break;
     case 32:
@@ -1620,8 +1617,8 @@ void TkBtlEndInit(int a0, int a1)
     u8 *t0;
     u8 *t1;
 
-    D_003257A4 = BATTLE_END_MESSAGE(0x4004);
-    D_003257A8 = BATTLE_END_MESSAGE(0x4013);
+    D_003257A4 = TkBtlEndGetText(0x4004);
+    D_003257A8 = TkBtlEndGetText(0x4013);
     D_00693318 = 0xD0;
     D_00693334 = 0;
     D_00693338[1] = 0;
@@ -1681,8 +1678,8 @@ void TkBtlEndInit(int a0, int a1)
             func_001C0598(MsGetSaveWeapon(btlgetdata.equipmentIds[i], &buf2));
         }
     }
-    t0 = BATTLE_END_MESSAGE(0x4000);
-    t1 = BATTLE_END_MESSAGE(0x4000);
+    t0 = TkBtlEndGetText(0x4000);
+    t1 = TkBtlEndGetText(0x4000);
     func_00221040(t0, t1);
     func_002416C0(D_00693128, 0x15, 0xC);
     func_002416C0(D_00693158, 0x79, 0xC);

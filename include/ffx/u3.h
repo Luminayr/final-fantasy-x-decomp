@@ -99,18 +99,16 @@ int TOGetChangeMacroWordCount(int a, u8 *b);
 void TOSetMessageFunc(int i, int v);
 void TOGetControlPadStatus(int i);
 
-/* Message popup state D_00692560. DEBT(NAME): fields named by offset */
-typedef struct U3Popup {
-    s16 h0;
-    u8 pad02[4];
-    s16 h6;
-    u8 pad08[2];
-    s16 hA;
-    s16 hC;
-    s16 hE;
-    s32 w10;
-} U3Popup;
-extern U3Popup D_00692560;
+typedef struct BattleMessagePopup {
+    s16 state;
+    s16 originX, originY;
+    s16 windowWidth;
+    s16 unk08;
+    s16 x, y;
+    s16 textWidth;
+    u8 *text;
+} BattleMessagePopup;
+extern BattleMessagePopup D_00692560[4];
 extern s16 D_006925B0;
 extern s16 D_006925B2;
 extern s16 D_006925B4;

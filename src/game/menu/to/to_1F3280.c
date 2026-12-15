@@ -8,7 +8,6 @@
 
 void TODrawScissorXYWH(int x, int y, int w, int h);
 void func_001FA7D0(int x, int y, int w, int h);
-int MsMenuGetText(int a, int b, int c);
 void *TOAddPktMenuIcon(void *list, int x, int y, u8 icon);
 void func_001F37C8(void *a, int b, int c);
 
@@ -43,7 +42,7 @@ void TOBtlDrawWeaponAbilityWindow(int id, int x, int y)
     func_001FA7D0(x, y, maxW + 0x2A, w->slots * 20 + 6);
     for (i = 0; i < w->slots; i++) {
         if (w->abilities[i] == 0xFF) {
-            func_001F37C8((void *)MsMenuGetText(1, 0x1005, 0), x + 0xD, i * 20 + y + 7);
+            func_001F37C8(MsMenuGetText(1, 0x1005, 0), x + 0xD, i * 20 + y + 7);
         } else {
             BattleAutoAbility *ab = MsGetRomAbility(w->abilities[i], &base.bytes);
             void *str = base.bytes + ab->name.parts[0].offset;

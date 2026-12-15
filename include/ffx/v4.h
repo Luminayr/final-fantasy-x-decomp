@@ -20,7 +20,7 @@ int MsCheckLeftWindow(int id);
 int func_00210898(BattleMenuWindow *window);
 
 extern s8 D_003249AD;
-/* popup window rectangle (follows the four U3Popup records at D_00692560) */
+/* popup window rectangle (follows the four BattleMessagePopup records at D_00692560) */
 extern s16 D_006925B6;
 extern s16 D_006925B8;
 extern s16 D_006925BA;
@@ -125,7 +125,6 @@ extern s16 D_003238CE;
 void func_002040F8(int i);
 void func_00206860(int r, int c, int v);
 void func_00206888(int r, int c, MenuMacroValue v);
-int TkBtlEndGetText(int a);
 extern u8 *D_003257A8;
 
 /* icon tables copied to the stack by func_00219688 */

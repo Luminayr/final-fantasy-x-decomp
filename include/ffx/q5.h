@@ -103,7 +103,21 @@ extern s16 D_003249A8;
 
 extern s8 D_003249AA;
 
-extern s16 D_006925C0;
+typedef struct InfoWinParam {
+    s16 character;
+    s16 framesLeft;
+    s16 statusIndex, statusCount;
+    u16 statusText[38];
+    s16 hp, maxHp;
+} InfoWinParam;
+
+typedef struct LibraState {
+    s16 phase;
+    InfoWinParam info;
+} LibraState;
+
+extern InfoWinParam D_00692508;
+extern LibraState D_006925C0;
 
 
 
@@ -410,16 +424,14 @@ typedef struct Ent32 {
 } Ent32;
 extern Ent32 D_0068F440[][8];
 
-typedef struct FxState {
-    s32 on;
-    s16 x4;
-    s16 x6;
-    u8 pad8[8];
-    float f10;
-    float f14;
-    float f18;
-} FxState;
-extern FxState D_00692658;
+typedef struct LimitTimerState {
+    s32 state;
+    s16 x, y;
+    s32 unk08;
+    float elapsedFrames;
+    float duration, remaining, displayed;
+} LimitTimerState;
+extern LimitTimerState D_00692658;
 
 void TOInitPadData(void);
 

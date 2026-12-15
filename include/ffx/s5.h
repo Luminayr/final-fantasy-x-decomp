@@ -87,7 +87,6 @@ u16 func_00125D60(int a);
 void TODrawMenuPlateXYWC2_Rfix(int a, int b, int c, int d, int e, int f, int g);
 void TOMkpShapeXY(int a, int b, int c);
 int func_00221128(int a);
-void func_001F63B8(int a, int b, int c, int d);
 void func_001FE298(int a, int b, int c, int d, int e, int f, int g);
 void func_001F5E80(int a, int b, int c, int d);
 int func_00221108(int a);

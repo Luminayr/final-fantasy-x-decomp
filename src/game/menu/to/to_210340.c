@@ -222,8 +222,8 @@ void func_002105D0(BattleMenuWindow *o)
         break;
     case 21:
     case 22:
-        o->label[0] = (u8 *)MsGetRomBtlText(0x3014, 0);
-        o->label[1] = (u8 *)MsGetRomBtlText(0x3015, 0);
+        o->label[0] = MsGetRomBtlText(0x3014, 0);
+        o->label[1] = MsGetRomBtlText(0x3015, 0);
         o->nlabels = 2;
         o->nfields = 2;
         o->showZero = 1;
@@ -1206,12 +1206,12 @@ int func_00212BF8(BattleMenuWindow *o)
 
     maxW = 0;
 
-    o->label[0] = (u8 *)MsGetRomBtlText(0x3014, 0);
+    o->label[0] = MsGetRomBtlText(0x3014, 0);
     _TOGetMessageWH(0, o->label[0], &w, &h, 0, 0);
     if (w > maxW) {
         maxW = w;
     }
-    o->label[1] = (u8 *)MsGetRomBtlText(0x3015, 0);
+    o->label[1] = MsGetRomBtlText(0x3015, 0);
     _TOGetMessageWH(0, o->label[1], &w, &h, 0, 0);
     if (w > maxW) {
         maxW = w;

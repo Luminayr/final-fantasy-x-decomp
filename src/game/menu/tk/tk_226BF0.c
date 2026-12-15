@@ -347,7 +347,7 @@ u8 *func_00227768(int id) {
     return pos;
 }
 
-u8 *func_002277C0(int a0) { return (u8 *)MsMenuGetText(5, a0, MsGetSaveConfigHiragana()); }
+u8 *func_002277C0(int a0) { return MsMenuGetText(5, a0, MsGetSaveConfigHiragana()); }
 
 extern s16 D_00325878[2];
 

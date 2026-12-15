@@ -414,7 +414,7 @@ u8 *func_00256F58(u8 *base, BattleTextOffset *tbl)
 
 u8 *func_00256FA0(int a)
 {
-    return (u8 *)MsMenuGetText(9, a, MsGetSaveConfigHiragana() & 1);
+    return MsMenuGetText(9, a, MsGetSaveConfigHiragana() & 1);
 }
 
 u8 *func_00256FD8(int a)
@@ -424,7 +424,7 @@ u8 *func_00256FD8(int a)
 
 u8 *func_00257010(int a)
 {
-    return (u8 *)MsMenuGetText(0xB, a, MsGetSaveConfigHiragana() & 1);
+    return MsMenuGetText(0xB, a, MsGetSaveConfigHiragana() & 1);
 }
 
 void func_00257048(s64 a, s64 b) {

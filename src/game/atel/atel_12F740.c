@@ -392,7 +392,7 @@ void func_00130400(Actor *a, AtelOpState *st, ScriptCtx *ctx)
     u16 wpn;
     s32 box_id;
     s32 win;
-    s32 text;
+    u8 *text;
 
     EvGameState *ctrl;
 
@@ -447,7 +447,7 @@ void func_00130400(Actor *a, AtelOpState *st, ScriptCtx *ctx)
     func_00129FF8(a, st, ctx);
     AtelPushStackInteger(a, ctx, win);
     AtelPushStackInteger(a, ctx, 0);
-    AtelPushStackInteger(a, ctx, text);
+    AtelPushStackInteger(a, ctx, (s32)text);
     func_00129E88(a, st, ctx);
     AtelPushStackInteger(a, ctx, win);
     AtelPushStackInteger(a, ctx, 0);
@@ -2035,7 +2035,6 @@ void func_001339B8(Actor *actor, void *op, ScriptCtx *ctx)
         AtelPushStackInteger(actor,ctx,value);
     }
 }
-extern int _atel_func_00133A50(int x) __asm__("func_00133A50");
 
 int func_00133A10(Actor *actor, void *op, ScriptCtx *ctx)
 {
@@ -2045,13 +2044,13 @@ int func_00133A10(Actor *actor, void *op, ScriptCtx *ctx)
     return 1;
 }
 
-int func_00133A50(int x) {
+u8 *func_00133A50(int x) {
     return MsMenuGetText(3, x, MsGetSaveConfigHiragana());
 }
 
 int func_00133A88(void) {
     char buf[256];
-    char *s = (void *)_atel_func_00133A50(0x202C);
+    char *s = (char *)func_00133A50(0x202C);
 
     if (func_00138240() == 0) {
         func_0014D610((u8 *)s, buf);
@@ -2306,7 +2305,7 @@ void func_00134360(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     int cmd = AtelPopStackInteger(a, ctx);
     int chr = AtelPopStackInteger(a, ctx);
     int win = AtelPopStackInteger(a, ctx);
-    int mes;
+    u8 *mes;
     EvGameState *ev;
     AtelMessageWindow *eff;
 
@@ -2332,7 +2331,7 @@ void func_00134360(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     func_00129FF8(a, op, ctx);
     AtelPushStackInteger(a, ctx, win);
     AtelPushStackInteger(a, ctx, 0);
-    AtelPushStackInteger(a, ctx, mes);
+    AtelPushStackInteger(a, ctx, (s32)mes);
     func_00129E88(a, op, ctx);
     AtelPushStackInteger(a, ctx, win);
     AtelPushStackInteger(a, ctx, 0);

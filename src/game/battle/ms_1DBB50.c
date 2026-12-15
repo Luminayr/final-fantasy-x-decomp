@@ -70,11 +70,11 @@ int func_001DBD20(u32 i) {
     return 0;
 }
 
-int MsMenuGetText(int kind, int id, int hira)
+u8 *MsMenuGetText(int kind, int id, int hira)
 {
     u8 *pos;
     BattleExcelFile *r = &D_00662D30[kind];
-    int res;
+    u8 *res;
 
     id &= 0xFFF;
     res = 0;
@@ -87,7 +87,7 @@ int MsMenuGetText(int kind, int id, int hira)
             }
             if (r->data != 0 && r->loading == 0) {
                 BattleText *p = MsGetExcelData(id, r->data, &pos);
-                res = (s32)pos + p->name.parts[hira & 1].offset;
+                res = pos + p->name.parts[hira & 1].offset;
             }
             break;
         case 7:
@@ -97,7 +97,7 @@ int MsMenuGetText(int kind, int id, int hira)
             }
             if (r->data != 0 && r->loading == 0) {
                 BattleText *p = MsGetExcelData(id, r->data, &pos);
-                res = (s32)pos + p->name.parts[hira & 1].offset;
+                res = pos + p->name.parts[hira & 1].offset;
             }
             break;
         case 9:
@@ -107,19 +107,19 @@ int MsMenuGetText(int kind, int id, int hira)
             }
             if (r->data != 0 && r->loading == 0) {
                 BattleText *p = MsGetExcelData(id, r->data, &pos);
-                res = (s32)pos + p->name.parts[hira & 1].offset;
+                res = pos + p->name.parts[hira & 1].offset;
             }
             break;
         case 0:
             {
                 BattleText *p = MsGetExcelData(id, r->data, &pos);
-                res = (s32)pos + p->name.parts[hira & 1].offset;
+                res = pos + p->name.parts[hira & 1].offset;
             }
             break;
         case 1:
             {
                 BattleText *p = MsGetExcelData(id, r->data, &pos);
-                res = (s32)pos + p->name.parts[hira & 1].offset;
+                res = pos + p->name.parts[hira & 1].offset;
             }
             break;
         case 2:
@@ -133,7 +133,7 @@ int MsMenuGetText(int kind, int id, int hira)
         case 13:
             {
                 BattleText *p = MsGetExcelData(id, r->data, &pos);
-                res = (s32)pos + p->name.parts[hira & 1].offset;
+                res = pos + p->name.parts[hira & 1].offset;
             }
             break;
         default:
@@ -218,12 +218,12 @@ u8 *MsMenuGetHelp(int kind, int id, int hira)
     return res;
 }
 
-int MsMenuGetBtlEndText(int a, int b)
+u8 *MsMenuGetBtlEndText(int a, int b)
 {
     return MsMenuGetText(4, a, b);
 }
 
-int MsGetRomBtlText(int a, int b)
+u8 *MsGetRomBtlText(int a, int b)
 {
     return MsMenuGetText(0, a, b);
 }
@@ -310,19 +310,19 @@ int MsMenuBitStatus2(int arg)
     return MsGetChr(id)->params.f2D6;
 }
 
-u8 *func_001DC300(u8 id)
+u8 *func_001DC300(int id)
 {
-    return &MsGetChr(id)->params.statusResist[0];
+    return &MsGetChr((u8)id)->params.statusResist[0];
 }
 
-u8 *func_001DC320(u8 id)
+u8 *func_001DC320(int id)
 {
-    return &MsGetChr(id)->params.statusResist[12];
+    return &MsGetChr((u8)id)->params.statusResist[12];
 }
 
-u16 func_001DC340(u8 id)
+u16 func_001DC340(int id)
 {
-    return MsGetChr(id)->params.f31A;
+    return MsGetChr((u8)id)->params.f31A;
 }
 
 int MsCheckLeftWindow(int id)
@@ -444,7 +444,7 @@ void func_001DC768(u8 v)
     D_00319417 = v;
 }
 
-int func_001DC778(int a, int b)
+u8 *func_001DC778(int a, int b)
 {
     return MsMenuGetText(1, a, b);
 }

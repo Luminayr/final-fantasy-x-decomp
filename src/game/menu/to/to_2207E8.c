@@ -119,57 +119,57 @@ void TOMenuDrawKickTmp(void)
     TODrawKick();
 }
 
-int func_002208B8(int id)
+u8 *func_002208B8(int id)
 {
     return MsMenuGetText(9, id, MsGetSaveConfigHiragana());
 }
 
-int func_002208F0(int id)
+u8 *func_002208F0(int id)
 {
     return MsMenuGetText(1, id, MsGetSaveConfigHiragana());
 }
 
-int func_00220928(int id)
+u8 *func_00220928(int id)
 {
     return MsMenuGetText(2, id, MsGetSaveConfigHiragana());
 }
 
 u8 *func_00220960(int id)
 {
-    return (u8 *)MsMenuGetText(3, id, MsGetSaveConfigHiragana());
+    return MsMenuGetText(3, id, MsGetSaveConfigHiragana());
 }
 
-int func_00220998(int id)
+u8 *func_00220998(int id)
 {
     return MsMenuGetText(6, id, MsGetSaveConfigHiragana());
 }
 
-int func_002209D0(int id)
+u8 *func_002209D0(int id)
 {
     return MsMenuGetText(7, id, MsGetSaveConfigHiragana());
 }
 
-int func_00220A08(int id)
+u8 *func_00220A08(int id)
 {
     return MsMenuGetText(8, id, MsGetSaveConfigHiragana());
 }
 
 u8 *TOMenuGetNameMes(int id)
 {
-    return (u8 *)MsMenuGetText(10, id, MsGetSaveConfigHiragana());
+    return MsMenuGetText(10, id, MsGetSaveConfigHiragana());
 }
 
 u8 *func_00220A78(int id)
 {
-    return (u8 *)MsMenuGetText(11, id, MsGetSaveConfigHiragana());
+    return MsMenuGetText(11, id, MsGetSaveConfigHiragana());
 }
 
 u8 *TOMenuGetSummonMes(int id)
 {
-    return (u8 *)MsMenuGetText(12, id, MsGetSaveConfigHiragana());
+    return MsMenuGetText(12, id, MsGetSaveConfigHiragana());
 }
 
-int func_00220AE8(int id)
+u8 *func_00220AE8(int id)
 {
     return MsMenuGetText(5, id, MsGetSaveConfigHiragana());
 }

@@ -60,7 +60,7 @@ void TOBtlCtrlHelpWin(void)
         case 0x3024:
         case 0x302A:
         case 0x3123:
-            func_002188A0((void *)MsGetRomBtlText(0x3014, 0));
+            func_002188A0(MsGetRomBtlText(0x3014, 0));
             break;
         default: {
             if ((D_003249C0 + D_00325020)->items[(D_003249C0 + D_00325020)->cursor] == 0xFF) {

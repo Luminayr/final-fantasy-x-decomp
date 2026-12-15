@@ -8,27 +8,27 @@
 #include "ffx/s5.h"
 #include "ffx/s6.h"
 
-u8 *TkMenuMainMes(int a0) { return (u8 *)MsMenuGetText(9, a0, MsGetSaveConfigHiragana()); }
+u8 *TkMenuMainMes(int a0) { return MsMenuGetText(9, a0, MsGetSaveConfigHiragana()); }
 
-u8 *TkMenuMenu1Mes(int a0) { return (u8 *)MsMenuGetText(1, a0, MsGetSaveConfigHiragana()); }
+u8 *TkMenuMenu1Mes(int a0) { return MsMenuGetText(1, a0, MsGetSaveConfigHiragana()); }
 
-int func_00249398(int a0) { return MsMenuGetText(2, a0, MsGetSaveConfigHiragana()); }
+u8 *func_00249398(int a0) { return MsMenuGetText(2, a0, MsGetSaveConfigHiragana()); }
 
-u8 *func_002493D0(int a0) { return (u8 *)MsMenuGetText(3, a0, MsGetSaveConfigHiragana()); }
+u8 *func_002493D0(int a0) { return MsMenuGetText(3, a0, MsGetSaveConfigHiragana()); }
 
-int func_00249408(int a0) { return MsMenuGetText(6, a0, MsGetSaveConfigHiragana()); }
+u8 *func_00249408(int a0) { return MsMenuGetText(6, a0, MsGetSaveConfigHiragana()); }
 
-u8 *TkMenuConfigMes(int a0) { return (u8 *)MsMenuGetText(7, a0, MsGetSaveConfigHiragana()); }
+u8 *TkMenuConfigMes(int a0) { return MsMenuGetText(7, a0, MsGetSaveConfigHiragana()); }
 
-u8 *func_00249478(int a0) { return (u8 *)MsMenuGetText(8, a0, MsGetSaveConfigHiragana()); }
+u8 *func_00249478(int a0) { return MsMenuGetText(8, a0, MsGetSaveConfigHiragana()); }
 
-int func_002494B0(int a0) { return MsMenuGetText(10, a0, MsGetSaveConfigHiragana()); }
+u8 *func_002494B0(int a0) { return MsMenuGetText(10, a0, MsGetSaveConfigHiragana()); }
 
-u8 *func_002494E8(int a0) { return (u8 *)MsMenuGetText(11, a0, MsGetSaveConfigHiragana()); }
+u8 *func_002494E8(int a0) { return MsMenuGetText(11, a0, MsGetSaveConfigHiragana()); }
 
-u8 *func_00249520(int a0) { return (u8 *)MsMenuGetText(12, a0, MsGetSaveConfigHiragana()); }
+u8 *func_00249520(int a0) { return MsMenuGetText(12, a0, MsGetSaveConfigHiragana()); }
 
-int func_00249558(int a0) { return MsMenuGetText(5, a0, MsGetSaveConfigHiragana()); }
+u8 *func_00249558(int a0) { return MsMenuGetText(5, a0, MsGetSaveConfigHiragana()); }
 
 u8 *TkMenuMainHelp(int a0) { return MsMenuGetHelp(9, a0, MsGetSaveConfigHiragana()); }
 
