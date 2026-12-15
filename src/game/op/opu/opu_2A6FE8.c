@@ -741,8 +741,6 @@ typedef struct {
     Op2PointEnt ent[1];
 } Op2Point;
 
-void _o2p_spline_xyz_table(void *tbl, void *pts, int n) __asm__("op_spline_xyz_table");
-void op_spline_xyz(float *dst, float t, float *pts, float *tbl, int n);
 
 /* DEBT(REG): keeps a pinned temporary in its register without acting as a scheduling barrier */
 #define NV(x) __asm__("" : "+r"(x))
@@ -866,7 +864,7 @@ void op_2point_shadow(void *a0, void *a1, void *a2)
                 } while (1);
             }
         }
-        _o2p_spline_xyz_table(tbl, buf, n);
+        op_spline_xyz_table(tbl, (float *)buf, n);
         {
             int d6;
             int d0;
@@ -951,7 +949,7 @@ void op_2point_shadow(void *a0, void *a1, void *a2)
                 } while (1);
             }
         }
-        _o2p_spline_xyz_table(tbl, buf, n);
+        op_spline_xyz_table(tbl, (float *)buf, n);
         {
             int d6;
             int d0;

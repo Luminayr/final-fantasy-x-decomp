@@ -25,7 +25,6 @@ extern char D_00575B88[];
 extern char D_00575BA0[];
 extern double D_00575B48;
 double func_002EBC70(double, double);
-void op_spline_xyz(float *dst, float t, float *pts, float *tbl, int n);
 
 typedef union SplQuad {
     u_long128 q;

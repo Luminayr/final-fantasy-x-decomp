@@ -312,8 +312,8 @@ u16 *func_002A0FF0(ScriptThread *th, u16 *pc)
 
     sub->bBA = ((u8 *)pc)[2];
     mode = sub->bBA;
-    sub->hA0 = pc[2];
-    sub->hA2 = pc[3];
+    sub->motion.id[0] = pc[2];
+    sub->motion.id[1] = pc[3];
     switch (mode) {
     case 8:
     case 9:
@@ -332,8 +332,6 @@ u16 *func_002A0FF0(ScriptThread *th, u16 *pc)
 
 extern void op_free(void *, void *);
 extern void *op_malloc(void *, int);
-extern void op_spline_xyz_table(float *, float *, int);
-extern void op_spline_xyz(void *, float, float *, float *, int);
 extern int func_002B6358(void *, void *, void *);
 extern void func_002B56D8(void *, void *, void *);
 
@@ -393,7 +391,7 @@ s16 *opu_spl(ScriptThread *th, s16 *pc)
             t = sub;
         }
         buf = t->pBC;
-        op_spline_xyz(th, sub->f4C * (1.0f / 256.0f), buf->points, buf->table, buf->count);
+        op_spline_xyz(th->result.v00, sub->f4C * (1.0f / 256.0f), buf->points, buf->table, buf->count);
         if (pc[2] == 0) {
             func_002B5978(sub->v40, th->result.v00, 1.0f);
         } else {
@@ -414,7 +412,7 @@ s16 *opu_spl(ScriptThread *th, s16 *pc)
         }
         buf = t->pBC;
         f = sub->f4C;
-        op_spline_xyz(th, f * (1.0f / 256.0f), buf->points, buf->table, buf->count);
+        op_spline_xyz(th->result.v00, f * (1.0f / 256.0f), buf->points, buf->table, buf->count);
         if (sub->value[1][3] == 0.0f) {
             f += 0.000001f;
         } else {
@@ -436,8 +434,8 @@ s16 *opu_spl(ScriptThread *th, s16 *pc)
     }
     case 0x3000:
         sub->bBA = 10;
-        sub->hA0 = pc[1];
-        sub->hA2 = pc[2];
+        sub->motion.id[0] = pc[1];
+        sub->motion.id[1] = pc[2];
         pc += 3;
         break;
     }

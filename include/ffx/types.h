@@ -4969,7 +4969,10 @@ typedef struct ScriptSub {
     float value[2][4];          /* opu_s_div computes steps toward zero */
     float step[2][4];
     float pos[4];
-    u16 hA0, hA2;
+    union {
+        s16 id[2];             /* slots resolved by opus_no_get */
+        s8 offset[4];          /* signed byte offsets into this slot */
+    } motion;
     float fA4;
     union {
         u16 *p;

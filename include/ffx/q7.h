@@ -162,6 +162,9 @@ typedef struct OpuSplBuf {
     float *table;
 } OpuSplBuf;
 
+void op_spline_xyz_table(float *tbl, float *pts, int n);
+void op_spline_xyz(float *dst, float t, float *pts, float *tbl, int n);
+
 void op_spline_draw_path3(float *spl, float *table, int n, void *mtx, u8 *pkt);
 void opp_dbg_draw_spl(ScriptThread *o, OpusPool *b);
 void func_002AF368(ScriptThread *o, OpusPool *b);
