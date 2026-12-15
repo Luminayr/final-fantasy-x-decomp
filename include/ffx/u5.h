@@ -17,28 +17,44 @@ typedef struct SifRpcPkt {
     u32 rec_id;                 /* 0x10 bit 0: in use, bits 16..: table index */
     struct SifRpcPkt *pkt_addr; /* 0x14 */
     s32 rpc_id;                 /* 0x18 */
-    void *client;               /* 0x1C */
-    u32 command;                /* 0x20 rpc number */
-    s32 send_size;              /* 0x24 */
-    void *recv;                 /* 0x28 */
-    s32 recv_size;              /* 0x2C */
-    s32 rmode;                  /* 0x30 */
-    void *server;               /* 0x34 */
+    SifClientData *client;      /* 0x1C */
+    union {                     /* 0x20 */
+        struct {
+            u32 command;
+            s32 send_size;
+            void *recv;
+            s32 recv_size;
+            s32 rmode;
+            struct SifServeData *server;
+        } call;
+        struct {
+            u32 command;
+            struct SifServeData *server;
+            void *buff;
+            void *cbuff;
+        } bind;
+        struct {
+            void *src;
+            void *dst;
+            s32 size;
+        } transfer;
+    } data;
     u8 pad38[8];
 } SifRpcPkt;
 
 struct SifQueueData;
+typedef void *(*SifRpcHandler)(u32 fno, void *buff, int size);
 
 typedef struct SifServeData {
     u32 command;                /* 0x00 */
-    void *(*func)(u32 fno, void *buff, int size); /* 0x04 */
+    SifRpcHandler func;         /* 0x04 */
     void *buff;                 /* 0x08 */
     s32 size;                   /* 0x0C */
-    void *(*cfunc)(u32 fno, void *buff, int size); /* 0x10 */
+    SifRpcHandler cfunc;        /* 0x10 */
     void *cbuff;                /* 0x14 */
     s32 csize;                  /* 0x18 */
     SifClientData *client;      /* 0x1C */
-    void *paddr;                /* 0x20 */
+    SifRpcPkt *paddr;           /* 0x20 */
     u32 fno;                    /* 0x24 */
     void *recv;                 /* 0x28 */
     s32 rsize;                  /* 0x2C */
@@ -232,7 +248,7 @@ int func_002DFBB0(int port, int slot, const char *name, int flags, int maxent, M
 int func_002E0188(int port, int slot, const char *name, McTblGetDir *info, u32 flags);
 
 void func_002FB790(SifServeData *server, u32 command,
-    void *(*func)(u32, void *, int), void *buffer,
-    void *(*cfunc)(u32, void *, int), void *cbuffer, SifQueueData *queue);
+    SifRpcHandler func, void *buffer,
+    SifRpcHandler cfunc, void *cbuffer, SifQueueData *queue);
 
 #endif /* FFX_U5_H */

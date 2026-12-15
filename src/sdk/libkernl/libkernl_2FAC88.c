@@ -8,27 +8,21 @@
 #include "ffx/u5.h"
 #undef func_002FAE28
 
-typedef struct {
-    u32 size;
-    void *dest;
-    s32 cid;
-    u32 opt;
-    u32 rec_id;
-    void *pkt_addr;
-    s32 rpc_id;
-    void *client;
-    void *src;
-    void *dst;
-    s32 rsize;
-} SifOtherDataPkt;
+enum {
+    SIF_RPC_END = 0x80000008,
+    SIF_RPC_BIND = 0x80000009,
+    SIF_RPC_CALL = 0x8000000A,
+    SIF_RPC_OTHER_DATA = 0x8000000C,
+    SIF_RPC_PACKET_COUNT = 32
+};
 
 extern int D_00568DF0;
-extern u8 D_00792540[];
-extern u8 D_00792D40[];
-extern u8 D_00793540[];
+extern SifRpcPkt D_00792540[SIF_RPC_PACKET_COUNT];
+extern SifRpcPkt D_00792D40[SIF_RPC_PACKET_COUNT];
+extern SifRpcPkt D_00793540[SIF_RPC_PACKET_COUNT];
 void func_002F87E0(u32, int);
 void func_002FAF88(SifRpcPkt *pkt);
-void func_002FB040(SifOtherDataPkt *req, SifRpcState *rd);
+void func_002FB040(SifRpcPkt *req, SifRpcState *rd);
 void func_002FB248(SifRpcPkt *pkt, SifRpcState *rd);
 void func_002FB438(SifRpcPkt *pkt);
 
@@ -43,25 +37,25 @@ void func_002FAC88(int unused) {
     func_002FA5B8();
     func_00300280();
     D_00793D40.pkt_table = (SifRpcPkt *)((int)D_00792540 | 0x20000000);
-    D_00793D40.pkt_table_len = 0x20;
+    D_00793D40.pkt_table_len = SIF_RPC_PACKET_COUNT;
     D_00793D40.unused0C = 0;
     D_00793D40.unused10 = 0;
     D_00793D40.rdata_table = (SifRpcPkt *)((int)D_00792D40 | 0x20000000);
-    D_00793D40.rdata_table_len = 0x20;
+    D_00793D40.rdata_table_len = SIF_RPC_PACKET_COUNT;
     D_00793D40.client_table = (SifRpcPkt *)((int)D_00793540 | 0x20000000);
-    D_00793D40.client_table_len = 0x20;
+    D_00793D40.client_table_len = SIF_RPC_PACKET_COUNT;
     D_00793D40.rdata_table_idx = 0;
     D_00793D40.pid = 1;
-    func_002FA8A0(0x80000008, func_002FAF88, &D_00793D40);
-    func_002FA8A0(0x80000009, func_002FB248, &D_00793D40);
-    func_002FA8A0(0x8000000A, func_002FB438, &D_00793D40);
-    func_002FA8A0(0x8000000C, func_002FB040, &D_00793D40);
+    func_002FA8A0(SIF_RPC_END, func_002FAF88, &D_00793D40);
+    func_002FA8A0(SIF_RPC_BIND, func_002FB248, &D_00793D40);
+    func_002FA8A0(SIF_RPC_CALL, func_002FB438, &D_00793D40);
+    func_002FA8A0(SIF_RPC_OTHER_DATA, func_002FB040, &D_00793D40);
     func_003002C8();
     if (func_002F87F0(0x80000002) != 0) {
         return;
     }
-    ((SifRpcPkt *)(D_00792540 + 0x40))->opt = 1;
-    func_002FAA30(0x80000002, (int)(D_00792540 + 0x40), 0x10, 0, 0, 0);
+    (D_00792540 + 1)->opt = 1;
+    func_002FAA30(0x80000002, (int)(D_00792540 + 1), 0x10, 0, 0, 0);
     while (func_002FA570(0) == 0)
         ;
     func_002F87E0(0x80000002, 1);
@@ -128,23 +122,23 @@ void func_002F8410(s32);
 void func_002FAF88(SifRpcPkt *pkt) {
     SifClientData *cd;
 
-    switch (pkt->command) {
-    case 0x8000000A:
-        cd = (SifClientData *)pkt->client;
+    switch (pkt->data.call.command) {
+    case SIF_RPC_CALL:
+        cd = pkt->client;
         if (cd->end_func != 0) {
             cd->end_func(cd->end_param);
         }
         break;
-    case 0x80000009:
-        cd = (SifClientData *)pkt->client;
-        ((s32 *)cd)[9] = ((s32 *)pkt)[9];
-        ((s32 *)cd)[5] = ((s32 *)pkt)[10];
-        ((s32 *)cd)[6] = ((s32 *)pkt)[11];
+    case SIF_RPC_BIND:
+        cd = pkt->client;
+        cd->serve = pkt->data.bind.server;
+        cd->buff = pkt->data.bind.buff;
+        cd->cbuff = pkt->data.bind.cbuff;
         break;
     case 0x8000000B:
         break;
     }
-    cd = (SifClientData *)pkt->client;
+    cd = pkt->client;
     if (cd->sema >= 0) {
         func_002F8410(cd->sema);
     }
@@ -152,36 +146,36 @@ void func_002FAF88(SifRpcPkt *pkt) {
     cd->pkt = 0;
 }
 
-/* DEBT(CAST): word views of both packets; typed field accesses reschedule the loads */
-void func_002FB040(SifOtherDataPkt *req, SifRpcState *rd) {
-    s32 *rend = (s32 *)func_002FAF18(rd);
-    s32 pkt_addr = ((s32 *)req)[5];
-    s32 client = ((s32 *)req)[7];
+void func_002FB040(SifRpcPkt *req, SifRpcState *rd) {
+    SifRpcPkt *reply = func_002FAF18(rd);
+    SifRpcPkt *pkt_addr = req->pkt_addr;
+    SifClientData *client = req->client;
 
-    rend[5] = pkt_addr;
-    rend[7] = client;
-    rend[8] = 0x8000000C;
-    func_002FAA70(0x80000008, (int)rend, 0x40, (int)((s32 *)req)[8], (int)((s32 *)req)[9], ((s32 *)req)[10]);
+    reply->pkt_addr = pkt_addr;
+    reply->client = client;
+    reply->data.call.command = SIF_RPC_OTHER_DATA;
+    func_002FAA70(SIF_RPC_END, (int)reply, sizeof(*reply), (int)req->data.transfer.src,
+                  (int)req->data.transfer.dst, req->data.transfer.size);
 }
 
 int func_002FB0A0(SifClientData *cd, void *src, void *dst, int size, int mode) {
-    SifOtherDataPkt *pkt;
+    SifRpcPkt *pkt;
     SemaParam sema;
 
-    pkt = (SifOtherDataPkt *)func_002FAE50(&D_00793D40);
+    pkt = func_002FAE50(&D_00793D40);
     if (pkt == 0) {
         return -1;
     }
     {
         /* DEBT(ORDER): preserve the client and packet store order before dispatch. */
         volatile SifClientData *client = cd;
-        volatile SifOtherDataPkt *request = pkt;
+        volatile SifRpcPkt *request = pkt;
 
-        client->pkt = (SifRpcPkt *)pkt;
+        client->pkt = pkt;
         client->rpc_id = pkt->rpc_id;
-        request->src = src;
-        request->dst = dst;
-        request->rsize = size;
+        request->data.transfer.src = src;
+        request->data.transfer.dst = dst;
+        request->data.transfer.size = size;
         request->pkt_addr = pkt;
     }
     pkt->client = cd;
@@ -190,11 +184,11 @@ int func_002FB0A0(SifClientData *cd, void *src, void *dst, int size, int mode) {
         sema.initCount = 0;
         cd->sema = func_002F83E0(&sema);
         if (cd->sema < 0) {
-            func_002FAEF8((SifRpcPkt *)pkt);
+            func_002FAEF8(pkt);
             return -3;
         }
-        if (func_002FAA30(0x8000000C, (int)pkt, 0x40, 0, 0, 0) == 0) {
-            func_002FAEF8((SifRpcPkt *)pkt);
+        if (func_002FAA30(SIF_RPC_OTHER_DATA, (int)pkt, sizeof(*pkt), 0, 0, 0) == 0) {
+            func_002FAEF8(pkt);
             func_002F83F0(cd->sema);
             return -2;
         }
@@ -203,8 +197,8 @@ int func_002FB0A0(SifClientData *cd, void *src, void *dst, int size, int mode) {
         return 0;
     }
     cd->sema = -1;
-    if (func_002FAA30(0x8000000C, (int)pkt, 0x40, 0, 0, 0) == 0) {
-        func_002FAEF8((SifRpcPkt *)pkt);
+    if (func_002FAA30(SIF_RPC_OTHER_DATA, (int)pkt, sizeof(*pkt), 0, 0, 0) == 0) {
+        func_002FAEF8(pkt);
         return -2;
     }
     return 0;
@@ -225,28 +219,25 @@ SifServeData *func_002FB1F8(u32 command, SifRpcState *rd) {
 }
 
 void func_002FB248(SifRpcPkt *pkt, SifRpcState *rd) {
-    s32 *r;
-    s32 *sd;
-    s32 a0;
-    s32 v1;
+    SifRpcPkt *reply = func_002FAF18(rd);
+    SifRpcPkt *pkt_addr = pkt->pkt_addr;
+    SifClientData *client = pkt->client;
+    SifServeData *sd;
 
-    r = (s32 *)func_002FAF18(rd);
-    a0 = ((s32 *)pkt)[5];
-    v1 = ((s32 *)pkt)[7];
-    r[7] = v1;
-    r[5] = a0;
-    r[8] = 0x80000009;
-    sd = (s32 *)func_002FB1F8(pkt->command, rd);
+    reply->client = client;
+    reply->pkt_addr = pkt_addr;
+    reply->data.bind.command = SIF_RPC_BIND;
+    sd = func_002FB1F8(pkt->data.bind.command, rd);
     if (sd == 0) {
-        r[9] = 0;
-        r[10] = 0;
-        r[11] = 0;
+        reply->data.bind.server = 0;
+        reply->data.bind.buff = 0;
+        reply->data.bind.cbuff = 0;
     } else {
-        r[9] = (s32)sd;
-        r[10] = sd[2];
-        r[11] = sd[5];
+        reply->data.bind.server = sd;
+        reply->data.bind.buff = sd->buff;
+        reply->data.bind.cbuff = sd->cbuff;
     }
-    func_002FAA70(0x80000008, (int)r, 0x40, 0, 0, 0);
+    func_002FAA70(SIF_RPC_END, (int)reply, sizeof(*reply), 0, 0, 0);
 }
 
 int func_002FB2F8(SifClientData *cd, u32 sid, int mode) {
@@ -261,7 +252,7 @@ int func_002FB2F8(SifClientData *cd, u32 sid, int mode) {
     }
     cd->pkt = pkt;
     cd->rpc_id = pkt->rpc_id;
-    pkt->command = sid;
+    pkt->data.bind.command = sid;
     pkt->pkt_addr = pkt;
     pkt->client = cd;
     if (!(mode & 1)) {
@@ -272,7 +263,7 @@ int func_002FB2F8(SifClientData *cd, u32 sid, int mode) {
             func_002FAEF8(pkt);
             return -3;
         }
-        if (func_002FAA30(0x80000009, (int)pkt, 0x40, 0, 0, 0) == 0) {
+        if (func_002FAA30(SIF_RPC_BIND, (int)pkt, sizeof(*pkt), 0, 0, 0) == 0) {
             func_002FAEF8(pkt);
             func_002F83F0(cd->sema);
             return -2;
@@ -282,7 +273,7 @@ int func_002FB2F8(SifClientData *cd, u32 sid, int mode) {
         return 0;
     }
     cd->sema = -1;
-    if (func_002FAA30(0x80000009, (int)pkt, 0x40, 0, 0, 0) == 0) {
+    if (func_002FAA30(SIF_RPC_BIND, (int)pkt, sizeof(*pkt), 0, 0, 0) == 0) {
         func_002FAEF8(pkt);
         return -2;
     }
@@ -291,59 +282,59 @@ int func_002FB2F8(SifClientData *cd, u32 sid, int mode) {
 
 int func_002F9318(s32);
 void func_002FB438(SifRpcPkt *pkt) {
-    s32 *p = (s32 *)pkt;
-    s32 *sd = (s32 *)pkt->server;
-    s32 *q = (s32 *)((SifServeData *)sd)->base;
+    SifServeData *sd = pkt->data.call.server;
+    SifQueueData *q = sd->base;
 
-    if (q[3] == 0) {
-        q[3] = (s32)sd;
+    if (q->start == 0) {
+        q->start = sd;
     } else {
-        ((SifServeData *)q[4])->next = (SifServeData *)sd;
+        q->end->next = sd;
     }
-    q[4] = (s32)sd;
-    ((SifServeData *)sd)->paddr = pkt->pkt_addr;
-    sd[7] = p[7];
-    sd[9] = p[8];
-    sd[3] = p[9];
-    sd[10] = p[10];
-    sd[11] = p[11];
-    sd[12] = p[12];
-    sd[13] = p[4];
-    if (q[0] >= 0 && q[1] == 0) {
-        func_002F9318(q[0]);
+    /* DEBT(ORDER): finish updating the tail before reading the two request pointers. */
+    ((volatile SifQueueData *)q)->end = sd;
+    sd->paddr = ((volatile SifRpcPkt *)pkt)->pkt_addr;
+    sd->client = ((volatile SifRpcPkt *)pkt)->client;
+    sd->fno = pkt->data.call.command;
+    sd->size = pkt->data.call.send_size;
+    sd->recv = pkt->data.call.recv;
+    sd->rsize = pkt->data.call.recv_size;
+    sd->rmode = pkt->data.call.rmode;
+    sd->rid = pkt->rec_id;
+    if (q->key >= 0 && q->active == 0) {
+        func_002F9318(q->key);
     }
 }
 
-int func_002FB4C8(SifClientData *cd, int rpc, int mode, void *send, int ssize, void *recv, int rsize, SifRpcEndFunc endfunc, volatile void *efarg) {
+int func_002FB4C8(SifClientData *cd, int rpc, int mode, void *send, int ssize, void *recv, int rsize, SifRpcEndFunc endfunc, volatile void *volatile efarg) {
     SifRpcPkt *pkt;
     SemaParam sema;
-    register s32 rpc_id __asm__("$3"); /* DEBT(REG): carry the packet ID in v1 across the client stores. */
+    s32 rpc_id;
     void *serve;
 
     pkt = func_002FAE50(&D_00793D40);
     if (pkt == 0) {
         return -1;
     }
-    rpc_id = pkt->rpc_id;
-    cd->end_param = efarg;
-    cd->pkt = pkt;
-    __asm__("" : "+r"(cd), "+r"(pkt), "+r"(rpc_id)); /* DEBT(ORDER): publish the packet before its ID. */
     {
-        /* DEBT(ORDER): preserve the client and packet store order before dispatch. */
+        /* DEBT(ORDER): fetch the callback argument before the ID and preserve packet store order. */
         volatile SifClientData *client = cd;
         volatile SifRpcPkt *request = pkt;
+        volatile void *ef = efarg;
 
+        rpc_id = request->rpc_id;
+        client->end_param = ef;
+        client->pkt = pkt;
         client->rpc_id = rpc_id;
         client->end_func = endfunc;
-        request->command = rpc;
-        request->send_size = ssize;
-        request->recv = recv;
-        request->recv_size = rsize;
+        request->data.call.command = rpc;
+        request->data.call.send_size = ssize;
+        request->data.call.recv = recv;
+        request->data.call.recv_size = rsize;
         request->pkt_addr = pkt;
         serve = client->serve;
         request->client = cd;
     }
-    pkt->server = serve;
+    pkt->data.call.server = serve;
     if (!(mode & 2)) {
         if (send == recv) {
             func_002FABD8(send, ssize < rsize ? rsize : ssize);
@@ -358,12 +349,12 @@ int func_002FB4C8(SifClientData *cd, int rpc, int mode, void *send, int ssize, v
     }
     if (mode & 1) {
         if (endfunc == 0) {
-            pkt->rmode = 0;
+            pkt->data.call.rmode = 0;
         } else {
-            pkt->rmode = 1;
+            pkt->data.call.rmode = 1;
         }
         cd->sema = -1;
-        if (func_002FAA30(0x8000000A, (int)pkt, 0x40, (int)send, (int)cd->buff, ssize) != 0) {
+        if (func_002FAA30(SIF_RPC_CALL, (int)pkt, sizeof(*pkt), (int)send, (int)cd->buff, ssize) != 0) {
             return 0;
         }
         func_002FAEF8(pkt);
@@ -376,9 +367,9 @@ int func_002FB4C8(SifClientData *cd, int rpc, int mode, void *send, int ssize, v
         func_002FAEF8(pkt);
         return -3;
     }
-    pkt->rmode = 1;
+    pkt->data.call.rmode = 1;
     /* DEBT(CAST): a word load keeps the buffer address after the reply mode store. */
-    if (func_002FAA30(0x8000000A, (int)pkt, 0x40, (int)send, *(s32 *)&cd->buff, ssize) == 0) {
+    if (func_002FAA30(SIF_RPC_CALL, (int)pkt, sizeof(*pkt), (int)send, *(s32 *)&cd->buff, ssize) == 0) {
         func_002F83F0(cd->sema);
         func_002FAEF8(pkt);
         return -2;
@@ -434,8 +425,8 @@ void func_002FB6F8(SifQueueData *queue, s32 key)
 }
 
 void func_002FB790(SifServeData *server, u32 command,
-    void *(*func)(u32, void *, int), void *buffer,
-    void *(*cfunc)(u32, void *, int), void *cbuffer, SifQueueData *queue)
+    SifRpcHandler func, void *buffer,
+    SifRpcHandler cfunc, void *cbuffer, SifQueueData *queue)
 {
     SifServeData *first;
     SifServeData *tail;
@@ -443,12 +434,11 @@ void func_002FB790(SifServeData *server, u32 command,
     SifServeData *current;
 
     func_00300280();
-    /* DEBT(CAST): registration uses the generic pointer view of link storage. */
-    *(void **)&server->next = 0;
-    *(void **)&server->link = 0;
+    /* DEBT(ORDER): clear both links before reading the registered server list. */
+    ((volatile SifServeData *)server)->next = 0;
+    ((volatile SifServeData *)server)->link = 0;
     server->command = command;
-    /* DEBT(CAST): same generic link view as the server initialization above. */
-    first = *(void **)&queue->link;
+    first = ((volatile SifQueueData *)queue)->link;
     server->func = func;
     server->buff = buffer;
     server->cfunc = cfunc;
@@ -563,10 +553,13 @@ void func_002FB9E0(SifServeData *sd) {
         pkt = func_002FAF18(&D_00793D40);
     }
     CALL_func_003002C8_INT();
-    pkt->command = 0x8000000A;
-    pkt->client = sd->client;
+    {
+        SifClientData *client = sd->client;
+        pkt->data.call.command = SIF_RPC_CALL;
+        pkt->client = client;
+    }
     if (sd->rmode != 0) {
-        while (func_002FAA30(0x80000008, (int)pkt, 0x40, (int)ret, (int)sd->recv, rsize) == 0)
+        while (func_002FAA30(SIF_RPC_END, (int)pkt, sizeof(*pkt), (int)ret, (int)sd->recv, rsize) == 0)
             ;
         return;
     }
@@ -582,7 +575,7 @@ void func_002FB9E0(SifServeData *sd) {
     }
     dmat[ndma].src = (s32)pkt;
     dmat[ndma].dest = (s32)sd->paddr;
-    dmat[ndma].size = 0x40;
+    dmat[ndma].size = sizeof(*pkt);
     dmat[ndma].mode = 0;
     ndma++;
     do {
