@@ -22,8 +22,6 @@ struct Oef2Hdr;
 void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
 int op_oef2_se_on(PtrHolder8 *ent, int vol, int b);
 int op_oef2_stream_cue(void *o, int i, int c);
-void func_0014D3F0(int a, int b, int c);
-extern s32 D_00313CB8; /* oef2 handle of the effect data */
 extern s32 D_00313E48;
 
 void func_001A21E0(W3Task *t)
@@ -179,28 +177,27 @@ void func_001A2608(RcefObj100 *obj) {
     op1_mdc_draw(obj->buf, &obj->draw.request, mC0, 0, 0);
 }
 
-typedef struct RcefSlot30 {
+typedef struct RcefTarget {
     u16 flags;
     s16 timer;
     s32 id;
-    float f08;
-    float f0C;
-    float f10;
+    float distance;
+    float angle;
+    float height;
     u8 pad14[0xC];
-    float v20[4];
-} RcefSlot30;
+    Vec4 direction;
+} RcefTarget;
 
-typedef struct RcefWork3F30 {
-    RcefSlot30 slots[16];
+typedef struct RcefTargetGroup {
+    RcefTarget slots[16];
     s16 count;
     s16 init_timer;
-    float f304;
+    float originAngle;
     u8 pad308[8];
-    float v310[4];
-} RcefWork3F30;
+    float center[4];
+} RcefTargetGroup;
 
-extern RcefSlot30 D_00313F30[16];
-extern RcefWork3F30 D_00313F30_work __asm__("D_00313F30");
+extern RcefTargetGroup D_00313F30;
 extern s16 D_00314230;
 extern s16 D_00314232;
 extern float D_00314234;
@@ -209,35 +206,25 @@ extern float D_00314240[4];
 extern float func_001A31D0(int id);
 extern float func_001A3348(float a);
 extern void func_001A3000(int a, int b, float *c);
-extern float func_001A32A0(float *v);
-
-typedef struct RcefCb0 {
-    u8 pad0[0x198];
-    s32 w198;
-    s16 h19C;
-    s16 pad19E;
-    s32 w1A0[16];
-} RcefCb0;
-
-extern RcefCb0 D_00313CB0_cb0 __asm__("D_00313CB0");
+extern float func_001A32A0(Vec4 *v);
 
 void func_001A2698(int a, int b, int c, int d)
 {
     float v0[4];
     float v1[4];
     int i;
-    RcefSlot30 *slot;
-    RcefCb0 *cb;
+    RcefTarget *slot;
+    RcefMainCtx *cb;
 
-    func_002EF0D0(&D_00313F30_work, 0, 0x320);
-    cb = &D_00313CB0_cb0;
-    D_00313F30_work.count = cb->h19C;
-    if (D_00313F30_work.count > 16) {
-        D_00313F30_work.count = 16;
+    func_002EF0D0(&D_00313F30, 0, sizeof(D_00313F30));
+    cb = &D_00313CB0;
+    D_00313F30.count = cb->target_count;
+    if (D_00313F30.count > 16) {
+        D_00313F30.count = 16;
     }
-    D_00313F30_work.f304 = func_001A3348(func_001A31D0(cb->w198));
+    D_00313F30.originAngle = func_001A3348(func_001A31D0(cb->caster));
     {
-        s32 main_id = cb->w198;
+        s32 main_id = cb->caster;
         if (b != 0) {
             func_001A3000(main_id, a, v0);
         } else {
@@ -245,39 +232,39 @@ void func_001A2698(int a, int b, int c, int d)
         }
     }
 
-    slot = D_00313F30_work.slots;
-    for (i = 0; i < D_00313F30_work.count; i++, slot++) {
-        s32 id = D_00313CB0_cb0.w1A0[i];
-        float *v20;
+    slot = D_00313F30.slots;
+    for (i = 0; i < D_00313F30.count; i++, slot++) {
+        s32 id = D_00313CB0.targets[i];
+        Vec4 *horizontal;
         slot->id = id;
         if (d != 0) {
             func_001A3000(id, c, v1);
         } else {
             func_001A2F00(id, c, v1);
         }
-        VU0_LQC2(31, 0, D_00313F30_work.v310);
+        VU0_LQC2(31, 0, D_00313F30.center);
         VU0_LQC2(30, 0, v1);
         VU0_OP("vadd.xyz $vf31, $vf31, $vf30");
-        VU0_SQC2(31, 0, D_00313F30_work.v310);
+        VU0_SQC2(31, 0, D_00313F30.center);
 
-        v20 = slot->v20;
+        horizontal = &slot->direction;
         VU0_LQC2(31, 0, v1);
         VU0_LQC2(30, 0, v0);
         VU0_OP("vsub.xyz $vf31, $vf31, $vf30");
-        VU0_SQC2(31, 0, v20);
+        VU0_SQC2(31, 0, horizontal);
 
-        slot->f10 = slot->v20[1];
-        slot->v20[1] = slot->v20[3] = 0.0f;
-        slot->f08 = rcVec3fLength(v20);
-        rcVec3fNormalize(v20);
-        slot->f0C = func_001A32A0(v20);
+        slot->height = slot->direction.y;
+        slot->direction.y = slot->direction.w = 0.0f;
+        slot->distance = rcVec3fLength(horizontal);
+        rcVec3fNormalize(horizontal);
+        slot->angle = func_001A32A0(horizontal);
     }
 
     {
-        RcefWork3F30 *w = &D_00313F30_work;
+        RcefTargetGroup *w = &D_00313F30;
         float one = 1.0f;
         float cnt = (float)w->count;
-        float *p310 = w->v310;
+        float *p310 = w->center;
         int ki;
         float inv;
         inv = one / cnt;
@@ -289,25 +276,24 @@ void func_001A2698(int a, int b, int c, int d)
     }
 }
 extern double D_0056DE08;
-float func_0018F0E8(float *a, float *b);
-void func_001A32F8(float *out, float a);
+void func_001A32F8(Vec4 *out, float a);
 
 void func_001A2880(float angle)
 {
-    float direction[4];
+    Vec4 direction;
     int i = 0;
-    RcefSlot30 *slot;
-    func_001A32F8(direction, angle);
-    slot = D_00313F30_work.slots;
-    for (; i < D_00313F30_work.count; i++, slot++) {
+    RcefTarget *slot;
+    func_001A32F8(&direction, angle);
+    slot = D_00313F30.slots;
+    for (; i < D_00313F30.count; i++, slot++) {
         if (!(slot->flags & 1)) {
-            double delta = func_002E93A0(func_0018F0E8(direction, slot->v20));
+            double delta = func_002E93A0(func_0018F0E8(&direction, &slot->direction));
             if (delta < 0.0) {
                 delta = 0.0 - delta;
             }
             if (delta < 0.0872664600610733) {
                 slot->flags |= 1;
-                slot->timer = D_00313F30_work.init_timer;
+                slot->timer = D_00313F30.init_timer;
             }
         }
         if ((slot->flags & 1) && !(slot->flags & 2)) {
@@ -318,16 +304,14 @@ void func_001A2880(float angle)
     }
 }
 
-s32 func_001A29A0(s32 arg0) {
-    s32 _bit_v;
-    u8 *_base_p = (u8 *)&D_00313F30;
-    _bit_v = (*(u16 *)((arg0 * 0x30) + _base_p)) & 2;
-    return _bit_v != 0;
+s32 func_001A29A0(s32 index) {
+    int ready = D_00313F30.slots[index].flags & 2;
+    return ready != 0;
 }
 
 void func_001A29C8(int i)
 {
-    D_00313F30[i].flags = 0;
+    D_00313F30.slots[i].flags = 0;
 }
 
 int func_001A29E8(void)
@@ -341,8 +325,8 @@ void func_001A29F8(int v)
 }
 
 float func_001A2A08(s32 arg0) {
-    RcefSlot30 *base = D_00313F30;
-    return base[arg0].f08;
+    RcefTarget *base = D_00313F30.slots;
+    return base[arg0].distance;
 }
 
 float func_001A2A28(void)
@@ -351,13 +335,13 @@ float func_001A2A28(void)
 }
 
 float func_001A2A38(s32 arg0) {
-    RcefSlot30 *base = D_00313F30;
-    return base[arg0].f0C;
+    RcefTarget *base = D_00313F30.slots;
+    return base[arg0].angle;
 }
 
 float func_001A2A58(s32 arg0) {
-    RcefSlot30 *base = D_00313F30;
-    return base[arg0].f10;
+    RcefTarget *base = D_00313F30.slots;
+    return base[arg0].height;
 }
 
 void func_001A2A78(float *dst)
@@ -396,7 +380,7 @@ Chr *rcuiMotionProc(int a0)
 }
 
 void func_001A2B58(s32 arg0) {
-    MsEffectReady(D_00313CB4, arg0 != 0);
+    MsEffectReady(D_00313CB0.eff_id, arg0 != 0);
 }
 
 void func_001A2B68(void) {
@@ -416,31 +400,23 @@ void func_001A2B88(s32 arg0) {
     MsEffectEndMotion(arg0, 0);
 }
 
-typedef struct RcefShuffleCtx {
-    u8 pad0[0x19C];
-    s32 count;
-    s32 arr[25];
-} RcefShuffleCtx;
-
-extern RcefShuffleCtx D_00313CB0_shuf __asm__("D_00313CB0");
-
 void func_001A2B90(void) {
-    RcefShuffleCtx *ctx = &D_00313CB0_shuf;
-    s32 count = ctx->count;
+    RcefMainCtx *ctx = &D_00313CB0;
+    s32 count = ctx->target_count;
     s32 i;
 
     for (i = 0; i < count; i++) {
         s32 j = func_002EFD78() % (count - i);
-        s32 tmp = ctx->arr[i];
-        ctx->arr[i] = ctx->arr[j];
-        ctx->arr[j] = tmp;
+        s32 tmp = ctx->targets[i];
+        ctx->targets[i] = ctx->targets[j];
+        ctx->targets[j] = tmp;
     }
 }
 
 void func_001A2C20(void)
 {
-    RcefShuffleCtx *ctx = &D_00313CB0_shuf;
-    int n = ctx->count;
+    RcefMainCtx *ctx = &D_00313CB0;
+    int n = ctx->target_count;
     int last = n - 1;
     int half = n / 2;
     int i;
@@ -449,10 +425,10 @@ void func_001A2C20(void)
 
     for (i = 0; i < half; i++) {
         j = last - i;
-        t1 = ctx->arr[i];
-        t2 = ctx->arr[j];
-        ctx->arr[i] = t2;
-        ctx->arr[j] = t1;
+        t1 = ctx->targets[i];
+        t2 = ctx->targets[j];
+        ctx->targets[i] = t2;
+        ctx->targets[j] = t1;
     }
 }
 
@@ -649,20 +625,20 @@ float func_001A3200(float angle) {
     return angle;
 }
 
-float func_001A32A0(float *v) {
-    float r = func_002E93A0(-v[2]);
+float func_001A32A0(Vec4 *v) {
+    float r = func_002E93A0(-v->z);
 
-    if (v[0] > 0.0f) {
+    if (v->x > 0.0f) {
         r = 6.2831855f - r;
     }
     return r;
 }
 
-void func_001A32F8(float *out, float a) {
-    out[0] = -func_002E89C0(a);
-    out[1] = 0.0f;
-    out[2] = -func_002E8648(a);
-    out[3] = 0.0f;
+void func_001A32F8(Vec4 *out, float a) {
+    out->x = -func_002E89C0(a);
+    out->y = 0.0f;
+    out->z = -func_002E8648(a);
+    out->w = 0.0f;
 }
 
 float func_001A3348(float a)
@@ -720,27 +696,6 @@ void func_001A3478(Vec4 *v)
     } while (v->x == 0.0f && v->y == 0.0f && v->z == 0.0f);
 }
 
-typedef struct RcefCtx238 {
-    u8 pad0[0x204];
-    s32 w204;
-    float f208;
-    s32 w20C;
-    s32 w210;
-    s32 w214;
-    s32 w218;
-    s32 w21C;
-    s32 w220;
-    s32 w224;
-    s32 w228;
-    s32 w22C;
-    s32 w230;
-    s32 w234;
-} RcefCtx238;
-
-extern RcefCtx238 D_00313CB0;
-extern void func_001A01B0(void *ctx, float *c, int frames);
-extern void func_001A01E0(void *ctx, float *c0, float *c1, int frames);
-
 void func_001A3568(Vec4 *v)
 {
     do {
@@ -768,58 +723,57 @@ float func_001A3620(int mode, float start, float end, float t)
 
 void func_001A36D8(u8 r, u8 g, u8 b, u8 a, int frames)
 {
-    float c[4];
+    Vec4 c;
 
-    c[0] = r;
-    c[1] = g;
-    c[2] = b;
-    c[3] = a;
-    func_001A01B0(&D_00313CB0, c, frames);
+    c.x = r;
+    c.y = g;
+    c.z = b;
+    c.w = a;
+    func_001A01B0(&D_00313CB0, &c, frames);
 }
 
 void func_001A3740(u8 r0, u8 g0, u8 b0, u8 a0, u8 r1, u8 g1, u8 b1, u8 a1, int frames)
 {
-    float c0[4];
-    float c1[4];
+    Vec4 c0;
+    Vec4 c1;
 
-    c0[0] = r0;
-    c0[1] = g0;
-    c0[2] = b0;
-    c0[3] = a0;
-    c1[0] = r1;
-    c1[1] = g1;
-    c1[2] = b1;
-    c1[3] = a1;
-    func_001A01E0(&D_00313CB0, c0, c1, frames);
+    c0.x = r0;
+    c0.y = g0;
+    c0.z = b0;
+    c0.w = a0;
+    c1.x = r1;
+    c1.y = g1;
+    c1.z = b1;
+    c1.w = a1;
+    func_001A01E0(&D_00313CB0, &c0, &c1, frames);
 }
 
-void func_001A0210(void *channel); /* DEBT(TYPE): rcef_19FC00.c views D_00313CB0 as RcefColorTransition */
 void func_001A37F0(void) {
     func_001A0210(&D_00313CB0);
 }
 
 void func_001A3800(s32 arg0, s32 arg1) {
-    func_001C5E90(D_00313CB4, arg0, arg1);
+    func_001C5E90(D_00313CB0.eff_id, arg0, arg1);
 }
 
 void func_001A3818(int a0, int a1, int a2, int a3, float f12)
 {
-    D_00313CB0.w220 = 1;
-    D_00313CB0.w204 = a0;
-    D_00313CB0.f208 = f12;
-    D_00313CB0.w20C = a1;
-    D_00313CB0.w214 = a2;
-    D_00313CB0.w218 = a3;
-    D_00313CB0.w210 = 0;
+    D_00313CB0.shake.active = 1;
+    D_00313CB0.shake.mode = a0;
+    D_00313CB0.shake.phaseStep = f12;
+    D_00313CB0.shake.duration = a1;
+    D_00313CB0.shake.amplitude = a2;
+    D_00313CB0.shake.randomRange = a3;
+    D_00313CB0.shake.elapsed = 0;
 }
 
 void func_001A3848(int a0, int a1, int a2)
 {
-    D_00313CB0.w234 = 1;
-    D_00313CB0.w224 = a0;
-    D_00313CB0.w228 = a1;
-    D_00313CB0.w22C = a2;
-    D_00313CB0.w230 = 0;
+    D_00313CB0.blur.active = 1;
+    D_00313CB0.blur.mode = a0;
+    D_00313CB0.blur.intensity = a1;
+    D_00313CB0.blur.duration = a2;
+    D_00313CB0.blur.elapsed = 0;
 }
 
 void func_001A3870(s32 arg0) {
@@ -862,8 +816,8 @@ void func_001A39F0(s32 arg0) {
     Ch_ClutDispose(rcefGetChrHandle(arg0));
 }
 
-void func_001A3A10(s32 arg0, s32 arg1) {
-    Ch_SetOrgMatrix(rcefGetChrHandle(arg0), arg1);
+void func_001A3A10(s32 arg0, float *matrix) {
+    Ch_SetOrgMatrix(rcefGetChrHandle(arg0), matrix);
 }
 
 extern float D_0065FD80[16];
@@ -886,7 +840,7 @@ void func_001A3A40(s32 id, float *src, float *dst)
         int k0;
         int k1;
         float *p1;
-        register float *p2 __asm__("$3");
+        register float *p2 __asm__("$3"); /* DEBT(REG): keep the third row address in v1 after the Z scale load. */
         float f;
         func_002DD0C0(dst, src);
         f = s[0];
@@ -897,7 +851,7 @@ void func_001A3A40(s32 id, float *src, float *dst)
         VU0_SQC2(31, 0, dst);
         f = s[1];
         p1 = dst + 4;
-        __asm__("" : "+r"(p1) : "f"(f));
+        __asm__("" : "+r"(p1) : "f"(f)); /* DEBT(ORDER): load the Y scale before advancing to the second row. */
         MIPS_MFC1(k1, f);
         VU0_LQC2(31, 0, p1);
         VU0_QMTC2_NI(30, k1);
@@ -910,12 +864,12 @@ void func_001A3A40(s32 id, float *src, float *dst)
         VU0_QMTC2_NI(30, k0);
         VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
         VU0_SQC2(31, 0, p2);
-        Ch_SetOrgMatrix(c, (s32)dst);
+        Ch_SetOrgMatrix(c, dst);
     } else {
         int k0;
         int k1;
         float *p1;
-        register float *p2 __asm__("$3");
+        register float *p2 __asm__("$3"); /* DEBT(REG): keep the third row address in v1 after the Z scale load. */
         float f;
         float *d = D_0065FD80;
         func_002DD0C0(d, src);
@@ -927,7 +881,7 @@ void func_001A3A40(s32 id, float *src, float *dst)
         VU0_SQC2(31, 0, d);
         f = s[1];
         p1 = d + 4;
-        __asm__("" : "+r"(p1) : "f"(f));
+        __asm__("" : "+r"(p1) : "f"(f)); /* DEBT(ORDER): load the Y scale before advancing to the second row. */
         MIPS_MFC1(k1, f);
         VU0_LQC2(31, 0, p1);
         VU0_QMTC2_NI(30, k1);
@@ -940,7 +894,7 @@ void func_001A3A40(s32 id, float *src, float *dst)
         VU0_QMTC2_NI(30, k0);
         VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
         VU0_SQC2(31, 0, p2);
-        Ch_SetOrgMatrix(c, (s32)d);
+        Ch_SetOrgMatrix(c, d);
     }
 }
 
@@ -1176,22 +1130,22 @@ void func_001A4210(float *m, float *rot)
 }
 
 void func_001A4288(s32 id) {
-    PtrHolder8 *se = op_oef2_a_get((struct Oef2Hdr *)D_00313CB8, 6, id);
+    PtrHolder8 *se = op_oef2_a_get(D_00313CB0.res, 6, id);
 
     func_002943B8(se);
     op_oef2_se_on(se, 0x40, 0x100);
 }
 
 void func_001A42D0(s32 id, s32 cue) {
-    op_oef2_stream_cue(op_oef2_a_get((struct Oef2Hdr *)D_00313CB8, 6, id), cue, 0x800);
+    op_oef2_stream_cue(op_oef2_a_get(D_00313CB0.res, 6, id), cue, 0x800);
 }
 
 void func_001A4310(s32 id) {
     if (op_oef2_sound_cue_check(0x800) == 0) {
-        op_oef2_se_on(op_oef2_a_get((struct Oef2Hdr *)D_00313CB8, 6, id), 0x40, 0x100);
+        op_oef2_se_on(op_oef2_a_get(D_00313CB0.res, 6, id), 0x40, 0x100);
     }
 }
 
 void func_001A4370(s32 id, s32 b) {
-    func_0014D3F0(7, b, (int)op_oef2_a_get((struct Oef2Hdr *)D_00313CB8, 5, id)); /* DEBT(TYPE): q1.h takes the data pointer as int */
+    func_0014D3F0(7, b, op_oef2_a_get(D_00313CB0.res, 5, id));
 }

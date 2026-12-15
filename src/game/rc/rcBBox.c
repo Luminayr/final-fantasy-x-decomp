@@ -31,8 +31,8 @@ void func_0018F038(float *out, float *in, float *m) {
     out[2] = in[0] * m[2] + in[1] * m[6] + in[2] * m[10] + m[14];
 }
 
-float func_0018F0E8(float *a, float *b) {
-    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+float func_0018F0E8(Vec4 *a, Vec4 *b) {
+    return a->x * b->x + a->y * b->y + a->z * b->z;
 }
 
 float rcVec3fLength(Vec4 *v)

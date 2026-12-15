@@ -79,7 +79,6 @@ void func_0014D2F8(int a, int b, int c, int d, int e);
 void func_0014D468(int v);
 int func_0014CEB0(int v);
 void func_00144D48(AtelRumbleBank *v);
-void func_0014D3F0(int slot, int effect, AtelRumbleBank *bank);
 void func_00173150(void);
 void func_00173190(void);
 void func_001731C0(int id, float a, float b, float c);

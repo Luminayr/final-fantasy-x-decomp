@@ -1336,17 +1336,15 @@ s16 *func_002A8D08(ScriptThread *th, s16 *pc)
     return pc;
 }
 
-extern void _opu_func_0014D3F0(int a, int b, int c) __asm__("func_0014D3F0");
-
 s16 *opu_vibration(ScriptThread *th, s16 *pc)
 {
     ScriptSub *sub = th->sub;
-    int *r;
+    AtelRumbleBank *bank;
 
     if (((s16)th->flags & 0xF000) == 0) {
-        r = op_oef2_a_get(th->pool.resources[sub->b1E].effect, 5, pc[1]);
+        bank = op_oef2_a_get(th->pool.resources[sub->b1E].effect, 5, pc[1]);
         func_0014D468(7);
-        _opu_func_0014D3F0(7, pc[2], (int)r);
+        func_0014D3F0(7, pc[2], bank);
         pc += 3;
     }
     return pc;

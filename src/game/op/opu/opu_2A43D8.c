@@ -107,7 +107,7 @@ u16 *func_002A4540(ScriptThread *s2, u16 *s4)
 
 void opus_get_bone_matrix(void *dst, Chr *chr, int bone);
 void opus_chara_root_m_get(void *dst, Chr *chr);
-void opus_chara_matrix_jack(Chr *chr, int v);
+void opus_chara_matrix_jack(Chr *chr, float *matrix);
 void func_002B52C0(void *a, void *b, void *c);
 void func_002B5318(void *a, void *b, void *c);
 
@@ -153,7 +153,7 @@ u16 *func_002A4680(ScriptThread *th, u16 *pc)
         func_002B5318(sub->data.localMatrix, sub->data.localMatrix, sub->pos);
         break;
     case 0x6000:
-        opus_chara_matrix_jack(chr, (int)(sub->data.localMatrix));
+        opus_chara_matrix_jack(chr, sub->data.localMatrix[0]);
         pc += 1;
         break;
     case 0x7000:
@@ -636,7 +636,7 @@ void func_002B52C0(void *a, void *b, void *c);
 void func_002B5348(void *a, void *b, void *c, void *d);
 void func_002A6E70(Chr *chr);
 void opus_get_bone_matrix(void *dst, Chr *chr, int bone);
-void opus_chara_matrix_jack(Chr *chr, int v);
+void opus_chara_matrix_jack(Chr *chr, float *matrix);
 void opus_rt_m_chara(void *dst, int id, float scale, void *a2, void *a3, int live);
 
 u16 *func_002A5750(ScriptThread *th, u16 *pc)
@@ -664,7 +664,7 @@ do_chara:
         } else {
             op_m_copy(sub->data.localMatrix, th);
         }
-        opus_chara_matrix_jack(chr, (int)(sub->data.localMatrix));
+        opus_chara_matrix_jack(chr, sub->data.localMatrix[0]);
         pc += 1;
         break;
     case 0x1000:
@@ -698,7 +698,7 @@ do_chara:
         }
         op_m_copy(sub->data.localMatrix, th);
         pc += 1;
-        opus_chara_matrix_jack(chr, (int)(sub->data.localMatrix));
+        opus_chara_matrix_jack(chr, sub->data.localMatrix[0]);
         break;
     }
     case 0x7000: {
@@ -714,7 +714,7 @@ do_jack:
         } else {
             op_m_copy(sub->data.localMatrix, th);
         }
-        opus_chara_matrix_jack(chr, (int)(sub->data.localMatrix));
+        opus_chara_matrix_jack(chr, sub->data.localMatrix[0]);
         pc += 1;
         break;
     }
@@ -1341,7 +1341,6 @@ void opus_get_bone_matrix(void *dst, Chr *chr, int bone)
 
 struct Chr;
 extern void _opu_Ch_OptposGet(struct Chr *chr, int index, void *dst) __asm__("Ch_OptposGet");
-extern s32 _opu_func_00110840(Chr *chr) __asm__("func_00110840");
 
 void opus_get_bone_vertex(Vec4 *v, Chr *chr, int bone)
 {
@@ -1356,7 +1355,7 @@ void opus_get_bone_vertex(Vec4 *v, Chr *chr, int bone)
 
 void opus_chara_root_m_get(void *dst, Chr *chr)
 {
-    void *v = (void *)_opu_func_00110840(chr);
+    float *v = func_00110840(chr);
 
     if (v != 0) {
         op_m_copy(dst, v);
@@ -1365,9 +1364,9 @@ void opus_chara_root_m_get(void *dst, Chr *chr)
     }
 }
 
-void opus_chara_matrix_jack(Chr *chr, int v) {
+void opus_chara_matrix_jack(Chr *chr, float *matrix) {
     if (chr != 0) {
-        Ch_SetOrgMatrix(chr, v);
+        Ch_SetOrgMatrix(chr, matrix);
         Ch_EnClip(chr, 0);
     }
 }

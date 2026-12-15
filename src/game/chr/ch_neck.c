@@ -51,31 +51,31 @@ void Ch_NeckSetEnable(void *a, int v)
     n->b02 = n->b01;
 }
 
-void Ch_NeckSetTarget(Chr *chr, s32 v)
+void Ch_NeckSetTarget(Chr *chr, Chr *target)
 {
-    chr->u4D0.w4D0 = v;
-    chr->b411 = 2;
+    chr->neck.target = target;
+    chr->neckMode = 2;
     Ch_NeckSetEnable(chr, 1);
 }
 
 void func_0010A1F8(Chr *chr, Cmd16 *src)
 {
-    chr->b411 = 3;
-    chr->u4D0.cmd = *src;
+    chr->neckMode = 3;
+    chr->neck.cmd = *src;
     Ch_NeckSetEnable(chr, 1);
 }
 
 void func_0010A220(Chr *chr)
 {
-    chr->b411 = 1;
+    chr->neckMode = 1;
     Ch_NeckSetEnable(chr, 1);
 }
 
 void func_0010A230(Chr *chr, float a, float b)
 {
-    chr->b411 = 4;
-    chr->u4D0.f.f4D0 = a;
-    chr->u4D0.f.f4D4 = b;
+    chr->neckMode = 4;
+    chr->neck.f.f4D0 = a;
+    chr->neck.f.f4D4 = b;
     Ch_NeckSetEnable(chr, 1);
 }
 

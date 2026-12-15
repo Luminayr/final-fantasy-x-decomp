@@ -119,9 +119,9 @@ s16 Ch_GetMotionSpeed(Chr *chr)
     return chr->h75C;
 }
 
-void Ch_SetOrgMatrix(Chr *chr, s32 v)
+void Ch_SetOrgMatrix(Chr *chr, float *matrix)
 {
-    chr->w110 = v;
+    chr->orgMatrix = matrix;
 }
 
 void func_00110838(Chr *chr, float v)
@@ -129,9 +129,9 @@ void func_00110838(Chr *chr, float v)
     chr->f114 = v;
 }
 
-s32 func_00110840(Chr *chr)
+float *func_00110840(Chr *chr)
 {
-    return chr->w110;
+    return chr->orgMatrix;
 }
 
 void func_00110848(Chr *chr, float v)

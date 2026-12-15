@@ -484,8 +484,8 @@ void Ch_CalcElement(Chr *chr)
         m0[3][1] = v80.v.y;
         m0[3][2] = v80.v.z;
         func_002DCE38(slot->matrix10, chr->p1A8->rootBone.matrix10, m0);
-    } else if ((void *)chr->w110 != 0) {
-        func_002DD0C0(slot->matrix10, (void *)chr->w110);
+    } else if (chr->orgMatrix != 0) {
+        func_002DD0C0(slot->matrix10, chr->orgMatrix);
     } else {
         register float sc __asm__("$f2");
         register float ry __asm__("$f20");

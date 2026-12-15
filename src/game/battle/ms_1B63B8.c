@@ -221,7 +221,7 @@ int func_001B69D0(int id, float *pos) {
         Chr1B69D0 *c = (Chr1B69D0 *)MsGetChr(id);
         float *p;
         if (c->chr != 0) {
-            p = (float *)func_00110840(c->chr);
+            p = func_00110840(c->chr);
         } else {
             p = 0;
         }

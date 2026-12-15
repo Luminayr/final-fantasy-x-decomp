@@ -51,7 +51,6 @@ extern void (*D_0030E070)(void);
 extern void (*D_0030E07C)(void);
 extern ChrRec1D8 *D_0030E0C0;
 extern W3Owner *g_pMainWork; /* single global instance pointer; DEBT(NAME): the type name W3Owner is a guess */
-extern int D_00313CB4; /* DEBT(NAME): role guess; only evidence: read and passed as the sole argument to func_0029B830 and MsEffectMotionLevel */
 extern W3Sched D_00313CCC; /* DEBT(NAME): guess: the global scheduler */
 extern int D_00313EAC;
 extern int D_00313ED0;

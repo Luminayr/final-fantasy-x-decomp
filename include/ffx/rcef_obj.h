@@ -62,6 +62,19 @@ typedef struct RcefObj {
     RcefDrawObj draw;           /* 0x3C0 */
 } RcefObj;
 
+typedef struct RcefColorTransition {
+    s32 mode;
+    u8 pad1C4[12];
+    Vec4 start;
+    Vec4 end;
+    s32 duration;
+    s32 elapsed;
+    u8 drawArgs[2];
+    u8 pad1FA[2];
+    s32 active;
+    s32 manual;
+} RcefColorTransition;
+
 typedef struct RcefShake {
     s32 mode;
     float phaseStep;
@@ -93,14 +106,19 @@ typedef struct RcefMainCtx {
     W3Sched sched;          /* 0x01C (D_00313CCC, 0x17C bytes) */
     s32 caster;             /* 0x198 (D_00313E48): MsGetEff2Chr(eff_id) */
     s32 target_count;       /* 0x19C (D_00313E4C) */
-    s32 targets[22];        /* 0x1A0 (D_00313E50): target character IDs */
-    u8 unk1F8;
-    u8 pad1F9[7];
-    s32 unk200;
+    s32 targets[8];         /* 0x1A0 */
+    RcefColorTransition color; /* 0x1C0 */
     RcefShake shake;        /* 0x204 */
     RcefBlur blur;          /* 0x224 */
     s32 frame;              /* 0x238 */
     s32 unk23C;
 } RcefMainCtx;
+
+extern RcefMainCtx D_00313CB0;
+
+void func_001A01B0(RcefMainCtx *ctx, const Vec4 *target, s32 duration);
+void func_001A01E0(RcefMainCtx *ctx, const Vec4 *from, const Vec4 *to, s32 duration);
+void func_001A0210(RcefMainCtx *ctx);
+void func_001A0308(RcefMainCtx *ctx);
 
 #endif

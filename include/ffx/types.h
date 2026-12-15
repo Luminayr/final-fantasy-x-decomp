@@ -636,7 +636,7 @@ struct Chr {
     float fC4;
     float fC8;
     u8 padCC[0x44];
-    s32 w110;
+    float *orgMatrix; /* Optional 16-float transform supplied by the caller. */
     float f114;
     u8 pad118[8];
     float matrix120[4][4];
@@ -680,7 +680,7 @@ struct Chr {
     u8 pad37C[0x88];
     s32 w404;
     u8 pad408[0x9];
-    s8 b411;
+    s8 neckMode;
     u8 pad412[0x12];
     float f424;
     float f428;
@@ -691,9 +691,9 @@ struct Chr {
             float f4D0;
             float f4D4;
         } f;
-        s32 w4D0;
+        Chr *target;
         Cmd16 cmd;
-    } u4D0;
+    } neck;
     s8 b4E0;
     u8 pad4E1[0xF];
     float f4F0;

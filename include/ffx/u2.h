@@ -80,7 +80,7 @@ int MsCheckChrMotionAll(int a);
 int MsAtelRequestCancel(int a, int b, int c);
 void func_001D2958(int id);
 
-void Ch_NeckSetTarget(Chr *chr, s32 v);
+void Ch_NeckSetTarget(Chr *chr, Chr *target);
 
 /* MsGetChrAbilityMap fills the first ten values. The remaining four
  * correspond to the damage modifiers in the auto-ability percentage table. */

@@ -153,7 +153,7 @@ void func_001D25E0(void) {
                 } else {
                     d = MsGetChr(k)->chr;
                     if (chr != 0 && d != 0 && func_001D26F8(c)) {
-                        Ch_NeckSetTarget(chr, (s32)d);
+                        Ch_NeckSetTarget(chr, d);
                     }
                 }
             }

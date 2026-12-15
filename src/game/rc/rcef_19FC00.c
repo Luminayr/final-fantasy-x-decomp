@@ -45,7 +45,7 @@ void func_0019FC00(RcefMainCtx *o, int a1, u8 *a2, int a3, int t0, u8 *t1, int t
         }
     }
     o->frame = 0;
-    o->unk1F8 = 0x44;
+    o->color.drawArgs[0] = 0x44;
     for (i = 0; i < t2; i++) {
         Ent50Tbl *d;
 
@@ -95,7 +95,7 @@ extern float D_006A3A70[16];
 extern float D_00313EF0[16];
 void func_002DCF48(void *dst, void *src);
 void MsEffectTerminate(int key);
-void func_001A0308(void *ctx);
+
 void func_001A08A8(RcefMainCtx *o);
 void func_001A0A10(void *o);
 
@@ -114,7 +114,7 @@ void func_0019FE58(RcefMainCtx *o)
     if (func_001A2040(sched) != 0) {
         MsEffectTerminate(o->eff_id);
     }
-    if (o->unk200 == 0) {
+    if (o->color.manual == 0) {
         func_001A0308(o);
     }
     func_001A08A8(o);
@@ -191,72 +191,58 @@ void func_001A0080(RcefMainCtx *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
     }
 }
 
-typedef struct RcefColorTransition {
-    u8 pad0[0x1C0];
-    s32 mode;
-    u8 pad1C4[12];
-    Vec4 start;
-    Vec4 end;
-    s32 duration;
-    s32 elapsed;
-    u8 drawArgs[2];
-    u8 pad1FA[2];
-    s32 active;
-    s32 field200;
-} RcefColorTransition;
-
-void func_001A01B0(RcefColorTransition *channel, const Vec4 *target, s32 duration)
+void func_001A01B0(RcefMainCtx *ctx, const Vec4 *target, s32 duration)
 {
     s32 one = 1;
-    Vec4 *start = &channel->start;
+    Vec4 *start = &ctx->color.start;
     Vec4 *end;
 
-    channel->mode = one;
+    ctx->color.mode = one;
     VU0_SQC2(0, 0, start);
-    end = &channel->end;
+    end = &ctx->color.end;
     VU0_LQC2(31, 0, target);
     VU0_SQC2(31, 0, end);
-    channel->duration = duration;
-    channel->active = one;
-    channel->field200 = 0;
-    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Keep memory accesses on their original side of the store to channel->elapsed. */
-    channel->elapsed = 0;
+    ctx->color.duration = duration;
+    ctx->color.active = one;
+    ctx->color.manual = 0;
+    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Keep memory accesses on their original side of the store to ctx->color.elapsed. */
+    ctx->color.elapsed = 0;
 }
 
-void func_001A01E0(RcefColorTransition *channel, const Vec4 *from, const Vec4 *to, s32 duration)
+void func_001A01E0(RcefMainCtx *ctx, const Vec4 *from, const Vec4 *to, s32 duration)
 {
     s32 one = 1;
-    Vec4 *start = &channel->start;
+    Vec4 *start = &ctx->color.start;
     register Vec4 *end __asm__("$3"); /* DEBT(REG): end in $3 holds the ending vector of the transition. */
 
-    channel->mode = one;
+    ctx->color.mode = one;
     VU0_LQC2(31, 0, from);
     VU0_SQC2(31, 0, start);
-    end = &channel->end;
+    end = &ctx->color.end;
     VU0_LQC2(31, 0, to);
     VU0_SQC2(31, 0, end);
-    channel->active = one;
-    channel->duration = duration;
-    channel->elapsed = 0;
+    ctx->color.active = one;
+    ctx->color.duration = duration;
+    ctx->color.elapsed = 0;
 }
 
-void func_001A0210(RcefColorTransition *channel)
+void func_001A0210(RcefMainCtx *ctx)
 {
     u_long128 tmp;
-    Vec4 *b = &channel->end;
+    Vec4 *b = &ctx->color.end;
     Vec4 *a;
 
-    VU0_LQC2(31, 0, b); /* DEBT(CAST) */
+    VU0_LQC2(31, 0, b);
     VU0_SQC2(31, 0, &tmp);
-    a = &channel->start;
+    a = &ctx->color.start;
     VU0_LQC2(31, 0, a);
     VU0_SQC2(31, 0, b);
     VU0_LQC2(31, 0, &tmp);
     VU0_SQC2(31, 0, a);
-    channel->elapsed = 0;
+    ctx->color.elapsed = 0;
     {
-        register s32 one __asm__("$3") = 1; /* DEBT(FAKE) */
-        channel->active = one;
+        register s32 one __asm__("$3") = 1; /* DEBT(REG): reuse v1 after the end vector store to keep v0 for start. */
+        ctx->color.active = one;
     }
 }
 
@@ -282,7 +268,6 @@ int func_001A0248(Chr *chr)
     return ret;
 }
 
-extern RcefColorTransition D_00313CB0;
 
 void func_001A02D8(void) {
     func_001A0308(&D_00313CB0);
@@ -290,9 +275,9 @@ void func_001A02D8(void) {
 
 void func_001A02E8(int a)
 {
-    D_00313CB0.field200 = a;
+    D_00313CB0.color.manual = a;
     if (a != 0) {
-        D_00313CB0.mode = 3;
+        D_00313CB0.color.mode = 3;
     }
 }
 
@@ -300,26 +285,25 @@ void *func_001A04D8(int, void *, u32, u8, u8);
 void *func_002B2F30(void *, u32, u8, u8);
 void func_001A0700(int, u32, u8, u8);
 
-void func_001A0308(void *arg0)
+void func_001A0308(RcefMainCtx *ctx)
 {
-    RcefColorTransition *channel = arg0;
     float col[4];
-    s32 cur = channel->elapsed;
+    s32 cur = ctx->color.elapsed;
     u32 a;
 
     if (cur == 0) {
-        Vec4 *src = &channel->start;
+        Vec4 *src = &ctx->color.start;
         VU0_LQC2(31, 0, src);
         VU0_SQC2(31, 0, col);
-    } else if (cur == channel->duration) {
-        Vec4 *src = &channel->end;
+    } else if (cur == ctx->color.duration) {
+        Vec4 *src = &ctx->color.end;
         VU0_LQC2(31, 0, src);
         VU0_SQC2(31, 0, col);
     } else {
-        Vec4 *pE0 = &channel->end;
-        register Vec4 *pD0 __asm__("$2") = &channel->start; /* DEBT(REG): pD0 in $2 holds the starting vector of the transition. */
+        Vec4 *pE0 = &ctx->color.end;
+        register Vec4 *pD0 __asm__("$2") = &ctx->color.start; /* DEBT(REG): pD0 in $2 holds the starting vector of the transition. */
         float f0 = (float)cur;
-        float f1 = (float)channel->duration;
+        float f1 = (float)ctx->color.duration;
         float t = f0 / f1;
         register u32 ti __asm__("$3");
 
@@ -346,25 +330,25 @@ void func_001A0308(void *arg0)
         u32 bg = (b << 16) | (g << 8);
         u32 rgba = ra | bg;
 
-        switch (channel->mode) {
+        switch (ctx->color.mode) {
         case 1:
-            D_006A3BCC = func_001A04D8((int)channel, D_006A3BCC, rgba, channel->drawArgs[0], channel->drawArgs[1]);
+            D_006A3BCC = func_001A04D8((int)ctx, D_006A3BCC, rgba, ctx->color.drawArgs[0], ctx->color.drawArgs[1]);
             break;
         case 2:
-            D_006A3BCC = func_002B2F30(D_006A3BCC, rgba, channel->drawArgs[0], channel->drawArgs[1]);
+            D_006A3BCC = func_002B2F30(D_006A3BCC, rgba, ctx->color.drawArgs[0], ctx->color.drawArgs[1]);
             break;
         case 3:
-            func_001A0700((int)channel, rgba, channel->drawArgs[0], channel->drawArgs[1]);
+            func_001A0700((int)ctx, rgba, ctx->color.drawArgs[0], ctx->color.drawArgs[1]);
             break;
         }
     }
-    if (channel->active != 0) {
-        s32 next = channel->elapsed + 1;
-        s32 max = channel->duration;
-        channel->elapsed = next;
+    if (ctx->color.active != 0) {
+        s32 next = ctx->color.elapsed + 1;
+        s32 max = ctx->color.duration;
+        ctx->color.elapsed = next;
         if (next > max) {
-            channel->elapsed = max;
-            channel->active = 0;
+            ctx->color.elapsed = max;
+            ctx->color.active = 0;
         }
     }
 }
@@ -1379,14 +1363,14 @@ int func_001A2040(W3Sched *s)
 
 void func_001A2058(W3Task *t)
 {
-    if (func_0029B830(D_00313CB4) == 0) {
+    if (func_0029B830(D_00313CB0.eff_id) == 0) {
         func_001A1DC0(t);
     }
 }
 
 void func_001A2098(W3Task *t)
 {
-    if (MsEffectMotionLevel(D_00313CB4) != 0) {
+    if (MsEffectMotionLevel(D_00313CB0.eff_id) != 0) {
         func_001A1DC0(t);
     }
 }

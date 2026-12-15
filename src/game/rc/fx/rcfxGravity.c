@@ -7,7 +7,6 @@
 #include "ffx/g2.h"
 #include "vu0.h"
 
-float func_0018F0E8(void *, void *);
 
 void func_001A5358(RcfxForce *force, R2Obj1A44 *particles)
 {
