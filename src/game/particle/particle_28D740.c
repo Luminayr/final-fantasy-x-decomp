@@ -20,7 +20,7 @@ void func_0028D740(ScriptWork *base, T6_PrEnt *ctx) {
 
 void func_0028D760(ScriptWork *base, void *msg, T6_PrEnt *ctx)
 {
-    void *dst = SLOT_WORK(void, base, ctx, 1);
+    ParticleModelMatrix *dst = SLOT_WORK(ParticleModelMatrix, base, ctx, 1);
 
     func_002DCE38(base->m50, D_006A39B0, base->m10);
     func_002DD0C0(dst, base->m50);
@@ -30,7 +30,7 @@ void func_0028D760(ScriptWork *base, void *msg, T6_PrEnt *ctx)
 void func_0028D7D0(ScriptWork *base, void *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
-    void *dst = SLOT_WORK(void, base, ctx, 1);
+    ParticleModelMatrix *dst = SLOT_WORK(ParticleModelMatrix, base, ctx, 1);
 
     func_002DD068(base->m50[0], &base->m10[0], mgr->pose.scale[0]);
     func_002DD068(base->m50[1], &base->m10[1], mgr->pose.scale[1]);
@@ -42,43 +42,43 @@ void func_0028D7D0(ScriptWork *base, void *msg, T6_PrEnt *ctx)
 
 void func_0028D888(ScriptWork *base, void *msg, T6_PrEnt *ctx)
 {
-    float *pos = SLOT_WORK(float, base, ctx, 0);
+    Vec4 *pos = SLOT_WORK(Vec4, base, ctx, 0);
     s32 *rot = SLOT_WORK(s32, base, ctx, 1);
-    float *scl = SLOT_WORK(float, base, ctx, 2);
-    float *m = SLOT_WORK(float, base, ctx, 3);
-    float *r1;
-    float *r2;
+    Vec4 *scl = SLOT_WORK(Vec4, base, ctx, 2);
+    ParticleModelMatrix *m = SLOT_WORK(ParticleModelMatrix, base, ctx, 3);
+    Vec4 *r1;
+    Vec4 *r2;
 
     func_0026C5A8(m, rot);
-    VU0_QMTC2_NI(9, scl[0]);
+    VU0_QMTC2_NI(9, scl->x);
     VU0_LQC2(10, 0, m);
     VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
     VU0_SQC2(10, 0, m);
-    r1 = m + 4;
-    VU0_QMTC2_NI(9, scl[1]);
+    r1 = &m->basis[1];
+    VU0_QMTC2_NI(9, scl->y);
     VU0_LQC2(10, 0, r1);
     VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
     VU0_SQC2(10, 0, r1);
-    r2 = m + 8;
-    VU0_QMTC2_NI(9, scl[2]);
+    r2 = &m->basis[2];
+    VU0_QMTC2_NI(9, scl->z);
     VU0_LQC2(10, 0, r2);
     VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
     VU0_SQC2(10, 0, r2);
-    m[12] = pos[0];
-    m[13] = pos[1];
-    m[14] = pos[2];
+    m->x = pos->x;
+    m->y = pos->y;
+    m->z = pos->z;
     func_002DD128(base->m10);
-    base->m10[0].x = scl[0];
-    base->m10[1].y = scl[1];
-    base->m10[2].z = scl[2];
-    func_002DD0B0(&base->position, m + 12);
+    base->m10[0].x = scl->x;
+    base->m10[1].y = scl->y;
+    base->m10[2].z = scl->z;
+    func_002DD0B0(&base->position, &m->x);
 }
 
 void func_0028D990(ScriptWork *base, void *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
 
-    func_002DCE38(SLOT_WORK(void, base, ctx, 1), D_006A39B0, SLOT_WORK(void, base, ctx, 0));
+    func_002DCE38(SLOT_WORK(ParticleModelMatrix, base, ctx, 1), D_006A39B0, SLOT_WORK(ParticleModelMatrix, base, ctx, 0));
     func_002DD068(base->m50[0], &base->m10[0], mgr->pose.scale[0]);
     func_002DD068(base->m50[1], &base->m10[1], mgr->pose.scale[1]);
     func_002DD068(base->m50[2], &base->m10[2], mgr->pose.scale[2]);
@@ -708,8 +708,6 @@ void func_0028EBB0(ScriptWork *base, ParticleUvKey *param, T6_PrEnt *ctx)
     D_006A3BCC = op1_md_draw(mdl, &draw);
 }
 
-/* defined in ke_2803C0.c (u32 colours, u8 flags); these callers pass plain ints. DEBT(TYPE) */
-
 #undef PARTICLE_MODEL_FLAGS
 
 void func_0028EEC8(ScriptWork *base, PppTexFadeParam *key, T6_PrEnt *ctx)
@@ -749,9 +747,9 @@ void func_0028EEC8(ScriptWork *base, PppTexFadeParam *key, T6_PrEnt *ctx)
             func_002B2A28((OpChain10 *)D_006A3BCC, PARTICLE_FADE_QWC, 0, 0);
             D_006A3BCC = (u8 *)(packet + 1);
         }
-        func_00282E68(base, key->gradient.resIdx, SLOT_WORK(void, base, ctx, 0), off, 0, 0,
+        func_00282E68(base, key->gradient.resIdx, SLOT_WORK(ParticleColor16, base, ctx, 0), off, 0, 0,
                       ((key->flags[0] | key->flags[3]) | (key->flags[2] | key->flags[1])) | key->flags[4],
-                      SLOT_WORK(void, base, ctx, 3), ppvMng->scale, ppvMng->w78);
+                      SLOT_WORK(ParticleModelMatrix, base, ctx, 3), ppvMng->scale, ppvMng->w78);
     }
 }
 
@@ -819,12 +817,12 @@ void func_0028F0F8(ScriptWork *base, PppTexFadeUvParam *key, T6_PrEnt *ctx)
         func_00282E68(
             base,
             key->gradient.resIdx,
-            SLOT_WORK(void, base, ctx, 0),
+            SLOT_WORK(ParticleColor16, base, ctx, 0),
             off,
             (s32)w->uv.u,
             (s32)w->uv.v,
             ((key->flags[0] | key->flags[3]) | (key->flags[2] | key->flags[1])) | key->flags[4],
-            SLOT_WORK(void, base, ctx, 3),
+            SLOT_WORK(ParticleModelMatrix, base, ctx, 3),
             ppvMng->scale,
             ppvMng->w78);
     }

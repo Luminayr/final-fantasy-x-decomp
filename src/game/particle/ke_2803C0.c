@@ -2197,7 +2197,7 @@ extern Vec4 D_006A3B70[4];
 
 #define KE_MUL_COL(dst_p, src_p, mng_p) { \
         void *_s = (src_p); \
-        register void *_m __asm__("$4") = (mng_p); \
+        register void *_m __asm__("$4") = (mng_p); /* DEBT(REG): keep the scale address in a0 for the packed color loads. */ \
         void *_d = (dst_p); \
         __asm__ volatile("ld $8, 0(%0)" : : "r"(_s), "r"(_m), "r"(_d) : "$8", "memory"); \
         __asm__ volatile("ld $9, 0(%0)" : : "r"(_m), "r"(_s) : "$9", "memory"); \
@@ -2210,7 +2210,7 @@ extern Vec4 D_006A3B70[4];
         __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
     }
 
-void func_00282E68(ScriptWork *base, s32 mdl_idx, void *col_src, s32 arg3, s32 u_off, s32 v_off, u8 flags_in, void *arg7, u16 *arg8, s32 arg9)
+void func_00282E68(ScriptWork *base, s32 mdl_idx, ParticleColor16 *col_src, s32 paletteOffset, s32 u_off, s32 v_off, u8 flags_in, ParticleModelMatrix *secondMatrix, u16 *arg8, s32 arg9)
 {
     float mat[4][4];
     OpMdDrawReq draw;
@@ -2254,7 +2254,7 @@ void func_00282E68(ScriptWork *base, s32 mdl_idx, void *col_src, s32 arg3, s32 u
         func_002DCE38(mat, D_006A39B0, base->m10);
     }
     if (flags_in & 0x20) {
-        draw.x44 = arg7;
+        draw.x44 = secondMatrix;
     } else {
         draw.x44 = 0;
     }
@@ -2263,7 +2263,7 @@ void func_00282E68(ScriptWork *base, s32 mdl_idx, void *col_src, s32 arg3, s32 u
     draw.geometry.tables.points = base->pts;
     draw.geometry.tables.normals = base->normals;
     draw.workBuffer = D_00303550;
-    draw.x0C.half.hi = arg3;
+    draw.x0C.half.hi = paletteOffset;
     draw.uv.offset.u = u_off << 16;
     draw.uv.offset.v = v_off << 16;
     draw.matrix = base->m50;

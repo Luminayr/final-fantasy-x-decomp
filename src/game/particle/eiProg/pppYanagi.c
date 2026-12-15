@@ -1820,7 +1820,7 @@ void func_00275368(ScriptWork *base, T6_PrEnt *ctx)
 void func_00275380(void) {
 }
 
-int func_00275388(char *base, int ev, T6_PrEnt *ctx) /* DEBT(TYPE): returns func_00275360() (no value) */
+int func_00275388(ScriptWork *base, int ev, T6_PrEnt *ctx) /* DEBT(TYPE): returns func_00275360() (no value) */
 {
     int *w = SLOT_WORK(int, base, ctx, 1);
 
