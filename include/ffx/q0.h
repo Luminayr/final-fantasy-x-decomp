@@ -54,8 +54,6 @@ extern s32 D_00580460;
 extern float D_00580464;
 extern float D_00580468;
 
-/* DEBT(NAME): header word block in front of an allocation (pointer - 0x10) */
-typedef struct { s32 w0, w4, w8, wC; } AllocHdr;
 s32 func_00207A80(s32 v);
 s32 func_002D4888(float v);
 s32 func_002D48F8(float v);
@@ -65,14 +63,14 @@ float func_002E8370(float x);
 Pair32 *func_00126C20(Actor *a, void *op, ScriptCtx *ctx); /* v0: was (void) */
 void Ch_ClothReset2(void *a);
 void Sg_FilterAdd(int a, int b, int c, int d);
-char *func_0011BAB8(AllocHdr *p);
+char *func_0011BAB8(void *p);
 s32 func_0011C6E0(s32 a, s32 b, s32 c, s32 d);
 void *func_0011D420(s32 a, s32 b, u8 *c, s32 d);
 extern s32 (*D_0078E518)(s32 a, s32 b);
 extern u8 D_00580408;
-extern s32 D_00580918;
+extern struct R0Blk *D_00580918;
 extern s32 D_0058091C;
-extern s32 D_005808D4;
+extern struct R0Blk *D_005808D4;
 extern void *D_0030893C;
 extern u8 D_00569D40[];
 extern s32 D_00580B08;

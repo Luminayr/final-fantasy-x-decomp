@@ -85,7 +85,6 @@ s32 func_00113480(int unused)
 extern char D_00569760[];
 extern char D_005697A8[];
 void *func_0011D4B8(int size, int kind, const char *file, int line);
-void Cache_Entry(s32 a, s32 b, s32 c);
 char *ch_create_name(int id);
 int ch_create_chrname(int id);
 
@@ -112,7 +111,7 @@ s32 Ch_DataRead(s32 id)
     req.key = id;
     req.value = (int)mem;
     D_0078E498.readFile(idx, mem, Ch_RomReadChrCB, &req);
-    Cache_Entry(1, id, (s32)mem);
+    Cache_Entry(1, id, mem);
     Cache_Entry_NotYet(1, id, 1);
     return 0;
 }
@@ -156,12 +155,12 @@ s32 Ch_MgrpRead(int id, int grp)
     mem = func_0011D4B8(((size + 0x8F) & 0xFFFFFF80) - 0x10, 6, D_00569748, 0x8B);
     func_002F0008(buf, D_005697A8, ch_create_chrname(id), grp);
     func_0011BB08(mem, (u8 *)buf, -1);
-    func_0011CFB8((int)mem, 3);
+    func_0011CFB8(mem, 3);
     req.kind = 2;
     req.key = key;
     req.value = (int)mem;
     D_0078E498.readFile(idx, mem, Ch_RomReadChrCB, &req);
-    Cache_Entry(2, key, (s32)mem);
+    Cache_Entry(2, key, mem);
     Cache_Entry_NotYet(2, key, 1);
     return 0;
 }
@@ -181,7 +180,7 @@ int Ch_RomReadEventMGRP(int file, int x)
     char buf[0x40];
     CdReadArgs req;
     int size;
-    int mem;
+    void *mem;
 
     D_0078E498.f10(0xC);
     size = D_0078E498.f14(file);
@@ -192,12 +191,12 @@ int Ch_RomReadEventMGRP(int file, int x)
         return 0;
     }
     func_0011C348(0x40);
-    mem = (int)user_malloc(size, 6, D_00569748, 0xB0);
+    mem = user_malloc(size, 6, D_00569748, 0xB0);
     func_002F0008(buf, D_005697C0, x);
-    func_0011BB08((void *)mem, (u8 *)buf, -1);
+    func_0011BB08(mem, (u8 *)buf, -1);
     func_0011CFB8(mem, 3);
     req.key = x;
-    req.value = mem;
-    D_0078E498.readFile(file, (void *)mem, func_00113810, &req);
-    return mem;
+    req.value = (int)mem;
+    D_0078E498.readFile(file, mem, func_00113810, &req);
+    return (int)mem;
 }

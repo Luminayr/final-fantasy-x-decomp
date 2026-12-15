@@ -331,15 +331,15 @@ ChrParam *func_00101210(s32 id, s32 arc)
     r->w0 = id;
     r->w70 |= 1;
     Ch_CbArcMapping(r, arc);
-    if (r->w120 != 0) {
-        s32 size = Sg_MemGetSize((u8 *)arc) - (r->w120 - arc);
+    if (r->effectSource != 0) {
+        s32 size = Sg_MemGetSize((u8 *)arc) - (r->effectSource - (u8 *)arc);
 
-        r->w128 = size;
-        r->w124 = (s32)user_malloc(size, 6, D_00568F00, 0x19E);
+        r->effectSize = size;
+        r->residentEffect = user_malloc(size, 6, D_00568F00, 0x19E);
         func_002F0008(D_00308100, D_00568F50, ch_create_chrname(id));
-        func_0011BB08((void *)r->w124, D_00308100, -1);
-        func_0011CFB8(r->w124, 5);
-        func_002EEF1C(r->w124, r->w120, r->w128);
+        func_0011BB08(r->residentEffect, D_00308100, -1);
+        func_0011CFB8(r->residentEffect, 5);
+        func_002EEF1C(r->residentEffect, r->effectSource, r->effectSize);
     }
     return r;
 }
@@ -637,9 +637,9 @@ void Ch_BlkDispose(ChrParam *r)
             ChN_DisposeSystemMGRP(r->w0, 2);
             ChN_DisposeSystemMGRP(r->w0, 3);
             func_00111500(1, r->w0);
-            if (r->w124 != 0) {
-                func_0011D590(r->w124, 6);
-                r->w124 = 0;
+            if (r->residentEffect != 0) {
+                func_0011D590((s32)r->residentEffect, 6);
+                r->residentEffect = 0;
             }
         } else {
             func_0011D590((s32)r->hdr, 6);
@@ -794,7 +794,7 @@ void Ch_ChrMemHeapSet(void)
 
     SgRealloc((s32)h, 0);
     func_0011BB08(h, D_00569320, -1);
-    Sg_MemSetMoveHeapStartAddr((s32)h);
+    Sg_MemSetMoveHeapStartAddr(h);
 }
 
 void Ch_DisposeAll(void)

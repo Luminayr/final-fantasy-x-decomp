@@ -50,8 +50,41 @@ void Cache_Entry_NotYet(int a, int b, int c);
 void func_00111AA0(void);
 int Sg_GetFocus(int a);
 void _Sg_MemDump(void *heap);
-typedef struct R0Blk { struct R0Blk *end; struct R0Blk *next; u32 w08; u32 flags; } R0Blk; /* DEBT(NAME): 16-byte heap block header; end = start of the following block */
-typedef struct R0Heap { s8 b00; u8 flag01; u8 pad02[6]; u8 *p08; R0Blk *first; R0Blk *last; u8 pad14[4]; } R0Heap; /* DEBT(NAME): 0x18-byte heap descriptor */
+/* A payload starts immediately after this 16-byte header. The allocator
+ * edits individual fields and also masks whole words during splits. */
+typedef struct R0Blk {
+    struct R0Blk *end;  /* following block */
+    struct R0Blk *next; /* preceding block */
+    u32 info;
+    u32 flags;
+} R0Blk;
+
+void func_0011C950(int idx, R0Blk *block, R0Blk *prev, R0Blk *next);
+void Sg_MemSetMoveHeapStartAddr(void *payload);
+
+/* Bitfield view of R0Blk used when editing individual header fields. */
+typedef struct MemBlk {
+    struct MemBlk *end;
+    struct MemBlk *next;
+    u16 sum;
+    u32 name_idx : 11;
+    u32 sub_kind : 5;
+    u32 kind : 4;
+    u32 pc : 22;
+    u32 chk : 1;
+    u32 heap_id : 2;
+    u32 top : 3;
+} MemBlk;
+
+typedef struct R0Heap {
+    s8 b00;
+    s8 flag01;
+    u8 pad02[2];
+    s32 id;
+    u8 *p08;
+    MemBlk *first, *last;
+    MemBlk *free_min;
+} R0Heap;
 extern R0Heap D_005808C8[3];
 int func_0011C000(R0Blk *b);
 void _Sg_MemCheckMCBerr(R0Blk *b);
@@ -69,7 +102,7 @@ void SgStrdupD(int argc, char **argv);
 s32 Sg_MainInit(void);
 void Sg_MainLoop(void);
 /* the original caller passes a second argument that func_0011CB08 ignores */
-void func_0011CB08(); /* DEBT(TYPE): defined with one AllocHdr * parameter in c_11C0B0.c; func_0011C140 passes a second argument */
+void func_0011CB08(R0Blk *block, s32 index);
 
 void func_001385F8(void);
 void func_001458A8(void);
@@ -84,7 +117,7 @@ void func_00124D70(int a);
 #define CALL_Ch_SoundSetId_U8 ((void (*)(Chr *, int))Ch_SoundSetId)
 
 /* DEBT(TYPE): preserve the integer-result declaration view used by this legacy caller. */
-#define CALL_func_002ED0E0_INT ((int (*)(u8 *, u32))func_002ED0E0)
+#define CALL_func_002ED0E0_INT ((int (*)(void *, u32))func_002ED0E0)
 
 /* DEBT(TYPE): Sg_MainInit uses an int-returning view of the PAL check. */
 #define CALL_func_002D9868_INT ((s32 (*)(void))func_002D9868)

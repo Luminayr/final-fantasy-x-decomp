@@ -432,9 +432,9 @@ struct ChrParam {
     ChrBoneRemap **p114;
     u8 pad118[4];
     s32 w11C;
-    s32 w120;
-    s32 w124;
-    s32 w128;
+    u8 *effectSource;
+    void *residentEffect;
+    s32 effectSize;
 };
 
 /* Eight-byte alignment allows the EE to copy a vector in two doublewords. */
@@ -778,7 +778,7 @@ typedef struct Handle { /* size 0x10 */
             unsigned char rest : 5;
         } b;
     } u8;
-    s32 wC;
+    void *payload;
 } Handle; /* DEBT(NAME): resource handle record, guessed from func_001111xx users */
 
 typedef struct {

@@ -204,10 +204,9 @@ void func_00104D58(void)
     Cache_Use(2, 0x903E7);
 }
 
-/* DEBT(CAST): existing handle-based prototypes require pointer conversions. */
-void Ch_RegMotionEntryCache(s32 h)
+void Ch_RegMotionEntryCache(void *h)
 {
-    func_0011BB08((void *) h, D_00569480, -1);
+    func_0011BB08(h, D_00569480, -1);
     func_0011CFB8(h, 3);
     func_0011CFE0(h, 6);
     Cache_Entry(2, 0x903E7, h);
@@ -226,10 +225,10 @@ s32 func_00104E20(void)
     return func_00104948(2, 0, 0) != 0;
 }
 
-void Ch_RegMotionSetup(int a)
+void Ch_RegMotionSetup(void *a)
 {
     if (func_00104E20() == 0) {
-        func_00104A88(a, 2, 0, 0);
+        func_00104A88((s32)a, 2, 0, 0);
         Cache_Entry_NotYet(2, 0x903E7, 0);
     }
 }

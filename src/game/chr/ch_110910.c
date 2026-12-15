@@ -137,7 +137,7 @@ s16 func_00110B58(Chr *chr)
 
 s32 Ch_EffectGetResidentPtr(Chr *chr)
 {
-    return chr->param->w124;
+    return (s32)chr->param->residentEffect;
 }
 
 s32 func_00110B70(Chr *chr)

@@ -620,9 +620,9 @@ int MsRegMotionRead(int a) {
         GetCD()->f10(0x2E);
         size = ((GetCD()->f14(0) + 0x8F) & 0xFFFFFF80) - 0x10;
         func_0011C348(0x40);
-        D_00662FE8 = (s32)user_malloc(size, 5, D_0056F8D0, -1);
+        D_00662FE8 = user_malloc(size, 5, D_0056F8D0, -1);
         Ch_RegMotionEntryCache(D_00662FE8);
-        GetCD()->readFile(0, (void *)D_00662FE8, func_001E1AA8, 0);
+        GetCD()->readFile(0, D_00662FE8, func_001E1AA8, 0);
     }
     return D_003172F0.f20FF;
 }

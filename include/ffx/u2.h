@@ -24,7 +24,8 @@ int MsThreatProcess(int id, BtlChr *c);
 
 /* c_1E1930 */
 extern char D_0056F8D0[]; /* source file name string passed to user_malloc */
-void Ch_RegMotionEntryCache(s32 h);
+void Ch_RegMotionEntryCache(void *h);
+void Ch_RegMotionSetup(void *data);
 void func_001E1AA8(CdReadRequest *req);
 
 /* c_1E5EF8, c_1C3578, c_1DC060 */

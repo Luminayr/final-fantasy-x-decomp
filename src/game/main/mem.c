@@ -29,45 +29,21 @@ void func_0011BA20(void)
 }
 
 void func_0011BA60(void *p) {
-    AllocHdr *hdr = (AllocHdr *)p - 1;
+    R0Blk *hdr = (R0Blk *)p - 1;
     u32 w8;
 
     if ((ffx_debugmode != 0) && (p != 0)) {
-        w8 = hdr->w8;
+        w8 = hdr->info;
         if (w8 & 0x07FF0000) {
             ((u8 *)MEM_DEBUG_NAME_TABLE)[(w8 >> 11) & 0xFFE0] = 0;
-            hdr->w8 &= 0xF800FFFF;
+            hdr->info &= 0xF800FFFF;
         }
     }
 }
 
-typedef struct MemBlk {
-    struct MemBlk *end;
-    struct MemBlk *next;
-    u16 sum;
-    u32 name_idx : 11;
-    u32 sub_kind : 5;
-    u32 kind : 4;
-    u32 pc : 22;
-    u32 chk : 1;
-    u32 heap_id : 2;
-    u32 top : 3;
-} MemBlk;
-
-typedef struct MemHeap {
-    s8 b00;
-    s8 flag01;
-    u8 pad02[2];
-    s32 id;
-    u8 *p08;
-    MemBlk *first;
-    MemBlk *last;
-    MemBlk *free_min;
-} MemHeap;
-
-char *func_0011BAB8(AllocHdr *p)
+char *func_0011BAB8(void *p)
 {
-    AllocHdr *b = p - 1;
+    R0Blk *b = (R0Blk *)p - 1;
     u32 v;
     u32 off;
 
@@ -77,7 +53,7 @@ char *func_0011BAB8(AllocHdr *p)
     if (p == 0) {
         return D_00569B58;
     }
-    v = b->w8;
+    v = b->info;
     if ((v & 0x07FF0000) == 0) {
         return D_00569B58;
     }
@@ -96,7 +72,7 @@ void func_0011BB08(void *p, u8 *name, s32 line)
 {
     char buf[0x30];
     char linebuf[0x10];
-    AllocHdr *hdr = (AllocHdr *)p - 1;
+    R0Blk *hdr = (R0Blk *)p - 1;
     u8 *rname = name;
     s32 idx = 0;
     char (*table)[0x20] = (char (*)[0x20])0x05FB0000;
@@ -105,10 +81,10 @@ void func_0011BB08(void *p, u8 *name, s32 line)
         return;
     }
     if (rname != 0) {
-        register int sep __asm__("$18") = ' ';
+        register int sep __asm__("$18") = ' '; /* DEBT(REG): Keep the name separator in s2 across line formatting. */
         int col = ':';
 
-        __asm__("" : "+r"(sep));
+        __asm__("" : "+r"(sep)); /* DEBT(ORDER): Materialize the default space before testing the line number. */
         if (line >= 1) {
             sep = col;
         }
@@ -130,19 +106,19 @@ void func_0011BB08(void *p, u8 *name, s32 line)
         } else {
             func_002F0008(buf, D_00569B70, linebuf);
         }
-        if ((hdr->w8 & 0x07FF0000) != 0) {
-            func_002EF0D0((void *)((((u32)hdr->w8 >> 11) & 0xFFE0) | (u32)table), 0, 0x20);
+        if ((hdr->info & 0x07FF0000) != 0) {
+            func_002EF0D0((void *)((((u32)hdr->info >> 11) & 0xFFE0) | (u32)table), 0, 0x20);
             func_002F0C10((void *)((u32)table | (((MemBlk *)hdr)->name_idx << 5)), buf, 0x1F);
             table[((MemBlk *)hdr)->name_idx][0x1F] = 0;
-            idx = ((u32)hdr->w8 >> 16) & 0x7FF;
+            idx = ((u32)hdr->info >> 16) & 0x7FF;
         } else {
             char *slot;
             int i;
             char *cur;
 
-            __asm__("" : "+r"(table));
+            __asm__("" : "+r"(table)); /* DEBT(ORDER): Keep the table base distinct from the first slot. */
             slot = (char *)table + 0x20;
-            __asm__ volatile("" : "+r"(slot));
+            __asm__ volatile("" : "+r"(slot)); /* DEBT(ORDER): Initialize the slot cursor before scanning names. */
             i = 1;
             cur = slot;
             do {
@@ -154,17 +130,17 @@ void func_0011BB08(void *p, u8 *name, s32 line)
                     break;
                 }
                 {
-                    register char *t3 __asm__("$3") = slot;
-                    __asm__("" : "+r"(t3));
+                    register char *t3 __asm__("$3") = slot; /* DEBT(REG): Advance the name slot via v1. */
+                    __asm__("" : "+r"(t3)); /* DEBT(ORDER): Keep the slot increment separate from the scan cursor. */
                     i++;
                     slot = t3 + 0x20;
                 }
-                __asm__("" : "+r"(i), "+r"(cur) : "r"(slot));
+                __asm__("" : "+r"(i), "+r"(cur) : "r"(slot)); /* DEBT(ORDER): Advance the slot before incrementing the scan cursor. */
                 cur += 0x20;
             } while (i < 0x800);
         }
     }
-    hdr->w8 = (hdr->w8 & 0xF800FFFF) | ((idx & 0x7FF) << 16);
+    hdr->info = (hdr->info & 0xF800FFFF) | ((idx & 0x7FF) << 16);
 }
 
 void Sg_MemSetCurrentAddr(int a)
@@ -173,7 +149,7 @@ void Sg_MemSetCurrentAddr(int a)
     MemBlk *hdr = (MemBlk *)((u8 *)a - 0x10);
 
     if (a != 0) {
-        register void *t7 __asm__("$15") = &ra_save;
+        register void *t7 __asm__("$15") = &ra_save; /* DEBT(REG): Pass the stack slot address in t7 to the return address store. */
         MIPS_STORE_RA(t7);
         func_0011BFE0(ra_save);
         hdr->pc = D_00580910;
@@ -194,7 +170,7 @@ void func_0011BD80(u8 v)
 
 void func_0011BD90(int id, u32 start, u32 end)
 {
-    MemHeap *h = (MemHeap *)&D_005808C8[id];
+    R0Heap *h = &D_005808C8[id];
     MemBlk *first;
     MemBlk *last;
 
@@ -272,7 +248,7 @@ void func_0011BF40(s32 v)
 
 void func_0011BF50(R0Heap *h)
 {
-    R0Blk *b = h->first;
+    R0Blk *b = (R0Blk *)h->first;
 
     while ((b->flags & 0xF) != 0xF) {
         while ((b->flags & 0xF) == 0 && (b->end->flags & 0xF) == 0) {
@@ -365,26 +341,26 @@ u16 func_0011C188(R0Blk *b)
 
 void Sg_MemCheckHeap(struct R0Heap *h, void *b, s32 c)
 {
-    MemHeap *heap = (MemHeap *)h;
+    R0Heap *heap = h;
     MemBlk *blk = heap->first;
 
     if (heap->flag01 != 0 && blk != 0) {
         do {
             if (blk->chk) {
                 if (blk->sum != func_0011C188((R0Blk *)blk)) {
-                    func_0011CB08((AllocHdr *)blk, 0);
+                    func_0011CB08((R0Blk *)blk, 0);
                     Ch_FunctionHistoryDump();
                     _Sg_MemDump(&D_005808C8[blk->heap_id]);
-                    func_0011CB08((AllocHdr *)blk, 0);
+                    func_0011CB08((R0Blk *)blk, 0);
                     yiAssert(0, D_00569BB0, D_00569BC0);
                 }
             }
             if (blk->end != 0) {
                 if (func_0011C000((R0Blk *)blk->end) != 0) {
-                    func_0011CB08((AllocHdr *)blk, 0);
+                    func_0011CB08((R0Blk *)blk, 0);
                     Ch_FunctionHistoryDump();
                     _Sg_MemDump(&D_005808C8[blk->heap_id]);
-                    func_0011CB08((AllocHdr *)blk, 0);
+                    func_0011CB08((R0Blk *)blk, 0);
                     yiAssert(0, D_00569BB0, D_00569BD8);
                 }
             }
@@ -408,7 +384,7 @@ void func_0011C348(int a)
 
 void *Sg_MemGet(s32 from_tail, s32 heap_id, s32 kind, s32 size, void *name)
 {
-    MemHeap *h;
+    R0Heap *h;
     MemBlk *blk;
     MemBlk *new_blk;
     u32 aligned_sz;
@@ -416,13 +392,13 @@ void *Sg_MemGet(s32 from_tail, s32 heap_id, s32 kind, s32 size, void *name)
     int min_rem;
 
 retry:
-    h = (MemHeap *)&D_005808C8[heap_id];
+    h = &D_005808C8[heap_id];
     min_rem = 0x10;
     if (name == 0) {
         name = D_00569B58;
     }
     if (h->b00 != 0) {
-        func_0011BF50((R0Heap *)h);
+        func_0011BF50(h);
     }
     aligned_sz = (size + 0xF) & 0xFFFFFFF0;
     if (from_tail != 0) {
@@ -435,8 +411,8 @@ retry:
                 }
             }
             {
-                register s32 diff __asm__("$2") = (u8 *)blk->end - (u8 *)blk;
-                register s32 free_sz __asm__("$3") = diff - 0x10;
+                register s32 diff __asm__("$2") = (u8 *)blk->end - (u8 *)blk; /* DEBT(REG): Compute the block span in v0 before subtracting the header. */
+                register s32 free_sz __asm__("$3") = diff - 0x10; /* DEBT(REG): Compare available payload bytes in v1. */
                 rem = free_sz - aligned_sz;
             }
             if (rem == min_rem) {
@@ -472,7 +448,7 @@ retry:
             }
             end = blk->end;
             {
-                register u32 align __asm__("$4") = D_005808C0;
+                register u32 align __asm__("$4") = D_005808C0; /* DEBT(REG): Keep the requested alignment in a0 during the split. */
                 pad = 0;
                 free_sz = (u8 *)end - (u8 *)blk - 0x10;
                 if (align != 0) {
@@ -510,16 +486,16 @@ retry:
                     MemBlk *e = blk->end;
                     u32 mask;
                     s32 kmask;
-                    __asm__ volatile("" : "+r"(e));
+                    __asm__ volatile("" : "+r"(e)); /* DEBT(ORDER): Read the following block before preparing masks. */
                     mask = 0xE7FFFFFFU;
-                    __asm__ volatile("" : "+r"(mask));
+                    __asm__ volatile("" : "+r"(mask)); /* DEBT(ORDER): Prepare the heap ID mask before the kind mask. */
                     kmask = -16;
-                    __asm__ volatile("" : "+r"(kmask));
+                    __asm__ volatile("" : "+r"(kmask)); /* DEBT(ORDER): Finish both masks before relinking the split block. */
                     e->next = new_blk;
                     new_blk->end = blk->end;
                     new_blk->next = blk;
                     blk->end = new_blk;
-                    __asm__("" : "+r"(new_blk) : "m"(blk->end));
+                    __asm__("" : "+r"(new_blk) : "m"(blk->end)); /* DEBT(ORDER): Publish the new link before setting the block flags. */
                     ((R0Blk *)new_blk)->flags = ((((R0Blk *)new_blk)->flags & mask) | ((heap_id & 3) << 27)) & kmask;
                 }
                 goto alloc_found;
@@ -531,7 +507,7 @@ not_found:
     if (D_00307F58 != 0) {
         D_00307F58 = 0;
         D_005808C0 = 0;
-        __asm__ volatile("" : : : "memory");
+        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Clear the retry and alignment state before returning failure. */
         return 0;
     }
     if (heap_id == 0) {
@@ -557,42 +533,42 @@ not_found:
 alloc_found:
     {
         u32 hid = heap_id & 3;
-        register s32 f __asm__("$5") = (s32)((R0Blk *)blk)->flags;
-        register s32 km __asm__("$3") = -16;
+        register s32 f __asm__("$5") = (s32)((R0Blk *)blk)->flags; /* DEBT(REG): Build allocation flags in a1 while preparing the PC. */
+        register s32 km __asm__("$3") = -16; /* DEBT(REG): Clear the kind bits with the mask in v1. */
         u32 pc;
         u32 k;
         u32 v1;
         f &= km;
         pc = D_00580910;
-        __asm__ volatile("" : "+r"(pc));
+        __asm__ volatile("" : "+r"(pc)); /* DEBT(ORDER): Load the saved PC before inserting the allocation kind. */
         k = kind & 0xF;
         pc &= 0x3FFFFFU;
         f |= k;
         pc <<= 4;
         {
-            register u32 mpc __asm__("$3") = 0xFC00000FU;
+            register u32 mpc __asm__("$3") = 0xFC00000FU; /* DEBT(REG): Reuse v1 for the PC mask after clearing the kind. */
             v1 = (f & mpc) | pc;
         }
         {
-            register u32 hs __asm__("$6");
-            register u32 cmask __asm__("$4");
+            register u32 hs __asm__("$6"); /* DEBT(REG): Shift the heap ID into a2 before combining flags. */
+            register u32 cmask __asm__("$4"); /* DEBT(REG): Build the checksum mask in a0 alongside the heap ID. */
             v1 &= 0xE7FFFFFFU;
             hs = hid << 27;
             cmask = 0xFBFF0000U;
-            __asm__ volatile("" : "+r"(cmask));
+            __asm__ volatile("" : "+r"(cmask)); /* DEBT(ORDER): Load the upper checksum mask before inserting the heap ID. */
             v1 |= hs;
             cmask |= 0xFFFFU;
             D_005808C0 = 0;
-            __asm__ volatile("" : : : "memory");
+            __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Clear the alignment request before committing flags. */
             v1 &= cmask;
             ((R0Blk *)blk)->flags = v1;
         }
     }
     {
         void *ret;
-        __asm__ volatile("" : : : "memory");
+        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Store the header before computing the payload address. */
         ret = blk + 1;
-        __asm__ volatile("" : "+r"(ret));
+        __asm__ volatile("" : "+r"(ret)); /* DEBT(ORDER): Compute the payload before clearing the retry flag. */
         D_00307F58 = 0;
         return ret;
     }
@@ -606,7 +582,7 @@ s32 func_0011C6E0(s32 a, s32 b, s32 c, s32 d) {
     void *new_ptr;
 
     if (c == 0) {
-        return Sg_MemGet(0, a, 0xE, d, 0);
+        return (s32)Sg_MemGet(0, a, 0xE, d, 0);
     }
     hdr = (R0Blk *)c - 1;
     d += 0xF;
@@ -641,7 +617,7 @@ void func_0011C7E8(u8 *p, int f)
 void func_0011C838(R0Blk *arg0)
 {
     MemBlk *b = (MemBlk *)arg0;
-    MemHeap *h = (MemHeap *)&D_005808C8[b->heap_id];
+    R0Heap *h = &D_005808C8[b->heap_id];
 
     b->kind = 0;
     b->pc = 0;
@@ -691,12 +667,12 @@ void func_0011C950(int idx, R0Blk *arg1, R0Blk *arg2, R0Blk *arg3)
 
 s32 func_0011CA08(void *p)
 {
-    AllocHdr *h = (AllocHdr *)p - 1;
+    R0Blk *h = (R0Blk *)p - 1;
 
     if (p == 0) {
         return 0;
     }
-    return (h->wC & 0xF) == 0;
+    return (h->flags & 0xF) == 0;
 }
 
 void func_0011CA28(s32 a, s32 kind)
@@ -722,9 +698,9 @@ void func_0011CAE0(s32 *p, s32 a)
     }
 }
 
-void func_0011CB08(AllocHdr *h, s32 idx) /* DEBT(TYPE): second argument is passed by the callers but unused here */
+void func_0011CB08(R0Blk *h, s32 idx) /* DEBT(TYPE): second argument is passed by the callers but unused here */
 {
-    s32 k = h->wC & 0xF;
+    s32 k = h->flags & 0xF;
 
     if (k != 0 && k != 0xF) {
         func_0011BAB8(h + 1);
@@ -734,7 +710,7 @@ void func_0011CB08(AllocHdr *h, s32 idx) /* DEBT(TYPE): second argument is passe
 void _Sg_MemDump(void *heap)
 {
     R0Heap *h = heap;
-    R0Blk *block = h->first;
+    R0Blk *block = (R0Blk *)h->first;
     int index;
 
     if (h->b00 != 0) {
@@ -744,7 +720,7 @@ void _Sg_MemDump(void *heap)
     if (block != 0) {
         do {
             if ((u32)((char *)block->end - (char *)block - sizeof(R0Blk)) >= 0x40U || (block->flags & 0xF)) {
-                func_0011CB08((AllocHdr *)block, index); /* DEBT(CAST): alternate view of the same 16-byte heap header. */
+                func_0011CB08(block, index);
             }
             block = block->end;
             index++;
@@ -832,21 +808,20 @@ void *func_0011CD30(void *a, void *b)
     return (R0Blk *)a + 1;
 }
 
-void Sg_MemSetMoveHeapStartAddr(s32 p)
+void Sg_MemSetMoveHeapStartAddr(void *p)
 {
     if (p != 0) {
-        D_00580918 = p - 0x10;
+        D_00580918 = (R0Blk *)p - 1;
     } else {
         D_00580918 = D_005808D4;
     }
 }
 
-/* DEBT(CAST): defrag-grows the current allocation into preceding free space. */
-/* DEBT(CAST): defrag-grows the current allocation into preceding free space. */
+/* Move into an earlier free block or grow into the preceding free space. */
 s32 func_0011CDE8(void **ptr, s32 *moved_bytes)
 {
     void *orig = *ptr;
-    R0Blk *cur = (R0Blk *)D_00580918;
+    R0Blk *cur = D_00580918;
     R0Blk *blk;
     R0Blk *end_blk;
     R0Blk *prev_blk;
@@ -876,7 +851,7 @@ s32 func_0011CDE8(void **ptr, s32 *moved_bytes)
                 func_0011C838(blk);
                 cur->next = prev_blk;
                 {
-                    register R0Blk *ne __asm__("$3") = (R0Blk *)((u8 *)cur + (data_sz + 0x10));
+                    register R0Blk *ne __asm__("$3") = (R0Blk *)((u8 *)cur + (data_sz + 0x10)); /* DEBT(REG): Keep the split boundary in v1 across the link update. */
                     new_end = ne;
                 }
                 cur->end = new_end;
@@ -895,12 +870,12 @@ s32 func_0011CDE8(void **ptr, s32 *moved_bytes)
         return 0;
     }
     blk_sz = data_sz + 0x10;
-    cur = (R0Blk *)func_0011C8B8(blk->next);
+    cur = func_0011C8B8(blk->next);
     end_blk = blk->end;
     prev_blk = cur->next;
     func_002EEFCC(cur, blk, blk_sz);
     {
-        register R0Blk *new_end __asm__("$3") = (R0Blk *)((u8 *)cur + blk_sz);
+        register R0Blk *new_end __asm__("$3") = (R0Blk *)((u8 *)cur + blk_sz); /* DEBT(REG): Compute the new end in v1 before updating the merged block. */
         *ptr = cur + 1;
         cur->next = prev_blk;
         cur->end = new_end;
@@ -914,23 +889,23 @@ s32 func_0011CDE8(void **ptr, s32 *moved_bytes)
 }
 
 
-int func_0011CFB8(int a, int v)
+void func_0011CFB8(void *payload, int subKind)
 {
-    AllocHdr *h = (AllocHdr *)a - 1; /* DEBT(TYPE) */
+    R0Blk *h = (R0Blk *)payload - 1;
 
-    h->w8 = (h->w8 & 0x7FFFFFF) | (v << 27);
+    h->info = (h->info & 0x7FFFFFF) | ((u32)subKind << 27);
 }
 
 void func_0011CFE0(void *p, s32 v)
 {
-    AllocHdr *h = (AllocHdr *)p - 1;
+    R0Blk *h = (R0Blk *)p - 1;
 
-    h->wC = (h->wC & ~0xF) | ((v + 1) & 0xF);
+    h->flags = ((s32)h->flags & ~0xF) | ((v + 1) & 0xF);
 }
 
 void *func_0011D008(s32 *tab)
 {
-    R0Blk *b = D_005808C8[0].first;
+    R0Blk *b = (R0Blk *)D_005808C8[0].first;
     s32 kind = 0;
     s32 i;
 
@@ -953,7 +928,7 @@ void *func_0011D008(s32 *tab)
             kind = 1;
             break;
         case 7:
-            switch (b->w08 >> 27) {
+            switch (b->info >> 27) {
             case 1:
                 kind = 4;
                 break;
@@ -994,7 +969,7 @@ void *func_0011D008(s32 *tab)
 
 s32 Sg_MemGetMaxFree(s32 mode)
 {
-    AllocHdr *h = (AllocHdr *)D_005808D4;
+    R0Blk *h = D_005808D4;
     u32 max = 0;
 
     if (mode == 1) {
@@ -1007,14 +982,14 @@ s32 Sg_MemGetMaxFree(s32 mode)
     }
 
     while (h != 0) {
-        if ((h->wC & 0xF) == 0) {
-            u32 free = h->w0 - (s32)h - 0x10;
+        if ((h->flags & 0xF) == 0) {
+            u32 free = (u32)h->end - (u32)h - sizeof(*h);
 
             if (max < free) {
                 max = free;
             }
         }
-        h = (AllocHdr *)h->w0;
+        h = h->end;
     }
     return max;
 }
@@ -1038,7 +1013,7 @@ void *func_0011D230(s32 size, u32 align, s32 heap, u8 *name, s32 line)
     u32 rem;
 
     {
-        register void *t7 __asm__("$15");
+        register void *t7 __asm__("$15"); /* DEBT(REG): Pass the stack slot address in t7 to the return address store. */
         __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): prevent move t7,sp hoisting into prologue */
         t7 = &ra_save;
         MIPS_STORE_RA(t7);
@@ -1072,8 +1047,8 @@ void *user_malloc(int size, int heap, const char *name, int line)
 
     {
         register void *rp __asm__("$2") = &ra_save; /* DEBT(REG): preserve addiu v0,sp,0x400 + move t7,v0 */
-        register void *t7 __asm__("$15");
-        __asm__ volatile("" : "+r"(rp));
+        register void *t7 __asm__("$15"); /* DEBT(REG): Pass the stack slot address in t7 to the return address store. */
+        __asm__ volatile("" : "+r"(rp)); /* DEBT(ORDER): Compute the stack slot address in v0 before copying it to t7. */
         t7 = rp;
         MIPS_STORE_RA(t7);
     }
@@ -1094,7 +1069,7 @@ void *func_0011D420(s32 size, s32 align, u8 *name, s32 line)
         return 0;
     }
     {
-        register void *t7 __asm__("$15") = &ra_save;
+        register void *t7 __asm__("$15") = &ra_save; /* DEBT(REG): Pass the stack slot address in t7 to the return address store. */
         MIPS_STORE_RA(t7);
     }
     func_0011BFE0(ra_save);
@@ -1111,8 +1086,8 @@ void *func_0011D4B8(s32 size, s32 heap, u8 *name, s32 line)
 
     {
         register void *rp __asm__("$2") = &ra_save; /* DEBT(REG): preserve addiu v0,sp,0x400 + move t7,v0 */
-        register void *t7 __asm__("$15");
-        __asm__ volatile("" : "+r"(rp));
+        register void *t7 __asm__("$15"); /* DEBT(REG): Pass the stack slot address in t7 to the return address store. */
+        __asm__ volatile("" : "+r"(rp)); /* DEBT(ORDER): Compute the stack slot address in v0 before copying it to t7. */
         t7 = rp;
         MIPS_STORE_RA(t7);
     }

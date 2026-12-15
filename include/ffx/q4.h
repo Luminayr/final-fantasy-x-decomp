@@ -19,7 +19,7 @@ extern void *D_00662E18; /* weapon-name text table (MsWeaponNameRead) */
 extern s32 D_00662EE4;
 extern s32 D_00662FE0;
 extern s32 D_00662FE4;
-extern s32 D_00662FE8;
+extern void *D_00662FE8;
 extern struct Q4Node *D_00662FF0;
 extern u8 D_00663000[];
 extern s8 D_003193EF;
