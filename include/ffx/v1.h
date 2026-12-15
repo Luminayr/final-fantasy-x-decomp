@@ -102,20 +102,22 @@ extern int D_00591EA4;
 extern int D_00591EA8;
 extern int D_00591EAC;
 void func_0015ACC0(u8 *a, u8 *b, u8 *c, struct S58FE54 *s); /* DEBT(TYPE) */
-/* DEBT(NAME): work area at *D_0030DDF4 laid out by func_0015F338 */
+/* IPU scratchpad layout initialized by func_0015F338. */
 typedef struct MovWork {
     u8 *blk[4];
-    u8 pad10[0x30];
-    u64 q40;
-    u64 q48;
-    u64 q50;
-    u64 q58;
-    u8 *p60;
-    u8 *p64;
-    u8 *p68;
+    s32 motionX, motionY;
+    u8 pad18[0x28];
+    u64 q40, q48, q50, q58;
+    u8 *decodedPtr, *outputPtr, *referencePtr;
     u8 pad6C[4];
-    u8 buf70[1];
+    u8 decoded[0x300];
+    u8 output[0x180];
+    u8 reference[4][0x300];
+    u8 decoderStack[0x1800];
 } MovWork;
+
+void func_0015C5A8(MovWork *work);
+void func_0015F338(void);
 extern u8 D_0030DD70[64];
 extern u8 D_0030DDB0[64];
 

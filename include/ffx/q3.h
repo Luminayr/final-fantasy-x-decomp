@@ -13,7 +13,7 @@ extern int D_0030D400;
 
 extern u8 D_0030DCE0[]; /* DEBT(TYPE): element type unknown, only its address is used */
 
-extern int D_0030DDF4;
+extern struct MovWork *D_0030DDF4;
 
 extern u8 D_0030DE25;
 

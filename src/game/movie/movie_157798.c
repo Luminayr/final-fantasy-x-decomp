@@ -42,11 +42,11 @@ void func_001577A8(void *a, void *b, int line)
 
 void *func_001577D0(void)
 {
-    return func_002B3888(0x28F0);
+    return func_002B3888(sizeof(MovWork));
 }
 
 void func_001577F0(void) {
-    func_002B39C0(10480);
+    func_002B39C0(sizeof(MovWork));
 }
 
 s8 func_001577F8(void)
@@ -116,7 +116,6 @@ int func_001632B0(void);
 void func_20700F8(void);
 void func_00160978(void);
 void func_20728C0(void);
-void func_0015C5A8(int v);
 int Sg_GetCurExecFrames(void);
 
 void func_00157968(void)
@@ -147,7 +146,7 @@ void func_00157968(void)
             if (D_0030D3EC == 0) {
                 return;
             }
-            func_0015C5A8((int)func_001577D0());
+            func_0015C5A8(func_001577D0());
             Sg_GetDBuffDC(&dc);
             D_0058FE54->w50534 = dc & 1;
             D_0058FE54->w506C8 = D_0030D3F0;
