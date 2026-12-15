@@ -173,12 +173,12 @@ again:
     case 1:
         return 1;
     case 2:
-        if (chr == (Chr *)Sg_GetPlayer()) {
+        if (chr == Sg_GetPlayer()) {
             return 0;
         }
         return 1;
     case 14:
-        return chr == (Chr *)Sg_GetPlayer();
+        return chr == Sg_GetPlayer();
     case 13:
         return (u32)((u64)chr->flags.raw >> 34) & 1;
     case 0x30: case 0x31: case 0x32: case 0x33:

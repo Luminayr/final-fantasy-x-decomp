@@ -76,6 +76,7 @@ extern u_long128 D_0065FE10;
 extern V2Vec4 D_0065FE20;
 
 
+struct R2Obj1A44;
 void rcfxParticleSetTime(struct R2Obj1A44 *o, float f);
 float func_00195688(void *p);
 struct R2ObjA8;

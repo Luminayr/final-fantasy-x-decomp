@@ -313,7 +313,7 @@ s32 func_00127610(Actor *a, AtelOpState *unused, ScriptCtx *ctx)
 {
     s32 v = AtelPopStackInteger(a, ctx);
 
-    Sg_SetPlayer(v);
+    Sg_SetPlayer((Chr *)v);
     return v;
 }
 

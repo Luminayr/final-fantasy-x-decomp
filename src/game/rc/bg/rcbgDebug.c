@@ -931,7 +931,7 @@ struct GuideSrc *rcbgIDLoad(void)
         func_002FCB20(fd, ptr, size);
         func_002FC768(fd);
         Sg_MapSetPtr(ptr);
-        Ch_EnMapID((Chr *)Sg_GetPlayer(), 1); /* DEBT(CAST) */
+        Ch_EnMapID(Sg_GetPlayer(), 1);
     }
     return ptr;
 }

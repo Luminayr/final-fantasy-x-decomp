@@ -29,26 +29,24 @@ void func_00188E40(Sys597F00 *s, int a) {
     }
 }
 
-void func_00188E88(int a) {
-    *(int *)(a + 0xC0DE0) = 0; /* DEBT(CAST): raw address arithmetic, base object unknown */
+void func_00188E88(Sys597F00 *s) {
+    s->wC0DE0 = 0;
 }
 
-void func_00188E98(void *p) {
-    R2CfgC0 *o = p;
-
-    o->wDE8 = 0;
-    o->wDEC = 0;
-    o->wDF0 = 0;
-    o->wDF4 = 0;
-    o->wDE4 = 0;
-    o->fDF8 = 0.03f;
-    o->fDFC = 0.02f;
-    o->fE00 = 0.005f;
-    o->fE04 = 64.0f;
-    o->wE08 = 0x60;
-    o->bE0C = 0x80;
-    o->bE0D = 0x80;
-    o->bE0E = 0x80;
+void func_00188E98(Sys597F00 *s) {
+    s->fC0DE8 = 0;
+    s->fC0DEC = 0;
+    s->wC0DF0 = 0;
+    s->wC0DF4 = 0;
+    s->fC0DE4 = 0;
+    s->fC0DF8 = 0.03f;
+    s->fC0DFC = 0.02f;
+    s->fC0E00 = 0.005f;
+    s->fC0E04 = 64.0f;
+    s->wC0E08 = 0x60;
+    s->bC0E0C = 0x80;
+    s->bC0E0D = 0x80;
+    s->bC0E0E = 0x80;
 }
 
 /* DEBT(FAKE) */

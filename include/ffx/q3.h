@@ -186,7 +186,8 @@ typedef struct Sys597F00 { /* DEBT(NAME): named after D_00597F00; large object, 
     float fC0DE4;
     float fC0DE8;
     float fC0DEC;
-    u8 pad_C0DF0[0x8];
+    u32 wC0DF0;
+    u32 wC0DF4;
     float fC0DF8;
     float fC0DFC;
     float fC0E00;
@@ -326,19 +327,58 @@ typedef struct Obj17A110 { /* DEBT(NAME): named after its chunk; only cleared me
     s32 w58;
 } Obj17A110;
 
-typedef struct Obj187260 { /* DEBT(NAME): named after its chunk; only cleared members are known */
-    s16 h00;
-    s16 h02;
-    s16 h04;
-    s16 h06;
-    s16 h08;
-    s16 h0A;
-    u8 pad_0C[8];
-    s32 w14;
-    s32 w18;
-    u8 pad_1C[8];
-    s32 w24;
-} Obj187260;
+typedef struct {
+    u8 pad0[8];
+    u32 h8;
+} YiAnimHdr;
+
+typedef struct {
+    s32 w00;
+    u32 w04;
+    float rot[3];
+    float pos[3];
+} YiAnimKey;
+
+typedef struct {
+    u16 h00;
+    u16 h02;
+    u32 w04;
+    u8 pad08[8];
+    float f10[4];
+    float f20[4];
+    float f30[4];
+    float f40[4];
+} YiAnimInterpKey;
+
+typedef struct {
+    u16 flags;
+    u16 loop;
+    u16 type;
+    u16 targetId;
+    u16 animIndex;
+    u16 keyIndex;
+    u32 w0C;
+    u32 w10;
+    u32 keyStart;
+    u32 sampleTime;
+    u8 pad1C[8];
+    YiAnimInterpKey *interpKey;
+} YiAnimEnt;
+
+/* Embedded at 0x9F1FC in the renderer. The five resource tables share an animation index. */
+typedef struct {
+    u32 w00;
+    u32 activeCount;
+    YiAnimEnt entries[64];
+    s32 wA08;
+    YiAnimHdr *headers[64];
+    YiAnimKey *keys[64];
+    u32 keyCounts[64];
+    u32 aD0C[64];
+    u32 aE0C[64];
+} YiAnimInfo;
+
+void yiAnimInfo_init(YiAnimInfo *info);
 
 /* memory-mapped EE register (DMA channel registers at 0x1000A000 / 0x1000B400) */
 #define Q3_HW32(addr) (*(volatile u32 *)(addr))
@@ -524,6 +564,9 @@ extern char D_0056DE60[]; /* "rcfxGravity.c", source file name handed to the all
 
 extern int D_00313720;
 
+void func_00188E88(Sys597F00 *s);
+void func_00188E98(Sys597F00 *s);
+void func_00189040(Sys597F00 *s);
 void func_00188E40(Sys597F00 *s, int a);
 
 /* Data used by the newly recovered script/debug helpers. */

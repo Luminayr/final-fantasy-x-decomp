@@ -291,8 +291,8 @@ void func_00114B30(s8 v);
 s8 func_00114B40(void);
 void func_00114B50(float v);
 void func_00114B60(float v);
-void Sg_SetPlayer(s32 v);
-s32 Sg_GetPlayer(void);
+void Sg_SetPlayer(Chr *v);
+Chr *Sg_GetPlayer(void);
 s32 func_00115F28(void);
 s32 func_00115F60(void);
 s8 Sg_GetLRButtonMode(void);
@@ -4185,7 +4185,6 @@ void (*TkRegistBGThreadFunc(void (*fn)(void)))(void);
 
 void func_00188450(void *p);
 
-void func_00188E98(void *p);
 
 void func_002DD0B0(void *a, void *b);
 

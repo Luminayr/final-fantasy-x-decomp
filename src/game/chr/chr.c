@@ -1266,7 +1266,7 @@ void Ch_Dispose(Chr *chr)
             op_et_monster_free(chr);
         }
         chr->active = 0;
-        if (Sg_GetPlayer() == (s32)chr) {
+        if (Sg_GetPlayer() == chr) {
             Sg_SetPlayer(0);
         }
         hdr = chr->hdr;

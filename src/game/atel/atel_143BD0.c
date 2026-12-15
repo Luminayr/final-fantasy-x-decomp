@@ -876,7 +876,7 @@ void AtelUcOn(void)
                 if (a->stateAA == 1 && a->w40 != 0xFFFFFFFFL && ok) {
                     a->flags34.b.b5 = 1;
                     if (a->id == D_0058E3D8->controlledActorId && a->ptr9C) {
-                        Sg_SetPlayer((s32)a->ptr9C);
+                        Sg_SetPlayer(a->ptr9C);
                         set = 1;
                     }
                 }

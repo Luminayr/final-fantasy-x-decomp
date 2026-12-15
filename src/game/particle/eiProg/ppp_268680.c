@@ -458,7 +458,7 @@ void pppFpInfPrint(void)
     func_002DCF48(inv_m, D_006A3970);
     func_002DD0B0(&cam_pos, inv_m[3]);
     cam_pos.w = 0;
-    ply = (Chr *)Sg_GetPlayer();
+    ply = Sg_GetPlayer();
     if (ply != 0) {
         Ch_GetPos(ply, &ply_pos.x, &ply_pos.y, &ply_pos.z);
         ply_pos.w = 0;

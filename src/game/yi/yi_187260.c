@@ -1,5 +1,4 @@
 /* tu_134 0x187260-0x188d98: low; ~yiAnimInfo_init (config/tu_map.tsv) */
-#define yiAnimInfo_init _hdr_yiAnimInfo_init
 #define func_00187EA0 _hdr_func_00187EA0
 #include "common.h"
 #include "ffx/r2.h"
@@ -7,7 +6,6 @@
 #include "ffx/s2.h"
 #include "ffx/t2.h"
 #include "ffx/v2.h"
-#undef yiAnimInfo_init
 #undef func_00187EA0
 
 void func_00187260(float t, float *p0, float *p1, float *m0, float *m1, float *out) {
@@ -73,69 +71,70 @@ void func_00187430(float *v)
     }
 }
 
-void func_00187578(Obj187260 *o) {
-    o->h00 = 0;
-    o->h02 = 0;
-    o->h04 = 0;
-    o->w14 = 0;
-    o->w18 = 0;
-    o->h06 = 0;
-    o->h08 = 0;
-    o->h0A = 0;
-    o->w24 = 0;
+void func_00187578(YiAnimEnt *o) {
+    o->flags = 0;
+    o->loop = 0;
+    o->type = 0;
+    o->keyStart = 0;
+    o->sampleTime = 0;
+    o->targetId = 0;
+    o->animIndex = 0;
+    o->keyIndex = 0;
+    o->interpKey = 0;
 }
 
 extern s32 D_0065FD18; /* != 0: animation timing follows the vblank counter (Sg_GetKeepFps) */
 
-/* DEBT(CAST) */
-void yiAnimInfo_init(void *arg0) {
-    s32 *var_2;
-    s32 *var_3;
-    s32 *var_4;
-    s32 *var_5;
-    s32 *var_6;
-    s32 *s7;
-    s32 *s6;
-    s32 *s5;
-    s32 *s4;
-    s32 *s3;
-    s32 var_16;
-    s32 var_18;
+void yiAnimInfo_init(YiAnimInfo *info) {
+    /* DEBT(ORDER): preserve the interleaved clears across tables of different types. */
+    YiAnimHdr *volatile *headers;
+    YiAnimKey *volatile *keys;
+    volatile u32 *counts;
+    volatile u32 *d;
+    volatile u32 *e;
+    YiAnimHdr **headerBase;
+    YiAnimKey **keyBase;
+    u32 *countBase;
+    u32 *dBase;
+    u32 *eBase;
+    YiAnimEnt *entry;
+    int i;
 
-    s7 = arg0 + 0xA0C;
-    s6 = arg0 + 0xB0C;
-    s5 = arg0 + 0xC0C;
-    s4 = arg0 + 0xD0C;
-    s3 = arg0 + 0xE0C;
-    var_18 = 0x3F;
-    var_16 = arg0 + 8;
+    headerBase = info->headers;
+    keyBase = info->keys;
+    countBase = info->keyCounts;
+    dBase = info->aD0C;
+    eBase = info->aE0C;
+    i = 63;
+    entry = info->entries;
+
     D_0065FD18 = ((int (*)(void))Sg_GetKeepFps)(); /* DEBT(TYPE): compiled against an int-returning prototype */
-    (*(s32 *)((u8 *)(arg0) + (4))) = 0;
+    info->activeCount = 0;
     do {
-        var_18 -= 1;
-        func_00187578((Obj187260 *)var_16);
-        var_16 += 0x28;
-    } while (var_18 >= 0);
-    (*(s32 *)((u8 *)(arg0) + (0xA08))) = 0;
-    var_6 = s3;
-    var_5 = s4;
-    var_4 = s5;
-    var_3 = s6;
-    var_2 = s7;
-    var_18 = 0x3F;
+        i--;
+        func_00187578(entry);
+        entry++;
+    } while (i >= 0);
+    info->wA08 = 0;
+    e = eBase;
+    d = dBase;
+    counts = countBase;
+    keys = keyBase;
+    headers = headerBase;
+    i = 63;
     do {
-        *var_5 = 0;
-        var_18 -= 1;
-        *var_2 = 0;
-        var_5 = (s32 *)((u8 *)var_5 + (4));
-        *var_3 = 0;
-        var_2 = (s32 *)((u8 *)var_2 + (4));
-        *var_4 = 0;
-        var_3 = (s32 *)((u8 *)var_3 + (4));
-        *var_6 = 0;
-        var_4 = (s32 *)((u8 *)var_4 + (4));
-        var_6 = (s32 *)((u8 *)var_6 + (4));
-    } while (var_18 >= 0);
+        *d = 0;
+        i--;
+        *headers = 0;
+        d++;
+        *keys = 0;
+        headers++;
+        *counts = 0;
+        keys++;
+        *e = 0;
+        counts++;
+        e++;
+    } while (i >= 0);
 }
 
 void yiTexSwap_init(S2ClrBig *p) {
@@ -199,53 +198,6 @@ void yiRotMatrixSeq(void *m, float *rot, u32 order) {
     }
 }
 
-void func_00187AB0(R2ResTbl *t) {
-    int i;
-
-    t->cnt = 0;
-    for (i = 63; i >= 0; i--) {
-        t->ent[i].h0 = 0;
-    }
-}
-
-typedef struct {
-    u8 pad0[8];
-    u32 h8;
-} YiAnimHdr;
-
-typedef struct {
-    s32 w00;
-    u32 w04;
-    float rot[3];
-    float pos[3];
-} YiAnimKey;
-
-typedef struct {
-    u16 h0;
-    u16 h2;
-    u16 h4;
-    u16 h6;
-    u16 h8;
-    u16 hA;
-    u8 padC[8];
-    u32 w14;
-    u32 w18;
-    u8 pad1C[8];
-    void *p24;
-} YiAnimEnt;
-
-typedef struct {
-    u8 pad0[0x9F200];
-    u32 cnt;
-    YiAnimEnt ent[0x40];
-    s32 w9FC04;
-    YiAnimHdr *p9FC08[0x40];
-    YiAnimKey *p9FD08[0x40];
-    u32 n9FE08[0x40];
-    u32 a9FF08[0x40];
-    u32 aA0008[0x40];
-    u32 wA0108;
-} YiAnimSys;
 
 typedef union {
     float f[16];
@@ -279,51 +231,28 @@ typedef struct {
 } YiGrp188450;
 
 typedef struct {
-    u16 h00;
-    u16 h02;
-    u32 w04;
-    u8 pad08[8];
-    float f10[4];
-    float f20[4];
-    float f30[4];
-    float f40[4];
-} YiAnimInterpKey;
-
-typedef struct {
-    u16 h0;
-    u16 h2;
-    u16 h4;
-    u16 h6;
-    u16 h8;
-    u16 hA;
-    u32 w0C;
-    u32 w10;
-    u32 w14;
-    u32 w18;
-    u8 pad1C[8];
-    YiAnimInterpKey *p24;
-} YiAnimEntFull;
-
-typedef struct {
     u8 pad0[0x687B8];
     u32 w687B8;
     u8 pad687BC[4];
     YiDObj188450 dobj[0x40];
-    u8 pad6B7C0[0x9F200 - 0x6B7C0];
-    u32 cnt;
-    YiAnimEntFull ent[0x40];
-    s32 w9FC04;
-    YiAnimHdr *p9FC08[0x40];
-    YiAnimKey *p9FD08[0x40];
-    u32 n9FE08[0x40];
-    u32 a9FF08[0x40];
-    u32 aA0008[0x40];
+    u8 pad6B7C0[0x9F1FC - 0x6B7C0];
+    YiAnimInfo anim;
     u32 wA0108;
     YiGrp188450 grp[0x40];
     u8 padBC90C[0xBCB20 - (0xA010C + 0x40 * 0x720)];
     u32 wBCB20;
     u32 wBCB24;
 } YiAnimSysFull;
+
+void func_00187AB0(YiAnimSysFull *t) {
+    int i;
+
+    t->anim.activeCount = 0;
+    for (i = 63; i >= 0; i--) {
+        t->anim.entries[i].flags = 0;
+    }
+}
+
 
 u32 yiGetFCount(void);
 u32 yiGetVCount(void);
@@ -342,8 +271,8 @@ int yiKeyFrame_attachDObj(void *arg0, int id, int animIdx, int loop)
         t = yiGetVCount();
     }
     key = 0;
-    if (s->p9FC08[animIdx] == 0) {
-        if (s->p9FD08[animIdx] != 0) {
+    if (s->anim.headers[animIdx] == 0) {
+        if (s->anim.keys[animIdx] != 0) {
             key = 1;
         } else {
             BREAK();
@@ -356,35 +285,35 @@ int yiKeyFrame_attachDObj(void *arg0, int id, int animIdx, int loop)
         return 0;
     }
     for (i = 0; i < 0x40; i++) {
-        if ((s->ent[i].h0 & one) == 0) {
+        if ((s->anim.entries[i].flags & one) == 0) {
             /* DEBT(FAKE): no-op self-stores (emit no code); they keep s + 0x68000 and its constant live in v1/a0
                from the id check up to here, which shapes the register choice of the hoisted loop invariants */
             s->dobj[id].h86 = s->dobj[id].h86;
             s->dobj[id].f98 = s->dobj[id].f98;
             if (key) {
                 func_001880A8(s, id, 5);
-                s->ent[i].h0 = 1;
-                s->ent[i].h2 = loop;
-                s->ent[i].h4 = 5;
-                s->ent[i].w14 = t;
-                s->ent[i].w18 = t;
-                s->cnt++;
-                s->ent[i].h6 = id;
-                s->ent[i].h8 = animIdx;
-                s->ent[i].hA = 0;
-                s->ent[i].p24 = 0;
+                s->anim.entries[i].flags = 1;
+                s->anim.entries[i].loop = loop;
+                s->anim.entries[i].type = 5;
+                s->anim.entries[i].keyStart = t;
+                s->anim.entries[i].sampleTime = t;
+                s->anim.activeCount++;
+                s->anim.entries[i].targetId = id;
+                s->anim.entries[i].animIndex = animIdx;
+                s->anim.entries[i].keyIndex = 0;
+                s->anim.entries[i].interpKey = 0;
             } else {
-                func_001880A8(s, id, s->p9FC08[animIdx]->h8);
-                s->ent[i].h0 = one;
-                s->ent[i].h2 = loop;
-                s->ent[i].h4 = s->p9FC08[animIdx]->h8;
-                s->ent[i].w14 = t;
-                s->ent[i].w18 = t;
-                s->ent[i].p24 = (YiAnimInterpKey *)s->p9FC08[animIdx];
-                s->cnt++;
-                s->ent[i].h6 = id;
-                s->ent[i].h8 = animIdx;
-                s->ent[i].hA = 0;
+                func_001880A8(s, id, s->anim.headers[animIdx]->h8);
+                s->anim.entries[i].flags = one;
+                s->anim.entries[i].loop = loop;
+                s->anim.entries[i].type = s->anim.headers[animIdx]->h8;
+                s->anim.entries[i].keyStart = t;
+                s->anim.entries[i].sampleTime = t;
+                s->anim.entries[i].interpKey = (YiAnimInterpKey *)s->anim.headers[animIdx];
+                s->anim.activeCount++;
+                s->anim.entries[i].targetId = id;
+                s->anim.entries[i].animIndex = animIdx;
+                s->anim.entries[i].keyIndex = 0;
             }
             break;
         }
@@ -406,7 +335,7 @@ int func_00187D40(void *arg0, int grpIdx, int animIdx, int loop)
     } else {
         t = yiGetVCount();
     }
-    if (s->p9FC08[animIdx] == 0) {
+    if (s->anim.headers[animIdx] == 0) {
         BREAK();
         return 0;
     }
@@ -415,17 +344,17 @@ int func_00187D40(void *arg0, int grpIdx, int animIdx, int loop)
         return 0;
     }
     for (i = 0; i < 0x40; i++) {
-        if ((s->ent[i].h0 & 1) == 0) {
-            s->ent[i].h0 = 1;
-            s->ent[i].h2 = loop;
-            s->ent[i].h4 = s->p9FC08[animIdx]->h8;
-            s->ent[i].w14 = t;
-            s->ent[i].w18 = t;
-            s->ent[i].p24 = (YiAnimInterpKey *)s->p9FC08[animIdx];
-            s->cnt++;
-            s->ent[i].h6 = grpIdx;
-            s->ent[i].h8 = animIdx;
-            s->ent[i].hA = 0;
+        if ((s->anim.entries[i].flags & 1) == 0) {
+            s->anim.entries[i].flags = 1;
+            s->anim.entries[i].loop = loop;
+            s->anim.entries[i].type = s->anim.headers[animIdx]->h8;
+            s->anim.entries[i].keyStart = t;
+            s->anim.entries[i].sampleTime = t;
+            s->anim.entries[i].interpKey = (YiAnimInterpKey *)s->anim.headers[animIdx];
+            s->anim.activeCount++;
+            s->anim.entries[i].targetId = grpIdx;
+            s->anim.entries[i].animIndex = animIdx;
+            s->anim.entries[i].keyIndex = 0;
             break;
         }
     }
@@ -446,7 +375,7 @@ int func_00187EA0(void *arg0, int id, int a, int b)
         return 0;
     }
     for (i = 0; i < 0x40; i++) {
-        if ((s->ent[i].h0 & 1) && s->ent[i].h6 == id) {
+        if ((s->anim.entries[i].flags & 1) && s->anim.entries[i].targetId == id) {
             return 0;
         }
     }
@@ -456,20 +385,20 @@ int func_00187EA0(void *arg0, int id, int a, int b)
         t = yiGetVCount();
     }
     for (i = 0; i < 0x40; i++) {
-        if ((s->ent[i].h0 & 1) == 0) {
+        if ((s->anim.entries[i].flags & 1) == 0) {
             s->dobj[id].h86 &= ~0x10000; /* bit 16 of a u16: no-op in the original too (see func_00188450) */
-            s->ent[i].h0 = 5;
-            s->ent[i].w0C = a;
-            s->ent[i].h2 = 0;
-            s->ent[i].h6 = id;
-            s->ent[i].w10 = b;
-            s->ent[i].h8 = 0;
-            s->ent[i].h4 = 4;
-            s->ent[i].w14 = t;
-            s->ent[i].w18 = t;
-            s->ent[i].hA = 0;
-            s->ent[i].p24 = 0;
-            s->cnt++;
+            s->anim.entries[i].flags = 5;
+            s->anim.entries[i].w0C = a;
+            s->anim.entries[i].loop = 0;
+            s->anim.entries[i].targetId = id;
+            s->anim.entries[i].w10 = b;
+            s->anim.entries[i].animIndex = 0;
+            s->anim.entries[i].type = 4;
+            s->anim.entries[i].keyStart = t;
+            s->anim.entries[i].sampleTime = t;
+            s->anim.entries[i].keyIndex = 0;
+            s->anim.entries[i].interpKey = 0;
+            s->anim.activeCount++;
             break;
         }
     }
@@ -480,23 +409,23 @@ int func_00187EA0(void *arg0, int id, int a, int b)
 }
 
 int func_00188020(void *p, int id, int unused) { /* DEBT(TYPE): funcs.h declares int and a third argument the body ignores */
-    R2ResTbl *t = p;
+    YiAnimSysFull *t = p;
     u32 seen = 0;
     int i;
     int u;
     for (i = 0; i < 0x40; i++) {
-        if ((t->ent[i].h0 & 1) != 0) {
-            if (t->ent[i].h6 == id) {
-                t->ent[i].w14 = u;
-                t->ent[i].w18 = u;
-                t->ent[i].h0 = 0;
-                t->cnt--;
-                t->ent[i].h8 = 0;
-                t->ent[i].hA = 0;
-                t->ent[i].h6 = 0;
+        if ((t->anim.entries[i].flags & 1) != 0) {
+            if (t->anim.entries[i].targetId == id) {
+                t->anim.entries[i].keyStart = u;
+                t->anim.entries[i].sampleTime = u;
+                t->anim.entries[i].flags = 0;
+                t->anim.activeCount--;
+                t->anim.entries[i].animIndex = 0;
+                t->anim.entries[i].keyIndex = 0;
+                t->anim.entries[i].targetId = 0;
             }
             seen++;
-            if (!(seen < t->cnt)) {
+            if (!(seen < t->anim.activeCount)) {
                 break;
             }
         }
@@ -504,119 +433,119 @@ int func_00188020(void *p, int id, int unused) { /* DEBT(TYPE): funcs.h declares
 }
 
 int func_001880A8(void *p, int id, int id2) { /* DEBT(TYPE): funcs.h declares int; the body leaves v0 undefined */
-    R2ResTbl *t = p;
+    YiAnimSysFull *t = p;
     u32 seen = 0;
     int i;
     int u;
     for (i = 0; i < 0x40; i++) {
-        if ((t->ent[i].h0 & 1) != 0) {
-            if (t->ent[i].h6 == id && t->ent[i].h4 == id2) {
-                t->ent[i].w14 = u;
-                t->ent[i].w18 = u;
-                t->ent[i].h0 = 0;
-                t->cnt--;
-                t->ent[i].h8 = 0;
-                t->ent[i].hA = 0;
-                t->ent[i].h6 = 0;
+        if ((t->anim.entries[i].flags & 1) != 0) {
+            if (t->anim.entries[i].targetId == id && t->anim.entries[i].type == id2) {
+                t->anim.entries[i].keyStart = u;
+                t->anim.entries[i].sampleTime = u;
+                t->anim.entries[i].flags = 0;
+                t->anim.activeCount--;
+                t->anim.entries[i].animIndex = 0;
+                t->anim.entries[i].keyIndex = 0;
+                t->anim.entries[i].targetId = 0;
             }
             seen++;
-            if (!(seen < t->cnt)) {
+            if (!(seen < t->anim.activeCount)) {
                 break;
             }
         }
     }
 }
 
-void func_00188138(YiAnimSysFull *s, YiAnimEntFull *e, u32 t)
+void func_00188138(YiAnimSysFull *s, YiAnimEnt *e, u32 t)
 {
     if (Sg_GetPause() != 0) {
-        u32 d = t - e->w18;
-        e->w18 = t;
-        e->w14 += d;
+        u32 d = t - e->sampleTime;
+        e->sampleTime = t;
+        e->keyStart += d;
         return;
     }
-    if (t < e->w14) {
-        e->w14 = t;
+    if (t < e->keyStart) {
+        e->keyStart = t;
     }
-    e->w18 = t;
-    while (t >= e->p24->w04 + e->w14) {
-        if ((e->p24->h00 & 1) != 0) {
-            e->h0 = 0;
-            e->w14 = t;
-            e->w18 = t;
-            e->h8 = 0;
-            e->hA = 0;
-            e->h6 = 0;
-            e->p24 = 0;
+    e->sampleTime = t;
+    while (t >= e->interpKey->w04 + e->keyStart) {
+        if ((e->interpKey->h00 & 1) != 0) {
+            e->flags = 0;
+            e->keyStart = t;
+            e->sampleTime = t;
+            e->animIndex = 0;
+            e->keyIndex = 0;
+            e->targetId = 0;
+            e->interpKey = 0;
             break;
         }
-        e->hA++;
-        if (e->hA < s->n9FE08[e->h8]) {
-            e->w14 = e->p24->w04 + e->w14;
-            e->w18 = t;
-            e->p24 = (YiAnimInterpKey *)((u8 *)e->p24 + 0x80);
-            if (e->p24->w04 == 0) {
+        e->keyIndex++;
+        if (e->keyIndex < s->anim.keyCounts[e->animIndex]) {
+            e->keyStart = e->interpKey->w04 + e->keyStart;
+            e->sampleTime = t;
+            e->interpKey = (YiAnimInterpKey *)((u8 *)e->interpKey + 0x80);
+            if (e->interpKey->w04 == 0) {
                 break;
             }
-        } else if (e->h2 != 0) {
-            if (t > e->p24->w04 + e->w14) {
-                e->w14 = t;
-                e->w18 = t;
-                e->h0 = 0;
-                s->cnt--;
-                e->h8 = 0;
-                e->hA = 0;
-                e->h6 = 0;
-                e->p24 = 0;
+        } else if (e->loop != 0) {
+            if (t > e->interpKey->w04 + e->keyStart) {
+                e->keyStart = t;
+                e->sampleTime = t;
+                e->flags = 0;
+                s->anim.activeCount--;
+                e->animIndex = 0;
+                e->keyIndex = 0;
+                e->targetId = 0;
+                e->interpKey = 0;
             }
             break;
         } else {
-            e->w14 = e->p24->w04 + e->w14;
-            e->w18 = t;
-            e->p24 = (YiAnimInterpKey *)s->p9FC08[e->h8];
-            e->hA = 0;
-            if (e->p24->w04 == 0) {
+            e->keyStart = e->interpKey->w04 + e->keyStart;
+            e->sampleTime = t;
+            e->interpKey = (YiAnimInterpKey *)s->anim.headers[e->animIndex];
+            e->keyIndex = 0;
+            if (e->interpKey->w04 == 0) {
                 break;
             }
         }
     }
 }
 
-void yiKeyFrame_main(YiAnimSys *s, YiAnimEnt *e, u32 t)
+void yiKeyFrame_main(YiAnimSysFull *s, YiAnimEnt *e, u32 t)
 {
     YiAnimKey *k;
 
     if (Sg_GetPause() != 0) {
-        u32 d = t - e->w18;
-        e->w18 = t;
-        e->w14 += d;
+        u32 d = t - e->sampleTime;
+        e->sampleTime = t;
+        e->keyStart += d;
         return;
     }
-    if (t < e->w14) {
-        e->w14 = t;
+    if (t < e->keyStart) {
+        e->keyStart = t;
     }
-    k = s->p9FD08[e->h8];
-    e->w18 = t;
-    k += e->hA;
-    while (t >= (k->w04 << 1) + e->w14) {
-        e->hA++;
-        if (e->hA < s->n9FE08[e->h8]) {
-            e->w14 = (k->w04 << 1) + e->w14;
-            e->w18 = t;
-        } else if (e->h2 != 0) {
-            e->w14 = t;
-            e->w18 = t;
-            e->h0 = 0;
-            s->cnt--;
-            e->h8 = 0;
-            e->hA = 0;
-            e->h6 = 0;
-            e->p24 = 0;
+    k = s->anim.keys[e->animIndex];
+    e->sampleTime = t;
+    k += e->keyIndex;
+    while (t >= (k->w04 << 1) + e->keyStart) {
+        e->keyIndex++;
+        if (e->keyIndex < s->anim.keyCounts[e->animIndex]) {
+            e->keyStart = (k->w04 << 1) + e->keyStart;
+            e->sampleTime = t;
+        } else if (e->loop != 0) {
+            e->keyStart = t;
+            e->sampleTime = t;
+            e->flags = 0;
+            s->anim.activeCount--;
+            e->animIndex = 0;
+            e->keyIndex = 0;
+            e->targetId = 0;
+            e->interpKey = 0;
             return;
         } else {
-            e->w14 = (k->w04 << 1) + e->w14;
-            e->w18 = t;
-            e->hA = 0;
+            e->keyStart = (k->w04 << 1) + e->keyStart;
+            e->sampleTime = t;
+            e->keyIndex = 0;
         }
     }
 }
@@ -636,7 +565,7 @@ void func_00188450(void *arg0)
     float v160[4];
     YiMat64 m170;
     float v1B0[4];
-    YiAnimEntFull *e;
+    YiAnimEnt *e;
     YiAnimKey *key;
     u32 t;
     int i;
@@ -651,121 +580,121 @@ void func_00188450(void *arg0)
         t = yiGetVCount();
     }
     /* The original masks bit 16 on u16 fields here and below (0x10000): the stores and the test fold to
-       no-ops late (combine/reload), leaving the empty loop, the dead h4 == 3 compare and the
+       no-ops late (combine/reload), leaving the empty loop, the dead type == 3 compare and the
        constant-zero test in case 3. */
     for (i = 0; i < s->w687B8; i++) {
         s->dobj[i].h86 &= ~0x10000;
     }
     for (i = 0; i < 0x40; i++) {
-        e = &s->ent[i];
-        if (!(e->h0 & 1)) {
+        e = &s->anim.entries[i];
+        if (!(e->flags & 1)) {
             continue;
         }
-        if (e->p24 != 0) {
-            r = (float)(e->w18 - e->w14) / (float)e->p24->w04;
+        if (e->interpKey != 0) {
+            r = (float)(e->sampleTime - e->keyStart) / (float)e->interpKey->w04;
             if (r > 1.0f) {
                 r = 1.0f;
             }
         }
-        if (e->h4 == 3) {
-            s->dobj[e->h6].h86 &= ~0x10000;
+        if (e->type == 3) {
+            s->dobj[e->targetId].h86 &= ~0x10000;
         }
-        switch (e->h4) {
+        switch (e->type) {
         case 4:
             func_001072F8((void *)e->w0C, e->w10, &m0);
             func_002DD128(m40);
             f = 1.0f / func_00110AF0((void *)e->w0C) * 100.0f;
             m40[0] = m40[5] = m40[10] = f;
             func_002DCE38(&m0, &m0, m40);
-            *(YiMat64 *)&s->dobj[e->h6].m10 = m0;
+            *(YiMat64 *)&s->dobj[e->targetId].m10 = m0;
             break;
         case 5:
-            if (e->h6 < s->w687B8) {
-                key = &s->p9FD08[e->h8][e->hA];
+            if (e->targetId < s->w687B8) {
+                key = &s->anim.keys[e->animIndex][e->keyIndex];
                 func_002DD128(&m80);
                 vC0[3] = 1.0f;
                 for (j = 0; j < 3; j++) {
                     vC0[j] = key->rot[j];
                 }
-                yiRotMatrixSeq(&m80, vC0, s->dobj[e->h6].h86);
+                yiRotMatrixSeq(&m80, vC0, s->dobj[e->targetId].h86);
                 for (j = 0; j < 3; j++) {
-                    vC0[j] = key->pos[j] + s->dobj[e->h6].v60[j];
+                    vC0[j] = key->pos[j] + s->dobj[e->targetId].v60[j];
                 }
                 func_002DD080(&m80, &m80, vC0);
-                *(YiMat64 *)&s->dobj[e->h6].m10 = m80;
-                yiKeyFrame_main((YiAnimSys *)s, (YiAnimEnt *)e, t);
+                *(YiMat64 *)&s->dobj[e->targetId].m10 = m80;
+                yiKeyFrame_main(s, e, t);
             }
             break;
         case 0:
-            if (e->h6 < s->w687B8) {
-                switch (e->p24->h02) {
+            if (e->targetId < s->w687B8) {
+                switch (e->interpKey->h02) {
                 case 0:
-                    func_001873B0(r, e->p24->f30, e->p24->f40, v110);
+                    func_001873B0(r, e->interpKey->f30, e->interpKey->f40, v110);
                     break;
                 case 1:
-                    func_00187260(r, e->p24->f30, e->p24->f40, e->p24->f10, e->p24->f20, v110);
+                    func_00187260(r, e->interpKey->f30, e->interpKey->f40, e->interpKey->f10, e->interpKey->f20, v110);
                     break;
                 case 2:
-                    func_002DD0B0(v110, e->p24->f40);
+                    func_002DD0B0(v110, e->interpKey->f40);
                     break;
                 }
                 v110[3] = 1.0f;
-                func_002DD0B0(s->dobj[e->h6].v60, v110);
+                func_002DD0B0(s->dobj[e->targetId].v60, v110);
                 func_002DD128(&mD0);
-                yiRotMatrixSeq(&mD0, s->dobj[e->h6].v50, s->dobj[e->h6].h86);
-                func_002DD080(&mD0, &mD0, s->dobj[e->h6].v60);
-                *(YiMat64 *)&s->dobj[e->h6].m10 = mD0;
+                yiRotMatrixSeq(&mD0, s->dobj[e->targetId].v50, s->dobj[e->targetId].h86);
+                func_002DD080(&mD0, &mD0, s->dobj[e->targetId].v60);
+                *(YiMat64 *)&s->dobj[e->targetId].m10 = mD0;
                 func_00188138(s, e, t);
             }
             break;
         case 1:
-            if (e->h6 < s->w687B8) {
-                switch (e->p24->h02) {
+            if (e->targetId < s->w687B8) {
+                switch (e->interpKey->h02) {
                 case 0:
-                    func_001873B0(r, e->p24->f30, e->p24->f40, v160);
+                    func_001873B0(r, e->interpKey->f30, e->interpKey->f40, v160);
                     break;
                 case 1:
-                    func_00187260(r, e->p24->f30, e->p24->f40, e->p24->f10, e->p24->f20, v160);
+                    func_00187260(r, e->interpKey->f30, e->interpKey->f40, e->interpKey->f10, e->interpKey->f20, v160);
                     break;
                 case 2:
-                    func_002DD0B0(v160, e->p24->f40);
+                    func_002DD0B0(v160, e->interpKey->f40);
                     break;
                 }
                 v160[3] = 1.0f;
-                func_002DD0B0(s->dobj[e->h6].v50, v160);
-                func_00187430(s->dobj[e->h6].v50);
+                func_002DD0B0(s->dobj[e->targetId].v50, v160);
+                func_00187430(s->dobj[e->targetId].v50);
                 func_002DD128(&m120);
-                yiRotMatrixSeq(&m120, s->dobj[e->h6].v50, s->dobj[e->h6].h86);
-                func_002DD080(&m120, &m120, s->dobj[e->h6].v60);
-                *(YiMat64 *)&s->dobj[e->h6].m10 = m120;
+                yiRotMatrixSeq(&m120, s->dobj[e->targetId].v50, s->dobj[e->targetId].h86);
+                func_002DD080(&m120, &m120, s->dobj[e->targetId].v60);
+                *(YiMat64 *)&s->dobj[e->targetId].m10 = m120;
                 func_00188138(s, e, t);
             }
             break;
         case 2:
-            if (e->h6 < s->w687B8) {
-                switch (e->p24->h02) {
+            if (e->targetId < s->w687B8) {
+                switch (e->interpKey->h02) {
                 case 0:
-                    func_001873F0(e->p24->f30, e->p24->f40, v1B0, r);
+                    func_001873F0(e->interpKey->f30, e->interpKey->f40, v1B0, r);
                     break;
                 case 1:
-                    func_00187300(r, e->p24->f30, e->p24->f40, e->p24->f10, e->p24->f20, v1B0);
+                    func_00187300(r, e->interpKey->f30, e->interpKey->f40, e->interpKey->f10, e->interpKey->f20, v1B0);
                     break;
                 case 2:
-                    func_002DD0B0(v1B0, e->p24->f40);
+                    func_002DD0B0(v1B0, e->interpKey->f40);
                     break;
                 }
-                s->dobj[e->h6].f98 = v1B0[0];
-                s->dobj[e->h6].f9C = v1B0[1];
+                s->dobj[e->targetId].f98 = v1B0[0];
+                s->dobj[e->targetId].f9C = v1B0[1];
                 func_00188138(s, e, t);
             }
             break;
         case 3:
-            if (e->h6 < s->wA0108) {
-                if ((e->h0 & 0x10000) == 0) {
-                    int idx = e->p24->f40[0];
-                    if (s->grp[e->h6].sub[idx].w08 != 0) {
-                        s->grp[e->h6].flags |= 1;
-                        s->grp[e->h6].cur = idx;
+            if (e->targetId < s->wA0108) {
+                if ((e->flags & 0x10000) == 0) {
+                    int idx = e->interpKey->f40[0];
+                    if (s->grp[e->targetId].sub[idx].w08 != 0) {
+                        s->grp[e->targetId].flags |= 1;
+                        s->grp[e->targetId].cur = idx;
                     }
                 }
                 func_00188138(s, e, t);

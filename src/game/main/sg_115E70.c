@@ -4,7 +4,7 @@
 #include "ffx/r0.h"
 #include "ffx/u0.h"
 
-void Sg_SetPlayer(s32 v)
+void Sg_SetPlayer(Chr *v)
 {
     D_0057F650 = v;
     D_0057F654 = 0;
@@ -13,7 +13,7 @@ void Sg_SetPlayer(s32 v)
     D_0057F660 = 0;
 }
 
-s32 Sg_GetPlayer(void)
+Chr *Sg_GetPlayer(void)
 {
     return D_0057F650;
 }
@@ -25,7 +25,7 @@ int Sg_GetPlayerPos(float *out)
     if (D_0057F650 == 0) {
         return 1;
     }
-    Ch_GetPos((Chr *)D_0057F650, &x, &y, &z); /* DEBT(TYPE): D_0057F650 is declared s32 but holds a Chr pointer */
+    Ch_GetPos(D_0057F650, &x, &y, &z);
     out[0] = x;
     out[1] = y;
     out[2] = z;
@@ -291,7 +291,7 @@ void Sg_ControlPlayer(void)
     D_0057F678 = (s32)fy;
     D_0057F67C = ay;
     pad = D_003038F4;
-    player = (Chr *)D_0057F650;
+    player = D_0057F650;
     if (player == 0) {
         return;
     }

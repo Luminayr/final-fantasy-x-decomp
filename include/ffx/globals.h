@@ -276,7 +276,7 @@ extern float D_0057F640;
 extern s8 D_0057F644;
 extern float D_0057F648;
 extern float D_0057F64C;
-extern s32 D_0057F650;
+extern Chr *D_0057F650;
 extern s32 D_0057F654;
 extern s32 D_0057F658;
 extern s32 D_0057F65C;

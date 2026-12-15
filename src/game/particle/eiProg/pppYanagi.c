@@ -13,6 +13,8 @@
 #include "ffx/u4.h"
 #include "ffx/v6.h"
 
+extern void func_002DCF48(void *dst, void *src);
+
 typedef union {
     u_long128 q;
     unsigned long d[2];
@@ -1000,7 +1002,6 @@ void func_002734D8(char *base, T6_PrEnt *ctx)
         "vaddq.x $vf10, $vf0, Q\n\tsqc2 $vf10, 0(%0)" \
         : : "r"(tmp), "r"(src) : "$2", "memory")
 
-extern void func_002DCF48(void *, void *);
 extern void op_rt_m_yxz(void *, void *, void *, void *);
 extern u8 D_006A3970[];
 extern u8 D_006A3A70[];
@@ -1792,7 +1793,6 @@ void func_00274FB0(ScriptWork *base, YanagiFieldKey *k, T6_PrEnt *ctx)
     func_00270C78((int *)&pkt);
 }
 
-extern void func_002DCF48(void *dst, void *src);
 
 void func_00275320(void *buf) {
     struct {
@@ -1901,7 +1901,6 @@ void func_002754D0(ScriptWork *base, T6_PrEnt *ctx)
 void func_002754F8(void) {
 }
 
-extern void func_002DCF48(void *, void *);
 extern void op_rt_m_yxz(void *, void *, void *, void *);
 extern u8 D_006A3970[];
 extern u8 D_006A3A70[];

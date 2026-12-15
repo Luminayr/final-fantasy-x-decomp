@@ -10,6 +10,8 @@
 #include "ffx/g2.h"
 #include "vu0.h"
 
+void func_00195948(int a);
+
 void func_00195378(S2Vt *model, int type, int count, int vertices, int normals) {
     RcModelPartDesc part;
     RcModelDesc desc;

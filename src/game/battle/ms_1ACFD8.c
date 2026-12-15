@@ -637,7 +637,6 @@ extern void Sg_Blur(int);
 extern void MsScreenFocusResetAll(void);
 extern void func_00117E38(int);
 extern void func_00116030(int);
-extern void Sg_SetPlayer(int);
 extern void MsSEP3Dinit(void);
 extern void func_001AD9C8(int);
 extern void func_001E1528(void);

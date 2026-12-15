@@ -166,17 +166,6 @@ typedef struct R2Big4000 {
     u8 b408D;
 } R2Big4000; /* DEBT(NAME): guess */
 
-typedef struct R2CfgC0 {
-    u8 pad0[0xC0DE4];
-    int wDE4, wDE8, wDEC, wDF0, wDF4;
-    float fDF8, fDFC, fE00, fE04;
-    int wE08;
-    u8 bE0C, bE0D, bE0E;
-} R2CfgC0; /* DEBT(NAME): guess */
-
-typedef struct R2ResEnt { u16 h0; u8 pad2[2]; u16 h4; u16 h6; u16 h8; u16 hA; u8 padC[8]; int w14; int w18; u8 pad1C[0x28 - 0x1C]; } R2ResEnt; /* DEBT(NAME): guess */
-typedef struct R2ResTbl { u8 pad0[0x9F200]; u32 cnt; R2ResEnt ent[0x40]; } R2ResTbl; /* DEBT(NAME): guess */
-
 typedef struct RcfxEdge {
     s32 a, b;
 } RcfxEdge;

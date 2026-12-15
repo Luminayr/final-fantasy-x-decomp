@@ -249,7 +249,7 @@ void Sg_CameraSetPlayer(void)
     float v[4];
     float unused[4];
     float c;
-    s32 p;
+    Chr *p;
 
     D_00580464 -= (D_00580464 - D_00580468) * 0.125f;
     if (Sg_GetPlayerPos(D_00307ED0) != 0) {
@@ -259,7 +259,7 @@ void Sg_CameraSetPlayer(void)
     }
     p = Sg_GetPlayer();
     if (p != 0) {
-        func_00110560((Chr *)p);
+        func_00110560(p);
     }
     D_00307ED0[1] -= 10.0f;
     D_00307ED0[0] += D_00307EE0[0];

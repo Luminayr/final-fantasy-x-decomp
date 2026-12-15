@@ -266,7 +266,7 @@ typedef struct YiSys5468 {
     u32 w9F1F0;
     u32 w9F1F4;
     u32 w9F1F8;
-    u8 anim9F1FC[0xF0C];
+    YiAnimInfo anim9F1FC;
     u32 wA0108;
     u8 pad_A010C[0x1CA04];
     u8 *pBCB10;
@@ -304,13 +304,10 @@ extern const float D_0056C310;
 extern const float D_0056C314;
 void func_002DD610(void *, float, float, float, float, float, float, float, float, float);
 void func_00178520(V2Blk40 *, R2Qw *, int);
-void yiAnimInfo_init(void *);
 void yiRender_setupparamVU1(Sys597F00 *);
 void yiRender_setupparamGS(Sys597F00 *);
 void yiImage_GSSInit(int, int);
 void func_001765D0(Sys597F00 *);
-void func_00188E88(int a);
-void func_00188E98(void *);
 void func_0018AA10(u32);
 
 void func_00175468(Sys597F00 *s0, int a1, int a2, int a3)
@@ -430,7 +427,7 @@ void func_00175468(Sys597F00 *s0, int a1, int a2, int a3)
     s->w9F1F4 = 0;
     s->f68250[0] = s->f68250[1] = s->f68250[2] = 0.0f;
     s->f68250[3] = 1.0f;
-    yiAnimInfo_init(s->anim9F1FC);
+    yiAnimInfo_init(&s->anim9F1FC);
     {
         u8 *pA = (u8 *)s + 0xA0000;
         register u8 *p6 __asm__("$2") = (u8 *)s + 0x60000;
@@ -481,7 +478,7 @@ void func_00175468(Sys597F00 *s0, int a1, int a2, int a3)
     s->f6839C = s->f68398 = 2048.0f;
     s->f683A0 = 0.0f;
     func_001765D0(s);
-    func_00188E88((int)s);
+    func_00188E88(s);
     func_00188E98(s);
     func_0018AA10(s->w67F38);
     yiClutAlloc_makepacket(s, 0, 0x48, s->w67F38);
@@ -570,7 +567,7 @@ void yiRender_resetobj(Sys597F00 *sys)
     func_002DD128(&s->m68050);
     yiRender_setupparamVU1(sys);
     yiRender_setupparamGS(sys);
-    yiAnimInfo_init(s->anim9F1FC);
+    yiAnimInfo_init(&s->anim9F1FC);
     yiTexSwap_init(sys);
     s->w67F48 = -1;
 }

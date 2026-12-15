@@ -357,7 +357,7 @@ void Ch_CalcMiddle_Batch(void)
                             chr_texanim_main(p->textureAnimSlot);
                         }
                         {
-                            s32 is_player = ((Chr *)Sg_GetPlayer() == p);
+                            s32 is_player = (Sg_GetPlayer() == p);
                             FLAGS_SET(p, 9, is_player);
                         }
                     }
