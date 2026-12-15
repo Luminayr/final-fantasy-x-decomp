@@ -4177,24 +4177,29 @@ typedef void (*AbmMenuDrawFn)(struct ChrWork *menu, ChrSub *entry, int index, in
 typedef void (*AbmMenuHelpFn)(struct ChrWork *menu, ChrSub *entry, int index);
 typedef void (*AbmMenuReqFn)(struct ChrWork *menu, ChrSub *entry, int index, int confirmed);
 
+typedef struct AbmMenuRect {
+    s16 x, y;
+    s16 width, height;
+} AbmMenuRect;
+
 typedef struct ChrWork {
     union {
-        u16 rect[4];
+        AbmMenuRect start;
         struct {                /* slot 12 doubles as a request block */
             s16 id;
             s16 pad;
             AbmMenuReqFn fn;
         } req;
     } a;
-    u16 rect1[4];
-    u16 f10;
-    u16 f12;
-    u16 f14;
-    u16 f16;
-    s16 f18;
-    s16 f1A;
-    s16 f1C;
-    s16 f1E;
+    AbmMenuRect bounds;
+    u16 startColumns;
+    u16 startRows;
+    u16 columns;
+    u16 rows;
+    s16 selection;
+    s16 topRow;
+    s16 previousTopRow;
+    s16 entryCount;
     u16 f20;
     u8 f22;
     u8 f23;
@@ -4203,9 +4208,9 @@ typedef struct ChrWork {
     u8 f26;
     u8 f27;
     u8 f28;
-    u8 f29;
-    u16 rect2[4];
-    u8 f32;
+    u8 collapseFrame;
+    AbmMenuRect target;
+    u8 resizeFrame;
     u8 pad33;
     void (*update)(struct ChrWork *menu);
     AbmMenuDrawFn drawEntry;

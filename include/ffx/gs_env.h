@@ -27,6 +27,7 @@ typedef struct {
 /* Two sprite writers load TEX1 through a quadword pointer. */
 #define GS_ENV_TEX1_QWORD (offsetof(GsEnvPacket, tex1) / sizeof(u_long128))
 
+extern GsEnvPacket D_006A3510; /* Sphere Grid copy */
 extern GsEnvPacket D_006F2CE0;
 extern GsEnvPacket D_006F2D90;
 

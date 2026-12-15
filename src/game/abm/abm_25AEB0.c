@@ -28,26 +28,26 @@ void func_0025AEF0(int slot, int x, int y, int cols, int rows, int b, int wide, 
 {
     ChrWork *w = &D_006A391C[slot];
 
-    w->rect1[1] = y;
-    w->rect1[0] = x;
-    w->rect1[2] = cols << 4;
+    w->bounds.y = y;
+    w->bounds.x = x;
+    w->bounds.width = cols << 4;
     if (wide) {
-        w->rect1[0] = x + 0x20;
-        w->rect1[2] = (cols << 4) + 0x20;
+        w->bounds.x = x + 0x20;
+        w->bounds.width = (cols << 4) + 0x20;
     }
-    w->a.rect[0] = w->rect1[0];
-    w->rect1[3] = rows * 20;
-    w->a.rect[1] = w->rect1[1];
-    w->f16 = rows;
-    w->a.rect[2] = w->rect1[2];
-    w->f14 = cols;
-    w->f1E = 0;
-    w->a.rect[3] = rows * 20;
-    w->f18 = 0;
-    w->f1A = 0;
-    w->f12 = rows;
+    w->a.start.x = w->bounds.x;
+    w->bounds.height = rows * 20;
+    w->a.start.y = w->bounds.y;
+    w->rows = rows;
+    w->a.start.width = w->bounds.width;
+    w->columns = cols;
+    w->entryCount = 0;
+    w->a.start.height = rows * 20;
+    w->selection = 0;
+    w->topRow = 0;
+    w->startRows = rows;
     w->f23 = 0;
-    w->f10 = cols;
+    w->startColumns = cols;
     w->f25 = 0;
     w->f26 = 0;
     w->f20 = c;
@@ -76,7 +76,7 @@ ChrSub *func_0025AFE0(int slot)
 {
     ChrWork *chr = &D_006A391C[slot];
 
-    return &chr->sub[chr->f18];
+    return &chr->sub[chr->selection];
 }
 
 ChrWork *func_0025B010(int slot, AbmMenuReqFn fn)
@@ -96,12 +96,12 @@ ChrSub *func_0025B050(int slot, AbmRowLabel label, int arg)
     ChrWork *w = &D_006A391C[slot];
     ChrSub *e;
 
-    if (w->f1E >= 64) {
+    if (w->entryCount >= 64) {
         func_002EF240(D_005739D0, 64);
         func_002EA328(0);
     } else {
-        e = &w->sub[w->f1E++];
-        if ((s16)w->f16 * w->f22 < w->f1E) {
+        e = &w->sub[w->entryCount++];
+        if ((s16)w->rows * w->f22 < w->entryCount) {
             w->f28 = 1;
         } else {
             w->f28 = 0;
@@ -142,75 +142,75 @@ void func_0025B160(void)
         return;
     }
     {
-        s16 count = w->f1E;
-        s16 rows = w->f16;
+        s16 count = w->entryCount;
+        s16 rows = w->rows;
         pad = lpamng->f11628;
         if (count > rows) {
             if (pad & 1) {
-                if (w->f1A > 0) {
+                if (w->topRow > 0) {
                     PLAY_SE(0x80000001);
-                    w->f1C = w->f1A;
-                    w->f1A -= w->f16;
-                    if (w->f1A < 0) {
-                        w->f1A = 0;
+                    w->previousTopRow = w->topRow;
+                    w->topRow -= w->rows;
+                    if (w->topRow < 0) {
+                        w->topRow = 0;
                     }
                     w->f26 = 3;
                     w->f27 = 0;
-                    w->f18 += w->f1A - w->f1C;
+                    w->selection += w->topRow - w->previousTopRow;
                     return;
                 }
             } else if (pad & 2) {
-                if (w->f1A < count - rows) {
+                if (w->topRow < count - rows) {
                     PLAY_SE(0x80000001);
-                    w->f1C = w->f1A;
-                    w->f1A += w->f16;
-                    if (w->f1A >= w->f1E - (s16)w->f16) {
-                        w->f1A = w->f1E - w->f16;
+                    w->previousTopRow = w->topRow;
+                    w->topRow += w->rows;
+                    if (w->topRow >= w->entryCount - (s16)w->rows) {
+                        w->topRow = w->entryCount - w->rows;
                     }
                     w->f26 = 4;
                     w->f27 = 0;
-                    w->f18 += w->f1A - w->f1C;
+                    w->selection += w->topRow - w->previousTopRow;
                     return;
                 }
             }
         }
     }
     if (pad & 0x1000) {
-        if (w->f18 > 0) {
+        if (w->selection > 0) {
             PLAY_SE(0x80000001);
         }
-        w->f18--;
-        if (w->f18 <= 0) {
-            w->f18 = 0;
+        w->selection--;
+        if (w->selection <= 0) {
+            w->selection = 0;
         }
-        if (w->f1A > w->f18) {
-            w->f1A = w->f18;
+        if (w->topRow > w->selection) {
+            w->topRow = w->selection;
             w->f26 = 1;
             w->f27 = 0;
         }
     } else if (pad & 0x4000) {
-        if (w->f18 < w->f1E - 1) {
+        if (w->selection < w->entryCount - 1) {
             PLAY_SE(0x80000001);
         }
-        w->f18++;
-        if (w->f18 >= w->f1E) {
-            w->f18 = w->f1E - 1;
+        w->selection++;
+        if (w->selection >= w->entryCount) {
+            w->selection = w->entryCount - 1;
         }
-        if (w->f18 >= w->f1A + (s16)w->f16) {
+        if (w->selection >= w->topRow + (s16)w->rows) {
             w->f27 = 0;
             w->f26 = 2;
-            w->f1A = w->f18 - w->f16 + 1;
+            w->topRow = w->selection - w->rows + 1;
         }
     }
     if (lpamng->f11622 & 0x20) {
-        ChrSub *sub = &w->sub[w->f18];
+        ChrSub *sub = &w->sub[w->selection];
         if (sub->off == 0) {
             if (!(w->f24 & 8)) {
                 PLAY_SE(0x80000001);
             }
             w->f23 = 0;
             D_006A391C[12].a.req.id = -1;
-            D_006A391C[12].a.req.fn(w, sub, w->f18, 1);
+            D_006A391C[12].a.req.fn(w, sub, w->selection, 1);
         } else {
             PLAY_SE(0x80000003);
         }
@@ -218,12 +218,12 @@ void func_0025B160(void)
         if (w->f24 & 6) {
             if (w->f24 & 4) {
                 PLAY_SE(0x80000001);
-                w->f18 = 1;
+                w->selection = 1;
             } else {
                 PLAY_SE(0x80000004);
                 w->f23 = 0;
                 D_006A391C[12].a.req.id = -1;
-                D_006A391C[12].a.req.fn(w, &w->sub[w->f18], w->f18, 0);
+                D_006A391C[12].a.req.fn(w, &w->sub[w->selection], w->selection, 0);
             }
         } else {
             PLAY_SE(0x80000003);
@@ -237,7 +237,7 @@ void func_0025B4E0(ChrWork *w, int top, int ofs)
     u8 *end;
 
     ofs += 12;
-    end = func_001FE2F8(start + 0x10, 0, (s16)w->rect1[0] + ofs, (s16)w->rect1[1] + (w->f18 - top) * 20 + 8); /* DEBT(CAST): rect1 is u16 in types.h */
+    end = func_001FE2F8(start + 0x10, 0, w->bounds.x + ofs, w->bounds.y + (w->selection - top) * 20 + 8);
     D_006A3BCC = end;
     func_002B2A80(start, (end - start) >> 4, 1, 0);
 }
@@ -281,7 +281,7 @@ void func_00256B78(int x0, int y0, int x1, int y1);
 
 void func_0025B6E8(ChrWork *w, int ofs)
 {
-    int x = (s16)w->rect1[0] + ofs;
+    int x = w->bounds.x + ofs;
     int top;
     int total;
     int colW;
@@ -291,30 +291,30 @@ void func_0025B6E8(ChrWork *w, int ofs)
     int curY;
     int i;
 
-    func_00256B78(x, (s16)w->rect1[1], x + (s16)w->rect1[2], (s16)w->rect1[1] + (s16)w->rect1[3]);
+    func_00256B78(x, w->bounds.y, x + w->bounds.width, w->bounds.y + w->bounds.height);
     {
-        int rows = (s16)w->f16;
-        top = w->f1A;
-        if (w->f18 - top >= rows) {
+        int rows = (s16)w->rows;
+        top = w->topRow;
+        if (w->selection - top >= rows) {
             int lim = rows - 1;
-            top += (w->f18 - top) - lim;
+            top += (w->selection - top) - lim;
         }
         if (w->f28 != 0) {
-            func_0025B558((s16)w->rect1[2] + x - 10, (s16)w->rect1[1] - 2, (s16)w->rect1[3] + 4, w->f1A, w->f1E, rows);
+            func_0025B558(w->bounds.width + x - 10, w->bounds.y - 2, w->bounds.height + 4, w->topRow, w->entryCount, rows);
         }
     }
     baseX = x + (s16)w->f20;
-    curY = (s16)w->rect1[1];
+    curY = w->bounds.y;
     curX = baseX;
     col = 0;
-    colW = (s16)w->rect1[2] / w->f22;
-    total = (s16)w->f16 * w->f22;
+    colW = w->bounds.width / w->f22;
+    total = (s16)w->rows * w->f22;
     switch (w->f26) {
     case 0: {
         int idx = top;
         ChrSub *sub = &w->sub[idx];
 
-        for (i = 0; i < total && idx < w->f1E; i++, idx++, sub++) {
+        for (i = 0; i < total && idx < w->entryCount; i++, idx++, sub++) {
             w->drawEntry(w, sub, idx, curX, curY);
             curX += colW;
             if (++col >= w->f22) {
@@ -328,12 +328,12 @@ void func_0025B6E8(ChrWork *w, int ofs)
     case 1: {
         int idx = top;
         ChrSub *sub = &w->sub[idx];
-        u64 sc = (u64)x | ((u64)(x + (s16)w->rect1[2] - 1) << 16)
-               | ((u64)(s16)w->rect1[1] << 32) | ((u64)((s16)w->rect1[1] + (s16)w->rect1[3] - 1) << 48);
+        u64 sc = (u64)x | ((u64)(x + w->bounds.width - 1) << 16)
+               | ((u64)w->bounds.y << 32) | ((u64)(w->bounds.y + w->bounds.height - 1) << 48);
 
         func_00257048(sc, 0x40);
         curY += (w->f27 >> 3) - 20;
-        for (i = 0; i < (s16)w->f16 + 1; i++, curY += 20, idx++, sub++) {
+        for (i = 0; i < (s16)w->rows + 1; i++, curY += 20, idx++, sub++) {
             w->drawEntry(w, sub, idx, baseX, curY);
         }
         w->f27 += 0x35;
@@ -346,12 +346,12 @@ void func_0025B6E8(ChrWork *w, int ofs)
     case 2: {
         int idx = top - 1;
         ChrSub *sub = &w->sub[idx];
-        u64 sc = (u64)x | ((u64)(x + (s16)w->rect1[2] - 1) << 16)
-               | ((u64)(s16)w->rect1[1] << 32) | ((u64)((s16)w->rect1[1] + (s16)w->rect1[3] - 1) << 48);
+        u64 sc = (u64)x | ((u64)(x + w->bounds.width - 1) << 16)
+               | ((u64)w->bounds.y << 32) | ((u64)(w->bounds.y + w->bounds.height - 1) << 48);
 
         func_00257048(sc, 0x40);
         curY -= (w->f27 >> 3);
-        for (i = 0; i < (s16)w->f16 + 1; i++, curY += 20, idx++, sub++) {
+        for (i = 0; i < (s16)w->rows + 1; i++, curY += 20, idx++, sub++) {
             w->drawEntry(w, sub, idx, baseX, curY);
         }
         w->f27 += 0x35;
@@ -362,17 +362,17 @@ void func_0025B6E8(ChrWork *w, int ofs)
         break;
     }
     case 3: {
-        int idx = w->f1C;
+        int idx = w->previousTopRow;
         ChrSub *sub = &w->sub[idx];
         int dy;
 
         if (++w->f27 >= 8) {
             w->f26 = 0;
         }
-        dy = (w->f27 * (s16)w->rect1[3]) / 8;
+        dy = (w->f27 * w->bounds.height) / 8;
         if (w->f26 != 0) {
-            u64 sc = (u64)x | ((u64)(x + (s16)w->rect1[2] - 1) << 16)
-                   | ((u64)((s16)w->rect1[1] + dy) << 32) | ((u64)((s16)w->rect1[1] + (s16)w->rect1[3] - 1) << 48);
+            u64 sc = (u64)x | ((u64)(x + w->bounds.width - 1) << 16)
+                   | ((u64)(w->bounds.y + dy) << 32) | ((u64)(w->bounds.y + w->bounds.height - 1) << 48);
 
             func_00257048(sc, 0x40);
             for (i = 0; i < total; i++, idx++, sub++) {
@@ -381,14 +381,14 @@ void func_0025B6E8(ChrWork *w, int ofs)
             }
         }
         {
-            u64 sc = (u64)x | ((u64)(x + (s16)w->rect1[2] - 1) << 16)
-                   | ((u64)(s16)w->rect1[1] << 32) | ((u64)((s16)w->rect1[1] + (s16)w->rect1[3] - 1) << 48);
+            u64 sc = (u64)x | ((u64)(x + w->bounds.width - 1) << 16)
+                   | ((u64)w->bounds.y << 32) | ((u64)(w->bounds.y + w->bounds.height - 1) << 48);
 
             func_00257048(sc, 0x40);
         }
         idx = top;
         sub = &w->sub[idx];
-        curY = (s16)w->rect1[1] + dy - (s16)w->rect1[3];
+        curY = w->bounds.y + dy - w->bounds.height;
         for (i = 0; i < total; i++, idx++, sub++) {
             w->drawEntry(w, sub, idx, baseX, curY);
             curY += 20;
@@ -397,17 +397,17 @@ void func_0025B6E8(ChrWork *w, int ofs)
         break;
     }
     case 4: {
-        int idx = w->f1C;
+        int idx = w->previousTopRow;
         ChrSub *sub = &w->sub[idx];
         int dy;
 
         if (++w->f27 >= 8) {
             w->f26 = 0;
         }
-        dy = (s16)w->rect1[3] - (w->f27 * (s16)w->rect1[3]) / 8;
+        dy = w->bounds.height - (w->f27 * w->bounds.height) / 8;
         if (w->f26 != 0) {
-            u64 sc = (u64)x | ((u64)(x + (s16)w->rect1[2] - 1) << 16)
-                   | ((u64)(s16)w->rect1[1] << 32) | ((u64)((s16)w->rect1[1] + dy - 1) << 48);
+            u64 sc = (u64)x | ((u64)(x + w->bounds.width - 1) << 16)
+                   | ((u64)w->bounds.y << 32) | ((u64)(w->bounds.y + dy - 1) << 48);
 
             func_00257048(sc, 0x40);
             for (i = 0; i < total; i++, idx++, sub++) {
@@ -416,14 +416,14 @@ void func_0025B6E8(ChrWork *w, int ofs)
             }
         }
         {
-            u64 sc = (u64)x | ((u64)(x + (s16)w->rect1[2] - 1) << 16)
-                   | ((u64)(s16)w->rect1[1] << 32) | ((u64)((s16)w->rect1[1] + (s16)w->rect1[3] - 1) << 48);
+            u64 sc = (u64)x | ((u64)(x + w->bounds.width - 1) << 16)
+                   | ((u64)w->bounds.y << 32) | ((u64)(w->bounds.y + w->bounds.height - 1) << 48);
 
             func_00257048(sc, 0x40);
         }
         idx = top;
         sub = &w->sub[idx];
-        curY = (s16)w->rect1[1] + dy;
+        curY = w->bounds.y + dy;
         for (i = 0; i < total; i++, idx++, sub++) {
             w->drawEntry(w, sub, idx, baseX, curY);
             curY += 20;
@@ -549,10 +549,10 @@ void func_0025BE90(void)
 
         if (id >= 0) {
             ChrWork *c = &base[id];
-            ChrSub *sub = &c->sub[c->f18];
+            ChrSub *sub = &c->sub[c->selection];
 
             if (c->drawHelp != 0) {
-                c->drawHelp(c, sub, c->f18);
+                c->drawHelp(c, sub, c->selection);
             }
         }
     }
@@ -2489,27 +2489,27 @@ void func_0025F898(void)
     float placementMatrix[16] __attribute__((aligned(16)));
     OpMdDrawReq param;
     u8 pad[0x80];
-    u8 *w;
+    AbmPlainStrip *w;
     u8 *base;
     AbmGridPoint *e;
     Pos25F898 *pp;
-    register float *view __asm__("$23"); /* DEBT(REG) */
-    register float *model __asm__("$21"); /* DEBT(REG) */
+    register float *view __asm__("$23"); /* DEBT(REG): preserve the view matrix across model draws */
+    register float *model __asm__("$21"); /* DEBT(REG): keep the model matrix base live across draws */
     float *placement;
     int key;
     float *vp;
     u32 *tblp;
     u32 ang;
     u32 ang0;
-    register int flags __asm__("$6"); /* DEBT(REG) */
-    register int k __asm__("$8"); /* DEBT(REG) */
+    register int flags __asm__("$6"); /* DEBT(REG): materialize the work buffer address before packet setup */
+    register int k __asm__("$8"); /* DEBT(REG): keep the point stride in the current player lookup */
     int i, n;
     float z;
     float z4;
-    register u32 hi16 __asm__("$22"); /* DEBT(REG) */
+    register u32 hi16 __asm__("$22"); /* DEBT(REG): reuse the high offset across both rendering passes */
     int alpha;
 
-    w = (u8 *)func_0025D750(0xC1, 0x7000);
+    w = &func_0025D750(0xC1, 0x7000)->plain;
     base = (u8 *)lpamng;
     k = sizeof(AbmGridPoint);
     {
@@ -2519,7 +2519,7 @@ void func_0025F898(void)
     flags = 0x01F00000;
     param.workBuffer = (void *)flags;
     param.x1C = 0;
-    ang0 = (*(u16 *)(base + 0x1164C) << 11) & 0xFFFF;
+    ang0 = (*(u16 *)(base + offsetof(GlobalWork, frameCounter)) << 11) & 0xFFFF;
     e = lpamng->points;
     param.x3C = 0;
     view = viewMatrix;
@@ -2548,16 +2548,16 @@ void func_0025F898(void)
     MMI_SQ_ZERO(0x30, model);
     modelMatrix[14] = 0.0f;
     {
-        register float *x __asm__("$2"); /* DEBT(REG) */
+        register float *x __asm__("$2"); /* DEBT(REG): hold the projected vertex address during flag setup */
         int c;
         u32 thi;
 
-        x = (float *)(w + 0x30);
+        x = w->projected[0];
         c = 0x24;
         __asm__("" : : "r"(x), "r"(c)); /* DEBT(ORDER): no instruction; both temporaries are set up first */
         /* DEBT(FAKE): the original loads the two halves of the table address apart (lui here, addiu before the loop) */
         MIPS_LUI_HI(thi, D_003278F0);
-        __asm__("" : : "r"(c)); /* DEBT(ORDER): no instruction */
+        __asm__("" : : "r"(c)); /* DEBT(ORDER): keep flags live through the split table address load */
         vp = x;
         z = *(float *)&modelMatrix[14]; /* DEBT(FAKE): the original reloads the zero it just stored */
         hi16 = 0x10000;
@@ -2567,7 +2567,7 @@ void func_0025F898(void)
         MIPS_ADDIU_LO(tblp, thi, D_003278F0);
     }
     for (n = 0; n < 8; n++, e++, ang += 0x2000, tblp++) {
-        __asm__("" : : "r"(ang)); /* DEBT(REG): no instruction */
+        __asm__("" : : "r"(ang)); /* DEBT(ORDER): materialize the angle before the draw loop */
         if (e->radius > z) {
             u8 *mat;
             float s;
@@ -2636,18 +2636,18 @@ void func_0025F898(void)
             float *v = e->v10;
             float f;
 
-            __asm__("" : : "r"(view), "r"(model), "r"(hi16), "r"(w), "r"(w)); /* DEBT(REG): no instruction */
+            __asm__("" : : "r"(view), "r"(model), "r"(hi16), "r"(w), "r"(w)); /* DEBT(ORDER): keep both matrix bases and the scratch buffer live across projection */
             VU0_ABM_APPLY_POINT(v2, mat, v);
             f = e->radius;
             pp->valid = 0;
             if (f > 0.0f) {
-                if (*(float *)(w + 0x3C) > 0.0f) {
-                    register u32 bits __asm__("$3");
+                if (w->projected[0][3] > 0.0f) {
+                    register u32 bits __asm__("$3"); /* DEBT(REG): pass the projected W bits to the perspective divide */
                     u32 cflag;
-                    register u64 c1 __asm__("$2");
-                    register u64 c2 __asm__("$2");
+                    register u64 c1 __asm__("$2"); /* DEBT(REG): load the first clip bound for vf4 */
+                    register u64 c2 __asm__("$2"); /* DEBT(REG): reuse the clip constant register for vf5 */
 
-                    MIPS_MFC1(bits, *(float *)(w + 0x3C));
+                    MIPS_MFC1(bits, w->projected[0][3]);
                     VU0_ABM_PERSP_DIV(v2, bits);
                     c1 = 0x44E0000044D80000ULL;
                     VU0_QMTC2_NI(4, c1);
@@ -2664,9 +2664,9 @@ void func_0025F898(void)
                     VU0_OP("vnop");
                     VU0_CFC2_NI(cflag, 16);
                     if ((cflag & 0xC0) == 0) {
-                        VU0_ABM_FTOI4XY(w + 0x60, v2);
-                        pp->x = (*(int *)(w + 0x60) + e->labelOffsetX16) >> 4;
-                        pp->y = (*(int *)(w + 0x64) + e->labelOffsetY16) >> 4;
+                        VU0_ABM_FTOI4XY(w->previous, v2);
+                        pp->x = (w->previous[0].x + e->labelOffsetX16) >> 4;
+                        pp->y = (w->previous[0].y + e->labelOffsetY16) >> 4;
                         pp->valid = 1;
                     }
                 }
@@ -2879,7 +2879,7 @@ void func_00260370(void)
 
 void func_00260600(void)
 {
-    D_006A3510 = *(V6GsPkt *)&D_006F2CE0; /* DEBT(CAST): t6.h only describes the start of the environment */
+    D_006A3510 = D_006F2CE0;
     func_002B2A28(&D_006A3510, 11, 1, 0);
 }
 
@@ -2911,10 +2911,10 @@ void func_00260670(void)
 
 void func_002606E0(void)
 {
-    V6GsPkt *p = (V6GsPkt *)D_006A3BCC;
+    GsEnvPacket *p = (GsEnvPacket *)D_006A3BCC;
 
-    D_006A3BCC += sizeof(V6GsPkt);
-    *p = *(V6GsPkt *)&D_006F2CE0; /* DEBT(CAST): t6.h only describes the start of the environment */
+    D_006A3BCC += sizeof(GsEnvPacket);
+    *p = D_006F2CE0;
     func_002B2A80(p, 11, 1, 0);
 }
 

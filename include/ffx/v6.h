@@ -73,18 +73,6 @@ extern char D_005750C0[]; /* "\n(op)\tshut down\tet forced draw !!!\n\n" */
 extern char D_00573818[]; /* "0" */
 extern char D_00573820[]; /* "decode.c" */
 
-/* DEBT(NAME): GIF A+D packet of 11 GS registers (data, address) copied from the default environment D_006F2CE0 */
-typedef struct V6GsReg {
-    u64 data;
-    u64 addr;
-} V6GsReg;
-
-typedef struct V6GsPkt {
-    V6GsReg reg[11];
-} V6GsPkt;
-
-extern V6GsPkt D_006A3510;
-
 /* DEBT(NAME): 16-byte segment records stored below a block (func_00293CD8): index k lives at p - k * 16,
  * the count of records is the u16 just below p */
 typedef struct V6Seg {

@@ -829,25 +829,25 @@ void func_00262B28(ChrWork *w)
     int t;
     int d;
 
-    if (++w->f32 >= 4) {
-        w->rect1[0] = w->rect2[0];
-        w->rect1[1] = w->rect2[1];
-        w->rect1[2] = w->rect2[2];
-        w->rect1[3] = w->rect2[3];
+    if (++w->resizeFrame >= 4) {
+        w->bounds.x = w->target.x;
+        w->bounds.y = w->target.y;
+        w->bounds.width = w->target.width;
+        w->bounds.height = w->target.height;
         w->update = 0;
     } else {
-        t = (w->f32 << 16) / 4;
-        d = (s16)w->rect2[0] - (s16)w->a.rect[0];
-        w->rect1[0] = w->a.rect[0] + ((d * t) >> 16);
-        d = (s16)w->rect2[1] - (s16)w->a.rect[1];
-        w->rect1[1] = w->a.rect[1] + ((d * t) >> 16);
-        d = (s16)w->rect2[2] - (s16)w->a.rect[2];
-        w->rect1[2] = w->a.rect[2] + ((d * t) >> 16);
-        d = (s16)w->rect2[3] - (s16)w->a.rect[3];
-        w->rect1[3] = w->a.rect[3] + ((d * t) >> 16);
+        t = (w->resizeFrame << 16) / 4;
+        d = w->target.x - w->a.start.x;
+        w->bounds.x = w->a.start.x + ((d * t) >> 16);
+        d = w->target.y - w->a.start.y;
+        w->bounds.y = w->a.start.y + ((d * t) >> 16);
+        d = w->target.width - w->a.start.width;
+        w->bounds.width = w->a.start.width + ((d * t) >> 16);
+        d = w->target.height - w->a.start.height;
+        w->bounds.height = w->a.start.height + ((d * t) >> 16);
     }
-    w->f14 = ((s16)w->rect1[2] + 15) / 16;
-    w->f16 = ((s16)w->rect1[3] + 15) / 20;
+    w->columns = (w->bounds.width + 15) / 16;
+    w->rows = (w->bounds.height + 15) / 20;
 }
 
 void func_00262C40(int i, int a, int b, int c, int d) {
@@ -857,11 +857,11 @@ void func_00262C40(int i, int a, int b, int c, int d) {
     c = (c << 4) + 0x20;
     d *= 0x14;
     w->update = func_00262B28;
-    w->rect2[0] = a;
-    w->rect2[1] = b;
-    w->rect2[2] = c;
-    w->rect2[3] = d;
-    w->f32 = 0;
+    w->target.x = a;
+    w->target.y = b;
+    w->target.width = c;
+    w->target.height = d;
+    w->resizeFrame = 0;
 }
 
 void func_00262C90(ChrWork *w)
@@ -869,26 +869,26 @@ void func_00262C90(ChrWork *w)
     int t;
     int d;
 
-    if (++w->f32 >= 4) {
-        w->rect1[0] = w->a.rect[0];
-        w->rect1[1] = w->a.rect[1];
-        w->rect1[2] = w->a.rect[2];
-        w->rect1[3] = w->a.rect[3];
-        w->f14 = w->f10;
-        w->f16 = w->f12;
+    if (++w->resizeFrame >= 4) {
+        w->bounds.x = w->a.start.x;
+        w->bounds.y = w->a.start.y;
+        w->bounds.width = w->a.start.width;
+        w->bounds.height = w->a.start.height;
+        w->columns = w->startColumns;
+        w->rows = w->startRows;
         w->update = 0;
     } else {
-        t = ((3 - w->f32) << 16) / 4;
-        d = (s16)w->rect2[0] - (s16)w->a.rect[0];
-        w->rect1[0] = w->a.rect[0] + ((d * t) >> 16);
-        d = (s16)w->rect2[1] - (s16)w->a.rect[1];
-        w->rect1[1] = w->a.rect[1] + ((d * t) >> 16);
-        d = (s16)w->rect2[2] - (s16)w->a.rect[2];
-        w->rect1[2] = w->a.rect[2] + ((d * t) >> 16);
-        d = (s16)w->rect2[3] - (s16)w->a.rect[3];
-        w->rect1[3] = w->a.rect[3] + ((d * t) >> 16);
-        w->f14 = ((s16)w->rect1[2] + 15) / 16;
-        w->f16 = ((s16)w->rect1[3] + 15) / 20;
+        t = ((3 - w->resizeFrame) << 16) / 4;
+        d = w->target.x - w->a.start.x;
+        w->bounds.x = w->a.start.x + ((d * t) >> 16);
+        d = w->target.y - w->a.start.y;
+        w->bounds.y = w->a.start.y + ((d * t) >> 16);
+        d = w->target.width - w->a.start.width;
+        w->bounds.width = w->a.start.width + ((d * t) >> 16);
+        d = w->target.height - w->a.start.height;
+        w->bounds.height = w->a.start.height + ((d * t) >> 16);
+        w->columns = (w->bounds.width + 15) / 16;
+        w->rows = (w->bounds.height + 15) / 20;
     }
 }
 
@@ -897,23 +897,23 @@ void func_00262DC8(int slot)
     ChrWork *chr = &D_006A391C[slot];
 
     chr->update = func_00262C90;
-    chr->rect2[0] = chr->rect1[0];
-    chr->rect2[1] = chr->rect1[1];
-    chr->rect2[2] = chr->rect1[2];
-    chr->rect2[3] = chr->rect1[3];
-    chr->f32 = 0;
+    chr->target.x = chr->bounds.x;
+    chr->target.y = chr->bounds.y;
+    chr->target.width = chr->bounds.width;
+    chr->target.height = chr->bounds.height;
+    chr->resizeFrame = 0;
 }
 
 void func_00262E10(int slot)
 {
     ChrWork *chr = &D_006A391C[slot];
 
-    chr->rect1[0] = chr->a.rect[0];
-    chr->rect1[1] = chr->a.rect[1];
-    chr->rect1[2] = chr->a.rect[2];
-    chr->rect1[3] = chr->a.rect[3];
-    chr->f14 = chr->f10;
-    chr->f16 = chr->f12;
+    chr->bounds.x = chr->a.start.x;
+    chr->bounds.y = chr->a.start.y;
+    chr->bounds.width = chr->a.start.width;
+    chr->bounds.height = chr->a.start.height;
+    chr->columns = chr->startColumns;
+    chr->rows = chr->startRows;
 }
 
 void func_00262E58(ChrWork *chr, ChrSub *sub, int sel, int ok)
@@ -1158,7 +1158,7 @@ void func_00263840(void)
     func_0025AFC0(7);
     func_0025AFA0(9);
     chr = func_0025B010(0xB, func_002636B8);
-    chr->f18 = 0;
+    chr->selection = 0;
     chr->f24 |= 0xC;
 }
 
@@ -1224,17 +1224,17 @@ void func_002639B8(void)
         func_002628F0();
         func_002587A0(lpamng->currentPlayer, lpamng->points[7].nodeIndex, (u16)arg);
         func_00264400();
-        if (chr->f18 >= chr->f1E) {
-            chr->f18 = chr->f1E - 1;
+        if (chr->selection >= chr->entryCount) {
+            chr->selection = chr->entryCount - 1;
         }
-        if (chr->f18 < 0) {
-            chr->f18 = 0;
+        if (chr->selection < 0) {
+            chr->selection = 0;
         }
-        if (chr->f1A > chr->f1E - (s16)chr->f16) {
-            chr->f1A = chr->f1E - chr->f16;
+        if (chr->topRow > chr->entryCount - (s16)chr->rows) {
+            chr->topRow = chr->entryCount - chr->rows;
         }
-        if (chr->f1A < 0) {
-            chr->f1A = 0;
+        if (chr->topRow < 0) {
+            chr->topRow = 0;
         }
         func_00258370(0xFC);
     } else if (lpamng->f11622 & 0x40) {
@@ -1247,13 +1247,13 @@ void func_002639B8(void)
 
 void func_00263B30(ChrWork *w)
 {
-    w->f29++;
-    if (w->f29 >= 3) {
+    w->collapseFrame++;
+    if (w->collapseFrame >= 3) {
         w->f23 = 0;
         w->update = 0;
         return;
     }
-    w->rect1[1] = w->a.rect[1] + (w->f29 * (s16)w->a.rect[3]) / 3 + (s16)w->a.rect[3] / 6; /* DEBT(TYPE): rect read signed */
+    w->bounds.y = w->a.start.y + (w->collapseFrame * w->a.start.height) / 3 + w->a.start.height / 6;
 }
 
 void func_00263B98(int slot)
@@ -1261,7 +1261,7 @@ void func_00263B98(int slot)
     ChrWork *chr = &D_006A391C[slot];
 
     if (chr->f23 != 0 || chr->update != 0) {
-        chr->f29 = 0;
+        chr->collapseFrame = 0;
         chr->update = func_00263B30;
     }
 }
@@ -1269,13 +1269,13 @@ void func_00263B98(int slot)
 void func_00263BD8(ChrWork *w)
 {
     w->f23 = 1;
-    w->f29++;
-    if (w->f29 >= 3) {
+    w->collapseFrame++;
+    if (w->collapseFrame >= 3) {
         w->update = 0;
-        w->rect1[1] = w->a.rect[1];
+        w->bounds.y = w->a.start.y;
         return;
     }
-    w->rect1[1] = w->a.rect[1] + ((3 - w->f29) * (s16)w->a.rect[3]) / 3 + (s16)w->a.rect[3] / 6;
+    w->bounds.y = w->a.start.y + ((3 - w->collapseFrame) * w->a.start.height) / 3 + w->a.start.height / 6;
 }
 
 void func_00263C58(int slot)
@@ -1283,7 +1283,7 @@ void func_00263C58(int slot)
     ChrWork *chr = &D_006A391C[slot];
 
     if (chr->f23 == 0 || chr->update != 0) {
-        chr->f29 = 0;
+        chr->collapseFrame = 0;
         chr->update = func_00263BD8;
     }
 }
@@ -1429,7 +1429,7 @@ void func_00264140(void)
     ChrWork *w = &D_006A391C[7];
     ChrSub *sub = w->sub;
 
-    for (i = 0; i < w->f1E; i++, sub++) {
+    for (i = 0; i < w->entryCount; i++, sub++) {
         sub->off = 0;
         switch (i) {
         case 0:
@@ -1465,7 +1465,7 @@ void ATTR_REG_PREC_S3 func_00264248(void) {
     u16 cur = lpamng->points[lpamng->currentPlayer].nodeIndex;
     int i;
 
-    for (i = 0; i < w->f1E; i++, sub++) {
+    for (i = 0; i < w->entryCount; i++, sub++) {
         if (func_00257FB0(lpamng->currentPlayer, cur, sub->arg.itemId) != 0) {
             sub->off = 0;
         } else {
@@ -1501,7 +1501,7 @@ void ATTR_REG_PREC_S3 func_00264330(int slot, int filter)
 
 void func_00264400(void)
 {
-    D_006A391C[8].f1E = 0;
+    D_006A391C[8].entryCount = 0;
     func_00264330(8, 3);
 }
 
@@ -1532,7 +1532,7 @@ void func_002644C0(int slot)
     PartySlot *p = MsGetSavePlayerPtr(lpamng->currentPlayer);
     int i;
 
-    for (i = 0; i < w->f1E; i++, e++) {
+    for (i = 0; i < w->entryCount; i++, e++) {
         if ((p->commandBits[e->arg.word >> 4] >> (e->arg.word & 0xF)) & 1) {
             e->off = 0;
         } else {
@@ -1572,11 +1572,11 @@ void func_002645F8(ChrWork *menu, ChrSub *entry, s32 index, s32 x, s32 y) {
     count = func_001BFE30(item);
     if (entry->off != 0) {
         func_002576B8(item, x, y, 1);
-        func_00257810(count, (x + (s16)menu->rect1[2]) - 0x11, y, 1);
+        func_00257810(count, (x + (s16)menu->bounds.width) - 0x11, y, 1);
         return;
     }
     func_002576B8(item, x, y, 0);
-    func_00257810(count, (x + (s16)menu->rect1[2]) - 0x11, y, 0);
+    func_00257810(count, (x + (s16)menu->bounds.width) - 0x11, y, 0);
 }
 
 void func_002646E0(ChrWork *menu, ChrSub *entry, int index, int x, int y)
