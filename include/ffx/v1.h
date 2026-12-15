@@ -51,7 +51,7 @@ extern char D_0056C2C8[]; /* "host0:/ffx/proj/map/f_particle/b%03d.pdt" */
 void func_00174870(char *bin, char *pdt);
 void func_0019BBD0(int n);
 void func_002697B8(void);
-struct Q3Ent *func_001720F8(char *path);
+void *func_001720F8(char *path);
 int func_00172188(char *path);
 void func_002DD020(float *d, float *a, float *b);
 void func_002DD080(Blk64 *d, Blk64 *a, float *b);
@@ -66,11 +66,6 @@ void *func_0017DBA0(int size);
 int sa_task_buff_size_get(int n);
 SaTaskGroup *sa_task_init(int n);
 SaTaskGroup *sa_task_init2(int n, SaTaskGroup *t, int owned);
-/* DEBT(NAME): header with 0x1C section offsets at 0x10 (func_00172450 returns a section size) */
-typedef struct SecHdr {
-    u8 pad0[0x10];
-    int ofs[0x1C];
-} SecHdr;
 void *func_0017DBC8(int size);
 void yiTexReadCallback(CdReadRequest *req);
 extern Blk64 D_005FFFD0[2]; /* DEBT(TYPE): two matrices built by yiGetLightInfo */

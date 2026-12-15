@@ -1583,7 +1583,7 @@ float rcVec3fLength(Vec4 *v);
 void rcVec3fNormalize(Vec4 *v);
 void func_0018F310(W3Obj20 *o);
 void func_0018FC10(void *p);
-int rcbgIDLoad(void);
+struct GuideSrc *rcbgIDLoad(void);
 void *func_00194AB0(int a, int b);
 W3Item *func_00194B10(int a, int b);
 void rcbgGuideSetModelFromIdMap(struct W3Sub *sub, void *item);
@@ -4246,7 +4246,7 @@ void func_00171F50(void);
 
 void func_001720A0(void);
 
-void Sg_MapSetPtr(int a);
+void Sg_MapSetPtr(struct GuideSrc *map);
 
 void yiGetLightInfo(void);
 

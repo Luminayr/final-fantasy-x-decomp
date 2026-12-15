@@ -961,7 +961,7 @@ extern u8 D_0030EB88[];
 extern u8 D_0030EBA8[];
 extern u8 D_0030EBC8[];
 void *func_0017DBA0(int size);
-void func_0017DC70(s32 h);
+void func_0017DC70(void *h);
 
 int func_0017BE90(u8 *src, u8 *dst)
 {
@@ -1033,8 +1033,8 @@ int func_0017BF20(int w, int h, u8 *src, u8 *dst)
             }
         }
     }
-    func_0017DC70((s32)tblX);
-    func_0017DC70((s32)tblY);
+    func_0017DC70(tblX);
+    func_0017DC70(tblY);
     return 0;
 }
 
@@ -1086,14 +1086,13 @@ int func_0017C1C8(int w, int h, u8 *src, u8 *dst)
             }
         }
     }
-    func_0017DC70((s32)tblX);
-    func_0017DC70((s32)tblY);
+    func_0017DC70(tblX);
+    func_0017DC70(tblY);
     return 0;
 }
 
 extern char D_0056C450[];
 void *func_0017DBA0(int size);
-void func_0017DC70(s32 h);
 int func_0017C1C8(int w, int h, u8 *src, u8 *dst);
 int func_002ED6A0(void *f, const char *fmt, ...);
 
@@ -1170,8 +1169,8 @@ int func_0017C470(int w, int h, u8 *src, u8 *dst)
         }
     }
 
-    func_0017DC70((s32)buf1);
-    func_0017DC70((s32)buf2);
+    func_0017DC70(buf1);
+    func_0017DC70(buf2);
     return 0;
 }
 
@@ -1505,7 +1504,7 @@ int func_0017CD70(YiSaveTexCtx *ctx, const char *filename)
         func_002FCD90(fd, &cpy38, 0x40);
         func_002FCD90(fd, buf, size);
         if (buf != 0) {
-            func_0017DC70((s32)buf);
+            func_0017DC70(buf);
         }
         hdr[2] += size + 0x80;
         hdr[3]++;
@@ -1559,7 +1558,7 @@ int func_0017CD70(YiSaveTexCtx *ctx, const char *filename)
     func_002FCD90(fd, buf, 0x12000);
     hdr[2] += size + 0x40;
     hdr[3]++;
-    func_0017DC70((s32)buf);
+    func_0017DC70(buf);
     func_002FC8E8(fd, 0, 0);
     func_002FCD90(fd, hdr, 0x40);
     func_002FC768(fd);

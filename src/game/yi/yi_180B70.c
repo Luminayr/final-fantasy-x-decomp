@@ -620,7 +620,7 @@ u32 yiPacketConvToOMD(u8 *arg0, YiOmdHdr *dst, u32 idx)
         ((u32 *)vout)[0] = ((u32 *)vbuf)[0]; ((u32 *)vout)[1] = ((u32 *)vbuf)[1]; ((u32 *)vout)[2] = ((u32 *)vbuf)[2]; ((u32 *)vout)[3] = 0x3F800000;
         vbuf += 0x10; vout += 0x10;
     }
-    rem = (u32)(vout - (u8 *)dst); func_0017DC70((s32)ctx); return rem;
+    rem = (u32)(vout - (u8 *)dst); func_0017DC70(ctx); return rem;
 }
 
 void func_00181B48(float *p, int n)

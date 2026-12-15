@@ -1,9 +1,6 @@
 /* tu_148 0x190f20-0x193c80: medium; rcbgDebug (config/tu_map.tsv) */
-#define func_001921A8 _hdr_func_001921A8
-#define func_001921B0 _hdr_func_001921B0
 #define rcbgFpSaveSub _hdr_rcbgFpSaveSub
 #define func_00191A70 _hdr_func_00191A70
-#define rcbgIDLoad _hdr_rcbgIDLoad
 #include "common.h"
 #include "ffx/dma_channel.h"
 #include "ffx/gs_env.h"
@@ -16,10 +13,7 @@
 #include "ffx/w6.h"
 #include "vu0.h"
 #undef func_00191A70
-#undef func_001921A8
-#undef func_001921B0
 #undef rcbgFpSaveSub
-#undef rcbgIDLoad
 
 R2AnimFrame *func_00190F20(R2Anim *a) {
     u32 flags = a->flags;
@@ -155,12 +149,12 @@ typedef struct DbgRegs6 {
 } DbgRegs6;
 
 extern DbgRegs6 D_0056D780;
-extern s32 D_0056D6A8;
-extern s32 D_0056D6E0;
-extern s32 D_0056D708;
-extern s32 D_0056D730;
-extern s32 D_0056D740;
-extern s32 D_0056D760;
+extern char D_0056D6A8[];
+extern char D_0056D6E0[];
+extern char D_0056D708[];
+extern char D_0056D730[];
+extern char D_0056D740[];
+extern char D_0056D760[];
 int func_2025BF0(int a, char *b);
 void func_20233D0(void);
 void func_00191388(void *unused0, void *unused1);
@@ -181,11 +175,11 @@ void func_001911A0(void)
     W3Pair *chunk;
 
     if (func_2025BF0(func_0013A278(), buf) != 0) {
-        func_002F0008(sp, &D_0056D6A8, buf[0], buf[1], buf[2], buf[3], buf);
+        func_002F0008(sp, D_0056D6A8, buf[0], buf[1], buf[2], buf[3], buf);
         if (g_pMainWork->buf14 != 0) {
-            func_0018F5E8(&D_0056D6E0, &D_0056D708, &D_0056D730, 0x93);
+            func_0018F5E8(D_0056D6E0, D_0056D708, D_0056D730, 0x93);
         }
-        func_0018F5E8(&D_0056D740);
+        func_0018F5E8(D_0056D740);
         chunk = rcdtChunkNew();
         if (rcdtChunkLoadFromFile(chunk, sp) != 0) {
             func_0018F5E8(D_0056D688, sp);
@@ -195,7 +189,7 @@ void func_001911A0(void)
         } else if (chunk != 0) {
             rcdtChunkDelete(chunk);
         }
-        func_0018F5E8(&D_0056D760);
+        func_0018F5E8(D_0056D760);
     }
 }
 
@@ -920,12 +914,12 @@ int func_001928C0(void) {
     return 0;
 }
 
-int rcbgIDLoad(void)
+struct GuideSrc *rcbgIDLoad(void)
 {
     char path[0x100];
     int fd;
     int size;
-    int ptr;
+    struct GuideSrc *ptr;
 
     ptr = 0;
     func_002F0008(path, D_0056D7F8, R2_DBGWORK_FULL->dir);
@@ -933,8 +927,8 @@ int rcbgIDLoad(void)
     if (fd >= 0) {
         size = func_002FC8E8(fd, 0, 2);
         func_002FC8E8(fd, 0, 0);
-        ptr = (int)func_0011D678(size);
-        func_002FCB20(fd, (void *)ptr, size); /* DEBT(CAST) */
+        ptr = func_0011D678(size);
+        func_002FCB20(fd, ptr, size);
         func_002FC768(fd);
         Sg_MapSetPtr(ptr);
         Ch_EnMapID((Chr *)Sg_GetPlayer(), 1); /* DEBT(CAST) */

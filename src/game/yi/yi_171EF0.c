@@ -33,16 +33,16 @@ void func_00171F50(void)
     func_002D41F0(5);
     sync[1] = TkGetSyncH(5);
     func_002D41E8(5);
-    if (D_00597F00.w9F1E0 != 0) {
-        D_00597F00.w9F1E0 = 0;
+    if (D_00597F00.preBgData != 0) {
+        D_00597F00.preBgData = 0;
     }
-    if (D_00597F00.w9F1E4 != 0) {
+    if (D_00597F00.particleData != 0) {
         func_002697B8();
-        D_00597F00.w9F1E4 = 0;
+        D_00597F00.particleData = 0;
     }
-    if (D_00597F00.p9F1E8 != 0) {
-        func_0017DC70((s32)D_00597F00.p9F1E8);
-        D_00597F00.p9F1E8 = 0;
+    if (D_00597F00.ownedParticleData != 0) {
+        func_0017DC70(D_00597F00.ownedParticleData);
+        D_00597F00.ownedParticleData = 0;
     }
     func_002D41F0(5);
     sync[2] = TkGetSyncH(5);
@@ -68,7 +68,7 @@ void yiReset(void) {
     Sg_MapSetPtr(0);
 }
 
-struct Q3Ent *func_001720F8(char *path)
+void *func_001720F8(char *path)
 {
     int fd;
     int size;
@@ -100,12 +100,8 @@ int func_00172188(char *path)
     return size;
 }
 
-extern s32 _yi_func_002FCB20(s32 fd, void *buf, s32 size) __asm__("func_002FCB20");
-extern void _yi_func_0017B360(void *, struct Q3Ent *) __asm__("func_0017B360");
-extern void _yi_func_00180A88(u32 group, int idx, char *buf) __asm__("func_00180A88");
-extern void _yi_pppSetFpPdt(struct Q3Ent *) __asm__("pppSetFpPdt");
 
-int func_001721E8(char *path) {
+void *func_001721E8(char *path) {
     int fd;
     u32 size;
 
@@ -118,7 +114,7 @@ int func_001721E8(char *path) {
         BREAK();
     }
     func_002FC8E8(fd, 0, 0);
-    _yi_func_002FCB20(fd, (void *)D_00597F00.wBCB10, size);
+    func_002FCB20(fd, D_00597F00.wBCB10, size);
     func_002FC768(fd);
     return D_00597F00.wBCB10;
 }
@@ -133,33 +129,32 @@ void yiMapSetup(char *vpa, char *txa)
     char dir[0x400];
     char name[0x400];
     char ext[0x400];
-    struct Q3Ent *p;
+    void *p;
 
     yiReset();
     func_0017A800(txa, dir, name, ext);
     func_002F0008(path, D_0056C1B8, dir, name);
     p = func_001720F8(path);
     if (p != 0) {
-        _yi_func_0017B360(&D_00597F00, p);
-        func_0017DC70((s32)p);
+        func_0017B360(&D_00597F00, p);
+        func_0017DC70(p);
     }
     func_0017A800(vpa, dir, name, ext);
     func_002F0008(path, D_0056C1C8, dir, name);
     p = func_001720F8(path);
     if (p != 0) {
-        _yi_func_0017B360(&D_00597F00, p);
+        func_0017B360(&D_00597F00, p);
         D_00597F00.w67F20 |= 0x11;
-        D_00597F00.p9F1EC = p;
+        D_00597F00.mapFile = p;
         D_00597F00.w67F24 = 0xFFFFFFFF;
         yiAnimAttachDefault(&D_00597F00);
     }
     func_00174A08(0);
 }
 
-int func_001723D8(struct Q3Ent *p, int n)
+void *func_001723D8(YiMapHeader *p, int n)
 {
     u8 magic[4];
-    u8 *d = (u8 *)p; /* DEBT(CAST): b0.h types the buffer as a Q3Ent */
     int i;
     int ofs;
 
@@ -168,21 +163,20 @@ int func_001723D8(struct Q3Ent *p, int n)
     magic[2] = 'P';
     magic[3] = '1';
     for (i = 0; i < 4; i++) {
-        if (d[i] != magic[i]) {
+        if (p->magic[i] != magic[i]) {
             return 0;
         }
     }
-    ofs = ((SecHdr *)d)->ofs[n];
+    ofs = p->ofs[n];
     if (ofs == 0) {
         return 0;
     }
-    return (int)(d + ofs);
+    return (u8 *)p + ofs;
 }
 
-int func_00172450(SecHdr *hdr, int n, int total)
+int func_00172450(YiMapHeader *hdr, int n, int total)
 {
     int i;
-    int zero = 0;
     int *p;
 
     if (hdr->ofs[n] == 0) {
@@ -190,27 +184,26 @@ int func_00172450(SecHdr *hdr, int n, int total)
     }
     i = n + 1;
     p = hdr->ofs;
-    if (i < 0x1C) {
-        __asm__("" : "+r"(p));
-        if (zero) goto found;
+    if (i < YI_MAP_SECTIONS) {
+        __asm__("" : "+r"(p)); /* DEBT(ORDER): keep the offset table base live across the scan. */
         do {
-            if (*(int *)((u8 *)p + (i << 2)) != 0) {
+            if (*(int *)((i << 2) + (u8 *)p) != 0) {
                 goto found;
             }
             i++;
-            __asm__("" : "+r"(i));
-        } while (i < 0x1C);
+            __asm__("" : "+r"(i)); /* DEBT(ORDER): increment the index before testing the section limit. */
+        } while (i < YI_MAP_SECTIONS);
         goto not_found;
     found:
-        return *(int *)((u8 *)p + (i << 2)) - *(int *)((u8 *)p + (n << 2));
+        return p[i] - *(int *)((n << 2) + (u8 *)p);
     } else {
-        __asm__("" : "+r"(p));
+        __asm__("" : "+r"(p)); /* DEBT(ORDER): keep the last-section path using the same table base. */
     }
 not_found:
-    return total - *(int *)((u8 *)p + (n << 2));
+    return total - *(int *)((n << 2) + (u8 *)p);
 }
 
-int func_001724C8(u32 group, int idx) {
+void *func_001724C8(u32 group, int idx) {
     u32 size;
 
     size = func_00180B10(group, idx);
@@ -220,7 +213,7 @@ int func_001724C8(u32 group, int idx) {
     if (D_00597F00.wBCB1C < size >> 4) {
         BREAK();
     }
-    _yi_func_00180A88(group, idx, (char *)D_00597F00.wBCB10);
+    func_00180A88(group, idx, D_00597F00.wBCB10);
     return D_00597F00.wBCB10;
 }
 
@@ -233,7 +226,7 @@ void func_00172550(int a, int b)
     vt->f14(b);
 }
 
-struct Q3Ent *func_001725A8(int a, int b)
+YiMapHeader *func_001725A8(int a, int b)
 {
     CdReadArgs req; /* No completion handler consumes the uninitialized caller words. */
     SysVt *vt = GetCD();
@@ -252,8 +245,8 @@ struct Q3Ent *func_001725A8(int a, int b)
 }
 
 int yiMapReadMaster(int a, int b, int c, int d, int e) { /* DEBT(TYPE): the success path leaves v0 to yiAnimAttachDefault */
-    struct Q3Ent *p;
-    int h;
+    YiMapHeader *p;
+    void *h;
 
     func_002DA610(0, 0);
     yiReset();
@@ -266,15 +259,15 @@ int yiMapReadMaster(int a, int b, int c, int d, int e) { /* DEBT(TYPE): the succ
         func_00172550(a, b);
         h = func_001723D8(p, 1);
         if (h != 0) {
-            if (func_0017B360(&D_00597F00, (struct R2Mat40 *)h) < 0) {
+            if (func_0017B360(&D_00597F00, h) < 0) {
                 return -1;
             }
         }
         h = func_001723D8(p, 2);
         if (h != 0) {
-            pppSetFpTex((struct Oef2Hdr *)h);
+            pppSetFpTex(h);
         }
-        func_0017DC70((s32)p);
+        func_0017DC70(p);
         D_00658D28 = a;
         D_00658D2C = b;
     }
@@ -283,16 +276,16 @@ int yiMapReadMaster(int a, int b, int c, int d, int e) { /* DEBT(TYPE): the succ
         if (p == 0) {
             return -1;
         }
-        D_00597F00.p9F1EC = p;
+        D_00597F00.mapFile = p;
         h = func_001723D8(p, 0);
         if (h != 0) {
-            D_00597F00.w9F1E0 = h;
+            D_00597F00.preBgData = h;
             Yn_PreBgSetData(h);
             D_00597F00.w67F20 |= 0x4000;
         }
         h = func_001723D8(p, 1);
         if (h != 0) {
-            func_0017B360(&D_00597F00, (struct R2Mat40 *)h);
+            func_0017B360(&D_00597F00, h);
         }
         if (!(e < 8)) {
             BREAK();
@@ -303,8 +296,8 @@ int yiMapReadMaster(int a, int b, int c, int d, int e) { /* DEBT(TYPE): the succ
         }
         h = func_001723D8(p, 10);
         if (h != 0) {
-            D_00597F00.w9F1E4 = h;
-            pppSetFpPdt((struct FpPdtTbl *)h);
+            D_00597F00.particleData = h;
+            pppSetFpPdt(h);
         }
         h = func_001723D8(p, 12);
         if (h != 0) {
@@ -331,21 +324,21 @@ extern int _int_func_002D41E8(int) __asm__("func_002D41E8"); /* DEBT(TYPE): func
 void yiObjReadCallback(CdReadRequest *req)
 {
     int sync[16]; /* DEBT(PADDING): only 7 elements written, frame size 0xB0 */
-    struct Q3Ent *p;
+    YiMapHeader *p;
     int e;
-    int h;
+    void *h;
     int i;
     int n = 0;
 
     func_002D41F0(5);
     p = req->user.model.data;
     e = req->user.model.level;
-    D_00597F00.p9F1EC = p;
+    D_00597F00.mapFile = p;
     func_002D41F0(5);
     _int_func_002D41E8(5);
     h = func_001723D8(p, 0);
     if (h != 0) {
-        D_00597F00.w9F1E0 = h;
+        D_00597F00.preBgData = h;
         Yn_PreBgSetData(h);
         D_00597F00.w67F20 |= 0x4000;
     }
@@ -354,7 +347,7 @@ void yiObjReadCallback(CdReadRequest *req)
     _int_func_002D41E8(5);
     h = func_001723D8(p, 1);
     if (h != 0) {
-        func_0017B360(&D_00597F00, (struct R2Mat40 *)h);
+        func_0017B360(&D_00597F00, h);
     }
     func_002D41F0(5);
     sync[n++] = TkGetSyncH(5);
@@ -371,8 +364,8 @@ void yiObjReadCallback(CdReadRequest *req)
     _int_func_002D41E8(5);
     h = func_001723D8(p, 10);
     if (h != 0) {
-        D_00597F00.w9F1E4 = h;
-        pppSetFpPdt((struct FpPdtTbl *)h);
+        D_00597F00.particleData = h;
+        pppSetFpPdt(h);
     }
     func_002D41F0(5);
     sync[n++] = TkGetSyncH(5);
@@ -411,21 +404,21 @@ void yiObjReadCallback(CdReadRequest *req)
 
 void yiTexReadCallback(CdReadRequest *req)
 {
-    struct Q3Ent *p = req->user.model.data;
-    int h;
+    YiMapHeader *p = req->user.model.data;
+    void *h;
 
     func_001723D8(p, 0);
     h = func_001723D8(p, 1);
     if (h != 0) {
-        if (func_0017B360(&D_00597F00, (struct R2Mat40 *)h) < 0) {
+        if (func_0017B360(&D_00597F00, h) < 0) {
             return;
         }
     }
     h = func_001723D8(p, 2);
     if (h != 0) {
-        pppSetFpTex((struct Oef2Hdr *)h);
+        pppSetFpTex(h);
     }
-    func_0017DC70((s32)p);
+    func_0017DC70(p);
     D_00597F00.w67F20 &= 0xFFFFFFBF;
     D_00597F00.w67F20 &= 0xFFFFFF7F;
     D_00597F00.w67F4C = req->user.model.index;
@@ -613,7 +606,7 @@ void func_00173278(void) {
 }
 
 void yiCallFieldParticle(void) {
-    if (D_00597F00.w9F1E4 != 0 && (D_00597F00.w67F20 & 1)) {
+    if (D_00597F00.particleData != 0 && (D_00597F00.w67F20 & 1)) {
         pppFpLoop();
     }
 }
@@ -716,17 +709,17 @@ void func_00173688(void) {
 }
 
 int func_00173690(void) {
-    if (D_00597F00.p9F1EC == 0) {
+    if (D_00597F00.mapFile == 0) {
         return -1;
     }
-    return D_00597F00.p9F1EC->w04;
+    return D_00597F00.mapFile->w04;
 }
 
 int func_001736C0(void) {
-    if (D_00597F00.p9F1EC == 0) {
+    if (D_00597F00.mapFile == 0) {
         return -1;
     }
-    return D_00597F00.p9F1EC->w04;
+    return D_00597F00.mapFile->w04;
 }
 
 void yiSetDrawMask(int v) {
@@ -1123,27 +1116,27 @@ void func_00174810(u32 i, u32 v)
 
 void func_00174870(char *bin, char *pdt)
 {
-    struct Q3Ent *r;
+    void *r;
 
-    if (D_00597F00.w9F1E4 != 0) {
+    if (D_00597F00.particleData != 0) {
         func_002697B8();
-        D_00597F00.w9F1E4 = 0;
-        if (D_00597F00.p9F1E8 != 0) {
-            func_0017DC70((s32)D_00597F00.p9F1E8);
-            D_00597F00.p9F1E8 = 0;
+        D_00597F00.particleData = 0;
+        if (D_00597F00.ownedParticleData != 0) {
+            func_0017DC70(D_00597F00.ownedParticleData);
+            D_00597F00.ownedParticleData = 0;
         }
     }
     r = func_001720F8(bin);
     func_00172188(bin);
     if (r != 0) {
-        pppSetFpTex((struct Oef2Hdr *)r);
-        func_0017DC70((s32)r);
+        pppSetFpTex(r);
+        func_0017DC70(r);
     }
     r = func_001720F8(pdt);
     if (r != 0) {
-        D_00597F00.p9F1E8 = r;
-        D_00597F00.w9F1E4 = (s32)r; /* DEBT(CAST): flag word holds the buffer */
-        _yi_pppSetFpPdt(r);
+        D_00597F00.ownedParticleData = r;
+        D_00597F00.particleData = r;
+        pppSetFpPdt(r);
     }
     func_00174A08(0);
 }
@@ -1190,10 +1183,10 @@ void func_00174A08(int c)
 
 void func_00174A90(int n)
 {
-    int r;
+    struct GuideSrc *r;
 
-    if (D_00597F00.p9F1EC != 0) {
-        r = func_001723D8(D_00597F00.p9F1EC, n + 2);
+    if (D_00597F00.mapFile != 0) {
+        r = func_001723D8(D_00597F00.mapFile, n + 2);
         if (r != 0) {
             Sg_MapSetPtr(r);
             func_0019BBD0(n);
@@ -1203,10 +1196,10 @@ void func_00174A90(int n)
 
 void func_00174AF8(int n)
 {
-    int r;
+    struct GuideSrc *r;
 
-    if (D_00597F00.p9F1EC != 0) {
-        r = func_001723D8(D_00597F00.p9F1EC, n + 2);
+    if (D_00597F00.mapFile != 0) {
+        r = func_001723D8(D_00597F00.mapFile, n + 2);
         if (r != 0) {
             Sg_MapSetPtr(r);
         }

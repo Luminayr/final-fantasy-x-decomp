@@ -259,8 +259,8 @@ typedef struct YiSys5468 {
     u32 pad_9E7D4;
     u32 w9E7D8;
     u8 pad_9E7DC[0xA04];
-    u32 w9F1E0;
-    u32 w9F1E4;
+    void *preBgData;
+    struct FpPdtTbl *particleData;
     u32 w9F1E8;
     u32 w9F1EC;
     u32 w9F1F0;
@@ -423,8 +423,8 @@ void func_00175468(Sys597F00 *s0, int a1, int a2, int a3)
     s->b683A4[3] = 0x20;
     s->w9E7D8 = 0;
     s->w9F1EC = 0;
-    s->w9F1E0 = 0;
-    s->w9F1E4 = 0;
+    s->preBgData = 0;
+    s->particleData = 0;
     s->w9F1E8 = 0;
     s->w9F1F0 = 0;
     s->w9F1F4 = 0;
@@ -550,9 +550,9 @@ void yiRender_resetobj(Sys597F00 *sys)
     YiSys5468 *s = (YiSys5468 *)sys;
     int i;
 
-    if (sys->p9F1EC != 0) {
-        func_0017DC70(sys->p9F1EC);
-        sys->p9F1EC = 0;
+    if (sys->mapFile != 0) {
+        func_0017DC70(sys->mapFile);
+        sys->mapFile = 0;
     }
     s->w687B8 = 0;
     s->w6E7C0 = 0;
@@ -585,8 +585,8 @@ void func_00175F58(void *p)
     Sys597F00 *s = p;
 
     yiRender_reset(s);
-    func_0017DC70((struct Q3Ent *)s->wBCB10); /* DEBT(CAST): wBCB10 holds a buffer */
-    func_0017DC70((struct Q3Ent *)s->wBCB20); /* DEBT(CAST) */
+    func_0017DC70(s->wBCB10);
+    func_0017DC70(s->wBCB20);
     s->wBCB10 = 0;
     s->wBCB14 = 0;
     s->wBCB20 = 0;

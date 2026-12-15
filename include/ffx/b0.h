@@ -6,24 +6,24 @@
 #include "ffx/types.h"
 
 s32 func_002FC4E0(const char *name, s32 flags, ...); /* open */
-int func_002FCB20(int fd, char *buf, int size); /* read */
+int func_002FCB20(int fd, void *buf, int size); /* read */
 void printf_write(void);
 s32 func_002FD910(s8 *dev, s8 *a, u8 *b, s32 c);
 int func_00180B10(u32 group, int idx); /* size of a map file */
 void func_00180A88(u32 group, int idx, char *buf); /* TkReadMapFile */
 char *get_hdd_name(int a);
 s64 func_002FEA60(int fd, s64 offset, int whence);
-struct Q3Ent;
+struct YiMapHeader;
 struct Sys597F00;
-struct Q3Ent *func_001725A8(int a, int b);
+struct YiMapHeader *func_001725A8(int a, int b);
 void func_00172550(int a, int b);
-int func_001723D8(struct Q3Ent *p, int n);
+void *func_001723D8(struct YiMapHeader *p, int n);
 struct R2Mat40;
 /* DEBT(TYPE): the loader tests v0 for failure even though the callee has a void path. */
 int func_0017B360(void *a, struct R2Mat40 *b);
 struct Oef2Hdr;
 void pppSetFpTex(struct Oef2Hdr *h);
-void func_0017DC70(s32 h);
+void func_0017DC70(void *h);
 struct FpPdtTbl;
 void pppSetFpPdt(struct FpPdtTbl *pdt);
 void func_0019CFD8(void *a);

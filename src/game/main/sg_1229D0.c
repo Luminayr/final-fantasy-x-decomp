@@ -55,9 +55,9 @@ void func_00122A40(GuideSrc *m)
     func_00120D18(m);
 }
 
-void Sg_MapSetPtr(s32 a)
+void Sg_MapSetPtr(GuideSrc *map)
 {
-    func_00122A40((GuideSrc *)a);
+    func_00122A40(map);
 }
 
 s32 func_00122AD8(void)

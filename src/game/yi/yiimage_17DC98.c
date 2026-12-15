@@ -994,7 +994,7 @@ int func_00180378(Sys597F00 *s, YiImgRec *img)
     default:
         return;
     }
-    func_0017DC70((s32)(struct Q3Ent *)img->texData);
+    func_0017DC70(img->texData);
     img->texData = buf;
     img->w /= 2;
     img->flags |= 0x100;

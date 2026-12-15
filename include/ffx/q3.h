@@ -70,10 +70,14 @@ typedef struct Q3Ent2 { /* DEBT(NAME): 0xC0-byte entries; entry count is read fr
     u8 pad_A8[0x18];
 } Q3Ent2;
 
-typedef struct Q3Ent { /* DEBT(NAME): guessed: entry with a word at 4 */
-    u8 pad_00[4];
+/* MAP1 file offsets are relative to the header. Zero denotes an absent section. */
+enum { YI_MAP_SECTIONS = 28 };
+typedef struct YiMapHeader {
+    u8 magic[4];
     s32 w04;
-} Q3Ent;
+    u8 reserved[8];
+    s32 ofs[YI_MAP_SECTIONS];
+} YiMapHeader;
 
 
 
@@ -142,21 +146,21 @@ typedef struct Sys597F00 { /* DEBT(NAME): named after D_00597F00; large object, 
     s32 w9E7D8;
     u8 pad_9E7DC[4];
     Q3Res res[64]; /* GS memory blocks, count in w9E7D8 */
-    s32 w9F1E0;
-    s32 w9F1E4;
-    struct Q3Ent *p9F1E8;
-    struct Q3Ent *p9F1EC;
+    void *preBgData;
+    struct FpPdtTbl *particleData;
+    struct FpPdtTbl *ownedParticleData;
+    YiMapHeader *mapFile;
     u8 pad_9F1F0[0x8];
     u32 w9F1F8;
     u8 pad_9F1FC[0xF0C];
     u32 wA0108;   /* count of grp */
     Q3Grp grp[64]; /* DEBT(PADDING): count guessed */
     u8 pad_BC90C[0x204];
-    s32 wBCB10;
+    void *wBCB10;
     s32 wBCB14;
     u8 pad_BCB18[0x4];
     u32 wBCB1C; /* capacity of the wBCB10 buffer in 16-byte units */
-    s32 wBCB20;
+    void *wBCB20;
     s32 wBCB24;
     u8 pad_BCB28[0x24];
     float fBCB4C;
