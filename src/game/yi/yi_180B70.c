@@ -114,9 +114,8 @@ s32 func_00180C58(YiVifCtx *ctx, u32 *packet, YiVifCode *code)
     int rem;
 
     vn_tmp >>= 2;
-    __asm__("" : "+r"(imm) : "r"(vn_tmp));
     addr = imm & 0x3FF;
-    __asm__("" : "+r"(addr), "+r"(vn_tmp));
+    __asm__("" : "+r"(imm), "+r"(addr), "+r"(vn_tmp));
     vn = vn_tmp & 3;
     if ((imm >> 15) == 1) {
         addr += ctx->tops;
@@ -531,9 +530,8 @@ u32 yiPacketConvToOMD(u8 *arg0, YiOmdHdr *dst, u32 idx)
         __asm__("" : "+r"(total_qwc), "+r"(c192));
         off = idx * c192;
         vout = (u8 *)dst + total_qwc;
-        __asm__("" : "+r"(off), "+r"(vout));
         c68 = 0x68000;
-        __asm__("" : "+r"(c68));
+        __asm__("" : "+r"(off), "+r"(vout), "+r"(c68));
         c32 = 0x20;
         ep = (u8 *)(off + (u32)arg0);
         {
@@ -545,9 +543,8 @@ u32 yiPacketConvToOMD(u8 *arg0, YiOmdHdr *dst, u32 idx)
             vbuf = vout;
             __asm__("" : "+r"(c32) : "r"(p), "g"(vbuf));
             dst->w04 = c32;
-            __asm__("" : "+r"(ep) : "m"(dst->w04));
+            __asm__("" : "+r"(ep), "+r"(dst) : "m"(dst->w04), "r"(node));
             node = ((YiConvOff *)ep)->head;
-            __asm__("" : "+r"(dst) : "r"(node));
             dst->w0C = 0; dst->w08 = 0;
             dst->h14 = 0; dst->h12 = 0; dst->h10 = 0; dst->w1C = 0;
         }

@@ -267,9 +267,8 @@ void func_0015C098(u32 tag, u32 data, int stride, int w, int h, int tbp, int psm
                     register int a7 __asm__("$7");
                     register int a8 __asm__("$8");
                     register int a9 __asm__("$9");
-                    __asm__ volatile("" : "+r"(d));
                     a10 = qwc;
-                    __asm__ volatile("" : "+r"(a10));
+                    __asm__ volatile("" : "+r"(d), "+r"(a10));
                     a4 = (u64 *)(p2 + 0x40);
                     a5 = 0;
                     a7 = 0;

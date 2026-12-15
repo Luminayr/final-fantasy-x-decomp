@@ -99,15 +99,12 @@ void rcbgSceneChkSortLayer(W3Pool *t) {
             __asm__ volatile("" : "+r"(w0));
             neg1 = -1;
             h = e->i08;
-            __asm__ volatile("" : "+r"(h));
             tmp = addr + 63;
-            __asm__("" : "+r"(neg1) : "r"(tmp));
             cond = (addr > neg1);
-            __asm__("" : "+r"(w0) : "r"(cond));
+            __asm__ volatile("" : "+r"(h), "+r"(neg1), "+r"(w0) : "r"(tmp), "r"(cond));
             w0 += 0x7F;
-            __asm__("" : "+r"(h) : "r"(w0));
             h += 0x3F;
-            __asm__("" : "+r"(cond) : "r"(h));
+            __asm__("" : "+r"(h), "+r"(cond) : "r"(w0));
             if (cond) {
                 tmp = addr;
             }

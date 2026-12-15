@@ -572,12 +572,10 @@ Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
                     ChrTextureUpload *tp;
                     register u16 sz __asm__("$3"); /* DEBT(REG): retain the palette block count in v1 while loading its base. */
                     register u16 tbp __asm__("$5"); /* DEBT(REG): keep the previous palette base in a1 for the upload record. */
-                    __asm__("" : "+r"(t) : "r"(cur)); /* DEBT(ORDER): read the palette cursor before taking the upload pointer. */
                     tp = t;
-                    __asm__("" : "+r"(t) : "r"(tp)); /* DEBT(ORDER): preserve a separate upload pointer for the GS call. */
+                    __asm__("" : "+r"(t), "+r"(pkt) : "r"(cur), "r"(tp), "m"(D_0057EAD4)); /* DEBT(ORDER): read the palette cursor before taking the upload pointer. */
                     sz = *(volatile u16 *)&t->blocks;
                     tbp = *(volatile u16 *)&D_0057EAD4;
-                    __asm__("" : "+r"(pkt) : "m"(D_0057EAD4), "m"(D_0057EAD4)); /* DEBT(ORDER): delay packet advancement until after the cursor reads. */
                     cur = cur + (s32)sz;
                     t->tbp = tbp;
                     D_0057EAD4 = cur;
@@ -639,9 +637,8 @@ Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
                     t->tbp = tbp;
                     __asm__("" : "+r"(sz2) : "m"(t->tbp)); /* DEBT(ORDER): keep the second block count live across the base store. */
                     le = cur + sz2;
-                    __asm__("" : "+r"(le)); /* DEBT(ORDER): retain the separate range-end calculation. */
+                    __asm__("" : "+r"(le), "+r"(nxt)); /* DEBT(ORDER): retain the separate range-end calculation. */
                     last_end = le;
-                    __asm__("" : "+r"(nxt) : "r"(le)); /* DEBT(ORDER): compute both range ends before advancing the cursor. */
                     D_0057EAC0 = nxt;
                     __asm__("" : "+r"(t) : "m"(t->tbp)); /* DEBT(ORDER): store the image base before calling the GS helper. */
                     Sg_GsloadSetBase(t);

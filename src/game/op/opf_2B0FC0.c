@@ -280,9 +280,8 @@ int func_002B1500(ScriptThread *th, int a1)
     {
         int idx2 = sub->motion.id[1];
         ScriptSub *owner;
-        __asm__("" : "+r"(first) : "r"(idx2)); /* DEBT(ORDER): Load the second ID while the first result is live. */
         owner = sub;
-        __asm__("" : "+r"(owner) : "r"(first)); /* DEBT(ORDER): Save the first result before the next lookup. */
+        __asm__("" : "+r"(first), "+r"(owner) : "r"(idx2)); /* DEBT(ORDER): Load the second ID while the first result is live. */
         second = opus_no_get(pool, owner, idx2);
     }
     dst = sub->pos;

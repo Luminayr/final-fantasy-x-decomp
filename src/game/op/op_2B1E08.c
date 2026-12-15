@@ -221,15 +221,12 @@ void func_002B22F8(s32 x0, s32 n)
         u32 k1;
         register u32 k0 __asm__("$4");
         k1 = 0x80000000;
-        __asm__ volatile("" : "+r"(k1));
         k0 = 0x30000000;
-        __asm__ volatile("" : "+r"(k0));
         k1 |= 0x800;
         p = (u32 *)(buf + 0x100);
-        __asm__ volatile("" : "+r"(p));
         tex = buf + k1;
         k0 |= 5;
-        __asm__ volatile("" : "+r"(k0));
+        __asm__ volatile("" : "+r"(k1), "+r"(k0), "+r"(p));
         p[0] = k0;
         __asm__ volatile("");
     }
@@ -345,15 +342,12 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
         u32 k1;
         u32 k0;
         k1 = 0x80000000;
-        __asm__ volatile("" : "+r"(k1));
         k0 = 0x30000000;
-        __asm__ volatile("" : "+r"(k0));
         k1 |= 0x800;
         p = (u32 *)(buf + 0x100);
-        __asm__ volatile("" : "+r"(p));
         tex = buf + k1;
         k0 |= 5;
-        __asm__ volatile("" : "+r"(k0));
+        __asm__ volatile("" : "+r"(k1), "+r"(k0), "+r"(p));
         p[0] = k0;
         __asm__ volatile("");
     }
@@ -614,11 +608,10 @@ static inline int init_ordered_packet(OpChain10 *pkt, int qwc, int prio)
     /* DEBT(REG): The lower clamp updates the incoming priority in a2. */
     register int r_prio __asm__("$6") = prio;
     /* DEBT(FAKE): Keep both priority copies live while setting the packet tag. */
-    __asm__("" : "+r"(p), "+r"(r_prio));
     MMI_SQ_ZERO(0x0, pkt);
     pkt->tag = (qwc - 1) | 0x20000000;
     /* DEBT(ORDER): Store the tag before clamping the bucket index. */
-    __asm__ volatile("" : : : "memory");
+    __asm__ volatile("" : "+r"(p), "+r"(r_prio) :  : "memory");
     if (p <= 0) {
         r_prio = 0;
     }

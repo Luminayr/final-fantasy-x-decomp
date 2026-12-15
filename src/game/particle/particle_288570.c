@@ -75,9 +75,8 @@ void func_00288570(void *arg0, u8 *arg1)
         c2000 = 0x2000;
         x2000 = x + 0x2000;
         c1a00 = 0x1A00;
-        __asm__("" : "+r"(c2000), "+r"(c1a00) : "r"(ff)); /* DEBT(ORDER): build both spans before copying FRAME */
+        __asm__("" : "+r"(c2000), "+r"(c1a00), "+r"(y) : "r"(ff)); /* DEBT(ORDER): build both spans before copying FRAME */
         ((volatile u128 *)p128)[9] = D_006F2D00[0];
-        __asm__("" : "+r"(y), "+r"(c2000)); /* DEBT(ORDER): keep OFY and the horizontal span live after FRAME */
         ((volatile u32 *)p32)[28] = c2000;
         q5 = ((volatile u128 *)D_006F2D00)[5];
         __asm__("" : "+r"(y) : "r"(q5)); /* DEBT(ORDER): load TEX1 before adding the vertical span */

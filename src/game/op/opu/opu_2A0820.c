@@ -260,9 +260,8 @@ s16 *opu_unit_etc(ScriptThread *th, s16 *pc)
             u32 nv;
             __asm__("" : "+r"(wp)); /* DEBT(ORDER): Compute the command address before the counter address. */
             bp = (u8 *)base + slot;
-            __asm__("" : "+r"(wp), "+r"(bp), "+r"(mask), "+r"(off)); /* DEBT(ORDER): Keep both task addresses and the branch operands live before the load. */
+            __asm__ volatile("" : "+r"(wp), "+r"(bp), "+r"(mask), "+r"(off), "+r"(old)); /* DEBT(ORDER): Keep both task addresses and the branch operands live before the load. */
             old = *wp;
-            __asm__ volatile("" : "+r"(old)); /* DEBT(ORDER): Read the old command tag before preparing the counter reset. */
             one = 1;
             __asm__("" : "+r"(old), "+r"(one)); /* DEBT(ORDER): Materialize the reset value before masking the old tag. */
             nv = old & mask;

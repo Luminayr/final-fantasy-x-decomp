@@ -289,13 +289,11 @@ set: {
     register u32 p __asm__("$5");
     s32 one;
     /* DEBT(ORDER): Keep ap live here to preserve the original instruction order. */
-    __asm__("" : "+r"(ap));
+    __asm__ volatile("" : "+r"(ap), "+r"(p), "+r"(one));
     p = *(u32 *)ap;
     /* DEBT(ORDER): Keep p live here to preserve the original instruction order. */
-    __asm__ volatile("" : "+r"(p));
     one = 1;
     /* DEBT(ORDER): Keep one live here to preserve the original instruction order. */
-    __asm__ volatile("" : "+r"(one));
     p += (u32)base;
     p += ioff;
     *(void **)p = val;

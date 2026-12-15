@@ -427,11 +427,9 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
                 marker->high.bytes[4] = 0;
                 marker->alpha.signedByte[0] = kk;
                 x0 = marker->low.bytes;
-                __asm__ volatile("" : "+r"(x0)); /* DEBT(ORDER): prepare the first corner before the ALPHA register */
                 kq = 0x42;
-                __asm__ volatile("" : "+r"(kq)); /* DEBT(ORDER): load the ALPHA register before storing colour */
                 marker->color.bytes[4] = col;
-                __asm__ volatile(""); /* DEBT(ORDER): finish the first channel store before writing ALPHA */
+                __asm__ volatile("" : "+r"(x0), "+r"(kq)); /* DEBT(ORDER): prepare the first corner before the ALPHA register */
                 marker->alphaReg.q = kq;
                 x1 = o;
                 __asm__ volatile("" : "+r"(x1)); /* DEBT(ORDER): prepare the transform before the red channel */
@@ -630,9 +628,8 @@ void func_002AFDC0(ScriptThread *o, OpusPool *b)
     func_002B56D8(pC0, o->m2C0, p80);
     work = b->slots.workBuffer;
     a1 = (u8 *)req;
-    __asm__ volatile("" : "+r"(a1), "+r"(work) : : "memory"); /* DEBT(ORDER): Load the work buffer before clearing the specular color. */
     req->specular = 0;
-    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Clear the specular color before publishing the work buffer. */
+    __asm__ volatile("" : "+r"(a1), "+r"(work) :  : "memory"); /* DEBT(ORDER): Load the work buffer before clearing the specular color. */
     req->workBuffer = work;
     params = sub->data.draw.params.word;
     __asm__ volatile("" : "+r"(params) : : "memory"); /* DEBT(ORDER): Read the draw parameters before the packet cursor. */

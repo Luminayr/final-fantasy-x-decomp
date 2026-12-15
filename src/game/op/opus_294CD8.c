@@ -458,9 +458,8 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
         source = OPUS_FLOAT_AT(tgt, hi);
         p1 = OPUS_FLOAT_AT(tgt, op1 & 0xFF);
         tmp0 = *source;
-        __asm__("" : "+r"(pc) : "f"(tmp0)); /* DEBT(ORDER): Read the first value before advancing the cursor. */
         pc += 2;
-        __asm__("" : "+r"(p1) : "r"(pc)); /* DEBT(ORDER): Advance the cursor before fetching the swap partner. */
+        __asm__("" : "+r"(pc), "+r"(p1) : "f"(tmp0)); /* DEBT(ORDER): Read the first value before advancing the cursor. */
         temp = *p1;
         *p1 = tmp0;
         *source = temp;
@@ -480,10 +479,9 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
         float *src;
         op1 &= 0xFF;
         hi = raw >> 24;
-        __asm__("" : "+r"(hi) : "r"(op1)); /* DEBT(ORDER): Mask the local offset before using the target offset. */
         src = OPUS_FLOAT_AT(sub, op1);
         pc += 2;
-        __asm__("" : "+r"(src) : "r"(pc)); /* DEBT(ORDER): Advance the cursor before reading the local value. */
+        __asm__("" : "+r"(hi), "+r"(src) : "r"(op1), "r"(pc)); /* DEBT(ORDER): Mask the local offset before using the target offset. */
         v = *src;
         dst = OPUS_FLOAT_AT(tgt, hi);
         goto storeValue;
@@ -593,11 +591,9 @@ u8 *func_00295890(ScriptThread *th, u8 *pc)
     if (flags & 0x400) {
         s32 no;
         void *_a0;
-        __asm__("" : "+r"(p));
+        __asm__("" : "+r"(p), "+r"(th) : "r"(no), "r"(_a0));
         no = *(s16 *)(p + 4);
-        __asm__("" : "+r"(th) : "r"(no));
         _a0 = &th->pool;
-        __asm__("" : "+r"(th), "+r"(p) : "r"(_a0));
         sub = opus_no_get(_a0, th->sub, no);
         p += 2;
         flags = th->flags;

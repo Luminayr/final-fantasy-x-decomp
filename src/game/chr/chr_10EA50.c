@@ -394,10 +394,9 @@ QwPkt *func_0010F1A0(QwPkt *pkt, s32 idx)
         v_eee = 0xEEE;
         pkt->d[0] = gif;
         v_3f = 0x3F;
-        __asm__ volatile("" : "+r"(v_3f) : : "memory"); /* DEBT(ORDER): load the flush register number before storing the GIF list. */
         pkt->d[1] = v_eee;
         v_7 = 7;
-        __asm__ volatile("" : "+r"(v_7) : : "$6", "memory"); /* DEBT(ORDER): keep the TEX0 selector live across the mode load. */
+        __asm__ volatile("" : "+r"(v_3f), "+r"(v_7) :  : "memory", "$6"); /* DEBT(ORDER): load the flush register number before storing the GIF list. */
         mode = D_0057EB70;
         pkt++;
         pkt->d[1] = v_3f;

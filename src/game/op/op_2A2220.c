@@ -129,10 +129,9 @@ s16 *func_002A2220(ScriptThread *th, s16 *pc)
             /* DEBT(REG): Reuse v0 for the second operand address. */
             register float *p2 __asm__("$2") = OPUS_FLOAT_AT(sub, o2);
             /* DEBT(ORDER): Keep p2 live here to preserve instruction scheduling. */
-            __asm__("" : "+r"(p2));
+            __asm__("" : "+r"(p2), "+r"(pc) : "f"(f));
             f = *p2;
             /* DEBT(ORDER): Keep pc, f live here to preserve instruction scheduling. */
-            __asm__("" : "+r"(pc) : "f"(f));
             a1 = pc[1];
         }
     set_alpha:
@@ -547,10 +546,9 @@ s16 *opu_tc_load(ScriptThread *o, s16 *p)
                 u8 *clut_b = (u8 *)D_00703E20.clut;
                 u8 *tex_b = (u8 *)D_00703E20.tex;
                 /* DEBT(ORDER): Keep base, clut_b, tex_b live here to preserve instruction scheduling. */
-                __asm__("" : "+r"(base), "+r"(clut_b), "+r"(tex_b));
+                __asm__ volatile("" : "+r"(base), "+r"(clut_b), "+r"(tex_b));
                 base = base + idx;
                 /* DEBT(ORDER): Finish computing the used-byte address before storing the mask. */
-                __asm__ volatile("");
                 {
                     int off0_c = off0;
                     /* DEBT(ORDER): Keep base, off0_c live here to preserve instruction scheduling. */
@@ -632,15 +630,13 @@ s16 *opu_tc_load(ScriptThread *o, s16 *p)
                     register int ii __asm__("$4");
                     Oef2Texture **tp_cur;
                     /* DEBT(ORDER): Keep pool live here to preserve instruction scheduling. */
-                    __asm__("" : "+r"(pool));
                     off = idx * sizeof(D_00703E20.tex[0]);
                     tex_p = (u8 *)((HandlePool *)pool)->tex;
                     /* DEBT(ORDER): Keep tex_p live here to preserve instruction scheduling. */
-                    __asm__ volatile("" : "+r"(tex_p));
                     p_next = p + 2;
                     tp = (Oef2Texture **)((u32)off + (u32)tex_p);
                     /* DEBT(ORDER): Keep tp live here to preserve instruction scheduling. */
-                    __asm__ volatile("" : "+r"(tp));
+                    __asm__ volatile("" : "+r"(pool), "+r"(tex_p), "+r"(tp));
                     ii = 0;
                     tp_cur = tp;
                     do {

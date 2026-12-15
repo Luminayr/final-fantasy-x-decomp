@@ -149,11 +149,9 @@ void func_001950B0(S2Vt *o, RcModelDesc *desc) {
             __asm__ volatile("" : "+r"(p20)); /* DEBT(ORDER): finish the matrix address before fetching the packet pointer */
             p04 = *(s32 *)(p04_hi + 0x3550);
             c44 = 0x44;
-            __asm__ volatile("" : "+r"(p04), "+r"(c44)); /* DEBT(ORDER): keep the packet and draw ID live across model publication */
             o->data = hdr;
-            __asm__ volatile("" : "+m"(o->data)); /* DEBT(ORDER): commit the model data pointer before the draw setup */
             c80 = 0x80;
-            __asm__("" : "+r"(c80)); /* DEBT(ORDER): load the color byte after publishing the header */
+            __asm__ volatile("" : "+r"(p04), "+r"(c44), "+m"(o->data), "+r"(c80)); /* DEBT(ORDER): keep the packet and draw ID live across model publication */
             sub->p30 = p30;
             sub->p04 = p04;
             sub->b08 = c44;

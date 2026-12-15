@@ -420,9 +420,8 @@ void Sg_ControlPlayer(void)
         register float fzero __asm__("$f23");
         D_0057F670 = func_002E8C28(fy, ({
             double _b;
-            __asm__("" : : "m"(D_0057F664));
             _b = (double)fx;
-            __asm__ volatile("" : "+r"(_b));
+            __asm__ volatile("" : "+r"(_b) : "m"(D_0057F664));
             fzero = 0.0f;
             __asm__ volatile("" : "+f"(fzero));
             _b;

@@ -205,9 +205,8 @@ void pppKeOfsMatXYZ(ScriptWork *base, void *event, T6_PrEnt *ctx)
     scale = (Vec4 *)((char *)base + scaleOffset);
     angleOffset += sizeof(ScriptWork);
     /* DEBT(ORDER): form the rotation address in the delay slot of the call. */
-    __asm__("" : "+r"(scale), "+r"(angleOffset) : "r"(workOffset));
     work = (KeOfsPtWork *)((char *)base + workOffset);
-    __asm__("" : "+r"(work), "+r"(angleOffset)); /* DEBT(ORDER): finish resolving the pivot first. */
+    __asm__("" : "+r"(scale), "+r"(angleOffset), "+r"(work) : "r"(workOffset)); /* DEBT(ORDER): finish resolving the pivot first. */
     pppGetRotMatrixXYZ(matrix, (s32 *)((char *)base + angleOffset));
     VU0_QMTC2_NI(9, scale->x);
     VU0_LQC2(10, 0, matrix);
@@ -232,9 +231,8 @@ void pppKeOfsMatXYZ(ScriptWork *base, void *event, T6_PrEnt *ctx)
     zero = 0.0f;
     offset = &work->pivotOffset;
     base->position.w = one;
-    __asm__ volatile("" : "+r"(offset) : : "memory"); /* DEBT(ORDER): set W before clearing XYZ. */
     sum = &pivot;
-    __asm__("" : "+r"(sum), "+f"(zero)); /* DEBT(ORDER): prepare the output before the translation stores. */
+    __asm__ volatile("" : "+r"(offset), "+r"(sum), "+f"(zero) :  : "memory"); /* DEBT(ORDER): set W before clearing XYZ. */
     base->position.x = zero;
     base->position.z = zero;
     __asm__ volatile("" : "+f"(zero) : "r"(sum), "r"(center), "r"(offset) : "memory"); /* DEBT(ORDER): store y in the vector add delay slot. */

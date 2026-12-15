@@ -115,10 +115,9 @@ void op_spline_draw_path3(float *spl, float *table, int n, void *mtx, u8 *pkt)
             __asm__ volatile("" : "+r"(x1));
             p->a.w[0] = x0;
             y1 += 8;
-            __asm__ volatile("" : "+r"(y1) : : "memory");
             p->b.w[0] = x1;
             p->a.w[1] = y0;
-            __asm__ volatile("" : : : "memory");
+            __asm__ volatile("" : "+r"(y1) :  : "memory");
             p->b.w[1] = y1;
             more = i < 0x32;
             p->rgba[2] = cc;
@@ -608,10 +607,9 @@ void op_mfifo_set(OpPointFifo *fifo, const float *position, int prepend, u16 par
             int more;
             remaining = 1;
             more = remaining < length;
-            __asm__("" : "+r"(slot)); /* DEBT(ORDER): Keep slot live here before the update of offset. */
             offset = slot * sizeof(OpFifoPoint);
             latest = (OpFifoPoint *)(points + offset);
-            __asm__("" : "+r"(latest)); /* DEBT(ORDER): Keep latest live here before the store to latest->point.distance.bits. */
+            __asm__("" : "+r"(slot), "+r"(latest)); /* DEBT(ORDER): Keep slot live here before the update of offset. */
             latest->point.distance.bits = 0;
             if (more) {
                 remaining = length - 1;
@@ -624,9 +622,8 @@ void op_mfifo_set(OpPointFifo *fifo, const float *position, int prepend, u16 par
                     register OpFifoPoint *current __asm__("$2"); /* DEBT(REG): current in $2 holds the point address used to advance or compare adjacent ring entries. */
                     register OpFifoPoint *previous __asm__("$3"); /* DEBT(REG): previous in $3 holds the point address used to advance or compare adjacent ring entries. */
                     u32 distance;
-                    __asm__("" : "+r"(currentSlot)); /* DEBT(ORDER): Keep currentSlot live here before the update of currentOffset. */
                     currentOffset = currentSlot * sizeof(OpFifoPoint);
-                    __asm__("" : "+r"(previousSlot)); /* DEBT(ORDER): Keep previousSlot live here before the update of previousOffset. */
+                    __asm__("" : "+r"(currentSlot), "+r"(previousSlot)); /* DEBT(ORDER): Keep currentSlot live here before the update of currentOffset. */
                     previousOffset = previousSlot * sizeof(OpFifoPoint);
                     MIPS_ADD(current, points, currentOffset);
                     MIPS_ADD(previous, points, previousOffset);

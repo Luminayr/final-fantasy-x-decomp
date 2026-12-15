@@ -294,16 +294,14 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
         int c2;
         one = 1;
         m = -0x8000;
-        __asm__ volatile("" : "+r"(one), "+r"(m)); /* DEBT(ORDER): prepare both initial counters before storing the capacity. */
         obj->slots.count = n;
         k = 0x3F8000003F8000003F8000003F800000;
-        __asm__ volatile("" : "+r"(k)); /* DEBT(ORDER): materialize the identity vector before setting the owner. */
+        __asm__ volatile("" : "+r"(one), "+r"(m), "+r"(k)); /* DEBT(ORDER): prepare both initial counters before storing the capacity. */
         obj->slots.owner = obj;
         c0 = obj;
-        __asm__ volatile("" : "+r"(c0)); /* DEBT(ORDER): copy the pool argument before writing the kind. */
         obj->slots.kind = kind;
         c2 = 1;
-        __asm__ volatile("" : "+r"(c2)); /* DEBT(ORDER): keep the add flag separate from the initial count. */
+        __asm__ volatile("" : "+r"(c0), "+r"(c2)); /* DEBT(ORDER): copy the pool argument before writing the kind. */
         obj->slots.max_used = one;
         __asm__ volatile(""); /* DEBT(ORDER): separate the max-used and serial stores. */
         obj->slots.serial = m;

@@ -623,9 +623,8 @@ void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera
             register Qword *cursor __asm__("$2") = &spr->buffers[0][2]; /* DEBT(REG): ee-gcc otherwise uses a0 for the packet cursor */
             ctx->base = spr;
             ctx->cursor = cursor;
-            __asm__ volatile("" : "+r"(work)); /* DEBT(ORDER): place addiu $s0, $s5, 0x30 between 0x244 and 0x248 stores */
             e = work->pieces;
-            __asm__ volatile("" : "+r"(e)); /* DEBT(ORDER): form the first piece address before clearing bufferIndex */
+            __asm__ volatile("" : "+r"(work), "+r"(e)); /* DEBT(ORDER): place addiu $s0, $s5, 0x30 between 0x244 and 0x248 stores */
             ctx->bufferIndex = 0;
         }
 
@@ -1694,9 +1693,8 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
         a0 = res;
         p->depth = c12;
         a1 = 4;
-        __asm__ volatile("" : "+r"(a1), "+r"(c12)); /* DEBT(ORDER): prepare the model type before storing grid width */
         p->width = c12;
-        __asm__ volatile("" : "+r"(c12)); /* DEBT(ORDER): finish the width write before reusing the grid size */
+        __asm__ volatile("" : "+r"(a1), "+r"(c12)); /* DEBT(ORDER): prepare the model type before storing grid width */
         p->height = c12;
         p->model = op_oef2_a_get(a0, a1, pc[2]);
         pc += 3;
@@ -1790,10 +1788,9 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
         __asm__ volatile("" : "+r"(a0)); /* DEBT(ORDER): prepare the thread before the script slot */
         a1 = sub;
         a2 = (EncRayWork *)ENC_RAY_ADDRESS;
-        __asm__ volatile("" : "+r"(a0), "+r"(a1), "+r"(a2), "+f"(f)); /* DEBT(ORDER): prepare the buffer before initializing the center */
         th->result.v00[1] = f;
         a3 = a1->pos;
-        __asm__ volatile("" : "+r"(a3), "+f"(f)); /* DEBT(ORDER): load the position address between center stores */
+        __asm__ volatile("" : "+r"(a0), "+r"(a1), "+r"(a2), "+f"(f), "+r"(a3)); /* DEBT(ORDER): prepare the buffer before initializing the center */
         th->result.v00[0] = f;
         pc += 1;
         func_002AB678(a0, a1, a2, a3, a0->pool.slots.workBuffer);
@@ -1895,10 +1892,9 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, EncGrid *p_arg)
         *(volatile u32 *)&ctx->secondMatrix = 0;
         {
             u32 w40 = sub->data.draw.params.word;
-            __asm__("" : "+r"(w40)); /* DEBT(ORDER): load parameters before writing the matrix */
             ctx->x40 = w40;
             ctx->matrix = mC0;
-            __asm__("" : "+r"(p4) : "r"(w40)); /* DEBT(ORDER): store the pool word after the parameters */
+            __asm__("" : "+r"(w40), "+r"(p4)); /* DEBT(ORDER): load parameters before writing the matrix */
             ctx->workBuffer = p4;
         }
         op_unit_m_scale(m40, sc);
@@ -2203,9 +2199,8 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
         s32 prev;
         s32 cur;
         register s32 off __asm__("$18"); /* DEBT(REG): retain the row offset across the angle call. */
-        __asm__("" : "+r"(vertexOffset)); /* DEBT(FAKE): keeps out + vertexOffset from being shared across the sections */
+        __asm__ volatile("" : "+r"(vertexOffset), "+r"(q)); /* DEBT(FAKE): keeps out + vertexOffset from being shared across the sections */
         q = (Vec4 *)((u8 *)out + vertexOffset);
-        __asm__ volatile("" : "+r"(q)); /* DEBT(ORDER): hold the vertex address before loading the next point. */
         {
             /* DEBT(REG)/DEBT(ORDER): argument registers loaded in the order of the original */
             void *z = 0;
@@ -2537,11 +2532,9 @@ void opus_encount4_init(EncModels *p_arg, Oef2Hdr *res, OpusPool *p324, ScriptSu
                     s32 lim;
                     s32 cond;
                     tmp = vp->x;
-                    __asm__("" : "+r"(tmp), "+r"(j)); /* DEBT(ORDER): load X before incrementing the index */
                     j++;
-                    __asm__("" : "+r"(j), "+r"(nv1_sh)); /* DEBT(ORDER): increment before sign extending the count */
                     lim = nv1_sh >> 16;
-                    __asm__("" : "+r"(lim), "+r"(tmp)); /* DEBT(ORDER): finish the loop bound before converting X */
+                    __asm__("" : "+r"(tmp), "+r"(j), "+r"(nv1_sh), "+r"(lim)); /* DEBT(ORDER): load X before incrementing the index */
                     f0 = (float)tmp;
                     cond = (j < lim);
                     tmp = vp->y;
@@ -2622,11 +2615,9 @@ void opus_encount4_init(EncModels *p_arg, Oef2Hdr *res, OpusPool *p324, ScriptSu
                     s32 cond;
                     tmp = vp->x;
                     j++;
-                    __asm__ volatile("" : "+r"(j)); /* DEBT(ORDER): increment before computing the vertex limit */
                     f0 = 1.0f;
-                    __asm__("" : "+f"(f0), "+r"(j), "+r"(nv2_sh)); /* DEBT(ORDER): prepare W before sign extending the count */
                     lim = nv2_sh >> 16;
-                    __asm__("" : "+r"(lim), "+r"(tmp)); /* DEBT(ORDER): finish the vertex bound before converting X */
+                    __asm__ volatile("" : "+r"(j), "+f"(f0), "+r"(nv2_sh), "+r"(lim), "+r"(tmp)); /* DEBT(ORDER): increment before computing the vertex limit */
                     fx = (float)tmp;
                     cond = (j < lim);
                     tmp = vp->y;
@@ -2666,9 +2657,8 @@ void opus_encount4_init(EncModels *p_arg, Oef2Hdr *res, OpusPool *p324, ScriptSu
                     float scale = 1.0f / 4096.0f;
                     register s32 cnt __asm__("$7"); /* DEBT(REG): count down normals in a3 */
                     float one;
-                    __asm__("" : "+r"(vp3), "+f"(scale), "+r"(nn_s)); /* DEBT(ORDER): prepare source and scale before the normal loop */
                     cnt = nn_s;
-                    __asm__ volatile("" : "+r"(cnt), "+f"(scale)); /* DEBT(ORDER): keep the scale live alongside the counter */
+                    __asm__ volatile("" : "+r"(vp3), "+f"(scale), "+r"(nn_s), "+r"(cnt)); /* DEBT(ORDER): prepare source and scale before the normal loop */
                     one = 1.0f;
                     do {
                         register s32 tmp __asm__("$5"); /* DEBT(REG): convert each normal component through a1 */
@@ -3496,10 +3486,9 @@ void opp_mimic(ScriptThread *thread)
             *(volatile u_long128 *)thread->m40[3] = *(u_long128 *)thread->m80[3];
             op_unit_m(m80);
             *(volatile u_long128 *)thread->m80[3] = *(u_long128 *)thread->m40[3];
-            __asm__ volatile(""); /* DEBT(ORDER): restore translation before computing rotation */
+            __asm__ volatile("" :  : "r"(i)); /* DEBT(ORDER): restore translation before computing rotation */
             func_002B5978((float *)m40, p->pos, p->pos[3]);
             MMI_SQ_ZERO(0x50, thread);
-            __asm__ volatile("" : : "r"(i)); /* DEBT(ORDER): clear the vector before advancing the part index */
             i++;
             {
                 register float c256 __asm__("$f12") = 0.00390625f; /* DEBT(REG): load the scale factor into the float argument register */

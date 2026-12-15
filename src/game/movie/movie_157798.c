@@ -928,9 +928,8 @@ int func_00159368(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     int i;
     int j;
 
-    __asm__("" : "+r"(p)); /* DEBT(ORDER): separate the flags base from the path base before GetCD. */
     cd = GetCD();
-    __asm__("" : "+r"(cd)); /* DEBT(ORDER): capture the CD interface before checking movie state. */
+    __asm__("" : "+r"(p), "+r"(cd)); /* DEBT(ORDER): separate the flags base from the path base before GetCD. */
     if (D_0058FE50 != 0) {
         func_001577A8(D_0056B778, D_0056B5C0, 0x5A0);
     }

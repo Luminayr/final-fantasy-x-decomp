@@ -1120,17 +1120,15 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
                     register u8 *a2m __asm__("$6"); /* DEBT(REG): Pass the source matrix in a2. */
                     s32 h;
                     float f1v;
-                    __asm__ volatile("" : "+r"(a0m)); /* DEBT(ORDER): Prepare the destination before loading the depth adjustment. */
                     ((ShapeDrawParams *)th)->secondMatrix = m100;
                     k16 = 0.0625f;
-                    __asm__ volatile("" : "+f"(k16)); /* DEBT(ORDER): Materialize the scale before copying the source pointer. */
+                    __asm__ volatile("" : "+r"(a0m), "+f"(k16)); /* DEBT(ORDER): Prepare the destination before loading the depth adjustment. */
                     a1m = m2C0;
                     YOD_SEQ();
                     h = sub->data.draw.params.half[1];
                     a2m = a0m;
-                    __asm__ volatile("" : "+r"(a2m)); /* DEBT(ORDER): Prepare the source before reading the translation. */
                     f1v = th->scratch.matrix[3][2];
-                    __asm__ volatile("" : "+f"(f1v)); /* DEBT(ORDER): Read the translation before converting the depth adjustment. */
+                    __asm__ volatile("" : "+r"(a2m), "+f"(f1v)); /* DEBT(ORDER): Prepare the source before reading the translation. */
                     cv = (float)h;
                     th->scratch.matrix[3][2] = f1v + cv * k16;
                     func_002B56D8(a0m, a1m, a2m);

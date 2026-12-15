@@ -352,9 +352,8 @@ void func_00255238(void)
                     } else {
                         int lsn = req->lsn;
                         int bytes = 0x800;
-                        __asm__("" : "+r"(bytes) : "r"(lsn));
+                        __asm__("" : "+r"(bytes) : "r"(lsn) : "$18");
                         Sa_CdRead_task(lsn, bytes, scratch, read_mode, req->file_type);
-                        __asm__("" : : : "$18");
                         remainder = total & 0x7FF;
                     }
                     func_002F8660(0);

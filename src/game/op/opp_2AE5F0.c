@@ -247,9 +247,8 @@ OppCmdFrameRange *func_002AE9E0(ScriptThread *o, OpusPool *r, OppCmdFrameRange *
     ShapeAnimation *animation;
 
     cnt = t0->count;
-    __asm__("" : "+r"(t0) : "r"(cnt)); /* DEBT(ORDER): Keep t0, cnt live here before the update of base. */
+    __asm__("" : "+r"(t0), "+r"(a3) : "r"(cnt), "r"(base)); /* DEBT(ORDER): Keep t0, cnt live here before the update of base. */
     base = t0->first;
-    __asm__("" : "+r"(a3) : "r"(base)); /* DEBT(ORDER): Keep a3, base live here before the update of p4. */
     animation = a3->animation;
     if (cnt == -1) {
         register int n __asm__("$2") = (u16)animation->frameCount; /* DEBT(REG): n in $2 holds the remaining entry count after subtracting the base index. */
