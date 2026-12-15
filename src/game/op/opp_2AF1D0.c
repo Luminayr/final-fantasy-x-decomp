@@ -719,7 +719,7 @@ void *func_002B0178(OpMdDrawReq *d, ScriptThread *arg1, OpusPool *p2, ScriptSub 
     __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): write light colours after the point reset */
     d->lightColors = (Vec4 *)p1;
     if (arg4 >= 0) {
-        return op_oef2_a_get((struct Oef2Hdr *)p2->res[p3->b1E], 4, arg4);
+        return op_oef2_a_get(p2->resources[p3->b1E].effect, 4, arg4);
     }
     return 0;
 }
@@ -1061,7 +1061,7 @@ void *rcefChrDraw(OpMdDrawReq *a0, ScriptThread *a1, OpusPool *a2, ScriptSub *a3
     Ch_TextureLoadImage(hd, neg1);
     func_0010D4D8(hd, -1);
     if (a4 != -1) {
-        return (void *)op_oef2_a_get((struct Oef2Hdr *)a2->res[a3->b1E], 4, a4);
+        return (void *)op_oef2_a_get(a2->resources[a3->b1E].effect, 4, a4);
     }
     return 0;
 }

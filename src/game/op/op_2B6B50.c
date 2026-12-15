@@ -81,7 +81,7 @@ extern s32 D_004F4140[];
 /* DEBT(FAKE): tex0 split via a real-instruction asm. Every C form of the TBP/CBP
  * extraction either truncates the u64 (dsll32/dsra32 or andi 0xffff) before the
  * s16 subtraction or ties tbp to a1; the target does andi/dsrl32/andi straight on a1. */
-void op_md_tex0_change_limit(s32 a, u64 tex0, s32 c, s32 e)
+void op_md_tex0_change_limit(OmdH *a, u64 tex0, s32 c, s32 e)
 {
     u16 lo = c;
     u16 hi = e;
@@ -99,7 +99,7 @@ void op_md_tex0_change_limit(s32 a, u64 tex0, s32 c, s32 e)
 
     __asm__ volatile("andi %0,%2,0x3fff\n\tdsrl32 %1,%2,5\n\tandi %1,%1,0x3fff"
                      : "=&r"(tbp), "=&r"(cbp) : "r"(tex0));
-    p = ((OmdH *)a)->prim;
+    p = a->prim;
     start = p;
     cmin = 0x3FFF;
     tmin = 0x3FFF;
@@ -158,39 +158,39 @@ done1:
     }
 }
 
-void op_md_tex0_change(s32 a, u64 b) {
+void op_md_tex0_change(OmdH *a, u64 b) {
     op_md_tex0_change_limit(a, b, 0, 0x4000);
 }
 
-/* DEBT(FAKE) */
-void func_002B6E20(s32 a0, u16 a1, u16 a2) {
-    register u32 _a1 __asm__("$5") = a1;
-    register u32 _a2 __asm__("$6") = a2;
-    register u64 t0 __asm__("$2");
-    register u64 t1 __asm__("$3");
-    register u64 res __asm__("$7");
-    __asm__ volatile("" : "+r"(_a1), "+r"(_a2));
+/* DEBT(FAKE): preserve both u16 extensions before masking the two TEX0 addresses. */
+void func_002B6E20(OmdH *a0, u16 a1, u16 a2) {
+    register u32 _a1 __asm__("$5") = a1; /* DEBT(REG): keep the extended texture base in a1 */
+    register u32 _a2 __asm__("$6") = a2; /* DEBT(REG): keep the extended palette base in a2 */
+    register u64 t0 __asm__("$2"); /* DEBT(REG): mask TBP into v0 before the palette shift */
+    register u64 t1 __asm__("$3"); /* DEBT(REG): shift CBP in v1 without clobbering a2 */
+    register u64 res __asm__("$7"); /* DEBT(REG): stage TEX0 in a3 before moving it to a1 */
+    __asm__ volatile("" : "+r"(_a1), "+r"(_a2)); /* DEBT(ORDER): prevent folding the halfword extensions into the address masks */
     t0 = _a1 & 0x3FFF;
-    __asm__ volatile("" : "+r"(_a2), "+r"(t0));
+    __asm__ volatile("" : "+r"(_a2), "+r"(t0)); /* DEBT(ORDER): mask the texture base before the palette base */
     t1 = _a2 & 0x3FFF;
     res = t0 | (t1 << 37);
-    __asm__ volatile("" : "+r"(res));
+    __asm__ volatile("" : "+r"(res)); /* DEBT(ORDER): finish packing before the tail call argument moves */
     op_md_tex0_change(a0, res);
 }
 
-/* DEBT(FAKE) */
-void func_002B6E40(s32 a0, u16 a1, u16 a2, u16 a3, u16 a4) {
-    register u32 _a1 __asm__("$5") = a1;
-    register u32 _a2 __asm__("$6") = a2;
-    register u64 t0 __asm__("$2");
-    register u64 t1 __asm__("$3");
-    register u64 res __asm__("$9");
-    __asm__ volatile("" : "+r"(_a1), "+r"(_a2));
+/* DEBT(FAKE): preserve both u16 extensions before masking the two TEX0 addresses. */
+void func_002B6E40(OmdH *a0, u16 a1, u16 a2, u16 a3, u16 a4) {
+    register u32 _a1 __asm__("$5") = a1; /* DEBT(REG): keep the extended texture base in a1 */
+    register u32 _a2 __asm__("$6") = a2; /* DEBT(REG): keep the extended palette base in a2 */
+    register u64 t0 __asm__("$2"); /* DEBT(REG): mask TBP into v0 before the palette shift */
+    register u64 t1 __asm__("$3"); /* DEBT(REG): shift CBP in v1 without clobbering a2 */
+    register u64 res __asm__("$9"); /* DEBT(REG): stage TEX0 in t1 before moving it to a1 */
+    __asm__ volatile("" : "+r"(_a1), "+r"(_a2)); /* DEBT(ORDER): prevent folding the halfword extensions into the address masks */
     t0 = _a1 & 0x3FFF;
-    __asm__ volatile("" : "+r"(_a2), "+r"(t0));
+    __asm__ volatile("" : "+r"(_a2), "+r"(t0)); /* DEBT(ORDER): mask the texture base before the palette base */
     t1 = _a2 & 0x3FFF;
     res = t0 | (t1 << 37);
-    __asm__ volatile("" : "+r"(res));
+    __asm__ volatile("" : "+r"(res)); /* DEBT(ORDER): finish packing before the tail call argument moves */
     op_md_tex0_change_limit(a0, res, a3, a4);
 }
 

@@ -493,7 +493,7 @@ s16 *opu_tc_load(ScriptThread *o, s16 *p)
     /* DEBT(REG): Keep the alternate resource mask in a1 through dispatch. */
     register int c8 __asm__("$5") = 8;
     u32 mask = 0x80000000U;
-    Oef2Hdr *src = (Oef2Hdr *)o->pool.res[t->b1E];
+    Oef2Hdr *src = o->pool.resources[t->b1E].effect;
     /* DEBT(REG): Preserve the resource index in s3 across loader calls. */
     register int idx __asm__("$19");
 
@@ -714,7 +714,7 @@ s16 *opu_clut_load(ScriptThread *o, s16 *p)
 {
     ScriptSub *t = o->sub;
     Chr *chr = owu_chr_hd[t->b18];
-    Oef2Hdr *src = (Oef2Hdr *)o->pool.res[t->b1E];
+    Oef2Hdr *src = o->pool.resources[t->b1E].effect;
     int n;
     u8 *x;
 
@@ -802,7 +802,7 @@ s16 *opu_clut_load(ScriptThread *o, s16 *p)
 s16 *opu_texture_load(ScriptThread *o, s16 *p)
 {
     ScriptSub *t = o->sub;
-    Oef2Hdr *src = (Oef2Hdr *)o->pool.res[t->b1E];
+    Oef2Hdr *src = o->pool.resources[t->b1E].effect;
     Chr *chr = owu_chr_hd[t->b18];
     int *s;
     u_long128 *d;
@@ -877,7 +877,7 @@ s16 *func_002A3678(ScriptThread *o, s16 *p)
         if (v & 0x8000) {
             v = (v & 0x3FFF) + 0x1A00;
         }
-        tex = op_oef2_a_get((Oef2Hdr *)o->pool.res[t->b1E], 2, p[1]);
+        tex = op_oef2_a_get(o->pool.resources[t->b1E].effect, 2, p[1]);
         q = (u16 *)((u8 *)p + ((u16 *)p)[3]);
         lo = q[0];
         hi = q[1];

@@ -72,7 +72,7 @@ void Ch_CalcNormalAutoInit(void);
 s32 func_00108750(Chr *chr, s32 key);
 s32 func_001088E0(Chr *chr, s32 i);
 void func_00108990(Chr *chr, V128 *dst);
-s32 Ch_OptposGetElement(Chr *a, s32 b, s32 c);
+s32 Ch_OptposGetElement(Chr *a, s32 b, Vec4 *offset);
 void func_001089E0(Chr *a, s32 b, s32 c, void *d);
 void func_00108A28(Chr *chr, V128 *dst);
 void func_00108A40(Chr *chr, V128 *dst);
@@ -3666,7 +3666,7 @@ void func_002B4520(s32 a);
 void func_002B4580(s8 a);
 void op_oef2_set2(void *a);
 void op_oef2_set2_16(char *a);
-void op_md_tex0_change(s32 a, u64 b); /* packed coordinates, including bits 37..50 */
+void op_md_tex0_change(OmdH *model, u64 b); /* packed coordinates, including bits 37..50 */
 s32 op_md_packet_size_check(void);
 void func_002CEE60(ShapeAnimation *a, s32 b);
 int func_002CEF70(W10TexturePacket *packet);
@@ -3856,7 +3856,7 @@ void func_002B2748(s32 a, s32 b);
 void func_002B2FF0(s32 a, s32 b, s32 c);
 void func_002B40E8(const int *p, const char *label, int size);
 void op_oef2_set(void *a, void *b);
-void op_md_tex0_change_limit(s32 a, u64 b, s32 c, s32 d); /* DS(R)L32 extracts the second coordinate. */
+void op_md_tex0_change_limit(OmdH *model, u64 b, s32 c, s32 d); /* DS(R)L32 extracts the second coordinate. */
 void *func_002CD590(void *shape, ShapeDrawParams *draw);
 void func_002CEDD8(ShapeAnimation *address, s64 value, int first, int last);
 void func_002CEE70(ShapeAnimation *a, s32 b, s32 c, s32 d, s32 e);

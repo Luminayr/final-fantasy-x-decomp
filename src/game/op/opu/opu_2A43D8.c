@@ -237,7 +237,7 @@ u16 *func_002A4AA0(ScriptThread *thread, u16 *op)
     ScriptSub *state;
 
     state = thread->sub;
-    entry = op_oef2_a_get((struct Oef2Hdr *)thread->pool.res[state->b1E], 4, op[1]);
+    entry = op_oef2_a_get(thread->pool.resources[state->b1E].effect, 4, op[1]);
     state->bBB = 2;
     state->data.draw.playback.resource = entry;
     state->data.draw.flags = 0x80;
@@ -250,9 +250,9 @@ u16 *func_002A4AA0(ScriptThread *thread, u16 *op)
     return op + 2;
 }
 
-void func_002B6E20(s32 a0, u16 a1, u16 a2);
+void func_002B6E20(OmdH *a0, u16 a1, u16 a2);
 void op_md_tex0_reset(void *md, u64 tex0);
-void opus_md_tex0_reset_multi(int a, int lo, int hi, u64 arg);
+void opus_md_tex0_reset_multi(Oef2Hdr *a, int lo, int hi, u64 arg);
 extern int D_00373684;
 extern float D_004F4010[];
 extern float D_004F3FD0[];
@@ -276,15 +276,15 @@ static inline u64 opuReadTex0(const s16 *words)
 u16 *func_002A4B40(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
-    int res = th->pool.res[sub->b1E];
-    void *md = op_oef2_a_get((struct Oef2Hdr *)res, 4, pc[1]);
+    Oef2Hdr *res = th->pool.resources[sub->b1E].effect;
+    OmdH *md = op_oef2_a_get(res, 4, pc[1]);
     u64 tex0;
 
     switch ((s16)th->flags & 0xF000) {
     case 0x0000: {
         void *buf = (void *)op_malloc(th->pool.heap, op_md_size_get(md));
         op_md_copy(md, buf);
-        op_oef2_a_set(res, 4, (s16)pc[2], (int)buf);
+        op_oef2_a_set(res, 4, (s16)pc[2], buf);
         pc += 3;
         break;
     }
@@ -293,13 +293,13 @@ u16 *func_002A4B40(ScriptThread *th, u16 *pc)
         pc += 2;
         break;
     case 0x2000: {
-        u64 *t = (u64 *)op_oef2_a_get((struct Oef2Hdr *)res, 2, (s16)pc[2]);
+        u64 *t = (u64 *)op_oef2_a_get(res, 2, (s16)pc[2]);
         pc += 3;
         op_md_tex0_change(md, *t);
         break;
     }
     case 0x3000:
-        func_002B6E20((s32)md, pc[2], pc[3]);
+        func_002B6E20(md, pc[2], pc[3]);
         pc += 4;
         break;
     case 0x4000: {
@@ -310,7 +310,7 @@ u16 *func_002A4B40(ScriptThread *th, u16 *pc)
         break;
     }
     case 0x5000: {
-        void *m = op_oef2_a_get((struct Oef2Hdr *)res, 4, (s16)pc[1]);
+        void *m = op_oef2_a_get(res, 4, (s16)pc[1]);
         void *m40, *mC0, *loc;
         if (D_00373684 == 0) {
             int t;
@@ -340,13 +340,13 @@ u16 *func_002A4B40(ScriptThread *th, u16 *pc)
     return pc;
 }
 
-void opus_md_tex0_reset_multi(int a, int lo, int hi, u64 arg)
+void opus_md_tex0_reset_multi(Oef2Hdr *a, int lo, int hi, u64 arg)
 {
     int i;
     int *v;
 
     for (i = lo; i <= hi; i++) {
-        v = op_oef2_a_get((struct Oef2Hdr *)a, 4, i);
+        v = op_oef2_a_get(a, 4, i);
         if (v != 0) {
             op_md_tex0_reset(v, arg);
         }
@@ -393,7 +393,7 @@ u16 *ope_draw(ScriptThread *th, u16 *pc)
 u16 *opu_part_init(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
-    int res = th->pool.res[sub->b1E];
+    Oef2Hdr *res = th->pool.resources[sub->b1E].effect;
     OpusPoolCallbacks *ops;
     float h, w;
     int v;
@@ -401,7 +401,7 @@ u16 *opu_part_init(ScriptThread *th, u16 *pc)
     switch ((s16)th->flags & 0xF000) {
     case 0:
         v = (s16)pc[2];
-        sub->data.particle.config = op_oef2_a_get((struct Oef2Hdr *)res, 8, (s16)pc[1]);
+        sub->data.particle.config = op_oef2_a_get(res, 8, (s16)pc[1]);
         sub->data.particle.partIndex = v;
         sub->data.particle.scale = (s16)pc[3] * 0.00390625f;
         pc += 4;
@@ -421,11 +421,12 @@ u16 *opu_part_init(ScriptThread *th, u16 *pc)
         pc += 1;
         sub->data.particle.scale *= h;
         break;
-    case 0x2000:
-        v = func_002B7388(op_oef2_a_get((struct Oef2Hdr *)res, 8, (s16)pc[1]), (s16)pc[2]);
-        op_oef2_a_set(res, 4, (s16)pc[3], v);
+    case 0x2000: {
+        void *part = func_002B7388(op_oef2_a_get(res, 8, (s16)pc[1]), (s16)pc[2]);
+        op_oef2_a_set(res, 4, (s16)pc[3], part);
         pc += 4;
         break;
+    }
     }
     return pc;
 }
@@ -742,7 +743,7 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
     switch (((s16)th->flags & 0xF000) >> 12) {
     case 0:
         if (flag1) {
-            opus_get_bone_vertex((Vec4 *)th, chr, bone);
+            opus_get_bone_vertex(&th->result.vector, chr, bone);
             func_002B5978(sub->v40, th->result.v00, 16.0f);
         } else {
             Ch_ElemGetBaseMatrix(chr, bone, th);
@@ -842,7 +843,7 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
             bone = max_bone;
         }
         if (flag1) {
-            func_00107428(chr, bone, 0, th);
+            func_00107428(chr, bone, 0, &th->result.vector);
             func_002B5978(sub->v40, th->result.v00, 16.0f);
         }
         pc += 3;
@@ -858,7 +859,7 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
         }
         bone = (u16)tbl[idx + 1];
         if (flag1) {
-            func_00107428(chr, bone, 0, th);
+            func_00107428(chr, bone, 0, &th->result.vector);
             func_002B5978(sub->v40, th->result.v00, 16.0f);
         }
         pc += 2;
@@ -962,13 +963,13 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
         break;
     case 10:
         f = *(float *)((u8 *)sub + (s16)pc[1]);
-        opus_get_bone_vertex((Vec4 *)th, chr, (u16)(int)f);
+        opus_get_bone_vertex(&th->result.vector, chr, (u16)(int)f);
         pc += 2;
         func_002B5978(sub->v40, th->result.v00, 16.0f);
         break;
     default:
         func_002967E8(th, pc);
-        func_001B6790(sub->b18, th);
+        func_001B6790(sub->b18, th->result.v00);
         func_002B5978(sub->v40, th->result.v00, 16.0f);
         sub->v40[1] -= 256.0f;
         break;
@@ -986,7 +987,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
 {
     OpusPool *pool = &th->pool;
     ScriptSub *sub = th->sub;
-    void *slot = (void *)pool->res[sub->b1E];
+    void *slot = pool->resources[sub->b1E].effect;
     Chr *chr = owu_chr_hd[sub->b18];
     void *m80;
     void *mC0;
@@ -1330,7 +1331,7 @@ void opus_get_bone_matrix(void *dst, Chr *chr, int bone)
     u8 *d = dst;
 
     if (bone & 0x8000) {
-        Ch_ElemGetBaseMatrix(chr, Ch_OptposGetElement((int)chr, bone & 0xFF, (int)&sp), d);
+        Ch_ElemGetBaseMatrix(chr, Ch_OptposGetElement(chr, bone & 0xFF, &sp), d);
         func_002B5880(d + 0x30, d, &sp);
     } else {
         Ch_ElemGetBaseMatrix(chr, bone, dst);

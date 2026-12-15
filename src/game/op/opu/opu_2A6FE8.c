@@ -126,7 +126,6 @@ u8 *func_002A7318(const MdcHdr *model, s32 index) {
 
 void op_free(void *a, void *ptr);
 struct Oef2Hdr;
-s32 op_oef2_a_set(struct Oef2Hdr *base_, s32 kind_, s32 idx, void *val);
 
 void opus_mdc_free(int res, Chr *chr, int addr)
 {
@@ -1250,7 +1249,7 @@ s16 *func_002A8D08(ScriptThread *th, s16 *pc)
     ScriptSub *sub = th->sub;
     u8 b1e = sub->b1E;
     u16 pc1 = (u16)pc[1];
-    int res = th->pool.res[b1e];
+    Oef2Hdr *res = th->pool.resources[b1e].effect;
     int mask = 8;
     int i;
 
@@ -1268,10 +1267,10 @@ s16 *func_002A8D08(ScriptThread *th, s16 *pc)
     switch (th->flags & 0xF000) {
         case 0x0000:
             pc += 2;
-            op_oef2_se_on(op_oef2_a_get((struct Oef2Hdr *)res, 6, pc1), 0x40, 0x100);
+            op_oef2_se_on(op_oef2_a_get(res, 6, pc1), 0x40, 0x100);
             break;
         case 0x1000:
-            op_oef2_sound_cue_multi((Oef2Hdr *)res, 0, 0x3E8, mask);
+            op_oef2_sound_cue_multi(res, 0, 0x3E8, mask);
             pc += 1;
             break;
         case 0x2000:
@@ -1287,14 +1286,14 @@ s16 *func_002A8D08(ScriptThread *th, s16 *pc)
             break;
         case 0x4000:
             pc += 3;
-            op_oef2_se_3d_on(op_oef2_a_get((struct Oef2Hdr *)res, 6, pc1), (int)sub->pos, 0x100);
+            op_oef2_se_3d_on(op_oef2_a_get(res, 6, pc1), (int)sub->pos, 0x100);
             break;
         case 0x5000:
             pc += 3;
-            op_oef2_se_3d_move(op_oef2_a_get((struct Oef2Hdr *)res, 6, pc1), (int)sub->pos, 0x100);
+            op_oef2_se_3d_move(op_oef2_a_get(res, 6, pc1), (int)sub->pos, 0x100);
             break;
         case 0x6000:
-            op_oef2_stream_cue(op_oef2_a_get((struct Oef2Hdr *)res, 6, pc1), pc[2], mask);
+            op_oef2_stream_cue(op_oef2_a_get(res, 6, pc1), pc[2], mask);
             pc += 3;
             break;
         case 0x7000:
@@ -1322,7 +1321,7 @@ s16 *func_002A8D08(ScriptThread *th, s16 *pc)
             pc += 1;
             break;
         case 0xB000:
-            op_oef2_se_fade_out(op_oef2_a_get((struct Oef2Hdr *)res, 6, pc1), pc[2]);
+            op_oef2_se_fade_out(op_oef2_a_get(res, 6, pc1), pc[2]);
             pc += 3;
             break;
         case 0xC000:
@@ -1346,7 +1345,7 @@ s16 *opu_vibration(ScriptThread *th, s16 *pc)
     int *r;
 
     if (((s16)th->flags & 0xF000) == 0) {
-        r = op_oef2_a_get((struct Oef2Hdr *)th->pool.res[sub->b1E], 5, pc[1]);
+        r = op_oef2_a_get(th->pool.resources[sub->b1E].effect, 5, pc[1]);
         func_0014D468(7);
         _opu_func_0014D3F0(7, pc[2], (int)r);
         pc += 3;
@@ -1691,7 +1690,7 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
     ScriptSub *sub = th->sub;
     register s16 *pc __asm__("$19") = pc_arg; /* DEBT(REG): keep the opcode pointer in s3 across mode-specific calls */
     s16 mode = pc[1];
-    int res = th->pool.res[sub->b1E];
+    int res = th->pool.resources[sub->b1E].key;
     u8 stack_pad[0x20];
 
     switch (mode) {
@@ -2966,7 +2965,7 @@ void func_002AB178(void *models, void *command)
 
     {
         register u32 idx __asm__("$3") = s2->b1E; /* DEBT(REG): load the resource index in v1 */
-        tex = op_oef2_a_get((struct Oef2Hdr *)s1->res[idx], 2, 1);
+        tex = op_oef2_a_get(s1->resources[idx].effect, 2, 1);
     }
 
     {
@@ -3532,8 +3531,8 @@ void opp_mimic(u8 *th_)
     }
     func_0010D4D8(w->srcEntry->chr, -1);
     Ch_DrawCalcShade(chr, &thread->result.v00[0], &thread->result.v00[1], &thread->result.v00[2]);
-    *(float *)(th + 0xC) = Ch_DrawGetModelAlpha(chr, -1);
-    func_002B59A0((Vec4 *)th, (Vec4 *)th, 128.0f);
+    thread->result.vector.w = Ch_DrawGetModelAlpha(chr, -1);
+    func_002B59A0(&thread->result.vector, &thread->result.vector, 128.0f);
     {
         register u8 *s __asm__("$7") = sub; /* DEBT(REG): keep the colour destination in a3 across the VU operations */
         u32 v;

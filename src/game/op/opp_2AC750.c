@@ -1291,9 +1291,9 @@ void opp_dtt(ScriptThread *th, OpusPool *b)
     func_002B52C0(th, th, sub->v30);
     MMI_SQ_ZERO(0x40, th);
     th->m40[0][2] = sub->f4C * k;
-    func_002B5880(m40, (Vec4 *)th, m40);
+    func_002B5880(m40, &th->result.vector, m40);
     MMI_SQ_ZERO(0xB0, th);
-    func_002B5880((Vec4 *)th, m80, m40);
+    func_002B5880(&th->result.vector, m80, m40);
     {
         u8 *v0p;
         u64 v0q;
@@ -1874,7 +1874,7 @@ out:
 
 
 
-typedef struct {
+typedef struct OppAnmBlk {
     u8 pad0[0x10];
     s32 tbl_off;
 } OppAnmBlk;
@@ -1923,7 +1923,7 @@ u8 *func_002AE238(ScriptThread *o, OpusPool *b, u8 *p)
 OppCmd16 *opp_anmm_anm(ScriptThread *o, OpusPool *r, OppCmd16 *p, AnimWork *w)
 {
     ScriptSub *sub = &r->slots.subs[w->subIndex];
-    OppAnmBlk *blk = (OppAnmBlk *)r->res[sub->b1E];
+    OppAnmBlk *blk = r->resources[sub->b1E].animation;
 
     w->animation = ((ShapeAnimation **)(blk->tbl_off + (s32)blk))[p->arg];
     w->control.word = 0xFF010000;

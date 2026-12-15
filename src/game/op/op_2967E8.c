@@ -2049,7 +2049,7 @@ u8 func_00299E68(OpusPool *o, int key, int add)
         return 0xFF;
     }
     for (i = 0; i < 16; i++) {
-        if (o->res[i] == key) {
+        if (o->resources[i].key == key) {
             return i;
         }
     }
@@ -2057,8 +2057,8 @@ u8 func_00299E68(OpusPool *o, int key, int add)
         return 0xFF;
     }
     for (i = 0; i < 16; i++) {
-        if (o->res[i] == 0) {
-            o->res[i] = key;
+        if (o->resources[i].key == 0) {
+            o->resources[i].key = key;
             return i;
         }
     }
@@ -2066,12 +2066,12 @@ u8 func_00299E68(OpusPool *o, int key, int add)
 }
 
 void func_00299EE0(OpusPool *pool, int key) {
-    int *p = pool->res;
+    OpusResource *p = pool->resources;
     int i;
 
     for (i = 15; i >= 0; i--) {
-        if (*p == key) {
-            *p = 0;
+        if (p->key == key) {
+            p->key = 0;
         }
         p++;
     }

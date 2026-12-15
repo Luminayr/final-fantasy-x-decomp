@@ -678,11 +678,11 @@ void func_001089A8(Chr *a, void *b)
     Ch_OptposGet(a, 0, b);
 }
 
-s32 Ch_OptposGetElement(Chr *a, s32 b, s32 c)
+s32 Ch_OptposGetElement(Chr *a, s32 b, Vec4 *offset)
 {
     s32 out;
 
-    Ch_ElemGetAttr(a, b, &out, (void *)c);
+    Ch_ElemGetAttr(a, b, &out, offset);
     return out;
 }
 

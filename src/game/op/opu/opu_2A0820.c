@@ -447,7 +447,7 @@ s16 *opu_spl(ScriptThread *th, s16 *pc)
 u16 *ope_anm(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
-    ShapeAnimation *a = (ShapeAnimation *)op_oef2_a_get((struct Oef2Hdr *)th->pool.res[sub->b1E], 4, pc[1]);
+    ShapeAnimation *a = (ShapeAnimation *)op_oef2_a_get(th->pool.resources[sub->b1E].effect, 4, pc[1]);
     int c80 = 0x80;
     int c1 = 1;
     register int c48 __asm__("$4") = 0x48; /* DEBT(REG): load the initial draw parameter in a0. */
@@ -600,7 +600,7 @@ extern u8 owu_chr_drawoff_back[];
 u16 *ope_anm_sippo(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
-    ShapeAnimation *a = op_oef2_a_get((struct Oef2Hdr *)th->pool.res[sub->b1E], 4, pc[1]);
+    ShapeAnimation *a = op_oef2_a_get(th->pool.resources[sub->b1E].effect, 4, pc[1]);
     int i;
     int cnt;
     int extra;

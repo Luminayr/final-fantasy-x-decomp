@@ -45,5 +45,6 @@ void op_oef2_clut_load(Oef2Clut *clut, int flag);
 int func_002CF880(Oef2Texture *tex, int value);
 int func_002CF8D0(Oef2Clut *clut, int value);
 void *op_oef2_a_get(Oef2Hdr *base, int kind, int index);
+s32 op_oef2_a_set(Oef2Hdr *base, s32 kind, s32 index, void *value);
 
 #endif

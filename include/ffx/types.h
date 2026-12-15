@@ -5026,6 +5026,12 @@ typedef struct IdList {
     u16 max_used;
 } IdList;
 
+typedef union OpusResource {
+    int key;                    /* compared by func_00299E68 */
+    struct Oef2Hdr *effect;
+    struct OppAnmBlk *animation;
+} OpusResource;
+
 typedef struct OpusPool {
     IdList slots;
     u16 cur_used;
@@ -5036,7 +5042,7 @@ typedef struct OpusPool {
     u8 *packetCursor;
     u8 *packetBase;             /* NULL selects the shared packet buffer at D_003F3940 */
     int camera;
-    int res[16];                 /* keys searched by func_00299E68 */
+    OpusResource resources[16];
     u8 *buffer;
     int bufferSize;
     void *heap;
@@ -5046,6 +5052,7 @@ typedef struct OpusPool {
 
 typedef struct ScriptThread {
     union {
+        Vec4 vector;
         float v00[4];
         s32 words[4];
         ScriptSub *unit;
