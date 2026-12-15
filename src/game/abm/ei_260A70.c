@@ -175,10 +175,6 @@ WorkEnt *func_00260F88(AbmGridPoint *pt, float *dir, EntFilterFn cb)
         float dot;
         float dist;
         float score;
-        union {
-            int i;
-            float f;
-        } u;
 
         if (e->parameterId == 0xFFFF) {
             continue;
@@ -194,17 +190,15 @@ WorkEnt *func_00260F88(AbmGridPoint *pt, float *dir, EntFilterFn cb)
         }
         dot = func_002DCEA0(v, dir);
         if (dot > 0.5f) {
-            register int bits __asm__("$2"); /* DEBT(REG): VU length before conversion to float */
-            VU0_LQC2(10, 0, v);
-            VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
-            VU0_OP("vaddx.y $vf10, $vf10, $vf10x");
-            VU0_OP("vaddy.z $vf10, $vf10, $vf10y");
-            VU0_OP("vsqrt Q, $vf10z");
-            VU0_OP("vwaitq");
-            VU0_OP("vaddq.x $vf10, $vf0, Q");
-            VU0_QMFC2_NI(bits, 10);
-            u.i = bits;
-            dist = u.f;
+            __asm__ volatile("lqc2     $vf10, 0(%1)\n"
+                             "vmul.xyz $vf10, $vf10, $vf10\n"
+                             "vaddx.y  $vf10, $vf10, $vf10x\n"
+                             "vaddy.z  $vf10, $vf10, $vf10y\n"
+                             "vsqrt    Q, $vf10z\n"
+                             "vwaitq\n"
+                             "vaddq.x  $vf10, $vf0, Q\n"
+                             "qmfc2.ni %0, $vf10"
+                             : "=r"(dist) : "r"(v));
             if (dist > 0.0f) {
                 score = dot / (dist * dist);
                 if (score > best_score) {
@@ -229,10 +223,6 @@ WorkEnt *func_00261130(float *out_dist, AbmGridPoint *pt, EntFilterFn cb)
     v[2] = 0.0f;
     for (; e < end; e++) {
         float dist;
-        union {
-            int i;
-            float f;
-        } u;
 
         if (e->parameterId == 0xFFFF) {
             continue;
@@ -243,17 +233,15 @@ WorkEnt *func_00261130(float *out_dist, AbmGridPoint *pt, EntFilterFn cb)
         v[0] = (float)e->x - pt->x;
         v[1] = (float)e->y - pt->y;
         {
-            register int bits __asm__("$2"); /* DEBT(REG): VU length before conversion to float */
-            VU0_LQC2(10, 0, v);
-            VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
-            VU0_OP("vaddx.y $vf10, $vf10, $vf10x");
-            VU0_OP("vaddy.z $vf10, $vf10, $vf10y");
-            VU0_OP("vsqrt Q, $vf10z");
-            VU0_OP("vwaitq");
-            VU0_OP("vaddq.x $vf10, $vf0, Q");
-            VU0_QMFC2_NI(bits, 10);
-            u.i = bits;
-            dist = u.f;
+            __asm__ volatile("lqc2     $vf10, 0(%1)\n"
+                             "vmul.xyz $vf10, $vf10, $vf10\n"
+                             "vaddx.y  $vf10, $vf10, $vf10x\n"
+                             "vaddy.z  $vf10, $vf10, $vf10y\n"
+                             "vsqrt    Q, $vf10z\n"
+                             "vwaitq\n"
+                             "vaddq.x  $vf10, $vf0, Q\n"
+                             "qmfc2.ni %0, $vf10"
+                             : "=r"(dist) : "r"(v));
         }
         if (dist < best_dist) {
             best_dist = dist;
