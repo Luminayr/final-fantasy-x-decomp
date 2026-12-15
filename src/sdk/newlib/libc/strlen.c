@@ -49,7 +49,6 @@ int func_002F0840(const char *string)
                     __asm__("" : "=r"(lower) : "0"(result)); /* DEBT(FAKE): Expose lower from result without emitting a move. */
                     mask = high | lower;
                 } while (!mask);
-                __asm__("" : "+r"(cursor)); /* DEBT(ORDER): Keep cursor live here before the update of signs. */
             }
         } else {
             unsigned long word = *(const unsigned long *)cursor;

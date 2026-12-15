@@ -41,7 +41,7 @@ void ovl_09209_01b033f0(void)
         s32 v20 = 0x14;
         cur = &s->items[s->idx];
         obj->fn104 = fn;
-        obj->fC4 = *(volatile float *)&s->f6278;
+        obj->fC4 = *(float *)&s->f6278;
         p = &s->blur;
         p->onFinish = 0;
         p->start = v80;

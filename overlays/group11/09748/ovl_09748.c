@@ -133,7 +133,7 @@ void func_01B008B0(void *res)
 void func_01B00960(P48Ent *e, int chr)
 {
     int v;
-    volatile int pad[4];
+    int pad[4];
 
     e->chr = chr;
     if (chr != 255) {
@@ -238,7 +238,6 @@ int func_01B00CE0(void)
         if (func_001CDAF8(D_01B01280) > 0) {
             D_01B00728 += 1;
         } else {
-            /* DEBT(ORDER): keep the failed poll on a separate return path. */
             /* DEBT(ORDER): keep this early return separate from the common exit. */
             __asm__ volatile("");
             return 0;

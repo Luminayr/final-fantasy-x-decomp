@@ -25,7 +25,7 @@ retry:
         case 0:
             func_001CE050((int)(*(void **)(*(u8 **)(s + 0x2C) + 0x54)), D_01B00710[*(s32 *)(s + 0x24)][0]);
             {
-                register u32 st __asm__("$3") = *(u32 *)(s + 0x18);
+                u32 st = *(u32 *)(s + 0x18);
                 *(u32 *)(s + 0x18) = st + 1;
             }
             break;
@@ -45,7 +45,7 @@ retry:
         case 10:
             func_001CE050((int)(*(void **)(*(u8 **)(s + 0x2C) + 0x54)), D_01B00710[*(s32 *)(s + 0x24)][2]);
             {
-                register u32 st __asm__("$3") = *(u32 *)(s + 0x18);
+                u32 st = *(u32 *)(s + 0x18);
                 *(u32 *)(s + 0x18) = st + 1;
             }
             break;
@@ -65,7 +65,7 @@ retry:
         case 10000:
             func_001CE050((int)(*(void **)(*(u8 **)(s + 0x2C) + 0x54)), D_01B00710[*(s32 *)(s + 0x24)][4]);
             {
-                register u32 st __asm__("$3") = *(u32 *)(s + 0x18);
+                u32 st = *(u32 *)(s + 0x18);
                 *(u32 *)(s + 0x18) = st + 1;
             }
             break;

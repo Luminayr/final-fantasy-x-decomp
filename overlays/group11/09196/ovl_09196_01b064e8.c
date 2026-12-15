@@ -50,7 +50,7 @@ loop:
     case 10001:
         if (s0->timer <= 0) {
             void *arg[1];
-            register void *t __asm__("$3");
+            void *t;
             MsSetScreenInfo(0, 1, 0);
             MsSetScreenInfo(1, 0, 1);
             MsCameraFree((int)s0->cam);

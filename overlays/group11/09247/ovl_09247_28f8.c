@@ -33,7 +33,7 @@ void func_01B028F8(Arg28F8 *a)
         return;
     }
     if (func_001CE1A8(o->sub->p54) != 0) {
-        register Sub28F8 *sub __asm__("$3");
+        Sub28F8 *sub;
         func_001CE050((int)o->sub->p54, 0xB3);
         sub = o->sub;
         func_001CE2F0(sub->p54, 6);

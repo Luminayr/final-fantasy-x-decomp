@@ -21,7 +21,7 @@ void func_01B01E68(void *res)
 
 void func_01B01EB0(u32 *a0, u32 *a1, u32 *a2)
 {
-    register int cond __asm__("$3");
+    int cond;
 
     D_01B06320 = a0;
     D_01B06324 = a1;

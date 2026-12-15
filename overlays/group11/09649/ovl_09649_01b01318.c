@@ -88,7 +88,7 @@ void ovl_09649_01b01318(void)
     func_00173B90((void *)D_01B0B1FC, 0x80000, 0, 0, &m1[0][0], pmin, pmax, 1);
 
     {
-        register float *pcc0 __asm__("$3") = s3->v1510;
+        float *pcc0 = s3->v1510;
         MMI_COPY_LQ_A3(pcc0, pmin);
         MMI_COPY_SQ_A3(pcc0);
     }

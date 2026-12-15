@@ -11,7 +11,7 @@ void func_01B0FFF8(void *a0);
 void func_01B04F20(OvlTask *task)
 {
     /* DEBT(PADDING): Preserve the stack slot before the task teardown message. */
-    volatile u32 pad[4];
+    u32 pad[4];
     Emitter *s = task->work;
 
     switch (s->state) {

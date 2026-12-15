@@ -71,7 +71,7 @@ void ovl_09431_1cfc0(u8 *obj, void *source, void *target)
         *(void *volatile *)&msg[4] = matrix;
         scaleVector[1] = 1.0f;
         scaleVector[0] = 1.0f;
-        *(volatile float *)(obj + 0x30FC) = value;
+        *(float *)(obj + 0x30FC) = value;
         ((u8 **)q)[1] = D_01B00B08;
         q[2] = transformType;
         msg[8] = rotation;

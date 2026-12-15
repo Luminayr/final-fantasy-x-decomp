@@ -42,7 +42,7 @@ void func_01B04D48(EffectBatch *s4, P6Obj150 *s5, P6Obj150 *s8, void *s7, P6Node
     s4->scale.v.x = 1.0f;
     s4->scale.v.y = 1.0f;
     s4->scale.v.z = 1.0f;
-    *(volatile float *)&s4->scale.v.w = 75.0f;
+    *(float *)&s4->scale.v.w = 75.0f;
 
     {
         void **link = &args[LINK_START];

@@ -7,7 +7,7 @@
 
 /* DEBT(REG): keep the double constant in a1 for the following conversion.
  * DEBT(FAKE): reproduce the assembler load macro with an explicit $at pair. */
-#define DK(sym) ({ register double _k __asm__("$5"); \
+#define DK(sym) ({ double _k; \
     __asm__ volatile (".set push\n\t.set noat\n\tlui $1, %%hi(" #sym ")\n\tld $5, %%lo(" #sym ")($1)\n\t.set pop" : "=r"(_k) : : "$1"); _k; })
 
 extern T6_PrOps D_01B00040[];

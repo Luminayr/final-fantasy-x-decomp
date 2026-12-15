@@ -35,8 +35,7 @@ void func_01B04400(P8Task *a0)
         func_01B06CD8(v280, v40, 0x80);
         COPY_VEC(ent->object.trans.f, v40);
         if (ent->remaining == 0) {
-            /* DEBT(REG): Keep the mode load in v1 before task removal. */
-            register s32 mode __asm__("$3");
+            s32 mode;
             func_01B04308(ent, v280, sub->mode);
             func_01B0A0B8(&D_01B0DBE0, &ent->object);
             mode = sub->mode;

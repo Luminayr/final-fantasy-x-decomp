@@ -104,9 +104,9 @@ void ovl_09290_0ee8(OvlPart *part)
     OvlCtx *ctx = &g_ovl_6240;
 
     func_002DD128(m);
-    m[0] = ((volatile float *)ctx->s60)[0];
-    m[5] = ((volatile float *)ctx->s60)[1];
-    m[10] = ((volatile float *)ctx->s60)[2];
+    m[0] = ((float *)ctx->s60)[0];
+    m[5] = ((float *)ctx->s60)[1];
+    m[10] = ((float *)ctx->s60)[2];
     func_002DD3C0(m, m, ctx->rot);
     func_002DD948(&m[12], ctx->pos);
 

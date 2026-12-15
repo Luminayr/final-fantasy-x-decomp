@@ -36,7 +36,7 @@ void *func_002EF0D0(void *dst, int value, int count)
                     remaining -= 32;
                     out += 16;
                     smallBlock = remaining < 32;
-                    *(volatile u_long128 *)out = quad;
+                    *(u_long128 *)out = quad;
                     out += 16;
                     if (smallBlock)
                         break;
@@ -57,12 +57,10 @@ void *func_002EF0D0(void *dst, int value, int count)
     }
     {
         unsigned last = 0xffff0000U;
-        __asm__("" : "+r"(last)); /* DEBT(ORDER): Keep the byte-loop sentinel available before decrementing the remaining fill length. */
         --remaining;
         last |= 0xffffU;
         if (remaining != last) {
             last = 0xffff0000U;
-            __asm__("" : "+r"(last)); /* DEBT(ORDER): Keep last live here before the update of last. */
             last |= 0xffffU;
             do {
                 *bytes++ = value;

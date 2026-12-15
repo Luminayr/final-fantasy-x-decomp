@@ -11,7 +11,7 @@ void func_01B0FC98(void *a0);
 void func_01B04870(MeshTask *task)
 {
     /* DEBT(PADDING): Keep teardown arguments at their original stack offsets. */
-    volatile u32 pad[4];
+    u32 pad[4];
     MeshEffect *s = task->work;
 
 top:

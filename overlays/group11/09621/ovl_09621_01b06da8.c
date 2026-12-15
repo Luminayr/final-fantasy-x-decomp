@@ -49,7 +49,6 @@ void func_01B06DA8(S6DA8Ctx *a0)
         motion = 64;
         goto set_motion;
     case 51:
-        __asm__("" : "+r"(s0));
         if (func_001CE1A8(s0->p20->s54)) {
             motion = 24;
             p = s0->p20;
@@ -59,7 +58,7 @@ void func_01B06DA8(S6DA8Ctx *a0)
     case 1:
     case 52:
         if (func_001CE1A8(s0->p20->s54)) {
-            register u32 next __asm__("$3");
+            u32 next;
             p = s0->p20;
             motion = 25;
 set_motion:
@@ -71,7 +70,7 @@ set_motion:
     case 10000:
         func_001C5E90((int)D_01B007B8, s0->p20->s54, 2);
         {
-            register S6DA8Sub20 *q __asm__("$3") = s0->p20;
+            S6DA8Sub20 *q = s0->p20;
             func_001C69C8(q->s54, 15, 1);
         }
         s0->u1C++;

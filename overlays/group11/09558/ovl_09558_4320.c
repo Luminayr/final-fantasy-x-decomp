@@ -43,7 +43,7 @@ void func_01B04320(AttachedEffect *s0, P6Obj150 *s5) {
     s0->scale.v.x = 1.0f;
     s0->scale.v.y = 1.0f;
     s0->scale.v.z = 1.0f;
-    *(volatile float *)&s0->scale.v.w = 120.0f;
+    *(float *)&s0->scale.v.w = 120.0f;
 
     {
         void **link = &args[LINK_START];

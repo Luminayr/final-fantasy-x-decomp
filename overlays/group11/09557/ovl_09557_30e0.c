@@ -96,7 +96,7 @@ void func_01B030E0(u8 *s0, void *s3, u8 *s2) {
     *(float *)(s0 + 0x1C0) = 1.0f;
     *(float *)(s0 + 0x1C4) = 1.0f;
     *(float *)(s0 + 0x1C8) = 1.0f;
-    *(volatile float *)(s0 + 0x1CC) = 1.0f;
+    *(float *)(s0 + 0x1CC) = 1.0f;
 
     {
         Msg30E0 *p = &a10;

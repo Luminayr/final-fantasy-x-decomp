@@ -59,8 +59,8 @@ void func_01B0B280(ArgB280 *a0) {
         void *a1 = a0->unk08;
         void *v1;
         u8 *s0 = s1 + 0x60;
-        *(volatile u8 *)(s1 + 0x14C) = 0;
-        *(volatile u8 *)(s1 + 0x14D) = 0;
+        *(u8 *)(s1 + 0x14C) = 0;
+        *(u8 *)(s1 + 0x14D) = 0;
         v1 = a0->unk14;
         *(s32 *)(s1 + 0xB0) = 0;
         *(s32 *)(s1 + 0xB8) = 0;

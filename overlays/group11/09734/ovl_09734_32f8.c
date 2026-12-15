@@ -46,7 +46,6 @@ void func_01B032F8(void *mtx, float *p0, float *p1, u64 rgba)
         func_002DCE08(proj, mtx, cur);
         w = proj[3];
         z = 0.0f;
-        __asm__ volatile("" : "+f"(z));
         if (w > z) {
             func_002DCFD8(proj, proj, w);
             if (func_002DD9B0(proj) == 0) {

@@ -9,7 +9,7 @@ void func_01B0FC98(void *a0);
 void func_01B04488(SecondaryTask *task)
 {
     /* DEBT(PADDING): Reserve the stack quadword before the teardown arguments. */
-    volatile u32 pad[4];
+    u32 pad[4];
     SecondaryEffect *s = task->work;
 
 top:

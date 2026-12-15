@@ -41,7 +41,7 @@ void func_01B05268(ChrInfo *c)
         c->hnd = MsGetChrHandle(c->chr);
         func_001B6790(c->chr, &c->pos30);
         {
-            register u_long128 tmp __asm__("$3") = c->pos30;
+            u_long128 tmp = c->pos30;
             c->pos40 = tmp;
         }
         Ch_GetRootGlobalMatrix(c->hnd, c->mtx50);

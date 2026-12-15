@@ -19,7 +19,7 @@ void ovl_09192_1470(void)
 {
     volatile int unused;
     int chr;
-    register Struct4990 *p __asm__("$3");
+    Struct4990 *p;
 
     chr = MsGetEff2Chr(D_00704014);
     MsSetChrDirF(chr, MsGetChrBtlDir(chr));

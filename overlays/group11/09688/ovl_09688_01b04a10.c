@@ -30,8 +30,7 @@ void func_01B04A10(P8Task *a0)
     func_01B06CD8(v280, v00, 0x80);
     COPY_VEC(ent->object.trans.f, v00);
     if (ent->remaining <= 0) {
-        /* DEBT(REG): Keep the cnt load in v1 before task removal. */
-        register s32 cnt __asm__("$3");
+        s32 cnt;
         func_01B04918(ent, v280, subB->mode);
         func_01B0A0B8(&D_01B0DBE0, &ent->object);
         cnt = subB->completed;
