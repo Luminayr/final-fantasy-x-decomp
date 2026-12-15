@@ -28,7 +28,13 @@ extern s8 D_005979D8;
 extern int D_005979DC;
 extern int D_005979E0;
 extern int D_005979E4;
-extern s8 *D_005979E8;
+typedef struct HddVerifyEnt {
+    s8 complete, failed, readError, mismatch, sizeMismatch;
+    u8 pad[3];
+    s32 readErrorLba, mismatchLba;
+} HddVerifyEnt;
+
+extern HddVerifyEnt *D_005979E8;
 extern s8 *D_005979EC;
 extern int D_005979F0;
 extern s32 D_0078E4B0;
@@ -40,7 +46,7 @@ extern s32 D_0057CB88 __asm__("D_0057CB80+8");
 extern s32 D_0057CB8C __asm__("D_0057CB80+12");
 extern int D_0057CB94;
 s32 func_002FD3A0(s32 fd, s32 arg1, void *arg2, u32 arg3, s32 arg4, u32 arg5);
-int hdd_ins_check(int a);
+int hdd_ins_check(HddInstallEntry *out);
 void func_00168608(int a, int b);
 void func_00168760(int a, int b);
 void func_0016C920(u32 *pkt, int x, int y, int w, int h);
@@ -244,7 +250,7 @@ int func_00166458(void)
 
     if (D_0030DE81 != 0) {
         TkyiAssert(D_0056BDC8);
-        r = func_002FEA40((int)D_0056BD90); /* DEBT(CAST): funcs.h types the device name as int */
+        r = func_002FEA40(D_0056BD90);
         if (r == 0) {
             TkyiAssert(D_0056BDD8);
             D_0030DE81 = 0;
@@ -418,11 +424,6 @@ typedef struct {
     s32 is_dir;
 } DirListEnt;
 
-typedef struct {
-    u8 pad0[0x24];
-    char name[0x10];
-} FileOutEnt;
-
 extern char D_0056BE08[];
 extern char D_0056BE18[];
 extern char D_0056BE20[];
@@ -434,7 +435,7 @@ typedef struct {
     char name[0x110];
 } HddDent;
 
-int func_00166AB0(char *path, int *cnt, FileOutEnt *out)
+int func_00166AB0(char *path, int *cnt, HddInstallEntry *out)
 {
     HddDent dent;
     int fd;
@@ -485,7 +486,7 @@ int func_00166AB0(char *path, int *cnt, FileOutEnt *out)
                 }
             }
         } else {
-            FileOutEnt *ent;
+            HddInstallEntry *ent;
             int j;
             func_002EF0D0(tmp, 0, 0x100);
             func_002F0008(tmp, D_0056BE20, path, list[i].name);
@@ -504,11 +505,6 @@ int func_00166AB0(char *path, int *cnt, FileOutEnt *out)
     return ret;
 }
 
-typedef struct {
-    u8 data[0x24];
-    char name[0x10];
-} HddInsEntry;
-
 extern char D_0056BE08[];
 extern char D_0056BE28[];
 extern char D_0056BE40[];
@@ -517,13 +513,12 @@ extern char D_0056BE68[];
 extern char D_0056BE80[];
 extern char D_0056BE90[];
 
-int hdd_ins_check(int a)
+int hdd_ins_check(HddInstallEntry *out)
 {
-    HddInsEntry *out = (HddInsEntry *)a; /* DEBT(CAST): caller signature typed int */
     char buf[0x100];
     int count;
     int subcount;
-    HddInsEntry *tmp;
+    HddInstallEntry *tmp;
     int i;
     int j;
     int k;
@@ -538,16 +533,16 @@ int hdd_ins_check(int a)
     if (count == 0) {
         return 0;
     }
-    tmp = (HddInsEntry *)user_malloc(count * sizeof(HddInsEntry), 10, D_0056BE08, 0x4BA);
-    func_002EEF1C(tmp, out, count * sizeof(HddInsEntry));
+    tmp = (HddInstallEntry *)user_malloc(count * sizeof(HddInstallEntry), 10, D_0056BE08, 0x4BA);
+    func_002EEF1C(tmp, out, count * sizeof(HddInstallEntry));
     for (i = 0; i < count; i++) {
         func_002F0008(buf, D_0056BE80, tmp[i].name);
         fd = func_002FC4E0(buf, 1);
         if (fd >= 0) {
             func_002FCB20(fd, &subcount, 4);
             for (j = 0; j < subcount; j++) {
-                func_002FCB20(fd, &out[total], 0x24);
-                func_002EF0D0(out[total].name, 0, 0x10);
+                func_002FCB20(fd, &out[total], offsetof(HddInstallEntry, name));
+                func_002EF0D0(out[total].name, 0, sizeof(out[total].name));
                 k = 0;
                 out[total].name[0] = tmp[i].name[0];
                 while (tmp[i].name[k] != 0) {
@@ -668,18 +663,9 @@ char *func_001672C0(void)
     }
 }
 
-typedef struct {
-    u8 pad0[0x8];
-    int (*f08)(int);
-    u8 padC[0x6C - 0xC];
-    int (*f6C)(int, int);
-    u8 pad70[0x78 - 0x70];
-    void (*f78)(int, void *, int, int, int);
-} HddBgOps;
-
 void func_00167358(void)
 {
-    HddBgOps *ops = (HddBgOps *)&D_0078E498;
+    SysVt *ops = &D_0078E498;
 
     while (1) {
         while (D_005979D8 == 0) {
@@ -687,14 +673,14 @@ void func_00167358(void)
         }
         switch (D_005979D8) {
         case 1:
-            ops->f78(D_005979DC, D_0030DE84, D_005979E0, 0, 0);
-            while (((HddBgOps *)&D_0078E498)->f08(1) != 0) {
+            ops->readSectors(D_005979DC, D_0030DE84, D_005979E0, 0, 0);
+            while (D_0078E498.f8(1) != 0) {
                 func_0017135C(1);
             }
             break;
         case 2:
-            ops->f78(ops->f6C(1, 1), D_0030DE84, 0x800, 0, 0);
-            while (((HddBgOps *)&D_0078E498)->f08(1) != 0) {
+            ops->readSectors(ops->groupSectorOf(1, 1), D_0030DE84, 0x800, 0, 0);
+            while (D_0078E498.f8(1) != 0) {
                 func_0017135C(1);
             }
             break;
@@ -1171,7 +1157,7 @@ int get_hdd_inst_info(void) {
     return D_0030DE94;
 }
 
-int hdd_install_check(int a)
+int hdd_install_check(HddInstallEntry *a)
 {
     int ret = 0;
     int r;
@@ -1324,13 +1310,6 @@ extern u8 *D_0030DE88;
 extern s8 D_0030DE94;
 extern char D_0056BEE0[];
 
-typedef struct {
-    u8 pad0[0xC];
-    void (*fnC)(int);
-    u8 pad10[8];
-    s32 w18;
-} HddCbStruct;
-
 void func_00168328(void)
 {
     char path[0x40];
@@ -1340,9 +1319,9 @@ void func_00168328(void)
     D_0030DE58 = 1;
     ret = func_00167020();
     if (ret == 0) {
-        int saved = ((HddCbStruct *)&D_0078E498)->w18; /* DEBT(CAST): D_0078E498 callback struct */
+        int saved = D_0078E498.mode;
 
-        ((HddCbStruct *)&D_0078E498)->fnC(1);
+        D_0078E498.setMode(1);
         func_001663A0();
         ret = func_00167488();
         if (ret == 0) {
@@ -1359,7 +1338,7 @@ void func_00168328(void)
             }
             func_001663A0();
         }
-        ((HddCbStruct *)&D_0078E498)->fnC(saved);
+        D_0078E498.setMode(saved);
     }
     if (D_0030DE84 != 0) {
         func_0011D590(D_0030DE84, 10);
@@ -1519,6 +1498,7 @@ void func_001689C8(void)
     func_00170B10();
 }
 
+/* DEBT(FAKE): reproduce the discarded status reads and four explicit nops per display row. */
 void func_00168A60(void)
 {
     int cnt = D_0030DE54;
@@ -1540,17 +1520,17 @@ void func_00168A60(void)
         i = 0;
         if (cnt > 0) {
             do {
-                register s8 *p __asm__("$2");
-                register int dummy __asm__("$4");
-                register u32 off __asm__("$3");
-                __asm__ volatile("" : : : "memory");
-                p = D_005979E8;
-                off = i * 16;
+                register s8 *p __asm__("$2"); /* DEBT(REG): load the completion byte through v0 */
+                register int dummy __asm__("$4"); /* DEBT(REG): retain the signed status load in a0 */
+                register u32 off __asm__("$3"); /* DEBT(REG): compute the verification record offset in v1 */
+                __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): reload the shared verification table for each file */
+                p = &D_005979E8->complete;
+                off = i * (int)sizeof(HddVerifyEnt);
                 p = (s8 *)(off + (u32)p);
                 dummy = *p;
-                __asm__ volatile("" : : "r"(dummy));
+                __asm__ volatile("" : : "r"(dummy)); /* DEBT(ORDER): retain the status read even though its result is discarded */
             } while (++i < cnt);
-            __asm__ volatile("");
+            __asm__ volatile(""); /* DEBT(ORDER): keep the message check after the status loop */
         }
         if (*D_005979EC != 0) {
             int n = D_005979F0;
@@ -1569,17 +1549,6 @@ void func_00168A60(void)
     }
 }
 
-typedef struct {
-    s8 b0;
-    s8 b1;
-    s8 b2;
-    s8 b3;
-    s8 b4;
-    u8 pad[3];
-    s32 w8;
-    s32 wC;
-} HddVerifyEnt;
-
 int func_00168B88(void)
 {
     int n;
@@ -1594,13 +1563,13 @@ int func_00168B88(void)
 
     func_001663A0();
     n = D_0030DE54;
-    D_005979E8 = user_malloc(n << 4, 10, D_0056BE08, 0xAA2);
+    D_005979E8 = user_malloc(n * sizeof(HddVerifyEnt), 10, D_0056BE08, 0xAA2);
     for (i = 0; i < n; i++) {
-        ((HddVerifyEnt *)D_005979E8)[i].b0 = 0;
-        ((HddVerifyEnt *)D_005979E8)[i].b1 = 0;
-        ((HddVerifyEnt *)D_005979E8)[i].b2 = 0;
-        ((HddVerifyEnt *)D_005979E8)[i].b3 = 0;
-        ((HddVerifyEnt *)D_005979E8)[i].b4 = 0;
+        D_005979E8[i].complete = 0;
+        D_005979E8[i].failed = 0;
+        D_005979E8[i].readError = 0;
+        D_005979E8[i].mismatch = 0;
+        D_005979E8[i].sizeMismatch = 0;
     }
     func_0011C348(0x40);
     buf_dvd = user_malloc(0x100800, 10, D_0056BE08, 0xAAD);
@@ -1631,12 +1600,12 @@ int func_00168B88(void)
         fsize = func_002FEA60(fd, 0, 2);
         func_002FC8E8(fd, 0, 0);
         if (rem != fsize) {
-            ((HddVerifyEnt *)D_005979E8)[i].b1 = 1;
-            ((HddVerifyEnt *)D_005979E8)[i].b4 = 1;
+            D_005979E8[i].failed = 1;
+            D_005979E8[i].sizeMismatch = 1;
         }
         while (1) {
             s32 r;
-            register s32 lba_cur __asm__("$19");
+            register s32 lba_cur __asm__("$19"); /* DEBT(REG): keep the full chunk sector in s3 across the comparison */
             err = 0;
             if (rem <= 0x100000) {
                 s32 chunk = (s32)rem;
@@ -1648,19 +1617,18 @@ int func_00168B88(void)
                     goto read_err;
                 }
                 {
-                    register s32 lba_cur_s __asm__("$18") = (s32)lba;
+                    register s32 lba_cur_s __asm__("$18") = (s32)lba; /* DEBT(REG): keep the final sector in s2 until the mismatch report */
                     {
-                        int (*fn)(int, int, int, int, int) = ((HddBgOps *)&D_0078E498)->f78;
-                        fn(lba_cur_s, (int)buf_dvd, chunk, 0, 0);
+                        D_0078E498.readSectors(lba_cur_s, buf_dvd, chunk, 0, 0);
                     }
-                    while (((HddBgOps *)&D_0078E498)->f08(1) != 0) {
+                    while (D_0078E498.f8(1) != 0) {
                         func_0017135C(1);
                     }
                     func_002F8660(0);
                     if (func_002EEE88(buf_dvd, buf_hdd, chunk) != 0) {
-                        ((HddVerifyEnt *)D_005979E8)[i].b1 = 1;
-                        ((HddVerifyEnt *)D_005979E8)[i].b3 = 1;
-                        ((HddVerifyEnt *)D_005979E8)[i].wC = lba_cur_s;
+                        D_005979E8[i].failed = 1;
+                        D_005979E8[i].mismatch = 1;
+                        D_005979E8[i].mismatchLba = lba_cur_s;
                         err = 1;
                         D_005979EC[pos] = 'c';
                         D_005979EC[pos + 1] = 0;
@@ -1697,26 +1665,23 @@ int func_00168B88(void)
                 }
                 lba_cur = (s32)lba;
                 {
-                    HddBgOps *ops1 = (HddBgOps *)&D_0078E498;
-                    int (*fn)(int, int, int, int, int);
-                    int dummy_ret;
-                    fn = (int (*)(int, int, int, int, int))ops1->f78;
-                    dummy_ret = fn(lba_cur, (int)buf_dvd, 0x100000, 0, 0);
-                    __asm__("" : "+r"(lba) : "r"(dummy_ret));
+                    SysVt *ops1 = &D_0078E498;
+                    int dummy_ret = ops1->readSectors(lba_cur, buf_dvd, 0x100000, 0, 0);
+                    __asm__("" : "+r"(lba) : "r"(dummy_ret)); /* DEBT(ORDER): advance the sector after submitting the DVD read */
                 }
                 lba += 0x200;
                 while (({
-                    HddBgOps *ops2 = (HddBgOps *)&D_0078E498;
-                    __asm__ volatile("" : "+r"(ops2));
-                    ops2->f08(1);
+                    SysVt *ops2 = &D_0078E498;
+                    __asm__ volatile("" : "+r"(ops2)); /* DEBT(ORDER): materialize the callback table on each busy poll */
+                    ops2->f8(1);
                 }) != 0) {
                     func_0017135C(1);
                 }
                 func_002F8660(0);
                 if (func_002EEE88(buf_dvd, buf_hdd, 0x100000) != 0) {
-                    ((HddVerifyEnt *)D_005979E8)[i].b1 = 1;
-                    ((HddVerifyEnt *)D_005979E8)[i].b3 = 1;
-                    ((HddVerifyEnt *)D_005979E8)[i].wC = lba_cur;
+                    D_005979E8[i].failed = 1;
+                    D_005979E8[i].mismatch = 1;
+                    D_005979E8[i].mismatchLba = lba_cur;
                     err = 1;
                     D_005979EC[pos] = 'c';
                     D_005979EC[pos + 1] = 0;
@@ -1750,13 +1715,13 @@ int func_00168B88(void)
         read_err:
             {
                 s32 lba32 = (s32)lba;
-                ((HddVerifyEnt *)D_005979E8)[i].b1 = 1;
-                ((HddVerifyEnt *)D_005979E8)[i].b2 = 1;
-                ((HddVerifyEnt *)D_005979E8)[i].w8 = lba32;
+                D_005979E8[i].failed = 1;
+                D_005979E8[i].readError = 1;
+                D_005979E8[i].readErrorLba = lba32;
             }
         }
         func_002FC768(fd);
-        ((HddVerifyEnt *)D_005979E8)[i].b0 = 1;
+        D_005979E8[i].complete = 1;
         func_0017135C(1);
     }
 

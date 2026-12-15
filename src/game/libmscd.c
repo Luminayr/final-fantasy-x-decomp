@@ -225,11 +225,11 @@ void func_00162CD8(u8 v) {
 extern char _cd_file_name[] __asm__("D_0056BB20");
 
 void func_00162CE8(void) {
-    Rec595F6C **p = &D_00595F6C; /* DEBT(FAKE): local pointer so gcc keeps %hi(D_00595F6C) in s0 across the call */
+    HddInstallEntry **p = &D_00595F6C; /* DEBT(FAKE): local pointer so gcc keeps %hi(D_00595F6C) in s0 across the call */
 
     D_0030DE30 = 0;
-    *p = user_malloc(0x6800, 10, _cd_file_name, 0x203);
-    func_002EF0D0(*p, 0, 0x6800);
+    *p = user_malloc(512 * sizeof(HddInstallEntry), 10, _cd_file_name, 0x203);
+    func_002EF0D0(*p, 0, 512 * sizeof(HddInstallEntry));
 }
 
 void func_00162D38(void) {
@@ -299,13 +299,12 @@ void func_00162E68(void)
     func_0015B350();
 }
 
-extern u8 *_mscd_D_00595F68 __asm__("D_00595F68");
 int func_00165D90(int type, int id);
 
 int func_00162ED8(int i)
 {
     int idx = D_0078E498.groupBase + i;
-    int off = idx * 3;
+    int off = idx * (int)sizeof(CdPackedSize);
     int ret = func_00165D90(D_0078E498.group, i);
     u32 *p;
 
@@ -315,10 +314,10 @@ int func_00162ED8(int i)
     p = (u32 *)(idx * 4 + (int)D_0078E498.fat);
     if (!(*p & 0x800000)) {
         if (*p & 0x400000) {
-            u8 *b = _mscd_D_00595F68 + off;
-            ret = b[0];
-            ret += b[1] << 8;
-            ret += b[2] << 16;
+            CdPackedSize *size = (CdPackedSize *)(D_00595F68 + off);
+            ret = size->lo;
+            ret += size->mid << 8;
+            ret += size->hi << 16;
             ret <<= 3;
         } else {
             ret = (((p[1] & 0x3FFFFF) - (*p & 0x3FFFFF)) << 11) - ((*p >> 24) << 3);
@@ -330,7 +329,7 @@ int func_00162ED8(int i)
 int func_00162FC0(int a, int b)
 {
     int idx = D_0078E498.groupOffsets[a] + b;
-    int off = idx * 3;
+    int off = idx * (int)sizeof(CdPackedSize);
     int ret = func_00165D90(a, b);
     u32 *p;
 
@@ -340,10 +339,10 @@ int func_00162FC0(int a, int b)
     p = (u32 *)(idx * 4 + (int)D_0078E498.fat);
     if (!(*p & 0x800000)) {
         if (*p & 0x400000) {
-            u8 *b = _mscd_D_00595F68 + off;
-            ret = b[0];
-            ret += b[1] << 8;
-            ret += b[2] << 16;
+            CdPackedSize *size = (CdPackedSize *)(D_00595F68 + off);
+            ret = size->lo;
+            ret += size->mid << 8;
+            ret += size->hi << 16;
             ret <<= 3;
         } else {
             ret = (((p[1] & 0x3FFFFF) - (*p & 0x3FFFFF)) << 11) - ((*p >> 24) << 3);
@@ -658,13 +657,12 @@ int func_00166458(void);
 int func_00166390(void);
 void func_00254A38(void);
 void pc_fat_index_filename_set(void);
-int hdd_install_check(int a);
 void hdd_install_init(int a);
 void func_00165398(int v);
 void func_001655A8(int a);
 u8 *func_002558E0(void);
 s32 func_00255920(void);
-Rec595F6C *func_00165D20(int type, int id);
+HddInstallEntry *func_00165D20(int type, int id);
 
 void func_00163970(SysVt *cd, CdReadRequest *rec, int idx)
 {
@@ -672,7 +670,7 @@ void func_00163970(SysVt *cd, CdReadRequest *rec, int idx)
     CdReadRequest *vrec = rec;
     int start_tick;
     int len;
-    Rec595F6C *hdd;
+    HddInstallEntry *hdd;
 
     if (vcd->reading != 0) {
         return;
@@ -684,8 +682,8 @@ void func_00163970(SysVt *cd, CdReadRequest *rec, int idx)
     len = vrec->stored_size;
     hdd = func_00165D20(vrec->file_type, vrec->file_id);
     if (hdd != 0) {
-        func_002F0008(D_00595F70, D_0056BB68, (u8 *)hdd + 0x24);
-        func_001667B8(D_00595F70, vrec->buffer.dst, hdd->value, *(s32 *)((u8 *)hdd + 0xC));
+        func_002F0008(D_00595F70, D_0056BB68, hdd->name);
+        func_001667B8(D_00595F70, vrec->buffer.dst, hdd->size, hdd->offset);
         if (get_hdd_err() == 0) {
             goto done;
         }
@@ -1222,7 +1220,7 @@ void CdEnvInit(int mode)
     if (mode == 0) {
         func_00254A38();
         pc_fat_index_filename_set();
-        _mscd_D_00595F68 = func_002558E0();
+        D_00595F68 = func_002558E0();
         *(s32 *)((u8 *)&D_0057CB80 + 4) = func_00255920();
         func_00165FA8();
     } else {
@@ -1281,9 +1279,9 @@ void CdEnvInit(int mode)
                 }
                 sz = func_002FC8E8(fd, 0, 2);
                 func_0011C348(0x40);
-                _mscd_D_00595F68 = user_malloc(sz, 10, (char *)D_0056BB20, 0x722);
+                D_00595F68 = user_malloc(sz, 10, (char *)D_0056BB20, 0x722);
                 func_002FC8E8(fd, 0, 0);
-                if (func_002FCB20(fd, _mscd_D_00595F68, sz) != sz) {
+                if (func_002FCB20(fd, D_00595F68, sz) != sz) {
                     BREAK();
                 }
                 func_002FC768(fd);
@@ -1361,8 +1359,8 @@ void CdEnvInit(int mode)
             sz = func_00162ED8(func_001626D8());
             func_0011C348(0x40);
             sz += 0x7FF;
-            _mscd_D_00595F68 = user_malloc(sz & 0xFFFFF800U, 10, (char *)D_0056BB20, 0x78D);
-            while (func_001631F0(func_00163158(func_001626D8()), sz, (int)_mscd_D_00595F68, &_mscd_D_0030DE18_v) == 0) {
+            D_00595F68 = user_malloc(sz & 0xFFFFF800U, 10, (char *)D_0056BB20, 0x78D);
+            while (func_001631F0(func_00163158(func_001626D8()), sz, (int)D_00595F68, &_mscd_D_0030DE18_v) == 0) {
                 do {
                     func_002D3FF0(0);
                 } while (func_002E1700(1) != 2);
@@ -1390,7 +1388,7 @@ void CdEnvInit(int mode)
         func_00165FA8();
     }
     func_00162CE8();
-    D_0030DE30 = hdd_install_check((int)D_00595F6C);
+    D_0030DE30 = hdd_install_check(D_00595F6C);
     hdd_install_init(0);
     D_0078E498.fd5C = -1;
     D_0078E498.request_index = -1;
@@ -1748,10 +1746,10 @@ void printf_write(void)
     }
 }
 
-Rec595F6C *func_00165D20(int type, int id)
+HddInstallEntry *func_00165D20(int type, int id)
 {
     int i;
-    Rec595F6C *e;
+    HddInstallEntry *e;
 
     if (D_0030DE30 == 0 || type == -1 || id == -1) {
         return 0;
@@ -1768,7 +1766,7 @@ Rec595F6C *func_00165D20(int type, int id)
 int func_00165D90(int type, int id)
 {
     int i;
-    Rec595F6C *e;
+    HddInstallEntry *e;
 
     if (D_0030DE30 == 0) {
         return 0;
@@ -1776,7 +1774,7 @@ int func_00165D90(int type, int id)
     e = D_00595F6C;
     for (i = 0; i < D_0030DE30; i++, e++) {
         if (e->type == type && e->id == id) {
-            return e->value;
+            return e->size;
         }
     }
     return 0;

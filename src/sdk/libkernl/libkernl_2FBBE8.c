@@ -14,7 +14,6 @@
 #define func_002FAC88 _hdr_func_002FAC88
 #define func_002FB2F8 _hdr_func_002FB2F8
 #define func_002EEF1C _hdr_func_002EEF1C
-#define func_002FD578 _hdr_func_002FD578
 #define func_002FBD40 _hdr_func_002FBD40
 #define func_002FC8E8 _hdr_func_002FC8E8
 #define func_002FCB20 _hdr_func_002FCB20
@@ -58,7 +57,6 @@
 #undef func_002FAC88
 #undef func_002FB2F8
 #undef func_002EEF1C
-#undef func_002FD578
 #undef func_002FBD40
 #undef func_002FC8E8
 #undef func_002FCB20
@@ -100,7 +98,6 @@ void func_002FABD8(void *, s32);
 void func_002FAC88(s32);
 s32 func_002FB2F8(void *, u32, s32);
 void *func_002EEF1C(void *, const void *, s32);
-int func_002FD578(int a, int b);
 void func_002FBD40(void);
 
 typedef struct {
@@ -1001,7 +998,7 @@ s32 func_002FD3A0(s32 fd, s32 arg1, void *arg2, u32 arg3, s32 arg4, u32 arg5) {
 
 /* Module: EE kernel/syscall wrapper library, SIO, misc libc */
 
-int func_002FD578(int a, int b) {
+int func_002FD578(const char *a, int b) {
     Pkt1Str *pkt = (Pkt1Str *)&D_00793DC0;
     SemaParam sp10;
     s32 sp30;
@@ -1014,7 +1011,7 @@ int func_002FD578(int a, int b) {
         func_002FC250();
     }
     for (var_16 = 0; var_16 < 0x400; var_16++) {
-        if ((pkt->name[var_16] = ((s8 *)a)[var_16]) == 0) {
+        if ((pkt->name[var_16] = a[var_16]) == 0) {
             break;
         }
     }
@@ -1045,7 +1042,7 @@ int func_002FD578(int a, int b) {
     return sp30;
 }
 
-int func_002FD720(int a)
+int func_002FD720(const char *a)
 {
     return func_002FD578(a, 6);
 }
@@ -1095,7 +1092,7 @@ s32 func_002FD740(s8 *arg0, s32 arg1) {
     return sp30;
 }
 
-int func_002FD8F0(int a)
+int func_002FD8F0(const char *a)
 {
     return func_002FD578(a, 8);
 }
@@ -1199,7 +1196,7 @@ s32 func_002FDB80(s32 arg0) {
     return sp30;
 }
 
-int func_002FDCA0(int a)
+int func_002FDCA0(const char *a)
 {
     return func_002FD578(a, 0x10);
 }
@@ -1217,7 +1214,7 @@ s32 func_002FDCC0(s8 *path) {
     if (temp_2 == NULL) {
         return -0x13;
     }
-    var_17 = func_002FD578((s32)path, 9);
+    var_17 = func_002FD578((const char *)path, 9);
     if (var_17 < 0) {
         func_002F8420(D_00568E80);
         temp_2->busy = 0;
@@ -1466,7 +1463,7 @@ s32 func_002FE428(s8 *arg0, s8 *arg1) {
 
 /* Module: EE kernel/syscall wrapper library, SIO, misc libc */
 
-int func_002FE618(int a)
+int func_002FE618(const char *a)
 {
     return func_002FD578(a, 0x12);
 }
@@ -1576,7 +1573,7 @@ s32 func_002FE7D0(s8 *dev, s8 *path, s32 flag, u8 *arg, s32 len) {
     return sp30;
 }
 
-int func_002FEA40(int a)
+int func_002FEA40(const char *a)
 {
     return func_002FD578(a, 0x15);
 }

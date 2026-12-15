@@ -4076,11 +4076,11 @@ void func_002FA540(W11SlotSrc *a, W11SlotDst *b);
 void func_002FA560(W11SlotSrc *a, W11SlotDst *b);
 int func_002FC150(int id); /* id unused by the body; callers pass a request number */
 void func_002FC180(void);
-int func_002FD720(int a);
-int func_002FD8F0(int a);
-int func_002FDCA0(int a);
-int func_002FE618(int a);
-int func_002FEA40(int a);
+int func_002FD720(const char *a);
+int func_002FD8F0(const char *a);
+int func_002FDCA0(const char *a);
+int func_002FE618(const char *a);
+int func_002FEA40(const char *a);
 int func_002FFA08(int a, int b, int c);
 int func_002FFA28(int a, int b, int c, int *d);
 int func_002FFC70(int a, int b, int c);
@@ -4129,7 +4129,7 @@ int func_002F8810(int num, void *args); /* DEBT(NAME): kernel call dispatcher gu
 void func_002F8B88(int a, int b);
 int func_002F9BC8(int c);
 void func_002FC100(void);
-int func_002FD578(int a, int b);
+int func_002FD578(const char *a, int b);
 int func_002FF438(int a, int b, int c, int *d);
 int func_002FFA48(int a, int b, int c, int *d, int e);
 int func_002FFCB0(const char *a, const char *b, int c, int d);

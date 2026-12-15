@@ -18,19 +18,28 @@ typedef char *va_list;
 
 /* ---- c_165320 ---- */
 
-extern u8 D_00595F68[][3]; /* DEBT(TYPE): 3-byte records indexed by D_00595F6C[i].value? seen in func_00162ED8 */
+/* Little-endian file length in units of eight bytes. */
+typedef struct CdPackedSize {
+    u8 lo, mid, hi;
+} CdPackedSize;
 
-typedef struct Rec595F6C { /* DEBT(NAME): named after D_00595F6C, 0x34-byte entries */
+extern u8 *D_00595F68;
+
+/* The installation index stores the first 0x24 bytes. The scan appends the file name. */
+typedef struct HddInstallEntry {
     u8 type;
     u8 pad_01[7];
     s32 id;
-    u8 pad_0C[4];
-    s32 value;
-    u8 pad_14[0x20];
-} Rec595F6C;
+    s32 offset;
+    s32 size;
+    u8 pad_14[0x10];
+    char name[0x10];
+} HddInstallEntry;
+
+int hdd_install_check(HddInstallEntry *entries);
 
 extern int D_0030DE30;
-extern Rec595F6C *D_00595F6C;
+extern HddInstallEntry *D_00595F6C;
 extern s8 D_0030DE4C;
 extern u8 D_0030DE4E;
 extern char D_0056BD40[];
