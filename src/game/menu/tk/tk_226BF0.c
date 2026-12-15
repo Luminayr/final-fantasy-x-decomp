@@ -308,16 +308,16 @@ int TkMn2GetCommandName(int id) {
     return pos;
 }
 
-int TkMn2GetCommandHelp(int id) {
+u8 *TkMn2GetCommandHelp(int id) {
     s32 pos;
     int sel = func_0013A398() != 0;
     OfsTbl *t = MsGetRomPlyCommand(id, &pos);
 
     pos += t->b[sel].x;
-    return pos;
+    return (u8 *)pos;
 }
 
-int TkMn2GetItemHelp(int id) {
+u8 *TkMn2GetItemHelp(int id) {
     s32 pos;
     int sel = func_0013A398();
     OfsTbl *t = MsGetRomItem(id, &pos);
@@ -326,16 +326,16 @@ int TkMn2GetItemHelp(int id) {
         sel = 1;
     }
     pos += t->b[sel].x;
-    return pos;
+    return (u8 *)pos;
 }
 
-int TkMn2GetAbilityHelp(int id) {
+u8 *TkMn2GetAbilityHelp(int id) {
     s32 pos;
     int sel = func_0013A398() != 0;
     OfsTbl *t = MsGetRomAbility(id, &pos);
 
     pos += t->b[sel].x;
-    return pos;
+    return (u8 *)pos;
 }
 
 int func_00227768(int id) {

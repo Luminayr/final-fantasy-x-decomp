@@ -2141,8 +2141,8 @@ loop:
         }
         break;
     case 21: {
-        int a[4];
-        int b[4];
+        u8 *a[4];
+        u8 *b[4];
 
         a[1] = func_00249478(3);
         a[0] = func_00249478(4);
@@ -2276,8 +2276,8 @@ loop:
         }
         break;
     case 30: {
-        int a[4];
-        int b[4];
+        u8 *a[4];
+        u8 *b[4];
 
         a[1] = func_00249478(12);
         a[0] = func_00249478(13);
@@ -2497,8 +2497,8 @@ int func_00250248(Task *window, int b, int action)
 
 void func_00250280(Task *t)
 {
-    int a[4];
-    int b[4];
+    u8 *a[4];
+    u8 *b[4];
 
     t->control.step = 0;
     D_0069BED8 = 0;

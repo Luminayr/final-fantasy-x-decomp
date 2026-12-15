@@ -18,18 +18,18 @@
 
 void func_00237888(void)
 {
-    int vals[4];
-    int maxs[4];
+    u8 *labels[4];
+    u8 *help[4];
 
-    vals[0] = (int)TkMenuMainMes(0x16);
-    vals[1] = (int)TkMenuMainMes(0x17);
-    vals[2] = (int)TkMenuMainMes(0x18);
-    maxs[0] = TkMenuMainHelp(0x16);
-    maxs[1] = TkMenuMainHelp(0x17);
-    maxs[2] = TkMenuMainHelp(0x18);
+    labels[0] = TkMenuMainMes(0x16);
+    labels[1] = TkMenuMainMes(0x17);
+    labels[2] = TkMenuMainMes(0x18);
+    help[0] = TkMenuMainHelp(0x16);
+    help[1] = TkMenuMainHelp(0x17);
+    help[2] = TkMenuMainHelp(0x18);
     D_00693FD0 = 0;
     D_00693FD4 = 0;
-    func_00237630(0, vals, maxs, 3, 2, D_0032628C);
+    func_00237630(0, labels, help, 3, 2, D_0032628C);
     func_002397D8();
 }
 

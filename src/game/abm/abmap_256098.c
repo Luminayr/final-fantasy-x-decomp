@@ -419,7 +419,7 @@ int func_00256FA0(int a)
 
 int func_00256FD8(int a)
 {
-    return MsMenuGetHelp(9, a, MsGetSaveConfigHiragana() & 1);
+    return (int)MsMenuGetHelp(9, a, MsGetSaveConfigHiragana() & 1);
 }
 
 int func_00257010(int a)

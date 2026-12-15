@@ -286,7 +286,7 @@ s8 func_00242B60(void) {
     return D_0069BBF4;
 }
 
-int TkMenuGetItemHelp(int id) {
+u8 *TkMenuGetItemHelp(int id) {
     s32 pos;
     int sel = func_0013A398();
     OfsTbl *t = MsGetRomItem(id, &pos);
@@ -295,7 +295,7 @@ int TkMenuGetItemHelp(int id) {
         sel = 1;
     }
     pos += t->b[sel].x;
-    return pos;
+    return (u8 *)pos;
 }
 
 int func_00242BD0(int id)
@@ -662,7 +662,7 @@ void TkMenuMainRemoveMenu(int i)
     D_0069A86C &= ~(1 << j);
 }
 
-void TkMenuSetHelpMessage(int a) {
+void TkMenuSetHelpMessage(u8 *a) {
     if (a != TkMenuHelpMessage) {
         D_0069BB90 = TkMenuHelpMessage;
         TkMenuHelpMessage = a;
@@ -693,7 +693,7 @@ void func_00243880(Task *window)
         TOMkpShapeXY(0x3E, D_00324248 + 0x50, (s32) D_0032424A);
         if (TkMenuHelpMessage != 0)
         {
-            func_001F37C8((void *)TkMenuHelpMessage, D_0032425C + D_0032426C, D_0032425E + D_0032426E);
+            func_001F37C8(TkMenuHelpMessage, D_0032425C + D_0032426C, D_0032425E + D_0032426E);
         }
         TOMenuDrawKickTmp();
         func_00124F08();

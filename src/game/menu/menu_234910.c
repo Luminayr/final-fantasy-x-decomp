@@ -25,9 +25,9 @@ void func_00234950(int a, int b)
     if (b == 11) {
         name = MsGetSaveChrName(11);
         if (func_0020B850() == 0 && func_001BD360() == 0) {
-            func_0014D610((u8 *)TOMenuGetNameMes(D_00325B18[11].id), name);
+            func_0014D610(TOMenuGetNameMes(D_00325B18[11].id), name);
         } else {
-            func_002F072C(name, (char *)TOMenuGetNameMes(D_00325B60[11].id)); /* DEBT(CAST): returns a string address */
+            func_002F072C(name, (char *)TOMenuGetNameMes(D_00325B60[11].id));
         }
     }
     func_002346D8(0, b);

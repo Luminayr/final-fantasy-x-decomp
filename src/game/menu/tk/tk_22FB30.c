@@ -39,7 +39,7 @@ void func_0022FB30(void)
 void TkMn2DrawSelItemsHelp(Task *t)
 {
     SysEntry *e;
-    int r = 0;
+    u8 *r = 0;
 
     if (t->selection < (u16)t->itemCount) {
         e = SYS_TBL;
@@ -71,7 +71,7 @@ void TkMn2DrawSelItemsHelp(Task *t)
             break;
         case 2:
             if (e->h0 != 0xF) {
-                r = (int)MsGetMenuChrInfo(e->h0, 0);
+                r = MsGetMenuChrInfo(e->h0, 0);
             } else {
                 r = TkMn2GetCommandHelp(0x30FF);
             }
@@ -813,14 +813,14 @@ int TkMenuGetPlayerListMax2(void);
 void func_00242930(int);
 int TkMenuGetPlayerFromIndex2(int);
 int func_00220A78(int);
-int func_00220CE0(int);
+u8 *func_00220CE0(int);
 void func_00237690(void);
 void func_00237790(int);
 
 void func_00231348(s32 *a0, s32 a1)
 {
-    int arr0[2];
-    int arr1[2];
+    u8 *arr0[2];
+    u8 *arr1[2];
     int i;
     int cur;
     int max;
@@ -870,8 +870,8 @@ void func_00231348(s32 *a0, s32 a1)
     }
     func_00242930(cur);
     func_002253E8(0);
-    arr0[0] = func_00220A78(2);
-    arr0[1] = func_00220A78(3);
+    arr0[0] = (u8 *)func_00220A78(2);
+    arr0[1] = (u8 *)func_00220A78(3);
     arr1[0] = func_00220CE0(2);
     arr1[1] = func_00220CE0(3);
     func_002375F8(0, arr0, arr1, 2, 0);

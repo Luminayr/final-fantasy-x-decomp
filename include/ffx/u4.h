@@ -116,7 +116,7 @@ extern char D_00574C88[];
 typedef struct U4Id4 { u16 id; u8 pad2[2]; } U4Id4;
 extern U4Id4 D_00325B18[];
 extern U4Id4 D_00325B60[];
-void func_00233060(int a);
+void func_00233060(u8 *s);
 
 /* script work area holding a 4x4 matrix at 0x10 */
 typedef struct WkMtx10 {

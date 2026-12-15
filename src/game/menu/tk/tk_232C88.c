@@ -104,9 +104,8 @@ void func_00232F48(void)
     *p = 0;
 }
 
-void func_00233060(int a)
+void func_00233060(u8 *s)
 {
-    u8 *s = (u8 *)a; /* DEBT(TYPE): string address passed as int */
     int i = 0;
     int c;
 
@@ -198,7 +197,7 @@ void func_00233328(Task *a, int x, int y) {
 extern s32 D_00693E24;
 extern s32 D_00693E28;
 extern s32 D_00693E2C;
-extern s32 D_00693E3C;
+extern u8 *D_00693E3C;
 
 void func_00233398(Task *a)
 {
@@ -220,7 +219,7 @@ void func_00233398(Task *a)
         int ty;
         int ox;
         int oy;
-        int msg;
+        u8 *msg;
         int w;
 
         box.rect[0] = x;
@@ -240,7 +239,7 @@ void func_00233398(Task *a)
             msg = TOMenuGetNameMes(id);
         }
         w = func_00226AD0(msg);
-        func_00226350(tx, ty, msg, 0);
+        func_00226350(tx, ty, (int)msg, 0);
         if ((u16)p->y == D_00693E28) {
             func_00225BE8(0, tx, ty, w);
         }
@@ -347,7 +346,7 @@ void func_00233700(void)
         tbl = D_00325CC0;
     }
     col = D_00693E30 % 5;
-    s = (u8 *)TOMenuGetNameMes(tbl[D_00693E30 / 5]);
+    s = TOMenuGetNameMes(tbl[D_00693E30 / 5]);
     while (col > 0) {
         c = *s++;
         if ((u8)(c - 6) < 0x2A) {
@@ -620,9 +619,9 @@ void func_002338D0(Task *t)
         }
         break;
     case 7: {
-        u8 *m0 = (u8 *)TOMenuGetNameMes(0x2008);
-        u8 *m1 = (u8 *)TOMenuGetNameMes(0x2009);
-        u8 *m2 = (u8 *)TOMenuGetNameMes(0x200A);
+        u8 *m0 = TOMenuGetNameMes(0x2008);
+        u8 *m1 = TOMenuGetNameMes(0x2009);
+        u8 *m2 = TOMenuGetNameMes(0x200A);
 
         func_00236940(m0, m1, m2);
         TOMenuGetYesNoWindow()->layer = 5;
@@ -803,7 +802,7 @@ void func_00234428(Task *unused)
         if (id == 0) {
             break;
         }
-        s = (u8 *)TOMenuGetNameMes(id);
+        s = TOMenuGetNameMes(id);
         sx = x;
         while ((c = *s++) != 0) {
             if (c >= 6 && c <= 0x2F) {
@@ -903,10 +902,10 @@ Task *func_002346D8(int a0, int a1)
     TkMn2GetStatusPos();
     t->data.status.panel = func_00233560();
     if (a1 >= 0) {
-        func_00233060(TOGetSaveChrName(a1));
+        func_00233060((u8 *)TOGetSaveChrName(a1));
     } else {
         func_00124828();
-        func_00233060((int)D_00572210);
+        func_00233060((u8 *)D_00572210);
     }
     D_00693E40 = (R5A *)t;
     return t;

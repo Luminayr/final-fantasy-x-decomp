@@ -237,12 +237,17 @@ Task *TOMenuGetYesNoWindow(void) {
     return D_00326038;
 }
 
+/* Index the non-leading fields in words so EE GCC adds the field offset
+ * before scaling the index, as in the original list renderer. */
+#define CHOICE_HELP(window, index) ((window)->data.list.choices.words[(index) * MENU_CHOICE_STRIDE + MENU_CHOICE_HELP].text)
+#define CHOICE_WIDTH(window, index) ((window)->data.list.choices.words[(index) * MENU_CHOICE_STRIDE + MENU_CHOICE_WIDTH].width)
+
 void func_002369F0(void)
 {
     Task *t = D_00326030;
 
     if (t != 0) {
-        TkMenuSetHelpMessage(t->data.list.choices[t->selection * MENU_CHOICE_STRIDE + MENU_CHOICE_HELP]);
+        TkMenuSetHelpMessage(CHOICE_HELP(t, t->selection));
     }
 }
 
@@ -272,11 +277,11 @@ again:
     {
         switch (st) {
         case 0:
-            TkMenuSetHelpMessage(o->data.list.choices[o->selection * MENU_CHOICE_STRIDE + MENU_CHOICE_HELP]);
+            TkMenuSetHelpMessage(CHOICE_HELP(o, o->selection));
             *state = 2;
             break;
         case 1:
-            TkMenuSetHelpMessage(o->data.list.choices[o->selection * MENU_CHOICE_STRIDE + MENU_CHOICE_HELP]);
+            TkMenuSetHelpMessage(CHOICE_HELP(o, o->selection));
             *state = 2;
             break;
         case 2:
@@ -316,7 +321,7 @@ again:
                     if (o->selection < 0) {
                         o->selection = (u16)o->itemCount - 1;
                     }
-                    TkMenuSetHelpMessage(o->data.list.choices[o->selection * MENU_CHOICE_STRIDE + MENU_CHOICE_HELP]);
+                    TkMenuSetHelpMessage(CHOICE_HELP(o, o->selection));
                     return;
                 } else if (b & 0x2000) {
                     PLAY_SE(0x80000001);
@@ -324,7 +329,7 @@ again:
                     if (o->selection >= (u16)o->itemCount) {
                         o->selection = 0;
                     }
-                    TkMenuSetHelpMessage(o->data.list.choices[o->selection * MENU_CHOICE_STRIDE + MENU_CHOICE_HELP]);
+                    TkMenuSetHelpMessage(CHOICE_HELP(o, o->selection));
                     return;
                 }
             }
@@ -418,10 +423,10 @@ void func_00236E60(Task *o)
     spc = o->choiceSpacing;
     ratio = o->transition;
     sum = 0;
-    sc_w = (o->width * ratio + (o->data.list.choices[o->selection * MENU_CHOICE_STRIDE + MENU_CHOICE_WIDTH] + 0x18) * (0x1000 - ratio)) / 0x1000;
+    sc_w = (o->width * ratio + (CHOICE_WIDTH(o, o->selection) + 0x18) * (0x1000 - ratio)) / 0x1000;
     cnt = (u16)o->itemCount - 1;
     for (i = 0; i < o->selection; i++) {
-        sum += o->data.list.choices[i * MENU_CHOICE_STRIDE + MENU_CHOICE_WIDTH] + spc;
+        sum += CHOICE_WIDTH(o, i) + spc;
     }
     sc_w2 = sc_w - 0x18;
     sc_x = x0 + 0xC;
@@ -435,12 +440,12 @@ void func_00236E60(Task *o)
     curx = base_x + 0x30;
     for (i = 0; i <= cnt; i++) {
         int w;
-        int txt;
+        u8 *txt;
         int ok;
         int col;
 
-        w = o->data.list.choices[i * MENU_CHOICE_STRIDE + MENU_CHOICE_WIDTH];
-        txt = o->data.list.choices[i * MENU_CHOICE_STRIDE + MENU_CHOICE_LABEL];
+        w = CHOICE_WIDTH(o, i);
+        txt = o->data.list.choices.records[i].label;
         if (o->control.check != 0) {
             ok = o->control.check(o, i, 0);
         } else {
@@ -455,7 +460,7 @@ void func_00236E60(Task *o)
                 func_001FE7F8(0, curx, ty);
                 func_00201F20(o->data.list.cursorOffset + 0xF);
             } else {
-                int tw = func_00226AD0((u8 *)txt);
+                int tw = func_00226AD0(txt);
                 func_00201D48(o->data.list.cursorOffset + 0xF, curx, ty, tw);
                 func_00201D20(o->data.list.cursorOffset + 0xF, 1);
                 func_002020A0(o->data.list.cursorOffset + 0xF);
@@ -482,15 +487,15 @@ void func_00237180(Task *o)
     cnt = (u16)o->itemCount - 1;
     spc = o->choiceSpacing;
     ty = p->y + 2;
-    curx = p->x + (p->width * p->transition + (p->data.list.choices[p->selection * MENU_CHOICE_STRIDE + MENU_CHOICE_WIDTH] + 0x18) * (0x1000 - p->transition)) / 0x1000 + 0x30;
+    curx = p->x + (p->width * p->transition + (CHOICE_WIDTH(p, p->selection) + 0x18) * (0x1000 - p->transition)) / 0x1000 + 0x30;
     for (i = 0; i <= cnt; i++) {
         int w;
-        int txt;
+        u8 *txt;
         int ok;
 
         TODrawScissorXYWH(o->x, 0, o->width, 0x19F);
-        w = o->data.list.choices[i * MENU_CHOICE_STRIDE + MENU_CHOICE_WIDTH];
-        txt = o->data.list.choices[i * MENU_CHOICE_STRIDE + MENU_CHOICE_LABEL];
+        w = CHOICE_WIDTH(o, i);
+        txt = o->data.list.choices.records[i].label;
         if (o->control.check != 0) {
             ok = o->control.check(o, i, 0);
         } else {
@@ -507,7 +512,7 @@ void func_00237180(Task *o)
                         func_00201F20(o->data.list.cursorOffset + 0xF);
                     }
                 } else {
-                    int tw = func_00226AD0((u8 *)txt);
+                    int tw = func_00226AD0(txt);
                     func_00201D48(o->data.list.cursorOffset + 0xF, curx, ty, tw);
                     func_00201D20(o->data.list.cursorOffset + 0xF, 1);
                     func_002020A0(o->data.list.cursorOffset + 0xF);
@@ -530,7 +535,7 @@ int func_002373A0(Task *o) {
 
 int func_002373C8(Task *o) { return o->transition < 1; }
 
-Task *func_002373D8(MenuSelectionCheck cb, s32 *labels, s32 *help, s32 cnt, s32 width, s32 mode)
+Task *func_002373D8(MenuSelectionCheck cb, u8 **labels, u8 **help, s32 cnt, s32 width, s32 mode)
 {
     Task *o;
     s32 i;
@@ -538,7 +543,7 @@ Task *func_002373D8(MenuSelectionCheck cb, s32 *labels, s32 *help, s32 cnt, s32 
     s32 w;
 
     total = 0;
-    o = (Task *)func_00243400();
+    o = func_00243400();
     o->onRegister = func_00237398;
     o->update = func_00236A28;
     o->draw = func_00236E60;
@@ -556,13 +561,13 @@ Task *func_002373D8(MenuSelectionCheck cb, s32 *labels, s32 *help, s32 cnt, s32 
     o->transitionStep = 0;
 
     for (i = 0; i < cnt; i++) {
-        s32 a = *labels++;
-        s32 b = *help++;
+        u8 *a = *labels++;
+        u8 *b = *help++;
         s32 tw = func_00226AD0(a);
         total += tw;
-        o->data.list.choices[i * MENU_CHOICE_STRIDE + MENU_CHOICE_LABEL] = a;
-        o->data.list.choices[i * MENU_CHOICE_STRIDE + MENU_CHOICE_HELP] = b;
-        o->data.list.choices[i * MENU_CHOICE_STRIDE + MENU_CHOICE_WIDTH] = tw;
+        o->data.list.choices.records[i].label = a;
+        CHOICE_HELP(o, i) = b;
+        CHOICE_WIDTH(o, i) = tw;
     }
 
     o->data.list.cursorOffset = 0;
@@ -603,14 +608,14 @@ reg:
     return o;
 }
 
-void func_002375F8(MenuSelectionCheck a, int *b, int *c, int d, int e)
+void func_002375F8(MenuSelectionCheck a, u8 **b, u8 **c, int d, int e)
 {
     D_00326030 = func_002373D8(a, b, c, d, 0x17D, e);
     D_00326030->x = 0x11;
     D_00326030->y = 0x25;
 }
 
-Task *func_00237630(MenuSelectionCheck a, int *b, int *c, int d, int e, int f)
+Task *func_00237630(MenuSelectionCheck a, u8 **b, u8 **c, int d, int e, int f)
 {
     D_00326030 = func_002373D8(a, b, c, d, f, e);
     D_00326030->x = 0x11;
@@ -626,7 +631,7 @@ void func_00237690(void) {
     }
 }
 
-Task *func_002376B0(MenuSelectionCheck a, int *b, int *c, int d, int e)
+Task *func_002376B0(MenuSelectionCheck a, u8 **b, u8 **c, int d, int e)
 {
     int y = 0x165;
     int x;
@@ -634,7 +639,7 @@ Task *func_002376B0(MenuSelectionCheck a, int *b, int *c, int d, int e)
     if (D_00326030 != 0) {
         y = D_00326030->width;
         y = y - 0x18; /* DEBT(ORDER): split found by the permuter */
-        y -= D_00326030->data.list.choices[D_00326030->selection * MENU_CHOICE_STRIDE + MENU_CHOICE_WIDTH];
+        y -= CHOICE_WIDTH(D_00326030, D_00326030->selection);
     }
     D_00326034 = func_002373D8(a, b, c, d, y, e);
     D_00326034->transition = 0;

@@ -15,7 +15,7 @@ extern s32 D_0069A670;
 extern char D_00326E50[], D_00326E60[], D_00326E70[], D_00326E80[], D_00326E90[], D_00326EA0[];
 extern char D_00326EB0[], D_00326EC0[], D_00326ED0[], D_00326EE0[], D_00326F58[];
 extern s32 D_003263E0;
-void TkMenuSetHelpMessage(int a);
+void TkMenuSetHelpMessage(u8 *a);
 void func_00232398(void);
 u16 func_00220318(void);
 u16 TOMenuGetControlPadRep(void);

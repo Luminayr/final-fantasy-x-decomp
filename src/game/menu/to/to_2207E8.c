@@ -154,9 +154,9 @@ int func_00220A08(int id)
     return MsMenuGetText(8, id, MsGetSaveConfigHiragana());
 }
 
-int TOMenuGetNameMes(int id)
+u8 *TOMenuGetNameMes(int id)
 {
-    return MsMenuGetText(10, id, MsGetSaveConfigHiragana());
+    return (u8 *)MsMenuGetText(10, id, MsGetSaveConfigHiragana());
 }
 
 int func_00220A78(int id)
@@ -174,57 +174,57 @@ int func_00220AE8(int id)
     return MsMenuGetText(5, id, MsGetSaveConfigHiragana());
 }
 
-int func_00220B20(int id)
+u8 *func_00220B20(int id)
 {
     return MsMenuGetHelp(9, id, MsGetSaveConfigHiragana());
 }
 
-int func_00220B58(int id)
+u8 *func_00220B58(int id)
 {
     return MsMenuGetHelp(1, id, MsGetSaveConfigHiragana());
 }
 
-int func_00220B90(int id)
+u8 *func_00220B90(int id)
 {
     return MsMenuGetHelp(2, id, MsGetSaveConfigHiragana());
 }
 
-int func_00220BC8(int id)
+u8 *func_00220BC8(int id)
 {
     return MsMenuGetHelp(3, id, MsGetSaveConfigHiragana());
 }
 
-int func_00220C00(int id)
+u8 *func_00220C00(int id)
 {
     return MsMenuGetHelp(6, id, MsGetSaveConfigHiragana());
 }
 
-int func_00220C38(int id)
+u8 *func_00220C38(int id)
 {
     return MsMenuGetHelp(7, id, MsGetSaveConfigHiragana());
 }
 
-int func_00220C70(int id)
+u8 *func_00220C70(int id)
 {
     return MsMenuGetHelp(8, id, MsGetSaveConfigHiragana());
 }
 
-int func_00220CA8(int id)
+u8 *func_00220CA8(int id)
 {
     return MsMenuGetHelp(10, id, MsGetSaveConfigHiragana());
 }
 
-int func_00220CE0(int id)
+u8 *func_00220CE0(int id)
 {
     return MsMenuGetHelp(11, id, MsGetSaveConfigHiragana());
 }
 
-int func_00220D18(int id)
+u8 *func_00220D18(int id)
 {
     return MsMenuGetHelp(12, id, MsGetSaveConfigHiragana());
 }
 
-int func_00220D50(int id)
+u8 *func_00220D50(int id)
 {
     return MsMenuGetHelp(5, id, MsGetSaveConfigHiragana());
 }

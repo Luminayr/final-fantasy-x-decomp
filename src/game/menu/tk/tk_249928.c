@@ -33,13 +33,13 @@ extern s16 D_0069BE28;
 int TkMenuMainGetMenuActiveMask(void);
 void func_0024AF68(int a, int b, int c, int d, int e);
 
-int TkMenuGetCommandHelp(int id) {
+u8 *TkMenuGetCommandHelp(int id) {
     s32 pos;
     int sel = func_0013A398() != 0;
     OfsTbl *t = MsGetRomPlyCommand(id, &pos);
 
     pos += t->b[sel].x;
-    return pos;
+    return (u8 *)pos;
 }
 
 void func_00249988(int a, int b, int c) {

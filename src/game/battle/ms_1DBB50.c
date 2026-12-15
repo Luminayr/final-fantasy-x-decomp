@@ -144,11 +144,11 @@ int MsMenuGetText(int kind, int id, int hira)
     return res;
 }
 
-int MsMenuGetHelp(int kind, int id, int hira)
+u8 *MsMenuGetHelp(int kind, int id, int hira)
 {
     s32 pos;
     BattleExcelFile *r = &D_00662D30[kind];
-    int res;
+    u8 *res;
 
     id &= 0xFFF;
     res = 0;
@@ -157,7 +157,7 @@ int MsMenuGetHelp(int kind, int id, int hira)
         case 0:
             {
                 OfsTbl *p = MsGetExcelData(id, r->data, &pos);
-                res = pos + p->a[hira & 1].x;
+                res = (u8 *)pos + p->a[hira & 1].x;
             }
             break;
         case 3:
@@ -167,7 +167,7 @@ int MsMenuGetHelp(int kind, int id, int hira)
             }
             if (r->data != 0 && r->loading == 0) {
                 OfsTbl *p = MsGetExcelData(id, r->data, &pos);
-                res = pos + p->b[hira & 1].x;
+                res = (u8 *)pos + p->b[hira & 1].x;
             }
             break;
         case 7:
@@ -177,7 +177,7 @@ int MsMenuGetHelp(int kind, int id, int hira)
             }
             if (r->data != 0 && r->loading == 0) {
                 OfsTbl *p = MsGetExcelData(id, r->data, &pos);
-                res = pos + p->b[hira & 1].x;
+                res = (u8 *)pos + p->b[hira & 1].x;
             }
             break;
         case 9:
@@ -187,13 +187,13 @@ int MsMenuGetHelp(int kind, int id, int hira)
             }
             if (r->data != 0 && r->loading == 0) {
                 OfsTbl *p = MsGetExcelData(id, r->data, &pos);
-                res = pos + p->b[hira & 1].x;
+                res = (u8 *)pos + p->b[hira & 1].x;
             }
             break;
         case 1:
             {
                 OfsTbl *p = MsGetExcelData(id, r->data, &pos);
-                res = pos + p->b[hira & 1].x;
+                res = (u8 *)pos + p->b[hira & 1].x;
             }
             break;
         case 2:
@@ -207,7 +207,7 @@ int MsMenuGetHelp(int kind, int id, int hira)
         case 13:
             {
                 OfsTbl *p = MsGetExcelData(id, r->data, &pos);
-                res = pos + p->b[hira & 1].x;
+                res = (u8 *)pos + p->b[hira & 1].x;
             }
             break;
         default:

@@ -3424,12 +3424,21 @@ typedef int (*MenuSelectionCheck)(struct Task *window, int index, int action);
 typedef void (*MenuWindowCallback)(struct Task *window);
 typedef int (*MenuWindowCloseCheck)(struct Task *window);
 
-/* The list renderer indexes each choice in 32-bit words. */
-enum MenuChoiceColumn {
-    MENU_CHOICE_LABEL,
-    MENU_CHOICE_HELP,
-    MENU_CHOICE_WIDTH,
-    MENU_CHOICE_STRIDE
+typedef struct MenuChoice {
+    u8 *label;
+    u8 *help;
+    s32 width;
+} MenuChoice;
+
+typedef union MenuChoiceWord {
+    u8 *text;
+    s32 width;
+} MenuChoiceWord;
+
+enum {
+    MENU_CHOICE_STRIDE = sizeof(MenuChoice) / sizeof(MenuChoiceWord),
+    MENU_CHOICE_HELP = offsetof(MenuChoice, help) / sizeof(MenuChoiceWord),
+    MENU_CHOICE_WIDTH = offsetof(MenuChoice, width) / sizeof(MenuChoiceWord)
 };
 
 /* Window-specific storage is cleared as sixteen words on allocation. */
@@ -3465,7 +3474,10 @@ typedef union MenuWindowData {
         s32 style;
     } prompt;
     struct {
-        s32 choices[4 * MENU_CHOICE_STRIDE];
+        union {
+            MenuChoice records[4];
+            MenuChoiceWord words[4 * MENU_CHOICE_STRIDE];
+        } choices;
         s32 reserved[2];
         s32 cursorOffset;
         s32 hidePlate;

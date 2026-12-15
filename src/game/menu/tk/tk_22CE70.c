@@ -1112,29 +1112,29 @@ void func_00237790(int a);
 
 void func_0022F1F8(Task *t)
 {
-    int vals[4];
-    int maxs[4];
+    u8 *labels[4];
+    u8 *help[4];
     int n = 1;
 
     t->control.step = 0;
-    vals[0] = (int)func_00249520(0);
-    maxs[0] = func_002497A8(0);
+    labels[0] = func_00249520(0);
+    help[0] = func_002497A8(0);
     D_00693B88[0] = 0;
     if (MsImportantGet(0xA01E) != 0 || MsImportantGet(0xA022) != 0) {
-        vals[n] = (int)func_00249520(1);
-        maxs[n] = func_002497A8(1);
+        labels[n] = func_00249520(1);
+        help[n] = func_002497A8(1);
         D_00693B88[n] = 1;
         n++;
     }
     if (MsImportantGet(0xA01F) != 0) {
-        vals[n] = (int)func_00249520(2);
-        maxs[n] = func_002497A8(2);
+        labels[n] = func_00249520(2);
+        help[n] = func_002497A8(2);
         D_00693B88[n] = 2;
         n++;
     }
     D_00693BEC = n;
     if (n >= 2) {
-        func_002375F8(func_0022F1F0, vals, maxs, n, 1);
+        func_002375F8(func_0022F1F0, labels, help, n, 1);
         func_00237690();
         func_00237790(0);
     }
