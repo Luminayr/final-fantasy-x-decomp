@@ -250,10 +250,17 @@ typedef struct LightMotion {
     float acceleration, velocity, value;
 } LightMotion;
 
+/* Light channels are signed, with 1.0 represented by 0x4000. */
+enum { PARTICLE_LIGHT_ONE = 0x4000 };
+
+typedef struct ParticleLightColor {
+    s16 channel[4];
+} ParticleLightColor;
+
 typedef struct PointLightWork {
     LightMotion radius;
     Vec4 *pos;
-    s16 *color; /* four fixed-point channels, 1.0 = 0x4000 */
+    ParticleLightColor *color;
 } PointLightWork;
 
 typedef struct PointLightEvent {
@@ -270,7 +277,7 @@ typedef struct LightLevelsEvent {
     LightLevels delta;
 } LightLevelsEvent;
 
-void func_00291A70(ScriptWork *base, PointLightEvent *event, T6_PrEnt *ctx)
+void func_00291A70(ScriptWork *base, const PointLightEvent *event, T6_PrEnt *ctx)
 {
     PointLightWork *work = SLOT_WORK(PointLightWork, base, ctx, 0);
     float velocity;
@@ -279,7 +286,7 @@ void func_00291A70(ScriptWork *base, PointLightEvent *event, T6_PrEnt *ctx)
         if (event->frameTime == base->frameTime) {
             work->radius.acceleration += event->radius.acceleration;
             work->pos = SLOT_WORK(Vec4, base, ctx, 1);
-            work->color = SLOT_WORK(s16, base, ctx, 2);
+            work->color = SLOT_WORK(ParticleLightColor, base, ctx, 2);
             work->radius.velocity += event->radius.velocity;
             work->radius.value += event->radius.value;
         }
@@ -295,7 +302,7 @@ void func_00291B18(ScriptWork *base, T6_PrEnt *ctx) {
     w->radius.acceleration = w->radius.velocity = w->radius.value = 0.0f;
 }
 
-void func_00291B40(ScriptWork *base, LightLevelsEvent *event, T6_PrEnt *ctx)
+void func_00291B40(ScriptWork *base, const LightLevelsEvent *event, T6_PrEnt *ctx)
 {
     LightLevels *work = SLOT_WORK(LightLevels, base, ctx, 0);
     float first;
@@ -353,11 +360,11 @@ typedef struct ModelScrollEvent {
 
 /* The three model event handlers have separate entry points for the same light conversion. */
 #define DEFINE_MODEL_LIGHT(name) \
-void name(V2Vec4 *pos, V2Vec4 *color, ScriptWorkRef *ref) \
+void name(V2Vec4 *pos, V2Vec4 *color, const ScriptWorkRef *ref) \
 { \
     PointLightWork *w; \
     Vec4 *source; \
-    s16 *channels; \
+    const ParticleLightColor *channels; \
  \
     if (ref->classIndex != SCRIPT_CLASS_NONE) { \
         w = scriptWorkRef(ref); \
@@ -367,10 +374,10 @@ void name(V2Vec4 *pos, V2Vec4 *color, ScriptWorkRef *ref) \
         pos->vec.y = source->y; \
         pos->vec.z = source->z; \
         pos->vec.w = w->radius.value; \
-        color->vec.x = func_002EC440(func_002EBC70(func_002ED038(channels[0]), 1.0 / 16384)); \
-        color->vec.y = func_002EC440(func_002EBC70(func_002ED038(channels[1]), 1.0 / 16384)); \
-        color->vec.z = func_002EC440(func_002EBC70(func_002ED038(channels[2]), 1.0 / 16384)); \
-        color->vec.w = func_002EC440(func_002EBC70(func_002ED038(channels[3]), 1.0 / 16384)); \
+        color->vec.x = func_002EC440(func_002EBC70(func_002ED038(channels->channel[0]), 1.0 / PARTICLE_LIGHT_ONE)); \
+        color->vec.y = func_002EC440(func_002EBC70(func_002ED038(channels->channel[1]), 1.0 / PARTICLE_LIGHT_ONE)); \
+        color->vec.z = func_002EC440(func_002EBC70(func_002ED038(channels->channel[2]), 1.0 / PARTICLE_LIGHT_ONE)); \
+        color->vec.w = func_002EC440(func_002EBC70(func_002ED038(channels->channel[3]), 1.0 / PARTICLE_LIGHT_ONE)); \
     } else { \
         pos->q = 0; \
         color->q = 0; \
@@ -380,7 +387,7 @@ void name(V2Vec4 *pos, V2Vec4 *color, ScriptWorkRef *ref) \
 
 DEFINE_MODEL_LIGHT(func_00291C40)
 
-void func_00291DA8(ScriptWork *base, ModelEvent *param, T6_PrEnt *ctx)
+void func_00291DA8(ScriptWork *base, const ModelEvent *param, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     OmdH *mdl;
@@ -435,7 +442,7 @@ void func_00291DA8(ScriptWork *base, ModelEvent *param, T6_PrEnt *ctx)
 
 DEFINE_MODEL_LIGHT(func_00292008)
 
-void func_00292170(ScriptWork *base, ModelDrawEvent *param, T6_PrEnt *ctx)
+void func_00292170(ScriptWork *base, const ModelDrawEvent *param, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     OmdH *mdl;
@@ -494,7 +501,7 @@ void func_002923C0(ScriptWork *base, T6_PrEnt *ctx)
 DEFINE_MODEL_LIGHT(func_002923F0)
 #undef DEFINE_MODEL_LIGHT
 
-void func_00292558(ScriptWork *base, ModelScrollEvent *param, T6_PrEnt *ctx)
+void func_00292558(ScriptWork *base, const ModelScrollEvent *param, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     ParticleUvMotion *work = SLOT_WORK(ParticleUvMotion, base, ctx, 2);
@@ -559,13 +566,13 @@ void func_00292880(ScriptWork *base, T6_PrEnt *ctx) {
     w->elapsed = 0;
 }
 
-void func_002928A0(ScriptWork *base, ScriptWorkRef *param, float *out)
+void func_002928A0(ScriptWork *base, const ScriptWorkRef *param, float *out)
 {
-    float pos[4] __attribute__((aligned(16)));
-    Vec4 *b40;
+    V2Vec4 pos;
+    Vec4 *objectPosition;
     PointLightWork *src;
     Vec4 *p;
-    s16 *col;
+    const ParticleLightColor *col;
     float dist;
     float r;
 
@@ -576,14 +583,14 @@ void func_002928A0(ScriptWork *base, ScriptWorkRef *param, float *out)
         register T6_ColMgr *mng __asm__("$4") = ppvMng; /* DEBT(REG): reuse a0 for the class table lookup after saving the object */
         src = SCRIPT_WORK_FIELD(mng->classes[param->classIndex].first, param);
     }
-    b40 = &base->position.vector;
+    objectPosition = &base->position.vector;
     p = src->pos;
     col = src->color;
-    pos[0] = p->x;
-    pos[1] = p->y;
-    pos[2] = p->z;
-    VU0_LQC2(9, 0, pos);
-    VU0_LQC2(10, 0, b40);
+    pos.vec.x = p->x;
+    pos.vec.y = p->y;
+    pos.vec.z = p->z;
+    VU0_LQC2(9, 0, &pos);
+    VU0_LQC2(10, 0, objectPosition);
     VU0_OP("vsub.xyz $vf10, $vf10, $vf9");
     VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
     VU0_OP("vaddy.x $vf10, $vf10, $vf10y");
@@ -595,15 +602,15 @@ void func_002928A0(ScriptWork *base, ScriptWorkRef *param, float *out)
     r = src->radius.value;
     if (r < dist) {
         dist = (r / dist) * (1.0 / 64.0);
-        out[0] += (float)col[0] * dist;
-        out[1] += (float)col[1] * dist;
-        out[2] += (float)col[2] * dist;
-        out[3] += (float)col[3] * dist;
+        out[0] += (float)col->channel[0] * dist;
+        out[1] += (float)col->channel[1] * dist;
+        out[2] += (float)col->channel[2] * dist;
+        out[3] += (float)col->channel[3] * dist;
     } else {
-        out[0] += (float)col[0] * (1.0 / 64.0);
-        out[1] += (float)col[1] * (1.0 / 64.0);
-        out[2] += (float)col[2] * (1.0 / 64.0);
-        out[3] += (float)col[3] * (1.0 / 64.0);
+        out[0] += (float)col->channel[0] * (1.0 / 64.0);
+        out[1] += (float)col->channel[1] * (1.0 / 64.0);
+        out[2] += (float)col->channel[2] * (1.0 / 64.0);
+        out[3] += (float)col->channel[3] * (1.0 / 64.0);
     }
 }
 
@@ -616,15 +623,12 @@ typedef struct ShapeLightEvent {
     ModelLights lights;
 } ShapeLightEvent;
 
-void func_00292B20(ScriptWork *base, ShapeLightEvent *param, T6_PrEnt *ctx)
+void func_00292B20(ScriptWork *base, const ShapeLightEvent *param, T6_PrEnt *ctx)
 {
     ShapeDrawWork shapeWork;
-    union {
-        float f[4];
-        u_long128 q;
-    } col;
+    V2Vec4 col;
     ParticleFrameCursor *w = SLOT_WORK(ParticleFrameCursor, base, ctx, 0);
-    s16 *colSrc = SLOT_WORK(s16, base, ctx, 1);
+    ParticleLightColor *colSrc = SLOT_WORK(ParticleLightColor, base, ctx, 1);
     ShapeAnimation *hdr;
     ShapeFrame *key;
 
@@ -648,16 +652,16 @@ void func_00292B20(ScriptWork *base, ShapeLightEvent *param, T6_PrEnt *ctx)
             func_002928A0(base, &param->lights.light[3], col.f);
 
             mng = ppvMng;
-            c = ((colSrc[0] * (s32)baseLevel) >> 7) + (s32)col.f[0] * (s32)lightLevel;
+            c = ((colSrc->channel[0] * (s32)baseLevel) >> 7) + (s32)col.f[0] * (s32)lightLevel;
             if (c > 0x7FFF) c = 0x7FFF;
             shapeWork.draw.color.channel[0] = (c * mng->scale[0]) >> 19;
-            c = ((colSrc[1] * (s32)baseLevel) >> 7) + (s32)col.f[1] * (s32)lightLevel;
+            c = ((colSrc->channel[1] * (s32)baseLevel) >> 7) + (s32)col.f[1] * (s32)lightLevel;
             if (c > 0x7FFF) c = 0x7FFF;
             shapeWork.draw.color.channel[1] = (c * mng->scale[1]) >> 19;
-            c = ((colSrc[2] * (s32)baseLevel) >> 7) + (s32)col.f[2] * (s32)lightLevel;
+            c = ((colSrc->channel[2] * (s32)baseLevel) >> 7) + (s32)col.f[2] * (s32)lightLevel;
             if (c > 0x7FFF) c = 0x7FFF;
             shapeWork.draw.color.channel[2] = (c * mng->scale[2]) >> 19;
-            c = ((colSrc[3] * (s32)baseLevel) >> 7) + (s32)col.f[3] * (s32)lightLevel;
+            c = ((colSrc->channel[3] * (s32)baseLevel) >> 7) + (s32)col.f[3] * (s32)lightLevel;
             if (c > 0x7FFF) c = 0x7FFF;
             shapeWork.draw.color.channel[3] = (c * mng->scale[3]) >> 19;
         } else {
@@ -698,24 +702,24 @@ void func_00292B20(ScriptWork *base, ShapeLightEvent *param, T6_PrEnt *ctx)
     }
 }
 
-void func_00292E70(V2Vec4 *position, V2Vec4 *color, ScriptWorkRef *ref) {
+void func_00292E70(V2Vec4 *position, V2Vec4 *color, const ScriptWorkRef *ref) {
     u32 idx = ref->classIndex;
     if (idx != SCRIPT_CLASS_NONE) {
         float sp00[4];
         T6_ColMgr *mng = ppvMng;
         PointLightWork *p = SCRIPT_WORK_FIELD(mng->classes[idx].first, ref);
         Vec4 *src = p->pos;
-        s16 *s = p->color;
+        const ParticleLightColor *channels = p->color;
         sp00[0] = src->x;
         sp00[1] = src->y;
         sp00[2] = src->z;
         sp00[3] = 1.0f;
         func_002DCE08(position->f, &D_006A3930, sp00);
         position->f[3] = p->radius.value * mng->pose.scale[0];
-        color->f[0] = (float)((double)(float)s[0] * (1.0 / 16384.0));
-        color->f[1] = (float)((double)(float)s[1] * (1.0 / 16384.0));
-        color->f[2] = (float)((double)(float)s[2] * (1.0 / 16384.0));
-        color->f[3] = (float)((double)(float)s[3] * (1.0 / 16384.0));
+        color->f[0] = (float)((double)(float)channels->channel[0] * (1.0 / PARTICLE_LIGHT_ONE));
+        color->f[1] = (float)((double)(float)channels->channel[1] * (1.0 / PARTICLE_LIGHT_ONE));
+        color->f[2] = (float)((double)(float)channels->channel[2] * (1.0 / PARTICLE_LIGHT_ONE));
+        color->f[3] = (float)((double)(float)channels->channel[3] * (1.0 / PARTICLE_LIGHT_ONE));
     } else {
         position->q = 0;
         color->q = 0;
@@ -732,7 +736,7 @@ typedef struct {
     u8 baseLevel;
 } ModelLightWork;
 
-void func_00293010(ScriptWork *base, ModelEvent *event, T6_PrEnt *ctx) {
+void func_00293010(ScriptWork *base, const ModelEvent *event, T6_PrEnt *ctx) {
     LightLevels *levels;
     ModelLightWork *work;
     s32 idx;
