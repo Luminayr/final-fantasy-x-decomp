@@ -575,11 +575,10 @@ void func_01B0C098(OvlCtxC098 *ctx)
         /* DEBT(ORDER): Keep the color stores in the original channel order. */
         asm volatile("" : : "m"(obj->color.rgba[2]));
         obj->color.rgba[1] = f255;
-        obj->color.secondary[2] = fz;
         obj->color.secondary[1] = fz;
-        /* DEBT(ORDER): Keep the color stores in the original channel order. */
-        asm volatile("" : : "m"(obj->color.secondary[1]));
         obj->color.secondary[0] = fz;
+        /* DEBT(ORDER): Keep the color stores in the original channel order. */
+        obj->color.secondary[2] = fz;
         f05 = 0.05f;
         msg.w[0] = (u32) &obj->color;
         mp[2] = 1;
