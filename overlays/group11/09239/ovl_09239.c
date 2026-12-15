@@ -78,7 +78,7 @@ void func_01B004D0(W3Task *t)
             func_001A3000(D_00313E50_a[func_002EFD78() % D_00313CB0.target_count], 0, D_01B01070[idx]);
             func_001A3568(d);
             k = (float)func_002EFD78() * 4.656612873077393e-10f * 10.0f + 10.0f;
-            MIPS_MFC1(ki, k);
+            __asm__ volatile("mfc1 %0, %1" : "=r"(ki) : "f"(k));
             VEC3_SCALE(d, d, ki);
             vp = D_01B01070[idx];
             VEC3_ADD(vp, vp, d);

@@ -10,13 +10,13 @@ void func_01B03930(float *matrix, float *dst, int n) {
                      : "r"(matrix)
                      : "memory");
     do {
-        VU0_LQC2(31, 0, dst);
+        __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(dst) : "memory");
         PROJECT_ACCUMULATE_XYZ();
-        VU0_OP("vmaddw.xyzw $vf30, $vf4, $vf31w");
-        VU0_SQC2(30, 0, dst);
+        __asm__ volatile("vmaddw.xyzw $vf30, $vf4, $vf31w");
+        __asm__ volatile("sqc2 $vf30, 0(%0)" : : "r"(dst) : "memory");
         /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for n, -1. */
-        MIPS_ADDI(n, -1);
+        __asm__ volatile("addi %0, %0, -1" : "+r"(n));
         /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for dst, 16. */
-        MIPS_ADDI(dst, 16);
+        __asm__ volatile("addi %0, %0, 16" : "+r"(dst));
     } while (zero != n);
 }

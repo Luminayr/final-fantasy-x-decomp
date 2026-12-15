@@ -21,14 +21,14 @@ int func_002F0840(const char *string)
             register u_long128 diff __asm__("$2"); /* DEBT(REG): diff in $2 holds the per-byte subtraction used to form the match mask. */
             register unsigned long high __asm__("$3"), found __asm__("$6"); /* DEBT(REG): high in $3 holds the upper doubleword folded into the scalar mask and found in $6 holds the folded mask controlling the transition to the byte scan. */
             unsigned long low;
-            MMI_OP3V("pcpyld", quadOnes, ones, ones);
+            __asm__ volatile("pcpyld %0, %1, %2" : "=r"(quadOnes) : "r"(ones), "r"(ones));
             signs = 0x8080808080808080UL;
-            MMI_OP3V("psubb", diff, block, quadOnes);
-            MMI_OP2Z("pnor", block, block);
-            MMI_OP3V("pcpyld", quadSigns, signs, signs);
-            MMI_OP3V("pand", diff, diff, block);
-            MMI_OP3V("pand", diff, diff, quadSigns);
-            MMI_OP3V("pcpyud", high, diff, quadOnes);
+            __asm__ volatile("psubb %0, %1, %2" : "=r"(diff) : "r"(block), "r"(quadOnes));
+            __asm__ volatile("pnor %0, $0, %1" : "=r"(block) : "r"(block));
+            __asm__ volatile("pcpyld %0, %1, %2" : "=r"(quadSigns) : "r"(signs), "r"(signs));
+            __asm__ volatile("pand %0, %1, %2" : "=r"(diff) : "r"(diff), "r"(block));
+            __asm__ volatile("pand %0, %1, %2" : "=r"(diff) : "r"(diff), "r"(quadSigns));
+            __asm__ volatile("pcpyud %0, %1, %2" : "=r"(high) : "r"(diff), "r"(quadOnes));
             low = (unsigned long)diff;
             found = high | low;
             if (!found) {
@@ -41,11 +41,11 @@ int func_002F0840(const char *string)
                     register u_long128 result __asm__("$4"); /* DEBT(REG): result in $4 holds the masked per-byte terminator flags for the next quadword. */
                     cursor += 16;
                     next = *(const u_long128 *)cursor;
-                    MMI_OP2Z("pnor", inverse, next);
-                    MMI_OP3V("psubb", next, next, quadOnes);
-                    MMI_OP3V("pand", next, next, inverse);
-                    MMI_OP3V("pand", result, next, quadSigns);
-                    MMI_OP3V("pcpyud", high, result, found);
+                    __asm__ volatile("pnor %0, $0, %1" : "=r"(inverse) : "r"(next));
+                    __asm__ volatile("psubb %0, %1, %2" : "=r"(next) : "r"(next), "r"(quadOnes));
+                    __asm__ volatile("pand %0, %1, %2" : "=r"(next) : "r"(next), "r"(inverse));
+                    __asm__ volatile("pand %0, %1, %2" : "=r"(result) : "r"(next), "r"(quadSigns));
+                    __asm__ volatile("pcpyud %0, %1, %2" : "=r"(high) : "r"(result), "r"(found));
                     lower = (unsigned long)result;
                     mask = high | lower;
                 } while (!mask);

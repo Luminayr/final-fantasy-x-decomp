@@ -41,14 +41,14 @@ void func_01B005A0(W3Task *t)
     count = (float)targetCount;
     center = D_01B013C0;
     /* DEBT(FAKE): MIPS_MFC1 explicitly selects the instruction for scaleBits, 1.0f / count. */
-    MIPS_MFC1(scaleBits, 1.0f / count);
+    __asm__ volatile("mfc1 %0, %1" : "=r"(scaleBits) : "f"(1.0f / count));
     VEC3_SCALE(center, center, scaleBits);
     distance = -100.0f;
     /* DEBT(ORDER): Require distance at this point to constrain instruction scheduling. */
     __asm__ volatile("" : : "f"(distance));
     direction = D_01B01420;
     /* DEBT(FAKE): MIPS_MFC1 explicitly selects the instruction for scaleBits, distance. */
-    MIPS_MFC1(scaleBits, distance);
+    __asm__ volatile("mfc1 %0, %1" : "=r"(scaleBits) : "f"(distance));
     VEC3_SCALE(delta, direction, scaleBits);
     RC_VEC3_ADD(D_01B013C0, D_01B013C0, delta);
     VEC3_SUB(delta, D_01B013C0, D_01B013B0);

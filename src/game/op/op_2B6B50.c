@@ -328,7 +328,7 @@ void func_002B7208(u8 *a0, u8 *a1, u32 *a2)
     Sg_LightGetDir(0, a1);
     Sg_LightGetDir(1, a1 + 0x10);
     Sg_LightGetDir(2, a1 + 0x20);
-    MMI_SQ_ZERO(0x30, a1);
+    __asm__ volatile("sq $0, 0x30(%0)" : : "r"(a1) : "memory");
     one = 0x3F800000;
     __asm__ volatile("lqc2     $vf28, 0x0(%0)\n"
                      "lqc2     $vf29, 0x10(%0)\n"
@@ -352,23 +352,23 @@ void func_002B7208(u8 *a0, u8 *a1, u32 *a2)
     Sg_LightGetColor(0, a0);
     Sg_LightGetColor(1, a0 + 0x10);
     Sg_LightGetColor(2, a0 + 0x20);
-    MMI_SQ_ZERO(0x30, a0);
+    __asm__ volatile("sq $0, 0x30(%0)" : : "r"(a0) : "memory");
     Sg_LightGetColor(3, col);
     __asm__ volatile("" : : "r"(0x70003F00));
     t = 0xFFFFFFFF;
-    MMI_OP2Z("pextlb", t, t);
-    MMI_OP2Z("pextlh", t, t);
-    VU0_QMTC2_NI(30, t);
-    VU0_OP("vitof0.xyzw $vf30, $vf30");
+    __asm__ volatile("pextlb %0, $0, %1" : "=r"(t) : "r"(t));
+    __asm__ volatile("pextlh %0, $0, %1" : "=r"(t) : "r"(t));
+    __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(t));
+    __asm__ volatile("vitof0.xyzw $vf30, $vf30");
     k = 0x43800000;
-    VU0_QMTC2_NI(29, k);
-    VU0_LQC2(31, 0, col);
-    VU0_OP("vmulx.xyzw $vf31, $vf31, $vf29x");
-    VU0_OP("vmini.xyzw $vf31, $vf31, $vf30");
-    VU0_OP("vftoi0.xyzw $vf31, $vf31");
-    VU0_QMFC2_NI(t, 31);
-    MMI_OP2Z("ppach", t, t);
-    MMI_OP2Z("ppacb", res, t);
+    __asm__ volatile("qmtc2.ni %0, $vf29" : : "r"(k));
+    __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(col) : "memory");
+    __asm__ volatile("vmulx.xyzw $vf31, $vf31, $vf29x");
+    __asm__ volatile("vmini.xyzw $vf31, $vf31, $vf30");
+    __asm__ volatile("vftoi0.xyzw $vf31, $vf31");
+    __asm__ volatile("qmfc2.ni %0, $vf31" : "=r"(t));
+    __asm__ volatile("ppach %0, $0, %1" : "=r"(t) : "r"(t));
+    __asm__ volatile("ppacb %0, $0, %1" : "=r"(res) : "r"(t));
     *a2 = res;
 }
 
@@ -383,20 +383,20 @@ u32 func_002B7320(void)
     Sg_LightGetColor(3, col);
     __asm__ volatile("" : : "r"(0x70003F00)); /* DEBT(FAKE): the original loads the scratchpad base here and never uses it */
     t = 0xFFFFFFFF;
-    MMI_OP2Z("pextlb", t, t);
-    MMI_OP2Z("pextlh", t, t);
-    VU0_QMTC2_NI(30, t);
-    VU0_OP("vitof0.xyzw $vf30, $vf30");
+    __asm__ volatile("pextlb %0, $0, %1" : "=r"(t) : "r"(t));
+    __asm__ volatile("pextlh %0, $0, %1" : "=r"(t) : "r"(t));
+    __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(t));
+    __asm__ volatile("vitof0.xyzw $vf30, $vf30");
     k = 0x43800000;
-    VU0_QMTC2_NI(29, k);
-    VU0_LQC2(31, 0, col);
-    VU0_OP("vsub.w $vf31, $vf0, $vf0");
-    VU0_OP("vmulx.xyzw $vf31, $vf31, $vf29x");
-    VU0_OP("vmini.xyzw $vf31, $vf31, $vf30");
-    VU0_OP("vftoi0.xyzw $vf31, $vf31");
-    VU0_QMFC2_NI(t, 31);
-    MMI_OP2Z("ppach", t, t);
-    MMI_OP2Z("ppacb", res, t);
+    __asm__ volatile("qmtc2.ni %0, $vf29" : : "r"(k));
+    __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(col) : "memory");
+    __asm__ volatile("vsub.w $vf31, $vf0, $vf0");
+    __asm__ volatile("vmulx.xyzw $vf31, $vf31, $vf29x");
+    __asm__ volatile("vmini.xyzw $vf31, $vf31, $vf30");
+    __asm__ volatile("vftoi0.xyzw $vf31, $vf31");
+    __asm__ volatile("qmfc2.ni %0, $vf31" : "=r"(t));
+    __asm__ volatile("ppach %0, $0, %1" : "=r"(t) : "r"(t));
+    __asm__ volatile("ppacb %0, $0, %1" : "=r"(res) : "r"(t));
     return res;
 }
 
@@ -575,7 +575,7 @@ u8 *op1_md_draw(OmdH *a, OpMdDrawReq *req)
 {
     u32 flags;
 
-    MIPS_STORE_RA(&D_004F4380);
+    __asm__ volatile("sw $31, 0(%0)" : : "r"(&D_004F4380) : "memory");
     flags = (u32)req->flags;
     if (flags & 0x2000) {
         return func_002C19A0(a, req);
@@ -1028,7 +1028,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
         OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.x40, src4);
     }
     reqPtr = (u8 *)reqBuf;
-    MMI_SQ_ZERO(0x1E0, spr2);
+    __asm__ volatile("sq $0, 0x1E0(%0)" : : "r"(spr2) : "memory");
     {
         register u32 p34 __asm__("$2") = (u32)reqBuf->packet;
         u32 mask = 0x0FFFFFC0;
@@ -1399,7 +1399,7 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
     }
     reqPtr = (u8 *)reqBuf;
     __asm__("" : "+r"(reqBuf)); /* DEBT(CSE): keep reqBuf in $s6 for 0x34/0x38 accesses */
-    MMI_SQ_ZERO(0x1E0, spr2);
+    __asm__ volatile("sq $0, 0x1E0(%0)" : : "r"(spr2) : "memory");
     {
         register u32 p34 __asm__("$2") = (u32)reqBuf->packet;
         u32 mask = 0x0FFFFFC0;
@@ -1651,7 +1651,7 @@ u8 *func_002BCB60(OmdH *model, OpMdDrawReq *req)
         spTab[spIdx] = spr + 0x1800;
     }
     reqBuf = func_002B73D8(omd, reqBuf, spr);
-    MMI_SQ_ZERO(0x1E0, spr2);
+    __asm__ volatile("sq $0, 0x1E0(%0)" : : "r"(spr2) : "memory");
 
     OP_MD_SETUP_COLOR_SPECULAR(reqBuf, spr2);
 
@@ -2061,7 +2061,7 @@ u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
         OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.x40, src4);
     }
     reqPtr = (u8 *)reqBuf;
-    MMI_SQ_ZERO(0x1E0, spr2);
+    __asm__ volatile("sq $0, 0x1E0(%0)" : : "r"(spr2) : "memory");
 
     {
         void *vp0 = (void *)reqBuf->geometry.tables.points;
@@ -2269,7 +2269,7 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
             OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.x40, src4);
         }
     }
-    MMI_SQ_ZERO(0x1E0, spr2);
+    __asm__ volatile("sq $0, 0x1E0(%0)" : : "r"(spr2) : "memory");
 
     {
         u8 *vs = (void *)reqBuf->geometry.tables.points;
@@ -2663,7 +2663,7 @@ u8 *op_md_one8(OmdH *omdArg, OpMdDrawReq *reqArg)
         OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.x40, src4);
     }
     reqPtr = (u8 *)reqBuf;
-    MMI_SQ_ZERO(0x1E0, spr2);
+    __asm__ volatile("sq $0, 0x1E0(%0)" : : "r"(spr2) : "memory");
     {
         register u32 p34 __asm__("$2") = (u32)reqBuf->packet;
         u32 mask = 0x0FFFFFC0;
@@ -2955,7 +2955,7 @@ u8 *op_md_one8_fog(OmdH *omdArg, OpMdDrawReq *reqArg)
     }
     reqPtr = (u8 *)reqBuf;
     __asm__("" : "+r"(reqBuf)); /* DEBT(CSE): keep reqBuf in $s6 */
-    MMI_SQ_ZERO(0x1E0, spr2);
+    __asm__ volatile("sq $0, 0x1E0(%0)" : : "r"(spr2) : "memory");
     {
         register u32 p34 __asm__("$2") = (u32)reqBuf->packet;
         u32 mask = 0x0FFFFFC0;
@@ -3189,7 +3189,7 @@ u8 *func_002C9B78(OmdH *omdArg, OpMdDrawReq *reqArg)
     }
     reqPtr = (u8 *)reqBuf;
 
-    MMI_SQ_ZERO(0x1E0, spr2);
+    __asm__ volatile("sq $0, 0x1E0(%0)" : : "r"(spr2) : "memory");
     {
         register void *vp0 __asm__("$2") = reqBuf->geometry.tables.points; /* DEBT(REG): test the point override in v0 before loading the model offset. */
         void *vp = vp0;
@@ -3505,7 +3505,7 @@ u8 *func_002CBCC0(OmdH *omdArg, OpMdDrawReq *reqArg, s32 zValArg, u32 alphaRegAr
         spTab[spIdx] = spr + 0x1800;
     }
     reqBuf = func_002B73D8(omd, reqBuf, spr);
-    MMI_SQ_ZERO(0x1E0, spr2);
+    __asm__ volatile("sq $0, 0x1E0(%0)" : : "r"(spr2) : "memory");
 
     OP_MD_SETUP_COLOR_SPECULAR(reqBuf, spr2);
 

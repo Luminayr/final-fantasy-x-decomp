@@ -101,11 +101,11 @@ void func_01B04280(Update *ctx)
     {
         Transform *owner = o->owner;
         float f = owner->f13C;
-        VU0_LQC2(31, 0, scale);
-        VU0_LQC2(29, 0, scale);
-        VU0_QMTC2(30, f);
-        VU0_OP("vmulx.xyz $vf29xyz, $vf31xyz, $vf30x");
-        VU0_SQC2(29, 0, scale);
+        __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(scale) : "memory");
+        __asm__ volatile("lqc2 $vf29, 0(%0)" : : "r"(scale) : "memory");
+        __asm__ volatile("qmtc2 %0, $vf30" : : "r"(f));
+        __asm__ volatile("vmulx.xyz $vf29xyz, $vf31xyz, $vf30x");
+        __asm__ volatile("sqc2 $vf29, 0(%0)" : : "r"(scale) : "memory");
         func_002DD050(scale, scale, owner->vec130);
     }
     scale[3] = 1.0f;
