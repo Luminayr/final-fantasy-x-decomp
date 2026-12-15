@@ -580,7 +580,7 @@ int MsDamageCheckDeath(int a, int b, int c, int d) {
             cb->fA91 = cb->fA90;
             D_003172F0.pad211B[0]++;
             MsSaveAddInfoData(a, 1);
-            if (cb->fC20 <= 0 && (s8)D_003172F0.pad3D[7] == 0) {
+            if (cb->fC20 <= 0 && D_003172F0.f44 == 0) {
                 cb->fC1F = 1;
                 MsNumberRegist(b, 5, -1, -1, 0, 0, 0x81);
             }
@@ -791,10 +791,10 @@ int MsLimitStatusProcess(int a, BtlChr *c, int b) {
     }
     chg = 0;
     if ((b & 1) && (old_hp == 0 || force != 0)) {
-        c->f254 = MsCheckRange(*(s32 *)c->pad25C * 2, 0, ((c->f37E >> 9) & 1) ? 0x1869F : 0x270F);
+        c->f254 = MsCheckRange(c->baseMaxHp * 2, 0, ((c->f37E >> 9) & 1) ? 0x1869F : 0x270F);
         chg = 1;
     } else if ((old_hp != 0 || force != 0) && !(b & 1)) {
-        c->f254 = *(s32 *)c->pad25C;
+        c->f254 = c->baseMaxHp;
         chg = 1;
     }
     if (chg != 0) {
@@ -803,9 +803,9 @@ int MsLimitStatusProcess(int a, BtlChr *c, int b) {
     chg = 0;
     if (((b >> 1) & 1) && (old_mp == 0 || force != 0)) {
         chg = 1;
-        c->f258 = MsCheckRange(*(s32 *)(c->pad25C + 4) * 2, 0, ((c->f37E >> 10) & 1) ? 0x270F : 0x3E7);
+        c->f258 = MsCheckRange(c->baseMaxMp * 2, 0, ((c->f37E >> 10) & 1) ? 0x270F : 0x3E7);
     } else if ((old_mp != 0 || force != 0) && !((b >> 1) & 1)) {
-        c->f258 = *(s32 *)(c->pad25C + 4);
+        c->f258 = c->baseMaxMp;
         chg = 1;
     }
     if (chg != 0) {
@@ -904,7 +904,7 @@ int MsThreatProcess(int id, BtlChr *c) {
     BtlChr *d;
 
     if ((c->f2C6 >> 11) & 1) {
-        t = c->pad285[0];
+        t = c->f285;
         ret = 1;
         d = MsGetChr(t);
         MsGetChrBtlPos(id, pos1);
@@ -918,18 +918,18 @@ int MsThreatProcess(int id, BtlChr *c) {
             MsSetDirThetaMode(d);
         }
     } else {
-        t = c->pad285[0];
+        t = c->f285;
         ret = 0;
         if (t == 0xFF) {
             t = c->f286;
         }
         d = MsGetChr(t);
-        c->pad285[0] = 0xFF;
+        c->f285 = 0xFF;
         c->f286 = 0xFF;
         MsSetDirThetaMode(c);
         func_001C7928(id, c);
         if (t != 0xFF) {
-            d->pad285[0] = 0xFF;
+            d->f285 = 0xFF;
             d->f286 = 0xFF;
             d->f2C6 &= ~0x800;
             MsSetDirThetaMode(d);
@@ -1122,17 +1122,17 @@ void MsCalcDamageCTB(BattleCommand *e, int *ctb, int arg2, u8 *p3, u8 *p4) {
                     cb->f3A4 = cb->f290;
                     cb->f3A8 = cb->f294;
                     cb->f3AC = cb->f31C;
-                    if (cmd->pad2E[0x45 - 0x2E] != 0 || (ca->pad29E[0x2B5 - 0x29E] != 0 && flg != 0)) {
-                        int c2 = ca->pad29E[0x2C2 - 0x29E];
-                        v_s7 = cmd->pad2E[0x52 - 0x2E];
+                    if (cmd->status.rate[23] != 0 || (ca->attackStatus.rate[23] != 0 && flg != 0)) {
+                        int c2 = ca->attackStatus.turns[11];
+                        v_s7 = cmd->status.turns[11];
                         if (v_s7 < c2) {
                             v_s7 = flg ? c2 : v_s7;
                         }
                     }
                     v_fp = 0;
-                    if (cmd->pad2E[0x46 - 0x2E] != 0 || (ca->pad29E[0x2B6 - 0x29E] != 0 && flg != 0)) {
-                        int c3 = ca->pad29E[0x2C3 - 0x29E];
-                        v_fp = cmd->pad2E[0x53 - 0x2E];
+                    if (cmd->status.rate[24] != 0 || (ca->attackStatus.rate[24] != 0 && flg != 0)) {
+                        int c3 = ca->attackStatus.turns[12];
+                        v_fp = cmd->status.turns[12];
                         if (v_fp < c3) {
                             v_fp = flg ? c3 : v_fp;
                         }
@@ -1142,8 +1142,8 @@ void MsCalcDamageCTB(BattleCommand *e, int *ctb, int arg2, u8 *p3, u8 *p4) {
                         int rom = MsGetRomCTBcount(cb->f26C) * 3;
                         ctb[j] += (rom * mul) / 2;
                     }
-                    if (cmd->pad2E[0x39 - 0x2E] != 0 || (ca->pad29E[0x2A9 - 0x29E] != 0 && flg != 0)) {
-                        ctb[j] = ca->f31C + MsGetNextCTB(ca, arg2, ca->f2D3, ca->f2D4);
+                    if (cmd->status.rate[11] != 0 || (ca->attackStatus.rate[11] != 0 && flg != 0)) {
+                        ctb[j] = ca->f31C + MsGetNextCTB(ca, arg2, ca->statusTurns[11], ca->statusTurns[12]);
                         p3[j] = 0;
                         p4[j] = 0;
                     }
@@ -1203,9 +1203,9 @@ int MsCalcMotionSpeed(BtlChr *c) {
                 mul = 0;
             }
         }
-    } else if (c->f2D3 != 0) {
+    } else if (c->statusTurns[11] != 0) {
         mul = 16;
-    } else if (c->f2D4 != 0) {
+    } else if (c->statusTurns[12] != 0) {
         if ((u32)(c->fB0 - 0x10) <= 0x1A) {
             mul = 4;
         }
@@ -1238,7 +1238,7 @@ int MsCalcEscape(int id, BtlChr *unusedChr) {
 
 int MsAutoCommandStatusCheck(BtlChr *c, int a, int b, int d) {
     int r = 0;
-    if (c->fA8E == 0 && ((c->f2C6 >> 8) & 1) == 0 && ((c->f2C6 >> 9) & 1) == 0 && c->f2C8 == 0 && ((c->f2D6 >> 8) & 1) == 0) {
+    if (c->fA8E == 0 && ((c->f2C6 >> 8) & 1) == 0 && ((c->f2C6 >> 9) & 1) == 0 && c->statusTurns[0] == 0 && ((c->f2D6 >> 8) & 1) == 0) {
         if (a == 0 || c->fA88 != 0) {
             if (b == 0 || ((c->f2C6 >> 10) & 1) == 0) {
                 if (d == 0 || ((c->f2C6 >> 11) & 1) == 0) {
@@ -1310,19 +1310,19 @@ int func_001C88D8(int id, BtlChr *c, int arg2, int arg3, int arg4, int arg5, int
         int f3 = 0;
         cnt = 0;
 
-        if (((c->f2C6 >> 3) & 1) && arg3 == 0 && !((c->f2EA >> 3) & 1)) {
+        if (((c->f2C6 >> 3) & 1) && arg3 == 0 && !((c->autoStatus.flags >> 3) & 1)) {
             cnt = 1;
             f0 = 1;
         }
-        if (((c->f2C6 >> 1) & 1) && arg4 == 0 && !((c->f2EA >> 1) & 1)) {
+        if (((c->f2C6 >> 1) & 1) && arg4 == 0 && !((c->autoStatus.flags >> 1) & 1)) {
             cnt++;
             f1 = 1;
         }
-        if (c->f2CA != 0 && arg5 == 0 && !((c->f2EC >> 2) & 1)) {
+        if (c->statusTurns[2] != 0 && arg5 == 0 && !((c->autoStatus.timed >> 2) & 1)) {
             cnt++;
             f2 = 1;
         }
-        if (c->f2C9 != 0 && arg6 == 0 && !((c->f2EC >> 1) & 1)) {
+        if (c->statusTurns[1] != 0 && arg6 == 0 && !((c->autoStatus.timed >> 1) & 1)) {
             cnt++;
             f3 = 1;
         }

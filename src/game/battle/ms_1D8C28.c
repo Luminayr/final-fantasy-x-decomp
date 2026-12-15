@@ -418,7 +418,7 @@ int MsDeleteInputCue(int id, int idx, int a2, int flag)
                 MsCheckStatusAfterInput();
                 MsCheckLimitUp(id, chr);
                 if (tbl[i].b1 == 0) {
-                    chr->f31C += MsGetNextCTB(chr, chr->fAA8, chr->f2D3, chr->f2D4);
+                    chr->f31C += MsGetNextCTB(chr, chr->fAA8, chr->statusTurns[11], chr->statusTurns[12]);
                     MsCheckStatusAfterAction(id, chr);
                     MsUseChrMpLimit(id);
                     if (a2 != 0 && ((chr->f2C6 >> 3) & 1) && chr->fA8C == 0 && chr->fA88 != 0 && *(u8 *)&chr->fAB8 == 0) {
@@ -867,7 +867,7 @@ void MsSpCameraProcess(float *at, float *eye, V2Vec4 *up) {
 
 void func_001DAF08(BtlChr *c)
 {
-    if (c->f2C8 != 0) {
+    if (c->statusTurns[0] != 0) {
         c->f1CE = 1;
         c->f1CF = 1;
     }
@@ -880,7 +880,7 @@ int MsCheckChrHitMotionAll(void)
 
     for (i = 0; i < 31; i++) {
         c = MsGetChr(i);
-        if (c->fA88 != 0 && c->fF3 != 0 && c->f2D2 != 0) {
+        if (c->fA88 != 0 && c->fF3 != 0 && c->statusTurns[10] != 0) {
             return -1;
         }
     }
@@ -889,7 +889,7 @@ int MsCheckChrHitMotionAll(void)
 
 int func_001DAF88(BtlChr *c, int mode) {
     int r = 0;
-    if (c->f1C8 == 0 && c->f2C8 == 0) {
+    if (c->f1C8 == 0 && c->statusTurns[0] == 0) {
         s8 f;
         u8 k;
         switch (mode) {
@@ -927,7 +927,7 @@ int MsCheckStatusBeforeAction(int id, BtlChr *c)
 
         for (i = 0; i < 31; i++) {
             BtlChr *d = MsGetChr(i);
-            if (d->f2D2 != 0 && d->fA88 != 0 && *(s32 *)((u8 *)d + 0x290) > 0 && (*(u32 *)((u8 *)d + 0xA8C) & 0x00FF00FF) == 0) {
+            if (d->statusTurns[10] != 0 && d->fA88 != 0 && *(s32 *)((u8 *)d + 0x290) > 0 && (*(u32 *)((u8 *)d + 0xA8C) & 0x00FF00FF) == 0) {
                 int val = ((u32)(d->f254 * d->f392) >> 8) + 100;
                 if (val > 0) {
                     ((u8 *)d)[0xA90] = 0;
@@ -952,7 +952,7 @@ int MsCheckStatusBeforeAction(int id, BtlChr *c)
                 d->f392 = 0;
             }
         }
-        st = &c->f2C8;
+        st = c->statusTurns;
         e = D_0031FA50;
         for (i = 0; i < 13; i++, e++) {
             u8 v = st[i];
@@ -995,7 +995,7 @@ int func_001DB3B8(BtlChr *c) {
     if (c->fA88 != 0 && c->f3D6 == 0) {
         for (i = 0; i < 31; i++) {
             BtlChr *d = MsGetChr(i);
-            if (d->fA88 != 0 && d->f2D2 != 0 && (int)((u32)(d->f254 * d->f392) >> 8) + 100 > 0) {
+            if (d->fA88 != 0 && d->statusTurns[10] != 0 && (int)((u32)(d->f254 * d->f392) >> 8) + 100 > 0) {
                 if ((d->f2C6 >> 1) & 1) {
                     b++;
                 } else {
@@ -1013,10 +1013,10 @@ int func_001DB3B8(BtlChr *c) {
 int MsCheckStatusAfterAction(int id, BtlChr *c)
 {
     if (c->fA88 != 0) {
-        u8 b0 = c->f2C8;
-        u8 b1 = c->f2C9;
-        u8 b2 = c->f2CA;
-        u8 *p = &c->f2C8;
+        u8 b0 = c->statusTurns[0];
+        u8 b1 = c->statusTurns[1];
+        u8 b2 = c->statusTurns[2];
+        u8 *p = c->statusTurns;
         Ent4 *e = D_0031FA50;
         int i;
 
@@ -1031,12 +1031,12 @@ int MsCheckStatusAfterAction(int id, BtlChr *c)
                 }
             }
         }
-        if (b0 != 0 && c->f2C8 == 0) {
+        if (b0 != 0 && c->statusTurns[0] == 0) {
             c->f1CF = 0;
             c->f1CE = 1;
             c->fF3 = 1;
             MsSetMotion(id, 0x1B, 1, 0, 1, 0, 0);
-        } else if ((b1 != 0 && c->f2C9 == 0) || (b2 != 0 && c->f2CA == 0)) {
+        } else if ((b1 != 0 && c->statusTurns[1] == 0) || (b2 != 0 && c->statusTurns[2] == 0)) {
             if (func_001DAF88(c, 0) != 0) {
                 MsDamageSetMotion(id, 2, 1);
             }

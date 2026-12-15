@@ -91,7 +91,7 @@ int MsEffectLimitStart(int a, int b);
 
 extern s8 D_00317346;
 
-int MsCheckWrongStatus(Q4Act *act);
+int MsCheckWrongStatus(OfsTbl *act);
 
 int MsGetNextCTB(BtlChr *c, int a, int b, int d);
 extern char D_0056F710[];

@@ -178,7 +178,7 @@ int func_001E00A0(u8 id, int b)
 {
     int r = 0;
 
-    if (MsGetChr(id)->f2D3 == 0) {
+    if (MsGetChr(id)->statusTurns[11] == 0) {
         r = func_001DFFA0(id, b);
     }
     return r;
@@ -233,7 +233,7 @@ int func_001E0290(u8 id, int key)
 {
     int r = 0;
 
-    if (MsGetChr(id)->f2D3 == 0) {
+    if (MsGetChr(id)->statusTurns[11] == 0) {
         r = MsRegSEplay(id, key);
     }
     return r;

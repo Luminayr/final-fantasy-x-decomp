@@ -2175,20 +2175,33 @@ typedef struct MsAtelEntryList {
     u16 entries[1];
 } MsAtelEntryList;
 
-typedef struct BtlDamageEntry { /* 0x2C-byte entry, merged by MsMergeDamage; DEBT(NAME) */
+/* Rate indices 0..11 select status bits. Indices 12..24 have turn counters. */
+typedef struct BattleStatusRates {
+    u8 rate[25];
+    u8 turns[13];
+} BattleStatusRates;
+
+typedef struct BattleStatusMask {
+    u16 flags;
+    u16 timed;
+    u16 flags2;
+} BattleStatusMask;
+
+/* One hit. MsMergeDamage sums HP, MP and CTB changes across a slot. */
+typedef struct BtlDamageEntry {
     s8 b0;
     s8 b1;
     u8 b2;
-    u8 pad3;
+    u8 mode;
     u8 b4;
     u8 pad5;
     u8 b6;
-    u8 b7[13];
-    u16 h14;
-    u16 h16;
-    u16 h18;
-    u16 h1A;
-    s32 w1C;
+    u8 statusTurns[13];
+    u16 statusFlags;
+    u16 statusFlags2;
+    u16 hitFlags;
+    u16 originalHitFlags;
+    s32 baseDamage;
     s32 value[3];
 } BtlDamageEntry;
 
@@ -2454,7 +2467,7 @@ typedef struct BtlChr {
     u8 item252[2]; /* DEBT(NAME): two ids looked up with MsGetSaveWeapon (func_001EE590) */
     s32 f254;
     s32 f258;
-    u8 pad25C[0xC];
+    s32 baseMaxHp, baseMaxMp, currentHp;
     u8 f268;
     u8 pad269[0x1];
     u8 f26A;
@@ -2474,11 +2487,11 @@ typedef struct BtlChr {
     u8 f282;
     u8 f283;
     u8 f284;
-    u8 pad285[0x1];
+    u8 f285;
     u8 f286;
     u8 pad287[0x1];
     u8 f288;
-    u8 pad289[0x1];
+    u8 f289;
     u8 f28A;
     u8 f28B;
     u8 pad28C[0x4];
@@ -2490,40 +2503,29 @@ typedef struct BtlChr {
     u8 f29B;
     u8 f29C;
     u8 f29D;
-    u8 pad29E[0x28];
+    BattleStatusRates attackStatus;
+    u8 pad2C4[2];
     u16 f2C6;
-    u8 f2C8;
-    u8 f2C9;
-    u8 f2CA;
-    u8 pad2CB[0x7];
-    u8 f2D2;
-    u8 f2D3;
-    u8 f2D4;
+    u8 statusTurns[13];
     u8 pad2D5[0x1];
     u16 f2D6;
-    u16 f2D8;
-    u8 f2DA[13];
+    u16 savedStatusFlags;
+    u8 savedStatusTurns[13];
     u8 pad2E7[0x1];
-    u16 f2E8;
-    u16 f2EA;
-    u16 f2EC;
-    u16 f2EE;
-    u8 pad2F0[0xC];
+    u16 savedStatusFlags2;
+    BattleStatusMask autoStatus;
+    BattleStatusMask baseAutoStatus;
+    BattleStatusMask extraAutoStatus;
     u8 f2FC;
     u8 f2FD;
     u8 f2FE;
     u8 f2FF;
     u8 f300;
-    u8 f301;
-    u8 pad302[0xB];
-    u8 f30D;
-    u8 pad30E[0xC];
+    u8 statusResist[25];
     u16 f31A;
     u8 f31C;
     u8 f31D;
-    u8 pad31E[0x4];
-    u8 f322;
-    u8 f323;
+    u8 statLevels[6];
     u16 f324[22]; /* DEBT(NAME): two 352-bit flag sets (func_001B93E8) */
     u16 f350[22];
     u16 f37C;
@@ -2561,7 +2563,9 @@ typedef struct BtlChr {
     u8 f3C0;
     u8 f3C1;
     u8 deathMode;
-    u8 pad3C3[9];
+    u8 pad3C3;
+    s32 bribeGil;
+    s32 bribeThreshold;
     float apMultiplier;
     u8 pad3D0[4];
     u8 f3D4;
@@ -3106,7 +3110,6 @@ typedef struct MsScreen {
     u8 pad1B4[0x1C0 - 0x1B4];
 } MsScreen; /* 0x1C0 bytes, three entries before ms_screen_now */
 
-typedef struct Rec2D8 { u8 pad0[0x2D8]; u16 f2D8; u8 f2DA[13]; u8 pad2E7; u16 f2E8; } Rec2D8;
 
 
 /* ======== types from the 0x1D1DF8-0x1F9938 battle actor helpers and event-script opcodes (w5) ======== */
@@ -3214,10 +3217,15 @@ typedef struct GameState {
     s8 f33;
     u8 pad34[0x35 - 0x34];
     s8 f35;
-    u8 pad36[0x3B - 0x36];
+    s8 f36, f37, f38, f39;
+    s8 forceHit;
     s8 f3B; /* debug print switch (func_001ED990) */
     s8 f3C;
-    u8 pad3D[0x48 - 0x3D];
+    u8 pad3D;
+    s8 forceDamage1, forceDamage10000, forceDamage100000;
+    u8 pad41[3];
+    s8 f44;
+    u8 pad45[3];
     s8 f48;
     u8 f49;
     u8 pad4A[0x4F - 0x4A];
@@ -3668,7 +3676,7 @@ typedef struct Task {
     /* 0x50 */ s16 x50;
     /* 0x52 */ s16 openRatio;
     /* 0x54 */ s16 openStep;
-    /* 0x56 */ u8 pad56[2];
+    /* 0x56 */ u16 statMask;
     /* 0x58 */ MenuWindowData data;
 } Task;
 
@@ -3744,16 +3752,20 @@ typedef struct OfsTbl {
     /* 0x24 */ u8 b24;
     /* 0x25 */ u8 b25;
     /* 0x26 */ u8 b26;
-    /* 0x27 */ u8 pad27;
+    /* 0x27 */ u8 b27;
     /* 0x28 */ u8 b28;
     /* 0x29 */ u8 pad29;
     /* 0x2A */ u8 b2A;
     /* 0x2B */ u8 b2B;
-    /* 0x2C */ u8 pad2C;
+    /* 0x2C */ u8 b2C;
     /* 0x2D */ u8 b2D;
-    /* 0x2E */ u8 pad2E[0x58 - 0x2E];
+    /* 0x2E */ BattleStatusRates status;
+    /* 0x54 */ u16 statusMask;
+    /* 0x56 */ u16 statMask;
     /* 0x58 */ u8 b58;
-    /* 0x59 */ u8 pad59[0x5C - 0x59];
+    /* 0x59 */ u8 statIncrement;
+    /* 0x5A */ u8 b5A;
+    /* 0x5B */ u8 pad5B;
     /* 0x5C */ u8 commandOrder;
     /* 0x5D */ u8 b5D;
     /* 0x5E */ u8 pad5E[0x68 - 0x5E];

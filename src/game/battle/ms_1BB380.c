@@ -84,9 +84,9 @@ int MsMergeDamage(int a, int b) {
             acc = s->ent[s->count - 1];
             acc.b2 = 0;
             acc.b4 = 0;
-            acc.h18 = 0;
-            acc.h1A = 0;
-            acc.w1C = 0;
+            acc.hitFlags = 0;
+            acc.originalHitFlags = 0;
+            acc.baseDamage = 0;
             acc.value[0] = 0;
             acc.value[1] = 0;
             acc.value[2] = 0;
@@ -95,10 +95,10 @@ int MsMergeDamage(int a, int b) {
                 e = &s->ent[k];
                 acc.b2 |= e->b2;
                 acc.b4 |= e->b4;
-                acc.w1C += e->w1C;
-                acc.h18 |= e->h18;
+                acc.baseDamage += e->baseDamage;
+                acc.hitFlags |= e->hitFlags;
                 acc.value[0] += e->value[0];
-                acc.h1A |= e->h1A;
+                acc.originalHitFlags |= e->originalHitFlags;
                 acc.value[1] += e->value[1];
                 acc.value[2] += e->value[2];
                 n++;
@@ -178,8 +178,8 @@ int func_001BB930(int a, int b, u32 *o0, u32 *o1, u32 *o2, u32 *o3, u32 *o4, u32
                 int k;
                 for (k = s->first; k < s->count; k++) {
                     BtlDamageEntry *e = &s->ent[k];
-                    u16 n1 = e->h14;
-                    u16 n2 = e->h16;
+                    u16 n1 = e->statusFlags;
+                    u16 n2 = e->statusFlags2;
                     int j;
 
                     dmg += e->value[0];
@@ -200,8 +200,8 @@ int func_001BB930(int a, int b, u32 *o0, u32 *o1, u32 *o2, u32 *o3, u32 *o4, u32
                         }
                     }
                     for (j = 0; j < 13; j++) {
-                        u8 *p = (u8 *)chr + 0x2C8;
-                        u8 *q = e->b7;
+                        u8 *p = chr->statusTurns;
+                        u8 *q = e->statusTurns;
                         if (p[j] != q[j]) {
                             if (q[j] != 0) {
                                 v17 |= 1 << j;
@@ -265,7 +265,7 @@ int MsGetDamageResult(int a, int b, int *outA, int *outB, int *outC) {
             } else {
                 n++;
             }
-            y = s->ent[k].h1A;
+            y = s->ent[k].originalHitFlags;
             r = s->ent[k].b0;
             x = s->ent[k].b2;
         }
@@ -355,56 +355,26 @@ OfsTbl *MsGetComData(int id, int *base) {
     return r;
 }
 
-typedef struct {
-    u8 pad0[0x2C6];
-    u16 f2C6;
-    u8 f2C8[10];
-    u8 f2D2;
-    u8 f2D3;
-    u8 f2D4;
-    u8 pad2D5;
-    u16 f2D6;
-    u16 f2D8;
-    u8 f2DA[13];
-    u8 pad2E7;
-    u16 f2E8;
-    u16 f2EA;
-    u16 f2EC;
-    u16 f2EE;
-    u16 f2F0;
-    u16 f2F2;
-    u16 f2F4;
-    u16 f2F6;
-    u16 f2F8;
-    u16 f2FA;
-    u16 f2FC;
-    u8 f2FE;
-    u8 f2FF;
-    u8 pad300[0x392 - 0x300];
-    u8 f392;
-} BtlChrAuto;
-
-void MsSetAutoStatus(BtlChr *chr) {
-    BtlChrAuto *c = (BtlChrAuto *)chr;
+void MsSetAutoStatus(BtlChr *c) {
     u8 f2FE = c->f2FE;
-    u8 f2D2 = c->f2D2;
-    u8 f2D3 = c->f2D3;
+    u8 f2D2 = c->statusTurns[10];
+    u8 f2D3 = c->statusTurns[11];
     u16 m, m1, v, dst;
     int i;
 
-    c->f2EA = c->f2F0;
-    c->f2EC = c->f2F2;
-    c->f2EE = c->f2F4;
+    c->autoStatus.flags = c->baseAutoStatus.flags;
+    c->autoStatus.timed = c->baseAutoStatus.timed;
+    c->autoStatus.flags2 = c->baseAutoStatus.flags2;
     if ((u32)(f2FE - 1) < 2) {
-        c->f2EA |= c->f2F6;
-        c->f2EC |= c->f2F8;
-        c->f2EE |= c->f2FA;
+        c->autoStatus.flags |= c->extraAutoStatus.flags;
+        c->autoStatus.timed |= c->extraAutoStatus.timed;
+        c->autoStatus.flags2 |= c->extraAutoStatus.flags2;
     }
     c->f2FF = f2FE;
-    m = c->f2EA;
+    m = c->autoStatus.flags;
     v = c->f2C6;
-    dst = c->f2D8;
-    m1 = c->f2EC;
+    dst = c->savedStatusFlags;
+    m1 = c->autoStatus.timed;
     for (i = 0; i < 12; i++) {
         if ((m >> i) & 1) {
             dst = (dst & ~(1 << i)) | (v & (1 << i));
@@ -412,19 +382,19 @@ void MsSetAutoStatus(BtlChr *chr) {
         }
     }
     c->f2C6 = v;
-    c->f2D8 = dst;
+    c->savedStatusFlags = dst;
     for (i = 0; i < 13; i++) {
         if ((m1 >> i) & 1) {
-            c->f2DA[i] = c->f2C8[i];
-            c->f2C8[i] = 0xFF;
+            c->savedStatusTurns[i] = c->statusTurns[i];
+            c->statusTurns[i] = 0xFF;
         }
     }
-    if (f2D3 == 0 && c->f2D3 != 0 && c->f2D4 < 0xFF) {
-        c->f2D4 = 0;
+    if (f2D3 == 0 && c->statusTurns[11] != 0 && c->statusTurns[12] < 0xFF) {
+        c->statusTurns[12] = 0;
     }
-    m = c->f2EE;
+    m = c->autoStatus.flags2;
     v = c->f2D6;
-    dst = c->f2E8;
+    dst = c->savedStatusFlags2;
     for (i = 0; i < 16; i++) {
         if ((m >> i) & 1) {
             dst = (dst & ~(1 << i)) | (v & (1 << i));
@@ -432,17 +402,17 @@ void MsSetAutoStatus(BtlChr *chr) {
         }
     }
     c->f2D6 = v;
-    c->f2E8 = dst;
-    if (c->f2D2 != 0 && f2D2 == 0) {
+    c->savedStatusFlags2 = dst;
+    if (c->statusTurns[10] != 0 && f2D2 == 0) {
         c->f392 = 0;
     }
 }
 
 void MsResetAutoStatus(BtlChr *c) {
-    u16 m1 = c->f2EC;
-    u16 m = c->f2EA;
+    u16 m1 = c->autoStatus.timed;
+    u16 m = c->autoStatus.flags;
     u16 v = c->f2C6;
-    u16 src = c->f2D8;
+    u16 src = c->savedStatusFlags;
     int i;
     for (i = 0; i < 12; i++) {
         if ((m >> i) & 1) {
@@ -452,12 +422,12 @@ void MsResetAutoStatus(BtlChr *c) {
     c->f2C6 = v;
     for (i = 0; i < 13; i++) {
         if ((m1 >> i) & 1) {
-            (&c->f2C8)[i] = c->f2DA[i]; /* DEBT(TYPE): f2C8..f2D4 are one 13-byte array */
+            c->statusTurns[i] = c->savedStatusTurns[i];
         }
     }
-    m = c->f2EE;
+    m = c->autoStatus.flags2;
     v = c->f2D6;
-    src = c->f2E8;
+    src = c->savedStatusFlags2;
     for (i = 0; i < 16; i++) {
         if ((m >> i) & 1) {
             v = (v & ~(1 << i)) | (src & (1 << i));
@@ -466,13 +436,13 @@ void MsResetAutoStatus(BtlChr *c) {
     c->f2D6 = v;
 }
 
-void func_001BC158(Rec2D8 *p) {
+void func_001BC158(BtlChr *p) {
     int i;
-    p->f2D8 = 0;
+    p->savedStatusFlags = 0;
     for (i = 0; i < 13; i++) {
-        p->f2DA[i] = 0;
+        p->savedStatusTurns[i] = 0;
     }
-    p->f2E8 = 0;
+    p->savedStatusFlags2 = 0;
 }
 
 u8 func_001BC190(int id) {

@@ -301,7 +301,7 @@ int MsMenuBitStatus(int arg)
 u8 *MsMenuCountStatus(int arg)
 {
     u8 id = arg;
-    return &MsGetChr(id)->f2C8;
+    return &MsGetChr(id)->statusTurns[0];
 }
 
 int MsMenuBitStatus2(int arg)
@@ -312,12 +312,12 @@ int MsMenuBitStatus2(int arg)
 
 u8 *func_001DC300(u8 id)
 {
-    return &MsGetChr(id)->f301;
+    return &MsGetChr(id)->statusResist[0];
 }
 
 u8 *func_001DC320(u8 id)
 {
-    return &MsGetChr(id)->f30D;
+    return &MsGetChr(id)->statusResist[12];
 }
 
 u16 func_001DC340(u8 id)

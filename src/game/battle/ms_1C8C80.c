@@ -718,7 +718,7 @@ void func_001C9920(void)
             for (i = 0; i < 18; i++) {
                 register BtlChr *c __asm__("$16") = MsGetChr(i);
                 __asm__("" : "+r"(c));
-                if (c->fA88 != 0 && c->fA92 != 0 && ((s8 *)c)[0xFB] != 0 && ((s8 *)c)[0xFA] == 0 && c->fA8E == 0 && c->f2C8 == 0 && c->fA8C == 0) {
+                if (c->fA88 != 0 && c->fA92 != 0 && ((s8 *)c)[0xFB] != 0 && ((s8 *)c)[0xFA] == 0 && c->fA8E == 0 && c->statusTurns[0] == 0 && c->fA8C == 0) {
                     ((s8 *)c)[0xFA] = 1;
                     MsSetMotion(i, 0x2D, 0, 0, 1, 0, 0);
                 }
@@ -1173,7 +1173,7 @@ void func_001CA9D8(void)
                 need_menu = 1;
                 if (MsSetDeathSentence(id, c, &ent, cue->sub) != 0) {
                     need_menu = 0;
-                } else if (c->f2C8 != 0) {
+                } else if (c->statusTurns[0] != 0) {
                     ent.id = id;
                     ent.actionCount = 0;
                     MsSetBtlCommand(&ent, 0, cue->sub);
@@ -1388,7 +1388,7 @@ int func_001CAD60(void)
                         msResetHeadTarget(c);
                         func_001D9E70(id);
                         func_001B8728();
-                        if (c->f2C8 == 0) {
+                        if (c->statusTurns[0] == 0) {
                             if (MsCheckSummon(id, c, kind, e) != 0) {
                                 if (e->actionCount == 0) {
                                     ((s8 *)c)[0xAB4] = ret;

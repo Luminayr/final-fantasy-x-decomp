@@ -1,6 +1,5 @@
 /* tu_197 0x1ce8e0-0x1d00d8: low; ~Ms (config/tu_map.tsv) */
 #define MsSetWeaponEffectAttribute _hdr_MsSetWeaponEffectAttribute
-#define MsCheckWrongStatus _hdr_MsCheckWrongStatus
 #include "common.h"
 #include "ffx/q4.h"
 #include "ffx/r3.h"
@@ -9,7 +8,6 @@
 #include "ffx/g2.h"
 #include "ffx/s3.h"
 #undef MsSetWeaponEffectAttribute
-#undef MsCheckWrongStatus
 
 s32 func_001CE8E0(void) {
     return D_00319308;
@@ -246,7 +244,7 @@ void MsStatusEffectCheck(int id) {
         for (i = 0; i < 12; i++) {
             MsStatusEffect(id, c, &D_0031FA18[i], (c->f2C6 >> i) & 1, c->fAF0);
         }
-        b = &c->f2C8; /* DEBT(CAST): f2C8..f2D4 are one 13-byte array */
+        b = c->statusTurns;
         for (i = 0; i < 13; i++) {
             MsStatusEffect(id, c, &D_0031FA50[i], b[i], c->fAF0);
         }
@@ -468,29 +466,17 @@ u8 MsCheckStat2(int i) {
     return D_0031FA88[i].v;
 }
 
-typedef struct {
-    u8 pad0[0x20];
-    u16 h20;
-    u8 pad22;
-    u8 b23;
-    u8 pad24[0x2E - 0x24];
-    u8 b2E[12];
-    u8 b3A[13];
-    u8 b47[13];
-    u16 h54;
-} Q4ActStatus;
-
-int MsCheckWrongStatus(Q4ActStatus *p) {
+int MsCheckWrongStatus(OfsTbl *p) {
     Ent4 *e = D_0031FA18;
     int i;
     u8 *b1;
     int v1, v2;
 
-    if (((p->h20 >> 4) & 1) == 0) {
-        if ((p->b23 & 7) != 0) {
+    if (((p->flags20 >> 4) & 1) == 0) {
+        if ((p->damageFlags & 7) != 0) {
             return -1;
         }
-        b1 = p->b2E;
+        b1 = p->status.rate;
         for (i = 0; i < 12; i++, e++) {
             v1 = b1[i];
             if (v1 > 0 && (e->v & 0x80)) {
@@ -498,17 +484,17 @@ int MsCheckWrongStatus(Q4ActStatus *p) {
             }
         }
         e = D_0031FA50;
-        b1 = p->b3A;
+        b1 = p->status.rate + 12;
         for (i = 0; i < 13; i++, e++) {
             v1 = b1[i];
-            v2 = p->b47[i];
+            v2 = p->status.turns[i];
             if (v1 > 0 && v2 > 0 && (e->v & 0x80)) {
                 return -1;
             }
         }
         e = D_0031FA88;
         for (i = 0; i < 16; i++, e++) {
-            if (((p->h54 >> i) & 1) > 0 && (e->v & 0x80)) {
+            if (((p->statusMask >> i) & 1) > 0 && (e->v & 0x80)) {
                 return -1;
             }
         }
@@ -684,10 +670,10 @@ int MsGetColorStatus(int id) {
     if ((c->f2C6 >> 9) & 1) {
         f |= 4;
     }
-    if (c->f2D3 != 0) {
+    if (c->statusTurns[11] != 0) {
         f |= 8;
     }
-    if (c->f2D4 != 0) {
+    if (c->statusTurns[12] != 0) {
         f |= 0x10;
     }
     if ((c->f2D6 >> 10) & 1) {

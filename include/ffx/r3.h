@@ -41,7 +41,6 @@ int func_001D5260(int id, int a, int b, int c);
 int func_001EB898(Actor *a, int b, int c);
 int func_001EC1B8(int id, int a, int b);
 int func_001D8CD0(int id);
-typedef struct Q4ActB { u8 pad0[0x1E]; u16 h1E; } Q4ActB; /* DEBT(NAME): upper half of Q4Act.w1C */
 int MsGetDamageInfo(int a, int b, int *x, int *y, int *z);
 int func_001D53E0(int id, int a, int b);
 int MsSetVoiceCheck(int a, int b, int c, Actor *d, int *e);
