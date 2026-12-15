@@ -1369,6 +1369,8 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
     u8 *vbTmp;
     u8 *fbTmp;
     register s32 ptShift __asm__("$2"); /* DEBT(REG): hold aligned packet / shifted type / submitted count in $2. */
+    register s32 r3 __asm__("$3");
+    register void *r5 __asm__("$5");
 
 
     if (op_md_packet_size_check(omdArg, reqArg->packet, 1) != 0) {
@@ -1378,16 +1380,15 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
 
     spIdx = D_004F3F80;
     {
-        register u8 **spTab __asm__("$5") = D_00703F20.cursor; /* DEBT(REG): Keep the scratch stack base live through the cursor update. */
-        register u8 *nextSpr __asm__("$3"); /* DEBT(REG): Reuse v1 for the next scratch cursor before publishing it. */
-        spr = spTab[spIdx];
+        r5 = D_00703F20.cursor;
+        spr = ((u8 **)r5)[spIdx];
         spIdx++;
         D_004F3F80 = spIdx;
-        nextSpr = spr + 0x2800;
+        r3 = (s32)(spr + 0x2800);
         spr2 = spr;
         reqBuf = &MODEL_RENDER(spr)->state.request;
-        __asm__("" : "+r"(nextSpr), "+r"(spr2), "+r"(reqBuf) : "r"(spTab)); /* DEBT(ORDER): addiu $v1 before move $s3, keep $a1 live */
-        spTab[spIdx] = nextSpr;
+        __asm__("" : "+r"(r3), "+r"(spr2), "+r"(reqBuf) : "r"(r5)); /* DEBT(ORDER): addiu $v1 before move $s3, keep $a1 live */
+        ((u8 **)r5)[spIdx] = (u8 *)r3;
     }
 
     OP_MD_COPY_QW(reqBuf, reqPtr);
@@ -1498,9 +1499,9 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
             MODEL_RENDER(spr)->primitiveTag.registers = 0x414141EEULL;
             count = prim->pc;
             {
-                register OpDrawStats *st __asm__("$5") = &D_006F2E60; /* DEBT(REG): retain the counter base in $5 during primitive setup. */
-                ptShift = st->submittedTriangles;
-                st->submittedTriangles = ptShift + count;
+                r5 = &D_006F2E60;
+                ptShift = ((OpDrawStats *)r5)->submittedTriangles;
+                ((OpDrawStats *)r5)->submittedTriangles = ptShift + count;
             }
             prim++;
             OP_MD_DRAW_OT_FOG_TRI_UNTEX(prim, count, spr2, vtxBuf, fogBuf);
@@ -1558,8 +1559,8 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
             }
             count = prim->pc;
             {
-                register s32 c __asm__("$3") = D_006F2E60.submittedQuads; /* DEBT(REG): keep the submitted count in $3 across the adjacent packet operations. */
-                D_006F2E60.submittedQuads = c + count;
+                r3 = D_006F2E60.submittedQuads;
+                D_006F2E60.submittedQuads = r3 + count;
             }
             {
                 u32 packetWord = modelPacketWord(spr2); /* DEBT(REG): Save the packet word through v0 before the fog draw. */
@@ -1626,6 +1627,7 @@ u8 *func_002BCB60(OmdH *model, OpMdDrawReq *req)
     register u32 vcnt __asm__("$16");
     register u8 *nbS1 __asm__("$17");
     register OmdH *omd __asm__("$18");
+    register s32 ncnt __asm__("$19");
     s32 count;
     OmdPrimH *prim;
     register u8 *spr2 __asm__("$21");
@@ -1679,13 +1681,13 @@ u8 *func_002BCB60(OmdH *model, OpMdDrawReq *req)
             if (omd->nc != 0) {
                 u32 f20 = flags & 0x20;
                 if (f20 == 0) {
-                    register u8 *mtxPtr __asm__("$16") = mtxBuf;
+                    vcnt = (u32)mtxBuf;
                     nbS1 = MODEL_RENDER(spr)->normals;
-                    func_002D0AF0(mtxPtr, reqBuf->lightPositions, reqBuf->localMatrix);
-                    OP_MD_LOAD_LIGHT_MATRICES(mtxPtr, reqBuf);
+                    func_002D0AF0((u8 *)vcnt, reqBuf->lightPositions, reqBuf->localMatrix);
+                    OP_MD_LOAD_LIGHT_MATRICES((u8 *)vcnt, reqBuf);
                     {
-                        register s32 ncnt __asm__("$19") = omd->nc;
                         u8 *nsrc = reqBuf->geometry.tables.normals;
+                        ncnt = omd->nc;
                         if (ncnt > 0) {
                             nbOut = MODEL_RENDER(spr)->normals;
                             vbOut = MODEL_RENDER(spr)->vertices;
@@ -1750,8 +1752,6 @@ u8 *func_002BCB60(OmdH *model, OpMdDrawReq *req)
     {
         register u64 reglist8 __asm__("$8"); /* DEBT(REG): stage the GIF register list in $8 before the packet store. */
         register OpDrawStats *st __asm__("$8"); /* DEBT(REG): retain the counter base in $8 during primitive setup. */
-        register u64 tag0 __asm__("$5"); /* DEBT(REG): stage the GIF control word in $5 before the packet store. */
-        register u32 *texTab __asm__("$19");
 
 next_prim:
     switch (prim->ptype) {
@@ -1785,28 +1785,12 @@ next_prim:
     case OMD_GT3:
     case OMD_GT3L:
         {
-            u32 p120 = MODEL_TEX0_WORDS(prim)[0];
-            u32 textureBase;
-            u64 reglist;
-            u32 paletteBase;
-            tag0 = 0x902DC00000008001ULL;
-            textureBase = opTextureBase(&reqBuf->textureOffsets.base.texture);
-            __asm__ volatile("" : "+r"(p120), "+r"(tag0), "+r"(textureBase)); /* DEBT(ORDER): load p120 first */
-            reglist = 0x412412412ULL;
-            __asm__("" : "+r"(reglist) : "r"(textureBase)); /* DEBT(ORDER): build reglist before paletteBase */
-            paletteBase = opTextureBase(&reqBuf->textureOffsets.base.palette);
-            __asm__("" : "+r"(paletteBase) : "r"(reglist)); /* DEBT(ORDER): load paletteBase after reglist */
-            __asm__("" : "+r"(p120) : "r"(reglist)); /* DEBT(ORDER): p120 += textureBase after reglist without stalling on paletteBase */
-            p120 += textureBase;
-            __asm__("" : "+r"(tag0) : "r"(paletteBase)); /* DEBT(ORDER): sd 0x1F0 ready right after lhu paletteBase + addu p120 */
-            ((volatile ModelRenderScratch *)spr)->primitiveTag.control = tag0; /* DEBT(ORDER): keep sd 0x1F0, sw 0x120, sd 0x1F8 in order */
-            ((volatile ModelDrawScratch *)spr)->tex0.words[0] = p120;
-            __asm__("" : "+r"(paletteBase) : "r"(p120)); /* DEBT(ORDER): sll paletteBase after sw 0x120 */
-            paletteBase <<= 5;
-            ((volatile ModelRenderScratch *)spr)->primitiveTag.registers = reglist;
-            texTab = D_003F3900;
-            MODEL_DRAW(spr)->tex0.words[1] = *(volatile u32 *)((u8 *)prim + offsetof(OmdPrimH, tex0.words[1])) + paletteBase; /* DEBT(ORDER): keep lw 0xC after sd 0x1F8 */
-            OP_MD_ENV_UV_SCROLL_KICK_FROM_REQ(spr2, texTab, reqBuf);
+            MODEL_RENDER(spr)->primitiveTag.control = 0x902DC00000008001ULL;
+            MODEL_DRAW(spr)->tex0.words[0] = MODEL_TEX0_WORDS(prim)[0] + opTextureBase(&reqBuf->textureOffsets.base.texture);
+            MODEL_RENDER(spr)->primitiveTag.registers = 0x412412412ULL;
+            MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
+            ncnt = (s32)D_003F3900;
+            OP_MD_ENV_UV_SCROLL_KICK_FROM_REQ(spr2, (u32 *)ncnt, reqBuf);
         }
         {
             s32 litVal;
@@ -1856,28 +1840,12 @@ next_prim:
     case OMD_GT4:
     case OMD_GT4L:
         {
-            u32 p120 = MODEL_TEX0_WORDS(prim)[0];
-            u32 textureBase;
-            u64 reglist;
-            u32 paletteBase;
-            tag0 = 0xC02E400000008001ULL;
-            textureBase = opTextureBase(&reqBuf->textureOffsets.base.texture);
-            __asm__ volatile("" : "+r"(p120), "+r"(tag0), "+r"(textureBase)); /* DEBT(ORDER): load p120 first */
-            reglist = 0x412412412412ULL;
-            __asm__("" : "+r"(reglist) : "r"(textureBase)); /* DEBT(ORDER): build reglist before paletteBase */
-            paletteBase = opTextureBase(&reqBuf->textureOffsets.base.palette);
-            __asm__("" : "+r"(paletteBase) : "r"(reglist)); /* DEBT(ORDER): load paletteBase after reglist */
-            __asm__("" : "+r"(p120) : "r"(reglist)); /* DEBT(ORDER): p120 += textureBase after reglist without stalling on paletteBase */
-            p120 += textureBase;
-            __asm__("" : "+r"(tag0) : "r"(paletteBase)); /* DEBT(ORDER): sd 0x1F0 ready right after lhu paletteBase + addu p120 */
-            ((volatile ModelRenderScratch *)spr)->primitiveTag.control = tag0; /* DEBT(ORDER): keep sd 0x1F0, sw 0x120, sd 0x1F8 in order */
-            ((volatile ModelDrawScratch *)spr)->tex0.words[0] = p120;
-            __asm__("" : "+r"(paletteBase) : "r"(p120)); /* DEBT(ORDER): sll paletteBase after sw 0x120 */
-            paletteBase <<= 5;
-            ((volatile ModelRenderScratch *)spr)->primitiveTag.registers = reglist;
-            texTab = D_003F3900;
-            MODEL_DRAW(spr)->tex0.words[1] = *(volatile u32 *)((u8 *)prim + offsetof(OmdPrimH, tex0.words[1])) + paletteBase; /* DEBT(ORDER): keep lw 0xC after sd 0x1F8 */
-            OP_MD_ENV_UV_SCROLL_KICK_FROM_REQ(spr2, texTab, reqBuf);
+            MODEL_RENDER(spr)->primitiveTag.control = 0xC02E400000008001ULL;
+            MODEL_DRAW(spr)->tex0.words[0] = MODEL_TEX0_WORDS(prim)[0] + opTextureBase(&reqBuf->textureOffsets.base.texture);
+            MODEL_RENDER(spr)->primitiveTag.registers = 0x412412412412ULL;
+            MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
+            ncnt = (s32)D_003F3900;
+            OP_MD_ENV_UV_SCROLL_KICK_FROM_REQ(spr2, (u32 *)ncnt, reqBuf);
         }
         {
             s32 c;
@@ -1928,11 +1896,9 @@ next_prim:
             goto next_prim;
         }
         {
-            u64 reglist = 0x412412412ULL;
-            tag0 = 0x902DC00000008001ULL;
-            MODEL_RENDER(spr)->primitiveTag.registers = reglist;
+            MODEL_RENDER(spr)->primitiveTag.control = 0x902DC00000008001ULL;
             MODEL_DRAW(spr)->tex0.words[0] = MODEL_TEX0_WORDS(prim)[0] + opTextureBase(&reqBuf->textureOffsets.base.texture);
-            MODEL_RENDER(spr)->primitiveTag.control = tag0;
+            MODEL_RENDER(spr)->primitiveTag.registers = 0x412412412ULL;
             MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
         }
         {
@@ -2022,9 +1988,9 @@ u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
     int spIdx;
     u8 *vbTmp;
     u8 *fbTmp;
-    register s32 tmp2 __asm__("$2");
+    s32 tmp2;
     register u64 reglist8 __asm__("$8"); /* DEBT(REG): stage the GIF register list in $8 before the packet store. */
-    register u32 *texTab __asm__("$19");
+    register void *r5 __asm__("$5");
 
     (void)stackPad;
     __asm__ volatile("" : "=r"(reqPtr), "=r"(omd), "=r"(keepS0), "=r"(keepS1), "=r"(keepS2)
@@ -2032,16 +1998,16 @@ u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
 
     spIdx = D_004F3F80;
     {
-        register u8 **spTab __asm__("$5") = D_00703F20.cursor; /* DEBT(REG): Keep the scratch stack base live through the cursor update. */
         u8 *nextSpr;
-        spr = spTab[spIdx];
+        r5 = D_00703F20.cursor;
+        spr = ((u8 **)r5)[spIdx];
         spIdx++;
         D_004F3F80 = spIdx;
         spr2 = spr;
         nextSpr = spr + 0x1800;
         reqBuf = &MODEL_RENDER(spr)->state.request;
         __asm__("" : "+r"(spr2), "+r"(nextSpr), "+r"(reqBuf)); /* DEBT(ORDER): move $t9, addiu $v1 before addiu $s6 */
-        spTab[spIdx] = nextSpr;
+        ((u8 **)r5)[spIdx] = nextSpr;
     }
 
     OP_MD_COPY_QW(reqBuf, reqPtr);
@@ -2049,8 +2015,8 @@ u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
     OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.matrix, reqPtr + 0x20);
     OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.viewMatrix, reqPtr + 0x30);
     {
-        register u8 *src4 __asm__("$5") = reqPtr + 0x40;
-        OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.x40, src4);
+        r5 = reqPtr + 0x40;
+        OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.x40, (u8 *)r5);
     }
     reqPtr = (u8 *)reqBuf;
     __asm__ volatile("sq $0, 0x1E0(%0)" : : "r"(spr2) : "memory");
@@ -2155,8 +2121,8 @@ next_prim:
         MODEL_DRAW(spr)->tex0.words[0] = MODEL_TEX0_WORDS(prim)[0] + opTextureBase(&reqBuf->textureOffsets.base.texture);
         MODEL_RENDER(spr)->primitiveTag.registers = 0x412412412ULL;
         MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
-        texTab = D_003F3900;
-        OP_MD_ENV_UV_SCROLL_KICK_FROM_REQ(spr2, texTab, reqBuf);
+        count = (s32)D_003F3900;
+        OP_MD_ENV_UV_SCROLL_KICK_FROM_REQ(spr2, (u32 *)count, reqBuf);
         count = prim->pc;
         OP_MD_ADD_STAT_S8(submittedTriangles, count);
         prim++;
@@ -2185,8 +2151,8 @@ next_prim:
         MODEL_DRAW(spr)->tex0.words[0] = MODEL_TEX0_WORDS(prim)[0] + opTextureBase(&reqBuf->textureOffsets.base.texture);
         MODEL_RENDER(spr)->primitiveTag.registers = 0x412412412412ULL;
         MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
-        texTab = D_003F3900;
-        OP_MD_ENV_UV_SCROLL_KICK_FROM_REQ(spr2, texTab, reqBuf);
+        count = (s32)D_003F3900;
+        OP_MD_ENV_UV_SCROLL_KICK_FROM_REQ(spr2, (u32 *)count, reqBuf);
         count = prim->pc;
         {
             s32 c = D_006F2E60.submittedQuads;
@@ -2212,6 +2178,7 @@ next_prim:
 u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
 {
     register void *r2_6_1 __asm__("$6");
+    register u8 *mvp __asm__("$8");
     register float *mtx __asm__("$16"); /* DEBT(REG): Keep the clip matrix in s0 through the view transform. */
     OmdH *omd = omdArg;
     register u8 *vertSrc __asm__("$18");
@@ -2231,16 +2198,16 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
 
     spIdx = D_004F3F80;
     {
-        register u8 **spTab __asm__("$6") = D_00703F20.cursor; /* DEBT(REG): Keep the scratch stack base live through the cursor update. */
         u8 *nextSpr;
-        spr = spTab[spIdx];
+        r2_6_1 = D_00703F20.cursor;
+        spr = ((u8 **)r2_6_1)[spIdx];
         spIdx++;
         D_004F3F80 = spIdx;
         spr2 = spr;
         nextSpr = spr + 0x1800;
         reqBuf = &MODEL_RENDER(spr)->state.request;
         __asm__("" : "+r"(spr2), "+r"(nextSpr), "+r"(reqBuf)); /* DEBT(ORDER): move $s4, addiu $v1 before addiu $s6 */
-        spTab[spIdx] = nextSpr;
+        ((u8 **)r2_6_1)[spIdx] = nextSpr;
     }
 
     {
@@ -2301,13 +2268,11 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
 
     {
         register u8 *scrBuf __asm__("$7") = reqBuf->workBuffer;
-        register u8 *mvp __asm__("$8") = reqBuf->matrix;
         register s32 vcnt __asm__("$14");
         register u8 *clipBuf __asm__("$9");
-        register s32 primOfs __asm__("$16"); /* DEBT(REG): keep the header offset live until the buffers are ready in $16. */
-        register u8 *rawOut __asm__("$14");
         register s32 tmp3 __asm__("$3");
         u32 gsFlag;
+        mvp = reqBuf->matrix;
         tmp15 = 0;
 
         MODEL_RENDER(spr)->normals = scrBuf;
@@ -2336,28 +2301,27 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
         {
             u32 rf = reqBuf->flags;
             u32 of = omd->flag;
-            register float *clipMtx __asm__("$3"); /* DEBT(REG): Supply the clip transform in v1 to the VU block. */
             register u8 *src __asm__("$13");
             register u8 *dstScr __asm__("$12");
             register u8 *dstClip __asm__("$11");
             register u8 *dstRaw __asm__("$10");
             *(u_long128 *)(spr + offsetof(ModelRenderScratch, modelMatrix.row[3])) = *(u_long128 *)(mvp + 0x30);
             if ((rf | of) & 0x400) {
-                clipMtx = mtx;
+                tmp3 = (s32)mtx;
                 src = vertSrc;
                 dstScr = scrBuf;
                 dstClip = clipBuf;
                 dstRaw = r2_6_1;
-                OP_MD_LOAD_CLIP_MTX(mvp, clipMtx, tmp15);
+                OP_MD_LOAD_CLIP_MTX(mvp, (float *)tmp3, tmp15);
                 if (vcnt <= 0) {
                     goto f32_zero;
                 }
                 {
                     s32 n = vcnt;
-                    primOfs = omd->pa;
-                    rawOut = r2_6_1;
+                    mtx = (float *)omd->pa;
+                    vcnt = (s32)r2_6_1;
                     gsFlag = reqBuf->drawId;
-                    __asm__("" : : "r"(primOfs), "r"(rawOut), "r"(gsFlag)); /* DEBT(ORDER): load before F32 loop */
+                    __asm__("" : : "r"(mtx), "r"(vcnt), "r"(gsFlag)); /* DEBT(ORDER): load before F32 loop */
                     do {
                         OP_MD_TRANSFORM_CLIP_VERT_F32(src, dstScr, dstRaw, dstClip);
                         src += 0x10;
@@ -2369,21 +2333,21 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
                     goto setup_gs;
                 }
             } else {
-                clipMtx = mtx;
+                tmp3 = (s32)mtx;
                 src = vertSrc;
                 dstScr = scrBuf;
                 dstClip = clipBuf;
                 dstRaw = r2_6_1;
-                OP_MD_LOAD_CLIP_MTX(mvp, clipMtx, tmp15);
+                OP_MD_LOAD_CLIP_MTX(mvp, (float *)tmp3, tmp15);
                 tmp3 = vcnt;
                 __asm__("" : "+r"(dstRaw)); /* DEBT(REG): keep dstRaw in $t2 */
-                rawOut = dstRaw;
+                vcnt = (s32)dstRaw;
                 if (tmp3 <= 0) {
                     goto s16_zero;
                 }
-                primOfs = omd->pa;
+                mtx = (float *)omd->pa;
                 gsFlag = reqBuf->drawId;
-                __asm__("" : : "r"(primOfs), "r"(rawOut), "r"(gsFlag)); /* DEBT(ORDER): load before S16 loop */
+                __asm__("" : : "r"(mtx), "r"(vcnt), "r"(gsFlag)); /* DEBT(ORDER): load before S16 loop */
                 do {
                     OP_MD_TRANSFORM_CLIP_VERT_S16(src, dstScr, dstRaw, dstClip);
                     src += 0x6;
@@ -2397,16 +2361,16 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
         }
 
     f32_zero:
-        rawOut = r2_6_1;
-        primOfs = omd->pa;
-        __asm__("" : "+r"(primOfs) : "r"(rawOut)); /* DEBT(ORDER): keep move t6 before lw s0 */
-        __asm__("" : "+r"(reqBuf) : "r"(primOfs)); /* DEBT(ORDER): schedule lhu t7 after lui s3/s2 so only lui fp cross-jumps */
+        vcnt = (s32)r2_6_1;
+        mtx = (float *)omd->pa;
+        __asm__("" : "+r"(mtx) : "r"(vcnt)); /* DEBT(ORDER): keep move t6 before lw s0 */
+        __asm__("" : "+r"(reqBuf) : "r"(mtx)); /* DEBT(ORDER): schedule lhu t7 after lui s3/s2 so only lui fp cross-jumps */
         gsFlag = reqBuf->drawId;
         goto setup_gs;
 
     s16_zero:
-        primOfs = omd->pa;
-        rawOut = r2_6_1;
+        mtx = (float *)omd->pa;
+        vcnt = (s32)r2_6_1;
         gsFlag = reqBuf->drawId;
 
     setup_gs:
@@ -2418,10 +2382,10 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
             GsEnvPacket *pCE0;
             GsEnvPacket *pD90;
             ModelClipData *clipTab;
-            __asm__ volatile("" : "+r"(primOfs), "+r"(dma75), "+r"(g40), "+r"(regE), "+r"(six)); /* DEBT(ORDER): keep constants and prim in setup_gs */
-            prim = (OmdPrimH *)((u8 *)omd + primOfs);
+            __asm__ volatile("" : "+r"(mtx), "+r"(dma75), "+r"(g40), "+r"(regE), "+r"(six)); /* DEBT(ORDER): keep constants and prim in setup_gs */
+            prim = (OmdPrimH *)((u8 *)omd + (s32)mtx);
             __asm__("" : "+r"(prim)); /* DEBT(ORDER): emit addu $t8 before addiu pCE0/pD90 */
-            rawVtxBuf = rawOut;
+            rawVtxBuf = (u8 *)vcnt;
             pCE0 = &D_006F2CE0;
             pD90 = &D_006F2D90;
             MODEL_DRAW(spr)->dma[0] = dma75;
@@ -2464,9 +2428,7 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
 
     {
         register u64 reglist8 __asm__("$8"); /* DEBT(REG): stage the GIF register list in $8 before the packet store. */
-        register OpDrawStats *st __asm__("$8"); /* DEBT(REG): retain the counter base in $8 during primitive setup. */
         register u64 tag0 __asm__("$5"); /* DEBT(REG): stage the GIF control word in $5 before the packet store. */
-        register u32 *texTab __asm__("$19");
 
 next_prim:
     switch (prim->ptype) {
@@ -2485,10 +2447,10 @@ next_prim:
         count = prim->pc;
         {
             s32 c;
-            st = &D_006F2E60;
-            c = st->submittedTriangles;
+            mvp = (u8 *)&D_006F2E60;
+            c = ((OpDrawStats *)mvp)->submittedTriangles;
             prim++;
-            st->submittedTriangles = c + count;
+            ((OpDrawStats *)mvp)->submittedTriangles = c + count;
         }
         OP_MD_DRAW_CLIP_TRI_UNTEX(prim, count, spr2, rawVtxBuf);
         goto next_prim;
@@ -2513,21 +2475,21 @@ next_prim:
             MODEL_DRAW(spr)->tex0.words[0] = tmp2;
             paletteBase <<= 5;
             MODEL_RENDER(spr)->primitiveTag.control = tag0;
-            texTab = D_003F3900;
-            __asm__("" : "+r"(texTab) : "r"(paletteBase) : "memory"); /* DEBT(ORDER): texTab lo after sd 0x1F0, sll before addiu */
+            count = (s32)D_003F3900;
+            __asm__("" : "+r"(count) : "r"(paletteBase) : "memory"); /* DEBT(ORDER): texTab lo after sd 0x1F0, sll before addiu */
             ((volatile ModelRenderScratch *)spr)->clipTag.control = tag1; /* DEBT(ORDER): keep sd 0x280, 0x288, 0x1F8 in order */
             ((volatile ModelRenderScratch *)spr)->clipTag.registers = reglist;
             MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + paletteBase;
             ((volatile ModelRenderScratch *)spr)->primitiveTag.registers = reglist;
-            OP_MD_ENV_UV_SCROLL_KICK_FROM_REQ(spr2, texTab, reqBuf);
+            OP_MD_ENV_UV_SCROLL_KICK_FROM_REQ(spr2, (u32 *)count, reqBuf);
         }
         count = prim->pc;
         {
             s32 c;
-            st = &D_006F2E60;
-            c = st->submittedTriangles;
+            mvp = (u8 *)&D_006F2E60;
+            c = ((OpDrawStats *)mvp)->submittedTriangles;
             prim++;
-            st->submittedTriangles = c + count;
+            ((OpDrawStats *)mvp)->submittedTriangles = c + count;
         }
         OP_MD_DRAW_CLIP_TRI_TEX(prim, count, spr2, rawVtxBuf);
         goto next_prim;
@@ -2573,13 +2535,13 @@ next_prim:
             MODEL_DRAW(spr)->tex0.words[0] = p120;
             paletteBase <<= 5;
             MODEL_RENDER(spr)->primitiveTag.control = tag0;
-            texTab = D_003F3900;
-            __asm__("" : "+r"(texTab) : "r"(paletteBase) : "memory"); /* DEBT(ORDER): texTab lo after sd 0x1F0, sll before addiu */
+            count = (s32)D_003F3900;
+            __asm__("" : "+r"(count) : "r"(paletteBase) : "memory"); /* DEBT(ORDER): texTab lo after sd 0x1F0, sll before addiu */
             ((volatile ModelRenderScratch *)spr)->clipTag.control = tag1; /* DEBT(ORDER): keep sd 0x280, 0x288, 0x1F8 in order */
             ((volatile ModelRenderScratch *)spr)->clipTag.registers = reglist;
             MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + paletteBase;
             ((volatile ModelRenderScratch *)spr)->primitiveTag.registers = reglist;
-            OP_MD_ENV_UV_SCROLL_KICK_FROM_REQ(spr2, texTab, reqBuf);
+            OP_MD_ENV_UV_SCROLL_KICK_FROM_REQ(spr2, (u32 *)count, reqBuf);
         }
         count = prim->pc;
         {
@@ -2668,7 +2630,7 @@ u8 *op_md_one8(OmdH *omdArg, OpMdDrawReq *reqArg)
     OP_MD_SETUP_COLOR_SPECULAR(reqBuf, spr2);
 
     {
-        register u8 *vb __asm__("$12") = reqBuf->workBuffer;
+        u8 *vb = reqBuf->workBuffer;
         u8 *nb;
         u32 flags;
         register u8 *vbOut __asm__("$14");
@@ -2902,7 +2864,6 @@ u8 *op_md_one8_fog(OmdH *omdArg, OpMdDrawReq *reqArg)
     u32 stackPad[32]; /* DEBT(PADDING): preserve original 0x120 stack frame */
     u8 *reqPtr = (u8 *)reqArg;
     register OmdH *omd __asm__("$17");
-    register u32 keepS2 __asm__("$18");
     register OmdPrimH *prim __asm__("$19"); /* DEBT(REG): retain the advancing primitive cursor through the VU draw loop in $19. */
     register u8 *vtxBuf __asm__("$20");
     register u8 *spr __asm__("$21");
@@ -2915,28 +2876,29 @@ u8 *op_md_one8_fog(OmdH *omdArg, OpMdDrawReq *reqArg)
     u8 *fbTmp;
     register u64 e5 __asm__("$5"); /* DEBT(REG): stage the five A+D selectors in a1 through packet setup. */
     register s32 tmp2 __asm__("$2"); /* DEBT(REG): hold header offset / submitted triangle count in $2. */
-    register u64 reglist6 __asm__("$6"); /* DEBT(REG): stage the GIF register list in $6 before the packet store. */
+    u64 reglist6;
     register OpDrawStats *st3 __asm__("$3"); /* DEBT(REG): retain the counter base in $3 during primitive setup. */
+    register u32 r7 __asm__("$7");
+    register u32 r8 __asm__("$8");
 
     (void)stackPad;
 
     if (op_md_packet_size_check(omdArg, reqArg->packet, 1) != 0) {
         return reqArg->packet;
     }
-    __asm__ volatile("" : "=r"(omd), "=r"(keepS2) : "0"(omdArg) : "memory"); /* DEBT(REG): pin $s1 */
+    __asm__ volatile("" : "=r"(omd) : "0"(omdArg) : "$18", "memory"); /* DEBT(REG): pin $s1 */
 
     spIdx = D_004F3F80;
     {
         u8 **spTab = D_00703F20.cursor;
-        register u8 *nextSpr __asm__("$3"); /* DEBT(REG): Reuse v1 for the next scratch cursor before publishing it. */
         spr = spTab[spIdx];
         spIdx++;
         D_004F3F80 = spIdx;
-        nextSpr = spr + 0x2800;
+        st3 = (OpDrawStats *)(spr + 0x2800);
         spr2 = spr;
         reqBuf = &MODEL_RENDER(spr)->state.request;
         __asm__("" : "+r"(spr2), "+r"(reqBuf)); /* DEBT(ORDER): move $t9 before addiu $s6 */
-        spTab[spIdx] = nextSpr;
+        spTab[spIdx] = (u8 *)st3;
     }
 
     OP_MD_COPY_QW(reqBuf, reqPtr);
@@ -3056,16 +3018,17 @@ next_prim:
         }
         {
             register u32 *texTab __asm__("$9") = D_003F3900;
-            register u32 scrollU __asm__("$8") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
-            u32 scrollV = opUvOffset(&reqBuf->uv.offset.v);
-            OP_MD_OT_UV_SCROLL(spr2, texTab, scrollU, scrollV);
+            u32 scrollV;
+            r8 = opUvOffset(&reqBuf->uv.offset.u);
+            scrollV = opUvOffset(&reqBuf->uv.offset.v);
+            OP_MD_OT_UV_SCROLL(spr2, texTab, r8, scrollV);
         }
         count = prim->pc;
         {
-            register OpDrawStats *st __asm__("$7") = &D_006F2E60; /* DEBT(REG): retain the counter base in $7 during primitive setup. */
-            tmp2 = st->submittedTriangles;
+            r7 = (u32)&D_006F2E60;
+            tmp2 = ((OpDrawStats *)r7)->submittedTriangles;
             prim++;
-            st->submittedTriangles = tmp2 + count;
+            ((OpDrawStats *)r7)->submittedTriangles = tmp2 + count;
         }
         OP_MD_DRAW_ONE8_FOG_TRI_TEX(prim, count, spr2, vtxBuf, fogBuf);
         goto next_prim;
@@ -3093,17 +3056,17 @@ next_prim:
             MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
         }
         {
-            register u32 *texTab __asm__("$8") = D_003F3900;
-            register u32 scrollU __asm__("$7") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
-            register u32 scrollV __asm__("$6") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
-            register u32 r4 __asm__("$4");
+            register u32 scrollV __asm__("$6"); /* DEBT(REG): preserve the UV input register across packet stores. */
             s32 c;
-            OP_MD_OT_UV_SCROLL(spr2, texTab, scrollU, scrollV);
+            r8 = (u32)D_003F3900;
+            r7 = opUvOffset(&reqBuf->uv.offset.u);
+            scrollV = opUvOffset(&reqBuf->uv.offset.v);
+            OP_MD_OT_UV_SCROLL(spr2, (u32 *)r8, r7, scrollV);
             count = prim->pc;
             c = D_006F2E60.submittedQuads;
             prim++;
             D_006F2E60.submittedQuads = c + count;
-            __asm__("" : : "r"(st3), "r"(r4), "r"(e5), "r"(scrollV), "r"(scrollU), "r"(texTab), "r"(omd), "r"(reqPtr), "r"(keepS2)); /* DEBT(REG): keep $s1, $s0, $s2 live */
+            __asm__("" : : "r"(st3), "r"(e5), "r"(scrollV), "r"(r7), "r"(r8), "r"(omd), "r"(reqPtr) : "$18"); /* DEBT(REG): keep $s1, $s0, $s2 live */
         }
         OP_MD_DRAW_ONE8_FOG_QUAD_TEX(prim, count, spr2, vtxBuf, fogBuf);
         goto next_prim;
@@ -3145,22 +3108,24 @@ u8 *func_002C9B78(OmdH *omdArg, OpMdDrawReq *reqArg)
     register u8 *vtxBuf __asm__("$25");
     int spIdx;
     u32 fogVal;
+    register u32 r2 __asm__("$2");
+    register u32 r3 __asm__("$3");
+    register void *r5 __asm__("$5");
 
     (void)stackPad;
     __asm__ volatile("" : "=r"(omd), "=r"(reqPtr), "=r"(keepS2) : "0"(omdArg), "1"(reqArg)); /* DEBT(REG): pin omd=$s0, reqPtr=$s1, reserve $s2 so D_004F3F80 uses $fp */
     spIdx = D_004F3F80;
     {
-        register u8 **spTab __asm__("$5") = D_00703F20.cursor; /* DEBT(REG): Keep the scratch stack base live through the cursor update. */
-        register u8 *nextSpr __asm__("$3"); /* DEBT(REG): Reuse v1 for the next scratch cursor before publishing it. */
-        spr = spTab[spIdx];
+        r5 = D_00703F20.cursor;
+        spr = ((u8 **)r5)[spIdx];
         spIdx++;
         D_004F3F80 = spIdx;
-        nextSpr = spr + 0x1800;
+        r3 = (u32)(spr + 0x1800);
         spr2 = spr;
-        __asm__("" : "+r"(nextSpr), "+r"(spr2)); /* DEBT(ORDER): keep addiu $v1 and move $s5 before addiu $s6 */
+        __asm__("" : "+r"(r3), "+r"(spr2)); /* DEBT(ORDER): keep addiu $v1 and move $s5 before addiu $s6 */
         reqBuf = &MODEL_RENDER(spr)->state.request;
         __asm__("" : "+r"(reqBuf)); /* DEBT(CSE): keep reqBuf in $s6 */
-        spTab[spIdx] = nextSpr;
+        ((u8 **)r5)[spIdx] = (u8 *)r3;
     }
 
     OP_MD_COPY_QW(reqBuf, reqPtr);
@@ -3168,17 +3133,18 @@ u8 *func_002C9B78(OmdH *omdArg, OpMdDrawReq *reqArg)
     OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.matrix, reqPtr + 0x20);
     OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.viewMatrix, reqPtr + 0x30);
     {
-        register u8 *src4 __asm__("$5") = reqPtr + 0x40;
-        OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.x40, src4);
+        r5 = reqPtr + 0x40;
+        OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.x40, (u8 *)r5);
     }
     reqPtr = (u8 *)reqBuf;
 
     __asm__ volatile("sq $0, 0x1E0(%0)" : : "r"(spr2) : "memory");
     {
-        register void *vp0 __asm__("$2") = reqBuf->geometry.tables.points; /* DEBT(REG): test the point override in v0 before loading the model offset. */
-        void *vp = vp0;
+        void *vp;
         void *np;
-        if (vp0 == 0) {
+        r2 = (u32)reqBuf->geometry.tables.points;
+        vp = (void *)r2;
+        if (r2 == 0) {
             s32 vofs = omd->va;
             vp = (u8 *)omd + vofs;
         }
@@ -3217,8 +3183,7 @@ u8 *func_002C9B78(OmdH *omdArg, OpMdDrawReq *reqArg)
             OP_MD_TRANSFORM_VERTS(omd, reqPtr, spr2);
             {
                 register s32 normCnt __asm__("$12") = omd->nc;
-                register u32 bit20 __asm__("$2");
-                if (normCnt != 0 && !(bit20 = rflags & 0x20)) {
+                if (normCnt != 0 && !(r2 = rflags & 0x20)) {
                     func_002D0F58(omd, reqBuf, spr);
                 }
             }
@@ -3285,11 +3250,10 @@ next_prim:
         MODEL_RENDER(spr)->primitiveTag.control = 0x903DC00000008001ULL;
         {
             u32 t0 = opTextureBase(&reqBuf->textureOffsets.base.texture);
-            register u32 t1 __asm__("$3");
             MODEL_DRAW(spr)->tex0.words[0] = MODEL_TEX0_WORDS(prim)[0] + t0;
             MODEL_RENDER(spr)->primitiveTag.registers = 0x412412412ULL;
-            t1 = opTextureBase(&reqBuf->textureOffsets.base.palette);
-            MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (t1 << 5);
+            r3 = opTextureBase(&reqBuf->textureOffsets.base.palette);
+            MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (r3 << 5);
         }
         OP_MD_UNPACK_PRIM_COLOR(prim, spr2);
         OP_MD_UV_SCROLL_AND_KICK_STATE(reqBuf, spr2);
@@ -3332,7 +3296,7 @@ void func_002CA930(OmdH *omdArg, OpMdDrawReq *reqArg, const Oef2Texture *envTexA
     register OmdPrimH *prim __asm__("$24"); /* DEBT(REG): retain the advancing primitive cursor through the VU draw loop in $24. */
     register u8 *vtxBuf __asm__("$25"); /* DEBT(REG): hold vertex buffer for VU setup. */
     u8 *envBuf;
-    register u64 tex0 __asm__("$6"); /* DEBT(REG): supply TEX0 to the packet writer in $6. */
+    register s64 tex0 __asm__("$6");
     register u32 *texTab __asm__("$8"); /* DEBT(REG): keep the UV table base live across packet writes. */
     register u32 scrollV __asm__("$9"); /* DEBT(REG): preserve the UV input register across packet stores. */
 
@@ -3348,8 +3312,8 @@ void func_002CA930(OmdH *omdArg, OpMdDrawReq *reqArg, const Oef2Texture *envTexA
     reqBuf = func_002B73D8(omd, reqBuf, spr);
 
     {
-        register u32 col __asm__("$6") = reqBuf->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */
-        OP_MD_UNPACK_COLOR(col);
+        tex0 = (s32)reqBuf->color.packed;
+        OP_MD_UNPACK_COLOR(tex0);
     }
     OP_MD_STORE_COLOR(spr);
     {
@@ -3531,13 +3495,12 @@ u8 *func_002CBCC0(OmdH *omdArg, OpMdDrawReq *reqArg, s32 zValArg, u32 alphaRegAr
             u64 dmaTag = 0x70000004ULL;
             u64 gifTag0 = 0x3000000000008001ULL;
             u64 gifTag1 = 0xEEEEEEEEULL;
-            register u8 *env0 __asm__("$3"); /* DEBT(REG): keep the environment base in v1 across both packet writes. */
 
             MODEL_GS(spr)->setup.dma[0] = dmaTag;
             MODEL_GS(spr)->setup.dma[1] = 0ULL;
             __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): store 0x408 before 0x410 */
             /* DEBT(CAST): keep individual word loads independent of the full GS entries. */
-            env0 = (u8 *)&D_006F2CE0;
+            tmp3 = (s32)&D_006F2CE0;
             MODEL_GS(spr)->setup.gif[0] = gifTag0;
             __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): sd 0x410 before lui c03 */
             {
@@ -3546,20 +3509,20 @@ u8 *func_002CBCC0(OmdH *omdArg, OpMdDrawReq *reqArg, s32 zValArg, u32 alphaRegAr
                 w2 = 0x30000;
                 MODEL_GS(spr)->setup.gif[1] = gifTag1;
                 w2 |= 0xD;
-                __asm__("" : "+r"(w2), "+r"(env0)); /* DEBT(ORDER): ori c03 before loading q60 */
-                q60 = *(u_long128 *)(env0 + offsetof(GsEnvPacket, test));
-                d68 = *(u64 *)(env0 + offsetof(GsEnvPacket, test.ad.reg));
+                __asm__("" : "+r"(w2), "+r"(tmp3)); /* DEBT(ORDER): ori c03 before loading q60 */
+                q60 = *(u_long128 *)((u8 *)tmp3 + offsetof(GsEnvPacket, test));
+                d68 = *(u64 *)((u8 *)tmp3 + offsetof(GsEnvPacket, test.ad.reg));
                 __asm__("" : "+r"(q60), "+r"(d68)); /* DEBT(ORDER): lq 0x60 before ld 0x68 */
                 MODEL_GS(spr)->setup.test.low = w2;
                 MODEL_GS(spr)->setup.test.reg = d68;
                 MODEL_GS(spr)->restore.test = q60;
             }
             {
-                u64 d28 = *(u64 *)(env0 + offsetof(GsEnvPacket, frame.ad.reg));
+                u64 d28 = *(u64 *)((u8 *)tmp3 + offsetof(GsEnvPacket, frame.ad.reg));
                 u_long128 q20;
                 __asm__ volatile("" : "+r"(d28) : : "memory"); /* DEBT(ORDER): ld 0x28 before lw 0x20 */
-                w2 = *(u32 *)(env0 + offsetof(GsEnvPacket, frame));
-                q20 = *(u_long128 *)(env0 + offsetof(GsEnvPacket, frame));
+                w2 = *(u32 *)((u8 *)tmp3 + offsetof(GsEnvPacket, frame));
+                q20 = *(u_long128 *)((u8 *)tmp3 + offsetof(GsEnvPacket, frame));
                 MODEL_GS(spr)->setup.frame.low = w2;
                 MODEL_GS(spr)->setup.frame.high = alphaReg;
                 __asm__ volatile("" : "+r"(d28), "+r"(q20) : : "memory"); /* DEBT(ORDER): sw 0x434 before sd 0x438 */
@@ -3567,14 +3530,14 @@ u8 *func_002CBCC0(OmdH *omdArg, OpMdDrawReq *reqArg, s32 zValArg, u32 alphaRegAr
                 MODEL_GS(spr)->restore.frame = q20;
             }
 
-            MODEL_GS(spr)->setup.zbuf.low = *(u32 *)(env0 + offsetof(GsEnvPacket, zbuf));
+            MODEL_GS(spr)->setup.zbuf.low = *(u32 *)((u8 *)tmp3 + offsetof(GsEnvPacket, zbuf));
             MODEL_GS(spr)->setup.zbuf.high = 0;
-            MODEL_GS(spr)->setup.zbuf.reg = *(u64 *)(env0 + offsetof(GsEnvPacket, zbuf.ad.reg));
+            MODEL_GS(spr)->setup.zbuf.reg = *(u64 *)((u8 *)tmp3 + offsetof(GsEnvPacket, zbuf.ad.reg));
             MODEL_GS(spr)->restore.dma[0] = dmaTag;
             MODEL_GS(spr)->restore.dma[1] = 0ULL;
             MODEL_GS(spr)->restore.gif[0] = gifTag0;
             MODEL_GS(spr)->restore.gif[1] = gifTag1;
-            MODEL_GS(spr)->restore.zbuf = *(u_long128 *)(env0 + offsetof(GsEnvPacket, zbuf));
+            MODEL_GS(spr)->restore.zbuf = *(u_long128 *)((u8 *)tmp3 + offsetof(GsEnvPacket, zbuf));
         }
     }
 
@@ -3588,18 +3551,17 @@ u8 *func_002CBCC0(OmdH *omdArg, OpMdDrawReq *reqArg, s32 zValArg, u32 alphaRegAr
     OP_MD_LOAD_CLIP_BOUNDS(&D_004F43A0);
 
     {
-        register u32 *texTab __asm__("$19");
-        register u32 r4 __asm__("$4"), r5 __asm__("$5"), r6 __asm__("$6"), r7 __asm__("$7");
+        register u32 r7 __asm__("$7");
+        register s64 r8 __asm__("$8");
 
 next_prim:
     switch (prim->ptype) {
     case OMD_G3:
         {
             u64 tag0 = 0x6025C00000008001ULL;
-            register u64 reglist __asm__("$8"); /* DEBT(REG): stage the GIF register list in $8 before the packet store. */
-            reglist = 0x414141ULL;
+            r8 = 0x414141ULL;
             MODEL_RENDER(spr)->primitiveTag.control = tag0;
-            MODEL_RENDER(spr)->primitiveTag.registers = reglist;
+            MODEL_RENDER(spr)->primitiveTag.registers = r8;
         }
         OP_MD_KICK_STATE(spr2);
         count = prim->pc;
@@ -3613,8 +3575,8 @@ next_prim:
         MODEL_DRAW(spr)->tex0.words[0] = MODEL_TEX0_WORDS(prim)[0] + opTextureBase(&reqBuf->textureOffsets.base.texture);
         MODEL_RENDER(spr)->primitiveTag.registers = 0x412412412ULL;
         MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
-        texTab = D_003F3900;
-        OP_MD_ENV_UV_SCROLL_KICK_FROM_REQ(spr2, texTab, reqBuf);
+        count = (s32)D_003F3900;
+        OP_MD_ENV_UV_SCROLL_KICK_FROM_REQ(spr2, (u32 *)count, reqBuf);
         count = prim->pc;
         OP_MD_ADD_STAT_S8(submittedTriangles, count);
         prim++;
@@ -3636,7 +3598,7 @@ next_prim:
             c = D_006F2E60.submittedQuads;
             prim++;
             D_006F2E60.submittedQuads = c + count;
-            __asm__("" : : "r"(tmp3), "r"(r4), "r"(r5), "r"(r6), "r"(r7));
+            __asm__("" : : "r"(tmp3), "r"(r7));
         }
         OP_MD_DRAW_SHADOW_QUAD_UNTEX(prim, count, spr2, vtxBuf);
         goto next_prim;
@@ -3648,9 +3610,9 @@ next_prim:
         MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
         {
             u32 scrollU = opUvOffset(&reqBuf->uv.offset.u);
-            register u32 scrollV __asm__("$8") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
-            texTab = D_003F3900;
-            OP_MD_ENV_UV_SCROLL_AND_KICK(spr2, texTab, scrollU, scrollV);
+            r8 = (s32)opUvOffset(&reqBuf->uv.offset.v);
+            count = (s32)D_003F3900;
+            OP_MD_ENV_UV_SCROLL_AND_KICK(spr2, (u32 *)count, scrollU, r8);
         }
         count = prim->pc;
         {
@@ -3658,7 +3620,7 @@ next_prim:
             c = D_006F2E60.submittedQuads;
             prim++;
             D_006F2E60.submittedQuads = c + count;
-            __asm__("" :  : "r"(tmp3), "r"(r4), "r"(r5), "r"(r6), "r"(r7), "r"(normBuf), "r"(omd), "r"(alphaReg), "r"(zVal)); /* DEBT(REG): keep $s7, $s0, $s2, $s1 live */
+            __asm__("" : : "r"(tmp3), "r"(r7), "r"(normBuf), "r"(omd), "r"(alphaReg), "r"(zVal)); /* DEBT(REG): keep $s7, $s0, $s2, $s1 live */
         }
         OP_MD_DRAW_SHADOW_QUAD_TEX(prim, count, spr2, vtxBuf);
         goto next_prim;
@@ -3800,11 +3762,11 @@ void *func_002CD590(OpShapePacket *shapeArg, ShapeDrawParams *draw)
     __asm__("" : "+r"(flags), "+r"(shapeFlags)); /* DEBT(CSE): recompute flag tests after VU0 loop */
 
     {
-        register u32 cnt __asm__("$7") = drawn; /* DEBT(REG): reuse a3 for the emitted primitive count */
-        tmp4 = D_006F2E60.drawnShapes + cnt;
+        attrs = (u8 *)drawn;
+        tmp4 = D_006F2E60.drawnShapes + (u32)attrs;
         D_006F2E60.drawnShapes = tmp4;
         primFog = (flags & 0x800) ? 0x20 : 0;
-        if (cnt != 0) {
+        if ((u32)attrs != 0) {
             if (flags & 0x18) {
                 GsEnvPacket *env = &D_006F2CE0;
                 ShapeRestore *restore = (ShapeRestore *)pkt;
@@ -3826,12 +3788,12 @@ void *func_002CD590(OpShapePacket *shapeArg, ShapeDrawParams *draw)
                 }
 
                 if (shapeFlags & 8) {
-                    u64 lo = (u64)(u16)cnt | 0xE000000000000000ULL;
+                    u64 lo = (u64)(u16)(u32)attrs | 0xE000000000000000ULL;
                     u64 hi = ((u64)(primFog | 0x54) << 47) | 0x0000400000000000ULL;
                     hdr->body.override.draw.registers = 0x00412412412412E6ULL;
                     hdr->body.override.draw.control = lo | hi;
                 } else {
-                    u64 lo = (u64)(u16)cnt | 0x7000000000000000ULL;
+                    u64 lo = (u64)(u16)(u32)attrs | 0x7000000000000000ULL;
                     u64 hi = ((u64)(primFog | 0x56) << 47) | 0x0000400000000000ULL;
                     hdr->body.override.draw.registers = 0x042412E6ULL;
                     hdr->body.override.draw.control = lo | hi;
@@ -3847,18 +3809,18 @@ void *func_002CD590(OpShapePacket *shapeArg, ShapeDrawParams *draw)
                 hdr->setup.registers = 8ULL;
                 hdr->clamp[0] = 5ULL;
                 if (shapeFlags & 8) {
-                    u64 lo = (((u64)cnt | 0x8000ULL) & 0xFFFFULL) | 0xE000000000000000ULL;
+                    u64 lo = (((u64)(u32)attrs | 0x8000ULL) & 0xFFFFULL) | 0xE000000000000000ULL;
                     u64 hi = ((u64)(primFog | 0x54) << 47) | 0x0000400000000000ULL;
                     hdr->body.draw.control = lo | hi;
                     hdr->body.draw.registers = 0x00412412412412E6ULL;
                 } else {
-                    u64 lo = (((u64)cnt | 0x8000ULL) & 0xFFFFULL) | 0x7000000000000000ULL;
+                    u64 lo = (((u64)(u32)attrs | 0x8000ULL) & 0xFFFFULL) | 0x7000000000000000ULL;
                     u64 hi = ((u64)(primFog | 0x56) << 47) | 0x0000400000000000ULL;
                     hdr->body.draw.control = lo | hi;
                     hdr->body.draw.registers = 0x042412E6ULL;
                 }
             }
-            __asm__("" : : "r"(cnt), "r"(shapeFlags), "r"(primFog)); /* DEBT(REG): keep cnt ($a3), shapeFlags ($t9), primFog ($t0) live across GIFtag setup */
+            __asm__("" : : "r"(attrs), "r"(shapeFlags), "r"(primFog)); /* DEBT(REG): keep cnt ($a3), shapeFlags ($t9), primFog ($t0) live across GIFtag setup */
 
             qwc = (s32)(pkt - (u8 *)hdr) / 16;
             if (flags & 4) {
