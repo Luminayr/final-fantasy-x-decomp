@@ -97,9 +97,8 @@ next_prim:
             register u32 t8 __asm__("$3");
             register u32 t12 __asm__("$2");
             *(u32 *)&spr->prim_col[3] = c128;
-            __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): sw 0x2EC before building reglist */
             reglist = 0x0000000412412412UL;
-            __asm__("" : "+r"(c128) : "r"(reglist)); /* DEBT(ORDER): build reglist before sw 0x2E0..0x2E8 */
+            __asm__ volatile("" : "+r"(c128) : "r"(reglist) : "memory"); /* DEBT(ORDER): sw 0x2EC before building reglist */
             *(volatile u32 *)&spr->prim_col[0] = c128;
             *(volatile u32 *)&spr->prim_col[1] = c128;
             *(u32 *)&spr->prim_col[2] = c128;

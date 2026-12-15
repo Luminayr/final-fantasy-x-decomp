@@ -245,11 +245,10 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
         /* DEBT(REG): Keep tags in $7 for the assignment from reglist. */
         register u_long64 *tags __asm__("$7") = (u_long64 *)&buf->point_tag;
         /* DEBT(ORDER): Keep point, tags live across this point. */
-        __asm__ volatile("" : "+r"(point), "+r"(tags));
         *(u_long64 *)&buf->point_tag = point;
         reglist = 0x41;
         /* DEBT(ORDER): Keep reglist live across this point. */
-        __asm__ volatile("" : "+r"(reglist));
+        __asm__ volatile("" : "+r"(point), "+r"(tags), "+r"(reglist));
         line = 0x2025400000000001UL;
         /* DEBT(ORDER): Keep line live across this point. */
         __asm__ volatile("" : "+r"(line));

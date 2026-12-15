@@ -186,9 +186,8 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
         /* DEBT(REG): Keep next in $5 for the assignment from bank_index + 1. */
         register int next __asm__("$5");
         /* DEBT(ORDER): Require &view, &fog_params, &fog_color, &transform at this point to constrain instruction scheduling. */
-        __asm__("" : "+r"(header) : "r"(&view), "r"(&fog_params), "r"(&fog_color), "r"(&transform));
+        __asm__("" : "+r"(header) : "r"(&view), "r"(&fog_params), "r"(&fog_color), "r"(&transform), "m"(*SETUP));
         /* DEBT(ORDER): Keep header live across this point with *SETUP available. */
-        __asm__("" : "+r"(header) : "m"(*SETUP));
         do {
             int slots;
             /* DEBT(REG): Keep start in $16 for the assignment from first. */
@@ -429,15 +428,13 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
                 /* DEBT(ORDER): Keep out live across this point with type available. */
                 __asm__("" : "+r"(out) : "r"(type));
                 /* DEBT(ORDER): Keep first live across this point with wait_arg available. */
-                __asm__("" : "+r"(first) : "r"(wait_arg));
                 side ^= 1;
                 /* DEBT(ORDER): Toggle banks before forming the partial packet tag. */
-                __asm__("" : "+r"(side));
+                __asm__("" : "+r"(first), "+r"(side) : "r"(wait_arg));
                 out = (Word *)((u32)out | 0x2100);
                 /* DEBT(ORDER): Keep the bank selection ahead of the tag merge. */
-                __asm__ volatile("" : : "r"(side));
+                __asm__ volatile("" : "+r"(wait_mode) : "r"(side));
                 /* DEBT(ORDER): Keep wait_mode live across this point. */
-                __asm__("" : "+r"(wait_mode));
                 size |= type;
                 if (!side) out = first;
                 bank->w[0] = size;
