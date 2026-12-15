@@ -214,9 +214,9 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                 do {
                     {
                         register u32 k160 __asm__("$2") = 0xA0;
-                        register u32 v1m __asm__("$3");
+                        u32 v1m;
                         u32 v0m;
-                        v1m = (u32)j * k160;
+                        v1m = (u32)k160 * j;
                         v0m = (v1m + (u32)list) + 0x20;
                         j++;
                         msg.w[0] = (u32)p80a0;

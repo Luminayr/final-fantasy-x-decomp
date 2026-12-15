@@ -217,8 +217,7 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                         do {
                             F7Particle *p_base = pool->ents;
                             /* DEBT(REG): Use a1 for the particle stride in the ring address calculation. */
-                            register u32 stride __asm__("$5") = 48;
-                            /* DEBT(REG): Use a0 for the ring index before multiplication by the particle stride. */
+                            /* DEBT(REG): Use a0 for the ring index before multiplication by the particle 48. */
                             register u32 rem __asm__("$4") = pool->cur_idx % pool->count;
                             /* DEBT(REG): Keep the jitter range in a saved float register across both random draws. */
                             register float f2 __asm__("$f20") = 2.0f;
@@ -229,7 +228,7 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
 
                             /* DEBT(ORDER): Take the remainder before computing the particle address. */
                             __asm__("" : "+r"(rem));
-                            pt = (F7Particle *)((u8 *)p_base + rem * stride);
+                            pt = (F7Particle *)((u8 *)p_base + rem * 48);
                             pt->f10 = e->f70 + func_002B3DB0(f2);
                             pt->f14 = sub->f40 * f256;
                             pt->f18 = sub->f44 * (1.0f / 4096.0f);

@@ -246,7 +246,7 @@ retry:
         P6Node30 *s0;
         P6RotNode30 *s3;
         /* DEBT(REG): Keep the node address in $18 while filling the message. */
-        register CharacterTransform *s2 __asm__("$18");
+        CharacterTransform *s2;
         P6Node30 *s4;
         P6Node30 *s5;
         /* DEBT(REG): Keep the node address in $17 while filling the message. */
@@ -262,7 +262,7 @@ retry:
         s0 = (P6Node30 *)(hs0 + 0x1200);
         /* DEBT(ORDER): Keep s0 live across this scheduling point. */
         s3 = (P6RotNode30 *)(hs3 + 0x1010);
-        s2 = (CharacterTransform *)(hs2 + 0x19B0);
+        s2 = (CharacterTransform *)(0x19B0 + hs2);
         /* DEBT(ORDER): Keep s2 live across this scheduling point. */
         __asm__ volatile("" : "+r"(s0), "+r"(s2));
         s4 = &s0[1];
