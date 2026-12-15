@@ -250,10 +250,9 @@ static inline void call_a788_51(void *a1, void *a2, void *a5) {
     Call6 c;
     Call6 *p = &c;
     void *r4 = g_668;
-    register void *r3 __asm__("$2") = g_790;
+    void *r3;
     void *a0;
-    __asm__ __volatile__("" : "+r"(r4));
-    __asm__ __volatile__("" : "+r"(r3));
+    r3 = g_790;
     p->a1 = a1;
     __asm__ __volatile__("" : : "m"(p->a1));
     a0 = g_19b0;
@@ -448,9 +447,8 @@ void func_01B020B8(Arg20B8 *arg)
             p1840 = g_1840;
 
             call_7d10_v(pa, pa48);
-            one = 1.0f;
-            __asm__ __volatile__("" : "+f"(one));
             call_4130(g_1090, &pa->f20);
+            one = 1.0f;
 
             pb = &g_11f0[1];
             call_7d10_pb(pb, g_a48, pa, one);

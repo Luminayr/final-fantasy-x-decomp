@@ -120,8 +120,7 @@ void func_01B02F58(P8Task *task) {
         func_002DD318(mat, mat, elem->angle);
         {
             /* DEBT(REG): Preserve the rotated offset address in s2 across matrix calls. */
-            register float *pv1 __asm__("$18") = v1;
-            func_002DCE08(pv1, mat, v0);
+            func_002DCE08(v1, mat, v0);
             func_01B079E8(i, elem->matrix, elem->rotation);
             func_002DD998(&elem->matrix[0], &elem->matrix[0], elem->scale[0]);
             func_002DD998(&elem->matrix[4], &elem->matrix[4], elem->scale[1]);
@@ -134,7 +133,7 @@ void func_01B02F58(P8Task *task) {
                                  "vadd.xyz $vf1, $vf1, $vf2\n"
                                  "sqc2     $vf1, 0(%2)"
                                  :
-                                 : "r"(work->ground), "r"(pv1), "r"(dst)
+                                 : "r"(work->ground), "r"(v1), "r"(dst)
                                  : "memory");
             } else {
                 elem->matrix[12] = elem->position[0];

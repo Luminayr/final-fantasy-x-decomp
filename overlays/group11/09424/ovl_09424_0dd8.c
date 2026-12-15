@@ -82,7 +82,8 @@ void ovl_09424_0dd8(TaskDD8 *a0)
     pD0 = &s4->vecD0;
     func_01B01350(pD0);
     {
-        register Vec4 *p10 __asm__("$17") = &v10;
+        Vec4 *p10;
+        p10 = &v10;
         __asm__ volatile("lq       $7, 0(%1)\n"
                          "sq       $7, 0(%0)"
                          :

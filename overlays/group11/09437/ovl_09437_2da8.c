@@ -63,9 +63,8 @@ void func_01B02DA8(void)
     copy_vec(s4 + 0x1BE0, sp0);
     copy_vec(s4 + 0x1C00, sp0);
     {
-        register u8 *a1 __asm__("$5") = s0;
-        __asm__("" : "+r"(a1));
-        func_01B04D38(1, a1);
+        __asm__("" : "+r"(s0));
+        func_01B04D38(1, s0);
     }
 
     s0 = s4 + 0x130;

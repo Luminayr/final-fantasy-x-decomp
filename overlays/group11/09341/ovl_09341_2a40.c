@@ -65,8 +65,7 @@ void ovl_09341_2a40(Arg2A40 *a)
         a2->f94 = 20000.0f;
         a2->hB6 = 0;
         __asm__ __volatile__("");
-        a2->w90 = 0;
-        __asm__ __volatile__("");
         a2->w98 = 0;
+        a2->w90 = 0;
     }
 }

@@ -117,9 +117,8 @@ void ovl_09132_16f0(Ovl9124Eff *eff)
             v0[4] = p610;
         }
         *(void *volatile *)&m0[9] = p288;
-        *(volatile float *)&eff->f140 = f0;
-        __asm__("" : "+f"(f0) : "m"(eff->f140));
         eff->f144 = f0;
+        *(volatile float *)&eff->f140 = f0;
         m16 = v0;
     }
     fn_ovl_6bb0(m16);

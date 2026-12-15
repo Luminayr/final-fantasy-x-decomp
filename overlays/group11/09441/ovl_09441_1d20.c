@@ -39,8 +39,7 @@ void func_01B01D20(void) {
     copy_vec(s->destination, s->objects[0].trans.f);
     {
         /* DEBT(REG): Load the duration in $3 before copying the center. */
-        register s32 c120 __asm__("$3") = 120;
-        s->moveFrames = c120;
+        s->moveFrames = 120;
     }
     copy_vec_r(v0, center);
     v2[2] = 105.0f;

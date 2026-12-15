@@ -9,10 +9,11 @@ void func_01B05C40(void) {
 
 void func_01B05C58(void) {
     /* DEBT(REG): Retain the manager in s1 across both particle starts. */
-    register P8PppMgr *d __asm__("$17") = &D_01B0DEB0;
+    P8PppMgr *d;
     FlightScene *s = D_01B0DF78;
     P8PObj *w = &s->objects[5];
 
+    d = &D_01B0DEB0;
     func_01B09F18(d, w, 5, 0, 0, 0, 0.4f);
     __asm__ volatile("lq       $7, 0(%1)\n"
                      "sq       $7, 0(%0)"

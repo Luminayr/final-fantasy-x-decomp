@@ -216,9 +216,10 @@ void func_01B08A98(Ovl09086BCtx *arg0) {
 
     if (s2->flags & 2) {
         float *v30 = s2->v30;
-        register float *v50 __asm__("$2") = s2->v50;
+        float *v50;
         float f60;
         float f64;
+        v50 = s2->v50;
         __asm__ volatile("lqc2     $vf31, 0x0(%0)\n"
                          "lqc2     $vf30, 0x0(%1)\n"
                          "lqc2     $vf29, 0x0(%2)\n"
@@ -243,7 +244,8 @@ void func_01B08A98(Ovl09086BCtx *arg0) {
                              : "memory");
         } else {
             float *v40 = s2->v40;
-            register float *v50 __asm__("$2") = s2->v50;
+            float *v50;
+            v50 = s2->v50;
             __asm__ volatile("lqc2     $vf31, 0x0(%0)\n"
                              "lqc2     $vf30, 0x0(%1)\n"
                              "lqc2     $vf29, 0x0(%2)\n"

@@ -16,11 +16,10 @@ static inline void copy_vec(void *dst, void *src) {
 
 static inline void copy_vec_s3(void *dst, void *src) {
     /* DEBT(REG): Hold the destination in s3 across the quadword copy. */
-    register void *d __asm__("$19") = dst;
     __asm__ volatile("lq       $7, 0(%1)\n"
                      "sq       $7, 0(%0)"
                      :
-                     : "r"(d), "r"(src)
+                     : "r"(dst), "r"(src)
                      : "$7", "memory");
 }
 
@@ -72,7 +71,8 @@ void ovl_09348_20a0(void) {
     s1->vec1560[1] += 47.0f;
     {
         /* DEBT(REG): Preserve the second buffer in s0 across setup calls. */
-        register u8 *b14f0 __asm__("$16") = s1->buf14F0;
+        u8 *b14f0;
+        b14f0 = s1->buf14F0;
         fn_01b04c00(-1, b14f0);
         fn_01b05180(-1, b14f0, s2);
     }

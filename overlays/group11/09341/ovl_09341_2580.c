@@ -60,12 +60,9 @@ void ovl_09341_2580(Arg2580 *a)
         __asm__("" : "+r"(r790), "+r"(r1490));
         a2->p12C = r790;
         a->obj->vtable = r1490;
-        a2->p150 = p08;
-        __asm__ __volatile__("");
         a2->w140 = 0;
-        __asm__ __volatile__("");
         a2->w148 = 0;
-        __asm__ __volatile__("");
         a2->w144 = 0.0f;
+        a2->p150 = p08;
     }
 }

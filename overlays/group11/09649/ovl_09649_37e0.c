@@ -95,10 +95,11 @@ void func_01B037E0(void) {
         p->delay = 0;
         {
             /* DEBT(REG): Keep c40 in $2 for the RGB stores. */
-            register s32 c40 __asm__("$2") = 40;
+            s32 c40;
             /* DEBT(REG): Keep c80 in $3 for the lifetime store. */
             register s32 c80 __asm__("$3") = 80;
             p->life = c80;
+            c40 = 40;
             p->endColor.rgba[0] = c40;
             p->endColor.rgba[1] = c40;
             p->endColor.rgba[2] = c40;

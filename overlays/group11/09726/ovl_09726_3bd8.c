@@ -91,7 +91,7 @@ void ovl_09726_3bd8(void **arg) {
                 /* DEBT(ORDER): volatile stores and empty asm barriers preserve ab90 sw/swc1 schedule */
                 void **m16;
                 float f0 = eff->f584;
-                register float f2 __asm__("$f2");
+                float f2 = 0.3f;
                 void **v0;
                 float f3;
                 void *p9c0;
@@ -99,7 +99,6 @@ void ovl_09726_3bd8(void **arg) {
                 register void *p990 __asm__("$5");
                 __asm__("" : "+f"(f0));
                 p9c0 = g_ovl_dat_09c0;
-                f2 = 0.3f;
                 v0 = m0 + 4;
                 f3 = 0.8f;
                 __asm__("" : "+r"(v0), "+f"(f3) : "f"(f2));
@@ -121,9 +120,8 @@ void ovl_09726_3bd8(void **arg) {
                     m0[7] = p592;
                     *(void *volatile *)&v0[4] = p990;
                     *(void *volatile *)&m0[9] = p688;
-                    *(volatile float *)&eff->f2D0 = f1;
-                    __asm__("" : "+f"(f1) : "m"(eff->f2D0));
                     eff->f2D4 = f1;
+                    *(volatile float *)&eff->f2D0 = f1;
                     m16 = a0;
                 }
                 fn_ovl_ab90(m16);

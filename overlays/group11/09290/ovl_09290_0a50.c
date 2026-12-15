@@ -96,7 +96,8 @@ int ovl_09290_0a50(void)
     fn_ovl_1428(0, arc->p0, 2);
     {
         /* DEBT(REG): Keep pos2 in $19 to avoid an extra move. */
-        register float *pos2 __asm__("$19") = ctx->trans.f;
+        float *pos2;
+        pos2 = ctx->trans.f;
         arc->p0[1] += 4.0f;
         arc->f20 = 0.0f;
         arc->w28 = 16;

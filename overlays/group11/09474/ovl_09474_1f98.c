@@ -31,9 +31,10 @@ extern void func_0029A878(void);
 void func_01B01F98(void) {
     float v0[4];
     float v1[4];
-    register u8 *s __asm__("$17") = D_01B0A480;
+    u8 *s;
     register float *v1_p __asm__("$18");
 
+    s = D_01B0A480;
     func_01B037B0(0, v0, 0);
     copy_vec(s + 0xCD0, v0);
     v1[0] = 0.0f;

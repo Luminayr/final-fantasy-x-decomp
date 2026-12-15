@@ -15,9 +15,10 @@ void func_01B02B80(void) {
     P8PObj *obj;
     ColorTrack *p;
     /* DEBT(REG): Keep the shared scale in $f20 across the two object initializers. */
-    register float c04 __asm__("$f20") = 0.04f;
+    float c04;
 
     func_01B060B8(&D_01B092E0, &s->objects[0]);
+    c04 = 0.04f;
 
     obj = &s->objects[1];
     func_01B05C48(&D_01B092E0, obj, c04, 1, 0, 0, 0);

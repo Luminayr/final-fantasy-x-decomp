@@ -177,9 +177,8 @@ static inline void call_aba0(void *a0, void *a1, void *a3, Obj2A40 *pb, float f2
     __asm__ __volatile__("" : "+f"(half) : : "memory");
     pb->f2C = half;
     __asm__ __volatile__("" : "+r"(r2) : : "memory");
-    r4 = g_690;
     p->a1 = a1;
-    __asm__ __volatile__("" : "+r"(r2), "+r"(r4) : : "memory");
+    r4 = g_690;
     p->a2 = r2;
     {
         Call6 *a0r = p;

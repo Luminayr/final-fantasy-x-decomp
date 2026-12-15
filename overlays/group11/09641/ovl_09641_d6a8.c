@@ -138,11 +138,9 @@ void func_01B11168(Arg1168 *a)
         int r;
         f = a->f08;
         __asm__("" : "+r"(arg1), "+f"(f) : : "memory");
-        n->wEC = 0;
-        __asm__("" : : "m"(n->wEC));
-        n->fCC = f;
-        __asm__("" : : "m"(n->fCC));
         n->f68 = f;
+        n->wEC = 0;
+        n->fCC = f;
         func_001D9F08(arg1);
         func_001A9DB8(n->p134, 0);
         r = func_001A9DB8(n->p134, 1);

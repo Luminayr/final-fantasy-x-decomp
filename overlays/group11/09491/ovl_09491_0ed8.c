@@ -70,20 +70,18 @@ void ovl_09491_0ed8(void)
 
     {
         /* DEBT(REG): Use a0 for the first position copy. */
-        register void *d1 __asm__("$4") = &w->pos610;
         __asm__ volatile("lq       $7, 0(%1)\n"
                          "sq       $7, 0(%0)"
                          :
-                         : "r"(d1), "r"(&w->pos5f0)
+                         : "r"((&w->pos610)), "r"(&w->pos5f0)
                          : "$7", "memory");
     }
     {
         /* DEBT(REG): Use v1 for the second position copy. */
-        register void *d2 __asm__("$3") = &w->pos620;
         __asm__ volatile("lq       $7, 0(%1)\n"
                          "sq       $7, 0(%0)"
                          :
-                         : "r"(d2), "r"(&w->pos600)
+                         : "r"((&w->pos620)), "r"(&w->pos600)
                          : "$7", "memory");
     }
     w->f7f8 = 30;
@@ -169,7 +167,8 @@ void ovl_09491_1218(void)
     }
     {
         /* DEBT(REG): Load the frame count in a0 before the stores. */
-        register int c __asm__("$4") = 30;
+        int c;
+        c = 30;
         w->f7f8 = c;
         w->f7f4 = c;
     }

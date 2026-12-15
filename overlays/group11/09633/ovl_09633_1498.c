@@ -225,10 +225,11 @@ void ovl_09633_17c8(void)
     float v00[4];
     float v10[4];
     /* DEBT(REG): Keep w in $16 to avoid an extra move. */
-    register Work9633 *w __asm__("$16") = D_01B0A270;
+    Work9633 *w;
     /* DEBT(REG): Keep p10 in $18 to avoid an extra move. */
     register float *p10 __asm__("$18");
 
+    w = D_01B0A270;
     func_01B032E8(-1, v00, 0);
     copy_vec(w->v1A00, v00);
     v10[0] = 0.0f;

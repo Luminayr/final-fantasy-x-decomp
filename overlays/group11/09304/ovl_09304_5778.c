@@ -34,7 +34,8 @@ void ovl_09304_5778(P8Task *t)
     float mat[16];
     float tmp[4];
     /* DEBT(REG): Preserve the projectile in s0 across move and impact callbacks. */
-    register ParticleProjectile *o __asm__("$16") = t->arg.work;
+    ParticleProjectile *o;
+    o = t->arg.work;
 
     if (o->delay > 0) {
         o->delay--;

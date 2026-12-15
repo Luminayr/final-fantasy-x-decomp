@@ -4,22 +4,20 @@
 static __inline__ void copy_first_position(float *dest, float *src)
 {
     /* DEBT(REG): Keep the first position destination in s7. */
-    register float *rd __asm__("$23") = dest;
     __asm__ volatile("lq       $7, 0(%1)\n"
                      "sq       $7, 0(%0)"
                      :
-                     : "r"(rd), "r"(src)
+                     : "r"(dest), "r"(src)
                      : "$7", "memory");
 }
 
 static __inline__ void copy_middle_position(float *dest, float *src)
 {
     /* DEBT(REG): Carry the middle position source in fp. */
-    register float *rs __asm__("$30") = src;
     __asm__ volatile("lq       $7, 0(%1)\n"
                      "sq       $7, 0(%0)"
                      :
-                     : "r"(dest), "r"(rs)
+                     : "r"(dest), "r"(src)
                      : "$7", "memory");
 }
 
@@ -50,7 +48,7 @@ extern void func_01B09A68(ParticleShake *, int);
 void func_01B02328(void)
 {
     /* DEBT(REG): Preserve the scene pointer in s2 across object setup. */
-    register PartScene9348 *s __asm__("$18") = D_01B0AB88;
+    PartScene9348 *s;
     int id;
     float half;
     float opacity;
@@ -65,6 +63,7 @@ void func_01B02328(void)
     BlurTrack *secondBlur;
     ParticleShake *p15C8;
 
+    s = D_01B0AB88;
     s->liftVelocity = 0.0f;
     id = func_001AF358();
     found = -1;

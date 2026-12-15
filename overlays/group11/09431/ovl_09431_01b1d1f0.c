@@ -103,9 +103,8 @@ retry:
             {
                 void **a0r = p1;
                 __asm__ volatile("" : "+r"(a0r), "+r"(c1));
-                p1[4] = s2e0a8;
-                __asm__ volatile("" : "+r"(c1) : "m"(p1[4]));
                 p1[5] = c1;
+                p1[4] = s2e0a8;
                 func_01B2BC98(a0r);
             }
             o->state = 0x10;

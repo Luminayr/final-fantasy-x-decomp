@@ -76,9 +76,8 @@ void func_01B04DE8(void)
                 p->colorFrame = -0x10;
                 p->delay = 0;
                 /* DEBT(ORDER): Keep the delay reset ahead of the scale and alpha stores. */
-                __asm__("" : "+r"(p));
-                p->baseScale = r * 0.02f;
                 p->endColor.rgba[3] = 0;
+                p->baseScale = r * 0.02f;
             }
         }
     }

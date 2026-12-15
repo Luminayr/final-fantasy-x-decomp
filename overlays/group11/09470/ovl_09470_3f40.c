@@ -163,9 +163,8 @@ void func_01B03F40(void *ctxArg)
                                     new_buf = (u8 *)spr + ((toggle & 1) * c7168 + 0x1E0);
                                 }
                                 spr->cur = new_buf;
-                                spr->buf_end = new_buf + 0x1C00;
-                                __asm__("" : "+r"(new_buf));
                                 spr->buf_start = new_buf;
+                                spr->buf_end = new_buf + 0x1C00;
                             } else {
                                 i0 = tri->i0;
                                 next_tri = tri + 1;

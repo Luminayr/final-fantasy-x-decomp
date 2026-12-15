@@ -7,10 +7,11 @@ void func_01B03380(void) {
 
 void func_01B03398(void) {
     /* DEBT(REG): reuse s1 for the manager across both object starts. */
-    register P8PppMgr *d __asm__("$17") = &D_01B0B2D0;
+    P8PppMgr *d;
     TrailScene *s = D_01B0B398;
     P8PObj *w = &s->objects[6];
 
+    d = &D_01B0B2D0;
     func_01B07360(d, w, 6, 0, 0, 0, 0.4f);
     __asm__ volatile("lq       $7, 0(%1)\n"
                      "sq       $7, 0(%0)"

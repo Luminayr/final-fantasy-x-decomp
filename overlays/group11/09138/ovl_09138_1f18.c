@@ -136,9 +136,8 @@ void ovl_09138_1f18(Task9138 *a0)
                         }
                     }
                     p[9] = sub3E0;
-                    w->scale400.x = f0;
-                    __asm__("" : : "f"(f0) : "memory");
                     w->scale400.y = f0;
+                    w->scale400.x = f0;
                 }
                 func_01B09ED0(m16);
             }

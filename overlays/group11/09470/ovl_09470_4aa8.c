@@ -72,9 +72,8 @@ void ovl_09470_4aa8(Arg4AA8 *a)
         void *r6;
         Call5C58 *ca0;
         __asm__ __volatile__("" : "+r"(r5), "+r"(r2), "+f"(f0));
-        r3 = 1;
-        __asm__ __volatile__("" : "+r"(r3));
         r6 = a->p08;
+        r3 = 1;
         a3->hB4 = r2;
         __asm__ __volatile__("");
         ca0 = &c;

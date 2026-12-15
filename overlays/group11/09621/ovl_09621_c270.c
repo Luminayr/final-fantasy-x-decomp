@@ -77,9 +77,8 @@ void func_01B0C270(ArgC270 *arg) {
         int r;
         f = arg->f8;
         *(u32 *)((u8 *)s0 + 0xEC) = 0;
-        *(float *)((u8 *)s0 + 0xCC) = f;
-        __asm__("" : "+r"(a1), "+r"(a0), "+f"(f) : "m"(*(u32 *)((u8 *)s0 + 0xEC)), "m"(*(float *)((u8 *)s0 + 0xCC)) : "memory");
         *(float *)((u8 *)s0 + 0x68) = f;
+        *(float *)((u8 *)s0 + 0xCC) = f;
         func_001A9DB8(a0, a1);
         r = func_001A9DB8(*(s32 *)((u8 *)s0 + 0x134), 1);
         __asm__("" : : "r"(r));

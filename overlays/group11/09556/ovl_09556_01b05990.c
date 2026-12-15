@@ -287,11 +287,10 @@ retry:
             /* DEBT(REG): Keep w5f8 in $3 to carry the source value through the timer store. */
             register s32 w5f8 __asm__("$3") = o->w5F8;
             /* DEBT(REG): Keep subb30 in $5 to prepare the next packet argument. */
-            register void *subb30 __asm__("$5");
+            void *subb30 = o->subB30;
             /* DEBT(ORDER): Keep w5f8 live across the next packet setup step. */
             __asm__("" : "+r"(w5f8));
             o->wB24 = 0x58;
-            subb30 = o->subB30;
             /* DEBT(ORDER): Keep subb30 live across the next packet setup step. */
             __asm__("" : "+r"(subb30));
             o->wB20 = w5f8;
