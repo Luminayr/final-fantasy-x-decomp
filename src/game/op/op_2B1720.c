@@ -65,9 +65,7 @@ void func_002B17D0(void)
     }
     {
         volatile u32 *t0p = &EE_T0_COUNT;
-        __asm__ volatile("" : "+r"(t0p)); /* DEBT(ORDER): keep lui 0x1000 in bnez delay slot */
         D_003F3948 = 0;
-        __asm__ volatile("" : "+r"(t0p)); /* DEBT(ORDER): keep D_003F3948=0 before T0_COUNT read */
         D_00551C98 = *t0p - t0;
     }
 }
@@ -104,9 +102,7 @@ void op_effect_run_after(void)
     }
     {
         volatile u32 *t0p = (volatile u32 *)0x10000000;
-        __asm__ volatile("" : "+r"(t0p)); /* DEBT(ORDER): keep lui 0x1000 in bnez delay slot */
         D_003F3948 = 0;
-        __asm__ volatile("" : "+r"(t0p)); /* DEBT(ORDER): keep D_003F3948=0 before T0_COUNT read */
         D_00551CA0 = *t0p - t0;
     }
 }

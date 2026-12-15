@@ -536,11 +536,9 @@ u32 yiPacketConvToOMD(u8 *arg0, YiOmdHdr *dst, u32 idx)
         __asm__("" : "+r"(c68));
         c32 = 0x20;
         ep = (u8 *)(off + (u32)arg0);
-        __asm__("" : "+r"(ep), "+r"(c32));
         {
             register u32 c1024 __asm__("$5") = 0x400;
             ep += c68;
-            __asm__("" : "+r"(ep), "+r"(c1024));
             dst->w00 = c1024;
             __asm__("" : "+r"(dst), "+r"(vout) : "m"(dst->w00));
             p = (u8 *)dst + 0x20;

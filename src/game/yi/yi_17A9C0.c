@@ -1539,7 +1539,7 @@ int func_0017CD70(YiSaveTexCtx *ctx, const char *filename)
                 dst[1] = src[1];
                 dst[2] = src[2];
                 /* DEBT(FAKE): repeated empty constraints delay the fourth store until the original scheduling slot. */
-                { u32 _c = src[3]; __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); dst[3] = _c; }
+                { u32 _c = src[3]; __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c));  dst[3] = _c; }
                 src += 4;
                 dst += 4;
             }

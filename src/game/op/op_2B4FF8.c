@@ -489,8 +489,8 @@ int func_002B6278(float *a, void *b, float *c)
     /* DEBT(REG): Count the nonzero test in a3 and keep a and b in s2/s3. */
     register int nz asm("$7");
     int x0, x2;
-    register float *pa asm("$18") = a;
-    register void *pb asm("$19") = b;
+    float *pa = a;
+    void *pb = b;
 
     x0 = ((int *)c)[0];
     x2 = ((int *)c)[2];
@@ -641,8 +641,8 @@ int op_point_get_line_circle(Vec4 *out0, Vec4 *out1, float cx, float cy, float r
     float dist0;
     float dist1;
     float dist2;
-    register float sy1 __asm__("$f23") = y1; /* DEBT(REG): preserve y1/y0/x0/x1 in $f23..$f20 */
-    register float sy0 __asm__("$f22") = y0;
+    float sy1 = y1; /* DEBT(REG): preserve y1/y0/x0/x1 in $f23..$f20 */
+    float sy0 = y0;
     register float sx0 __asm__("$f21") = x0;
     register float sx1 __asm__("$f20") = x1;
     int n;
@@ -665,13 +665,12 @@ int op_point_get_line_circle(Vec4 *out0, Vec4 *out1, float cx, float cy, float r
         *(u_long128 *)out0 = q;
         return 1;
     } else {
-        register float deg0 __asm__("$f23"); /* DEBT(REG): reuse $f23 for deg0 */
+        float deg0; /* DEBT(REG): reuse $f23 for deg0 */
         float deg1;
         float deg2;
 
         {
             float a2 = sx1;
-            __asm__("" : "+f"(a2), "+f"(sy1), "+f"(sy0), "+f"(sx0) : : "$4");
             deg0 = _op_deg_get(sx0, sy0, a2, sy1, &dist0);
         }
         deg1 = _op_deg_get(sx0, sy0, p0.x, p0.z, &dist1);
@@ -701,7 +700,6 @@ int op_point_get_line_circle(Vec4 *out0, Vec4 *out1, float cx, float cy, float r
             register float c __asm__("$f0") = 128.0f; /* DEBT(REG): hold 128.0f in $f0 */
             float hi = deg0 + c;
             register float lo __asm__("$f20");
-            __asm__("" : "+f"(hi), "+f"(c)); /* DEBT(ORDER): compute hi before lo */
             lo = deg0 - c;
             if (op_deg_in_check(deg1, lo, hi)) {
                 if (op_deg_in_check(deg2, lo, hi)) {

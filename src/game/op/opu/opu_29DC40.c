@@ -1199,9 +1199,7 @@ u16 *func_002A0010(ScriptThread *th, u16 *pc)
             u16 ofs;
             void *a0 = th->result.v00;
             void *a1;
-            __asm__ volatile("" : "+r"(a0));
             a1 = th->result.v00;
-            __asm__ volatile("" : "+r"(a1));
             ofs = pc[7];
             _opu_func_002B6440(a0, a1, *(float *)((char *)sub + ofs));
         }

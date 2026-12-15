@@ -1125,18 +1125,14 @@ void func_00192E00(W3Voice *v, W3Pool *pool, float *rect)
     {
         float w = rect[6];
         u64 t = func_002EA358(rect[4] + w - 1.0f);
-        register u64 ten __asm__("$3") = 0xA;
-        __asm__ volatile("" : "+r"(ten));
+        u64 ten = 0xA;
         t = (t << 14) | ten;
         clamp |= t;
-        __asm__ volatile("" : "+r"(clamp));
         clamp |= (u64)minv << 24;
-        __asm__ volatile("" : "+r"(clamp));
     }
     {
         u64 r8 = 8;
         u64 b5s;
-        __asm__ volatile("" : "+r"(r8));
         q->d.lo = clamp;
         b5s = (u64)b5 << 32;
         q->d.hi = r8;
