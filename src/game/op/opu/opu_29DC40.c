@@ -671,21 +671,21 @@ u16 *func_0029F2B8(ScriptThread *th, u16 *pc)
         __asm__ volatile("" : "+r"(dst)); /* DEBT(ORDER): form the destination address before loading the second position */
         end = s2->pos;
         scale = 0x39800000;
-        MIPS_MFC1(t3, weight);
-        MIPS_MFC1(t4, height);
-        VU0_QMTC2_NI(20, t3);
-        VU0_QMTC2_NI(21, t4);
-        VU0_LQC2(22, 0, start);
-        VU0_LQC2(23, 0, end);
-        VU0_QMTC2_NI(31, scale);
-        VU0_OP("vsub.xyz $vf30, $vf23, $vf22");
-        VU0_OP("vmulx.xyz $vf30, $vf30, $vf20x");
-        VU0_OP("vmulx.xyz $vf30, $vf30, $vf31x");
-        VU0_OP("vadd.xyz $vf30, $vf30, $vf22");
-        VU0_OP("vaddx.y $vf30, $vf30, $vf21x");
-        VU0_QMFC2_NI(v, 30);
+        __asm__ volatile("mfc1 %0, %1" : "=r"(t3) : "f"(weight));
+        __asm__ volatile("mfc1 %0, %1" : "=r"(t4) : "f"(height));
+        __asm__ volatile("qmtc2.ni %0, $vf20" : : "r"(t3));
+        __asm__ volatile("qmtc2.ni %0, $vf21" : : "r"(t4));
+        __asm__ volatile("lqc2 $vf22, 0(%0)" : : "r"(start) : "memory");
+        __asm__ volatile("lqc2 $vf23, 0(%0)" : : "r"(end) : "memory");
+        __asm__ volatile("qmtc2.ni %0, $vf31" : : "r"(scale));
+        __asm__ volatile("vsub.xyz $vf30, $vf23, $vf22");
+        __asm__ volatile("vmulx.xyz $vf30, $vf30, $vf20x");
+        __asm__ volatile("vmulx.xyz $vf30, $vf30, $vf31x");
+        __asm__ volatile("vadd.xyz $vf30, $vf30, $vf22");
+        __asm__ volatile("vaddx.y $vf30, $vf30, $vf21x");
+        __asm__ volatile("qmfc2.ni %0, $vf30" : "=r"(v));
         *(u64 *)dst = v;
-        MMI_OP2Z("pextuw", w, v);
+        __asm__ volatile("pextuw %0, $0, %1" : "=r"(w) : "r"(v));
         *(u32 *)&dst[2] = w;
     }
     return pc;
@@ -835,7 +835,7 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
             th->result.vectors[0].x = *p0;
             th->result.vectors[0].y = *p1;
             th->result.vectors[0].z = *p2;
-            MMI_SQ_ZERO(0x10, th);
+            __asm__ volatile("sq $0, 0x10(%0)" : : "r"(th) : "memory");
             m40 = th->m40;
             op_unit_m(m40[0]);
             op_rt_m_6(m40, m40, th->result.values[0], th->result.values[1], cmd->order);
@@ -902,7 +902,7 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
                              : "memory");
             *(u64 *)sub->pos = v;
             __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): store XY before extracting Z in the same register. */
-            MMI_OP2("pexew", w, v);
+            __asm__("pexew %0, %1" : "=r"(w) : "r"(v));
             *(u32 *)&sub->pos[2] = w;
             __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): store Z before preparing the scale argument. */
             pc += 1;
@@ -1146,7 +1146,7 @@ u16 *func_002A0010(ScriptThread *th, u16 *pc)
         func_002B5348(th->result.values[0], th->result.values[0], th->m80, sub->params[1].xyz);
         idx = pc[1] & 0xF;
         operands = OPUS_FLOAT_AT(sub, offsetof(ScriptSub, params));
-        MMI_SQ_ZERO(0x90, th);
+        __asm__ volatile("sq $0, 0x90(%0)" : : "r"(th) : "memory");
         th->m80[1][2] = operands[idx];
         pc += 2;
         func_002B5880((Vec4 *)&sub->params[1], &th->result.vectors[0], (const Vec4 *)th->m80[1]);
@@ -1228,7 +1228,7 @@ u16 *opu_v_2d(ScriptThread *th, u16 *pc)
         func_002B5318((Vec4 *)th->m80, (const Vec4 *)th->m80, (const Vec4 *)tgt->pos);
         func_002B56D8(th->m80, opus_local_get(th, tgt), th->m80);
         func_002B56D8(th->mC0, th->m2C0, th->m80);
-        MMI_SQ_ZERO(0x0, th);
+        __asm__ volatile("sq $0, 0x0(%0)" : : "r"(th) : "memory");
         pc += 2;
         func_002B58B0((u_long128 *)th->result.words, (const Vec4 *)th->mC0, &th->result.vectors[0]);
         sub->pos[0] = (float)((projected[0] - 0x8000) >> 4) * sub->params[1].xyz[0] * 0.00390625f;

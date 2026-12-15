@@ -189,7 +189,7 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
         register u32 c_i __asm__("$7");
         __asm__ volatile("" : : : "memory");
         c_i = 0x437F0000;
-        VU0_CTC2_NI(21, c_i);
+        __asm__ volatile("ctc2.ni %0, $vi21" : : "r"(c_i));
     }
     {
         float *p1 = vec_one;
@@ -203,7 +203,7 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
     }
     {
         register u_long64 c_max __asm__("$7") = 0x4580000045800000ULL;
-        VU0_QMTC2_NI(20, c_max);
+        __asm__ volatile("qmtc2.ni %0, $vf20" : : "r"(c_max));
     }
     __asm__ volatile("lqc2     $vf5, 0x00(%0)\n"
                      "lqc2     $vf6, 0x10(%0)\n"
@@ -392,7 +392,7 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                         {
                             register u32 clip __asm__("$7");
                             register u32 masked __asm__("$2");
-                            VU0_CFC2_NI(clip, 16);
+                            __asm__ volatile("cfc2.ni %0, $vi16" : "=r"(clip));
                             masked = clip & 0xC0;
                             if (masked == 0) {
                                 u32 z = func_002ECF38((v0_out[2] + v1_out[2] + v2_out[2]) * (1.0f / 3.0f));

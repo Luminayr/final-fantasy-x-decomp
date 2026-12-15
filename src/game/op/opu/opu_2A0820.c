@@ -623,7 +623,7 @@ u16 *func_002A1698(ScriptThread *th, u16 *pc)
         u32 color;
         OPU_PACK_COLOR(rgba, sub);
         arg = ((u8 *)pc)[2];
-        MIPS_MOVE(color, rgba);
+        __asm__ volatile("move %0, %1" : "=&r"(color) : "r"(rgba));
         func_002B2FF0(color, arg, ((u8 *)pc)[3]);
         break;
     }
@@ -643,7 +643,7 @@ void func_002A1778(void *slot, void *command)
     u32 color;
     OPU_PACK_COLOR(rgba, sub);
     arg = params[3];
-    MIPS_MOVE(color, rgba);
+    __asm__ volatile("move %0, %1" : "=&r"(color) : "r"(rgba));
     func_002B2FF0(color, params[2], arg);
 }
 
@@ -795,7 +795,7 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
 
                 hdr->writeCursor = next_cur;
                 entry = &hdr->entries[idx];
-                MMI_SQ_ZERO(0, entry);
+                __asm__ volatile("sq $0, 0(%0)" : : "r"(entry) : "memory");
                 {
                     s32 off = (s16)pc[1];
                     entry->control.state.commandDelay = 1;
@@ -803,7 +803,7 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
                     entry->pc = (u8 *)pc + off;
                 }
                 /* SQ aligns down to clear the final quadword, including subIndex. */
-                MMI_SQ_ZERO(0x4C, entry);
+                __asm__ volatile("sq $0, 0x4C(%0)" : : "r"(entry) : "memory");
                 {
                     register u32 d __asm__("$3") = ((u32)orig_sub - (u32)th->pool.slots.subs) / sizeof(ScriptSub); /* DEBT(REG): Compute the source slot in v1 before storing its low half. */
                     entry->subIndex = d;
@@ -850,15 +850,15 @@ u16 *func_002A1C90(ScriptThread *th, u16 *instruction)
     switch (s1->flags >> 12) {
     case 0:
         p = opus_no_get(pool, sub, s0[1]);
-        VU0_LQC2(31, 0x40, p);
+        __asm__ volatile("lqc2 $vf31, 0x40(%0)" : : "r"(p) : "memory");
         s0 += 2;
         break;
     case 1:
         p = opus_no_get(pool, sub, s0[1]);
-        VU0_CTC2_NI(21, 0x3C000000);
-        VU0_LQC2(31, 0x40, p);
-        VU0_OP("vmulw.xyz $vf31, $vf31, $vf31w");
-        VU0_OP("vmuli.xyz $vf31, $vf31, I");
+        __asm__ volatile("ctc2.ni %0, $vi21" : : "r"(0x3C000000));
+        __asm__ volatile("lqc2 $vf31, 0x40(%0)" : : "r"(p) : "memory");
+        __asm__ volatile("vmulw.xyz $vf31, $vf31, $vf31w");
+        __asm__ volatile("vmuli.xyz $vf31, $vf31, I");
         s1->result.words[3] = 0x43000000;
         __asm__ volatile("lqc2     $vf30, 0(%0)\n"
                          "vmove.w  $vf31, $vf30"
@@ -880,12 +880,12 @@ u16 *func_002A1C90(ScriptThread *th, u16 *instruction)
         s0 += 5;
         break;
     case 3:
-        VU0_LQC2(31, 0x30, sub);
+        __asm__ volatile("lqc2 $vf31, 0x30(%0)" : : "r"(sub) : "memory");
         s0 += 1;
         break;
     case 4:
         p = opus_no_get(pool, sub, s0[1]);
-        VU0_LQC2(31, 0x30, p);
+        __asm__ volatile("lqc2 $vf31, 0x30(%0)" : : "r"(p) : "memory");
         s0 += 2;
         break;
     case 5:
@@ -931,7 +931,7 @@ u16 *opu_rgba_map(ScriptThread *th, u16 *pc)
 
     switch (th->flags & 0xF000) {
     case 0x0000:
-        VU0_LQC2(31, 0x40, sub);
+        __asm__ volatile("lqc2 $vf31, 0x40(%0)" : : "r"(sub) : "memory");
         pc += 1;
         break;
     case 0x1000:
@@ -947,7 +947,7 @@ u16 *opu_rgba_map(ScriptThread *th, u16 *pc)
     case 0x3000:
         yiRenderEnable(4);
         yiRenderDisable(1);
-        MMI_SQ_ZERO(0, th);
+        __asm__ volatile("sq $0, 0(%0)" : : "r"(th) : "memory");
         func_00173720(th->result.values[0]);
         func_002A21A8(th->result.values[0]);
         return pc + 1;

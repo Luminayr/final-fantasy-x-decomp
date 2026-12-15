@@ -47,7 +47,7 @@ void *func_0011D678(s32 size)
 
     __asm__ volatile("" : "+r"(v1));
     t7 = v1;
-    MIPS_STORE_RA(t7);
+    __asm__ volatile("sw $31, 0(%0)" : : "r"(t7) : "memory");
     func_0011BFE0(D_0058091C);
     return Sg_MemGet(0, 0, 0xE, size, 0);
 }

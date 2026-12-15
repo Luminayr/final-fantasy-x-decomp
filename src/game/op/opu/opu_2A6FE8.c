@@ -309,7 +309,7 @@ void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, MdcBreakWork *out, MdcBreakParams
     out->params = prm;
     out->center = *center;
     out->model = mdc;
-    VU0_LQC2(12, 0, center);
+    __asm__ volatile("lqc2 $vf12, 0(%0)" : : "r"(center) : "memory");
     e = out->pieces;
     ent = mdc->entries;
     for (i = 0; i < mdc->count; i++, ent++) {
@@ -367,18 +367,18 @@ void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, MdcBreakWork *out, MdcBreakParams
                     w1 = t->uv[1];
                     w2 = t->uv[2];
                     __asm__ volatile("" : : "r"(w0), "r"(w1), "r"(w2)); /* DEBT(ORDER): load all three UV pairs before unpacking */
-                    MMI_OP2Z("pextlh", w0, w0);
-                    MMI_OP2Z("pextlh", w1, w1);
-                    MMI_OP2Z("pextlh", w2, w2);
-                    VU0_QMTC2_NI(28, w0);
-                    VU0_QMTC2_NI(29, w1);
-                    VU0_QMTC2_NI(30, w2);
-                    VU0_OP("vitof12.xyzw $vf28, $vf28");
-                    VU0_OP("vitof12.xyzw $vf29, $vf29");
-                    VU0_OP("vitof12.xyzw $vf30, $vf30");
-                    VU0_SQC2(28, 0x30, e);
-                    VU0_SQC2(29, 0x40, e);
-                    VU0_SQC2(30, 0x50, e);
+                    __asm__ volatile("pextlh %0, $0, %1" : "=r"(w0) : "r"(w0));
+                    __asm__ volatile("pextlh %0, $0, %1" : "=r"(w1) : "r"(w1));
+                    __asm__ volatile("pextlh %0, $0, %1" : "=r"(w2) : "r"(w2));
+                    __asm__ volatile("qmtc2.ni %0, $vf28" : : "r"(w0));
+                    __asm__ volatile("qmtc2.ni %0, $vf29" : : "r"(w1));
+                    __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(w2));
+                    __asm__ volatile("vitof12.xyzw $vf28, $vf28");
+                    __asm__ volatile("vitof12.xyzw $vf29, $vf29");
+                    __asm__ volatile("vitof12.xyzw $vf30, $vf30");
+                    __asm__ volatile("sqc2 $vf28, 0x30(%0)" : : "r"(e) : "memory");
+                    __asm__ volatile("sqc2 $vf29, 0x40(%0)" : : "r"(e) : "memory");
+                    __asm__ volatile("sqc2 $vf30, 0x50(%0)" : : "r"(e) : "memory");
                     {
                         /* DEBT(REG): float registers of the centroid computation */
                         float x0, y0, z0;
@@ -1398,7 +1398,7 @@ u16 *opu_et_etc(ScriptThread *th, u16 *pc)
         }
         break;
     case 3:
-        MMI_SQ_ZERO(0, th);
+        __asm__ volatile("sq $0, 0(%0)" : : "r"(th) : "memory");
         th->result.vectors[0].y = sub->params[0].xyz[1];
         pc += 2;
         op_et_weapon_effect_on(sub->characterId, sub->pos, th);
@@ -1797,7 +1797,7 @@ u16 *opu_encount(ScriptThread *th, u16 *instruction)
         break;
     }
     case 12:
-        MMI_SQ_ZERO(0, th);
+        __asm__ volatile("sq $0, 0(%0)" : : "r"(th) : "memory");
         th->result.words[0] = 0;
         th->result.words[1] = 0;
         func_002AB3F8((EncRayWork *)ENC_RAY_ADDRESS, th->result.values[0]);
@@ -1809,7 +1809,7 @@ u16 *opu_encount(ScriptThread *th, u16 *instruction)
         register ScriptSub *a1 __asm__("$5"); /* DEBT(REG): retain the script slot in a1 while preparing the ray buffer */
         EncRayWork *a2;
         float *a3;
-        MMI_SQ_ZERO(0, th);
+        __asm__ volatile("sq $0, 0(%0)" : : "r"(th) : "memory");
         f = 2048.0f;
         a0 = th;
         __asm__ volatile("" : "+r"(a0)); /* DEBT(ORDER): prepare the thread before the script slot */
@@ -2163,11 +2163,11 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
         register u32 hi __asm__("$2"); /* DEBT(REG): materialize the sine table base in v0. */
         /* DEBT(FAKE): the table address is materialised again here (not shared with the first loop) */
         /* DEBT(ORDER): empty asm statements keep the statement order of the original */
-        MIPS_LUI_HI(hi, eff_sin_t);
+        __asm__("lui %0, %%hi(eff_sin_t)" : "=r"(hi));
         f9 = B->params[1].xyz[0];
         f8 = B->params[1].xyz[1];
         __asm__ volatile("" : "+f"(f8));
-        MIPS_ADDIU_LO(sinb, hi, eff_sin_t);
+        __asm__("addiu %0, %1, %%lo(eff_sin_t)" : "=r"(sinb) : "r"(hi));
         __asm__ volatile("" : "+r"(sinb), "+r"(vertexOffset)); /* DEBT(FAKE): keeps out + vertexOffset from being shared across the sections */
         g3 = B->params[0].xyz[0];
         i = 0;
@@ -2292,7 +2292,7 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
         float nacc;
         float cx, cy, x2, y1, y2;
         float sy, sx;
-        MMI_SQ_ZERO(0, vec);
+        __asm__ volatile("sq $0, 0(%0)" : : "r"(vec) : "memory");
         k = 0.0001220703125f;
         func_002B58B0(scr, mtx, vec);
         nacc = -acc;
@@ -2304,7 +2304,7 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
         x2 = (float)(scr[0] - 0x7000) * k;
         func_002B58B0(scr, mtx, vec);
         x1 = (float)(scr[0] - 0x7000) * k;
-        MMI_SQ_ZERO(0, vec);
+        __asm__ volatile("sq $0, 0(%0)" : : "r"(vec) : "memory");
         vec[1] = acc;
         func_002B58B0(scr, mtx, vec);
         x2 = x2 - cx;
@@ -3530,7 +3530,7 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
             *(volatile u_long128 *)thread->m80[3] = *(u_long128 *)thread->m40[3];
             __asm__ volatile("" :  : "r"(i)); /* DEBT(ORDER): restore translation before computing rotation */
             func_002B5978((float *)m40, p->pos, p->pos[3]);
-            MMI_SQ_ZERO(0x50, thread);
+            __asm__ volatile("sq $0, 0x50(%0)" : : "r"(thread) : "memory");
             i++;
             {
                 register float c256 __asm__("$f12") = 0.00390625f; /* DEBT(REG): load the scale factor into the float argument register */
@@ -3571,7 +3571,7 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
     {
         register ScriptSub *s __asm__("$7") = sub; /* DEBT(REG): keep the colour destination in a3 across the VU operations */
         u32 v;
-        VU0_LQC2_IN3(31, 1, s, thread, s);
+        __asm__ volatile("lqc2 $vf31, 0(%1)" : : "r"(s), "r"(thread), "r"(s) : "memory");
         v = 0x437F0000;
         __asm__ volatile("ctc2.ni  %0, $vi21\n"
                          "vsub.xyzw $vf30, $vf0, $vf0\n"

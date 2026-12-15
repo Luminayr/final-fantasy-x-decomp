@@ -24,7 +24,7 @@ void *func_002EEDA8(const void *src, int value, int size)
                          : "=r"(half), "=r"(pattern)
                          : "r"(pair));
         ones = initial;
-        MMI_OP3V("pcpyld", signs, signBits, signBits);
+        __asm__ volatile("pcpyld %0, %1, %2" : "=r"(signs) : "r"(signBits), "r"(signBits));
         do {
             u_long128 x = *cursor;
             register u_long128 inverse __asm__("$3"), onePerByte __asm__("$10"); /* DEBT(REG): inverse in $3 holds the complemented input used to discard false byte matches and onePerByte in $10 holds the repeated 0x01 lanes subtracted to detect zero bytes. */
@@ -32,13 +32,13 @@ void *func_002EEDA8(const void *src, int value, int size)
             unsigned long low;
 
             /* After XOR, (x - 1) & ~x has its high bit set in each zero byte. */
-            MMI_OP3V("pxor", x, x, pattern);
-            MMI_OP3V("pcpyld", onePerByte, ones, ones);
-            MMI_OP2Z("pnor", inverse, x);
-            MMI_OP3V("psubb", x, x, onePerByte);
-            MMI_OP3V("pand", x, x, inverse);
-            MMI_OP3V("pand", x, x, signs);
-            MMI_OP3V("pcpyud", high, x, pattern);
+            __asm__ volatile("pxor %0, %1, %2" : "=r"(x) : "r"(x), "r"(pattern));
+            __asm__ volatile("pcpyld %0, %1, %2" : "=r"(onePerByte) : "r"(ones), "r"(ones));
+            __asm__ volatile("pnor %0, $0, %1" : "=r"(inverse) : "r"(x));
+            __asm__ volatile("psubb %0, %1, %2" : "=r"(x) : "r"(x), "r"(onePerByte));
+            __asm__ volatile("pand %0, %1, %2" : "=r"(x) : "r"(x), "r"(inverse));
+            __asm__ volatile("pand %0, %1, %2" : "=r"(x) : "r"(x), "r"(signs));
+            __asm__ volatile("pcpyud %0, %1, %2" : "=r"(high) : "r"(x), "r"(pattern));
             __asm__("" : "=r"(low) : "0"(x)); /* DEBT(FAKE): Expose low from x without emitting a move. */
             any = low | high;
             if (any)
@@ -76,10 +76,10 @@ int func_002EEE88(const void *src1, const void *src2, int size)
 
             a += 16;
             last = n < 32;
-            MMI_OP3V("pxor", differing, right, left);
+            __asm__ volatile("pxor %0, %1, %2" : "=r"(differing) : "r"(right), "r"(left));
             next = b + 16;
             /* PCPYUD places the upper doubleword of differing in high. */
-            MMI_OP3V("pcpyud", high, differing, last);
+            __asm__ volatile("pcpyud %0, %1, %2" : "=r"(high) : "r"(differing), "r"(last));
             __asm__("" : "=r"(low) : "0"(differing)); /* DEBT(FAKE): Expose low from differing without emitting a move. */
             different = high | low;
             if (!different)

@@ -41,6 +41,6 @@ int func_002DC170(void)
 {
     u32 v;
 
-    VU0_CFC2_NI(v, 29);
+    __asm__ volatile("cfc2.ni %0, $vi29" : "=r"(v));
     return (v & 0xF) == 1;
 }

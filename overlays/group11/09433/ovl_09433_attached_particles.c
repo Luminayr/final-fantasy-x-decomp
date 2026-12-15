@@ -252,16 +252,16 @@ draw:
                     mat[0][0] = scale;
                     work.sc[0] = eff_sin_t[(rot >> 4) & 0xFFF];
                     work.sc[1] = eff_sin_t[((rot + 0x4000) >> 4) & 0xFFF];
-                    VU0_LQC2(31, 0, work.sc);
-                    VU0_LQC2(30, 0, mat);
-                    VU0_LQC2(29, 0x10, mat);
-                    VU0_OP("vmove.xyzw $vf28, $vf30");
-                    VU0_OP("vmulay.xyzw ACC, $vf30, $vf31y");
-                    VU0_OP("vmaddx.xyzw $vf30, $vf29, $vf31x");
-                    VU0_SQC2(30, 0, mat);
-                    VU0_OP("vmulay.xyzw ACC, $vf29, $vf31y");
-                    VU0_OP("vmsubx.xyzw $vf29, $vf28, $vf31x");
-                    VU0_SQC2(29, 0x10, mat);
+                    __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(work.sc) : "memory");
+                    __asm__ volatile("lqc2 $vf30, 0(%0)" : : "r"(mat) : "memory");
+                    __asm__ volatile("lqc2 $vf29, 0x10(%0)" : : "r"(mat) : "memory");
+                    __asm__ volatile("vmove.xyzw $vf28, $vf30");
+                    __asm__ volatile("vmulay.xyzw ACC, $vf30, $vf31y");
+                    __asm__ volatile("vmaddx.xyzw $vf30, $vf29, $vf31x");
+                    __asm__ volatile("sqc2 $vf30, 0(%0)" : : "r"(mat) : "memory");
+                    __asm__ volatile("vmulay.xyzw ACC, $vf29, $vf31y");
+                    __asm__ volatile("vmsubx.xyzw $vf29, $vf28, $vf31x");
+                    __asm__ volatile("sqc2 $vf29, 0x10(%0)" : : "r"(mat) : "memory");
                     to_screen(mtx, mat);
                     if (p->growth < 0.7f) {
                         p->growth += 0.07f;

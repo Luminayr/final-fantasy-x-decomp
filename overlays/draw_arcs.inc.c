@@ -92,13 +92,13 @@ static inline void load_angle(long angle, float *table)
     x &= 0x3ffc;
     z = (x + 4096) & 0x3ffc;
     /* DEBT(FAKE): MIPS_ADD explicitly selects the instruction for x, x, sines. */
-    MIPS_ADD(x, x, sines);
+    __asm__ volatile("add %0, %1, %2" : "=r"(x) : "r"(x), "r"(sines));
     /* DEBT(FAKE): MIPS_ADD explicitly selects the instruction for z, z, sines. */
-    MIPS_ADD(z, z, sines);
+    __asm__ volatile("add %0, %1, %2" : "=r"(z) : "r"(z), "r"(sines));
     x = *(u32 *)x;
     z = *(u32 *)z;
     __asm__ volatile("ppacw %0, %1, %2" : "=r"(packed) : "r"(z), "r"(x));
-    VU0_QMTC2(30, packed);
+    __asm__ volatile("qmtc2 %0, $vf30" : : "r"(packed));
 }
 
 static inline void scale_arc(void)
@@ -165,7 +165,7 @@ static inline void flush(ArcBuffer *buf, int vertex_count, int swap_buffers)
     diff = cur - start;
     /* DEBT(ORDER): Keep diff live across this point. */
     start -= 16;
-    MMI_SQ_ZERO(0, start);
+    __asm__ volatile("sq $0, 0(%0)" : : "r"(start) : "memory");
     {
         s32 neg1;
         s32 qwc;
@@ -358,7 +358,7 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
             __asm__ volatile("" : "+r"(sines) : : "memory");
 #ifdef ARC_MARKERS
             /* The empty retail marker preserves the sine table in a0. */
-            VU0_OP_NR("nop");
+            __asm__ volatile(".set noreorder\n\tnop\n\t.set reorder");
             func_002B37A0();
 #endif
             out = buf->cur;
@@ -375,7 +375,7 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
                 {
                     /* DEBT(REG): Keep angle_step in $7 for the update angle_step = buf->angle_step. */
                     register int angle_step __asm__("$7");
-                    VU0_LQC2(28, 0, arc);
+                    __asm__ volatile("lqc2 $vf28, 0(%0)" : : "r"(arc) : "memory");
                     angle_step = buf->angle_step;
                     /* DEBT(ORDER): Keep angle_step live across this point. */
                     do {
@@ -383,7 +383,7 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
                         /* DEBT(ORDER): Keep angle live across this point with angle_step available. */
                         __asm__ volatile("" : "+r"(angle) : "r"(angle_step));
                         load_angle(angle, sines);
-                        VU0_OP("vmove.xyzw $vf31, $vf28");
+                        __asm__ volatile("vmove.xyzw $vf31, $vf28");
                         scale_arc();
                         write_vertex(out, arc, buf);
                         out += 32;
@@ -391,14 +391,14 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
                         __asm__ volatile("" : "+r"(out));
                         vertex_count++;
                         /* DEBT(FAKE): MIPS_ADD explicitly selects the instruction for angle, angle, angle_step. */
-                        MIPS_ADD(angle, angle, angle_step);
+                        __asm__ volatile("add %0, %1, %2" : "=r"(angle) : "r"(angle), "r"(angle_step));
                         {
                             /* DEBT(REG): Keep strength in $2 for the MIPS_ADD operands. */
                             register int strength __asm__("$2") = buf->alpha,
                                                   /* DEBT(REG): Keep delta in $3 for the MIPS_ADD operands. */
                                                   delta __asm__("$3") = buf->alpha_step;
                             /* DEBT(FAKE): MIPS_ADD explicitly selects the instruction for alpha, strength, delta. */
-                            MIPS_ADD(alpha, strength, delta);
+                            __asm__ volatile("add %0, %1, %2" : "=r"(alpha) : "r"(strength), "r"(delta));
                         }
                         if (alpha < 0) {
                             alpha = 0;
@@ -416,7 +416,7 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
             } else {
                 /* DEBT(ORDER): Keep segments, angle live across this point. */
                 __asm__ volatile("" : "+r"(segments), "+r"(angle));
-                VU0_LQC2(31, 0, arc);
+                __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(arc) : "memory");
                 load_angle(angle, sines);
                 scale_arc();
                 *(u_long128 *)out = buf->point_tag;

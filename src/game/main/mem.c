@@ -147,7 +147,7 @@ void Sg_MemSetCurrentAddr(void *a)
 
     if (a != 0) {
         register void *t7 __asm__("$15") = &ra_save; /* DEBT(REG): Pass the stack slot address in t7 to the return address store. */
-        MIPS_STORE_RA(t7);
+        __asm__ volatile("sw $31, 0(%0)" : : "r"(t7) : "memory");
         func_0011BFE0(ra_save);
         hdr->pc = D_00580910;
     }
@@ -1013,7 +1013,7 @@ void *func_0011D230(s32 size, u32 align, s32 heap, u8 *name, s32 line)
         register void *t7 __asm__("$15"); /* DEBT(REG): Pass the stack slot address in t7 to the return address store. */
         __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): prevent move t7,sp hoisting into prologue */
         t7 = &ra_save;
-        MIPS_STORE_RA(t7);
+        __asm__ volatile("sw $31, 0(%0)" : : "r"(t7) : "memory");
     }
     func_0011BFE0(ra_save);
     heap1 = heap + 1;
@@ -1047,7 +1047,7 @@ void *user_malloc(int size, int heap, const char *name, int line)
         register void *t7 __asm__("$15"); /* DEBT(REG): Pass the stack slot address in t7 to the return address store. */
         __asm__ volatile("" : "+r"(rp)); /* DEBT(ORDER): Compute the stack slot address in v0 before copying it to t7. */
         t7 = rp;
-        MIPS_STORE_RA(t7);
+        __asm__ volatile("sw $31, 0(%0)" : : "r"(t7) : "memory");
     }
     func_0011BFE0(ra_save);
     __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0011BFE0. */
@@ -1067,7 +1067,7 @@ void *func_0011D420(s32 size, s32 align, u8 *name, s32 line)
     }
     {
         register void *t7 __asm__("$15") = &ra_save; /* DEBT(REG): Pass the stack slot address in t7 to the return address store. */
-        MIPS_STORE_RA(t7);
+        __asm__ volatile("sw $31, 0(%0)" : : "r"(t7) : "memory");
     }
     func_0011BFE0(ra_save);
     p = Sg_MemGet(0, 1, align + 1, size, 0);
@@ -1086,7 +1086,7 @@ void *func_0011D4B8(s32 size, s32 heap, u8 *name, s32 line)
         register void *t7 __asm__("$15"); /* DEBT(REG): Pass the stack slot address in t7 to the return address store. */
         __asm__ volatile("" : "+r"(rp)); /* DEBT(ORDER): Compute the stack slot address in v0 before copying it to t7. */
         t7 = rp;
-        MIPS_STORE_RA(t7);
+        __asm__ volatile("sw $31, 0(%0)" : : "r"(t7) : "memory");
     }
     func_0011BFE0(ra_save);
     __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0011BFE0. */

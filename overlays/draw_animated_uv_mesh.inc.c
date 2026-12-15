@@ -97,8 +97,8 @@ extern void PROJECT_VERTICES(Vec *, Vec *, int);
 
 static inline void copy_qword(void *dst, void *src)
 {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq $7, 0(%1)" : : "r"(dst), "r"(src) : "$7", "memory");
+    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
 }
 
 #ifndef MATERIAL_UV_ALPHA_ARGS
@@ -216,20 +216,20 @@ void DRAW_TEXTURED_MESH(int unused, MdcHdr *mesh, Matrix model, Matrix texture, 
 
         /* DEBT(ORDER): keeps the lui after the vector stores. */
         __asm__ volatile("lui %0, 0x437f" : "=r"(unit));
-        VU0_CTC2(21, unit);
+        __asm__ volatile("ctc2 %0, $vi21" : : "r"(unit));
     }
-    VU0_OP("vsub.xyzw $vf21, $vf0, $vf0");
-    VU0_LQC2(25, 0, bias);
-    VU0_LQC2(19, 0, scale);
+    __asm__ volatile("vsub.xyzw $vf21, $vf0, $vf0");
+    __asm__ volatile("lqc2 $vf25, 0(%0)" : : "r"(bias) : "memory");
+    __asm__ volatile("lqc2 $vf19, 0(%0)" : : "r"(scale) : "memory");
 #ifdef MATERIAL_POSITION_SCALE
     /* DEBT(REG): the repeated operand raises the pointer's allocation priority so the bias, position-scale and
      * scale pointers land in the callee-saved registers retail uses. */
-    VU0_LQC2_WITH(16, positionScale, positionScale);
+    __asm__ volatile("lqc2 $vf16, 0(%0)" : : "r"(positionScale), "r"(positionScale) : "memory"); /* DEBT(ORDER) */
 #endif
     {
         /* DEBT(REG): retail builds the 4096,4096 guard band in a3. */
         register u64 guard __asm__("$7") = 0x4580000045800000ULL;
-        VU0_QMTC2(20, guard);
+        __asm__ volatile("qmtc2 %0, $vf20" : : "r"(guard));
     }
     LOAD_TEXTURE_ROWS(texture);
     bias[0] = u;
@@ -238,9 +238,9 @@ void DRAW_TEXTURED_MESH(int unused, MdcHdr *mesh, Matrix model, Matrix texture, 
     bias[3] = 0.0f;
 #ifdef MATERIAL_POSITION_SCALE
     /* DEBT(REG): see the position-scale load above. */
-    VU0_LQC2_WITH(17, bias, bias);
+    __asm__ volatile("lqc2 $vf17, 0(%0)" : : "r"(bias), "r"(bias) : "memory");
 #else
-    VU0_LQC2(17, 0, bias);
+    __asm__ volatile("lqc2 $vf17, 0(%0)" : : "r"(bias) : "memory");
 #endif
 
     pkt = (Qword *)0x70000000;

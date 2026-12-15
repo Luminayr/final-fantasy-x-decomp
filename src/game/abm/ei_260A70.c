@@ -744,7 +744,7 @@ void func_00262740(void)
                          :
                          : "r"(mng->moveProgress));
         __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): reload the manager after the VU square root */
-        VU0_QMFC2_NI(t, 2);
+        __asm__ volatile("qmfc2.ni %0, $vf2" : "=r"(t));
         mng = lpamng;
         t = (mng->targetRadius - mng->startRadius) * t + mng->startRadius;
         p = mng->points;

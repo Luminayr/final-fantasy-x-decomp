@@ -181,10 +181,10 @@ void func_01B01550(Mesh *mesh, float *min, float *max, float *center, float *unu
                 center[1] += c[1];
                 center[2] += c[2];
                 func_01B01A08(face, a, b, c);
-                VU0_LQC2(1, 0, normal);
-                VU0_LQC2(2, 0, face);
-                VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-                VU0_SQC2(1, 0, normal);
+                __asm__ volatile("lqc2 $vf1, 0(%0)" : : "r"(normal) : "memory");
+                __asm__ volatile("lqc2 $vf2, 0(%0)" : : "r"(face) : "memory");
+                __asm__ volatile("vadd.xyz $vf1, $vf1, $vf2");
+                __asm__ volatile("sqc2 $vf1, 0(%0)" : : "r"(normal) : "memory");
             }
         }
         count -= batch->face_count;

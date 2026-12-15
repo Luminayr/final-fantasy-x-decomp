@@ -620,7 +620,7 @@ again:
                     /* DEBT(ORDER): Keep v1 live during pair creation. */
                     c336 = 336;
                     v0 = v1 + 0x140;
-                    MMI_OP3("mult1", t336, idx, c336);
+                    __asm__("mult1 %0, %1, %2" : "=r"(t336) : "r"(idx), "r"(c336));
                     __asm__ volatile("" : "+r"(v1)); /* DEBT(ORDER): Preserve scheduling around v0. */
                     t64 = idx << 6;
                     a0 = (u8 *)0x01B00000;

@@ -207,7 +207,7 @@ void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
                 register u32 one_bits __asm__("$2");
                 __asm__ volatile("" : "+r"(m80), "+f"(sc), "+f"(c4096));
                 sc *= c4096;
-                MIPS_MFC1(sc_bits, sc);
+                __asm__ volatile("mfc1 %0, %1" : "=r"(sc_bits) : "f"(sc));
                 one_bits = 0x3F800000;
                 __asm__ volatile("sq       $0, 0(%0)\n"
                                  "sq       $0, 0x10(%0)\n"
@@ -224,16 +224,16 @@ void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
 
                 {
                     register void *mr __asm__("$2") = mtx_ret;
-                    VU0_LQC2(27, 0, pts);
-                    VU0_LQC2(28, 0, mr);
-                    VU0_LQC2(29, 0x10, mr);
-                    VU0_LQC2(30, 0x20, mr);
-                    VU0_LQC2(31, 0x30, mr);
-                    VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
-                    VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
-                    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
-                    VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf0w");
-                    VU0_SQC2(26, 0, pos);
+                    __asm__ volatile("lqc2 $vf27, 0(%0)" : : "r"(pts) : "memory");
+                    __asm__ volatile("lqc2 $vf28, 0(%0)" : : "r"(mr) : "memory");
+                    __asm__ volatile("lqc2 $vf29, 0x10(%0)" : : "r"(mr) : "memory");
+                    __asm__ volatile("lqc2 $vf30, 0x20(%0)" : : "r"(mr) : "memory");
+                    __asm__ volatile("lqc2 $vf31, 0x30(%0)" : : "r"(mr) : "memory");
+                    __asm__ volatile("vmulax.xyzw ACC, $vf28, $vf27x");
+                    __asm__ volatile("vmadday.xyzw ACC, $vf29, $vf27y");
+                    __asm__ volatile("vmaddaz.xyzw ACC, $vf30, $vf27z");
+                    __asm__ volatile("vmaddw.xyzw $vf26, $vf31, $vf0w");
+                    __asm__ volatile("sqc2 $vf26, 0(%0)" : : "r"(pos) : "memory");
                 }
 
                 {
@@ -241,34 +241,34 @@ void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
                     void *m2C0;
                     m40 = obj->mat40;
                     m2C0 = obj->mat2C0;
-                    VU0_LQC2(28, 0, m2C0);
-                    VU0_LQC2(29, 0x10, m2C0);
-                    VU0_LQC2(30, 0x20, m2C0);
-                    VU0_LQC2(31, 0x30, m2C0);
-                    VU0_LQC2(24, 0, m80);
-                    VU0_LQC2(25, 0x10, m80);
-                    VU0_LQC2(26, 0x20, m80);
-                    VU0_LQC2(27, 0x30, m80);
-                    VU0_OP("vmulax.xyzw ACC, $vf28, $vf24x");
-                    VU0_OP("vmadday.xyzw ACC, $vf29, $vf24y");
-                    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf24z");
-                    VU0_OP("vmaddw.xyzw $vf24, $vf31, $vf24w");
-                    VU0_OP("vmulax.xyzw ACC, $vf28, $vf25x");
-                    VU0_OP("vmadday.xyzw ACC, $vf29, $vf25y");
-                    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf25z");
-                    VU0_OP("vmaddw.xyzw $vf25, $vf31, $vf25w");
-                    VU0_OP("vmulax.xyzw ACC, $vf28, $vf26x");
-                    VU0_OP("vmadday.xyzw ACC, $vf29, $vf26y");
-                    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf26z");
-                    VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf26w");
-                    VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
-                    VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
-                    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
-                    VU0_OP("vmaddw.xyzw $vf27, $vf31, $vf27w");
-                    VU0_SQC2(24, 0, m40);
-                    VU0_SQC2(25, 0x10, m40);
-                    VU0_SQC2(26, 0x20, m40);
-                    VU0_SQC2(27, 0x30, m40);
+                    __asm__ volatile("lqc2 $vf28, 0(%0)" : : "r"(m2C0) : "memory");
+                    __asm__ volatile("lqc2 $vf29, 0x10(%0)" : : "r"(m2C0) : "memory");
+                    __asm__ volatile("lqc2 $vf30, 0x20(%0)" : : "r"(m2C0) : "memory");
+                    __asm__ volatile("lqc2 $vf31, 0x30(%0)" : : "r"(m2C0) : "memory");
+                    __asm__ volatile("lqc2 $vf24, 0(%0)" : : "r"(m80) : "memory");
+                    __asm__ volatile("lqc2 $vf25, 0x10(%0)" : : "r"(m80) : "memory");
+                    __asm__ volatile("lqc2 $vf26, 0x20(%0)" : : "r"(m80) : "memory");
+                    __asm__ volatile("lqc2 $vf27, 0x30(%0)" : : "r"(m80) : "memory");
+                    __asm__ volatile("vmulax.xyzw ACC, $vf28, $vf24x");
+                    __asm__ volatile("vmadday.xyzw ACC, $vf29, $vf24y");
+                    __asm__ volatile("vmaddaz.xyzw ACC, $vf30, $vf24z");
+                    __asm__ volatile("vmaddw.xyzw $vf24, $vf31, $vf24w");
+                    __asm__ volatile("vmulax.xyzw ACC, $vf28, $vf25x");
+                    __asm__ volatile("vmadday.xyzw ACC, $vf29, $vf25y");
+                    __asm__ volatile("vmaddaz.xyzw ACC, $vf30, $vf25z");
+                    __asm__ volatile("vmaddw.xyzw $vf25, $vf31, $vf25w");
+                    __asm__ volatile("vmulax.xyzw ACC, $vf28, $vf26x");
+                    __asm__ volatile("vmadday.xyzw ACC, $vf29, $vf26y");
+                    __asm__ volatile("vmaddaz.xyzw ACC, $vf30, $vf26z");
+                    __asm__ volatile("vmaddw.xyzw $vf26, $vf31, $vf26w");
+                    __asm__ volatile("vmulax.xyzw ACC, $vf28, $vf27x");
+                    __asm__ volatile("vmadday.xyzw ACC, $vf29, $vf27y");
+                    __asm__ volatile("vmaddaz.xyzw ACC, $vf30, $vf27z");
+                    __asm__ volatile("vmaddw.xyzw $vf27, $vf31, $vf27w");
+                    __asm__ volatile("sqc2 $vf24, 0(%0)" : : "r"(m40) : "memory");
+                    __asm__ volatile("sqc2 $vf25, 0x10(%0)" : : "r"(m40) : "memory");
+                    __asm__ volatile("sqc2 $vf26, 0x20(%0)" : : "r"(m40) : "memory");
+                    __asm__ volatile("sqc2 $vf27, 0x30(%0)" : : "r"(m40) : "memory");
                 }
             }
             obj->p14 = func_002CD590(res_data, obj);

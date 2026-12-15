@@ -145,15 +145,15 @@ int TRACE_MODEL(MdcHdr *model, const Vector direction, const Vector origin, Vect
                                      "vmulq.xyz $vf28, $vf1, Q\n"
                                      "vsub.xyz $vf8, $vf2, $vf28");
 
-                    VU0_OP("vsub.xyz $vf28, $vf8, $vf4");
+                    __asm__ volatile("vsub.xyz $vf28, $vf8, $vf4");
                     EDGE_TEST("vf31");
                     sign = negative_x();
-                    VU0_OP("vsub.xyz $vf28, $vf8, $vf5");
+                    __asm__ volatile("vsub.xyz $vf28, $vf8, $vf5");
                     if (sign)
                         goto next;
                     EDGE_TEST("vf30");
                     sign = negative_x();
-                    VU0_OP("vsub.xyz $vf28, $vf8, $vf3");
+                    __asm__ volatile("vsub.xyz $vf28, $vf8, $vf3");
                     if (sign)
                         goto next;
                     EDGE_TEST("vf29");

@@ -478,7 +478,7 @@ void func_001A2CC8(float *matrix)
     RCEF_SCALE_ROW(matrix, scale);
     RCEF_SCALE_ROW(matrix + 4, scale);
     RCEF_SCALE_ROW(matrix + 8, scale);
-    MIPS_NOP(); /* DEBT(ORDER): delay slot of jr $ra */
+    __asm__ volatile("nop"); /* DEBT(ORDER): delay slot of jr $ra */
 }
 
 void func_001A2D10(float *matrix)
@@ -488,7 +488,7 @@ void func_001A2D10(float *matrix)
     RCEF_SCALE_ROW(matrix, scale);
     RCEF_SCALE_ROW(matrix + 4, scale);
     RCEF_SCALE_ROW(matrix + 8, scale);
-    MIPS_NOP(); /* DEBT(ORDER): delay slot of jr $ra */
+    __asm__ volatile("nop"); /* DEBT(ORDER): delay slot of jr $ra */
 }
 
 void func_001A2D58(float *p) {
@@ -915,11 +915,11 @@ void func_001A3A40(s32 id, float *src, float *dst)
         f = s[1];
         p1 = d + 4;
         __asm__("" : "+r"(p1) : "f"(f)); /* DEBT(ORDER): load the Y scale before advancing to the second row. */
-        MIPS_MFC1(k1, f);
-        VU0_LQC2(31, 0, p1);
-        VU0_QMTC2_NI(30, k1);
-        VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-        VU0_SQC2(31, 0, p1);
+        __asm__ volatile("mfc1 %0, %1" : "=r"(k1) : "f"(f));
+        __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(p1) : "memory");
+        __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(k1));
+        __asm__ volatile("vmulx.xyz $vf31, $vf31, $vf30x");
+        __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(p1) : "memory");
         f = s[2];
         p2 = d + 8;
         __asm__ volatile("mfc1     %0, %1\n"
@@ -1154,11 +1154,11 @@ void func_001A40E0(int a, int b, float *out)
                      : "r"(p), "r"(q), "r"(out)
                      : "memory");
     k = 10.0f;
-    MIPS_MFC1(ki, k);
-    VU0_LQC2(31, 0, out);
-    VU0_QMTC2_NI(30, ki);
-    VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-    VU0_SQC2(31, 0, out);
+    __asm__ volatile("mfc1 %0, %1" : "=r"(ki) : "f"(k));
+    __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(out) : "memory");
+    __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(ki));
+    __asm__ volatile("vmulx.xyz $vf31, $vf31, $vf30x");
+    __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(out) : "memory");
 }
 
 void func_001A4190(s32 arg0, s32 arg1, float *out) {

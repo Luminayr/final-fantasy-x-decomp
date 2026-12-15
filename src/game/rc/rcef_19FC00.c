@@ -207,10 +207,10 @@ void func_001A01B0(RcefMainCtx *ctx, const Vec4 *target, s32 duration)
     Vec4 *end;
 
     ctx->color.mode = one;
-    VU0_SQC2(0, 0, start);
+    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(start) : "memory");
     end = &ctx->color.end;
-    VU0_LQC2(31, 0, target);
-    VU0_SQC2(31, 0, end);
+    __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(target) : "memory");
+    __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(end) : "memory");
     ctx->color.duration = duration;
     ctx->color.active = one;
     ctx->color.manual = 0;
@@ -334,19 +334,19 @@ void func_001A0308(RcefMainCtx *ctx)
         float t = f0 / f1;
         register u32 ti __asm__("$3");
 
-        VU0_LQC2(31, 0, pE0);
-        VU0_LQC2(30, 0, pD0);
-        VU0_OP("vsub.xyzw $vf31, $vf31, $vf30");
-        VU0_SQC2(31, 0, col);
-        MIPS_MFC1(ti, t);
-        VU0_LQC2(31, 0, col);
-        VU0_QMTC2_NI(30, ti);
-        VU0_OP("vmulx.xyzw $vf31, $vf31, $vf30x");
-        VU0_SQC2(31, 0, col);
-        VU0_LQC2(31, 0, col);
-        VU0_LQC2(30, 0, pD0);
-        VU0_OP("vadd.xyzw $vf31, $vf31, $vf30");
-        VU0_SQC2(31, 0, col);
+        __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(pE0) : "memory");
+        __asm__ volatile("lqc2 $vf30, 0(%0)" : : "r"(pD0) : "memory");
+        __asm__ volatile("vsub.xyzw $vf31, $vf31, $vf30");
+        __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(col) : "memory");
+        __asm__ volatile("mfc1 %0, %1" : "=r"(ti) : "f"(t));
+        __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(col) : "memory");
+        __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(ti));
+        __asm__ volatile("vmulx.xyzw $vf31, $vf31, $vf30x");
+        __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(col) : "memory");
+        __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(col) : "memory");
+        __asm__ volatile("lqc2 $vf30, 0(%0)" : : "r"(pD0) : "memory");
+        __asm__ volatile("vadd.xyzw $vf31, $vf31, $vf30");
+        __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(col) : "memory");
     }
     a = (u32)(s32)col[3] & 0xFF;
     if (a != 0) {

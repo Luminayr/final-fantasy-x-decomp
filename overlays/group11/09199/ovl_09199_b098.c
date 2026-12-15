@@ -498,10 +498,10 @@ next_chr:
             register Msg70 *a0 __asm__("$4");
 
             /* DEBT(FAKE): Split the camera address to load 10.0f after the high half. */
-            MIPS_LUI_HI(p53, D_01B05300);
+            __asm__("lui %0, %%hi(D_01B05300)" : "=r"(p53));
             f10 = 10.0f;
             /* DEBT(FAKE): Complete the camera address before the timer subtraction. */
-            MIPS_ADDIU_LO(p53, p53, D_01B05300);
+            __asm__("addiu %0, %1, %%lo(D_01B05300)" : "=r"(p53) : "r"(p53));
             t = t - f99;
             f20 = s1->f20;
             f1c = s1->f1C;

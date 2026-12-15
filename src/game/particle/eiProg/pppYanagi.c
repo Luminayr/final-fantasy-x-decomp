@@ -104,7 +104,7 @@ loop:
                      : "memory");
     f &= c;
     if (f != 0) {
-        MIPS_ADDI(n, -1);
+        __asm__ volatile("addi %0, %0, -1" : "+r"(n));
         if (n > 0) {
             goto loop;
         }
@@ -330,7 +330,7 @@ void func_00271790(Particle *p, PtEmitter *k, T6_PSysW *s)
     p->frame = 0;
     p->age = 0;
     p->flags |= 1;
-    VU0_SQC2(0, 0, &p->position);
+    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&p->position) : "memory");
     p->vel.x = k->velocity.x;
     p->vel.y = k->velocity.y;
     p->vel.z = k->velocity.z;
@@ -345,7 +345,7 @@ void func_00271790(Particle *p, PtEmitter *k, T6_PSysW *s)
     p->scaleStep.y = k->scaleStep.y;
     p->scaleStep.z = k->scaleStep.z;
     p->scaleStep.w = 0.0f;
-    VU0_SQC2(0, 0, &p->rotation);
+    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&p->rotation) : "memory");
     func_00270E40(&p->rotation.x, k->rotationRange, 0);
     func_002DD128(p->transform);
     op_rot_m_z(p->transform, p->transform, p->rotation.z * 4096.0f / 360.0f);
@@ -362,7 +362,7 @@ void func_002718A0(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx)
         for (i = 0; i < k->draw.burst; i++) {
             Particle *p = &s->parts[s->next];
             func_00271790(p, k, s);
-            VU0_SQC2(0, 0, &p->position);
+            __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&p->position) : "memory");
             func_00270E40(&p->position.x, k->spread, k->spreadMode);
             if (++s->next >= (u32)k->count) {
                 s->next = 0;
@@ -844,9 +844,9 @@ int func_00272F80(YanagiGridKey *k, YanagiGridWork *w)
         return;
     }
     func_002DD128(w->matrix);
-    VU0_SQC2(0, 0, &w->translation);
-    VU0_SQC2(0, 0, &w->rotation);
-    VU0_SQC2(0, 0, &w->scrollStep);
+    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&w->translation) : "memory");
+    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&w->rotation) : "memory");
+    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&w->scrollStep) : "memory");
     w->phaseX.x = w->phaseX.y = w->phaseX.z = w->phaseXZ.x = w->phaseXZ.y = w->phaseXZ.z = 0.0f;
     if (mdl->vc > 0) {
         vtx = omdVertices(mdl);
@@ -1154,7 +1154,7 @@ void func_002735F8(ScriptWork *base_, YanagiGridKey *k_, T6_PrEnt *ctx_)
     rot[1] = w->rotation.y * 651.89862060546875f;
     rot[2] = w->rotation.z * 651.89862060546875f;
     rot[3] = 0.0f;
-    VU0_SQC2(0, 0, trans);
+    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(trans) : "memory");
     YANAGI_VEC_LENGTH(tmp, base->m10);
     len = tmp[0];
     scale[0] = len;
@@ -1166,7 +1166,7 @@ void func_002735F8(ScriptWork *base_, YanagiGridKey *k_, T6_PrEnt *ctx_)
     stepx = w->width * len;
     stepz = w->depth * len;
     if (k->followCamera == 0) {
-        VU0_SQC2(0, 0, ofs);
+        __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(ofs) : "memory");
     } else {
         func_002DCF48(matD, D_006A3970);
         VU0_KE_COPY_XYZW(ofs, &matD[12]);
@@ -1868,9 +1868,9 @@ void func_002753C8(YanagiMotionKey *k, YanagiMotion *w) {
             return;
         }
         func_002DD128(w->matrix);
-        VU0_SQC2(0, 0, &w->translation);
-        VU0_SQC2(0, 0, &w->rotation);
-        VU0_SQC2(0, 0, &w->step);
+        __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&w->translation) : "memory");
+        __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&w->rotation) : "memory");
+        __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&w->step) : "memory");
         f0 = 0.0f;
         w->key = k;
         w->uv.av = f0;
@@ -2002,7 +2002,7 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
     rot[1] = w->rotation.y * 651.89862060546875f;
     rot[2] = w->rotation.z * 651.89862060546875f;
     rot[3] = 0.0f;
-    VU0_SQC2(0, 0, trans);
+    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(trans) : "memory");
     b10 = base->m10;
     tmp_p = tmp;
     VU0_LEN_275500(b10, tmp_p);
@@ -2189,7 +2189,7 @@ void func_00275DF0(Particle *p, PtEmitterB *k, T6_PSysB *s)
     p->frame = 0;
     p->age = 0;
     p->flags |= 1;
-    VU0_SQC2(0, 0, &p->position);
+    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&p->position) : "memory");
     p->vel.x = k->velocity.x;
     p->vel.y = k->velocity.y;
     p->vel.z = k->velocity.z;
@@ -2204,7 +2204,7 @@ void func_00275DF0(Particle *p, PtEmitterB *k, T6_PSysB *s)
     p->scaleStep.y = k->scaleStep.y;
     p->scaleStep.z = k->scaleStep.z;
     p->scaleStep.w = 0.0f;
-    VU0_SQC2(0, 0, &p->rotation);
+    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&p->rotation) : "memory");
     func_00270E40(&p->rotation.x, k->rotationRange, 0);
     func_002DD128(p->transform);
     op_rot_m_z(p->transform, p->transform, p->rotation.z * 4096.0f / 360.0f);

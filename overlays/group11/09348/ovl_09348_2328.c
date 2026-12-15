@@ -27,10 +27,10 @@ static __inline__ void copy_last_position(P8PObj *part, float *src)
 {
     /* DEBT(REG): Keep the last position source in fp. */
     register float *rs __asm__("$30") = src;
-    MMI_COPY_LQ_A3(rs, rs);
+    __asm__ volatile("lq $7, 0(%1)" : : "r"(rs), "r"(rs) : "$7", "memory");
     /* DEBT(ORDER): Consume the source before storing the last position. */
     __asm__("" : "+r"(rs));
-    MMI_COPY_SQ_A3(part->trans.f);
+    __asm__ volatile("sq $7, 0(%0)" : : "r"(part->trans.f) : "memory");
 }
 
 extern PartScene9348 *D_01B0AB88;

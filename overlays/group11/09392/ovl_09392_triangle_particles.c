@@ -38,7 +38,7 @@ void func_01B015A0(Mesh *mesh, Particle *p)
             {
                 float first = vertex->x;
                 /* DEBT(FAKE): MIPS_MFC1 explicitly selects the instruction for bits, divisor. */
-                MIPS_MFC1(bits, divisor);
+                __asm__ volatile("mfc1 %0, %1" : "=r"(bits) : "f"(divisor));
                 xyz[0][0] = first;
             }
             xyz[0][1] = vertex->y;

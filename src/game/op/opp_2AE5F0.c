@@ -99,7 +99,7 @@ static inline OppCmd16 *oppAddRandomScale(ScriptThread *o, OppCmd16 *p, AnimWork
     u16 *dst;
 
     __asm__("" : "+r"(idx), "+r"(tbl), "+r"(arg)); /* DEBT(ORDER): Keep idx, tbl, arg live here before VU0_QMTC2_NI. */
-    VU0_QMTC2_NI(30, arg);
+    __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(arg));
     oppRandomScaled();
     __asm__ volatile("qmfc2.ni %0, $vf30\n"
                      "vrinit   R, $vf25w"
@@ -203,7 +203,7 @@ u8 *func_002AE840(ScriptThread *o, OpusPool *b, u8 *pc, AnimWork *w)
     s32 rv;
     register int off __asm__("$2"); /* DEBT(REG): off in $2 holds the animation channel selector used to index the destination offsets. */
 
-    VU0_QMTC2_NI(30, n256);
+    __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(n256));
     oppRandomScaled();
     __asm__ volatile("qmfc2.ni %0, $vf30\n"
                      "vrinit   R, $vf25w"
@@ -287,7 +287,7 @@ u8 *func_002AE9E0(ScriptThread *o, OpusPool *r, u8 *pc, AnimWork *w)
         register u32 c1 __asm__("$3"); /* DEBT(REG): c1 in $3 holds the constants transferred to VU registers for generating the random offset. */
         register u32 c2 __asm__("$5"); /* DEBT(REG): c2 in $5 holds the constants transferred to VU registers for generating the random offset. */
         register s32 res __asm__("$10"); /* DEBT(REG): res in $10 holds the randomized integer index offset returned by the VU. */
-        VU0_QMTC2_NI(30, cnt);
+        __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(cnt));
         c1 = 0x3F800000;
         __asm__ volatile("" : "+r"(c1)); /* DEBT(ORDER): Keep c1 live here before the update of c2. */
         c2 = 0x3FF19120;
@@ -656,8 +656,8 @@ void func_002AEFB8(ScriptSub *a)
     float f1;
     register float f2 __asm__("$f2"); /* DEBT(REG): f2 in $f2 holds the floating-point intermediate used to derive the packet field. */
 
-    MIPS_LUI_HI(gh, D_006F2CE0);
-    MIPS_ADDIU_LO(g, gh, D_006F2CE0);
+    __asm__("lui %0, %%hi(D_006F2CE0)" : "=r"(gh)); /* DEBT(FAKE) */
+    __asm__("addiu %0, %1, %%lo(D_006F2CE0)" : "=r"(g) : "r"(gh));
     v0 = g->frame.ad.data & 0x1FF;
     OPP_KEEP(v0); /* DEBT(ORDER): Materialize v0 before extracting the GS mode field. */
     fl = v0 & 0xFFFF;

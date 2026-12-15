@@ -16,14 +16,14 @@ void func_001A55A8(RcfxForce *base, R2Obj1A44 *particles)
     int i;
 
     for (i = 0; i < n; i++) {
-        VU0_LQC2(31, 0, &gravity->acceleration);
-        VU0_QMTC2_NI(30, scale);
-        VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-        VU0_SQC2(31, 0, &tmp);
-        VU0_LQC2(31, 0, i * sizeof(*dst) + (u32)dst);
-        VU0_LQC2(30, 0, &tmp);
-        VU0_OP("vadd.xyz $vf31, $vf31, $vf30");
-        VU0_SQC2(31, 0, i * sizeof(*dst) + (u32)dst);
+        __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(&gravity->acceleration) : "memory");
+        __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(scale));
+        __asm__ volatile("vmulx.xyz $vf31, $vf31, $vf30x");
+        __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(&tmp) : "memory");
+        __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(i * sizeof(*dst) + (u32)dst) : "memory");
+        __asm__ volatile("lqc2 $vf30, 0(%0)" : : "r"(&tmp) : "memory");
+        __asm__ volatile("vadd.xyz $vf31, $vf31, $vf30");
+        __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(i * sizeof(*dst) + (u32)dst) : "memory");
     }
 }
 
@@ -68,15 +68,15 @@ void func_001A5698(RcfxForce *base, R2Obj1A44 *particles)
             float scale = damp->damping;
             register u32 sbits __asm__("$7"); /* DEBT(REG): pass damping bits to VU0 through a3 */
 
-            MIPS_MFC1(sbits, scale);
-            VU0_LQC2(31, 0, src);
-            VU0_QMTC2_NI(30, sbits);
-            VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-            VU0_SQC2(31, 0, tp);
-            VU0_LQC2(31, 0, dst);
-            VU0_LQC2(30, 0, tp);
-            VU0_OP("vsub.xyz $vf31, $vf31, $vf30");
-            VU0_SQC2(31, 0, dst);
+            __asm__ volatile("mfc1 %0, %1" : "=r"(sbits) : "f"(scale));
+            __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(src) : "memory");
+            __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(sbits));
+            __asm__ volatile("vmulx.xyz $vf31, $vf31, $vf30x");
+            __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(tp) : "memory");
+            __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(dst) : "memory");
+            __asm__ volatile("lqc2 $vf30, 0(%0)" : : "r"(tp) : "memory");
+            __asm__ volatile("vsub.xyz $vf31, $vf31, $vf30");
+            __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(dst) : "memory");
             dst++;
             cnt--;
             /* DEBT(ORDER): advance the velocity pointer in the branch delay slot. */

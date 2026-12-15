@@ -224,7 +224,7 @@ int func_00281010(KeThDrawArg *a)
         register s32 n __asm__("$10");
 
         f = 0x8000;
-        VU0_CTC2_NI(5, f);
+        __asm__ volatile("ctc2.ni %0, $vi5" : : "r"(f));
         stride = s->stride;
         src = s->cur;
         pkt = (u8 *)s->pkt;
@@ -262,7 +262,7 @@ int func_00281010(KeThDrawArg *a)
                          : "memory");
         f = clip & 0xC0;
         if (f != 0) {
-            MIPS_ASM_DSLL_TO(clip, f, 4);
+            __asm__ volatile("dsll %0, %1, 4" : "=r"(clip) : "r"(f));
         }
         __asm__ volatile("sqc2     $vf31, 0x20(%1)\n"
                          "vmulax.xyzw ACC, $vf1, $vf12x\n"
@@ -344,7 +344,7 @@ int func_00281010(KeThDrawArg *a)
                          : "r"(src)
                          : "memory");
         f &= 0xC0;
-        MIPS_ASM_DSRL(f, 4);
+        __asm__ volatile("dsrl %0, %0, 4" : "+r"(f));
         clip |= f;
         __asm__ volatile("vsub.xy  $vf31, $vf13, $vf12\n"
                          "vmul.xy  $vf23, $vf31, $vf31\n"
@@ -512,11 +512,11 @@ int func_00281010(KeThDrawArg *a)
             __asm__ volatile("vnop\n"
                              "vmfir.w  $vf31, $vi5");
         }
-        VU0_SQC2(31, 0xC0, pkt);
-        VU0_OP("vmove.xyzw $vf11, $vf12");
-        VU0_OP("vmove.xyzw $vf12, $vf13");
-        MIPS_ADDI(pkt, 0xD0);
-        MIPS_ADD(src, src, stride);
+        __asm__ volatile("sqc2 $vf31, 0xC0(%0)" : : "r"(pkt) : "memory");
+        __asm__ volatile("vmove.xyzw $vf11, $vf12");
+        __asm__ volatile("vmove.xyzw $vf12, $vf13");
+        __asm__ volatile("addi %0, %0, 0xD0" : "+r"(pkt));
+        __asm__ volatile("add %0, %1, %2" : "=r"(src) : "r"(src), "r"(stride));
         s->clip = clip;
         s->cur = src;
         s->pkt = (KeQw *)pkt;
@@ -539,13 +539,13 @@ int func_00281010(KeThDrawArg *a)
         register u_long128 tag __asm__("$9");
 
         f = 0x8000;
-        VU0_CTC2_NI(5, f);
+        __asm__ volatile("ctc2.ni %0, $vi5" : : "r"(f));
         stride = s->stride;
         src = s->cur;
-        MMI_LQV(tag, 0x10, tags);
+        __asm__ volatile("lq %0, 0x10(%1)" : "=r"(tag) : "r"(tags) : "memory");
         pkt = (u8 *)s->pkt;
         clip = s->clip;
-        MIPS_ASM_LW(n, 0x1C, s); /* DEBT(ORDER): last of the loads, with the delay slot of the test left empty */
+        __asm__ volatile("lw %0, 0x1C(%1)" : "=r"(n) : "r"(s) : "memory"); /* DEBT(ORDER): last of the loads, with the delay slot of the test left empty */
         if (n > 0) {
             /* DEBT(FAKE): a goto loop; the top of a loop statement is aligned to 8 bytes, which puts a nop here */
         next:
@@ -585,7 +585,7 @@ int func_00281010(KeThDrawArg *a)
                                  : "r"(src), "r"(tag), "r"(pkt)
                                  : "memory");
                 f &= 0xC0;
-                MIPS_ASM_DSRL(f, 4);
+                __asm__ volatile("dsrl %0, %0, 4" : "+r"(f));
                 clip |= f;
                 __asm__ volatile("vsub.xy  $vf31, $vf13, $vf12\n"
                                  "vmul.xy  $vf23, $vf31, $vf31\n"
@@ -859,19 +859,19 @@ int func_00281010(KeThDrawArg *a)
                     __asm__ volatile("vnop\n"
                                      "vmfir.w  $vf31, $vi5");
                 }
-                VU0_SQC2(31, 0x140, pkt);
-                VU0_OP("vmove.xyzw $vf11, $vf12");
-                VU0_OP("vmove.xyzw $vf12, $vf13");
-                MIPS_ADDI(pkt, 0x150);
-                MIPS_ADD(src, src, stride);
-                MIPS_ADDI(n, -0x1);
+                __asm__ volatile("sqc2 $vf31, 0x140(%0)" : : "r"(pkt) : "memory");
+                __asm__ volatile("vmove.xyzw $vf11, $vf12");
+                __asm__ volatile("vmove.xyzw $vf12, $vf13");
+                __asm__ volatile("addi %0, %0, 0x150" : "+r"(pkt));
+                __asm__ volatile("add %0, %1, %2" : "=r"(src) : "r"(src), "r"(stride));
+                __asm__ volatile("addi %0, %0, -0x1" : "+r"(n));
             }
             if (n > 0) {
                 goto next;
             }
-            VU0_OP("vnop");
+            __asm__ volatile("vnop");
         }
-        MIPS_ASM_SW(clip, 0x38, s); /* DEBT(ORDER): first of the stores (a C store would move into the delay slot above) */
+        __asm__ volatile("sw %0, 0x38(%1)" : : "r"(clip), "r"(s) : "memory"); /* DEBT(ORDER): first of the stores (a C store would move into the delay slot above) */
         s->left = n;
         s->cur = src;
         s->pkt = (KeQw *)pkt;
@@ -901,7 +901,7 @@ int func_00281010(KeThDrawArg *a)
                          : "memory");
         src = s->cur;
         pkt = (u8 *)s->pkt;
-        MMI_LQV(tag, 0x20, tags);
+        __asm__ volatile("lq %0, 0x20(%1)" : "=r"(tag) : "r"(tags) : "memory");
         clip = s->clip;
         __asm__ volatile("vmul.xyzw $vf18, $vf6, $vf17\n"
                          "vftoi4.xy $vf31, $vf12\n"
@@ -919,7 +919,7 @@ int func_00281010(KeThDrawArg *a)
                          : "r"(tag), "r"(pkt)
                          : "memory");
         f &= 0xC0;
-        MIPS_ASM_OR_NR(clip, f);
+        __asm__ volatile(".set noreorder\n\tor %0, %0, %1\n\t.set reorder" : "+r"(clip) : "r"(f));
         if (f != 0) {
             __asm__ volatile("vnop\n"
                              "vmfir.w  $vf31, $vi5");
@@ -1052,7 +1052,7 @@ int func_00281010(KeThDrawArg *a)
             __asm__ volatile("vnop\n"
                              "vmfir.w  $vf31, $vi5");
         }
-        VU0_SQC2(31, 0xC0, pkt);
+        __asm__ volatile("sqc2 $vf31, 0xC0(%0)" : : "r"(pkt) : "memory");
         s->cur = src;
         s->pkt = (KeQw *)pkt;
         __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): the packet pointer is read back after the stores */
@@ -1066,7 +1066,7 @@ int func_00281010(KeThDrawArg *a)
         KeStrip *s = st;
         u8 *cur = s->cur;
 
-        VU0_LQC2(11, 0, cur);
+        __asm__ volatile("lqc2 $vf11, 0(%0)" : : "r"(cur) : "memory");
         s->cur = cur + s->stride;
         st->left--;
     }
@@ -1076,7 +1076,7 @@ int func_00281010(KeThDrawArg *a)
         KeStrip *s = st;
         u8 *cur = s->cur;
 
-        VU0_LQC2(12, 0, cur);
+        __asm__ volatile("lqc2 $vf12, 0(%0)" : : "r"(cur) : "memory");
         s->cur = cur + s->stride;
         st->left--;
     }
@@ -1132,29 +1132,29 @@ int func_00281010(KeThDrawArg *a)
                          : "r"(w), "r"(col)
                          : "memory");
         w = col[0];
-        MMI_OP2Z("pextlb", w, w);
-        MMI_OP2Z("pextlh", w, w);
-        VU0_QMTC2_NI(5, w);
-        VU0_OP("vitof0.xyzw $vf5, $vf5");
+        __asm__ volatile("pextlb %0, $0, %1" : "=r"(w) : "r"(w));
+        __asm__ volatile("pextlh %0, $0, %1" : "=r"(w) : "r"(w));
+        __asm__ volatile("qmtc2.ni %0, $vf5" : : "r"(w));
+        __asm__ volatile("vitof0.xyzw $vf5, $vf5");
         w = col[1];
-        MMI_OP2Z("pextlb", w, w);
-        MMI_OP2Z("pextlh", w, w);
-        VU0_QMTC2_NI(6, w);
-        VU0_OP("vitof0.xyzw $vf6, $vf6");
-        VU0_LQC2(31, 0x10, col);
-        VU0_OP("vaddw.w $vf16, $vf26, $vf31w");
+        __asm__ volatile("pextlb %0, $0, %1" : "=r"(w) : "r"(w));
+        __asm__ volatile("pextlh %0, $0, %1" : "=r"(w) : "r"(w));
+        __asm__ volatile("qmtc2.ni %0, $vf6" : : "r"(w));
+        __asm__ volatile("vitof0.xyzw $vf6, $vf6");
+        __asm__ volatile("lqc2 $vf31, 0x10(%0)" : : "r"(col) : "memory");
+        __asm__ volatile("vaddw.w $vf16, $vf26, $vf31w");
         w = col[4];
-        MMI_OP3_Z2("pextlb", w, w);
-        MMI_OP3_Z2("pextlh", w, w);
-        MMI_OPI("psraw", w, w, 24);
+        __asm__ volatile("pextlb %0, %1, $0" : "=r"(w) : "r"(w));
+        __asm__ volatile("pextlh %0, %1, $0" : "=r"(w) : "r"(w));
+        __asm__("psraw %0, %1, 24" : "=r"(w) : "r"(w));
         __asm__ volatile("qmtc2.ni %0, $vf8\n"
                          "vitof0.xyzw $vf8, $vf8"
                          :
                          : "r"(w));
         w = col[5];
-        MMI_OP3_Z2("pextlb", w, w);
-        MMI_OP3_Z2("pextlh", w, w);
-        MMI_OPI("psraw", w, w, 24);
+        __asm__ volatile("pextlb %0, %1, $0" : "=r"(w) : "r"(w));
+        __asm__ volatile("pextlh %0, %1, $0" : "=r"(w) : "r"(w));
+        __asm__("psraw %0, %1, 24" : "=r"(w) : "r"(w));
         __asm__ volatile("qmtc2.ni %0, $vf9\n"
                          "vitof0.xyzw $vf9, $vf9\n"
                          "lqc2     $vf31, 0x30(%1)\n"
@@ -2706,7 +2706,7 @@ int func_002832F0(KeHazeArg *arg)
                          : "r"(out), "r"(pos), "r"(zero)
                          : "memory");
     }
-    MIPS_ADDIU0(rejected, 0x80);
+    __asm__ volatile("addiu %0, $0, 0x80" : "=r"(rejected));
     if (clip != rejected) {
         p->out = out + 0x260;
         p->depth = pos[2];

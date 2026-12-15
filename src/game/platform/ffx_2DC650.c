@@ -14,8 +14,8 @@ int func_002DC650(void)
     case 4: {
         u32 v;
 
-        VU0_CFC2_NI(v, 28);
-        VU0_CTC2_NI(28, v | 0x100);
+        __asm__ volatile("cfc2.ni %0, $vi28" : "=r"(v));
+        __asm__ volatile("ctc2.ni %0, $vi28" : : "r"(v | 0x100));
     }
     /* fallthrough */
     case 0:

@@ -39,9 +39,9 @@ char *func_002F072C(char *dst, const char *source)
             register u_long128 block __asm__("$9"); /* DEBT(REG): block in $9 holds the current 16-byte input to the packed-byte test. */
             register unsigned long any __asm__("$3"); /* DEBT(REG): any in $3 holds the folded mask controlling the transition to the byte scan. */
 
-            MMI_OP3V("pcpyld", quadOnes, ones, ones);
+            __asm__ volatile("pcpyld %0, %1, %2" : "=r"(quadOnes) : "r"(ones), "r"(ones));
             block = *(const u_long128 *)src;
-            MMI_OP3V("pcpyld", quadSigns, signs, signs);
+            __asm__ volatile("pcpyld %0, %1, %2" : "=r"(quadSigns) : "r"(signs), "r"(signs));
             MMI_ZERO_BYTE_MASK(any, block, quadOnes, quadSigns);
             out = result;
             if (!any) {

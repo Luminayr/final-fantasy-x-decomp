@@ -214,12 +214,12 @@ void func_002708C8(ScriptWork *base, ConeForceKey *k, T6_PrEnt *ctx)
         w->force.radius = k->radius;
         w->force.spread = k->spread;
         r2 = w->force.radius * w->force.radius + w->force.spread * w->force.spread;
-        MIPS_MFC1(bits, r2);
-        VU0_QMTC2_NI(2, bits);
-        VU0_OP("vsqrt Q, $vf2x");
-        VU0_OP("vwaitq");
-        VU0_OP("vaddq.x $vf2, $vf0, Q");
-        VU0_QMFC2_NI(bits, 2);
+        __asm__ volatile("mfc1 %0, %1" : "=r"(bits) : "f"(r2));
+        __asm__ volatile("qmtc2.ni %0, $vf2" : : "r"(bits));
+        __asm__ volatile("vsqrt Q, $vf2x");
+        __asm__ volatile("vwaitq");
+        __asm__ volatile("vaddq.x $vf2, $vf0, Q");
+        __asm__ volatile("qmfc2.ni %0, $vf2" : "=r"(bits));
         __asm__ volatile("mtc1 %1, %0" : "=f"(r) : "r"(bits) : "memory");
         w->force.minDot = w->force.radius / r;
         if (D_006A3BC4 == 0) {

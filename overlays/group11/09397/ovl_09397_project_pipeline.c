@@ -3,7 +3,7 @@
 void func_01B00E40(float *src, float *dst, int n) {
     /* DEBT(REG): retail compares the hardware zero register as its first operand. */
     register int zero __asm__("$0");
-    VU0_LQC2(31, 0, src);
+    __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(src) : "memory");
     PROJECT_ACCUMULATE_XYZ();
     do {
         VU0_OP("vmaddw.xyzw $vf30, $vf4, $vf31w");

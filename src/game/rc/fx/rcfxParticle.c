@@ -154,7 +154,7 @@ void rcfxParticleCalcForce(R2Obj1A44 *o)
     }
     {
         int k_dm;
-        MIPS_MFC1(k_dm, dt_mass);
+        __asm__ volatile("mfc1 %0, %1" : "=r"(k_dm) : "f"(dt_mass));
         for (i = 0; i < n; i++) {
             register float *t __asm__("$2") = tmp; /* DEBT(REG): keep the VU0 scratch vector address in v0 */
             register int k_dt __asm__("$7"); /* DEBT(REG): feed the time step to VU0 through a3 */
@@ -183,10 +183,10 @@ void rcfxParticleCalcForce(R2Obj1A44 *o)
                              : "f"(dt), "r"(&vel[i]), "r"(t)
                              : "memory");
 
-            VU0_LQC2(31, 0, &pos[i]);
-            VU0_LQC2(30, 0, t);
-            VU0_OP("vadd.xyz $vf31, $vf31, $vf30");
-            VU0_SQC2(31, 0, &pos[i]);
+            __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(&pos[i]) : "memory");
+            __asm__ volatile("lqc2 $vf30, 0(%0)" : : "r"(t) : "memory");
+            __asm__ volatile("vadd.xyz $vf31, $vf31, $vf30");
+            __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(&pos[i]) : "memory");
         }
     }
     o->step = dt;

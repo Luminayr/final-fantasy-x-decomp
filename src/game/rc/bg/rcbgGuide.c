@@ -260,7 +260,7 @@ void rcbgModelFToS0(void *dst, Vec4 *src, int n, float scale)
     int i;
 
     inv = 1.0f / scale;
-    MIPS_MFC1(ki, inv);
+    __asm__ volatile("mfc1 %0, %1" : "=r"(ki) : "f"(inv));
     for (i = 0; i < n; i++) {
         __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                          "qmtc2.ni %1, $vf30\n"
@@ -290,13 +290,13 @@ void rcbgModelDump(float *dst, s16 *src, int n, float scale)
         iv[0] = src[0];
         iv[1] = src[1];
         iv[2] = src[2];
-        VU0_LQC2(31, 0, iv);
-        VU0_OP("vitof0.xyzw $vf31, $vf31");
-        VU0_SQC2(31, 0, &fv);
-        VU0_LQC2(31, 0, &fv);
-        VU0_QMTC2_NI(30, scale);
-        VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-        VU0_SQC2(31, 0, dst);
+        __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(iv) : "memory");
+        __asm__ volatile("vitof0.xyzw $vf31, $vf31");
+        __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(&fv) : "memory");
+        __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(&fv) : "memory");
+        __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(scale));
+        __asm__ volatile("vmulx.xyz $vf31, $vf31, $vf30x");
+        __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(dst) : "memory");
         src += 3;
         dst += 4;
     }
@@ -763,7 +763,7 @@ void func_00196640(struct W3Sub *sub, int a)
                 tgt[1] = 0.0f;
                 tgt[3] = 1.0f;
                 RC_VEC4_SCALE_VF31(tgt, 1.0f / zoom);
-                VU0_SQC2_NR(31, 0, tgt);
+                __asm__ volatile(".set noreorder\n\tsqc2 $vf31, 0(%0)\n\t.set reorder" : : "r"(tgt) : "memory");
                 break;
             }
         }

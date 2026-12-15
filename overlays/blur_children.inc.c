@@ -128,22 +128,22 @@ void BLUR_DRAW(P6Iter *arg0) {
         /* DEBT(ORDER): Keep pos3d, pproj, pxy, inv1024 live across this point. */
         __asm__ volatile("" : "+r"(pos3d), "+r"(pproj), "+r"(pxy), "+f"(inv1024));
 
-        VU0_LQC2(31, 0x0, pos3d);
-        VU0_LQC2(1, 0x0, mat);
-        VU0_LQC2(2, 0x10, mat);
-        VU0_LQC2(3, 0x20, mat);
-        VU0_LQC2(4, 0x30, mat);
-        VU0_OP("vmulax.xyzw ACC, $vf1, $vf31x");
-        VU0_OP("vmadday.xyzw ACC, $vf2, $vf31y");
-        VU0_OP("vmaddaz.xyzw ACC, $vf3, $vf31z");
-        VU0_OP("vmaddw.xyzw $vf31, $vf4, $vf31w");
-        VU0_OP("vdiv Q, $vf0w, $vf31w");
-        VU0_LQC2(6, 0x0, pxy);
-        VU0_OP("vitof4.xyzw $vf6, $vf6");
-        VU0_OP("vwaitq");
-        VU0_OP("vmulq.xyz $vf31, $vf31, Q");
-        VU0_OP("vsub.xy $vf29, $vf31, $vf6");
-        VU0_SQC2(29, 0x0, pproj);
+        __asm__ volatile("lqc2 $vf31, 0x0(%0)" : : "r"(pos3d) : "memory");
+        __asm__ volatile("lqc2 $vf1, 0x0(%0)" : : "r"(mat) : "memory");
+        __asm__ volatile("lqc2 $vf2, 0x10(%0)" : : "r"(mat) : "memory");
+        __asm__ volatile("lqc2 $vf3, 0x20(%0)" : : "r"(mat) : "memory");
+        __asm__ volatile("lqc2 $vf4, 0x30(%0)" : : "r"(mat) : "memory");
+        __asm__ volatile("vmulax.xyzw ACC, $vf1, $vf31x");
+        __asm__ volatile("vmadday.xyzw ACC, $vf2, $vf31y");
+        __asm__ volatile("vmaddaz.xyzw ACC, $vf3, $vf31z");
+        __asm__ volatile("vmaddw.xyzw $vf31, $vf4, $vf31w");
+        __asm__ volatile("vdiv Q, $vf0w, $vf31w");
+        __asm__ volatile("lqc2 $vf6, 0x0(%0)" : : "r"(pxy) : "memory");
+        __asm__ volatile("vitof4.xyzw $vf6, $vf6");
+        __asm__ volatile("vwaitq");
+        __asm__ volatile("vmulq.xyz $vf31, $vf31, Q");
+        __asm__ volatile("vsub.xy $vf29, $vf31, $vf6");
+        __asm__ volatile("sqc2 $vf29, 0x0(%0)" : : "r"(pproj) : "memory");
 
         col[0] = (s32)s2->fade.currentColor[0];
         col[1] = (s32)v20[1];
@@ -225,13 +225,13 @@ void BLUR_DRAW(P6Iter *arg0) {
         float f60;
         float f64;
         /* DEBT(ORDER): Keep v30, v50 live across this point. */
-        VU0_LQC2(31, 0x0, s2->fade.currentColor);
-        VU0_LQC2(30, 0x0, v30);
-        VU0_LQC2(29, 0x0, v50);
-        VU0_OP("vsub.xyzw $vf30, $vf30, $vf31");
-        VU0_OP("vmulx.xyzw $vf30, $vf30, $vf29x");
-        VU0_OP("vadd.xyzw $vf31, $vf31, $vf30");
-        VU0_SQC2(31, 0x0, s2->fade.currentColor);
+        __asm__ volatile("lqc2 $vf31, 0x0(%0)" : : "r"(s2->fade.currentColor) : "memory");
+        __asm__ volatile("lqc2 $vf30, 0x0(%0)" : : "r"(v30) : "memory");
+        __asm__ volatile("lqc2 $vf29, 0x0(%0)" : : "r"(v50) : "memory");
+        __asm__ volatile("vsub.xyzw $vf30, $vf30, $vf31");
+        __asm__ volatile("vmulx.xyzw $vf30, $vf30, $vf29x");
+        __asm__ volatile("vadd.xyzw $vf31, $vf31, $vf30");
+        __asm__ volatile("sqc2 $vf31, 0x0(%0)" : : "r"(s2->fade.currentColor) : "memory");
         f60 = s2->fade.currentScalar;
         f64 = s2->fade.targetScalar;
         s2->fade.currentScalar = f60 + (f64 - f60) * s2->fade.scalarRate;
@@ -240,22 +240,22 @@ void BLUR_DRAW(P6Iter *arg0) {
         float t = s2->fade.colorPhase;
         if (t >= 1.0f) {
         set_v30:
-            VU0_LQC2(31, 0x0, s2->fade.targetColor);
-            VU0_SQC2(31, 0x0, s2->fade.currentColor);
+            __asm__ volatile("lqc2 $vf31, 0x0(%0)" : : "r"(s2->fade.targetColor) : "memory");
+            __asm__ volatile("sqc2 $vf31, 0x0(%0)" : : "r"(s2->fade.currentColor) : "memory");
         } else {
             /* DEBT(REG): Keep v40 in $3 for the VU0_LQC2 operands. */
             float *v40 = s2->fade.colorDelta;
             /* DEBT(REG): Keep v50 in $2 for the VU0_LQC2 operands. */
             register float *v50 __asm__("$2") = &s2->fade.colorRate;
             /* DEBT(ORDER): Keep v40, v50 live across this point. */
-            VU0_LQC2(31, 0x0, s2->fade.currentColor);
-            VU0_LQC2(30, 0x0, v40);
-            VU0_LQC2(29, 0x0, v50);
-            VU0_OP("vmulx.xyzw $vf30, $vf30, $vf29x");
-            VU0_OP("vadd.xyzw $vf31, $vf31, $vf30");
-            VU0_OP("vaddx.y $vf29, $vf29, $vf29x");
-            VU0_SQC2(31, 0x0, s2->fade.currentColor);
-            VU0_SQC2(29, 0x0, v50);
+            __asm__ volatile("lqc2 $vf31, 0x0(%0)" : : "r"(s2->fade.currentColor) : "memory");
+            __asm__ volatile("lqc2 $vf30, 0x0(%0)" : : "r"(v40) : "memory");
+            __asm__ volatile("lqc2 $vf29, 0x0(%0)" : : "r"(v50) : "memory");
+            __asm__ volatile("vmulx.xyzw $vf30, $vf30, $vf29x");
+            __asm__ volatile("vadd.xyzw $vf31, $vf31, $vf30");
+            __asm__ volatile("vaddx.y $vf29, $vf29, $vf29x");
+            __asm__ volatile("sqc2 $vf31, 0x0(%0)" : : "r"(s2->fade.currentColor) : "memory");
+            __asm__ volatile("sqc2 $vf29, 0x0(%0)" : : "r"(v50) : "memory");
             if (t >= 1.0f) {
                 goto set_v30;
             }

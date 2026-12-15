@@ -164,20 +164,20 @@ void func_01B05138(P1Chr *chr, Entry *entry, Matrix model, Matrix normalMatrix, 
 
         /* DEBT(ORDER): keeps the lui after the stores around it. */
         __asm__ volatile("lui %0, 0x437f" : "=r"(unit));
-        VU0_CTC2(21, unit);
+        __asm__ volatile("ctc2 %0, $vi21" : : "r"(unit));
     }
     {
         /* DEBT(REG): retail builds the 4096,4096 guard band in a3. */
         register u64 guard __asm__("$7") = 0x4580000045800000ULL;
-        VU0_QMTC2(20, guard);
+        __asm__ volatile("qmtc2 %0, $vf20" : : "r"(guard));
     }
-    VU0_OP("vsub.xyzw $vf21, $vf0, $vf0");
+    __asm__ volatile("vsub.xyzw $vf21, $vf0, $vf0");
     LOAD_ROWS(13, 14, 15, 16, light);
     color[0] = 128.0f;
     color[1] = 128.0f;
     color[2] = 128.0f;
     color[3] = 128.0f;
-    VU0_LQC2(19, 0, color);
+    __asm__ volatile("lqc2 $vf19, 0(%0)" : : "r"(color) : "memory");
 
     pkt = (Qword *)0x70000100;
     p = (Qword *)0x70000110;

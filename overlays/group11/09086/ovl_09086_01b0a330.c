@@ -133,11 +133,11 @@ static inline void update_base(Ovl09086Ctx *ctx)
             func_002DCE38(node->mtxE0, parent->mtxE0, node->mtx60);
             func_002DCE38(node->mtxA0, parent->mtxA0, node->mtx20);
             func_002DCE08(node->mtxA0[3], parent->mtxE0, node->mtx20[3]);
-            VU0_LQC2_INPUTS(1, node->mtxA0[3], parent->mtxA0[3], node->mtxA0[3]);
-            VU0_LQC2(2, 0, parent->mtxA0[3]);
-            VU0_LQC2(3, 0, node->mtxA0[3]);
-            VU0_OP("vadd.xyz $vf3, $vf1, $vf2");
-            VU0_SQC2(3, 0, node->mtxA0[3]);
+            __asm__ volatile("lqc2 $vf1, 0(%0)" : : "r"(node->mtxA0[3]), "r"(parent->mtxA0[3]), "r"(node->mtxA0[3]) : "memory"); /* DEBT(ORDER) */
+            __asm__ volatile("lqc2 $vf2, 0(%0)" : : "r"(parent->mtxA0[3]) : "memory");
+            __asm__ volatile("lqc2 $vf3, 0(%0)" : : "r"(node->mtxA0[3]) : "memory");
+            __asm__ volatile("vadd.xyz $vf3, $vf1, $vf2");
+            __asm__ volatile("sqc2 $vf3, 0(%0)" : : "r"(node->mtxA0[3]) : "memory");
         }
     }
 }

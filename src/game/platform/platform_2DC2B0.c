@@ -10,7 +10,7 @@ u32 func_002DC2B0(void)
 {
     u32 v;
 
-    VU0_CFC2_NI(v, 28);
+    __asm__ volatile("cfc2.ni %0, $vi28" : "=r"(v));
     return (v >> 2) & 1;
 }
 
@@ -18,7 +18,7 @@ u32 func_002DC2C0(void)
 {
     u32 v;
 
-    VU0_CFC2_NI(v, 28);
+    __asm__ volatile("cfc2.ni %0, $vi28" : "=r"(v));
     return (v >> 3) & 1;
 }
 
@@ -26,7 +26,7 @@ int func_002DC2D0(void)
 {
     u32 v;
 
-    VU0_CFC2_NI(v, 29);
+    __asm__ volatile("cfc2.ni %0, $vi29" : "=r"(v));
     if (v & 2) {
         return 1;
     }
@@ -51,7 +51,7 @@ int func_002DC320(void)
 {
     int v;
 
-    VU0_CFC2_NI(v, 26);
+    __asm__ volatile("cfc2.ni %0, $vi26" : "=r"(v));
     return v & 0xFFFF;
 }
 
@@ -97,38 +97,38 @@ int func_002DC410(u8 *buf)
     if (func_002DC170() != 0) {
         return 0;
     }
-    VU0_SQC2(0, 0x0, p);
-    VU0_SQC2(1, 0x10, p);
-    VU0_SQC2(2, 0x20, p);
-    VU0_SQC2(3, 0x30, p);
-    VU0_SQC2(4, 0x40, p);
-    VU0_SQC2(5, 0x50, p);
-    VU0_SQC2(6, 0x60, p);
-    VU0_SQC2(7, 0x70, p);
-    VU0_SQC2(8, 0x80, p);
-    VU0_SQC2(9, 0x90, p);
-    VU0_SQC2(10, 0xA0, p);
-    VU0_SQC2(11, 0xB0, p);
-    VU0_SQC2(12, 0xC0, p);
-    VU0_SQC2(13, 0xD0, p);
-    VU0_SQC2(14, 0xE0, p);
-    VU0_SQC2(15, 0xF0, p);
-    VU0_SQC2(16, 0x100, p);
-    VU0_SQC2(17, 0x110, p);
-    VU0_SQC2(18, 0x120, p);
-    VU0_SQC2(19, 0x130, p);
-    VU0_SQC2(20, 0x140, p);
-    VU0_SQC2(21, 0x150, p);
-    VU0_SQC2(22, 0x160, p);
-    VU0_SQC2(23, 0x170, p);
-    VU0_SQC2(24, 0x180, p);
-    VU0_SQC2(25, 0x190, p);
-    VU0_SQC2(26, 0x1A0, p);
-    VU0_SQC2(27, 0x1B0, p);
-    VU0_SQC2(28, 0x1C0, p);
-    VU0_SQC2(29, 0x1D0, p);
-    VU0_SQC2(30, 0x1E0, p);
-    VU0_SQC2(31, 0x1F0, p);
+    __asm__ volatile("sqc2 $vf0, 0x0(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf1, 0x10(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf2, 0x20(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf3, 0x30(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf4, 0x40(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf5, 0x50(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf6, 0x60(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf7, 0x70(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf8, 0x80(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf9, 0x90(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf10, 0xA0(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf11, 0xB0(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf12, 0xC0(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf13, 0xD0(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf14, 0xE0(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf15, 0xF0(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf16, 0x100(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf17, 0x110(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf18, 0x120(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf19, 0x130(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf20, 0x140(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf21, 0x150(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf22, 0x160(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf23, 0x170(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf24, 0x180(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf25, 0x190(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf26, 0x1A0(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf27, 0x1B0(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf28, 0x1C0(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf29, 0x1D0(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf30, 0x1E0(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("sqc2 $vf31, 0x1F0(%0)" : : "r"(p) : "memory");
     v = *(u32 *)(buf + 0x200); VU0_CTC2_NI(16, v);
     v = *(u32 *)(buf + 0x204); VU0_CTC2_NI(17, v);
     v = *(u32 *)(buf + 0x208); VU0_CTC2_NI(18, v);

@@ -187,7 +187,7 @@ void op_spline_draw_path3(float *spl, float *table, int n, void *mtx, u8 *pkt)
         register int q __asm__("$3") = i / 16;
         i = q - 1;
     }
-    MMI_SQ_ZERO(0x0, head);
+    __asm__ volatile("sq $0, 0x0(%0)" : : "r"(head) : "memory");
     *(u32 *)pkt = i + 0x70000000;
     func_002F8660(0);
     ((void (*)(int, int))func_002DA610)(0, 0);
@@ -432,21 +432,21 @@ static inline void advanceOpRandom(int signedRange, enum OpRandomScale scale, u3
         __asm__ volatile("" : "+r"(bias)); /* DEBT(ORDER): Keep bias live here before the update of step. */
     }
     step = 0x3ff19120;
-    VU0_OP("vrnext.xyzw $vf31, R");
+    __asm__ volatile("vrnext.xyzw $vf31, R");
     if (scale == OP_RANDOM_INT) {
         if (signedRange) {
-            VU0_OP("vitof0.xyzw $vf30, $vf30");
+            __asm__ volatile("vitof0.xyzw $vf30, $vf30");
         } else {
-            VU0_OP("vitof0.x $vf30, $vf30");
+            __asm__ volatile("vitof0.x $vf30, $vf30");
         }
     } else if (scale == OP_RANDOM_FLOAT) {
-        VU0_QMTC2_NI(30, scaleBits);
+        __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(scaleBits));
     }
-    VU0_QMTC2_NI(29, unit);
+    __asm__ volatile("qmtc2.ni %0, $vf29" : : "r"(unit));
     if (signedRange) {
-        VU0_QMTC2_NI(28, bias);
+        __asm__ volatile("qmtc2.ni %0, $vf28" : : "r"(bias));
     }
-    VU0_QMTC2_NI(27, step);
+    __asm__ volatile("qmtc2.ni %0, $vf27" : : "r"(step));
     if (signedRange) {
         __asm__ volatile("vmul.x   $vf31, $vf31, $vf29\n"
                          "vsubx.w  $vf25, $vf31, $vf27x\n"
@@ -462,7 +462,7 @@ static inline int opRandomInteger(int range, int signedRange)
     register s32 input __asm__("$6") = range; /* DEBT(REG): input in $6 holds the integer range transferred to the VU before scaling. */
     register s64 result __asm__("$7"); /* DEBT(REG): result in $7 holds the vector-unit result before narrowing it to a scalar integer. */
     register s32 integer __asm__("$7"); /* DEBT(REG): integer in $7 holds the low word of the random result returned to the caller. */
-    VU0_QMTC2_NI(30, input);
+    __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(input));
     advanceOpRandom(signedRange, OP_RANDOM_INT, 0);
     __asm__ volatile("vmul.x   $vf30, $vf31, $vf30\n"
                      "vftoi0.x $vf30, $vf30\n"
@@ -490,7 +490,7 @@ static inline float scaledOpRandom(float range, int signedRange)
 {
     u32 bits;
     float result;
-    MIPS_MFC1(bits, range);
+    __asm__ volatile("mfc1 %0, %1" : "=r"(bits) : "f"(range));
     advanceOpRandom(signedRange, OP_RANDOM_FLOAT, bits);
     __asm__ volatile("vmul.x   $vf31, $vf31, $vf30\n"
                      "qmfc2.ni %0, $vf31\n"
@@ -517,7 +517,7 @@ INCLUDE_HASM("game/op/op_2B33F8", func_002B3E38);
 
 void func_002B3EA8(OpPointFifo *fifo, u16 type, u16 flags, s32 capacity)
 {
-    MMI_SQ_ZERO(0, fifo);
+    __asm__ volatile("sq $0, 0(%0)" : : "r"(fifo) : "memory");
     fifo->type = type;
     fifo->flags = flags;
     fifo->capacity = capacity;
@@ -597,7 +597,7 @@ void op_mfifo_set(OpPointFifo *fifo, const float *position, int prepend, u16 par
         u32 index;
         u32 capacity;
         int remaining;
-        VU0_OP("vmove.xyzw $vf28, $vf0");
+        __asm__ volatile("vmove.xyzw $vf28, $vf0");
         capacity = fifo->capacity;
         index = fifo->head;
         {
@@ -626,18 +626,18 @@ void op_mfifo_set(OpPointFifo *fifo, const float *position, int prepend, u16 par
                     currentOffset = currentSlot * sizeof(OpFifoPoint);
                     __asm__("" : "+r"(currentSlot), "+r"(previousSlot)); /* DEBT(ORDER): Keep currentSlot live here before the update of currentOffset. */
                     previousOffset = previousSlot * sizeof(OpFifoPoint);
-                    MIPS_ADD(current, points, currentOffset);
-                    MIPS_ADD(previous, points, previousOffset);
-                    VU0_LQC2(31, 0, current);
-                    VU0_LQC2(30, 0, previous);
-                    VU0_OP("vsub.xyz $vf31, $vf31, $vf30");
-                    VU0_OP("vmul.xyz $vf31, $vf31, $vf31");
-                    VU0_OP("vaddy.x $vf31, $vf31, $vf31y");
-                    VU0_OP("vaddz.x $vf31, $vf31, $vf31z");
-                    VU0_OP("vsqrt Q, $vf31x");
-                    VU0_OP("vwaitq");
-                    VU0_OP("vaddq.x $vf28, $vf28, Q");
-                    VU0_QMFC2_NI(distance, 28);
+                    __asm__ volatile("add %0, %1, %2" : "=r"(current) : "r"(points), "r"(currentOffset));
+                    __asm__ volatile("add %0, %1, %2" : "=r"(previous) : "r"(points), "r"(previousOffset));
+                    __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(current) : "memory");
+                    __asm__ volatile("lqc2 $vf30, 0(%0)" : : "r"(previous) : "memory");
+                    __asm__ volatile("vsub.xyz $vf31, $vf31, $vf30");
+                    __asm__ volatile("vmul.xyz $vf31, $vf31, $vf31");
+                    __asm__ volatile("vaddy.x $vf31, $vf31, $vf31y");
+                    __asm__ volatile("vaddz.x $vf31, $vf31, $vf31z");
+                    __asm__ volatile("vsqrt Q, $vf31x");
+                    __asm__ volatile("vwaitq");
+                    __asm__ volatile("vaddq.x $vf28, $vf28, Q");
+                    __asm__ volatile("qmfc2.ni %0, $vf28" : "=r"(distance));
                     previous->point.distance.bits = distance;
                     index = previousIndex;
                 } while (--remaining);

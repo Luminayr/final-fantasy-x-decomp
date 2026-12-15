@@ -1478,7 +1478,7 @@ void func_00103878(s32 *a0)
         register void *t7 __asm__("$15"); /* DEBT(REG): Pass the return-address slot in t7 to MIPS_STORE_RA. */
         __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): prevent move t7,sp hoisting into prologue */
         t7 = &ra_save;
-        MIPS_STORE_RA(t7);
+        __asm__ volatile("sw $31, 0(%0)" : : "r"(t7) : "memory");
     }
     func_002F0C10((u8 *)&D_0057CE90[D_0057CE8C], (void *)a0[1], 7);
     D_0057CE90[D_0057CE8C].ra = ra_save;

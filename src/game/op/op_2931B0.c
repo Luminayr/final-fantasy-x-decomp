@@ -389,8 +389,8 @@ u8 *op_heap_init(u8 *buf, int size)
         *(u_long128 *)(buf + off) = 0;
     }
     end = buf + size;
-    MMI_SQ_ZERO(-0x10, end);
-    MMI_SQ_ZERO(-0x20, end);
+    __asm__ volatile("sq $0, -0x10(%0)" : : "r"(end) : "memory");
+    __asm__ volatile("sq $0, -0x20(%0)" : : "r"(end) : "memory");
     *(u8 **)(end - 0xC) = buf;
     *(u8 **)(end - 0x10) = buf;
     return end;
@@ -989,7 +989,7 @@ int op_3d_vol_pan_get(const float *pos, int vol, int *out_vol)
     float pan;
 
     func_002B5880((struct Vec4 *)v0, (const struct Vec4 *)D_004F3FD0, (const struct Vec4 *)pos);
-    MMI_SQ_ZERO(0x10, vp);
+    __asm__ volatile("sq $0, 0x10(%0)" : : "r"(vp) : "memory");
     {
         float len = op_length_get(v0, v1);
         register float volumeSlope __asm__("$f1") = s->volumeSlope; /* DEBT(REG): reuse f1 for the distance coefficient. */

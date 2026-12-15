@@ -140,10 +140,10 @@ void func_00135F60(Snd3dWork *work, int b, int c)
                          : "memory");
         t = func_002D5AE8(&D_0058D150, v0, v1);
     } else {
-        VU0_OP("vaddx.xyzw $vf25, $vf24, $vf0x");
+        __asm__ volatile("vaddx.xyzw $vf25, $vf24, $vf0x");
         t = 0.0f;
     }
-    VU0_SQC2(24, 0, v0);
+    __asm__ volatile("sqc2 $vf24, 0(%0)" : : "r"(v0) : "memory");
     v2[1] = t;
     v2[0] = 1.0f - t;
     __asm__ volatile("lqc2     $vf26, 0(%0)\n"

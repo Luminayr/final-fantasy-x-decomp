@@ -35,11 +35,11 @@ char *func_002F032C(char *dst, const char *src)
                 u_long128 difference, inverse __asm__("$2"); /* DEBT(REG): inverse in $2 holds the complemented input used to discard false byte matches. */
                 unsigned long high;
                 unsigned long low;
-                MMI_OP3V("psubb", difference, first, quadOnes);
-                MMI_OP2Z("pnor", inverse, first);
-                MMI_OP3V("pand", difference, difference, inverse);
-                MMI_OP3V("pand", difference, difference, quadHighBits);
-                MMI_OP3V("pcpyud", high, difference, difference);
+                __asm__ volatile("psubb %0, %1, %2" : "=r"(difference) : "r"(first), "r"(quadOnes));
+                __asm__ volatile("pnor %0, $0, %1" : "=r"(inverse) : "r"(first));
+                __asm__ volatile("pand %0, %1, %2" : "=r"(difference) : "r"(difference), "r"(inverse));
+                __asm__ volatile("pand %0, %1, %2" : "=r"(difference) : "r"(difference), "r"(quadHighBits));
+                __asm__ volatile("pcpyud %0, %1, %2" : "=r"(high) : "r"(difference), "r"(difference));
                 __asm__("" : "=r"(low) : "0"(difference)); /* DEBT(FAKE): Expose low from difference without emitting a move. */
                 found = high | low;
                 end = dst;
@@ -57,11 +57,11 @@ char *func_002F032C(char *dst, const char *src)
                         cursor++;
                     read_quad:
                         block = *cursor;
-                        MMI_OP2Z("pnor", inverted, block);
-                        MMI_OP3V("psubb", block, block, quadOnes);
-                        MMI_OP3V("pand", block, block, inverted);
-                        MMI_OP3V("pand", block, block, quadHighBits);
-                        MMI_OP3V("pcpyud", upper, block, block);
+                        __asm__ volatile("pnor %0, $0, %1" : "=r"(inverted) : "r"(block));
+                        __asm__ volatile("psubb %0, %1, %2" : "=r"(block) : "r"(block), "r"(quadOnes));
+                        __asm__ volatile("pand %0, %1, %2" : "=r"(block) : "r"(block), "r"(inverted));
+                        __asm__ volatile("pand %0, %1, %2" : "=r"(block) : "r"(block), "r"(quadHighBits));
+                        __asm__ volatile("pcpyud %0, %1, %2" : "=r"(upper) : "r"(block), "r"(block));
                         __asm__("" : "=r"(lower) : "0"(block)); /* DEBT(FAKE): Expose lower from block without emitting a move. */
                         match = lower | upper;
                     } while (!match);

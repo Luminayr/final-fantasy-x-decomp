@@ -84,25 +84,25 @@ void func_01B0AD38(Ovl9621Ctx *ctx) {
             v50 = n->v50;
             v60 = n->v60;
             __asm__ volatile("" : "+r"(v20), "+r"(v30), "+r"(vD0), "+r"(v50), "+r"(v60));
-            VU0_LQC2(31, 0x0, v20);
-            VU0_LQC2(30, 0x0, v30);
-            VU0_LQC2(29, 0x0, vD0);
-            VU0_OP("vsub.xyzw $vf30, $vf30, $vf31");
-            VU0_OP("vmulx.xyzw $vf30, $vf30, $vf29x");
-            VU0_OP("vadd.xyzw $vf31, $vf31, $vf30");
-            VU0_SQC2(31, 0x0, v20);
+            __asm__ volatile("lqc2 $vf31, 0x0(%0)" : : "r"(v20) : "memory");
+            __asm__ volatile("lqc2 $vf30, 0x0(%0)" : : "r"(v30) : "memory");
+            __asm__ volatile("lqc2 $vf29, 0x0(%0)" : : "r"(vD0) : "memory");
+            __asm__ volatile("vsub.xyzw $vf30, $vf30, $vf31");
+            __asm__ volatile("vmulx.xyzw $vf30, $vf30, $vf29x");
+            __asm__ volatile("vadd.xyzw $vf31, $vf31, $vf30");
+            __asm__ volatile("sqc2 $vf31, 0x0(%0)" : : "r"(v20) : "memory");
 
-            VU0_LQC2(31, 0x0, v50);
-            VU0_LQC2(30, 0x0, v60);
-            VU0_OP("vsub.xyzw $vf30, $vf30, $vf31");
-            VU0_OP("vmulx.xyzw $vf30, $vf30, $vf29x");
-            VU0_OP("vadd.xyzw $vf31, $vf31, $vf30");
-            VU0_SQC2(31, 0x0, v50);
+            __asm__ volatile("lqc2 $vf31, 0x0(%0)" : : "r"(v50) : "memory");
+            __asm__ volatile("lqc2 $vf30, 0x0(%0)" : : "r"(v60) : "memory");
+            __asm__ volatile("vsub.xyzw $vf30, $vf30, $vf31");
+            __asm__ volatile("vmulx.xyzw $vf30, $vf30, $vf29x");
+            __asm__ volatile("vadd.xyzw $vf31, $vf31, $vf30");
+            __asm__ volatile("sqc2 $vf31, 0x0(%0)" : : "r"(v50) : "memory");
 
-            VU0_OP("vsuby.w $vf31, $vf0, $vf29y");
-            VU0_OP("vmulw.x $vf31, $vf29, $vf31w");
-            VU0_OP("vaddx.y $vf29, $vf29, $vf31x");
-            VU0_SQC2(29, 0x0, vD0);
+            __asm__ volatile("vsuby.w $vf31, $vf0, $vf29y");
+            __asm__ volatile("vmulw.x $vf31, $vf29, $vf31w");
+            __asm__ volatile("vaddx.y $vf29, $vf29, $vf31x");
+            __asm__ volatile("sqc2 $vf29, 0x0(%0)" : : "r"(vD0) : "memory");
             __asm__ volatile("nop");
         } else {
             n->vD0[1] += n->vD0[0];
@@ -115,10 +115,10 @@ void func_01B0AD38(Ovl9621Ctx *ctx) {
                 v50 = n->v50;
                 v60 = n->v60;
                 __asm__ volatile("" : "+r"(v20), "+r"(v30), "+r"(v50), "+r"(v60));
-                VU0_LQC2(31, 0x0, v30);
-                VU0_LQC2(30, 0x0, v60);
-                VU0_SQC2(31, 0x0, v20);
-                VU0_SQC2(30, 0x0, v50);
+                __asm__ volatile("lqc2 $vf31, 0x0(%0)" : : "r"(v30) : "memory");
+                __asm__ volatile("lqc2 $vf30, 0x0(%0)" : : "r"(v60) : "memory");
+                __asm__ volatile("sqc2 $vf31, 0x0(%0)" : : "r"(v20) : "memory");
+                __asm__ volatile("sqc2 $vf30, 0x0(%0)" : : "r"(v50) : "memory");
                 __asm__ volatile("nop");
             } else {
                 float *v40;
@@ -130,12 +130,12 @@ void func_01B0AD38(Ovl9621Ctx *ctx) {
                 v50 = n->v50;
                 v70 = n->v70;
                 __asm__ volatile("" : "+r"(v20), "+r"(v40), "+r"(vD0), "+r"(v50), "+r"(v70));
-                VU0_LQC2(31, 0x0, v20);
-                VU0_LQC2(30, 0x0, v40);
-                VU0_LQC2(29, 0x0, vD0);
-                VU0_OP("vmulx.xyzw $vf30, $vf30, $vf29x");
-                VU0_OP("vadd.xyzw $vf31, $vf31, $vf30");
-                VU0_SQC2(31, 0x0, v20);
+                __asm__ volatile("lqc2 $vf31, 0x0(%0)" : : "r"(v20) : "memory");
+                __asm__ volatile("lqc2 $vf30, 0x0(%0)" : : "r"(v40) : "memory");
+                __asm__ volatile("lqc2 $vf29, 0x0(%0)" : : "r"(vD0) : "memory");
+                __asm__ volatile("vmulx.xyzw $vf30, $vf30, $vf29x");
+                __asm__ volatile("vadd.xyzw $vf31, $vf31, $vf30");
+                __asm__ volatile("sqc2 $vf31, 0x0(%0)" : : "r"(v20) : "memory");
 
                 __asm__ volatile("lqc2     $vf31, 0x0(%0)\n"
                                  "lqc2     $vf30, 0x0(%1)\n"

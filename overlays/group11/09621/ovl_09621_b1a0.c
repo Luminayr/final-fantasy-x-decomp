@@ -47,6 +47,6 @@ void func_01B0B1A0(TransitionCommand *command)
                          :
                          : "r"(nextEnd), "r"(nextStart)
                          : "memory");
-        VU0_SQC2_NR(31, 0, nextDelta);
+        __asm__ volatile(".set noreorder\n\tsqc2 $vf31, 0(%0)\n\t.set reorder" : : "r"(nextDelta) : "memory");
     }
 }

@@ -58,10 +58,10 @@ void ovl_09461_01b014d8(P8Task *task) {
                              : "memory");
 
             position = e->motion.position;
-            VU0_LQC2(1, 0, position);
-            VU0_LQC2(2, 0, velocity);
-            VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-            VU0_SQC2(1, 0, position);
+            __asm__ volatile("lqc2 $vf1, 0(%0)" : : "r"(position) : "memory");
+            __asm__ volatile("lqc2 $vf2, 0(%0)" : : "r"(velocity) : "memory");
+            __asm__ volatile("vadd.xyz $vf1, $vf1, $vf2");
+            __asm__ volatile("sqc2 $vf1, 0(%0)" : : "r"(position) : "memory");
         }
 
         if (e->motion.colorHold > 0.0f) {

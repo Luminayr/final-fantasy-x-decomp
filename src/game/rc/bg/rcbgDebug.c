@@ -344,7 +344,7 @@ void func_001916D0(R2Pkt *pkt, void *item)
         func_00192618((float *)sp40);
         func_001925D8(sp00, sp40);
         v = (float *)((u32)(i << 4) + (u32)s6);
-        VU0_SQC2(0, 0, v);
+        __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(v) : "memory");
         func_002DCE08(v, sp00, v);
         func_002DCFD8(v, v, v[3]);
     }
@@ -387,7 +387,7 @@ void func_00191920(R2Pkt *a0, void *a1)
         func_001089E0(a1, i, 0, sp40);
         func_00192618((float *)sp40);
         func_001925D8(sp00, sp40);
-        VU0_SQC2(0, 0, sp80);
+        __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(sp80) : "memory");
         func_002DCE08(sp80, sp00, sp80);
         func_002DCFD8(sp80, sp80, sp80[3]);
         col = (i == *(s32 *)(s3 + 0x8D4)) ? 1 : 6;
@@ -447,7 +447,7 @@ void func_00191A78(R2Pkt *a0, void *a1, int a2)
     func_00190230(a0, D_003136A0, 3, v1, a1);
 
     func_001925D8(a1, a1);
-    VU0_SQC2(0, 0, v0);
+    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(v0) : "memory");
     func_002DCE08(v0, a1, v0);
     func_002DCFD8(v0, v0, v0[3]);
 
@@ -855,7 +855,7 @@ void func_00192618(float *matrix)
     RCBG_SCALE_ROW(matrix, scale);
     RCBG_SCALE_ROW(matrix + 4, scale);
     RCBG_SCALE_ROW(matrix + 8, scale);
-    MIPS_NOP(); /* DEBT(ORDER): delay slot of jr $ra */
+    __asm__ volatile("nop"); /* DEBT(ORDER): delay slot of jr $ra */
 }
 
 void rcCalcTex0Prm(int w, int h, int *tw, int *th, int *tbw) {

@@ -324,16 +324,16 @@ void func_0026BB78(ScriptWork *base, PointMorphKey *k, T6_PrEnt *ctx)
         dst = p;
     }
     out = dst;
-    VU0_QMTC2_NI(6, t);
+    __asm__ volatile("qmtc2.ni %0, $vf6" : : "r"(t));
     /* DEBT(FAKE): reproduce the VU0 point loop with its three padding nops before the branch. */
     n--;
     if (n != -1) {
         do {
             VU0_MORPH_S16_POINT(out, a, b);
             n--;
-            MIPS_NOP();
-            MIPS_NOP_B();
-            VU0_OP_NR("nop");
+            __asm__ volatile("nop");
+            __asm__ volatile("sll $0, $0, 0");
+            __asm__ volatile(".set noreorder\n\tnop\n\t.set reorder");
         } while (n != -1);
     }
     base->pts = dst;

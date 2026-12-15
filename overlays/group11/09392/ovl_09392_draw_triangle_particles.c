@@ -13,19 +13,19 @@ typedef union {
 static inline int clip_status(void) {
     /* DEBT(REG): retail reads the clip flags through a3 and masks them into v1 inside the block. */
     register int status __asm__("$3");
-    VU0_OP("vnop");
-    VU0_OP("ctc2 $0, $vi16");
-    VU0_OP("vsub.xyw $vf30, $vf22, $vf21");
-    VU0_OP("vsub.xy $vf30, $vf20, $vf22");
-    VU0_OP("vsub.xyw $vf30, $vf23, $vf21");
-    VU0_OP("vsub.xy $vf30, $vf20, $vf23");
-    VU0_OP("vsub.xyw $vf30, $vf24, $vf21");
-    VU0_OP("vsub.xy $vf30, $vf20, $vf24");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
+    __asm__ volatile("vnop");
+    __asm__ volatile("ctc2 $0, $vi16");
+    __asm__ volatile("vsub.xyw $vf30, $vf22, $vf21");
+    __asm__ volatile("vsub.xy $vf30, $vf20, $vf22");
+    __asm__ volatile("vsub.xyw $vf30, $vf23, $vf21");
+    __asm__ volatile("vsub.xy $vf30, $vf20, $vf23");
+    __asm__ volatile("vsub.xyw $vf30, $vf24, $vf21");
+    __asm__ volatile("vsub.xy $vf30, $vf20, $vf24");
+    __asm__ volatile("vnop");
+    __asm__ volatile("vnop");
+    __asm__ volatile("vnop");
+    __asm__ volatile("vnop");
+    __asm__ volatile("vnop");
     __asm__ volatile("cfc2 $7, $vi16\n\tandi %0, $7, 0xc0" : "=r"(status) : : "$7");
     return status;
 }
@@ -36,7 +36,7 @@ static inline void load_uv(const u16 uv[2]) {
     __asm__ volatile("li $9, 4096\n\tlh $7, 0(%0)\n\tlh $8, 2(%0)\n\t"
                      "pextlw $7, $9, $7\n\tpextlw $9, $0, $8\n\tpextlw $7, $9, $7\n\tqmtc2 $7, $vf31"
                      : : "r"(uv) : "$3", "$7", "$8", "$9");
-    VU0_OP("vitof12.xyzw $vf31,$vf31");
+    __asm__ volatile("vitof12.xyzw $vf31,$vf31");
 }
 
 /* DEBT(REG): retail copies the colour quadword through a3. */
@@ -68,7 +68,7 @@ static inline void load_vertex(Vertex *v) {
     __asm__ volatile("li $10, 1\n\tlh $7, 0(%0)\n\tlh $8, 2(%0)\n\tlh $9, 4(%0)\n\t"
                      "pextlw $7, $9, $7\n\tpextlw $9, $10, $8\n\tpextlw $7, $9, $7\n\tqmtc2 $7, $vf31"
                      : : "r"(v) : "$7", "$8", "$9", "$10");
-    VU0_OP("vitof0.xyzw $vf31,$vf31");
+    __asm__ volatile("vitof0.xyzw $vf31,$vf31");
 }
 #define PROJECT(v, vf)                                                                                       \
     {                                                                                                        \
@@ -161,13 +161,13 @@ int func_01B01AD0(Mesh *mesh, Particle *part, Matrix model, int alpha)
     {
         /* DEBT(REG): retail builds I = 255.0f in a3. */
         register u32 unit __asm__("$7") = 0x437F0000;
-        VU0_CTC2(21, unit);
+        __asm__ volatile("ctc2 %0, $vi21" : : "r"(unit));
     }
-    VU0_OP("vsub.xyzw $vf21, $vf0, $vf0");
+    __asm__ volatile("vsub.xyzw $vf21, $vf0, $vf0");
     {
         /* DEBT(REG): retail builds the 4096,4096 guard band in a3. */
         register unsigned long guard __asm__("$7") = 0x4580000045800000ULL;
-        VU0_QMTC2(20, guard);
+        __asm__ volatile("qmtc2 %0, $vf20" : : "r"(guard));
     }
     grp = (Group *)((u8 *)mesh + mesh->groups);
     vertices = (Vertex *)((u8 *)mesh + mesh->vertices);
@@ -207,7 +207,7 @@ int func_01B01AD0(Mesh *mesh, Particle *part, Matrix model, int alpha)
                 add_xyz(pos, part->center, part->offset);
                 multiply_matrix(local, combined, local);
                 LOAD_PROJECTION(local);
-                VU0_LQC2(19, 0, part->center);
+                __asm__ volatile("lqc2 $vf19, 0(%0)" : : "r"(part->center) : "memory");
                 PROJECT(&vertices[tri->index[0]], 22);
                 idx = tri->index[1];
                 PROJECT(&vertices[idx], 23);

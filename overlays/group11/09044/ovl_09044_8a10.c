@@ -71,10 +71,10 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
             a1_m = mtx_arg;
             verts = mesh + voff;
             func_002B56D8(a0_m, a1_m, a2_m);
-            VU0_LQC2(8, 0x40, buf);
-            VU0_LQC2(9, 0x50, buf);
-            VU0_LQC2(10, 0x60, buf);
-            VU0_LQC2(11, 0x70, buf);
+            __asm__ volatile("lqc2 $vf8, 0x40(%0)" : : "r"(buf) : "memory");
+            __asm__ volatile("lqc2 $vf9, 0x50(%0)" : : "r"(buf) : "memory");
+            __asm__ volatile("lqc2 $vf10, 0x60(%0)" : : "r"(buf) : "memory");
+            __asm__ volatile("lqc2 $vf11, 0x70(%0)" : : "r"(buf) : "memory");
 
             tag = *(s8 *)(cur + 1);
             neg1 = -1;
@@ -123,7 +123,7 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
                                              : "memory");
 
                             v0 = 0x3F000000;
-                            VU0_QMTC2(14, v0);
+                            __asm__ volatile("qmtc2 %0, $vf14" : : "r"(v0));
                             v0 = 0x3EAAAAAB;
                             __asm__ volatile("qmtc2    %0, $vf15\n"
                                              "vadd.xyz $vf19xyz, $vf16xyz, $vf17xyz\n"
@@ -141,9 +141,9 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
                             v0 = *(u32 *)(tri + 8);
                             v1 = *(u32 *)(tri + 12);
                             a0 = *(u32 *)(tri + 16);
-                            MMI_OP2Z("pextlh", v0, v0);
-                            MMI_OP2Z("pextlh", v1, v1);
-                            MMI_OP2Z("pextlh", a0, a0);
+                            __asm__ volatile("pextlh %0, $0, %1" : "=r"(v0) : "r"(v0));
+                            __asm__ volatile("pextlh %0, $0, %1" : "=r"(v1) : "r"(v1));
+                            __asm__ volatile("pextlh %0, $0, %1" : "=r"(a0) : "r"(a0));
                             __asm__ volatile("psllw %0, %1, 0x10" : "=r"(v0) : "r"(v0));
                             __asm__ volatile("psllw %0, %1, 0x10" : "=r"(v1) : "r"(v1));
                             __asm__ volatile("psllw %0, %1, 0x10" : "=r"(a0) : "r"(a0));

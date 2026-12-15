@@ -42,14 +42,14 @@ char *func_002F0C10(char *dst, const char *source, unsigned rawCount)
                 }
                 bytePattern = 0x0101010101010101UL;
                 block = *(const u_long128 *)source;
-                MMI_OP3V("pcpyld", quadOnes, bytePattern, bytePattern);
-                MMI_OP2Z("pnor", block, block);
+                __asm__ volatile("pcpyld %0, %1, %2" : "=r"(quadOnes) : "r"(bytePattern), "r"(bytePattern));
+                __asm__ volatile("pnor %0, $0, %1" : "=r"(block) : "r"(block));
                 bytePattern = 0x8080808080808080UL;
-                MMI_OP3V("psubb", mask, block, quadOnes);
-                MMI_OP3V("pcpyld", quadSigns, bytePattern, bytePattern);
-                MMI_OP3V("pand", mask, mask, block);
-                MMI_OP3V("pand", mask, mask, quadSigns);
-                MMI_OP3V("pcpyud", upper, mask, dst);
+                __asm__ volatile("psubb %0, %1, %2" : "=r"(mask) : "r"(block), "r"(quadOnes));
+                __asm__ volatile("pcpyld %0, %1, %2" : "=r"(quadSigns) : "r"(bytePattern), "r"(bytePattern));
+                __asm__ volatile("pand %0, %1, %2" : "=r"(mask) : "r"(mask), "r"(block));
+                __asm__ volatile("pand %0, %1, %2" : "=r"(mask) : "r"(mask), "r"(quadSigns));
+                __asm__ volatile("pcpyud %0, %1, %2" : "=r"(upper) : "r"(mask), "r"(dst));
                 __asm__("" : "=r"(lower) : "0"(mask)); /* DEBT(FAKE): Expose lower from mask without emitting a move. */
                 out = result;
                 if (!(lower | upper)) {
@@ -64,11 +64,11 @@ char *func_002F0C10(char *dst, const char *source, unsigned rawCount)
                         out += 16;
                         if (!short16) {
                             next = *(const u_long128 *)source;
-                            MMI_OP2Z("pnor", inverse, next);
-                            MMI_OP3V("psubb", next, next, quadOnes);
-                            MMI_OP3V("pand", next, next, inverse);
-                            MMI_OP3V("pand", next, next, quadSigns);
-                            MMI_OP3V("pcpyud", upper, next, dst);
+                            __asm__ volatile("pnor %0, $0, %1" : "=r"(inverse) : "r"(next));
+                            __asm__ volatile("psubb %0, %1, %2" : "=r"(next) : "r"(next), "r"(quadOnes));
+                            __asm__ volatile("pand %0, %1, %2" : "=r"(next) : "r"(next), "r"(inverse));
+                            __asm__ volatile("pand %0, %1, %2" : "=r"(next) : "r"(next), "r"(quadSigns));
+                            __asm__ volatile("pcpyud %0, %1, %2" : "=r"(upper) : "r"(next), "r"(dst));
                             __asm__("" : "=r"(lower) : "0"(next)); /* DEBT(FAKE): Expose lower from next without emitting a move. */
                             {
                                 register unsigned long found __asm__("$2") = lower | upper; /* DEBT(REG): found in $2 holds the folded mask controlling the transition to the byte scan. */

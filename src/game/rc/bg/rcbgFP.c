@@ -65,7 +65,7 @@ loop:
                      : "memory");
     f &= c;
     if (f != 0) {
-        MIPS_ADDI(n, -1);
+        __asm__ volatile("addi %0, %0, -1" : "+r"(n));
         if (n > 0) {
             goto loop;
         }
@@ -99,18 +99,18 @@ void func_0019A988(float *v, Chr *chr, int i)
 
     func_001072F8(chr, i, v);
     k = 0x41200000; /* 10.0f */
-    VU0_LQC2(31, 0, v);
-    VU0_QMTC2_NI(30, k);
-    VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-    VU0_SQC2(31, 0, v);
-    VU0_LQC2(31, 0, v + 4);
-    VU0_QMTC2_NI(30, k);
-    VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-    VU0_SQC2(31, 0, v + 4);
-    VU0_LQC2(31, 0, v + 8);
-    VU0_QMTC2_NI(30, k);
-    VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-    VU0_SQC2(31, 0, v + 8);
+    __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(v) : "memory");
+    __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(k));
+    __asm__ volatile("vmulx.xyz $vf31, $vf31, $vf30x");
+    __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(v) : "memory");
+    __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(v + 4) : "memory");
+    __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(k));
+    __asm__ volatile("vmulx.xyz $vf31, $vf31, $vf30x");
+    __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(v + 4) : "memory");
+    __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(v + 8) : "memory");
+    __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(k));
+    __asm__ volatile("vmulx.xyz $vf31, $vf31, $vf30x");
+    __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(v + 8) : "memory");
 }
 
 int func_0019A9F8(FieldParticleEntry *e, int n) {
@@ -339,10 +339,10 @@ void func_0019ADC0(FPm097 *o)
                         {
                             Vec4 *src = &e->rotation;
                             float *dst = rot;
-                            VU0_LQC2_AFTER2(31, dst, src, 11.3777781f);
-                            VU0_QMTC2_NI(30, 11.3777781f);
-                            VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-                            VU0_SQC2(31, 0, dst);
+                            __asm__ volatile("lqc2 $vf31, 0(%1)" : : "r"(dst), "r"(src), "r"(11.3777781f) : "memory");
+                            __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(11.3777781f));
+                            __asm__ volatile("vmulx.xyz $vf31, $vf31, $vf30x");
+                            __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(dst) : "memory");
                         }
                         f = func_00110288(chr) * 651.8986f + 1024.0f;
                         rot[1] = rot[1] - f;

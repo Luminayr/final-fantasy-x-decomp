@@ -26,7 +26,7 @@ s32 ovl_09222_01b01db8(float c, float a, float b, s32 pickMax, float *out)
                      : "memory");
     {
         u32 q;
-        VU0_CFC2(q, 22);
+        __asm__ volatile("cfc2 %0, $vi22" : "=r"(q));
         __asm__ volatile("mtc1 %1, %0" : "=f"(sd) : "r"(q));
     }
 

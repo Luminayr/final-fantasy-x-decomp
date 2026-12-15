@@ -81,7 +81,7 @@ void func_001A50B8(RcfxForce *force, R2Obj1A44 *particles)
             dst += 16;
             i--;
             /* DEBT(FAKE): reproduce the handwritten VU0 copy loop padding. */
-            VU0_OP("nop");
+            __asm__ volatile("nop");
         } while (i != 0);
     }
 
@@ -94,7 +94,7 @@ void func_001A50B8(RcfxForce *force, R2Obj1A44 *particles)
         b0 = particles->time;
         prev = b0 - prev;
         prev = prev / denom;
-        MIPS_MFC1(ti, prev);
+        __asm__ volatile("mfc1 %0, %1" : "=r"(ti) : "f"(prev));
         nail->lastTime = b0;
     }
 

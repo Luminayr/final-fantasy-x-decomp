@@ -185,11 +185,11 @@ void func_002A2558(Chr *a0, int a1, s32 a2)
     idx = opus_get_chr_status_index(a0, 0, 0);
     st = &owu_chr_status[idx];
     h0e = st->characterIndex;
-    MMI_OP2Z("pextlb", t, a1);
-    MMI_OP2Z("pextlh", t, t);
-    VU0_QMTC2_NI(31, t);
-    VU0_OP("vitof0.xyzw $vf31, $vf31");
-    VU0_SQC2(31, 0, vp);
+    __asm__ volatile("pextlb %0, $0, %1" : "=r"(t) : "r"(a1));
+    __asm__ volatile("pextlh %0, $0, %1" : "=r"(t) : "r"(t));
+    __asm__ volatile("qmtc2.ni %0, $vf31" : : "r"(t));
+    __asm__ volatile("vitof0.xyzw $vf31, $vf31");
+    __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(vp) : "memory");
     {
         u32 cmax = 0x437F0000U;
         u32 cscale;
@@ -241,11 +241,11 @@ void func_002A26B0(Chr *a0, int a1, s32 a2)
     idx = opus_get_chr_status_index(a0, 0, 0);
     st = &owu_chr_status[idx];
     h0e = st->characterIndex;
-    MMI_OP2Z("pextlb", t, a1);
-    MMI_OP2Z("pextlh", t, t);
-    VU0_QMTC2_NI(31, t);
-    VU0_OP("vitof0.xyzw $vf31, $vf31");
-    VU0_SQC2(31, 0, vp);
+    __asm__ volatile("pextlb %0, $0, %1" : "=r"(t) : "r"(a1));
+    __asm__ volatile("pextlh %0, $0, %1" : "=r"(t) : "r"(t));
+    __asm__ volatile("qmtc2.ni %0, $vf31" : : "r"(t));
+    __asm__ volatile("vitof0.xyzw $vf31, $vf31");
+    __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(vp) : "memory");
     {
         u32 cmax = 0x437F0000U;
         /* DEBT(REG): Keep the scale bits in v1 during color conversion. */
@@ -296,15 +296,15 @@ void opus_chara_status_rgb_set(Chr *a0, s32 a1)
     st = &owu_chr_status[idx];
     h0e = st->characterIndex;
     c1 = st->primaryRgba;
-    MMI_OP2Z("pextlb", c1, c1);
-    MMI_OP2Z("pextlh", c1, c1);
-    VU0_QMTC2_NI(31, c1);
-    VU0_OP("vitof0.xyzw $vf31, $vf31");
+    __asm__ volatile("pextlb %0, $0, %1" : "=r"(c1) : "r"(c1));
+    __asm__ volatile("pextlh %0, $0, %1" : "=r"(c1) : "r"(c1));
+    __asm__ volatile("qmtc2.ni %0, $vf31" : : "r"(c1));
+    __asm__ volatile("vitof0.xyzw $vf31, $vf31");
     c2 = st->secondaryRgba;
-    MMI_OP2Z("pextlb", c2, c2);
-    MMI_OP2Z("pextlh", c2, c2);
-    VU0_QMTC2_NI(30, c2);
-    VU0_OP("vitof0.xyzw $vf30, $vf30");
+    __asm__ volatile("pextlb %0, $0, %1" : "=r"(c2) : "r"(c2));
+    __asm__ volatile("pextlh %0, $0, %1" : "=r"(c2) : "r"(c2));
+    __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(c2));
+    __asm__ volatile("vitof0.xyzw $vf30, $vf30");
     cscale = 0x38800000U;
     __asm__ volatile("qmtc2.ni %0, $vf29\n"
                      "vmul.xyz $vf31, $vf30, $vf31\n"
@@ -1134,9 +1134,9 @@ void func_002A38A0(ScriptThread *p, u8 *t, int flag)
     A38_W(0xEC) = 0;
     A38_W(0x10C) = 0;
     r2 = *(u32 *)(t + 0xC8);
-    MMI_OP2Z("pextlb", r2, r2);
-    MMI_OP2Z("pextlh", r2, r2);
-    MMI_ASM_SQ(2, 0xD0, p);
+    __asm__ volatile("pextlb %0, $0, %1" : "=r"(r2) : "r"(r2));
+    __asm__ volatile("pextlh %0, $0, %1" : "=r"(r2) : "r"(r2));
+    __asm__ volatile("sq $2, 0xD0(%0)" : : "r"(p) : "memory");
     t3 = g->frame.quad;
     q2 = 0x5000000000008001UL;
     A38_B(q2);

@@ -61,7 +61,7 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
             register float (*dst_p)[4] __asm__("$7");
 
             /* DEBT(FAKE): Retain the unused scratchpad address alongside the destination buffer in the projection setup. */
-            VU0_OP("vmove.xyzw $vf28, $vf0");
+            __asm__ volatile("vmove.xyzw $vf28, $vf0");
             dead_t1 = 0xFFFFFFFFULL;
             /* DEBT(FAKE): Retain the unused mask load emitted by the original transform setup. */
             __asm__ volatile("" : "+r"(dead_a1), "+r"(vb_tmp), "+r"(dead_t1));
@@ -76,14 +76,14 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
             src_p = vsrc;
             dst_p = vb_tmp;
             do {
-                VU0_LQC2(28, 0, src_p);
-                VU0_OP("vmulax.xyzw ACC, $vf24, $vf28x");
-                VU0_OP("vmadday.xyzw ACC, $vf25, $vf28y");
-                VU0_OP("vmaddaz.xyzw ACC, $vf26, $vf28z");
-                VU0_OP("vmaddw.xyzw $vf31, $vf27, $vf0w");
+                __asm__ volatile("lqc2 $vf28, 0(%0)" : : "r"(src_p) : "memory");
+                __asm__ volatile("vmulax.xyzw ACC, $vf24, $vf28x");
+                __asm__ volatile("vmadday.xyzw ACC, $vf25, $vf28y");
+                __asm__ volatile("vmaddaz.xyzw ACC, $vf26, $vf28z");
+                __asm__ volatile("vmaddw.xyzw $vf31, $vf27, $vf0w");
                 vcnt--;
                 src_p += 16;
-                VU0_SQC2(31, 0, dst_p);
+                __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(dst_p) : "memory");
                 dst_p++;
             } while ((s32)vcnt > 0);
         }
@@ -155,7 +155,7 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
                             s16 *ep;
                             s32 ev;
                             /* DEBT(FAKE): Select the original 32-bit address add for the evicted face map entry. */
-                            MMI_OP3("addu", ep, tbl, off);
+                            __asm__("addu %0, %1, %2" : "=r"(ep) : "r"(tbl), "r"(off));
                             ev = *ep;
                             if (ev >= 0) {
                                 *ep = -2;

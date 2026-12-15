@@ -233,11 +233,11 @@ void rcbgPSimAddNail(R2ObjA8 *arg0, int which, s32 *indices, int count)
                          : "memory");
     }
     inv = 1.0f / (float)count;
-    MIPS_MFC1(kinv, inv);
-    VU0_LQC2(31, 0, center);
-    VU0_QMTC2_NI(30, kinv);
-    VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-    VU0_SQC2(31, 0, center);
+    __asm__ volatile("mfc1 %0, %1" : "=r"(kinv) : "f"(inv));
+    __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(center) : "memory");
+    __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(kinv));
+    __asm__ volatile("vmulx.xyz $vf31, $vf31, $vf30x");
+    __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(center) : "memory");
 
     func_001A4F20(nail, count);
     {

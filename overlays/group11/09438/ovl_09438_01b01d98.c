@@ -37,10 +37,10 @@ void ovl_09438_01b01d98(P8Task *a0)
     {
         float *acc = work->acc;
         vel = work->vel;
-        VU0_LQC2(1, 0, vel);
-        VU0_LQC2(2, 0, acc);
-        VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-        VU0_SQC2(1, 0, vel);
+        __asm__ volatile("lqc2 $vf1, 0(%0)" : : "r"(vel) : "memory");
+        __asm__ volatile("lqc2 $vf2, 0(%0)" : : "r"(acc) : "memory");
+        __asm__ volatile("vadd.xyz $vf1, $vf1, $vf2");
+        __asm__ volatile("sqc2 $vf1, 0(%0)" : : "r"(vel) : "memory");
     }
 
     pos = work->pos;

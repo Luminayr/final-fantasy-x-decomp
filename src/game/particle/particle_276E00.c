@@ -112,7 +112,7 @@ void func_00277188(Particle *p, PtEmitterB *k, T6_PSysB *s)
     p->frame = 0;
     p->age = 0;
     p->flags |= 1;
-    VU0_SQC2(0, 0, &p->position);
+    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&p->position) : "memory");
     p->vel.x = k->velocity.x;
     p->vel.y = k->velocity.y;
     p->vel.z = k->velocity.z;
@@ -127,7 +127,7 @@ void func_00277188(Particle *p, PtEmitterB *k, T6_PSysB *s)
     p->scaleStep.y = k->scaleStep.y;
     p->scaleStep.z = k->scaleStep.z;
     p->scaleStep.w = 0.0f;
-    VU0_SQC2(0, 0, &p->rotation);
+    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&p->rotation) : "memory");
     func_00270E40(&p->rotation.x, k->rotationRange, 0);
     func_002DD128(p->transform);
     op_rot_m_z(p->transform, p->transform, p->rotation.z * 4096.0f / 360.0f);

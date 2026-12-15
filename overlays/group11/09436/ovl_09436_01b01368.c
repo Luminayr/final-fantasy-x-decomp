@@ -45,11 +45,11 @@ void ovl_09436_01b01368(void)
                      : "memory");
 
     inv = 1.0f / (float)n;
-    MIPS_MFC1(bits, inv);
-    VU0_LQC2(1, 0, a1);
-    VU0_QMTC2(2, bits);
-    VU0_OP("vmulx.xyz $vf1, $vf1, $vf2x");
-    VU0_SQC2(1, 0, a1);
+    __asm__ volatile("mfc1 %0, %1" : "=r"(bits) : "f"(inv));
+    __asm__ volatile("lqc2 $vf1, 0(%0)" : : "r"(a1) : "memory");
+    __asm__ volatile("qmtc2 %0, $vf2" : : "r"(bits));
+    __asm__ volatile("vmulx.xyz $vf1, $vf1, $vf2x");
+    __asm__ volatile("sqc2 $vf1, 0(%0)" : : "r"(a1) : "memory");
 
     s0->i54B0 = n;
     s0->vFD0[3] = 0.0f;

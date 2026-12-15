@@ -57,9 +57,9 @@ static inline u16 *opfOrbit(ScriptThread *th, u16 *pc, int relativeHeight)
     u32 quarterTurn;
 
     ang = opfAngleBits(sub);
-    VU0_QMTC2_NI(31, ang);
-    VU0_OP("vftoi0.xyzw $vf31, $vf31");
-    VU0_QMFC2_NI(ang, 31);
+    __asm__ volatile("qmtc2.ni %0, $vf31" : : "r"(ang));
+    __asm__ volatile("vftoi0.xyzw $vf31, $vf31");
+    __asm__ volatile("qmfc2.ni %0, $vf31" : "=r"(ang));
     sineTable = eff_sin_t;
     ang &= 0xFFF;
     {
@@ -174,7 +174,7 @@ u16 *func_002B1170(ScriptThread *th, u16 *pc)
     f0 *= f0;
     f0 += f2;
     VU0_SQRT(bits, f0);
-    MIPS_ASM_MTC1(d, bits);
+    __asm__ volatile("mtc1 %1, %0" : "=f"(d) : "r"(bits));
     f1 = sub->params[0].xyz[0];
     r *= sc;
     f1 *= sc;
@@ -244,15 +244,15 @@ static inline u_long128 opfLerp(float *factor, float *start, float *end)
 {
     u_long128 q;
     u32 scaleBits = 0x3B800000; /* 1/256 */
-    VU0_LQC2(20, 0, factor);
-    VU0_LQC2(22, 0, start);
-    VU0_LQC2(23, 0, end);
-    VU0_QMTC2_NI(31, scaleBits);
-    VU0_OP("vsub.xyz $vf30, $vf23, $vf22");
-    VU0_OP("vmulx.xyz $vf30, $vf30, $vf20x");
-    VU0_OP("vmulx.xyz $vf30, $vf30, $vf31x");
-    VU0_OP("vadd.xyz $vf30, $vf30, $vf22");
-    VU0_QMFC2_NI(q, 30);
+    __asm__ volatile("lqc2 $vf20, 0(%0)" : : "r"(factor) : "memory");
+    __asm__ volatile("lqc2 $vf22, 0(%0)" : : "r"(start) : "memory");
+    __asm__ volatile("lqc2 $vf23, 0(%0)" : : "r"(end) : "memory");
+    __asm__ volatile("qmtc2.ni %0, $vf31" : : "r"(scaleBits));
+    __asm__ volatile("vsub.xyz $vf30, $vf23, $vf22");
+    __asm__ volatile("vmulx.xyz $vf30, $vf30, $vf20x");
+    __asm__ volatile("vmulx.xyz $vf30, $vf30, $vf31x");
+    __asm__ volatile("vadd.xyz $vf30, $vf30, $vf22");
+    __asm__ volatile("qmfc2.ni %0, $vf30" : "=r"(q));
     return q;
 }
 
@@ -261,7 +261,7 @@ static inline void opfStorePosition(float *dst, u_long128 q)
 {
     u32 z;
     __asm__ volatile("sd %1, 0(%0)" : : "r"(dst), "r"(q) : "memory");
-    MMI_OP2Z("pextuw", z, q);
+    __asm__ volatile("pextuw %0, $0, %1" : "=r"(z) : "r"(q));
     __builtin_memcpy(&dst[2], &z, sizeof(z));
 }
 

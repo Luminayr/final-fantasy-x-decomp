@@ -793,11 +793,11 @@ again:
             }
         }
         inverse = 1.0f / count;
-        VU0_LQC2(31, 0, a.center.sum);
-        VU0_LQC2(29, 0, p->center.position);
+        __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(a.center.sum) : "memory");
+        __asm__ volatile("lqc2 $vf29, 0(%0)" : : "r"(p->center.position) : "memory");
         { register float inv_v0 __asm__("$2") = inverse; VU0_QMTC2(30, inv_v0); }
-        VU0_OP("vmulx.xyz $vf29, $vf31, $vf30x");
-        VU0_SQC2(29, 0, p->center.position);
+        __asm__ volatile("vmulx.xyz $vf29, $vf31, $vf30x");
+        __asm__ volatile("sqc2 $vf29, 0(%0)" : : "r"(p->center.position) : "memory");
         { register float *orig_p = p->center.origin; OVL_VEC3_OP("vadd", center, orig_p, p->center.position); }
         center[3] = 1.0f;
         func_002DD038(center, center, w->bodyTransform.matrix[3]);

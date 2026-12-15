@@ -484,13 +484,13 @@ u32 func_002F8A38(int a)
     int en, t;
     u32 end, ret;
 
-    COP0_MFC0_STATUS(en);
+    __asm__ volatile("mfc0 %0, $12" : "=r"(en));
     en &= 0x10000;
     if (en) {
         do {
             DI();
             SYNC_P();
-            COP0_MFC0_STATUS(t);
+            __asm__ volatile("mfc0 %0, $12" : "=r"(t));
         } while (t & 0x10000);
     }
     end = D_00568634 + a;
@@ -553,23 +553,23 @@ void func_002F8B88(int a, int b)
 
     for (i = 0; (int)i < 0x1000; i += 0x40) {
         SYNC();
-        CACHE_OP(0x10, 0x0, i);
+        __asm__ volatile("cache 0x10, 0x0(%0)" : : "r"(i) : "memory");
         SYNC();
-        COP0_MFC0_TAGLO(t);
+        __asm__ volatile("mfc0 %0, $28" : "=r"(t));
         t = (t & 0xFFFFF000) + i;
         if (!(t < lo) && !(hi < t)) {
             SYNC();
-            CACHE_OP(0x14, 0x0, i);
+            __asm__ volatile("cache 0x14, 0x0(%0)" : : "r"(i) : "memory");
             SYNC();
         }
         SYNC();
-        CACHE_OP(0x10, 0x1, i);
+        __asm__ volatile("cache 0x10, 0x1(%0)" : : "r"(i) : "memory");
         SYNC();
-        COP0_MFC0_TAGLO(t);
+        __asm__ volatile("mfc0 %0, $28" : "=r"(t));
         t = (t & 0xFFFFF000) + i;
         if (!(t < lo) && !(hi < t)) {
             SYNC();
-            CACHE_OP(0x14, 0x1, i);
+            __asm__ volatile("cache 0x14, 0x1(%0)" : : "r"(i) : "memory");
             SYNC();
         }
         SYNC();
@@ -579,7 +579,7 @@ void func_002F8B88(int a, int b)
 void func_002F8C30(void *start, void *end)
 {
     int en;
-    COP0_MFC0_STATUS(en);
+    __asm__ volatile("mfc0 %0, $12" : "=r"(en));
     en &= 0x10000;
     if (en) {
         func_00300280();
@@ -602,23 +602,23 @@ void func_002F8CC8(int a, int b)
 
     for (i = 0; (int)i < 0x1000; i += 0x40) {
         SYNC();
-        CACHE_OP(0x10, 0x0, i);
+        __asm__ volatile("cache 0x10, 0x0(%0)" : : "r"(i) : "memory");
         SYNC();
-        COP0_MFC0_TAGLO(t);
+        __asm__ volatile("mfc0 %0, $28" : "=r"(t));
         t = (t & 0xFFFFF000) + i;
         if (!(t < lo) && !(hi < t)) {
             SYNC();
-            CACHE_OP(0x16, 0x0, i);
+            __asm__ volatile("cache 0x16, 0x0(%0)" : : "r"(i) : "memory");
             SYNC();
         }
         SYNC();
-        CACHE_OP(0x10, 0x1, i);
+        __asm__ volatile("cache 0x10, 0x1(%0)" : : "r"(i) : "memory");
         SYNC();
-        COP0_MFC0_TAGLO(t);
+        __asm__ volatile("mfc0 %0, $28" : "=r"(t));
         t = (t & 0xFFFFF000) + i;
         if (!(t < lo) && !(hi < t)) {
             SYNC();
-            CACHE_OP(0x16, 0x1, i);
+            __asm__ volatile("cache 0x16, 0x1(%0)" : : "r"(i) : "memory");
             SYNC();
         }
         SYNC();
@@ -629,7 +629,7 @@ void func_002F8D70_(u32 a, u32 b) __asm__("func_002F8D70");
 void func_002F8D70_(u32 a, u32 b)
 {
     int en;
-    COP0_MFC0_STATUS(en);
+    __asm__ volatile("mfc0 %0, $12" : "=r"(en));
     en &= 0x10000;
     if (en) {
         func_00300280();
@@ -648,7 +648,7 @@ void func_002F8DF0(u32 a, u32 b)
 int func_002F8E08(int a)
 {
     int en, r;
-    COP0_MFC0_STATUS(en);
+    __asm__ volatile("mfc0 %0, $12" : "=r"(en));
     en &= 0x10000;
     if (en) {
         func_00300280();
@@ -664,7 +664,7 @@ int func_002F8E08(int a)
 int func_002F8E70(int a)
 {
     int en, r;
-    COP0_MFC0_STATUS(en);
+    __asm__ volatile("mfc0 %0, $12" : "=r"(en));
     en &= 0x10000;
     if (en) {
         func_00300280();
@@ -680,7 +680,7 @@ int func_002F8E70(int a)
 int func_002F8ED8(int a)
 {
     int en, r;
-    COP0_MFC0_STATUS(en);
+    __asm__ volatile("mfc0 %0, $12" : "=r"(en));
     en &= 0x10000;
     if (en) {
         func_00300280();
@@ -696,7 +696,7 @@ int func_002F8ED8(int a)
 int func_002F8F40(int a)
 {
     int en, r;
-    COP0_MFC0_STATUS(en);
+    __asm__ volatile("mfc0 %0, $12" : "=r"(en));
     en &= 0x10000;
     if (en) {
         func_00300280();

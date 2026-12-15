@@ -75,10 +75,10 @@ void func_01B04640(void) {
     }
 
     func_01B06018(2, s3->transforms[2].r);
-    MMI_COPY_LQ_A3(s3->poses[2].rotation.f, s3->poses[0].rotation.f);
-    MMI_COPY_SQ_A3(s3->poses[2].rotation.f);
-    MMI_COPY_LQ_A3(s3->poses[2].position.f, s3->poses[0].position.f);
-    MMI_COPY_SQ_A3(s3->poses[2].position.f);
+    __asm__ volatile("lq $7, 0(%1)" : : "r"(s3->poses[2].rotation.f), "r"(s3->poses[0].rotation.f) : "$7", "memory");
+    __asm__ volatile("sq $7, 0(%0)" : : "r"(s3->poses[2].rotation.f) : "memory");
+    __asm__ volatile("lq $7, 0(%1)" : : "r"(s3->poses[2].position.f), "r"(s3->poses[0].position.f) : "$7", "memory");
+    __asm__ volatile("sq $7, 0(%0)" : : "r"(s3->poses[2].position.f) : "memory");
     func_01B06598(2, s3->transforms[2].r, s3->poses[2].rotation.f);
     __asm__ volatile("lq       $7, 0(%1)\n"
                      "sq       $7, 0(%0)"

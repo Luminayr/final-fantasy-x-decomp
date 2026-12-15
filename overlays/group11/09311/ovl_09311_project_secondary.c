@@ -8,7 +8,7 @@ void func_01B00BE0(float *src, float *dst, int n, float *secondary, float *matri
     VU0_LQC2(11, 32, matrix);
     VU0_LQC2(12, 48, matrix);
     do {
-        VU0_LQC2(31, 0, src);
+        __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(src) : "memory");
         PROJECT_ACCUMULATE_XYZ();
         VU0_OP("vmaddw.xyzw $vf30, $vf4, $vf31w");
         VU0_OP("vdiv Q, $vf0w, $vf30w");

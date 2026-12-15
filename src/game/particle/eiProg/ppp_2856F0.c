@@ -808,7 +808,7 @@ void func_00287058(ScriptWork *base, Ev287058 *arg, T6_PrEnt *ctx)
                     func_002EF240(D_00574470, ent->st[2][0], ent->st[2][1]);
                 }
                 pppBuildTextureGradient(buf);
-                VU0_CFC2_NI(flag, 17);
+                __asm__ volatile("cfc2.ni %0, $vi17" : "=r"(flag));
                 if (flag & 0x40) {
                     pppReverseTextureGradient();
                 }

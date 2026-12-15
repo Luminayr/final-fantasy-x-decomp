@@ -334,7 +334,7 @@ void MsGetSummonerPos(BtlChr *chr, int id, int mode, float *out)
     BtlChr *c;
     float dir;
 
-    MMI_SQ_ZERO(0, out);
+    __asm__ volatile("sq $0, 0(%0)" : : "r"(out) : "memory");
     dist = 0.0f;
     c = MsGetChr(id);
     MsBtlGetPos(0, c, c->battlePosition.formation, c->battlePosition.kind, c->battlePosition.index, out);
@@ -400,7 +400,7 @@ void MsGetSummonerPos(BtlChr *chr, int id, int mode, float *out)
             int i;
             float base_dir;
             float pos[4];
-            MMI_SQ_ZERO(0, out);
+            __asm__ volatile("sq $0, 0(%0)" : : "r"(out) : "memory");
             dir = 0.0f;
             first = 1;
             base_dir = dir;

@@ -317,10 +317,10 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
         OpEffectStatus *st; /* DEBT(REG): reuse v1 for the scaled status address. */
         u32 b; /* DEBT(REG): select the target or source byte in v0. */
         /* DEBT(FAKE): D_00551F00 = sub, with the load of obj->slots.entryPc between the two halves of the store */
-        MIPS_LUI_HI(hi, D_00551F00);
+        __asm__("lui %0, %%hi(D_00551F00)" : "=r"(hi));
         w = obj->slots.entryPc;
         __asm__ volatile("" : "+r"(w)); /* DEBT(ORDER): load the task between the two halves of the global store. */
-        MIPS_SW_LO(sub, hi, D_00551F00);
+        __asm__ volatile("sw %0, %%lo(D_00551F00)(%1)" : : "r"(sub), "r"(hi) : "memory");
         {
             int c1;
             int c0;

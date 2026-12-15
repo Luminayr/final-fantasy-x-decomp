@@ -558,11 +558,11 @@ again:
 
         sum = a.v[1];
         inverse = 1.0f / count;
-        VU0_LQC2(31, 0, sum);
-        VU0_LQC2(29, 0, p->v[0]);
-        VU0_QMTC2(30, inverse);
-        VU0_OP("vmulx.xyz $vf29, $vf31, $vf30x");
-        VU0_SQC2(29, 0, p->v[0]);
+        __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(sum) : "memory");
+        __asm__ volatile("lqc2 $vf29, 0(%0)" : : "r"(p->v[0]) : "memory");
+        __asm__ volatile("qmtc2 %0, $vf30" : : "r"(inverse));
+        __asm__ volatile("vmulx.xyz $vf29, $vf31, $vf30x");
+        __asm__ volatile("sqc2 $vf29, 0(%0)" : : "r"(p->v[0]) : "memory");
         dst = center;
         OVL_VEC3_OP("vadd", dst, base, p->v[0]);
         dst[3] = 1.0f;

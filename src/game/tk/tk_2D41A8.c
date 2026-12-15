@@ -843,15 +843,15 @@ float func_002D5A40(float x0, float y0, float z0, float x1, float y1, float z1, 
     v2[0] = x2;
     v2[1] = y2;
     v2[2] = z2;
-    VU0_LQC2(4, 0, v0);
-    VU0_LQC2(5, 0, p1);
-    VU0_LQC2(6, 0, p2);
-    VU0_OP("vsub.xyz $vf7, $vf6, $vf5");
-    VU0_OP("vsub.xyz $vf8, $vf5, $vf4");
-    VU0_OP("vmul.xyz $vf9, $vf7, $vf7");
-    VU0_OP("vaddy.x $vf9, $vf9, $vf9y");
-    VU0_OP("vaddz.x $vf9, $vf9, $vf9z");
-    VU0_SQC2(9, 0, pr);
+    __asm__ volatile("lqc2 $vf4, 0(%0)" : : "r"(v0) : "memory");
+    __asm__ volatile("lqc2 $vf5, 0(%0)" : : "r"(p1) : "memory");
+    __asm__ volatile("lqc2 $vf6, 0(%0)" : : "r"(p2) : "memory");
+    __asm__ volatile("vsub.xyz $vf7, $vf6, $vf5");
+    __asm__ volatile("vsub.xyz $vf8, $vf5, $vf4");
+    __asm__ volatile("vmul.xyz $vf9, $vf7, $vf7");
+    __asm__ volatile("vaddy.x $vf9, $vf9, $vf9y");
+    __asm__ volatile("vaddz.x $vf9, $vf9, $vf9z");
+    __asm__ volatile("sqc2 $vf9, 0(%0)" : : "r"(pr) : "memory");
     if (res[0] >= 0.0f) {
         __asm__ volatile("vdiv     Q, $vf0w, $vf9x\n"
                          "vmul.xyz $vf9, $vf7, $vf8\n"

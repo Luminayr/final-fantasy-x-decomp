@@ -873,12 +873,12 @@ float func_00115E20(const Vec4 *a, const Vec4 *b)
 {
     u32 bits;
     float dot;
-    VU0_LQC2(4, 0, a);
-    VU0_LQC2(5, 0, b);
-    VU0_OP("vmul.xyz $vf5, $vf4, $vf5");
-    VU0_OP("vaddy.x $vf5, $vf5, $vf5y");
-    VU0_OP("vaddz.x $vf5, $vf5, $vf5z");
-    VU0_QMFC2_NI(bits, 5);
+    __asm__ volatile("lqc2 $vf4, 0(%0)" : : "r"(a) : "memory");
+    __asm__ volatile("lqc2 $vf5, 0(%0)" : : "r"(b) : "memory");
+    __asm__ volatile("vmul.xyz $vf5, $vf4, $vf5");
+    __asm__ volatile("vaddy.x $vf5, $vf5, $vf5y");
+    __asm__ volatile("vaddz.x $vf5, $vf5, $vf5z");
+    __asm__ volatile("qmfc2.ni %0, $vf5" : "=r"(bits));
     __asm__ volatile("mtc1 %1, %0" : "=f"(dot) : "r"(bits));
     return dot;
 }

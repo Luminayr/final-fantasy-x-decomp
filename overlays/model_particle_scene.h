@@ -255,8 +255,8 @@ static inline void RestoreParticleSource(ParticleScene9607 *scene)
     float *dst = scene->sourceCopy;
     /* DEBT(REG): Keep the source in v0 and the destination in v1 for the quadword copy. */
     register float *source __asm__("$2") = scene->source;
-    MMI_COPY_LQ_A3(dst, source);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq $7, 0(%1)" : : "r"(dst), "r"(source) : "$7", "memory");
+    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
 }
 
 #endif

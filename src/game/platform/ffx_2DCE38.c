@@ -19,15 +19,15 @@ void func_002DCE38(void *dst, const void *left, const void *right)
                      : "r"(left)
                      : "memory");
     do {
-        VU0_LQC2(8, 0, right);
-        VU0_OP("vmulax.xyzw ACC, $vf4, $vf8x");
-        VU0_OP("vmadday.xyzw ACC, $vf5, $vf8y");
-        VU0_OP("vmaddaz.xyzw ACC, $vf6, $vf8z");
-        VU0_OP("vmaddw.xyzw $vf9, $vf7, $vf8w");
-        VU0_SQC2(9, 0, dst);
-        MIPS_ADDI(columns, -1);
-        MIPS_ADDI(right, 16);
-        MIPS_ADDI(dst, 16);
+        __asm__ volatile("lqc2 $vf8, 0(%0)" : : "r"(right) : "memory");
+        __asm__ volatile("vmulax.xyzw ACC, $vf4, $vf8x");
+        __asm__ volatile("vmadday.xyzw ACC, $vf5, $vf8y");
+        __asm__ volatile("vmaddaz.xyzw ACC, $vf6, $vf8z");
+        __asm__ volatile("vmaddw.xyzw $vf9, $vf7, $vf8w");
+        __asm__ volatile("sqc2 $vf9, 0(%0)" : : "r"(dst) : "memory");
+        __asm__ volatile("addi %0, %0, -1" : "+r"(columns));
+        __asm__ volatile("addi %0, %0, 16" : "+r"(right));
+        __asm__ volatile("addi %0, %0, 16" : "+r"(dst));
     } while (zero != columns);
 }
 
@@ -50,14 +50,14 @@ float func_002DCEA0(const void *lhs, const void *rhs)
     u32 bits;
     float r;
 
-    VU0_LQC2(4, 0, lhs);
-    VU0_LQC2(5, 0, rhs);
-    VU0_OP("vmul.xyz $vf5, $vf4, $vf5");
-    VU0_OP("vaddy.x $vf5, $vf5, $vf5y");
-    VU0_OP("vaddz.x $vf5, $vf5, $vf5z");
-    VU0_QMFC2_NI(bits, 5);
-    MIPS_ASM_MTC1(r, bits);
-    MIPS_NOP();
+    __asm__ volatile("lqc2 $vf4, 0(%0)" : : "r"(lhs) : "memory");
+    __asm__ volatile("lqc2 $vf5, 0(%0)" : : "r"(rhs) : "memory");
+    __asm__ volatile("vmul.xyz $vf5, $vf4, $vf5");
+    __asm__ volatile("vaddy.x $vf5, $vf5, $vf5y");
+    __asm__ volatile("vaddz.x $vf5, $vf5, $vf5z");
+    __asm__ volatile("qmfc2.ni %0, $vf5" : "=r"(bits));
+    __asm__ volatile("mtc1 %1, %0" : "=f"(r) : "r"(bits));
+    __asm__ volatile("nop");
     return r;
 }
 
@@ -154,7 +154,7 @@ void func_002DCF48(u_long128 *dst, const u_long128 *src)
     dst[0] = row0;
     dst[1] = row1;
     dst[2] = row2;
-    VU0_SQC2(4, 0x30, dst);
+    __asm__ volatile("sqc2 $vf4, 0x30(%0)" : : "r"(dst) : "memory");
 }
 
 void func_002DCFB8(void *dst, const void *src, float divisor)
@@ -268,11 +268,11 @@ void func_002DD080(Blk64 *dst, Blk64 *src, float *offset)
     row0 = ((const volatile u_long128 *)src)[0];
     row1 = ((const volatile u_long128 *)src)[1];
     row2 = ((const volatile u_long128 *)src)[2];
-    VU0_OP("vadd.xyz $vf5, $vf5, $vf4");
+    __asm__ volatile("vadd.xyz $vf5, $vf5, $vf4");
     ((u_long128 *)dst)[0] = row0;
     ((u_long128 *)dst)[1] = row1;
     ((u_long128 *)dst)[2] = row2;
-    VU0_SQC2(5, 0x30, dst);
+    __asm__ volatile("sqc2 $vf5, 0x30(%0)" : : "r"(dst) : "memory");
 }
 
 void func_002DD0B0(void *pa, void *pb)
@@ -528,7 +528,7 @@ void func_002DD8A8(void *dst, const void *matrix, const void *src, int count, in
                          : "r"(src)
                          : "memory");
         if (integerDepth) {
-            VU0_OP("vftoi0.zw $vf10, $vf9");
+            __asm__ volatile("vftoi0.zw $vf10, $vf9");
         }
         __asm__ volatile("sqc2     $vf10, 0(%3)\n"
                          "addi     %0, %0, -1\n"
@@ -559,9 +559,9 @@ void func_002DD900(void *a, void *b, void *c, int flag)
                      : "r"(b), "r"(c)
                      : "memory");
     if (flag) {
-        VU0_OP("vftoi0.zw $vf10, $vf9");
+        __asm__ volatile("vftoi0.zw $vf10, $vf9");
     }
-    VU0_SQC2(10, 0x0, a);
+    __asm__ volatile("sqc2 $vf10, 0x0(%0)" : : "r"(a) : "memory");
 }
 
 void func_002DD948(void *dst, float *src)
@@ -610,19 +610,19 @@ int func_002DD9B0(void *a)
 {
     int r;
     u64 k;
-    VU0_OP("vsub.xyzw $vf4, $vf0, $vf0");
+    __asm__ volatile("vsub.xyzw $vf4, $vf0, $vf0");
     k = 0x4580000045800000UL;
-    VU0_LQC2(7, 0x0, a);
-    VU0_QMTC2_NI(6, k);
-    VU0_CTC2_NI_ZERO(16);
-    VU0_OP("vsub.xyw $vf5, $vf7, $vf4");
-    VU0_OP("vsub.xy $vf5, $vf6, $vf7");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_CFC2_NI(r, 16);
+    __asm__ volatile("lqc2 $vf7, 0x0(%0)" : : "r"(a) : "memory");
+    __asm__ volatile("qmtc2.ni %0, $vf6" : : "r"(k));
+    __asm__ volatile("ctc2.ni $0, $vi16");
+    __asm__ volatile("vsub.xyw $vf5, $vf7, $vf4");
+    __asm__ volatile("vsub.xy $vf5, $vf6, $vf7");
+    __asm__ volatile("vnop");
+    __asm__ volatile("vnop");
+    __asm__ volatile("vnop");
+    __asm__ volatile("vnop");
+    __asm__ volatile("vnop");
+    __asm__ volatile("cfc2.ni %0, $vi16" : "=r"(r));
     return r & 0xC0;
 }
 
@@ -630,25 +630,25 @@ int func_002DD9F8(void *a, void *b, void *c)
 {
     int r;
     u64 k;
-    VU0_OP("vsub.xyzw $vf4, $vf0, $vf0");
+    __asm__ volatile("vsub.xyzw $vf4, $vf0, $vf0");
     k = 0x4580000045800000UL;
-    VU0_LQC2(6, 0x0, a);
-    VU0_LQC2(8, 0x0, b);
-    VU0_LQC2(9, 0x0, c);
-    VU0_QMTC2_NI(7, k);
-    VU0_CTC2_NI_ZERO(16);
-    VU0_OP("vsub.xyw $vf5, $vf6, $vf4");
-    VU0_OP("vsub.xy $vf5, $vf7, $vf6");
-    VU0_OP("vsub.xyw $vf5, $vf8, $vf4");
-    VU0_OP("vsub.xy $vf5, $vf7, $vf8");
-    VU0_OP("vsub.xyw $vf5, $vf9, $vf4");
-    VU0_OP("vsub.xy $vf5, $vf7, $vf9");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_CFC2_NI(r, 16);
+    __asm__ volatile("lqc2 $vf6, 0x0(%0)" : : "r"(a) : "memory");
+    __asm__ volatile("lqc2 $vf8, 0x0(%0)" : : "r"(b) : "memory");
+    __asm__ volatile("lqc2 $vf9, 0x0(%0)" : : "r"(c) : "memory");
+    __asm__ volatile("qmtc2.ni %0, $vf7" : : "r"(k));
+    __asm__ volatile("ctc2.ni $0, $vi16");
+    __asm__ volatile("vsub.xyw $vf5, $vf6, $vf4");
+    __asm__ volatile("vsub.xy $vf5, $vf7, $vf6");
+    __asm__ volatile("vsub.xyw $vf5, $vf8, $vf4");
+    __asm__ volatile("vsub.xy $vf5, $vf7, $vf8");
+    __asm__ volatile("vsub.xyw $vf5, $vf9, $vf4");
+    __asm__ volatile("vsub.xy $vf5, $vf7, $vf9");
+    __asm__ volatile("vnop");
+    __asm__ volatile("vnop");
+    __asm__ volatile("vnop");
+    __asm__ volatile("vnop");
+    __asm__ volatile("vnop");
+    __asm__ volatile("cfc2.ni %0, $vi16" : "=r"(r));
     return r & 0xC0;
 }
 
@@ -696,7 +696,7 @@ int func_002DDA58(const void *lower, const void *upper, const void *matrix, cons
             goto done;
         }
     } while (zero != count);
-    MIPS_ADDI0(flags, 1);
+    __asm__ volatile("addi %0, $0, 1" : "=r"(flags));
 done:
     return flags;
 }
@@ -710,9 +710,9 @@ void func_002DDAE8(void)
     *(volatile u32 *)0x10003830 = 0;
     *(volatile u32 *)0x10003820 = 0;
     *(volatile u32 *)0x10003810 = 1;
-    VU0_CFC2_NI(t0, 28);
+    __asm__ volatile("cfc2.ni %0, $vi28" : "=r"(t0));
     t0 |= 2;
-    VU0_CTC2_NI(28, t0);
+    __asm__ volatile("ctc2.ni %0, $vi28" : : "r"(t0));
     SYNC_P();
     *(volatile u_long128 *)0x10004000 = _ffx_D_00566310[0];
     *(u_long128 *)0x10004000 = _ffx_D_00566310[1];

@@ -212,17 +212,17 @@ int func_01B00A80(void)
             /* DEBT(REG): reuse v1 for the inverse scale passed to the row operations. */
             register int kj __asm__("$3");
             inv = 1.0f / D_01B01440.pose.scale[0];
-            MIPS_MFC1(ki, inv);
+            __asm__ volatile("mfc1 %0, %1" : "=r"(ki) : "f"(inv));
             ROW_SCALE(&D_01B015C0[0], ki);
             D_01B015C0[12] = -D_01B01440.pose.position.x * inv;
             r = &D_01B015C0[4];
             inv = 1.0f / D_01B01440.pose.scale[1];
-            MIPS_MFC1(kj, inv);
+            __asm__ volatile("mfc1 %0, %1" : "=r"(kj) : "f"(inv));
             ROW_SCALE(r, kj);
             D_01B015C0[13] = -D_01B01440.pose.position.y * inv;
             r = &D_01B015C0[8];
             inv = 1.0f / D_01B01440.pose.scale[2];
-            MIPS_MFC1(kj, inv);
+            __asm__ volatile("mfc1 %0, %1" : "=r"(kj) : "f"(inv));
             ROW_SCALE(r, kj);
             D_01B015C0[14] = -D_01B01440.pose.position.z * inv;
         }

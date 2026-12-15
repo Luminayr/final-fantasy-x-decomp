@@ -175,22 +175,22 @@ void DRAW_HEIGHT_BAND_MESH(P1Chr *character, MdcHdr *mesh, Matrix world, Matrix 
 
         /* DEBT(ORDER): keeps the lui after the vector stores. */
         __asm__ volatile("lui %0, 0x437f" : "=r"(unit));
-        VU0_CTC2(21, unit);
+        __asm__ volatile("ctc2 %0, $vi21" : : "r"(unit));
     }
-    VU0_LQC2(7, 0, depth);
+    __asm__ volatile("lqc2 $vf7, 0(%0)" : : "r"(depth) : "memory");
     {
         /* DEBT(REG): retail builds the 4096,4096 guard band in a3. */
         register unsigned long guard __asm__("$7") = 0x4580000045800000UL;
-        VU0_QMTC2(20, guard);
+        __asm__ volatile("qmtc2 %0, $vf20" : : "r"(guard));
     }
-    VU0_OP("vsub.xyzw $vf21,$vf0,$vf0");
+    __asm__ volatile("vsub.xyzw $vf21,$vf0,$vf0");
     /* Tier 1.5: light matrix rows into vf13..vf16. */
     __asm__ volatile("lqc2 $vf13, 0(%0)\n\tlqc2 $vf14, 16(%0)\n\tlqc2 $vf15, 32(%0)\n\tlqc2 $vf16, 48(%0)"
                      :
                      : "r"(light)
                      : "memory");
-    VU0_LQC2(5, 0, neutral);
-    VU0_LQC2(6, 0, targetColor);
+    __asm__ volatile("lqc2 $vf5, 0(%0)" : : "r"(neutral) : "memory");
+    __asm__ volatile("lqc2 $vf6, 0(%0)" : : "r"(targetColor) : "memory");
     out = bank(0);
     base = out;
     out->q = 0;
@@ -235,23 +235,23 @@ void DRAW_HEIGHT_BAND_MESH(P1Chr *character, MdcHdr *mesh, Matrix world, Matrix 
                                      : "r"(face->vertex[0] * 16 + (u32)projected), "r"(face->vertex[1] * 16 + (u32)projected),
                                        "r"(face->vertex[2] * 16 + (u32)projected)
                                      : "memory");
-                    VU0_OP("vsub.xyz $vf31,$vf23,$vf22");
-                    VU0_OP("vsub.xyz $vf30,$vf24,$vf22");
-                    VU0_OP("vopmula.xyz ACC,$vf31,$vf30");
-                    VU0_OP("vopmsub.xyz $vf30,$vf30,$vf31");
-                    VU0_SQC2(30, 0, cross);
+                    __asm__ volatile("vsub.xyz $vf31,$vf23,$vf22");
+                    __asm__ volatile("vsub.xyz $vf30,$vf24,$vf22");
+                    __asm__ volatile("vopmula.xyz ACC,$vf31,$vf30");
+                    __asm__ volatile("vopmsub.xyz $vf30,$vf30,$vf31");
+                    __asm__ volatile("sqc2 $vf30, 0(%0)" : : "r"(cross) : "memory");
                     if (cross[2] >= 0)
                         continue;
-                    VU0_OP("vnop");
-                    VU0_OP("ctc2 $0, $vi16");
+                    __asm__ volatile("vnop");
+                    __asm__ volatile("ctc2 $0, $vi16");
                     CLIP(22);
                     CLIP(23);
                     CLIP(24);
-                    VU0_OP("vnop");
-                    VU0_OP("vnop");
-                    VU0_OP("vnop");
-                    VU0_OP("vnop");
-                    VU0_OP("vnop");
+                    __asm__ volatile("vnop");
+                    __asm__ volatile("vnop");
+                    __asm__ volatile("vnop");
+                    __asm__ volatile("vnop");
+                    __asm__ volatile("vnop");
                     /* DEBT(REG): retail reads the clip flags through a3 and masks them inside the block. */
                     __asm__ volatile("cfc2 $7, $vi16\n\tandi %0, $7, 0xc0" : "=r"(flags) : : "$7");
                     if (flags)

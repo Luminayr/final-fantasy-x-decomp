@@ -100,7 +100,7 @@ static inline void opMultiplyMatrices(Vec4 *dst, const Vec4 *a, const Vec4 *b, i
                      : "r"(a)
                      : "memory");
     if (affine) {
-        VU0_LQC2(31, 0x30, a);
+        __asm__ volatile("lqc2 $vf31, 0x30(%0)" : : "r"(a) : "memory");
     }
     __asm__ volatile("lqc2     $vf24, 0(%0)\n"
                      "lqc2     $vf25, 0x10(%0)\n"
@@ -216,7 +216,7 @@ static inline void opTransformVector(const Vec4 *matrix, const Vec4 *src, int tr
                      : "r"(src), "r"(matrix)
                      : "memory");
     if (translate) {
-        VU0_LQC2(31, 0x30, matrix);
+        __asm__ volatile("lqc2 $vf31, 0x30(%0)" : : "r"(matrix) : "memory");
     }
     __asm__ volatile("vmulax.xyzw ACC, $vf28, $vf27x\n"
                      "vmadday.xyzw ACC, $vf29, $vf27y");
@@ -224,20 +224,20 @@ static inline void opTransformVector(const Vec4 *matrix, const Vec4 *src, int tr
         __asm__ volatile("vmaddaz.xyzw ACC, $vf30, $vf27z\n"
                          "vmaddw.xyzw $vf26, $vf31, $vf0w");
     } else {
-        VU0_OP("vmaddz.xyzw $vf26, $vf30, $vf27z");
+        __asm__ volatile("vmaddz.xyzw $vf26, $vf30, $vf27z");
     }
 }
 
 void func_002B5858(Vec4 *dst, const Vec4 *matrix, const Vec4 *src)
 {
     opTransformVector(matrix, src, 0);
-    VU0_SQC2(26, 0, dst);
+    __asm__ volatile("sqc2 $vf26, 0(%0)" : : "r"(dst) : "memory");
 }
 
 void func_002B5880(Vec4 *dst, const Vec4 *matrix, const Vec4 *src)
 {
     opTransformVector(matrix, src, 1);
-    VU0_SQC2(26, 0, dst);
+    __asm__ volatile("sqc2 $vf26, 0(%0)" : : "r"(dst) : "memory");
 }
 
 void func_002B58B0(u_long128 *dst, const Vec4 *matrix, const Vec4 *src)
@@ -288,7 +288,7 @@ void func_002B5978(float *dst, const Vec4 *src, float scale)
                      : "r"(src), "f"(scale)
                      : "memory");
     *(u64 *)dst = xyz;
-    MMI_OP2("pexew", z, xyz);
+    __asm__("pexew %0, %1" : "=r"(z) : "r"(xyz));
     *(u32 *)(dst + 2) = z;
 }
 
@@ -702,9 +702,9 @@ int op_point_get_line_circle(Vec4 *out0, Vec4 *out1, float cx, float cy, float r
 
     n = func_002B69A8(rx, ry, cx, cy, r, sx0, sy0, sx1, sy1);
     pp0 = &p0;
-    MMI_SQ_ZERO(0, pp0);
+    __asm__ volatile("sq $0, 0(%0)" : : "r"(pp0) : "memory");
     __asm__("" : "+r"(pp0)); /* DEBT(CSE): keep pp0 ($a0) for lq 0($a0) */
-    MMI_SQ_ZERO(0, &p1);
+    __asm__ volatile("sq $0, 0(%0)" : : "r"(&p1) : "memory");
     p0.x = rx[0];
     p0.z = ry[0];
     p1.x = rx[1];

@@ -45,26 +45,26 @@ char *func_002F0458(const char *string, int c)
 
                 __asm__("" : "+r"(ones) : "r"(p)); /* DEBT(ORDER): Keep the input address and repeated subtraction constant live at the start of the packed-byte test. */
                 block = *(const u_long128 *)p;
-                MMI_OP3V("pcpyld", quadOnes, ones, ones);
-                MMI_OP2Z("pnor", inverse, block);
-                MMI_OP3V("psubb", diff, block, quadOnes);
-                MMI_OP3V("pcpyld", quadSigns, signs, signs);
-                MMI_OP3V("pand", diff, diff, inverse);
-                MMI_OP3V("pcpyld", needles, pattern, pattern);
-                MMI_OP3V("pand", diff, diff, quadSigns);
-                MMI_OP3V("pcpyud", high, diff, pattern);
+                __asm__ volatile("pcpyld %0, %1, %2" : "=r"(quadOnes) : "r"(ones), "r"(ones));
+                __asm__ volatile("pnor %0, $0, %1" : "=r"(inverse) : "r"(block));
+                __asm__ volatile("psubb %0, %1, %2" : "=r"(diff) : "r"(block), "r"(quadOnes));
+                __asm__ volatile("pcpyld %0, %1, %2" : "=r"(quadSigns) : "r"(signs), "r"(signs));
+                __asm__ volatile("pand %0, %1, %2" : "=r"(diff) : "r"(diff), "r"(inverse));
+                __asm__ volatile("pcpyld %0, %1, %2" : "=r"(needles) : "r"(pattern), "r"(pattern));
+                __asm__ volatile("pand %0, %1, %2" : "=r"(diff) : "r"(diff), "r"(quadSigns));
+                __asm__ volatile("pcpyud %0, %1, %2" : "=r"(high) : "r"(diff), "r"(pattern));
                 __asm__("" : "=r"(low) : "0"(diff)); /* DEBT(FAKE): Expose low from diff without emitting a move. */
                 high = low | high;
                 if (high)
                     goto bytes;
-                MMI_OP3V("pxor", diff, block, needles);
-                MMI_OP3V("psubb", inverse, diff, quadOnes);
-                MMI_OP2Z("pnor", diff, diff);
+                __asm__ volatile("pxor %0, %1, %2" : "=r"(diff) : "r"(block), "r"(needles));
+                __asm__ volatile("psubb %0, %1, %2" : "=r"(inverse) : "r"(diff), "r"(quadOnes));
+                __asm__ volatile("pnor %0, $0, %1" : "=r"(diff) : "r"(diff));
                 signs = 0x8080808080808080UL;
-                MMI_OP3V("pand", inverse, inverse, diff);
-                MMI_OP3V("pand", inverse, inverse, quadSigns);
+                __asm__ volatile("pand %0, %1, %2" : "=r"(inverse) : "r"(inverse), "r"(diff));
+                __asm__ volatile("pand %0, %1, %2" : "=r"(inverse) : "r"(inverse), "r"(quadSigns));
                 ones = 0x0101010101010101UL;
-                MMI_OP3V("pcpyud", matchHigh, inverse, target);
+                __asm__ volatile("pcpyud %0, %1, %2" : "=r"(matchHigh) : "r"(inverse), "r"(target));
                 __asm__("" : "=r"(matchLow) : "0"(inverse)); /* DEBT(FAKE): Expose matchLow from inverse without emitting a move. */
                 matchLow = matchHigh | matchLow;
                 if (matchLow)

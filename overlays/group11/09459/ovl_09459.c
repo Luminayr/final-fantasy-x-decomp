@@ -179,7 +179,7 @@ void func_01B00898(W3Task *t)
     }
     n = (int)(len / 6.0f);
     k = 1.0f / (float)n;
-    MIPS_MFC1(ki, k);
+    __asm__ volatile("mfc1 %0, %1" : "=r"(ki) : "f"(k));
     VEC3_SCALE(c, c, ki);
     o->pos[0] = a[0];
     o->pos[1] = a[1];
@@ -236,7 +236,7 @@ void func_01B00B90(W3Task *t)
     VEC3_COPY(v, s->pos);
     VEC3_COPY(&v[4], s->vel);
     k = 0.06f;
-    MIPS_MFC1(ki, k);
+    __asm__ volatile("mfc1 %0, %1" : "=r"(ki) : "f"(k));
     VEC3_SCALE_L(&v[4], &v[4], ki);
     u = (float)func_002EFD78() * 4.656612873077393e-10f * 0.1f + 0.1f;
     v[5] -= u;
@@ -293,7 +293,7 @@ void func_01B00D98(W3Task *t)
     VEC3_COPY(v, s->pos);
     VEC3_COPY(&v[4], s->vel);
     k = 0.1f;
-    MIPS_MFC1(ki, k);
+    __asm__ volatile("mfc1 %0, %1" : "=r"(ki) : "f"(k));
     VEC3_SCALE(&v[4], &v[4], ki);
     o->rot[2] = ang;
     o->pos[3] = 0;

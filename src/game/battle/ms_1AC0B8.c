@@ -78,7 +78,7 @@ void func_001AC188(Vec4 *dst, const Vec4 *matrix, const Vec4 *rhs)
                      : "r"(rhs)
                      : "memory");
     MS_TRANSFORM_COLUMN(12, 8);
-    VU0_LQC2(10, 0x20, rhs);
+    __asm__ volatile("lqc2 $vf10, 0x20(%0)" : : "r"(rhs) : "memory");
     MS_TRANSFORM_COLUMN(13, 9);
     __asm__ volatile("sqc2     $vf12, 0(%0)\n"
                      "lqc2     $vf11, 0x30(%1)"
@@ -86,7 +86,7 @@ void func_001AC188(Vec4 *dst, const Vec4 *matrix, const Vec4 *rhs)
                      : "r"(dst), "r"(rhs)
                      : "memory");
     MS_TRANSFORM_COLUMN(14, 10);
-    VU0_SQC2(13, 0x10, dst);
+    __asm__ volatile("sqc2 $vf13, 0x10(%0)" : : "r"(dst) : "memory");
     MS_TRANSFORM_COLUMN(15, 11);
     __asm__ volatile("sqc2     $vf14, 0x20(%0)\n"
                      "sqc2     $vf15, 0x30(%0)"
@@ -98,16 +98,16 @@ void func_001AC188(Vec4 *dst, const Vec4 *matrix, const Vec4 *rhs)
 void func_001AC200(Vec4 *dst, const Vec4 *matrix, const Vec4 *src)
 {
     msLoadBasis(matrix);
-    VU0_LQC2(8, 0, src);
+    __asm__ volatile("lqc2 $vf8, 0(%0)" : : "r"(src) : "memory");
     MS_TRANSFORM_COLUMN(12, 8);
-    VU0_SQC2(12, 0, dst);
+    __asm__ volatile("sqc2 $vf12, 0(%0)" : : "r"(dst) : "memory");
 }
 
 void func_001AC230(float *dst, const float *src)
 {
-    VU0_LQC2(4, 0, src);
+    __asm__ volatile("lqc2 $vf4, 0(%0)" : : "r"(src) : "memory");
     msNormalizeVector();
-    VU0_SQC2(4, 0, dst);
+    __asm__ volatile("sqc2 $vf4, 0(%0)" : : "r"(dst) : "memory");
 }
 
 void func_001AC258(float *dst, float *src, float *origin, float scale)
@@ -133,20 +133,20 @@ void func_001AC290(float *dst, float *a, float *b, float weightA, float weightB)
 {
     u32 firstWeightBits;
     u32 secondWeightBits;
-    MIPS_MFC1(firstWeightBits, weightA);
-    MIPS_MFC1(secondWeightBits, weightB);
-    VU0_LQC2(4, 0, a);
-    VU0_LQC2(5, 0, b);
-    VU0_QMTC2_NI(6, firstWeightBits);
-    VU0_QMTC2_NI(7, secondWeightBits);
-    VU0_OP("vaddx.x $vf8, $vf6, $vf7x");
-    VU0_OP("vdiv Q, $vf0w, $vf8x");
-    VU0_OP("vmulx.xyz $vf4, $vf4, $vf7x");
-    VU0_OP("vmulx.xyz $vf5, $vf5, $vf6x");
-    VU0_OP("vadd.xyz $vf4, $vf4, $vf5");
-    VU0_OP("vwaitq");
-    VU0_OP("vmulq.xyz $vf4, $vf4, Q");
-    VU0_SQC2(4, 0, dst);
+    __asm__ volatile("mfc1 %0, %1" : "=r"(firstWeightBits) : "f"(weightA));
+    __asm__ volatile("mfc1 %0, %1" : "=r"(secondWeightBits) : "f"(weightB));
+    __asm__ volatile("lqc2 $vf4, 0(%0)" : : "r"(a) : "memory");
+    __asm__ volatile("lqc2 $vf5, 0(%0)" : : "r"(b) : "memory");
+    __asm__ volatile("qmtc2.ni %0, $vf6" : : "r"(firstWeightBits));
+    __asm__ volatile("qmtc2.ni %0, $vf7" : : "r"(secondWeightBits));
+    __asm__ volatile("vaddx.x $vf8, $vf6, $vf7x");
+    __asm__ volatile("vdiv Q, $vf0w, $vf8x");
+    __asm__ volatile("vmulx.xyz $vf4, $vf4, $vf7x");
+    __asm__ volatile("vmulx.xyz $vf5, $vf5, $vf6x");
+    __asm__ volatile("vadd.xyz $vf4, $vf4, $vf5");
+    __asm__ volatile("vwaitq");
+    __asm__ volatile("vmulq.xyz $vf4, $vf4, Q");
+    __asm__ volatile("sqc2 $vf4, 0(%0)" : : "r"(dst) : "memory");
 }
 
 float func_001AC2D0(float *v)
@@ -473,7 +473,7 @@ void func_001AC750(float *dst, const float *org, float a, float b, float r)
                          : "r"(org)
                          : "memory");
     }
-    VU0_SQC2(7, 0, dst);
+    __asm__ volatile("sqc2 $vf7, 0(%0)" : : "r"(dst) : "memory");
 }
 
 extern char D_0056DF80[];
@@ -486,7 +486,7 @@ void MsVectorRect2Polar(const void *src, const void *org, float *yaw, float *pit
     float len[4];
     float *plen = len;
 
-    VU0_LQC2(6, 0, src);
+    __asm__ volatile("lqc2 $vf6, 0(%0)" : : "r"(src) : "memory");
     if (org != 0) {
         __asm__ volatile("lqc2     $vf5, 0(%0)\n"
                          "vsub.xyzw $vf6, $vf6, $vf5"
@@ -517,7 +517,7 @@ void MsVectorRect2Polar(const void *src, const void *org, float *yaw, float *pit
         register u32 bits __asm__("$3");
         u32 mask = 0x7F800000;
         u32 exp;
-        MIPS_MFC1(bits, ratio);
+        __asm__ volatile("mfc1 %0, %1" : "=r"(bits) : "f"(ratio));
         exp = bits;
         __asm__("" : "+r"(exp), "+f"(ratio));
         exp &= mask;
@@ -545,7 +545,7 @@ void MsVectorRect2Polar(const void *src, const void *org, float *yaw, float *pit
         register u32 bits __asm__("$3");
         u32 mask = 0x7F800000;
         register u32 exp __asm__("$20");
-        MIPS_MFC1(bits, ratio);
+        __asm__ volatile("mfc1 %0, %1" : "=r"(bits) : "f"(ratio));
         exp = bits;
         __asm__("" : "+r"(exp));
         exp &= mask;

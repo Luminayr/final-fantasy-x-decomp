@@ -345,16 +345,16 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                     v0 &= 0x3FFC;
                     v1 = (v0 + 0x1000) & 0x3FFC;
                     /* DEBT(FAKE): Select the retail signed word add for the sine-table address. */
-                    MMI_OP3("add", v0, v0, sin_tbl);
+                    __asm__("add %0, %1, %2" : "=r"(v0) : "r"(v0), "r"(sin_tbl));
                     /* DEBT(FAKE): Select the retail signed word add for the sine-table address. */
-                    MMI_OP3("add", v1, v1, sin_tbl);
+                    __asm__("add %0, %1, %2" : "=r"(v1) : "r"(v1), "r"(sin_tbl));
                     v0 = *(u32 *)v0;
                     v1 = *(u32 *)v1;
-                    MMI_OP3("ppacw", sc, v1, v0);
+                    __asm__("ppacw %0, %1, %2" : "=r"(sc) : "r"(v1), "r"(v0));
                     sc <<= 32;
-                    VU0_QMTC2(30, sc);
+                    __asm__ volatile("qmtc2 %0, $vf30" : : "r"(sc));
                     v1 = *(u32 *)&pr->f08;
-                    VU0_QMTC2(31, v1);
+                    __asm__ volatile("qmtc2 %0, $vf31" : : "r"(v1));
                     v1 = *(u32 *)&pr->f10;
                     __asm__ volatile("qmtc2    %0, $vf28\n"
                                      "vmulx.yz $vf31yz, $vf30yz, $vf31x\n"
@@ -419,7 +419,7 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                             /* DEBT(ORDER): Calculate the byte length before clearing the DMA header. */
                             __asm__ volatile("" : "+r"(diff));
                             start -= 0x10;
-                            MMI_SQ_ZERO(0, start);
+                            __asm__ volatile("sq $0, 0(%0)" : : "r"(start) : "memory");
                             qwc = diff + 15;
                             if (diff > neg1) {
                                 qwc = diff;
@@ -492,7 +492,7 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                 /* DEBT(ORDER): Calculate the final byte length before clearing the DMA header. */
                 __asm__ volatile("" : "+r"(diff));
                 start -= 0x10;
-                MMI_SQ_ZERO(0, start);
+                __asm__ volatile("sq $0, 0(%0)" : : "r"(start) : "memory");
                 {
                     s32 neg1_f = -1;
                     /* DEBT(REG): Prepare the partial-bank quadword count in v0. */

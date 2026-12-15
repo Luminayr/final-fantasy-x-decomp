@@ -966,10 +966,10 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
             {
                 u32 fraction;
                 u32 scale;
-                VU0_LQC2(24, 0xC0, th);
-                VU0_LQC2(25, 0xD0, th);
-                MIPS_MFC1(fraction, f);
-                VU0_QMTC2_NI(26, fraction);
+                __asm__ volatile("lqc2 $vf24, 0xC0(%0)" : : "r"(th) : "memory");
+                __asm__ volatile("lqc2 $vf25, 0xD0(%0)" : : "r"(th) : "memory");
+                __asm__ volatile("mfc1 %0, %1" : "=r"(fraction) : "f"(f));
+                __asm__ volatile("qmtc2.ni %0, $vf26" : : "r"(fraction));
                 scale = 0x41800000;
                 __asm__ volatile("qmtc2.ni %0, $vf27\n"
                                  "vsub.xyz $vf31, $vf25, $vf24\n"
@@ -1357,7 +1357,7 @@ void opus_get_bone_matrix(void *dst, Chr *chr, int bone)
         func_002B5880(d + 0x30, d, &sp);
     } else {
         Ch_ElemGetBaseMatrix(chr, bone, dst);
-        MMI_SQ_ZERO(0x40, d);
+        __asm__ volatile("sq $0, 0x40(%0)" : : "r"(d) : "memory");
     }
 }
 

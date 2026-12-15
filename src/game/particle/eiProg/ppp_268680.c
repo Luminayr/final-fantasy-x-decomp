@@ -290,11 +290,11 @@ void pppFpSetRotMatrix(Slot80 *slot, int order) {
     f0 = slot->pose.scale[1];
     __asm__ volatile("" : "+f"(f0)); /* DEBT(ORDER): load scale before computing the row address */
     p1 = &m->basis[1];
-    MIPS_MFC1(v4, f0);
-    VU0_QMTC2_NI(9, v4);
-    VU0_LQC2(10, 0, p1);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, p1);
+    __asm__ volatile("mfc1 %0, %1" : "=r"(v4) : "f"(f0));
+    __asm__ volatile("qmtc2.ni %0, $vf9" : : "r"(v4));
+    __asm__ volatile("lqc2 $vf10, 0(%0)" : : "r"(p1) : "memory");
+    __asm__ volatile("vmulx.xyz $vf10, $vf10, $vf9x");
+    __asm__ volatile("sqc2 $vf10, 0(%0)" : : "r"(p1) : "memory");
 
     f0 = slot->pose.scale[2];
     p2 = &m->basis[2];

@@ -117,14 +117,14 @@ void func_0026ADB0(char *a0, int *a1, char *a2) {
         p = a0 + off;
         MMI_LQ(2, 0x0, p);
         MMI_LQ(3, 0x0, q);
-        VU0_OP("paddw $2, $2, $3");
+        __asm__ volatile("paddw $2, $2, $3");
         MMI_SQ(2, 0x0, p);
     }
 }
 
 void func_0026ADF8(char *a0, char *a1) {
     a0 += **(int **)(a1 + 0xC) + 0xA0;
-    MMI_SQ_ZERO(0, a0);
+    __asm__ volatile("sq $0, 0(%0)" : : "r"(a0) : "memory");
 }
 
 void func_0026AE18(char *a0, int *a1, char *a2) {
@@ -139,19 +139,19 @@ void func_0026AE18(char *a0, int *a1, char *a2) {
             int *q = a1 + 4;
             MMI_LQ(2, 0x0, p1);
             MMI_LQ(3, 0x0, q);
-            VU0_OP("paddw $2, $2, $3");
+            __asm__ volatile("paddw $2, $2, $3");
             MMI_SQ(2, 0x0, p1);
         }
         MMI_LQ(2, 0x0, p0);
         MMI_LQ(3, 0x0, p1);
-        VU0_OP("paddw $2, $2, $3");
+        __asm__ volatile("paddw $2, $2, $3");
         MMI_SQ(2, 0x0, p0);
     }
 }
 
 void func_0026AE80(char *a0, char *a1) {
     a0 += (*(int **)(a1 + 0xC))[1] + 0xA0;
-    MMI_SQ_ZERO(0, a0);
+    __asm__ volatile("sq $0, 0(%0)" : : "r"(a0) : "memory");
 }
 
 void func_0026AEA0(char *a0, int *a1, char *a2) {
@@ -166,19 +166,19 @@ void func_0026AEA0(char *a0, int *a1, char *a2) {
             int *q = a1 + 4;
             MMI_LQ(2, 0x0, p1);
             MMI_LQ(3, 0x0, q);
-            VU0_OP("paddw $2, $2, $3");
+            __asm__ volatile("paddw $2, $2, $3");
             MMI_SQ(2, 0x0, p1);
         }
         MMI_LQ(2, 0x0, p0);
         MMI_LQ(3, 0x0, p1);
-        VU0_OP("paddw $2, $2, $3");
+        __asm__ volatile("paddw $2, $2, $3");
         MMI_SQ(2, 0x0, p0);
     }
 }
 
 void func_0026AF08(char *a0, char *a1) {
     a0 += (*(int **)(a1 + 0xC))[1] + 0xA0;
-    MMI_SQ_ZERO(0, a0);
+    __asm__ volatile("sq $0, 0(%0)" : : "r"(a0) : "memory");
 }
 
 void func_0026AF28(char *a0, int *a1, char *a2) {
@@ -282,7 +282,7 @@ void func_0026B0A0(char *a0, int *a1, char *a2) {
         p = a0 + off;
         MMI_LD(2, 0x0, p);
         MMI_LD(3, 0x0, q);
-        VU0_OP("paddh $2, $2, $3");
+        __asm__ volatile("paddh $2, $2, $3");
         MMI_SD(2, 0x0, p);
     }
 }
@@ -304,12 +304,12 @@ void func_0026B108(char *a0, int *a1, char *a2) {
             int *q = a1 + 2;
             MMI_LD(2, 0x0, p1);
             MMI_LD(3, 0x0, q);
-            VU0_OP("paddh $2, $2, $3");
+            __asm__ volatile("paddh $2, $2, $3");
             MMI_SD(2, 0x0, p1);
         }
         MMI_LD(2, 0x0, p0);
         MMI_LD(3, 0x0, p1);
-        VU0_OP("paddh $2, $2, $3");
+        __asm__ volatile("paddh $2, $2, $3");
         MMI_SD(2, 0x0, p0);
     }
 }
@@ -331,12 +331,12 @@ void func_0026B190(char *a0, int *a1, char *a2) {
             int *q = a1 + 2;
             MMI_LD(2, 0x0, p1);
             MMI_LD(3, 0x0, q);
-            VU0_OP("paddh $2, $2, $3");
+            __asm__ volatile("paddh $2, $2, $3");
             MMI_SD(2, 0x0, p1);
         }
         MMI_LD(2, 0x0, p0);
         MMI_LD(3, 0x0, p1);
-        VU0_OP("paddh $2, $2, $3");
+        __asm__ volatile("paddh $2, $2, $3");
         MMI_SD(2, 0x0, p0);
     }
 }

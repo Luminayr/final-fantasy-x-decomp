@@ -221,12 +221,12 @@ void MsCameraProcess(void)
             rec = (MsCameraTrack *)((u8 *)cam->rec + j * sz);
             area = &rec->area[k];
             if (D_003142E0 != 0) {
-                MMI_COPY_LQ_T0(rec->v50, &D_0065FDD0[j]);
-                MMI_COPY_SQ_T0_SRC(rec->v50, &D_0065FDD0[j]);
-                MMI_COPY_LQ_T0(rec->v20, rec->v50);
-                MMI_COPY_SQ_T0_SRC(rec->v20, rec->v50);
-                MMI_COPY_LQ_T0(rec->v10, rec->v20);
-                MMI_COPY_SQ_T0_SRC(rec->v10, rec->v20);
+                __asm__ volatile("lq $8, 0(%1)" : : "r"(rec->v50), "r"(&D_0065FDD0[j]) : "$8", "memory"); /* DEBT(ORDER) */
+                __asm__ volatile("sq $8, 0(%0)" : : "r"(rec->v50), "r"(&D_0065FDD0[j]) : "memory");
+                __asm__ volatile("lq $8, 0(%1)" : : "r"(rec->v20), "r"(rec->v50) : "$8", "memory"); /* DEBT(ORDER) */
+                __asm__ volatile("sq $8, 0(%0)" : : "r"(rec->v20), "r"(rec->v50) : "memory");
+                __asm__ volatile("lq $8, 0(%1)" : : "r"(rec->v10), "r"(rec->v20) : "$8", "memory"); /* DEBT(ORDER) */
+                __asm__ volatile("sq $8, 0(%0)" : : "r"(rec->v10), "r"(rec->v20) : "memory");
                 continue;
             }
             if (area->b02 == 0) {
@@ -269,10 +269,10 @@ void MsCameraProcess(void)
                     }
                 }
             }
-            MMI_LQ_T0(rec->v50);
-            MMI_COPY_SQ_T0(rec->v20);
-            MMI_LQ_T0(rec->v50);
-            MMI_COPY_SQ_T0(area->v80);
+            __asm__ volatile("lq $8, 0(%0)" : : "r"(rec->v50) : "$8", "memory"); /* DEBT(ORDER) */
+            __asm__ volatile("sq $8, 0(%0)" : : "r"(rec->v20) : "memory");
+            __asm__ volatile("lq $8, 0(%0)" : : "r"(rec->v50) : "$8", "memory"); /* DEBT(ORDER) */
+            __asm__ volatile("sq $8, 0(%0)" : : "r"(area->v80) : "memory");
             for (m = 0; m < 3; m++) {
                 if (rec->e5B0[m].mode != 0) {
                     float *p;
@@ -503,7 +503,7 @@ int MsCameraGet(int a, int b, int c)
 
                     *dst = *src;
                     dst->nlim = 0;
-                    MMI_SQ_ZERO(0, &dst->v70.q);
+                    __asm__ volatile("sq $0, 0(%0)" : : "r"(&dst->v70.q) : "memory");
                 }
             }
             return id;
@@ -1926,10 +1926,10 @@ int MsCameraReset(int id, int which) {
         rec = &cam->rec[which];
         ent = &cam->slotParams[k];
         area = &rec->area[k];
-        MMI_COPY_LQ_T0(rec->v20, area->v80);
-        MMI_COPY_SQ_T0(rec->v20);
-        MMI_COPY_LQ_T0(rec->v50, area->v80);
-        MMI_COPY_SQ_T0(rec->v50);
+        __asm__ volatile("lq $8, 0(%1)" : : "r"(rec->v20), "r"(area->v80) : "$8", "memory"); /* DEBT(ORDER) */
+        __asm__ volatile("sq $8, 0(%0)" : : "r"(rec->v20) : "memory");
+        __asm__ volatile("lq $8, 0(%1)" : : "r"(rec->v50), "r"(area->v80) : "$8", "memory"); /* DEBT(ORDER) */
+        __asm__ volatile("sq $8, 0(%0)" : : "r"(rec->v50) : "memory");
         if (which == 1) {
             cam->fC9C = ent->f1C;
             cam->fC98 = ent->f1C;
@@ -1944,9 +1944,9 @@ void MsEffectCameraInit(void) {
     ms_effect_camera_flag = 0;
     D_00317128 = 1024.0f;
     D_0065FDF0 = 0;
-    MMI_SQ_ZERO(0x0, &D_0065FE10);
-    MMI_SQ_ZERO(0x0, &D_0065FE00);
-    MMI_SQ_ZERO(0x0, &D_0065FE20);
+    __asm__ volatile("sq $0, 0x0(%0)" : : "r"(&D_0065FE10) : "memory");
+    __asm__ volatile("sq $0, 0x0(%0)" : : "r"(&D_0065FE00) : "memory");
+    __asm__ volatile("sq $0, 0x0(%0)" : : "r"(&D_0065FE20) : "memory");
     D_0065FE20.f[1] = -1.0f;
 }
 

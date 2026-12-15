@@ -77,7 +77,7 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState *stateArg)
     /* DEBT(ORDER): Require scratch at this point to constrain instruction scheduling. */
     __asm__("" : : "r"(scratch));
     field404 = state->field404;
-    VU0_OP("vmove.xyzw $vf28, $vf0");
+    __asm__ volatile("vmove.xyzw $vf28, $vf0");
     wordMask = 0xffffffffUL;
     /* DEBT(ORDER): Require wordMask at this point to constrain instruction scheduling. */
     matrix = part->matrix;
@@ -100,13 +100,13 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState *stateArg)
     slope = state->slope;
     field428 = state->field428;
     /* DEBT(FAKE): MIPS_ASM_MTC1_ZERO explicitly selects the instruction for zero. */
-    MIPS_ASM_MTC1_ZERO(zero);
+    __asm__ volatile("mtc1 $0, %0" : "=f"(zero));
     bits = 0x3f800000;
     /* DEBT(FAKE): MIPS_MTC1 explicitly selects the instruction for one, bits. */
-    MIPS_MTC1(one, bits);
+    __asm__ volatile("mtc1 %1, %0" : "=f"(one) : "r"(bits));
     bits = 0x43800000;
     /* DEBT(FAKE): MIPS_MTC1 explicitly selects the instruction for scale, bits. */
-    MIPS_MTC1(scale, bits);
+    __asm__ volatile("mtc1 %1, %0" : "=f"(scale) : "r"(bits));
     part->activeSource = part->source;
     /* DEBT(ORDER): Keep count live across this point. The memory clobber also constrains loads and stores. */
     __asm__ volatile("" : "+r"(count) : "r"(wordMask) : "memory");
@@ -133,7 +133,7 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState *stateArg)
             weight = one + (weight - center) * slope;
             if (weight <= zero) {
                 /* DEBT(FAKE): MIPS_ASM_MTC1_ZERO explicitly selects the instruction for weight. */
-                MIPS_ASM_MTC1_ZERO(weight);
+                __asm__ volatile("mtc1 $0, %0" : "=f"(weight));
             }
             /* DEBT(ORDER): Keep weight live across this point. */
             __asm__("" : "+f"(weight));
@@ -146,7 +146,7 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState *stateArg)
             weight = one + (center - weight) * slope;
             if (weight <= zero) {
                 /* DEBT(FAKE): MIPS_ASM_MTC1_ZERO explicitly selects the instruction for weight. */
-                MIPS_ASM_MTC1_ZERO(weight);
+                __asm__ volatile("mtc1 $0, %0" : "=f"(weight));
             }
             /* DEBT(ORDER): Keep weight live across this point. */
             __asm__("" : "+f"(weight));
@@ -158,7 +158,7 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState *stateArg)
         (*output)[0] = weight;
         (*output)[1] = scaled;
         /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for count, -1. */
-        MIPS_ADDI(count, -1);
+        __asm__ volatile("addi %0, %0, -1" : "+r"(count));
         vertex++;
         output++;
         /* DEBT(ORDER): Keep output, vertex, count live across this point. */

@@ -461,7 +461,7 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                             /* DEBT(ORDER): Compute the byte count before clearing the DMA header. */
                             __asm__ volatile("" : "+r"(diff));
                             start -= 0x10;
-                            MMI_SQ_ZERO(0, start);
+                            __asm__ volatile("sq $0, 0(%0)" : : "r"(start) : "memory");
                             {
                                 s32 neg1 = -1;
                                 /* DEBT(REG): Hold the DMA end tag bits apart from its quadword count. */
@@ -546,7 +546,7 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
             cur = (u8 *)buf->pkt_cur;
             diff = cur - start;
             start -= 0x10;
-            MMI_SQ_ZERO(0, start);
+            __asm__ volatile("sq $0, 0(%0)" : : "r"(start) : "memory");
             {
                 s32 neg1_f = -1;
                 s32 qwc;

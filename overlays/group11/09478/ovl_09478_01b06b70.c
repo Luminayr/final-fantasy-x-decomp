@@ -177,11 +177,11 @@ void ovl_09478_01b06e90(void)
     {
         float half = 0.5f;
         u32 bits;
-        MIPS_MFC1(bits, half);
-        VU0_LQC2(1, 0, v180);
-        VU0_QMTC2(2, bits);
-        VU0_OP("vmulx.xyzw $vf1xyzw, $vf1xyzw, $vf2x");
-        VU0_SQC2(1, 0, v180);
+        __asm__ volatile("mfc1 %0, %1" : "=r"(bits) : "f"(half));
+        __asm__ volatile("lqc2 $vf1, 0(%0)" : : "r"(v180) : "memory");
+        __asm__ volatile("qmtc2 %0, $vf2" : : "r"(bits));
+        __asm__ volatile("vmulx.xyzw $vf1xyzw, $vf1xyzw, $vf2x");
+        __asm__ volatile("sqc2 $vf1, 0(%0)" : : "r"(v180) : "memory");
     }
     __asm__ volatile("lqc2     $vf1, 0(%0)\n"
                      "lqc2     $vf2, 0(%1)\n"

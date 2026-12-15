@@ -72,7 +72,7 @@ void func_002D9A48(void)
     SYNC();
     __asm__ volatile("cfc2.ni %0, $vi28" : "+r"(a0));
     a0 |= 0x200;
-    VU0_CTC2_NI(28, a0);
+    __asm__ volatile("ctc2.ni %0, $vi28" : : "r"(a0));
     SYNC_P();
     *(volatile u_long128 *)0x10005000 = _lg_D_00566220[0];
     *(volatile u_long128 *)0x10005000 = _lg_D_00566220[1];
@@ -439,12 +439,12 @@ int func_002DA610(int mode, int timeout)
                 goto timeout3;
             }
         }
-        VU0_CFC2_NI(st, 29);
+        __asm__ volatile("cfc2.ni %0, $vi29" : "=r"(st));
         while (st & 0x100) {
             if (cnt++ > 0x1000000) {
                 goto timeout4;
             }
-            VU0_CFC2_NI(st, 29);
+            __asm__ volatile("cfc2.ni %0, $vi29" : "=r"(st));
         }
         while (GS_REG(0x10003020) & 0xC00) {
             if (cnt++ > 0x1000000) {
@@ -491,7 +491,7 @@ int func_002DA610(int mode, int timeout)
     if (GS_REG(0x10003C00) & 0x1F000003) {
         ret |= 4;
     }
-    VU0_CFC2_NI(st, 29);
+    __asm__ volatile("cfc2.ni %0, $vi29" : "=r"(st));
     if (st & 0x100) {
         ret |= 8;
     }

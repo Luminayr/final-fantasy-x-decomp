@@ -407,9 +407,9 @@ retry:
             MsgU *c;
 
             /* DEBT(FAKE): Split the rotation address because GCC otherwise uses s3 for both halves. */
-            MIPS_LUI_HI(rotationHi, D_01B051B0);
+            __asm__("lui %0, %%hi(D_01B051B0)" : "=r"(rotationHi));
             /* DEBT(FAKE): Complete the address in s3 after the other two high halves load. */
-            MIPS_ADDIU_LO(rot, rotationHi, D_01B051B0);
+            __asm__("addiu %0, %1, %%lo(D_01B051B0)" : "=r"(rot) : "r"(rotationHi));
             x4 = &D_01B05210[4];
             t0 = &D_01B04C80[0];
             c = &m60.h;
@@ -813,11 +813,11 @@ retry:
                     position = &D_01B04C80[0].node;
                     scale = (P6Node30 *)p5360->scale;
                     /* DEBT(FAKE): Split the rotation address after preparing the scale and width. */
-                    MIPS_LUI_HI_AFTER_RF(rotation, D_01B05120, scale, 0.126f);
+                    __asm__("lui %0, %%hi(D_01B05120)" : "=r"(rotation) : "r"(scale), "f"(0.126f));
                     /* DEBT(ORDER): Delay the flag address in a1 until the rotation store. */
                     asm("" : "+r"(position) : : "$5");
                     /* DEBT(FAKE): Finish the address in a0 after forming the position pointer. */
-                    MIPS_ADDIU_LO(rotation, rotation, D_01B05120);
+                    __asm__("addiu %0, %1, %%lo(D_01B05120)" : "=r"(rotation) : "r"(rotation));
                     ((volatile ComponentTransformNode *)p5360)->rotation = rotation;
                     /* DEBT(ORDER): Keep the width store between the rotation and position stores. */
                     asm("" : "+m"(scale->v.w));

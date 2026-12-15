@@ -26,6 +26,6 @@ void ovl_09176_5668(AnimatedTrail *trail, ShapeAnimation *data, float *src)
         i++;
         cond = (i < 0x20);
         /* DEBT(FAKE): Explicit nop reproduces the original copy loop timing before the branch. */
-        VU0_OP("nop");
+        __asm__ volatile("nop");
     } while (cond);
 }

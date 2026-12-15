@@ -54,17 +54,17 @@ void ovl_09468_2728(void *node, void *unused)
         __asm__("" : "+r"(p_tmp), "+r"(p_col) : "r"(a2), "r"(e6));
         tmp[1] = e6;
         tmp[0] = a2;
-        VU0_LQC2_INPUTS(31, p_tmp, p_col, p_dst);
-        VU0_OP("vitof0.xyzw $vf31xyzw, $vf31xyzw");
-        VU0_OP("vdiv Q, $vf31x, $vf31y");
-        VU0_LQC2(30, 0, p_col);
-        VU0_LQC2(29, 0, p_dst);
-        VU0_OP("vsub.xyzw $vf30xyzw, $vf30xyzw, $vf29xyzw");
-        VU0_OP("vwaitq");
-        VU0_OP("vmulq.xyzw $vf30xyzw, $vf30xyzw, Q");
-        VU0_OP("vadd.xyzw $vf29xyzw, $vf29xyzw, $vf30xyzw");
-        VU0_OP("vftoi12.xyzw $vf29xyzw, $vf29xyzw");
-        VU0_SQC2(29, 0, p_tmp);
+        __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(p_tmp), "r"(p_col), "r"(p_dst) : "memory"); /* DEBT(ORDER) */
+        __asm__ volatile("vitof0.xyzw $vf31xyzw, $vf31xyzw");
+        __asm__ volatile("vdiv Q, $vf31x, $vf31y");
+        __asm__ volatile("lqc2 $vf30, 0(%0)" : : "r"(p_col) : "memory");
+        __asm__ volatile("lqc2 $vf29, 0(%0)" : : "r"(p_dst) : "memory");
+        __asm__ volatile("vsub.xyzw $vf30xyzw, $vf30xyzw, $vf29xyzw");
+        __asm__ volatile("vwaitq");
+        __asm__ volatile("vmulq.xyzw $vf30xyzw, $vf30xyzw, Q");
+        __asm__ volatile("vadd.xyzw $vf29xyzw, $vf29xyzw, $vf30xyzw");
+        __asm__ volatile("vftoi12.xyzw $vf29xyzw, $vf29xyzw");
+        __asm__ volatile("sqc2 $vf29, 0(%0)" : : "r"(p_tmp) : "memory");
         /* DEBT(REG): Load the first channel into v1 before storing the pair */
         { register u16 d0 __asm__("$3") = (u16)tmp[0];
           u16 d1 = (u16)tmp[1];

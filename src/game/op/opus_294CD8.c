@@ -76,9 +76,9 @@ void func_00294CD8(int id_, int chr_)
     {
         u8 *d;
         u8 *s;
-        MIPS_LUI_HI(s, D_004F4010);
+        __asm__("lui %0, %%hi(D_004F4010)" : "=r"(s)); /* DEBT(FAKE) */
         d = (u8 *)th->m2C0;
-        MIPS_ADDIU_LO(s, s, D_004F4010);
+        __asm__("addiu %0, %1, %%lo(D_004F4010)" : "=r"(s) : "r"(s));
         O4_M_COPY(d, 0, s, 0);
     }
     pool = (u8 *)&th->pool;
@@ -89,7 +89,7 @@ void func_00294CD8(int id_, int chr_)
     {
         /* DEBT(REG): Keep the clear address separate from the thread pointer. */
         register u8 *z __asm__("$6") = &th->yieldTicks;
-        MMI_SQ_ZERO(0, z);
+        __asm__ volatile("sq $0, 0(%0)" : : "r"(z) : "memory");
     }
     th->listIndex = chr;
     {
@@ -184,10 +184,10 @@ vu:
                          : "r"(a3)
                          : "memory");
         b &= OPUS_SKIP_INTEGRATION;
-        VU0_QMTC2_NI(26, k);
+        __asm__ volatile("qmtc2.ni %0, $vf26" : : "r"(k));
         if (b == 0) {
             t = (u16)th->updatesPaused;
-            VU0_LQC2(22, 0x20, a3);
+            __asm__ volatile("lqc2 $vf22, 0x20(%0)" : : "r"(a3) : "memory");
             if (t == 0) {
                 __asm__ volatile("lqc2     $vf23, 0x30(%0)\n"
                                  "lqc2     $vf24, 0x40(%0)\n"
