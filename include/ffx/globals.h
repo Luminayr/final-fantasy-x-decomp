@@ -182,7 +182,7 @@ extern u32 D_00373050;
 extern u8 D_003730E4;
 extern OpCharacterStatus owu_chr_status[0xF0];
 extern SysObj *D_0054D5E0;
-extern OpEffectStatus owu_eff_status[0x200];
+extern OpEffectStatus owu_eff_status[OP_EFFECT_STATUS_COUNT];
 extern Chr *owu_chr_hd[0xF0];
 extern u8 owu_chr_drawoff_back[];
 extern u8 owu_chr_drawoff[];

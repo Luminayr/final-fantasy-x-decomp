@@ -228,7 +228,7 @@ OppCmdCopy *func_002AE960(ScriptThread *o, OpusPool *arg1, OppCmdCopy *p, AnimWo
     float scale;
     u8 off = p->dst;
 
-    MsGetChrScale(o->sub->b18, o->mC0[0]);
+    MsGetChrScale(o->sub->characterId, o->mC0[0]);
     scale = o->mC0[0][1];
     if (scale < 0.0f) {
         scale = -scale;
@@ -308,7 +308,7 @@ OppCmd16 *opp_anmm_fin_en_bone5(ScriptThread *arg0, OpusPool *r, OppCmd16 *p, An
         idx = count - 1;
     }
     count = tbl[idx + 1];
-    parent = (s16)Ch_ElemGetParent(owu_chr_hd[sub->b18], count);
+    parent = (s16)Ch_ElemGetParent(owu_chr_hd[sub->characterId], count);
     parent_f = (float)((parent <= -1) ? 0 : parent);
     w->finishArgs[0] = (float)count;
     w->finishArgs[1] = parent_f;
@@ -341,13 +341,13 @@ s16 *opp_anmm_scale_cscale(ScriptThread *o, OpusPool *r, s16 *p, AnimWork *w)
 
     switch (mode) {
     case 0:
-        f *= opus_cscale_get(sub->b18, o->b21E);
+        f *= opus_cscale_get(sub->characterId, o->b21E);
         break;
     case 0x400:
-        f *= opus_cwidth_scale_get(sub->b18, o->b21E);
+        f *= opus_cwidth_scale_get(sub->characterId, o->b21E);
         break;
     case 0x800:
-        MsGetChrScale(sub->b18, o->mC0[0]);
+        MsGetChrScale(sub->characterId, o->mC0[0]);
         f *= o->mC0[0][1];
         if (f < 0.0f) {
             f = -f;
@@ -367,7 +367,7 @@ s16 *opp_anmm_scale_cscale(ScriptThread *o, OpusPool *r, s16 *p, AnimWork *w)
 
 u8 *func_002AECB8(ScriptThread *o, OpusPool *r, u8 *p, AnimWork *w)
 {
-    int i = opus_get_weapon_index_by_chrid(opusSlotAt(r, w->subIndex)->b18);
+    int i = opus_get_weapon_index_by_chrid(opusSlotAt(r, w->subIndex)->characterId);
     int v;
 
     if (!(o->flags & 0x1000)) {
@@ -391,7 +391,7 @@ u8 *opp_anmm_gw_wscale(ScriptThread *o, OpusPool *r, u8 *p, AnimWork *w)
 {
     u8 ofs = p[2];
 
-    *(float *)((u8 *)w + ofs) *= opus_cwidth_scale_get(opusSlotAt(r, w->subIndex)->b18, o->b21E);
+    *(float *)((u8 *)w + ofs) *= opus_cwidth_scale_get(opusSlotAt(r, w->subIndex)->characterId, o->b21E);
     return p + 4;
 }
 

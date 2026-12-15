@@ -230,7 +230,7 @@ void func_002AF648(ScriptThread *o, OpusPool *b)
     __asm__("" : "+r"(pC0), "+r"(p40), "+r"(p90), "+r"(p80)); /* DEBT(ORDER): prepare scratch addresses before the character lookup */
     b_slot = b;
     {
-        u32 idx = t->b18;
+        u32 idx = t->characterId;
         float f40;
         f40 = t->v40[0];
         s0 = b->packetCursor;
@@ -581,7 +581,7 @@ void func_002AFDC0(ScriptThread *o, OpusPool *b)
     u32 packet;
     register u8 *a1 __asm__("$5"); /* DEBT(REG): prepare the draw argument in a1 before the request stores. */
 
-    if (owu_chr_drawoff_back[sub->b18] & sub->bB3) {
+    if (owu_chr_drawoff_back[sub->characterId] & sub->bB3) {
         return;
     }
     d = (u8 *)req;
@@ -953,7 +953,7 @@ void func_002B06B0(ScriptThread *thread) {
     transform = thread->mC0;
     cameraMatrix = thread->m2C0;
     draw = &thread->scratch.draw;
-    opus_rt_m_chara(actorMatrix, sub->b18, sub->f3C, sub->v30, sub->pos, thread->b21E);
+    opus_rt_m_chara(actorMatrix, sub->characterId, sub->f3C, sub->v30, sub->pos, thread->b21E);
     pool = &thread->pool;
     func_002B56D8(transform, opus_local_get(thread, sub), actorMatrix);
     func_002B56D8(transform, cameraMatrix, transform);
@@ -979,7 +979,7 @@ void opp_mdc_parallel4(void *arg0, OpusPool *arg1)
     *(u_long128 *)o->result.v00 = *(u_long128 *)(t->v30);
     __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): finish the vector copy before clearing its first word */
     o->result.words[0] = 0;
-    opus_rt_m_chara(p80, t->b18, t->f3C, arg0, t->pos, o->b21E);
+    opus_rt_m_chara(p80, t->characterId, t->f3C, arg0, t->pos, o->b21E);
     func_002B56D8(pC0, opus_local_get(arg0, t), p80);
     func_002B56D8(pC0, o->m2C0, pC0);
     ret = rcefChrDraw(p100, o, arg1, t, *pA8);
@@ -1001,7 +1001,7 @@ void opp_mdc_point4(void *arg0, OpusPool *arg1)
     *(u_long128 *)o->result.v00 = *(u_long128 *)(t->v30);
     __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): finish the vector copy before clearing its first word */
     o->result.words[0] = 0;
-    opus_rt_m_chara(p80, t->b18, t->f3C, arg0, t->pos, o->b21E);
+    opus_rt_m_chara(p80, t->characterId, t->f3C, arg0, t->pos, o->b21E);
     func_002B56D8(pC0, opus_local_get(arg0, t), p80);
     func_002B56D8(pC0, o->m2C0, pC0);
     ret = rcefChrDraw(p100, o, arg1, t, *pA8);
@@ -1057,7 +1057,7 @@ void *rcefChrDraw(OpMdDrawReq *a0, ScriptThread *a1, OpusPool *a2, ScriptSub *a3
     OP_MD_CLEAR_POINTS(a0);
     __asm__("" : "+r"(a0)); /* DEBT(ORDER): clear point data before light colours */
     *(volatile void **)&a0->lightColors = r_a1;
-    hd = (void *)owu_chr_hd[a3->b18];
+    hd = (void *)owu_chr_hd[a3->characterId];
     Ch_TextureLoadImage(hd, neg1);
     func_0010D4D8(hd, -1);
     if (a4 != -1) {

@@ -649,10 +649,10 @@ u16 *func_002A81D0(ScriptThread *th, u16 *pc)
     case 1: {
         if (th->updatesPaused == 0) {
             Chr *c;
-            if (sub->b18 < 0x14) {
-                c = MsGetWeaponHandle(sub->b18, 0);
+            if (sub->characterId < 0x14) {
+                c = MsGetWeaponHandle(sub->characterId, 0);
             } else {
-                c = owu_chr_hd[sub->b18];
+                c = owu_chr_hd[sub->characterId];
             }
             if (c != 0) {
                 u8 *m40 = (u8 *)th + 0x40;
@@ -670,7 +670,7 @@ u16 *func_002A81D0(ScriptThread *th, u16 *pc)
     }
     case 2: {
         OpusPool *pool;
-        int r = op_et_weapon_afterimage(owu_chr_hd[sub->b18], 0, 0, 0, 0, 0, 0);
+        int r = op_et_weapon_afterimage(owu_chr_hd[sub->characterId], 0, 0, 0, 0, 0, 0);
         pool = &th->pool;
         *(int *)((u8 *)sub + offsetof(ScriptSub, a8.afterimageId)) = r;
         if (pool->slots.owner == D_0054D5E8[0]) {
@@ -687,14 +687,14 @@ u16 *func_002A81D0(ScriptThread *th, u16 *pc)
         pc += 1;
         break;
     case 4:
-        if (sub->b18 < 8) {
-            MsDetachWeapon(sub->b18, 0);
+        if (sub->characterId < 8) {
+            MsDetachWeapon(sub->characterId, 0);
         }
         pc += 1;
         break;
     case 5:
-        if (sub->b18 < 8) {
-            MsDetachWeapon(sub->b18, 1);
+        if (sub->characterId < 8) {
+            MsDetachWeapon(sub->characterId, 1);
         }
         pc += 1;
         break;
@@ -706,7 +706,7 @@ u16 *func_002A81D0(ScriptThread *th, u16 *pc)
     set_shadow:
         func_002967E8(th, pc);
         pc += 1;
-        MsSetChrShadow(sub->b18, flag);
+        MsSetChrShadow(sub->characterId, flag);
         break;
     }
     }
@@ -1295,11 +1295,11 @@ s16 *func_002A8D08(ScriptThread *th, s16 *pc)
             pc += 3;
             break;
         case 0x7000:
-            MsChrSEfoot(sub->b18, 1);
+            MsChrSEfoot(sub->characterId, 1);
             pc += 1;
             break;
         case 0x8000:
-            MsChrSEfoot(sub->b18, 0);
+            MsChrSEfoot(sub->characterId, 0);
             pc += 1;
             break;
         case 0x9000:
@@ -1372,7 +1372,7 @@ u16 *opu_et_etc(ScriptThread *th, u16 *pc)
 {
     u8 *obj300 = (u8 *)th + 0x300;
     ScriptSub *sub = th->sub;
-    u8 chrid = sub->b18;
+    u8 chrid = sub->characterId;
     Chr *chr = owu_chr_hd[chrid];
     register u16 mask __asm__("$18");
 
@@ -1401,7 +1401,7 @@ u16 *opu_et_etc(ScriptThread *th, u16 *pc)
         MMI_SQ_ZERO(0, th);
         th->result.v00[1] = sub->v30[1];
         pc += 2;
-        op_et_weapon_effect_on(sub->b18, sub->pos, th);
+        op_et_weapon_effect_on(sub->characterId, sub->pos, th);
         break;
     case 4:
         func_002992B8(chr, pc[2]);
@@ -1509,7 +1509,7 @@ check_status:
 
 s16 *opu_bind2(ScriptThread *th, s16 *pc)
 {
-    Chr *c = owu_chr_hd[th->sub->b18];
+    Chr *c = owu_chr_hd[th->sub->characterId];
     int n;
     s16 *t;
 
@@ -1527,7 +1527,7 @@ s16 *opu_bind2(ScriptThread *th, s16 *pc)
 
 u16 *func_002A9470(ScriptThread *th, u16 *pc)
 {
-    OpCharacterStatus *e = &owu_chr_status[opus_get_chr_status_index(owu_chr_hd[th->sub->b18], 0, 0)];
+    OpCharacterStatus *e = &owu_chr_status[opus_get_chr_status_index(owu_chr_hd[th->sub->characterId], 0, 0)];
 
     switch ((s16)th->flags & 0xF000) {
     case 0:

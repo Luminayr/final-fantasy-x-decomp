@@ -62,7 +62,7 @@ u16 *func_0029DC40(ScriptThread *th, u16 *pc)
         break;
     case 6:
         n = opus_en_index(sub) + 1;
-        if (owu_eff_status[sub->h14].targetCount == n) {
+        if (owu_eff_status[sub->effectIndex].targetCount == n) {
             t->flags |= mask;
         }
         pc += 2;
@@ -116,7 +116,7 @@ u16 *func_0029DD98(ScriptThread *th, u16 *pc)
         break;
     case 6:
         n = opus_en_index(sub) + 1;
-        if (owu_eff_status[sub->h14].targetCount == n) {
+        if (owu_eff_status[sub->effectIndex].targetCount == n) {
             sub->hB0 |= mask;
         }
         pc += 2;
@@ -170,7 +170,7 @@ u16 *func_0029DED8(ScriptThread *th, u16 *pc)
         break;
     case 6:
         n = opus_en_index(sub) + 1;
-        if (owu_eff_status[sub->h14].targetCount == n) {
+        if (owu_eff_status[sub->effectIndex].targetCount == n) {
             sub->hB0 |= mask;
         }
         pc += 3;
@@ -181,41 +181,41 @@ u16 *func_0029DED8(ScriptThread *th, u16 *pc)
 
 u16 *func_0029E030(ScriptThread *th, u16 *pc)
 {
-    OpEffectStatus *e = &owu_eff_status[th->sub->h14];
+    OpEffectStatus *e = &owu_eff_status[th->sub->effectIndex];
     u32 mask = pc[1] | (pc[2] << 16);
 
     switch ((th->flags & 0x7000) >> 12) {
     case 0:
-        e->wC |= mask;
+        e->flags |= mask;
         pc += 3;
         break;
     case 1:
-        e->wC &= ~mask;
+        e->flags &= ~mask;
         pc += 3;
         break;
     case 2:
-        if (e->wC & mask) {
+        if (e->flags & mask) {
             pc = opusJumpAt(pc, 3);
         } else {
             pc += 4;
         }
         break;
     case 3:
-        if (!(e->wC & mask)) {
+        if (!(e->flags & mask)) {
             pc = opusJumpAt(pc, 3);
         } else {
             pc += 4;
         }
         break;
     case 4:
-        if (e->wC & mask) {
+        if (e->flags & mask) {
             th->f210 = 1;
         } else {
             pc += 3;
         }
         break;
     case 5:
-        if (!(e->wC & mask)) {
+        if (!(e->flags & mask)) {
             th->f210 = 1;
         } else {
             pc += 3;
@@ -233,10 +233,10 @@ u16 *opu_level(ScriptThread *th, u16 *pc)
     u16 val;
 
     if (!((s16)th->flags & 0x8000)) {
-        level = (u8)func_00110B78(owu_chr_hd[sub->b18]);
+        level = (u8)func_00110B78(owu_chr_hd[sub->characterId]);
     } else {
         func_002967E8(th, pc);
-        sig = MsGetChrMotionSignal(sub->b18);
+        sig = MsGetChrMotionSignal(sub->characterId);
     }
     val = pc[1];
     switch ((s16)th->flags & 0xF000) {
@@ -283,7 +283,7 @@ u16 *opu_level(ScriptThread *th, u16 *pc)
         }
         break;
     case 0x6000:
-        Ch_EffectSetEffectLevel(owu_chr_hd[sub->b18], val);
+        Ch_EffectSetEffectLevel(owu_chr_hd[sub->characterId], val);
         pc += 2;
         break;
     case 0x8000:
@@ -451,48 +451,48 @@ u16 *opu_v_en(ScriptThread *th, u16 *pc)
 
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
-        func_002A06A0(sub->b18, th->result.v00);
+        func_002A06A0(sub->characterId, th->result.v00);
         func_002B5978(sub->v40, th->result.v00, 16.0f);
         break;
     case 0x1000:
-        h = func_002965F8(sub->b18, th->b21E) * 0.5f;
-        func_002A06A0(sub->b18, th->result.v00);
+        h = func_002965F8(sub->characterId, th->b21E) * 0.5f;
+        func_002A06A0(sub->characterId, th->result.v00);
         __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_002A06A0. */
-        if (th->b21E != 0 && MsGetChrFly(sub->b18) == 0 && func_001ADA00() == 0) {
+        if (th->b21E != 0 && MsGetChrFly(sub->characterId) == 0 && func_001ADA00() == 0) {
             th->result.v00[1] -= h;
         }
-        opus_get_bone_vertex((Vec4 *)th->v10, owu_chr_hd[sub->b18], 0x8003);
+        opus_get_bone_vertex((Vec4 *)th->v10, owu_chr_hd[sub->characterId], 0x8003);
         th->result.v00[0] = th->v10[0];
         th->result.v00[2] = th->v10[2];
         func_002B5978(sub->v40, th->result.v00, 16.0f);
         break;
     case 0x2000:
         func_002967E8(th, pc);
-        opus_v_en_all(&owu_eff_status[sub->h14], th->result.v00, 0);
+        opus_v_en_all(&owu_eff_status[sub->effectIndex], th->result.v00, 0);
         func_002B5978(sub->v40, th->result.v00, 16.0f);
         break;
     case 0x3000:
         func_002967E8(th, pc);
-        MsGetChrBtlPos(sub->b18, th->result.v00);
+        MsGetChrBtlPos(sub->characterId, th->result.v00);
         func_002B5978(sub->v40, th->result.v00, 16.0f);
         break;
     case 0x4000:
-        func_002A06A0(sub->b18, th->result.v00);
-        h = func_002965F8(sub->b18, th->b21E) * 0.5f;
-        if (_opu_func_002966E8(sub->b18) != 0) {
+        func_002A06A0(sub->characterId, th->result.v00);
+        h = func_002965F8(sub->characterId, th->b21E) * 0.5f;
+        if (_opu_func_002966E8(sub->characterId) != 0) {
             th->result.v00[1] += h;
         }
         func_002B5978(sub->v40, th->result.v00, 16.0f);
         break;
     case 0x5000:
         func_002967E8(th, pc);
-        opus_v_en_all(&owu_eff_status[sub->h14], th->result.v00, 1);
+        opus_v_en_all(&owu_eff_status[sub->effectIndex], th->result.v00, 1);
         func_002B5978(sub->v40, th->result.v00, 16.0f);
         break;
     case 0x6000:
     case 0x7000:
         bone = (th->flags & 0x1000) ? 0x11 : 0x10;
-        opus_get_bone_vertex(&th->result.vector, owu_chr_hd[sub->b18], bone | 0x8000);
+        opus_get_bone_vertex(&th->result.vector, owu_chr_hd[sub->characterId], bone | 0x8000);
         func_002B5978(sub->v40, th->result.v00, 16.0f);
         break;
     case 0x8000:
@@ -516,7 +516,7 @@ float MsGetChrBtlDir(int id);
 u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
-    OpEffectStatus *e = &owu_eff_status[sub->h14];
+    OpEffectStatus *e = &owu_eff_status[sub->effectIndex];
     float f;
     float dir;
     float d;
@@ -525,12 +525,12 @@ u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
 
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
-        opus_set_chr_pos(sub->b18, sub->pos);
+        opus_set_chr_pos(sub->characterId, sub->pos);
         pc += 1;
         break;
     case 0x2000:
         dir = func_002A0660(sub->v30[1]);
-        _opu_opus_set_chr_dirf(sub->b18, func_002ED038(dir));
+        _opu_opus_set_chr_dirf(sub->characterId, func_002ED038(dir));
         pc += 1;
         break;
     case 0x3000:
@@ -538,7 +538,7 @@ u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
         if (th->flags & 0x800) {
             id = e->sources[0];
         } else {
-            id = sub->b18;
+            id = sub->characterId;
         }
         MsSetChrMoveFlag(id, 1);
         pc += 1;
@@ -548,7 +548,7 @@ u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
         if (th->flags & 0x800) {
             id = e->sources[0];
         } else {
-            id = sub->b18;
+            id = sub->characterId;
         }
         MsSetChrMoveFlag(id, 0);
         pc += 1;
@@ -556,10 +556,10 @@ u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
     case 0x5000:
         func_002967E8(th, pc);
         pc += 1;
-        MsGetChrBtlPos(sub->b18, th->result.v00);
-        opus_set_chr_pos(sub->b18, th->result.v00);
-        dir = MsGetChrBtlDir(sub->b18);
-        _opu_opus_set_chr_dirf(sub->b18, func_002ED038(dir));
+        MsGetChrBtlPos(sub->characterId, th->result.v00);
+        opus_set_chr_pos(sub->characterId, th->result.v00);
+        dir = MsGetChrBtlDir(sub->characterId);
+        _opu_opus_set_chr_dirf(sub->characterId, func_002ED038(dir));
         break;
     case 0x6000:
         func_002967E8(th, pc);
@@ -609,7 +609,7 @@ u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
     case 0xA000:
         func_002967E8(th, pc);
         pc += 1;
-        func_001B6C30(sub->b18, sub->pos);
+        func_001B6C30(sub->characterId, sub->pos);
         break;
     case 0xB000:
         func_002967E8(th, pc);
@@ -716,7 +716,7 @@ u16 *opu_r_en(ScriptThread *th, u16 *pc)
     u8 ofs1;
     u8 ofs2;
 
-    func_002A06D0(sub->b18, th->result.v00);
+    func_002A06D0(sub->characterId, th->result.v00);
     dir = func_002A0618(th->result.v00[0]);
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
@@ -736,11 +736,11 @@ u16 *opu_r_en(ScriptThread *th, u16 *pc)
     case 0x3000:
         func_002967E8(th, pc);
         pc += 1;
-        MsSetChrDirTarget(owu_eff_status[sub->h14].sources[0], 2, 0, sub->b18, 0, 0);
+        MsSetChrDirTarget(owu_eff_status[sub->effectIndex].sources[0], 2, 0, sub->characterId, 0, 0);
         break;
     case 0x4000:
         func_002967E8(th, pc);
-        opus_v_en_all(&owu_eff_status[sub->h14], th->result.v00, 0);
+        opus_v_en_all(&owu_eff_status[sub->effectIndex], th->result.v00, 0);
         dir = op_deg_get(th->v10, sub->pos[0], sub->pos[2], th->result.v00[0], th->result.v00[2]);
         ofs1 = ((u8 *)pc)[2];
         ofs2 = ((u8 *)pc)[3];
@@ -756,7 +756,7 @@ u16 *opu_r_en(ScriptThread *th, u16 *pc)
         break;
     case 0x6000:
         func_002967E8(th, pc);
-        dir = func_002A0618(MsGetChrBtlDir(sub->b18));
+        dir = func_002A0618(MsGetChrBtlDir(sub->characterId));
         *OPUS_FLOAT_AT(sub, pc[1]) = dir;
         pc += 2;
         break;
@@ -828,8 +828,8 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
             u8 *base = (u8 *)sub + 0x30;
             float *dst;
             dst = (float *)(base + ((s16)pc[1] << 2));
-            y = func_002965F8(sub->b18, th->b21E);
-            func_00296640(sub->b18, th->b21E);
+            y = func_002965F8(sub->characterId, th->b21E);
+            func_00296640(sub->characterId, th->b21E);
             y *= (float)pc[2];
             y *= 0.0625f;
             pc += 3;
@@ -876,7 +876,7 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
     case 0x4000:
         func_002967E8(th, pc);
         pc += 1;
-        y = MsGetChrBtlPosHeight(sub->b18);
+        y = MsGetChrBtlPosHeight(sub->characterId);
         sub->pos[1] = y;
         sub->v40[1] = y * 16.0f;
         break;
@@ -928,7 +928,7 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
         break;
     case 0x8000:
         {
-            OpEffectStatus *eff = &owu_eff_status[sub->h14];
+            OpEffectStatus *eff = &owu_eff_status[sub->effectIndex];
             register s32 n __asm__("$3"); /* DEBT(REG): load the distance threshold in v1 after the position call. */
             func_002A06A0(eff->targets[0], th->result.v00);
             n = (s16)pc[1];
@@ -992,11 +992,11 @@ u16 *opu_v_scale(ScriptThread *th, u16 *pc)
 
     switch ((s16)th->flags & 0xE000) {
     case 0x0000:
-        s = opus_cscale_get(sub->b18, th->b21E);
+        s = opus_cscale_get(sub->characterId, th->b21E);
         break;
     case 0x2000:
         if (th->b21E != 0) {
-            MsGetChrScale(sub->b18, th->result.v00);
+            MsGetChrScale(sub->characterId, th->result.v00);
             s = th->result.v00[1];
             if (s < 0.0f) {
                 s = -s;
@@ -1006,7 +1006,7 @@ u16 *opu_v_scale(ScriptThread *th, u16 *pc)
         }
         break;
     case 0x4000:
-        s = opus_cwidth_scale_get(sub->b18, th->b21E);
+        s = opus_cwidth_scale_get(sub->characterId, th->b21E);
         break;
     }
     switch ((s16)(th->flags & 0x1000)) {
@@ -1041,7 +1041,7 @@ u16 *func_0029FD20(ScriptThread *th, u16 *pc)
 
     func_002967E8(th, pc);
     sub = th->sub;
-    h = MsGetChrGround(sub->b18);
+    h = MsGetChrGround(sub->characterId);
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
         if (sub->pos[1] <= h) {

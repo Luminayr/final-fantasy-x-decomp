@@ -267,7 +267,7 @@ void opp_anm(ScriptThread *thread, OpusPool *b)
             }
         }
     }
-    if (!(owu_chr_drawoff_back[sub->b18] & sub->bB3)) {
+    if (!(owu_chr_drawoff_back[sub->characterId] & sub->bB3)) {
         b->packetCursor = func_002CD590(sub->data.draw.playback.anim.packet, dst);
     }
 }
@@ -403,7 +403,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
     sp.b = (u8 *)b_;
     {
         register u32 m __asm__("$5") = sub->bB3; /* DEBT(REG): Use a1 for the visibility mask after spilling the pool. */
-        register u32 ix __asm__("$3") = sub->b18; /* DEBT(REG): Use v1 for the visibility table index. */
+        register u32 ix __asm__("$3") = sub->characterId; /* DEBT(REG): Use v1 for the visibility table index. */
         register u8 *tb __asm__("$4"); /* DEBT(REG): Form the visibility table address in a0. */
         MIPS_LUI_HI(tb, owu_chr_drawoff_back);
         MIPS_ADDIU_LO(tb, tb, owu_chr_drawoff_back);
@@ -765,7 +765,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
     sp.b = (u8 *)b_;
     {
         register u32 m __asm__("$5") = sub->bB3; /* DEBT(REG): Use a1 for the mask after spilling the pool. */
-        register u32 ix __asm__("$3") = sub->b18; /* DEBT(REG): Use v1 for the character index in the visibility lookup. */
+        register u32 ix __asm__("$3") = sub->characterId; /* DEBT(REG): Use v1 for the character index in the visibility lookup. */
         register u8 *tb __asm__("$4"); /* DEBT(REG): Build the visibility table address in a0. */
         MIPS_LUI_HI(tb, owu_chr_drawoff_back);
         MIPS_ADDIU_LO(tb, tb, owu_chr_drawoff_back);
@@ -791,7 +791,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
     if (big <= lim) {
         lim = 65536.0f;
     } else {
-        float g = MsGetChrGround(sub->b18);
+        float g = MsGetChrGround(sub->characterId);
         float pr = lim * 0.0625f;
         lim = g + pr;
     }
@@ -1255,7 +1255,7 @@ void opp_dtt(ScriptThread *th, OpusPool *b)
     register u32 c __asm__("$2"); /* DEBT(REG): Expand packed color in v0 before the VU transfer. */
     u_long128 q;
 
-    if (owu_chr_drawoff_back[sub->b18] & sub->bB3) {
+    if (owu_chr_drawoff_back[sub->characterId] & sub->bB3) {
         return;
     }
     tp = sub->a8.p;
@@ -1645,7 +1645,7 @@ dispatch:
         sin3 = eff_sin_t;
         break;
     case 4:
-        chr = owu_chr_hd[r->b18];
+        chr = owu_chr_hd[r->characterId];
         func_00107428(chr, (s32)e->finishArgs[0], 0, (Vec4 *)th->mC0[0]);
         func_00107428(chr, (s32)e->finishArgs[1], 0, (Vec4 *)th->mC0[1]);
         {
@@ -1669,7 +1669,7 @@ dispatch:
             register u32 ci __asm__("$8"); /* DEBT(REG): Carry the character index in t0 into the handle lookup. */
             float len;
             VU0_SQC2(16, 0xC0, th);
-            ci = r->b18;
+            ci = r->characterId;
             m100 = (Vec4 *)th->scratch.matrix;
             m140 = (Vec4 *)(th->scratch.bytes + 0x40);
             mC0 = (Vec4 *)th->mC0[0];
@@ -1829,7 +1829,7 @@ dispatch:
                 }
             }
         }
-        if (owu_chr_drawoff_back[r->b18] & r->bB3) {
+        if (owu_chr_drawoff_back[r->characterId] & r->bB3) {
             goto cont_reload;
         }
         an = e->animation;

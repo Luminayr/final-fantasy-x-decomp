@@ -651,7 +651,7 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
         }
         break;
     case 0x3000:
-        if (((s8 *)th)[0x21E] != 0 && func_001B8548(sub->b18) != 0) {
+        if (((s8 *)th)[0x21E] != 0 && func_001B8548(sub->characterId) != 0) {
             ofs = (s16)pc[1];
             goto do_jump;
         } else {
@@ -659,7 +659,7 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
         }
         break;
     case 0x4000:
-        if (((s8 *)th)[0x21E] != 0 && func_001B85B0(sub->b18) != 0) {
+        if (((s8 *)th)[0x21E] != 0 && func_001B85B0(sub->characterId) != 0) {
             ofs = (s16)pc[1];
             goto do_jump;
         } else {
@@ -694,7 +694,7 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
         goto cmp_u32;
     case 0x7000:
     case 0x8000: {
-        int idx = opus_get_chr_status_index(owu_chr_hd[sub->b18], 0, 0);
+        int idx = opus_get_chr_status_index(owu_chr_hd[sub->characterId], 0, 0);
         OpCharacterStatus *re = &owu_chr_status[idx];
         v = re->key;
         target = (s16)pc[1];
@@ -716,7 +716,7 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
         break;
     }
     case 0x9000:
-        v = func_001B8630(sub->b18);
+        v = func_001B8630(sub->characterId);
         if (th->flags & 0x800) {
             if (v == 0) {
                 pc += 2;
@@ -758,7 +758,7 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
         ((s8 *)th)[0x210] = 1;
         break;
     case 0xB000:
-        func_00109590(owu_chr_hd[sub->b18], (float *)th);
+        func_00109590(owu_chr_hd[sub->characterId], (float *)th);
         VU0_LQC2(31, 0, th);
         VU0_OP("vmul.xyz $vf31, $vf31, $vf31");
         VU0_OP("vaddy.x $vf31, $vf31, $vf31y");
@@ -797,7 +797,7 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
         break;
     case 0xC000:
         f = Sg_GetSuimen();
-        Ch_OptposGet((Chr *)owu_chr_hd[sub->b18], 1, th);
+        Ch_OptposGet((Chr *)owu_chr_hd[sub->characterId], 1, th);
         if (f <= ((float *)th)[1]) {
             ofs = (s16)pc[1];
             goto do_jump;
@@ -807,14 +807,14 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
         break;
     case 0xD000:
         if (th->flags & 0x800) {
-            if ((owu_chr_drawoff_back[sub->b18] & ((u8 *)sub)[0xB3]) != 0) {
+            if ((owu_chr_drawoff_back[sub->characterId] & ((u8 *)sub)[0xB3]) != 0) {
                 pc += 2;
             } else {
                 ofs = (s16)pc[1];
                 goto do_jump;
             }
         } else {
-            if ((owu_chr_drawoff_back[sub->b18] & ((u8 *)sub)[0xB3]) != 0) {
+            if ((owu_chr_drawoff_back[sub->characterId] & ((u8 *)sub)[0xB3]) != 0) {
                 ofs = (s16)pc[1];
                 goto do_jump;
             } else {
@@ -823,8 +823,8 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
         }
         break;
     case 0xE000: {
-        OpEffectStatus *e = &owu_eff_status[sub->h14];
-        if (((u8 *)e)[0x18] == sub->b18) {
+        OpEffectStatus *e = &owu_eff_status[sub->effectIndex];
+        if (((u8 *)e)[0x18] == sub->characterId) {
             ofs = (s16)pc[1];
             goto do_jump;
         } else {
@@ -863,7 +863,7 @@ int Sg_MemGetMaxFree(int a);
 u16 *opu_jump_etc2(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
-    OpEffectStatus *e = &owu_eff_status[sub->h14];
+    OpEffectStatus *e = &owu_eff_status[sub->effectIndex];
     s16 inv = th->flags & 0x800;
     OpCharacterStatus *re;
     int i;
@@ -872,7 +872,7 @@ u16 *opu_jump_etc2(ScriptThread *th, u16 *pc)
     switch (th->flags & 0xF000) {
     case 0x0000:
         func_002967E8(th, pc);
-        if (MsGetChrFly(sub->b18) != 0) {
+        if (MsGetChrFly(sub->characterId) != 0) {
             if (inv == 0) {
                 pc = opusJumpAt(pc, 1);
             } else {
@@ -888,7 +888,7 @@ u16 *opu_jump_etc2(ScriptThread *th, u16 *pc)
         break;
     case 0x1000:
         func_002967E8(th, pc);
-        if (MsGetDamageResult(e->key, sub->b18, 0, 0, (int *)th) == 1) {
+        if (MsGetDamageResult(e->key, sub->characterId, 0, 0, (int *)th) == 1) {
             pc = opusJumpAt(pc, 1);
         } else {
             pc += 2;
@@ -896,14 +896,14 @@ u16 *opu_jump_etc2(ScriptThread *th, u16 *pc)
         break;
     case 0x2000:
         func_002967E8(th, pc);
-        if (sub->b18 < 8) {
+        if (sub->characterId < 8) {
             pc = opusJumpAt(pc, 1);
         } else {
             pc += 2;
         }
         break;
     case 0x3000: {
-        Chr *chr = owu_chr_hd[sub->b18];
+        Chr *chr = owu_chr_hd[sub->characterId];
         if (func_00110758(chr) == 0) {
             register int cur __asm__("$17");
             cur = ((int (*)(Chr *))opus_get_chr_status_index)(chr);
@@ -974,7 +974,7 @@ do_jump:
         break;
     case 0x6000:
         func_002967E8(th, pc);
-        idx = opus_get_chr_status_index(owu_chr_hd[sub->b18], 0, 0);
+        idx = opus_get_chr_status_index(owu_chr_hd[sub->characterId], 0, 0);
         re = &owu_chr_status[idx];
         if (re->statusFlags & OP_STATUS_STONE) {
             pc = opusJumpAt(pc, 1);
@@ -1003,7 +1003,7 @@ u16 *func_0029C378(ScriptThread *th, u16 *pc) {
 
 u16 *opu_et_no(ScriptThread *th, u16 *pc) {
     ScriptSub *sub = th->sub;
-    OpEffectStatus *e = &owu_eff_status[sub->h14];
+    OpEffectStatus *e = &owu_eff_status[sub->effectIndex];
 
     sub->serial = pc[1] + (e->sub->serial & 0x7FF0);
     return pc + 2;
@@ -1032,8 +1032,8 @@ u16 *func_0029C3D0(ScriptThread *th, u16 *pc) {
         break;
     case 0x200:
         func_002967E8(th, pc);
-        e = &owu_eff_status[sub->h14];
-        r = MsGetDamageInfo(e->key, sub->b18, 0, 0, 0);
+        e = &owu_eff_status[sub->effectIndex];
+        r = MsGetDamageInfo(e->key, sub->characterId, 0, 0, 0);
         sub->control.loopcnt[idx] = r;
         if (r != 0) {
             pc += 2;
@@ -1053,7 +1053,7 @@ u16 *func_0029C3D0(ScriptThread *th, u16 *pc) {
         break;
     case 0x800:
         max = pc[2];
-        f = opus_cscale_get(sub->b18, th->b21E);
+        f = opus_cscale_get(sub->characterId, th->b21E);
         pc += 3;
         arg = f * arg;
         if (arg > max) {
@@ -1084,7 +1084,7 @@ Chr *opd_target_handle_by_index();
 u16 *opu_en_lock(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
-    OpEffectStatus *e = &owu_eff_status[sub->h14];
+    OpEffectStatus *e = &owu_eff_status[sub->effectIndex];
     Chr *w;
     s16 id;
 
@@ -1094,14 +1094,14 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
         if (v == 0xFF) {
             v = *(u8 *)((u8 *)e + 0x18);
         }
-        sub->b18 = v;
+        sub->characterId = v;
         pc += 1;
         break;
     }
     case 1:
         if (th->b21E != 0) {
             register u8 v __asm__("$5") = *(u8 *)(pc + 1); /* DEBT(REG): keep the immediate character index in a1. */
-            sub->b18 = v;
+            sub->characterId = v;
         } else {
             func_00120108(D_005753E0);
         }
@@ -1113,9 +1113,9 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
             if (owu_chr_hd[cid] == 0) {
                 int i = opus_get_chr_status_index(opd_target_handle_by_index(0), 0, 0);
                 register u8 v __asm__("$5") = owu_chr_status[i].characterIndex; /* DEBT(REG): keep the fallback character index in a1. */
-                sub->b18 = v;
+                sub->characterId = v;
             } else {
-                sub->b18 = cid;
+                sub->characterId = cid;
             }
         }
         pc += 2;
@@ -1135,7 +1135,7 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
             register int off __asm__("$4") = idx << 5; /* DEBT(REG): form the character-number lookup offset in a0. */
             register OpCharacterStatus *re __asm__("$2") = (OpCharacterStatus *)((u8 *)owu_chr_status + off); /* DEBT(REG): use v0 for the status entry before reading the character index. */
             __asm__("" : "+r"(re)); /* DEBT(ORDER): finish the character-number lookup before loading the index. */
-            sub->b18 = re->characterIndex;
+            sub->characterId = re->characterIndex;
         } else {
             func_00120108(D_00575408, id);
         }
@@ -1143,8 +1143,8 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
         break;
     }
     case 6: {
-        int r = MsGetSummonerNum(sub->b18);
-        sub->b18 = r;
+        int r = MsGetSummonerNum(sub->characterId);
+        sub->characterId = r;
         if ((u8)r < 0x20) {
             pc += 2;
         } else {
@@ -1153,11 +1153,11 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
         break;
     }
     case 8:
-        sub->b18 = *(u8 *)((u8 *)e + 0x18);
+        sub->characterId = *(u8 *)((u8 *)e + 0x18);
         pc += 1;
         break;
     case 9:
-        w = MsGetWeaponHandle(sub->b18, 0);
+        w = MsGetWeaponHandle(sub->characterId, 0);
     weapon_common:
         if (w == 0) {
             pc = opusJumpAt(pc, 1);
@@ -1167,7 +1167,7 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
                 register int off __asm__("$4") = idx << 5; /* DEBT(REG): form the handle lookup offset in a0. */
                 register OpCharacterStatus *re __asm__("$2") = (OpCharacterStatus *)((u8 *)owu_chr_status + off); /* DEBT(REG): use v0 for the resolved handle entry. */
                 __asm__("" : "+r"(re)); /* DEBT(ORDER): finish the handle lookup before loading the index. */
-                sub->b18 = re->characterIndex;
+                sub->characterId = re->characterIndex;
             } else {
                 func_00120108(D_00575438);
             }
@@ -1175,7 +1175,7 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
         }
         break;
     case 10:
-        w = MsGetWeaponHandle(sub->b18, 1);
+        w = MsGetWeaponHandle(sub->characterId, 1);
         goto weapon_common;
     }
     return pc;
@@ -1187,8 +1187,8 @@ int graphicLevelGetNameHash(Chr *c, int mode);
 u16 *opu_en_on(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
-    OpEffectStatus *eff = &owu_eff_status[sub->h14];
-    Chr *chr = owu_chr_hd[sub->b18];
+    OpEffectStatus *eff = &owu_eff_status[sub->effectIndex];
+    Chr *chr = owu_chr_hd[sub->characterId];
     int on;
 
     switch ((s16)th->flags & 0xF000) {
@@ -1198,18 +1198,18 @@ u16 *opu_en_on(ScriptThread *th, u16 *pc)
     case 0xD000:
         on = (th->flags & 0x1000);
         on = (on != 0);
-        if (((s8 *)th)[0x21E] != 0 && sub->b18 < 0x20) {
+        if (((s8 *)th)[0x21E] != 0 && sub->characterId < 0x20) {
             if (on != 0) {
                 on = 0;
             } else {
                 on = 1;
             }
-            MsSetChrVisible(sub->b18, on);
+            MsSetChrVisible(sub->characterId, on);
             if (((s16)th->flags & 0xF000) == 0xC000 || ((s16)th->flags & 0xF000) == 0xD000) {
-                func_001B57F0(sub->b18, on);
+                func_001B57F0(sub->characterId, on);
             }
         } else {
-            func_00110718(owu_chr_hd[sub->b18], on);
+            func_00110718(owu_chr_hd[sub->characterId], on);
         }
         pc += 1;
         break;
@@ -1267,12 +1267,12 @@ u16 *opu_en_on(ScriptThread *th, u16 *pc)
     case 0x9000:
         func_002967E8(th, pc);
         pc += 1;
-        MsSetChrVisible(sub->b18, 1);
+        MsSetChrVisible(sub->characterId, 1);
         break;
     case 0xA000:
         func_002967E8(th, pc);
         pc += 1;
-        MsSetChrVisible(sub->b18, 0);
+        MsSetChrVisible(sub->characterId, 0);
         break;
     case 0xB000: {
         int i;
@@ -1283,7 +1283,7 @@ u16 *opu_en_on(ScriptThread *th, u16 *pc)
             ((u8 *)th)[eff->targets[i]] = 1;
         }
         for (i = 0; i < 0x20; i++) {
-            if (owu_chr_hd[i] != 0 && ((s8 *)th)[i] == 0 && sub->b18 != i) {
+            if (owu_chr_hd[i] != 0 && ((s8 *)th)[i] == 0 && sub->characterId != i) {
                 MsSetChrVisible(i, 0);
             }
         }
@@ -1498,13 +1498,13 @@ u16 *opu_damage(ScriptThread *th, u16 *pc)
 
     func_002967E8(th, pc);
     sub = th->sub;
-    e = &owu_eff_status[sub->h14];
+    e = &owu_eff_status[sub->effectIndex];
     if (th->flags & 0x800) {
         mode = 2;
-        func_00120108(D_005754D8, e->key, sub->b18);
+        func_00120108(D_005754D8, e->key, sub->characterId);
     } else {
         mode = 0;
-        func_00120108(D_00575510, e->key, sub->b18);
+        func_00120108(D_00575510, e->key, sub->characterId);
     }
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
@@ -1512,11 +1512,11 @@ u16 *opu_damage(ScriptThread *th, u16 *pc)
         pc++;
         break;
     case 0x1000:
-        func_001C5E90(e->key, sub->b18, mode);
+        func_001C5E90(e->key, sub->characterId, mode);
         pc++;
         break;
     case 0x2000:
-        MsMergeDamage(e->key, sub->b18);
+        MsMergeDamage(e->key, sub->characterId);
         pc++;
         break;
     }
@@ -1532,7 +1532,7 @@ u16 *opu_damage_motion(ScriptThread *th, u16 *pc)
 
     func_002967E8(th, pc);
     sub = th->sub;
-    e = &owu_eff_status[sub->h14];
+    e = &owu_eff_status[sub->effectIndex];
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
         mode = 5;
@@ -1544,7 +1544,7 @@ u16 *opu_damage_motion(ScriptThread *th, u16 *pc)
     if (!(th->flags & 0x800)) {
         id = e->targets[0];
     } else {
-        id = sub->b18;
+        id = sub->characterId;
     }
     MsDamageSetMotion(id, mode, 1);
     return pc + 1;
@@ -1618,7 +1618,7 @@ u16 *func_0029D580(ScriptThread *th, u16 *pc) {
     func_002967E8(th, pc);
     sub = th->sub;
     if (((s16)th->flags & 0xF000) == 0) {
-        if (func_001B84B8(sub->b18) == 0) {
+        if (func_001B84B8(sub->characterId) == 0) {
             th->f210 = 1;
         } else {
             pc += 1;
@@ -1660,7 +1660,7 @@ u16 *func_0029D5E0(ScriptThread *th, u16 *pc)
 
 u16 *opu_ffx(ScriptThread *th, u16 *pc)
 {
-    OpEffectStatus *e = &owu_eff_status[th->sub->h14];
+    OpEffectStatus *e = &owu_eff_status[th->sub->effectIndex];
 
     switch ((s16)(pc[1] - 1)) {
     case 0:
@@ -1736,7 +1736,7 @@ void func_001149A8(Chr *chr, float a, float b, float c);
 u16 *func_0029D8B8(ScriptThread *th, u16 *pc) {
     ScriptSub *sub = th->sub;
     s16 op = pc[1];
-    Chr *chr = owu_chr_hd[sub->b18];
+    Chr *chr = owu_chr_hd[sub->characterId];
     float f0, f1;
     int a;
 

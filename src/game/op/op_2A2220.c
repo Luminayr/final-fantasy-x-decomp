@@ -48,7 +48,7 @@ s16 *func_002A2220(ScriptThread *th, s16 *pc)
     register u32 is_hi __asm__("$9") = (u32)sub > lim;
     /* DEBT(REG): Use a0 for the character table lookup. */
     register Chr **hd __asm__("$4") = owu_chr_hd;
-    Chr *chr = hd[sub->b18];
+    Chr *chr = hd[sub->characterId];
     s32 a1;
     float f;
 
@@ -720,7 +720,7 @@ static inline s16 opClutColorCount(const Oef2Clut *clut)
 s16 *opu_clut_load(ScriptThread *o, s16 *p)
 {
     ScriptSub *t = o->sub;
-    Chr *chr = owu_chr_hd[t->b18];
+    Chr *chr = owu_chr_hd[t->characterId];
     Oef2Hdr *src = o->pool.resources[t->b1E].effect;
     int n;
     u8 *x;
@@ -814,7 +814,7 @@ s16 *opu_texture_load(ScriptThread *o, s16 *p)
 {
     ScriptSub *t = o->sub;
     Oef2Hdr *src = o->pool.resources[t->b1E].effect;
-    Chr *chr = owu_chr_hd[t->b18];
+    Chr *chr = owu_chr_hd[t->characterId];
     int *s;
     u_long128 *d;
     int w[2];

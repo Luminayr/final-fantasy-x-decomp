@@ -4953,13 +4953,13 @@ typedef struct ScriptSub {
         u_long128 packed;       /* all four tasks are cleared together */
     } tasks;
     u8 b10[4];                  /* per-task byte cleared by opu_task */
-    u16 h14;                    /* NAME guess: index into owu_eff_status */
+    u16 effectIndex;            /* index into owu_eff_status */
     u8 pad16[2];
-    u8 b18;
+    u8 characterId;
     u8 b19;
     u16 serial;
     u16 parentIndex;
-    u8 b1E;                     /* index into OpusPool.res (opu_vibration) */
+    u8 b1E;                     /* index into OpusPool.resources (opu_vibration) */
     u8 pad1F[1];
     u16 *stk[4];                /* NAME guess: return-address stack; depth guessed (members from 0x30 on are used by 0x29CBD0) */
     float v30[3];               /* NAME guess: vectors/angles handed to the 0x1A7840 family by func_0029CBD0 */
@@ -5094,7 +5094,7 @@ typedef struct IdList {
     u16 kind;
     s16 serial;
     u32 flags;
-    void *p08;
+    u16 *entryPc;
     u8 *memory;
     s16 *lists[3];
     s16 *draw_list;
@@ -5117,7 +5117,8 @@ typedef struct OpusPool {
     u16 cur_used;
     u8 b3A;
     s8 breakSlots;              /* one bit per active MDC break buffer */
-    u8 pad3C[0x14];
+    u8 pad3C[4];
+    float initialVector[4];
     OpusCallbacks *callbacks;
     u8 *packetCursor;
     u8 *packetBase;             /* NULL selects the shared packet buffer at D_003F3940 */
@@ -5248,6 +5249,8 @@ typedef struct OpPaletteSnapshot {
     OpHsv colors[0];
 } OpPaletteSnapshot;
 
+enum { OP_EFFECT_STATUS_COUNT = 0x200 };
+
 /* Script thread slot table (0x20 byte records). */
 typedef struct OpEffectStatus {
     int key;
@@ -5255,11 +5258,11 @@ typedef struct OpEffectStatus {
     u8 targetCount;
     u8 sourceCount;
     u8 padA[2];
-    int wC;
+    int flags;
     u8 targets[8];
     u8 sources[4];
-    u8 b1C;
-    u8 b1D;
+    u8 resourceIndex;
+    u8 terminationSent;
     u8 pad1E[2];
 } OpEffectStatus;
 

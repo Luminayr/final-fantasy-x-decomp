@@ -305,7 +305,7 @@ u16 *opu_end(ScriptThread *th, u16 *pc)
     if (th->sp == 0) {
         u_long128 *tasks = &sub->tasks.packed;
         *tasks = 0;
-        e = &owu_eff_status[sub->h14];
+        e = &owu_eff_status[sub->effectIndex];
         if (e->sub == sub && (e->key & 0xF0000000) == 0x40000000) {
             th->f210 = 0x78;
             return pc;
@@ -323,14 +323,14 @@ u16 *opu_end(ScriptThread *th, u16 *pc)
 
 u16 *opu_et_end(ScriptThread *th, u16 *pc)
 {
-    OpEffectStatus *e = &owu_eff_status[th->sub->h14];
+    OpEffectStatus *e = &owu_eff_status[th->sub->effectIndex];
     int key = e->key;
     int type;
 
-    if (key >= 0 && e->b1D == 0) {
+    if (key >= 0 && e->terminationSent == 0) {
         type = key & 0xF0000000;
         if (type == 0) {
-            e->b1D = 1;
+            e->terminationSent = 1;
             func_00120108(D_00574610, key);
             MsEffectTerminate(key);
         } else {
@@ -677,7 +677,7 @@ u16 *opu_gw_etc(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
     s32 op = (s16)th->flags & 0xF000;
-    OpEffectStatus *es = &owu_eff_status[sub->h14];
+    OpEffectStatus *es = &owu_eff_status[sub->effectIndex];
     register u32 off __asm__("$6") = ((u8 *)pc)[2]; /* DEBT(REG): Address the result field through a2 before dispatch. */
     float *dp = OPUS_FLOAT_AT(sub, off);
     s32 val;
@@ -697,7 +697,7 @@ u16 *opu_gw_etc(ScriptThread *th, u16 *pc)
         break;
     }
     case 0x2000:
-        val = MsGetDamageInfo(es->key, sub->b18, 0, 0, 0);
+        val = MsGetDamageInfo(es->key, sub->characterId, 0, 0, 0);
         pc += 2;
         goto set_int;
     case 0x3000: {
@@ -781,8 +781,8 @@ void func_00295CA0(OpusPool *p, ScriptSub *b, ScriptSub *parent)
     *(u_long128 *)b->v40 = *(u_long128 *)parent->v40;
     *(u_long128 *)b->pos = *(u_long128 *)parent->pos;
     b->b1E = parent->b1E;
-    b->h14 = parent->h14;
-    b->b18 = parent->b18;
+    b->effectIndex = parent->effectIndex;
+    b->characterId = parent->characterId;
     b->bBA = parent->bBA;
     b->bB3 = parent->bB3;
 }
@@ -1016,7 +1016,7 @@ ScriptSub *opus_no_get(void *obj300, ScriptSub *sub, s16 id)
     }
     if ((id & 0xFF00) == 0xFE00) {
         OpEffectStatus *tbl = owu_eff_status;
-        cur = tbl[sub->h14].sub;
+        cur = tbl[sub->effectIndex].sub;
         id = (cur->serial & 0x7FF0) | (id & 0xF);
         goto search; /* DEBT(GOTO): jumps back to positive-id search */
     }
@@ -1026,7 +1026,7 @@ ScriptSub *opus_no_get(void *obj300, ScriptSub *sub, s16 id)
         id++;
     }
 check_live:
-    if (*(s32 *)cur != 0) {
+    if (cur->tasks.tagged[0] != 0) {
         return cur;
     }
     return o->slots.subs;
@@ -1065,7 +1065,7 @@ start:
 
 /* NAME guess: find slot index of thread's id in its list */
 int opus_en_index(ScriptSub *sub) {
-    OpEffectStatus *e = &owu_eff_status[sub->h14];
+    OpEffectStatus *e = &owu_eff_status[sub->effectIndex];
     int n = sub->serial & 7;
     int i;
 
@@ -1073,7 +1073,7 @@ int opus_en_index(ScriptSub *sub) {
         return n;
     }
     for (i = 0; i < e->targetCount; i++) {
-        if (e->targets[i] == sub->b18) {
+        if (e->targets[i] == sub->characterId) {
             return (u8)i;
         }
     }

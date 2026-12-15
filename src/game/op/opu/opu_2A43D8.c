@@ -115,7 +115,7 @@ void func_002B5318(void *a, void *b, void *c);
 u16 *func_002A4680(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
-    Chr *chr = owu_chr_hd[sub->b18];
+    Chr *chr = owu_chr_hd[sub->characterId];
     u16 savedLocalId;
     void *p;
 
@@ -216,7 +216,7 @@ search:
         return sub->data.localMatrix;
     }
     if ((id & 0xFF00) == 0xFE00) {
-        OpEffectStatus *e = &owu_eff_status[sub->h14];
+        OpEffectStatus *e = &owu_eff_status[sub->effectIndex];
         sub = e->sub;
         id = (sub->serial & 0x7FF0) | (id & 0xF);
         goto search;
@@ -413,8 +413,8 @@ u16 *opu_part_init(ScriptThread *th, u16 *pc)
         break;
     case 0x1000:
         func_002967E8(th, pc);
-        h = MsGetChrHeight(sub->b18);
-        w = MsGetChrWidth(sub->b18);
+        h = MsGetChrHeight(sub->characterId);
+        w = MsGetChrWidth(sub->characterId);
         if (h < w) {
             h = w;
         }
@@ -472,7 +472,7 @@ u16 *opu_part_run(ScriptThread *th, u16 *pc)
         D_006A3BB0.z = 1.0f;
         D_006A3BB0.w = 1.0f;
         p = sub->pBC;
-        if (owu_chr_drawoff_back[sub->b18] & sub->bB3) {
+        if (owu_chr_drawoff_back[sub->characterId] & sub->bB3) {
             p->scale[0] = 0;
             p->scale[1] = 0;
             p->scale[2] = 0;
@@ -561,24 +561,24 @@ u16 *opu_motion(ScriptThread *th, u16 *pc)
 
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
-        func_002A7620(sub->b18, pc[2], 0);
+        func_002A7620(sub->characterId, pc[2], 0);
         pc += 3;
         break;
     case 0x1000:
-        func_002A7620(sub->b18, pc[1], 0);
+        func_002A7620(sub->characterId, pc[1], 0);
         pc += 2;
         break;
     case 0x2000: {
         int wait;
-        if (th->b21E != 0 && sub->b18 < 0x20) {
-            if (MsEffectCheckMotion2(sub->b18) == 0) {
+        if (th->b21E != 0 && sub->characterId < 0x20) {
+            if (MsEffectCheckMotion2(sub->characterId) == 0) {
                 __asm__("");
                 wait = 1;
             } else {
                 wait = 0;
             }
         } else {
-            wait = Ch_GetWaitMotion(owu_chr_hd[sub->b18]);
+            wait = Ch_GetWaitMotion(owu_chr_hd[sub->characterId]);
         }
         if (wait == 0) {
             pc += 1;
@@ -588,15 +588,15 @@ u16 *opu_motion(ScriptThread *th, u16 *pc)
         break;
     }
     case 0x3000:
-        *OPUS_FLOAT_AT(sub, (s16)pc[2]) = (float)func_002A7620(sub->b18, pc[1], 0);
+        *OPUS_FLOAT_AT(sub, (s16)pc[2]) = (float)func_002A7620(sub->characterId, pc[1], 0);
         pc += 3;
         break;
     case 0x4000:
-        func_002A7620(sub->b18, (pc[2] << 16) | pc[1], 1);
+        func_002A7620(sub->characterId, (pc[2] << 16) | pc[1], 1);
         pc += 3;
         break;
     case 0x5000: {
-        Chr *chr = owu_chr_hd[sub->b18];
+        Chr *chr = owu_chr_hd[sub->characterId];
         pc += 1;
         Ch_MotionSetNextHokan(chr, 0);
         Ch_ClothReset2(chr);
@@ -643,7 +643,7 @@ void opus_rt_m_chara(void *dst, int id, float scale, void *a2, void *a3, int liv
 u16 *func_002A5750(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
-    Chr *chr = owu_chr_hd[sub->b18];
+    Chr *chr = owu_chr_hd[sub->characterId];
     void *loc;
 
     func_00110AF0(chr);
@@ -654,7 +654,7 @@ u16 *func_002A5750(ScriptThread *th, u16 *pc)
     case 0x0000:
     case 0x4000:
 do_chara:
-        opus_rt_m_chara(th, sub->b18, sub->f3C, 0, 0, th->b21E);
+        opus_rt_m_chara(th, sub->characterId, sub->f3C, 0, 0, th->b21E);
         if (th->flags & 0x4000) {
             func_002B52C0(th, th, sub->v30);
         } else {
@@ -683,13 +683,13 @@ do_chara:
         goto do_chara;
     case 0x6000: {
         void *m100 = th->scratch.matrix;
-        opus_rt_m_chara(m100, sub->b18, sub->f3C, 0, 0, th->b21E);
+        opus_rt_m_chara(m100, sub->characterId, sub->f3C, 0, 0, th->b21E);
         func_002B5348(th, m100, sub->v30, sub->pos);
         if (th->flags & 0x800) {
             func_002B56D8(th, loc, th);
         }
         opus_get_bone_matrix(th->m80[0], chr, 0x8001);
-        if (((int (*)(int))func_002966E8)(sub->b18) == 0) {
+        if (((int (*)(int))func_002966E8)(sub->characterId) == 0) {
             func_002B5880(th->m40[1], m100, th->m80[3]);
             func_002B5880(th->m40[0], th, th->m80[3]);
             th->translation[1] -= (th->m40[0][1] - th->translation[1]) * 0.5f;
@@ -733,7 +733,7 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
     ScriptSub *sub = th->sub;
     int flag1 = th->flags & 1;
     u16 bone = pc[1];
-    Chr *chr = owu_chr_hd[sub->b18];
+    Chr *chr = owu_chr_hd[sub->characterId];
     float scale = func_00110AF0(chr);
     float f;
     float *p30;
@@ -934,7 +934,7 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
     }
     case 9:
         func_002967E8(th, pc);
-        chr = MsGetWeaponHandle(sub->b18, 0);
+        chr = MsGetWeaponHandle(sub->characterId, 0);
         if (chr != 0) {
             f = *OPUS_FLOAT_AT(sub, (s16)pc[1]);
             f *= 0.00390625f;
@@ -969,7 +969,7 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
         break;
     default:
         func_002967E8(th, pc);
-        func_001B6790(sub->b18, th->result.v00);
+        func_001B6790(sub->characterId, th->result.v00);
         func_002B5978(sub->v40, th->result.v00, 16.0f);
         sub->v40[1] -= 256.0f;
         break;
@@ -988,7 +988,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
     ScriptSub *sub = th->sub;
     Oef2Hdr *resource = pool->resources[sub->b1E].effect;
     void *slot;
-    Chr *chr = owu_chr_hd[sub->b18];
+    Chr *chr = owu_chr_hd[sub->characterId];
     void *m80;
     void *mC0;
     OpMdDrawReq *m100;
@@ -1054,7 +1054,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
             void *_a3;
             float _f12;
             __asm__ volatile("" : "+r"(_a0), "+r"(_t0), "+r"(_a2)); /* DEBT(ORDER): prepare matrix and rotation before character fields */
-            _a1 = sub->b18;
+            _a1 = sub->characterId;
             _a3 = sub->pos;
             _f12 = sub->f3C;
             opus_rt_m_chara(_a0, _a1, _f12, _a2, _a3, _t0);
@@ -1100,7 +1100,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
             } else {
                 th->result.v00[0] = sub->data.localMatrix[0][3];
             }
-            opus_rt_m_chara(slot, sub->b18, sub->f3C, th, sub->pos, th->b21E);
+            opus_rt_m_chara(slot, sub->characterId, sub->f3C, th, sub->pos, th->b21E);
             loc = opus_local_get(th, sub);
             func_002B56D8(mC0, loc, slot);
             func_002B56D8(mC0, th->m2C0[0], mC0);
@@ -1151,7 +1151,7 @@ u16 *func_002A6758(ScriptThread *th, u16 *pc)
 
     switch ((s16)th->flags & 0xF000) {
     case 0:
-        ((void (*)(Chr *, s16))Ch_DrawSetSituation)(owu_chr_hd[sub->b18], (s16)pc[1]);
+        ((void (*)(Chr *, s16))Ch_DrawSetSituation)(owu_chr_hd[sub->characterId], (s16)pc[1]);
         pc += 2;
         break;
     case 0x1000:
@@ -1161,11 +1161,11 @@ u16 *func_002A6758(ScriptThread *th, u16 *pc)
         func_00295D28((u_long128 *)th, buf);
         break;
     case 0x2000:
-        Ch_EnClip(owu_chr_hd[sub->b18], 1);
+        Ch_EnClip(owu_chr_hd[sub->characterId], 1);
         pc += 1;
         break;
     case 0x3000:
-        Ch_EnClip(owu_chr_hd[sub->b18], 0);
+        Ch_EnClip(owu_chr_hd[sub->characterId], 0);
         pc += 1;
         break;
     }
@@ -1176,7 +1176,7 @@ u16 *func_002A6758(ScriptThread *th, u16 *pc)
 u16 *func_002A6878(ScriptThread *s2, u16 *s3)
 {
     ScriptSub *s4 = s2->sub;
-    Chr *s5 = owu_chr_hd[s4->b18];
+    Chr *s5 = owu_chr_hd[s4->characterId];
     int s0;
     void *m40, *m80, *mC0;
 
@@ -1243,7 +1243,7 @@ u16 *opu_mdc_break(ScriptThread *th, u16 *pc)
 {
     OpusPool *pool = &th->pool;
     ScriptSub *sub = th->sub;
-    Chr *chr = owu_chr_hd[sub->b18];
+    Chr *chr = owu_chr_hd[sub->characterId];
     MdcBreakWork *work;
 
     switch ((s16)th->flags & 0xF000) {
@@ -1274,10 +1274,10 @@ u16 *opu_mdc_break(ScriptThread *th, u16 *pc)
             op_mdc_mem_transfer_cue_free((int)chr);
             params = (MdcBreakParams *)((u8 *)pc + (s16)pc[1]);
             sub->a8.breakWork = work;
-            opus_rt_m_chara(th, sub->b18, sub->f3C, sub->v30, sub->pos, th->b21E);
+            opus_rt_m_chara(th, sub->characterId, sub->f3C, sub->v30, sub->pos, th->b21E);
             pc += 2;
             opus_get_bone_vertex(center, chr, 0x8010);
-            opus_mdc_break_make_VitaSafe((MdcHdr *)MDC_BREAK_MODEL, work, params, th, center, MsGetChrGround(sub->b18));
+            opus_mdc_break_make_VitaSafe((MdcHdr *)MDC_BREAK_MODEL, work, params, th, center, MsGetChrGround(sub->characterId));
         }
         break;
     case 0x1000:

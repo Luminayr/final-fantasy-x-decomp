@@ -60,7 +60,7 @@ u16 *opu_unit(ScriptThread *th, u16 *pc)
 u16 *opu_unit_en(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
-    OpEffectStatus *e = &owu_eff_status[sub->h14];
+    OpEffectStatus *e = &owu_eff_status[sub->effectIndex];
     u16 base;
     int i;
     u8 id;
@@ -77,7 +77,7 @@ u16 *opu_unit_en(ScriptThread *th, u16 *pc)
             b = th->result.unit;
             id = e->targets[i];
             b->serial = base + i;
-            b->b18 = id;
+            b->characterId = id;
         }
         th->pool.slots.serial = base + 0x10;
         pc += 2;
@@ -508,7 +508,7 @@ u16 *func_002A1538(ScriptThread *th, u16 *pc)
         v = pc[1];
         if (flags & 0x200) {
             f = v;
-            v = f * opus_cwidth_scale_get(sub->b18, th->b21E);
+            v = f * opus_cwidth_scale_get(sub->characterId, th->b21E);
         }
         sub->data.draw.params.half[1] = v;
         pc += 2;
@@ -679,7 +679,7 @@ u16 *ope_anm_sippo(ScriptThread *th, u16 *pc)
         }
         sub->a8.operands[0] = pc[3];
         sub->a8.operands[1] = pc[4];
-        if (owu_chr_drawoff_back[sub->b18] & sub->bB3) {
+        if (owu_chr_drawoff_back[sub->characterId] & sub->bB3) {
             sub->hB0 |= 1;
         }
         pc += 5;
