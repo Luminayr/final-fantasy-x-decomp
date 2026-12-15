@@ -94,14 +94,17 @@ void func_01B11168(CameraInit *a)
     }
 
     v = n->vec20;
-    VU0_SQC2(0, 0x0, v);
-    VU0_SQC2(0, 0x10, v);
-    VU0_SQC2(0, 0x20, v);
-    VU0_SQC2(0, 0x30, v);
-    VU0_SQC2(0, 0x40, v);
-    VU0_SQC2(0, 0x90, v);
-    VU0_SQC2(0, 0xA0, v);
-    VU0_SQC2(0, 0xC0, v);
+    __asm__ volatile("sqc2     $vf0, 0x0(%0)\n"
+                     "sqc2     $vf0, 0x10(%0)\n"
+                     "sqc2     $vf0, 0x20(%0)\n"
+                     "sqc2     $vf0, 0x30(%0)\n"
+                     "sqc2     $vf0, 0x40(%0)\n"
+                     "sqc2     $vf0, 0x90(%0)\n"
+                     "sqc2     $vf0, 0xA0(%0)\n"
+                     "sqc2     $vf0, 0xC0(%0)"
+                     :
+                     : "r"(v)
+                     : "memory");
 
     n->w12C = 0;
     n->w128 = 0;

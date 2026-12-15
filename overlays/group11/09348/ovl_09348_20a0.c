@@ -7,21 +7,30 @@
 } while (0)
 
 static inline void copy_vec(void *dst, void *src) {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 static inline void copy_vec_s3(void *dst, void *src) {
     /* DEBT(REG): Hold the destination in s3 across the quadword copy. */
     register void *d __asm__("$19") = dst;
-    MMI_COPY_LQ_A3(d, src);
-    MMI_COPY_SQ_A3(d);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(d), "r"(src)
+                     : "$7", "memory");
 }
 
 static inline void copy_vec_v1(void *dst, void *src) {
     void *d = dst;
-    MMI_COPY_LQ_A3(d, src);
-    MMI_COPY_SQ_A3(d);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(d), "r"(src)
+                     : "$7", "memory");
 }
 
 extern PartScene9348 *D_01B0AB88;

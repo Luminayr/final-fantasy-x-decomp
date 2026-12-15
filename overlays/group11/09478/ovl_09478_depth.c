@@ -57,15 +57,24 @@ void func_01B08448(void)
     }
     center = (u_long128 *)(state + 0xCA0);
     near = (u_long128 *)(state + 0xCB0);
-    MMI_ASM_LQ(7, 0, center);
-    MMI_ASM_SQ(7, 0, near);
+    __asm__ volatile("lq       $7, 0(%0)\n"
+                     "sq       $7, 0(%1)"
+                     :
+                     : "r"(center), "r"(near)
+                     : "$7", "memory");
     func_01B0C4C8(rotation, near, displacement);
     displacement[2] = 100.0f;
     far = (u_long128 *)(state + 0xC70);
-    MMI_ASM_LQ(7, 0, near);
-    MMI_ASM_SQ(7, 0, far);
+    __asm__ volatile("lq       $7, 0(%0)\n"
+                     "sq       $7, 0(%1)"
+                     :
+                     : "r"(near), "r"(far)
+                     : "$7", "memory");
     func_01B0C4C8(rotation, far, displacement);
     saved = (u_long128 *)(state + 0xC90);
-    MMI_ASM_LQ(7, 0, far);
-    MMI_ASM_SQ(7, 0, saved);
+    __asm__ volatile("lq       $7, 0(%0)\n"
+                     "sq       $7, 0(%1)"
+                     :
+                     : "r"(far), "r"(saved)
+                     : "$7", "memory");
 }

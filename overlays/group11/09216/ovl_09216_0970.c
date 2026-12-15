@@ -191,8 +191,11 @@ void ovl_09216_0db8(OvlCtx *a0)
         Vec4 *src = (Vec4 *)a0->mat80[3];
         /* DEBT(REG): Keep two in $3 to avoid an extra move. */
         register u8 two __asm__("$3");
-        MMI_COPY_LQ_A3(dst, src);
-        MMI_COPY_SQ_A3(dst);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(dst), "r"(src)
+                         : "$7", "memory");
         two = 2;
         a0->b126 = two;
     }

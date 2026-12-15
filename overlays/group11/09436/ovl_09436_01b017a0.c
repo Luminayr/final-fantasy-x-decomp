@@ -49,10 +49,13 @@ void ovl_09436_01b017a0(P9Vm *a0)
         float *pfd0 = s1->vFD0;
         /* DEBT(ORDER): Compute the vector address before the transform setup. */
         __asm__ volatile("" : "+r"(pfd0));
-        VU0_LQC2(1, 0, s2);
-        VU0_LQC2(2, 0, pfd0);
-        VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-        VU0_SQC2(1, 0, s2);
+        __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                         "lqc2     $vf2, 0(%1)\n"
+                         "vadd.xyz $vf1, $vf1, $vf2\n"
+                         "sqc2     $vf1, 0(%0)"
+                         :
+                         : "r"(s2), "r"(pfd0)
+                         : "memory");
     }
 
     if (s1->i54B0 == 8) {
@@ -61,16 +64,22 @@ void ovl_09436_01b017a0(P9Vm *a0)
     if (s1->i54B0 == 1) {
         Sub17A0 *s0 = &s1->sub;
         func_01B05548(D_01B09290, s0, 6, 0, 0, 0, 0.25f);
-        MMI_COPY_LQ_A3(s0->vD0, s1->vF90);
-        MMI_COPY_SQ_A3(s0->vD0);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(s0->vD0), "r"(s1->vF90)
+                         : "$7", "memory");
         s0->fC4 = s1->f54A0;
         s0->fE4 = -4.0f;
         s0->fE8 = -6.0f;
         func_01B03FB8(s1->i54A4, 13);
     }
     if (s1->i54B0 <= 0) {
-        MMI_COPY_LQ_A3(s2, s1->vF90);
-        MMI_COPY_SQ_A3(s2);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(s2), "r"(s1->vF90)
+                         : "$7", "memory");
         a0->state = P9_RUNNING;
     }
 }

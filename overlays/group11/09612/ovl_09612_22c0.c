@@ -8,8 +8,11 @@ extern u8 D_01B0A448[];
 P8PObj *fn_01b05cb0(void *, P8PObj *, int, int, int, P8PObjFn, float);
 
 static inline void copy_vec(void *dst, void *src) {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 void ovl_09612_22c0(void) {

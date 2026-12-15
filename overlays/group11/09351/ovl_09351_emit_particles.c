@@ -89,8 +89,11 @@ void func_01B04F20(void) {
         __asm__ volatile("" ::: "memory");
         model->update = callback;
         position = model->position;
-        MMI_COPY_LQ_A3(position, effect->origin);
-        MMI_COPY_SQ_A3(position);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(position), "r"(effect->origin)
+                         : "$7", "memory");
         phase = 2;
         emitter->phase = phase;
     }

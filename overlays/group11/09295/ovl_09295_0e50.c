@@ -83,8 +83,11 @@ void ovl_09295_0f88(P8Task *task)
     }
 
     func_01B031B0(e->target, e->transform, angp);
-    MMI_COPY_LQ_A3(e->position, pos);
-    MMI_COPY_SQ_A3(e->position);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(e->position), "r"(pos)
+                     : "$7", "memory");
 
     if (func_01B03460(&e->motion) == 1 && e->remaining <= 0) {
         e->done = 1;

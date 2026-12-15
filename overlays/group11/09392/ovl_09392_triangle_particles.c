@@ -56,12 +56,15 @@ void func_01B015A0(Mesh *mesh, Particle *p)
             p->center[2] = xyz[0][2] + xyz[1][2] + xyz[2][2];
             p->center[3] = 1;
 
-            VU0_LQC2(1, 0, p->center);
-            VU0_QMTC2(2, bits);
-            VU0_OP("vdiv Q, $vf0w, $vf2x");
-            VU0_OP("vwaitq");
-            VU0_OP("vmulq.xyz $vf1, $vf1, Q");
-            VU0_SQC2(1, 0, p->center);
+            __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                             "qmtc2    %1, $vf2\n"
+                             "vdiv     Q, $vf0w, $vf2x\n"
+                             "vwaitq\n"
+                             "vmulq.xyz $vf1, $vf1, Q\n"
+                             "sqc2     $vf1, 0(%0)"
+                             :
+                             : "r"(p->center), "r"(bits)
+                             : "memory");
             p->offset[0] = 0;
             p->offset[1] = 0;
             p->offset[2] = 0;

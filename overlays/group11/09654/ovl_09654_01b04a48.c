@@ -27,13 +27,19 @@ void func_01B04A48(void)
     g_fn_7810(0, p);
     dst = st + 0xC80;
     src = st + 0xC60;
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
     {
         register u8 *src2 __asm__("$3") = st + 0xC70;
         st = st + 0xC90;
-        MMI_COPY_LQ_A3(st, src2);
-        MMI_COPY_SQ_A3(st);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(st), "r"(src2)
+                         : "$7", "memory");
     }
     g_fn_7d90(0, p, dst);
     g_fn_72d8(0, 1);

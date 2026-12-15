@@ -107,8 +107,11 @@ int ovl_09479_0a68(void)
 
 static inline void copy_vec(Vec4 *dst, Vec4 *src)
 {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 void ovl_09479_0be0(P8Task *a0)
@@ -152,10 +155,13 @@ void ovl_09479_0cb8(void)
     for (i = 0; i < 3; i++) {
         func_002DCE08(&v70, mat, src);
         dst++;
-        VU0_LQC2(1, 0, &v40);
-        VU0_LQC2(2, 0, &v70);
-        VU0_OP("vadd.xyz $vf1xyz, $vf1xyz, $vf2xyz");
-        VU0_SQC2(1, 0, dst);
+        __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                         "lqc2     $vf2, 0(%1)\n"
+                         "vadd.xyz $vf1xyz, $vf1xyz, $vf2xyz\n"
+                         "sqc2     $vf1, 0(%2)"
+                         :
+                         : "r"(&v40), "r"(&v70), "r"(dst)
+                         : "memory");
         func_01B04920(&v60, &v50, dst);
         dst->w = v60.y;
         copy_vec(&v50, dst);

@@ -34,10 +34,13 @@ void EMIT_ORIGIN(void) {
         radial[2] = func_002B3DB0(100.0f);
         func_002DCE08(offset, mat, radial);
 
-        VU0_LQC2(1, 0, origin);
-        VU0_LQC2(2, 0, offset);
-        VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-        VU0_SQC2(1, 0, p->pos);
+        __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                         "lqc2     $vf2, 0(%1)\n"
+                         "vadd.xyz $vf1, $vf1, $vf2\n"
+                         "sqc2     $vf1, 0(%2)"
+                         :
+                         : "r"(origin), "r"(offset), "r"(p->pos)
+                         : "memory");
 
         p->pos[1] += func_002B3DB0(30.0f) + 10.0f;
         p->velocity[0] = func_002B3DB0(0.1f);

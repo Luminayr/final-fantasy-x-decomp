@@ -83,8 +83,11 @@ s32 ovl_09088_2198(ParticleManager *mgr, void *a1)
                         func_002DD3C0(m00, m40p, e->rotation);
                         break;
                     case 2:
-                        MMI_COPY_LQ_A3(e->basisX, e->basisX);
-                        MMI_COPY_SQ_A3(m00[0]);
+                        __asm__ volatile("lq       $7, 0(%0)\n"
+                                         "sq       $7, 0(%1)"
+                                         :
+                                         : "r"(e->basisX), "r"(m00[0])
+                                         : "$7", "memory");
                         {
                             /* DEBT(REG): Keep the second basis row in a3 between lq and sq. */
                             register u_long128 q __asm__("$7");

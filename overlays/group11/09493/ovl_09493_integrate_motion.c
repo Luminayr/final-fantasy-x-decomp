@@ -10,8 +10,11 @@
         : "memory")
 
 static inline void copy_vec(void *dst, void *src) {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 typedef struct {
@@ -80,10 +83,13 @@ void func_01B01C90(void) {
                     float *acceleration = it->motion.acceleration;
                     ADD_VELOCITY(velocity, acceleration);
                     saved = position;
-                    VU0_LQC2(1, 0, position);
-                    VU0_LQC2(2, 0, velocity);
-                    VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-                    VU0_SQC2(1, 0, saved);
+                    __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                                     "lqc2     $vf2, 0(%1)\n"
+                                     "vadd.xyz $vf1, $vf1, $vf2\n"
+                                     "sqc2     $vf1, 0(%2)"
+                                     :
+                                     : "r"(position), "r"(velocity), "r"(saved)
+                                     : "memory");
 
                     t = (float)it->motion.remaining / (float)m->duration;
                     m->angles[0] = lerp_ang(m->ends[0], 0.0f, t);

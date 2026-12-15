@@ -97,10 +97,13 @@ int ovl_09319_0b50(void)
     func_002DD318(mat, mat, ang);
     func_002DCE08(&v40, mat, &v40);
     VEC_COPY(&w->v10, &eff->vD0);
-    VU0_LQC2(1, 0, &w->v10);
-    VU0_LQC2(2, 0, &v40);
-    VU0_OP("vadd.xyz $vf1xyz, $vf1xyz, $vf2xyz");
-    VU0_SQC2(1, 0, &w->v10);
+    __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                     "lqc2     $vf2, 0(%1)\n"
+                     "vadd.xyz $vf1xyz, $vf1xyz, $vf2xyz\n"
+                     "sqc2     $vf1, 0(%0)"
+                     :
+                     : "r"(&w->v10), "r"(&v40)
+                     : "memory");
     {
         float y;
         ang += 3.1415927f;

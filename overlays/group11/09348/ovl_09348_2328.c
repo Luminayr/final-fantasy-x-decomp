@@ -5,16 +5,22 @@ static __inline__ void copy_first_position(float *dest, float *src)
 {
     /* DEBT(REG): Keep the first position destination in s7. */
     register float *rd __asm__("$23") = dest;
-    MMI_COPY_LQ_A3(rd, src);
-    MMI_COPY_SQ_A3(rd);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(rd), "r"(src)
+                     : "$7", "memory");
 }
 
 static __inline__ void copy_middle_position(float *dest, float *src)
 {
     /* DEBT(REG): Carry the middle position source in fp. */
     register float *rs __asm__("$30") = src;
-    MMI_COPY_LQ_A3(dest, rs);
-    MMI_COPY_SQ_A3(dest);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dest), "r"(rs)
+                     : "$7", "memory");
 }
 
 static __inline__ void copy_last_position(P8PObj *part, float *src)

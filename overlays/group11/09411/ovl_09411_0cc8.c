@@ -19,6 +19,9 @@ void ovl_09411_0cc8(EffObj *o)
 {
     func_001089E0((struct Chr *)func_01B01430(-1), 2, 0, o->b80);
     o->b126 = 2;
-    MMI_COPY_LQ_A3(o->bD0, o->bB0);
-    MMI_COPY_SQ_A3(o->bD0);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(o->bD0), "r"(o->bB0)
+                     : "$7", "memory");
 }

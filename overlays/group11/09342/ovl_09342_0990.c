@@ -96,8 +96,11 @@ int ovl_09342_0990(void)
     ctx->attachment = p;
 
     pos0p = pos0;
-    MMI_COPY_LQ_A3(pos0p, ctx->trans.f);
-    MMI_COPY_SQ_A3(pos0p);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(pos0p), "r"(ctx->trans.f)
+                     : "$7", "memory");
 
     off[0] = 0.0f;
     off[1] = -20.0f;
@@ -175,8 +178,11 @@ void ovl_09342_0d50(void)
 
     func_002DD128(m);
     func_002DD3C0(m, m, ctx->rot.f);
-    MMI_COPY_LQ_A3(pos, ctx->trans.f);
-    MMI_COPY_SQ_A3(pos);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(pos), "r"(ctx->trans.f)
+                     : "$7", "memory");
     pos[1] = fn_ovl_19f0(-1);
     off[0] = 1.5f;
     off[1] = 0.0f;
@@ -191,11 +197,14 @@ void ovl_09342_0d50(void)
         dst = &m[12];
         /* DEBT(ORDER): Keep dst, sc live across this instruction boundary. */
         __asm__("" : "+r"(dst) : "f"(sc));
-        MIPS_MFC1(sv, sc);
-        VU0_LQC2(1, 0, pos);
-        VU0_QMTC2(2, sv);
-        VU0_OP("vmulx.xyz $vf1, $vf1, $vf2x");
-        VU0_SQC2(1, 0, dst);
+        __asm__ volatile("mfc1     %0, %1\n"
+                         "lqc2     $vf1, 0(%2)\n"
+                         "qmtc2    %0, $vf2\n"
+                         "vmulx.xyz $vf1, $vf1, $vf2x\n"
+                         "sqc2     $vf1, 0(%3)"
+                         : "=&r"(sv)
+                         : "f"(sc), "r"(pos), "r"(dst)
+                         : "memory");
     }
 
     func_002DCF48(inv, m);

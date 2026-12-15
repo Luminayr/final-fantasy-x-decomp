@@ -40,10 +40,13 @@ static inline void wrap_add(float *p, float d) {
 }
 
 static inline void vu0_add_xyz(float *dst, float *src) {
-    VU0_LQC2(1, 0x0, dst);
-    VU0_LQC2(2, 0x0, src);
-    VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-    VU0_SQC2(1, 0x0, dst);
+    __asm__ volatile("lqc2     $vf1, 0x0(%0)\n"
+                     "lqc2     $vf2, 0x0(%1)\n"
+                     "vadd.xyz $vf1, $vf1, $vf2\n"
+                     "sqc2     $vf1, 0x0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "memory");
 }
 
 void func_01B07CD8(P8Task *arg0) {

@@ -65,24 +65,36 @@ void ovl_09111_0da0(void)
     func_002DD128(mat);
     func_002DD318(mat, mat, v70[1]);
 
-    MMI_COPY_LQ_A3(v50, v40);
-    MMI_COPY_SQ_A3(v50);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(v50), "r"(v40)
+                     : "$7", "memory");
     dst = g_56d0[0];
-    MMI_COPY_LQ_A3(dst, v40);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(v40)
+                     : "$7", "memory");
     dst[3] = ovl_1358(0);
 
     for (i = 0; i < 5; i++) {
         dst += 4;
         func_002DCE08(v80, mat, g_4a0[i]);
-        VU0_LQC2(1, 0, v40);
-        VU0_LQC2(2, 0, v80);
-        VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-        VU0_SQC2(1, 0, dst);
+        __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                         "lqc2     $vf2, 0(%1)\n"
+                         "vadd.xyz $vf1, $vf1, $vf2\n"
+                         "sqc2     $vf1, 0(%2)"
+                         :
+                         : "r"(v40), "r"(v80), "r"(dst)
+                         : "memory");
         ovl_4ad0(p70, v50, dst);
         dst[3] = v70[1];
-        MMI_COPY_LQ_A3(v50, dst);
-        MMI_COPY_SQ_A3(v50);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(v50), "r"(dst)
+                         : "$7", "memory");
     }
 
     g_57dc = 60;

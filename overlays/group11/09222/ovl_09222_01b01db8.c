@@ -18,9 +18,12 @@ s32 ovl_09222_01b01db8(float c, float a, float b, s32 pickMax, float *out)
     }
 
     tmp[1] = disc;
-    VU0_LQC2(10, 0, tmp);
-    VU0_OP("vsqrt Q, $vf10y");
-    VU0_OP("vwaitq");
+    __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                     "vsqrt    Q, $vf10y\n"
+                     "vwaitq"
+                     :
+                     : "r"(tmp)
+                     : "memory");
     {
         u32 q;
         VU0_CFC2(q, 22);

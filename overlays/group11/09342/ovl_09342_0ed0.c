@@ -60,16 +60,22 @@ void ovl_09342_0fb0(P8Task *a0)
     if (e->motion.done == 0 && func_01B03040(&e->motion) == 1) {
         func_01B02900(e->motion.slot, 2);
     }
-    VU0_LQC2_INPUTS(1, &e->velocity, &e->acceleration, &e->acceleration);
-    VU0_LQC2(2, 0, &e->acceleration);
-    VU0_OP("vadd.xyz $vf1xyz, $vf1xyz, $vf2xyz");
-    VU0_SQC2(1, 0, &e->velocity);
+    __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                     "lqc2     $vf2, 0(%1)\n"
+                     "vadd.xyz $vf1xyz, $vf1xyz, $vf2xyz\n"
+                     "sqc2     $vf1, 0(%0)"
+                     :
+                     : "r"(&e->velocity), "r"(&e->acceleration)
+                     : "memory");
 
     func_01B015A0(e->target, &v00, 0);
-    VU0_LQC2(1, 0, &v00);
-    VU0_LQC2(2, 0, &e->velocity);
-    VU0_OP("vadd.xyz $vf1xyz, $vf1xyz, $vf2xyz");
-    VU0_SQC2(1, 0, &v00);
+    __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                     "lqc2     $vf2, 0(%1)\n"
+                     "vadd.xyz $vf1xyz, $vf1xyz, $vf2xyz\n"
+                     "sqc2     $vf1, 0(%0)"
+                     :
+                     : "r"(&v00), "r"(&e->velocity)
+                     : "memory");
     func_01B016D0(e->target, &v00);
 
     if (e->remaining > 0) {

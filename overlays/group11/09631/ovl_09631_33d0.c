@@ -36,8 +36,11 @@ void func_01B033D0(void)
     {
         /* DEBT(REG): Keep the third object translation destination in v1. */
         register u8 *dst __asm__("$3") = s0 + 0x330;
-        MMI_COPY_LQ_A3(dst, s3);
-        MMI_COPY_SQ_A3(dst);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(dst), "r"(s3)
+                         : "$7", "memory");
     }
     *(float *)(s2 + 0xC4) = *(float *)(s0 + 0x3148);
     *(float *)(s2 + 0xD4) = *(float *)(s0 + 0xA54) - 120.0f;
@@ -45,8 +48,11 @@ void func_01B033D0(void)
     {
         /* DEBT(REG): Keep the first object translation destination in v1. */
         register u8 *dst __asm__("$3") = s0 + 0xD0;
-        MMI_COPY_LQ_A3(dst, s3);
-        MMI_COPY_SQ_A3(dst);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(dst), "r"(s3)
+                         : "$7", "memory");
     }
     *(float *)(s0 + 0xC4) = *(float *)(s0 + 0x3148);
     *(float *)(s0 + 0xD4) -= 1.0f;

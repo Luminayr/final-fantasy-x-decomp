@@ -219,13 +219,16 @@ void func_01B08A98(Ovl09086BCtx *arg0) {
         register float *v50 __asm__("$2") = s2->v50;
         float f60;
         float f64;
-        VU0_LQC2(31, 0x0, s2->v20);
-        VU0_LQC2(30, 0x0, v30);
-        VU0_LQC2(29, 0x0, v50);
-        VU0_OP("vsub.xyzw $vf30, $vf30, $vf31");
-        VU0_OP("vmulx.xyzw $vf30, $vf30, $vf29x");
-        VU0_OP("vadd.xyzw $vf31, $vf31, $vf30");
-        VU0_SQC2(31, 0x0, s2->v20);
+        __asm__ volatile("lqc2     $vf31, 0x0(%0)\n"
+                         "lqc2     $vf30, 0x0(%1)\n"
+                         "lqc2     $vf29, 0x0(%2)\n"
+                         "vsub.xyzw $vf30, $vf30, $vf31\n"
+                         "vmulx.xyzw $vf30, $vf30, $vf29x\n"
+                         "vadd.xyzw $vf31, $vf31, $vf30\n"
+                         "sqc2     $vf31, 0x0(%0)"
+                         :
+                         : "r"(s2->v20), "r"(v30), "r"(v50)
+                         : "memory");
         f60 = s2->f60;
         f64 = s2->f64;
         s2->f60 = f60 + (f64 - f60) * s2->f58;
@@ -233,19 +236,25 @@ void func_01B08A98(Ovl09086BCtx *arg0) {
         float t = s2->v50[1];
         if (t >= 1.0f) {
         set_v30:
-            VU0_LQC2(31, 0x0, s2->v30);
-            VU0_SQC2(31, 0x0, s2->v20);
+            __asm__ volatile("lqc2     $vf31, 0x0(%0)\n"
+                             "sqc2     $vf31, 0x0(%1)"
+                             :
+                             : "r"(s2->v30), "r"(s2->v20)
+                             : "memory");
         } else {
             float *v40 = s2->v40;
             register float *v50 __asm__("$2") = s2->v50;
-            VU0_LQC2(31, 0x0, s2->v20);
-            VU0_LQC2(30, 0x0, v40);
-            VU0_LQC2(29, 0x0, v50);
-            VU0_OP("vmulx.xyzw $vf30, $vf30, $vf29x");
-            VU0_OP("vadd.xyzw $vf31, $vf31, $vf30");
-            VU0_OP("vaddx.y $vf29, $vf29, $vf29x");
-            VU0_SQC2(31, 0x0, s2->v20);
-            VU0_SQC2(29, 0x0, v50);
+            __asm__ volatile("lqc2     $vf31, 0x0(%0)\n"
+                             "lqc2     $vf30, 0x0(%1)\n"
+                             "lqc2     $vf29, 0x0(%2)\n"
+                             "vmulx.xyzw $vf30, $vf30, $vf29x\n"
+                             "vadd.xyzw $vf31, $vf31, $vf30\n"
+                             "vaddx.y  $vf29, $vf29, $vf29x\n"
+                             "sqc2     $vf31, 0x0(%0)\n"
+                             "sqc2     $vf29, 0x0(%2)"
+                             :
+                             : "r"(s2->v20), "r"(v40), "r"(v50)
+                             : "memory");
             if (t >= 1.0f) {
                 goto set_v30;
             }

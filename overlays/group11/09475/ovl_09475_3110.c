@@ -21,30 +21,39 @@ void func_01B03110(TriangleActor *actor) {
         /* DEBT(ORDER): Keep a live across this point. The memory clobber also constrains loads and stores. */
         __asm__ volatile("" : "+r"(a) : : "memory");
         b = *item->points[1];
-        VU0_LQC2(1, 0, a);
-        VU0_LQC2(2, 0, b);
-        VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-        VU0_SQC2(1, 0, center);
+        __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                         "lqc2     $vf2, 0(%1)\n"
+                         "vadd.xyz $vf1, $vf1, $vf2\n"
+                         "sqc2     $vf1, 0(%2)"
+                         :
+                         : "r"(a), "r"(b), "r"(center)
+                         : "memory");
     }
     {
         /* DEBT(REG): Keep c in $3 for the VU0_LQC2 operands. */
         register float *c __asm__("$3") = *item->points[2];
-        VU0_LQC2(1, 0, center);
-        VU0_LQC2(2, 0, c);
-        VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-        VU0_SQC2(1, 0, center);
+        __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                         "lqc2     $vf2, 0(%1)\n"
+                         "vadd.xyz $vf1, $vf1, $vf2\n"
+                         "sqc2     $vf1, 0(%0)"
+                         :
+                         : "r"(center), "r"(c)
+                         : "memory");
     }
     {
         float count = 3.0f;
         s32 bits;
         /* DEBT(FAKE): Handwritten template uses mfc1 to control the emitted instructions. */
         __asm__ volatile ("mfc1 %0, %1" : "=r"(bits) : "f"(count));
-        VU0_LQC2(1, 0, center);
-        VU0_QMTC2(2, bits);
-        VU0_OP("vdiv Q, $vf0w, $vf2x");
-        VU0_OP("vwaitq");
-        VU0_OP("vmulq.xyz $vf1, $vf1, Q");
-        VU0_SQC2(1, 0, center);
+        __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                         "qmtc2    %1, $vf2\n"
+                         "vdiv     Q, $vf0w, $vf2x\n"
+                         "vwaitq\n"
+                         "vmulq.xyz $vf1, $vf1, Q\n"
+                         "sqc2     $vf1, 0(%0)"
+                         :
+                         : "r"(center), "r"(bits)
+                         : "memory");
     }
     func_002DCE08(actor->position, transform, center);
     actor->position[3] = 1.0f;

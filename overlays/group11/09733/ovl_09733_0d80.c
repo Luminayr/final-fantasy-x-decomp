@@ -48,8 +48,11 @@ OvlCtx *ovl_09733_0d80(int idx)
 
     fn_ovl_3b88(g_ovl_mgr, ctx, e->w18, 0, e->f10, 0, 0);
     dst = &ctx->vD0;
-    MMI_COPY_LQ_A3(dst, &e->pos);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(&e->pos)
+                     : "$7", "memory");
     ctx->fC4 = e->f14;
     return ctx;
 }

@@ -100,8 +100,11 @@ s32 ovl_09329_0970(void)
 
     s4 = D_01B06E50;
     func_01B03F88(ctx, s4, ARG_A2, 4, ARG_T0, 0, 0.12f);
-    MMI_COPY_LQ_A3(&s4->trans, &v00);
-    MMI_COPY_SQ_A3(&s4->trans);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(&s4->trans), "r"(&v00)
+                     : "$7", "memory");
     {
         s32 r = func_002EFD78() % 5;
         s4->rot.v.y = f20;
@@ -113,8 +116,11 @@ s32 ovl_09329_0970(void)
 
     {
         Work2A0 *s1 = D_01B06540;
-        MMI_COPY_LQ_A3(&s1->pos, &s4->trans);
-        MMI_COPY_SQ_A3(&s1->pos);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(&s1->pos), "r"(&s4->trans)
+                         : "$7", "memory");
         func_01B01668(0, &s1->pos260, 1);
         s4++;
         s1->w290 = 4;
@@ -126,14 +132,20 @@ s32 ovl_09329_0970(void)
         s1++;
         for (i = 0; i < 2; i++, s5 += 2, s1++) {
             func_01B03F88(ctx, s4, ARG_A2, s5, ARG_T0, 0, 0.12f);
-            MMI_COPY_LQ_A3(&s4->trans, &v00);
-            MMI_COPY_SQ_A3(&s4->trans);
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(&s4->trans), "r"(&v00)
+                             : "$7", "memory");
             s4->rot.v.y = f20;
             s4->trans.v.y += D_01B004C8[func_002EFD78() % 5];
             {
                 void *p = &s1->pos;
-                MMI_COPY_LQ_A3(p, &s4->trans);
-                MMI_COPY_SQ_A3(p);
+                __asm__ volatile("lq       $7, 0(%1)\n"
+                                 "sq       $7, 0(%0)"
+                                 :
+                                 : "r"(p), "r"(&s4->trans)
+                                 : "$7", "memory");
             }
             func_01B01668(0, &s1->pos260, 3);
             s4++;

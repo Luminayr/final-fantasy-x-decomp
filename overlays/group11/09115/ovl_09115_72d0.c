@@ -132,16 +132,19 @@ draw:
                 mat[0][0] = scale;
                 sc[0] = eff_sin_t[(rot >> 4) & 0xFFF];
                 sc[1] = eff_sin_t[((rot + 0x4000) >> 4) & 0xFFF];
-                VU0_LQC2(31, 0, sc);
-                VU0_LQC2(30, 0, mat);
-                VU0_LQC2(29, 0x10, mat);
-                VU0_OP("vmove.xyzw $vf28, $vf30");
-                VU0_OP("vmulay.xyzw ACC, $vf30, $vf31y");
-                VU0_OP("vmaddx.xyzw $vf30, $vf29, $vf31x");
-                VU0_SQC2(30, 0, mat);
-                VU0_OP("vmulay.xyzw ACC, $vf29, $vf31y");
-                VU0_OP("vmsubx.xyzw $vf29, $vf28, $vf31x");
-                VU0_SQC2(29, 0x10, mat);
+                __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                                 "lqc2     $vf30, 0(%1)\n"
+                                 "lqc2     $vf29, 0x10(%1)\n"
+                                 "vmove.xyzw $vf28, $vf30\n"
+                                 "vmulay.xyzw ACC, $vf30, $vf31y\n"
+                                 "vmaddx.xyzw $vf30, $vf29, $vf31x\n"
+                                 "sqc2     $vf30, 0(%1)\n"
+                                 "vmulay.xyzw ACC, $vf29, $vf31y\n"
+                                 "vmsubx.xyzw $vf29, $vf28, $vf31x\n"
+                                 "sqc2     $vf29, 0x10(%1)"
+                                 :
+                                 : "r"(sc), "r"(mat)
+                                 : "memory");
                 {
                     /* DEBT(FAKE): retail keeps the matrix address live in a callee-saved
                      * register across the loop but rebuilds it from sp for this call. */

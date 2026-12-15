@@ -8,8 +8,11 @@
 
 static inline void copy_vec(void *dst, void *src)
 {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 extern u8 D_01B90BC0[];
@@ -78,8 +81,11 @@ s32 ovl_09295_0940(void)
         register float *dst __asm__("$3");
         func_01B042E0(mgr, e0, 1, 0x1D, 0, 0, 0.5f);
         dst = e0->trans.f;
-        MMI_COPY_LQ_A3(dst, v00);
-        MMI_COPY_SQ_A3(dst);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(dst), "r"(v00)
+                         : "$7", "memory");
         e0->trans.f[1] -= 4.0f;
         e0->rot.v.y = func_01B01898(-1);
     }

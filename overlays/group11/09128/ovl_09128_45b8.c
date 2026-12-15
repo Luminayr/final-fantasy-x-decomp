@@ -194,22 +194,28 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
     {
         float *p1 = vec_one;
         register float *p2 __asm__("$2") = vec_half;
-        VU0_OP("vsub.xyzw $vf21, $vf0, $vf0");
-        VU0_LQC2(25, 0x0, p1);
-        VU0_LQC2(19, 0x0, p2);
+        __asm__ volatile("vsub.xyzw $vf21, $vf0, $vf0\n"
+                         "lqc2     $vf25, 0x0(%0)\n"
+                         "lqc2     $vf19, 0x0(%1)"
+                         :
+                         : "r"(p1), "r"(p2)
+                         : "memory");
     }
     {
         register u_long64 c_max __asm__("$7") = 0x4580000045800000ULL;
         VU0_QMTC2_NI(20, c_max);
     }
-    VU0_LQC2(5, 0x00, rot_mtx);
-    VU0_LQC2(6, 0x10, rot_mtx);
-    VU0_LQC2(7, 0x20, rot_mtx);
-    VU0_LQC2(8, 0x30, rot_mtx);
-    VU0_LQC2(1, 0x00, mtx);
-    VU0_LQC2(2, 0x10, mtx);
-    VU0_LQC2(3, 0x20, mtx);
-    VU0_LQC2(4, 0x30, mtx);
+    __asm__ volatile("lqc2     $vf5, 0x00(%0)\n"
+                     "lqc2     $vf6, 0x10(%0)\n"
+                     "lqc2     $vf7, 0x20(%0)\n"
+                     "lqc2     $vf8, 0x30(%0)\n"
+                     "lqc2     $vf1, 0x00(%1)\n"
+                     "lqc2     $vf2, 0x10(%1)\n"
+                     "lqc2     $vf3, 0x20(%1)\n"
+                     "lqc2     $vf4, 0x30(%1)"
+                     :
+                     : "r"(rot_mtx), "r"(mtx)
+                     : "memory");
 
     rem = *(s16 *)(model + 0x10);
     if (rem > 0) {
@@ -280,14 +286,20 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                         *(u32 *)(s2 + 4) = s0[1];
                         *(u32 *)(s2 + 8) = s0[2];
                         *(s32 *)(s2 + 12) = div_alpha(s0[3] * alpha_scale, 128);
-                        MMI_COPY_LQ_A3(t3, s2);
-                        MMI_COPY_SQ_A3(t3);
+                        __asm__ volatile("lq       $7, 0(%1)\n"
+                                         "sq       $7, 0(%0)"
+                                         :
+                                         : "r"(t3), "r"(s2)
+                                         : "$7", "memory");
                         t3 += 0x10;
                         s2 += 0x10;
-                        VU0_OP("vftoi4.xyzw $vf31, $vf22");
-                        VU0_SQC2(31, 0x0, s2);
-                        MMI_COPY_LQ_A3(t3, s2);
-                        MMI_COPY_SQ_A3(t3);
+                        __asm__ volatile("vftoi4.xyzw $vf31, $vf22\n"
+                                         "sqc2     $vf31, 0x0(%0)\n"
+                                         "lq       $7, 0(%0)\n"
+                                         "sq       $7, 0(%1)"
+                                         :
+                                         : "r"(s2), "r"(t3)
+                                         : "memory", "$7");
                         t3 += 0x10;
                         s2 += 0x10;
 
@@ -311,14 +323,20 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                             s32 d128 = 128;
                             *(s32 *)(s2 + 12) = div_alpha(s0[7] * alpha_scale, d128);
                         }
-                        MMI_COPY_LQ_A3(t3, s2);
-                        MMI_COPY_SQ_A3(t3);
+                        __asm__ volatile("lq       $7, 0(%1)\n"
+                                         "sq       $7, 0(%0)"
+                                         :
+                                         : "r"(t3), "r"(s2)
+                                         : "$7", "memory");
                         t3 += 0x10;
                         s2 += 0x10;
-                        VU0_OP("vftoi4.xyzw $vf31, $vf23");
-                        VU0_SQC2(31, 0x0, s2);
-                        MMI_COPY_LQ_A3(t3, s2);
-                        MMI_COPY_SQ_A3(t3);
+                        __asm__ volatile("vftoi4.xyzw $vf31, $vf23\n"
+                                         "sqc2     $vf31, 0x0(%0)\n"
+                                         "lq       $7, 0(%0)\n"
+                                         "sq       $7, 0(%1)"
+                                         :
+                                         : "r"(s2), "r"(t3)
+                                         : "memory", "$7");
                         t3 += 0x10;
                         s2 += 0x10;
 
@@ -341,29 +359,35 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                             s32 d128 = 128;
                             *(s32 *)(s2 + 12) = div_alpha(s0[11] * alpha_scale, d128);
                         }
-                        MMI_COPY_LQ_A3(t3, s2);
-                        MMI_COPY_SQ_A3(t3);
+                        __asm__ volatile("lq       $7, 0(%1)\n"
+                                         "sq       $7, 0(%0)"
+                                         :
+                                         : "r"(t3), "r"(s2)
+                                         : "$7", "memory");
                         t3 += 0x10;
                         s2 += 0x10;
-                        VU0_OP("vftoi4.xyzw $vf31, $vf24");
-                        VU0_SQC2(31, 0x0, s2);
-                        MMI_COPY_LQ_A3(t3, s2);
-                        MMI_COPY_SQ_A3(t3);
+                        __asm__ volatile("vftoi4.xyzw $vf31, $vf24\n"
+                                         "sqc2     $vf31, 0x0(%0)\n"
+                                         "lq       $7, 0(%0)\n"
+                                         "sq       $7, 0(%1)"
+                                         :
+                                         : "r"(s2), "r"(t3)
+                                         : "memory", "$7");
                         s2 += 0x10;
 
-                        VU0_OP("vnop");
-                        VU0_CTC2_NI_ZERO(16);
-                        VU0_OP("vsub.xyw $vf30, $vf22, $vf21");
-                        VU0_OP("vsub.xy $vf30, $vf20, $vf22");
-                        VU0_OP("vsub.xyw $vf30, $vf23, $vf21");
-                        VU0_OP("vsub.xy $vf30, $vf20, $vf23");
-                        VU0_OP("vsub.xyw $vf30, $vf24, $vf21");
-                        VU0_OP("vsub.xy $vf30, $vf20, $vf24");
-                        VU0_OP("vnop");
-                        VU0_OP("vnop");
-                        VU0_OP("vnop");
-                        VU0_OP("vnop");
-                        VU0_OP("vnop");
+                        __asm__ volatile("vnop\n"
+                                         "ctc2.ni  $0, $vi16\n"
+                                         "vsub.xyw $vf30, $vf22, $vf21\n"
+                                         "vsub.xy  $vf30, $vf20, $vf22\n"
+                                         "vsub.xyw $vf30, $vf23, $vf21\n"
+                                         "vsub.xy  $vf30, $vf20, $vf23\n"
+                                         "vsub.xyw $vf30, $vf24, $vf21\n"
+                                         "vsub.xy  $vf30, $vf20, $vf24\n"
+                                         "vnop\n"
+                                         "vnop\n"
+                                         "vnop\n"
+                                         "vnop\n"
+                                         "vnop");
 
                         {
                             register u32 clip __asm__("$7");

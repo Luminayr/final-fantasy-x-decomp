@@ -44,8 +44,11 @@ void func_01B04200(P8Task *task) {
     m0[5] = 0.002f;
     m0[0] = 0.002f;
     func_002DD3C0(m0, m0, s2->mesh.modelRotation);
-    MMI_COPY_LQ_A3(&m0[12], s2->mesh.modelPosition);
-    MMI_COPY_SQ_A3(&m0[12]);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(&m0[12]), "r"(s2->mesh.modelPosition)
+                     : "$7", "memory");
     func_002DCE38(m0, m2, m0);
     func_002DCE38(m0, m1, m0);
 

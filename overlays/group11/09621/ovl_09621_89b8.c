@@ -1082,12 +1082,18 @@ again:
                 register float *res_a1 __asm__("$5");
                 float *pos_v0;
                 float f25;
-                VU0_LQC2(31, 0, sum);
-                VU0_LQC2(29, 0, pos_a0);
+                __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                                 "lqc2     $vf29, 0(%1)"
+                                 :
+                                 : "r"(sum), "r"(pos_a0)
+                                 : "memory");
                 inv_v0 = inverse;
-                VU0_QMTC2(30, inv_v0);
-                VU0_OP("vmulx.xyz $vf29, $vf31, $vf30x");
-                VU0_SQC2(29, 0, pos_a0);
+                __asm__ volatile("qmtc2    %0, $vf30\n"
+                                 "vmulx.xyz $vf29, $vf31, $vf30x\n"
+                                 "sqc2     $vf29, 0(%1)"
+                                 :
+                                 : "r"(inv_v0), "r"(pos_a0)
+                                 : "memory");
                 res_a1 = ACD_V(float *, r[SLOT_RESULT]);
                 /* DEBT(FAKE): Reserve output registers before the following assignments. */
                 pos_v0 = pos_a0;

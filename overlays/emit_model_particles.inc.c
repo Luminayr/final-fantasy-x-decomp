@@ -109,8 +109,11 @@ void EMIT_PARTICLES(void) {
             /* DEBT(ORDER): Prevent memory operations from moving across this point. */
             model->update = callback;
             position = refs[0];
-            MMI_COPY_LQ_A3(position, refs[1]);
-            MMI_COPY_SQ_A3(position);
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(position), "r"(refs[1])
+                             : "$7", "memory");
             phase = 2;
             emitter->phase = phase;
         }

@@ -44,12 +44,13 @@ extern void func_002DCE08(Vector, Matrix, const Vector);
 static __inline__ int negative_x(void)
 {
     int flags;
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_CFC2(flags, 17);
+    __asm__ volatile("vnop\n"
+                     "vnop\n"
+                     "vnop\n"
+                     "vnop\n"
+                     "vnop\n"
+                     "cfc2     %0, $vi17"
+                     : "=r"(flags));
     return flags & 0x80;
 }
 
@@ -89,12 +90,15 @@ int TRACE_MODEL(MdcHdr *model, const Vector direction, const Vector origin, Vect
         func_002DCF48(trace->world_to_mesh, trace->mesh_to_world);
         func_002DCE08(trace->local_direction, trace->world_to_mesh, trace->direction);
         func_002DCE08(trace->local_origin, trace->world_to_mesh, trace->origin);
-        VU0_LQC2(1, 0, trace->local_direction);
-        VU0_LQC2(2, 0, trace->local_origin);
-        VU0_LQC2(9, 0, trace->mesh_to_world);
-        VU0_LQC2(10, 16, trace->mesh_to_world);
-        VU0_LQC2(11, 32, trace->mesh_to_world);
-        VU0_LQC2(12, 48, trace->mesh_to_world);
+        __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                         "lqc2     $vf2, 0(%1)\n"
+                         "lqc2     $vf9, 0(%2)\n"
+                         "lqc2     $vf10, 16(%2)\n"
+                         "lqc2     $vf11, 32(%2)\n"
+                         "lqc2     $vf12, 48(%2)"
+                         :
+                         : "r"(trace->local_direction), "r"(trace->local_origin), "r"(trace->mesh_to_world)
+                         : "memory");
 
         {
             int packet_type = TRIANGLE_PACKET;
@@ -115,28 +119,31 @@ int TRACE_MODEL(MdcHdr *model, const Vector direction, const Vector origin, Vect
                     /* DEBT(REG): Keep c in $5 for the VU0_LQC2 operands. */
                     register Vector *c __asm__("$5") = vertices + triangle->vertex[2];
                     int sign, mode;
-                    VU0_LQC2(3, 0, a);
-                    VU0_LQC2(4, 0, b);
-                    VU0_LQC2(5, 0, c);
-                    VU0_OP("vsub.xyz $vf31, $vf4, $vf3");
-                    VU0_OP("vsub.xyz $vf30, $vf5, $vf4");
-                    VU0_OP("vopmula.xyz ACC, $vf31, $vf30");
-                    VU0_OP("vopmsub.xyz $vf6, $vf30, $vf31");
+                    __asm__ volatile("lqc2     $vf3, 0(%0)\n"
+                                     "lqc2     $vf4, 0(%1)\n"
+                                     "lqc2     $vf5, 0(%2)\n"
+                                     "vsub.xyz $vf31, $vf4, $vf3\n"
+                                     "vsub.xyz $vf30, $vf5, $vf4\n"
+                                     "vopmula.xyz ACC, $vf31, $vf30\n"
+                                     "vopmsub.xyz $vf6, $vf30, $vf31"
+                                     :
+                                     : "r"(a), "r"(b), "r"(c)
+                                     : "memory");
                     DOT_NORMAL("vf29", "vf1", "vf29");
                     DOT_NORMAL("vf28", "vf3", "vf7");
                     DOT_NORMAL("vf28", "vf2", "vf28");
-                    VU0_OP("vsub.x $vf28, $vf28, $vf7");
                     /* The hit is local_origin minus Q times local_direction. */
-                    VU0_OP("vdiv Q, $vf28x, $vf29x");
-                    VU0_OP("vsub.xyz $vf29, $vf3, $vf5");
-                    VU0_OP("vnop");
-                    VU0_OP("vnop");
-                    VU0_OP("vnop");
-                    VU0_OP("vnop");
-                    VU0_OP("vnop");
-                    VU0_OP("vnop");
-                    VU0_OP("vmulq.xyz $vf28, $vf1, Q");
-                    VU0_OP("vsub.xyz $vf8, $vf2, $vf28");
+                    __asm__ volatile("vsub.x   $vf28, $vf28, $vf7\n"
+                                     "vdiv     Q, $vf28x, $vf29x\n"
+                                     "vsub.xyz $vf29, $vf3, $vf5\n"
+                                     "vnop\n"
+                                     "vnop\n"
+                                     "vnop\n"
+                                     "vnop\n"
+                                     "vnop\n"
+                                     "vnop\n"
+                                     "vmulq.xyz $vf28, $vf1, Q\n"
+                                     "vsub.xyz $vf8, $vf2, $vf28");
 
                     VU0_OP("vsub.xyz $vf28, $vf8, $vf4");
                     EDGE_TEST("vf31");
@@ -156,8 +163,11 @@ int TRACE_MODEL(MdcHdr *model, const Vector direction, const Vector origin, Vect
                         goto next;
                     /* VU writes only x. Reloading and storing this quadword preserves
                        the hit flag and traversal counters in its upper lanes. */
-                    VU0_LQC2(31, 208, trace);
-                    VU0_OP("vsubq.x $vf30, $vf31, Q");
+                    __asm__ volatile("lqc2     $vf31, 208(%0)\n"
+                                     "vsubq.x  $vf30, $vf31, Q"
+                                     :
+                                     : "r"(trace)
+                                     : "memory");
                     sign = negative_x();
                     /* DEBT(ORDER): Keep sign live across this point. */
                     __asm__("" : "+r"(sign));
@@ -174,16 +184,22 @@ select_maximum:
                     if (sign)
                         goto next;
                     __asm__ volatile("1:");
-                    VU0_OP("vaddq.x $vf31, $vf0, Q");
-                    VU0_SQC2(31, 208, trace);
                     /* DEBT(FAKE): MIPS_ADDI0 explicitly selects the instruction for sign, 1. */
-                    MIPS_ADDI0(sign, 1);
+                    __asm__ volatile("vaddq.x  $vf31, $vf0, Q\n"
+                                     "sqc2     $vf31, 208(%1)\n"
+                                     "addi     %0, $0, 1"
+                                     : "=r"(sign)
+                                     : "r"(trace)
+                                     : "memory");
                     trace->hit = sign;
-                    VU0_OP("vmulax.xyzw ACC, $vf9, $vf8x");
-                    VU0_OP("vmadday.xyzw ACC, $vf10, $vf8y");
-                    VU0_OP("vmaddaz.xyzw ACC, $vf11, $vf8z");
-                    VU0_OP("vmaddw.xyzw $vf31, $vf12, $vf0w");
-                    VU0_SQC2(31, 0, out);
+                    __asm__ volatile("vmulax.xyzw ACC, $vf9, $vf8x\n"
+                                     "vmadday.xyzw ACC, $vf10, $vf8y\n"
+                                     "vmaddaz.xyzw ACC, $vf11, $vf8z\n"
+                                     "vmaddw.xyzw $vf31, $vf12, $vf0w\n"
+                                     "sqc2     $vf31, 0(%0)"
+                                     :
+                                     : "r"(out)
+                                     : "memory");
 next:
                     /* DEBT(ORDER): Prevent memory operations from moving across this point. */
                     __asm__ volatile("" ::: "memory");

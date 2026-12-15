@@ -48,8 +48,11 @@ void ovl_09649_01b01318(void)
     rot[2] = 0.0f;
     rot[3] = 0.0f;
 
-    MMI_COPY_LQ_A3(v0, s3->v1480);
-    MMI_COPY_SQ_A3(v0);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(v0), "r"(s3->v1480)
+                     : "$7", "memory");
     func_01B077F0(rot, v0, off);
 
     a = s3->ang - 1.74532926f;
@@ -68,11 +71,14 @@ void ovl_09649_01b01318(void)
         float *dst;
         dst = m0[3];
         __asm__ volatile("" : "+r"(dst));
-        MIPS_MFC1(bits, sc);
-        VU0_LQC2(1, 0, v0);
-        VU0_QMTC2(2, bits);
-        VU0_OP("vmulx.xyz $vf1, $vf1, $vf2x");
-        VU0_SQC2(1, 0, dst);
+        __asm__ volatile("mfc1     %0, %1\n"
+                         "lqc2     $vf1, 0(%2)\n"
+                         "qmtc2    %0, $vf2\n"
+                         "vmulx.xyz $vf1, $vf1, $vf2x\n"
+                         "sqc2     $vf1, 0(%3)"
+                         : "=&r"(bits)
+                         : "f"(sc), "r"(v0), "r"(dst)
+                         : "memory");
     }
 
     func_002DCF48(&m1[0][0], &m0[0][0]);
@@ -89,9 +95,15 @@ void ovl_09649_01b01318(void)
 
     {
         float *pcc0 = s3->v1510;
-        MMI_COPY_LQ_A3(pcc0, pmin);
-        MMI_COPY_SQ_A3(pcc0);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(pcc0), "r"(pmin)
+                         : "$7", "memory");
     }
-    MMI_COPY_LQ_A3(s3->v1520, pmax);
-    MMI_COPY_SQ_A3(s3->v1520);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(s3->v1520), "r"(pmax)
+                     : "$7", "memory");
 }

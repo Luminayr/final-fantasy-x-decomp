@@ -38,8 +38,11 @@ void func_01B07938(ScreenProjection *a0)
     case 4: {
         P9Camera *p = func_01B05B40(a0->target);
         if (p->useTransform == 0) {
-            MMI_COPY_LQ_A3(pos, &p->ref0);
-            MMI_COPY_SQ_A3(pos);
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(pos), "r"(&p->ref0)
+                             : "$7", "memory");
         } else {
             func_002DCE08(pos, p, &p->ref0);
         }

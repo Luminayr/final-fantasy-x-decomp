@@ -186,8 +186,11 @@ void func_01B11280(Ovl09114Ctx1280 *ctx) {
             {
                 float *src = ((Ovl09114VecNode1280 *)sub0.node)->vec20;
                 float *dst = node->vec30;
-                VU0_LQC2(31, 0, src);
-                VU0_SQC2(31, 0, dst);
+                __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                                 "sqc2     $vf31, 0(%1)"
+                                 :
+                                 : "r"(src), "r"(dst)
+                                 : "memory");
             }
         }
 
@@ -198,21 +201,27 @@ void func_01B11280(Ovl09114Ctx1280 *ctx) {
             {
                 float *src = ((Ovl09114VecNode1280 *)sub1.node)->vec20;
                 float *dst = node->vec50;
-                VU0_LQC2(31, 0, src);
-                VU0_SQC2(31, 0, dst);
+                __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                                 "sqc2     $vf31, 0(%1)"
+                                 :
+                                 : "r"(src), "r"(dst)
+                                 : "memory");
             }
         }
 
         switch (node->unk13A) {
         case 0:
             base = node->vec20;
-            VU0_LQC2(31, 0, base);
-            VU0_LQC2(30, 16, base);
-            VU0_LQC2(29, 64, base);
-            VU0_OP("vsub.xyz $vf31, $vf31, $vf30");
-            VU0_OP("vmulx.xyz $vf31, $vf31, $vf29x");
-            VU0_OP("vadd.xyz $vf30, $vf30, $vf31");
-            VU0_SQC2(30, 0, base);
+            __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                             "lqc2     $vf30, 16(%0)\n"
+                             "lqc2     $vf29, 64(%0)\n"
+                             "vsub.xyz $vf31, $vf31, $vf30\n"
+                             "vmulx.xyz $vf31, $vf31, $vf29x\n"
+                             "vadd.xyz $vf30, $vf30, $vf31\n"
+                             "sqc2     $vf30, 0(%0)"
+                             :
+                             : "r"(base)
+                             : "memory");
             break;
         case 1:
             node->unk120 -= (1.0f / 30.0f);
@@ -230,25 +239,31 @@ void func_01B11280(Ovl09114Ctx1280 *ctx) {
         }
 
         if (node->unk139 == 0) {
-            VU0_LQC2(31, 32, base);
-            VU0_LQC2(30, 48, base);
-            VU0_LQC2(29, 64, base);
-            VU0_OP("vsub.xyz $vf31, $vf31, $vf30");
-            VU0_OP("vmuly.xyz $vf31, $vf31, $vf29y");
-            VU0_OP("vadd.xyz $vf30, $vf30, $vf31");
-            VU0_SQC2(30, 32, base);
+            __asm__ volatile("lqc2     $vf31, 32(%0)\n"
+                             "lqc2     $vf30, 48(%0)\n"
+                             "lqc2     $vf29, 64(%0)\n"
+                             "vsub.xyz $vf31, $vf31, $vf30\n"
+                             "vmuly.xyz $vf31, $vf31, $vf29y\n"
+                             "vadd.xyz $vf30, $vf30, $vf31\n"
+                             "sqc2     $vf30, 32(%0)"
+                             :
+                             : "r"(base)
+                             : "memory");
         }
 
         if (node->unk13B == 0) {
-            VU0_LQC2(29, 192, base);
-            VU0_LQC2(28, 208, base);
-            VU0_LQC2(31, 160, base);
-            VU0_LQC2(30, 176, base);
-            VU0_OP("vmul.xyz $vf29, $vf29, $vf28");
-            VU0_OP("vmul.xyz $vf28, $vf30, $vf29");
-            VU0_OP("vadd.xyz $vf31, $vf31, $vf28");
-            VU0_SQC2(29, 192, base);
-            VU0_SQC2(31, 144, base);
+            __asm__ volatile("lqc2     $vf29, 192(%0)\n"
+                             "lqc2     $vf28, 208(%0)\n"
+                             "lqc2     $vf31, 160(%0)\n"
+                             "lqc2     $vf30, 176(%0)\n"
+                             "vmul.xyz $vf29, $vf29, $vf28\n"
+                             "vmul.xyz $vf28, $vf30, $vf29\n"
+                             "vadd.xyz $vf31, $vf31, $vf28\n"
+                             "sqc2     $vf29, 192(%0)\n"
+                             "sqc2     $vf31, 144(%0)"
+                             :
+                             : "r"(base)
+                             : "memory");
         }
 
         if (node->unk9C == 0) {
@@ -295,16 +310,19 @@ void func_01B11280(Ovl09114Ctx1280 *ctx) {
 
         if ((node->unk130 & 8) != 0) {
             if ((node->unk130 & 1) != 0) {
-                VU0_LQC2(28, 128, base);
-                VU0_LQC2(27, 0, base);
-                VU0_LQC2(31, 0, m0);
-                VU0_LQC2(30, 16, m0);
-                VU0_LQC2(29, 32, m0);
-                VU0_OP("vmulax.xyz ACC, $vf31, $vf28x");
-                VU0_OP("vmadday.xyz ACC, $vf30, $vf28y");
-                VU0_OP("vmaddz.xyz $vf28, $vf29, $vf28z");
-                VU0_OP("vsub.xyz $vf28, $vf27, $vf28");
-                VU0_SQC2(28, 48, base);
+                __asm__ volatile("lqc2     $vf28, 128(%0)\n"
+                                 "lqc2     $vf27, 0(%0)\n"
+                                 "lqc2     $vf31, 0(%1)\n"
+                                 "lqc2     $vf30, 16(%1)\n"
+                                 "lqc2     $vf29, 32(%1)\n"
+                                 "vmulax.xyz ACC, $vf31, $vf28x\n"
+                                 "vmadday.xyz ACC, $vf30, $vf28y\n"
+                                 "vmaddz.xyz $vf28, $vf29, $vf28z\n"
+                                 "vsub.xyz $vf28, $vf27, $vf28\n"
+                                 "sqc2     $vf28, 48(%0)"
+                                 :
+                                 : "r"(base), "r"(m0)
+                                 : "memory");
             }
         }
 

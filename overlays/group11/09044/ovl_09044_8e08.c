@@ -161,16 +161,19 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
     func_002B56D8(buf, mtx2, mtx1);
     {
         void *v90p = &node->v90;
-        VU0_LQC2(12, 0x00, mtx0);
-        VU0_LQC2(13, 0x10, mtx0);
-        VU0_LQC2(14, 0x20, mtx0);
-        VU0_LQC2(15, 0x30, mtx0);
-        VU0_LQC2(16, 0x00, buf2);
-        VU0_LQC2(17, 0x10, buf2);
-        VU0_LQC2(18, 0x20, buf2);
-        VU0_LQC2(19, 0x30, buf2);
-        VU0_LQC2(20, 0x1200, buf2);
-        VU0_LQC2(21, 0x00, v90p);
+        __asm__ volatile("lqc2     $vf12, 0x00(%0)\n"
+                         "lqc2     $vf13, 0x10(%0)\n"
+                         "lqc2     $vf14, 0x20(%0)\n"
+                         "lqc2     $vf15, 0x30(%0)\n"
+                         "lqc2     $vf16, 0x00(%1)\n"
+                         "lqc2     $vf17, 0x10(%1)\n"
+                         "lqc2     $vf18, 0x20(%1)\n"
+                         "lqc2     $vf19, 0x30(%1)\n"
+                         "lqc2     $vf20, 0x1200(%1)\n"
+                         "lqc2     $vf21, 0x00(%2)"
+                         :
+                         : "r"(mtx0), "r"(buf2), "r"(v90p)
+                         : "memory");
     }
 
     buf->f1200 = node->f30;
@@ -188,8 +191,11 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
     }
     buf->v1210 = node->v90;
 
-    MMI_SQ_ZERO(0x1020, buf);
-    MMI_SQ_ZERO(0x1030, buf);
+    __asm__ volatile("sq       $0, 0x1020(%0)\n"
+                     "sq       $0, 0x1030(%0)"
+                     :
+                     : "r"(buf)
+                     : "memory");
 
     {
         /* DEBT(REG): Keep the triangle index in t6 across bank submissions. */
@@ -213,32 +219,41 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                 /* DEBT(FAKE): Reproduce the unused zero assigned at each triangle entry. */
                 __asm__ volatile("" : "+r"(a0_z));
 
-                VU0_LQC2(24, 0x40, tr);
-                VU0_OP("vsub.xyz $vf24xyz, $vf24xyz, $vf21xyz");
-                VU0_OP("vmul.xyz $vf24xyz, $vf24xyz, $vf24xyz");
-                VU0_OP("vaddy.z $vf24z, $vf24z, $vf24y");
-                VU0_OP("vsqrt Q, $vf24z");
-                VU0_OP("vwaitq");
-                VU0_OP("vaddq.x $vf24x, $vf0x, Q");
-                VU0_SQC2(24, 0x1280, buf);
+                __asm__ volatile("lqc2     $vf24, 0x40(%0)\n"
+                                 "vsub.xyz $vf24xyz, $vf24xyz, $vf21xyz\n"
+                                 "vmul.xyz $vf24xyz, $vf24xyz, $vf24xyz\n"
+                                 "vaddy.z  $vf24z, $vf24z, $vf24y\n"
+                                 "vsqrt    Q, $vf24z\n"
+                                 "vwaitq\n"
+                                 "vaddq.x  $vf24x, $vf0x, Q\n"
+                                 "sqc2     $vf24, 0x1280(%1)"
+                                 :
+                                 : "r"(tr), "r"(buf)
+                                 : "memory");
 
-                VU0_LQC2(25, 0x50, tr);
-                VU0_OP("vsub.xyz $vf25xyz, $vf25xyz, $vf21xyz");
-                VU0_OP("vmul.xyz $vf25xyz, $vf25xyz, $vf25xyz");
-                VU0_OP("vaddy.z $vf25z, $vf25z, $vf25y");
-                VU0_OP("vsqrt Q, $vf25z");
-                VU0_OP("vwaitq");
-                VU0_OP("vaddq.x $vf25x, $vf0x, Q");
-                VU0_SQC2(25, 0x1290, buf);
+                __asm__ volatile("lqc2     $vf25, 0x50(%0)\n"
+                                 "vsub.xyz $vf25xyz, $vf25xyz, $vf21xyz\n"
+                                 "vmul.xyz $vf25xyz, $vf25xyz, $vf25xyz\n"
+                                 "vaddy.z  $vf25z, $vf25z, $vf25y\n"
+                                 "vsqrt    Q, $vf25z\n"
+                                 "vwaitq\n"
+                                 "vaddq.x  $vf25x, $vf0x, Q\n"
+                                 "sqc2     $vf25, 0x1290(%1)"
+                                 :
+                                 : "r"(tr), "r"(buf)
+                                 : "memory");
 
-                VU0_LQC2(26, 0x60, tr);
-                VU0_OP("vsub.xyz $vf26xyz, $vf26xyz, $vf21xyz");
-                VU0_OP("vmul.xyz $vf26xyz, $vf26xyz, $vf26xyz");
-                VU0_OP("vaddy.z $vf26z, $vf26z, $vf26y");
-                VU0_OP("vsqrt Q, $vf26z");
-                VU0_OP("vwaitq");
-                VU0_OP("vaddq.x $vf26x, $vf0x, Q");
-                VU0_SQC2(26, 0x12A0, buf);
+                __asm__ volatile("lqc2     $vf26, 0x60(%0)\n"
+                                 "vsub.xyz $vf26xyz, $vf26xyz, $vf21xyz\n"
+                                 "vmul.xyz $vf26xyz, $vf26xyz, $vf26xyz\n"
+                                 "vaddy.z  $vf26z, $vf26z, $vf26y\n"
+                                 "vsqrt    Q, $vf26z\n"
+                                 "vwaitq\n"
+                                 "vaddq.x  $vf26x, $vf0x, Q\n"
+                                 "sqc2     $vf26, 0x12A0(%1)"
+                                 :
+                                 : "r"(tr), "r"(buf)
+                                 : "memory");
 
                 {
                     /* DEBT(REG): The three distance comparisons read the outer radius from f0. */
@@ -323,56 +338,65 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                     __asm__ volatile("" : "+r"(t1) : : "memory");
                     t1 += 0x10;
 
-                    VU0_LQC2(24, 0x40, tr);
-                    VU0_LQC2(25, 0x50, tr);
-                    VU0_LQC2(26, 0x60, tr);
+                    __asm__ volatile("lqc2     $vf24, 0x40(%0)\n"
+                                     "lqc2     $vf25, 0x50(%0)\n"
+                                     "lqc2     $vf26, 0x60(%0)"
+                                     :
+                                     : "r"(tr)
+                                     : "memory");
 
-                    VU0_OP("vmulax.xyzw ACC, $vf16, $vf24x");
-                    VU0_OP("vmadday.xyzw ACC, $vf17, $vf24y");
-                    VU0_OP("vmaddaz.xyzw ACC, $vf18, $vf24z");
-                    VU0_OP("vmaddw.xyzw $vf24, $vf19, $vf0w");
-                    VU0_OP("vdiv Q, $vf0w, $vf24w");
-                    VU0_OP("vwaitq");
-                    VU0_OP("vmulq.xyz $vf24xyz, $vf24xyz, Q");
-                    VU0_OP("vmulq.w $vf24w, $vf0w, Q");
+                    __asm__ volatile("vmulax.xyzw ACC, $vf16, $vf24x\n"
+                                     "vmadday.xyzw ACC, $vf17, $vf24y\n"
+                                     "vmaddaz.xyzw ACC, $vf18, $vf24z\n"
+                                     "vmaddw.xyzw $vf24, $vf19, $vf0w\n"
+                                     "vdiv     Q, $vf0w, $vf24w\n"
+                                     "vwaitq\n"
+                                     "vmulq.xyz $vf24xyz, $vf24xyz, Q\n"
+                                     "vmulq.w  $vf24w, $vf0w, Q");
 
-                    VU0_OP("vmulax.xyzw ACC, $vf16, $vf25x");
-                    VU0_OP("vmadday.xyzw ACC, $vf17, $vf25y");
-                    VU0_OP("vmaddaz.xyzw ACC, $vf18, $vf25z");
-                    VU0_OP("vmaddw.xyzw $vf25, $vf19, $vf0w");
-                    VU0_OP("vdiv Q, $vf0w, $vf25w");
-                    VU0_OP("vwaitq");
-                    VU0_OP("vmulq.xyz $vf25xyz, $vf25xyz, Q");
-                    VU0_OP("vmulq.w $vf25w, $vf0w, Q");
+                    __asm__ volatile("vmulax.xyzw ACC, $vf16, $vf25x\n"
+                                     "vmadday.xyzw ACC, $vf17, $vf25y\n"
+                                     "vmaddaz.xyzw ACC, $vf18, $vf25z\n"
+                                     "vmaddw.xyzw $vf25, $vf19, $vf0w\n"
+                                     "vdiv     Q, $vf0w, $vf25w\n"
+                                     "vwaitq\n"
+                                     "vmulq.xyz $vf25xyz, $vf25xyz, Q\n"
+                                     "vmulq.w  $vf25w, $vf0w, Q");
 
-                    VU0_OP("vmulax.xyzw ACC, $vf16, $vf26x");
-                    VU0_OP("vmadday.xyzw ACC, $vf17, $vf26y");
-                    VU0_OP("vmaddaz.xyzw ACC, $vf18, $vf26z");
-                    VU0_OP("vmaddw.xyzw $vf26, $vf19, $vf0w");
-                    VU0_OP("vdiv Q, $vf0w, $vf26w");
-                    VU0_OP("vwaitq");
-                    VU0_OP("vmulq.xyz $vf26xyz, $vf26xyz, Q");
-                    VU0_OP("vmulq.w $vf26w, $vf0w, Q");
+                    __asm__ volatile("vmulax.xyzw ACC, $vf16, $vf26x\n"
+                                     "vmadday.xyzw ACC, $vf17, $vf26y\n"
+                                     "vmaddaz.xyzw ACC, $vf18, $vf26z\n"
+                                     "vmaddw.xyzw $vf26, $vf19, $vf0w\n"
+                                     "vdiv     Q, $vf0w, $vf26w\n"
+                                     "vwaitq\n"
+                                     "vmulq.xyz $vf26xyz, $vf26xyz, Q\n"
+                                     "vmulq.w  $vf26w, $vf0w, Q");
 
-                    VU0_OP("vftoi4.xyz $vf24xyz, $vf24xyz");
-                    VU0_OP("vftoi4.xyz $vf25xyz, $vf25xyz");
-                    VU0_OP("vftoi4.xyz $vf26xyz, $vf26xyz");
-                    VU0_SQC2(24, 0x40, t1);
-                    VU0_SQC2(25, 0x70, t1);
-                    VU0_SQC2(26, 0xA0, t1);
+                    __asm__ volatile("vftoi4.xyz $vf24xyz, $vf24xyz\n"
+                                     "vftoi4.xyz $vf25xyz, $vf25xyz\n"
+                                     "vftoi4.xyz $vf26xyz, $vf26xyz\n"
+                                     "sqc2     $vf24, 0x40(%0)\n"
+                                     "sqc2     $vf25, 0x70(%0)\n"
+                                     "sqc2     $vf26, 0xA0(%0)"
+                                     :
+                                     : "r"(t1)
+                                     : "memory");
                     *(u32 *)(t1 + 0x4C) = 0;
                     *(u32 *)(t1 + 0x7C) = 0;
                     *(u32 *)(t1 + 0xAC) = 0;
 
-                    VU0_LQC2(28, 0x10, tr);
-                    VU0_LQC2(29, 0x20, tr);
-                    VU0_LQC2(30, 0x30, tr);
-                    VU0_OP("vmulw.xyz $vf28xyz, $vf28xyz, $vf24w");
-                    VU0_OP("vmulw.xyz $vf29xyz, $vf29xyz, $vf25w");
-                    VU0_OP("vmulw.xyz $vf30xyz, $vf30xyz, $vf26w");
-                    VU0_SQC2(28, 0x20, t1);
-                    VU0_SQC2(29, 0x50, t1);
-                    VU0_SQC2(30, 0x80, t1);
+                    __asm__ volatile("lqc2     $vf28, 0x10(%0)\n"
+                                     "lqc2     $vf29, 0x20(%0)\n"
+                                     "lqc2     $vf30, 0x30(%0)\n"
+                                     "vmulw.xyz $vf28xyz, $vf28xyz, $vf24w\n"
+                                     "vmulw.xyz $vf29xyz, $vf29xyz, $vf25w\n"
+                                     "vmulw.xyz $vf30xyz, $vf30xyz, $vf26w\n"
+                                     "sqc2     $vf28, 0x20(%1)\n"
+                                     "sqc2     $vf29, 0x50(%1)\n"
+                                     "sqc2     $vf30, 0x80(%1)"
+                                     :
+                                     : "r"(tr), "r"(t1)
+                                     : "memory");
 
                     *(u_long64 *)(t1 + 0x00) = tr->tag00;
                     /* DEBT(ORDER): Write the texture data before its register selector. */
@@ -389,8 +413,10 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                     __asm__ volatile("" : : : "memory");
 
                     v0 = 0x80808080;
-                    MMI_OP2Z("pextlb", qcol, v0);
-                    MMI_OP2Z("pextlh", qcol, qcol);
+                    __asm__ volatile("pextlb   %0, $0, %1\n"
+                                     "pextlh   %0, $0, %0"
+                                     : "=r"(qcol)
+                                     : "r"(v0));
                     *(u_long128 *)(t1 + 0x30) = qcol;
                     *(u_long128 *)(t1 + 0x60) = qcol;
                     /* DEBT(ORDER): Write the first two vertex colors before the third. */

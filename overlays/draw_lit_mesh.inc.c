@@ -56,8 +56,8 @@ static inline unsigned clip_flags(void)
 {
     /* DEBT(REG): Keep flags in $7 for the VU0_CFC2 operands. */
     register unsigned flags __asm__("$7");
-    VU0_OP("vnop");
-    VU0_CTC2_NI_ZERO(16);
+    __asm__ volatile("vnop\n"
+                     "ctc2.ni  $0, $vi16");
 #define CHECK_VERTEX(reg) { \
     VU0_OP("vsub.xyw $vf30, $vf" #reg ", $vf21"); \
     VU0_OP("vsub.xy $vf30, $vf20, $vf" #reg); \
@@ -66,12 +66,13 @@ static inline unsigned clip_flags(void)
     CHECK_VERTEX(23);
     CHECK_VERTEX(24);
 #undef CHECK_VERTEX
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_CFC2(flags, 16);
+    __asm__ volatile("vnop\n"
+                     "vnop\n"
+                     "vnop\n"
+                     "vnop\n"
+                     "vnop\n"
+                     "cfc2     %0, $vi16"
+                     : "=r"(flags));
     return flags;
 }
 
@@ -258,12 +259,15 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
     { register u32 scale __asm__("$7") = 0x437f0000; VU0_CTC2(21, scale); }
     /* DEBT(REG): Keep limits_xy in $7 for the value 0x4580000045800000ULL. */
     { register unsigned long limits_xy __asm__("$7") = 0x4580000045800000ULL; VU0_QMTC2(20, limits_xy); }
-    VU0_OP("vsub.xyzw $vf21, $vf0, $vf0");
-    VU0_LQC2(17, 0, fog_params);
-    VU0_LQC2(1, 0, &transform);
-    VU0_LQC2(2, 16, &transform);
-    VU0_LQC2(3, 32, &transform);
-    VU0_LQC2(4, 48, &transform);
+    __asm__ volatile("vsub.xyzw $vf21, $vf0, $vf0\n"
+                     "lqc2     $vf17, 0(%0)\n"
+                     "lqc2     $vf1, 0(%1)\n"
+                     "lqc2     $vf2, 16(%1)\n"
+                     "lqc2     $vf3, 32(%1)\n"
+                     "lqc2     $vf4, 48(%1)"
+                     :
+                     : "r"(fog_params), "r"(&transform)
+                     : "memory");
 
     out = packet_bank(0);
     /* DEBT(ORDER): Keep out live across this point. */
@@ -358,11 +362,14 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
                     } else {
                         /* DEBT(ORDER): Require normal_ptr at this point to constrain instruction scheduling. */
                         __asm__("" : : "r"(normal_ptr));
-                        VU0_OP("vsub.xyz $vf31, $vf23, $vf22");
-                        VU0_OP("vsub.xyz $vf30, $vf24, $vf22");
-                        VU0_OP("vopmula.xyz ACC, $vf31, $vf30");
-                        VU0_OP("vopmsub.xyz $vf30, $vf30, $vf31");
-                        VU0_SQC2(30, 0, normal_ptr);
+                        __asm__ volatile("vsub.xyz $vf31, $vf23, $vf22\n"
+                                         "vsub.xyz $vf30, $vf24, $vf22\n"
+                                         "vopmula.xyz ACC, $vf31, $vf30\n"
+                                         "vopmsub.xyz $vf30, $vf30, $vf31\n"
+                                         "sqc2     $vf30, 0(%0)"
+                                         :
+                                         : "r"(normal_ptr)
+                                         : "memory");
                         if (normal[2] > 0.0f) {
                             shade_back(out - 8, back_addr);
                             shade_back(out - 5, back_addr);

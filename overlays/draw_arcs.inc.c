@@ -103,8 +103,8 @@ static inline void load_angle(long angle, float *table)
 
 static inline void scale_arc(void)
 {
-    VU0_OP("vmul.xz $vf31, $vf30, $vf31");
-    VU0_OP("vmulw.xz $vf31, $vf31, $vf31w");
+    __asm__ volatile("vmul.xz  $vf31, $vf30, $vf31\n"
+                     "vmulw.xz $vf31, $vf31, $vf31w");
 }
 
 /* Project the arc vertex and expand its packed color to GS register lanes. */
@@ -117,18 +117,23 @@ static inline void write_vertex(u8 *out_arg, Arc *arc_arg, ArcBuffer *buf)
     /* DEBT(REG): Keep col in $2 for the MMI_OP2Z operands. */
     register u_long128 col __asm__("$2");
     /* DEBT(ORDER): Require out, arc at this point to constrain instruction scheduling. */
-    VU0_OP("vmulax.xyzw ACC, $vf16, $vf31x");
-    VU0_OP("vmadday.xyzw ACC, $vf17, $vf31y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf18, $vf31z");
-    VU0_OP("vmaddw.xyzw $vf31, $vf19, $vf0w");
-    VU0_OP("vdiv Q, $vf0w, $vf31w");
-    VU0_OP("vwaitq");
-    VU0_OP("vmulq.xyz $vf31, $vf31, Q");
-    VU0_OP("vftoi4.xyz $vf31, $vf31");
-    VU0_SQC2(31, 16, out);
+    __asm__ volatile("vmulax.xyzw ACC, $vf16, $vf31x\n"
+                     "vmadday.xyzw ACC, $vf17, $vf31y\n"
+                     "vmaddaz.xyzw ACC, $vf18, $vf31z\n"
+                     "vmaddw.xyzw $vf31, $vf19, $vf0w\n"
+                     "vdiv     Q, $vf0w, $vf31w\n"
+                     "vwaitq\n"
+                     "vmulq.xyz $vf31, $vf31, Q\n"
+                     "vftoi4.xyz $vf31, $vf31\n"
+                     "sqc2     $vf31, 16(%0)"
+                     :
+                     : "r"(out)
+                     : "memory");
     *(s32 *)(out + 28) = 0;
-    MMI_OP2Z("pextlb", col, arc->color);
-    MMI_OP2Z("pextlh", col, col);
+    __asm__ volatile("pextlb   %0, $0, %1\n"
+                     "pextlh   %0, $0, %0"
+                     : "=r"(col)
+                     : "r"(arc->color));
     *(u_long128 *)out = col;
     {
         /* DEBT(REG): Keep alpha in $2 for the assignment to out[12]. */
@@ -221,10 +226,13 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
     register int vertex_count __asm__(VERTEX_COUNT_REG);
     /* DEBT(REG): Keep arc in ARC_REG for the assignment from list->arcs. */
     register Arc *arc __asm__(ARC_REG);
-    VU0_LQC2(16, 0, matrix);
-    VU0_LQC2(17, 16, matrix);
-    VU0_LQC2(18, 32, matrix);
-    VU0_LQC2(19, 48, matrix);
+    __asm__ volatile("lqc2     $vf16, 0(%0)\n"
+                     "lqc2     $vf17, 16(%0)\n"
+                     "lqc2     $vf18, 32(%0)\n"
+                     "lqc2     $vf19, 48(%0)"
+                     :
+                     : "r"(matrix)
+                     : "memory");
     *(u_long64 *)buf->data = 0x70000002;
     *(u_long64 *)(buf->data + 8) = 0;
     *(u_long64 *)(buf->data + 16) = 0x1000000000008001UL;
@@ -259,8 +267,11 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
         /* DEBT(ORDER): Preserve the compiler-visible volatile access in the assignment to ((volatile u_long64 *)tags)[1]. */
         ((volatile u_long64 *)tags)[1] = reglist;
     }
-    MMI_SQ_ZERO(0x1020, buf);
-    MMI_SQ_ZERO(0x1030, buf);
+    __asm__ volatile("sq       $0, 0x1020(%0)\n"
+                     "sq       $0, 0x1030(%0)"
+                     :
+                     : "r"(buf)
+                     : "memory");
     buf->cur = buf->start = buf->data + 16;
     arc = list->arcs;
     arc_index = 0;

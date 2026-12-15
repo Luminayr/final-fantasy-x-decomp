@@ -46,10 +46,13 @@ void func_01B0A3B0(P9Track *tr, float *dst)
     func_01B08DD8(m, rot);
     func_002DCE08(vec, m, vec);
 
-    VU0_LQC2(1, 0, tr->ref);
-    VU0_LQC2(2, 0, vec);
-    VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-    VU0_SQC2(1, 0, dst);
+    __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                     "lqc2     $vf2, 0(%1)\n"
+                     "vadd.xyz $vf1, $vf1, $vf2\n"
+                     "sqc2     $vf1, 0(%2)"
+                     :
+                     : "r"(tr->ref), "r"(vec), "r"(dst)
+                     : "memory");
 }
 
 void func_01B0A4E0(P9Track *tr, float *dst)
@@ -87,8 +90,11 @@ void func_01B0A4E0(P9Track *tr, float *dst)
     func_01B08DD8(m, rot);
     func_002DCE08(vec, m, vec);
 
-    VU0_LQC2(1, 0, tr->ref);
-    VU0_LQC2(2, 0, vec);
-    VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-    VU0_SQC2(1, 0, dst);
+    __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                     "lqc2     $vf2, 0(%1)\n"
+                     "vadd.xyz $vf1, $vf1, $vf2\n"
+                     "sqc2     $vf1, 0(%2)"
+                     :
+                     : "r"(tr->ref), "r"(vec), "r"(dst)
+                     : "memory");
 }

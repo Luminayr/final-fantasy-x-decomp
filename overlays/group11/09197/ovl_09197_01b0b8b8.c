@@ -39,10 +39,13 @@ void ovl_09197_01b0b8b8(ArgsB8B8 *a)
         float *v40 = o->v40;
         float *v30 = o->v30;
         float *v20 = o->v20;
-        VU0_LQC2_INPUTS(31, v30, v40, v20);
-        VU0_LQC2(30, 0, v20);
-        VU0_OP("vsub.xyzw $vf31, $vf31, $vf30");
-        VU0_SQC2(31, 0, v40);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "lqc2     $vf30, 0(%2)\n"
+                         "vsub.xyzw $vf31, $vf31, $vf30\n"
+                         "sqc2     $vf31, 0(%1)"
+                         :
+                         : "r"(v30), "r"(v40), "r"(v20)
+                         : "memory");
     }
 
     o->f54 = o->f5C = 0.0f;

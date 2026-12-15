@@ -38,10 +38,13 @@ void func_01B05C68(void)
     draw.flags08 = 0;
     draw.flags18 = 0;
     func_002DD128(model);
-    MMI_SQ_ZERO(0, depth);
-    MMI_SQ_ZERO(16, depth);
-    MMI_SQ_ZERO(32, depth);
-    MMI_SQ_ZERO(48, depth);
+    __asm__ volatile("sq       $0, 0(%0)\n"
+                     "sq       $0, 16(%0)\n"
+                     "sq       $0, 32(%0)\n"
+                     "sq       $0, 48(%0)"
+                     :
+                     : "r"(depth)
+                     : "memory");
     for (; i != 0; trail++, i--) {
         if (trail->shape) {
             int n;

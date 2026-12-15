@@ -36,8 +36,11 @@ void func_01B01F80(void)
     {
         float *dst = w->object.trans.f;
         float *src = w->target;
-        MMI_COPY_LQ_A3(dst, src);
-        MMI_COPY_SQ_A3(dst);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(dst), "r"(src)
+                         : "$7", "memory");
     }
     w->object.trans.f[1] = w->origin[1] - 10.0f;
     w->object.offset.f[2] = 8.0f;

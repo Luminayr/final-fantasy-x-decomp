@@ -5,8 +5,11 @@ extern s32 func_00116068(void);
 extern void func_002DD128(P9Vec *);
 
 static inline void copy_vec(void *dst, void *src) {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 void func_01B01BB0(P8Task *arg0) {
@@ -29,8 +32,11 @@ void func_01B01BB0(P8Task *arg0) {
             if (func_00116068() != 0) {
                 trail->steps--;
             }
-            MMI_COPY_LQ_A3(pos, blk->lastPosition);
-            MMI_COPY_SQ_A3(pos);
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(pos), "r"(blk->lastPosition)
+                             : "$7", "memory");
         } else {
             func_01B07080(arg0);
             return;
@@ -39,8 +45,11 @@ void func_01B01BB0(P8Task *arg0) {
         if (func_00116068() != 0) {
             func_01B01B58(blk->mode, pos);
         }
-        MMI_COPY_LQ_A3(blk->lastPosition, pos);
-        MMI_COPY_SQ_A3(blk->lastPosition);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(blk->lastPosition), "r"(pos)
+                         : "$7", "memory");
     }
 
     if (blk->mode == 0) {

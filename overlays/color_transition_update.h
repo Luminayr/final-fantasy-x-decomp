@@ -25,16 +25,19 @@ static inline void UpdateColorTransition(P6Iter *it)
             EffectColor *color = &o->current;
             EffectColor *delta = &o->delta;
             float *progress = &o->phase;
-            VU0_LQC2_INPUTS(30, delta, color, progress);
-            VU0_LQC2(31, 0x0, color);
-            VU0_LQC2(29, 0x0, progress);
-            VU0_OP("vmuly.xyzw $vf30, $vf30, $vf29y");
-            VU0_OP("vadd.xyzw $vf31, $vf31, $vf30");
-            VU0_SQC2(31, 0x0, color);
-            VU0_OP("vftoi0.xyzw $vf31, $vf31");
-            VU0_SQC2(31, 0x0, col);
-            VU0_OP("vaddy.x $vf29, $vf29, $vf29y");
-            VU0_SQC2(29, 0x0, progress);
+            __asm__ volatile("lqc2     $vf30, 0(%0)\n"
+                             "lqc2     $vf31, 0x0(%1)\n"
+                             "lqc2     $vf29, 0x0(%2)\n"
+                             "vmuly.xyzw $vf30, $vf30, $vf29y\n"
+                             "vadd.xyzw $vf31, $vf31, $vf30\n"
+                             "sqc2     $vf31, 0x0(%1)\n"
+                             "vftoi0.xyzw $vf31, $vf31\n"
+                             "sqc2     $vf31, 0x0(%3)\n"
+                             "vaddy.x  $vf29, $vf29, $vf29y\n"
+                             "sqc2     $vf29, 0x0(%2)"
+                             :
+                             : "r"(delta), "r"(color), "r"(progress), "r"(col)
+                             : "memory");
             D_01B00048 = func_002B2F30(
                 D_01B00048,
                 (col[0] | (col[2] << 16)) | ((col[3] << 24) | (col[1] << 8)),

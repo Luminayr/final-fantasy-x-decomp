@@ -43,8 +43,11 @@ void ovl_09394_01b01d80(void)
                 return;
             }
             func_01B06360(&p->animation, *func_01B05528(D_01B096E0, 3));
-            MMI_COPY_LQ_A3(p->pos, pos);
-            MMI_COPY_SQ_A3(p->pos);
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(p->pos), "r"(pos)
+                             : "$7", "memory");
             p->pos[0] += func_002B3DB0(2.0f);
             p->pos[1] += func_002B3DB0(2.0f);
             p->pos[2] += func_002B3DB0(2.0f);
@@ -67,8 +70,11 @@ void ovl_09394_01b01d80(void)
                 return;
             }
             func_01B06360(&p->animation, *func_01B05528(D_01B096E0, 2));
-            MMI_COPY_LQ_A3(p->pos, pos);
-            MMI_COPY_SQ_A3(p->pos);
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(p->pos), "r"(pos)
+                             : "$7", "memory");
             p->pos[0] += func_002B3DB0(2.0f);
             p->pos[1] += func_002B3DB0(2.0f);
             p->pos[2] += func_002B3DB0(2.0f);

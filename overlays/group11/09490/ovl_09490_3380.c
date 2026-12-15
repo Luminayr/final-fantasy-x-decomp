@@ -12,8 +12,11 @@ void func_01B03398(void) {
     P8PObj *w = &s->objects[6];
 
     func_01B07360(d, w, 6, 0, 0, 0, 0.4f);
-    MMI_COPY_LQ_A3(&w->trans, &s->origin);
-    MMI_COPY_SQ_A3(&w->trans);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(&w->trans), "r"(&s->origin)
+                     : "$7", "memory");
     w->rot.v.y = s->yaw;
     w->offset.v.z = -5.0f;
 

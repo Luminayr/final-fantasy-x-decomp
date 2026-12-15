@@ -181,15 +181,18 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
         v90p = &node->v90;
         *(u_long64 *)((u8 *)buf + 0x1108) = t_hi;
 
-        VU0_LQC2(12, 0x00, mtx1);
-        VU0_LQC2(13, 0x10, mtx1);
-        VU0_LQC2(14, 0x20, mtx1);
-        VU0_LQC2(15, 0x30, mtx1);
-        VU0_LQC2(16, 0x00, mtx2);
-        VU0_LQC2(17, 0x10, mtx2);
-        VU0_LQC2(18, 0x20, mtx2);
-        VU0_LQC2(19, 0x30, mtx2);
-        VU0_LQC2(21, 0x00, v90p);
+        __asm__ volatile("lqc2     $vf12, 0x00(%0)\n"
+                         "lqc2     $vf13, 0x10(%0)\n"
+                         "lqc2     $vf14, 0x20(%0)\n"
+                         "lqc2     $vf15, 0x30(%0)\n"
+                         "lqc2     $vf16, 0x00(%1)\n"
+                         "lqc2     $vf17, 0x10(%1)\n"
+                         "lqc2     $vf18, 0x20(%1)\n"
+                         "lqc2     $vf19, 0x30(%1)\n"
+                         "lqc2     $vf21, 0x00(%2)"
+                         :
+                         : "r"(mtx1), "r"(mtx2), "r"(v90p)
+                         : "memory");
     }
 
     if (flag == 0) {
@@ -256,8 +259,11 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
         }
     }
 
-    MMI_SQ_ZERO(0x1020, buf);
-    MMI_SQ_ZERO(0x1030, buf);
+    __asm__ volatile("sq       $0, 0x1020(%0)\n"
+                     "sq       $0, 0x1030(%0)"
+                     :
+                     : "r"(buf)
+                     : "memory");
 
     {
         /* DEBT(REG): Use t3 as the index compared with the pool count. */
@@ -350,27 +356,32 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                     v1 = *(u32 *)&pr->f08;
                     VU0_QMTC2(31, v1);
                     v1 = *(u32 *)&pr->f10;
-                    VU0_QMTC2(28, v1);
-                    VU0_OP("vmulx.yz $vf31yz, $vf30yz, $vf31x");
-                    VU0_OP("vmove.x $vf31x, $vf28x");
-                    VU0_LQC2(29, 0x20, pr);
-                    VU0_OP("vadd.xyz $vf31xyz, $vf31xyz, $vf29xyz");
-                    VU0_OP("vmulax.xyzw ACC, $vf16, $vf31x");
-                    VU0_OP("vmadday.xyzw ACC, $vf17, $vf31y");
-                    VU0_OP("vmaddaz.xyzw ACC, $vf18, $vf31z");
-                    VU0_OP("vmaddw.xyzw $vf31, $vf19, $vf0w");
-                    VU0_OP("vdiv Q, $vf0w, $vf31w");
-                    VU0_OP("vwaitq");
-                    VU0_OP("vmulq.xyz $vf31xyz, $vf31xyz, Q");
-                    VU0_OP("vftoi4.xyz $vf31xyz, $vf31xyz");
-                    VU0_SQC2(31, 0x10, t1);
+                    __asm__ volatile("qmtc2    %0, $vf28\n"
+                                     "vmulx.yz $vf31yz, $vf30yz, $vf31x\n"
+                                     "vmove.x  $vf31x, $vf28x\n"
+                                     "lqc2     $vf29, 0x20(%1)\n"
+                                     "vadd.xyz $vf31xyz, $vf31xyz, $vf29xyz\n"
+                                     "vmulax.xyzw ACC, $vf16, $vf31x\n"
+                                     "vmadday.xyzw ACC, $vf17, $vf31y\n"
+                                     "vmaddaz.xyzw ACC, $vf18, $vf31z\n"
+                                     "vmaddw.xyzw $vf31, $vf19, $vf0w\n"
+                                     "vdiv     Q, $vf0w, $vf31w\n"
+                                     "vwaitq\n"
+                                     "vmulq.xyz $vf31xyz, $vf31xyz, Q\n"
+                                     "vftoi4.xyz $vf31xyz, $vf31xyz\n"
+                                     "sqc2     $vf31, 0x10(%2)"
+                                     :
+                                     : "r"(v1), "r"(pr), "r"(t1)
+                                     : "memory");
                     *(u32 *)(t1 + 0x1C) = 0;
                     /* DEBT(ORDER): Store XYZ and clear its last lane before emitting color. */
                     __asm__ volatile("" : : : "memory");
 
                     v0 = 0x80808080;
-                    MMI_OP2Z("pextlb", qcol, v0);
-                    MMI_OP2Z("pextlh", qcol, qcol);
+                    __asm__ volatile("pextlb   %0, $0, %1\n"
+                                     "pextlh   %0, $0, %0"
+                                     : "=r"(qcol)
+                                     : "r"(v0));
                     *(u_long128 *)t1 = qcol;
                     b02 = *(s8 *)&pr->b02;
                     /* DEBT(ORDER): Read the signed alpha byte before overwriting the packed alpha. */

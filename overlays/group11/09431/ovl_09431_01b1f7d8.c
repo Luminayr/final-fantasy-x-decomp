@@ -231,8 +231,11 @@ void func_01B1F7D8(TrailEffect *e)
         register Vec *c0 __asm__("$6") = (Vec *)q.points[0];
         __asm__ volatile("" : "+r"(c0));
         CUR = c0;
-        VU0_LQC2(31, 0, c0);
-        VU0_SQC2(31, 0, &prev);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "sqc2     $vf31, 0(%1)"
+                         :
+                         : "r"(c0), "r"(&prev)
+                         : "memory");
     }
     {
         Vec *out1, *out2;

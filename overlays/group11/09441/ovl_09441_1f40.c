@@ -76,10 +76,13 @@ void func_01B01F40(P8Task *task) {
 
         {
             float *dst = p->matrix[3];
-            VU0_LQC2(1, 0, center);
-            VU0_LQC2(2, 0, v1);
-            VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-            VU0_SQC2(1, 0, dst);
+            __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                             "lqc2     $vf2, 0(%1)\n"
+                             "vadd.xyz $vf1, $vf1, $vf2\n"
+                             "sqc2     $vf1, 0(%2)"
+                             :
+                             : "r"(center), "r"(v1), "r"(dst)
+                             : "memory");
         }
         p->matrix[3][1] = p->position[1];
         next:

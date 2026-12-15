@@ -88,8 +88,11 @@ void func_01B01318(SeededTrail *tr, P9Vec *basis, P9Vec *curPos) {
 
     {
         P9Vec *dst = ShapeTrailSample(tr, tr->head);
-        MMI_COPY_LQ_A3(dst, curPos);
-        MMI_COPY_SQ_A3(dst);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(dst), "r"(curPos)
+                         : "$7", "memory");
     }
     tr->valid[tr->head] = 1;
     idx = tr->head;
@@ -118,19 +121,25 @@ void func_01B01318(SeededTrail *tr, P9Vec *basis, P9Vec *curPos) {
             if (tr->valid[prev] != 1) {
                 break;
             }
-            MMI_COPY_LQ_A3(&p0, ShapeTrailSample(tr, idx));
-            MMI_COPY_SQ_A3(&p0);
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(&p0), "r"(ShapeTrailSample(tr, idx))
+                             : "$7", "memory");
             func_002DD038(&diff, &tr->position[prev], &p0);
-            VU0_LQC2(1, 0, &diff);
-            VU0_OP("vmul.xyz $vf1, $vf1, $vf1");
-            VU0_OP("vaddy.x $vf1, $vf1, $vf1");
-            VU0_OP("vaddz.x $vf1, $vf1, $vf1");
-            VU0_OP("vsqrt Q, $vf1x");
-            VU0_OP("vwaitq");
-            VU0_OP("vaddq.x $vf1, $vf0, Q");
-            VU0_QMFC2(lenBits, 1);
             /* DEBT(FAKE): Handwritten template uses mtc1 to control the emitted instructions. */
-            MIPS_MTC1(segLen, lenBits);
+            __asm__ volatile("lqc2     $vf1, 0(%2)\n"
+                             "vmul.xyz $vf1, $vf1, $vf1\n"
+                             "vaddy.x  $vf1, $vf1, $vf1\n"
+                             "vaddz.x  $vf1, $vf1, $vf1\n"
+                             "vsqrt    Q, $vf1x\n"
+                             "vwaitq\n"
+                             "vaddq.x  $vf1, $vf0, Q\n"
+                             "qmfc2    %0, $vf1\n"
+                             "mtc1     %0, %1"
+                             : "=r"(lenBits), "=f"(segLen)
+                             : "r"(&diff)
+                             : "memory");
             idx--;
             if (idx < 0) {
                 idx = 31;
@@ -151,8 +160,11 @@ void func_01B01318(SeededTrail *tr, P9Vec *basis, P9Vec *curPos) {
 
         if (acc >= segLen) {
             interp = &interpolated;
-            MMI_COPY_LQ_A3(interp, &p0);
-            MMI_COPY_SQ_A3(interp);
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(interp), "r"(&p0)
+                             : "$7", "memory");
         } else {
             interp = &interpolated;
             func_002DD998(interp, &diff, acc / segLen);
@@ -172,8 +184,11 @@ void func_01B01318(SeededTrail *tr, P9Vec *basis, P9Vec *curPos) {
             /* DEBT(ORDER): Require mat0 at this point to constrain instruction scheduling. */
             __asm__("" : : "r"(mat0));
             func_002DCE08(&mat0[3], m2, interp);
-            MMI_COPY_LQ_A3(&haze.pos, &mat0[3]);
-            MMI_COPY_SQ_A3(&haze.pos);
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(&haze.pos), "r"(&mat0[3])
+                             : "$7", "memory");
             func_002DCE38(mat0, m1, mat0);
         }
 

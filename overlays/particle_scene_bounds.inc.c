@@ -38,8 +38,11 @@ void BUILD_BOUNDS(void)
     rot[2] = 0.0f;
     rot[3] = 0.0f;
 
-    MMI_COPY_LQ_A3(v0, scene->source);
-    MMI_COPY_SQ_A3(v0);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(v0), "r"(scene->source)
+                     : "$7", "memory");
     OFFSET_POINT(rot, v0, off);
 
     a = scene->facing[1] - 1.74532926f;
@@ -59,11 +62,14 @@ void BUILD_BOUNDS(void)
         dst = m0[3];
         /* DEBT(ORDER): Materialize the translation address before transferring the scale. */
         __asm__ volatile("" : "+r"(dst));
-        MIPS_MFC1(bits, sc);
-        VU0_LQC2(1, 0, v0);
-        VU0_QMTC2(2, bits);
-        VU0_OP("vmulx.xyz $vf1, $vf1, $vf2x");
-        VU0_SQC2(1, 0, dst);
+        __asm__ volatile("mfc1     %0, %1\n"
+                         "lqc2     $vf1, 0(%2)\n"
+                         "qmtc2    %0, $vf2\n"
+                         "vmulx.xyz $vf1, $vf1, $vf2x\n"
+                         "sqc2     $vf1, 0(%3)"
+                         : "=&r"(bits)
+                         : "f"(sc), "r"(v0), "r"(dst)
+                         : "memory");
     }
 
     func_002DCF48(&m1[0][0], &m0[0][0]);
@@ -80,9 +86,15 @@ void BUILD_BOUNDS(void)
 
     {
         float *minimum = scene->bounds.min;
-        MMI_COPY_LQ_A3(minimum, pmin);
-        MMI_COPY_SQ_A3(minimum);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(minimum), "r"(pmin)
+                         : "$7", "memory");
     }
-    MMI_COPY_LQ_A3(scene->bounds.max, pmax);
-    MMI_COPY_SQ_A3(scene->bounds.max);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(scene->bounds.max), "r"(pmax)
+                     : "$7", "memory");
 }

@@ -84,10 +84,13 @@ void ovl_09315_01b00c28(P8Task *arg0) {
     func_002DCE08(sp50, mat, sp50);
 
     func_002DD968(e->control[1].f, e->control[0].f, e->control[3].f, 0.33f);
-    VU0_LQC2(1, 0, e->control[1].f);
-    VU0_LQC2(2, 0, sp50);
-    VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-    VU0_SQC2(1, 0, e->control[1].f);
+    __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                     "lqc2     $vf2, 0(%1)\n"
+                     "vadd.xyz $vf1, $vf1, $vf2\n"
+                     "sqc2     $vf1, 0(%0)"
+                     :
+                     : "r"(e->control[1].f), "r"(sp50)
+                     : "memory");
     e->control[1].f[3] = 1.0f;
     if (e->control[1].f[1] > lim) {
         e->control[1].f[1] = lim;
@@ -97,10 +100,13 @@ void ovl_09315_01b00c28(P8Task *arg0) {
     sp50[0] = -sp50[0];
     sp50[1] = -sp50[1];
     sp50[2] = -sp50[2];
-    VU0_LQC2(1, 0, e->control[2].f);
-    VU0_LQC2(2, 0, sp50);
-    VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-    VU0_SQC2(1, 0, e->control[2].f);
+    __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                     "lqc2     $vf2, 0(%1)\n"
+                     "vadd.xyz $vf1, $vf1, $vf2\n"
+                     "sqc2     $vf1, 0(%0)"
+                     :
+                     : "r"(e->control[2].f), "r"(sp50)
+                     : "memory");
     e->control[2].f[3] = 1.0f;
     if (e->control[2].f[1] > lim) {
         e->control[2].f[1] = lim;

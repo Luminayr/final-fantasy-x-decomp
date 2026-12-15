@@ -66,8 +66,11 @@ void func_01B026F8(void)
     ParticleModel *o = &D_01B0DF50;
 
     func_01B08B18(D_01B0D6B8, o, 7, 0, 0, 0, 0.12f);
-    MMI_COPY_LQ_A3(o->position, s->front);
-    MMI_COPY_SQ_A3(o->position);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(o->position), "r"(s->front)
+                     : "$7", "memory");
     o->heading = s->heading;
     o->position[1] -= 1.0f;
 }

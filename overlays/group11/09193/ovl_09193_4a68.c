@@ -9,17 +9,20 @@ float ovl_09193_4a68(void *a, void *b)
     register int bits __asm__("a3");
     union { int i; float f; } u;
 
-    VU0_LQC2(1, 0, a);
-    VU0_LQC2(2, 0, b);
-    VU0_OP("vsub.xyzw $vf1, $vf1, $vf2");
-    VU0_SQC2(1, 0, tmp);
-    VU0_LQC2(1, 0, tmp);
-    VU0_OP("vmul.xz $vf1, $vf1, $vf1");
-    VU0_OP("vaddz.x $vf1, $vf1, $vf1");
-    VU0_OP("vsqrt Q, $vf1x");
-    VU0_OP("vwaitq");
-    VU0_OP("vaddq.x $vf1, $vf0, Q");
-    VU0_QMFC2(bits, 1);
+    __asm__ volatile("lqc2     $vf1, 0(%1)\n"
+                     "lqc2     $vf2, 0(%2)\n"
+                     "vsub.xyzw $vf1, $vf1, $vf2\n"
+                     "sqc2     $vf1, 0(%3)\n"
+                     "lqc2     $vf1, 0(%3)\n"
+                     "vmul.xz  $vf1, $vf1, $vf1\n"
+                     "vaddz.x  $vf1, $vf1, $vf1\n"
+                     "vsqrt    Q, $vf1x\n"
+                     "vwaitq\n"
+                     "vaddq.x  $vf1, $vf0, Q\n"
+                     "qmfc2    %0, $vf1"
+                     : "=r"(bits)
+                     : "r"(a), "r"(b), "r"(tmp)
+                     : "memory");
     /* DEBT(CAST): union bit-cast int -> float for VU0 qmfc2 return value. */
     u.i = bits;
     return u.f;

@@ -16,8 +16,11 @@ extern ShapeAnimation **func_01B06240(void *a0, s32 a1);
 extern void func_01B07078(ShapePlayer *, ShapeAnimation *);
 
 static inline void copy_vec(void *dst, void *src) {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 static inline void copy_vec_r(void *dst, void *src) {

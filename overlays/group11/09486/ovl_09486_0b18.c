@@ -83,8 +83,11 @@ s32 ovl_09486_0b18(void)
     ang = func_01B01198(-1);
     delay = 0;
     ctx = D_01B04A40;
-    MMI_COPY_LQ_A3(&v1, &v0);
-    MMI_COPY_SQ_A3(&v1);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(&v1), "r"(&v0)
+                     : "$7", "memory");
     n = D_01B00824.w0C;
     for (i = 0; i < n; i++) {
         float s;
@@ -96,8 +99,11 @@ s32 ovl_09486_0b18(void)
         {
             /* DEBT(REG): Keep vp in $3 to avoid an extra move. */
             register P8Vec *vp __asm__("$3") = &ctx->trans;
-            MMI_COPY_LQ_A3(vp, &v1);
-            MMI_COPY_SQ_A3(vp);
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(vp), "r"(&v1)
+                             : "$7", "memory");
         }
         ctx->rot.v.y = ang;
         off = (i << 6) + 0x140000;
@@ -110,8 +116,11 @@ s32 ovl_09486_0b18(void)
         {
             /* DEBT(REG): Keep vp in $3 to avoid an extra move. */
             register P8Vec *vp __asm__("$3") = &ctx->trans;
-            MMI_COPY_LQ_A3(vp, &v1);
-            MMI_COPY_SQ_A3(vp);
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(vp), "r"(&v1)
+                             : "$7", "memory");
         }
         ctx->rot.v.y = ang;
         delay += 75;

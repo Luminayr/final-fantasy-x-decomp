@@ -31,8 +31,11 @@ void func_01B03DD0(void)
 
     func_01B07E80(&D_01B0C700, s, 1, 0, 0, 0, 0.150000006f);
     /* DEBT(FAKE): The hand-scheduled position copy carries the quadword through a3. */
-    MMI_COPY_LQ_A3(&s->trans, &w->poses[0].position);
-    MMI_COPY_SQ_A3(&s->trans);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(&s->trans), "r"(&w->poses[0].position)
+                     : "$7", "memory");
     s->rot.v.y = w->heading;
     s->trans.v.y -= 0.5f;
 }

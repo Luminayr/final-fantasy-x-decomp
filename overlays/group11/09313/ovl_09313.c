@@ -432,8 +432,11 @@ void func_01B01140(P8Task *task)
         func_002DD270(mat, base, p->rot[0]);
         func_002DD318(mat, mat, p->rot[1]);
         func_002DD1C8(mat, mat, p->rot[2]);
-        MMI_COPY_LQ_A3(mat, p->pos);
-        MMI_COPY_SQ_A3(mat3);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%2)"
+                         :
+                         : "r"(mat), "r"(p->pos), "r"(mat3)
+                         : "$7", "memory");
         func_01B00DD0(mat, alpha);
     }
 }

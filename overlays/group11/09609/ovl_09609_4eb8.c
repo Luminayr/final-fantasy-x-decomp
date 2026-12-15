@@ -38,8 +38,11 @@ void func_01B04EB8(void) {
     func_01B09F18(&D_01B0DEB0, w, 0xD, 0, 0, 0, 0.5f);
     dst = &w->trans;
     src = &s->origin;
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
     off = 0x8000;
     hi = (u8 *)s + off;
     *(s32 *)(hi + (offsetof(FlightScene, bounce.mode) - 0x8000)) = 0;
@@ -54,8 +57,11 @@ void func_01B04F38(BounceFlight *arg0, float *arg1) {
     idx = func_001C00A0(func_01B073A8(-1)) - 0x4029;
     w = &arg0->impact;
     func_01B09F18(&D_01B0DEB0, w, D_01B00DF0[idx], 0, 0, D_01B0A4D8, D_01B00E08[idx]);
-    MMI_COPY_LQ_A3(&w->trans, &arg0->motion.destination);
-    MMI_COPY_SQ_A3(&w->trans);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(&w->trans), "r"(&arg0->motion.destination)
+                     : "$7", "memory");
     *w->rot.f = arg1[0];
     *(w->rot.f + 1) = arg1[1];
     w->param.chr = func_01B073A8(arg0->target);
@@ -90,15 +96,21 @@ void func_01B05058(P8Task *arg0) {
     }
 
     pos = &obj->position;
-    MMI_COPY_LQ_A3(&prev, pos);
-    MMI_COPY_SQ_A3(&prev);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(&prev), "r"(pos)
+                     : "$7", "memory");
 
     vel = &obj->velocity;
     obj->velocity.y += 0.4f;
-    VU0_LQC2(1, 0, pos);
-    VU0_LQC2(2, 0, vel);
-    VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-    VU0_SQC2(1, 0, pos);
+    __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                     "lqc2     $vf2, 0(%1)\n"
+                     "vadd.xyz $vf1, $vf1, $vf2\n"
+                     "sqc2     $vf1, 0(%0)"
+                     :
+                     : "r"(pos), "r"(vel)
+                     : "memory");
 
     floorY = s->origin.v.y - 2.0f;
     if (obj->position.y >= floorY) {
@@ -132,8 +144,11 @@ void func_01B05058(P8Task *arg0) {
             }
         }
 
-        MMI_COPY_LQ_A3(vel, &obj->motion.rebound);
-        MMI_COPY_SQ_A3(vel);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(vel), "r"(&obj->motion.rebound)
+                         : "$7", "memory");
 
         if (obj->motion.rebound.y > 0.0f) {
             /* DEBT(REG): Keep the floor intersection fraction in f4 for both axes. */
@@ -144,14 +159,17 @@ void func_01B05058(P8Task *arg0) {
         }
         obj->position.y = floorY;
 
-        VU0_LQC2(1, 0, vel);
-        VU0_OP("vmul.xyz $vf1, $vf1, $vf1");
-        VU0_OP("vaddy.x $vf1, $vf1, $vf1");
-        VU0_OP("vaddz.x $vf1, $vf1, $vf1");
-        VU0_OP("vsqrt Q, $vf1x");
-        VU0_OP("vwaitq");
-        VU0_OP("vaddq.x $vf1, $vf0, Q");
-        VU0_QMFC2(lenBits, 1);
+        __asm__ volatile("lqc2     $vf1, 0(%1)\n"
+                         "vmul.xyz $vf1, $vf1, $vf1\n"
+                         "vaddy.x  $vf1, $vf1, $vf1\n"
+                         "vaddz.x  $vf1, $vf1, $vf1\n"
+                         "vsqrt    Q, $vf1x\n"
+                         "vwaitq\n"
+                         "vaddq.x  $vf1, $vf0, Q\n"
+                         "qmfc2    %0, $vf1"
+                         : "=r"(lenBits)
+                         : "r"(vel)
+                         : "memory");
         __asm__ volatile("mtc1 %1, %0" : "=f"(len) : "r"(lenBits));
 
         {
@@ -314,15 +332,21 @@ void func_01B05530(P8Task *arg0) {
             register u32 lenBits __asm__("$7");
             float len;
 
-            MMI_COPY_LQ_A3(v260, &pos);
-            MMI_COPY_SQ_A3(v260);
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(v260), "r"(&pos)
+                             : "$7", "memory");
 
             zero.x = 0.0f;
             zero.y = 0.0f;
             zero.z = 0.0f;
             zero.w = 1.0f;
-            MMI_COPY_LQ_A3(&obj->velocity, &zero);
-            MMI_COPY_SQ_A3(&obj->velocity);
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(&obj->velocity), "r"(&zero)
+                             : "$7", "memory");
 
             pos.x = func_002B3DB0(1.0f);
             pos.y = -(func_002B3DB0(1.0f) + 3.0f);
@@ -343,21 +367,30 @@ void func_01B05530(P8Task *arg0) {
             pos.y = 0.0f;
             pos.z = -0.7f;
             pos.w = 1.0f;
-            MMI_COPY_LQ_A3(&obj->direction, &zero);
-            MMI_COPY_SQ_A3(&obj->direction);
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(&obj->direction), "r"(&zero)
+                             : "$7", "memory");
             func_01B0AEC8(&rot, &obj->direction, &pos);
 
-            MMI_COPY_LQ_A3(v270, &obj->velocity);
-            MMI_COPY_SQ_A3(v270);
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(v270), "r"(&obj->velocity)
+                             : "$7", "memory");
 
-            VU0_LQC2(1, 0, &obj->velocity);
-            VU0_OP("vmul.xyz $vf1, $vf1, $vf1");
-            VU0_OP("vaddy.x $vf1, $vf1, $vf1");
-            VU0_OP("vaddz.x $vf1, $vf1, $vf1");
-            VU0_OP("vsqrt Q, $vf1x");
-            VU0_OP("vwaitq");
-            VU0_OP("vaddq.x $vf1, $vf0, Q");
-            VU0_QMFC2(lenBits, 1);
+            __asm__ volatile("lqc2     $vf1, 0(%1)\n"
+                             "vmul.xyz $vf1, $vf1, $vf1\n"
+                             "vaddy.x  $vf1, $vf1, $vf1\n"
+                             "vaddz.x  $vf1, $vf1, $vf1\n"
+                             "vsqrt    Q, $vf1x\n"
+                             "vwaitq\n"
+                             "vaddq.x  $vf1, $vf0, Q\n"
+                             "qmfc2    %0, $vf1"
+                             : "=r"(lenBits)
+                             : "r"(&obj->velocity)
+                             : "memory");
             __asm__ volatile("mtc1 %1, %0" : "=f"(len) : "r"(lenBits));
             obj->motion.rebound.w = len;
 

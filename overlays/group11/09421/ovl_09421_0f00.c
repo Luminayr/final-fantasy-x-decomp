@@ -55,8 +55,11 @@ void ovl_09421_0f00(OvlTaskObj *task)
     }
     for (; i < 1 && (p = fn_ovl_5068()) != 0; i++) {
         fn_ovl_4960(&p->animation, fn_ovl_43c8(g_ovl_mgr, 0)->w00);
-        MMI_COPY_LQ_A3(p->pos, pos2);
-        MMI_COPY_SQ_A3(p->pos);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(p->pos), "r"(pos2)
+                         : "$7", "memory");
         p->pos[0] += func_002B3DB0(20.0f);
         p->pos[1] += func_002B3DB0(5.0f);
         p->pos[2] += func_002B3DB0(20.0f);

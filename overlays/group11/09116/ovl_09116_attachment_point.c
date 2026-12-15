@@ -53,8 +53,11 @@ void func_01B01830(AttachmentEffect *effect)
     transform[3].vector[0] = transform[3].vector[1] = transform[3].vector[2] = offset.vector[0];
     delta = &offset;
     func_002DCE08(delta, transform, delta);
-    VU0_LQC2_INPUTS(1, saved, delta, effect->attachment);
-    VU0_LQC2(2, 0, delta);
-    VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-    VU0_SQC2(1, 0, effect->attachment);
+    __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                     "lqc2     $vf2, 0(%1)\n"
+                     "vadd.xyz $vf1, $vf1, $vf2\n"
+                     "sqc2     $vf1, 0(%2)"
+                     :
+                     : "r"(saved), "r"(delta), "r"(effect->attachment)
+                     : "memory");
 }

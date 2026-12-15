@@ -85,11 +85,14 @@ void func_01B02E20(Ctx2E20 *ctx) {
         func_002DD068(tmp, tmp, n->unk44);
         {
             float *dst = n->unk20;
-            VU0_LQC2(1, 0, n->unk30);
-            VU0_LQC2(2, 0, tmp);
-            VU0_LQC2(3, 0, dst);
-            VU0_OP("vadd.xyz $vf3, $vf1, $vf2");
-            VU0_SQC2(3, 0, dst);
+            __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                             "lqc2     $vf2, 0(%1)\n"
+                             "lqc2     $vf3, 0(%2)\n"
+                             "vadd.xyz $vf3, $vf1, $vf2\n"
+                             "sqc2     $vf3, 0(%2)"
+                             :
+                             : "r"(n->unk30), "r"(tmp), "r"(dst)
+                             : "memory");
         }
     }
 }

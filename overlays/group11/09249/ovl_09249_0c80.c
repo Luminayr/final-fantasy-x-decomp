@@ -67,8 +67,11 @@ void ovl_09249_0c80(void)
             {
                 /* DEBT(REG): Keep the translation copy destination in v1. */
                 register P8Vec *d __asm__("$3") = &obj->trans;
-                MMI_COPY_LQ_A3(d, &s4->vec3F0);
-                MMI_COPY_SQ_A3(d);
+                __asm__ volatile("lq       $7, 0(%1)\n"
+                                 "sq       $7, 0(%0)"
+                                 :
+                                 : "r"(d), "r"(&s4->vec3F0)
+                                 : "$7", "memory");
             }
             obj->rot.v.y = s4->f3D4;
             obj->trans.v.y -= 70.0f;
@@ -79,8 +82,11 @@ void ovl_09249_0c80(void)
             {
                 /* DEBT(REG): Keep the translation copy destination in v1. */
                 register P8Vec *d __asm__("$3") = &s4->objs[0].trans;
-                MMI_COPY_LQ_A3(d, &s4->vec3F0);
-                MMI_COPY_SQ_A3(d);
+                __asm__ volatile("lq       $7, 0(%1)\n"
+                                 "sq       $7, 0(%0)"
+                                 :
+                                 : "r"(d), "r"(&s4->vec3F0)
+                                 : "$7", "memory");
             }
             s4->objs[0].rot.v.y = s4->f3D4;
             s4->objs[0].offset.v.z = -3.0f;
@@ -145,7 +151,10 @@ void ovl_09249_0c80(void)
     if (st != 0 && st != 4) {
         func_01B011B8();
     }
-    MMI_COPY_LQ_A3(&s4->vec3C0, &s4->vec3E0);
-    MMI_COPY_SQ_A3(&s4->vec3C0);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(&s4->vec3C0), "r"(&s4->vec3E0)
+                     : "$7", "memory");
     func_01B03198(&D_01B06290);
 }

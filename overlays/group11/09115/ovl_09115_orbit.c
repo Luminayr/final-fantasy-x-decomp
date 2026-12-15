@@ -74,33 +74,42 @@ void func_01B07D70(OrbitInitCommand *command)
         __asm__ volatile("" ::: "memory");
         start = ((volatile OrbitInitCommand *)input)->start;
         end = ((volatile OrbitInitCommand *)input)->end;
-        VU0_LQC2_INPUTS(31, end, start, origin);
-        VU0_LQC2(30, 0, start);
-        VU0_LQC2(29, 0, params);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "lqc2     $vf30, 0(%1)\n"
+                         "lqc2     $vf29, 0(%3)"
+                         :
+                         : "r"(end), "r"(start), "r"(origin), "r"(params)
+                         : "memory");
 
         /* Place the center halfway between the endpoints and save the first semiaxis. */
-        VU0_OP("vsub.xyz $vf31, $vf31, $vf30");
-        VU0_OP("vmulx.xyz $vf31, $vf31, $vf29x");
-        VU0_SQC2(31, 0, axisX);
-        VU0_OP("vadd.xyz $vf28, $vf30, $vf31");
-        VU0_SQC2(28, 0, origin);
+        __asm__ volatile("vsub.xyz $vf31, $vf31, $vf30\n"
+                         "vmulx.xyz $vf31, $vf31, $vf29x\n"
+                         "sqc2     $vf31, 0(%0)\n"
+                         "vadd.xyz $vf28, $vf30, $vf31\n"
+                         "sqc2     $vf28, 0(%1)"
+                         :
+                         : "r"(axisX), "r"(origin)
+                         : "memory");
 
         /* Construct the perpendicular semiaxis and clamp its length from below. */
-        VU0_OP("vmove.xz $vf28, $vf0");
-        VU0_OP("vsubw.y $vf28, $vf0, $vf0w");
-        VU0_OP("vopmula.xyz ACC, $vf28, $vf31");
-        VU0_OP("vopmsub.xyz $vf28, $vf31, $vf28");
-        VU0_OP("vmul.xyz $vf31, $vf28, $vf28");
-        VU0_OP("vaddy.x $vf31, $vf31, $vf31y");
-        VU0_OP("vaddz.x $vf31, $vf31, $vf31z");
-        VU0_OP("vsqrt Q, $vf31x");
-        VU0_OP("vwaitq");
-        VU0_OP("vaddq.x $vf31, $vf0, Q");
-        VU0_OP("vsubx.z $vf29, $vf29, $vf28x");
-        VU0_OP("vmaxy.z $vf29, $vf29, $vf29y");
-        VU0_OP("vdiv Q, $vf29z, $vf31x");
-        VU0_OP("vwaitq");
-        VU0_OP("vmulq.xyz $vf28, $vf28, Q");
-        VU0_SQC2(28, 0, axisY);
+        __asm__ volatile("vmove.xz $vf28, $vf0\n"
+                         "vsubw.y  $vf28, $vf0, $vf0w\n"
+                         "vopmula.xyz ACC, $vf28, $vf31\n"
+                         "vopmsub.xyz $vf28, $vf31, $vf28\n"
+                         "vmul.xyz $vf31, $vf28, $vf28\n"
+                         "vaddy.x  $vf31, $vf31, $vf31y\n"
+                         "vaddz.x  $vf31, $vf31, $vf31z\n"
+                         "vsqrt    Q, $vf31x\n"
+                         "vwaitq\n"
+                         "vaddq.x  $vf31, $vf0, Q\n"
+                         "vsubx.z  $vf29, $vf29, $vf28x\n"
+                         "vmaxy.z  $vf29, $vf29, $vf29y\n"
+                         "vdiv     Q, $vf29z, $vf31x\n"
+                         "vwaitq\n"
+                         "vmulq.xyz $vf28, $vf28, Q\n"
+                         "sqc2     $vf28, 0(%0)"
+                         :
+                         : "r"(axisY)
+                         : "memory");
     }
 }

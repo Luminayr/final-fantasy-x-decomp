@@ -64,8 +64,11 @@ done_anim:
         draw = &D_01B012F0;
         draw->matrix = mat0;
         draw->secondMatrix = 0;
-        MMI_COPY_LQ_A3(dst, curPos);
-        MMI_COPY_SQ_A3(dst);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(dst), "r"(curPos)
+                         : "$7", "memory");
     }
     tr->valid[tr->head] = 1;
     idx = tr->head;
@@ -96,18 +99,24 @@ next_seg:
             {
                 /* DEBT(REG): Transfer the VU length to the FPU through a3. */
                 register u32 lenBits __asm__("$7");
-                MMI_COPY_LQ_A3(pp0, trailPosition(tr, idx));
-                MMI_COPY_SQ_A3(pp0);
+                __asm__ volatile("lq       $7, 0(%1)\n"
+                                 "sq       $7, 0(%0)"
+                                 :
+                                 : "r"(pp0), "r"(trailPosition(tr, idx))
+                                 : "$7", "memory");
                 func_002DD038(&diff, &tr->pos[prev], pp0);
-                VU0_LQC2(1, 0, &diff);
-                VU0_OP("vmul.xyz $vf1, $vf1, $vf1");
-                VU0_OP("vaddy.x $vf1, $vf1, $vf1");
-                VU0_OP("vaddz.x $vf1, $vf1, $vf1");
-                VU0_OP("vsqrt Q, $vf1x");
-                VU0_OP("vwaitq");
-                VU0_OP("vaddq.x $vf1, $vf0, Q");
-                VU0_QMFC2_NI(lenBits, 1);
-                MIPS_MTC1(segLen, lenBits);
+                __asm__ volatile("lqc2     $vf1, 0(%2)\n"
+                                 "vmul.xyz $vf1, $vf1, $vf1\n"
+                                 "vaddy.x  $vf1, $vf1, $vf1\n"
+                                 "vaddz.x  $vf1, $vf1, $vf1\n"
+                                 "vsqrt    Q, $vf1x\n"
+                                 "vwaitq\n"
+                                 "vaddq.x  $vf1, $vf0, Q\n"
+                                 "qmfc2.ni %0, $vf1\n"
+                                 "mtc1     %0, %1"
+                                 : "=r"(lenBits), "=f"(segLen)
+                                 : "r"(&diff)
+                                 : "memory");
                 idx--;
                 if (idx < 0) {
                     idx = 127;
@@ -124,8 +133,11 @@ draw_step:
                 draw->color.channel[3] = (tr->endColor.rgba[3] * i + tr->startColor.rgba[3] * (tr->steps - i)) / tr->steps;
 
                 if (acc >= segLen) {
-                    MMI_COPY_LQ_A3(&interp, pp0);
-                    MMI_COPY_SQ_A3(&interp);
+                    __asm__ volatile("lq       $7, 0(%1)\n"
+                                     "sq       $7, 0(%0)"
+                                     :
+                                     : "r"(&interp), "r"(pp0)
+                                     : "$7", "memory");
                 } else {
                     func_002DD998(&interp, &diff, acc / segLen);
                     func_002DD020(&interp, pp0, &interp);

@@ -14,10 +14,13 @@ void func_01B0A6C8(ColorAndScalarFade *arg)
         float *p20 = target->channels.currentColor;
         float d;
         target->channels.flags &= ~2U;
-        VU0_LQC2_INPUTS(31, p30, p20, p40);
-        VU0_LQC2(30, 0x0, p20);
-        VU0_OP("vsub.xyzw $vf31, $vf31, $vf30");
-        VU0_SQC2(31, 0x0, p40);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "lqc2     $vf30, 0x0(%1)\n"
+                         "vsub.xyzw $vf31, $vf31, $vf30\n"
+                         "sqc2     $vf31, 0x0(%2)"
+                         :
+                         : "r"(p30), "r"(p20), "r"(p40)
+                         : "memory");
         d = target->channels.targetScalar - target->channels.currentScalar;
         {
             float z = 0.0f;

@@ -59,14 +59,20 @@ void func_01B01140(void)
         ctx->fC4 = w->unk1A14;
         {
             Vec4 *vp = &ctx->pos;
-            MMI_COPY_LQ_A3(vp, vpos);
-            MMI_COPY_SQ_A3(vp);
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(vp), "r"(vpos)
+                             : "$7", "memory");
         }
         {
             Vec4 *ve = &ctx->vecE0;
             Vec4 *vs = &D_01B00590[i];
-            MMI_COPY_LQ_A3(ve, vs);
-            MMI_COPY_SQ_A3(ve);
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(ve), "r"(vs)
+                             : "$7", "memory");
         }
         ctx++;
     }

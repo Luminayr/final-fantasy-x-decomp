@@ -31,8 +31,11 @@ void EMIT_SLOTS(P8Task *task) {
         s32 i, j;
 
         func_002DD0C0(matrix, scene->emitter.matrix);
-        MMI_COPY_LQ_A3(matrix[3], scene->emitter.position);
-        MMI_COPY_SQ_A3(matrix[3]);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(matrix[3]), "r"(scene->emitter.position)
+                         : "$7", "memory");
         SCALE_MATRIX(matrix, 0.045f);
 
         for (i = 0; i < 18; source++, i++) {

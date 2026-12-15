@@ -60,8 +60,11 @@ void func_01B00DB8(void *a0)
         Vec4 *src = w->unk19E0;
         u8 *dp = (u8 *)&w->unk18F0[0].pos;
         for (i = 0; i < 3; ) {
-            MMI_COPY_LQ_A3(dp, src);
-            MMI_COPY_SQ_A3(dp);
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(dp), "r"(src)
+                             : "$7", "memory");
             i++;
             /* DEBT(ORDER): Advance the loop count before updating the vector pointers. */
             src++;

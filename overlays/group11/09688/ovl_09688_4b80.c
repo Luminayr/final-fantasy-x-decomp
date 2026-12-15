@@ -5,8 +5,11 @@
 
 static inline void copy_vec(void *dst, void *src)
 {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 #define COPY_VEC(dst, src) do { MMI_COPY_LQ_A3(dst, src); MMI_COPY_SQ_A3(dst); } while (0)
@@ -179,10 +182,13 @@ void func_01B04EE8(P8Task *task)
         /* DEBT(ORDER): Keep the velocity address live until the height update. */
         __asm__ volatile("" : "+f"(y), "+r"(vel));
         sub->velocity[1] = y + 0.05f;
-        VU0_LQC2(1, 0, pos);
-        VU0_LQC2(2, 0, vel);
-        VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-        VU0_SQC2(1, 0, pos);
+        __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                         "lqc2     $vf2, 0(%1)\n"
+                         "vadd.xyz $vf1, $vf1, $vf2\n"
+                         "sqc2     $vf1, 0(%0)"
+                         :
+                         : "r"(pos), "r"(vel)
+                         : "memory");
     }
 
     wrap_angle(&sub->rotation[0], sub->spin[0]);
@@ -351,14 +357,17 @@ void func_01B05230(P8Task *task)
                 /* DEBT(REG): Receive the squared length from VU0 in a3. */
                 register u32 len_bits __asm__("$7");
                 float len;
-                VU0_LQC2(1, 0, v2a0);
-                VU0_OP("vmul.xyz $vf1, $vf1, $vf1");
-                VU0_OP("vaddy.x $vf1x, $vf1x, $vf1y");
-                VU0_OP("vaddz.x $vf1x, $vf1x, $vf1z");
-                VU0_OP("vsqrt Q, $vf1x");
-                VU0_OP("vwaitq");
-                VU0_OP("vaddq.x $vf1x, $vf0x, Q");
-                VU0_QMFC2(len_bits, 1);
+                __asm__ volatile("lqc2     $vf1, 0(%1)\n"
+                                 "vmul.xyz $vf1, $vf1, $vf1\n"
+                                 "vaddy.x  $vf1x, $vf1x, $vf1y\n"
+                                 "vaddz.x  $vf1x, $vf1x, $vf1z\n"
+                                 "vsqrt    Q, $vf1x\n"
+                                 "vwaitq\n"
+                                 "vaddq.x  $vf1x, $vf0x, Q\n"
+                                 "qmfc2    %0, $vf1"
+                                 : "=r"(len_bits)
+                                 : "r"(v2a0)
+                                 : "memory");
                 __asm__ volatile("mtc1 %1, %0" : "=f"(len) : "r"(len_bits));
                 sub->end[3] = len;
             }

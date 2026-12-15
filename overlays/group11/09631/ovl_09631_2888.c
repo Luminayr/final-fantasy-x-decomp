@@ -32,8 +32,11 @@ void func_01B02888(void)
     {
         /* DEBT(REG): Keep the actor position in v1 across the quadword copy. */
         register u8 *dst __asm__("$3") = s3 + 0x460;
-        MMI_COPY_LQ_A3(dst, s2);
-        MMI_COPY_SQ_A3(dst);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(dst), "r"(s2)
+                         : "$7", "memory");
     }
     *(float *)(s1 + 0xC4) = scene->set.yaw;
     *(float *)(s3 + 0xA40) = 0.0f;

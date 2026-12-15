@@ -129,10 +129,13 @@ void func_01B02F58(P8Task *task) {
 
             if (elem->mode == 1) {
                 float *dst = &elem->matrix[12];
-                VU0_LQC2(1, 0, work->ground);
-                VU0_LQC2(2, 0, pv1);
-                VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-                VU0_SQC2(1, 0, dst);
+                __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                                 "lqc2     $vf2, 0(%1)\n"
+                                 "vadd.xyz $vf1, $vf1, $vf2\n"
+                                 "sqc2     $vf1, 0(%2)"
+                                 :
+                                 : "r"(work->ground), "r"(pv1), "r"(dst)
+                                 : "memory");
             } else {
                 elem->matrix[12] = elem->position[0];
                 elem->matrix[14] = elem->position[2];

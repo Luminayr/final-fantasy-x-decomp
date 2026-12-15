@@ -14,14 +14,17 @@ static inline float vu0_vec3_len(float *v)
     /* DEBT(REG): Transfer QMFC2 bits through a3 to MTC1. */
     register u32 bits __asm__("$7");
     float f;
-    VU0_LQC2(1, 0, v);
-    VU0_OP("vmul.xyz $vf1, $vf1, $vf1");
-    VU0_OP("vaddy.x $vf1, $vf1, $vf1y");
-    VU0_OP("vaddz.x $vf1, $vf1, $vf1z");
-    VU0_OP("vsqrt Q, $vf1x");
-    VU0_OP("vwaitq");
-    VU0_OP("vaddq.x $vf1, $vf0, Q");
-    VU0_QMFC2(bits, 1);
+    __asm__ volatile("lqc2     $vf1, 0(%1)\n"
+                     "vmul.xyz $vf1, $vf1, $vf1\n"
+                     "vaddy.x  $vf1, $vf1, $vf1y\n"
+                     "vaddz.x  $vf1, $vf1, $vf1z\n"
+                     "vsqrt    Q, $vf1x\n"
+                     "vwaitq\n"
+                     "vaddq.x  $vf1, $vf0, Q\n"
+                     "qmfc2    %0, $vf1"
+                     : "=r"(bits)
+                     : "r"(v)
+                     : "memory");
     __asm__ volatile("mtc1 %1, %0" : "=f"(f) : "r"(bits));
     return f;
 }
@@ -39,8 +42,11 @@ void ovl_09304_5778(P8Task *t)
     }
 
     if (o->delay == 0) {
-        MMI_COPY_LQ_A3(tmp, o->object.trans.f);
-        MMI_COPY_SQ_A3(tmp);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(tmp), "r"(o->object.trans.f)
+                         : "$7", "memory");
     } else {
         func_002DD020(tmp, o->object.trans.f, o->velocity);
     }
@@ -56,8 +62,11 @@ void ovl_09304_5778(P8Task *t)
             o->onMove(o);
         }
     } else {
-        MMI_COPY_LQ_A3(o->object.trans.f, o->target);
-        MMI_COPY_SQ_A3(o->object.trans.f);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(o->object.trans.f), "r"(o->target)
+                         : "$7", "memory");
         o->object.trans.f[3] = 1.0f;
         if (o->onHit != 0) {
             o->onHit(o);

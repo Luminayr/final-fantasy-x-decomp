@@ -32,8 +32,11 @@ void func_01B01080(W3Task *t)
 
     rz = (float)func_002EFD78() * (1.0f / 2147483648.0f) * 360.0f;
     sc = (float)func_002EFD78() * (1.0f / 2147483648.0f) * 0.2f + 0.2f;
-    VU0_LQC2(31, 0, D_01B01370->pos);
-    VU0_SQC2(31, 0, pos);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(D_01B01370->pos), "r"(pos)
+                     : "memory");
     o->pos[0] = pos[0];
     o->pos[1] = pos[1];
     o->pos[2] = pos[2];
