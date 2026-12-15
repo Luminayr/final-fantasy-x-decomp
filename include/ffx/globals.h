@@ -444,7 +444,7 @@ extern s32 D_0078ACBC;
 extern s32 D_0078ACC0[2]; /* per-port bit mask of connected slots */
 extern W10Pad D_0078ACC8[8][1]; /* DEBT(TYPE): inner dimension 1 reproduces the two equal-stride index terms; real shape unknown */
 extern W10PadInfo D_0078AE80[2][1]; /* [port][slot] */
-extern u8 D_0078AEC0[2][1][0x100]; /* [port][slot] DMA buffers */
+extern PadBuffer D_0078AEC0[2][1]; /* [port][slot] DMA buffers */
 extern u8 D_0078B0C0[8][1][16]; /* DEBT(TYPE): see above; button-bit remap tables */
 /* volatile: shared with the vblank interrupt handler func_002D3E78 (sync ... ei, registered via
  * func_002D20D0), which bumps B100/B110 in func_002D3E08 and stores GS_CSR into B134; func_002D3FF0

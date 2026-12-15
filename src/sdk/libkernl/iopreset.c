@@ -18,38 +18,30 @@ typedef struct {
     char arg[0x50];
 } IopResetCmd;
 
-typedef struct {
-    void *src;
-    void *dst;
-    int size;
-    int attr;
-} SifDmaRec;
-
 extern IopResetCmd D_795380;
-int func_002F87A0(void *dma, int n);
 
 int func_002FFFD0(const char *arg, int mode)
 {
-    SifDmaRec dma;
+    SifDmaTransfer dma;
     int i;
     u32 dst;
 
     func_002F86B0();
-    dst = ((u32 (*)(u32))func_002F87F0)(0x80000000U);
+    dst = func_002F87F0(0x80000000U);
     D_795380.mode = mode;
     for (i = 0; arg[i] != '\0'; i++) {
         D_795380.arg[i] = arg[i];
     }
     D_795380.size = i;
     D_795380.dest = 0;
-    D_795380.cid = 0x80000003;
+    D_795380.cid = SIF_CMD_RESET;
     D_795380.dsize = 0;
-    D_795380.psize = 0x68;
-    dma.src = &D_795380;
-    dma.dst = (void *)dst;
-    dma.size = 0x68;
-    dma.attr = 0x44;
-    func_002FABD8(&D_795380, 0x68);
+    D_795380.psize = sizeof(D_795380);
+    dma.eeAddress = (u32)&D_795380;
+    dma.iopAddress = dst;
+    dma.size = sizeof(D_795380);
+    dma.attributes.word = SIF_DMA_COMMAND;
+    func_002FABD8(&D_795380, sizeof(D_795380));
     func_002F87E0(4, 0x40000);
     if (func_002F87A0(&dma, 1) != 0) {
         func_002F87E0(4, 0x10000);

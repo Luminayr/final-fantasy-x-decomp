@@ -18,13 +18,13 @@ void func_002E9B68(void);
 extern char D_00578D68[];
 extern W11Ring D_00791E80;
 typedef struct R7Pair { int w0; int w4; } R7Pair;
-extern R7Pair *D_007923A4;
-extern R7Pair *D_007923AC;
+extern SifCmdSlot *D_007923A4;
+extern SifCmdSlot *D_007923AC;
 
 int func_002EF290(W11Reent *r, const char *s);
 char *func_002F1DA0(char *s, const char *delim, char **lasts); /* strtok_r */
 u32 *func_002F62F0(W11Reent *r);
-int func_002F87F0(int a);
+u32 func_002F87F0(u32 reg);
 void func_003002E0(void);
 void func_002F9090(void);
 int func_002F9240(void);
@@ -124,7 +124,6 @@ void func_002B55F0(void *a, void *b, void *c, void *d);
 
 void func_002E06A8(void);
 long func_002F7418(W11Reent *ptr, int fd, int buf, int n);
-extern int D_0078BF80[];
 extern SifClientData D_0078BC40[2];
 
 

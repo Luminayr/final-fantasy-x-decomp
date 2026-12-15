@@ -691,14 +691,18 @@ int func_002FA4E0(const char *fmt, ...)
     return ret;
 }
 
-void func_002FA540(W11SlotSrc *a, W11SlotDst *b)
+void func_002FA540(void *packet, void *context)
 {
-    b->tbl[a->idx] = a->val;
+    SifCmdSetReg *cmd = packet;
+    SifCmdState *state = context;
+    state->sreg[cmd->index] = cmd->value;
 }
 
-void func_002FA560(W11SlotSrc *a, W11SlotDst *b)
+void func_002FA560(void *packet, void *context)
 {
-    b->out = a->idx;
+    SifCmdAddress *cmd = packet;
+    SifCmdState *state = context;
+    state->iopbuf = cmd->address;
 }
 
 int func_002FA570(int i)
@@ -711,15 +715,15 @@ int func_002FA588(int i, int v)
     return D_007924C0[i] = v;
 }
 
-u32 *func_002FA5A8(void)
+SifCmdState *func_002FA5A8(void)
 {
-    return D_00792398;
+    return &D_00792398;
 }
 
 /*
  * Adapted from the ICO decompilation (third-party code).
  *
- * func_002FA5B8 (sceSifInitCmd) and the two view types declared with it are
+ * func_002FA5B8 (sceSifInitCmd) and the shared command types are
  * adapted from the ICO decompilation's sce/libkernl/sifcmd.c: renamed to this
  * project's names, using this unit's data declarations, and with the two
  * system handlers registered in this game's order.
@@ -733,29 +737,9 @@ u32 *func_002FA5A8(void)
  * these parts as well; it does not relicense the rest of this file or the
  * repository.
  */
-/* DEBT(TYPE): unit-local views of the SIF command state. q7.h declares the state D_00792398 as u32[]; the handler
- * table, the two buffers and the init packet have no declarations yet. The field types follow the SDK layout and
- * decide the order of the stores: with the table pointers and the handler typed as pointers, their stores do not
- * alias the int stores. */
-typedef struct SifCmdSlot {
-    void (*fn)();
-    void *data;
-} SifCmdSlot;
-
-typedef struct SifCmdState {
-    int sendbuf;
-    int ackbuf;
-    int iopbuf;
-    SifCmdSlot *systbl;
-    int nsys;
-    SifCmdSlot *usrtbl;
-    int nusr;
-    int *sreg;
-} SifCmdState;
-
 extern int D_007922C0[];        /* send buffer */
 extern int D_00792340[];        /* acknowledge buffer */
-extern int D_00792380[];        /* init packet */
+extern SifCmdAddress D_00792380;        /* init packet */
 extern SifCmdSlot D_007923C0[]; /* system handler table */
 void func_002F87C0(void);
 int func_002F80F0(int ch, void *handler, int next);
@@ -765,11 +749,8 @@ int func_002F8F40(int ch);
  * temporary out of $v0. Declared void, $v0 and $v1 come out exchanged after the second call. */
 int func_002F87E0(u32 reg, u32 val);
 int func_002FAAB0(void);
-int func_002FAA30(int a, int b, int c, int d, int e, int f);
+int func_002FAA30(u32 command, void *packet, int packetSize, void *source, u32 iopAddress, int dataSize);
 
-/* DEBT(TYPE): r7.h declares func_002F87F0 with int; the SDK routine takes and returns unsigned, and the code after
- * the first call depends on that. */
-#define CALL_func_002F87F0_U32 ((u32 (*)(u32))func_002F87F0)
 
 void func_002FA5B8(void)
 {
@@ -782,14 +763,14 @@ void func_002FA5B8(void)
         return;
     }
     D_00568DEC = 1;
-    ((SifCmdState *)D_00792398)->sendbuf = (int)D_007922C0 | 0x20000000;
-    ((SifCmdState *)D_00792398)->ackbuf = (int)D_00792340 | 0x20000000;
-    ((SifCmdState *)D_00792398)->iopbuf = 0;
-    ((SifCmdState *)D_00792398)->systbl = D_007923C0;
-    ((SifCmdState *)D_00792398)->nsys = 0x20;
-    ((SifCmdState *)D_00792398)->usrtbl = 0;
-    ((SifCmdState *)D_00792398)->nusr = 0;
-    ((SifCmdState *)D_00792398)->sreg = D_007924C0;
+    D_00792398.sendbuf = (int)D_007922C0 | 0x20000000;
+    D_00792398.ackbuf = (int)D_00792340 | 0x20000000;
+    D_00792398.iopbuf = 0;
+    D_00792398.systbl = D_007923C0;
+    D_00792398.nsys = 0x20;
+    D_00792398.usrtbl = 0;
+    D_00792398.nusr = 0;
+    D_00792398.sreg = D_007924C0;
     /* Both loops count with the one i, which ends at 32. */
     h = D_007923C0;
     for (i = 0; i < 32; i++) {
@@ -801,9 +782,9 @@ void func_002FA5B8(void)
         D_007924C0[i] = 0;
     }
     D_007923C0[0].fn = func_002FA560;
-    D_007923C0[0].data = D_00792398;
+    D_007923C0[0].data = &D_00792398;
     D_007923C0[1].fn = func_002FA540;
-    D_007923C0[1].data = D_00792398;
+    D_007923C0[1].data = &D_00792398;
     func_003002C8();
     func_002F8660(0);
     if (*(volatile u32 *)0x1000E010 & 0x20) {
@@ -814,20 +795,20 @@ void func_002FA5B8(void)
     }
     D_00792394 = func_002F80F0(5, func_002FAAB0, 0);
     func_002F8F40(5);
-    ((SifCmdState *)D_00792398)->iopbuf = CALL_func_002F87F0_U32(0x80000000);
-    if (((SifCmdState *)D_00792398)->iopbuf != 0) {
-        D_00792380[4] = (int)D_007922C0;
-        func_002FAA30(0x80000000, (int)D_00792380, 0x14, 0, 0, 0);
+    D_00792398.iopbuf = func_002F87F0(0x80000000);
+    if (D_00792398.iopbuf != 0) {
+        D_00792380.address = (int)D_007922C0;
+        func_002FAA30(SIF_CMD_CHANGE_ADDR, &D_00792380, sizeof(D_00792380), 0, 0, 0);
         return;
     }
-    while ((CALL_func_002F87F0_U32(4) & 0x20000) == 0) {
+    while ((func_002F87F0(4) & 0x20000) == 0) {
     }
-    ((SifCmdState *)D_00792398)->iopbuf = CALL_func_002F87F0_U32(2);
-    func_002F87E0(0x80000000, ((SifCmdState *)D_00792398)->iopbuf);
-    func_002F87E0(0x80000001, (u32)D_00792398);
-    D_00792380[4] = (int)D_007922C0;
-    D_00792380[3] = 0;
-    func_002FAA30(0x80000002, (int)D_00792380, 0x14, 0, 0, 0);
+    D_00792398.iopbuf = func_002F87F0(2);
+    func_002F87E0(0x80000000, D_00792398.iopbuf);
+    func_002F87E0(0x80000001, (u32)&D_00792398);
+    D_00792380.address = (int)D_007922C0;
+    D_00792380.header.opt = 0;
+    func_002FAA30(SIF_CMD_INIT, &D_00792380, sizeof(D_00792380), 0, 0, 0);
 }
 
 void func_002FA838(void)
@@ -837,58 +818,59 @@ void func_002FA838(void)
     D_00568DEC = 0;
 }
 
-u32 func_002FA870(u32 a, u32 b)
+SifCmdSlot *func_002FA870(SifCmdSlot *a, int b)
 {
-    u32 old = D_00792398[5];
+    SifCmdSlot *old = D_00792398.usrtbl;
 
-    D_00792398[5] = a;
-    D_00792398[6] = b;
+    D_00792398.usrtbl = a;
+    D_00792398.nusr = b;
     return old;
 }
 
-u32 func_002FA888(u32 a, u32 b)
+SifCmdSlot *func_002FA888(SifCmdSlot *a, int b)
 {
-    u32 old = D_00792398[3];
+    SifCmdSlot *old = D_00792398.systbl;
 
-    D_00792398[3] = a;
-    D_00792398[4] = b;
+    D_00792398.systbl = a;
+    D_00792398.nsys = b;
     return old;
 }
 
-void func_002FA8A0(u32 id, void *handler, void *data)
+void func_002FA8A0(u32 id, SifCmdHandler handler, void *data)
 {
-    u32 offset = (u32)id * 8;
-    R7Pair *entry;
-    /* DEBT(CAST): command selectors and table addresses use the same 32-bit word view. */
+    u32 offset = (id & 0x7fffffff) * sizeof(SifCmdSlot);
+    SifCmdSlot *entry;
+
+    /* DEBT(CAST): reuse the selector register for the selected table address. */
     if ((s32)id < 0) id = (u32)D_007923A4;
     else id = (u32)D_007923AC;
     offset += id;
-    entry = (R7Pair *)offset;
-    entry->w0 = (int)handler;
-    entry->w4 = (int)data;
+    entry = (SifCmdSlot *)offset;
+    entry->fn = handler;
+    entry->data = data;
 }
 
 void func_002FA8D0(u32 id)
 {
-    u32 offset = (u32)id * 8;
-    R7Pair *entry;
-    /* DEBT(CAST): command selectors and table addresses use the same 32-bit word view. */
+    u32 offset = (id & 0x7fffffff) * sizeof(SifCmdSlot);
+    SifCmdSlot *entry;
+
+    /* DEBT(CAST): reuse the selector register for the selected table address. */
     if ((s32)id < 0) id = (u32)D_007923A4;
     else id = (u32)D_007923AC;
     offset += id;
-    entry = (R7Pair *)offset;
-    entry->w0 = 0;
+    entry = (SifCmdSlot *)offset;
+    entry->fn = 0;
 }
 
 /*
  * Adapted from the ICO decompilation (third-party code; notice below).
  *
- * func_002FA8F8 (_sceSifSendCmd) and the three view types declared with it
+ * func_002FA8F8 (_sceSifSendCmd) and the shared command and DMA types
  * are adapted from the ICO decompilation's sce/libkernl/sifcmd.c, sifcmd.h
- * and sifrpc.h: renamed to this project's names, keeping this unit's all-int
- * prototype.
+ * and sifrpc.h, using this project's names and shared types.
  * The notice applies to these parts and to func_002FA5B8 (sceSifInitCmd) and
- * its two view types above, which are adapted from the same source; it does
+ * the corresponding types in ffx/sif_command.h, which are adapted from the same source; it does
  * not relicense the rest of this file or the repository.
  *
  * Source: https://github.com/nathanialf/ico.git, commit 5ebb9a4bd285ff63dac17ad5689a41c1a8663442,
@@ -916,79 +898,54 @@ void func_002FA8D0(u32 id)
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-/* DEBT(TYPE): unit-local views of the SIF command header and DMA record. The field types follow the SDK layout: the
- * command id is an enumerated type and the destination a pointer. With int fields these stores alias the DMA record's
- * int stores and the compiler schedules them in a different order. */
-typedef enum { SIF_CMD_ID_0 = 0 } SifCmdIdView;
-
-typedef struct SifCmdHdrView {
-    unsigned int psize : 8;
-    unsigned int dsize : 24;
-    void *dest;
-    SifCmdIdView cid;
-    unsigned int opt;
-} SifCmdHdrView;
-
-typedef struct SifDmaView {
-    unsigned int src;
-    unsigned int dest;
-    int size;
-    union {
-        int attr;
-    } u;
-} SifDmaView;
-
-int func_002F87A0(void *dma, int n);
-int func_002F87B0(void *dma, int n);
-
-int func_002FA8F8(int a, int b, int c, int d, int e, int f, int g)
+int func_002FA8F8(u32 command, int flags, void *packet, int packetSize, void *source, u32 iopAddress, int dataSize)
 {
-    SifDmaView dmat[2];
-    SifCmdHdrView *header;
+    SifDmaTransfer dmat[2];
+    SifCmdHeader *header;
     int count;
 
-    if (d < 16 || d > 112) {
+    if (packetSize < 16 || packetSize > 112) {
         return 0;
     }
-    header = (SifCmdHdrView *)c;
+    header = packet;
     count = 0;
-    if (g > 0) {
-        header->dsize = g;
-        dmat[0].src = (unsigned int)e;
-        dmat[0].dest = (unsigned int)f;
-        dmat[0].size = g;
-        header->dest = (void *)f;
-        dmat[0].u.attr = 0;
+    if (dataSize > 0) {
+        header->dsize = dataSize;
+        dmat[0].eeAddress = (unsigned int)source;
+        dmat[0].iopAddress = (unsigned int)iopAddress;
+        dmat[0].size = dataSize;
+        header->dest = (void *)iopAddress;
+        dmat[0].attributes.mode = SIF_DMA_NORMAL;
         count = 1;
-        if (b & 4) {
-            func_002FABD8((void *)e, g);
+        if (flags & 4) {
+            func_002FABD8(source, dataSize);
         }
     } else {
         header->dsize = 0;
         header->dest = 0;
     }
-    dmat[count].src = (unsigned int)c;
-    dmat[count].dest = D_00792398[2];
-    dmat[count].size = d;
-    header->cid = a;
-    header->psize = d;
-    dmat[count].u.attr = 0x44;
+    dmat[count].eeAddress = (unsigned int)packet;
+    dmat[count].iopAddress = D_00792398.iopbuf;
+    dmat[count].size = packetSize;
+    header->cid = command;
+    header->psize = packetSize;
+    dmat[count].attributes.mode = SIF_DMA_COMMAND;
     count++;
-    func_002FABD8((void *)c, d);
-    if (b & 1) {
+    func_002FABD8(packet, packetSize);
+    if (flags & 1) {
         return func_002F87B0(dmat, count);
     }
     return func_002F87A0(dmat, count);
 }
 
-int func_002FAA30(int a, int b, int c, int d, int e, int f)
+int func_002FAA30(u32 command, void *packet, int packetSize, void *source, u32 iopAddress, int dataSize)
 {
-    return func_002FA8F8(a, 0, b, c, d, e, f);
+    return func_002FA8F8(command, 0, packet, packetSize, source, iopAddress, dataSize);
 }
 
-int func_002FAA70(int a, int b, int c, int d, int e, int f)
+int func_002FAA70(u32 command, void *packet, int packetSize, void *source, u32 iopAddress, int dataSize)
 {
-    return func_002FA8F8(a, 1, b, c, d, e, f);
+    return func_002FA8F8(command, 1, packet, packetSize, source, iopAddress, dataSize);
 }
 
 /* SIF command interrupt handler: copies the received packet out of the receive buffer and dispatches it. */
@@ -996,14 +953,15 @@ int func_002FAAB0(void)
 {
     u_long128 packet[7];
     SifCmdState *st;
-    volatile SifCmdHdrView *header;
-    u_long128 *p; /* DEBT(FAKE): one pointer variable is both the packet cursor and the handler address ($a2 in both uses) */
+    volatile SifCmdHeader *header;
+    u_long128 *p;
+    SifCmdHandler handler;
     int n; /* packet size, quad count, then the command id */
     int i;
 
     func_003002C8();
-    st = (SifCmdState *)D_00792398;
-    header = (volatile SifCmdHdrView *)st->sendbuf;
+    st = &D_00792398;
+    header = (volatile SifCmdHeader *)st->sendbuf;
     n = header->psize;
     if (n == 0) {
         return 0;
@@ -1015,21 +973,21 @@ int func_002FAAB0(void)
         packet[i] = *p++;
     }
     func_002F87D0();
-    header = (volatile SifCmdHdrView *)packet;
+    header = (volatile SifCmdHeader *)packet;
     if ((int)header->cid < 0) {
         n = header->cid & 0x7FFFFFFF;
         if (n < st->nsys) {
-            p = (u_long128 *)st->systbl[n].fn;
-            if (p != 0) {
-                ((void (*)())p)(packet, st->systbl[n].data);
+            handler = st->systbl[n].fn;
+            if (handler != 0) {
+                handler(packet, st->systbl[n].data);
             }
         }
     } else {
         n = header->cid;
         if (n < st->nusr) {
-            p = (u_long128 *)st->usrtbl[n].fn;
-            if (p != 0) {
-                ((void (*)())p)(packet, st->usrtbl[n].data);
+            handler = st->usrtbl[n].fn;
+            if (handler != 0) {
+                handler(packet, st->usrtbl[n].data);
             }
         }
     }

@@ -92,7 +92,7 @@ extern s32 D_00568DF8[];
 void func_002FABD8(void *, s32);
 void func_002FAC88(s32);
 void *func_002EEF1C(void *, const void *, s32);
-void func_002FBD40(void);
+void func_002FBD40(void *packet, void *context);
 
 typedef struct {
     s32 sema;
@@ -291,7 +291,7 @@ typedef struct {
     u8 buf2[0x40];
 } IntrRead;
 
-void func_002FBD40(void) {
+void func_002FBD40(void *packet, void *context) {
     IntrHdr *p = (IntrHdr *)&D_00794A40;
     IntrHdr hdr;
     void *dst;
@@ -389,10 +389,10 @@ void func_002FC180(void)
     func_002F8400(D_00568E7C);
 }
 
-void *func_002FC190(void *func, void *arg)
+SifFileCallback func_002FC190(SifFileCallback func, void *arg)
 {
     U5Callback *cb = &D_00795100;
-    void *old;
+    SifFileCallback old;
 
     func_002FC150(0x1B);
     if (D_00568E78 == 0) {
@@ -407,10 +407,10 @@ void *func_002FC190(void *func, void *arg)
     return old;
 }
 
-void func_002FC220_(void *a, U5Callback *cb) __asm__("func_002FC220");
-void func_002FC220_(void *a, U5Callback *cb)
+void func_002FC220(void *packet, void *context)
 {
-    void (*fn)(void *) = (void (*)(void *))cb->func;
+    U5Callback *cb = context;
+    SifFileCallback fn = cb->func;
     if (fn) {
         fn(cb->arg);
     }
@@ -425,11 +425,10 @@ int func_002FC250(void) {
 
     func_002FAC88(0);
     cb->func = NULL;
-    __asm__("" : "+r"(cb));
     cb->arg = NULL;
     func_00300280();
     func_002FA8A0(0x80000011, func_002FBD40, &D_007950C0);
-    func_002FA8A0(0x80000013, func_002FC220_, cb);
+    func_002FA8A0(0x80000013, func_002FC220, cb);
     func_003002C8();
     while (1) {
         if (func_002FB2F8(&D_00795080, 0x80000001, 0) < 0) {

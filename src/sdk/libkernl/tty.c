@@ -376,10 +376,8 @@ INCLUDE_HASM("sdk/libkernl/tty", func_002F8780);
 void func_002F8790(void);
 INCLUDE_HASM("sdk/libkernl/tty", func_002F8790);
 
-void func_002F87A0(void);
 INCLUDE_HASM("sdk/libkernl/tty", func_002F87A0);
 
-void func_002F87B0(void);
 INCLUDE_HASM("sdk/libkernl/tty", func_002F87B0);
 
 void func_002F87C0(void);
@@ -391,7 +389,7 @@ INCLUDE_HASM("sdk/libkernl/tty", func_002F87D0);
 void func_002F87E0(void);
 INCLUDE_HASM("sdk/libkernl/tty", func_002F87E0);
 
-int func_002F87F0(int a);
+u32 func_002F87F0(u32 reg);
 INCLUDE_HASM("sdk/libkernl/tty", func_002F87F0);
 
 void func_002F8800(void);
@@ -578,8 +576,7 @@ void func_002F8B88(int a, int b)
     }
 }
 
-void func_002F8C30_(u32 a, u32 b) __asm__("func_002F8C30");
-void func_002F8C30_(u32 a, u32 b)
+void func_002F8C30(void *start, void *end)
 {
     int en;
     COP0_MFC0_STATUS(en);
@@ -587,7 +584,7 @@ void func_002F8C30_(u32 a, u32 b)
     if (en) {
         func_00300280();
     }
-    func_002F8B88(a & 0xFFFFFFC0, b & 0xFFFFFFC0);
+    func_002F8B88((u32)start & 0xFFFFFFC0, (u32)end & 0xFFFFFFC0);
     if (en) {
         func_003002C8();
     }

@@ -164,7 +164,7 @@ void *func_002E0B80(void (*func)(int), int arg)
     return old;
 }
 
-void func_002E0BF0(void)
+void func_002E0BF0(void *packet, void *context)
 {
     if (D_0078D604 != 0 && D_005663E4 == 0) {
         D_0078D604(D_0078D608);

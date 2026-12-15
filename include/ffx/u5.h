@@ -10,10 +10,7 @@
 
 /* 0x40-byte SIF command packet as used by the RPC layer */
 typedef struct SifRpcPkt {
-    u32 size;                   /* 0x00 psize:8 dsize:24 */
-    void *dest;                 /* 0x04 */
-    s32 cid;                    /* 0x08 */
-    u32 opt;                    /* 0x0C */
+    SifCmdHeader header;
     u32 rec_id;                 /* 0x10 bit 0: in use, bits 16..: table index */
     struct SifRpcPkt *pkt_addr; /* 0x14 */
     s32 rpc_id;                 /* 0x18 */
@@ -94,8 +91,8 @@ SifRpcPkt *func_002FAE50(SifRpcState *rd);
 void func_002FAEF8(SifRpcPkt *pkt);
 SifRpcPkt *func_002FAF18(SifRpcState *rd);
 SifRpcPkt *func_002FAF48(SifRpcState *rd, int idx);
-int func_002FAA30(int a, int b, int c, int d, int e, int f);
-int func_002FAA70(int a, int b, int c, int d, int e, int f);
+int func_002FAA30(u32 command, void *packet, int packetSize, void *source, u32 iopAddress, int dataSize);
+int func_002FAA70(u32 command, void *packet, int packetSize, void *source, u32 iopAddress, int dataSize);
 void func_002FA838(void);
 void func_002FB9E0(SifServeData *sd);
 SifServeData *func_002FB988(SifQueueData *qd);
@@ -112,8 +109,10 @@ extern int D_00568E78;          /* fio RPC bound */
 extern u8 D_0056862C[4];
 extern u8 D_007950A8[4];
 extern u8 *D_00568E88;
+typedef void (*SifFileCallback)(void *arg);
+
 typedef struct U5Callback {
-    void *func;                 /* DEBT(TYPE) */
+    SifFileCallback func;
     void *arg;
 } U5Callback;
 extern U5Callback D_00795100;
@@ -180,9 +179,9 @@ extern char D_0078C5C0[0x400];  /* dir/table name returned by the IOP (read unca
 
 /* ---- cdvd client (Sony libcdvd, c_2E08F0) ---- */
 void func_002E0790(volatile void *arg);
-void func_002FA8A0(u32 cid, void *func, void *data); /* sceSifAddCmdHandler */
+void func_002FA8A0(u32 cid, SifCmdHandler func, void *data); /* sceSifAddCmdHandler */
 void func_002FA8D0(u32 cid);                         /* sceSifRemoveCmdHandler */
-void func_002E0BF0(void);
+void func_002E0BF0(void *packet, void *context);
 void func_002E0830(void *arg);  /* callback thread entry */
 int func_002E0C30(void);
 extern int D_005663FC;

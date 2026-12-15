@@ -151,7 +151,7 @@ int func_00251720(int unused, const void *source, int iopAddress, int size)
     D_0069BF00[0].eeAddress = (int)source;
     D_0069BF00[0].iopAddress = iopAddress;
     D_0069BF00[0].size = size;
-    D_0069BF00[0].attributes = 0;
+    D_0069BF00[0].attributes.word = SIF_DMA_NORMAL;
     do {
         r = func_002F87A0(D_0069BF00, 1);
     } while (r == 0);
@@ -942,7 +942,7 @@ void SqsStraightStreamingDataSend(int a0, int a1, int a2, int a3)
     register int half __asm__("$22") = 0; /* DEBT(REG): preserve the write half in s6 across DMA submission. */
     register int mode __asm__("$23"); /* DEBT(REG): keep the stream mode in s7 until the IOP command. */
     int n;
-    SqsDmaTransfer *transfer;
+    SifDmaTransfer *transfer;
     int d04 = D_00327004;
 
     if (d04 != 0) {
@@ -1017,7 +1017,7 @@ void SqsStraightStreamingDataSend(int a0, int a1, int a2, int a3)
         } else {
             transfer->size = (D_0069BFC8 / 0x3000) * 0x700;
         }
-        transfer->attributes = 0;
+        transfer->attributes.word = SIF_DMA_NORMAL;
         transfer++;
     }
     if (a0 != 0) {
@@ -1025,13 +1025,13 @@ void SqsStraightStreamingDataSend(int a0, int a1, int a2, int a3)
         transfer->iopAddress = dst;
         n++;
         transfer->size = D_0069BFC8 / 2;
-        transfer->attributes = 0;
+        transfer->attributes.word = SIF_DMA_NORMAL;
     } else if (a2 != 0) {
         transfer->eeAddress = a2;
         transfer->iopAddress = D_0069BFC0;
         n++;
         transfer->size = 0x5000;
-        transfer->attributes = 0;
+        transfer->attributes.word = SIF_DMA_NORMAL;
     }
     if (n != 0) {
         int r;
@@ -1078,7 +1078,7 @@ extern int D_0069BFC4;
 
 void func_00253628(int a, int b)
 {
-    SqsDmaTransfer *p;
+    SifDmaTransfer *p;
     int n;
     int r;
 
@@ -1095,7 +1095,7 @@ void func_00253628(int a, int b)
             p->iopAddress = D_0069BFC4;
             n = 1;
             p->size = ((int *)a)[3] << 11;
-            p->attributes = 0;
+            p->attributes.word = SIF_DMA_NORMAL;
         }
         if (b != 0) {
             if (n != 0) {
@@ -1105,7 +1105,7 @@ void func_00253628(int a, int b)
             p->iopAddress = D_0069BFC4 + 0x10000;
             n++;
             p->size = ((int *)b)[3] << 11;
-            p->attributes = 0;
+            p->attributes.word = SIF_DMA_NORMAL;
         }
         do {
             r = func_002F87A0(D_0069BF00, n);
@@ -1122,7 +1122,7 @@ void SqsBattleStreamingStart(int a, int b, int c)
 }
 
 void func_00253788(int a, int b) {
-    SqsDmaTransfer *p;
+    SifDmaTransfer *p;
     s32 n;
     s32 r;
 
@@ -1133,7 +1133,7 @@ void func_00253788(int a, int b) {
             D_0069BF00[0].eeAddress = a;
             D_0069BF00[0].size = 0x80000;
             D_0069BF00[0].iopAddress = D_0069BFCC;
-            D_0069BF00[0].attributes = 0;
+            D_0069BF00[0].attributes.word = SIF_DMA_NORMAL;
             p++;
             n = 2;
             p->eeAddress = a + 0x80000;
@@ -1145,7 +1145,7 @@ void func_00253788(int a, int b) {
             D_0069BF00[0].size = b;
             D_0069BF00[0].iopAddress = D_0069BFCC;
         }
-        p->attributes = 0;
+        p->attributes.word = SIF_DMA_NORMAL;
         do {
             r = func_002F87A0(D_0069BF00, n);
         } while (r == 0);

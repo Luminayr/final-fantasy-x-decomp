@@ -11,7 +11,7 @@ extern u8 D_007649A1;
 extern int D_00566278;
 extern int D_00568630;
 extern u32 D_00578988[];
-extern u32 D_00792398[];
+extern SifCmdState D_00792398;
 extern int D_007924C0[];
 
 /* ---- animation bytecode interpreter (0x2AE200) ---- */
@@ -92,28 +92,26 @@ extern char D_00576350[];
 
 extern char D_00576368[];
 
-typedef struct SndHalf { /* DEBT(NAME): 0x80-byte half of a double-buffered sound voice, only w58/b71 known */
-    u8 pad00[0x58];
-    s32 w58;
-    u8 pad5C[0x15];
-    u8 b71;
-    u8 pad72[0xE];
-} SndHalf;
+typedef struct PadOutput {
+    int sequence;
+    int command;
+    int length;
+    u8 data[6];
+    u8 pad12[14];
+} PadOutput;
 
-typedef struct SndVoice { /* DEBT(NAME) */
-    SndHalf h[2];
-} SndVoice;
+typedef struct PadSlot {
+    PadBuffer *input;
+    PadOutput *output;
+    PadOutput *iopBuffer;
+    int dmaId;
+    int open;
+    int w14;
+    int w18;
+} PadSlot;
 
-typedef struct SndSlot { /* DEBT(NAME): 0x1C-byte entry, 4 per group (0x70) */
-    SndVoice *v;
-    u8 pad04[0xC];
-    s32 w10;
-    u8 pad14[8];
-} SndSlot;
-
-extern SndSlot D_0078BC90[][4];
-
-void func_002F8C30(SndVoice *a, SndVoice *b);
+extern PadSlot D_0078BC90[2][4];
+void func_002F8C30(void *start, void *end);
 int func_002DEA08(int a, int b);
 int func_002DEAC0(int a, int b, int c);
 int func_002DC2D0(void);

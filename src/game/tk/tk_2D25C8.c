@@ -742,7 +742,7 @@ void func_002D39D8(s32 port, s32 slot) {
     if ((D_0078ACC0[port] >> slot) & 1) {
         return;
     }
-    while ((r = func_002DDED8(port, slot, D_0078AEC0[port][slot])) != 1) {
+    while ((r = func_002DDED8(port, slot, &D_0078AEC0[port][slot])) != 1) {
         func_002D3FF0(0);
     }
     D_0078ACC0[port] |= r << slot;

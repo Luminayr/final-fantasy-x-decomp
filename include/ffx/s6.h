@@ -18,20 +18,12 @@ extern int D_00326DA4;
 typedef struct S6Pt { s16 x; s16 y; } S6Pt; /* DEBT(NAME) */
 extern S6Pt D_00326DA0;
 extern s16 D_00326DAE;
-/* SIF DMA consumes pairs of 32-bit EE and IOP addresses. */
-typedef struct SqsDmaTransfer {
-    int eeAddress;
-    int iopAddress;
-    int size;
-    int attributes;
-} SqsDmaTransfer;
-extern SqsDmaTransfer D_0069BF00[2];
+extern SifDmaTransfer D_0069BF00[2];
 extern int D_0069C8C0;
 void func_002014E0(int a, int b, int c);
 u16 func_00220318(void);
 u16 TOMenuGetControlPadRep(void);
 u16 TOMenuGetControlPadTrg(void);
-int func_002F87A0(SqsDmaTransfer *p, int n);
 int func_00242900(void);
 int TkMenuGetCurrentPlayer(void);
 

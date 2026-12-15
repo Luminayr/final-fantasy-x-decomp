@@ -3244,6 +3244,8 @@ void *func_001F50F8(void *list, int id, int x, int y, int d); /* DEBT(TYPE): was
 SysIf *func_00241FC0(void);
 int func_0024CB48(void);
 int func_00251178(int a, int b);
+int func_002F87A0(SifDmaTransfer *dma, int count);
+int func_002F87B0(SifDmaTransfer *dma, int count);
 int func_002FB2F8(SifClientData *cd, u32 sid, int mode);
 int func_002FB4C8(SifClientData *cd, int rpc, int mode, void *send, int ssize, void *recv, int rsize, SifRpcEndFunc endfunc, volatile void *efarg);
 int func_002FB6B8(SifClientData *client);
@@ -3887,7 +3889,7 @@ void func_002D6528(void);
 s32 func_002D6730(void);
 void func_002D6A28(s32 a); /* callee asm reads no argument register (unused parameter); C callers c_2D6260.c:172,c_2D6260.c:183 pass 1 */
 void func_002DCEC8(void *a, void *b);
-s32 func_002DDED8(s32 port, s32 slot, u8 *buf);
+s32 func_002DDED8(s32 port, s32 slot, PadBuffer *buf);
 s32 func_002DE448(s32 a, s32 b, s32 c, s32 d);
 float func_002E8648(float x); /* newlib libm cosf (sf_cos.c) */
 float func_002E89C0(float x); /* newlib libm sinf (sf_sin.c) */
@@ -4084,8 +4086,8 @@ int func_002F9680(int a);
 void func_002F96D0(W11Ring *q);
 void func_002F9710(W11Ring *q);
 void func_002F9CB0(int c);
-void func_002FA540(W11SlotSrc *a, W11SlotDst *b);
-void func_002FA560(W11SlotSrc *a, W11SlotDst *b);
+void func_002FA540(void *packet, void *context);
+void func_002FA560(void *packet, void *context);
 int func_002FC150(int id); /* id unused by the body; callers pass a request number */
 void func_002FC180(void);
 int func_002FD720(const char *a);

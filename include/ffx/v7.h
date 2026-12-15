@@ -82,7 +82,7 @@ extern void *D_00568DE8;
 void func_002F9C00(int c);
 extern int D_00568E8C;
 extern int D_795368;
-int func_002FA8F8(int a, int b, int c, int d, int e, int f, int g);
+int func_002FA8F8(u32 command, int flags, void *packet, int packetSize, void *source, u32 iopAddress, int dataSize);
 
 void *func_002F7990(W11Reent *ptr, int n, int size); /* _calloc_r */
 /* ctype tolower() as inlined by newlib (bit 0 of the ctype table = upper case) */

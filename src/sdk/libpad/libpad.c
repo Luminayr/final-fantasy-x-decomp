@@ -1,9 +1,7 @@
 /* tu_352 0x2ddb48-0x2deef0: low; libpad (config/tu_map.tsv) */
 #include "common.h"
 #include "ffx/r7.h"
-#define D_0078BC90 D_0078BC90_orig
 #include "ffx/q7.h"
-#undef D_0078BC90
 #include "ffx/u5.h"
 
 /*
@@ -41,59 +39,58 @@
  * SOFTWARE.
  */
 
-typedef struct SndSlotFull {
-    SndVoice *v;
-    s32 *p04;
-    s32 w08;
-    s32 w0C;
-    s32 w10;
-    s32 w14;
-    s32 w18;
-} SndSlotFull;
-
-extern SndSlotFull D_0078BC90[][4];
-
 extern int D_00566344;
 extern char D_00576A08[];
 int func_002F8780(int id);
-int func_002F87A0(void *dma, int n);
 
-typedef struct PadDma {
-    void *src;
-    void *dst;
-    int size;
-    int attr;
-} PadDma;
+typedef struct PadOpenReply {
+    int result;
+    PadBuffer *input;
+    void *iopBuffer;
+} PadOpenReply;
+
+typedef struct PadRpc {
+    int command;
+    int port;
+    int slot;
+    union {
+        int words[29];
+        PadOpenReply open;
+        u8 bytes[6];
+        U5Blk12 block;
+    } payload;
+} PadRpc;
+extern PadRpc D_0078BF80;
 
 void func_002DDB48(int port, int slot)
 {
-    PadDma dma[16];
-    s32 *p = D_0078BC90[port][slot].p04;
-    void *dst;
+    SifDmaTransfer dma[16];
+    PadOutput *p = D_0078BC90[port][slot].output;
+    PadOutput *dst;
     int cnt;
     int id;
 
-    if (func_002F8780(D_0078BC90[port][slot].w0C) >= 0) {
+    if (func_002F8780(D_0078BC90[port][slot].dmaId) >= 0) {
         if (D_00566344 != 0) {
             func_002EF240(D_00576A08);
         }
         return;
     }
-    cnt = p[0] + 1;
-    dst = (void *)(D_0078BC90[port][slot].w08 + ((cnt & 1) << 5));
-    p[0] = cnt;
-    func_002F8C30((SndVoice *)p, (SndVoice *)(p + 8));
-    dma[0].dst = dst;
-    dma[0].src = p;
-    dma[0].size = 0x20;
-    dma[0].attr = 0;
+    cnt = p->sequence + 1;
+    dst = D_0078BC90[port][slot].iopBuffer + (cnt & 1);
+    p->sequence = cnt;
+    func_002F8C30(p, p + 1);
+    dma[0].iopAddress = (u32)dst;
+    dma[0].eeAddress = (u32)p;
+    dma[0].size = sizeof(*p);
+    dma[0].attributes.word = SIF_DMA_NORMAL;
     id = func_002F87A0(dma, 1);
     if (id == 0) {
         if (D_00566344 != 0) {
             func_002EF240(D_00576A08);
         }
     }
-    D_0078BC90[port][slot].w0C = id;
+    D_0078BC90[port][slot].dmaId = id;
 }
 
 extern s32 D_00566340;
@@ -142,29 +139,29 @@ s32 func_002DDDB8(int mode) {
     (void)mode;
 
     for (i = 0; i < 4; i++) {
-        D_0078BC90[0][i].w10 = 0;
+        D_0078BC90[0][i].open = 0;
         D_0078BC90[0][i].w18 = 0;
         D_0078BC90[0][i].w14 = 0;
-        D_0078BC90[1][i].w10 = 0;
+        D_0078BC90[1][i].open = 0;
         D_0078BC90[1][i].w18 = 0;
         D_0078BC90[1][i].w14 = 0;
     }
-    D_0078BF80[0] = 0x10;
-    D_0078BF80[4] = 0;
-    if (func_002FB4C8(D_0078BC40, 1, 0, D_0078BF80, 0x80, D_0078BF80, 0x80, 0, 0) < 0) {
+    D_0078BF80.command = 0x10;
+    D_0078BF80.payload.words[1] = 0;
+    if (func_002FB4C8(D_0078BC40, 1, 0, &D_0078BF80, sizeof(PadRpc), &D_0078BF80, sizeof(PadRpc), 0, 0) < 0) {
         return 0;
     }
-    return D_0078BF80[3];
+    return D_0078BF80.payload.words[0];
 }
 
 s32 func_002DDE58(void) {
     s32 a3;
 
-    D_0078BF80[0] = 0xF;
-    if (func_002FB4C8(D_0078BC40, 1, 0, D_0078BF80, 0x80, D_0078BF80, 0x80, 0, 0) < 0) {
+    D_0078BF80.command = 0xF;
+    if (func_002FB4C8(D_0078BC40, 1, 0, &D_0078BF80, sizeof(PadRpc), &D_0078BF80, sizeof(PadRpc), 0, 0) < 0) {
         return 0;
     }
-    a3 = D_0078BF80[3];
+    a3 = D_0078BF80.payload.words[0];
     if (a3 == 1) {
         D_00566340 = 0;
     }
@@ -173,15 +170,16 @@ s32 func_002DDE58(void) {
 
 extern char D_00576AA0[];
 extern char D_00576AD0[];
-extern int D_0078BD80[2][4][16];
+extern PadOutput D_0078BD80[2][4][2];
 
-s32 func_002DDED8(s32 port, s32 slot, u8 *buf)
+s32 func_002DDED8(s32 port, s32 slot, PadBuffer *buf)
 {
     int ret;
-    int val;
+    PadOpenReply *reply;
+    PadOutput *val;
     int i;
-    char *p;
-    int *q;
+    PadFrame *p;
+    PadOutput *q;
 
     if (((unsigned int)buf & 0x3F) != 0) {
         if (D_00566344 != 0) {
@@ -189,103 +187,100 @@ s32 func_002DDED8(s32 port, s32 slot, u8 *buf)
         }
         return 0;
     }
-    if (D_0078BC90[port][slot].w10 == 1) {
+    if (D_0078BC90[port][slot].open == 1) {
         if (D_00566344 != 0) {
             func_002EF240(D_00576AD0, port, slot);
         }
         return 0;
     }
-    p = (char *)buf;
+    p = buf->frames;
     for (i = 0; i < 2; i++) {
-        *(int *)(p + 0x58) = 0;
-        p[0x70] = 5;
-        p[0x71] = 2;
-        p[0x67] = 0;
+        p->frame = 0;
+        p->state = 5;
+        p->requestState = 2;
+        p->b67 = 0;
         func_002EF0D0(p, 0xFF, 0x20);
-        *(int *)(p + 0x60) = 0;
-        p += 0x80;
+        p->length = 0;
+        p++;
     }
-    D_0078BF80[0] = 1;
-    D_0078BF80[1] = port;
-    D_0078BF80[2] = slot;
-    D_0078BF80[4] = (int)buf;
-    ret = func_002FB4C8(D_0078BC40, 1, 0, D_0078BF80, 0x80, D_0078BF80, 0x80, 0, 0);
+    D_0078BF80.command = 1;
+    D_0078BF80.port = port;
+    D_0078BF80.slot = slot;
+    D_0078BF80.payload.open.input = buf;
+    ret = func_002FB4C8(D_0078BC40, 1, 0, &D_0078BF80, sizeof(PadRpc), &D_0078BF80, sizeof(PadRpc), 0, 0);
     if (ret < 0) {
         return 0;
     }
     q = D_0078BD80[port][slot];
-    /* DEBT(TYPE): reply word 5 and the slot's w08 hold the IOP-side buffer address. They are read and stored as
-     * pointers: an int store here would alias the int stores below and fix a different store order. */
-    val = (int)*(void **)&D_0078BF80[5];
-    D_0078BC90[port][slot].w10 = 1;
-    *(s32 **)&D_0078BC90[port][slot].w08 = (s32 *)val;
-    D_0078BC90[port][slot].v = (SndVoice *)buf;
-    D_0078BC90[port][slot].p04 = q;
-    q[0] = 0;
-    D_0078BC90[port][slot].w0C = 0;
-    return D_0078BF80[3];
+    reply = &D_0078BF80.payload.open;
+    val = reply->iopBuffer;
+    D_0078BC90[port][slot].open = 1;
+    D_0078BC90[port][slot].iopBuffer = val;
+    D_0078BC90[port][slot].input = buf;
+    D_0078BC90[port][slot].output = q;
+    q->sequence = 0;
+    D_0078BC90[port][slot].dmaId = 0;
+    return reply->result;
 }
 
 int func_002DE0C0(int a, int b)
 {
-    if (D_0078BC90[a][b].w10 == 0) {
+    if (D_0078BC90[a][b].open == 0) {
         return 0;
     }
-    D_0078BF80[0] = 0xE;
-    D_0078BF80[1] = a;
-    D_0078BF80[2] = b;
-    D_0078BF80[4] = 1;
-    if (func_002FB4C8(D_0078BC40, 1, 0, D_0078BF80, 0x80, D_0078BF80, 0x80, 0, 0) < 0) {
+    D_0078BF80.command = 0xE;
+    D_0078BF80.port = a;
+    D_0078BF80.slot = b;
+    D_0078BF80.payload.words[1] = 1;
+    if (func_002FB4C8(D_0078BC40, 1, 0, &D_0078BF80, sizeof(PadRpc), &D_0078BF80, sizeof(PadRpc), 0, 0) < 0) {
         return 0;
     }
-    D_0078BC90[a][b].w10 = 0;
-    return D_0078BF80[3];
+    D_0078BC90[a][b].open = 0;
+    return D_0078BF80.payload.words[0];
 }
 
-SndHalf *func_002DE178(int a, int b)
+PadFrame *func_002DE178(int a, int b)
 {
-    SndVoice *v = D_0078BC90[a][b].v;
+    PadBuffer *v = D_0078BC90[a][b].input;
     int i;
 
     func_002F8C30(v, v + 1);
-    i = v->h[0].w58 < v->h[1].w58;
-    return &v->h[i];
+    i = v->frames[0].frame < v->frames[1].frame;
+    return &v->frames[i];
 }
 
 int func_002DE1D8(int a, int b)
 {
-    if (D_0078BC90[a][b].w10 == 0) {
+    if (D_0078BC90[a][b].open == 0) {
         return 0;
     }
-    return func_002DE178(a, b)->w58;
+    return func_002DE178(a, b)->frame;
 }
 
-/* DEBT(CAST): SndHalf layout incomplete */
-#define HB(p, o) (*((u8 *)(p) + (o)))
 int func_002DE228(int a, int b, void *dst)
 {
-    SndHalf *h;
+    PadFrame *h;
 
-    if (D_0078BC90[a][b].w10 == 0) {
+    if (D_0078BC90[a][b].open == 0) {
         return 0;
     }
     h = func_002DE178(a, b);
-    func_002EEF1C(dst, h, *(int *)&HB(h, 0x60));
-    return *(int *)&HB(h, 0x60);
+    func_002EEF1C(dst, h->data, h->length);
+    return h->length;
 }
 
 int func_002DE2A8(int a, int b)
 {
-    SndHalf *h;
+    PadFrame *h;
 
-    if (D_0078BC90[a][b].w10 == 0) {
+    if (D_0078BC90[a][b].open == 0) {
         return 99;
     }
     h = func_002DE178(a, b);
-    if (HB(h, 0x70) == 6 && h->b71 == 2) {
+    if (h->state == 6 && ((u8 *)h)[offsetof(PadFrame, requestState)] == 2) {
         return 5;
     }
-    return HB(h, 0x70);
+    return h->state;
 }
 
 void func_002DE320(unsigned int i, char *dst)
@@ -299,19 +294,19 @@ void func_002DE320(unsigned int i, char *dst)
 
 int func_002DE358(int a, int b, int c)
 {
-    if (D_0078BC90[a][b].w10 == 0) {
+    if (D_0078BC90[a][b].open == 0) {
         return 0;
     }
-    func_002DE178(a, b)->b71 = c;
+    func_002DE178(a, b)->requestState = c;
     return 1;
 }
 
 int func_002DE3C0(int a, int b)
 {
-    if (D_0078BC90[a][b].w10 == 0) {
+    if (D_0078BC90[a][b].open == 0) {
         return 0;
     }
-    return func_002DE178(a, b)->b71;
+    return func_002DE178(a, b)->requestState;
 }
 
 void func_002DE410(unsigned int i, char *dst)
@@ -323,40 +318,16 @@ void func_002DE410(unsigned int i, char *dst)
     }
 }
 
-typedef struct SndHalfFull {
-    u8 pad00[0x30];
-    u8 f30[4][4];
-    u8 f40[4][4];
-    u16 h50[4];
-    s32 w58;
-    u8 pad5C[8];
-    u8 b64;
-    u8 b65;
-    u8 b66;
-    u8 pad67;
-    u8 b68;
-    u8 b69;
-    u8 b6A;
-    u8 b6B;
-    u8 pad6C[4];
-    u8 b70;
-    u8 b71;
-    u8 b72;
-    u8 pad73[6];
-    u8 b79;
-    u8 b7A;
-    u8 b7B;
-    u8 b7C;
-} SndHalfFull;
+
 
 s32 func_002DE448(s32 a, s32 b, s32 c, s32 d)
 {
-    SndHalfFull *h;
+    PadFrame *h;
 
-    if (D_0078BC90[a][b].w10 == 0) {
+    if (D_0078BC90[a][b].open == 0) {
         return 0;
     }
-    h = (SndHalfFull *)func_002DE178(a, b);
+    h = func_002DE178(a, b);
     if (h->b72 != 1) {
         return 0;
     }
@@ -384,12 +355,12 @@ s32 func_002DE448(s32 a, s32 b, s32 c, s32 d)
 
 int func_002DE568(int a, int b, int c, int d)
 {
-    SndHalfFull *h;
+    PadFrame *h;
 
-    if (D_0078BC90[a][b].w10 == 0) {
+    if (D_0078BC90[a][b].open == 0) {
         return 0;
     }
-    h = (SndHalfFull *)func_002DE178(a, b);
+    h = func_002DE178(a, b);
     if (h->b72 != 1) {
         return 0;
     }
@@ -417,16 +388,16 @@ int func_002DE568(int a, int b, int c, int d)
 
 int func_002DE688(int a, int b, int c, int d)
 {
-    SndHalfFull *h;
+    PadFrame *h;
 
-    if (D_0078BC90[a][b].w10 == 0) {
+    if (D_0078BC90[a][b].open == 0) {
         return 0;
     }
-    h = (SndHalfFull *)func_002DE178(a, b);
+    h = func_002DE178(a, b);
     if (h->b72 != 1) {
         return 0;
     }
-    if (h->b71 == 2) {
+    if (h->requestState == 2) {
         return 0;
     }
     switch (c) {
@@ -462,100 +433,100 @@ int func_002DE688(int a, int b, int c, int d)
 
 int func_002DE7C0(int a, int b, int c, int d)
 {
-    D_0078BF80[3] = c;
-    D_0078BF80[4] = d;
-    D_0078BF80[0] = 6;
-    D_0078BF80[1] = a;
-    D_0078BF80[2] = b;
-    if (func_002FB4C8(D_0078BC40, 1, 0, D_0078BF80, 0x80, D_0078BF80, 0x80, 0, 0) < 0) {
+    D_0078BF80.payload.words[0] = c;
+    D_0078BF80.payload.words[1] = d;
+    D_0078BF80.command = 6;
+    D_0078BF80.port = a;
+    D_0078BF80.slot = b;
+    if (func_002FB4C8(D_0078BC40, 1, 0, &D_0078BF80, sizeof(PadRpc), &D_0078BF80, sizeof(PadRpc), 0, 0) < 0) {
         return 0;
     }
-    if (D_0078BF80[5] == 1) {
+    if (D_0078BF80.payload.words[2] == 1) {
         func_002DE358(a, b, 2);
     }
-    return D_0078BF80[5];
+    return D_0078BF80.payload.words[2];
 }
 
 int func_002DE878(int a, int b, u8 *src)
 {
-    s32 *p;
+    PadOutput *p;
     u8 *dst;
     int i;
 
-    if (((SndHalfFull *)func_002DE178(a, b))->b72 != 1) {
+    if ((func_002DE178(a, b))->b72 != 1) {
         return 0;
     }
-    p = D_0078BC90[a][b].p04;
-    dst = (u8 *)&p[3];
+    p = D_0078BC90[a][b].output;
+    dst = p->data;
     for (i = 0; i < 6; i++) {
         dst[i] = src[i];
     }
-    p[2] = 6;
-    p[1] = 1;
+    p->length = 6;
+    p->command = 1;
     func_002DDB48(a, b);
     return 1;
 }
 
 int func_002DE930(int a, int b, u8 *src)
 {
-    int *buf = D_0078BF80;
+    PadRpc *buf = &D_0078BF80;
     u8 *dst;
     int i;
 
-    buf[0] = 8;
-    buf[1] = a;
-    buf[2] = b;
-    dst = (u8 *)&buf[3]; /* DEBT(CAST): request words 3.. hold a 6-byte block */
+    buf->command = 8;
+    buf->port = a;
+    buf->slot = b;
+    dst = buf->payload.bytes;
     for (i = 0; i < 6; i++) {
         dst[i] = src[i];
     }
-    if (func_002FB4C8(D_0078BC40, 1, 0, buf, 0x80, buf, 0x80, 0, 0) < 0) {
+    if (func_002FB4C8(D_0078BC40, 1, 0, buf, sizeof(*buf), buf, sizeof(*buf), 0, 0) < 0) {
         return 0;
     }
-    if (buf[5] == 1) {
+    if (buf->payload.words[2] == 1) {
         func_002DE358(a, b, 2);
     }
-    return buf[5];
+    return buf->payload.words[2];
 }
 
 int func_002DEA08(int a, int b)
 {
-    SndHalf *h;
+    PadFrame *h;
 
-    if (D_0078BC90[a][b].w10 == 0) {
+    if (D_0078BC90[a][b].open == 0) {
         return 0;
     }
     h = func_002DE178(a, b);
-    if (HB(h, 0x72) != 1) {
+    if (h->b72 != 1) {
         return 0;
     }
-    if (HB(h, 0x64) < 2) {
+    if (h->b64 < 2) {
         return 0;
     }
-    if (HB(h, 0x66) < 2) {
+    if (h->b66 < 2) {
         return 0;
     }
-    return HB(h, 0x79) + ((u64)HB(h, 0x7A) << 8) + ((u64)HB(h, 0x7B) << 16) + ((u64)HB(h, 0x7C) << 24);
+    return h->status[0] + ((u64)h->status[1] << 8) + ((u64)h->status[2] << 16) + ((u64)h->status[3] << 24);
 }
 
 int func_002DEAC0(int a, int b, int c)
 {
-    D_0078BF80[3] = c;
-    D_0078BF80[0] = 0xA;
-    D_0078BF80[1] = a;
-    D_0078BF80[2] = b;
-    if (func_002FB4C8(D_0078BC40, 1, 0, D_0078BF80, 0x80, D_0078BF80, 0x80, 0, 0) < 0) {
+    D_0078BF80.payload.words[0] = c;
+    D_0078BF80.command = 0xA;
+    D_0078BF80.port = a;
+    D_0078BF80.slot = b;
+    if (func_002FB4C8(D_0078BC40, 1, 0, &D_0078BF80, sizeof(PadRpc), &D_0078BF80, sizeof(PadRpc), 0, 0) < 0) {
         return 0;
     }
-    if (D_0078BF80[4] == 1) {
+    if (D_0078BF80.payload.words[1] == 1) {
         func_002DE358(a, b, 2);
     }
-    return D_0078BF80[4];
+    return D_0078BF80.payload.words[1];
 }
 
 int func_002DEB70(int a, int b)
 {
-    if (D_0078BC90[a][b].w10 == 0) {
+    if (D_0078BC90[a][b].open == 0) {
         return 0;
     }
     return func_002DEA08(a, b) == 0x3FFFF;
@@ -563,7 +534,7 @@ int func_002DEB70(int a, int b)
 
 int func_002DEBD0(int a, int b)
 {
-    if (D_0078BC90[a][b].w10 == 0) {
+    if (D_0078BC90[a][b].open == 0) {
         return 0;
     }
     return func_002DEAC0(a, b, 0xFFF);
@@ -571,7 +542,7 @@ int func_002DEBD0(int a, int b)
 
 int func_002DEC28(int a, int b)
 {
-    if (D_0078BC90[a][b].w10 == 0) {
+    if (D_0078BC90[a][b].open == 0) {
         return 0;
     }
     return func_002DEAC0(a, b, 0);
@@ -579,53 +550,53 @@ int func_002DEC28(int a, int b)
 
 int func_002DEC80(int a, int b, U5Blk12 *src)
 {
-    D_0078BF80[1] = a;
-    D_0078BF80[0] = 0xB;
-    D_0078BF80[2] = b;
-    *(U5Blk12 *)&D_0078BF80[3] = *src; /* DEBT(CAST): request words 3..5 hold a 12-byte block */
-    if (func_002FB4C8(D_0078BC40, 1, 0, D_0078BF80, 0x80, D_0078BF80, 0x80, 0, 0) < 0) {
+    D_0078BF80.port = a;
+    D_0078BF80.command = 0xB;
+    D_0078BF80.slot = b;
+    D_0078BF80.payload.block = *src;
+    if (func_002FB4C8(D_0078BC40, 1, 0, &D_0078BF80, sizeof(PadRpc), &D_0078BF80, sizeof(PadRpc), 0, 0) < 0) {
         return 0;
     }
-    if (D_0078BF80[7] == 1) {
+    if (D_0078BF80.payload.words[4] == 1) {
         func_002DE358(a, b, 2);
     }
-    return D_0078BF80[7];
+    return D_0078BF80.payload.words[4];
 }
 
 int func_002DED50(void)
 {
-    D_0078BF80[0] = 0xC;
-    if (func_002FB4C8(D_0078BC40, 1, 0, D_0078BF80, 0x80, D_0078BF80, 0x80, 0, 0) < 0) {
+    D_0078BF80.command = 0xC;
+    if (func_002FB4C8(D_0078BC40, 1, 0, &D_0078BF80, sizeof(PadRpc), &D_0078BF80, sizeof(PadRpc), 0, 0) < 0) {
         return 0;
     }
-    return D_0078BF80[3];
+    return D_0078BF80.payload.words[0];
 }
 
 int func_002DEDB8(int a)
 {
-    D_0078BF80[1] = a;
-    D_0078BF80[0] = 0xD;
-    if (func_002FB4C8(D_0078BC40, 1, 0, D_0078BF80, 0x80, D_0078BF80, 0x80, 0, 0) < 0) {
+    D_0078BF80.port = a;
+    D_0078BF80.command = 0xD;
+    if (func_002FB4C8(D_0078BC40, 1, 0, &D_0078BF80, sizeof(PadRpc), &D_0078BF80, sizeof(PadRpc), 0, 0) < 0) {
         return 0;
     }
-    return D_0078BF80[3];
+    return D_0078BF80.payload.words[0];
 }
 
 int func_002DEE20(void)
 {
-    D_0078BF80[0] = 0x12;
-    if (func_002FB4C8(D_0078BC40, 1, 0, D_0078BF80, 0x80, D_0078BF80, 0x80, 0, 0) < 0) {
+    D_0078BF80.command = 0x12;
+    if (func_002FB4C8(D_0078BC40, 1, 0, &D_0078BF80, sizeof(PadRpc), &D_0078BF80, sizeof(PadRpc), 0, 0) < 0) {
         return 0;
     }
-    return D_0078BF80[3];
+    return D_0078BF80.payload.words[0];
 }
 
 int func_002DEE88(int a)
 {
-    D_0078BF80[1] = a;
-    D_0078BF80[0] = 0x14;
-    if (func_002FB4C8(D_0078BC40, 1, 0, D_0078BF80, 0x80, D_0078BF80, 0x80, 0, 0) < 0) {
+    D_0078BF80.port = a;
+    D_0078BF80.command = 0x14;
+    if (func_002FB4C8(D_0078BC40, 1, 0, &D_0078BF80, sizeof(PadRpc), &D_0078BF80, sizeof(PadRpc), 0, 0) < 0) {
         return 0;
     }
-    return D_0078BF80[2];
+    return D_0078BF80.slot;
 }
