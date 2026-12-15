@@ -1247,7 +1247,7 @@ s8 func_001ED5B0(Actor *arg0)
 
     id = *func_00144158(arg0);
     chr = MsGetChr((s32) id);
-    if ((chr->statusTurns[0] != 0) && (chr->f1C5 != 0))
+    if ((chr->statusTurns[BTL_SLEEP] != 0) && (chr->f1C5 != 0))
     {
         saved_flag = chr->f34;
         saved_value = chr->f1B0;

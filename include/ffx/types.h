@@ -2175,10 +2175,27 @@ typedef struct MsAtelEntryList {
     u16 entries[1];
 } MsAtelEntryList;
 
+enum BattleTimedStatus {
+    BTL_SLEEP, BTL_SILENCE, BTL_DARKNESS, BTL_SHELL, BTL_PROTECT, BTL_REFLECT,
+    BTL_NUL_ELEMENT_08, BTL_NUL_ELEMENT_01, BTL_NUL_ELEMENT_04, BTL_NUL_ELEMENT_02,
+    BTL_REGEN, BTL_HASTE, BTL_SLOW, BTL_TIMED_COUNT
+};
+
+enum BattleStatusEffectFlags {
+    BTL_TICK_ROUND = 1,
+    BTL_UPDATE_ROUND_EFFECT = 2,
+    BTL_TICK_TURN = 4,
+    BTL_UPDATE_TURN_EFFECT = 8,
+    BTL_SKIP_EFFECT = 0x10,
+    BTL_STATUS_GROUP_20 = 0x20,
+    BTL_STATUS_GROUP_40 = 0x40,
+    BTL_STATUS_GROUP_80 = 0x80
+};
+
 /* Rate indices 0..11 select status bits. Indices 12..24 have turn counters. */
 typedef struct BattleStatusRates {
     u8 rate[25];
-    u8 turns[13];
+    u8 turns[BTL_TIMED_COUNT];
 } BattleStatusRates;
 
 typedef struct BattleStatusMask {
@@ -2196,7 +2213,7 @@ typedef struct BtlDamageEntry {
     u8 b4;
     u8 pad5;
     u8 b6;
-    u8 statusTurns[13];
+    u8 statusTurns[BTL_TIMED_COUNT];
     u16 statusFlags;
     u16 statusFlags2;
     u16 hitFlags;
@@ -2382,7 +2399,7 @@ typedef struct BtlChr {
     u8 f101;
     u8 pad102[0x4];
     u8 f106;
-    u8 pad107;
+    s8 hitReactionFlags;
     s8 f108;
     u8 f109;
     s8 f10A;
@@ -2506,11 +2523,11 @@ typedef struct BtlChr {
     BattleStatusRates attackStatus;
     u8 pad2C4[2];
     u16 f2C6;
-    u8 statusTurns[13];
+    u8 statusTurns[BTL_TIMED_COUNT];
     u8 pad2D5[0x1];
     u16 f2D6;
     u16 savedStatusFlags;
-    u8 savedStatusTurns[13];
+    u8 savedStatusTurns[BTL_TIMED_COUNT];
     u8 pad2E7[0x1];
     u16 savedStatusFlags2;
     BattleStatusMask autoStatus;
@@ -2668,14 +2685,14 @@ typedef struct BtlChr {
     s16 fADA;
     u8 padADC[0x2];
     u16 fADE;
-    u8 padAE0[0x2];
+    u16 statusEffectSerial;
     u16 fAE2;
     u16 fAE4;
     u16 fAE6;
     u8 padAE8[0x2];
     u16 fAEA;
     s32 fAEC; /* effect level (Ch_EffectSetEffectLevel) */
-    s32 fAF0[24];
+    s32 statusEffects[24];
     s32 fB50[4];
     int fB60;
     s32 fB64;
@@ -3026,8 +3043,20 @@ typedef struct Unk317120 {
     float fCA4;
 } Unk317120;
 
-/* 4-byte table entries whose only used member is the last byte */
-typedef struct Ent4 { u8 b0; u8 b1; u8 b2; u8 v; } Ent4;
+/* Each status effect table ends with an all-zero record. */
+typedef struct BattleStatusEffect {
+    u8 effectId; /* 0xFF skips slot assignment */
+    u8 alternateId;
+    u8 slot;
+    u8 flags;
+} BattleStatusEffect;
+
+typedef struct BattleDamagePercent {
+    u8 physicalBoost;
+    u8 magicBoost;
+    u8 physicalReduction;
+    u8 magicReduction;
+} BattleDamagePercent;
 
 /* Small command record returned by value in v0: byte0, byte1, 12-bit id. */
 typedef struct PackedCmd {

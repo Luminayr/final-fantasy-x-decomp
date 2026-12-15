@@ -382,7 +382,7 @@ int MsLimitTypeTurnCheck(int id, BtlChr *c) {
             }
         }
         if (((c->f2C6 >> 1) & 1) || ((c->f2C6 >> 3) & 1) || ((c->f2C6 >> 8) & 1) ||
-            c->statusTurns[0] != 0 || c->statusTurns[1] != 0 || c->statusTurns[2] != 0 || c->statusTurns[12] != 0 || ((c->f2D6 >> 14) & 1)) {
+            c->statusTurns[BTL_SLEEP] != 0 || c->statusTurns[BTL_SILENCE] != 0 || c->statusTurns[BTL_DARKNESS] != 0 || c->statusTurns[BTL_SLOW] != 0 || ((c->f2D6 >> 14) & 1)) {
             count++;
             func_001E2658(id, 0xE, 0);
             if (c->f27B == 0xE) {
@@ -954,7 +954,7 @@ void MsSetLimitParty(int id, BtlChr *c) {
             t->f280 = c->f280;
             t->f38C = c->f38C;
             t->f38D = c->f38D;
-            t->f31C = MsGetNextCTB(t, c->fAA8, t->statusTurns[11], t->statusTurns[12]);
+            t->f31C = MsGetNextCTB(t, c->fAA8, t->statusTurns[BTL_HASTE], t->statusTurns[BTL_SLOW]);
         }
     }
 }

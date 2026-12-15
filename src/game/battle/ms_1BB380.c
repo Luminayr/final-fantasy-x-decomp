@@ -357,8 +357,8 @@ OfsTbl *MsGetComData(int id, int *base) {
 
 void MsSetAutoStatus(BtlChr *c) {
     u8 f2FE = c->f2FE;
-    u8 f2D2 = c->statusTurns[10];
-    u8 f2D3 = c->statusTurns[11];
+    u8 f2D2 = c->statusTurns[BTL_REGEN];
+    u8 f2D3 = c->statusTurns[BTL_HASTE];
     u16 m, m1, v, dst;
     int i;
 
@@ -389,8 +389,8 @@ void MsSetAutoStatus(BtlChr *c) {
             c->statusTurns[i] = 0xFF;
         }
     }
-    if (f2D3 == 0 && c->statusTurns[11] != 0 && c->statusTurns[12] < 0xFF) {
-        c->statusTurns[12] = 0;
+    if (f2D3 == 0 && c->statusTurns[BTL_HASTE] != 0 && c->statusTurns[BTL_SLOW] < 0xFF) {
+        c->statusTurns[BTL_SLOW] = 0;
     }
     m = c->autoStatus.flags2;
     v = c->f2D6;
@@ -403,7 +403,7 @@ void MsSetAutoStatus(BtlChr *c) {
     }
     c->f2D6 = v;
     c->savedStatusFlags2 = dst;
-    if (c->statusTurns[10] != 0 && f2D2 == 0) {
+    if (c->statusTurns[BTL_REGEN] != 0 && f2D2 == 0) {
         c->f392 = 0;
     }
 }

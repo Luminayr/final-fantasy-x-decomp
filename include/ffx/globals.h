@@ -146,10 +146,10 @@ extern u16 D_0031D91C[];
 extern SaveEquipment D_0031D96C[200];
 extern PartySlot D_0031EA9C[];
 extern SaveCharacterName D_0031F81C[];
-extern u8 D_0031F988[];
-extern Ent4 D_0031FA18[];
-extern Ent4 D_0031FA50[];
-extern Ent4 D_0031FA88[];
+extern u8 D_0031F988[31 * sizeof(BattleDamagePercent)];
+extern BattleStatusEffect D_0031FA18[12 + 1]; /* includes terminator */
+extern BattleStatusEffect D_0031FA50[13 + 1]; /* includes terminator */
+extern BattleStatusEffect D_0031FA88[16 + 1]; /* includes terminator */
 extern BattleRewards btlgetdata;
 extern BattleRewards btlgetdata_mes;
 extern int D_00326FFC;

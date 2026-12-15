@@ -22,7 +22,7 @@ s32 MsGetChrBtlPos(s32 id, float *pos) {
         BtlChr *c = MsGetChr(id);
 
         MsBtlGetPos(0, c, c->f1BC.a, c->f1BC.b, c->f1BC.c, pos);
-        if ((c->statusTurns[0] == 0 && (c->fA8C == 0 || c->fAA7 != 0)) || c->f1CD != 0) {
+        if ((c->statusTurns[BTL_SLEEP] == 0 && (c->fA8C == 0 || c->fAA7 != 0)) || c->f1CD != 0) {
             pos[1] += c->f1F4;
         }
         if (c->f39D != 0) {
@@ -43,7 +43,7 @@ float MsGetChrBtlPosHeight(s32 id) {
     if (MsBtlChrNumCheck(id) != 0) {
         BtlChr *c = MsGetChr(id);
 
-        if ((c->statusTurns[0] == 0 && (c->fA8C == 0 || c->fAA7 != 0)) || c->f1CD != 0) {
+        if ((c->statusTurns[BTL_SLEEP] == 0 && (c->fA8C == 0 || c->fAA7 != 0)) || c->f1CD != 0) {
             h = c->f1F4;
         }
     }

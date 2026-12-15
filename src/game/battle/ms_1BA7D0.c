@@ -257,8 +257,8 @@ CtbListEntry *MsGetCTBlist(s32 *out_cnt)
 
     for (slot = 0; slot < 0x1F; slot++) {
         BtlChr *c = MsGetChr(slot);
-        spd[slot] = c->statusTurns[11];
-        slw[slot] = c->statusTurns[12];
+        spd[slot] = c->statusTurns[BTL_HASTE];
+        slw[slot] = c->statusTurns[BTL_SLOW];
         if (c->fA88 != 0 && c->fA97 != 0 && c->fA8C == 0 && !((c->f2C6 >> 2) & 1)) {
             ctb[slot] = c->f31C;
         } else {

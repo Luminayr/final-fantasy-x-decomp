@@ -100,10 +100,10 @@ int func_001CEB28(int mask) {
     return (n <= 1) ? mask : bits;
 }
 
-int func_001CEBC8(Ent4 *p, int n) {
-    while (p->b0 != 0 || p->b1 != 0 || p->b2 != 0) {
-        if (p->b0 != 0xFF) {
-            p->b2 = n;
+int func_001CEBC8(BattleStatusEffect *p, int n) {
+    while (p->effectId != 0 || p->alternateId != 0 || p->slot != 0) {
+        if (p->effectId != 0xFF) {
+            p->slot = n;
             n++;
             if (n >= 0x19) {
                 MsBattleError(D_0056E950);
@@ -171,22 +171,22 @@ void MsEtEffectFree(void) {
     }
 }
 
-void MsStatusEffect(int id, BtlChr *c, Ent4 *e, int on, s32 *w) {
-    if (e->b0 != 0xFF) {
-        u8 k = e->b2;
-        u8 flags = e->v;
+void MsStatusEffect(int id, BtlChr *c, BattleStatusEffect *e, int on, s32 *w) {
+    if (e->effectId != 0xFF) {
+        u8 k = e->slot;
+        u8 flags = e->flags;
         u32 eff = w[k];
         if (on != 0) {
             if (eff == 0) {
                 u8 b;
-                eff = MsGetEffID(*(u16 *)c->padAE0, 3, id);
-                (*(u16 *)c->padAE0)++;
+                eff = MsGetEffID(c->statusEffectSerial, 3, id);
+                c->statusEffectSerial++;
                 if (D_003172F0.f20FE != 0) {
-                    b = e->b1;
+                    b = e->alternateId;
                 } else {
-                    b = e->b0;
+                    b = e->effectId;
                 }
-                if ((flags & 0x10) == 0) {
+                if ((flags & BTL_SKIP_EFFECT) == 0) {
                     op_et_eff(D_003172F0.f8C, 0, b, eff);
                     w[k] = eff;
                 }
@@ -242,14 +242,14 @@ void MsStatusEffectCheck(int id) {
 
     if (c->fA8D == 0) {
         for (i = 0; i < 12; i++) {
-            MsStatusEffect(id, c, &D_0031FA18[i], (c->f2C6 >> i) & 1, c->fAF0);
+            MsStatusEffect(id, c, &D_0031FA18[i], (c->f2C6 >> i) & 1, c->statusEffects);
         }
         b = c->statusTurns;
         for (i = 0; i < 13; i++) {
-            MsStatusEffect(id, c, &D_0031FA50[i], b[i], c->fAF0);
+            MsStatusEffect(id, c, &D_0031FA50[i], b[i], c->statusEffects);
         }
         for (i = 0; i < 16; i++) {
-            MsStatusEffect(id, c, &D_0031FA88[i], (c->f2D6 >> i) & 1, c->fAF0);
+            MsStatusEffect(id, c, &D_0031FA88[i], (c->f2D6 >> i) & 1, c->statusEffects);
         }
     }
     v = MsGetColorStatus(id);
@@ -331,7 +331,7 @@ int MsStatusEffectClear(int id) {
     BtlChr *c = MsGetChr(id);
     int n = 0;
     int i;
-    s32 *p = c->fAF0;
+    s32 *p = c->statusEffects;
     for (i = 23; i >= 0; i--, p++) {
         if (*p != 0) {
             n++;
@@ -455,19 +455,19 @@ void func_001CF8A0(Chr *key) {
 }
 
 u8 MsCheckStat(int i) {
-    return D_0031FA18[i].v;
+    return D_0031FA18[i].flags;
 }
 
 u8 func_001CF8C0(int i) {
-    return D_0031FA50[i].v;
+    return D_0031FA50[i].flags;
 }
 
 u8 MsCheckStat2(int i) {
-    return D_0031FA88[i].v;
+    return D_0031FA88[i].flags;
 }
 
 int MsCheckWrongStatus(OfsTbl *p) {
-    Ent4 *e = D_0031FA18;
+    BattleStatusEffect *e = D_0031FA18;
     int i;
     u8 *b1;
     int v1, v2;
@@ -479,7 +479,7 @@ int MsCheckWrongStatus(OfsTbl *p) {
         b1 = p->status.rate;
         for (i = 0; i < 12; i++, e++) {
             v1 = b1[i];
-            if (v1 > 0 && (e->v & 0x80)) {
+            if (v1 > 0 && (e->flags & BTL_STATUS_GROUP_80)) {
                 return -1;
             }
         }
@@ -488,13 +488,13 @@ int MsCheckWrongStatus(OfsTbl *p) {
         for (i = 0; i < 13; i++, e++) {
             v1 = b1[i];
             v2 = p->status.turns[i];
-            if (v1 > 0 && v2 > 0 && (e->v & 0x80)) {
+            if (v1 > 0 && v2 > 0 && (e->flags & BTL_STATUS_GROUP_80)) {
                 return -1;
             }
         }
         e = D_0031FA88;
         for (i = 0; i < 16; i++, e++) {
-            if (((p->statusMask >> i) & 1) > 0 && (e->v & 0x80)) {
+            if (((p->statusMask >> i) & 1) > 0 && (e->flags & BTL_STATUS_GROUP_80)) {
                 return -1;
             }
         }
@@ -670,10 +670,10 @@ int MsGetColorStatus(int id) {
     if ((c->f2C6 >> 9) & 1) {
         f |= 4;
     }
-    if (c->statusTurns[11] != 0) {
+    if (c->statusTurns[BTL_HASTE] != 0) {
         f |= 8;
     }
-    if (c->statusTurns[12] != 0) {
+    if (c->statusTurns[BTL_SLOW] != 0) {
         f |= 0x10;
     }
     if ((c->f2D6 >> 10) & 1) {

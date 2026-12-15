@@ -773,7 +773,7 @@ void MsClearStatus(s32 arg0, s32 arg1) {
     temp_4 = ((BtlChr *)((u8 *)temp_2 + (0x200)));
     p31E = (s8 *)temp_2 + 0x31E;
     (*(s16 *)((u8 *)(temp_4) + (0xC6))) = 0;
-    var_2 = &temp_2->statusTurns[12];
+    var_2 = &temp_2->statusTurns[BTL_SLOW];
     do {
         *var_2 = 0;
         var_3 -= 1;

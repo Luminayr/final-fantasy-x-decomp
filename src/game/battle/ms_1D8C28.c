@@ -418,7 +418,7 @@ int MsDeleteInputCue(int id, int idx, int a2, int flag)
                 MsCheckStatusAfterInput();
                 MsCheckLimitUp(id, chr);
                 if (tbl[i].b1 == 0) {
-                    chr->f31C += MsGetNextCTB(chr, chr->fAA8, chr->statusTurns[11], chr->statusTurns[12]);
+                    chr->f31C += MsGetNextCTB(chr, chr->fAA8, chr->statusTurns[BTL_HASTE], chr->statusTurns[BTL_SLOW]);
                     MsCheckStatusAfterAction(id, chr);
                     MsUseChrMpLimit(id);
                     if (a2 != 0 && ((chr->f2C6 >> 3) & 1) && chr->fA8C == 0 && chr->fA88 != 0 && *(u8 *)&chr->fAB8 == 0) {
@@ -867,7 +867,7 @@ void MsSpCameraProcess(float *at, float *eye, V2Vec4 *up) {
 
 void func_001DAF08(BtlChr *c)
 {
-    if (c->statusTurns[0] != 0) {
+    if (c->statusTurns[BTL_SLEEP] != 0) {
         c->f1CE = 1;
         c->f1CF = 1;
     }
@@ -880,7 +880,7 @@ int MsCheckChrHitMotionAll(void)
 
     for (i = 0; i < 31; i++) {
         c = MsGetChr(i);
-        if (c->fA88 != 0 && c->fF3 != 0 && c->statusTurns[10] != 0) {
+        if (c->fA88 != 0 && c->fF3 != 0 && c->statusTurns[BTL_REGEN] != 0) {
             return -1;
         }
     }
@@ -889,7 +889,7 @@ int MsCheckChrHitMotionAll(void)
 
 int func_001DAF88(BtlChr *c, int mode) {
     int r = 0;
-    if (c->f1C8 == 0 && c->statusTurns[0] == 0) {
+    if (c->f1C8 == 0 && c->statusTurns[BTL_SLEEP] == 0) {
         s8 f;
         u8 k;
         switch (mode) {
@@ -923,11 +923,11 @@ int MsCheckStatusBeforeAction(int id, BtlChr *c)
 
     if (c->fA88 != 0 && c->f3D6 == 0) {
         u8 *st;
-        Ent4 *e;
+        BattleStatusEffect *e;
 
         for (i = 0; i < 31; i++) {
             BtlChr *d = MsGetChr(i);
-            if (d->statusTurns[10] != 0 && d->fA88 != 0 && *(s32 *)((u8 *)d + 0x290) > 0 && (*(u32 *)((u8 *)d + 0xA8C) & 0x00FF00FF) == 0) {
+            if (d->statusTurns[BTL_REGEN] != 0 && d->fA88 != 0 && *(s32 *)((u8 *)d + 0x290) > 0 && (*(u32 *)((u8 *)d + 0xA8C) & 0x00FF00FF) == 0) {
                 int val = ((u32)(d->f254 * d->f392) >> 8) + 100;
                 if (val > 0) {
                     ((u8 *)d)[0xA90] = 0;
@@ -956,10 +956,10 @@ int MsCheckStatusBeforeAction(int id, BtlChr *c)
         e = D_0031FA50;
         for (i = 0; i < 13; i++, e++) {
             u8 v = st[i];
-            if ((u32)(v - 1) < 0xFD && (((u8 *)e)[3] & 1)) {
+            if ((u32)(v - 1) < 0xFD && (e->flags & BTL_TICK_ROUND)) {
                 st[i] = v - 1;
-                if (((u8 *)e)[3] & 2) {
-                    MsStatusEffect(id, c, e, v - 1, c->fAF0);
+                if (e->flags & BTL_UPDATE_ROUND_EFFECT) {
+                    MsStatusEffect(id, c, e, v - 1, c->statusEffects);
                 }
             }
         }
@@ -995,7 +995,7 @@ int func_001DB3B8(BtlChr *c) {
     if (c->fA88 != 0 && c->f3D6 == 0) {
         for (i = 0; i < 31; i++) {
             BtlChr *d = MsGetChr(i);
-            if (d->fA88 != 0 && d->statusTurns[10] != 0 && (int)((u32)(d->f254 * d->f392) >> 8) + 100 > 0) {
+            if (d->fA88 != 0 && d->statusTurns[BTL_REGEN] != 0 && (int)((u32)(d->f254 * d->f392) >> 8) + 100 > 0) {
                 if ((d->f2C6 >> 1) & 1) {
                     b++;
                 } else {
@@ -1013,30 +1013,30 @@ int func_001DB3B8(BtlChr *c) {
 int MsCheckStatusAfterAction(int id, BtlChr *c)
 {
     if (c->fA88 != 0) {
-        u8 b0 = c->statusTurns[0];
-        u8 b1 = c->statusTurns[1];
-        u8 b2 = c->statusTurns[2];
+        u8 b0 = c->statusTurns[BTL_SLEEP];
+        u8 b1 = c->statusTurns[BTL_SILENCE];
+        u8 b2 = c->statusTurns[BTL_DARKNESS];
         u8 *p = c->statusTurns;
-        Ent4 *e = D_0031FA50;
+        BattleStatusEffect *e = D_0031FA50;
         int i;
 
         for (i = 0; i < 13; i++, e++) {
             int v = p[i];
             if (v > 0 && v < 0xFE) {
-                if ((e->v & 4) != 0) {
+                if ((e->flags & BTL_TICK_TURN) != 0) {
                     p[i] = v - 1;
-                    if ((e->v & 8) != 0 && c->fA8B == 0) {
-                        MsStatusEffect(id, c, e, v - 1, c->fAF0);
+                    if ((e->flags & BTL_UPDATE_TURN_EFFECT) != 0 && c->fA8B == 0) {
+                        MsStatusEffect(id, c, e, v - 1, c->statusEffects);
                     }
                 }
             }
         }
-        if (b0 != 0 && c->statusTurns[0] == 0) {
+        if (b0 != 0 && c->statusTurns[BTL_SLEEP] == 0) {
             c->f1CF = 0;
             c->f1CE = 1;
             c->fF3 = 1;
             MsSetMotion(id, 0x1B, 1, 0, 1, 0, 0);
-        } else if ((b1 != 0 && c->statusTurns[1] == 0) || (b2 != 0 && c->statusTurns[2] == 0)) {
+        } else if ((b1 != 0 && c->statusTurns[BTL_SILENCE] == 0) || (b2 != 0 && c->statusTurns[BTL_DARKNESS] == 0)) {
             if (func_001DAF88(c, 0) != 0) {
                 MsDamageSetMotion(id, 2, 1);
             }

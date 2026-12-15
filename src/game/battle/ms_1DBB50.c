@@ -301,7 +301,7 @@ int MsMenuBitStatus(int arg)
 u8 *MsMenuCountStatus(int arg)
 {
     u8 id = arg;
-    return &MsGetChr(id)->statusTurns[0];
+    return MsGetChr(id)->statusTurns;
 }
 
 int MsMenuBitStatus2(int arg)

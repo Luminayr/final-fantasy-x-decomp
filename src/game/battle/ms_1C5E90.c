@@ -1123,16 +1123,16 @@ void MsCalcDamageCTB(BattleCommand *e, int *ctb, int arg2, u8 *p3, u8 *p4) {
                     cb->f3A8 = cb->f294;
                     cb->f3AC = cb->f31C;
                     if (cmd->status.rate[23] != 0 || (ca->attackStatus.rate[23] != 0 && flg != 0)) {
-                        int c2 = ca->attackStatus.turns[11];
-                        v_s7 = cmd->status.turns[11];
+                        int c2 = ca->attackStatus.turns[BTL_HASTE];
+                        v_s7 = cmd->status.turns[BTL_HASTE];
                         if (v_s7 < c2) {
                             v_s7 = flg ? c2 : v_s7;
                         }
                     }
                     v_fp = 0;
                     if (cmd->status.rate[24] != 0 || (ca->attackStatus.rate[24] != 0 && flg != 0)) {
-                        int c3 = ca->attackStatus.turns[12];
-                        v_fp = cmd->status.turns[12];
+                        int c3 = ca->attackStatus.turns[BTL_SLOW];
+                        v_fp = cmd->status.turns[BTL_SLOW];
                         if (v_fp < c3) {
                             v_fp = flg ? c3 : v_fp;
                         }
@@ -1143,7 +1143,7 @@ void MsCalcDamageCTB(BattleCommand *e, int *ctb, int arg2, u8 *p3, u8 *p4) {
                         ctb[j] += (rom * mul) / 2;
                     }
                     if (cmd->status.rate[11] != 0 || (ca->attackStatus.rate[11] != 0 && flg != 0)) {
-                        ctb[j] = ca->f31C + MsGetNextCTB(ca, arg2, ca->statusTurns[11], ca->statusTurns[12]);
+                        ctb[j] = ca->f31C + MsGetNextCTB(ca, arg2, ca->statusTurns[BTL_HASTE], ca->statusTurns[BTL_SLOW]);
                         p3[j] = 0;
                         p4[j] = 0;
                     }
@@ -1203,9 +1203,9 @@ int MsCalcMotionSpeed(BtlChr *c) {
                 mul = 0;
             }
         }
-    } else if (c->statusTurns[11] != 0) {
+    } else if (c->statusTurns[BTL_HASTE] != 0) {
         mul = 16;
-    } else if (c->statusTurns[12] != 0) {
+    } else if (c->statusTurns[BTL_SLOW] != 0) {
         if ((u32)(c->fB0 - 0x10) <= 0x1A) {
             mul = 4;
         }
@@ -1238,7 +1238,7 @@ int MsCalcEscape(int id, BtlChr *unusedChr) {
 
 int MsAutoCommandStatusCheck(BtlChr *c, int a, int b, int d) {
     int r = 0;
-    if (c->fA8E == 0 && ((c->f2C6 >> 8) & 1) == 0 && ((c->f2C6 >> 9) & 1) == 0 && c->statusTurns[0] == 0 && ((c->f2D6 >> 8) & 1) == 0) {
+    if (c->fA8E == 0 && ((c->f2C6 >> 8) & 1) == 0 && ((c->f2C6 >> 9) & 1) == 0 && c->statusTurns[BTL_SLEEP] == 0 && ((c->f2D6 >> 8) & 1) == 0) {
         if (a == 0 || c->fA88 != 0) {
             if (b == 0 || ((c->f2C6 >> 10) & 1) == 0) {
                 if (d == 0 || ((c->f2C6 >> 11) & 1) == 0) {
@@ -1318,11 +1318,11 @@ int func_001C88D8(int id, BtlChr *c, int arg2, int arg3, int arg4, int arg5, int
             cnt++;
             f1 = 1;
         }
-        if (c->statusTurns[2] != 0 && arg5 == 0 && !((c->autoStatus.timed >> 2) & 1)) {
+        if (c->statusTurns[BTL_DARKNESS] != 0 && arg5 == 0 && !((c->autoStatus.timed >> 2) & 1)) {
             cnt++;
             f2 = 1;
         }
-        if (c->statusTurns[1] != 0 && arg6 == 0 && !((c->autoStatus.timed >> 1) & 1)) {
+        if (c->statusTurns[BTL_SILENCE] != 0 && arg6 == 0 && !((c->autoStatus.timed >> 1) & 1)) {
             cnt++;
             f3 = 1;
         }

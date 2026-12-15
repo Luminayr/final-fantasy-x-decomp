@@ -127,7 +127,7 @@ u8 *MsGetTargetList(int id, int *n);
 int func_001E5538(int id, int mask);
 
 /* c_1CE790, c_1E1930, c_1C7090 */
-void MsStatusEffect(int id, BtlChr *c, Ent4 *e, int on, s32 *w);
+void MsStatusEffect(int id, BtlChr *c, BattleStatusEffect *e, int on, s32 *w);
 int MsGetColorStatus(int id);
 void op_et_astatus_effect_change(Chr *chr, int v);
 

@@ -1068,7 +1068,6 @@ void func_001BE878(void) {
 typedef struct { u8 pad0[0x18]; u8 b18[0x12]; } SspRate; /* D_003172F0.p68 entry: growth rates (multiplier/divisor pairs) */
 typedef struct { u16 h0; u16 h2; u8 b4[7]; } SspMin;     /* D_003172F0.p78 entry: minimum stats per battle-count rank */
 typedef struct { u8 pad0[0x55]; u8 b55; u16 h56; u8 pad58[0xA]; u16 h62[3]; } SspAbil; /* D_003172F0.p74 entry (auto ability) */
-typedef struct { u8 b[4]; } SspPct;                      /* D_0031F988 entry */
 typedef struct { s32 w0; s32 w4; s32 count; } SspMenu;   /* D_0031D1DC; count is D_0031D1E4 (MsGetSaveBattleCount) */
 
 /* DEBT(TYPE): the stat block is 14 ints here (U2Stats names the first 10) */
@@ -1206,10 +1205,10 @@ void MsSetSaveParam(int id)
             a.v[k] += a.v[k] * pct[k] / 100;
         }
     }
-    ((SspPct *)D_0031F988)[id].b[0] = pct[10];
-    ((SspPct *)D_0031F988)[id].b[1] = pct[11];
-    ((SspPct *)D_0031F988)[id].b[2] = pct[12];
-    ((SspPct *)D_0031F988)[id].b[3] = pct[13];
+    ((BattleDamagePercent *)D_0031F988)[id].physicalBoost = pct[10];
+    ((BattleDamagePercent *)D_0031F988)[id].magicBoost = pct[11];
+    ((BattleDamagePercent *)D_0031F988)[id].physicalReduction = pct[12];
+    ((BattleDamagePercent *)D_0031F988)[id].magicReduction = pct[13];
     max = 9999;
     if ((p->h4C >> 9) & 1) {
         max = 99999;
@@ -1289,7 +1288,7 @@ u8 MsSaveEncountCheck(void) {
 }
 
 void MsInitParamData(void) {
-    MsStructClear(D_0031F988, 0x7C);
+    MsStructClear(D_0031F988, sizeof(D_0031F988));
 }
 
 int func_001BF360(int a) {

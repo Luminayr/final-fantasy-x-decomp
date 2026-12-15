@@ -1943,7 +1943,7 @@ int MsCalcMotionSpeed(BtlChr *);
 void msSetEndDir(BtlChr *);
 void MsStructClear(void *p, int size);
 void MsResetBindEffect(int);
-int func_001CEBC8(Ent4 *, int);
+int func_001CEBC8(BattleStatusEffect *, int);
 void MsEtEffectRead(void);
 void MsStatusEffectCheck(int id);
 int func_001CF600(int, int, int);

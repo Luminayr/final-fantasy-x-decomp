@@ -516,43 +516,43 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += _m_func_001B6620(i); cnt++;
                 break;
             case 21:
-                if (*(s8 *)(cp + 0xA88) != 0) sum++;
+                if (c->fA88 != 0) sum++;
                 break;
             case 22:
-                if (*(u8 *)(cp + 0x250) & 1) sum++;
+                if (c->flags250 & 1) sum++;
                 break;
             case 23:
-                if ((*(u8 *)(cp + 0x250) >> 1) & 1) sum++;
+                if ((c->flags250 >> 1) & 1) sum++;
                 break;
             case 24:
-                if ((*(u8 *)(cp + 0x250) >> 2) & 1) sum++;
+                if ((c->flags250 >> 2) & 1) sum++;
                 break;
             case 25:
                 if (MsGetRamChrMonster(i) != 0) sum++;
                 break;
             case 26:
-                if (*(s8 *)(cp + 0x1C5) != 0) sum++;
+                if (c->f1C5 != 0) sum++;
                 break;
             case 27:
                 if (D_00317327 == 0) { if (*(s8 *)(cp + 0xAAC) != 0) sum++; } else { if (*(s8 *)(cp + 0xAAC) == 0) sum++; }
                 break;
             case 9:
-                sum += *(u8 *)(cp + 0x268); cnt++;
+                sum += c->f268; cnt++;
                 break;
             case 10:
                 sum += *(u8 *)(cp + 0x269); cnt++;
                 break;
             case 11:
-                sum += *(u8 *)(cp + 0x26A); cnt++;
+                sum += c->f26A; cnt++;
                 break;
             case 12:
                 sum += *(u8 *)(cp + 0x26B); cnt++;
                 break;
             case 13:
-                sum += *(u8 *)(cp + 0x26C); cnt++;
+                sum += c->f26C; cnt++;
                 break;
             case 14:
-                sum += *(u8 *)(cp + 0x26D); cnt++;
+                sum += c->f26D; cnt++;
                 break;
             case 15:
                 sum += *(u8 *)(cp + 0x26E); cnt++;
@@ -561,16 +561,16 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += *(u8 *)(cp + 0x26F); cnt++;
                 break;
             case 17:
-                sum += *(u8 *)(cp + 0x27A); cnt++;
+                sum += c->f27A; cnt++;
                 break;
             case 18:
-                sum += *(u8 *)(cp + 0x27B); cnt++;
+                sum += c->f27B; cnt++;
                 break;
             case 19:
-                sum += *(u8 *)(cp + 0x27C); cnt++;
+                sum += c->f27C; cnt++;
                 break;
             case 20:
-                sum += *(u8 *)(cp + 0x27D); cnt++;
+                sum += c->f27D; cnt++;
                 break;
             case 28:
                 sum += *(s8 *)(cp + 0x1BC); cnt++;
@@ -579,130 +579,130 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += *(s8 *)(cp + 0x1BE); cnt++;
                 break;
             case 30:
-                sum += *(s8 *)(cp + 0x1BF);
+                sum += c->f1BF;
                 break;
             case 31:
                 sum += *(s8 *)(cp + 0x1C4); cnt++;
                 break;
             case 32:
-                sum += *(u16 *)(cp + 0x278) & 1;
+                sum += c->flags278 & 1;
                 break;
             case 33:
-                sum += (*(u16 *)(cp + 0x278) >> 1) & 1;
+                sum += (c->flags278 >> 1) & 1;
                 break;
             case 34:
-                sum += (*(u16 *)(cp + 0x278) >> 2) & 1;
+                sum += (c->flags278 >> 2) & 1;
                 break;
             case 35:
-                sum += (*(u16 *)(cp + 0x278) >> 3) & 1;
+                sum += (c->flags278 >> 3) & 1;
                 break;
             case 36:
-                sum += (*(u16 *)(cp + 0x278) >> 4) & 1;
+                sum += (c->flags278 >> 4) & 1;
                 break;
             case 37:
-                sum += (*(u16 *)(cp + 0x2C6) >> 4) & 1;
+                sum += (c->f2C6 >> 4) & 1;
                 break;
             case 38:
-                sum += (*(u16 *)(cp + 0x2C6) >> 5) & 1;
+                sum += (c->f2C6 >> 5) & 1;
                 break;
             case 39:
-                sum += (*(u16 *)(cp + 0x2C6) >> 6) & 1;
+                sum += (c->f2C6 >> 6) & 1;
                 break;
             case 40:
-                sum += (*(u16 *)(cp + 0x2C6) >> 7) & 1;
+                sum += (c->f2C6 >> 7) & 1;
                 break;
             case 41:
-                sum += (*(u16 *)(cp + 0x2C6) >> 8) & 1;
+                sum += (c->f2C6 >> 8) & 1;
                 break;
             case 42:
-                sum += (*(u16 *)(cp + 0x2C6) >> 9) & 1;
+                sum += (c->f2C6 >> 9) & 1;
                 break;
             case 43:
-                sum += (*(u16 *)(cp + 0x2C6) >> 10) & 1;
+                sum += (c->f2C6 >> 10) & 1;
                 break;
             case 44:
-                sum += (*(u16 *)(cp + 0x2C6) >> 11) & 1;
+                sum += (c->f2C6 >> 11) & 1;
                 break;
             case 45:
-                if (*(u8 *)(cp + 0x2C8) != 0) sum++;
+                if (c->statusTurns[BTL_SLEEP] != 0) sum++;
                 break;
             case 46:
-                if (*(u8 *)(cp + 0x2C9) != 0) sum++;
+                if (c->statusTurns[BTL_SILENCE] != 0) sum++;
                 break;
             case 47:
-                if (*(u8 *)(cp + 0x2CA) != 0) sum++;
+                if (c->statusTurns[BTL_DARKNESS] != 0) sum++;
                 break;
             case 48:
-                if (*(u8 *)(cp + 0x2CB) != 0) sum++;
+                if (c->statusTurns[BTL_SHELL] != 0) sum++;
                 break;
             case 49:
-                if (*(u8 *)(cp + 0x2CC) != 0) sum++;
+                if (c->statusTurns[BTL_PROTECT] != 0) sum++;
                 break;
             case 50:
-                if (*(u8 *)(cp + 0x2CD) != 0) sum++;
+                if (c->statusTurns[BTL_REFLECT] != 0) sum++;
                 break;
             case 51:
-                if (*(u8 *)(cp + 0x2CE) != 0) sum++;
+                if (c->statusTurns[BTL_NUL_ELEMENT_08] != 0) sum++;
                 break;
             case 52:
-                if (*(u8 *)(cp + 0x2CF) != 0) sum++;
+                if (c->statusTurns[BTL_NUL_ELEMENT_01] != 0) sum++;
                 break;
             case 53:
-                if (*(u8 *)(cp + 0x2D0) != 0) sum++;
+                if (c->statusTurns[BTL_NUL_ELEMENT_04] != 0) sum++;
                 break;
             case 54:
-                if (*(u8 *)(cp + 0x2D1) != 0) sum++;
+                if (c->statusTurns[BTL_NUL_ELEMENT_02] != 0) sum++;
                 break;
             case 55:
-                if (*(u8 *)(cp + 0x2D2) != 0) sum++;
+                if (c->statusTurns[BTL_REGEN] != 0) sum++;
                 break;
             case 56:
-                if (*(u8 *)(cp + 0x2D3) != 0) sum++;
+                if (c->statusTurns[BTL_HASTE] != 0) sum++;
                 break;
             case 57:
-                if (*(u8 *)(cp + 0x2D4) != 0) sum++;
+                if (c->statusTurns[BTL_SLOW] != 0) sum++;
                 break;
             case 58:
-                sum += *(u16 *)(cp + 0x37C) & 1;
+                sum += c->f37C & 1;
                 break;
             case 59:
-                sum += (*(u16 *)(cp + 0x37C) >> 1) & 1;
+                sum += (c->f37C >> 1) & 1;
                 break;
             case 60:
-                sum += (*(u16 *)(cp + 0x37C) >> 2) & 1;
+                sum += (c->f37C >> 2) & 1;
                 break;
             case 61:
-                sum += (*(u16 *)(cp + 0x37C) >> 3) & 1;
+                sum += (c->f37C >> 3) & 1;
                 break;
             case 62:
-                sum += (*(u16 *)(cp + 0x37C) >> 4) & 1;
+                sum += (c->f37C >> 4) & 1;
                 break;
             case 63:
-                sum += (*(u16 *)(cp + 0x37C) >> 7) & 1;
+                sum += (c->f37C >> 7) & 1;
                 break;
             case 66:
-                sum += (*(u16 *)(cp + 0x37C) >> 6) & 1;
+                sum += (c->f37C >> 6) & 1;
                 break;
             case 67:
-                sum += (*(u16 *)(cp + 0x37C) >> 5) & 1;
+                sum += (c->f37C >> 5) & 1;
                 break;
             case 68:
-                sum += (*(u16 *)(cp + 0x37C) >> 9) & 1;
+                sum += (c->f37C >> 9) & 1;
                 break;
             case 69:
-                sum += (*(u16 *)(cp + 0x37C) >> 10) & 1;
+                sum += (c->f37C >> 10) & 1;
                 break;
             case 70:
-                sum += (*(u16 *)(cp + 0x37C) >> 11) & 1;
+                sum += (c->f37C >> 11) & 1;
                 break;
             case 71:
-                sum += (*(u16 *)(cp + 0x37C) >> 12) & 1;
+                sum += (c->f37C >> 12) & 1;
                 break;
             case 74:
-                sum += (*(u16 *)(cp + 0x37C) >> 13) & 1;
+                sum += (c->f37C >> 13) & 1;
                 break;
             case 76:
-                sum += *(u16 *)(cp + 0x37E) >> 15;
+                sum += c->f37E >> 15;
                 break;
             case 77:
                 sum += *(u16 *)(cp + 0x380) & 1;
@@ -711,19 +711,19 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += (*(u16 *)(cp + 0x380) >> 1) & 1;
                 break;
             case 79:
-                sum += *(u8 *)(cp + 0xB5); cnt++;
+                sum += c->fB5; cnt++;
                 break;
             case 80:
-                sum += *(s8 *)(cp + 0xA9D);
+                sum += c->fA9D;
                 break;
             case 81:
                 sum += *(s8 *)(cp + 0xA96);
                 break;
             case 82:
-                sum += *(s8 *)(cp + 0xA99);
+                sum += c->fA99;
                 break;
             case 83:
-                sum += *(s8 *)(cp + 0xA97);
+                sum += c->fA97;
                 break;
             case 84:
                 sum += *(s8 *)(cp + 0x16);
@@ -741,121 +741,121 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += *(s8 *)(cp + 0x24);
                 break;
             case 89:
-                sum += *(s8 *)(cp + 0xE2);
+                sum += c->fE2;
                 break;
             case 90:
-                sum += *(u8 *)(cp + 0xD6);
+                sum += c->moveTargetId;
                 break;
             case 91:
-                sum += *(s8 *)(cp + 0xE0);
+                sum += c->fE0;
                 break;
             case 93:
-                sum += *(u8 *)(cp + 0xD2);
+                sum += c->fD2;
                 break;
             case 94:
-                sum += *(u8 *)(cp + 0xFE);
+                sum += c->fFE;
                 break;
             case 95:
-                sum += *(s8 *)(cp + 0x1C8);
+                sum += c->f1C8;
                 break;
             case 96:
-                sum += *(s8 *)(cp + 0x1CD);
+                sum += c->f1CD;
                 break;
             case 97:
                 sum += *(s8 *)(cp + 0x1CE);
                 break;
             case 98:
-                sum += *(u8 *)(cp + 0x29A) & 0x1;
+                sum += c->f29A & 0x1;
                 break;
             case 99:
-                sum += (*(u8 *)(cp + 0x29A) >> 1) & 1;
+                sum += (c->f29A >> 1) & 1;
                 break;
             case 100:
-                sum += (*(u8 *)(cp + 0x29A) >> 2) & 1;
+                sum += (c->f29A >> 2) & 1;
                 break;
             case 101:
-                sum += (*(u8 *)(cp + 0x29A) >> 3) & 1;
+                sum += (c->f29A >> 3) & 1;
                 break;
             case 102:
-                sum += (*(u8 *)(cp + 0x29A) >> 4) & 1;
+                sum += (c->f29A >> 4) & 1;
                 break;
             case 103:
-                sum += *(u8 *)(cp + 0x29B) & 0x1;
+                sum += c->f29B & 0x1;
                 break;
             case 104:
-                sum += (*(u8 *)(cp + 0x29B) >> 1) & 1;
+                sum += (c->f29B >> 1) & 1;
                 break;
             case 105:
-                sum += (*(u8 *)(cp + 0x29B) >> 2) & 1;
+                sum += (c->f29B >> 2) & 1;
                 break;
             case 106:
-                sum += (*(u8 *)(cp + 0x29B) >> 3) & 1;
+                sum += (c->f29B >> 3) & 1;
                 break;
             case 107:
-                sum += (*(u8 *)(cp + 0x29B) >> 4) & 1;
+                sum += (c->f29B >> 4) & 1;
                 break;
             case 108:
-                sum += *(u8 *)(cp + 0x29C) & 0x1;
+                sum += c->f29C & 0x1;
                 break;
             case 109:
-                sum += (*(u8 *)(cp + 0x29C) >> 1) & 1;
+                sum += (c->f29C >> 1) & 1;
                 break;
             case 110:
-                sum += (*(u8 *)(cp + 0x29C) >> 2) & 1;
+                sum += (c->f29C >> 2) & 1;
                 break;
             case 111:
-                sum += (*(u8 *)(cp + 0x29C) >> 3) & 1;
+                sum += (c->f29C >> 3) & 1;
                 break;
             case 112:
-                sum += (*(u8 *)(cp + 0x29C) >> 4) & 1;
+                sum += (c->f29C >> 4) & 1;
                 break;
             case 113:
-                sum += *(u8 *)(cp + 0x29D) & 0x1;
+                sum += c->f29D & 0x1;
                 break;
             case 114:
-                sum += (*(u8 *)(cp + 0x29D) >> 1) & 1;
+                sum += (c->f29D >> 1) & 1;
                 break;
             case 115:
-                sum += (*(u8 *)(cp + 0x29D) >> 2) & 1;
+                sum += (c->f29D >> 2) & 1;
                 break;
             case 116:
-                sum += (*(u8 *)(cp + 0x29D) >> 3) & 1;
+                sum += (c->f29D >> 3) & 1;
                 break;
             case 117:
-                sum += (*(u8 *)(cp + 0x29D) >> 4) & 1;
+                sum += (c->f29D >> 4) & 1;
                 break;
             case 118:
-                sum += *(u8 *)(cp + 0xE6);
+                sum += c->fE6;
                 break;
             case 119:
-                sum += *(u8 *)(cp + 0x107) & 0x1;
+                sum += c->hitReactionFlags & 0x1;
                 break;
             case 120:
-                sum += *(u8 *)(cp + 0x107) & 0x2;
+                sum += c->hitReactionFlags & 0x2;
                 break;
             case 121:
                 sum += *(u8 *)(cp + 0xAAB);
                 break;
             case 122:
-                sum += *(s8 *)(cp + 0x108);
+                sum += c->f108;
                 break;
             case 123:
-                sum += *(u8 *)(cp + 0xCA);
+                sum += c->fCA;
                 break;
             case 124:
-                sum += *(u8 *)(cp + 0xCC); cnt++;
+                sum += c->moveCount; cnt++;
                 break;
             case 125:
-                sum += *(u8 *)(cp + 0xDE);
+                sum += c->fDE;
                 break;
             case 126:
-                sum += *(u8 *)(cp + 0xDF);
+                sum += c->fDF;
                 break;
             case 127:
-                sum += *(s8 *)(cp + 0x2D);
+                sum += c->f2D;
                 break;
             case 128:
-                sum += *(u8 *)(cp + 0xACC);
+                sum += c->fACC;
                 break;
             case 129:
                 if (sub != 0) sum += *(u16 *)(sub + 0x24);
@@ -873,13 +873,13 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += *(s8 *)(cp + 0x111);
                 break;
             case 134:
-                sum += *(s8 *)(cp + 0xFD);
+                sum += c->fFD;
                 break;
             case 135:
                 sum += *(s8 *)(cp + 0xAB9);
                 break;
             case 136:
-                sum += *(u8 *)(cp + 0x3D9);
+                sum += c->f3D9;
                 break;
             case 137:
                 sum += *(u8 *)(cp + 0x3D8);
@@ -897,226 +897,226 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 if (sub != 0) sum += *(u8 *)(sub + 0xA);
                 break;
             case 142:
-                sum += *(s8 *)(cp + 0xA92);
+                sum += c->fA92;
                 break;
             case 143:
-                sum += *(u16 *)(cp + 0x2D6) & 1;
+                sum += c->f2D6 & 1;
                 break;
             case 144:
-                sum += (*(u16 *)(cp + 0x2D6) >> 1) & 1;
+                sum += (c->f2D6 >> 1) & 1;
                 break;
             case 145:
-                sum += (*(u16 *)(cp + 0x2D6) >> 2) & 1;
+                sum += (c->f2D6 >> 2) & 1;
                 break;
             case 146:
-                sum += (*(u16 *)(cp + 0x2D6) >> 3) & 1;
+                sum += (c->f2D6 >> 3) & 1;
                 break;
             case 147:
-                sum += (*(u16 *)(cp + 0x2D6) >> 4) & 1;
+                sum += (c->f2D6 >> 4) & 1;
                 break;
             case 148:
-                sum += (*(u16 *)(cp + 0x2D6) >> 5) & 1;
+                sum += (c->f2D6 >> 5) & 1;
                 break;
             case 149:
-                sum += (*(u16 *)(cp + 0x2D6) >> 6) & 1;
+                sum += (c->f2D6 >> 6) & 1;
                 break;
             case 150:
-                sum += (*(u16 *)(cp + 0x2D6) >> 7) & 1;
+                sum += (c->f2D6 >> 7) & 1;
                 break;
             case 151:
-                sum += (*(u16 *)(cp + 0x2D6) >> 8) & 1;
+                sum += (c->f2D6 >> 8) & 1;
                 break;
             case 152:
-                sum += (*(u16 *)(cp + 0x2D6) >> 9) & 1;
+                sum += (c->f2D6 >> 9) & 1;
                 break;
             case 153:
-                sum += (*(u16 *)(cp + 0x2D6) >> 10) & 1;
+                sum += (c->f2D6 >> 10) & 1;
                 break;
             case 154:
-                sum += (*(u16 *)(cp + 0x2D6) >> 11) & 1;
+                sum += (c->f2D6 >> 11) & 1;
                 break;
             case 155:
-                sum += (*(u16 *)(cp + 0x2D6) >> 12) & 1;
+                sum += (c->f2D6 >> 12) & 1;
                 break;
             case 156:
-                sum += (*(u16 *)(cp + 0x2D6) >> 13) & 1;
+                sum += (c->f2D6 >> 13) & 1;
                 break;
             case 157:
-                sum += (*(u16 *)(cp + 0x2D6) >> 14) & 1;
+                sum += (c->f2D6 >> 14) & 1;
                 break;
             case 158:
                 sum += func_001D5790(c);
                 break;
             case 159:
-                sum += *(u8 *)(cp + 0x289);
+                sum += c->f289;
                 break;
             case 160:
-                sum += *(u8 *)(cp + 0x288);
+                sum += c->f288;
                 break;
             case 161:
-                sum += *(s8 *)(cp + 0x10E);
+                sum += c->f10E;
                 break;
             case 162:
-                sum += *(u8 *)(cp + 0xDC);
+                sum += c->fDC;
                 break;
             case 163:
-                sum += *(u8 *)(cp + 0xDD);
+                sum += c->fDD;
                 break;
             case 164:
-                sum += *(u8 *)(cp + 0xDB);
+                sum += c->fDB;
                 break;
             case 165:
-                sum += *(s8 *)(cp + 0xF3);
+                sum += c->fF3;
                 break;
             case 166:
-                sum += *(s32 *)(cp + 0x9F4);
+                sum += c->f9F4;
                 break;
             case 167:
-                sum += *(s32 *)(cp + 0x9F8);
+                sum += c->f9F8;
                 break;
             case 168:
-                sum += *(s32 *)(cp + 0x9FC);
+                sum += c->f9FC;
                 break;
             case 169:
-                sum += *(u8 *)(cp + 0xE3);
+                sum += c->fE3;
                 break;
             case 170:
-                sum += *(u8 *)(cp + 0xACE);
+                sum += c->fACE;
                 break;
             case 171:
-                sum += *(u8 *)(cp + 0xE5);
+                sum += c->fE5;
                 break;
             case 172:
-                sum += *(s8 *)(cp + 0xA93);
+                sum += c->fA93;
                 break;
             case 173:
-                sum += *(s8 *)(cp + 0xA8D);
+                sum += c->fA8D;
                 break;
             case 174:
                 sum += (s8)(*(u8 *)(cp + 0x17) ^ 1);
                 break;
             case 175:
-                sum += *(u8 *)(cp + 0x301);
+                sum += c->statusResist[0];
                 break;
             case 178:
-                sum += *(u8 *)(cp + 0x304);
+                sum += c->statusResist[3];
                 break;
             case 177:
-                sum += *(u8 *)(cp + 0x303);
+                sum += c->statusResist[2];
                 break;
             case 176:
-                sum += *(u8 *)(cp + 0x302);
+                sum += c->statusResist[1];
                 break;
             case 179:
-                sum += *(u8 *)(cp + 0x305);
+                sum += c->statusResist[4];
                 break;
             case 180:
-                sum += *(u8 *)(cp + 0x306);
+                sum += c->statusResist[5];
                 break;
             case 181:
-                sum += *(u8 *)(cp + 0x307);
+                sum += c->statusResist[6];
                 break;
             case 182:
-                sum += *(u8 *)(cp + 0x308);
+                sum += c->statusResist[7];
                 break;
             case 183:
-                sum += *(u8 *)(cp + 0x309);
+                sum += c->statusResist[8];
                 break;
             case 184:
-                sum += *(u8 *)(cp + 0x30A);
+                sum += c->statusResist[9];
                 break;
             case 185:
-                sum += *(u8 *)(cp + 0x30B);
+                sum += c->statusResist[10];
                 break;
             case 186:
-                sum += *(u8 *)(cp + 0x30C);
+                sum += c->statusResist[11];
                 break;
             case 187:
-                sum += *(u8 *)(cp + 0x30D);
+                sum += c->statusResist[12];
                 break;
             case 188:
-                sum += *(u8 *)(cp + 0x30E);
+                sum += c->statusResist[13];
                 break;
             case 189:
-                sum += *(u8 *)(cp + 0x30F);
+                sum += c->statusResist[14];
                 break;
             case 190:
-                sum += *(u8 *)(cp + 0x310);
+                sum += c->statusResist[15];
                 break;
             case 191:
-                sum += *(u8 *)(cp + 0x311);
+                sum += c->statusResist[16];
                 break;
             case 192:
-                sum += *(u8 *)(cp + 0x312);
+                sum += c->statusResist[17];
                 break;
             case 193:
-                sum += *(u8 *)(cp + 0x313);
+                sum += c->statusResist[18];
                 break;
             case 194:
-                sum += *(u8 *)(cp + 0x314);
+                sum += c->statusResist[19];
                 break;
             case 195:
-                sum += *(u8 *)(cp + 0x315);
+                sum += c->statusResist[20];
                 break;
             case 196:
-                sum += *(u8 *)(cp + 0x316);
+                sum += c->statusResist[21];
                 break;
             case 197:
-                sum += *(u8 *)(cp + 0x317);
+                sum += c->statusResist[22];
                 break;
             case 198:
-                sum += *(u8 *)(cp + 0x318);
+                sum += c->statusResist[23];
                 break;
             case 199:
-                sum += *(u8 *)(cp + 0x319);
+                sum += c->statusResist[24];
                 break;
             case 200:
-                sum += *(u16 *)(cp + 0x31A) & 1;
+                sum += c->f31A & 1;
                 break;
             case 201:
-                sum += (*(u16 *)(cp + 0x31A) >> 1) & 1;
+                sum += (c->f31A >> 1) & 1;
                 break;
             case 202:
-                sum += (*(u16 *)(cp + 0x31A) >> 2) & 1;
+                sum += (c->f31A >> 2) & 1;
                 break;
             case 203:
-                sum += (*(u16 *)(cp + 0x31A) >> 3) & 1;
+                sum += (c->f31A >> 3) & 1;
                 break;
             case 204:
-                sum += (*(u16 *)(cp + 0x31A) >> 4) & 1;
+                sum += (c->f31A >> 4) & 1;
                 break;
             case 205:
-                sum += (*(u16 *)(cp + 0x31A) >> 5) & 1;
+                sum += (c->f31A >> 5) & 1;
                 break;
             case 206:
-                sum += (*(u16 *)(cp + 0x31A) >> 6) & 1;
+                sum += (c->f31A >> 6) & 1;
                 break;
             case 207:
-                sum += (*(u16 *)(cp + 0x31A) >> 7) & 1;
+                sum += (c->f31A >> 7) & 1;
                 break;
             case 208:
-                sum += (*(u16 *)(cp + 0x31A) >> 9) & 1;
+                sum += (c->f31A >> 9) & 1;
                 break;
             case 209:
-                sum += (*(u16 *)(cp + 0x31A) >> 8) & 1;
+                sum += (c->f31A >> 8) & 1;
                 break;
             case 210:
-                sum += (*(u16 *)(cp + 0x31A) >> 10) & 1;
+                sum += (c->f31A >> 10) & 1;
                 break;
             case 211:
-                sum += (*(u16 *)(cp + 0x31A) >> 11) & 1;
+                sum += (c->f31A >> 11) & 1;
                 break;
             case 212:
-                sum += (*(u16 *)(cp + 0x31A) >> 12) & 1;
+                sum += (c->f31A >> 12) & 1;
                 break;
             case 213:
-                sum += (*(u16 *)(cp + 0x31A) >> 13) & 1;
+                sum += (c->f31A >> 13) & 1;
                 break;
             case 214:
-                sum += (*(u16 *)(cp + 0x31A) >> 14) & 1;
+                sum += (c->f31A >> 14) & 1;
                 break;
             case 215:
-                sum += *(s8 *)(cp + 0xA98);
+                sum += c->fA98;
                 break;
             case 216:
                 sum += *(s8 *)(cp + 0x19);
@@ -1137,28 +1137,28 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += MsGetChrVigor(i);
                 break;
             case 222:
-                sum += *(u8 *)(cp + 0x23);
+                sum += c->f23;
                 break;
             case 223:
                 if (MsGetChrStatDeath(i) == 0 && _m_MsGetChrStatStone(i) == 0) sum++;
                 break;
             case 224:
-                sum += *(u8 *)(cp + 0x106);
+                sum += c->f106;
                 break;
             case 225:
-                sum += *(s8 *)(cp + 0xA9A);
+                sum += c->fA9A;
                 break;
             case 226:
-                sum += *(u8 *)(cp + 0xAD0);
+                sum += c->fAD0;
                 break;
             case 227:
-                sum += *(u8 *)(cp + 0xAD1);
+                sum += c->fAD1;
                 break;
             case 228:
                 sum += *(s8 *)(cp + 0x178);
                 break;
             case 229:
-                sum += *(u8 *)(cp + 0xC8);
+                sum += c->fC8;
                 break;
             case 230:
                 sum += *(u8 *)(cp + 0x179);
@@ -1167,13 +1167,13 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += *(u8 *)(cp + 0x17A);
                 break;
             case 232:
-                sum += *(u8 *)(cp + 0x31C);
+                sum += c->f31C;
                 break;
             case 233:
                 sum += *(u8 *)(cp + 0xE4);
                 break;
             case 234:
-                sum += *(u8 *)(cp + 0x17B);
+                sum += c->f17B;
                 break;
             case 235:
                 sum += *(u8 *)(cp + 0xC34);
@@ -1185,13 +1185,13 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += *(s8 *)(cp + 0x18);
                 break;
             case 238:
-                sum += *(s8 *)(cp + 0x21);
+                sum += c->f21;
                 break;
             case 239:
-                sum += *(s8 *)(cp + 0x22);
+                sum += c->f22;
                 break;
             case 240:
-                sum += (*(u16 *)(cp + 0x278) >> 8) & 1;
+                sum += (c->flags278 >> 8) & 1;
                 break;
             case 241:
                 sum += *(s8 *)(cp + 0x26);
@@ -1203,7 +1203,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 if (MsGetChrStatDeath(i) == 1 || _m_MsGetChrStatStone(i) == 1) sum++;
                 break;
             case 244:
-                if (MsCheckBtlPos(i, c, *(s8 *)(cp + 0x34)) != 0) sum++;
+                if (MsCheckBtlPos(i, c, c->f34) != 0) sum++;
                 break;
             case 245:
                 sum += *(s8 *)(cp + 0xFC);
@@ -1212,73 +1212,73 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += *(u8 *)(cp + 0x39B);
                 break;
             case 247:
-                sum += *(s8 *)(cp + 0x10A);
+                sum += c->f10A;
                 break;
             case 248:
-                if (*(s8 *)(cp + 0xA88) != 0 && MsGetChrStatDeath(i) == 0 && _m_MsGetChrStatStone(i) == 0 && *(u16 *)(cp + 0x2C8) == 0) sum++;
+                if (c->fA88 != 0 && MsGetChrStatDeath(i) == 0 && _m_MsGetChrStatStone(i) == 0 && *(u16 *)(cp + 0x2C8) == 0) sum++;
                 break;
             case 249:
-                if (*(s8 *)(cp + 0xA88) != 0 && MsGetChrStatDeath(i) == 0 && _m_MsGetChrStatStone(i) == 0 && *(u16 *)(cp + 0x2C8) == 0 && ((*(u16 *)(cp + 0x2C6) >> 8) & 1) == 0 && ((*(u16 *)(cp + 0x2C6) >> 9) & 1) == 0) sum++;
+                if (c->fA88 != 0 && MsGetChrStatDeath(i) == 0 && _m_MsGetChrStatStone(i) == 0 && *(u16 *)(cp + 0x2C8) == 0 && ((c->f2C6 >> 8) & 1) == 0 && ((c->f2C6 >> 9) & 1) == 0) sum++;
                 break;
             case 250:
-                sum += *(s8 *)(cp + 0x10B);
+                sum += c->f10B;
                 break;
             case 251:
-                sum += *(u16 *)(cp + 0xC0);
+                sum += c->fC0;
                 break;
             case 252:
-                sum += *(u8 *)(cp + 0xC5);
+                sum += c->fC5;
                 break;
             case 253:
                 sum += *(u8 *)(cp + 0x174);
                 break;
             case 254:
-                if (*(s8 *)(cp + 0xA88) != 0 && MsGetChrStatDeath(i) == 0 && _m_MsGetChrStatStone(i) == 0 && *(u16 *)(cp + 0x2C8) == 0 && ((*(u16 *)(cp + 0x2C6) >> 8) & 1) == 0 && ((*(u16 *)(cp + 0x2C6) >> 9) & 1) == 0 && MsGetChrVigor(i) != 0) sum++;
+                if (c->fA88 != 0 && MsGetChrStatDeath(i) == 0 && _m_MsGetChrStatStone(i) == 0 && *(u16 *)(cp + 0x2C8) == 0 && ((c->f2C6 >> 8) & 1) == 0 && ((c->f2C6 >> 9) & 1) == 0 && MsGetChrVigor(i) != 0) sum++;
                 break;
             case 255:
                 sum += MsAutoCommandStatusCheck(c, 0, 0, 1);
                 break;
             case 256:
-                sum += *(u8 *)(cp + 0x28B);
+                sum += c->f28B;
                 break;
             case 257:
-                sum += *(u8 *)(cp + 0x284);
+                sum += c->f284;
                 break;
             case 258:
                 sum += *(u8 *)(cp + 0x38E);
                 break;
             case 259:
-                sum += *(u8 *)(cp + 0x283);
+                sum += c->f283;
                 break;
             case 260:
-                sum += *(s16 *)(cp + 0xADA);
+                sum += c->fADA;
                 break;
             case 261:
-                sum += (int)(*(float *)(cp + 0x1A8) * 100.0f);
+                sum += (int)(c->f1A8 * 100.0f);
                 break;
             case 262:
-                sum += *(u8 *)(cp + 0x391);
+                sum += c->f391;
                 break;
             case 263:
-                sum += (*(u16 *)(cp + 0x278) >> 7) & 1;
+                sum += (c->flags278 >> 7) & 1;
                 break;
             case 264:
-                sum += (*(u16 *)(cp + 0x278) >> 6) & 1;
+                sum += (c->flags278 >> 6) & 1;
                 break;
             case 265:
-                sum += (*(u16 *)(cp + 0x278) >> 5) & 1;
+                sum += (c->flags278 >> 5) & 1;
                 break;
             case 266:
                 if (sub != 0) sum += *(u16 *)(sub + 0x6);
                 break;
             case 267:
-                sum += (*(u16 *)(cp + 0x278) >> 9) & 1;
+                sum += (c->flags278 >> 9) & 1;
                 break;
             case 268:
-                sum += *(s32 *)(cp + 0x264);
+                sum += c->currentHp;
                 break;
             case 269:
-                sum += *(u8 *)(cp + 0xC9);
+                sum += c->fC9;
                 break;
             case 270:
                 sum += (int)MsGetChrCamWidth(i) * 100;
@@ -1305,19 +1305,19 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += *(u8 *)(cp + 0x3A0);
                 break;
             case 278:
-                sum += *(u8 *)(cp + 0xCD);
+                sum += c->savedMoveCount;
                 break;
             case 279:
-                sum += *(u8 *)(cp + 0x3A1);
+                sum += c->f3A1;
                 break;
             case 280:
-                sum += *(u8 *)(cp + 0x27C); cnt++;
+                sum += c->f27C; cnt++;
                 break;
             case 281:
                 if (*(u32 *)(cp + 0x290) < (*(u32 *)(cp + 0x254) >> 1)) sum++;
                 break;
             case 282:
-                if ((u32)(i - 0xF) < 3 && (*(u8 *)(cp + 0x27C) >= *(u8 *)(cp + 0x27D) || D_0031732C != 0) && *(s8 *)(cp + 0xA8C) == 0 && ((*(u16 *)(cp + 0x2D6) >> 10) & 1) == 0 && MsAutoCommandStatusCheck(c, 1, 1, 1) != 0) sum++;
+                if ((u32)(i - 0xF) < 3 && (c->f27C >= c->f27D || D_0031732C != 0) && c->fA8C == 0 && ((c->f2D6 >> 10) & 1) == 0 && MsAutoCommandStatusCheck(c, 1, 1, 1) != 0) sum++;
                 break;
             case 283:
                 if (*(u32 *)(cp + 0x290) >= *(u32 *)(cp + 0x254)) sum++;
@@ -1326,28 +1326,28 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 if (*(u32 *)(cp + 0x294) >= *(u32 *)(cp + 0x258)) sum++;
                 break;
             case 285:
-                if (*(u8 *)(cp + 0x2CE) != 0 && *(u8 *)(cp + 0x2CF) != 0 && *(u8 *)(cp + 0x2D0) != 0 && *(u8 *)(cp + 0x2D1) != 0) sum++;
+                if (c->statusTurns[BTL_NUL_ELEMENT_08] != 0 && c->statusTurns[BTL_NUL_ELEMENT_01] != 0 && c->statusTurns[BTL_NUL_ELEMENT_04] != 0 && c->statusTurns[BTL_NUL_ELEMENT_02] != 0) sum++;
                 break;
             case 286:
-                if (*(u8 *)(cp + 0x2CB) != 0 || *(u8 *)(cp + 0x2CD) != 0) sum++;
+                if (c->statusTurns[BTL_SHELL] != 0 || c->statusTurns[BTL_REFLECT] != 0) sum++;
                 break;
             case 287:
                 if (*(u16 *)(cp + 0x2CC) != 0) sum++;
                 break;
             case 288:
-                if (*(u8 *)(cp + 0x2D3) != 0 || *(u8 *)(cp + 0x2CD) != 0) sum++;
+                if (c->statusTurns[BTL_HASTE] != 0 || c->statusTurns[BTL_REFLECT] != 0) sum++;
                 break;
             case 92:
                 sum++;
                 break;
             case 289:
-                sum += *(u8 *)(cp + 0x10F);
+                sum += c->f10F;
                 break;
             case 290:
-                sum += (*(u16 *)(cp + 0x278) >> 10) & 1;
+                sum += (c->flags278 >> 10) & 1;
                 break;
             case 291:
-                sum += *(u8 *)(cp + 0xCE);
+                sum += c->moveCount2;
                 break;
             case 292:
                 sum += func_001D5790(c);
@@ -1356,7 +1356,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += func_001D5790(c);
                 break;
             case 294:
-                sum += *(u8 *)(cp + 0x3C0);
+                sum += c->f3C0;
                 break;
             case 295:
                 sum += *(s8 *)(cp + 0xA8A);
@@ -1365,10 +1365,10 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += (int)(*(float *)(cp + 0x1AC)) * 100;
                 break;
             case 297:
-                sum += *(u8 *)(cp + 0xB8);
+                sum += c->fB8;
                 break;
             case 298:
-                if (msCheckSameTarget(i, c, *(s32 *)(cp + 0xA80)) == 0) sum++;
+                if (msCheckSameTarget(i, c, c->fA80) == 0) sum++;
                 break;
             case 299:
                 if (sub != 0) sum = *(u16 *)(sub + 0x2);
@@ -1404,13 +1404,13 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += *(u8 *)(cp + 0x277);
                 break;
             case 310:
-                sum += *(u8 *)(cp + 0x38C);
+                sum += c->f38C;
                 break;
             case 311:
-                sum += *(u8 *)(cp + 0x38D);
+                sum += c->f38D;
                 break;
             case 312:
-                sum += *(u8 *)(cp + 0x38F);
+                sum += c->f38F;
                 break;
             case 313:
                 sum += *(u8 *)(cp + 0x390);
@@ -1464,49 +1464,49 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 if (sub != 0) sum += *(u8 *)(sub + 0x23);
                 break;
             case 330:
-                sum += *(u8 *)(cp + 0xB9);
+                sum += c->fB9;
                 break;
             case 332:
-                sum += *(s8 *)(cp + 0x2D);
+                sum += c->f2D;
                 break;
             case 333:
                 sum += MsGetSavePlyJoin(i);
                 break;
             case 334:
-                sum += *(u8 *)(cp + 0x3B);
+                sum += c->f3B;
                 break;
             case 335:
-                sum += *(u8 *)(cp + 0xF7);
+                sum += c->fF7;
                 break;
             case 336:
                 sum += *(s8 *)(cp + 0x1C);
                 break;
             case 337:
-                sum += *(s8 *)(cp + 0xA9B);
+                sum += c->fA9B;
                 break;
             case 338:
                 sum += *(u8 *)(cp + 0x102);
                 break;
             case 339:
-                sum += *(s8 *)(cp + 0x39);
+                sum += c->f39;
                 break;
             case 340:
-                sum += *(u8 *)(cp + 0xBB);
+                sum += c->fBB;
                 break;
             case 341:
-                if (*(s8 *)(cp + 0xA88) != 0 && _m_MsGetChrStatStone(i) == 0 && ((*(u16 *)(cp + 0x2D6) >> 8) & 1) == 0) sum++;
+                if (c->fA88 != 0 && _m_MsGetChrStatStone(i) == 0 && ((c->f2D6 >> 8) & 1) == 0) sum++;
                 break;
             case 342:
-                sum += *(s8 *)(cp + 0xA91);
+                sum += c->fA91;
                 break;
             case 343:
-                sum += *(s8 *)(cp + 0x1C6);
+                sum += c->f1C6;
                 break;
             case 344:
-                sum += *(s8 *)(cp + 0xA95);
+                sum += c->fA95;
                 break;
             case 345:
-                sum += *(u16 *)(cp + 0xA9E);
+                sum += c->fA9E;
                 break;
             }
         }
@@ -1567,16 +1567,16 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
             u8 *sub = *(u8 **)(cp + 0xC48);
             switch (stat) {
             case 0:
-                *(s32 *)(cp + 0x290) = val; weak = 1; if ((*(u16 *)(cp + 0x2C6) & 1) && val > 0) *(u16 *)(cp + 0x2C6) &= ~1;
+                c->f290 = val; weak = 1; if ((c->f2C6 & 1) && val > 0) c->f2C6 &= ~1;
                 break;
             case 1:
-                *(s32 *)(cp + 0x294) = val;
+                c->f294 = val;
                 break;
             case 2:
-                *(s32 *)(cp + 0x254) = val;
+                c->f254 = val;
                 break;
             case 3:
-                *(s32 *)(cp + 0x258) = val;
+                c->f258 = val;
                 break;
             case 4:
                 ((Bf2C6 *)(cp + 0x2C6))->b0 = val; weak = 1; eff = 1; func_001C7718(i, c, i);
@@ -1591,25 +1591,25 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 ((Bf2C6 *)(cp + 0x2C6))->b1 = val; eff = 1;
                 break;
             case 8:
-                *(u8 *)(cp + 0x2FD) = val;
+                c->f2FD = val;
                 break;
             case 9:
-                *(u8 *)(cp + 0x268) = r1_255; MsSetChrImageDamageAttack(c);
+                c->f268 = r1_255; MsSetChrImageDamageAttack(c);
                 break;
             case 10:
                 *(u8 *)(cp + 0x269) = r1_255;
                 break;
             case 11:
-                *(u8 *)(cp + 0x26A) = r1_255;
+                c->f26A = r1_255;
                 break;
             case 12:
                 *(u8 *)(cp + 0x26B) = r1_255;
                 break;
             case 13:
-                *(u8 *)(cp + 0x26C) = r1_255;
+                c->f26C = r1_255;
                 break;
             case 14:
-                *(u8 *)(cp + 0x26D) = r1_255;
+                c->f26D = r1_255;
                 break;
             case 15:
                 *(u8 *)(cp + 0x26E) = r0_255;
@@ -1618,16 +1618,16 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 *(u8 *)(cp + 0x26F) = r1_255;
                 break;
             case 17:
-                *(u8 *)(cp + 0x27A) = r0_255;
+                c->f27A = r0_255;
                 break;
             case 18:
-                *(u8 *)(cp + 0x27B) = r1_100;
+                c->f27B = r1_100;
                 break;
             case 19:
-                *(u8 *)(cp + 0x27C) = r1_100;
+                c->f27C = r1_100;
                 break;
             case 20:
-                *(u8 *)(cp + 0x27D) = r1_100;
+                c->f27D = r1_100;
                 break;
             case 21:
                 *(u8 *)(cp + 0xA88) = bit;
@@ -1645,7 +1645,7 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 *(u8 *)(cp + 0x1C5) = bit;
                 break;
             case 27:
-                *(u8 *)(cp + 0xAAC) = bit;
+                c->fAAC = bit;
                 break;
             case 28:
                 *(u8 *)(cp + 0x1BC) = val; *(u8 *)(cp + 0x1C9) = val; *(u8 *)(cp + 0x1C0) = val;
@@ -1657,127 +1657,127 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 *(u8 *)(cp + 0x1BF) = val;
                 break;
             case 31:
-                *(u8 *)(cp + 0x1C4) = val & 7;
+                c->f1C4 = val & 7;
                 break;
             case 32:
-                *(u16 *)(cp + 0x278) = (*(u16 *)(cp + 0x278) & ~1) | bit;
+                c->flags278 = (c->flags278 & ~1) | bit;
                 break;
             case 33:
-                *(u16 *)(cp + 0x278) = (*(u16 *)(cp + 0x278) & ~(1 << 1)) | (bit << 1);
+                c->flags278 = (c->flags278 & ~(1 << 1)) | (bit << 1);
                 break;
             case 34:
-                *(u16 *)(cp + 0x278) = (*(u16 *)(cp + 0x278) & ~(1 << 2)) | (bit << 2);
+                c->flags278 = (c->flags278 & ~(1 << 2)) | (bit << 2);
                 break;
             case 35:
-                *(u16 *)(cp + 0x278) = (*(u16 *)(cp + 0x278) & ~(1 << 3)) | (bit << 3);
+                c->flags278 = (c->flags278 & ~(1 << 3)) | (bit << 3);
                 break;
             case 36:
-                *(u16 *)(cp + 0x278) = (*(u16 *)(cp + 0x278) & ~(1 << 4)) | (bit << 4);
+                c->flags278 = (c->flags278 & ~(1 << 4)) | (bit << 4);
                 break;
             case 37:
-                *(u16 *)(cp + 0x2C6) = (*(u16 *)(cp + 0x2C6) & ~(1 << 4)) | (bit << 4);
+                c->f2C6 = (c->f2C6 & ~(1 << 4)) | (bit << 4);
                 break;
             case 38:
-                *(u16 *)(cp + 0x2C6) = (*(u16 *)(cp + 0x2C6) & ~(1 << 5)) | (bit << 5);
+                c->f2C6 = (c->f2C6 & ~(1 << 5)) | (bit << 5);
                 break;
             case 39:
-                *(u16 *)(cp + 0x2C6) = (*(u16 *)(cp + 0x2C6) & ~(1 << 6)) | (bit << 6);
+                c->f2C6 = (c->f2C6 & ~(1 << 6)) | (bit << 6);
                 break;
             case 40:
-                *(u16 *)(cp + 0x2C6) = (*(u16 *)(cp + 0x2C6) & ~(1 << 7)) | (bit << 7);
+                c->f2C6 = (c->f2C6 & ~(1 << 7)) | (bit << 7);
                 break;
             case 41:
-                eff = 1; *(u16 *)(cp + 0x2C6) = (*(u16 *)(cp + 0x2C6) & ~(1 << 8)) | (bit << 8);
+                eff = 1; c->f2C6 = (c->f2C6 & ~(1 << 8)) | (bit << 8);
                 break;
             case 42:
-                eff = 1; *(u16 *)(cp + 0x2C6) = (*(u16 *)(cp + 0x2C6) & ~(1 << 9)) | (bit << 9);
+                eff = 1; c->f2C6 = (c->f2C6 & ~(1 << 9)) | (bit << 9);
                 break;
             case 43:
-                eff = 1; *(u16 *)(cp + 0x2C6) = (*(u16 *)(cp + 0x2C6) & ~(1 << 10)) | (bit << 10);
+                eff = 1; c->f2C6 = (c->f2C6 & ~(1 << 10)) | (bit << 10);
                 break;
             case 44:
-                eff = 1; *(u16 *)(cp + 0x2C6) = (*(u16 *)(cp + 0x2C6) & ~(1 << 11)) | (bit << 11);
+                eff = 1; c->f2C6 = (c->f2C6 & ~(1 << 11)) | (bit << 11);
                 break;
             case 45:
-                eff = 1; *(u8 *)(cp + 0x2C8) = val;
+                eff = 1; c->statusTurns[BTL_SLEEP] = val;
                 break;
             case 46:
-                eff = 1; *(u8 *)(cp + 0x2C9) = val;
+                eff = 1; c->statusTurns[BTL_SILENCE] = val;
                 break;
             case 47:
-                eff = 1; *(u8 *)(cp + 0x2CA) = val;
+                eff = 1; c->statusTurns[BTL_DARKNESS] = val;
                 break;
             case 48:
-                eff = 1; *(u8 *)(cp + 0x2CB) = val;
+                eff = 1; c->statusTurns[BTL_SHELL] = val;
                 break;
             case 49:
-                eff = 1; *(u8 *)(cp + 0x2CC) = val;
+                eff = 1; c->statusTurns[BTL_PROTECT] = val;
                 break;
             case 50:
-                eff = 1; *(u8 *)(cp + 0x2CD) = val;
+                eff = 1; c->statusTurns[BTL_REFLECT] = val;
                 break;
             case 51:
-                eff = 1; *(u8 *)(cp + 0x2CE) = val;
+                eff = 1; c->statusTurns[BTL_NUL_ELEMENT_08] = val;
                 break;
             case 52:
-                eff = 1; *(u8 *)(cp + 0x2CF) = val;
+                eff = 1; c->statusTurns[BTL_NUL_ELEMENT_01] = val;
                 break;
             case 53:
-                eff = 1; *(u8 *)(cp + 0x2D0) = val;
+                eff = 1; c->statusTurns[BTL_NUL_ELEMENT_04] = val;
                 break;
             case 54:
-                eff = 1; *(u8 *)(cp + 0x2D1) = val;
+                eff = 1; c->statusTurns[BTL_NUL_ELEMENT_02] = val;
                 break;
             case 55:
-                { u8 prev = *(u8 *)(cp + 0x2D2); *(u8 *)(cp + 0x2D2) = val; eff = 1; if (val != 0 && prev == 0) *(u8 *)(cp + 0x392) = 0; }
+                { u8 prev = c->statusTurns[BTL_REGEN]; c->statusTurns[BTL_REGEN] = val; eff = 1; if (val != 0 && prev == 0) c->f392 = 0; }
                 break;
             case 56:
-                eff = 1; *(u8 *)(cp + 0x2D3) = val;
+                eff = 1; c->statusTurns[BTL_HASTE] = val;
                 break;
             case 57:
-                eff = 1; *(u8 *)(cp + 0x2D4) = val;
+                eff = 1; c->statusTurns[BTL_SLOW] = val;
                 break;
             case 58:
-                *(u16 *)(cp + 0x37C) = (*(u16 *)(cp + 0x37C) & ~1) | bit;
+                c->f37C = (c->f37C & ~1) | bit;
                 break;
             case 59:
-                *(u16 *)(cp + 0x37C) = (*(u16 *)(cp + 0x37C) & ~(1 << 1)) | (bit << 1);
+                c->f37C = (c->f37C & ~(1 << 1)) | (bit << 1);
                 break;
             case 60:
-                *(u16 *)(cp + 0x37C) = (*(u16 *)(cp + 0x37C) & ~(1 << 2)) | (bit << 2);
+                c->f37C = (c->f37C & ~(1 << 2)) | (bit << 2);
                 break;
             case 61:
-                *(u16 *)(cp + 0x37C) = (*(u16 *)(cp + 0x37C) & ~(1 << 3)) | (bit << 3);
+                c->f37C = (c->f37C & ~(1 << 3)) | (bit << 3);
                 break;
             case 62:
-                *(u16 *)(cp + 0x37C) = (*(u16 *)(cp + 0x37C) & ~(1 << 4)) | (bit << 4);
+                c->f37C = (c->f37C & ~(1 << 4)) | (bit << 4);
                 break;
             case 63:
-                *(u16 *)(cp + 0x37C) = (*(u16 *)(cp + 0x37C) & ~(1 << 7)) | (bit << 7);
+                c->f37C = (c->f37C & ~(1 << 7)) | (bit << 7);
                 break;
             case 66:
-                *(u16 *)(cp + 0x37C) = (*(u16 *)(cp + 0x37C) & ~(1 << 6)) | (bit << 6);
+                c->f37C = (c->f37C & ~(1 << 6)) | (bit << 6);
                 break;
             case 67:
-                *(u16 *)(cp + 0x37C) = (*(u16 *)(cp + 0x37C) & ~(1 << 5)) | (bit << 5);
+                c->f37C = (c->f37C & ~(1 << 5)) | (bit << 5);
                 break;
             case 68:
-                *(u16 *)(cp + 0x37C) = (*(u16 *)(cp + 0x37C) & ~(1 << 9)) | (bit << 9);
+                c->f37C = (c->f37C & ~(1 << 9)) | (bit << 9);
                 break;
             case 69:
-                *(u16 *)(cp + 0x37C) = (*(u16 *)(cp + 0x37C) & ~(1 << 10)) | (bit << 10);
+                c->f37C = (c->f37C & ~(1 << 10)) | (bit << 10);
                 break;
             case 70:
-                *(u16 *)(cp + 0x37C) = (*(u16 *)(cp + 0x37C) & ~(1 << 11)) | (bit << 11);
+                c->f37C = (c->f37C & ~(1 << 11)) | (bit << 11);
                 break;
             case 71:
-                *(u16 *)(cp + 0x37C) = (*(u16 *)(cp + 0x37C) & ~(1 << 12)) | (bit << 12);
+                c->f37C = (c->f37C & ~(1 << 12)) | (bit << 12);
                 break;
             case 74:
-                *(u16 *)(cp + 0x37C) = (*(u16 *)(cp + 0x37C) & ~(1 << 13)) | (bit << 13);
+                c->f37C = (c->f37C & ~(1 << 13)) | (bit << 13);
                 break;
             case 76:
-                *(u16 *)(cp + 0x37E) = (*(u16 *)(cp + 0x37E) & ~(1 << 15)) | (bit << 15);
+                c->f37E = (c->f37E & ~(1 << 15)) | (bit << 15);
                 break;
             case 77:
                 *(u16 *)(cp + 0x380) = (*(u16 *)(cp + 0x380) & ~1) | bit;
@@ -1786,7 +1786,7 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 *(u16 *)(cp + 0x380) = (*(u16 *)(cp + 0x380) & ~(1 << 1)) | (bit << 1);
                 break;
             case 79:
-                *(u8 *)(cp + 0xB5) = val; *(u8 *)(cp + 0xB6) = val;
+                c->fB5 = val; c->fB6 = val;
                 break;
             case 80:
                 *(u8 *)(cp + 0xA9D) = bit;
@@ -1810,7 +1810,7 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 *(u8 *)(cp + 0x1CB) = val; *(u8 *)(cp + 0x1C2) = val;
                 break;
             case 87:
-                *(s32 *)(cp + 0xAEC) = val; if (chr != 0) Ch_EffectSetEffectLevel(chr, val);
+                c->fAEC = val; if (chr != 0) Ch_EffectSetEffectLevel(chr, val);
                 break;
             case 88:
                 *(u8 *)(cp + 0x24) = bit;
@@ -1819,16 +1819,16 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 *(u8 *)(cp + 0xE2) = func_001B8198(i, val, 0, 1);
                 break;
             case 90:
-                *(u8 *)(cp + 0xD6) = func_001B8198(i, val, 0, 1);
+                c->moveTargetId = func_001B8198(i, val, 0, 1);
                 break;
             case 91:
                 *(u8 *)(cp + 0xE0) = val;
                 break;
             case 93:
-                *(u8 *)(cp + 0xD2) = bit;
+                c->fD2 = bit;
                 break;
             case 94:
-                *(u8 *)(cp + 0xFE) = bit;
+                c->fFE = bit;
                 break;
             case 95:
                 *(u8 *)(cp + 0x1C8) = bit;
@@ -1837,76 +1837,76 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 *(u8 *)(cp + 0x1CD) = bit;
                 break;
             case 97:
-                *(u8 *)(cp + 0x1CE) = bit; *(u8 *)(cp + 0x1CF) = 0;
+                c->f1CE = bit; c->f1CF = 0;
                 break;
             case 98:
-                *(u8 *)(cp + 0x29A) = (*(u8 *)(cp + 0x29A) & ~1) | bit;
+                c->f29A = (c->f29A & ~1) | bit;
                 break;
             case 99:
-                *(u8 *)(cp + 0x29A) = (*(u8 *)(cp + 0x29A) & ~(1 << 1)) | (bit << 1);
+                c->f29A = (c->f29A & ~(1 << 1)) | (bit << 1);
                 break;
             case 100:
-                *(u8 *)(cp + 0x29A) = (*(u8 *)(cp + 0x29A) & ~(1 << 2)) | (bit << 2);
+                c->f29A = (c->f29A & ~(1 << 2)) | (bit << 2);
                 break;
             case 101:
-                *(u8 *)(cp + 0x29A) = (*(u8 *)(cp + 0x29A) & ~(1 << 3)) | (bit << 3);
+                c->f29A = (c->f29A & ~(1 << 3)) | (bit << 3);
                 break;
             case 102:
-                *(u8 *)(cp + 0x29A) = (*(u8 *)(cp + 0x29A) & ~(1 << 4)) | (bit << 4);
+                c->f29A = (c->f29A & ~(1 << 4)) | (bit << 4);
                 break;
             case 103:
-                *(u8 *)(cp + 0x29B) = (*(u8 *)(cp + 0x29B) & ~1) | bit;
+                c->f29B = (c->f29B & ~1) | bit;
                 break;
             case 104:
-                *(u8 *)(cp + 0x29B) = (*(u8 *)(cp + 0x29B) & ~(1 << 1)) | (bit << 1);
+                c->f29B = (c->f29B & ~(1 << 1)) | (bit << 1);
                 break;
             case 105:
-                *(u8 *)(cp + 0x29B) = (*(u8 *)(cp + 0x29B) & ~(1 << 2)) | (bit << 2);
+                c->f29B = (c->f29B & ~(1 << 2)) | (bit << 2);
                 break;
             case 106:
-                *(u8 *)(cp + 0x29B) = (*(u8 *)(cp + 0x29B) & ~(1 << 3)) | (bit << 3);
+                c->f29B = (c->f29B & ~(1 << 3)) | (bit << 3);
                 break;
             case 107:
-                *(u8 *)(cp + 0x29B) = (*(u8 *)(cp + 0x29B) & ~(1 << 4)) | (bit << 4);
+                c->f29B = (c->f29B & ~(1 << 4)) | (bit << 4);
                 break;
             case 108:
-                *(u8 *)(cp + 0x29C) = (*(u8 *)(cp + 0x29C) & ~1) | bit;
+                c->f29C = (c->f29C & ~1) | bit;
                 break;
             case 109:
-                *(u8 *)(cp + 0x29C) = (*(u8 *)(cp + 0x29C) & ~(1 << 1)) | (bit << 1);
+                c->f29C = (c->f29C & ~(1 << 1)) | (bit << 1);
                 break;
             case 110:
-                *(u8 *)(cp + 0x29C) = (*(u8 *)(cp + 0x29C) & ~(1 << 2)) | (bit << 2);
+                c->f29C = (c->f29C & ~(1 << 2)) | (bit << 2);
                 break;
             case 111:
-                *(u8 *)(cp + 0x29C) = (*(u8 *)(cp + 0x29C) & ~(1 << 3)) | (bit << 3);
+                c->f29C = (c->f29C & ~(1 << 3)) | (bit << 3);
                 break;
             case 112:
-                *(u8 *)(cp + 0x29C) = (*(u8 *)(cp + 0x29C) & ~(1 << 4)) | (bit << 4);
+                c->f29C = (c->f29C & ~(1 << 4)) | (bit << 4);
                 break;
             case 113:
-                *(u8 *)(cp + 0x29D) = (*(u8 *)(cp + 0x29D) & ~1) | bit;
+                c->f29D = (c->f29D & ~1) | bit;
                 break;
             case 114:
-                *(u8 *)(cp + 0x29D) = (*(u8 *)(cp + 0x29D) & ~(1 << 1)) | (bit << 1);
+                c->f29D = (c->f29D & ~(1 << 1)) | (bit << 1);
                 break;
             case 115:
-                *(u8 *)(cp + 0x29D) = (*(u8 *)(cp + 0x29D) & ~(1 << 2)) | (bit << 2);
+                c->f29D = (c->f29D & ~(1 << 2)) | (bit << 2);
                 break;
             case 116:
-                *(u8 *)(cp + 0x29D) = (*(u8 *)(cp + 0x29D) & ~(1 << 3)) | (bit << 3);
+                c->f29D = (c->f29D & ~(1 << 3)) | (bit << 3);
                 break;
             case 117:
-                *(u8 *)(cp + 0x29D) = (*(u8 *)(cp + 0x29D) & ~(1 << 4)) | (bit << 4);
+                c->f29D = (c->f29D & ~(1 << 4)) | (bit << 4);
                 break;
             case 118:
-                *(u8 *)(cp + 0xE6) = bit;
+                c->fE6 = bit;
                 break;
             case 119:
-                if (bit != 0) *(u8 *)(cp + 0x107) |= 1; else *(u8 *)(cp + 0x107) &= ~1;
+                if (bit != 0) c->hitReactionFlags |= 1; else c->hitReactionFlags &= ~1;
                 break;
             case 120:
-                if (bit != 0) *(u8 *)(cp + 0x107) |= 2; else *(u8 *)(cp + 0x107) &= ~2;
+                if (bit != 0) c->hitReactionFlags |= 2; else c->hitReactionFlags &= ~2;
                 break;
             case 121:
                 *(u8 *)(cp + 0xAAB) = val;
@@ -1915,22 +1915,22 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 *(u8 *)(cp + 0x108) = bit;
                 break;
             case 123:
-                *(u8 *)(cp + 0xCA) = bit;
+                c->fCA = bit;
                 break;
             case 124:
-                *(u8 *)(cp + 0xCC) = val;
+                c->moveCount = val;
                 break;
             case 125:
-                *(u8 *)(cp + 0xDE) = bit;
+                c->fDE = bit;
                 break;
             case 126:
-                *(u8 *)(cp + 0xDF) = bit;
+                c->fDF = bit;
                 break;
             case 127:
                 msSetChrBodyHit(c, 0, bit);
                 break;
             case 128:
-                *(u8 *)(cp + 0xACC) = val;
+                c->fACC = val;
                 break;
             case 129:
                 if (sub != 0) *(u16 *)(sub + 0x24) = val;
@@ -1945,7 +1945,7 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 if (sub != 0) *(u8 *)(sub + 0x29) = val;
                 break;
             case 133:
-                *(u8 *)(cp + 0x111) = val;
+                c->f111 = val;
                 break;
             case 134:
                 *(u8 *)(cp + 0xFD) = val;
@@ -1954,7 +1954,7 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 *(u8 *)(cp + 0xAB9) = val;
                 break;
             case 136:
-                *(u8 *)(cp + 0x3D9) = bit;
+                c->f3D9 = bit;
                 break;
             case 137:
                 *(u8 *)(cp + 0x3D8) = bit;
@@ -1975,91 +1975,91 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 *(u8 *)(cp + 0xA92) = bit;
                 break;
             case 143:
-                *(u16 *)(cp + 0x2D6) = (*(u16 *)(cp + 0x2D6) & ~1) | bit;
+                c->f2D6 = (c->f2D6 & ~1) | bit;
                 break;
             case 144:
-                *(u16 *)(cp + 0x2D6) = (*(u16 *)(cp + 0x2D6) & ~(1 << 1)) | (bit << 1);
+                c->f2D6 = (c->f2D6 & ~(1 << 1)) | (bit << 1);
                 break;
             case 145:
-                *(u16 *)(cp + 0x2D6) = (*(u16 *)(cp + 0x2D6) & ~(1 << 2)) | (bit << 2);
+                c->f2D6 = (c->f2D6 & ~(1 << 2)) | (bit << 2);
                 break;
             case 146:
-                *(u16 *)(cp + 0x2D6) = (*(u16 *)(cp + 0x2D6) & ~(1 << 3)) | (bit << 3);
+                c->f2D6 = (c->f2D6 & ~(1 << 3)) | (bit << 3);
                 break;
             case 147:
-                *(u16 *)(cp + 0x2D6) = (*(u16 *)(cp + 0x2D6) & ~(1 << 4)) | (bit << 4);
+                c->f2D6 = (c->f2D6 & ~(1 << 4)) | (bit << 4);
                 break;
             case 148:
-                *(u16 *)(cp + 0x2D6) = (*(u16 *)(cp + 0x2D6) & ~(1 << 5)) | (bit << 5);
+                c->f2D6 = (c->f2D6 & ~(1 << 5)) | (bit << 5);
                 break;
             case 149:
-                *(u16 *)(cp + 0x2D6) = (*(u16 *)(cp + 0x2D6) & ~(1 << 6)) | (bit << 6);
+                c->f2D6 = (c->f2D6 & ~(1 << 6)) | (bit << 6);
                 break;
             case 150:
-                *(u16 *)(cp + 0x2D6) = (*(u16 *)(cp + 0x2D6) & ~(1 << 7)) | (bit << 7);
+                c->f2D6 = (c->f2D6 & ~(1 << 7)) | (bit << 7);
                 break;
             case 151:
-                *(u16 *)(cp + 0x2D6) = (*(u16 *)(cp + 0x2D6) & ~(1 << 8)) | (bit << 8); MsBlowProcess(i, c);
+                c->f2D6 = (c->f2D6 & ~(1 << 8)) | (bit << 8); MsBlowProcess(i, c);
                 break;
             case 152:
-                *(u16 *)(cp + 0x2D6) = (*(u16 *)(cp + 0x2D6) & ~(1 << 9)) | (bit << 9);
+                c->f2D6 = (c->f2D6 & ~(1 << 9)) | (bit << 9);
                 break;
             case 153:
-                *(u16 *)(cp + 0x2D6) = (*(u16 *)(cp + 0x2D6) & ~(1 << 10)) | (bit << 10);
+                c->f2D6 = (c->f2D6 & ~(1 << 10)) | (bit << 10);
                 break;
             case 154:
-                *(u16 *)(cp + 0x2D6) = (*(u16 *)(cp + 0x2D6) & ~(1 << 11)) | (bit << 11);
+                c->f2D6 = (c->f2D6 & ~(1 << 11)) | (bit << 11);
                 break;
             case 155:
-                *(u16 *)(cp + 0x2D6) = (*(u16 *)(cp + 0x2D6) & ~(1 << 12)) | (bit << 12);
+                c->f2D6 = (c->f2D6 & ~(1 << 12)) | (bit << 12);
                 break;
             case 156:
-                *(u16 *)(cp + 0x2D6) = (*(u16 *)(cp + 0x2D6) & ~(1 << 13)) | (bit << 13);
+                c->f2D6 = (c->f2D6 & ~(1 << 13)) | (bit << 13);
                 break;
             case 157:
-                *(u16 *)(cp + 0x2D6) = (*(u16 *)(cp + 0x2D6) & ~(1 << 14)) | (bit << 14);
+                c->f2D6 = (c->f2D6 & ~(1 << 14)) | (bit << 14);
                 break;
             case 158:
                 *(s32 *)(cp + 0x16C) = val;
                 break;
             case 159:
-                *(u8 *)(cp + 0x289) = val;
+                c->f289 = val;
                 break;
             case 160:
-                *(u8 *)(cp + 0x288) = val;
+                c->f288 = val;
                 break;
             case 161:
                 *(u8 *)(cp + 0x10E) = val;
                 break;
             case 162:
-                *(u8 *)(cp + 0xDC) = val;
+                c->fDC = val;
                 break;
             case 163:
-                *(u8 *)(cp + 0xDD) = val;
+                c->fDD = val;
                 break;
             case 164:
-                *(u8 *)(cp + 0xDB) = val;
+                c->fDB = val;
                 break;
             case 165:
                 *(u8 *)(cp + 0xF3) = val;
                 break;
             case 166:
-                *(s32 *)(cp + 0x9F4) = val;
+                c->f9F4 = val;
                 break;
             case 167:
-                *(s32 *)(cp + 0x9F8) = val;
+                c->f9F8 = val;
                 break;
             case 168:
-                *(s32 *)(cp + 0x9FC) = val;
+                c->f9FC = val;
                 break;
             case 169:
-                *(u8 *)(cp + 0xE3) = val;
+                c->fE3 = val;
                 break;
             case 170:
-                *(u8 *)(cp + 0xACE) = val;
+                c->fACE = val;
                 break;
             case 171:
-                *(u8 *)(cp + 0xE5) = val;
+                c->fE5 = val;
                 break;
             case 172:
                 *(u8 *)(cp + 0xA93) = bit;
@@ -2071,124 +2071,124 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 func_001B57F0(i, bit ^ 1);
                 break;
             case 175:
-                *(u8 *)(cp + 0x301) = val;
+                c->statusResist[0] = val;
                 break;
             case 178:
-                *(u8 *)(cp + 0x304) = val;
+                c->statusResist[3] = val;
                 break;
             case 177:
-                *(u8 *)(cp + 0x303) = val;
+                c->statusResist[2] = val;
                 break;
             case 176:
-                *(u8 *)(cp + 0x302) = val;
+                c->statusResist[1] = val;
                 break;
             case 179:
-                *(u8 *)(cp + 0x305) = val;
+                c->statusResist[4] = val;
                 break;
             case 180:
-                *(u8 *)(cp + 0x306) = val;
+                c->statusResist[5] = val;
                 break;
             case 181:
-                *(u8 *)(cp + 0x307) = val;
+                c->statusResist[6] = val;
                 break;
             case 182:
-                *(u8 *)(cp + 0x308) = val;
+                c->statusResist[7] = val;
                 break;
             case 183:
-                *(u8 *)(cp + 0x309) = val;
+                c->statusResist[8] = val;
                 break;
             case 184:
-                *(u8 *)(cp + 0x30A) = val;
+                c->statusResist[9] = val;
                 break;
             case 185:
-                *(u8 *)(cp + 0x30B) = val;
+                c->statusResist[10] = val;
                 break;
             case 186:
-                *(u8 *)(cp + 0x30C) = val;
+                c->statusResist[11] = val;
                 break;
             case 187:
-                *(u8 *)(cp + 0x30D) = val;
+                c->statusResist[12] = val;
                 break;
             case 188:
-                *(u8 *)(cp + 0x30E) = val;
+                c->statusResist[13] = val;
                 break;
             case 189:
-                *(u8 *)(cp + 0x30F) = val;
+                c->statusResist[14] = val;
                 break;
             case 190:
-                *(u8 *)(cp + 0x310) = val;
+                c->statusResist[15] = val;
                 break;
             case 191:
-                *(u8 *)(cp + 0x311) = val;
+                c->statusResist[16] = val;
                 break;
             case 192:
-                *(u8 *)(cp + 0x312) = val;
+                c->statusResist[17] = val;
                 break;
             case 193:
-                *(u8 *)(cp + 0x313) = val;
+                c->statusResist[18] = val;
                 break;
             case 194:
-                *(u8 *)(cp + 0x314) = val;
+                c->statusResist[19] = val;
                 break;
             case 195:
-                *(u8 *)(cp + 0x315) = val;
+                c->statusResist[20] = val;
                 break;
             case 196:
-                *(u8 *)(cp + 0x316) = val;
+                c->statusResist[21] = val;
                 break;
             case 197:
-                *(u8 *)(cp + 0x317) = val;
+                c->statusResist[22] = val;
                 break;
             case 198:
-                *(u8 *)(cp + 0x318) = val;
+                c->statusResist[23] = val;
                 break;
             case 199:
-                *(u8 *)(cp + 0x319) = val;
+                c->statusResist[24] = val;
                 break;
             case 200:
-                *(u16 *)(cp + 0x31A) = (*(u16 *)(cp + 0x31A) & ~1) | bit;
+                c->f31A = (c->f31A & ~1) | bit;
                 break;
             case 201:
-                *(u16 *)(cp + 0x31A) = (*(u16 *)(cp + 0x31A) & ~(1 << 1)) | (bit << 1);
+                c->f31A = (c->f31A & ~(1 << 1)) | (bit << 1);
                 break;
             case 202:
-                *(u16 *)(cp + 0x31A) = (*(u16 *)(cp + 0x31A) & ~(1 << 2)) | (bit << 2);
+                c->f31A = (c->f31A & ~(1 << 2)) | (bit << 2);
                 break;
             case 203:
-                *(u16 *)(cp + 0x31A) = (*(u16 *)(cp + 0x31A) & ~(1 << 3)) | (bit << 3);
+                c->f31A = (c->f31A & ~(1 << 3)) | (bit << 3);
                 break;
             case 204:
-                *(u16 *)(cp + 0x31A) = (*(u16 *)(cp + 0x31A) & ~(1 << 4)) | (bit << 4);
+                c->f31A = (c->f31A & ~(1 << 4)) | (bit << 4);
                 break;
             case 205:
-                *(u16 *)(cp + 0x31A) = (*(u16 *)(cp + 0x31A) & ~(1 << 5)) | (bit << 5);
+                c->f31A = (c->f31A & ~(1 << 5)) | (bit << 5);
                 break;
             case 206:
-                *(u16 *)(cp + 0x31A) = (*(u16 *)(cp + 0x31A) & ~(1 << 6)) | (bit << 6);
+                c->f31A = (c->f31A & ~(1 << 6)) | (bit << 6);
                 break;
             case 207:
-                *(u16 *)(cp + 0x31A) = (*(u16 *)(cp + 0x31A) & ~(1 << 7)) | (bit << 7);
+                c->f31A = (c->f31A & ~(1 << 7)) | (bit << 7);
                 break;
             case 208:
-                *(u16 *)(cp + 0x31A) = (*(u16 *)(cp + 0x31A) & ~(1 << 9)) | (bit << 9);
+                c->f31A = (c->f31A & ~(1 << 9)) | (bit << 9);
                 break;
             case 209:
-                *(u16 *)(cp + 0x31A) = (*(u16 *)(cp + 0x31A) & ~(1 << 8)) | (bit << 8);
+                c->f31A = (c->f31A & ~(1 << 8)) | (bit << 8);
                 break;
             case 210:
-                *(u16 *)(cp + 0x31A) = (*(u16 *)(cp + 0x31A) & ~(1 << 10)) | (bit << 10);
+                c->f31A = (c->f31A & ~(1 << 10)) | (bit << 10);
                 break;
             case 211:
-                *(u16 *)(cp + 0x31A) = (*(u16 *)(cp + 0x31A) & ~(1 << 11)) | (bit << 11);
+                c->f31A = (c->f31A & ~(1 << 11)) | (bit << 11);
                 break;
             case 212:
-                *(u16 *)(cp + 0x31A) = (*(u16 *)(cp + 0x31A) & ~(1 << 12)) | (bit << 12);
+                c->f31A = (c->f31A & ~(1 << 12)) | (bit << 12);
                 break;
             case 213:
-                *(u16 *)(cp + 0x31A) = (*(u16 *)(cp + 0x31A) & ~(1 << 13)) | (bit << 13);
+                c->f31A = (c->f31A & ~(1 << 13)) | (bit << 13);
                 break;
             case 214:
-                *(u16 *)(cp + 0x31A) = (*(u16 *)(cp + 0x31A) & ~(1 << 14)) | (bit << 14);
+                c->f31A = (c->f31A & ~(1 << 14)) | (bit << 14);
                 break;
             case 215:
                 *(u8 *)(cp + 0xA98) = bit;
@@ -2197,7 +2197,7 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 MsSetChrVisibleCamera(i, bit);
                 break;
             case 217:
-                *(u8 *)(cp + 0x1B) = bit;
+                c->f1B = bit;
                 break;
             case 218:
                 *(u16 *)(cp + 0x170) = val;
@@ -2209,25 +2209,25 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 *(u8 *)(cp + 0xFB) = val;
                 break;
             case 222:
-                *(u8 *)(cp + 0x23) = bit;
+                c->f23 = bit;
                 break;
             case 224:
-                *(u8 *)(cp + 0x106) = val;
+                c->f106 = val;
                 break;
             case 225:
                 *(u8 *)(cp + 0xA9A) = bit;
                 break;
             case 226:
-                *(u8 *)(cp + 0xAD0) = val;
+                c->fAD0 = val;
                 break;
             case 227:
-                *(u8 *)(cp + 0xAD1) = val;
+                c->fAD1 = val;
                 break;
             case 228:
                 *(u8 *)(cp + 0x178) = val;
                 break;
             case 229:
-                *(u8 *)(cp + 0xC8) = val;
+                c->fC8 = val;
                 break;
             case 230:
                 *(u8 *)(cp + 0x179) = val;
@@ -2236,13 +2236,13 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 *(u8 *)(cp + 0x17A) = val;
                 break;
             case 232:
-                *(u8 *)(cp + 0x31C) = val;
+                c->f31C = val;
                 break;
             case 233:
                 *(u8 *)(cp + 0xE4) = val;
                 break;
             case 234:
-                *(u8 *)(cp + 0x17B) = val;
+                c->f17B = val;
                 break;
             case 235:
                 *(u8 *)(cp + 0xC34) = val;
@@ -2266,7 +2266,7 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 MsSetChrShadowMode(i, 0, val);
                 break;
             case 242:
-                if (bit != 0) { weak = 2; *(s32 *)(cp + 0x290) = 0; }
+                if (bit != 0) { weak = 2; c->f290 = 0; }
                 break;
             case 245:
                 *(u8 *)(cp + 0xFC) = val;
@@ -2284,61 +2284,61 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 if (bit != 0) func_001D48D0(c); else func_001D48E8(c);
                 break;
             case 252:
-                *(u8 *)(cp + 0xC5) = bit;
+                c->fC5 = bit;
                 break;
             case 253:
                 *(u8 *)(cp + 0x174) = bit;
                 break;
             case 256:
-                *(u8 *)(cp + 0x28B) = bit;
+                c->f28B = bit;
                 break;
             case 257:
-                *(u8 *)(cp + 0x284) = val;
+                c->f284 = val;
                 break;
             case 258:
                 *(u8 *)(cp + 0x38E) = bit;
                 break;
             case 259:
-                *(u8 *)(cp + 0x283) = val;
+                c->f283 = val;
                 break;
             case 260:
                 *(u16 *)(cp + 0xADA) = val;
                 break;
             case 261:
-                *(float *)(cp + 0x1A8) = (float)val / 100.0f; *(u8 *)(cp + 0x10D) = 1;
+                c->f1A8 = (float)val / 100.0f; *(u8 *)(cp + 0x10D) = 1;
                 break;
             case 262:
-                *(u8 *)(cp + 0x391) = val;
+                c->f391 = val;
                 break;
             case 263:
-                *(u16 *)(cp + 0x278) = (*(u16 *)(cp + 0x278) & ~(1 << 7)) | (bit << 7);
+                c->flags278 = (c->flags278 & ~(1 << 7)) | (bit << 7);
                 break;
             case 264:
-                *(u16 *)(cp + 0x278) = (*(u16 *)(cp + 0x278) & ~(1 << 6)) | (bit << 6);
+                c->flags278 = (c->flags278 & ~(1 << 6)) | (bit << 6);
                 break;
             case 265:
-                *(u16 *)(cp + 0x278) = (*(u16 *)(cp + 0x278) & ~(1 << 5)) | (bit << 5);
+                c->flags278 = (c->flags278 & ~(1 << 5)) | (bit << 5);
                 break;
             case 266:
                 if (sub != 0) *(u16 *)(sub + 0x6) = val;
                 break;
             case 267:
-                *(u16 *)(cp + 0x278) = (*(u16 *)(cp + 0x278) & ~(1 << 9)) | (bit << 9);
+                c->flags278 = (c->flags278 & ~(1 << 9)) | (bit << 9);
                 break;
             case 268:
-                *(s32 *)(cp + 0x264) = val;
+                c->currentHp = val;
                 break;
             case 269:
-                *(u8 *)(cp + 0xC9) = val;
+                c->fC9 = val;
                 break;
             case 270:
-                if (chr != 0) func_00110958(chr, ((float)val / 100.0f) / *(float *)(cp + 0x68));
+                if (chr != 0) func_00110958(chr, ((float)val / 100.0f) / c->f68);
                 break;
             case 271:
-                if (chr != 0) func_00110988(chr, ((float)val / 100.0f) / *(float *)(cp + 0x64));
+                if (chr != 0) func_00110988(chr, ((float)val / 100.0f) / c->f64);
                 break;
             case 272:
-                if (chr != 0) func_001109B8(chr, ((float)val / 100.0f) / *(float *)(cp + 0x64));
+                if (chr != 0) func_001109B8(chr, ((float)val / 100.0f) / c->f64);
                 break;
             case 273:
                 MsAddYoujinbouCom(val);
@@ -2356,31 +2356,31 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 *(u8 *)(cp + 0x3A0) = val;
                 break;
             case 278:
-                *(u8 *)(cp + 0xCD) = val;
+                c->savedMoveCount = val;
                 break;
             case 279:
-                *(u8 *)(cp + 0x3A1) = MsCheckRange(*(u8 *)(cp + 0x3A1) + val, 0, 100);
+                c->f3A1 = MsCheckRange(c->f3A1 + val, 0, 100);
                 break;
             case 280:
-                *(u8 *)(cp + 0x27C) = MsCheckRange(*(u8 *)(cp + 0x27C) + val, 0, *(u8 *)(cp + 0x27D));
+                c->f27C = MsCheckRange(c->f27C + val, 0, c->f27D);
                 break;
             case 289:
-                *(u8 *)(cp + 0x10F) = val;
+                c->f10F = val;
                 break;
             case 290:
-                *(u16 *)(cp + 0x278) = (*(u16 *)(cp + 0x278) & ~(1 << 10)) | (bit << 10);
+                c->flags278 = (c->flags278 & ~(1 << 10)) | (bit << 10);
                 break;
             case 291:
-                *(u8 *)(cp + 0xCE) = val;
+                c->moveCount2 = val;
                 break;
             case 292:
-                *(u32 *)(cp + 0x16C) &= ~val;
+                c->flags &= ~val;
                 break;
             case 293:
-                *(u32 *)(cp + 0x16C) |= val;
+                c->flags |= val;
                 break;
             case 294:
-                *(u8 *)(cp + 0x3C0) = val;
+                c->f3C0 = val;
                 break;
             case 295:
                 *(u8 *)(cp + 0xA8A) = bit;
@@ -2389,7 +2389,7 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 *(float *)(cp + 0x1AC) = (float)val / 100.0f;
                 break;
             case 297:
-                *(u8 *)(cp + 0xB8) = bit;
+                c->fB8 = bit;
                 break;
             case 299:
                 if (sub != 0) *(u16 *)(sub + 0x2) = val;
@@ -2425,13 +2425,13 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 recalc = 1; *(u8 *)(cp + 0x277) = val;
                 break;
             case 310:
-                *(u8 *)(cp + 0x38C) = val;
+                c->f38C = val;
                 break;
             case 311:
-                *(u8 *)(cp + 0x38D) = val;
+                c->f38D = val;
                 break;
             case 312:
-                *(u8 *)(cp + 0x38F) = bit;
+                c->f38F = bit;
                 break;
             case 313:
                 *(u8 *)(cp + 0x390) = bit;
@@ -2485,22 +2485,22 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 if (sub != 0) *(u8 *)(sub + 0x23) = val;
                 break;
             case 330:
-                *(u8 *)(cp + 0xB9) = bit;
+                c->fB9 = bit;
                 break;
             case 331:
-                if (bit != 0) { u8 v = *(u8 *)(cp + 0xD5); val = v & 0x7F; if (val != 7 && val != 0x10 && !(v & 0x80)) func_001D34A0(c); }
+                if (bit != 0) { u8 v = c->fD5; val = v & 0x7F; if (val != 7 && val != 0x10 && !(v & 0x80)) func_001D34A0(c); }
                 break;
             case 332:
-                if (bit == 0) bit = (*(s8 *)(cp + 0xA8C) == 0); msSetChrBodyHit(c, 3, bit);
+                if (bit == 0) bit = (c->fA8C == 0); msSetChrBodyHit(c, 3, bit);
                 break;
             case 333:
                 MsSetSavePlyJoin(i, bit);
                 break;
             case 334:
-                *(u8 *)(cp + 0x3B) = bit; MsSetEternalRelife(c);
+                c->f3B = bit; MsSetEternalRelife(c);
                 break;
             case 335:
-                *(u8 *)(cp + 0xF7) = bit;
+                c->fF7 = bit;
                 break;
             case 336:
                 *(u8 *)(cp + 0x1C) = bit;
@@ -2515,7 +2515,7 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 *(u8 *)(cp + 0x39) = val;
                 break;
             case 340:
-                *(u8 *)(cp + 0xBB) = val;
+                c->fBB = val;
                 break;
             case 343:
                 *(u8 *)(cp + 0x1C6) = bit;
@@ -2524,7 +2524,7 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 *(u8 *)(cp + 0xA95) = bit;
                 break;
             case 345:
-                *(u16 *)(cp + 0xA9E) = val;
+                c->fA9E = val;
                 break;
             }
             count++;

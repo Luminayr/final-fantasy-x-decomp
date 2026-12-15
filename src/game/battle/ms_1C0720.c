@@ -51,7 +51,7 @@ int MsSetFirstCTB(int mode)
             v = c->f31D - brnd(MsGetRndChr(i, 0)) % (base->pad1[0] + 1); /* DEBT(NAME): TblEnt byte 1 */
             break;
         }
-        c->f31C = func_001C0AB0((int)c, !((c->f37C >> 1) & 1) ? v : 0, c->statusTurns[11], c->statusTurns[12]);
+        c->f31C = func_001C0AB0((int)c, !((c->f37C >> 1) & 1) ? v : 0, c->statusTurns[BTL_HASTE], c->statusTurns[BTL_SLOW]);
         if (c->fA88 != 0) {
             if (min < 0 || c->f31C < min) {
                 min = c->f31C;
@@ -73,7 +73,7 @@ int MsSetFirstCTB(int mode)
             break;
         }
         flags = c->f37C; /* DEBT(FAKE): permuter-found temp; matches the monster-loop register use. */
-        c->f31C = func_001C0AB0((int)c, !((flags >> 1) & 1) ? v : 0, c->statusTurns[11], c->statusTurns[12]);
+        c->f31C = func_001C0AB0((int)c, !((flags >> 1) & 1) ? v : 0, c->statusTurns[BTL_HASTE], c->statusTurns[BTL_SLOW]);
         if (c->fA88 != 0) {
             if (min < 0 || c->f31C < min) {
                 min = c->f31C;
@@ -127,7 +127,7 @@ int MsSetChrWeak(int id, int mode) {
         mode = s;
         t = 0;
         if (mode == 0) {
-            if (c->statusTurns[0] != 0 || c->statusTurns[1] != 0 || c->statusTurns[2] != 0) {
+            if (c->statusTurns[BTL_SLEEP] != 0 || c->statusTurns[BTL_SILENCE] != 0 || c->statusTurns[BTL_DARKNESS] != 0) {
                 mode = 1;
             }
         }
