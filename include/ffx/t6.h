@@ -47,7 +47,7 @@ void func_0024C8C0(void);
 void func_00256B78(int x0, int y0, int x1, int y1);
 void func_00257048(s64 val, s64 reg);
 void func_0025B558(s16 x, s16 y, s16 h, int pos, int count, int view);
-void func_0025B4E0(ChrWork *w, int top, int ofs);
+void func_0025B4E0(AbmMenuWindow *w, int top, int ofs);
 
 /* ---- NkzSetLuluLimitTbl: per-level growth digit tables ("1122333344444444") ---- */
 void TOBtlSetLuluLimitTbl(u8 *s);
@@ -90,7 +90,7 @@ typedef int (*EntFilterFn)(WorkEnt *);
 void func_002632D8(EntFilterFn cb);
 void func_00263580(void);
 void func_00263CE8(int id, float f);
-void func_00263D68(ChrWork *chr, ChrSub *sub, int sel, int ok);
+void func_00263D68(AbmMenuWindow *chr, AbmMenuEntry *sub, int sel, int ok);
 
 /* ---- opu_et_etc (script opcode: conditional jumps) ---- */
 extern u8 D_00703FFE;
@@ -500,9 +500,6 @@ void func_00264210(void);
 void func_00263C98(void);
 
 /* ---- func_002644C0 ---- */
-/* DEBT(NAME): view of PartySlot for the bit set at 0x3E (one bit per menu entry id) */
-typedef struct T6_SlotBits { u8 pad[0x3E]; u16 bits[1]; } T6_SlotBits;
-
 /* ---- func_002659F8 ---- */
 /* DEBT(NAME): 0x80-byte register block copied between the display environments */
 typedef struct T6_GsBlk { u64 q[16]; } T6_GsBlk;

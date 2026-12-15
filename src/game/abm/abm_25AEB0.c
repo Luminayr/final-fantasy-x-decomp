@@ -1,6 +1,7 @@
 /* tu_283 0x25aeb0-0x260a70: low; unk_25AEB0 (config/tu_map.tsv) */
 #define func_0025B558 _hdr_func_0025B558
 #include "common.h"
+#include "ffx/menu_sound.h"
 #include "ffx/dma_channel.h"
 #include "ffx/oef2_range.h"
 #include "ffx/gs_env.h"
@@ -15,18 +16,18 @@
 #include "ffx/g4.h"
 #undef func_0025B558
 
-void func_0025AEB0(ChrWork *chr)
+void func_0025AEB0(AbmMenuState *menus)
 {
-    D_006A391C = chr;
-    func_00256408(chr, 0, 0x9C2);
-    D_006A391C[12].a.req.id = -1;
+    D_006A391C = menus;
+    func_00256408(menus, 0, sizeof(*menus) / sizeof(int));
+    D_006A391C->activeSlot = -1;
 }
 
 /* Window dimensions use 16-pixel columns and 20-pixel rows. */
-void func_0025AEF0(int slot, int x, int y, int cols, int rows, int b, int wide, int c,
+void func_0025AEF0(int slot, int x, int y, int cols, int rows, int itemsPerRow, int wide, int inset,
                    AbmMenuDrawFn drawEntry, AbmMenuHelpFn drawHelp)
 {
-    ChrWork *w = &D_006A391C[slot];
+    AbmMenuWindow *w = &D_006A391C->windows[slot];
 
     w->bounds.y = y;
     w->bounds.x = x;
@@ -35,88 +36,88 @@ void func_0025AEF0(int slot, int x, int y, int cols, int rows, int b, int wide, 
         w->bounds.x = x + 0x20;
         w->bounds.width = (cols << 4) + 0x20;
     }
-    w->a.start.x = w->bounds.x;
+    w->start.x = w->bounds.x;
     w->bounds.height = rows * 20;
-    w->a.start.y = w->bounds.y;
+    w->start.y = w->bounds.y;
     w->rows = rows;
-    w->a.start.width = w->bounds.width;
+    w->start.width = w->bounds.width;
     w->columns = cols;
     w->entryCount = 0;
-    w->a.start.height = rows * 20;
+    w->start.height = rows * 20;
     w->selection = 0;
     w->topRow = 0;
     w->startRows = rows;
-    w->f23 = 0;
+    w->visible = 0;
     w->startColumns = cols;
-    w->f25 = 0;
-    w->f26 = 0;
-    w->f20 = c;
-    w->f22 = b;
+    w->showCursor = 0;
+    w->scrollMode = ABM_SCROLL_IDLE;
+    w->inset = inset;
+    w->itemsPerRow = itemsPerRow;
     w->drawEntry = drawEntry;
-    w->f24 = 0;
-    w->f28 = 0;
+    w->inputFlags = 0;
+    w->showScrollbar = 0;
     w->drawHelp = drawHelp;
     w->update = 0;
 }
 
 void func_0025AFA0(int i) {
-    ChrWork *w = D_006A391C + i;
+    AbmMenuWindow *w = D_006A391C->windows + i;
 
-    w->f23 = 1;
+    w->visible = 1;
 }
 
 void func_0025AFC0(int slot)
 {
-    ChrWork *chr = &D_006A391C[slot];
+    AbmMenuWindow *chr = &D_006A391C->windows[slot];
 
-    chr->f23 = 0;
+    chr->visible = 0;
 }
 
-ChrSub *func_0025AFE0(int slot)
+AbmMenuEntry *func_0025AFE0(int slot)
 {
-    ChrWork *chr = &D_006A391C[slot];
+    AbmMenuWindow *chr = &D_006A391C->windows[slot];
 
-    return &chr->sub[chr->selection];
+    return &chr->entries[chr->selection];
 }
 
-ChrWork *func_0025B010(int slot, AbmMenuReqFn fn)
+AbmMenuWindow *func_0025B010(int slot, AbmMenuReqFn fn)
 {
-    ChrWork *chr = &D_006A391C[slot];
+    AbmMenuWindow *chr = &D_006A391C->windows[slot];
 
-    chr->f23 = 1;
-    chr->f25 = 1;
-    chr->f24 = 3;
-    D_006A391C[12].a.req.id = slot;
-    D_006A391C[12].a.req.fn = fn;
+    chr->visible = 1;
+    chr->showCursor = 1;
+    chr->inputFlags = 3;
+    D_006A391C->activeSlot = slot;
+    D_006A391C->onChoice = fn;
     return chr;
 }
 
-ChrSub *func_0025B050(int slot, AbmRowLabel label, int arg)
+AbmMenuEntry *func_0025B050(int slot, AbmRowLabel label, int arg)
 {
-    ChrWork *w = &D_006A391C[slot];
-    ChrSub *e;
+    AbmMenuWindow *w = &D_006A391C->windows[slot];
+    AbmMenuEntry *e;
 
-    if (w->entryCount >= 64) {
+    if (w->entryCount >= ABM_MENU_CAPACITY) {
         func_002EF240(D_005739D0, 64);
         func_002EA328(0);
     } else {
-        e = &w->sub[w->entryCount++];
-        if ((s16)w->rows * w->f22 < w->entryCount) {
-            w->f28 = 1;
+        e = &w->entries[w->entryCount++];
+        if ((s16)w->rows * w->itemsPerRow < w->entryCount) {
+            w->showScrollbar = 1;
         } else {
-            w->f28 = 0;
+            w->showScrollbar = 0;
         }
         e->label = label;
         e->arg.word = arg;
-        e->off = 0;
+        e->disabled = 0;
         return e;
     }
 }
 
 void func_0025B108(void)
 {
-    ChrWork *chr = D_006A391C;
-    int n = 12;
+    AbmMenuWindow *chr = D_006A391C->windows;
+    int n = ABM_MENU_COUNT;
 
     do {
         if (chr->update != 0) {
@@ -126,25 +127,23 @@ void func_0025B108(void)
     } while (--n != 0);
 }
 
-#define PLAY_SE(h) ((int (*)(int))SndSepPlaySimple)(h)
-
 void func_0025B160(void)
 {
-    s16 slot = D_006A391C[12].a.req.id;
-    ChrWork *w;
+    s16 slot = D_006A391C->activeSlot;
+    AbmMenuWindow *w;
     u16 pad;
 
     if (slot < 0) {
         return;
     }
-    w = &D_006A391C[slot];
-    if (w->f26 != 0) {
+    w = &D_006A391C->windows[slot];
+    if (w->scrollMode != ABM_SCROLL_IDLE) {
         return;
     }
     {
         s16 count = w->entryCount;
         s16 rows = w->rows;
-        pad = lpamng->f11628;
+        pad = lpamng->input.slowRepeat;
         if (count > rows) {
             if (pad & 1) {
                 if (w->topRow > 0) {
@@ -154,8 +153,8 @@ void func_0025B160(void)
                     if (w->topRow < 0) {
                         w->topRow = 0;
                     }
-                    w->f26 = 3;
-                    w->f27 = 0;
+                    w->scrollMode = ABM_SCROLL_PAGE_UP;
+                    w->scrollProgress = 0;
                     w->selection += w->topRow - w->previousTopRow;
                     return;
                 }
@@ -167,8 +166,8 @@ void func_0025B160(void)
                     if (w->topRow >= w->entryCount - (s16)w->rows) {
                         w->topRow = w->entryCount - w->rows;
                     }
-                    w->f26 = 4;
-                    w->f27 = 0;
+                    w->scrollMode = ABM_SCROLL_PAGE_DOWN;
+                    w->scrollProgress = 0;
                     w->selection += w->topRow - w->previousTopRow;
                     return;
                 }
@@ -185,8 +184,8 @@ void func_0025B160(void)
         }
         if (w->topRow > w->selection) {
             w->topRow = w->selection;
-            w->f26 = 1;
-            w->f27 = 0;
+            w->scrollMode = ABM_SCROLL_ROW_UP;
+            w->scrollProgress = 0;
         }
     } else if (pad & 0x4000) {
         if (w->selection < w->entryCount - 1) {
@@ -197,33 +196,33 @@ void func_0025B160(void)
             w->selection = w->entryCount - 1;
         }
         if (w->selection >= w->topRow + (s16)w->rows) {
-            w->f27 = 0;
-            w->f26 = 2;
+            w->scrollProgress = 0;
+            w->scrollMode = ABM_SCROLL_ROW_DOWN;
             w->topRow = w->selection - w->rows + 1;
         }
     }
-    if (lpamng->f11622 & 0x20) {
-        ChrSub *sub = &w->sub[w->selection];
-        if (sub->off == 0) {
-            if (!(w->f24 & 8)) {
+    if (lpamng->input.pressed & 0x20) {
+        AbmMenuEntry *sub = &w->entries[w->selection];
+        if (sub->disabled == 0) {
+            if (!(w->inputFlags & ABM_MENU_SILENT_CONFIRM)) {
                 PLAY_SE(0x80000001);
             }
-            w->f23 = 0;
-            D_006A391C[12].a.req.id = -1;
-            D_006A391C[12].a.req.fn(w, sub, w->selection, 1);
+            w->visible = 0;
+            D_006A391C->activeSlot = -1;
+            D_006A391C->onChoice(w, sub, w->selection, 1);
         } else {
             PLAY_SE(0x80000003);
         }
-    } else if (lpamng->f11622 & 0x40) {
-        if (w->f24 & 6) {
-            if (w->f24 & 4) {
+    } else if (lpamng->input.pressed & 0x40) {
+        if (w->inputFlags & (ABM_MENU_ALLOW_CANCEL | ABM_MENU_CANCEL_SELECT_SECOND)) {
+            if (w->inputFlags & ABM_MENU_CANCEL_SELECT_SECOND) {
                 PLAY_SE(0x80000001);
                 w->selection = 1;
             } else {
                 PLAY_SE(0x80000004);
-                w->f23 = 0;
-                D_006A391C[12].a.req.id = -1;
-                D_006A391C[12].a.req.fn(w, &w->sub[w->selection], w->selection, 0);
+                w->visible = 0;
+                D_006A391C->activeSlot = -1;
+                D_006A391C->onChoice(w, &w->entries[w->selection], w->selection, 0);
             }
         } else {
             PLAY_SE(0x80000003);
@@ -231,7 +230,7 @@ void func_0025B160(void)
     }
 }
 
-void func_0025B4E0(ChrWork *w, int top, int ofs)
+void func_0025B4E0(AbmMenuWindow *w, int top, int ofs)
 {
     u8 *start = D_006A3BCC;
     u8 *end;
@@ -279,7 +278,7 @@ int FFXGetLang(void);
 int func_001BD360(void);
 void func_00256B78(int x0, int y0, int x1, int y1);
 
-void func_0025B6E8(ChrWork *w, int ofs)
+void func_0025B6E8(AbmMenuWindow *w, int ofs)
 {
     int x = w->bounds.x + ofs;
     int top;
@@ -299,25 +298,25 @@ void func_0025B6E8(ChrWork *w, int ofs)
             int lim = rows - 1;
             top += (w->selection - top) - lim;
         }
-        if (w->f28 != 0) {
+        if (w->showScrollbar != 0) {
             func_0025B558(w->bounds.width + x - 10, w->bounds.y - 2, w->bounds.height + 4, w->topRow, w->entryCount, rows);
         }
     }
-    baseX = x + (s16)w->f20;
+    baseX = x + (s16)w->inset;
     curY = w->bounds.y;
     curX = baseX;
     col = 0;
-    colW = w->bounds.width / w->f22;
-    total = (s16)w->rows * w->f22;
-    switch (w->f26) {
-    case 0: {
+    colW = w->bounds.width / w->itemsPerRow;
+    total = (s16)w->rows * w->itemsPerRow;
+    switch (w->scrollMode) {
+    case ABM_SCROLL_IDLE: {
         int idx = top;
-        ChrSub *sub = &w->sub[idx];
+        AbmMenuEntry *sub = &w->entries[idx];
 
         for (i = 0; i < total && idx < w->entryCount; i++, idx++, sub++) {
             w->drawEntry(w, sub, idx, curX, curY);
             curX += colW;
-            if (++col >= w->f22) {
+            if (++col >= w->itemsPerRow) {
                 col = 0;
                 curX = baseX;
                 curY += 20;
@@ -325,52 +324,52 @@ void func_0025B6E8(ChrWork *w, int ofs)
         }
         break;
     }
-    case 1: {
+    case ABM_SCROLL_ROW_UP: {
         int idx = top;
-        ChrSub *sub = &w->sub[idx];
+        AbmMenuEntry *sub = &w->entries[idx];
         u64 sc = (u64)x | ((u64)(x + w->bounds.width - 1) << 16)
                | ((u64)w->bounds.y << 32) | ((u64)(w->bounds.y + w->bounds.height - 1) << 48);
 
         func_00257048(sc, 0x40);
-        curY += (w->f27 >> 3) - 20;
+        curY += (w->scrollProgress >> 3) - 20;
         for (i = 0; i < (s16)w->rows + 1; i++, curY += 20, idx++, sub++) {
             w->drawEntry(w, sub, idx, baseX, curY);
         }
-        w->f27 += 0x35;
-        if (w->f27 >= 0x8C) {
-            w->f26 = 0;
+        w->scrollProgress += 0x35;
+        if (w->scrollProgress >= 0x8C) {
+            w->scrollMode = ABM_SCROLL_IDLE;
         }
         func_00257048(D_006F2CE0.scissor.ad.data, GS_REG_SCISSOR_1);
         break;
     }
-    case 2: {
+    case ABM_SCROLL_ROW_DOWN: {
         int idx = top - 1;
-        ChrSub *sub = &w->sub[idx];
+        AbmMenuEntry *sub = &w->entries[idx];
         u64 sc = (u64)x | ((u64)(x + w->bounds.width - 1) << 16)
                | ((u64)w->bounds.y << 32) | ((u64)(w->bounds.y + w->bounds.height - 1) << 48);
 
         func_00257048(sc, 0x40);
-        curY -= (w->f27 >> 3);
+        curY -= (w->scrollProgress >> 3);
         for (i = 0; i < (s16)w->rows + 1; i++, curY += 20, idx++, sub++) {
             w->drawEntry(w, sub, idx, baseX, curY);
         }
-        w->f27 += 0x35;
-        if (w->f27 >= 0x8C) {
-            w->f26 = 0;
+        w->scrollProgress += 0x35;
+        if (w->scrollProgress >= 0x8C) {
+            w->scrollMode = ABM_SCROLL_IDLE;
         }
         func_00257048(D_006F2CE0.scissor.ad.data, GS_REG_SCISSOR_1);
         break;
     }
-    case 3: {
+    case ABM_SCROLL_PAGE_UP: {
         int idx = w->previousTopRow;
-        ChrSub *sub = &w->sub[idx];
+        AbmMenuEntry *sub = &w->entries[idx];
         int dy;
 
-        if (++w->f27 >= 8) {
-            w->f26 = 0;
+        if (++w->scrollProgress >= 8) {
+            w->scrollMode = ABM_SCROLL_IDLE;
         }
-        dy = (w->f27 * w->bounds.height) / 8;
-        if (w->f26 != 0) {
+        dy = (w->scrollProgress * w->bounds.height) / 8;
+        if (w->scrollMode != ABM_SCROLL_IDLE) {
             u64 sc = (u64)x | ((u64)(x + w->bounds.width - 1) << 16)
                    | ((u64)(w->bounds.y + dy) << 32) | ((u64)(w->bounds.y + w->bounds.height - 1) << 48);
 
@@ -387,7 +386,7 @@ void func_0025B6E8(ChrWork *w, int ofs)
             func_00257048(sc, 0x40);
         }
         idx = top;
-        sub = &w->sub[idx];
+        sub = &w->entries[idx];
         curY = w->bounds.y + dy - w->bounds.height;
         for (i = 0; i < total; i++, idx++, sub++) {
             w->drawEntry(w, sub, idx, baseX, curY);
@@ -396,16 +395,16 @@ void func_0025B6E8(ChrWork *w, int ofs)
         func_00257048(D_006F2CE0.scissor.ad.data, GS_REG_SCISSOR_1);
         break;
     }
-    case 4: {
+    case ABM_SCROLL_PAGE_DOWN: {
         int idx = w->previousTopRow;
-        ChrSub *sub = &w->sub[idx];
+        AbmMenuEntry *sub = &w->entries[idx];
         int dy;
 
-        if (++w->f27 >= 8) {
-            w->f26 = 0;
+        if (++w->scrollProgress >= 8) {
+            w->scrollMode = ABM_SCROLL_IDLE;
         }
-        dy = w->bounds.height - (w->f27 * w->bounds.height) / 8;
-        if (w->f26 != 0) {
+        dy = w->bounds.height - (w->scrollProgress * w->bounds.height) / 8;
+        if (w->scrollMode != ABM_SCROLL_IDLE) {
             u64 sc = (u64)x | ((u64)(x + w->bounds.width - 1) << 16)
                    | ((u64)w->bounds.y << 32) | ((u64)(w->bounds.y + dy - 1) << 48);
 
@@ -422,7 +421,7 @@ void func_0025B6E8(ChrWork *w, int ofs)
             func_00257048(sc, 0x40);
         }
         idx = top;
-        sub = &w->sub[idx];
+        sub = &w->entries[idx];
         curY = w->bounds.y + dy;
         for (i = 0; i < total; i++, idx++, sub++) {
             w->drawEntry(w, sub, idx, baseX, curY);
@@ -432,7 +431,7 @@ void func_0025B6E8(ChrWork *w, int ofs)
         break;
     }
     }
-    if (w->f25 != 0) {
+    if (w->showCursor != 0) {
         func_0025B4E0(w, top, ofs);
     }
 }
@@ -441,7 +440,7 @@ void func_0025B6E8(ChrWork *w, int ofs)
 void func_0025BE90(void)
 {
     int z; /* slide distance of window 8, used like x/y: set before the loop so 0x8F / 5 is not folded */
-    ChrWork *w = D_006A391C;
+    AbmMenuWindow *w = D_006A391C->windows;
     int t0;
     int t1;
     int t2;
@@ -469,8 +468,8 @@ void func_0025BE90(void)
     z = 0x8F;
     wrap0 = (0x200 - x) - x;
     wrap1 = (0x200 - y) - y;
-    for (i = 0; i < 12; i++, w++) {
-        if (w->f23 == 0) {
+    for (i = 0; i < ABM_MENU_COUNT; i++, w++) {
+        if (w->visible == 0) {
             continue;
         }
         if (i == 7) {
@@ -544,12 +543,12 @@ void func_0025BE90(void)
     }
 
     {
-        ChrWork *base = D_006A391C;
-        int id = base[12].a.req.id;
+        AbmMenuState *base = D_006A391C;
+        int id = base->activeSlot;
 
         if (id >= 0) {
-            ChrWork *c = &base[id];
-            ChrSub *sub = &c->sub[c->selection];
+            AbmMenuWindow *c = &base->windows[id];
+            AbmMenuEntry *sub = &c->entries[c->selection];
 
             if (c->drawHelp != 0) {
                 c->drawHelp(c, sub, c->selection);
@@ -578,8 +577,8 @@ void func_0025C310(void)
 
 void func_0025C318(void)
 {
-    if (lpamng->cb_b != 0) {
-        lpamng->cb_b();
+    if (lpamng->active.draw != 0) {
+        lpamng->active.draw();
     }
 }
 
@@ -2999,7 +2998,7 @@ void func_00260980(void)
     func_00260930();
     func_00260370();
     func_0025F898();
-    if (D_006A391C[12].a.req.id < 0) {
+    if (D_006A391C->activeSlot < 0) {
         func_0025C318();
     }
     func_0025BE90();

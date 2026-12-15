@@ -643,16 +643,6 @@ void abmap_snd_chg_panel1(void) {
     SndSepPlaySimple(0x8000006E);
 }
 
-typedef struct {
-    u16 h00;
-    u16 h02;
-    u16 h04;
-    u16 h06;
-    u16 h08;
-    u8 b0A[16];
-    u8 b1A[16];
-} AbmPad;
-
 u16 TOMenuGetControlPad2(void);
 
 void func_00257A78(int a, AbmPad *p)
@@ -662,30 +652,30 @@ void func_00257A78(int a, AbmPad *p)
     u8 *p0A;
     u8 *p1A;
 
-    p->h00 = TOMenuGetControlPad2();
+    p->held = TOMenuGetControlPad2();
     if (a == 0) {
         int raw = func_00220468(0, 0, 3, -1) + 0x80;
         s8 v = raw;
         if (v < -0x40) {
-            p->h00 |= 0x1000;
+            p->held |= 0x1000;
         } else if (v > 0x40) {
-            p->h00 |= 0x4000;
+            p->held |= 0x4000;
         }
     }
-    p->h02 = p->h00 & ~p->h04;
-    p->h04 = p->h00;
-    p->h08 = 0;
-    p->h06 = 0;
-    for (bit = 1, p0A = p->b0A, p1A = p->b1A, i = 16; i != 0; bit <<= 1, p0A++, i--, p1A++) {
-        if (p->h02 & bit) {
-            p->h06 |= bit;
-            p->h08 |= bit;
-        } else if (p->h00 & bit) {
+    p->pressed = p->held & ~p->previous;
+    p->previous = p->held;
+    p->slowRepeat = 0;
+    p->repeat = 0;
+    for (bit = 1, p0A = p->heldFrames, p1A = p->repeatPhase, i = 16; i != 0; bit <<= 1, p0A++, i--, p1A++) {
+        if (p->pressed & bit) {
+            p->repeat |= bit;
+            p->slowRepeat |= bit;
+        } else if (p->held & bit) {
             if (++(*p0A) >= 6) {
                 *p0A = 6;
-                p->h06 |= bit;
+                p->repeat |= bit;
                 if (*p1A == 0) {
-                    p->h08 |= bit;
+                    p->slowRepeat |= bit;
                 }
                 if (++(*p1A) >= 3) {
                     *p1A = 0;

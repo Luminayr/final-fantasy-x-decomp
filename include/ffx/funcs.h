@@ -3131,9 +3131,10 @@ float func_002596D8(int i);
 void func_0025A158(int id, void *buf);
 u8 *func_0025A478(u8 *dst, u8 *src, int n);
 void func_0025AE38(void);
-void func_0025AEB0(ChrWork *chr);
+void func_00257A78(int mode, AbmPad *pad);
+void func_0025AEB0(AbmMenuState *menus);
 void func_0025AFC0(int slot);
-ChrSub *func_0025AFE0(int slot);
+AbmMenuEntry *func_0025AFE0(int slot);
 void func_0025B108(void);
 void func_0025C308(void);
 void func_0025C310(void);
@@ -3154,13 +3155,13 @@ void func_00264108(void);
 void func_00264210(void);
 void func_00264400(void);
 void func_00264578(void);
-void func_002645A8(ChrWork *menu, ChrSub *entry, int index, int x, int y);
-void func_002646E0(ChrWork *menu, ChrSub *entry, int index, int x, int y);
-void func_00264708(ChrWork *menu, ChrSub *entry, int index);
-void func_00264748(ChrWork *menu, ChrSub *entry, int index, int x, int y);
-void func_002648C0(ChrWork *menu, ChrSub *entry, int index, int x, int y);
-void func_002648E8(ChrWork *menu, ChrSub *entry, int index, int x, int y);
-void func_00264938(ChrWork *menu, ChrSub *entry, int index, int x, int y);
+void func_002645A8(AbmMenuWindow *menu, AbmMenuEntry *entry, int index, int x, int y);
+void func_002646E0(AbmMenuWindow *menu, AbmMenuEntry *entry, int index, int x, int y);
+void func_00264708(AbmMenuWindow *menu, AbmMenuEntry *entry, int index);
+void func_00264748(AbmMenuWindow *menu, AbmMenuEntry *entry, int index, int x, int y);
+void func_002648C0(AbmMenuWindow *menu, AbmMenuEntry *entry, int index, int x, int y);
+void func_002648E8(AbmMenuWindow *menu, AbmMenuEntry *entry, int index, int x, int y);
+void func_00264938(AbmMenuWindow *menu, AbmMenuEntry *entry, int index, int x, int y);
 void func_002653D8(void);
 void func_00265B50(void);
 int func_00265ED0(void);
@@ -3256,10 +3257,10 @@ void eiAbmParaGet(int a);
 float func_00259698(int a);
 void func_0025A8D0(void);
 void func_0025AFA0(int a);
-void func_0025AEF0(int slot, int x, int y, int cols, int rows, int b, int wide, int c,
+void func_0025AEF0(int slot, int x, int y, int cols, int rows, int itemsPerRow, int wide, int inset,
                    AbmMenuDrawFn drawEntry, AbmMenuHelpFn drawHelp);
-ChrSub *func_0025B050(int slot, AbmRowLabel label, int arg);
-ChrWork *func_0025B010(int slot, AbmMenuReqFn fn);
+AbmMenuEntry *func_0025B050(int slot, AbmRowLabel label, int arg);
+AbmMenuWindow *func_0025B010(int slot, AbmMenuReqFn fn);
 void func_0025C2B0(void);
 void func_002560D0(struct PppMngFull *slot, int id,
     float x, float y, float z, float rx, float ry, float rz,
@@ -3271,12 +3272,12 @@ void func_002613B8(int id, float step);
 void func_00261728(int a, int b);
 void func_00261C40(); /* DEBT(TYPE): asm reads (int a, int b); C callers c_257810.c:31 pass 0 */
 void abmap_cheng_panel(); /* DEBT(TYPE): asm reads (int a, int b); C callers c_257810.c:15 pass 0 */
-struct ChrWork;
-void func_00262C90(struct ChrWork *w);
-void func_00262ED8(ChrWork *chr, ChrSub *sub, int sel, int ok);
-void func_002636B8(ChrWork *chr, ChrSub *sub, int sel, int ok);
-void func_00263B30(ChrWork *w);
-void func_00263BD8(ChrWork *w);
+struct AbmMenuWindow;
+void func_00262C90(struct AbmMenuWindow *w);
+void func_00262ED8(AbmMenuWindow *chr, AbmMenuEntry *sub, int sel, int ok);
+void func_002636B8(AbmMenuWindow *chr, AbmMenuEntry *sub, int sel, int ok);
+void func_00263B30(AbmMenuWindow *w);
+void func_00263BD8(AbmMenuWindow *w);
 void func_00263DE8(void);
 void func_00264140(void);
 void func_00264330(int a, int b);

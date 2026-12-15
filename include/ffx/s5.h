@@ -93,10 +93,7 @@ void func_001F5E80(int a, int b, int c, int d);
 int func_00221108(int a);
 void func_001F64F8(char *a, int b, int c, int d);
 
-/* DEBT(TYPE): the callers of SndSepPlaySimple were compiled against an int-returning prototype (the result is
-   never used, but v0 is treated as clobbered). funcs.h declares it void and its definition in c_2D72F8.c is void
-   (owned by another worker), so the int view is applied at the call site. */
-#define PLAY_SE(h) ((int (*)(int))SndSepPlaySimple)(h)
+#include "ffx/menu_sound.h"
 
 #define SYS_TBL2 ((u16 *)0x1D56F00)
 

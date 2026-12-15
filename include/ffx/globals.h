@@ -413,7 +413,7 @@ extern struct PppMngFull D_006A3610;
 extern ExcelTable *D_006A38F0;
 extern ExcelTable *D_006A38F4;
 extern void *D_006A3900[2];
-extern ChrWork *D_006A391C;
+extern AbmMenuState *D_006A391C;
 extern HeapMgr *D_006A3924;
 extern int D_006A3BC4;
 extern u8 *D_006A3BCC; /* write cursor of a packet buffer (read at start, written back at end: c_2567F0.c) */

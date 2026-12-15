@@ -2,8 +2,8 @@
 #define func_00264248 _hdr_func_00264248
 #define func_002DD968 _hdr_func_002DD968
 #define func_001BE7B8 _hdr_func_001BE7B8
-#define SndSepPlaySimple _hdr_SndSepPlaySimple
 #include "common.h"
+#include "ffx/menu_sound.h"
 #include "ffx/particle_slot.h"
 #include "vu0.h"
 #include "ffx/w8.h"
@@ -13,14 +13,12 @@
 #include "ffx/u4.h"
 #include "ffx/v6.h"
 #include "ffx/r6.h"
-#undef SndSepPlaySimple
 #undef func_001BE7B8
 #undef func_002DD968
 #undef func_00264248
 
 AbmGridPoint *func_0025A0C8(int i);
 
-int SndSepPlaySimple(int handle);
 
 void func_00264248(void);
 void func_002DD968(float *dst, float *src1, float *src2, float t);
@@ -73,8 +71,8 @@ void func_00260C08(void)
 {
     GlobalWork *w;
 
-    if (D_006A391C[12].a.req.id < 0) {
-        if (lpamng->f11622 & 0x100) {
+    if (D_006A391C->activeSlot < 0) {
+        if (lpamng->input.pressed & 0x100) {
             lpamng->zoomPreset++;
             if (lpamng->zoomPreset >= 3) {
                 lpamng->zoomPreset = 0;
@@ -122,13 +120,13 @@ void func_00260DD8(void)
 {
     GlobalWork *w;
 
-    if (D_006A391C[12].a.req.id < 0) {
-        if (lpamng->f11622 & 2) {
+    if (D_006A391C->activeSlot < 0) {
+        if (lpamng->input.pressed & 2) {
             if (++lpamng->tiltPreset >= 3) {
                 lpamng->tiltPreset = 0;
             }
             goto set_rot;
-        } else if (lpamng->f11622 & 1) {
+        } else if (lpamng->input.pressed & 1) {
             if (--lpamng->tiltPreset >= 3) {
                 lpamng->tiltPreset = 2;
             }
@@ -282,9 +280,9 @@ void func_00261288(void)
         p->x = v0[0];
         p->y = v0[1];
         func_00260F60();
-        lpamng->cb_a = lpamng->next_a;
+        lpamng->active.update = lpamng->resume.update;
         p->radius = lpamng->targetRadius;
-        lpamng->next_a = 0;
+        lpamng->resume.update = 0;
     } else {
         func_002DD968(v1, v0, lpamng->moveStart, lpamng->moveProgress);
         p->x = v1[0];
@@ -316,19 +314,19 @@ void func_00261430(int id, float f)
 
     func_002613B8(id, f);
     w = lpamng;
-    if (w->next_a == 0) {
-        w->next_a = w->cb_a;
-        w->cb_a = func_00261288;
+    if (w->resume.update == 0) {
+        w->resume.update = w->active.update;
+        w->active.update = func_00261288;
     }
 }
 
 void func_00261478(void)
 {
     if (D_006A3610.slotIndex == 0) {
-        lpamng->cb_a = lpamng->next_a;
-        lpamng->cb_b = lpamng->next_b;
-        lpamng->next_a = 0;
-        lpamng->next_b = 0;
+        lpamng->active.update = lpamng->resume.update;
+        lpamng->active.draw = lpamng->resume.draw;
+        lpamng->resume.update = 0;
+        lpamng->resume.draw = 0;
     }
 }
 
@@ -402,13 +400,13 @@ void func_00261728(int ch, int idx)
     func_00258780();
     func_00264578();
     func_002614E0(ch, idx);
-    if (lpamng->next_b == 0) {
-        lpamng->next_b = lpamng->cb_b;
-        lpamng->cb_b = func_002614B8;
+    if (lpamng->resume.draw == 0) {
+        lpamng->resume.draw = lpamng->active.draw;
+        lpamng->active.draw = func_002614B8;
     }
-    if (lpamng->next_a == 0) {
-        lpamng->next_a = lpamng->cb_a;
-        lpamng->cb_a = func_00261478;
+    if (lpamng->resume.update == 0) {
+        lpamng->resume.update = lpamng->active.update;
+        lpamng->active.update = func_00261478;
     }
 }
 
@@ -444,7 +442,7 @@ void func_002618E0(void)
         if (lpamng->moveProgress >= 1.0f) {
             lpamng->u11600.b.b11600 = 2;
             lpamng->u11600.b.f11601 = 0;
-            SndSepPlaySimple(0x80000070);
+            PLAY_SE(0x80000070);
             ABM_QUAD(lpamng->position) = ABM_QUAD(v0);
             pppCreateHeap(&D_006A3690->main, (HBlk *)0x1E81000, 0x7D000);
             func_002560D0(&D_006A3610, 1, v0[0], v0[1], 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
@@ -471,10 +469,10 @@ void func_002618E0(void)
         }
         if (D_006A3610.slotIndex == 0) {
             lpamng->f11576 = 0x80;
-            lpamng->cb_a = lpamng->next_a;
-            lpamng->cb_b = lpamng->next_b;
-            lpamng->next_a = 0;
-            lpamng->next_b = 0;
+            lpamng->active.update = lpamng->resume.update;
+            lpamng->active.draw = lpamng->resume.draw;
+            lpamng->resume.update = 0;
+            lpamng->resume.draw = 0;
         }
         break;
     }
@@ -493,7 +491,7 @@ void func_00261C40(int ch, int idx)
 {
     WorkEnt *e = &lpamng->ents[lpamng->points[ch].nodeIndex];
 
-    SndSepPlaySimple(0x80000070);
+    PLAY_SE(0x80000070);
     lpamng->u11600.b.b11600 = 0;
     lpamng->u11600.b.f11601 = 0;
     lpamng->moveStart[0] = lpamng->position[0] = e->x;
@@ -503,13 +501,13 @@ void func_00261C40(int ch, int idx)
     lpamng->movingPlayer = ch;
     pppCreateHeap(&D_006A3690->main, (HBlk *)0x1E81000, 0x7D000);
     func_002560D0(&D_006A3610, 2, e->x, e->y, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
-    if (lpamng->next_b == 0) {
-        lpamng->next_b = lpamng->cb_b;
-        lpamng->cb_b = func_00261C08;
+    if (lpamng->resume.draw == 0) {
+        lpamng->resume.draw = lpamng->active.draw;
+        lpamng->active.draw = func_00261C08;
     }
-    if (lpamng->next_a == 0) {
-        lpamng->next_a = lpamng->cb_a;
-        lpamng->cb_a = func_002618E0;
+    if (lpamng->resume.update == 0) {
+        lpamng->resume.update = lpamng->active.update;
+        lpamng->active.update = func_002618E0;
     }
 }
 
@@ -557,10 +555,10 @@ void func_00261E98(void)
                 func_002599C0(i);
             }
         }
-        lpamng->cb_a = lpamng->next_a;
-        lpamng->cb_b = lpamng->next_b;
-        lpamng->next_a = 0;
-        lpamng->next_b = 0;
+        lpamng->active.update = lpamng->resume.update;
+        lpamng->active.draw = lpamng->resume.draw;
+        lpamng->resume.update = 0;
+        lpamng->resume.draw = 0;
     }
 }
 
@@ -581,13 +579,13 @@ void abmap_cheng_panel(int a0, int idx)
     lpamng->u11600.h11600 = a0;
     lpamng->f11602 = idx;
     func_00261DC8(a0, idx);
-    if (lpamng->next_b == 0) {
-        lpamng->next_b = lpamng->cb_b;
-        lpamng->cb_b = func_002614B8;
+    if (lpamng->resume.draw == 0) {
+        lpamng->resume.draw = lpamng->active.draw;
+        lpamng->active.draw = func_002614B8;
     }
-    if (lpamng->next_a == 0) {
-        lpamng->next_a = lpamng->cb_a;
-        lpamng->cb_a = func_00261E98;
+    if (lpamng->resume.update == 0) {
+        lpamng->resume.update = lpamng->active.update;
+        lpamng->active.update = func_00261E98;
     }
 }
 
@@ -648,8 +646,8 @@ loop:
 finish:
                 *(u_long128 *)pt = ABM_QUAD(v0);
                 lpamng->f11577 = 1;
-                lpamng->cb_a = lpamng->next_a;
-                lpamng->next_a = 0;
+                lpamng->active.update = lpamng->resume.update;
+                lpamng->resume.update = 0;
                 return;
             }
             lpamng->moveNode = func_00258698(cur, lpamng->moveTarget, &ent2);
@@ -720,9 +718,9 @@ void func_002626D0(int a, int b)
     lpamng->moveOrigin = lpamng->moveNode = lpamng->points[a].nodeIndex;
     lpamng->moveTarget = b;
     lpamng->movingPlayer = a;
-    if (lpamng->next_a == 0) {
-        lpamng->next_a = lpamng->cb_a;
-        lpamng->cb_a = func_00262360;
+    if (lpamng->resume.update == 0) {
+        lpamng->resume.update = lpamng->active.update;
+        lpamng->active.update = func_00262360;
     }
 }
 
@@ -743,8 +741,8 @@ void func_00262740(void)
             }
         }
         lpamng->f11577 = 1;
-        lpamng->cb_a = lpamng->next_a;
-        lpamng->next_a = 0;
+        lpamng->active.update = lpamng->resume.update;
+        lpamng->resume.update = 0;
     } else {
         VU0_QMTC2_NI(2, mng->moveProgress);
         VU0_OP("vsqrt Q, $vf2x");
@@ -769,17 +767,17 @@ void func_00262880(void)
     lpamng->startRadius = lpamng->points[7].radius;
     lpamng->moveProgress = 0.0f;
     lpamng->targetRadius = func_002596D8(lpamng->points[7].nodeIndex);
-    if (lpamng->next_a == 0) {
-        lpamng->next_a = lpamng->cb_a;
-        lpamng->cb_a = func_00262740;
+    if (lpamng->resume.update == 0) {
+        lpamng->resume.update = lpamng->active.update;
+        lpamng->active.update = func_00262740;
     }
 }
 
 void func_002628F0(void)
 {
     lpamng->f11574 = 0;
-    lpamng->cb_a = func_00263DE8;
-    lpamng->cb_b = func_0025C2B0;
+    lpamng->active.update = func_00263DE8;
+    lpamng->active.draw = func_0025C2B0;
     lpamng->f11573 = 0;
 }
 
@@ -793,8 +791,8 @@ void func_00262930(int a, int b, int c)
 
     func_00258370(0xFC);
     func_002580B0(a, b, c, 3);
-    lpamng->cb_a = func_002639B8;
-    lpamng->cb_b = func_0025C308;
+    lpamng->active.update = func_002639B8;
+    lpamng->active.draw = func_0025C308;
     lpamng->pulseFrame = lpamng->fadeFrame = 0;
     p = func_00261130(&distance, &lpamng->points[lpamng->currentPlayer], func_002638B0);
     /* DEBT(ORDER): the original computes the index before testing p for null. */
@@ -814,8 +812,8 @@ void func_00262A40(void)
     u16 h0;
 
     h0 = lpamng->points[lpamng->currentPlayer].nodeIndex;
-    lpamng->cb_a = (void (*)(void))func_002638C0;
-    lpamng->cb_b = func_0025C310;
+    lpamng->active.update = func_002638C0;
+    lpamng->active.draw = func_0025C310;
     func_00258618(h0, func_001BE7B8(lpamng->currentPlayer), lpamng->currentPlayer);
     func_00258370(0xFC);
     func_00258410((u16)func_001BE7B8(lpamng->currentPlayer), 3);
@@ -824,7 +822,7 @@ void func_00262A40(void)
     lpamng->f11573 = 1;
 }
 
-void func_00262B28(ChrWork *w)
+void func_00262B28(AbmMenuWindow *w)
 {
     int t;
     int d;
@@ -837,21 +835,21 @@ void func_00262B28(ChrWork *w)
         w->update = 0;
     } else {
         t = (w->resizeFrame << 16) / 4;
-        d = w->target.x - w->a.start.x;
-        w->bounds.x = w->a.start.x + ((d * t) >> 16);
-        d = w->target.y - w->a.start.y;
-        w->bounds.y = w->a.start.y + ((d * t) >> 16);
-        d = w->target.width - w->a.start.width;
-        w->bounds.width = w->a.start.width + ((d * t) >> 16);
-        d = w->target.height - w->a.start.height;
-        w->bounds.height = w->a.start.height + ((d * t) >> 16);
+        d = w->target.x - w->start.x;
+        w->bounds.x = w->start.x + ((d * t) >> 16);
+        d = w->target.y - w->start.y;
+        w->bounds.y = w->start.y + ((d * t) >> 16);
+        d = w->target.width - w->start.width;
+        w->bounds.width = w->start.width + ((d * t) >> 16);
+        d = w->target.height - w->start.height;
+        w->bounds.height = w->start.height + ((d * t) >> 16);
     }
     w->columns = (w->bounds.width + 15) / 16;
     w->rows = (w->bounds.height + 15) / 20;
 }
 
 void func_00262C40(int i, int a, int b, int c, int d) {
-    ChrWork *w = D_006A391C + i;
+    AbmMenuWindow *w = D_006A391C->windows + i;
 
     a += 0x20;
     c = (c << 4) + 0x20;
@@ -864,29 +862,29 @@ void func_00262C40(int i, int a, int b, int c, int d) {
     w->resizeFrame = 0;
 }
 
-void func_00262C90(ChrWork *w)
+void func_00262C90(AbmMenuWindow *w)
 {
     int t;
     int d;
 
     if (++w->resizeFrame >= 4) {
-        w->bounds.x = w->a.start.x;
-        w->bounds.y = w->a.start.y;
-        w->bounds.width = w->a.start.width;
-        w->bounds.height = w->a.start.height;
+        w->bounds.x = w->start.x;
+        w->bounds.y = w->start.y;
+        w->bounds.width = w->start.width;
+        w->bounds.height = w->start.height;
         w->columns = w->startColumns;
         w->rows = w->startRows;
         w->update = 0;
     } else {
         t = ((3 - w->resizeFrame) << 16) / 4;
-        d = w->target.x - w->a.start.x;
-        w->bounds.x = w->a.start.x + ((d * t) >> 16);
-        d = w->target.y - w->a.start.y;
-        w->bounds.y = w->a.start.y + ((d * t) >> 16);
-        d = w->target.width - w->a.start.width;
-        w->bounds.width = w->a.start.width + ((d * t) >> 16);
-        d = w->target.height - w->a.start.height;
-        w->bounds.height = w->a.start.height + ((d * t) >> 16);
+        d = w->target.x - w->start.x;
+        w->bounds.x = w->start.x + ((d * t) >> 16);
+        d = w->target.y - w->start.y;
+        w->bounds.y = w->start.y + ((d * t) >> 16);
+        d = w->target.width - w->start.width;
+        w->bounds.width = w->start.width + ((d * t) >> 16);
+        d = w->target.height - w->start.height;
+        w->bounds.height = w->start.height + ((d * t) >> 16);
         w->columns = (w->bounds.width + 15) / 16;
         w->rows = (w->bounds.height + 15) / 20;
     }
@@ -894,7 +892,7 @@ void func_00262C90(ChrWork *w)
 
 void func_00262DC8(int slot)
 {
-    ChrWork *chr = &D_006A391C[slot];
+    AbmMenuWindow *chr = &D_006A391C->windows[slot];
 
     chr->update = func_00262C90;
     chr->target.x = chr->bounds.x;
@@ -906,17 +904,17 @@ void func_00262DC8(int slot)
 
 void func_00262E10(int slot)
 {
-    ChrWork *chr = &D_006A391C[slot];
+    AbmMenuWindow *chr = &D_006A391C->windows[slot];
 
-    chr->bounds.x = chr->a.start.x;
-    chr->bounds.y = chr->a.start.y;
-    chr->bounds.width = chr->a.start.width;
-    chr->bounds.height = chr->a.start.height;
+    chr->bounds.x = chr->start.x;
+    chr->bounds.y = chr->start.y;
+    chr->bounds.width = chr->start.width;
+    chr->bounds.height = chr->start.height;
     chr->columns = chr->startColumns;
     chr->rows = chr->startRows;
 }
 
-void func_00262E58(ChrWork *chr, ChrSub *sub, int sel, int ok)
+void func_00262E58(AbmMenuWindow *chr, AbmMenuEntry *sub, int sel, int ok)
 {
     if (ok != 0) {
         func_0025AFA0(8);
@@ -927,11 +925,11 @@ void func_00262E58(ChrWork *chr, ChrSub *sub, int sel, int ok)
     }
 }
 
-void func_00262ED8(ChrWork *chr, ChrSub *sub, int sel, int ok)
+void func_00262ED8(AbmMenuWindow *chr, AbmMenuEntry *sub, int sel, int ok)
 {
     if (ok != 0) {
         if (sel == 0) {
-            SndSepPlaySimple(0x80000051);
+            PLAY_SE(0x80000051);
             func_00262A40();
             func_0025AFA0(7);
             if (D_006A3600 != 0) {
@@ -940,7 +938,7 @@ void func_00262ED8(ChrWork *chr, ChrSub *sub, int sel, int ok)
                 func_00262C40(7, 10, 0x174, 2, 1);
             }
         } else if (sel == 1) {
-            SndSepPlaySimple(0x80000001);
+            PLAY_SE(0x80000001);
             func_00264248();
         }
     } else {
@@ -960,17 +958,17 @@ int func_00262F88(float *out)
     y = (u32)func_00220468(0, 0, 3, -1) + 0x80;
 
     if (x >= -63 && x <= 63 && y <= 63 && y >= -63) {
-        if (lpamng->f11620 & 0x8000) {
+        if (lpamng->input.held & 0x8000) {
             out[0] = -1.0f;
             dx = 1;
-        } else if (lpamng->f11620 & 0x2000) {
+        } else if (lpamng->input.held & 0x2000) {
             out[0] = 1.0f;
             dx = 1;
         }
-        if (lpamng->f11620 & 0x1000) {
+        if (lpamng->input.held & 0x1000) {
             out[1] = -1.0f;
             dy = 1;
-        } else if (lpamng->f11620 & 0x4000) {
+        } else if (lpamng->input.held & 0x4000) {
             out[1] = 1.0f;
             dy = 1;
         }
@@ -1029,7 +1027,7 @@ void func_002632D8(EntFilterFn cb)
     AbmGridPoint *pt = &lpamng->points[7];
     WorkEnt *p;
 
-    if (lpamng->next_a != 0) {
+    if (lpamng->resume.update != 0) {
         return;
     }
     if (lpamng->f11594 < 0.0f) {
@@ -1040,13 +1038,13 @@ void func_002632D8(EntFilterFn cb)
             lpamng->f1157D = 0;
             p = func_00261130(&dist, pt, cb);
             if (p != 0) {
-                SndSepPlaySimple(0x80000001);
+                PLAY_SE(0x80000001);
                 func_00261430(p - lpamng->ents, 0.5f);
             }
         } else if (vec[0] != 0.0f || vec[1] != 0.0f) {
             p = func_00260F88(pt, vec, cb);
             if (p != 0) {
-                SndSepPlaySimple(0x80000001);
+                PLAY_SE(0x80000001);
                 func_00261430(p - lpamng->ents, 0.25f);
             }
         }
@@ -1091,10 +1089,10 @@ void func_00264140(void);
 
 void func_00263580(void)
 {
-    if (lpamng->next_a != 0) {
+    if (lpamng->resume.update != 0) {
         return;
     }
-    if (lpamng->f11626 & 4) {
+    if (lpamng->input.repeat & 4) {
         func_002429F0();
         lpamng->portraitSlideMode = 1;
     changed:
@@ -1104,12 +1102,12 @@ void func_00263580(void)
         if (lpamng->previousPlayer == lpamng->currentPlayer) {
             lpamng->portraitSlideMode = 0;
         } else {
-            SndSepPlaySimple(0x80000004);
+            PLAY_SE(0x80000004);
         }
         func_00261430(lpamng->points[lpamng->currentPlayer].nodeIndex, 0.25f);
         func_00264578();
         func_00264140();
-    } else if (lpamng->f11626 & 8) {
+    } else if (lpamng->input.repeat & 8) {
         lpamng->portraitSlideMode = 2;
         func_00242980();
         goto changed;
@@ -1119,18 +1117,18 @@ void func_00263580(void)
 
 int func_001BE7D8(int ch, int b);
 
-void func_002636B8(ChrWork *chr, ChrSub *sub, int sel, int ok)
+void func_002636B8(AbmMenuWindow *chr, AbmMenuEntry *sub, int sel, int ok)
 {
     func_002628F0();
     if (sel == 0) {
-        SndSepPlaySimple(0x80000052);
+        PLAY_SE(0x80000052);
         func_001BE7D8(lpamng->currentPlayer, lpamng->moveCost);
     } else if (sel == 1) {
         WorkEnt2 *e = lpamng->ents2;
         int n = lpamng->count2;
         AbmGridPoint *p;
 
-        SndSepPlaySimple(0x80000004);
+        PLAY_SE(0x80000004);
         while (--n != -1) {
             if (e->linkFlags & ABM_LINK_PENDING) {
                 e->traversedMask &= ~(1 << lpamng->currentPlayer);
@@ -1153,21 +1151,21 @@ void func_002636B8(ChrWork *chr, ChrSub *sub, int sel, int ok)
 
 void func_00263840(void)
 {
-    ChrWork *chr;
+    AbmMenuWindow *chr;
 
     func_0025AFC0(7);
     func_0025AFA0(9);
     chr = func_0025B010(0xB, func_002636B8);
     chr->selection = 0;
-    chr->f24 |= 0xC;
+    chr->inputFlags |= ABM_MENU_CANCEL_SELECT_SECOND | ABM_MENU_SILENT_CONFIRM;
 }
 
 void func_00263888(void)
 {
     GlobalWork *w = lpamng;
 
-    w->cb_a = func_00263840;
-    w->cb_b = 0;
+    w->active.update = func_00263840;
+    w->active.draw = 0;
     w->f11573 = 0;
 }
 
@@ -1187,18 +1185,18 @@ void func_002638C0(void)
 
     func_002632D8(func_002638B0);
     w = lpamng;
-    if (w->f1157D != 0 || w->next_a != 0) {
+    if (w->f1157D != 0 || w->resume.update != 0) {
         return;
     }
     w->moveCost = (w->ents[w->points[7].nodeIndex].quarterCost + 3) >> 2;
-    f = w->f11622;
+    f = w->input.pressed;
     if (f & 0x20) {
         func_002581D8(0xF8);
         func_00263888();
         func_002626D0(lpamng->currentPlayer, lpamng->points[7].nodeIndex);
     } else if (f & 0x40) {
         func_002581D8(0xF0);
-        SndSepPlaySimple(0x80000004);
+        PLAY_SE(0x80000004);
         lpamng->f11573 = 0;
         lpamng->moveCost = 0;
         func_00264210();
@@ -1211,12 +1209,12 @@ void func_002587A0(int ch, int idx, int item);
 void func_002639B8(void)
 {
     func_002632D8(func_002638B0);
-    if (lpamng->f1157D != 0 || lpamng->next_a != 0 || D_006A391C[8].update != 0) {
+    if (lpamng->f1157D != 0 || lpamng->resume.update != 0 || D_006A391C->windows[8].update != 0) {
         return;
     }
-    if (lpamng->f11622 & 0x20) {
-        ChrSub *sub = func_0025AFE0(8);
-        ChrWork *chr = &D_006A391C[8];
+    if (lpamng->input.pressed & 0x20) {
+        AbmMenuEntry *sub = func_0025AFE0(8);
+        AbmMenuWindow *chr = &D_006A391C->windows[8];
         u32 arg = sub->arg.word;
 
         func_0025AFC0(8);
@@ -1237,52 +1235,52 @@ void func_002639B8(void)
             chr->topRow = 0;
         }
         func_00258370(0xFC);
-    } else if (lpamng->f11622 & 0x40) {
+    } else if (lpamng->input.pressed & 0x40) {
         func_00264248();
         func_00262DC8(8);
         func_00258370(0xFC);
-        SndSepPlaySimple(0x80000004);
+        PLAY_SE(0x80000004);
     }
 }
 
-void func_00263B30(ChrWork *w)
+void func_00263B30(AbmMenuWindow *w)
 {
     w->collapseFrame++;
     if (w->collapseFrame >= 3) {
-        w->f23 = 0;
+        w->visible = 0;
         w->update = 0;
         return;
     }
-    w->bounds.y = w->a.start.y + (w->collapseFrame * w->a.start.height) / 3 + w->a.start.height / 6;
+    w->bounds.y = w->start.y + (w->collapseFrame * w->start.height) / 3 + w->start.height / 6;
 }
 
 void func_00263B98(int slot)
 {
-    ChrWork *chr = &D_006A391C[slot];
+    AbmMenuWindow *chr = &D_006A391C->windows[slot];
 
-    if (chr->f23 != 0 || chr->update != 0) {
+    if (chr->visible != 0 || chr->update != 0) {
         chr->collapseFrame = 0;
         chr->update = func_00263B30;
     }
 }
 
-void func_00263BD8(ChrWork *w)
+void func_00263BD8(AbmMenuWindow *w)
 {
-    w->f23 = 1;
+    w->visible = 1;
     w->collapseFrame++;
     if (w->collapseFrame >= 3) {
         w->update = 0;
-        w->bounds.y = w->a.start.y;
+        w->bounds.y = w->start.y;
         return;
     }
-    w->bounds.y = w->a.start.y + ((3 - w->collapseFrame) * w->a.start.height) / 3 + w->a.start.height / 6;
+    w->bounds.y = w->start.y + ((3 - w->collapseFrame) * w->start.height) / 3 + w->start.height / 6;
 }
 
 void func_00263C58(int slot)
 {
-    ChrWork *chr = &D_006A391C[slot];
+    AbmMenuWindow *chr = &D_006A391C->windows[slot];
 
-    if (chr->f23 == 0 || chr->update != 0) {
+    if (chr->visible == 0 || chr->update != 0) {
         chr->collapseFrame = 0;
         chr->update = func_00263BD8;
     }
@@ -1302,17 +1300,17 @@ void func_00263CE8(int id, float f)
         return;
     }
     func_002613B8(id, f);
-    if (lpamng->next_a == 0) {
-        lpamng->next_a = lpamng->cb_a;
-        lpamng->cb_a = func_00263C98;
+    if (lpamng->resume.update == 0) {
+        lpamng->resume.update = lpamng->active.update;
+        lpamng->active.update = func_00263C98;
     }
 }
 
-void func_00263D68(ChrWork *chr, ChrSub *sub, int sel, int ok)
+void func_00263D68(AbmMenuWindow *chr, AbmMenuEntry *sub, int sel, int ok)
 {
     func_0025AFC0(10);
     if (ok == 0 || sel != 0) {
-        SndSepPlaySimple(0x80000004);
+        PLAY_SE(0x80000004);
         func_00263C58(6);
         return;
     }
@@ -1326,20 +1324,20 @@ void func_00263DE8(void)
     u16 pad;
 
     func_002632D8(0);
-    if (lpamng->f1157D != 0 || lpamng->next_a != 0) {
+    if (lpamng->f1157D != 0 || lpamng->resume.update != 0) {
         return;
     }
     func_00263580();
-    if (lpamng->next_a != 0) {
+    if (lpamng->resume.update != 0) {
         return;
     }
     if (lpamng->f11574 == 0) {
         lpamng->f11574 = 1;
         func_00263C58(6);
     }
-    pad = lpamng->f11622;
+    pad = lpamng->input.pressed;
     if (pad & 0x20) {
-        SndSepPlaySimple(0x80000001);
+        PLAY_SE(0x80000001);
         lpamng->notice.framesLeft = 0;
         func_00263B98(6);
         func_00263B98(1);
@@ -1352,8 +1350,8 @@ void func_00263DE8(void)
         return;
     }
     if (pad & 0x40) {
-        u8 *w;
-        SndSepPlaySimple(0x80000001);
+        AbmMenuWindow *w;
+        PLAY_SE(0x80000001);
         func_00263B98(6);
         func_00263B98(1);
         func_00263B98(2);
@@ -1362,23 +1360,23 @@ void func_00263DE8(void)
         func_00263B98(5);
         lpamng->f11578 = 0;
         func_0025AFA0(10);
-        w = (u8 *)func_0025B010(11, func_00263D68);
-        *(s16 *)(w + 0x18) = 0;
-        w[0x24] |= 0xC;
+        w = func_0025B010(11, func_00263D68);
+        w->selection = 0;
+        w->inputFlags |= ABM_MENU_CANCEL_SELECT_SECOND | ABM_MENU_SILENT_CONFIRM;
         return;
     }
-    if (*(s32 *)((u8 *)D_006A391C + 0x13B4) != 0 ||
-        *(s32 *)((u8 *)D_006A391C + 0x374) != 0 ||
-        *(s32 *)((u8 *)D_006A391C + 0x9F4) != 0 ||
-        *(s32 *)((u8 *)D_006A391C + 0x6B4) != 0 ||
-        *(s32 *)((u8 *)D_006A391C + 0xD34) != 0 ||
-        *(s32 *)((u8 *)D_006A391C + 0x1074) != 0) {
+    if (D_006A391C->windows[6].update != 0 ||
+        D_006A391C->windows[1].update != 0 ||
+        D_006A391C->windows[3].update != 0 ||
+        D_006A391C->windows[2].update != 0 ||
+        D_006A391C->windows[4].update != 0 ||
+        D_006A391C->windows[5].update != 0) {
         return;
     }
     if (!(pad & 0x10)) {
         return;
     }
-    SndSepPlaySimple(0x80000001);
+    PLAY_SE(0x80000001);
     lpamng->f11578++;
     if (lpamng->f11578 >= 6) {
         lpamng->f11578 = 0;
@@ -1417,8 +1415,8 @@ void func_00263DE8(void)
 
 void func_00264108(void)
 {
-    if (lpamng->cb_a != 0) {
-        lpamng->cb_a();
+    if (lpamng->active.update != 0) {
+        lpamng->active.update();
     }
 }
 
@@ -1426,21 +1424,21 @@ void func_00264140(void) __attribute__((register_precision(s3, 128)));
 void func_00264140(void)
 {
     int i;
-    ChrWork *w = &D_006A391C[7];
-    ChrSub *sub = w->sub;
+    AbmMenuWindow *w = &D_006A391C->windows[7];
+    AbmMenuEntry *sub = w->entries;
 
     for (i = 0; i < w->entryCount; i++, sub++) {
-        sub->off = 0;
+        sub->disabled = 0;
         switch (i) {
         case 0:
             if (func_001BE7B8(lpamng->currentPlayer) == 0) {
-                sub->off = 1;
+                sub->disabled = 1;
             }
             break;
         case 1:
             func_0024CB58(3);
             if (MsGetSaveSP() == 0) {
-                sub->off = 1;
+                sub->disabled = 1;
             }
             break;
         }
@@ -1449,27 +1447,27 @@ void func_00264140(void)
 
 void func_00264210(void)
 {
-    ChrWork *chr;
+    AbmMenuWindow *chr;
 
     func_00264140();
     chr = func_0025B010(7, func_00262ED8);
-    chr->f24 |= 8;
+    chr->inputFlags |= ABM_MENU_SILENT_CONFIRM;
 }
 
 #ifndef ATTR_REG_PREC_S3
 #define ATTR_REG_PREC_S3 __attribute__((register_precision(s3, 128)))
 #endif
 void ATTR_REG_PREC_S3 func_00264248(void) {
-    ChrWork *w = &D_006A391C[8];
-    ChrSub *sub = w->sub;
+    AbmMenuWindow *w = &D_006A391C->windows[8];
+    AbmMenuEntry *sub = w->entries;
     u16 cur = lpamng->points[lpamng->currentPlayer].nodeIndex;
     int i;
 
     for (i = 0; i < w->entryCount; i++, sub++) {
         if (func_00257FB0(lpamng->currentPlayer, cur, sub->arg.itemId) != 0) {
-            sub->off = 0;
+            sub->disabled = 0;
         } else {
-            sub->off = 1;
+            sub->disabled = 1;
         }
     }
     func_0025B010(8, func_00262E58);
@@ -1501,7 +1499,7 @@ void ATTR_REG_PREC_S3 func_00264330(int slot, int filter)
 
 void func_00264400(void)
 {
-    D_006A391C[8].entryCount = 0;
+    D_006A391C->windows[8].entryCount = 0;
     func_00264330(8, 3);
 }
 
@@ -1527,16 +1525,16 @@ void ATTR_REG_PREC_S3 func_00264418(int slot, int group)
 
 void func_002644C0(int slot)
 {
-    ChrWork *w = &D_006A391C[slot];
-    ChrSub *e = w->sub;
+    AbmMenuWindow *w = &D_006A391C->windows[slot];
+    AbmMenuEntry *e = w->entries;
     PartySlot *p = MsGetSavePlayerPtr(lpamng->currentPlayer);
     int i;
 
     for (i = 0; i < w->entryCount; i++, e++) {
         if ((p->commandBits[e->arg.word >> 4] >> (e->arg.word & 0xF)) & 1) {
-            e->off = 0;
+            e->disabled = 0;
         } else {
-            e->off = 1;
+            e->disabled = 1;
         }
     }
 }
@@ -1549,28 +1547,28 @@ void func_00264578(void)
     func_002644C0(5);
 }
 
-void func_002645A8(ChrWork *menu, ChrSub *entry, int index, int x, int y)
+void func_002645A8(AbmMenuWindow *menu, AbmMenuEntry *entry, int index, int x, int y)
 {
     x += 0xE;
-    if (entry->off != 0) {
+    if (entry->disabled != 0) {
         func_00257490(entry->label.text, x, y, 1);
     } else {
         func_00257108(entry->label.text, x, y);
     }
 }
 
-void func_002645D8(ChrWork *menu, ChrSub *entry, int index)
+void func_002645D8(AbmMenuWindow *menu, AbmMenuEntry *entry, int index)
 {
     func_00257288(func_00256FD8(entry->arg.word));
 }
 
-void func_002645F8(ChrWork *menu, ChrSub *entry, s32 index, s32 x, s32 y) {
+void func_002645F8(AbmMenuWindow *menu, AbmMenuEntry *entry, s32 index, s32 x, s32 y) {
     s32 count;
     u16 item;
 
     item = entry->arg.itemId;
     count = func_001BFE30(item);
-    if (entry->off != 0) {
+    if (entry->disabled != 0) {
         func_002576B8(item, x, y, 1);
         func_00257810(count, (x + (s16)menu->bounds.width) - 0x11, y, 1);
         return;
@@ -1579,16 +1577,16 @@ void func_002645F8(ChrWork *menu, ChrSub *entry, s32 index, s32 x, s32 y) {
     func_00257810(count, (x + (s16)menu->bounds.width) - 0x11, y, 0);
 }
 
-void func_002646E0(ChrWork *menu, ChrSub *entry, int index, int x, int y)
+void func_002646E0(AbmMenuWindow *menu, AbmMenuEntry *entry, int index, int x, int y)
 {
-    if (entry->off != 0) {
+    if (entry->disabled != 0) {
         func_00257490(entry->label.text, x, y, 1);
     } else {
         func_00257108(entry->label.text, x, y);
     }
 }
 
-void func_00264708(ChrWork *menu, ChrSub *entry, int index)
+void func_00264708(AbmMenuWindow *menu, AbmMenuEntry *entry, int index)
 {
     u8 *arg;
     AbmSphereParam *tbl = func_00257E18(entry->arg.itemId, &arg);
@@ -1598,7 +1596,7 @@ void func_00264708(ChrWork *menu, ChrSub *entry, int index)
     }
 }
 
-void func_00264748(ChrWork *menu, ChrSub *entry, int index, int x, int y)
+void func_00264748(AbmMenuWindow *menu, AbmMenuEntry *entry, int index, int x, int y)
 {
     func_002571B8(entry->label.text, x + 4, y - 4, 0, 0x80, 0x80, 0x80, lpamng->f11569);
 }
@@ -1606,7 +1604,7 @@ void func_00264748(ChrWork *menu, ChrSub *entry, int index, int x, int y)
 #ifndef ATTR_REG_PREC_S3
 #define ATTR_REG_PREC_S3 __attribute__((register_precision(s3, 128)))
 #endif
-void ATTR_REG_PREC_S3 func_00264780(ChrWork *menu, ChrSub *entry, s32 index, s32 x, s32 rowY) {
+void ATTR_REG_PREC_S3 func_00264780(AbmMenuWindow *menu, AbmMenuEntry *entry, s32 index, s32 x, s32 rowY) {
     PartySlot *player;
     register s32 y __asm__("$19"); /* DEBT(REG): keeps row Y in s3 across the label and number draws. */
     s32 value;
@@ -1656,16 +1654,16 @@ void ATTR_REG_PREC_S3 func_00264780(ChrWork *menu, ChrSub *entry, s32 index, s32
     func_00257810(value, x + 0xA0, y, 0);
 }
 
-void func_002648C0(ChrWork *menu, ChrSub *entry, int index, int x, int y)
+void func_002648C0(AbmMenuWindow *menu, AbmMenuEntry *entry, int index, int x, int y)
 {
-    if (entry->off == 0) {
+    if (entry->disabled == 0) {
         func_00257720(entry->label.commandId, x - 0x1C, y - 4, 0);
     }
 }
 
-void func_002648E8(ChrWork *menu, ChrSub *entry, int index, int x, int y)
+void func_002648E8(AbmMenuWindow *menu, AbmMenuEntry *entry, int index, int x, int y)
 {
-    if (entry->off == 0) {
+    if (entry->disabled == 0) {
         x -= 0x1C;
         if ((index & 3) == 3) {
             x -= 0x14;
@@ -1676,9 +1674,9 @@ void func_002648E8(ChrWork *menu, ChrSub *entry, int index, int x, int y)
     }
 }
 
-void func_00264938(ChrWork *menu, ChrSub *entry, int index, int x, int y)
+void func_00264938(AbmMenuWindow *menu, AbmMenuEntry *entry, int index, int x, int y)
 {
-    if (entry->off == 0) {
+    if (entry->disabled == 0) {
         x -= 0x1C;
         if ((index & 3) >= 2) {
             x += 0x10;
@@ -1693,7 +1691,7 @@ void func_002DD610(void *a, float f0, float f1, float f2, float f3, float f4, fl
 
 void func_00264988(void)
 {
-    func_0025AEB0((ChrWork *)0x1E6A998);
+    func_0025AEB0((AbmMenuState *)0x1E6A998);
     lpamng = (GlobalWork *)0x1E6D0A0;
     func_00256408((void *)0x1E6D0A0, 0, 0x4BD8);
     func_002DD610(lpamng->m11390, 512.0f, 1.0f, 1.0833334f, 2048.0f, 2048.0f, 1.0f, 16777215.0f, 1.0f, 65536.0f);
@@ -1705,7 +1703,7 @@ void func_00264988(void)
     func_002628F0();
     lpamng->f11576 = 0x80;
     lpamng->currentPlayer = func_0024ACF8();
-    lpamng->f11624 = 0xFFFF;
+    lpamng->input.previous = 0xFFFF;
     lpamng->f1156A = lpamng->f1156B = 1;
 }
 
@@ -1845,7 +1843,6 @@ void func_002653D8(void) {
 
 extern s32 D_00327910;
 extern void func_0025AFA0(int);
-extern void func_00257A78(int, void *);
 extern void func_00260DD8(void);
 extern void func_00264108(void);
 extern void func_00263580(void);
@@ -1896,20 +1893,20 @@ void eiAbmCalc(void)
         }
         lpamng->f11568++;
     } else {
-        func_00257A78(0, &lpamng->f11620);
-        if (D_006A391C[12].a.req.id < 0 || lpamng->zoomFrames > 0) {
+        func_00257A78(0, &lpamng->input);
+        if (D_006A391C->activeSlot < 0 || lpamng->zoomFrames > 0) {
             func_00260C08();
         }
-        if (D_006A391C[12].a.req.id < 0 || lpamng->tiltFrames > 0) {
+        if (D_006A391C->activeSlot < 0 || lpamng->tiltFrames > 0) {
             func_00260DD8();
         }
-        if (D_006A391C[12].a.req.id < 0) {
+        if (D_006A391C->activeSlot < 0) {
             func_00264108();
         } else {
-            if (D_006A391C[12].a.req.id == 7) {
+            if (D_006A391C->activeSlot == 7) {
                 func_00263580();
-                if (lpamng->cb_a == func_00261288) {
-                    lpamng->cb_a();
+                if (lpamng->active.update == func_00261288) {
+                    lpamng->active.update();
                     goto after_25B160;
                 }
             }

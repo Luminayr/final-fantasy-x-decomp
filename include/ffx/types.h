@@ -4162,35 +4162,47 @@ typedef union {
 } AbmRowLabel __attribute__((transparent_union));
 
 /* Slot 8 uses the low halfword of arg for the item ID. */
-typedef struct ChrSub {
+typedef struct AbmMenuEntry {
     AbmRowLabel label;
-    u8 off;
+    u8 disabled;
     u8 pad5[3];
     union {
         u32 word;
         u16 itemId;
     } arg;
-} ChrSub;
+} AbmMenuEntry;
 
-struct ChrWork;
-typedef void (*AbmMenuDrawFn)(struct ChrWork *menu, ChrSub *entry, int index, int x, int y);
-typedef void (*AbmMenuHelpFn)(struct ChrWork *menu, ChrSub *entry, int index);
-typedef void (*AbmMenuReqFn)(struct ChrWork *menu, ChrSub *entry, int index, int confirmed);
+struct AbmMenuWindow;
+typedef void (*AbmMenuDrawFn)(struct AbmMenuWindow *menu, AbmMenuEntry *entry, int index, int x, int y);
+typedef void (*AbmMenuHelpFn)(struct AbmMenuWindow *menu, AbmMenuEntry *entry, int index);
+typedef void (*AbmMenuReqFn)(struct AbmMenuWindow *menu, AbmMenuEntry *entry, int index, int confirmed);
 
 typedef struct AbmMenuRect {
     s16 x, y;
     s16 width, height;
 } AbmMenuRect;
 
-typedef struct ChrWork {
-    union {
-        AbmMenuRect start;
-        struct {                /* slot 12 doubles as a request block */
-            s16 id;
-            s16 pad;
-            AbmMenuReqFn fn;
-        } req;
-    } a;
+enum {
+    ABM_MENU_COUNT = 12,
+    ABM_MENU_CAPACITY = 64
+};
+
+enum {
+    ABM_SCROLL_IDLE,
+    ABM_SCROLL_ROW_UP,
+    ABM_SCROLL_ROW_DOWN,
+    ABM_SCROLL_PAGE_UP,
+    ABM_SCROLL_PAGE_DOWN
+};
+
+enum {
+    ABM_MENU_ALLOW_CANCEL = 2,
+    ABM_MENU_CANCEL_SELECT_SECOND = 4,
+    ABM_MENU_SILENT_CONFIRM = 8
+};
+
+typedef struct AbmMenuWindow {
+    AbmMenuRect start;
     AbmMenuRect bounds;
     u16 startColumns;
     u16 startRows;
@@ -4200,23 +4212,31 @@ typedef struct ChrWork {
     s16 topRow;
     s16 previousTopRow;
     s16 entryCount;
-    u16 f20;
-    u8 f22;
-    u8 f23;
-    u8 f24;
-    u8 f25;
-    u8 f26;
-    u8 f27;
-    u8 f28;
+    u16 inset;
+    u8 itemsPerRow;
+    u8 visible;
+    u8 inputFlags;
+    u8 showCursor;
+    u8 scrollMode;
+    u8 scrollProgress;
+    u8 showScrollbar;
     u8 collapseFrame;
     AbmMenuRect target;
     u8 resizeFrame;
     u8 pad33;
-    void (*update)(struct ChrWork *menu);
+    void (*update)(struct AbmMenuWindow *menu);
     AbmMenuDrawFn drawEntry;
     AbmMenuHelpFn drawHelp;
-    ChrSub sub[64];
-} ChrWork;
+    AbmMenuEntry entries[ABM_MENU_CAPACITY];
+} AbmMenuWindow;
+
+/* The input request follows the twelve windows in the same allocation. */
+typedef struct AbmMenuState {
+    AbmMenuWindow windows[ABM_MENU_COUNT];
+    s16 activeSlot;
+    s16 pad2702;
+    AbmMenuReqFn onChoice;
+} AbmMenuState;
 
 /* DEBT(NAME): guess, object with a state word at 0x28 and a flag byte at 0x45 (pointed to by D_0069BE40.. globals) */
 typedef struct StateObj {
@@ -4380,6 +4400,21 @@ typedef struct AbmViewTransition {
     float target;
 } AbmViewTransition;
 
+typedef struct AbmPad {
+    u16 held;
+    u16 pressed;
+    u16 previous;
+    u16 repeat;
+    u16 slowRepeat;
+    u8 heldFrames[16];
+    u8 repeatPhase[16];
+} AbmPad;
+
+typedef struct AbmCallbacks {
+    void (*update)(void);
+    void (*draw)(void);
+} AbmCallbacks;
+
 typedef struct GlobalWork {
     s16 markerCount;          /* entries starting at offset 8, drawn by func_0025C350 */
     s16 count;
@@ -4412,10 +4447,8 @@ typedef struct GlobalWork {
     Vec4 lightColors[4];
     float lightRadius;
     float pulseSine;
-    void (*cb_a)(void);       /* 0x11558 */
-    void (*cb_b)(void);       /* 0x1155C */
-    void (*next_a)(void);     /* 0x11560 */
-    void (*next_b)(void);     /* 0x11564 */
+    AbmCallbacks active;      /* 0x11558 */
+    AbmCallbacks resume;      /* 0x11560 */
     u8 f11568;
     u8 f11569;
     u8 f1156A;                /* display update busy flag (func_002659F8) */
@@ -4481,12 +4514,8 @@ typedef struct GlobalWork {
     u8 pad11605[3];
     AbmNotice notice;
     AbmLinkSample *nextSample;
-    u16 f11620;
-    u16 f11622;               /* button bits tested by func_00263DE8 */
-    u16 f11624;
-    u16 f11626;
-    u16 f11628;
-    u8 pad1162A[0x1164C - 0x1162A];
+    AbmPad input;             /* 0x11620 */
+    u8 pad1164A[2];
     s32 frameCounter;
     s32 pulseFrame;
     s32 fadeFrame;
