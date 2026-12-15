@@ -75,12 +75,10 @@ void func_01B02F58(Task *task)
 {
     register s32 r_6_1 __asm__("$6");
     register Word *r_4_1 __asm__("$4");
-    register s32 v1c __asm__("$3");
     register u32 h19 __asm__("$19");
+    register u32 h21 __asm__("$21");
     register u32 h22 __asm__("$22");
-    register s32 v0_69c __asm__("$2");
-    register u32 r_2_2 __asm__("$2");
-    register u32 hv1b __asm__("$3");
+    register s32 hv1b __asm__("$3");
     register u32 r_2_1 __asm__("$2");
     Word packet[22];
     Work *work = task->work;
@@ -89,7 +87,6 @@ void func_01B02F58(Task *task)
     switch (work->state) {
     case 0: {
         u32 hv1 = 0x01B00000;
-        u32 h17;
         u8 *pA78;
         u32 h18;
         register u32 h20 __asm__("$20");
@@ -105,14 +102,12 @@ void func_01B02F58(Task *task)
         Vec30 *p1400;
         float f20;
         __asm__ volatile("" : "+r"(hv1));
-        h17 = 0x01B00000;
-        __asm__ volatile("" : "+r"(h17));
-        v0_69c = *(s32 *)(hv1 + 0x69C);
-        pA78 = (u8 *)(h17 + 0xA78);
+        r_2_1 = *(s32 *)(hv1 + 0x69C);
+        pA78 = D_01B00A78;
         h18 = 0x01B00000;
         h22 = 0x01B00000;
         __asm__ volatile("" : "+r"(pA78), "+r"(h18), "+r"(h22));
-        packet[2].i = v0_69c;
+        packet[2].i = r_2_1;
         h20 = 0x01B00000;
         hv0 = 0x01B00000;
         h19 = 0x01B00000;
@@ -135,39 +130,28 @@ void func_01B02F58(Task *task)
         func_01B055C0(a0);
         f20 = 1.0f;
         {
-            u32 hv0b = 0x01B00000;
-            register u32 hv1b __asm__("$3") = 0x01B00000;
-            register u32 ha1b __asm__("$5") = 0x01B00000;
-            u32 v0b;
-            u32 v1b;
-            u32 a1b;
+            void *v0b = D_01B007C0;
+            void *v1b = D_01B00820;
+            void *a1b = D_01B007F0;
             Word *a0b;
-            __asm__ volatile("" : "+r"(hv0b), "+r"(hv1b), "+r"(ha1b));
             p4 = &packet[4];
-            v0b = hv0b + 0x7C0;
-            v1b = hv1b + 0x820;
-            a1b = ha1b + 0x7F0;
             p4[1].ptr = pA78;
-            __asm__ volatile("" : : "m"(p4[1].ptr));
-            p4[2].ptr = (void *)v0b;
+            __asm__ volatile("" : "+r"(pA78), "+r"(v0b), "+r"(v1b), "+r"(a1b) : "m"(p4[1].ptr));
+            p4[2].ptr = v0b;
             a0b = p4;
-            p4[3].ptr = (void *)v1b;
-            p4[4].ptr = (void *)a1b;
+            p4[3].ptr = v1b;
+            p4[4].ptr = a1b;
             packet[4].ptr = p1170;
             func_01B0CAB8(a0b);
         }
         {
-            u32 hv1c = 0x01B00000;
-            Word *a0c;
-            u32 p1000;
-            register void *v0c __asm__("$2");
-            a0c = &packet[0];
-            __asm__ volatile("" : "+r"(hv1c), "+r"(a0c));
-            p1000 = hv1c + 0x1000;
-            __asm__ volatile("" : "+r"(p1000));
-            v0c = FIELD(p1000, void *, 0x58);
-            v1c = 0xC;
-            FIELD(p1170, s32, 0x154) = v1c;
+            Word *a0c = &packet[0];
+            void *v0c;
+            hv1b = (u32)D_01B01000;
+            __asm__ volatile("" : "+r"(hv1b), "+r"(a0c));
+            v0c = FIELD(hv1b, void *, 0x58);
+            hv1b = 0xC;
+            FIELD(p1170, s32, 0x154) = hv1b;
             FIELD(p1170, void *, 0x150) = v0c;
             packet[0].ptr = p1490;
             packet[1].ptr = pA78;
@@ -189,12 +173,10 @@ void func_01B02F58(Task *task)
             func_01B08DE0(a0e);
         }
         {
-            u32 h69c = 0x01B00000;
             u32 p12d0;
             s32 kC;
             Word *a0h;
-            __asm__("" : "+r"(h69c));
-            packet[2].ptr = MsGetChrHandle(*(s32 *)(h69c + 0x69C));
+            packet[2].ptr = MsGetChrHandle(*(s32 *)D_01B0069C);
             p12d0 = (u32)D_01B012D0;
             kC = 0xC;
             __asm__ volatile("" : "+r"(kC));
@@ -209,13 +191,11 @@ void func_01B02F58(Task *task)
         func_01B09A60(&packet[0]);
         {
             u32 h69c = 0x01B00000;
-            Word *a0d;
-            register u8 v0_69c __asm__("$2");
-            a0d = &packet[0];
+            Word *a0d = &packet[0];
             __asm__ volatile("" : "+r"(a0d));
-            v0_69c = *(u8 *)(h69c + 0x69C);
+            r_2_1 = *(u8 *)(h69c + 0x69C);
             packet[2].ptr = p1130;
-            FIELD(p1130, u8, 0x34) = v0_69c;
+            FIELD(p1130, u8, 0x34) = r_2_1;
             packet[0].ptr = p10a0;
             packet[1].ptr = pA78;
             func_01B0A2C8(a0d);
@@ -244,18 +224,14 @@ void func_01B02F58(Task *task)
             float fm15 = -15.0f;
             float q;
             Word *a0g;
-            hv1b = 0x01B00000;
-            __asm__ volatile("" : "+r"(hv1b));
             p1400->f2C = f20;
-            hv1b += 0x1360;
+            hv1b = (u32)D_01B01360;
             q = fm15 / scale;
             packet[0].ptr = (void *)hv1b;
-            __asm__ volatile("" : "+r"(p4) : "m"(packet[0].ptr));
             packet[1].ptr = pA78;
             a0g = &packet[0];
-            __asm__ volatile("" : "+r"(a0g) : "m"(packet[1].ptr));
             packet[2].ptr = p1400;
-            __asm__ volatile("" : : "m"(packet[2].ptr));
+            __asm__ volatile("" : "+r"(p4), "+r"(a0g) : "m"(packet[1].ptr), "m"(packet[2].ptr));
             packet[3].ptr = p1170;
             p1400->f28 = q;
             func_01B08DE0(a0g);
@@ -275,22 +251,11 @@ case10_body:
             }
             {
                 register Word *p8;
-                {
-                    u32 hv1 = 0x01B00000;
-                    u32 v1;
-                    u32 v0;
-                    Word *a0;
-                    r_2_1 = 0x01B00000;
-                    __asm__ volatile("" : "+r"(hv1), "+r"(r_2_1));
-                    v1 = hv1 + 0xAC0;
-                    p8 = &packet[8];
-                    packet[8].ptr = (void *)v1;
-                    v0 = r_2_1 + 0x7E0;
-                    p8[2].ptr = (void *)v0;
-                    a0 = p8;
-                    p8[1].ptr = p4;
-                    func_01B03EE0(a0);
-                }
+                p8 = &packet[8];
+                p8[0].ptr = D_01B00AC0;
+                p8[2].ptr = D_01B007E0;
+                p8[1].ptr = p4;
+                func_01B03EE0(p8);
                 {
                     Word *a0;
                     u32 p1000;
@@ -299,9 +264,9 @@ case10_body:
                     __asm__ volatile("" : "+r"(hv1b), "+r"(a0));
                     p1000 = hv1b + 0x1000;
                     packet[2].ptr = p4;
-                    v1c = -0x71C;
+                    hv1b = -0x71C;
                     packet[0].ptr = (void *)p1000;
-                    packet[3].i = v1c;
+                    packet[3].i = hv1b;
                     func_01B05010(a0);
                 }
                 {
@@ -335,7 +300,6 @@ case10_body:
             Word *p8;
             u8 *p0A78;
             u32 h20;
-            register u32 h21 __asm__("$21");
             register u32 h18 __asm__("$18");
             u8 *p1580;
             u8 *p12D0;
@@ -366,15 +330,15 @@ case10_body:
                 float f1;
                 r_2_1 = 0x01B00000;
                 f1 = 0.05f;
-                __asm__ volatile("" : "+r"(r_2_1), "+r"(r_2_2) : "m"(packet[12].ptr));
+                __asm__ volatile("" : "+r"(r_2_1) : "m"(packet[12].ptr));
                 p12 = &packet[12];
                 packet[12].ptr = p1580;
-                r_2_2 = r_2_1 + 0x850;
+                r_2_1 += 0x850;
                 p13A0->f28 = f0;
                 r_4_1 = p12;
                 __asm__ volatile("" : "+r"(r_4_1));
                 p13A0->f2C = f1;
-                p12[2].ptr = (void *)r_2_2;
+                p12[2].ptr = (void *)r_2_1;
                 packet[15].ptr = p12D0;
                 packet[16].ptr = p10A0;
                 packet[17].ptr = p13A0;
@@ -384,25 +348,18 @@ case10_body:
                 func_01B0B200(r_4_1);
             }
             {
-                u32 hv0 = 0x01B10000;
-                u32 hv1 = 0x01B00000;
-                s32 a3;
-                u32 v1;
-                s32 v0;
-                u32 ha1;
+                s32 a3 = *(s32 *)D_01B1059C;
+                s32 v0 = 1;
+                u32 ha1 = 0x01B10000;
                 u32 a1;
                 Word *a0;
-                __asm__ volatile("" : "+r"(hv0), "+r"(hv1));
-                a3 = *(s32 *)(hv0 + 0x59C);
-                v1 = hv1 + 0xA98;
-                v0 = 1;
-                ha1 = 0x01B10000;
-                __asm__ volatile("" : "+r"(a3), "+r"(v1), "+r"(v0), "+r"(ha1));
+                hv1b = (s32)D_01B00A98;
+                __asm__ volatile("" : "+r"(a3), "+r"(hv1b), "+r"(v0), "+r"(ha1));
                 FIELD(p1580, s8, 0x14C) = v0;
                 a1 = ha1 + 0x570;
                 packet[8].ptr = p1C10;
                 r_6_1 = 3;
-                p8[1].ptr = (void *)v1;
+                p8[1].ptr = (void *)hv1b;
                 a0 = p8;
                 packet[11].i = a3;
                 p8[4].ptr = (void *)a1;
@@ -415,18 +372,13 @@ case10_body:
                 u8 *p07C0;
                 u8 *p2048;
                 {
-                    u32 hv1 = 0x01B00000;
-                    u32 h07C0;
                     Word *a0;
-                    __asm__ volatile("" : "+r"(hv1));
+                    r_2_1 = *(s32 *)D_01B00690;
                     p2010 = D_01B02010[0];
-                    v0_69c = *(s32 *)(hv1 + 0x690);
-                    __asm__ volatile("" : "+r"(p2010), "+r"(v0_69c));
+                    __asm__ volatile("" : "+r"(p2010), "+r"(r_2_1));
                     packet[8].ptr = p2010;
-                    h07C0 = 0x01B00000;
-                    __asm__ volatile("" : "+r"(h07C0) : "m"(packet[8].ptr));
-                    packet[12].i = v0_69c;
-                    p07C0 = (u8 *)(h07C0 + 0x7C0);
+                    p07C0 = D_01B007C0;
+                    packet[12].i = r_2_1;
                     p8[1].ptr = p0A78;
                     a0 = p8;
                     packet[10].ptr = p1580;
@@ -440,18 +392,17 @@ case10_body:
                 func_01B0D930(p8);
                 {
                     u32 hv1 = 0x01B00000;
-                    Word *a0;
+                    Word *a0 = p8;
                     s32 v1;
-                    a0 = p8;
                     __asm__ volatile("" : "+r"(a0));
-                    v0_69c = *(s32 *)(hv1 + 0x690);
-                    __asm__ volatile("" : "+r"(v0_69c));
+                    r_2_1 = *(s32 *)(hv1 + 0x690);
+                    __asm__ volatile("" : "+r"(r_2_1));
                     p8[1].ptr = p0A78;
                     v1 = 1;
                     __asm__ volatile("" : "+r"(v1) : "m"(p8[1].ptr), "m"(p8[5].i));
                     packet[10].ptr = p1580;
                     p8[3].ptr = p07C0;
-                    packet[12].i = v0_69c;
+                    packet[12].i = r_2_1;
                     p8[5].i = v1;
                     packet[8].ptr = p2048;
                     func_01B0D968(a0);
@@ -486,40 +437,33 @@ case10_body:
                 u32 hv1;
                 u32 v1;
                 Word *a0;
-                r_2_1 = 0x01B00000;
+                r_2_1 = (u32)D_01B00850;
                 packet[8].ptr = p1820;
-                __asm__ volatile("" : "+r"(r_2_1), "+r"(r_2_2) : "m"(packet[8].ptr));
-                r_2_2 = r_2_1 + 0x850;
                 p13D0->f2C = f0;
                 hv1 = 0x01B00000;
-                __asm__ volatile("" : "+r"(hv1) : "m"(p13D0->f2C));
+                __asm__ volatile("" : "+r"(r_2_1), "+r"(hv1) : "m"(packet[8].ptr), "m"(p13D0->f2C));
                 p8[1].ptr = p0A78;
                 v1 = hv1 + 0x820;
-                p8[2].ptr = (void *)r_2_2;
+                p8[2].ptr = (void *)r_2_1;
                 a0 = p8;
                 packet[11].ptr = p1360;
                 p8[4].ptr = (void *)v1;
                 packet[13].ptr = p13D0;
                 __asm__ volatile("" : "+r"(v1), "+r"(a0) : "m"(p8[1].ptr), "m"(p8[2].ptr), "m"(packet[13].ptr));
-                p13D0->f20 = f0;
                 p13D0->f24 = f0;
-                __asm__ volatile("" : : "m"(p13D0->f24));
                 p13D0->f28 = f0;
+                p13D0->f20 = f0;
                 func_01B0B200(a0);
             }
             {
-                u32 hv0 = 0x01B10000;
-                s32 a2;
                 u32 hv1;
                 s32 v0;
                 u32 v1;
                 u32 ha1;
                 u32 a1;
                 Word *a0;
-                __asm__ volatile("" : "+r"(hv0));
                 packet[8].ptr = p1D10;
-                a2 = *(s32 *)(hv0 + 0x59C);
-                __asm__ volatile("" : "+r"(a2) : "m"(packet[8].ptr));
+                r_6_1 = *(s32 *)D_01B1059C;
                 hv1 = 0x01B00000;
                 v0 = 1;
                 __asm__ volatile("" : "+r"(hv1), "+r"(v0));
@@ -531,7 +475,7 @@ case10_body:
                 a1 = ha1 + 0x570;
                 packet[10].ptr = p1820;
                 a0 = p8;
-                packet[11].i = a2;
+                packet[11].i = r_6_1;
                 p8[4].ptr = (void *)a1;
                 packet[13].i = 0;
                 func_01B0E1D8(a0);
@@ -545,10 +489,13 @@ case10_body:
             register Vec30 *p1430 = &D_01B013A0[3];
             register Word *p8 = &packet[8];
             u8 *p0A78 = D_01B00A78;
-            register u8 *p1970 __asm__("$21") = D_01B01970;
-            u8 *p1E10 = D_01B01E10;
-            u8 *p12D0 = D_01B012D0;
-            u8 *p10A0 = D_01B010A0;
+            u8 *p1E10;
+            u8 *p12D0;
+            u8 *p10A0;
+            h21 = (u32)D_01B01970;
+            p1E10 = D_01B01E10;
+            p12D0 = D_01B012D0;
+            p10A0 = D_01B010A0;
             packet[8].ptr = p1430;
             p8[1].ptr = p0A78;
             func_01B08360(p8);
@@ -562,7 +509,7 @@ case10_body:
                 f1 = 0.12f;
                 __asm__ volatile("" : "+r"(hv0), "+f"(f1));
                 v0 = hv0 + 0x850;
-                packet[8].ptr = p1970;
+                packet[8].ptr = (u8 *)h21;
                 a0 = p8;
                 __asm__ volatile("" : "+r"(a0) : "m"(packet[8].ptr));
                 p1430->f28 = f0;
@@ -580,33 +527,26 @@ case10_body:
                 func_01B0B200(a0);
             }
             {
-                u32 hv0 = 0x01B10000;
-                u32 hv1 = 0x01B00000;
-                s32 a3;
-                u32 v1;
-                s32 v0;
-                u32 ha1;
+                s32 a3 = *(s32 *)D_01B1059C;
+                s32 v0 = 1;
+                u32 ha1 = 0x01B10000;
                 u32 a1;
                 Word *a0;
-                __asm__ volatile("" : "+r"(hv0), "+r"(hv1));
-                a3 = *(s32 *)(hv0 + 0x59C);
-                v1 = hv1 + 0xA98;
-                v0 = 1;
-                ha1 = 0x01B10000;
-                __asm__ volatile("" : "+r"(a3), "+r"(v1), "+r"(v0), "+r"(ha1));
-                FIELD(p1970, s8, 0x14C) = v0;
+                hv1b = (s32)D_01B00A98;
+                __asm__ volatile("" : "+r"(a3), "+r"(hv1b), "+r"(v0), "+r"(ha1));
+                FIELD(h21, s8, 0x14C) = v0;
                 a1 = ha1 + 0x570;
                 packet[8].ptr = p1E10;
                 r_6_1 = 1;
-                p8[1].ptr = (void *)v1;
+                p8[1].ptr = (void *)hv1b;
                 a0 = p8;
                 packet[11].i = a3;
                 p8[4].ptr = (void *)a1;
                 p8[5].i = r_6_1;
-                packet[10].ptr = p1970;
+                packet[10].ptr = (u8 *)h21;
                 func_01B0E1D8(a0);
             }
-            *(void **)(p1970 - 0x10) = D_01B01520;
+            *(void **)((u8 *)h21 - 0x10) = D_01B01520;
             packet[20].ptr = D_01B01360;
             func_01B08ED8(&packet[20]);
             work->ticks = 0;
