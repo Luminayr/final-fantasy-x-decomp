@@ -240,7 +240,6 @@ void op_loop_ffx_after(void)
 }
 
 extern s16 D_00551C90;
-extern void *D_00764AD8;
 extern char D_005744B8[];
 extern char D_005744C8[];
 extern char D_005744D8[];
@@ -281,7 +280,7 @@ void func_00293740(void)
         D_00551C90 = sync;
         func_002D41E8(3);
         __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_002D41E8. */
-        ((int (*)(int, int, int))func_206C3F8)(func_00293CD8((u8 *)D_00764AD8), 0x60000, 0x800);
+        ((int (*)(int, int, int))func_206C3F8)(func_00293CD8((u8 *)D_00764A30.header.pool.heap), 0x60000, 0x800);
         heap = &D_006F2CB0.main;
         {
             register int q2 __asm__("$5") = (int)heap->last; /* DEBT(REG): load the end address in a1 before the start address. */

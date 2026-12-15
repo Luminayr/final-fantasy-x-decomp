@@ -11,7 +11,7 @@ int func_002B1720(int unused)
     Slot80 *s = D_006EACB0;
     int i;
 
-    D_00764A80 = &D_003737A0;
+    D_00764A30.header.pool.callbacks = &D_003737A0;
     for (i = 0; i < OP_PARTICLE_SLOTS; i++) {
         func_002EF0D0(s, 0, sizeof(Slot80));
         s->slotIndex = i;

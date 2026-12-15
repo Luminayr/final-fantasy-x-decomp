@@ -27,7 +27,6 @@ int MsGetEff2Chr(int id);
 extern s8 D_00373550;
 extern void *D_00303550;
 extern u16 D_00373560[];
-extern char D_00764A30[];
 extern char D_00704130[];
 extern char D_00574AD0[];
 extern char D_00574B10[];
@@ -245,12 +244,12 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
         D_00704014 = effectKey;
     }
     p = (u8 *)obj;
-    q0 = (u8 *)obj + 0x100;
-    half = n << 1;
-    sh = n >> 3;
-    for (i = 15; i >= 0; i--) {
+    q0 = (u8 *)obj + sizeof(OpusPoolHeader);
+    half = n * sizeof(s16);
+    sh = n / (sizeof(u_long128) / sizeof(s16));
+    for (i = sizeof(OpusPoolHeader) / sizeof(u_long128) - 1; i >= 0; i--) {
         *(u_long128 *)p = 0;
-        p += 0x10;
+        p += sizeof(u_long128);
     }
     /* DEBT(ORDER): keeps the table pointer arithmetic after the clear loop (gcse would hoist it) */
     __asm__ volatile("" : "+r"(q0), "+r"(half), "+r"(sh));
@@ -358,23 +357,25 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
 }
 
 
-extern s16 D_00764B30[];
-extern s16 D_00764F30[];
+/* DEBT(ORDER): separate symbols for D_00764A30.execution[0] and [1]
+ * keep the compiler from sharing their high address load. */
+extern OpusResidentList D_00764B30;
+extern OpusResidentList D_00764F30;
 extern char D_00574AA0[];
 
-u32 opu_et_unit(struct Oef2Hdr *a0, int a1, int a2, int a3)
+u32 opu_et_unit(struct Oef2Hdr *effect, int table, int entry, int effectKey)
 {
     OpusPool *obj = D_0054D5E8[0];
     int idx;
     ScriptSub *sub;
-    u8 *p;
+    s32 *offsets;
     OpEffectStatus *st;
     u8 b;
     int id;
     int i;
     s16 v;
 
-    idx = func_00299E68(obj, a0, 1);
+    idx = func_00299E68(obj, effect, 1);
     if (idx == 0xFF) {
         return 0xFFFFFFFFU;
     }
@@ -382,18 +383,18 @@ u32 opu_et_unit(struct Oef2Hdr *a0, int a1, int a2, int a3)
     func_00295C50(sub);
     D_00551F00 = sub;
     sub->resourceIndex = idx;
-    p = (u8 *)op_oef2_a_get(obj->resources[idx].effect, 1, a1);
-    sub->tasks.pc[0] = (u16 *)(p + ((s32 *)p)[a2] + (a2 << 2));
+    offsets = op_oef2_a_get(obj->resources[idx].effect, 1, table);
+    sub->tasks.pc[0] = oef2ObjectAt(offsets, entry);
     {
-        register int st_i __asm__("$5") = opus_get_eff_status_index(a3, idx, 1); /* DEBT(REG): keep the status index in a1 for the slot address calculation. */
+        register int st_i __asm__("$5") = opus_get_eff_status_index(effectKey, idx, 1); /* DEBT(REG): keep the status index in a1 for the slot address calculation. */
         sub->effectIndex = st_i;
         st = &owu_eff_status[st_i];
     }
     st->sub = sub;
-    if ((a3 & 0x70000000) != 0) {
+    if ((effectKey & 0x70000000) != 0) {
         sub->flags.drawOffMask = 0x7F;
     }
-    if ((a3 & 0xFF00) == 0x300) {
+    if ((effectKey & 0xFF00) == 0x300) {
         sub->flags.drawOffMask = 0x7F;
     }
     b = st->targets[0];
@@ -401,10 +402,10 @@ u32 opu_et_unit(struct Oef2Hdr *a0, int a1, int a2, int a3)
         b = st->sources[0];
     }
     sub->characterId = b;
-    if (a3 < 0) {
+    if (effectKey < 0) {
         id = func_00296538(obj);
     } else {
-        id = (s16)((a2 << 8) + 0x10);
+        id = (s16)((entry << 8) + 0x10);
         for (;;) {
             for (i = 0; (v = D_00764B30[i]) >= 0; i++) {
                 ScriptSub *e = &obj->slots.subs[v];
@@ -424,7 +425,7 @@ u32 opu_et_unit(struct Oef2Hdr *a0, int a1, int a2, int a3)
         }
     }
     sub->serial = id;
-    func_00120108(D_00574AA0, a0, a2, a3);
+    func_00120108(D_00574AA0, effect, entry, effectKey);
     return (idx << 16) | sub->serial;
 }
 
@@ -436,9 +437,9 @@ void opu_et_init(void)
     OpusPool *o;
 
     D_00373550 = 1;
-    o = (OpusPool *)D_00764A30;
+    o = &D_00764A30.header.pool;
     func_0029A1A8();
-    o = opu_init(0, D_00373560, &_D_00373560, o, 0x200, 0, -1);
+    o = opu_init(0, D_00373560, &_D_00373560, o, OPUS_RESIDENT_CAPACITY, 0, -1);
     o->heap = op_heap_init(D_00704130, 0x60000);
     o->packetBase = 0;
     o->slots.buffer2C = o->slots.workBuffer = D_00303550;
@@ -645,7 +646,6 @@ extern char D_00574C60[];
 void func_002996E0(Chr *key);
 int func_00298A80(Chr *key);
 extern OpCharacterStatus _mfree_owu_chr_status[] __asm__("owu_chr_status.NON_MATCHING");
-extern char _mfree_D_00764A30[] __asm__("D_00764A30.NON_MATCHING");
 extern HandlePool _mfree_D_00703E20 __asm__("D_00703E20.NON_MATCHING");
 
 void op_et_monster_free(Chr *key)
@@ -678,7 +678,7 @@ void op_et_monster_free(Chr *key)
             if (idx < 0) {
                 func_00120108(D_00574C60);
             } else {
-                o = (OpusPool *)_mfree_D_00764A30;
+                o = &D_00764A30.header.pool;
                 n = func_00299E68(o, e->effect, 0);
                 mask = 0x10000;
                 for (j = 0; j < n; j++) {

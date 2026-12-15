@@ -3610,7 +3610,7 @@ void opus_draw_on(IdList *o, s16 id); /* id list add */
 void opus_draw_off(IdList *o, s16 id); /* id list remove */
 /* DEBT(TYPE): script callers reserve v0 after the dispatch. */
 int func_002967E8(void *thread, u16 *b);
-u32 opu_et_unit(struct Oef2Hdr *a, int b, int c, int d);
+u32 opu_et_unit(struct Oef2Hdr *effect, int table, int entry, int effectKey);
 void func_002973A8(struct Oef2Hdr *a);
 void op_et_monster_free(Chr *key);
 void op_ovl_effect_free(void);

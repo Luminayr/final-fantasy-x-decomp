@@ -4968,6 +4968,7 @@ typedef union OppAnimColor {
 /* Script thread (actor) record used by the 0x29xxxx/0x2Axxxx opcode handlers. */
 enum {
     OPUS_TASK_COUNT = 4,
+    OPUS_EXEC_LIST_COUNT = 3,
     OPUS_ALT_MATRIX = 0x80,
     OPUS_PARTICLE_DRAW = 3,
     OPUS_POOL_DRAW = 0x80
@@ -5165,7 +5166,7 @@ typedef struct IdList {
     u32 flags;
     u16 *entryPc;
     u8 *memory;
-    s16 *lists[3];
+    s16 *lists[OPUS_EXEC_LIST_COUNT];
     s16 *draw_list;
     ScriptSub *subs;
     struct OpusPool *owner;
@@ -5199,6 +5200,26 @@ typedef struct OpusPool {
     int heapSize;
     int packetSize;
 } OpusPool;
+
+/* opu_init clears a full header before the four variable-length ID lists.
+ * The copy in ScriptThread contains only the live OpusPool fields. */
+typedef union OpusPoolHeader {
+    OpusPool pool;
+    u_long128 clear[16];
+} OpusPoolHeader;
+
+enum { OPUS_RESIDENT_CAPACITY = 512 };
+
+typedef s16 OpusResidentList[OPUS_RESIDENT_CAPACITY];
+
+typedef struct OpusResidentStorage {
+    OpusPoolHeader header;
+    OpusResidentList execution[OPUS_EXEC_LIST_COUNT];
+    OpusResidentList draw;
+    ScriptSub subs[OPUS_RESIDENT_CAPACITY];
+} OpusResidentStorage;
+
+extern OpusResidentStorage D_00764A30;
 
 typedef struct ScriptThread {
     union {

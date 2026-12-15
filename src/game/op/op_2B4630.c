@@ -235,7 +235,7 @@ void *op_oef2_obj_a_get(Oef2Hdr *resource, int table, int index)
 {
     s32 *offsets = op_oef2_a_get(resource, 1, table);
 
-    return (u8 *)offsets + offsets[index] + index * sizeof(*offsets);
+    return oef2ObjectAt(offsets, index);
 }
 
 /* DEBT(CAST): raw OEF2 table offsets */
