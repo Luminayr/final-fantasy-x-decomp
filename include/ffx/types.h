@@ -5995,6 +5995,26 @@ typedef struct ParticleOrientationKey {
     ScriptWorkRef orientation;
 } ParticleOrientationKey;
 
+typedef struct ParticleNormalKey {
+    s32 frame;
+    s16 groupIndex;
+    s16 pad06;
+    float scale;
+    ParticlePointBurst burst;
+    u8 pad0F;
+    ScriptWorkRef position;
+    ScriptWorkRef direction;
+    ScriptWorkRef normal;
+} ParticleNormalKey;
+
+/* The selected point callback determines the event layout. The orientation
+ * key has no scale word, so its burst and destination fields occur earlier. */
+typedef union ParticlePointEvent {
+    ParticleDirectionKey direction;
+    ParticleOrientationKey orientation;
+    ParticleNormalKey normal;
+} ParticlePointEvent;
+
 typedef struct ParticleInterpolateKey {
     u8 pad0[4];
     u8 count;

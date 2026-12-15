@@ -10,7 +10,8 @@
 #include "ffx/v6.h"
 #include "../particle_angle.h"
 
-void func_002856F0(ScriptWork *base, ParticleOrientationKey *ev, T6_PrEnt *ctx) {
+void func_002856F0(ScriptWork *base, const ParticlePointEvent *event, T6_PrEnt *ctx) {
+    const ParticleOrientationKey *ev = &event->orientation;
     ParticleTimedPoints *w;
     int cnt;
 
@@ -23,7 +24,7 @@ void func_002856F0(ScriptWork *base, ParticleOrientationKey *ev, T6_PrEnt *ctx) 
             } else {
                 w->remaining = cnt;
                 if (ev->position.classIndex != SCRIPT_CLASS_NONE && ev->orientation.classIndex != SCRIPT_CLASS_NONE) {
-                    if (func_0027F180(base, ev, func_00285540, &w->nextPoint,
+                    if (func_0027F180(base, event, func_00285540, &w->nextPoint,
                                     ev->groupIndex, ev->burst.randomOrder, ev->burst.count)) {
                         w->remaining--;
                     }

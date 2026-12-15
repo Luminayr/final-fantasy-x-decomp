@@ -166,7 +166,7 @@ void func_0027F178(void *packet, void *unused) {
 
 #include "ffx/t6.h"
 
-int func_0027F180(ScriptWork *base, void *ev, ParticlePointCallback cb, u16 *nextPoint, int groupIndex, int randomOrder, int burstCount)
+int func_0027F180(ScriptWork *base, const ParticlePointEvent *event, ParticlePointCallback cb, u16 *nextPoint, int groupIndex, int randomOrder, int burstCount)
 {
     ScriptWork *out;
     T6_LtGrp *grp;
@@ -186,7 +186,7 @@ int func_0027F180(ScriptWork *base, void *ev, ParticlePointCallback cb, u16 *nex
         idx = *nextPoint;
     }
     while (count != 0) {
-        cb(base, ev, &pts[grp->idx[idx]], &out);
+        cb(base, event, &pts[grp->idx[idx]], &out);
         if (out == 0) {
             return 0;
         }
