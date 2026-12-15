@@ -872,8 +872,18 @@ typedef struct {
     u8 pad290[0x50];
     ModelGifTag adTag;
     u8 pad2F0[0x10];
-    OpMdDrawReq request;
-    u8 pad368[0x28];
+    /* Only the first five quadwords of the request are copied. The VU
+     * loops reuse the tail for normalized color, UV scroll and specular. */
+    union {
+        OpMdDrawReq request;
+        struct {
+            u8 requestPrefix[0x50];
+            Vec4 color;
+            s32 uvScroll[4];
+            Vec4 specular;
+        } shading;
+    } state;
+    u8 pad380[0x10];
     u8 *normals; /* the clipping path uses this slot for screen coordinates */
     u8 *vertices;
     u8 *clip;
@@ -883,13 +893,20 @@ typedef struct {
     u_long128 savedS2, savedS1, savedS0;
 } ModelRenderScratch;
 
+/* The draw macros use consecutive quadword displacements from each base. */
+typedef char ModelRenderSlotCheck[
+    (offsetof(ModelRenderScratch, state.shading.uvScroll) == offsetof(ModelRenderScratch, state.shading.color) + 16 &&
+     offsetof(ModelRenderScratch, state.shading.specular) == offsetof(ModelRenderScratch, state.shading.color) + 32 &&
+     offsetof(ModelRenderScratch, savedS1) == offsetof(ModelRenderScratch, savedS2) + 16 &&
+     offsetof(ModelRenderScratch, savedS0) == offsetof(ModelRenderScratch, savedS2) + 32) ? 1 : -1];
+
 #define MODEL_RENDER(spr) ((ModelRenderScratch *)(spr))
 
 /* DEBT(CAST): The quad paths save a raw packet word on the stack.
  * Direct pointer loads change scheduling around the draw counters. */
 static inline u32 modelPacketWord(const u8 *scratch)
 {
-    return *(const u32 *)(scratch + offsetof(ModelRenderScratch, request.packet));
+    return *(const u32 *)(scratch + offsetof(ModelRenderScratch, state.request.packet));
 }
 
 /* Types 0x10, 0x20 and 0x22 skip two quadwords before the records.
@@ -935,18 +952,18 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
         D_004F3F80 = spIdx;
         nextSpr = spr + 0x2800;
         spr2 = spr;
-        reqBuf = &MODEL_RENDER(spr)->request;
+        reqBuf = &MODEL_RENDER(spr)->state.request;
         __asm__("" : "+r"(nextSpr), "+r"(spr2), "+r"(reqBuf) : "r"(spTab)); /* DEBT(ORDER): addiu $v1 before move $s3 */
         spTab[spIdx] = nextSpr;
     }
 
     OP_MD_COPY_QW(reqBuf, reqPtr);
-    OP_MD_COPY_QW(&MODEL_RENDER(spr)->request.uv, reqPtr + 0x10);
-    OP_MD_COPY_QW(&MODEL_RENDER(spr)->request.matrix, reqPtr + 0x20);
-    OP_MD_COPY_QW(&MODEL_RENDER(spr)->request.viewMatrix, reqPtr + 0x30);
+    OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.uv, reqPtr + 0x10);
+    OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.matrix, reqPtr + 0x20);
+    OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.viewMatrix, reqPtr + 0x30);
     {
         register u8 *src4 __asm__("$5") = reqPtr + 0x40;
-        OP_MD_COPY_QW(&MODEL_RENDER(spr)->request.x40, src4);
+        OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.x40, src4);
     }
     reqPtr = (u8 *)reqBuf;
     __asm__("" : "+r"(reqBuf)); /* DEBT(CSE): keep reqBuf in $s6 */
@@ -964,7 +981,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
         register u32 col __asm__("$6") = reqBuf->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */
         OP_MD_UNPACK_COLOR(col);
     }
-    OP_MD_SQC2_VF31(0x350, spr2);
+    OP_MD_STORE_COLOR(spr2);
     {
         register u32 *specPtr __asm__("$7") = &reqBuf->specular; /* DEBT(REG): unpack the specular word through the original argument register. */
         OP_MD_UNPACK_SPECULAR(specPtr, spr2);
@@ -1284,7 +1301,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
         }
     }
     __asm__("" : : "r"(omd), "r"(keepS1), "r"(keepS0)); /* DEBT(REG): keep $s2, $s1, $s0 live */
-    return MODEL_RENDER(spr)->request.packet;
+    return MODEL_RENDER(spr)->state.request.packet;
 }
 
 u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
@@ -1320,18 +1337,18 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
         D_004F3F80 = spIdx;
         nextSpr = spr + 0x2800;
         spr2 = spr;
-        reqBuf = &MODEL_RENDER(spr)->request;
+        reqBuf = &MODEL_RENDER(spr)->state.request;
         __asm__("" : "+r"(nextSpr), "+r"(spr2), "+r"(reqBuf) : "r"(spTab)); /* DEBT(ORDER): addiu $v1 before move $s3, keep $a1 live */
         spTab[spIdx] = nextSpr;
     }
 
     OP_MD_COPY_QW(reqBuf, reqPtr);
-    OP_MD_COPY_QW(&MODEL_RENDER(spr)->request.uv, reqPtr + 0x10);
-    OP_MD_COPY_QW(&MODEL_RENDER(spr)->request.matrix, reqPtr + 0x20);
-    OP_MD_COPY_QW(&MODEL_RENDER(spr)->request.viewMatrix, reqPtr + 0x30);
+    OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.uv, reqPtr + 0x10);
+    OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.matrix, reqPtr + 0x20);
+    OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.viewMatrix, reqPtr + 0x30);
     {
         register u8 *src4 __asm__("$5") = reqPtr + 0x40;
-        OP_MD_COPY_QW(&MODEL_RENDER(spr)->request.x40, src4);
+        OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.x40, src4);
     }
     reqPtr = (u8 *)reqBuf;
     __asm__("" : "+r"(reqBuf)); /* DEBT(CSE): keep reqBuf in $s6 for 0x34/0x38 accesses */
@@ -1349,7 +1366,7 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
         register u32 col __asm__("$6") = reqBuf->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */
         OP_MD_UNPACK_COLOR(col);
     }
-    OP_MD_SQC2_VF31(0x350, spr2);
+    OP_MD_STORE_COLOR(spr2);
     {
         register u32 *specPtr __asm__("$7") = &reqBuf->specular; /* DEBT(REG): unpack the specular word through the original argument register. */
         OP_MD_UNPACK_SPECULAR(specPtr, spr2);
@@ -1562,7 +1579,7 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
         D_004F3F80 = idx - 1;
     }
     __asm__("" : : "r"(omd), "r"(reqPtr), "r"(keepS2)); /* DEBT(REG): keep $s1, $s0, $s2 live */
-    return MODEL_RENDER(spr)->request.packet + 0x40;
+    return MODEL_RENDER(spr)->state.request.packet + 0x40;
 }
 
 u8 *func_002BCB60(OmdH *model, OpMdDrawReq *req)
@@ -1602,7 +1619,7 @@ u8 *func_002BCB60(OmdH *model, OpMdDrawReq *req)
         register u32 col __asm__("$6") = reqBuf->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */
         OP_MD_UNPACK_COLOR(col);
     }
-    OP_MD_SQC2_VF31(0x350, spr2);
+    OP_MD_STORE_COLOR(spr2);
     {
         register u32 *specPtr __asm__("$7") = &reqBuf->specular; /* DEBT(REG): unpack the specular word through the original argument register. */
         OP_MD_UNPACK_SPECULAR(specPtr, spr2);
@@ -1979,7 +1996,7 @@ next_prim:
         __asm__("" : "+r"(idx)); /* DEBT(TYPE): keep lb instead of lbu */
         D_004F3F80 = idx - 1;
     }
-    return MODEL_RENDER(spr)->request.packet;
+    return MODEL_RENDER(spr)->state.request.packet;
 }
 
 u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
@@ -2014,18 +2031,18 @@ u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
         D_004F3F80 = spIdx;
         spr2 = spr;
         nextSpr = spr + 0x1800;
-        reqBuf = &MODEL_RENDER(spr)->request;
+        reqBuf = &MODEL_RENDER(spr)->state.request;
         __asm__("" : "+r"(spr2), "+r"(nextSpr), "+r"(reqBuf)); /* DEBT(ORDER): move $t9, addiu $v1 before addiu $s6 */
         spTab[spIdx] = nextSpr;
     }
 
     OP_MD_COPY_QW(reqBuf, reqPtr);
-    OP_MD_COPY_QW(&MODEL_RENDER(spr)->request.uv, reqPtr + 0x10);
-    OP_MD_COPY_QW(&MODEL_RENDER(spr)->request.matrix, reqPtr + 0x20);
-    OP_MD_COPY_QW(&MODEL_RENDER(spr)->request.viewMatrix, reqPtr + 0x30);
+    OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.uv, reqPtr + 0x10);
+    OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.matrix, reqPtr + 0x20);
+    OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.viewMatrix, reqPtr + 0x30);
     {
         register u8 *src4 __asm__("$5") = reqPtr + 0x40;
-        OP_MD_COPY_QW(&MODEL_RENDER(spr)->request.x40, src4);
+        OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.x40, src4);
     }
     reqPtr = (u8 *)reqBuf;
     __asm__("" : "+r"(reqBuf)); /* DEBT(CSE): keep reqBuf in $s6 for 0x34/0x38 accesses */
@@ -2051,7 +2068,7 @@ u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
         register u32 col __asm__("$6") = reqBuf->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */
         OP_MD_UNPACK_COLOR(col);
     }
-    OP_MD_SQC2_VF31(0x350, spr2);
+    OP_MD_STORE_COLOR(spr2);
     {
         register u32 *specPtr __asm__("$7") = &reqBuf->specular; /* DEBT(REG): unpack the specular word through the original argument register. */
         OP_MD_UNPACK_SPECULAR(specPtr, spr2);
@@ -2213,7 +2230,7 @@ next_prim:
         __asm__("" : "+r"(idx)); /* DEBT(TYPE): keep lb instead of lbu */
         D_004F3F80 = idx - 1;
     }
-    return MODEL_RENDER(spr)->request.packet;
+    return MODEL_RENDER(spr)->state.request.packet;
 }
 
 u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
@@ -2244,7 +2261,7 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
         D_004F3F80 = spIdx;
         spr2 = spr;
         nextSpr = spr + 0x1800;
-        reqBuf = &MODEL_RENDER(spr)->request;
+        reqBuf = &MODEL_RENDER(spr)->state.request;
         __asm__("" : "+r"(spr2), "+r"(nextSpr), "+r"(reqBuf)); /* DEBT(ORDER): move $s4, addiu $v1 before addiu $s6 */
         spTab[spIdx] = nextSpr;
     }
@@ -2252,12 +2269,12 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
     {
         u8 *reqPtr = (u8 *)reqArg;
         OP_MD_COPY_QW(reqBuf, reqPtr);
-        OP_MD_COPY_QW(&MODEL_RENDER(spr)->request.uv, reqPtr + 0x10);
-        OP_MD_COPY_QW(&MODEL_RENDER(spr)->request.matrix, reqPtr + 0x20);
-        OP_MD_COPY_QW(&MODEL_RENDER(spr)->request.viewMatrix, reqPtr + 0x30);
+        OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.uv, reqPtr + 0x10);
+        OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.matrix, reqPtr + 0x20);
+        OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.viewMatrix, reqPtr + 0x30);
         {
             u8 *src4 = reqPtr + 0x40;
-            OP_MD_COPY_QW(&MODEL_RENDER(spr)->request.x40, src4);
+            OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.x40, src4);
         }
     }
     MMI_SQ_ZERO(0x1E0, spr2);
@@ -2283,7 +2300,7 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
         register u32 col __asm__("$15") = reqBuf->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */
         OP_MD_UNPACK_COLOR(col);
     }
-    OP_MD_SQC2_VF31(0x350, spr2);
+    OP_MD_STORE_COLOR(spr2);
     {
         register u32 *specPtr __asm__("$6") = &reqBuf->specular; /* DEBT(REG): unpack the specular word through the original argument register. */
         OP_MD_UNPACK_SPECULAR(specPtr, spr2);
@@ -2611,7 +2628,7 @@ next_prim:
         s32 idx = D_004F3F80;
         D_004F3F80 = idx - 1;
     }
-    return MODEL_RENDER(spr)->request.packet;
+    return MODEL_RENDER(spr)->state.request.packet;
 }
 
 u8 *op_md_one8(OmdH *omdArg, OpMdDrawReq *reqArg)
@@ -2648,18 +2665,18 @@ u8 *op_md_one8(OmdH *omdArg, OpMdDrawReq *reqArg)
         D_004F3F80 = spIdx;
         nextSpr = spr + 0x2800;
         spr2 = spr;
-        reqBuf = &MODEL_RENDER(spr)->request;
+        reqBuf = &MODEL_RENDER(spr)->state.request;
         __asm__("" : "+r"(spr2), "+r"(reqBuf)); /* DEBT(ORDER): move $s3 before addiu $s6 */
         spTab[spIdx] = nextSpr;
     }
 
     OP_MD_COPY_QW(reqBuf, reqPtr);
-    OP_MD_COPY_QW(&MODEL_RENDER(spr)->request.uv, reqPtr + 0x10);
-    OP_MD_COPY_QW(&MODEL_RENDER(spr)->request.matrix, reqPtr + 0x20);
-    OP_MD_COPY_QW(&MODEL_RENDER(spr)->request.viewMatrix, reqPtr + 0x30);
+    OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.uv, reqPtr + 0x10);
+    OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.matrix, reqPtr + 0x20);
+    OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.viewMatrix, reqPtr + 0x30);
     {
         u8 *src4 = reqPtr + 0x40;
-        OP_MD_COPY_QW(&MODEL_RENDER(spr)->request.x40, src4);
+        OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.x40, src4);
     }
     reqPtr = (u8 *)reqBuf;
     __asm__("" : "+r"(reqBuf)); /* DEBT(CSE): keep reqBuf in $s6 */
@@ -2677,7 +2694,7 @@ u8 *op_md_one8(OmdH *omdArg, OpMdDrawReq *reqArg)
         register u32 col __asm__("$6") = reqBuf->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */
         OP_MD_UNPACK_COLOR(col);
     }
-    OP_MD_SQC2_VF31(0x350, spr2);
+    OP_MD_STORE_COLOR(spr2);
     {
         register u32 *specPtr __asm__("$7") = &reqBuf->specular; /* DEBT(REG): unpack the specular word through the original argument register. */
         OP_MD_UNPACK_SPECULAR(specPtr, spr2);
@@ -2917,7 +2934,7 @@ next_prim:
         D_004F3F80 = idx - 1;
     }
     __asm__("" : : "r"(omd), "r"(keepS1), "r"(keepS0)); /* DEBT(REG): keep $s2, $s1, $s0 live */
-    return MODEL_RENDER(spr)->request.packet + 0x40;
+    return MODEL_RENDER(spr)->state.request.packet + 0x40;
 }
 
 u8 *op_md_one8_fog(OmdH *omdArg, OpMdDrawReq *reqArg)
@@ -2954,18 +2971,18 @@ u8 *op_md_one8_fog(OmdH *omdArg, OpMdDrawReq *reqArg)
         D_004F3F80 = spIdx;
         nextSpr = spr + 0x2800;
         spr2 = spr;
-        reqBuf = &MODEL_RENDER(spr)->request;
+        reqBuf = &MODEL_RENDER(spr)->state.request;
         __asm__("" : "+r"(spr2), "+r"(reqBuf)); /* DEBT(ORDER): move $t9 before addiu $s6 */
         spTab[spIdx] = nextSpr;
     }
 
     OP_MD_COPY_QW(reqBuf, reqPtr);
-    OP_MD_COPY_QW(&MODEL_RENDER(spr)->request.uv, reqPtr + 0x10);
-    OP_MD_COPY_QW(&MODEL_RENDER(spr)->request.matrix, reqPtr + 0x20);
-    OP_MD_COPY_QW(&MODEL_RENDER(spr)->request.viewMatrix, reqPtr + 0x30);
+    OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.uv, reqPtr + 0x10);
+    OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.matrix, reqPtr + 0x20);
+    OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.viewMatrix, reqPtr + 0x30);
     {
         u8 *src4 = reqPtr + 0x40;
-        OP_MD_COPY_QW(&MODEL_RENDER(spr)->request.x40, src4);
+        OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.x40, src4);
     }
     reqPtr = (u8 *)reqBuf;
     __asm__("" : "+r"(reqBuf)); /* DEBT(CSE): keep reqBuf in $s6 */
@@ -2983,7 +3000,7 @@ u8 *op_md_one8_fog(OmdH *omdArg, OpMdDrawReq *reqArg)
         register u32 col __asm__("$6") = reqBuf->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */
         OP_MD_UNPACK_COLOR(col);
     }
-    OP_MD_SQC2_VF31(0x350, spr2);
+    OP_MD_STORE_COLOR(spr2);
     {
         register u32 *specPtr __asm__("$7") = &reqBuf->specular; /* DEBT(REG): unpack the specular word through the original argument register. */
         OP_MD_UNPACK_SPECULAR(specPtr, spr2);
@@ -3167,7 +3184,7 @@ next_prim:
         D_004F3F80 = idx - 1;
     }
     __asm__("" : : "r"(omd), "r"(reqPtr), "r"(keepS2)); /* DEBT(REG): keep $s1, $s0, $s2 live */
-    return MODEL_RENDER(spr)->request.packet + 0x40;
+    return MODEL_RENDER(spr)->state.request.packet + 0x40;
 }
 
 u8 *func_002C9B78(OmdH *omdArg, OpMdDrawReq *reqArg)
@@ -3198,18 +3215,18 @@ u8 *func_002C9B78(OmdH *omdArg, OpMdDrawReq *reqArg)
         nextSpr = spr + 0x1800;
         spr2 = spr;
         __asm__("" : "+r"(nextSpr), "+r"(spr2)); /* DEBT(ORDER): keep addiu $v1 and move $s5 before addiu $s6 */
-        reqBuf = &MODEL_RENDER(spr)->request;
+        reqBuf = &MODEL_RENDER(spr)->state.request;
         __asm__("" : "+r"(reqBuf)); /* DEBT(CSE): keep reqBuf in $s6 */
         spTab[spIdx] = nextSpr;
     }
 
     OP_MD_COPY_QW(reqBuf, reqPtr);
-    OP_MD_COPY_QW(&MODEL_RENDER(spr)->request.uv, reqPtr + 0x10);
-    OP_MD_COPY_QW(&MODEL_RENDER(spr)->request.matrix, reqPtr + 0x20);
-    OP_MD_COPY_QW(&MODEL_RENDER(spr)->request.viewMatrix, reqPtr + 0x30);
+    OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.uv, reqPtr + 0x10);
+    OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.matrix, reqPtr + 0x20);
+    OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.viewMatrix, reqPtr + 0x30);
     {
         register u8 *src4 __asm__("$5") = reqPtr + 0x40;
-        OP_MD_COPY_QW(&MODEL_RENDER(spr)->request.x40, src4);
+        OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.x40, src4);
     }
     reqPtr = (u8 *)reqBuf;
 
@@ -3234,7 +3251,7 @@ u8 *func_002C9B78(OmdH *omdArg, OpMdDrawReq *reqArg)
         register u32 col __asm__("$7") = reqBuf->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */
         OP_MD_UNPACK_COLOR(col);
     }
-    OP_MD_SQC2_VF31(0x350, spr2);
+    OP_MD_STORE_COLOR(spr2);
     fogVal = func_002B7320();
     {
         register u32 fog __asm__("$7") = fogVal;
@@ -3356,7 +3373,7 @@ done_prims:
         s32 idx = D_004F3F80;
         D_004F3F80 = idx - 1;
     }
-    return MODEL_RENDER(spr)->request.packet;
+    return MODEL_RENDER(spr)->state.request.packet;
 }
 
 void func_002CA930(OmdH *omdArg, OpMdDrawReq *reqArg, const Oef2Texture *envTexArg, float param)
@@ -3388,7 +3405,7 @@ void func_002CA930(OmdH *omdArg, OpMdDrawReq *reqArg, const Oef2Texture *envTexA
         register u32 col __asm__("$6") = reqBuf->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */
         OP_MD_UNPACK_COLOR(col);
     }
-    OP_MD_SQC2_VF31(0x350, spr);
+    OP_MD_STORE_COLOR(spr);
     {
         register u32 *specPtr __asm__("$7") = &reqBuf->specular; /* DEBT(REG): unpack the specular word through the original argument register. */
         OP_MD_UNPACK_SPECULAR(specPtr, spr);
@@ -3543,7 +3560,7 @@ u8 *func_002CBCC0(OmdH *omdArg, OpMdDrawReq *reqArg, s32 zValArg, u32 alphaRegAr
         register u32 col __asm__("$6") = reqBuf->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */
         OP_MD_UNPACK_COLOR(col);
     }
-    OP_MD_SQC2_VF31(0x350, spr2);
+    OP_MD_STORE_COLOR(spr2);
     {
         register u32 *specPtr __asm__("$7") = &reqBuf->specular; /* DEBT(REG): unpack the specular word through the original argument register. */
         OP_MD_UNPACK_SPECULAR(specPtr, spr2);
@@ -3758,7 +3775,7 @@ next_prim:
         register s32 idx __asm__("$3") = D_004F3F80;
         D_004F3F80 = idx - 1;
     }
-    return MODEL_RENDER(spr)->request.packet;
+    return MODEL_RENDER(spr)->state.request.packet;
 }
 
 #include "op_shape_vu0.h"
