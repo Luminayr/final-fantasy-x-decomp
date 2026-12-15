@@ -3555,7 +3555,7 @@ int op_get_chr_status_stone(Chr *key);
 int func_0029B560(void);
 u16 func_0029B680(void);
 void func_0029B6D8(void);
-void func_0029B808(void);
+void func_0029B808(OpusPool *pool);
 void func_0029B810(int unused0, int unused1, int unused2);
 void func_0029B818(void);
 int func_0029B830(int a);

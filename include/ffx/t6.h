@@ -82,7 +82,7 @@ void func_001AAC18(float a, float b);
 void MsCameraGetPosNow(int i, float *out);
 void func_001AA360(float *a, float *b, float x, float y);
 void func_001AA3A8(void);
-void opus_camera_limit(void *obj300, int v);
+void opus_camera_limit(OpusPool *pool);
 int func_001A6828(int h);
 
 /* ---- func_00263DE8 ---- */

@@ -178,7 +178,7 @@ void opu_debug_check(void)
 do_reload:
             func_206C380();
             flag = 1;
-            ((void (*)(OpusPool *))func_0029B808)(obj0);
+            func_0029B808(obj0);
             func_2069D88();
             op_oef2_tex_clut_ovl_clear(0xFFFFFFFFU);
             if (hw->h40 & 0x10) {
@@ -256,12 +256,12 @@ do_reload:
             if (p3 & 0x1) {
                 idx--;
                 if (idx < 0) {
-                    idx = *(u16 *)((u8 *)obj0 + 0x38) - 1;
+                    idx = obj0->cur_used - 1;
                 }
             }
             if (p3 & 0x2) {
                 idx++;
-                if (idx >= *(u16 *)((u8 *)obj0 + 0x38)) {
+                if (idx >= obj0->cur_used) {
                     idx = 0;
                 }
             }
@@ -289,30 +289,30 @@ do_reload:
     {
         s16 bank = (s16)DBG.h8;
         s16 idx = DBG.h6;
-        s16 *tbl = *(s16 **)((u8 *)obj0 + (bank << 2) + 0x10);
+        s16 *tbl = obj0->slots.lists[bank];
         s16 slot = tbl[idx];
         if (slot >= 0) {
-            u8 *sub = *(u8 **)((u8 *)obj0 + 0x20) + (slot << 8);
+            ScriptSub *sub = &obj0->slots.subs[slot];
             if (pad[0] & 0x20) {
                 p3 = pad[3];
-                if (p3 & 0x8000) *(float *)(sub + 0x40) -= 8.0f;
-                if (p3 & 0x2000) *(float *)(sub + 0x40) += 8.0f;
-                if (p3 & 0x1000) *(float *)(sub + 0x44) -= 8.0f;
-                if (p3 & 0x4000) *(float *)(sub + 0x44) += 8.0f;
-                if (p3 & 0x0004) *(float *)(sub + 0x48) -= 8.0f;
-                if (p3 & 0x0008) *(float *)(sub + 0x48) += 8.0f;
-                if (p3 & 0x0001) *(float *)(sub + 0x4C) -= 8.0f;
-                if (p3 & 0x0002) *(float *)(sub + 0x4C) += 8.0f;
+                if (p3 & 0x8000) sub->v40[0] -= 8.0f;
+                if (p3 & 0x2000) sub->v40[0] += 8.0f;
+                if (p3 & 0x1000) sub->v40[1] -= 8.0f;
+                if (p3 & 0x4000) sub->v40[1] += 8.0f;
+                if (p3 & 0x0004) sub->v40[2] -= 8.0f;
+                if (p3 & 0x0008) sub->v40[2] += 8.0f;
+                if (p3 & 0x0001) sub->f4C -= 8.0f;
+                if (p3 & 0x0002) sub->f4C += 8.0f;
             }
             if (pad[0] & 0x10) {
-                if (pad[3] & 0x8000) *(float *)(sub + 0x30) -= 16.0f;
-                if (pad[3] & 0x2000) *(float *)(sub + 0x30) += 16.0f;
-                if (pad[3] & 0x1000) *(float *)(sub + 0x34) -= 16.0f;
-                if (pad[3] & 0x4000) *(float *)(sub + 0x34) += 16.0f;
-                if (pad[3] & 0x0004) *(float *)(sub + 0x38) -= 16.0f;
-                if (pad[3] & 0x0008) *(float *)(sub + 0x38) += 16.0f;
-                if (pad[3] & 0x0001) *(float *)(sub + 0x3C) -= 16.0f;
-                if (pad[3] & 0x0002) *(float *)(sub + 0x3C) += 16.0f;
+                if (pad[3] & 0x8000) sub->v30[0] -= 16.0f;
+                if (pad[3] & 0x2000) sub->v30[0] += 16.0f;
+                if (pad[3] & 0x1000) sub->v30[1] -= 16.0f;
+                if (pad[3] & 0x4000) sub->v30[1] += 16.0f;
+                if (pad[3] & 0x0004) sub->v30[2] -= 16.0f;
+                if (pad[3] & 0x0008) sub->v30[2] += 16.0f;
+                if (pad[3] & 0x0001) sub->f3C -= 16.0f;
+                if (pad[3] & 0x0002) sub->f3C += 16.0f;
             }
         }
     }
@@ -528,7 +528,7 @@ void func_0029B7D8(void) {
     D_0054D5E8[0]->callbacks->pool.releaseParticles(0);
 }
 
-void func_0029B808(void) {
+void func_0029B808(OpusPool *unusedPool) {
     opus_ffxfocus_free();
 }
 
@@ -627,8 +627,8 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
     case 0x1000:
         func_002967E8(th, pc);
         v = func_001CE8E0();
-        if (D_007649A0 != 0 && *(s16 *)((u8 *)th + 0x3B8) != 0) {
-            v = *(s16 *)((u8 *)th + 0x3B8);
+        if (D_007649A0 != 0 && (s16)th->h3B8 != 0) {
+            v = (s16)th->h3B8;
         }
         if (v != (s16)pc[1]) {
             pc += 3;
@@ -640,8 +640,8 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
     case 0x2000:
         func_002967E8(th, pc);
         v = func_001CE8E0();
-        if (D_007649A0 != 0 && *(s16 *)((u8 *)th + 0x3B8) != 0) {
-            v = *(s16 *)((u8 *)th + 0x3B8);
+        if (D_007649A0 != 0 && (s16)th->h3B8 != 0) {
+            v = (s16)th->h3B8;
         }
         if (v == (s16)pc[1]) {
             pc += 3;
@@ -767,7 +767,7 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
         VU0_OP("vwaitq");
         VU0_OP("vaddq.x $vf31, $vf0, Q");
         VU0_SQC2(31, 0x10, th);
-        f = *(float *)((u8 *)th + 0x10);
+        f = th->v10[0];
         switch (th->flags & 0xF00) {
         case 0x000:
             if (f < 0.4f) {
@@ -905,10 +905,10 @@ u16 *opu_jump_etc2(ScriptThread *th, u16 *pc)
     case 0x3000: {
         Chr *chr = owu_chr_hd[sub->characterId];
         if (func_00110758(chr) == 0) {
-            register int cur __asm__("$17");
+            register int cur __asm__("$17"); /* DEBT(REG): retain the status index in s1 across the character checks */
             cur = ((int (*)(Chr *))opus_get_chr_status_index)(chr);
             if (cur >= 0) {
-                register int tmp __asm__("$3") = cur << 5;
+                register int tmp __asm__("$3") = cur * sizeof(OpCharacterStatus); /* DEBT(REG): shift the status index into v1 instead of s1 */
                 u8 prev;
                 re = (OpCharacterStatus *)((u8 *)owu_chr_status + tmp);
                 cur = func_00110560(chr);
@@ -1090,9 +1090,9 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
 
     switch (((s16)th->flags & 0xF000) >> 12) {
     case 0: {
-        register u8 v __asm__("$5") = *(u8 *)((u8 *)e + 0x10); /* DEBT(REG): pass the resolved character byte through a1. */
+        register u8 v __asm__("$5") = e->targets[0]; /* DEBT(REG): pass the resolved character byte through a1. */
         if (v == 0xFF) {
-            v = *(u8 *)((u8 *)e + 0x18);
+            v = e->sources[0];
         }
         sub->characterId = v;
         pc += 1;
@@ -1132,7 +1132,7 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
         id = pc[1];
         idx = opus_get_chr_status_index_by_chrno(id);
         if (idx >= 0) {
-            register int off __asm__("$4") = idx << 5; /* DEBT(REG): form the character-number lookup offset in a0. */
+            register int off __asm__("$4") = idx * sizeof(OpCharacterStatus); /* DEBT(REG): form the character-number lookup offset in a0. */
             register OpCharacterStatus *re __asm__("$2") = (OpCharacterStatus *)((u8 *)owu_chr_status + off); /* DEBT(REG): use v0 for the status entry before reading the character index. */
             __asm__("" : "+r"(re)); /* DEBT(ORDER): finish the character-number lookup before loading the index. */
             sub->characterId = re->characterIndex;
@@ -1153,7 +1153,7 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
         break;
     }
     case 8:
-        sub->characterId = *(u8 *)((u8 *)e + 0x18);
+        sub->characterId = e->sources[0];
         pc += 1;
         break;
     case 9:
@@ -1164,7 +1164,7 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
         } else {
             int idx = opus_get_chr_status_index(w, 0, 0);
             if (idx >= 0) {
-                register int off __asm__("$4") = idx << 5; /* DEBT(REG): form the handle lookup offset in a0. */
+                register int off __asm__("$4") = idx * sizeof(OpCharacterStatus); /* DEBT(REG): form the handle lookup offset in a0. */
                 register OpCharacterStatus *re __asm__("$2") = (OpCharacterStatus *)((u8 *)owu_chr_status + off); /* DEBT(REG): use v0 for the resolved handle entry. */
                 __asm__("" : "+r"(re)); /* DEBT(ORDER): finish the handle lookup before loading the index. */
                 sub->characterId = re->characterIndex;
@@ -1294,7 +1294,7 @@ u16 *opu_en_on(ScriptThread *th, u16 *pc)
     return pc;
 }
 
-void opus_camera_limit(void *obj300, int v);
+void opus_camera_limit(OpusPool *pool);
 void func_001AAC18(float a, float b);
 void func_001AA360(float *a, float *b, float c, float d);
 void func_001AA3A8(void);
@@ -1353,9 +1353,9 @@ u16 *func_0029CBD0(ScriptThread *arg0, u16 *pc)
         func_002B5978(sub->v40, sub->pos, 16.0f);
         break;
     case 6: {
-        register float d __asm__("$f1") = (s16)pc[1];
-        register float r __asm__("$f1");
-        register float pi __asm__("$f12");
+        register float d __asm__("$f1") = (s16)pc[1]; /* DEBT(REG): convert the depth operand in f1 before adding the bias */
+        register float r __asm__("$f1"); /* DEBT(REG): reuse f1 for the signed roll operand */
+        register float pi __asm__("$f12"); /* DEBT(REG): accumulate the roll angle in the argument register f12 */
         MsCameraSetScrDpt(cam, d + 1024.0f);
         pi = 3.141592f;
         r = (s16)pc[2];
@@ -1378,7 +1378,7 @@ u16 *func_0029CBD0(ScriptThread *arg0, u16 *pc)
         break;
     case 9:
         D_00703FFC = pc[1] + 0x1000;
-        ((void (*)(void *))opus_camera_limit)(&th->pool);
+        opus_camera_limit(&th->pool);
         break;
     case 10:
         D_00703FFC = 0;
@@ -1759,31 +1759,46 @@ u16 *func_0029D8B8(ScriptThread *th, u16 *pc) {
 }
 
 
+/* The sprite command borrows the start of the thread for its DMA chain. */
+typedef struct {
+    u64 dma[2];
+    u64 gif[2];
+    u16 tex0[4];
+    u64 tex0Reg;
+    GsAdPacket tex1;
+    u_long128 st0;
+    u_long128 rgbaq;
+    u_long128 xyz0;
+    u_long128 st1;
+    u_long128 xyz1;
+    u_long128 restoreTex1;
+} OpSpritePacket;
+
 void func_0029D9C0(ScriptThread *th, ScriptSub *sub, u16 *target)
 {
-    u8 *pkt = (u8 *)th;
+    OpSpritePacket *pkt = (OpSpritePacket *)th;
 
     {
         u64 tag0 = 0x70000009ULL;
-        *(u64 *)(pkt + 0x00) = tag0;
+        pkt->dma[0] = tag0;
     }
-    *(u64 *)(pkt + 0x10) = 0x800B400000008001ULL;
-    *(u64 *)(pkt + 0x18) = 0x00000000E42412EEULL;
-    *(u16 *)(pkt + 0x20) = target[0];
-    *(u16 *)(pkt + 0x22) = target[1];
-    *(u16 *)(pkt + 0x24) = target[2];
-    *(u16 *)(pkt + 0x26) = target[3];
-    *(u64 *)(pkt + 0x28) = 6ULL;
-    *(u64 *)(pkt + 0x30) = 1ULL;
-    *(u64 *)(pkt + 0x38) = 0x14ULL;
-    *(u_long128 *)(pkt + 0x40) = (u_long128)0x000000003F8000000000000000000000;
-    *(u_long128 *)(pkt + 0x50) = (u_long128)0x00000080000000800000008000000080;
-    *(u_long128 *)(pkt + 0x60) = (u_long128)0x00000000FFFFFFFE0000780000007200;
-    *(u_long128 *)(pkt + 0x70) = (u_long128)0x000000003F8000003F8000003F800000;
-    *(u_long128 *)(pkt + 0x80) = (u_long128)0x00000000FFFFFFFE0000880000008000;
+    pkt->gif[0] = 0x800B400000008001ULL;
+    pkt->gif[1] = 0x00000000E42412EEULL;
+    pkt->tex0[0] = target[0];
+    pkt->tex0[1] = target[1];
+    pkt->tex0[2] = target[2];
+    pkt->tex0[3] = target[3];
+    pkt->tex0Reg = 6ULL;
+    pkt->tex1.data = 1ULL;
+    pkt->tex1.reg = 0x14ULL;
+    pkt->st0 = (u_long128)0x000000003F8000000000000000000000;
+    pkt->rgbaq = (u_long128)0x00000080000000800000008000000080;
+    pkt->xyz0 = (u_long128)0x00000000FFFFFFFE0000780000007200;
+    pkt->st1 = (u_long128)0x000000003F8000003F8000003F800000;
+    pkt->xyz1 = (u_long128)0x00000000FFFFFFFE0000880000008000;
     {
         u_long128 *gs = (u_long128 *)&D_006F2CE0;
-        *(u_long128 *)(pkt + 0x90) = gs[GS_ENV_TEX1_QWORD];
+        pkt->restoreTex1 = gs[GS_ENV_TEX1_QWORD];
     }
     func_002DA610(0, 0);
     {
@@ -1798,7 +1813,7 @@ void func_001AF2E8(float *out);
 int op_point_get_line_circle(float *out1, float *out2, float cx, float cz, float r, float x0, float z0, float x1, float z1);
 void func_002B3120(u32 color, u8 a, u8 b);
 
-void opus_camera_limit(void *obj300, int v) {
+void opus_camera_limit(OpusPool *pool) {
     float v0[4];
     float v1[4];
     float v2[4];
@@ -1812,7 +1827,7 @@ void opus_camera_limit(void *obj300, int v) {
         MsCameraGetPosNow(0, v1);
         dpt = MsCameraGetScrDpt();
         if (op_point_get_line_circle(v3, v4, v2[0], v2[2], 120.0f, v0[0], v0[2], v1[0], v1[1]) != 0) {
-            int cam = *(int *)((u8 *)obj300 + 0x5C);
+            int cam = pool->camera;
             float d;
 
             v3[1] = v0[1];
