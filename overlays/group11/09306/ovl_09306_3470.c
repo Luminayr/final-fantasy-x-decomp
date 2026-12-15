@@ -39,9 +39,8 @@ void func_01B03470(Arg3470 *a)
         } else {
             n->prev->next = n->next;
         }
-        n->parent = 0;
         n->prev = n;
-        __asm__ volatile("" ::: "memory");
         n->next = n;
+        n->parent = 0;
     }
 }

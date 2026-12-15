@@ -103,10 +103,9 @@ void func_01B0A180(ArgA180 *a0)
             p14 = a0->p14;
             a2->b14C = 0;
             __asm__ volatile("" : "+r"(p08), "+r"(mp), "+r"(p10), "+r"(p14) : "m"(a2->b14C));
-            a2->p148 = p10;
             a2->p144 = p14;
-            __asm__ volatile("" : "+r"(p08) : "m"(a2->p144));
             a2->p12C = p08;
+            a2->p148 = p10;
             m[0] = s0;
             m[1] = s2;
             func_01B0A740(mp);

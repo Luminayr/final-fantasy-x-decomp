@@ -43,16 +43,16 @@ void ovl_09194_01b0a078(ArgA078 *a0) {
         TrailAttachment *ring = a0->trail;
         register void *a1 __asm__("$5"); /* DEBT(REG): Keep the node in a1 while loading the setup fields. */
         ShapeAnimation *t0;
-        register void *a2 __asm__("$6"); /* DEBT(REG): Prepare the null second argument in a2 before the last field loads. */
+        void *a2; /* DEBT(REG): Prepare the null second argument in a2 before the last field loads. */
         TrailTransform *tip;
-        register s32 a3 __asm__("$7"); /* DEBT(REG): Keep the repeat count in a3 across initialization. */
+        s32 a3; /* DEBT(REG): Keep the repeat count in a3 across initialization. */
         n->root = root;
         a1 = n;
         __asm__ volatile("" : : "r"(a1)); /* DEBT(ORDER): Establish the node argument before loading the animation. */
-        t0 = a0->sprite;
         a2 = 0;
-        tip = a0->tip;
+        t0 = a0->sprite;
         a3 = 0;
+        tip = a0->tip;
         n->cursor = 0;
         n->cooldown = 0;
         {
@@ -62,10 +62,9 @@ void ovl_09194_01b0a078(ArgA078 *a0) {
             n->trail = ring;
             n->tip = tip;
             n->sprite = t0;
-            n->gapOpacity = f0;
-            __asm__ volatile("" : : "f"(f0), "r"(model) : "memory"); /* DEBT(ORDER): Separate the two opacity stores. */
-            n->model = model;
             n->stripOpacity = f0;
+            n->gapOpacity = f0;
+            n->model = model;
         }
         n->gradedCallbackId = func_002B2E10(fn0, a1, a2, a3);
     }

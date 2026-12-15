@@ -298,12 +298,11 @@ again:
             /* DEBT(ORDER): Form the actor address before storing the initial ramp value. */
             asm volatile("" : : "r"(&w->actor));
             p->ramp.value = 1.0f;
-            a.ramp.object = &w->actor;
-            /* DEBT(ORDER): Finish the object store before copying the argument pointer. */
-            asm volatile("" : : "m"(a.ramp.object));
-            rampArgs = p;
-            /* DEBT(ORDER): Set up a0 before the duration store in the call delay slot. */
             asm volatile("" : "+r"(rampArgs));
+            /* DEBT(ORDER): Finish the object store before copying the argument pointer. */
+            a.ramp.object = &w->actor;
+            /* DEBT(ORDER): Set up a0 before the duration store in the call delay slot. */
+            rampArgs = p;
             p->ramp.duration = 10;
             func_01B0D840(rampArgs);
         }

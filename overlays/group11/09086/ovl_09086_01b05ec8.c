@@ -287,10 +287,9 @@ void ovl_09086_01b05ec8(Arg5EC8 *arg0) {
                     __asm__("" : "+f"(f28), "+r"(st) : "f"(cm40), "f"(d90));
                     g_sym_0b18 = st + 1;
                     __asm__("" : : "m"(g_sym_0b18) : "memory");
-                    s5->f354 = cm40;
                     s5->f358 = d90;
-                    __asm__("" : "+f"(f28) : "m"(s5->f358) : "memory");
                     s5->f28 = f28;
+                    s5->f354 = cm40;
                 }
             }
             break;

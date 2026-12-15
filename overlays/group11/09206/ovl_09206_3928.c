@@ -74,7 +74,7 @@ void func_01B03928(void)
     func_01B012B0();
     {
         /* DEBT(REG): Keep the first motion address in a0 during reset. */
-        register MotionControl *motion0 __asm__("$4") = D_01B0C808;
+        MotionControl *motion0 = D_01B0C808;
         MotionControl *motion1 = D_01B0C828;
         /* DEBT(REG): Keep the third motion address in a2 while clearing rotations. */
         register MotionControl *motion2 __asm__("$6") = D_01B0C848;
@@ -94,8 +94,8 @@ void func_01B03928(void)
         s->mesh.rotation.values[10] = 0.0f;
         s->mesh.rotation.values[11] = 0.0f;
         s->drawTask = 0;
-        s->meshTask = 0;
         motion0->done = enabled;
+        s->meshTask = 0;
         motion1->done = enabled;
         motion2->done = enabled;
         D_01B0C868->done = enabled;
