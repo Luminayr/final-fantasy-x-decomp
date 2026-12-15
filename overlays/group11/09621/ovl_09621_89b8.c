@@ -831,7 +831,7 @@ again:
                 /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                 a0p = p;
                 /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
-                __asm__("" : "+r"(a0p) : : "memory");
+                __asm__("" : "+r"(a0p), "=f"(rate), "=m"(((u8 *)&a.fade.object)[0]) : "m"(w->fade.target[1]) : "memory");
                 *(volatile float *)&w->fade.color[3] = f0;
                 *(volatile float *)&w->fade.color[2] = f0;
                 *(volatile float *)&w->fade.color[1] = f0;
@@ -839,7 +839,6 @@ again:
                 *(volatile float *)&w->fade.target[2] = f255;
                 *(volatile float *)&w->fade.target[1] = f255;
                 /* DEBT(FAKE): Model a partial store to preserve field ordering. */
-                __asm__("" : "=f"(rate), "=m"(((u8 *)&a.fade.object)[0]) : "m"(w->fade.target[1]));
                 rate = 0.2f;
                 a.fade.object = fp;
                 p->fade.rate = rate;

@@ -405,12 +405,11 @@ retry:
                 register s32 flag __asm__("$6");
                 void **a0;
                 __asm__ volatile("" : "+r"(e3bc));
-                __asm__("" : "+r"(a68));
                 one = 1;
                 *(u8 volatile *)&p19B0->b14C = one;
                 e390 = D_01B0E390;
                 st.s10.u10.p[0] = p1D50;
-                __asm__ volatile("" : : "m"(st.s10.u10.p[0]));
+                __asm__ volatile("" : "+r"(a68) : "m"(st.s10.u10.p[0]));
                 flag = 1;
                 cmd[1] = a68;
                 a0 = cmd;

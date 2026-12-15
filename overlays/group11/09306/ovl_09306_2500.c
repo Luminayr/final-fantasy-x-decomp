@@ -286,11 +286,10 @@ case_0:
             a0m = msg0.w;
             f0 = 1.0f;
             s0->f28 = f1;
-            __asm__ volatile("" : "+f"(f0), "+r"(a0m) : : "memory");
             s0->f2C = f0;
             msg0.w[0] = s3;
             msg0.w[2] = s0;
-            __asm__ volatile("" : "+r"(a0m) : : "memory");
+            __asm__ volatile("" : "+f"(f0), "+r"(a0m) :  : "memory");
             msg0.w[3] = s2;
             s0->w20 = 0;
             __asm__ volatile("" : "+r"(a0m) : : "memory");

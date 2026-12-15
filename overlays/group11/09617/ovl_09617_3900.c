@@ -237,11 +237,9 @@ retry:
                     __asm__ volatile("" : : "m"(p->e));
                     s1 = s + 0x280;
                     v1 = s + 0x590;
-                    __asm__ volatile("" : "+r"(v1));
                     s3 = (u8 *)0x01B00000;
-                    __asm__ volatile("" : "+r"(s3));
                     v0 = (u8 *)0x01B00000;
-                    __asm__ volatile("" : "+r"(v0));
+                    __asm__ volatile("" : "+r"(v1), "+r"(s3), "+r"(v0));
                     s3 += 0xB18;
                     arg.p.a = s1;
                     v0 += 0x8C0;
@@ -337,12 +335,11 @@ retry:
                         __asm__ volatile("" : "+r"(b38));
                         d = *(void **)(v0 - 516);
                         fdd0 = (u8 *)0x01B10000;
-                        __asm__ volatile("" : "+r"(fdd0));
                         v0 = s + 0x5E0;
                         arg.p.c = s7;
                         arg.p.d = d;
                         b38 += 0xB38;
-                        __asm__ volatile("" : "+r"(b38));
+                        __asm__ volatile("" : "+r"(fdd0), "+r"(b38));
                         arg.p.a = v0;
                         fdd0 -= 560;
                         {

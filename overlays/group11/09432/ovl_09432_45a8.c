@@ -282,11 +282,10 @@ void func_01B045A8(Ctx45A8 *a0)
                 s->f50 = c96;
                 s->f60 = c0;
                 s->f6C = c128;
-                __asm__ volatile("" : "+f"(t) :  : "memory");
                 t = 0.1f;
                 u20.s20.p00 = sub30;
                 ((float *)q)[1] = t;
-                __asm__ volatile("" : : : "memory");
+                __asm__ volatile("" : "+f"(t) :  : "memory");
                 q[2] = (void *)one;
                 func_01B05B58(a0_arg);
             }

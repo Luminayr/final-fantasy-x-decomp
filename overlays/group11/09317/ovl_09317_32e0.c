@@ -283,13 +283,12 @@ loop_1:
                 __asm__ volatile("" : "+r"(a1) : "m"(((int *)p8)[5]));
                 ((void **)p8)[4] = (void *)a1;
                 a0 = p8;
-                __asm__ volatile("" : "+r"(a0) : "m"(((void **)p8)[4]));
                 tmp = p1E00;
                 frame[10].p = p16C0;
                 frame[8].p = tmp;
                 p16C0 += 0x150;
                 tmp += 0x100;
-                __asm__ volatile("" : "+r"(tmp) : "m"(frame[8].p));
+                __asm__ volatile("" : "+r"(a0), "+r"(tmp) : "m"(((void **)p8)[4]), "m"(frame[8].p));
                 p1E00 = tmp;
                 func_01B0CAD0((Args *)a0);
             }
@@ -399,13 +398,12 @@ loop_1:
                         __asm__ volatile("" : "+r"(a1) : "m"(((int *)p8)[5]));
                         ((void **)p8)[4] = (void *)a1;
                         a0 = p8;
-                        __asm__ volatile("" : "+r"(a0) : "m"(((void **)p8)[4]));
                         tmp = p1E00;
                         frame[10].p = p16C0;
                         frame[8].p = tmp;
                         p16C0 += 0x150;
                         tmp += 0x100;
-                        __asm__ volatile("" : "+r"(tmp) : "m"(frame[8].p));
+                        __asm__ volatile("" : "+r"(a0), "+r"(tmp) : "m"(((void **)p8)[4]), "m"(frame[8].p));
                         p1E00 = tmp;
                         func_01B0CAD0((Args *)a0);
                     }

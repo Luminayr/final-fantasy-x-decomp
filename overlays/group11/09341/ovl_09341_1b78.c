@@ -248,12 +248,11 @@ again:
         __asm__ volatile("" : "+r"(pa00));
         fz = 0.0f;
         pa00 = (ColorObj1B78 *)((u32)pa00 + 0xA00);
-        __asm__ volatile("" : "+r"(pa00));
         f128 = 128.0f;
         k1 = 1;
         f05 = 0.05f;
         a0p = &msg;
-        __asm__ volatile("" : "+r"(a0p));
+        __asm__ volatile("" : "+r"(pa00), "+r"(a0p));
         pa00->f20 = f255;
         pa00->f30 = fz;
         pa00->f3C = f128;

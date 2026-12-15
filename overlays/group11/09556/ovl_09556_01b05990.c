@@ -345,12 +345,11 @@ retry:
             u.m1[0] = sub880;
             a0r = p1;
             /* DEBT(ORDER): Keep a0r live across the next packet setup step. */
-            __asm__ volatile("" : "+r"(a0r));
             u.m1[3] = t6a0;
             t6d0 = sub6d0;
             s6c0 = (u8 *)0x01B00000;
             /* DEBT(ORDER): Keep s6c0 live across the next packet setup step. */
-            __asm__ volatile("" : "+r"(s6c0));
+            __asm__ volatile("" : "+r"(a0r), "+r"(s6c0));
             u.m1[4] = sub700;
             s6c0 += 0x6C0;
             u.m1[5] = t6d0;

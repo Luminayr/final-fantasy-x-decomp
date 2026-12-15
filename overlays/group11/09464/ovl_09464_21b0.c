@@ -348,13 +348,12 @@ void func_01B021B0(Work09464 *work)
         s32 a2v;
         hv0 = 0x01B00000;
         /* DEBT(ORDER): Keep hv0 separate from the following address calculation. */
-        __asm__ volatile("" : "+r"(hv0));
         a0p = *(void **)(hv0 + 0x0410);
         a1v = 4;
         work->motion.factors[1] = f0;
         a2v = 0;
         /* DEBT(ORDER): Keep a1v, a2v live across the adjacent argument stores. */
-        __asm__ volatile("" : "+r"(a1v), "+r"(a2v));
+        __asm__ volatile("" : "+r"(hv0), "+r"(a1v), "+r"(a2v));
         work->motion.factors[0] = f0;
         res = func_002B49A0(a0p, a1v, a2v);
     }

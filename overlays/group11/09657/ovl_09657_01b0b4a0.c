@@ -537,11 +537,10 @@ retry:
                 *(volatile float *)(sc32 + 0x2C) = f048;
                 asm("" : "+r"(pos32) : "m"(*(float *)(sc32 + 0x2C)));
                 pos32 += 0x7150;
-                asm("" : "+r"(sc32), "+r"(rot32) : "r"(pos32), "m"(*(float *)(sc32 + 0x24)));
+                asm("" : "+r"(sc32), "+r"(rot32), "+m"(*(float *)(sc32 + 0x28)) : "r"(pos32), "m"(*(float *)(sc32 + 0x24)) : "$4");
                 *(volatile float *)(sc32 + 0x24) = 1.0f;
                 rot32 += 0x7770;
                 *(volatile float *)(sc32 + 0x28) = 1.0f;
-                asm("" : "+m"(*(float *)(sc32 + 0x28)) : : "$4");
                 m50.transform.position = pos32;
                 m50.transform.rotation = rot32;
                 m50.transform.scale = (Node30 *)sc32;

@@ -202,18 +202,16 @@ void func_01B03138(void)
 
     vp = (const u_long128 *)v;
     /* DEBT(ORDER): Keep vp live at this point to preserve instruction scheduling. */
-    __asm__("" : "+r"(vp));
     v[0] = 0.0f;
     v[1] = 0.0f;
     v[2] = -90000.0f;
     one = 1;
     /* DEBT(ORDER): Keep one live at this point to preserve instruction scheduling. */
-    __asm__("" : "+r"(one));
     s0 = D_01B09E00;
     p = s0->sub1400;
     i = 0;
     /* DEBT(ORDER): Keep i live at this point to preserve instruction scheduling. */
-    __asm__("" : "+r"(i));
+    __asm__("" : "+r"(vp), "+r"(one), "+r"(i));
     v[3] = 1.0f;
     do {
         /* DEBT(REG): Keep t in $7 to avoid an extra move. */

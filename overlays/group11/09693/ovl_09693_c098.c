@@ -490,14 +490,13 @@ void func_01B0C098(OvlCtxC098 *ctx)
           *((volatile float *) (&obj->origins[1].v.y)) = f21;
           side = 0;
           /* DEBT(ORDER): Load the side index before storing the homogeneous coordinate. */
-          asm volatile("" : "+r"(side));
           *((volatile float *) (&obj->origins[1].v.w)) = f20;
           fm12 = -12.0f;
           origin = st.slots[FIRST_ORIGIN];
           *(float *)&obj->origins[1].v.z = 0.0f;
           transform = st.slots[FIRST_TRANSFORM];
           /* DEBT(ORDER): Form the transform argument before the last position store. */
-          asm volatile("" : "+r"(transform));
+          asm volatile("" : "+r"(side), "+r"(transform));
           /* DEBT(FAKE): Repeated actor operands preserve its allocation through sequence setup. */
           asm("" : : "r"(&obj->actors[0]), "r"(&obj->actors[0]), "r"(&obj->actors[0]), "r"(&obj->actors[0]), "r"(&obj->actors[0]));
           obj->origins[1].v.x = fm12;

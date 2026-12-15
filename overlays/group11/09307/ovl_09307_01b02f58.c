@@ -172,13 +172,12 @@ void func_01B02F58(Task *task)
             Word *a0e;
             float f15 = 15.0f;
             a0e = &packet[0];
-            __asm__ volatile("" : "+r"(a0e));
             packet[0].ptr = p1320;
             p1490->f28 = f15;
             packet[2].ptr = p1490;
             *(s32 *)&p1490->f20 = 0;
             *(s32 *)&p1490->f24 = 0;
-            __asm__ volatile("" : : "m"(*(s32 *)&p1490->f24));
+            __asm__ volatile("" : "+r"(a0e) : "m"(*(s32 *)&p1490->f24));
             p1490->f2C = f20;
             packet[1].ptr = pA78;
             packet[3].ptr = p1170;
@@ -311,12 +310,11 @@ case10_body:
                     void *v0;
                     float f2;
                     a0 = p8;
-                    __asm__ volatile("" : "+r"(a0));
                     f1 = packet[1].f;
                     v0 = packet[0].ptr;
                     f2 = 0.02f;
                     packet[4].f = f0;
-                    __asm__ volatile("" : : "m"(packet[4].f));
+                    __asm__ volatile("" : "+r"(a0) : "m"(packet[4].f));
                     packet[5].f = f1;
                     packet[7].f = f0;
                     __asm__ volatile("" : : "m"(packet[7].f));
@@ -460,12 +458,11 @@ case10_body:
                     __asm__ volatile("" : "+r"(v0));
                     p8[1].ptr = p0A78;
                     v1 = 1;
-                    __asm__ volatile("" : "+r"(v1) : "m"(p8[1].ptr));
+                    __asm__ volatile("" : "+r"(v1) : "m"(p8[1].ptr), "m"(p8[5].i));
                     packet[10].ptr = p1580;
                     p8[3].ptr = p07C0;
                     packet[12].i = v0;
                     p8[5].i = v1;
-                    __asm__ volatile("" : : "m"(p8[5].i));
                     packet[8].ptr = p2048;
                     func_01B0D968(a0);
                 }
@@ -513,11 +510,10 @@ case10_body:
                 v1 = hv1 + 0x820;
                 p8[2].ptr = (void *)v0;
                 a0 = p8;
-                __asm__ volatile("" : "+r"(v1), "+r"(a0) : "m"(p8[1].ptr), "m"(p8[2].ptr));
                 packet[11].ptr = p1360;
                 p8[4].ptr = (void *)v1;
                 packet[13].ptr = p13D0;
-                __asm__ volatile("" : : "m"(packet[13].ptr));
+                __asm__ volatile("" : "+r"(v1), "+r"(a0) : "m"(p8[1].ptr), "m"(p8[2].ptr), "m"(packet[13].ptr));
                 p13D0->f20 = f0;
                 p13D0->f24 = f0;
                 __asm__ volatile("" : : "m"(p13D0->f24));

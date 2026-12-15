@@ -192,11 +192,10 @@ void func_01B1F7D8(TrailEffect *e)
         pt = 4;
         h2->pa = pa;
         g1 = group;
-        __asm__("" : "+r"(g1));
         h2->blend.bytes.alphafix = 0;
         h2->va = va;
         faces = (QuadPair *)(g1 + 1);
-        __asm__ volatile("" : "+r"(faces));
+        __asm__ volatile("" : "+r"(g1), "+r"(faces));
         h2->pc = pc1;
         h2->vc = vc;
         h2->na = 0;
@@ -287,12 +286,11 @@ void func_01B1F7D8(TrailEffect *e)
                 __asm__ volatile("" : "+r"(f_edge));
                 sidePtr = sp_;
                 z0 = 0;
-                __asm__ volatile("" : "+r"(f_edge), "+r"(z0));
                 centerPtr = cp;
                 c_inc++;
                 olderPtr = op;
                 vi = 3;
-                __asm__ volatile("" : "+r"(c_inc), "+r"(vi));
+                __asm__ volatile("" : "+r"(f_edge), "+r"(z0), "+r"(c_inc), "+r"(vi));
                 v1 = verts;
                 v2 = verts;
                 __asm__ volatile("" : "+r"(v1), "+r"(v2));

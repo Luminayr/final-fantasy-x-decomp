@@ -290,11 +290,10 @@ static inline void do_case_90(FadeObj *p4330) {
     s2 = (VecObj *)(s2_hi + 20336);
     s0 = &u.s.m70;
     s3 = (void *)(s3_hi + 3952);
-    __asm__ volatile("" : "+r"(s2), "+r"(s0), "+r"(s3));
     u.s.m70.p.a0 = s2;
     s5_hi = 0x01B00000;
     s1_hi = 0x01B00000;
-    __asm__ volatile("" : "+r"(s5_hi), "+r"(s1_hi));
+    __asm__ volatile("" : "+r"(s2), "+r"(s0), "+r"(s3), "+r"(s5_hi), "+r"(s1_hi));
     s1 = (CamTargetObj *)(s1_hi + 19584);
     s5 = (void *)(s5_hi + 22352);
     __asm__ volatile("" : "+r"(s1), "+r"(s5));

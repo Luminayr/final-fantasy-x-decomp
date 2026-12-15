@@ -183,11 +183,10 @@ again:
                 Args *a0;
                 p10->parent = p908_s0;
                 a0 = p10;
-                __asm__ volatile("" : "+r"(a0));
                 args.p10 = (void *)pea8;
                 p10->p8 = (void *)p6e0;
                 args.p20 = d528;
-                __asm__ volatile("" : : "m"(args.p20));
+                __asm__ volatile("" : "+r"(a0) : "m"(args.p20));
                 args.p1C = p1460;
                 args.p24 = 0;
                 func_01B0B528(a0);
@@ -290,13 +289,12 @@ again:
                         __asm__ volatile("" : : "m"(args.parent));
                         args.p8 = (void *)h6e0;
                         a0p = &args;
-                        __asm__ volatile("" : "+r"(a0p));
                         args.pC = p1510;
                         args.p10 = (void *)h6b0;
                         args.p14 = p14e0;
                         *(float *)(p14e0 + 0x20) = f1;
                         *(float *)(p14e0 + 0x24) = f1;
-                        __asm__ volatile("" : : "m"(*(float *)(p14e0 + 0x24)));
+                        __asm__ volatile("" : "+r"(a0p) : "m"(*(float *)(p14e0 + 0x24)));
                         *(float *)(p14e0 + 0x28) = f1;
                         args.node = p1690;
                         func_01B09C38(a0p);

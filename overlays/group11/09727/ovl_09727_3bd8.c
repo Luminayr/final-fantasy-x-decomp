@@ -90,12 +90,11 @@ void ovl_09727_3bd8(void **arg)
                 void **v0;
                 float f2;
                 void *p990;
-                __asm__("" : "+f"(f0));
                 p9c0 = g_ovl_dat_09c0;
                 f1 = 0.3f;
                 v0 = m0 + 4;
                 f2 = 0.8f;
-                __asm__("" : "+r"(v0), "+f"(f2) : "f"(f1));
+                __asm__("" : "+f"(f0), "+r"(v0), "+f"(f2) : "f"(f1));
                 __asm__("" : "+f"(f0), "+f"(f1), "+f"(f2), "+r"(v0), "+r"(p9c0));
                 f0 = f0 * f1;
                 __asm__ volatile("" : "+f"(f0));

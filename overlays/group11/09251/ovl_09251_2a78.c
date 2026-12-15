@@ -655,12 +655,11 @@ retry:
                 void *a0p;
                 a0p = &msg;
                 /* DEBT(ORDER): Keep a0p live across this scheduling point. */
-                __asm__ volatile("" : "+r"(a0p));
                 msg.w[2] = s4;
                 s0->v.x = fm15;
                 msg.w[3] = s0;
                 /* DEBT(ORDER): Complete the store to msg.w[3] before continuing setup. */
-                __asm__ volatile("" : : "m"(msg.w[3]));
+                __asm__ volatile("" : "+r"(a0p) : "m"(msg.w[3]));
                 msg.w[4] = s1;
                 s0->v.y = f20;
                 s0->v.z = 0.0f;
@@ -785,7 +784,6 @@ retry:
                     p12c0->v.x = f1;
                     p1b10 = (CharacterTransform *)(hv1 + 0x1B10);
                     /* DEBT(ORDER): Complete the store to p12c0->v.x before continuing setup. */
-                    __asm__ volatile("" : "+r"(p1b10) : "m"(p12c0->v.x));
                     p12c0->v.y = f0;
                     p1070 = (P6RotNode30 *)(ha1 + 0x1070);
                     p12c0->v.w = f20;
@@ -794,7 +792,7 @@ retry:
                     msg.w[3] = p12c0;
                     msg.w[1] = s2;
                     /* DEBT(ORDER): Complete the store to msg.w[1] before continuing setup. */
-                    __asm__ volatile("" : "+r"(a0p) : "m"(p12c0->v.w), "m"(msg.w[1]));
+                    __asm__ volatile("" : "+r"(p1b10), "+r"(a0p) : "m"(p12c0->v.x), "m"(p12c0->v.w), "m"(msg.w[1]));
                     msg.w[2] = p1b10;
                     msg.w[4] = p1070;
                     msg.w[5] = s3;

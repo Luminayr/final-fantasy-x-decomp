@@ -756,12 +756,11 @@ retry:
                                 stk.u.part.obj = v1_b;
                                 a0 = s0;
                                 /* DEBT(ORDER): Finish storing a0, stk.u.part.obj before continuing setup. */
-                                __asm__ volatile("" : "+r"(a0) : "m"(stk.u.part.obj));
                                 s0->part.parent = a1_p;
                                 stk.u.part.res = t0_p;
                                 s0->part.heap = a2_p;
                                 /* DEBT(ORDER): Finish storing s0->part.heap before continuing setup. */
-                                __asm__ volatile("" : : "m"(s0->part.heap));
+                                __asm__ volatile("" : "+r"(a0) : "m"(stk.u.part.obj), "m"(s0->part.heap));
                                 s0->part.idx = a3_1;
                                 func_01B0A7B0(a0);
                             }

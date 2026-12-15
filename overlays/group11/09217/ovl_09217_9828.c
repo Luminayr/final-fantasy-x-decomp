@@ -345,11 +345,10 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
             u32 hv1 = 0x01B00000;
             register u32 hv0 __asm__("$2") = 0x01B00000;
             List7B20 *l0;
-            __asm__("" : "+r"(hv1), "+r"(hv0));
+            __asm__ volatile("" : "+r"(hv1), "+r"(hv0) : "r"(cnt));
             l0 = (List7B20 *)(hv1 + 0x7B20);
             p6f0 = (u8 *)(hv0 + 0x06F0);
             cnt = l0->count;
-            __asm__ volatile("" : : "r"(cnt));
         }
         j = 0;
         if (cnt > 0) {
