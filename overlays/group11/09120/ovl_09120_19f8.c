@@ -103,7 +103,7 @@ void ovl_09120_19f8(Ovl9120Task *task) {
         {
             float r = (func_001ACED8() - 1.0f) * 0.6f + 0.9f;
             /* DEBT(FAKE): pin v1/a2/a1/v0/a0 for 7408 message at 16(sp) */
-            /* DEBT(ORDER): volatile stores and empty asm barriers preserve 7408 sw/swc1 schedule */
+            /* DEBT(ORDER): stores and empty asm barriers preserve 7408 sw/swc1 schedule */
             register int idx __asm__("$3") = eff->wB14;
             register void *p540 __asm__("$6") = g_ovl_dat_0540;
             void *p510;

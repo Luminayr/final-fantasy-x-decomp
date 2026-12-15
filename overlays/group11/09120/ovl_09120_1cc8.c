@@ -71,7 +71,6 @@ void ovl_09120_1cc8(Ovl9120Eff *eff) {
 
     {
         /* DEBT(FAKE): pin v0/a0/v1 for 8cf8 message at 16(sp) */
-        /* DEBT(ORDER): volatile stores and empty asm barriers preserve 8cf8 sw schedule */
         void **m16;
         void *p370 = g_ovl_p370;
         void **v0;

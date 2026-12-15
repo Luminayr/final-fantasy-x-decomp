@@ -283,7 +283,7 @@ void func_01B00950(P52Ent *e, int vis)
 void func_01B00970(P52Ent *e, int chr)
 {
     int v;
-    volatile int pad[4];
+    int pad[4];
 
     e->chr = chr;
     if (chr != 255) {
@@ -541,7 +541,7 @@ int func_01B010C8(void)
     float a;
     float b;
     float v[4];
-    volatile int pad[4];
+    int pad[4];
     float pv[4];
     float t;
     float tt;

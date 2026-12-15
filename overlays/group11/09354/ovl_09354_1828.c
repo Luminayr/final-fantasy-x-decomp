@@ -85,7 +85,6 @@ void ovl_09354_1828(Ovl9354Ctx *ctx) {
 
             {
                 /* DEBT(FAKE): pin v0/v1/f0/a0 for 70d8 message at 16(sp) */
-                /* DEBT(ORDER): volatile stores preserve 70d8 sw/swc1 schedule */
                 void **m16;
                 float f0 = 0.09900001f;
                 __asm__("" : "+f"(f0));

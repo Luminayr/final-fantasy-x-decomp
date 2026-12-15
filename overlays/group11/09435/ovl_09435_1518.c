@@ -101,7 +101,7 @@ void func_01B01518(State9435_1518 *s1)
         a1 = v0;
         v1[3] = one;
         func_01B06228(a0, a1, a2);
-        *(volatile float *)&v3[0] = 0.0f;
+        *(float *)&v3[0] = 0.0f;
         {
             float *p760;
             register float *pv2 __asm__("$3");
@@ -109,7 +109,7 @@ void func_01B01518(State9435_1518 *s1)
             float f2;
             register float f1 __asm__("$f1");
             p760 = s1->v760;
-            *(volatile float *)&v3[2] = 0.0f;
+            *(float *)&v3[2] = 0.0f;
             pv2 = v2;
             half = 0.5f;
             f2 = p0[0];

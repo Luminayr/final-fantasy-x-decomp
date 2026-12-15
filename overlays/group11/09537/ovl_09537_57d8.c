@@ -129,7 +129,7 @@ void ovl_09537_57d8(OvlTask *task)
                     {
                         u8 *q = (u8 *)(off + (int)st) + 0x440;
                         __asm__("" : : "r"(q));
-                        *(volatile float *)(p + 0x448) = f;
+                        *(float *)(p + 0x448) = f;
                         func_002DD068(q, q, st->fB14);
                     }
                 }
@@ -143,14 +143,14 @@ void ovl_09537_57d8(OvlTask *task)
                 {
                     int off = st->idx * sizeof(OvlSub420);
                     u8 *p = (u8 *)st + off;
-                    *(volatile float *)(p + 0x508) = 1.0f;
+                    *(float *)(p + 0x508) = 1.0f;
                     __asm__("" : "+r"(off));
                     {
                         u8 *q = (u8 *)(off + (int)st);
-                        *(volatile float *)(p + 0x500) = 1.0f;
+                        *(float *)(p + 0x500) = 1.0f;
                         q += 0x500;
                         __asm__("" : : "r"(q));
-                        *(volatile float *)(p + 0x504) = 1.0f;
+                        *(float *)(p + 0x504) = 1.0f;
                         func_002DD068(q, q, st->fB14);
                     }
                 }

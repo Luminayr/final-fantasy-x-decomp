@@ -104,7 +104,6 @@ void ovl_09134_1608(Ovl9130Eff *eff) {
 
     {
         /* DEBT(FAKE): pin f0/f1/v0/v1/a1 for 8388 message at 16(sp) */
-        /* DEBT(ORDER): volatile stores preserve 8388 sw/swc1 schedule */
         float f0 = 1.0f;
         void *p7b0 = g_ovl_dat_7b0;
         float f1 = 0.9f;

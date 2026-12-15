@@ -59,7 +59,7 @@ retry:
         case 10:
             func_002D02E8(D_01B0070C, 11, 20, 2);
             {
-                register u32 st __asm__("$3") = *(u32 *)(s + 0x1C);
+                u32 st = *(u32 *)(s + 0x1C);
                 *(u32 *)(s + 0x1C) = st + 1;
             }
             /* fallthrough */
@@ -74,7 +74,7 @@ retry:
                 {
                     float f1 = 1.0f;
                     register Args6 *q __asm__("$2") = &arg.u.q;
-                    register float f0 __asm__("$f0") = 15.75f;
+                    float f0 = 15.75f;
                     __asm__ volatile("" : "+f"(f1), "+r"(q), "+f"(f0));
                     {
                         void *e = D_01B00940;
@@ -83,7 +83,7 @@ retry:
                         Args6 *a0q = q;
                         __asm__ volatile("" : "+r"(e), "+r"(c), "+r"(d), "+r"(a0q));
                         *(volatile float *)(s + 0x78) = f1;
-                        *(volatile float *)(s + 0x7C) = f0;
+                        *(float *)(s + 0x7C) = f0;
                         q->b = D_01B00BB0;
                         arg.u.q.c = c;
                         arg.u.q.d = d;

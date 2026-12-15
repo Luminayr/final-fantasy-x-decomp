@@ -95,7 +95,6 @@ void ovl_09124_1338(Ovl9124Eff *eff)
 
     {
         /* DEBT(FAKE): pin f0/f1/v0/v1/a1 for 6bb0 message at 16(sp) */
-        /* DEBT(ORDER): volatile stores preserve 6bb0 sw/swc1 schedule */
         float f0 = 1.0f;
         void *p640 = g_ovl_dat_640;
         register float f1 __asm__("$f1") = 1.1f;

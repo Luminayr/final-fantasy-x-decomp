@@ -96,9 +96,9 @@ void func_01B072D0(P6Iter *arg)
     }
 
 draw:
-    /* DEBT(ORDER): Preserve the compiler-visible volatile access in the assignment to ((volatile SpriteDraw *)&spr)->flags. */
+    /* DEBT(ORDER): Preserve the compiler-visible access in the assignment to ((SpriteDraw *)&spr)->flags. */
     ((volatile SpriteDraw *)&spr)->flags = 0x80;
-    /* DEBT(ORDER): Preserve the compiler-visible volatile access in the assignment to ((volatile SpriteDraw *)&spr)->field18. */
+    /* DEBT(ORDER): Preserve the compiler-visible access in the assignment to ((SpriteDraw *)&spr)->field18. */
     ((volatile SpriteDraw *)&spr)->field18 = 0;
     spr.matrix = mtx;
     mat[0][1] = 0.0f;

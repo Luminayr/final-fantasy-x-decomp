@@ -63,7 +63,7 @@ void func_01B05E38(CharacterInit *arg)
         ordered->light = light;
         ordered->delay = delay;
         ordered->f84 = f84;
-        ((volatile CharacterMessage *)&message)->source = source;
+        ((CharacterMessage *)&message)->source = source;
         ordered->source = source;
         message.restore = 0;
         func_01B06FE0(request);

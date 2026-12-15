@@ -65,7 +65,7 @@ void ovl_09556_01b03e58(Arg3E58 *arg)
         func_001CE050((int)sub->p54, 0xBA);
         st = o->state;
         __asm__ volatile("" : "+r"(st));
-        *(volatile s32 *)&o->timer = 0x40;
+        *(s32 *)&o->timer = 0x40;
         __asm__ volatile("" : : "m"(o->timer));
         tmr = 0x40;
 inc_state:

@@ -128,10 +128,7 @@ void func_01B05B60(P8Task *task)
         w->trans.v.y -= 0.5f;
         func_01B0A0B8(&D_01B0DBE0, &sub->object);
         {
-            /* DEBT(REG): Keep the final group in v0 for the completion counter. */
-            register FinalGroup *ab __asm__("$2") = group;
-            /* DEBT(ORDER): Form the group address before incrementing its counter. */
-            __asm__("" : "+r"(ab));
+            FinalGroup *ab = group;
             ab->completed += 1;
         }
         func_01B09968(task);
@@ -191,8 +188,7 @@ void func_01B05DC0(void)
         sub->duration = sub->remaining;
         func_01B09C48(&D_01B0DBE0, &sub->object, 3, 0, 0, 0, 0.08f);
         {
-            /* DEBT(REG): Keep the vector destination in v1 through the quadword copy. */
-            register void *dst __asm__("$3") = &sub->object.rot.q;
+            void *dst = &sub->object.rot.q;
             __asm__ volatile("lq $7, 0(%0)" : : "r"(sub->rotation) : "$7", "memory");
             __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
         }

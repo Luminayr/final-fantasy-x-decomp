@@ -63,7 +63,6 @@ void func_01B00D68(W3Task *t)
         func_001A3000(D_00313CB0.targets[i], 0, tmp);
         VEC3_ADD(c, c, tmp);
         /* DEBT(FAKE): The empty template supplies count without an instruction defining the output. */
-        __asm__("" : "=r"(count));
     }
     /* DEBT(FAKE): MFC1_NV supplies the handwritten mfc1 sequence at this use. */
     MFC1_NV(averageBits, 1.0f / (float)D_00313CB0.target_count);

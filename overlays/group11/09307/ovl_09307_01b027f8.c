@@ -252,7 +252,7 @@ void func_01B027F8(Task *task)
                 p.word[4] = D_01B00820;
                 p.word[5] = obj14F0;
                 F32(obj14F0, 0x24) = 1.0f;
-                *(volatile float *)(obj14F0 + 0x20) = 1.0f;
+                *(float *)(obj14F0 + 0x20) = 1.0f;
                 p.word[0] = obj1AC0;
                 func_01B0B200(p.word);
                 p.word[0] = obj1F10;

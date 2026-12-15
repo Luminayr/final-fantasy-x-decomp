@@ -71,12 +71,11 @@ void ovl_09729_2ab8(Ovl9729Eff *eff, void *tgt, float scale) {
 
     {
         /* DEBT(FAKE): pin v0/v1/f0/a0 for 9688 message at 16(sp) */
-        /* DEBT(ORDER): volatile stores preserve 9688 sw/swc1 schedule */
         void **v1;
         float f0 = 1.0f;
         __asm__("" : "+f"(f0));
         {
-            register void *v0 __asm__("$2") = g_ovl_dat_0740;
+            void *v0 = g_ovl_dat_0740;
             *(void *volatile *)&m0[4] = p384;
             v1 = m0 + 4;
             __asm__("" : "+r"(v0), "+f"(f0) : "r"(v1));
@@ -90,7 +89,7 @@ void ovl_09729_2ab8(Ovl9729Eff *eff, void *tgt, float scale) {
                 *(volatile float *)&eff->f170 = f0;
                 *(volatile float *)&eff->f174 = f0;
                 *(void *volatile *)&v1[1] = p998;
-                *(void *volatile *)&v1[2] = g_ovl_dat_0770;
+                *(void**)&v1[2] = g_ovl_dat_0770;
                 m0[7] = p288;
                 fn_ovl_9688(a0);
             }

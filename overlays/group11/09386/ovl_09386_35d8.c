@@ -113,7 +113,6 @@ again:
 
         {
             /* DEBT(FAKE): pin f0/f1/v0/v1/a0 for 9650 message at 16(sp) */
-            /* DEBT(ORDER): volatile stores preserve 9650 sw/swc1 schedule */
             float f0 = 1.0f;
             register float f1 __asm__("$f1") = 0.2f;
             register Args24 *v1 __asm__("$3");

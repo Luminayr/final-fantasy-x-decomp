@@ -77,7 +77,6 @@ void ovl_09726_3eb8(Ovl9726Eff *eff, OvlTarget *tgt, float scale) {
 
     {
         /* DEBT(FAKE): pin f0/v0/v1/a1/a0 for ab90 message at 16(sp) */
-        /* DEBT(ORDER): volatile stores and empty asm barriers preserve ab90 sw/swc1 schedule */
         void **m16;
         float f0 = 1.0f;
         void *p990 = g_ovl_dat_0990;

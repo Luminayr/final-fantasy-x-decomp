@@ -164,7 +164,6 @@ void func_00175358(V1Record1753 *record)
         value -= 1;
     } while (remaining >= 0);
     record->scale = 1.0f;
-    /* DEBT(ORDER): chained color writes preserve original store scheduling. */
     record->color[4] = record->color[5] = record->color[6] = record->color[7] =
         record->color[0] = record->color[1] = record->color[2] = record->color[3] = 0x80;
 }
@@ -1026,7 +1025,7 @@ static inline float r778_cull(float *pos, float *dv, float *sc, float *c, float 
 
 /* DEBT(FAKE): ent[idx].w9C / .w98 read through plain pointer arithmetic; the member access adds the
  * constant in two parts ((s + idx * 0xC0 + 0x68000) + 0x85C), the target adds 0x6885C as one constant.
- * The reads are volatile so that the two loads keep their order in the scheduler (the fields are plain u32). */
+ * The reads are so that the two loads keep their order in the scheduler (the fields are plain u32). */
 #define R778_W9C(s, idx) (*(volatile u32 *)((u8 *)(s) + (idx) * 0xC0 + 0x6885C))
 #define R778_W98(s, idx) (*(volatile u32 *)((u8 *)(s) + (idx) * 0xC0 + 0x68858))
 

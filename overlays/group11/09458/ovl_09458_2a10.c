@@ -72,7 +72,6 @@ void ovl_09458_2a10(Ovl9458Eff *eff, P5Chr *tgt, float scale)
 
     {
         /* DEBT(FAKE): pin f0/f1/v0/v1/a1 for 9680 message at 16(sp) */
-        /* DEBT(ORDER): volatile stores preserve 9680 sw/swc1 schedule */
         float f0 = 1.1f;
         void *p6a0 = g_ovl_dat_6a0;
         /* DEBT(REG): Keep f1 in $f1 to match the original register allocation. */

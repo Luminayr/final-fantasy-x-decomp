@@ -226,7 +226,7 @@ loop:
             w->color.rgba[3] = 64.0f;
             w->color.secondary[3] = w->color.secondary[0] = w->color.secondary[1] = w->color.secondary[2] = 0.0f;
             m10[0] = &w->color;
-            *(volatile float *)&mp[1] = 0.05f;
+            *(float *)&mp[1] = 0.05f;
             *(volatile void **)&mp[2] = (void *)1;
             func_01B0CDB8(mp);
             w->state = 10;

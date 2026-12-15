@@ -37,7 +37,7 @@ void ovl_09493_1120(void)
         register u_long128 *src __asm__("$3") = &s0->vF70;
         register u_long128 _t __asm__("$7");
         __asm__("" : "+r"(src));
-        _t = *(volatile u_long128 *)src;
+        _t = *(u_long128 *)src;
         s.sp00 = _t;
         __asm__("" : : : "memory");
     }
@@ -60,7 +60,7 @@ void ovl_09493_1120(void)
         dst = &s0->vFA0;
         __asm__("" : "+r"(dst) : : "memory");
         _t = s.sp00;
-        *(volatile u_long128 *)dst = _t;
+        *(u_long128 *)dst = _t;
         __asm__("" : : : "memory");
         s0->w5720 = n;
         s0->w5724 = n;
