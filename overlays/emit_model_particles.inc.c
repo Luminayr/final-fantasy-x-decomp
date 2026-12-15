@@ -31,7 +31,7 @@ void EMIT_PARTICLES(void) {
         /* DEBT(REG): Keep accel in $4 for the EMITTER_ADD_VECTOR operands. */
         register float *accel __asm__("$4") = effect->emitter.acceleration;
         /* DEBT(REG): Keep position in $2 for the update position = effect->emitter.position. */
-        register float *position __asm__("$2");
+        float *position;
         EMITTER_ADD_VECTOR(velocity, accel);
         position = effect->emitter.position;
         EMITTER_ADD_VECTOR(position, velocity);
@@ -104,11 +104,9 @@ void EMIT_PARTICLES(void) {
                 /* DEBT(REG): Keep tag in $2 for the assignment to model->mode. */
                 register int tag __asm__("$2") = 2;
                 /* DEBT(ORDER): Require tag at this point to constrain instruction scheduling. */
-                __asm__("" : : "r"(tag));
                 model->mode = tag;
             }
             /* DEBT(ORDER): Prevent memory operations from moving across this point. */
-            __asm__ volatile("" ::: "memory");
             model->update = callback;
             position = refs[0];
             MMI_COPY_LQ_A3(position, refs[1]);

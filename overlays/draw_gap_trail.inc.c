@@ -195,7 +195,7 @@ void DRAW_GAP_TRAIL(TrailEffect *e, int unused)
         }
     }
     cursor = (Vec *)q.points[0];
-    { register Vec *p1 asm("$5") = prevPtr; asm volatile("" : "+r"(p1)); __asm__ volatile("lqc2 $vf31, 0(%0)\n\tsqc2 $vf31, 0(%1)" : : "r"(cursor), "r"(p1) : "memory"); }
+    { register Vec *p1 asm("$5") = prevPtr;  __asm__ volatile("lqc2 $vf31, 0(%0)\n\tsqc2 $vf31, 0(%1)" : : "r"(cursor), "r"(p1) : "memory"); }
     {
         int *sizes;
         Vec *out2;

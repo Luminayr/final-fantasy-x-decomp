@@ -44,7 +44,7 @@ static inline Word *packet_bank(int index)
     VU0_SQC2(29, 32, out); \
     out++; \
     /* DEBT(ORDER): Keep out live across this point. */ \
-    __asm__("" : "+r"(out)); \
+     \
     out[0].w[0] = tri->colors[index][0]; \
     out[0].w[1] = tri->colors[index][1]; \
     out[0].w[2] = tri->colors[index][2]; \
@@ -79,7 +79,7 @@ static inline unsigned clip_flags(void)
 static inline void shade_back(Word *rgba, const Word *color)
 {
     /* DEBT(REG): Keep back in $30 for the assignment to shade. */
-    register const Word *back __asm__("$30") = color;
+    const Word *back = color;
     /* DEBT(REG): Keep dst in $3 for the assignment from shade. */
     register Word *dst __asm__("$3") = rgba;
     /* DEBT(REG): Keep shade in $7 for the assignment from back->q. */
@@ -89,9 +89,6 @@ static inline void shade_back(Word *rgba, const Word *color)
     /* DEBT(ORDER): Keep dst live across this point. */
     __asm__("" : "+r"(dst));
     /* DEBT(ORDER): Require color at this point to constrain instruction scheduling. */
-    __asm__("" : : "r"(color));
-    /* DEBT(ORDER): Keep back live across this point. */
-    __asm__("" : "+r"(back));
     shade = back->q;
     dst->q = shade;
     dst = rgba + 1;
@@ -130,7 +127,6 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
     register int i __asm__("$21"), count __asm__("$22");
 
     /* DEBT(ORDER): Keep vertices live across this point. */
-    __asm__("" : "+r"(vertices));
     {
         /* DEBT(REG): Keep model in $20 for the assignment to mesh. */
         register Mesh *model __asm__("$20") = mesh;
@@ -145,7 +141,7 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
         /* DEBT(REG): Keep setup in $16 for the assignment from empty. */
         register Word *setup __asm__("$16") = SETUP;
         /* DEBT(REG): Keep empty in $3 for the assignment from 0. */
-        register u_long128 empty __asm__("$3");
+        u_long128 empty;
         u32 endTag;
         /* DEBT(REG): Keep gifTag in $4 for the assignment from 0x1000000000008002ULL. */
         register unsigned long gifTag __asm__("$4");
@@ -153,10 +149,8 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
         register u_long128 emptyGif __asm__("$9");
         endTag = 0x70000000;
         /* DEBT(ORDER): Keep endTag live across this point. */
-        __asm__("" : "+r"(endTag));
         empty = 0;
         /* DEBT(ORDER): Require empty at this point to constrain instruction scheduling. */
-        __asm__("" : "+r"(empty));
         setup->q = empty;
         endTag |= 3;
         setup->w[0] = endTag;
@@ -186,9 +180,9 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
         /* DEBT(REG): Keep header in $8 for the assignment to gif_tag->d[0]. */
         register unsigned long header __asm__("$8") = 0x903DC00000008001ULL;
         /* DEBT(REG): Keep regs in $7 for the assignment to gif_tag->d[1]. */
-        register unsigned long regs __asm__("$7") = 0x412412412ULL;
+        unsigned long regs = 0x412412412ULL;
         /* DEBT(REG): Keep first in $6 for the assignment to start. */
-        register Word *first __asm__("$6") = (Word *)(first_base | 0x100);
+        Word *first = (Word *)(first_base | 0x100);
         /* DEBT(REG): Keep next in $5 for the assignment from bank_index + 1. */
         register int next __asm__("$5");
         /* DEBT(ORDER): Require &view, &fog_params, &fog_color, &transform at this point to constrain instruction scheduling. */
@@ -215,18 +209,15 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
                 /* DEBT(REG): Keep row in $3 for the assignment to address. */
                 register PacketSlot *row __asm__("$3") = (PacketSlot *)(start + 3);
                 /* DEBT(REG): Keep address in $2 for the assignment from (u32)row. */
-                register u32 address __asm__("$2");
+                u32 address;
                 /* DEBT(ORDER): Keep row live across this point. */
-                __asm__("" : "+r"(row));
                 address = (u32)row;
                 /* DEBT(ORDER): Keep address live across this point. */
-                __asm__("" : "+r"(address));
                 slots = 19;
                 do {
                     Word *gif_tag;
                     slots--;
                     /* DEBT(ORDER): Keep slots live across this point with row, address available. */
-                    __asm__("" : "+r"(slots) : "r"(row), "r"(address));
                     gif_tag = (Word *)(address - 2 * sizeof(Word));
                     gif_tag->q = 0;
                     gif_tag->d[0] = header;
@@ -235,12 +226,10 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
                     row->rgba1.w[3] = alpha;
                     ((PacketSlot *)address)->rgba2.w[3] = alpha;
                     /* DEBT(ORDER): Keep address live across this point. */
-                    __asm__("" : "+r"(address) : "m"(((PacketSlot *)address)->rgba2));
                     address += sizeof(*row);
                     row = (PacketSlot *)address;
                 } while (slots >= 0);
                 /* DEBT(ORDER): Keep next live across this point with row, slots available. */
-                __asm__("" : "+r"(next) : "r"(row), "r"(slots));
             }
             bank_index = next;
         } while (bank_index < 2);
@@ -253,10 +242,9 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
         /* DEBT(REG): Keep acquired in $2 for the assignment to channel. */
         register DmaChannel *acquired __asm__("$2") = func_002DB6D8(2);
         /* DEBT(REG): Keep view_arg in $5 for the PROJECTION_MATRICES operands. */
-        register Matrix *view_arg __asm__("$5") = &view;
+        Matrix *view_arg = &view;
         uv_scale = 1.0f / 4096.0f;
         /* DEBT(ORDER): Require uv_scale at this point to constrain instruction scheduling. */
-        __asm__ volatile("" : : "f"(uv_scale));
         channel = acquired;
         PROJECTION_MATRICES(&projection, view_arg);
     }
@@ -353,7 +341,7 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
         }
         if (packet->type == 16) {
             /* DEBT(REG): Keep limit in $2 for the assignment from packet->count. */
-            register int limit __asm__("$2");
+            int limit;
             float *coords;
             i = 0;
             limit = packet->count;
@@ -386,12 +374,9 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
                             func_002DA610(0, 0);
                             {
                                 /* DEBT(REG): Keep mask in $3 for the func_002DBA28 operands. */
-                                register u32 mask __asm__("$3") = 0x80000000;
+                                u32 mask = 0x80000000;
                                 out = SETUP;
                                 /* DEBT(ORDER): Keep out live across this point. */
-                                __asm__("" : "+r"(out));
-                                /* DEBT(ORDER): Keep mask live across this point with out available. */
-                                __asm__("" : "+r"(mask) : "r"(out));
                                 out = (Word *)((u32)out | 0x2100);
                                 side ^= 1;
                                 /* DEBT(ORDER): Keep side live across this point. */
