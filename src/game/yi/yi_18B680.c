@@ -7,8 +7,10 @@
 #include "ffx/s2.h"
 #include "ffx/t2.h"
 
-/* DEBT(TYPE): The caller passes four promoted doubles. The HSV converter consumes the low words as integers. */
-void func_002A3D88(void *, void *, int, double, double, double, double);
+/* DEBT(TYPE): Map mode 4 passes promoted doubles to an integer entry.
+ * Hue reaches mtc1 as a word and blend is spilled with sw/lw. The other
+ * two registers pass through intact to 64-bit stores in op_hsv_to_rgba. */
+void func_002A3D88(void *, const void *, int, double, double, double, double);
 void func_0018CB90(Sys597F00 *sys);
 int func_0018C468(u32 *dst, u32 *src, const float *mul, const float *add, int n);
 

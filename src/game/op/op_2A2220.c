@@ -710,6 +710,12 @@ typedef struct OpPaletteScratch {
     u8 pad2010[0x1FF0];
 } OpPaletteScratch;
 
+/* The byte length is u16, so a four-byte color count fits in 14 bits. */
+static inline s16 opClutColorCount(const Oef2Clut *clut)
+{
+    return clut->size16 / sizeof(u32);
+}
+
 s16 *opu_clut_load(ScriptThread *o, s16 *p)
 {
     ScriptSub *t = o->sub;
@@ -777,20 +783,24 @@ s16 *opu_clut_load(ScriptThread *o, s16 *p)
         int v = p[1];
         Oef2Clut *s;
         OpPaletteScratch *big;
-        u8 *d;
+        OpPaletteScratch *slot;
+        void *cursor;
+        Oef2Clut *clut;
 
         p += 2;
         s = op_oef2_a_get(src, 3, v);
         big = op_malloc(o->pool.heap, 8 * sizeof(*big));
-        d = (u8 *)&big[v & 7];
-        *(u_long128 *)(d + offsetof(OpPaletteScratch, descriptor)) = *(u_long128 *)s;
-        func_002A3EC8((OpHsv *)d, s->data, (u32)s->size16 >> 2);
-        x = d + offsetof(OpPaletteScratch, rgba);
-        op_hsv_to_rgba(x, (OpHsv *)d, (u32)s->size16 >> 2, (int)t->v40[0], (int)t->v40[1],
+        cursor = &big[v & 7];
+        slot = cursor;
+        *(u_long128 *)((u8 *)cursor + offsetof(OpPaletteScratch, descriptor)) = *(u_long128 *)s;
+        func_002A3EC8(slot->hsv, s->data, opClutColorCount(s));
+        x = slot->rgba;
+        op_hsv_to_rgba(x, slot->hsv, opClutColorCount(s), (int)t->v40[0], (int)t->v40[1],
                        (int)t->v40[2], (int)t->f3C);
-        d += offsetof(OpPaletteScratch, descriptor);
-        ((Oef2Clut *)d)->data = x;
-        op_oef2_clut_load((Oef2Clut *)d, 1);
+        cursor = (u8 *)cursor + offsetof(OpPaletteScratch, descriptor);
+        clut = cursor;
+        clut->data = x;
+        op_oef2_clut_load(clut, 1);
         op_free(o->pool.heap, big);
         break;
     }
@@ -1194,41 +1204,41 @@ void op_chara_hsv(Chr *chr, OpPaletteSnapshot *buf, int a, int b, int c, int d)
     }
 }
 
-void func_002A3D88(u32 *dst, u32 *src, int count, int a3, int t0, int t1, int t2)
+void func_002A3D88(u32 *dst, const u32 *src, int count, int hue, int saturation, int value, int blend)
 {
+    enum { blockColors = 256 };
     u32 *d;
-    u32 *s;
+    const u32 *s;
     OpHsv *buf;
     int n;
 
-    buf = func_002B3888(0x800);
+    buf = func_002B3888(blockColors * sizeof(*buf));
     d = dst;
     s = src;
-    n = count / 256;
+    n = count / blockColors;
     while (n > 0) {
-        func_002A3EC8(buf, s, 0x100);
-        s += 0x100;
-        op_hsv_to_rgba(d, buf, 0x100, a3, t0, t1, t2);
-        d += 0x100;
+        func_002A3EC8(buf, s, blockColors);
+        s += blockColors;
+        op_hsv_to_rgba(d, buf, blockColors, hue, saturation, value, blend);
+        d += blockColors;
         n--;
     }
-    n = count / 256;
-    if (count == n * 256) {
+    n = count / blockColors;
+    if (count == n * blockColors) {
         func_002A3EC8(buf, s, 0);
-        op_hsv_to_rgba(d, buf, 0, a3, t0, t1, t2);
+        op_hsv_to_rgba(d, buf, 0, hue, saturation, value, blend);
     }
-    func_002B39C0(0x800);
+    func_002B39C0(blockColors * sizeof(*buf));
 }
 
-OpHsv *func_002A3EC8(OpHsv *out, const void *src, s32 n)
+OpHsv *func_002A3EC8(OpHsv *out, const void *src, long n)
 {
     const u8 *in = src;
     int r, g, b;
     int max, min, d;
     int h, s;
-    long i; /* DEBT(TYPE): the counter is decremented as a 64-bit value */
 
-    for (i = n; i > 0; i--) {
+    for (; n > 0; n--) {
         if (*(const u32 *)in == 0) {
             *(u64 *)out = 0;
         } else {
@@ -1280,15 +1290,13 @@ OpHsv *func_002A3EC8(OpHsv *out, const void *src, s32 n)
     return out;
 }
 
-/* DEBT(TYPE): callers shift the palette count as a word. The loop decrements a 64-bit count. */
-OpHsv *_impl_op_hsv_to_rgba(void *, OpHsv *, long, int, int, int, int) __asm__("op_hsv_to_rgba");
-OpHsv *_impl_op_hsv_to_rgba(void *rgba, OpHsv *src, long n, int hue_deg, int arg4, int arg5, int arg6)
+OpHsv *op_hsv_to_rgba(void *rgba, OpHsv *src, long n, int hue_deg, int saturation, int value, int blendAmount)
 {
     u8 *dst = rgba;
     long r, g, b;
-    long s_ofs = arg4;
-    long v_ofs = arg5;
-    long blend = arg6;
+    long s_ofs = saturation;
+    long v_ofs = value;
+    long blend = blendAmount;
     long target_h = (int)((float)hue_deg / (16.0f / 3.0f)) % 0x300;
 
     if (blend > 0x100) {
