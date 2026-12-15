@@ -408,7 +408,6 @@ dispatch:
             root = &D_01B00CF0;
             message->transform.parent = root;
             /* DEBT(ORDER): End the first use of s1 before storing the position pointer. */
-            asm("" : "+r"(root));
             message->transform.position = D_01B00A20;
             message->transform.scale = D_01B00A50;
             command.transform.object = characterTransform;
@@ -483,7 +482,7 @@ dispatch:
             message->resource.source = &D_01B00AB0;
             arg = &message->resource;
             /* DEBT(ORDER): Prepare the argument before storing the header pointer. */
-            asm("" : "+r"(arg));
+            asm("" : "+r"(root), "+r"(arg));
             command.resource.resource = resource;
             command.resource.object = &D_01B0B8C0[0];
             command.resource.target = center;
