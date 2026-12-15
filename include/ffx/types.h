@@ -2445,7 +2445,10 @@ typedef struct BtlChr {
     s32 f3BC;
     u8 f3C0;
     u8 f3C1;
-    u8 pad3C2[0x12];
+    u8 deathMode;
+    u8 pad3C3[9];
+    float apMultiplier;
+    u8 pad3D0[4];
     u8 f3D4;
     u8 f3D5;
     u8 f3D6;
@@ -2479,7 +2482,8 @@ typedef struct BtlChr {
     s8 fA8F;
     s8 fA90;
     s8 fA91;
-    u8 padA92[0x2];
+    s8 fA92;
+    s8 fA93;
     s8 fA94;
     s8 fA95;
     u8 padA96[0x1];
@@ -2497,12 +2501,12 @@ typedef struct BtlChr {
     u8 fAA6;
     u8 fAA7;
     u8 fAA8;
-    u8 padAA9[0x1];
+    u8 fAA9;
     s8 fAAA;
     u8 padAAB[0x1];
     u8 fAAC;
     s8 fAAD;
-    u8 padAAE[0x1];
+    s8 deathSourceId;
     u8 fAAF;
     s8 fAB0;
     s8 fAB1;
@@ -2511,7 +2515,7 @@ typedef struct BtlChr {
     u8 fAB4;
     s8 scriptBin;
     s8 scriptActorCount;
-    u8 padAB7[0x1];
+    s8 inputActionRequested; /* suppress duplicate requests while the input cue waits */
     s8 fAB8;
     u8 padAB9[0x2];
     s8 fABB;

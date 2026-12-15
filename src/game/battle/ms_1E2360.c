@@ -175,13 +175,16 @@ int MsLimitUp(int a, BtlChr *c, int b) {
         }
         b <<= (c->f2D6 >> 7) & 1;
         if ((c->f37E >> 3) & 1) {
+            /* DEBT(REG): retain the conversion result in v0 until the factor is loaded. */
             register double v __asm__("v0");
+            /* DEBT(REG): load the multiplier directly into the second dpmul argument. */
             register double k __asm__("a1");
-            MsApUp(a, c, (int)((MsGetNextAP(a) * b / c->f27D) * *(float *)&c->pad3C2[0xA]), 0);
+            MsApUp(a, c, (int)((MsGetNextAP(a) * b / c->f27D) * c->apMultiplier), 0);
             b = 0;
-            v = *(float *)&c->pad3C2[0xA];
+            v = c->apMultiplier;
+            /* DEBT(FAKE): reproduce the $at load before the dpmul delay slot, which holds the argument move. */
             __asm__(".set noat\n\tlui $1, %%hi(D_0056F8D8)\n\tld %0, %%lo(D_0056F8D8)($1)\n\t.set at" : "=r"(k), "+r"(v));
-            *(float *)&c->pad3C2[0xA] = v * k;
+            c->apMultiplier = v * k;
         }
         old = c->f27C;
         val = MsCheckRange(old + b, 0, c->f27D);

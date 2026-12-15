@@ -46,7 +46,7 @@ int func_001C5E90(int a, int v, int z) {
                 r += func_001C6878(id, sub, i) & 1;
             }
         }
-        if (r == 0 && c->padAA9[0] != 0 && c->fAA4 != 0xFF && cmd->f2 + 1 >= cmd->f3) {
+        if (r == 0 && c->fAA9 != 0 && c->fAA4 != 0xFF && cmd->f2 + 1 >= cmd->f3) {
             if (sp0 >= 0) {
                 MsRegSEplay(sp0, 0x3A);
             }
@@ -58,7 +58,7 @@ int func_001C5E90(int a, int v, int z) {
                 MsDamageCheckDeath(id, id, 1, 0);
                 c->pad38A[0] = 0;
             }
-            c->padAA9[0] = 0;
+            c->fAA9 = 0;
             D_003193F0 = 6;
             MsDeleteInputCue(id, c->fAA4, 1, 0);
         }
@@ -564,8 +564,8 @@ int MsDamageCheckDeath(int a, int b, int c, int d) {
 
     if (cb->f10 != 0 && mode != 0 && cb->fA8C == 0) {
         cb->f3C0 = cb->f3C1 ? cb->f3C1 : (mode == 2);
-        cb->pad3C2[0] = mode;
-        cb->padAAE[0] = a;
+        cb->deathMode = mode;
+        cb->deathSourceId = a;
         ca->f39D = 0;
         if (cb->fA8D != 0 && cb->fA8E != 0) {
             cb->fA8F = 1;
