@@ -695,7 +695,7 @@ void *func_002B0178(OpMdDrawReq *d, ScriptThread *arg1, OpusPool *p2, ScriptSub 
 
     __asm__("" : "+r"(pC0) : "r"(c80)); /* DEBT(ORDER): prepare the matrix after the level constant */
     v0 = p3->data.draw.color.word;
-    *(u32 *)&d->x1C = 0;
+    d->x1C = 0;
     *(u32 *)&d->color.packed = v0;
     *(u64 *)&d->uv.packed = 0;
     v0 = (u32)p2->slots.workBuffer;
@@ -1120,8 +1120,7 @@ void *opps_mdc_init_notc(OpMdDrawReq *a0, ScriptThread *a1, OpusPool *a2, Script
     __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): clear point data before light colours */
     a0->lightColors = (Vec4 *)a1;
     if (r_a4 != neg1) {
-        u8 *p2 = (u8 *)r_a2 + (r_a3->b1E << 2);
-        return (void *)op_oef2_a_get((struct Oef2Hdr *)(*(s32 *)(p2 + 0x60)), 4, r_a4);
+        return op_oef2_a_get(r_a2->resources[r_a3->b1E].effect, 4, r_a4);
     }
     return 0;
 }
@@ -1198,19 +1197,21 @@ void func_002B0DC8(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Scrip
 
 #include "vu0.h"
 
-struct ShadowEntList;
-u8 *func_002A88F8(struct ShadowEntList *l, s32 prog, u8 *pkt_arg, u32 col0, u32 col1, s16 alpha_mode);
-
 void opp_weapon_shadow(ScriptThread *o, OpusPool *b)
 {
-    u8 *t = (u8 *)o->sub;
+    ScriptSub *t = o->sub;
     u8 *packet = b->packetCursor;
-    int v = *(int *)(t + 0x44);
+    union { float f; int bits; } progress;
+    int v;
+
+    progress.f = t->v40[1];
+    v = progress.bits;
 
     VU0_QMTC2_NI(31, v);
     VU0_OP("vftoi0.xyzw $vf31, $vf31");
     VU0_QMFC2_NI(v, 31);
-    b->packetCursor = func_002A88F8((struct ShadowEntList *)(*(int *)(t + 0xBC)), v, packet, *(int *)(t + 0xC8), *(int *)(t + 0xA8), *(s16 *)(t + 0xC2));
+    b->packetCursor = func_002A88F8(t->pBC, v, packet, t->data.shadow.color,
+                                    t->a8.trailColor, t->data.shadow.alphaMode);
 }
 
 void opp_et_ovl(void) {

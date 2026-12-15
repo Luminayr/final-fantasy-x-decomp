@@ -619,8 +619,7 @@ void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera
     func_002B39C0(0x1800);
 }
 
-void func_002A8460(EntList *l, int n, int c, int d);
-void op_2point_shadow(void *a0, void *a1, void *a2);
+void func_002A8460(OpWeaponTrail *l, int history, int subdivisions, int segments);
 int MsDetachWeapon(int a, int b);
 
 u16 *func_002A81D0(ScriptThread *th, u16 *pc)
@@ -635,7 +634,7 @@ u16 *func_002A81D0(ScriptThread *th, u16 *pc)
 
         sub->bBB = pc[1];
         sub->data.shadow.count = n;
-        sz = (n << 9) | 0x120;
+        sz = (n * 16 * sizeof(OpTrailPair)) | (sizeof(OpWeaponTrail) + 8 * sizeof(OpTrailPair));
         sub->data.shadow.firstBone = pc[2];
         sub->data.shadow.secondBone = pc[3];
         pc += 4;
@@ -713,97 +712,97 @@ u16 *func_002A81D0(ScriptThread *th, u16 *pc)
     return pc;
 }
 
-void func_002A8460(EntList *l, int n, int c, int d)
+void func_002A8460(OpWeaponTrail *l, int history, int subdivisions, int segments)
 {
-    l->h0 = 0;
-    l->h2 = n;
-    l->h4 = c;
-    l->h6 = d;
-    l->h8 = 0;
-    l->p18 = (Ent20 *)(l + 1);
-    l->p1C = l->p18 + n;
+    l->sampleCount = 0;
+    l->historyCapacity = history;
+    l->subdivisions = subdivisions;
+    l->segmentCapacity = segments;
+    l->visiblePairs = 0;
+    l->history = (OpTrailPair *)(l + 1);
+    l->pairs = l->history + history;
 }
 
-typedef struct {
-    u_long128 a;
-    u_long128 b;
-} Op2PointEnt;
+/* The quadword load needs a literal offset for each edge of the trail. */
+#define OP_COPY_TRAIL_EDGE(s, dst, idx, cnt, et, i, offset) do { \
+    if (et > 0) { \
+        do { \
+            register int sc __asm__("$4"); /* DEBT(REG): reuse a0 for the signed ring size and loop test. */ \
+            __asm__ volatile("" : "+r"(cnt)); /* DEBT(ORDER): narrow the history capacity inside each iteration. */ \
+            sc = (s16)cnt; \
+            { \
+                int t2 = (idx % sc) << 16; \
+                idx = t2 >> 16; \
+            } \
+            { \
+                u8 *src = (u8 *)&s->history[idx]; \
+                register int nx __asm__("$3"); /* DEBT(REG): increment in v1 before narrowing the ring index. */ \
+                MMI_ASM_LQ_NM(2, offset, src); \
+                MMI_ASM_SQ_NM(2, 0, dst); \
+                nx = idx + 1; \
+                idx = (s16)nx; \
+            } \
+            i++; \
+            sc = i < sc; \
+            dst++; \
+            if (!sc) { \
+                break; \
+            } \
+        } while (1); \
+    } \
+} while (0)
 
-typedef struct {
-    u16 n0;
-    u16 n2;
-    u16 n4;
-    u16 n6;
-    s16 n8;
-    s16 nA;
-    u8 padC[0xC];
-    Op2PointEnt *p18;
-    u8 *p1C;
-    Op2PointEnt ent[1];
-} Op2Point;
-
-
-/* DEBT(REG): keeps a pinned temporary in its register without acting as a scheduling barrier */
-#define NV(x) __asm__("" : "+r"(x))
-#define S0 ((s16)s->n0)
-#define S2 ((s16)s->n2)
-#define S4 ((s16)s->n4)
-#define S6 ((s16)s->n6)
-
-void op_2point_shadow(void *a0, void *a1, void *a2)
+void op_2point_shadow(OpWeaponTrail *s, void *a1, void *a2)
 {
-    Op2Point *s = (Op2Point *)a0;
-    u8 *e = (u8 *)s + 0x20;
-    s16 n2 = s->n2;
-    s16 n0 = s->n0;
+    OpTrailPair *e = (OpTrailPair *)(s + 1);
+    s16 n2 = s->historyCapacity;
+    s16 n0 = s->sampleCount;
 
-    e += (s16)(n0 % n2) << 5;
+    e += (s16)(n0 % n2);
     MMI_ASM_LQ(2, 0, a1);
     MMI_ASM_SQ(2, 0, e);
     MMI_ASM_LQ(2, 0, a2);
     MMI_ASM_SQ(2, 0x10, e);
-    s->n8 = 0;
-    ((float *)e)[7] = 1.0f;
-    ((float *)e)[3] = 1.0f;
+    s->visiblePairs = 0;
+    e->second[3] = 1.0f;
+    e->first[3] = 1.0f;
     if (n0 != 0) {
-        int size = n2 << 5;
+        int size = n2 * sizeof(OpTrailPair);
         u_long128 *buf = (u_long128 *)func_002B3888(size);
         int n;
         float *tbl;
         int k;
         int idx;
         u_long128 *dst;
-        register int i __asm__("$17");
+        register int i __asm__("$17"); /* DEBT(REG): retain the spline step across interpolation calls. */
         float t, dt;
         u8 *out;
-        /* DEBT(REG): everything below is pinned to the original registers; volatile empty asm statements fix the
-         * statement order where the scheduler would otherwise choose another one */
         u32 u2;
-        register u32 u0 __asm__("$9");
+        register u32 u0 __asm__("$9"); /* DEBT(REG): keep the unsigned sample count live in t1. */
         u32 w0;
         u16 u4, u6;
         int c0, c2, c6;
 
-        c0 = S0;
-        c2 = S2;
-        c6 = S6;
+        c0 = ((s16)s->sampleCount);
+        c2 = ((s16)s->historyCapacity);
+        c6 = ((s16)s->segmentCapacity);
         n = c0 + 1;
         {
-            register int sh __asm__("$3") = c2 << 4;
-            register int lt2 __asm__("$4") = c0 < c2;
-            register int lt6 __asm__("$5");
-            __asm__ volatile("" : "+r"(sh), "+r"(lt2));
-            u2 = s->n2;
+            register int sh __asm__("$3") = c2 << 4; /* DEBT(REG): form the table offset in v1 before testing capacity. */
+            register int lt2 __asm__("$4") = c0 < c2; /* DEBT(REG): test the history limit in a0. */
+            register int lt6 __asm__("$5"); /* DEBT(REG): keep the segment limit test in a1 through the wrap branch. */
+            __asm__ volatile("" : "+r"(sh), "+r"(lt2)); /* DEBT(ORDER): compute the table offset and history test before reloading counts. */
+            u2 = s->historyCapacity;
             lt6 = c0 < c6;
-            u0 = s->n0;
-            __asm__ volatile("" : "+r"(u0), "+r"(sh), "+r"(lt2), "+r"(lt6), "+r"(u2));
+            u0 = s->sampleCount;
+            __asm__ volatile("" : "+r"(u0), "+r"(sh), "+r"(lt2), "+r"(lt6), "+r"(u2)); /* DEBT(ORDER): finish both capacity tests before choosing the spline length. */
             tbl = (float *)((u8 *)buf + sh);
             if (!lt2) {
                 n = c2;
             }
             if (!lt6) {
                 int r;
-                __asm__ volatile("" : "+r"(lt6));
+                __asm__ volatile("" : "+r"(lt6)); /* DEBT(ORDER): keep the segment test before the remainder. */
                 r = c0 % c6;
                 k = r + 1;
             } else {
@@ -811,78 +810,52 @@ void op_2point_shadow(void *a0, void *a1, void *a2)
             }
         }
         {
-            /* DEBT(REG): the count lives in $t0 and is narrowed again at every use (the empty asm statement in the
-             * loop keeps the compiler from hoisting the narrowing) */
             u32 cnt = u2;
-            register int prod __asm__("$4");
-            register int tt __asm__("$2");
-            register int pos __asm__("$3");
-            register int et __asm__("$5");
-            prod = S4;
+            register int prod __asm__("$4"); /* DEBT(REG): form the first pair index in a0. */
+            register int tt __asm__("$2"); /* DEBT(REG): sign extend the starting sample in v0. */
+            register int pos __asm__("$3"); /* DEBT(REG): keep the minimum index test in v1. */
+            register int et __asm__("$5"); /* DEBT(REG): test the shifted history size in a1. */
+            prod = ((s16)s->subdivisions);
             tt = u0 - cnt;
             pos = -1;
-            __asm__ volatile("" : "+r"(pos), "+r"(prod), "+r"(tt));
+            __asm__ volatile("" : "+r"(pos), "+r"(prod), "+r"(tt)); /* DEBT(ORDER): prepare the clamp and sample difference before the product. */
             prod = k * prod;
-            __asm__ volatile("" : "+r"(prod));
+            __asm__ volatile("" : "+r"(prod)); /* DEBT(ORDER): finish the first pair product before narrowing the sample difference. */
             tt += 1;
             tt <<= 16;
-            __asm__ volatile("" : "+r"(tt));
+            __asm__ volatile("" : "+r"(tt)); /* DEBT(ORDER): shift the sample difference before setting the destination. */
             dst = buf;
-            __asm__ volatile("" : "+r"(dst));
+            __asm__ volatile("" : "+r"(dst)); /* DEBT(ORDER): set the destination before sign extension. */
             idx = tt >> 16;
             et = cnt << 16;
             pos = pos < idx;
             i = 0;
-            __asm__ volatile("" : "+r"(pos), "+r"(i));
-            s->nA = prod;
+            __asm__ volatile("" : "+r"(pos), "+r"(i)); /* DEBT(ORDER): set up the copy loop before publishing the first pair. */
+            s->firstPair = prod;
             if (!pos) {
                 idx = 0;
             }
             /* DEBT(FAKE): for (i = 0; i < (s16)cnt; i++) with the entry test spelled out */
-            if (et > 0) {
-                do {
-                    register int sc __asm__("$4");
-                    __asm__ volatile("" : "+r"(cnt));
-                    sc = (s16)cnt;
-                    {
-                        int t2 = (idx % sc) << 16;
-                        idx = t2 >> 16;
-                    }
-                    {
-                        u8 *src = (u8 *)&s->p18[idx];
-                        register int nx __asm__("$3");
-                        MMI_ASM_LQ_NM(2, 0, src);
-                        MMI_ASM_SQ_NM(2, 0, dst);
-                        nx = idx + 1;
-                        idx = (s16)nx;
-                    }
-                    i++;
-                    sc = i < sc;
-                    dst++;
-                    if (!sc) {
-                        break;
-                    }
-                } while (1);
-            }
+            OP_COPY_TRAIL_EDGE(s, dst, idx, cnt, et, i, 0);
         }
         op_spline_xyz_table(tbl, (float *)buf, n);
         {
             int d6;
             int d0;
             u8 *base;
-            register int rem2 __asm__("$6");
-            register int rem __asm__("$4");
+            register int rem2 __asm__("$6"); /* DEBT(REG): retain the signed segment index in a2 during multiplication. */
+            register int rem __asm__("$4"); /* DEBT(REG): shift the segment remainder in a0. */
             int c4;
-            register int pr __asm__("$2");
+            register int pr __asm__("$2"); /* DEBT(REG): scale the pair offset in v0. */
 
-            d6 = S6;
-            d0 = S0;
+            d6 = ((s16)s->segmentCapacity);
+            d0 = ((s16)s->sampleCount);
             rem = d0 % d6;
             t = tbl[n - 2];
-            c4 = S4;
+            c4 = ((s16)s->subdivisions);
             dt = 1.0f - t;
-            base = s->p1C;
-            w0 = s->n0;
+            base = (u8 *)s->pairs;
+            w0 = s->sampleCount;
             rem <<= 16;
             rem2 = rem >> 16;
             pr = rem2 * c4;
@@ -894,7 +867,7 @@ void op_2point_shadow(void *a0, void *a1, void *a2)
             i = 1;
             dt /= (float)c4;
             t += dt;
-            /* DEBT(FAKE): for (i = 1; i <= s->n4; i++) spelled as if/do-while so that the reload of n0 after the
+            /* DEBT(FAKE): for (i = 1; i <= s->subdivisions; i++) spelled as if/do-while so that the reload of sampleCount after the
              * loop stays on the loop path only */
             if (c4 > 0) {
                 do {
@@ -903,12 +876,12 @@ void op_2point_shadow(void *a0, void *a1, void *a2)
                     t += dt;
                     ((float *)out)[3] = 1.0f;
                     out += 0x20;
-                } while (i <= S4);
-                w0 = s->n0;
+                } while (i <= ((s16)s->subdivisions));
+                w0 = s->sampleCount;
             }
         }
         {
-            register u32 cnt __asm__("$8") = s->n2;
+            register u32 cnt __asm__("$8") = s->historyCapacity; /* DEBT(REG): keep the second edge capacity in t0. */
             int pos;
             int tt;
             int et;
@@ -924,57 +897,31 @@ void op_2point_shadow(void *a0, void *a1, void *a2)
             if (!pos) {
                 idx = 0;
             }
-            if (et > 0) {
-                do {
-                    register int sc __asm__("$4");
-                    __asm__ volatile("" : "+r"(cnt));
-                    sc = (s16)cnt;
-                    {
-                        int t2 = (idx % sc) << 16;
-                        idx = t2 >> 16;
-                    }
-                    {
-                        u8 *src = (u8 *)&s->p18[idx];
-                        register int nx __asm__("$3");
-                        MMI_ASM_LQ_NM(2, 0x10, src);
-                        MMI_ASM_SQ_NM(2, 0, dst);
-                        nx = idx + 1;
-                        idx = (s16)nx;
-                    }
-                    i++;
-                    sc = i < sc;
-                    dst++;
-                    if (!sc) {
-                        break;
-                    }
-                } while (1);
-            }
+            OP_COPY_TRAIL_EDGE(s, dst, idx, cnt, et, i, 0x10);
         }
         op_spline_xyz_table(tbl, (float *)buf, n);
         {
             int d6;
             int d0;
             u8 *base;
-            register int rem2 __asm__("$6");
-            register int rem __asm__("$4");
+            register int rem2 __asm__("$6"); /* DEBT(REG): retain the signed segment index in a2 during multiplication. */
+            register int rem __asm__("$4"); /* DEBT(REG): shift the segment remainder in a0. */
             int c4;
-            register int pr __asm__("$2");
+            register int pr __asm__("$2"); /* DEBT(REG): scale the pair offset in v0. */
             u32 w6;
             u32 w4;
             int more; /* loop exit flag */
 
-            d6 = S6;
-            d0 = S0;
+            d6 = ((s16)s->segmentCapacity);
+            d0 = ((s16)s->sampleCount);
             rem = d0 % d6;
-            /* DEBT(ORDER): the repeated NV() statements only lengthen the dependency chains of these loads so that the
-             * scheduler issues them in the original order (lh n4 before the table load; n0/n6 before the compare) */
-            c4 = S4;
+            c4 = ((s16)s->subdivisions);
             t = tbl[n - 2];
             dt = 1.0f - t;
-            base = s->p1C;
-            w0 = s->n0;
-            w6 = s->n6;
-            w4 = s->n4;
+            base = (u8 *)s->pairs;
+            w0 = s->sampleCount;
+            w6 = s->segmentCapacity;
+            w4 = s->subdivisions;
             rem <<= 16;
             rem2 = rem >> 16;
             pr = rem2 * c4;
@@ -995,17 +942,17 @@ void op_2point_shadow(void *a0, void *a1, void *a2)
                     t += dt;
                     ((float *)out)[3] = 1.0f;
                     out += 0x20;
-                    /* DEBT(FAKE): n4 is read again (unsigned) right before the loop branch */
-                    more = S4 < i;
-                    w4 = s->n4;
+                    /* DEBT(FAKE): subdivisions is read again (unsigned) right before the loop branch */
+                    more = ((s16)s->subdivisions) < i;
+                    w4 = s->subdivisions;
                 } while (!more);
-                w0 = s->n0;
-                w6 = s->n6;
+                w0 = s->sampleCount;
+                w6 = s->segmentCapacity;
             }
             {
-                register int q __asm__("$2");
+                register int q __asm__("$2"); /* DEBT(REG): shift the sample count in v0 before comparing limits. */
                 int x6;
-                register int x0 __asm__("$4");
+                register int x0 __asm__("$4"); /* DEBT(REG): compare the signed count in a0. */
                 int kk;
                 q = w0 << 16;
                 x6 = w6 << 16;
@@ -1013,31 +960,31 @@ void op_2point_shadow(void *a0, void *a1, void *a2)
                 x6 >>= 16;
                 {
                     int lt = x0 < x6;
-                    NV(lt);
+                    __asm__("" : "+r"(lt)); /* DEBT(ORDER): compare sample and segment counts before selecting the minimum. */
                     kk = x0;
                     if (!lt) {
                         kk = x6;
-                        /* DEBT(ORDER): keeps the branch form of the minimum */
-                        __asm__ volatile("" : "+r"(kk));
+                        __asm__ volatile("" : "+r"(kk)); /* DEBT(ORDER): retain the branch when clamping to segment capacity. */
                     }
                 }
-                __asm__ volatile("");
+                __asm__ volatile(""); /* DEBT(ORDER): finish clamping before narrowing subdivisions. */
                 {
-                    register int x4 __asm__("$2") = w4 << 16;
+                    register int x4 __asm__("$2") = w4 << 16; /* DEBT(REG): form the final visible pair count in v0. */
                     x4 >>= 16;
                     x4 = kk * x4;
-                    s->n8 = x4;
+                    s->visiblePairs = x4;
                 }
             }
         }
         func_002B39C0(size);
     }
-    s->n0++;
-    if (S0 >= 0x1000) {
-        s->n0 = s->n2 + S0 % S2;
+    s->sampleCount++;
+    if (((s16)s->sampleCount) >= 0x1000) {
+        s->sampleCount = s->historyCapacity + ((s16)s->sampleCount) % ((s16)s->historyCapacity);
     }
 }
 
+#undef OP_COPY_TRAIL_EDGE
 
 void op_unit_m(void *m);
 void func_002B58B0(void *dst, void *mat, void *src);
@@ -1066,21 +1013,7 @@ typedef struct {
     u32 xyz1[4];
 } Shadow2PPair;
 
-typedef struct {
-    s16 h0;
-    s16 h2;
-    s16 h4;
-    s16 h6;
-    s16 h8;
-    s16 hA;
-    u32 wC;
-    u32 w10;
-    u32 w14;
-    void *p18;
-    void *p1C;
-} ShadowEntList;
-
-u8 *func_002A88F8(ShadowEntList *l, s32 prog, u8 *pkt_arg, u32 col0, u32 col1, s16 alpha_mode)
+u8 *func_002A88F8(OpWeaponTrail *l, s32 prog, u8 *pkt_arg, u32 col0, u32 col1, s16 alpha_mode)
 {
     float mat[4][4];
     u8 *pkt = pkt_arg;
@@ -1092,13 +1025,13 @@ u8 *func_002A88F8(ShadowEntList *l, s32 prog, u8 *pkt_arg, u32 col0, u32 col1, s
     s32 off;
     s32 count;
     s32 idx;
-    register s32 prev_ok __asm__("$20");
+    register s32 prev_ok __asm__("$20"); /* DEBT(REG): preserve the previous projection result across matrix calls. */
     u8 *cur;
 
-    if (l->h8 == 0) {
+    if (l->visiblePairs == 0) {
         return pkt;
     }
-    total = l->h4 * l->h6;
+    total = (s16)l->subdivisions * (s16)l->segmentCapacity;
     r = (col1 & 0xFF) << 16;
     g = (col1 & 0xFF00) << 8;
     b = col1 & 0xFF0000;
@@ -1120,17 +1053,17 @@ u8 *func_002A88F8(ShadowEntList *l, s32 prog, u8 *pkt_arg, u32 col0, u32 col1, s
         return pkt;
     }
     if (off < 0) {
-        count = l->h8 + off;
+        count = l->visiblePairs + off;
         if (count < 2) {
             return pkt;
         }
-        idx = l->hA - off;
+        idx = l->firstPair - off;
     } else {
-        count = l->h8 - off;
+        count = l->visiblePairs - off;
         if (count < 2) {
             return pkt;
         }
-        idx = l->hA;
+        idx = l->firstPair;
     }
 
     {
@@ -1153,12 +1086,12 @@ u8 *func_002A88F8(ShadowEntList *l, s32 prog, u8 *pkt_arg, u32 col0, u32 col1, s
 
     prev_ok = 0;
     {
-        register s32 h4 __asm__("$3") = l->h4;
-        register s32 h6 __asm__("$2") = l->h6;
-        register s32 total2 __asm__("$22") = h4 * h6;
+        register s32 h4 __asm__("$3") = (s16)l->subdivisions; /* DEBT(REG): load subdivisions in v1 for the ring size product. */
+        register s32 h6 __asm__("$2") = (s16)l->segmentCapacity; /* DEBT(REG): load segment capacity in v0 for the ring size product. */
+        register s32 total2 __asm__("$22") = h4 * h6; /* DEBT(REG): preserve the pair capacity in s6 across projection calls. */
         for (i = 0; i < count; i++, cur += 0x40, idx++) {
             Shadow2PPair *pair = (Shadow2PPair *)cur;
-            u8 *vsrc = (u8 *)l->p1C + (idx % total2) * 0x20;
+            u8 *vsrc = (u8 *)&l->pairs[idx % total2];
         u32 *xyz;
 
         pair->rgba0[0] = 0;
@@ -1179,8 +1112,8 @@ u8 *func_002A88F8(ShadowEntList *l, s32 prog, u8 *pkt_arg, u32 col0, u32 col1, s
         xyz = pair->xyz0;
         func_002B58B0(xyz, mat, vsrc);
         {
-            register u32 *p0 __asm__("$4") = xyz;
-            __asm__("" : "+r"(p0));
+            register u32 *p0 __asm__("$4") = xyz; /* DEBT(REG): keep the projected position in a0 for clipping. */
+            __asm__("" : "+r"(p0)); /* DEBT(ORDER): use the projected position after matrix conversion. */
             if ((s32)p0[3] >= 2) {
                 u32 x = pair->xyz0[0];
                 u32 y = p0[1];

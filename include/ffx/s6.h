@@ -64,7 +64,8 @@ typedef struct S6Sub {
     u16 hD4;
 } S6Sub;
 void *op_malloc(void *a, int b);
-void op_2point_shadow(void *list, void *a, void *b);
+struct OpWeaponTrail;
+void op_2point_shadow(struct OpWeaponTrail *list, void *a, void *b);
 void opus_get_bone_matrix(void *dst, Chr *chr, int id);
 void func_002B56D8(void *a, void *b, void *c);
 

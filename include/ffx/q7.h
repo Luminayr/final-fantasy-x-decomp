@@ -20,17 +20,26 @@ extern s16 D_00373720[];
 typedef struct Slot16 { int id; int pad[3]; } Slot16; /* DEBT(NAME) */
 extern Slot16 D_006F37E0[8];
 
-typedef struct Ent20 { u8 pad[0x20]; } Ent20; /* DEBT(NAME) */
-typedef struct EntList { /* DEBT(NAME) */
-    u16 h0;
-    u16 h2;
-    u16 h4;
-    u16 h6;
-    u16 h8;
-    u8 pad0A[0xE];
-    Ent20 *p18;
-    Ent20 *p1C;
-} EntList;
+/* Each sample records the two bone positions at the edges of the trail.
+ * The history ring follows this header, then the interpolated pairs. */
+typedef struct OpTrailPair {
+    float first[4];
+    float second[4];
+} OpTrailPair;
+
+typedef struct OpWeaponTrail {
+    u16 sampleCount;
+    u16 historyCapacity;
+    u16 subdivisions;
+    u16 segmentCapacity;
+    s16 visiblePairs;
+    s16 firstPair;
+    u8 pad0C[0xC];
+    OpTrailPair *history;
+    OpTrailPair *pairs;
+} OpWeaponTrail;
+
+u8 *func_002A88F8(OpWeaponTrail *trail, s32 progress, u8 *packet, u32 startColor, u32 endColor, s16 alphaMode);
 
 extern u32 D_00703F20;
 extern u32 D_00764130;

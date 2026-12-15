@@ -4981,6 +4981,7 @@ typedef struct ScriptSub {
         s8 drawModes[2];        /* f3C and f4C control scale, alpha or UV offsets */
         struct OppAnimList *animations;
         struct MdcBreakWork *breakWork;
+        u32 trailColor;
         int afterimageId;
         int w;
         s16 h;
@@ -5004,7 +5005,11 @@ typedef struct ScriptSub {
     union {
         float localMatrix[4][4];
         struct {
-            u8 padC0[0x10];
+            u8 padC0[2];
+            s16 alphaMode;
+            u8 padC4[4];
+            u32 color;
+            u8 padCC[4];
             u16 count;
             u16 firstBone;
             u16 secondBone;
