@@ -432,36 +432,36 @@ void AtelInitBasicWork(AtelBasicInitInfo *arg, int clearMyWork)
     case 3:
     case 5:
     case 6:
-        pos->h28 = 0xFFFF;
+        pos->targetActor = 0xFFFF;
         pos->x = 0.0f;
         pos->y = 0.0f;
         pos->z = 0.0f;
-        pos->f0C = 0.0f;
-        pos->f1C = 0.0f;
+        pos->speed = 0.0f;
+        pos->halfHeight = 0.0f;
         pos->px = 0.0f;
         pos->py = 0.0f;
         pos->pz = 0.0f;
         pos->f2C = -1.0f;
-        pos->f20 = 0.0f;
-        pos->f24 = 0.0f;
-        pos->f34 = 0.0f;
-        pos->f30 = 0.0f;
-        pos->f38 = 0.0f;
+        pos->moveYaw = 0.0f;
+        pos->movePitch = 0.0f;
+        pos->pose.rotation.yaw = 0.0f;
+        pos->pose.rotation.pitch = 0.0f;
+        pos->pose.rotation.roll = 0.0f;
         pos->f3C = 1.0471976f;
         pos->f4C = 1.0471976f;
         if (type == 1) {
             pos->f44 = 1.0f;
             pos->f40 = 2.0f;
-            pos->f48 = 1.5f;
-            pos->f1C = 5.0f;
+            pos->contactRadius = 1.5f;
+            pos->halfHeight = 5.0f;
             a->movementDelayFrames = 10;
             for (i = 3; i >= 0; i--) {
                 a->arrAE0[i] = 0;
             }
             a->wAF0 = 0;
         } else {
-            pos->f1C = -1.0f;
-            pos->f48 = 1.0f;
+            pos->halfHeight = -1.0f;
+            pos->contactRadius = 1.0f;
             pos->f40 = 0.0f;
             pos->f44 = 0.0f;
         }
@@ -845,7 +845,7 @@ void AtelUcOff(void)
             if (a->stateAA == type) {
                 if (a->flags34.w & 0x20) {
                     a->flags34.b.b5 = 0;
-                    pos->f0C = 0.0f;
+                    pos->speed = 0.0f;
                     if (a->ptr9C) {
                         Ch_SetSp(a->ptr9C, 0.0f);
                     }

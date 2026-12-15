@@ -33,23 +33,23 @@ int func_0012AFD0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 }
 
 float func_0012B058(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
-    return AtelGetPosWorkAdrs(a)->f34;
+    return AtelGetPosWorkAdrs(a)->pose.rotation.yaw;
 }
 
 float func_0012B078(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
-    return AtelGetPosWorkAdrs(a)->f20;
+    return AtelGetPosWorkAdrs(a)->moveYaw;
 }
 
 float func_0012B098(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
-    return AtelGetPosWorkAdrs(a)->f30;
+    return AtelGetPosWorkAdrs(a)->pose.rotation.pitch;
 }
 
 float func_0012B0B8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
-    return AtelGetPosWorkAdrs(a)->f38;
+    return AtelGetPosWorkAdrs(a)->pose.rotation.roll;
 }
 
 float func_0012B0D8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
-    return AtelGetPosWorkAdrs(a)->f24;
+    return AtelGetPosWorkAdrs(a)->movePitch;
 }
 
 float func_0012B0F8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
@@ -85,14 +85,14 @@ float func_0012B2D0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 
     func_0013BE58(a, -1);
     v = func_002D4338(AtelPopStackFloat(a, ctx));
-    st->f20 = v;
-    st->f34 = v;
+    st->moveYaw = v;
+    st->pose.rotation.yaw = v;
     AtelSetMoveHokanMode(a, 0);
     switch (a->stateAA) {
     case 1:
         if (a->ptr9C != 0) {
-            Ch_SetDirF(a->ptr9C, st->f20);
-            func_00110300(a->ptr9C, st->f20);
+            Ch_SetDirF(a->ptr9C, st->moveYaw);
+            func_00110300(a->ptr9C, st->moveYaw);
         }
         break;
     case 4:
@@ -109,8 +109,8 @@ float func_0012B3A8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 
     func_0013BE58(a, -1);
     v = func_002D4338(AtelPopStackFloat(a, ctx));
-    st->f24 = v;
-    st->f30 = v;
+    st->movePitch = v;
+    st->pose.rotation.pitch = v;
     switch (a->stateAA) {
     case 4:
     case 5:
@@ -126,7 +126,7 @@ float func_0012B440(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 
     func_0013BE58(a, -1);
     v = func_002D4338(AtelPopStackFloat(a, ctx));
-    st->f38 = v;
+    st->pose.rotation.roll = v;
     AtelSetMoveHokanMode(a, 0);
     switch (a->stateAA) {
     case 1:

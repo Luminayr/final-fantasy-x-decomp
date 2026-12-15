@@ -209,9 +209,9 @@ void AtelGetActorEndPos(int id, float *px, float *py, float *pz)
     float x, y, z;
 
     if (a->hdr->type == 2 || a->hdr->type == 5) {
-        x = st->f30;
-        y = st->f34;
-        z = st->f38;
+        x = st->pose.lineEnd.x;
+        y = st->pose.lineEnd.y;
+        z = st->pose.lineEnd.z;
         *px = x;
         *py = y;
         *pz = z;
@@ -229,9 +229,9 @@ void func_001495A8(int id, float *px, float *py, float *pz)
     float x, y, z;
 
     if (a->hdr->type == 2 || a->hdr->type == 5) {
-        x = (st->x + st->f30) * 0.5f;
-        y = (st->y + st->f34) * 0.5f;
-        z = (st->z + st->f38) * 0.5f;
+        x = (st->x + st->pose.lineEnd.x) * 0.5f;
+        y = (st->y + st->pose.lineEnd.y) * 0.5f;
+        z = (st->z + st->pose.lineEnd.z) * 0.5f;
         *px = x;
         *py = y;
         *pz = z;
@@ -633,9 +633,9 @@ void AtelSetBindObject(Actor *a)
     u8 mode;
     state = AtelGetPosWorkAdrs(a);
     mode = a->stateAA;
-    input.x = state->f30;
-    input.y = state->f34;
-    input.z = state->f38;
+    input.x = state->pose.rotation.pitch;
+    input.y = state->pose.rotation.yaw;
+    input.z = state->pose.rotation.roll;
     input.w = 0;
     output.x = state->x;
     output.y = state->y;

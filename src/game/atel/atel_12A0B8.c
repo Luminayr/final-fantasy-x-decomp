@@ -297,18 +297,18 @@ extern float func_002D4278(float, float, float);
 extern float func_002D4290(float);
 
 int func_0012AAE8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
-    float *pos = (float *)AtelGetPosWorkAdrs(a);
+    ActorState *pos = AtelGetPosWorkAdrs(a);
     float f30 = AtelPopStackFloat(a, ctx);
     float f29 = AtelPopStackFloat(a, ctx);
     int type = a->hdr->type;
 
     if (type == 2 || type == 5) {
-        float x0 = pos[0];
-        float y0 = pos[1];
-        float z0 = pos[2];
-        float x1 = pos[12];
-        float y1 = pos[13];
-        float z1 = pos[14];
+        float x0 = pos->x;
+        float y0 = pos->y;
+        float z0 = pos->z;
+        float x1 = pos->pose.lineEnd.x;
+        float y1 = pos->pose.lineEnd.y;
+        float z1 = pos->pose.lineEnd.z;
         float dx = x1 - x0;
         float dy = y1 - y0;
         float dz = z1 - z0;
@@ -323,12 +323,12 @@ int func_0012AAE8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
             x1 += s0 * dx;
             y1 += s0 * dy;
             z1 += s0 * dz;
-            pos[0] = x0;
-            pos[1] = y0;
-            pos[2] = z0;
-            pos[12] = x1;
-            pos[13] = y1;
-            pos[14] = z1;
+            pos->x = x0;
+            pos->y = y0;
+            pos->z = z0;
+            pos->pose.lineEnd.x = x1;
+            pos->pose.lineEnd.y = y1;
+            pos->pose.lineEnd.z = z1;
         }
         a->flags34.w |= 0x10000;
         return 1;
@@ -407,7 +407,7 @@ int func_0012AE80(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     if (r < 0) {
         ActorState *st = AtelGetPosWorkAdrs(a);
 
-        if (id == st->h28 || st->h28 == 0xFFFF) {
+        if (id == st->targetActor || st->targetActor == 0xFFFF) {
             int f = a->flags34.b.f17;
 
             r = f;
@@ -426,5 +426,5 @@ int func_0012AF10(void) {
 float func_0012AF30(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     ActorState *st = AtelGetPosWorkAdrs(a);
 
-    return st->f1C = AtelPopStackFloat(a, ctx);
+    return st->halfHeight = AtelPopStackFloat(a, ctx);
 }

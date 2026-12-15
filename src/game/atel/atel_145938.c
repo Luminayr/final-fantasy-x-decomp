@@ -782,25 +782,25 @@ void func_00147048(Actor *a, s32 arg1) {
     int b2 = (w38 >> 2) & 1;
     int b8 = (w38 >> 8) & 1;
     int b3 = (w38 >> 3) & 1;
-    float *pos;
+    ActorState *pos;
     int i;
 
     a->flags38.raw &= ~4;
     a->flags38.raw &= ~8;
     a->flags38.raw &= ~0x100;
-    pos = (float *)AtelGetPosWorkAdrs(a);
+    pos = AtelGetPosWorkAdrs(a);
     if (arg1 == 0 || (u32)((D_0058E3FC & ATEL_END_MODE_MASK) - 3) >= 2 || a->w40 != D_0058E404) {
         if (b2 && a->stateAA == 1 && a->ptr9C != 0) {
-            Ch_GetPos(a->ptr9C, &pos[0], &pos[1], &pos[2]);
+            Ch_GetPos(a->ptr9C, &pos->x, &pos->y, &pos->z);
             func_0013E850(a);
-            pos[13] = pos[8];
+            pos->pose.rotation.yaw = pos->moveYaw;
         }
         func_00145F78(a, b3, b8);
         a->b33 &= 0x7F;
-        graphicPreviousLevelGetNameHash(a->ptr9C, pos[0], pos[1] - 0.1f, pos[2]);
+        graphicPreviousLevelGetNameHash(a->ptr9C, pos->x, pos->y - 0.1f, pos->z);
         Ch_ClothReset(a->ptr9C);
-        Ch_SetDirF(a->ptr9C, pos[8]);
-        func_00110300(a->ptr9C, pos[13]);
+        Ch_SetDirF(a->ptr9C, pos->moveYaw);
+        func_00110300(a->ptr9C, pos->pose.rotation.yaw);
         Ch_SoundSetId(a->ptr9C, a->config.bytes.soundId);
         SndEventSetPcToActorFoot(a->config.bytes.soundId, a->id);
         AtelRecoverFPFromBattle(a);

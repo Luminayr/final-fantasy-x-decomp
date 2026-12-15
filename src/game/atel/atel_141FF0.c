@@ -456,7 +456,7 @@ void func_00142B50(Actor *a, ActorBind *s, int n) {
         temp_v0->target.x = st->x;
         temp_v0->target.y = st->y;
         temp_v0->target.z = st->z;
-        temp_v0->f34 = 0.0f;
+        temp_v0->acceleration = 0.0f;
         temp_v0->f18 = 0.0f;
         temp_v0->f44 = 0.0f;
         temp_v0->f48 = 0.0f;
@@ -475,19 +475,19 @@ void func_00142C40(Actor *a, ActorBind *b, s32 n) {
 
     temp_3 = &a->movements[n];
     temp_3->speed = 0.0f;
-    temp_3->f3C = 3.1415927f;
-    temp_3->f40 = 3.1415927f;
+    temp_3->yawStep = 3.1415927f;
+    temp_3->pitchStep = 3.1415927f;
     temp_4 = &a->rotations[n];
     temp_4->speed = 0.049087387f;
     temp_4->alternateSpeed = 0.049087387f;
-    temp_4->f18 = 0.049087387f;
+    temp_4->pitchStep = 0.049087387f;
     temp_3->frameLimit = 0x5A;
     temp_3->elapsedFrames = 0;
-    temp_4->f1C = 0.049087387f;
+    temp_4->rollStep = 0.049087387f;
     temp_4->frameLimit = 0x5A;
     temp_4->elapsedFrames = 0;
     b->movement = temp_3;
-    temp_3->f38 = 1.0f;
+    temp_3->arrivalRadius = 1.0f;
     b->rotation = temp_4;
 }
 
@@ -595,13 +595,13 @@ void func_001430B0(int id, float *a, float *b, float *c) {
     }
     st = AtelGetPosWorkAdrs(AtelGetBasicWork(id));
     if (a) {
-        *a = st->f30;
+        *a = st->pose.rotation.pitch;
     }
     if (c) {
-        *c = st->f38;
+        *c = st->pose.rotation.roll;
     }
     if (b) {
-        *b = st->f34;
+        *b = st->pose.rotation.yaw;
     }
     AtelSetCurrentCtrl(old);
 }
@@ -747,9 +747,9 @@ void func_001436A8(int id, float x, float y, float z) {
         id = D_0058E3DC;
     }
     st = AtelGetPosWorkAdrs(AtelGetBasicWork(id));
-    st->f30 = x;
-    st->f34 = y;
-    st->f38 = z;
+    st->pose.rotation.pitch = x;
+    st->pose.rotation.yaw = y;
+    st->pose.rotation.roll = z;
     AtelSetCurrentCtrl(old);
 }
 
@@ -763,13 +763,13 @@ void func_00143748(int id, int mode, float *a, float *b, float *c) {
     st = AtelGetPosWorkAdrs(AtelGetBasicWork(id));
     if (mode) {
         if (a) {
-            *a = st->f30;
+            *a = st->pose.rotation.pitch;
         }
         if (b) {
-            *b = st->f34;
+            *b = st->pose.rotation.yaw;
         }
         if (c) {
-            *c = st->f38;
+            *c = st->pose.rotation.roll;
         }
     } else {
         if (a) {
@@ -794,9 +794,9 @@ void func_00143850(int id, int mode, float x, float y, float z) {
     }
     st = AtelGetPosWorkAdrs(AtelGetBasicWork(id));
     if (mode) {
-        st->f30 = x;
-        st->f34 = y;
-        st->f38 = z;
+        st->pose.rotation.pitch = x;
+        st->pose.rotation.yaw = y;
+        st->pose.rotation.roll = z;
     } else {
         st->x = x;
         st->y = y;

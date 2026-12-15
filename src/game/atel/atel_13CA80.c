@@ -624,12 +624,13 @@ void func_0013DB38(Actor *a, ActorBind *op)
     float pos[4];
     float out[2];
 
-    if ((flags & 0xA000) == 0xA000) {
+    if ((flags & (ATEL_MOVE_FACE_TARGET | ATEL_MOVE_TRACK_ACTOR)) ==
+        (ATEL_MOVE_FACE_TARGET | ATEL_MOVE_TRACK_ACTOR)) {
         func_0013EB20(a, s->targetActor);
     }
     scale = 1.0f;
-    flags &= ~0xFF80;
-    if (s->frameLimit > 0 || flags == 9 || flags == 7) {
+    flags &= ~ATEL_MOVE_OPTIONS;
+    if (s->frameLimit > 0 || flags == ATEL_MOVE_ARC || flags == ATEL_MOVE_LINEAR) {
         if (s->elapsedFrames < 0x7FFE) {
             s->elapsedFrames++;
         }
@@ -641,31 +642,31 @@ void func_0013DB38(Actor *a, ActorBind *op)
         }
     }
     switch (flags) {
-    case 1:
+    case ATEL_MOVE_XZ:
         s->target.y = st->y;
-    case 2:
-        if (s->flags & 0x8000) {
+    case ATEL_MOVE_XYZ:
+        if (s->flags & ATEL_MOVE_FACE_TARGET) {
             float tx = s->target.x;
             float ty = s->target.y;
             float tz = s->target.z;
             if (tx == st->x && tz == st->z) {
                 if (ty < st->y) {
-                    st->f24 = -3.1415927f;
+                    st->movePitch = -3.1415927f;
                 } else {
-                    st->f24 = 3.1415927f;
+                    st->movePitch = 3.1415927f;
                 }
             } else {
                 float r0, r1;
                 func_002D45C0(&out[0], &out[1], st->x, st->y, st->z, tx, ty, tz);
-                r0 = s->f3C;
-                r1 = s->f40;
-                if (s->flags & 0x200) {
+                r0 = s->yawStep;
+                r1 = s->pitchStep;
+                if (s->flags & ATEL_MOVE_SNAP_DIRECTION) {
                     r0 = r1 = 6.2831855f;
                 }
                 r0 *= scale;
                 r1 *= scale;
-                st->f20 = func_002D46B0(st->f20, out[0], r0);
-                st->f24 = func_002D46B0(st->f24, out[1], r1);
+                st->moveYaw = func_002D46B0(st->moveYaw, out[0], r0);
+                st->movePitch = func_002D46B0(st->movePitch, out[1], r1);
             }
         }
         d[0] = s->target.x - st->x;
@@ -680,35 +681,35 @@ void func_0013DB38(Actor *a, ActorBind *op)
             }
             if (len <= spd / div) {
                 spd = len * div;
-                s->flags |= 0x1000;
+                s->flags |= ATEL_MOVE_REACHED;
             }
-            st->f0C = spd;
+            st->speed = spd;
         }
         break;
-    case 3:
+    case ATEL_MOVE_ACCEL_XZ:
         s->target.y = st->y;
-    case 4:
+    case ATEL_MOVE_ACCEL_XYZ:
         d[0] = s->target.x - st->x;
         d[1] = s->target.y - st->y;
         d[2] = s->target.z - st->z;
         {
             float len = func_002D4290(func_002D4278(d[0], d[1], d[2]));
-            float spd = st->f0C;
+            float spd = st->speed;
             float maxSpd = s->speed;
             float brake;
-            spd += s->f34;
-            brake = func_002D4290((s->f34 + s->f34) * len);
+            spd += s->acceleration;
+            brake = func_002D4290((s->acceleration + s->acceleration) * len);
             if (brake < maxSpd) {
                 spd = (spd < 0.001f) ? 0.001f : ((spd > brake) ? brake : spd);
             }
             spd = (spd < 0.001f) ? 0.001f : ((spd > maxSpd) ? maxSpd : spd);
-            st->f0C = spd;
+            st->speed = spd;
             if (len <= spd / 10.0f) {
-                s->flags |= 0x1000;
+                s->flags |= ATEL_MOVE_REACHED;
             }
         }
         break;
-    case 7:
+    case ATEL_MOVE_LINEAR:
         {
             float t = s->progress / s->durationOrStep;
             float u;
@@ -719,31 +720,31 @@ void func_0013DB38(Actor *a, ActorBind *op)
             st->x = s->start.x * u + s->target.x * t;
             st->y = s->start.y * u + s->target.y * t;
             st->z = s->start.z * u + s->target.z * t;
-            st->f0C = 0.0f;
+            st->speed = 0.0f;
         }
         break;
-    case 5:
-    case 6:
+    case ATEL_MOVE_SPLINE:
+    case ATEL_MOVE_SPLINE_ALT:
         {
             float t = s->progress / s->durationOrStep;
             s->progress += 1.0f;
             if (t < 0.0f) t = 0.0f;
             if (t > 1.0f) t = 1.0f;
             if (s->spline != 0) {
-                if (flags == 5) {
+                if (flags == ATEL_MOVE_SPLINE) {
                     func_0013D928(pos, s->spline, t);
                 } else {
                     func_0013D9D0(pos, s->spline, t);
                 }
-                func_002D45C0(&st->f20, &st->f24, st->x, st->y, st->z, pos[0], pos[1], pos[2]);
-                st->f0C = func_002D4290(func_002D4278(pos[0] - st->x, pos[1] - st->y, pos[2] - st->z));
+                func_002D45C0(&st->moveYaw, &st->movePitch, st->x, st->y, st->z, pos[0], pos[1], pos[2]);
+                st->speed = func_002D4290(func_002D4278(pos[0] - st->x, pos[1] - st->y, pos[2] - st->z));
             } else {
                 s->progress = s->durationOrStep + 1.0f;
-                st->f0C = 0.0f;
+                st->speed = 0.0f;
             }
         }
         break;
-    case 9:
+    case ATEL_MOVE_ARC:
         {
             float t;
             float u;
@@ -753,7 +754,7 @@ void func_0013DB38(Actor *a, ActorBind *op)
                 t = s->progress / s->durationOrStep;
                 if (s->progress >= s->durationOrStep) {
                     t = 1.0f;
-                    s->flags |= 0x1000;
+                    s->flags |= ATEL_MOVE_REACHED;
                 }
             } else {
                 t = 0.0f;
@@ -761,19 +762,19 @@ void func_0013DB38(Actor *a, ActorBind *op)
             u = 1.0f - t;
             nx = s->target.x * t + s->start.x * u;
             nz = s->target.z * t + s->start.z * u;
-            ny = (s->f18 + (s->f34 * 0.5f) * t) * t + s->start.y;
-            st->f0C = 0.0f;
+            ny = (s->f18 + (s->acceleration * 0.5f) * t) * t + s->start.y;
+            st->speed = 0.0f;
             st->x = nx;
             st->z = nz;
             st->y = ny;
         }
         break;
-    case 0:
+    case ATEL_MOVE_IDLE:
     case 8:
     case 10:
     case 11:
     default:
-        st->f0C = 0.0f;
+        st->speed = 0.0f;
         break;
     }
 }
@@ -803,12 +804,12 @@ void func_0013E150(Actor *a, void *op)
             }
         }
     }
-    if (flags & 0x200) {
+    if (flags & ATEL_ROT_ALT_SPEED) {
         spd = s->alternateSpeed;
     } else {
         spd = s->speed;
     }
-    switch (flags & 0x1F) {
+    switch (flags & ATEL_ROT_MODE) {
     case 0:
         break;
     case 2: {
@@ -819,8 +820,8 @@ void func_0013E150(Actor *a, void *op)
             f = 0.0f;
         }
         if (f >= 1.0f) {
-            if (s->target.yaw == st->f34) {
-                s->flags = (s->flags & ~0x1F) | 1;
+            if (s->target.yaw == st->pose.rotation.yaw) {
+                s->flags = (s->flags & ~ATEL_ROT_MODE) | 1;
             }
             f = 1.0f;
         }
@@ -836,16 +837,16 @@ void func_0013E150(Actor *a, void *op)
     }
     case 1:
     case 5:
-        if (flags & 0x8000) {
+        if (flags & ATEL_ROT_FACE_TARGET) {
             int mode = 0;
             float ox, oy;
-            if (flags & 0x800) {
+            if (flags & ATEL_ROT_POSITIVE) {
                 mode = 1;
             }
-            if (flags & 0x400) {
+            if (flags & ATEL_ROT_NEGATIVE) {
                 mode = 2;
             }
-            if (flags & 0x2000) {
+            if (flags & ATEL_ROT_TRACK_ACTOR) {
                 func_0013EC20(a, s->targetActor);
             }
             func_002D45C0(&ox, &oy, st->x, st->y, st->z, movement->target.x, movement->target.y, movement->target.z);
@@ -853,12 +854,12 @@ void func_0013E150(Actor *a, void *op)
             s->delta.pitch = func_002D4338(s->delta.pitch + oy - s->target.pitch);
             s->target.yaw = ox;
             s->target.pitch = oy;
-            st->f34 = func_002D4798(mode, st->f34, s->target.yaw, spd * ease * scale);
-            st->f30 = func_002D4798(mode, st->f30, s->target.pitch, s->f18 * ease * scale);
+            st->pose.rotation.yaw = func_002D4798(mode, st->pose.rotation.yaw, s->target.yaw, spd * ease * scale);
+            st->pose.rotation.pitch = func_002D4798(mode, st->pose.rotation.pitch, s->target.pitch, s->pitchStep * ease * scale);
         } else {
-            st->f34 = func_002D4338(st->f34 + s->speed);
-            st->f30 = func_002D4338(st->f30 + s->f18);
-            st->f38 = func_002D4338(st->f38 + s->f1C);
+            st->pose.rotation.yaw = func_002D4338(st->pose.rotation.yaw + s->speed);
+            st->pose.rotation.pitch = func_002D4338(st->pose.rotation.pitch + s->pitchStep);
+            st->pose.rotation.roll = func_002D4338(st->pose.rotation.roll + s->rollStep);
         }
         break;
     case 3: {
@@ -871,9 +872,9 @@ void func_0013E150(Actor *a, void *op)
         if (t > 1.0f) {
             t = 1.0f;
         }
-        if (flags & 0x8000) {
+        if (flags & ATEL_ROT_FACE_TARGET) {
             float ox, oy;
-            if (flags & 0x2000) {
+            if (flags & ATEL_ROT_TRACK_ACTOR) {
                 func_0013EC20(a, s->targetActor);
             }
             func_002D45C0(&ox, &oy, st->x, st->y, st->z, movement->target.x, movement->target.y, movement->target.z);
@@ -881,19 +882,19 @@ void func_0013E150(Actor *a, void *op)
             s->delta.pitch = func_002D4338(s->delta.pitch + oy - s->target.pitch);
         }
         if (t >= 1.0f) {
-            st->f34 = s->target.yaw;
-            st->f30 = s->target.pitch;
-            st->f38 = s->target.roll;
+            st->pose.rotation.yaw = s->target.yaw;
+            st->pose.rotation.pitch = s->target.pitch;
+            st->pose.rotation.roll = s->target.roll;
         } else if (t == 0.0f) {
-            st->f34 = func_002D4338(s->target.yaw + s->delta.yaw);
-            st->f30 = func_002D4338(s->target.pitch + s->delta.pitch);
-            st->f38 = func_002D4338(s->target.roll + s->delta.roll);
+            st->pose.rotation.yaw = func_002D4338(s->target.yaw + s->delta.yaw);
+            st->pose.rotation.pitch = func_002D4338(s->target.pitch + s->delta.pitch);
+            st->pose.rotation.roll = func_002D4338(s->target.roll + s->delta.roll);
         } else {
             float u;
             d0 = 0.0f;
             d1 = 0.0f;
             d2 = 0.0f;
-            if (flags & 0x800) {
+            if (flags & ATEL_ROT_POSITIVE) {
                 if (s->delta.yaw > 0.0f) {
                     d0 = -6.2831855f;
                 }
@@ -904,7 +905,7 @@ void func_0013E150(Actor *a, void *op)
                     d2 = -6.2831855f;
                 }
             }
-            if (flags & 0x400) {
+            if (flags & ATEL_ROT_NEGATIVE) {
                 if (s->delta.yaw < 0.0f) {
                     d0 = 6.2831855f;
                 }
@@ -916,9 +917,9 @@ void func_0013E150(Actor *a, void *op)
                 }
             }
             u = 1.0f - t;
-            st->f34 = func_002D4338(s->target.yaw + (s->delta.yaw + d0) * u);
-            st->f30 = func_002D4338(s->target.pitch + (s->delta.pitch + d1) * u);
-            st->f38 = func_002D4338(s->target.roll + (s->delta.roll + d2) * u);
+            st->pose.rotation.yaw = func_002D4338(s->target.yaw + (s->delta.yaw + d0) * u);
+            st->pose.rotation.pitch = func_002D4338(s->target.pitch + (s->delta.pitch + d1) * u);
+            st->pose.rotation.roll = func_002D4338(s->target.roll + (s->delta.roll + d2) * u);
         }
         break;
     }
@@ -932,9 +933,9 @@ void func_0013E150(Actor *a, void *op)
         if (t > 1.0f) {
             t = 1.0f;
         }
-        if (flags & 0x8000) {
+        if (flags & ATEL_ROT_FACE_TARGET) {
             float ox, oy;
-            if (flags & 0x2000) {
+            if (flags & ATEL_ROT_TRACK_ACTOR) {
                 func_0013EC20(a, s->targetActor);
             }
             func_002D45C0(&ox, &oy, st->x, st->y, st->z, movement->target.x, movement->target.y, movement->target.z);
@@ -948,19 +949,19 @@ void func_0013E150(Actor *a, void *op)
             t = t * (t + t);
         }
         if (t >= 1.0f) {
-            st->f34 = s->target.yaw;
-            st->f30 = s->target.pitch;
-            st->f38 = s->target.roll;
+            st->pose.rotation.yaw = s->target.yaw;
+            st->pose.rotation.pitch = s->target.pitch;
+            st->pose.rotation.roll = s->target.roll;
         } else if (t <= 0.0f) {
-            st->f34 = func_002D4338(s->delta.yaw + s->target.yaw);
-            st->f30 = func_002D4338(s->delta.pitch + s->target.pitch);
-            st->f38 = func_002D4338(s->delta.roll + s->target.roll);
+            st->pose.rotation.yaw = func_002D4338(s->delta.yaw + s->target.yaw);
+            st->pose.rotation.pitch = func_002D4338(s->delta.pitch + s->target.pitch);
+            st->pose.rotation.roll = func_002D4338(s->delta.roll + s->target.roll);
         } else {
             float u;
             d0 = 0.0f;
             d1 = 0.0f;
             d2 = 0.0f;
-            if (flags & 0x800) {
+            if (flags & ATEL_ROT_POSITIVE) {
                 if (s->delta.yaw > 0.0f) {
                     d0 = -6.2831855f;
                 }
@@ -971,7 +972,7 @@ void func_0013E150(Actor *a, void *op)
                     d2 = -6.2831855f;
                 }
             }
-            if (flags & 0x400) {
+            if (flags & ATEL_ROT_NEGATIVE) {
                 if (s->delta.yaw < 0.0f) {
                     d0 = 6.2831855f;
                 }
@@ -983,16 +984,16 @@ void func_0013E150(Actor *a, void *op)
                 }
             }
             u = 1.0f - t;
-            st->f34 = func_002D4338(s->target.yaw + (s->delta.yaw + d0) * u);
-            st->f30 = func_002D4338(s->target.pitch + (s->delta.pitch + d1) * u);
-            st->f38 = func_002D4338(s->target.roll + (s->delta.roll + d2) * u);
+            st->pose.rotation.yaw = func_002D4338(s->target.yaw + (s->delta.yaw + d0) * u);
+            st->pose.rotation.pitch = func_002D4338(s->target.pitch + (s->delta.pitch + d1) * u);
+            st->pose.rotation.roll = func_002D4338(s->target.roll + (s->delta.roll + d2) * u);
         }
         break;
     }
     }
-    if (flags & 0x1000) {
-        st->f20 = st->f34;
-        st->f24 = st->f30;
+    if (flags & ATEL_ROT_SYNC_DIRECTION) {
+        st->moveYaw = st->pose.rotation.yaw;
+        st->movePitch = st->pose.rotation.pitch;
     }
 #undef s
 }
@@ -1001,7 +1002,7 @@ void func_0013E850(Actor *a) {
     ActorState *st = AtelGetPosWorkAdrs(a);
 
     if (a->stateAA == 1 && a->ptr9C != 0) {
-        st->f20 = func_001102F8(a->ptr9C);
+        st->moveYaw = func_001102F8(a->ptr9C);
     }
 }
 
@@ -1009,7 +1010,7 @@ void func_0013E8A8(Actor *a) {
     ActorState *st = AtelGetPosWorkAdrs(a);
 
     if (a->stateAA == 1 && a->ptr9C != 0) {
-        st->f34 = func_002D4338(func_00110288(a->ptr9C));
+        st->pose.rotation.yaw = func_002D4338(func_00110288(a->ptr9C));
     }
 }
 
@@ -1017,12 +1018,12 @@ void func_0013E908(Actor *a) {
     ActorState *st = AtelGetPosWorkAdrs(a);
 
     if (a->stateAA == 1 && a->ptr9C != 0) {
-        st->f34 = func_002D4338(func_001102F8(a->ptr9C));
+        st->pose.rotation.yaw = func_002D4338(func_001102F8(a->ptr9C));
     }
 }
 
 void func_0013E968(Actor *a, ActorBind *op) {
-    float f = AtelGetPosWorkAdrs(a)->f20;
+    float f = AtelGetPosWorkAdrs(a)->moveYaw;
 
     if (a->stateAA == 1 && a->ptr9C != 0) {
         func_00110308(a->ptr9C, f);
@@ -1032,27 +1033,28 @@ void func_0013E968(Actor *a, ActorBind *op) {
 void func_0013E9B8(Actor *a, ActorBind *op) {
     ActorState *st = AtelGetPosWorkAdrs(a);
     ActorRotation *s = op->rotation;
-    float f = st->f34;
+    float f = st->pose.rotation.yaw;
     u16 h2 = s->flags;
 
     if (a->stateAA == 1 && a->ptr9C != 0) {
         func_00110300(a->ptr9C, f);
     }
-    switch (h2 & 0x1F) {
+    switch (h2 & ATEL_ROT_MODE) {
     case 5:
         goto done;
     case 3:
     case 4:
-        if (s->progress > s->durationOrStep && !(s->flags & 0x4000)) {
-            s->flags &= 0x5000;
+        if (s->progress > s->durationOrStep && !(s->flags & ATEL_ROT_KEEP_ACTIVE)) {
+            s->flags &= (ATEL_ROT_SYNC_DIRECTION | ATEL_ROT_KEEP_ACTIVE);
             func_0013BE58(a, -1);
         }
         break;
     }
-    if (st->f34 == s->target.yaw) {
-        if ((!(s->flags & 0x80) || st->f30 == s->target.pitch) && (!(s->flags & 0x40) || st->f38 == s->target.roll)) {
-            if (!(s->flags & 0x4000)) {
-                s->flags &= 0x5000;
+    if (st->pose.rotation.yaw == s->target.yaw) {
+        if ((!(s->flags & ATEL_ROT_CHECK_PITCH) || st->pose.rotation.pitch == s->target.pitch) &&
+            (!(s->flags & ATEL_ROT_CHECK_ROLL) || st->pose.rotation.roll == s->target.roll)) {
+            if (!(s->flags & ATEL_ROT_KEEP_ACTIVE)) {
+                s->flags &= (ATEL_ROT_SYNC_DIRECTION | ATEL_ROT_KEEP_ACTIVE);
                 func_0013BE58(a, -1);
             }
         }
@@ -1089,15 +1091,7 @@ int func_0013EC20(Actor *a, int v) {
 
 static inline unsigned int AtelMoveMode(u16 flags)
 {
-    union {
-        u16 raw;
-        struct {
-            u16 mode : 7;
-            u16 rest : 9;
-        } bits;
-    } value;
-    value.raw = flags;
-    return value.bits.mode;
+    return flags & ATEL_MOVE_MODE;
 }
 
 void func_0013EC80(Actor *a, ActorBind *op_p)
@@ -1107,7 +1101,7 @@ void func_0013EC80(Actor *a, ActorBind *op_p)
     float spd = 0.0f;
 
     if (s->flags != 0) {
-        spd = st->f0C;
+        spd = st->speed;
     }
     if (a->stateAA == 1 && a->ptr9C != 0) {
         int m = func_00110560(a->ptr9C);
@@ -1118,26 +1112,26 @@ void func_0013EC80(Actor *a, ActorBind *op_p)
             goto do_dir;
         }
         switch (AtelMoveMode(s->flags)) {
-        case 2:
-        case 4: {
+        case ATEL_MOVE_XYZ:
+        case ATEL_MOVE_ACCEL_XYZ: {
             float sx;
         do_dir:
-            sx = func_002E89C0(st->f24) * spd;
-            spd *= func_002E8648(st->f24);
+            sx = func_002E89C0(st->movePitch) * spd;
+            spd *= func_002E8648(st->movePitch);
             func_00110270(a->ptr9C, sx);
             break;
         }
-        case 5:
-        case 6: {
+        case ATEL_MOVE_SPLINE:
+        case ATEL_MOVE_SPLINE_ALT: {
             float sx;
-            spd *= func_002E8648(st->f24);
-            sx = func_002E89C0(st->f24) * spd;
+            spd *= func_002E8648(st->movePitch);
+            sx = func_002E89C0(st->movePitch) * spd;
             spd *= 10.0f;
             func_00110270(a->ptr9C, sx * 10.0f);
             break;
         }
-        case 7:
-        case 9:
+        case ATEL_MOVE_LINEAR:
+        case ATEL_MOVE_ARC:
             if (a->ptr9C != 0) {
                 spd = 0.0f;
                 graphicPreviousLevelGetNameHash(a->ptr9C, st->x, st->y, st->z);
@@ -1149,12 +1143,12 @@ void func_0013EC80(Actor *a, ActorBind *op_p)
     }
 
     switch (AtelMoveMode(s->flags)) {
-    case 0:
+    case ATEL_MOVE_IDLE:
         switch (a->stateAA) {
         case 1:
-            if (a->ptr9C != 0 && (s->flags & 0x800)) {
+            if (a->ptr9C != 0 && (s->flags & ATEL_MOVE_SNAP_POSITION)) {
                 graphicPreviousLevelGetNameHash(a->ptr9C, s->target.x, s->target.y, s->target.z);
-                s->flags &= ~0x800;
+                s->flags &= ~ATEL_MOVE_SNAP_POSITION;
             }
             break;
         case 4:
@@ -1163,8 +1157,8 @@ void func_0013EC80(Actor *a, ActorBind *op_p)
             break;
         }
         break;
-    case 7:
-    case 9:
+    case ATEL_MOVE_LINEAR:
+    case ATEL_MOVE_ARC:
         if (s->progress > s->durationOrStep) {
             func_0013BD70(a, -1);
             s->flags = 0;
@@ -1173,8 +1167,8 @@ void func_0013EC80(Actor *a, ActorBind *op_p)
             st->z = s->target.z;
         }
         break;
-    case 5:
-    case 6:
+    case ATEL_MOVE_SPLINE:
+    case ATEL_MOVE_SPLINE_ALT:
         if (s->progress > s->durationOrStep) {
             func_0013BD70(a, -1);
             s->flags = 0;
@@ -1183,10 +1177,10 @@ void func_0013EC80(Actor *a, ActorBind *op_p)
         break;
     default: {
         int r;
-        if (s->flags & 0x400) {
-            r = func_0013D868(a, s->f38, s->target.x, s->target.y, s->target.z);
+        if (s->flags & ATEL_MOVE_CHECK_HEIGHT) {
+            r = func_0013D868(a, s->arrivalRadius, s->target.x, s->target.y, s->target.z);
         } else {
-            r = func_0013D8D0(a, s->f38, s->target.x, s->target.y, s->target.z);
+            r = func_0013D8D0(a, s->arrivalRadius, s->target.x, s->target.y, s->target.z);
         }
         if (r != 0) {
             if ((u8)AtelMoveMode(s->flags)) {
@@ -1194,11 +1188,11 @@ void func_0013EC80(Actor *a, ActorBind *op_p)
             }
             s->flags = 0;
         }
-        if (s->flags & 0x1000) {
+        if (s->flags & ATEL_MOVE_REACHED) {
             if ((u8)AtelMoveMode(s->flags)) {
                 func_0013BD70(a, -1);
                 __asm__ volatile("" ::: "$3"); /* DEBT(ORDER): keep the actor flag reload in v0. */
-                s->flags &= 0x800;
+                s->flags &= ATEL_MOVE_SNAP_POSITION;
             }
         }
         break;
@@ -1215,7 +1209,7 @@ void func_0013EF90(Actor *a, ActorBind *op, int id, ObjPoolSlot *entry) {
     float v2[4];
     float v3[4];
     ActorState *st = AtelGetPosWorkAdrs(a);
-    float f1C;
+    float halfHeight;
 
     if (id == 0xFFFF) {
         v2[0] = D_0058E3D8->motion.previous[0];
@@ -1236,17 +1230,17 @@ void func_0013EF90(Actor *a, ActorBind *op, int id, ObjPoolSlot *entry) {
     v0[0] = st->x;
     v0[1] = st->y;
     v0[2] = st->z;
-    v1[0] = st->f30;
-    v1[1] = st->f34;
-    v1[2] = st->f38;
-    f1C = st->f1C;
+    v1[0] = st->pose.lineEnd.x;
+    v1[1] = st->pose.lineEnd.y;
+    v1[2] = st->pose.lineEnd.z;
+    halfHeight = st->halfHeight;
     if (v2[0] != v3[0] || v2[2] != v3[2] || (a->flags34.w & 0x10000)) {
         int res;
         a->flags34.w &= ~0x10000;
         res = func_002D5458(v2, v3, v0, v1);
         if (res != 0) {
             float d = func_002D5540(v2, v3, v0, v1);
-            if (f1C <= 0.0f || d <= f1C) {
+            if (halfHeight <= 0.0f || d <= halfHeight) {
                 if (entry == 0) {
                     if (res > 0) {
                         a->flags34.w = (a->flags34.w & ~0x60000) | 0x20000;
@@ -1274,7 +1268,7 @@ void func_0013F1D8(Actor *a, ActorBind *op) {
     int left;
     u16 id, signalEntry, sentinel;
 
-    func_0013EF90(a, op, AtelGetPosWorkAdrs(a)->h28, 0);
+    func_0013EF90(a, op, AtelGetPosWorkAdrs(a)->targetActor, 0);
     pool = a->work.compact.extraPool;
     if (pool) {
         /* DEBT(ORDER): initialize the signal entry stream before the record cursor. */
@@ -1304,7 +1298,7 @@ void func_0013F288(Actor *a, ActorBind *op, Actor *target) {
     ActorState *st = AtelGetPosWorkAdrs(a);
     ActorState *st2 = AtelGetPosWorkAdrs(target);
     int crossed = 0;
-    float f1C;
+    float halfHeight;
     float t;
     float cx, cy, cz;
     float dist2;
@@ -1313,22 +1307,22 @@ void func_0013F288(Actor *a, ActorBind *op, Actor *target) {
     v0[0] = st->x;
     v0[1] = st->y;
     v0[2] = st->z;
-    v1[0] = st->f30;
-    v1[1] = st->f34;
-    v1[2] = st->f38;
+    v1[0] = st->pose.lineEnd.x;
+    v1[1] = st->pose.lineEnd.y;
+    v1[2] = st->pose.lineEnd.z;
     v2[0] = D_0058E3D8->motion.previous[0];
     v2[1] = D_0058E3D8->motion.previous[1];
     v2[2] = D_0058E3D8->motion.previous[2];
     v3[0] = D_0058E3D8->motion.current[0];
     v3[1] = D_0058E3D8->motion.current[1];
     v3[2] = D_0058E3D8->motion.current[2];
-    f1C = st->f1C;
+    halfHeight = st->halfHeight;
     if (v2[0] != v3[0] || v2[2] != v3[2] || (a->flags34.w & 0x10000)) {
         a->flags34.w &= ~0x10000;
         crossed = func_002D5458(v2, v3, v0, v1);
         if (crossed != 0) {
             float d = func_002D5540(v2, v3, v0, v1);
-            if (f1C <= 0.0f || d <= f1C) {
+            if (halfHeight <= 0.0f || d <= halfHeight) {
                 if (crossed > 0) {
                     a->flags34.w = (a->flags34.w & ~0x60000) | 0x20000;
                 } else {
@@ -1352,8 +1346,8 @@ void func_0013F288(Actor *a, ActorBind *op, Actor *target) {
         cy = (v1[1] - v0[1]) * t + v0[1];
         dist2 = func_002D4278(cx - p3x, 0.0f, cz - p3z);
         prev = ((u32)a->flags34.w >> 6) & 1;
-        t = st->f48 * st->f48;
-        if (dist2 <= t && (f1C <= 0.0f || (p3y <= cy + f1C && cy - f1C <= p3y))) {
+        t = st->contactRadius * st->contactRadius;
+        if (dist2 <= t && (halfHeight <= 0.0f || (p3y <= cy + halfHeight && cy - halfHeight <= p3y))) {
             a->flags34.w |= 0x40;
             func_0014B720(0xFFFF, a->id, 3);
             if (!prev) {
@@ -1372,9 +1366,9 @@ void func_0013F288(Actor *a, ActorBind *op, Actor *target) {
             float r = st->f40 + D_0058E3D8->f1F0;
             t = r * r;
 
-            if (dist2 <= t && (f1C <= 0.0f || (p3y <= cy + f1C && cy - f1C <= p3y))) {
+            if (dist2 <= t && (halfHeight <= 0.0f || (p3y <= cy + halfHeight && cy - halfHeight <= p3y))) {
                 if (D_0058E3D8->h1E8 == 0xFFFF || t < D_0058E3D8->f1EC) {
-                    if (func_002D47E8(st2->f34, st->f3C, p3x, p3z, cx, cz)) {
+                    if (func_002D47E8(st2->pose.rotation.yaw, st->f3C, p3x, p3z, cx, cz)) {
                         D_0058E3D8->f1EC = t;
                         D_0058E3D8->h1E8 = a->id;
                     }
@@ -1390,7 +1384,7 @@ int func_0013F6D8(Actor *a, ActorBind *op)
     float sx, sy, sz;
     float angle;
     float hz, hx;
-    float f1C;
+    float halfHeight;
     float prev_x, prev_y, prev_z;
     float cur_x, cur_y, cur_z;
     float s, c;
@@ -1401,13 +1395,13 @@ int func_0013F6D8(Actor *a, ActorBind *op)
 
     st = AtelGetPosWorkAdrs(a);
     sy = st->y;
-    hz = st->f38;
-    angle = -st->f34;
-    hx = st->f30;
-    f1C = st->f1C;
+    hz = st->pose.box.halfDepth;
+    angle = -st->pose.box.yaw;
+    hx = st->pose.box.halfWidth;
+    halfHeight = st->halfHeight;
     sx = st->x;
     sz = st->z;
-    if (st->h28 == 0xFFFF) {
+    if (st->targetActor == 0xFFFF) {
         EvGameState *g = D_0058E3D8;
         prev_x = g->motion.previous[0];
         prev_y = g->motion.previous[1];
@@ -1416,7 +1410,7 @@ int func_0013F6D8(Actor *a, ActorBind *op)
         cur_y = g->motion.current[1];
         cur_z = g->motion.current[2];
     } else {
-        ActorState *st2 = AtelGetPosWorkAdrs(AtelGetBasicWork(st->h28));
+        ActorState *st2 = AtelGetPosWorkAdrs(AtelGetBasicWork(st->targetActor));
         prev_x = st2->px;
         prev_y = st2->py;
         prev_z = st2->pz;
@@ -1455,11 +1449,11 @@ int func_0013F6D8(Actor *a, ActorBind *op)
     if (prev_z <= -hz) {
         code1 |= 8;
     }
-    if (f1C > 0.0f) {
-        if (prev_y >= f1C) {
+    if (halfHeight > 0.0f) {
+        if (prev_y >= halfHeight) {
             code1 |= 0x10;
         }
-        if (prev_y <= -f1C) {
+        if (prev_y <= -halfHeight) {
             code1 |= 0x20;
         }
     }
@@ -1481,11 +1475,11 @@ int func_0013F6D8(Actor *a, ActorBind *op)
         prev_z = -hz;
         code2 |= 8;
     }
-    if (f1C > 0.0f) {
-        if (cur_y >= f1C) {
+    if (halfHeight > 0.0f) {
+        if (cur_y >= halfHeight) {
             code2 |= 0x10;
         }
-        if (cur_y <= -f1C) {
+        if (cur_y <= -halfHeight) {
             code2 |= 0x20;
         }
     }
@@ -1500,8 +1494,8 @@ int func_0013F6D8(Actor *a, ActorBind *op)
         inside = 1;
     } else {
         a->flags34.w &= ~0x100;
-        if (f1C <= 0.0f || (prev_y <= f1C && prev_y >= -f1C)) {
-            if (func_002D4278(sx - prev_x, 0.0f, sz - prev_z) <= st->f48 * st->f48) {
+        if (halfHeight <= 0.0f || (prev_y <= halfHeight && prev_y >= -halfHeight)) {
+            if (func_002D4278(sx - prev_x, 0.0f, sz - prev_z) <= st->contactRadius * st->contactRadius) {
                 inside = 1;
             }
         }
@@ -1528,7 +1522,7 @@ void func_0013FB40(Actor *a, ActorBind *op, Actor *target)
     float angle;
     float prev_x, prev_y, prev_z;
     float cur_x, cur_y, cur_z;
-    float hz, hx, f1C;
+    float hz, hx, halfHeight;
     float t, p1, p2, p3, p4;
     int code1;
     int crossed = 0;
@@ -1538,7 +1532,7 @@ void func_0013FB40(Actor *a, ActorBind *op, Actor *target)
 
     st = AtelGetPosWorkAdrs(a);
     st2 = AtelGetPosWorkAdrs(target);
-    angle = -st->f34;
+    angle = -st->pose.box.yaw;
     t = st->x;
     prev_x = D_0058E3D8->motion.previous[0];
     prev_y = D_0058E3D8->motion.previous[1];
@@ -1549,12 +1543,12 @@ void func_0013FB40(Actor *a, ActorBind *op, Actor *target)
     prev_z = D_0058E3D8->motion.previous[2];
     cur_y -= st->y;
     cur_z = D_0058E3D8->motion.current[2];
-    hx = st->f30;
+    hx = st->pose.box.halfWidth;
     prev_z -= p1;
     cur_x = D_0058E3D8->motion.current[0];
     cur_z -= p1;
-    hz = st->f38;
-    f1C = st->f1C;
+    hz = st->pose.box.halfDepth;
+    halfHeight = st->halfHeight;
     cur_x -= t;
     p1 = func_002E8648(angle) * prev_x;
     t = p1 - func_002E89C0(angle) * prev_z;
@@ -1579,11 +1573,11 @@ void func_0013FB40(Actor *a, ActorBind *op, Actor *target)
     if (prev_z <= -hz) {
         code1 |= 8;
     }
-    if (f1C > 0.0f) {
-        if (prev_y >= f1C) {
+    if (halfHeight > 0.0f) {
+        if (prev_y >= halfHeight) {
             code1 |= 0x10;
         }
-        if (prev_y <= -f1C) {
+        if (prev_y <= -halfHeight) {
             code1 |= 0x20;
         }
     }
@@ -1605,11 +1599,11 @@ void func_0013FB40(Actor *a, ActorBind *op, Actor *target)
         prev_z = -hz;
         code2 |= 8;
     }
-    if (f1C > 0.0f) {
-        if (cur_y >= f1C) {
+    if (halfHeight > 0.0f) {
+        if (cur_y >= halfHeight) {
             code2 |= 0x10;
         }
-        if (cur_y <= -f1C) {
+        if (cur_y <= -halfHeight) {
             code2 |= 0x20;
         }
     }
@@ -1627,8 +1621,8 @@ void func_0013FB40(Actor *a, ActorBind *op, Actor *target)
         inside = 1;
     } else {
         a->flags34.w &= ~0x100;
-        if (f1C <= 0.0f || (prev_y <= f1C && prev_y >= -f1C)) {
-            if (func_002D4278(t - prev_x, 0.0f, p4 - prev_z) <= st->f48 * st->f48) {
+        if (halfHeight <= 0.0f || (prev_y <= halfHeight && prev_y >= -halfHeight)) {
+            if (func_002D4278(t - prev_x, 0.0f, p4 - prev_z) <= st->contactRadius * st->contactRadius) {
                 inside = 1;
             }
         }
@@ -1655,13 +1649,13 @@ void func_0013FB40(Actor *a, ActorBind *op, Actor *target)
 
             if (code2 == 0) {
                 hit = 1;
-            } else if ((f1C <= 0.0f || (prev_y <= f1C && prev_y >= -f1C)) &&
+            } else if ((halfHeight <= 0.0f || (prev_y <= halfHeight && prev_y >= -halfHeight)) &&
                        func_002D4278(t - prev_x, 0.0f, p4 - prev_z) <= r2) {
                 hit = 1;
             }
             if (hit) {
                 if (D_0058E3D8->h1E8 == 0xFFFF || r2 < D_0058E3D8->f1EC) {
-                    if (func_002D47E8(st2->f34, st->f3C, D_0058E3D8->motion.current[0], D_0058E3D8->motion.current[2], st->x, st->z)) {
+                    if (func_002D47E8(st2->pose.rotation.yaw, st->f3C, D_0058E3D8->motion.current[0], D_0058E3D8->motion.current[2], st->x, st->z)) {
                         D_0058E3D8->f1EC = r2;
                         D_0058E3D8->h1E8 = a->id;
                     }
@@ -1679,7 +1673,7 @@ int func_00140038(Actor *a, ActorBind *op, Actor *a2)
     ActorState *st2 = AtelGetPosWorkAdrs(a2);
     int hit;
     float cy, py, cx, pz, px, cz;
-    float f1C;
+    float halfHeight;
     float dist;
     u32 flags;
     __asm__("" : "=r"(hit) : "0"(ret)); /* DEBT(ORDER): start the collision result in a separate live range */
@@ -1691,7 +1685,7 @@ int func_00140038(Actor *a, ActorBind *op, Actor *a2)
         __asm__("" : "+r"(stAA)); /* DEBT(ORDER): keep actor state live across the second scheduling boundary */
         __asm__("" : "+r"(one)); /* DEBT(ORDER): delay the constant until actor state is available */
         flags = a->flags34.w;
-        f1C = st->f1C;
+        halfHeight = st->halfHeight;
         px = st->x;
         py = st->y;
         pz = st->z;
@@ -1703,9 +1697,9 @@ int func_00140038(Actor *a, ActorBind *op, Actor *a2)
         }
     }
     a->flags34.w = flags & ~0x10000;
-    if (fabsf(cy - py) < f1C) {
+    if (fabsf(cy - py) < halfHeight) {
         float t = func_002D4278(cx - px, 0.0f, cz - pz);
-        dist = st->f48 * st->f48;
+        dist = st->contactRadius * st->contactRadius;
         if (t <= dist) {
             hit = 1;
         }
@@ -1745,7 +1739,7 @@ int func_00140038(Actor *a, ActorBind *op, Actor *a2)
             }
             if (hit != 0) {
                 if (D_0058E3D8->h1E8 == 0xFFFF || dist < D_0058E3D8->f1EC) {
-                    if (func_002D47E8(st2->f34, st->f3C, cx, cz, px, pz)) {
+                    if (func_002D47E8(st2->pose.rotation.yaw, st->f3C, cx, cz, px, pz)) {
                         D_0058E3D8->f1EC = dist;
                         D_0058E3D8->h1E8 = a->id;
                     }
@@ -1771,13 +1765,13 @@ void func_001402F8(Actor *a, ActorBind *op)
     case 5:
         bind = func_0013C9C8(a, a->slotIdx);
         st = AtelGetPosWorkAdrs(a);
-        speed = st->f0C;
+        speed = st->speed;
         if (a->stateAA != 4 && a->stateAA != 5) {
             speed *= func_00138C88();
         } else {
             speed /= 10.0f;
         }
-        func_002D4D58(d, speed, st->f20, st->f24);
+        func_002D4D58(d, speed, st->moveYaw, st->movePitch);
         st->x += d[0];
         st->y += d[1];
         st->z += d[2];
@@ -1819,7 +1813,7 @@ void func_00140468(Actor *a, ActorBind *op)
         if (D_0058E3D8->flags.w & 0x3000000) {
             st = AtelGetPosWorkAdrs(a);
             func_0013E850(a);
-            st->f34 = st->f20;
+            st->pose.rotation.yaw = st->moveYaw;
         }
     }
 }
@@ -2835,4 +2829,3 @@ done:
     a->flags34.w = (a->flags34.w & ~8) | ((flag10 & 1) << 3);
     return ret;
 }
-

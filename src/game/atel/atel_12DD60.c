@@ -373,7 +373,7 @@ int func_0012E998(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 }
 
 int func_0012EA30(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
-    func_0013CE10(a, ctx, AtelGetPosWorkAdrs(a)->f48);
+    func_0013CE10(a, ctx, AtelGetPosWorkAdrs(a)->contactRadius);
     return func_0012E998(a, op, ctx);
 }
 

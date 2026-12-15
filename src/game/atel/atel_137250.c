@@ -57,7 +57,7 @@ int func_001373F0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int y = AtelPopStackInteger(a, ctx);
     int flags = AtelPopStackInteger(a, ctx);
 
-    func_002D4338(s->target.yaw - st->f34);
+    func_002D4338(s->target.yaw - st->pose.rotation.yaw);
     if (flags & 2) {
         return x;
     }

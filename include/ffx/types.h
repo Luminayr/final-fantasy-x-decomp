@@ -834,6 +834,44 @@ typedef union SplineBuffer {
     float slots[33][4];
 } SplineBuffer;
 
+enum AtelMoveModeId {
+    ATEL_MOVE_IDLE = 0,
+    ATEL_MOVE_XZ = 1,
+    ATEL_MOVE_XYZ = 2,
+    ATEL_MOVE_ACCEL_XZ = 3,
+    ATEL_MOVE_ACCEL_XYZ = 4,
+    ATEL_MOVE_SPLINE = 5,
+    ATEL_MOVE_SPLINE_ALT = 6,
+    ATEL_MOVE_LINEAR = 7,
+    ATEL_MOVE_ARC = 9
+};
+
+/* A movement uses seven mode bits. A rotation uses five. */
+enum AtelMoveFlags {
+    ATEL_MOVE_MODE = 0x007F,
+    ATEL_MOVE_OPTIONS = 0xFF80,
+    ATEL_MOVE_SNAP_DIRECTION = 0x0200,
+    ATEL_MOVE_CHECK_HEIGHT = 0x0400,
+    ATEL_MOVE_SNAP_POSITION = 0x0800,
+    ATEL_MOVE_REACHED = 0x1000,
+    ATEL_MOVE_TRACK_ACTOR = 0x2000,
+    ATEL_MOVE_FACE_TARGET = 0x8000
+};
+
+enum AtelRotationFlags {
+    ATEL_ROT_MODE = 0x001F,
+    ATEL_ROT_CHECK_ROLL = 0x0040,
+    ATEL_ROT_CHECK_PITCH = 0x0080,
+    ATEL_ROT_ALT_SPEED = 0x0200,
+    ATEL_ROT_NEGATIVE = 0x0400,
+    ATEL_ROT_POSITIVE = 0x0800,
+    ATEL_ROT_SYNC_DIRECTION = 0x1000,
+    ATEL_ROT_TRACK_ACTOR = 0x2000,
+    ATEL_ROT_KEEP_ACTIVE = 0x4000,
+    ATEL_ROT_FACE_TARGET = 0x8000,
+    ATEL_ROT_OPTIONS = 0xFFE0
+};
+
 /* Interpolation modes divide progress by the duration in frames.
  * Other modes replace it with a per-frame increment during setup. */
 typedef struct ActorMovement {
@@ -848,7 +886,7 @@ typedef struct ActorMovement {
     float f18;
     AtelPosition start;
     AtelPosition target;
-    float f34, f38, f3C, f40;
+    float acceleration, arrivalRadius, yawStep, pitchStep;
     float f44, f48;
 } ActorMovement; /* size 0x4C */
 
@@ -859,7 +897,7 @@ typedef struct ActorRotation {
     s16 elapsedFrames;
     float progress;
     float durationOrStep;
-    float speed, alternateSpeed, f18, f1C;
+    float speed, alternateSpeed, pitchStep, rollStep;
     AtelAngles target;
     AtelAngles delta;
     AtelAngles saved;
@@ -1208,21 +1246,24 @@ typedef struct AtelBasicInitInfo {
 
 typedef struct ActorState {
     float x, y, z;
-    float f0C;
+    float speed;
     float px, py, pz;
-    float f1C;
-    float f20;
-    float f24;
-    u16 h28;
+    float halfHeight; /* Nonpositive disables vertical bounds. */
+    float moveYaw;
+    float movePitch;
+    u16 targetActor;
     u8 pad2A[2];
     float f2C;
-    float f30;
-    float f34;
-    float f38;
+    /* The same three floats describe a character or a trigger shape. */
+    union {
+        struct { float pitch, yaw, roll; } rotation;
+        AtelPosition lineEnd;
+        struct { float halfWidth, yaw, halfDepth; } box;
+    } pose;
     float f3C;
     float f40;
     float f44;
-    float f48;
+    float contactRadius;
     float f4C;
 } ActorState;
 

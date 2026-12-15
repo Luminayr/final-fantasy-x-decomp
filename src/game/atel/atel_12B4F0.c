@@ -49,7 +49,7 @@ int func_0012B6B0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 
     if (t < 7) {
         if (t >= 5) {
-            st->h28 = v;
+            st->targetActor = v;
         }
     }
     return v;

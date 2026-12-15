@@ -85,8 +85,8 @@ s32 func_00126F20(Actor *actor, AtelOpState *op, ScriptCtx *script)
     actor->ptr9C = TkCh_Allocate2(resource, actor->id);
     TkChSetBattleChrNum(actor);
     Ch_SoundSetId(actor->ptr9C, actor->config.bytes.soundId);
-    Ch_SetDirF(actor->ptr9C, state->f20);
-    func_00110300(actor->ptr9C, state->f20);
+    Ch_SetDirF(actor->ptr9C, state->moveYaw);
+    func_00110300(actor->ptr9C, state->moveYaw);
     actor->hA8 = (u16) resource;
     actor->stateAA = 1;
     AtelSetPos3d(actor, 0, state->x, state->y, state->z);

@@ -390,14 +390,14 @@ int func_0013B398(Actor *a, int v) {
 }
 
 void func_0013B3F8(Actor *a, int i, float f) {
-    a->movements[i].f38 = f;
+    a->movements[i].arrivalRadius = f;
 }
 
 void func_0013B410(Actor *a, float f) {
     int i;
 
     for (i = 8; i >= 0; i--) {
-        a->movements[i].f38 = f;
+        a->movements[i].arrivalRadius = f;
     }
 }
 
@@ -418,7 +418,7 @@ void func_0013B488(Actor *a, float v) {
 }
 
 void func_0013B4A0(Actor *a, float f) {
-    a->movements[a->slotIdx].f34 = f;
+    a->movements[a->slotIdx].acceleration = f;
 }
 
 void func_0013B4B8(Actor *a, float f) {
@@ -430,11 +430,11 @@ void func_0013B4B8(Actor *a, float f) {
 }
 
 float func_0013B4E8(Actor *a, int i, float v) {
-    return a->movements[i].f3C = v;
+    return a->movements[i].yawStep = v;
 }
 
 float func_0013B500(Actor *a, int i, float v) {
-    return a->movements[i].f40 = v;
+    return a->movements[i].pitchStep = v;
 }
 
 float func_0013B518(Actor *a, int i, float v) {
@@ -446,11 +446,11 @@ float func_0013B530(Actor *a, int i, float v) {
 }
 
 float func_0013B548(Actor *a, int i, float v) {
-    return a->rotations[i].f18 = v;
+    return a->rotations[i].pitchStep = v;
 }
 
 float func_0013B560(Actor *a, int i, float v) {
-    return a->rotations[i].f1C = v;
+    return a->rotations[i].rollStep = v;
 }
 
 void func_0013B578(Actor *a, float f) {
@@ -508,23 +508,23 @@ void func_0013B758(Actor *a, float f)
 }
 
 float func_0013B7B8(int id) {
-    return AtelGetPosWorkAdrs(AtelGetBasicWork(id))->f34;
+    return AtelGetPosWorkAdrs(AtelGetBasicWork(id))->pose.rotation.yaw;
 }
 
 float func_0013B7E0(int id) {
-    return AtelGetPosWorkAdrs(AtelGetBasicWork(id))->f30;
+    return AtelGetPosWorkAdrs(AtelGetBasicWork(id))->pose.rotation.pitch;
 }
 
 float func_0013B808(int id) {
-    return AtelGetPosWorkAdrs(AtelGetBasicWork(id))->f38;
+    return AtelGetPosWorkAdrs(AtelGetBasicWork(id))->pose.rotation.roll;
 }
 
 float func_0013B830(int id) {
-    return AtelGetPosWorkAdrs(AtelGetBasicWork(id))->f20;
+    return AtelGetPosWorkAdrs(AtelGetBasicWork(id))->moveYaw;
 }
 
 float func_0013B858(int id) {
-    return AtelGetPosWorkAdrs(AtelGetBasicWork(id))->f24;
+    return AtelGetPosWorkAdrs(AtelGetBasicWork(id))->movePitch;
 }
 
 int AtelIsBind(int id) {
@@ -702,7 +702,7 @@ s32 func_0013BD70(Actor *actor, s32 slotIndex)
             destination->flags = 0;
             destination->target.y = source->target.y;
             destination->target.z = source->target.z;
-            destination->f38 = (float) source->f38;
+            destination->arrivalRadius = (float) source->arrivalRadius;
             destination->f44 = source->f44;
             destination->f48 = source->f48;
             destination->progress = source->progress;
@@ -766,7 +766,7 @@ void func_0013BF20(Actor *a, int n, int mask, int flags) {
             ActorBind *b = func_0013C9C8(a, i);
 
             if ((mask >> i) & 1) {
-                if (!(flags & 0x100) || !(b->movement->flags & 0xFF80)) {
+                if (!(flags & 0x100) || !(b->movement->flags & ATEL_MOVE_OPTIONS)) {
                     b->movement = slot;
                 }
             }
@@ -789,7 +789,7 @@ void func_0013C000(Actor *a, int n, int mask, int flags) {
             ActorBind *b = func_0013C9C8(a, i);
 
             if ((mask >> i) & 1) {
-                if (!(flags & 0x100) || !(b->rotation->flags & 0xFFE0)) {
+                if (!(flags & 0x100) || !(b->rotation->flags & ATEL_ROT_OPTIONS)) {
                     b->rotation = slot;
                 }
             }
@@ -818,13 +818,13 @@ int func_0013C1C0(Actor *a, int mask) {
     ActorRotation *b = func_0013C9C8(a, a->slotIdx)->rotation;
 
     if (mask & 1) {
-        b->saved.yaw = st->f34;
+        b->saved.yaw = st->pose.rotation.yaw;
     }
     if (mask & 2) {
-        b->saved.pitch = st->f30;
+        b->saved.pitch = st->pose.rotation.pitch;
     }
     if (mask & 4) {
-        b->saved.roll = st->f38;
+        b->saved.roll = st->pose.rotation.roll;
     }
 }
 
