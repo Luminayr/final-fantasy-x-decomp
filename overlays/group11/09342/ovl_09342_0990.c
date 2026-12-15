@@ -192,11 +192,10 @@ void ovl_09342_0d50(void)
 
     {
         int sv;
-        float sc = 0.1f;
         float *dst;
+        float sc = 0.1f;
         dst = &m[12];
         /* DEBT(ORDER): Keep dst, sc live across this instruction boundary. */
-        __asm__("" : "+r"(dst) : "f"(sc));
         __asm__ volatile("mfc1     %0, %1\n"
                          "lqc2     $vf1, 0(%2)\n"
                          "qmtc2    %0, $vf2\n"

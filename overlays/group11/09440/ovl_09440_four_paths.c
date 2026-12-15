@@ -152,7 +152,7 @@ void func_01B02280(void)
         int mode;
         int currentMode;
         /* DEBT(REG): Keep expectedMode in $3 for the assignment from 2. */
-        register int expectedMode __asm__("$3");
+        int expectedMode;
         PathTask *task;
         middle = (Vec *)((u8 *)work + middleOffset);
         path = cursor;
@@ -216,9 +216,9 @@ void func_01B02280(void)
             break;
         }
         copyPathPoint(path->spline.endCopy[0], endpoint);
+        expectedMode = 2;
         copyPathPoint(path->spline.endCopy[1], endpoint);
         currentMode = spline->mode;
-        expectedMode = 2;
         if (currentMode == expectedMode) {
             func_01B07758(path->sprite, shape, pathBase);
             record->scale = 0.5f;

@@ -35,7 +35,7 @@ void ovl_09650_1ed0(void)
     float max_z;
     float span_z;
     float ang;
-    register u8 *s0 __asm__("$16");
+    u8 *s0;
 
     s2 = (u8 *)func_002B49A0(D_01B0FB90, 4, 0);
     min_z = 50000.0f;
@@ -63,9 +63,9 @@ void ovl_09650_1ed0(void)
         s1 = s3;
     }
 
-    s0 = work + 0xA00;
     span_z = max_z - min_z;
     func_002DD128(mtx0);
+    s0 = work + 0xA00;
     func_002DD318(mtx0, mtx0, *(float *)(work + 0x6278));
     vec90[0] = 0.0f;
     vec90[1] = 0.0f;

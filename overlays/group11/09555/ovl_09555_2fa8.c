@@ -318,10 +318,10 @@ void func_01B037B8(void)
     /* DEBT(REG): Keep the first work vector in t1. */
     register float *p19F0 __asm__("$9") = w->v19F0;
     /* DEBT(REG): Use t0 for the third vector. */
-    register float *v2 __asm__("$8") = v[2];
+    float *v2 = v[2];
     float (*vp)[4] = v;
-    s32 *tp = w->timer;
     s32 i;
+    s32 *tp = w->timer;
 
     for (i = 0; i < 3; i++) {
         float t;

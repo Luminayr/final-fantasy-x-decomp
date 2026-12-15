@@ -48,10 +48,9 @@ void func_01B11CE0(Arg1CE0 *a)
         p->count++;
     }
     {
-        void *p0C = a->p0C;
         void *p08 = a->p08;
+        void *p0C = a->p0C;
         n->p44 = p0C;
-        __asm__("" : : "m"(n->p44));
         n->p40 = p08;
     }
 }

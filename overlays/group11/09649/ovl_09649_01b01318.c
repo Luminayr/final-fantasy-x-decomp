@@ -67,10 +67,9 @@ void ovl_09649_01b01318(void)
     func_002DD3C0(&m0[0][0], &m0[0][0], rot);
 
     {
-        float sc = 0.100000001f;
         float *dst;
+        float sc = 0.100000001f;
         dst = m0[3];
-        __asm__ volatile("" : "+r"(dst));
         __asm__ volatile("mfc1     %0, %1\n"
                          "lqc2     $vf1, 0(%2)\n"
                          "qmtc2    %0, $vf2\n"

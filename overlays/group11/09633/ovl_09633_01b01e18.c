@@ -494,10 +494,10 @@ void func_01B02E40(void)
     /* DEBT(REG): Keep the second work vector in t2. */
     register float *p1990 __asm__("$10") = w->q1990;
     /* DEBT(REG): Use t0 for the third vector. */
-    register float *v2 __asm__("$8") = v[2];
+    float *v2 = v[2];
     float (*vp)[4] = v;
-    int *tp = w->timer;
     int i;
+    int *tp = w->timer;
 
     for (i = 0; i < 3; i++) {
         float t;

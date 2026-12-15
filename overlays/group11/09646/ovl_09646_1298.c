@@ -707,10 +707,10 @@ void ovl_09646_2470(void)
     /* DEBT(REG): Keep p19F0 in $9 to avoid an extra move. */
     register float *p19F0 __asm__("$9") = w->v19F0;
     /* DEBT(REG): Keep v2 in $8 to avoid an extra move. */
-    register float *v2 __asm__("$8") = v[2];
+    float *v2 = v[2];
     float (*vp)[4] = v;
-    s32 *tp = w->timer;
     s32 i;
+    s32 *tp = w->timer;
 
     for (i = 0; i < 3; i++) {
         float t;

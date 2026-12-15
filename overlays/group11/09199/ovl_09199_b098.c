@@ -418,7 +418,7 @@ next_chr:
                 s32 k1000;
                 float fm10;
                 /* DEBT(REG): Keep -1.0f in f2 across the vector stores. */
-                register float fm1 __asm__("$f2");
+                float fm1;
                 /* DEBT(REG): Keep the initial controller height 60.0 in f3 through the stores. */
                 register float f60 __asm__("$f3");
                 /* DEBT(REG): Keep the vector address in v1 for the ED18 message. */
@@ -427,12 +427,12 @@ next_chr:
                 Msg70 *a0b;
                 p7420->coord[0] = 0.0f;
                 k1000 = -0x1000;
+                fm1 = -1.0f;
                 fm10 = -10.0f;
 
                 z = p7420->coord[0];
                 /* DEBT(ORDER): Materialize -1.0f after reloading the cleared x coordinate. */
 
-                fm1 = -1.0f;
                 /* DEBT(ORDER): Form the vector address after materializing -1.0f. */
                 vp = vec40;
                 /* DEBT(ORDER): Finish the vector address before storing the height. */

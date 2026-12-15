@@ -37,11 +37,11 @@ void func_01B02AC0(void) {
     float *src_pos = D_01B0AB88->vec1560;
     s32 i;
     /* DEBT(REG): Keep j in $17 across the inner emission loop. */
-    register s32 j __asm__("$17");
+    s32 j;
     float *vec1_p;
     float *vec0_p;
     /* DEBT(REG): Keep mat1_p in $18 across the transform loop. */
-    register float *mat1_p __asm__("$18");
+    float *mat1_p;
     /* DEBT(REG): Keep five in $19 across the transform loop. */
     s32 five;
     AnimatedParticleSlot *p;

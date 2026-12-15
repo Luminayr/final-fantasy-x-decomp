@@ -206,11 +206,11 @@ void func_01B01F48(Arg1F48 *a0)
                 /* DEBT(REG): Keep f1 in $f1 to match the original register allocation. */
                 register float f1 __asm__("$f1");
                 /* DEBT(REG): Keep q in $2 to match the original register allocation. */
-                register void **q __asm__("$2");
+                void **q;
                 f1 = 1.0f;
+                q = msg1;
                 init_particle_msg(D_01B00760, msg1, 1.0f, s3);
                 d760 = D_01B00760;
-                q = msg1;
                 s0->f28 = f0;
                 {
                     void **a0m = q;

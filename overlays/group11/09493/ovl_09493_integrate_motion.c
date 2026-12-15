@@ -104,11 +104,10 @@ void func_01B01C90(void) {
                         func_002DCE38(it->motion.rotated, it->mat00, mat);
                     }
                     {
-                        Item2258 *base = it;
                         float *dst;
+                        Item2258 *base = it;
                         dst = base->motion.translated;
                         /* DEBT(ORDER): Keep dst live across this point. */
-                        __asm__("" : "+r"(dst));
                         copy_vec(dst, saved);
                     }
                 }
