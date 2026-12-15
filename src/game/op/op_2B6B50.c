@@ -820,6 +820,60 @@ void func_002EA328(int code);
 static inline u16 opTextureBase(const u16 *base) { return *base; }
 static inline u32 opUvOffset(const s32 *offset) { return *offset; }
 
+/* DEBT(CAST): direct union loads change the scheduling of TEX0 and the DMA tag. */
+#define MODEL_TEX0_WORDS(prim) ((const u32 *)((prim) + offsetof(OmdPrimH, tex0)))
+
+/* The draw request overrides both ALPHA bytes together. */
+#define MODEL_ALPHA(req) (((const u8 *)&(req)->drawId)[0])
+#define MODEL_ALPHA_FIX(req) (((const u8 *)&(req)->drawId)[1])
+
+/* The model renderers build their DMA chain at scratchpad offset 0x100.
+ * Four-register draws omit TEST. The extra texture pass replaces the
+ * last two entries with primitive data and a second TEX0. */
+typedef struct {
+    u8 reserved[0x100];
+    u64 dma[2];
+    u64 gif[2];
+    struct {
+        u32 words[2];
+        u64 reg;
+    } tex0;
+    struct {
+        u32 alpha, fix;
+        u64 reg;
+    } blend;
+} ModelDrawScratch;
+
+/* Separate packed and split TEX0 views keep the word loads independent
+ * of the doubleword writes in the environment mapping pass. */
+typedef struct {
+    u8 reserved[0x120];
+    GsAdPacket tex0;
+} ModelPackedTex;
+
+typedef struct {
+    ModelDrawScratch head;
+    u_long128 test, zbuf;
+    GsAdPacket clamp;
+} ModelFullDraw;
+
+typedef struct {
+    ModelDrawScratch head;
+    u_long128 zbuf;
+    GsAdPacket clamp;
+} ModelCompactDraw;
+
+typedef struct {
+    ModelDrawScratch head;
+    u8 reserved[0x10];
+    GsAdPacket primitive, tex0;
+} ModelExtraDraw;
+
+#define MODEL_DRAW(spr) ((ModelDrawScratch *)(spr))
+#define MODEL_FULL(spr) ((ModelFullDraw *)(spr))
+#define MODEL_COMPACT(spr) ((ModelCompactDraw *)(spr))
+#define MODEL_EXTRA(spr) ((ModelExtraDraw *)(spr))
+
 u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
 {
     volatile u32 stackPad[8]; /* DEBT(PADDING): 0x0..0x1F($sp) — preserve original 0x150 stack frame */
@@ -957,9 +1011,9 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
         {
             GsEnvPacket *env0;
             GsEnvPacket *env1;
-            register u64 g0 __asm__("$2") = 0x5000000000008001ULL;
-            register u64 e5 __asm__("$3") = 0xEEEEEULL;
-            register u64 c6 __asm__("$4") = 6ULL;
+            register u64 g0 __asm__("$2") = 0x5000000000008001ULL; /* DEBT(REG): form the GIF control word in v0 through packet setup. */
+            register u64 e5 __asm__("$3") = 0xEEEEEULL; /* DEBT(REG): stage the five A+D selectors in v1 through packet setup. */
+            u64 c6 = 6ULL;
 
             __asm__("" : "+r"(g0), "+r"(e5), "+r"(c6), "+r"(primOfs)); /* DEBT(ORDER): build 3 constants before moves */
             vtxBuf = vbOut;
@@ -969,30 +1023,30 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
             env0 = &D_006F2CE0;
             env1 = &D_006F2D90;
             __asm__("" : "+r"(env0), "+r"(env1)); /* DEBT(ORDER): finish env0/env1 before stores */
-            *(u64 *)(spr + 0x110) = g0;
-            *(u64 *)(spr + 0x118) = e5;
+            MODEL_DRAW(spr)->gif[0] = g0;
+            MODEL_DRAW(spr)->gif[1] = e5;
             __asm__ volatile("" : "+r"(c6) : : "memory"); /* DEBT(ORDER): keep sd 0x128 in beqz delay slot */
-            *(u64 *)(spr + 0x128) = c6;
+            MODEL_DRAW(spr)->tex0.reg = c6;
 
             if (blendVal != 0) {
-                *(u32 *)(spr + 0x130) = ((u8 *)&reqBuf->drawId)[0];
-                *(u32 *)(spr + 0x134) = ((u8 *)&reqBuf->drawId)[1];
+                MODEL_DRAW(spr)->blend.alpha = MODEL_ALPHA(reqBuf);
+                MODEL_DRAW(spr)->blend.fix = MODEL_ALPHA_FIX(reqBuf);
             } else {
-                *(u32 *)(spr + 0x130) = omd->blend.bytes.alpha;
-                *(u32 *)(spr + 0x134) = omd->blend.bytes.alphafix;
+                MODEL_DRAW(spr)->blend.alpha = omd->blend.bytes.alpha;
+                MODEL_DRAW(spr)->blend.fix = omd->blend.bytes.alphafix;
             }
-            *(u64 *)(spr + 0x138) = 0x42ULL;
-            *(u_long128 *)(spr + 0x140) = gsEnvQuad(&env1->test);
-            *(u_long128 *)(spr + 0x150) = gsEnvQuad(&env0->zbuf);
+            MODEL_DRAW(spr)->blend.reg = 0x42ULL;
+            MODEL_FULL(spr)->test = gsEnvQuad(&env1->test);
+            MODEL_FULL(spr)->zbuf = gsEnvQuad(&env0->zbuf);
             if (omd->flag & 4) {
-                *(u64 *)(spr + 0x160) = 0ULL;
+                MODEL_FULL(spr)->clamp.data = 0ULL;
             } else {
-                *(u64 *)(spr + 0x160) = 5ULL;
+                MODEL_FULL(spr)->clamp.data = 5ULL;
             }
             {
-                register u64 c8 __asm__("$2") = 8ULL;
+                u64 c8 = 8ULL;
                 register u8 *clipTab __asm__("$3") = D_004F43A0;
-                *(u64 *)(spr + 0x168) = c8;
+                MODEL_FULL(spr)->clamp.reg = c8;
                 OP_MD_LOAD_CLIP_BOUNDS(clipTab);
                 *(u8 **)(spr + 0x180) = D_006F3B20;
             }
@@ -1012,7 +1066,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
                     register u64 tag0 __asm__("$3") = 0x8025C00000008001ULL;
                     register u64 reglist __asm__("$4");
                     __asm__("" : "+r"(dmaTag), "+r"(tag0)); /* DEBT(ORDER): build dmaTag and tag0 before sd 0x100 */
-                    *(u64 *)(spr + 0x100) = dmaTag;
+                    MODEL_DRAW(spr)->dma[0] = dmaTag;
                     __asm__ volatile("" : "+r"(tag0) : : "memory"); /* DEBT(ORDER): sd 0x100 before reglist */
                     reglist = 0x414141EEULL;
                     __asm__("" : "+r"(reglist)); /* DEBT(ORDER): build reglist before sd 0x1F0 */
@@ -1045,12 +1099,12 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
 
         case 2:
         case 3:
-            *(u64 *)(spr + 0x100) = 0x2000000DULL;
+            MODEL_DRAW(spr)->dma[0] = 0x2000000DULL;
             *(u64 *)(spr + 0x1F0) = 0xC02DC00000008001ULL;
             *(u64 *)(spr + 0x1F8) = 0x412412412EEEULL;
-            *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + opTextureBase(&reqBuf->textureOffsets.base.texture);
-            *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
-            *(u64 *)(spr + 0x128) = 6ULL;
+            MODEL_DRAW(spr)->tex0.words[0] = MODEL_TEX0_WORDS(prim)[0] + opTextureBase(&reqBuf->textureOffsets.base.texture);
+            MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
+            MODEL_DRAW(spr)->tex0.reg = 6ULL;
             {
                 u32 *texTab = D_003F3900;
                 u32 scrollU = opUvOffset(&reqBuf->uv.offset.u);
@@ -1075,7 +1129,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
 
         case 4:
         case 5:
-            *(u64 *)(spr + 0x100) = 0x2000000BULL;
+            MODEL_DRAW(spr)->dma[0] = 0x2000000BULL;
             *(u64 *)(spr + 0x1F0) = 0xA026400000008001ULL;
             *(u64 *)(spr + 0x1F8) = 0x41414141EEULL;
             count = *(s16 *)(prim + 2);
@@ -1093,12 +1147,12 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
 
         case 6:
         case 7:
-            *(u64 *)(spr + 0x100) = 0x20000010ULL;
+            MODEL_DRAW(spr)->dma[0] = 0x20000010ULL;
             *(u64 *)(spr + 0x1F0) = 0xF02E400000008001ULL;
             *(u64 *)(spr + 0x1F8) = 0x412412412412EEEULL;
-            *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + opTextureBase(&reqBuf->textureOffsets.base.texture);
-            *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
-            *(u64 *)(spr + 0x128) = 6ULL;
+            MODEL_DRAW(spr)->tex0.words[0] = MODEL_TEX0_WORDS(prim)[0] + opTextureBase(&reqBuf->textureOffsets.base.texture);
+            MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
+            MODEL_DRAW(spr)->tex0.reg = 6ULL;
             {
                 u32 *texTab = D_003F3900;
                 u32 scrollU = opUvOffset(&reqBuf->uv.offset.u);
@@ -1308,33 +1362,33 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
         GsEnvPacket *env0 = &D_006F2CE0;
         GsEnvPacket *env1 = &D_006F2D90;
 
-        *(u64 *)(spr + 0x110) = 0x5000000000008001ULL;
-        *(u64 *)(spr + 0x118) = 0xEEEEEULL;
-        *(u64 *)(spr + 0x128) = 6ULL;
+        MODEL_DRAW(spr)->gif[0] = 0x5000000000008001ULL;
+        MODEL_DRAW(spr)->gif[1] = 0xEEEEEULL;
+        MODEL_DRAW(spr)->tex0.reg = 6ULL;
         {
             register s32 primOfs __asm__("$4") = omd->pa;
             prim = (u8 *)omd + primOfs;
             vtxBuf = vbTmp;
             fogBuf = fbTmp;
             if ((s16)reqBuf->drawId != 0) {
-                *(u32 *)(spr + 0x130) = ((u8 *)&reqBuf->drawId)[0];
-                *(u32 *)(spr + 0x134) = ((u8 *)&reqBuf->drawId)[1];
+                MODEL_DRAW(spr)->blend.alpha = MODEL_ALPHA(reqBuf);
+                MODEL_DRAW(spr)->blend.fix = MODEL_ALPHA_FIX(reqBuf);
             } else {
-                *(u32 *)(spr + 0x130) = omd->blend.bytes.alpha;
-                *(u32 *)(spr + 0x134) = omd->blend.bytes.alphafix;
+                MODEL_DRAW(spr)->blend.alpha = omd->blend.bytes.alpha;
+                MODEL_DRAW(spr)->blend.fix = omd->blend.bytes.alphafix;
             }
         }
-        *(u64 *)(spr + 0x138) = 0x42ULL;
-        *(u_long128 *)(spr + 0x140) = gsEnvQuad(&env1->test);
-        *(u_long128 *)(spr + 0x150) = gsEnvQuad(&env0->zbuf);
+        MODEL_DRAW(spr)->blend.reg = 0x42ULL;
+        MODEL_FULL(spr)->test = gsEnvQuad(&env1->test);
+        MODEL_FULL(spr)->zbuf = gsEnvQuad(&env0->zbuf);
         if (omd->flag & 4) {
-            *(u64 *)(spr + 0x160) = 0ULL;
+            MODEL_FULL(spr)->clamp.data = 0ULL;
         } else {
-            *(u64 *)(spr + 0x160) = 5ULL;
+            MODEL_FULL(spr)->clamp.data = 5ULL;
         }
         {
-            register u64 c8 __asm__("$3") = 8ULL;
-            *(u64 *)(spr + 0x168) = c8;
+            u64 c8 = 8ULL;
+            MODEL_FULL(spr)->clamp.reg = c8;
         }
     }
 
@@ -1372,7 +1426,7 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
             goto done_prim;
         }
         case_0:
-            *(u64 *)(spr + 0x100) = 0x20000009ULL;
+            MODEL_DRAW(spr)->dma[0] = 0x20000009ULL;
             *(u64 *)(spr + 0x1F0) = 0x8035C00000008001ULL;
             *(u64 *)(spr + 0x1F8) = 0x414141EEULL;
             count = *(s16 *)(prim + 2);
@@ -1387,12 +1441,12 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
             goto tail_0;
 
         case_2:
-            *(u64 *)(spr + 0x100) = 0x2000000DULL;
+            MODEL_DRAW(spr)->dma[0] = 0x2000000DULL;
             *(u64 *)(spr + 0x1F0) = 0xC03DC00000008001ULL;
             *(u64 *)(spr + 0x1F8) = 0x412412412EEEULL;
-            *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + opTextureBase(&reqBuf->textureOffsets.base.texture);
-            *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
-            *(u64 *)(spr + 0x128) = 6ULL;
+            MODEL_DRAW(spr)->tex0.words[0] = MODEL_TEX0_WORDS(prim)[0] + opTextureBase(&reqBuf->textureOffsets.base.texture);
+            MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
+            MODEL_DRAW(spr)->tex0.reg = 6ULL;
             {
                 u32 *texTab = D_003F3900;
                 u32 scrollU = opUvOffset(&reqBuf->uv.offset.u);
@@ -1411,7 +1465,7 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
             goto tail_2;
 
         case_4:
-            *(u64 *)(spr + 0x100) = 0x2000000BULL;
+            MODEL_DRAW(spr)->dma[0] = 0x2000000BULL;
             *(u64 *)(spr + 0x1F0) = 0xA036400000008001ULL;
             *(u64 *)(spr + 0x1F8) = 0x41414141EEULL;
             count = *(s16 *)(prim + 2);
@@ -1425,12 +1479,12 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
             goto tail_4;
 
         case_6:
-            *(u64 *)(spr + 0x100) = 0x20000010ULL;
+            MODEL_DRAW(spr)->dma[0] = 0x20000010ULL;
             *(u64 *)(spr + 0x1F0) = 0xF03E400000008001ULL;
             *(u64 *)(spr + 0x1F8) = 0x412412412412EEEULL;
-            *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + opTextureBase(&reqBuf->textureOffsets.base.texture);
-            *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
-            *(u64 *)(spr + 0x128) = 6ULL;
+            MODEL_DRAW(spr)->tex0.words[0] = MODEL_TEX0_WORDS(prim)[0] + opTextureBase(&reqBuf->textureOffsets.base.texture);
+            MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
+            MODEL_DRAW(spr)->tex0.reg = 6ULL;
             {
                 u32 *texTab = D_003F3900;
                 u32 scrollU = opUvOffset(&reqBuf->uv.offset.u);
@@ -1675,7 +1729,7 @@ next_prim:
     case 2:
     case 3:
         {
-            register u32 p120 __asm__("$2") = *(u32 *)(prim + 0x8);
+            u32 p120 = MODEL_TEX0_WORDS(prim)[0];
             register u64 tag0 __asm__("$5");
             u32 textureBase;
             register u64 reglist __asm__("$6");
@@ -1694,12 +1748,12 @@ next_prim:
             p120 += textureBase;
             __asm__("" : "+r"(tag0) : "r"(paletteBase)); /* DEBT(ORDER): sd 0x1F0 ready right after lhu paletteBase + addu p120 */
             *(volatile u64 *)(spr + 0x1F0) = tag0; /* DEBT(ORDER): keep sd 0x1F0, sw 0x120, sd 0x1F8 in order */
-            *(volatile u32 *)(spr + 0x120) = p120;
+            ((volatile ModelDrawScratch *)spr)->tex0.words[0] = p120;
             __asm__("" : "+r"(paletteBase) : "r"(p120)); /* DEBT(ORDER): sll paletteBase after sw 0x120 */
             paletteBase <<= 5;
             *(volatile u64 *)(spr + 0x1F8) = reglist;
             texTab = D_003F3900;
-            *(u32 *)(spr + 0x124) = *(volatile u32 *)(prim + 0xC) + paletteBase; /* DEBT(ORDER): keep lw 0xC after sd 0x1F8 */
+            MODEL_DRAW(spr)->tex0.words[1] = *(volatile u32 *)(prim + offsetof(OmdPrimH, tex0.words[1])) + paletteBase; /* DEBT(ORDER): keep lw 0xC after sd 0x1F8 */
             {
                 register u32 scrollU __asm__("$9") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
                 register u32 scrollV __asm__("$8") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
@@ -1756,7 +1810,7 @@ next_prim:
     case 6:
     case 7:
         {
-            register u32 p120 __asm__("$2") = *(u32 *)(prim + 0x8);
+            u32 p120 = MODEL_TEX0_WORDS(prim)[0];
             register u64 tag0 __asm__("$5");
             u32 textureBase;
             register u64 reglist __asm__("$6");
@@ -1775,12 +1829,12 @@ next_prim:
             p120 += textureBase;
             __asm__("" : "+r"(tag0) : "r"(paletteBase)); /* DEBT(ORDER): sd 0x1F0 ready right after lhu paletteBase + addu p120 */
             *(volatile u64 *)(spr + 0x1F0) = tag0; /* DEBT(ORDER): keep sd 0x1F0, sw 0x120, sd 0x1F8 in order */
-            *(volatile u32 *)(spr + 0x120) = p120;
+            ((volatile ModelDrawScratch *)spr)->tex0.words[0] = p120;
             __asm__("" : "+r"(paletteBase) : "r"(p120)); /* DEBT(ORDER): sll paletteBase after sw 0x120 */
             paletteBase <<= 5;
             *(volatile u64 *)(spr + 0x1F8) = reglist;
             texTab = D_003F3900;
-            *(u32 *)(spr + 0x124) = *(volatile u32 *)(prim + 0xC) + paletteBase; /* DEBT(ORDER): keep lw 0xC after sd 0x1F8 */
+            MODEL_DRAW(spr)->tex0.words[1] = *(volatile u32 *)(prim + offsetof(OmdPrimH, tex0.words[1])) + paletteBase; /* DEBT(ORDER): keep lw 0xC after sd 0x1F8 */
             {
                 register u32 scrollU __asm__("$9") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
                 register u32 scrollV __asm__("$8") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
@@ -1842,9 +1896,9 @@ next_prim:
             register u64 reglist __asm__("$6") = 0x412412412ULL;
             register u64 tag0 __asm__("$5") = 0x902DC00000008001ULL;
             *(u64 *)(spr + 0x1F8) = reglist;
-            *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + opTextureBase(&reqBuf->textureOffsets.base.texture);
+            MODEL_DRAW(spr)->tex0.words[0] = MODEL_TEX0_WORDS(prim)[0] + opTextureBase(&reqBuf->textureOffsets.base.texture);
             *(u64 *)(spr + 0x1F0) = tag0;
-            *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
+            MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
         }
         {
             register u32 *texTab __asm__("$9") = D_003F3900;
@@ -1854,19 +1908,19 @@ next_prim:
         }
         {
             register u64 g50 __asm__("$3") = 0x5000000000008001ULL;
-            register u64 dma76 __asm__("$8") = 0x70000006ULL;
+            register u64 dma76 __asm__("$8") = 0x70000006ULL; /* DEBT(REG): stage the six-quadword DMA tag in t0 through packet setup. */
             register u64 p10 __asm__("$3");
-            register u64 six __asm__("$2");
-            *(u64 *)(spr + 0x100) = dma76;
-            *(u64 *)(spr + 0x110) = g50;
-            *(u64 *)(spr + 0x150) = *(u64 *)(prim + 0x18);
+            u64 six;
+            MODEL_DRAW(spr)->dma[0] = dma76;
+            MODEL_DRAW(spr)->gif[0] = g50;
+            MODEL_EXTRA(spr)->primitive.data = *(u64 *)(prim + 0x18);
             p10 = *(u64 *)(prim + 0x10);
             if (p10 == 0) {
-                p10 = *(u64 *)(spr + 0x120);
+                p10 = ((ModelPackedTex *)spr)->tex0.data;
             }
             six = 6ULL;
-            *(u64 *)(spr + 0x160) = p10;
-            *(u64 *)(spr + 0x168) = six;
+            MODEL_EXTRA(spr)->tex0.data = p10;
+            MODEL_EXTRA(spr)->tex0.reg = six;
         }
         {
             register u_long128 t9 __asm__("$25");
@@ -2002,10 +2056,10 @@ u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
         register u8 *fb __asm__("$11");
         GsEnvPacket *env0;
         GsEnvPacket *env1;
-        register u64 g0 __asm__("$4");
+        register u64 g0 __asm__("$4"); /* DEBT(REG): form the GIF control word in a0 through packet setup. */
         register u64 d0 __asm__("$3");
         register u64 r118 __asm__("$5");
-        register u64 r128 __asm__("$6");
+        register u64 r128 __asm__("$6"); /* DEBT(REG): hold the TEX0 register ID in a2 through packet setup. */
 
         *(u8 **)(spr + 0x394) = vb;
         vc = omd->vc;
@@ -2022,41 +2076,41 @@ u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
         __asm__("" : "+r"(g0)); /* DEBT(ORDER): build g0 before d0 */
         d0 = 0x70000005ULL;
         __asm__ volatile("" : "+r"(d0) : "r"(g0)); /* DEBT(ORDER): build d0 before sd 0x110 */
-        *(u64 *)(spr + 0x110) = g0;
+        MODEL_DRAW(spr)->gif[0] = g0;
         __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): end g0 ($a0) live range before env1 */
         env1 = &D_006F2D90;
         r118 = 0xEEEEULL;
         r128 = 6ULL;
-        *(u64 *)(spr + 0x100) = d0;
+        MODEL_DRAW(spr)->dma[0] = d0;
         __asm__ volatile("" : : "r"(env1) : "memory"); /* DEBT(ORDER): env1 lo after sd 0x100, before sd 0x118 */
-        *(u64 *)(spr + 0x118) = r118;
+        MODEL_DRAW(spr)->gif[1] = r118;
         vtxBuf = vbTmp;
         __asm__ volatile("" : "+r"(vtxBuf) : : "memory"); /* DEBT(ORDER): move $s4 before sd 0x128 */
-        *(u64 *)(spr + 0x128) = r128;
+        MODEL_DRAW(spr)->tex0.reg = r128;
         fogBuf = fbTmp;
         __asm__ volatile("" : "+r"(fogBuf) : : "memory"); /* DEBT(ORDER): move $s7 before sd 0x108 */
-        *(u64 *)(spr + 0x108) = 0ULL;
+        MODEL_DRAW(spr)->dma[1] = 0ULL;
         prim = (u8 *)omd + omd->pa;
 
         if ((s16)reqBuf->drawId != 0) {
-            *(u32 *)(spr + 0x130) = ((u8 *)&reqBuf->drawId)[0];
-            *(u32 *)(spr + 0x134) = ((u8 *)&reqBuf->drawId)[1];
+            MODEL_DRAW(spr)->blend.alpha = MODEL_ALPHA(reqBuf);
+            MODEL_DRAW(spr)->blend.fix = MODEL_ALPHA_FIX(reqBuf);
         } else {
-            *(u32 *)(spr + 0x130) = omd->blend.bytes.alpha;
-            *(u32 *)(spr + 0x134) = omd->blend.bytes.alphafix;
+            MODEL_DRAW(spr)->blend.alpha = omd->blend.bytes.alpha;
+            MODEL_DRAW(spr)->blend.fix = omd->blend.bytes.alphafix;
         }
-        *(u64 *)(spr + 0x138) = 0x42ULL;
+        MODEL_DRAW(spr)->blend.reg = 0x42ULL;
         if (reqBuf->flags & 8) {
-            *(u_long128 *)(spr + 0x140) = gsEnvQuad(&env1->zbuf);
+            MODEL_COMPACT(spr)->zbuf = gsEnvQuad(&env1->zbuf);
         } else {
-            *(u_long128 *)(spr + 0x140) = gsEnvQuad(&env0->zbuf);
+            MODEL_COMPACT(spr)->zbuf = gsEnvQuad(&env0->zbuf);
         }
         if (omd->flag & 4) {
-            *(u64 *)(spr + 0x150) = 0ULL;
+            MODEL_COMPACT(spr)->clamp.data = 0ULL;
         } else {
-            *(u64 *)(spr + 0x150) = 5ULL;
+            MODEL_COMPACT(spr)->clamp.data = 5ULL;
         }
-        *(u64 *)(spr + 0x158) = 8ULL;
+        MODEL_COMPACT(spr)->clamp.reg = 8ULL;
     }
 
     OP_MD_LOAD_CLIP_BOUNDS(D_004F43A0);
@@ -2086,9 +2140,9 @@ next_prim:
 
     case 2:
         *(u64 *)(spr + 0x1F0) = 0x903DC00000008001ULL;
-        *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + opTextureBase(&reqBuf->textureOffsets.base.texture);
+        MODEL_DRAW(spr)->tex0.words[0] = MODEL_TEX0_WORDS(prim)[0] + opTextureBase(&reqBuf->textureOffsets.base.texture);
         *(u64 *)(spr + 0x1F8) = 0x412412412ULL;
-        *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
+        MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
         {
             register u32 *texTab __asm__("$19") = D_003F3900;
             register u32 scrollU __asm__("$9") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
@@ -2127,9 +2181,9 @@ next_prim:
 
     case 6:
         *(u64 *)(spr + 0x1F0) = 0xC03E400000008001ULL;
-        *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + opTextureBase(&reqBuf->textureOffsets.base.texture);
+        MODEL_DRAW(spr)->tex0.words[0] = MODEL_TEX0_WORDS(prim)[0] + opTextureBase(&reqBuf->textureOffsets.base.texture);
         *(u64 *)(spr + 0x1F8) = 0x412412412412ULL;
-        *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
+        MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
         {
             register u32 *texTab __asm__("$19") = D_003F3900;
             register u32 scrollU __asm__("$9") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
@@ -2374,30 +2428,30 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
             rawVtxBuf = rawOut;
             pCE0 = &D_006F2CE0;
             pD90 = &D_006F2D90;
-            *(u64 *)(spr + 0x100) = dma75;
-            *(u64 *)(spr + 0x110) = g40;
-            *(u64 *)(spr + 0x118) = regE;
-            *(u64 *)(spr + 0x128) = six;
-            *(u64 *)(spr + 0x108) = 0ULL;
+            MODEL_DRAW(spr)->dma[0] = dma75;
+            MODEL_DRAW(spr)->gif[0] = g40;
+            MODEL_DRAW(spr)->gif[1] = regE;
+            MODEL_DRAW(spr)->tex0.reg = six;
+            MODEL_DRAW(spr)->dma[1] = 0ULL;
             if (gsFlag != 0) {
-                *(u32 *)(spr + 0x130) = ((u8 *)&reqBuf->drawId)[0];
-                *(u32 *)(spr + 0x134) = ((u8 *)&reqBuf->drawId)[1];
+                MODEL_DRAW(spr)->blend.alpha = MODEL_ALPHA(reqBuf);
+                MODEL_DRAW(spr)->blend.fix = MODEL_ALPHA_FIX(reqBuf);
             } else {
-                *(u32 *)(spr + 0x130) = omd->blend.bytes.alpha;
-                *(u32 *)(spr + 0x134) = omd->blend.bytes.alphafix;
+                MODEL_DRAW(spr)->blend.alpha = omd->blend.bytes.alpha;
+                MODEL_DRAW(spr)->blend.fix = omd->blend.bytes.alphafix;
             }
-            *(u64 *)(spr + 0x138) = 0x42ULL;
+            MODEL_DRAW(spr)->blend.reg = 0x42ULL;
             if (reqBuf->flags & 8) {
-                *(u_long128 *)(spr + 0x140) = gsEnvQuad(&pD90->zbuf);
+                MODEL_COMPACT(spr)->zbuf = gsEnvQuad(&pD90->zbuf);
             } else {
-                *(u_long128 *)(spr + 0x140) = gsEnvQuad(&pCE0->zbuf);
+                MODEL_COMPACT(spr)->zbuf = gsEnvQuad(&pCE0->zbuf);
             }
             if (omd->flag & 4) {
-                *(u64 *)(spr + 0x150) = 0ULL;
+                MODEL_COMPACT(spr)->clamp.data = 0ULL;
             } else {
-                *(u64 *)(spr + 0x150) = 5ULL;
+                MODEL_COMPACT(spr)->clamp.data = 5ULL;
             }
-            *(u64 *)(spr + 0x158) = 8ULL;
+            MODEL_COMPACT(spr)->clamp.reg = 8ULL;
             clipTab = D_004F43A0;
             OP_MD_LOAD_CLIP_BOUNDS(clipTab);
         }
@@ -2438,7 +2492,7 @@ next_prim:
     case 2:
     case 3:
         {
-            register u32 p120 __asm__("$2") = *(u32 *)(prim + 0x8);
+            register u32 p120 __asm__("$2") = MODEL_TEX0_WORDS(prim)[0]; /* DEBT(REG): keep the low TEX0 word in v0 through packet setup. */
             u64 reglist;
             u32 textureBase;
             register u64 tag0 __asm__("$5");
@@ -2456,14 +2510,14 @@ next_prim:
             __asm__("" : "+r"(tag1) : "r"(paletteBase)); /* DEBT(ORDER): build tag1 before p120 += textureBase */
             p120 += textureBase;
             __asm__ volatile("" : "+r"(p120) : "r"(tag1)); /* DEBT(ORDER): compute p120 before texTab */
-            *(u32 *)(spr + 0x120) = p120;
+            MODEL_DRAW(spr)->tex0.words[0] = p120;
             paletteBase <<= 5;
             *(u64 *)(spr + 0x1F0) = tag0;
             texTab = D_003F3900;
             __asm__("" : "+r"(texTab) : "r"(paletteBase) : "memory"); /* DEBT(ORDER): texTab lo after sd 0x1F0, sll before addiu */
             *(volatile u64 *)(spr + 0x280) = tag1; /* DEBT(ORDER): keep sd 0x280, 0x288, 0x1F8 in order */
             *(volatile u64 *)(spr + 0x288) = reglist;
-            *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + paletteBase;
+            MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + paletteBase;
             *(volatile u64 *)(spr + 0x1F8) = reglist;
             {
                 register u32 scrollU __asm__("$9") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
@@ -2505,7 +2559,7 @@ next_prim:
     case 6:
     case 7:
         {
-            register u32 p120 __asm__("$2") = *(u32 *)(prim + 0x8);
+            register u32 p120 __asm__("$2") = MODEL_TEX0_WORDS(prim)[0]; /* DEBT(REG): keep the low TEX0 word in v0 through packet setup. */
             u64 reglist;
             u32 textureBase;
             register u64 tag0 __asm__("$5");
@@ -2523,14 +2577,14 @@ next_prim:
             __asm__("" : "+r"(tag1) : "r"(paletteBase)); /* DEBT(ORDER): build tag1 before p120 += textureBase */
             p120 += textureBase;
             __asm__ volatile("" : "+r"(p120) : "r"(tag1)); /* DEBT(ORDER): compute p120 before texTab */
-            *(u32 *)(spr + 0x120) = p120;
+            MODEL_DRAW(spr)->tex0.words[0] = p120;
             paletteBase <<= 5;
             *(u64 *)(spr + 0x1F0) = tag0;
             texTab = D_003F3900;
             __asm__("" : "+r"(texTab) : "r"(paletteBase) : "memory"); /* DEBT(ORDER): texTab lo after sd 0x1F0, sll before addiu */
             *(volatile u64 *)(spr + 0x280) = tag1; /* DEBT(ORDER): keep sd 0x280, 0x288, 0x1F8 in order */
             *(volatile u64 *)(spr + 0x288) = reglist;
-            *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + paletteBase;
+            MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + paletteBase;
             *(volatile u64 *)(spr + 0x1F8) = reglist;
             {
                 register u32 scrollU __asm__("$9") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
@@ -2716,30 +2770,30 @@ u8 *op_md_one8(OmdH *omdArg, OpMdDrawReq *reqArg)
             env0 = &D_006F2CE0;
             env1 = &D_006F2D90;
             __asm__("" : "+r"(env0), "+r"(env1)); /* DEBT(ORDER): finish env0/env1 before stores */
-            *(u64 *)(spr + 0x100) = c20;
-            *(u64 *)(spr + 0x110) = g0;
-            *(u64 *)(spr + 0x118) = e5;
-            *(u64 *)(spr + 0x128) = c6;
-            *(u64 *)(spr + 0x108) = 0ULL;
+            MODEL_DRAW(spr)->dma[0] = c20;
+            MODEL_DRAW(spr)->gif[0] = g0;
+            MODEL_DRAW(spr)->gif[1] = e5;
+            MODEL_DRAW(spr)->tex0.reg = c6;
+            MODEL_DRAW(spr)->dma[1] = 0ULL;
 
             if (blendVal != 0) {
-                *(u32 *)(spr + 0x130) = ((u8 *)&reqBuf->drawId)[0];
-                *(u32 *)(spr + 0x134) = ((u8 *)&reqBuf->drawId)[1];
+                MODEL_DRAW(spr)->blend.alpha = MODEL_ALPHA(reqBuf);
+                MODEL_DRAW(spr)->blend.fix = MODEL_ALPHA_FIX(reqBuf);
             } else {
-                *(u32 *)(spr + 0x130) = omd->blend.bytes.alpha;
-                *(u32 *)(spr + 0x134) = omd->blend.bytes.alphafix;
+                MODEL_DRAW(spr)->blend.alpha = omd->blend.bytes.alpha;
+                MODEL_DRAW(spr)->blend.fix = omd->blend.bytes.alphafix;
             }
-            *(u64 *)(spr + 0x138) = 0x42ULL;
-            *(u_long128 *)(spr + 0x140) = gsEnvQuad(&env1->test);
+            MODEL_DRAW(spr)->blend.reg = 0x42ULL;
+            MODEL_FULL(spr)->test = gsEnvQuad(&env1->test);
             if (reqBuf->flags & 8) {
-                *(u_long128 *)(spr + 0x150) = gsEnvQuad(&env1->zbuf);
+                MODEL_FULL(spr)->zbuf = gsEnvQuad(&env1->zbuf);
             } else {
-                *(u_long128 *)(spr + 0x150) = gsEnvQuad(&env0->zbuf);
+                MODEL_FULL(spr)->zbuf = gsEnvQuad(&env0->zbuf);
             }
             if (omd->flag & 4) {
-                *(u64 *)(spr + 0x160) = 0ULL;
+                MODEL_FULL(spr)->clamp.data = 0ULL;
             } else {
-                *(u64 *)(spr + 0x160) = 5ULL;
+                MODEL_FULL(spr)->clamp.data = 5ULL;
             }
             {
                 register u64 g2e0 __asm__("$3") = 0x1000000000008001ULL;
@@ -2753,7 +2807,7 @@ u8 *op_md_one8(OmdH *omdArg, OpMdDrawReq *reqArg)
                 __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): sd 0x2E0 before ce */
                 ce = 0xEULL;
                 __asm__("" : "+r"(ce)); /* DEBT(ORDER): build ce before sd 0x168 */
-                *(u64 *)(spr + 0x168) = c8;
+                MODEL_FULL(spr)->clamp.reg = c8;
                 __asm__ volatile("" : "+r"(ce) : : "memory"); /* DEBT(ORDER): sd 0x168 before clipTab */
 #define PAD10 __asm__ volatile(""); __asm__ volatile(""); __asm__ volatile(""); __asm__ volatile(""); __asm__ volatile(""); \
               __asm__ volatile(""); __asm__ volatile(""); __asm__ volatile(""); __asm__ volatile(""); __asm__ volatile("");
@@ -2802,9 +2856,9 @@ next_prim:
     case 2:
     case 3:
         *(u64 *)(spr + 0x1F0) = 0x902DC00000008001ULL;
-        *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + opTextureBase(&reqBuf->textureOffsets.base.texture);
+        MODEL_DRAW(spr)->tex0.words[0] = MODEL_TEX0_WORDS(prim)[0] + opTextureBase(&reqBuf->textureOffsets.base.texture);
         *(u64 *)(spr + 0x1F8) = 0x412412412ULL;
-        *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
+        MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
         {
             u32 *texTab = D_003F3900;
             u32 scrollU = opUvOffset(&reqBuf->uv.offset.u);
@@ -2841,9 +2895,9 @@ next_prim:
     case 6:
     case 7:
         *(u64 *)(spr + 0x1F0) = 0xC02E400000008001ULL;
-        *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + opTextureBase(&reqBuf->textureOffsets.base.texture);
+        MODEL_DRAW(spr)->tex0.words[0] = MODEL_TEX0_WORDS(prim)[0] + opTextureBase(&reqBuf->textureOffsets.base.texture);
         *(u64 *)(spr + 0x1F8) = 0x412412412412ULL;
-        *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
+        MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
         {
             u32 *texTab = D_003F3900;
             u32 scrollU = opUvOffset(&reqBuf->uv.offset.u);
@@ -2969,28 +3023,28 @@ u8 *op_md_one8_fog(OmdH *omdArg, OpMdDrawReq *reqArg)
         GsEnvPacket *env1;
 
         {
-            register u64 e5 __asm__("$5");
-            register u64 c20 __asm__("$3");
-            register u64 g0 __asm__("$4");
-            register u64 c6 __asm__("$6");
+            register u64 e5 __asm__("$5"); /* DEBT(REG): stage the five A+D selectors in a1 through packet setup. */
+            register u64 c20 __asm__("$3"); /* DEBT(REG): prepare the DMA tag in v1 through packet setup. */
+            register u64 g0 __asm__("$4"); /* DEBT(REG): form the GIF control word in a0 through packet setup. */
+            register u64 c6 __asm__("$6"); /* DEBT(REG): hold the TEX0 register ID in a2 through packet setup. */
             __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): keep env0 out of transform loop */
             env0 = &D_006F2CE0;
             e5 = 0xEEEEEULL;
             c20 = 0x20000000ULL;
             __asm__ volatile("" : "+r"(c20) : "r"(e5)); /* DEBT(ORDER): build c20 before sd 0x118 */
-            *(u64 *)(spr + 0x118) = e5;
+            MODEL_DRAW(spr)->gif[1] = e5;
             __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): end e5 ($a1) live range before env1 */
             env1 = &D_006F2D90;
             g0 = 0x5000000000008001ULL;
             c6 = 6ULL;
-            *(u64 *)(spr + 0x100) = c20;
+            MODEL_DRAW(spr)->dma[0] = c20;
             __asm__ volatile("" : : "r"(env1) : "memory"); /* DEBT(ORDER): env1 lo after sd 0x100, before sd 0x110 */
-            *(u64 *)(spr + 0x110) = g0;
+            MODEL_DRAW(spr)->gif[0] = g0;
             vtxBuf = vbTmp;
             __asm__ volatile("" : "+r"(vtxBuf) : : "memory"); /* DEBT(ORDER): move $s4 before sd 0x128 */
-            *(u64 *)(spr + 0x128) = c6;
+            MODEL_DRAW(spr)->tex0.reg = c6;
             fogBuf = fbTmp;
-            *(u64 *)(spr + 0x108) = 0ULL;
+            MODEL_DRAW(spr)->dma[1] = 0ULL;
         }
         {
             register s32 primOfs __asm__("$2") = omd->pa;
@@ -2998,25 +3052,25 @@ u8 *op_md_one8_fog(OmdH *omdArg, OpMdDrawReq *reqArg)
         }
 
         if ((s16)reqBuf->drawId != 0) {
-            *(u32 *)(spr + 0x130) = ((u8 *)&reqBuf->drawId)[0];
-            *(u32 *)(spr + 0x134) = ((u8 *)&reqBuf->drawId)[1];
+            MODEL_DRAW(spr)->blend.alpha = MODEL_ALPHA(reqBuf);
+            MODEL_DRAW(spr)->blend.fix = MODEL_ALPHA_FIX(reqBuf);
         } else {
-            *(u32 *)(spr + 0x130) = omd->blend.bytes.alpha;
-            *(u32 *)(spr + 0x134) = omd->blend.bytes.alphafix;
+            MODEL_DRAW(spr)->blend.alpha = omd->blend.bytes.alpha;
+            MODEL_DRAW(spr)->blend.fix = omd->blend.bytes.alphafix;
         }
-        *(u64 *)(spr + 0x138) = 0x42ULL;
-        *(u_long128 *)(spr + 0x140) = gsEnvQuad(&env1->test);
+        MODEL_DRAW(spr)->blend.reg = 0x42ULL;
+        MODEL_FULL(spr)->test = gsEnvQuad(&env1->test);
         if (reqBuf->flags & 8) {
-            *(u_long128 *)(spr + 0x150) = gsEnvQuad(&env1->zbuf);
+            MODEL_FULL(spr)->zbuf = gsEnvQuad(&env1->zbuf);
         } else {
-            *(u_long128 *)(spr + 0x150) = gsEnvQuad(&env0->zbuf);
+            MODEL_FULL(spr)->zbuf = gsEnvQuad(&env0->zbuf);
         }
         if (omd->flag & 4) {
-            *(u64 *)(spr + 0x160) = 0ULL;
+            MODEL_FULL(spr)->clamp.data = 0ULL;
         } else {
-            *(u64 *)(spr + 0x160) = 5ULL;
+            MODEL_FULL(spr)->clamp.data = 5ULL;
         }
-        *(u64 *)(spr + 0x168) = 8ULL;
+        MODEL_FULL(spr)->clamp.reg = 8ULL;
         *(u64 *)(spr + 0x2E0) = 0x1000000000008001ULL;
         *(u64 *)(spr + 0x2E8) = 0xEULL;
     }
@@ -3049,9 +3103,9 @@ next_prim:
             register u64 reglist __asm__("$6") = 0x412412412ULL;
             u64 tag0 = 0x903DC00000008001ULL;
             *(u64 *)(spr + 0x1F8) = reglist;
-            *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + opTextureBase(&reqBuf->textureOffsets.base.texture);
+            MODEL_DRAW(spr)->tex0.words[0] = MODEL_TEX0_WORDS(prim)[0] + opTextureBase(&reqBuf->textureOffsets.base.texture);
             *(u64 *)(spr + 0x1F0) = tag0;
-            *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
+            MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
         }
         {
             register u32 *texTab __asm__("$9") = D_003F3900;
@@ -3087,9 +3141,9 @@ next_prim:
             register u64 reglist __asm__("$6") = 0x412412412412ULL;
             u64 tag0 = 0xC03E400000008001ULL;
             *(u64 *)(spr + 0x1F8) = reglist;
-            *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + opTextureBase(&reqBuf->textureOffsets.base.texture);
+            MODEL_DRAW(spr)->tex0.words[0] = MODEL_TEX0_WORDS(prim)[0] + opTextureBase(&reqBuf->textureOffsets.base.texture);
             *(u64 *)(spr + 0x1F0) = tag0;
-            *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
+            MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
         }
         {
             register u32 *texTab __asm__("$8") = D_003F3900;
@@ -3233,35 +3287,35 @@ u8 *func_002C9B78(void *omdArg, OpMdDrawReq *reqArg)
         GsEnvPacket *env0 = &D_006F2CE0;
         GsEnvPacket *env1 = &D_006F2D90;
 
-        *(u64 *)(spr + 0x100) = 0x70000005ULL;
-        *(u64 *)(spr + 0x108) = 0ULL;
-        *(u64 *)(spr + 0x110) = 0x4000000000008001ULL;
-        *(u64 *)(spr + 0x118) = 0xEEEEEEEEULL;
-        *(u64 *)(spr + 0x128) = 6ULL;
+        MODEL_DRAW(spr)->dma[0] = 0x70000005ULL;
+        MODEL_DRAW(spr)->dma[1] = 0ULL;
+        MODEL_DRAW(spr)->gif[0] = 0x4000000000008001ULL;
+        MODEL_DRAW(spr)->gif[1] = 0xEEEEEEEEULL;
+        MODEL_DRAW(spr)->tex0.reg = 6ULL;
 
         prim = (u8 *)omd + omd->pa;
         vtxBuf = *(u8 **)(spr + 0x394);
         normBuf = *(u8 **)(spr + 0x390);
 
         if ((s16)reqBuf->drawId != 0) {
-            *(u32 *)(spr + 0x130) = ((u8 *)&reqBuf->drawId)[0];
-            *(u32 *)(spr + 0x134) = ((u8 *)&reqBuf->drawId)[1];
+            MODEL_DRAW(spr)->blend.alpha = MODEL_ALPHA(reqBuf);
+            MODEL_DRAW(spr)->blend.fix = MODEL_ALPHA_FIX(reqBuf);
         } else {
-            *(u32 *)(spr + 0x130) = omd->blend.bytes.alpha;
-            *(u32 *)(spr + 0x134) = omd->blend.bytes.alphafix;
+            MODEL_DRAW(spr)->blend.alpha = omd->blend.bytes.alpha;
+            MODEL_DRAW(spr)->blend.fix = omd->blend.bytes.alphafix;
         }
-        *(u64 *)(spr + 0x138) = 0x42ULL;
+        MODEL_DRAW(spr)->blend.reg = 0x42ULL;
         if (reqBuf->flags & 8) {
-            *(u_long128 *)(spr + 0x140) = gsEnvQuad(&env1->zbuf);
+            MODEL_COMPACT(spr)->zbuf = gsEnvQuad(&env1->zbuf);
         } else {
-            *(u_long128 *)(spr + 0x140) = gsEnvQuad(&env0->zbuf);
+            MODEL_COMPACT(spr)->zbuf = gsEnvQuad(&env0->zbuf);
         }
         if (omd->flag & 4) {
-            *(u64 *)(spr + 0x150) = 0ULL;
+            MODEL_COMPACT(spr)->clamp.data = 0ULL;
         } else {
-            *(u64 *)(spr + 0x150) = 5ULL;
+            MODEL_COMPACT(spr)->clamp.data = 5ULL;
         }
-        *(u64 *)(spr + 0x158) = 8ULL;
+        MODEL_COMPACT(spr)->clamp.reg = 8ULL;
     }
 
     OP_MD_LOAD_CLIP_BOUNDS(D_004F43A0);
@@ -3288,10 +3342,10 @@ next_prim:
         {
             u32 t0 = opTextureBase(&reqBuf->textureOffsets.base.texture);
             register u32 t1 __asm__("$3");
-            *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + t0;
+            MODEL_DRAW(spr)->tex0.words[0] = MODEL_TEX0_WORDS(prim)[0] + t0;
             *(u64 *)(spr + 0x1F8) = 0x412412412ULL;
             t1 = opTextureBase(&reqBuf->textureOffsets.base.palette);
-            *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (t1 << 5);
+            MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (t1 << 5);
         }
         OP_MD_UNPACK_PRIM_COLOR(prim, spr2);
         OP_MD_UV_SCROLL_AND_KICK_STATE(reqBuf, spr2);
@@ -3383,7 +3437,7 @@ next_prim:
             register u32 *texTab __asm__("$8") = D_003F3900;
             register u32 scrollU __asm__("$19") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
             register u32 scrollV __asm__("$9") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
-            *(u64 *)(spr + 0x120) = tex0;
+            ((ModelPackedTex *)spr)->tex0.data = tex0;
             OP_MD_ENV_UV_SCROLL_AND_KICK(spr, texTab, scrollU, scrollV);
         }
         count = *(s16 *)(prim + 2);
@@ -3404,7 +3458,7 @@ next_prim:
             register u32 *texTab __asm__("$8") = D_003F3900;
             register u32 scrollU __asm__("$19") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
             register u32 scrollV __asm__("$9") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
-            *(u64 *)(spr + 0x120) = tex0;
+            ((ModelPackedTex *)spr)->tex0.data = tex0;
             OP_MD_ENV_UV_SCROLL_AND_KICK(spr, texTab, scrollU, scrollV);
         }
         count = *(s16 *)(prim + 2);
@@ -3424,7 +3478,7 @@ next_prim:
             register u32 *texTab __asm__("$8") = D_003F3900;
             register u32 scrollU __asm__("$19") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
             register u32 scrollV __asm__("$9") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
-            *(u64 *)(spr + 0x120) = tex0;
+            ((ModelPackedTex *)spr)->tex0.data = tex0;
             OP_MD_ENV_UV_SCROLL_AND_KICK(spr, texTab, scrollU, scrollV);
         }
         count = *(s16 *)(prim + 2);
@@ -3642,9 +3696,9 @@ next_prim:
 
     case 2:
         *(u64 *)(spr + 0x1F0) = 0x902DC00000008001ULL;
-        *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + opTextureBase(&reqBuf->textureOffsets.base.texture);
+        MODEL_DRAW(spr)->tex0.words[0] = MODEL_TEX0_WORDS(prim)[0] + opTextureBase(&reqBuf->textureOffsets.base.texture);
         *(u64 *)(spr + 0x1F8) = 0x412412412ULL;
-        *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
+        MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
         {
             register u32 *texTab __asm__("$19") = D_003F3900;
             register u32 scrollU __asm__("$9") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
@@ -3686,9 +3740,9 @@ next_prim:
 
     case 6:
         *(u64 *)(spr + 0x1F0) = 0xC02E400000008001ULL;
-        *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + opTextureBase(&reqBuf->textureOffsets.base.texture);
+        MODEL_DRAW(spr)->tex0.words[0] = MODEL_TEX0_WORDS(prim)[0] + opTextureBase(&reqBuf->textureOffsets.base.texture);
         *(u64 *)(spr + 0x1F8) = 0x412412412412ULL;
-        *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
+        MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
         {
             register u32 *texTab __asm__("$19") = D_003F3900;
             register u32 scrollU __asm__("$9") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
