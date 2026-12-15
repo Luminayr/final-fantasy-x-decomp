@@ -5021,6 +5021,22 @@ typedef struct OpusParameterVector {
     float w;
 } __attribute__((aligned(16))) OpusParameterVector;
 
+/* The update selector determines how the two command halfwords are read. */
+typedef union OpusMotionOperands {
+    s16 id[2]; /* slot serials resolved by opus_no_get */
+    struct {
+        s8 angleOffset;
+        s8 radiusOffset;
+        s8 heightOffset;
+        s8 pad;
+    } circle;
+    struct {
+        s16 source;
+        s8 factorOffset;
+        s8 pad;
+    } spline;
+} OpusMotionOperands;
+
 /* Each slot is allocated and cleared in 0x100-byte units. */
 typedef struct ScriptSub {
     OpusTaskPCs tasks;
@@ -5038,11 +5054,8 @@ typedef struct ScriptSub {
     OpusParameterVector velocity[2];
     OpusParameterVector acceleration[2]; /* opu_s_div ramps selected velocities to zero */
     float pos[4];
-    union {
-        s16 id[2];             /* slots resolved by opus_no_get */
-        s8 offset[4];          /* signed byte offsets into this slot */
-    } motion;
-    float fA4;
+    OpusMotionOperands motion;
+    float interpolationStartX; /* selector 11 keeps Y and Z in params[1] */
     union {
         u16 *p;
         u16 operands[2];
@@ -5132,9 +5145,12 @@ typedef struct ScriptSub {
 
 struct OpusPool;
 struct ScriptThread;
-typedef void (*OpusDrawHandler)(struct ScriptThread *, struct OpusPool *);
+typedef void OpusDraw(struct ScriptThread *, struct OpusPool *);
+typedef OpusDraw *OpusDrawHandler;
 typedef u16 *OpusCommand(struct ScriptThread *, u16 *);
 typedef OpusCommand *OpusCommandHandler;
+/* DEBT(TYPE): Dispatch as void to match the callers. Most motion callbacks
+ * return the unchanged PC, but the spline callback has no result. */
 typedef void (*OpusUpdateHandler)(struct ScriptThread *, u16 *);
 
 extern OpusCommandHandler D_00373118[];

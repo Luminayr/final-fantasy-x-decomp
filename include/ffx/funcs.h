@@ -4162,7 +4162,6 @@ void func_00173688(void);
 void func_00176360(void);
 void func_00287948(void);
 void func_00287950(void);
-void opp_et_ovl(void);
 void func_002D0F50(void);
 int func_00168B88(void);
 void func_00166298(int v);

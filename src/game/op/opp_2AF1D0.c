@@ -654,7 +654,7 @@ void func_002B58B0(void *, void *, void *);
 void func_002B2AD8(void *, s32, s32, s32);
 void func_002B56D8(void *a, void *b, void *c);
 
-void opp_md_point4(void *arg0, OpusPool *arg1)
+void opp_md_point4(ScriptThread *arg0, OpusPool *arg1)
 {
     ScriptThread *o = arg0;
     void *p80 = o->m80;
@@ -937,7 +937,7 @@ void opp_gline(ScriptThread *arg0, OpusPool *arg1)
 
 void opus_rt_m_chara(void *dst, int id, float scale, void *a2, void *a3, int live);
 
-void func_002B06B0(ScriptThread *thread) {
+void func_002B06B0(ScriptThread *thread, OpusPool *drawPool) {
     MdcHdr *model;
     ScriptSub *sub;
     OpMdDrawReq *draw;
@@ -963,7 +963,7 @@ void func_002B06B0(ScriptThread *thread) {
 }
 
 
-void opp_mdc_parallel4(void *arg0, OpusPool *arg1)
+void opp_mdc_parallel4(ScriptThread *arg0, OpusPool *arg1)
 {
     ScriptThread *o = arg0;
     void *p80 = o->m80;
@@ -985,7 +985,7 @@ void opp_mdc_parallel4(void *arg0, OpusPool *arg1)
     arg1->packetCursor = op1_mdc_draw(ret, p100, p80, o->localMatrix, o->m2C0);
 }
 
-void opp_mdc_point4(void *arg0, OpusPool *arg1)
+void opp_mdc_point4(ScriptThread *arg0, OpusPool *arg1)
 {
     ScriptThread *o = arg0;
     void *p80 = o->m80;
@@ -1215,5 +1215,5 @@ void opp_weapon_shadow(ScriptThread *o, OpusPool *b)
                                     t->a8.trailColor, t->data.shadow.alphaMode);
 }
 
-void opp_et_ovl(void) {
+void opp_et_ovl(ScriptThread *thread, OpusPool *pool) {
 }

@@ -3425,7 +3425,7 @@ void opus_chara_root_m_get(void *dst, Chr *chr);
 /* DEBT(FAKE): plain (non-volatile) access to one of the stack-slot pointers, so the load can sit in a delay slot */
 #define OPP_MIMIC_NV(x) (*(void **)&(x))
 
-void opp_mimic(ScriptThread *thread)
+void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
 {
     s16 buf[16];
     float pad[4];

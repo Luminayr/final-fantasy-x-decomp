@@ -127,4 +127,36 @@ OpusCommand func_0029D4D8; /* F2 */
 OpusCommand opu_dvd; /* FE */
 OpusCommand opu_world; /* FF */
 
+/* jtbl_00373518. Motion updates normally pass the PC through unchanged.
+ * The interpreter ignores the result, including for the void spline update. */
+OpusCommand func_002B0FC0; /* 0 */
+OpusCommand func_002B0FE8; /* 3 */
+OpusCommand opf_sph; /* 4 */
+OpusCommand func_002B10B0; /* 5 */
+OpusCommand func_002B1500; /* 6 */
+OpusCommand func_002B1170; /* 7 */
+OpusCommand func_002B12D8; /* 8 */
+OpusCommand func_002B1390; /* 9 */
+void opf_spl_gw(ScriptThread *th, u16 *pc); /* 10 */
+OpusCommand func_002B15B0; /* 11 */
+
+/* D_003736C0, indexed by the resident draw selector. */
+OpusDraw opp_anm; /* 1 */
+OpusDraw func_002AFDC0; /* 2 */
+OpusDraw func_002AD890; /* 4 */
+OpusDraw opp_weapon_shadow; /* 5 */
+OpusDraw opp_gline; /* 6 */
+OpusDraw func_002AEDC0; /* 7 */
+OpusDraw func_002AF1D0; /* 8 */
+OpusDraw opp_anmm; /* 9 */
+OpusDraw func_002ACD20; /* 10 */
+OpusDraw opp_et_ovl; /* 11 */
+OpusDraw opp_dtt; /* 12 */
+OpusDraw func_002B06B0; /* 13 */
+OpusDraw opp_mdc_parallel4; /* 14 */
+OpusDraw opp_mdc_point4; /* 15 */
+OpusDraw opp_md_point4; /* 16 */
+OpusDraw opp_anm_yodare; /* 17 */
+OpusDraw opp_mimic; /* 18 */
+
 #endif

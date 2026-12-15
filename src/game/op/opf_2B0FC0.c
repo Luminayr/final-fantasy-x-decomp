@@ -9,17 +9,18 @@
 #include "vu0.h"
 
 
-int func_002B0FC0(ScriptThread *thread, int result)
+u16 *func_002B0FC0(ScriptThread *thread, u16 *pc)
 {
     register float *base __asm__("$6") = thread->sub->params[0].xyz; /* DEBT(REG): base in $6 anchors the relative VU loads and stores. */
     register u32 scaleBits __asm__("$3"); /* DEBT(REG): scaleBits in $3 holds the 1/16 scalar transferred to the vector unit. */
-    int ret;
-    __asm__ volatile("lui %0, 0x3d80" : "=r"(scaleBits));
+    u16 *ret;
+    __asm__ volatile("" : "+r"(base)); /* DEBT(ORDER): Form the parameter address before the VU scale. */
+    scaleBits = 0x3D800000;
     VU0_QMTC2_NI(26, scaleBits);
     VU0_LQC2(21, 0x10, base);
     VU0_OP("vmulx.xyzw $vf21, $vf21, $vf26x");
     VU0_SQC2(21, 0x60, base);
-    MIPS_MOVE(ret, result);
+    MIPS_MOVE(ret, pc); /* DEBT(ORDER): Place the PC copy in the return delay slot. */
     return ret;
 }
 
@@ -36,7 +37,7 @@ static inline u32 opfAngleBits(const ScriptSub *sub)
     return value.bits;
 }
 
-static inline int opfOrbit(ScriptThread *th, int a1, int relativeHeight)
+static inline u16 *opfOrbit(ScriptThread *th, u16 *pc, int relativeHeight)
 {
     ScriptSub *sub = th->sub;
     register ScriptSub *origin __asm__("$2") = opus_no_get(&th->pool, sub, sub->motion.id[0]); /* DEBT(REG): Keep the resolved origin in v0 until the sine lookup. */
@@ -74,12 +75,12 @@ static inline int opfOrbit(ScriptThread *th, int a1, int relativeHeight)
     {
         u32 off = ang << 2;
         float *sample;
-        register int ret __asm__("$2"); /* DEBT(REG): Reuse v0 for the return value before writing XYZ. */
+        register u16 *ret __asm__("$2"); /* DEBT(REG): Reuse v0 for the return value before writing XYZ. */
         __asm__ volatile("" : "+r"(off)); /* DEBT(ORDER): Compute the cosine offset before loading the height. */
         height = sub->params[1].xyz[1];
         __asm__ volatile("" : "+f"(height)); /* DEBT(ORDER): Load height before forming the cosine address. */
         sample = (float *)((u8 *)sineTable + off);
-        ret = a1;
+        ret = pc;
         __asm__ volatile("" : "+r"(ret)); /* DEBT(ORDER): Set the return register before the first position store. */
         sub->pos[0] = component * scale + originX;
         wave = *sample;
@@ -97,17 +98,17 @@ static inline int opfOrbit(ScriptThread *th, int a1, int relativeHeight)
     }
 }
 
-int func_002B0FE8(ScriptThread *th, int a1)
+u16 *func_002B0FE8(ScriptThread *th, u16 *pc)
 {
-    return opfOrbit(th, a1, 1);
+    return opfOrbit(th, pc, 1);
 }
 
-int func_002B10B0(ScriptThread *th, int a1)
+u16 *func_002B10B0(ScriptThread *th, u16 *pc)
 {
-    return opfOrbit(th, a1, 0);
+    return opfOrbit(th, pc, 0);
 }
 
-int func_002B1170(ScriptThread *th, int a1)
+u16 *func_002B1170(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
     ScriptSub *s1;
@@ -179,16 +180,16 @@ int func_002B1170(ScriptThread *th, int a1)
     } else {
         sub->flags.events |= 0x2000;
     }
-    return a1;
+    return pc;
 }
 
 
-static inline int opfCircle(ScriptThread *th, int a1, int xy)
+static inline u16 *opfCircle(ScriptThread *th, u16 *pc, int xy)
 {
     ScriptSub *s = th->sub;
-    float angle = *OPUS_FLOAT_AT(s, s->motion.offset[0]);
-    float radius = *OPUS_FLOAT_AT(s, s->motion.offset[1]);
-    float height = (s->motion.offset[2] != 0) ? *OPUS_FLOAT_AT(s, s->motion.offset[2]) : 0.0f;
+    float angle = *OPUS_FLOAT_AT(s, s->motion.circle.angleOffset);
+    float radius = *OPUS_FLOAT_AT(s, s->motion.circle.radiusOffset);
+    float height = (s->motion.circle.heightOffset != 0) ? *OPUS_FLOAT_AT(s, s->motion.circle.heightOffset) : 0.0f;
     int ang = (int)angle & 0xFFF;
     int sineAxis = xy ? 1 : 0;
     int cosineAxis = xy ? 0 : 2;
@@ -202,20 +203,20 @@ static inline int opfCircle(ScriptThread *th, int a1, int xy)
     s->pos[sineAxis] = (sine * radius + sineBase) * scale;
     s->pos[cosineAxis] = (eff_sin_t[(ang + 0x400) & 0xFFF] * radius + cosineBase) * scale;
     s->pos[heightAxis] = (heightBase + height) * scale;
-    return a1;
+    return pc;
 }
 
-int func_002B12D8(ScriptThread *th, int a1)
+u16 *func_002B12D8(ScriptThread *th, u16 *pc)
 {
-    return opfCircle(th, a1, 0);
+    return opfCircle(th, pc, 0);
 }
 
-int func_002B1390(ScriptThread *th, int a1)
+u16 *func_002B1390(ScriptThread *th, u16 *pc)
 {
-    return opfCircle(th, a1, 1);
+    return opfCircle(th, pc, 1);
 }
 
-int opf_sph(ScriptThread *th, int a1)
+u16 *opf_sph(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
     float *point = th->m40[0];
@@ -228,10 +229,11 @@ int opf_sph(ScriptThread *th, int a1)
     func_002B5978(point, sub->params[1].xyz, 0.0625f);
     func_002B5880(point, th, point);
     q = *(u_long128 *)point;
-    __asm__ volatile("sd %1, 0x90(%0)" : : "r"(sub), "r"(q) : "memory");
+    /* EE GCC cannot truncate a quadword to u64 in C. Store XY without touching W. */
+    __asm__ volatile("sd %1, %2(%0)" : : "r"(sub), "r"(q), "i"(offsetof(ScriptSub, pos)) : "memory");
     __asm__ volatile("pextuw %0, $0, %1" : "=&r"(z) : "r"(q));
     __builtin_memcpy(&sub->pos[2], &z, sizeof(z));
-    return a1;
+    return pc;
 }
 
 static inline u_long128 opfLerp(float *factor, float *start, float *end)
@@ -259,7 +261,7 @@ static inline void opfStorePosition(float *dst, u_long128 q)
     __builtin_memcpy(&dst[2], &z, sizeof(z));
 }
 
-int func_002B1500(ScriptThread *th, int a1)
+u16 *func_002B1500(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
     OpusPool *pool = &th->pool;
@@ -292,14 +294,14 @@ int func_002B1500(ScriptThread *th, int a1)
     __asm__ volatile("" : "+r"(start), "+r"(end), "+r"(factor)); /* DEBT(ORDER): Form both addresses before loading the scale. */
     q = opfLerp(factor, start, end);
     opfStorePosition(dst, q);
-    return a1;
+    return pc;
 }
 
-int func_002B15B0(ScriptThread *th, int a1)
+u16 *func_002B15B0(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
     ScriptSub *target = opus_no_get(&th->pool, sub, sub->motion.id[0]);
-    float x = sub->fA4;
+    float x = sub->interpolationStartX;
     register float *dst __asm__("$6"); /* DEBT(REG): Keep the destination in a2 while staging the start point. */
     register float *end __asm__("$5"); /* DEBT(REG): Use a1 for the end position during the VU loads. */
     register float *factor __asm__("$4"); /* DEBT(REG): Use a0 for the interpolation factor. */
@@ -315,24 +317,24 @@ int func_002B15B0(ScriptThread *th, int a1)
     __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): Publish all three components before the VU load. */
     q = opfLerp(factor, th->result.values[0], end);
     opfStorePosition(dst, q);
-    return a1;
+    return pc;
 }
 
 extern char D_00575AC0[];
 void func_00120108(char *fmt, ...);
 void func_002EA328(int status) __attribute__((noreturn));
 
-void opf_spl_gw(ScriptThread *th)
+void opf_spl_gw(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
-    ScriptSub *base = opus_no_get(&th->pool, sub, sub->motion.id[0]);
+    ScriptSub *base = opus_no_get(&th->pool, sub, sub->motion.spline.source);
     OpuSplBuf *sp = base->work.spline;
 
     if (sp == 0) {
         func_00120108(D_00575AC0);
         func_002EA328(1);
     }
-    op_spline_xyz(th->result.values[0], *OPUS_FLOAT_AT(sub, sub->motion.offset[2]) * (1.0f / 256.0f), sp->points, sp->table, sp->count);
+    op_spline_xyz(th->result.values[0], *OPUS_FLOAT_AT(sub, sub->motion.spline.factorOffset) * (1.0f / 256.0f), sp->points, sp->table, sp->count);
     if (sp->local != 0) {
         func_002B5978(sub->pos, th->result.values[0], 16.0f);
     } else {

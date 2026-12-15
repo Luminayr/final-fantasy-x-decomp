@@ -124,7 +124,7 @@ typedef struct {
     u16 opcode;
     u8 selector;
     u8 pad;
-    s16 id[2];
+    OpusMotionOperands operands;
 } OpuMotionCommand;
 
 u16 *opu_unit_ex(ScriptThread *th, u16 *pc)
@@ -350,8 +350,8 @@ u16 *func_002A0FF0(ScriptThread *th, u16 *pc)
 
     sub->updateSelector = motion->selector;
     mode = sub->updateSelector;
-    sub->motion.id[0] = motion->id[0];
-    sub->motion.id[1] = motion->id[1];
+    sub->motion.id[0] = motion->operands.id[0];
+    sub->motion.id[1] = motion->operands.id[1];
     switch (mode) {
     case 8:
     case 9:
@@ -360,7 +360,7 @@ u16 *func_002A0FF0(ScriptThread *th, u16 *pc)
         sub->params[1].xyz[2] = sub->pos[2] * 16.0f;
         break;
     case 11:
-        sub->fA4 = sub->pos[0];
+        sub->interpolationStartX = sub->pos[0];
         sub->params[1].xyz[1] = sub->pos[1];
         sub->params[1].xyz[2] = sub->pos[2];
         break;
