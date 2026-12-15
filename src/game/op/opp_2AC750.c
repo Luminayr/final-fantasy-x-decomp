@@ -1329,7 +1329,7 @@ void opp_dtt(ScriptThread *th, OpusPool *b)
         fl = (s32)v0q;
         __asm__ volatile("" : "+r"(fl)); /* DEBT(ORDER): Mask the framebuffer index before reading the Z offset. */
         f3 = th->result.v00[2];
-        w->flags = 0;
+        w->offset[3] = 0.0f;
         w->offset[2] = f3;
         f0 = sub->f3C;
         f2 *= f0;

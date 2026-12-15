@@ -347,6 +347,23 @@ void func_0028A388(ScriptWork *base, TailHazeKey *arg, T6_PrEnt *ctx)
 void func_002DCE08(void *, void *, void *);
 void func_002B2AD8(void *, u32, int, int);
 
+static inline void hazeSelectFrame(KeHazeArg *haze, SgDBuffDc *dbuf, s32 index)
+{
+    SgDrawPackets *draw = (SgDrawPackets *)((u8 *)dbuf + SG_DRAW_OFFSET(index & 1));
+    u64 frame = draw->frame.data;
+    u64 base = ((frame & 0xFF) << 5) | (10ULL << 30);
+    u64 format = (((frame >> 24) & 0x3F) << 20) | (((frame >> 16) & 0x3F) << 14);
+
+    haze->tex0 = (base | format) | (10ULL << 26);
+    haze->scissor = draw->scissor.data;
+    haze->xyoffset = draw->xyoffset.data;
+}
+
+static inline void hazeSetFlags(KeHazeArg *a, s32 flags)
+{
+    __builtin_memcpy(&a->offset[3], &flags, sizeof(flags));
+}
+
 /* The trail drawer of func_00289B68 with a refraction ("Pht") quad drawn behind every copy: draws the shape n times
  * along the ring of recorded positions with fading colour and scale, each copy optionally rolled by a random angle. */
 void pppKeShpTailPhtDraw(ScriptWork *base, TailHazeKey *ev, T6_PrEnt *ctx)
@@ -384,9 +401,7 @@ void pppKeShpTailPhtDraw(ScriptWork *base, TailHazeKey *ev, T6_PrEnt *ctx)
     ShapeAnimation **ref;
     u8 *shape;
     SgDBuffDc *dbuf;
-    SgDrawPackets *ent;
     u8 *p;
-    u64 fbp;
     int n;
     int idx;
     int old;
@@ -444,19 +459,11 @@ void pppKeShpTailPhtDraw(ScriptWork *base, TailHazeKey *ev, T6_PrEnt *ctx)
     wk.sx = ev->width * mng->pose.scale[0];
     wk.sy = ev->height * mng->pose.scale[1];
     dbuf = Sg_GetDBuffDC(&dbIdx);
-    wk.ctx.offset[0] = wk.ctx.offset[2] = *(float *)&wk.ctx.flags = 0.0f; /* DEBT(CAST): Zero the fourth lane as a float before the vector transform overwrites it. */
+    wk.ctx.offset[0] = wk.ctx.offset[2] = wk.ctx.offset[3] = 0.0f;
     wk.ctx.offset[1] = -w->offset.value;
-    ent = (SgDrawPackets *)((u8 *)dbuf + SG_DRAW_OFFSET((dbIdx + ev->bufferOffset) & 1));
-    fbp = ent->frame.data;
-    {
-        u64 t0 = ((fbp & 0xFF) << 5) | (10ULL << 30);
-        u64 t1 = (((fbp >> 24) & 0x3F) << 20) | (((fbp >> 16) & 0x3F) << 14);
-        wk.ctx.tex0 = (t0 | t1) | (10ULL << 26);
-    }
-    wk.ctx.scissor = ent->scissor.data;
-    wk.ctx.xyoffset = ent->xyoffset.data;
+    hazeSelectFrame(&wk.ctx, dbuf, dbIdx + ev->bufferOffset);
     func_002DCE08(wk.ctx.offset, w2, wk.ctx.offset);
-    wk.ctx.flags = ev->flags;
+    hazeSetFlags(&wk.ctx, ev->flags);
     t = ev->startScale;
     step = ev->spacing;
     dt = (t - ev->endScale) / seg;
@@ -642,8 +649,6 @@ void func_0028B148(ScriptWork *base, HazeKey *arg, T6_PrEnt *ctx)
     ParticleFadeWork *offset = &SLOT_WORK(HazeOffsetWork, base, ctx, 0)->motion;
     ParticleColor16 *color;
     SgDBuffDc *dbuf;
-    SgDrawPackets *ent;
-    u64 fbp;
 
     if (D_006A3BC4 == 0) {
         offset->velocity += offset->acceleration;
@@ -678,19 +683,11 @@ void func_0028B148(ScriptWork *base, HazeKey *arg, T6_PrEnt *ctx)
     sp.width = arg->width * mng->pose.scale[0];
     sp.height = arg->height * mng->pose.scale[1];
     dbuf = Sg_GetDBuffDC(&dbIdx);
-    sp.offset[0] = sp.offset[2] = *(float *)&sp.flags = 0.0f; /* DEBT(CAST): Zero the fourth lane as a float before the vector transform overwrites it. */
+    sp.offset[0] = sp.offset[2] = sp.offset[3] = 0.0f;
     sp.offset[1] = -offset->value;
-    ent = (SgDrawPackets *)((u8 *)dbuf + SG_DRAW_OFFSET((dbIdx + arg->bufferOffset) & 1));
-    fbp = ent->frame.data;
-    {
-        u64 t0 = ((fbp & 0xFF) << 5) | (10ULL << 30);
-        u64 t1 = (((fbp >> 24) & 0x3F) << 20) | (((fbp >> 16) & 0x3F) << 14);
-        sp.tex0 = (t0 | t1) | (10ULL << 26);
-    }
-    sp.scissor = ent->scissor.data;
-    sp.xyoffset = ent->xyoffset.data;
+    hazeSelectFrame(&sp, dbuf, dbIdx + arg->bufferOffset);
     func_002DCE08(sp.offset, w2, sp.offset);
-    sp.flags = arg->flags;
+    hazeSetFlags(&sp, arg->flags);
     func_002830A0(&sp);
     if (func_002832F0(&sp) != 0) {
         if (arg->flags & 2) {

@@ -2290,7 +2290,7 @@ void func_002830A0(KeHazeArg *a)
     buf[1] = 0xEEEE;
     buf[2] = (a->tex0 & ~(0xFFULL << 26)) | (0xAAULL << 26);
     buf[3] = 6;
-    if (a->flags & 4) {
+    if (*(s32 *)&a->offset[3] & 4) { /* DEBT(CAST): read packed flags directly from the fourth VU lane before the TEX0 store. */
         buf[4] = 0x31001;
     } else {
         buf[4] = 0x71001;

@@ -12,8 +12,7 @@ typedef struct KeHazeArg {
     u8 *out;
     void *mtx;
     s32 depth;
-    float offset[3];
-    s32 flags;
+    float offset[4];
     u64 tex0;
     u64 scissor;
     u64 xyoffset;
