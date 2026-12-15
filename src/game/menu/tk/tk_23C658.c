@@ -86,10 +86,10 @@ void TkMenuCtrlTuto(Task *o)
         }
         break;
     case 3:
-        D_0069A608 = (SaveFile *)func_002281E0();
+        D_0069A608 = func_002281E0();
         D_0069A60C = &D_00694150.data;
         D_00694150 = *(AlignedSaveData *)&D_003194D0; /* DEBT(CAST): preserve aligned doubleword backup transfers. */
-        MENU_READ_AND_SET_STATE(D_00326290[D_0069A610].w8, D_00326290[D_0069A610].wC, (int)D_0069A608, st, 4);
+        MENU_READ_AND_SET_STATE(D_00326290[D_0069A610].w8, D_00326290[D_0069A610].wC, D_0069A608, st, 4);
         break;
     case 4:
         {

@@ -191,14 +191,14 @@ int func_00227FD8(int id, int sel)
     return ok;
 }
 
-int func_002281E0(void) { return func_00220820(); }
+void *func_002281E0(void) { return (void *)func_00220820(); }
 
 int func_00228200(void) { return func_00220828(); }
 
-void *func_00228220(int a0, int a1) {
-    s32 buf;
+void *func_00228220(int id, ExcelTable *table) {
+    u8 *text;
 
-    return MsGetExcelData(a0, a1, &buf);
+    return MsGetExcelData(id, table, &text);
 }
 
 extern void _tk_func_00226890(int, int, int, int) __asm__("func_00226890"); /* DEBT(TYPE): funcs.h declares int */

@@ -397,12 +397,12 @@ void func_00256EB8(R6Dump *d) {
     func_002EF240(D_00573900, d->h0, d->h4, d->h8, d->hC, d->h10, d->h12, d->b14, d->b15, d->b16);
 }
 
-Pt16 *func_00256F08(int a, int *out)
+Pt16 *func_00256F08(int a, u8 **out)
 {
     return MsGetExcelData(a, D_006A38F0, out);
 }
 
-AbmSphereParam *func_00256F30(int a, int *out)
+AbmSphereParam *func_00256F30(int a, u8 **out)
 {
     return MsGetExcelData(a, D_006A38F4, out);
 }
@@ -750,11 +750,11 @@ void func_00257D00(u16 id, AbmSphereVisitor fn, AbmSphereRequest *req)
 
 void func_00257DC0(void)
 {
-    int out;
+    u8 *out;
     func_00256F08(lpamng->ents[lpamng->points[lpamng->currentPlayer].h44].parameterId, &out);
 }
 
-AbmSphereParam *func_00257E18(int a, int *out)
+AbmSphereParam *func_00257E18(int a, u8 **out)
 {
     BattleItemData *p = MsGetRomItem(a, out);
     AbmSphereParam *r;
@@ -771,7 +771,7 @@ int abmap_special_sphere_select_check(int a, int b, Pt16 *c, int d);
 
 int func_00257E60(WorkEnt *e, AbmSphereRequest *req)
 {
-    int out;
+    u8 *out;
     Pt16 *p = func_00256F08(e->parameterId, &out);
 
     if (req->tbl->special != 0) {
@@ -789,7 +789,7 @@ int func_00257E60(WorkEnt *e, AbmSphereRequest *req)
 int func_00257F20(int ch, int idx, int id)
 {
     AbmSphereRequest req;
-    int out;
+    u8 *out;
 
     if (func_001BFE30(id) == 0) {
         return 0;
@@ -804,7 +804,7 @@ int func_00257F20(int ch, int idx, int id)
 int func_00257FB0(int ch, int idx, int id)
 {
     AbmSphereRequest req;
-    int out;
+    u8 *out;
 
     if (func_001BFE30(id) == 0) {
         return 0;
@@ -835,7 +835,7 @@ int func_00258060(WorkEnt *e, AbmSphereRequest *req)
 int func_002580B0(int ch, int idx, int id, u8 mask)
 {
     AbmSphereRequest req;
-    int out;
+    u8 *out;
 
     req.ch = ch;
     req.bit = 1 << ch;

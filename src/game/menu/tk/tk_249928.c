@@ -29,12 +29,12 @@ int TkMenuMainGetMenuActiveMask(void);
 void func_0024AF68(int a, int b, int c, int d, int e);
 
 u8 *TkMenuGetCommandHelp(int id) {
-    s32 pos;
+    u8 *pos;
     int sel = func_0013A398() != 0;
     PlayerCommandData *t = MsGetRomPlyCommand(id, &pos);
 
     pos += t->action.help.parts[sel].offset;
-    return (u8 *)pos;
+    return pos;
 }
 
 void func_00249988(int a, int b, int c) {

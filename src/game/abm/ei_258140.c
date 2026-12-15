@@ -62,7 +62,7 @@ void func_00258278(u8 mask)
     WorkEnt *e = lpamng->ents;
     WorkEnt2 *p;
     u16 other;
-    int out;
+    u8 *out;
     int i;
 
     for (i = 0; i < lpamng->count; e++, i++) {
@@ -228,7 +228,7 @@ void func_00257960(int ch, int idx);
 
 void func_002587A0(int ch, int idx, int item)
 {
-    int out;
+    u8 *out;
     AbmSphereParam *p;
 
     if ((lpamng->ents[idx].selectionFlags & 3) != 0) {
@@ -275,7 +275,7 @@ void eiAbmParaGet(int a)
 {
     int i;
     EiArr7 tbl = D_00573988;
-    int out;
+    u8 *out;
     s64 s0 = 0;
     s64 s1 = 0;
     int b0 = 0;
@@ -1314,7 +1314,7 @@ void func_0025AAB8(void)
 {
     int i;
     int j;
-    int out;
+    u8 *out;
     int c16 = 0x10;
 
     for (i = 0; i < 0x82; i++) {

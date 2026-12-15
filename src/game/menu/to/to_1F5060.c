@@ -9,9 +9,9 @@
 
 void *func_001F5060(void *list, int id, int x, int y, int d)
 {
-    int base;
+    u8 *base;
     BattleActionData *t = MsGetComData(id, &base);
-    u8 *text = (u8 *)base + t->name.parts[0].offset;
+    u8 *text = base + t->name.parts[0].offset;
 
     y++;
     list = TOAddPktMenuIcon(list, x + 0xC, y, t->icon);
@@ -20,9 +20,9 @@ void *func_001F5060(void *list, int id, int x, int y, int d)
 
 void *func_001F50F8(void *list, int id, int x, int y, int d)
 {
-    int base;
+    u8 *base;
     BattleItemData *t = MsGetRomItem(id, &base);
-    u8 *text = (u8 *)base + t->action.name.parts[0].offset;
+    u8 *text = base + t->action.name.parts[0].offset;
 
     y++;
     list = TOAddPktMenuIcon(list, x + 0xC, y, t->action.icon);
@@ -57,9 +57,9 @@ void *func_001F5290(void *list, int id, int x, int y, int d)
 
 void *func_001F5380(void *list, int id, int x, int y, int d)
 {
-    int base;
+    u8 *base;
     BattleAutoAbility *t = MsGetRomAbility(id, &base);
-    u8 *text = (u8 *)base + t->name.parts[0].offset;
+    u8 *text = base + t->name.parts[0].offset;
 
     y++;
     list = TOAddPktMenuIcon(list, x + 0xC, y, t->icon);
@@ -68,9 +68,9 @@ void *func_001F5380(void *list, int id, int x, int y, int d)
 
 void *func_001F5418(void *list, int id, int x, int y, int d)
 {
-    int base;
+    u8 *base;
     KeyItemData *t = MsImportantPtr(id, &base);
-    u8 *text = (u8 *)base + t->name.parts[0].offset;
+    u8 *text = base + t->name.parts[0].offset;
 
     y++;
     list = TOAddPktMenuIcon(list, x + 0xC, y, t->icon);

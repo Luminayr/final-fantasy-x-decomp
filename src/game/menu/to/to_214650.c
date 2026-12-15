@@ -259,7 +259,7 @@ int TOBtlSetNextAction(int id, int cmd_arg)
             __builtin_memcpy(&D_00325170, &toTarget, sizeof(toTarget));
         }
         if (D_003249A4 == 0x10000) {
-            int buf;
+            u8 *buf;
             BattleActionData *com = MsGetComData(D_003249C0[D_00325020].commandId, &buf);
             D_00692040[3] = MsGetCommandMP(D_003249C0[D_00325020].owner, com);
         }
@@ -490,7 +490,7 @@ int MsGetCommandUse(int, int);
 int MsCheckUseCommand(int, BattleActionData *, int);
 int TOCheckBtlCommandUse(int owner, int item)
 {
-    int output[2];
+    struct { u8 *text; int count; } output;
     BattleActionData *cmd;
     int kind;
     if (item == 0xFE) {
@@ -499,7 +499,7 @@ int TOCheckBtlCommandUse(int owner, int item)
     if (item == 0xFF) {
         return -2;
     }
-    cmd = MsGetComData(item, &output[0]);
+    cmd = MsGetComData(item, &output.text);
     if (MsGetCommandUse(owner, item) == 1) {
         return -1;
     }
@@ -508,8 +508,8 @@ int TOCheckBtlCommandUse(int owner, int item)
     }
     kind = cmd->menuFlags & 0xF8;
     if (kind == 8 || kind == 16) {
-        TOGetSaveWindow(owner, cmd->submenu, &output[1]);
-        if (output[1] == 0) {
+        TOGetSaveWindow(owner, cmd->submenu, &output.count);
+        if (output.count == 0) {
             return kind != 8 ? -3 : -4;
         }
         return cmd->submenu;
@@ -602,7 +602,7 @@ void func_002159A8(int idx, int a1, int cmd)
         break;
     default:
         {
-            int buf;
+            u8 *buf;
             BattleActionData *com = MsGetComData(cmd, &buf);
             BattleMenuWindow *r2 = &D_003249C0[idx];
             BattleMenuWindow *cur = &D_003249C0[D_00325020];
@@ -653,7 +653,7 @@ void TOBtlScanCommandWH(BattleMenuWindow *o)
     s16 h0;
     s16 w1;
     s16 h1;
-    s32 strBase;
+    u8 *strBase;
     s32 cnt;
     register int maxW __asm__("$21") = 0; /* DEBT(REG): retain the maximum label width in s5 across text measurements */
     register int i __asm__("$20"); /* DEBT(REG): share s4 between the item and field loops */
@@ -672,7 +672,7 @@ void TOBtlScanCommandWH(BattleMenuWindow *o)
                 continue;
             }
         }
-        _TOGetMessageWH(-1, (u8 *)strBase + com->name.parts[0].offset, &w0, &h0, 0, 0);
+        _TOGetMessageWH(-1, strBase + com->name.parts[0].offset, &w0, &h0, 0, 0);
         if (maxW < w0) {
             maxW = w0;
         }

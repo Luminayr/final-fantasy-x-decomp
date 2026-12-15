@@ -312,7 +312,7 @@ void func_001BBDC0(int *a, int *b, int *c) {
     }
 }
 
-void *MsGetComData(int id, int *base) {
+void *MsGetComData(int id, u8 **base) {
     void *r = &D_00662580;
     int type = id >> 12;
     int full = id;
@@ -321,7 +321,7 @@ void *MsGetComData(int id, int *base) {
     switch (type) {
     case 0:
         if (base != 0) {
-            *base = (int)func_001BB190(id);
+            *base = func_001BB190(id);
         }
         break;
     case 2:
@@ -340,7 +340,7 @@ void *MsGetComData(int id, int *base) {
     case 7:
     case 11:
         if (base != 0) {
-            *base = func_001C0040(full);
+            *base = (u8 *)func_001C0040(full);
         }
         break;
     case 8:
@@ -348,7 +348,7 @@ void *MsGetComData(int id, int *base) {
         break;
     case 10:
         if (base != 0) {
-            *base = MsImportantName(id);
+            *base = (u8 *)MsImportantName(id);
         }
         break;
     }
@@ -467,33 +467,33 @@ int MsGetStatusThreat(int id) {
     return r;
 }
 
-PlayerCommandData *MsGetRomPlyCommand(int a, s32 *pos) {
+PlayerCommandData *MsGetRomPlyCommand(int a, u8 **pos) {
     return MsGetExcelData(a & 0xFFF, D_0031734C, pos);
 }
 
-BattleActionData *MsGetRomMonCommand1(int a, s32 *pos) {
+BattleActionData *MsGetRomMonCommand1(int a, u8 **pos) {
     return MsGetExcelData(a & 0xFFF, D_00317350, pos);
 }
 
-BattleActionData *MsGetRomMonCommand2(int a, s32 *pos) {
+BattleActionData *MsGetRomMonCommand2(int a, u8 **pos) {
     return MsGetExcelData(a & 0xFFF, D_00317354, pos);
 }
 
-BattleItemData *MsGetRomItem(int a, s32 *pos) {
+BattleItemData *MsGetRomItem(int a, u8 **pos) {
     return MsGetExcelData(a & 0xFFF, D_00317360, pos);
 }
 
-BattleAutoAbility *MsGetRomAbility(int a, s32 *pos) {
+BattleAutoAbility *MsGetRomAbility(int a, u8 **pos) {
     return MsGetExcelData(a & 0xFFF, D_00317364, pos);
 }
 
 u8 MsGetRomCTBcount(int a) {
-    TblEnt *e = MsGetExcelData(MsCheckRange(a, 1, 255) - 1, D_0031736C, 0);
+    BattleCtbEntry *e = MsGetExcelData(MsCheckRange(a, 1, 255) - 1, D_0031736C, 0);
 
-    return e->f0;
+    return e->baseCount;
 }
 
-TblEnt *MsGetRomCTBbase(int a) {
+BattleCtbEntry *MsGetRomCTBbase(int a) {
     return MsGetExcelData(MsCheckRange(a, 1, 255) - 1, D_0031736C, 0);
 }
 

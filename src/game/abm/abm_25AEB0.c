@@ -560,7 +560,7 @@ void func_0025BE90(void)
 
 
 void func_0025C2B0(void) {
-    int out;
+    u8 *out;
     Pt16 *t = func_00256F08(lpamng->ents[lpamng->points[7].h44].parameterId, &out);
 
     func_00257288(func_00256F58((u8 *)out, t + 2));

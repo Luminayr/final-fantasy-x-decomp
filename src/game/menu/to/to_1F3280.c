@@ -16,8 +16,8 @@ void TOBtlDrawWeaponAbilityWindow(int id, int x, int y)
 {
     s16 w_val;
     s16 h_val;
-    s32 base;
-    SaveEquipment *w = MsGetSaveWeapon(id, &base);
+    ExcelTextBase base;
+    SaveEquipment *w = MsGetSaveWeapon(id, &base.address);
     int maxW;
     int i;
 
@@ -27,8 +27,8 @@ void TOBtlDrawWeaponAbilityWindow(int id, int x, int y)
     maxW = 0;
     for (i = 0; i < w->slots; i++) {
         if (w->abilities[i] != 0xFF) {
-            BattleAutoAbility *ab = MsGetRomAbility(w->abilities[i], &base);
-            _TOGetMessageWH(0, (u8 *)(base + ab->name.parts[0].offset), &w_val, &h_val, 0, 0);
+            BattleAutoAbility *ab = MsGetRomAbility(w->abilities[i], &base.bytes);
+            _TOGetMessageWH(0, base.bytes + ab->name.parts[0].offset, &w_val, &h_val, 0, 0);
             if (maxW < w_val) {
                 maxW = w_val;
             }
@@ -45,8 +45,8 @@ void TOBtlDrawWeaponAbilityWindow(int id, int x, int y)
         if (w->abilities[i] == 0xFF) {
             func_001F37C8((void *)MsMenuGetText(1, 0x1005, 0), x + 0xD, i * 20 + y + 7);
         } else {
-            BattleAutoAbility *ab = MsGetRomAbility(w->abilities[i], &base);
-            void *str = (void *)(base + ab->name.parts[0].offset);
+            BattleAutoAbility *ab = MsGetRomAbility(w->abilities[i], &base.bytes);
+            void *str = base.bytes + ab->name.parts[0].offset;
 
             InvokedFromSelectCursor = TOAddPktMenuIcon(InvokedFromSelectCursor, x + 0xD, i * 20 + y + 5, ab->icon);
             InvokedFromSelectCursor = func_001F41C0(InvokedFromSelectCursor, str, x + 0x20, i * 20 + y + 4, 0);

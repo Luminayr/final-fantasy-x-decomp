@@ -63,7 +63,7 @@ void MsSetSaveStartGame(void)
         void *first = 0;
         for (i = 0; i < 0xC8; i++) {
             SaveEquipment *dst = &D_0031D96C[i];
-            SaveEquipment *p = MsGetExcelData(i, buf, (s32 *)&str_tbl);
+            SaveEquipment *p = MsGetExcelData(i, buf, &str_tbl);
             if (first == 0) {
                 first = p;
             } else if (first == p) {
@@ -87,7 +87,7 @@ void MsSetSaveStartGame(void)
     GetCD()->readFile(1, buf, 0, 0);
     GetCD()->f8(0);
     for (i = 0; i < 0x12; i++) {
-        PartySlot *p = MsGetExcelData(i, buf, (s32 *)&str_tbl);
+        PartySlot *p = MsGetExcelData(i, buf, &str_tbl);
         u8 *name_dst;
         u8 *name_src;
         D_003194D0.slot[i] = *p;
@@ -977,13 +977,13 @@ s32 func_001BE5C0(int id) {
 }
 
 int MsGetNextAP(int a0) {
-    u8 *a3 = MsGetExcelData(a0, D_00317358, 0);
+    BattlePlayerData *player = MsGetExcelData(a0, D_00317358, 0);
     int lvl = D_003194D0.slot[a0].f3B + D_003194D0.slot[a0].b3C;
     if (lvl < 0x65) {
         int lvl2 = lvl * lvl;
-        return ((lvl * a3[0x11] * lvl2) / 100) + ((lvl2 * a3[0x12]) / 10) + ((lvl + 1) * a3[0x13]);
+        return ((lvl * player->apCubic * lvl2) / 100) + ((lvl2 * player->apQuadratic) / 10) + ((lvl + 1) * player->apLinear);
     }
-    return *(s32 *)(a3 + 0x14);
+    return player->apAfterLevel100;
 }
 
 u32 func_001BE690(int a, int b) {
@@ -1051,7 +1051,7 @@ void MsSetSaveParam(int id)
         pct.values[i] = 0;
     }
     if (id >= 8) {
-        BattlePlayerData *e = MsGetExcelData(id, D_003172F0.p68, 0);
+        BattlePlayerData *e = MsGetExcelData(id, D_003172F0.playerTable, 0);
         int sum;
         int n;
 
@@ -1084,7 +1084,7 @@ void MsSetSaveParam(int id)
             if (n > 20) {
                 n = 20;
             }
-            q = MsGetExcelData((n - 1) * 10 + id - 8, D_003172F0.p78, 0);
+            q = MsGetExcelData((n - 1) * 10 + id - 8, D_003172F0.aeonMinimumTable, 0);
             if (a.fields.maxHp < q->hp) a.fields.maxHp = q->hp;
             if (a.fields.maxMp < q->mp) a.fields.maxMp = q->mp;
             if (a.fields.stats[0] < q->strength) a.fields.stats[0] = q->strength;
@@ -1136,7 +1136,7 @@ void MsSetSaveParam(int id)
                 int ab = w->abilities[j];
 
                 if (ab != 0 && ab != 0xFF) {
-                    BattleAutoAbility *g = MsGetExcelData(ab & 0xFFF, D_003172F0.p74, 0);
+                    BattleAutoAbility *g = MsGetExcelData(ab & 0xFFF, D_003172F0.autoAbilityTable, 0);
                     int bits, v;
 
                     {
@@ -1252,21 +1252,21 @@ void MsInitParamData(void) {
 }
 
 int func_001BF360(int a) {
-    TblEnt *e = MsGetExcelData(a, D_00317358, 0);
+    BattlePlayerData *e = MsGetExcelData(a, D_00317358, 0);
 
-    return e->flags10 & 1;
+    return e->flags & 1;
 }
 
 int func_001BF390(int a) {
-    TblEnt *e = MsGetExcelData(a, D_00317358, 0);
+    BattlePlayerData *e = MsGetExcelData(a, D_00317358, 0);
 
-    return (e->flags10 >> 1) & 1;
+    return (e->flags >> 1) & 1;
 }
 
 int MsGetSaveChrSummon(int a) {
-    TblEnt *e = MsGetExcelData(a, D_00317358, 0);
+    BattlePlayerData *e = MsGetExcelData(a, D_00317358, 0);
 
-    return (e->flags10 >> 2) & 1;
+    return (e->flags >> 2) & 1;
 }
 
 SaveMenu *MsGetSaveMenu(void) {

@@ -388,7 +388,7 @@ int func_00130370(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 
 void func_00130400(Actor *a, AtelOpState *st, ScriptCtx *ctx)
 {
-    s32 buf[2];
+    struct { ExcelTextBase name; int equipmentFull; } reward;
     u16 wpn;
     s32 box_id;
     s32 win;
@@ -399,7 +399,7 @@ void func_00130400(Actor *a, AtelOpState *st, ScriptCtx *ctx)
     wpn = 0;
     SndSepPlaySimple(0x80000026);
     ctrl = AtelGetCurCtrlWork();
-    buf[1] = 0;
+    reward.equipmentFull = 0;
     ctrl->flags.w |= 0x04000000;
     box_id = AtelPopStackInteger(a, ctx);
     win = AtelPopStackInteger(a, ctx);
@@ -408,7 +408,7 @@ void func_00130400(Actor *a, AtelOpState *st, ScriptCtx *ctx)
     func_00206860(win, 1, 1);
     text = TkBtlEndGetText(0x401D);
     if (btlgetdata.itemCount != 0) {
-        TkMsGetRomItem(btlgetdata.itemIds[0], &buf[0]);
+        TkMsGetRomItem(btlgetdata.itemIds[0], &reward.name.bytes);
         func_00206888(win, 1, (int)btlgetdata.quantities[0]);
         if (btlgetdata.quantities[0] == 1) {
             text = TkBtlEndGetText(0x4018);
@@ -418,17 +418,17 @@ void func_00130400(Actor *a, AtelOpState *st, ScriptCtx *ctx)
         MsSaveItemUse(btlgetdata.itemIds[0], btlgetdata.quantities[0]);
     }
     if (btlgetdata.hasKeyItem != 0) {
-        buf[0] = (s32)MsImportantName(btlgetdata.keyItemId);
+        reward.name.address = (s32)MsImportantName(btlgetdata.keyItemId);
         text = TkBtlEndGetText(0x4017);
         TkMsImportantSet(btlgetdata.keyItemId);
     }
     if (btlgetdata.equipmentCount != 0) {
         wpn = btlgetdata.equipmentIds[0];
         text = TkBtlEndGetText(0x4016);
-        if (func_001C0598(MsGetSaveWeapon(wpn, &buf[0])) != 0) {
-            buf[1] = 0;
+        if (func_001C0598(MsGetSaveWeapon(wpn, &reward.name.address)) != 0) {
+            reward.equipmentFull = 0;
         } else {
-            buf[1] = 1;
+            reward.equipmentFull = 1;
         }
     }
     if (btlgetdata.gil != 0) {
@@ -436,7 +436,7 @@ void func_00130400(Actor *a, AtelOpState *st, ScriptCtx *ctx)
         text = TkBtlEndGetText(0x401A);
         MsPayGIL(-btlgetdata.gil);
     }
-    func_00206888(win, 0, buf[0]);
+    func_00206888(win, 0, reward.name.address);
     AtelPushStackInteger(a, ctx, win);
     AtelPushStackInteger(a, ctx, 0x100);
     AtelPushStackInteger(a, ctx, 0xD0);
@@ -459,10 +459,10 @@ void func_00130400(Actor *a, AtelOpState *st, ScriptCtx *ctx)
     st->reward.wait = 1;
     st->reward.window = win;
     {
-        /* DEBT(FAKE): barrier keeps buf[1] load after st->reward.window store. */
+        /* DEBT(FAKE): barrier keeps reward.equipmentFull load after st->reward.window store. */
         s32 f;
         __asm__ volatile("" : : : "memory");
-        f = buf[1];
+        f = reward.equipmentFull;
         st->reward.phase = 0;
         st->reward.inventoryFull = f;
         if (f == 0) {

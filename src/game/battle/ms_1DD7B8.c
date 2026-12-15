@@ -22,14 +22,14 @@ int MsImportantRead(void) {
     return 0;
 }
 
-KeyItemData *MsImportantPtr(int a, s32 *pos) {
+KeyItemData *MsImportantPtr(int a, u8 **pos) {
     return MsGetExcelData(a & 0xFFF, D_00662E10, pos);
 }
 
 int MsImportantName(int a) {
-    s32 pos;
+    u8 *pos;
     KeyItemData *t = MsGetExcelData(a & 0xFFF, D_00662E10, &pos);
-    return pos + t->name.parts[MsGetSaveConfigHiragana()].offset;
+    return (s32)pos + t->name.parts[MsGetSaveConfigHiragana()].offset;
 }
 
 int MsImportantGet(int i) {
@@ -115,17 +115,17 @@ int MsWeaponNameNum(SaveEquipment *r)
     return func_001DE468(r);
 }
 
-int MsWeaponName(int a, int b, int alt, u16 *len) {
-    s32 pos;
-    u8 lang = b;
-    V3TxtEnt *t = MsGetExcelData(a & 0xFFF, D_00662E18, &pos);
-    if (len != 0) {
-        *len = t->n[lang];
+int MsWeaponName(int index, int owner, int alt, u16 *nameId) {
+    u8 *pos;
+    u8 slot = owner;
+    WeaponNameEntry *entry = MsGetExcelData(index & 0xFFF, D_00662E18, &pos);
+    if (nameId != 0) {
+        *nameId = entry->nameId[slot];
     }
     if (alt != 0) {
-        return pos + t->b[lang].ofs;
+        return (s32)pos + entry->alternate[slot].offset;
     }
-    return pos + t->a[lang].ofs;
+    return (s32)pos + entry->primary[slot].offset;
 }
 
 int func_001DDC18(SaveEquipment *r)

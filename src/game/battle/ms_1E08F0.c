@@ -505,10 +505,10 @@ int MsMessageCueProcess(void) {
 }
 
 int MsSystemMessageOpen(int a) {
-    V3TxtOfs *p = D_003172F0.sceneBanks[0].messages;
+    BattleTextOffset *p = D_003172F0.sceneBanks[0].messages;
     D_003172F0.f1980 = a;
     if (p != 0 && func_001BD320() != 0) {
-        TODrawAMES_CENTERMES(7, (u8 *)p + p[a * 2 + MsGetSaveConfigHiragana()].ofs);
+        TODrawAMES_CENTERMES(7, (u8 *)p + p[a * 2 + MsGetSaveConfigHiragana()].offset);
     }
     return 0;
 }

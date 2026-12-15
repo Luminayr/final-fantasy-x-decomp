@@ -77,9 +77,9 @@ void TOBtlCtrlHelpWin(void)
     if (D_003249C0[D_00325020].isTarget == 1) {
         if ((D_003249C0 + D_00325020)->commandId == 0x3056) {
             if (toTarget.selectedMask & 0x38000) {
-                int base;
-                u16 *com = (u16 *)MsGetComData(0x30FF, &base);
-                func_002188A0((void *)(base + *com));
+                u8 *base;
+                BattleText *com = MsGetComData(0x30FF, &base);
+                func_002188A0((char *)base + com->name.parts[0].offset);
             } else {
                 TOBtlSetTargetHelpMes((u16)toTarget.selectedId);
             }
@@ -133,7 +133,7 @@ void func_002184B8(void)
 
 void func_00218500(u16 id)
 {
-    int base;
+    u8 *base;
     char *s;
 
     BattleText *text = MsGetComData(id, &base);
@@ -192,7 +192,7 @@ void TOBtlSetTargetHelpMes(int id)
 
 void TOBtlSetChangeHelpMes(unsigned int id)
 {
-    int base;
+    u8 *base;
     char *text;
 
     if (id < 18 || id == 0x30FF) {

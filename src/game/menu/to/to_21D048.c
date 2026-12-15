@@ -216,7 +216,7 @@ int func_0021D820(void)
 
 void TOBtlMakeTargetGroupBit(void)
 {
-    s32 buf;
+    u8 *buf;
     BattleActionData *com = MsGetComData(toTarget.commandId, &buf);
     s32 *grp_arr = toTarget.groups;
     int grp;
@@ -293,7 +293,7 @@ void TOBtlMakeTargetChrStatusBit(void)
 
 void func_0021DBF0(void)
 {
-    int buf;
+    u8 *buf;
     BattleActionData *com = MsGetComData(toTarget.commandId, &buf);
     u64 f = com->targeting;
     int one; /* DEBT(FAKE): preserve the 64-bit shift and branch without a sign extension */
@@ -335,7 +335,7 @@ int TOBtlSetNextAction(int, int);
 
 void TOBtlMakeTargetTargetBit(void)
 {
-    s32 buf;
+    u8 *buf;
     BattleActionData *com;
     int i;
     int bit;

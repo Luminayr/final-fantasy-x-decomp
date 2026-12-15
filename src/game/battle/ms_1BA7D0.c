@@ -78,7 +78,7 @@ void MsSetRamChrParam(int chr_id)
             for (j = 0; j < 4; j++) {
                 u16 ab = wpn[i]->abilities[j];
                 if (ab != 0 && ab != 0xFF) {
-                    BattleAutoAbility *a = MsGetExcelData(ab & 0xFFF, D_003172F0.p74, 0);
+                    BattleAutoAbility *a = MsGetExcelData(ab & 0xFFF, D_003172F0.autoAbilityTable, 0);
                     sub->f299 |= a->attackElements;
                     sub->f29A |= a->elements[0];
                     sub->f29B |= a->elements[1];

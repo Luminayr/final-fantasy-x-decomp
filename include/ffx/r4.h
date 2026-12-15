@@ -101,7 +101,7 @@ void TOBtlCloseSignWindow(void);
 s32 func_00206ED8(int i);
 s32 func_00206EB0(int a, int b);
 void func_00207AA0(int id);
-s32 func_002080D8(int a);
+u8 *func_002080D8(int a);
 int func_0020CDB8(void);
 void func_001EFAD0(s16 a, s16 b);
 void func_001EF910(void);

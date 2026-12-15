@@ -298,7 +298,7 @@ int MsBtlReadSetScene(void) {
         off2 = 0;
     }
     if (off1 != 0) {
-        s->messages = (V3TxtOfs *)((u8 *)p + off1);
+        s->messages = (BattleTextOffset *)((u8 *)p + off1);
         if (off2 != 0 && flag == 0) {
             u8 *ptr = (u8 *)p + off2;
             s->transferData = ptr;

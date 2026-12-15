@@ -72,7 +72,7 @@ int func_001DBD20(u32 i) {
 
 int MsMenuGetText(int kind, int id, int hira)
 {
-    s32 pos;
+    u8 *pos;
     BattleExcelFile *r = &D_00662D30[kind];
     int res;
 
@@ -87,7 +87,7 @@ int MsMenuGetText(int kind, int id, int hira)
             }
             if (r->data != 0 && r->loading == 0) {
                 BattleText *p = MsGetExcelData(id, r->data, &pos);
-                res = pos + p->name.parts[hira & 1].offset;
+                res = (s32)pos + p->name.parts[hira & 1].offset;
             }
             break;
         case 7:
@@ -97,7 +97,7 @@ int MsMenuGetText(int kind, int id, int hira)
             }
             if (r->data != 0 && r->loading == 0) {
                 BattleText *p = MsGetExcelData(id, r->data, &pos);
-                res = pos + p->name.parts[hira & 1].offset;
+                res = (s32)pos + p->name.parts[hira & 1].offset;
             }
             break;
         case 9:
@@ -107,19 +107,19 @@ int MsMenuGetText(int kind, int id, int hira)
             }
             if (r->data != 0 && r->loading == 0) {
                 BattleText *p = MsGetExcelData(id, r->data, &pos);
-                res = pos + p->name.parts[hira & 1].offset;
+                res = (s32)pos + p->name.parts[hira & 1].offset;
             }
             break;
         case 0:
             {
                 BattleText *p = MsGetExcelData(id, r->data, &pos);
-                res = pos + p->name.parts[hira & 1].offset;
+                res = (s32)pos + p->name.parts[hira & 1].offset;
             }
             break;
         case 1:
             {
                 BattleText *p = MsGetExcelData(id, r->data, &pos);
-                res = pos + p->name.parts[hira & 1].offset;
+                res = (s32)pos + p->name.parts[hira & 1].offset;
             }
             break;
         case 2:
@@ -133,7 +133,7 @@ int MsMenuGetText(int kind, int id, int hira)
         case 13:
             {
                 BattleText *p = MsGetExcelData(id, r->data, &pos);
-                res = pos + p->name.parts[hira & 1].offset;
+                res = (s32)pos + p->name.parts[hira & 1].offset;
             }
             break;
         default:
@@ -146,7 +146,7 @@ int MsMenuGetText(int kind, int id, int hira)
 
 u8 *MsMenuGetHelp(int kind, int id, int hira)
 {
-    s32 pos;
+    u8 *pos;
     BattleExcelFile *r = &D_00662D30[kind];
     u8 *res;
 
@@ -157,7 +157,7 @@ u8 *MsMenuGetHelp(int kind, int id, int hira)
         case 0:
             {
                 BattleText *p = MsGetExcelData(id, r->data, &pos);
-                res = (u8 *)pos + p->name.parts[hira & 1].offset;
+                res = pos + p->name.parts[hira & 1].offset;
             }
             break;
         case 3:
@@ -167,7 +167,7 @@ u8 *MsMenuGetHelp(int kind, int id, int hira)
             }
             if (r->data != 0 && r->loading == 0) {
                 BattleText *p = MsGetExcelData(id, r->data, &pos);
-                res = (u8 *)pos + p->help.parts[hira & 1].offset;
+                res = pos + p->help.parts[hira & 1].offset;
             }
             break;
         case 7:
@@ -177,7 +177,7 @@ u8 *MsMenuGetHelp(int kind, int id, int hira)
             }
             if (r->data != 0 && r->loading == 0) {
                 BattleText *p = MsGetExcelData(id, r->data, &pos);
-                res = (u8 *)pos + p->help.parts[hira & 1].offset;
+                res = pos + p->help.parts[hira & 1].offset;
             }
             break;
         case 9:
@@ -187,13 +187,13 @@ u8 *MsMenuGetHelp(int kind, int id, int hira)
             }
             if (r->data != 0 && r->loading == 0) {
                 BattleText *p = MsGetExcelData(id, r->data, &pos);
-                res = (u8 *)pos + p->help.parts[hira & 1].offset;
+                res = pos + p->help.parts[hira & 1].offset;
             }
             break;
         case 1:
             {
                 BattleText *p = MsGetExcelData(id, r->data, &pos);
-                res = (u8 *)pos + p->help.parts[hira & 1].offset;
+                res = pos + p->help.parts[hira & 1].offset;
             }
             break;
         case 2:
@@ -207,7 +207,7 @@ u8 *MsMenuGetHelp(int kind, int id, int hira)
         case 13:
             {
                 BattleText *p = MsGetExcelData(id, r->data, &pos);
-                res = (u8 *)pos + p->help.parts[hira & 1].offset;
+                res = pos + p->help.parts[hira & 1].offset;
             }
             break;
         default:
@@ -228,7 +228,7 @@ int MsGetRomBtlText(int a, int b)
     return MsMenuGetText(0, a, b);
 }
 
-MenuCommandEntry *MsMenuStatusNum(int a, s32 *b)
+MenuCommandEntry *MsMenuStatusNum(int a, u8 **b)
 {
     return MsGetExcelData(a, D_00317378, b);
 }
@@ -351,12 +351,12 @@ int MsCheckLeftWindow(int id)
 
 void *MsGetMenuChrInfo(int id, int kind)
 {
-    union { int address; u8 *ptr; } result = {0};
+    u8 *result = 0;
     int hira = MsGetSaveConfigHiragana();
 
     if ((id >> 12) != 0) {
-        BattleText *com = MsGetComData(id, &result.address);
-        return result.ptr = result.ptr + com->help.packed[hira];
+        BattleText *com = MsGetComData(id, &result);
+        return result = result + com->help.packed[hira];
     } else {
         BtlChr *chr = 0;
         if (MsGetChrTop() != 0) {
@@ -375,23 +375,23 @@ void *MsGetMenuChrInfo(int id, int kind)
                 break;
             }
             if (idx != 0xFF && tbl != 0) {
-                result.ptr = tbl + *(u16 *)(((idx * 2 + hira) << 2) + (u32)tbl);
+                result = tbl + *(u16 *)(((idx * 2 + hira) << 2) + (u32)tbl);
             }
         }
-        if (result.ptr != 0) {
-            return result.ptr;
+        if (result != 0) {
+            return result;
         }
         if (MsGetRamChrMonster(id) == 0) {
             u8 *base;
-            BattleText *p = MsGetExcelData(id, D_00317358, (s32 *)&base);
+            BattleText *p = MsGetExcelData(id, D_00317358, &base);
 
             switch (kind) {
             case 0:
-                return result.ptr = base + p->name.parts[hira].offset;
+                return result = base + p->name.parts[hira].offset;
             case 1:
-                return result.ptr = base + p->help.parts[hira].offset;
+                return result = base + p->help.parts[hira].offset;
             case 2:
-                return result.ptr = base + p->help.parts[hira].offset;
+                return result = base + p->help.parts[hira].offset;
             }
         } else if (chr != 0) {
             MonsterData *tbl = chr->monsterData[func_001BD360()];
@@ -400,13 +400,13 @@ void *MsGetMenuChrInfo(int id, int kind)
             case 0:
                 break;
             case 1:
-                return result.ptr = tbl->text + tbl->info[hira].offset;
+                return result = tbl->text + tbl->info[hira].offset;
             case 2:
-                return result.ptr = tbl->text + tbl->detail[hira].offset;
+                return result = tbl->text + tbl->detail[hira].offset;
             }
         }
     }
-    return result.ptr;
+    return result;
 }
 
 int MsMenuGetChrSkipCommand(int id)

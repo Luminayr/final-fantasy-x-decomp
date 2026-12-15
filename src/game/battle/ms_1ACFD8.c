@@ -190,9 +190,9 @@ void MsBattleInit(void)
 
     D_003172F0.hA2 = GetCD()->f14(0xE);
     func_0011C348(0x40);
-    D_003172F0.p78 = user_malloc(D_003172F0.hA2, 5, D_0056E0D0, -1);
-    MsMemCheckRegist(D_003172F0.p78, D_003172F0.hA2);
-    GetCD()->readFile(0xE, D_003172F0.p78, 0, 0);
+    D_003172F0.aeonMinimumTable = user_malloc(D_003172F0.hA2, 5, D_0056E0D0, -1);
+    MsMemCheckRegist(D_003172F0.aeonMinimumTable, D_003172F0.hA2);
+    GetCD()->readFile(0xE, D_003172F0.aeonMinimumTable, 0, 0);
     GetCD()->f8(0);
 
     D_003172F0.hA6 = GetCD()->f14(0x1C);
@@ -404,9 +404,9 @@ void MsBattleAllFree(void)
     func_0011D590(D_003172F0.p5C, 5);
     func_0011D590(D_003172F0.p60, 5);
     func_0011D590(D_003172F0.p64, 5);
-    func_0011D590(D_003172F0.p74, 5);
-    func_0011D590(D_003172F0.p78, 5);
-    func_0011D590(D_003172F0.p68, 5);
+    func_0011D590(D_003172F0.autoAbilityTable, 5);
+    func_0011D590(D_003172F0.aeonMinimumTable, 5);
+    func_0011D590(D_003172F0.playerTable, 5);
     func_0011D590(D_003172F0.p6C, 5);
     func_0011D590(D_003172F0.p70, 5);
     func_0011D590(D_003172F0.p80, 5);
@@ -1561,21 +1561,21 @@ int func_001AF648(int which) {
         break;
     case 1:
         D_003172F0.h9A = MsGetFileSize(13, 7, 8);
-        if (D_003172F0.p68 == 0) {
+        if (D_003172F0.playerTable == 0) {
             func_0011C348(0x40);
-            D_003172F0.p68 = user_malloc(D_003172F0.h9A, 5, D_0056E178, -1);
-            MsMemCheckRegist(D_003172F0.p68, D_003172F0.h9A);
+            D_003172F0.playerTable = user_malloc(D_003172F0.h9A, 5, D_0056E178, -1);
+            MsMemCheckRegist(D_003172F0.playerTable, D_003172F0.h9A);
         }
-        GetCD()->readFile(8, D_003172F0.p68, 0, 0);
+        GetCD()->readFile(8, D_003172F0.playerTable, 0, 0);
         break;
     case 2:
         D_003172F0.hA0 = MsGetFileSize(13, 7, 9);
-        if (D_003172F0.p74 == 0) {
+        if (D_003172F0.autoAbilityTable == 0) {
             func_0011C348(0x40);
-            D_003172F0.p74 = user_malloc(D_003172F0.hA0, 5, D_0056E180, -1);
-            MsMemCheckRegist(D_003172F0.p74, D_003172F0.hA0);
+            D_003172F0.autoAbilityTable = user_malloc(D_003172F0.hA0, 5, D_0056E180, -1);
+            MsMemCheckRegist(D_003172F0.autoAbilityTable, D_003172F0.hA0);
         }
-        GetCD()->readFile(9, D_003172F0.p74, 0, 0);
+        GetCD()->readFile(9, D_003172F0.autoAbilityTable, 0, 0);
         break;
     case 3:
         D_003172F0.h9E = MsGetFileSize(13, 7, 13);

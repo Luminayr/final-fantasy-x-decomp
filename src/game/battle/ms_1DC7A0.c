@@ -372,39 +372,39 @@ BattleRewards *MsFieldItemGetMes(int a)
 
 void func_001DD5F8(int idx, BattleRewards *buf)
 {
-    u8 *ent;
+    FieldReward *ent;
     int slot;
 
-    ent = (u8 *)MsGetExcelData(idx, D_00662E00, 0);
-    switch (ent[0]) {
+    ent = MsGetExcelData(idx, D_00662E00, 0);
+    switch (ent->kind) {
     case 2:
-        func_001DC968(*(u16 *)(ent + 2), ent[1], buf);
+        func_001DC968(ent->id, ent->quantity, buf);
         break;
     case 10:
         buf->hasKeyItem = 1;
-        buf->keyItemId = *(u16 *)(ent + 2);
+        buf->keyItemId = ent->id;
         break;
     case 5:
         slot = func_001DCA38(buf);
         if (slot >= 0) {
-            u8 *wrom = (u8 *)MsGetExcelData(*(u16 *)(ent + 2), D_00662E08, 0);
+            FieldEquipment *wrom = MsGetExcelData(ent->id, D_00662E08, 0);
             SaveEquipment *w = &buf->equipment[slot];
             int slots;
             int n;
             int i;
 
             w->occupied = 1;
-            w->flags = wrom[0];
-            w->owner = wrom[1];
-            w->kind = wrom[2];
+            w->flags = wrom->flags;
+            w->owner = wrom->owner;
+            w->kind = wrom->kind;
             w->equippedBy = 0xFF;
-            w->b8 = wrom[4];
-            w->b9 = wrom[5];
-            w->bA = wrom[6];
-            slots = wrom[7];
+            w->b8 = wrom->b4;
+            w->b9 = wrom->b5;
+            w->bA = wrom->b6;
+            slots = wrom->slots;
             n = 0;
             for (i = 0; i < 4; i++) {
-                int ab = ((u16 *)(wrom + 8))[i];
+                int ab = wrom->abilities[i];
                 if (ab == 0) {
                     ab = 0xFF;
                 }
@@ -422,7 +422,7 @@ void func_001DD5F8(int idx, BattleRewards *buf)
         }
         break;
     default:
-        buf->gil += ent[1] * 100;
+        buf->gil += ent->quantity * 100;
         break;
     }
 }

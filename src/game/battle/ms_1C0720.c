@@ -26,7 +26,7 @@ int MsGetFirstAttack(int rate) {
 int MsSetFirstCTB(int mode)
 {
     BtlChr *c;
-    TblEnt *base;
+    BattleCtbEntry *base;
     int i;
     int min;
     int v;
@@ -48,7 +48,7 @@ int MsSetFirstCTB(int mode)
             break;
         default:
             base = MsGetRomCTBbase(c->params.agility);
-            v = c->params.f31D - brnd(MsGetRndChr(i, 0)) % (base->pad1[0] + 1); /* DEBT(NAME): TblEnt byte 1 */
+            v = c->params.f31D - brnd(MsGetRndChr(i, 0)) % (base->initialVariance + 1);
             break;
         }
         c->params.f31C = func_001C0AB0((int)c, !((c->params.abilityFlags[0] >> 1) & 1) ? v : 0, c->params.statusTurns[BTL_HASTE], c->params.statusTurns[BTL_SLOW]);

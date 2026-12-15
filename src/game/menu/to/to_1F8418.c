@@ -203,9 +203,9 @@ void *func_001F8BD8(void *list, int x, int y, int w)
 
 void func_001F8D88(void *draw_list, s32 text_id, s32 x, s32 y, s32 style)
 {
-    int base;
+    u8 *base;
     BattleActionData *table;
-    int text;
+    u8 *text;
     u16 offset;
     void *list;
 
@@ -220,9 +220,9 @@ void func_001F8D88(void *draw_list, s32 text_id, s32 x, s32 y, s32 style)
 
 void func_001F8E30(void *draw_list, s32 text_id, s32 x, s32 y, s32 style)
 {
-    int base;
+    u8 *base;
     BattleItemData *table;
-    int text;
+    u8 *text;
     u16 offset;
     void *list;
 
@@ -252,9 +252,9 @@ void *func_001F8ED8(void *list, int id, int x, int y, int d)
 
 void func_001F8FE8(void *draw_list, s32 text_id, s32 x, s32 y, s32 style)
 {
-    int base;
+    u8 *base;
     BattleAutoAbility *table;
-    int text;
+    u8 *text;
     u16 offset;
     void *list;
 
@@ -269,9 +269,9 @@ void func_001F8FE8(void *draw_list, s32 text_id, s32 x, s32 y, s32 style)
 
 void func_001F9090(void *draw_list, s32 text_id, s32 x, s32 y, s32 style)
 {
-    int base;
+    u8 *base;
     KeyItemData *table;
-    int text;
+    u8 *text;
     u16 offset;
     void *list;
 

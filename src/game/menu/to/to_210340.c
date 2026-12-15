@@ -350,7 +350,7 @@ int func_00210A38(BattleMenuWindow *o)
     for (i = start; i < end; i++) {
         s16 w;
         s16 h;
-        s32 text;
+        ExcelTextBase text;
         BattleActionData *com;
         u8 *text2;
         int res;
@@ -364,8 +364,8 @@ int func_00210A38(BattleMenuWindow *o)
         if (res == -4) {
             continue;
         }
-        com = MsGetComData(o->items[i], &text);
-        text2 = (u8 *)text + com->name.parts[0].offset;
+        com = MsGetComData(o->items[i], &text.bytes);
+        text2 = text.bytes + com->name.parts[0].offset;
         if (res < 0) {
             color = 1;
         } else {
@@ -831,7 +831,7 @@ int func_00211E80(BattleMenuWindow *o)
         }
     }
     for (i = start; i < end; i++) {
-        s32 text;
+        ExcelTextBase text;
         BattleActionData *com;
         int x;
         int y;
@@ -844,8 +844,8 @@ int func_00211E80(BattleMenuWindow *o)
         if (res == -4) {
             continue;
         }
-        com = MsGetComData(o->items[i], &text);
-        text2 = (u8 *)text + com->name.parts[0].offset;
+        com = MsGetComData(o->items[i], &text.bytes);
+        text2 = text.bytes + com->name.parts[0].offset;
         x = o->area[0];
         x += (i % o->cols) * (o->colWidth + 16);
         y = o->area[1] + ((i - o->top) / o->cols) * 20;
@@ -891,7 +891,7 @@ int func_00211E80(BattleMenuWindow *o)
                 x += digits * 12;
                 break;
             case 7:
-                w = MsGetSaveWeapon(o->items[i], &text);
+                w = MsGetSaveWeapon(o->items[i], &text.address);
                 _func_001F3068(x, y, w->owner * 2 + w->kind + 1);
                 if (w->owner == w->equippedBy) {
                     _func_001F3068(x, y, 0x31);

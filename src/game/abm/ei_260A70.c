@@ -345,16 +345,11 @@ typedef struct {
     u8 b14;
 } EiParaEnt14;
 
-typedef union {
-    s32 address;
-    u8 *bytes;
-} AbmTextBase;
-
 void func_002614E0(int ch, int idx) __attribute__((register_precision(s3, 128)));
 void func_002614E0(int ch, int idx)
 {
-    int out;
-    AbmTextBase pos;
+    u8 *out;
+    u8 *pos;
     EiParaEnt14 *ent = (EiParaEnt14 *)func_00256F08(lpamng->ents[idx].parameterId, &out);
     u16 f = ent->h10;
 
@@ -388,9 +383,9 @@ void func_002614E0(int ch, int idx)
         lpamng->notice.secondText = func_00257010(1);
         lpamng->notice.amount *= 5;
     } else if (ent->h12 != 0) {
-        Pt16 *cmd = (Pt16 *)MsGetRomPlyCommand(ent->h12, &pos.address);
+        Pt16 *cmd = (Pt16 *)MsGetRomPlyCommand(ent->h12, &pos);
         lpamng->notice.text = func_00256FA0(0x20);
-        lpamng->notice.secondText = func_00256F58(pos.bytes, cmd);
+        lpamng->notice.secondText = func_00256F58(pos, cmd);
         lpamng->notice.kind = 1;
     }
 }
@@ -528,16 +523,16 @@ void func_00261C40(int ch, int idx)
 void func_00261DC8(int a, int b) __attribute__((register_precision(s3, 128)));
 void func_00261DC8(int a, int b)
 {
-    AbmTextBase out0, out1;
+    u8 *out0, *out1;
     Pt16 *p0, *p1;
 
-    p0 = func_00256F08(lpamng->ents[b].parameterId, &out0.address);
-    p1 = func_00256F08(a, &out1.address);
+    p0 = func_00256F08(lpamng->ents[b].parameterId, &out0);
+    p1 = func_00256F08(a, &out1);
     lpamng->notice.framesLeft = 0x78;
     lpamng->notice.amount = 0;
     lpamng->notice.text = func_00256FA0(0x22);
-    lpamng->notice.firstText = func_00256F58(out0.bytes, p0);
-    lpamng->notice.secondText = func_00256F58(out1.bytes, p1);
+    lpamng->notice.firstText = func_00256F58(out0, p0);
+    lpamng->notice.secondText = func_00256F58(out1, p1);
     lpamng->notice.kind = 2;
 }
 
@@ -1492,7 +1487,7 @@ void ATTR_REG_PREC_S3 func_00264248(void) {
 #endif
 void ATTR_REG_PREC_S3 func_00264330(int slot, int filter)
 {
-    s32 pos;
+    u8 *pos;
     int count;
     int i;
     /* DEBT(FAKE): retain the incoming high half of s1. Only the low item ID is consumed. */
@@ -1522,7 +1517,7 @@ void func_00264400(void)
 #endif
 void ATTR_REG_PREC_S3 func_00264418(int slot, int group)
 {
-    s32 pos;
+    u8 *pos;
     int i;
     int count = func_001DC0D8();
 
@@ -1602,7 +1597,7 @@ void func_002646E0(ChrWork *menu, ChrSub *entry, int index, int x, int y)
 
 void func_00264708(ChrWork *menu, ChrSub *entry, int index)
 {
-    int arg;
+    u8 *arg;
     AbmSphereParam *tbl = func_00257E18(entry->arg.itemId, &arg);
 
     if (tbl != 0) {

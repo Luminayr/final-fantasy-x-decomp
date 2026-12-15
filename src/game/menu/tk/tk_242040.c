@@ -124,9 +124,9 @@ void func_00242640(int idx, int v) { MsGetSavePlayerPtr(idx)->f3B = v; }
 
 void func_00242668(void) { func_00258B48(); }
 
-BattleItemData *TkMsGetRomItem(int id, s32 *out)
+BattleItemData *TkMsGetRomItem(int id, u8 **out)
 {
-    s32 pos;
+    u8 *pos;
     int k = func_0013A398() != 0;
     BattleItemData *t = MsGetRomItem(id, &pos);
 
@@ -285,7 +285,7 @@ s8 func_00242B60(void) {
 }
 
 u8 *TkMenuGetItemHelp(int id) {
-    s32 pos;
+    u8 *pos;
     int sel = func_0013A398();
     BattleItemData *t = MsGetRomItem(id, &pos);
 
@@ -293,7 +293,7 @@ u8 *TkMenuGetItemHelp(int id) {
         sel = 1;
     }
     pos += t->action.help.parts[sel].offset;
-    return (u8 *)pos;
+    return pos;
 }
 
 int func_00242BD0(int id)
@@ -803,7 +803,7 @@ void func_00243A48(Task *o)
         }
         break;
     case 22:
-        MENU_READ_AND_SET_STATE(0x2A, 0, 0x1D60000, state, 23);
+        MENU_READ_AND_SET_STATE(0x2A, 0, (void *)0x1D60000, state, 23);
         break;
     case 23:
         if (TkCdReadSync(1) == 0) {

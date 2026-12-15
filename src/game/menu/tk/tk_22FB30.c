@@ -417,7 +417,7 @@ void func_002305B8(Task *t, s32 unused)
 void func_00230700(Task *t)
 {
     union {
-        s32 tableBase;
+        u8 *tableBase;
         u8 *text;
     } scratch;
     int w;

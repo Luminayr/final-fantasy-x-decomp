@@ -45,7 +45,6 @@ void MsScreenResetShake(int a);
 extern char D_0056E950[];
 void MsBattleError(char *name);
 
-typedef struct V3TxtEnt { V3TxtOfs a[7]; V3TxtOfs b[7]; u16 n[7]; } V3TxtEnt; /* DEBT(NAME): entry of the D_00662E18 table, 7 per-language offsets (index from MsGetSaveConfigHiragana) */
 int func_002EF240(char *fmt, ...);
 extern char D_0056FB50[];
 void MsSetRamChrParam(int id);

@@ -16,7 +16,7 @@ int func_002249B8(SaveEquipment *equipment);
 extern void *D_00692CF0; /* draw environment from Sg_GetDBuffDC (func_0021FF58) */
 extern s32 D_00693030;
 extern int D_00693AB0;
-extern int D_00694090;
+extern ExcelTable *D_00694090;
 
 /* DEBT(NAME): record with a halfword counter at 0x30 (D_00693E40) */
 typedef struct R5A { u8 pad00[0x30]; u16 h30; } R5A;
@@ -38,13 +38,14 @@ extern char D_00571E00[];
 extern char D_00571E08[];
 extern u16 *D_00693D60;
 extern int D_00694110;
-extern int D_00694118;
+extern ExcelTable *D_00694118;
 extern int D_00693E20;
 /* 4-byte records, first byte is an in-use flag */
 typedef struct Flag4 { u8 on; u8 b1; u8 b2; u8 pad3; } Flag4; /* D_00693E48: text cells, on = first byte of the character */
 extern Flag4 D_00693E48[];
 extern Task *func_002373D8(MenuSelectionCheck check, u8 **labels, u8 **help, s32 count, s32 width, s32 mode);
-extern long func_00266DE8();
+/* DEBT(TYPE): the shop sign-extends the result of this call. The definition returns int. */
+long func_00266DE8(int shop, int price);
 
 extern Task D_0069A880[32];
 extern char D_005726B8[];
@@ -105,7 +106,7 @@ extern s32 D_006930A4;
 extern u8 D_006930B2;
 extern s16 D_00693C08[];
 extern s16 D_00693C10[];
-extern int D_0069411C;
+extern ExcelTable *D_0069411C;
 extern char D_00571860[];
 extern char D_00571870[];
 extern char D_00571880[];
@@ -149,8 +150,13 @@ extern void func_00243800(Task *window);
 extern void func_00243880(Task *window);
 
 extern int D_00693D64;
-extern u16 D_00693FF0;
-extern u16 D_00694114;
+/* Item counts are stored as words. Task initialization reads the low half. */
+typedef union ShopCount {
+    s32 value;
+    u16 low;
+} ShopCount;
+extern ShopCount D_00693FF0;
+extern ShopCount D_00694114;
 extern Task *D_0069BB88;
 
 void func_0022BBC8(void);

@@ -13,9 +13,9 @@ extern s32 D_00662628;
 extern u8 D_00662CA0[];
 extern s32 ZanmatoSep;
 extern s32 D_00662E0C;
-extern void *D_00662E10; /* important-item text table (MsImportantRead) */
+extern ExcelTable *D_00662E10; /* important-item text table (MsImportantRead) */
 extern s32 D_00662E14;
-extern void *D_00662E18; /* weapon-name text table (MsWeaponNameRead) */
+extern ExcelTable *D_00662E18; /* weapon-name text table (MsWeaponNameRead) */
 extern s32 D_00662EE4;
 extern s32 D_00662FE0;
 extern s32 D_00662FE4;
@@ -45,7 +45,7 @@ typedef struct BattleExcelFile {
     s8 loading;
     u8 pad1[3];
     s32 size;
-    void *data;
+    ExcelTable *data;
 } BattleExcelFile;
 extern BattleExcelFile D_00662D30[17];
 extern struct BtlEvt *D_00662D1C;
@@ -76,8 +76,8 @@ void MsRelife(int a, BtlChr *chr, int on);
 void func_001B09F0(int a);
 int func_001B0940(void);
 extern s32 D_00317134;
-extern void *D_00662E00;
-extern void *D_00662E08;
+extern ExcelTable *D_00662E00;
+extern ExcelTable *D_00662E08;
 int func_001EC5D0(int a, int b);
 int func_001CF6F8(int a, int b, int c, int d, int e);
 typedef struct MsAtelCandidate {

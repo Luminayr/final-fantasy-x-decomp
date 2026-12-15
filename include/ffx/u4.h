@@ -160,7 +160,8 @@ int func_002DAC50(void *packet, void *src);
 void *func_001F6F88(void *list, int a, int b, int c, int d);
 
 extern s16 D_0032628C;
-extern int D_0069408C;
+extern ExcelTable *D_00694088;
+extern ExcelTable *D_0069408C;
 Task *func_002397D8(void);
 Task *func_0023BDD0(void);
 void func_002421B0(int dst, int src, int size);
@@ -168,8 +169,15 @@ void func_002421B0(int dst, int src, int size);
 /* 0x28-byte records returned by Sg_GetDBuffDC */
 typedef struct U4Rec28 { u8 pad0[0x10]; int w10; u8 pad14[0x14]; } U4Rec28;
 
-/* record of func_00228220 with an id list from offset 2 */
-typedef struct U4IdList { u16 h0; u16 ids[16]; } U4IdList;
+/* PAL group 47. Item and equipment shops use parallel stock tables. */
+typedef struct ShopStock {
+    u16 pricePercent;
+    u16 ids[16];
+} ShopStock;
+
+typedef struct ShopPrice {
+    s32 gil;
+} ShopPrice;
 
 extern char D_00574D28[];
 void opus_check_forced_draw(void);
@@ -256,8 +264,8 @@ int func_00241FE0(void);
 extern int D_003708C8;
 extern char D_00573FF0[];
 
-void func_002384D8(int a, int x, int y, int i, int b, int c);
-void func_00238A08(int a, int x, int y, int i, int b, int c);
+void func_002384D8(Task *list, int x, int y, int index, int fixed, ShopStock *stock);
+void func_00238A08(Task *list, int x, int y, int index, int fixed, ShopStock *unused);
 
 extern struct Pt16s D_00326110;
 int func_00226018(int x, int y, int n);

@@ -659,6 +659,7 @@ int func_001E3698(int id, BtlChr *chr, int flag, int unused)
                     int pick;
                     int t;
                     t = max_h;
+                    /* DEBT(ORDER): initialize the tie count before comparing hit totals. */
                     __asm__("" : "+r"(t) : "r"(n));
                     for (j = 0; j < 31; j++) {
                         if (hits[j] == t) {
@@ -857,7 +858,7 @@ int MsSetRikkuLimit(int id, BtlChr *c, BattleCommand *e)
 
     if (c->readPending != 0) {
         ret = 1;
-    } else if (c->params.pad3D7[0] != 0) {
+    } else if (c->params.mixResolved != 0) {
         ret = (s8)c->fF5 != 0;
     } else {
         register BattleAction *sub __asm__("s0"); /* DEBT(REG): retain the first action in s0 across command lookups */
@@ -898,24 +899,30 @@ int MsSetRikkuLimit(int id, BtlChr *c, BattleCommand *e)
                 items[1] = 0;
             }
             {
+                MixCommandRow *row;
                 int x = items[0];
                 int y = items[1];
                 if (x > y) {
+                    /* DEBT(REG): keep the larger item ID in v0 during the swap. */
                     register int tmp __asm__("$2") = x;
                     items[0] = y;
                     items[1] = tmp;
+                    /* DEBT(ORDER): reload the row ID after writing both sorted items. */
                     y = *(volatile int *)&items[1];
                 }
-                cmd = *(u16 *)((u8 *)MsGetExcelData(y, (void *)0x1EF0000, 0) + (items[0] << 1));
+                row = MsGetExcelData(y, (ExcelTable *)0x1EF0000, 0);
+                cmd = row->commandIds[items[0]];
             }
         }
         {
             int one = 1;
             int ff = 0xFF;
+            /* DEBT(REG): hold the actor ID in a0 for MsGetCommandTarget. */
             register int a0 __asm__("$4");
             e->actions[0].commandIds[0] = cmd;
             e->actionCount = one;
             a0 = id;
+            /* DEBT(ORDER): prepare the actor before clearing the second command. */
             __asm__("" : "+r"(a0));
             sub->commandIds[1] = ff;
             tgt = MsGetCommandTarget(a0, cmd, -1, 1);
@@ -926,7 +933,7 @@ int MsSetRikkuLimit(int id, BtlChr *c, BattleCommand *e)
             MsSetSaveCommand(id, cmd, 1);
         }
         ret = tgt == 0;
-        c->params.pad3D7[0] = 1;
+        c->params.mixResolved = 1;
     }
     return ret;
 }

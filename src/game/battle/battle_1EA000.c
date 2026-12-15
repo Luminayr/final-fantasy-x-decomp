@@ -641,7 +641,7 @@ int func_001EBC40(Actor *a, AtelOpState *unused, ScriptCtx *ctx) {
     u8 *src = 0;
     int i;
     if (t != 0) {
-        src = t + ((V3TxtOfs *)t)[x * 2 + MsGetSaveConfigHiragana()].ofs;
+        src = t + ((BattleTextOffset *)t)[x * 2 + MsGetSaveConfigHiragana()].offset;
     }
     if (src != 0) {
         for (i = 0; i < 0x28; i++) {

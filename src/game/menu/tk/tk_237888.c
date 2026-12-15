@@ -27,7 +27,7 @@ void func_00237888(void)
     func_002397D8();
 }
 
-int TkMn2GetWShopPos(void) /* DEBT(TYPE): declared int in funcs.h, no value returned */
+void TkMn2GetWShopPos(void)
 {
     func_002273A0(D_00572420, D_003260B0);
     func_002273A0(D_00572430, D_00326108);
@@ -133,7 +133,6 @@ SaveEquipment *func_00237E00(int a)
     return func_00228220(a & 0xFFF, D_00694090);
 }
 
-extern s32 D_00694088;
 int func_002664D8(int a, int b, int c);
 int func_00266DC8(int a, int b);
 void func_00226800(int a, int x, int y, int d);
@@ -165,7 +164,7 @@ void func_00237F28(Task *t, int is_buy)
     s32 buf1;
     SaveEquipment *cur;
     SaveEquipment *eq;
-    U4IdList *list;
+    ShopStock *list;
     int eq_idx;
 
     if ((u32)D_00694084 >= 7) {
@@ -240,10 +239,10 @@ int func_002381F0(SaveEquipment *w)
             u16 abil = w->abilities[i];
 
             if (abil != 0xFF && abil != 0) {
-                int *e = (int *)func_00228220(abil & 0xFFF, D_00694088);
+                ShopPrice *e = func_00228220(abil & 0xFFF, D_00694088);
 
                 empty--;
-                sum += *e;
+                sum += e->gil;
             }
             i++;
         } while (i < slots);
@@ -270,10 +269,10 @@ int func_002382D0(SaveEquipment *w)
             u16 abil = w->abilities[i];
 
             if (abil != 0xFF && abil != 0) {
-                int *e = (int *)func_00228220(abil & 0xFFF, D_00694088);
+                ShopPrice *e = func_00228220(abil & 0xFFF, D_00694088);
 
                 empty--;
-                sum += *e;
+                sum += e->gil;
             }
             i++;
         } while (i < slots);
@@ -303,28 +302,25 @@ void func_00238440(Task *t)
         TkMenuCtrlSelFileWindow(t);
         __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): reload the task field in v1. */
         if (t->selection >= 0) {
-            U4IdList *l = func_00228220(D_00694080, D_0069408C);
+            ShopStock *l = func_00228220(D_00694080, D_0069408C);
 
             D_00694084 = func_00237E00(l->ids[t->selection])->owner;
         }
     }
 }
 
-typedef struct { u8 pad0[0x30]; u16 count; u8 pad32[0x14]; s16 scroll; } WeaponList;
-typedef struct { u16 count; u16 ids[1]; } WeaponIds;
 extern s16 D_003261DC;
 void func_00226E90(FlagRec *rect);
 void func_00226A40(int a, int b, int c, int d);
 
-void func_002384D8(int address,int x,int y,int index,int fixed,int ids)
+void func_002384D8(Task *list, int x, int y, int index, int fixed, ShopStock *stock)
 {
     FlagRec rect;
     SaveEquipment *weapon;
     int value;
-    WeaponList *list=(WeaponList *)address;
-    if (!fixed) y-=list->scroll/128;
-    if (index>=0 && index<list->count) {
-        weapon=func_00237E00(((WeaponIds *)ids)->ids[index]);
+    if (!fixed) y -= list->transition / 128;
+    if (index >= 0 && index < (u16)list->itemCount) {
+        weapon = func_00237E00(stock->ids[index]);
         value=func_002381F0(weapon);
         rect=D_003261A0;
         rect.rect[0]=x;
@@ -337,7 +333,7 @@ void func_002384D8(int address,int x,int y,int index,int fixed,int ids)
     }
 }
 
-void func_00238630(int a, int b, int c, int x, int y, int d)
+void func_00238630(Task *a, int b, int c, int x, int y, ShopStock *d)
 {
     int i;
 
@@ -359,7 +355,7 @@ void func_002386D8(Task *t, int x, int y) {
 void func_00238718(Task *t)
 {
     s16 y;
-    void *ids;
+    ShopStock *ids;
 
     func_002492F0();
     func_002492F0();
@@ -369,12 +365,12 @@ void func_00238718(Task *t)
     y = D_003260B8.y;
     if (t->firstRow == t->targetRow) {
         func_002274A0(y, 0x120, 0, t->transition);
-        func_00238630((int)t, 0, t->firstRow, 0, -0x20, (int)ids);
+        func_00238630(t, 0, t->firstRow, 0, -0x20, ids);
     } else {
         func_002274A0(y, 0x120, 1, t->transition);
-        func_00238630((int)t, 1, t->firstRow, 0, -0x20, (int)ids);
+        func_00238630(t, 1, t->firstRow, 0, -0x20, ids);
         func_002274A0(y, 0x120, 2, t->transition);
-        func_00238630((int)t, 2, t->targetRow, 0, -(t->transition * 0x120) / 0x1000 - 0x20, (int)ids);
+        func_00238630(t, 2, t->targetRow, 0, -(t->transition * 0x120) / 0x1000 - 0x20, ids);
     }
     func_00225908();
     if (D_00326030->selectionStep > 0) {
@@ -389,16 +385,18 @@ int func_00238898(Task *window) { return 1; }
 Task *func_002388A0(void)
 {
     Task *t = func_00243400();
+    u16 count;
 
     t->layer = 3;
     t->requiredSelections = 1;
+    count = D_00693FF0.low;
     t->selection = 0;
     t->firstRow = 0;
     t->targetRow = 0;
     t->update = func_00238440;
     t->draw = func_00238718;
     t->canClose = func_00238898;
-    t->itemCount = D_00693FF0;
+    t->itemCount = count;
     t->playSound = 0;
     t->selectionStep = -1;
     t->state = 0;
@@ -441,15 +439,14 @@ void func_00238968(Task *t)
     }
 }
 
-void func_00238A08(int address,int x,int y,int index,int fixed, int unused)
+void func_00238A08(Task *list, int x, int y, int index, int fixed, ShopStock *unused)
 {
     FlagRec rect;
     s32 count;
     SaveEquipment *weapon;
-    SysEntry *entry=(SysEntry *)0x1D57300;
-    WeaponList *list=(WeaponList *)address;
-    if (!fixed) y-=list->scroll/128;
-    if (index>=0 && index<list->count) {
+    SysEntry *entry = SYS_TBL;
+    if (!fixed) y -= list->transition / 128;
+    if (index >= 0 && index < (u16)list->itemCount) {
         entry+=index;
         rect=D_003261A0;
         rect.rect[0]=x;
@@ -466,7 +463,7 @@ void func_00238A08(int address,int x,int y,int index,int fixed, int unused)
     }
 }
 
-void func_00238B60(int a, int b, int c, int x, int y, int d)
+void func_00238B60(Task *a, int b, int c, int x, int y, ShopStock *d)
 {
     int i;
 
@@ -488,7 +485,7 @@ void func_00238C08(Task *t, int x, int y) {
 void func_00238C48(Task *t)
 {
     s16 y;
-    void *ids;
+    ShopStock *ids;
 
     func_002492F0();
     func_002492F0();
@@ -498,12 +495,12 @@ void func_00238C48(Task *t)
     y = D_003260B8.y;
     if (t->firstRow == t->targetRow) {
         func_002274A0(y, 0x120, 0, t->transition);
-        func_00238B60((int)t, 0, t->firstRow, 0, -0x20, (int)ids);
+        func_00238B60(t, 0, t->firstRow, 0, -0x20, ids);
     } else {
         func_002274A0(y, 0x120, 1, t->transition);
-        func_00238B60((int)t, 1, t->firstRow, 0, -0x20, (int)ids);
+        func_00238B60(t, 1, t->firstRow, 0, -0x20, ids);
         func_002274A0(y, 0x120, 2, t->transition);
-        func_00238B60((int)t, 2, t->targetRow, 0, -(t->transition * 0x120) / 0x1000 - 0x20, (int)ids);
+        func_00238B60(t, 2, t->targetRow, 0, -(t->transition * 0x120) / 0x1000 - 0x20, ids);
     }
     func_00225908();
     if (D_00326030->selectionStep > 0) {
@@ -649,15 +646,14 @@ int func_002390D0(Task *window) { return 1; }
 Task *func_002390D8(Task *src)
 {
     Task *t = func_00243400();
-    u16 *tbl = func_00228220(D_00694080, D_0069408C);
+    ShopStock *tbl = func_00228220(D_00694080, D_0069408C);
 
     t->update = func_00238EC0;
     t->draw = func_00239070;
     t->layer = 4;
     MENU_SHOP(t)->source = src;
     t->canClose = func_002390D0;
-    tbl += src->selection;
-    MENU_SHOP(t)->item = (s32)func_00237E00(tbl[1]);
+    MENU_SHOP(t)->item = (s32)func_00237E00(tbl->ids[src->selection]);
     MENU_SHOP(t)->price = func_002381F0((SaveEquipment *)MENU_SHOP(t)->item);
     MENU_SHOP(t)->owned = 1;
     MENU_SHOP(t)->gil = MsGetGIL();
@@ -799,11 +795,10 @@ void func_002394E8(void) { func_002253E8(0x13); }
 
 void func_002394F0(void) { func_002253E8(0x15); }
 
-extern s32 _tk_D_00693FF0 __asm__("D_00693FF0"); /* DEBT(TYPE): stored as a word here, read as u16 elsewhere */
 
 void func_002394F8(void)
 {
-    U4IdList *list = func_00228220(D_00694080, D_0069408C);
+    ShopStock *list = func_00228220(D_00694080, D_0069408C);
     s32 count;
     s32 buf;
     u16 *ids;
@@ -829,7 +824,7 @@ void func_002394F8(void)
             break;
         }
     }
-    _tk_D_00693FF0 = i;
+    D_00693FF0.value = i;
 }
 
 extern void _tk_func_00225920(void) __asm__("func_00225920");
@@ -918,9 +913,6 @@ Task *func_002397D8(void) {
 
 extern char D_00572600[];
 extern s32 D_00693FE4, D_00693FE8, D_00693FEC;
-extern u8 *_tk_D_00694088 __asm__("D_00694088");
-extern u8 *_tk_D_0069408C __asm__("D_0069408C");
-extern u8 *_tk_D_00694090 __asm__("D_00694090");
 int _tk_TOMenuCloseYesNoWindow(void) __asm__("TOMenuCloseYesNoWindow");
 
 void func_00239840(Sub1C *t)
@@ -939,10 +931,10 @@ again:
             D_00693FE4 = TkCdSize(0x2F, 0);
             D_00693FEC = TkCdSize(0x2F, 2);
             D_00693FE8 = TkCdSize(0x2F, 4);
-            _tk_D_00694088 = (u8 *)func_002281E0();
+            D_00694088 = func_002281E0();
             sz2 = D_00693FEC;
-            _tk_D_0069408C = _tk_D_00694088 + ((D_00693FE4 + 0x3F) / 64) * 64;
-            _tk_D_00694090 = _tk_D_0069408C + ((sz2 + 0x3F) / 64) * 64;
+            D_0069408C = (ExcelTable *)((u8 *)D_00694088 + ((D_00693FE4 + 0x3F) / 64) * 64);
+            D_00694090 = (ExcelTable *)((u8 *)D_0069408C + ((sz2 + 0x3F) / 64) * 64);
             *st_p = 1;
             return;
         }
@@ -1046,9 +1038,8 @@ again:
                 return;
             }
             if (D_00693FD0->selectionStep != 0) {
-                u16 *p = (u16 *)func_00228220(D_00694080, (s32)_tk_D_0069408C);
-                p += D_00693FD0->selection;
-                if (func_002383F8(func_00237E00(p[1])) != 0) {
+                ShopStock *p = func_00228220(D_00694080, D_0069408C);
+                if (func_002383F8(func_00237E00(p->ids[D_00693FD0->selection])) != 0) {
                     SndSepPlaySimple(0x80000001);
                     st = 0xD;
                     goto again;

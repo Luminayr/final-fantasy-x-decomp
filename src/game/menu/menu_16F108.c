@@ -7,13 +7,12 @@
 
 void *func_0016F108(int text_id)
 {
-    int base;
+    u8 *base;
     BattleItemData *table;
     if (text_id == 0) return D_00597A08;
     table = MsGetRomItem(text_id, &base);
     base += table->action.name.parts[0].offset;
-    /* DEBT(CAST): resource lookup returns the text base as an integer address. */
-    return (void *)base;
+    return base;
 }
 
 void *func_0016F148(int i) {
@@ -68,7 +67,7 @@ char *func_0016F368(int id) {
     if (id == 0) {
         return D_00597A08;
     }
-    return (char *)func_00227768(id); /* DEBT(TYPE): func_00227768 is declared as returning int */
+    return (char *)func_00227768(id);
 }
 
 char *func_0016F398(int i) {

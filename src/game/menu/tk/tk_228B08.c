@@ -64,7 +64,7 @@ void func_00228BE8(s16 *dst, int a1)
     }
 }
 
-int TkMn2GetStatusPos(void) /* DEBT(TYPE): declared int in funcs.h, no value returned */
+void TkMn2GetStatusPos(void)
 {
     D_0032587C = ((u32 (*)(const void *))TkMn2SeqGetColor)(D_00571470); /* DEBT(TYPE): stored into u32 without conversion */
     D_00325880 = ((u32 (*)(const void *))TkMn2SeqGetColor)(D_00571480);
@@ -882,7 +882,7 @@ extern int MsGetSaveCommandMenuPanel(int);
 
 void TkMenuFlushSummonCommand(int chr)
 {
-    s32 dummy;
+    u8 *dummy;
     MenuCommandEntry *tbl;
     int n;
     int off;
@@ -943,7 +943,7 @@ void TkMenuFlushSummonCommand(int chr)
 
 int TkMenuGetDispCommand(int a0, int a1, int a2, int chr, int *out)
 {
-    s32 dummy;
+    u8 *dummy;
     s32 dummy2;
     int count = 0;
     MenuCommandEntry *tbl;

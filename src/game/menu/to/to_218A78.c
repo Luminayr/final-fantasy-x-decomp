@@ -1400,7 +1400,7 @@ void func_0021BE28(BattleMenuWindow *o)
 
 void TODrawCommandValue(int owner, int id, int kind, int x, int y, int c)
 {
-    int base;
+    u8 *base;
     int text;
     BattleActionData *t = MsGetComData(id, &base);
 
@@ -1480,7 +1480,7 @@ s32 func_0021F960(int hp, int maxHp);
 
 void TOBtlCtrlStatusWin(void)
 {
-    s32 dummy;
+    u8 *dummy;
     s32 count;
     u16 *ids;
     int i;

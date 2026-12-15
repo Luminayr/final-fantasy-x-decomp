@@ -46,9 +46,9 @@ int func_00208060(void)
     return 20;
 }
 
-int func_00208068(int id)
+u8 *func_00208068(int id)
 {
-    int base;
+    u8 *base;
     BattleItemData *e = MsGetRomItem(id, &base);
 
     return base + e->action.name.parts[0].offset;
@@ -59,17 +59,17 @@ int func_00208090(int id)
     return func_001C0040(id);
 }
 
-int func_002080B0(int id)
+u8 *func_002080B0(int id)
 {
-    int base;
+    u8 *base;
     BattleActionData *e = MsGetComData(id, &base);
 
     return base + e->name.parts[0].offset;
 }
 
-s32 func_002080D8(int a)
+u8 *func_002080D8(int a)
 {
-    s32 pos;
+    u8 *pos;
     BattleAutoAbility *t = MsGetRomAbility(a, &pos);
 
     return pos + t->name.parts[0].offset;

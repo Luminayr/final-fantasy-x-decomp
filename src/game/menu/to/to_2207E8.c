@@ -229,9 +229,9 @@ u8 *func_00220D50(int id)
     return MsMenuGetHelp(5, id, MsGetSaveConfigHiragana());
 }
 
-int func_00220D88(int id)
+u8 *func_00220D88(int id)
 {
-    s32 pos;
+    u8 *pos;
     int sel = func_0013A398() != 0;
     KeyItemData *t = MsImportantPtr(id, &pos);
 
@@ -239,9 +239,9 @@ int func_00220D88(int id)
     return pos;
 }
 
-int func_00220DE8(int id)
+u8 *func_00220DE8(int id)
 {
-    s32 pos;
+    u8 *pos;
     int sel = func_0013A398() != 0;
     KeyItemData *t = MsImportantPtr(id, &pos);
 
@@ -249,9 +249,9 @@ int func_00220DE8(int id)
     return pos;
 }
 
-int func_00220E40(int id)
+u8 *func_00220E40(int id)
 {
-    s32 pos;
+    u8 *pos;
     int sel = func_0013A398() != 0;
     PlayerCommandData *t = MsGetRomPlyCommand(id, &pos);
 
@@ -259,9 +259,9 @@ int func_00220E40(int id)
     return pos;
 }
 
-int func_00220E98(int id)
+u8 *func_00220E98(int id)
 {
-    s32 pos;
+    u8 *pos;
     int sel = func_0013A398() != 0;
     PlayerCommandData *t = MsGetRomPlyCommand(id, &pos);
 

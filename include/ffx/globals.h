@@ -72,16 +72,16 @@ extern u8 D_00317317;
 extern u8 D_0031731C;
 extern s8 D_00317335;
 extern s8 D_0031733B;
-extern void *D_0031734C; /* table pointer (MsGetExcelData reads s16 count at +0, entries from +8) */
-extern void *D_00317350; /* table pointer (MsGetExcelData reads s16 count at +0, entries from +8) */
-extern void *D_00317354; /* table pointer (MsGetExcelData reads s16 count at +0, entries from +8) */
-extern void *D_00317358; /* table pointer (MsGetExcelData reads s16 count at +0, entries from +8) */
-extern void *D_00317360; /* table pointer (MsGetExcelData reads s16 count at +0, entries from +8) */
-extern void *D_00317364; /* table pointer (MsGetExcelData reads s16 count at +0, entries from +8) */
-extern void *D_0031736C; /* table pointer, see D_0031734C */
+extern ExcelTable *D_0031734C;
+extern ExcelTable *D_00317350;
+extern ExcelTable *D_00317354;
+extern ExcelTable *D_00317358;
+extern ExcelTable *D_00317360;
+extern ExcelTable *D_00317364;
+extern ExcelTable *D_0031736C;
 extern u16 *D_00317370;
 extern W5OffTbl *D_00317374;
-extern RangeTbl *D_00317378; /* table pointer, also read by MsGetExcelDataNum */
+extern ExcelTable *D_00317378;
 extern s32 D_0031737C;
 extern s8 *D_003173D0; /* DEBT(TYPE): pointer to an unknown struct; asm reads bytes +1 (func_001B3AD0) and +9 (loop test before func_001ACEA0) */
 extern s32 D_003173EC;
@@ -410,8 +410,8 @@ extern int D_006A3190[16];
 extern int D_006A31D0[16];
 extern GlobalWork *lpamng;
 extern struct PppMngFull D_006A3610;
-extern void *D_006A38F0; /* table pointer for MsGetExcelData */
-extern void *D_006A38F4; /* table pointer for MsGetExcelData */
+extern ExcelTable *D_006A38F0;
+extern ExcelTable *D_006A38F4;
 extern void *D_006A3900[2];
 extern ChrWork *D_006A391C;
 extern HeapMgr *D_006A3924;

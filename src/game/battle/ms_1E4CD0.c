@@ -943,7 +943,7 @@ int func_001E6CF8(int v) {
 }
 
 s32 func_001E6D18(Actor *arg0, AtelOpState *arg1, ScriptCtx *arg2) {
-    V3TxtOfs *temp_16;
+    BattleTextOffset *temp_16;
     s32 temp_17;
     s32 temp_18;
     s32 temp_19;
@@ -958,13 +958,13 @@ s32 func_001E6D18(Actor *arg0, AtelOpState *arg1, ScriptCtx *arg2) {
     temp_16 = D_003172F0.sceneBanks[1].messages;
     D_003172F0.f1980 = temp_18;
     if (temp_16 != 0) {
-        func_00217610(temp_17, (u8 *)temp_16 + temp_16[temp_18 * 2 + MsGetSaveConfigHiragana()].ofs, temp_19, temp_20, temp_21);
+        func_00217610(temp_17, (u8 *)temp_16 + temp_16[temp_18 * 2 + MsGetSaveConfigHiragana()].offset, temp_19, temp_20, temp_21);
     }
     return 0;
 }
 
 s32 func_001E6E08(Actor *arg0, AtelOpState *arg1, ScriptCtx *arg2) {
-    V3TxtOfs *temp_16;
+    BattleTextOffset *temp_16;
     s32 temp_17;
     s32 temp_18;
     s32 temp_19;
@@ -980,7 +980,7 @@ s32 func_001E6E08(Actor *arg0, AtelOpState *arg1, ScriptCtx *arg2) {
     D_003172F0.f1980 = temp_18;
     if (temp_16 != 0) {
         if (func_001BD320() != 0) {
-            func_00217610(temp_17, (u8 *)temp_16 + temp_16[temp_18 * 2 + MsGetSaveConfigHiragana()].ofs, temp_19, temp_20, temp_21);
+            func_00217610(temp_17, (u8 *)temp_16 + temp_16[temp_18 * 2 + MsGetSaveConfigHiragana()].offset, temp_19, temp_20, temp_21);
         }
     }
     return 0;
@@ -992,12 +992,12 @@ int func_001E6F08(Actor *a, AtelOpState *unused, ScriptCtx *ctx)
     int x = AtelPopStackInteger(a, ctx);
     int y = func_001E6CF8(AtelPopStackInteger(a, ctx));
     GameState *g = &D_003172F0;
-    V3TxtOfs *p;
+    BattleTextOffset *p;
 
     g->f1980 = x;
     p = g->sceneBanks[1].messages;
     if (p != 0) {
-        func_002176B0(y, (u8 *)p + p[x * 2 + MsGetSaveConfigHiragana()].ofs);
+        func_002176B0(y, (u8 *)p + p[x * 2 + MsGetSaveConfigHiragana()].offset);
     }
     return 0;
 }
@@ -1017,12 +1017,12 @@ int func_001E7000(Actor *a, AtelOpState *unused, ScriptCtx *ctx)
     int x = AtelPopStackInteger(a, ctx);
     int y = func_001E6CF8(AtelPopStackInteger(a, ctx));
     GameState *g = &D_003172F0;
-    V3TxtOfs *p;
+    BattleTextOffset *p;
 
     g->f1980 = x;
     p = g->sceneBanks[1].messages;
     if (p != 0) {
-        func_002177B0(y, (u8 *)p + p[x * 2 + MsGetSaveConfigHiragana()].ofs);
+        func_002177B0(y, (u8 *)p + p[x * 2 + MsGetSaveConfigHiragana()].offset);
     }
     return 0;
 }
@@ -1031,11 +1031,11 @@ int func_001E7098(Actor *a, AtelOpState *unused, ScriptCtx *ctx) {
     int x = AtelPopStackInteger(a, ctx);
     int y = func_001E6CF8(AtelPopStackInteger(a, ctx));
     GameState *g = &D_003172F0;
-    V3TxtOfs *p;
+    BattleTextOffset *p;
     g->f1980 = x;
     p = g->sceneBanks[0].messages;
     if (p != 0 && func_001BD320() != 0) {
-        func_002177B0(y, (u8 *)p + p[x * 2 + MsGetSaveConfigHiragana()].ofs);
+        func_002177B0(y, (u8 *)p + p[x * 2 + MsGetSaveConfigHiragana()].offset);
     }
     return 0;
 }

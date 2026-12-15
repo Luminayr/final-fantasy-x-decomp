@@ -300,25 +300,25 @@ void TkMn2DumpPlate(FlagRec *a)
 }
 
 u8 *TkMn2GetCommandName(int id) {
-    s32 pos;
+    u8 *pos;
     int sel = func_0013A398() != 0;
     PlayerCommandData *t = MsGetRomPlyCommand(id, &pos);
 
     pos += t->action.name.parts[sel].offset;
-    return (u8 *)pos;
+    return pos;
 }
 
 u8 *TkMn2GetCommandHelp(int id) {
-    s32 pos;
+    u8 *pos;
     int sel = func_0013A398() != 0;
     PlayerCommandData *t = MsGetRomPlyCommand(id, &pos);
 
     pos += t->action.help.parts[sel].offset;
-    return (u8 *)pos;
+    return pos;
 }
 
 u8 *TkMn2GetItemHelp(int id) {
-    s32 pos;
+    u8 *pos;
     int sel = func_0013A398();
     BattleItemData *t = MsGetRomItem(id, &pos);
 
@@ -326,20 +326,20 @@ u8 *TkMn2GetItemHelp(int id) {
         sel = 1;
     }
     pos += t->action.help.parts[sel].offset;
-    return (u8 *)pos;
+    return pos;
 }
 
 u8 *TkMn2GetAbilityHelp(int id) {
-    s32 pos;
+    u8 *pos;
     int sel = func_0013A398() != 0;
     BattleAutoAbility *t = MsGetRomAbility(id, &pos);
 
     pos += t->help.parts[sel].offset;
-    return (u8 *)pos;
+    return pos;
 }
 
-int func_00227768(int id) {
-    s32 pos;
+u8 *func_00227768(int id) {
+    u8 *pos;
     int sel = func_0013A398() != 0;
     BattleAutoAbility *t = MsGetRomAbility(id, &pos);
 

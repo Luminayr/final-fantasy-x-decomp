@@ -1238,7 +1238,7 @@ char *func_00207538(U3NumFmt *f);
 u8 *TOGetChangeMacroAddress(int id, u8 *s)
 {
     u8 tmp[16];
-    s32 base;
+    u8 *base;
     u8 *ret;
     u8 *tbl;
     u16 off;
@@ -1260,7 +1260,7 @@ u8 *TOGetChangeMacroAddress(int id, u8 *s)
                 ret = (u8 *)func_00207538((U3NumFmt *)D_0066AB00[id][idx]);
             }
             if (D_0066AB00[id][idx]->type == 0x33) {
-                ret = (u8 *)func_00208068(D_0066AB00[id][idx]->value);
+                ret = func_00208068(D_0066AB00[id][idx]->value);
                 break;
             }
             if (D_0066AB00[id][idx]->type == 0x34) {
@@ -1268,11 +1268,11 @@ u8 *TOGetChangeMacroAddress(int id, u8 *s)
                 break;
             }
             if (D_0066AB00[id][idx]->type == 0x35) {
-                ret = (u8 *)func_002080B0(D_0066AB00[id][idx]->value);
+                ret = func_002080B0(D_0066AB00[id][idx]->value);
                 break;
             }
             if (D_0066AB00[id][idx]->type == 0x36) {
-                ret = (u8 *)func_002080D8(D_0066AB00[id][idx]->value);
+                ret = func_002080D8(D_0066AB00[id][idx]->value);
                 break;
             }
             if (D_0066AB00[id][idx]->type == 0x37) {
@@ -1297,7 +1297,7 @@ u8 *TOGetChangeMacroAddress(int id, u8 *s)
                     break;
                 }
                 if (b->itemCount > 0) {
-                    ret = (u8 *)func_00208068(b->itemIds[0]);
+                    ret = func_00208068(b->itemIds[0]);
                     break;
                 }
                 if (b->hasKeyItem > 0) {

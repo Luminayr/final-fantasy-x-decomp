@@ -82,7 +82,8 @@ int func_0023A960(int id)
 {
     long r;
 
-    r = func_002EAC30(*(u32 *)func_00228220(id & 0xFFF, D_00694118), func_0014B0A0()); /* DEBT(CAST): record starts with a u32 */
+    ShopPrice *price = func_00228220(id & 0xFFF, D_00694118);
+    r = func_002EAC30((u32)price->gil, func_0014B0A0());
     r = func_002E9C38(r, 100);
     if (r == 0) {
         r = 1;
@@ -92,17 +93,14 @@ int func_0023A960(int id)
 
 int func_0023A9C0(int a0)
 {
-    int *p = func_00228220(a0 & 0xFFF, D_00694118); /* DEBT(CAST): table returns void * */
+    ShopPrice *price = func_00228220(a0 & 0xFFF, D_00694118);
 
-    return func_00266DE8(D_00694110, *p);
+    return func_00266DE8(D_00694110, price->gil);
 }
-
-/* DEBT(TYPE): D_00694114 is written as 32-bit int here, read as u16 in func_0023B708 */
-extern int _D_00694114 __asm__("D_00694114");
 
 void func_0023AA00(void)
 {
-    U4IdList *p = func_00228220(D_00694110, D_0069411C);
+    ShopStock *p = func_00228220(D_00694110, D_0069411C);
     int n = 0;
     int i;
 
@@ -113,7 +111,7 @@ void func_0023AA00(void)
             break;
         }
     }
-    _D_00694114 = n;
+    D_00694114.value = n;
 }
 
 void func_0023AA90(Task *o)
@@ -232,7 +230,7 @@ int func_0023AD38(Task *window) { return 1; }
 Task *func_0023AD40(Task *src)
 {
     Task *t = func_00243400();
-    U4IdList *tbl = func_00228220(D_00694110, D_0069411C);
+    ShopStock *tbl = func_00228220(D_00694110, D_0069411C);
 
     t->layer = 4;
     t->group = 3;
@@ -408,7 +406,7 @@ void func_0023B198(void) {
 
 void func_0023B1C0(Task *t)
 {
-    U4IdList *p;
+    ShopStock *p;
 
     if (D_00326030->selectionStep > 0) {
         TkMenuCtrlSelFileWindow(t);
@@ -430,7 +428,7 @@ int func_0023B238(int id)
 extern s16 D_003261DC;
 void func_00226E90(FlagRec *r);
 
-void func_0023B298(Task *t, int x, int y, int i, int b, U4IdList *tbl)
+void func_0023B298(Task *t, int x, int y, int i, int b, ShopStock *tbl)
 {
     u16 id;
     int price;
@@ -453,7 +451,7 @@ void func_0023B298(Task *t, int x, int y, int i, int b, U4IdList *tbl)
     func_00226890(id, x, y, func_0023B238(id) == 0);
 }
 
-void func_0023B3E0(Task *task, int mode, int firstRow, int dx, int dy, U4IdList *items)
+void func_0023B3E0(Task *task, int mode, int firstRow, int dx, int dy, ShopStock *items)
 {
     s32 x;
     s32 i;
@@ -478,7 +476,6 @@ void func_0023B488(Task *t, int x, int y) {
 }
 
 extern s32 D_00694110;
-extern s32 D_0069411C;
 extern s16 D_00694148[];
 extern Task *D_00326030;
 void func_002274A0(int, int, int, int);
@@ -486,7 +483,7 @@ void func_00225E88(int, int, int, int, int, int, int);
 
 void func_0023B4C8(Task *t)
 {
-    U4IdList *list;
+    ShopStock *list;
     int px, py;
     int y;
 
@@ -526,17 +523,19 @@ int func_0023B700(Task *window) { return 1; }
 
 Task *func_0023B708(void) {
     Task *temp_2;
+    u16 count;
 
     temp_2 = func_00243400();
     temp_2->group = temp_2->layer = 3;
     temp_2->requiredSelections = 1;
+    count = D_00694114.low;
     temp_2->selection = 0;
     temp_2->firstRow = 0;
     temp_2->targetRow = 0;
     temp_2->update = func_0023B1C0;
     temp_2->draw = func_0023B4C8;
     temp_2->canClose = func_0023B700;
-    temp_2->itemCount = (s16) D_00694114;
+    temp_2->itemCount = (s16)count;
     temp_2->selectionStep = -1;
     temp_2->playSound = 0;
     temp_2->extent = 0xA;
@@ -750,8 +749,6 @@ void func_0023BE40(void) {
 
 extern s32 D_00694108;
 extern s32 D_0069410C;
-extern u8 *_wshop_D_00694118 __asm__("D_00694118");
-extern u8 *_wshop_D_0069411C __asm__("D_0069411C");
 
 void TkMenuCtrlWShop(Task *o)
 {
@@ -768,14 +765,14 @@ again:
     case 0:
         D_00694108 = TkCdSize(0x2F, 1);
         D_0069410C = TkCdSize(0x2F, 3);
-        _wshop_D_00694118 = (u8 *)func_002281E0();
-        _wshop_D_0069411C = (u8 *)func_002281E0() + ((D_00694108 + 0x3F) / 64) * 64;
+        D_00694118 = func_002281E0();
+        D_0069411C = (ExcelTable *)((u8 *)func_002281E0() + ((D_00694108 + 0x3F) / 64) * 64);
         *state = 1;
     case 1:
         if (TkCdReadSync(1) != 0) {
             break;
         }
-        MENU_READ_AND_SET_STATE(0x2F, 1, (s32)_wshop_D_00694118, state, 2);
+        MENU_READ_AND_SET_STATE(0x2F, 1, D_00694118, state, 2);
         break;
     case 2:
         if (TkCdReadSync(1) != 0) {
@@ -784,7 +781,7 @@ again:
         *state = 3;
         break;
     case 3:
-        MENU_READ_AND_SET_STATE(0x2F, 3, (s32)_wshop_D_0069411C, state, 4);
+        MENU_READ_AND_SET_STATE(0x2F, 3, D_0069411C, state, 4);
     case 4:
         if (TkCdReadSync(1) != 0) {
             break;
@@ -858,7 +855,7 @@ again:
             break;
         }
         if (D_00694124->selectionStep != 0) {
-            U4IdList *p = func_00228220(D_00694110, (s32)_wshop_D_0069411C);
+            ShopStock *p = func_00228220(D_00694110, D_0069411C);
             if (func_0023B238(p->ids[D_00694124->selection]) != 0) {
                 PLAY_SE(0x80000001);
                 st = 0xB;
@@ -874,7 +871,7 @@ again:
         *state = 0xF;
         break;
     case 0xD: {
-        U4IdList *p = func_00228220(D_00694110, (s32)_wshop_D_0069411C);
+        ShopStock *p = func_00228220(D_00694110, D_0069411C);
         u8 *msg;
 
         if (func_001BFE30(p->ids[D_00694124->selection]) >= 99) {

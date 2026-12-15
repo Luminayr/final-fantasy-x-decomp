@@ -1,5 +1,4 @@
 /* tu_187 0x1b89d8-0x1ba7d0: low; ~Ms (config/tu_map.tsv) */
-#define MsGetExcelData _hdr_MsGetExcelData
 #include "common.h"
 #include "ffx/r2.h"
 #include "ffx/q4.h"
@@ -9,7 +8,6 @@
 #include "ffx/v2.h"
 #include "ffx/g2.h"
 #include "ffx/w4.h"
-#undef MsGetExcelData
 
 float func_001B89D8(int a, int b) {
     float va[4];
@@ -23,29 +21,30 @@ float func_001B89D8(int a, int b) {
     return func_001AC348(va, vb) - ra - rb;
 }
 
-void *MsGetExcelData(int id, RangeTbl *tbl, void **strings_out) {
-    RangeEnt *ent = tbl->ent;
-    RangeEnt *e = ent;
+void *MsGetExcelData(int id, ExcelTable *table, u8 **stringsOut) {
+    ExcelRange *first = table->ranges;
+    ExcelRange *range = first;
     int i;
 
-    for (i = 0; i < tbl->count; i++, e++) {
-        if (id >= e->start && id <= e->end) {
-            if (strings_out != 0) {
-                *strings_out = (u8 *)tbl + e->off + e->extra;
+    for (i = 0; i < table->rangeCount; i++, range++) {
+        if (id >= range->firstId && id <= range->lastId) {
+            if (stringsOut != 0) {
+                *stringsOut = (u8 *)table + range->dataOffset + range->recordBytes;
             }
-            return (u8 *)tbl + e->off + (id - e->start) * e->stride;
+            return (u8 *)table + range->dataOffset + (id - range->firstId) * range->stride;
         }
     }
-    if (strings_out != 0) {
-        *strings_out = (u8 *)tbl + ent->off + ent->extra;
+    /* Unknown IDs use the first record and its string pool. */
+    if (stringsOut != 0) {
+        *stringsOut = (u8 *)table + first->dataOffset + first->recordBytes;
     }
-    return (u8 *)tbl + ent->off;
+    return (u8 *)table + first->dataOffset;
 }
 
-int MsGetExcelDataNum(RangeTbl *tbl, int i) {
-    RangeEnt *e = tbl->ent;
-    e += i;
-    return e->end - e->start + 1;
+int MsGetExcelDataNum(ExcelTable *table, int i) {
+    ExcelRange *range = table->ranges;
+    range += i;
+    return range->lastId - range->firstId + 1;
 }
 
 void func_001B8B20(void) {
@@ -521,7 +520,7 @@ void MsSetRamChr(int unused, int id)
 
     MsStructClear(params, sizeof(*params));
     if (MsGetRamChrMonster(id) == 0) {
-        BattlePlayerData *ex = MsGetExcelData(id, D_003172F0.p68, 0);
+        BattlePlayerData *ex = MsGetExcelData(id, D_003172F0.playerTable, 0);
         PartySlot *ps = &D_0031EA9C[id];
         u8 *name = ((u8 *)D_0031EA9C) + 0xD80 + id * 0x14;
         int j;

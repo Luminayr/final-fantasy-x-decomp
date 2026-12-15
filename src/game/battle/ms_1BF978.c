@@ -458,9 +458,9 @@ int func_001C0618(int a, int b) {
 }
 
 int func_001C0680(int a, int x) {
-    TblEnt *e = MsGetExcelData(a, D_00317358, 0);
+    BattlePlayerData *e = MsGetExcelData(a, D_00317358, 0);
     int sq = x * x;
-    return (x * e->f11 + e->f12) * sq - e->f13;
+    return (x * e->apCubic + e->apQuadratic) * sq - e->apLinear;
 }
 
 int func_001C06D0(int a) {

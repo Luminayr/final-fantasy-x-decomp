@@ -2214,11 +2214,13 @@ typedef struct BattleUpgrade {
     u8 isStat;
 } BattleUpgrade;
 
+typedef struct BattleTextOffset {
+    u16 offset;
+    u16 metadata;
+} BattleTextOffset;
+
 typedef union BattleTextPair {
-    struct {
-        u16 offset;
-        u16 metadata;
-    } parts[2];
+    BattleTextOffset parts[2];
     u32 packed[2];
 } BattleTextPair;
 
@@ -2227,7 +2229,7 @@ typedef struct BattleText {
     BattleTextPair help;
 } BattleText;
 
-/* Auto-ability record read through GameState.p74 (group 0x0D, file 9). */
+/* Auto-ability record read through GameState.autoAbilityTable (group 0x0D, file 9). */
 typedef struct BattleAutoAbility {
     BattleTextPair name;
     BattleTextPair help;
@@ -2521,7 +2523,8 @@ typedef struct BattleChrParams {
     u8 f3D4;
     u8 f3D5;
     u8 f3D6;
-    u8 pad3D7[2];
+    u8 mixResolved;
+    u8 pad3D8;
     u8 f3D9;
     u16 extraCommands[4];
     u8 extraCommandPositions[4];
@@ -3029,9 +3032,12 @@ typedef struct AeonGrowthRate {
 } AeonGrowthRate;
 
 typedef struct BattlePlayerData {
-    u8 pad00[0x10];
+    BattleText text;
     u8 flags;
-    u8 pad11[7];
+    u8 apCubic;
+    u8 apQuadratic;
+    u8 apLinear;
+    s32 apAfterLevel100;
     u8 hpMultiplier;
     u8 summonerHpPercent;
     u8 mpMultiplierTenths;
@@ -3146,9 +3152,26 @@ typedef struct McTblGetDir {    /* 0x40-byte directory entry */
 
 
 /* Table of {u16 start, u16 end, u32 pad[2]} ranges after an 8 byte header, stride 0xC. */
-typedef struct RangeEnt { u16 start; u16 end; u16 stride; u16 extra; s32 off; } RangeEnt;
+/* Binary tables read by MsGetExcelData. Offsets are relative to the file.
+ * Each range has fixed-width records followed by its string pool. */
+typedef struct ExcelRange {
+    u16 firstId;
+    u16 lastId;
+    u16 stride;
+    u16 recordBytes;
+    u32 dataOffset;
+} ExcelRange;
 
-typedef struct RangeTbl { s16 count; u8 pad2[6]; RangeEnt ent[1]; } RangeTbl;
+typedef struct ExcelTable {
+    s16 rangeCount;
+    u8 pad02[6];
+    ExcelRange ranges[0];
+} ExcelTable;
+
+typedef union ExcelTextBase {
+    s32 address;
+    u8 *bytes;
+} ExcelTextBase;
 
 /* one movement limit of a camera area (0x20 bytes) */
 typedef struct R2Limit {
@@ -3312,15 +3335,43 @@ typedef union BattleEffectWord {
     u32 value;
 } BattleEffectWord;
 
-/* Entry of the lookup tables at D_0031734C.. returned by MsGetExcelData (only first byte and flags known). */
-typedef struct TblEnt {
-    u8 f0;
-    u8 pad1[0xF];
-    u8 flags10;
-    u8 f11;
-    u8 f12;
-    u8 f13;
-} TblEnt;
+/* PAL group 13, table 11. Row zero corresponds to agility 1. */
+typedef struct BattleCtbEntry {
+    u8 baseCount;
+    u8 initialVariance;
+} BattleCtbEntry;
+
+/* Tables 25 and 26. The kind selects gil, item, equipment or key item. */
+typedef struct FieldReward {
+    u8 kind;
+    u8 quantity;
+    u16 id;
+} FieldReward;
+
+typedef struct FieldEquipment {
+    u8 flags;
+    u8 owner;
+    u8 kind;
+    u8 pad03;
+    u8 b4;
+    u8 b5;
+    u8 b6;
+    u8 slots;
+    u16 abilities[4];
+} FieldEquipment;
+
+/* Table 27 stores one pair of names for each of the seven weapon owners. */
+typedef struct WeaponNameEntry {
+    BattleTextOffset primary[7];
+    BattleTextOffset alternate[7];
+    u16 nameId[7];
+    u16 pad46;
+} WeaponNameEntry;
+
+/* Table 32 is indexed by the larger item ID, then the smaller one. */
+typedef struct MixCommandRow {
+    u16 commandIds[112];
+} MixCommandRow;
 
 typedef struct MsAtelRegistry {
     s32 count;
@@ -3401,8 +3452,6 @@ typedef struct GsEnt8 { /* 8-byte entry: id/sub pair */
     u8 pad5[3];
 } GsEnt8;
 
-typedef struct V3TxtOfs { u16 ofs; u16 pad; } V3TxtOfs;
-
 typedef struct MsSceneHeader {
     int w0;
     int scriptOffset;
@@ -3430,7 +3479,7 @@ typedef struct BattleSceneBank { /* 32-byte record, copied as a whole by func_00
     ScrBlobQ *script;
     u8 *data;
     MsAtelRequestTable *requests;
-    V3TxtOfs *messages;
+    BattleTextOffset *messages;
     u8 *transferData;
     BattleSceneConfig *scene;
 } BattleSceneBank;
@@ -3525,18 +3574,18 @@ typedef struct GameState {
     void *p5C; /* memory handles of the resident tables loaded by func_001AF648 */
     void *p60;
     void *p64;
-    void *p68;
+    ExcelTable *playerTable;
     void *p6C;
     void *p70;
-    void *p74;
-    void *p78;
+    ExcelTable *autoAbilityTable;
+    ExcelTable *aeonMinimumTable;
     void *p7C;
     void *p80;
     void *p84;
     void *p88;
     s32 f8C;
-    struct RangeTbl *p90;
-    struct RangeTbl *p94;
+    ExcelTable *p90;
+    ExcelTable *p94;
     u16 h98;
     u16 h9A;
     u8 pad9C[0x2];
