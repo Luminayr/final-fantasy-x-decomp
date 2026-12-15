@@ -1,6 +1,50 @@
 #ifndef FFX_OP_MD_VU0_H
 #define FFX_OP_MD_VU0_H
 
+/* Draw loops exhaust the ee-gcc operand budget. Keep their remaining
+ * scratch displacements in one table checked against the C layout. */
+#define OP_MD_STRING_INNER(x) #x
+#define OP_MD_STRING(x) OP_MD_STRING_INNER(x)
+#define OP_MD_SPR(field) OP_MD_STRING(OP_MD_OFFSET_##field)
+#define OP_MD_OFFSET_orderingTable 0x180
+#define OP_MD_OFFSET_triangles 0x1E0
+#define OP_MD_OFFSET_quads 0x1E4
+#define OP_MD_OFFSET_primitiveTag 0x1F0
+#define OP_MD_OFFSET_activeTag 0x290
+#define OP_MD_OFFSET_packetBytes 0x2C0
+#define OP_MD_OFFSET_packetQwords 0x2C2
+#define OP_MD_OFFSET_dmaStart 0x2D0
+#define OP_MD_OFFSET_primitiveStart 0x2D4
+#define OP_MD_OFFSET_bucket 0x2D8
+#define OP_MD_OFFSET_flags 0x300
+#define OP_MD_OFFSET_vertices 0x394
+#define OP_MD_OFFSET_clip 0x398
+
+typedef char ModelDrawOffsetCheck[
+    (offsetof(ModelRenderScratch, orderingTable) == OP_MD_OFFSET_orderingTable &&
+     offsetof(ModelRenderScratch, triangles) == OP_MD_OFFSET_triangles &&
+     offsetof(ModelRenderScratch, quads) == OP_MD_OFFSET_quads &&
+     offsetof(ModelRenderScratch, primitiveTag) == OP_MD_OFFSET_primitiveTag &&
+     offsetof(ModelRenderScratch, activeTag) == OP_MD_OFFSET_activeTag &&
+     offsetof(ModelRenderScratch, packetBytes) == OP_MD_OFFSET_packetBytes &&
+     offsetof(ModelRenderScratch, packetQwords) == OP_MD_OFFSET_packetQwords &&
+     offsetof(ModelRenderScratch, dmaStart) == OP_MD_OFFSET_dmaStart &&
+     offsetof(ModelRenderScratch, primitiveStart) == OP_MD_OFFSET_primitiveStart &&
+     offsetof(ModelRenderScratch, bucket) == OP_MD_OFFSET_bucket &&
+     offsetof(ModelRenderScratch, state.request.flags) == OP_MD_OFFSET_flags &&
+     offsetof(ModelRenderScratch, vertices) == OP_MD_OFFSET_vertices &&
+     offsetof(ModelRenderScratch, clip) == OP_MD_OFFSET_clip) ? 1 : -1];
+
+/* The upper nibble of GIFtag byte 7 is NREG. Some paths include two
+ * extra quadwords in the packet stride. */
+#define OP_MD_PACKET_SIZE_ASM(extra) \
+    "lbu $2, " OP_MD_SPR(primitiveTag) "+7(%2)\n\t" \
+    "srl $2, $2, 4\n\t" \
+    extra \
+    "sh $2, " OP_MD_SPR(packetQwords) "(%2)\n\t" \
+    "sll $2, $2, 4\n\t" \
+    "sh $2, " OP_MD_SPR(packetBytes) "(%2)\n\t"
+
 /* Keep the draw loops within ee-gcc's ten-operand limit. Each group
  * occupies three consecutive quadwords checked by ModelRenderSlotCheck. */
 #define OP_MD_DRAW_OFFSETS \
@@ -96,17 +140,17 @@
         "vmove.xyzw $vf28, $vf0\n\t" \
         "lui $9, 0xffff\n\t" \
         "dsrl32 $9, $9, 0\n\t" \
-        "lw $2, 0x20(%1)\n\t" \
+        "lw $2, %4(%1)\n\t" \
         "lqc2 $vf24, 0x0($2)\n\t" \
         "lqc2 $vf25, 0x10($2)\n\t" \
         "lqc2 $vf26, 0x20($2)\n\t" \
         "lqc2 $vf27, 0x30($2)\n\t" \
-        "lhu $10, 0x12(%0)\n\t" \
-        "lwu $8, 0x38(%1)\n\t" \
-        "lwu $7, 0x394(%2)\n\t" \
+        "lhu $10, %3(%0)\n\t" \
+        "lwu $8, %5(%1)\n\t" \
+        "lwu $7, %7(%2)\n\t" \
         "lqc2 $vf20, 0x0($11)\n\t" \
-        "lw $2, 0x20(%1)\n\t" \
-        "sw $2, 0x44(%1)\n\t" \
+        "lw $2, %4(%1)\n\t" \
+        "sw $2, %6(%1)\n\t" \
         "blez $10, 99f\n\t" \
         "1:\n\t" \
         "lqc2 $vf28, 0x0($8)\n\t" \
@@ -144,7 +188,12 @@
         "nop\n\t" \
         "99:\n\t" \
         ".set reorder\n\t" \
-        : : "r"(omd), "r"(req), "r"(spr) \
+        : : "r"(omd), "r"(req), "r"(spr), \
+            "i"(offsetof(OmdH, vc)), \
+            "i"(offsetof(OpMdDrawReq, matrix)), \
+            "i"(offsetof(OpMdDrawReq, geometry.tables.points)), \
+            "i"(offsetof(OpMdDrawReq, secondMatrix)), \
+            "i"(offsetof(ModelRenderScratch, vertices)) \
         : "$2", "$4", "$7", "$8", "$9", "$10", "$11", "memory")
 
 /* INLINE_ASM: Load the clip bounds into VU0 registers. Evidence: COP2 macro-mode instructions, which ee-gcc never
@@ -293,7 +342,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %4) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -301,12 +350,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -323,7 +367,7 @@
         "beqz %1, 8f\n\t" \
         "addi $13, $13, 0x1\n\t" \
         "andi $13, $13, 0x1\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sll $3, $13, 11\n\t" \
         "add $15, %2, $3\n\t" \
         "addi $15, $15, 0x820\n\t" \
@@ -479,9 +523,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "5:\n\t" \
-        "lw $2, 0x1E0(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E0(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 11\n\t" \
         "add $4, %2, $4\n\t" \
@@ -536,7 +580,7 @@
         ".set noreorder\n\t" \
         "1:\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -544,12 +588,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -566,7 +605,7 @@
         "beqz %1, 9f\n\t" \
         "addi $13, $13, 0x1\n\t" \
         "andi $13, $13, 0x1\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sll $3, $13, 11\n\t" \
         "add $15, %2, $3\n\t" \
         "addi $15, $15, 0x820\n\t" \
@@ -737,9 +776,9 @@
         "bgtz %1, 3b\n\t" \
         "nop\n\t" \
         "6:\n\t" \
-        "lw $2, 0x1E0(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E0(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "beqz $14, 2b\n\t" \
         "sll $4, $13, 11\n\t" \
         "add $4, %2, $4\n\t" \
@@ -827,18 +866,18 @@
         "vmove.xyzw $vf28, $vf0\n\t" \
         "lui $9, 0xffff\n\t" \
         "dsrl32 $9, $9, 0\n\t" \
-        "lw $2, 0x20(%1)\n\t" \
+        "lw $2, %4(%1)\n\t" \
         "lqc2 $vf24, 0x0($2)\n\t" \
         "lqc2 $vf25, 0x10($2)\n\t" \
         "lqc2 $vf26, 0x20($2)\n\t" \
         "lqc2 $vf27, 0x30($2)\n\t" \
-        "lhu $10, 0x12(%0)\n\t" \
-        "lwu $8, 0x38(%1)\n\t" \
-        "lw $2, 0x44(%1)\n\t" \
+        "lhu $10, %3(%0)\n\t" \
+        "lwu $8, %5(%1)\n\t" \
+        "lw $2, %6(%1)\n\t" \
         "bnez $2, 4f\n\t" \
-        "lwu $7, 0x394(%2)\n\t" \
-        "lw $2, 0x20(%1)\n\t" \
-        "sw $2, 0x44(%1)\n\t" \
+        "lwu $7, %7(%2)\n\t" \
+        "lw $2, %4(%1)\n\t" \
+        "sw $2, %6(%1)\n\t" \
         "blez $10, 99f\n\t" \
         "1:\n\t" \
         "lqc2 $vf28, 0x0($8)\n\t" \
@@ -909,7 +948,12 @@
         "addiu $7, $7, 0x10\n\t" \
         "99:\n\t" \
         ".set reorder\n\t" \
-        : : "r"(omd), "r"(req), "r"(spr) \
+        : : "r"(omd), "r"(req), "r"(spr), \
+            "i"(offsetof(OmdH, vc)), \
+            "i"(offsetof(OpMdDrawReq, matrix)), \
+            "i"(offsetof(OpMdDrawReq, geometry.tables.points)), \
+            "i"(offsetof(OpMdDrawReq, secondMatrix)), \
+            "i"(offsetof(ModelRenderScratch, vertices)) \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "memory")
 
 /* INLINE_ASM: Scroll the environment-map UVs and kick the GS state packet over GIF DMA. Evidence: MMI/128-bit
@@ -1025,7 +1069,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -1033,12 +1077,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -1055,7 +1094,7 @@
         "beqz %1, 8f\n\t" \
         "addi $13, $13, 0x1\n\t" \
         "andi $13, $13, 0x1\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sll $3, $13, 11\n\t" \
         "add $15, %2, $3\n\t" \
         "addi $15, $15, 0x820\n\t" \
@@ -1219,9 +1258,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "5:\n\t" \
-        "lw $2, 0x1E0(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E0(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 11\n\t" \
         "add $4, %2, $4\n\t" \
@@ -1275,7 +1314,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -1283,12 +1322,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -1305,7 +1339,7 @@
         "beqz %1, 8f\n\t" \
         "addi $13, $13, 0x1\n\t" \
         "andi $13, $13, 0x1\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sll $3, $13, 11\n\t" \
         "add $15, %2, $3\n\t" \
         "addi $15, $15, 0x820\n\t" \
@@ -1501,9 +1535,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "5:\n\t" \
-        "lw $2, 0x1E4(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E4(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 11\n\t" \
         "add $4, %2, $4\n\t" \
@@ -1557,7 +1591,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -1565,12 +1599,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -1587,7 +1616,7 @@
         "beqz %1, 8f\n\t" \
         "addi $13, $13, 0x1\n\t" \
         "andi $13, $13, 0x1\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sll $3, $13, 11\n\t" \
         "add $15, %2, $3\n\t" \
         "addi $15, $15, 0x820\n\t" \
@@ -1751,9 +1780,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "5:\n\t" \
-        "lw $2, 0x1E0(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E0(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 11\n\t" \
         "add $4, %2, $4\n\t" \
@@ -1811,18 +1840,18 @@
         "vmove.xyzw $vf28, $vf0\n\t" \
         "lui $9, 0xffff\n\t" \
         "dsrl32 $9, $9, 0\n\t" \
-        "lw $2, 0x20(%1)\n\t" \
+        "lw $2, %4(%1)\n\t" \
         "lqc2 $vf24, 0x0($2)\n\t" \
         "lqc2 $vf25, 0x10($2)\n\t" \
         "lqc2 $vf26, 0x20($2)\n\t" \
         "lqc2 $vf27, 0x30($2)\n\t" \
-        "lhu $10, 0x12(%0)\n\t" \
-        "lwu $8, 0x38(%1)\n\t" \
-        "lw $2, 0x44(%1)\n\t" \
+        "lhu $10, %3(%0)\n\t" \
+        "lwu $8, %5(%1)\n\t" \
+        "lw $2, %6(%1)\n\t" \
         "bnez $2, 5f\n\t" \
-        "lwu $7, 0x394(%2)\n\t" \
-        "lw $2, 0x20(%1)\n\t" \
-        "sw $2, 0x44(%1)\n\t" \
+        "lwu $7, %7(%2)\n\t" \
+        "lw $2, %4(%1)\n\t" \
+        "sw $2, %6(%1)\n\t" \
         "blez $10, 99f\n\t" \
         "2:\n\t" \
         "lh $2, 0x4($8)\n\t" \
@@ -1909,7 +1938,12 @@
         "addiu $7, $7, 0x10\n\t" \
         "99:\n\t" \
         ".set reorder\n\t" \
-        : : "r"(omd), "r"(req), "r"(spr) \
+        : : "r"(omd), "r"(req), "r"(spr), \
+            "i"(offsetof(OmdH, vc)), \
+            "i"(offsetof(OpMdDrawReq, matrix)), \
+            "i"(offsetof(OpMdDrawReq, geometry.tables.points)), \
+            "i"(offsetof(OpMdDrawReq, secondMatrix)), \
+            "i"(offsetof(ModelRenderScratch, vertices)) \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "memory")
 
 /* INLINE_ASM: Wait for GIF DMA and kick the GS state packet. Evidence: .set noreorder with hand-filled delay slots;
@@ -1953,7 +1987,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %4) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -1961,12 +1995,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -1983,7 +2012,7 @@
         "beqz %1, 8f\n\t" \
         "addi $13, $13, 0x1\n\t" \
         "andi $13, $13, 0x1\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sll $3, $13, 11\n\t" \
         "add $15, %2, $3\n\t" \
         "addi $15, $15, 0x820\n\t" \
@@ -2109,9 +2138,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "5:\n\t" \
-        "lw $2, 0x1E0(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E0(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 11\n\t" \
         "add $4, %2, $4\n\t" \
@@ -2165,7 +2194,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %4) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -2173,12 +2202,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -2195,7 +2219,7 @@
         "beqz %1, 8f\n\t" \
         "addi $13, $13, 0x1\n\t" \
         "andi $13, $13, 0x1\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sll $3, $13, 11\n\t" \
         "add $15, %2, $3\n\t" \
         "addi $15, $15, 0x820\n\t" \
@@ -2355,9 +2379,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "5:\n\t" \
-        "lw $2, 0x1E0(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E0(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 11\n\t" \
         "add $4, %2, $4\n\t" \
@@ -2411,7 +2435,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %4) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -2419,12 +2443,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -2441,7 +2460,7 @@
         "beqz %1, 8f\n\t" \
         "addi $13, $13, 0x1\n\t" \
         "andi $13, $13, 0x1\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sll $3, $13, 11\n\t" \
         "add $15, %2, $3\n\t" \
         "addi $15, $15, 0x820\n\t" \
@@ -2591,9 +2610,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "5:\n\t" \
-        "lw $2, 0x1E4(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E4(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 11\n\t" \
         "add $4, %2, $4\n\t" \
@@ -2647,7 +2666,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %4) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -2655,12 +2674,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -2677,7 +2691,7 @@
         "beqz %1, 8f\n\t" \
         "addi $13, $13, 0x1\n\t" \
         "andi $13, $13, 0x1\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sll $3, $13, 11\n\t" \
         "add $15, %2, $3\n\t" \
         "addi $15, $15, 0x820\n\t" \
@@ -2872,9 +2886,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "5:\n\t" \
-        "lw $2, 0x1E4(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E4(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 11\n\t" \
         "add $4, %2, $4\n\t" \
@@ -2929,13 +2943,13 @@
         "vmove.xyzw $vf28, $vf0\n\t" \
         "lui $9, 0xffff\n\t" \
         "dsrl32 $9, $9, 0\n\t" \
-        "lw $2, 0x20(%1)\n\t" \
+        "lw $2, %5(%1)\n\t" \
         "lqc2 $vf24, 0x0($2)\n\t" \
         "lqc2 $vf25, 0x10($2)\n\t" \
         "lqc2 $vf26, 0x20($2)\n\t" \
         "lqc2 $vf27, 0x30($2)\n\t" \
-        "lhu $10, 0x12(%0)\n\t" \
-        "lwu $8, 0x38(%1)\n\t" \
+        "lhu $10, %4(%0)\n\t" \
+        "lwu $8, %6(%1)\n\t" \
         "lw $2, 0x0(%1)\n\t" \
         "lqc2 $vf16, 0x10(%3)\n\t" \
         "andi $3, $2, 0x200\n\t" \
@@ -2951,12 +2965,12 @@
         "2:\n\t" \
         "lui $2, 0x3c00\n\t" \
         "qmtc2.ni $2, $vf18\n\t" \
-        "lwu $7, 0x394(%2)\n\t" \
-        "lw $2, 0x44(%1)\n\t" \
+        "lwu $7, %8(%2)\n\t" \
+        "lw $2, %7(%1)\n\t" \
         "bnez $2, 6f\n\t" \
-        "lwu $6, 0x39C(%2)\n\t" \
-        "lw $2, 0x20(%1)\n\t" \
-        "sw $2, 0x44(%1)\n\t" \
+        "lwu $6, %9(%2)\n\t" \
+        "lw $2, %5(%1)\n\t" \
+        "sw $2, %7(%1)\n\t" \
         "blez $10, 99f\n\t" \
         "3:\n\t" \
         "lh $2, 0x4($8)\n\t" \
@@ -3067,7 +3081,13 @@
         "addiu $7, $7, 0x10\n\t" \
         "99:\n\t" \
         ".set reorder\n\t" \
-        : : "r"(omd), "r"(req), "r"(spr), "r"(fog_tab) \
+        : : "r"(omd), "r"(req), "r"(spr), "r"(fog_tab), \
+            "i"(offsetof(OmdH, vc)), \
+            "i"(offsetof(OpMdDrawReq, matrix)), \
+            "i"(offsetof(OpMdDrawReq, geometry.tables.points)), \
+            "i"(offsetof(OpMdDrawReq, secondMatrix)), \
+            "i"(offsetof(ModelRenderScratch, vertices)), \
+            "i"(offsetof(ModelRenderScratch, fog)) \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "memory")
 
 /* INLINE_ASM: Clip, project and emit fogged untextured triangles as GIF packets. Evidence: vnop padding for VU0
@@ -3077,7 +3097,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -3085,12 +3105,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -3107,7 +3122,7 @@
         "beqz %1, 8f\n\t" \
         "addi $13, $13, 0x1\n\t" \
         "andi $13, $13, 0x1\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sll $3, $13, 11\n\t" \
         "add $15, %2, $3\n\t" \
         "addi $15, $15, 0x820\n\t" \
@@ -3248,9 +3263,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "5:\n\t" \
-        "lw $2, 0x1E0(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E0(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 11\n\t" \
         "add $4, %2, $4\n\t" \
@@ -3303,7 +3318,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -3311,12 +3326,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -3333,7 +3343,7 @@
         "beqz %1, 8f\n\t" \
         "addi $13, $13, 0x1\n\t" \
         "andi $13, $13, 0x1\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sll $3, $13, 11\n\t" \
         "add $15, %2, $3\n\t" \
         "addi $15, $15, 0x820\n\t" \
@@ -3508,9 +3518,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "5:\n\t" \
-        "lw $2, 0x1E0(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E0(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 11\n\t" \
         "add $4, %2, $4\n\t" \
@@ -3563,7 +3573,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -3571,12 +3581,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -3593,7 +3598,7 @@
         "beqz %1, 8f\n\t" \
         "addi $13, $13, 0x1\n\t" \
         "andi $13, $13, 0x1\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sll $3, $13, 11\n\t" \
         "add $15, %2, $3\n\t" \
         "addi $15, $15, 0x820\n\t" \
@@ -3766,9 +3771,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "5:\n\t" \
-        "lw $2, 0x1E4(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E4(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 11\n\t" \
         "add $4, %2, $4\n\t" \
@@ -3821,7 +3826,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -3829,12 +3834,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -3851,7 +3851,7 @@
         "beqz %1, 8f\n\t" \
         "addi $13, $13, 0x1\n\t" \
         "andi $13, $13, 0x1\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sll $3, $13, 11\n\t" \
         "add $15, %2, $3\n\t" \
         "addi $15, $15, 0x820\n\t" \
@@ -4069,9 +4069,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "5:\n\t" \
-        "lw $2, 0x1E4(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E4(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 11\n\t" \
         "add $4, %2, $4\n\t" \
@@ -4221,8 +4221,8 @@
         "sw $5, 0x80($2)\n\t" \
         "addiu $6, $0, 0x100\n\t" \
         "sw $6, 0x0($2)\n\t" \
-        "sq $0, 0x2D0(%0)\n\t" \
-        "sw $4, 0x2D0(%0)\n\t" \
+        "sq $0, " OP_MD_SPR(dmaStart) "(%0)\n\t" \
+        "sw $4, " OP_MD_SPR(dmaStart) "(%0)\n\t" \
         "sll $3, $3, 4\n\t" \
         "add $3, $3, $4\n\t" \
         "sw $3, %1(%0)\n\t" \
@@ -4236,7 +4236,7 @@
         "pexew $2, $2\n\t" \
         "addiu $3, $0, 0x3000\n\t" \
         "pdivw $2, $3\n\t" \
-        "lw $7, 0x180(%0)\n\t" \
+        "lw $7, " OP_MD_SPR(orderingTable) "(%0)\n\t" \
         "pmflo $2\n\t" \
         "sltiu $3, $2, 0x1000\n\t" \
         "bnez $3, 3f\n\t" \
@@ -4250,7 +4250,7 @@
         "3:\n\t" \
         "sll $2, $2, 4\n\t" \
         "add $7, $7, $2\n\t" \
-        "sw $7, 0x2D8(%0)\n\t" \
+        "sw $7, " OP_MD_SPR(bucket) "(%0)\n\t" \
         ".set reorder\n\t" \
         : : "r"(spr), \
             "i"(offsetof(ModelRenderScratch, state.request.packet)), \
@@ -4264,9 +4264,9 @@
         ".set noreorder\n\t" \
         ".set noat\n\t" \
         "lw $6, %1(%0)\n\t" \
-        "lw $5, 0x2D4(%0)\n\t" \
+        "lw $5, " OP_MD_SPR(primitiveStart) "(%0)\n\t" \
         "sub $2, $6, $5\n\t" \
-        "lhu $7, 0x2C0(%0)\n\t" \
+        "lhu $7, " OP_MD_SPR(packetBytes) "(%0)\n\t" \
         "bnez $7, 1f\n\t" \
         "div $0, $2, $7\n\t" \
         "break 0, 7\n\t" \
@@ -4291,7 +4291,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 3b\n\t" \
-        "lw $4, 0x2D0(%0)\n\t" \
+        "lw $4, " OP_MD_SPR(dmaStart) "(%0)\n\t" \
         "sq $0, 0x0($4)\n\t" \
         "sub $2, $6, $4\n\t" \
         "srl $2, $2, 4\n\t" \
@@ -4299,7 +4299,7 @@
         "sw $2, 0x0($4)\n\t" \
         "addiu $2, $0, 0x2000\n\t" \
         "sh $2, 0x2($4)\n\t" \
-        "lw $2, 0x2D8(%0)\n\t" \
+        "lw $2, " OP_MD_SPR(bucket) "(%0)\n\t" \
         "lw $3, 0x8($2)\n\t" \
         "sw $4, 0x8($2)\n\t" \
         "addiu $2, $2, 0x10\n\t" \
@@ -4321,7 +4321,7 @@
         ".set noreorder\n\t" \
         ".set noat\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -4329,11 +4329,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -4347,7 +4343,7 @@
         "vitof0.xyzw $vf19, $vf19\n\t" \
         "vitof0.xyzw $vf20, $vf20\n\t" \
         "lw $3, %7(%2)\n\t" \
-        "sw $3, 0x2D4(%2)\n\t" \
+        "sw $3, " OP_MD_SPR(primitiveStart) "(%2)\n\t" \
         "addiu $3, $3, 0x10\n\t" \
         "sw $3, %7(%2)\n\t" \
         "1:\n\t" \
@@ -4492,9 +4488,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "5:\n\t" \
-        "lw $2, 0x1E0(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E0(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 12\n\t" \
         "add $4, %2, $4\n\t" \
@@ -4509,7 +4505,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 6b\n\t" \
-        "lhu $6, 0x2C2(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetQwords) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sw $4, 0x80($2)\n\t" \
         "lw $5, %7(%2)\n\t" \
@@ -4522,16 +4518,16 @@
         "addiu $4, $0, 0x100\n\t" \
         "sw $4, 0x0($2)\n\t" \
         "addi $13, $13, 0x1\n\t" \
-        "lw $3, 0x2D0(%2)\n\t" \
+        "lw $3, " OP_MD_SPR(dmaStart) "(%2)\n\t" \
         "sub $4, $6, $3\n\t" \
         "lui $7, 0xf\n\t" \
         "sltu $7, $4, $7\n\t" \
         "bnez $7, 1b\n\t" \
         "nop\n\t" \
         "lw $6, %7(%2)\n\t" \
-        "lw $5, 0x2D4(%2)\n\t" \
+        "lw $5, " OP_MD_SPR(primitiveStart) "(%2)\n\t" \
         "sub $2, $6, $5\n\t" \
-        "lhu $7, 0x2C0(%2)\n\t" \
+        "lhu $7, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "bnez $7, 7f\n\t" \
         "div $0, $2, $7\n\t" \
         "break 0, 7\n\t" \
@@ -4556,11 +4552,11 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 9b\n\t" \
-        "lq $3, 0x1F0(%2)\n\t" \
+        "lq $3, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sq $3, 0x0($5)\n\t" \
         "ori $2, $2, 0x8000\n\t" \
         "sw $2, 0x0($5)\n\t" \
-        "lw $4, 0x2D0(%2)\n\t" \
+        "lw $4, " OP_MD_SPR(dmaStart) "(%2)\n\t" \
         "sq $0, 0x0($4)\n\t" \
         "sub $2, $6, $4\n\t" \
         "srl $2, $2, 4\n\t" \
@@ -4568,13 +4564,13 @@
         "sw $2, 0x0($4)\n\t" \
         "addiu $2, $0, 0x2000\n\t" \
         "sh $2, 0x2($4)\n\t" \
-        "lw $2, 0x2D8(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(bucket) "(%2)\n\t" \
         "lw $3, 0x8($2)\n\t" \
         "sw $4, 0x8($2)\n\t" \
         "addiu $2, $2, 0x10\n\t" \
         "sw $4, 0x4($3)\n\t" \
         "sw $2, 0x4($4)\n\t" \
-        "sw $6, 0x2D0(%2)\n\t" \
+        "sw $6, " OP_MD_SPR(dmaStart) "(%2)\n\t" \
         "addiu $6, $6, 0x10\n\t" \
         "sw $6, %7(%2)\n\t" \
         "10:\n\t" \
@@ -4584,9 +4580,9 @@
         "nop\n\t" \
         "11:\n\t" \
         "lw $6, %7(%2)\n\t" \
-        "lw $5, 0x2D4(%2)\n\t" \
+        "lw $5, " OP_MD_SPR(primitiveStart) "(%2)\n\t" \
         "sub $2, $6, $5\n\t" \
-        "lhu $7, 0x2C0(%2)\n\t" \
+        "lhu $7, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "bnez $7, 12f\n\t" \
         "div $0, $2, $7\n\t" \
         "break 0, 7\n\t" \
@@ -4615,7 +4611,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 15b\n\t" \
-        "lq $3, 0x1F0(%2)\n\t" \
+        "lq $3, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sq $3, 0x0($5)\n\t" \
         "ori $2, $2, 0x8000\n\t" \
         "sw $2, 0x0($5)\n\t" \
@@ -4634,7 +4630,7 @@
         ".set noreorder\n\t" \
         ".set noat\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -4642,11 +4638,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -4667,7 +4659,7 @@
         "sq $5, 0x0($4)\n\t" \
         "sq $6, 0x10($4)\n\t" \
         "addiu $3, $3, 0x20\n\t" \
-        "sw $3, 0x2D4(%2)\n\t" \
+        "sw $3, " OP_MD_SPR(primitiveStart) "(%2)\n\t" \
         "addiu $3, $3, 0x10\n\t" \
         "sw $3, %7(%2)\n\t" \
         "1:\n\t" \
@@ -4846,9 +4838,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "5:\n\t" \
-        "lw $2, 0x1E0(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E0(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 12\n\t" \
         "add $4, %2, $4\n\t" \
@@ -4863,7 +4855,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 6b\n\t" \
-        "lhu $6, 0x2C2(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetQwords) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sw $4, 0x80($2)\n\t" \
         "lw $5, %7(%2)\n\t" \
@@ -4876,16 +4868,16 @@
         "addiu $4, $0, 0x100\n\t" \
         "sw $4, 0x0($2)\n\t" \
         "addi $13, $13, 0x1\n\t" \
-        "lw $3, 0x2D0(%2)\n\t" \
+        "lw $3, " OP_MD_SPR(dmaStart) "(%2)\n\t" \
         "sub $4, $6, $3\n\t" \
         "lui $7, 0xf\n\t" \
         "sltu $7, $4, $7\n\t" \
         "bnez $7, 1b\n\t" \
         "nop\n\t" \
         "lw $6, %7(%2)\n\t" \
-        "lw $5, 0x2D4(%2)\n\t" \
+        "lw $5, " OP_MD_SPR(primitiveStart) "(%2)\n\t" \
         "sub $2, $6, $5\n\t" \
-        "lhu $7, 0x2C0(%2)\n\t" \
+        "lhu $7, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "bnez $7, 7f\n\t" \
         "div $0, $2, $7\n\t" \
         "break 0, 7\n\t" \
@@ -4910,11 +4902,11 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 9b\n\t" \
-        "lq $3, 0x1F0(%2)\n\t" \
+        "lq $3, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sq $3, 0x0($5)\n\t" \
         "ori $2, $2, 0x8000\n\t" \
         "sw $2, 0x0($5)\n\t" \
-        "lw $4, 0x2D0(%2)\n\t" \
+        "lw $4, " OP_MD_SPR(dmaStart) "(%2)\n\t" \
         "sq $0, 0x0($4)\n\t" \
         "sub $2, $6, $4\n\t" \
         "srl $2, $2, 4\n\t" \
@@ -4922,13 +4914,13 @@
         "sw $2, 0x0($4)\n\t" \
         "addiu $2, $0, 0x2000\n\t" \
         "sh $2, 0x2($4)\n\t" \
-        "lw $2, 0x2D8(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(bucket) "(%2)\n\t" \
         "lw $3, 0x8($2)\n\t" \
         "sw $4, 0x8($2)\n\t" \
         "addiu $2, $2, 0x10\n\t" \
         "sw $4, 0x4($3)\n\t" \
         "sw $2, 0x4($4)\n\t" \
-        "sw $6, 0x2D0(%2)\n\t" \
+        "sw $6, " OP_MD_SPR(dmaStart) "(%2)\n\t" \
         "addiu $6, $6, 0x10\n\t" \
         "sw $6, %7(%2)\n\t" \
         "10:\n\t" \
@@ -4938,9 +4930,9 @@
         "nop\n\t" \
         "11:\n\t" \
         "lw $6, %7(%2)\n\t" \
-        "lw $5, 0x2D4(%2)\n\t" \
+        "lw $5, " OP_MD_SPR(primitiveStart) "(%2)\n\t" \
         "sub $2, $6, $5\n\t" \
-        "lhu $7, 0x2C0(%2)\n\t" \
+        "lhu $7, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "bnez $7, 12f\n\t" \
         "div $0, $2, $7\n\t" \
         "break 0, 7\n\t" \
@@ -4969,7 +4961,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 15b\n\t" \
-        "lq $3, 0x1F0(%2)\n\t" \
+        "lq $3, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sq $3, 0x0($5)\n\t" \
         "ori $2, $2, 0x8000\n\t" \
         "sw $2, 0x0($5)\n\t" \
@@ -4988,7 +4980,7 @@
         ".set noreorder\n\t" \
         ".set noat\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -4996,11 +4988,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -5014,7 +5002,7 @@
         "vitof0.xyzw $vf19, $vf19\n\t" \
         "vitof0.xyzw $vf20, $vf20\n\t" \
         "lw $3, %7(%2)\n\t" \
-        "sw $3, 0x2D4(%2)\n\t" \
+        "sw $3, " OP_MD_SPR(primitiveStart) "(%2)\n\t" \
         "addiu $3, $3, 0x10\n\t" \
         "sw $3, %7(%2)\n\t" \
         "1:\n\t" \
@@ -5191,9 +5179,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "5:\n\t" \
-        "lw $2, 0x1E4(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E4(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 12\n\t" \
         "add $4, %2, $4\n\t" \
@@ -5208,7 +5196,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 6b\n\t" \
-        "lhu $6, 0x2C2(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetQwords) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sw $4, 0x80($2)\n\t" \
         "lw $5, %7(%2)\n\t" \
@@ -5221,16 +5209,16 @@
         "addiu $4, $0, 0x100\n\t" \
         "sw $4, 0x0($2)\n\t" \
         "addi $13, $13, 0x1\n\t" \
-        "lw $3, 0x2D0(%2)\n\t" \
+        "lw $3, " OP_MD_SPR(dmaStart) "(%2)\n\t" \
         "sub $4, $6, $3\n\t" \
         "lui $7, 0xf\n\t" \
         "sltu $7, $4, $7\n\t" \
         "bnez $7, 1b\n\t" \
         "nop\n\t" \
         "lw $6, %7(%2)\n\t" \
-        "lw $5, 0x2D4(%2)\n\t" \
+        "lw $5, " OP_MD_SPR(primitiveStart) "(%2)\n\t" \
         "sub $2, $6, $5\n\t" \
-        "lhu $7, 0x2C0(%2)\n\t" \
+        "lhu $7, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "bnez $7, 7f\n\t" \
         "div $0, $2, $7\n\t" \
         "break 0, 7\n\t" \
@@ -5255,11 +5243,11 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 9b\n\t" \
-        "lq $3, 0x1F0(%2)\n\t" \
+        "lq $3, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sq $3, 0x0($5)\n\t" \
         "ori $2, $2, 0x8000\n\t" \
         "sw $2, 0x0($5)\n\t" \
-        "lw $4, 0x2D0(%2)\n\t" \
+        "lw $4, " OP_MD_SPR(dmaStart) "(%2)\n\t" \
         "sq $0, 0x0($4)\n\t" \
         "sub $2, $6, $4\n\t" \
         "srl $2, $2, 4\n\t" \
@@ -5267,13 +5255,13 @@
         "sw $2, 0x0($4)\n\t" \
         "addiu $2, $0, 0x2000\n\t" \
         "sh $2, 0x2($4)\n\t" \
-        "lw $2, 0x2D8(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(bucket) "(%2)\n\t" \
         "lw $3, 0x8($2)\n\t" \
         "sw $4, 0x8($2)\n\t" \
         "addiu $2, $2, 0x10\n\t" \
         "sw $4, 0x4($3)\n\t" \
         "sw $2, 0x4($4)\n\t" \
-        "sw $6, 0x2D0(%2)\n\t" \
+        "sw $6, " OP_MD_SPR(dmaStart) "(%2)\n\t" \
         "addiu $6, $6, 0x10\n\t" \
         "sw $6, %7(%2)\n\t" \
         "10:\n\t" \
@@ -5283,9 +5271,9 @@
         "nop\n\t" \
         "11:\n\t" \
         "lw $6, %7(%2)\n\t" \
-        "lw $5, 0x2D4(%2)\n\t" \
+        "lw $5, " OP_MD_SPR(primitiveStart) "(%2)\n\t" \
         "sub $2, $6, $5\n\t" \
-        "lhu $7, 0x2C0(%2)\n\t" \
+        "lhu $7, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "bnez $7, 12f\n\t" \
         "div $0, $2, $7\n\t" \
         "break 0, 7\n\t" \
@@ -5314,7 +5302,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 15b\n\t" \
-        "lq $3, 0x1F0(%2)\n\t" \
+        "lq $3, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sq $3, 0x0($5)\n\t" \
         "ori $2, $2, 0x8000\n\t" \
         "sw $2, 0x0($5)\n\t" \
@@ -5333,7 +5321,7 @@
         ".set noreorder\n\t" \
         ".set noat\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -5341,11 +5329,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -5366,7 +5350,7 @@
         "sq $5, 0x0($4)\n\t" \
         "sq $6, 0x10($4)\n\t" \
         "addiu $3, $3, 0x20\n\t" \
-        "sw $3, 0x2D4(%2)\n\t" \
+        "sw $3, " OP_MD_SPR(primitiveStart) "(%2)\n\t" \
         "addiu $3, $3, 0x10\n\t" \
         "sw $3, %7(%2)\n\t" \
         "1:\n\t" \
@@ -5588,9 +5572,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "5:\n\t" \
-        "lw $2, 0x1E4(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E4(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 12\n\t" \
         "add $4, %2, $4\n\t" \
@@ -5605,7 +5589,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 6b\n\t" \
-        "lhu $6, 0x2C2(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetQwords) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sw $4, 0x80($2)\n\t" \
         "lw $5, %7(%2)\n\t" \
@@ -5618,16 +5602,16 @@
         "addiu $4, $0, 0x100\n\t" \
         "sw $4, 0x0($2)\n\t" \
         "addi $13, $13, 0x1\n\t" \
-        "lw $3, 0x2D0(%2)\n\t" \
+        "lw $3, " OP_MD_SPR(dmaStart) "(%2)\n\t" \
         "sub $4, $6, $3\n\t" \
         "lui $7, 0xf\n\t" \
         "sltu $7, $4, $7\n\t" \
         "bnez $7, 1b\n\t" \
         "nop\n\t" \
         "lw $6, %7(%2)\n\t" \
-        "lw $5, 0x2D4(%2)\n\t" \
+        "lw $5, " OP_MD_SPR(primitiveStart) "(%2)\n\t" \
         "sub $2, $6, $5\n\t" \
-        "lhu $7, 0x2C0(%2)\n\t" \
+        "lhu $7, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "bnez $7, 7f\n\t" \
         "div $0, $2, $7\n\t" \
         "break 0, 7\n\t" \
@@ -5652,11 +5636,11 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 9b\n\t" \
-        "lq $3, 0x1F0(%2)\n\t" \
+        "lq $3, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sq $3, 0x0($5)\n\t" \
         "ori $2, $2, 0x8000\n\t" \
         "sw $2, 0x0($5)\n\t" \
-        "lw $4, 0x2D0(%2)\n\t" \
+        "lw $4, " OP_MD_SPR(dmaStart) "(%2)\n\t" \
         "sq $0, 0x0($4)\n\t" \
         "sub $2, $6, $4\n\t" \
         "srl $2, $2, 4\n\t" \
@@ -5664,13 +5648,13 @@
         "sw $2, 0x0($4)\n\t" \
         "addiu $2, $0, 0x2000\n\t" \
         "sh $2, 0x2($4)\n\t" \
-        "lw $2, 0x2D8(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(bucket) "(%2)\n\t" \
         "lw $3, 0x8($2)\n\t" \
         "sw $4, 0x8($2)\n\t" \
         "addiu $2, $2, 0x10\n\t" \
         "sw $4, 0x4($3)\n\t" \
         "sw $2, 0x4($4)\n\t" \
-        "sw $6, 0x2D0(%2)\n\t" \
+        "sw $6, " OP_MD_SPR(dmaStart) "(%2)\n\t" \
         "addiu $6, $6, 0x10\n\t" \
         "sw $6, %7(%2)\n\t" \
         "10:\n\t" \
@@ -5680,9 +5664,9 @@
         "nop\n\t" \
         "11:\n\t" \
         "lw $6, %7(%2)\n\t" \
-        "lw $5, 0x2D4(%2)\n\t" \
+        "lw $5, " OP_MD_SPR(primitiveStart) "(%2)\n\t" \
         "sub $2, $6, $5\n\t" \
-        "lhu $7, 0x2C0(%2)\n\t" \
+        "lhu $7, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "bnez $7, 12f\n\t" \
         "div $0, $2, $7\n\t" \
         "break 0, 7\n\t" \
@@ -5711,7 +5695,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 15b\n\t" \
-        "lq $3, 0x1F0(%2)\n\t" \
+        "lq $3, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sq $3, 0x0($5)\n\t" \
         "ori $2, $2, 0x8000\n\t" \
         "sw $2, 0x0($5)\n\t" \
@@ -5834,7 +5818,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %4) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -5842,12 +5826,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -5864,13 +5843,13 @@
         "beqz %1, 39f\n\t" \
         "addi $13, $13, 0x1\n\t" \
         "andi $13, $13, 0x1\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sll $3, $13, 11\n\t" \
         "add $15, %2, $3\n\t" \
         "addi $15, $15, 0x820\n\t" \
         "addi $4, $15, -0x10\n\t" \
         "sq $2, 0x0($4)\n\t" \
-        "sw $4, 0x290(%2)\n\t" \
+        "sw $4, " OP_MD_SPR(activeTag) "(%2)\n\t" \
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
@@ -5899,7 +5878,7 @@
         "bgez $7, 33f\n\t" \
         "3:\n\t" \
         "daddu $9, $0, $0\n\t" \
-        "lw $6, 0x398(%2)\n\t" \
+        "lw $6, " OP_MD_SPR(clip) "(%2)\n\t" \
         "sub $7, $6, $17\n\t" \
         "add $2, $2, $7\n\t" \
         "add $3, $3, $7\n\t" \
@@ -5963,7 +5942,7 @@
         "b 32f\n\t" \
         "nop\n\t" \
         "4:\n\t" \
-        "lw $6, 0x394(%2)\n\t" \
+        "lw $6, " OP_MD_SPR(vertices) "(%2)\n\t" \
         "lhu $2, 0xC(%0)\n\t" \
         "lhu $3, 0xE(%0)\n\t" \
         "lhu $4, 0x10(%0)\n\t" \
@@ -6552,7 +6531,7 @@
         "sqc2 $vf1, 0x0($5)\n\t" \
         "sqc2 $vf2, 0x10($5)\n\t" \
         "sqc2 $vf3, 0x20($5)\n\t" \
-        "lw $2, 0x290(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(activeTag) "(%2)\n\t" \
         "sub $5, $15, $2\n\t" \
         "addi $7, $5, -0x10\n\t" \
         "blez $7, 29f\n\t" \
@@ -6601,9 +6580,9 @@
         "addiu $15, $15, 0x20\n\t" \
         "31:\n\t" \
         "add $14, $14, $3\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sq $2, 0x0($15)\n\t" \
-        "sw $15, 0x290(%2)\n\t" \
+        "sw $15, " OP_MD_SPR(activeTag) "(%2)\n\t" \
         "b 33f\n\t" \
         "addiu $15, $15, 0x10\n\t" \
         "32:\n\t" \
@@ -6665,9 +6644,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "34:\n\t" \
-        "lw $2, 0x1E0(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E0(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 11\n\t" \
         "add $4, %2, $4\n\t" \
@@ -6682,7 +6661,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 35b\n\t" \
-        "lw $3, 0x290(%2)\n\t" \
+        "lw $3, " OP_MD_SPR(activeTag) "(%2)\n\t" \
         "sub $5, $15, $3\n\t" \
         "addi $7, $5, -0x10\n\t" \
         "blez $7, 37f\n\t" \
@@ -6731,7 +6710,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %4) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -6739,12 +6718,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -6761,13 +6735,13 @@
         "beqz %1, 39f\n\t" \
         "addi $13, $13, 0x1\n\t" \
         "andi $13, $13, 0x1\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sll $3, $13, 11\n\t" \
         "add $15, %2, $3\n\t" \
         "addi $15, $15, 0x820\n\t" \
         "addi $4, $15, -0x10\n\t" \
         "sq $2, 0x0($4)\n\t" \
-        "sw $4, 0x290(%2)\n\t" \
+        "sw $4, " OP_MD_SPR(activeTag) "(%2)\n\t" \
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
@@ -6796,7 +6770,7 @@
         "bgez $7, 33f\n\t" \
         "3:\n\t" \
         "daddu $9, $0, $0\n\t" \
-        "lw $6, 0x398(%2)\n\t" \
+        "lw $6, " OP_MD_SPR(clip) "(%2)\n\t" \
         "sub $7, $6, $17\n\t" \
         "add $2, $2, $7\n\t" \
         "add $3, $3, $7\n\t" \
@@ -6860,7 +6834,7 @@
         "b 32f\n\t" \
         "nop\n\t" \
         "4:\n\t" \
-        "lw $6, 0x394(%2)\n\t" \
+        "lw $6, " OP_MD_SPR(vertices) "(%2)\n\t" \
         "lhu $2, 0xC(%0)\n\t" \
         "lhu $3, 0xE(%0)\n\t" \
         "lhu $4, 0x10(%0)\n\t" \
@@ -7517,7 +7491,7 @@
         "sqc2 $vf2, 0x10($5)\n\t" \
         "sqc2 $vf3, 0x20($5)\n\t" \
         "sqc2 $vf4, 0x30($5)\n\t" \
-        "lw $2, 0x290(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(activeTag) "(%2)\n\t" \
         "sub $5, $15, $2\n\t" \
         "addi $7, $5, -0x10\n\t" \
         "blez $7, 29f\n\t" \
@@ -7569,9 +7543,9 @@
         "addiu $15, $15, 0x30\n\t" \
         "31:\n\t" \
         "add $14, $14, $3\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sq $2, 0x0($15)\n\t" \
-        "sw $15, 0x290(%2)\n\t" \
+        "sw $15, " OP_MD_SPR(activeTag) "(%2)\n\t" \
         "b 33f\n\t" \
         "addiu $15, $15, 0x10\n\t" \
         "32:\n\t" \
@@ -7667,9 +7641,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "34:\n\t" \
-        "lw $2, 0x1E0(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E0(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 11\n\t" \
         "add $4, %2, $4\n\t" \
@@ -7684,7 +7658,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 35b\n\t" \
-        "lw $3, 0x290(%2)\n\t" \
+        "lw $3, " OP_MD_SPR(activeTag) "(%2)\n\t" \
         "sub $5, $15, $3\n\t" \
         "addi $7, $5, -0x10\n\t" \
         "blez $7, 37f\n\t" \
@@ -7733,7 +7707,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %4) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -7741,12 +7715,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -7763,13 +7732,13 @@
         "beqz %1, 39f\n\t" \
         "addi $13, $13, 0x1\n\t" \
         "andi $13, $13, 0x1\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sll $3, $13, 11\n\t" \
         "add $15, %2, $3\n\t" \
         "addi $15, $15, 0x820\n\t" \
         "addi $4, $15, -0x10\n\t" \
         "sq $2, 0x0($4)\n\t" \
-        "sw $4, 0x290(%2)\n\t" \
+        "sw $4, " OP_MD_SPR(activeTag) "(%2)\n\t" \
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
@@ -7802,7 +7771,7 @@
         "bgez $7, 33f\n\t" \
         "3:\n\t" \
         "daddu $9, $0, $0\n\t" \
-        "lw $6, 0x398(%2)\n\t" \
+        "lw $6, " OP_MD_SPR(clip) "(%2)\n\t" \
         "sub $7, $6, $17\n\t" \
         "add $2, $2, $7\n\t" \
         "add $3, $3, $7\n\t" \
@@ -7874,7 +7843,7 @@
         "b 32f\n\t" \
         "nop\n\t" \
         "4:\n\t" \
-        "lw $6, 0x394(%2)\n\t" \
+        "lw $6, " OP_MD_SPR(vertices) "(%2)\n\t" \
         "lhu $2, 0x10(%0)\n\t" \
         "lhu $3, 0x12(%0)\n\t" \
         "lhu $4, 0x14(%0)\n\t" \
@@ -8478,7 +8447,7 @@
         "sqc2 $vf1, 0x0($5)\n\t" \
         "sqc2 $vf2, 0x10($5)\n\t" \
         "sqc2 $vf3, 0x20($5)\n\t" \
-        "lw $2, 0x290(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(activeTag) "(%2)\n\t" \
         "sub $5, $15, $2\n\t" \
         "addi $7, $5, -0x10\n\t" \
         "blez $7, 29f\n\t" \
@@ -8527,9 +8496,9 @@
         "addiu $15, $15, 0x20\n\t" \
         "31:\n\t" \
         "add $14, $14, $3\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sq $2, 0x0($15)\n\t" \
-        "sw $15, 0x290(%2)\n\t" \
+        "sw $15, " OP_MD_SPR(activeTag) "(%2)\n\t" \
         "b 33f\n\t" \
         "addiu $15, $15, 0x10\n\t" \
         "32:\n\t" \
@@ -8609,9 +8578,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "34:\n\t" \
-        "lw $2, 0x1E4(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E4(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 11\n\t" \
         "add $4, %2, $4\n\t" \
@@ -8626,7 +8595,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 35b\n\t" \
-        "lw $3, 0x290(%2)\n\t" \
+        "lw $3, " OP_MD_SPR(activeTag) "(%2)\n\t" \
         "sub $5, $15, $3\n\t" \
         "addi $7, $5, -0x10\n\t" \
         "blez $7, 37f\n\t" \
@@ -8675,7 +8644,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %4) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -8683,12 +8652,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -8705,13 +8669,13 @@
         "beqz %1, 39f\n\t" \
         "addi $13, $13, 0x1\n\t" \
         "andi $13, $13, 0x1\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sll $3, $13, 11\n\t" \
         "add $15, %2, $3\n\t" \
         "addi $15, $15, 0x820\n\t" \
         "addi $4, $15, -0x10\n\t" \
         "sq $2, 0x0($4)\n\t" \
-        "sw $4, 0x290(%2)\n\t" \
+        "sw $4, " OP_MD_SPR(activeTag) "(%2)\n\t" \
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
@@ -8744,7 +8708,7 @@
         "bgez $7, 33f\n\t" \
         "3:\n\t" \
         "daddu $9, $0, $0\n\t" \
-        "lw $6, 0x398(%2)\n\t" \
+        "lw $6, " OP_MD_SPR(clip) "(%2)\n\t" \
         "sub $7, $6, $17\n\t" \
         "add $2, $2, $7\n\t" \
         "add $3, $3, $7\n\t" \
@@ -8816,7 +8780,7 @@
         "b 32f\n\t" \
         "nop\n\t" \
         "4:\n\t" \
-        "lw $6, 0x394(%2)\n\t" \
+        "lw $6, " OP_MD_SPR(vertices) "(%2)\n\t" \
         "lhu $2, 0x10(%0)\n\t" \
         "lhu $3, 0x12(%0)\n\t" \
         "lhu $4, 0x14(%0)\n\t" \
@@ -9496,7 +9460,7 @@
         "sqc2 $vf2, 0x10($5)\n\t" \
         "sqc2 $vf3, 0x20($5)\n\t" \
         "sqc2 $vf4, 0x30($5)\n\t" \
-        "lw $2, 0x290(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(activeTag) "(%2)\n\t" \
         "sub $5, $15, $2\n\t" \
         "addi $7, $5, -0x10\n\t" \
         "blez $7, 29f\n\t" \
@@ -9548,9 +9512,9 @@
         "addiu $15, $15, 0x30\n\t" \
         "31:\n\t" \
         "add $14, $14, $3\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sq $2, 0x0($15)\n\t" \
-        "sw $15, 0x290(%2)\n\t" \
+        "sw $15, " OP_MD_SPR(activeTag) "(%2)\n\t" \
         "b 33f\n\t" \
         "addiu $15, $15, 0x10\n\t" \
         "32:\n\t" \
@@ -9675,9 +9639,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "34:\n\t" \
-        "lw $2, 0x1E4(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E4(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 11\n\t" \
         "add $4, %2, $4\n\t" \
@@ -9692,7 +9656,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 35b\n\t" \
-        "lw $3, 0x290(%2)\n\t" \
+        "lw $3, " OP_MD_SPR(activeTag) "(%2)\n\t" \
         "sub $5, $15, $3\n\t" \
         "addi $7, $5, -0x10\n\t" \
         "blez $7, 37f\n\t" \
@@ -9920,7 +9884,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -9928,12 +9892,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -9950,7 +9909,7 @@
         "beqz %1, 8f\n\t" \
         "addi $13, $13, 0x1\n\t" \
         "andi $13, $13, 0x1\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sll $3, $13, 11\n\t" \
         "add $15, %2, $3\n\t" \
         "addi $15, $15, 0x820\n\t" \
@@ -10076,9 +10035,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "5:\n\t" \
-        "lw $2, 0x1E0(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E0(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 11\n\t" \
         "add $4, %2, $4\n\t" \
@@ -10135,7 +10094,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -10143,12 +10102,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -10165,7 +10119,7 @@
         "beqz %1, 8f\n\t" \
         "addi $13, $13, 0x1\n\t" \
         "andi $13, $13, 0x1\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sll $3, $13, 11\n\t" \
         "add $15, %2, $3\n\t" \
         "addi $15, $15, 0x820\n\t" \
@@ -10325,9 +10279,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "5:\n\t" \
-        "lw $2, 0x1E0(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E0(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 11\n\t" \
         "add $4, %2, $4\n\t" \
@@ -10379,7 +10333,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -10387,12 +10341,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -10409,7 +10358,7 @@
         "beqz %1, 8f\n\t" \
         "addi $13, $13, 0x1\n\t" \
         "andi $13, $13, 0x1\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sll $3, $13, 11\n\t" \
         "add $15, %2, $3\n\t" \
         "addi $15, $15, 0x820\n\t" \
@@ -10559,9 +10508,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "5:\n\t" \
-        "lw $2, 0x1E4(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E4(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 11\n\t" \
         "add $4, %2, $4\n\t" \
@@ -10613,7 +10562,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -10621,12 +10570,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -10643,7 +10587,7 @@
         "beqz %1, 8f\n\t" \
         "addi $13, $13, 0x1\n\t" \
         "andi $13, $13, 0x1\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sll $3, $13, 11\n\t" \
         "add $15, %2, $3\n\t" \
         "addi $15, $15, 0x820\n\t" \
@@ -10838,9 +10782,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "5:\n\t" \
-        "lw $2, 0x1E4(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E4(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 11\n\t" \
         "add $4, %2, $4\n\t" \
@@ -10892,7 +10836,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -10900,12 +10844,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -10922,7 +10861,7 @@
         "beqz %1, 8f\n\t" \
         "addi $13, $13, 0x1\n\t" \
         "andi $13, $13, 0x1\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sll $3, $13, 11\n\t" \
         "add $15, %2, $3\n\t" \
         "addi $15, $15, 0x820\n\t" \
@@ -11048,9 +10987,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "5:\n\t" \
-        "lw $2, 0x1E0(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E0(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 11\n\t" \
         "add $4, %2, $4\n\t" \
@@ -11102,7 +11041,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %4) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -11110,12 +11049,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -11132,7 +11066,7 @@
         "beqz %1, 8f\n\t" \
         "addi $13, $13, 0x1\n\t" \
         "andi $13, $13, 0x1\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sll $3, $13, 11\n\t" \
         "add $15, %2, $3\n\t" \
         "addi $15, $15, 0x820\n\t" \
@@ -11293,9 +11227,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "5:\n\t" \
-        "lw $2, 0x1E0(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E0(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 11\n\t" \
         "add $4, %2, $4\n\t" \
@@ -11348,7 +11282,7 @@
         ".set noreorder\n\t" \
         "1:\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -11356,12 +11290,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -11378,7 +11307,7 @@
         "beqz %1, 9f\n\t" \
         "addi $13, $13, 0x1\n\t" \
         "andi $13, $13, 0x1\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sll $3, $13, 11\n\t" \
         "add $15, %2, $3\n\t" \
         "addi $15, $15, 0x820\n\t" \
@@ -11518,9 +11447,9 @@
         "bgtz %1, 3b\n\t" \
         "nop\n\t" \
         "6:\n\t" \
-        "lw $2, 0x1E0(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E0(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "beqz $14, 2b\n\t" \
         "sll $4, $13, 11\n\t" \
         "add $4, %2, $4\n\t" \
@@ -11573,7 +11502,7 @@
         ".set noreorder\n\t" \
         "1:\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -11581,12 +11510,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -11603,7 +11527,7 @@
         "beqz %1, 9f\n\t" \
         "addi $13, $13, 0x1\n\t" \
         "andi $13, $13, 0x1\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sll $3, $13, 11\n\t" \
         "add $15, %2, $3\n\t" \
         "addi $15, $15, 0x820\n\t" \
@@ -11777,9 +11701,9 @@
         "bgtz %1, 3b\n\t" \
         "nop\n\t" \
         "6:\n\t" \
-        "lw $2, 0x1E0(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E0(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "beqz $14, 2b\n\t" \
         "sll $4, $13, 11\n\t" \
         "add $4, %2, $4\n\t" \
@@ -11832,7 +11756,7 @@
         ".set noreorder\n\t" \
         "1:\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -11840,12 +11764,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -11862,7 +11781,7 @@
         "beqz %1, 9f\n\t" \
         "addi $13, $13, 0x1\n\t" \
         "andi $13, $13, 0x1\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sll $3, $13, 11\n\t" \
         "add $15, %2, $3\n\t" \
         "addi $15, $15, 0x820\n\t" \
@@ -12031,9 +11950,9 @@
         "bgtz %1, 3b\n\t" \
         "nop\n\t" \
         "6:\n\t" \
-        "lw $2, 0x1E4(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E4(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "beqz $14, 2b\n\t" \
         "sll $4, $13, 11\n\t" \
         "add $4, %2, $4\n\t" \
@@ -12086,7 +12005,7 @@
         ".set noreorder\n\t" \
         "1:\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -12094,12 +12013,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -12116,7 +12030,7 @@
         "beqz %1, 9f\n\t" \
         "addi $13, $13, 0x1\n\t" \
         "andi $13, $13, 0x1\n\t" \
-        "lq $2, 0x1F0(%2)\n\t" \
+        "lq $2, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sll $3, $13, 11\n\t" \
         "add $15, %2, $3\n\t" \
         "addi $15, $15, 0x820\n\t" \
@@ -12330,9 +12244,9 @@
         "bgtz %1, 3b\n\t" \
         "nop\n\t" \
         "6:\n\t" \
-        "lw $2, 0x1E4(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E4(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "beqz $14, 2b\n\t" \
         "sll $4, $13, 11\n\t" \
         "add $4, %2, $4\n\t" \
@@ -12387,18 +12301,18 @@
         "vmove.xyzw $vf28, $vf0\n\t" \
         "lui $9, 0xffff\n\t" \
         "dsrl32 $9, $9, 0\n\t" \
-        "lw $2, 0x20(%1)\n\t" \
+        "lw $2, %4(%1)\n\t" \
         "lqc2 $vf24, 0x0($2)\n\t" \
         "lqc2 $vf25, 0x10($2)\n\t" \
         "lqc2 $vf26, 0x20($2)\n\t" \
         "lqc2 $vf27, 0x30($2)\n\t" \
-        "lhu $10, 0x12(%0)\n\t" \
-        "lwu $8, 0x38(%1)\n\t" \
-        "lw $2, 0x44(%1)\n\t" \
+        "lhu $10, %3(%0)\n\t" \
+        "lwu $8, %5(%1)\n\t" \
+        "lw $2, %6(%1)\n\t" \
         "bnez $2, 4f\n\t" \
-        "lwu $7, 0x394(%2)\n\t" \
-        "lw $2, 0x20(%1)\n\t" \
-        "sw $2, 0x44(%1)\n\t" \
+        "lwu $7, %7(%2)\n\t" \
+        "lw $2, %4(%1)\n\t" \
+        "sw $2, %6(%1)\n\t" \
         "blez $10, 99f\n\t" \
         "1:\n\t" \
         "lh $2, 0x4($8)\n\t" \
@@ -12485,7 +12399,12 @@
         "addiu $7, $7, 0x10\n\t" \
         "99:\n\t" \
         ".set reorder\n\t" \
-        : : "r"(omd), "r"(req), "r"(spr) \
+        : : "r"(omd), "r"(req), "r"(spr), \
+            "i"(offsetof(OmdH, vc)), \
+            "i"(offsetof(OpMdDrawReq, matrix)), \
+            "i"(offsetof(OpMdDrawReq, geometry.tables.points)), \
+            "i"(offsetof(OpMdDrawReq, secondMatrix)), \
+            "i"(offsetof(ModelRenderScratch, vertices)) \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10")
 
 /* INLINE_ASM: VU0 directional light direction and color matrix load (func_002BCB60 / func_002BAF68).
@@ -12571,7 +12490,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -12579,12 +12498,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -12734,7 +12648,7 @@
         "ori $3, $0, 0x9000\n\t" \
         "pdivw $2, $3\n\t" \
         "lq $3, 0x100(%2)\n\t" \
-        "lq $4, 0x1F0(%2)\n\t" \
+        "lq $4, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "lq $6, 0x130(%2)\n\t" \
         "lq $2, 0x160(%2)\n\t" \
         "sq $3, 0x0($15)\n\t" \
@@ -12752,10 +12666,10 @@
         "4:\n\t" \
         "daddu $2, $0, $0\n\t" \
         "5:\n\t" \
-        "lhu $6, 0x2C0(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sll $2, $2, 4\n\t" \
-        "lw $3, 0x180(%2)\n\t" \
+        "lw $3, " OP_MD_SPR(orderingTable) "(%2)\n\t" \
         "add $2, $3, $2\n\t" \
         "sll $5, $14, 2\n\t" \
         "add $5, $5, %2\n\t" \
@@ -12779,15 +12693,15 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "7:\n\t" \
-        "lw $2, 0x1E0(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E0(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 12\n\t" \
         "add $4, %2, $4\n\t" \
         "addi $4, $4, 0x800\n\t" \
         "daddu $2, $14, $0\n\t" \
-        "lhu $3, 0x2C0(%2)\n\t" \
+        "lhu $3, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "addi $7, %2, 0x240\n\t" \
         "lw $5, %7(%2)\n\t" \
         "8:\n\t" \
@@ -12808,7 +12722,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 9b\n\t" \
-        "lhu $6, 0x2C2(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetQwords) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sw $4, 0x80($2)\n\t" \
         "lw $5, %7(%2)\n\t" \
@@ -12844,7 +12758,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -12852,12 +12766,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -13041,7 +12950,7 @@
         "ori $3, $0, 0x9000\n\t" \
         "pdivw $2, $3\n\t" \
         "lq $3, 0x100(%2)\n\t" \
-        "lq $4, 0x1F0(%2)\n\t" \
+        "lq $4, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "lq $5, 0x120(%2)\n\t" \
         "lq $6, 0x130(%2)\n\t" \
         "lq $2, 0x160(%2)\n\t" \
@@ -13061,10 +12970,10 @@
         "4:\n\t" \
         "daddu $2, $0, $0\n\t" \
         "5:\n\t" \
-        "lhu $6, 0x2C0(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sll $2, $2, 4\n\t" \
-        "lw $3, 0x180(%2)\n\t" \
+        "lw $3, " OP_MD_SPR(orderingTable) "(%2)\n\t" \
         "add $2, $3, $2\n\t" \
         "sll $5, $14, 2\n\t" \
         "add $5, $5, %2\n\t" \
@@ -13088,15 +12997,15 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "7:\n\t" \
-        "lw $2, 0x1E0(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E0(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 12\n\t" \
         "add $4, %2, $4\n\t" \
         "addi $4, $4, 0x800\n\t" \
         "daddu $2, $14, $0\n\t" \
-        "lhu $3, 0x2C0(%2)\n\t" \
+        "lhu $3, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "addi $7, %2, 0x240\n\t" \
         "lw $5, %7(%2)\n\t" \
         "8:\n\t" \
@@ -13117,7 +13026,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 9b\n\t" \
-        "lhu $6, 0x2C2(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetQwords) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sw $4, 0x80($2)\n\t" \
         "lw $5, %7(%2)\n\t" \
@@ -13153,7 +13062,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -13161,12 +13070,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -13349,7 +13253,7 @@
         "ori $3, $0, 0xC000\n\t" \
         "pdivw $2, $3\n\t" \
         "lq $3, 0x100(%2)\n\t" \
-        "lq $4, 0x1F0(%2)\n\t" \
+        "lq $4, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "lq $6, 0x130(%2)\n\t" \
         "lq $2, 0x160(%2)\n\t" \
         "sq $3, 0x0($15)\n\t" \
@@ -13367,10 +13271,10 @@
         "4:\n\t" \
         "daddu $2, $0, $0\n\t" \
         "5:\n\t" \
-        "lhu $6, 0x2C0(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sll $2, $2, 4\n\t" \
-        "lw $3, 0x180(%2)\n\t" \
+        "lw $3, " OP_MD_SPR(orderingTable) "(%2)\n\t" \
         "add $2, $3, $2\n\t" \
         "sll $5, $14, 2\n\t" \
         "add $5, $5, %2\n\t" \
@@ -13394,15 +13298,15 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "7:\n\t" \
-        "lw $2, 0x1E4(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E4(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 12\n\t" \
         "add $4, %2, $4\n\t" \
         "addi $4, $4, 0x800\n\t" \
         "daddu $2, $14, $0\n\t" \
-        "lhu $3, 0x2C0(%2)\n\t" \
+        "lhu $3, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "addi $7, %2, 0x240\n\t" \
         "lw $5, %7(%2)\n\t" \
         "8:\n\t" \
@@ -13423,7 +13327,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 9b\n\t" \
-        "lhu $6, 0x2C2(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetQwords) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sw $4, 0x80($2)\n\t" \
         "lw $5, %7(%2)\n\t" \
@@ -13459,7 +13363,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -13467,12 +13371,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -13700,7 +13599,7 @@
         "ori $3, $0, 0xC000\n\t" \
         "pdivw $2, $3\n\t" \
         "lq $3, 0x100(%2)\n\t" \
-        "lq $4, 0x1F0(%2)\n\t" \
+        "lq $4, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "lq $5, 0x120(%2)\n\t" \
         "lq $6, 0x130(%2)\n\t" \
         "lq $2, 0x160(%2)\n\t" \
@@ -13720,10 +13619,10 @@
         "4:\n\t" \
         "daddu $2, $0, $0\n\t" \
         "5:\n\t" \
-        "lhu $6, 0x2C0(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sll $2, $2, 4\n\t" \
-        "lw $3, 0x180(%2)\n\t" \
+        "lw $3, " OP_MD_SPR(orderingTable) "(%2)\n\t" \
         "add $2, $3, $2\n\t" \
         "sll $5, $14, 2\n\t" \
         "add $5, $5, %2\n\t" \
@@ -13747,15 +13646,15 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "7:\n\t" \
-        "lw $2, 0x1E4(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E4(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 12\n\t" \
         "add $4, %2, $4\n\t" \
         "addi $4, $4, 0x800\n\t" \
         "daddu $2, $14, $0\n\t" \
-        "lhu $3, 0x2C0(%2)\n\t" \
+        "lhu $3, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "addi $7, %2, 0x240\n\t" \
         "lw $5, %7(%2)\n\t" \
         "8:\n\t" \
@@ -13776,7 +13675,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 9b\n\t" \
-        "lhu $6, 0x2C2(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetQwords) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sw $4, 0x80($2)\n\t" \
         "lw $5, %7(%2)\n\t" \
@@ -13814,7 +13713,7 @@
         ".set noreorder\n\t" \
         ".set noat\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -13822,11 +13721,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -13840,7 +13735,7 @@
         "vitof0.xyzw $vf19, $vf19\n\t" \
         "vitof0.xyzw $vf20, $vf20\n\t" \
         "lw $3, %7(%2)\n\t" \
-        "sw $3, 0x2D4(%2)\n\t" \
+        "sw $3, " OP_MD_SPR(primitiveStart) "(%2)\n\t" \
         "addiu $3, $3, 0x10\n\t" \
         "sw $3, %7(%2)\n\t" \
         "1:\n\t" \
@@ -13970,9 +13865,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "5:\n\t" \
-        "lw $2, 0x1E0(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E0(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 12\n\t" \
         "add $4, %2, $4\n\t" \
@@ -13987,7 +13882,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 6b\n\t" \
-        "lhu $6, 0x2C2(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetQwords) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sw $4, 0x80($2)\n\t" \
         "lw $5, %7(%2)\n\t" \
@@ -14000,16 +13895,16 @@
         "addiu $4, $0, 0x100\n\t" \
         "sw $4, 0x0($2)\n\t" \
         "addi $13, $13, 0x1\n\t" \
-        "lw $3, 0x2D0(%2)\n\t" \
+        "lw $3, " OP_MD_SPR(dmaStart) "(%2)\n\t" \
         "sub $4, $6, $3\n\t" \
         "lui $7, 0xf\n\t" \
         "sltu $7, $4, $7\n\t" \
         "bnez $7, 1b\n\t" \
         "nop\n\t" \
         "lw $6, %7(%2)\n\t" \
-        "lw $5, 0x2D4(%2)\n\t" \
+        "lw $5, " OP_MD_SPR(primitiveStart) "(%2)\n\t" \
         "sub $2, $6, $5\n\t" \
-        "lhu $7, 0x2C0(%2)\n\t" \
+        "lhu $7, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "bnez $7, 7f\n\t" \
         "div $0, $2, $7\n\t" \
         "break 0, 7\n\t" \
@@ -14034,11 +13929,11 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 9b\n\t" \
-        "lq $3, 0x1F0(%2)\n\t" \
+        "lq $3, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sq $3, 0x0($5)\n\t" \
         "ori $2, $2, 0x8000\n\t" \
         "sw $2, 0x0($5)\n\t" \
-        "lw $4, 0x2D0(%2)\n\t" \
+        "lw $4, " OP_MD_SPR(dmaStart) "(%2)\n\t" \
         "sq $0, 0x0($4)\n\t" \
         "sub $2, $6, $4\n\t" \
         "srl $2, $2, 4\n\t" \
@@ -14046,13 +13941,13 @@
         "sw $2, 0x0($4)\n\t" \
         "addiu $2, $0, 0x2000\n\t" \
         "sh $2, 0x2($4)\n\t" \
-        "lw $2, 0x2D8(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(bucket) "(%2)\n\t" \
         "lw $3, 0x8($2)\n\t" \
         "sw $4, 0x8($2)\n\t" \
         "addiu $2, $2, 0x10\n\t" \
         "sw $4, 0x4($3)\n\t" \
         "sw $2, 0x4($4)\n\t" \
-        "sw $6, 0x2D0(%2)\n\t" \
+        "sw $6, " OP_MD_SPR(dmaStart) "(%2)\n\t" \
         "addiu $6, $6, 0x10\n\t" \
         "sw $6, %7(%2)\n\t" \
         "10:\n\t" \
@@ -14062,9 +13957,9 @@
         "nop\n\t" \
         "11:\n\t" \
         "lw $6, %7(%2)\n\t" \
-        "lw $5, 0x2D4(%2)\n\t" \
+        "lw $5, " OP_MD_SPR(primitiveStart) "(%2)\n\t" \
         "sub $2, $6, $5\n\t" \
-        "lhu $7, 0x2C0(%2)\n\t" \
+        "lhu $7, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "bnez $7, 12f\n\t" \
         "div $0, $2, $7\n\t" \
         "break 0, 7\n\t" \
@@ -14093,7 +13988,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 15b\n\t" \
-        "lq $3, 0x1F0(%2)\n\t" \
+        "lq $3, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sq $3, 0x0($5)\n\t" \
         "ori $2, $2, 0x8000\n\t" \
         "sw $2, 0x0($5)\n\t" \
@@ -14111,7 +14006,7 @@
         ".set noreorder\n\t" \
         ".set noat\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -14119,11 +14014,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -14144,7 +14035,7 @@
         "sq $5, 0x0($4)\n\t" \
         "sq $6, 0x10($4)\n\t" \
         "addiu $3, $3, 0x20\n\t" \
-        "sw $3, 0x2D4(%2)\n\t" \
+        "sw $3, " OP_MD_SPR(primitiveStart) "(%2)\n\t" \
         "addiu $3, $3, 0x10\n\t" \
         "sw $3, %7(%2)\n\t" \
         "1:\n\t" \
@@ -14308,9 +14199,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "5:\n\t" \
-        "lw $2, 0x1E0(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E0(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 12\n\t" \
         "add $4, %2, $4\n\t" \
@@ -14325,7 +14216,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 6b\n\t" \
-        "lhu $6, 0x2C2(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetQwords) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sw $4, 0x80($2)\n\t" \
         "lw $5, %7(%2)\n\t" \
@@ -14338,16 +14229,16 @@
         "addiu $4, $0, 0x100\n\t" \
         "sw $4, 0x0($2)\n\t" \
         "addi $13, $13, 0x1\n\t" \
-        "lw $3, 0x2D0(%2)\n\t" \
+        "lw $3, " OP_MD_SPR(dmaStart) "(%2)\n\t" \
         "sub $4, $6, $3\n\t" \
         "lui $7, 0xf\n\t" \
         "sltu $7, $4, $7\n\t" \
         "bnez $7, 1b\n\t" \
         "nop\n\t" \
         "lw $6, %7(%2)\n\t" \
-        "lw $5, 0x2D4(%2)\n\t" \
+        "lw $5, " OP_MD_SPR(primitiveStart) "(%2)\n\t" \
         "sub $2, $6, $5\n\t" \
-        "lhu $7, 0x2C0(%2)\n\t" \
+        "lhu $7, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "bnez $7, 7f\n\t" \
         "div $0, $2, $7\n\t" \
         "break 0, 7\n\t" \
@@ -14372,11 +14263,11 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 9b\n\t" \
-        "lq $3, 0x1F0(%2)\n\t" \
+        "lq $3, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sq $3, 0x0($5)\n\t" \
         "ori $2, $2, 0x8000\n\t" \
         "sw $2, 0x0($5)\n\t" \
-        "lw $4, 0x2D0(%2)\n\t" \
+        "lw $4, " OP_MD_SPR(dmaStart) "(%2)\n\t" \
         "sq $0, 0x0($4)\n\t" \
         "sub $2, $6, $4\n\t" \
         "srl $2, $2, 4\n\t" \
@@ -14384,13 +14275,13 @@
         "sw $2, 0x0($4)\n\t" \
         "addiu $2, $0, 0x2000\n\t" \
         "sh $2, 0x2($4)\n\t" \
-        "lw $2, 0x2D8(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(bucket) "(%2)\n\t" \
         "lw $3, 0x8($2)\n\t" \
         "sw $4, 0x8($2)\n\t" \
         "addiu $2, $2, 0x10\n\t" \
         "sw $4, 0x4($3)\n\t" \
         "sw $2, 0x4($4)\n\t" \
-        "sw $6, 0x2D0(%2)\n\t" \
+        "sw $6, " OP_MD_SPR(dmaStart) "(%2)\n\t" \
         "addiu $6, $6, 0x10\n\t" \
         "sw $6, %7(%2)\n\t" \
         "10:\n\t" \
@@ -14400,9 +14291,9 @@
         "nop\n\t" \
         "11:\n\t" \
         "lw $6, %7(%2)\n\t" \
-        "lw $5, 0x2D4(%2)\n\t" \
+        "lw $5, " OP_MD_SPR(primitiveStart) "(%2)\n\t" \
         "sub $2, $6, $5\n\t" \
-        "lhu $7, 0x2C0(%2)\n\t" \
+        "lhu $7, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "bnez $7, 12f\n\t" \
         "div $0, $2, $7\n\t" \
         "break 0, 7\n\t" \
@@ -14431,7 +14322,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 15b\n\t" \
-        "lq $3, 0x1F0(%2)\n\t" \
+        "lq $3, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sq $3, 0x0($5)\n\t" \
         "ori $2, $2, 0x8000\n\t" \
         "sw $2, 0x0($5)\n\t" \
@@ -14449,7 +14340,7 @@
         ".set noreorder\n\t" \
         ".set noat\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -14457,11 +14348,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -14475,7 +14362,7 @@
         "vitof0.xyzw $vf19, $vf19\n\t" \
         "vitof0.xyzw $vf20, $vf20\n\t" \
         "lw $3, %7(%2)\n\t" \
-        "sw $3, 0x2D4(%2)\n\t" \
+        "sw $3, " OP_MD_SPR(primitiveStart) "(%2)\n\t" \
         "addiu $3, $3, 0x10\n\t" \
         "sw $3, %7(%2)\n\t" \
         "1:\n\t" \
@@ -14629,9 +14516,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "5:\n\t" \
-        "lw $2, 0x1E4(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E4(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 12\n\t" \
         "add $4, %2, $4\n\t" \
@@ -14646,7 +14533,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 6b\n\t" \
-        "lhu $6, 0x2C2(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetQwords) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sw $4, 0x80($2)\n\t" \
         "lw $5, %7(%2)\n\t" \
@@ -14659,16 +14546,16 @@
         "addiu $4, $0, 0x100\n\t" \
         "sw $4, 0x0($2)\n\t" \
         "addi $13, $13, 0x1\n\t" \
-        "lw $3, 0x2D0(%2)\n\t" \
+        "lw $3, " OP_MD_SPR(dmaStart) "(%2)\n\t" \
         "sub $4, $6, $3\n\t" \
         "lui $7, 0xf\n\t" \
         "sltu $7, $4, $7\n\t" \
         "bnez $7, 1b\n\t" \
         "nop\n\t" \
         "lw $6, %7(%2)\n\t" \
-        "lw $5, 0x2D4(%2)\n\t" \
+        "lw $5, " OP_MD_SPR(primitiveStart) "(%2)\n\t" \
         "sub $2, $6, $5\n\t" \
-        "lhu $7, 0x2C0(%2)\n\t" \
+        "lhu $7, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "bnez $7, 7f\n\t" \
         "div $0, $2, $7\n\t" \
         "break 0, 7\n\t" \
@@ -14693,11 +14580,11 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 9b\n\t" \
-        "lq $3, 0x1F0(%2)\n\t" \
+        "lq $3, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sq $3, 0x0($5)\n\t" \
         "ori $2, $2, 0x8000\n\t" \
         "sw $2, 0x0($5)\n\t" \
-        "lw $4, 0x2D0(%2)\n\t" \
+        "lw $4, " OP_MD_SPR(dmaStart) "(%2)\n\t" \
         "sq $0, 0x0($4)\n\t" \
         "sub $2, $6, $4\n\t" \
         "srl $2, $2, 4\n\t" \
@@ -14705,13 +14592,13 @@
         "sw $2, 0x0($4)\n\t" \
         "addiu $2, $0, 0x2000\n\t" \
         "sh $2, 0x2($4)\n\t" \
-        "lw $2, 0x2D8(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(bucket) "(%2)\n\t" \
         "lw $3, 0x8($2)\n\t" \
         "sw $4, 0x8($2)\n\t" \
         "addiu $2, $2, 0x10\n\t" \
         "sw $4, 0x4($3)\n\t" \
         "sw $2, 0x4($4)\n\t" \
-        "sw $6, 0x2D0(%2)\n\t" \
+        "sw $6, " OP_MD_SPR(dmaStart) "(%2)\n\t" \
         "addiu $6, $6, 0x10\n\t" \
         "sw $6, %7(%2)\n\t" \
         "10:\n\t" \
@@ -14721,9 +14608,9 @@
         "nop\n\t" \
         "11:\n\t" \
         "lw $6, %7(%2)\n\t" \
-        "lw $5, 0x2D4(%2)\n\t" \
+        "lw $5, " OP_MD_SPR(primitiveStart) "(%2)\n\t" \
         "sub $2, $6, $5\n\t" \
-        "lhu $7, 0x2C0(%2)\n\t" \
+        "lhu $7, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "bnez $7, 12f\n\t" \
         "div $0, $2, $7\n\t" \
         "break 0, 7\n\t" \
@@ -14752,7 +14639,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 15b\n\t" \
-        "lq $3, 0x1F0(%2)\n\t" \
+        "lq $3, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sq $3, 0x0($5)\n\t" \
         "ori $2, $2, 0x8000\n\t" \
         "sw $2, 0x0($5)\n\t" \
@@ -14770,7 +14657,7 @@
         ".set noreorder\n\t" \
         ".set noat\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -14778,11 +14665,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -14803,7 +14686,7 @@
         "sq $5, 0x0($4)\n\t" \
         "sq $6, 0x10($4)\n\t" \
         "addiu $3, $3, 0x20\n\t" \
-        "sw $3, 0x2D4(%2)\n\t" \
+        "sw $3, " OP_MD_SPR(primitiveStart) "(%2)\n\t" \
         "addiu $3, $3, 0x10\n\t" \
         "sw $3, %7(%2)\n\t" \
         "1:\n\t" \
@@ -15002,9 +14885,9 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "5:\n\t" \
-        "lw $2, 0x1E4(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E4(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 12\n\t" \
         "add $4, %2, $4\n\t" \
@@ -15019,7 +14902,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 6b\n\t" \
-        "lhu $6, 0x2C2(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetQwords) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sw $4, 0x80($2)\n\t" \
         "lw $5, %7(%2)\n\t" \
@@ -15032,16 +14915,16 @@
         "addiu $4, $0, 0x100\n\t" \
         "sw $4, 0x0($2)\n\t" \
         "addi $13, $13, 0x1\n\t" \
-        "lw $3, 0x2D0(%2)\n\t" \
+        "lw $3, " OP_MD_SPR(dmaStart) "(%2)\n\t" \
         "sub $4, $6, $3\n\t" \
         "lui $7, 0xf\n\t" \
         "sltu $7, $4, $7\n\t" \
         "bnez $7, 1b\n\t" \
         "nop\n\t" \
         "lw $6, %7(%2)\n\t" \
-        "lw $5, 0x2D4(%2)\n\t" \
+        "lw $5, " OP_MD_SPR(primitiveStart) "(%2)\n\t" \
         "sub $2, $6, $5\n\t" \
-        "lhu $7, 0x2C0(%2)\n\t" \
+        "lhu $7, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "bnez $7, 7f\n\t" \
         "div $0, $2, $7\n\t" \
         "break 0, 7\n\t" \
@@ -15066,11 +14949,11 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 9b\n\t" \
-        "lq $3, 0x1F0(%2)\n\t" \
+        "lq $3, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sq $3, 0x0($5)\n\t" \
         "ori $2, $2, 0x8000\n\t" \
         "sw $2, 0x0($5)\n\t" \
-        "lw $4, 0x2D0(%2)\n\t" \
+        "lw $4, " OP_MD_SPR(dmaStart) "(%2)\n\t" \
         "sq $0, 0x0($4)\n\t" \
         "sub $2, $6, $4\n\t" \
         "srl $2, $2, 4\n\t" \
@@ -15078,13 +14961,13 @@
         "sw $2, 0x0($4)\n\t" \
         "addiu $2, $0, 0x2000\n\t" \
         "sh $2, 0x2($4)\n\t" \
-        "lw $2, 0x2D8(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(bucket) "(%2)\n\t" \
         "lw $3, 0x8($2)\n\t" \
         "sw $4, 0x8($2)\n\t" \
         "addiu $2, $2, 0x10\n\t" \
         "sw $4, 0x4($3)\n\t" \
         "sw $2, 0x4($4)\n\t" \
-        "sw $6, 0x2D0(%2)\n\t" \
+        "sw $6, " OP_MD_SPR(dmaStart) "(%2)\n\t" \
         "addiu $6, $6, 0x10\n\t" \
         "sw $6, %7(%2)\n\t" \
         "10:\n\t" \
@@ -15094,9 +14977,9 @@
         "nop\n\t" \
         "11:\n\t" \
         "lw $6, %7(%2)\n\t" \
-        "lw $5, 0x2D4(%2)\n\t" \
+        "lw $5, " OP_MD_SPR(primitiveStart) "(%2)\n\t" \
         "sub $2, $6, $5\n\t" \
-        "lhu $7, 0x2C0(%2)\n\t" \
+        "lhu $7, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "bnez $7, 12f\n\t" \
         "div $0, $2, $7\n\t" \
         "break 0, 7\n\t" \
@@ -15125,7 +15008,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 15b\n\t" \
-        "lq $3, 0x1F0(%2)\n\t" \
+        "lq $3, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "sq $3, 0x0($5)\n\t" \
         "ori $2, $2, 0x8000\n\t" \
         "sw $2, 0x0($5)\n\t" \
@@ -15145,7 +15028,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -15153,12 +15036,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -15293,7 +15171,7 @@
         "ori $3, $0, 0x9000\n\t" \
         "pdivw $2, $3\n\t" \
         "lq $3, 0x100(%2)\n\t" \
-        "lq $4, 0x1F0(%2)\n\t" \
+        "lq $4, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "lq $6, 0x130(%2)\n\t" \
         "lq $2, 0x160(%2)\n\t" \
         "sq $3, 0x0($15)\n\t" \
@@ -15311,10 +15189,10 @@
         "4:\n\t" \
         "daddu $2, $0, $0\n\t" \
         "5:\n\t" \
-        "lhu $6, 0x2C0(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sll $2, $2, 4\n\t" \
-        "lw $3, 0x180(%2)\n\t" \
+        "lw $3, " OP_MD_SPR(orderingTable) "(%2)\n\t" \
         "add $2, $3, $2\n\t" \
         "sll $5, $14, 2\n\t" \
         "add $5, $5, %2\n\t" \
@@ -15338,15 +15216,15 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "7:\n\t" \
-        "lw $2, 0x1E0(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E0(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 12\n\t" \
         "add $4, %2, $4\n\t" \
         "addi $4, $4, 0x800\n\t" \
         "daddu $2, $14, $0\n\t" \
-        "lhu $3, 0x2C0(%2)\n\t" \
+        "lhu $3, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "addi $7, %2, 0x240\n\t" \
         "lw $5, %7(%2)\n\t" \
         "8:\n\t" \
@@ -15367,7 +15245,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 9b\n\t" \
-        "lhu $6, 0x2C2(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetQwords) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sw $4, 0x80($2)\n\t" \
         "lw $5, %7(%2)\n\t" \
@@ -15403,7 +15281,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -15411,12 +15289,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -15585,7 +15458,7 @@
         "ori $3, $0, 0x9000\n\t" \
         "pdivw $2, $3\n\t" \
         "lq $3, 0x100(%2)\n\t" \
-        "lq $4, 0x1F0(%2)\n\t" \
+        "lq $4, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "lq $5, 0x120(%2)\n\t" \
         "lq $6, 0x130(%2)\n\t" \
         "lq $2, 0x160(%2)\n\t" \
@@ -15605,10 +15478,10 @@
         "4:\n\t" \
         "daddu $2, $0, $0\n\t" \
         "5:\n\t" \
-        "lhu $6, 0x2C0(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sll $2, $2, 4\n\t" \
-        "lw $3, 0x180(%2)\n\t" \
+        "lw $3, " OP_MD_SPR(orderingTable) "(%2)\n\t" \
         "add $2, $3, $2\n\t" \
         "sll $5, $14, 2\n\t" \
         "add $5, $5, %2\n\t" \
@@ -15632,15 +15505,15 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "7:\n\t" \
-        "lw $2, 0x1E0(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E0(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 12\n\t" \
         "add $4, %2, $4\n\t" \
         "addi $4, $4, 0x800\n\t" \
         "daddu $2, $14, $0\n\t" \
-        "lhu $3, 0x2C0(%2)\n\t" \
+        "lhu $3, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "addi $7, %2, 0x240\n\t" \
         "lw $5, %7(%2)\n\t" \
         "8:\n\t" \
@@ -15661,7 +15534,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 9b\n\t" \
-        "lhu $6, 0x2C2(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetQwords) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sw $4, 0x80($2)\n\t" \
         "lw $5, %7(%2)\n\t" \
@@ -15697,7 +15570,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -15705,12 +15578,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -15870,7 +15738,7 @@
         "ori $3, $0, 0xC000\n\t" \
         "pdivw $2, $3\n\t" \
         "lq $3, 0x100(%2)\n\t" \
-        "lq $4, 0x1F0(%2)\n\t" \
+        "lq $4, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "lq $6, 0x130(%2)\n\t" \
         "lq $2, 0x160(%2)\n\t" \
         "sq $3, 0x0($15)\n\t" \
@@ -15888,10 +15756,10 @@
         "4:\n\t" \
         "daddu $2, $0, $0\n\t" \
         "5:\n\t" \
-        "lhu $6, 0x2C0(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sll $2, $2, 4\n\t" \
-        "lw $3, 0x180(%2)\n\t" \
+        "lw $3, " OP_MD_SPR(orderingTable) "(%2)\n\t" \
         "add $2, $3, $2\n\t" \
         "sll $5, $14, 2\n\t" \
         "add $5, $5, %2\n\t" \
@@ -15915,15 +15783,15 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "7:\n\t" \
-        "lw $2, 0x1E4(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E4(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 12\n\t" \
         "add $4, %2, $4\n\t" \
         "addi $4, $4, 0x800\n\t" \
         "daddu $2, $14, $0\n\t" \
-        "lhu $3, 0x2C0(%2)\n\t" \
+        "lhu $3, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "addi $7, %2, 0x240\n\t" \
         "lw $5, %7(%2)\n\t" \
         "8:\n\t" \
@@ -15944,7 +15812,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 9b\n\t" \
-        "lhu $6, 0x2C2(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetQwords) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sw $4, 0x80($2)\n\t" \
         "lw $5, %7(%2)\n\t" \
@@ -15980,7 +15848,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -15988,12 +15856,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -16198,7 +16061,7 @@
         "ori $3, $0, 0xC000\n\t" \
         "pdivw $2, $3\n\t" \
         "lq $3, 0x100(%2)\n\t" \
-        "lq $4, 0x1F0(%2)\n\t" \
+        "lq $4, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "lq $5, 0x120(%2)\n\t" \
         "lq $6, 0x130(%2)\n\t" \
         "lq $2, 0x160(%2)\n\t" \
@@ -16218,10 +16081,10 @@
         "4:\n\t" \
         "daddu $2, $0, $0\n\t" \
         "5:\n\t" \
-        "lhu $6, 0x2C0(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sll $2, $2, 4\n\t" \
-        "lw $3, 0x180(%2)\n\t" \
+        "lw $3, " OP_MD_SPR(orderingTable) "(%2)\n\t" \
         "add $2, $3, $2\n\t" \
         "sll $5, $14, 2\n\t" \
         "add $5, $5, %2\n\t" \
@@ -16245,15 +16108,15 @@
         "bgtz %1, 2b\n\t" \
         "nop\n\t" \
         "7:\n\t" \
-        "lw $2, 0x1E4(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E4(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "beqz $14, 1b\n\t" \
         "sll $4, $13, 12\n\t" \
         "add $4, %2, $4\n\t" \
         "addi $4, $4, 0x800\n\t" \
         "daddu $2, $14, $0\n\t" \
-        "lhu $3, 0x2C0(%2)\n\t" \
+        "lhu $3, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "addi $7, %2, 0x240\n\t" \
         "lw $5, %7(%2)\n\t" \
         "8:\n\t" \
@@ -16274,7 +16137,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 9b\n\t" \
-        "lhu $6, 0x2C2(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetQwords) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sw $4, 0x80($2)\n\t" \
         "lw $5, %7(%2)\n\t" \
@@ -16311,7 +16174,7 @@
         ".set noreorder\n\t" \
         "1:\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -16319,12 +16182,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -16471,7 +16329,7 @@
         "ori $3, $0, 0x9000\n\t" \
         "pdivw $2, $3\n\t" \
         "lq $3, 0x100(%2)\n\t" \
-        "lq $4, 0x1F0(%2)\n\t" \
+        "lq $4, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "lq $6, 0x130(%2)\n\t" \
         "lq $2, 0x160(%2)\n\t" \
         "sq $3, 0x0($15)\n\t" \
@@ -16489,10 +16347,10 @@
         "5:\n\t" \
         "daddu $2, $0, $0\n\t" \
         "6:\n\t" \
-        "lhu $6, 0x2C0(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sll $2, $2, 4\n\t" \
-        "lw $3, 0x180(%2)\n\t" \
+        "lw $3, " OP_MD_SPR(orderingTable) "(%2)\n\t" \
         "add $2, $3, $2\n\t" \
         "sll $5, $14, 2\n\t" \
         "add $5, $5, %2\n\t" \
@@ -16517,15 +16375,15 @@
         "bgtz %1, 3b\n\t" \
         "nop\n\t" \
         "8:\n\t" \
-        "lw $2, 0x1E0(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E0(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "beqz $14, 2b\n\t" \
         "sll $4, $13, 12\n\t" \
         "add $4, %2, $4\n\t" \
         "addi $4, $4, 0x800\n\t" \
         "daddu $2, $14, $0\n\t" \
-        "lhu $3, 0x2C0(%2)\n\t" \
+        "lhu $3, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "addi $7, %2, 0x240\n\t" \
         "lw $5, %7(%2)\n\t" \
         "9:\n\t" \
@@ -16546,7 +16404,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 10b\n\t" \
-        "lhu $6, 0x2C2(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetQwords) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sw $4, 0x80($2)\n\t" \
         "lw $5, %7(%2)\n\t" \
@@ -16583,7 +16441,7 @@
         ".set noreorder\n\t" \
         "1:\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -16591,12 +16449,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -16777,7 +16630,7 @@
         "ori $3, $0, 0x9000\n\t" \
         "pdivw $2, $3\n\t" \
         "lq $3, 0x100(%2)\n\t" \
-        "lq $4, 0x1F0(%2)\n\t" \
+        "lq $4, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "lq $5, 0x120(%2)\n\t" \
         "lq $6, 0x130(%2)\n\t" \
         "lq $2, 0x160(%2)\n\t" \
@@ -16797,10 +16650,10 @@
         "5:\n\t" \
         "daddu $2, $0, $0\n\t" \
         "6:\n\t" \
-        "lhu $6, 0x2C0(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sll $2, $2, 4\n\t" \
-        "lw $3, 0x180(%2)\n\t" \
+        "lw $3, " OP_MD_SPR(orderingTable) "(%2)\n\t" \
         "add $2, $3, $2\n\t" \
         "sll $5, $14, 2\n\t" \
         "add $5, $5, %2\n\t" \
@@ -16825,15 +16678,15 @@
         "bgtz %1, 3b\n\t" \
         "nop\n\t" \
         "8:\n\t" \
-        "lw $2, 0x1E0(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E0(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(triangles) "(%2)\n\t" \
         "beqz $14, 2b\n\t" \
         "sll $4, $13, 12\n\t" \
         "add $4, %2, $4\n\t" \
         "addi $4, $4, 0x800\n\t" \
         "daddu $2, $14, $0\n\t" \
-        "lhu $3, 0x2C0(%2)\n\t" \
+        "lhu $3, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "addi $7, %2, 0x240\n\t" \
         "lw $5, %7(%2)\n\t" \
         "9:\n\t" \
@@ -16854,7 +16707,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 10b\n\t" \
-        "lhu $6, 0x2C2(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetQwords) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sw $4, 0x80($2)\n\t" \
         "lw $5, %7(%2)\n\t" \
@@ -16891,7 +16744,7 @@
         ".set noreorder\n\t" \
         "1:\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -16899,12 +16752,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -17081,7 +16929,7 @@
         "ori $3, $0, 0xC000\n\t" \
         "pdivw $2, $3\n\t" \
         "lq $3, 0x100(%2)\n\t" \
-        "lq $4, 0x1F0(%2)\n\t" \
+        "lq $4, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "lq $6, 0x130(%2)\n\t" \
         "lq $2, 0x160(%2)\n\t" \
         "sq $3, 0x0($15)\n\t" \
@@ -17099,10 +16947,10 @@
         "5:\n\t" \
         "daddu $2, $0, $0\n\t" \
         "6:\n\t" \
-        "lhu $6, 0x2C0(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sll $2, $2, 4\n\t" \
-        "lw $3, 0x180(%2)\n\t" \
+        "lw $3, " OP_MD_SPR(orderingTable) "(%2)\n\t" \
         "add $2, $3, $2\n\t" \
         "sll $5, $14, 2\n\t" \
         "add $5, $5, %2\n\t" \
@@ -17127,15 +16975,15 @@
         "bgtz %1, 3b\n\t" \
         "nop\n\t" \
         "8:\n\t" \
-        "lw $2, 0x1E4(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E4(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "beqz $14, 2b\n\t" \
         "sll $4, $13, 12\n\t" \
         "add $4, %2, $4\n\t" \
         "addi $4, $4, 0x800\n\t" \
         "daddu $2, $14, $0\n\t" \
-        "lhu $3, 0x2C0(%2)\n\t" \
+        "lhu $3, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "addi $7, %2, 0x240\n\t" \
         "lw $5, %7(%2)\n\t" \
         "9:\n\t" \
@@ -17156,7 +17004,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 10b\n\t" \
-        "lhu $6, 0x2C2(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetQwords) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sw $4, 0x80($2)\n\t" \
         "lw $5, %7(%2)\n\t" \
@@ -17193,7 +17041,7 @@
         ".set noreorder\n\t" \
         "1:\n\t" \
         OP_MD_SAVE_S012_ASM(%2, %5) \
-        "lw $18, 0x300(%2)\n\t" \
+        "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
         "lui $10, 0xffff\n\t" \
@@ -17201,12 +17049,7 @@
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "lbu $2, 0x1F7(%2)\n\t" \
-        "srl $2, $2, 4\n\t" \
-        "addiu $2, $2, 0x2\n\t" \
-        "sh $2, 0x2C2(%2)\n\t" \
-        "sll $2, $2, 4\n\t" \
-        "sh $2, 0x2C0(%2)\n\t" \
+        OP_MD_PACKET_SIZE_ASM("addiu $2, $2, 0x2\n\t") \
         "daddu $13, $0, $0\n\t" \
         "lui $2, 0x100\n\t" \
         "lui $3, 0xffff\n\t" \
@@ -17428,7 +17271,7 @@
         "ori $3, $0, 0xC000\n\t" \
         "pdivw $2, $3\n\t" \
         "lq $3, 0x100(%2)\n\t" \
-        "lq $4, 0x1F0(%2)\n\t" \
+        "lq $4, " OP_MD_SPR(primitiveTag) "(%2)\n\t" \
         "lq $5, 0x120(%2)\n\t" \
         "lq $6, 0x130(%2)\n\t" \
         "lq $2, 0x160(%2)\n\t" \
@@ -17448,10 +17291,10 @@
         "5:\n\t" \
         "daddu $2, $0, $0\n\t" \
         "6:\n\t" \
-        "lhu $6, 0x2C0(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sll $2, $2, 4\n\t" \
-        "lw $3, 0x180(%2)\n\t" \
+        "lw $3, " OP_MD_SPR(orderingTable) "(%2)\n\t" \
         "add $2, $3, $2\n\t" \
         "sll $5, $14, 2\n\t" \
         "add $5, $5, %2\n\t" \
@@ -17476,15 +17319,15 @@
         "bgtz %1, 3b\n\t" \
         "nop\n\t" \
         "8:\n\t" \
-        "lw $2, 0x1E4(%2)\n\t" \
+        "lw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "add $2, $2, $14\n\t" \
-        "sw $2, 0x1E4(%2)\n\t" \
+        "sw $2, " OP_MD_SPR(quads) "(%2)\n\t" \
         "beqz $14, 2b\n\t" \
         "sll $4, $13, 12\n\t" \
         "add $4, %2, $4\n\t" \
         "addi $4, $4, 0x800\n\t" \
         "daddu $2, $14, $0\n\t" \
-        "lhu $3, 0x2C0(%2)\n\t" \
+        "lhu $3, " OP_MD_SPR(packetBytes) "(%2)\n\t" \
         "addi $7, %2, 0x240\n\t" \
         "lw $5, %7(%2)\n\t" \
         "9:\n\t" \
@@ -17505,7 +17348,7 @@
         "nop\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 10b\n\t" \
-        "lhu $6, 0x2C2(%2)\n\t" \
+        "lhu $6, " OP_MD_SPR(packetQwords) "(%2)\n\t" \
         "multu $6, $14\n\t" \
         "sw $4, 0x80($2)\n\t" \
         "lw $5, %7(%2)\n\t" \

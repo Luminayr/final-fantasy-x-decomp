@@ -767,8 +767,6 @@ end:
     VU0_SQC2(17, 0, max);
 }
 
-#include "op_md_vu0.h"
-
 extern u8 D_006F3B20[];
 extern u8 D_00703FA0[];
 extern u32 D_003F3900[];
@@ -869,7 +867,15 @@ typedef struct {
     ModelScratchMatrix clipMatrix;
     ModelScratchMatrix modelMatrix;
     ModelGifTag clipTag;
-    u8 pad290[0x50];
+    ModelGifTag *activeTag;
+    u8 pad294[0x2C];
+    u16 packetBytes, packetQwords;
+    u8 pad2C4[0x0C];
+    /* The one8 path clears the three pointers together with sq. */
+    u8 *dmaStart;
+    u8 *primitiveStart;
+    u8 *bucket;
+    u8 pad2DC[4];
     ModelGifTag adTag;
     u8 pad2F0[0x10];
     /* Only the first five quadwords of the request are copied. The VU
@@ -899,6 +905,8 @@ typedef char ModelRenderSlotCheck[
      offsetof(ModelRenderScratch, state.shading.specular) == offsetof(ModelRenderScratch, state.shading.color) + 32 &&
      offsetof(ModelRenderScratch, savedS1) == offsetof(ModelRenderScratch, savedS2) + 16 &&
      offsetof(ModelRenderScratch, savedS0) == offsetof(ModelRenderScratch, savedS2) + 32) ? 1 : -1];
+
+#include "op_md_vu0.h"
 
 #define MODEL_RENDER(spr) ((ModelRenderScratch *)(spr))
 
