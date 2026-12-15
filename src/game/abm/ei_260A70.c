@@ -2168,7 +2168,7 @@ void *func_00265F18(void) {
 
 int func_00265F28(void)
 {
-    return 0x8B;
+    return CAPTURE_GROUP_ENTRY_COUNT;
 }
 
 float func_00265F30(int i) {

@@ -981,41 +981,41 @@ char *func_0014F1C0(int id)
     return s;
 }
 
-int func_0014F228(int mode,int group,int minimum, int unused)
+int func_0014F228(int mode, int group, int minimum, int unused)
 {
-    int result=0;
-    int total=func_00265F28();
+    int result = 0;
+    int total = func_00265F28();
     int i;
-    Rec36E230 *table = D_0036E230;
-    switch(mode) {
+    MonsterCaptureEntry (*table)[CAPTURE_GROUP_ENTRY_COUNT] = &D_0036E230;
+
+    switch (mode) {
     case 2:
-        for(i=0;i<total;i++)
-            if(MsGetMonsterCapture(i)>=minimum) result++;
+        for (i = 0; i < total; i++) {
+            if (MsGetMonsterCapture(i) >= minimum) result++;
+        }
         break;
-    case 1: {
+    case 1:
         i = 0;
         if (total > 0) {
-        unsigned short *entry = &table[0].h04;
-        for(;i<total;i++) {
-            int value = *entry;
-            entry += 4;
-            if(value==group && MsGetMonsterCapture(i)>=minimum) result++;
-        }
+            u8 *field = (u8 *)table + offsetof(MonsterCaptureEntry, group1);
+            for (; i < total; i++) {
+                int value = *(u16 *)field;
+                field += sizeof(MonsterCaptureEntry);
+                if (value == group && MsGetMonsterCapture(i) >= minimum) result++;
+            }
         }
         break;
-    }
-    case 0: {
+    case 0:
         i = 0;
         if (total > 0) {
-        unsigned short *entry = &table[0].h02;
-        for(;i<total;i++) {
-            int value = *entry;
-            entry += 4;
-            if(value==group && MsGetMonsterCapture(i)>=minimum) result++;
-        }
+            u8 *field = (u8 *)table + offsetof(MonsterCaptureEntry, group0);
+            for (; i < total; i++) {
+                int value = *(u16 *)field;
+                field += sizeof(MonsterCaptureEntry);
+                if (value == group && MsGetMonsterCapture(i) >= minimum) result++;
+            }
         }
         break;
-    }
     }
     return result;
 }

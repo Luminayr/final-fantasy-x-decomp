@@ -111,9 +111,9 @@ int MsCalcCommand(BattleCommand *a0, int a1) {
                                 slot->stolenGil = 0;
                             }
                             if (((cmd->flags >> 18) & 1) && ((caster->params.abilityFlags[2] >> 2) & 1) && D_003172F0.f2115 == 0) {
-                                tgt->fA90 = 1;
+                                tgt->captureOnDeath = 1;
                             } else {
-                                tgt->fA90 = 0;
+                                tgt->captureOnDeath = 0;
                             }
                         }
                     } else {

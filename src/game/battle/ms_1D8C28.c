@@ -1076,7 +1076,7 @@ void MsPoisonProcess(int id, BtlChr *c) {
 
     c->fAB8 = 0;
     if (id == D_003172F0.f2114) {
-        c->fA90 = 0;
+        c->captureOnDeath = 0;
         MsResetDirMove(c);
         c->fDC = 1;
         v = (u32)(c->params.maxHp * c->params.f27A) / 100;

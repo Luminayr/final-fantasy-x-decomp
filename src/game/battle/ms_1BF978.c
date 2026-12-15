@@ -178,11 +178,11 @@ void func_001BFEA8(int vArg) {
     D_00319368 = v;
 }
 
-void *func_001BFEB8(void) {
+u16 *func_001BFEB8(void) {
     return D_0031D69C;
 }
 
-void *func_001BFEC8(void) {
+u16 *func_001BFEC8(void) {
     return D_0031D6BC;
 }
 

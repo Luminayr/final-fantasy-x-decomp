@@ -3059,8 +3059,8 @@ typedef struct BtlChr {
     s32 fA84;
     BattleParticipation participation;
     BattleCondition condition;
-    s8 fA90;
-    s8 fA91;
+    s8 captureOnDeath;
+    s8 captureResult;
     s8 fA92;
     s8 fA93;
     s8 fA94;
@@ -3332,6 +3332,25 @@ typedef struct SaveCommandUse {
     u16 bits[22];
 } SaveCommandUse;
 
+/* The script table at D_0036E230 contains 139 eight-byte records. */
+enum { CAPTURE_GROUP_ENTRY_COUNT = 139 };
+typedef struct MonsterCaptureEntry {
+    u16 monsterId;
+    u16 group0; /* ATEL mode 0, values 1000..1015 */
+    u16 group1; /* ATEL mode 1, values 2..14 and 100..102 */
+    u16 reserved;
+} MonsterCaptureEntry;
+
+/* Bitsets use the low four ID bits as the bit index in a halfword. */
+typedef struct SaveBattleHistory {
+    u16 itemsGained[16]; /* D_0031D69C */
+    u16 itemsSpent[16]; /* D_0031D6BC */
+    u8 monsterCaptures[512]; /* DEBT(TYPE): ATEL can pass unchecked 12-bit indices. */
+    u16 monstersMet[32]; /* D_0031D8DC */
+    u16 monstersDefeated[32]; /* D_0031D91C */
+    u16 keyItems[8];
+} SaveBattleHistory;
+
 typedef struct SaveData {
     /* 0x00 */ AtelEventLocation location;
     /* 0x10 */ union {
@@ -3380,9 +3399,7 @@ typedef struct SaveData {
     u8 pad3DCC[0x3ECC - 0x3DCC];
     u16 itemIds[256];
     u8 itemCounts[256];
-    u8 pad41CC[0x420C - 0x41CC];
-    u8 monsterCaptures[0x280]; /* DEBT(TYPE): indexed up to 0xFFF by MsGetMonsterCapture */
-    u16 bits[8]; /* 0x448C: 128 event bits */
+    SaveBattleHistory history;
     SaveEquipment equipment[200]; /* 0x449C, also addressed as D_0031D96C */
     PartySlot slot[18]; /* D_0031EA9C..D_0031F504 */
     SaveCommandUse commandUse[18]; /* D_0031F504..D_0031F81C */

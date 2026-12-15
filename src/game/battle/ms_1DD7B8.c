@@ -37,7 +37,7 @@ int MsImportantGet(int i) {
     if (i < 0x80) {
         int w = i / 16;
         int m = 1 << (i & 0xF);
-        if (D_003194D0.bits[w] & m) {
+        if (D_003194D0.history.keyItems[w] & m) {
             return 1;
         }
     }
@@ -48,7 +48,7 @@ void MsImportantSet(int i)
 {
     i &= 0xFFF;
     if (i < 0x80) {
-        D_003194D0.bits[i / 16] |= 1 << (i & 0xF);
+        D_003194D0.history.keyItems[i / 16] |= 1 << (i & 0xF);
     }
 }
 
@@ -56,7 +56,7 @@ void func_001DD998(int i)
 {
     i &= 0xFFF;
     if (i < 0x80) {
-        D_003194D0.bits[i / 16] &= ~(1 << (i & 0xF));
+        D_003194D0.history.keyItems[i / 16] &= ~(1 << (i & 0xF));
     }
 }
 

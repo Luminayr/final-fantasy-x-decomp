@@ -23,7 +23,7 @@ extern u8 D_0056E528[];
 extern u8 D_0056E538[];
 extern u8 D_0031B6BC[];
 extern void func_001ACE18(s32);
-extern void *func_001BFEB8(void);
+extern u16 *func_001BFEB8(void);
 extern void MsInitSaveWeaponEquipFlag(void);
 extern void TkInitSaveWork(void);
 extern void func_00265B58(void *);

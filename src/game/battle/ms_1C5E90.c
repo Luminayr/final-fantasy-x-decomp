@@ -497,10 +497,10 @@ int MsDamageCheckDeath(int a, int b, int c, int d) {
             u16 cap;
             MsSetMonsterCheck(cb->fE, MsGetSaveMonsterDefeat());
             cap = cb->params.captureId;
-            if (cb->fA90 != 0) {
-                cb->fA90 = MsMonsterCapture(b, cap);
+            if (cb->captureOnDeath != 0) {
+                cb->captureOnDeath = MsMonsterCapture(b, cap);
             }
-            cb->fA91 = cb->fA90;
+            cb->captureResult = cb->captureOnDeath;
             D_003172F0.defeatedMonsters++;
             MsSaveAddInfoData(a, 1);
             if (cb->overkillRemaining <= 0 && D_003172F0.f44 == 0) {
@@ -508,7 +508,7 @@ int MsDamageCheckDeath(int a, int b, int c, int d) {
                 MsNumberRegist(b, 5, -1, -1, 0, 0, 0x81);
             }
         } else {
-            cb->fA90 = 0;
+            cb->captureOnDeath = 0;
         }
         MsSaveAddInfoData(b, 2);
         {
@@ -587,7 +587,7 @@ int MsSetDeath(int id, int arg1) {
             }
             if (0) {
             L_no_A8D:
-                if (c->fA90 != 0) {
+                if (c->captureOnDeath != 0) {
                     MsDeathEffectStart(id, 2);
                     MsSetMotion(id, 0x40, 1, 0, arg1, 0, 0);
                 } else {
@@ -657,8 +657,8 @@ void MsRelife(int id, BtlChr *c, int full) {
     c->condition.bytes.escaped = 0;
     c->condition.bytes.stone = 0;
     c->condition.bytes.fA8F = 0;
-    c->fA90 = 0;
-    c->fA91 = 0;
+    c->captureOnDeath = 0;
+    c->captureResult = 0;
     c->fAD7 = 0;
     c->params.f3C0 = 0;
     c->params.f3C1 = 0;

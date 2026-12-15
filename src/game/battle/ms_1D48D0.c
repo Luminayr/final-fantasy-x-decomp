@@ -1450,7 +1450,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 if (c->participation.bytes.active != 0 && MsGetChrStatStone(i) == 0 && ((c->params.statusFlags2 >> 8) & 1) == 0) sum++;
                 break;
             case 342:
-                sum += c->fA91;
+                sum += c->captureResult;
                 break;
             case 343:
                 sum += c->f1C6;

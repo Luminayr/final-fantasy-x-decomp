@@ -525,7 +525,7 @@ int MsSystemMessageCheck(void) {
 
 int MsGetMonsterCapture(int i)
 {
-    return D_003194D0.monsterCaptures[i & 0xFFF];
+    return D_003194D0.history.monsterCaptures[i & 0xFFF];
 }
 
 void MsSetMonsterCheck(int i, u16 *bits)
@@ -557,7 +557,7 @@ int func_001E19A8(int idx, int delta)
         if (v > 10) {
             v = 10;
         }
-        D_003194D0.monsterCaptures[i] = v;
+        D_003194D0.history.monsterCaptures[i] = v;
     }
     return v;
 }

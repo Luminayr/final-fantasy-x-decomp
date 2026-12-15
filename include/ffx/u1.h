@@ -94,14 +94,7 @@ void func_0014C3A8(void);
 void func_00136450(void);
 void AtelExecEventSound(void);
 
-typedef struct Rec36E230 { /* DEBT(NAME): named after D_0036E230, 8-byte entries */
-    u16 h00;
-    u16 h02;
-    u16 h04;
-    u16 h06;
-} Rec36E230;
-
-extern Rec36E230 D_0036E230[];
+extern MonsterCaptureEntry D_0036E230[CAPTURE_GROUP_ENTRY_COUNT];
 
 /* ---- c_14F628 / c_150630: script opcode handlers ---- */
 void Sg_PLightDefine(int idx, float x, float y, float z, float w, int a, int b, int c, int d);
