@@ -68,8 +68,6 @@ void func_0014D078(AtelRumbleChannel *r, AtelRumbleKey *p);
 extern AtelOperation D_0030B9C0[];
 
 
-void pppFpSetStickChr(int v, Chr *c, int b);
-void pppFpSetStickPos(int v, float *vec);
 void func_00102288(Chr *dst, Chr *src);
 void func_00138C08(void);
 void *func_00265F18(void);

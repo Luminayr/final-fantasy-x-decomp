@@ -47,7 +47,7 @@ void func_0019FC00(RcefMainCtx *o, int a1, u8 *a2, int a3, int t0, u8 *t1, int t
     o->frame = 0;
     o->color.drawArgs[0] = 0x44;
     for (i = 0; i < t2; i++) {
-        Ent50Tbl *d;
+        FpPdtTbl *d;
 
         op_oef2_set2(o->res);
         d = op_oef2_a_get(o->res, 8, i);
@@ -137,7 +137,7 @@ RcefObj *func_0019FF90(RcefMainCtx *o, W3TaskFn fn) {
     return p;
 }
 
-void func_001A14D0(RcefPar *o, Ent50Tbl *tbl, int n, void *a, void *b, void *c);
+void func_001A14D0(RcefPar *o, FpPdtTbl *tbl, int n, void *a, void *b, void *c);
 void func_001A1780(RcefAnimation *r, void *mdl, void *mtx, void *col);
 void func_001A1A08(RcefDrawObj *o, int *mdl, float *mtx, float *col);
 
@@ -973,7 +973,7 @@ void rcefParInit(RcefPar *o) {
 void func_001A14C8(void *b) {
 }
 
-void func_001A14D0(RcefPar *o, Ent50Tbl *tbl, int n, void *a, void *b, void *c) {
+void func_001A14D0(RcefPar *o, FpPdtTbl *tbl, int n, void *a, void *b, void *c) {
     o->flags = 1;
     o->tbl = tbl;
     o->idx = n;

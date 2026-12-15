@@ -103,7 +103,7 @@ extern char D_00574008[];
 void func_00268BC8(int);
 void func_002DD128(void *);
 
-void pppSetFpPdt(Ent50Tbl *pdt)
+void pppSetFpPdt(FpPdtTbl *pdt)
 {
     s32 i;
 
@@ -126,8 +126,8 @@ void pppSetFpPdt(Ent50Tbl *pdt)
 
     for (i = 0; i < D_006E7BFC->header.count; i++) {
         Slot80 *dst = &D_006E3BD0[i];
-        Ent50 *src = &D_006E7BFC->ents[i];
-        Slot50 *s50 = &D_006E7C00[i];
+        FpPdtEntry *src = &D_006E7BFC->ents[i];
+        ParticleAttachment *attachment = &D_006E7C00[i];
 
         dst->list = 0;
         dst->classes = 0;
@@ -137,12 +137,12 @@ void pppSetFpPdt(Ent50Tbl *pdt)
         *(u_long128 *)&dst->pose.angles = *(u_long128 *)&src->pose.angles;
         dst->bounds[1] = src->bounds[1];
         *(u_long128 *)&dst->pose.scale = *(u_long128 *)&src->pose.scale;
-        dst->status = src->f30;
+        dst->status = src->initialStatus;
         dst->bounds[2] = src->bounds[2];
-        s50->flags = 0;
-        s50->target = 0;
-        s50->idx = 0;
-        func_002DD128(s50->mtx);
+        attachment->flags = 0;
+        attachment->target.raw = 0;
+        attachment->boneIndex = 0;
+        func_002DD128(attachment->mtx);
         if (src->kind == 2) {
             D_006EA400 = 1;
         }
@@ -346,22 +346,22 @@ struct Blk64;
 int func_001742A0(int id, struct Blk64 *out);
 int yiGetMatrixDObj(u32 i, Blk64 *out);
 
-void func_00269050(Slot80 *s80, Slot50 *s50, Ent50 *ent)
+void func_00269050(Slot80 *s80, ParticleAttachment *attachment, FpPdtEntry *ent)
 {
     float m[4][4];
     float tmp[4];
 
     pppFpSetRotMatrix(s80, ent->rotationOrder);
-    if (s50->flags & 0xF) {
+    if (attachment->flags & FP_ATTACH_MASK) {
         ParticleModelMatrix *g = D_006A3930;
         g->x = g->y = g->z = 0.0f;
         func_002DD128(m);
-        if (s50->target != 0) {
-            if (s50->flags & 1) {
+        if (attachment->target.raw != 0) {
+            if (attachment->flags & FP_ATTACH_CHARACTER) {
                 s32 k;
                 float *p1;
                 float *p2;
-                func_001072F8((Chr *)s50->target, s50->idx, m);
+                func_001072F8(attachment->target.character, attachment->boneIndex, m);
                 k = 0x447A0000;
                 VU0_QMTC2_NI(9, k);
                 VU0_LQC2(10, 0, m);
@@ -377,24 +377,24 @@ void func_00269050(Slot80 *s80, Slot50 *s50, Ent50 *ent)
                 VU0_LQC2(10, 0, p2);
                 VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
                 VU0_SQC2(10, 0, p2);
-            } else if (s50->flags & 2) {
-                func_001742A0(s50->target, (struct Blk64 *)m);
-            } else if (s50->flags & 8) {
-                yiGetMatrixDObj(s50->target, (Blk64 *)m);
+            } else if (attachment->flags & FP_ATTACH_MAP) {
+                func_001742A0(attachment->target.objectId, (struct Blk64 *)m);
+            } else if (attachment->flags & FP_ATTACH_DISPLAY) {
+                yiGetMatrixDObj(attachment->target.objectId, (Blk64 *)m);
             }
         }
-        if (s50->flags & 0x20) {
+        if (attachment->flags & FP_NORMALIZE_BASIS) {
             func_002DCEC8(m[0], m[0]);
             func_002DCEC8(m[1], m[1]);
             func_002DCEC8(m[2], m[2]);
         }
-        if (s50->flags & 0x40) {
+        if (attachment->flags & FP_EXTRACT_SCALE) {
             u8 *gm = (u8 *)D_006A3930;
             register float *out __asm__("$3"); /* DEBT(REG): keep the length result address in v1 */
             register u8 *r1 __asm__("$4"); /* DEBT(REG): address the second basis vector through a0 */
             float v;
 
-            func_002DD0C0(gm, s50->mtx);
+            func_002DD0C0(gm, attachment->mtx);
             func_002DCE38(gm, m, gm);
             out = tmp;
             VU0_LQC2(10, 0, gm);
@@ -433,11 +433,11 @@ void func_00269050(Slot80 *s80, Slot50 *s50, Ent50 *ent)
             s80->pose.scale[2] = v;
         } else {
             u8 *gm = (u8 *)D_006A3930;
-            func_002DCE38(gm, s50->mtx, gm);
+            func_002DCE38(gm, attachment->mtx, gm);
             func_002DCE38(gm, m, gm);
         }
-    } else if (s50->flags & 0x100) {
-        func_002DD0C0(D_006A3930, s50->mtx);
+    } else if (attachment->flags & FP_USE_MATRIX) {
+        func_002DD0C0(D_006A3930, attachment->mtx);
     } else {
         pppFpSetRotMatrix(s80, ent->rotationOrder);
     }
@@ -521,25 +521,25 @@ void pppFpLoop(void)
     D_006A3924 = &D_006E7BD0;
     func_0026A450();
     for (i = 0; i < D_006E7BFC->header.count; i++) {
-        Slot50 *s50 = &D_006E7C00[i];
+        ParticleAttachment *attachment = &D_006E7C00[i];
         Slot80 *s80 = &D_006E3BD0[i];
-        Ent50 *ent;
+        FpPdtEntry *ent;
 
-        if (s50->flags & 0x10) {
+        if (attachment->flags & FP_HIDDEN) {
             continue;
         }
         if (s80->status == -0x1000) {
             continue;
         }
         ent = &D_006E7BFC->ents[i];
-        if (ent->f44 == 0) {
+        if (ent->effectId == 0) {
             if (func_002686F0(D_006A3970, &s80->pose.position, s80->bounds[0], s80->bounds[1], s80->bounds[2]) != 0) {
                 continue;
             }
         }
         if (s80->status < 0) {
         run_part:
-            func_00269050(s80, s50, ent);
+            func_00269050(s80, attachment, ent);
             func_00173730(col);
             if (col[0] > 1.0f) {
                 col[0] = 1.0f;
@@ -634,8 +634,8 @@ void func_002697B8(void) {
 void pppFpIDon(int arg)
 {
     u16 id = arg;
-    Ent50Tbl *info = D_006E7BFC;
-    Ent50 *e;
+    FpPdtTbl *info = D_006E7BFC;
+    FpPdtEntry *e;
     Slot80 *s;
     int n;
 
@@ -644,7 +644,7 @@ void pppFpIDon(int arg)
         e = info->ents;
         s = D_006E3BD0;
         while (--n != -1) {
-            if (e->f44 == id) {
+            if (e->effectId == id) {
                 s->status = 0;
                 s->stopMode = 0;
             }
@@ -656,8 +656,8 @@ void pppFpIDon(int arg)
 
 void pppFpIDoff(u16 id)
 {
-    Ent50Tbl *info = D_006E7BFC;
-    Ent50 *e;
+    FpPdtTbl *info = D_006E7BFC;
+    FpPdtEntry *e;
     Slot80 *s;
     int n;
 
@@ -666,7 +666,7 @@ void pppFpIDoff(u16 id)
         e = info->ents;
         s = D_006E3BD0;
         while (--n != -1) {
-            if (e->f44 == id) {
+            if (e->effectId == id) {
                 s->stopMode = 1;
             }
             e++;
@@ -677,8 +677,8 @@ void pppFpIDoff(u16 id)
 
 void func_00269978(u16 id)
 {
-    Ent50Tbl *info = D_006E7BFC;
-    Ent50 *e;
+    FpPdtTbl *info = D_006E7BFC;
+    FpPdtEntry *e;
     Slot80 *s;
     int n;
 
@@ -688,7 +688,7 @@ void func_00269978(u16 id)
         s = D_006E3BD0;
         D_006A3924 = &D_006E7BD0;
         while (--n != -1) {
-            if (e->f44 == id) {
+            if (e->effectId == id) {
                 D_006A3924 = &D_006E7BD0;
                 _pppAllFreePObject(s);
                 s->status = -0x1000;
@@ -702,9 +702,9 @@ void func_00269978(u16 id)
 void pppFpIDdispOn(int arg)
 {
     u16 id = arg;
-    Ent50Tbl *info = D_006E7BFC;
-    Ent50 *e;
-    Slot50 *s;
+    FpPdtTbl *info = D_006E7BFC;
+    FpPdtEntry *e;
+    ParticleAttachment *s;
     int n;
 
     if (info != 0) {
@@ -712,8 +712,8 @@ void pppFpIDdispOn(int arg)
         e = info->ents;
         s = D_006E7C00;
         while (--n != -1) {
-            if (e->f44 == id) {
-                s->flags &= ~0x10;
+            if (e->effectId == id) {
+                s->flags &= ~FP_HIDDEN;
             }
             e++;
             s++;
@@ -724,9 +724,9 @@ void pppFpIDdispOn(int arg)
 void pppFpIDdispOff(int arg)
 {
     u16 id = arg;
-    Ent50Tbl *info = D_006E7BFC;
-    Ent50 *e;
-    Slot50 *s;
+    FpPdtTbl *info = D_006E7BFC;
+    FpPdtEntry *e;
+    ParticleAttachment *s;
     int n;
 
     if (info != 0) {
@@ -734,8 +734,8 @@ void pppFpIDdispOff(int arg)
         e = info->ents;
         s = D_006E7C00;
         while (--n != -1) {
-            if (e->f44 == id) {
-                s->flags |= 0x10;
+            if (e->effectId == id) {
+                s->flags |= FP_HIDDEN;
             }
             e++;
             s++;
@@ -745,8 +745,8 @@ void pppFpIDdispOff(int arg)
 
 void func_00269B08(u16 id)
 {
-    Ent50Tbl *info = D_006E7BFC;
-    Ent50 *e;
+    FpPdtTbl *info = D_006E7BFC;
+    FpPdtEntry *e;
     Slot80 *s;
     int n;
 
@@ -755,7 +755,7 @@ void func_00269B08(u16 id)
         e = info->ents;
         s = D_006E3BD0;
         while (--n != -1) {
-            if (e->f44 == id) {
+            if (e->effectId == id) {
                 s->status = 0;
                 s->stopMode = 2;
             }
@@ -788,8 +788,8 @@ int func_00269B78(Slot80 *s)
 
 int func_00269BA8(u16 id)
 {
-    Ent50Tbl *info = D_006E7BFC;
-    Ent50 *e;
+    FpPdtTbl *info = D_006E7BFC;
+    FpPdtEntry *e;
     Slot80 *s;
     int n;
 
@@ -798,7 +798,7 @@ int func_00269BA8(u16 id)
         e = info->ents;
         s = D_006E3BD0;
         while (--n != -1) {
-            if (e->f44 == id) {
+            if (e->effectId == id) {
                 return func_00269B78(s);
             }
             e++;
@@ -808,12 +808,12 @@ int func_00269BA8(u16 id)
     return -1;
 }
 
-void pppFpGetMngPtr(int id, Slot80 **ps, Slot50 **pe)
+void pppFpGetMngPtr(int id, Slot80 **ps, ParticleAttachment **pe)
 {
-    Ent50Tbl *info;
-    Ent50 *e;
+    FpPdtTbl *info;
+    FpPdtEntry *e;
     Slot80 *s;
-    Slot50 *t;
+    ParticleAttachment *t;
     int n;
 
     if (ps != 0) {
@@ -829,7 +829,7 @@ void pppFpGetMngPtr(int id, Slot80 **ps, Slot50 **pe)
         s = D_006E3BD0;
         t = D_006E7C00;
         while (--n != -1) {
-            if (e->f44 == id) {
+            if (e->effectId == id) {
                 if (ps != 0) {
                     *ps = s;
                 }
@@ -845,81 +845,86 @@ void pppFpGetMngPtr(int id, Slot80 **ps, Slot50 **pe)
     }
 }
 
-void pppFpSetStickChr(int v, Chr *c, int b)
+static inline ParticleAttachment *getParticleAttachment(int id)
 {
-    Slot50 *e;
+    ParticleAttachment *attachment;
 
-    if (Ch_CheckHandle((Chr *)c) == -1) {
+    pppFpGetMngPtr(id, 0, &attachment);
+    return attachment;
+}
+
+void pppFpSetStickChr(int id, Chr *character, int boneIndex)
+{
+    ParticleAttachment *attachment;
+
+    if (Ch_CheckHandle(character) == -1) {
         return;
     }
-    pppFpGetMngPtr(v, 0, &e);
-    if (e != 0) {
-        e->idx = b;
-        e->target = (int)c;
-        e->flags |= 1;
+    attachment = getParticleAttachment(id);
+    if (attachment != 0) {
+        attachment->boneIndex = boneIndex;
+        attachment->target.character = character;
+        attachment->flags |= FP_ATTACH_CHARACTER;
     }
 }
 
-void pppFpSetStickMap(int a, int b)
+void pppFpSetStickMap(int id, int objectId)
 {
-    Slot50 *blk;
+    ParticleAttachment *attachment = getParticleAttachment(id);
 
-    pppFpGetMngPtr(a, 0, &blk);
-    if (blk != 0) {
-        blk->flags |= 2;
-        blk->target = b;
-        blk->idx = 0;
+    if (attachment != 0) {
+        attachment->flags |= FP_ATTACH_MAP;
+        attachment->target.objectId = objectId;
+        attachment->boneIndex = 0;
     }
 }
 
-void func_00269D60(int a, int b)
+void func_00269D60(int id, int objectId)
 {
-    Slot50 *blk;
+    ParticleAttachment *attachment = getParticleAttachment(id);
 
-    pppFpGetMngPtr(a, 0, &blk);
-    if (blk != 0) {
-        blk->flags |= 8;
-        blk->target = b;
-        blk->idx = 0;
+    if (attachment != 0) {
+        attachment->flags |= FP_ATTACH_DISPLAY;
+        attachment->target.objectId = objectId;
+        attachment->boneIndex = 0;
     }
 }
 
-void func_00269DA8(int a)
+void func_00269DA8(int id)
 {
-    Slot50 *blk;
+    ParticleAttachment *attachment = getParticleAttachment(id);
 
-    pppFpGetMngPtr(a, 0, &blk);
-    if (blk != 0) {
-        blk->target = 0;
-        blk->idx = 0;
-        blk->flags &= ~0xF;
+    if (attachment != 0) {
+        attachment->target.raw = 0;
+        attachment->boneIndex = 0;
+        attachment->flags &= ~FP_ATTACH_MASK;
     }
 }
 
-void pppFpSetStickPos(int a, R6Vec3 *v) {
-    Slot50 *o;
+void pppFpSetStickPos(int id, float *position) {
+    ParticleAttachment *attachment;
 
-    pppFpGetMngPtr(a, 0, &o);
-    if (o != 0) {
-        func_002DD128(o->mtx);
-        o->mtx[3][0] = v->x;
-        o->mtx[3][1] = v->y;
-        o->mtx[3][2] = v->z;
+    pppFpGetMngPtr(id, 0, &attachment);
+    if (attachment != 0) {
+        func_002DD128(attachment->mtx);
+        attachment->mtx[3][0] = position[0];
+        attachment->mtx[3][1] = position[1];
+        attachment->mtx[3][2] = position[2];
     }
 }
 
 void func_00269E50(void)
 {
-    Ent50Tbl *info = D_006E7BFC;
-    Ent50 *e;
+    FpPdtTbl *info = D_006E7BFC;
+    FpPdtEntry *e;
     int n;
 
     if (info != 0) {
         n = info->header.count;
         e = info->ents;
         while (--n != -1) {
-            if (e->f44 != 0) {
-                pppFpIDon(e->f44);
+            if (e->effectId != 0) {
+                pppFpIDon(e->effectId);
             }
             e++;
         }
@@ -928,8 +933,8 @@ void func_00269E50(void)
 
 void func_00269EC0(void)
 {
-    Ent50Tbl *info = D_006E7BFC;
-    Ent50 *e;
+    FpPdtTbl *info = D_006E7BFC;
+    FpPdtEntry *e;
     Slot80 *s;
     int n;
 
@@ -939,7 +944,7 @@ void func_00269EC0(void)
         s = D_006E3BD0;
         D_006A3924 = &D_006E7BD0;
         while (--n != -1) {
-            if (e->f44 != 0) {
+            if (e->effectId != 0) {
                 D_006A3924 = &D_006E7BD0;
                 _pppAllFreePObject(s);
                 s->status = -0x1000;
@@ -953,8 +958,8 @@ void func_00269EC0(void)
 void pppFpSaveStat(u8 *buf)
 {
     u8 *out;
-    Ent50 *e;
-    Slot50 *w;
+    FpPdtEntry *e;
+    ParticleAttachment *w;
     int n;
     int bit;
 
@@ -966,11 +971,11 @@ void pppFpSaveStat(u8 *buf)
         n = D_006E7BFC->header.count;
         *out = 0;
         while (--n != -1) {
-            if (e->f44 != 0) {
-                if (func_00269BA8(e->f44) == 1) {
+            if (e->effectId != 0) {
+                if (func_00269BA8(e->effectId) == 1) {
                     *out |= 1 << bit;
                 }
-                if (w->flags & 0x10) {
+                if (w->flags & FP_HIDDEN) {
                     *out |= 1 << (bit + 1);
                 }
                 bit += 2;
@@ -989,8 +994,8 @@ void pppFpSaveStat(u8 *buf)
 void pppFpLoadStat(u8 *buf)
 {
     u8 *in;
-    Ent50 *e;
-    Slot50 *w;
+    FpPdtEntry *e;
+    ParticleAttachment *w;
     int n;
     int bit;
 
@@ -1001,14 +1006,14 @@ void pppFpLoadStat(u8 *buf)
         in = buf;
         bit = 0;
         while (--n != -1) {
-            if (e->f44 != 0) {
+            if (e->effectId != 0) {
                 if ((*in >> bit) & 1) {
-                    pppFpIDon(e->f44);
+                    pppFpIDon(e->effectId);
                 }
                 if ((*in >> (bit + 1)) & 1) {
-                    w->flags |= 0x10;
+                    w->flags |= FP_HIDDEN;
                 } else {
-                    w->flags &= ~0x10;
+                    w->flags &= ~FP_HIDDEN;
                 }
                 bit += 2;
                 if (bit >= 8) {
@@ -1024,8 +1029,8 @@ void pppFpLoadStat(u8 *buf)
 
 void pppFpDispDebug(void)
 {
-    Ent50 *e;
-    Slot50 *w;
+    FpPdtEntry *e;
+    ParticleAttachment *w;
     Slot80 *s;
     int n;
     int i;
@@ -1047,22 +1052,22 @@ void pppFpDispDebug(void)
             st = func_00269B78(s);
             flags = w->flags;
             kind = 0;
-            switch (flags & 0xF) {
-            case 1:
+            switch (flags & FP_ATTACH_MASK) {
+            case FP_ATTACH_CHARACTER:
                 kind = 1;
                 break;
-            case 2:
+            case FP_ATTACH_MAP:
                 kind = 2;
                 break;
-            case 4:
+            case FP_ATTACH_LOCAL:
                 kind = 3;
                 break;
-            case 8:
+            case FP_ATTACH_DISPLAY:
                 kind = 4;
                 break;
             }
-            func_002EF240(D_00574168, i, e->f44, e->f46, D_003708F0[st], (flags & 0x10) ? D_005740C0 : D_00574190,
-                          D_00370900[kind], w->target, w->idx, flags);
+            func_002EF240(D_00574168, i, e->effectId, e->secondaryId, D_003708F0[st], (flags & FP_HIDDEN) ? D_005740C0 : D_00574190,
+                          D_00370900[kind], w->target.raw, w->boneIndex, flags);
             e++;
             s++;
             w++;
@@ -1076,11 +1081,11 @@ u16 func_0026A380(void) {
     return D_006E7BFC->header.count;
 }
 
-void func_0026A390(int idx, Slot80 **ps, Slot50 **pe)
+void func_0026A390(int idx, Slot80 **ps, ParticleAttachment **pe)
 {
-    Ent50Tbl *info;
+    FpPdtTbl *info;
     Slot80 *s;
-    Slot50 *t;
+    ParticleAttachment *t;
     int n;
     int i;
 
@@ -1198,8 +1203,8 @@ void Sg_PLightDispose(void)
 
 void func_0026A6B8(u16 id)
 {
-    Ent50Tbl *info = D_006E7BFC;
-    Ent50 *e;
+    FpPdtTbl *info = D_006E7BFC;
+    FpPdtEntry *e;
     Slot80 *s;
     int n;
 
@@ -1208,7 +1213,7 @@ void func_0026A6B8(u16 id)
         e = info->ents;
         s = D_006E3BD0;
         while (--n != -1) {
-            if (e->f46 == id) {
+            if (e->secondaryId == id) {
                 s->status = 0;
                 s->stopMode = 0;
             }
@@ -1220,8 +1225,8 @@ void func_0026A6B8(u16 id)
 
 void func_0026A710(u16 id)
 {
-    Ent50Tbl *info = D_006E7BFC;
-    Ent50 *e;
+    FpPdtTbl *info = D_006E7BFC;
+    FpPdtEntry *e;
     Slot80 *s;
     int n;
 
@@ -1230,7 +1235,7 @@ void func_0026A710(u16 id)
         e = info->ents;
         s = D_006E3BD0;
         while (--n != -1) {
-            if (e->f46 == id) {
+            if (e->secondaryId == id) {
                 s->stopMode = 1;
             }
             e++;
@@ -1241,8 +1246,8 @@ void func_0026A710(u16 id)
 
 void func_0026A770(u16 id)
 {
-    Ent50Tbl *info = D_006E7BFC;
-    Ent50 *e;
+    FpPdtTbl *info = D_006E7BFC;
+    FpPdtEntry *e;
     Slot80 *s;
     int n;
 
@@ -1252,7 +1257,7 @@ void func_0026A770(u16 id)
         s = D_006E3BD0;
         D_006A3924 = &D_006E7BD0;
         while (--n != -1) {
-            if (e->f46 == id) {
+            if (e->secondaryId == id) {
                 D_006A3924 = &D_006E7BD0;
                 _pppAllFreePObject(s);
                 s->status = -0x1000;
@@ -1265,9 +1270,9 @@ void func_0026A770(u16 id)
 
 void func_0026A838(u16 id)
 {
-    Ent50Tbl *info = D_006E7BFC;
-    Ent50 *e;
-    Slot50 *s;
+    FpPdtTbl *info = D_006E7BFC;
+    FpPdtEntry *e;
+    ParticleAttachment *s;
     int n;
 
     if (info != 0) {
@@ -1275,8 +1280,8 @@ void func_0026A838(u16 id)
         e = info->ents;
         s = D_006E7C00;
         while (--n != -1) {
-            if (e->f46 == id) {
-                s->flags &= ~0x10;
+            if (e->secondaryId == id) {
+                s->flags &= ~FP_HIDDEN;
             }
             e++;
             s++;
@@ -1286,9 +1291,9 @@ void func_0026A838(u16 id)
 
 void func_0026A8A0(u16 id)
 {
-    Ent50Tbl *info = D_006E7BFC;
-    Ent50 *e;
-    Slot50 *s;
+    FpPdtTbl *info = D_006E7BFC;
+    FpPdtEntry *e;
+    ParticleAttachment *s;
     int n;
 
     if (info != 0) {
@@ -1296,8 +1301,8 @@ void func_0026A8A0(u16 id)
         e = info->ents;
         s = D_006E7C00;
         while (--n != -1) {
-            if (e->f46 == id) {
-                s->flags |= 0x10;
+            if (e->secondaryId == id) {
+                s->flags |= FP_HIDDEN;
             }
             e++;
             s++;
@@ -1307,8 +1312,8 @@ void func_0026A8A0(u16 id)
 
 void func_0026A900(u16 id)
 {
-    Ent50Tbl *info = D_006E7BFC;
-    Ent50 *e;
+    FpPdtTbl *info = D_006E7BFC;
+    FpPdtEntry *e;
     Slot80 *s;
     int n;
 
@@ -1317,7 +1322,7 @@ void func_0026A900(u16 id)
         e = info->ents;
         s = D_006E3BD0;
         while (--n != -1) {
-            if (e->f44 == id) {
+            if (e->effectId == id) {
                 s->currentTime = 0;
             }
             e++;

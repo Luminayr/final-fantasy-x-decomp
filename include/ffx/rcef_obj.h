@@ -5,9 +5,9 @@
 
 typedef struct RcefPar {
     u32 flags;
-    Ent50Tbl *tbl;
+    FpPdtTbl *tbl;
     s32 idx;
-    Ent50 *entry;
+    FpPdtEntry *entry;
     Slot80 part;
     void *mtx;
     float *scale;
@@ -102,7 +102,7 @@ typedef struct RcefMainCtx {
     u8 *drawBuffer;              /* 0x00C */
     HeapMgr *heap;          /* 0x010 */
     s32 par_count;          /* 0x014 */
-    Ent50Tbl **par_tbl;         /* 0x018 */
+    FpPdtTbl **par_tbl;         /* 0x018 */
     W3Sched sched;          /* 0x01C (D_00313CCC, 0x17C bytes) */
     s32 caster;             /* 0x198 (D_00313E48): MsGetEff2Chr(eff_id) */
     s32 target_count;       /* 0x19C (D_00313E4C) */

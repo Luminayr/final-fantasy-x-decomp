@@ -1,6 +1,5 @@
 /* tu_160 0x19a708-0x19bad8: low; rcbgFP (config/tu_map.tsv) */
 #define func_0019B810 _hdr_func_0019B810
-#define pppFpSetStickPos _hdr_pppFpSetStickPos
 #include "common.h"
 #include "ffx/r2.h"
 #include "ffx/q3.h"
@@ -10,8 +9,6 @@
 #include "ffx/g2.h"
 #include "vu0.h"
 #undef func_0019B810
-#undef pppFpSetStickPos
-void pppFpSetStickPos(int id, float *pos);
 
 void rcbgSetWorldMatrix(void *dst) {
     func_002DD0C0(D_00313850, dst);
@@ -108,7 +105,7 @@ void func_0019A988(float *v, Chr *chr, int i)
 }
 
 int func_0019A9F8(FieldParticleEntry *e, int n) {
-    Slot50 *obj;
+    ParticleAttachment *obj;
     int i;
     int ok = 0;
 
@@ -127,13 +124,13 @@ int func_0019A9F8(FieldParticleEntry *e, int n) {
             break;
         case 3:
         case 4:
-            obj->flags |= 4;
+            obj->flags |= FP_ATTACH_LOCAL;
             break;
         case 5:
-            obj->flags |= 0x100;
+            obj->flags |= FP_USE_MATRIX;
             break;
         }
-        obj->flags |= 0x60;
+        obj->flags |= FP_NORMALIZE_BASIS | FP_EXTRACT_SCALE;
         func_0019A910(e, obj->mtx);
         if (e->active) {
             pppFpIDon((u16)e->id);
@@ -257,7 +254,7 @@ void func_0019ADC0(FPm097 *o)
     float me[16];
     float m120[16];
     float m160[16];
-    Slot50 *mng;
+    ParticleAttachment *mng;
     FieldParticleEntry *e;
     Chr *chr;
     float *ang;
@@ -380,7 +377,7 @@ void func_0019B168(R2Obj19B1 *o, int a, int b, float f) {
 void rcbgFPm097shibukiProc(R2Obj19B1 *o)
 {
     float mtx[16];
-    Slot50 *mng;
+    ParticleAttachment *mng;
     float *sea = Yn_SeaGetAng();
     float ratio = 0.0f;
     FieldParticleEntry *ent;
@@ -440,11 +437,11 @@ void func_0019B3F8(void *p) {
 
 void func_0019B420(int id, Chr *chr, int bone)
 {
-    Slot50 *obj;
+    ParticleAttachment *obj;
 
     pppFpGetMngPtr(id, 0, &obj);
     if (obj != 0) {
-        obj->flags |= 0x100;
+        obj->flags |= FP_USE_MATRIX;
         pppFpIDon((u16)id);
         func_001072F8(chr, bone, obj->mtx);
     }
@@ -619,7 +616,7 @@ typedef struct {
 void func_0019B990(void) {
     float sp00[16];
     Slot80 *mng;
-    Slot50 *obj;
+    ParticleAttachment *obj;
     void *m;
     FpWork565 *p1;
     FpWork565 *p2;

@@ -298,8 +298,6 @@ void func_0019CB98(int idx, float a, float b, int c);
 void Yn_GuideMapSetMapNo(int v);
 void func_0019D038(void);
 void func_00269978(u16 id);
-void pppFpSetStickChr(int a, Chr *b, int c);
-void pppFpSetStickPos(int a, float *v);
 void func_00269E50(void);
 void func_00269EC0(void);
 void func_0026A770(u16 id);

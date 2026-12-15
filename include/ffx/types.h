@@ -4954,18 +4954,18 @@ struct T6_PrCls {
     u8 padF;
 };
 
-typedef struct Ent50 {
+typedef struct FpPdtEntry {
     ParticlePose pose;
-    s32 f30;
+    s32 initialStatus;
     u32 partIndex;
     float bounds[3];
-    u16 f44;
-    u16 f46;
+    u16 effectId;
+    u16 secondaryId;
     u8 pad48[2];
     u8 kind;
     u8 rotationOrder;
     u8 pad4C[4];
-} Ent50;
+} FpPdtEntry;
 
 /* PDT fixups replace indices and byte offsets in place. The final node
  * is a sentinel and never enters the live definition chain. */
@@ -4992,17 +4992,32 @@ typedef struct T6_LtRes {
 
 typedef struct FpPdtTbl {
     HeapCfg header;
-    Ent50 ents[1];
-} Ent50Tbl;
+    FpPdtEntry ents[1];
+} FpPdtTbl;
 
-/* Flags select a character and bone, a map object or a display object. */
-typedef struct Slot50 {
+enum {
+    FP_ATTACH_CHARACTER = 1,
+    FP_ATTACH_MAP = 2,
+    FP_ATTACH_LOCAL = 4,
+    FP_ATTACH_DISPLAY = 8,
+    FP_ATTACH_MASK = 0xF,
+    FP_HIDDEN = 0x10,
+    FP_NORMALIZE_BASIS = 0x20,
+    FP_EXTRACT_SCALE = 0x40,
+    FP_USE_MATRIX = 0x100
+};
+
+typedef struct ParticleAttachment {
     u32 flags;
-    int target;                  /* character handle or object id */
-    int idx;
+    union {
+        Chr *character;
+        int objectId;
+        int raw; /* Null check and debug output for either target kind. */
+    } target;
+    int boneIndex;
     u32 padC;
     float mtx[4][4];
-} Slot50;
+} ParticleAttachment;
 
 /* ======== types from the 0x278000-0x2A0718 event-script VM support (w9) ======== */
 

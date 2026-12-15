@@ -133,7 +133,6 @@ void Sg_PLightDefine(int idx, float x, float y, float z, float w, int a, int b, 
 void func_00279008(ParticleFloatVectorKey *key, ParticleFloatVectorWork *v);
 
 /* ---- pppFpLoadStat ---- */
-void pppFpIDon(int id);
 
 /* ---- pppFpDispDebug ---- */
 extern char D_00574088[];   /* "---- FP Disp Status Start\n\n" */

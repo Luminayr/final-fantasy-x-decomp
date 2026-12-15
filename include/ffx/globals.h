@@ -421,8 +421,8 @@ extern u8 *D_006A3BCC; /* write cursor of a packet buffer (read at start, writte
 extern Slot80 D_006E3BD0[];
 extern HeapMgr D_006E7BD0;
 extern HeapMgr D_006F2CB0;
-extern Ent50Tbl *D_006E7BFC;
-extern Slot50 D_006E7C00[];
+extern FpPdtTbl *D_006E7BFC;
+extern ParticleAttachment D_006E7C00[];
 extern Oef2SoundQueue D_006EA790;
 extern s8 D_006F2F60[]; /* per bank: ordered list of active record ids, -1 = end */
 extern OpTimedCallback D_006F2FE0[OP_TIMED_CAPACITY]; /* records, bank * 0x20 + id */
