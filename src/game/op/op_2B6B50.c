@@ -2,6 +2,7 @@
 /* DEBT(NAME): module and names guessed: misc wrappers (see w10.h). */
 #include "common.h"
 #include "ffx/dma_channel.h"
+#include "ffx/gs_env.h"
 #include "ffx/model_draw.h"
 #include "vu0.h"
 #include "ffx/q7.h"
@@ -793,8 +794,6 @@ end:
 #include "op_md_vu0.h"
 
 extern u8 D_006F3B20[];
-extern u8 D_006F2CE0[];
-extern u8 D_006F2D90[];
 extern u8 D_004F43A0[];
 extern s32 D_006F2E60[];
 extern u8 D_00703FA0[];
@@ -956,8 +955,8 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
 
     gs_setup:
         {
-            u8 *env0;
-            u8 *env1;
+            GsEnvPacket *env0;
+            GsEnvPacket *env1;
             register u64 g0 __asm__("$2") = 0x5000000000008001ULL;
             register u64 e5 __asm__("$3") = 0xEEEEEULL;
             register u64 c6 __asm__("$4") = 6ULL;
@@ -967,8 +966,8 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
             normBuf = nbOut;
             prim = (u8 *)omd + primOfs;
             __asm__("" : "+r"(vtxBuf), "+r"(normBuf), "+r"(prim)); /* DEBT(ORDER): moves/addu before env0/env1 lo */
-            env0 = D_006F2CE0;
-            env1 = D_006F2D90;
+            env0 = &D_006F2CE0;
+            env1 = &D_006F2D90;
             __asm__("" : "+r"(env0), "+r"(env1)); /* DEBT(ORDER): finish env0/env1 before stores */
             *(u64 *)(spr + 0x110) = g0;
             *(u64 *)(spr + 0x118) = e5;
@@ -983,8 +982,8 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
                 *(u32 *)(spr + 0x134) = omd->blend.bytes.alphafix;
             }
             *(u64 *)(spr + 0x138) = 0x42ULL;
-            *(u_long128 *)(spr + 0x140) = *(u_long128 *)(env1 + 0x60);
-            *(u_long128 *)(spr + 0x150) = *(u_long128 *)(env0 + 0x30);
+            *(u_long128 *)(spr + 0x140) = gsEnvQuad(&env1->test);
+            *(u_long128 *)(spr + 0x150) = gsEnvQuad(&env0->zbuf);
             if (omd->flag & 4) {
                 *(u64 *)(spr + 0x160) = 0ULL;
             } else {
@@ -1306,8 +1305,8 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
     }
 
     {
-        u8 *env0 = D_006F2CE0;
-        u8 *env1 = D_006F2D90;
+        GsEnvPacket *env0 = &D_006F2CE0;
+        GsEnvPacket *env1 = &D_006F2D90;
 
         *(u64 *)(spr + 0x110) = 0x5000000000008001ULL;
         *(u64 *)(spr + 0x118) = 0xEEEEEULL;
@@ -1326,8 +1325,8 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
             }
         }
         *(u64 *)(spr + 0x138) = 0x42ULL;
-        *(u_long128 *)(spr + 0x140) = *(u_long128 *)(env1 + 0x60);
-        *(u_long128 *)(spr + 0x150) = *(u_long128 *)(env0 + 0x30);
+        *(u_long128 *)(spr + 0x140) = gsEnvQuad(&env1->test);
+        *(u_long128 *)(spr + 0x150) = gsEnvQuad(&env0->zbuf);
         if (omd->flag & 4) {
             *(u64 *)(spr + 0x160) = 0ULL;
         } else {
@@ -2001,8 +2000,8 @@ u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
         register u8 *fogTab __asm__("$12") = D_00703FA0;
         register s32 vc __asm__("$11");
         register u8 *fb __asm__("$11");
-        u8 *env0;
-        u8 *env1;
+        GsEnvPacket *env0;
+        GsEnvPacket *env1;
         register u64 g0 __asm__("$4");
         register u64 d0 __asm__("$3");
         register u64 r118 __asm__("$5");
@@ -2018,14 +2017,14 @@ u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
         fbTmp = fb;
 
         __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): keep env0 out of transform loop */
-        env0 = D_006F2CE0;
+        env0 = &D_006F2CE0;
         g0 = 0x4000000000008001ULL;
         __asm__("" : "+r"(g0)); /* DEBT(ORDER): build g0 before d0 */
         d0 = 0x70000005ULL;
         __asm__ volatile("" : "+r"(d0) : "r"(g0)); /* DEBT(ORDER): build d0 before sd 0x110 */
         *(u64 *)(spr + 0x110) = g0;
         __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): end g0 ($a0) live range before env1 */
-        env1 = D_006F2D90;
+        env1 = &D_006F2D90;
         r118 = 0xEEEEULL;
         r128 = 6ULL;
         *(u64 *)(spr + 0x100) = d0;
@@ -2048,9 +2047,9 @@ u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
         }
         *(u64 *)(spr + 0x138) = 0x42ULL;
         if (reqBuf->flags & 8) {
-            *(u_long128 *)(spr + 0x140) = *(u_long128 *)(env1 + 0x30);
+            *(u_long128 *)(spr + 0x140) = gsEnvQuad(&env1->zbuf);
         } else {
-            *(u_long128 *)(spr + 0x140) = *(u_long128 *)(env0 + 0x30);
+            *(u_long128 *)(spr + 0x140) = gsEnvQuad(&env0->zbuf);
         }
         if (omd->flag & 4) {
             *(u64 *)(spr + 0x150) = 0ULL;
@@ -2366,15 +2365,15 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
             u64 g40 = 0x4000000000008001ULL;
             u64 regE = 0xEEEEULL;
             u64 six = 6ULL;
-            u8 *pCE0;
-            u8 *pD90;
+            GsEnvPacket *pCE0;
+            GsEnvPacket *pD90;
             u8 *clipTab;
             __asm__ volatile("" : "+r"(primOfs), "+r"(dma75), "+r"(g40), "+r"(regE), "+r"(six)); /* DEBT(ORDER): keep constants and prim in setup_gs */
             prim = (u8 *)omd + primOfs;
             __asm__("" : "+r"(prim)); /* DEBT(ORDER): emit addu $t8 before addiu pCE0/pD90 */
             rawVtxBuf = rawOut;
-            pCE0 = D_006F2CE0;
-            pD90 = D_006F2D90;
+            pCE0 = &D_006F2CE0;
+            pD90 = &D_006F2D90;
             *(u64 *)(spr + 0x100) = dma75;
             *(u64 *)(spr + 0x110) = g40;
             *(u64 *)(spr + 0x118) = regE;
@@ -2389,9 +2388,9 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
             }
             *(u64 *)(spr + 0x138) = 0x42ULL;
             if (reqBuf->flags & 8) {
-                *(u_long128 *)(spr + 0x140) = *(u_long128 *)(pD90 + 0x30);
+                *(u_long128 *)(spr + 0x140) = gsEnvQuad(&pD90->zbuf);
             } else {
-                *(u_long128 *)(spr + 0x140) = *(u_long128 *)(pCE0 + 0x30);
+                *(u_long128 *)(spr + 0x140) = gsEnvQuad(&pCE0->zbuf);
             }
             if (omd->flag & 4) {
                 *(u64 *)(spr + 0x150) = 0ULL;
@@ -2702,8 +2701,8 @@ u8 *op_md_one8(OmdH *omdArg, OpMdDrawReq *reqArg)
 
     gs_setup:
         {
-            u8 *env0;
-            u8 *env1;
+            GsEnvPacket *env0;
+            GsEnvPacket *env1;
             u64 c20 = 0x20000000ULL;
             u64 g0 = 0x5000000000008001ULL;
             u64 e5 = 0xEEEEEULL;
@@ -2714,8 +2713,8 @@ u8 *op_md_one8(OmdH *omdArg, OpMdDrawReq *reqArg)
             normBuf = nbOut;
             prim = (u8 *)omd + primOfs;
             __asm__("" : "+r"(vtxBuf), "+r"(normBuf), "+r"(prim)); /* DEBT(ORDER): moves/addu before env0/env1 lo */
-            env0 = D_006F2CE0;
-            env1 = D_006F2D90;
+            env0 = &D_006F2CE0;
+            env1 = &D_006F2D90;
             __asm__("" : "+r"(env0), "+r"(env1)); /* DEBT(ORDER): finish env0/env1 before stores */
             *(u64 *)(spr + 0x100) = c20;
             *(u64 *)(spr + 0x110) = g0;
@@ -2731,11 +2730,11 @@ u8 *op_md_one8(OmdH *omdArg, OpMdDrawReq *reqArg)
                 *(u32 *)(spr + 0x134) = omd->blend.bytes.alphafix;
             }
             *(u64 *)(spr + 0x138) = 0x42ULL;
-            *(u_long128 *)(spr + 0x140) = *(u_long128 *)(env1 + 0x60);
+            *(u_long128 *)(spr + 0x140) = gsEnvQuad(&env1->test);
             if (reqBuf->flags & 8) {
-                *(u_long128 *)(spr + 0x150) = *(u_long128 *)(env1 + 0x30);
+                *(u_long128 *)(spr + 0x150) = gsEnvQuad(&env1->zbuf);
             } else {
-                *(u_long128 *)(spr + 0x150) = *(u_long128 *)(env0 + 0x30);
+                *(u_long128 *)(spr + 0x150) = gsEnvQuad(&env0->zbuf);
             }
             if (omd->flag & 4) {
                 *(u64 *)(spr + 0x160) = 0ULL;
@@ -2966,8 +2965,8 @@ u8 *op_md_one8_fog(OmdH *omdArg, OpMdDrawReq *reqArg)
     }
 
     {
-        u8 *env0;
-        u8 *env1;
+        GsEnvPacket *env0;
+        GsEnvPacket *env1;
 
         {
             register u64 e5 __asm__("$5");
@@ -2975,13 +2974,13 @@ u8 *op_md_one8_fog(OmdH *omdArg, OpMdDrawReq *reqArg)
             register u64 g0 __asm__("$4");
             register u64 c6 __asm__("$6");
             __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): keep env0 out of transform loop */
-            env0 = D_006F2CE0;
+            env0 = &D_006F2CE0;
             e5 = 0xEEEEEULL;
             c20 = 0x20000000ULL;
             __asm__ volatile("" : "+r"(c20) : "r"(e5)); /* DEBT(ORDER): build c20 before sd 0x118 */
             *(u64 *)(spr + 0x118) = e5;
             __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): end e5 ($a1) live range before env1 */
-            env1 = D_006F2D90;
+            env1 = &D_006F2D90;
             g0 = 0x5000000000008001ULL;
             c6 = 6ULL;
             *(u64 *)(spr + 0x100) = c20;
@@ -3006,11 +3005,11 @@ u8 *op_md_one8_fog(OmdH *omdArg, OpMdDrawReq *reqArg)
             *(u32 *)(spr + 0x134) = omd->blend.bytes.alphafix;
         }
         *(u64 *)(spr + 0x138) = 0x42ULL;
-        *(u_long128 *)(spr + 0x140) = *(u_long128 *)(env1 + 0x60);
+        *(u_long128 *)(spr + 0x140) = gsEnvQuad(&env1->test);
         if (reqBuf->flags & 8) {
-            *(u_long128 *)(spr + 0x150) = *(u_long128 *)(env1 + 0x30);
+            *(u_long128 *)(spr + 0x150) = gsEnvQuad(&env1->zbuf);
         } else {
-            *(u_long128 *)(spr + 0x150) = *(u_long128 *)(env0 + 0x30);
+            *(u_long128 *)(spr + 0x150) = gsEnvQuad(&env0->zbuf);
         }
         if (omd->flag & 4) {
             *(u64 *)(spr + 0x160) = 0ULL;
@@ -3231,8 +3230,8 @@ u8 *func_002C9B78(void *omdArg, OpMdDrawReq *reqArg)
     }
 
     {
-        u8 *env0 = D_006F2CE0;
-        u8 *env1 = (u8 *)&D_006F2D90;
+        GsEnvPacket *env0 = &D_006F2CE0;
+        GsEnvPacket *env1 = &D_006F2D90;
 
         *(u64 *)(spr + 0x100) = 0x70000005ULL;
         *(u64 *)(spr + 0x108) = 0ULL;
@@ -3253,9 +3252,9 @@ u8 *func_002C9B78(void *omdArg, OpMdDrawReq *reqArg)
         }
         *(u64 *)(spr + 0x138) = 0x42ULL;
         if (reqBuf->flags & 8) {
-            *(u_long128 *)(spr + 0x140) = *(u_long128 *)(env1 + 0x30);
+            *(u_long128 *)(spr + 0x140) = gsEnvQuad(&env1->zbuf);
         } else {
-            *(u_long128 *)(spr + 0x140) = *(u_long128 *)(env0 + 0x30);
+            *(u_long128 *)(spr + 0x140) = gsEnvQuad(&env0->zbuf);
         }
         if (omd->flag & 4) {
             *(u64 *)(spr + 0x150) = 0ULL;
@@ -3449,6 +3448,27 @@ next_prim:
     func_002B39C0(0x1800);
 }
 
+typedef struct {
+    u32 low, high;
+    u64 reg;
+} ModelGsWrite;
+
+typedef struct {
+    u8 reserved[0x400];
+    struct {
+        u64 dma[2], gif[2];
+        ModelGsWrite test, frame, zbuf;
+    } setup;
+    u8 pad450[0x30];
+    struct {
+        u64 dma[2], gif[2];
+        u_long128 test, frame, zbuf;
+    } restore;
+} ModelGsScratch;
+
+/* DEBT(CAST): a separate local pointer changes scheduling of the DMA setup. */
+#define MODEL_GS(spr) ((ModelGsScratch *)(spr))
+
 u8 *func_002CBCC0(void *omdArg, void *reqArg, s32 zValArg, u32 alphaRegArg)
 {
     register OmdH *omd __asm__("$16");
@@ -3539,55 +3559,56 @@ u8 *func_002CBCC0(void *omdArg, void *reqArg, s32 zValArg, u32 alphaRegArg)
         u64 dmaTag = 0x70000004ULL;
         u64 gifTag0 = 0x3000000000008001ULL;
         u64 gifTag1 = 0xEEEEEEEEULL;
-        register u8 *env0 __asm__("$3");
+        register u8 *env0 __asm__("$3"); /* DEBT(REG): keep the environment base in v1 across both packet writes. */
 
-        *(u64 *)(spr + 0x400) = dmaTag;
-        *(u64 *)(spr + 0x408) = 0ULL;
+        MODEL_GS(spr)->setup.dma[0] = dmaTag;
+        MODEL_GS(spr)->setup.dma[1] = 0ULL;
         __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): store 0x408 before 0x410 */
-        env0 = D_006F2CE0;
-        *(u64 *)(spr + 0x410) = gifTag0;
+        /* DEBT(CAST): keep individual word loads independent of the full GS entries. */
+        env0 = (u8 *)&D_006F2CE0;
+        MODEL_GS(spr)->setup.gif[0] = gifTag0;
         __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): sd 0x410 before lui c03 */
         {
-            register u32 c03 __asm__("$2") = 0x30000;
+            register u32 c03 __asm__("$2") = 0x30000; /* DEBT(REG): assemble the TEST value in v0 before the saved test load. */
             u_long128 q60;
             u64 d68;
-            *(u64 *)(spr + 0x418) = gifTag1;
+            MODEL_GS(spr)->setup.gif[1] = gifTag1;
             c03 |= 0xD;
             __asm__("" : "+r"(c03), "+r"(env0)); /* DEBT(ORDER): ori c03 before loading q60 */
-            q60 = *(u_long128 *)(env0 + 0x60);
+            q60 = *(u_long128 *)(env0 + offsetof(GsEnvPacket, test));
             __asm__("" : "+r"(q60)); /* DEBT(ORDER): lq 0x60 before ld 0x68 */
-            d68 = *(u64 *)(env0 + 0x68);
+            d68 = *(u64 *)(env0 + offsetof(GsEnvPacket, test.ad.reg));
             __asm__("" : "+r"(q60), "+r"(d68)); /* DEBT(ORDER): load q60 & d68 before sw 0x420 */
-            *(u32 *)(spr + 0x420) = c03;
-            *(u64 *)(spr + 0x428) = d68;
-            *(u_long128 *)(spr + 0x4A0) = q60;
+            MODEL_GS(spr)->setup.test.low = c03;
+            MODEL_GS(spr)->setup.test.reg = d68;
+            MODEL_GS(spr)->restore.test = q60;
         }
         {
-            u64 d28 = *(u64 *)(env0 + 0x28);
-            register u32 w20 __asm__("$2");
+            u64 d28 = *(u64 *)(env0 + offsetof(GsEnvPacket, frame.ad.reg));
+            register u32 w20 __asm__("$2"); /* DEBT(REG): load the frame bits in v0 for the low word store. */
             u_long128 q20;
             __asm__ volatile("" : "+r"(d28) : : "memory"); /* DEBT(ORDER): ld 0x28 before lw 0x20 */
-            w20 = *(u32 *)(env0 + 0x20);
-            q20 = *(u_long128 *)(env0 + 0x20);
-            *(u32 *)(spr + 0x430) = w20;
-            *(u32 *)(spr + 0x434) = alphaReg;
+            w20 = *(u32 *)(env0 + offsetof(GsEnvPacket, frame));
+            q20 = *(u_long128 *)(env0 + offsetof(GsEnvPacket, frame));
+            MODEL_GS(spr)->setup.frame.low = w20;
+            MODEL_GS(spr)->setup.frame.high = alphaReg;
             __asm__ volatile("" : "+r"(d28), "+r"(q20) : : "memory"); /* DEBT(ORDER): sw 0x434 before sd 0x438 */
-            *(u64 *)(spr + 0x438) = d28;
-            *(u_long128 *)(spr + 0x4B0) = q20;
+            MODEL_GS(spr)->setup.frame.reg = d28;
+            MODEL_GS(spr)->restore.frame = q20;
         }
 
-        *(u32 *)(spr + 0x440) = *(u32 *)(env0 + 0x30);
-        *(u32 *)(spr + 0x444) = 0;
-        *(u64 *)(spr + 0x448) = *(u64 *)(env0 + 0x38);
-        *(u64 *)(spr + 0x480) = dmaTag;
-        *(u64 *)(spr + 0x488) = 0ULL;
-        *(u64 *)(spr + 0x490) = gifTag0;
-        *(u64 *)(spr + 0x498) = gifTag1;
-        *(u_long128 *)(spr + 0x4C0) = *(u_long128 *)(env0 + 0x30);
+        MODEL_GS(spr)->setup.zbuf.low = *(u32 *)(env0 + offsetof(GsEnvPacket, zbuf));
+        MODEL_GS(spr)->setup.zbuf.high = 0;
+        MODEL_GS(spr)->setup.zbuf.reg = *(u64 *)(env0 + offsetof(GsEnvPacket, zbuf.ad.reg));
+        MODEL_GS(spr)->restore.dma[0] = dmaTag;
+        MODEL_GS(spr)->restore.dma[1] = 0ULL;
+        MODEL_GS(spr)->restore.gif[0] = gifTag0;
+        MODEL_GS(spr)->restore.gif[1] = gifTag1;
+        MODEL_GS(spr)->restore.zbuf = *(u_long128 *)(env0 + offsetof(GsEnvPacket, zbuf));
     }
 
     func_002B3778();
-    func_002DBA28(D_003F395C, (void *)((u32)spr + 0x80000400U));
+    func_002DBA28(D_003F395C, (void *)((u32)spr + (0x80000000U + offsetof(ModelGsScratch, setup))));
 
     prim = (u8 *)omd + omd->pa;
     vtxBuf = *(u8 **)(spr + 0x394);
@@ -3701,7 +3722,7 @@ next_prim:
     D_006F2E60[4] += *(s32 *)(spr + 0x1E0);
     D_006F2E60[3] += *(s32 *)(spr + 0x1E4);
     func_002B3778();
-    func_002DBA28(D_003F395C, (void *)((u32)spr + 0x80000480U));
+    func_002DBA28(D_003F395C, (void *)((u32)spr + (0x80000000U + offsetof(ModelGsScratch, restore))));
     func_002B3778();
     __asm__("" : : "r"(normBuf), "r"(omd), "r"(alphaReg), "r"(zVal)); /* DEBT(REG): keep $s7, $s0, $s2, $s1 live */
     {
@@ -3717,17 +3738,44 @@ extern s32 D_006F2E60[];
 extern u8 D_004F43A0[];
 extern u8 D_00703FA0[];
 extern u8 D_006F3B20[];
-extern u8 D_006F2CE0[];
 extern u8 D_006F3960[];
 extern u8 D_006F3B20[];
 extern void func_002B3778(void);
+
+typedef struct {
+    u64 control;
+    u64 registers;
+} ShapeGifTag;
+
+/* The standard chain sets CLAMP before the primitives. With TEST or ZBUF
+ * overrides the setup grows by two A+D entries and a restore follows the draw. */
+typedef struct {
+    s64 dma;
+    u64 reserved;
+    ShapeGifTag setup;
+    u64 clamp[2]; /* Only the low half of this packed GIF register is written. */
+    union {
+        ShapeGifTag draw;
+        struct {
+            GsAdPacket test;
+            GsAdPacket zbuf;
+            ShapeGifTag draw;
+        } override;
+    } body;
+} ShapeChainHeader;
+
+typedef struct {
+    ShapeGifTag setup;
+    u_long128 test;
+    u_long128 zbuf;
+} ShapeRestore;
 
 void *func_002CD590(OpShapePacket *shapeArg, ShapeDrawParams *draw)
 {
     u32 stackPad[8]; /* DEBT(PADDING): preserve original 0x80 stack frame */
     u8 *pkt;
     register OpShapePacket *shape __asm__("$17") = shapeArg; /* DEBT(REG): retain the shape in s1 through VU setup. */
-    register u8 *hdr __asm__("$18"); /* DEBT(REG): retain the packet header in s2 across VU calls */
+    register ShapeChainHeader *hdr __asm__("$18"); /* DEBT(REG): retain the packet header in s2 across VU calls */
     u16 flags;
     u16 shapeFlags;
     register s16 *verts __asm__("$5"); /* DEBT(REG): pass the vertex stream to VU blocks in a1 */
@@ -3763,18 +3811,18 @@ void *func_002CD590(OpShapePacket *shapeArg, ShapeDrawParams *draw)
         __asm__("" : "+r"(attrs), "+r"(clipTab), "+r"(prevCnt)); /* DEBT(ORDER): finish attrs & clipTab before adding cnt0 */
         nextCnt = prevCnt + cnt0;
         __asm__("" : "+r"(nextCnt), "+r"(pkt)); /* DEBT(ORDER): add cnt0 before copying hdr = pkt */
-        hdr = pkt;
+        hdr = (ShapeChainHeader *)pkt;
         __asm__("" : "+r"(hdr), "+r"(nextCnt)); /* DEBT(ORDER): copy hdr = pkt before storing st[2] */
         st[2] = nextCnt;
         verts = shape->vertices;
         OP_VU0_LOAD_CLIP_BOUNDS(clipTab);
     }
 
-    pkt += 0x40;
+    pkt += offsetof(ShapeChainHeader, body.draw) + sizeof(ShapeGifTag);
     shapeFlags = shape->flags;
     {
         u32 hasEnv = flags & 0x18;
-        u8 *pktExt = pkt + 0x20;
+        u8 *pktExt = pkt + 2 * sizeof(GsAdPacket);
         if (hasEnv) {
             pkt = pktExt;
         }
@@ -3810,62 +3858,63 @@ void *func_002CD590(OpShapePacket *shapeArg, ShapeDrawParams *draw)
         primFog = (flags & 0x800) ? 0x20 : 0;
         if (cnt != 0) {
             if (flags & 0x18) {
-                u8 *env = D_006F2CE0;
+                GsEnvPacket *env = &D_006F2CE0;
+                ShapeRestore *restore = (ShapeRestore *)pkt;
 
-                ((u64 *)hdr)[2] = 0x3000000000000001ULL;
-                ((u64 *)hdr)[3] = 0xEE8ULL;
-                ((u64 *)hdr)[4] = 5ULL;
-                ((u64 *)hdr)[7] = 0x47ULL;
+                hdr->setup.control = 0x3000000000000001ULL;
+                hdr->setup.registers = 0xEE8ULL;
+                hdr->clamp[0] = 5ULL;
+                hdr->body.override.test.reg = 0x47ULL;
                 if (flags & 0x10) {
-                    ((u64 *)hdr)[6] = 0x3000DULL;
+                    hdr->body.override.test.data = 0x3000DULL;
                 } else {
-                    ((u64 *)hdr)[6] = *(u64 *)(env + 0x60);
+                    hdr->body.override.test.data = env->test.ad.data;
                 }
-                ((u64 *)hdr)[9] = 0x4EULL;
+                hdr->body.override.zbuf.reg = 0x4EULL;
                 if (flags & 8) {
-                    ((u64 *)hdr)[8] = *(u64 *)(env + 0x30) & 0xFFFFFFFEFFFFFFFFULL;
+                    hdr->body.override.zbuf.data = env->zbuf.ad.data & 0xFFFFFFFEFFFFFFFFULL;
                 } else {
-                    ((u64 *)hdr)[8] = *(u64 *)(env + 0x30);
+                    hdr->body.override.zbuf.data = env->zbuf.ad.data;
                 }
 
                 if (shapeFlags & 8) {
                     u64 lo = (u64)(u16)cnt | 0xE000000000000000ULL;
                     u64 hi = ((u64)(primFog | 0x54) << 47) | 0x0000400000000000ULL;
-                    ((u64 *)hdr)[11] = 0x00412412412412E6ULL;
-                    ((u64 *)hdr)[10] = lo | hi;
+                    hdr->body.override.draw.registers = 0x00412412412412E6ULL;
+                    hdr->body.override.draw.control = lo | hi;
                 } else {
                     u64 lo = (u64)(u16)cnt | 0x7000000000000000ULL;
                     u64 hi = ((u64)(primFog | 0x56) << 47) | 0x0000400000000000ULL;
-                    ((u64 *)hdr)[11] = 0x042412E6ULL;
-                    ((u64 *)hdr)[10] = lo | hi;
+                    hdr->body.override.draw.registers = 0x042412E6ULL;
+                    hdr->body.override.draw.control = lo | hi;
                 }
 
-                ((u64 *)pkt)[0] = 0x2000000000008001ULL;
-                ((u_long128 *)pkt)[1] = *(u_long128 *)(env + 0x60);
-                ((u64 *)pkt)[1] = 0xEEULL;
-                ((u_long128 *)pkt)[2] = *(u_long128 *)(env + 0x30);
-                pkt += 0x30;
+                restore->setup.control = 0x2000000000008001ULL;
+                restore->test = gsEnvQuad(&env->test);
+                restore->setup.registers = 0xEEULL;
+                restore->zbuf = gsEnvQuad(&env->zbuf);
+                pkt += sizeof(ShapeRestore);
             } else {
-                ((u64 *)hdr)[2] = 0x1000000000000001ULL;
-                ((u64 *)hdr)[3] = 8ULL;
-                ((u64 *)hdr)[4] = 5ULL;
+                hdr->setup.control = 0x1000000000000001ULL;
+                hdr->setup.registers = 8ULL;
+                hdr->clamp[0] = 5ULL;
                 if (shapeFlags & 8) {
                     u64 lo = (((u64)cnt | 0x8000ULL) & 0xFFFFULL) | 0xE000000000000000ULL;
                     u64 hi = ((u64)(primFog | 0x54) << 47) | 0x0000400000000000ULL;
-                    ((u64 *)hdr)[6] = lo | hi;
-                    ((u64 *)hdr)[7] = 0x00412412412412E6ULL;
+                    hdr->body.draw.control = lo | hi;
+                    hdr->body.draw.registers = 0x00412412412412E6ULL;
                 } else {
                     u64 lo = (((u64)cnt | 0x8000ULL) & 0xFFFFULL) | 0x7000000000000000ULL;
                     u64 hi = ((u64)(primFog | 0x56) << 47) | 0x0000400000000000ULL;
-                    ((u64 *)hdr)[6] = lo | hi;
-                    ((u64 *)hdr)[7] = 0x042412E6ULL;
+                    hdr->body.draw.control = lo | hi;
+                    hdr->body.draw.registers = 0x042412E6ULL;
                 }
             }
             __asm__("" : : "r"(cnt), "r"(shapeFlags), "r"(primFog)); /* DEBT(REG): keep cnt ($a3), shapeFlags ($t9), primFog ($t0) live across GIFtag setup */
 
-            qwc = (s32)(pkt - hdr) / 16;
+            qwc = (s32)(pkt - (u8 *)hdr) / 16;
             if (flags & 4) {
-                *(s64 *)hdr = qwc + 0x6FFFFFFF;
+                hdr->dma = qwc + 0x6FFFFFFF;
                 func_002B3778();
                 __asm__("" : : : "$2"); /* DEBT(ORDER): discard v0 before forming the DMA address. */
                 func_002DBA28(D_003F395C, DMA_SCRATCHPAD_CHAIN(hdr));

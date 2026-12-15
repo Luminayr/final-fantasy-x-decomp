@@ -597,7 +597,7 @@ void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera
         sub->hB0 |= work->params->completionFlags;
     } else {
         /* Quadword loads preserve the order of the GS setup stores. */
-        u_long128 *env = (u_long128 *)&D_006F2CE0;
+        GsEnvPacket *env = &D_006F2CE0;
         Vec4 *unitMtx = ctx->identity;
 
         spr->setup.dma[0] = 0x70000005ULL;
@@ -606,8 +606,8 @@ void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera
         spr->setup.alpha.value = 0x44;
         spr->setup.alpha.high = 0;
         spr->setup.alpha.reg = 0x42ULL;
-        spr->setup.test = env[offsetof(GsEnvPacket, test) / sizeof(*env)];
-        spr->setup.zbuf = env[offsetof(GsEnvPacket, zbuf) / sizeof(*env)];
+        spr->setup.test = gsEnvQuad(&env->test);
+        spr->setup.zbuf = gsEnvQuad(&env->zbuf);
         spr->setup.clamp.data = 0ULL;
         spr->setup.clamp.reg = 8ULL;
         func_002DA610(0, 0);

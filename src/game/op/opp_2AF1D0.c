@@ -116,8 +116,8 @@ void func_002AF368(ScriptThread *o, OpusPool *b)
     pkt->sprite.st1 = (u_long128)0x000000003F8000003F8000003F800000;
     pkt->sprite.xyz1 = (u_long128)0x00000000FFFFFFFE0000880000008000;
     {
-        u_long128 *gs = (u_long128 *)&D_006F2CE0;
-        pkt->sprite.restore = gs[GS_ENV_TEX1_QWORD];
+        GsEnvPacket *gs = &D_006F2CE0;
+        pkt->sprite.restore = gsEnvQuad(&gs->tex1);
     }
     func_002B2A80(&pkt->header.dma, sizeof(*pkt) / sizeof(Qword), 0, 0);
     b->packetCursor = (u8 *)(pkt + 1);

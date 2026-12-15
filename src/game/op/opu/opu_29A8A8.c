@@ -1797,8 +1797,8 @@ void func_0029D9C0(ScriptThread *th, ScriptSub *sub, u16 *target)
     pkt->st1 = (u_long128)0x000000003F8000003F8000003F800000;
     pkt->xyz1 = (u_long128)0x00000000FFFFFFFE0000880000008000;
     {
-        u_long128 *gs = (u_long128 *)&D_006F2CE0;
-        pkt->restoreTex1 = gs[GS_ENV_TEX1_QWORD];
+        GsEnvPacket *gs = &D_006F2CE0;
+        pkt->restoreTex1 = gsEnvQuad(&gs->tex1);
     }
     func_002DA610(0, 0);
     {

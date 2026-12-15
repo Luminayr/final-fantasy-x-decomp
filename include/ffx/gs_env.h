@@ -24,8 +24,13 @@ typedef struct {
     GsEnvEntry fogcol;
 } GsEnvPacket;
 
-/* Two sprite writers load TEX1 through a quadword pointer. */
-#define GS_ENV_TEX1_QWORD (offsetof(GsEnvPacket, tex1) / sizeof(u_long128))
+/* Read a complete A+D pair through a quadword pointer to preserve the
+ * load order relative to stores into the outgoing packet. */
+static inline u_long128 gsEnvQuad(const GsEnvEntry *entry)
+{
+    const u_long128 *quad = &entry->quad;
+    return *quad;
+}
 
 extern GsEnvPacket D_006A3510; /* Sphere Grid copy */
 extern GsEnvPacket D_006F2CE0;
