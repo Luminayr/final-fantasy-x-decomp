@@ -1,6 +1,7 @@
 /* tu_002 0x1041c8-0x104528: low; ~Sg (config/tu_map.tsv) */
 #define func_00104358 _hdr_func_00104358
 #include "common.h"
+#include "ffx/gs_image.h"
 #include "ffx/q0.h"
 #include "ffx/r0.h"
 #include "ffx/s0.h"
@@ -52,21 +53,21 @@ int func_001042E8(int i, int def)
 }
 
 void func_00104358(void) {
-    u8 sp[0x60];
+    GsLoadImage sp;
     if ((D_0057D690[0] != 0x29) || (D_0057D690[1] != 0xFF)) {
         CALL_func_002ED0E0_INT(D_0057D690, 0x400);
         D_0057D690[0] = 0x29;
         D_0057D690[1] = 0xFFU;
     }
-    func_002DA928(sp, 0x2EFC, 1, 0, 0, 0, 0x10, 0x10);
+    func_002DA928(&sp, 0x2EFC, 1, 0, 0, 0, 0x10, 0x10);
     func_002F8660(0);
-    func_002DAC50(sp, D_0057D690);
+    func_002DAC50(&sp, D_0057D690);
     func_002DA610(0, 0);
 }
 
 void Sg_LoadVramResource(void)
 {
-    u8 ctx[0x70];
+    GsStoreImage ctx;
     u32 i;
     s32 off = 2;
 
@@ -74,9 +75,9 @@ void Sg_LoadVramResource(void)
         D_00303558[i].off = off;
         off += D_00303558[i].kind;
     }
-    func_002DAB10(ctx, 0x2EFC, 1, 0, 0, 0, 0x10, 0x10);
+    func_002DAB10(&ctx, 0x2EFC, 1, 0, 0, 0, 0x10, 0x10);
     func_002F8660(0);
-    func_002DADD0((struct GsStoreImage *)ctx, (u_long128 *)D_0057D690);
+    func_002DADD0(&ctx, D_0057D690);
     func_002DA610(0, 0);
     func_002F8660(0);
     if (D_0057D690[0] != 0x29 || D_0057D690[1] != 0xFF) {

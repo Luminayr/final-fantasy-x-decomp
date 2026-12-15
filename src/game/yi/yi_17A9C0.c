@@ -1,5 +1,6 @@
 /* tu_128 0x17a9c0-0x17db20: low; unk_17A9C0 (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/gs_image.h"
 #include "ffx/dma_channel.h"
 #include "ffx/q3.h"
 #include "ffx/r1.h"
@@ -586,7 +587,7 @@ void Sg_MFIFOSync(void);
 
 int func_0017B480(YiLoadCtx *ctx, u8 *data)
 {
-    u8 gs_ctx[0x60];
+    GsLoadImage gs_ctx;
     u32 info[5];
     YiLoadNode60 *prev;
     u32 *hdr;
@@ -669,7 +670,7 @@ int func_0017B480(YiLoadCtx *ctx, u8 *data)
             Sg_MFIFOSync();
             func_002DA610(0, 0);
             if (tex->psm == 0x14) {
-                func_002DA928(gs_ctx, (s16)tex->w04, (s16)(tex->w08 >> 1), 0, 0, 0, (s16)(tex->w >> 1), (s16)(tex->h >> 2));
+                func_002DA928(&gs_ctx, (s16)tex->w04, (s16)(tex->w08 >> 1), 0, 0, 0, (s16)(tex->w >> 1), (s16)(tex->h >> 2));
                 info[2] = tex->w08 >> 1;
                 info[3] = tex->w >> 1;
                 info[4] = tex->h >> 1;
@@ -677,7 +678,7 @@ int func_0017B480(YiLoadCtx *ctx, u8 *data)
                 info[1] = 0;
             } else {
                 u32 w04, w08, psm, w, h;
-                func_002DA928(gs_ctx, (s16)tex->w04, (s16)tex->w08, (s16)tex->psm, 0, 0, (s16)tex->w, (s16)tex->h);
+                func_002DA928(&gs_ctx, (s16)tex->w04, (s16)tex->w08, (s16)tex->psm, 0, 0, (s16)tex->w, (s16)tex->h);
                 w04 = tex->w04;
                 w08 = tex->w08;
                 psm = tex->psm;
@@ -694,7 +695,7 @@ int func_0017B480(YiLoadCtx *ctx, u8 *data)
             } else {
                 func_002DA610(0, 0);
                 func_002F8660(0);
-                func_002DAC50(gs_ctx, data);
+                func_002DAC50(&gs_ctx, data);
             }
             data += chunk[1] - 0x40;
             ctx->texCnt++;
@@ -1264,9 +1265,6 @@ void func_0017C778(void *a0, YiTex17C778 *a1, YiCopy80 *a2, void *a3)
     func_002DA610(0, 0);
 }
 
-typedef struct {
-    u64 d[12];
-} YiCopy60;
 
 typedef struct {
     u8 pad[1];
@@ -1275,7 +1273,7 @@ typedef struct {
 
 extern u32 D_0065F790[];
 
-void func_0017CA18(u8 *a0, void *a1)
+void func_0017CA18(const GsStoreImage *packet, void *a1)
 {
     DmaChannel *ch;
     u32 *p;
@@ -1290,7 +1288,7 @@ void func_0017CA18(u8 *a0, void *a1)
     *csr &= 0xFD;
     p = D_0065F790;
     ch = func_002DB6D8(2);
-    *(YiCopy60 *)p = *(YiCopy60 *)(a0 + 0x10);
+    *(GsReadbackGif *)p = packet->gif;
     ch->chcr.bytes[0] |= 1;
     *(u8 *)ch &= 0xBF;
     ch->chcr.bytes[0] &= 0x7F;
@@ -1303,14 +1301,8 @@ wait_finish:
         goto wait_finish;
     }
     ((YiOff1 *)0x1200103F)->x = *(u8 *)0x12001040 | 1;
-    {
-        typedef struct { u64 w : 12; u64 pad : 20; u64 h : 12; } YiTrxreg;
-        typedef struct { u64 pad : 24; u64 psm : 6; } YiBitblt;
-        YiTrxreg *tr = (YiTrxreg *)(a0 + 0x40);
-        YiBitblt *bb = (YiBitblt *)(a0 + 0x20);
-        size = (s32)tr->h * (s32)tr->w;
-        psm = (s32)bb->psm;
-    }
+    size = (s32)packet->gif.trxreg.size.height * (s32)packet->gif.trxreg.size.width;
+    psm = (s32)packet->gif.bitbltbuf.source.format;
     switch (psm) {
     case 0x14:
     case 0x24:
@@ -1362,11 +1354,10 @@ wait_finish:
     func_002F8660(0);
 }
 
-int func_002DAB10(void *ctx, s16 a, s16 b, s16 c, s16 d, s16 e, s16 f, s16 g);
 void func_0017CCF8(YiLoadCtx *ctx) {
-    u8 sp[0x70];
-    func_002DAB10(sp, 0x3C00, 1, 0, 0, 0, 0x40, 0x400);
-    func_0017CA18(sp, ctx->textureData);
+    GsStoreImage sp;
+    func_002DAB10(&sp, 0x3C00, 1, 0, 0, 0, 0x40, 0x400);
+    func_0017CA18(&sp, ctx->textureData);
 }
 
 int func_0017CD50(void *p) {
@@ -1377,7 +1368,6 @@ int func_0017CD60(void *arg0) {
     func_002EF0D0(arg0, 0, 0x40);
 }
 
-int func_002DADD0(void *ctx, void *buf);
 
 typedef struct {
     u32 w00;
@@ -1415,7 +1405,7 @@ int func_0017CD70(YiSaveTexCtx *ctx, const char *filename)
     u32 hdr[16];
     u32 chunk[16];
     R2Cpy38 cpy38;
-    u8 gs_ctx[0x70];
+    GsStoreImage gs_ctx;
     int fd;
     u32 i;
     int size;
@@ -1451,18 +1441,18 @@ int func_0017CD70(YiSaveTexCtx *ctx, const char *filename)
         switch (TEX(i).psm) {
         case 0x14:
             buf = (u8 *)func_0017DBA0(size << 1);
-            func_002DAB10(gs_ctx, (s16)TEX(i).w04, (s16)(TEX(i).w08 >> 1), 0, 0, 0, (s16)(TEX(i).w >> 1), (s16)(TEX(i).h >> 2));
+            func_002DAB10(&gs_ctx, (s16)TEX(i).w04, (s16)(TEX(i).w08 >> 1), 0, 0, 0, (s16)(TEX(i).w >> 1), (s16)(TEX(i).h >> 2));
             func_002F8660(0);
-            func_002DADD0(gs_ctx, buf);
+            func_002DADD0(&gs_ctx, buf);
             func_002DA610(0, 0);
             func_002F8660(0);
             break;
         case 0x2C: {
             int j;
             buf = (u8 *)func_0017DBA0(size << 3);
-            func_002DAB10(gs_ctx, (s16)TEX(i).w04, (s16)TEX(i).w08, 0, 0, 0, (s16)TEX(i).w, (s16)TEX(i).h);
+            func_002DAB10(&gs_ctx, (s16)TEX(i).w04, (s16)TEX(i).w08, 0, 0, 0, (s16)TEX(i).w, (s16)TEX(i).h);
             func_002F8660(0);
-            func_002DADD0(gs_ctx, buf);
+            func_002DADD0(&gs_ctx, buf);
             func_002DA610(0, 0);
             func_002F8660(0);
             for (j = 0; j < size; j++) {
@@ -1474,9 +1464,9 @@ int func_0017CD70(YiSaveTexCtx *ctx, const char *filename)
         case 0x24: {
             int j;
             buf = (u8 *)func_0017DBA0(size << 3);
-            func_002DAB10(gs_ctx, (s16)TEX(i).w04, (s16)TEX(i).w08, 0, 0, 0, (s16)TEX(i).w, (s16)TEX(i).h);
+            func_002DAB10(&gs_ctx, (s16)TEX(i).w04, (s16)TEX(i).w08, 0, 0, 0, (s16)TEX(i).w, (s16)TEX(i).h);
             func_002F8660(0);
-            func_002DADD0(gs_ctx, buf);
+            func_002DADD0(&gs_ctx, buf);
             func_002DA610(0, 0);
             func_002F8660(0);
             for (j = 0; j < size; j++) {
@@ -1488,9 +1478,9 @@ int func_0017CD70(YiSaveTexCtx *ctx, const char *filename)
         case 0x1B:
         default:
             buf = (u8 *)func_0017DBA0(size);
-            func_002DAB10(gs_ctx, (s16)TEX(i).w04, (s16)TEX(i).w08, (s16)TEX(i).psm, 0, 0, (s16)TEX(i).w, (s16)TEX(i).h);
+            func_002DAB10(&gs_ctx, (s16)TEX(i).w04, (s16)TEX(i).w08, (s16)TEX(i).psm, 0, 0, (s16)TEX(i).w, (s16)TEX(i).h);
             func_002F8660(0);
-            func_002DADD0(gs_ctx, buf);
+            func_002DADD0(&gs_ctx, buf);
             func_002DA610(0, 0);
             func_002F8660(0);
             break;
@@ -1515,14 +1505,14 @@ int func_0017CD70(YiSaveTexCtx *ctx, const char *filename)
     buf = (u8 *)func_0017DBA0(size);
     switch (ctx->mode67F38) {
     case 0:
-        func_002DAB10(gs_ctx, 0x2D80, 4, 0, 0, 0, 0x100, 0x48);
+        func_002DAB10(&gs_ctx, 0x2D80, 4, 0, 0, 0, 0x100, 0x48);
         func_002F8660(0);
-        func_002DADD0(gs_ctx, buf);
+        func_002DADD0(&gs_ctx, buf);
         break;
     case 1:
-        func_002DAB10(gs_ctx, 0x2D80, 1, 0, 0, 0, 0x40, 0x120);
+        func_002DAB10(&gs_ctx, 0x2D80, 1, 0, 0, 0, 0x40, 0x120);
         func_002F8660(0);
-        func_002DADD0(gs_ctx, buf);
+        func_002DADD0(&gs_ctx, buf);
         break;
     case 2:
     case 3:

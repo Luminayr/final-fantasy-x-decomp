@@ -1,5 +1,6 @@
 /* tu_347 0x2d98a8-0x2dba00: low; libgraph; split at 0x2d98a8: library split: 0x2D9730-0x2D98A8 is FFX platform glue (FFXIsPC, FFXGetLang, FFXSetVideoMode: Switch-port names), 0x2D98A8 is sceGsResetGraph (libgraph); tu_map's low boundary 0x2D9730 put both in one TU (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/gs_image.h"
 #include "ffx/dma_channel.h"
 #include "vu0.h"
 #include "ffx/q7.h"
@@ -502,18 +503,6 @@ int func_002DA610(int mode, int timeout)
 
 extern char D_00576680[];
 
-typedef struct {
-    SgGifTag giftag1;
-    unsigned long bitbltbuf;
-    unsigned long bitbltbufaddr;
-    unsigned long trxpos;
-    unsigned long trxposaddr;
-    unsigned long trxreg;
-    unsigned long trxregaddr;
-    unsigned long trxdir;
-    unsigned long trxdiraddr;
-    SgGifTag giftag2;
-} GsLoadImage;
 
 int func_002DA928(GsLoadImage *p, s16 dbp, s16 dbw, s16 dpsm, s16 x, s16 y, s16 w, s16 h)
 {
@@ -570,42 +559,28 @@ int func_002DA928(GsLoadImage *p, s16 dbp, s16 dbw, s16 dpsm, s16 x, s16 y, s16 
     return 6;
 }
 
-typedef struct {
-    u32 vifcode[4];
-    SgGifTag giftag;
-    unsigned long bitbltbuf;
-    unsigned long bitbltbufaddr;
-    unsigned long trxpos;
-    unsigned long trxposaddr;
-    unsigned long trxreg;
-    unsigned long trxregaddr;
-    unsigned long finish;
-    unsigned long finishaddr;
-    unsigned long trxdir;
-    unsigned long trxdiraddr;
-} GsStoreImage;
 
 int func_002DAB10(GsStoreImage *p, s16 sbp, s16 sbw, s16 spsm, s16 x, s16 y, s16 w, s16 h)
 {
-    *(u_long128 *)&p->giftag = 0;
+    *(u_long128 *)&p->gif.giftag = 0;
     p->vifcode[0] = 0;
     p->vifcode[1] = 0x06008000;
     p->vifcode[2] = 0x13000000;
     p->vifcode[3] = 0x50000006;
-    p->giftag.NLOOP = 5;
-    p->giftag.EOP = 1;
-    p->giftag.NREG = 1;
-    p->giftag.REGS0 = 0xE;
-    p->bitbltbuf = ((unsigned long)sbp) | ((unsigned long)sbw << 16) | ((unsigned long)spsm << 24);
-    p->bitbltbufaddr = 0x50;
-    p->trxpos = ((unsigned long)x) | ((unsigned long)y << 16);
-    p->trxposaddr = 0x51;
-    p->trxreg = ((unsigned long)w) | ((unsigned long)h << 32);
-    p->trxregaddr = 0x52;
-    p->finish = 0;
-    p->finishaddr = 0x61;
-    p->trxdir = 1;
-    p->trxdiraddr = 0x53;
+    p->gif.giftag.NLOOP = 5;
+    p->gif.giftag.EOP = 1;
+    p->gif.giftag.NREG = 1;
+    p->gif.giftag.REGS0 = 0xE;
+    p->gif.bitbltbuf.value = ((unsigned long)sbp) | ((unsigned long)sbw << 16) | ((unsigned long)spsm << 24);
+    p->gif.bitbltbufaddr = 0x50;
+    p->gif.trxpos = ((unsigned long)x) | ((unsigned long)y << 16);
+    p->gif.trxposaddr = 0x51;
+    p->gif.trxreg.value = ((unsigned long)w) | ((unsigned long)h << 32);
+    p->gif.trxregaddr = 0x52;
+    p->gif.finish = 0;
+    p->gif.finishaddr = 0x61;
+    p->gif.trxdir = 1;
+    p->gif.trxdiraddr = 0x53;
     SYNC();
     return 7;
 }
@@ -653,8 +628,9 @@ extern u_long128 D_00566240;
 unsigned long func_002F8700(void);
 unsigned long _libgraph_func_002F8720(unsigned long mask) __asm__("func_002F8720");
 
-int func_002DADD0(GsStoreImage *sp, u_long128 *dstaddr)
+int func_002DADD0(GsStoreImage *sp, void *destination)
 {
+    u_long128 *dstaddr = destination;
     union {
         u_long128 q;
         u8 b[16];
@@ -666,9 +642,9 @@ int func_002DADD0(GsStoreImage *sp, u_long128 *dstaddr)
     int pad_qwc = 0;
     int i;
     int h_aligned = 0;
-    int w = (int)(sp->trxreg & 0xFFF);
-    int psm = (int)((sp->bitbltbuf >> 24) & 0x3F);
-    int h = (int)((sp->trxreg >> 32) & 0xFFF);
+    int w = (int)(sp->gif.trxreg.value & 0xFFF);
+    int psm = (int)((sp->gif.bitbltbuf.value >> 24) & 0x3F);
+    int h = (int)((sp->gif.trxreg.value >> 32) & 0xFFF);
     int bytes;
     unsigned long old_imr;
 
@@ -791,8 +767,8 @@ int func_002DADD0(GsStoreImage *sp, u_long128 *dstaddr)
     __asm__("" : : "r"(rem_qwc));
 
     if (rem_bytes != 0) {
-        *(volatile unsigned long *)(((u32)&sp->trxreg) | 0x20000000) =
-            (unsigned long)(int)(sp->trxreg & 0xFFF) | ((unsigned long)h_aligned << 32);
+        *(volatile unsigned long *)(((u32)&sp->gif.trxreg.value) | 0x20000000) =
+            (unsigned long)(int)(sp->gif.trxreg.value & 0xFFF) | ((unsigned long)h_aligned << 32);
     }
 
     while (*(volatile u32 *)0x10009000 & 0x100) {

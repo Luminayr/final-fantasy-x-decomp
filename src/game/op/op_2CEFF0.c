@@ -2,6 +2,7 @@
 /* OEF2 texture and palette transfers, VRAM residency and resource queues. */
 #define func_002D0940 _hdr_func_002D0940
 #include "common.h"
+#include "ffx/gs_image.h"
 #include "ffx/oef2_range.h"
 #include "ffx/gs_env.h"
 #include "vu0.h"
@@ -9,6 +10,9 @@
 #include "ffx/w10.h"
 #include "ffx/r7.h"
 #undef func_002D0940
+
+extern GsStoreImage D_006F2EE0;
+extern GsLoadImage D_006F2E80;
 
 void func_002CEFF0(void)
 {
@@ -25,7 +29,6 @@ void func_002CEFF0(void)
     D_00764430.count = 0;
 }
 
-extern u64 D_006F2E80[];
 /* DEBT(TYPE): this unit passes full words. The SDK's s16 prototype adds
  * sign extensions to the strip coordinates in op_oef2_texture_load. */
 int func_002DA928(void *buf, int tbp, int bw, int psm, int x, int y, int w, int h);
@@ -41,10 +44,10 @@ void func_002CF040(const OpImageTransfer *v, u8 *src)
 
     strip = v; /* DEBT(FAKE): a second pointer keeps the size check's loads out of the strip loop */
     if (v->width * v->height <= 0x3FFFF) {
-        func_002DA928(D_006F2E80, v->base, v->bufferWidth, v->format, v->x, v->y, v->width, v->height);
+        func_002DA928(&D_006F2E80, v->base, v->bufferWidth, v->format, v->x, v->y, v->width, v->height);
         func_002F8660(0);
         func_002DA610(0, 0);
-        func_002DAC50(D_006F2E80, src);
+        func_002DAC50(&D_006F2E80, src);
         func_002DA610(0, 0);
         return;
     }
@@ -53,11 +56,11 @@ void func_002CF040(const OpImageTransfer *v, u8 *src)
     w = strip->width;
     lines = 0x100;
     for (i = 0; i < strip->height; i += 0x100) {
-        func_002DA928(D_006F2E80, (s16)dbp, strip->bufferWidth, strip->format, strip->x, 0, strip->width,
+        func_002DA928(&D_006F2E80, (s16)dbp, strip->bufferWidth, strip->format, strip->x, 0, strip->width,
                       (lines << 16) >> 16); /* DEBT(FAKE): the two shifts reproduce the hoisted lui/srl pair */
         func_002F8660(0);
         func_002DA610(0, 0);
-        func_002DAC50(D_006F2E80, src);
+        func_002DAC50(&D_006F2E80, src);
         src += w << 8;
         func_002DA610(0, 0);
         dbp += w;
@@ -66,10 +69,10 @@ void func_002CF040(const OpImageTransfer *v, u8 *src)
 
 void func_002CF1D0(const OpImageTransfer *values, u_long128 *destination)
 {
-    func_002DAB10(D_006F2EE0, values->base, values->bufferWidth, values->format, values->x, values->y, values->width, values->height);
+    func_002DAB10(&D_006F2EE0, values->base, values->bufferWidth, values->format, values->x, values->y, values->width, values->height);
     func_002DA610(0, 0);
     func_002F8660(0);
-    func_002DADD0(D_006F2EE0, destination);
+    func_002DADD0(&D_006F2EE0, destination);
     func_002DA610(0, 0);
     func_002F8660(0);
 }
@@ -108,8 +111,8 @@ extern u8 D_004F4600[];
 
 void func_002CF258(OpTim2 *tim2)
 {
-    u_long128 li1[6];
-    u_long128 li2[6];
+    GsLoadImage li1 __attribute__((aligned(16)));
+    GsLoadImage li2 __attribute__((aligned(16)));
     OpTim2Pic *pic = &tim2->pic;
     u8 *data;
     int bw;
@@ -121,21 +124,21 @@ void func_002CF258(OpTim2 *tim2)
         tim2->bF = 0x6F;
         data = tim2->data;
         bw = pic->b28;
-        func_002DA928(li1, tbp, bw / 4, psm,
+        func_002DA928(&li1, tbp, bw / 4, psm,
                       pic->b2A << 4, pic->b2B << 4, pic->width, pic->height);
         /* DEBT(FAKE): keep tim2 live across call so it is allocated to $s0 */
         /* DEBT(ORDER): Keep tim2 live here to preserve the original instruction order. */
         __asm__("" : : "r"(tim2));
         func_002DA610(0, 0);
         func_002F8660(0);
-        func_002DAC50(li1, data);
+        func_002DAC50(&li1, data);
     }
     if (pic->clutSize != 0) {
-        func_002DA928(li2, (pic->gsTex0Hi >> 5) & 0x3FFF, 1, D_004F4600[pic->clutType],
+        func_002DA928(&li2, (pic->gsTex0Hi >> 5) & 0x3FFF, 1, D_004F4600[pic->clutType],
                       0, 0, 0x10, (s16)(pic->clutSize / 64));
         func_002DA610(0, 0);
         func_002F8660(0);
-        func_002DAC50(li2, data + pic->imageSize);
+        func_002DAC50(&li2, data + pic->imageSize);
     }
 }
 

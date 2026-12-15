@@ -112,7 +112,7 @@ extern s32 D_003241C8;
 
 int func_00160C20(void);
 int func_00160C30(void);
-void func_0020C660(int dst, int a, int b, int c, int d, int e, int f); /* as defined in c_20B6A8.c */
+void func_0020C660(void *dst, int a, int b, int c, int d, int e, int f); /* as defined in c_20B6A8.c */
 /* GS frame-buffer setup (c_20C700) */
 extern s32 D_0068F424;
 extern s32 D_0068F428;

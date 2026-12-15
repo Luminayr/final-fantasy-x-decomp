@@ -79,7 +79,6 @@ void TOBtlDrawParamPlate(int a, int b, int c);
 u8 *func_0021F940(int a);
 int MsGetCommandTarget(int id, int v, int flag, int d);
 
-int func_002DAB10(void *ctx, s16 a, s16 b, s16 c, s16 d, s16 e, s16 f, s16 g);
 
 extern u16 D_00693A98;
 extern u16 D_00693A9A;

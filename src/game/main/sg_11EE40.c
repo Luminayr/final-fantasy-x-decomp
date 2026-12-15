@@ -1,11 +1,15 @@
 /* tu_035 0x11ee40-0x11f8d0: low; ~Sg (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/gs_image.h"
 #include "ffx/q0.h"
 #include "ffx/r0.h"
 #include "ffx/s0.h"
 #include "ffx/u0.h"
 #include "ffx/v0.h"
 #include "ffx/g0.h"
+
+extern GsStoreImage D_00580A90;
+extern GsStoreImage D_005809B0[2];
 
 void func_0011EE40(s32 v)
 {
@@ -158,9 +162,6 @@ s8 func_0011F2A8(void)
 
 extern char D_00569E30[];
 extern u8 D_00307FA8[];
-extern u8 D_005809B0[];
-extern u8 D_00580A90[];
-int func_002DAB10(void *, s16, s16, s16, s16, s16, s16, s16);
 void func_002F8660(int);
 void func_202CF08(char *, ...);
 void *user_malloc(int, int, const char *, int);
@@ -192,11 +193,11 @@ void Sg_CaptureToFile(char *name)
     buf1 = (u8 *)func_0011D420(0xD0000, 6, D_00569DE8, 0x103);
     buf2 = (u8 *)func_0011D420(0xD0000, 6, D_00569DE8, 0x104);
     out = (u8 *)func_0011D420(0x138000, 6, D_00569DE8, 0x105);
-    func_002DAB10(D_005809B0, tbp1, 8, 0, 0, 0, 0x200, 0x1A0);
-    func_002DAB10(D_005809B0 + 0x70, tbp2, 8, 0, 0, 0, 0x200, 0x1A0);
+    func_002DAB10(&D_005809B0[0], tbp1, 8, 0, 0, 0, 0x200, 0x1A0);
+    func_002DAB10(&D_005809B0[1], tbp2, 8, 0, 0, 0, 0x200, 0x1A0);
     func_002F8660(0);
-    func_002DADD0((struct GsStoreImage *)D_005809B0, (u_long128 *)buf1);
-    func_002DADD0((struct GsStoreImage *)(D_005809B0 + 0x70), (u_long128 *)buf2);
+    func_002DADD0(&D_005809B0[0], buf1);
+    func_002DADD0(&D_005809B0[1], buf2);
     func_002DA610(0, 0);
     {
         s8 *hdr = (s8 *)D_00307FA8;
@@ -295,13 +296,13 @@ void func_0011F658(char *name)
     buf1 = (u8 *)user_malloc(0xD0000, 6, D_00569DE8, 0x19D);
     buf2 = (u8 *)user_malloc(0xD0000, 6, D_00569DE8, 0x19E);
     line = (u8 *)user_malloc(0xC00, 6, D_00569DE8, 0x19F);
-    func_002DAB10(D_00580A90, 0x1A00, 8, 0x30, 0, 0, 0x200, 0x1A0);
+    func_002DAB10(&D_00580A90, 0x1A00, 8, 0x30, 0, 0, 0x200, 0x1A0);
     func_002F8660(0);
-    func_002DADD0((struct GsStoreImage *)D_00580A90, (u_long128 *)buf1);
+    func_002DADD0(&D_00580A90, buf1);
     func_002DA610(0, 0);
-    func_002DAB10(D_00580A90, 0x1A00, 8, 0x30, 0, 0, 0x200, 0x1A0);
+    func_002DAB10(&D_00580A90, 0x1A00, 8, 0x30, 0, 0, 0x200, 0x1A0);
     func_002F8660(0);
-    func_002DADD0((struct GsStoreImage *)D_00580A90, (u_long128 *)buf2);
+    func_002DADD0(&D_00580A90, buf2);
     func_002DA610(0, 0);
     func_002FCD90(fd, D_00307FA8, 0x36);
     for (y = 0x1A0; y >= 0; y--) {

@@ -213,7 +213,7 @@ extern s32 D_0057CE8C;
 extern Rec16 D_0057CE90[];
 extern s32 D_0057D680;
 extern s32 D_0057D684;
-extern s32 D_0057D688;
+extern struct ChrTimHeader *D_0057D688;
 extern u8 D_0057D690[];
 extern Blk64 D_0057E8B0;
 extern Blk64 D_0057E8F0;

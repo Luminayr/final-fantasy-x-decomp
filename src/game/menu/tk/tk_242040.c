@@ -1,5 +1,6 @@
 /* tu_269 0x242040-0x2454c0: low; ~Tk (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/gs_image.h"
 #include "ffx/menu_transition.h"
 #include "ffx/w7.h"
 #include "ffx/q6.h"
@@ -7,6 +8,9 @@
 #include "ffx/u4.h"
 #include "ffx/v5.h"
 #include "ffx/r5.h"
+
+extern GsStoreImage D_0069BC00;
+extern GsLoadImage D_0069BC70;
 
 int func_00242040(void) {
     return D_0069A804;
@@ -18,48 +22,48 @@ void func_00242050(void) {
 void func_00242058(void) {
 }
 
-void func_00242060(int n, int y, int h)
+void func_00242060(void *n, int y, int h)
 {
-    func_002DAB10(D_0069BC00, (s16)(y / 64), 8, 0, 0, 0, 0x200, (s16)(h / 2048));
+    func_002DAB10(&D_0069BC00, (s16)(y / 64), 8, 0, 0, 0, 0x200, (s16)(h / 2048));
     func_002F8660(0);
     func_002DA610(0, 0);
-    func_002DADD0((struct GsStoreImage *)D_0069BC00, (u_long128 *)n);
+    func_002DADD0(&D_0069BC00, n);
     func_002DA610(0, 0);
 }
 
-void func_00242108(int n, int y, int h)
+void func_00242108(void *n, int y, int h)
 {
-    func_002DA928(D_0069BC70, (s16)(y / 64), 8, 0, 0, 0, 0x200, (s16)(h / 2048));
+    func_002DA928(&D_0069BC70, (s16)(y / 64), 8, 0, 0, 0, 0x200, (s16)(h / 2048));
     func_002F8660(0);
     func_002DA610(0, 0);
-    func_002DAC50(D_0069BC70, (void *)n);
+    func_002DAC50(&D_0069BC70, n);
     func_002DA610(0, 0);
 }
 
-void func_002421B0(int n, int y, int size)
+void func_002421B0(void *n, int y, int size)
 {
-    func_002DAB10(D_0069BC00, (s16)(y / 64), 8, 1, 0, 0, 0x200, (s16)(size / 0x600));
+    func_002DAB10(&D_0069BC00, (s16)(y / 64), 8, 1, 0, 0, 0x200, (s16)(size / 0x600));
     func_002F8660(0);
     func_002DA610(0, 0);
-    func_002DADD0((struct GsStoreImage *)D_0069BC00, (u_long128 *)n);
+    func_002DADD0(&D_0069BC00, n);
     func_002DA610(0, 0);
 }
 
-void func_00242258(int n, int y, int size)
+void func_00242258(void *n, int y, int size)
 {
-    func_002DA928(D_0069BC70, (s16)(y / 64), 8, 1, 0, 0, 0x200, (s16)(size / 0x600));
+    func_002DA928(&D_0069BC70, (s16)(y / 64), 8, 1, 0, 0, 0x200, (s16)(size / 0x600));
     func_002F8660(0);
     func_002DA610(0, 0);
-    func_002DAC50(D_0069BC70, (void *)n);
+    func_002DAC50(&D_0069BC70, n);
     func_002DA610(0, 0);
 }
 
-void func_00242300(int n, int y)
+void func_00242300(void *n, int y)
 {
-    func_002DA928(D_0069BC70, (s16)(y / 64), 4, 0x13, 0, 0, 0x100, 0x100);
+    func_002DA928(&D_0069BC70, (s16)(y / 64), 4, 0x13, 0, 0, 0x100, 0x100);
     func_002F8660(0);
     func_002DA610(0, 0);
-    func_002DAC50(D_0069BC70, (void *)n);
+    func_002DAC50(&D_0069BC70, n);
     func_002DA610(0, 0);
 }
 
@@ -1105,7 +1109,7 @@ void func_00244278(u32 a0, u32 a1)
 
 void func_00244608(void) {
     int i;
-    int src = 0x1B00000;
+    u8 *src = (u8 *)0x1B00000;
     int dst = 0xBC000;
 
     for (i = 0; i < 13; i++) {
@@ -1117,7 +1121,7 @@ void func_00244608(void) {
 
 void func_00244678(void) {
     int i;
-    int src = 0x1B00000;
+    u8 *src = (u8 *)0x1B00000;
     int dst = 0x68000;
 
     for (i = 0; i < 7; i++) {
@@ -1131,7 +1135,7 @@ void func_002446E8(void)
 {
     SgDispEnv *r = Sg_GetDBuffDC(&D_0069A874)->disp;
     int src;
-    int dst = 0x1BD0000;
+    u8 *dst = (u8 *)0x1BD0000;
     int i;
 
     D_0069A874 &= 1;
@@ -1150,7 +1154,7 @@ extern void func_00225DE0(int, int, int, int);
 void func_00244780(int a0, int a1, int a2, int a3)
 {
     int i;
-    int src = 0x1BD0000;
+    u8 *src = (u8 *)0x1BD0000;
     int y = a2;
     int size = 0xC000;
 
@@ -1160,10 +1164,10 @@ void func_00244780(int a0, int a1, int a2, int a3)
     func_00225920();
     func_002DA610(0, 0);
     for (i = 0; i < 13; i++) {
-        func_002DA928(D_0069BC70, (s16)(0x68000 / 64), 8, 1, 0, 0, 0x200, (s16)(size / 0x600));
+        func_002DA928(&D_0069BC70, (s16)(0x68000 / 64), 8, 1, 0, 0, 0x200, (s16)(size / 0x600));
         func_002F8660(0);
         func_002DA610(0, 0);
-        func_002DAC50(D_0069BC70, (void *)src);
+        func_002DAC50(&D_0069BC70, src);
         func_002DA610(0, 0);
         src += 0xC000;
         func_00225DE0(a2, y, a0, a1);
@@ -1175,7 +1179,7 @@ void func_00244780(int a0, int a1, int a2, int a3)
 
 void func_002448C8(void) {
     int i;
-    int src = 0x1B00000;
+    u8 *src = (u8 *)0x1B00000;
     int dst = 0xBC000;
 
     for (i = 0; i < 13; i++) {
@@ -1187,7 +1191,7 @@ void func_002448C8(void) {
 
 void func_00244938(void) {
     int i;
-    int src = 0x1B00000;
+    u8 *src = (u8 *)0x1B00000;
     int dst = 0x68000;
 
     for (i = 0; i < 7; i++) {

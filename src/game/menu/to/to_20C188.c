@@ -2,6 +2,7 @@
 #define TODrawMessageWindowForMenu _hdr_TODrawMessageWindowForMenu
 #define TODrawMessageWindow _hdr_TODrawMessageWindow
 #include "common.h"
+#include "ffx/gs_image.h"
 #include "ffx/dma_channel.h"
 #include "ffx/q5.h"
 #include "ffx/w6.h"
@@ -158,14 +159,14 @@ void TOTransImageHL(const void *addr, int dbp, int psm, int x, int y, int w, int
     func_002DA610(0, 0);
 }
 
-void func_0020C660(int dst, int a, int b, int c, int d, int e, int f)
+void func_0020C660(void *dst, int a, int b, int c, int d, int e, int f)
 {
-    u8 ctx[0x70];
+    GsStoreImage ctx;
 
-    func_002DAB10(ctx, a, e / 64, b, c, d, e, f);
+    func_002DAB10(&ctx, a, e / 64, b, c, d, e, f);
     func_002F8660(0);
     func_002DA610(0, 0);
-    func_002DADD0(ctx, dst);
+    func_002DADD0(&ctx, dst);
     func_002DA610(0, 0);
 }
 

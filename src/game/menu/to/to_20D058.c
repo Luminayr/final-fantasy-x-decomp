@@ -26,7 +26,7 @@ void TOInitMovieMessage(int x, int y)
         if (Sg_GetDispMode()) {
             D_0068F424 = func_00160C20();
             D_0068F428 = func_00160C30();
-            D_0068F42C = D_0068F424;
+            D_0068F42C = (void *)D_0068F424;
             D_0068F430 = 0x20000;
             D_0068F438 = 0x40000;
             D_0068F434 = D_0068F424 + 0x20000;
@@ -110,7 +110,6 @@ typedef struct {
 extern s8 _to_D_003238C8 __asm__("D_003238C8");
 extern s8 _to_D_003238C9 __asm__("D_003238C9");
 extern s8 _to_D_003238CA __asm__("D_003238CA");
-extern void *_to_D_0068F42C __asm__("D_0068F42C");
 
 void func_0020D468(void)
 {
@@ -127,7 +126,7 @@ void func_0020D468(void)
         pmode.ALP = 0x80;
         *(volatile u64 *)0x12000000 = *(u64 *)&pmode;
         if (_to_D_003238CA == 1) {
-            TOTransImageHL(_to_D_0068F42C, 0x2100, 0x1B, 0, 0, 0x200, 0x80);
+            TOTransImageHL(D_0068F42C, 0x2100, 0x1B, 0, 0, 0x200, 0x80);
         }
         func_0020B6F0(0);
         _to_D_003238C9 = 0;
@@ -321,7 +320,7 @@ void func_0020DC78(int i)
     }
 }
 
-int func_0020DCC0(int i, int name)
+int func_0020DCC0(int i, const char *name)
 {
     int j;
 

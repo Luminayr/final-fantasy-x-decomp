@@ -91,24 +91,36 @@ void func_001049A0(s32 w);
 extern HdlRec *D_0057E2A8;
 void func_00104718(void);
 
-/* c_103C28: save-block helpers (DEBT(TYPE): argument meanings guessed from register use) */
-int func_002DA928(void *ctx, s16 a, s16 b, s16 c, s16 d, s16 e, s16 f, s16 g);
-int func_002DAB10(void *ctx, s16 a, s16 b, s16 c, s16 d, s16 e, s16 f, s16 g);
-struct GsStoreImage;
-int func_002DADD0(struct GsStoreImage *sp, u_long128 *dstaddr);
+/* GS upload and save-block helpers */
+int func_002DA928(void *packet, s16 dbp, s16 dbw, s16 dpsm, s16 x, s16 y, s16 w, s16 h);
 void func_00104248(int idx, char *str);
 void func_00104358(void);
 void Sg_LoadVramResource(void);
 
-/* c_103C28: parsed view of a packed resource block (header at D_0057D688) */
-typedef struct ResParse {
+typedef struct ChrTimHeader {
+    s32 magic;
     s32 flags;
-    u8 *p4;
-    u8 *p8;
-    u8 *pC;
-    u8 *p10;
-} ResParse;
-ResParse *func_00103C88(ResParse *out);
+} ChrTimHeader;
+
+typedef struct ChrTimRect {
+    s16 x, y;
+    s16 widthWords;
+    u16 height;
+} ChrTimRect;
+
+typedef struct ChrTimBlock {
+    s32 bytes;
+    ChrTimRect rect;
+} ChrTimBlock;
+
+typedef struct ChrTimView {
+    s32 flags;
+    ChrTimRect *palette;
+    s16 *colors;
+    ChrTimRect *image;
+    u8 *pixels;
+} ChrTimView;
+ChrTimView *func_00103C88(ChrTimView *out);
 void func_002EA328(s32 status) __attribute__((noreturn)); /* never returns: the error exit */
 
 /* c_111500 */

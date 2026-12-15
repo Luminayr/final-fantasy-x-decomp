@@ -1,6 +1,7 @@
 /* tu_136 0x18aa10-0x18b680: low; ~yiClutAlloc (config/tu_map.tsv) */
 #define func_0018AAC8 _hdr_func_0018AAC8
 #include "common.h"
+#include "ffx/gs_image.h"
 #include "ffx/r2.h"
 #include "ffx/q3.h"
 #include "ffx/v2.h"
@@ -76,7 +77,7 @@ extern u32 _yi_D_00312EB0[] __asm__("D_00312EB0"); /* DEBT(TYPE): u32 shifts */
 
 void func_0018ABA8(u8 *dst, int count, int mode)
 {
-    u8 tag[0x70];
+    GsStoreImage tag;
     int addr;
     u32 *tbl;
     int sub;
@@ -105,27 +106,27 @@ void func_0018ABA8(u8 *dst, int count, int mode)
             addr = 0xB8000;
         }
         if ((u32)i < D_0065FD24) {
-            func_002DAB10(tag, (s16)(addr / 64 + (tbl[sub++] >> 6)), 1, 0, 0, 0, 0x10, 0x10);
+            func_002DAB10(&tag, (s16)(addr / 64 + (tbl[sub++] >> 6)), 1, 0, 0, 0, 0x10, 0x10);
             func_002F8660(0);
             func_002DA610(0, 0);
-            func_002DADD0(tag, dst);
+            func_002DADD0(&tag, dst);
             if (sub >= 4) {
                 sub = 0;
                 addr += 0x800;
             }
         } else {
-            func_002DAB10(tag, (s16)(addr / 64), 1, 0, 0, 0, 0x10, 0x10);
+            func_002DAB10(&tag, (s16)(addr / 64), 1, 0, 0, 0, 0x10, 0x10);
             addr += 0x100;
             func_002F8660(0);
             func_002DA610(0, 0);
-            func_002DADD0(tag, dst);
+            func_002DADD0(&tag, dst);
         }
     }
 }
 
 int func_0018ADB8(R2Sys460 *o, int count, int mode) /* DEBT(TYPE): falls off end (non-void keeps $v0 live for bnezl) */
 {
-    u8 tag[0x70];
+    GsStoreImage tag;
     int addr;
     u32 *tbl;
     int sub;
@@ -154,27 +155,27 @@ int func_0018ADB8(R2Sys460 *o, int count, int mode) /* DEBT(TYPE): falls off end
             addr = 0xB8000;
         }
         if ((u32)i < D_0065FD24) {
-            func_002DAB10(tag, (s16)(addr / 64 + (tbl[sub++] >> 6)), 1, 0, 0, 0, 0x10, 0x10);
+            func_002DAB10(&tag, (s16)(addr / 64 + (tbl[sub++] >> 6)), 1, 0, 0, 0, 0x10, 0x10);
             func_002F8660(0);
             func_002DA610(0, 0);
-            func_002DADD0(tag, o->rec[i].q);
+            func_002DADD0(&tag, o->rec[i].q);
             if (sub >= 4) {
                 sub = 0;
                 addr += 0x800;
             }
         } else {
-            func_002DAB10(tag, (s16)(addr / 64), 1, 0, 0, 0, 0x10, 0x10);
+            func_002DAB10(&tag, (s16)(addr / 64), 1, 0, 0, 0, 0x10, 0x10);
             addr += 0x100;
             func_002F8660(0);
             func_002DA610(0, 0);
-            func_002DADD0(tag, o->rec[i].q);
+            func_002DADD0(&tag, o->rec[i].q);
         }
     }
 }
 
 void func_0018AFE8(u8 *dst, int count, int mode)
 {
-    u8 tag[0x60];
+    GsLoadImage tag;
     int addr;
     u32 *tbl;
     int sub;
@@ -203,20 +204,20 @@ void func_0018AFE8(u8 *dst, int count, int mode)
             addr = 0xB8000;
         }
         if ((u32)i < D_0065FD24) {
-            func_002DA928(tag, (s16)(addr / 64 + (tbl[sub++] >> 6)), 1, 0, 0, 0, 0x10, 0x10);
+            func_002DA928(&tag, (s16)(addr / 64 + (tbl[sub++] >> 6)), 1, 0, 0, 0, 0x10, 0x10);
             func_002F8660(0);
             func_002DA610(0, 0);
-            func_002DAC50(tag, dst);
+            func_002DAC50(&tag, dst);
             if (sub >= 4) {
                 sub = 0;
                 addr += 0x800;
             }
         } else {
-            func_002DA928(tag, (s16)(addr / 64), 1, 0, 0, 0, 0x10, 0x10);
+            func_002DA928(&tag, (s16)(addr / 64), 1, 0, 0, 0, 0x10, 0x10);
             addr += 0x100;
             func_002F8660(0);
             func_002DA610(0, 0);
-            func_002DAC50(tag, dst);
+            func_002DAC50(&tag, dst);
         }
     }
 }

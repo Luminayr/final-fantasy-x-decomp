@@ -247,7 +247,7 @@ void func_0020DC20(int a);
 int func_002F46B0(char *buf, char *fmt, char *ap);
 
 int TOSeqGetSceneStatus(int i, const char *name);
-int func_0020DCC0(int i, int name);
+int func_0020DCC0(int i, const char *name);
 
 /* Same packet writers on an explicit list pointer (builders that take and return the cursor). */
 #define GIFP_AD(p, data, reg) \

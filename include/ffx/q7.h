@@ -233,7 +233,6 @@ extern char *D_00566368[4];
 extern char D_00576B28;
 
 /* GS environment packet constructed by func_002CF1D0. */
-extern u64 D_006F2EE0[];
 
 /* DEBT(NAME): four-float per-entry multipliers, accessed through the +0x390 table. */
 typedef struct W10MultiplierCount { u8 pad0[0x14]; s16 count; } W10MultiplierCount;

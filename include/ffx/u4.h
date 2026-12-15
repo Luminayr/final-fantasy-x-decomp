@@ -135,7 +135,6 @@ void func_00226E10(int x, int y, int a);
 void func_00226350(int x, int y, u8 *text, int style);
 void func_00226400(int x, int y, u8 *text, int style);
 
-extern u8 D_0069BC70[]; /* GS image transfer context */
 void func_00264B20(void);
 void eiAbmCalc(void);
 
@@ -156,7 +155,7 @@ extern ExcelTable *D_00694088;
 extern ExcelTable *D_0069408C;
 Task *func_002397D8(void);
 Task *func_0023BDD0(void);
-void func_002421B0(int dst, int src, int size);
+void func_002421B0(void *dst, int src, int size);
 
 /* PAL group 47. Item and equipment shops use parallel stock tables. */
 typedef struct ShopStock {
@@ -238,10 +237,6 @@ void func_00232560(Task *task, int x, int y, int index, int page);
 void func_00238440(Task *t);
 
 
-extern u8 D_0069BC00[]; /* GS image transfer context */
-int func_002DAB10(void *ctx, s16 a, s16 b, s16 c, s16 d, s16 e, s16 f, s16 g);
-struct GsStoreImage;
-int func_002DADD0(struct GsStoreImage *sp, u_long128 *dstaddr);
 extern FlagRec D_00693F30;
 void func_00226FE0(FlagRec *a);
 void func_002341E8(Task *a);

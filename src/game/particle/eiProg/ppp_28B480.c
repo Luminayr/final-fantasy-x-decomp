@@ -1,6 +1,7 @@
 /* tu_310 0x28b480-0x28d740: low; ~ppp (config/tu_map.tsv) */
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
 #include "common.h"
+#include "ffx/gs_image.h"
 #include "ffx/w9.h"
 #include "ffx/q6.h"
 #include "ffx/t6.h"
@@ -251,7 +252,7 @@ void func_0028BD28(void *context, int index, int frame)
     int v10[4];
     int rect1[4];
     int rect2[4];
-    u_long128 store_img[7];
+    GsStoreImage store_img __attribute__((aligned(16)));
     int i;
     int d0;
     int d1;
@@ -338,11 +339,10 @@ void func_0028BD28(void *context, int index, int frame)
     s6 = (rect1[1] - s6) >> 4;
     f20 = 0.0f;
     p = (u8 *)func_002B3888(0x3060);
-    ((void (*)(void *, u16, u16, int, s16, s16, s16, s16))func_002DAB10)(
-        store_img, s1->zbuf.ZBP << 5, s1->frame.FBW, 0x31, s7, s6, s4, s0_h);
+    func_002DAB10(&store_img, s1->zbuf.ZBP << 5, s1->frame.FBW, 0x31, s7, s6, s4, s0_h);
     p += 0x60;
     func_002F8660(0);
-    func_002DADD0((struct GsStoreImage *)store_img, (u_long128 *)p);
+    func_002DADD0(&store_img, p);
     func_002DA610(0, 0);
     z = v10[2] >> 4;
     for (i = 0; i < s5; i++) {

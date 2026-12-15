@@ -1,16 +1,16 @@
 /* tu_001 0x103c28-0x1041c8: low; unk_103C28 (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/gs_image.h"
 #include "ffx/q0.h"
 #include "ffx/r0.h"
 #include "ffx/s0.h"
 #include "ffx/u0.h"
 #include "ffx/v0.h"
 
-/* DEBT(TYPE): global type guessed from the access width only */
-void func_00103C28(s32 a, s32 b)
+void func_00103C28(s32 textureBase, s32 paletteBase)
 {
-    D_0057D680 = a;
-    D_0057D684 = b;
+    D_0057D680 = textureBase;
+    D_0057D684 = paletteBase;
 }
 
 u32 func_00103C40(u32 *p)
@@ -23,34 +23,34 @@ u32 func_00103C40(u32 *p)
     return p[0];
 }
 
-void func_00103C78(s32 v)
+void func_00103C78(ChrTimHeader *tim)
 {
-    D_0057D688 = v;
+    D_0057D688 = tim;
 }
 
-ResParse *func_00103C88(ResParse *out)
+ChrTimView *func_00103C88(ChrTimView *out)
 {
-    s32 *hdr = (s32 *)D_0057D688; /* DEBT(CAST): the global holds the block address as an int */
-    u8 *p = (u8 *)hdr;
+    ChrTimHeader *hdr = D_0057D688;
+    u8 *block = (u8 *)hdr;
 
-    p += 8;
-    if (hdr[0] != 0x10) {
+    block += sizeof(*hdr);
+    if (hdr->magic != 0x10) {
         func_002EA328(-1);
     }
-    out->flags = hdr[1];
-    if (hdr[1] & 8) {
-        out->p4 = p + 4;
-        out->p8 = p + 0xC;
-        p += *(s32 *)p;
+    out->flags = hdr->flags;
+    if (hdr->flags & 8) {
+        out->palette = &((ChrTimBlock *)block)->rect;
+        out->colors = (s16 *)(block + sizeof(ChrTimBlock));
+        block += ((ChrTimBlock *)block)->bytes;
     }
-    out->pC = p + 4;
-    out->p10 = p + 0xC;
+    out->image = &((ChrTimBlock *)block)->rect;
+    out->pixels = block + sizeof(ChrTimBlock);
     return out;
 }
 
 extern char D_005693C0[];
 
-typedef struct ChrTex103D08 {
+typedef struct ChrTexture {
     u16 cbp;
     u16 tbp;
     u16 stride;
@@ -58,22 +58,22 @@ typedef struct ChrTex103D08 {
     s8 clut_h;
     u8 *img_buf;
     u8 *clut_buf;
-    u8 img_dma[0x60];
-    u8 clut_dma[0x60];
+    GsLoadImage img_dma;
+    GsLoadImage clut_dma;
     u16 tex_w;
     u16 tex_h;
     u16 src_w;
     u16 src_h;
-} ChrTex103D08;
+} ChrTexture;
 
-static __inline__ u16 _chr_src_w(ChrTex103D08 *t)
+static __inline__ u16 _chr_src_w(ChrTexture *t)
 {
     return t->src_w;
 }
 
-void func_00103D08(ChrTex103D08 *tex, s32 tim_addr)
+void func_00103D08(ChrTexture *tex, ChrTimHeader *tim_addr)
 {
-    ResParse rp;
+    ChrTimView rp;
     u8 pad[0x270];
     s32 psm;
     s32 ofs;
@@ -91,14 +91,14 @@ void func_00103D08(ChrTex103D08 *tex, s32 tim_addr)
     psm = 0;
     switch (rp.flags & 7) {
     case 0: {
-        s32 w = ((s16 *)rp.pC)[2] * 4;
+        s32 w = rp.image->widthWords * 4;
         tex->bpp = 4;
         psm = 0x14;
         tex->src_w = w;
         break;
     }
     case 1: {
-        s32 w = ((s16 *)rp.pC)[2] * 2;
+        s32 w = rp.image->widthWords * 2;
         tex->bpp = 8;
         psm = 0x13;
         tex->src_w = w;
@@ -107,7 +107,7 @@ void func_00103D08(ChrTex103D08 *tex, s32 tim_addr)
     }
     tex->tbp = D_0057D680;
     tex->cbp = D_0057D684;
-    tex->src_h = ((u16 *)rp.pC)[3];
+    tex->src_h = rp.image->height;
     tex->tex_w = 1;
     tex->tex_h = 1;
     while (tex->tex_w < tex->src_w) {
@@ -124,7 +124,7 @@ void func_00103D08(ChrTex103D08 *tex, s32 tim_addr)
     }
     dst = user_malloc(tex->stride * tex->src_h, 6, D_005693C0, 0x9C);
     tex->img_buf = dst;
-    src = rp.p10;
+    src = rp.pixels;
     if (tex->bpp == 4) {
         new_var = tex->tex_w;
         tex->stride = new_var >> 1;
@@ -156,7 +156,7 @@ void func_00103D08(ChrTex103D08 *tex, s32 tim_addr)
     }
     cdst = tex->clut_buf;
     {
-        register s16 *cs __asm__("$2") = (s16 *)rp.p8;
+        register s16 *cs __asm__("$2") = rp.colors; /* DEBT(REG): place the TIM palette source in v0 before expansion. */
         csrc = cs;
     }
     for (j = 0; j < clut_cnt; j++) {
@@ -174,6 +174,7 @@ void func_00103D08(ChrTex103D08 *tex, s32 tim_addr)
         out[0] = (csrc[j] & 0x1F) << 3;
         out[1] = (((u16)csrc[j] >> 5) & 0x1F) << 3;
         out[2] = (((u16)csrc[j] >> 10) & 0x1F) << 3;
+        /* The unconditional alpha overwrite below is present even for transparent colors. */
         if (csrc[j] != 0) {
             out[3] = -0x80;
         } else {
@@ -181,19 +182,19 @@ void func_00103D08(ChrTex103D08 *tex, s32 tim_addr)
         }
         out[3] = -0x80;
     }
-    __asm__("" : : : "$3");
+    __asm__("" : : : "$3"); /* DEBT(ORDER): keep the final palette reload out of v1. */
     tex->clut_buf[3] = 0;
-    func_002DA928(tex->img_dma, (s16)tex->tbp, tex->stride >> 6, (s16)psm, 0, 0, (s16)tex->tex_w, (s16)tex->tex_h);
-    func_002DA928(tex->clut_dma, (s16)tex->cbp, 1, 0, 0, 0, 0x10, tex->clut_h);
+    func_002DA928(&tex->img_dma, (s16)tex->tbp, tex->stride >> 6, (s16)psm, 0, 0, (s16)tex->tex_w, (s16)tex->tex_h);
+    func_002DA928(&tex->clut_dma, (s16)tex->cbp, 1, 0, 0, 0, 0x10, tex->clut_h);
 }
 
-void func_00104158(R0Obj104158 *p)
+void func_00104158(ChrTexture *p)
 {
     func_002F8660(0);
     func_002DA610(0, 0);
-    func_002DAC50(p->u10, (void *)p->w08);
+    func_002DAC50(&p->img_dma, p->img_buf);
     func_002DA610(0, 0);
-    func_002DAC50(p->u70, (void *)p->w0C);
+    func_002DAC50(&p->clut_dma, p->clut_buf);
     func_002DA610(0, 0);
 }
 

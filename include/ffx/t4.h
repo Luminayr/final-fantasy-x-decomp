@@ -191,7 +191,7 @@ void func_0020CC20(int group, int id, void *buf);
 extern s8 D_003238C8;
 extern s8 D_003238C9;
 extern s8 D_003238CA;
-extern u32 D_0068F42C;
+extern void *D_0068F42C;
 void func_0020A948(int i);
 void func_0020B6F0(s32 v);
 

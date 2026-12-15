@@ -15,13 +15,6 @@ void func_002D0AD0(void);
 int func_002DAC50(void *packet, void *src);
 void func_002DCE38(void *a, const void *b, const void *c);
 
-typedef struct R0Obj104158 {
-    u8 pad00[8];
-    s32 w08;
-    s32 w0C;
-    u8 u10[0x60];
-    u8 u70[0x60];
-} R0Obj104158; /* DEBT(NAME): two 0x60-byte blocks at +0x10/+0x70 handed to func_002DAC50 */
 
 typedef struct R0Ent12 { s32 w0; s16 h4; s16 h6; s32 w8; } R0Ent12; /* DEBT(NAME): 12-byte records at D_0057E2B0 */
 extern R0Ent12 D_0057E2B0[50];
