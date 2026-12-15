@@ -316,7 +316,6 @@ int MsInsertBtlCommand(BattleCommand *e, int a, int b, int c) {
 }
 
 
-/* DEBT(CAST): 0xA8C/0xA8E paired status bytes tested via 32-bit mask 0x00FF00FF */
 int MsGetEndBattleStatus(int unused) {
     int status = 0;
     int alive = 0;
@@ -327,9 +326,9 @@ int MsGetEndBattleStatus(int unused) {
         u8 id = D_003192B5[i];
         if (id != 0xFF) {
             BtlChr *c = MsGetChr(id);
-            if (c->fA92 != 0 && c->fA93 != 0 && c->params.currentHp > 0 && (*(u32 *)&c->fA8C & 0x00FF00FF) == 0) {
+            if (c->fA92 != 0 && c->fA93 != 0 && c->params.currentHp > 0 && (c->condition.packed & BATTLE_DEATH_OR_STONE_MASK) == 0) {
                 alive++;
-                if (c->fA88 != 0) {
+                if (c->participation.bytes.active != 0) {
                     active++;
                 }
             }
@@ -343,7 +342,7 @@ int MsGetEndBattleStatus(int unused) {
         int allDead = 1;
         for (i = 0; i < 8; i++) {
             BtlChr *m = MsGetMon(i);
-            if (m->fA88 != 0 && m->fA92 != 0 && (*(u32 *)&m->fA8C & 0x00FF00FF) == 0) {
+            if (m->participation.bytes.active != 0 && m->fA92 != 0 && (m->condition.packed & BATTLE_DEATH_OR_STONE_MASK) == 0) {
                 allDead = 0;
             }
         }
@@ -518,8 +517,8 @@ void func_001C9920(void)
             if (func_001CA948(i, c) != 0) {
                 MsSetMotion(i, 0, 0, 0, 1, 0, 0);
             }
-            if (c->fA8E == 0 && c->f15 != 0) {
-                if (c->f1C8 != 0 || c->fEE != 0 || c->fD5 != 0 || (c->fDC != 0 && c->fDD != 0)) {
+            if (c->condition.bytes.stone == 0 && c->f15 != 0) {
+                if (c->f1C8 != 0 || c->directionFramesLeft != 0 || c->fD5 != 0 || (c->fDC != 0 && c->fDD != 0)) {
                     D_003172F0.effects.bytes.actorId = i;
                     busy = 1;
                     D_003172F0.effects.bytes.effectId = 0xFD;
@@ -616,7 +615,7 @@ void func_001C9920(void)
             for (i = 0; i < 18; i++) {
                 register BtlChr *c __asm__("$16") = MsGetChr(i); /* DEBT(REG): retain the character in s0 across the motion call. */
                 __asm__("" : "+r"(c)); /* DEBT(ORDER): move the returned character before testing motion flags. */
-                if (c->fA88 != 0 && c->fA92 != 0 && c->fFB != 0 && c->victoryMotionStarted == 0 && c->fA8E == 0 && c->params.statusTurns[BTL_SLEEP] == 0 && c->fA8C == 0) {
+                if (c->participation.bytes.active != 0 && c->fA92 != 0 && c->fFB != 0 && c->victoryMotionStarted == 0 && c->condition.bytes.stone == 0 && c->params.statusTurns[BTL_SLEEP] == 0 && c->condition.bytes.death == 0) {
                     c->victoryMotionStarted = 1;
                     MsSetMotion(i, 0x2D, 0, 0, 1, 0, 0);
                 }
@@ -706,7 +705,7 @@ int func_001CA248(void) {
     for (i = 0; i < 31; i++) {
         register BtlChr *c __asm__("$4") = MsGetChr(i);
         __asm__ volatile("" : "+r"(c));
-        if (c->fAA6 == 0 && c->fA88 != 0 && c->fA8C == 0 && !((c->params.statusFlags >> 2) & 1) && c->params.f31C == 0 && c->fA96 != 0) {
+        if (c->fAA6 == 0 && c->participation.bytes.active != 0 && c->condition.bytes.death == 0 && !((c->params.statusFlags >> 2) & 1) && c->params.f31C == 0 && c->fA96 != 0) {
             MsOrderRegist(i);
         }
     }
@@ -722,7 +721,7 @@ int func_001CA248(void) {
             D_003172F0.commandQueue.ctbTicks = 0;
             for (i = 0; i < 31; i++) {
                 BtlChr *c = MsGetChr(i);
-                if (c->fAA6 == 0 && c->fA88 != 0 && c->fA8C == 0 && !((c->params.statusFlags >> 2) & 1)) {
+                if (c->fAA6 == 0 && c->participation.bytes.active != 0 && c->condition.bytes.death == 0 && !((c->params.statusFlags >> 2) & 1)) {
                     int next_ctb;
                     if (c->params.f392 < 0xFF) {
                         c->params.f392++;
@@ -976,7 +975,7 @@ void func_001CA9D8(void)
             if (cue == 0 || cue->f3 != 0) {
                 break;
             }
-            if (c->fA8C == 0 && MsGetEndBattleStatus(0) == 0) {
+            if (c->condition.bytes.death == 0 && MsGetEndBattleStatus(0) == 0) {
                 D_003172F0.commandGil = 0;
                 D_003172F0.f2020 = 0;
                 D_003172F0.f1FFC = 0;
@@ -1318,14 +1317,14 @@ int func_001CB560(int id, BattleCommand *e, int idx, int *out_far)
                 if (far < c->f1BF && id != i) {
                     skip = 1;
                     far_cnt++;
-                } else if (!allow_dead && c->fA8C != 0) {
+                } else if (!allow_dead && c->condition.bytes.death != 0) {
                     skip = 2;
                 }
                 if (skip == 0) {
                     c->fAAD = id;
                     mask |= 1 << i;
                     MsSetMotion(c->fE2, 0x1C, 0, 0, 1, 0, 0);
-                    if (id != i && c->fA8C == 0 && MsAutoCommandStatusCheck(c, 1, 1, 1) != 0) {
+                    if (id != i && c->condition.bytes.death == 0 && MsAutoCommandStatusCheck(c, 1, 1, 1) != 0) {
                         if (bit27 != 0) {
                             msResetHeadTarget(c);
                         } else {
@@ -1430,7 +1429,7 @@ void MsBattleProcess(void)
     TODapsSetPos(0xBC, line * 13 + 8);
     TODapsString(buf);
     TODapsSetPos(0x188, line++ * 13 + 8);
-    TODapsString(D_003172F0.s198A);
+    TODapsString(D_003172F0.encounterName);
     func_002F0008(buf, D_0056E7D8, func_002D87A0(), func_002D87D8(), D_003172F0.f2131);
     TODapsSetPos(0xEC, line++ * 13 + 8);
     TODapsString(buf);
@@ -1508,7 +1507,7 @@ int MsSetProvokingCommand(int id, BtlChr *c, BattleCommand *e, int arg) {
         int k = c->params.f386;
         int cmd;
         BtlChr *prov = MsGetChr(prov_id);
-        if (prov->fA88 == 0 || (*(int *)&prov->fA8C & 0x00FF00FF) != 0) {
+        if (prov->participation.bytes.active == 0 || (prov->condition.packed & BATTLE_DEATH_OR_STONE_MASK) != 0) {
             c->params.statusFlags &= 0xFBFF;
             return 0;
         }
@@ -1764,7 +1763,7 @@ int func_001CC648(int mask, BattleActionData *command)
 
             selected++;
             c = MsGetChr(i);
-            if (c->fA88 && c->fA99) {
+            if (c->participation.bytes.active && c->fA99) {
                 if (!MsGetChrStatDeath(i) || allow_dead) {
                     valid++;
                 }

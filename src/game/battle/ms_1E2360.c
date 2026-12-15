@@ -111,7 +111,7 @@ int func_001E2658(int i, int k, int force) {
 
     if (g->f2115 == 0 && i >= 0 && i < 7 && (u32)k < 17) {
         c = MsGetChr(i);
-        if ((c->fA8C == 0 && c->fA8E == 0) || force) {
+        if ((c->condition.bytes.death == 0 && c->condition.bytes.stone == 0) || force) {
             bits = c->params.f3B0;
             if (!((bits >> k) & 1)) {
                 p = &D_0031EA9C[i];
@@ -137,7 +137,7 @@ int MsLimitUp(int a, BtlChr *c, int b) {
     u8 old;
     int val;
 
-    if (D_00317336 == 0 && !((c->params.statusFlags2 >> 10) & 1) && c->fA8C == 0 && c->fA8E == 0) {
+    if (D_00317336 == 0 && !((c->params.statusFlags2 >> 10) & 1) && c->condition.bytes.death == 0 && c->condition.bytes.stone == 0) {
         if ((c->params.abilityFlags[1] >> 1) & 1) {
             b *= 3;
         } else if (c->params.abilityFlags[1] & 1) {
@@ -192,7 +192,7 @@ int MsLimitTypeDamageCheck(int src_id, BtlChr *src, int dst_id, BtlChr *dst, int
             }
             for (i = 0; i < 7; i++) {
                 BtlChr *c = MsGetChr(i);
-                if (c->fA88 != 0 && i != dst_id) {
+                if (c->participation.bytes.active != 0 && i != dst_id) {
                     count++;
                     func_001E2658(i, 1, 0);
                     if (c->params.f27B == 1) {
@@ -290,7 +290,7 @@ s32 MsLimitTypeDeathCheck(s32 source_id, BtlChr *source, s32 target_id, BtlChr *
         do
         {
             chr = MsGetChr(id);
-            if ((chr->fA88 != 0) && (id != target_id))
+            if ((chr->participation.bytes.active != 0) && (id != target_id))
             {
                 count += 1;
                 func_001E2658(id, 7, 0);
@@ -348,7 +348,7 @@ int MsLimitTypeTurnCheck(int id, BtlChr *c) {
         for (i = 0; i < 18; i++) {
             if (i != id) {
                 t = MsGetChr(i);
-                if (t->fA88 != 0 && t->fA96 != 0 && t->fA8C == 0 && t->fA8E == 0) {
+                if (t->participation.bytes.active != 0 && t->fA96 != 0 && t->condition.bytes.death == 0 && t->condition.bytes.stone == 0) {
                     n++;
                 }
             }
@@ -392,7 +392,7 @@ s32 MsLimitTypeWinCheck(void)
     do
     {
         chr = MsGetChr(i);
-        if (chr->fA88 != 0)
+        if (chr->participation.bytes.active != 0)
         {
             count += 1;
             func_001E2658(i, 0xB, 0);
@@ -991,7 +991,7 @@ void MsSetReelResult(int id, u8 *reels, float f0, float f1)
             }
         }
     }
-    hit_list = chr->fA40;
+    hit_list = chr->hitTargets;
     hit_idx = 0;
     for (i = 0; i < 4; i++) {
         rec = (u8 *)func_001E4A30(i);
@@ -1065,7 +1065,7 @@ u8 *MsGetTargetListWakka(int a, int *out1, int n, int *out2) {
     if (MsBtlChrNumCheck(id)) {
         c = MsGetChr(id);
         off = i = 0;
-        src = c->fA40;
+        src = c->hitTargets;
         r = c->fA00;
         for (; i < n; i++) {
             e = func_001E4A30(i);
@@ -1251,7 +1251,7 @@ s32 msResetHeadTarget(BtlChr *c) {
     if (c->fF8 != 0xFF) {
         r = 1;
         c->fF8 = 0xFF;
-        if (c->fA8E != 0) {
+        if (c->condition.bytes.stone != 0) {
             Chr *chr = c->chr;
 
             c->fF9 = 0;

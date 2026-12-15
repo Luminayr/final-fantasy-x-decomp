@@ -22,7 +22,7 @@ s32 MsGetChrBtlPos(s32 id, float *pos) {
         BtlChr *c = MsGetChr(id);
 
         MsBtlGetPos(0, c, c->battlePosition.formation, c->battlePosition.kind, c->battlePosition.index, pos);
-        if ((c->params.statusTurns[BTL_SLEEP] == 0 && (c->fA8C == 0 || c->fAA7 != 0)) || c->f1CD != 0) {
+        if ((c->params.statusTurns[BTL_SLEEP] == 0 && (c->condition.bytes.death == 0 || c->fAA7 != 0)) || c->f1CD != 0) {
             pos[1] += c->f1F4;
         }
         if (c->params.f39D != 0) {
@@ -43,7 +43,7 @@ float MsGetChrBtlPosHeight(s32 id) {
     if (MsBtlChrNumCheck(id) != 0) {
         BtlChr *c = MsGetChr(id);
 
-        if ((c->params.statusTurns[BTL_SLEEP] == 0 && (c->fA8C == 0 || c->fAA7 != 0)) || c->f1CD != 0) {
+        if ((c->params.statusTurns[BTL_SLEEP] == 0 && (c->condition.bytes.death == 0 || c->fAA7 != 0)) || c->f1CD != 0) {
             h = c->f1F4;
         }
     }
@@ -114,10 +114,10 @@ void MsGetChrGroundPos(int arg, s32 *a, s32 *b) {
     if (MsBtlChrNumCheck(id) != 0) {
         BtlChr *c = MsGetChr(id);
         if (a != 0) {
-            *a = c->fC14;
+            *a = c->groundPosition.x;
         }
         if (b != 0) {
-            *b = c->fC18;
+            *b = c->groundPosition.y;
         }
     }
 }
@@ -130,7 +130,7 @@ void MsGetChrCenter(int id, int count, float *out) {
     id &= 0xFF;
     MMI_SQ_ZERO(0, out);
     for (i = 0; i < count; i++, id++) {
-        if (MsGetChr(id)->fA88 != 0) {
+        if (MsGetChr(id)->participation.bytes.active != 0) {
             MsGetChrBtlPos(id, pos);
             n++;
             func_001AC3D0(out, out, pos);
@@ -294,7 +294,7 @@ int MsGetChrBit(int id, int kind, int dead, int all) {
     if ((kind >> 12) == 1) {
         for (i = 0; i < 31; i++) {
             c = MsGetChr(i);
-            if (c->fA88 != 0 && c->fA8D == 0 && c->fE == kind) {
+            if (c->participation.bytes.active != 0 && c->condition.bytes.escaped == 0 && c->fE == kind) {
                 mask |= 1 << i;
             }
         }
@@ -304,7 +304,7 @@ int MsGetChrBit(int id, int kind, int dead, int all) {
     case -5:
         for (i = 0; i < 31; i++) {
             c = MsGetChr(i);
-            if ((c->fA88 != 0 && c->fA8D == 0) || dead) {
+            if ((c->participation.bytes.active != 0 && c->condition.bytes.escaped == 0) || dead) {
                 mask |= 1 << i;
             }
         }
@@ -330,7 +330,7 @@ int MsGetChrBit(int id, int kind, int dead, int all) {
         for (i = 0; i < 31; i++) {
             c = MsGetChr(i);
             if ((sel >> i) & 1) {
-                if ((c->fA88 != 0 && c->fA8D == 0) || all) {
+                if ((c->participation.bytes.active != 0 && c->condition.bytes.escaped == 0) || all) {
                     mask |= 1 << i;
                 }
             }
@@ -340,7 +340,7 @@ int MsGetChrBit(int id, int kind, int dead, int all) {
         for (i = 0; i < 31; i++) {
             c = MsGetChr(i);
             if (((u32)D_003172F0.f1FF8 >> i) & 1) {
-                if ((c->fA88 != 0 && c->fA8D == 0) || all) {
+                if ((c->participation.bytes.active != 0 && c->condition.bytes.escaped == 0) || all) {
                     mask |= 1 << i;
                 }
             }
@@ -357,7 +357,7 @@ int MsGetChrBit(int id, int kind, int dead, int all) {
     case -14:
         for (i = 0; i < 31; i++) {
             c = MsGetChr(i);
-            if (c->fA88 != 0 && c->fA8D == 0 && !MsGetRamChrMonster(i)) {
+            if (c->participation.bytes.active != 0 && c->condition.bytes.escaped == 0 && !MsGetRamChrMonster(i)) {
                 mask |= 1 << i;
             }
         }
@@ -365,7 +365,7 @@ int MsGetChrBit(int id, int kind, int dead, int all) {
     case -19:
         for (i = 0; i < 31; i++) {
             c = MsGetChr(i);
-            if (c->fA88 != 0 && c->fA8D == 0 && !MsGetRamChrMonster(i) && !MsGetRamChrSummon(i)) {
+            if (c->participation.bytes.active != 0 && c->condition.bytes.escaped == 0 && !MsGetRamChrMonster(i) && !MsGetRamChrSummon(i)) {
                 mask |= 1 << i;
             }
         }
@@ -373,7 +373,7 @@ int MsGetChrBit(int id, int kind, int dead, int all) {
     case -25:
         for (i = 0; i < 31; i++) {
             c = MsGetChr(i);
-            if (c->fA88 != 0 && c->fA8D == 0 && !MsGetRamChrMonster(i) && !MsGetChrStatDeath(i) && !MsGetChrStatStone(i)) {
+            if (c->participation.bytes.active != 0 && c->condition.bytes.escaped == 0 && !MsGetRamChrMonster(i) && !MsGetChrStatDeath(i) && !MsGetChrStatStone(i)) {
                 mask |= 1 << i;
             }
         }
@@ -397,7 +397,7 @@ int MsGetChrBit(int id, int kind, int dead, int all) {
     case -20:
         for (i = 0; i < 31; i++) {
             c = MsGetChr(i);
-            if (c->fA88 != 0 && c->fA8D == 0 && MsGetRamChrSummon(i)) {
+            if (c->participation.bytes.active != 0 && c->condition.bytes.escaped == 0 && MsGetRamChrSummon(i)) {
                 mask |= 1 << i;
             }
         }
@@ -405,7 +405,7 @@ int MsGetChrBit(int id, int kind, int dead, int all) {
     case -15:
         for (i = 0; i < 31; i++) {
             c = MsGetChr(i);
-            if (c->fA88 != 0 && c->fA8D == 0 && MsGetRamChrMonster(i) == 1) {
+            if (c->participation.bytes.active != 0 && c->condition.bytes.escaped == 0 && MsGetRamChrMonster(i) == 1) {
                 mask |= 1 << i;
             }
         }
@@ -566,7 +566,7 @@ int func_001B8548(int id) {
     id &= 0xFF;
     if (MsBtlChrNumCheck(id)) {
         c = MsGetChr(id);
-        if (c->fDE != 0 || c->fA8E != 0) {
+        if (c->fDE != 0 || c->condition.bytes.stone != 0) {
             r = 1;
         }
     }
@@ -662,7 +662,7 @@ void MsCommandReturnChrStatusAll(s32 reset)
                 MsSetChrSpecular(id, chr->f44, 0x1E);
                 func_001B5860(id, 2, 1);
             }
-            if ((chr->fA8E != 0) && (chr->fA8F == 0) && (D_003172F0.f2117 == 0) && (MsCheckBtlPos(id, chr, chr->f34) != 0))
+            if ((chr->condition.bytes.stone != 0) && (chr->condition.bytes.fA8F == 0) && (D_003172F0.f2117 == 0) && (MsCheckBtlPos(id, chr, chr->f34) != 0))
             {
                 MsStoneMove(id, chr);
             }
@@ -691,7 +691,6 @@ int MsSetDirThetaMode(BtlChr *c)
     return state;
 }
 
-/* DEBT(CAST): the packed flags at fA88 are also read as one 32-bit word by the original. */
 void MsChangeMonsterDir(void)
 {
     BtlChr *chr;
@@ -700,7 +699,7 @@ void MsChangeMonsterDir(void)
 
     do {
         chr = MsGetChr(i);
-        if (chr->f10 != 0 && chr->fA8D == 0 && (*(u32 *)&chr->fA88 & 0xFF00FF) && chr->fA8C == 0 && chr->f1D2 == 0) {
+        if (chr->f10 != 0 && chr->condition.bytes.escaped == 0 && (chr->participation.packed & BATTLE_ACTIVE_OR_SCRIPT_MASK) && chr->condition.bytes.death == 0 && chr->f1D2 == 0) {
             MsSetDirThetaMode(chr);
             chr->fDC = 1;
             if (enabled != 0) {

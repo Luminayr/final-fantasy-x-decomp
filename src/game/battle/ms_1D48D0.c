@@ -189,7 +189,7 @@ int MsActCommandAdd(int id, int cmd, int mask, int d, int e) {
                 for (i = 0; i < 0x1F; i++) {
                     BtlChr *c = MsGetChr(i);
                     if ((mask >> i) & 1) {
-                        if ((c->fA8C == 0) ? (c->fA88 != 0) : (allow_dead != 0)) {
+                        if ((c->condition.bytes.death == 0) ? (c->participation.bytes.active != 0) : (allow_dead != 0)) {
                             valid_mask |= 1 << i;
                         }
                     }
@@ -469,7 +469,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += func_001B6620(i); cnt++;
                 break;
             case 21:
-                if (c->fA88 != 0) sum++;
+                if (c->participation.bytes.active != 0) sum++;
                 break;
             case 22:
                 if (c->params.flags250 & 1) sum++;
@@ -943,7 +943,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += c->fA93;
                 break;
             case 173:
-                sum += c->fA8D;
+                sum += c->condition.bytes.escaped;
                 break;
             case 174:
                 sum += (s8)((u8)c->f16[1] ^ 1);
@@ -1168,10 +1168,10 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += c->f10A;
                 break;
             case 248:
-                if (c->fA88 != 0 && MsGetChrStatDeath(i) == 0 && MsGetChrStatStone(i) == 0 && *(u16 *)&c->params.statusTurns[BTL_SLEEP] == 0) sum++;
+                if (c->participation.bytes.active != 0 && MsGetChrStatDeath(i) == 0 && MsGetChrStatStone(i) == 0 && *(u16 *)&c->params.statusTurns[BTL_SLEEP] == 0) sum++;
                 break;
             case 249:
-                if (c->fA88 != 0 && MsGetChrStatDeath(i) == 0 && MsGetChrStatStone(i) == 0 && *(u16 *)&c->params.statusTurns[BTL_SLEEP] == 0 && ((c->params.statusFlags >> 8) & 1) == 0 && ((c->params.statusFlags >> 9) & 1) == 0) sum++;
+                if (c->participation.bytes.active != 0 && MsGetChrStatDeath(i) == 0 && MsGetChrStatStone(i) == 0 && *(u16 *)&c->params.statusTurns[BTL_SLEEP] == 0 && ((c->params.statusFlags >> 8) & 1) == 0 && ((c->params.statusFlags >> 9) & 1) == 0) sum++;
                 break;
             case 250:
                 sum += c->f10B;
@@ -1186,7 +1186,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += c->f174;
                 break;
             case 254:
-                if (c->fA88 != 0 && MsGetChrStatDeath(i) == 0 && MsGetChrStatStone(i) == 0 && *(u16 *)&c->params.statusTurns[BTL_SLEEP] == 0 && ((c->params.statusFlags >> 8) & 1) == 0 && ((c->params.statusFlags >> 9) & 1) == 0 && MsGetChrVigor(i) != 0) sum++;
+                if (c->participation.bytes.active != 0 && MsGetChrStatDeath(i) == 0 && MsGetChrStatStone(i) == 0 && *(u16 *)&c->params.statusTurns[BTL_SLEEP] == 0 && ((c->params.statusFlags >> 8) & 1) == 0 && ((c->params.statusFlags >> 9) & 1) == 0 && MsGetChrVigor(i) != 0) sum++;
                 break;
             case 255:
                 sum += MsAutoCommandStatusCheck(c, 0, 0, 1);
@@ -1270,7 +1270,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 if ((u32)c->params.currentHp < ((u32)c->params.maxHp >> 1)) sum++;
                 break;
             case 282:
-                if ((u32)(i - 0xF) < 3 && (c->params.overdrive >= c->params.maxOverdrive || D_0031732C != 0) && c->fA8C == 0 && ((c->params.statusFlags2 >> 10) & 1) == 0 && MsAutoCommandStatusCheck(c, 1, 1, 1) != 0) sum++;
+                if ((u32)(i - 0xF) < 3 && (c->params.overdrive >= c->params.maxOverdrive || D_0031732C != 0) && c->condition.bytes.death == 0 && ((c->params.statusFlags2 >> 10) & 1) == 0 && MsAutoCommandStatusCheck(c, 1, 1, 1) != 0) sum++;
                 break;
             case 283:
                 if ((u32)c->params.currentHp >= (u32)c->params.maxHp) sum++;
@@ -1312,7 +1312,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += c->params.f3C0;
                 break;
             case 295:
-                sum += (s8)c->fA8A;
+                sum += (s8)c->participation.bytes.scriptFlag295;
                 break;
             case 296:
                 sum += (int)(c->f1AC) * 100;
@@ -1447,7 +1447,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += c->fBB;
                 break;
             case 341:
-                if (c->fA88 != 0 && MsGetChrStatStone(i) == 0 && ((c->params.statusFlags2 >> 8) & 1) == 0) sum++;
+                if (c->participation.bytes.active != 0 && MsGetChrStatStone(i) == 0 && ((c->params.statusFlags2 >> 8) & 1) == 0) sum++;
                 break;
             case 342:
                 sum += c->fA91;
@@ -1582,7 +1582,7 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 c->params.maxOverdrive = r1_100;
                 break;
             case 21:
-                c->fA88 = bit;
+                c->participation.bytes.active = bit;
                 break;
             case 22:
                 ((Bf250 *)&c->params.flags250)->b0 = val;
@@ -2017,7 +2017,7 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 c->fA93 = bit;
                 break;
             case 173:
-                c->fA8D = bit;
+                c->condition.bytes.escaped = bit;
                 break;
             case 174:
                 func_001B57F0(i, bit ^ 1);
@@ -2335,7 +2335,7 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 c->params.f3C0 = val;
                 break;
             case 295:
-                c->fA8A = bit;
+                c->participation.bytes.scriptFlag295 = bit;
                 break;
             case 296:
                 c->f1AC = (float)val / 100.0f;
@@ -2443,7 +2443,7 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 if (bit != 0) { u8 v = c->fD5; val = v & 0x7F; if (val != 7 && val != 0x10 && !(v & 0x80)) func_001D34A0(c); }
                 break;
             case 332:
-                if (bit == 0) bit = (c->fA8C == 0); msSetChrBodyHit(c, 3, bit);
+                if (bit == 0) bit = (c->condition.bytes.death == 0); msSetChrBodyHit(c, 3, bit);
                 break;
             case 333:
                 MsSetSavePlyJoin(i, bit);

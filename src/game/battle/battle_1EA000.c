@@ -65,7 +65,7 @@ int func_001EA1D8(Actor *a, AtelOpState *unused, ScriptCtx *ctx) {
     int x = AtelPopStackInteger(a, ctx);
     int h = func_001B8198(id, AtelPopStackInteger(a, ctx), 0, 1);
     int other = id != h;
-    if (MsGetChr(MsGetChr(h)->fE2)->fA8C == 0) {
+    if (MsGetChr(MsGetChr(h)->fE2)->condition.bytes.death == 0) {
         MsDamageSetMotion(h, x, other);
     }
     return 0;

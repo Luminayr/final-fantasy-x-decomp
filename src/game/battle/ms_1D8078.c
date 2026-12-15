@@ -206,7 +206,7 @@ void MsNumberDrawProcess(void)
     if (state != 0x1F && state != 0x20 && state != 0x21) {
         for (i = 0; i < 0x1F; i++) {
             c = MsGetChr(i);
-            if (c->f10 != 0 && c->fA88 != 0 && ((c->params.statusFlags2 >> 14) & 1) != 0 && c->f15 != 0 && c->f40 != 0.0) {
+            if (c->f10 != 0 && c->participation.bytes.active != 0 && ((c->params.statusFlags2 >> 14) & 1) != 0 && c->f15 != 0 && c->f40 != 0.0) {
                 u8 *digits;
                 u8 cnt = c->params.doomCount;
                 u8 spd = c->params.doomDuration;

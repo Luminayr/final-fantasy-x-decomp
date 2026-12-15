@@ -680,10 +680,10 @@ void MsBattleExe(int flag, int field, int enc, int grp)
         func_204B058(field, enc, grp, D_003172F0.currentField->id, D_003172F0.currentMember->sceneId);
     }
     for (i = 0; i < 8; i++) {
-        D_003172F0.s198A[i] = D_003172F0.currentField->name[i];
+        D_003172F0.encounterName[i] = D_003172F0.currentField->name[i];
     }
-    D_003172F0.s198A[i] = 0;
-    func_002F0008(D_003172F0.s198A, D_0056E140, D_003172F0.s198A, D_003172F0.currentMember->sceneId);
+    D_003172F0.encounterName[i] = 0;
+    func_002F0008(D_003172F0.encounterName, D_0056E140, D_003172F0.encounterName, D_003172F0.currentMember->sceneId);
     if (flag != 0) {
         D_003172F0.battlePhase = 5;
     } else {

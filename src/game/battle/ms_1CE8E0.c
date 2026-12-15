@@ -240,7 +240,7 @@ void MsStatusEffectCheck(int id) {
     int i;
     int v;
 
-    if (c->fA8D == 0) {
+    if (c->condition.bytes.escaped == 0) {
         for (i = 0; i < 12; i++) {
             MsStatusEffect(id, c, &D_0031FA18[i], (c->params.statusFlags >> i) & 1, c->statusEffects);
         }
@@ -611,7 +611,7 @@ int MsSetWeaponEffectAttribute(int id, BtlChr *c) {
     int count = 0;
     int i;
 
-    if (c->fA8D == 0) {
+    if (c->condition.bytes.escaped == 0) {
         int attr = c->params.f299;
         for (i = 0; i < 4; i++) {
             int on = 0;
@@ -664,7 +664,7 @@ int func_001CFDB0(int unused, BtlChr *c) {
 int MsGetColorStatus(int id) {
     BtlChr *c = MsGetChr((u8)id);
     int f = (c->params.statusFlags >> 1) & 1;
-    if (c->fA8E != 0) {
+    if (c->condition.bytes.stone != 0) {
         f |= 2;
     }
     if ((c->params.statusFlags >> 9) & 1) {

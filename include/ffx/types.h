@@ -2324,6 +2324,30 @@ typedef struct W3Sched {
    No source file name string for this range was found in the ELF (neighbours: "BtlResident",
    "INIT BATTLE"). All struct and member names below are guesses unless noted (DEBT(NAME)). */
 
+/* The battle loops test pairs of state bytes with a single word load. */
+typedef union BattleParticipation {
+    struct {
+        s8 active;
+        s8 savedActive;
+        u8 scriptFlag295;
+        s8 fA8B;
+    } bytes;
+    u32 packed;
+} BattleParticipation;
+
+typedef union BattleCondition {
+    struct {
+        s8 death;
+        s8 escaped;
+        s8 stone;
+        s8 fA8F;
+    } bytes;
+    u32 packed;
+} BattleCondition;
+
+#define BATTLE_ACTIVE_OR_SCRIPT_MASK 0x00FF00FFu
+#define BATTLE_DEATH_OR_STONE_MASK 0x00FF00FFu
+
 /* Battle/party character record, stride 0xC50, array at D_00662574 (see MsGetMon).
    Only members touched by decompiled code are named. */
 typedef struct BattlePositionRef {
@@ -2914,8 +2938,9 @@ typedef struct BtlChr {
     u8 fEB;
     u8 fEC;
     u8 directionCached;
-    u8 fEE;
-    u8 padEF[2];
+    u8 directionFramesLeft;
+    u8 directionRampFrames;
+    u8 directionHoldFrames;
     u8 directionTargetId;
     s8 fF2;
     s8 fF3;
@@ -3028,18 +3053,12 @@ typedef struct BtlChr {
     float f9F0;
     s32 f9F4, f9F8, f9FC;
     u8 fA00[0x20]; /* DEBT(NAME): id list filled by MsGetTargetListWakka */
-    u8 fA20[0x20]; /* DEBT(NAME): id list rebuilt by MsGetTargetLinkList */
-    u8 fA40[0x40]; /* DEBT(NAME): id list copied out by MsGetTargetListWakka */
+    u8 linkedTargets[0x20];
+    u8 hitTargets[0x40]; /* one target ID per hit, including repeats */
     s32 fA80;
     s32 fA84;
-    s8 fA88;
-    s8 savedActive;
-    u8 fA8A;
-    s8 fA8B;
-    s8 fA8C;
-    s8 fA8D;
-    s8 fA8E;
-    s8 fA8F;
+    BattleParticipation participation;
+    BattleCondition condition;
     s8 fA90;
     s8 fA91;
     s8 fA92;
@@ -3123,8 +3142,7 @@ typedef struct BtlChr {
     BattleScreenPoint cursor;
     BattleScreenPoint numberPos;
     BattleScreenPoint clampedNumberPos;
-    s32 fC14;
-    s32 fC18;
+    BattleScreenPoint groundPosition;
     u16 currentCommandId;
     u8 fC1E;
     u8 overkillAchieved;
@@ -3134,7 +3152,7 @@ typedef struct BtlChr {
     s16 fC26;
     float selectionScore;
     float countdownPhase;
-    u8 padC30[4];
+    float deathPositionY;
     u8 infoIndex, detailIndex;
     u16 fC36;
     ScrBlobQ *battleScript;
@@ -3818,6 +3836,20 @@ typedef union BattleEndState {
 /* Either end music path requires an extra transition. */
 #define BATTLE_END_MUSIC_MASK ((0xFFULL << 16) | (0xFFULL << 32))
 
+/* The summon window reports ten entries but fills 31 slots, overlapping
+ * the start of the character list. Only one window is built at a time. */
+typedef struct BattleSelectionLists {
+    union {
+        u16 summons[31];
+        struct { u16 pad[10]; u16 characters[31]; } party;
+    } shared;
+    u16 active[31];
+    u16 selectable[31];
+    u16 inactive[31];
+    u16 command;
+    u16 monsters[8];
+} BattleSelectionLists;
+
 /* Game/system work area at D_003172F0 (0x2148 bytes).
    DEBT(NAME): was "SysCfg" (w4) and "GameState" (w5) for the same global; merged. Member names are offset
    placeholders. Many small globals between 0x3172F0 and 0x319438 (D_00317304, D_0031731C, ...) alias members of it. */
@@ -3963,8 +3995,9 @@ typedef struct GameState {
     s16 h1986;
     s8 f1988; /* scene indices set by MsBattleLabelExe */
     s8 f1989;
-    char s198A[0x20]; /* DEBT(TYPE): text printed by MsBattleProcess, length unknown */
-    u8 pad19AA[0x1DE6 - 0x19AA];
+    char encounterName[0x1998 - 0x198A];
+    BattleSelectionLists selection;
+    u8 pad1AB6[0x1DE6 - 0x1AB6];
     u16 h1DE6[0x70]; /* DEBT(NAME): two id lists rebuilt by MsSetItemWindow */
     u16 h1EC6[0x70];
     u8 pad1FA6[0x1FC5 - 0x1FA6];

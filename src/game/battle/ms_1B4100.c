@@ -193,7 +193,7 @@ void MsBtlChrFree(s32 id, s32 v)
 void MsBtlChrInfoFree(BtlChr *chr) {
     chr->f1C8 = 0;
     chr->fF2 = 0;
-    chr->fEE = 0;
+    chr->directionFramesLeft = 0;
     chr->fDC = 0;
     chr->fD5 = 0;
     chr->effectResource = 0;
@@ -236,7 +236,7 @@ Chr *MsBtlChrRegist(int a, s32 model)
         c->f1A8 = (MsGetChrHeight(id) * 13.0f) / 14.0f;
     }
     weight = c->f19C;
-    if (c->fA8E != 0) {
+    if (c->condition.bytes.stone != 0) {
         weight = -1.0f;
     }
     Ch_SetMotionSpeed(chr, c->fC0);
@@ -568,7 +568,7 @@ int func_001B5208(u8 id) {
     if (MsBtlChrNumCheck(id)) {
         c = MsGetChr(id);
         if (c->f10 != 0) {
-            return c->fA88;
+            return c->participation.bytes.active;
         }
     }
     return 0;

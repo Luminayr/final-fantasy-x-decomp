@@ -421,7 +421,7 @@ int MsDeleteInputCue(int id, int idx, int a2, int flag)
                     chr->params.f31C += MsGetNextCTB(chr, chr->fAA8, chr->params.statusTurns[BTL_HASTE], chr->params.statusTurns[BTL_SLOW]);
                     MsCheckStatusAfterAction(id, chr);
                     MsUseChrMpLimit(id);
-                    if (a2 != 0 && ((chr->params.statusFlags >> 3) & 1) && chr->fA8C == 0 && chr->fA88 != 0 && *(u8 *)&chr->fAB8 == 0) {
+                    if (a2 != 0 && ((chr->params.statusFlags >> 3) & 1) && chr->condition.bytes.death == 0 && chr->participation.bytes.active != 0 && *(u8 *)&chr->fAB8 == 0) {
                         D_003172F0.f2114 = id;
                     }
                 }
@@ -880,7 +880,7 @@ int MsCheckChrHitMotionAll(void)
 
     for (i = 0; i < 31; i++) {
         c = MsGetChr(i);
-        if (c->fA88 != 0 && c->fF3 != 0 && c->params.statusTurns[BTL_REGEN] != 0) {
+        if (c->participation.bytes.active != 0 && c->fF3 != 0 && c->params.statusTurns[BTL_REGEN] != 0) {
             return -1;
         }
     }
@@ -921,13 +921,13 @@ int MsCheckStatusBeforeAction(int id, BtlChr *c)
 {
     int i;
 
-    if (c->fA88 != 0 && c->params.f3D6 == 0) {
+    if (c->participation.bytes.active != 0 && c->params.f3D6 == 0) {
         u8 *st;
         BattleStatusEffect *e;
 
         for (i = 0; i < 31; i++) {
             BtlChr *d = MsGetChr(i);
-            if (d->params.statusTurns[BTL_REGEN] != 0 && d->fA88 != 0 && *(s32 *)((u8 *)d + 0x290) > 0 && (*(u32 *)((u8 *)d + 0xA8C) & 0x00FF00FF) == 0) {
+            if (d->params.statusTurns[BTL_REGEN] != 0 && d->participation.bytes.active != 0 && d->params.currentHp > 0 && (d->condition.packed & BATTLE_DEATH_OR_STONE_MASK) == 0) {
                 int val = ((u32)(d->params.maxHp * d->params.f392) >> 8) + 100;
                 if (val > 0) {
                     ((u8 *)d)[0xA90] = 0;
@@ -992,10 +992,10 @@ int func_001DB3B8(BtlChr *c) {
     int a = 0;
     int b = 0;
     int i;
-    if (c->fA88 != 0 && c->params.f3D6 == 0) {
+    if (c->participation.bytes.active != 0 && c->params.f3D6 == 0) {
         for (i = 0; i < 31; i++) {
             BtlChr *d = MsGetChr(i);
-            if (d->fA88 != 0 && d->params.statusTurns[BTL_REGEN] != 0 && (int)((u32)(d->params.maxHp * d->params.f392) >> 8) + 100 > 0) {
+            if (d->participation.bytes.active != 0 && d->params.statusTurns[BTL_REGEN] != 0 && (int)((u32)(d->params.maxHp * d->params.f392) >> 8) + 100 > 0) {
                 if ((d->params.statusFlags >> 1) & 1) {
                     b++;
                 } else {
@@ -1012,7 +1012,7 @@ int func_001DB3B8(BtlChr *c) {
 
 int MsCheckStatusAfterAction(int id, BtlChr *c)
 {
-    if (c->fA88 != 0) {
+    if (c->participation.bytes.active != 0) {
         u8 b0 = c->params.statusTurns[BTL_SLEEP];
         u8 b1 = c->params.statusTurns[BTL_SILENCE];
         u8 b2 = c->params.statusTurns[BTL_DARKNESS];
@@ -1025,7 +1025,7 @@ int MsCheckStatusAfterAction(int id, BtlChr *c)
             if (v > 0 && v < 0xFE) {
                 if ((e->flags & BTL_TICK_TURN) != 0) {
                     p[i] = v - 1;
-                    if ((e->flags & BTL_UPDATE_TURN_EFFECT) != 0 && c->fA8B == 0) {
+                    if ((e->flags & BTL_UPDATE_TURN_EFFECT) != 0 && c->participation.bytes.fA8B == 0) {
                         MsStatusEffect(id, c, e, v - 1, c->statusEffects);
                     }
                 }
@@ -1103,7 +1103,7 @@ void MsDefenseStartProcess(void)
 
     for (i = 0; i < 0x1F; i++) {
         BtlChr *c = MsGetChr(i);
-        if (c->fA88 != 0) {
+        if (c->participation.bytes.active != 0) {
             int s0 = c->params.f394;
             int s2 = c->params.f393;
             if (s0 != 0xFF) {
@@ -1130,7 +1130,7 @@ int MsDefenseProcess(void) {
     for (i = 0; i < 0x1F; i++) {
         BtlChr *c = MsGetChr(i);
         int t = c->params.f394;
-        if (t != 0xFF && c->fA88 != 0) {
+        if (t != 0xFF && c->participation.bytes.active != 0) {
             D_003172F0.f2004 |= (1 << i) | (1 << t);
             if (c->f1C8 != 0) {
                 r = 0;

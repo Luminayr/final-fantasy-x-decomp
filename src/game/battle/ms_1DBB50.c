@@ -245,7 +245,7 @@ int MsMenuCheckLook(void) {
     }
     for (i = 0; i < 18; i++) {
         BtlChr *c = MsGetChr(i);
-        if ((c->params.abilityFlags[0] & 1) && c->fA8C == 0 && MsAutoCommandStatusCheck(c, 1, 1, 0) != 0) {
+        if ((c->params.abilityFlags[0] & 1) && c->condition.bytes.death == 0 && MsAutoCommandStatusCheck(c, 1, 1, 0) != 0) {
             return -1;
         }
     }

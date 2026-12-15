@@ -199,7 +199,7 @@ int func_001C6050(int sourceId, int actionIndex, int id, int *out, int flags)
                 if (chr->params.statusTurns[BTL_REGEN] != 0 && old_regen == 0) {
                     chr->params.f392 = 0;
                 }
-                chr->fA8E = (chr->params.statusFlags >> 2) & 1;
+                chr->condition.bytes.stone = (chr->params.statusFlags >> 2) & 1;
                 if ((chr->params.statusFlags & 1) != old_dead) {
                     func_001C7718(id, chr, sourceId);
                 }
@@ -336,7 +336,7 @@ void MsDamageSetMotion(int a, int kind, int arg)
     if (c->fF6 != 0) {
         return;
     }
-    if (c->fA8E == 0) {
+    if (c->condition.bytes.stone == 0) {
         loop = 1;
         reset_pos = 1;
         switch (kind) {
@@ -457,7 +457,7 @@ void MsSetDamageMotion(int a, int kind, int arg) {
                 continue;
             }
             c = MsGetChr(i);
-            if (c->fA8C != 0) {
+            if (c->condition.bytes.death != 0) {
                 continue;
             }
             s = c->damage;
@@ -485,13 +485,13 @@ int MsDamageCheckDeath(int a, int b, int c, int d) {
     BtlChr *cb = MsGetChr(b);
     int mode = ((cb->params.statusFlags2 >> 8) & 1) ? 2 : (cb->params.currentHp <= 0);
 
-    if (cb->f10 != 0 && mode != 0 && cb->fA8C == 0) {
+    if (cb->f10 != 0 && mode != 0 && cb->condition.bytes.death == 0) {
         cb->params.f3C0 = cb->params.f3C1 ? cb->params.f3C1 : (mode == 2);
         cb->params.deathMode = mode;
         cb->deathSourceId = a;
         ca->params.f39D = 0;
-        if (cb->fA8D != 0 && cb->fA8E != 0) {
-            cb->fA8F = 1;
+        if (cb->condition.bytes.escaped != 0 && cb->condition.bytes.stone != 0) {
+            cb->condition.bytes.fA8F = 1;
         }
         if (MsGetRamChrMonster(b) != 0 && c == 0) {
             u16 cap;
@@ -513,7 +513,7 @@ int MsDamageCheckDeath(int a, int b, int c, int d) {
         MsSaveAddInfoData(b, 2);
         {
             u16 d6 = cb->params.statusFlags2;
-            cb->fA8C = 1;
+            cb->condition.bytes.death = 1;
             MsProvOff(b);
             MsThreatOff(b, cb);
             MsClearStatus(b, 0);
@@ -530,7 +530,7 @@ int MsDamageCheckDeath(int a, int b, int c, int d) {
             MsCleanInputCue(b, 1);
             MsCleanCommandCue(b, 1);
             if (cb->fB5 != 0) {
-                cb->fA88 = 0;
+                cb->participation.bytes.active = 0;
             }
             MsActionRequest(b, a, 4, 0, 1, 0);
             if (c == 0) {
@@ -553,7 +553,7 @@ int MsSetDeath(int id, int arg1) {
     int ret = 0;
     BtlChr *c = MsGetChr(id);
 
-    if (c->fA8C == 1) {
+    if (c->condition.bytes.death == 1) {
         if (MsCheckInputCueExe(id, c)) {
             c->fF6 = 1;
             D_00319403 = id;
@@ -564,15 +564,15 @@ int MsSetDeath(int id, int arg1) {
                 if (c->f109 == 6) {
                     goto L_type6;
                 }
-                if (c->fA8D == 0) {
+                if (c->condition.bytes.escaped == 0) {
                     goto L_no_A8D;
                 }
-                if (c->fA8E == 0) {
+                if (c->condition.bytes.stone == 0) {
                     goto L_no_A8E;
                 }
                 MsStoneRegist(id);
                 MsSetMotion(id, 0x3A, 1, 0, arg1, 0, 0);
-            } else if (c->fA8D != 0) {
+            } else if (c->condition.bytes.escaped != 0) {
                 MsSetMotion(id, 0x39, 1, 0, arg1, 0, 0);
             } else {
                 if (0) {
@@ -622,7 +622,7 @@ int MsCheckInputCueExe(int id, BtlChr *c) {
 void MsSetDeathProcess(int id, BtlChr *c) {
     float pos[4];
 
-    c->fA8C = 2;
+    c->condition.bytes.death = 2;
     func_001B6790(id, pos);
     *(float *)((u8 *)c + 0xC30) = pos[1];
     MsAtelRequestCamera(0, id, 0x3F, 0xFFFF, 0, 1, 0, 0);
@@ -652,11 +652,11 @@ void MsRelife(int id, BtlChr *c, int full) {
         c->params.currentHp = 1;
     }
     MsSetEternalRelife(c);
-    c->fA8C = 0;
+    c->condition.bytes.death = 0;
     c->fB5 = c->fB6;
-    c->fA8D = 0;
-    c->fA8E = 0;
-    c->fA8F = 0;
+    c->condition.bytes.escaped = 0;
+    c->condition.bytes.stone = 0;
+    c->condition.bytes.fA8F = 0;
     c->fA90 = 0;
     c->fA91 = 0;
     c->fAD7 = 0;
@@ -683,12 +683,12 @@ void MsRelife(int id, BtlChr *c, int full) {
 
 void MsSetEscapeFlag(int a, BtlChr *chr, int on) {
     if (on == 0) {
-        chr->fA8D = 0;
-        chr->fA88 = 1;
+        chr->condition.bytes.escaped = 0;
+        chr->participation.bytes.active = 1;
         func_001B57F0(a, 1);
     } else {
-        chr->fA8D = 1;
-        chr->fA88 = 0;
+        chr->condition.bytes.escaped = 1;
+        chr->participation.bytes.active = 0;
     }
 }
 
@@ -813,7 +813,7 @@ void MsThreatOff(int id, BtlChr *c) {
 }
 
 void func_001C7928(int id, BtlChr *c) {
-    if (c->fA8C == 0 && ((c->params.statusFlags >> 2) & 1) == 0 && ((c->params.statusFlags2 >> 8) & 1) == 0 && func_001DAF88(c, 0) != 0) {
+    if (c->condition.bytes.death == 0 && ((c->params.statusFlags >> 2) & 1) == 0 && ((c->params.statusFlags2 >> 8) & 1) == 0 && func_001DAF88(c, 0) != 0) {
         c->fDC = 1;
         MsSetMotion(id, 0, 1, 0, 1, 0, 0);
     }
@@ -1118,7 +1118,7 @@ int MsCalcMotionSpeed(BtlChr *c) {
 
     if (c->f12 != 0) {
         mul = MsGetChr(c->f14)->scaleMultiplier;
-    } else if (c->fA8E != 0) {
+    } else if (c->condition.bytes.stone != 0) {
         mul = 0;
     } else if (((c->params.statusFlags >> 11) & 1) && c->params.f286 == 0xFF) {
         if (c->fF2 == 0) {
@@ -1161,8 +1161,8 @@ int MsCalcEscape(int id, BtlChr *unusedChr) {
 
 int MsAutoCommandStatusCheck(BtlChr *c, int a, int b, int d) {
     int r = 0;
-    if (c->fA8E == 0 && ((c->params.statusFlags >> 8) & 1) == 0 && ((c->params.statusFlags >> 9) & 1) == 0 && c->params.statusTurns[BTL_SLEEP] == 0 && ((c->params.statusFlags2 >> 8) & 1) == 0) {
-        if (a == 0 || c->fA88 != 0) {
+    if (c->condition.bytes.stone == 0 && ((c->params.statusFlags >> 8) & 1) == 0 && ((c->params.statusFlags >> 9) & 1) == 0 && c->params.statusTurns[BTL_SLEEP] == 0 && ((c->params.statusFlags2 >> 8) & 1) == 0) {
+        if (a == 0 || c->participation.bytes.active != 0) {
             if (b == 0 || ((c->params.statusFlags >> 10) & 1) == 0) {
                 if (d == 0 || ((c->params.statusFlags >> 11) & 1) == 0) {
                     r = 1;
@@ -1294,7 +1294,7 @@ int MsAutoPhenixProcess(int id, int b, int c) {
     if (ok > 0) {
         for (; i < end; i++) {
             BtlChr *chr = MsGetChr(i);
-            if (chr->fA8C == 0 && ((chr->params.abilityFlags[0] >> 12) & 1) &&
+            if (chr->condition.bytes.death == 0 && ((chr->params.abilityFlags[0] >> 12) & 1) &&
                 MsAutoCommandStatusCheck(chr, 1, 1, 1) != 0) {
                 r = 0x2006;
                 func_001C86A8(i, id, c, 0x2006, 0x30);

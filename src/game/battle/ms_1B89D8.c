@@ -257,7 +257,7 @@ void MsSetRamChrData(void)
             c = MsGetChr(id);
             c->battlePosition.index = i;
             c->f10 = 1;
-            c->fA88 = 1;
+            c->participation.bytes.active = 1;
             if (i == 1) {
                 c->fB8 = i;
             }
@@ -335,7 +335,7 @@ void MsSetRamChrData(void)
             c->fA97 = 1;
             c->fA98 = 1;
             c->fA99 = 1;
-            c->fA88 = 1;
+            c->participation.bytes.active = 1;
             c->hitReactionFlags = 3;
         }
     }
@@ -403,7 +403,7 @@ int func_001B9578(int id) {
     int r = 0;
     BtlChr *c = MsGetChr(id);
 
-    if (c->params.currentHp <= 0 || c->fA94 == 0 || c->fA8D != 0 || c->params.f398 != 0) {
+    if (c->params.currentHp <= 0 || c->fA94 == 0 || c->condition.bytes.escaped != 0 || c->params.f398 != 0) {
         r = 1;
     }
     return r;
@@ -732,7 +732,7 @@ void MsSetRamChr(int unused, int id)
         u16 f = c->params.statusFlags | 1;
         register s8 v2 __asm__("$3") = 2; /* DEBT(REG): write the initial death state from v1. */
         c->params.statusFlags = f;
-        c->fA8C = v2;
+        c->condition.bytes.death = v2;
     }
 }
 

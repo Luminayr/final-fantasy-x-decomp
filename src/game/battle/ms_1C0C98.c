@@ -91,7 +91,7 @@ int MsCalcCommand(BattleCommand *a0, int a1) {
                             slot->b14 = cmd->b58;
                             slot->id = caster_id;
                             slot->sub = a1;
-                            if (((cmd->flags >> 25) & 1) && *((s8 *)tgt + 0xA8E) == 0) {
+                            if (((cmd->flags >> 25) & 1) && tgt->condition.bytes.stone == 0) {
                                 slot->flags |= 1;
                             }
                             if ((cmd->flags >> 24) & 1) {
@@ -205,7 +205,7 @@ int func_001C1368(int id1, int id2) {
     for (i = start; i < end; i++) {
         BtlChr *c = MsGetChr(i);
         if (i != id1) {
-            if (i != id2 && c->fA88 != 0 && (((c->params.statusFlags2 >> 12) & 1) || ((c->params.statusFlags2 >> 13) & 1)) && c->fA8C == 0 && MsAutoCommandStatusCheck(c, 1, 1, 1) != 0) {
+            if (i != id2 && c->participation.bytes.active != 0 && (((c->params.statusFlags2 >> 12) & 1) || ((c->params.statusFlags2 >> 13) & 1)) && c->condition.bytes.death == 0 && MsAutoCommandStatusCheck(c, 1, 1, 1) != 0) {
                 int val = c->params.currentHp;
                 val <<= (c->params.statusFlags2 >> 13) & 1;
                 if (id2 == 0) {

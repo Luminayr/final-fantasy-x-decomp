@@ -48,7 +48,7 @@ void MsBtlGetTerm(void) {
     int i;
     for (i = 0; i < 18; i++) {
         BtlChr *c = MsGetChr(i);
-        if (btlgetdata.participated[i] == 0 || c->fA8C != 0 || c->fA8E != 0) {
+        if (btlgetdata.participated[i] == 0 || c->condition.bytes.death != 0 || c->condition.bytes.stone != 0) {
             btlgetdata.nextAP[i] = btlgetdata.currentAP[i];
         }
         if (btlgetdata.present[i] != 0) {
@@ -204,10 +204,10 @@ void MsSetWeaponName(SaveEquipment *r)
 }
 
 int MsApUp(int idx, BtlChr *c, int v, int r) {
-    if (c->fA8D == 0) {
+    if (c->condition.bytes.escaped == 0) {
         int add = 0;
         if (!((c->params.abilityFlags[1] >> 6) & 1)) add = v;
-        if (c->fA88 != 0 && c->fA8C == 0) {
+        if (c->participation.bytes.active != 0 && c->condition.bytes.death == 0) {
             if ((c->params.abilityFlags[1] >> 14) & 1) r = 2;
             if ((c->params.abilityFlags[1] >> 5) & 1) {
                 add *= 3;

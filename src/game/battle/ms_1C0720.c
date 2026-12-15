@@ -11,7 +11,7 @@ int MsGetFirstAttack(int rate) {
     int i;
 
     for (i = 0; i < 0x12; i++) {
-        if (MsGetChr(i)->fA88 != 0 && ((MsGetSavePlayerPtr(i)->abilityFlags[0] >> 2) & 1)) {
+        if (MsGetChr(i)->participation.bytes.active != 0 && ((MsGetSavePlayerPtr(i)->abilityFlags[0] >> 2) & 1)) {
             int t = rnd - 1;
             rnd = t - rate;
             break;
@@ -52,7 +52,7 @@ int MsSetFirstCTB(int mode)
             break;
         }
         c->params.f31C = func_001C0AB0((int)c, !((c->params.abilityFlags[0] >> 1) & 1) ? v : 0, c->params.statusTurns[BTL_HASTE], c->params.statusTurns[BTL_SLOW]);
-        if (c->fA88 != 0) {
+        if (c->participation.bytes.active != 0) {
             if (min < 0 || c->params.f31C < min) {
                 min = c->params.f31C;
             }
@@ -74,7 +74,7 @@ int MsSetFirstCTB(int mode)
         }
         flags = c->params.abilityFlags[0]; /* DEBT(FAKE): permuter-found temp; matches the monster-loop register use. */
         c->params.f31C = func_001C0AB0((int)c, !((flags >> 1) & 1) ? v : 0, c->params.statusTurns[BTL_HASTE], c->params.statusTurns[BTL_SLOW]);
-        if (c->fA88 != 0) {
+        if (c->participation.bytes.active != 0) {
             if (min < 0 || c->params.f31C < min) {
                 min = c->params.f31C;
             }
@@ -82,7 +82,7 @@ int MsSetFirstCTB(int mode)
     }
     for (i = 0; i < 0x1F; i++) {
         c = MsGetChr(i);
-        if (c->fA88 != 0) {
+        if (c->participation.bytes.active != 0) {
             c->params.f31C -= min;
         }
     }
@@ -136,7 +136,7 @@ int MsSetChrWeak(int id, int mode) {
                 t = 1;
                 mode = 2;
             }
-            if (c->fA8C == 0) {
+            if (c->condition.bytes.death == 0) {
                 mode = 2;
             }
         }

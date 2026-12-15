@@ -137,8 +137,8 @@ void MsBtlReadManage(void)
         D_003172F0.f20FC = 1;
         MsCalcChrDirAll();
         D_003172F0.f210C = MsGetFirstAttack(0x20);
-        MsAtelRegist(0, D_003172F0.s198A, D_003172F0.sceneBanks[0].script);
-        MsAtelRegist(0, D_003172F0.s198A, s->script);
+        MsAtelRegist(0, D_003172F0.encounterName, D_003172F0.sceneBanks[0].script);
+        MsAtelRegist(0, D_003172F0.encounterName, s->script);
         func_001B1700(0);
         if (D_003172F0.f53 != 0xFF) {
             D_003172F0.f210C = D_003172F0.f53;
@@ -152,7 +152,7 @@ void MsBtlReadManage(void)
         for (i = 0; i < 18; i++) {
             c = MsGetChr(i);
             MsSetChrVisibleEvent(i, 0);
-            if (c->fA88 == 0) {
+            if (c->participation.bytes.active == 0) {
                 func_001B57F0(i, 0);
             } else {
                 MsSetMotion(i, 0x3F, 0, 0, 1, 0, 0);
@@ -166,7 +166,7 @@ void MsBtlReadManage(void)
         for (i = 0; i < 18; i++) {
             c = MsGetChr(i);
             id = c->f0C;
-            if (c->fA88 != 0) {
+            if (c->participation.bytes.active != 0) {
                 btlgetdata.present[id] = 1;
                 MsBtlReadCueRegist(0, id, id, c->f04, 1);
             }
@@ -174,7 +174,7 @@ void MsBtlReadManage(void)
         for (i = 0; i < 18; i++) {
             c = MsGetChr(i);
             id = c->f0C;
-            if (c->fA88 != 0) {
+            if (c->participation.bytes.active != 0) {
                 func_001B1490(id, 3);
             }
         }
@@ -218,7 +218,7 @@ void MsBtlReadManage(void)
         for (i = 0; i < 18; i++) {
             c = MsGetChr(i);
             id = c->f0C;
-            if (c->fA88 != 0) {
+            if (c->participation.bytes.active != 0) {
                 MsBtlReadCueRegist(2, id, id, c->f08, 2);
             }
         }
@@ -517,7 +517,7 @@ int func_001B0940(void) {
     D_003172F0.battlePhase = 0x12;
     for (; i < 0x12; i++) {
         BtlChr *c = MsGetChr(i);
-        if (i < 0x12 && c->fA88 != 0) {
+        if (i < 0x12 && c->participation.bytes.active != 0) {
             if (MsCDreadWeapon(i, c, 0) == 0) {
                 D_003172F0.f59 = i + 1;
                 return -1;
@@ -643,7 +643,7 @@ void MsBtlReadPlayerProcess(int id, int mode) {
     }
     c->f10F = 0;
     MsSetChrWeak(id, -1);
-    if (c->fA8E != 0) {
+    if (c->condition.bytes.stone != 0) {
         c->f1C8 = 0;
         if (mode == 10) {
             func_001B57F0(id, 0);

@@ -51,7 +51,7 @@ float MsGetChrCamHeight(int id) {
 
 int MsGetChrStatDeath(int id) {
     id &= 0xFF;
-    if (MsBtlChrNumCheck(id) && MsGetChr(id)->fA8C != 0) {
+    if (MsBtlChrNumCheck(id) && MsGetChr(id)->condition.bytes.death != 0) {
         return 1;
     }
     return 0;
@@ -68,7 +68,7 @@ int MsGetChrStatPoison(int arg) {
 s8 MsGetChrStatStone(int id) {
     id &= 0xFF;
     if (MsBtlChrNumCheck(id)) {
-        return MsGetChr(id)->fA8E;
+        return MsGetChr(id)->condition.bytes.stone;
     }
     return 0;
 }
@@ -172,53 +172,10 @@ int MsGetChrBottomPos(int id, float *pos) {
     return -1;
 }
 
-typedef struct Gs1B69D0 {
-    u8 pad0[0x20FE];
-    s8 f20FE;
-    u8 pad20FF[0x210D - 0x20FF];
-    s8 f210D;
-} Gs1B69D0;
-extern Gs1B69D0 _gs_1B69D0 __asm__("D_003172F0");
-
-typedef struct Chr1B69D0 {
-    Chr *chr;
-    u8 pad4[0x15 - 0x4];
-    s8 f15;
-    u8 pad16[0x40 - 0x16];
-    float f40;
-    u8 pad44[0xDB - 0x44];
-    u8 fDB;
-    u8 padDC[0xEB - 0xDC];
-    u8 fEB;
-    u8 fEC;
-    u8 fED;
-    u8 fEE;
-    u8 fEF;
-    u8 fF0;
-    u8 fF1;
-    u8 padF2[0x150 - 0xF2];
-    float f150;
-    float f154;
-    u8 pad158[0x1AC - 0x158];
-    float f1AC;
-    u8 pad1B0[0x1C5 - 0x1B0];
-    s8 f1C5;
-    u8 pad1C6[0x3D8 - 0x1C6];
-    u8 f3D8;
-    u8 f3D9;
-    u8 pad3DA[0xA8C - 0x3DA];
-    s8 fA8C;
-    u8 padA8D[0xC14 - 0xA8D];
-    s32 fC14;
-    s32 fC18;
-    u8 padC1C[0xC30 - 0xC1C];
-    float fC30;
-} Chr1B69D0;
-
 int func_001B69D0(int id, float *pos) {
     id &= 0xFF;
     if (MsBtlChrNumCheck(id) != 0) {
-        Chr1B69D0 *c = (Chr1B69D0 *)MsGetChr(id);
+        BtlChr *c = MsGetChr(id);
         float *p;
         if (c->chr != 0) {
             p = func_00110840(c->chr);
@@ -230,11 +187,11 @@ int func_001B69D0(int id, float *pos) {
             pos[1] = p[13];
             pos[2] = p[14];
         } else {
-            func_001B66E0((BtlChr *)c, pos);
-            if (_gs_1B69D0.f210D != 0 && c->fA8C == 2) {
-                pos[1] = c->fC30;
+            func_001B66E0(c, pos);
+            if (D_003172F0.f210D != 0 && c->condition.bytes.death == 2) {
+                pos[1] = c->deathPositionY;
             }
-            if (c->f1C5 != 0 || _gs_1B69D0.f20FE != 0) {
+            if (c->f1C5 != 0 || D_003172F0.f20FE != 0) {
                 pos[1] += MsGetChrHeight(id) * 0.5f;
             }
         }
@@ -432,11 +389,11 @@ int func_001B7028(int id) {
     int x;
     int y;
     int r = 0;
-    Chr1B69D0 *c;
+    BtlChr *c;
 
     id &= 0xFF;
-    c = (Chr1B69D0 *)MsGetChr(id);
-    if (c->f3D8 != 0 && c->f3D9 != 0 && c->f15 != 0 && c->f40 != 0.0) {
+    c = MsGetChr(id);
+    if (c->params.f3D8 != 0 && c->params.f3D9 != 0 && c->f15 != 0 && c->f40 != 0.0) {
         float w;
         r = 1;
         func_001B6790(id, pos);
@@ -447,8 +404,8 @@ int func_001B7028(int id) {
         if (w <= 0.0f) {
             x = -0x200;
         }
-        c->fC14 = x;
-        c->fC18 = y;
+        c->groundPosition.x = x;
+        c->groundPosition.y = y;
         if (x < 0 || x > 0x200 || y < 0 || y > 0x1A0) {
             r = 0;
         }
@@ -462,26 +419,26 @@ int MsSetChrDirTarget(int id, int a, int b, int c, int d, int e) {
 
     id &= 0xFF;
     if (MsBtlChrNumCheck(id) != 0) {
-        Chr1B69D0 *chr = (Chr1B69D0 *)MsGetChr(id);
+        BtlChr *chr = MsGetChr(id);
         if (chr->fDB == 0) {
             chr->fEB = a;
             if (d + e + d <= 0) {
                 e = 1;
             }
-            chr->fF0 = e;
+            chr->directionHoldFrames = e;
             chr->fEC = b;
-            chr->fED = 0;
-            chr->fEE = d + e + d;
-            chr->fEF = d;
-            chr->fF1 = c;
+            chr->directionCached = 0;
+            chr->directionFramesLeft = d + e + d;
+            chr->directionRampFrames = d;
+            chr->directionTargetId = c;
             func_001B6E48(id, &dir);
             dir = MsNearRag(0.0f, dir);
-            chr->f150 = dir;
+            chr->f150[0] = dir;
             if (b == 0) {
                 float target;
                 MMI_SQ_ZERO(0, zero_pos);
-                target = MsGetDirMode(id, (BtlChr *)chr, zero_pos, 0, 0, 0);
-                chr->f154 = MsNearRag(dir, target) - dir;
+                target = MsGetDirMode(id, chr, zero_pos, 0, 0, 0);
+                chr->f150[1] = MsNearRag(dir, target) - dir;
             }
             return -1;
         }
@@ -492,7 +449,7 @@ int MsSetChrDirTarget(int id, int a, int b, int c, int d, int e) {
 void func_001B72A0(u8 id) {
     if (MsBtlChrNumCheck(id) != 0) {
         BtlChr *c = MsGetChr(id);
-        if (c->fEE != 0) {
+        if (c->directionFramesLeft != 0) {
             c->fEB = 12;
         }
     }

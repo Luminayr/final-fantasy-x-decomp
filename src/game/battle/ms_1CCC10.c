@@ -698,7 +698,7 @@ int func_001CE050(int id, int b) {
     id &= 0xFF;
     c = MsGetChr(id);
     chr = c->chr;
-    if (chr != 0 && c->f38 != 0 && c->fA8E == 0) {
+    if (chr != 0 && c->f38 != 0 && c->condition.bytes.stone == 0) {
         int flag = b & 0x8000;
         b &= 0xFFFF7FFF;
         c->f10F = 0;

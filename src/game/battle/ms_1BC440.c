@@ -495,12 +495,12 @@ void *MsGetSaveWindow(int id, int kind, int *out_cnt) {
         cnt = 8;
         break;
     case 5:
-        res = (u16 *)((u8 *)&D_003172F0 + 0x1998);
+        res = D_003172F0.selection.shared.summons;
         cnt = 10;
         k = -1;
         for (id = 0, n = 0; id < 0x12; id++) {
-            u8 *c = (u8 *)MsGetChr(id);
-            if (((s8 *)c)[0x10] != 0 && MsGetRamChrSummon(id) != 0) {
+            BtlChr *c = MsGetChr(id);
+            if (c->f10 != 0 && MsGetRamChrSummon(id) != 0) {
                 if (MsGetRamChrMegas(id) != 0) {
                     if (k == 0) {
                         continue;
@@ -516,11 +516,11 @@ void *MsGetSaveWindow(int id, int kind, int *out_cnt) {
         }
         break;
     case 8:
-        res = (u16 *)((u8 *)&D_003172F0 + 0x19AC);
+        res = D_003172F0.selection.shared.party.characters;
         cnt = 0x1F;
         for (id = 0, n = 0; id < 0x12; id++) {
-            u8 *c = (u8 *)MsGetChr(id);
-            if (((s8 *)c)[0x10] != 0) {
+            BtlChr *c = MsGetChr(id);
+            if (c->f10 != 0) {
                 res[n++] = id;
             }
         }
@@ -529,20 +529,20 @@ void *MsGetSaveWindow(int id, int kind, int *out_cnt) {
         }
         break;
     case 9:
-        res = (u16 *)((u8 *)&D_003172F0 + 0x19EA);
+        res = D_003172F0.selection.active;
         cnt = 0x1F;
         n = 0;
         for (id = 0; id < 7; id++) {
             BtlChr *c;
             k = D_003172F0.activeParty[id];
             c = MsGetChr(k);
-            if (k != 0xFF && c->f10 != 0 && c->fA8D == 0 && (*(u32 *)&c->fA88 & 0xFF00FF) != 0) {
+            if (k != 0xFF && c->f10 != 0 && c->condition.bytes.escaped == 0 && (c->participation.packed & BATTLE_ACTIVE_OR_SCRIPT_MASK) != 0) {
                 res[n++] = k;
             }
         }
         for (id = 0; id < 0x12; id++) {
-            u8 *c = (u8 *)MsGetChr(id);
-            if (((s8 *)c)[0x10] != 0 && ((s8 *)c)[0xA8D] == 0 && (*(u32 *)(c + 0xA88) & 0xFF00FF) != 0) {
+            BtlChr *c = MsGetChr(id);
+            if (c->f10 != 0 && c->condition.bytes.escaped == 0 && (c->participation.packed & BATTLE_ACTIVE_OR_SCRIPT_MASK) != 0) {
                 int add = 1;
                 for (k = 0; k < n; k++) {
                     if (res[k] == id) {
@@ -560,20 +560,20 @@ void *MsGetSaveWindow(int id, int kind, int *out_cnt) {
         }
         break;
     case 18:
-        res = (u16 *)((u8 *)&D_003172F0 + 0x1A28);
+        res = D_003172F0.selection.selectable;
         cnt = 0x1F;
         n = 0;
         for (id = 0; id < 7; id++) {
             BtlChr *c;
             k = D_003172F0.activeParty[id];
             c = MsGetChr(k);
-            if (k != 0xFF && c->fA98 != 0 && c->f10 != 0 && c->fA8D == 0 && (*(u32 *)&c->fA88 & 0xFF00FF) != 0) {
+            if (k != 0xFF && c->fA98 != 0 && c->f10 != 0 && c->condition.bytes.escaped == 0 && (c->participation.packed & BATTLE_ACTIVE_OR_SCRIPT_MASK) != 0) {
                 res[n++] = k;
             }
         }
         for (id = 0; id < 0x12; id++) {
-            u8 *c = (u8 *)MsGetChr(id);
-            if (((s8 *)c)[0xA98] != 0 && ((s8 *)c)[0x10] != 0 && ((s8 *)c)[0xA8D] == 0 && (*(u32 *)(c + 0xA88) & 0xFF00FF) != 0) {
+            BtlChr *c = MsGetChr(id);
+            if (c->fA98 != 0 && c->f10 != 0 && c->condition.bytes.escaped == 0 && (c->participation.packed & BATTLE_ACTIVE_OR_SCRIPT_MASK) != 0) {
                 int add = 1;
                 for (k = 0; k < n; k++) {
                     if (res[k] == id) {
@@ -591,20 +591,20 @@ void *MsGetSaveWindow(int id, int kind, int *out_cnt) {
         }
         break;
     case 10:
-        res = (u16 *)((u8 *)&D_003172F0 + 0x1A66);
+        res = D_003172F0.selection.inactive;
         cnt = 0x1F;
         n = 0;
         for (id = 0; id < 0x11; id++) {
             BtlChr *c;
             k = D_003172F0.reserves[id];
             c = MsGetChr(k);
-            if (k != 0xFF && c->f10 != 0 && c->fA88 == 0 && c->fA8D == 0) {
+            if (k != 0xFF && c->f10 != 0 && c->participation.bytes.active == 0 && c->condition.bytes.escaped == 0) {
                 res[n++] = k;
             }
         }
         for (id = 0; id < 8; id++) {
-            u8 *c = (u8 *)MsGetChr(id);
-            if (((s8 *)c)[0x10] != 0 && ((s8 *)c)[0xA88] == 0 && ((s8 *)c)[0xA8D] == 0) {
+            BtlChr *c = MsGetChr(id);
+            if (c->f10 != 0 && c->participation.bytes.active == 0 && c->condition.bytes.escaped == 0) {
                 int add = 1;
                 for (k = 0; k < n; k++) {
                     if (res[k] == id) {
@@ -622,32 +622,30 @@ void *MsGetSaveWindow(int id, int kind, int *out_cnt) {
         }
         break;
     case 11: {
-        /* DEBT(FAKE): register pin steers 0xFF00FF mask to $s4 instead of $s0. */
-        register u32 mask __asm__("$20");
-        res = (u16 *)((u8 *)&D_003172F0 + 0x1AA6);
+        register u32 mask __asm__("$20"); /* DEBT(REG): keep the participation mask in s4 across monster lookups. */
+        res = D_003172F0.selection.monsters;
         cnt = 8;
         id = 0;
         n = 0;
-        mask = 0xFF00FF;
+        mask = BATTLE_ACTIVE_OR_SCRIPT_MASK;
         for (; id < 8; id++) {
-            u8 *c = (u8 *)MsGetMon(id);
-            if (((s8 *)c)[0x10] == 0) continue;
-            if (((s8 *)c)[0xA8D] != 0) continue;
-            if ((*(u32 *)(c + 0xA88) & mask) == 0) continue;
+            BtlChr *c = MsGetMon(id);
+            if (c->f10 == 0) continue;
+            if (c->condition.bytes.escaped != 0) continue;
+            if ((c->participation.packed & mask) == 0) continue;
             res[n++] = id + 0x14;
         }
         for (; n < 8; n++) {
-            struct { u8 pad[0x1AA6]; u16 h[8]; } *q = (void *)&D_003172F0;
-            q->h[n] = 0xFF;
+            D_003172F0.selection.monsters[n] = 0xFF;
         }
         break;
     }
     case 6:
-        res = (u16 *)((u8 *)&D_003172F0 + 0x1DE6);
+        res = D_003172F0.h1DE6;
         cnt = 0x14;
         break;
     case 17:
-        res = (u16 *)((u8 *)&D_003172F0 + 0x1EC6);
+        res = D_003172F0.h1EC6;
         cnt = 0x32;
         break;
     case 20:
@@ -663,12 +661,12 @@ void *MsGetSaveWindow(int id, int kind, int *out_cnt) {
         cnt = 0xC8;
         break;
     case 21:
-        res = (u16 *)((u8 *)&D_003172F0 + 0x1AA4);
+        res = &D_003172F0.selection.command;
         *res = 0x3121;
         cnt = 1;
         break;
     case 22:
-        res = (u16 *)((u8 *)&D_003172F0 + 0x1AA4);
+        res = &D_003172F0.selection.command;
         *res = 0x3122;
         cnt = 1;
         break;

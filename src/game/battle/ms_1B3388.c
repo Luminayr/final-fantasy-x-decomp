@@ -468,7 +468,7 @@ void MsSetChrPosAfterSummon(int summoner, int unusedId, int unusedFlag)
         }
         chr->f1C8 = 0;
         chr->params.actionsTaken = 0;
-        chr->fEE = 0;
+        chr->directionFramesLeft = 0;
         chr->fD5 = 0;
         MsGetChrBtlPos(id, pos);
         MsSetChrPosReset(id, pos);

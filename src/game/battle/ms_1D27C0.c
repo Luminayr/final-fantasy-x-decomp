@@ -253,15 +253,15 @@ void func_001D2958(int arg0)
         break;
     }
     }
-    if (((u8 *)chr)[0xEE] != 0) {
+    if (chr->directionFramesLeft != 0) {
         fade.h4 = 0;
         fade.mode = 2;
-        fade.t0 = ((u8 *)chr)[0xEF];
-        fade.t1 = ((u8 *)chr)[0xF0];
-        fade.t2 = ((u8 *)chr)[0xEF];
-        fade.total = ((u8 *)chr)[0xEF] + (((u8 *)chr)[0xEF] + ((u8 *)chr)[0xF0]);
-        fade.time = fade.total - ((u8 *)chr)[0xEE];
-        ((u8 *)chr)[0xEE] -= 1;
+        fade.t0 = chr->directionRampFrames;
+        fade.t1 = chr->directionHoldFrames;
+        fade.t2 = chr->directionRampFrames;
+        fade.total = chr->directionRampFrames + (chr->directionRampFrames + chr->directionHoldFrames);
+        fade.time = fade.total - chr->directionFramesLeft;
+        chr->directionFramesLeft -= 1;
         ang = MsGetDirMode(arg0, chr, target_pos, 1, &out_ok, &out_ang_flag);
         chr->fixedDirection = ang;
         if (out_ok != 0) {
@@ -400,7 +400,7 @@ float func_001D3350(BtlChr *chr, float angle)
 
 void MsResetDirMove(BtlChr *c)
 {
-    c->fEE = 0;
+    c->directionFramesLeft = 0;
     c->fEB = 0;
     c->fEC = 0;
 }

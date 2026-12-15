@@ -526,7 +526,7 @@ int MsParseCommand(BattleCommand *ent)
 
     c->fD3 = flag48;
     c->f106 = f106;
-    if (f106 == 2 && (c->f15 == 0 || c->fA8E != 0)) {
+    if (f106 == 2 && (c->f15 == 0 || c->condition.bytes.stone != 0)) {
         c->presentation.motion[0] = 0xFF;
         c->presentation.motion[1] = 0xFF;
     }
@@ -608,15 +608,15 @@ int MsExchangeChr(int a, int b, int mode, int arg3)
         ca->returnPosition.formation = ca->savedPosition.formation;
         ca->returnPosition.kind = ca->savedPosition.kind;
         ca->returnPosition.index = ca->savedPosition.index;
-        if (ca->fA8D == 0) {
-            ca->fA88 = 0;
+        if (ca->condition.bytes.escaped == 0) {
+            ca->participation.bytes.active = 0;
             ca->fAB8 = 1;
             ca->fDC = 0;
             MsProvOff(a);
             MsThreatOff(a, ca);
             MsCleanInputCue(a, 1);
             if (mode > 0) {
-                ca->fA8B = 1;
+                ca->participation.bytes.fA8B = 1;
                 ca->f1A = 1;
                 func_001B7498(a, -1);
                 D_003172F0.f2118 = b;
@@ -658,7 +658,7 @@ int MsExchangeChr(int a, int b, int mode, int arg3)
         s32 f04 = cb->f04;
         s32 f08 = cb->f08;
         int cue_type;
-        if (cb->fA8D != 0) {
+        if (cb->condition.bytes.escaped != 0) {
             cue_type = 10;
             MsPushBtlPos(cb);
         } else {
@@ -674,7 +674,7 @@ int MsExchangeChr(int a, int b, int mode, int arg3)
             }
             MsPushBtlPos(cb);
             cb->fAB8 = 0;
-            cb->fA88 = 1;
+            cb->participation.bytes.active = 1;
             if (mode > 0) {
                 MsSummonLimitSave(cb);
                 cue_type = 8;
@@ -683,7 +683,7 @@ int MsExchangeChr(int a, int b, int mode, int arg3)
             } else {
                 btlgetdata.present[b] = 1;
                 if (mode < 0) {
-                    cb->fA8B = 0;
+                    cb->participation.bytes.fA8B = 0;
                     cb->f1A = 0;
                     cue_type = 0;
                     msSetChrBodyHit(cb, 3, 1);
@@ -714,7 +714,7 @@ void MsExchangeSummon(int a, int b) {
     D_00319407 = 1;
     for (i = 0; i < 18; i++) {
         BtlChr *c = MsGetChr(i);
-        c->savedActive = c->fA88;
+        c->participation.bytes.savedActive = c->participation.bytes.active;
     }
     for (i = 0; i < 17; i++) {
         D_003172F0.savedReserves[i] = D_003172F0.reserves[i];
@@ -751,7 +751,7 @@ void MsEscapeAll(void) {
         if (id != 0xFF) {
             BtlChr *c = MsGetChr(id);
             c->fDC = 0;
-            if (c->fA88 != 0 && c->fA8C == 0 && c->fA8E == 0) {
+            if (c->participation.bytes.active != 0 && c->condition.bytes.death == 0 && c->condition.bytes.stone == 0) {
                 MsLimitTypeEscapeCheck(id, c);
                 c->battlePosition.kind += BTL_POS_ESCAPE_DELTA;
                 MsSetMotion(id, 0x12, 1, 1, 1, 0, 0);
@@ -960,9 +960,9 @@ void MsExchangeParty(void) {
     }
     for (i = 0; i < 18; i++) {
         BtlChr *c = MsGetChr(i);
-        s8 t = c->savedActive;
-        c->savedActive = c->fA88;
-        c->fA88 = t;
+        s8 t = c->participation.bytes.savedActive;
+        c->participation.bytes.savedActive = c->participation.bytes.active;
+        c->participation.bytes.active = t;
     }
 }
 
@@ -972,8 +972,8 @@ void func_001D1A30(void) {
         int id = D_003192BC[i];
         if (id != 0xFF) {
             BtlChr *c = MsGetChr(id);
-            if (c->fA8D == 0) {
-                c->fA88 = 1;
+            if (c->condition.bytes.escaped == 0) {
+                c->participation.bytes.active = 1;
             }
         }
     }
@@ -981,7 +981,7 @@ void func_001D1A30(void) {
 
 void MsFreePlayer(int id) {
     BtlChr *c = MsGetChr(id);
-    c->fA88 = 0;
+    c->participation.bytes.active = 0;
     MsCleanInputCue(id, 0);
     if (D_003172F0.f2114 == id) {
         D_003172F0.f2114 = -1;

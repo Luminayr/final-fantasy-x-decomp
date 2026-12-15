@@ -116,13 +116,13 @@ u8 *MsGetBattleList(int mode, int *out) {
             BtlChr *c;
             id = D_003192B5[i];
             c = MsGetChr(id);
-            if (id != 0xFF && c->f10 != 0 && c->fA8D == 0 && (*(u32 *)&c->fA88 & 0xFF00FF) != 0) {
+            if (id != 0xFF && c->f10 != 0 && c->condition.bytes.escaped == 0 && (c->participation.packed & BATTLE_ACTIVE_OR_SCRIPT_MASK) != 0) {
                 res[count++] = id;
             }
         }
         for (i = 0; i < 0x12; i++) {
             BtlChr *c = MsGetChr(i);
-            if ((c->f10 != 0 && c->fA8D == 0 && (*(u32 *)&c->fA88 & 0xFF00FF) != 0) || D_003172F0.f2119 == i) {
+            if ((c->f10 != 0 && c->condition.bytes.escaped == 0 && (c->participation.packed & BATTLE_ACTIVE_OR_SCRIPT_MASK) != 0) || D_003172F0.f2119 == i) {
                 int add = 1;
                 for (j = 0; j < count; j++) {
                     if (res[j] == i) {
@@ -141,7 +141,7 @@ u8 *MsGetBattleList(int mode, int *out) {
     case 11:
         for (i = 0; i < 8; i++) {
             BtlChr *c = MsGetMon(i);
-            if (c->f10 != 0 && c->fA8D == 0 && (*(u32 *)&c->fA88 & 0xFF00FF) != 0) {
+            if (c->f10 != 0 && c->condition.bytes.escaped == 0 && (c->participation.packed & BATTLE_ACTIVE_OR_SCRIPT_MASK) != 0) {
                 res[count++] = i + 0x14;
             }
         }
@@ -159,13 +159,13 @@ u8 *MsGetBattleList(int mode, int *out) {
             BtlChr *c;
             id = D_003172F0.reserves[i];
             c = MsGetChr(id);
-            if (id != 0xFF && c->f10 != 0 && c->fA8D == 0 && (*(u32 *)&c->fA88 & 0xFF00FF) != 0 && D_003172F0.f2119 != i) {
+            if (id != 0xFF && c->f10 != 0 && c->condition.bytes.escaped == 0 && (c->participation.packed & BATTLE_ACTIVE_OR_SCRIPT_MASK) != 0 && D_003172F0.f2119 != i) {
                 res[count++] = id;
             }
         }
         for (i = 0; i < 8; i++) {
             BtlChr *c = MsGetChr(i);
-            if (c->f10 != 0 && c->fA8D == 0 && (*(u32 *)&c->fA88 & 0xFF00FF) != 0 && D_003172F0.f2119 != i) {
+            if (c->f10 != 0 && c->condition.bytes.escaped == 0 && (c->participation.packed & BATTLE_ACTIVE_OR_SCRIPT_MASK) != 0 && D_003172F0.f2119 != i) {
                 int add = 1;
                 for (j = 0; j < count; j++) {
                     if (res[j] == i) {
@@ -267,7 +267,7 @@ u8 *MsGetTargetLinkList(u8 id, int *out) {
         int i;
         int mask2;
 
-        res = c->fA20;
+        res = c->linkedTargets;
         mask2 = 0;
         for (i = 0; i < 0x1F; i++) {
             id = list[i];
@@ -305,7 +305,7 @@ u8 *MsGetTargetRandomList(int characterId, int *out, int shuffle) {
         int i;
         u8 *list;
 
-        res = MsGetChr(id)->fA40;
+        res = MsGetChr(id)->hitTargets;
         list = MsGetTargetList(id, &sp0);
         for (i = 0; i < sp0; i++) {
             u8 target = list[i];
@@ -345,7 +345,7 @@ u8 *func_001E58F8(int arg, int *out)
     u8 *r = 0;
 
     if (MsBtlChrNumCheck(id)) {
-        r = MsGetChr(id)->fA40;
+        r = MsGetChr(id)->hitTargets;
     }
     if (out != 0) {
         *out = D_0031942E;
@@ -789,7 +789,7 @@ int func_001E6778(Actor *a, AtelOpState *unused, ScriptCtx *ctx) {
         MsStatusEffectClear(id);
         func_001CFDB0(id, c);
         chr = c->chr;
-        if (chr != 0 && c->fA8E == 0) {
+        if (chr != 0 && c->condition.bytes.stone == 0) {
             s8 s;
             Ch_ResetMotion(chr);
             s = c->f20;
@@ -797,7 +797,7 @@ int func_001E6778(Actor *a, AtelOpState *unused, ScriptCtx *ctx) {
         }
         func_001B57F0(id, 0);
         if (v != 0) {
-            c->fA88 = 0;
+            c->participation.bytes.active = 0;
         }
     }
     return 0;
@@ -880,7 +880,7 @@ int func_001E6A40(void) {
             BtlChr *c = MsGetChr(i);
             int hit = 0;
 
-            if (c->fA88 != 0 && (c->f1C8 != 0 || c->fF2 != 0 || c->effectState != 0)) {
+            if (c->participation.bytes.active != 0 && (c->f1C8 != 0 || c->fF2 != 0 || c->effectState != 0)) {
                 D_003172F0.effects.bytes.effectId = 0xDF;
                 D_003172F0.effects.bytes.actorId = i;
                 if (D_003172F0.f3B != 0) {
