@@ -220,7 +220,6 @@ typedef struct ParticleLensMessage {
     u8 directional;
 } ParticleLensMessage;
 
-extern u8 D_006A39B0[];
 extern u8 D_006A3A70[];
 void pppKeLnsLpDraw(ScriptWork *base, ParticleLensMessage *msg, T6_PrEnt *ctx);
 

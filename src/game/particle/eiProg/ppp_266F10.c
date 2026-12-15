@@ -232,10 +232,9 @@ void _pppAllFreePObject(Slot80 *s)
     D_006A3BC8 = 0;
 }
 
-void pppSetMatrix(void *arg)
+void pppSetMatrix(Slot80 *slot)
 {
-    Slot80 *slot = arg;
-    T6_LtCam *matrix = D_006A3930;
+    ParticleModelMatrix *matrix = D_006A3930;
     Vec4 *y;
     Vec4 *z;
     register float outer __asm__("$f1"); /* DEBT(REG): copy the x and z components through f1 */
@@ -636,10 +635,8 @@ static inline int advanceManagerTime(T6_ColMgr *m)
     return m->currentTime >= m->duration;
 }
 
-int _pppRunPart(void *a, int flags)
+int _pppRunPart(Slot80 *m, int flags)
 {
-    T6_ColMgr *m = a;
-
     ppvMng = m;
     if (flags & PARTICLE_BEFORE_STEP) {
         func_002670E0(m);

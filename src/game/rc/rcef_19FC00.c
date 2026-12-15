@@ -978,8 +978,8 @@ void func_001A1460(RcefObj *o) {
 
 void rcefParInit(RcefPar *o) {
     func_002EF0D0(o, 0, sizeof(*o));
-    o->part.w5C = 1;
-    o->part.f4C = 1.0f;
+    o->part.pose.angles[3] = 1;
+    o->part.pose.position.w = 1.0f;
     o->sx = 1.0f;
     o->sy = 1.0f;
     o->sz = 1.0f;
@@ -993,23 +993,12 @@ void func_001A14D0(RcefPar *o, Ent50Tbl *tbl, int n, void *a, void *b, void *c) 
     o->flags = 1;
     o->tbl = tbl;
     o->idx = n;
-    o->part.len[0] = o->part.len[1] = o->part.len[2] = 1.0f;
+    o->part.pose.scale[0] = o->part.pose.scale[1] = o->part.pose.scale[2] = 1.0f;
     o->entry = &tbl->ents[n];
     o->mtx = a;
     o->scale = b;
     o->rgba = c;
 }
-
-/* DEBT(TYPE): local views; the shared headers declare these with conflicting element/argument types */
-extern float D_006A3930_m[16] __asm__("D_006A3930");
-extern float D_006A39B0_m[16] __asm__("D_006A39B0");
-extern float D_006A3AB0_m[16] __asm__("D_006A3AB0");
-extern float D_006A3BB0_v[4] __asm__("D_006A3BB0");
-struct PppMngFull;
-void pppSetMatrix_(void *) __asm__("pppSetMatrix");
-int _pppRunPart_(void *, int) __asm__("_pppRunPart");
-void _pppAllFreePObject_(void *) __asm__("_pppAllFreePObject");
-float rcVec3fLength_(void *) __asm__("rcVec3fLength");
 
 void rcefParProc(void *b)
 {
@@ -1019,7 +1008,7 @@ void rcefParProc(void *b)
     float *s;
     float *c;
     int i;
-    RcefPart *pp;
+    Slot80 *pp;
     struct T6_LtRes *res;
     ShapeAnimation **tbl;
     struct T6_LtGrp *grp;
@@ -1036,38 +1025,38 @@ void rcefParProc(void *b)
         h->grp = grp;
         if (!(o->flags & 2)) {
             D_006A3924 = h;
-            _pppStartPart((struct PppMngFull *)pp, 0x1000, t->parts[o->idx], 1);
+            _pppStartPart(pp, 0x1000, t->parts[o->idx], 1);
             o->flags |= 2;
         }
-        pppSetMatrix_(pp);
+        pppSetMatrix(pp);
         if (o->mtx != 0) {
-            func_002DD0C0(D_006A3930_m, o->mtx);
+            func_002DD0C0(D_006A3930, o->mtx);
         }
         if ((s = o->scale) != 0) {
-            D_006A3BB0_v[0] = s[0] * o->sx;
-            D_006A3BB0_v[1] = s[1] * o->sy;
-            D_006A3BB0_v[2] = s[2] * o->sz;
+            D_006A3BB0.x = s[0] * o->sx;
+            D_006A3BB0.y = s[1] * o->sy;
+            D_006A3BB0.z = s[2] * o->sz;
         }
         if ((c = o->rgba) != 0) {
             for (i = 0; i < 4; i++) {
                 if (c[i] < 0.0f) {
-                    pp->col[i] = 0;
+                    pp->scale[i] = 0;
                 } else {
-                    pp->col[i] = c[i] * 4096.0f;
+                    pp->scale[i] = c[i] * 4096.0f;
                 }
             }
         }
-        pp->len[0] = rcVec3fLength_(D_006A3930_m);
-        pp->len[1] = rcVec3fLength_(D_006A3930_m + 4);
-        pp->len[2] = rcVec3fLength_(D_006A3930_m + 8);
-        func_002DCE38(D_006A39B0_m, D_006A3970, D_006A3930_m);
-        func_002DCE38(D_006A3AB0_m, D_006A3A70, D_006A39B0_m);
+        pp->pose.scale[0] = rcVec3fLength(&D_006A3930->basis[0]);
+        pp->pose.scale[1] = rcVec3fLength(&D_006A3930->basis[1]);
+        pp->pose.scale[2] = rcVec3fLength(&D_006A3930->basis[2]);
+        func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
+        func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
         /* Self-stores of the heap pointer (likely a heap-select macro): reload deletes them, but the %hi base and its
            copy stay allocated across the calls (s4/s8 in the frame). */
         D_006A3924 = D_006A3924;
-        if (_pppRunPart_(pp, 0x30)) {
+        if (_pppRunPart(pp, 0x30)) {
             D_006A3924 = D_006A3924;
-            _pppAllFreePObject_(pp);
+            _pppAllFreePObject(pp);
             o->flags = 0;
         }
     }

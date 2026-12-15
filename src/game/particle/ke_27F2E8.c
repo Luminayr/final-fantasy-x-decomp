@@ -1,5 +1,5 @@
 /* tu_305 0x27f2e8-0x2803c0: low; ~KeLnsLp (config/tu_map.tsv) */
-/* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
+/* Particle shape animation and lens flare rendering. */
 #include "common.h"
 #include "vu0.h"
 #include "ffx/r6.h"
@@ -14,11 +14,11 @@ void func_0027F2E8(ParticleFrameCursor *dst, ShapeAnimation **p) {
     dst->frame.index = 0;
 }
 
-void func_0027F300(G4PtPlayer *p)
+void func_0027F300(ParticleShapePlayer *p)
 {
     ParticleFrameCursor *pos = p->pos;
     ShapeFrame *key;
-    union { u8 b; } prev; /* DEBT(TYPE): 1-byte union keeps QImode without PROMOTE_MODE zero-extend */
+    union { u8 b; } prev; /* DEBT(TYPE): preserve the previous byte without an extra zero extension. */
 
     pos->elapsed += 0x200;
     key = &(*p->anim)->frames[pos->frame.index];
@@ -37,21 +37,21 @@ void func_0027F300(G4PtPlayer *p)
     }
 }
 
-void func_0027F3A0(G4PtPlayer *p)
+void func_0027F3A0(ParticleShapePlayer *p)
 {
     ShapeAnimation **anim = p->anim;
     ParticleFrameCursor *pos = p->pos;
     ShapeFrame *key = &(*anim)->frames[pos->frame.index];
 
     p->draw.field18 = 0;
-    *(u8 **)((char *)p + 0x18) = 0; /* DEBT(CAST): scalar u8* store so D_006A3BCC load depends on it */
+    *(u32 *)p->draw.params = 0; /* DEBT(CAST): clear the first two parameters with one word store. */
     p->draw.params[2] = 0x11;
     p->draw.packet = D_006A3BCC;
     p->draw.flags |= 0xB0;
     D_006A3BCC = func_002CD590((u8 *)*anim + key->offset, &p->draw);
 }
 
-extern float D_006A39B0[];
+/* Direct symbol for the view translation Z at D_006A39B0 + 0x38. */
 extern float D_006A39E8;
 extern void func_002DD0C0(void *, void *);
 extern void func_002DD0B0(void *, void *);
@@ -59,15 +59,15 @@ extern void func_002DD068(void *, void *, float);
 extern void func_002DCE38(void *, const void *, const void *);
 extern void func_002DCEC8(void *, void *);
 extern float func_002DCEA0(void *, void *);
-extern float KeVu0VecLenXY(void *);
+extern void func_002DCE08(void *, void *, void *);
 
 void KeLnsLp_Update(ParticleLensUpdate *arg)
 {
-    float mat0[16] __attribute__((aligned(16)));
-    float mat1[16] __attribute__((aligned(16)));
-    Qword v0;
-    Qword v1;
-    float v2[4] __attribute__((aligned(16)));
+    Vec4 mat0[4] __attribute__((aligned(16)));
+    Vec4 mat1[4] __attribute__((aligned(16)));
+    V2Vec4 v0;
+    V2Vec4 v1;
+    Vec4 delta __attribute__((aligned(16)));
     ParticleLensWork *w;
     float len;
 
@@ -75,41 +75,41 @@ void KeLnsLp_Update(ParticleLensUpdate *arg)
     func_002DD0C0(mat1, arg->view);
     if (w->directional != 0) {
         func_002DD0C0(mat0, mat1);
-        mat0[12] = 0.0f;
-        mat0[13] = 0.0f;
-        mat0[14] = 0.0f;
-        func_002DCE08(v0.f32, mat0, arg->position);
-        func_002DD068(v1.f32, &mat1[12], -1.0f);
-        func_002DD038(v2, v1.f32, v0.f32);
+        mat0[3].x = 0.0f;
+        mat0[3].y = 0.0f;
+        mat0[3].z = 0.0f;
+        func_002DCE08(&v0.vec, mat0, arg->position);
+        func_002DD068(&v1.vec, &mat1[3], -1.0f);
+        func_002DD038(&delta, &v1.vec, &v0.vec);
     } else {
-        v0.ul128 = 0;
-        v1.ul128 = 0;
-        v0.f32[3] = 1.0f;
-        v1.f32[3] = 1.0f;
+        v0.q = 0;
+        v1.q = 0;
+        v0.vec.w = 1.0f;
+        v1.vec.w = 1.0f;
         func_002DD128(mat0);
-        mat0[12] = D_006A39B0[12] + w->position[0];
-        mat0[13] = D_006A39B0[13] + w->position[1];
-        mat0[14] = D_006A39B0[14] + w->position[2];
+        mat0[3].x = D_006A39B0[3].x + w->position[0];
+        mat0[3].y = D_006A39B0[3].y + w->position[1];
+        mat0[3].z = D_006A39B0[3].z + w->position[2];
         func_002DCE38(mat0, D_006A3A70, mat0);
-        func_002DCE08(v0.f32, mat0, v0.f32);
-        func_002DD068(v0.f32, v0.f32, 1.0f / v0.f32[3]);
+        func_002DCE08(&v0.vec, mat0, &v0.vec);
+        func_002DD068(&v0.vec, &v0.vec, 1.0f / v0.vec.w);
         func_002DD128(mat0);
-        func_002DD0B0(&mat0[12], &D_006A39B0[12]);
+        func_002DD0B0(&mat0[3], &D_006A39B0[3]);
         func_002DCE38(mat0, D_006A3A70, mat0);
-        func_002DCE08(v1.f32, mat0, v1.f32);
-        func_002DD068(v1.f32, v1.f32, 1.0f / v1.f32[3]);
-        func_002DD038(v2, v1.f32, v0.f32);
-        v2[1] *= 0.9230768680572509765625f;
-        v2[2] = 512.0f;
+        func_002DCE08(&v1.vec, mat0, &v1.vec);
+        func_002DD068(&v1.vec, &v1.vec, 1.0f / v1.vec.w);
+        func_002DD038(&delta, &v1.vec, &v0.vec);
+        delta.y *= 0.9230768680572509765625f;
+        delta.z = 512.0f;
     }
 
     func_002DD128(w->transform);
     func_002DCE08(&w->transform[3], mat1, arg->position);
-    if (v2[0] == 0.0f && v2[1] == 0.0f) {
+    if (delta.x == 0.0f && delta.y == 0.0f) {
         func_002DD0B0(&w->basis.rows[3], &w->transform[3]);
     } else {
         Vec4 *basis = w->basis.rows;
-        VU0_LQC2(18, 0, v2);
+        VU0_LQC2(18, 0, &delta);
         VU0_OP("vmul.xy $vf26, $vf18, $vf18");
         VU0_OP("vaddy.x $vf26, $vf26, $vf26y");
         VU0_OP("vsqrt Q, $vf26x");
@@ -136,49 +136,49 @@ void KeLnsLp_Update(ParticleLensUpdate *arg)
     } else {
         w->basis.offset.z = (D_006A39E8 + w->position[2]) * 0.001953125f;
     }
-    func_002DCEC8(v2, v2);
-    w->basis.offset.x = v2[0] * w->basis.offset.z;
-    w->basis.offset.y = v2[1] * w->basis.offset.z;
-    func_002DD038(v1.f32, v1.f32, v0.f32);
-    len = KeVu0VecLen(v1.f32);
-    w->distanceXY = KeVu0VecLenXY(v1.f32);
-    func_002DCEC8(v0.f32, v1.f32);
+    func_002DCEC8(&delta, &delta);
+    w->basis.offset.x = delta.x * w->basis.offset.z;
+    w->basis.offset.y = delta.y * w->basis.offset.z;
+    func_002DD038(&v1.vec, &v1.vec, &v0.vec);
+    len = KeVu0VecLen(&v1.vec);
+    w->distanceXY = KeVu0VecLenXY(&v1.vec);
+    func_002DCEC8(&v0.vec, &v1.vec);
 
     if (w->directional != 0) {
         float val;
-        v1.f32[0] = 0.0f;
-        v1.f32[1] = 0.0f;
-        v1.f32[2] = 1.0f;
-        v1.f32[0] = (1.0f - (1.0f - func_002DCEA0(v1.f32, v0.f32)) * 0.5f) / 0.3f;
-        if (v1.f32[0] > 1.0f) {
+        v1.vec.x = 0.0f;
+        v1.vec.y = 0.0f;
+        v1.vec.z = 1.0f;
+        v1.vec.x = (1.0f - (1.0f - func_002DCEA0(&v1.vec, &v0.vec)) * 0.5f) / 0.3f;
+        if (v1.vec.x > 1.0f) {
             val = 0.0f;
         } else {
-            val = 1.0f - v1.f32[0];
+            val = 1.0f - v1.vec.x;
         }
         w->basis.offset.intensity = val;
         if (w->direction.angularLimit >= 0.0f) {
             func_002DD0C0(mat0, mat1);
-            mat0[12] = 0.0f;
-            mat0[13] = 0.0f;
-            mat0[14] = 0.0f;
-            func_002DCE08(v1.f32, mat0, v1.f32);
-            v1.f32[0] = (1.0f - func_002DCEA0(&w->direction, v0.f32)) * 0.5f;
-            v1.f32[0] /= w->direction.angularLimit;
-            if (v1.f32[0] > 1.0f) {
+            mat0[3].x = 0.0f;
+            mat0[3].y = 0.0f;
+            mat0[3].z = 0.0f;
+            func_002DCE08(&v1.vec, mat0, &v1.vec);
+            v1.vec.x = (1.0f - func_002DCEA0(&w->direction, &v0.vec)) * 0.5f;
+            v1.vec.x /= w->direction.angularLimit;
+            if (v1.vec.x > 1.0f) {
                 val = 0.0f;
             } else {
-                val = 1.0f - v1.f32[0];
+                val = 1.0f - v1.vec.x;
             }
-            v1.f32[0] = val;
+            v1.vec.x = val;
             w->basis.offset.intensity *= val;
         }
-        v0.f32[0] = w->range - (float)w->rangeBias;
-        if (v0.f32[0] > 0.0f) {
-            v0.f32[0] = len / v0.f32[0];
-            if (v0.f32[0] >= 1.0f) {
+        v0.vec.x = w->range - (float)w->rangeBias;
+        if (v0.vec.x > 0.0f) {
+            v0.vec.x = len / v0.vec.x;
+            if (v0.vec.x >= 1.0f) {
                 len = 0.0f;
             } else {
-                len = 1.0f - v0.f32[0];
+                len = 1.0f - v0.vec.x;
             }
             w->basis.offset.intensity *= len;
         } else {
@@ -207,19 +207,12 @@ void func_0027F928(ParticleLensWork *w)
     w->attenuation = 1.0f;
 }
 
-extern float D_006A39B0[];
-extern float D_006A39E8;
-void func_002DD0C0(void *, void *);
-void func_002DD0B0(void *, void *);
-void func_002DD068(void *, void *, float);
-void func_002DCE38(void *, const void *, const void *);
-
 
 void func_0027F960(ParticleLineDraw *arg, int flags)
 {
     float m0[4][4];
     float m1[4][4];
-    G4PtPlayer pl;
+    ParticleShapePlayer pl;
     u8 pad[0x10];
     KeLnsSlot *s = arg->slot;
     ParticleLensWork *lens = s->lens;
@@ -262,10 +255,10 @@ void func_0027F960(ParticleLineDraw *arg, int flags)
         py = 0.0f;
         px = 0.0f;
     } else {
-        float *b = D_006A39B0;
-        py = b[13];
+        Vec4 *b = D_006A39B0;
+        py = b[3].y;
         __asm__("" : "+r"(b) : "f"(py)); /* DEBT(ORDER): Load view y before x. */
-        px = b[12];
+        px = b[3].x;
     }
     {
         float start = (float)s->start;
@@ -345,7 +338,7 @@ void func_0027FD48(KeLnsSlot *o) {
 void func_0027FD60(ParticleAttachDraw *arg, int flags)
 {
     float m[4][4];
-    G4PtPlayer pl;
+    ParticleShapePlayer pl;
     u8 pad[0x10];
     AttachWork *w = arg->work;
     ParticleLensWork *lens = w->lens;
@@ -356,9 +349,9 @@ void func_0027FD60(ParticleAttachDraw *arg, int flags)
             func_002DD0C0(m, lens->transform);
         } else {
             func_002DD128(m);
-            m[3][0] = D_006A39B0[12] + lens->position[0];
-            m[3][1] = D_006A39B0[13] + lens->position[1];
-            m[3][2] = D_006A39B0[14] + lens->position[2];
+            m[3][0] = D_006A39B0[3].x + lens->position[0];
+            m[3][1] = D_006A39B0[3].y + lens->position[1];
+            m[3][2] = D_006A39B0[3].z + lens->position[2];
         }
         s = arg->scale;
         m[0][0] *= s;
@@ -395,7 +388,7 @@ void func_0027FF00(AttachWork *o) {
 void func_0027FF18(ParticleTimedDraw *arg, int flags)
 {
     float m[4][4];
-    G4PtPlayer pl;
+    ParticleShapePlayer pl;
     u8 pad[0x10];
     AttachWork *w = arg->work;
     ParticleLensWork *lens = w->lens;
@@ -419,9 +412,9 @@ void func_0027FF18(ParticleTimedDraw *arg, int flags)
     func_002DD068(m[0], m[0], -s);
     func_002DD068(m[1], m[1], s);
     if (lens->directional == 0) {
-        m[3][0] = D_006A39B0[12] + lens->position[0];
-        m[3][1] = D_006A39B0[13] + lens->position[1];
-        m[3][2] = D_006A39B0[14] + lens->position[2];
+        m[3][0] = D_006A39B0[3].x + lens->position[0];
+        m[3][1] = D_006A39B0[3].y + lens->position[1];
+        m[3][2] = D_006A39B0[3].z + lens->position[2];
     }
     func_002DD068(m[0], m[0], arg->axisScale[0]);
     func_002DD068(m[1], m[1], arg->axisScale[1]);
@@ -462,7 +455,7 @@ void func_00280168(AttachWork *o) {
 void func_00280180(ParticleTimedDraw *arg, int flags)
 {
     float m[4][4];
-    G4PtPlayer pl;
+    ParticleShapePlayer pl;
     u8 pad[0x10];
     AttachWork *w = arg->work;
     ParticleLensWork *lens = w->lens;
@@ -489,9 +482,9 @@ void func_00280180(ParticleTimedDraw *arg, int flags)
         func_002DD0C0(m, lens->transform);
     } else {
         func_002DD128(m);
-        m[3][0] = D_006A39B0[12] + lens->position[0];
-        m[3][1] = D_006A39B0[13] + lens->position[1];
-        m[3][2] = D_006A39B0[14] + lens->position[2];
+        m[3][0] = D_006A39B0[3].x + lens->position[0];
+        m[3][1] = D_006A39B0[3].y + lens->position[1];
+        m[3][2] = D_006A39B0[3].z + lens->position[2];
     }
     m[0][0] = arg->scale;
     switch (((u8 *)&arg->mode)[0]) {

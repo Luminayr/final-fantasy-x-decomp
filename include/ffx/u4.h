@@ -242,7 +242,6 @@ void func_00226FE0(FlagRec *a);
 void func_002341E8(Task *a);
 void func_00234428(Task *a);
 void func_00234100(Task *a, int b, int c);
-extern float D_006A3BB0[2];
 
 int func_00241FE0(void);
 extern int D_003708C8;

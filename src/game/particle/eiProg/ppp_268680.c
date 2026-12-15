@@ -246,7 +246,7 @@ void func_00268CA8(void) {
 
 void pppFpSetRotMatrix(Slot80 *slot, int order) {
     float f0;
-    T6_LtCam *m;
+    ParticleModelMatrix *m;
     s32 v3;
     register s32 v4 __asm__("$4"); /* DEBT(REG): pass the y scale to VU0 through a0 */
     Vec4 *p1;
@@ -322,7 +322,7 @@ void func_00268EE8(s32 arg0) {
         return;
     case 1:
         func_002DD0C0(D_006A39B0, D_006A3930);
-        func_002DCE08(D_006A39B0 + 0x30, D_006A3970, &D_006A3930[0].x);
+        func_002DCE08(&D_006A39B0[3], D_006A3970, &D_006A3930[0].x);
         func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
         return;
     case 2:
@@ -353,7 +353,7 @@ void func_00269050(Slot80 *s80, Slot50 *s50, Ent50 *ent)
 
     pppFpSetRotMatrix(s80, ent->rotationOrder);
     if (s50->flags & 0xF) {
-        T6_LtCam *g = D_006A3930;
+        ParticleModelMatrix *g = D_006A3930;
         g->x = g->y = g->z = 0.0f;
         func_002DD128(m);
         if (s50->target != 0) {
@@ -446,29 +446,29 @@ void func_00269050(Slot80 *s80, Slot50 *s50, Ent50 *ent)
 
 void pppFpInfPrint(void)
 {
-    float cam_pos[4];
-    float ply_pos[4];
-    float diff[4];
+    Vec4 cam_pos;
+    Vec4 ply_pos;
+    Vec4 diff;
     float inv_m[4][4];
     char buf[0x100];
-    float len_vec[4];
-    void *ply;
+    Vec4 len_vec;
+    Chr *ply;
     float dist;
 
     func_002DCF48(inv_m, D_006A3970);
-    func_002DD0B0(cam_pos, inv_m[3]);
-    cam_pos[3] = 0;
-    ply = (void *)Sg_GetPlayer();
+    func_002DD0B0(&cam_pos, inv_m[3]);
+    cam_pos.w = 0;
+    ply = (Chr *)Sg_GetPlayer();
     if (ply != 0) {
-        Ch_GetPos(ply, &ply_pos[0], &ply_pos[1], &ply_pos[2]);
-        ply_pos[3] = 0;
+        Ch_GetPos(ply, &ply_pos.x, &ply_pos.y, &ply_pos.z);
+        ply_pos.w = 0;
     } else {
-        ply_pos[0] = ply_pos[1] = ply_pos[2] = ply_pos[3] = 0.0f;
+        ply_pos.x = ply_pos.y = ply_pos.z = ply_pos.w = 0.0f;
     }
-    func_002DD038(diff, ply_pos, cam_pos);
+    func_002DD038(&diff, &ply_pos, &cam_pos);
     {
-        register float *out __asm__("$3") = len_vec; /* DEBT(REG): use v1 for the VU length result */
-        VU0_LQC2(10, 0, diff);
+        register Vec4 *out __asm__("$3") = &len_vec; /* DEBT(REG): use v1 for the VU length result */
+        VU0_LQC2(10, 0, &diff);
         VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
         VU0_OP("vmove.xyz $vf9, $vf10");
         VU0_OP("vaddx.y $vf9, $vf9, $vf9x");
@@ -478,11 +478,11 @@ void pppFpInfPrint(void)
         VU0_OP("vaddq.x $vf10, $vf0, Q");
         VU0_SQC2(10, 0, out);
     }
-    dist = len_vec[0];
+    dist = len_vec.x;
     func_002B4390(2, 2);
-    func_002F0008(buf, D_00574038, (s32)cam_pos[0], (s32)cam_pos[1], (s32)cam_pos[2]);
+    func_002F0008(buf, D_00574038, (s32)cam_pos.x, (s32)cam_pos.y, (s32)cam_pos.z);
     func_002B41B0(buf);
-    func_002F0008(buf, D_00574048, (s32)ply_pos[0], (s32)ply_pos[1], (s32)ply_pos[2]);
+    func_002F0008(buf, D_00574048, (s32)ply_pos.x, (s32)ply_pos.y, (s32)ply_pos.z);
     func_002B41B0(buf);
     func_002F0008(buf, D_00574058, (s32)dist);
     func_002B41B0(buf);

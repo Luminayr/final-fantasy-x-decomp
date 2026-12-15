@@ -15,15 +15,15 @@ u8 *func_001FE2F8(void *a, int b, int c, int d);
 /* ---- #84, #85 c_27EBD8 ---- */
 
 
-typedef struct G4PtPlayer { /* DEBT(NAME): particle player passed to func_0027F300/func_0027F3A0 */
+typedef struct ParticleShapePlayer {
     ShapeAnimation **anim;
     ParticleFrameCursor *pos;
     u8 pad8[8];
     ShapeDrawParams draw;
-} G4PtPlayer;
+} ParticleShapePlayer;
 
-void func_0027F300(G4PtPlayer *p);
-void func_0027F3A0(G4PtPlayer *p);
+void func_0027F300(ParticleShapePlayer *p);
+void func_0027F3A0(ParticleShapePlayer *p);
 
 /* ---- #88 c_29B560 ---- */
 extern int D_00703E28;

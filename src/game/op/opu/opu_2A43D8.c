@@ -433,7 +433,6 @@ u16 *opu_part_init(ScriptThread *th, u16 *pc)
 #include "vu0.h"
 
 extern int D_003F3950;
-extern float D_006A3BB0_f[4] __asm__("D_006A3BB0");
 void pppSetMatrix_p(void *) __asm__("pppSetMatrix");
 
 /* inlined op_m_copy: four quads loaded, then stored */
@@ -466,10 +465,10 @@ u16 *opu_part_run(ScriptThread *th, u16 *pc)
         } else {
             D_006A3BC4 = 0;
         }
-        D_006A3BB0_f[0] = 1.0f;
-        D_006A3BB0_f[1] = 1.0f;
-        D_006A3BB0_f[2] = 1.0f;
-        D_006A3BB0_f[3] = 1.0f;
+        D_006A3BB0.x = 1.0f;
+        D_006A3BB0.y = 1.0f;
+        D_006A3BB0.z = 1.0f;
+        D_006A3BB0.w = 1.0f;
         p = sub->pBC;
         if (owu_chr_drawoff_back[sub->b18] & sub->bB3) {
             p->scale[0] = 0;

@@ -70,12 +70,12 @@ loop:
     return f;
 }
 
-void func_0019A910(S2Ent *e, void *sub)
+void func_0019A910(FieldParticleEntry *e, void *sub)
 {
     float v[4];
     float k = 11.3777781f; /* 0x41360B61 */
-    float *p = (float *)((u8 *)e + 0x20); /* DEBT(CAST) */
-    register int ki __asm__("$3"); /* DEBT(FAKE): original register assignment */
+    Vec4 *p = &e->rotation;
+    register int ki __asm__("$3"); /* DEBT(REG): pass the angle factor from FPU to VU0 through v1. */
 
     MIPS_MFC1(ki, k);
     VU0_LQC2(31, 0, p);
@@ -83,8 +83,8 @@ void func_0019A910(S2Ent *e, void *sub)
     VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
     VU0_SQC2(31, 0, v);
     func_002DD128(sub);
-    rcMat4fSetScaleVec3f(sub, (u8 *)e + 0x30);
-    op_rt_m_yxz(sub, sub, v, (u8 *)e + 0x10);
+    rcMat4fSetScaleVec3f(sub, &e->scale);
+    op_rt_m_yxz(sub, sub, v, &e->position);
 }
 
 void func_0019A988(float *v, Chr *chr, int i)
@@ -107,7 +107,7 @@ void func_0019A988(float *v, Chr *chr, int i)
     VU0_SQC2(31, 0, v + 8);
 }
 
-int func_0019A9F8(S2Ent *e, int n) {
+int func_0019A9F8(FieldParticleEntry *e, int n) {
     Slot50 *obj;
     int i;
     int ok = 0;
@@ -223,7 +223,7 @@ void rcbgFPm097Proc010(void *p)
 {
 }
 
-extern S2Ent D_00313990[9];
+extern FieldParticleEntry D_00313990[9];
 struct FPm097;
 void func_0019ADC0(struct FPm097 *o);
 void func_0019AD80(R2Vt2 *arg0) {
@@ -258,7 +258,7 @@ void func_0019ADC0(FPm097 *o)
     float m120[16];
     float m160[16];
     Slot50 *mng;
-    S2Ent *e;
+    FieldParticleEntry *e;
     Chr *chr;
     W3Blk *ang;
     W3Blk *pos;
@@ -321,11 +321,11 @@ void func_0019ADC0(FPm097 *o)
                     chr = rcuiMotionProc(e->arg);
                     if (chr != 0) {
                         func_002DD128(ma);
-                        VU0_LQC2_AFTER(31, ma_row3, (u8 *)e + 0x10);
+                        VU0_LQC2_AFTER(31, ma_row3, &e->position);
                         VU0_SQC2(31, 0, ma_row3);
                         ma[15] = 1.0f;
                         {
-                            u8 *src = (u8 *)e + 0x20;
+                            Vec4 *src = &e->rotation;
                             float *dst = rot;
                             VU0_LQC2_AFTER2(31, dst, src, 11.3777781f);
                             VU0_QMTC2_NI(30, 11.3777781f);
@@ -338,7 +338,7 @@ void func_0019ADC0(FPm097 *o)
                             float z = 0.0f; /* a second zero ($f21), loaded inside the loop */
                             rot[0] = rot[2] = z;
                         }
-                        rcMat4fSetScaleVec3f(me, (u8 *)e + 0x30);
+                        rcMat4fSetScaleVec3f(me, &e->scale);
                         op_rt_m_yxz(me, me, rot, zero3);
                         func_0019A988(m160, chr, e->arg2);
                         m160[13] = o->f14;
@@ -383,7 +383,7 @@ void rcbgFPm097shibukiProc(R2Obj19B1 *o)
     Slot50 *mng;
     float *sea = (float *)Yn_SeaGetAng();
     float ratio = 0.0f;
-    u8 *ent;
+    FieldParticleEntry *ent;
 
     switch (o->w0) {
     case 0:
@@ -416,10 +416,11 @@ void rcbgFPm097shibukiProc(R2Obj19B1 *o)
         }
         break;
     }
-    ent = (u8 *)D_00313950 + (o->w4 << 6);
-    *(float *)(ent + 0x34) = ratio;
+    /* DEBT(CAST): one-based table addressing relocates against the preceding matrix. */
+    ent = (FieldParticleEntry *)((u8 *)D_00313950 + o->w4 * sizeof(*ent));
+    ent->scale.y = ratio;
     func_0019A910(ent, mtx);
-    pppFpGetMngPtr(*(s16 *)ent, 0, &mng);
+    pppFpGetMngPtr(ent->id, 0, &mng);
     if (mng != 0) {
         func_002DD0C0(mng->mtx, mtx);
     }
@@ -592,7 +593,7 @@ void rcbgFPm565Proc010(void *p)
 {
 }
 
-extern S2Ent D_00313BD0[3];
+extern FieldParticleEntry D_00313BD0[3];
 void func_0019B990(void);
 void func_0019B950(R2Vt2 *arg0) {
     if (func_0019A9F8(D_00313BD0, 3) != 0) {
@@ -614,8 +615,6 @@ typedef struct {
     u8 bE5;
 } FpWork565;
 
-void pppSetMatrix(void *mng);
-extern float D_006A3930[];
 
 void func_0019B990(void) {
     float sp00[16];
@@ -624,7 +623,7 @@ void func_0019B990(void) {
     void *m;
     FpWork565 *p1;
     FpWork565 *p2;
-    S2Ent *e;
+    FieldParticleEntry *e;
     int i;
 
     m = (void *)Yn_SeaGetMatrix();

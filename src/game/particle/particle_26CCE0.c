@@ -61,12 +61,12 @@ void func_0026CE18(WkMtx10 *o, float *k)
     float m[4][4];
 
     func_002DD128(m);
-    m[0][0] = D_006A3BB0[0] + D_006A3BB0[0] * k[1];
+    m[0][0] = D_006A3BB0.x + D_006A3BB0.x * k[1];
     if (k[2] < m[0][0]) {
         m[0][0] = k[2];
     }
     m[2][2] = m[0][0];
-    m[1][1] = D_006A3BB0[1] + D_006A3BB0[1] * k[1];
+    m[1][1] = D_006A3BB0.y + D_006A3BB0.y * k[1];
     if (k[2] < m[1][1]) {
         m[1][1] = k[2];
     }
@@ -78,7 +78,7 @@ void func_0026CEB8(WkMtx10 *o, float *k)
     float m[4][4];
 
     func_002DD128(m);
-    m[0][0] = D_006A3BB0[0] + D_006A3BB0[0] * k[1];
+    m[0][0] = D_006A3BB0.x + D_006A3BB0.x * k[1];
     if (k[2] < m[0][0]) {
         m[0][0] = k[2];
     }
@@ -118,7 +118,7 @@ void func_0026D020(WkMtx10 *o, float *k)
     float m[4][4];
 
     func_002DD128(m);
-    m[0][0] = D_006A3BB0[0] + D_006A3BB0[0] * k[1];
+    m[0][0] = D_006A3BB0.x + D_006A3BB0.x * k[1];
     if (k[2] < m[0][0]) {
         m[0][0] = k[2];
     }
@@ -151,9 +151,9 @@ void func_0026D148(U4Xform *o)
     func_002DD068(o->m[1], o->axis[1], mgr->pose.scale[1]);
     func_002DD068(o->m[2], o->axis[2], mgr->pose.scale[2]);
     func_002DD050(o->m[3], o->axis[3], mgr->pose.scale);
-    o->m[3][0] += ((T6_LtCam *)D_006A39B0)->x;
-    o->m[3][1] += ((T6_LtCam *)D_006A39B0)->y;
-    o->m[3][2] += ((T6_LtCam *)D_006A39B0)->z;
+    o->m[3][0] += D_006A39B0[3].x;
+    o->m[3][1] += D_006A39B0[3].y;
+    o->m[3][2] += D_006A39B0[3].z;
     func_002DCE38(o->m, D_006A3A70, o->m);
 }
 
@@ -164,14 +164,14 @@ void func_0026D210(void) {
     float b[4];
     float a[4];
     float c[4];
-    float *base = (float *)D_006A39B0;
+    Vec4 *base = D_006A39B0;
     u_long128 *o;
     u_long128 *q;
 
     a[3] = 0;
-    a[0] = base[4];
-    a[1] = base[5];
-    a[2] = base[6];
+    a[0] = base[1].x;
+    a[1] = base[1].y;
+    a[2] = base[1].z;
     func_002DCEC8(a, a);
     o = (u_long128 *)D_006A3A00;
     *o = *(u_long128 *)a;
@@ -184,7 +184,7 @@ void func_0026D210(void) {
     q[0] = *(u_long128 *)b;
     func_002DCE80(c, b, a);
     func_002DCEC8(c, c);
-    q[3] = *(u_long128 *)(D_006A39B0 + 0x30);
+    q[3] = *(u_long128 *)&D_006A39B0[3];
     q[2] = *(u_long128 *)c;
     func_002DCE38(D_006A3AF0, D_006A3A70, q);
 }

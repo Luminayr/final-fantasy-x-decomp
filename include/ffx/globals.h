@@ -415,6 +415,10 @@ extern ExcelTable *D_006A38F4;
 extern void *D_006A3900[2];
 extern AbmMenuState *D_006A391C;
 extern HeapMgr *D_006A3924;
+extern ParticleModelMatrix D_006A3930[1];
+extern Vec4 D_006A39B0[4]; /* particle view matrix */
+extern Vec4 D_006A3AB0[4]; /* projected particle matrix */
+extern Vec4 D_006A3BB0; /* particle axis scale */
 extern int D_006A3BC4;
 extern u8 *D_006A3BCC; /* write cursor of a packet buffer (read at start, written back at end: c_2567F0.c) */
 extern Slot80 D_006E3BD0[];

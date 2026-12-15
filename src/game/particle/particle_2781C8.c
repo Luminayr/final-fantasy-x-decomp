@@ -21,7 +21,7 @@ void func_002781D8(ScriptWork *base, T6_LtKey *k, T6_PrEnt *ctx)
 {
     T6_LtRot *rot = SLOT_WORK(T6_LtRot, base, ctx, 1);
     float *pos = SLOT_WORK(float, base, ctx, 2);
-    T6_LtCam *cam = D_006A3930;
+    ParticleModelMatrix *cam = D_006A3930;
     float size;
     float x;
     float y;
@@ -60,7 +60,7 @@ void func_00278308(ScriptWork *base, T6_LtKey *k, T6_PrEnt *ctx)
 {
     T6_LtRot *rot = SLOT_WORK(T6_LtRot, base, ctx, 1);
     float *pos = SLOT_WORK(float, base, ctx, 2);
-    T6_LtCam *cam;
+    ParticleModelMatrix *cam;
     OmdH *shape;
     T6_LtPt *pt;
     float size;
@@ -116,7 +116,7 @@ void func_00278538(ScriptWork *base, T6_LtKey *k, T6_PrEnt *ctx)
     T6_LtRot *rot = SLOT_WORK(T6_LtRot, base, ctx, 1);
     float *pos = SLOT_WORK(float, base, ctx, 2);
     float *scl = SLOT_WORK(float, base, ctx, 3);
-    T6_LtCam *cam;
+    ParticleModelMatrix *cam;
     OmdH *shape;
     T6_LtPt *pt;
     float size;
@@ -172,7 +172,7 @@ void func_00278788(ScriptWork *base, T6_LtKeyG *k, T6_PrEnt *ctx)
     T6_LtRot *rot = SLOT_WORK(T6_LtRot, base, ctx, 1);
     float *pos = SLOT_WORK(float, base, ctx, 2);
     T6_LtGrp *grp = &D_006A3924->grp[k->grp];
-    T6_LtCam *cam;
+    ParticleModelMatrix *cam;
     T6_LtPt *pts;
     T6_LtPt *pt;
     float size;
@@ -232,7 +232,7 @@ void func_002789E0(ScriptWork *base, T6_LtKeyG *k, T6_PrEnt *ctx)
     float *pos = SLOT_WORK(float, base, ctx, 2);
     float *scl = SLOT_WORK(float, base, ctx, 3);
     T6_LtGrp *grp = &D_006A3924->grp[k->grp];
-    T6_LtCam *cam;
+    ParticleModelMatrix *cam;
     T6_LtPt *pts;
     T6_LtPt *pt;
     float size;

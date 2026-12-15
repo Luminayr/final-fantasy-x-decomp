@@ -3,30 +3,19 @@
 
 #include "ffx/types.h"
 
-typedef struct RcefPart {
-    u8 pad00[0x4C];
-    float f4C;
-    u8 pad50[0xC];
-    int w5C;
-    float len[3];
-    u8 pad6C[4];
-    s16 col[4];
-    u8 pad78[8];
-} RcefPart; /* DEBT(NAME) */
-
 typedef struct RcefPar {
     u32 flags;
     Ent50Tbl *tbl;
     s32 idx;
     Ent50 *entry;
-    RcefPart part;
+    Slot80 part;
     void *mtx;
     float *scale;
     float *rgba;
     u8 pad9C[4];
     float sx, sy, sz;
     int wAC;
-} RcefPar; /* DEBT(NAME) */
+} RcefPar;
 
 /* Cleared by func_001A19F0, then submitted by func_001A1AB0. */
 typedef struct RcefDrawObj {

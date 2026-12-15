@@ -5385,6 +5385,11 @@ typedef struct BallLine {
     float t;
 } __attribute__((aligned(16))) BallLine;
 
+typedef struct ParticleModelMatrix {
+    Vec4 basis[3];
+    float x, y, z, w;
+} ParticleModelMatrix;
+
 typedef struct ParticleLensWork {
     Vec4 transform[4];
     union {
@@ -5413,7 +5418,7 @@ typedef struct ParticleLensWork {
 typedef struct ParticleLensUpdate {
     ParticleLensWork *work;
     Vec4 *position;
-    void *view;
+    Vec4 *view;
     void *projection;
 } ParticleLensUpdate;
 

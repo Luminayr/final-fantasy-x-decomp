@@ -144,6 +144,7 @@ void func_0019B4F8(V2Obj7C *o);
 void rcbgFPm173ProcJect(V2Obj7C *o);
 void rcbgFPm173ProcKonjyo(V2Obj7C *o);
 void func_0019B6F0(V2Obj7C *o);
+void rcbgFPm173ProcKieru(V2Obj7C *o);
 
 
 /* 4-byte value returned in a register (big-endian reader func_0019DF10) */

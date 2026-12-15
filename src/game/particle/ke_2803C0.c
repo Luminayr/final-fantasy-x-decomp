@@ -2194,7 +2194,6 @@ void func_00282B88(u32 c0, u32 c1, u32 *dst, float f)
 
 extern Vec4 D_006A3B30[4];
 extern Vec4 D_006A3B70[4];
-extern u8 D_006A39B0[];
 
 
 #define KE_MUL_COL(dst_p, src_p, mng_p) { \
@@ -2669,7 +2668,6 @@ void pppKeTh(u8 *base, KeThEv *ev, T6_PrEnt *ctx)
     KeThCp_Update(&upd);
 }
 
-extern u8 D_006A3AB0[];
 
 void func_002839F8(char *base, u8 *ev, T6_PrEnt *ctx)
 {

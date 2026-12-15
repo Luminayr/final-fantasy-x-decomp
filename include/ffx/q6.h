@@ -93,7 +93,6 @@ extern Task *D_0069BCE0;
 extern int D_0069BCF4;
 extern u8 D_00326438;
 extern int D_0069BEF8;
-extern u8 D_006A3AB0[];
 extern u8 D_00572218[];
 extern u8 D_00572220[];
 extern u8 D_00572370[];

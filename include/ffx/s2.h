@@ -19,19 +19,22 @@ float func_0013B7B8(int id);
 
 extern char D_0056DFC8[], D_0056DFD0[], D_0056DFD8[], D_0056DFE0[], D_0056DFE8[], D_0056DFF0[], D_0056DFF8[];
 
-typedef struct S2Ent {
+typedef struct FieldParticleEntry {
     s16 id;
     s16 arg;
     s16 arg2;
     u8 type;
     u8 active;
-    u8 pad[0x38];
-} S2Ent;
+    u8 pad08[8];
+    Vec4 position;
+    Vec4 rotation;
+    Vec4 scale;
+} FieldParticleEntry;
 
 float spline_get_near_point_init(ScriptSpline *sp, float x, float y, float z, int flag);
 float spline_get_near_point(ScriptSpline *sp, float x, float y, float z, float *ox, float *oy, float *oz, int flag);
 
-extern void func_0019A910(S2Ent *e, void *sub);
+extern void func_0019A910(FieldParticleEntry *e, void *sub);
 
 extern int D_0065FF44, D_0065FF68, D_0065FF6C;
 extern void MsBattleExe(int a, int b, int c, int d);

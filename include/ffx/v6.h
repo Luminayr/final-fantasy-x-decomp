@@ -162,7 +162,6 @@ extern OpusCallbacks *D_00764A80;
 extern OpusCallbacks D_003737A0;
 extern u8 D_00373820[];
 
-int _pppRunPart(void *a, int b); /* as in s6.h */
 
 int opus_get_weapon_index_by_chrid(int v); /* as in s6.h */
 
