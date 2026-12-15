@@ -59,7 +59,7 @@ u16 *opu_unit(ScriptThread *th, u16 *pc)
 u16 *opu_unit_en(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
-    SlotEntry *e = &owu_eff_status[sub->h14];
+    OpEffectStatus *e = &owu_eff_status[sub->h14];
     u16 base;
     int i;
     u8 id;
@@ -71,10 +71,10 @@ u16 *opu_unit_en(ScriptThread *th, u16 *pc)
         if (base > 0xFF7F) {
             base = 0x8000;
         }
-        for (i = 0; i < e->b8; i++) {
+        for (i = 0; i < e->targetCount; i++) {
             opu_unit(th, pc);
             b = th->result.unit;
-            id = e->list[i];
+            id = e->targets[i];
             b->serial = base + i;
             b->b18 = id;
         }
@@ -157,7 +157,7 @@ s16 *opu_et_eff(ScriptThread *th, s16 *pc)
         pc += 3;
         break;
     case 0x1000:
-        ((int (*)(int, int))func_00298230)(-2, 0); /* DEBT(CAST): key passed as the int -2 (current thread) */
+        func_00298230(-2, 0);
         pc += 2;
         break;
     case 0x2000:
@@ -875,15 +875,15 @@ u16 *opu_rgba_map(ScriptThread *th, u16 *pc)
     case 0x2000:
         yiRenderDisable(4);
         yiRenderEnable(1);
-        ((float *)th)[0] = ((float *)th)[1] = ((float *)th)[2] = ((float *)th)[3] = 1.0f;
-        func_00173720(th);
+        th->result.v00[0] = th->result.v00[1] = th->result.v00[2] = th->result.v00[3] = 1.0f;
+        func_00173720(th->result.v00);
         ((void (*)(void *))func_002A2168)((u8 *)sub + 0x40);
         return pc + 1;
     case 0x3000:
         yiRenderEnable(4);
         yiRenderDisable(1);
         MMI_SQ_ZERO(0, th);
-        func_00173720(th);
+        func_00173720(th->result.v00);
         func_002A21A8(th);
         return pc + 1;
     case 0x4000:
@@ -948,7 +948,7 @@ u16 *opu_rgba_map(ScriptThread *th, u16 *pc)
         VU0_SQC2(31, 0, th);
     }
     yiRenderEnable(4);
-    func_00173720(th);
+    func_00173720(th->result.v00);
     return pc;
 }
 

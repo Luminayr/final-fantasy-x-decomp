@@ -628,20 +628,20 @@ u16 *func_002A81D0(ScriptThread *th, u16 *pc)
 
     switch (((s16)th->flags & 0xF000) >> 12) {
     case 0: {
-        u16 n = (int)*(float *)((u8 *)sub + 0x40);
+        u16 n = (int)sub->v40[0];
         int sz;
         void *p;
 
         sub->bBB = pc[1];
-        *(u16 *)((u8 *)sub + 0xD0) = n;
+        sub->data.shadow.count = n;
         sz = (n << 9) | 0x120;
-        *(u16 *)((u8 *)sub + 0xD2) = pc[2];
-        *(u16 *)((u8 *)sub + 0xD4) = pc[3];
+        sub->data.shadow.firstBone = pc[2];
+        sub->data.shadow.secondBone = pc[3];
         pc += 4;
-        __asm__ volatile("" : "+r"(sz) : : "memory");
-        p = op_malloc(*(void **)((u8 *)th + 0x3A8), sz);
-        *(void **)((u8 *)sub + 0xBC) = p;
-        func_002A8460(p, 8, 16, *(u16 *)((u8 *)sub + 0xD0));
+        __asm__ volatile("" : "+r"(sz) : : "memory"); /* DEBT(ORDER): finish the size calculation before loading the pool heap. */
+        p = op_malloc(th->pool.heap, sz);
+        sub->pBC = p;
+        func_002A8460(p, 8, 16, sub->data.shadow.count);
         opus_draw_on(&th->pool.slots, th->slotIndex);
         break;
     }
@@ -657,32 +657,32 @@ u16 *func_002A81D0(ScriptThread *th, u16 *pc)
                 u8 *m40 = (u8 *)th + 0x40;
                 u8 *mA0 = (u8 *)th + 0xA0;
                 Ch_GetRootGlobalMatrix(c, th);
-                opus_get_bone_matrix(m40, c, *(u16 *)((u8 *)sub + 0xD2));
-                opus_get_bone_matrix(mA0, c, *(u16 *)((u8 *)sub + 0xD4));
+                opus_get_bone_matrix(m40, c, sub->data.shadow.firstBone);
+                opus_get_bone_matrix(mA0, c, sub->data.shadow.secondBone);
                 func_002B56D8(m40, th, m40);
                 func_002B56D8(mA0, th, mA0);
-                op_2point_shadow(*(void **)((u8 *)sub + 0xBC), (u8 *)th + 0x70, (u8 *)th + 0xD0);
+                op_2point_shadow(sub->pBC, (u8 *)th + 0x70, (u8 *)th + 0xD0);
             }
         }
         pc += 1;
         break;
     }
     case 2: {
-        u8 *obj300;
+        OpusPool *pool;
         int r = op_et_weapon_afterimage(owu_chr_hd[sub->b18], 0, 0, 0, 0, 0, 0);
-        *(int *)((u8 *)sub + 0xA8) = r;
-        obj300 = (u8 *)th + 0x300;
-        if (*(void **)(obj300 + 0x24) == *(void **)D_0054D5E8) {
-            (*(u16 *)(obj300 + 0x38))++;
-            if (*(u16 *)(obj300 + 0x36) < *(u16 *)(obj300 + 0x38)) {
-                *(u16 *)(obj300 + 0x36) = *(u16 *)(obj300 + 0x38);
+        pool = &th->pool;
+        *(int *)((u8 *)sub + offsetof(ScriptSub, a8.afterimageId)) = r;
+        if (pool->slots.owner == D_0054D5E8[0]) {
+            pool->cur_used++;
+            if (pool->slots.max_used < pool->cur_used) {
+                pool->slots.max_used = pool->cur_used;
             }
         }
         pc += 9;
         break;
     }
     case 3:
-        func_00297CE8(*(Chr **)((u8 *)sub + 0xA8));
+        func_00297CE8(sub->a8.afterimageId);
         pc += 1;
         break;
     case 4:

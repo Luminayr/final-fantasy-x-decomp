@@ -71,7 +71,6 @@ typedef struct S6Sub {
     u16 hD2;
     u16 hD4;
 } S6Sub;
-int op_et_weapon_afterimage(Chr *c, int a, int b, int d, int e, int f, int g); /* DEBT(TYPE): guessed */
 void *op_malloc(void *a, int b);
 void op_2point_shadow(void *list, void *a, void *b);
 void opus_get_bone_matrix(void *dst, Chr *chr, int id);

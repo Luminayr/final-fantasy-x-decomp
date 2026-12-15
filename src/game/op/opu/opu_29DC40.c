@@ -9,7 +9,7 @@
 #include "ffx/t6.h"
 #undef opu_v_get
 
-void opus_v_en_all(SlotEntry *e, float *out, int check_flag);
+void opus_v_en_all(OpEffectStatus *e, float *out, int check_flag);
 void opus_v_chara_all(float *out);
 
 u16 *func_0029DC40(ScriptThread *th, u16 *pc)
@@ -61,7 +61,7 @@ u16 *func_0029DC40(ScriptThread *th, u16 *pc)
         break;
     case 6:
         n = opus_en_index(sub) + 1;
-        if (owu_eff_status[sub->h14].b8 == n) {
+        if (owu_eff_status[sub->h14].targetCount == n) {
             t->flags |= mask;
         }
         pc += 2;
@@ -115,7 +115,7 @@ u16 *func_0029DD98(ScriptThread *th, u16 *pc)
         break;
     case 6:
         n = opus_en_index(sub) + 1;
-        if (owu_eff_status[sub->h14].b8 == n) {
+        if (owu_eff_status[sub->h14].targetCount == n) {
             sub->hB0 |= mask;
         }
         pc += 2;
@@ -169,7 +169,7 @@ u16 *func_0029DED8(ScriptThread *th, u16 *pc)
         break;
     case 6:
         n = opus_en_index(sub) + 1;
-        if (owu_eff_status[sub->h14].b8 == n) {
+        if (owu_eff_status[sub->h14].targetCount == n) {
             sub->hB0 |= mask;
         }
         pc += 3;
@@ -180,7 +180,7 @@ u16 *func_0029DED8(ScriptThread *th, u16 *pc)
 
 u16 *func_0029E030(ScriptThread *th, u16 *pc)
 {
-    SlotEntry *e = &owu_eff_status[th->sub->h14];
+    OpEffectStatus *e = &owu_eff_status[th->sub->h14];
     u32 mask = pc[1] | (pc[2] << 16);
 
     switch ((th->flags & 0x7000) >> 12) {
@@ -524,7 +524,7 @@ float _opu_MsGetChrBtlDir(int id) __asm__("MsGetChrBtlDir");
 u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
-    SlotEntry *e = &owu_eff_status[sub->h14];
+    OpEffectStatus *e = &owu_eff_status[sub->h14];
     float f;
     float dir;
     float d;
@@ -544,7 +544,7 @@ u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
     case 0x3000:
         func_002967E8(th, pc);
         if (th->flags & 0x800) {
-            id = e->b18;
+            id = e->sources[0];
         } else {
             id = sub->b18;
         }
@@ -554,7 +554,7 @@ u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
     case 0x4000:
         func_002967E8(th, pc);
         if (th->flags & 0x800) {
-            id = e->b18;
+            id = e->sources[0];
         } else {
             id = sub->b18;
         }
@@ -578,7 +578,7 @@ u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
         } else {
             t = (s16)pc[1];
         }
-        MsSetMove(e->b18, 2, e->list[0], 0.0f, t, 0, 0, d, 1.0f, 0.0f, 0.0f);
+        MsSetMove(e->sources[0], 2, e->targets[0], 0.0f, t, 0, 0, d, 1.0f, 0.0f, 0.0f);
         pc += 3;
         break;
     case 0x7000:
@@ -590,7 +590,7 @@ u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
         } else {
             t = (s16)pc[1];
         }
-        MsSetMove(e->b18, 1, e->b18, 0.0f, t, 0, 0, d, 1.0f, 0.0f, 0.0f);
+        MsSetMove(e->sources[0], 1, e->sources[0], 0.0f, t, 0, 0, d, 1.0f, 0.0f, 0.0f);
         pc += 3;
         break;
     case 0x8000:
@@ -601,7 +601,7 @@ u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
         } else {
             t = (s16)pc[1];
         }
-        _opu_MsSetChrDirTarget(e->b18, 2, 0, e->list[0], 0, t);
+        _opu_MsSetChrDirTarget(e->sources[0], 2, 0, e->targets[0], 0, t);
         pc += 2;
         break;
     case 0x9000:
@@ -611,7 +611,7 @@ u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
         } else {
             t = (s16)pc[1];
         }
-        _opu_MsSetChrDirTarget(e->b18, 1, 0, e->list[0], 0, t);
+        _opu_MsSetChrDirTarget(e->sources[0], 1, 0, e->targets[0], 0, t);
         pc += 2;
         break;
     case 0xA000:
@@ -751,7 +751,7 @@ u16 *opu_r_en(ScriptThread *th, u16 *pc)
     case 0x3000:
         func_002967E8(th, pc);
         pc += 1;
-        _opu_MsSetChrDirTarget(owu_eff_status[sub->h14].b18, 2, 0, sub->b18, 0, 0);
+        _opu_MsSetChrDirTarget(owu_eff_status[sub->h14].sources[0], 2, 0, sub->b18, 0, 0);
         break;
     case 0x4000:
         func_002967E8(th, pc);
@@ -936,9 +936,9 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
         break;
     case 0x8000:
         {
-            SlotEntry *eff = &owu_eff_status[sub->h14];
+            OpEffectStatus *eff = &owu_eff_status[sub->h14];
             register s32 n __asm__("$3"); /* DEBT(REG): load the distance threshold in v1 after the position call. */
-            func_002A06A0(eff->list[0], th->result.v00);
+            func_002A06A0(eff->targets[0], th->result.v00);
             n = (s16)pc[1];
             y = (float)n;
             y *= 0.0625f;
@@ -1262,7 +1262,7 @@ u16 *opu_v_2d(ScriptThread *th, u16 *pc)
 s8 _opu_MsEffectGetTargetFlag(u8 id) __asm__("MsEffectGetTargetFlag");
 s8 *_opu_MsGetBattleList(int a, int *cnt) __asm__("MsGetBattleList");
 
-void opus_v_en_all(SlotEntry *e, float *out, int check_flag)
+void opus_v_en_all(OpEffectStatus *e, float *out, int check_flag)
 {
     int i;
     int n = 0;
@@ -1271,9 +1271,9 @@ void opus_v_en_all(SlotEntry *e, float *out, int check_flag)
     float z;
 
     x = y = z = 0.0f;
-    for (i = 0; i < e->b8; i++) {
-        if (check_flag == 0 || _opu_MsEffectGetTargetFlag(e->list[i]) != 0) {
-            func_002A06A0(e->list[i], out);
+    for (i = 0; i < e->targetCount; i++) {
+        if (check_flag == 0 || _opu_MsEffectGetTargetFlag(e->targets[i]) != 0) {
+            func_002A06A0(e->targets[i], out);
             n++;
             x += out[0];
             y += out[1];

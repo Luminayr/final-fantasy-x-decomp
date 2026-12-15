@@ -102,12 +102,12 @@ void func_001B6660(BtlChr *c, float *out) {
 
 void func_001B66E0(BtlChr *c, float *v) {
     Chr *chr = c->chr;
-    BtlChr *t = 0;
+    Chr *t = 0;
     int id = c->fFF;
     if (id != 0xFF) {
         t = MsGetChrHandle(id);
         if (t != 0) {
-            Ch_OptposGet((Chr *)t, c->f101, v);
+            Ch_OptposGet(t, c->f101, v);
         }
     }
     if (t == 0) {

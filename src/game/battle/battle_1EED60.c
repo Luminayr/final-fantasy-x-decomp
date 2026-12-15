@@ -87,10 +87,10 @@ int func_001EEF38(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 
     AtelPopStackInteger(a, ctx);
     c = MsGetChr(*func_00144158(a));
-    if (n > 0 && c->fAD5 != 0 && c->fB68 == 0) {
+    if (n > 0 && c->fAD5 != 0 && c->afterimageId == 0) {
         v = op_et_weapon_afterimage(c->chr, 0, 0, 0, 0, 0, 0);
         if (v != 0) {
-            c->fB68 = v;
+            c->afterimageId = v;
         }
     }
     return 0;

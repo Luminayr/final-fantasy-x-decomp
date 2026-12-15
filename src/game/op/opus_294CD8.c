@@ -299,7 +299,7 @@ done:
 u16 *opu_end(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
-    SlotEntry *e;
+    OpEffectStatus *e;
 
     if (th->sp == 0) {
         *(u_long128 *)sub->tasks = 0; /* DEBT(CAST): clear all four task addresses in one quadword store. */
@@ -321,7 +321,7 @@ u16 *opu_end(ScriptThread *th, u16 *pc)
 
 u16 *opu_et_end(ScriptThread *th, u16 *pc)
 {
-    SlotEntry *e = &owu_eff_status[th->sub->h14];
+    OpEffectStatus *e = &owu_eff_status[th->sub->h14];
     int key = e->key;
     int type;
 
@@ -683,7 +683,7 @@ u16 *opu_gw_etc(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
     s32 op = (s16)th->flags & 0xF000;
-    SlotEntry *es = &owu_eff_status[sub->h14];
+    OpEffectStatus *es = &owu_eff_status[sub->h14];
     register u32 off __asm__("$6") = ((u8 *)pc)[2];
     float *dp = (float *)((u8 *)sub + off);
     s32 val;
@@ -1021,7 +1021,7 @@ ScriptSub *opus_no_get(void *obj300, ScriptSub *sub, s16 id)
         }
     }
     if ((id & 0xFF00) == 0xFE00) {
-        SlotEntry *tbl = owu_eff_status;
+        OpEffectStatus *tbl = owu_eff_status;
         cur = tbl[sub->h14].sub;
         id = (cur->serial & 0x7FF0) | (id & 0xF);
         goto search; /* DEBT(GOTO): jumps back to positive-id search */
@@ -1071,15 +1071,15 @@ start:
 
 /* NAME guess: find slot index of thread's id in its list */
 int opus_en_index(ScriptSub *sub) {
-    SlotEntry *e = &owu_eff_status[sub->h14];
+    OpEffectStatus *e = &owu_eff_status[sub->h14];
     int n = sub->serial & 7;
     int i;
 
-    if (n < e->b8) {
+    if (n < e->targetCount) {
         return n;
     }
-    for (i = 0; i < e->b8; i++) {
-        if (e->list[i] == sub->b18) {
+    for (i = 0; i < e->targetCount; i++) {
+        if (e->targets[i] == sub->b18) {
             return (u8)i;
         }
     }
@@ -1175,10 +1175,10 @@ int func_002964F0(int flag) {
     return 0;
 }
 
-int func_00296538(Counter16 *c) {
-    int n = c->n;
+int func_00296538(OpusPool *pool) {
+    int n = pool->slots.serial;
 
-    c->n = n + 1;
+    pool->slots.serial = n + 1;
     return n;
 }
 

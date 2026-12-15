@@ -2922,9 +2922,9 @@ typedef struct BtlChr {
     s32 fAEC; /* effect level (Ch_EffectSetEffectLevel) */
     s32 statusEffects[24];
     s32 fB50[4];
-    int fB60;
+    int prayerEffectId;
     s32 reflectEffectKey;
-    int fB68; /* handle later passed to func_00297CE8 (int there; DEBT(TYPE) in that file) */
+    int afterimageId;
     s32 sepIds[32];
     u8 soundReady;
     u8 pendingSoundTransfers; /* pending sound transfers of this character (MsSEPtransProcess) */
@@ -4928,6 +4928,7 @@ typedef struct ScriptSub {
         s8 drawModes[2];        /* f3C and f4C control scale, alpha or UV offsets */
         struct OppAnimList *animations;
         struct MdcBreakWork *breakWork;
+        int afterimageId;
         int w;
         s16 h;
         s8 b;
@@ -4949,6 +4950,12 @@ typedef struct ScriptSub {
     void *pBC;
     union {
         float localMatrix[4][4];
+        struct {
+            u8 padC0[0x10];
+            u16 count;
+            u16 firstBone;
+            u16 secondBone;
+        } shadow;
         struct {
             u16 flags;
             union {
@@ -5161,11 +5168,6 @@ typedef struct OppAnimList {
 
 typedef u8 *(*OppAnimHandler)(ScriptThread *, OpusPool *, u8 *, AnimWork *);
 
-typedef struct Counter16 {
-    s16 pad;
-    s16 n;
-} Counter16;
-
 /* Both RGBA factors default to 0x80 per channel. The renderer multiplies
  * their RGB components and divides by 128 squared. */
 enum { OP_STATUS_STONE = 1 };
@@ -5195,20 +5197,19 @@ typedef struct OpPaletteSnapshot {
 } OpPaletteSnapshot;
 
 /* Script thread slot table (0x20 byte records). */
-typedef struct SlotEntry {
+typedef struct OpEffectStatus {
     int key;
     ScriptSub *sub;
-    u8 b8;
-    u8 b9;
+    u8 targetCount;
+    u8 sourceCount;
     u8 padA[2];
     int wC;
-    u8 list[8];                 /* NAME guess: id list, b8 = count */
-    u8 b18;
-    u8 pad19[3];
+    u8 targets[8];
+    u8 sources[4];
     u8 b1C;
     u8 b1D;
     u8 pad1E[2];
-} SlotEntry;
+} OpEffectStatus;
 
 /* ops_init_work clears 0x100 bytes. Each of the eight resource handles
  * owns two texture/palette pairs, reloaded together by func_002D09E0. */

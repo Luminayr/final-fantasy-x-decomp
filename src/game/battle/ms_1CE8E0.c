@@ -527,7 +527,7 @@ s32 func_001CFA38(s32 id, s32 v) {
     if (id != 0xFF) {
         temp_2 = MsGetChr(id);
         var_2 = -1;
-        if (temp_2->fB60 == 0) {
+        if (temp_2->prayerEffectId == 0) {
             var_2 = -1;
             if (temp_2->fACF != 0) {
                 if (v == 0) {
@@ -577,7 +577,7 @@ s32 func_001CFA38(s32 id, s32 v) {
                         var_20->fC36 = (u16) var_17;
                     }
                     op_et_eff(D_003172F0.f8C, 0, (s32) var_18, (s32) temp_19);
-                    temp_2->fB60 = (s32) temp_19;
+                    temp_2->prayerEffectId = (s32) temp_19;
                 }
                 return -1;
             }
@@ -599,9 +599,9 @@ int func_001CFBC8(int id) {
         func_001CFBC8(0x10);
         func_001CFBC8(0x11);
     }
-    if (c->fB60 != 0) {
-        op_et_prayeff_send_read_through((struct Chr *)c->fB60);
-        c->fB60 = 0;
+    if (c->prayerEffectId != 0) {
+        op_et_prayeff_send_read_through(c->prayerEffectId);
+        c->prayerEffectId = 0;
         return -1;
     }
     return 0;

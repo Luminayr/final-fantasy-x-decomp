@@ -7,6 +7,8 @@
 #include "ffx/u2.h"
 #include "ffx/v2.h"
 
+void func_001B3110(int unused, int a, int b, int c);
+
 void MsAtelRegistInit(void) {
     int i;
 

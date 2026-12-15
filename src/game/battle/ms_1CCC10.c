@@ -848,9 +848,9 @@ void MsResetBindEffect(int id) {
 }
 
 void MsResetAfterImage(BtlChr *p) {
-    if (p->fB68 != 0) {
-        func_00297CE8(p->fB68);
-        p->fB68 = 0;
+    if (p->afterimageId != 0) {
+        func_00297CE8(p->afterimageId);
+        p->afterimageId = 0;
     }
 }
 

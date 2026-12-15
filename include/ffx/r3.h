@@ -70,7 +70,7 @@ int MsDeleteCommandCue(int a, int b, int c);
 int MsDeleteInputCue(int a, int b, int c, int d);
 void MsMoveSplineRegist(u32 idx, int chr_id, int mode, const float *pos);
 struct Chr;
-void op_et_prayeff_send_read_through(struct Chr *key);
+void op_et_prayeff_send_read_through(int key);
 int MsSystemMessageCheck(void);
 u32 func_001E0030(int id, int b);
 u32 MsRegSEplay2(int id, u32 v);

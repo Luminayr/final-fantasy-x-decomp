@@ -407,5 +407,4 @@ int func_001CF4B0(int id, int b, int c);
 int func_001CF558(int id, int b, int c);
 float func_001B6AD0(int id, float a);
 float MsNearRag(float a, float b);
-int op_et_weapon_afterimage(void *chr, int a, int b, int c, int d, int e, int f);
 int func_001B6E48(int id, float *out);

@@ -92,7 +92,7 @@ extern s16 D_00694138[2]; /* text origin x, y */
 extern s16 D_00694140;    /* alternative x origin */
 extern char D_00572CB8[];
 
-int opus_get_eff_status_index(Chr *key, int a, int b);
+int opus_get_eff_status_index(int key, int a, int b);
 extern char D_00574FE0[];
 extern char D_00575010[];
 extern Pt16 D_00325BD8[];
@@ -100,7 +100,7 @@ extern Pt16 D_00325BF0[];
 extern Pt16 D_00325C20[];
 extern Pt16 D_00325C38[];
 
-int func_002982B0(Chr *key, int b);
+int func_002982B0(int key, int b);
 
 extern int D_0036F204;
 extern char D_00573FB0[];

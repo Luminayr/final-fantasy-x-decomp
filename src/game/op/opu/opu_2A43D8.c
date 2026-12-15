@@ -215,7 +215,7 @@ search:
         return sub->data.localMatrix;
     }
     if ((id & 0xFF00) == 0xFE00) {
-        SlotEntry *e = &owu_eff_status[sub->h14];
+        OpEffectStatus *e = &owu_eff_status[sub->h14];
         sub = e->sub;
         id = (sub->serial & 0x7FF0) | (id & 0xF);
         goto search;

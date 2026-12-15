@@ -352,8 +352,8 @@ s32 func_001E8480(Actor *arg0, AtelOpState *arg1, ScriptCtx *arg2) {
 }
 
 s32 func_001E8550(Actor *arg0, AtelOpState *arg1, ScriptCtx *arg2) {
-    u8 sp[0x10];
-    float sp10;
+    float start[4];
+    float end[4];
     s32 temp_17_2;
     s32 temp_19;
     u8 temp_17;
@@ -361,9 +361,9 @@ s32 func_001E8550(Actor *arg0, AtelOpState *arg1, ScriptCtx *arg2) {
     temp_17 = *func_00144158(arg0);
     temp_19 = MsGetChrBit((s32) temp_17, AtelPopStackInteger(arg0, arg2), 0, 1);
     temp_17_2 = MsGetChrBit((s32) temp_17, AtelPopStackInteger(arg0, arg2), 0, 1);
-    MsGetChrInfo(1, temp_19, -1, sp);
-    MsGetChrInfo(1, temp_17_2, -1, &sp10);
-    return (s32) func_001AC348(sp, &sp10);
+    MsGetChrInfo(1, temp_19, -1, start);
+    MsGetChrInfo(1, temp_17_2, -1, end);
+    return (s32) func_001AC348(start, end);
 }
 
 int func_001E8620(Actor *a, AtelOpState *b, ScriptCtx *c) {
@@ -588,7 +588,7 @@ int func_001E8F58(Actor *a, AtelOpState *unused, ScriptCtx *ctx) {
             }
             func_001B6790(id, p1);
             MsGetMoveTargetPos(id, c, y, p2, 0);
-            r = MsGetDirDivide((s32)p2, (s32)p1, id, x, 0);
+            r = MsGetDirDivide(p2, p1, id, x, 0);
         }
     }
     return r;
