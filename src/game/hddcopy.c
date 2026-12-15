@@ -1641,7 +1641,7 @@ int func_00168B88(void)
             if (rem <= 0x100000) {
                 s32 chunk = (s32)rem;
                 r = func_002FCB20(fd, buf_hdd, chunk);
-                if (r == 0 || ({ __asm__("" : : "r"(r)); r < 0; })) {
+                if (r == 0 || ({  r < 0; })) {
                     if (r == 0) {
                         break;
                     }

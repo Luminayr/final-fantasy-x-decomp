@@ -375,10 +375,8 @@ QwPkt *func_0010F1A0(QwPkt *pkt, s32 idx)
     {
         u32 w3 = 0x51000004;
         u32 w2;
-        __asm__("" : "+r"(w3));
         pkt->q = 0;
         w2 = 0x10000000;
-        __asm__("" : "+r"(w2) : "r"(w3));
         pkt->w[3] = w3;
         __asm__ volatile("" : : : "memory");
         pkt->w[2] = w2;

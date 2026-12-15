@@ -1302,7 +1302,6 @@ u16 *opu_mdc_break(ScriptThread *th, u16 *pc)
             bit = 1;
             while (n > 0) {
                 register s32 t __asm__("$2") = (s32)((u32)bit << 25); /* DEBT(REG): shift the mask through v0 before sign extension */
-                __asm__("" : "+r"(t)); /* DEBT(ORDER): keep the left shift separate from the signed right shift */
                 bit = t >> 24;
                 n--;
             }

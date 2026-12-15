@@ -25,7 +25,7 @@ float _op2_Ch_DrawGetModelAlpha(Chr *, s32) __asm__("Ch_DrawGetModelAlpha");
         VU0_LQC2(31, off, base); \
         _c255 = 0x437F0000U; \
  \
-        __asm__ volatile("" : "+r"(_c255)); \
+         \
         VU0_CTC2_NI(21, _c255); \
         VU0_OP("vsub.xyzw $vf30, $vf0, $vf0"); \
         VU0_OP("vminii.xyzw $vf31, $vf31, I"); \

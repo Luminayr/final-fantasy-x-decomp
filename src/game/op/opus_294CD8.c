@@ -487,11 +487,9 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
         hi = raw >> 24;
         __asm__("" : "+r"(hi) : "r"(op1));
         src = (float *)((u8 *)sub + op1);
-        __asm__("" : "+r"(pc) : "r"(src));
         pc += 2;
         __asm__("" : "+r"(src) : "r"(pc));
         v = *src;
-        __asm__("" : "+r"(hi) : "f"(v));
         dst = (float *)((u8 *)tgt + hi);
         goto store_f0;
     }
@@ -606,8 +604,7 @@ u8 *func_00295890(ScriptThread *th, u8 *pc)
         no = *(s16 *)(p + 4);
         __asm__("" : "+r"(th) : "r"(no));
         _a0 = &th->pool;
-        __asm__("" : "+r"(th) : "r"(_a0));
-        __asm__("" : "+r"(p) : "r"(th));
+        __asm__("" : "+r"(th), "+r"(p) : "r"(_a0));
         sub = opus_no_get(_a0, th->sub, no);
         p += 2;
         flags = th->flags;
