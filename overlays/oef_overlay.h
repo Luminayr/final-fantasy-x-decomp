@@ -71,8 +71,6 @@ void func_002A3BD8(struct Chr *chr, struct T6_PackBuf *buf);
 void op_chara_hsv(void *chr, void *buf, int a, int b, int c, int d);
 u8 *func_002B2F30(u8 *pkt, u32 rgba, unsigned char a2, unsigned char a3);
 void op_oef2_set2(void *res);
-void op_oef2_texture_load(void *tex, int mode);
-void op_oef2_clut_load(void *clut, int mode);
 int func_002D02E8(void *res, unsigned short from, unsigned short to, int flags);
 void func_002DCE38(void *dst, void *a, void *b);
 void func_002DCEC8(void *dst, void *src);

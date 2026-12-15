@@ -30,8 +30,6 @@ typedef struct {
 extern SlotMgr35F0 D_01B0DF88;
 extern Oef2Hdr D_01C03DD0;
 
-extern void op_oef2_texture_load(void *, s32);
-extern void op_oef2_clut_load(void *, s32);
 extern s32 func_01B024A8(Reel35F0 *);
 extern void func_01B02A10(void);
 extern void func_01B02AA0(void);
