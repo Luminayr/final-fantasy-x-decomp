@@ -206,13 +206,13 @@ void MsSetWeaponName(SaveEquipment *r)
 int MsApUp(int idx, BtlChr *c, int v, int r) {
     if (c->fA8D == 0) {
         int add = 0;
-        if (!((c->f37E >> 6) & 1)) add = v;
+        if (!((c->params.abilityFlags[1] >> 6) & 1)) add = v;
         if (c->fA88 != 0 && c->fA8C == 0) {
-            if ((c->f37E >> 14) & 1) r = 2;
-            if ((c->f37E >> 5) & 1) {
+            if ((c->params.abilityFlags[1] >> 14) & 1) r = 2;
+            if ((c->params.abilityFlags[1] >> 5) & 1) {
                 add *= 3;
             } else {
-                add <<= (c->f37E >> 4) & 1;
+                add <<= (c->params.abilityFlags[1] >> 4) & 1;
             }
         }
         btlgetdata.nextAP[idx] = MsCheckRange(btlgetdata.nextAP[idx] + add, 0, 999999999);
@@ -251,10 +251,10 @@ void MsGetItem(int a0, BtlChr *a1, BtlItemSlot *a2, int a3, int a4) {
         for (i = 0; i < 18; i++) {
             r = MsApUp(i, MsGetChr(i), ap, r);
         }
-        if (a1->f3C1 == 2) {
+        if (a1->params.f3C1 == 2) {
             int r1 = brnd(MsGetRndChr(a0, 0));
             int r2 = brnd(MsGetRndChr(a0, 0));
-            int cnt = MsCheckRange((int)((a2->bribeQuantity * sqrtf((float)a1->bribeThreshold) * 0.0625f * ((r1 % 11) + 20)) / 25.0f + (r2 & 1)), 1, 99);
+            int cnt = MsCheckRange((int)((a2->bribeQuantity * sqrtf((float)a1->params.bribeThreshold) * 0.0625f * ((r1 % 11) + 20)) / 25.0f + (r2 & 1)), 1, 99);
             func_001DC968(a2->bribeItem, cnt, &btlgetdata);
         } else {
             BattleRewards *bg = &btlgetdata;

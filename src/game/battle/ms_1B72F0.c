@@ -22,10 +22,10 @@ s32 MsGetChrBtlPos(s32 id, float *pos) {
         BtlChr *c = MsGetChr(id);
 
         MsBtlGetPos(0, c, c->f1BC.a, c->f1BC.b, c->f1BC.c, pos);
-        if ((c->statusTurns[BTL_SLEEP] == 0 && (c->fA8C == 0 || c->fAA7 != 0)) || c->f1CD != 0) {
+        if ((c->params.statusTurns[BTL_SLEEP] == 0 && (c->fA8C == 0 || c->fAA7 != 0)) || c->f1CD != 0) {
             pos[1] += c->f1F4;
         }
-        if (c->f39D != 0) {
+        if (c->params.f39D != 0) {
             float y = pos[1];
 
             func_001B6790(id, pos);
@@ -43,7 +43,7 @@ float MsGetChrBtlPosHeight(s32 id) {
     if (MsBtlChrNumCheck(id) != 0) {
         BtlChr *c = MsGetChr(id);
 
-        if ((c->statusTurns[BTL_SLEEP] == 0 && (c->fA8C == 0 || c->fAA7 != 0)) || c->f1CD != 0) {
+        if ((c->params.statusTurns[BTL_SLEEP] == 0 && (c->fA8C == 0 || c->fAA7 != 0)) || c->f1CD != 0) {
             h = c->f1F4;
         }
     }
@@ -651,7 +651,7 @@ void MsCommandReturnChrStatusAll(s32 reset)
                     Ch_SetCalcNorm(model, chr->f33);
                     Ch_SetOrgMatrix(model, 0);
                 }
-                chr->f3D9 = 1;
+                chr->params.f3D9 = 1;
                 chr->fD1 = 0;
                 chr->fCF = 1;
                 chr->fE5 = 0;
@@ -675,11 +675,11 @@ int MsSetDirThetaMode(BtlChr *c)
 {
     int state;
 
-    if ((((u16)c->f2C6 >> 11) & 1) != 0)
+    if ((((u16)c->params.f2C6 >> 11) & 1) != 0)
     {
         state = 2;
     }
-    else if (c->f394 != 0xFF)
+    else if (c->params.f394 != 0xFF)
     {
         state = 3;
     }

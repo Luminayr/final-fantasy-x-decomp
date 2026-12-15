@@ -2204,6 +2204,22 @@ typedef struct BattleStatusMask {
     u16 flags2;
 } BattleStatusMask;
 
+/* Auto-ability record read through GameState.p74. */
+typedef struct BattleAutoAbility {
+    u8 pad00[0x10];
+    u8 flags;
+    u8 attackElements;
+    u8 elements[4];
+    BattleStatusRates attackStatus;
+    u8 statusResist[25];
+    u8 statPercent;
+    u16 statMask;
+    BattleStatusMask autoStatus;
+    u16 attackStatusFlags;
+    u16 resistFlags;
+    u16 abilityFlags[3];
+} BattleAutoAbility;
+
 /* One hit. MsMergeDamage sums HP, MP and CTB changes across a slot. */
 typedef struct BtlDamageEntry {
     s8 b0;
@@ -2361,6 +2377,130 @@ typedef struct BattleMonsterFile {
     s32 alternateDataOffset;
 } BattleMonsterFile;
 
+/* The block cleared by MsSetRamChr at BtlChr + 0x200. */
+typedef struct BattleChrParams {
+    u8 name[0x28];
+    u8 displayName[0x28];
+    u8 flags250;
+    u8 partyFlags;
+    u8 equipmentIds[2]; /* weapon, armor */
+    s32 maxHp;
+    s32 maxMp;
+    s32 baseMaxHp, baseMaxMp, overkillThreshold;
+    u8 strength;
+    u8 defense;
+    u8 magic;
+    u8 magicDefense;
+    u8 agility;
+    u8 luck;
+    u8 evasion, accuracy;
+    u8 statBonuses[8];
+    u16 flags278;
+    u8 f27A;
+    u8 f27B;
+    u8 f27C;
+    u8 f27D;
+    u8 f27E;
+    u8 f27F;
+    u8 f280;
+    u8 f281;
+    u8 f282;
+    u8 f283;
+    u8 f284;
+    u8 f285;
+    u8 f286;
+    u8 f287;
+    u8 f288;
+    u8 f289;
+    u8 f28A;
+    u8 f28B;
+    s32 f28C;
+    s32 currentHp;
+    s32 currentMp;
+    u8 f298;
+    u8 f299;
+    u8 f29A;
+    u8 f29B;
+    u8 f29C;
+    u8 f29D;
+    BattleStatusRates attackStatus;
+    u16 attackStatusFlags;
+    u16 f2C6;
+    u8 statusTurns[BTL_TIMED_COUNT];
+    u8 pad2D5[0x1];
+    u16 f2D6;
+    u16 savedStatusFlags;
+    u8 savedStatusTurns[BTL_TIMED_COUNT];
+    u8 pad2E7[0x1];
+    u16 savedStatusFlags2;
+    BattleStatusMask autoStatus;
+    BattleStatusMask baseAutoStatus;
+    BattleStatusMask extraAutoStatus;
+    u8 f2FC;
+    u8 f2FD;
+    u8 f2FE;
+    u8 f2FF;
+    u8 f300;
+    u8 statusResist[25];
+    u16 f31A;
+    u8 f31C;
+    u8 f31D;
+    u8 statLevels[6];
+    u16 knownCommands[22];
+    u16 commandUseFlags[22];
+    u16 abilityFlags[3];
+    u8 pad382[4];
+    u16 f386;
+    u16 f388;
+    u8 pad38A;
+    u8 extraCommandCount;
+    u8 f38C;
+    u8 f38D;
+    u8 pad38E[0x1];
+    u8 f38F;
+    u8 pad390[0x1];
+    u8 f391;
+    u8 f392;
+    u8 f393;
+    u8 f394;
+    u8 pad395;
+    u16 captureId;
+    u8 f398;
+    u8 f399;
+    u8 f39A;
+    u8 pad39B[0x1];
+    u8 f39C;
+    u8 f39D;
+    u8 f39E;
+    u8 pad39F[0x2];
+    u8 f3A1;
+    u8 pad3A2[2];
+    s32 f3A4, f3A8, f3AC;
+    s32 f3B0;
+    s32 f3B4;
+    s32 f3B8;
+    s32 f3BC;
+    u8 f3C0;
+    u8 f3C1;
+    u8 deathMode;
+    u8 pad3C3;
+    s32 bribeGil;
+    s32 bribeThreshold;
+    float apMultiplier;
+    u8 pad3D0[2];
+    s16 gilStealRate;
+    u8 f3D4;
+    u8 f3D5;
+    u8 f3D6;
+    u8 pad3D7[2];
+    u8 f3D9;
+    u16 extraCommands[4];
+    u8 extraCommandPositions[4];
+    s8 f3E6[2];
+    s8 f3E8[2];
+    u8 pad3EA[0x2];
+} BattleChrParams;
+
 typedef struct BtlChr {
     Chr *chr; /* 3D model character (Ch_GetWaitMotion/func_00110B78 take it) */
     s32 f04;
@@ -2377,7 +2517,7 @@ typedef struct BtlChr {
     s8 f16[4];
     s8 f1A;
     u8 f1B;
-    u8 pad1C;
+    s8 f1C;
     s8 weaponVisible;
     s8 f1E; /* bind effect pending (MsBtlChrRegist) */
     u8 f1F;
@@ -2385,7 +2525,7 @@ typedef struct BtlChr {
     s8 f21;
     s8 f22;
     u8 f23;
-    u8 pad24[0x1];
+    s8 f24;
     s8 f25;         /* selected entry of f26 (func_001B6310) */
     s8 f26[3];
     s8 f29;
@@ -2444,7 +2584,7 @@ typedef struct BtlChr {
     s16 fC2;
     u8 fC4;
     u8 fC5;
-    u8 padC6[0x1];
+    u8 scaleMultiplier;
     s8 fC7;
     u8 fC8;
     u8 fC9;
@@ -2495,13 +2635,16 @@ typedef struct BtlChr {
     u8 fF7;
     u8 fF8;
     u8 fF9;
-    u8 padFA[3];
+    u8 padFA;
+    s8 fFB;
+    u8 padFC;
     s8 fFD; /* display flags read by MsBtlChrRegist */
     u8 fFE;
     u8 fFF;
     u8 f100;
     u8 f101;
-    u8 pad102[0x4];
+    u8 f102;
+    u8 pad103[3];
     u8 f106;
     s8 hitReactionFlags;
     s8 f108;
@@ -2538,10 +2681,12 @@ typedef struct BtlChr {
     float moveDistance;
     float verticalAccel;
     u32 flags;
-    u8 pad170[0x5];
+    u16 f170, f172;
+    u8 f174;
     u8 f175;
     u8 f176[2];
-    u8 pad178[0x3];
+    s8 f178;
+    u8 f179, f17A;
     u8 f17B; /* motion bin index (MsSetMotBinAddress) */
     float f17C;
     float f180;
@@ -2581,126 +2726,7 @@ typedef struct BtlChr {
     float f1F4;
     float f1F8;
     float f1FC;
-    u8 f200[0x28];
-    u8 f228[0x28];
-    u8 flags250;
-    u8 pad251;
-    u8 item252[2]; /* DEBT(NAME): two ids looked up with MsGetSaveWeapon (func_001EE590) */
-    s32 f254;
-    s32 f258;
-    s32 baseMaxHp, baseMaxMp, currentHp;
-    u8 f268;
-    u8 pad269[0x1];
-    u8 f26A;
-    u8 pad26B[0x1];
-    u8 f26C;
-    u8 f26D;
-    u8 pad26E[0xA];
-    u16 flags278;
-    u8 f27A;
-    u8 f27B;
-    u8 f27C;
-    u8 f27D;
-    u8 f27E;
-    u8 f27F;
-    u8 f280;
-    u8 f281;
-    u8 f282;
-    u8 f283;
-    u8 f284;
-    u8 f285;
-    u8 f286;
-    u8 pad287[0x1];
-    u8 f288;
-    u8 f289;
-    u8 f28A;
-    u8 f28B;
-    u8 pad28C[0x4];
-    s32 f290;
-    s32 f294;
-    u8 f298;
-    u8 f299;
-    u8 f29A;
-    u8 f29B;
-    u8 f29C;
-    u8 f29D;
-    BattleStatusRates attackStatus;
-    u8 pad2C4[2];
-    u16 f2C6;
-    u8 statusTurns[BTL_TIMED_COUNT];
-    u8 pad2D5[0x1];
-    u16 f2D6;
-    u16 savedStatusFlags;
-    u8 savedStatusTurns[BTL_TIMED_COUNT];
-    u8 pad2E7[0x1];
-    u16 savedStatusFlags2;
-    BattleStatusMask autoStatus;
-    BattleStatusMask baseAutoStatus;
-    BattleStatusMask extraAutoStatus;
-    u8 f2FC;
-    u8 f2FD;
-    u8 f2FE;
-    u8 f2FF;
-    u8 f300;
-    u8 statusResist[25];
-    u16 f31A;
-    u8 f31C;
-    u8 f31D;
-    u8 statLevels[6];
-    u16 f324[22]; /* DEBT(NAME): two 352-bit flag sets (func_001B93E8) */
-    u16 f350[22];
-    u16 f37C;
-    u16 f37E;
-    u8 pad380[0x6];
-    u16 f386;
-    u16 f388;
-    u8 pad38A;
-    u8 extraCommandCount;
-    u8 f38C;
-    u8 f38D;
-    u8 pad38E[0x1];
-    u8 f38F;
-    u8 pad390[0x1];
-    u8 f391;
-    u8 f392;
-    u8 f393;
-    u8 f394;
-    u8 pad395;
-    u16 captureId;
-    u8 f398;
-    u8 f399;
-    u8 f39A;
-    u8 pad39B[0x1];
-    u8 f39C;
-    u8 f39D;
-    u8 f39E;
-    u8 pad39F[0x2];
-    u8 f3A1;
-    u8 pad3A2[2];
-    s32 f3A4, f3A8, f3AC;
-    s32 f3B0;
-    s32 f3B4;
-    s32 f3B8;
-    s32 f3BC;
-    u8 f3C0;
-    u8 f3C1;
-    u8 deathMode;
-    u8 pad3C3;
-    s32 bribeGil;
-    s32 bribeThreshold;
-    float apMultiplier;
-    u8 pad3D0[2];
-    s16 gilStealRate;
-    u8 f3D4;
-    u8 f3D5;
-    u8 f3D6;
-    u8 pad3D7[2];
-    u8 f3D9;
-    u16 extraCommands[4];
-    u8 extraCommandPositions[4];
-    s8 f3E6[2];
-    s8 f3E8[2];
-    u8 pad3EA[0x2];
+    BattleChrParams params;
     BattleCommand f3EC;
     BtlDamageSlot damage[2];
     u8 f9E4;
@@ -2730,7 +2756,7 @@ typedef struct BtlChr {
     s8 fA93;
     s8 fA94;
     s8 fA95;
-    u8 padA96[0x1];
+    s8 fA96;
     s8 fA97;
     s8 fA98;
     s8 fA99;
@@ -2761,7 +2787,8 @@ typedef struct BtlChr {
     s8 scriptActorCount;
     s8 inputActionRequested; /* suppress duplicate requests while the input cue waits */
     s8 fAB8;
-    u8 padAB9[0x2];
+    s8 fAB9;
+    u8 padABA;
     s8 effectState;
     u8 fABC;
     s8 readPending;
@@ -2820,7 +2847,9 @@ typedef struct BtlChr {
     u8 fC24;
     u8 fC25;
     s16 fC26;
-    u8 padC28[0xe];
+    float selectionScore;
+    u8 padC2C[8];
+    u8 infoIndex, detailIndex;
     u16 fC36;
     ScrBlobQ *battleScript;
     MsAtelRequestTable *requests;
@@ -2847,7 +2876,7 @@ typedef struct PartySlot {
     u8 f2D;
     u8 f2E;
     u8 stats[8];
-    u8 pad37;
+    u8 b37;
     u8 b38;
     u8 b39;
     u8 b3A;
@@ -3271,7 +3300,16 @@ typedef struct MsSceneHeader {
     int alternateMessageOffset;
 } MsSceneHeader;
 
-typedef struct Gs32 { /* 32-byte record, copied as a whole by func_001AF990 */
+typedef struct BattleSceneConfig {
+    s8 flags;
+    s8 b1;
+    s8 soundBank;
+    s8 mode;
+    u8 pad4[8];
+    u16 monsterIds[8];
+} BattleSceneConfig;
+
+typedef struct BattleSceneBank { /* 32-byte record, copied as a whole by func_001AF990 */
     s8 actorCount;
     u8 pad1[3];
     void *handle;
@@ -3280,8 +3318,8 @@ typedef struct Gs32 { /* 32-byte record, copied as a whole by func_001AF990 */
     MsAtelRequestTable *requests;
     V3TxtOfs *messages;
     u8 *transferData;
-    s8 *p1C;
-} Gs32;
+    BattleSceneConfig *scene;
+} BattleSceneBank;
 
 typedef struct GsTbl { s32 w0; s32 off4; s32 off8; } GsTbl;
 
@@ -3355,7 +3393,7 @@ typedef struct GameState {
     u8 f49;
     u8 pad4A[2];
     s8 f4C;
-    u8 pad4D[2];
+    s8 forcePartyHpOne, forceMonsterHpOne;
     s8 f4F;
     u8 pad50[0x2];
     s8 f52;
@@ -3395,7 +3433,7 @@ typedef struct GameState {
     u16 hAE;
     u16 hB0;
     u8 padB2[0xB4 - 0xB2];
-    Gs32 h32[2]; /* 0xB4..0xF3, bank indices checked in func_001B1C70 */
+    BattleSceneBank sceneBanks[2]; /* 0xB4..0xF3, bank indices checked in func_001B1C70 */
     GsTbl *pF4;
     BattleFieldEntry *pF8;
     void *pFC;

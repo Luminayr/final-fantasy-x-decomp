@@ -180,7 +180,7 @@ int func_001E7D80(Actor *a, void *unused, ScriptCtx *ctx, int flag) {
                     if (c->fC4 == 1) {
                         div = (u16)c->fC2;
                     } else {
-                        div = (c->fBC * c->padC6[0]) / 8;
+                        div = (c->fBC * c->scaleMultiplier) / 8;
                     }
                     if (div != 0) {
                         r = (r << 8) / div;

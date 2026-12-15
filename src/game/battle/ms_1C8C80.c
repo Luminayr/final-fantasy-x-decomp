@@ -378,7 +378,7 @@ int MsGetEndBattleStatus(int unused) {
         u8 id = D_003192B5[i];
         if (id != 0xFF) {
             BtlChr *c = MsGetChr(id);
-            if (c->fA92 != 0 && c->fA93 != 0 && c->f290 > 0 && (*(u32 *)&c->fA8C & 0x00FF00FF) == 0) {
+            if (c->fA92 != 0 && c->fA93 != 0 && c->params.currentHp > 0 && (*(u32 *)&c->fA8C & 0x00FF00FF) == 0) {
                 alive++;
                 if (c->fA88 != 0) {
                     active++;
@@ -515,7 +515,7 @@ void func_001C9920(void)
                 MsSetPartyRelifeTime();
                 MsDeathYoujinbou(m);
                 {
-                    if (c->deathMode == 1) {
+                    if (c->params.deathMode == 1) {
                         MsInsertChrCommand(m, c->deathSourceId, 2);
                     } else {
                         MsReturnSummon(0);
@@ -718,7 +718,7 @@ void func_001C9920(void)
             for (i = 0; i < 18; i++) {
                 register BtlChr *c __asm__("$16") = MsGetChr(i);
                 __asm__("" : "+r"(c));
-                if (c->fA88 != 0 && c->fA92 != 0 && ((s8 *)c)[0xFB] != 0 && ((s8 *)c)[0xFA] == 0 && c->fA8E == 0 && c->statusTurns[BTL_SLEEP] == 0 && c->fA8C == 0) {
+                if (c->fA88 != 0 && c->fA92 != 0 && ((s8 *)c)[0xFB] != 0 && ((s8 *)c)[0xFA] == 0 && c->fA8E == 0 && c->params.statusTurns[BTL_SLEEP] == 0 && c->fA8C == 0) {
                     ((s8 *)c)[0xFA] = 1;
                     MsSetMotion(i, 0x2D, 0, 0, 1, 0, 0);
                 }
@@ -808,7 +808,7 @@ int func_001CA248(void) {
     for (i = 0; i < 31; i++) {
         register BtlChr *c __asm__("$4") = MsGetChr(i);
         __asm__ volatile("" : "+r"(c));
-        if (c->fAA6 == 0 && c->fA88 != 0 && c->fA8C == 0 && !((c->f2C6 >> 2) & 1) && c->f31C == 0 && (s8)c->padA96[0] != 0) {
+        if (c->fAA6 == 0 && c->fA88 != 0 && c->fA8C == 0 && !((c->params.f2C6 >> 2) & 1) && c->params.f31C == 0 && c->fA96 != 0) {
             MsOrderRegist(i);
         }
     }
@@ -824,23 +824,23 @@ int func_001CA248(void) {
             D_003172F0.commandQueue.ctbTicks = 0;
             for (i = 0; i < 31; i++) {
                 BtlChr *c = MsGetChr(i);
-                if (c->fAA6 == 0 && c->fA88 != 0 && c->fA8C == 0 && !((c->f2C6 >> 2) & 1)) {
+                if (c->fAA6 == 0 && c->fA88 != 0 && c->fA8C == 0 && !((c->params.f2C6 >> 2) & 1)) {
                     int next_ctb;
-                    if (c->f392 < 0xFF) {
-                        c->f392++;
+                    if (c->params.f392 < 0xFF) {
+                        c->params.f392++;
                     }
-                    next_ctb = c->f31C;
+                    next_ctb = c->params.f31C;
                     next_ctb = next_ctb - 1;
                     if (next_ctb <= 0) {
                         next_ctb = 0;
                         c->fAA8 = 3;
-                        if ((s8)c->padA96[0] == 0) {
-                            next_ctb = c->f31D;
+                        if (c->fA96 == 0) {
+                            next_ctb = c->params.f31D;
                         }
                     } else if ((s8)D_003172F0.pad2A[1] != 0) {
                         next_ctb = 1;
                     }
-                    c->f31C = next_ctb;
+                    c->params.f31C = next_ctb;
                 }
             }
         }
@@ -1173,19 +1173,19 @@ void func_001CA9D8(void)
                 need_menu = 1;
                 if (MsSetDeathSentence(id, c, &ent, cue->sub) != 0) {
                     need_menu = 0;
-                } else if (c->statusTurns[BTL_SLEEP] != 0) {
+                } else if (c->params.statusTurns[BTL_SLEEP] != 0) {
                     ent.id = id;
                     ent.actionCount = 0;
                     MsSetBtlCommand(&ent, 0, cue->sub);
                     need_menu = 0;
-                } else if ((c->f2C6 >> 10) & 1) {
+                } else if ((c->params.f2C6 >> 10) & 1) {
                     if (MsSetProvokingCommand(id, c, &ent, cue->sub) != 0) {
                         need_menu = 0;
                     }
-                } else if ((c->f2C6 >> 9) & 1) {
+                } else if ((c->params.f2C6 >> 9) & 1) {
                     MsSetBerserkCommand(id, c, &ent, cue->sub, 0);
                     need_menu = 0;
-                } else if ((c->f2C6 >> 8) & 1) {
+                } else if ((c->params.f2C6 >> 8) & 1) {
                     MsSetBerserkCommand(id, c, &ent, cue->sub, 1);
                     need_menu = 0;
                 }
@@ -1198,7 +1198,7 @@ void func_001CA9D8(void)
                         MsSetBtlCommand(&ent, 0, cue->sub);
                     }
                 }
-                c->f3D6 = 0;
+                c->params.f3D6 = 0;
             } else {
                 MsDeleteInputCue(id, 0, 0, 0);
             }
@@ -1387,7 +1387,7 @@ int func_001CAD60(void)
                         msResetHeadTarget(c);
                         func_001D9E70(id);
                         func_001B8728();
-                        if (c->statusTurns[BTL_SLEEP] == 0) {
+                        if (c->params.statusTurns[BTL_SLEEP] == 0) {
                             if (MsCheckSummon(id, c, kind, e) != 0) {
                                 if (e->actionCount == 0) {
                                     ((s8 *)c)[0xAB4] = ret;
@@ -1453,7 +1453,7 @@ int func_001CAD60(void)
                                 if (retry != 0 && func_001D9DF0(id) != 0) {
                                     _gs_cp2.f213F = 0;
                                     c->fAB0 = 0;
-                                    c->f3D6 = 1;
+                                    c->params.f3D6 = 1;
                                     func_001D9D68(id, 0);
                                     MsDeleteCommandCue(id, c->fAA5, 0);
                                 }
@@ -1695,7 +1695,7 @@ int MsSetBerserkCommand(int id, BtlChr *c, BattleCommand *e, int arg, int mode) 
     int cmd;
     int t;
     if (e != 0) {
-        k = c->f386;
+        k = c->params.f386;
         t = MsGetCommandTarget(id, k, mode, 1);
         if (k != 0 && t > 0) {
             cmd = k;
@@ -1719,15 +1719,15 @@ int MsSetProvokingCommand(int id, BtlChr *c, BattleCommand *e, int arg) {
     int r = 0;
 
     if (e != 0) {
-        int prov_id = c->f284;
-        int k = c->f386;
+        int prov_id = c->params.f284;
+        int k = c->params.f386;
         int cmd;
         BtlChr *prov = MsGetChr(prov_id);
         if (prov->fA88 == 0 || (*(int *)&prov->fA8C & 0x00FF00FF) != 0) {
-            c->f2C6 &= 0xFBFF;
+            c->params.f2C6 &= 0xFBFF;
             return 0;
         }
-        if (c->f28B != 0) {
+        if (c->params.f28B != 0) {
             return 0;
         }
         {
@@ -1868,9 +1868,9 @@ int MsGetCursorTarget(int id, int kind, OfsTbl *t, int k, int arg) {
 
 int MsSetDeathSentence(int id, BtlChr *c, BattleCommand *e, int arg) {
     int r = 0;
-    if ((c->f2D6 >> 14) & 1) {
-        if (c->f3D6 == 0 && e != 0) {
-            if (c->f288 == 0 || --c->f288 == 0) {
+    if ((c->params.f2D6 >> 14) & 1) {
+        if (c->params.f3D6 == 0 && e != 0) {
+            if (c->params.f288 == 0 || --c->params.f288 == 0) {
                 r = 1;
                 e->actions[0].commandIds[0] = 0x3120;
                 e->actions[0].commandIds[1] = 0xFF;
@@ -1946,7 +1946,7 @@ int MsSetChrMimic(int id, BtlChr *c, BattleCommand *ent) {
                 }
                 sub->targets = targets;
             }
-            c->f39E = 1;
+            c->params.f39E = 1;
             {
                 int w = D_003172F0.mimicGil;
                 int g = MsGetGIL();

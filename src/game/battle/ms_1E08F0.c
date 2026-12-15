@@ -69,7 +69,7 @@ void func_001E0A40(int id, int slot, int item) {
     c = MsGetChr(id);
     item &= 0xFFF;
     if (c->effectState == 9) {
-        u8 *wp = (u8 *)c + 0x252;
+        u8 *wp = c->params.equipmentIds;
         int old_mdl;
         int new_mdl;
         BtlChr *w;
@@ -505,7 +505,7 @@ int MsMessageCueProcess(void) {
 }
 
 int MsSystemMessageOpen(int a) {
-    V3TxtOfs *p = D_003172F0.h32[0].messages;
+    V3TxtOfs *p = D_003172F0.sceneBanks[0].messages;
     D_003172F0.f1980 = a;
     if (p != 0 && func_001BD320() != 0) {
         TODrawAMES_CENTERMES(7, (u8 *)p + p[a * 2 + MsGetSaveConfigHiragana()].ofs);

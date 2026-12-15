@@ -225,7 +225,6 @@ float Ch_SetClipZ(Chr *chr, float v);
 #endif
 
 /* command reference resolved by MsGetChrID (DEBT(NAME): guess) */
-typedef struct V2CmdRef { u8 pad00[4]; int w04; int w08; u8 pad0C[2]; u16 cmd; u8 pad10[0xD]; u8 b1D; } V2CmdRef;
 extern int D_00319478[];
 
 #ifndef FFX_Q2_H

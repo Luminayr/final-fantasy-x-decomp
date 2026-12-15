@@ -229,9 +229,9 @@ MsAtelTarget *func_001B1C70(int a, int b, int c, int *out) {
         if ((u32)b >= 2) {
             return 0;
         }
-        res = func_001B1BD8(D_003172F0.h32[b].requests, c, &sp0);
+        res = func_001B1BD8(D_003172F0.sceneBanks[b].requests, c, &sp0);
         for (i = 0; i < b; i++) {
-            off += D_003172F0.h32[i].actorCount;
+            off += D_003172F0.sceneBanks[i].actorCount;
         }
         break;
     case 3:
@@ -290,7 +290,7 @@ int MsAtelRequestExe(int controller, int source, int tag, int flags, Actor *call
             case 2:
                 bin = D_00661890[i].source;
                 kind = 0;
-                found = func_001B1BD8(D_003172F0.h32[bin].requests, D_00661890[i].tag, &req_val);
+                found = func_001B1BD8(D_003172F0.sceneBanks[bin].requests, D_00661890[i].tag, &req_val);
                 break;
             case 3:
                 {
@@ -682,7 +682,7 @@ s32 MsGetVoiceEventFlag(void) {
     register s32 var_2 __asm__("$2"); /* DEBT(REG): share v0 between the disabled default and the voice flag result. */
 
     var_2 = 0;
-    if (*D_003172F0.h32[1].p1C != 0) {
+    if (D_003172F0.sceneBanks[1].scene->flags != 0) {
         var_2 = D_003172F0.f20FE == 0;
     }
     return var_2;

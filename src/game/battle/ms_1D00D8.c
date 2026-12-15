@@ -711,7 +711,7 @@ int MsExchangeChr(int a, int b, int mode, int arg3)
                 cb->f1D4[0] = ca->f1D4[0];
                 cb->f1D4[1] = ca->f1D4[1];
                 cb->fB8 = ca->fB8;
-                cb->f31C = 0;
+                cb->params.f31C = 0;
             }
             MsPushBtlPos(cb);
             cb->fAB8 = 0;
@@ -741,7 +741,7 @@ int MsExchangeChr(int a, int b, int mode, int arg3)
         MsBtlReadCueRegist(2, b, b, f08, cue_type);
         func_001B1490(b, 3);
         if (a != 0xFF && mode >= 0) {
-            cb->f3D6 = 1;
+            cb->params.f3D6 = 1;
             MsInsertInputCue(b, 0, 1, 0, a, arg3);
         }
     }
@@ -767,14 +767,14 @@ void MsExchangeSummon(int a, int b) {
             MsExchangeChr(id, 0xFF, 0, 0);
         }
     }
-    MsGetChr(b)->f391 = a;
+    MsGetChr(b)->params.f391 = a;
     if ((u32)(b - 15) < 3) {
         MsExchangeChr(a, b, 1, 0);
         i = 0;
         for (j = 15; j < 18; j++, i++) {
             D_003192B5[i] = j;
             if (j != b) {
-                MsGetChr(j)->f391 = a;
+                MsGetChr(j)->params.f391 = a;
                 MsExchangeChr(0xFF, j, 1, 0);
             }
         }
@@ -965,7 +965,7 @@ void MsReturnSummon(s32 reset)
             {
                 chr = MsGetChr((s32) id);
                 MsSummonLimitLoad(chr);
-                if ((reset != 0) && (chr->f290 <= 0))
+                if ((reset != 0) && (chr->params.currentHp <= 0))
                 {
                     MsRelife((s32) id, chr, 0);
                 }
@@ -1138,7 +1138,7 @@ int func_001D1DF8(int id, BtlChr *c, int mask) {
                 continue;
             }
             cnt++;
-            if (i == id && c->pad170[4] != 0) {
+            if (i == id && c->f174 != 0) {
                 continue;
             }
             MsGetChrBtlPos(i, pos1);

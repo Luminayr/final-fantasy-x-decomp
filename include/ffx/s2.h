@@ -211,7 +211,6 @@ extern void rcbgModelInit(void *p);
 extern char D_0056E258[];
 extern float func_001AC2D0(float *v);
 extern void func_001ACB10(float *v, float f);
-typedef struct S2BitChr { u8 pad0[0x324]; u16 a324[0x16]; u16 a350[0x16]; } S2BitChr; /* DEBT(NAME): two bit sets in the character record */
 extern char D_0056E430[], D_0056E440[];
 extern char D_0056D5F0[];
 extern s8 D_00317316;

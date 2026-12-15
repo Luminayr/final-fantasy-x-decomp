@@ -133,11 +133,11 @@ int func_001E2658(int i, int k, int force) {
     if (g->f2115 == 0 && i >= 0 && i < 7 && (u32)k < 17) {
         c = MsGetChr(i);
         if ((c->fA8C == 0 && c->fA8E == 0) || force) {
-            bits = c->f3B0;
+            bits = c->params.f3B0;
             if (!((bits >> k) & 1)) {
                 p = &D_0031EA9C[i];
                 if (p->h60[k] != 0xFFFF) {
-                    c->f3B0 = bits | (1 << k);
+                    c->params.f3B0 = bits | (1 << k);
                     m = p->v88;
                     if (p->h60[k] == 0 || --p->h60[k] == 0) {
                         if (!((m >> k) & 1)) {
@@ -158,37 +158,37 @@ int MsLimitUp(int a, BtlChr *c, int b) {
     u8 old;
     int val;
 
-    if (D_00317336 == 0 && !((c->f2D6 >> 10) & 1) && c->fA8C == 0 && c->fA8E == 0) {
-        if ((c->f37E >> 1) & 1) {
+    if (D_00317336 == 0 && !((c->params.f2D6 >> 10) & 1) && c->fA8C == 0 && c->fA8E == 0) {
+        if ((c->params.abilityFlags[1] >> 1) & 1) {
             b *= 3;
-        } else if (c->f37E & 1) {
+        } else if (c->params.abilityFlags[1] & 1) {
             b *= 2;
-        } else if ((c->f37E >> 2) & 1) {
-            b <<= MsCalcWeakLevel(c->f290, c->f254) > 0;
+        } else if ((c->params.abilityFlags[1] >> 2) & 1) {
+            b <<= MsCalcWeakLevel(c->params.currentHp, c->params.maxHp) > 0;
         }
-        if ((c->f300 >> 5) & 1) {
+        if ((c->params.f300 >> 5) & 1) {
             b = (b * 3) / 2;
         }
-        b <<= (c->f300 >> 6) & 1;
-        if ((c->f2D6 >> 6) & 1) {
+        b <<= (c->params.f300 >> 6) & 1;
+        if ((c->params.f2D6 >> 6) & 1) {
             b = 0;
         }
-        b <<= (c->f2D6 >> 7) & 1;
-        if ((c->f37E >> 3) & 1) {
+        b <<= (c->params.f2D6 >> 7) & 1;
+        if ((c->params.abilityFlags[1] >> 3) & 1) {
             /* DEBT(REG): retain the conversion result in v0 until the factor is loaded. */
             register double v __asm__("v0");
             double k;
-            MsApUp(a, c, (int)((MsGetNextAP(a) * b / c->f27D) * c->apMultiplier), 0);
+            MsApUp(a, c, (int)((MsGetNextAP(a) * b / c->params.f27D) * c->params.apMultiplier), 0);
             b = 0;
-            v = c->apMultiplier;
+            v = c->params.apMultiplier;
             /* DEBT(FAKE): reproduce the $at load before the dpmul delay slot, which holds the argument move. */
             __asm__(".set noat\n\tlui $1, %%hi(D_0056F8D8)\n\tld %0, %%lo(D_0056F8D8)($1)\n\t.set at" : "=r"(k), "+r"(v));
-            c->apMultiplier = v * k;
+            c->params.apMultiplier = v * k;
         }
-        old = c->f27C;
-        val = MsCheckRange(old + b, 0, c->f27D);
-        c->f27C = val;
-        if (old < val && val == c->f27D) {
+        old = c->params.f27C;
+        val = MsCheckRange(old + b, 0, c->params.f27D);
+        c->params.f27C = val;
+        if (old < val && val == c->params.f27D) {
             MsSaveAddInfoData(a, 3);
         }
     }
@@ -201,23 +201,23 @@ int MsLimitTypeDamageCheck(int src_id, BtlChr *src, int dst_id, BtlChr *dst, int
     int dst_mon = MsGetRamChrMonster(dst_id);
     int i;
 
-    if (dst->f27B == 0x13 && dmg >= 0 && src_mon == 1 && dst_mon == 0) {
-        MsLimitUp(dst_id, dst, (u32)(dmg2 * 18) / dst->f254 + 1);
+    if (dst->params.f27B == 0x13 && dmg >= 0 && src_mon == 1 && dst_mon == 0) {
+        MsLimitUp(dst_id, dst, (u32)(dmg2 * 18) / dst->params.maxHp + 1);
     }
     if (dmg > 0) {
         if (src_mon == 1 && dst_mon == 0) {
             count++;
             func_001E2658(dst_id, 2, 0);
-            if (dst->f27B == 2) {
-                MsLimitUp(dst_id, dst, (u32)(dmg * 30) / dst->f254 + 1);
+            if (dst->params.f27B == 2) {
+                MsLimitUp(dst_id, dst, (u32)(dmg * 30) / dst->params.maxHp + 1);
             }
             for (i = 0; i < 7; i++) {
                 BtlChr *c = MsGetChr(i);
                 if (c->fA88 != 0 && i != dst_id) {
                     count++;
                     func_001E2658(i, 1, 0);
-                    if (c->f27B == 1) {
-                        MsLimitUp(i, c, (u32)(dmg * 20) / dst->f254 + 1);
+                    if (c->params.f27B == 1) {
+                        MsLimitUp(i, c, (u32)(dmg * 20) / dst->params.maxHp + 1);
                     }
                 }
             }
@@ -225,15 +225,15 @@ int MsLimitTypeDamageCheck(int src_id, BtlChr *src, int dst_id, BtlChr *dst, int
             count++;
             if (flag != 0) {
                 func_001E2658(src_id, 0, 0);
-                if (src->f27B == 0) {
-                    int v = (dmg * 10) / src->f3B4 + 1;
+                if (src->params.f27B == 0) {
+                    int v = (dmg * 10) / src->params.f3B4 + 1;
                     if (v > 16) {
                         v = 16;
                     }
                     MsLimitUp(src_id, src, v);
                 }
-                if (src->f27B == 0x13) {
-                    MsLimitUp(src_id, src, ((dmg * 16) / src->f3B4) / 10 + 1);
+                if (src->params.f27B == 0x13) {
+                    MsLimitUp(src_id, src, ((dmg * 16) / src->params.f3B4) / 10 + 1);
                 }
             }
         }
@@ -241,12 +241,12 @@ int MsLimitTypeDamageCheck(int src_id, BtlChr *src, int dst_id, BtlChr *dst, int
         if (src_mon == 0 && dst_mon == 0 && src_id != dst_id) {
             count++;
             func_001E2658(src_id, 3, 0);
-            if (src->f27B == 3) {
+            if (src->params.f27B == 3) {
                 dmg = -dmg;
-                if (dmg > dst->f254 - dst->f290) {
-                    dmg = dst->f254 - dst->f290;
+                if (dmg > dst->params.maxHp - dst->params.currentHp) {
+                    dmg = dst->params.maxHp - dst->params.currentHp;
                 }
-                MsLimitUp(src_id, src, (u32)(dmg * 16) / dst->f254 + 1);
+                MsLimitUp(src_id, src, (u32)(dmg * 16) / dst->params.maxHp + 1);
             }
         }
     }
@@ -262,21 +262,21 @@ int MsLimitTypeStatusCheck(int source_id, BtlChr *source, int target_id, BtlChr 
         if (a > 0) {
             count++;
             func_001E2658(target_id, 5, 1);
-            if (target->f27B == 5) {
+            if (target->params.f27B == 5) {
                 MsLimitUp(target_id, target, 0x10);
             }
         }
         if (b & 1) {
             count++;
             func_001E2658(target_id, 6, 1);
-            if (target->f27B == 6) {
+            if (target->params.f27B == 6) {
                 MsLimitUp(target_id, target, 0x10);
             }
         }
         if (b & 2) {
             count++;
             func_001E2658(target_id, 10, 1);
-            if (target->f27B == 10) {
+            if (target->params.f27B == 10) {
                 MsLimitUp(target_id, target, 10);
             }
         }
@@ -284,7 +284,7 @@ int MsLimitTypeStatusCheck(int source_id, BtlChr *source, int target_id, BtlChr 
         if (a > 0) {
             count++;
             func_001E2658(source_id, 4, 0);
-            if (source->f27B == 4) {
+            if (source->params.f27B == 4) {
                 MsLimitUp(source_id, source, 0x10);
             }
         }
@@ -315,7 +315,7 @@ s32 MsLimitTypeDeathCheck(s32 source_id, BtlChr *source, s32 target_id, BtlChr *
             {
                 count += 1;
                 func_001E2658(id, 7, 0);
-                if (chr->f27B == 7)
+                if (chr->params.f27B == 7)
                 {
                     MsLimitUp(id, chr, 0x1E);
                 }
@@ -326,18 +326,18 @@ s32 MsLimitTypeDeathCheck(s32 source_id, BtlChr *source, s32 target_id, BtlChr *
     else if ((source_kind == 0) && (target_kind == 1))
     {
         func_001E2658(source_id, 8, 0);
-        if (source->f27B == 8)
+        if (source->params.f27B == 8)
         {
             MsLimitUp(source_id, source, 0x14);
         }
-        value = target->f254;
-        if (((source->f3B4 * 0x14) < value) || (value >= 0x2710))
+        value = target->params.maxHp;
+        if (((source->params.f3B4 * 0x14) < value) || (value >= 0x2710))
         {
             func_001E2658(source_id, 9, 0);
         }
-        if (source->f27B == 9)
+        if (source->params.f27B == 9)
         {
-            if ((u32) (source->f3B4 * 3) < (u32) target->f254)
+            if ((u32) (source->params.f3B4 * 3) < (u32) target->params.maxHp)
             {
                 MsLimitUp(source_id, source, 0x14);
             }
@@ -355,13 +355,13 @@ int MsLimitTypeTurnCheck(int id, BtlChr *c) {
     if (id >= 0 && id < 7) {
         count = 1;
         func_001E2658(id, 0xD, 0);
-        if (c->f27B == 0xD) {
+        if (c->params.f27B == 0xD) {
             MsLimitUp(id, c, 3);
         }
-        if (MsCalcWeakLevel(c->f290, c->f254) > 0) {
+        if (MsCalcWeakLevel(c->params.currentHp, c->params.maxHp) > 0) {
             count = 2;
             func_001E2658(id, 0xF, 0);
-            if (c->f27B == 0xF) {
+            if (c->params.f27B == 0xF) {
                 MsLimitUp(id, c, 5);
             }
         }
@@ -369,7 +369,7 @@ int MsLimitTypeTurnCheck(int id, BtlChr *c) {
         for (i = 0; i < 18; i++) {
             if (i != id) {
                 t = MsGetChr(i);
-                if (t->fA88 != 0 && *(s8 *)&t->padA96[0] != 0 && t->fA8C == 0 && t->fA8E == 0) {
+                if (t->fA88 != 0 && t->fA96 != 0 && t->fA8C == 0 && t->fA8E == 0) {
                     n++;
                 }
             }
@@ -377,15 +377,15 @@ int MsLimitTypeTurnCheck(int id, BtlChr *c) {
         if (n == 0) {
             count++;
             func_001E2658(id, 0x10, 0);
-            if (c->f27B == 0x10) {
+            if (c->params.f27B == 0x10) {
                 MsLimitUp(id, c, 0x10);
             }
         }
-        if (((c->f2C6 >> 1) & 1) || ((c->f2C6 >> 3) & 1) || ((c->f2C6 >> 8) & 1) ||
-            c->statusTurns[BTL_SLEEP] != 0 || c->statusTurns[BTL_SILENCE] != 0 || c->statusTurns[BTL_DARKNESS] != 0 || c->statusTurns[BTL_SLOW] != 0 || ((c->f2D6 >> 14) & 1)) {
+        if (((c->params.f2C6 >> 1) & 1) || ((c->params.f2C6 >> 3) & 1) || ((c->params.f2C6 >> 8) & 1) ||
+            c->params.statusTurns[BTL_SLEEP] != 0 || c->params.statusTurns[BTL_SILENCE] != 0 || c->params.statusTurns[BTL_DARKNESS] != 0 || c->params.statusTurns[BTL_SLOW] != 0 || ((c->params.f2D6 >> 14) & 1)) {
             count++;
             func_001E2658(id, 0xE, 0);
-            if (c->f27B == 0xE) {
+            if (c->params.f27B == 0xE) {
                 MsLimitUp(id, c, 0x10);
             }
         }
@@ -396,7 +396,7 @@ int MsLimitTypeTurnCheck(int id, BtlChr *c) {
 int MsLimitTypeEscapeCheck(int a, BtlChr *c)
 {
     func_001E2658(a, 0xC, 0);
-    if (c->f27B == 0xC) {
+    if (c->params.f27B == 0xC) {
         MsLimitUp(a, c, 0xA);
     }
     return 0;
@@ -417,7 +417,7 @@ s32 MsLimitTypeWinCheck(void)
         {
             count += 1;
             func_001E2658(i, 0xB, 0);
-            if (chr->f27B == 0xB)
+            if (chr->params.f27B == 0xB)
             {
                 MsLimitUp(i, chr, 0x14);
             }
@@ -436,16 +436,16 @@ int MsLimitCommandProcess(int id, BtlChr *chr, BattleCommand *ent, int idx) {
         if (t != 0) {
             u8 v = t->b26;
             if (v != 0) {
-                chr->f38D = v;
+                chr->params.f38D = v;
                 if (cmd == 0x3118) {
                     flag = 1;
                 }
             }
         }
     }
-    if (chr->f38F != 0) {
-        chr->f38F = 0;
-        chr->f38D = chr->f27D;
+    if (chr->params.f38F != 0) {
+        chr->params.f38F = 0;
+        chr->params.f38D = chr->params.f27D;
     }
     D_003172F0.f2133 = flag;
     return 0;
@@ -454,17 +454,17 @@ int MsLimitCommandProcess(int id, BtlChr *chr, BattleCommand *ent, int idx) {
 void MsSummonLimitSave(BtlChr *c)
 {
     if (D_00319423 != 0) {
-        c->f27E = c->f27C;
-        c->f27C = c->f27D;
-        c->f27F = 1;
+        c->params.f27E = c->params.f27C;
+        c->params.f27C = c->params.f27D;
+        c->params.f27F = 1;
     }
 }
 
 void MsSummonLimitLoad(BtlChr *c)
 {
-    if (c->f27F != 0) {
-        c->f27C = c->f27E;
-        c->f27F = 0;
+    if (c->params.f27F != 0) {
+        c->params.f27C = c->params.f27E;
+        c->params.f27F = 0;
     }
 }
 
@@ -838,7 +838,7 @@ int MsCheckRikkuLimit(int id, BtlChr *c, BattleCommand *e) {
         arg.key = id;
         e->f4 = 4;
         c->readPending = 1;
-        c->f280 = 1;
+        c->params.f280 = 1;
         GetCD()->f10(0xD);
         GetCD()->f14(0x20);
         GetCD()->readFile(0x20, (void *)0x1EF0000, func_001E3DA8, &arg);
@@ -857,7 +857,7 @@ int MsSetRikkuLimit(int id, BtlChr *c, BattleCommand *e)
 
     if (c->readPending != 0) {
         ret = 1;
-    } else if (c->pad3D7[0] != 0) {
+    } else if (c->params.pad3D7[0] != 0) {
         ret = (s8)c->fF5 != 0;
     } else {
         register BattleAction *sub __asm__("s0"); /* DEBT(REG): retain the first action in s0 across command lookups */
@@ -926,7 +926,7 @@ int MsSetRikkuLimit(int id, BtlChr *c, BattleCommand *e)
             MsSetSaveCommand(id, cmd, 1);
         }
         ret = tgt == 0;
-        c->pad3D7[0] = 1;
+        c->params.pad3D7[0] = 1;
     }
     return ret;
 }
@@ -935,26 +935,26 @@ void MsCheckLimitUp(int a, BtlChr *c)
 {
     int k;
 
-    if (c->f3D4 != 0) {
-        k = c->f3D5 & 1;
-        c->f27C = MsCheckRange(c->f27C + c->f3E8[k], 0, c->f27D);
-        c->f3A1 = MsCheckRange(c->f3A1 + c->f3E6[k], 0, 0x64);
+    if (c->params.f3D4 != 0) {
+        k = c->params.f3D5 & 1;
+        c->params.f27C = MsCheckRange(c->params.f27C + c->params.f3E8[k], 0, c->params.f27D);
+        c->params.f3A1 = MsCheckRange(c->params.f3A1 + c->params.f3E6[k], 0, 0x64);
     }
 }
 
 void MsSetLimitParty(int id, BtlChr *c) {
     int i;
-    c->f31C = 0;
+    c->params.f31C = 0;
     for (i = 0; i < 7; i++) {
         u8 k = D_003192B5[i];
         if (k != 0xFF && k != id) {
             BtlChr *t = MsGetChr(k);
             t->fA80 = c->fA80;
             t->f111 = c->f111;
-            t->f280 = c->f280;
-            t->f38C = c->f38C;
-            t->f38D = c->f38D;
-            t->f31C = MsGetNextCTB(t, c->fAA8, t->statusTurns[BTL_HASTE], t->statusTurns[BTL_SLOW]);
+            t->params.f280 = c->params.f280;
+            t->params.f38C = c->params.f38C;
+            t->params.f38D = c->params.f38D;
+            t->params.f31C = MsGetNextCTB(t, c->fAA8, t->params.statusTurns[BTL_HASTE], t->params.statusTurns[BTL_SLOW]);
         }
     }
 }

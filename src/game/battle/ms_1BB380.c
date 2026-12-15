@@ -167,9 +167,9 @@ int func_001BB930(int a, int b, u32 *o0, u32 *o1, u32 *o2, u32 *o3, u32 *o4, u32
     if (MsBtlChrNumCheck(id)) {
         int sub = MsGetChrCommand(id)->actionIndex;
         BtlChr *chr = MsGetChr(b);
-        int hp = chr->f290;
-        u16 st1 = chr->f2C6;
-        u16 st2 = chr->f2D6;
+        int hp = chr->params.currentHp;
+        u16 st1 = chr->params.f2C6;
+        u16 st2 = chr->params.f2D6;
         int i;
 
         for (i = 0; i < 2; i++) {
@@ -200,7 +200,7 @@ int func_001BB930(int a, int b, u32 *o0, u32 *o1, u32 *o2, u32 *o3, u32 *o4, u32
                         }
                     }
                     for (j = 0; j < 13; j++) {
-                        u8 *p = chr->statusTurns;
+                        u8 *p = chr->params.statusTurns;
                         u8 *q = e->statusTurns;
                         if (p[j] != q[j]) {
                             if (q[j] != 0) {
@@ -356,113 +356,113 @@ OfsTbl *MsGetComData(int id, int *base) {
 }
 
 void MsSetAutoStatus(BtlChr *c) {
-    u8 f2FE = c->f2FE;
-    u8 f2D2 = c->statusTurns[BTL_REGEN];
-    u8 f2D3 = c->statusTurns[BTL_HASTE];
+    u8 f2FE = c->params.f2FE;
+    u8 f2D2 = c->params.statusTurns[BTL_REGEN];
+    u8 f2D3 = c->params.statusTurns[BTL_HASTE];
     u16 m, m1, v, dst;
     int i;
 
-    c->autoStatus.flags = c->baseAutoStatus.flags;
-    c->autoStatus.timed = c->baseAutoStatus.timed;
-    c->autoStatus.flags2 = c->baseAutoStatus.flags2;
+    c->params.autoStatus.flags = c->params.baseAutoStatus.flags;
+    c->params.autoStatus.timed = c->params.baseAutoStatus.timed;
+    c->params.autoStatus.flags2 = c->params.baseAutoStatus.flags2;
     if ((u32)(f2FE - 1) < 2) {
-        c->autoStatus.flags |= c->extraAutoStatus.flags;
-        c->autoStatus.timed |= c->extraAutoStatus.timed;
-        c->autoStatus.flags2 |= c->extraAutoStatus.flags2;
+        c->params.autoStatus.flags |= c->params.extraAutoStatus.flags;
+        c->params.autoStatus.timed |= c->params.extraAutoStatus.timed;
+        c->params.autoStatus.flags2 |= c->params.extraAutoStatus.flags2;
     }
-    c->f2FF = f2FE;
-    m = c->autoStatus.flags;
-    v = c->f2C6;
-    dst = c->savedStatusFlags;
-    m1 = c->autoStatus.timed;
+    c->params.f2FF = f2FE;
+    m = c->params.autoStatus.flags;
+    v = c->params.f2C6;
+    dst = c->params.savedStatusFlags;
+    m1 = c->params.autoStatus.timed;
     for (i = 0; i < 12; i++) {
         if ((m >> i) & 1) {
             dst = (dst & ~(1 << i)) | (v & (1 << i));
             v |= 1 << i;
         }
     }
-    c->f2C6 = v;
-    c->savedStatusFlags = dst;
+    c->params.f2C6 = v;
+    c->params.savedStatusFlags = dst;
     for (i = 0; i < 13; i++) {
         if ((m1 >> i) & 1) {
-            c->savedStatusTurns[i] = c->statusTurns[i];
-            c->statusTurns[i] = 0xFF;
+            c->params.savedStatusTurns[i] = c->params.statusTurns[i];
+            c->params.statusTurns[i] = 0xFF;
         }
     }
-    if (f2D3 == 0 && c->statusTurns[BTL_HASTE] != 0 && c->statusTurns[BTL_SLOW] < 0xFF) {
-        c->statusTurns[BTL_SLOW] = 0;
+    if (f2D3 == 0 && c->params.statusTurns[BTL_HASTE] != 0 && c->params.statusTurns[BTL_SLOW] < 0xFF) {
+        c->params.statusTurns[BTL_SLOW] = 0;
     }
-    m = c->autoStatus.flags2;
-    v = c->f2D6;
-    dst = c->savedStatusFlags2;
+    m = c->params.autoStatus.flags2;
+    v = c->params.f2D6;
+    dst = c->params.savedStatusFlags2;
     for (i = 0; i < 16; i++) {
         if ((m >> i) & 1) {
             dst = (dst & ~(1 << i)) | (v & (1 << i));
             v |= 1 << i;
         }
     }
-    c->f2D6 = v;
-    c->savedStatusFlags2 = dst;
-    if (c->statusTurns[BTL_REGEN] != 0 && f2D2 == 0) {
-        c->f392 = 0;
+    c->params.f2D6 = v;
+    c->params.savedStatusFlags2 = dst;
+    if (c->params.statusTurns[BTL_REGEN] != 0 && f2D2 == 0) {
+        c->params.f392 = 0;
     }
 }
 
 void MsResetAutoStatus(BtlChr *c) {
-    u16 m1 = c->autoStatus.timed;
-    u16 m = c->autoStatus.flags;
-    u16 v = c->f2C6;
-    u16 src = c->savedStatusFlags;
+    u16 m1 = c->params.autoStatus.timed;
+    u16 m = c->params.autoStatus.flags;
+    u16 v = c->params.f2C6;
+    u16 src = c->params.savedStatusFlags;
     int i;
     for (i = 0; i < 12; i++) {
         if ((m >> i) & 1) {
             v = (v & ~(1 << i)) | (src & (1 << i));
         }
     }
-    c->f2C6 = v;
+    c->params.f2C6 = v;
     for (i = 0; i < 13; i++) {
         if ((m1 >> i) & 1) {
-            c->statusTurns[i] = c->savedStatusTurns[i];
+            c->params.statusTurns[i] = c->params.savedStatusTurns[i];
         }
     }
-    m = c->autoStatus.flags2;
-    v = c->f2D6;
-    src = c->savedStatusFlags2;
+    m = c->params.autoStatus.flags2;
+    v = c->params.f2D6;
+    src = c->params.savedStatusFlags2;
     for (i = 0; i < 16; i++) {
         if ((m >> i) & 1) {
             v = (v & ~(1 << i)) | (src & (1 << i));
         }
     }
-    c->f2D6 = v;
+    c->params.f2D6 = v;
 }
 
 void func_001BC158(BtlChr *p) {
     int i;
-    p->savedStatusFlags = 0;
+    p->params.savedStatusFlags = 0;
     for (i = 0; i < 13; i++) {
-        p->savedStatusTurns[i] = 0;
+        p->params.savedStatusTurns[i] = 0;
     }
-    p->savedStatusFlags2 = 0;
+    p->params.savedStatusFlags2 = 0;
 }
 
 u8 func_001BC190(int id) {
-    return MsGetChr(id)->f282;
+    return MsGetChr(id)->params.f282;
 }
 
 u8 func_001BC1B0(int id) {
-    return MsGetChr(id)->f283;
+    return MsGetChr(id)->params.f283;
 }
 
 int func_001BC1D0(int arg) {
     u8 id = arg;
-    return (MsGetChr(id)->flags278 >> 9) & 1;
+    return (MsGetChr(id)->params.flags278 >> 9) & 1;
 }
 
 int MsGetStatusThreat(int id) {
     int r = 0;
     BtlChr *c = MsGetChr(id);
-    if ((c->f2C6 >> 11) & 1) {
-        r = c->f286 == 0xFF;
+    if ((c->params.f2C6 >> 11) & 1) {
+        r = c->params.f286 == 0xFF;
     }
     return r;
 }

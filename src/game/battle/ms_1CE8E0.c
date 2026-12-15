@@ -26,7 +26,7 @@ s8 MsEffectGetTargetFlag(u8 id) {
 }
 
 int MsGetSummonerNum(int id) {
-    return MsGetChr((u8)id)->f391;
+    return MsGetChr((u8)id)->params.f391;
 }
 
 s8 func_001CE960(void) {
@@ -242,23 +242,23 @@ void MsStatusEffectCheck(int id) {
 
     if (c->fA8D == 0) {
         for (i = 0; i < 12; i++) {
-            MsStatusEffect(id, c, &D_0031FA18[i], (c->f2C6 >> i) & 1, c->statusEffects);
+            MsStatusEffect(id, c, &D_0031FA18[i], (c->params.f2C6 >> i) & 1, c->statusEffects);
         }
-        b = c->statusTurns;
+        b = c->params.statusTurns;
         for (i = 0; i < 13; i++) {
             MsStatusEffect(id, c, &D_0031FA50[i], b[i], c->statusEffects);
         }
         for (i = 0; i < 16; i++) {
-            MsStatusEffect(id, c, &D_0031FA88[i], (c->f2D6 >> i) & 1, c->statusEffects);
+            MsStatusEffect(id, c, &D_0031FA88[i], (c->params.f2D6 >> i) & 1, c->statusEffects);
         }
     }
     v = MsGetColorStatus(id);
-    c->f3B8 = v;
+    c->params.f3B8 = v;
     chr = c->chr;
-    if (v != c->f3BC && chr != 0) {
+    if (v != c->params.f3BC && chr != 0) {
         op_et_astatus_effect_change(chr, v);
     }
-    c->f3BC = v;
+    c->params.f3BC = v;
 }
 
 s32 func_001CF278(int unused0, s32 arg1, s32 arg2)
@@ -533,12 +533,12 @@ s32 func_001CFA38(s32 id, s32 v) {
                 if (v == 0) {
                     if ((D_003172F0.f20FE != 0) || (temp_2->f1C5 != 0)) {
                         var_18 = 0x35;
-                        if (temp_2->f280 == 0) {
+                        if (temp_2->params.f280 == 0) {
                             var_18 = temp_2->fAD1;
                         }
                     } else {
                         var_18 = 0x34;
-                        if (temp_2->f280 == 0) {
+                        if (temp_2->params.f280 == 0) {
                             var_18 = temp_2->fAD0;
                         }
                     }
@@ -612,7 +612,7 @@ int MsSetWeaponEffectAttribute(int id, BtlChr *c) {
     int i;
 
     if (c->fA8D == 0) {
-        int attr = c->f299;
+        int attr = c->params.f299;
         for (i = 0; i < 4; i++) {
             int on = 0;
             int eff_type = 0;
@@ -663,20 +663,20 @@ int func_001CFDB0(int unused, BtlChr *c) {
 
 int MsGetColorStatus(int id) {
     BtlChr *c = MsGetChr((u8)id);
-    int f = (c->f2C6 >> 1) & 1;
+    int f = (c->params.f2C6 >> 1) & 1;
     if (c->fA8E != 0) {
         f |= 2;
     }
-    if ((c->f2C6 >> 9) & 1) {
+    if ((c->params.f2C6 >> 9) & 1) {
         f |= 4;
     }
-    if (c->statusTurns[BTL_HASTE] != 0) {
+    if (c->params.statusTurns[BTL_HASTE] != 0) {
         f |= 8;
     }
-    if (c->statusTurns[BTL_SLOW] != 0) {
+    if (c->params.statusTurns[BTL_SLOW] != 0) {
         f |= 0x10;
     }
-    if ((c->f2D6 >> 10) & 1) {
+    if ((c->params.f2D6 >> 10) & 1) {
         f |= 0x20;
     }
     return f;
@@ -695,11 +695,11 @@ int func_001CFEC0(int id) {
         int b;
         BtlChr *c = MsGetChr(id);
         b = -1;
-        if ((c->f2D6 >> 6) & 1) {
+        if ((c->params.f2D6 >> 6) & 1) {
             a = 0x77;
             b = 0x48;
         }
-        if ((c->f2D6 >> 13) & 1) {
+        if ((c->params.f2D6 >> 13) & 1) {
             a = 0x77;
             b = 0x4A;
         }
@@ -720,7 +720,7 @@ int MsDeathEffectStart(int id, int kind) {
         BtlChr *c = MsGetChr(id);
         int se;
 
-        if (c->f3C1 == 3) {
+        if (c->params.f3C1 == 3) {
             kind = 1;
         }
         se = 0;

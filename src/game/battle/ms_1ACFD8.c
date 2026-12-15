@@ -442,9 +442,9 @@ void MsBattleFree(void) {
 }
 
 void func_001ADEA8(int i) {
-    if (D_003172F0.h32[i].handle != 0) {
-        func_0011D590(D_003172F0.h32[i].handle, 5);
-        D_003172F0.h32[i].handle = 0;
+    if (D_003172F0.sceneBanks[i].handle != 0) {
+        func_0011D590(D_003172F0.sceneBanks[i].handle, 5);
+        D_003172F0.sceneBanks[i].handle = 0;
     }
 }
 
@@ -1442,7 +1442,7 @@ s8 MsBattleCursorType(void) {
 
 u8 *func_001AF320(void) {
     if (D_003172F0.f10 != 0) {
-        return D_003172F0.h32[1].transferData;
+        return D_003172F0.sceneBanks[1].transferData;
     }
     return 0;
 }
@@ -1622,7 +1622,7 @@ int func_001AF948(int idx) {
 }
 
 void func_001AF990(void) {
-    D_003172F0.h32[0] = D_003172F0.h32[1];
+    D_003172F0.sceneBanks[0] = D_003172F0.sceneBanks[1];
     D_003172F0.f10 = 0;
-    D_003172F0.h32[1].handle = 0;
+    D_003172F0.sceneBanks[1].handle = 0;
 }

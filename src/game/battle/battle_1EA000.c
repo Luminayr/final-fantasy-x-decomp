@@ -227,7 +227,7 @@ int func_001EA858(Actor *a, AtelOpState *unused, ScriptCtx *ctx) {
 
     if (id != 0xFF) {
         c = MsGetChr(id);
-        v = MsAutoCommandStatusCheck(c, 0, c->f28B == 0, 1);
+        v = MsAutoCommandStatusCheck(c, 0, c->params.f28B == 0, 1);
         func_002EF240(D_0056FC98, id, x, MsGetChrBit(id, y, 0, 1), v);
         if (v != 0 && D_0031731A == 0) {
             MsActCommandAdd(id, x, MsGetChrBit(id, y, 0, 1), 0, -1);
@@ -627,7 +627,7 @@ int func_001EBB60(Actor *a, AtelOpState *unused, ScriptCtx *ctx) {
     dst = MsGetChr(y);
     src = MsGetChr(x);
     for (i = 0; i < 0x28; i++) {
-        dst->f200[i] = src->f200[i];
+        dst->params.name[i] = src->params.name[i];
     }
     dst->fA95 = src->fA95;
     return 0;
@@ -645,7 +645,7 @@ int func_001EBC40(Actor *a, AtelOpState *unused, ScriptCtx *ctx) {
     }
     if (src != 0) {
         for (i = 0; i < 0x28; i++) {
-            c->f200[i] = src[i];
+            c->params.name[i] = src[i];
         }
     }
     return 0;
@@ -686,7 +686,7 @@ int func_001EBEB0(Actor *a, AtelOpState *unused, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
     int id = *func_00144158(a);
     v = func_001B8198(id, v, 0, 1);
-    MsGetChr(id)->f391 = v;
+    MsGetChr(id)->params.f391 = v;
     return v;
 }
 
@@ -912,12 +912,12 @@ int func_001EC8A8(Actor *a, AtelOpState *unused, ScriptCtx *ctx)
     int y = AtelPopStackInteger(a, ctx);
 
     if (D_006632A8 == 0) {
-        c->f3D4 = 1;
-        c->f3D5 = 0;
-        c->f3E6[0] = x;
-        c->f3E6[1] = x;
-        c->f3E8[0] = y;
-        c->f3E8[1] = y;
+        c->params.f3D4 = 1;
+        c->params.f3D5 = 0;
+        c->params.f3E6[0] = x;
+        c->params.f3E6[1] = x;
+        c->params.f3E8[0] = y;
+        c->params.f3E8[1] = y;
     }
     return id;
 }
@@ -928,12 +928,12 @@ int func_001EC950(Actor *a, AtelOpState *unused, ScriptCtx *ctx) {
     int q = AtelPopStackInteger(a, ctx);
     int r = AtelPopStackInteger(a, ctx);
     int s = AtelPopStackInteger(a, ctx);
-    c->f3E8[1] = s;
-    c->f3D4 = 1;
-    c->f3E6[0] = p;
-    c->f3E8[0] = q;
-    c->f3E6[1] = r;
-    c->f3D5 = 0;
+    c->params.f3E8[1] = s;
+    c->params.f3D4 = 1;
+    c->params.f3E6[0] = p;
+    c->params.f3E8[0] = q;
+    c->params.f3E6[1] = r;
+    c->params.f3D5 = 0;
     return 0;
 }
 
@@ -1247,7 +1247,7 @@ s8 func_001ED5B0(Actor *arg0)
 
     id = *func_00144158(arg0);
     chr = MsGetChr((s32) id);
-    if ((chr->statusTurns[BTL_SLEEP] != 0) && (chr->f1C5 != 0))
+    if ((chr->params.statusTurns[BTL_SLEEP] != 0) && (chr->f1C5 != 0))
     {
         saved_flag = chr->f34;
         saved_value = chr->f1B0;
@@ -1765,7 +1765,7 @@ int func_001EE590(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     SaveEquipment *q;
 
     for (i = 0; i < 2; i++) {
-        q = MsGetSaveWeapon(c->item252[i], 0);
+        q = MsGetSaveWeapon(c->params.equipmentIds[i], 0);
         if (q != 0 && (q->flags >> 3 & 1)) {
             found = 1;
         }

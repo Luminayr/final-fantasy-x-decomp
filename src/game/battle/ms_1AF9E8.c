@@ -85,7 +85,7 @@ void MsBtlReadCueRegist(int a, int b, int c, int d, int e);
 
 void MsBtlReadManage(void)
 {
-    Gs32 *s;
+    BattleSceneBank *s;
     int i;
     BtlChr *c;
     int id;
@@ -94,7 +94,7 @@ void MsBtlReadManage(void)
         D_003172F0.f49--;
         return;
     }
-    s = &D_003172F0.h32[1];
+    s = &D_003172F0.sceneBanks[1];
     switch (D_003172F0.f10) {
     case 4:
         if (AtelIsCallbackQue() != 0) {
@@ -139,13 +139,13 @@ void MsBtlReadManage(void)
         D_003172F0.f20FC = 1;
         MsCalcChrDirAll();
         D_003172F0.f210C = MsGetFirstAttack(0x20);
-        MsAtelRegist(0, D_003172F0.s198A, D_003172F0.h32[0].script);
+        MsAtelRegist(0, D_003172F0.s198A, D_003172F0.sceneBanks[0].script);
         MsAtelRegist(0, D_003172F0.s198A, s->script);
         func_001B1700(0);
         if (D_003172F0.f53 != 0xFF) {
             D_003172F0.f210C = D_003172F0.f53;
         }
-        func_002D8778(D_003172F0.h32[1].p1C[1] == 1);
+        func_002D8778(D_003172F0.sceneBanks[1].scene->b1 == 1);
         if (_save_3d14.w3D14 < 0xFFFFFFF && D_003172F0.f2115 != 2) {
             _save_3d14.w3D14++;
         }
@@ -214,7 +214,7 @@ void MsBtlReadManage(void)
         D_003172F0.f10 = 16;
     case 16:
         D_003172F0.f10 = 17;
-        func_001B0AB0(s->p1C[2]);
+        func_001B0AB0(s->scene->soundBank);
         break;
     case 19:
         for (i = 0; i < 18; i++) {
@@ -275,12 +275,11 @@ void MsBtlBridgeEvent2Btl(void);
 void AtelEventRemoveForBattle(int v);
 extern char D_0056E230[];
 extern char D_0056E248[];
-int MsGetChrID(BtlChr *c);
 void func_001B0460(CdReadRequest *req);
 
 int MsBtlReadSetScene(void) {
     s8 flag = D_003172F0.f2109;
-    Gs32 *s = &D_003172F0.h32[1];
+    BattleSceneBank *s = &D_003172F0.sceneBanks[1];
     MsSceneHeader *p = s->handle;
     int off1;
     int off2;
@@ -288,7 +287,7 @@ int MsBtlReadSetScene(void) {
 
     s->script = (ScrBlobQ *)((u8 *)p + p->scriptOffset);
     s->requests = (MsAtelRequestTable *)((u8 *)p + p->requestOffset);
-    s->p1C = (s8 *)p + p->flagsOffset;
+    s->scene = (BattleSceneConfig *)((u8 *)p + p->flagsOffset);
     s->data = (u8 *)p + p->dataOffset;
     s->messages = 0;
     s->transferData = 0;
@@ -307,7 +306,7 @@ int MsBtlReadSetScene(void) {
         }
     }
     s->actorCount = s->requests->actorCount;
-    D_003172F0.f20FE = s->p1C[3];
+    D_003172F0.f20FE = s->scene->mode;
     if (flag == 0 && FFXIsDebug() != 0) {
         func_20471E0();
     }
@@ -494,7 +493,7 @@ int MsCDreadWeapon(int id, BtlChr *c, int mode) {
             int val;
             int q;
             GetCD()->f10(0x28);
-            val = (u8)MsGetSaveWeapon(c->item252[0], 0)->fC;
+            val = (u8)MsGetSaveWeapon(c->params.equipmentIds[0], 0)->fC;
             q = (val / 10) * 8 - 1;
             file = q + (val % 10);
         } else {
@@ -607,7 +606,7 @@ void MsBtlReadPlayerProcess(int id, int mode) {
     c->f38 = 1;
     c->fABC = 0;
     c->f40 = 1.0f;
-    c->f3BC = -1;
+    c->params.f3BC = -1;
     MsEffectResetMotionDisable(c);
     f04 = c->f04;
     if (mode != 2) {
@@ -661,29 +660,29 @@ void MsBtlReadPlayerProcess(int id, int mode) {
 void MsBtlReadMonsterProcess(int id, int mode) {
     BtlChr *c = MsGetChr(id);
     int f04 = c->f04;
-    if (c->fE != 0xFFFF && (s8)c->pad24[0] != 0) {
+    if (c->fE != 0xFFFF && c->f24 != 0) {
         int mot;
         c->f38 = 1;
         MsEffectResetMotionDisable(c);
-        if ((s8)c->padA96[1] != 0) {
-            switch (c->f282) {
+        if (c->fA97 != 0) {
+            switch (c->params.f282) {
             case 0x14:
-                c->f283 = D_0065FF78;
+                c->params.f283 = D_0065FF78;
                 D_0065FF78++;
                 break;
             case 0x15:
-                c->f283 = D_0065FF7C;
+                c->params.f283 = D_0065FF7C;
                 D_0065FF7C++;
                 break;
             case 0x16:
-                c->f283 = D_0065FF80;
+                c->params.f283 = D_0065FF80;
                 D_0065FF80++;
                 break;
             case 0x17:
-                c->f283 = 0;
+                c->params.f283 = 0;
                 break;
             default:
-                c->f283 = 1;
+                c->params.f283 = 1;
                 break;
             }
         }

@@ -103,7 +103,7 @@ u8 func_001B5560(int arg) {
 
 u8 func_001B55A0(u8 id) {
     if (MsBtlChrNumCheck(id)) {
-        return MsGetChr(id)->f27B;
+        return MsGetChr(id)->params.f27B;
     }
     return 0;
 }
@@ -111,7 +111,7 @@ u8 func_001B55A0(u8 id) {
 int MsGetChrLimitGauge(int arg) {
     u8 id = arg;
     if (MsBtlChrNumCheck(id)) {
-        return MsGetChr(id)->f27C;
+        return MsGetChr(id)->params.f27C;
     }
     return 0;
 }
@@ -127,7 +127,7 @@ s32 MsGetChrMotionSignal(int arg) {
 int MsGetChrLimitGaugeMax(int arg) {
     u8 id = arg;
     if (MsBtlChrNumCheck(id)) {
-        return MsGetChr(id)->f27D;
+        return MsGetChr(id)->params.f27D;
     }
     return 0;
 }

@@ -337,7 +337,7 @@ void *MsBtlWeaponRegist(int chr_id, int a1, int slot)
     int f32;
     int created = 0;
     BtlChr *wep = MsGetWeapon(chr_id, slot);
-    int model = MsGetSaveWeaponModel(chr->item252[slot]);
+    int model = MsGetSaveWeaponModel(chr->params.equipmentIds[slot]);
     Chr *hdl;
 
     if (wep->f04 != model) {

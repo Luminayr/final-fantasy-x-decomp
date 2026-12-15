@@ -245,7 +245,7 @@ int MsMenuCheckLook(void) {
     }
     for (i = 0; i < 18; i++) {
         BtlChr *c = MsGetChr(i);
-        if ((c->f37C & 1) && c->fA8C == 0 && MsAutoCommandStatusCheck(c, 1, 1, 0) != 0) {
+        if ((c->params.abilityFlags[0] & 1) && c->fA8C == 0 && MsAutoCommandStatusCheck(c, 1, 1, 0) != 0) {
             return -1;
         }
     }
@@ -259,7 +259,7 @@ int MsMenuCheckChrLook(int id)
     if (D_00317335 == 0) {
         id &= 0xFF;
         c = MsGetChr(id);
-        if (MsGetRamChrMonster(id) == 0 || ((c->flags278 >> 3) & 1)) {
+        if (MsGetRamChrMonster(id) == 0 || ((c->params.flags278 >> 3) & 1)) {
             return 0;
         }
     }
@@ -269,60 +269,60 @@ int MsMenuCheckChrLook(int id)
 int MsMenuCheckChrLive(int arg)
 {
     u8 id = arg;
-    return MsGetChr(id)->f2D6 & 1;
+    return MsGetChr(id)->params.f2D6 & 1;
 }
 
 u8 func_001DC220(u8 id)
 {
-    return MsGetChr(id)->f29A;
+    return MsGetChr(id)->params.f29A;
 }
 
 u8 func_001DC240(u8 id)
 {
-    return MsGetChr(id)->f29B;
+    return MsGetChr(id)->params.f29B;
 }
 
 u8 func_001DC260(u8 id)
 {
-    return MsGetChr(id)->f29C;
+    return MsGetChr(id)->params.f29C;
 }
 
 u8 func_001DC280(u8 id)
 {
-    return MsGetChr(id)->f29D;
+    return MsGetChr(id)->params.f29D;
 }
 
 int MsMenuBitStatus(int arg)
 {
     u8 id = arg;
-    return MsGetChr(id)->f2C6;
+    return MsGetChr(id)->params.f2C6;
 }
 
 u8 *MsMenuCountStatus(int arg)
 {
     u8 id = arg;
-    return MsGetChr(id)->statusTurns;
+    return MsGetChr(id)->params.statusTurns;
 }
 
 int MsMenuBitStatus2(int arg)
 {
     u8 id = arg;
-    return MsGetChr(id)->f2D6;
+    return MsGetChr(id)->params.f2D6;
 }
 
 u8 *func_001DC300(u8 id)
 {
-    return &MsGetChr(id)->statusResist[0];
+    return &MsGetChr(id)->params.statusResist[0];
 }
 
 u8 *func_001DC320(u8 id)
 {
-    return &MsGetChr(id)->statusResist[12];
+    return &MsGetChr(id)->params.statusResist[12];
 }
 
 u16 func_001DC340(u8 id)
 {
-    return MsGetChr(id)->f31A;
+    return MsGetChr(id)->params.f31A;
 }
 
 typedef struct {
@@ -344,7 +344,7 @@ int MsCheckLeftWindow(int id)
             ComData26 *com = (void *)_CheckLeft_MsGetComData(cmd, 0);
             if (MsGetCommandUse(id, cmd) == 0) {
                 if (com->f26 != 0) {
-                    if (c->f27C >= c->f27D || D_003172F0.f3C != 0) {
+                    if (c->params.f27C >= c->params.f27D || D_003172F0.f3C != 0) {
                         ret |= 2;
                     }
                 } else {
@@ -382,10 +382,10 @@ void *MsGetMenuChrInfo(int id, int kind)
             idx = 0xFF;
             switch (kind) {
             case 1:
-                idx = chr->padC28[0xC];
+                idx = chr->infoIndex;
                 break;
             case 2:
-                idx = chr->padC28[0xD];
+                idx = chr->detailIndex;
                 break;
             }
             if (idx != 0xFF && tbl != 0) {
@@ -430,7 +430,7 @@ int MsMenuGetChrSkipCommand(int id)
     if (D_003172F0.f52 != 0) {
         r = 0xFF;
     } else if (D_003172F0.f2130 != 0) {
-        r = MsGetChr(id)->f388;
+        r = MsGetChr(id)->params.f388;
     }
     return r;
 }

@@ -108,23 +108,6 @@ extern char D_0056FC98[];
 extern s8 D_0031731A; /* also in s4.h */
 void MsReturnParty(void);
 
-/* DEBT(TYPE): BtlChr seen from +0x200 (the original code reaches these members through a sub-struct at 0x200;
-   offsets below are relative to it: 0x52 = BtlChr.item252, 0x90 = f290, 0x198 = f398) */
-typedef struct BtlChr200 {
-    u8 pad0[0x52];
-    u8 b52;
-    u8 b53;
-    u8 pad54[0x7B - 0x54];
-    u8 b7B;
-    u8 b7C;
-    u8 b7D;
-    u8 pad7E[0x90 - 0x7E];
-    s32 w90;
-    s32 w94;
-    u8 pad98[0x198 - 0x98];
-    u8 b198;
-} BtlChr200;
-
 /* c_1E08F0 */
 int Ch_ModelPurgePacket(Chr *c, int a);
 

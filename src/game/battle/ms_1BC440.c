@@ -333,7 +333,7 @@ void func_001BD028(void) {
     int i;
     if (MsGetChrTop() != 0) {
         for (i = 0; i < 0x1F; i++) {
-            MsGetChr(i)->f290 = 1;
+            MsGetChr(i)->params.currentHp = 1;
             MsSetChrWeak(i, -1);
         }
     }
@@ -345,9 +345,9 @@ void func_001BD088(int flag) {
         for (i = 0; i < 0x12; i++) {
             BtlChr *c = MsGetChr(i);
             if (flag != 0) {
-                c->f290 = 1;
+                c->params.currentHp = 1;
             } else {
-                c->f290 = c->f254;
+                c->params.currentHp = c->params.maxHp;
             }
             MsSetChrWeak(i, -1);
         }
@@ -360,9 +360,9 @@ void func_001BD108(int flag) {
         for (i = 0x14; i < 0x1C; i++) {
             BtlChr *c = MsGetChr(i);
             if (flag != 0) {
-                c->f290 = 1;
+                c->params.currentHp = 1;
             } else {
-                c->f290 = c->f254;
+                c->params.currentHp = c->params.maxHp;
             }
             MsSetChrWeak(i, -1);
         }
@@ -1067,7 +1067,6 @@ void func_001BE878(void) {
 /* DEBT(NAME): views of the tables read by MsSetSaveParam, members named by offset */
 typedef struct { u8 pad0[0x18]; u8 b18[0x12]; } SspRate; /* D_003172F0.p68 entry: growth rates (multiplier/divisor pairs) */
 typedef struct { u16 h0; u16 h2; u8 b4[7]; } SspMin;     /* D_003172F0.p78 entry: minimum stats per battle-count rank */
-typedef struct { u8 pad0[0x55]; u8 b55; u16 h56; u8 pad58[0xA]; u16 h62[3]; } SspAbil; /* D_003172F0.p74 entry (auto ability) */
 typedef struct { s32 w0; s32 w4; s32 count; } SspMenu;   /* D_0031D1DC; count is D_0031D1E4 (MsGetSaveBattleCount) */
 
 SphereGridBonuses *MsGetChrAbilityMap(int i, PartyStatBlock *out);
@@ -1176,18 +1175,18 @@ void MsSetSaveParam(int id)
                 int ab = w->abilities[j];
 
                 if (ab != 0 && ab != 0xFF) {
-                    SspAbil *g = MsGetExcelData(ab & 0xFFF, D_003172F0.p74, 0);
+                    BattleAutoAbility *g = MsGetExcelData(ab & 0xFFF, D_003172F0.p74, 0);
                     int bits, v;
 
                     {
                         u16 *d = &p->h4A;
 
                         for (k = 0; k < 3; k++) {
-                            d[k] |= g->h62[k];
+                            d[k] |= g->abilityFlags[k];
                         }
                     }
-                    bits = g->h56;
-                    v = g->b55;
+                    bits = g->statMask;
+                    v = g->statPercent;
                     for (k = 0; k < 14; k++) {
                         if ((bits >> k) & 1) {
                             pct.values[k] += v;

@@ -1926,6 +1926,7 @@ void MsAtelCamInit(void);
 BattleFieldEntry *MsBtlListField(int i);
 float func_001D3350(BtlChr *chr, float angle);
 BtlChr *MsGetChr(int id);
+int MsGetChrID(BtlChr *chr);
 void MsGetItem(int attacker, BtlChr *target, BtlItemSlot *items, int overkill, int flags);
 Chr *MsBtlChrRegist(int a, s32 model);
 int func_001B5730(int);

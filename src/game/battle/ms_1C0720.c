@@ -35,7 +35,7 @@ int MsSetFirstCTB(int mode)
     min = -1;
     for (i = 0; i < 0x1F; i++) {
         c = MsGetChr(i);
-        c->f31D = MsGetRomCTBcount(c->f26C) * 3;
+        c->params.f31D = MsGetRomCTBcount(c->params.agility) * 3;
     }
     for (i = 0; i < 0x12; i++) {
         c = MsGetChr(i);
@@ -44,17 +44,17 @@ int MsSetFirstCTB(int mode)
             v = 0;
             break;
         case 2:
-            v = c->f31D;
+            v = c->params.f31D;
             break;
         default:
-            base = MsGetRomCTBbase(c->f26C);
-            v = c->f31D - brnd(MsGetRndChr(i, 0)) % (base->pad1[0] + 1); /* DEBT(NAME): TblEnt byte 1 */
+            base = MsGetRomCTBbase(c->params.agility);
+            v = c->params.f31D - brnd(MsGetRndChr(i, 0)) % (base->pad1[0] + 1); /* DEBT(NAME): TblEnt byte 1 */
             break;
         }
-        c->f31C = func_001C0AB0((int)c, !((c->f37C >> 1) & 1) ? v : 0, c->statusTurns[BTL_HASTE], c->statusTurns[BTL_SLOW]);
+        c->params.f31C = func_001C0AB0((int)c, !((c->params.abilityFlags[0] >> 1) & 1) ? v : 0, c->params.statusTurns[BTL_HASTE], c->params.statusTurns[BTL_SLOW]);
         if (c->fA88 != 0) {
-            if (min < 0 || c->f31C < min) {
-                min = c->f31C;
+            if (min < 0 || c->params.f31C < min) {
+                min = c->params.f31C;
             }
         }
     }
@@ -62,28 +62,28 @@ int MsSetFirstCTB(int mode)
         c = ((BtlChr *(*)(int))MsGetMon)(i); /* DEBT(CAST): MsGetMon takes u8; the index is passed unmasked */
         switch (mode) {
         case 1:
-            v = c->f31D;
+            v = c->params.f31D;
             break;
         case 2:
             v = 0;
             break;
         default:
-            v = c->f31D * 100 / (100 - brnd(MsGetRndChr(i + 0x14, 0)) % 11);
+            v = c->params.f31D * 100 / (100 - brnd(MsGetRndChr(i + 0x14, 0)) % 11);
             v = v > -1 ? v : 0;
             break;
         }
-        flags = c->f37C; /* DEBT(FAKE): permuter-found temp; matches the monster-loop register use. */
-        c->f31C = func_001C0AB0((int)c, !((flags >> 1) & 1) ? v : 0, c->statusTurns[BTL_HASTE], c->statusTurns[BTL_SLOW]);
+        flags = c->params.abilityFlags[0]; /* DEBT(FAKE): permuter-found temp; matches the monster-loop register use. */
+        c->params.f31C = func_001C0AB0((int)c, !((flags >> 1) & 1) ? v : 0, c->params.statusTurns[BTL_HASTE], c->params.statusTurns[BTL_SLOW]);
         if (c->fA88 != 0) {
-            if (min < 0 || c->f31C < min) {
-                min = c->f31C;
+            if (min < 0 || c->params.f31C < min) {
+                min = c->params.f31C;
             }
         }
     }
     for (i = 0; i < 0x1F; i++) {
         c = MsGetChr(i);
         if (c->fA88 != 0) {
-            c->f31C -= min;
+            c->params.f31C -= min;
         }
     }
     return min;
@@ -91,7 +91,7 @@ int MsSetFirstCTB(int mode)
 
 int MsGetNextCTB(BtlChr *c, int a, int b, int d) {
     int m = a > 0 ? a : 1;
-    return func_001C0AB0((int)c, MsGetRomCTBcount(c->f26C) * m, b, d);
+    return func_001C0AB0((int)c, MsGetRomCTBcount(c->params.agility) * m, b, d);
 }
 
 int func_001C0AB0(int a, int b, int half, int dbl) {
@@ -118,7 +118,7 @@ int MsCalcWeakLevel(int a, int b) {
 
 int MsSetChrWeak(int id, int mode) {
     BtlChr *c = MsGetChr(id);
-    int s = MsCalcWeakLevel(c->f290, c->f254);
+    int s = MsCalcWeakLevel(c->params.currentHp, c->params.maxHp);
     int t;
 
     if (c->f110 != 0) {
@@ -127,7 +127,7 @@ int MsSetChrWeak(int id, int mode) {
         mode = s;
         t = 0;
         if (mode == 0) {
-            if (c->statusTurns[BTL_SLEEP] != 0 || c->statusTurns[BTL_SILENCE] != 0 || c->statusTurns[BTL_DARKNESS] != 0) {
+            if (c->params.statusTurns[BTL_SLEEP] != 0 || c->params.statusTurns[BTL_SILENCE] != 0 || c->params.statusTurns[BTL_DARKNESS] != 0) {
                 mode = 1;
             }
         }
@@ -150,14 +150,14 @@ int MsSetChrWeak(int id, int mode) {
             }
         }
     }
-    c->f2FE = s;
-    c->f2FD = mode;
+    c->params.f2FE = s;
+    c->params.f2FD = mode;
     return mode;
 }
 
 int MsGetChrVigor(int id) {
     BtlChr *c = MsGetChr(id);
-    if (MsCalcWeakLevel(c->f290, c->f254) == 0 && MsGetChrStatDeath(id) == 0) {
+    if (MsCalcWeakLevel(c->params.currentHp, c->params.maxHp) == 0 && MsGetChrStatDeath(id) == 0) {
         if (MsGetChrStatStone(id) == 0) {
             return 1;
         }

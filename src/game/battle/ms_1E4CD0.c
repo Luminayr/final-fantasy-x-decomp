@@ -373,15 +373,15 @@ u8 *MsGetTargetSortList(int chr_id, int *out_cnt, int mode) {
             u8 t = list[i];
             chr = MsGetChr(t);
             func_001B6790(t, v2);
-            *(float *)chr->padC28 = func_001E5B70(mode, v1, v0, v2);
+            chr->selectionScore = func_001E5B70(mode, v1, v0, v2);
         }
         for (i = 0; i < cnt - 1; i++) {
             int best = -1;
             float best_v = 0.0f;
             for (j = i; j < cnt; j++) {
                 chr = MsGetChr(list[j]);
-                if (best < 0 || *(float *)chr->padC28 < best_v) {
-                    best_v = *(float *)chr->padC28;
+                if (best < 0 || chr->selectionScore < best_v) {
+                    best_v = chr->selectionScore;
                     best = j;
                 }
             }
@@ -439,7 +439,7 @@ void func_001E5CD0(int v)
 }
 
 int MsGetSummonEnergy(int id) {
-    return MsGetChr(id)->f3A1;
+    return MsGetChr(id)->params.f3A1;
 }
 
 int MsCheckSummon(int id, BtlChr *c, int a, BattleCommand *e) {
@@ -955,7 +955,7 @@ s32 func_001E6D18(Actor *arg0, AtelOpState *arg1, ScriptCtx *arg2) {
     temp_19 = AtelPopStackInteger(arg0, arg2);
     temp_18 = AtelPopStackInteger(arg0, arg2);
     temp_17 = func_001E6CF8(AtelPopStackInteger(arg0, arg2));
-    temp_16 = D_003172F0.h32[1].messages;
+    temp_16 = D_003172F0.sceneBanks[1].messages;
     D_003172F0.f1980 = temp_18;
     if (temp_16 != 0) {
         func_00217610(temp_17, (u8 *)temp_16 + temp_16[temp_18 * 2 + MsGetSaveConfigHiragana()].ofs, temp_19, temp_20, temp_21);
@@ -976,7 +976,7 @@ s32 func_001E6E08(Actor *arg0, AtelOpState *arg1, ScriptCtx *arg2) {
     temp_19 = AtelPopStackInteger(arg0, arg2);
     temp_18 = AtelPopStackInteger(arg0, arg2);
     temp_17 = func_001E6CF8(AtelPopStackInteger(arg0, arg2));
-    temp_16 = D_003172F0.h32[0].messages;
+    temp_16 = D_003172F0.sceneBanks[0].messages;
     D_003172F0.f1980 = temp_18;
     if (temp_16 != 0) {
         if (func_001BD320() != 0) {
@@ -995,7 +995,7 @@ int func_001E6F08(Actor *a, AtelOpState *unused, ScriptCtx *ctx)
     V3TxtOfs *p;
 
     g->f1980 = x;
-    p = g->h32[1].messages;
+    p = g->sceneBanks[1].messages;
     if (p != 0) {
         func_002176B0(y, (u8 *)p + p[x * 2 + MsGetSaveConfigHiragana()].ofs);
     }
@@ -1020,7 +1020,7 @@ int func_001E7000(Actor *a, AtelOpState *unused, ScriptCtx *ctx)
     V3TxtOfs *p;
 
     g->f1980 = x;
-    p = g->h32[1].messages;
+    p = g->sceneBanks[1].messages;
     if (p != 0) {
         func_002177B0(y, (u8 *)p + p[x * 2 + MsGetSaveConfigHiragana()].ofs);
     }
@@ -1033,7 +1033,7 @@ int func_001E7098(Actor *a, AtelOpState *unused, ScriptCtx *ctx) {
     GameState *g = &D_003172F0;
     V3TxtOfs *p;
     g->f1980 = x;
-    p = g->h32[0].messages;
+    p = g->sceneBanks[0].messages;
     if (p != 0 && func_001BD320() != 0) {
         func_002177B0(y, (u8 *)p + p[x * 2 + MsGetSaveConfigHiragana()].ofs);
     }

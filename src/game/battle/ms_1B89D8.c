@@ -11,8 +11,6 @@
 #include "ffx/w4.h"
 #undef MsGetExcelData
 
-extern S2BitChr *_ms_GetBitChr(int) __asm__("MsGetChr");
-
 float func_001B89D8(int a, int b) {
     float va[4];
     float vb[4];
@@ -77,12 +75,12 @@ void MsBtlFreeItemMem(void) {
     }
 }
 
-int MsGetChrID(V2CmdRef *o)
+int MsGetChrID(BtlChr *o)
 {
     int a = 0;
     int b = 0;
     int r = 0;
-    int cmd = o->cmd;
+    int cmd = o->fE;
     int i = cmd & 0xFFF;
 
     switch (cmd >> 12) {
@@ -90,7 +88,7 @@ int MsGetChrID(V2CmdRef *o)
         b = D_00319478[i];
         if (i == 6 && func_0014ABB0(6) != 0) {
             a = 0x29;
-            o->b1D = 0;
+            o->weaponVisible = 0;
         } else {
             a = b;
         }
@@ -102,8 +100,8 @@ int MsGetChrID(V2CmdRef *o)
         a = b;
         break;
     }
-    o->w08 = b;
-    o->w04 = a;
+    o->f08 = b;
+    o->f04 = a;
     return r;
 }
 
@@ -123,8 +121,8 @@ void MsCheckStatus(void) {
     for (i = 0; i < 0x1F; i++) {
         BtlChr *c = MsGetChr(i);
         if (c->f10 != 0) {
-            c->f290 = MsCheckRange(c->f290, 0, c->f254);
-            c->f294 = MsCheckRange(c->f294, 0, c->f258);
+            c->params.currentHp = MsCheckRange(c->params.currentHp, 0, c->params.maxHp);
+            c->params.currentMp = MsCheckRange(c->params.currentMp, 0, c->params.maxMp);
         }
     }
 }
@@ -135,482 +133,211 @@ int MsSetChrImageDamageAttack(void *c);
 void MsSetRamChrAbility(int id, BtlChr *chr);
 void func_001BA720(int id);
 
-typedef struct {
-    u8 name[0x28];
-    u8 pad28[0x50 - 0x28];
-    u8 b50;
-    u8 b51;
-    u8 b52[2];
-    s32 w54;
-    s32 w58;
-    s32 w5C;
-    s32 w60;
-    s32 w64;
-    u8 b68;
-    u8 b69;
-    u8 b6A;
-    u8 b6B;
-    u8 b6C;
-    u8 b6D;
-    u8 b6E;
-    u8 b6F;
-    u8 pad70[8];
-    u16 h78;
-    u8 b7A;
-    u8 b7B;
-    u8 b7C;
-    u8 b7D;
-    u8 pad7E[3];
-    u8 b81;
-    u8 b82;
-    u8 b83;
-    u8 pad84;
-    u8 b85;
-    u8 b86;
-    u8 b87;
-    u8 b88;
-    u8 b89;
-    u8 pad8A[2];
-    s32 w8C;
-    s32 w90;
-    s32 w94;
-    u8 pad98;
-    u8 b99;
-    u8 b9A;
-    u8 b9B;
-    u8 b9C;
-    u8 b9D;
-    u8 pad9E[0xC6 - 0x9E];
-    u16 hC6;
-    u8 padC8[0xD6 - 0xC8];
-    u16 hD6;
-    u8 padD8[0xEA - 0xD8];
-    u16 hEA;
-    u8 padEC[2];
-    u16 hEE;
-    u16 hF0;
-    u16 hF2;
-    u16 hF4;
-    u16 hF6;
-    u16 hF8;
-    u16 hFA;
-    u8 bFC;
-    u8 padFD[4];
-    u8 b101[0x19];
-    u16 h11A;
-    u8 pad11C[0x150 - 0x11C];
-    u16 h150[0x16];
-    u8 pad17C[0x186 - 0x17C];
-    u16 h186;
-    u16 h188;
-    u8 pad18A[7];
-    u8 b191;
-    u8 pad192;
-    u8 b193;
-    u8 b194;
-    u8 pad195;
-    u16 captureId;
-    u8 b198;
-    u8 b199;
-    u8 pad19A[7];
-    u8 b1A1;
-    u8 pad1A2[2];
-    s32 w1A4;
-    s32 w1A8;
-    u8 pad1AC[0x1BC - 0x1AC];
-    s32 w1BC;
-    u8 pad1C0[0x1CC - 0x1C0];
-    float f1CC;
-    u8 pad1D0[2];
-    u16 h1D2;
-    u8 pad1D4[5];
-    u8 b1D9;
-    u8 pad1DA[0x1EC - 0x1DA];
-} BtlChrSub200;
-
-typedef struct {
-    u8 pad00[0x04];
-    s32 w04;
-    s32 w08;
-    u8 b0C;
-    u8 b0D;
-    u16 h0E;
-    s8 b10;
-    s8 b11;
-    u8 pad12;
-    u8 b13;
-    u8 b14;
-    s8 b15;
-    s8 b16[4];
-    u8 pad1A;
-    s8 b1B;
-    s8 b1C;
-    s8 b1D;
-    s8 b1E;
-    u8 pad1F;
-    s8 b20;
-    s8 b21;
-    s8 b22;
-    s8 b23;
-    s8 b24;
-    s8 b25;
-    s8 b26;
-    s8 b27;
-    s8 b28;
-    u8 pad29;
-    s8 b2A;
-    s8 b2B;
-    s8 b2C;
-    s8 b2D;
-    s8 b2E[4];
-    s8 b32;
-    u8 pad33;
-    s8 b34;
-    u8 pad35[2];
-    s8 b37;
-    u8 pad38;
-    s8 b39;
-    u8 pad3A[6];
-    float f40;
-    float f44;
-    BattleMonsterFile *monsterFile;
-    u8 pad4C[0x60 - 0x4C];
-    float f60;
-    float f64;
-    float f68;
-    float f6C;
-    u8 pad70[0xB0 - 0x70];
-    u8 bB0;
-    u8 bB1;
-    u8 bB2;
-    u8 padB3[2];
-    s8 bB5;
-    s8 bB6;
-    u8 padB7;
-    s8 bB8;
-    s8 bB9;
-    u8 padBA[2];
-    s16 hBC;
-    u8 padBE[2];
-    s16 hC0;
-    u8 padC2[4];
-    s8 bC6;
-    u8 padC7;
-    s8 bC8;
-    s8 bC9;
-    u8 padCA[5];
-    s8 bCF;
-    u8 padD0[0xDD - 0xD0];
-    s8 bDD;
-    u8 padDE[4];
-    s8 bE2;
-    u8 padE3[0xF7 - 0xE3];
-    s8 bF7;
-    u8 bF8;
-    u8 padF9[2];
-    s8 bFB;
-    u8 padFC;
-    s8 bFD;
-    u8 padFE;
-    u8 bFF;
-    u8 pad100[2];
-    u8 b102;
-    u8 pad103[4];
-    s8 b107;
-    u8 pad108[7];
-    s8 b10F;
-    u8 pad110[0x170 - 0x110];
-    s16 h170;
-    s16 h172;
-    u8 pad174[4];
-    s8 b178;
-    s8 b179;
-    s8 b17A;
-    u8 pad17B;
-    float f17C;
-    s32 w180;
-    s32 w184;
-    u8 pad188[8];
-    float f190;
-    float f194;
-    float f198;
-    float f19C;
-    u8 pad1A0[0x1B0 - 0x1A0];
-    float f1B0;
-    u8 pad1B4[9];
-    s8 b1BD;
-    s8 b1BE;
-    u8 pad1BF[0x1CC - 0x1BF];
-    s8 b1CC;
-    u8 pad1CD[0x1F4 - 0x1CD];
-    s32 w1F4;
-    u8 pad1F8[8];
-    BtlChrSub200 s200;
-    u8 pad3EC[0xA88 - 0x3EC];
-    s8 bA88;
-    u8 padA89[3];
-    s8 bA8C;
-    u8 padA8D[5];
-    s8 bA92;
-    s8 bA93;
-    s8 bA94;
-    s8 bA95;
-    s8 bA96;
-    s8 bA97;
-    s8 bA98;
-    s8 bA99;
-    s8 bA9A;
-    u8 padA9B[3];
-    u16 hA9E;
-    u8 padAA0[4];
-    u8 bAA4;
-    u8 bAA5;
-    u8 padAA6[0xAB3 - 0xAA6];
-    s8 bAB3;
-    u8 padAB4[5];
-    s8 bAB9;
-    u8 padABA[0xACE - 0xABA];
-    s8 bACE;
-    s8 bACF;
-    u8 padAD0[5];
-    s8 bAD5;
-    u8 padAD6[0xAEC - 0xAD6];
-    s32 wAEC;
-    u8 padAF0[0xC20 - 0xAF0];
-    s32 overkillRemaining;
-    u8 padC24[0xC34 - 0xC24];
-    u8 bC34;
-    u8 bC35;
-    u8 padC36[0xC40 - 0xC36];
-    MonsterData *monsterData[2];
-    BtlItemSlot *items;
-} BtlChrEx;
-
-typedef struct {
-    u8 pad00[0x4D];
-    s8 b4D;
-    s8 b4E;
-    u8 pad4F[0x68 - 0x4F];
-    RangeTbl *p68;
-    u8 pad6C[0xF0 - 0x6C];
-    u16 *pF0;
-    u8 padF4[0x20FE - 0xF4];
-    s8 b20FE;
-    u8 pad20FF[0x2115 - 0x20FF];
-    u8 b2115;
-} GameStateEx;
-
-#define GS_EX ((GameStateEx *)&D_003172F0)
-
-extern u8 _ram_D_00662580[] __asm__("D_00662580");
-extern u8 _ram_D_0031D228[] __asm__("D_0031D228");
-extern u8 _ram_D_003192B5[] __asm__("D_003192B5");
-extern u8 _ram_D_003192C3[] __asm__("D_003192C3");
 extern u8 _ram_D_003194D0[] __asm__("D_003194D0");
 
 void MsSetRamChrData(void)
 {
     int i;
     int j;
-    BtlChrEx *c;
-    BtlChrEx *w;
+    BtlChr *c;
+    BtlChr *w;
 
-    MsStructClear(_ram_D_00662580, 0x60);
+    MsStructClear(D_00662580, 0x60);
     for (i = 0; i < 0x5D; i++) {
         int a;
         int b;
 
-        c = (BtlChrEx *)MsGetChr(i);
-        c->b0C = i;
-        c->b14 = i;
-        c->b13 = 0xFF;
-        c->b11 = 1;
-        c->b24 = 1;
-        c->b37 = 1;
-        if (GS_EX->b20FE != 0) {
+        c = MsGetChr(i);
+        c->f0C = i;
+        c->f14 = i;
+        c->specialWeaponId = 0xFF;
+        c->f11 = 1;
+        c->f24 = 1;
+        c->f37 = 1;
+        if (D_003172F0.f20FE != 0) {
             a = (i <= 0x11) ? 3 : 1;
             b = 0;
         } else {
             a = 1;
             b = 1;
         }
-        c->b2C = 3;
-        c->b21 = 1;
-        c->b22 = 1;
-        c->b25 = b;
-        c->b27 = -1;
-        c->b28 = -1;
-        c->b2A = 0;
-        c->b2B = 1;
-        c->b26 = b;
-        c->b20 = a;
+        c->f2A[2] = 3;
+        c->f21 = 1;
+        c->f22 = 1;
+        c->f25 = b;
+        c->f26[1] = -1;
+        c->f26[2] = -1;
+        c->f2A[0] = 0;
+        c->f2A[1] = 1;
+        c->f26[0] = b;
+        c->f20 = a;
     }
     for (i = 0; i < 0x1F; i++) {
-        c = (BtlChrEx *)MsGetChr(i);
+        c = MsGetChr(i);
         func_001B98A8(c);
-        c->bA92 = 1;
-        c->bA93 = 1;
-        c->bA94 = 1;
-        c->hA9E = 0xFF;
+        c->fA92 = 1;
+        c->fA93 = 1;
+        c->fA94 = 1;
+        c->fA9E = 0xFF;
         c->f40 = 1.0f;
         c->f44 = 1.0f;
-        c->b15 = 1;
-        c->b1B = 1;
-        c->b1C = 0;
-        c->b1D = 1;
+        c->f15 = 1;
+        c->f1B = 1;
+        c->f1C = 0;
+        c->weaponVisible = 1;
         for (j = 0; j < 4; j++) {
-            c->b16[j] = 1;
+            c->f16[j] = 1;
         }
-        c->b2D = 1;
+        c->f2D = 1;
         for (j = 0; j < 4; j++) {
-            c->b2E[j] = 1;
+            c->f2E[j] = 1;
         }
-        c->b23 = 1;
-        c->bE2 = i;
-        c->bAB9 = 1;
-        c->bAA4 = 0xFF;
-        c->bAA5 = 0xFF;
-        c->bACE = 8;
-        c->bACF = 1;
-        c->wAEC = 1;
-        c->bAD5 = 1;
-        c->bB1 = 0x10;
+        c->f23 = 1;
+        c->fE2 = i;
+        c->fAB9 = 1;
+        c->fAA4 = 0xFF;
+        c->fAA5 = 0xFF;
+        c->fACE = 8;
+        c->fACF = 1;
+        c->fAEC = 1;
+        c->fAD5 = 1;
+        c->fB1 = 0x10;
         MsMagicEffectSet(i, c);
-        c->hBC = 0x100;
-        c->hC0 = 0x100;
-        c->bC6 = 8;
+        c->fBC = 0x100;
+        c->fC0 = 0x100;
+        c->scaleMultiplier = 8;
         c->f17C = 40.0f;
-        c->bFB = 1;
-        c->bDD = 1;
-        c->bFF = 0xFF;
-        c->b102 = 0xFF;
-        c->bB2 = 0xFF;
-        c->b10F = 0;
-        c->bC8 = 0;
-        c->bC9 = 0;
-        c->bCF = 1;
-        c->bF8 = 0xFF;
-        c->bC34 = 0xFF;
-        c->bC35 = 0xFF;
+        c->fFB = 1;
+        c->fDD = 1;
+        c->fFF = 0xFF;
+        c->f102 = 0xFF;
+        c->fB2 = 0xFF;
+        c->f10F = 0;
+        c->fC8 = 0;
+        c->fC9 = 0;
+        c->fCF = 1;
+        c->fF8 = 0xFF;
+        c->infoIndex = 0xFF;
+        c->detailIndex = 0xFF;
         c->f60 = 1.0f;
         c->f64 = 1.0f;
         c->f68 = 1.0f;
         c->f6C = 1.0f;
-        c->bB0 = 0xFF;
-        c->w180 = 0;
-        c->w184 = 0;
+        c->fB0 = 0xFF;
+        c->f180 = 0;
+        c->f184 = 0;
         c->f194 = 3.0f;
         c->f198 = 3.0f;
         c->f190 = 0.4f;
-        c->h170 = 6;
-        c->h172 = 6;
-        c->b178 = j;
-        c->b179 = 0x20;
-        c->b17A = 0x20;
+        c->f170 = 6;
+        c->f172 = 6;
+        c->f178 = j;
+        c->f179 = 0x20;
+        c->f17A = 0x20;
         c->f19C = 50.0f;
         c->f1B0 = 0.2f;
-        c->b32 = 1;
-        c->w1F4 = 0;
-        c->b1CC = 1;
-        c->s200.b194 = 0xFF;
-        if (GS_EX->b20FE != 0) {
-            c->b34 = 0;
+        c->f32 = 1;
+        c->f1F4 = 0;
+        c->f1CC = 1;
+        c->params.f394 = 0xFF;
+        if (D_003172F0.f20FE != 0) {
+            c->f34 = 0;
         } else {
-            c->b34 = 1;
+            c->f34 = 1;
         }
-        w = (BtlChrEx *)MsGetWeapon(i, 0);
-        w->h0E = i + 0x5000;
-        w->b0D = 0xE;
-        w = (BtlChrEx *)MsGetWeapon(i, 1);
-        w->h0E = i + 0x5100;
-        w->b0D = 0xF;
+        w = MsGetWeapon(i, 0);
+        w->fE = i + 0x5000;
+        w->fD = 0xE;
+        w = MsGetWeapon(i, 1);
+        w->fE = i + 0x5100;
+        w->fD = 0xF;
     }
     for (i = 0; i < 3; i++) {
-        u8 id = _ram_D_0031D228[i];
+        u8 id = D_0031D228[i];
         if (id != 0xFF) {
-            c = (BtlChrEx *)MsGetChr(id);
-            c->b1BE = i;
-            c->b10 = 1;
-            c->bA88 = 1;
+            c = MsGetChr(id);
+            c->f1BC.c = i;
+            c->f10 = 1;
+            c->fA88 = 1;
             if (i == 1) {
-                c->bB8 = i;
+                c->fB8 = i;
             }
         }
-        _ram_D_003192B5[i] = id;
+        D_003192B5[i] = id;
     }
     for (; i < 7; i++) {
-        _ram_D_003192B5[i] = 0xFF;
+        D_003192B5[i] = 0xFF;
     }
     for (i = 0; i < 0x11; i++) {
-        _ram_D_003192C3[i] = _ram_D_003194D0[0x3D5B + i];
+        D_003192C3[i] = _ram_D_003194D0[offsetof(SaveData, b3D5B) + i];
     }
     for (i = 0; i < 0x12; i++) {
-        c = (BtlChrEx *)MsGetChr(i);
-        if (MsGetSavePlyJoin(i) == 1 || c->b10 != 0) {
-            c->b10 = 1;
-            c->bA96 = 1;
-            c->bA9A = 1;
-            c->bA97 = 1;
-            c->bA98 = 1;
-            c->bA99 = 1;
+        c = MsGetChr(i);
+        if (MsGetSavePlyJoin(i) == 1 || c->f10 != 0) {
+            c->f10 = 1;
+            c->fA96 = 1;
+            c->fA9A = 1;
+            c->fA97 = 1;
+            c->fA98 = 1;
+            c->fA99 = 1;
         }
     }
     for (i = 0; i < 0x12; i++) {
-        c = (BtlChrEx *)MsGetChr(i);
-        c->bA95 = 1;
-        c->h0E = i;
+        c = MsGetChr(i);
+        c->fA95 = 1;
+        c->fE = i;
         MsGetChrID(c);
         MsSetRamChr(0, i);
         for (j = 0; j < 2; j++) {
-            w = (BtlChrEx *)MsGetWeapon(i, j);
-            w->w04 = MsGetSaveWeaponModel(c->s200.b52[j]);
+            w = MsGetWeapon(i, j);
+            w->f04 = MsGetSaveWeaponModel(c->params.equipmentIds[j]);
         }
     }
     for (i = 0; i < 0x1F; i++) {
-        c = (BtlChrEx *)MsGetChr(i);
+        c = MsGetChr(i);
         if (MsGetRamChrMonster(i) != 0) {
-            c->bB5 = 3;
-            c->bB6 = 3;
-            c->bFD = 3;
-            c->b1BD = 5;
+            c->fB5 = 3;
+            c->fB6 = 3;
+            c->fFD = 3;
+            c->f1BC.b = 5;
         } else {
-            c->bB5 = 0;
-            c->bB6 = 0;
+            c->fB5 = 0;
+            c->fB6 = 0;
             if (MsGetRamChrSummon(i) != 0) {
-                c->b1BE = i - 8;
-                c->b1BD = 4;
-                c->b1E = 1;
-                c->bFD = 8;
-                c->bB9 = 1;
-                c->bAD5 = 0;
+                c->f1BC.c = i - 8;
+                c->f1BC.b = 4;
+                c->f1E = 1;
+                c->fFD = 8;
+                c->fB9 = 1;
+                c->fAD5 = 0;
                 if (i == 0x10) {
-                    c->bB8 = 1;
+                    c->fB8 = 1;
                 }
             } else {
-                c->b1BD = 3;
-                c->bFD = 8;
-                c->bF7 = 1;
+                c->f1BC.b = 3;
+                c->fFD = 8;
+                c->fF7 = 1;
             }
         }
     }
     j = 0;
     for (i = 0; i < 8; i++) {
-        c = (BtlChrEx *)MsGetMon(i);
-        c->h0E = *(u16 *)((u8 *)GS_EX->pF0 + (i << 1) + 12);
+        c = MsGetMon(i);
+        c->fE = D_003172F0.sceneBanks[1].scene->monsterIds[i];
         MsGetChrID(c);
-        if (c->h0E != 0xFFFF) {
-            MsSetMonsterCheck(c->h0E, MsGetSaveMonsterMeet());
-            c->b1BE = j++;
-            c->bAB3 = 1;
-            c->b10 = 1;
-            c->b39 = 1;
-            c->bA96 = 1;
-            c->bA9A = 1;
-            c->bA97 = 1;
-            c->bA98 = 1;
-            c->bA99 = 1;
-            c->bA88 = 1;
-            c->b107 = 3;
+        if (c->fE != 0xFFFF) {
+            MsSetMonsterCheck(c->fE, MsGetSaveMonsterMeet());
+            c->f1BC.c = j++;
+            c->fAB3 = 1;
+            c->f10 = 1;
+            c->f39 = 1;
+            c->fA96 = 1;
+            c->fA9A = 1;
+            c->fA97 = 1;
+            c->fA98 = 1;
+            c->fA99 = 1;
+            c->fA88 = 1;
+            c->hitReactionFlags = 3;
         }
     }
 }
@@ -626,7 +353,7 @@ void MsSetRamMonData(void) {
 }
 
 int func_001B93E8(int id, int n) {
-    S2BitChr *c = _ms_GetBitChr(id);
+    BtlChr *c = MsGetChr(id);
     int r = 0;
     int i;
     int m;
@@ -634,17 +361,17 @@ int func_001B93E8(int id, int n) {
     n &= 0xFFF;
     m = 1 << (n & 15);
     i = n / 16;
-    if (c->a324[i] & m) {
+    if (c->params.knownCommands[i] & m) {
         r = 1;
     }
-    if (c->a350[i] & m) {
+    if (c->params.commandUseFlags[i] & m) {
         r |= 2;
     }
     return r;
 }
 
 void func_001B9458(int id, int n, int on) {
-    S2BitChr *c = _ms_GetBitChr(id);
+    BtlChr *c = MsGetChr(id);
     int i;
     int m;
 
@@ -652,14 +379,14 @@ void func_001B9458(int id, int n, int on) {
     i = n / 16;
     m = 1 << (n & 15);
     if (on) {
-        c->a324[i] |= m;
+        c->params.knownCommands[i] |= m;
     } else {
-        c->a324[i] &= ~m;
+        c->params.knownCommands[i] &= ~m;
     }
 }
 
 void func_001B94E8(int id, int n, int on) {
-    S2BitChr *c = _ms_GetBitChr(id);
+    BtlChr *c = MsGetChr(id);
     int i;
     int m;
 
@@ -667,9 +394,9 @@ void func_001B94E8(int id, int n, int on) {
     i = n / 16;
     m = 1 << (n & 15);
     if (on) {
-        c->a350[i] |= m;
+        c->params.commandUseFlags[i] |= m;
     } else {
-        c->a350[i] &= ~m;
+        c->params.commandUseFlags[i] &= ~m;
     }
 }
 
@@ -677,7 +404,7 @@ int func_001B9578(int id) {
     int r = 0;
     BtlChr *c = MsGetChr(id);
 
-    if (c->f290 <= 0 || c->fA94 == 0 || c->fA8D != 0 || c->f398 != 0) {
+    if (c->params.currentHp <= 0 || c->fA94 == 0 || c->fA8D != 0 || c->params.f398 != 0) {
         r = 1;
     }
     return r;
@@ -698,7 +425,7 @@ int MsGetCommandUse(int id, int cmd)
         c = MsGetChr(id);
         w = i / 16;
         m = 1 << (cmd & 0xF);
-        if (c->f350[w] & m) {
+        if (c->params.commandUseFlags[w] & m) {
             r = 1;
         }
         if (cmd == 0x30FF) {
@@ -740,9 +467,9 @@ void func_001B96E8(int id, int cmd, int on)
         w = i / 16;
         m = 1 << (cmd & 0xF);
         if (on != 0) {
-            c->f350[w] |= m;
+            c->params.commandUseFlags[w] |= m;
         } else {
-            c->f350[w] &= ~m;
+            c->params.commandUseFlags[w] &= ~m;
         }
         break;
     }
@@ -758,38 +485,26 @@ int func_001B97B0(s16 *bits, int n) {
     return 0;
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void MsClearStatus(s32 arg0, s32 arg1) {
-    BtlChr *temp_2;
-    s32 var_3;
-    s32 var_3_2;
-    register s8 *var_2_2 __asm__("$2");
-    register s8 *p31E __asm__("$5");
-    u8 *var_2;
-    void *temp_4;
+void MsClearStatus(s32 id, s32 dead) {
+    BtlChr *chr = MsGetChr(id);
+    BattleChrParams *p = &chr->params;
+    register u8 *levels __asm__("$5") = (u8 *)p + offsetof(BattleChrParams, statLevels); /* DEBT(REG): keep the stat array in a1 while a0 addresses both masks. */
+    u8 *cursor;
+    int i;
 
-    temp_2 = MsGetChr(arg0);
-    var_3 = 0xC;
-    temp_4 = ((BtlChr *)((u8 *)temp_2 + (0x200)));
-    p31E = (s8 *)temp_2 + 0x31E;
-    (*(s16 *)((u8 *)(temp_4) + (0xC6))) = 0;
-    var_2 = &temp_2->statusTurns[BTL_SLOW];
-    do {
-        *var_2 = 0;
-        var_3 -= 1;
-        var_2 -= 1;
-    } while (var_3 >= 0);
-    (*(s16 *)((u8 *)(temp_4) + (0xD6))) = 0;
-    __asm__ volatile("" : "+r"(p31E));
-    var_2_2 = p31E + 5;
-    var_3_2 = 5;
-    do {
-        *var_2_2 = 0;
-        var_3_2 -= 1;
-        var_2_2 -= 1;
-    } while (var_3_2 >= 0);
-    MsLimitStatusProcess(arg0, temp_2, 0);
-    temp_2->f2C6 = (temp_2->f2C6 & 0xFFFE) | (arg1 & 1);
+    p->f2C6 = 0;
+    cursor = (u8 *)p + offsetof(BattleChrParams, statusTurns[BTL_SLOW]);
+    for (i = BTL_TIMED_COUNT - 1; i >= 0; i--) {
+        *cursor-- = 0;
+    }
+    p->f2D6 = 0;
+    __asm__ volatile("" : "+r"(levels)); /* DEBT(ORDER): form the last stat address after clearing the second status mask. */
+    cursor = levels + 5;
+    for (i = 5; i >= 0; i--) {
+        *cursor-- = 0;
+    }
+    MsLimitStatusProcess(id, chr, 0);
+    chr->params.f2C6 = (chr->params.f2C6 & 0xFFFE) | (dead & 1);
 }
 
 void func_001B98A8(BtlChr *p) {
@@ -798,25 +513,6 @@ void func_001B98A8(BtlChr *p) {
         p->damage[i].id = 0xFF;
     }
 }
-
-typedef struct {
-    u8 pad00[0x14];
-    s32 w14;
-    u8 pad18[4];
-    s32 w1C;
-    s32 w20;
-    s32 w24;
-    u8 pad28[4];
-    u8 b2C;
-    u8 pad2D[0x37 - 0x2D];
-    u8 b37;
-    u8 b38;
-    u8 b39;
-    u8 b3A;
-    u8 pad3B[2];
-    u8 b3D;
-    u8 pad3E[0x94 - 0x3E];
-} PartySlotEx;
 
 typedef struct {
     u8 pad00[0x10];
@@ -828,84 +524,84 @@ typedef struct {
 
 void MsSetRamChr(int unused, int id)
 {
-    BtlChrEx *c = (BtlChrEx *)MsGetChr(id);
-    BtlChrSub200 *s = &c->s200;
+    BtlChr *c = MsGetChr(id);
+    BattleChrParams *params = &c->params;
 
-    MsStructClear(s, 0x1EC);
+    MsStructClear(params, sizeof(*params));
     if (MsGetRamChrMonster(id) == 0) {
-        PlyExcelEx *ex = (PlyExcelEx *)MsGetExcelData(id, GS_EX->p68, 0);
-        PartySlotEx *ps = &((PartySlotEx *)D_0031EA9C)[id];
+        PlyExcelEx *ex = (PlyExcelEx *)MsGetExcelData(id, D_003172F0.p68, 0);
+        PartySlot *ps = &D_0031EA9C[id];
         u8 *name = ((u8 *)D_0031EA9C) + 0xD80 + id * 0x14;
         int j;
 
         for (j = 0; j < 0x14; j++) {
-            s->name[j] = *name++;
+            params->name[j] = *name++;
         }
-        s->b50 = ex->b10;
-        s->b51 = ps->b2C;
-        s->b7A = MsCheckRange(ps->b37, 0, 0xFF);
-        s->b85 = 0xFF;
-        s->b86 = 0xFF;
-        s->h78 = 0;
-        s->b7B = ps->b38;
-        s->b7C = ps->b39;
-        s->b7D = ps->b3A;
-        s->b88 = 0;
-        s->b89 = ex->b2A;
-        s->captureId = 0;
-        s->b198 = ps->b3D;
-        s->b199 = ex->b2B;
-        s->w8C = ps->w14;
-        s->w90 = ps->w1C;
-        s->w94 = ps->w20;
-        s->w64 = ps->w24;
-        s->w1A4 = s->w90;
-        s->w1A8 = s->w94;
-        s->w1BC = -1;
-        s->b191 = 0xFF;
-        s->b1A1 = 0x32;
-        s->b1D9 = 0;
-        c->overkillRemaining = s->w64;
-        s->b82 = id;
-        s->b83 = 0;
-        s->f1CC = 1.0f;
-        s->h1D2 = 0xFF;
+        params->flags250 = ex->b10;
+        params->partyFlags = ps->flags2C;
+        params->f27A = MsCheckRange(ps->b37, 0, 0xFF);
+        params->f285 = 0xFF;
+        params->f286 = 0xFF;
+        params->flags278 = 0;
+        params->f27B = ps->b38;
+        params->f27C = ps->b39;
+        params->f27D = ps->b3A;
+        params->f288 = 0;
+        params->f289 = ex->b2A;
+        params->captureId = 0;
+        params->f398 = ps->b3D;
+        params->f399 = ex->b2B;
+        params->f28C = ps->f14;
+        params->currentHp = ps->v1C;
+        params->currentMp = ps->v20;
+        params->overkillThreshold = ps->v24;
+        params->f3A4 = params->currentHp;
+        params->f3A8 = params->currentMp;
+        params->f3BC = -1;
+        params->f391 = 0xFF;
+        params->f3A1 = 0x32;
+        params->f3D9 = 0;
+        c->overkillRemaining = params->overkillThreshold;
+        params->f282 = id;
+        params->f283 = 0;
+        params->apMultiplier = 1.0f;
+        params->gilStealRate = 0xFF;
         MsSetRamChrParam(id);
         {
             register s32 off __asm__("$2") = id * sizeof(BtlItemSlot); /* DEBT(REG): compute the item offset in v0 before loading the slot. */
             register u8 *base __asm__("$5") = (u8 *)D_006625E0; /* DEBT(REG): load the item array in a1 while computing the slot offset. */
             u16 c3000 = 0x3000;
             register void *p __asm__("$7"); /* DEBT(REG): hold the item pointer in a3 across the parameter stores. */
-            s->hC6 = 0;
-            s->hD6 = 0;
-            s->h186 = c3000;
+            params->f2C6 = 0;
+            params->f2D6 = 0;
+            params->f386 = c3000;
             p = base + off;
             c->items = p;
         }
         if (MsGetRamChrSummon(id) != 0) {
-            s->h188 = 0;
+            params->f388 = 0;
         } else {
-            s->h188 = 0x3021;
+            params->f388 = 0x3021;
         }
-        s->h78 |= 0x200;
-        s->b193 = 0xFF;
-        s->b194 = 0xFF;
+        params->flags278 |= 0x200;
+        params->f393 = 0xFF;
+        params->f394 = 0xFF;
         for (j = 0; j < 0x16; j++) {
-            s->h150[j] = 0;
+            params->commandUseFlags[j] = 0;
         }
         MsSetChrImageDamageAttack(c);
-        MsSetRamChrAbility(id, (BtlChr *)c);
+        MsSetRamChrAbility(id, c);
         func_001BA720(id);
-        if (GS_EX->b20FE != 0 || GS_EX->b2115 == 2) {
+        if (D_003172F0.f20FE != 0 || D_003172F0.f2115 == 2) {
             func_001B96E8(id, 0x3002, 1);
         }
-        if (GS_EX->b4D != 0) {
-            s->w90 = 1;
+        if (D_003172F0.forcePartyHpOne != 0) {
+            params->currentHp = 1;
         }
     } else {
         MonsterData *m = c->monsterData[0];
         MonsterData *lang = c->monsterData[func_001BD360()];
-        BattleMonsterFile *m48 = c->monsterFile;
+        BattleMonsterFile *m48 = c->file.monsterFile;
         int cnt;
         int i;
 
@@ -916,89 +612,89 @@ void MsSetRamChr(int unused, int id)
 
             {
                 u16 w08 = m->h74;
-                c->w08 = w08;
-                __asm__("" : "+m"(c->w08), "+r"(m)); /* DEBT(ORDER) */
+                c->f08 = w08;
+                __asm__("" : "+m"(c->f08), "+r"(m)); /* DEBT(ORDER): commit the model ID before reading status resistance. */
             }
             m2F = m->statusResist;
-            __asm__("" : "+r"(m2F), "+r"(lang)); /* DEBT(ORDER) */
+            __asm__("" : "+r"(m2F), "+r"(lang)); /* DEBT(ORDER): keep the name lookup after the resistance pointer is formed. */
             {
                 int loff = lang->name.offset;
                 mname = lang->text + loff;
             }
             {
-                register int j __asm__("$6"); /* DEBT(REG) */
+                register int j __asm__("$6"); /* DEBT(REG): copy the monster name using a2 as the byte index. */
                 for (j = 0; j < 0x28; j++) {
-                    s->name[j] = mname[j];
+                    params->name[j] = mname[j];
                 }
             }
             {
-                register u8 *p52_base __asm__("$7") = s->b52; /* DEBT(REG) */
+                register u8 *p52_base __asm__("$7") = params->equipmentIds; /* DEBT(REG): hold the first equipment slot in a3 for the reverse fill. */
                 u8 *p52;
                 u8 ff;
-                register int k __asm__("$6"); /* DEBT(REG) */
+                register int k __asm__("$6"); /* DEBT(REG): count down in a2 while clearing equipment IDs. */
                 p52 = p52_base + 1;
                 ff = 0xFF;
                 for (k = 1; k >= 0; k--) {
                     *p52-- = ff;
                 }
             }
-            s->w54 = m->hp;
-            s->w58 = m->mp;
-            s->w5C = m->hp;
-            s->w60 = m->mp;
-            s->b68 = MsCheckRange(m->stats[0], 1, 0xFF);
-            s->b69 = MsCheckRange(m->stats[1], 1, 0xFF);
-            s->b6A = MsCheckRange(m->stats[2], 1, 0xFF);
-            s->b6B = MsCheckRange(m->stats[3], 1, 0xFF);
-            s->b6C = MsCheckRange(m->stats[4], 1, 0xFF);
-            s->b6D = MsCheckRange(m->stats[5], 1, 0xFF);
-            s->b6E = MsCheckRange(m->stats[6], 0, 0xFF);
-            s->b6F = MsCheckRange(m->stats[7], 1, 0xFF);
-            s->b7A = MsCheckRange(m->b2A, 0, 0xFF);
-            s->h78 = m->flags;
-            s->b81 = 1;
-            s->b85 = 0xFF;
-            s->b86 = 0xFF;
-            s->b87 = 0x10;
-            s->b7D = 0x64;
-            s->b7B = 0;
-            s->b7C = 0;
-            s->b88 = 0;
-            s->b89 = m->b77;
-            s->captureId = m->captureId;
-            s->b198 = 0;
-            s->b199 = 0;
-            s->w90 = m->hp;
-            s->w94 = m->mp;
-            s->w64 = m->overkill;
-            c->overkillRemaining = s->w64;
-            s->b191 = 0xFF;
+            params->maxHp = m->hp;
+            params->maxMp = m->mp;
+            params->baseMaxHp = m->hp;
+            params->baseMaxMp = m->mp;
+            params->strength = MsCheckRange(m->stats[0], 1, 0xFF);
+            params->defense = MsCheckRange(m->stats[1], 1, 0xFF);
+            params->magic = MsCheckRange(m->stats[2], 1, 0xFF);
+            params->magicDefense = MsCheckRange(m->stats[3], 1, 0xFF);
+            params->agility = MsCheckRange(m->stats[4], 1, 0xFF);
+            params->luck = MsCheckRange(m->stats[5], 1, 0xFF);
+            params->evasion = MsCheckRange(m->stats[6], 0, 0xFF);
+            params->accuracy = MsCheckRange(m->stats[7], 1, 0xFF);
+            params->f27A = MsCheckRange(m->b2A, 0, 0xFF);
+            params->flags278 = m->flags;
+            params->f281 = 1;
+            params->f285 = 0xFF;
+            params->f286 = 0xFF;
+            params->f287 = 0x10;
+            params->f27D = 0x64;
+            params->f27B = 0;
+            params->f27C = 0;
+            params->f288 = 0;
+            params->f289 = m->b77;
+            params->captureId = m->captureId;
+            params->f398 = 0;
+            params->f399 = 0;
+            params->currentHp = m->hp;
+            params->currentMp = m->mp;
+            params->overkillThreshold = m->overkill;
+            c->overkillRemaining = params->overkillThreshold;
+            params->f391 = 0xFF;
             {
-                s32 hp = s->w90;
-                register s32 mp __asm__("$3") = s->w94; /* DEBT(REG) */
-                s->b1D9 = 1;
-                s->w1A8 = mp;
-                s->w1BC = -1;
-                s->w1A4 = hp;
+                s32 hp = params->currentHp;
+                register s32 mp __asm__("$3") = params->currentMp; /* DEBT(REG): reuse v1 for the starting MP and its backup. */
+                params->f3D9 = 1;
+                params->f3A8 = mp;
+                params->f3BC = -1;
+                params->f3A4 = hp;
             }
-            s->b1A1 = 0;
-            s->b99 = 0;
-            s->b9A = m->elements[0];
-            s->b9B = m->elements[1];
-            s->b9C = m->elements[2];
-            s->b9D = m->elements[3];
-            s->bFC = 0;
-            s->hEA = 0;
-            s->hEE = 0;
-            s->hF0 = m->h48;
+            params->f3A1 = 0;
+            params->f299 = 0;
+            params->f29A = m->elements[0];
+            params->f29B = m->elements[1];
+            params->f29C = m->elements[2];
+            params->f29D = m->elements[3];
+            params->f2FC = 0;
+            params->autoStatus.flags = 0;
+            params->autoStatus.flags2 = 0;
+            params->baseAutoStatus.flags = m->h48;
             {
                 u16 h4A = m->h4A;
-                s->hF2 = h4A;
+                params->baseAutoStatus.timed = h4A;
             }
-            s->hF4 = m->h4C;
-            s->hF6 = 0;
-            s->hF8 = 0;
-            s->hFA = 0;
+            params->baseAutoStatus.flags2 = m->h4C;
+            params->extraAutoStatus.flags = 0;
+            params->extraAutoStatus.timed = 0;
+            params->extraAutoStatus.flags2 = 0;
             {
                 register s32 soff __asm__("$5") = m48->itemsOffset; /* DEBT(REG): keep the item section offset in a1 for the copy. */
                 BtlItemSlot *src = (BtlItemSlot *)((u8 *)m48 + soff);
@@ -1007,16 +703,16 @@ void MsSetRamChr(int unused, int id)
                 c->items = dst;
             }
             for (i = 0; i < 0x19; i++) {
-                s->b101[i] = MsCheckRange(s->b101[i] + m2F[i], 0, 0xFF);
+                params->statusResist[i] = MsCheckRange(params->statusResist[i] + m2F[i], 0, 0xFF);
             }
-            s->h11A = m->h4E;
-            s->h186 = m->h70;
-            s->b194 = s->b193 = s->h188 = 0xFF;
-            s->b82 = m->b76;
-            s->b83 = 0;
+            params->f31A = m->h4E;
+            params->f386 = m->h70;
+            params->f394 = params->f393 = params->f388 = 0xFF;
+            params->f282 = m->b76;
+            params->f283 = 0;
         }
-        s->h1D2 = 0xFF;
-        s->f1CC = 1.0f;
+        params->gilStealRate = 0xFF;
+        params->apMultiplier = 1.0f;
         MsSetChrImageDamageAttack(c);
         cnt = 0;
         {
@@ -1034,25 +730,25 @@ void MsSetRamChr(int unused, int id)
         for (; cnt < 0x14; cnt++) {
             btl_ply_win[id].commands[cnt] = 0xFF;
         }
-        if (GS_EX->b4E != 0) {
-            s->w90 = 1;
+        if (D_003172F0.forceMonsterHpOne != 0) {
+            params->currentHp = 1;
         }
     }
-    MsSetEternalRelife((BtlChr *)c);
+    MsSetEternalRelife(c);
     MsSetChrWeak(id, -1);
-    MsSetAutoStatus((BtlChr *)c);
-    if (s->w90 <= 0 || (((BtlChr *)c)->f2C6 & 1)) {
-        u16 f = ((BtlChr *)c)->f2C6 | 1;
-        register s8 v2 __asm__("$3") = 2; /* DEBT(REG) */
-        ((BtlChr *)c)->f2C6 = f;
-        c->bA8C = v2;
+    MsSetAutoStatus(c);
+    if (params->currentHp <= 0 || (c->params.f2C6 & 1)) {
+        u16 f = c->params.f2C6 | 1;
+        register s8 v2 __asm__("$3") = 2; /* DEBT(REG): write the initial death state from v1. */
+        c->params.f2C6 = f;
+        c->fA8C = v2;
     }
 }
 
 u8 *MsGetBattleList(int mode, int *out);
 
 void MsSetRamChrAbility(int id, BtlChr *chr) {
-    u16 *dst = chr->f324;
+    u16 *dst = chr->params.knownCommands;
     PartySlot *ps = &D_0031EA9C[id];
     OfsTbl *cmd;
     int is_yojimbo;
@@ -1220,10 +916,10 @@ void MsSetRamChrAbility(int id, BtlChr *chr) {
         }
     }
     MsSortCommand(&btl_ply_win[id]);
-    for (i = 0; i < chr->extraCommandCount; i++) {
+    for (i = 0; i < chr->params.extraCommandCount; i++) {
         int pos;
-        cmd_id = chr->extraCommands[i];
-        pos = chr->extraCommandPositions[i];
+        cmd_id = chr->params.extraCommands[i];
+        pos = chr->params.extraCommandPositions[i];
         for (j = 7; j > pos; j--) {
             btl_ply_win[id].left[j] = btl_ply_win[id].left[j - 1];
         }
