@@ -101,10 +101,10 @@ void MsGetChrTargetPos(int arg, s32 *a, s32 *b) {
     if (MsBtlChrNumCheck(id) != 0) {
         BtlChr *c = MsGetChr(id);
         if (a != 0) {
-            *a = c->fBFC;
+            *a = c->cursor.x;
         }
         if (b != 0) {
-            *b = c->fC00;
+            *b = c->cursor.y;
         }
     }
 }
@@ -675,7 +675,7 @@ int MsSetDirThetaMode(BtlChr *c)
 {
     int state;
 
-    if ((((u16)c->params.f2C6 >> 11) & 1) != 0)
+    if ((((u16)c->params.statusFlags >> 11) & 1) != 0)
     {
         state = 2;
     }

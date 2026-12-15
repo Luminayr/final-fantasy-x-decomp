@@ -158,7 +158,7 @@ int MsLimitUp(int a, BtlChr *c, int b) {
     u8 old;
     int val;
 
-    if (D_00317336 == 0 && !((c->params.f2D6 >> 10) & 1) && c->fA8C == 0 && c->fA8E == 0) {
+    if (D_00317336 == 0 && !((c->params.statusFlags2 >> 10) & 1) && c->fA8C == 0 && c->fA8E == 0) {
         if ((c->params.abilityFlags[1] >> 1) & 1) {
             b *= 3;
         } else if (c->params.abilityFlags[1] & 1) {
@@ -170,25 +170,25 @@ int MsLimitUp(int a, BtlChr *c, int b) {
             b = (b * 3) / 2;
         }
         b <<= (c->params.f300 >> 6) & 1;
-        if ((c->params.f2D6 >> 6) & 1) {
+        if ((c->params.statusFlags2 >> 6) & 1) {
             b = 0;
         }
-        b <<= (c->params.f2D6 >> 7) & 1;
+        b <<= (c->params.statusFlags2 >> 7) & 1;
         if ((c->params.abilityFlags[1] >> 3) & 1) {
             /* DEBT(REG): retain the conversion result in v0 until the factor is loaded. */
             register double v __asm__("v0");
             double k;
-            MsApUp(a, c, (int)((MsGetNextAP(a) * b / c->params.f27D) * c->params.apMultiplier), 0);
+            MsApUp(a, c, (int)((MsGetNextAP(a) * b / c->params.maxOverdrive) * c->params.apMultiplier), 0);
             b = 0;
             v = c->params.apMultiplier;
             /* DEBT(FAKE): reproduce the $at load before the dpmul delay slot, which holds the argument move. */
             __asm__(".set noat\n\tlui $1, %%hi(D_0056F8D8)\n\tld %0, %%lo(D_0056F8D8)($1)\n\t.set at" : "=r"(k), "+r"(v));
             c->params.apMultiplier = v * k;
         }
-        old = c->params.f27C;
-        val = MsCheckRange(old + b, 0, c->params.f27D);
-        c->params.f27C = val;
-        if (old < val && val == c->params.f27D) {
+        old = c->params.overdrive;
+        val = MsCheckRange(old + b, 0, c->params.maxOverdrive);
+        c->params.overdrive = val;
+        if (old < val && val == c->params.maxOverdrive) {
             MsSaveAddInfoData(a, 3);
         }
     }
@@ -381,8 +381,8 @@ int MsLimitTypeTurnCheck(int id, BtlChr *c) {
                 MsLimitUp(id, c, 0x10);
             }
         }
-        if (((c->params.f2C6 >> 1) & 1) || ((c->params.f2C6 >> 3) & 1) || ((c->params.f2C6 >> 8) & 1) ||
-            c->params.statusTurns[BTL_SLEEP] != 0 || c->params.statusTurns[BTL_SILENCE] != 0 || c->params.statusTurns[BTL_DARKNESS] != 0 || c->params.statusTurns[BTL_SLOW] != 0 || ((c->params.f2D6 >> 14) & 1)) {
+        if (((c->params.statusFlags >> 1) & 1) || ((c->params.statusFlags >> 3) & 1) || ((c->params.statusFlags >> 8) & 1) ||
+            c->params.statusTurns[BTL_SLEEP] != 0 || c->params.statusTurns[BTL_SILENCE] != 0 || c->params.statusTurns[BTL_DARKNESS] != 0 || c->params.statusTurns[BTL_SLOW] != 0 || ((c->params.statusFlags2 >> 14) & 1)) {
             count++;
             func_001E2658(id, 0xE, 0);
             if (c->params.f27B == 0xE) {
@@ -445,7 +445,7 @@ int MsLimitCommandProcess(int id, BtlChr *chr, BattleCommand *ent, int idx) {
     }
     if (chr->params.f38F != 0) {
         chr->params.f38F = 0;
-        chr->params.f38D = chr->params.f27D;
+        chr->params.f38D = chr->params.maxOverdrive;
     }
     D_003172F0.f2133 = flag;
     return 0;
@@ -454,8 +454,8 @@ int MsLimitCommandProcess(int id, BtlChr *chr, BattleCommand *ent, int idx) {
 void MsSummonLimitSave(BtlChr *c)
 {
     if (D_00319423 != 0) {
-        c->params.f27E = c->params.f27C;
-        c->params.f27C = c->params.f27D;
+        c->params.savedOverdrive = c->params.overdrive;
+        c->params.overdrive = c->params.maxOverdrive;
         c->params.f27F = 1;
     }
 }
@@ -463,7 +463,7 @@ void MsSummonLimitSave(BtlChr *c)
 void MsSummonLimitLoad(BtlChr *c)
 {
     if (c->params.f27F != 0) {
-        c->params.f27C = c->params.f27E;
+        c->params.overdrive = c->params.savedOverdrive;
         c->params.f27F = 0;
     }
 }
@@ -944,7 +944,7 @@ void MsCheckLimitUp(int a, BtlChr *c)
 
     if (c->params.f3D4 != 0) {
         k = c->params.f3D5 & 1;
-        c->params.f27C = MsCheckRange(c->params.f27C + c->params.f3E8[k], 0, c->params.f27D);
+        c->params.overdrive = MsCheckRange(c->params.overdrive + c->params.f3E8[k], 0, c->params.maxOverdrive);
         c->params.f3A1 = MsCheckRange(c->params.f3A1 + c->params.f3E6[k], 0, 0x64);
     }
 }

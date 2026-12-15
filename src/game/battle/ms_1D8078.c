@@ -9,7 +9,14 @@ extern s8 D_0031FB70[];
 extern s8 D_0031FB78[];
 extern s8 D_0031FB80[];
 extern s8 D_0031FB88[];
-extern s8 D_0031FB90[];
+typedef struct NumAnimEntry {
+    s8 x;
+    s8 y;
+    u8 alpha;
+} NumAnimEntry;
+
+extern NumAnimEntry D_0031FB90[];
+int func_001D8B98(int character, int index, int glyph, int x, int y, int width, int height, int lifetime, int color, int flags);
 int TOBtlSetDamageValue(s16 x, s16 y, int val, u8 r, u8 g, u8 b, u8 a);
 
 void MsNumberInit(void) {
@@ -18,8 +25,8 @@ void MsNumberInit(void) {
 
 void MsNumberGetMem(void) {
     if (D_00662D1C == 0) {
-        D_00662D1C = user_malloc(128 * sizeof(BtlEvt), 5, D_0056F6A8, -1);
-        MsStructClear(D_00662D1C, 128 * sizeof(BtlEvt));
+        D_00662D1C = user_malloc(128 * sizeof(BattleNumberEvent), 5, D_0056F6A8, -1);
+        MsStructClear(D_00662D1C, 128 * sizeof(BattleNumberEvent));
         D_00662D20 = 0;
         D_00662D24 = &D_00662D20;
     }
@@ -59,7 +66,7 @@ static inline void _ms_clamp_min(int lo, int *p)
 
 static inline void _ms_clamp_max(int hi, int *p)
 {
-    register int v __asm__("$4") = hi;
+    register int v __asm__("$4") = hi; /* DEBT(REG): keep the upper bound in a0 and the projected coordinate in a1. */
     if (*p > v) {
         *p = v;
     }
@@ -85,26 +92,26 @@ void MsCalcCursorPos(void)
         Chr *chr;
         float w;
 
-        if (*((s8 *)c + 0x10) == 0) {
+        if (c->f10 == 0) {
             continue;
         }
         chr = c->chr;
         if (chr != 0) {
-            Ch_OptposGet(chr, *((s8 *)c + 0xAB9), pos50);
+            Ch_OptposGet(chr, c->fAB9, pos50);
         } else {
             MsGetChrCenterPos(i, pos50);
         }
         w = func_001AC458(out60, mat, pos50, 1);
-        *(s32 *)((u8 *)c + 0xBF4) = out60[0];
-        *(s32 *)((u8 *)c + 0xBF8) = out60[1];
+        c->projectedCursor.x = out60[0];
+        c->projectedCursor.y = out60[1];
         func_001D8128(out60[0], out60[1], &x, &y);
         if (w <= 0.0f) {
             x = -0x200;
         }
-        *(s32 *)((u8 *)c + 0xBFC) = x;
-        *(s32 *)((u8 *)c + 0xC00) = y;
+        c->cursor.x = x;
+        c->cursor.y = y;
         {
-            u8 opt = *((u8 *)c + 0x102);
+            u8 opt = c->f102;
             if (opt == 0xFF || chr == 0) {
                 func_001B69D0(i, pos40);
             } else {
@@ -112,7 +119,7 @@ void MsCalcCursorPos(void)
             }
         }
         {
-            float h = *(float *)((u8 *)c + 0x1A8);
+            float h = c->f1A8;
             MMI_COPY_LQ_T0(pos50, pos40);
             MMI_COPY_SQ_T0(pos50);
             pos50[1] -= h;
@@ -122,14 +129,14 @@ void MsCalcCursorPos(void)
         if (w <= 0.0f) {
             x = -0x200;
         }
-        *(s32 *)((u8 *)c + 0xC04) = x;
-        *(s32 *)((u8 *)c + 0xC08) = y;
+        c->numberPos.x = x;
+        c->numberPos.y = y;
         _ms_clamp_min(0x24, &x);
         _ms_clamp_max(0x1DC, &x);
         _ms_clamp_min(0x22, &y);
         _ms_clamp_max(0x188, &y);
-        *(s32 *)((u8 *)c + 0xC0C) = x;
-        *(s32 *)((u8 *)c + 0xC10) = y;
+        c->clampedNumberPos.x = x;
+        c->clampedNumberPos.y = y;
     }
 }
 
@@ -149,9 +156,9 @@ int func_001D83C8(int v, u8 **out) {
 
 void MsNumberCalcProcess(void) {
     int c1;
-    BtlEvt *e;
+    BattleNumberEvent *e;
     int total;
-    BtlEvt **prev;
+    BattleNumberEvent **prev;
     int c2;
 
     prev = &D_00662D20;
@@ -161,16 +168,16 @@ void MsNumberCalcProcess(void) {
     total = 0;
     while (e != 0) {
         s8 v6;
-        if (e->b5 > 0) {
-            e->b5--;
+        if (e->delay > 0) {
+            e->delay--;
         }
-        v6 = ++e->b6;
-        if (e->b7 < v6) {
-            e->b0 = 0;
+        v6 = ++e->age;
+        if (e->lifetime < v6) {
+            e->flags = 0;
             *prev = e->next;
         } else {
             prev = &e->next;
-            switch (e->b0 & 0x7F) {
+            switch (e->flags & 0x7F) {
             case 1:
                 c1++;
             case 2:
@@ -187,75 +194,27 @@ void MsNumberCalcProcess(void) {
     D_003172F0.f2105 = total;
 }
 
-typedef struct {
-    u8 pad0[0x10];
-    s8 f10;
-    u8 pad11[4];
-    s8 f15;
-    u8 pad16[0x2A];
-    float f40;
-    u8 pad44[0x244];
-    u8 f288;
-    u8 f289;
-    u8 pad28A[0x4C];
-    u16 f2D6;
-    u8 pad2D8[0x7B0];
-    s8 fA88;
-    u8 padA89[0x173];
-    s32 fBFC;
-    s32 fC00;
-    s32 fC04;
-    s32 fC08;
-    s32 fC0C;
-    s32 fC10;
-    u8 padC14[0x18];
-    float fC2C;
-} NumDrawChr;
-
-typedef struct {
-    s8 x;
-    s8 y;
-    u8 a;
-} NumAnimEntry;
-
-typedef struct NumEvt {
-    s8 b0;
-    s8 b1;
-    s8 b2;
-    s8 b3;
-    s8 b4;
-    s8 b5;
-    s8 b6;
-    s8 b7;
-    s16 h8;
-    s16 hA;
-    u8 bC;
-    u8 bD;
-    u8 padE[2];
-    struct NumEvt *next;
-} NumEvt;
-
 void MsNumberDrawProcess(void)
 {
     int i;
-    NumDrawChr *c;
-    NumEvt *e;
+    BtlChr *c;
+    BattleNumberEvent *e;
     int r, g, b;
     int x, y;
     int state = D_00317300;
 
     if (state != 0x1F && state != 0x20 && state != 0x21) {
         for (i = 0; i < 0x1F; i++) {
-            c = (NumDrawChr *)MsGetChr(i);
-            if (c->f10 != 0 && c->fA88 != 0 && ((c->f2D6 >> 14) & 1) != 0 && c->f15 != 0 && c->f40 != 0.0) {
+            c = MsGetChr(i);
+            if (c->f10 != 0 && c->fA88 != 0 && ((c->params.statusFlags2 >> 14) & 1) != 0 && c->f15 != 0 && c->f40 != 0.0) {
                 u8 *digits;
-                u8 cnt = c->f288;
-                u8 spd = c->f289;
+                u8 cnt = c->params.doomCount;
+                u8 spd = c->params.doomDuration;
                 float s;
                 int n, j, xoff;
 
-                c->fC2C += (float)spd / (float)(cnt + 1) * 0.125f;
-                s = func_002E89C0(c->fC2C) + 1.0f;
+                c->countdownPhase += (float)spd / (float)(cnt + 1) * 0.125f;
+                s = func_002E89C0(c->countdownPhase) + 1.0f;
                 r = (u8)(s * 12.0f + 140.0f);
                 g = (u8)(s * 12.0f + 50.0f);
                 b = (u8)(s * 6.0f + 60.0f);
@@ -263,8 +222,8 @@ void MsNumberDrawProcess(void)
                 xoff = n * 6;
                 for (j = 0; j < n; j++) {
                     xoff -= 12;
-                    x = c->fBFC + xoff;
-                    y = c->fC00 - 18;
+                    x = c->cursor.x + xoff;
+                    y = c->cursor.y - 18;
                     if (x >= -12 && x <= 512 && y >= -16 && y <= 416) {
                         TOBtlSetDamageValue(x, y, digits[j], r, g, b, 0x80);
                     }
@@ -276,17 +235,17 @@ void MsNumberDrawProcess(void)
     r = 0;
     g = 0;
     b = 0;
-    e = (NumEvt *)D_00662D20;
+    e = D_00662D20;
     while (e != 0) {
-        if (e->b5 == 0) {
+        if (e->delay == 0) {
             int col;
             int t;
             NumAnimEntry *tbl;
             u8 alpha;
 
-            c = (NumDrawChr *)MsGetChr(e->b2);
-            col = e->b1;
-            t = e->b6 - 1;
+            c = MsGetChr(e->character);
+            col = e->color;
+            t = e->age - 1;
             switch (col) {
             case 0:
             case 2:
@@ -300,34 +259,34 @@ void MsNumberDrawProcess(void)
                 b = 0x58;
                 break;
             }
-            tbl = &((NumAnimEntry *)D_0031FB90)[t - e->b3];
-            alpha = tbl->a;
-            if (e->b7 - 5 < t) {
-                alpha = (e->b7 - t) * 32;
+            tbl = &D_0031FB90[t - e->index];
+            alpha = tbl->alpha;
+            if (e->lifetime - 5 < t) {
+                alpha = (e->lifetime - t) * 32;
             }
-            if (e->b0 & 0x80) {
-                x = c->fC0C;
-                y = c->fC10;
+            if (e->flags & 0x80) {
+                x = c->clampedNumberPos.x;
+                y = c->clampedNumberPos.y;
             } else {
-                x = c->fC04;
-                y = c->fC08;
+                x = c->numberPos.x;
+                y = c->numberPos.y;
             }
             switch (col) {
             case 0:
-                x += e->h8 + tbl->x;
-                y += e->hA - tbl->y;
+                x += e->offsetX + tbl->x;
+                y += e->offsetY - tbl->y;
                 break;
             case 1:
-                x += e->h8;
-                y += e->hA - t / 2;
+                x += e->offsetX;
+                y += e->offsetY - t / 2;
                 break;
             case 2:
-                x += e->h8;
-                y += e->hA - t;
+                x += e->offsetX;
+                y += e->offsetY - t;
                 break;
             }
-            if (x + e->bC >= 0 && x <= 0x200 && y + e->bD >= 0 && y <= 0x1A0) {
-                TOBtlSetDamageValue(x, y, e->b4, r, g, b, alpha);
+            if (x + e->width >= 0 && x <= 0x200 && y + e->height >= 0 && y <= 0x1A0) {
+                TOBtlSetDamageValue(x, y, e->glyph, r, g, b, alpha);
             }
         }
         e = e->next;
@@ -418,24 +377,24 @@ int MsNumberRegist(int chr, int kind, int val, int flag, int unused, int a5, int
     return 0;
 }
 
-int func_001D8B98(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9) {
-    BtlEvt *e = D_00662D1C;
+int func_001D8B98(int character, int index, int glyph, int x, int y, int width, int height, int lifetime, int color, int flags) {
+    BattleNumberEvent *e = D_00662D1C;
     int i;
     for (i = 0; i < 0x80; i++, e++) {
-        if (e->b0 == 0) {
+        if (e->flags == 0) {
             *D_00662D24 = e;
-            e->b0 = p9;
-            e->b1 = p8;
-            e->b2 = p0;
-            e->b3 = p1;
-            e->b4 = p2;
-            e->b5 = p1 + 1;
-            e->b6 = 0;
-            e->b7 = p7;
-            e->h8 = p3;
-            e->hA = p4;
-            e->bC = p5;
-            e->bD = p6;
+            e->flags = flags;
+            e->color = color;
+            e->character = character;
+            e->index = index;
+            e->glyph = glyph;
+            e->delay = index + 1;
+            e->age = 0;
+            e->lifetime = lifetime;
+            e->offsetX = x;
+            e->offsetY = y;
+            e->width = width;
+            e->height = height;
             D_00662D24 = &e->next;
             e->next = 0;
             return 1;

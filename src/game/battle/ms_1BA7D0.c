@@ -162,7 +162,7 @@ CtbListEntry *MsGetCTBlist(s32 *out_cnt)
         BtlChr *c = MsGetChr(slot);
         spd[slot] = c->params.statusTurns[BTL_HASTE];
         slw[slot] = c->params.statusTurns[BTL_SLOW];
-        if (c->fA88 != 0 && c->fA97 != 0 && c->fA8C == 0 && !((c->params.f2C6 >> 2) & 1)) {
+        if (c->fA88 != 0 && c->fA97 != 0 && c->fA8C == 0 && !((c->params.statusFlags >> 2) & 1)) {
             ctb[slot] = c->params.f31C;
         } else {
             ctb[slot] = -1;

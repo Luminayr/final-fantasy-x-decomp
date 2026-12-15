@@ -2335,18 +2335,18 @@ typedef struct BtlDamageSlot {
     u8 id; /* 0xFF when free */
     u8 sub;
     u8 flags;
-    u8 b5;
+    u8 processingFlags;
     u8 b6;
-    u8 b7;
-    s16 h8;
-    u16 hA;
-    u8 bC;
+    u8 itemPending;
+    s16 stolenQuantity;
+    u16 stolenItem;
+    u8 gilPending;
     u8 padD[3];
-    s32 f10;
+    s32 stolenGil;
     u8 b14;
     u8 b15;
     u8 b16;
-    u8 b17;
+    u8 lastTarget;
     BtlDamageEntry ent[16];
 } BtlDamageSlot;
 
@@ -2489,9 +2489,9 @@ typedef struct BattleChrParams {
     u16 flags278;
     u8 f27A;
     u8 f27B;
-    u8 f27C;
-    u8 f27D;
-    u8 f27E;
+    u8 overdrive;
+    u8 maxOverdrive;
+    u8 savedOverdrive;
     u8 f27F;
     u8 f280;
     u8 f281;
@@ -2501,8 +2501,8 @@ typedef struct BattleChrParams {
     u8 f285;
     u8 f286;
     u8 f287;
-    u8 f288;
-    u8 f289;
+    u8 doomCount;
+    u8 doomDuration;
     u8 f28A;
     u8 f28B;
     s32 f28C;
@@ -2516,10 +2516,10 @@ typedef struct BattleChrParams {
     u8 f29D;
     BattleStatusRates attackStatus;
     u16 attackStatusFlags;
-    u16 f2C6;
+    u16 statusFlags;
     u8 statusTurns[BTL_TIMED_COUNT];
     u8 pad2D5[0x1];
-    u16 f2D6;
+    u16 statusFlags2;
     u16 savedStatusFlags;
     u8 savedStatusTurns[BTL_TIMED_COUNT];
     u8 pad2E7[0x1];
@@ -2547,7 +2547,7 @@ typedef struct BattleChrParams {
     u8 extraCommandCount;
     u8 f38C;
     u8 f38D;
-    u8 pad38E[0x1];
+    u8 f38E;
     u8 f38F;
     u8 doublecast;
     u8 f391;
@@ -2559,7 +2559,7 @@ typedef struct BattleChrParams {
     u8 f398;
     u8 f399;
     u8 f39A;
-    u8 pad39B[0x1];
+    u8 f39B;
     u8 f39C;
     u8 f39D;
     u8 f39E;
@@ -2585,7 +2585,7 @@ typedef struct BattleChrParams {
     u8 f3D5;
     u8 f3D6;
     u8 mixResolved;
-    u8 pad3D8;
+    u8 f3D8;
     u8 f3D9;
     u16 extraCommands[4];
     u8 extraCommandPositions[4];
@@ -2601,6 +2601,11 @@ typedef struct BattleActionPresentation {
     u16 camera[2];
     u16 cameraArg[2];
 } BattleActionPresentation;
+
+typedef struct BattleScreenPoint {
+    s32 x;
+    s32 y;
+} BattleScreenPoint;
 
 typedef struct BtlChr {
     Chr *chr; /* 3D model character (Ch_GetWaitMotion/func_00110B78 take it) */
@@ -2715,7 +2720,7 @@ typedef struct BtlChr {
     u8 padE1[0x1];
     s8 fE2;
     u8 fE3;
-    u8 padE4[0x1];
+    u8 fE4;
     u8 fE5;
     u8 fE6;
     u8 fE7;
@@ -2738,7 +2743,7 @@ typedef struct BtlChr {
     u8 fF9;
     u8 padFA;
     s8 fFB;
-    u8 padFC;
+    u8 fFC;
     s8 fFD; /* display flags read by MsBtlChrRegist */
     u8 fFE;
     u8 fFF;
@@ -2801,7 +2806,7 @@ typedef struct BtlChr {
     u8 pad1A0[0x4];
     float f1A4;
     float f1A8;
-    u8 pad1AC[0x4];
+    float f1AC;
     float f1B0;
     float fixedDirection;
     void *f1B8;
@@ -2845,7 +2850,7 @@ typedef struct BtlChr {
     s32 fA84;
     s8 fA88;
     s8 savedActive;
-    u8 padA8A;
+    u8 fA8A;
     s8 fA8B;
     s8 fA8C;
     s8 fA8D;
@@ -2874,7 +2879,7 @@ typedef struct BtlChr {
     u8 fAA8;
     u8 fAA9;
     s8 fAAA;
-    u8 padAAB[0x1];
+    u8 fAAB;
     u8 fAAC;
     s8 fAAD;
     s8 deathSourceId;
@@ -2929,10 +2934,11 @@ typedef struct BtlChr {
     u8 soundReady;
     u8 pendingSoundTransfers; /* pending sound transfers of this character (MsSEPtransProcess) */
     u8 soundTransferCount;
-    u8 padBEF[0xD];
-    s32 fBFC;
-    s32 fC00;
-    u8 padC04[0x10];
+    u8 padBEF[5];
+    BattleScreenPoint projectedCursor;
+    BattleScreenPoint cursor;
+    BattleScreenPoint numberPos;
+    BattleScreenPoint clampedNumberPos;
     s32 fC14;
     s32 fC18;
     u16 currentCommandId;
@@ -2943,7 +2949,8 @@ typedef struct BtlChr {
     u8 fC25;
     s16 fC26;
     float selectionScore;
-    u8 padC2C[8];
+    float countdownPhase;
+    u8 padC30[4];
     u8 infoIndex, detailIndex;
     u16 fC36;
     ScrBlobQ *battleScript;

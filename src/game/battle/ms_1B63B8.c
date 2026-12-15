@@ -60,7 +60,7 @@ int MsGetChrStatDeath(int id) {
 int MsGetChrStatPoison(int arg) {
     u8 id = arg;
     if (MsBtlChrNumCheck(id)) {
-        return (MsGetChr(id)->params.f2C6 >> 3) & 1;
+        return (MsGetChr(id)->params.statusFlags >> 3) & 1;
     }
     return 0;
 }
@@ -76,7 +76,7 @@ s8 MsGetChrStatStone(int id) {
 int func_001B65D8(int arg) {
     u8 id = arg;
     if (MsBtlChrNumCheck(id)) {
-        return (MsGetChr(id)->params.f2C6 >> 1) & 1;
+        return (MsGetChr(id)->params.statusFlags >> 1) & 1;
     }
     return 0;
 }

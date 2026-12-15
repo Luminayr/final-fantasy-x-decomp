@@ -269,7 +269,7 @@ int MsMenuCheckChrLook(int id)
 int MsMenuCheckChrLive(int arg)
 {
     u8 id = arg;
-    return MsGetChr(id)->params.f2D6 & 1;
+    return MsGetChr(id)->params.statusFlags2 & 1;
 }
 
 u8 func_001DC220(u8 id)
@@ -295,7 +295,7 @@ u8 func_001DC280(u8 id)
 int MsMenuBitStatus(int arg)
 {
     u8 id = arg;
-    return MsGetChr(id)->params.f2C6;
+    return MsGetChr(id)->params.statusFlags;
 }
 
 u8 *MsMenuCountStatus(int arg)
@@ -307,7 +307,7 @@ u8 *MsMenuCountStatus(int arg)
 int MsMenuBitStatus2(int arg)
 {
     u8 id = arg;
-    return MsGetChr(id)->params.f2D6;
+    return MsGetChr(id)->params.statusFlags2;
 }
 
 u8 *func_001DC300(int id)
@@ -337,7 +337,7 @@ int MsCheckLeftWindow(int id)
             BattleActionData *com = MsGetComData(cmd, 0);
             if (MsGetCommandUse(id, cmd) == 0) {
                 if (com->overdriveCost != 0) {
-                    if (c->params.f27C >= c->params.f27D || D_003172F0.f3C != 0) {
+                    if (c->params.overdrive >= c->params.maxOverdrive || D_003172F0.f3C != 0) {
                         ret |= 2;
                     }
                 } else {

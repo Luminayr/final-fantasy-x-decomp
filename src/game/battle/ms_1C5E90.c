@@ -1,22 +1,11 @@
 /* tu_194 0x1c5e90-0x1c8c80: medium; ~Ms (config/tu_map.tsv) */
-#define MsThreatProcess _hdr_MsThreatProcess
-#define msResetHeadTarget _hdr_msResetHeadTarget
-#define MsMessageCueRegist _hdr_MsMessageCueRegist
 #include "common.h"
 #include "ffx/q4.h"
 #include "ffx/r3.h"
 #include "ffx/v3.h"
 #include "ffx/s3.h"
 #include "ffx/u2.h"
-#undef MsMessageCueRegist
-#undef MsThreatProcess
-#undef msResetHeadTarget
 
-int MsMessageCueRegist(int, int, int, int, int);
-
-int msResetHeadTarget(BtlChr *c);
-
-int MsThreatProcess(int id, BtlChr *c);
 int func_001C7D60(int id);
 void func_00117D58(Chr *chr, int value);
 
@@ -53,7 +42,7 @@ int func_001C5E90(int a, int v, int z) {
             if (c->params.dieAfterAction != 0) {
                 c->params.currentHp = 0;
                 c->fC1E |= 4;
-                c->params.f2D6 |= 0x100;
+                c->params.statusFlags2 |= 0x100;
                 MsBlowProcess(id, c);
                 MsDamageCheckDeath(id, id, 1, 0);
                 c->params.dieAfterAction = 0;
@@ -66,168 +55,104 @@ int func_001C5E90(int a, int v, int z) {
     return r;
 }
 
-typedef struct {
-    s8 s00;
-    s8 s01;
-    u8 b02;
-    u8 b03;
-    u8 b04;
-    u8 b05;
-    u8 b06;
-    u8 b07[13];
-    u16 h14;
-    u16 h16;
-    u16 h18;
-    u16 pad1A;
-    s32 w1C;
-    s32 w20[3];
-} DmgSub1C6050;
-
-typedef struct {
-    u8 b00;
-    u8 b01;
-    u8 b02;
-    u8 b03;
-    u8 b04;
-    u8 b05;
-    u8 b06;
-    u8 b07;
-    s16 h08;
-    u16 h0A;
-    u8 b0C;
-    u8 pad0D[3];
-    s32 w10;
-    u8 pad14[3];
-    u8 b17;
-    DmgSub1C6050 sub[16];
-} DmgRec1C6050;
-
-typedef struct {
-    u8 pad00[0x27C];
-    u8 b27C;
-    u8 b27D;
-    u8 pad27E[0x48];
-    u16 h2C6;
-    u8 b2C8[13];
-    u8 pad2D5;
-    u16 h2D6;
-    u8 pad2D8[0xA4];
-    u16 h37C;
-    u8 pad37E[0x14];
-    u8 b392;
-    u8 pad393[0x9];
-    u8 b39C;
-    u8 b39D;
-    u8 pad39E[0x96];
-    DmgRec1C6050 rec[2];
-    u8 pad9E4[0xAA];
-    u8 bA8E;
-    u8 padA8F[0x1E];
-    u8 bAAD;
-    u8 padAAE[0x170];
-    u8 bC1E;
-    u8 padC1F;
-    s32 overkillRemaining;
-} Chr1C6050;
-
 extern void MsMenuCloseTitleWindow(int);
 extern int func_001CF6A8(int, int);
 extern int MsPayGIL(int);
 extern int func_001CF6D0(int, int);
-extern int MsLimitTypeDamageCheck(int, void *, int, void *, int, int, int);
+extern int MsLimitTypeDamageCheck(int, BtlChr *, int, BtlChr *, int, int, int);
 extern void MsSubMP(int, BtlChr *, int, int, int, int, int);
 extern void MsSubCTB(int, BtlChr *, int, int, int, int);
-extern int MsLimitTypeStatusCheck(int, void *, int, void *, int, int);
+extern int MsLimitTypeStatusCheck(int, BtlChr *, int, BtlChr *, int, int);
 extern int func_001C7718(int, BtlChr *, int);
 extern int MsStoneProcess(int, BtlChr *);
 extern int func_001C88D8(int, BtlChr *, int, int, int, int, int);
 extern int func_001C87D8(int, BtlChr *, int);
 extern int MsSetChrWeak(int, int);
-extern int func_001C3758(int, void *, int, void *);
+extern int func_001C3758(int, BtlChr *, int, BtlChr *);
 extern int func_001CF278(int, int, int);
 extern void MsDamageSetMotion(int, int, int);
 
-int func_001C6050(int a0, int a1, int id, int *out, int flags)
+int func_001C6050(int sourceId, int actionIndex, int id, int *out, int flags)
 {
     int i;
     int ret;
     int diff_chr;
     int old_sleep;
     int old_zombie;
-    int old_2CA;
-    int old_2C9;
+    int old_darkness;
+    int old_silence;
     int old_threat;
     int hp_dmg;
-    DmgSub1C6050 *last_sub;
-    Chr1C6050 *src_chr;
-    Chr1C6050 *chr;
+    BtlDamageEntry *lastHit;
+    BtlChr *src_chr;
+    BtlChr *chr;
 
-    src_chr = (Chr1C6050 *)MsGetChr(a0);
+    src_chr = MsGetChr(sourceId);
     ret = 0;
-    chr = (Chr1C6050 *)MsGetChr(id);
-    last_sub = 0;
-    diff_chr = (a0 != id);
+    chr = MsGetChr(id);
+    lastHit = 0;
+    diff_chr = (sourceId != id);
 
     for (i = 0; i < 2; i++) {
-        DmgRec1C6050 *rec = &chr->rec[i];
-        if (rec->b02 != a0 || rec->b03 != a1) {
+        BtlDamageSlot *slot = &chr->damage[i];
+        if (slot->id != sourceId || slot->sub != actionIndex) {
             continue;
         }
-        chr->bC1E = flags & 0x7F;
-        chr->bAAD = a0;
+        chr->fC1E = flags & 0x7F;
+        chr->fAAD = sourceId;
         if (!(flags & 8)) {
-            if (rec->b07 != 0) {
+            if (slot->itemPending != 0) {
                 MsMenuCloseTitleWindow(0);
-                rec->b07 = 0;
-                MsMessageCueRegist(4, rec->h0A, rec->h08, 0x1B, 0x23);
-                if (rec->h08 > 0) {
-                    func_001CF6A8(id, rec->b01);
+                slot->itemPending = 0;
+                MsMessageCueRegist(4, slot->stolenItem, slot->stolenQuantity, 0x1B, 0x23);
+                if (slot->stolenQuantity > 0) {
+                    func_001CF6A8(id, slot->count);
                     MsRegSEplay2(id, 0x41);
                 }
-                rec->b05 |= 1;
+                slot->processingFlags |= 1;
             }
-            if (rec->b0C != 0) {
+            if (slot->gilPending != 0) {
                 MsMenuCloseTitleWindow(0);
-                rec->b0C = 0;
-                MsMessageCueRegist(8, rec->w10, 0, 0x1B, 0x23);
-                if (rec->w10 > 0) {
-                    MsPayGIL(-rec->w10);
-                    func_001CF6D0(id, rec->b01);
+                slot->gilPending = 0;
+                MsMessageCueRegist(8, slot->stolenGil, 0, 0x1B, 0x23);
+                if (slot->stolenGil > 0) {
+                    MsPayGIL(-slot->stolenGil);
+                    func_001CF6D0(id, slot->count);
                     MsRegSEplay2(id, 0x41);
                 }
-                rec->b05 |= 1;
+                slot->processingFlags |= 1;
             }
         }
-        if (rec->b04 != 0) {
-            if (rec->b04 & 1) {
-                u8 v = src_chr->b27C;
-                src_chr->b27C = 0;
-                chr->b27C = MsCheckRange(chr->b27C + v, 0, chr->b27D);
+        if (slot->flags != 0) {
+            if (slot->flags & 1) {
+                u8 v = src_chr->params.overdrive;
+                src_chr->params.overdrive = 0;
+                chr->params.overdrive = MsCheckRange(chr->params.overdrive + v, 0, chr->params.maxOverdrive);
             }
-            if (rec->b04 & 2) {
-                BtlItemSlot *p = MsGetChr(rec->b17)->items;
+            if (slot->flags & 2) {
+                BtlItemSlot *p = MsGetChr(slot->lastTarget)->items;
                 if (id == 3 && p != 0) {
                     if (p->learnCommand != 0) {
                         int cmd = p->learnCommand;
                         if (MsGetSaveCommand(3, cmd) == 0) {
                             MsSetSaveCommand(3, cmd, 1);
                             MsMessageCueRegist(6, 3, cmd, 0x1E, 0x32);
-                            chr->b27C = chr->b27D;
+                            chr->params.overdrive = chr->params.maxOverdrive;
                         }
                     }
                 }
             }
-            rec->b04 = 0;
+            slot->flags = 0;
         }
-        if (rec->b00 < rec->b01) {
-            DmgSub1C6050 *sub = &rec->sub[rec->b00];
+        if (slot->first < slot->count) {
+            BtlDamageEntry *hit = &slot->ent[slot->first];
             hp_dmg = 0;
             if (!(flags & 8)) {
-                s8 st = sub->s01;
-                u8 b2 = sub->b02;
+                s8 st = hit->b1;
+                u8 b2 = hit->b2;
                 int j;
                 int old_dead, old_stone, old_blow;
-                u8 old_2D2;
+                u8 old_regen;
                 switch (st) {
                 case 1:
                     MsNumberRegist(id, 3, 0, 0, 1, b2, 0x81);
@@ -236,107 +161,107 @@ int func_001C6050(int a0, int a1, int id, int *out, int flags)
                     MsNumberRegist(id, 4, 0, 0, 2, b2, 0x81);
                     break;
                 }
-                MsLimitTypeDamageCheck(a0, src_chr, id, chr, sub->w20[0], sub->w1C, rec->b06);
+                MsLimitTypeDamageCheck(sourceId, src_chr, id, chr, hit->value[0], hit->baseDamage, slot->b6);
                 for (j = 0; j < 3; j++) {
-                    s32 val = sub->w20[j];
-                    if ((sub->h18 >> j) & 1) {
+                    s32 val = hit->value[j];
+                    if ((hit->hitFlags >> j) & 1) {
                         switch (j) {
                         case 0:
                             hp_dmg += val;
-                            func_001C7DC0(id, (BtlChr *)chr, val, sub->w20[1], st, b2, 0x81);
+                            func_001C7DC0(id, chr, val, hit->value[1], st, b2, 0x81);
                             chr->overkillRemaining -= val;
                             break;
                         case 1:
-                            MsSubMP(id, (BtlChr *)chr, val, sub->w20[0], st, b2, 0x81);
+                            MsSubMP(id, chr, val, hit->value[0], st, b2, 0x81);
                             break;
                         case 2:
-                            MsSubCTB(id, (BtlChr *)chr, val, st, b2, 0x81);
+                            MsSubCTB(id, chr, val, st, b2, 0x81);
                             break;
                         }
                     }
                 }
-                MsLimitTypeStatusCheck(a0, src_chr, id, chr, sub->b04, sub->b03);
-                old_2CA = chr->b2C8[2];
-                old_2C9 = chr->b2C8[1];
-                old_dead = chr->h2C6 & 1;
-                old_2D2 = chr->b2C8[10];
-                old_blow = (chr->h2D6 >> 8) & 1;
-                old_stone = (chr->h2C6 >> 2) & 1;
-                old_sleep = (chr->h2C6 >> 3) & 1;
-                old_zombie = (chr->h2C6 >> 1) & 1;
-                old_threat = (chr->h2C6 >> 11) & 1;
-                chr->h2C6 = sub->h14;
-                for (j = 0; j < 13; j++) {
-                    chr->b2C8[j] = sub->b07[j];
+                MsLimitTypeStatusCheck(sourceId, src_chr, id, chr, hit->b4, hit->mode);
+                old_darkness = chr->params.statusTurns[BTL_DARKNESS];
+                old_silence = chr->params.statusTurns[BTL_SILENCE];
+                old_dead = chr->params.statusFlags & 1;
+                old_regen = chr->params.statusTurns[BTL_REGEN];
+                old_blow = (chr->params.statusFlags2 >> 8) & 1;
+                old_stone = (chr->params.statusFlags >> 2) & 1;
+                old_sleep = (chr->params.statusFlags >> 3) & 1;
+                old_zombie = (chr->params.statusFlags >> 1) & 1;
+                old_threat = (chr->params.statusFlags >> 11) & 1;
+                chr->params.statusFlags = hit->statusFlags;
+                for (j = 0; j < BTL_TIMED_COUNT; j++) {
+                    chr->params.statusTurns[j] = hit->statusTurns[j];
                 }
-                chr->h2D6 = sub->h16;
-                MsLimitStatusProcess(id, (BtlChr *)chr, sub->b06);
-                if (chr->b2C8[10] != 0 && old_2D2 == 0) {
-                    chr->b392 = 0;
+                chr->params.statusFlags2 = hit->statusFlags2;
+                MsLimitStatusProcess(id, chr, hit->b6);
+                if (chr->params.statusTurns[BTL_REGEN] != 0 && old_regen == 0) {
+                    chr->params.f392 = 0;
                 }
-                chr->bA8E = (chr->h2C6 >> 2) & 1;
-                if ((chr->h2C6 & 1) != old_dead) {
-                    func_001C7718(id, (BtlChr *)chr, a0);
+                chr->fA8E = (chr->params.statusFlags >> 2) & 1;
+                if ((chr->params.statusFlags & 1) != old_dead) {
+                    func_001C7718(id, chr, sourceId);
                 }
-                if (((chr->h2C6 >> 2) & 1) != old_stone) {
-                    MsStoneProcess(id, (BtlChr *)chr);
+                if (((chr->params.statusFlags >> 2) & 1) != old_stone) {
+                    MsStoneProcess(id, chr);
                 }
-                if (((chr->h2D6 >> 8) & 1) != old_blow) {
-                    MsBlowProcess(id, (BtlChr *)chr);
+                if (((chr->params.statusFlags2 >> 8) & 1) != old_blow) {
+                    MsBlowProcess(id, chr);
                 }
-                if (((chr->h2C6 >> 11) & 1) != old_threat) {
-                    MsThreatProcess(id, (BtlChr *)chr);
+                if (((chr->params.statusFlags >> 11) & 1) != old_threat) {
+                    MsThreatProcess(id, chr);
                 }
-                rec->b05 |= 1;
-                if ((chr->h37C >> 11) & 1) {
-                    func_001C88D8(id, (BtlChr *)chr, a0, old_sleep, old_zombie, old_2CA, old_2C9);
+                slot->processingFlags |= 1;
+                if ((chr->params.abilityFlags[0] >> 11) & 1) {
+                    func_001C88D8(id, chr, sourceId, old_sleep, old_zombie, old_darkness, old_silence);
                 }
-                if (hp_dmg > 0 && ((chr->h37C >> 10) & 1)) {
-                    func_001C87D8(id, (BtlChr *)chr, a0);
+                if (hp_dmg > 0 && ((chr->params.abilityFlags[0] >> 10) & 1)) {
+                    func_001C87D8(id, chr, sourceId);
                 }
                 MsSetChrWeak(id, -1);
                 ret |= 2;
-                rec->b00++;
+                slot->first++;
             }
-            if (chr->b39C != 0) {
-                func_001C3758(a0, src_chr, id, chr);
+            if (chr->params.f39C != 0) {
+                func_001C3758(sourceId, src_chr, id, chr);
             }
             if (!(flags & 2)) {
-                if (sub->s00 != 1 || !(rec->b05 & 4)) {
-                    last_sub = sub;
-                    rec->b05 |= 4;
+                if (hit->b0 != 1 || !(slot->processingFlags & 4)) {
+                    lastHit = hit;
+                    slot->processingFlags |= 4;
                 }
             }
             if (!(flags & 0x10)) {
                 MsStatusEffectCheck(id);
-                if (func_001CF278(a0, id, sub->h18) != 0) {
+                if (func_001CF278(sourceId, id, hit->hitFlags) != 0) {
                     *out = id;
                 }
             }
-            if (rec->b00 < rec->b01) {
+            if (slot->first < slot->count) {
                 ret |= 1;
                 continue;
             }
         }
-        if ((rec->b05 & 1) && !(rec->b05 & 2)) {
-            chr->b39D = 0;
-            rec->b05 |= 2;
-            MsActionRequest(id, a0, 3, 0, 1, 0);
+        if ((slot->processingFlags & 1) && !(slot->processingFlags & 2)) {
+            chr->params.f39D = 0;
+            slot->processingFlags |= 2;
+            MsActionRequest(id, sourceId, 3, 0, 1, 0);
         }
         if (flags & 0x400) {
-            rec->b02 = 0xFF;
+            slot->id = 0xFF;
         } else {
             MsPopBtlPos(chr);
         }
     }
 
     if (!(ret & 1)) {
-        if (MsDamageCheckDeath(a0, id, 0, diff_chr) != 0) {
-            last_sub = 0;
+        if (MsDamageCheckDeath(sourceId, id, 0, diff_chr) != 0) {
+            lastHit = 0;
         }
     }
-    if (last_sub != 0) {
-        int kind = last_sub->s00;
+    if (lastHit != 0) {
+        int kind = lastHit->b0;
         if (flags & 0x20) {
             switch (kind) {
             case 5:
@@ -558,7 +483,7 @@ int MsDamageCheckDeath(int a, int b, int c, int d) {
     int ret = 0;
     BtlChr *ca = MsGetChr(a);
     BtlChr *cb = MsGetChr(b);
-    int mode = ((cb->params.f2D6 >> 8) & 1) ? 2 : (cb->params.currentHp <= 0);
+    int mode = ((cb->params.statusFlags2 >> 8) & 1) ? 2 : (cb->params.currentHp <= 0);
 
     if (cb->f10 != 0 && mode != 0 && cb->fA8C == 0) {
         cb->params.f3C0 = cb->params.f3C1 ? cb->params.f3C1 : (mode == 2);
@@ -587,15 +512,15 @@ int MsDamageCheckDeath(int a, int b, int c, int d) {
         }
         MsSaveAddInfoData(b, 2);
         {
-            u16 d6 = cb->params.f2D6;
+            u16 d6 = cb->params.statusFlags2;
             cb->fA8C = 1;
             MsProvOff(b);
             MsThreatOff(b, cb);
             MsClearStatus(b, 0);
             if (MsGetRamChrSummon(b) != 0) {
-                cb->params.f27C = 0;
+                cb->params.overdrive = 0;
             }
-            cb->params.f2C6 |= 1;
+            cb->params.statusFlags |= 1;
             if (cb->params.doublecast != 0) {
                 BattleCommand *cmd = MsGetChrCommand2(b);
                 if (cmd != 0) {
@@ -718,7 +643,7 @@ void MsDeathTerminate(int a, BtlChr *c) {
 
 void MsSetEternalRelife(BtlChr *c) {
     if (c->f3B != 0) {
-        c->params.f2D6 |= 0x200;
+        c->params.statusFlags2 |= 0x200;
     }
 }
 
@@ -737,7 +662,7 @@ void MsRelife(int id, BtlChr *c, int full) {
     c->fAD7 = 0;
     c->params.f3C0 = 0;
     c->params.f3C1 = 0;
-    c->params.f2C6 &= ~1;
+    c->params.statusFlags &= ~1;
     D_003172F0.f203C &= ~(1 << id);
     func_001B7518(&c->chr, c->f19C);
     MsSetEscapeFlag(id, c, 0);
@@ -814,7 +739,7 @@ int MsLimitStatusProcess(int a, BtlChr *c, int b) {
 
 int MsBlowProcess(int a, BtlChr *c) {
     int r;
-    if ((c->params.f2D6 >> 8) & 1) {
+    if ((c->params.statusFlags2 >> 8) & 1) {
         r = 1;
         MsSetEscapeFlag(a, c, 1);
     } else {
@@ -826,7 +751,7 @@ int MsBlowProcess(int a, BtlChr *c) {
 
 int func_001C7718(int a, BtlChr *c, int unused) {
     int r;
-    if ((c->params.f2C6 & 1) != 0) {
+    if ((c->params.statusFlags & 1) != 0) {
         c->params.currentHp = 0;
         r = 1;
     } else {
@@ -841,12 +766,12 @@ int MsStoneProcess(int id, BtlChr *chr)
 {
     int result = 0;
     if (chr->chr != 0) {
-        if ((chr->params.f2C6 >> 2) & 1) {
+        if ((chr->params.statusFlags >> 2) & 1) {
             MsRegSEplay(id, 0x59);
             result = 1;
             func_001B7518(&chr->chr, -1.0f);
             MsProvOff(id);
-            if (chr->params.currentHp <= 0) chr->params.f2D6 |= 0x100;
+            if (chr->params.currentHp <= 0) chr->params.statusFlags2 |= 0x100;
         } else {
             MsSetEternalRelife(chr);
             func_001B7518(&chr->chr, chr->f19C);
@@ -862,9 +787,9 @@ void MsProvOff(int a) {
     BtlChr *c;
     for (i = 0; i < 31; i++) {
         c = MsGetChr(i);
-        if ((c->params.f2C6 >> 10) & 1) {
+        if ((c->params.statusFlags >> 10) & 1) {
             if (c->params.f284 == a) {
-                c->params.f2C6 &= ~0x400;
+                c->params.statusFlags &= ~0x400;
             }
         }
     }
@@ -874,7 +799,7 @@ void MsThreatOff(int id, BtlChr *c) {
     int t;
     BtlChr *d;
 
-    if ((c->params.f2C6 >> 11) & 1) {
+    if ((c->params.statusFlags >> 11) & 1) {
         t = c->params.f286;
         if (t != 0xFF) {
             d = MsGetChr(t);
@@ -882,13 +807,13 @@ void MsThreatOff(int id, BtlChr *c) {
             t = id;
             d = c;
         }
-        d->params.f2C6 &= ~0x800;
+        d->params.statusFlags &= ~0x800;
         MsThreatProcess(t, d);
     }
 }
 
 void func_001C7928(int id, BtlChr *c) {
-    if (c->fA8C == 0 && ((c->params.f2C6 >> 2) & 1) == 0 && ((c->params.f2D6 >> 8) & 1) == 0 && func_001DAF88(c, 0) != 0) {
+    if (c->fA8C == 0 && ((c->params.statusFlags >> 2) & 1) == 0 && ((c->params.statusFlags2 >> 8) & 1) == 0 && func_001DAF88(c, 0) != 0) {
         c->fDC = 1;
         MsSetMotion(id, 0, 1, 0, 1, 0, 0);
     }
@@ -901,7 +826,7 @@ int MsThreatProcess(int id, BtlChr *c) {
     int t;
     BtlChr *d;
 
-    if ((c->params.f2C6 >> 11) & 1) {
+    if ((c->params.statusFlags >> 11) & 1) {
         t = c->params.f285;
         ret = 1;
         d = MsGetChr(t);
@@ -912,7 +837,7 @@ int MsThreatProcess(int id, BtlChr *c) {
             MsGetChrBtlPos(t, pos2);
             MsVectorRect2Polar(pos1, pos2, &d->f1D4[2], 0, 0);
             d->params.f286 = id;
-            d->params.f2C6 |= 0x800;
+            d->params.statusFlags |= 0x800;
             MsSetDirThetaMode(d);
         }
     } else {
@@ -929,7 +854,7 @@ int MsThreatProcess(int id, BtlChr *c) {
         if (t != 0xFF) {
             d->params.f285 = 0xFF;
             d->params.f286 = 0xFF;
-            d->params.f2C6 &= ~0x800;
+            d->params.statusFlags &= ~0x800;
             MsSetDirThetaMode(d);
             func_001C7928(t, d);
         }
@@ -1147,7 +1072,7 @@ void MsCalcDamageCTB(BattleCommand *e, int *ctb, int arg2, u8 *p3, u8 *p4) {
                     }
                     old_ctb = ctb[j];
                     if (cmd->damageFlags & 4) {
-                        ctb[j] += MsCalcDamageCommand(ca, cb, cmd, v40, v44, cb->params.f2C6, 4, 0, 0, 0, 0);
+                        ctb[j] += MsCalcDamageCommand(ca, cb, cmd, v40, v44, cb->params.statusFlags, 4, 0, 0, 0, 0);
                         if (ctb[j] < 0) {
                             ctb[j] = 0;
                         }
@@ -1195,7 +1120,7 @@ int MsCalcMotionSpeed(BtlChr *c) {
         mul = MsGetChr(c->f14)->scaleMultiplier;
     } else if (c->fA8E != 0) {
         mul = 0;
-    } else if (((c->params.f2C6 >> 11) & 1) && c->params.f286 == 0xFF) {
+    } else if (((c->params.statusFlags >> 11) & 1) && c->params.f286 == 0xFF) {
         if (c->fF2 == 0) {
             if (c->f1C8 == 0) {
                 mul = 0;
@@ -1236,10 +1161,10 @@ int MsCalcEscape(int id, BtlChr *unusedChr) {
 
 int MsAutoCommandStatusCheck(BtlChr *c, int a, int b, int d) {
     int r = 0;
-    if (c->fA8E == 0 && ((c->params.f2C6 >> 8) & 1) == 0 && ((c->params.f2C6 >> 9) & 1) == 0 && c->params.statusTurns[BTL_SLEEP] == 0 && ((c->params.f2D6 >> 8) & 1) == 0) {
+    if (c->fA8E == 0 && ((c->params.statusFlags >> 8) & 1) == 0 && ((c->params.statusFlags >> 9) & 1) == 0 && c->params.statusTurns[BTL_SLEEP] == 0 && ((c->params.statusFlags2 >> 8) & 1) == 0) {
         if (a == 0 || c->fA88 != 0) {
-            if (b == 0 || ((c->params.f2C6 >> 10) & 1) == 0) {
-                if (d == 0 || ((c->params.f2C6 >> 11) & 1) == 0) {
+            if (b == 0 || ((c->params.statusFlags >> 10) & 1) == 0) {
+                if (d == 0 || ((c->params.statusFlags >> 11) & 1) == 0) {
                     r = 1;
                 }
             }
@@ -1308,11 +1233,11 @@ int func_001C88D8(int id, BtlChr *c, int arg2, int arg3, int arg4, int arg5, int
         int f3 = 0;
         cnt = 0;
 
-        if (((c->params.f2C6 >> 3) & 1) && arg3 == 0 && !((c->params.autoStatus.flags >> 3) & 1)) {
+        if (((c->params.statusFlags >> 3) & 1) && arg3 == 0 && !((c->params.autoStatus.flags >> 3) & 1)) {
             cnt = 1;
             f0 = 1;
         }
-        if (((c->params.f2C6 >> 1) & 1) && arg4 == 0 && !((c->params.autoStatus.flags >> 1) & 1)) {
+        if (((c->params.statusFlags >> 1) & 1) && arg4 == 0 && !((c->params.autoStatus.flags >> 1) & 1)) {
             cnt++;
             f1 = 1;
         }

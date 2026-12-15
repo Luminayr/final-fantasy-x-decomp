@@ -168,8 +168,8 @@ int func_001BB930(int a, int b, u32 *o0, u32 *o1, u32 *o2, u32 *o3, u32 *o4, u32
         int sub = MsGetChrCommand(id)->actionIndex;
         BtlChr *chr = MsGetChr(b);
         int hp = chr->params.currentHp;
-        u16 st1 = chr->params.f2C6;
-        u16 st2 = chr->params.f2D6;
+        u16 st1 = chr->params.statusFlags;
+        u16 st2 = chr->params.statusFlags2;
         int i;
 
         for (i = 0; i < 2; i++) {
@@ -372,7 +372,7 @@ void MsSetAutoStatus(BtlChr *c) {
     }
     c->params.f2FF = f2FE;
     m = c->params.autoStatus.flags;
-    v = c->params.f2C6;
+    v = c->params.statusFlags;
     dst = c->params.savedStatusFlags;
     m1 = c->params.autoStatus.timed;
     for (i = 0; i < 12; i++) {
@@ -381,7 +381,7 @@ void MsSetAutoStatus(BtlChr *c) {
             v |= 1 << i;
         }
     }
-    c->params.f2C6 = v;
+    c->params.statusFlags = v;
     c->params.savedStatusFlags = dst;
     for (i = 0; i < 13; i++) {
         if ((m1 >> i) & 1) {
@@ -393,7 +393,7 @@ void MsSetAutoStatus(BtlChr *c) {
         c->params.statusTurns[BTL_SLOW] = 0;
     }
     m = c->params.autoStatus.flags2;
-    v = c->params.f2D6;
+    v = c->params.statusFlags2;
     dst = c->params.savedStatusFlags2;
     for (i = 0; i < 16; i++) {
         if ((m >> i) & 1) {
@@ -401,7 +401,7 @@ void MsSetAutoStatus(BtlChr *c) {
             v |= 1 << i;
         }
     }
-    c->params.f2D6 = v;
+    c->params.statusFlags2 = v;
     c->params.savedStatusFlags2 = dst;
     if (c->params.statusTurns[BTL_REGEN] != 0 && f2D2 == 0) {
         c->params.f392 = 0;
@@ -411,7 +411,7 @@ void MsSetAutoStatus(BtlChr *c) {
 void MsResetAutoStatus(BtlChr *c) {
     u16 m1 = c->params.autoStatus.timed;
     u16 m = c->params.autoStatus.flags;
-    u16 v = c->params.f2C6;
+    u16 v = c->params.statusFlags;
     u16 src = c->params.savedStatusFlags;
     int i;
     for (i = 0; i < 12; i++) {
@@ -419,21 +419,21 @@ void MsResetAutoStatus(BtlChr *c) {
             v = (v & ~(1 << i)) | (src & (1 << i));
         }
     }
-    c->params.f2C6 = v;
+    c->params.statusFlags = v;
     for (i = 0; i < 13; i++) {
         if ((m1 >> i) & 1) {
             c->params.statusTurns[i] = c->params.savedStatusTurns[i];
         }
     }
     m = c->params.autoStatus.flags2;
-    v = c->params.f2D6;
+    v = c->params.statusFlags2;
     src = c->params.savedStatusFlags2;
     for (i = 0; i < 16; i++) {
         if ((m >> i) & 1) {
             v = (v & ~(1 << i)) | (src & (1 << i));
         }
     }
-    c->params.f2D6 = v;
+    c->params.statusFlags2 = v;
 }
 
 void func_001BC158(BtlChr *p) {
@@ -461,7 +461,7 @@ int func_001BC1D0(int arg) {
 int MsGetStatusThreat(int id) {
     int r = 0;
     BtlChr *c = MsGetChr(id);
-    if ((c->params.f2C6 >> 11) & 1) {
+    if ((c->params.statusFlags >> 11) & 1) {
         r = c->params.f286 == 0xFF;
     }
     return r;

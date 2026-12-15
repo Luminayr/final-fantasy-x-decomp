@@ -461,7 +461,7 @@ int MsParseCommand(BattleCommand *ent)
                 req_mcam = 1;
                 mcam_a3 = 0x35;
                 c->f15C = MsGetEscapeDir(id);
-                c->params.f2C6 &= ~8;
+                c->params.statusFlags &= ~8;
                 c->fAAA = 4;
             } else {
                 mot = 0x37;
@@ -475,7 +475,7 @@ int MsParseCommand(BattleCommand *ent)
             do_act = 0;
             c->fAAA = 5;
             mcam_a3 = 0x35;
-            c->params.f2C6 &= ~8;
+            c->params.statusFlags &= ~8;
             MsEscapeAll();
             MsSetVoiceCheck(id, 0xF, 1, 0, 0);
             break;

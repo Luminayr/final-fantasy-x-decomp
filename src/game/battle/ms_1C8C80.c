@@ -808,7 +808,7 @@ int func_001CA248(void) {
     for (i = 0; i < 31; i++) {
         register BtlChr *c __asm__("$4") = MsGetChr(i);
         __asm__ volatile("" : "+r"(c));
-        if (c->fAA6 == 0 && c->fA88 != 0 && c->fA8C == 0 && !((c->params.f2C6 >> 2) & 1) && c->params.f31C == 0 && c->fA96 != 0) {
+        if (c->fAA6 == 0 && c->fA88 != 0 && c->fA8C == 0 && !((c->params.statusFlags >> 2) & 1) && c->params.f31C == 0 && c->fA96 != 0) {
             MsOrderRegist(i);
         }
     }
@@ -824,7 +824,7 @@ int func_001CA248(void) {
             D_003172F0.commandQueue.ctbTicks = 0;
             for (i = 0; i < 31; i++) {
                 BtlChr *c = MsGetChr(i);
-                if (c->fAA6 == 0 && c->fA88 != 0 && c->fA8C == 0 && !((c->params.f2C6 >> 2) & 1)) {
+                if (c->fAA6 == 0 && c->fA88 != 0 && c->fA8C == 0 && !((c->params.statusFlags >> 2) & 1)) {
                     int next_ctb;
                     if (c->params.f392 < 0xFF) {
                         c->params.f392++;
@@ -1108,14 +1108,14 @@ void func_001CA9D8(void)
                     ent.actionCount = 0;
                     MsSetBtlCommand(&ent, 0, cue->sub);
                     need_menu = 0;
-                } else if ((c->params.f2C6 >> 10) & 1) {
+                } else if ((c->params.statusFlags >> 10) & 1) {
                     if (MsSetProvokingCommand(id, c, &ent, cue->sub) != 0) {
                         need_menu = 0;
                     }
-                } else if ((c->params.f2C6 >> 9) & 1) {
+                } else if ((c->params.statusFlags >> 9) & 1) {
                     MsSetBerserkCommand(id, c, &ent, cue->sub, 0);
                     need_menu = 0;
-                } else if ((c->params.f2C6 >> 8) & 1) {
+                } else if ((c->params.statusFlags >> 8) & 1) {
                     MsSetBerserkCommand(id, c, &ent, cue->sub, 1);
                     need_menu = 0;
                 }
@@ -1654,7 +1654,7 @@ int MsSetProvokingCommand(int id, BtlChr *c, BattleCommand *e, int arg) {
         int cmd;
         BtlChr *prov = MsGetChr(prov_id);
         if (prov->fA88 == 0 || (*(int *)&prov->fA8C & 0x00FF00FF) != 0) {
-            c->params.f2C6 &= 0xFBFF;
+            c->params.statusFlags &= 0xFBFF;
             return 0;
         }
         if (c->params.f28B != 0) {
@@ -1798,9 +1798,9 @@ int MsGetCursorTarget(int id, int kind, BattleActionData *t, int k, int arg) {
 
 int MsSetDeathSentence(int id, BtlChr *c, BattleCommand *e, int arg) {
     int r = 0;
-    if ((c->params.f2D6 >> 14) & 1) {
+    if ((c->params.statusFlags2 >> 14) & 1) {
         if (c->params.f3D6 == 0 && e != 0) {
-            if (c->params.f288 == 0 || --c->params.f288 == 0) {
+            if (c->params.doomCount == 0 || --c->params.doomCount == 0) {
                 r = 1;
                 e->actions[0].commandIds[0] = 0x3120;
                 e->actions[0].commandIds[1] = 0xFF;

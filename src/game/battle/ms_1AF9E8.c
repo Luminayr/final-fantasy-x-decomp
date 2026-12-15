@@ -455,7 +455,7 @@ void func_001B05F8(void) {
                         int idx = brnd(MsGetRndChr(j, 0)) % count;
                         int k;
                         count--;
-                        t->padE4[0] = arr[idx];
+                        t->fE4 = arr[idx];
                         for (k = idx; k < count; k++) {
                             arr[k] = arr[k + 1];
                         }

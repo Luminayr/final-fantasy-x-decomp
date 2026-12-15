@@ -51,7 +51,23 @@ void MsSetRamChrParam(int id);
 int MsSetWeaponEffectAttribute(int id, BtlChr *c);
 
 
-typedef struct BtlEvt { s8 b0; u8 b1; u8 b2; u8 b3; u8 b4; s8 b5; s8 b6; s8 b7; u16 h8; u16 hA; u8 bC; u8 bD; u8 padE[2]; struct BtlEvt *next; } BtlEvt; /* DEBT(NAME): 0x14-byte records of the 0x80-entry pool at D_00662D1C, queued on D_00662D20 */
+/* MsNumberRegist queues one event per digit or message glyph. */
+typedef struct BattleNumberEvent {
+    s8 flags; /* zero when free, bit 7 selects the clamped position */
+    s8 color;
+    s8 character;
+    s8 index;
+    s8 glyph;
+    s8 delay;
+    s8 age;
+    s8 lifetime;
+    s16 offsetX;
+    s16 offsetY;
+    u8 width;
+    u8 height;
+    u8 padE[2];
+    struct BattleNumberEvent *next;
+} BattleNumberEvent;
 
 int MsCalcDamageCommand(BtlChr *src, BtlChr *dst, const BattleActionData *cmd, int d, int e, int f, int g, int h, int *out_def, int *out_mdef, int k);
 extern char D_0056F7F8[];

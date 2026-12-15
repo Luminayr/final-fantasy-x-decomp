@@ -29,11 +29,11 @@ void func_001C0D00(BtlDamageEntry *dst, BtlDamageEntry *src, BtlChr *c) {
         dst->statusFlags2 = src->statusFlags2;
         dst->b6 = src->b6;
     } else {
-        dst->statusFlags = c->params.f2C6;
+        dst->statusFlags = c->params.statusFlags;
         for (i = 0; i < 13; i++) {
             dst->statusTurns[i] = c->params.statusTurns[i];
         }
-        dst->statusFlags2 = c->params.f2D6;
+        dst->statusFlags2 = c->params.statusFlags2;
         dst->b6 = c->params.f300;
     }
 }
@@ -100,15 +100,15 @@ int MsCalcCommand(BattleCommand *a0, int a1) {
                             if ((cmd->flags >> 9) & 1) {
                                 func_001C55D0(caster, tgt, tgt->items, slot, dmg_flag);
                             } else {
-                                slot->b7 = 0;
-                                slot->h8 = 0;
-                                slot->hA = 0;
+                                slot->itemPending = 0;
+                                slot->stolenQuantity = 0;
+                                slot->stolenItem = 0;
                             }
                             if ((cmd->flags20 >> 8) & 1) {
                                 func_001C5798(caster, tgt, tgt->items, slot, dmg_flag);
                             } else {
-                                slot->bC = 0;
-                                slot->f10 = 0;
+                                slot->gilPending = 0;
+                                slot->stolenGil = 0;
                             }
                             if (((cmd->flags >> 18) & 1) && ((caster->params.abilityFlags[2] >> 2) & 1) && D_003172F0.f2115 == 0) {
                                 tgt->fA90 = 1;
@@ -131,7 +131,7 @@ int MsCalcCommand(BattleCommand *a0, int a1) {
                     drain_slot->id = 0xFF;
                 }
                 if (cmd_id == 0x3020 && last_tgt >= 0) {
-                    drain_slot->b17 = last_tgt;
+                    drain_slot->lastTarget = last_tgt;
                     drain_slot->flags |= 2;
                 }
             }
@@ -205,9 +205,9 @@ int func_001C1368(int id1, int id2) {
     for (i = start; i < end; i++) {
         BtlChr *c = MsGetChr(i);
         if (i != id1) {
-            if (i != id2 && c->fA88 != 0 && (((c->params.f2D6 >> 12) & 1) || ((c->params.f2D6 >> 13) & 1)) && c->fA8C == 0 && MsAutoCommandStatusCheck(c, 1, 1, 1) != 0) {
+            if (i != id2 && c->fA88 != 0 && (((c->params.statusFlags2 >> 12) & 1) || ((c->params.statusFlags2 >> 13) & 1)) && c->fA8C == 0 && MsAutoCommandStatusCheck(c, 1, 1, 1) != 0) {
                 int val = c->params.currentHp;
-                val <<= (c->params.f2D6 >> 13) & 1;
+                val <<= (c->params.statusFlags2 >> 13) & 1;
                 if (id2 == 0) {
                     val += MsAddLoveParam(i, 0) / 2;
                 }
@@ -693,7 +693,7 @@ int MsCalcMagic(BattleCommand *e, int idx) {
         } else {
             c->params.f280 = 0;
         }
-        if (c->params.currentMp >= mp && mp >= 0 && c->params.f27C >= lim && lim >= 0) {
+        if (c->params.currentMp >= mp && mp >= 0 && c->params.overdrive >= lim && lim >= 0) {
             c->params.f38C = mp;
             c->params.f38D = lim;
             return -1;
@@ -705,7 +705,7 @@ int MsCalcMagic(BattleCommand *e, int idx) {
 void MsUseChrMpLimit(int id) {
     BtlChr *c = MsGetChr(id);
     c->params.currentMp = MsCheckRange(c->params.currentMp - c->params.f38C, 0, 9999);
-    c->params.f27C = MsCheckRange(c->params.f27C - c->params.f38D, 0, c->params.f27D);
+    c->params.overdrive = MsCheckRange(c->params.overdrive - c->params.f38D, 0, c->params.maxOverdrive);
     if (c->params.f38D != 0) {
         MsSummonLimitLoad(c);
         func_001E2560(id);
@@ -715,7 +715,7 @@ void MsUseChrMpLimit(int id) {
 }
 
 int func_001C2758(BtlChr *c, u32 *flags, int dmg) {
-    u16 f = c->params.f2D6;
+    u16 f = c->params.statusFlags2;
     if ((f >> 6) & 1) {
         c->params.f39A = 1;
         dmg /= 4;
@@ -728,7 +728,7 @@ int func_001C2758(BtlChr *c, u32 *flags, int dmg) {
 }
 
 int func_001C27C0(BtlChr *c, int v) {
-    if (((c->params.f2C6 >> 9) & 1) && c->currentCommandId == c->params.f386) {
+    if (((c->params.statusFlags >> 9) & 1) && c->currentCommandId == c->params.f386) {
         v = v * 3 / 2;
     }
     return v;
@@ -767,7 +767,7 @@ int MsCheckUseCommand(int id, BattleActionData *t, int add) {
 
     if (t != 0) {
         c = MsGetChr(id);
-        if (t->overdriveCost != 0 && (c->params.f27C < c->params.f27D || ((c->params.f2D6 >> 10) & 1)) && D_0031732C == 0) {
+        if (t->overdriveCost != 0 && (c->params.overdrive < c->params.maxOverdrive || ((c->params.statusFlags2 >> 10) & 1)) && D_0031732C == 0) {
             return -1;
         }
         if (((t->flags >> 17) & 1) && c->params.statusTurns[BTL_SILENCE] != 0) {
@@ -791,7 +791,7 @@ int MsGetCommandMP(int id, BattleActionData *t) {
         int div;
         int add;
 
-        if (c->params.pad38E[0] == 0) {
+        if (c->params.f38E == 0) {
             mp = t->mpCost;
         }
         mul = 1;
@@ -1306,7 +1306,7 @@ int func_001C3A38(BtlChr *c, int kind, u32 *flags, u32 mask, BattleHitFailures *
 }
 
 int func_001C3A88(BtlChr *c, BattleActionData *a, BtlDamageEntry *b, int dmg) {
-    int s = ((c->params.f2C6 >> 1) & 1) + ((b->statusFlags >> 1) & 1);
+    int s = ((c->params.statusFlags >> 1) & 1) + ((b->statusFlags >> 1) & 1);
     if ((a->flags >> 8) & 1) {
         if (s == 1) {
             dmg = -dmg;
@@ -1409,12 +1409,12 @@ int func_001C3D78(BattleActionData *a, BtlDamageEntry *b, int dmg) {
 int func_001C3DC0(BtlChr *c, BattleActionData *act, int dmg) {
     int m = act->flags20 & 3;
     if (m == 1) {
-        if ((c->params.f2C6 >> 4) & 1) {
+        if ((c->params.statusFlags >> 4) & 1) {
             dmg /= 2;
         }
     }
     if (m == 2) {
-        if ((c->params.f2C6 >> 5) & 1) {
+        if ((c->params.statusFlags >> 5) & 1) {
             dmg /= 2;
         }
     }
@@ -1486,7 +1486,7 @@ int func_001C4008(BtlChr *src, BtlChr *dst, BattleActionData *act, BtlDamageEntr
     int hit;
     int r;
 
-    if (((flags >> 23) & 1) && !(dst->params.f2C6 & 1) && !((dst->params.f2C6 >> 1) & 1)) {
+    if (((flags >> 23) & 1) && !(dst->params.statusFlags & 1) && !((dst->params.statusFlags >> 1) & 1)) {
         return 2;
     }
     type = (flags >> 3) & 7;
@@ -1679,7 +1679,7 @@ int func_001C4368(int a0, BtlChr *caster, int a2, BtlChr *target, BattleActionDa
                         }
                     } else {
                         if ((res->statusFlags >> 2) & 1) {
-                        } else if (target->params.f2C6 & bit) {
+                        } else if (target->params.statusFlags & bit) {
                         } else {
                             int ok;
                             u16 e = target->params.autoStatus.flags;
@@ -1948,7 +1948,7 @@ int func_001C4F40(int id, BtlChr *caster, int arg2, BtlChr *c, BattleActionData 
                         }
                     } else if (c_r->params.f31A & bit) {
                         resisted = 1;
-                    } else if (!((c_r->params.f2D6 & bit) && !(bit & 1))) {
+                    } else if (!((c_r->params.statusFlags2 & bit) && !(bit & 1))) {
                         if (func_001C4EF0(c_r->params.autoStatus.flags2) == 0 || func_001C4EF0(bit) == 0) {
                             added = 1;
                             if ((bit >> 1) & 1) {
@@ -1962,7 +1962,7 @@ int func_001C4F40(int id, BtlChr *caster, int arg2, BtlChr *c, BattleActionData 
                             } else if ((bit >> 5) & 1) {
                                 out->statusFlags2 &= 0xFFE1;
                             } else if ((bit >> 14) & 1) {
-                                c_r->params.f288 = c_r->params.f289;
+                                c_r->params.doomCount = c_r->params.doomDuration;
                             } else if ((bit >> 8) & 1) {
                                 out->statusFlags &= 0xF7FF;
                             } else if ((bit >> 9) & 1) {
@@ -2074,12 +2074,12 @@ int func_001C55D0(BtlChr *a0, BtlChr *a1, BtlItemSlot *a2, BtlDamageSlot *a3, in
 
         if (stealRate == 0 || a2->stealQuantities[0] == 0 || (a2->stealItems[0] >> 12) != 2 || (u8)D_00319405 == (a2->stealItems[0] >> 12)) {
             stealRate = 0;
-            a3->h8 = 0;
+            a3->stolenQuantity = 0;
         } else {
-            a3->h8 = -1;
+            a3->stolenQuantity = -1;
         }
-        a3->hA = 0;
-        a3->b7 = 1;
+        a3->stolenItem = 0;
+        a3->itemPending = 1;
         r = brnd(10) % 255;
         lim = 0x20;
         if ((a0->params.abilityFlags[1] >> 8) & 1) {
@@ -2104,14 +2104,14 @@ int func_001C55D0(BtlChr *a0, BtlChr *a1, BtlItemSlot *a2, BtlDamageSlot *a3, in
                     idx = (a2->stealItems[1] >> 12) == 2;
                 }
             }
-            a3->h8 = a2->stealQuantities[idx];
-            a3->hA = a2->stealItems[idx];
+            a3->stolenQuantity = a2->stealQuantities[idx];
+            a3->stolenItem = a2->stealItems[idx];
             if (a1 != 0) {
-                if (a1->padAAB[0] < 0xFF) {
-                    a1->padAAB[0]++;
+                if (a1->fAAB < 0xFF) {
+                    a1->fAAB++;
                 }
             }
-            MsSaveItemUse(a3->hA, a3->h8);
+            MsSaveItemUse(a3->stolenItem, a3->stolenQuantity);
         }
     }
     return 0;
@@ -2120,12 +2120,12 @@ int func_001C55D0(BtlChr *a0, BtlChr *a1, BtlItemSlot *a2, BtlDamageSlot *a3, in
 
 int func_001C5798(BtlChr *a0, BtlChr *a1, BtlItemSlot *a2, BtlDamageSlot *a3, int a4) {
     if (a2 != 0) {
-        a3->bC = 1;
+        a3->gilPending = 1;
         if (a2->gilStealBase == 0 || D_003172F0.f2115 == 2) {
-            a3->f10 = -1;
+            a3->stolenGil = -1;
         } else {
             s16 r = a1->params.gilStealRate;
-            a3->f10 = 0;
+            a3->stolenGil = 0;
             if (((brnd(10) % 255) < r || D_003172F0.forceHit != 0) && a4 == 0) {
                 int tmp = brnd(10);
                 int baseGil = a2->gilStealBase;
@@ -2136,7 +2136,7 @@ int func_001C5798(BtlChr *a0, BtlChr *a1, BtlItemSlot *a2, BtlDamageSlot *a3, in
                     r = 1;
                 }
                 a1->params.gilStealRate = r;
-                a3->f10 = val;
+                a3->stolenGil = val;
             }
         }
     }

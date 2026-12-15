@@ -242,14 +242,14 @@ void MsStatusEffectCheck(int id) {
 
     if (c->fA8D == 0) {
         for (i = 0; i < 12; i++) {
-            MsStatusEffect(id, c, &D_0031FA18[i], (c->params.f2C6 >> i) & 1, c->statusEffects);
+            MsStatusEffect(id, c, &D_0031FA18[i], (c->params.statusFlags >> i) & 1, c->statusEffects);
         }
         b = c->params.statusTurns;
         for (i = 0; i < 13; i++) {
             MsStatusEffect(id, c, &D_0031FA50.timed[i], b[i], c->statusEffects);
         }
         for (i = 0; i < 16; i++) {
-            MsStatusEffect(id, c, &D_0031FA88[i], (c->params.f2D6 >> i) & 1, c->statusEffects);
+            MsStatusEffect(id, c, &D_0031FA88[i], (c->params.statusFlags2 >> i) & 1, c->statusEffects);
         }
     }
     v = MsGetColorStatus(id);
@@ -663,11 +663,11 @@ int func_001CFDB0(int unused, BtlChr *c) {
 
 int MsGetColorStatus(int id) {
     BtlChr *c = MsGetChr((u8)id);
-    int f = (c->params.f2C6 >> 1) & 1;
+    int f = (c->params.statusFlags >> 1) & 1;
     if (c->fA8E != 0) {
         f |= 2;
     }
-    if ((c->params.f2C6 >> 9) & 1) {
+    if ((c->params.statusFlags >> 9) & 1) {
         f |= 4;
     }
     if (c->params.statusTurns[BTL_HASTE] != 0) {
@@ -676,7 +676,7 @@ int MsGetColorStatus(int id) {
     if (c->params.statusTurns[BTL_SLOW] != 0) {
         f |= 0x10;
     }
-    if ((c->params.f2D6 >> 10) & 1) {
+    if ((c->params.statusFlags2 >> 10) & 1) {
         f |= 0x20;
     }
     return f;
@@ -695,11 +695,11 @@ int func_001CFEC0(int id) {
         int b;
         BtlChr *c = MsGetChr(id);
         b = -1;
-        if ((c->params.f2D6 >> 6) & 1) {
+        if ((c->params.statusFlags2 >> 6) & 1) {
             a = 0x77;
             b = 0x48;
         }
-        if ((c->params.f2D6 >> 13) & 1) {
+        if ((c->params.statusFlags2 >> 13) & 1) {
             a = 0x77;
             b = 0x4A;
         }

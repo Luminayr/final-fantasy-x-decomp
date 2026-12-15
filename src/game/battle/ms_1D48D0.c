@@ -439,7 +439,6 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
     for (i = 0; i < 0x1F; i++) {
         if ((mask >> i) & 1) {
             BtlChr *c = MsGetChr(i);
-            u8 *cp = (u8 *)c;
             BtlItemSlot *sub = c->items;
             switch (stat) {
             case 0:
@@ -488,7 +487,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 if (c->f1C5 != 0) sum++;
                 break;
             case 27:
-                if (D_00317327 == 0) { if (*(s8 *)(cp + 0xAAC) != 0) sum++; } else { if (*(s8 *)(cp + 0xAAC) == 0) sum++; }
+                if (D_00317327 == 0) { if ((s8)c->fAAC != 0) sum++; } else { if ((s8)c->fAAC == 0) sum++; }
                 break;
             case 9:
                 sum += c->params.strength; cnt++;
@@ -521,22 +520,22 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += c->params.f27B; cnt++;
                 break;
             case 19:
-                sum += c->params.f27C; cnt++;
+                sum += c->params.overdrive; cnt++;
                 break;
             case 20:
-                sum += c->params.f27D; cnt++;
+                sum += c->params.maxOverdrive; cnt++;
                 break;
             case 28:
-                sum += *(s8 *)(cp + 0x1BC); cnt++;
+                sum += c->battlePosition.formation; cnt++;
                 break;
             case 29:
-                sum += *(s8 *)(cp + 0x1BE); cnt++;
+                sum += c->battlePosition.index; cnt++;
                 break;
             case 30:
                 sum += c->f1BF;
                 break;
             case 31:
-                sum += *(s8 *)(cp + 0x1C4); cnt++;
+                sum += (s8)c->f1C4; cnt++;
                 break;
             case 32:
                 sum += c->params.flags278 & 1;
@@ -554,28 +553,28 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += (c->params.flags278 >> 4) & 1;
                 break;
             case 37:
-                sum += (c->params.f2C6 >> 4) & 1;
+                sum += (c->params.statusFlags >> 4) & 1;
                 break;
             case 38:
-                sum += (c->params.f2C6 >> 5) & 1;
+                sum += (c->params.statusFlags >> 5) & 1;
                 break;
             case 39:
-                sum += (c->params.f2C6 >> 6) & 1;
+                sum += (c->params.statusFlags >> 6) & 1;
                 break;
             case 40:
-                sum += (c->params.f2C6 >> 7) & 1;
+                sum += (c->params.statusFlags >> 7) & 1;
                 break;
             case 41:
-                sum += (c->params.f2C6 >> 8) & 1;
+                sum += (c->params.statusFlags >> 8) & 1;
                 break;
             case 42:
-                sum += (c->params.f2C6 >> 9) & 1;
+                sum += (c->params.statusFlags >> 9) & 1;
                 break;
             case 43:
-                sum += (c->params.f2C6 >> 10) & 1;
+                sum += (c->params.statusFlags >> 10) & 1;
                 break;
             case 44:
-                sum += (c->params.f2C6 >> 11) & 1;
+                sum += (c->params.statusFlags >> 11) & 1;
                 break;
             case 45:
                 if (c->params.statusTurns[BTL_SLEEP] != 0) sum++;
@@ -680,13 +679,13 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += c->fA97;
                 break;
             case 84:
-                sum += *(s8 *)(cp + 0x16);
+                sum += c->f16[0];
                 break;
             case 85:
-                sum += *(s8 *)(cp + 0x1C9);
+                sum += c->savedPosition.formation;
                 break;
             case 86:
-                sum += *(s8 *)(cp + 0x1CB);
+                sum += c->savedPosition.index;
                 break;
             case 87:
                 if (c->chr != 0) sum += func_00110B78(c->chr);
@@ -716,7 +715,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += c->f1CD;
                 break;
             case 97:
-                sum += *(s8 *)(cp + 0x1CE);
+                sum += (s8)c->f1CE;
                 break;
             case 98:
                 sum += c->params.f29A & 0x1;
@@ -788,7 +787,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += c->hitReactionFlags & 0x2;
                 break;
             case 121:
-                sum += *(u8 *)(cp + 0xAAB);
+                sum += c->fAAB;
                 break;
             case 122:
                 sum += c->f108;
@@ -824,7 +823,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 if (sub != 0) sum += sub->stealQuantities[1];
                 break;
             case 133:
-                sum += *(s8 *)(cp + 0x111);
+                sum += (s8)c->f111;
                 break;
             case 134:
                 sum += c->fFD;
@@ -836,7 +835,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += c->params.f3D9;
                 break;
             case 137:
-                sum += *(u8 *)(cp + 0x3D8);
+                sum += c->params.f3D8;
                 break;
             case 138:
                 if (sub != 0) sum += sub->dropRates[0];
@@ -854,58 +853,58 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += c->fA92;
                 break;
             case 143:
-                sum += c->params.f2D6 & 1;
+                sum += c->params.statusFlags2 & 1;
                 break;
             case 144:
-                sum += (c->params.f2D6 >> 1) & 1;
+                sum += (c->params.statusFlags2 >> 1) & 1;
                 break;
             case 145:
-                sum += (c->params.f2D6 >> 2) & 1;
+                sum += (c->params.statusFlags2 >> 2) & 1;
                 break;
             case 146:
-                sum += (c->params.f2D6 >> 3) & 1;
+                sum += (c->params.statusFlags2 >> 3) & 1;
                 break;
             case 147:
-                sum += (c->params.f2D6 >> 4) & 1;
+                sum += (c->params.statusFlags2 >> 4) & 1;
                 break;
             case 148:
-                sum += (c->params.f2D6 >> 5) & 1;
+                sum += (c->params.statusFlags2 >> 5) & 1;
                 break;
             case 149:
-                sum += (c->params.f2D6 >> 6) & 1;
+                sum += (c->params.statusFlags2 >> 6) & 1;
                 break;
             case 150:
-                sum += (c->params.f2D6 >> 7) & 1;
+                sum += (c->params.statusFlags2 >> 7) & 1;
                 break;
             case 151:
-                sum += (c->params.f2D6 >> 8) & 1;
+                sum += (c->params.statusFlags2 >> 8) & 1;
                 break;
             case 152:
-                sum += (c->params.f2D6 >> 9) & 1;
+                sum += (c->params.statusFlags2 >> 9) & 1;
                 break;
             case 153:
-                sum += (c->params.f2D6 >> 10) & 1;
+                sum += (c->params.statusFlags2 >> 10) & 1;
                 break;
             case 154:
-                sum += (c->params.f2D6 >> 11) & 1;
+                sum += (c->params.statusFlags2 >> 11) & 1;
                 break;
             case 155:
-                sum += (c->params.f2D6 >> 12) & 1;
+                sum += (c->params.statusFlags2 >> 12) & 1;
                 break;
             case 156:
-                sum += (c->params.f2D6 >> 13) & 1;
+                sum += (c->params.statusFlags2 >> 13) & 1;
                 break;
             case 157:
-                sum += (c->params.f2D6 >> 14) & 1;
+                sum += (c->params.statusFlags2 >> 14) & 1;
                 break;
             case 158:
                 sum += func_001D5790(c);
                 break;
             case 159:
-                sum += c->params.f289;
+                sum += c->params.doomDuration;
                 break;
             case 160:
-                sum += c->params.f288;
+                sum += c->params.doomCount;
                 break;
             case 161:
                 sum += c->f10E;
@@ -947,7 +946,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += c->fA8D;
                 break;
             case 174:
-                sum += (s8)(*(u8 *)(cp + 0x17) ^ 1);
+                sum += (s8)((u8)c->f16[1] ^ 1);
                 break;
             case 175:
                 sum += c->params.statusResist[0];
@@ -1073,10 +1072,10 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += c->fA98;
                 break;
             case 216:
-                sum += *(s8 *)(cp + 0x19);
+                sum += c->f16[3];
                 break;
             case 217:
-                sum += *(s8 *)(cp + 0x1B);
+                sum += (s8)c->f1B;
                 break;
             case 218:
                 { int v = c->f170; if (c->fC0 != 0) v = (v << 8) / c->fC0; sum += v; }
@@ -1124,7 +1123,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += c->params.f31C;
                 break;
             case 233:
-                sum += *(u8 *)(cp + 0xE4);
+                sum += c->fE4;
                 break;
             case 234:
                 sum += c->f17B;
@@ -1136,7 +1135,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += c->detailIndex;
                 break;
             case 237:
-                sum += *(s8 *)(cp + 0x18);
+                sum += c->f16[2];
                 break;
             case 238:
                 sum += c->f21;
@@ -1148,7 +1147,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += (c->params.flags278 >> 8) & 1;
                 break;
             case 241:
-                sum += *(s8 *)(cp + 0x26);
+                sum += c->f26[0];
                 break;
             case 242:
                 if (MsGetChrStatDeath(i) == 1) sum++;
@@ -1160,19 +1159,19 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 if (MsCheckBtlPos(i, c, c->f34) != 0) sum++;
                 break;
             case 245:
-                sum += *(s8 *)(cp + 0xFC);
+                sum += (s8)c->fFC;
                 break;
             case 246:
-                sum += *(u8 *)(cp + 0x39B);
+                sum += c->params.f39B;
                 break;
             case 247:
                 sum += c->f10A;
                 break;
             case 248:
-                if (c->fA88 != 0 && MsGetChrStatDeath(i) == 0 && MsGetChrStatStone(i) == 0 && *(u16 *)(cp + 0x2C8) == 0) sum++;
+                if (c->fA88 != 0 && MsGetChrStatDeath(i) == 0 && MsGetChrStatStone(i) == 0 && *(u16 *)&c->params.statusTurns[BTL_SLEEP] == 0) sum++;
                 break;
             case 249:
-                if (c->fA88 != 0 && MsGetChrStatDeath(i) == 0 && MsGetChrStatStone(i) == 0 && *(u16 *)(cp + 0x2C8) == 0 && ((c->params.f2C6 >> 8) & 1) == 0 && ((c->params.f2C6 >> 9) & 1) == 0) sum++;
+                if (c->fA88 != 0 && MsGetChrStatDeath(i) == 0 && MsGetChrStatStone(i) == 0 && *(u16 *)&c->params.statusTurns[BTL_SLEEP] == 0 && ((c->params.statusFlags >> 8) & 1) == 0 && ((c->params.statusFlags >> 9) & 1) == 0) sum++;
                 break;
             case 250:
                 sum += c->f10B;
@@ -1184,10 +1183,10 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += c->fC5;
                 break;
             case 253:
-                sum += *(u8 *)(cp + 0x174);
+                sum += c->f174;
                 break;
             case 254:
-                if (c->fA88 != 0 && MsGetChrStatDeath(i) == 0 && MsGetChrStatStone(i) == 0 && *(u16 *)(cp + 0x2C8) == 0 && ((c->params.f2C6 >> 8) & 1) == 0 && ((c->params.f2C6 >> 9) & 1) == 0 && MsGetChrVigor(i) != 0) sum++;
+                if (c->fA88 != 0 && MsGetChrStatDeath(i) == 0 && MsGetChrStatStone(i) == 0 && *(u16 *)&c->params.statusTurns[BTL_SLEEP] == 0 && ((c->params.statusFlags >> 8) & 1) == 0 && ((c->params.statusFlags >> 9) & 1) == 0 && MsGetChrVigor(i) != 0) sum++;
                 break;
             case 255:
                 sum += MsAutoCommandStatusCheck(c, 0, 0, 1);
@@ -1199,7 +1198,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += c->params.f284;
                 break;
             case 258:
-                sum += *(u8 *)(cp + 0x38E);
+                sum += c->params.f38E;
                 break;
             case 259:
                 sum += c->params.f283;
@@ -1265,13 +1264,13 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += c->params.f3A1;
                 break;
             case 280:
-                sum += c->params.f27C; cnt++;
+                sum += c->params.overdrive; cnt++;
                 break;
             case 281:
                 if ((u32)c->params.currentHp < ((u32)c->params.maxHp >> 1)) sum++;
                 break;
             case 282:
-                if ((u32)(i - 0xF) < 3 && (c->params.f27C >= c->params.f27D || D_0031732C != 0) && c->fA8C == 0 && ((c->params.f2D6 >> 10) & 1) == 0 && MsAutoCommandStatusCheck(c, 1, 1, 1) != 0) sum++;
+                if ((u32)(i - 0xF) < 3 && (c->params.overdrive >= c->params.maxOverdrive || D_0031732C != 0) && c->fA8C == 0 && ((c->params.statusFlags2 >> 10) & 1) == 0 && MsAutoCommandStatusCheck(c, 1, 1, 1) != 0) sum++;
                 break;
             case 283:
                 if ((u32)c->params.currentHp >= (u32)c->params.maxHp) sum++;
@@ -1286,7 +1285,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 if (c->params.statusTurns[BTL_SHELL] != 0 || c->params.statusTurns[BTL_REFLECT] != 0) sum++;
                 break;
             case 287:
-                if (*(u16 *)(cp + 0x2CC) != 0) sum++;
+                if (*(u16 *)&c->params.statusTurns[BTL_PROTECT] != 0) sum++;
                 break;
             case 288:
                 if (c->params.statusTurns[BTL_HASTE] != 0 || c->params.statusTurns[BTL_REFLECT] != 0) sum++;
@@ -1313,10 +1312,10 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += c->params.f3C0;
                 break;
             case 295:
-                sum += *(s8 *)(cp + 0xA8A);
+                sum += (s8)c->fA8A;
                 break;
             case 296:
-                sum += (int)(*(float *)(cp + 0x1AC)) * 100;
+                sum += (int)(c->f1AC) * 100;
                 break;
             case 297:
                 sum += c->fB8;
@@ -1367,7 +1366,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += c->params.f38F;
                 break;
             case 313:
-                sum += *(u8 *)(cp + 0x390);
+                sum += c->params.doublecast;
                 break;
             case 314:
                 if (sub != 0) sum += sub->drops[0].itemIds[0];
@@ -1448,7 +1447,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += c->fBB;
                 break;
             case 341:
-                if (c->fA88 != 0 && MsGetChrStatStone(i) == 0 && ((c->params.f2D6 >> 8) & 1) == 0) sum++;
+                if (c->fA88 != 0 && MsGetChrStatStone(i) == 0 && ((c->params.statusFlags2 >> 8) & 1) == 0) sum++;
                 break;
             case 342:
                 sum += c->fA91;
@@ -1516,12 +1515,11 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
         int eff = 0;
         if ((mask >> i) & 1) {
             BtlChr *c = MsGetChr(i);
-            u8 *cp = (u8 *)c;
             Chr *chr = c->chr;
             BtlItemSlot *sub = c->items;
             switch (stat) {
             case 0:
-                c->params.currentHp = val; weak = 1; if ((c->params.f2C6 & 1) && val > 0) c->params.f2C6 &= ~1;
+                c->params.currentHp = val; weak = 1; if ((c->params.statusFlags & 1) && val > 0) c->params.statusFlags &= ~1;
                 break;
             case 1:
                 c->params.currentMp = val;
@@ -1533,16 +1531,16 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 c->params.maxMp = val;
                 break;
             case 4:
-                ((Bf2C6 *)(cp + 0x2C6))->b0 = val; weak = 1; eff = 1; func_001C7718(i, c, i);
+                ((Bf2C6 *)&c->params.statusFlags)->b0 = val; weak = 1; eff = 1; func_001C7718(i, c, i);
                 break;
             case 5:
-                ((Bf2C6 *)(cp + 0x2C6))->b3 = val; eff = 1;
+                ((Bf2C6 *)&c->params.statusFlags)->b3 = val; eff = 1;
                 break;
             case 6:
-                ((Bf2C6 *)(cp + 0x2C6))->b2 = val; eff = 1;
+                ((Bf2C6 *)&c->params.statusFlags)->b2 = val; eff = 1;
                 break;
             case 7:
-                ((Bf2C6 *)(cp + 0x2C6))->b1 = val; eff = 1;
+                ((Bf2C6 *)&c->params.statusFlags)->b1 = val; eff = 1;
                 break;
             case 8:
                 c->params.f2FD = val;
@@ -1578,37 +1576,37 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 c->params.f27B = r1_100;
                 break;
             case 19:
-                c->params.f27C = r1_100;
+                c->params.overdrive = r1_100;
                 break;
             case 20:
-                c->params.f27D = r1_100;
+                c->params.maxOverdrive = r1_100;
                 break;
             case 21:
-                *(u8 *)(cp + 0xA88) = bit;
+                c->fA88 = bit;
                 break;
             case 22:
-                ((Bf250 *)(cp + 0x250))->b0 = val;
+                ((Bf250 *)&c->params.flags250)->b0 = val;
                 break;
             case 23:
-                ((Bf250 *)(cp + 0x250))->b1 = val;
+                ((Bf250 *)&c->params.flags250)->b1 = val;
                 break;
             case 24:
-                ((Bf250 *)(cp + 0x250))->b2 = val;
+                ((Bf250 *)&c->params.flags250)->b2 = val;
                 break;
             case 26:
-                *(u8 *)(cp + 0x1C5) = bit;
+                c->f1C5 = bit;
                 break;
             case 27:
                 c->fAAC = bit;
                 break;
             case 28:
-                *(u8 *)(cp + 0x1BC) = val; *(u8 *)(cp + 0x1C9) = val; *(u8 *)(cp + 0x1C0) = val;
+                c->battlePosition.formation = val; c->savedPosition.formation = val; c->returnPosition.formation = val;
                 break;
             case 29:
-                *(u8 *)(cp + 0x1BE) = val; *(u8 *)(cp + 0x1CB) = val; *(u8 *)(cp + 0x1C2) = val;
+                c->battlePosition.index = val; c->savedPosition.index = val; c->returnPosition.index = val;
                 break;
             case 30:
-                *(u8 *)(cp + 0x1BF) = val;
+                c->f1BF = val;
                 break;
             case 31:
                 c->f1C4 = val & 7;
@@ -1629,28 +1627,28 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 c->params.flags278 = (c->params.flags278 & ~(1 << 4)) | (bit << 4);
                 break;
             case 37:
-                c->params.f2C6 = (c->params.f2C6 & ~(1 << 4)) | (bit << 4);
+                c->params.statusFlags = (c->params.statusFlags & ~(1 << 4)) | (bit << 4);
                 break;
             case 38:
-                c->params.f2C6 = (c->params.f2C6 & ~(1 << 5)) | (bit << 5);
+                c->params.statusFlags = (c->params.statusFlags & ~(1 << 5)) | (bit << 5);
                 break;
             case 39:
-                c->params.f2C6 = (c->params.f2C6 & ~(1 << 6)) | (bit << 6);
+                c->params.statusFlags = (c->params.statusFlags & ~(1 << 6)) | (bit << 6);
                 break;
             case 40:
-                c->params.f2C6 = (c->params.f2C6 & ~(1 << 7)) | (bit << 7);
+                c->params.statusFlags = (c->params.statusFlags & ~(1 << 7)) | (bit << 7);
                 break;
             case 41:
-                eff = 1; c->params.f2C6 = (c->params.f2C6 & ~(1 << 8)) | (bit << 8);
+                eff = 1; c->params.statusFlags = (c->params.statusFlags & ~(1 << 8)) | (bit << 8);
                 break;
             case 42:
-                eff = 1; c->params.f2C6 = (c->params.f2C6 & ~(1 << 9)) | (bit << 9);
+                eff = 1; c->params.statusFlags = (c->params.statusFlags & ~(1 << 9)) | (bit << 9);
                 break;
             case 43:
-                eff = 1; c->params.f2C6 = (c->params.f2C6 & ~(1 << 10)) | (bit << 10);
+                eff = 1; c->params.statusFlags = (c->params.statusFlags & ~(1 << 10)) | (bit << 10);
                 break;
             case 44:
-                eff = 1; c->params.f2C6 = (c->params.f2C6 & ~(1 << 11)) | (bit << 11);
+                eff = 1; c->params.statusFlags = (c->params.statusFlags & ~(1 << 11)) | (bit << 11);
                 break;
             case 45:
                 eff = 1; c->params.statusTurns[BTL_SLEEP] = val;
@@ -1743,25 +1741,25 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 c->fB5 = val; c->fB6 = val;
                 break;
             case 80:
-                *(u8 *)(cp + 0xA9D) = bit;
+                c->fA9D = bit;
                 break;
             case 81:
                 c->fA96 = bit;
                 break;
             case 82:
-                *(u8 *)(cp + 0xA99) = bit;
+                c->fA99 = bit;
                 break;
             case 83:
-                *(u8 *)(cp + 0xA97) = bit;
+                c->fA97 = bit;
                 break;
             case 84:
                 func_001B57D0(i, bit);
                 break;
             case 85:
-                *(u8 *)(cp + 0x1C9) = val; *(u8 *)(cp + 0x1C0) = val;
+                c->savedPosition.formation = val; c->returnPosition.formation = val;
                 break;
             case 86:
-                *(u8 *)(cp + 0x1CB) = val; *(u8 *)(cp + 0x1C2) = val;
+                c->savedPosition.index = val; c->returnPosition.index = val;
                 break;
             case 87:
                 c->fAEC = val; if (chr != 0) Ch_EffectSetEffectLevel(chr, val);
@@ -1770,13 +1768,13 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 c->f24 = bit;
                 break;
             case 89:
-                *(u8 *)(cp + 0xE2) = func_001B8198(i, val, 0, 1);
+                c->fE2 = func_001B8198(i, val, 0, 1);
                 break;
             case 90:
                 c->moveTargetId = func_001B8198(i, val, 0, 1);
                 break;
             case 91:
-                *(u8 *)(cp + 0xE0) = val;
+                c->fE0 = val;
                 break;
             case 93:
                 c->fD2 = bit;
@@ -1785,10 +1783,10 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 c->fFE = bit;
                 break;
             case 95:
-                *(u8 *)(cp + 0x1C8) = bit;
+                c->f1C8 = bit;
                 break;
             case 96:
-                *(u8 *)(cp + 0x1CD) = bit;
+                c->f1CD = bit;
                 break;
             case 97:
                 c->f1CE = bit; c->f1CF = 0;
@@ -1863,10 +1861,10 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 if (bit != 0) c->hitReactionFlags |= 2; else c->hitReactionFlags &= ~2;
                 break;
             case 121:
-                *(u8 *)(cp + 0xAAB) = val;
+                c->fAAB = val;
                 break;
             case 122:
-                *(u8 *)(cp + 0x108) = bit;
+                c->f108 = bit;
                 break;
             case 123:
                 c->fCA = bit;
@@ -1902,7 +1900,7 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 c->f111 = val;
                 break;
             case 134:
-                *(u8 *)(cp + 0xFD) = val;
+                c->fFD = val;
                 break;
             case 135:
                 c->fAB9 = val;
@@ -1911,7 +1909,7 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 c->params.f3D9 = bit;
                 break;
             case 137:
-                *(u8 *)(cp + 0x3D8) = bit;
+                c->params.f3D8 = bit;
                 break;
             case 138:
                 if (sub != 0) sub->dropRates[0] = val;
@@ -1926,64 +1924,64 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 if (sub != 0) sub->stealRate = val;
                 break;
             case 142:
-                *(u8 *)(cp + 0xA92) = bit;
+                c->fA92 = bit;
                 break;
             case 143:
-                c->params.f2D6 = (c->params.f2D6 & ~1) | bit;
+                c->params.statusFlags2 = (c->params.statusFlags2 & ~1) | bit;
                 break;
             case 144:
-                c->params.f2D6 = (c->params.f2D6 & ~(1 << 1)) | (bit << 1);
+                c->params.statusFlags2 = (c->params.statusFlags2 & ~(1 << 1)) | (bit << 1);
                 break;
             case 145:
-                c->params.f2D6 = (c->params.f2D6 & ~(1 << 2)) | (bit << 2);
+                c->params.statusFlags2 = (c->params.statusFlags2 & ~(1 << 2)) | (bit << 2);
                 break;
             case 146:
-                c->params.f2D6 = (c->params.f2D6 & ~(1 << 3)) | (bit << 3);
+                c->params.statusFlags2 = (c->params.statusFlags2 & ~(1 << 3)) | (bit << 3);
                 break;
             case 147:
-                c->params.f2D6 = (c->params.f2D6 & ~(1 << 4)) | (bit << 4);
+                c->params.statusFlags2 = (c->params.statusFlags2 & ~(1 << 4)) | (bit << 4);
                 break;
             case 148:
-                c->params.f2D6 = (c->params.f2D6 & ~(1 << 5)) | (bit << 5);
+                c->params.statusFlags2 = (c->params.statusFlags2 & ~(1 << 5)) | (bit << 5);
                 break;
             case 149:
-                c->params.f2D6 = (c->params.f2D6 & ~(1 << 6)) | (bit << 6);
+                c->params.statusFlags2 = (c->params.statusFlags2 & ~(1 << 6)) | (bit << 6);
                 break;
             case 150:
-                c->params.f2D6 = (c->params.f2D6 & ~(1 << 7)) | (bit << 7);
+                c->params.statusFlags2 = (c->params.statusFlags2 & ~(1 << 7)) | (bit << 7);
                 break;
             case 151:
-                c->params.f2D6 = (c->params.f2D6 & ~(1 << 8)) | (bit << 8); MsBlowProcess(i, c);
+                c->params.statusFlags2 = (c->params.statusFlags2 & ~(1 << 8)) | (bit << 8); MsBlowProcess(i, c);
                 break;
             case 152:
-                c->params.f2D6 = (c->params.f2D6 & ~(1 << 9)) | (bit << 9);
+                c->params.statusFlags2 = (c->params.statusFlags2 & ~(1 << 9)) | (bit << 9);
                 break;
             case 153:
-                c->params.f2D6 = (c->params.f2D6 & ~(1 << 10)) | (bit << 10);
+                c->params.statusFlags2 = (c->params.statusFlags2 & ~(1 << 10)) | (bit << 10);
                 break;
             case 154:
-                c->params.f2D6 = (c->params.f2D6 & ~(1 << 11)) | (bit << 11);
+                c->params.statusFlags2 = (c->params.statusFlags2 & ~(1 << 11)) | (bit << 11);
                 break;
             case 155:
-                c->params.f2D6 = (c->params.f2D6 & ~(1 << 12)) | (bit << 12);
+                c->params.statusFlags2 = (c->params.statusFlags2 & ~(1 << 12)) | (bit << 12);
                 break;
             case 156:
-                c->params.f2D6 = (c->params.f2D6 & ~(1 << 13)) | (bit << 13);
+                c->params.statusFlags2 = (c->params.statusFlags2 & ~(1 << 13)) | (bit << 13);
                 break;
             case 157:
-                c->params.f2D6 = (c->params.f2D6 & ~(1 << 14)) | (bit << 14);
+                c->params.statusFlags2 = (c->params.statusFlags2 & ~(1 << 14)) | (bit << 14);
                 break;
             case 158:
-                *(s32 *)(cp + 0x16C) = val;
+                c->flags = val;
                 break;
             case 159:
-                c->params.f289 = val;
+                c->params.doomDuration = val;
                 break;
             case 160:
-                c->params.f288 = val;
+                c->params.doomCount = val;
                 break;
             case 161:
-                *(u8 *)(cp + 0x10E) = val;
+                c->f10E = val;
                 break;
             case 162:
                 c->fDC = val;
@@ -1995,7 +1993,7 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 c->fDB = val;
                 break;
             case 165:
-                *(u8 *)(cp + 0xF3) = val;
+                c->fF3 = val;
                 break;
             case 166:
                 c->f9F4 = val;
@@ -2016,10 +2014,10 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 c->fE5 = val;
                 break;
             case 172:
-                *(u8 *)(cp + 0xA93) = bit;
+                c->fA93 = bit;
                 break;
             case 173:
-                *(u8 *)(cp + 0xA8D) = bit;
+                c->fA8D = bit;
                 break;
             case 174:
                 func_001B57F0(i, bit ^ 1);
@@ -2145,7 +2143,7 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 c->params.f31A = (c->params.f31A & ~(1 << 14)) | (bit << 14);
                 break;
             case 215:
-                *(u8 *)(cp + 0xA98) = bit;
+                c->fA98 = bit;
                 break;
             case 216:
                 MsSetChrVisibleCamera(i, bit);
@@ -2169,7 +2167,7 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 c->f106 = val;
                 break;
             case 225:
-                *(u8 *)(cp + 0xA9A) = bit;
+                c->fA9A = bit;
                 break;
             case 226:
                 c->fAD0 = val;
@@ -2193,7 +2191,7 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 c->params.f31C = val;
                 break;
             case 233:
-                *(u8 *)(cp + 0xE4) = val;
+                c->fE4 = val;
                 break;
             case 234:
                 c->f17B = val;
@@ -2208,13 +2206,13 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 MsSetChrVisible(i, bit);
                 break;
             case 238:
-                *(u8 *)(cp + 0x21) = bit;
+                c->f21 = bit;
                 break;
             case 239:
-                *(u8 *)(cp + 0x22) = bit;
+                c->f22 = bit;
                 break;
             case 240:
-                ((Bf278 *)(cp + 0x278))->b8 = val;
+                ((Bf278 *)&c->params.flags278)->b8 = val;
                 break;
             case 241:
                 MsSetChrShadowMode(i, 0, val);
@@ -2223,16 +2221,16 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 if (bit != 0) { weak = 2; c->params.currentHp = 0; }
                 break;
             case 245:
-                *(u8 *)(cp + 0xFC) = val;
+                c->fFC = val;
                 break;
             case 246:
-                *(u8 *)(cp + 0x39B) = val;
+                c->params.f39B = val;
                 break;
             case 247:
-                *(u8 *)(cp + 0x10A) = val;
+                c->f10A = val;
                 break;
             case 250:
-                *(u8 *)(cp + 0x10B) = val;
+                c->f10B = val;
                 break;
             case 251:
                 if (bit != 0) func_001D48D0(c); else func_001D48E8(c);
@@ -2241,7 +2239,7 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 c->fC5 = bit;
                 break;
             case 253:
-                *(u8 *)(cp + 0x174) = bit;
+                c->f174 = bit;
                 break;
             case 256:
                 c->params.f28B = bit;
@@ -2250,16 +2248,16 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 c->params.f284 = val;
                 break;
             case 258:
-                *(u8 *)(cp + 0x38E) = bit;
+                c->params.f38E = bit;
                 break;
             case 259:
                 c->params.f283 = val;
                 break;
             case 260:
-                *(u16 *)(cp + 0xADA) = val;
+                c->fADA = val;
                 break;
             case 261:
-                c->f1A8 = (float)val / 100.0f; *(u8 *)(cp + 0x10D) = 1;
+                c->f1A8 = (float)val / 100.0f; c->f10D = 1;
                 break;
             case 262:
                 c->params.f391 = val;
@@ -2316,7 +2314,7 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 c->params.f3A1 = MsCheckRange(c->params.f3A1 + val, 0, 100);
                 break;
             case 280:
-                c->params.f27C = MsCheckRange(c->params.f27C + val, 0, c->params.f27D);
+                c->params.overdrive = MsCheckRange(c->params.overdrive + val, 0, c->params.maxOverdrive);
                 break;
             case 289:
                 c->f10F = val;
@@ -2337,10 +2335,10 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 c->params.f3C0 = val;
                 break;
             case 295:
-                *(u8 *)(cp + 0xA8A) = bit;
+                c->fA8A = bit;
                 break;
             case 296:
-                *(float *)(cp + 0x1AC) = (float)val / 100.0f;
+                c->f1AC = (float)val / 100.0f;
                 break;
             case 297:
                 c->fB8 = bit;
@@ -2388,7 +2386,7 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 c->params.f38F = bit;
                 break;
             case 313:
-                *(u8 *)(cp + 0x390) = bit;
+                c->params.doublecast = bit;
                 break;
             case 314:
                 if (sub != 0) sub->drops[0].itemIds[0] = val;
@@ -2460,22 +2458,22 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 c->f1C = bit;
                 break;
             case 337:
-                *(u8 *)(cp + 0xA9B) = bit;
+                c->fA9B = bit;
                 break;
             case 338:
                 c->f102 = val;
                 break;
             case 339:
-                *(u8 *)(cp + 0x39) = val;
+                c->f39 = val;
                 break;
             case 340:
                 c->fBB = val;
                 break;
             case 343:
-                *(u8 *)(cp + 0x1C6) = bit;
+                c->f1C6 = bit;
                 break;
             case 344:
-                *(u8 *)(cp + 0xA95) = bit;
+                c->fA95 = bit;
                 break;
             case 345:
                 c->fA9E = val;

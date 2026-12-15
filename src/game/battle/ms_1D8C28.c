@@ -421,7 +421,7 @@ int MsDeleteInputCue(int id, int idx, int a2, int flag)
                     chr->params.f31C += MsGetNextCTB(chr, chr->fAA8, chr->params.statusTurns[BTL_HASTE], chr->params.statusTurns[BTL_SLOW]);
                     MsCheckStatusAfterAction(id, chr);
                     MsUseChrMpLimit(id);
-                    if (a2 != 0 && ((chr->params.f2C6 >> 3) & 1) && chr->fA8C == 0 && chr->fA88 != 0 && *(u8 *)&chr->fAB8 == 0) {
+                    if (a2 != 0 && ((chr->params.statusFlags >> 3) & 1) && chr->fA8C == 0 && chr->fA88 != 0 && *(u8 *)&chr->fAB8 == 0) {
                         D_003172F0.f2114 = id;
                     }
                 }
@@ -931,7 +931,7 @@ int MsCheckStatusBeforeAction(int id, BtlChr *c)
                 int val = ((u32)(d->params.maxHp * d->params.f392) >> 8) + 100;
                 if (val > 0) {
                     ((u8 *)d)[0xA90] = 0;
-                    if ((d->params.f2C6 >> 1) & 1) {
+                    if ((d->params.statusFlags >> 1) & 1) {
                         ((u8 *)d)[0xAAD] = i;
                         func_001C7DC0(i, d, val, val, 0, 1, d->fA9B != 0 ? 0x81 : 1);
                         MsSetChrWeak(i, -1);
@@ -996,7 +996,7 @@ int func_001DB3B8(BtlChr *c) {
         for (i = 0; i < 31; i++) {
             BtlChr *d = MsGetChr(i);
             if (d->fA88 != 0 && d->params.statusTurns[BTL_REGEN] != 0 && (int)((u32)(d->params.maxHp * d->params.f392) >> 8) + 100 > 0) {
-                if ((d->params.f2C6 >> 1) & 1) {
+                if ((d->params.statusFlags >> 1) & 1) {
                     b++;
                 } else {
                     a++;
@@ -1115,7 +1115,7 @@ void MsDefenseStartProcess(void)
                 func_001AC3D0(c->positionOverride, pos0, posMid);
                 MsVectorRect2Polar(pos2, c->positionOverride, &c->f1D4[3], 0, 0);
                 MsSetDirThetaMode(c);
-                MsSetMotion(i, ((c->params.f2D6 >> 13) & 1) ? 0x3D : 0x3C, 0, 0, 1, 0, 0);
+                MsSetMotion(i, ((c->params.statusFlags2 >> 13) & 1) ? 0x3D : 0x3C, 0, 0, 1, 0, 0);
                 if (func_001DAF88(MsGetChr(s2), 0)) {
                     MsSetMotion(s2, 0x34, 0, 0, 1, 0, 0);
                 }
@@ -1167,7 +1167,7 @@ void MsDefensePosOff(BtlChr *c)
 
 int func_001DBAF0(BtlChr *c)
 {
-    if ((c->params.f2D6 >> 11 & 1) || (c->params.f2D6 >> 13 & 1) || (c->params.f2D6 >> 6 & 1)) {
+    if ((c->params.statusFlags2 >> 11 & 1) || (c->params.statusFlags2 >> 13 & 1) || (c->params.statusFlags2 >> 6 & 1)) {
         return 1;
     }
     return 0;

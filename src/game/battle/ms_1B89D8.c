@@ -491,19 +491,19 @@ void MsClearStatus(s32 id, s32 dead) {
     u8 *cursor;
     int i;
 
-    p->f2C6 = 0;
+    p->statusFlags = 0;
     cursor = (u8 *)p + offsetof(BattleChrParams, statusTurns[BTL_SLOW]);
     for (i = BTL_TIMED_COUNT - 1; i >= 0; i--) {
         *cursor-- = 0;
     }
-    p->f2D6 = 0;
+    p->statusFlags2 = 0;
     __asm__ volatile("" : "+r"(levels)); /* DEBT(ORDER): form the last stat address after clearing the second status mask. */
     cursor = levels + 5;
     for (i = 5; i >= 0; i--) {
         *cursor-- = 0;
     }
     MsLimitStatusProcess(id, chr, 0);
-    chr->params.f2C6 = (chr->params.f2C6 & 0xFFFE) | (dead & 1);
+    chr->params.statusFlags = (chr->params.statusFlags & 0xFFFE) | (dead & 1);
 }
 
 void func_001B98A8(BtlChr *p) {
@@ -535,10 +535,10 @@ void MsSetRamChr(int unused, int id)
         params->f286 = 0xFF;
         params->flags278 = 0;
         params->f27B = ps->b38;
-        params->f27C = ps->b39;
-        params->f27D = ps->b3A;
-        params->f288 = 0;
-        params->f289 = ex->b2A;
+        params->overdrive = ps->b39;
+        params->maxOverdrive = ps->b3A;
+        params->doomCount = 0;
+        params->doomDuration = ex->b2A;
         params->captureId = 0;
         params->f398 = ps->b3D;
         params->f399 = ex->b2B;
@@ -563,8 +563,8 @@ void MsSetRamChr(int unused, int id)
             register u8 *base __asm__("$5") = (u8 *)D_006625E0; /* DEBT(REG): load the item array in a1 while computing the slot offset. */
             u16 c3000 = 0x3000;
             register void *p __asm__("$7"); /* DEBT(REG): hold the item pointer in a3 across the parameter stores. */
-            params->f2C6 = 0;
-            params->f2D6 = 0;
+            params->statusFlags = 0;
+            params->statusFlags2 = 0;
             params->f386 = c3000;
             p = base + off;
             c->items = p;
@@ -647,11 +647,11 @@ void MsSetRamChr(int unused, int id)
             params->f285 = 0xFF;
             params->f286 = 0xFF;
             params->f287 = 0x10;
-            params->f27D = 0x64;
+            params->maxOverdrive = 0x64;
             params->f27B = 0;
-            params->f27C = 0;
-            params->f288 = 0;
-            params->f289 = m->b77;
+            params->overdrive = 0;
+            params->doomCount = 0;
+            params->doomDuration = m->b77;
             params->captureId = m->captureId;
             params->f398 = 0;
             params->f399 = 0;
@@ -728,10 +728,10 @@ void MsSetRamChr(int unused, int id)
     MsSetEternalRelife(c);
     MsSetChrWeak(id, -1);
     MsSetAutoStatus(c);
-    if (params->currentHp <= 0 || (c->params.f2C6 & 1)) {
-        u16 f = c->params.f2C6 | 1;
+    if (params->currentHp <= 0 || (c->params.statusFlags & 1)) {
+        u16 f = c->params.statusFlags | 1;
         register s8 v2 __asm__("$3") = 2; /* DEBT(REG): write the initial death state from v1. */
-        c->params.f2C6 = f;
+        c->params.statusFlags = f;
         c->fA8C = v2;
     }
 }
