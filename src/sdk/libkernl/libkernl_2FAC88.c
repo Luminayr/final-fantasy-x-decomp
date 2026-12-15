@@ -118,7 +118,7 @@ SifRpcPkt *func_002FAF48(SifRpcState *rd, int idx) {
     return &rd->client_table[idx];
 }
 
-void func_002F8410(s32);
+s32 func_002F8410(s32);
 void func_002FAF88(void *packet, void *context) {
     SifRpcPkt *pkt = packet;
     SifClientData *cd;

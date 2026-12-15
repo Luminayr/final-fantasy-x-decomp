@@ -4,7 +4,7 @@
 extern char D_00791630[], D_00578AF8[];
 extern void func_002F8310(int),func_002F8290(int),func_002F8350(int);
 extern int func_002FA4A8(const char *, ...);
-extern void func_002F83F0(int);
+extern s32 func_002F83F0(int);
 void func_002F9168(void *arg)
 {
     V7CharQ *queue = arg;

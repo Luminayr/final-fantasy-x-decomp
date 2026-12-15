@@ -46,7 +46,7 @@ int func_002F0078(void); /* eofread */
 extern char D_005781D8[]; /* "\n" */
 extern double D_005789E0[]; /* mprec tens[] */
 int func_002F6358(W11Reent *ptr, int fd, int off, int whence); /* _lseek_r */
-long func_002F4708(W11Reent *ptr, int fd, int buf, int n); /* _write_r */
+long func_002F4708(W11Reent *ptr, int fd, const void *buf, int n); /* _write_r */
 /* libgcc soft-double helpers (__muldf3, __subdf3 = func_002EBC08, __cmpdf2 = func_002EC198, ...)
    are called by address: the link has no libgcc symbol names, so a double operation that the
    original compiled to a libcall is written as that call */
@@ -123,16 +123,19 @@ int func_002F0A58(const char *a, const char *b, unsigned n); /* strncmp (also in
 extern char **D_00568604; /* environ */
 
 int func_002F8AE8(int fd); /* isatty */
-int func_002EDFF8(W11Reent *ptr, int fd, int *st); /* _fstat_r */
+struct V7Stat;
+int func_002EDFF8(W11Reent *ptr, int fd, struct V7Stat *st); /* _fstat_r */
 
-/* newlib struct stat as filled by func_002F8AF0 (only st_mode is read here) */
+/* newlib struct stat as filled by func_002F8AF0 */
 typedef struct V7Stat {
     u16 st_dev;
     u16 st_ino;
     u32 st_mode;
     u8 pad08[0x10 - 0x08];
     long st_size;
-    u8 pad18[0x70 - 0x18]; /* DEBT(PADDING): size from the frames of func_002EE288/func_002EDB68 */
+    u8 pad18[0x48 - 0x18];
+    u64 field48; /* cleared by the console fstat stub */
+    u8 pad50[0x70 - 0x50]; /* DEBT(PADDING): size from the frames of func_002EE288/func_002EDB68 */
 } V7Stat;
 
 int func_002F6730(u32 x); /* __hi0bits */

@@ -131,11 +131,12 @@ extern void (**D_00567EB4)(void);
 
 extern int D_0057CBC0; /* DEBT(NAME): errno set by the syscall stubs, copied into reent->_errno by the *_r wrappers */
 u32 func_002F8A38(int a);
-int func_002F8900(int a, int b, int c);
-int func_002F8980(int a, int b, int c);
+int func_002F8900(int fd, const void *buf, int n);
+int func_002F8980(int fd, void *buf, int n);
 int func_002F8A20(int a);
 int func_002F8A30(int a, int b, int c);
-int func_002F8AF0(int fd, int *st);
+struct V7Stat;
+int func_002F8AF0(int fd, struct V7Stat *st);
 void func_002DF880(void);
 void func_002F8160(int a, void (*fn)(void), int b);
 void func_002F8300(void);

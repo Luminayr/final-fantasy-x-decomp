@@ -403,8 +403,7 @@ int func_002FC250(void) {
     for (p = D_00794E80; p < &D_00794E80[FIO_SLOT_COUNT]; p++) {
         p->flags = 0;
     }
-    /* DEBT(TYPE): the return register must be clobbered before setting up the RPC buffer. */
-    ((s32 (*)(s32))func_002F8400)(D_00568E80);
+    func_002F8400(D_00568E80);
     D_00793D80 = &D_00794A40;
     if (func_002FB4C8(&D_00795080, 0xFF, 0, &D_00793D80, 4, &D_00794A00, 4, NULL, NULL) < 0) {
         return -0x10001;
@@ -491,8 +490,7 @@ s32 func_002FC4E0(const char *name, s32 flags, ...) {
         return -0xB;
     }
     func_002F8420(sema);
-    /* DEBT(TYPE): the return register must be clobbered before reading the open result. */
-    ((s32 (*)(s32))func_002F83F0)(sema);
+    func_002F83F0(sema);
     if (sp30 < 0) {
         func_002F8420(D_00568E80);
         slot->flags = 0;

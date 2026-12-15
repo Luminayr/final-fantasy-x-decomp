@@ -313,8 +313,8 @@ extern OmdPrimName D_0056D4E8;
 extern char D_0056D3B8[], D_0056D3F0[], D_0056D418[], D_0056D428[], D_0056D438[], D_0056D448[], D_0056D458[], D_0056D468[], D_0056D480[];
 extern char D_0056D508[], D_0056D518[], D_0056D520[], D_0056D538[], D_0056D550[], D_0056D568[], D_0056D578[], D_0056D580[];
 extern char D_0056D590[], D_0056D5A8[], D_0056D5B0[], D_0056D5C8[], D_0056D5D8[], D_0056D5E8[];
-extern int D_003135B0;
-int func_002ED670(char *name, char *mode); /* fopen */
+extern W11File *D_003135B0;
+W11File *func_002ED670(const char *file, const char *mode); /* fopen */
 struct W11File;
 int func_002ED128(struct W11File *fp);
 /* GIF packet helpers of c_1921B8 (R2Pkt = DMA packet being built) */

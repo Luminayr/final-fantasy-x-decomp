@@ -171,7 +171,7 @@ W11File *func_002ED590(W11Reent *ptr, const char *file, const char *mode)
     if ((fp = func_002ED400(ptr)) == 0) {
         return 0;
     }
-    if ((f = func_002EF1A0(fp->_cookie54, (int)file, oflags, 0666)) < 0) { /* DEBT(TYPE): callee takes ints */
+    if ((f = func_002EF1A0(fp->_cookie54, file, oflags, 0666)) < 0) {
         fp->_flags = 0;
         return 0;
     }
@@ -188,9 +188,9 @@ W11File *func_002ED590(W11Reent *ptr, const char *file, const char *mode)
     return fp;
 }
 
-int func_002ED670(char *file, char *mode)
+W11File *func_002ED670(const char *file, const char *mode)
 {
-    return (int)func_002ED590(D_005681A4, file, mode); /* DEBT(TYPE): t2.h declares fopen as returning int */
+    return func_002ED590(D_005681A4, file, mode);
 }
 
 int func_002ED6A0(W11File *fp, const char *fmt, ...)
@@ -401,7 +401,7 @@ int func_002EDB68(W11File *fp, long offset, int whence)
         goto dumb;
     }
     if ((fp->_flags & 0x400) == 0) {
-        if (seekfn != (V7SeekFn)func_002F01F0 || fp->_file < 0 || func_002EDFF8(data, fp->_file, (int *)&st) || (st.st_mode & 0xF000) != 0x8000) {
+        if (seekfn != (V7SeekFn)func_002F01F0 || fp->_file < 0 || func_002EDFF8(data, fp->_file, &st) || (st.st_mode & 0xF000) != 0x8000) {
             fp->_flags |= 0x800;
             goto dumb;
         }
@@ -411,7 +411,7 @@ int func_002EDB68(W11File *fp, long offset, int whence)
     if (whence == 0) {
         target = offset;
     } else {
-        if (func_002EDFF8(data, fp->_file, (int *)&st)) {
+        if (func_002EDFF8(data, fp->_file, &st)) {
             goto dumb;
         }
         target = st.st_size + offset;
@@ -494,12 +494,12 @@ dumb:
 
 /* Module: newlib libc (reent, stdio, strtod/strtol, rand) */
 
-int func_002EDFF8(W11Reent *ptr, int a, int *b)
+int func_002EDFF8(W11Reent *ptr, int fd, V7Stat *st)
 {
     int r;
 
     D_0057CBC0 = 0;
-    r = func_002F8AF0(a, b);
+    r = func_002F8AF0(fd, st);
     if (r == -1) {
         if (D_0057CBC0 != 0) {
             ptr->_errno = D_0057CBC0;
@@ -584,7 +584,7 @@ void func_002EE288(W11File *fp)
         fp->_bf_size = 1;
         return;
     }
-    if (fp->_file < 0 || func_002EDFF8(fp->_cookie54, fp->_file, (int *)&st) < 0) {
+    if (fp->_file < 0 || func_002EDFF8(fp->_cookie54, fp->_file, &st) < 0) {
         couldbetty = 0;
         size = 0x400;
         fp->_flags |= 0x800;

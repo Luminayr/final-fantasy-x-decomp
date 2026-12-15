@@ -782,12 +782,12 @@ double func_002F73A8(int dig)
     return v;
 }
 
-long func_002F7418(W11Reent *ptr, int a, int b, int c)
+long func_002F7418(W11Reent *ptr, int fd, void *buf, int n)
 {
     int r;
 
     D_0057CBC0 = 0;
-    r = func_002F8980(a, b, c);
+    r = func_002F8980(fd, buf, n);
     if (r == -1) {
         if (D_0057CBC0 != 0) {
             ptr->_errno = D_0057CBC0;

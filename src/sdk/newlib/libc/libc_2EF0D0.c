@@ -13,12 +13,12 @@ void func_002EF190(W11Reent *ptr) {
 void func_002EF198(W11Reent *ptr) {
 }
 
-int func_002EF1A0(W11Reent *ptr, int a, int b, int c)
+int func_002EF1A0(W11Reent *ptr, const char *path, int flags, int mode)
 {
     int r;
 
     D_0057CBC0 = 0;
-    r = func_002F89F8(a, b, c);
+    r = func_002F89F8(path, flags, mode);
     if (r == -1) {
         if (D_0057CBC0 != 0) {
             ptr->_errno = D_0057CBC0;
@@ -335,7 +335,7 @@ int func_002F0080(const char *str, const char *fmt, ...)
 
 int func_002F0108(W11File *fp, char *buf, int n)
 {
-    int ret = func_002F7418(fp->_cookie54, fp->_file, (int)buf, n); /* DEBT(TYPE): callee takes ints */
+    int ret = func_002F7418(fp->_cookie54, fp->_file, buf, n);
 
     if (ret >= 0) {
         fp->_offset += ret;
@@ -353,7 +353,7 @@ int func_002F0170(void *cookie, const char *buf, int n)
         func_002F6358(fp->_cookie54, fp->_file, 0, 2);
     }
     fp->_flags &= ~0x1000;
-    w = func_002F4708(fp->_cookie54, fp->_file, (int)buf, n); /* DEBT(TYPE): callee takes ints */
+    w = func_002F4708(fp->_cookie54, fp->_file, buf, n);
     return w;
 }
 

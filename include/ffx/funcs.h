@@ -3900,9 +3900,9 @@ void func_002F8230(s32 tid); /* TerminateThread */
 s32 func_002F82D0(void); /* GetThreadId */
 s32 func_002F82E0(s32 tid, ThreadParam *p); /* ReferThreadStatus */
 s32 func_002F83E0(SemaParam *p);
-void func_002F83F0(s32 sema); /* DeleteSema */
-void func_002F8400(s32 sema); /* SignalSema */
-void func_002F8410(s32 sema); /* iSignalSema (EE syscall -0x43) */
+s32 func_002F83F0(s32 sema); /* DeleteSema */
+s32 func_002F8400(s32 sema); /* SignalSema */
+s32 func_002F8410(s32 sema); /* iSignalSema (EE syscall -0x43) */
 s32 func_002F8420(s32 sema); /* WaitSema (EE syscall 0x44); PollSema is func_002F8430 (0x45) */
 s32 func_002F8450(s32 sema, SemaParam *p); /* ReferSemaStatus */
 void func_20662E8(s32 a);
@@ -4064,7 +4064,7 @@ void func_002F5CB8(W11Reent *ptr); /* __env_lock */
 void func_002F5CC0(W11Reent *ptr); /* __env_unlock */
 W11Bigint *func_002F6878(W11Reent *r, int i);
 int func_002F7478(double x); /* newlib libm isinf (s_isinf.c) */
-int func_002F89F8(int a, int b, int c);
+int func_002F89F8(const char *path, int flags, int mode);
 int func_002F8B10(int a, int b);
 int func_002F8B38(void);
 int func_002F8B60(void);

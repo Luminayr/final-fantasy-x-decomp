@@ -43,9 +43,9 @@ void func_002E0790(volatile void *arg)
         *(volatile int *)&D_005663F0 = 0;
         return;
     }
-    ((int (*)(int))func_002F8410)(*(volatile int *)&D_005663E8);
+    func_002F8410(*(volatile int *)&D_005663E8);
     if (D_005663D4 != 0 && D_0078D600 != 0) {
-        ((int (*)(int))func_002F8410)(*(volatile int *)&D_005663E0);
+        func_002F8410(*(volatile int *)&D_005663E0);
     } else {
         *(volatile int *)&D_005663F0 = 0;
     }

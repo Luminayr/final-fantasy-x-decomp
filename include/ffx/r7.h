@@ -28,6 +28,7 @@ u32 func_002F87F0(u32 reg);
 void func_003002E0(void);
 void func_002F9090(void);
 int func_002F9240(void);
+int func_002EF1A0(W11Reent *ptr, const char *path, int flags, int mode); /* _open_r */
 W11File *func_002ED590(W11Reent *r, const char *file, const char *mode); /* _fopen_r */
 void func_002E9B10(void);
 void func_001000B8(int a);
@@ -123,7 +124,7 @@ void func_002B55F0(void *a, void *b, void *c, void *d);
 
 
 void func_002E06A8(void);
-long func_002F7418(W11Reent *ptr, int fd, int buf, int n);
+long func_002F7418(W11Reent *ptr, int fd, void *buf, int n);
 extern SifClientData D_0078BC40[2];
 
 

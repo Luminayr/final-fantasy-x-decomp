@@ -636,12 +636,12 @@ int func_002F46B0(char *buf, const char *fmt, void *ap)
     return ret;
 }
 
-long func_002F4708(W11Reent *ptr, int a, int b, int c)
+long func_002F4708(W11Reent *ptr, int fd, const void *buf, int n)
 {
     int r;
 
     D_0057CBC0 = 0;
-    r = func_002F8900(a, b, c);
+    r = func_002F8900(fd, buf, n);
     if (r == -1) {
         if (D_0057CBC0 != 0) {
             ptr->_errno = D_0057CBC0;

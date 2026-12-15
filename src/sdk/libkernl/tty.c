@@ -199,13 +199,13 @@ INCLUDE_HASM("sdk/libkernl/tty", func_002F83D0);
 s32 func_002F83E0(SemaParam * p);
 INCLUDE_HASM("sdk/libkernl/tty", func_002F83E0);
 
-void func_002F83F0(s32 sema);
+s32 func_002F83F0(s32 sema);
 INCLUDE_HASM("sdk/libkernl/tty", func_002F83F0);
 
-void func_002F8400(s32 sema);
+s32 func_002F8400(s32 sema);
 INCLUDE_HASM("sdk/libkernl/tty", func_002F8400);
 
-void func_002F8410(s32 sema);
+s32 func_002F8410(s32 sema);
 INCLUDE_HASM("sdk/libkernl/tty", func_002F8410);
 
 s32 func_002F8420(s32 sema);
@@ -440,24 +440,24 @@ long func_002F88A0(void)
 }
 
 /* write(): only stdout/stderr */
-int func_002F8900(int fd, int buf, int n) /* DEBT(TYPE): q7.h prototype takes ints */
+int func_002F8900(int fd, const void *buf, int n)
 {
     if ((fd == 1 || fd == 2) && (D_00568630 != 0 || (func_002F9B08() != 0 && (D_00568630 = 1) != 0))) {
-        return func_002F98E8((const void *)buf, n);
+        return func_002F98E8(buf, n);
     }
     return -1;
 }
 
 /* read(): only stdin, the console is opened on first use */
-int func_002F8980(int fd, int buf, int n) /* DEBT(TYPE): q7.h prototype takes ints */
+int func_002F8980(int fd, void *buf, int n)
 {
     if (fd == 0 && (D_00568630 != 0 || (func_002F9B08() != 0 && (D_00568630 = 1) != 0))) {
-        return func_002F9A38((void *)buf, n);
+        return func_002F9A38(buf, n);
     }
     return -1;
 }
 
-int func_002F89F8(int a, int b, int c)
+int func_002F89F8(const char *path, int flags, int mode)
 {
     func_002ED118()->_errno = 5;
     return -1;
@@ -514,10 +514,10 @@ int func_002F8AE8(int fd)
     return 1;
 }
 
-int func_002F8AF0(int fd, int *st)
+int func_002F8AF0(int fd, V7Stat *st)
 {
-    *(u64 *)(st + 0x12) = 0; /* DEBT(CAST): struct stat not modelled */
-    st[1] = 0x2000;
+    st->field48 = 0;
+    st->st_mode = 0x2000;
     return 0;
 }
 

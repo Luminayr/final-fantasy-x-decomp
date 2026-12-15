@@ -242,8 +242,6 @@ void func_002D2370(void)
     func_002D20D0(func_002D3E78);
 }
 
-/* DEBT(TYPE): DeleteSema returns s32 (SDK); funcs.h declares it void, this caller was compiled against an int prototype */
-#define func_002F83F0_s32(sema) (((s32 (*)(s32))func_002F83F0)(sema))
 
 void func_002D24F8(void)
 {
@@ -256,11 +254,11 @@ void func_002D24F8(void)
         tid = func_002D1F18(i);
         func_002F8230(tid);
         func_002F81F0(tid);
-        func_002F83F0_s32(D_00788BC0[i]);
+        func_002F83F0(D_00788BC0[i]);
     }
-    func_002F83F0_s32(D_0078AC80);
+    func_002F83F0(D_0078AC80);
     for (j = 0; j < 1; j++) {
-        func_002F83F0_s32(D_0078AC58[j]);
+        func_002F83F0(D_0078AC58[j]);
         func_002F8230(D_0078AC50[j]);
         func_002F81F0(D_0078AC50[j]);
     }
