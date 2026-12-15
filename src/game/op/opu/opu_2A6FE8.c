@@ -1612,12 +1612,18 @@ typedef struct EncRayPacket {
 void func_002AB3F8(EncRayWork *a0, float *a1);
 void func_002AB678(ScriptThread *th, ScriptSub *sub, EncRayWork *work, float *pos, EncRayPacket *pkt);
 
+typedef struct EncSurfaceCommand {
+    s16 opcode, operation;
+    s16 targetSlot, texture;
+    s16 lights[5];
+} EncSurfaceCommand;
+
 typedef struct {
     OpusPool *pool;
     ScriptSub *sub;
     ScriptSub *target;
     Oef2Hdr *resource;
-    s16 *pc;
+    EncSurfaceCommand *command;
     u8 pad14[0xC];
     float scale[4][4];
     float local[4][4];
@@ -1669,8 +1675,8 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
         p->sub = sub;
         p->target = opus_no_get(&th->pool, sub, pc[2]);
         p->resource = res;
-        p->pc = pc;
-        pc += 9;
+        p->command = (EncSurfaceCommand *)pc;
+        pc += sizeof(EncSurfaceCommand) / sizeof(*pc);
         op_unit_m_scale(p->scale, 0.0625f);
         m = opus_local_get(th, sub);
         op_m_copy(p->local, m);
@@ -1904,68 +1910,91 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, EncGrid *p_arg)
 
 void *func_002B3888(int);
 void func_002B39C0(int);
-void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, OmdH *out, EncWork *th);
-void func_002B2730(s32);
+enum {
+    ENC_SECTORS = 16,
+    ENC_SEGMENTS = 24,
+    ENC_RING_POINTS = ENC_SEGMENTS + 1,
+    ENC_POINT_COUNT = (ENC_SECTORS + 1) * ENC_RING_POINTS,
+    ENC_QUAD_COUNT = ENC_SECTORS * ENC_SEGMENTS
+};
 
-void op_ota_encount1_draw(void *arg0, void *slot)
+typedef struct EncSurfaceQuad {
+    u32 color[4];
+    s16 vertex[4];
+    struct { s16 u, v; } uv[4];
+    s16 normal[4];
+} EncSurfaceQuad;
+
+/* The last angular row duplicates the first to close the seam.
+ * The first primitive header is part of OmdH. */
+typedef struct EncSurface {
+    OmdH model;
+    EncSurfaceQuad quads[ENC_QUAD_COUNT];
+    OmdPrimH end;
+    Vec4 vertices[ENC_POINT_COUNT];
+    Vec4 normals[ENC_POINT_COUNT];
+} EncSurface;
+
+void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurface *surface, EncWork *th);
+void func_002B2730(s32);void op_ota_encount1_draw(void *arg0, void *slot)
 {
     EncWork *w = (EncWork *)arg0;
     Oef2TextureCopy buf;
-    void *mdl;
+    EncSurface *surface;
     register ScriptThread *mem __asm__("$19") = func_002B3888(0x400); /* DEBT(REG): retain the temporary thread in s3 across setup calls */
-    register s16 *p10 __asm__("$22") = w->pc; /* DEBT(REG): keep the command stream in s6 across resource lookup */
-    OpMdDrawReq *p100 = &mem->scratch.draw;
-    ScriptSub *p4 = w->sub;
-    register void *p80 __asm__("$23") = mem->m80; /* DEBT(REG): reserve s7 for the scale matrix */
-    OpusPool *p0 = w->pool;
-    void *pC0 = mem->mC0;
-    register void *p8 __asm__("$16") = w->target; /* DEBT(REG): preserve the target script in s0 across resource lookup */
+    register EncSurfaceCommand *command __asm__("$22") = w->command; /* DEBT(REG): keep the command stream in s6 across resource lookup */
+    OpMdDrawReq *request = &mem->scratch.draw;
+    ScriptSub *source = w->sub;
+    register void *scaleMatrix __asm__("$23") = mem->m80; /* DEBT(REG): reserve s7 for the scale matrix */
+    OpusPool *pool = w->pool;
+    void *projected = mem->mC0;
+    register ScriptSub *target __asm__("$16") = w->target; /* DEBT(REG): preserve the target script in s0 across resource lookup */
 
-    func_002D07A0(w->resource, p10[3], &buf);
-    mdl = p0->slots.workBuffer;
+    func_002D07A0(w->resource, command->texture, &buf);
+    surface = pool->slots.workBuffer;
     {
-        void *_a1 = p8;
-        void *_a0 = p4;
-        void *_t0 = w;
+        ScriptSub *_a1 = target;
+        ScriptSub *_a0 = source;
+        EncWork *_t0 = w;
         Oef2TextureHeader *_a2 = &buf.packed;
-        void *m = mdl;
-        __asm__("" : "+r"(_a1) : "r"(mdl), "r"(p8)); /* DEBT(ORDER): prepare the target after loading the model */
+        EncSurface *m = surface;
+        __asm__("" : "+r"(_a1) : "r"(surface), "r"(target)); /* DEBT(ORDER): prepare the target after loading the model */
         __asm__("" : "+r"(_a0) : "r"(_a1)); /* DEBT(ORDER): prepare the source script after the target */
         __asm__("" : "+r"(_t0) : "r"(_a0)); /* DEBT(ORDER): pass the work record after the source */
         __asm__("" : "+r"(_a2) : "r"(_t0)); /* DEBT(ORDER): set the texture descriptor after the work record */
         __asm__("" : "+r"(m) : "r"(_a2)); /* DEBT(ORDER): pass the output model last */
         func_002A9F10(_a0, _a1, _a2, m, _t0);
     }
-    func_002B0178(p100, mem, p0, p4, -1);
+    func_002B0178(request, mem, pool, source, -1);
     {
         u32 c44c = 0x44C;
         u32 c1f8 = 0x01F80000;
-        __asm__("" : : "r"(p0), "r"(p0), "r"(p0), "r"(p100), "r"(p100), "r"(pC0), "r"(pC0), "r"(pC0)); /* DEBT(ORDER): keep pool, request and transform pointers live across setup */
+        __asm__("" : : "r"(pool), "r"(pool), "r"(pool), "r"(request), "r"(request), "r"(projected), "r"(projected), "r"(projected)); /* DEBT(ORDER): keep pool, request and transform pointers live across setup */
         *(volatile u32 *)&mem->scratch.draw.flags = c44c;
-        *(volatile u32 *)&p100->specular = 0;
-        *(void *volatile *)&p100->workBuffer = (void *)c1f8;
-        __asm__("" : "+r"(mem) : "r"(w), "r"(w), "r"(w), "r"(w), "r"(w), "m"(p100->workBuffer)); /* DEBT(ORDER): finish request stores before reusing the thread pointer */
-        __asm__("" : "+r"(p4) : "r"(mem)); /* DEBT(ORDER): prepare the script slot after the thread */
-        func_002B0400(p100, mem, p0, p4, p10 + 4);
+        *(volatile u32 *)&request->specular = 0;
+        *(void *volatile *)&request->workBuffer = (void *)c1f8;
+        __asm__("" : "+r"(mem) : "r"(w), "r"(w), "r"(w), "r"(w), "r"(w), "m"(request->workBuffer)); /* DEBT(ORDER): finish request stores before reusing the thread pointer */
+        __asm__("" : "+r"(source) : "r"(mem)); /* DEBT(ORDER): prepare the script slot after the thread */
+        func_002B0400(request, mem, pool, source, command->lights);
     }
     {
         s16 c511 = 0x1FF;
         register s16 c1 __asm__("$6") = 1; /* DEBT(REG): reuse a2 for the minimum X and Y coordinates */
         float f4C;
-        *(volatile u8 *)&p100->baseLevel = (s32)(p4->f3C * 0.5f);
-        f4C = *(volatile float *)&p4->f4C;
-        *(volatile s16 *)&p100->right = c511;
+        *(volatile u8 *)&request->baseLevel = (s32)(source->f3C * 0.5f);
+        f4C = *(volatile float *)&source->f4C;
+        *(volatile s16 *)&request->right = c511;
         f4C *= 0.5f;
-        *(volatile s16 *)&p100->top = c1;
-        *(volatile s16 *)&p100->bottom = 0x19F;
-        *(volatile s16 *)&p100->left = c1;
-        p100->lightLevel = (s32)f4C;
+        *(volatile s16 *)&request->top = c1;
+        *(volatile s16 *)&request->bottom = 0x19F;
+        *(volatile s16 *)&request->left = c1;
+        request->lightLevel = (s32)f4C;
     }
-    op_m_copy(p80, w->scale);
-    func_002B56D8(pC0, w->local, p80);
-    func_002B56D8(pC0, w->projection, pC0);
+    op_m_copy(scaleMatrix, w->scale);
+    func_002B56D8(projected, w->local, scaleMatrix);
+    func_002B56D8(projected, w->projection, projected);
     func_002B2730(0);
-    op1_md_draw((OmdH *)mdl, p100);
+    op1_md_draw(&surface->model, request);
     func_002B39C0(0x400);
 }
 
@@ -1975,75 +2004,67 @@ void op_ota_encount1_draw(void *arg0, void *slot)
  * barrier or allocation hint; none of them emits an instruction. */
 extern float eff_sin_t[];
 
-typedef struct {
-    u64 c0 : 32;
-    u64 c1 : 32;
-    u64 c2 : 32;
-    u64 c3 : 32;
-} A9fCol;
-
-void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, OmdH *out, EncWork *th)
+void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurface *surface, EncWork *th)
 {
+    OmdH *out = &surface->model;
     float mtx[16];
     s32 scr[4];
     float vec[4];
-    void *m20;
-    void *m60;
-    void *mA0;
-    u8 *pkt;
-    u8 *sub;
+    void *scale;
+    void *local;
+    void *projection;
+    EncSurfaceQuad *pkt;
+    OmdPrimH *sub;
     int i;
     int j;
-    float *r;
-    register s32 offA __asm__("$13"); /* DEBT(REG) */
+    Vec4 *r;
+    register s32 vertexOffset __asm__("$13"); /* DEBT(REG): retain the vertex offset in t5 across the first pass. */
     float f8, f9;
     float acc;
-    float *q;
+    Vec4 *q;
     float c;
     s32 n;
     float x1;
-    u64 q64;
+    u64 tex0;
 
-    /* DEBT(REG): constants of the entry block pinned to the temporaries of the original */
-    register s32 k1A9 __asm__("$11") = 0x1A9;
-    s32 k20 = 0x20;
-    register s32 k7 __asm__("$10") = 7;
+    register s32 pointCount __asm__("$11") = ENC_POINT_COUNT; /* DEBT(REG): reuse t3 for both point counts. */
+    s32 groupOffset = offsetof(OmdH, prim);
+    register s32 primitiveType __asm__("$10") = 7; /* DEBT(REG): set the group type from t2. */
 
-    pkt = (u8 *)out + 0x30;
-    sub = (u8 *)out + 0x20;
-    out->pc = 0x180;
-    out->va = 0x4840;
-    out->na = 0x62D0;
-    out->vc = k1A9;
+    pkt = surface->quads;
+    sub = out->prim;
+    out->pc = ENC_QUAD_COUNT;
+    out->va = offsetof(EncSurface, vertices);
+    out->na = offsetof(EncSurface, normals);
+    out->vc = pointCount;
     out->flag = 0x10;
-    out->nc = k1A9;
-    out->pa = k20;
-    m60 = th->local;
-    m20 = th->scale;
-    mA0 = th->projection;
-    sub[1] = k7;
-    *(u16 *)(sub + 2) = out->pc;
-    /* DEBT(REG): q64 gets a second, code-free definition in the last loop (see there), which makes it a
-     * function-wide pseudo: the header copy below is then allocated to $a1 instead of $a0. */
-    q64 = src->tex0;
-    *(u64 *)(sub + 8) = q64;
+    out->nc = pointCount;
+    out->pa = groupOffset;
+    local = th->local;
+    scale = th->scale;
+    projection = th->projection;
+    sub->ptype = primitiveType;
+    sub->pc = out->pc;
+    /* DEBT(FAKE): the second definition in the quad loop keeps this copy in a1. */
+    tex0 = src->tex0;
+    *(u64 *)&sub->tex0 = tex0; /* DEBT(CAST): aligned TEX0 store before publishing the group count. */
     {
-    float *pa;
-    r = (float *)((u8 *)out + out->na);
+    Vec4 *pa;
+    r = (Vec4 *)((u8 *)out + out->na);
     {
         s32 tA = out->va;
-        pa = (float *)((u8 *)out + tA);
-        offA = tA;
+        pa = (Vec4 *)((u8 *)out + tA);
+        vertexOffset = tA;
     }
-    for (i = 0; i < 0x11; i++) {
+    for (i = 0; i <= ENC_SECTORS; i++) {
         /* DEBT(REG)/DEBT(ORDER): table pointers in the temporaries of the original, computed in its order
          * (empty asm statements are scheduling barriers) */
-        register s32 a8 __asm__("$3") = i << 8;
+        register s32 a8 __asm__("$3") = i << 8; /* DEBT(REG): hold the angular step in v1. */
         u32 po;
-        register u32 t __asm__("$2");
-        register u32 a4 __asm__("$4");
+        register u32 t __asm__("$2"); /* DEBT(REG): compute the cosine index through v0. */
+        register u32 a4 __asm__("$4"); /* DEBT(REG): keep the wrapped cosine index in a0. */
         float *ps;
-        register float *pc __asm__("$2");
+        register float *pc __asm__("$2"); /* DEBT(REG): load the cosine through v0. */
         po = i << 10;
         t = a8 + 0x400;
         __asm__ volatile("" : "+r"(t));
@@ -2055,19 +2076,19 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, OmdH *ou
         __asm__ volatile("" : "+r"(a4));
         ps = (float *)((u8 *)eff_sin_t + po);
         pc = (float *)((u8 *)eff_sin_t + a4);
-        for (j = 0x18; j >= 0; j--) {
-            r[0] = *pc;
-            r[1] = *ps;
-            r += 4;
+        for (j = ENC_SEGMENTS; j >= 0; j--) {
+            r->x = *pc;
+            r->y = *ps;
+            r++;
             {
                 float tc = *pc;
                 float ts = *ps;
                 tc = tc * f9;
                 c = ts * f9;
-                pa[0] = tc;
-                pa[1] = c;
+                pa->x = tc;
+                pa->y = c;
             }
-            pa += 4;
+            pa++;
             f8 += A->v30[1];
             f9 += f8;
         }
@@ -2075,11 +2096,11 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, OmdH *ou
     }
     {
         float g4;
-        register float g3 __asm__("$f3"); /* DEBT(REG) */
+        register float g3 __asm__("$f3"); /* DEBT(REG): retain the evolving wave angle in f3. */
         /* DEBT(REG): loop invariants and temporaries in the registers of the original */
         float *sinb;
         u8 *base;
-        register u32 hi __asm__("$2");
+        register u32 hi __asm__("$2"); /* DEBT(REG): materialize the sine table base in v0. */
         /* DEBT(FAKE): the table address is materialised again here (not shared with the first loop) */
         /* DEBT(ORDER): empty asm statements keep the statement order of the original */
         MIPS_LUI_HI(hi, eff_sin_t);
@@ -2091,17 +2112,17 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, OmdH *ou
         g3 = B->v30[0];
         i = 0;
         g4 = B->v30[1];
-        __asm__("" : "+r"(offA)); /* DEBT(FAKE): keeps out + offA from being shared across the sections */
-        base = (u8 *)out + offA;
+        __asm__("" : "+r"(vertexOffset)); /* DEBT(FAKE): keeps out + vertexOffset from being shared across the sections */
+        base = (u8 *)out + vertexOffset;
         __asm__ volatile("" : "+r"(base));
-        for (; i < 0x19; i++) {
-            register s32 a __asm__("$6") = (s32)g3 & 0xFFF;
+        for (; i < ENC_RING_POINTS; i++) {
+            register s32 a __asm__("$6") = (s32)g3 & 0xFFF; /* DEBT(REG): mask the wave angle in a2. */
             float y = sinb[a] * f9;
             float c2, one;
             u32 bits;
             {
                 u32 o = i << 4;
-                q = (float *)(base + o);
+                q = (Vec4 *)(base + o);
             }
             if (a < 0x800) {
                 n = a / 2;
@@ -2110,7 +2131,7 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, OmdH *ou
                 n = n / 2;
             }
             n += 0x200;
-            __asm__("" : "+r"(n)); /* DEBT(REG): as above */
+            __asm__("" : "+r"(n)); /* DEBT(ORDER): finish the angle before reading the sine table. */
             c = sinb[n];
             c2 = c * c;
             MIPS_MFC1(bits, c2);
@@ -2122,10 +2143,10 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, OmdH *ou
             /* DEBT(FAKE): the square root is moved to $f5 and never read; one instruction, no C equivalent */
             MIPS_MTC1_FREG(5, bits);
             one = 1.0f;
-            for (j = 0x10; j >= 0; j--) {
-                q[2] = y;
-                q[3] = one;
-                q += 100;
+            for (j = ENC_SECTORS; j >= 0; j--) {
+                q->z = y;
+                q->w = one;
+                q += ENC_RING_POINTS;
             }
             f8 += B->v40[2];
             g4 += B->v30[2];
@@ -2137,43 +2158,43 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, OmdH *ou
         float deg;
         s32 prev;
         s32 cur;
-        register s32 off __asm__("$18"); /* DEBT(REG) */
-        __asm__("" : "+r"(offA)); /* DEBT(FAKE): keeps out + offA from being shared across the sections */
-        q = (float *)((u8 *)out + offA);
-        __asm__ volatile("" : "+r"(q)); /* DEBT(REG) */
+        register s32 off __asm__("$18"); /* DEBT(REG): retain the row offset across the angle call. */
+        __asm__("" : "+r"(vertexOffset)); /* DEBT(FAKE): keeps out + vertexOffset from being shared across the sections */
+        q = (Vec4 *)((u8 *)out + vertexOffset);
+        __asm__ volatile("" : "+r"(q)); /* DEBT(ORDER): hold the vertex address before loading the next point. */
         {
             /* DEBT(REG)/DEBT(ORDER): argument registers loaded in the order of the original */
             void *z = 0;
             float a15;
             __asm__ volatile("" : "+r"(z));
-            a15 = q[6];
+            a15 = q[1].z;
             i = 0;
             {
-                float a12 = q[0];
+                float a12 = q->x;
                 float a13;
-                a13 = q[2];
-                deg = op_deg_get(z, a12, a13, q[4], a15);
+                a13 = q->z;
+                deg = op_deg_get(z, a12, a13, q[1].x, a15);
             }
         }
         prev = (s32)deg;
         prev = (prev - 0x400) & 0xFFF;
-        for (; i < 0x19; i++) {
+        for (; i < ENC_RING_POINTS; i++) {
             s32 sum;
             /* DEBT(FAKE): one extra (code-free) statement keeps this loop above the loop pass's size threshold, so
              * the constant 0x18 stays inside the loop as in the original */
-            __asm__("" : : "r"(i));
+            __asm__("" : : "r"(i)); /* DEBT(ORDER): keep the segment limit in the loop. */
             if (i == 0) {
                 cur = prev;
                 off = 0;
             } else {
-                if (i == 0x18) {
-                    off = 0x180;
+                if (i == ENC_SEGMENTS) {
+                    off = ENC_SEGMENTS * sizeof(Vec4);
                 } else {
                     register u8 *bq __asm__("$2") = (u8 *)out + out->va; /* DEBT(REG): form the vertex base in v0 before indexing */
                     off = i << 4;
-                    q = (float *)(bq + off);
-                    __asm__("" : "+r"(q)); /* DEBT(REG) */
-                    deg = op_deg_get(0, q[0], q[2], q[4], q[6]);
+                    q = (Vec4 *)(bq + off);
+                    __asm__("" : "+r"(q)); /* DEBT(ORDER): hold the vertex address before loading the next point. */
+                    deg = op_deg_get(0, q->x, q->z, q[1].x, q[1].z);
                 }
                 cur = (s32)deg;
                 cur = (cur - 0x400) & 0xFFF;
@@ -2185,28 +2206,28 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, OmdH *ou
                 prev -= 0x1000;
             }
             sum = cur + prev;
-            r = (float *)((u8 *)out + out->na + off);
+            r = (Vec4 *)((u8 *)out + out->na + off);
             prev = (sum / 2) & 0xFFF;
             x1 = eff_sin_t[prev];
             c = eff_sin_t[(prev + 0x400) & 0xFFF];
-            for (j = 0x10; j >= 0; j--) {
-                r[0] *= x1;
-                r[1] *= x1;
-                r[2] = c;
-                r += 100;
+            for (j = ENC_SECTORS; j >= 0; j--) {
+                r->x *= x1;
+                r->y *= x1;
+                r->z = c;
+                r += ENC_RING_POINTS;
             }
         }
     }
     acc = 0.0f;
     {
         f8 = A->v30[0];
-        for (i = 0x18; i >= 0; i--) {
+        for (i = ENC_SEGMENTS; i >= 0; i--) {
             f8 += A->v30[1];
             acc += f8;
         }
     }
-    func_002B56D8(mtx, m60, m20);
-    func_002B56D8(mtx, mA0, mtx);
+    func_002B56D8(mtx, local, scale);
+    func_002B56D8(mtx, projection, mtx);
     {
         float k;
         float nacc;
@@ -2248,8 +2269,8 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, OmdH *ou
             y2 = 0.0f - y2;
         }
         {
-            register float ta __asm__("$f1"); /* DEBT(REG) */
-            register float tb __asm__("$f2"); /* DEBT(REG) */
+            register float ta __asm__("$f1"); /* DEBT(REG): accumulate the vertical extent in f1. */
+            register float tb __asm__("$f2"); /* DEBT(REG): accumulate the horizontal extent in f2. */
             float den;
             ta = y1 + y2;
             den = acc + acc;
@@ -2262,30 +2283,30 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, OmdH *ou
         {
             float s = A->v30[0];
             float d = A->v30[1];
-            u8 *p = pkt;
+            EncSurfaceQuad *p = pkt;
             register int inext __asm__("$12"); /* DEBT(REG)/DEBT(ORDER): i + 1, computed where the original does */
-            for (i = 0; i < 0x10; i = inext) {
+            for (i = 0; i < ENC_SECTORS; i = inext) {
                 /* DEBT(REG): table indices and pointers in the temporaries of the original */
                 s32 a8 = i << 8;
                 u32 po;
-                register u32 t __asm__("$2");
+                register u32 t __asm__("$2"); /* DEBT(REG): compute the cosine index through v0. */
                 u32 ia;
                 u32 ib;
                 u32 ic;
                 float *pc0;
                 float *ps0;
-                register float *pc1 __asm__("$2");
+                register float *pc1 __asm__("$2"); /* DEBT(REG): load the next cosine through v0. */
                 float *ps1;
                 float c0;
                 float s0;
                 float c1;
                 float s1;
-                s32 k25 = 0x19; /* DEBT(FAKE): set early and used late so the loop pass still hoists the constant */
+                s32 ringStride = ENC_RING_POINTS; /* DEBT(FAKE): set early and used late so the loop pass still hoists the constant */
                 /* DEBT(ORDER): empty asm statements keep the statement order of the original */
                 po = i << 10;
                 t = a8 + 0x400;
                 __asm__ volatile("" : "+r"(t));
-                n = i * k25;
+                n = i * ringStride;
                 __asm__ volatile("" : "+r"(n));
                 ia = t & 0xFFF;
                 ib = a8 + 0x100;
@@ -2310,13 +2331,13 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, OmdH *ou
                 j = 0;
                 s1 = *ps1;
                 f9 = 0.0f;
-                for (; j < 0x18; j++) {
+                for (; j < ENC_SEGMENTS; j++) {
                     /* DEBT(REG): temporaries in the registers of the original */
-                    s32 sh7;
-                    register s32 idx __asm__("$6");
-                    s32 i26;
-                    s32 i1;
-                    s32 i25;
+                    s32 fade;
+                    register s32 idx __asm__("$6"); /* DEBT(REG): reuse a2 for the first vertex and normal index. */
+                    s32 nextCorner;
+                    s32 nextPoint;
+                    s32 nextRow;
                     u64 col;
                     u64 al;
                     float ax, ay, bx, by, dy;
@@ -2326,24 +2347,24 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, OmdH *ou
                     float x;
                     float y;
                     idx = n + j;
-                    i26 = idx + 0x1A;
-                    i1 = idx + 1;
-                    i25 = idx + 0x19;
-                    *(s16 *)(p + 0x10) = idx;
-                    *(s16 *)(p + 0x28) = idx;
-                    *(s16 *)(p + 0x2A) = i1;
-                    *(s16 *)(p + 0x2C) = i25;
-                    *(s16 *)(p + 0x2E) = i26;
-                    *(s16 *)(p + 0x12) = i1;
-                    *(s16 *)(p + 0x14) = i25;
-                    *(s16 *)(p + 0x16) = i26;
-                    sh7 = j << 7;
-                    sh7 = sh7 / 0x18;
+                    nextCorner = idx + ENC_RING_POINTS + 1;
+                    nextPoint = idx + 1;
+                    nextRow = idx + ENC_RING_POINTS;
+                    p->vertex[0] = idx;
+                    p->normal[0] = idx;
+                    p->normal[1] = nextPoint;
+                    p->normal[2] = nextRow;
+                    p->normal[3] = nextCorner;
+                    p->vertex[1] = nextPoint;
+                    p->vertex[2] = nextRow;
+                    p->vertex[3] = nextCorner;
+                    fade = j << 7;
+                    fade = fade / ENC_SEGMENTS;
                     {
-                        register s32 dd __asm__("$6") = 0x80 - sh7; /* DEBT(REG) */
-                        /* DEBT(FAKE): q64 is named as an output of this empty statement (no instruction writes
+                        register s32 dd __asm__("$6") = 0x80 - fade; /* DEBT(REG): prepare the alpha byte in a2. */
+                        /* DEBT(FAKE): tex0 is named as an output of this empty statement (no instruction writes
                          * it, and it is not read afterwards); see the header copy at the top */
-                        __asm__ volatile("" : "+r"(dd), "=r"(q64)); /* DEBT(ORDER) */
+                        __asm__ volatile("" : "+r"(dd), "=r"(tex0)); /* DEBT(ORDER) */
                         dd &= 0xFF;
                         al = (u64)dd << 24;
                     }
@@ -2375,22 +2396,24 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, OmdH *ou
                     y = s1 * f9;
                     dx = x * sx;
                     dy = y * sy;
-                    *(s16 *)(p + 0x18) = (s32)((ax + cx) * 4096.0f);
-                    *(s16 *)(p + 0x1A) = (s32)((ay + cy) * 4096.0f);
-                    *(s16 *)(p + 0x20) = (s32)((bx + cx) * 4096.0f);
-                    *(s16 *)(p + 0x22) = (s32)((by + cy) * 4096.0f);
-                    *(s16 *)(p + 0x1C) = (s32)((cx2 + cx) * 4096.0f);
-                    *(s16 *)(p + 0x1E) = (s32)((cy2 + cy) * 4096.0f);
-                    *(s16 *)(p + 0x24) = (s32)((dx + cx) * 4096.0f);
-                    *(s16 *)(p + 0x26) = (s32)((dy + cy) * 4096.0f);
-                    p += 0x30;
+                    p->uv[0].u = (s32)((ax + cx) * 4096.0f);
+                    p->uv[0].v = (s32)((ay + cy) * 4096.0f);
+                    p->uv[2].u = (s32)((bx + cx) * 4096.0f);
+                    p->uv[2].v = (s32)((by + cy) * 4096.0f);
+                    p->uv[1].u = (s32)((cx2 + cx) * 4096.0f);
+                    p->uv[1].v = (s32)((cy2 + cy) * 4096.0f);
+                    p->uv[3].u = (s32)((dx + cx) * 4096.0f);
+                    p->uv[3].v = (s32)((dy + cy) * 4096.0f);
+                    p++;
                 }
             }
-            *(s8 *)(p + 1) = -1;
+            ((OmdPrimH *)p)->ptype = -1;
         }
     }
-    return (u8 *)out + out->na + (out->nc << 4);
+    return (u8 *)out + out->na + out->nc * sizeof(Vec4);
 }
+
+
 
 int func_002AA6C8(Oef2Hdr *res, int start, int n)
 {
