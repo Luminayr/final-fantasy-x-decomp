@@ -73,7 +73,7 @@ void func_00111B58(Chr *chr, s16 *arg1, s32 arg2, s32 arg3)
         }
         j = 0;
         {
-            register s32 frac __asm__("$12") = arg2 & 0xFF; /* DEBT(REG): retain the interpolation weight in t4 across all nine channels */
+            s32 frac = arg2 & 0xFF;
             for (; j < 9; j++, p0 += stride, p1 += stride) {
                 s32 val;
                 if (frac != 0) {

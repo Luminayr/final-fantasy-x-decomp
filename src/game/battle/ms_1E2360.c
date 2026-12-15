@@ -177,8 +177,7 @@ int MsLimitUp(int a, BtlChr *c, int b) {
         if ((c->f37E >> 3) & 1) {
             /* DEBT(REG): retain the conversion result in v0 until the factor is loaded. */
             register double v __asm__("v0");
-            /* DEBT(REG): load the multiplier directly into the second dpmul argument. */
-            register double k __asm__("a1");
+            double k;
             MsApUp(a, c, (int)((MsGetNextAP(a) * b / c->f27D) * c->apMultiplier), 0);
             b = 0;
             v = c->apMultiplier;

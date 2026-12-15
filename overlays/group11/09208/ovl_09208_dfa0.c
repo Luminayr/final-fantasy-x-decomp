@@ -195,10 +195,8 @@ static inline void prepareParticleRestart(P6PartArg *command, P6PartArg *message
                                           P6PartObj *object, P6Obj150 *transform,
                                           P6PartRes *programs, struct HeapMgr *table, P6Node *owner, int index)
 {
-    /* DEBT(REG): Hold the program pointer in a2 until the resource store. */
-    register P6PartRes *resource asm("$6") = programs;
-    /* DEBT(REG): Keep the data address in a1 through the transform store. */
-    register struct HeapMgr *data asm("$5") = table;
+    P6PartRes *resource = programs;
+    struct HeapMgr *data = table;
     /* DEBT(REG): Use v1 for the parent while a0 holds the particle node. */
     register P6Node *parent asm("$3") = owner;
     command->obj = object;
@@ -221,7 +219,6 @@ static inline void prepareParticleProgram(P6PartArg *particle, P6PartArg *messag
     particle->transform = transform;
     particle->res = D_01B1E36C;
     message->heap = &D_01B1E340;
-    /* DEBT(ORDER): Program zero uses the stack slot before the call, leaving the transform in the delay slot. */
     if (index == 0) {
         particle->idx = 0;
     } else {
@@ -481,8 +478,7 @@ dispatch:
         {
             /* DEBT(REG): Keep the header in a1 while preparing the target and argument. */
             register struct Oef2Hdr *resource asm("$5") = D_01B00848;
-            /* DEBT(REG): Pass the resource command in a0 before filling its last fields. */
-            register ResourceNodeInit *arg asm("$4");
+            ResourceNodeInit *arg;
             message->resource.parent = root;
             message->resource.source = &D_01B00AB0;
             arg = &message->resource;
@@ -513,7 +509,6 @@ dispatch:
         frame = object->stateFrames;
         if (frame >= 0x19) {
             SceneCommand *message = &command;
-            /* DEBT(ORDER): Typed stores let the parent address form before the scale pointer store. */
             ((SceneNodeInit *)&command)->node = scaleNode0;
             ((SceneNodeInit *)message)->parent = &D_01B00CF0;
             func_01B17790(&message->nodeInit);
@@ -532,7 +527,6 @@ dispatch:
                 scale->v.y = 1.0f;
                 scale->v.w = 0.080000006f;
                 scale->v.z = 1.0f;
-                /* DEBT(ORDER): Typed stores keep the ring parent after the Z and W stores. */
                 ((P6LinkArg *)message)->ringParent = &D_01B00CF0;
                 ((P6LinkArg *)&command)->n0 = &translations[0].node;
                 ((P6LinkArg *)&command)->n1 = rotation;
@@ -555,7 +549,6 @@ dispatch:
             command.slots[0].pointer = particleScale;
             message->slots[1].pointer = &D_01B00CF0;
             func_01B17790(message);
-            /* DEBT(ORDER): Write W before Y and Z, then attach the position node. */
             particleScale->v.x = 1.0f;
             *(volatile float *)&particleScale->v.w = 0.05f;
             *(volatile float *)&particleScale->v.y = 1.0f;
@@ -564,28 +557,20 @@ dispatch:
             message->slots[1].pointer = &D_01B00CF0;
             func_01B17790(message);
             {
-                /* DEBT(REG): Keep the joint index in v1 until the bone message store. */
-                register int bone asm("$3") = D_01B00854;
+                int bone = D_01B00854;
                 P5Chr *chr = chr8ea0;
                 P6Node30 *node = node91a0;
-                /* DEBT(REG): Pass the vector address through a1 for the output store. */
-                register P6Vec *out asm("$5");
-                /* DEBT(ORDER): Materialize the node base separately from its vector offset. */
-                asm("" : : "r"(node));
+                P6Vec *out;
                 out = &node->v;
-                /* DEBT(ORDER): Prepare the joint and character before storing the output pointer. */
-                asm("" : "+r"(out) : "r"(bone), "r"(chr));
-                /* DEBT(ORDER): Write the character before the joint index. */
-                *(P5Chr *volatile *)&command.bone.character = chr;
-                *(volatile int *)&command.bone.bone = bone;
+                *(P5Chr**)&command.bone.character = chr;
+                *(int *)&command.bone.bone = bone;
                 command.bone.out = out;
             }
             func_01B13830(&message->bone);
             {
                 /* DEBT(REG): Use a0 for the W store before passing the message. */
                 register P6Node30 *node asm("$4") = &D_01B091A0;
-                /* DEBT(REG): Form the same node address in a1 for the position slot. */
-                register P6Node30 *pos asm("$5") = node91a0;
+                P6Node30 *pos = node91a0;
                 command.component.obj = particleTransform4;
                 message->component.parent = &D_01B00AB0;
                 /* DEBT(ORDER): Keep the W store separate from the position pointer store. */
@@ -597,11 +582,9 @@ dispatch:
             }
             func_01B18FB0(&message->component);
             {
-                /* DEBT(REG): Keep the particle resource in a2 until the store at offset 12. */
                 /* DEBT(ORDER): Load the program table before storing the particle object. */
-                register P6PartRes *programs asm("$6") = *(P6PartRes *volatile *)&D_01B1E36C;
-                /* DEBT(REG): Use a1 for the heap while v0 forms the transform address. */
-                register void *heap asm("$5") = &D_01B1E340;
+                register P6PartRes *programs asm("$6") = *(P6PartRes**)&D_01B1E36C;
+                void *heap = &D_01B1E340;
                 /* DEBT(REG): Keep program 8 in v1 while v0 forms the transform address. */
                 register int index asm("$3") = 8;
                 command.particle.obj = particle;
@@ -641,8 +624,7 @@ dispatch:
             {
                 /* DEBT(REG): Use a0 for the W store before passing the message. */
                 register P6Node30 *node asm("$4") = &D_01B09170;
-                /* DEBT(REG): Form the same node address in a1 for the position slot. */
-                register P6Node30 *pos asm("$5") = vectorNode1;
+                P6Node30 *pos = vectorNode1;
                 command.component.obj = particleTransform3;
                 message->component.parent = &D_01B00AB0;
                 /* DEBT(ORDER): Keep the W store separate from the position pointer store. */
@@ -654,10 +636,8 @@ dispatch:
             }
             func_01B18FB0(&message->component);
             {
-                /* DEBT(REG): Build the parent address in v0 alongside the program table load. */
-                register P6Node *parent asm("$2");
-                /* DEBT(REG): Use v1 for the heap before reusing it for the particle object. */
-                register void *heap asm("$3");
+                P6Node *parent;
+                void *heap;
                 /* DEBT(REG): Hold the resource in a2 while setting the particle parent. */
                 register P6PartRes *programs asm("$6");
                 /* DEBT(REG): Keep program 8 in a1 until the transform address replaces it. */
@@ -706,8 +686,7 @@ dispatch:
             message->slots[1].pointer = &D_01B00CF0;
             func_01B17790(message);
             {
-                /* DEBT(REG): Keep the second particle component parent in v0 until the store at offset 8. */
-                register P6Obj150 *parent asm("$2") = &D_01B00AB0;
+                P6Obj150 *parent = &D_01B00AB0;
                 P6LinkArg *link = &command.component;
                 command.component.obj = particleTransform1;
                 link->parent = parent;
@@ -715,7 +694,6 @@ dispatch:
                 scaleNode1->v.y = 1.0f;
                 scaleNode1->v.w = 0.03f;
                 scaleNode1->v.z = 1.0f;
-                /* DEBT(ORDER): Typed stores keep the ring parent after the Z and W stores. */
                 ((P6LinkArg *)message)->ringParent = &D_01B00CF0;
                 ((P6LinkArg *)&command)->n0 = &translation0->node;
                 ((P6LinkArg *)&command)->n1 = rotation;
@@ -796,7 +774,7 @@ dispatch:
                 *(volatile float *)&scaleNode3->v.y = 1.0f;
                 *(volatile float *)&scaleNode3->v.z = 1.0f;
                 ((volatile P6LinkArg *)&message->component)->ringParent = &D_01B00CF0;
-                ((volatile P6LinkArg *)&message->component)->parent = parent;
+                ((P6LinkArg *)&message->component)->parent = parent;
                 command.component.n0 = &translation0->node;
             }
             func_01B18FB0(&message->component);
@@ -855,15 +833,13 @@ dispatch:
         message->slots[1].pointer = &D_01B00CF0;
         func_01B17790(message);
         {
-            /* DEBT(REG): Keep the slot 5 component parent in v0 until the offset-8 store. */
-            register P6Obj150 *parent asm("$2") = &D_01B00AB0;
+            P6Obj150 *parent = &D_01B00AB0;
             command.component.obj = particleTransform5;
             message->component.parent = parent;
             node9200->v.x = 1.0f;
             node9200->v.y = 1.0f;
             node9200->v.w = 0.12f;
             node9200->v.z = 1.0f;
-            /* DEBT(ORDER): Typed stores keep the ring parent after the Z and W stores. */
             ((P6LinkArg *)message)->ringParent = &D_01B00CF0;
             ((P6LinkArg *)&command)->n0 = node8c00;
             ((P6LinkArg *)&command)->n1 = rotation;
@@ -943,15 +919,12 @@ dispatch:
                 /* DEBT(REG): Reserve a0 so v0 carries the target address. */
                 register int hold asm("$4");
                 ResourceNodeInit *message = &command.resource;
-                /* DEBT(ORDER): Load the header before the parent store. */
                 /* DEBT(REG): Keep the header in a2 while v0 and v1 form the parent and source. */
-                register struct Oef2Hdr *resource asm("$6") = *(struct Oef2Hdr *volatile *)&D_01B00848;
-                /* DEBT(REG): Keep index 2 in a1 while preparing the tracker address. */
-                register int index asm("$5") = 2;
+                struct Oef2Hdr *resource = *(struct Oef2Hdr *volatile *)&D_01B00848;
+                int index = 2;
                 /* DEBT(REG): Keep the resource node in s1 through the countdown setup. */
                 register ResourceNode *node asm("$17") = &D_01B0B8C0[2];
-                /* DEBT(REG): Keep source in v1 while v0 is reused for the target. */
-                register void *source asm("$3");
+                void *source;
                 /* DEBT(FAKE): Create a dummy a0 live range across address calculations. */
                 asm("" : "=r"(hold));
                 *(void *volatile *)&message->parent = &D_01B00CF0;
@@ -968,12 +941,7 @@ dispatch:
                 command.resource.resource = resource;
                 message->index = index;
                 {
-                    /* DEBT(REG): Pass the command in a0 before the final node store. */
-                    register ResourceNodeInit *arg asm("$4") = message;
-                    /* DEBT(ORDER): Finish the index store before moving the argument. */
-                    asm("" : "+m"(command.resource.index));
-                    /* DEBT(ORDER): Leave the object store in the call delay slot. */
-                    asm("" : "+r"(arg));
+                    ResourceNodeInit *arg = message;
                     command.resource.object = node;
                     func_01B1B718(arg);
                 }
@@ -1013,9 +981,8 @@ dispatch:
                 /* DEBT(REG): Reserve a0 so v0 carries the target address. */
                 register int hold asm("$4");
                 ResourceNodeInit *message = &command.resource;
-                /* DEBT(ORDER): Load the header before writing the parent and source in that order. */
                 /* DEBT(REG): Keep the header in a2 while v0 and v1 form the parent and source. */
-                register struct Oef2Hdr *resource asm("$6") = *(struct Oef2Hdr *volatile *)&D_01B00848;
+                struct Oef2Hdr *resource = *(struct Oef2Hdr *volatile *)&D_01B00848;
                 /* DEBT(REG): Keep index 5 in a1 while preparing the tracker address. */
                 register int index asm("$5") = 5;
                 /* DEBT(REG): Keep the resource node in s1 through the countdown setup. */
@@ -1047,10 +1014,7 @@ dispatch:
         }
         break;
     case 0x35: {
-        /* DEBT(REG): Use v1 as the tracker base for the flags load at offset 0x38. */
-        register ScenePositionEffect *effect asm("$3") = &D_01B07080[0];
-        /* DEBT(ORDER): Materialize the effect address before testing the tracker flags. */
-        asm("" : "+r"(effect));
+        ScenePositionEffect *effect = &D_01B07080[0];
         if (effect->tracker.flags & 1) {
             m7C = particleObject4;
             /* DEBT(ORDER): Keep the tracker in v1 until the first release argument is stored. */
@@ -1085,7 +1049,6 @@ dispatch:
         prepareParticleProgram(&command.particle, &message->particle, particleObject3, particleTransform3, 0);
         func_01B1BF88(&message->particle);
         {
-            /* DEBT(REG): Keep the resource table in a2 through the transform and target stores. */
             /* DEBT(ORDER): Load the program header before writing the parent pointer. */
             register struct Oef2Hdr *programs asm("$6") = *(struct Oef2Hdr *volatile *)&D_01B00848;
             /* DEBT(REG): Keep program 3 in a1 through the target store. */
@@ -1113,7 +1076,6 @@ dispatch:
         frame = object->stateFrames;
         if (frame >= 8) {
             SceneCommand *message = &command;
-            /* DEBT(ORDER): Recompute the blur pointer here so setup and fade share the same base. */
             blur = &D_01B08C40;
             command.blurInit.position = (BlurPositionNode *)vectorNode1;
             message->blurInit.parent = &D_01B00D30;

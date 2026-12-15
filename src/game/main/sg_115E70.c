@@ -278,7 +278,7 @@ void Sg_ControlPlayer(void)
     s32 ay;
     s32 pad;
     Chr *player;
-    register s32 moving __asm__("$21");
+    s32 moving;
 
     fy = D_003038FE;
     ay = D_003038FF;
@@ -342,7 +342,6 @@ void Sg_ControlPlayer(void)
             }
         }
     } else {
-        __asm__("" : "=r"(moving));
         fx = (D_0057F67C - 0x80) * 2;
         fy = (0x80 - D_0057F678) * 2;
         if (fx < 96.0f && fx > -96.0f) {
@@ -351,7 +350,6 @@ void Sg_ControlPlayer(void)
         if (fy < 96.0f && fy > -96.0f) {
             fy = 0.0f;
         }
-        __asm__("" : : "r"(moving));
         if (fx < 0.0f) {
             D_0057F654 += 0x20;
             if (D_0057F654 > FABS_M(fx)) {
