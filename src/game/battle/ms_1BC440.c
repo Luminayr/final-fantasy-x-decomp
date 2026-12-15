@@ -573,10 +573,10 @@ void *MsGetSaveWindow(int id, int kind, int *out_cnt) {
         cnt = 0x1F;
         n = 0;
         for (id = 0; id < 7; id++) {
-            u8 *c;
-            k = ((u8 *)&D_003172F0 + 0x1FC5)[id];
-            c = (u8 *)MsGetChr(k);
-            if (k != 0xFF && ((s8 *)c)[0x10] != 0 && ((s8 *)c)[0xA8D] == 0 && (*(u32 *)(c + 0xA88) & 0xFF00FF) != 0) {
+            BtlChr *c;
+            k = D_003172F0.activeParty[id];
+            c = MsGetChr(k);
+            if (k != 0xFF && c->f10 != 0 && c->fA8D == 0 && (*(u32 *)&c->fA88 & 0xFF00FF) != 0) {
                 res[n++] = k;
             }
         }
@@ -604,10 +604,10 @@ void *MsGetSaveWindow(int id, int kind, int *out_cnt) {
         cnt = 0x1F;
         n = 0;
         for (id = 0; id < 7; id++) {
-            u8 *c;
-            k = ((u8 *)&D_003172F0 + 0x1FC5)[id];
-            c = (u8 *)MsGetChr(k);
-            if (k != 0xFF && ((s8 *)c)[0xA98] != 0 && ((s8 *)c)[0x10] != 0 && ((s8 *)c)[0xA8D] == 0 && (*(u32 *)(c + 0xA88) & 0xFF00FF) != 0) {
+            BtlChr *c;
+            k = D_003172F0.activeParty[id];
+            c = MsGetChr(k);
+            if (k != 0xFF && c->fA98 != 0 && c->f10 != 0 && c->fA8D == 0 && (*(u32 *)&c->fA88 & 0xFF00FF) != 0) {
                 res[n++] = k;
             }
         }
@@ -635,10 +635,10 @@ void *MsGetSaveWindow(int id, int kind, int *out_cnt) {
         cnt = 0x1F;
         n = 0;
         for (id = 0; id < 0x11; id++) {
-            u8 *c;
-            k = ((u8 *)&D_003172F0 + 0x1FD3)[id];
-            c = (u8 *)MsGetChr(k);
-            if (k != 0xFF && ((s8 *)c)[0x10] != 0 && ((s8 *)c)[0xA88] == 0 && ((s8 *)c)[0xA8D] == 0) {
+            BtlChr *c;
+            k = D_003172F0.reserves[id];
+            c = MsGetChr(k);
+            if (k != 0xFF && c->f10 != 0 && c->fA88 == 0 && c->fA8D == 0) {
                 res[n++] = k;
             }
         }

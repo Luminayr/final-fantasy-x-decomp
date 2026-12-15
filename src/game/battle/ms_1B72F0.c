@@ -417,7 +417,7 @@ int MsGetChrBit(int id, int kind, int dead, int all) {
     case -8:
     case -7:
     case -6:
-        i = D_003172F0.f1FC5[-6 - kind];
+        i = D_003172F0.activeParty[-6 - kind];
         if (MsBtlChrNumCheck(i)) {
             mask = 1 << i;
         }

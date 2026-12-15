@@ -1353,7 +1353,7 @@ void MsBtlBridgeBtl2Event(void) {
                 if (keep != 0) {
                     register int found __asm__("$19") = 0;
                     for (j = 0; j < 3; j++) {
-                        if (D_003172F0.f1FC5[j] == c->b0C) {
+                        if (D_003172F0.activeParty[j] == c->b0C) {
                             found = 1;
                             break;
                         }

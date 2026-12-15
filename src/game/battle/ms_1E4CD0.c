@@ -157,7 +157,7 @@ u8 *MsGetBattleList(int mode, int *out) {
     case 10:
         for (i = 0; i < 0x11; i++) {
             BtlChr *c;
-            id = ((struct { u8 pad[0x1FD3]; u8 f1FD3[17]; } *)&D_003172F0)->f1FD3[i];
+            id = D_003172F0.reserves[i];
             c = MsGetChr(id);
             if (id != 0xFF && c->f10 != 0 && c->fA8D == 0 && (*(u32 *)&c->fA88 & 0xFF00FF) != 0 && D_003172F0.f2119 != i) {
                 res[count++] = id;

@@ -2134,7 +2134,7 @@ typedef struct BtlChr {
     u8 f14;
     s8 f15;
     s8 f16[4];
-    u8 pad1A[0x1];
+    s8 f1A;
     u8 f1B;
     u8 pad1C[0x2];
     s8 f1E; /* bind effect pending (MsBtlChrRegist) */
@@ -2474,7 +2474,8 @@ typedef struct BtlChr {
     s32 fA80;
     s32 fA84;
     s8 fA88;
-    u8 padA89[0x2];
+    s8 savedActive;
+    u8 padA8A;
     s8 fA8B;
     s8 fA8C;
     s8 fA8D;
@@ -2488,7 +2489,7 @@ typedef struct BtlChr {
     s8 fA95;
     u8 padA96[0x1];
     s8 fA97;
-    u8 padA98[0x1];
+    s8 fA98;
     s8 fA99;
     s8 fA9A;
     s8 fA9B;
@@ -3181,8 +3182,11 @@ typedef struct GameState {
     u16 h1DE6[0x70]; /* DEBT(NAME): two id lists rebuilt by MsSetItemWindow */
     u16 h1EC6[0x70];
     u8 pad1FA6[0x1FC5 - 0x1FA6];
-    u8 f1FC5[7];
-    u8 pad1FCC[0x1FF8 - 0x1FCC];
+    u8 activeParty[7];
+    u8 savedParty[7];
+    u8 reserves[17];
+    u8 savedReserves[17];
+    u8 pad1FF5[3];
     s32 f1FF8;
     s32 f1FFC;
     s32 f2000;

@@ -1,6 +1,5 @@
 /* tu_198 0x1d00d8-0x1d2170: low; ~Ms (config/tu_map.tsv) */
 #define D_0031FA50 _hdr_D_0031FA50
-#define MsExchangeChr _hdr_MsExchangeChr
 #define func_001D1DF8 _hdr_func_001D1DF8
 #include "common.h"
 #include "ffx/s3.h"
@@ -10,7 +9,6 @@
 #include "ffx/v3.h"
 #undef func_001D1DF8
 #undef D_0031FA50
-#undef MsExchangeChr
 
 extern u8 _ms_btlgetdata[] __asm__("btlgetdata");
 extern u16 *_ms_btl_ply_win __asm__("btl_ply_win");
@@ -642,68 +640,8 @@ int MsCheckMegas(int x) {
     return x;
 }
 
-typedef struct {
-    u8 pad00[4];
-    s32 f04;
-    s32 f08;
-    u8 pad0C[4];
-    s8 f10;
-    u8 pad11[9];
-    s8 f1A;
-    u8 pad1B[3];
-    s8 f1E;
-    u8 pad1F[0x1E];
-    s8 f3D;
-    u8 pad3E[0x7A];
-    u8 fB8;
-    u8 padB9[0x23];
-    s8 fDC;
-    u8 padDD[0x19];
-    s8 fF6;
-    u8 padF7[6];
-    s8 fFD;
-    u8 padFE[0xBE];
-    u8 f1BC;
-    u8 f1BD;
-    u8 f1BE;
-    u8 f1BF;
-    u8 f1C0;
-    u8 f1C1;
-    u8 f1C2;
-    u8 pad1C3[6];
-    u8 f1C9;
-    u8 f1CA;
-    u8 f1CB;
-    u8 pad1CC[5];
-    s8 f1D1;
-    u8 pad1D2[2];
-    float f1D4[2];
-    u8 pad1DC[0x140];
-    s8 f31C;
-    u8 pad31D[0xB9];
-    s8 f3D6;
-    u8 pad3D7[0x6B1];
-    s8 fA88;
-    u8 padA89[2];
-    s8 fA8B;
-    u8 padA8C[1];
-    s8 fA8D;
-    u8 padA8E[0x2A];
-    s8 fAB8;
-} ExChr; /* DEBT(NAME): BtlChr offset view for MsExchangeChr */
-
-typedef struct {
-    u8 pad00[0x1FC5];
-    u8 f1FC5[7];
-    u8 pad1FCC[7];
-    u8 f1FD3[17];
-    u8 pad1FE4[0x134];
-    s8 f2118;
-    s8 f2119;
-} ExGS; /* DEBT(NAME): GameState offset view for MsExchangeChr */
-
 extern void MsProvOff(int);
-extern void MsThreatOff(int, void *);
+extern void MsThreatOff(int, BtlChr *);
 extern int MsCleanInputCue(int, int);
 extern void func_001B7498(int, int);
 extern void MsEffectWeaponFree(int);
@@ -712,18 +650,16 @@ extern void MsBtlReadCueRegist(int, int, int, int, int);
 extern void func_001B1490(int, int);
 extern int MsInsertInputCue(int, int, int, int, int, int);
 
-#define EX_GS ((ExGS *)&D_003172F0) /* DEBT(CAST): GameState offset view */
-
 int MsExchangeChr(int a, int b, int mode, int arg3)
 {
-    ExChr *ca = (ExChr *)MsGetChr(a); /* DEBT(CAST): offset view */
-    ExChr *cb = (ExChr *)MsGetChr(b); /* DEBT(CAST): offset view */
+    BtlChr *ca = MsGetChr(a);
+    BtlChr *cb = MsGetChr(b);
     int i;
 
     if (a != 0xFF && ca->f10 != 0) {
-        ca->f1C0 = ca->f1C9;
-        ca->f1C1 = ca->f1CA;
-        ca->f1C2 = ca->f1CB;
+        ca->f1C0.a = ca->f1C9.a;
+        ca->f1C0.b = ca->f1C9.b;
+        ca->f1C0.c = ca->f1C9.c;
         if (ca->fA8D == 0) {
             ca->fA88 = 0;
             ca->fAB8 = 1;
@@ -735,11 +671,11 @@ int MsExchangeChr(int a, int b, int mode, int arg3)
                 ca->fA8B = 1;
                 ca->f1A = 1;
                 func_001B7498(a, -1);
-                EX_GS->f2118 = b;
-                EX_GS->f2119 = a;
-                ca->f1BC = cb->f1BC;
-                ca->f1BD = 12;
-                ca->f1BE = b;
+                D_003172F0.f2118 = b;
+                D_003172F0.f2119 = a;
+                ca->f1BC.a = cb->f1BC.a;
+                ca->f1BC.b = 12;
+                ca->f1BC.c = b;
                 MsSetDirThetaMode(ca);
                 if (b != 0xFF) {
                     ca->f1D4[1] = cb->f1D4[cb->f1D1];
@@ -747,7 +683,7 @@ int MsExchangeChr(int a, int b, int mode, int arg3)
                 MsSetMotion(a, 3, 1, 1, 1, 0, 0);
             } else {
                 ca->fF6 = 0;
-                ca->f1BD += 3;
+                ca->f1BC.b += 3;
                 MsSetMotion(a, 0x12, 1, 1, 1, 0, 0);
             }
             MsPushBtlPos(ca);
@@ -755,14 +691,14 @@ int MsExchangeChr(int a, int b, int mode, int arg3)
         MsEffectWeaponFree(a);
         MsSEPchrClear(ca, 1);
         for (i = 0; i < 7; i++) {
-            if (EX_GS->f1FC5[i] == a) {
-                EX_GS->f1FC5[i] = b;
+            if (D_003172F0.activeParty[i] == a) {
+                D_003172F0.activeParty[i] = b;
                 break;
             }
         }
         for (i = 0; i < 17; i++) {
-            if (EX_GS->f1FD3[i] == b) {
-                EX_GS->f1FD3[i] = a;
+            if (D_003172F0.reserves[i] == b) {
+                D_003172F0.reserves[i] = a;
                 break;
             }
         }
@@ -779,9 +715,9 @@ int MsExchangeChr(int a, int b, int mode, int arg3)
             MsPushBtlPos(cb);
         } else {
             if (mode <= 0 && ca != 0) {
-                cb->f1BC = ca->f1C0;
-                cb->f1BD = ca->f1C1;
-                cb->f1BE = ca->f1C2;
+                cb->f1BC.a = ca->f1C0.a;
+                cb->f1BC.b = ca->f1C0.b;
+                cb->f1BC.c = ca->f1C0.c;
                 cb->f1BF = ca->f1BF;
                 cb->f1D4[0] = ca->f1D4[0];
                 cb->f1D4[1] = ca->f1D4[1];
@@ -830,14 +766,14 @@ void MsExchangeSummon(int a, int b) {
     D_00319407 = 1;
     for (i = 0; i < 18; i++) {
         BtlChr *c = MsGetChr(i);
-        c->padA89[0] = c->fA88;
+        c->savedActive = c->fA88;
     }
     for (i = 0; i < 17; i++) {
-        D_003172F0.pad1FCC[i + 24] = D_003172F0.pad1FCC[i + 7];
+        D_003172F0.savedReserves[i] = D_003172F0.reserves[i];
     }
     for (i = 0; i < 7; i++) {
-        u8 id = D_003172F0.f1FC5[i];
-        D_003172F0.f1FC5[i + 7] = id;
+        u8 id = D_003172F0.activeParty[i];
+        D_003172F0.savedParty[i] = id;
         if (id != a && id != 0xFF) {
             MsExchangeChr(id, 0xFF, 0, 0);
         }
@@ -948,6 +884,7 @@ int MsInsertChrCommand(int id, int target, int mode) {
     BtlChr *c;
     int ret;
     InsCmdRom *cmd;
+    /* DEBT(REG): keep the cue flags in s6 across calls. */
     register int flag __asm__("$22");
 
     c = MsGetChr(id);
@@ -955,29 +892,36 @@ int MsInsertChrCommand(int id, int target, int mode) {
     if (mode == 0) {
         if ((_u64_D_00317320 & 0x000000FF000000FFULL) != 0 || ret == 0) {
             ret = 0;
-            ((ExChr *)c)->f1E = 1;
+            c->f1E = 1;
         }
     }
     c->fAB2 = 0;
     e.f3 = 1;
+    /* DEBT(ORDER): store the entry count before forming the target mask. */
     __asm__("" : : "m"(e.f3));
     {
         int v1_mask = 1 << target;
         int v0_cmd;
         int a0_cmd;
         int a1_zero;
+        /* DEBT(ORDER): compute the target mask before loading command IDs. */
         __asm__ volatile("" : "+r"(v1_mask));
         v0_cmd = 0x3100;
+        /* DEBT(ORDER): keep the stored ID separate from the call argument. */
         __asm__ volatile("" : "+r"(v0_cmd));
         a0_cmd = 0x3100;
+        /* DEBT(ORDER): prepare the lookup argument before writing the command. */
         __asm__ volatile("" : "+r"(a0_cmd));
         e.f8[0].h0 = v0_cmd;
         a1_zero = 0;
+        /* DEBT(ORDER): keep the null argument live through entry initialization. */
         __asm__ volatile("" : "+r"(a1_zero));
         e.f8[0].targets = v1_mask;
         e.f2 = 0;
+        /* DEBT(ORDER): finish the entry index store before clearing flags. */
         __asm__ volatile("" : : "m"(e.f2));
         flag = 0;
+        /* DEBT(ORDER): clear the cue flags before the command lookup. */
         __asm__ volatile("" : "+r"(flag));
         e.f8[0].h2 = 0;
         cmd = (InsCmdRom *)MsGetRomPlyCommand(a0_cmd, (void *)a1_zero);
@@ -992,6 +936,7 @@ int MsInsertChrCommand(int id, int target, int mode) {
         cmd->b15 = 2;
         break;
     case 2: {
+        /* DEBT(REG): materialize the mode 2 command byte in v1. */
         register int v16 __asm__("$3") = 0x16;
         cmd->b15 = v16;
         flag = 0x40;
@@ -1012,6 +957,9 @@ int MsInsertChrCommand(int id, int target, int mode) {
     return ret;
 }
 
+void MsFreePlayer(int id);
+void MsExchangePlayer(int summonId);
+
 /* DEBT(ORDER): independent reset fields are ordered to retain the original schedule. */
 void MsReturnSummon(s32 reset)
 {
@@ -1021,9 +969,9 @@ void MsReturnSummon(s32 reset)
 
     if (D_003172F0.f2118 != 0)
     {
-            for (index = 0; index < 7; index++)
+        for (index = 0; index < 7; index++)
         {
-            id = D_003172F0.f1FC5[index];
+            id = D_003172F0.activeParty[index];
             if (id != 0xFF)
             {
                 chr = MsGetChr((s32) id);
@@ -1034,7 +982,7 @@ void MsReturnSummon(s32 reset)
                 }
                 MsFreePlayer(id);
             }
-                }
+        }
         MsReturnParty();
         MsExchangePlayer(D_003172F0.f2118);
         MsChangeMonsterDir();
@@ -1049,14 +997,14 @@ void MsReturnParty(void) {
     if (D_003172F0.f2117 != 0) {
         D_003172F0.f2117 = 0;
         for (i = 0; i < 7; i++) {
-            u8 id = D_003172F0.f1FC5[i + 7];
-            D_003172F0.f1FC5[i] = id;
+            u8 id = D_003172F0.savedParty[i];
+            D_003172F0.activeParty[i] = id;
             if (id != 0xFF) {
                 MsGetChr(id);
             }
         }
         for (i = 0; i < 17; i++) {
-            D_003172F0.pad1FCC[i + 7] = D_003172F0.pad1FCC[i + 24];
+            D_003172F0.reserves[i] = D_003172F0.savedReserves[i];
         }
     }
 }
@@ -1065,19 +1013,19 @@ void MsExchangeParty(void) {
     int i;
 
     for (i = 0; i < 7; i++) {
-        u8 t = D_003172F0.pad1FA6[i + 0x26];
-        D_003172F0.pad1FA6[i + 0x26] = D_003172F0.pad1FA6[i + 0x1F];
-        D_003172F0.pad1FA6[i + 0x1F] = t;
+        u8 t = D_003172F0.savedParty[i];
+        D_003172F0.savedParty[i] = D_003172F0.activeParty[i];
+        D_003172F0.activeParty[i] = t;
     }
     for (i = 0; i < 17; i++) {
-        u8 t = D_003172F0.pad1FCC[i + 24];
-        D_003172F0.pad1FCC[i + 24] = D_003172F0.pad1FCC[i + 7];
-        D_003172F0.pad1FCC[i + 7] = t;
+        u8 t = D_003172F0.savedReserves[i];
+        D_003172F0.savedReserves[i] = D_003172F0.reserves[i];
+        D_003172F0.reserves[i] = t;
     }
     for (i = 0; i < 18; i++) {
         BtlChr *c = MsGetChr(i);
-        s8 t = ((s8 *)c)[0xA89];
-        ((s8 *)c)[0xA89] = c->fA88;
+        s8 t = c->savedActive;
+        c->savedActive = c->fA88;
         c->fA88 = t;
     }
 }
@@ -1107,10 +1055,10 @@ void MsFreePlayer(int id) {
     }
 }
 
-void MsExchangePlayer(void) {
+void MsExchangePlayer(int summonId) {
     int i;
     for (i = 0; i < 7; i++) {
-        u8 id = D_003172F0.f1FC5[i];
+        u8 id = D_003172F0.activeParty[i];
         if (id != 0xFF) {
             BtlChr *c = MsGetChr(id);
             int k = id == D_003172F0.f2119 ? -1 : 0;
