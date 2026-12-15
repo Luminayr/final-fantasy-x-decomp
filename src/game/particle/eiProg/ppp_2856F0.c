@@ -127,7 +127,7 @@ extern double D_00574408;
 extern double D_00574410;
 
 /* DEBT(FAKE): This C reconstruction reproduces handwritten assembly for hand-allocated $at. */
-void func_00285B98(ScriptWork *base, void *unused, T6_PrEnt *ctx) {
+void func_00285B98(ScriptWork *base, PropertyEvent *unused, T6_PrEnt *ctx) {
     Vec4 *direction;
     s32 *angles;
     float y, x;

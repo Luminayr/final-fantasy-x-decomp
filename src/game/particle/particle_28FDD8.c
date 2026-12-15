@@ -11,7 +11,7 @@
 #include "particle_trail.h"
 #include "particle_tail.h"
 
-void func_0028FDD8(ScriptWork *base, void *ev, T6_PrEnt *ctx)
+void func_0028FDD8(ScriptWork *base, PropertyEvent *ev, T6_PrEnt *ctx)
 {
     particleTrailRecord(base, ctx);
 }
@@ -27,20 +27,7 @@ static inline void KeScaleRowXyz(Vec4 *dst, Vec4 *src, float f)
  * particle_288570.c), with 8-bit colours faded by the alpha of slot 1, an optional first copy and draw flags. */
 void func_0028FEB8(ScriptWork *base, ParticleGradientKey *ev, T6_PrEnt *ctx)
 {
-    /* DEBT(FAKE): the work data is one struct, so that each member address is a single frame-pointer sum; as separate
-     * locals &draw.col is formed from &draw and the hoisted address computations come out in another order. */
-    struct {
-        Vec4 m0[4];
-        Vec4 m1[4];
-        Vec4 cur;
-        Vec4 prev;
-        Vec4 diff;
-        Vec4 next;
-        Vec4 col;
-        Vec4 dcol;
-        ShapeDrawParams draw;
-        u8 padDraw[16];
-    } wk;
+    ParticleTrailDrawWork wk;
     T6_ColMgr *mng = ppvMng;
     s16 *c;
     ParticleTrail *w;
@@ -52,7 +39,6 @@ void func_0028FEB8(ScriptWork *base, ParticleGradientKey *ev, T6_PrEnt *ctx)
     int idx0;
     int idx;
     int last;
-    u16 old;
     ShapeAnimation **ref;
     float t;
     float dt;
@@ -67,43 +53,43 @@ void func_0028FEB8(ScriptWork *base, ParticleGradientKey *ev, T6_PrEnt *ctx)
     }
     c = SLOT_WORK(s16, base, ctx, 1);
     step = c[3] * (1.0f / 16384.0f);
-    wk.col.x = (ev->startColor[0] * mng->scale[0]) >> 12;
-    wk.col.y = (ev->startColor[1] * mng->scale[1]) >> 12;
-    wk.col.z = (ev->startColor[2] * mng->scale[2]) >> 12;
-    wk.col.w = ((ev->startColor[3] * mng->scale[3]) >> 12) * step;
-    wk.cur.x = (ev->endColor[0] * mng->scale[0]) >> 12;
-    wk.cur.y = (ev->endColor[1] * mng->scale[1]) >> 12;
-    wk.cur.z = (ev->endColor[2] * mng->scale[2]) >> 12;
-    wk.cur.w = ((ev->endColor[3] * mng->scale[3]) >> 12) * step;
+    wk.color.x = (ev->startColor[0] * mng->scale[0]) >> 12;
+    wk.color.y = (ev->startColor[1] * mng->scale[1]) >> 12;
+    wk.color.z = (ev->startColor[2] * mng->scale[2]) >> 12;
+    wk.color.w = ((ev->startColor[3] * mng->scale[3]) >> 12) * step;
+    wk.current.x = (ev->endColor[0] * mng->scale[0]) >> 12;
+    wk.current.y = (ev->endColor[1] * mng->scale[1]) >> 12;
+    wk.current.z = (ev->endColor[2] * mng->scale[2]) >> 12;
+    wk.current.w = ((ev->endColor[3] * mng->scale[3]) >> 12) * step;
     n = ev->copies - 1;
     seg = n;
-    func_002DD038(&wk.prev, &wk.col, &wk.cur);
-    func_002DCFB8(&wk.dcol, &wk.prev, seg);
+    func_002DD038(&wk.previous, &wk.color, &wk.current);
+    func_002DCFB8(&wk.colorStep, &wk.previous, seg);
     w = SLOT_WORK(ParticleTrail, base, ctx, 0);
-    wk.draw.flags = 0x80;
+    wk.shape.draw.flags = 0x80;
     ref = &D_006A3924->tbl[ev->id];
-    wk.draw.params.depthBias = 0;
-    wk.draw.params.otIndex = 0;
-    wk.draw.params.p1 = 0;
-    wk.draw.params.p0 = 0;
-    wk.draw.field18 = 0;
-    wk.draw.matrix = wk.m1;
+    wk.shape.draw.params.depthBias = 0;
+    wk.shape.draw.params.otIndex = 0;
+    wk.shape.draw.params.p1 = 0;
+    wk.shape.draw.params.p0 = 0;
+    wk.shape.draw.field18 = 0;
+    wk.shape.draw.matrix = wk.projected;
     if (ev->flag800 != 0) {
-        wk.draw.flags = 0x880;
+        wk.shape.draw.flags = 0x880;
     }
     if (ev->flag400 != 0) {
-        wk.draw.flags |= 0x400;
+        wk.shape.draw.flags |= 0x400;
     }
     if (ev->secondMatrix != 0) {
-        wk.draw.secondMatrix = SLOT_WORK(void, base, ctx, 3);
+        wk.shape.draw.secondMatrix = SLOT_WORK(void, base, ctx, 3);
     } else {
-        wk.draw.secondMatrix = 0;
+        wk.shape.draw.secondMatrix = 0;
     }
     anm = *ref;
     ent = &anm->frames[w->frame];
     shape = shapePacketAt(anm, ent->offset);
-    func_002DD0C0(wk.m0, base->m10);
-    func_002DD128(wk.m1);
+    func_002DD0C0(wk.basis, base->m10);
+    func_002DD128(wk.projected);
     t = ev->startScale;
     step = ev->spacing;
     dt = (t - ev->endScale) / seg;
@@ -115,33 +101,33 @@ void func_0028FEB8(ScriptWork *base, ParticleGradientKey *ev, T6_PrEnt *ctx)
     idx0 = idx;
     pts = w->points;
     last = w->count - 1;
-    func_002DD0B0(&wk.cur, &pts[idx]);
+    func_002DD0B0(&wk.current, &pts[idx]);
     idx++;
-    func_002DD0B0(&wk.prev, &wk.cur);
+    func_002DD0B0(&wk.previous, &wk.current);
     rest = step;
     if (idx0 == last) {
         idx = 0;
     }
     func_002DD0B0(&wk.next, &pts[idx]);
-    func_002DD038(&wk.diff, &wk.next, &wk.prev);
-    acc = KeVu0VecLen(&wk.diff);
+    func_002DD038(&wk.delta, &wk.next, &wk.previous);
+    acc = KeVu0VecLen(&wk.delta);
     seg = acc;
     if (ev->drawFirst == 0) {
         goto skip;
     }
     for (;;) {
-        VU0_KE_FTOI0_SB4(&wk.draw.color.channel[0], &wk.col);
-        KeScaleRowXyz(&wk.m1[0], &wk.m0[0], t * mng->pose.scale[0]);
-        KeScaleRowXyz(&wk.m1[1], &wk.m0[1], t * mng->pose.scale[1]);
-        VU0_KE_APPLY_MATRIX(&wk.m1[3], D_006A39B0, &wk.cur);
-        VU0_MUL_MATRIX(wk.m1, D_006A3A70, wk.m1);
-        wk.draw.packet = D_006A3BCC;
-        D_006A3BCC = func_002CD590(shape, &wk.draw);
+        VU0_KE_FTOI0_SB4(&wk.shape.draw.color.channel[0], &wk.color);
+        KeScaleRowXyz(&wk.projected[0], &wk.basis[0], t * mng->pose.scale[0]);
+        KeScaleRowXyz(&wk.projected[1], &wk.basis[1], t * mng->pose.scale[1]);
+        VU0_KE_APPLY_MATRIX(&wk.projected[3], D_006A39B0, &wk.current);
+        VU0_MUL_MATRIX(wk.projected, D_006A3A70, wk.projected);
+        wk.shape.draw.packet = D_006A3BCC;
+        D_006A3BCC = func_002CD590(shape, &wk.shape.draw);
     skip:
         if (n == 0) {
             goto done; /* DEBT(FAKE): a break here makes the compiler rotate the loop */
         }
-        VU0_KE_SUB_XYZW(&wk.col, &wk.col, &wk.dcol);
+        VU0_KE_SUB_XYZW(&wk.color, &wk.color, &wk.colorStep);
         step -= dstep;
         t -= dt;
         if (step <= 0.0f) {
@@ -149,8 +135,8 @@ void func_0028FEB8(ScriptWork *base, ParticleGradientKey *ev, T6_PrEnt *ctx)
         }
         for (;;) {
             if (step <= acc) {
-                VU0_KE_SCALE_XYZW(&wk.cur, &wk.diff, rest / seg);
-                VU0_KE_ADD_XYZW(&wk.cur, &wk.prev, &wk.cur);
+                VU0_KE_SCALE_XYZW(&wk.current, &wk.delta, rest / seg);
+                VU0_KE_ADD_XYZW(&wk.current, &wk.previous, &wk.current);
                 rest += step;
                 acc -= step;
                 break;
@@ -161,33 +147,17 @@ void func_0028FEB8(ScriptWork *base, ParticleGradientKey *ev, T6_PrEnt *ctx)
             if (idx == idx0) {
                 goto done;
             }
-            VU0_KE_COPY_XYZW(&wk.prev, &wk.next);
-            VU0_KE_COPY_XYZW(&wk.next, (Vec4 *)((idx << 4) + (u32)pts)); /* DEBT(CAST): index-first sum */
-            VU0_KE_SUB_XYZW(&wk.diff, &wk.next, &wk.prev);
+            VU0_KE_COPY_XYZW(&wk.previous, &wk.next);
+            VU0_KE_COPY_XYZW(&wk.next, particleTrailPoint(pts, idx));
+            VU0_KE_SUB_XYZW(&wk.delta, &wk.next, &wk.previous);
             rest -= seg;
-            seg = VU0_KE_LENGTH_XYZ(&wk.diff);
+            seg = VU0_KE_LENGTH_XYZ(&wk.delta);
             acc += seg;
         }
         n--;
     }
 done:
-    if (D_006A3BC4 == 0) {
-        w->time += ev->rate;
-        if (w->time >= ent->duration) {
-            w->time -= ent->duration;
-            old = w->frame;
-            w->frame = old + 1;
-            if (w->frame >= anm->packetCount) {
-                if (ent->flags & 0x80) {
-                    w->frame = 0;
-                    w->time = 0;
-                } else {
-                    w->frame = old;
-                    w->time = 0;
-                }
-            }
-        }
-    }
+    particleTrailAdvanceFrame(w, &ev->rate, ent, anm);
 }
 
 
@@ -245,19 +215,7 @@ void func_00290578(ScriptWork *base, TailKey *ev, T6_PrEnt *ctx)
 
 void func_002908D0(ScriptWork *base, TailMatrixKey *ev, T6_PrEnt *ctx)
 {
-    struct {
-        Vec4 m0[4];
-        Vec4 m1[4];
-        Vec4 cur;
-        Vec4 prev;
-        Vec4 diff;
-        Vec4 next;
-        Vec4 tmp;
-        Vec4 col;
-        Vec4 dcol;
-        ShapeDrawParams draw;
-        u8 padDraw[16];
-    } wk;
+    TailDrawWork wk;
     T6_ColMgr *mng = ppvMng;
     TailWork *w;
     TailBuf *buf;
@@ -307,40 +265,40 @@ void func_002908D0(ScriptWork *base, TailMatrixKey *ev, T6_PrEnt *ctx)
     w = SLOT_WORK(TailWork, base, ctx, 0);
     buf = func_002B3888(sizeof(*buf));
     step = SLOT_WORK(s16, base, ctx, 1)[3] * (1.0f / 16384.0f);
-    wk.col.x = (((s16)w->colors.start[0] * ppvMng->scale[0]) >> 19);
-    wk.col.y = (((s16)w->colors.start[1] * ppvMng->scale[1]) >> 19);
-    wk.col.z = (((s16)w->colors.start[2] * ppvMng->scale[2]) >> 19);
-    wk.col.w = (((s16)w->colors.start[3] * ppvMng->scale[3]) >> 19) * step;
-    wk.cur.x = (((s16)w->colors.end[0] * ppvMng->scale[0]) >> 19);
-    wk.cur.y = (((s16)w->colors.end[1] * ppvMng->scale[1]) >> 19);
-    wk.cur.z = (((s16)w->colors.end[2] * ppvMng->scale[2]) >> 19);
-    wk.cur.w = (((s16)w->colors.end[3] * ppvMng->scale[3]) >> 19) * step;
+    wk.color.x = (((s16)w->colors.start[0] * ppvMng->scale[0]) >> 19);
+    wk.color.y = (((s16)w->colors.start[1] * ppvMng->scale[1]) >> 19);
+    wk.color.z = (((s16)w->colors.start[2] * ppvMng->scale[2]) >> 19);
+    wk.color.w = (((s16)w->colors.start[3] * ppvMng->scale[3]) >> 19) * step;
+    wk.current.x = (((s16)w->colors.end[0] * ppvMng->scale[0]) >> 19);
+    wk.current.y = (((s16)w->colors.end[1] * ppvMng->scale[1]) >> 19);
+    wk.current.z = (((s16)w->colors.end[2] * ppvMng->scale[2]) >> 19);
+    wk.current.w = (((s16)w->colors.end[3] * ppvMng->scale[3]) >> 19) * step;
     n = ev->tail.count - 1;
     seg = n;
-    func_002DD038(&wk.prev, &wk.col, &wk.cur);
-    func_002DCFB8(&wk.dcol, &wk.prev, seg);
+    func_002DD038(&wk.previous, &wk.color, &wk.current);
+    func_002DCFB8(&wk.colorStep, &wk.previous, seg);
     ref = &D_006A3924->tbl[ev->tail.animation];
-    wk.draw.matrix = buf->out;
-    wk.draw.flags = 0x80;
-    wk.draw.params.depthBias = 0;
-    wk.draw.params.otIndex = 0;
-    wk.draw.params.p1 = 0;
-    wk.draw.params.p0 = 0;
-    wk.draw.field18 = 0;
+    wk.shape.draw.matrix = buf->out;
+    wk.shape.draw.flags = 0x80;
+    wk.shape.draw.params.depthBias = 0;
+    wk.shape.draw.params.otIndex = 0;
+    wk.shape.draw.params.p1 = 0;
+    wk.shape.draw.params.p0 = 0;
+    wk.shape.draw.field18 = 0;
     if (ev->enable800 != 0) {
-        wk.draw.flags = 0x880;
+        wk.shape.draw.flags = 0x880;
     }
     if (ev->enable400 != 0) {
-        wk.draw.flags |= 0x400;
+        wk.shape.draw.flags |= 0x400;
     }
     if (ev->useSlot3 != 0) {
-        wk.draw.secondMatrix = SLOT_WORK(void, base, ctx, 3);
+        wk.shape.draw.secondMatrix = SLOT_WORK(void, base, ctx, 3);
     } else {
-        wk.draw.secondMatrix = 0;
+        wk.shape.draw.secondMatrix = 0;
     }
     anm = *ref;
-    func_002DD0C0(wk.m0, base->m10);
-    func_002DD128(wk.m1);
+    func_002DD0C0(wk.basis, base->m10);
+    func_002DD128(wk.projected);
     t = ev->tail.startScale;
     step = ev->tail.spacing;
     dt = (t - ev->tail.endScale) / seg;
@@ -351,23 +309,23 @@ void func_002908D0(ScriptWork *base, TailMatrixKey *ev, T6_PrEnt *ctx)
     idx = w->index;
     idx0 = idx;
     pts = w->points;
-    func_002DD0B0(&wk.cur, &pts[idx]);
+    func_002DD0B0(&wk.current, &pts[idx]);
     idx++;
-    func_002DD0B0(&wk.prev, &wk.cur);
+    func_002DD0B0(&wk.previous, &wk.current);
     rest = step;
     if (idx0 == 27) {
         idx = 0;
     }
     func_002DD0B0(&wk.next, &pts[idx]);
-    func_002DD038(&wk.diff, &wk.next, &wk.prev);
-    acc = KeVu0VecLen(&wk.diff);
+    func_002DD038(&wk.delta, &wk.next, &wk.previous);
+    acc = KeVu0VecLen(&wk.delta);
     seg = acc;
     time = w->time;
     div = anm->frames[0].duration;
     frames = anm->packetCount;
     seed = w->seed;
     setup();
-    VU0_TAIL_LOAD_RING(&wk.cur, &wk.prev, &wk.diff, &wk.next);
+    VU0_TAIL_LOAD_RING(&wk.current, &wk.previous, &wk.delta, &wk.next);
     if (ev->tail.drawFirst == 0) {
         goto skip;
     }
@@ -375,7 +333,7 @@ void func_002908D0(ScriptWork *base, TailMatrixKey *ev, T6_PrEnt *ctx)
         seed = (seed * 0x80D + 7) & 0xFFFF;
         r = (float)seed / 65535.0f;
         shape = shapePacketAt(anm, anm->frames[((time + seed) / div) % frames].offset);
-        VU0_KE_FTOI0_SB4(&wk.draw.color.channel[0], &wk.col);
+        VU0_KE_FTOI0_SB4(&wk.shape.draw.color.channel[0], &wk.color);
         /* DEBT(REG): r reused for the factor keeps the original's $f0/$f1/$f2 assignment */
         r = 1.0f - r * ev->tail.scaleVariation;
         wk.tmp.x = t * r;
@@ -387,15 +345,15 @@ void func_002908D0(ScriptWork *base, TailMatrixKey *ev, T6_PrEnt *ctx)
         }
         /* the original never builds the third column (vf4) but still projects and stores it: see VU0_TAIL_PROJECT */
         VU0_TAIL_PROJECT();
-        wk.draw.packet = D_006A3BCC;
+        wk.shape.draw.packet = D_006A3BCC;
         VU0_TAIL_STORE(buf);
-        D_006A3BCC = func_002CD590(shape, &wk.draw);
+        D_006A3BCC = func_002CD590(shape, &wk.shape.draw);
         VU0_TAIL_LOAD_STATE(buf);
     skip:
         if (n == 0) {
             goto done;
         }
-        VU0_KE_SUB_XYZW(&wk.col, &wk.col, &wk.dcol);
+        VU0_KE_SUB_XYZW(&wk.color, &wk.color, &wk.colorStep);
         step -= dstep;
         t -= dt;
         if (step <= 0.0f) {

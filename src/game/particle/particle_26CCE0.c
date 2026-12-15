@@ -51,7 +51,7 @@ void func_0026CD70(ScriptWork *base, ParentTransformKey *key) {
     }
 }
 
-void func_0026CDC0(ScriptWork *o, void *unused, T6_PrEnt *ctx) {
+void func_0026CDC0(ScriptWork *o, PropertyEvent *unused, T6_PrEnt *ctx) {
     R6Vec3 *w = SLOT_WORK(R6Vec3, o, ctx, 0);
 
     func_002DD128(o->m10);

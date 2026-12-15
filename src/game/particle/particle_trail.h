@@ -5,6 +5,17 @@
 #include "ffx/w9.h"
 #include "ffx/t6.h"
 
+/* The two matrices hold the source basis and the projected copy.
+ * The point vectors also serve as scratch space during color setup. */
+/* DEBT(FAKE): these four renderers require one stack object so each
+ * vector and draw parameter is addressed directly from the frame. */
+typedef struct ParticleTrailDrawWork {
+    Vec4 basis[4], projected[4];
+    Vec4 current, previous, delta, next;
+    Vec4 color, colorStep;
+    ShapeDrawWork shape;
+} ParticleTrailDrawWork;
+
 static inline void particleTrailReset(ScriptWork *base, T6_PrEnt *ctx)
 {
     ParticleTrail *w = SLOT_WORK(ParticleTrail, base, ctx, 0);
@@ -38,6 +49,36 @@ static inline void particleTrailRecord(ScriptWork *base, T6_PrEnt *ctx)
         }
         w->cur--;
         func_00282798(&w->points[w->cur], &base->position.vector);
+    }
+}
+
+static inline Vec4 *particleTrailPoint(Vec4 *points, int index)
+{
+    /* DEBT(CAST): EE adds the scaled index before the ring base. */
+    return (Vec4 *)(index * sizeof(Vec4) + (u32)points);
+}
+
+static inline void particleTrailAdvanceFrame(ParticleTrail *w, const u16 *rate,
+                                             const ShapeFrame *ent, const ShapeAnimation *anm)
+{
+    u16 old;
+
+    if (D_006A3BC4 == 0) {
+        w->time += *rate;
+        if (w->time >= ent->duration) {
+            w->time -= ent->duration;
+            old = w->frame;
+            w->frame = old + 1;
+            if (w->frame >= anm->packetCount) {
+                if (ent->flags & 0x80) {
+                    w->frame = 0;
+                    w->time = 0;
+                } else {
+                    w->frame = old;
+                    w->time = 0;
+                }
+            }
+        }
     }
 }
 

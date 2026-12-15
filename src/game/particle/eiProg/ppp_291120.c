@@ -179,7 +179,7 @@ void func_00291918(void) {
 }
 
 /* Rotate and scale around the model center plus the scripted pivot offset. */
-void pppKeOfsMatXYZ(ScriptWork *base, void *event, T6_PrEnt *ctx)
+void pppKeOfsMatXYZ(ScriptWork *base, PropertyEvent *event, T6_PrEnt *ctx)
 {
     Vec4 pivot;
     Vec4 transformed;

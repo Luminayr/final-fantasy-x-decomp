@@ -3,6 +3,16 @@
 
 #include "ffx/t6.h"
 
+/* The two matrices hold the source basis and the projected copy.
+ * The point vectors also serve as scratch space during color setup. */
+typedef struct TailDrawWork {
+    Vec4 basis[4], projected[4];
+    Vec4 current, previous, delta, next;
+    Vec4 tmp;
+    Vec4 color, colorStep;
+    ShapeDrawWork shape;
+} TailDrawWork;
+
 /* Color channels wrap at 16 bits. Drawing interprets the result as signed. */
 typedef struct TailColors {
     u16 start[4], end[4];

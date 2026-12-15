@@ -1895,7 +1895,6 @@ typedef union AtelVarRef {
 
 typedef struct T6_LtPt { s16 x; s16 y; s16 z; } T6_LtPt;
 
-/* Property slots start at offset 0xA0 from the script object. */
 /* Transform callbacks copy XY as a pair and leave W untouched. */
 typedef struct ScriptTranslation {
     s64 xy;
@@ -1907,6 +1906,7 @@ typedef union ScriptPosition {
     ScriptTranslation paired;
 } ScriptPosition;
 
+/* Property slots start at offset 0xA0 from the script object. */
 struct ScriptWork {
     struct ScriptWork *next;
     struct ScriptWork *user;    /* script that spawned this object */
