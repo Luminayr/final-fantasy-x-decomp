@@ -8,23 +8,24 @@
 #include "ffx/r6.h" /* needed by t6.h (R6Fvec) */
 #include "ffx/u4.h"
 #include "ffx/v6.h"
-#include "vu0.h"
+#include "../particle_angle.h"
 
-void func_002856F0(ScriptWork *base, EvMsgB *ev, T6_PrEnt *ctx) {
-    Wkh0b2 *w;
+void func_002856F0(ScriptWork *base, ParticleOrientationKey *ev, T6_PrEnt *ctx) {
+    ParticleTimedPoints *w;
     int cnt;
 
     if (D_006A3BC4 == 0) {
-        cnt = ev->b7;
+        cnt = ev->burst.gate.interval;
         if (cnt != 0) {
-            w = SLOT_WORK(Wkh0b2, base, ctx, 0);
-            if (w->b2 != 0) {
-                w->b2--;
+            w = SLOT_WORK(ParticleTimedPoints, base, ctx, 0);
+            if (w->remaining != 0) {
+                w->remaining--;
             } else {
-                w->b2 = cnt;
+                w->remaining = cnt;
                 if (ev->position.classIndex != 0xFFFFFFFF && ev->orientation.classIndex != 0xFFFFFFFF) {
-                    if (func_0027F180(base, ev, func_00285540, &w->h0, ev->h4, ev->b8, ev->b6)) {
-                        w->b2--;
+                    if (func_0027F180(base, ev, func_00285540, &w->nextPoint,
+                                    ev->groupIndex, ev->burst.randomOrder, ev->burst.count)) {
+                        w->remaining--;
                     }
                 }
             }
@@ -32,28 +33,28 @@ void func_002856F0(ScriptWork *base, EvMsgB *ev, T6_PrEnt *ctx) {
     }
 }
 
-void func_00285790(char *base, T6_PrEnt *ctx) {
-    Wkh0b2 *w = SLOT_WORK(Wkh0b2, base, ctx, 0);
+void func_00285790(ScriptWork *base, T6_PrEnt *ctx) {
+    ParticleTimedPoints *w = SLOT_WORK(ParticleTimedPoints, base, ctx, 0);
 
-    w->h0 = 0;
-    w->b2 = 0;
+    w->nextPoint = 0;
+    w->remaining = 0;
 }
 
 typedef struct {
-    void *p0;
-    int w4;
-    float f8;
-} WkBornCmlp;
+    Vec4 *previous;
+    u8 pad4[4];
+    float step;
+} ParticleInterpolationWork;
 
 void func_00282830(void *a0, void *a1, void *a2);
 
-void KeBornPtCmlp(ScriptWork *base, EvMsgC *p, T6_PrEnt *ctx, ScriptWork **out) {
+void KeBornPtCmlp(ScriptWork *base, ParticleInterpolateKey *p, T6_PrEnt *ctx, ScriptWork **out) {
     T6_PrCls *e = &ppvMng->classes[p->position.classIndex];
     ScriptWork *m;
-    char *s7;
-    WkBornCmlp *s5;
-    float f20, f21;
-    Vec4 sp0, sp10, sp20;
+    Vec4 *position;
+    ParticleInterpolationWork *work;
+    float remaining, step;
+    Vec4 previous, delta, offset;
 
     if (e == 0) {
         *out = 0;
@@ -65,18 +66,18 @@ void KeBornPtCmlp(ScriptWork *base, EvMsgC *p, T6_PrEnt *ctx, ScriptWork **out) 
         }
         m->user = base;
     }
-    s7 = (*out)->data + p->position.offset;
-    func_00282798(s7, SLOT_WORK(void, base, ctx, 1));
-    s5 = SLOT_WORK(WkBornCmlp, base, ctx, 0);
-    if (s5->p0 == 0) {
-        s5->f8 = 1.0f / (float)(p->count + 1);
+    position = (Vec4 *)((*out)->data + p->position.offset);
+    func_00282798(position, SLOT_WORK(Vec4, base, ctx, 1));
+    work = SLOT_WORK(ParticleInterpolationWork, base, ctx, 0);
+    if (work->previous == 0) {
+        work->step = 1.0f / (float)(p->count + 1);
     } else {
-        func_002DD0B0(&sp0, s5->p0);
-        func_002DD038(&sp10, (Vec4 *)s7, &sp0);
-        f20 = p->count;
-        f21 = s5->f8;
-        while (f20 > 0.0f) {
-            char *s0;
+        func_002DD0B0(&previous, work->previous);
+        func_002DD038(&delta, position, &previous);
+        remaining = p->count;
+        step = work->step;
+        while (remaining > 0.0f) {
+            Vec4 *sample;
             float t;
 
             e = &ppvMng->classes[p->position.classIndex];
@@ -90,17 +91,17 @@ void KeBornPtCmlp(ScriptWork *base, EvMsgC *p, T6_PrEnt *ctx, ScriptWork **out) 
                 }
                 m->user = base;
             }
-            t = f21 * f20;
-            s0 = (*out)->data + p->position.offset;
-            f20 -= 1.0f;
-            func_002DD068(&sp20, &sp10, t);
-            func_00282830(s0, &sp0, &sp20);
+            t = step * remaining;
+            sample = (Vec4 *)((*out)->data + p->position.offset);
+            remaining -= 1.0f;
+            func_002DD068(&offset, &delta, t);
+            func_00282830(sample, &previous, &offset);
         }
     }
-    s5->p0 = s7;
+    work->previous = position;
 }
 
-void func_002859B8(ScriptWork *base, EvMsgC *p, T6_PrEnt *ctx) {
+void func_002859B8(ScriptWork *base, ParticleInterpolateKey *p, T6_PrEnt *ctx) {
     ScriptWork *out;
 
     if (D_006A3BC4 == 0) {
@@ -110,49 +111,15 @@ void func_002859B8(ScriptWork *base, EvMsgC *p, T6_PrEnt *ctx) {
     }
 }
 
-void func_00285A00(char *base, T6_PrEnt *ctx) {
-    Wkw0w4w8 *w = SLOT_WORK(Wkw0w4w8, base, ctx, 0);
+void func_00285A00(ScriptWork *base, T6_PrEnt *ctx) {
+    ParticleInterpolationWork *w = SLOT_WORK(ParticleInterpolationWork, base, ctx, 0);
 
-    w->w0 = 0;
+    w->previous = 0;
 }
 
-int func_00285A18(float *v, float *out)
+int func_00285A18(const Vec4 *v, float *out)
 {
-    float x = v[0];
-    float y = v[1];
-    float a;
-    double t;
-
-    a = x * y; /* DEBT(FAKE): the product shares the result variable (register steering) */
-    if (a > 0.0f) {
-        a = -3.1415927f;
-        if (x > 0.0f) {
-            a = 0.0f;
-        }
-        t = func_002E76D0(func_002ED038(y / x));
-        a = func_002EC440(func_002EBBB0(func_002ED038(a), t));
-    } else if (a < 0.0f) {
-        a = -1.5707964f;
-        if (y > 0.0f) {
-            a = 1.5707964f;
-        }
-        t = func_002E76D0(func_002ED038(x / y));
-        a = func_002EC440(func_002EBC08(func_002ED038(a), t));
-    } else if (x != 0.0f) {
-        a = 3.1415927f;
-        if (x > 0.0f) {
-            a = 0.0f;
-        }
-    } else if (y != 0.0f) {
-        a = -1.5707964f;
-        if (y > 0.0f) {
-            a = 1.5707964f;
-        }
-    } else {
-        return 0;
-    }
-    *out = a;
-    return 1;
+    return particleDirectionAngle(v, out);
 }
 
 float func_00282A58(float x);
@@ -160,34 +127,34 @@ extern double D_00574408;
 extern double D_00574410;
 
 /* DEBT(FAKE): This C reconstruction reproduces handwritten assembly for hand-allocated $at. */
-void func_00285B98(char *base, void *unused, T6_PrEnt *ctx) {
-    Wkf0f4f8 *s0;
-    Wkw0w4w8 *s2;
-    float f20, f21;
-    float v[4];
+void func_00285B98(ScriptWork *base, void *unused, T6_PrEnt *ctx) {
+    Vec4 *direction;
+    s32 *angles;
+    float y, x;
+    Vec4 v;
     float out;
 
     if (D_006A3BC4 == 0) {
-        s0 = SLOT_WORK(Wkf0f4f8, base, ctx, 1);
-        f20 = s0->f4;
-        f21 = s0->f0;
-        if (f20 != 0.0f || f21 != 0.0f || s0->f8 != 0.0f) {
-            s2 = SLOT_WORK(Wkw0w4w8, base, ctx, 0);
-            v[0] = -f20;
-            v[1] = f21;
-            if (func_00285A18(v, &out) != 0) {
-                double x = func_002ED038(out * 32768.0f);
+        direction = SLOT_WORK(Vec4, base, ctx, 1);
+        y = direction->y;
+        x = direction->x;
+        if (y != 0.0f || x != 0.0f || direction->z != 0.0f) {
+            angles = SLOT_WORK(s32, base, ctx, 0);
+            v.x = -y;
+            v.y = x;
+            if (func_00285A18(&v, &out) != 0) {
+                double scaled = func_002ED038(out * 32768.0f);
                 double d;
                 __asm__ volatile(".set noat; lui $1, %%hi(D_00574408); ld %0, %%lo(D_00574408)($1); .set at" : "=r"(d));
-                s2->w8 = func_002EC2A0(func_002EBF18(x, d));
+                angles[2] = func_002EC2A0(func_002EBF18(scaled, d));
             }
-            v[0] = func_00282A58(f20 * f20 + f21 * f21);
-            v[1] = -s0->f8;
-            if (func_00285A18(v, &out) != 0) {
-                double x = func_002ED038(out * 32768.0f);
+            v.x = func_00282A58(y * y + x * x);
+            v.y = -direction->z;
+            if (func_00285A18(&v, &out) != 0) {
+                double scaled = func_002ED038(out * 32768.0f);
                 double d;
                 __asm__ volatile(".set noat; lui $1, %%hi(D_00574410); ld %0, %%lo(D_00574410)($1); .set at" : "=r"(d));
-                s2->w0 = func_002EC2A0(func_002EBF18(x, d));
+                angles[0] = func_002EC2A0(func_002EBF18(scaled, d));
             }
         }
     }

@@ -5672,39 +5672,50 @@ typedef struct ScriptWorkRef {
     s32 offset;
 } ScriptWorkRef;
 
-/* Position and direction are written into the same spawned object. */
-typedef struct EvMsgA {
-    u8 pad0[4];
-    s16 h4;
+/* The random callbacks test a mask. Timed callbacks reload a countdown. */
+typedef union ParticleEmissionGate {
+    u8 randomMask;
+    u8 interval;
+} ParticleEmissionGate;
+
+typedef struct ParticlePointBurst {
+    u8 count;
+    ParticleEmissionGate gate;
+    u8 randomOrder;
+} ParticlePointBurst;
+
+typedef struct ParticleTimedPoints {
+    u16 nextPoint;
+    u8 remaining;
+} ParticleTimedPoints;
+
+typedef struct ParticleDirectionKey {
+    s32 frame;
+    s16 groupIndex;
     u8 pad6[2];
     float scale;
-    u8 bC;
-    u8 bD;
-    u8 bE;
+    ParticlePointBurst burst;
     u8 padF;
     ScriptWorkRef position;
     ScriptWorkRef direction;
-} EvMsgA;
+} ParticleDirectionKey;
 
-typedef struct EvMsgB {
-    u8 pad0[4];
-    s16 h4;
-    u8 b6;
-    u8 b7;
-    u8 b8;
+typedef struct ParticleOrientationKey {
+    s32 frame;
+    s16 groupIndex;
+    ParticlePointBurst burst;
     u8 pad9[3];
     ScriptWorkRef position;
     ScriptWorkRef orientation;
-} EvMsgB;
+} ParticleOrientationKey;
 
-/* NAME guess: event message, third layout (used by 0x2859B8) */
-typedef struct EvMsgC {
+typedef struct ParticleInterpolateKey {
     u8 pad0[4];
     u8 count;
     u8 pad5[3];
     ScriptWorkRef position;
     u32 w10;
-} EvMsgC;
+} ParticleInterpolateKey;
 
 typedef struct IntBox { int pad[2]; int v8; } IntBox;
 

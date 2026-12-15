@@ -65,11 +65,6 @@ typedef struct WkwCw1C {
     int w1C;
 } WkwCw1C;
 
-typedef struct Wkh0b2 {
-    s16 h0;
-    u8 b2;
-} Wkh0b2;
-
 typedef struct Wkq0w8 {
     s64 q0;
     int w8;

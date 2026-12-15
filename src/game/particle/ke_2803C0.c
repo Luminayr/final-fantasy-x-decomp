@@ -3213,13 +3213,11 @@ void func_00284638(ScriptWork *base, Ke4638Ev *ev, T6_PrEnt *ctx)
     *wk = idx;
 }
 
-void func_00284920(char *base, T6_PrEnt *ctx) {
-    Wkh0h2 *w = SLOT_WORK(Wkh0h2, base, ctx, 0);
-
-    w->h0 = 0;
+void func_00284920(ScriptWork *base, T6_PrEnt *ctx) {
+    *SLOT_WORK(u16, base, ctx, 0) = 0;
 }
 
-static inline void spawnPointDirection(ScriptWork *base, EvMsgA *ev, const T6_LtPt *point, ScriptWork **out)
+static inline void spawnPointDirection(ScriptWork *base, ParticleDirectionKey *ev, const T6_LtPt *point, ScriptWork **out)
 {
     T6_PrCls *e = &ppvMng->classes[ev->position.classIndex];
     ScriptWork *m;
@@ -3256,27 +3254,26 @@ void func_00284938(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork *
     spawnPointDirection(base, p, point, out);
 }
 
-int func_00284A60(ScriptWork *base, EvMsgA *ev, T6_PrEnt *ctx) {
+int func_00284A60(ScriptWork *base, ParticleDirectionKey *ev, T6_PrEnt *ctx) {
     if (D_006A3BC4 == 0) {
-        if (ev->bD != 0xFF) {
-            if (!((func_00282628() >> 8) & ev->bD)) {
+        if (ev->burst.gate.randomMask != 0xFF) {
+            if (!((func_00282628() >> 8) & ev->burst.gate.randomMask)) {
                 if (ev->position.classIndex != 0xFFFFFFFF && ev->direction.classIndex != 0xFFFFFFFF) {
-                    return func_0027F180(base, ev, func_00284938, &SLOT_WORK(Wkh0h2, base, ctx, 0)->h0, ev->h4, ev->bE, ev->bC);
+                    return func_0027F180(base, ev, func_00284938, SLOT_WORK(u16, base, ctx, 0),
+                                    ev->groupIndex, ev->burst.randomOrder, ev->burst.count);
                 }
             }
         }
     }
 }
 
-void func_00284B20(char *base, T6_PrEnt *ctx) {
-    Wkh0h2 *w = SLOT_WORK(Wkh0h2, base, ctx, 0);
-
-    w->h0 = 0;
+void func_00284B20(ScriptWork *base, T6_PrEnt *ctx) {
+    *SLOT_WORK(u16, base, ctx, 0) = 0;
 }
 
 void func_00284B38(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork **out)
 {
-    EvMsgB *ev = p;
+    ParticleOrientationKey *ev = p;
     T6_PrCls *e = &ppvMng->classes[ev->position.classIndex];
     ScriptWork *m;
     char *dir;
@@ -3306,41 +3303,38 @@ void func_00284B38(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork *
     func_00282798(dir, &v);
 }
 
-int func_00284C50(ScriptWork *base, EvMsgB *ev, T6_PrEnt *ctx) {
+int func_00284C50(ScriptWork *base, ParticleOrientationKey *ev, T6_PrEnt *ctx) {
     if (D_006A3BC4 == 0) {
-        if (ev->b7 != 0xFF) {
-            if (!((func_00282628() >> 8) & ev->b7)) {
+        if (ev->burst.gate.randomMask != 0xFF) {
+            if (!((func_00282628() >> 8) & ev->burst.gate.randomMask)) {
                 if (ev->position.classIndex != 0xFFFFFFFF && ev->orientation.classIndex != 0xFFFFFFFF) {
-                    return func_0027F180(base, ev, func_00284B38, &SLOT_WORK(Wkh0h2, base, ctx, 0)->h0, ev->h4, ev->b8, ev->b6);
+                    return func_0027F180(base, ev, func_00284B38, SLOT_WORK(u16, base, ctx, 0),
+                                    ev->groupIndex, ev->burst.randomOrder, ev->burst.count);
                 }
             }
         }
     }
 }
 
-void func_00284D10(char *base, T6_PrEnt *ctx) {
-    Wkh0h2 *w = SLOT_WORK(Wkh0h2, base, ctx, 0);
-
-    w->h0 = 0;
+void func_00284D10(ScriptWork *base, T6_PrEnt *ctx) {
+    *SLOT_WORK(u16, base, ctx, 0) = 0;
 }
 
-typedef struct Ke4E70Ev {
-    s32 w00;
-    s16 h04;
+typedef struct ParticleNormalKey {
+    s32 frame;
+    s16 groupIndex;
     s16 pad06;
-    float f08;
-    u8 b0C;
-    u8 b0D;
-    u8 b0E;
+    float scale;
+    ParticlePointBurst burst;
     u8 pad0F;
     ScriptWorkRef position;
     ScriptWorkRef direction;
     ScriptWorkRef normal;
-} Ke4E70Ev;
+} ParticleNormalKey;
 
 void func_00284D28(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork **out)
 {
-    Ke4E70Ev *ev = p;
+    ParticleNormalKey *ev = p;
     T6_PrCls *e = &ppvMng->classes[ev->position.classIndex];
     ScriptWork *m;
     char *dir;
@@ -3370,11 +3364,11 @@ void func_00284D28(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork *
     func_002DD038(&v, &v, &base->position);
     func_002DCEC8(&v, &v);
     func_00282798(norm, &v);
-    func_002DD068(&v, &v, ev->f08);
+    func_002DD068(&v, &v, ev->scale);
     func_00282798(dir, &v);
 }
 
-void func_00284E70(ScriptWork *base, Ke4E70Ev *ev, T6_PrEnt *ctx)
+void func_00284E70(ScriptWork *base, ParticleNormalKey *ev, T6_PrEnt *ctx)
 {
     Vec4 v;
     u16 *wk;
@@ -3387,12 +3381,13 @@ void func_00284E70(ScriptWork *base, Ke4E70Ev *ev, T6_PrEnt *ctx)
     s32 cnt;
 
     if (D_006A3BC4 == 0) {
-        if (ev->b0D != 0xFF) {
-            if (!((func_00282628() >> 8) & ev->b0D)) {
+        if (ev->burst.gate.randomMask != 0xFF) {
+            if (!((func_00282628() >> 8) & ev->burst.gate.randomMask)) {
                 if (ev->position.classIndex == 0xFFFFFFFFU || ev->direction.classIndex == 0xFFFFFFFFU || ev->normal.classIndex == 0xFFFFFFFFU) {
                     return;
                 }
-                if (func_0027F180(base, ev, func_00284D28, &SLOT_WORK(Wkh0h2, base, ctx, 0)->h0, ev->h04, ev->b0E, ev->b0C) == 0) {
+                if (func_0027F180(base, ev, func_00284D28, SLOT_WORK(u16, base, ctx, 0),
+                                    ev->groupIndex, ev->burst.randomOrder, ev->burst.count) == 0) {
                     return;
                 }
             }
@@ -3401,10 +3396,10 @@ void func_00284E70(ScriptWork *base, Ke4E70Ev *ev, T6_PrEnt *ctx)
             return;
         }
         r = func_00282628();
-        if (ev->b0D == 0xFF) {
+        if (ev->burst.gate.randomMask == 0xFF) {
             return;
         }
-        if ((r >> 8) & ev->b0D) {
+        if ((r >> 8) & ev->burst.gate.randomMask) {
             return;
         }
         if (ev->position.classIndex == 0xFFFFFFFFU || ev->direction.classIndex == 0xFFFFFFFFU || ev->normal.classIndex == 0xFFFFFFFFU) {
@@ -3412,18 +3407,18 @@ void func_00284E70(ScriptWork *base, Ke4E70Ev *ev, T6_PrEnt *ctx)
         }
         res = D_006A3924;
         wk = SLOT_WORK(u16, base, ctx, 0);
-        ent = &res->grp[ev->h04];
+        ent = &res->grp[ev->groupIndex];
         ptr = base->pts;
         if (ptr == 0) {
             ptr = res->res[ent->res].pts;
         }
-        mode = ev->b0E;
+        mode = ev->burst.randomOrder;
         if (mode != 0) {
             idx = r % ent->n;
         } else {
             idx = *wk;
         }
-        cnt = ev->b0C;
+        cnt = ev->burst.count;
         for (; cnt > 0; cnt--) {
             T6_PrCls *e = &ppvMng->classes[ev->position.classIndex];
             ScriptWork *m;
@@ -3456,7 +3451,7 @@ void func_00284E70(ScriptWork *base, Ke4E70Ev *ev, T6_PrEnt *ctx)
             func_002DD038(&v, &v, &base->position);
             func_002DCEC8(&v, &v);
             func_00282798(norm, &v);
-            func_002DD068(&v, &v, ev->f08);
+            func_002DD068(&v, &v, ev->scale);
             func_00282798(dir, &v);
             if (mode != 0) {
                 idx = func_00282628() % ent->n;
@@ -3471,10 +3466,8 @@ void func_00284E70(ScriptWork *base, Ke4E70Ev *ev, T6_PrEnt *ctx)
     }
 }
 
-void func_002851C0(char *base, T6_PrEnt *ctx) {
-    Wkh0h2 *w = SLOT_WORK(Wkh0h2, base, ctx, 0);
-
-    w->h0 = 0;
+void func_002851C0(ScriptWork *base, T6_PrEnt *ctx) {
+    *SLOT_WORK(u16, base, ctx, 0) = 0;
 }
 
 void func_002851D8(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork **out)
@@ -3482,21 +3475,22 @@ void func_002851D8(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork *
     spawnPointDirection(base, p, point, out);
 }
 
-void func_00285300(ScriptWork *base, EvMsgA *ev, T6_PrEnt *ctx) {
-    Wkh0b2 *w;
+void func_00285300(ScriptWork *base, ParticleDirectionKey *ev, T6_PrEnt *ctx) {
+    ParticleTimedPoints *w;
     int cnt;
 
     if (D_006A3BC4 == 0) {
-        cnt = ev->bD;
+        cnt = ev->burst.gate.interval;
         if (cnt != 0) {
-            w = SLOT_WORK(Wkh0b2, base, ctx, 0);
-            if (w->b2 != 0) {
-                w->b2--;
+            w = SLOT_WORK(ParticleTimedPoints, base, ctx, 0);
+            if (w->remaining != 0) {
+                w->remaining--;
             } else {
-                w->b2 = cnt;
+                w->remaining = cnt;
                 if (ev->position.classIndex != 0xFFFFFFFF && ev->direction.classIndex != 0xFFFFFFFF) {
-                    if (func_0027F180(base, ev, func_002851D8, &w->h0, ev->h4, ev->bE, ev->bC)) {
-                        w->b2--;
+                    if (func_0027F180(base, ev, func_002851D8, &w->nextPoint,
+                                    ev->groupIndex, ev->burst.randomOrder, ev->burst.count)) {
+                        w->remaining--;
                     }
                 }
             }
@@ -3504,50 +3498,18 @@ void func_00285300(ScriptWork *base, EvMsgA *ev, T6_PrEnt *ctx) {
     }
 }
 
-void func_002853A0(char *base, T6_PrEnt *ctx) {
-    Wkh0b2 *w = SLOT_WORK(Wkh0b2, base, ctx, 0);
+void func_002853A0(ScriptWork *base, T6_PrEnt *ctx) {
+    ParticleTimedPoints *w = SLOT_WORK(ParticleTimedPoints, base, ctx, 0);
 
-    w->h0 = 0;
-    w->b2 = 0;
+    w->nextPoint = 0;
+    w->remaining = 0;
 }
 
-int func_002853C0(float *v, float *out)
-{
-    float x = v[0];
-    float y = v[1];
-    float a;
-    double t;
+#include "particle_angle.h"
 
-    a = x * y; /* DEBT(FAKE): the product shares the result variable (register steering) */
-    if (a > 0.0f) {
-        a = -3.1415927f;
-        if (x > 0.0f) {
-            a = 0.0f;
-        }
-        t = func_002E76D0(func_002ED038(y / x));
-        a = func_002EC440(func_002EBBB0(func_002ED038(a), t));
-    } else if (a < 0.0f) {
-        a = -1.5707964f;
-        if (y > 0.0f) {
-            a = 1.5707964f;
-        }
-        t = func_002E76D0(func_002ED038(x / y));
-        a = func_002EC440(func_002EBC08(func_002ED038(a), t));
-    } else if (x != 0.0f) {
-        a = 3.1415927f;
-        if (x > 0.0f) {
-            a = 0.0f;
-        }
-    } else if (y != 0.0f) {
-        a = -1.5707964f;
-        if (y > 0.0f) {
-            a = 1.5707964f;
-        }
-    } else {
-        return 0;
-    }
-    *out = a;
-    return 1;
+int func_002853C0(const Vec4 *v, float *out)
+{
+    return particleDirectionAngle(v, out);
 }
 
 extern double D_005743F8;
@@ -3558,7 +3520,7 @@ int func_002EC2A0(double a);
 /* DEBT(FAKE): This C reconstruction reproduces handwritten assembly for hand-allocated $at. */
 void func_00285540(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork **out)
 {
-    EvMsgB *ev = p;
+    ParticleOrientationKey *ev = p;
     T6_PrCls *e = &ppvMng->classes[ev->position.classIndex];
     ScriptWork *m;
     int *rot;
@@ -3589,7 +3551,7 @@ void func_00285540(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork *
     vx = v.x;
     v.y = vx;
     v.x = -vy;
-    if (func_002853C0((float *)&v, &ang) != 0) {
+    if (func_002853C0(&v, &ang) != 0) {
         double x = func_002ED038(ang * 32768.0f);
         double d;
         __asm__ volatile(".set noat; lui $1, %%hi(D_005743F8); ld %0, %%lo(D_005743F8)($1); .set at" : "=r"(d));
@@ -3597,7 +3559,7 @@ void func_00285540(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork *
     }
     v.x = func_00282A58(vy * vy + vx * vx);
     v.y = -v.z;
-    if (func_002853C0((float *)&v, &ang) != 0) {
+    if (func_002853C0(&v, &ang) != 0) {
         double x = func_002ED038(ang * 32768.0f);
         double d;
         __asm__ volatile(".set noat; lui $1, %%hi(D_00574400); ld %0, %%lo(D_00574400)($1); .set at" : "=r"(d));
