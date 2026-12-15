@@ -438,8 +438,7 @@ INCLUDE_HASM("game/op/op_2CEFF0", func_002CF8F8);
 
 /* DEBT(ORDER): empty asm statement that keeps a pinned register value where it is written (no code) */
 #define OPQ(x) __asm__ volatile("" : "+r"(x))
-u64 _cfa_func_002CF8F8(u64 tex0, int a, int b) __asm__("func_002CF8F8");
-void _cfa_func_002B2A28(void *pkt, int qwc, int prio, int z) __asm__("func_002B2A28");
+u64 func_002CF8F8(u64 tex0, int a, int b);
 
 u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int col, int s0_, int s1_)
 {
@@ -467,7 +466,7 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
     h = bh << 4;
     x = env->xyoffset.words[0];
     y = env->xyoffset.words[1];
-    r = _cfa_func_002CF8F8(*(u64 *)tex, a5, a6);
+    r = func_002CF8F8(*(u64 *)tex, a5, a6);
     {
         /* DEBT(REG)/DEBT(ORDER): the GS register values are formed in fixed registers before the first store */
         register u64 r20 __asm__("$5") = (u64)(v / 32) | ((u64)(w / 64) << 16);
@@ -589,7 +588,7 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
         *(u64 *)(pkt + 0xE0) = ke0;
         *(u64 *)(pkt + 0xE8) = ke8;
         *(u_long128 *)(pkt + 0x120) = c;
-        _cfa_func_002B2A28(a0, a1, a2, a3);
+        func_002B2A28((OpChain10 *)a0, a1, a2, a3);
     }
     return pkt + 0x130;
 }

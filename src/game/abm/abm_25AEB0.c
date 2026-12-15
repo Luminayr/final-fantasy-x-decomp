@@ -2885,7 +2885,7 @@ void func_00260370(void)
 void func_00260600(void)
 {
     D_006A3510 = D_006F2CE0;
-    func_002B2A28(&D_006A3510, 11, 1, 0);
+    func_002B2A28(&D_006A3510.dma, 11, 1, 0);
 }
 
 typedef struct {
@@ -2911,7 +2911,7 @@ void func_00260670(void)
     p->zbuf_reg = 0x4E;
     p->test_data = 0;
     p->test_reg = 0x47;
-    func_002B2A28(p, 4, 1, 0);
+    func_002B2A28((OpChain10 *)p, 4, 1, 0);
 }
 
 void func_002606E0(void)

@@ -533,7 +533,7 @@ void func_002575A0(u8 *a, int b, int c)
     u8 *end = func_001F46D0(start + 0x10, a, b, c, 0, 0x80, 0x80, 0x80, lpamng->f11569, 1);
 
     D_006A3BCC = end;
-    func_002B2A28(start, (end - start) >> 4, 1, 0);
+    func_002B2A28((OpChain10 *)start, (end - start) >> 4, 1, 0);
 }
 
 void func_00257630(u8 *a, int b, int c)
@@ -542,7 +542,7 @@ void func_00257630(u8 *a, int b, int c)
     u8 *end = func_001F4260(start + 0x10, a, b, c, 0, 0x80, 0x80, 0x80, lpamng->f11569);
 
     D_006A3BCC = end;
-    func_002B2A28(start, (end - start) >> 4, 1, 0);
+    func_002B2A28((OpChain10 *)start, (end - start) >> 4, 1, 0);
 }
 
 void func_002576B8(int a, int b, int c, int d)

@@ -9,6 +9,7 @@
 #include "ffx/w9.h"
 #include "ffx/q6.h"
 #include "ffx/s6.h"
+#include "ffx/gs_image.h"
 
 /* ---- callees of TkMenuCtrlAbility (battle menu state machine) ---- */
 extern s32 D_003258C8;
@@ -227,6 +228,32 @@ typedef struct ParticleUvKey {
     ParticleUvMotion delta;
     ParticleModelOptions options;
 } ParticleUvKey;
+
+typedef struct ParticleFadeWork {
+    float value, velocity, acceleration;
+} ParticleFadeWork;
+
+typedef struct ParticleFadeUvWork {
+    ParticleFadeWork fade;
+    u8 pad0C[4];
+    ParticleUvMotion uv;
+} ParticleFadeUvWork;
+
+/* The queued path reserves 0x107 quadwords, although the gradient
+ * generator writes only the first 256 colors after the image command. */
+typedef struct ParticleFadePacket {
+    OpChain10 chain;
+    GsLoadImage image;
+    u32 colors[256];
+    u8 reserved[0xC00];
+} ParticleFadePacket;
+
+/* DEBT(CAST): write the low GIF tag word before reloading the packet cursor. */
+#define PARTICLE_SET_FADE_TAG(image) \
+    (*(u64 *)((u8 *)(image) + offsetof(GsLoadImage, giftag2)) = (0x08000000ULL << 32) | 0x8100)
+
+enum { PARTICLE_FADE_QWC = sizeof(ParticleFadePacket) / 16 };
+void func_00282B88(u32 startColor, u32 endColor, u32 *colors, float value);
 
 /* Fade keys use one flag byte or five combined bytes according to
  * the callback. UV keys place them after the two motion triples. */

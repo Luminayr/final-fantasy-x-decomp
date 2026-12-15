@@ -469,7 +469,6 @@ void func_0028A388(u8 *base, PppTailArg27 *arg, T6_PrEnt *ctx)
 
 
 void func_002DCE08(void *, void *, void *);
-void func_002B2A28(void *, u32, int, int);
 void func_002B2AD8(void *, u32, int, int);
 
 /* Event record of pppKeShpTailPhtDraw. DEBT(NAME): field names are guesses. */
@@ -846,7 +845,7 @@ void func_0028B148(char *base, Ppp28B148Arg *arg, T6_PrEnt *ctx)
     func_002830A0(&sp);
     if (func_002832F0(&sp) != 0) {
         if (arg->b19 & 2) {
-            func_002B2A28(D_006A3BCC, (u32)(sp.out - (u8 *)D_006A3BCC) >> 4, 4, 0);
+            func_002B2A28((OpChain10 *)D_006A3BCC, (u32)(sp.out - (u8 *)D_006A3BCC) >> 4, 4, 0);
         } else {
             func_002B2AD8(D_006A3BCC, (u32)(sp.out - (u8 *)D_006A3BCC) >> 4, sp.depth / 0x3000, 0);
         }

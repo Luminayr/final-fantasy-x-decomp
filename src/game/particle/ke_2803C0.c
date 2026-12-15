@@ -2139,7 +2139,7 @@ void func_00282B88(u32 c0, u32 c1, u32 *dst, float f)
 
     n = (s32)f;
     {
-        register u_long128 *s __asm__("$4");
+        register u_long128 *s __asm__("$4"); /* DEBT(REG): load the palette step table in a0 before saving the scratch address. */
         step = (s8 *)func_002B3888(0x20);
         s = D_00373060;
         ((u_long128 *)step)[0] = s[0];

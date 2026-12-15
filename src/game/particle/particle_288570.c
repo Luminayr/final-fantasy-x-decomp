@@ -107,7 +107,6 @@ void func_00288570(void *arg0, u8 *arg1)
     func_002B39C0(0xB0);
 }
 
-extern void func_002B2A28(void *, s32, s32, s32);
 
 void func_00288780(void)
 {
@@ -170,7 +169,7 @@ void func_00288780(void)
     p32[26] = 0xFFFFFFFF;
     p32[25] = y;
     p32[21] = 0;
-    func_002B2A28(D_006A3BCC, 0xC, 0xF, 0);
+    func_002B2A28((OpChain10 *)D_006A3BCC, 0xC, 0xF, 0);
     D_006A3BCC = base + 0xD0;
 }
 

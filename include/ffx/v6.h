@@ -29,19 +29,6 @@ typedef struct V6Wk {
     long d88;
 } V6Wk;
 
-typedef struct Wkf0f4f8f10f14f18f1Cf20f24 {
-    float f0;
-    float f4;
-    float f8;
-    u8 padC[4];
-    float f10;
-    float f14;
-    float f18;
-    float f1C;
-    float f20;
-    float f24;
-} Wkf0f4f8f10f14f18f1Cf20f24;
-
 typedef struct Wkp40p4C {
     u8 pad0[0x40];
     void *p40;

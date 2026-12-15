@@ -709,134 +709,133 @@ void func_0028EBB0(ScriptWork *base, ParticleUvKey *param, T6_PrEnt *ctx)
 }
 
 /* defined in ke_2803C0.c (u32 colours, u8 flags); these callers pass plain ints. DEBT(TYPE) */
-void func_00282B88(s32 c0, s32 c1, u8 *dst, float f);
-void func_002B2A28(u8 *p, s32 n, s32 a, s32 b); /* DEBT(TYPE): s6.h leaves it unprototyped */
 
 #undef PARTICLE_MODEL_FLAGS
 
-void func_0028EEC8(ScriptWork *base, PppTexFadeParam *ev, T6_PrEnt *ctx)
+void func_0028EEC8(ScriptWork *base, PppTexFadeParam *key, T6_PrEnt *ctx)
 {
-    Wkf0f4f8 *w = SLOT_WORK(Wkf0f4f8, base, ctx, 2);
+    ParticleFadeWork *w = SLOT_WORK(ParticleFadeWork, base, ctx, 2);
     s32 id;
 
     if (D_006A3BC4 == 0) {
-        float f8 = w->f8;
-        float f4 = w->f4 + f8;
-        float f0 = w->f0 + f4;
-        w->f4 = f4;
-        w->f0 = f0;
-        if (base->frameTime == ev->triggerTime) {
-            w->f0 = f0 + ev->value;
-            w->f4 = f4 + ev->velocity;
-            w->f8 = f8 + ev->acceleration;
+        float acceleration = w->acceleration;
+        float velocity = w->velocity + acceleration;
+        float value = w->value + velocity;
+        w->velocity = velocity;
+        w->value = value;
+        if (base->frameTime == key->triggerTime) {
+            w->value = value + key->value;
+            w->velocity = velocity + key->velocity;
+            w->acceleration = acceleration + key->acceleration;
         }
     }
-    id = ev->resIdx;
+    id = key->resIdx;
     if (id != 0xFFFF) {
-        s32 off = ev->palette * 4;
+        s32 off = key->palette * 4;
         u32 tex = PARTICLE_RESOURCE(id)->tex0Hi;
-        u8 *p = D_006A3BCC + 0x10;
-        u8 *cur;
-        u8 *dst;
+        GsLoadImage *image = &((ParticleFadePacket *)D_006A3BCC)->image;
+        ParticleFadePacket *packet;
+        u32 *colors;
 
-        func_002DA928(p, ((tex >> 5) & 0x3FFF) + off, 4, (tex >> 19) & 0xF, 0, 0, 0x10, 0x10);
-        cur = D_006A3BCC;
-        dst = cur + 0x70;
-        func_00282B88(ev->startColor, ev->endColor, dst, w->f0);
-        if (ev->flags[0] & 2) {
+        func_002DA928(image, ((tex >> 5) & 0x3FFF) + off, 4, (tex >> 19) & 0xF, 0, 0, 0x10, 0x10);
+        packet = (ParticleFadePacket *)D_006A3BCC;
+        colors = packet->colors;
+        func_00282B88(key->startColor, key->endColor, colors, w->value);
+        if (key->flags[0] & 2) {
             func_002F8660(0);
-            func_002DAC50(p, dst);
+            func_002DAC50(image, colors);
         } else {
-            *(u64 *)(p + 0x50) = (0x08000000ULL << 32) | 0x8100;
-            func_002B2A28(D_006A3BCC, 0x107, 0, 0);
-            D_006A3BCC = cur + 0x1070;
+            PARTICLE_SET_FADE_TAG(image);
+            func_002B2A28((OpChain10 *)D_006A3BCC, PARTICLE_FADE_QWC, 0, 0);
+            D_006A3BCC = (u8 *)(packet + 1);
         }
-        func_00282E68(base, ev->resIdx, SLOT_WORK(void, base, ctx, 0), off, 0, 0,
-                      ((ev->flags[0] | ev->flags[3]) | (ev->flags[2] | ev->flags[1])) | ev->flags[4],
+        func_00282E68(base, key->resIdx, SLOT_WORK(void, base, ctx, 0), off, 0, 0,
+                      ((key->flags[0] | key->flags[3]) | (key->flags[2] | key->flags[1])) | key->flags[4],
                       SLOT_WORK(void, base, ctx, 3), ppvMng->scale, ppvMng->w78);
     }
 }
 
-void func_0028F0D8(char *base, T6_PrEnt *ctx) {
-    Wkw0w4w8 *w = SLOT_WORK(Wkw0w4w8, base, ctx, 2);
+void func_0028F0D8(ScriptWork *base, T6_PrEnt *ctx) {
+    ParticleFadeWork *w = SLOT_WORK(ParticleFadeWork, base, ctx, 2);
 
-    w->w0 = 0;
-    w->w4 = 0;
-    w->w8 = 0;
+    w->value = 0.0f;
+    w->velocity = 0.0f;
+    w->acceleration = 0.0f;
 }
 
-void func_0028F0F8(ScriptWork *base, PppTexFadeUvParam *ev, T6_PrEnt *ctx)
+void func_0028F0F8(ScriptWork *base, PppTexFadeUvParam *key, T6_PrEnt *ctx)
 {
-    Wkf0f4f8f10f14f18f1Cf20f24 *w = SLOT_WORK(Wkf0f4f8f10f14f18f1Cf20f24, base, ctx, 2);
+    ParticleFadeUvWork *w = SLOT_WORK(ParticleFadeUvWork, base, ctx, 2);
     s32 id;
 
     if (D_006A3BC4 == 0) {
-        float f8 = w->f8;
-        float f18 = w->f18;
-        float f24 = w->f24;
-        float f4 = w->f4 + f8;
-        float f14 = w->f14 + f18;
-        float f20 = w->f20 + f24;
-        float f0 = w->f0 + f4;
-        float f10 = w->f10 + f14;
-        float f1C = w->f1C + f20;
-        w->f4 = f4;
-        w->f0 = f0;
-        w->f14 = f14;
-        w->f10 = f10;
-        w->f20 = f20;
-        w->f1C = f1C;
-        if (base->frameTime == ev->triggerTime) {
-            w->f0 = f0 + ev->value;
-            w->f4 = f4 + ev->velocity;
-            w->f8 = f8 + ev->acceleration;
-            w->f10 = f10 + ev->delta.u;
-            w->f14 = f14 + ev->delta.vu;
-            w->f18 = f18 + ev->delta.au;
-            w->f1C = f1C + ev->delta.v;
-            w->f20 = f20 + ev->delta.vv;
-            w->f24 = f24 + ev->delta.av;
+        float acceleration = w->fade.acceleration;
+        float au = w->uv.au;
+        float av = w->uv.av;
+        float velocity = w->fade.velocity + acceleration;
+        float vu = w->uv.vu + au;
+        float vv = w->uv.vv + av;
+        float value = w->fade.value + velocity;
+        float u = w->uv.u + vu;
+        float v = w->uv.v + vv;
+        w->fade.velocity = velocity;
+        w->fade.value = value;
+        w->uv.vu = vu;
+        w->uv.u = u;
+        w->uv.vv = vv;
+        w->uv.v = v;
+        if (base->frameTime == key->triggerTime) {
+            w->fade.value = value + key->value;
+            w->fade.velocity = velocity + key->velocity;
+            w->fade.acceleration = acceleration + key->acceleration;
+            w->uv.u = u + key->delta.u;
+            w->uv.vu = vu + key->delta.vu;
+            w->uv.au = au + key->delta.au;
+            w->uv.v = v + key->delta.v;
+            w->uv.vv = vv + key->delta.vv;
+            w->uv.av = av + key->delta.av;
         }
     }
-    id = ev->resIdx;
+    id = key->resIdx;
     if (id != 0xFFFF) {
-        s32 off = ev->palette * 4;
+        s32 off = key->palette * 4;
         u32 tex = PARTICLE_RESOURCE(id)->tex0Hi;
-        u8 *p = D_006A3BCC + 0x10;
-        u8 *cur;
-        u8 *dst;
-        func_002DA928(p, ((tex >> 5) & 0x3FFF) + off, 4, (tex >> 19) & 0xF, 0, 0, 0x10, 0x10);
-        *(u64 *)(p + 0x50) = (0x08000000ULL << 32) | 0x8100;
-        cur = D_006A3BCC;
-        dst = cur + 0x70;
-        func_00282B88(ev->startColor, ev->endColor, dst, w->f0);
-        if (ev->flags[0] & 2) {
+        GsLoadImage *image = &((ParticleFadePacket *)D_006A3BCC)->image;
+        ParticleFadePacket *packet;
+        u32 *colors;
+        func_002DA928(image, ((tex >> 5) & 0x3FFF) + off, 4, (tex >> 19) & 0xF, 0, 0, 0x10, 0x10);
+        PARTICLE_SET_FADE_TAG(image);
+        packet = (ParticleFadePacket *)D_006A3BCC;
+        colors = packet->colors;
+        func_00282B88(key->startColor, key->endColor, colors, w->fade.value);
+        if (key->flags[0] & 2) {
             func_002F8660(0);
-            func_002DAC50(p, dst);
+            func_002DAC50(image, colors);
         } else {
-            *(u64 *)(p + 0x50) = (0x08000000ULL << 32) | 0x8100;
-            func_002B2A28(D_006A3BCC, 0x107, 0, 0);
-            D_006A3BCC = cur + 0x1070;
+            PARTICLE_SET_FADE_TAG(image);
+            func_002B2A28((OpChain10 *)D_006A3BCC, PARTICLE_FADE_QWC, 0, 0);
+            D_006A3BCC = (u8 *)(packet + 1);
         }
         func_00282E68(
             base,
-            ev->resIdx,
+            key->resIdx,
             SLOT_WORK(void, base, ctx, 0),
             off,
-            (s32)w->f10,
-            (s32)w->f1C,
-            ((ev->flags[0] | ev->flags[3]) | (ev->flags[2] | ev->flags[1])) | ev->flags[4],
+            (s32)w->uv.u,
+            (s32)w->uv.v,
+            ((key->flags[0] | key->flags[3]) | (key->flags[2] | key->flags[1])) | key->flags[4],
             SLOT_WORK(void, base, ctx, 3),
             ppvMng->scale,
             ppvMng->w78);
     }
 }
 
-void func_0028F3A8(char *base, T6_PrEnt *ctx)
+void func_0028F3A8(ScriptWork *base, T6_PrEnt *ctx)
 {
-    Wkf0f4f8f10f14f18f1Cf20f24 *w = SLOT_WORK(Wkf0f4f8f10f14f18f1Cf20f24, base, ctx, 2);
+    ParticleFadeUvWork *w = SLOT_WORK(ParticleFadeUvWork, base, ctx, 2);
 
-    w->f0 = w->f4 = w->f8 = w->f10 = w->f14 = w->f18 = w->f1C = w->f20 = w->f24 = 0.0f;
+    w->fade.value = w->fade.velocity = w->fade.acceleration =
+        w->uv.u = w->uv.vu = w->uv.au = w->uv.v = w->uv.vv = w->uv.av = 0.0f;
 }
 
 void func_0028F3E8(char *base, T6_PrEnt *ctx) {

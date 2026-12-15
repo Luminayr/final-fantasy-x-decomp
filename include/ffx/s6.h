@@ -77,7 +77,6 @@ long func_002E9C38(long a, long b); /* DEBT(TYPE): guessed 64-bit divide */
 void *func_001F4260(void *list, void *a, int b, int c, int d, int e, int f, int g, int h);
 void *func_001F5918(void *a, u8 *s, int c, int d, int e, int f, int g, int h, int i);
 u8 *func_001F3D30(void *a, int b, int c, int d, int e, int f, int g, int h, int i);
-void func_002B2A28(); /* DEBT(TYPE): same shape as func_002B2A80 */
 
 void *func_001F4178(void *list, void *a, int b, int c);
 void *func_001F4350(void *list, int a, void *b, int c, int d, int e, int f, int g, int h, int i);
