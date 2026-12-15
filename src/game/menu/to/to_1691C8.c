@@ -2101,8 +2101,8 @@ int func_0016CCF8(void) {
     return 0;
 }
 
-/* DEBT(FAKE) */
 s32 func_0016CD10(void) {
+    /* DEBT(REG): Keep the default and conditional button test result in v0. */
     register s32 var_2 __asm__("$2");
 
     var_2 = 0;

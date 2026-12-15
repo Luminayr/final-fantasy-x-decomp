@@ -984,7 +984,6 @@ u8 *func_0021F940(int a)
     return TOGetSaveChrName(a);
 }
 
-/* DEBT(FAKE) */
 s32 func_0021F960(int hp, int maxHp) {
     s32 temp_2;
 

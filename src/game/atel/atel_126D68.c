@@ -17,7 +17,6 @@ s32 func_00126D68(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     return 1;
 }
 
-/* DEBT(FAKE) */
 s32 func_00126DA0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     s32 _cond;
     s32 temp_20;
@@ -39,6 +38,7 @@ s32 func_00126DA0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     case 1:
         var_17 = 0;
         if (a->character != 0) {
+            /* DEBT(ORDER): Keep the loop index live before copying it into the call argument. */
             __asm__ volatile("" : "+r"(var_17));
             var_6 = var_17;
             do {

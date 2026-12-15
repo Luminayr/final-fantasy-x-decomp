@@ -515,12 +515,12 @@ void MsMagicEffectSet(int a, BtlChr *c) {
     c->fAD1 = y;
 }
 
-/* DEBT(FAKE) */
 s32 func_001CFA38(s32 id, s32 v) {
     BtlChr *temp_2;
     BtlChr *var_20;
     s32 var_2;
     u32 temp_19;
+    /* DEBT(REG): Preserve the sound ID in s1 across MsRegSEplay. */
     register u32 var_17 __asm__("$17");
     u8 var_18;
 

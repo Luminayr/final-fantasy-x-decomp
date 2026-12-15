@@ -1852,11 +1852,13 @@ s32 func_001CC7E8(s32 r) {
     return ret;
 }
 
-/* DEBT(FAKE) */ /* DEBT(GOTO) */
+/* DEBT(GOTO) */
 s32 MsGetCommandTarget2(s32 id, s32 a, s32 b, s32 c) {
     BattleActionData *temp_18;
     s32 var_16;
+    /* DEBT(REG): Select the negative target code in v0. */
     register s32 var_2 __asm__("$2");
+    /* DEBT(REG): Mask the cursor result in a1 before returning it. */
     register s32 var_5 __asm__("$5");
     s32 var_5_2;
     s32 var_5_3;

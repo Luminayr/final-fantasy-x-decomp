@@ -136,7 +136,6 @@ void op_unit_m(float *m)
     ((int *)m)[0] = one;
 }
 
-/* DEBT(FAKE) */
 void op_unit_m_scale(float *m, float a)
 {
     int one = 0x3F800000;
@@ -147,20 +146,24 @@ void op_unit_m_scale(float *m, float a)
     m[5] = a;
     m[10] = a;
     m[0] = a;
+    /* DEBT(ORDER): Store the three scale components before the homogeneous coordinate. */
     __asm__ volatile("" : : : "memory");
     ((int *)m)[15] = one;
 }
 
-/* DEBT(FAKE) */
 void op_unit_m_scale2(int *m, int *s)
 {
     int one = 0x3F800000;
+    /* DEBT(REG): Hold the X scale in t0 while clearing the matrix. */
     register int s0 __asm__("$8");
+    /* DEBT(REG): Hold the Y scale in t1 while clearing the matrix. */
     register int s1 __asm__("$9");
+    /* DEBT(REG): Hold the Z scale in t2 while clearing the matrix. */
     register int s2 __asm__("$10");
     s1 = s[1];
     s2 = s[2];
     s0 = s[0];
+    /* DEBT(ORDER): Read all scale components before the first matrix clear. */
     __asm__ volatile("" : "+r"(s0), "+r"(s1), "+r"(s2));
     MMI_SQ_ZERO(0x0, m);
     MMI_SQ_ZERO(0x10, m);
@@ -530,8 +533,8 @@ int func_002B6358(float *a, void *b, void *c)
     return func_002B6278(a, b, (float *)tmp);
 }
 
-/* DEBT(FAKE) */
 int op_deg_in_check(float v, float lo, float hi) {
+    /* DEBT(REG): Keep the integer lower bound in v1 through the angle comparisons. */
     register int temp_3 __asm__("$3");
     int temp_5;
     int temp_4;
@@ -545,6 +548,7 @@ int op_deg_in_check(float v, float lo, float hi) {
     temp_4 &= 0xFFF;
     if (temp_5 < temp_3) {
         if ((temp_4 >= temp_3) || (temp_5 >= temp_4)) {
+            /* DEBT(ORDER): Keep the converted lower bound live on this comparison path. */
             __asm__ volatile("" : "+r"(temp_3));
             return 1;
         }

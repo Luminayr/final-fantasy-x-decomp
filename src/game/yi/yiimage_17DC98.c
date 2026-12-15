@@ -87,8 +87,8 @@ u32 yiImage_printusemem(s32 size, s32 fmt)
     return 0xFFFFFFFF;
 }
 
-/* DEBT(FAKE) */
 s32 func_0017DF50(void) {
+    /* DEBT(REG): Keep the default and conditional return values in v0. */
     register s32 var_2 __asm__("$2");
 
     var_2 = 0;

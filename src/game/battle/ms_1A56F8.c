@@ -1842,10 +1842,11 @@ ScriptSpline *func_001AA048(int side)
 
 extern s32 D_003142E0;
 extern float D_0065FDC0;
-/* DEBT(CAST) */ /* DEBT(FAKE) */
+/* DEBT(CAST) */
 void MsSetCameraMatrix(float f, s32 a, s32 b, s32 c, s32 d, s32 e) {
     s32 temp_4;
     u_long128 *p;
+    /* DEBT(REG): Copy each camera quadword through t0. */
     register u_long128 q __asm__("$8");
 
     temp_4 = a & 1;
@@ -1854,13 +1855,16 @@ void MsSetCameraMatrix(float f, s32 a, s32 b, s32 c, s32 d, s32 e) {
         func_002DD0C0(D_00314260, (void *) b);
         func_002DD0C0(D_003142A0, (void *) c);
         p = D_0065FDD0;
+        /* DEBT(ORDER): Set the camera destination before reading the first quadword. */
         __asm__ volatile("" : "+r"(p) : : "memory");
         q = *(u_long128 *)d;
         *p = q;
         p++;
+        /* DEBT(ORDER): Complete the first copy before reading the second quadword. */
         __asm__ volatile("" : "+r"(p) : : "memory");
         q = *(u_long128 *)e;
         *p = q;
+        /* DEBT(ORDER): Finish the camera stores before leaving this branch. */
         __asm__ volatile("" :  : "r"(p) : "memory");
         D_0065FDC0 = f;
     }

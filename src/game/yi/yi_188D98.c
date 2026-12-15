@@ -49,12 +49,15 @@ void func_00188E98(Sys597F00 *s) {
     s->bC0E0E = 0x80;
 }
 
-/* DEBT(FAKE) */
+/* DEBT(FAKE): The return reads the index through a second variable pinned to the same register. */
 s32 func_00188F10(s32 arg0) {
     s32 a0 = arg0;
     s32 var_2;
+    /* DEBT(REG): Advance the bit index in v1. */
     register s32 var_3 __asm__("$3");
+    /* DEBT(REG): Track the highest set bit in a1, starting at minus one. */
     register s64 var_5 __asm__("$5");
+    /* DEBT(REG): Read the signed low word of the index from a1. */
     register s32 ret __asm__("$5");
 
     var_5 = -1;
@@ -65,6 +68,7 @@ s32 func_00188F10(s32 arg0) {
             var_5 = var_3;
         }
         var_2 = var_3 + 1;
+        /* DEBT(ORDER): Compute the next index separately before updating v1. */
         __asm__("" : "+r"(var_2));
         var_3 = var_2;
     } while (var_3 < 0x10);

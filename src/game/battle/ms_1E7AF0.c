@@ -662,11 +662,12 @@ float func_001E9320(Actor *a, AtelOpState *u, ScriptCtx *c) {
     return 0.0f;
 }
 
-/* DEBT(FAKE) */
 s32 func_001E9380(Actor *arg0, AtelOpState *arg1, ScriptCtx *arg2) {
     BtlChr *temp_2_2;
     float temp_f20;
+    /* DEBT(REG): Save the popped selection in s1 until MsGetChrBit. */
     register s32 temp_17 __asm__("$17");
+    /* DEBT(REG): Reuse s1 for the returned character mask. */
     register s32 temp_2 __asm__("$17");
     s32 var_18;
     s32 var_2;

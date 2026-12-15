@@ -595,8 +595,8 @@ void TOSetExeMessageWindowArea(int a)
 void func_0020A758(void) {
 }
 
-/* DEBT(FAKE) */
 s32 TOGetInternationalBaseDicType(void) {
+    /* DEBT(REG): Merge both dictionary type selections in v1. */
     register s32 var_3 __asm__("$3");
 
     if (func_0020B850() == 0) {

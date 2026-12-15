@@ -1205,7 +1205,8 @@ void func_001AF2E8(u_long128 *dst)
 {
     volatile u_long128 *p = (u_long128 *)&D_003172F0; /* DEBT(CAST) */
     if (*((s8 *)p + 0x212D) != 0) {
-        register u_long128 t __asm__("$8") = *p; /* DEBT(FAKE) */
+        /* DEBT(REG): Copy the battle position through t0. */
+        register u_long128 t __asm__("$8") = *p;
         *dst = t;
     } else {
         yiGetBattleCenter((float *)dst);

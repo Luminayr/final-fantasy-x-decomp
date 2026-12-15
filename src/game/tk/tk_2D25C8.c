@@ -234,9 +234,10 @@ void func_002D2BB8(W10Pad *p) {
 /* button masks scanned by func_002D2C00 */
 extern u16 D_00561F20[4];
 
-/* DEBT(FAKE) */
 s32 func_002D2C00(W10Pad *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    /* DEBT(REG): Reuse v1 for the masked comparison bits. */
     register s32 temp_3_2 __asm__("$3");
+    /* DEBT(REG): Keep the current button mask in a1 for the repeat test. */
     register s32 temp_5 __asm__("$5");
     s32 var_10;
     s32 var_12;
@@ -245,6 +246,7 @@ s32 func_002D2C00(W10Pad *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     u32 temp_3;
     s32 var_9;
     s32 diff;
+    /* DEBT(REG): Form the repeat counter address from v1. */
     register u8 *base __asm__("$3");
     u16 *end;
 
@@ -271,6 +273,7 @@ s32 func_002D2C00(W10Pad *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
                 }
             } else {
                 var_10 = temp_5;
+                /* DEBT(ORDER): Keep the repeat result separate from the current button mask. */
                 __asm__("" : "+r"(var_10));
                 var_9 = arg0->repDelay;
                 if (diff) {

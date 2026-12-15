@@ -1044,7 +1044,7 @@ Chr *Ch_Allocate2(s32 id, s32 v)
     return chr;
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
+/* DEBT(CAST) */
 void func_00102AF8(Chr *chr, ChrParam *blk)
 {
     s32 i;

@@ -307,7 +307,6 @@ void func_00114910(float *x, float *y, float *z)
     }
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
 void func_00114948(void) {
     D_0057F638 = 0.0f;
     D_0057F63C = 0.0f;

@@ -504,7 +504,6 @@ void func_00232560(Task *task, int x, int y, int index, int page)
 
 void func_00232660(Task *o, int a1, int a2) { func_002270F8(a1, a2 + ((o->selection - o->firstRow) << 5), 0); }
 
-/* DEBT(FAKE) */
 void func_00232688(Task *task, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     register s32 _cond __asm__("$3"); /* DEBT(REG): keep the row loop test in v1 after graphicUiRemapY2. */
     s32 temp_19;

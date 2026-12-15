@@ -114,14 +114,15 @@ void func_00208100(s32 a0, u8 *s, int x, int y, int b13)
     }
 }
 
-/* DEBT(FAKE) */
 void func_002082B8(s32 arg0, u8 *arg1, TextItem *arg2) {
+    /* DEBT(REG): Keep the macro cursor in s0 across recursive text processing. */
     register u8 *var_16 __asm__("$16");
     u8 var_2;
 
     func_002EF0D0(D_00323930, 0, 0x20);
     var_16 = TOGetChangeMacroAddress(arg0, arg1);
     if (var_16 != 0) {
+    /* DEBT(ORDER): Keep the returned macro cursor live before parsing. */
     __asm__ volatile("" : "+r"(var_16));
         var_2 = *var_16;
         if (var_2 != 0) {
@@ -131,6 +132,7 @@ void func_002082B8(s32 arg0, u8 *arg1, TextItem *arg2) {
                         arg2->box.x0 += var_16[1] + 0xFF20;
                     }
                 } else if (TOGetGroup(var_16[0]) == 3) {
+                    /* DEBT(ORDER): Separate the recursive argument from the saved cursor. */
                     { u8 *_a1 = var_16; __asm__ volatile("" : "+r"(_a1)); func_002082B8(arg0, _a1, arg2); }
                 } else {
                     func_00204CA8(var_16, D_00323930);

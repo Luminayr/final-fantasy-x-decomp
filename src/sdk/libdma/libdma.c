@@ -7,13 +7,15 @@
 #include "ffx/v7.h"
 #include "ffx/s2.h"
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
+/* DEBT(CAST) */
 s32 func_002DBA00(s32 arg0) {
     s32 p;
+    /* DEBT(REG): Build the all-ones mask in v1 alongside the DMA address. */
     register s32 m1 __asm__("$3");
 
     p = 0x10000000;
     m1 = 0xFFFF0000;
+    /* DEBT(ORDER): Form both upper halves before applying the low immediates. */
     __asm__("" : "+r"(p), "+r"(m1));
     p |= 0xE060;
     m1 |= 0xFFFF;
