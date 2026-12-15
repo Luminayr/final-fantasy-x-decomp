@@ -2,6 +2,7 @@
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
 #define opu_v_get _hdr_opu_v_get
 #include "common.h"
+#include "ffx/opus_operand.h"
 #include "vu0.h"
 #include "ffx/q7.h"
 #include "ffx/r6.h"
@@ -33,14 +34,14 @@ u16 *func_0029DC40(ScriptThread *th, u16 *pc)
         break;
     case 2:
         if (t->flags & mask) {
-            pc = SCRIPT_JUMP_AT(pc, 2);
+            pc = opusJumpAt(pc, 2);
         } else {
             pc += 3;
         }
         break;
     case 3:
         if (!(t->flags & mask)) {
-            pc = SCRIPT_JUMP_AT(pc, 2);
+            pc = opusJumpAt(pc, 2);
         } else {
             pc += 3;
         }
@@ -87,14 +88,14 @@ u16 *func_0029DD98(ScriptThread *th, u16 *pc)
         break;
     case 2:
         if (sub->hB0 & mask) {
-            pc = SCRIPT_JUMP_AT(pc, 2);
+            pc = opusJumpAt(pc, 2);
         } else {
             pc += 3;
         }
         break;
     case 3:
         if (!(sub->hB0 & mask)) {
-            pc = SCRIPT_JUMP_AT(pc, 2);
+            pc = opusJumpAt(pc, 2);
         } else {
             pc += 3;
         }
@@ -141,14 +142,14 @@ u16 *func_0029DED8(ScriptThread *th, u16 *pc)
         break;
     case 2:
         if (sub->hB0 & mask) {
-            pc = SCRIPT_JUMP_AT(pc, 3);
+            pc = opusJumpAt(pc, 3);
         } else {
             pc += 4;
         }
         break;
     case 3:
         if (!(sub->hB0 & mask)) {
-            pc = SCRIPT_JUMP_AT(pc, 3);
+            pc = opusJumpAt(pc, 3);
         } else {
             pc += 4;
         }
@@ -194,14 +195,14 @@ u16 *func_0029E030(ScriptThread *th, u16 *pc)
         break;
     case 2:
         if (e->wC & mask) {
-            pc = SCRIPT_JUMP_AT(pc, 3);
+            pc = opusJumpAt(pc, 3);
         } else {
             pc += 4;
         }
         break;
     case 3:
         if (!(e->wC & mask)) {
-            pc = SCRIPT_JUMP_AT(pc, 3);
+            pc = opusJumpAt(pc, 3);
         } else {
             pc += 4;
         }
@@ -241,7 +242,7 @@ u16 *opu_level(ScriptThread *th, u16 *pc)
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
         if ((u16)level == val) {
-            pc = SCRIPT_JUMP_AT(pc, 2);
+            pc = opusJumpAt(pc, 2);
         } else {
             pc += 3;
         }
@@ -250,12 +251,12 @@ u16 *opu_level(ScriptThread *th, u16 *pc)
         if ((u16)level == val) {
             pc += 3;
         } else {
-            pc = SCRIPT_JUMP_AT(pc, 2);
+            pc = opusJumpAt(pc, 2);
         }
         break;
     case 0x2000:
         if (level & val) {
-            pc = SCRIPT_JUMP_AT(pc, 2);
+            pc = opusJumpAt(pc, 2);
         } else {
             pc += 3;
         }
@@ -264,7 +265,7 @@ u16 *opu_level(ScriptThread *th, u16 *pc)
         if (level & val) {
             pc += 3;
         } else {
-            pc = SCRIPT_JUMP_AT(pc, 2);
+            pc = opusJumpAt(pc, 2);
         }
         break;
     case 0x4000:
@@ -287,7 +288,7 @@ u16 *opu_level(ScriptThread *th, u16 *pc)
         break;
     case 0x8000:
         if (sig & val) {
-            pc = SCRIPT_JUMP_AT(pc, 2);
+            pc = opusJumpAt(pc, 2);
         } else {
             pc += 3;
         }
@@ -296,7 +297,7 @@ u16 *opu_level(ScriptThread *th, u16 *pc)
         if (sig & val) {
             pc += 3;
         } else {
-            pc = SCRIPT_JUMP_AT(pc, 2);
+            pc = opusJumpAt(pc, 2);
         }
         break;
     case 0xA000:
@@ -438,11 +439,7 @@ u16 *opu_v_get(ScriptThread *th, u16 *pc)
 }
 
 void func_002A06A0(int id, float *out);
-float _opu_func_002965F8(int id, int v) __asm__("func_002965F8");
-int _opu_MsGetChrFly(int id) __asm__("MsGetChrFly");
-s8 _opu_func_001ADA00(void) __asm__("func_001ADA00");
-void _opu_opus_get_bone_vertex(float *out, Chr *chr, int id) __asm__("opus_get_bone_vertex");
-s32 _opu_MsGetChrBtlPos(int id, float *out) __asm__("MsGetChrBtlPos");
+s32 MsGetChrBtlPos(int id, float *out);
 /* DEBT(TYPE): the original call does not reload the live flag in a1 after func_002965F8. */
 int _opu_func_002966E8(int id) __asm__("func_002966E8");
 
@@ -458,13 +455,13 @@ u16 *opu_v_en(ScriptThread *th, u16 *pc)
         func_002B5978(sub->v40, th->result.v00, 16.0f);
         break;
     case 0x1000:
-        h = _opu_func_002965F8(sub->b18, th->b21E) * 0.5f;
+        h = func_002965F8(sub->b18, th->b21E) * 0.5f;
         func_002A06A0(sub->b18, th->result.v00);
         __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_002A06A0. */
-        if (th->b21E != 0 && _opu_MsGetChrFly(sub->b18) == 0 && _opu_func_001ADA00() == 0) {
+        if (th->b21E != 0 && MsGetChrFly(sub->b18) == 0 && func_001ADA00() == 0) {
             th->result.v00[1] -= h;
         }
-        _opu_opus_get_bone_vertex(th->v10, owu_chr_hd[sub->b18], 0x8003);
+        opus_get_bone_vertex((Vec4 *)th->v10, owu_chr_hd[sub->b18], 0x8003);
         th->result.v00[0] = th->v10[0];
         th->result.v00[2] = th->v10[2];
         func_002B5978(sub->v40, th->result.v00, 16.0f);
@@ -476,12 +473,12 @@ u16 *opu_v_en(ScriptThread *th, u16 *pc)
         break;
     case 0x3000:
         func_002967E8(th, pc);
-        _opu_MsGetChrBtlPos(sub->b18, th->result.v00);
+        MsGetChrBtlPos(sub->b18, th->result.v00);
         func_002B5978(sub->v40, th->result.v00, 16.0f);
         break;
     case 0x4000:
         func_002A06A0(sub->b18, th->result.v00);
-        h = _opu_func_002965F8(sub->b18, th->b21E) * 0.5f;
+        h = func_002965F8(sub->b18, th->b21E) * 0.5f;
         if (_opu_func_002966E8(sub->b18) != 0) {
             th->result.v00[1] += h;
         }
@@ -495,7 +492,7 @@ u16 *opu_v_en(ScriptThread *th, u16 *pc)
     case 0x6000:
     case 0x7000:
         bone = (th->flags & 0x1000) ? 0x11 : 0x10;
-        _opu_opus_get_bone_vertex(th->result.v00, owu_chr_hd[sub->b18], bone | 0x8000);
+        opus_get_bone_vertex(&th->result.vector, owu_chr_hd[sub->b18], bone | 0x8000);
         func_002B5978(sub->v40, th->result.v00, 16.0f);
         break;
     case 0x8000:
@@ -508,18 +505,13 @@ u16 *opu_v_en(ScriptThread *th, u16 *pc)
     return pc + 1;
 }
 
-void _opu_opus_set_chr_pos(int id, float *pos) __asm__("opus_set_chr_pos");
-float _opu_func_002A0660(float a) __asm__("func_002A0660");
 
 /* DEBT(TYPE): The original caller promotes dir to double in a GPR. The callee expects a float in f12. */
 void _opu_opus_set_chr_dirf(int id, double dir) __asm__("opus_set_chr_dirf");
-int _opu_MsSetChrMoveFlag(int id, int v) __asm__("MsSetChrMoveFlag");
 void MsSetMove(int id, int mode, int a2, float f12, int frames, int d0, int d1,
                float f13, float f14, float f15, float f16);
-int _opu_func_001B6C30(u8 id, float *pos) __asm__("func_001B6C30");
-void _opu_func_001D3480(int id) __asm__("func_001D3480");
-int _opu_MsSetChrDirTarget(int a, int b, int c, int d, int e, int f) __asm__("MsSetChrDirTarget");
-float _opu_MsGetChrBtlDir(int id) __asm__("MsGetChrBtlDir");
+int func_001B6C30(u8 id, float *pos);
+float MsGetChrBtlDir(int id);
 
 u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
 {
@@ -533,11 +525,11 @@ u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
 
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
-        _opu_opus_set_chr_pos(sub->b18, sub->pos);
+        opus_set_chr_pos(sub->b18, sub->pos);
         pc += 1;
         break;
     case 0x2000:
-        dir = _opu_func_002A0660(sub->v30[1]);
+        dir = func_002A0660(sub->v30[1]);
         _opu_opus_set_chr_dirf(sub->b18, func_002ED038(dir));
         pc += 1;
         break;
@@ -548,7 +540,7 @@ u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
         } else {
             id = sub->b18;
         }
-        _opu_MsSetChrMoveFlag(id, 1);
+        MsSetChrMoveFlag(id, 1);
         pc += 1;
         break;
     case 0x4000:
@@ -558,22 +550,22 @@ u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
         } else {
             id = sub->b18;
         }
-        _opu_MsSetChrMoveFlag(id, 0);
+        MsSetChrMoveFlag(id, 0);
         pc += 1;
         break;
     case 0x5000:
         func_002967E8(th, pc);
         pc += 1;
-        _opu_MsGetChrBtlPos(sub->b18, th->result.v00);
-        _opu_opus_set_chr_pos(sub->b18, th->result.v00);
-        dir = _opu_MsGetChrBtlDir(sub->b18);
+        MsGetChrBtlPos(sub->b18, th->result.v00);
+        opus_set_chr_pos(sub->b18, th->result.v00);
+        dir = MsGetChrBtlDir(sub->b18);
         _opu_opus_set_chr_dirf(sub->b18, func_002ED038(dir));
         break;
     case 0x6000:
         func_002967E8(th, pc);
         d = (float)(s16)pc[2] * 0.0625f;
         if (th->flags & 0x800) {
-            f = *(float *)((char *)sub + (s16)pc[1]);
+            f = *OPUS_FLOAT_AT(sub, (s16)pc[1]);
             t = (int)f;
         } else {
             t = (s16)pc[1];
@@ -585,7 +577,7 @@ u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
         func_002967E8(th, pc);
         d = (float)(s16)pc[2] * 0.0625f;
         if (th->flags & 0x800) {
-            f = *(float *)((char *)sub + (s16)pc[1]);
+            f = *OPUS_FLOAT_AT(sub, (s16)pc[1]);
             t = (int)f;
         } else {
             t = (s16)pc[1];
@@ -596,12 +588,12 @@ u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
     case 0x8000:
         func_002967E8(th, pc);
         if (th->flags & 0x800) {
-            f = *(float *)((char *)sub + (s16)pc[1]);
+            f = *OPUS_FLOAT_AT(sub, (s16)pc[1]);
             t = (int)f;
         } else {
             t = (s16)pc[1];
         }
-        _opu_MsSetChrDirTarget(e->sources[0], 2, 0, e->targets[0], 0, t);
+        MsSetChrDirTarget(e->sources[0], 2, 0, e->targets[0], 0, t);
         pc += 2;
         break;
     case 0x9000:
@@ -611,18 +603,18 @@ u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
         } else {
             t = (s16)pc[1];
         }
-        _opu_MsSetChrDirTarget(e->sources[0], 1, 0, e->targets[0], 0, t);
+        MsSetChrDirTarget(e->sources[0], 1, 0, e->targets[0], 0, t);
         pc += 2;
         break;
     case 0xA000:
         func_002967E8(th, pc);
         pc += 1;
-        _opu_func_001B6C30(sub->b18, sub->pos);
+        func_001B6C30(sub->b18, sub->pos);
         break;
     case 0xB000:
         func_002967E8(th, pc);
         pc += 1;
-        _opu_func_001D3480(e->key);
+        func_001D3480(e->key);
         break;
     }
     return pc;
@@ -630,16 +622,13 @@ u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
 
 u16 *func_0029F208(ScriptThread *th, u16 *pc)
 {
-    u8 *sub = (u8 *)th->sub;
-    u8 *a;
-    u8 *b;
-    u8 *t;
+    ScriptSub *sub = th->sub;
+    OpusPool *pool = &th->pool;
+    ScriptSub *a = opus_no_get(pool, sub, (s16)pc[1]);
+    ScriptSub *b = opus_no_get(pool, sub, (s16)pc[2]);
+    float *factor = sub->v40;
 
-    th = (ScriptThread *)((u8 *)th + 0x300);
-    a = (u8 *)opus_no_get(th, (ScriptSub *)sub, (s16)pc[1]);
-    b = (u8 *)opus_no_get(th, (ScriptSub *)sub, (s16)pc[2]);
-    t = sub + 0x40;
-    VU0_LERP3_256(sub + 0x90, a + 0x90, b + 0x90, t);
+    VU0_LERP3_256(sub->pos, a->pos, b->pos, factor);
     return pc + 3;
 }
 
@@ -674,7 +663,7 @@ u16 *func_0029F2B8(ScriptThread *th, u16 *pc)
         s2 = (ScriptSub *)opus_no_get(&th->pool, sub, (s16)pc[2]);
         b7 = ((u8 *)pc)[7];
         b6 = ((u8 *)pc)[6];
-        f2 = *(float *)((u8 *)sub + b6);
+        f2 = *OPUS_FLOAT_AT(sub, b6);
         if (b7 != 0) {
             u8 *q = (u8 *)sub + b7;
             register float k __asm__("$f1") = 0.0625f;
@@ -719,10 +708,6 @@ u16 *func_0029F2B8(ScriptThread *th, u16 *pc)
     return pc;
 }
 
-void _opu_func_002A06D0(int id, float *out) __asm__("func_002A06D0");
-float _opu_func_002A0618(float a) __asm__("func_002A0618");
-int _opu_MsSetChrDirTarget(int a, int b, int c, int d, int e, int f) __asm__("MsSetChrDirTarget");
-float _opu_MsGetChrBtlDir(int id) __asm__("MsGetChrBtlDir");
 
 u16 *opu_r_en(ScriptThread *th, u16 *pc)
 {
@@ -731,8 +716,8 @@ u16 *opu_r_en(ScriptThread *th, u16 *pc)
     u8 ofs1;
     u8 ofs2;
 
-    _opu_func_002A06D0(sub->b18, th->result.v00);
-    dir = _opu_func_002A0618(th->result.v00[0]);
+    func_002A06D0(sub->b18, th->result.v00);
+    dir = func_002A0618(th->result.v00[0]);
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
         sub->v30[1] = dir;
@@ -751,7 +736,7 @@ u16 *opu_r_en(ScriptThread *th, u16 *pc)
     case 0x3000:
         func_002967E8(th, pc);
         pc += 1;
-        _opu_MsSetChrDirTarget(owu_eff_status[sub->h14].sources[0], 2, 0, sub->b18, 0, 0);
+        MsSetChrDirTarget(owu_eff_status[sub->h14].sources[0], 2, 0, sub->b18, 0, 0);
         break;
     case 0x4000:
         func_002967E8(th, pc);
@@ -759,34 +744,32 @@ u16 *opu_r_en(ScriptThread *th, u16 *pc)
         dir = op_deg_get(th->v10, sub->pos[0], sub->pos[2], th->result.v00[0], th->result.v00[2]);
         ofs1 = ((u8 *)pc)[2];
         ofs2 = ((u8 *)pc)[3];
-        *(float *)((char *)sub + ofs1) = dir;
+        *OPUS_FLOAT_AT(sub, ofs1) = dir;
         if (th->flags & 0x800) {
-            *(float *)((char *)sub + ofs2) = th->v10[0];
+            *OPUS_FLOAT_AT(sub, ofs2) = th->v10[0];
         }
         pc += 2;
         break;
     case 0x5000:
-        *(float *)((char *)sub + pc[1]) = dir;
+        *OPUS_FLOAT_AT(sub, pc[1]) = dir;
         pc += 2;
         break;
     case 0x6000:
         func_002967E8(th, pc);
-        dir = _opu_func_002A0618(_opu_MsGetChrBtlDir(sub->b18));
-        *(float *)((char *)sub + pc[1]) = dir;
+        dir = func_002A0618(MsGetChrBtlDir(sub->b18));
+        *OPUS_FLOAT_AT(sub, pc[1]) = dir;
         pc += 2;
         break;
     }
     return pc;
 }
 
-float _opu_op_deg_get(ScriptThread *th, float x1, float z1, float x2, float z2) __asm__("op_deg_get");
-int _opu_op_deg_in_check(float a, float min, float max) __asm__("op_deg_in_check");
 
 u16 *func_0029F5F8(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
     ScriptSub *tgt = opus_no_get(&th->pool, sub, (s16)pc[1]);
-    float deg = _opu_op_deg_get(th, sub->pos[0], sub->pos[2], tgt->pos[0], tgt->pos[2]);
+    float deg = op_deg_get(th->result.v00, sub->pos[0], sub->pos[2], tgt->pos[0], tgt->pos[2]);
     u8 ofs1 = ((u8 *)pc)[4];
     u8 ofs2 = ((u8 *)pc)[5];
 
@@ -795,15 +778,15 @@ u16 *func_0029F5F8(ScriptThread *th, u16 *pc)
         if (th->flags & 0x800) {
             deg += 2048.0f;
         }
-        *(float *)((char *)sub + ofs1) = deg;
+        *OPUS_FLOAT_AT(sub, ofs1) = deg;
         pc += 3;
         break;
     case 0x1000:
         if (th->flags & 0x800) {
             deg += 2048.0f;
         }
-        *(float *)((char *)sub + ofs1) = deg;
-        *(float *)((char *)sub + ofs2) = *(float *)th * 16.0f;
+        *OPUS_FLOAT_AT(sub, ofs1) = deg;
+        *OPUS_FLOAT_AT(sub, ofs2) = th->result.v00[0] * 16.0f;
         pc += 3;
         break;
     }
@@ -811,12 +794,21 @@ u16 *func_0029F5F8(ScriptThread *th, u16 *pc)
 }
 
 extern void func_001AF2E8(void *);
-extern float func_002965F8(s32, s32);
 float func_00296640(int id, int in_battle);
-extern void op_unit_m(void *);
+void op_unit_m(float *m);
 extern void op_rt_m_6(void *, void *, void *, void *, s32);
-extern void func_002B5880(void *, void *, void *);
+void func_002B5880(Vec4 *dst, const Vec4 *matrix, const Vec4 *src);
 extern float Sg_GetSuimen(void);
+
+/* opu_v_etc mode 3 rotates an immediate displacement and adds it to
+ * three destination fields. Both triples use signed byte offsets. */
+typedef struct OpusRotateAdd {
+    u16 opcode;
+    s16 order;
+    s16 delta[3];
+    s8 rotation[3];
+    s8 destination[3];
+} OpusRotateAdd;
 
 u16 *opu_v_etc(ScriptThread *th, u16 *pc)
 {
@@ -850,11 +842,11 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
         break;
     case 0x3000:
         {
-            u8 *bpc = (u8 *)pc;
+            const OpusRotateAdd *cmd = (const OpusRotateAdd *)pc;
             float (*m40)[4];
-            float *p0 = (float *)((u8 *)sub + (s8)bpc[10]);
-            float *p1 = (float *)((u8 *)sub + (s8)bpc[11]);
-            float *p2 = (float *)((u8 *)sub + (s8)bpc[12]);
+            float *p0 = OPUS_FLOAT_AT(sub, cmd->rotation[0]);
+            float *p1 = OPUS_FLOAT_AT(sub, cmd->rotation[1]);
+            float *p2 = OPUS_FLOAT_AT(sub, cmd->rotation[2]);
             float *q0, *q1, *q2;
             s16 s0, s1, s2;
             th->result.v00[0] = *p0;
@@ -862,22 +854,22 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
             th->result.v00[2] = *p2;
             MMI_SQ_ZERO(0x10, th);
             m40 = th->m40;
-            op_unit_m(m40);
-            op_rt_m_6(m40, m40, th->result.v00, th->v10, (s16)pc[1]);
-            s0 = (s16)pc[2];
-            s1 = (s16)pc[3];
-            s2 = (s16)pc[4];
+            op_unit_m(m40[0]);
+            op_rt_m_6(m40, m40, th->result.v00, th->v10, cmd->order);
+            s0 = cmd->delta[0];
+            s1 = cmd->delta[1];
+            s2 = cmd->delta[2];
             th->v20[0] = (float)s0;
             th->v20[1] = (float)s1;
             th->v20[2] = (float)s2;
-            func_002B5880(th->translation, m40, th->v20);
-            q0 = (float *)((u8 *)sub + (s8)bpc[13]);
-            q1 = (float *)((u8 *)sub + (s8)bpc[14]);
-            q2 = (float *)((u8 *)sub + (s8)bpc[15]);
+            func_002B5880((Vec4 *)th->translation, (const Vec4 *)m40, (const Vec4 *)th->v20);
+            q0 = OPUS_FLOAT_AT(sub, cmd->destination[0]);
+            q1 = OPUS_FLOAT_AT(sub, cmd->destination[1]);
+            q2 = OPUS_FLOAT_AT(sub, cmd->destination[2]);
             *q0 += th->translation[0];
             *q1 += th->translation[1];
             *q2 += th->translation[2];
-            pc += 8;
+            pc += sizeof(*cmd) / sizeof(*pc);
             func_002B5978(sub->pos, sub->v40, 0.0625f);
         }
         break;
@@ -943,7 +935,7 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
             y = (float)n;
             y *= 0.0625f;
             if (op_length_get(sub->pos, th->result.v00) >= y) {
-                pc = (u16 *)((u8 *)pc + (s16)pc[2]);
+                pc = opusJumpAt(pc, 2);
             } else {
                 pc += 3;
             }
@@ -965,10 +957,10 @@ u16 *func_0029FAC0(ScriptThread *th, u16 *pc)
     case 0x0000:
         ofs = ((u8 *)pc)[3];
         d_i = pc[2];
-        f = *(float *)((char *)sub + ofs);
+        f = *OPUS_FLOAT_AT(sub, ofs);
         d = d_i;
-        if (_opu_op_deg_in_check(*(float *)((char *)sub + ((u8 *)pc)[2]), f - d, f + d) != 0) {
-            pc = SCRIPT_JUMP_AT(pc, 3);
+        if (op_deg_in_check(*OPUS_FLOAT_AT(sub, ((u8 *)pc)[2]), f - d, f + d) != 0) {
+            pc = opusJumpAt(pc, 3);
         } else {
             pc += 4;
         }
@@ -976,10 +968,10 @@ u16 *func_0029FAC0(ScriptThread *th, u16 *pc)
     case 0x1000:
         ofs = ((u8 *)pc)[3];
         d_i = pc[2];
-        f = *(float *)((char *)sub + ofs);
+        f = *OPUS_FLOAT_AT(sub, ofs);
         d = d_i;
-        if (_opu_op_deg_in_check(*(float *)((char *)sub + ((u8 *)pc)[2]), f - d, f + d) != 0) {
-            pc = SCRIPT_JUMP_AT(pc, 3);
+        if (op_deg_in_check(*OPUS_FLOAT_AT(sub, ((u8 *)pc)[2]), f - d, f + d) != 0) {
+            pc = opusJumpAt(pc, 3);
         } else {
             pc += 4;
         }
@@ -988,8 +980,7 @@ u16 *func_0029FAC0(ScriptThread *th, u16 *pc)
     return pc;
 }
 
-float _opu_opus_cscale_get(int id, int v) __asm__("opus_cscale_get");
-int _opu_MsGetChrScale(int id, float *out) __asm__("MsGetChrScale");
+int MsGetChrScale(int id, float *out);
 
 u16 *opu_v_scale(ScriptThread *th, u16 *pc)
 {
@@ -1001,11 +992,11 @@ u16 *opu_v_scale(ScriptThread *th, u16 *pc)
 
     switch ((s16)th->flags & 0xE000) {
     case 0x0000:
-        s = _opu_opus_cscale_get(sub->b18, th->b21E);
+        s = opus_cscale_get(sub->b18, th->b21E);
         break;
     case 0x2000:
         if (th->b21E != 0) {
-            _opu_MsGetChrScale(sub->b18, th->result.v00);
+            MsGetChrScale(sub->b18, th->result.v00);
             s = th->result.v00[1];
             if (s < 0.0f) {
                 s = -s;
@@ -1113,7 +1104,7 @@ u16 *func_0029FF10(ScriptThread *th, u16 *pc)
     ScriptSub *sub = th->sub;
     u16 flags = th->flags;
     u16 op = pc[1];
-    float *v = (float *)((char *)sub + D_003735B0[op & 0xF]); /* DEBT(CAST): offset table */
+    float *v = OPUS_FLOAT_AT(sub, D_003735B0[op & 0xF]);
     u16 pos = op & 0x8000;
     u16 fx;
     u16 fy;
@@ -1149,12 +1140,7 @@ u16 *func_0029FF10(ScriptThread *th, u16 *pc)
     return pc + 2;
 }
 
-extern void _opu_op_unit_m(void *m) __asm__("op_unit_m");
-extern float _opu_func_002B3DB0(float) __asm__("func_002B3DB0");
-extern float _opu_func_002B3E38(float, float) __asm__("func_002B3E38");
-extern void _opu_func_002B5348(void *, void *, void *, void *) __asm__("func_002B5348");
-extern void _opu_func_002B5880(void *, void *, void *) __asm__("func_002B5880");
-extern void _opu_func_002B6440(void *, void *, float) __asm__("func_002B6440");
+extern void func_002B5348(void *, void *, void *, void *);
 
 u16 *func_002A0010(ScriptThread *th, u16 *pc)
 {
@@ -1164,25 +1150,25 @@ u16 *func_002A0010(ScriptThread *th, u16 *pc)
     case 0x0000: {
         int idx;
         float *v30;
-        _opu_op_unit_m(th->result.v00);
-        ((float *)th->m80)[0] = _opu_func_002B3DB0(4096.0f);
-        ((float *)th->m80)[1] = _opu_func_002B3DB0(4096.0f);
-        ((float *)th->m80)[2] = _opu_func_002B3DB0(4096.0f);
-        _opu_func_002B5348(th->result.v00, th->result.v00, th->m80, sub->v40);
+        op_unit_m(th->result.v00);
+        th->m80[0][0] = func_002B3DB0(4096.0f);
+        th->m80[0][1] = func_002B3DB0(4096.0f);
+        th->m80[0][2] = func_002B3DB0(4096.0f);
+        func_002B5348(th->result.v00, th->result.v00, th->m80, sub->v40);
         idx = pc[1] & 0xF;
         v30 = sub->v30;
         MMI_SQ_ZERO(0x90, th);
-        *(float *)((char *)th + 0x98) = v30[idx];
+        th->m80[1][2] = v30[idx];
         pc += 2;
-        _opu_func_002B5880(sub->v40, th->result.v00, (char *)th + 0x90);
+        func_002B5880((Vec4 *)sub->v40, &th->result.vector, (const Vec4 *)th->m80[1]);
         func_002B5978(sub->pos, sub->v40, 0.0625f);
         break;
     }
     case 0x1000:
-        th->result.v00[0] = _opu_func_002B3DB0(sub->v30[0]) + sub->v40[0];
+        th->result.v00[0] = func_002B3DB0(sub->v30[0]) + sub->v40[0];
         pc += 1;
-        th->result.v00[1] = _opu_func_002B3DB0(sub->v30[1]) + sub->v40[1];
-        th->result.v00[2] = _opu_func_002B3DB0(sub->v30[2]) + sub->v40[2];
+        th->result.v00[1] = func_002B3DB0(sub->v30[1]) + sub->v40[1];
+        th->result.v00[2] = func_002B3DB0(sub->v30[2]) + sub->v40[2];
         func_002B5978(sub->pos, th->result.v00, 0.0625f);
         break;
     case 0x2000: {
@@ -1192,16 +1178,16 @@ u16 *func_002A0010(ScriptThread *th, u16 *pc)
         u64 v;
         u32 v32;
 
-        th->result.v00[0] = _opu_func_002B3E38((float)(s16)pc[1], r0);
-        th->result.v00[1] = _opu_func_002B3E38((float)(s16)pc[2], r1);
-        th->result.v00[2] = _opu_func_002B3E38((float)(s16)pc[3], r2);
+        th->result.v00[0] = func_002B3E38((float)(s16)pc[1], r0);
+        th->result.v00[1] = func_002B3E38((float)(s16)pc[2], r1);
+        th->result.v00[2] = func_002B3E38((float)(s16)pc[3], r2);
         {
             u16 ofs;
             void *a0 = th->result.v00;
             void *a1;
             a1 = th->result.v00;
             ofs = pc[7];
-            _opu_func_002B6440(a0, a1, *(float *)((char *)sub + ofs));
+            func_002B6440(a0, a1, *OPUS_FLOAT_AT(sub, ofs));
         }
         VU0_LQC2(31, 0x40, sub);
         VU0_LQC2(30, 0, th);
@@ -1229,38 +1215,37 @@ u16 *opu_length(ScriptThread *th, u16 *pc)
         ofs = pc[2];
         tgt = opus_no_get(&th->pool, sub, (s16)pc[1]);
         pc += 3;
-        *(float *)((char *)sub + ofs) = op_length_get(sub->pos, tgt->pos) * 16.0f; /* DEBT(CAST): operand is a byte offset into ScriptSub */
+        *OPUS_FLOAT_AT(sub, ofs) = op_length_get(sub->pos, tgt->pos) * 16.0f;
     }
     return pc;
 }
 
-void _opu_op_unit_m(void *m) __asm__("op_unit_m");
-void _opu_func_002B5318(void *a, void *b, void *c) __asm__("func_002B5318");
-void *_opu_opus_local_get(ScriptThread *th, ScriptSub *sub) __asm__("opus_local_get");
-void _opu_func_002B58B0(void *a, void *b, void *c) __asm__("func_002B58B0");
+void func_002B5318(Vec4 *dst, const Vec4 *src, const Vec4 *translation);
+void *opus_local_get(ScriptThread *th, ScriptSub *sub);
+void func_002B58B0(u_long128 *dst, const Vec4 *matrix, const Vec4 *src);
 
 u16 *opu_v_2d(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
     ScriptSub *tgt;
+    int *projected = th->result.words;
 
     if (((s16)th->flags & 0xF000) == 0) {
         tgt = opus_no_get(&th->pool, sub, (s16)pc[1]);
-        _opu_op_unit_m(th->m80);
-        _opu_func_002B5318(th->m80, th->m80, tgt->pos);
-        func_002B56D8(th->m80, _opu_opus_local_get(th, tgt), th->m80);
+        op_unit_m(th->m80[0]);
+        func_002B5318((Vec4 *)th->m80, (const Vec4 *)th->m80, (const Vec4 *)tgt->pos);
+        func_002B56D8(th->m80, opus_local_get(th, tgt), th->m80);
         func_002B56D8(th->mC0, th->m2C0, th->m80);
         MMI_SQ_ZERO(0x0, th);
         pc += 2;
-        _opu_func_002B58B0(th->result.v00, th->mC0, th->result.v00);
-        sub->pos[0] = (float)((((int *)th)[0] - 0x8000) >> 4) * sub->v40[0] * 0.00390625f;
-        sub->pos[1] = (float)((((int *)th)[1] - 0x8000) >> 4) * sub->v40[0] * 0.00390625f;
+        func_002B58B0((u_long128 *)th->result.words, (const Vec4 *)th->mC0, &th->result.vector);
+        sub->pos[0] = (float)((projected[0] - 0x8000) >> 4) * sub->v40[0] * 0.00390625f;
+        sub->pos[1] = (float)((projected[1] - 0x8000) >> 4) * sub->v40[0] * 0.00390625f;
     }
     return pc;
 }
 
-s8 _opu_MsEffectGetTargetFlag(u8 id) __asm__("MsEffectGetTargetFlag");
-s8 *_opu_MsGetBattleList(int a, int *cnt) __asm__("MsGetBattleList");
+u8 *MsGetBattleList(int mode, int *count);
 
 void opus_v_en_all(OpEffectStatus *e, float *out, int check_flag)
 {
@@ -1272,7 +1257,7 @@ void opus_v_en_all(OpEffectStatus *e, float *out, int check_flag)
 
     x = y = z = 0.0f;
     for (i = 0; i < e->targetCount; i++) {
-        if (check_flag == 0 || _opu_MsEffectGetTargetFlag(e->targets[i]) != 0) {
+        if (check_flag == 0 || MsEffectGetTargetFlag(e->targets[i]) != 0) {
             func_002A06A0(e->targets[i], out);
             n++;
             x += out[0];
@@ -1293,12 +1278,12 @@ void opus_v_chara_all(float *out)
     float x;
     float y;
     float z;
-    s8 *list;
+    u8 *list;
 
     x = y = z = 0.0f;
-    list = _opu_MsGetBattleList(0x10, &cnt);
+    list = MsGetBattleList(0x10, &cnt);
     for (i = 0; i < cnt; i++) {
-        func_002A06A0(*list++, out);
+        func_002A06A0((s8)*list++, out);
         n++;
         x += out[0];
         y += out[1];

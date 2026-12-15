@@ -387,6 +387,15 @@ extern char D_00575510[];
 int MsMergeDamage(int key, int id);
 
 /* ---- opu_damage_motion ---- */
+float opus_cscale_get(int id, int live);
+void opus_set_chr_pos(int id, float *pos);
+void opus_get_bone_vertex(Vec4 *out, Chr *chr, int bone);
+float func_002965F8(int id, int live);
+float func_002A0618(float angle);
+float func_002A0660(float angle);
+void func_002A06D0(int id, float *out);
+float func_002B3E38(float range, float minimum);
+void func_002B6440(void *dst, void *src, float angle);
 float op_deg_get(float *v, float x0, float z0, float x1, float z1);
 
 /* ---- func_0029FD20 ---- */

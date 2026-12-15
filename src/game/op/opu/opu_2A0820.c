@@ -1,6 +1,7 @@
 /* tu_319 0x2a0820-0x2a2220: medium; ~opu (config/tu_map.tsv) */
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
 #include "common.h"
+#include "ffx/opus_operand.h"
 #include "ffx/q7.h"
 #include "ffx/w9.h"
 #include "ffx/t6.h"
@@ -51,7 +52,7 @@ u16 *opu_unit(ScriptThread *th, u16 *pc)
     if ((u16)serial > 0xFFEF) {
         th->pool.slots.serial = -0x8000;
     }
-    unit->tasks.pc[0] = (u16 *)((u8 *)pc + (s16)pc[1]);
+    unit->tasks.pc[0] = opusJumpAt(pc, 1);
     th->result.unit = unit;
     return pc + 2;
 }
@@ -495,11 +496,11 @@ u16 *func_002A1538(ScriptThread *th, u16 *pc)
         a = ((u8 *)pc)[2];
         b = ((u8 *)pc)[3];
         if (a != 0) {
-            f = *(float *)((u8 *)sub + a); /* DEBT(CAST): operand is a byte offset; DEBT(FAKE): temp f only on this path (keeps it in $f20) */
+            f = *OPUS_FLOAT_AT(sub, a); /* DEBT(FAKE): temp f only on this path (keeps it in $f20) */
             sub->data.draw.playback.anim.scale = f;
         }
         if (b != 0) {
-            sub->data.draw.playback.anim.rotation = *(float *)((u8 *)sub + b);
+            sub->data.draw.playback.anim.rotation = *OPUS_FLOAT_AT(sub, b);
         }
         pc += 3;
         break;

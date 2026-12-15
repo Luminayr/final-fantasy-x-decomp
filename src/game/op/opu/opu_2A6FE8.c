@@ -2,6 +2,7 @@
 /* DEBT(NAME): module and names guessed: script call wrappers (see w10.h). */
 #define func_002A74A8 _hdr_func_002A74A8
 #include "common.h"
+#include "ffx/opus_operand.h"
 #include "ffx/dma_channel.h"
 #include "ffx/oef2_range.h"
 #include "ffx/model_draw.h"
@@ -1351,7 +1352,7 @@ s16 *opu_vibration(ScriptThread *th, s16 *pc)
 u16 *opu_et_ovl(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
-    u16 *dst = SCRIPT_JUMP_AT(pc, 2);
+    u16 *dst = opusJumpAt(pc, 2);
     s16 v = pc[1];
 
     switch ((s16)th->flags & 0xF000) {
@@ -1391,7 +1392,7 @@ u16 *opu_et_etc(ScriptThread *th, u16 *pc)
         break;
     case 2:
         if (obj300[0x3A] >= 10) {
-            pc = (u16 *)((u8 *)pc + (s16)pc[2]);
+            pc = opusJumpAt(pc, 2);
         } else {
             pc += 3;
         }
@@ -1446,7 +1447,7 @@ u16 *opu_et_etc(ScriptThread *th, u16 *pc)
             pc += 3;
         } else {
             if (hp->weaponLevel[i] >= 0x21) {
-                pc = (u16 *)((u8 *)pc + (s16)pc[2]);
+                pc = opusJumpAt(pc, 2);
             } else {
                 pc += 3;
             }
@@ -1469,11 +1470,11 @@ u16 *opu_et_etc(ScriptThread *th, u16 *pc)
         mask = 0x800;
 check_status:
         if (func_00110758(chr) != 0) {
-            pc = (u16 *)((u8 *)pc + (s16)pc[2]);
+            pc = opusJumpAt(pc, 2);
         } else {
             register int idx __asm__("$5") = opus_get_chr_status_index(chr, 0, 0);
             if (idx < 0) {
-                pc = (u16 *)((u8 *)pc + (s16)pc[2]);
+                pc = opusJumpAt(pc, 2);
             } else {
                 int off = idx << 5;
                 register u16 gflags __asm__("$5") = D_00704010;
@@ -1481,7 +1482,7 @@ check_status:
                 mask |= 0x4020;
                 hit = mask & (((OpCharacterStatus *)((u8 *)owu_chr_status + off))->flags | gflags);
                 if (hit != 0) {
-                    pc = (u16 *)((u8 *)pc + (s16)pc[2]);
+                    pc = opusJumpAt(pc, 2);
                 } else {
                     pc += 3;
                 }
@@ -1490,14 +1491,14 @@ check_status:
         break;
     case 18:
         if (D_00703FFE & 1) {
-            pc = (u16 *)((u8 *)pc + (s16)pc[2]);
+            pc = opusJumpAt(pc, 2);
         } else {
             pc += 3;
         }
         break;
     case 19:
         if (D_00703FFE & 2) {
-            pc = (u16 *)((u8 *)pc + (s16)pc[2]);
+            pc = opusJumpAt(pc, 2);
         } else {
             pc += 3;
         }

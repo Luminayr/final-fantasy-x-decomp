@@ -1,6 +1,7 @@
 /* tu_321 0x2a43d8-0x2a6fe8: low; ~opu (config/tu_map.tsv) */
 /* DEBT(NAME): module and names guessed: script/event flag helpers (see w10.h). */
 #include "common.h"
+#include "ffx/opus_operand.h"
 #include "ffx/model_draw.h"
 #include "vu0.h"
 #include "ffx/q7.h"
@@ -533,7 +534,7 @@ u16 *opu_part_run(ScriptThread *th, u16 *pc)
             goto next;
         }
     }
-    return (u16 *)((u8 *)pc + (s16)pc[1]);
+    return opusJumpAt(pc, 1);
 next:
     return pc + 2;
 }
@@ -587,7 +588,7 @@ u16 *opu_motion(ScriptThread *th, u16 *pc)
         break;
     }
     case 0x3000:
-        *(float *)((u8 *)sub + (s16)pc[2]) = (float)func_002A7620(sub->b18, pc[1], 0);
+        *OPUS_FLOAT_AT(sub, (s16)pc[2]) = (float)func_002A7620(sub->b18, pc[1], 0);
         pc += 3;
         break;
     case 0x4000:
@@ -724,7 +725,6 @@ do_jack:
 
 float func_00110AF0(Chr *chr);
 int func_002B3D68(int n);
-void opus_get_bone_vertex(Vec4 *v, Chr *chr, int bone);
 extern float eff_sin_t[];
 extern u8 D_00373688[];
 
@@ -936,7 +936,7 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
         func_002967E8(th, pc);
         chr = MsGetWeaponHandle(sub->b18, 0);
         if (chr != 0) {
-            f = *(float *)((u8 *)sub + (s16)pc[1]);
+            f = *OPUS_FLOAT_AT(sub, (s16)pc[1]);
             f *= 0.00390625f;
             opus_chara_root_m_get(th, chr);
             opus_get_bone_matrix(th->m40[0], chr, (s16)pc[2]);
@@ -962,7 +962,7 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
         pc += 4;
         break;
     case 10:
-        f = *(float *)((u8 *)sub + (s16)pc[1]);
+        f = *OPUS_FLOAT_AT(sub, (s16)pc[1]);
         opus_get_bone_vertex(&th->result.vector, chr, (u16)(int)f);
         pc += 2;
         func_002B5978(sub->v40, th->result.v00, 16.0f);
@@ -1121,7 +1121,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
                 func_002B0DC8(_a0, _a1, _a2, sub, _t0);
             }
             {
-                register float *fp_v1 __asm__("$3") = (float *)((u8 *)sub + (s16)pc[6]); /* DEBT(REG): address the model index through v1 */
+                register float *fp_v1 __asm__("$3") = OPUS_FLOAT_AT(sub, (s16)pc[6]); /* DEBT(REG): address the model index through v1 */
                 float fv, fv2;
                 m100->matrix = mC0;
                 __asm__("" : "+r"(m100) : "r"(fp_v1)); /* DEBT(ORDER): load the index address between matrix stores */

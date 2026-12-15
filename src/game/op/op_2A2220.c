@@ -1,6 +1,7 @@
 /* tu_320 0x2a2220-0x2a43d8: medium; ~opu_rgba_en (config/tu_map.tsv) */
 /* OP character shading, texture transfers and palette animation. */
 #include "common.h"
+#include "ffx/opus_operand.h"
 #include "ffx/dma_channel.h"
 #include "ffx/gs_env.h"
 #include "ffx/chr_shade.h"
@@ -111,10 +112,10 @@ s16 *func_002A2220(ScriptThread *th, s16 *pc)
             register s32 o1 __asm__("$2") = pc[1];
             /* DEBT(REG): Retain the second bytecode offset in v1 while resolving the first. */
             register s32 o2 __asm__("$3") = pc[2];
-            float *p1 = (float *)((u8 *)sub + o1);
+            float *p1 = OPUS_FLOAT_AT(sub, o1);
             float *p2;
             a1 = (s32)*p1;
-            p2 = (float *)((u8 *)sub + o2);
+            p2 = OPUS_FLOAT_AT(sub, o2);
             f = *p2;
         }
         goto set_alpha;
@@ -126,7 +127,7 @@ s16 *func_002A2220(ScriptThread *th, s16 *pc)
         {
             s32 o2 = pc[2];
             /* DEBT(REG): Reuse v0 for the second operand address. */
-            register float *p2 __asm__("$2") = (float *)((u8 *)sub + o2);
+            register float *p2 __asm__("$2") = OPUS_FLOAT_AT(sub, o2);
             /* DEBT(ORDER): Keep p2 live here to preserve instruction scheduling. */
             __asm__("" : "+r"(p2));
             f = *p2;
@@ -916,7 +917,7 @@ s16 *func_002A3678(ScriptThread *o, s16 *p)
         p += 1;
         break;
     case 0x7000:
-        func_002B2730((int)*(float *)((u8 *)t + p[1]) << 8);
+        func_002B2730((int)*OPUS_FLOAT_AT(t, p[1]) << 8);
         p += 2;
         break;
     case 0x4000:

@@ -2,6 +2,7 @@
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
 #define MsCameraSetScrDpt _hdr_MsCameraSetScrDpt
 #include "common.h"
+#include "ffx/opus_operand.h"
 #include "ffx/dma_channel.h"
 #include "ffx/gs_env.h"
 #include "vu0.h"
@@ -580,25 +581,21 @@ void op_et_encount_effect_on(int a, int b)
 
 u16 *opu_unit_max(ScriptThread *th, u16 *pc) {
     s16 max = pc[1];
-    s16 n = max - *(u16 *)((u8 *)th + 0x334);
-    u8 *p = *(u8 **)((u8 *)th + 0x320) + (*(u16 *)((u8 *)th + 0x334) << 8);
+    s16 n = max - th->pool.slots.count;
+    ScriptSub *p = th->pool.slots.subs + th->pool.slots.count;
 
-    for (; n > 0; n--, p += 0x100) {
-        *(u_long128 *)p = 0;
+    for (; n > 0; n--, p++) {
+        u_long128 *tasks = &p->tasks.packed;
+        *tasks = 0;
     }
     pc += 2;
-    *(s16 *)((u8 *)th + 0x334) = max;
+    th->pool.slots.count = max;
     return pc;
 }
 
-/* operand 1 is a signed byte offset from the opcode word. DEBT(CAST): byte arithmetic on a u16 stream */
-#define SCRIPT_JUMP(pc) ((u16 *)((char *)(pc) + (s16)(pc)[1]))
-
 u16 *func_0029B9B0(ScriptThread *th, u16 *pc) {
-    return SCRIPT_JUMP(pc);
+    return opusJumpAt(pc, 1);
 }
-
-#define SCRIPT_JUMP_AT_2(pc, idx) ((u16 *)((char *)(pc) + (s16)(pc)[idx]))
 
 extern u8 D_00703FFA;
 extern u32 D_00551CBC;
@@ -877,7 +874,7 @@ u16 *opu_jump_etc2(ScriptThread *th, u16 *pc)
         func_002967E8(th, pc);
         if (MsGetChrFly(sub->b18) != 0) {
             if (inv == 0) {
-                pc = SCRIPT_JUMP(pc);
+                pc = opusJumpAt(pc, 1);
             } else {
                 pc += 2;
             }
@@ -885,14 +882,14 @@ u16 *opu_jump_etc2(ScriptThread *th, u16 *pc)
             if (inv == 0) {
                 pc += 2;
             } else {
-                pc = SCRIPT_JUMP(pc);
+                pc = opusJumpAt(pc, 1);
             }
         }
         break;
     case 0x1000:
         func_002967E8(th, pc);
         if (MsGetDamageResult(e->key, sub->b18, 0, 0, (int *)th) == 1) {
-            pc = SCRIPT_JUMP(pc);
+            pc = opusJumpAt(pc, 1);
         } else {
             pc += 2;
         }
@@ -900,7 +897,7 @@ u16 *opu_jump_etc2(ScriptThread *th, u16 *pc)
     case 0x2000:
         func_002967E8(th, pc);
         if (sub->b18 < 8) {
-            pc = SCRIPT_JUMP(pc);
+            pc = opusJumpAt(pc, 1);
         } else {
             pc += 2;
         }
@@ -919,13 +916,13 @@ u16 *opu_jump_etc2(ScriptThread *th, u16 *pc)
                 if (cur != prev) {
                     if (cur == 2) {
                         if (prev == 0) {
-                            pc = SCRIPT_JUMP(pc);
+                            pc = opusJumpAt(pc, 1);
                         }
                         re->b16 = cur;
                         break;
                     } else if (cur == 0) {
                         if (prev == 2) {
-                            pc = SCRIPT_JUMP_AT(pc, 2);
+                            pc = opusJumpAt(pc, 2);
                         }
                         re->b16 = 0;
                         break;
@@ -961,7 +958,7 @@ u16 *opu_jump_etc2(ScriptThread *th, u16 *pc)
                 }
                 if (re->key == 0x1123) {
 do_jump:
-                    pc = SCRIPT_JUMP(pc);
+                    pc = opusJumpAt(pc, 1);
                     goto done;
                 }
             }
@@ -972,7 +969,7 @@ do_jump:
         if (Sg_MemGetMaxFree(0) >= 0x1E0000 || Sg_MemGetMaxFree(1) >= 0x1E0000 || Sg_MemGetMaxFree(2) >= 0x1E0000) {
             pc += 2;
         } else {
-            pc = SCRIPT_JUMP(pc);
+            pc = opusJumpAt(pc, 1);
         }
         break;
     case 0x6000:
@@ -980,7 +977,7 @@ do_jump:
         idx = opus_get_chr_status_index(owu_chr_hd[sub->b18], 0, 0);
         re = &owu_chr_status[idx];
         if (re->statusFlags & OP_STATUS_STONE) {
-            pc = SCRIPT_JUMP(pc);
+            pc = opusJumpAt(pc, 1);
         } else {
             pc += 2;
         }
@@ -992,7 +989,7 @@ done:
 
 u16 *func_0029C338(ScriptThread *th, u16 *pc) {
     th->sub->stk[th->sp] = pc + 2;
-    return SCRIPT_JUMP(pc);
+    return opusJumpAt(pc, 1);
 }
 
 u16 *func_0029C360(ScriptThread *th) {
@@ -1016,8 +1013,7 @@ u16 *func_0029C3C8(ScriptThread *th, u16 *pc) {
     return pc + 1;
 }
 
-int MsGetDamageInfo(int a, int b, void *x, void *y, void *z);
-float opus_cscale_get(int id, int flag);
+int MsGetDamageInfo(int a, int b, int *x, int *y, int *z);
 
 u16 *func_0029C3D0(ScriptThread *th, u16 *pc) {
     u16 flags = th->flags;
@@ -1042,7 +1038,7 @@ u16 *func_0029C3D0(ScriptThread *th, u16 *pc) {
         if (r != 0) {
             pc += 2;
         } else {
-            pc = SCRIPT_JUMP(pc);
+            pc = opusJumpAt(pc, 1);
         }
         break;
     case 0x400:
@@ -1051,7 +1047,7 @@ u16 *func_0029C3D0(ScriptThread *th, u16 *pc) {
         sub->control.loopcnt[idx] = arg + r;
         break;
     case 0x600:
-        f = *(float *)((char *)sub + arg);
+        f = *OPUS_FLOAT_AT(sub, arg);
         pc += 2;
         sub->control.loopcnt[idx] = f;
         break;
@@ -1077,7 +1073,7 @@ u16 *func_0029C550(ScriptThread *th, u16 *pc) {
 
     cnt += th->flags >> 12;
     if (--*cnt != 0) {
-            return SCRIPT_JUMP(pc);
+            return opusJumpAt(pc, 1);
     }
     return pc + 2;
 }
@@ -1152,7 +1148,7 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
         if ((u8)r < 0x20) {
             pc += 2;
         } else {
-            pc = SCRIPT_JUMP(pc);
+            pc = opusJumpAt(pc, 1);
         }
         break;
     }
@@ -1164,7 +1160,7 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
         w = MsGetWeaponHandle(sub->b18, 0);
     weapon_common:
         if (w == 0) {
-            pc = SCRIPT_JUMP(pc);
+            pc = opusJumpAt(pc, 1);
         } else {
             int idx = opus_get_chr_status_index(w, 0, 0);
             if (idx >= 0) {
@@ -1256,7 +1252,7 @@ u16 *opu_en_on(ScriptThread *th, u16 *pc)
     case 0x8000: {
         int mode = (s16)pc[1];
         u8 ofs = ((u8 *)pc)[4];
-        float *fp = (float *)((u8 *)sub + ofs);
+        float *fp = OPUS_FLOAT_AT(sub, ofs);
         if (mode < 2) {
             on = graphicLevelGetNameHash(chr, mode);
             if (ofs != 0) {
@@ -1394,7 +1390,7 @@ u16 *func_0029CBD0(ScriptThread *arg0, u16 *pc)
         break;
     case 12:
         if (cam != 0 && func_001A6828(cam) != 0) {
-            return SCRIPT_JUMP(pc);
+            return opusJumpAt(pc, 1);
         }
         break;
     }
@@ -1561,7 +1557,7 @@ u16 *func_0029D3A8(ScriptThread *th, u16 *pc)
     switch ((s16)pc[1]) {
     case 1:
         if (th->updatesPaused != 0) {
-            pc = SCRIPT_JUMP_AT(pc, 2);
+            pc = opusJumpAt(pc, 2);
         } else {
             pc += 3;
         }
@@ -1573,7 +1569,7 @@ u16 *func_0029D3A8(ScriptThread *th, u16 *pc)
         D_0054B7C0.z = sub->pos[2];
         break;
     case 3:
-        func_0029D9C0(th, sub, SCRIPT_JUMP_AT(pc, 2));
+        func_0029D9C0(th, sub, opusJumpAt(pc, 2));
         pc += 3;
         break;
     case 4:
@@ -1715,19 +1711,18 @@ u16 *opu_ffx(ScriptThread *th, u16 *pc)
     return pc;
 }
 
-/* DEBT(CAST): bytecode stream read as raw bytes */
-u8 *func_0029D838(ScriptThread *o, u8 *p)
+u16 *func_0029D838(ScriptThread *o, u16 *p)
 {
-    int a = *(u16 *)(p + 2);
+    int a = p[1];
 
     switch ((s16)o->flags & 0xF000) {
     case 0:
         AtelSetEffectFlag(a);
-        p += 4;
+        p += 2;
         break;
     case 0x1000:
         if (func_0014AA50(a) != 0) {
-            p += 4;
+            p += 2;
         } else {
             o->f210 = 1;
         }

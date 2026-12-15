@@ -1,5 +1,6 @@
 /* tu_325 0x2b0fc0-0x2b1720: medium; ~opf (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/opus_operand.h"
 #include "ffx/q7.h"
 #include "ffx/w10.h"
 #include "ffx/r6.h"
@@ -182,18 +183,12 @@ int func_002B1170(ScriptThread *th, int a1)
 }
 
 
-static inline float opfValue(ScriptSub *sub, s8 offset)
-{
-    /* DEBT(CAST): the script encodes an aligned float as a signed byte displacement. */
-    return *(float *)((u8 *)sub + offset);
-}
-
 static inline int opfCircle(ScriptThread *th, int a1, int xy)
 {
     ScriptSub *s = th->sub;
-    float angle = opfValue(s, s->motion.offset[0]);
-    float radius = opfValue(s, s->motion.offset[1]);
-    float height = (s->motion.offset[2] != 0) ? opfValue(s, s->motion.offset[2]) : 0.0f;
+    float angle = *OPUS_FLOAT_AT(s, s->motion.offset[0]);
+    float radius = *OPUS_FLOAT_AT(s, s->motion.offset[1]);
+    float height = (s->motion.offset[2] != 0) ? *OPUS_FLOAT_AT(s, s->motion.offset[2]) : 0.0f;
     int ang = (int)angle & 0xFFF;
     int sineAxis = xy ? 1 : 0;
     int cosineAxis = xy ? 0 : 2;
@@ -338,7 +333,7 @@ void opf_spl_gw(ScriptThread *th)
         func_00120108(D_00575AC0);
         func_002EA328(1);
     }
-    op_spline_xyz(th->result.v00, opfValue(sub, sub->motion.offset[2]) * (1.0f / 256.0f), sp->points, sp->table, sp->count);
+    op_spline_xyz(th->result.v00, *OPUS_FLOAT_AT(sub, sub->motion.offset[2]) * (1.0f / 256.0f), sp->points, sp->table, sp->count);
     if (sp->local != 0) {
         func_002B5978(sub->pos, th->result.v00, 16.0f);
     } else {

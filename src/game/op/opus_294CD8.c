@@ -1,6 +1,7 @@
 /* tu_315 0x294cd8-0x2967e8: medium; ~opus (config/tu_map.tsv) */
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
 #include "common.h"
+#include "ffx/opus_operand.h"
 #include "ffx/r6.h"
 #include "ffx/w9.h"
 #include "ffx/q6.h"
@@ -381,7 +382,7 @@ u16 *func_00295418(ScriptThread *th, u16 *pc)
         pc += 2;
         break;
     case 0x2000:
-        th->f210 = *(float *)((char *)sub + (s16)pc[1]); /* DEBT(CAST): operand is a byte offset into the sub */
+        th->f210 = *OPUS_FLOAT_AT(sub, (s16)pc[1]);
         pc += 2;
         break;
     case 0x3000:
@@ -415,9 +416,14 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
     ScriptSub *sub = th->sub;
     ScriptSub *tgt;
     u16 flags = th->flags;
-    register u32 raw __asm__("$6");
-    register s32 op1 __asm__("$3");
+    register u32 raw __asm__("$6"); /* DEBT(REG): Keep both packed offsets in a2 until dispatch. */
+    register s32 op1 __asm__("$3"); /* DEBT(REG): Extract the signed offset in v1 before reusing it for the destination. */
     s16 op2;
+    register u32 hi __asm__("$4"); /* DEBT(REG): Use a0 for the upper byte before resolving the target. */
+    float *source;
+    float temp;
+    register float *dst __asm__("$3"); /* DEBT(REG): All copies converge on the store through v1. */
+    float v;
 
     if (flags & 0x400) {
         tgt = opus_no_get(&th->pool, sub, (s16)pc[1]);
@@ -432,82 +438,69 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
     op2 = pc[2];
     switch (flags & 0xF000) {
     case 0x0000: {
-        register float val __asm__("$f1") = (float)op2;
-        register float *dst __asm__("$2") = (float *)((u8 *)tgt + op1);
-        __asm__("" : "+r"(dst) : "f"(val));
+        temp = (float)op2;
+        source = OPUS_FLOAT_AT(tgt, op1);
         pc += 3;
-        *dst = val;
+        *source = temp;
         break;
     }
     case 0x1000: {
-        register u32 hi __asm__("$4") = raw >> 24;
-        register float *src __asm__("$2") = (float *)((u8 *)tgt + hi);
-        register float *dst __asm__("$3") = (float *)((u8 *)tgt + (op1 & 0xFF));
-        register float v __asm__("$f0");
-        __asm__("" : "+r"(src), "+r"(dst));
-        v = *src;
-        __asm__("" : "+r"(pc) : "f"(v));
+        hi = raw >> 24;
+        source = OPUS_FLOAT_AT(tgt, hi);
+        dst = OPUS_FLOAT_AT(tgt, op1 & 0xFF);
+        v = *source;
         pc += 2;
-        goto store_f0;
+        goto storeValue;
     }
     case 0x2000: {
-        register u32 hi __asm__("$4") = raw >> 24;
-        register float *p0 __asm__("$2") = (float *)((u8 *)tgt + hi);
-        float *p1 = (float *)((u8 *)tgt + (op1 & 0xFF));
+        float *p1;
         float tmp0;
-        register float tmp1 __asm__("$f1");
-        __asm__("" : "+r"(p0), "+r"(p1));
-        tmp0 = *p0;
-        __asm__("" : "+r"(pc) : "f"(tmp0));
+        hi = raw >> 24;
+        source = OPUS_FLOAT_AT(tgt, hi);
+        p1 = OPUS_FLOAT_AT(tgt, op1 & 0xFF);
+        tmp0 = *source;
+        __asm__("" : "+r"(pc) : "f"(tmp0)); /* DEBT(ORDER): Read the first value before advancing the cursor. */
         pc += 2;
-        __asm__("" : "+r"(p1) : "r"(pc));
-        tmp1 = *p1;
+        __asm__("" : "+r"(p1) : "r"(pc)); /* DEBT(ORDER): Advance the cursor before fetching the swap partner. */
+        temp = *p1;
         *p1 = tmp0;
-        *p0 = tmp1;
+        *source = temp;
         break;
     }
     case 0x3000: {
-        register u32 hi __asm__("$4") = raw >> 24;
-        register float *src __asm__("$2") = (float *)((u8 *)tgt + hi);
-        register float *dst __asm__("$3");
-        register float v __asm__("$f0");
+        hi = raw >> 24;
+        source = OPUS_FLOAT_AT(tgt, hi);
         op1 &= 0xFF;
-        dst = (float *)((u8 *)sub + op1);
-        __asm__("" : "+r"(src) : "r"(dst));
-        v = *src;
-        __asm__("" : "+r"(pc) : "f"(v));
+        dst = OPUS_FLOAT_AT(sub, op1);
+        v = *source;
+        __asm__("" : "+r"(pc) : "f"(v)); /* DEBT(ORDER): Load the target value before advancing the cursor. */
         pc += 2;
-        goto store_f0;
+        goto storeValue;
     }
     case 0x4000: {
-        register u32 hi __asm__("$4");
         float *src;
-        register float *dst __asm__("$3");
-        register float v __asm__("$f0");
         op1 &= 0xFF;
         hi = raw >> 24;
-        __asm__("" : "+r"(hi) : "r"(op1));
-        src = (float *)((u8 *)sub + op1);
+        __asm__("" : "+r"(hi) : "r"(op1)); /* DEBT(ORDER): Mask the local offset before using the target offset. */
+        src = OPUS_FLOAT_AT(sub, op1);
         pc += 2;
-        __asm__("" : "+r"(src) : "r"(pc));
+        __asm__("" : "+r"(src) : "r"(pc)); /* DEBT(ORDER): Advance the cursor before reading the local value. */
         v = *src;
-        dst = (float *)((u8 *)tgt + hi);
-        goto store_f0;
+        dst = OPUS_FLOAT_AT(tgt, hi);
+        goto storeValue;
     }
     case 0x5000: {
         float *src;
-        register float *dst __asm__("$3");
-        register float v __asm__("$f0");
         op1 &= 0xFF;
         pc += 2;
-        src = (float *)((u8 *)sub + op1);
+        src = OPUS_FLOAT_AT(sub, op1);
         v = *src;
-        dst = (float *)((u8 *)tgt + op1);
+        dst = OPUS_FLOAT_AT(tgt, op1);
         v = -v;
-    store_f0:
+    }
+    storeValue:
         *dst = v;
         break;
-    }
     }
     if (flags & 0x200) {
         jtbl_00373518[tgt->bBA](th, pc);
@@ -546,8 +539,8 @@ u16 *opu_gw(ScriptThread *th, u16 *pc)
         float *p1;
         dst_off = bp[2];
         __asm__("" : : "r"(dst_off));
-        p0 = (float *)((u8 *)dst + o1);
-        p1 = (float *)((u8 *)src + o2);
+        p0 = OPUS_FLOAT_AT(dst, o1);
+        p1 = OPUS_FLOAT_AT(src, o2);
         __asm__("" : "+r"(p1) : "r"(p0));
         a = *p0;
         b = *p1;
@@ -558,11 +551,11 @@ u16 *opu_gw(ScriptThread *th, u16 *pc)
         register float *p0 __asm__("$2");
         b = (float)imm;
         dst_off = bp[4];
-        p0 = (float *)((u8 *)src + o5);
+        p0 = OPUS_FLOAT_AT(src, o5);
         __asm__("" : "+r"(p0));
         a = *p0;
     }
-    dp = (float *)((u8 *)dst + dst_off);
+    dp = OPUS_FLOAT_AT(dst, dst_off);
     switch (flags & 0xF000) {
     case 0x0000:
         *dp = a + b;
@@ -614,12 +607,12 @@ u8 *func_00295890(ScriptThread *th, u8 *pc)
     }
     if (flags & 0x800) {
         step = 6;
-        a = *(float *)((u8 *)sub + p[4]);
-        b = *(float *)((u8 *)sub + p[5]);
+        a = *OPUS_FLOAT_AT(sub, p[4]);
+        b = *OPUS_FLOAT_AT(sub, p[5]);
     } else {
         step = 8;
         b = (float)*(s16 *)(p + 6);
-        a = *(float *)((u8 *)sub + *(u16 *)(p + 4));
+        a = *OPUS_FLOAT_AT(sub, *(u16 *)(p + 4));
     }
     switch (flags & 0xF000) {
     case 0x0000: {
@@ -678,33 +671,33 @@ u8 *func_00295890(ScriptThread *th, u8 *pc)
     return orig_pc + *(s16 *)(orig_pc + 2);
 }
 
-s32 _opu_MsGetDamageInfo(s32, s32, void *, void *, void *) __asm__("MsGetDamageInfo");
+int MsGetDamageInfo(int a, int b, int *x, int *y, int *z);
 
 u16 *opu_gw_etc(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
     s32 op = (s16)th->flags & 0xF000;
     OpEffectStatus *es = &owu_eff_status[sub->h14];
-    register u32 off __asm__("$6") = ((u8 *)pc)[2];
-    float *dp = (float *)((u8 *)sub + off);
+    register u32 off __asm__("$6") = ((u8 *)pc)[2]; /* DEBT(REG): Address the result field through a2 before dispatch. */
+    float *dp = OPUS_FLOAT_AT(sub, off);
     s32 val;
 
     switch (op) {
     case 0x0000: {
-        register s32 b __asm__("$6") = ((u8 *)es)[8];
+        register s32 b __asm__("$6") = es->targetCount; /* DEBT(REG): Reuse a2 for the target count before converting it to float. */
         pc += 2;
         *dp = (float)b;
         break;
     }
     case 0x1000: {
-        register float s __asm__("$f12") = 0.00390625f;
+        register float s __asm__("$f12") = 0.00390625f; /* DEBT(REG): Scale the random range in the argument register f12. */
         float v = (float)(s16)pc[2];
         pc += 3;
         *dp += func_002B3DB0(v * s);
         break;
     }
     case 0x2000:
-        val = _opu_MsGetDamageInfo(*(s32 *)es, ((u8 *)sub)[0x18], 0, 0, 0);
+        val = MsGetDamageInfo(es->key, sub->b18, 0, 0, 0);
         pc += 2;
         goto set_int;
     case 0x3000: {
@@ -722,22 +715,22 @@ u16 *opu_gw_etc(ScriptThread *th, u16 *pc)
         break;
     }
     case 0x4000: {
-        register s32 lo_i __asm__("$3") = (s16)pc[2];
-        float cur = *(float *)dp;
+        register s32 lo_i __asm__("$3") = (s16)pc[2]; /* DEBT(REG): Load the lower bound in v1 before conversion. */
+        float cur = *dp;
         float lo = (float)lo_i;
         s32 hi_i;
-        register float hi __asm__("$f0");
-        __asm__ volatile("" : "+f"(lo), "+f"(cur));
+        register float hi __asm__("$f0"); /* DEBT(REG): Compare the upper bound in f0. */
+        __asm__ volatile("" : "+f"(lo), "+f"(cur)); /* DEBT(ORDER): Read the current value and lower bound before the upper bound. */
         hi_i = (s16)pc[3];
         hi = (float)hi_i;
-        __asm__(".set mips3");
+        __asm__(".set mips3"); /* DEBT(ORDER): Keep the original MIPS III floating point comparisons. */
         if (cur < lo) {
             cur = lo;
         }
         if (cur > hi) {
             cur = hi;
         }
-        __asm__(".set mips4");
+        __asm__(".set mips4"); /* DEBT(ORDER): Restore the translation unit ISA after the clamp. */
         *dp = cur;
         pc += 4;
         break;
