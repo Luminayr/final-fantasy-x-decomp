@@ -46,7 +46,6 @@ static __inline__ void call_32858(void *a, void *b) {
 
 static __inline__ void call_38348(void *a, void *b, void *c, void *d, void *e, void *f) {
     /* DEBT(FAKE): pin v0 for 38348 message at 16(sp) */
-    /* DEBT(ORDER): volatile store on m[0] preserves sw order for 38348 message */
     void *m[6];
     register void **v0 __asm__("$2") = m;
     *(void *volatile *)&m[0] = a;
@@ -79,7 +78,7 @@ void ovl_09374_30f40(u8 *ctx, int idx) {
 
     {
         /* DEBT(FAKE): pin a2/v1 for 38348 message */
-        /* DEBT(ORDER): volatile float store keeps 1.0f before 38348 message */
+        /* DEBT(ORDER): float store keeps 1.0f before 38348 message */
         register void *p370 __asm__("$6") = g_ovl_ptr_370;
         *(volatile float *)(ctx + 1484) = 1.0f;
         p2ff0 = g_ovl_dat_2ff0;

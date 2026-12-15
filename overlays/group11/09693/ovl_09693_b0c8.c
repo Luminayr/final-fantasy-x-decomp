@@ -54,7 +54,7 @@ loop:
             s4->common.scale.v.x = 1.0f;
             s4->common.scale.v.y = 1.0f;
             s4->common.scale.v.z = 1.0f;
-            *(volatile float *)&s4->common.scale.v.w = 130.0f;
+            *(float *)&s4->common.scale.v.w = 130.0f;
 
             {
                 void **p = &args[P6_SECOND];
@@ -99,7 +99,7 @@ loop:
         s4->common.secondScale.v.x = 1.0f;
         s4->common.secondScale.v.y = 1.0f;
         s4->common.secondScale.v.z = 1.0f;
-        *(volatile float *)&s4->common.secondScale.v.w = 600.0f;
+        *(float *)&s4->common.secondScale.v.w = 600.0f;
 
         {
             void **p = args;

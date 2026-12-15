@@ -23,7 +23,7 @@ void func_01B04280(Update *ctx)
 {
     EffectNode *o = ctx->node;
     float scale[4];
-    volatile int framePair[4];
+    int framePair[4];
     Slot80 *pobj = &o->particle;
     EffectNode *msg[1];
 
@@ -56,7 +56,6 @@ void func_01B04280(Update *ctx)
     if (D_006A3BC4 == 0) {
         u32 flags = o->flags;
         if (flags & 1) {
-            /* DEBT(REG): retain the original VU interpolation operands. */
             int frames = o->remaining;
             float *end = o->dst40;
             /* DEBT(REG): Keep color in $6 for the VU0_LQC2_INPUTS operands. */

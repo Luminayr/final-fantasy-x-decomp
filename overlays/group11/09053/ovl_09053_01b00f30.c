@@ -107,8 +107,6 @@ void func_01B00F30(void *task)
          * priority above the hoisted Y-axis address, so the Z axis keeps $fp and the Y axis is spilled. */
         __asm__("" : : "r"(z_axis));
         func_01B03A88(D_01B05B60, position);
-        __asm__("" : : "r"(z_axis));
-        /* DEBT(ORDER): Keep the copied beam position in sequence state before the sound/event step. */
         __asm__ volatile("" : : "m"(D_01B05B60[0]));
         func_01B038E8(D_01B05B60);
     } else if (seg->trail.steps > 0) {

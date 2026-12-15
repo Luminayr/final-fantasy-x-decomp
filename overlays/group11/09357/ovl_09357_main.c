@@ -87,8 +87,7 @@ void func_01B00948(RcefObj *o)
 {
     func_001A4288(0);
     func_001A4310(1);
-    /* DEBT(ORDER): volatile rot[0] preserves sw/lwc1 interleaving before kick */
-    *(volatile float *)&o->rot[0] = 0.0f;
+    *(float *)&o->rot[0] = 0.0f;
     o->rot[1] = D_01B0111C;
     o->rot[2] = 0.0f;
     o->rot[3] = 0;
@@ -101,8 +100,7 @@ void func_01B00948(RcefObj *o)
 void func_01B009C8(RcefObj *o)
 {
     float v = func_001A3620(1, D_01B01118[1], D_01B01118[2], (float)D_01B01128 / 60.0f);
-    /* DEBT(ORDER): volatile counter load orders D_01B01128++ alongside rot[0..2] */
-    int c = *(volatile int *)&D_01B01128 + 1;
+    int c = *(int *)&D_01B01128 + 1;
     o->rot[1] = v;
     o->rot[0] = 0.0f;
     o->rot[2] = 0.0f;
@@ -147,8 +145,7 @@ void func_01B00B38(RcefObj *o)
 
 void func_01B00BC8(RcefObj *o)
 {
-    /* DEBT(ORDER): volatile rot[0] preserves sw/lwc1 interleaving before kick */
-    *(volatile float *)&o->rot[0] = 0.0f;
+    *(float *)&o->rot[0] = 0.0f;
     o->rot[1] = D_01B0111C;
     o->rot[2] = 0.0f;
     o->rot[3] = 0;
@@ -160,8 +157,7 @@ void func_01B00BC8(RcefObj *o)
 void func_01B00C30(RcefObj *o)
 {
     float v = func_001A3620(1, D_01B01118[1], D_01B01118[2], (float)D_01B0112C / 60.0f);
-    /* DEBT(ORDER): volatile counter load orders D_01B0112C++ alongside rot[0..2] */
-    int c = *(volatile int *)&D_01B0112C + 1;
+    int c = *(int *)&D_01B0112C + 1;
     o->rot[1] = v;
     o->rot[0] = 0.0f;
     o->rot[2] = 0.0f;

@@ -4,7 +4,6 @@
 
 static __inline__ TrailPoint4 *trailPosition(ModelTrail *trail, int index)
 {
-    /* DEBT(ORDER): Add the scaled index to the record before the position array offset. */
     return (TrailPoint4 *)(index * sizeof(TrailPoint4) + (u32)trail + (u32)&((ModelTrail *)0)->pos);
 }
 
@@ -158,7 +157,6 @@ draw_step:
                 register int cmp __asm__("$2");
                 int steps;
                 /* DEBT(FAKE): Reserve v0 with a dummy output during the steps reload. */
-                __asm__("" : "=r"(cmp));
                 steps = tr->steps;
                 /* DEBT(ORDER): Release v0 before the comparison. */
                 __asm__("" : : "r"(cmp));

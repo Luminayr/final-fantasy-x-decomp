@@ -106,7 +106,7 @@ void func_01B00728(void *res)
 void func_01B00798(P51Ent *e, int chr)
 {
     int v;
-    volatile int pad[4];
+    int pad[4];
 
     e->chr = chr;
     if (chr != 255) {

@@ -285,7 +285,7 @@ void func_01B09308(Arg9308 *arg)
             ((volatile Cmd6 *)c)->p14 = &D_01B00B70[0];
             ((volatile float *)&D_01B00B70[0].v20.f[0])[0] = 1.0f;
             ((volatile float *)&D_01B00B70[0].v20.f[0])[1] = 1.0f;
-            ((volatile Cmd6 *)c)->p08 = D_01B008A0;
+            ((Cmd6 *)c)->p08 = D_01B008A0;
             c->p0C = &D_01B00EA0;
             c->p10 = &D_01B00B10[0];
             c->p04 = D_01B00AC8;

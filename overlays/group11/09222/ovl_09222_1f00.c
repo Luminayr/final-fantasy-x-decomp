@@ -170,7 +170,7 @@ void ovl_09222_1f00(Arg8 *ctx)
 
             func_001C5E90(D_01B00418, -5, 0);
             {
-                register s16 two __asm__("$3") = 2;
+                s16 two = 2;
                 w->s560 = two;
             }
         }

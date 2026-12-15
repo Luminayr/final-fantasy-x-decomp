@@ -209,7 +209,7 @@ void ovl_09203_1858(OvlTask *task)
             func_001CE050(D_01B005F8, 0x98);
             st->w2C = 0;
             {
-                register unsigned int s __asm__("$3") = st->state + 1;
+                unsigned int s = st->state + 1;
                 st->state = s;
             }
         }

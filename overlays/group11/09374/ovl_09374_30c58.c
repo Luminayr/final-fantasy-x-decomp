@@ -63,7 +63,6 @@ void ovl_09374_30c58(void **arg) {
             }
             {
                 /* DEBT(FAKE): pin v1/a2/a1/a0/v0 for 36a58 message at 16(sp) */
-                /* DEBT(ORDER): volatile stores preserve sw/swc1 interleaving for 36a58 message */
                 float s = (fn_sys_1aced8() - 1.0f) * 0.6f + 0.9f;
                 int st = *(int *)(ctx + 2836);
                 void *p540 = g_ovl_dat_540;
