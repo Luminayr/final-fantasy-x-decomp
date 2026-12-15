@@ -798,8 +798,8 @@ void func_00272A28(ScriptWork *base, YanagiWaveKey *k, T6_PrEnt *ctx)
     draw.localMatrix = base->m10;
     draw.uv.offset.v = (s32)(w->v.offset * 65536.0f);
     draw.packet = D_006A3BCC;
-    draw.points = base->pts;
-    draw.normals = base->normals;
+    draw.geometry.tables.points = base->pts;
+    draw.geometry.tables.normals = base->normals;
     draw.x0A = 0;
     draw.x0C.word = 0;
     draw.x1C = 0;
@@ -1228,13 +1228,13 @@ void func_002735F8(ScriptWork *base_, YanagiGridKey *k_, T6_PrEnt *ctx_)
         draw.drawId = k->drawId;
     }
     draw.lightColors = D_006A3B70;
-    draw.points = base->pts;
+    draw.geometry.tables.points = base->pts;
     draw.lightPositions = D_006A3B30;
     draw.uv.offset.u = (s32)(w->u.offset * 65536.0f);
     nz = (s32)(k->radius / stepz + 1.0f);
     nx = (s32)(k->radius / stepx + 1.0f);
     draw.uv.offset.v = (s32)(w->v.offset * 65536.0f);
-    draw.normals = base->normals;
+    draw.geometry.tables.normals = base->normals;
     draw.x0A = 0;
     draw.x0C.word = 0;
     draw.x1C = 0;
@@ -1475,6 +1475,7 @@ void func_00274740(ScriptWork *base, SimulationEvent *k, T6_PrEnt *ctx)
     OpMdDrawReq *draw;
     u32 packetAddress;
     T6_LtPt *points;
+    void *normals;
 
     w = SLOT_WORK(YanagiSimulationWork, base, ctx, 2);
     if (k->model == 0xFFFF) {
@@ -1532,10 +1533,11 @@ void func_00274740(ScriptWork *base, SimulationEvent *k, T6_PrEnt *ctx)
     }
     draw->x1C = 0;
     packetAddress = *(u32 *)&D_006A3BCC; /* DEBT(CAST): read the packet address as an EE word to retain the original load order */
+    normals = base->normals;
     points = base->pts;
     draw->packet = (u8 *)packetAddress;
-    draw->points = points;
-    draw->normals = base->normals;
+    draw->geometry.tables.points = points;
+    draw->geometry.tables.normals = normals;
     draw->localMatrix = base->m10;
     sim = ((SimulationHandle *)w)->simulation;
     draw->x44 = 0;
@@ -2057,10 +2059,10 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
     draw.lightPositions = D_006A3B30;
     {
         register T6_LtPt *s90 __asm__("$5") = base->pts; /* DEBT(REG): stage the point table in a1 before setting up the draw call */
-        draw.points = s90;
+        draw.geometry.tables.points = s90;
     }
     draw.lightColors = D_006A3B70;
-    draw.normals = base->normals;
+    draw.geometry.tables.normals = base->normals;
     draw.uv.offset.u = (s32)(w->u * 65536.0f);
     draw.x0A = 0;
     draw.uv.offset.v = (s32)(w->v * 65536.0f);

@@ -4,9 +4,6 @@
 #include "ffx/types.h"
 #include "ffx/mdc_model.h"
 
-/* DEBT(CAST): EE callbacks clear points and normals with a single aligned sd. */
-#define OP_MD_CLEAR_POINTS(req) (*(u64 *)&(req)->points = 0)
-
 u8 *op1_mdc_draw(MdcHdr *mdc, OpMdDrawReq *req, void *model, void *local, void *camera);
 void func_002B0228(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, ScriptSub *sub, const s16 *args);
 void func_002B0400(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, ScriptSub *sub, const s16 *args);

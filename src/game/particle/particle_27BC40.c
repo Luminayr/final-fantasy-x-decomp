@@ -54,7 +54,7 @@ extern Vec4 D_006A3B70[4];
         __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
     }
 
-void func_0027BCB8(char *base, R6Src *k, T6_PrEnt *ctx)
+void func_0027BCB8(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     float mat[16] __attribute__((aligned(16)));
@@ -70,7 +70,7 @@ void func_0027BCB8(char *base, R6Src *k, T6_PrEnt *ctx)
         func_0027BC40(k, w);
     }
     if (D_006A3BC4 == 0) {
-        if (k->triggerTime == *(u32 *)(base + 0xC)) {
+        if (k->triggerTime == (u32)base->frameTime) {
             w->f8 += k->fC;
             w->fC += k->f10;
             w->f14 += k->f18;
@@ -108,7 +108,7 @@ void func_0027BCB8(char *base, R6Src *k, T6_PrEnt *ctx)
     if (k->b25 != 0) {
         draw.flags = (draw.flags & ~0x10) | 0x2000;
         draw.x30 = mat;
-        func_002DCE38(mat, D_006A39B0, base + 0x10);
+        func_002DCE38(mat, D_006A39B0, base->m10);
     } else {
         draw.x30 = 0;
     }
@@ -127,13 +127,13 @@ void func_0027BCB8(char *base, R6Src *k, T6_PrEnt *ctx)
     } else {
         draw.x44 = 0;
     }
-    draw.matrix = base + 0x50;
+    draw.matrix = base->m50;
     draw.lightColors = D_006A3B70;
     draw.lightPositions = D_006A3B30;
-    draw.localMatrix = base + 0x10;
+    draw.localMatrix = base->m10;
     draw.packet = D_006A3BCC;
-    draw.points = *(T6_LtPt **)(base + 0x90);
-    draw.normals = *(void **)(base + 0x94);
+    draw.geometry.tables.points = base->pts;
+    draw.geometry.tables.normals = base->normals;
     draw.x1C = 0;
     draw.x40 = 0;
     D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
@@ -163,7 +163,7 @@ void func_0027C098(void) {
 
 extern u8 D_006A3960[];
 
-void func_0027C0A0(char *base, R6Src *k, T6_PrEnt *ctx)
+void func_0027C0A0(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     float mat0[16] __attribute__((aligned(16)));
@@ -182,7 +182,7 @@ void func_0027C0A0(char *base, R6Src *k, T6_PrEnt *ctx)
         func_0027C028(k, w);
     }
     if (D_006A3BC4 == 0) {
-        if (k->triggerTime == *(u32 *)(base + 0xC)) {
+        if (k->triggerTime == (u32)base->frameTime) {
             w->f8 += k->fC;
             w->fC += k->f10;
             w->f14 += k->f18;
@@ -204,7 +204,7 @@ void func_0027C0A0(char *base, R6Src *k, T6_PrEnt *ctx)
     mat2[12] = -mat2[12];
     mat2[13] = -mat2[13];
     mat2[14] = -mat2[14];
-    func_002DCE38(mat0, mat2, base + 0x10);
+    func_002DCE38(mat0, mat2, base->m10);
     func_002DCE38(mat1, D_006A3AB0, mat0);
     draw.flags = 0;
     if (k->flags22 & 2) {
@@ -251,8 +251,8 @@ void func_0027C0A0(char *base, R6Src *k, T6_PrEnt *ctx)
     draw.lightPositions = D_006A3B30;
     draw.localMatrix = mat0;
     draw.packet = D_006A3BCC;
-    draw.points = *(T6_LtPt **)(base + 0x90);
-    draw.normals = *(void **)(base + 0x94);
+    draw.geometry.tables.points = base->pts;
+    draw.geometry.tables.normals = base->normals;
     draw.x1C = 0;
     draw.x40 = 0;
     D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);

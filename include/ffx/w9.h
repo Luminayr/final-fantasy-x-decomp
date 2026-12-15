@@ -7,6 +7,9 @@
 #include "ffx/globals.h"
 #include "ffx/funcs.h"
 
+void func_00282E68(ScriptWork *base, s32 modelIndex, void *color, s32 arg3, s32 uOffset,
+                   s32 vOffset, u8 flags, void *arg7, u16 *scale, s32 arg9);
+
 /* DEBT(CAST): work-area element types unknown, accessed at base + slot offset + literal */
 #define SLOT_WORK(type, base, ctx, i) \
     ((type *)((char *)(base) + ((ctx)->slot[i] + (int)sizeof(ScriptWork))))

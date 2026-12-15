@@ -1827,7 +1827,7 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, EncGrid *p_arg)
             *(volatile u32 *)&ctx->x1C = 0;
             ctx->x0C.word = wC;
         }
-        OP_MD_CLEAR_POINTS(ctx);
+        ctx->geometry.packed = 0;
         *(volatile u32 *)&ctx->x44 = 0;
         {
             u32 w40 = sub->data.draw.params.word;
@@ -2822,8 +2822,8 @@ void func_002AAF30(void *models, void *command)
                     func_002B56D8(m_110, m_110, m_d0);
                     w8 = (u32)p->vertices;
                     wC = (u32)p->normals;
-                    ctx->points = (T6_LtPt *)w8;
-                    ctx->normals = (void *)wC;
+                    ctx->geometry.tables.points = (T6_LtPt *)w8;
+                    ctx->geometry.tables.normals = (void *)wC;
                     op1_md_draw((OmdH *)(p->model), ctx);
                     n = a0->count;
                 }
@@ -2911,8 +2911,8 @@ void func_002AB178(void *models, void *command)
                     func_002B56D8(m_110, m_110, m_d0);
                     {
                         float f = no->f4C * 16.0f;
-                        ctx->points = (T6_LtPt *)(u32)p->vertices;
-                        ctx->normals = p->normals;
+                        ctx->geometry.tables.points = (T6_LtPt *)(u32)p->vertices;
+                        ctx->geometry.tables.normals = p->normals;
                         func_002CA930(p->model, ctx, tex, f);
                     }
                     n = a0->count;

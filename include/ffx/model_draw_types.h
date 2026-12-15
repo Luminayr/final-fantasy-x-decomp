@@ -29,8 +29,14 @@ typedef struct OpMdDrawReq {
     void *localMatrix;
     void *x30;
     u8 *packet;
-    struct T6_LtPt *points;
-    void *normals;
+    /* A null pair selects the model's own vertex and normal tables. */
+    union {
+        struct {
+            struct T6_LtPt *points;
+            void *normals;
+        } tables;
+        unsigned long packed;
+    } geometry;
     u32 x40;
     void *x44;
     u32 x48;

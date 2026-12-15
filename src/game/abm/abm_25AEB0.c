@@ -915,8 +915,8 @@ void func_0025CB68(void)
     placement = placementMatrix;
     param.x1C = 0;
     param.x0A = 0;
-    param.normals = 0;
-    param.points = 0;
+    param.geometry.tables.normals = 0;
+    param.geometry.tables.points = 0;
     param.x0C.word = 0;
     param.uv.packed = 0;
     param.x40 = 0;
@@ -1185,8 +1185,8 @@ void func_0025D050(void)
     placement = placementMatrix;
     param.x1C = 0;
     param.x0A = 0;
-    param.normals = 0;
-    param.points = 0;
+    param.geometry.tables.normals = 0;
+    param.geometry.tables.points = 0;
     param.x0C.word = 0;
     param.uv.packed = 0;
     param.x40 = 0;
@@ -2439,8 +2439,8 @@ void func_0025F770(void)
     param.x44 = placement;
     param.x1C = 0;
     param.x0A = 0;
-    param.normals = 0;
-    param.points = 0;
+    param.geometry.tables.normals = 0;
+    param.geometry.tables.points = 0;
     param.x0C.word = 0;
     param.uv.packed = 0;
     param.x40 = 0;
@@ -2520,12 +2520,18 @@ void func_0025F898(void)
     param.x1C = 0;
     ang0 = (*(u16 *)(base + offsetof(GlobalWork, frameCounter)) << 11) & 0xFFFF;
     e = lpamng->points;
-    param.normals = 0;
+    {
+        void **normals = &param.geometry.tables.normals;
+        *normals = 0;
+    }
     view = viewMatrix;
     param.drawId = 0x48;
     placement = placementMatrix;
     param.x0A = 0;
-    param.points = 0;
+    {
+        T6_LtPt **points = &param.geometry.tables.points;
+        *points = 0;
+    }
     param.x0C.word = 0;
     param.uv.packed = 0;
     param.x40 = 0;

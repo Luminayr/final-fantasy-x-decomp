@@ -151,8 +151,8 @@ void func_01B00988(void)
     p->x1F = 0;
     p->matrix = 0;
     mdcRequest(p)->packet = 0;
-    mdcRequest(p)->points = 0;
-    mdcRequest(p)->x3C = 0;
+    mdcRequest(p)->geometry.tables.points = 0;
+    mdcRequest(p)->geometry.tables.normals = 0;
     p->x40 = 0;
     mdcRequest(p)->x44 = 0;
     mdcRequest(p)->x48 = 0;

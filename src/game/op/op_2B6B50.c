@@ -10,6 +10,25 @@
 
 extern s32 D_004F4140[];
 
+/* Resolve the two optional table overrides independently. The point
+ * pointer is read before the packet cursor is aligned. */
+#define OP_MD_RESOLVE_GEOMETRY(req, model, pointsArg) { \
+    void *vp; \
+    void *np; \
+    if ((pointsArg) == 0) { \
+        s32 offset = (model)->va; \
+        vp = (u8 *)(model) + offset; \
+    } else { \
+        vp = (pointsArg); \
+    } \
+    np = (req)->geometry.tables.normals; \
+    if (np == 0) { \
+        np = (u8 *)(model) + (model)->na; \
+    } \
+    (req)->geometry.tables.points = vp; \
+    (req)->geometry.tables.normals = np; \
+}
+
 s32 op_md_size_get(void *model)
 {
     OmdH *hdr = model;
@@ -511,7 +530,7 @@ void func_002B7590(void *model, void *matrix, void *local, void *transform, void
     block.request.lightPositions = (Vec4 *)D_007641B0;
     block.request.localMatrix = local;
     block.request.packet = (u8 *)0x6C00000;
-    OP_MD_CLEAR_POINTS(&block.request);
+    block.request.geometry.packed = 0;
     block.request.x40 = 0;
     func_002C9B78(model, &block.request);
 }
@@ -531,7 +550,7 @@ void op_md_draw_map_test(OmdH *model, void *matrix, void *packet)
     req.x1C = 0;
     req.x44 = 0;
     req.packet = 0;
-    OP_MD_CLEAR_POINTS(&req);
+    req.geometry.packed = 0;
     req.x40 = 0;
     func_002BCB60(model, &req);
 }
@@ -856,23 +875,10 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
     {
         register u32 p34 __asm__("$2") = (u32)reqBuf->packet;
         register u32 mask __asm__("$3") = 0x0FFFFFC0;
-        register void *vp0 __asm__("$4") = (void *)reqBuf->points;
-        register void *vp __asm__("$3");
-        register void *np __asm__("$2");
+        void *points = reqBuf->geometry.tables.points;
         p34 = (p34 + 0x3F) & mask;
         reqBuf->packet = (u8 *)p34;
-        if (vp0 == 0) {
-            register s32 vofs __asm__("$2") = omd->va;
-            vp = (u8 *)omd + vofs;
-        } else {
-            vp = vp0;
-        }
-        np = reqBuf->normals;
-        if (np == 0) {
-            np = (u8 *)omd + omd->na;
-        }
-        reqBuf->points = vp;
-        reqBuf->normals = np;
+        OP_MD_RESOLVE_GEOMETRY(reqBuf, omd, points);
     }
 
     {
@@ -915,7 +921,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
                     OP_MD_LOAD_LIGHT_MATRICES(mtxBuf, reqBuf);
                     {
                         register s32 ncnt __asm__("$24") = omd->nc;
-                        register u8 *nsrc __asm__("$2") = reqBuf->normals;
+                        u8 *nsrc = reqBuf->geometry.tables.normals;
                         if (ncnt > 0) {
                             nbOut = *(u8 **)(spr + 0x390);
                             vbOut = *(u8 **)(spr + 0x394);
@@ -1267,23 +1273,10 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
     {
         register u32 p34 __asm__("$2") = (u32)reqBuf->packet;
         register u32 mask __asm__("$3") = 0x0FFFFFC0;
-        register void *vp0 __asm__("$4") = (void *)reqBuf->points;
-        register void *vp __asm__("$3");
-        register void *np __asm__("$2");
+        void *points = reqBuf->geometry.tables.points;
         p34 = (p34 + 0x3F) & mask;
         reqBuf->packet = (u8 *)p34;
-        if (vp0 == 0) {
-            register s32 vofs __asm__("$2") = omd->va;
-            vp = (u8 *)omd + vofs;
-        } else {
-            vp = vp0;
-        }
-        np = reqBuf->normals;
-        if (np == 0) {
-            np = (u8 *)omd + omd->na;
-        }
-        reqBuf->points = vp;
-        reqBuf->normals = np;
+        OP_MD_RESOLVE_GEOMETRY(reqBuf, omd, points);
     }
 
     {
@@ -1582,7 +1575,7 @@ u8 *func_002BCB60(OmdH *model, OpMdDrawReq *req)
                     OP_MD_LOAD_LIGHT_MATRICES(mtxPtr, reqBuf);
                     {
                         register s32 ncnt __asm__("$19") = omd->nc;
-                        register u8 *nsrc __asm__("$3") = reqBuf->normals;
+                        u8 *nsrc = reqBuf->geometry.tables.normals;
                         if (ncnt > 0) {
                             nbOut = *(u8 **)(spr + 0x390);
                             __asm__("" : "+r"(spr) : "r"(nbOut)); /* DEBT(ORDER): lw nbOut before lui $t2 and lw vbOut */
@@ -1976,19 +1969,19 @@ u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
     MMI_SQ_ZERO(0x1E0, spr2);
 
     {
-        register void *vp0 __asm__("$2") = (void *)reqBuf->points;
-        register void *vp __asm__("$3") = vp0;
-        register void *np __asm__("$2");
+        void *vp0 = (void *)reqBuf->geometry.tables.points;
+        register void *vp __asm__("$3") = vp0; /* DEBT(REG): preserve the point override in v1 across the null test. */
+        void *np;
         if (vp0 == 0) {
-            register s32 vofs __asm__("$2") = omd->va;
+            register s32 vofs __asm__("$2") = omd->va; /* DEBT(REG): form the fallback address from the offset in v0. */
             vp = (u8 *)omd + vofs;
         }
-        np = reqBuf->normals;
+        np = reqBuf->geometry.tables.normals;
         if (np == 0) {
             np = (u8 *)omd + omd->na;
         }
-        reqBuf->points = vp;
-        reqBuf->normals = np;
+        reqBuf->geometry.tables.points = vp;
+        reqBuf->geometry.tables.normals = np;
     }
 
     {
@@ -2215,21 +2208,21 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
     MMI_SQ_ZERO(0x1E0, spr2);
 
     {
-        u8 *vs = (void *)reqBuf->points;
+        u8 *vs = (void *)reqBuf->geometry.tables.points;
         vertSrc = vs;
         if (vs == 0) {
-            register s32 vofs __asm__("$2") = omd->va;
+            register s32 vofs __asm__("$2") = omd->va; /* DEBT(REG): load the relative offset in v0 before forming the vertex source. */
             vertSrc = (u8 *)omd + vofs;
         }
     }
     {
-        u8 *normSrc = reqBuf->normals;
+        u8 *normSrc = reqBuf->geometry.tables.normals;
         if (normSrc == 0) {
             normSrc = (u8 *)omd + omd->na;
         }
-        reqBuf->normals = normSrc;
+        reqBuf->geometry.tables.normals = normSrc;
     }
-    reqBuf->points = (T6_LtPt *)vertSrc;
+    reqBuf->geometry.tables.points = (T6_LtPt *)vertSrc;
 
     {
         register u32 col __asm__("$15") = OP_MD_LOAD(reqBuf, u32, color.packed);
@@ -2622,23 +2615,10 @@ u8 *op_md_one8(OmdH *omdArg, OpMdDrawReq *reqArg)
     {
         register u32 p34 __asm__("$2") = (u32)reqBuf->packet;
         u32 mask = 0x0FFFFFC0;
-        void *vp0 = (void *)reqBuf->points;
-        register void *vp __asm__("$3");
-        void *np;
+        void *points = reqBuf->geometry.tables.points;
         p34 = (p34 + 0x3F) & mask;
         reqBuf->packet = (u8 *)p34;
-        if (vp0 == 0) {
-            register s32 vofs __asm__("$2") = omd->va;
-            vp = (u8 *)omd + vofs;
-        } else {
-            vp = vp0;
-        }
-        np = reqBuf->normals;
-        if (np == 0) {
-            np = (u8 *)omd + omd->na;
-        }
-        reqBuf->points = vp;
-        reqBuf->normals = np;
+        OP_MD_RESOLVE_GEOMETRY(reqBuf, omd, points);
     }
 
     {
@@ -2681,7 +2661,7 @@ u8 *op_md_one8(OmdH *omdArg, OpMdDrawReq *reqArg)
                 OP_MD_LOAD_LIGHT_MATRICES(mtxBuf, reqBuf);
                 {
                     register s32 ncnt __asm__("$24") = omd->nc;
-                    u8 *nsrc = reqBuf->normals;
+                    u8 *nsrc = reqBuf->geometry.tables.normals;
                     if (ncnt > 0) {
                         vbOut = *(u8 **)(spr + 0x394);
                         nbOut = *(u8 **)(spr + 0x390);
@@ -2953,23 +2933,10 @@ u8 *op_md_one8_fog(OmdH *omdArg, OpMdDrawReq *reqArg)
     {
         register u32 p34 __asm__("$2") = (u32)reqBuf->packet;
         u32 mask = 0x0FFFFFC0;
-        void *vp0 = (void *)reqBuf->points;
-        register void *vp __asm__("$3");
-        void *np;
+        void *points = reqBuf->geometry.tables.points;
         p34 = (p34 + 0x3F) & mask;
         reqBuf->packet = (u8 *)p34;
-        if (vp0 == 0) {
-            register s32 vofs __asm__("$2") = omd->va;
-            vp = (u8 *)omd + vofs;
-        } else {
-            vp = vp0;
-        }
-        np = reqBuf->normals;
-        if (np == 0) {
-            np = (u8 *)omd + omd->na;
-        }
-        reqBuf->points = vp;
-        reqBuf->normals = np;
+        OP_MD_RESOLVE_GEOMETRY(reqBuf, omd, points);
     }
 
     {
@@ -3209,19 +3176,19 @@ u8 *func_002C9B78(void *omdArg, OpMdDrawReq *reqArg)
 
     MMI_SQ_ZERO(0x1E0, spr2);
     {
-        register void *vp0 __asm__("$2") = (void *)reqBuf->points;
+        register void *vp0 __asm__("$2") = reqBuf->geometry.tables.points; /* DEBT(REG): test the point override in v0 before loading the model offset. */
         void *vp = vp0;
-        register void *np __asm__("$2");
+        void *np;
         if (vp0 == 0) {
-            register s32 vofs __asm__("$2") = omd->va;
+            s32 vofs = omd->va;
             vp = (u8 *)omd + vofs;
         }
-        np = reqBuf->normals;
+        np = reqBuf->geometry.tables.normals;
         if (np == 0) {
             np = (u8 *)omd + omd->na;
         }
-        reqBuf->points = vp;
-        reqBuf->normals = np;
+        reqBuf->geometry.tables.points = vp;
+        reqBuf->geometry.tables.normals = np;
     }
 
     {

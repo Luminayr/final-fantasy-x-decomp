@@ -411,8 +411,8 @@ void func_00291DA8(ScriptWork *base, ModelEvent *param, T6_PrEnt *ctx)
     draw.drawId = omdDrawId(mdl);
     draw.x0A = 0;
     draw.x1C = ppvMng->w78;
-    draw.points = base->pts;
-    draw.normals = base->normals;
+    draw.geometry.tables.points = base->pts;
+    draw.geometry.tables.normals = base->normals;
     idx = param->lights.levels.classIndex;
     if (idx != 0xFFFFFFFFU) {
         ScriptAxisPair *p = scriptWorkRef(&param->lights.levels);
@@ -462,8 +462,8 @@ void func_00292170(ScriptWork *base, ModelDrawEvent *param, T6_PrEnt *ctx)
     draw.x0A = 0;
     draw.drawId = param->drawId;
     draw.x1C = ppvMng->w78;
-    draw.points = base->pts;
-    draw.normals = base->normals;
+    draw.geometry.tables.points = base->pts;
+    draw.geometry.tables.normals = base->normals;
     idx = param->lights.levels.classIndex;
     if (idx != 0xFFFFFFFFU) {
         ScriptAxisPair *p = scriptWorkRef(&param->lights.levels);
@@ -540,8 +540,8 @@ void func_00292558(ScriptWork *base, ModelScrollEvent *param, T6_PrEnt *ctx)
     draw.drawId = omdDrawId(mdl);
     draw.x0A = 0;
     draw.x1C = ppvMng->w78;
-    draw.points = base->pts;
-    draw.normals = base->normals;
+    draw.geometry.tables.points = base->pts;
+    draw.geometry.tables.normals = base->normals;
     idx = param->lights.levels.classIndex;
     if (idx != 0xFFFFFFFFU) {
         ScriptAxisPair *p = scriptWorkRef(&param->lights.levels);

@@ -225,7 +225,6 @@ typedef struct {
 } PppTexFadeUvParam;
 
 void func_00282B88(s32, s32, u8 *, float);
-void func_00282E68(void *, s32, void *, s32, s32, s32, u8, void *, u16 *, s32);
 
 void func_00285CF0(ScriptWork *arg0, PppTexFadeParam *arg1, T6_PrEnt *arg2) {
     float temp_f1;

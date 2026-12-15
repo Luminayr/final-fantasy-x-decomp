@@ -2211,7 +2211,7 @@ extern Vec4 D_006A3B70[4];
         __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
     }
 
-void func_00282E68(u8 *base, s32 mdl_idx, void *col_src, s32 arg3, s32 u_off, s32 v_off, u8 flags_in, void *arg7, u16 *arg8, s32 arg9)
+void func_00282E68(ScriptWork *base, s32 mdl_idx, void *col_src, s32 arg3, s32 u_off, s32 v_off, u8 flags_in, void *arg7, u16 *arg8, s32 arg9)
 {
     float mat[4][4];
     OpMdDrawReq draw;
@@ -2252,7 +2252,7 @@ void func_00282E68(u8 *base, s32 mdl_idx, void *col_src, s32 arg3, s32 u_off, s3
     if (flags_in & 0x10) {
         draw.flags |= 0x2000;
         draw.x30 = mat;
-        func_002DCE38(mat, D_006A39B0, base + 0x10);
+        func_002DCE38(mat, D_006A39B0, base->m10);
     }
     if (flags_in & 0x20) {
         draw.x44 = arg7;
@@ -2261,16 +2261,16 @@ void func_00282E68(u8 *base, s32 mdl_idx, void *col_src, s32 arg3, s32 u_off, s3
     }
     draw.drawId = *(u16 *)(mdl + 0x16);
     draw.x1C = arg9;
-    draw.points = *(T6_LtPt **)(base + 0x90);
-    draw.normals = *(void **)(base + 0x94);
+    draw.geometry.tables.points = base->pts;
+    draw.geometry.tables.normals = base->normals;
     draw.workBuffer = D_00303550;
     draw.x0C.half.hi = arg3;
     draw.uv.offset.u = u_off << 16;
     draw.uv.offset.v = v_off << 16;
-    draw.matrix = base + 0x50;
+    draw.matrix = base->m50;
     draw.lightColors = D_006A3B70;
     draw.lightPositions = D_006A3B30;
-    draw.localMatrix = base + 0x10;
+    draw.localMatrix = base->m10;
     draw.packet = D_006A3BCC;
     draw.x0C.half.lo = 0;
     draw.x40 = 0;

@@ -54,7 +54,7 @@ extern Vec4 D_006A3B70[4];
         __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
     }
 
-void func_00278CB8(char *base, R6Src *k, T6_PrEnt *ctx)
+void func_00278CB8(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     float mat[16] __attribute__((aligned(16)));
@@ -70,7 +70,7 @@ void func_00278CB8(char *base, R6Src *k, T6_PrEnt *ctx)
         func_00278C40(k, w);
     }
     if (D_006A3BC4 == 0) {
-        if (*(u32 *)k == *(u32 *)(base + 0xC)) {
+        if (*(u32 *)k == (u32)base->frameTime) {
             w->f8 += *(float *)((u8 *)k + 0xC);
             w->fC += *(float *)((u8 *)k + 0x10);
             w->f14 += *(float *)((u8 *)k + 0x18);
@@ -108,7 +108,7 @@ void func_00278CB8(char *base, R6Src *k, T6_PrEnt *ctx)
     if (*(u8 *)((u8 *)k + 0x25) != 0) {
         draw.flags = (draw.flags & ~0x10) | 0x2000;
         draw.x30 = mat;
-        func_002DCE38(mat, D_006A39B0, base + 0x10);
+        func_002DCE38(mat, D_006A39B0, base->m10);
     } else {
         draw.x30 = 0;
     }
@@ -118,15 +118,15 @@ void func_00278CB8(char *base, R6Src *k, T6_PrEnt *ctx)
     } else {
         draw.drawId = *(u16 *)((u8 *)k + 0x20);
     }
-    draw.matrix = base + 0x50;
+    draw.matrix = base->m50;
     draw.lightColors = D_006A3B70;
     draw.lightPositions = D_006A3B30;
     draw.uv.offset.u = (s32)(w->f4 * 65536.0f);
-    draw.localMatrix = base + 0x10;
+    draw.localMatrix = base->m10;
     draw.uv.offset.v = (s32)(w->f10 * 65536.0f);
     draw.packet = D_006A3BCC;
-    draw.points = *(T6_LtPt **)(base + 0x90);
-    draw.normals = *(void **)(base + 0x94);
+    draw.geometry.tables.points = base->pts;
+    draw.geometry.tables.normals = base->normals;
     draw.x0A = 0;
     draw.x0C.word = 0;
     draw.x1C = 0;
@@ -495,8 +495,8 @@ void func_00279770(ScriptWork *base, TextureMotionKey *k, T6_PrEnt *ctx)
     draw.uv.offset.u = (s32)(w->u * 65536.0f);
     draw.packet = D_006A3BCC;
     draw.uv.offset.v = (s32)(w->v * 65536.0f);
-    draw.points = base->pts;
-    draw.normals = base->normals;
+    draw.geometry.tables.points = base->pts;
+    draw.geometry.tables.normals = base->normals;
     draw.x0A = 0;
     draw.x0C.word = 0;
     draw.x1C = 0;

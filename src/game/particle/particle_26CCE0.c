@@ -228,7 +228,7 @@ extern Vec4 D_006A3B70[4];
         __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
     }
 
-void func_0026D3A8(u8 *base, u8 *param, T6_PrEnt *ctx)
+void func_0026D3A8(ScriptWork *base, u8 *param, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     u8 *mdl;
@@ -252,13 +252,13 @@ void func_0026D3A8(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.drawId = *(u16 *)(mdl + 0x16);
     draw.x0A = 0;
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
-    draw.points = *(T6_LtPt **)(base + 0x90);
-    draw.normals = *(void **)(base + 0x94);
+    draw.geometry.tables.points = base->pts;
+    draw.geometry.tables.normals = base->normals;
     draw.workBuffer = D_00303550;
-    draw.matrix = base + 0x50;
+    draw.matrix = base->m50;
     draw.lightColors = D_006A3B70;
     draw.lightPositions = D_006A3B30;
-    draw.localMatrix = base + 0x10;
+    draw.localMatrix = base->m10;
     draw.packet = D_006A3BCC;
     draw.x0C.word = 0;
     draw.uv.packed = 0;
@@ -267,7 +267,7 @@ void func_0026D3A8(u8 *base, u8 *param, T6_PrEnt *ctx)
     D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
 }
 
-void func_0026D500(u8 *base, u8 *param, T6_PrEnt *ctx)
+void func_0026D500(ScriptWork *base, u8 *param, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     u8 *mdl;
@@ -287,16 +287,16 @@ void func_0026D500(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.x0A = 0;
     draw.drawId = *(u16 *)(param + 8);
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
-    draw.points = *(T6_LtPt **)(base + 0x90);
-    draw.normals = *(void **)(base + 0x94);
+    draw.geometry.tables.points = base->pts;
+    draw.geometry.tables.normals = base->normals;
     draw.workBuffer = D_00303550;
     draw.x0C.word = 0;
     draw.uv.packed = 0;
     draw.x40 = 0;
-    draw.x44 = draw.matrix = base + 0x50;
+    draw.x44 = draw.matrix = base->m50;
     draw.lightColors = D_006A3B70;
     draw.lightPositions = D_006A3B30;
-    draw.localMatrix = base + 0x10;
+    draw.localMatrix = base->m10;
     draw.packet = D_006A3BCC;
     D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
 }
@@ -317,11 +317,11 @@ typedef struct {
     float av;
 } WkUv6;
 
-void func_0026D670(u8 *base, u8 *param, T6_PrEnt *ctx)
+void func_0026D670(ScriptWork *base, u8 *param, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     s32 *slot = ctx->slot;
-    WkUv6 *w = (WkUv6 *)(base + (slot[2] + 0xA0));
+    WkUv6 *w = (WkUv6 *)(base->data + slot[2]);
     u8 *mdl;
 
     if (D_006A3BC4 == 0) {
@@ -329,7 +329,7 @@ void func_0026D670(u8 *base, u8 *param, T6_PrEnt *ctx)
         w->u += w->vu;
         w->vv += w->av;
         w->v += w->vv;
-        if (*(s32 *)param == *(s32 *)(base + 0xC)) {
+        if (*(s32 *)param == base->frameTime) {
             w->u += *(float *)(param + 0x8);
             w->vu += *(float *)(param + 0xC);
             w->au += *(float *)(param + 0x10);
@@ -341,7 +341,7 @@ void func_0026D670(u8 *base, u8 *param, T6_PrEnt *ctx)
     if (*(u32 *)(param + 4) == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.color.channel, base + (slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
+    PPP_MUL_COL(draw.color.channel, base->data + slot[0], (u8 *)ppvMng + 0x70);
     if (draw.color.channel[3] == 0) {
         return;
     }
@@ -357,13 +357,13 @@ void func_0026D670(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.drawId = *(u16 *)(mdl + 0x16);
     draw.x0A = 0;
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
-    draw.points = *(T6_LtPt **)(base + 0x90);
-    draw.normals = *(void **)(base + 0x94);
+    draw.geometry.tables.points = base->pts;
+    draw.geometry.tables.normals = base->normals;
     draw.workBuffer = D_00303550;
-    draw.matrix = base + 0x50;
+    draw.matrix = base->m50;
     draw.lightColors = D_006A3B70;
     draw.lightPositions = D_006A3B30;
-    draw.localMatrix = base + 0x10;
+    draw.localMatrix = base->m10;
     draw.packet = D_006A3BCC;
     draw.x0C.word = 0;
     draw.uv.offset.u = (s32)(w->u * 65536.0f);

@@ -123,7 +123,7 @@ extern u8 *func_002CBCC0(void *, void *, s32, u32);
         __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
     }
 
-void func_0028DB58(u8 *base, u8 *param, T6_PrEnt *ctx)
+void func_0028DB58(ScriptWork *base, u8 *param, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     u8 *mdl;
@@ -159,21 +159,21 @@ void func_0028DB58(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.drawId = *(u16 *)(mdl + 0x16);
     draw.x0A = 0;
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
-    draw.points = *(T6_LtPt **)(base + 0x90);
-    draw.normals = *(void **)(base + 0x94);
+    draw.geometry.tables.points = base->pts;
+    draw.geometry.tables.normals = base->normals;
     draw.workBuffer = D_00303550;
     draw.x0C.word = 0;
     draw.uv.packed = 0;
     draw.x40 = 0;
-    draw.matrix = draw.x44 = base + 0x50;
+    draw.matrix = draw.x44 = base->m50;
     draw.lightColors = D_006A3B70;
     draw.lightPositions = D_006A3B30;
-    draw.localMatrix = base + 0x10;
+    draw.localMatrix = base->m10;
     draw.packet = D_006A3BCC;
     D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
 }
 
-void func_0028DD08(u8 *base, u8 *param, T6_PrEnt *ctx)
+void func_0028DD08(ScriptWork *base, u8 *param, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     s16 *colSrc;
@@ -209,16 +209,16 @@ void func_0028DD08(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.x0A = 0;
     draw.drawId = *(u16 *)(param + 8);
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
-    draw.points = *(T6_LtPt **)(base + 0x90);
-    draw.normals = *(void **)(base + 0x94);
+    draw.geometry.tables.points = base->pts;
+    draw.geometry.tables.normals = base->normals;
     draw.workBuffer = D_00303550;
     draw.x0C.word = 0;
     draw.uv.packed = 0;
     draw.x40 = 0;
-    draw.matrix = draw.x44 = base + 0x50;
+    draw.matrix = draw.x44 = base->m50;
     draw.lightColors = D_006A3B70;
     draw.lightPositions = D_006A3B30;
-    draw.localMatrix = base + 0x10;
+    draw.localMatrix = base->m10;
     draw.packet = D_006A3BCC;
     D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
 }
@@ -230,7 +230,7 @@ void func_0028DEB8(char *base, T6_PrEnt *ctx)
     w->f0 = w->f4 = w->f8 = w->fC = w->f10 = w->f14 = 0.0f;
 }
 
-void func_0028DEE8(u8 *base, u8 *param, T6_PrEnt *ctx)
+void func_0028DEE8(ScriptWork *base, u8 *param, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     float *work = SLOT_WORK(float, base, ctx, 2);
@@ -241,7 +241,7 @@ void func_0028DEE8(u8 *base, u8 *param, T6_PrEnt *ctx)
         work[4] += work[5];
         work[0] += work[1];
         work[3] += work[4];
-        if (*(s32 *)param == *(s32 *)(base + 0xC)) {
+        if (*(s32 *)param == base->frameTime) {
             work[0] += *(float *)(param + 0x8);
             work[1] += *(float *)(param + 0xC);
             work[2] += *(float *)(param + 0x10);
@@ -278,17 +278,17 @@ void func_0028DEE8(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.drawId = *(u16 *)(mdl + 0x16);
     draw.x0A = 0;
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
-    draw.points = *(T6_LtPt **)(base + 0x90);
-    draw.normals = *(void **)(base + 0x94);
+    draw.geometry.tables.points = base->pts;
+    draw.geometry.tables.normals = base->normals;
     draw.uv.offset.u = (s32)(work[0] * 65536.0f);
     draw.uv.offset.v = (s32)(work[3] * 65536.0f);
     draw.workBuffer = D_00303550;
     draw.x0C.word = 0;
     draw.x40 = 0;
-    draw.matrix = draw.x44 = base + 0x50;
+    draw.matrix = draw.x44 = base->m50;
     draw.lightColors = D_006A3B70;
     draw.lightPositions = D_006A3B30;
-    draw.localMatrix = base + 0x10;
+    draw.localMatrix = base->m10;
     draw.packet = D_006A3BCC;
     D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
 }
@@ -545,7 +545,7 @@ typedef struct {
     float av;
 } WkUv6_28D;
 
-void func_0028E6B0(u8 *base, u8 *param, T6_PrEnt *ctx)
+void func_0028E6B0(ScriptWork *base, u8 *param, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     float mat[16];
@@ -592,7 +592,7 @@ void func_0028E6B0(u8 *base, u8 *param, T6_PrEnt *ctx)
     if (*(u8 *)(param + 0xA)) {
         draw.flags |= 0x2000;
         draw.x30 = mat;
-        func_002DCE38(mat, D_006A39B0, base + 0x10);
+        func_002DCE38(mat, D_006A39B0, base->m10);
     }
     if (*(u8 *)(param + 0xC)) {
         draw.x44 = SLOT_WORK(u8, base, ctx, 2);
@@ -601,13 +601,13 @@ void func_0028E6B0(u8 *base, u8 *param, T6_PrEnt *ctx)
     }
     draw.x0A = 0;
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
-    draw.points = *(T6_LtPt **)(base + 0x90);
-    draw.normals = *(void **)(base + 0x94);
+    draw.geometry.tables.points = base->pts;
+    draw.geometry.tables.normals = base->normals;
     draw.workBuffer = D_00303550;
-    draw.matrix = base + 0x50;
+    draw.matrix = base->m50;
     draw.lightColors = D_006A3B70;
     draw.lightPositions = D_006A3B30;
-    draw.localMatrix = base + 0x10;
+    draw.localMatrix = base->m10;
     draw.packet = D_006A3BCC;
     draw.x0C.word = 0;
     draw.uv.packed = 0;
@@ -619,7 +619,7 @@ void func_0028E6B0(u8 *base, u8 *param, T6_PrEnt *ctx)
     }
 }
 
-void func_0028E938(u8 *base, u8 *param, T6_PrEnt *ctx)
+void func_0028E938(ScriptWork *base, u8 *param, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     float mat[16];
@@ -661,7 +661,7 @@ void func_0028E938(u8 *base, u8 *param, T6_PrEnt *ctx)
     if (*(u8 *)(param + 0xC)) {
         draw.flags |= 0x2000;
         draw.x30 = mat;
-        func_002DCE38(mat, D_006A39B0, base + 0x10);
+        func_002DCE38(mat, D_006A39B0, base->m10);
     }
     if (*(u8 *)(param + 0xE)) {
         draw.x44 = SLOT_WORK(u8, base, ctx, 2);
@@ -671,13 +671,13 @@ void func_0028E938(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.x0A = 0;
     draw.drawId = *(u16 *)(param + 8);
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
-    draw.points = *(T6_LtPt **)(base + 0x90);
-    draw.normals = *(void **)(base + 0x94);
+    draw.geometry.tables.points = base->pts;
+    draw.geometry.tables.normals = base->normals;
     draw.workBuffer = D_00303550;
-    draw.matrix = base + 0x50;
+    draw.matrix = base->m50;
     draw.lightColors = D_006A3B70;
     draw.lightPositions = D_006A3B30;
-    draw.localMatrix = base + 0x10;
+    draw.localMatrix = base->m10;
     draw.packet = D_006A3BCC;
     draw.x0C.word = 0;
     draw.uv.packed = 0;
@@ -692,12 +692,12 @@ void func_0028EB80(char *base, T6_PrEnt *ctx)
     w->f0 = w->f4 = w->f8 = w->fC = w->f10 = w->f14 = 0.0f;
 }
 
-void func_0028EBB0(u8 *base, u8 *param, T6_PrEnt *ctx)
+void func_0028EBB0(ScriptWork *base, u8 *param, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     float mat[16];
     s32 *slot = ctx->slot;
-    WkUv6_28D *w = (WkUv6_28D *)(base + (slot[2] + 0xA0));
+    WkUv6_28D *w = (WkUv6_28D *)(base->data + slot[2]);
     u8 *mdl;
     u8 flg;
 
@@ -706,7 +706,7 @@ void func_0028EBB0(u8 *base, u8 *param, T6_PrEnt *ctx)
         w->u += w->vu;
         w->vv += w->av;
         w->v += w->vv;
-        if (*(s32 *)param == *(s32 *)(base + 0xC)) {
+        if (*(s32 *)param == base->frameTime) {
             w->u += *(float *)(param + 0x8);
             w->vu += *(float *)(param + 0xC);
             w->au += *(float *)(param + 0x10);
@@ -718,7 +718,7 @@ void func_0028EBB0(u8 *base, u8 *param, T6_PrEnt *ctx)
     if (*(u32 *)(param + 4) == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.color.channel, base + (slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
+    PPP_MUL_COL(draw.color.channel, base->data + slot[0], (u8 *)ppvMng + 0x70);
     if (draw.color.channel[3] == 0) {
         return;
     }
@@ -750,7 +750,7 @@ void func_0028EBB0(u8 *base, u8 *param, T6_PrEnt *ctx)
     if (*(u8 *)(param + 0x22)) {
         draw.flags |= 0x2000;
         draw.x30 = mat;
-        func_002DCE38(mat, D_006A39B0, base + 0x10);
+        func_002DCE38(mat, D_006A39B0, base->m10);
     }
     if (*(u8 *)(param + 0x24)) {
         draw.x44 = SLOT_WORK(u8, base, ctx, 3);
@@ -760,13 +760,13 @@ void func_0028EBB0(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.drawId = *(u16 *)(mdl + 0x16);
     draw.x0A = 0;
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
-    draw.points = *(T6_LtPt **)(base + 0x90);
-    draw.normals = *(void **)(base + 0x94);
+    draw.geometry.tables.points = base->pts;
+    draw.geometry.tables.normals = base->normals;
     draw.workBuffer = D_00303550;
-    draw.matrix = base + 0x50;
+    draw.matrix = base->m50;
     draw.lightColors = D_006A3B70;
     draw.lightPositions = D_006A3B30;
-    draw.localMatrix = base + 0x10;
+    draw.localMatrix = base->m10;
     draw.packet = D_006A3BCC;
     draw.x0C.word = 0;
     draw.uv.offset.u = (s32)(w->u * 65536.0f);
@@ -777,10 +777,9 @@ void func_0028EBB0(u8 *base, u8 *param, T6_PrEnt *ctx)
 
 /* defined in ke_2803C0.c (u32 colours, u8 flags); these callers pass plain ints. DEBT(TYPE) */
 void func_00282B88(s32 c0, s32 c1, u8 *dst, float f);
-void func_00282E68(void *base, s32 mdl_idx, void *col_src, s32 arg3, s32 u_off, s32 v_off, u8 flags, void *arg7, u16 *arg8, s32 arg9);
 void func_002B2A28(u8 *p, s32 n, s32 a, s32 b); /* DEBT(TYPE): s6.h leaves it unprototyped */
 
-void func_0028EEC8(u8 *base, u8 *ev, T6_PrEnt *ctx)
+void func_0028EEC8(ScriptWork *base, u8 *ev, T6_PrEnt *ctx)
 {
     Wkf0f4f8 *w = SLOT_WORK(Wkf0f4f8, base, ctx, 2);
     s32 id;
@@ -791,7 +790,7 @@ void func_0028EEC8(u8 *base, u8 *ev, T6_PrEnt *ctx)
         float f0 = w->f0 + f4;
         w->f4 = f4;
         w->f0 = f0;
-        if (*(s32 *)(base + 0xC) == *(s32 *)ev) {
+        if (base->frameTime == *(s32 *)ev) {
             w->f0 = f0 + *(float *)(ev + 8);
             w->f4 = f4 + *(float *)(ev + 0xC);
             w->f8 = f8 + *(float *)(ev + 0x10);
@@ -834,7 +833,7 @@ void func_0028F0D8(char *base, T6_PrEnt *ctx) {
     w->w8 = 0;
 }
 
-void func_0028F0F8(u8 *base, u8 *ev, T6_PrEnt *ctx)
+void func_0028F0F8(ScriptWork *base, u8 *ev, T6_PrEnt *ctx)
 {
     Wkf0f4f8f10f14f18f1Cf20f24 *w = SLOT_WORK(Wkf0f4f8f10f14f18f1Cf20f24, base, ctx, 2);
     s32 id;
@@ -855,7 +854,7 @@ void func_0028F0F8(u8 *base, u8 *ev, T6_PrEnt *ctx)
         w->f10 = f10;
         w->f20 = f20;
         w->f1C = f1C;
-        if (*(s32 *)(base + 0xC) == *(s32 *)ev) {
+        if (base->frameTime == *(s32 *)ev) {
             w->f0 = f0 + *(float *)(ev + 8);
             w->f4 = f4 + *(float *)(ev + 0xC);
             w->f8 = f8 + *(float *)(ev + 0x10);
