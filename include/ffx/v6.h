@@ -124,7 +124,7 @@ void func_0027EED0(void *base, struct U4WrapKey *k, T6_PrEnt *ctx);
 
 extern char D_00574CD8[]; /* "(op)\top_et_battle_effect_free( battle end )\n" */
 void func_00298D80(void);
-void op_et_battle_init(int h);
+void op_et_battle_init(struct Oef2Hdr *h);
 
 extern T6_PrOps D_0036F210[];
 

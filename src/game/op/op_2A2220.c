@@ -515,7 +515,7 @@ s16 *opu_tc_load(ScriptThread *o, s16 *p)
             p += 2;
             break;
         }
-        idx = func_00296390((int)src);
+        idx = func_00296390(src);
         if (idx < 0) {
             goto err;
         }
@@ -595,7 +595,7 @@ s16 *opu_tc_load(ScriptThread *o, s16 *p)
                 p_next = p + 2;
                 goto adv2;
             }
-            idx = func_00296390((int)src);
+            idx = func_00296390(src);
             if (idx < 0) {
                 goto err;
             }

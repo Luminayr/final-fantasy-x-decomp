@@ -135,9 +135,9 @@ s16 func_00110B58(Chr *chr)
     return chr->u828.s.h82E;
 }
 
-s32 Ch_EffectGetResidentPtr(Chr *chr)
+struct Oef2Hdr *Ch_EffectGetResidentPtr(Chr *chr)
 {
-    return (s32)chr->param->residentEffect;
+    return chr->param->residentEffect;
 }
 
 s32 func_00110B70(Chr *chr)

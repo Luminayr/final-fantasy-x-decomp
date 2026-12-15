@@ -196,7 +196,7 @@ void MsBtlChrInfoFree(BtlChr *chr) {
     chr->fEE = 0;
     chr->fDC = 0;
     chr->fD5 = 0;
-    chr->f4C = 0;
+    chr->effectResource = 0;
 }
 
 extern s8 D_003193FA;
@@ -251,8 +251,8 @@ Chr *MsBtlChrRegist(int a, s32 model)
     func_001B4900(c);
     MsSetMotBinAddress(c, c->f17B);
     func_001B4D48(chr, c);
-    if (c->f4C == 0) {
-        c->f4C = Ch_EffectGetResidentPtr(chr);
+    if (c->effectResource == 0) {
+        c->effectResource = Ch_EffectGetResidentPtr(chr);
     }
     func_00298E30();
     show = 1;

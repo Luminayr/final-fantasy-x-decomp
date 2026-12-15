@@ -81,7 +81,7 @@ extern ExcelTable *D_0031736C;
 extern u16 *D_00317370;
 extern W5OffTbl *D_00317374;
 extern ExcelTable *D_00317378;
-extern s32 D_0031737C;
+extern struct Oef2Hdr *D_0031737C;
 extern BattleFormation *D_003173D0; /* sceneBanks[1].data */
 extern s32 D_003173EC;
 extern u8 D_003173F4;
@@ -380,7 +380,7 @@ extern BattleEffectOverlay *D_00662614;
 extern s8 D_00662618;
 extern BattleEffectScript *D_0066261C;
 extern s32 D_00662620;
-extern void *D_00662624;
+extern struct Oef2Hdr *D_00662624;
 extern void *InvokedFromSelectCursor; /* GS display-list write cursor: lw, store packet words, sw advanced pointer (238 loads, 413 stores) */
 extern Task *D_0069BE40;
 extern u8 D_0069BE54;

@@ -30,17 +30,17 @@ void func_001CCC40(void) {
     }
 }
 
-void func_001CCC78(int a, int b) {
+void func_001CCC78(struct Oef2Hdr *a, int b) {
     MsGetChr(b)->f35 = 1;
     op_et_weapon_init(a, b);
 }
 
 void MsEffectWeaponFree(int id) {
     BtlChr *c = MsGetChr(id);
-    if (c->f4C != 0) {
+    if (c->effectResource != 0) {
         if (c->f35 != 0) {
-            op_et_weapon_free(c->f4C);
-            c->f4C = 0;
+            op_et_weapon_free(c->effectResource);
+            c->effectResource = 0;
             c->f35 = 0;
         }
     }

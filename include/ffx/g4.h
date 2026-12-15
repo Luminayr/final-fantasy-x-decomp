@@ -26,7 +26,7 @@ void func_0027F300(ParticleShapePlayer *p);
 void func_0027F3A0(ParticleShapePlayer *p);
 
 /* ---- #88 c_29B560 ---- */
-extern int D_00703E28;
+extern struct Oef2Hdr *D_00703E28;
 void op_et_encount_effect_on(int a, int b);
 
 /* ---- #91, #92 c_2D1D68 ---- */

@@ -242,10 +242,6 @@ typedef struct OpPadState {
     int timer;
 } OpPadState;
 
-typedef struct OpHwRegs {
-    u8 pad0[8];
-    s8 b8;
-} OpHwRegs;
 
 extern s8 D_007649A0;
 extern OpPadState D_00551CA8[];
@@ -253,7 +249,7 @@ extern OpPadState D_00551CA8[];
 void op_pad_set(int pad, int unused_arg, u16 in)
 {
     u8 unused_stack[0x20];
-    OpHwRegs *hw = (OpHwRegs *)&D_2008250;
+    HwRegs2008250 *hw = &D_2008250;
     OpPadState *p;
 
     if (D_007649A0 != 0) {

@@ -536,13 +536,13 @@ void func_001B09F0(int id) {
 
     if (f11 != 0) {
         int off;
-        if (c->f4C == 0) {
+        if (c->effectResource == 0) {
             off = p->extraOffset;
             if (n < 3 || off == 0) {
-                c->f4C = 0;
+                c->effectResource = 0;
             } else {
-                void *ptr = (u8 *)p + off;
-                c->f4C = (s32)ptr;
+                struct Oef2Hdr *ptr = (struct Oef2Hdr *)((u8 *)p + off);
+                c->effectResource = ptr;
                 func_001CCC78(ptr, id);
             }
         }

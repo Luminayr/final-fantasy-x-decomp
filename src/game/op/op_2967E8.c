@@ -3,7 +3,6 @@
 #define op_et_bindeff2 _hdr_op_et_bindeff2
 #define func_00295EB8 _hdr_func_00295EB8
 #define func_002967E8 _hdr_func_002967E8
-#define opu_et_unit _hdr_opu_et_unit
 #define MsEffectGetLastMagicNum2 _hdr_MsEffectGetLastMagicNum2
 #define MsGetEff2Chr _hdr_MsGetEff2Chr
 #include "common.h"
@@ -17,7 +16,6 @@
 #include "ffx/u5.h"
 #undef MsGetEff2Chr
 #undef MsEffectGetLastMagicNum2
-#undef opu_et_unit
 #undef func_002967E8
 #undef func_00295EB8
 #undef op_et_bindeff2
@@ -43,7 +41,7 @@ extern u8 D_00703FF5;
 
 OpusPool *opu_init(int a0, void *a1, void *a2, void *a3, int a4, int a5, int a6);
 void *op_heap_init(void *buf, int size);
-int func_00297A10(int h);
+int func_00297A10(struct Oef2Hdr *h);
 int func_00298AF0(u16 *map);
 void func_00298BB8(void);
 void func_00299D40(OpusPool *o);
@@ -82,21 +80,12 @@ extern char D_00574A28[];
 extern char D_00574A48[];
 extern char D_00574A60[];
 
-typedef struct OpHw2008250 {
-    u8 pad[0xA];
-    s8 b0A;
-    u8 pad0B[0x40 - 0xB];
-    u16 h40;
-    u8 pad42[0x88 - 0x42];
-    int w88;
-} OpHw2008250;
-
 void func_002967E8(void *a0, u16 *b)
 {
     int low;
     int mid;
     int hi;
-    OpHw2008250 *hw = (OpHw2008250 *)&D_2008250;
+    HwRegs2008250 *hw = &D_2008250;
 
     if (0 && &a0) {
     }
@@ -325,7 +314,7 @@ OpusPool *opu_init(int a0, void *a1, void *a2, void *a3, int a4, int a5, int a6)
         *(void **)(obj + 8) = a1;
         *(u_long128 *)(obj + 0x40) = k;
         *(u16 *)(obj + 0x38) = one;
-        idx = func_00299E68((void *)c0, (int)a2, c2);
+        idx = func_00299E68((void *)c0, a2, c2);
     }
     **(u16 **)(obj + 0x10) = 0;
     _oi_func_00295C00(kind, n);
@@ -381,7 +370,7 @@ extern s16 D_00764B30[];
 extern s16 D_00764F30[];
 extern char D_00574AA0[];
 
-u32 opu_et_unit(int a0, int a1, int a2, int a3)
+u32 opu_et_unit(struct Oef2Hdr *a0, int a1, int a2, int a3)
 {
     OpusPool *obj = D_0054D5E8[0];
     int idx;
@@ -467,12 +456,12 @@ void opu_et_init(void)
     o->slots.subs[0].tasks[0].tagged = 0;
 }
 
-int func_002971F0(int a, int b, int c, int d) /* DEBT(TYPE): b..d only forwarded */
+int func_002971F0(u8 *a, int b, int c, int d)
 {
-    return opu_et_unit(a + 0x10, b, c, d);
+    return opu_et_unit((struct Oef2Hdr *)(a + 0x10), b, c, d);
 }
 
-void func_00297210(OpusPool *obj, int a)
+void func_00297210(OpusPool *obj, struct Oef2Hdr *a)
 {
     OpusPool *o = obj;
     int eff = func_00299E68(o, a, 0);
@@ -513,7 +502,7 @@ void func_00297210(OpusPool *obj, int a)
     }
 }
 
-void func_002973A8(int a) {
+void func_002973A8(struct Oef2Hdr *a) {
     func_00297210(D_0054D5E8[0], a);
 }
 
@@ -554,53 +543,53 @@ void func_00297520(int a) {
     func_002973B8(D_0054D5E8[0], a);
 }
 
-void func_00297530(int a) {
+void func_00297530(struct Oef2Hdr *a) {
     op_oef2_set2(a);
     opu_et_unit(a, 0, 0, -1);
 }
 
-void func_00297568(int a) {
+void func_00297568(struct Oef2Hdr *a) {
     func_00297530(a);
 }
 
-void func_00297570(int a) {
+void func_00297570(struct Oef2Hdr *a) {
     func_002973A8(a);
 }
 
-void func_00297578(int a) {
+void func_00297578(struct Oef2Hdr *a) {
     HwRegs2008250 *hw = &D_2008250;
-    int v = a;
+    struct Oef2Hdr *v = a;
 
     if (D_007649A0 != 0 && (hw->h40 & 0x20)) {
-        v = hw->w98;
+        v = hw->encounter;
     }
-    D_00703E20.w8 = v;
+    D_00703E20.encounter = v;
     func_00297530(v);
 }
 
 void func_002975B0(void) {
-    int w = D_00703E20.w8;
+    struct Oef2Hdr *w = D_00703E20.encounter;
 
     if (w != 0) {
         func_002973A8(w);
-        D_00703E20.w8 = 0;
+        D_00703E20.encounter = 0;
     }
 }
 
-void op_et_battle_init(int h)
+void op_et_battle_init(struct Oef2Hdr *h)
 {
     HwRegs2008250 *pad = &D_2008250;
 
     func_00297650();
     if (D_007649A0 != 0 && (pad->h40 & 1)) {
-        h = pad->w80;
+        h = pad->battle;
     }
     D_00703E20.cur = h;
     func_00297530(h);
 }
 
 void func_00297650(void) {
-    int cur = D_00703E20.cur;
+    struct Oef2Hdr *cur = D_00703E20.cur;
 
     if (cur != 0) {
         func_002973A8(cur);
@@ -637,14 +626,14 @@ found:
             Ch_EffectSetEffectLevel(e->chr, 1);
             {
                 int d1, d2, d3;
-                int res = func_00297A10(e->w8);
+                int res = func_00297A10(e->effect);
                 /* DEBT(FAKE): occupy $v0..$a0 in local-alloc so res gets $a1 */
                 __asm__("" : "=r"(d1), "=r"(d2), "=r"(d3));
                 __asm__("" : : "r"(d1), "r"(d2), "r"(d3), "r"(d1), "r"(d2), "r"(d3));
 
                 switch (res) {
                 case 1:
-                    func_00120108(D_00574B10, e->key, chr, e->w8);
+                    func_00120108(D_00574B10, e->key, chr, e->effect);
                     break;
                 case 0:
                     func_00120108(D_00574B90, e->key, chr);
@@ -693,13 +682,13 @@ void op_et_monster_free(Chr *key)
     op_mdc_mem_transfer_cue_free((int)key);
     func_00120108(D_00574C30, e->key, e->chr);
     if (func_00298A80(e->chr) < 3) {
-        if (e->w8 != 0) {
-            idx = func_00296390(e->w8);
+        if (e->effect != 0) {
+            idx = func_00296390(e->effect);
             if (idx < 0) {
                 func_00120108(D_00574C60);
             } else {
                 o = (OpusPool *)_mfree_D_00764A30;
-                n = func_00299E68(o, e->w8, 0);
+                n = func_00299E68(o, e->effect, 0);
                 mask = 0x10000;
                 for (j = 0; j < n; j++) {
                     mask <<= 1;
@@ -708,7 +697,7 @@ void op_et_monster_free(Chr *key)
                 func_002973A8(_mfree_D_00703E20.resources[idx]);
                 _mfree_D_00703E20.resources[idx] = 0;
                 _mfree_D_00703E20.textureMask.bits[idx] = 0;
-                opus_mdc_free((Oef2Hdr *)e->w8, key, o->heap);
+                opus_mdc_free(e->effect, key, o->heap);
             }
         }
     }
@@ -725,7 +714,7 @@ void func_002979B8(void) {
     }
 }
 
-int func_00297A10(int h)
+int func_00297A10(struct Oef2Hdr *h)
 {
     int i;
 
@@ -747,7 +736,7 @@ int func_00297A10(int h)
     return; /* DEBT(TYPE): no value when the pool is full */
 }
 
-void op_et_weapon_init(int h, int f)
+void op_et_weapon_init(struct Oef2Hdr *h, int f)
 {
     int i;
 
@@ -768,7 +757,7 @@ void op_et_weapon_init(int h, int f)
     }
 }
 
-void op_et_weapon_free(int v)
+void op_et_weapon_free(struct Oef2Hdr *v)
 {
     int i = opus_get_weapon_index(v);
 
@@ -799,7 +788,7 @@ int op_et_weapon_afterimage(Chr *key, int unused1, int unused2, int unused3, int
 {
     int i = opus_get_chr_status_index(key, 0, 0);
     OpCharacterStatus *e;
-    int h;
+    struct Oef2Hdr *h;
     int idx;
     int base;
     int id;
@@ -812,7 +801,7 @@ int op_et_weapon_afterimage(Chr *key, int unused1, int unused2, int unused3, int
     if (h != 0) {
         idx = opus_get_weapon_index(h);
     } else {
-        h = e->w8;
+        h = e->effect;
         idx = 0;
     }
     base = i + 0x30000000;
@@ -837,7 +826,7 @@ void op_et_battle_effect_init(void) {
 
 void op_et_battle_effect_free(void)
 {
-    int h;
+    struct Oef2Hdr *h;
 
     func_00297BC0();
     h = D_00703E20.cur;
@@ -920,24 +909,6 @@ void op_event_effect_free(void)
     D_00703FFB = 0;
 }
 
-typedef struct HwRegs2008250_Full {
-    u8 pad0[0x40];
-    u16 h40;
-    u8 pad42[0x3E];
-    int w80;
-    int w84;
-    int w88;
-    int w8C;
-    int w90;
-    int w94;
-    int w98;
-    u8 pad9C[0x14];
-    int wB0;
-    int wB4;
-    int wB8;
-    int wBC;
-} HwRegs2008250_Full;
-
 extern int D_00373554;
 extern char D_00574DC8[];
 extern char D_00574DF0[];
@@ -948,19 +919,18 @@ extern char D_00574ED8[];
 extern char D_00574F10[];
 extern char D_00574F48[];
 extern char D_00574F88[];
-int func_00298680(int);
-int func_00298698(int);
-int func_002986D0(int);
+int func_00298680(struct Oef2Hdr *);
+int func_00298698(struct Oef2Hdr *);
+int func_002986D0(struct Oef2Hdr *);
 
-/* DEBT(FAKE): register pin fixes s3/s4 swap between a0 and hw */
-int op_et_eff(int a0, int a1, int a2, int a3)
+int op_et_eff(struct Oef2Hdr *a0, int a1, int a2, int a3)
 {
-    register int a0_s __asm__("$19") = a0;
-    int h = a0_s;
+    register struct Oef2Hdr *a0_s __asm__("$19") = a0; /* DEBT(REG): preserve the original resource in s3 while selecting an override. */
+    struct Oef2Hdr *h = a0_s;
     HwRegs2008250 *hw = &D_2008250;
 
     if (D_007649A0 != 0) {
-        __asm__("" : "+r"(h));
+        __asm__("" : "+r"(h)); /* DEBT(ORDER): keep the selected resource separate from the original argument. */
         if (h == 0) {
             goto type1;
         }
@@ -974,23 +944,23 @@ int op_et_eff(int a0, int a1, int a2, int a3)
             goto type2;
         }
         if (hw->h40 & 1) {
-            h = hw->w80;
+            h = hw->battle;
             goto do_bit1;
         }
         if (hw->h40 & 2) {
-            h = *(int *)((u8 *)hw + 0x88);
+            h = hw->monster;
             goto do_bit2;
         }
         if (hw->h40 & 4) {
-            h = *(int *)((u8 *)hw + 0x90);
+            h = hw->weapon;
             goto do_bit4;
         }
         func_00120108(D_00574DC8);
         return -1;
     }
     {
-        register char *fmt __asm__("$4") = D_00574DF0;
-        __asm__("" : "+r"(h));
+        register char *fmt __asm__("$4") = D_00574DF0; /* DEBT(REG): keep the format in a0 to schedule the resource argument before the low address half. */
+        __asm__("" : "+r"(h)); /* DEBT(ORDER): keep the selected resource separate from the original argument. */
         func_00120108(fmt, h, a2, a3);
     }
     opu_et_unit(h, a1, a2, a3);
@@ -999,14 +969,14 @@ int op_et_eff(int a0, int a1, int a2, int a3)
 
 type0:
     if (hw->h40 & 1) {
-        h = hw->w80;
+        h = hw->battle;
     do_bit1:
         if (h == 0) {
             return -1;
         }
         D_00373554 = a3;
-        if (*(int *)((u8 *)hw + 0xB0) != 0) {
-            a2 = *(int *)((u8 *)hw + 0xB0);
+        if (hw->battleIndex != 0) {
+            a2 = hw->battleIndex;
         }
         func_00120108(D_00574E20, h, a2, a3);
     } else {
@@ -1017,15 +987,15 @@ type0:
 
 type1:
     if (hw->h40 & 2) {
-        h = *(int *)((u8 *)hw + 0x88);
+        h = hw->monster;
     do_bit2:
         if (h == 0) {
             return -1;
         }
         D_00373554 = a3;
         if ((u32)(a2 - 4) >= 4) {
-            if (*(int *)((u8 *)hw + 0xB4) != 0) {
-                a2 = *(int *)((u8 *)hw + 0xB4);
+            if (hw->monsterIndex != 0) {
+                a2 = hw->monsterIndex;
             }
         }
         if (func_00296390(h) < 0) {
@@ -1044,14 +1014,14 @@ type1:
 
 type2:
     if (hw->h40 & 4) {
-        h = *(int *)((u8 *)hw + 0x90);
+        h = hw->weapon;
     do_bit4:
         if (h == 0) {
             return -1;
         }
         D_00373554 = a3;
-        if (*(int *)((u8 *)hw + 0xB8) != 0) {
-            a2 = *(int *)((u8 *)hw + 0xB8);
+        if (hw->weaponIndex != 0) {
+            a2 = hw->weaponIndex;
         }
         func_00120108(D_00574F48, h, a2, a3);
     } else {
@@ -1218,15 +1188,15 @@ void opus_check_forced_draw(void)
     }
 }
 
-int func_00298668(int a) {
-    return a == D_00703E20.w8 ? 0 : -1;
+int func_00298668(struct Oef2Hdr *a) {
+    return a == D_00703E20.encounter ? 0 : -1;
 }
 
-int func_00298680(int a) {
+int func_00298680(struct Oef2Hdr *a) {
     return a == D_00703E20.cur ? 0 : -1;
 }
 
-int func_00298698(int v) {
+int func_00298698(struct Oef2Hdr *v) {
     int i;
 
     for (i = 0; i < 8; i++) {
@@ -1237,7 +1207,7 @@ int func_00298698(int v) {
     return -1;
 }
 
-int func_002986D0(int v) {
+int func_002986D0(struct Oef2Hdr *v) {
     int i;
 
     for (i = 0; i < 4; i++) {
@@ -1298,8 +1268,8 @@ int opus_get_chr_status_index(Chr *chr, int key, int add)
 {
     int i;
     int j;
-    s32 res;
-    OpHw2008250 *hw;
+    struct Oef2Hdr *res;
+    HwRegs2008250 *hw;
 
     if (chr == 0) {
         return -1;
@@ -1311,9 +1281,9 @@ int opus_get_chr_status_index(Chr *chr, int key, int add)
     }
     if (add != 0) {
         if (D_007649A0 != 0) {
-            hw = (OpHw2008250 *)&D_2008250;
+            hw = &D_2008250;
             if (hw->h40 & 2) {
-                res = hw->w88;
+                res = hw->monster;
             } else {
                 res = Ch_EffectGetResidentPtr(chr);
             }
@@ -1356,7 +1326,7 @@ found:
         owu_chr_drawoff_back[j] = 0;
         owu_chr_drawoff[j] = 0;
         e->chr = chr;
-        e->w8 = res;
+        e->effect = res;
     }
     return i;
 }
@@ -1568,12 +1538,11 @@ extern char D_00575178[];
 
 void op_et_bindeff(Chr *key)
 {
-    extern HwRegs2008250_Full _bind_D_2008250 __asm__("D_2008250");
     extern u8 _bind_D_00703FF5 __asm__("D_00703FF5.NON_MATCHING");
-    HwRegs2008250_Full *hw = &_bind_D_2008250;
+    HwRegs2008250 *hw = &D_2008250;
     int i;
     OpCharacterStatus *e;
-    int h;
+    struct Oef2Hdr *h;
     u16 h40;
     s16 saved_h40;
     int id;
@@ -1590,7 +1559,7 @@ void op_et_bindeff(Chr *key)
         if (e->flags & 1) {
             return;
         }
-        h = e->w8;
+        h = e->effect;
         if (h == 0) {
             return;
         }
@@ -1601,7 +1570,7 @@ void op_et_bindeff(Chr *key)
         if (key == 0) {
             key = (Chr *)opd_target_handle_by_index(0);
             i = opus_get_chr_status_index(key, 0, 0);
-            h = e->w8;
+            h = e->effect;
             if (func_00297A10(h) < 0) {
                 func_00120108(D_00575110);
                 return;
@@ -1609,7 +1578,7 @@ void op_et_bindeff(Chr *key)
             h40 = hw->h40;
         }
         if ((h40 & 2) && (u32)h <= 0x1FFFFFF) {
-            h = hw->w88;
+            h = hw->monster;
             goto ok;
         }
         if (h40 != 0) {
@@ -1761,7 +1730,7 @@ void func_00299558(void) {
 
 void op_et_bindeff2(Chr *key)
 {
-    int h;
+    struct Oef2Hdr *h;
     int idx;
     int i;
     int id;
@@ -2034,7 +2003,7 @@ void func_00299D40(OpusPool *arg)
 void func_00299E60(void) {
 }
 
-u8 func_00299E68(OpusPool *o, int key, int add)
+u8 func_00299E68(OpusPool *o, struct Oef2Hdr *key, int add)
 {
     int i;
 
@@ -2042,7 +2011,7 @@ u8 func_00299E68(OpusPool *o, int key, int add)
         return 0xFF;
     }
     for (i = 0; i < 16; i++) {
-        if (o->resources[i].key == key) {
+        if (o->resources[i].effect == key) {
             return i;
         }
     }
@@ -2050,21 +2019,21 @@ u8 func_00299E68(OpusPool *o, int key, int add)
         return 0xFF;
     }
     for (i = 0; i < 16; i++) {
-        if (o->resources[i].key == 0) {
-            o->resources[i].key = key;
+        if (o->resources[i].effect == 0) {
+            o->resources[i].effect = key;
             return i;
         }
     }
     return 0xFF;
 }
 
-void func_00299EE0(OpusPool *pool, int key) {
+void func_00299EE0(OpusPool *pool, struct Oef2Hdr *key) {
     OpusResource *p = pool->resources;
     int i;
 
     for (i = 15; i >= 0; i--) {
-        if (p->key == key) {
-            p->key = 0;
+        if (p->effect == key) {
+            p->effect = 0;
         }
         p++;
     }
@@ -2371,7 +2340,7 @@ void op_et_astatus_effect_change(Chr *key, int v)
         if (v & 2) {
             bits |= 8;
         }
-        p = (s16 *)op_oef2_obj_a_get(D_00703E20.cur, 0, 0x40);
+        p = op_oef2_obj_a_get(D_00703E20.cur, 0, 0x40);
         if (!(bits & 8)) {
             if (!(sub->hB0 & 0xF)) {
                 MMI_SQ_SW_ZERO(sub);

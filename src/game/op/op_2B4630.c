@@ -231,11 +231,11 @@ u8 *func_002B4A58(Oef2Hdr *base, int kind)
     return 0;
 }
 
-int op_oef2_obj_a_get(Oef2Hdr *a, int b, int c)
+void *op_oef2_obj_a_get(Oef2Hdr *resource, int table, int index)
 {
-    int *t = op_oef2_a_get(a, 1, b);
+    s32 *offsets = op_oef2_a_get(resource, 1, table);
 
-    return (int)t + t[c] + c * 4;
+    return (u8 *)offsets + offsets[index] + index * sizeof(*offsets);
 }
 
 /* DEBT(CAST): raw OEF2 table offsets */

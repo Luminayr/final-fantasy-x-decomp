@@ -148,12 +148,12 @@ void MsEtEffectRead(void)
     D_00662624 = user_malloc(0x50FF0, 5, D_0056E970, -1);
     GetCD()->readFile(7, D_00662624, 0, 0);
     GetCD()->f8(0);
-    op_et_battle_init((s32)D_00662624);
+    op_et_battle_init(D_00662624);
 }
 
 void MsEtEffectSet(void) {
     op_et_battle_effect_init();
-    D_0031737C = (s32)D_00662624;
+    D_0031737C = D_00662624;
 }
 
 void MsEtEffectStop(void) {
@@ -187,7 +187,7 @@ void MsStatusEffect(int id, BtlChr *c, BattleStatusEffect *e, int on, s32 *w) {
                     b = e->effectId;
                 }
                 if ((flags & BTL_SKIP_EFFECT) == 0) {
-                    op_et_eff(D_003172F0.f8C, 0, b, eff);
+                    op_et_eff(D_003172F0.battleEffect, 0, b, eff);
                     w[k] = eff;
                 }
             }
@@ -379,7 +379,7 @@ int func_001CF600(int id, int a, int b) {
     BtlChr *c = MsGetChr(id);
     u32 v = MsGetEffID(c->fAEA, 14, id);
     c->fAEA = c->fAEA + 1;
-    if (op_et_eff(D_003172F0.f8C, a, b, v) > 0) {
+    if (op_et_eff(D_003172F0.battleEffect, a, b, v) > 0) {
         D_003172F0.f2028++;
         r = 1;
     }
@@ -396,7 +396,7 @@ int func_001CF6D0(int a, int b) {
 
 s32 func_001CF6F8(s32 a, s32 b, s32 c, s32 d, s32 e) {
     BtlChr *temp_16;
-    s32 var_4_2;
+    struct Oef2Hdr *var_4_2;
     u16 var_4;
     u32 temp_17;
     s32 r;
@@ -413,7 +413,7 @@ s32 func_001CF6F8(s32 a, s32 b, s32 c, s32 d, s32 e) {
         temp_17 = MsGetEffID((s32) var_4, c, a);
         var_4_2 = 0;
         if ((e == 0) || (D_00317337 == 0)) {
-            var_4_2 = temp_16->f4C;
+            var_4_2 = temp_16->effectResource;
         }
         r = op_et_eff(var_4_2, b, d, (s32) temp_17);
         if (r > 0) {
@@ -427,7 +427,7 @@ int func_001CF7D8(int id, int on) {
     BtlChr *c = MsGetChr(id);
     Chr *chr = c->chr;
 
-    if (c->f4C != 0) {
+    if (c->effectResource != 0) {
         if (chr == 0) {
             return 0;
         }
@@ -576,7 +576,7 @@ s32 func_001CFA38(s32 id, s32 v) {
                     if (var_20 != 0) {
                         var_20->fC36 = (u16) var_17;
                     }
-                    op_et_eff(D_003172F0.f8C, 0, (s32) var_18, (s32) temp_19);
+                    op_et_eff(D_003172F0.battleEffect, 0, (s32) var_18, (s32) temp_19);
                     temp_2->prayerEffectId = (s32) temp_19;
                 }
                 return -1;
@@ -637,7 +637,7 @@ int MsSetWeaponEffectAttribute(int id, BtlChr *c) {
             if (on != 0 && c->fB50[i] == 0) {
                 u32 eff = MsGetEffID(*(u16 *)c->padAE8, 13, id);
                 (*(u16 *)c->padAE8)++;
-                if (op_et_eff(D_003172F0.f8C, 0, eff_type, eff) > 0) {
+                if (op_et_eff(D_003172F0.battleEffect, 0, eff_type, eff) > 0) {
                     c->fB50[i] = eff;
                     count++;
                 }
@@ -762,7 +762,7 @@ int MsDeathEffectStart(int id, int kind) {
             u32 eff_id = MsGetEffID(c->sharedEffectSerial, type, id);
             c->fB7 = 1;
             c->sharedEffectSerial++;
-            op_et_eff(D_003172F0.f8C, 0, eff, eff_id);
+            op_et_eff(D_003172F0.battleEffect, 0, eff, eff_id);
             return 1;
         }
     }

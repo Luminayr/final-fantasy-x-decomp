@@ -33,19 +33,10 @@ extern s16 D_00551C98;
 
 #define EE_T0_COUNT (*(volatile u32 *)0x10000000)
 
-typedef struct {
-    u8 pad0[2];
-    s8 b2;
-    u8 pad3[0x3F];
-    s16 h42;
-} D2008250View;
-
-extern D2008250View _op_d2008250 __asm__("D_2008250");
-
 void func_002B17D0(void)
 {
     u16 t0 = EE_T0_COUNT;
-    D2008250View *v = &_op_d2008250;
+    HwRegs2008250 *v = &D_2008250;
     OpusPool *o;
 
     if (D_007649A0 != 0 && v->b2 != 0) {
@@ -77,13 +68,13 @@ extern s16 D_00551CA0;
 void op_effect_run_after(void)
 {
     u16 t0 = EE_T0_COUNT;
-    D2008250View *v;
+    HwRegs2008250 *v;
     OpusPool *o;
 
     func_002D0408();
     func_002D0698(0xFFFFFFFF);
     op_oef2_sound_cue_loop();
-    v = &_op_d2008250;
+    v = &D_2008250;
     if (D_007649A0 != 0 && v->b2 != 0) {
         func_002B4280(v->h42 << 8);
     }

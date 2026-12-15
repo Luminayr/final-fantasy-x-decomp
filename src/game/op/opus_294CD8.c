@@ -1086,7 +1086,7 @@ int opus_en_index(ScriptSub *sub) {
     return 0;
 }
 
-int func_00296390(int v) {
+int func_00296390(struct Oef2Hdr *v) {
     int i;
 
     if (v == 0) {
@@ -1142,7 +1142,7 @@ int func_00296430(int k) {
     return ((i << 3) + 0x3FC0) & 0xFFF8;
 }
 
-int opus_get_weapon_index(int v) {
+int opus_get_weapon_index(struct Oef2Hdr *v) {
     int i;
 
     for (i = 0; i < 4; i++) {
@@ -1164,7 +1164,7 @@ int opus_get_weapon_index_by_chrid(int v) {
     return -1;
 }
 
-int func_002964F0(int flag) {
+struct Oef2Hdr *func_002964F0(int flag) {
     int i;
 
     for (i = 0; i < 4; i++) {

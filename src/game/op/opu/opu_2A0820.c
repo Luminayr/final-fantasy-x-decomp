@@ -7,7 +7,7 @@
 #include "ffx/v6.h"
 #include "ffx/w10.h"
 
-ScriptSub *func_002A0820(OpusPool *p, ScriptSub *arg, int w, int key)
+ScriptSub *func_002A0820(OpusPool *p, ScriptSub *arg, u16 *pc, int key)
 {
     int i = func_00295D58(p, key);
     ScriptSub *b;
@@ -22,7 +22,7 @@ ScriptSub *func_002A0820(OpusPool *p, ScriptSub *arg, int w, int key)
     if ((u16)++p->slots.serial > 0xFFEF) {
         p->slots.serial = -0x8000;
     }
-    b->tasks[0].tagged = w;
+    b->tasks[0].pc = pc;
     return b;
 }
 

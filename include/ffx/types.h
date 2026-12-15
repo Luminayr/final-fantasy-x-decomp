@@ -480,7 +480,7 @@ struct ChrParam {
     u8 pad118[4];
     void *work11C;
     u8 *effectSource;
-    void *residentEffect;
+    struct Oef2Hdr *residentEffect;
     s32 effectSize;
 };
 
@@ -2661,7 +2661,7 @@ typedef struct BtlChr {
         BattleMonsterFile *monsterFile;
         BattleSoundBank *soundBank;
     } file;
-    s32 f4C;
+    struct Oef2Hdr *effectResource;
     float f50[3]; /* battle position copied by func_001E0410 */
     s32 f5C;
     float f60;
@@ -3650,7 +3650,7 @@ typedef struct GameState {
     void *p80;
     void *p84;
     void *p88;
-    s32 f8C;
+    struct Oef2Hdr *battleEffect;
     ExcelTable *p90;
     ExcelTable *p94;
     u16 h98;
@@ -5062,7 +5062,6 @@ typedef struct IdList {
 } IdList;
 
 typedef union OpusResource {
-    int key;                    /* compared by func_00299E68 */
     struct Oef2Hdr *effect;
     struct OppAnmBlk *animation;
 } OpusResource;
@@ -5181,7 +5180,7 @@ enum { OP_STATUS_STONE = 1 };
 typedef struct OpCharacterStatus {
     Chr *chr;
     int key;
-    int w8;
+    struct Oef2Hdr *effect;
     u16 flags;
     u16 characterIndex;
     u32 primaryRgba;
@@ -5221,13 +5220,13 @@ typedef struct OpEffectStatus {
 /* ops_init_work clears 0x100 bytes. Each of the eight resource handles
  * owns two texture/palette pairs, reloaded together by func_002D09E0. */
 typedef struct HandlePool {
-    int cur;
+    struct Oef2Hdr *cur;
     struct Oef2Hdr *ovl;
-    int w8;
+    struct Oef2Hdr *encounter;
     u8 flags[4];
-    int weapon[4];              /* 0x10 */
+    struct Oef2Hdr *weapon[4];              /* 0x10 */
     u8 pad20[0x20];
-    int resources[8];           /* 0x40 */
+    struct Oef2Hdr *resources[8];           /* 0x40 */
     union {
         u8 bits[8];             /* func_002963E0 and func_00296430 */
         s8 used[8];             /* opu_tc_load tests bit 7 */
@@ -5250,16 +5249,40 @@ typedef struct PtrSlots {
 
 /* NAME guess: 0x2008250 region, read by the key/pad input code */
 typedef struct HwRegs2008250 {
-    u8 pad0[2];
-    s8 b2;                      /* tested by func_00293570 */
-    u8 pad3[0x3D];
+    u8 pad0;
+    s8 b1;
+    s8 b2;
+    s8 b3;
+    s8 b4;
+    s8 b5;
+    s8 b6;
+    u8 pad7;
+    s8 b8;
+    u8 b9;
+    s8 b0A;
+    s8 b0B;
+    u8 pad0C[0x34];
     u16 h40;
-    u8 pad42[0x3E];
-    int w80;
-    u8 pad84[0x14];
-    int w98;
-    u8 pad9C[0x20];
-    int wBC;                    /* passed with w98 by op_et_encount_effect_on */
+    s16 h42;
+    s16 h44;
+    u8 pad46[0x3A];
+    struct Oef2Hdr *battle;
+    void *battleData;
+    struct Oef2Hdr *monster;
+    void *monsterData;
+    struct Oef2Hdr *weapon;
+    void *weaponData;
+    struct Oef2Hdr *encounter;
+    void *encounterData;
+    u8 padA0[8];
+    struct Oef2Hdr *extra;
+    void *extraData;
+    int battleIndex;
+    int monsterIndex;
+    int weaponIndex;
+    int encounterIndex;
+    u8 padC0[0x40];
+    char paths[12][0x100]; /* Pairs of header and data paths for test loading. */
 } HwRegs2008250;
 
 typedef ListNode ObjTable;

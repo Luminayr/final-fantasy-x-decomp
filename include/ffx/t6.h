@@ -415,7 +415,7 @@ int MsSetChrPos(int id, float *pos);
 int func_00295D58(OpusPool *pool, int key);
 void func_00295C50(ScriptSub *sub);
 void func_00295CA0(OpusPool *pool, ScriptSub *sub, ScriptSub *parent);
-ScriptSub *func_002A0820(OpusPool *pool, ScriptSub *parent, int w, int key);
+ScriptSub *func_002A0820(OpusPool *pool, ScriptSub *parent, u16 *pc, int key);
 
 float opus_cwidth_scale_get(int id, int v);
 

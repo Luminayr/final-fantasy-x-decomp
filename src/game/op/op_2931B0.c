@@ -52,8 +52,8 @@ void func_002B4220(s32);
 void func_2069D88(void);
 void opu_et_init(void);
 void opu_test_data_read(s32);
-void op_et_battle_init(s32);
-void func_00297578(s32);
+void op_et_battle_init(struct Oef2Hdr *);
+void func_00297578(struct Oef2Hdr *);
 void func_002B4340(void);
 void func_002B41B0(const char *fmt, ...);
 void func_002B4390(s32, s32);
@@ -80,7 +80,7 @@ typedef struct {
 
 void op_init_ffx(void)
 {
-    u8 *d2 = (u8 *)&D_2008250;
+    HwRegs2008250 *d2 = &D_2008250;
 
     if (D_003730F0 != 0) {
         return;
@@ -114,12 +114,12 @@ void op_init_ffx(void)
         /* DEBT(REG): test the first initialization flag in v1 */
         register s32 b10 __asm__("$3") = ((OpInitWork *)&D_00764990)->b10;
         if (b10 != 0) {
-            if (*(s8 *)(d2 + 8) != 0) {
+            if (d2->b8 != 0) {
                 ((OpInitWork *)&D_00764990)->b3F = 1;
                 func_00124690(0);
             }
-            if (*(s8 *)(d2 + 2) != 0) {
-                func_002B4220(*(s16 *)(d2 + 0x42) << 8);
+            if (d2->b2 != 0) {
+                func_002B4220(d2->h42 << 8);
             }
             func_2069D88();
         }
@@ -130,24 +130,24 @@ void op_init_ffx(void)
         opu_et_init();
         fn = D_003737A0.init;
         fn(0);
-        D_00703E20.w8 = (int)D_004F8620;
+        D_00703E20.encounter = (struct Oef2Hdr *)D_004F8620;
         b10_2 = ((OpInitWork *)&D_00764990)->b10;
         if (b10_2 != 0) {
             register s32 b0d __asm__("$3"); /* DEBT(REG): branch on the second flag in v1 */
             opu_test_data_read(0);
             b0d = ((OpInitWork *)&D_00764990)->b0D;
             if (b0d != 0) {
-                if (*(u16 *)(d2 + 0x40) & 1) {
-                    s32 v = *(s32 *)(d2 + 0x80);
+                if (d2->h40 & 1) {
+                    struct Oef2Hdr *v = d2->battle;
                     D_00703E20.cur = v;
                     op_et_battle_init(v);
                 }
-                if (*(u16 *)(d2 + 0x40) & 0x20) {
-                    D_00703E20.w8 = *(int *)(d2 + 0x98);
+                if (d2->h40 & 0x20) {
+                    D_00703E20.encounter = d2->encounter;
                 }
             }
         }
-        func_00297578(D_00703E20.w8);
+        func_00297578(D_00703E20.encounter);
     }
     if (((OpInitWork *)&D_00764990)->w1C != 0) {
         func_002B4220(0x3000);
@@ -163,7 +163,7 @@ void op_init_ffx(void)
         func_206C380();
     }
     if (((OpInitWork *)&D_00764990)->b14 != 0) {
-        *(s16 *)(d2 + 0x42) = 0x2C00;
+        d2->h42 = 0x2C00;
         func_002B4220(0x2C0000);
         op_et_tex_load_triger(0);
         func_002D09D0(0);
@@ -285,7 +285,7 @@ void func_2058398(void);
 void func_00293740(void)
 {
     char buf[0x400];
-    s8 *hw = (s8 *)&D_2008250;
+    HwRegs2008250 *hw = &D_2008250;
 
     if ((s8)(&D_00764990)->pad0[0x10] != 0) {
         int *q;
@@ -309,27 +309,27 @@ void func_00293740(void)
             ((int (*)(int, int, int))func_206C3F8)(q[3], (diff + sign) >> 1, 0x801);
         }
         ((int (*)(int, int, int))func_206C3F8)(D_003F3944 - D_003F3940, 0xC0000, 0x802);
-        if (hw[1] != 0) {
+        if (hw->b1 != 0) {
             if ((s8)(&D_00764990)->pad0[0xC] == 0) {
-                if (hw[3] != 0) {
+                if (hw->b3 != 0) {
                     func_2068188();
                     func_2068988();
                 }
                 func_2069078();
                 func_206C488();
             } else {
-                if ((u8)hw[9] & 1) {
+                if (hw->b9 & 1) {
                     func_2069078();
                 }
-                if ((u8)hw[9] & 2) {
+                if (hw->b9 & 2) {
                     func_206C488();
                 }
             }
         } else {
-            if ((u8)hw[9] & 1) {
+            if (hw->b9 & 1) {
                 func_2069078();
             }
-            if ((u8)hw[9] & 2) {
+            if (hw->b9 & 2) {
                 func_206C488();
             }
         }

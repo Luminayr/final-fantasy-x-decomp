@@ -98,7 +98,7 @@ int MsSetChrPos(int id, float *pos);
 
 extern char D_0056E960[];
 extern char D_0056E970[];
-void op_et_battle_init(int h);
+void op_et_battle_init(struct Oef2Hdr *h);
 int MsExchangeChr(int a, int b, int c, int d);
 extern s8 D_00319427;
 int MsEffectLimitStart(int a, int b);

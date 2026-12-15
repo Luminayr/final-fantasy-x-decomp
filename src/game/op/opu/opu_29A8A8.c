@@ -15,49 +15,50 @@
 #include "ffx/q7.h"
 #undef MsCameraSetScrDpt
 void MsCameraSetScrDpt(int h, float a);
-extern u32 _opu_et_unit_void(int, int, int, int) __asm__("opu_et_unit");
+
+int op_file_read(const char *path, void *buffer);
 
 void opu_test_data_read(int unusedMode)
 {
-    u8 *hw = (u8 *)&D_2008250;
+    HwRegs2008250 *hw = &D_2008250;
 
     if (D_007649A0 != 0) {
-        if (*(u16 *)(hw + 0x40) & 0x20) {
-            ((void (*)(int))func_002975B0)(*(int *)(hw + 0x98));
-            op_file_read(hw + 0xB00, *(int *)(hw + 0x98));
-            op_oef2_set2(*(void **)(hw + 0x98));
-            op_file_read(hw + 0xC00, *(int *)(hw + 0x9C));
-            op_oef2_set(*(void **)(hw + 0x98), *(void **)(hw + 0x9C));
+        if (hw->h40 & 0x20) {
+            ((void (*)(struct Oef2Hdr *))func_002975B0)(hw->encounter); /* DEBT(CAST): test loader passes the old encounter resource to the no-argument cleanup. */
+            op_file_read(hw->paths[10], hw->encounter);
+            op_oef2_set2(hw->encounter);
+            op_file_read(hw->paths[11], hw->encounterData);
+            op_oef2_set(hw->encounter, hw->encounterData);
         }
-        if (*(u16 *)(hw + 0x40) & 0x1) {
-            op_file_read(hw + 0x100, *(int *)(hw + 0x80));
-            op_oef2_set2(*(void **)(hw + 0x80));
-            op_file_read(hw + 0x200, *(int *)(hw + 0x84));
-            op_oef2_set(*(void **)(hw + 0x80), *(void **)(hw + 0x84));
+        if (hw->h40 & 0x1) {
+            op_file_read(hw->paths[0], hw->battle);
+            op_oef2_set2(hw->battle);
+            op_file_read(hw->paths[1], hw->battleData);
+            op_oef2_set(hw->battle, hw->battleData);
         }
-        if (*(u16 *)(hw + 0x40) & 0x2) {
-            op_et_monster_free(*(void **)(hw + 0x88));
-            op_file_read(hw + 0x300, *(int *)(hw + 0x88));
-            op_oef2_set2(*(void **)(hw + 0x88));
-            if (*(int *)(hw + 0x8C) != 0) {
-                op_file_read(hw + 0x400, *(int *)(hw + 0x8C));
-                op_oef2_set(*(void **)(hw + 0x88), *(void **)(hw + 0x8C));
+        if (hw->h40 & 0x2) {
+            op_et_monster_free((Chr *)hw->monster); /* DEBT(CAST): the test loader uses the resource as a character lookup key. */
+            op_file_read(hw->paths[2], hw->monster);
+            op_oef2_set2(hw->monster);
+            if (hw->monsterData != 0) {
+                op_file_read(hw->paths[3], hw->monsterData);
+                op_oef2_set(hw->monster, hw->monsterData);
             }
         }
-        if (*(u16 *)(hw + 0x40) & 0x4) {
-            op_et_weapon_free(*(int *)(hw + 0x88));
-            op_file_read(hw + 0x500, *(int *)(hw + 0x90));
-            op_oef2_set2(*(void **)(hw + 0x90));
-            if (*(int *)(hw + 0x94) != 0) {
-                op_file_read(hw + 0x600, *(int *)(hw + 0x94));
-                op_oef2_set(*(void **)(hw + 0x90), *(void **)(hw + 0x94));
+        if (hw->h40 & 0x4) {
+            op_et_weapon_free(hw->monster);
+            op_file_read(hw->paths[4], hw->weapon);
+            op_oef2_set2(hw->weapon);
+            if (hw->weaponData != 0) {
+                op_file_read(hw->paths[5], hw->weaponData);
+                op_oef2_set(hw->weapon, hw->weaponData);
             }
         }
-        if (*(u16 *)(hw + 0x40) & 0x10) {
-            op_file_read(hw + 0x900, *(int *)(hw + 0xA8));
-            op_oef2_set2(*(void **)(hw + 0xA8));
-            op_file_read(hw + 0xA00, *(int *)(hw + 0xAC));
-            op_oef2_set(*(void **)(hw + 0xA8), *(void **)(hw + 0xAC));
+        if (hw->h40 & 0x10) {
+            op_file_read(hw->paths[8], hw->extra);
+            op_oef2_set2(hw->extra);
+            op_file_read(hw->paths[9], hw->extraData);
+            op_oef2_set(hw->extra, hw->extraData);
         }
     }
 }
@@ -109,7 +110,7 @@ typedef struct {
 
 void opu_debug_check(void)
 {
-    u8 *hw = (u8 *)&D_2008250;
+    HwRegs2008250 *hw = &D_2008250;
     u32 *pad;
     s32 flag;
     s32 reload;
@@ -128,7 +129,7 @@ void opu_debug_check(void)
 
     flag = 0;
     pad = &D_00551CBC;
-    if ((pad[0] & 0x8) && (pad[2] & 0x2) && *(s8 *)(hw + 0x8) != 0) {
+    if ((pad[0] & 0x8) && (pad[2] & 0x2) && hw->b8 != 0) {
         if (DBG.b3F != 0) {
             DBG.b3F = 0;
             func_00124690(1);
@@ -149,7 +150,7 @@ void opu_debug_check(void)
 
     mode = 0;
     reload = 0;
-    if (*(u16 *)(hw + 0x40) & 0x10) {
+    if (hw->h40 & 0x10) {
         mode = 1;
     }
     obj0 = D_0054D5E8[0];
@@ -166,7 +167,7 @@ void opu_debug_check(void)
                     obj1->callbacks->pool.releaseParticles(0);
                 }
                 opu_test_data_read(mode);
-                if (*(s8 *)(hw + 0x4) != 0) {
+                if (hw->b4 != 0) {
                     reload = 1;
                 }
                 goto do_reload;
@@ -179,7 +180,7 @@ do_reload:
             ((void (*)(OpusPool *))func_0029B808)(obj0);
             func_2069D88();
             op_oef2_tex_clut_ovl_clear(0xFFFFFFFFU);
-            if (*(u16 *)(hw + 0x40) & 0x10) {
+            if (hw->h40 & 0x10) {
                 func_002B22F8(0x3400, 0x800);
             }
             DBG.b0 = 0;
@@ -194,29 +195,29 @@ do_reload:
                 }
             }
             {
-                int h0 = D_00703E20.cur;
+                struct Oef2Hdr *h0 = D_00703E20.cur;
                 opu_et_init();
                 obj0 = D_0054D5E8[0];
                 obj0->callbacks = &D_003737A0;
                 op_et_battle_init(h0);
-                func_00297578(D_00703E20.w8);
+                func_00297578(D_00703E20.encounter);
             }
-            if (!(*(u16 *)(hw + 0x40) & 0xFE) && (*(u16 *)(hw + 0x40) & 0x1) && reload != 0) {
-                ((void (*)(int, int, int, int))opu_et_unit)(D_00703E20.cur, 0, *(int *)(hw + 0xB0), -2);
+            if (!(hw->h40 & 0xFE) && (hw->h40 & 0x1) && reload != 0) {
+                opu_et_unit(D_00703E20.cur, 0, hw->battleIndex, -2);
             }
-            if ((*(u16 *)(hw + 0x40) & 0x20) && reload != 0 && *(int *)(hw + 0xBC) != 0) {
-                ((void (*)(int, int, int, int))opu_et_unit)(*(int *)(hw + 0x98), 0, *(int *)(hw + 0xBC), -3);
+            if ((hw->h40 & 0x20) && reload != 0 && hw->encounterIndex != 0) {
+                opu_et_unit(hw->encounter, 0, hw->encounterIndex, -3);
             }
-            if (*(u16 *)(hw + 0x40) & 0x2) {
+            if (hw->h40 & 0x2) {
                 op_et_monster_init(0, -1);
-                if (reload != 0 && *(int *)(hw + 0xB4) != 0) {
-                    ((void (*)(int, int, int, int))opu_et_unit)(*(int *)(hw + 0x88), 0, *(int *)(hw + 0xB4), -3);
+                if (reload != 0 && hw->monsterIndex != 0) {
+                    opu_et_unit(hw->monster, 0, hw->monsterIndex, -3);
                 }
             }
-            if (*(u16 *)(hw + 0x40) & 0x4) {
-                op_et_weapon_init(*(int *)(hw + 0x90), 0);
-                if (reload != 0 && *(int *)(hw + 0xB8) != 0) {
-                    ((void (*)(int, int, int, int))opu_et_unit)(*(int *)(hw + 0x90), 0, *(int *)(hw + 0xB8), -3);
+            if (hw->h40 & 0x4) {
+                op_et_weapon_init(hw->weapon, 0);
+                if (reload != 0 && hw->weaponIndex != 0) {
+                    opu_et_unit(hw->weapon, 0, hw->weaponIndex, -3);
                 }
             }
             if (obj1 != 0) {
@@ -381,8 +382,8 @@ do_tgt:
                         angle += dz * dz;
                         (void)func_002ED038(angle);
                         dx = (float)func_002E9290((double)angle);
-                        if (dx >= (float)*(s16 *)(hw + 0x44)) {
-                            dx = (float)*(s16 *)(hw + 0x44);
+                        if (dx >= (float)hw->h44) {
+                            dx = (float)hw->h44;
                         }
                         D_0054B7D0 = dx;
                     }
@@ -495,7 +496,7 @@ typedef struct {
 } OpCamState;
 
 void opd_camera_change(int a) {
-    s8 *hw = (s8 *)&D_2008250;
+    HwRegs2008250 *hw = &D_2008250;
 
     if (a != 0) {
         ((OpCamState *)&D_00764990)->cam = MsCameraGet(3, 0, 7);
@@ -503,12 +504,12 @@ void opd_camera_change(int a) {
         MsCameraSetScrDpt(((OpCamState *)&D_00764990)->cam, 1024.0f);
         MsBattleSpecialCameraPause(1);
         func_001CB798(0);
-        if (hw[6] != 0) {
+        if (hw->b6 != 0) {
             Sg_EnableDrawMenu(0);
         } else {
             Sg_EnableDrawMenu(1);
         }
-        if (hw[5] != 0) {
+        if (hw->b5 != 0) {
             Sg_EnableDrawGui(0);
         } else {
             Sg_EnableDrawGui(1);
@@ -557,19 +558,22 @@ void op_et_prayeff_send_read_through(int key) {
     func_00298230(key, 0x1000);
 }
 
+/* DEBT(CAST): the void call signature prevents sibling calls in this wrapper. */
+typedef void (*EncounterUnitCall)(struct Oef2Hdr *, int, int, int);
+
 void op_et_encount_effect_on(int a, int b)
 {
     HwRegs2008250 *hw = &D_2008250;
 
     if (D_007649A0 == 0) {
         if (D_00703E28 != 0) {
-            ((void (*)(int, int, int, int))opu_et_unit)(D_00703E28, 0, a + 8, b); /* DEBT(CAST): void cast prevents sibling call */
+            ((EncounterUnitCall)opu_et_unit)(D_00703E28, 0, a + 8, b);
         }
     } else if (hw->h40 & 0x20) {
-        ((void (*)(int, int, int, int))opu_et_unit)(hw->w98, 0, hw->wBC, b); /* DEBT(CAST): void cast prevents sibling call */
+        ((EncounterUnitCall)opu_et_unit)(hw->encounter, 0, hw->encounterIndex, b);
     } else {
         if (D_00703E28 != 0) {
-            ((void (*)(int, int, int, int))opu_et_unit)(D_00703E28, 0, a + 8, b); /* DEBT(CAST): void cast prevents sibling call */
+            ((EncounterUnitCall)opu_et_unit)(D_00703E28, 0, a + 8, b);
         }
     }
 }
@@ -734,15 +738,15 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
         break;
     case 0xA000:
         if (D_007649A0 != 0) {
-            u8 *hw = (u8 *)&D_2008250;
+            HwRegs2008250 *hw = &D_2008250;
             u32 *pad = &D_00551CBC;
             if (D_00703FFA != 0) {
-                if (*(u16 *)(hw + 0x40) & 0x10) {
+                if (hw->h40 & 0x10) {
                     goto chk_pad;
                 }
                 goto adv1;
             } else {
-                if (*(u16 *)(hw + 0x40) & 1) {
+                if (hw->h40 & 1) {
                 chk_pad:
                     if ((*pad & 0xA0) != 0xA0) {
                         goto set_wait;
@@ -1820,7 +1824,7 @@ void opus_camera_limit(void *obj300, int v) {
             d = op_length_get(v0, v3) * (float)((s16)D_00703FF0.hC - 0x1000) * 0.00390625f;
             MsCameraSetRect(cam, 1, v3);
             MsCameraSetScrDpt(cam, dpt - d);
-            if (D_007649A0 != 0 && *((s8 *)&D_2008250 + 0xB) != 0) {
+            if (D_007649A0 != 0 && D_2008250.b0B != 0) {
                 func_002B3120(0x80800000, 0x48, 0);
             }
         }

@@ -72,7 +72,7 @@ typedef struct R6Wvec {
 
 extern u8 D_006EA450[];
 
-void func_00297210(OpusPool *obj, int a);
+void func_00297210(OpusPool *obj, struct Oef2Hdr *a);
 void func_002973B8(OpusPool *obj, int a);
 void func_0027F2E8(ParticleFrameCursor *dst, ShapeAnimation **p);
 
