@@ -5037,7 +5037,7 @@ typedef struct ScriptSub {
             } params;
             OppAnimColor color;
             u8 padCC[4];
-            u32 wD0;                    /* copied into OpMdDrawReq.x0C */
+            ModelTextureOffsets textureOffsets;
             u8 padD4[0xC];
             union {
                 int *resource;

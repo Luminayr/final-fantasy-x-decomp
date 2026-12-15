@@ -1822,13 +1822,13 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, EncGrid *p_arg)
         *(volatile u32 *)&ctx->flags = sub->data.draw.flags;
         rz = sub->value[0][2];
         {
-            register u32 wC __asm__("$2") = sub->data.draw.wD0; /* DEBT(REG): keep the draw parameter in v0 across the pool lookup */
+            register u32 offsets __asm__("$2") = sub->data.draw.textureOffsets.packed; /* DEBT(REG): keep the draw parameter in v0 across the pool lookup */
             p4 = *(void *volatile *)&pool->slots.workBuffer; /* DEBT(ORDER): load the work buffer after the draw flags. */
             *(volatile u32 *)&ctx->specular = 0;
-            ctx->x0C.word = wC;
+            ctx->textureOffsets.packed = offsets;
         }
         ctx->geometry.packed = 0;
-        *(volatile u32 *)&ctx->x44 = 0;
+        *(volatile u32 *)&ctx->secondMatrix = 0;
         {
             u32 w40 = sub->data.draw.params.word;
             __asm__("" : "+r"(w40)); /* DEBT(ORDER): load parameters before writing the matrix */
@@ -1879,7 +1879,7 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, EncGrid *p_arg)
         {
             u8 *packet;
             OmdH *mdl;
-            ctx->x30 = th->m80;
+            ctx->viewMatrix = th->m80;
             packet = ((volatile OpusPool *)pool)->packetCursor;
             mdl = ((volatile EncGrid *)grid)->model;
             ctx->packet = packet;
@@ -2789,7 +2789,7 @@ void func_002AAF30(void *models, void *command)
     ctx = &block.request;
     ctx->workBuffer = poolWord;
     ctx->drawId = *drawId;
-    ctx->x0C.word = 0;
+    ctx->textureOffsets.packed = 0;
     ctx->uv.packed = 0;
     ctx->color.packed = 0x80808080;
     ctx->specular = no->data.draw.color.word;
@@ -2799,7 +2799,7 @@ void func_002AAF30(void *models, void *command)
     ctx->lightPositions = (Vec4 *)mat_90;
     ctx->matrix = m_110;
     ctx->localMatrix = m_d0;
-    ctx->x44 = 0;
+    ctx->secondMatrix = 0;
     pc_arg4 = (s16 *)((u8 *)pc + pc[3]) - 1;
     func_002B0400(ctx, 0, s1, s2, pc_arg4);
 
@@ -2871,7 +2871,8 @@ void func_002AB178(void *models, void *command)
         ctx = &block.request;
         ctx->workBuffer = s1->slots.workBuffer;
         ctx->drawId = *drawId;
-        *(u32 *)&ctx->x0C = 0;
+        /* DEBT(CAST): word stores keep the UV loads after the scale constant. */
+        *(u32 *)&ctx->textureOffsets = 0;
         ((s32 *)&ctx->uv)[0] = (s32)(no->v30[0] * 65536.0f);
         ((s32 *)&ctx->uv)[1] = (s32)(no->v30[1] * 65536.0f);
         *(u32 *)&ctx->color = no->data.draw.color.word;
@@ -2882,7 +2883,7 @@ void func_002AB178(void *models, void *command)
         ctx->lightPositions = (Vec4 *)mat_90;
         ctx->matrix = m_110;
         ctx->localMatrix = m_d0;
-        ctx->x44 = 0;
+        ctx->secondMatrix = 0;
     }
     pc_arg4 = (s16 *)((u8 *)pc + pc[3]) - 1;
     func_002B0400(ctx, 0, s1, s2, pc_arg4);

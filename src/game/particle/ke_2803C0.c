@@ -2251,20 +2251,20 @@ void func_00282E68(ScriptWork *base, s32 mdl_idx, ParticleColor16 *col_src, s32 
     }
     if (flags_in & 0x10) {
         draw.flags |= 0x2000;
-        draw.x30 = mat;
+        draw.viewMatrix = mat;
         func_002DCE38(mat, D_006A39B0, base->m10);
     }
     if (flags_in & 0x20) {
-        draw.x44 = secondMatrix;
+        draw.secondMatrix = secondMatrix;
     } else {
-        draw.x44 = 0;
+        draw.secondMatrix = 0;
     }
     draw.drawId = omdDrawId(mdl);
     draw.specular = specular;
     draw.geometry.tables.points = base->pts;
     draw.geometry.tables.normals = base->normals;
     draw.workBuffer = D_00303550;
-    draw.x0C.half.hi = paletteOffset;
+    draw.textureOffsets.base.palette = paletteOffset;
     draw.uv.offset.u = u_off << 16;
     draw.uv.offset.v = v_off << 16;
     draw.matrix = base->m50;
@@ -2272,7 +2272,7 @@ void func_00282E68(ScriptWork *base, s32 mdl_idx, ParticleColor16 *col_src, s32 
     draw.lightPositions = D_006A3B30.vectors;
     draw.localMatrix = base->m10;
     draw.packet = D_006A3BCC;
-    draw.x0C.half.lo = 0;
+    draw.textureOffsets.base.texture = 0;
     draw.x40 = 0;
     draw.x0A = 0;
     D_006A3BCC = op1_md_draw(mdl, &draw);

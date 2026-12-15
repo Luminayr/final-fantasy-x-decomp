@@ -430,10 +430,10 @@ void func_00291DA8(ScriptWork *base, ModelEvent *param, T6_PrEnt *ctx)
     draw.lightPositions = D_006A3B30.vectors;
     draw.localMatrix = base->m10;
     draw.packet = D_006A3BCC;
-    draw.x0C.word = 0;
+    draw.textureOffsets.packed = 0;
     draw.uv.packed = 0;
     draw.x40 = 0;
-    draw.x44 = 0;
+    draw.secondMatrix = 0;
     D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
 }
 
@@ -475,12 +475,12 @@ void func_00292170(ScriptWork *base, ModelDrawEvent *param, T6_PrEnt *ctx)
         func_00292008(&D_006A3B30.rows[2], &D_006A3B70.rows[2], &param->lights.light[2]);
         func_00292008(&D_006A3B30.rows[3], &D_006A3B70.rows[3], &param->lights.light[3]);
     }
-    draw.x0C.word = 0;
+    draw.textureOffsets.packed = 0;
     draw.uv.packed = 0;
     draw.x40 = 0;
     draw.workBuffer = D_00303550;
     draw.matrix = base->m50;
-    draw.x44 = base->m50;
+    draw.secondMatrix = base->m50;
     draw.lightColors = D_006A3B70.vectors;
     draw.lightPositions = D_006A3B30.vectors;
     draw.localMatrix = base->m10;
@@ -561,9 +561,9 @@ void func_00292558(ScriptWork *base, ModelScrollEvent *param, T6_PrEnt *ctx)
     draw.uv.offset.v = (s32)(work->v * 65536.0f);
     draw.localMatrix = base->m10;
     draw.packet = D_006A3BCC;
-    draw.x0C.word = 0;
+    draw.textureOffsets.packed = 0;
     draw.x40 = 0;
-    draw.x44 = 0;
+    draw.secondMatrix = 0;
     D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
 }
 

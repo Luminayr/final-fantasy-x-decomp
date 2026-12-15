@@ -178,9 +178,9 @@ void opp_anm(ScriptThread *thread, OpusPool *b)
     m80 = (u8 *)thread->m80;
     {
         u32 c0 = sub->data.draw.flags;
-        u32 d0 = sub->data.draw.wD0;
+        u32 offsets = sub->data.draw.textureOffsets.packed;
         dst->flags = c0;
-        thread->result.words[2] = d0;
+        thread->result.words[2] = offsets;
     }
     m80b = m80;
     op_unit_m_scale(m80, f0 * 0.000244140625f);

@@ -80,10 +80,10 @@ void func_0027BCB8(ScriptWork *base, ParticleScrollKey *k, T6_PrEnt *ctx)
     }
     if (k->useMatrix != 0) {
         draw.flags = (draw.flags & ~0x10) | 0x2000;
-        draw.x30 = mat;
+        draw.viewMatrix = mat;
         func_002DCE38(mat, D_006A39B0, base->m10);
     } else {
-        draw.x30 = 0;
+        draw.viewMatrix = 0;
     }
     draw.workBuffer = D_00303550;
     if (k->drawId.low == 0xFF) {
@@ -92,13 +92,13 @@ void func_0027BCB8(ScriptWork *base, ParticleScrollKey *k, T6_PrEnt *ctx)
         draw.drawId = k->drawId.value;
     }
     draw.x0A = 0;
-    draw.x0C.word = 0;
+    draw.textureOffsets.packed = 0;
     draw.uv.offset.u = (s32)(w->uv.u * 65536.0f);
     draw.uv.offset.v = (s32)(w->uv.v * 65536.0f);
     if (k->useExtraWork != 0) {
-        draw.x44 = SLOT_WORK(u8, base, ctx, 3);
+        draw.secondMatrix = SLOT_WORK(ParticleModelMatrix, base, ctx, 3);
     } else {
-        draw.x44 = 0;
+        draw.secondMatrix = 0;
     }
     draw.matrix = base->m50;
     draw.lightColors = D_006A3B70.vectors;
@@ -188,10 +188,10 @@ void func_0027C0A0(ScriptWork *base, ParticleScrollKey *k, T6_PrEnt *ctx)
     }
     if (k->useMatrix != 0) {
         draw.flags = (draw.flags & ~0x10) | 0x2000;
-        draw.x30 = mat3;
+        draw.viewMatrix = mat3;
         func_002DCE38(mat3, D_006A39B0, mat0);
     } else {
-        draw.x30 = 0;
+        draw.viewMatrix = 0;
     }
     draw.workBuffer = D_00303550;
     if (k->drawId.low == 0xFF) {
@@ -200,13 +200,13 @@ void func_0027C0A0(ScriptWork *base, ParticleScrollKey *k, T6_PrEnt *ctx)
         draw.drawId = k->drawId.value;
     }
     draw.x0A = 0;
-    draw.x0C.word = 0;
+    draw.textureOffsets.packed = 0;
     draw.uv.offset.u = (s32)(w->uv.u * 65536.0f);
     draw.uv.offset.v = (s32)(w->uv.v * 65536.0f);
     if (k->useExtraWork != 0) {
-        draw.x44 = SLOT_WORK(u8, base, ctx, 3);
+        draw.secondMatrix = SLOT_WORK(ParticleModelMatrix, base, ctx, 3);
     } else {
-        draw.x44 = 0;
+        draw.secondMatrix = 0;
     }
     draw.matrix = mat1;
     draw.lightColors = D_006A3B70.vectors;

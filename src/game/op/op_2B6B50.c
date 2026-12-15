@@ -521,10 +521,10 @@ void func_002B7590(void *model, void *matrix, void *local, void *transform, void
     block.request.flags = 0x41C;
     block.request.workBuffer = packet;
     block.request.drawId = 0x88;
-    block.request.x0C.word = 0;
+    block.request.textureOffsets.packed = 0;
     block.request.color.packed = 0x80808080;
     block.request.specular = 0x40404040;
-    block.request.x44 = matrix;
+    block.request.secondMatrix = matrix;
     block.request.matrix = matrix;
     block.request.lightColors = (Vec4 *)D_004F4210;
     block.request.lightPositions = (Vec4 *)D_007641B0;
@@ -545,10 +545,10 @@ void op_md_draw_map_test(OmdH *model, void *matrix, void *packet)
     req.drawId = 0x88;
     req.color.packed = 0x80808080;
     req.flags = 0x41C;
-    req.x0C.word = 0;
+    req.textureOffsets.packed = 0;
     req.uv.packed = 0;
     req.specular = 0;
-    req.x44 = 0;
+    req.secondMatrix = 0;
     req.packet = 0;
     req.geometry.packed = 0;
     req.x40 = 0;
@@ -816,8 +816,10 @@ void func_002D0F58(void *omd, void *req, void *spr);
 void func_002D10D8(void *omd, void *req, void *spr);
 void func_002EA328(int code);
 
-/* DEBT(ORDER): direct union reads let GCC move the UV and color loads past packet stores. */
-#define OP_MD_LOAD(req, type, field) (*(type *)((u8 *)(req) + offsetof(OpMdDrawReq, field)))
+/* DEBT(ORDER): scalar pointers keep the texture and UV reads ahead of
+ * packet stores on EE GCC. Direct union reads change the schedule. */
+static inline u16 opTextureBase(const u16 *base) { return *base; }
+static inline u32 opUvOffset(const s32 *offset) { return *offset; }
 
 u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
 {
@@ -882,7 +884,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
     }
 
     {
-        register u32 col __asm__("$6") = OP_MD_LOAD(reqBuf, u32, color.packed);
+        register u32 col __asm__("$6") = reqBuf->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */
         OP_MD_UNPACK_COLOR(col);
     }
     OP_MD_SQC2_VF31(0x350, spr2);
@@ -1047,13 +1049,13 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
             *(u64 *)(spr + 0x100) = 0x2000000DULL;
             *(u64 *)(spr + 0x1F0) = 0xC02DC00000008001ULL;
             *(u64 *)(spr + 0x1F8) = 0x412412412EEEULL;
-            *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + OP_MD_LOAD(reqBuf, u16, x0C.half.lo);
-            *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (OP_MD_LOAD(reqBuf, u16, x0C.half.hi) << 5);
+            *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + opTextureBase(&reqBuf->textureOffsets.base.texture);
+            *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
             *(u64 *)(spr + 0x128) = 6ULL;
             {
-                register u32 *texTab __asm__("$8") = D_003F3900;
-                register u32 scrollU __asm__("$7") = OP_MD_LOAD(reqBuf, u32, uv.offset.u);
-                register u32 scrollV __asm__("$6") = OP_MD_LOAD(reqBuf, u32, uv.offset.v);
+                u32 *texTab = D_003F3900;
+                u32 scrollU = opUvOffset(&reqBuf->uv.offset.u);
+                u32 scrollV = opUvOffset(&reqBuf->uv.offset.v);
                 OP_MD_OT_UV_SCROLL(spr2, texTab, scrollU, scrollV);
             }
             count = *(s16 *)(prim + 2);
@@ -1095,13 +1097,13 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
             *(u64 *)(spr + 0x100) = 0x20000010ULL;
             *(u64 *)(spr + 0x1F0) = 0xF02E400000008001ULL;
             *(u64 *)(spr + 0x1F8) = 0x412412412412EEEULL;
-            *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + OP_MD_LOAD(reqBuf, u16, x0C.half.lo);
-            *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (OP_MD_LOAD(reqBuf, u16, x0C.half.hi) << 5);
+            *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + opTextureBase(&reqBuf->textureOffsets.base.texture);
+            *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
             *(u64 *)(spr + 0x128) = 6ULL;
             {
-                register u32 *texTab __asm__("$8") = D_003F3900;
-                register u32 scrollU __asm__("$7") = OP_MD_LOAD(reqBuf, u32, uv.offset.u);
-                register u32 scrollV __asm__("$6") = OP_MD_LOAD(reqBuf, u32, uv.offset.v);
+                u32 *texTab = D_003F3900;
+                u32 scrollU = opUvOffset(&reqBuf->uv.offset.u);
+                u32 scrollV = opUvOffset(&reqBuf->uv.offset.v);
                 OP_MD_OT_UV_SCROLL(spr2, texTab, scrollU, scrollV);
             }
             count = *(s16 *)(prim + 2);
@@ -1280,7 +1282,7 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
     }
 
     {
-        register u32 col __asm__("$6") = OP_MD_LOAD(reqBuf, u32, color.packed);
+        register u32 col __asm__("$6") = reqBuf->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */
         OP_MD_UNPACK_COLOR(col);
     }
     OP_MD_SQC2_VF31(0x350, spr2);
@@ -1389,13 +1391,13 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
             *(u64 *)(spr + 0x100) = 0x2000000DULL;
             *(u64 *)(spr + 0x1F0) = 0xC03DC00000008001ULL;
             *(u64 *)(spr + 0x1F8) = 0x412412412EEEULL;
-            *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + OP_MD_LOAD(reqBuf, u16, x0C.half.lo);
-            *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (OP_MD_LOAD(reqBuf, u16, x0C.half.hi) << 5);
+            *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + opTextureBase(&reqBuf->textureOffsets.base.texture);
+            *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
             *(u64 *)(spr + 0x128) = 6ULL;
             {
-                register u32 *texTab __asm__("$8") = D_003F3900;
-                register u32 scrollU __asm__("$7") = OP_MD_LOAD(reqBuf, u32, uv.offset.u);
-                register u32 scrollV __asm__("$6") = OP_MD_LOAD(reqBuf, u32, uv.offset.v);
+                u32 *texTab = D_003F3900;
+                u32 scrollU = opUvOffset(&reqBuf->uv.offset.u);
+                u32 scrollV = opUvOffset(&reqBuf->uv.offset.v);
                 OP_MD_OT_UV_SCROLL(spr2, texTab, scrollU, scrollV);
             }
             count = *(s16 *)(prim + 2);
@@ -1427,13 +1429,13 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
             *(u64 *)(spr + 0x100) = 0x20000010ULL;
             *(u64 *)(spr + 0x1F0) = 0xF03E400000008001ULL;
             *(u64 *)(spr + 0x1F8) = 0x412412412412EEEULL;
-            *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + OP_MD_LOAD(reqBuf, u16, x0C.half.lo);
-            *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (OP_MD_LOAD(reqBuf, u16, x0C.half.hi) << 5);
+            *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + opTextureBase(&reqBuf->textureOffsets.base.texture);
+            *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
             *(u64 *)(spr + 0x128) = 6ULL;
             {
-                register u32 *texTab __asm__("$8") = D_003F3900;
-                register u32 scrollU __asm__("$7") = OP_MD_LOAD(reqBuf, u32, uv.offset.u);
-                register u32 scrollV __asm__("$6") = OP_MD_LOAD(reqBuf, u32, uv.offset.v);
+                u32 *texTab = D_003F3900;
+                u32 scrollU = opUvOffset(&reqBuf->uv.offset.u);
+                u32 scrollV = opUvOffset(&reqBuf->uv.offset.v);
                 OP_MD_OT_UV_SCROLL(spr2, texTab, scrollU, scrollV);
             }
             count = *(s16 *)(prim + 2);
@@ -1533,7 +1535,7 @@ u8 *func_002BCB60(OmdH *model, OpMdDrawReq *req)
     MMI_SQ_ZERO(0x1E0, spr2);
 
     {
-        register u32 col __asm__("$6") = OP_MD_LOAD(reqBuf, u32, color.packed);
+        register u32 col __asm__("$6") = reqBuf->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */
         OP_MD_UNPACK_COLOR(col);
     }
     OP_MD_SQC2_VF31(0x350, spr2);
@@ -1676,32 +1678,32 @@ next_prim:
         {
             register u32 p120 __asm__("$2") = *(u32 *)(prim + 0x8);
             register u64 tag0 __asm__("$5");
-            register u32 e12 __asm__("$4");
+            u32 textureBase;
             register u64 reglist __asm__("$6");
-            register u32 e14 __asm__("$3");
+            u32 paletteBase;
             register u32 *texTab __asm__("$19");
             __asm__("" : "+r"(p120)); /* DEBT(ORDER): load p120 first */
             tag0 = 0x902DC00000008001ULL;
-            __asm__("" : "+r"(tag0) : "r"(p120)); /* DEBT(ORDER): build tag0 before e12 */
-            e12 = OP_MD_LOAD(reqBuf, u16, x0C.half.lo);
-            __asm__("" : "+r"(e12) : "r"(tag0)); /* DEBT(ORDER): load e12 before reglist */
+            __asm__("" : "+r"(tag0) : "r"(p120)); /* DEBT(ORDER): build tag0 before textureBase */
+            textureBase = opTextureBase(&reqBuf->textureOffsets.base.texture);
+            __asm__("" : "+r"(textureBase) : "r"(tag0)); /* DEBT(ORDER): load textureBase before reglist */
             reglist = 0x412412412ULL;
-            __asm__("" : "+r"(reglist) : "r"(e12)); /* DEBT(ORDER): build reglist before e14 */
-            e14 = OP_MD_LOAD(reqBuf, u16, x0C.half.hi);
-            __asm__("" : "+r"(e14) : "r"(reglist)); /* DEBT(ORDER): load e14 after reglist */
-            __asm__("" : "+r"(p120) : "r"(reglist)); /* DEBT(ORDER): p120 += e12 after reglist without stalling on e14 */
-            p120 += e12;
-            __asm__("" : "+r"(tag0) : "r"(e14)); /* DEBT(ORDER): sd 0x1F0 ready right after lhu e14 + addu p120 */
+            __asm__("" : "+r"(reglist) : "r"(textureBase)); /* DEBT(ORDER): build reglist before paletteBase */
+            paletteBase = opTextureBase(&reqBuf->textureOffsets.base.palette);
+            __asm__("" : "+r"(paletteBase) : "r"(reglist)); /* DEBT(ORDER): load paletteBase after reglist */
+            __asm__("" : "+r"(p120) : "r"(reglist)); /* DEBT(ORDER): p120 += textureBase after reglist without stalling on paletteBase */
+            p120 += textureBase;
+            __asm__("" : "+r"(tag0) : "r"(paletteBase)); /* DEBT(ORDER): sd 0x1F0 ready right after lhu paletteBase + addu p120 */
             *(volatile u64 *)(spr + 0x1F0) = tag0; /* DEBT(ORDER): keep sd 0x1F0, sw 0x120, sd 0x1F8 in order */
             *(volatile u32 *)(spr + 0x120) = p120;
-            __asm__("" : "+r"(e14) : "r"(p120)); /* DEBT(ORDER): sll e14 after sw 0x120 */
-            e14 <<= 5;
+            __asm__("" : "+r"(paletteBase) : "r"(p120)); /* DEBT(ORDER): sll paletteBase after sw 0x120 */
+            paletteBase <<= 5;
             *(volatile u64 *)(spr + 0x1F8) = reglist;
             texTab = D_003F3900;
-            *(u32 *)(spr + 0x124) = *(volatile u32 *)(prim + 0xC) + e14; /* DEBT(ORDER): keep lw 0xC after sd 0x1F8 */
+            *(u32 *)(spr + 0x124) = *(volatile u32 *)(prim + 0xC) + paletteBase; /* DEBT(ORDER): keep lw 0xC after sd 0x1F8 */
             {
-                register u32 scrollU __asm__("$9") = OP_MD_LOAD(reqBuf, u32, uv.offset.u);
-                register u32 scrollV __asm__("$8") = OP_MD_LOAD(reqBuf, u32, uv.offset.v);
+                register u32 scrollU __asm__("$9") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
+                register u32 scrollV __asm__("$8") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
                 OP_MD_ENV_UV_SCROLL_AND_KICK(spr2, texTab, scrollU, scrollV);
             }
         }
@@ -1757,32 +1759,32 @@ next_prim:
         {
             register u32 p120 __asm__("$2") = *(u32 *)(prim + 0x8);
             register u64 tag0 __asm__("$5");
-            register u32 e12 __asm__("$4");
+            u32 textureBase;
             register u64 reglist __asm__("$6");
-            register u32 e14 __asm__("$3");
+            u32 paletteBase;
             register u32 *texTab __asm__("$19");
             __asm__("" : "+r"(p120)); /* DEBT(ORDER): load p120 first */
             tag0 = 0xC02E400000008001ULL;
-            __asm__("" : "+r"(tag0) : "r"(p120)); /* DEBT(ORDER): build tag0 before e12 */
-            e12 = OP_MD_LOAD(reqBuf, u16, x0C.half.lo);
-            __asm__("" : "+r"(e12) : "r"(tag0)); /* DEBT(ORDER): load e12 before reglist */
+            __asm__("" : "+r"(tag0) : "r"(p120)); /* DEBT(ORDER): build tag0 before textureBase */
+            textureBase = opTextureBase(&reqBuf->textureOffsets.base.texture);
+            __asm__("" : "+r"(textureBase) : "r"(tag0)); /* DEBT(ORDER): load textureBase before reglist */
             reglist = 0x412412412412ULL;
-            __asm__("" : "+r"(reglist) : "r"(e12)); /* DEBT(ORDER): build reglist before e14 */
-            e14 = OP_MD_LOAD(reqBuf, u16, x0C.half.hi);
-            __asm__("" : "+r"(e14) : "r"(reglist)); /* DEBT(ORDER): load e14 after reglist */
-            __asm__("" : "+r"(p120) : "r"(reglist)); /* DEBT(ORDER): p120 += e12 after reglist without stalling on e14 */
-            p120 += e12;
-            __asm__("" : "+r"(tag0) : "r"(e14)); /* DEBT(ORDER): sd 0x1F0 ready right after lhu e14 + addu p120 */
+            __asm__("" : "+r"(reglist) : "r"(textureBase)); /* DEBT(ORDER): build reglist before paletteBase */
+            paletteBase = opTextureBase(&reqBuf->textureOffsets.base.palette);
+            __asm__("" : "+r"(paletteBase) : "r"(reglist)); /* DEBT(ORDER): load paletteBase after reglist */
+            __asm__("" : "+r"(p120) : "r"(reglist)); /* DEBT(ORDER): p120 += textureBase after reglist without stalling on paletteBase */
+            p120 += textureBase;
+            __asm__("" : "+r"(tag0) : "r"(paletteBase)); /* DEBT(ORDER): sd 0x1F0 ready right after lhu paletteBase + addu p120 */
             *(volatile u64 *)(spr + 0x1F0) = tag0; /* DEBT(ORDER): keep sd 0x1F0, sw 0x120, sd 0x1F8 in order */
             *(volatile u32 *)(spr + 0x120) = p120;
-            __asm__("" : "+r"(e14) : "r"(p120)); /* DEBT(ORDER): sll e14 after sw 0x120 */
-            e14 <<= 5;
+            __asm__("" : "+r"(paletteBase) : "r"(p120)); /* DEBT(ORDER): sll paletteBase after sw 0x120 */
+            paletteBase <<= 5;
             *(volatile u64 *)(spr + 0x1F8) = reglist;
             texTab = D_003F3900;
-            *(u32 *)(spr + 0x124) = *(volatile u32 *)(prim + 0xC) + e14; /* DEBT(ORDER): keep lw 0xC after sd 0x1F8 */
+            *(u32 *)(spr + 0x124) = *(volatile u32 *)(prim + 0xC) + paletteBase; /* DEBT(ORDER): keep lw 0xC after sd 0x1F8 */
             {
-                register u32 scrollU __asm__("$9") = OP_MD_LOAD(reqBuf, u32, uv.offset.u);
-                register u32 scrollV __asm__("$8") = OP_MD_LOAD(reqBuf, u32, uv.offset.v);
+                register u32 scrollU __asm__("$9") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
+                register u32 scrollV __asm__("$8") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
                 OP_MD_ENV_UV_SCROLL_AND_KICK(spr2, texTab, scrollU, scrollV);
             }
         }
@@ -1841,14 +1843,14 @@ next_prim:
             register u64 reglist __asm__("$6") = 0x412412412ULL;
             register u64 tag0 __asm__("$5") = 0x902DC00000008001ULL;
             *(u64 *)(spr + 0x1F8) = reglist;
-            *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + OP_MD_LOAD(reqBuf, u16, x0C.half.lo);
+            *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + opTextureBase(&reqBuf->textureOffsets.base.texture);
             *(u64 *)(spr + 0x1F0) = tag0;
-            *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (OP_MD_LOAD(reqBuf, u16, x0C.half.hi) << 5);
+            *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
         }
         {
             register u32 *texTab __asm__("$9") = D_003F3900;
-            register u32 scrollU __asm__("$7") = OP_MD_LOAD(reqBuf, u32, uv.offset.u);
-            register u32 scrollV __asm__("$6") = OP_MD_LOAD(reqBuf, u32, uv.offset.v);
+            register u32 scrollU __asm__("$7") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
+            register u32 scrollV __asm__("$6") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
             OP_MD_OT_UV_SCROLL(spr2, texTab, scrollU, scrollV);
         }
         {
@@ -1985,7 +1987,7 @@ u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
     }
 
     {
-        register u32 col __asm__("$6") = OP_MD_LOAD(reqBuf, u32, color.packed);
+        register u32 col __asm__("$6") = reqBuf->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */
         OP_MD_UNPACK_COLOR(col);
     }
     OP_MD_SQC2_VF31(0x350, spr2);
@@ -2085,13 +2087,13 @@ next_prim:
 
     case 2:
         *(u64 *)(spr + 0x1F0) = 0x903DC00000008001ULL;
-        *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + OP_MD_LOAD(reqBuf, u16, x0C.half.lo);
+        *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + opTextureBase(&reqBuf->textureOffsets.base.texture);
         *(u64 *)(spr + 0x1F8) = 0x412412412ULL;
-        *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (OP_MD_LOAD(reqBuf, u16, x0C.half.hi) << 5);
+        *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
         {
             register u32 *texTab __asm__("$19") = D_003F3900;
-            register u32 scrollU __asm__("$9") = OP_MD_LOAD(reqBuf, u32, uv.offset.u);
-            register u32 scrollV __asm__("$8") = OP_MD_LOAD(reqBuf, u32, uv.offset.v);
+            register u32 scrollU __asm__("$9") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
+            register u32 scrollV __asm__("$8") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
             OP_MD_ENV_UV_SCROLL_AND_KICK(spr2, texTab, scrollU, scrollV);
         }
         count = *(s16 *)(prim + 2);
@@ -2126,13 +2128,13 @@ next_prim:
 
     case 6:
         *(u64 *)(spr + 0x1F0) = 0xC03E400000008001ULL;
-        *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + OP_MD_LOAD(reqBuf, u16, x0C.half.lo);
+        *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + opTextureBase(&reqBuf->textureOffsets.base.texture);
         *(u64 *)(spr + 0x1F8) = 0x412412412412ULL;
-        *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (OP_MD_LOAD(reqBuf, u16, x0C.half.hi) << 5);
+        *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
         {
             register u32 *texTab __asm__("$19") = D_003F3900;
-            register u32 scrollU __asm__("$9") = OP_MD_LOAD(reqBuf, u32, uv.offset.u);
-            register u32 scrollV __asm__("$8") = OP_MD_LOAD(reqBuf, u32, uv.offset.v);
+            register u32 scrollU __asm__("$9") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
+            register u32 scrollV __asm__("$8") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
             OP_MD_ENV_UV_SCROLL_AND_KICK(spr2, texTab, scrollU, scrollV);
         }
         count = *(s16 *)(prim + 2);
@@ -2225,7 +2227,7 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
     reqBuf->geometry.tables.points = (T6_LtPt *)vertSrc;
 
     {
-        register u32 col __asm__("$15") = OP_MD_LOAD(reqBuf, u32, color.packed);
+        register u32 col __asm__("$15") = reqBuf->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */
         OP_MD_UNPACK_COLOR(col);
     }
     OP_MD_SQC2_VF31(0x350, spr2);
@@ -2249,7 +2251,7 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
             *(float *)(mtx + 0x28) = f1;
             *(float *)(mtx + 0x38) = f0;
         }
-        func_002B56D8(mtx, mtx, reqBuf->x30);
+        func_002B56D8(mtx, mtx, reqBuf->viewMatrix);
     }
 
     {
@@ -2439,34 +2441,34 @@ next_prim:
         {
             register u32 p120 __asm__("$2") = *(u32 *)(prim + 0x8);
             u64 reglist;
-            u32 e12;
+            u32 textureBase;
             register u64 tag0 __asm__("$5");
-            u32 e14;
+            u32 paletteBase;
             u64 tag1;
             register u32 *texTab __asm__("$19");
             reglist = 0x412ULL;
-            __asm__("" : "+r"(reglist) : "r"(p120)); /* DEBT(ORDER): build reglist before e12 */
-            e12 = OP_MD_LOAD(reqBuf, u16, x0C.half.lo);
-            __asm__("" : "+r"(e12) : "r"(reglist)); /* DEBT(ORDER): load e12 before tag0 */
+            __asm__("" : "+r"(reglist) : "r"(p120)); /* DEBT(ORDER): build reglist before textureBase */
+            textureBase = opTextureBase(&reqBuf->textureOffsets.base.texture);
+            __asm__("" : "+r"(textureBase) : "r"(reglist)); /* DEBT(ORDER): load textureBase before tag0 */
             tag0 = 0x302DC00000008000ULL;
-            e14 = OP_MD_LOAD(reqBuf, u16, x0C.half.hi);
-            __asm__("" : "+r"(e14) : "r"(tag0)); /* DEBT(ORDER): load e14 before tag1 */
+            paletteBase = opTextureBase(&reqBuf->textureOffsets.base.palette);
+            __asm__("" : "+r"(paletteBase) : "r"(tag0)); /* DEBT(ORDER): load paletteBase before tag1 */
             tag1 = 0x302EC00000008000ULL;
-            __asm__("" : "+r"(tag1) : "r"(e14)); /* DEBT(ORDER): build tag1 before p120 += e12 */
-            p120 += e12;
+            __asm__("" : "+r"(tag1) : "r"(paletteBase)); /* DEBT(ORDER): build tag1 before p120 += textureBase */
+            p120 += textureBase;
             __asm__ volatile("" : "+r"(p120) : "r"(tag1)); /* DEBT(ORDER): compute p120 before texTab */
             *(u32 *)(spr + 0x120) = p120;
-            e14 <<= 5;
+            paletteBase <<= 5;
             *(u64 *)(spr + 0x1F0) = tag0;
             texTab = D_003F3900;
-            __asm__("" : "+r"(texTab) : "r"(e14) : "memory"); /* DEBT(ORDER): texTab lo after sd 0x1F0, sll before addiu */
+            __asm__("" : "+r"(texTab) : "r"(paletteBase) : "memory"); /* DEBT(ORDER): texTab lo after sd 0x1F0, sll before addiu */
             *(volatile u64 *)(spr + 0x280) = tag1; /* DEBT(ORDER): keep sd 0x280, 0x288, 0x1F8 in order */
             *(volatile u64 *)(spr + 0x288) = reglist;
-            *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + e14;
+            *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + paletteBase;
             *(volatile u64 *)(spr + 0x1F8) = reglist;
             {
-                register u32 scrollU __asm__("$9") = OP_MD_LOAD(reqBuf, u32, uv.offset.u);
-                register u32 scrollV __asm__("$8") = OP_MD_LOAD(reqBuf, u32, uv.offset.v);
+                register u32 scrollU __asm__("$9") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
+                register u32 scrollV __asm__("$8") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
                 OP_MD_ENV_UV_SCROLL_AND_KICK(spr2, texTab, scrollU, scrollV);
             }
         }
@@ -2506,34 +2508,34 @@ next_prim:
         {
             register u32 p120 __asm__("$2") = *(u32 *)(prim + 0x8);
             u64 reglist;
-            u32 e12;
+            u32 textureBase;
             register u64 tag0 __asm__("$5");
-            u32 e14;
+            u32 paletteBase;
             u64 tag1;
             register u32 *texTab __asm__("$19");
             reglist = 0x412ULL;
-            __asm__("" : "+r"(reglist) : "r"(p120)); /* DEBT(ORDER): build reglist before e12 */
-            e12 = OP_MD_LOAD(reqBuf, u16, x0C.half.lo);
-            __asm__("" : "+r"(e12) : "r"(reglist)); /* DEBT(ORDER): load e12 before tag0 */
+            __asm__("" : "+r"(reglist) : "r"(p120)); /* DEBT(ORDER): build reglist before textureBase */
+            textureBase = opTextureBase(&reqBuf->textureOffsets.base.texture);
+            __asm__("" : "+r"(textureBase) : "r"(reglist)); /* DEBT(ORDER): load textureBase before tag0 */
             tag0 = 0x302E400000008000ULL;
-            e14 = OP_MD_LOAD(reqBuf, u16, x0C.half.hi);
-            __asm__("" : "+r"(e14) : "r"(tag0)); /* DEBT(ORDER): load e14 before tag1 */
+            paletteBase = opTextureBase(&reqBuf->textureOffsets.base.palette);
+            __asm__("" : "+r"(paletteBase) : "r"(tag0)); /* DEBT(ORDER): load paletteBase before tag1 */
             tag1 = 0x302EC00000008000ULL;
-            __asm__("" : "+r"(tag1) : "r"(e14)); /* DEBT(ORDER): build tag1 before p120 += e12 */
-            p120 += e12;
+            __asm__("" : "+r"(tag1) : "r"(paletteBase)); /* DEBT(ORDER): build tag1 before p120 += textureBase */
+            p120 += textureBase;
             __asm__ volatile("" : "+r"(p120) : "r"(tag1)); /* DEBT(ORDER): compute p120 before texTab */
             *(u32 *)(spr + 0x120) = p120;
-            e14 <<= 5;
+            paletteBase <<= 5;
             *(u64 *)(spr + 0x1F0) = tag0;
             texTab = D_003F3900;
-            __asm__("" : "+r"(texTab) : "r"(e14) : "memory"); /* DEBT(ORDER): texTab lo after sd 0x1F0, sll before addiu */
+            __asm__("" : "+r"(texTab) : "r"(paletteBase) : "memory"); /* DEBT(ORDER): texTab lo after sd 0x1F0, sll before addiu */
             *(volatile u64 *)(spr + 0x280) = tag1; /* DEBT(ORDER): keep sd 0x280, 0x288, 0x1F8 in order */
             *(volatile u64 *)(spr + 0x288) = reglist;
-            *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + e14;
+            *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + paletteBase;
             *(volatile u64 *)(spr + 0x1F8) = reglist;
             {
-                register u32 scrollU __asm__("$9") = OP_MD_LOAD(reqBuf, u32, uv.offset.u);
-                register u32 scrollV __asm__("$8") = OP_MD_LOAD(reqBuf, u32, uv.offset.v);
+                register u32 scrollU __asm__("$9") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
+                register u32 scrollV __asm__("$8") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
                 OP_MD_ENV_UV_SCROLL_AND_KICK(spr2, texTab, scrollU, scrollV);
             }
         }
@@ -2622,7 +2624,7 @@ u8 *op_md_one8(OmdH *omdArg, OpMdDrawReq *reqArg)
     }
 
     {
-        register u32 col __asm__("$6") = OP_MD_LOAD(reqBuf, u32, color.packed);
+        register u32 col __asm__("$6") = reqBuf->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */
         OP_MD_UNPACK_COLOR(col);
     }
     OP_MD_SQC2_VF31(0x350, spr2);
@@ -2679,8 +2681,8 @@ u8 *op_md_one8(OmdH *omdArg, OpMdDrawReq *reqArg)
                 goto reload_gs;
             }
         } else {
-            if (reqBuf->x44 == 0) {
-                reqBuf->x44 = reqBuf->matrix;
+            if (reqBuf->secondMatrix == 0) {
+                reqBuf->secondMatrix = reqBuf->matrix;
             }
             func_002D14D8(omd, reqBuf, spr);
             goto reload_gs;
@@ -2801,13 +2803,13 @@ next_prim:
     case 2:
     case 3:
         *(u64 *)(spr + 0x1F0) = 0x902DC00000008001ULL;
-        *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + OP_MD_LOAD(reqBuf, u16, x0C.half.lo);
+        *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + opTextureBase(&reqBuf->textureOffsets.base.texture);
         *(u64 *)(spr + 0x1F8) = 0x412412412ULL;
-        *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (OP_MD_LOAD(reqBuf, u16, x0C.half.hi) << 5);
+        *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
         {
             u32 *texTab = D_003F3900;
-            u32 scrollU = OP_MD_LOAD(reqBuf, u32, uv.offset.u);
-            u32 scrollV = OP_MD_LOAD(reqBuf, u32, uv.offset.v);
+            u32 scrollU = opUvOffset(&reqBuf->uv.offset.u);
+            u32 scrollV = opUvOffset(&reqBuf->uv.offset.v);
             OP_MD_OT_UV_SCROLL(spr2, texTab, scrollU, scrollV);
         }
         count = *(s16 *)(prim + 2);
@@ -2840,13 +2842,13 @@ next_prim:
     case 6:
     case 7:
         *(u64 *)(spr + 0x1F0) = 0xC02E400000008001ULL;
-        *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + OP_MD_LOAD(reqBuf, u16, x0C.half.lo);
+        *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + opTextureBase(&reqBuf->textureOffsets.base.texture);
         *(u64 *)(spr + 0x1F8) = 0x412412412412ULL;
-        *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (OP_MD_LOAD(reqBuf, u16, x0C.half.hi) << 5);
+        *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
         {
             u32 *texTab = D_003F3900;
-            u32 scrollU = OP_MD_LOAD(reqBuf, u32, uv.offset.u);
-            u32 scrollV = OP_MD_LOAD(reqBuf, u32, uv.offset.v);
+            u32 scrollU = opUvOffset(&reqBuf->uv.offset.u);
+            u32 scrollV = opUvOffset(&reqBuf->uv.offset.v);
             OP_MD_OT_UV_SCROLL(spr2, texTab, scrollU, scrollV);
         }
         count = *(s16 *)(prim + 2);
@@ -2940,7 +2942,7 @@ u8 *op_md_one8_fog(OmdH *omdArg, OpMdDrawReq *reqArg)
     }
 
     {
-        register u32 col __asm__("$6") = OP_MD_LOAD(reqBuf, u32, color.packed);
+        register u32 col __asm__("$6") = reqBuf->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */
         OP_MD_UNPACK_COLOR(col);
     }
     OP_MD_SQC2_VF31(0x350, spr2);
@@ -3048,14 +3050,14 @@ next_prim:
             register u64 reglist __asm__("$6") = 0x412412412ULL;
             u64 tag0 = 0x903DC00000008001ULL;
             *(u64 *)(spr + 0x1F8) = reglist;
-            *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + OP_MD_LOAD(reqBuf, u16, x0C.half.lo);
+            *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + opTextureBase(&reqBuf->textureOffsets.base.texture);
             *(u64 *)(spr + 0x1F0) = tag0;
-            *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (OP_MD_LOAD(reqBuf, u16, x0C.half.hi) << 5);
+            *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
         }
         {
             register u32 *texTab __asm__("$9") = D_003F3900;
-            register u32 scrollU __asm__("$8") = OP_MD_LOAD(reqBuf, u32, uv.offset.u);
-            u32 scrollV = OP_MD_LOAD(reqBuf, u32, uv.offset.v);
+            register u32 scrollU __asm__("$8") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
+            u32 scrollV = opUvOffset(&reqBuf->uv.offset.v);
             OP_MD_OT_UV_SCROLL(spr2, texTab, scrollU, scrollV);
         }
         count = *(s16 *)(prim + 2);
@@ -3086,14 +3088,14 @@ next_prim:
             register u64 reglist __asm__("$6") = 0x412412412412ULL;
             u64 tag0 = 0xC03E400000008001ULL;
             *(u64 *)(spr + 0x1F8) = reglist;
-            *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + OP_MD_LOAD(reqBuf, u16, x0C.half.lo);
+            *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + opTextureBase(&reqBuf->textureOffsets.base.texture);
             *(u64 *)(spr + 0x1F0) = tag0;
-            *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (OP_MD_LOAD(reqBuf, u16, x0C.half.hi) << 5);
+            *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
         }
         {
             register u32 *texTab __asm__("$8") = D_003F3900;
-            register u32 scrollU __asm__("$7") = OP_MD_LOAD(reqBuf, u32, uv.offset.u);
-            register u32 scrollV __asm__("$6") = OP_MD_LOAD(reqBuf, u32, uv.offset.v);
+            register u32 scrollU __asm__("$7") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
+            register u32 scrollV __asm__("$6") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
             OP_MD_OT_UV_SCROLL(spr2, texTab, scrollU, scrollV);
         }
         count = *(s16 *)(prim + 2);
@@ -3192,7 +3194,7 @@ u8 *func_002C9B78(void *omdArg, OpMdDrawReq *reqArg)
     }
 
     {
-        register u32 col __asm__("$7") = OP_MD_LOAD(reqBuf, u32, color.packed);
+        register u32 col __asm__("$7") = reqBuf->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */
         OP_MD_UNPACK_COLOR(col);
     }
     OP_MD_SQC2_VF31(0x350, spr2);
@@ -3285,11 +3287,11 @@ next_prim:
     case_10:
         *(u64 *)(spr + 0x1F0) = 0x903DC00000008001ULL;
         {
-            u32 t0 = OP_MD_LOAD(reqBuf, u16, x0C.half.lo);
+            u32 t0 = opTextureBase(&reqBuf->textureOffsets.base.texture);
             register u32 t1 __asm__("$3");
             *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + t0;
             *(u64 *)(spr + 0x1F8) = 0x412412412ULL;
-            t1 = OP_MD_LOAD(reqBuf, u16, x0C.half.hi);
+            t1 = opTextureBase(&reqBuf->textureOffsets.base.palette);
             *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (t1 << 5);
         }
         OP_MD_UNPACK_PRIM_COLOR(prim, spr2);
@@ -3346,7 +3348,7 @@ void func_002CA930(void *omdArg, void *reqArg, void *envTexArg, float param)
     reqBuf = func_002B73D8(omd, reqBuf, spr);
 
     {
-        register u32 col __asm__("$6") = OP_MD_LOAD(reqBuf, u32, color.packed);
+        register u32 col __asm__("$6") = reqBuf->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */
         OP_MD_UNPACK_COLOR(col);
     }
     OP_MD_SQC2_VF31(0x350, spr);
@@ -3380,8 +3382,8 @@ next_prim:
         {
             register u64 tex0 __asm__("$6") = *(u64 *)envTex;
             register u32 *texTab __asm__("$8") = D_003F3900;
-            register u32 scrollU __asm__("$19") = OP_MD_LOAD(reqBuf, u32, uv.offset.u);
-            register u32 scrollV __asm__("$9") = OP_MD_LOAD(reqBuf, u32, uv.offset.v);
+            register u32 scrollU __asm__("$19") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
+            register u32 scrollV __asm__("$9") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
             *(u64 *)(spr + 0x120) = tex0;
             OP_MD_ENV_UV_SCROLL_AND_KICK(spr, texTab, scrollU, scrollV);
         }
@@ -3401,8 +3403,8 @@ next_prim:
         {
             register u64 tex0 __asm__("$6") = *(u64 *)envTex;
             register u32 *texTab __asm__("$8") = D_003F3900;
-            register u32 scrollU __asm__("$19") = OP_MD_LOAD(reqBuf, u32, uv.offset.u);
-            register u32 scrollV __asm__("$9") = OP_MD_LOAD(reqBuf, u32, uv.offset.v);
+            register u32 scrollU __asm__("$19") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
+            register u32 scrollV __asm__("$9") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
             *(u64 *)(spr + 0x120) = tex0;
             OP_MD_ENV_UV_SCROLL_AND_KICK(spr, texTab, scrollU, scrollV);
         }
@@ -3421,8 +3423,8 @@ next_prim:
         {
             register u64 tex0 __asm__("$6") = *(u64 *)envTex;
             register u32 *texTab __asm__("$8") = D_003F3900;
-            register u32 scrollU __asm__("$19") = OP_MD_LOAD(reqBuf, u32, uv.offset.u);
-            register u32 scrollV __asm__("$9") = OP_MD_LOAD(reqBuf, u32, uv.offset.v);
+            register u32 scrollU __asm__("$19") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
+            register u32 scrollV __asm__("$9") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
             *(u64 *)(spr + 0x120) = tex0;
             OP_MD_ENV_UV_SCROLL_AND_KICK(spr, texTab, scrollU, scrollV);
         }
@@ -3480,7 +3482,7 @@ u8 *func_002CBCC0(void *omdArg, void *reqArg, s32 zValArg, u32 alphaRegArg)
     MMI_SQ_ZERO(0x1E0, spr2);
 
     {
-        register u32 col __asm__("$6") = OP_MD_LOAD(reqBuf, u32, color.packed);
+        register u32 col __asm__("$6") = reqBuf->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */
         OP_MD_UNPACK_COLOR(col);
     }
     OP_MD_SQC2_VF31(0x350, spr2);
@@ -3619,13 +3621,13 @@ next_prim:
 
     case 2:
         *(u64 *)(spr + 0x1F0) = 0x902DC00000008001ULL;
-        *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + OP_MD_LOAD(reqBuf, u16, x0C.half.lo);
+        *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + opTextureBase(&reqBuf->textureOffsets.base.texture);
         *(u64 *)(spr + 0x1F8) = 0x412412412ULL;
-        *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (OP_MD_LOAD(reqBuf, u16, x0C.half.hi) << 5);
+        *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
         {
             register u32 *texTab __asm__("$19") = D_003F3900;
-            register u32 scrollU __asm__("$9") = OP_MD_LOAD(reqBuf, u32, uv.offset.u);
-            register u32 scrollV __asm__("$8") = OP_MD_LOAD(reqBuf, u32, uv.offset.v);
+            register u32 scrollU __asm__("$9") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
+            register u32 scrollV __asm__("$8") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
             OP_MD_ENV_UV_SCROLL_AND_KICK(spr2, texTab, scrollU, scrollV);
         }
         count = *(s16 *)(prim + 2);
@@ -3663,13 +3665,13 @@ next_prim:
 
     case 6:
         *(u64 *)(spr + 0x1F0) = 0xC02E400000008001ULL;
-        *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + OP_MD_LOAD(reqBuf, u16, x0C.half.lo);
+        *(u32 *)(spr + 0x120) = *(u32 *)(prim + 0x8) + opTextureBase(&reqBuf->textureOffsets.base.texture);
         *(u64 *)(spr + 0x1F8) = 0x412412412412ULL;
-        *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (OP_MD_LOAD(reqBuf, u16, x0C.half.hi) << 5);
+        *(u32 *)(spr + 0x124) = *(u32 *)(prim + 0xC) + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
         {
             register u32 *texTab __asm__("$19") = D_003F3900;
-            register u32 scrollU __asm__("$9") = OP_MD_LOAD(reqBuf, u32, uv.offset.u);
-            register u32 scrollV __asm__("$8") = OP_MD_LOAD(reqBuf, u32, uv.offset.v);
+            register u32 scrollU __asm__("$9") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
+            register u32 scrollV __asm__("$8") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
             OP_MD_ENV_UV_SCROLL_AND_KICK(spr2, texTab, scrollU, scrollV);
         }
         count = *(s16 *)(prim + 2);

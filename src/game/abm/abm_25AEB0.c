@@ -917,11 +917,11 @@ void func_0025CB68(void)
     param.x0A = 0;
     param.geometry.tables.normals = 0;
     param.geometry.tables.points = 0;
-    param.x0C.word = 0;
+    param.textureOffsets.packed = 0;
     param.uv.packed = 0;
     param.x40 = 0;
     param.matrix = view;
-    param.x44 = placement;
+    param.secondMatrix = placement;
     param.localMatrix = 0;
     param.lightPositions = 0;
     param.lightColors = 0;
@@ -1187,11 +1187,11 @@ void func_0025D050(void)
     param.x0A = 0;
     param.geometry.tables.normals = 0;
     param.geometry.tables.points = 0;
-    param.x0C.word = 0;
+    param.textureOffsets.packed = 0;
     param.uv.packed = 0;
     param.x40 = 0;
     param.matrix = view;
-    param.x44 = placement;
+    param.secondMatrix = placement;
     param.lightPositions = 0;
     param.lightColors = 0;
     param.localMatrix = modelMatrix;
@@ -2436,12 +2436,12 @@ void func_0025F770(void)
     placement = placementMatrix;
     param.color.packed = 0x40808080;
     param.workBuffer = (void *)flags;
-    param.x44 = placement;
+    param.secondMatrix = placement;
     param.specular = 0;
     param.x0A = 0;
     param.geometry.tables.normals = 0;
     param.geometry.tables.points = 0;
-    param.x0C.word = 0;
+    param.textureOffsets.packed = 0;
     param.uv.packed = 0;
     param.x40 = 0;
     param.matrix = view;
@@ -2532,11 +2532,11 @@ void func_0025F898(void)
         T6_LtPt **points = &param.geometry.tables.points;
         *points = 0;
     }
-    param.x0C.word = 0;
+    param.textureOffsets.packed = 0;
     param.uv.packed = 0;
     param.x40 = 0;
     param.matrix = view;
-    param.x44 = placement;
+    param.secondMatrix = placement;
     param.localMatrix = 0;
     param.lightPositions = 0;
     param.lightColors = 0;

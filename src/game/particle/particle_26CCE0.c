@@ -250,10 +250,10 @@ void func_0026D3A8(ScriptWork *base, ParticleModelKey *param, T6_PrEnt *ctx)
     draw.lightPositions = D_006A3B30.vectors;
     draw.localMatrix = base->m10;
     draw.packet = D_006A3BCC;
-    draw.x0C.word = 0;
+    draw.textureOffsets.packed = 0;
     draw.uv.packed = 0;
     draw.x40 = 0;
-    draw.x44 = 0;
+    draw.secondMatrix = 0;
     D_006A3BCC = op1_md_draw(mdl, &draw);
 }
 
@@ -280,10 +280,10 @@ void func_0026D500(ScriptWork *base, ParticleDrawIdKey *param, T6_PrEnt *ctx)
     draw.geometry.tables.points = base->pts;
     draw.geometry.tables.normals = base->normals;
     draw.workBuffer = D_00303550;
-    draw.x0C.word = 0;
+    draw.textureOffsets.packed = 0;
     draw.uv.packed = 0;
     draw.x40 = 0;
-    draw.x44 = draw.matrix = base->m50;
+    draw.secondMatrix = draw.matrix = base->m50;
     draw.lightColors = D_006A3B70.vectors;
     draw.lightPositions = D_006A3B30.vectors;
     draw.localMatrix = base->m10;
@@ -341,11 +341,11 @@ void func_0026D670(ScriptWork *base, ParticleUvKey *param, T6_PrEnt *ctx)
     draw.lightPositions = D_006A3B30.vectors;
     draw.localMatrix = base->m10;
     draw.packet = D_006A3BCC;
-    draw.x0C.word = 0;
+    draw.textureOffsets.packed = 0;
     draw.uv.offset.u = (s32)(w->u * 65536.0f);
     draw.uv.offset.v = (s32)(w->v * 65536.0f);
     draw.x40 = 0;
-    draw.x44 = 0;
+    draw.secondMatrix = 0;
     D_006A3BCC = op1_md_draw(mdl, &draw);
 }
 

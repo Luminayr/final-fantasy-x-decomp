@@ -80,10 +80,10 @@ void func_00278CB8(ScriptWork *base, ParticleScrollKey *k, T6_PrEnt *ctx)
     }
     if (k->useMatrix != 0) {
         draw.flags = (draw.flags & ~0x10) | 0x2000;
-        draw.x30 = mat;
+        draw.viewMatrix = mat;
         func_002DCE38(mat, D_006A39B0, base->m10);
     } else {
-        draw.x30 = 0;
+        draw.viewMatrix = 0;
     }
     draw.workBuffer = D_00303550;
     if (k->drawId.low == 0xFF) {
@@ -101,9 +101,9 @@ void func_00278CB8(ScriptWork *base, ParticleScrollKey *k, T6_PrEnt *ctx)
     draw.geometry.tables.points = base->pts;
     draw.geometry.tables.normals = base->normals;
     draw.x0A = 0;
-    draw.x0C.word = 0;
+    draw.textureOffsets.packed = 0;
     draw.specular = 0;
-    draw.x44 = 0;
+    draw.secondMatrix = 0;
     draw.x40 = 0;
     D_006A3BCC = op1_md_draw(mdl, &draw);
 }
@@ -434,10 +434,10 @@ void func_00279770(ScriptWork *base, TextureMotionKey *k, T6_PrEnt *ctx)
     }
     if (k->flag2000 != 0) {
         draw.flags = (draw.flags & ~0x10) | 0x2000;
-        draw.x30 = mat4;
+        draw.viewMatrix = mat4;
         func_002DCE38(mat4, D_006A39B0, base->m10);
     } else {
-        draw.x30 = 0;
+        draw.viewMatrix = 0;
     }
     draw.workBuffer = D_00303550;
     if ((u8)k->drawId == 0xFF) {
@@ -455,9 +455,9 @@ void func_00279770(ScriptWork *base, TextureMotionKey *k, T6_PrEnt *ctx)
     draw.geometry.tables.points = base->pts;
     draw.geometry.tables.normals = base->normals;
     draw.x0A = 0;
-    draw.x0C.word = 0;
+    draw.textureOffsets.packed = 0;
     draw.specular = 0;
-    draw.x44 = 0;
+    draw.secondMatrix = 0;
     draw.x40 = 0;
     D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
 }

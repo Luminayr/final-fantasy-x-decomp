@@ -162,13 +162,13 @@ void func_0027A178(ScriptWork *base, ParticleModelKey *k, T6_PrEnt *ctx)
     }
     if (k->options.useMatrix != 0) {
         draw.flags |= 0x2000;
-        draw.x30 = mat;
+        draw.viewMatrix = mat;
         func_002DCE38(mat, D_006A39B0, base->m10);
     }
     if (k->options.useExtraWork != 0) {
-        draw.x44 = SLOT_WORK(ParticleModelMatrix, base, ctx, 4);
+        draw.secondMatrix = SLOT_WORK(ParticleModelMatrix, base, ctx, 4);
     } else {
-        draw.x44 = 0;
+        draw.secondMatrix = 0;
     }
     draw.drawId = omdDrawId(mdl);
     draw.x0A = 0;
@@ -181,7 +181,7 @@ void func_0027A178(ScriptWork *base, ParticleModelKey *k, T6_PrEnt *ctx)
     draw.lightPositions = D_006A3B30.vectors;
     draw.localMatrix = base->m10;
     draw.packet = D_006A3BCC;
-    draw.x0C.word = 0;
+    draw.textureOffsets.packed = 0;
     draw.uv.packed = 0;
     draw.x40 = 0;
     D_006A3BCC = op1_md_draw(mdl, &draw);

@@ -754,10 +754,10 @@ void func_00272A28(ScriptWork *base, YanagiWaveKey *k, T6_PrEnt *ctx)
     }
     if (k->useLocalMatrix != 0) {
         draw.flags = (draw.flags & ~0x10) | 0x2000;
-        draw.x30 = mat;
+        draw.viewMatrix = mat;
         func_002DCE38(mat, D_006A39B0, base->m10);
     } else {
-        draw.x30 = 0;
+        draw.viewMatrix = 0;
     }
     if (k->flag200 != 0) {
         draw.flags |= 0x200;
@@ -781,9 +781,9 @@ void func_00272A28(ScriptWork *base, YanagiWaveKey *k, T6_PrEnt *ctx)
     draw.geometry.tables.points = base->pts;
     draw.geometry.tables.normals = base->normals;
     draw.x0A = 0;
-    draw.x0C.word = 0;
+    draw.textureOffsets.packed = 0;
     draw.specular = 0;
-    draw.x44 = 0;
+    draw.secondMatrix = 0;
     draw.x40 = 0;
     D_006A3BCC = op1_md_draw((OmdH *)mdl2, &draw);
 }
@@ -1213,12 +1213,12 @@ void func_002735F8(ScriptWork *base_, YanagiGridKey *k_, T6_PrEnt *ctx_)
     draw.uv.offset.v = (s32)(w->v.offset * 65536.0f);
     draw.geometry.tables.normals = base->normals;
     draw.x0A = 0;
-    draw.x0C.word = 0;
+    draw.textureOffsets.packed = 0;
     draw.specular = 0;
     draw.matrix = matE;
-    draw.x44 = 0;
+    draw.secondMatrix = 0;
     draw.localMatrix = base->m10;
-    draw.x30 = matF;
+    draw.viewMatrix = matF;
     draw.x40 = 0;
     pos[1] = pos[3] = 0.0f;
     for (i = -nz; i <= nz; i++) {
@@ -1498,15 +1498,15 @@ void func_00274740(ScriptWork *base, SimulationEvent *k, T6_PrEnt *ctx)
     {
         float u = w->u.offset * 65536.0f;
         float v = w->v.offset * 65536.0f;
-        draw->x0C.word = 0;
+        draw->textureOffsets.packed = 0;
         draw->uv.offset.u = (s32)u;
         draw->uv.offset.v = (s32)v;
     }
     if (k->useMatrix != 0) {
-        draw->x30 = mat;
+        draw->viewMatrix = mat;
         func_002DCE38(mat, D_006A39B0, base->m10);
     } else {
-        draw->x30 = 0;
+        draw->viewMatrix = 0;
     }
     draw->specular = 0;
     packetAddress = *(u32 *)&D_006A3BCC; /* DEBT(CAST): read the packet address as an EE word to retain the original load order */
@@ -1517,7 +1517,7 @@ void func_00274740(ScriptWork *base, SimulationEvent *k, T6_PrEnt *ctx)
     draw->geometry.tables.normals = normals;
     draw->localMatrix = base->m10;
     sim = ((SimulationHandle *)w)->simulation;
-    draw->x44 = 0;
+    draw->secondMatrix = 0;
     draw->x40 = 0;
     draw->matrix = base->m50;
     draw->lightColors = D_006A3B70.vectors;
@@ -2036,12 +2036,12 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
     draw.uv.offset.u = (s32)(w->uv.u * 65536.0f);
     draw.x0A = 0;
     draw.uv.offset.v = (s32)(w->uv.v * 65536.0f);
-    draw.x0C.word = 0;
+    draw.textureOffsets.packed = 0;
     draw.specular = 0;
     draw.matrix = matC;
-    draw.x44 = 0;
+    draw.secondMatrix = 0;
     draw.localMatrix = b10;
-    draw.x30 = matD;
+    draw.viewMatrix = matD;
     draw.x40 = 0;
     func_002DCF48(matB, D_006A3970);
     matA[3].x = matB[3].x + w->translation.x;

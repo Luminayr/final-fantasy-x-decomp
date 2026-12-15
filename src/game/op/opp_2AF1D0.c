@@ -621,7 +621,7 @@ void func_002AFDC0(ScriptThread *o, OpusPool *b)
     req->drawId = sub->data.draw.mode.drawId;
     pC0 = o->mC0;
     req->flags = sub->data.draw.flags;
-    req->x0C.word = sub->data.draw.wD0;
+    req->textureOffsets.packed = sub->data.draw.textureOffsets.packed;
     op_unit_m_scale(p80, sc * (1.0f / 2097152.0f));
     func_002B5348(p80, p80, sub->v30, sub->pos);
     a1 = opus_local_get(o, sub);
@@ -630,21 +630,21 @@ void func_002AFDC0(ScriptThread *o, OpusPool *b)
     func_002B56D8(pC0, o->m2C0, p80);
     work = b->slots.workBuffer;
     a1 = (u8 *)req;
-    __asm__ volatile("" : "+r"(a1), "+r"(work) : : "memory"); /* DEBT(ORDER): Load the work buffer before clearing x1C. */
+    __asm__ volatile("" : "+r"(a1), "+r"(work) : : "memory"); /* DEBT(ORDER): Load the work buffer before clearing the specular color. */
     req->specular = 0;
-    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Clear x1C before publishing the work buffer. */
+    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Clear the specular color before publishing the work buffer. */
     req->workBuffer = work;
     params = sub->data.draw.params.word;
     __asm__ volatile("" : "+r"(params) : : "memory"); /* DEBT(ORDER): Read the draw parameters before the packet cursor. */
     packet = *(u32 *)&b->packetCursor; /* DEBT(CAST): keep the packet load ahead of the x40 store. */
     req->x40 = params;
     req->matrix = pC0;
-    req->x30 = p80;
+    req->viewMatrix = p80;
     __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Publish both matrices before the packet. */
     req->packet = (u8 *)packet;
     req->geometry.packed = 0;
-    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Clear point data before x44. */
-    req->x44 = 0;
+    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Clear point data before the second matrix. */
+    req->secondMatrix = 0;
     b->packetCursor = op1_md_draw((OmdH *)sub->data.draw.playback.resource, (OpMdDrawReq *)a1);
 }
 
@@ -712,8 +712,8 @@ void *func_002B0178(OpMdDrawReq *d, ScriptThread *arg1, OpusPool *p2, ScriptSub 
     *(volatile void **)&d->lightPositions = (Vec4 *)p40;
     *(volatile void **)&d->localMatrix = p80;
     *(volatile void **)&d->matrix = pC0;
-    d->x44 = 0;
-    d->x0C.word = 0;
+    d->secondMatrix = 0;
+    d->textureOffsets.packed = 0;
     d->x40 = 0;
     d->geometry.packed = 0;
     __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): write light colours after the point reset */
@@ -1038,7 +1038,7 @@ void *rcefChrDraw(OpMdDrawReq *a0, ScriptThread *a1, OpusPool *a2, ScriptSub *a3
     a0->uv.packed = 0;
     *(u8 *)&a0->color.channel[3] = v0;
     v0 = a3->data.draw.flags;
-    *(u32 *)&a0->x0C.word = 0;
+    a0->textureOffsets.packed = 0;
     a0->flags = v0;
     v1 = (u32)a2->slots.workBuffer;
     v6 = *(u32 *)&a3->data.draw.params;
@@ -1053,7 +1053,7 @@ void *rcefChrDraw(OpMdDrawReq *a0, ScriptThread *a1, OpusPool *a2, ScriptSub *a3
     *(volatile void **)&a0->lightPositions = (Vec4 *)p40;
     *(volatile void **)&a0->localMatrix = p80;
     *(volatile void **)&a0->matrix = pC0;
-    a0->x44 = 0;
+    a0->secondMatrix = 0;
     {
         unsigned long *pair = &a0->geometry.packed;
         *pair = 0;
@@ -1101,7 +1101,7 @@ void *opps_mdc_init_notc(OpMdDrawReq *a0, ScriptThread *a1, OpusPool *a2, Script
     __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): clear UV before storing alpha */
     a0->color.channel[3] = v3;
     c808080 = r_a3->data.draw.flags;
-    a0->x0C.word = 0;
+    a0->textureOffsets.packed = 0;
     a0->flags = c808080;
     v3 = (u32)r_a2->slots.workBuffer;
     v6 = r_a3->data.draw.params.word;
@@ -1118,7 +1118,7 @@ void *opps_mdc_init_notc(OpMdDrawReq *a0, ScriptThread *a1, OpusPool *a2, Script
     a0->lightPositions = (Vec4 *)p40;
     a0->localMatrix = p80;
     a0->matrix = pC0;
-    a0->x44 = 0;
+    a0->secondMatrix = 0;
     a0->geometry.packed = 0;
     __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): clear point data before light colours */
     a0->lightColors = (Vec4 *)a1;

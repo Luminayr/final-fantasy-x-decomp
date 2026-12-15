@@ -3,6 +3,13 @@
 
 #include "common.h"
 
+/* The GS TEX0 base pointers start at bit 0 (TBP0) and bit 37 (CBP).
+ * The renderer adds these offsets to the two words separately. */
+typedef union ModelTextureOffsets {
+    u32 packed;
+    struct { u16 texture, palette; } base;
+} ModelTextureOffsets;
+
 /* Model draw parameters shared by particle callbacks and the OP renderer. */
 typedef struct OpMdDrawReq {
     s32 flags;
@@ -10,10 +17,7 @@ typedef struct OpMdDrawReq {
     u16 drawId;
     u8 x0A;
     u8 pad0B;
-    union {
-        u32 word;
-        struct { u16 lo, hi; } half;
-    } x0C;
+    ModelTextureOffsets textureOffsets;
     union {
         unsigned long packed;
         struct { s32 u, v; } offset; /* 16.16 texture coordinates */
@@ -27,7 +31,7 @@ typedef struct OpMdDrawReq {
     struct Vec4 *lightColors;
     struct Vec4 *lightPositions;
     void *localMatrix;
-    void *x30;
+    void *viewMatrix;
     u8 *packet;
     /* A null pair selects the model's own vertex and normal tables. */
     union {
@@ -38,7 +42,7 @@ typedef struct OpMdDrawReq {
         unsigned long packed;
     } geometry;
     u32 x40;
-    void *x44;
+    void *secondMatrix;
     u32 x48;
     u8 baseLevel;
     u8 lightLevel;
