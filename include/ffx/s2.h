@@ -244,7 +244,6 @@ extern int func_001B2330(int a, int b, int c, int v);
 extern int MsAtelRegist(int a, const void *name, ScrBlobQ *script);
 extern void func_001B3388(void);
 extern u8 *AtelGetBattleIdAdrs(int id);
-extern int *func_0013A468(Actor *a);
 extern int MsBindCamera(Actor *a, int kind, int i);
 extern void func_001B1700(int a);
 extern void MsAtelActorWorkInit(int a, int b, int c);

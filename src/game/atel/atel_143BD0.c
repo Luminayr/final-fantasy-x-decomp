@@ -402,7 +402,7 @@ void AtelInitBasicWork(AtelBasicInitInfo *arg, int clearMyWork)
     a->hA8 = 0;
     a->ptr9C = 0;
     a->frameAccumulator = 0;
-    a->w3C = 0;
+    a->cameraHandle = 0;
     a->config.bytes.bAD = 0;
     type = a->hdr->type;
     pos = AtelGetPosWorkAdrs(a);

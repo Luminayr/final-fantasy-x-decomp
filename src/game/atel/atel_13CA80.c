@@ -1782,7 +1782,7 @@ void func_001402F8(Actor *a, ActorBind *op)
                 pos[1] = st->y;
                 pos[2] = st->z;
                 pos[3] = 1.0f;
-                MsCameraSetRect(a->w3C, 1, pos);
+                MsCameraSetRect(a->cameraHandle, 1, pos);
             }
             break;
         case 4:

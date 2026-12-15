@@ -64,8 +64,13 @@ typedef struct R2Vt { u32 id; void *fn4; void *fn8; int wC; } R2Vt;
 
 
 /* ---- batch 9 ---- */
-typedef struct R2Cam314870 { Unk317120Rec rec[2]; u8 padC40[0xDA0 - 0xC40]; } R2Cam314870; /* DEBT(NAME): same layout as Unk314840 at +0x30 */
-extern R2Cam314870 D_00314870[];
+/* D_00314870 starts at the first track in D_00314840. Keep its own
+ * relocation while stepping between full camera states. */
+typedef struct MsCameraTrackPair {
+    MsCameraTrack rec[2];
+    u8 tail[sizeof(MsCameraState) - 2 * sizeof(MsCameraTrack)];
+} MsCameraTrackPair;
+extern MsCameraTrackPair D_00314870[];
 struct R2Obj1A44;
 typedef struct RcfxForce {
     u32 id;

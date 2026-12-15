@@ -6,7 +6,7 @@
 #include "ffx/s1.h"
 #include "ffx/u1.h"
 
-void func_001543E0(Actor *a, void *op, ScriptCtx *ctx, int which)
+void func_001543E0(Actor *a, AtelOpState *op, ScriptCtx *ctx, int which)
 {
     int h = func_00154218(a, 0, 0);
     float v[3];
@@ -17,7 +17,7 @@ void func_001543E0(Actor *a, void *op, ScriptCtx *ctx, int which)
     MsCameraSetRect(h, which, v);
 }
 
-void func_00154470(Actor *a, void *op, ScriptCtx *ctx, int which)
+void func_00154470(Actor *a, AtelOpState *op, ScriptCtx *ctx, int which)
 {
     Actor *actor = a;
     ScriptCtx *sc = ctx;
@@ -28,7 +28,7 @@ void func_00154470(Actor *a, void *op, ScriptCtx *ctx, int which)
     func_001A9EF0(func_00154218(a, 0, 0), which, x, y, z);
 }
 
-void func_00154530(Actor *a, void *op, ScriptCtx *ctx, int which)
+void func_00154530(Actor *a, AtelOpState *op, ScriptCtx *ctx, int which)
 {
     Actor *actor = a;
     ScriptCtx *sc = ctx;
@@ -39,7 +39,7 @@ void func_00154530(Actor *a, void *op, ScriptCtx *ctx, int which)
     func_001A9F50(func_00154218(a, 0, 0), which, x, y, z);
 }
 
-void func_001545F0(Actor *a, void *op, ScriptCtx *ctx, int which, int mode)
+void func_001545F0(Actor *a, AtelOpState *op, ScriptCtx *ctx, int which, int mode)
 {
     int h = func_00154218(a, 0, 0);
     float z = AtelPopStackFloat(a, ctx);
@@ -55,7 +55,7 @@ void func_001545F0(Actor *a, void *op, ScriptCtx *ctx, int which, int mode)
     }
 }
 
-void func_00154708(Actor *a, void *op, ScriptCtx *ctx, int which, int mode)
+void func_00154708(Actor *a, AtelOpState *op, ScriptCtx *ctx, int which, int mode)
 {
     int h = func_00154218(a, 0, 0);
     float f6 = AtelPopStackFloat(a, ctx);
@@ -72,7 +72,7 @@ void func_00154708(Actor *a, void *op, ScriptCtx *ctx, int which, int mode)
     }
 }
 
-void func_00154880(Actor *a, void *op, ScriptCtx *ctx, int which)
+void func_00154880(Actor *a, AtelOpState *op, ScriptCtx *ctx, int which)
 {
     int h = func_00154218(a, 0, 0);
     float v[3];
@@ -85,7 +85,7 @@ void func_00154880(Actor *a, void *op, ScriptCtx *ctx, int which)
     MsCameraSetAct(h, which, AtelPopStackInteger(a, ctx), n1, v);
 }
 
-void func_00154928(Actor *a, void *op, ScriptCtx *ctx, int which)
+void func_00154928(Actor *a, AtelOpState *op, ScriptCtx *ctx, int which)
 {
     int h = func_00154218(a, 0, 0);
     float f4 = AtelPopStackFloat(a, ctx);
@@ -96,7 +96,7 @@ void func_00154928(Actor *a, void *op, ScriptCtx *ctx, int which)
     func_001A6FA0(h, which, f1, f2, f3, f4);
 }
 
-void func_00154A20(Actor *a, void *op, ScriptCtx *ctx, int which, int mode)
+void func_00154A20(Actor *a, AtelOpState *op, ScriptCtx *ctx, int which, int mode)
 {
     int h = func_00154218(a, 0, 0);
     float f5 = AtelPopStackFloat(a, ctx);
@@ -107,7 +107,7 @@ void func_00154A20(Actor *a, void *op, ScriptCtx *ctx, int which, int mode)
     func_001A89F8(h, which, mode, AtelPopStackFloat(a, ctx), f2, f3, f4, f5);
 }
 
-void func_00154B08(Actor *a, void *op, ScriptCtx *ctx, int which, int mode)
+void func_00154B08(Actor *a, AtelOpState *op, ScriptCtx *ctx, int which, int mode)
 {
     int h = func_00154218(a, 0, 0);
     float f3 = AtelPopStackFloat(a, ctx);
@@ -116,14 +116,14 @@ void func_00154B08(Actor *a, void *op, ScriptCtx *ctx, int which, int mode)
     func_001A8B38(h, which, mode, AtelPopStackFloat(a, ctx), f2, f3);
 }
 
-void func_00154BB8(Actor *a, void *op, ScriptCtx *ctx, int which, int mode, int total)
+void func_00154BB8(Actor *a, AtelOpState *op, ScriptCtx *ctx, int which, int mode, int total)
 {
     int h = func_00154218(a, 0, 0);
 
     func_001A9550(h, which, mode, AtelPopStackInteger(a, ctx), total);
 }
 
-void func_00154C40(Actor *a, void *op, ScriptCtx *ctx, int which, int mode)
+void func_00154C40(Actor *a, AtelOpState *op, ScriptCtx *ctx, int which, int mode)
 {
     int h = func_00154218(a, 0, 0);
     int n4 = AtelPopStackInteger(a, ctx);
@@ -133,7 +133,7 @@ void func_00154C40(Actor *a, void *op, ScriptCtx *ctx, int which, int mode)
     func_001A96A8(h, which, mode, AtelPopStackInteger(a, ctx), n2, n3, n4);
 }
 
-void func_00154D10(Actor *a, void *op, ScriptCtx *ctx, int which)
+void func_00154D10(Actor *a, AtelOpState *op, ScriptCtx *ctx, int which)
 {
     int h = func_00154218(a, 0, 0);
     float f4 = AtelPopStackFloat(a, ctx);
@@ -143,7 +143,7 @@ void func_00154D10(Actor *a, void *op, ScriptCtx *ctx, int which)
     func_001A9860(h, which, AtelPopStackFloat(a, ctx), f2, f3, f4);
 }
 
-void func_00154DD0(Actor *a, void *op, ScriptCtx *ctx, int which)
+void func_00154DD0(Actor *a, AtelOpState *op, ScriptCtx *ctx, int which)
 {
     int h = func_00154218(a, 0, 0);
     float f3 = AtelPopStackFloat(a, ctx);
@@ -170,7 +170,7 @@ int func_00154EC0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     return v1;
 }
 
-int func_00154F10(void) {
+int func_00154F10(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     func_00154390();
     return 0;
 }
@@ -192,12 +192,12 @@ int func_00154FB0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     return v1;
 }
 
-float func_00155010(void)
+float func_00155010(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     return MsNearRag(0.0f, func_001AA028()) * 180.0f / 3.1415927f;
 }
 
-float func_00155060(void) {
+float func_00155060(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     return MsCameraGetScrDpt();
 }
 
@@ -285,7 +285,7 @@ int func_00155260(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     return 0;
 }
 
-int func_00155288(int a)
+int func_00155288(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int v1;
 
@@ -350,7 +350,7 @@ int func_00155440(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     return 0;
 }
 
-int func_00155460(int a)
+int func_00155460(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int v1;
 
@@ -359,7 +359,7 @@ int func_00155460(int a)
     return v1;
 }
 
-int func_001554A0(int a)
+int func_001554A0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int v1;
 
@@ -368,9 +368,9 @@ int func_001554A0(int a)
     return v1;
 }
 
-int func_001554E0(int a)
+int func_001554E0(Actor *a, AtelOpState *op)
 {
-    int r = 5;
+    int r = ATEL_POLL_DONE | ATEL_POLL_CONTINUE;
 
     if (func_001A9C98(func_00154218(a, 0, 0), 1)) {
         r = 0;
@@ -378,7 +378,7 @@ int func_001554E0(int a)
     return r;
 }
 
-int func_00155520(int a)
+int func_00155520(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     return func_001A9C98(func_00154218(a, 0, 0), 1);
 }
@@ -467,7 +467,7 @@ int func_00155730(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     return 0;
 }
 
-int func_00155758(int a)
+int func_00155758(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int v1;
 

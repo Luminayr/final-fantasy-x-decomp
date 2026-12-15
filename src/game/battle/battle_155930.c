@@ -5,7 +5,7 @@
 #include "ffx/s1.h"
 #include "ffx/u1.h"
 
-int func_00155930(int a)
+int func_00155930(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int v1;
 
@@ -14,7 +14,7 @@ int func_00155930(int a)
     return v1;
 }
 
-int func_00155970(int a)
+int func_00155970(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int v1;
 
@@ -23,9 +23,9 @@ int func_00155970(int a)
     return v1;
 }
 
-int func_001559B0(int a)
+int func_001559B0(Actor *a, AtelOpState *op)
 {
-    int r = 5;
+    int r = ATEL_POLL_DONE | ATEL_POLL_CONTINUE;
 
     if (func_001A9C98(func_00154218(a, 0, 0), 0)) {
         r = 0;
@@ -33,7 +33,7 @@ int func_001559B0(int a)
     return r;
 }
 
-int func_001559F0(int a)
+int func_001559F0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     return func_001A9C98(func_00154218(a, 0, 0), 0);
 }
@@ -94,7 +94,7 @@ int func_00155DB8(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     return h;
 }
 
-int func_00155E20(Actor *a, void *op, ScriptCtx *ctx, int which)
+int func_00155E20(Actor *a, AtelOpState *op, ScriptCtx *ctx, int which)
 {
     u8 *id = func_00144158(a);
     int h = func_00154218(a, 2, 0);
@@ -106,7 +106,7 @@ int func_00155E20(Actor *a, void *op, ScriptCtx *ctx, int which)
     return h;
 }
 
-int func_00155F00(Actor *a, void *op, ScriptCtx *ctx, int which, int mode)
+int func_00155F00(Actor *a, AtelOpState *op, ScriptCtx *ctx, int which, int mode)
 {
     u8 *id = func_00144158(a);
     int h = func_00154218(a, 2, 0);

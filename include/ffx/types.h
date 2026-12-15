@@ -1301,6 +1301,7 @@ typedef union AtelOpState {
     struct { u16 entry, actor, level; } signal;
     AtelMessageState message;
     struct { s32 screen; } battleMessage;
+    struct { s32 screen; } screenShake;
     struct {
         union { s32 value; u16 id; } effect;
         s32 wait;
@@ -1452,7 +1453,7 @@ typedef struct Actor {
             unsigned pad : 19;
         } bits;
     } flags38;
-    /* 0x03C */ int w3C;
+    /* 0x03C */ int cameraHandle;
     /* 0x040 */ u32 w40;
     /* 0x044 */ AtelSystemEntries *systemEntries;
     /* 0x048 */ int intRegs[ATEL_INT_REGS];
@@ -3187,8 +3188,8 @@ typedef struct R2Limit {
 
 typedef union V2Vec4 { u_long128 q; float f[4]; Vec4 vec; } V2Vec4;
 
-/* 0x130-byte area block, four of them in each Unk317120Rec at 0xC0 */
-typedef struct R2Area {
+/* 0x130-byte area block, four of them in each MsCameraTrack at 0xC0 */
+typedef struct MsCameraArea {
     s8 b00;
     s8 b01;
     u8 b02;
@@ -3216,7 +3217,7 @@ typedef struct R2Area {
     V2Vec4 v70;
     float v80[4];
     R2Limit lim[5];
-} R2Area;
+} MsCameraArea;
 
 /* 0x10-byte timed transition (func_001A9550 / func_001A96A8) */
 typedef struct R2Fade {
@@ -3245,8 +3246,8 @@ typedef struct {
     s16 h22;
 } MsShakeParam;
 
-typedef struct Unk317120Rec { /* 0x620 bytes; DEBT(NAME): guessed from func_001A9918/MsCameraGetPosNow */
-    s8 b0;
+typedef struct MsCameraTrack { /* 0x620 bytes per camera endpoint */
+    s8 endpoint;
     s8 b1;
     s8 b2;
     s8 b3;
@@ -3271,20 +3272,11 @@ typedef struct Unk317120Rec { /* 0x620 bytes; DEBT(NAME): guessed from func_001A
     u8 padAC[4];
     float shakeStep[3];
     u8 padBC[4];
-    R2Area area[4];
+    MsCameraArea area[4];
     R2Fade fade[3];
     MsShakeParam e5B0[3];
     u8 pad61C[0x620 - 0x61C];
-} Unk317120Rec;
-
-typedef struct Unk317120 {
-    u8 pad0[0x30];
-    Unk317120Rec rec[2];
-    u8 padC70[0xC98 - 0xC70];
-    float fC98;
-    u8 padC9C[8];
-    float fCA4;
-} Unk317120;
+} MsCameraTrack;
 
 /* Each status effect table ends with an all-zero record. */
 typedef struct BattleStatusEffect {
@@ -3384,12 +3376,20 @@ typedef struct MsAtelRegistry {
 } MsAtelRegistry;
 
 
-typedef struct Unk314840 {
+typedef struct MsCameraSlot {
+    int id;
+    s8 disabled;
+    s8 b5;
+    s8 priorityOffset;
+    u8 pad7;
+} MsCameraSlot;
+
+typedef struct MsCameraState {
     V2Vec4 up;
     float v10[4];
     float v20[4];
-    Unk317120Rec rec[2]; /* 0x30; area[j].b07 of rec[1] was e650[j].fC7 */
-    struct { int id; s8 flag; s8 b5; s8 b6; u8 pad7[1]; } slot[4];
+    MsCameraTrack rec[2]; /* 0x30; area[j].b07 of rec[1] was e650[j].fC7 */
+    MsCameraSlot slot[4];
     u8 padC90;
     s8 bC91;
     s8 fC92;
@@ -3399,15 +3399,15 @@ typedef struct Unk314840 {
     float fC98;
     float fC9C;
     float fCA0;
-    float fCA4;
+    float screenDepth;
     float fCA8;
     float fCAC;
     int wCB0;
     int wCB4;
     int wCB8[2];
-    struct Unk314840Ent { float f0, f4, f8; u8 padC[4]; int w10; int w14[2]; float f1C, f20; u8 pad24[0xC]; } eCC0[4];
+    struct MsCameraSlotParams { float f0, f4, screenDepth; u8 padC[4]; int w10; int w14[2]; float f1C, f20; u8 pad24[0xC]; } slotParams[4];
     R2Fade fadeD80[2];
-} Unk314840;
+} MsCameraState;
 
 
 typedef struct Sub1C { u8 pad0[0x1C]; u32 f1C; } Sub1C;

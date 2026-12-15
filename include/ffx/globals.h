@@ -59,8 +59,8 @@ extern int D_00313EE4;
 extern u8 D_00314260[];
 extern u8 D_003142A0[]; /* DEBT(NAME): unknown block */
 extern MsScreen ms_screen[3];
-extern Unk314840 D_00314840[];
-extern Unk317120 *ms_camera_now;
+extern MsCameraState D_00314840[];
+extern MsCameraState *ms_camera_now;
 extern s32 ms_effect_camera_flag;
 extern s32 D_00317130; /* seed of the LCG in c_1ABFD8.c (x * 0x5D588B65 + 0x3C35) */
 extern s8 D_003172E0[];

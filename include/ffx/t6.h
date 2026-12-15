@@ -72,7 +72,6 @@ extern u8 D_00573CA0[];
 /* ---- func_0029CBD0 (script opcode: camera/actor link) ---- */
 extern s16 D_00703FFC;
 void func_002B5978(float *dst, float *src, float s);
-void MsCameraSetRect(int h, int i, float *v);
 void MsCameraSetRoll(int h, float a);
 void MsCameraSetScrDpt(int h, float a);
 int MsCameraResetMove(int h, int i);

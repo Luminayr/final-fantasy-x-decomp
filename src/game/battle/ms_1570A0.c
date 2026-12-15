@@ -1,5 +1,4 @@
 /* tu_100 0x1570a0-0x157798: low; ~Ms (config/tu_map.tsv) */
-#define func_001574F8 _hdr_func_001574F8
 #include "common.h"
 #include "ffx/q2.h"
 #include "ffx/w2.h"
@@ -8,17 +7,14 @@
 #include "ffx/b0.h"
 #include "ffx/q3.h"
 #include "ffx/u1.h"
-#undef func_001574F8
 
-void func_001574F8(int h, int which);
-
-int func_001570A0(int a)
+int func_001570A0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     func_001ABFD8(func_00154218(a, 0, 0), 0);
     return 0;
 }
 
-int func_001570D0(int a)
+int func_001570D0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     func_001ABFD8(func_00154218(a, 0, 0), 1);
     return 0;
@@ -30,9 +26,9 @@ int func_00157100(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     return 0;
 }
 
-int func_00157128(int a)
+int func_00157128(Actor *a, AtelOpState *op)
 {
-    int r = 5;
+    int r = ATEL_POLL_DONE | ATEL_POLL_CONTINUE;
 
     if (func_001AC0B8(func_00154218(a, 0, 0), 1)) {
         r = 0;
@@ -40,9 +36,9 @@ int func_00157128(int a)
     return r;
 }
 
-int func_00157168(int a)
+int func_00157168(Actor *a, AtelOpState *op)
 {
-    int r = 5;
+    int r = ATEL_POLL_DONE | ATEL_POLL_CONTINUE;
 
     if (func_001AC0B8(func_00154218(a, 0, 0), 0)) {
         r = 0;
@@ -50,16 +46,16 @@ int func_00157168(int a)
     return r;
 }
 
-int func_001571A8(Actor *a, int *p, ScriptCtx *ctx)
+void func_001571A8(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
-    return *p = AtelPopStackInteger(a, ctx);
+    op->screenShake.screen = AtelPopStackInteger(a, ctx);
 }
 
-int func_001571D8(Actor *a, int *p, ScriptCtx *ctx)
+int func_001571D8(Actor *a, AtelOpState *op)
 {
-    int r = 5;
+    int r = ATEL_POLL_DONE | ATEL_POLL_CONTINUE;
 
-    if (func_001AC128(*p)) {
+    if (func_001AC128(op->screenShake.screen)) {
         r = 0;
     }
     return r;
@@ -81,7 +77,7 @@ ScriptSpline *func_00157208(Actor *a, int i)
     return rec;
 }
 
-int func_00157278(Actor *a, void *op, ScriptCtx *ctx, int which)
+int func_00157278(Actor *a, AtelOpState *op, ScriptCtx *ctx, int which)
 {
     int h = func_00154218(a, 0, 0);
     int n = AtelPopStackInteger(a, ctx);
@@ -105,7 +101,7 @@ int func_00157370(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     return func_00157278(a, op, ctx, 0);
 }
 
-int func_00157390(int a)
+int func_00157390(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int v1;
 
@@ -114,7 +110,7 @@ int func_00157390(int a)
     return v1;
 }
 
-int func_001573D0(int a)
+int func_001573D0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int v1;
 
@@ -123,7 +119,7 @@ int func_001573D0(int a)
     return v1;
 }
 
-int func_00157410(int a)
+int func_00157410(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int v1;
 
@@ -132,7 +128,7 @@ int func_00157410(int a)
     return v1;
 }
 
-int func_00157450(int a)
+int func_00157450(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int v1;
 
@@ -162,7 +158,7 @@ void func_001574F8(int h, int which) {
         if (D_0058F9E0[which] < 32) {
             int i;
             float *dst = D_0058F9F0[which].slots[++D_0058F9E0[which]];
-            Unk314840 *u = &D_00314840[(u8)cur];
+            MsCameraState *u = &D_00314840[(u8)cur];
             float *src = u->rec[which].v50;
             for (i = 0; i < 3; i++) {
                 dst[i] = src[i];

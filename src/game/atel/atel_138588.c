@@ -1065,11 +1065,11 @@ void func_0013A3B8(Actor *a, int operand, int event, int entry) {
 }
 
 int *func_0013A468(Actor *a) {
-    return &a->w3C;
+    return &a->cameraHandle;
 }
 
 int *func_0013A470(int id) {
-    return &AtelGetBasicWork(id)->w3C;
+    return &AtelGetBasicWork(id)->cameraHandle;
 }
 
 int func_0013A490(int id) {

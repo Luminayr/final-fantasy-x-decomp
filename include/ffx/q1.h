@@ -322,8 +322,6 @@ void func_00139D48(int a, int b, int c);
 
 void func_0013A510(u8 *d, const u8 *s);
 
-int *func_0013A468(Actor *a);
-int *func_0013A470(int id);
 char *func_0013A7E0(AtelTextEntry *p, int i);
 char *func_0013A7F8(AtelTextEntry *p, int i);
 int func_0013A810(AtelTextEntry *p, int i);
@@ -490,7 +488,6 @@ void func_0013DA08(Actor *a, ActorBind *op); /* op is forwarded by func_00140468
 void Ch_SetPos(Chr *chr, float x, float z);
 void AtelSetPos(Actor *a, int flag, float x, float z);
 
-void MsCameraSetRect(int a, int b, float *v);
 void AtelSetPos3d(Actor *a, int flag, float x, float y, float z);
 
 float func_00110288(Chr *chr);

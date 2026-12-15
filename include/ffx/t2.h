@@ -339,7 +339,7 @@ typedef struct R2MoveOut {
     u8 pad_3C[0x30];
     float dy;
 } R2MoveOut;
-void func_001A8518(Unk317120Rec *rec, R2Area *area);
+void func_001A8518(MsCameraTrack *rec, MsCameraArea *area);
 /* ---- end fork D ---- */
 
 #endif

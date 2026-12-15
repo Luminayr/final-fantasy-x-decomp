@@ -616,7 +616,7 @@ void AtelSetPos3d(Actor *a, int flag, float x, float y, float z) {
         v[1] = y;
         v[2] = z;
         v[3] = 1.0f;
-        MsCameraSetRect(a->w3C, 1, v);
+        MsCameraSetRect(a->cameraHandle, 1, v);
         break;
     }
     if (a->id == D_0058E3D8->controlledActorId) {
