@@ -47,7 +47,6 @@ void func_002DCE80(void *dst, const void *lhs, const void *rhs)
 /* dot product of the xyz of two vectors */
 float func_002DCEA0(const void *lhs, const void *rhs)
 {
-    u32 bits;
     float r;
 
     __asm__ volatile("lqc2 $vf4, 0(%0)" : : "r"(lhs) : "memory");
@@ -55,8 +54,7 @@ float func_002DCEA0(const void *lhs, const void *rhs)
     __asm__ volatile("vmul.xyz $vf5, $vf4, $vf5");
     __asm__ volatile("vaddy.x $vf5, $vf5, $vf5y");
     __asm__ volatile("vaddz.x $vf5, $vf5, $vf5z");
-    __asm__ volatile("qmfc2.ni %0, $vf5" : "=r"(bits));
-    __asm__ volatile("mtc1 %1, %0" : "=f"(r) : "r"(bits));
+    __asm__ volatile("qmfc2.ni %0, $vf5" : "=r"(r));
     __asm__ volatile("nop");
     return r;
 }

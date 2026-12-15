@@ -245,7 +245,6 @@ void func_002709B0(ScriptWork *base, ConeForceEvent *param, T6_PrEnt *ctx)
     float *p0 = SLOT_WORK(float, base, ctx, 0);
     ConeForce *cone;
     float *origin;
-    int bits;
     float dist;
     float dot;
 
@@ -276,10 +275,9 @@ void func_002709B0(ScriptWork *base, ConeForceEvent *param, T6_PrEnt *ctx)
                      "vwaitq\n"
                      "vmulq.xyz $vf9, $vf8, Q\n"
                      "sqc2     $vf9, 0(%1)"
-                     : "=&r"(bits)
+                     : "=&r"(dist)
                      : "r"(vec)
                      : "memory");
-    __asm__ volatile("mtc1 %1, %0" : "=f"(dist) : "r"(bits));
     if (dist < cone->radius) {
         dot = func_002DCEA0(&cone->direction.vector, vec);
         if (dot > cone->minDot) {
