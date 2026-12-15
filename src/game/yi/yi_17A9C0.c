@@ -1,14 +1,10 @@
 /* tu_128 0x17a9c0-0x17db20: low; unk_17A9C0 (config/tu_map.tsv) */
-#define func_0017AB10 _hdr_func_0017AB10
-#define func_0017AAE8 _hdr_func_0017AAE8
 #include "common.h"
 #include "ffx/dma_channel.h"
 #include "ffx/q3.h"
 #include "ffx/r1.h"
 #include "ffx/v2.h"
 #include "ffx/r2.h"
-#undef func_0017AB10
-#undef func_0017AAE8
 
 typedef struct YiMat17A9C0 {
     u64 d[8];
@@ -137,22 +133,16 @@ typedef struct {
     s64 d20;
 } YiCopyAD78;
 
-void func_0017AB10(float *arg0, float *arg1) {
-    float *var_4;
-    float *var_5;
-    float temp_f0;
-    s32 var_2;
+void func_0017AB10(void *dst, void *src) {
+    float *out = dst;
+    float *in = src;
+    s32 i = 3;
 
-    var_4 = arg0;
-    var_5 = arg1;
-    var_2 = 3;
     do {
-        temp_f0 = *var_5;
-        var_2 -= 1;
-        var_5++;
-        *var_4 = temp_f0;
-        var_4++;
-    } while (var_2 >= 0);
+        float value = *in++;
+        i--;
+        *out++ = value;
+    } while (i >= 0);
 }
 
 void func_0017AB40(void *arg0, void *arg1) {
@@ -334,156 +324,6 @@ void func_0017AFB0(V2Save17A *s, Obj17A110 *o)
     func_0017AB10(s->v30, o->v20);
 }
 
-void func_0017B028(u8 *a, u8 *b) {
-    u8 *b30 = b + 0x30;
-    B4 *dst;
-    B4 *src;
-    s32 i;
-    *(B4 *)(a + 0x68370) = *(B4 *)(b + 0xC);
-    *(float *)(a + 0x68374) = *(float *)(b + 0x10);
-    *(float *)(a + 0x68378) = *(float *)(b + 0x14);
-    *(float *)(a + 0x6837C) = *(float *)(b + 0x18);
-    *(float *)(a + 0xBCB44) = *(float *)(b + 0x1C);
-    *(float *)(a + 0xBCB48) = *(float *)(b + 0x20);
-    dst = (B4 *)(a + 0x683A8);
-    src = (B4 *)b;
-    i = 2;
-    do {
-        *dst = *src;
-        i--;
-        dst++;
-        src++;
-    } while (i >= 0);
-    func_0017AB10(a + 0x68250, b30);
-}
-
-void func_0017B0D0(u8 *a, u8 *b) {
-    u8 *a30 = a + 0x30;
-    B4 *dst;
-    B4 *src;
-    s32 i;
-    *(B4 *)(a + 0xC) = *(B4 *)(b + 0x68370);
-    *(float *)(a + 0x10) = *(float *)(b + 0x68374);
-    *(float *)(a + 0x14) = *(float *)(b + 0x68378);
-    *(float *)(a + 0x18) = *(float *)(b + 0x6837C);
-    *(float *)(a + 0x1C) = *(float *)(b + 0xBCB44);
-    *(float *)(a + 0x20) = *(float *)(b + 0xBCB48);
-    dst = (B4 *)a;
-    src = (B4 *)(b + 0x683A8);
-    i = 2;
-    do {
-        *dst = *src;
-        i--;
-        dst++;
-        src++;
-    } while (i >= 0);
-    func_0017AB10(a30, b + 0x68250);
-}
-
-void func_0017B178(R2Cpy38 *d, R2Cpy20 *s) {
-    d->w0 = s->w0;
-    d->q38 = s->q20;
-    d->w4 = s->w4;
-    d->w8 = s->w8;
-    d->wC = s->wC;
-    d->w10 = s->w10;
-    d->w14 = s->w14;
-}
-
-void func_0017B1B8(R2Cpy20 *d, R2Cpy38 *s) {
-    d->w0 = s->w0;
-    d->q20 = s->q38;
-    d->w4 = s->w4;
-    d->w8 = s->w8;
-    d->wC = s->wC;
-    d->w10 = s->w10;
-    d->w14 = s->w14;
-}
-
-void func_0017B1F8(R2Cpy10 *d, R2Cpy10 *s) {
-    d->h0 = s->h0;
-    d->w4 = s->w4;
-    d->h2 = s->h2;
-    d->w8 = s->w8;
-    func_0017AB10(d->sub[0], s->sub[0]);
-    func_0017AB10(d->sub[1], s->sub[1]);
-    func_0017AB10(d->sub[2], s->sub[2]);
-    func_0017AB10(d->sub[3], s->sub[3]);
-}
-
-void func_0017B270(R2Big68 *a, R2Mat40 *b) {
-    int i;
-    int j;
-    a->w68260 = b->w4;
-    for (i = 0; i < 16; i++) {
-        for (j = 0; j < 4; j++) {
-            a->m68270[i][j] = b->m40[i][j];
-        }
-    }
-}
-
-void func_0017B2E8(R2Big68 *a, R2Mat40 *b) {
-    int i;
-    int j;
-    b->w4 = a->w68260;
-    for (i = 0; i < 16; i++) {
-        for (j = 0; j < 4; j++) {
-            b->m40[i][j] = a->m68270[i][j];
-        }
-    }
-}
-
-struct YiLoadCtx;
-int func_0017B480(struct YiLoadCtx *ctx, u8 *data);
-void func_0017B360(void *a, R2Mat40 *b) {
-    if (b->w4 != 0x100) {
-        __asm__ volatile("");
-        if (b->w4 == 0x110) {
-            func_0017B480(a, (u8 *)b);
-        } else {
-            BREAK();
-        }
-    }
-}
-
-extern s32 D_0065F750[12]; /* DMA tag + VIF codes sent by func_0017B390 */
-void func_0017B390(void) {
-    DmaChannel *temp_2_2;
-    s32 *temp_2;
-    s32 *temp_3;
-
-    D_0065F750[0] = 0x8004;
-    D_0065F750[1] = 0x10000000;
-    temp_3 = &D_0065F750[4];
-    D_0065F750[2] = 0xE;
-    D_0065F750[3] = 0;
-    temp_3[0] = 0x01000000;
-    temp_3[1] = 1;
-    temp_3[2] = 0x4C;
-    temp_3[3] = 0;
-    temp_2 = &D_0065F750[8];
-    temp_2[0] = 0x01000000;
-    temp_2[1] = 1;
-    temp_2[2] = 0x4D;
-    temp_2[3] = 0;
-    temp_2_2 = func_002DB6D8(2);
-    func_002DBF78(temp_2_2, 0, 0x100);
-    temp_2_2->chcr.bytes[0] |= 1;
-    *(u8 *)(temp_2_2) |= 0x40;
-    temp_2_2->chcr.bytes[0] &= 0x7F;
-    DMA_SET_NORMAL_MODE(temp_2_2);
-    func_002F8660(0);
-    func_002DBB00(temp_2_2, D_0065F750, 5);
-    func_002DA610(0, 0);
-}
-
-int func_002DA928(void *ctx, s16 a, s16 b, s16 c, s16 d, s16 e, s16 f, s16 g);
-int func_002DAC50(void *ctx, void *buf);
-void func_0017BC40(void *ctx, void *tex, void *p);
-void func_002DD270(void *dst, void *src, float a);
-void func_002DD318(void *dst, void *src, float a);
-void Sg_MFIFOSync(void);
-
 typedef struct {
     u8 pad00[0x34];
     u16 h34;
@@ -547,11 +387,20 @@ typedef struct {
 } YiLoadSub6;
 
 typedef struct YiLoadCtx {
-    u8 pad00[0x67F38];
+    u8 pad00[0x276B0];
+    u8 textureData[0x40000];
+    u8 pad676B0[0x67F38 - 0x676B0];
     u32 mode67F38;
     u8 pad67F3C[0x68090 - 0x67F3C];
     u8 mat68090[0x40];
-    u8 pad680D0[0x687B8 - 0x680D0];
+    u8 pad680D0[0x68250 - 0x680D0];
+    float vector[4];
+    u8 pad68260[0x68370 - 0x68260];
+    B4 block;
+    float values[3];
+    u8 pad68380[0x28];
+    B4 blocks[3];
+    u8 pad683B4[0x687B8 - 0x683B4];
     u32 w687B8;
     u32 pad687BC;
     YiLoadEntC0 ent[128];
@@ -571,9 +420,169 @@ typedef struct YiLoadCtx {
     u32 wA0108;
     YiLoadGrp720 grp[64];
     u8 padBC90C[0xBCB44 - 0xBC90C];
-    float fBCB44;
-    float fBCB48;
+    float angle0;
+    float angle1;
 } YiLoadCtx;
+
+typedef struct {
+    B4 blocks[3];
+    B4 block;
+    float values[3];
+    float angle0;
+    float angle1;
+    u8 pad24[0xC];
+    float vector[4];
+} YiChunk4;
+
+void func_0017B028(YiLoadCtx *ctx, YiChunk4 *record) {
+    float *vector = record->vector;
+    B4 *dst;
+    B4 *src;
+    s32 i;
+    ctx->block = record->block;
+    ctx->values[0] = record->values[0];
+    ctx->values[1] = record->values[1];
+    ctx->values[2] = record->values[2];
+    ctx->angle0 = record->angle0;
+    ctx->angle1 = record->angle1;
+    dst = ctx->blocks;
+    src = record->blocks;
+    i = 2;
+    do {
+        *dst = *src;
+        i--;
+        dst++;
+        src++;
+    } while (i >= 0);
+    func_0017AB10(ctx->vector, vector);
+}
+
+void func_0017B0D0(YiChunk4 *record, YiLoadCtx *ctx) {
+    float *vector = record->vector;
+    B4 *dst;
+    B4 *src;
+    s32 i;
+    record->block = ctx->block;
+    record->values[0] = ctx->values[0];
+    record->values[1] = ctx->values[1];
+    record->values[2] = ctx->values[2];
+    record->angle0 = ctx->angle0;
+    record->angle1 = ctx->angle1;
+    dst = record->blocks;
+    src = ctx->blocks;
+    i = 2;
+    do {
+        *dst = *src;
+        i--;
+        dst++;
+        src++;
+    } while (i >= 0);
+    func_0017AB10(vector, ctx->vector);
+}
+
+void func_0017B178(R2Cpy38 *d, R2Cpy20 *s) {
+    d->w0 = s->w0;
+    d->q38 = s->q20;
+    d->w4 = s->w4;
+    d->w8 = s->w8;
+    d->wC = s->wC;
+    d->w10 = s->w10;
+    d->w14 = s->w14;
+}
+
+void func_0017B1B8(R2Cpy20 *d, R2Cpy38 *s) {
+    d->w0 = s->w0;
+    d->q20 = s->q38;
+    d->w4 = s->w4;
+    d->w8 = s->w8;
+    d->wC = s->wC;
+    d->w10 = s->w10;
+    d->w14 = s->w14;
+}
+
+void func_0017B1F8(R2Cpy10 *d, R2Cpy10 *s) {
+    d->h0 = s->h0;
+    d->w4 = s->w4;
+    d->h2 = s->h2;
+    d->w8 = s->w8;
+    func_0017AB10(d->sub[0], s->sub[0]);
+    func_0017AB10(d->sub[1], s->sub[1]);
+    func_0017AB10(d->sub[2], s->sub[2]);
+    func_0017AB10(d->sub[3], s->sub[3]);
+}
+
+void func_0017B270(R2Big68 *a, R2Mat40 *b) {
+    int i;
+    int j;
+    a->w68260 = b->w4;
+    for (i = 0; i < 16; i++) {
+        for (j = 0; j < 4; j++) {
+            a->m68270[i][j] = b->m40[i][j];
+        }
+    }
+}
+
+void func_0017B2E8(R2Big68 *a, R2Mat40 *b) {
+    int i;
+    int j;
+    b->w4 = a->w68260;
+    for (i = 0; i < 16; i++) {
+        for (j = 0; j < 4; j++) {
+            b->m40[i][j] = a->m68270[i][j];
+        }
+    }
+}
+
+int func_0017B480(YiLoadCtx *ctx, u8 *data);
+void func_0017B360(void *a, R2Mat40 *b) {
+    if (b->w4 != 0x100) {
+        /* DEBT(ORDER): separate the two format comparisons. */
+        __asm__ volatile("");
+        if (b->w4 == 0x110) {
+            func_0017B480(a, (u8 *)b);
+        } else {
+            BREAK();
+        }
+    }
+}
+
+extern s32 D_0065F750[12]; /* DMA tag + VIF codes sent by func_0017B390 */
+void func_0017B390(void) {
+    DmaChannel *temp_2_2;
+    s32 *temp_2;
+    s32 *temp_3;
+
+    D_0065F750[0] = 0x8004;
+    D_0065F750[1] = 0x10000000;
+    temp_3 = &D_0065F750[4];
+    D_0065F750[2] = 0xE;
+    D_0065F750[3] = 0;
+    temp_3[0] = 0x01000000;
+    temp_3[1] = 1;
+    temp_3[2] = 0x4C;
+    temp_3[3] = 0;
+    temp_2 = &D_0065F750[8];
+    temp_2[0] = 0x01000000;
+    temp_2[1] = 1;
+    temp_2[2] = 0x4D;
+    temp_2[3] = 0;
+    temp_2_2 = func_002DB6D8(2);
+    func_002DBF78(temp_2_2, 0, 0x100);
+    temp_2_2->chcr.bytes[0] |= 1;
+    *(u8 *)(temp_2_2) |= 0x40;
+    temp_2_2->chcr.bytes[0] &= 0x7F;
+    DMA_SET_NORMAL_MODE(temp_2_2);
+    func_002F8660(0);
+    func_002DBB00(temp_2_2, D_0065F750, 5);
+    func_002DA610(0, 0);
+}
+
+int func_002DA928(void *ctx, s16 a, s16 b, s16 c, s16 d, s16 e, s16 f, s16 g);
+int func_002DAC50(void *ctx, void *buf);
+void func_0017BC40(YiLoadCtx *ctx, void *tex, void *p);
+void func_002DD270(void *dst, void *src, float a);
+void func_002DD318(void *dst, void *src, float a);
+void Sg_MFIFOSync(void);
 
 int func_0017B480(YiLoadCtx *ctx, u8 *data)
 {
@@ -715,11 +724,11 @@ int func_0017B480(YiLoadCtx *ctx, u8 *data)
         }
         case 4: {
             u8 *mat;
-            func_0017B028((u8 *)ctx, data);
+            func_0017B028(ctx, (YiChunk4 *)data);
             mat = ctx->mat68090;
             func_002DD128(mat);
-            func_002DD270(mat, mat, (float)((double)(ctx->fBCB44 / 180.0f) * 3.141592653589793));
-            func_002DD318(mat, mat, (float)((double)(ctx->fBCB48 / 180.0f) * 3.141592653589793));
+            func_002DD270(mat, mat, (float)((double)(ctx->angle0 / 180.0f) * 3.141592653589793));
+            func_002DD318(mat, mat, (float)((double)(ctx->angle1 / 180.0f) * 3.141592653589793));
             data += chunk[1];
             break;
         }
@@ -816,11 +825,11 @@ typedef struct {
 
 int func_0017C470(int width, int height, u8 *src, u8 *dst);
 
-void func_0017BC40(void *ctx, void *texture, void *pixels)
+void func_0017BC40(YiLoadCtx *ctx, void *texture, void *pixels)
 {
     YiLoadTex28 *tex = texture;
     u32 (*src)[4] = pixels;
-    u32 (*dst)[4] = (void *)((u8 *)ctx + (((tex->w04 - 0x3C00) << 8) + 0x276B0));
+    u32 (*dst)[4] = (void *)(ctx->textureData + ((tex->w04 - 0x3C00) << 8));
     int count;
     const u32 format = tex->psm;
     int minBlock = -1;
@@ -830,7 +839,9 @@ void func_0017BC40(void *ctx, void *texture, void *pixels)
         count = (s32)(tex->w * tex->h);
         count = count / 32;
         {
+            /* DEBT(REG): keep the current swizzle block in t0 across the inner loop. */
             register int block __asm__("$8");
+            /* DEBT(REG): carry the next swizzle block in a0. */
             register int nextBlock __asm__("$4");
 
             block = 0;
@@ -840,6 +851,7 @@ void func_0017BC40(void *ctx, void *texture, void *pixels)
                     {
                         u32 *write = *dst;
                         u32 *read = *src;
+                        /* DEBT(REG): reuse t0 for the word index inside the block. */
                         register int word __asm__("$8");
 
                         dst++;
@@ -859,13 +871,17 @@ void func_0017BC40(void *ctx, void *texture, void *pixels)
         break;
     }
     case 0: { /* PSMCT32 */
+        /* DEBT(REG): keep the output cursor in a3 across rows. */
         register u8 *out __asm__("$7") = (u8 *)dst;
+        /* DEBT(REG): start the height calculation in a0. */
         register int height __asm__("$4") = tex->h;
         int width = (s32)tex->w;
         count = width * height;
         count = count / 8;
         {
+            /* DEBT(REG): keep the current swizzle block in t0 across the inner loop. */
             register int block __asm__("$8");
+            /* DEBT(REG): carry the next swizzle block in a0. */
             register int nextBlock __asm__("$4");
 
             block = 0;
@@ -873,8 +889,10 @@ void func_0017BC40(void *ctx, void *texture, void *pixels)
                 do {
                     nextBlock = block + 1;
                     {
+                        /* DEBT(REG): reuse t0 for the word index inside the block. */
                         register int word __asm__("$8");
                         u32 *write = (u32 *)out;
+                        /* DEBT(REG): load the source word pointer into v1. */
                         register u32 *read __asm__("$3") = *src++;
 
                         out += 16;
@@ -1328,6 +1346,7 @@ wait_finish:
         u32 *qv = p + 4;
         qv[2] = 0x53;
         qv[3] = 0;
+        /* DEBT(ORDER): keep the GS register writes ahead of the payload clear. */
         __asm__("" : "+r"(qv));
         qv[1] = 0;
         qv[0] = 0;
@@ -1345,10 +1364,10 @@ wait_finish:
 }
 
 int func_002DAB10(void *ctx, s16 a, s16 b, s16 c, s16 d, s16 e, s16 f, s16 g);
-void func_0017CCF8(s32 arg0) {
+void func_0017CCF8(YiLoadCtx *ctx) {
     u8 sp[0x70];
     func_002DAB10(sp, 0x3C00, 1, 0, 0, 0, 0x40, 0x400);
-    func_0017CA18(sp, arg0 + 0x276B0);
+    func_0017CA18(sp, ctx->textureData);
 }
 
 int func_0017CD50(void *p) {
@@ -1510,6 +1529,7 @@ int func_0017CD70(YiSaveTexCtx *ctx, const char *filename)
     case 3:
     case 4: {
         int j;
+        /* DEBT(REG): keep the quadword countdown in a3. */
         register int k __asm__("$7");
         u32 *dst = (u32 *)buf;
         for (j = 0; j < 0x48; j++) {
@@ -1518,6 +1538,7 @@ int func_0017CD70(YiSaveTexCtx *ctx, const char *filename)
                 dst[0] = src[0];
                 dst[1] = src[1];
                 dst[2] = src[2];
+                /* DEBT(FAKE): repeated empty constraints delay the fourth store until the original scheduling slot. */
                 { u32 _c = src[3]; __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); dst[3] = _c; }
                 src += 4;
                 dst += 4;
@@ -1634,7 +1655,7 @@ void func_0017D3C8(void *ctx_p, const char *filename)
     u32 chunk[16];
     V2State17AE state;
     V2Save17A save17A;
-    u8 buf100[0x40];
+    YiChunk4 buf100;
     YiSub6 sub6;
     R2Mat40 mat40;
     int fd;
@@ -1673,12 +1694,12 @@ void func_0017D3C8(void *ctx_p, const char *filename)
         }
     }
 
-    func_0017B0D0(buf100, (u8 *)ctx);
+    func_0017B0D0(&buf100, (YiLoadCtx *)ctx);
     func_0017CD60(chunk);
     chunk[0] = 4;
     chunk[1] = 0x40;
     func_002FCD90(fd, chunk, 0x40);
-    func_002FCD90(fd, buf100, 0x40);
+    func_002FCD90(fd, &buf100, sizeof(buf100));
     hdr.w08 += 0x40;
     hdr.w0C++;
 
