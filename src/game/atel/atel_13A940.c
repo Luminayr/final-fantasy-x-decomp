@@ -849,13 +849,13 @@ void AtelExecInitFunc(EvGameState *p) {
 }
 
 void func_0013C308(int v) {
-    D_0058E3D8->b1E6 = v;
-    D_0058E3D8->b1E4 = 1;
-    D_0058E3D8->h1E8 = 0xFFFF;
+    D_0058E3D8->interactionEvent = v;
+    D_0058E3D8->interactionActive = 1;
+    D_0058E3D8->interactionActorId = 0xFFFF;
 }
 
 void func_0013C330(void) {
-    D_0058E3D8->b1E4 = 0;
+    D_0058E3D8->interactionActive = 0;
 }
 
 extern int func_0013AB18(void);
@@ -937,9 +937,9 @@ void func_0013C340(EvGameState *w, int flag, int clear_flag)
         }
 
         D_0058E3D8->flags.w &= ~0x00100000;
-        if (D_0058E3D8->b1E4 == 1 && D_0058E3D8->h1E8 != 0xFFFF && (D_0058E3D8->flags.w & 0x22) && flag != 0) {
-            func_001395A8(D_0058E3D8->h1E8, D_0058E3D8->b1E6);
-            func_0014B720(0xFFFF, D_0058E3D8->h1E8, D_0058E3D8->b1E6);
+        if (D_0058E3D8->interactionActive == 1 && D_0058E3D8->interactionActorId != 0xFFFF && (D_0058E3D8->flags.w & 0x22) && flag != 0) {
+            func_001395A8(D_0058E3D8->interactionActorId, D_0058E3D8->interactionEvent);
+            func_0014B720(0xFFFF, D_0058E3D8->interactionActorId, D_0058E3D8->interactionEvent);
         }
 
         for (i = 0; i < total; i++) {

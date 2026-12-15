@@ -1234,9 +1234,9 @@ void func_0013EF90(Actor *a, ActorBind *op, int id, AtelCrossingTarget *entry) {
     v1[1] = st->pose.lineEnd.y;
     v1[2] = st->pose.lineEnd.z;
     halfHeight = st->halfHeight;
-    if (v2[0] != v3[0] || v2[2] != v3[2] || (a->flags34.w & 0x10000)) {
+    if (v2[0] != v3[0] || v2[2] != v3[2] || (a->flags34.w & ATEL_TRIGGER_DIRTY)) {
         int res;
-        a->flags34.w &= ~0x10000;
+        a->flags34.w &= ~ATEL_TRIGGER_DIRTY;
         res = func_002D5458(v2, v3, v0, v1);
         if (res != 0) {
             float d = func_002D5540(v2, v3, v0, v1);
@@ -1317,8 +1317,8 @@ void func_0013F288(Actor *a, ActorBind *op, Actor *target) {
     v3[1] = D_0058E3D8->motion.current[1];
     v3[2] = D_0058E3D8->motion.current[2];
     halfHeight = st->halfHeight;
-    if (v2[0] != v3[0] || v2[2] != v3[2] || (a->flags34.w & 0x10000)) {
-        a->flags34.w &= ~0x10000;
+    if (v2[0] != v3[0] || v2[2] != v3[2] || (a->flags34.w & ATEL_TRIGGER_DIRTY)) {
+        a->flags34.w &= ~ATEL_TRIGGER_DIRTY;
         crossed = func_002D5458(v2, v3, v0, v1);
         if (crossed != 0) {
             float d = func_002D5540(v2, v3, v0, v1);
@@ -1362,15 +1362,15 @@ void func_0013F288(Actor *a, ActorBind *op, Actor *target) {
                 func_0014B720(0xFFFF, a->id, 6);
             }
         }
-        if ((a->systemEventMask & 1) && D_0058E3D8->b1E4 == 1) {
-            float r = st->f40 + D_0058E3D8->f1F0;
+        if ((a->systemEventMask & 1) && D_0058E3D8->interactionActive == 1) {
+            float r = st->interaction.radius + D_0058E3D8->interactionRadiusBonus;
             t = r * r;
 
             if (dist2 <= t && (halfHeight <= 0.0f || (p3y <= cy + halfHeight && cy - halfHeight <= p3y))) {
-                if (D_0058E3D8->h1E8 == 0xFFFF || t < D_0058E3D8->f1EC) {
-                    if (func_002D47E8(st2->pose.rotation.yaw, st->f3C, p3x, p3z, cx, cz)) {
-                        D_0058E3D8->f1EC = t;
-                        D_0058E3D8->h1E8 = a->id;
+                if (D_0058E3D8->interactionActorId == 0xFFFF || t < D_0058E3D8->interactionScore) {
+                    if (func_002D47E8(st2->pose.rotation.yaw, st->interaction.facingAngle, p3x, p3z, cx, cz)) {
+                        D_0058E3D8->interactionScore = t;
+                        D_0058E3D8->interactionActorId = a->id;
                     }
                 }
             }
@@ -1424,7 +1424,7 @@ int func_0013F6D8(Actor *a, ActorBind *op)
     prev_z -= sz;
     cur_x -= sx;
     cur_z -= sz;
-    a->flags34.w &= ~0x10000;
+    a->flags34.w &= ~ATEL_TRIGGER_DIRTY;
     {
         float px = c * prev_x + (-s) * prev_z;
         float pz = s * prev_x + c * prev_z;
@@ -1559,7 +1559,7 @@ void func_0013FB40(Actor *a, ActorBind *op, Actor *target)
     t = p3 - func_002E89C0(angle) * cur_z;
     p4 = func_002E89C0(angle) * cur_x;
     p4 = p4 + func_002E8648(angle) * cur_z;
-    a->flags34.w &= ~0x10000;
+    a->flags34.w &= ~ATEL_TRIGGER_DIRTY;
     code1 = 0;
     if (prev_x >= hx) {
         code1 |= 1;
@@ -1643,8 +1643,8 @@ void func_0013FB40(Actor *a, ActorBind *op, Actor *target)
     }
     if (a->systemEventMask & 1) {
         int hit = 0;
-        if (D_0058E3D8->b1E4 == 1) {
-            float r = st->f40 + D_0058E3D8->f1F0;
+        if (D_0058E3D8->interactionActive == 1) {
+            float r = st->interaction.radius + D_0058E3D8->interactionRadiusBonus;
             float r2 = r * r;
 
             if (code2 == 0) {
@@ -1654,10 +1654,10 @@ void func_0013FB40(Actor *a, ActorBind *op, Actor *target)
                 hit = 1;
             }
             if (hit) {
-                if (D_0058E3D8->h1E8 == 0xFFFF || r2 < D_0058E3D8->f1EC) {
-                    if (func_002D47E8(st2->pose.rotation.yaw, st->f3C, D_0058E3D8->motion.current[0], D_0058E3D8->motion.current[2], st->x, st->z)) {
-                        D_0058E3D8->f1EC = r2;
-                        D_0058E3D8->h1E8 = a->id;
+                if (D_0058E3D8->interactionActorId == 0xFFFF || r2 < D_0058E3D8->interactionScore) {
+                    if (func_002D47E8(st2->pose.rotation.yaw, st->interaction.facingAngle, D_0058E3D8->motion.current[0], D_0058E3D8->motion.current[2], st->x, st->z)) {
+                        D_0058E3D8->interactionScore = r2;
+                        D_0058E3D8->interactionActorId = a->id;
                     }
                 }
             }
@@ -1696,7 +1696,7 @@ int func_00140038(Actor *a, ActorBind *op, Actor *a2)
             return 0;
         }
     }
-    a->flags34.w = flags & ~0x10000;
+    a->flags34.w = flags & ~ATEL_TRIGGER_DIRTY;
     if (fabsf(cy - py) < halfHeight) {
         float t = func_002D4278(cx - px, 0.0f, cz - pz);
         dist = st->contactRadius * st->contactRadius;
@@ -1710,7 +1710,7 @@ int func_00140038(Actor *a, ActorBind *op, Actor *a2)
     a->flags34.w = (a->flags34.w & ~0x40) | (hit << 6);
     if (a->systemEventMask & 1) {
         hit = 0;
-        if (D_0058E3D8->b1E4 == 1) {
+        if (D_0058E3D8->interactionActive == 1) {
             float r;
             float r2;
             px = st->x;
@@ -1719,29 +1719,29 @@ int func_00140038(Actor *a, ActorBind *op, Actor *a2)
             cx = D_0058E3D8->motion.current[0];
             cy = D_0058E3D8->motion.current[1];
             cz = D_0058E3D8->motion.current[2];
-            if (st->f2C < 0.0f) {
+            if (st->interactionHalfHeight < 0.0f) {
                 dist = func_002D4278(cx - px, cy - py, cz - pz);
             } else {
                 dist = func_002D4278(cx - px, 0.0f, cz - pz);
             }
-            r = st->f40 + D_0058E3D8->f1F0;
+            r = st->interaction.radius + D_0058E3D8->interactionRadiusBonus;
             r2 = r * r;
-            if (st->f2C < 0.0f) {
+            if (st->interactionHalfHeight < 0.0f) {
                 if (dist < r2) {
                     if ((a->flags34.w & 0x80220) == 0) {
                         hit = 1;
                     }
                 }
             } else {
-                if (dist < r2 && (a->flags34.w & 0x80220) == 0 && fabsf(cy - py) < st->f2C) {
+                if (dist < r2 && (a->flags34.w & 0x80220) == 0 && fabsf(cy - py) < st->interactionHalfHeight) {
                     hit = 1;
                 }
             }
             if (hit != 0) {
-                if (D_0058E3D8->h1E8 == 0xFFFF || dist < D_0058E3D8->f1EC) {
-                    if (func_002D47E8(st2->pose.rotation.yaw, st->f3C, cx, cz, px, pz)) {
-                        D_0058E3D8->f1EC = dist;
-                        D_0058E3D8->h1E8 = a->id;
+                if (D_0058E3D8->interactionActorId == 0xFFFF || dist < D_0058E3D8->interactionScore) {
+                    if (func_002D47E8(st2->pose.rotation.yaw, st->interaction.facingAngle, cx, cz, px, pz)) {
+                        D_0058E3D8->interactionScore = dist;
+                        D_0058E3D8->interactionActorId = a->id;
                     }
                 }
             }
@@ -1822,7 +1822,7 @@ void func_00140558(Actor *a, ActorBind *op)
 {
     u16 id;
 
-    if (!(a->flags34.w & 0x80)) {
+    if (!(a->flags34.w & ATEL_TRIGGER_ENABLED)) {
         return;
     }
     id = D_0058E3D8->controlledActorId;

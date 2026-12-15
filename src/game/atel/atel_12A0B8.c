@@ -330,7 +330,7 @@ int func_0012AAE8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
             pos->pose.lineEnd.y = y1;
             pos->pose.lineEnd.z = z1;
         }
-        a->flags34.w |= 0x10000;
+        a->flags34.w |= ATEL_TRIGGER_DIRTY;
         return 1;
     }
     return 0;

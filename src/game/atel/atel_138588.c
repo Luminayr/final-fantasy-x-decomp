@@ -611,7 +611,7 @@ void func_001395A8(int id, int b) {
             }
             r->loveEventBits[i] |= 1U << bit;
             r->loveParams[id] += add;
-            D_0058E3D8->b1E7 = id;
+            D_0058E3D8->lastLoveParamId = id;
         }
     }
 }

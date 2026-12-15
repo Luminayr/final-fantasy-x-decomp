@@ -441,17 +441,17 @@ void AtelInitBasicWork(AtelBasicInitInfo *arg, int clearMyWork)
         pos->px = 0.0f;
         pos->py = 0.0f;
         pos->pz = 0.0f;
-        pos->f2C = -1.0f;
+        pos->interactionHalfHeight = -1.0f;
         pos->moveYaw = 0.0f;
         pos->movePitch = 0.0f;
         pos->pose.rotation.yaw = 0.0f;
         pos->pose.rotation.pitch = 0.0f;
         pos->pose.rotation.roll = 0.0f;
-        pos->f3C = 1.0471976f;
+        pos->interaction.facingAngle = 1.0471976f;
         pos->f4C = 1.0471976f;
         if (type == 1) {
             pos->f44 = 1.0f;
-            pos->f40 = 2.0f;
+            pos->interaction.radius = 2.0f;
             pos->contactRadius = 1.5f;
             pos->halfHeight = 5.0f;
             a->movementDelayFrames = 10;
@@ -462,7 +462,7 @@ void AtelInitBasicWork(AtelBasicInitInfo *arg, int clearMyWork)
         } else {
             pos->halfHeight = -1.0f;
             pos->contactRadius = 1.0f;
-            pos->f40 = 0.0f;
+            pos->interaction.radius = 0.0f;
             pos->f44 = 0.0f;
         }
         break;
@@ -722,7 +722,7 @@ EvGameState *AtelRequireCtrlWork(int a0, ScrBlobQ *a1, u8 *actorWork, s32 actorW
     r->onInit = AtelExecInitFunc;
     r->h4 = 4;
     r->h6 = 2;
-    r->b1E7 = 0xFF;
+    r->lastLoveParamId = 0xFF;
     r->w20C = 0;
     r->getActor = 0;
     r->onOpcode = 0;
@@ -750,7 +750,7 @@ EvGameState *AtelRequireCtrlWork(int a0, ScrBlobQ *a1, u8 *actorWork, s32 actorW
     r->motion.previous[2] = 0;
     r->motion.previous[3] = 1.0f;
     r->motion.current[3] = 1.0f;
-    r->h1E8 = 0xFFFF;
+    r->interactionActorId = 0xFFFF;
     r->flags.init.b28 = 1;
     r->flags.init.b29 = 1;
     r->flags.init.b30 = 0;
@@ -759,9 +759,9 @@ EvGameState *AtelRequireCtrlWork(int a0, ScrBlobQ *a1, u8 *actorWork, s32 actorW
     r->motion.current[0] = 0;
     r->motion.current[1] = 0;
     r->motion.current[2] = 0;
-    r->b1E4 = 0;
-    r->f1EC = 0;
-    r->f1F0 = 0;
+    r->interactionActive = 0;
+    r->interactionScore = 0;
+    r->interactionRadiusBonus = 0;
     r->f208 = 0;
     if (a1 != 0) {
         r->actorCount = AtelGetActorNumber(a1);

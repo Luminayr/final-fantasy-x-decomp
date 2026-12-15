@@ -10,7 +10,7 @@
 float func_0012AF80(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     ActorState *st = AtelGetPosWorkAdrs(a);
 
-    return st->f2C = AtelPopStackFloat(a, ctx);
+    return st->interactionHalfHeight = AtelPopStackFloat(a, ctx);
 }
 
 int func_0012AFD0(Actor *a, AtelOpState *op, ScriptCtx *ctx)

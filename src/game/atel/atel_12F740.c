@@ -895,7 +895,7 @@ int func_00131540(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 void func_001315A8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     EvGameState *g = AtelGetCurCtrlWork();
 
-    g->f1F0 = AtelPopStackFloat(a, ctx);
+    g->interactionRadiusBonus = AtelPopStackFloat(a, ctx);
 }
 
 int func_001315F8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {

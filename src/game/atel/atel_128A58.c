@@ -283,7 +283,7 @@ int func_00129408(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     ActorState *st = AtelGetPosWorkAdrs(a);
     float x, y, ry, rz;
-    register float z __asm__("$f22");
+    register float z __asm__("$f22"); /* DEBT(REG): keep the start Z in f22 across the final two pops. */
     float rx;
 
     rz = AtelPopStackFloat(a, ctx);
@@ -293,11 +293,11 @@ int func_00129408(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     y = AtelPopStackFloat(a, ctx);
     x = AtelPopStackFloat(a, ctx);
     {
-        register ActorHdr *hdr __asm__("$2") = a->hdr;
+        register ActorHdr *hdr __asm__("$2") = a->hdr; /* DEBT(REG): load the header through v0 before reusing it for the line type. */
         int kind = hdr->type;
-        register int type2 __asm__("$2") = 2;
+        register int lineType __asm__("$2") = 2; /* DEBT(REG): reuse v0 for the comparison after loading the actor type. */
 
-        if (kind == type2 || kind == 5) {
+        if (kind == lineType || kind == 5) {
             st->x = x;
             st->y = y;
             st->z = z;
@@ -305,7 +305,7 @@ int func_00129408(Actor *a, AtelOpState *op, ScriptCtx *ctx)
             st->pose.lineEnd.y = ry;
             st->pose.lineEnd.z = rz;
             st->halfHeight = -1.0f;
-            a->flags34.w |= 0x10080;
+            a->flags34.w |= ATEL_TRIGGER_ENABLED | ATEL_TRIGGER_DIRTY;
             return 1;
         }
     }
@@ -337,7 +337,7 @@ int func_00129628(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 
     if (t == 2 || t == 5 || t == 3 || t == 6) {
         st->halfHeight = f;
-        a->flags34.b.b16 = 1;
+        a->flags34.b.triggerDirty = 1;
         return 1;
     }
     return 0;
@@ -349,7 +349,7 @@ int func_001296B8(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     u8 t = a->hdr->type;
 
     if (t == 2 || t == 3 || t == 5 || t == 6) {
-        a->flags34.w = (a->flags34.w & ~0x80) | (v << 7) | 0x10000;
+        a->flags34.w = (a->flags34.w & ~ATEL_TRIGGER_ENABLED) | (v << 7) | ATEL_TRIGGER_DIRTY;
         return 1;
     }
     return 0;
@@ -366,7 +366,7 @@ int func_00129738(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     }
     t = o->hdr->type;
     if (t == 2 || t == 3 || t == 5 || t == 6) {
-        o->flags34.w = (o->flags34.w & ~0x80) | ((v & 1) << 7) | 0x10000;
+        o->flags34.w = (o->flags34.w & ~ATEL_TRIGGER_ENABLED) | ((v & 1) << 7) | ATEL_TRIGGER_DIRTY;
         return 1;
     }
     return 0;
@@ -382,46 +382,45 @@ s32 func_00129810(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     return func_00129738(a, op, ctx);
 }
 
-/* DEBT(CAST) */
-s32 func_00129830(Actor *arg0, AtelOpState *arg1, ScriptCtx *arg2) {
-    float temp_f0;
-    float temp_f20;
-    float temp_f21;
-    u8 temp_4;
-    ActorState *temp_18;
+s32 func_00129830(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
+    float x;
+    float y;
+    float z;
+    u8 type;
+    ActorState *position;
 
-    temp_18 = AtelGetPosWorkAdrs(arg0);
-    temp_f21 = AtelPopStackFloat(arg0, arg2);
-    temp_f20 = AtelPopStackFloat(arg0, arg2);
-    temp_f0 = AtelPopStackFloat(arg0, arg2);
-    temp_4 = arg0->hdr->type;
-    if ((temp_4 == 3) || (temp_4 == 6)) {
-        (*(float *)((u8 *)(temp_18) + (0))) = temp_f0;
-        (*(float *)((u8 *)(temp_18) + (4))) = temp_f20;
-        (*(float *)((u8 *)(temp_18) + (8))) = temp_f21;
-        arg0->flags34.w |= 0x10080;
+    position = AtelGetPosWorkAdrs(a);
+    z = AtelPopStackFloat(a, ctx);
+    y = AtelPopStackFloat(a, ctx);
+    x = AtelPopStackFloat(a, ctx);
+    type = a->hdr->type;
+    if ((type == 3) || (type == 6)) {
+        position->x = x;
+        position->y = y;
+        position->z = z;
+        a->flags34.w |= ATEL_TRIGGER_ENABLED | ATEL_TRIGGER_DIRTY;
         return 1;
     }
     return 0;
 }
 
-s32 func_001298E8(Actor *arg0, AtelOpState *arg1, ScriptCtx *arg2) {
-    float temp_f0;
-    float temp_f20;
-    float temp_f21;
-    u8 temp_4;
-    ActorState *temp_18;
+s32 func_001298E8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
+    float halfWidth;
+    float halfDepth;
+    float halfHeight;
+    u8 type;
+    ActorState *position;
 
-    temp_18 = AtelGetPosWorkAdrs(arg0);
-    temp_f21 = AtelPopStackFloat(arg0, arg2);
-    temp_f20 = AtelPopStackFloat(arg0, arg2);
-    temp_f0 = AtelPopStackFloat(arg0, arg2);
-    temp_4 = arg0->hdr->type;
-    if ((temp_4 == 3) || (temp_4 == 6)) {
-        temp_18->pose.box.halfWidth = temp_f0;
-        temp_18->pose.box.halfDepth = temp_f20;
-        temp_18->halfHeight = temp_f21;
-        arg0->flags34.w |= 0x10000;
+    position = AtelGetPosWorkAdrs(a);
+    halfHeight = AtelPopStackFloat(a, ctx);
+    halfDepth = AtelPopStackFloat(a, ctx);
+    halfWidth = AtelPopStackFloat(a, ctx);
+    type = a->hdr->type;
+    if ((type == 3) || (type == 6)) {
+        position->pose.box.halfWidth = halfWidth;
+        position->pose.box.halfDepth = halfDepth;
+        position->halfHeight = halfHeight;
+        a->flags34.w |= ATEL_TRIGGER_DIRTY;
         return 1;
     }
     return 0;
@@ -438,7 +437,7 @@ int func_001299F8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 
     if (a->hdr->type == 3 || a->hdr->type == 6) {
         st->pose.box.yaw = v;
-        a->flags34.b.b16 = 1;
+        a->flags34.b.triggerDirty = 1;
         return 0;
     }
     return 0;
@@ -448,7 +447,7 @@ int func_00129A78(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     ActorState *st = AtelGetPosWorkAdrs(a);
 
     st->contactRadius = AtelPopStackFloat(a, ctx);
-    a->flags34.b.b16 = 1;
+    a->flags34.b.triggerDirty = 1;
     return 1;
 }
 
@@ -488,29 +487,29 @@ int func_00129BA0(Actor *a) {
 void func_00129BC8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     ActorState *st = AtelGetPosWorkAdrs(a);
 
-    st->f40 = (int)AtelPopStackFloat(a, ctx);
-    a->flags34.b.b16 = 1;
+    st->interaction.radius = (int)AtelPopStackFloat(a, ctx);
+    a->flags34.b.triggerDirty = 1;
 }
 
 void func_00129C38(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     ActorState *st = AtelGetPosWorkAdrs(a);
 
     st->f44 = (int)AtelPopStackFloat(a, ctx);
-    a->flags34.b.b16 = 1;
+    a->flags34.b.triggerDirty = 1;
 }
 
 void func_00129CA8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     ActorState *st = AtelGetPosWorkAdrs(a);
 
-    st->f3C = AtelPopStackFloat(a, ctx);
-    a->flags34.b.b16 = 1;
+    st->interaction.facingAngle = AtelPopStackFloat(a, ctx);
+    a->flags34.b.triggerDirty = 1;
 }
 
 void func_00129D08(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     ActorState *st = AtelGetPosWorkAdrs(a);
 
     st->f4C = AtelPopStackFloat(a, ctx);
-    a->flags34.b.b16 = 1;
+    a->flags34.b.triggerDirty = 1;
 }
 
 int func_00129D68(Actor *a, AtelOpState *op, ScriptCtx *ctx) {

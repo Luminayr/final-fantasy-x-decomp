@@ -994,6 +994,11 @@ typedef struct ActorRotation {
     AtelAngles saved;
 } ActorRotation; /* size 0x44 */
 
+enum {
+    ATEL_TRIGGER_ENABLED = 1 << 7,
+    ATEL_TRIGGER_DIRTY = 1 << 16
+};
+
 /* flag word of an Actor at 0x34 (DEBT(NAME): bit meanings unknown; fields named by bit position).
    Bit-field access is what the compiler output shows: "(x & ~mask) | (v << n)" inserts. */
 typedef struct ActorFlags {
@@ -1004,7 +1009,7 @@ typedef struct ActorFlags {
     unsigned b6 : 7;
     unsigned f13 : 2;
     unsigned b15 : 1;
-    unsigned b16 : 1;
+    unsigned triggerDirty : 1;
     unsigned crossingSide : 2;
     unsigned b19 : 3;
     unsigned b22 : 1;
@@ -1335,6 +1340,11 @@ typedef struct AtelBasicInitInfo {
     int w1C;
 } AtelBasicInitInfo;
 
+typedef struct AtelInteractionRange {
+    float facingAngle;
+    float radius;
+} AtelInteractionRange;
+
 typedef struct ActorState {
     float x, y, z;
     float speed;
@@ -1344,15 +1354,14 @@ typedef struct ActorState {
     float movePitch;
     u16 targetActor;
     u8 pad2A[2];
-    float f2C;
+    float interactionHalfHeight; /* Negative disables the height check. */
     /* The same three floats describe a character or a trigger shape. */
     union {
         struct { float pitch, yaw, roll; } rotation;
         AtelPosition lineEnd;
         struct { float halfWidth, yaw, halfDepth; } box;
     } pose;
-    float f3C;
-    float f40;
+    AtelInteractionRange interaction;
     float f44;
     float contactRadius;
     float f4C;
@@ -1811,10 +1820,12 @@ typedef struct EvGameState {
         u8 pad[6];
     } subA4[32];
     Pair32 pairs1A4[8];
-    u8 b1E4, pad1E5, b1E6, b1E7;
-    u16 h1E8;
+    u8 interactionActive, pad1E5, interactionEvent, lastLoveParamId;
+    u16 interactionActorId;
     u8 b1EA, pad1EB;
-    float f1EC, f1F0;
+    /* Lines and boxes rank by squared radius, characters by squared distance. */
+    float interactionScore;
+    float interactionRadiusBonus;
     u32 activeFrames;
     ScrBlobQ **scripts;
     s32 *scriptFlags;
