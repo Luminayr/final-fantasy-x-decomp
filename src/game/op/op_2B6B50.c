@@ -523,7 +523,7 @@ void func_002B7590(void *model, void *matrix, void *local, void *transform, void
     block.request.drawId = 0x88;
     block.request.x0C.word = 0;
     block.request.color.packed = 0x80808080;
-    block.request.x1C = 0x40404040;
+    block.request.specular = 0x40404040;
     block.request.x44 = matrix;
     block.request.matrix = matrix;
     block.request.lightColors = (Vec4 *)D_004F4210;
@@ -547,7 +547,7 @@ void op_md_draw_map_test(OmdH *model, void *matrix, void *packet)
     req.flags = 0x41C;
     req.x0C.word = 0;
     req.uv.packed = 0;
-    req.x1C = 0;
+    req.specular = 0;
     req.x44 = 0;
     req.packet = 0;
     req.geometry.packed = 0;
@@ -887,7 +887,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
     }
     OP_MD_SQC2_VF31(0x350, spr2);
     {
-        register u8 *specPtr __asm__("$7") = (u8 *)&reqBuf->x1C;
+        register u32 *specPtr __asm__("$7") = &reqBuf->specular; /* DEBT(REG): unpack the specular word through the original argument register. */
         OP_MD_UNPACK_SPECULAR(specPtr, spr2);
     }
 
@@ -1285,7 +1285,7 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
     }
     OP_MD_SQC2_VF31(0x350, spr2);
     {
-        register u8 *specPtr __asm__("$7") = (u8 *)&reqBuf->x1C;
+        register u32 *specPtr __asm__("$7") = &reqBuf->specular; /* DEBT(REG): unpack the specular word through the original argument register. */
         OP_MD_UNPACK_SPECULAR(specPtr, spr2);
     }
 
@@ -1538,7 +1538,7 @@ u8 *func_002BCB60(OmdH *model, OpMdDrawReq *req)
     }
     OP_MD_SQC2_VF31(0x350, spr2);
     {
-        register u8 *specPtr __asm__("$7") = (u8 *)&reqBuf->x1C;
+        register u32 *specPtr __asm__("$7") = &reqBuf->specular; /* DEBT(REG): unpack the specular word through the original argument register. */
         OP_MD_UNPACK_SPECULAR(specPtr, spr2);
     }
 
@@ -1990,7 +1990,7 @@ u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
     }
     OP_MD_SQC2_VF31(0x350, spr2);
     {
-        register u8 *specPtr __asm__("$7") = (u8 *)&reqBuf->x1C;
+        register u32 *specPtr __asm__("$7") = &reqBuf->specular; /* DEBT(REG): unpack the specular word through the original argument register. */
         OP_MD_UNPACK_SPECULAR(specPtr, spr2);
     }
 
@@ -2230,7 +2230,7 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
     }
     OP_MD_SQC2_VF31(0x350, spr2);
     {
-        register u8 *specPtr __asm__("$6") = (u8 *)&reqBuf->x1C;
+        register u32 *specPtr __asm__("$6") = &reqBuf->specular; /* DEBT(REG): unpack the specular word through the original argument register. */
         OP_MD_UNPACK_SPECULAR(specPtr, spr2);
     }
 
@@ -2627,7 +2627,7 @@ u8 *op_md_one8(OmdH *omdArg, OpMdDrawReq *reqArg)
     }
     OP_MD_SQC2_VF31(0x350, spr2);
     {
-        register u8 *specPtr __asm__("$7") = (u8 *)&reqBuf->x1C;
+        register u32 *specPtr __asm__("$7") = &reqBuf->specular; /* DEBT(REG): unpack the specular word through the original argument register. */
         OP_MD_UNPACK_SPECULAR(specPtr, spr2);
     }
 
@@ -2945,7 +2945,7 @@ u8 *op_md_one8_fog(OmdH *omdArg, OpMdDrawReq *reqArg)
     }
     OP_MD_SQC2_VF31(0x350, spr2);
     {
-        register u8 *specPtr __asm__("$7") = (u8 *)&reqBuf->x1C;
+        register u32 *specPtr __asm__("$7") = &reqBuf->specular; /* DEBT(REG): unpack the specular word through the original argument register. */
         OP_MD_UNPACK_SPECULAR(specPtr, spr2);
     }
 
@@ -3199,7 +3199,7 @@ u8 *func_002C9B78(void *omdArg, OpMdDrawReq *reqArg)
     fogVal = func_002B7320();
     {
         register u32 fog __asm__("$7") = fogVal;
-        register u8 *specPtr __asm__("$6") = (u8 *)&reqBuf->x1C;
+        register u32 *specPtr __asm__("$6") = &reqBuf->specular; /* DEBT(REG): unpack the specular word through the original argument register. */
         register u32 alpha __asm__("$5") = reqBuf->baseLevel;
         OP_MD_INIT_FOG_SPECULAR(specPtr, alpha, fog, spr2);
     }
@@ -3351,7 +3351,7 @@ void func_002CA930(void *omdArg, void *reqArg, void *envTexArg, float param)
     }
     OP_MD_SQC2_VF31(0x350, spr);
     {
-        register u8 *specPtr __asm__("$7") = (u8 *)&reqBuf->x1C;
+        register u32 *specPtr __asm__("$7") = &reqBuf->specular; /* DEBT(REG): unpack the specular word through the original argument register. */
         OP_MD_UNPACK_SPECULAR(specPtr, spr);
     }
 
@@ -3485,7 +3485,7 @@ u8 *func_002CBCC0(void *omdArg, void *reqArg, s32 zValArg, u32 alphaRegArg)
     }
     OP_MD_SQC2_VF31(0x350, spr2);
     {
-        register u8 *specPtr __asm__("$7") = (u8 *)&reqBuf->x1C;
+        register u32 *specPtr __asm__("$7") = &reqBuf->specular; /* DEBT(REG): unpack the specular word through the original argument register. */
         OP_MD_UNPACK_SPECULAR(specPtr, spr2);
     }
 

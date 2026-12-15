@@ -8,7 +8,7 @@
 #include "ffx/funcs.h"
 
 void func_00282E68(ScriptWork *base, s32 modelIndex, ParticleColor16 *color, s32 paletteOffset, s32 uOffset,
-                   s32 vOffset, u8 flags, ParticleModelMatrix *secondMatrix, u16 *scale, s32 arg9);
+                   s32 vOffset, u8 flags, ParticleModelMatrix *secondMatrix, u16 *scale, u32 specular);
 
 /* DEBT(CAST): work-area element types unknown, accessed at base + slot offset + literal */
 #define SLOT_WORK(type, base, ctx, i) \

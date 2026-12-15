@@ -2211,34 +2211,19 @@ void func_00282B88(u32 c0, u32 c1, u32 *dst, float f)
 
 
 
-#define KE_MUL_COL(dst_p, src_p, mng_p) { \
-        void *_s = (src_p); \
-        register void *_m __asm__("$4") = (mng_p); /* DEBT(REG): keep the scale address in a0 for the packed color loads. */ \
-        void *_d = (dst_p); \
-        __asm__ volatile("ld $8, 0(%0)" : : "r"(_s), "r"(_m), "r"(_d) : "$8", "memory"); \
-        __asm__ volatile("ld $9, 0(%0)" : : "r"(_m), "r"(_s) : "$9", "memory"); \
-        __asm__ volatile("pextlh $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("pextlh $9, $0, $9" : : : "$9"); \
-        __asm__ volatile("pmulth $8, $8, $9" : : : "$8"); \
-        __asm__ volatile("psrlw $8, $8, 19" : : : "$8"); \
-        __asm__ volatile("ppach $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("ppacb $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
-    }
-
-void func_00282E68(ScriptWork *base, s32 mdl_idx, ParticleColor16 *col_src, s32 paletteOffset, s32 u_off, s32 v_off, u8 flags_in, ParticleModelMatrix *secondMatrix, u16 *arg8, s32 arg9)
+void func_00282E68(ScriptWork *base, s32 mdl_idx, ParticleColor16 *col_src, s32 paletteOffset, s32 u_off, s32 v_off, u8 flags_in, ParticleModelMatrix *secondMatrix, u16 *colorScale, u32 specular)
 {
     float mat[4][4];
     OpMdDrawReq draw;
     OmdH *mdl;
 
-    (void)arg8;
-    KE_MUL_COL(draw.color.channel, col_src, ppvMng->scale);
+    (void)colorScale; /* The draw uses the active manager scale. */
     {
-        register int alpha __asm__("$3") = draw.color.channel[3]; /* DEBT(REG): test the unpacked alpha in v1 before loading the model */
-        if (alpha == 0) {
-            return;
-        }
+        register u16 *scale __asm__("$4") = ppvMng->scale; /* DEBT(REG): keep the scale address in a0 for the packed color loads. */
+        MMI_MUL_COLOR(draw.color.channel, col_src, scale);
+    }
+    if (draw.color.channel[3] == 0) {
+        return;
     }
     draw.flags = 0;
     mdl = PARTICLE_RESOURCE(mdl_idx)->shape;
@@ -2275,7 +2260,7 @@ void func_00282E68(ScriptWork *base, s32 mdl_idx, ParticleColor16 *col_src, s32 
         draw.x44 = 0;
     }
     draw.drawId = omdDrawId(mdl);
-    draw.x1C = arg9;
+    draw.specular = specular;
     draw.geometry.tables.points = base->pts;
     draw.geometry.tables.normals = base->normals;
     draw.workBuffer = D_00303550;

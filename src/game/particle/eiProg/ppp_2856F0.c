@@ -196,7 +196,7 @@ void func_00285CF0(ScriptWork *base, PppTexFadeParam *key, T6_PrEnt *ctx) {
         func_00282B88(key->gradient.startColor, key->gradient.endColor, packet->colors, w->value);
         func_002B2A28((OpChain10 *)D_006A3BCC, PARTICLE_FADE_QWC, 0, 0);
         D_006A3BCC = (u8 *)(packet + 1);
-        func_00282E68(base, key->gradient.resIdx, SLOT_WORK(ParticleColor16, base, ctx, 0), off, 0, 0, 1, 0, ppvMng->scale, ppvMng->w78);
+        func_00282E68(base, key->gradient.resIdx, SLOT_WORK(ParticleColor16, base, ctx, 0), off, 0, 0, 1, 0, ppvMng->scale, ppvMng->specular);
     }
 }
 
@@ -247,7 +247,7 @@ void func_00285EC8(ScriptWork *base, PppTexFadeUvParam *key, T6_PrEnt *ctx) {
         func_00282B88(key->gradient.startColor, key->gradient.endColor, packet->colors, w->fade.value);
         func_002B2A28((OpChain10 *)D_006A3BCC, PARTICLE_FADE_QWC, 0, 0);
         D_006A3BCC = (u8 *)(packet + 1);
-        func_00282E68(base, key->gradient.resIdx, SLOT_WORK(ParticleColor16, base, ctx, 0), off, (s32)w->uv.u, (s32)w->uv.v, 1, 0, ppvMng->scale, ppvMng->w78);
+        func_00282E68(base, key->gradient.resIdx, SLOT_WORK(ParticleColor16, base, ctx, 0), off, (s32)w->uv.u, (s32)w->uv.v, 1, 0, ppvMng->scale, ppvMng->specular);
     }
 }
 
@@ -297,7 +297,7 @@ void func_00286150(ScriptWork *base, PppTexFadeParam *key, T6_PrEnt *ctx) {
             func_002B2A28((OpChain10 *)D_006A3BCC, PARTICLE_FADE_QWC, 0, 0);
             D_006A3BCC = (u8 *)(packet + 1);
         }
-        func_00282E68(base, key->gradient.resIdx, SLOT_WORK(ParticleColor16, base, ctx, 0), off, 0, 0, key->flags[0], 0, ppvMng->scale, ppvMng->w78);
+        func_00282E68(base, key->gradient.resIdx, SLOT_WORK(ParticleColor16, base, ctx, 0), off, 0, 0, key->flags[0], 0, ppvMng->scale, ppvMng->specular);
     }
 }
 
@@ -356,7 +356,7 @@ void func_00286368(ScriptWork *base, PppTexFadeUvParam *key, T6_PrEnt *ctx) {
             func_002B2A28((OpChain10 *)D_006A3BCC, PARTICLE_FADE_QWC, 0, 0);
             D_006A3BCC = (u8 *)(packet + 1);
         }
-        func_00282E68(base, key->gradient.resIdx, SLOT_WORK(ParticleColor16, base, ctx, 0), off, (s32)w->uv.u, (s32)w->uv.v, key->flags[0], 0, ppvMng->scale, ppvMng->w78);
+        func_00282E68(base, key->gradient.resIdx, SLOT_WORK(ParticleColor16, base, ctx, 0), off, (s32)w->uv.u, (s32)w->uv.v, key->flags[0], 0, ppvMng->scale, ppvMng->specular);
     }
 }
 

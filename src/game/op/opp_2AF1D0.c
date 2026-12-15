@@ -631,7 +631,7 @@ void func_002AFDC0(ScriptThread *o, OpusPool *b)
     work = b->slots.workBuffer;
     a1 = (u8 *)req;
     __asm__ volatile("" : "+r"(a1), "+r"(work) : : "memory"); /* DEBT(ORDER): Load the work buffer before clearing x1C. */
-    req->x1C = 0;
+    req->specular = 0;
     __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Clear x1C before publishing the work buffer. */
     req->workBuffer = work;
     params = sub->data.draw.params.word;
@@ -695,7 +695,7 @@ void *func_002B0178(OpMdDrawReq *d, ScriptThread *arg1, OpusPool *p2, ScriptSub 
 
     __asm__("" : "+r"(pC0) : "r"(c80)); /* DEBT(ORDER): prepare the matrix after the level constant */
     v0 = p3->data.draw.color.word;
-    d->x1C = 0;
+    d->specular = 0;
     *(u32 *)&d->color.packed = v0;
     *(u64 *)&d->uv.packed = 0;
     v0 = (u32)p2->slots.workBuffer;
@@ -1031,8 +1031,8 @@ void *rcefChrDraw(OpMdDrawReq *a0, ScriptThread *a1, OpusPool *a2, ScriptSub *a3
     v1 = a3->data.draw.color.word;
     p80 = r_a1->m80;
     a0->color.packed = v0;
-    a0->x1C = v1;
-    ((u8 *)&a0->x1C)[3] = 0;
+    a0->specular = v1;
+    ((u8 *)&a0->specular)[3] = 0;
     neg1 = -1;
     v0 = a3->data.draw.color.channel[3];
     a0->uv.packed = 0;
@@ -1089,9 +1089,9 @@ void *opps_mdc_init_notc(OpMdDrawReq *a0, ScriptThread *a1, OpusPool *a2, Script
     c80 = 0x80;
     a0->color.packed = c808080;
     pC0 = a1->mC0;
-    a0->x1C = v3;
+    a0->specular = v3;
     p40 = a1->m40;
-    ((u8 *)&a0->x1C)[3] = 0;
+    ((u8 *)&a0->specular)[3] = 0;
     p80 = a1->m80;
     r_a4 = a4;
     v3 = r_a3->data.draw.color.channel[3];

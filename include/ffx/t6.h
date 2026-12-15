@@ -212,6 +212,20 @@ typedef struct ParticleDrawIdKey {
     ParticleModelOptions options;
 } ParticleDrawIdKey;
 
+/* The image and palette share a frame. Initializing frame to count
+ * makes the first advance wrap to frame zero. */
+typedef struct ParticleTextureCursor {
+    u8 elapsed, frame, count;
+} ParticleTextureCursor;
+
+#define PARTICLE_ADVANCE_TEXTURE(anim, cursor) { \
+    (cursor).frame++; \
+    if ((cursor).frame >= (cursor).count) { \
+        (cursor).frame = 0; \
+    } \
+    func_0019D008((anim), (cursor).frame); \
+}
+
 typedef struct ParticleUvMotion {
     float u, vu, au;
     float v, vv, av;

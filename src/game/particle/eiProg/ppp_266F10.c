@@ -291,7 +291,7 @@ void _pppStartPart(T6_ColMgr *mng, s32 a1, PppPdt *part, s32 a3)
 
     ppvMng = mng;
     func_00266F10();
-    mng->w78 = 0;
+    mng->specular = 0;
     mng->scale[0] = 0x1000;
     mng->scale[1] = 0x1000;
     mng->scale[2] = 0x1000;

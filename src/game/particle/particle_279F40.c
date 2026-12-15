@@ -172,7 +172,7 @@ void func_0027A178(ScriptWork *base, ParticleModelKey *k, T6_PrEnt *ctx)
     }
     draw.drawId = omdDrawId(mdl);
     draw.x0A = 0;
-    draw.x1C = ppvMng->w78;
+    draw.specular = ppvMng->specular;
     draw.geometry.tables.points = base->pts;
     draw.geometry.tables.normals = base->normals;
     draw.workBuffer = D_00303550;

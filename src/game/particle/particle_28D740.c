@@ -161,7 +161,7 @@ void func_0028DB58(ScriptWork *base, ParticleModelKey *param, T6_PrEnt *ctx)
     }
     draw.drawId = omdDrawId(mdl);
     draw.x0A = 0;
-    draw.x1C = ppvMng->w78;
+    draw.specular = ppvMng->specular;
     draw.geometry.tables.points = base->pts;
     draw.geometry.tables.normals = base->normals;
     draw.workBuffer = D_00303550;
@@ -195,7 +195,7 @@ void func_0028DD08(ScriptWork *base, ParticleDrawIdKey *param, T6_PrEnt *ctx)
     PARTICLE_MODEL_FLAGS(draw.flags, param->options.flags, mdl);
     draw.x0A = 0;
     draw.drawId = param->drawId;
-    draw.x1C = ppvMng->w78;
+    draw.specular = ppvMng->specular;
     draw.geometry.tables.points = base->pts;
     draw.geometry.tables.normals = base->normals;
     draw.workBuffer = D_00303550;
@@ -243,7 +243,7 @@ void func_0028DEE8(ScriptWork *base, ParticleUvKey *param, T6_PrEnt *ctx)
     PARTICLE_MODEL_FLAGS(draw.flags, param->options.flags, mdl);
     draw.drawId = omdDrawId(mdl);
     draw.x0A = 0;
-    draw.x1C = ppvMng->w78;
+    draw.specular = ppvMng->specular;
     draw.geometry.tables.points = base->pts;
     draw.geometry.tables.normals = base->normals;
     draw.uv.offset.u = (s32)(work->u * 65536.0f);
@@ -557,7 +557,7 @@ void func_0028E6B0(ScriptWork *base, ParticleModelKey *param, T6_PrEnt *ctx)
         draw.x44 = 0;
     }
     draw.x0A = 0;
-    draw.x1C = ppvMng->w78;
+    draw.specular = ppvMng->specular;
     draw.geometry.tables.points = base->pts;
     draw.geometry.tables.normals = base->normals;
     draw.workBuffer = D_00303550;
@@ -609,7 +609,7 @@ void func_0028E938(ScriptWork *base, ParticleDrawIdKey *param, T6_PrEnt *ctx)
     }
     draw.x0A = 0;
     draw.drawId = param->drawId;
-    draw.x1C = ppvMng->w78;
+    draw.specular = ppvMng->specular;
     draw.geometry.tables.points = base->pts;
     draw.geometry.tables.normals = base->normals;
     draw.workBuffer = D_00303550;
@@ -675,7 +675,7 @@ void func_0028EBB0(ScriptWork *base, ParticleUvKey *param, T6_PrEnt *ctx)
     }
     draw.drawId = omdDrawId(mdl);
     draw.x0A = 0;
-    draw.x1C = ppvMng->w78;
+    draw.specular = ppvMng->specular;
     draw.geometry.tables.points = base->pts;
     draw.geometry.tables.normals = base->normals;
     draw.workBuffer = D_00303550;
@@ -732,7 +732,7 @@ void func_0028EEC8(ScriptWork *base, PppTexFadeParam *key, T6_PrEnt *ctx)
         }
         func_00282E68(base, key->gradient.resIdx, SLOT_WORK(ParticleColor16, base, ctx, 0), off, 0, 0,
                       ((key->flags[0] | key->flags[3]) | (key->flags[2] | key->flags[1])) | key->flags[4],
-                      SLOT_WORK(ParticleModelMatrix, base, ctx, 3), ppvMng->scale, ppvMng->w78);
+                      SLOT_WORK(ParticleModelMatrix, base, ctx, 3), ppvMng->scale, ppvMng->specular);
     }
 }
 
@@ -807,7 +807,7 @@ void func_0028F0F8(ScriptWork *base, PppTexFadeUvParam *key, T6_PrEnt *ctx)
             ((key->flags[0] | key->flags[3]) | (key->flags[2] | key->flags[1])) | key->flags[4],
             SLOT_WORK(ParticleModelMatrix, base, ctx, 3),
             ppvMng->scale,
-            ppvMng->w78);
+            ppvMng->specular);
     }
 }
 

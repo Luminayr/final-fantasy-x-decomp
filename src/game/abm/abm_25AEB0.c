@@ -913,7 +913,7 @@ void func_0025CB68(void)
     param.workBuffer = (void *)0x01F00000;
     view = viewMatrix;
     placement = placementMatrix;
-    param.x1C = 0;
+    param.specular = 0;
     param.x0A = 0;
     param.geometry.tables.normals = 0;
     param.geometry.tables.points = 0;
@@ -1183,7 +1183,7 @@ void func_0025D050(void)
     param.workBuffer = (void *)0x01F00000;
     view = viewMatrix;
     placement = placementMatrix;
-    param.x1C = 0;
+    param.specular = 0;
     param.x0A = 0;
     param.geometry.tables.normals = 0;
     param.geometry.tables.points = 0;
@@ -2437,7 +2437,7 @@ void func_0025F770(void)
     param.color.packed = 0x40808080;
     param.workBuffer = (void *)flags;
     param.x44 = placement;
-    param.x1C = 0;
+    param.specular = 0;
     param.x0A = 0;
     param.geometry.tables.normals = 0;
     param.geometry.tables.points = 0;
@@ -2517,7 +2517,7 @@ void func_0025F898(void)
     }
     flags = 0x01F00000;
     param.workBuffer = (void *)flags;
-    param.x1C = 0;
+    param.specular = 0;
     ang0 = (*(u16 *)(base + offsetof(GlobalWork, frameCounter)) << 11) & 0xFFFF;
     e = lpamng->points;
     {

@@ -1824,7 +1824,7 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, EncGrid *p_arg)
         {
             register u32 wC __asm__("$2") = sub->data.draw.wD0; /* DEBT(REG): keep the draw parameter in v0 across the pool lookup */
             p4 = *(void *volatile *)&pool->slots.workBuffer; /* DEBT(ORDER): load the work buffer after the draw flags. */
-            *(volatile u32 *)&ctx->x1C = 0;
+            *(volatile u32 *)&ctx->specular = 0;
             ctx->x0C.word = wC;
         }
         ctx->geometry.packed = 0;
@@ -1928,7 +1928,7 @@ void op_ota_encount1_draw(void *arg0, void *slot)
         u32 c1f8 = 0x01F80000;
         __asm__("" : : "r"(p0), "r"(p0), "r"(p0), "r"(p100), "r"(p100), "r"(pC0), "r"(pC0), "r"(pC0)); /* DEBT(ORDER): keep pool, request and transform pointers live across setup */
         *(volatile u32 *)&mem->scratch.draw.flags = c44c;
-        *(volatile u32 *)&p100->x1C = 0;
+        *(volatile u32 *)&p100->specular = 0;
         *(void *volatile *)&p100->workBuffer = (void *)c1f8;
         __asm__("" : "+r"(mem) : "r"(w), "r"(w), "r"(w), "r"(w), "r"(w), "m"(p100->workBuffer)); /* DEBT(ORDER): finish request stores before reusing the thread pointer */
         __asm__("" : "+r"(p4) : "r"(mem)); /* DEBT(ORDER): prepare the script slot after the thread */
@@ -2792,7 +2792,7 @@ void func_002AAF30(void *models, void *command)
     ctx->x0C.word = 0;
     ctx->uv.packed = 0;
     ctx->color.packed = 0x80808080;
-    ctx->x1C = no->data.draw.color.word;
+    ctx->specular = no->data.draw.color.word;
     m_d0 = mat_d0;
     m_110 = mat_110;
     ctx->lightColors = (Vec4 *)mat_50;
@@ -2875,7 +2875,7 @@ void func_002AB178(void *models, void *command)
         ((s32 *)&ctx->uv)[0] = (s32)(no->v30[0] * 65536.0f);
         ((s32 *)&ctx->uv)[1] = (s32)(no->v30[1] * 65536.0f);
         *(u32 *)&ctx->color = no->data.draw.color.word;
-        ctx->x1C = 0;
+        ctx->specular = 0;
         m_d0 = mat_d0;
         m_110 = mat_110;
         ctx->lightColors = (Vec4 *)mat_50;
@@ -3539,7 +3539,7 @@ void opp_mimic(ScriptThread *thread)
                     col = s->data.draw.color.word;
                     req->baseLevel = c1;
                     req->lightLevel = 0;
-                    req->x1C = 0;
+                    req->specular = 0;
                     req->matrix = mC0;
                     __asm__ volatile(""); /* DEBT(ORDER): set the matrix before loading the model index */
                     {

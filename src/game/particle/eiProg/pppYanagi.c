@@ -570,7 +570,8 @@ typedef struct YanagiWaveWork {
     T6_LtPt *vertices;
     u8 *enabled;
     YanagiWaveKey *key;
-    u8 elapsed, frame, frameCount, deform;
+    ParticleTextureCursor animation;
+    u8 deform;
 } YanagiWaveWork;
 
 int func_00272780(YanagiWaveKey *key, YanagiWaveWork *work)
@@ -603,13 +604,13 @@ int func_00272780(YanagiWaveKey *key, YanagiWaveWork *work)
     work->enabled = 0;
     work->key = key;
     interval = key->interval;
-    work->frameCount = 0;
-    work->elapsed = interval;
-    work->frame = 0;
+    work->animation.count = 0;
+    work->animation.elapsed = interval;
+    work->animation.frame = 0;
     anim = func_0019CFE0(key->texture);
     if (anim != 0) {
         func_0019D030(anim, omdTextureGroup(shape)->texture.tex0.reg);
-        work->frameCount = work->frame = func_0019D010(anim);
+        work->animation.count = work->animation.frame = func_0019D010(anim);
     }
     if (key->wave.amplitude.x == f0 && key->wave.amplitude.y == f0 && key->wave.amplitude.z == f0) {
         work->deform = 0;
@@ -732,17 +733,13 @@ void func_00272A28(ScriptWork *base, YanagiWaveKey *k, T6_PrEnt *ctx)
             w->phase.z += k->wave.phaseStep.z;
         }
         if (k->interval != 0) {
-            w->elapsed++;
-            if (w->elapsed >= k->interval) {
+            w->animation.elapsed++;
+            if (w->animation.elapsed >= k->interval) {
                 W3ImgPair *anim = func_0019CFE0(k->texture);
                 if (anim != 0) {
-                    w->frame++;
-                    if (w->frame >= w->frameCount) {
-                        w->frame = 0;
-                    }
-                    func_0019D008(anim, w->frame);
+                    PARTICLE_ADVANCE_TEXTURE(anim, w->animation);
                 }
-                w->elapsed = 0;
+                w->animation.elapsed = 0;
             }
         }
     }
@@ -785,7 +782,7 @@ void func_00272A28(ScriptWork *base, YanagiWaveKey *k, T6_PrEnt *ctx)
     draw.geometry.tables.normals = base->normals;
     draw.x0A = 0;
     draw.x0C.word = 0;
-    draw.x1C = 0;
+    draw.specular = 0;
     draw.x44 = 0;
     draw.x40 = 0;
     D_006A3BCC = op1_md_draw((OmdH *)mdl2, &draw);
@@ -820,7 +817,8 @@ typedef struct YanagiGridWork {
     T6_LtPt *vertices;
     u16 *xPhase, *zPhase;
     YanagiGridKey *key;
-    u8 elapsed, frame, frameCount, waves;
+    ParticleTextureCursor animation;
+    u8 waves;
     u8 overrideScroll, useMatrix;
 } YanagiGridWork;
 
@@ -884,13 +882,13 @@ int func_00272F80(YanagiGridKey *k, YanagiGridWork *w)
     w->vertices = 0;
     w->u.offset = w->u.velocity = w->u.acceleration = w->v.offset = w->v.velocity = w->v.acceleration = 0.0f;
     w->key = k;
-    w->elapsed = k->interval;
-    w->frameCount = 0;
-    w->frame = 0;
+    w->animation.elapsed = k->interval;
+    w->animation.count = 0;
+    w->animation.frame = 0;
     anim = func_0019CFE0(k->texture);
     if (anim != 0) {
         func_0019D030(anim, omdTextureGroup(mdl)->texture.tex0.reg);
-        w->frameCount = w->frame = func_0019D010(anim);
+        w->animation.count = w->animation.frame = func_0019D010(anim);
     }
     w->waves = 0;
     if (k->waveXZ.amplitude.x != 0.0f || k->waveXZ.amplitude.y != 0.0f || k->waveXZ.amplitude.z != 0.0f) {
@@ -1130,16 +1128,12 @@ void func_002735F8(ScriptWork *base_, YanagiGridKey *k_, T6_PrEnt *ctx_)
             }
         }
         if (k->interval != 0) {
-            w->elapsed++;
-            if (w->elapsed >= k->interval) {
+            w->animation.elapsed++;
+            if (w->animation.elapsed >= k->interval) {
                 W3ImgPair *anim = func_0019CFE0(k->texture);
                 if (anim != 0) {
-                    w->elapsed = 0;
-                    w->frame++;
-                    if (w->frame >= w->frameCount) {
-                        w->frame = 0;
-                    }
-                    func_0019D008(anim, w->frame);
+                    w->animation.elapsed = 0;
+                    PARTICLE_ADVANCE_TEXTURE(anim, w->animation);
                 }
             }
         }
@@ -1220,7 +1214,7 @@ void func_002735F8(ScriptWork *base_, YanagiGridKey *k_, T6_PrEnt *ctx_)
     draw.geometry.tables.normals = base->normals;
     draw.x0A = 0;
     draw.x0C.word = 0;
-    draw.x1C = 0;
+    draw.specular = 0;
     draw.matrix = matE;
     draw.x44 = 0;
     draw.localMatrix = base->m10;
@@ -1514,7 +1508,7 @@ void func_00274740(ScriptWork *base, SimulationEvent *k, T6_PrEnt *ctx)
     } else {
         draw->x30 = 0;
     }
-    draw->x1C = 0;
+    draw->specular = 0;
     packetAddress = *(u32 *)&D_006A3BCC; /* DEBT(CAST): read the packet address as an EE word to retain the original load order */
     normals = base->normals;
     points = base->pts;
@@ -1828,9 +1822,8 @@ typedef struct YanagiMotion {
     Vec4 step;
     ParticleUvMotion uv;
     YanagiMotionKey *key;
-    u8 timer;
-    u8 animFrame, frameCount;
-    u8 b8F;
+    ParticleTextureCursor animation;
+    u8 useUvStep;
 } YanagiMotion;
 
 void func_002753C8(YanagiMotionKey *k, YanagiMotion *w) {
@@ -1857,15 +1850,15 @@ void func_002753C8(YanagiMotionKey *k, YanagiMotion *w) {
         w->uv.vu = f0;
         w->uv.u = f0;
         delay = k->frameDelay;
-        w->frameCount = 0;
-        w->timer = delay;
-        w->animFrame = 0;
+        w->animation.count = 0;
+        w->animation.elapsed = delay;
+        w->animation.frame = 0;
         anim = func_0019CFE0(k->animId);
         if (anim != 0) {
             func_0019D030(anim, omdTextureGroup(shape)->texture.tex0.reg);
-            w->frameCount = w->animFrame = func_0019D010(anim);
+            w->animation.count = w->animation.frame = func_0019D010(anim);
         }
-        w->b8F = 0;
+        w->useUvStep = 0;
     }
 }
 
@@ -1922,8 +1915,8 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
     float rot[4] __attribute__((aligned(16)));
     float trans[4] __attribute__((aligned(16)));
     float scale[4] __attribute__((aligned(16)));
-    float matA[16] __attribute__((aligned(16)));
-    float matB[16] __attribute__((aligned(16)));
+    Vec4 matA[4] __attribute__((aligned(16)));
+    Vec4 matB[4] __attribute__((aligned(16)));
     float tmp[4] __attribute__((aligned(16)));
     float matC[16] __attribute__((aligned(16)));
     float matD[16] __attribute__((aligned(16)));
@@ -1945,7 +1938,7 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
         func_002753C8(k, w);
     }
     if (D_006A3BC4 == 0) {
-        if (w->b8F == 0) {
+        if (w->useUvStep == 0) {
             if (k->frame == (u32)base->frameTime) {
                 w->uv.u += k->uv.u;
                 w->uv.vu += k->uv.vu;
@@ -1965,16 +1958,12 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
         w->uv.u = (float)func_002E8D40((double)w->uv.u, 32768.0);
         w->uv.v = (float)func_002E8D40((double)w->uv.v, 32768.0);
         if (k->frameDelay != 0) {
-            w->timer++;
-            if (w->timer >= k->frameDelay) {
+            w->animation.elapsed++;
+            if (w->animation.elapsed >= k->frameDelay) {
                 W3ImgPair *anim = func_0019CFE0(k->animId);
                 if (anim != 0) {
-                    w->timer = 0;
-                    w->animFrame++;
-                    if (w->animFrame >= w->frameCount) {
-                        w->animFrame = 0;
-                    }
-                    func_0019D008(anim, w->animFrame);
+                    w->animation.elapsed = 0;
+                    PARTICLE_ADVANCE_TEXTURE(anim, w->animation);
                 }
             }
         }
@@ -2048,22 +2037,22 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
     draw.x0A = 0;
     draw.uv.offset.v = (s32)(w->uv.v * 65536.0f);
     draw.x0C.word = 0;
-    draw.x1C = 0;
+    draw.specular = 0;
     draw.matrix = matC;
     draw.x44 = 0;
     draw.localMatrix = b10;
     draw.x30 = matD;
     draw.x40 = 0;
     func_002DCF48(matB, D_006A3970);
-    matA[12] = matB[12] + w->translation.x;
-    matA[13] = matB[13] + w->translation.y;
-    matA[14] = matB[14] + w->translation.z;
+    matA[3].x = matB[3].x + w->translation.x;
+    matA[3].y = matB[3].y + w->translation.y;
+    matA[3].z = matB[3].z + w->translation.z;
     op_rt_m_yxz(w->matrix, matA, rot, trans);
     func_002DCE38(matD, w->matrix, b10);
     func_002DCE38(matD, D_006A3970, matD);
     func_002DCE38(matC, D_006A3A70, matD);
     draw.packet = D_006A3BCC;
-    D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
+    D_006A3BCC = op1_md_draw(mdl, &draw);
 }
 
 int func_00275A68(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx)

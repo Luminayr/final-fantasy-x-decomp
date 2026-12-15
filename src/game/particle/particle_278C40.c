@@ -102,7 +102,7 @@ void func_00278CB8(ScriptWork *base, ParticleScrollKey *k, T6_PrEnt *ctx)
     draw.geometry.tables.normals = base->normals;
     draw.x0A = 0;
     draw.x0C.word = 0;
-    draw.x1C = 0;
+    draw.specular = 0;
     draw.x44 = 0;
     draw.x40 = 0;
     D_006A3BCC = op1_md_draw(mdl, &draw);
@@ -313,7 +313,8 @@ typedef struct TextureMotionKey {
 typedef struct TextureMotionWork {
     TextureMotionKey *src;
     ParticleUvMotion uv;
-    u8 scrolling, timer, animFrame, frameCount;
+    u8 scrolling;
+    ParticleTextureCursor animation;
 } TextureMotionWork;
 
 void func_00279600(TextureMotionKey *s, TextureMotionWork *d)
@@ -330,13 +331,13 @@ void func_00279600(TextureMotionKey *s, TextureMotionWork *d)
     if (s->delta.vu != 0.0f || s->delta.au != 0.0f || s->delta.vv != 0.0f || s->delta.av != 0.0f) {
         d->scrolling = 1;
     }
-    d->timer = s->frameDelay;
-    d->animFrame = d->frameCount = 0;
+    d->animation.elapsed = s->frameDelay;
+    d->animation.frame = d->animation.count = 0;
     if (s->animate != 0) {
         h = func_0019CFE0(s->animId);
         if (h != 0) {
             func_0019D030(h, omdTextureGroup(shape)->texture.tex0.reg);
-            d->frameCount = d->animFrame = func_0019D010(h);
+            d->animation.count = d->animation.frame = func_0019D010(h);
         }
     }
 }
@@ -388,16 +389,12 @@ void func_00279770(ScriptWork *base, TextureMotionKey *k, T6_PrEnt *ctx)
             ADVANCE_PARTICLE_UV(w, k, k->frame == (u32)base->frameTime);
         }
         if (k->animate != 0) {
-            w->timer++;
-            if (w->timer >= k->frameDelay) {
+            w->animation.elapsed++;
+            if (w->animation.elapsed >= k->frameDelay) {
                 W3ImgPair *anim = func_0019CFE0(k->animId);
                 if (anim != 0) {
-                    w->timer = 0;
-                    w->animFrame++;
-                    if (w->animFrame >= w->frameCount) {
-                        w->animFrame = 0;
-                    }
-                    func_0019D008(anim, w->animFrame);
+                    w->animation.elapsed = 0;
+                    PARTICLE_ADVANCE_TEXTURE(anim, w->animation);
                 }
             }
         }
@@ -459,7 +456,7 @@ void func_00279770(ScriptWork *base, TextureMotionKey *k, T6_PrEnt *ctx)
     draw.geometry.tables.normals = base->normals;
     draw.x0A = 0;
     draw.x0C.word = 0;
-    draw.x1C = 0;
+    draw.specular = 0;
     draw.x44 = 0;
     draw.x40 = 0;
     D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);

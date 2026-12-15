@@ -22,7 +22,7 @@ typedef struct OpMdDrawReq {
         u32 packed;
         u8 channel[4];
     } color;
-    u32 x1C;
+    u32 specular;
     void *matrix;
     struct Vec4 *lightColors;
     struct Vec4 *lightPositions;

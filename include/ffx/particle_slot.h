@@ -32,7 +32,7 @@ typedef struct PppMngFull {
     struct T6_PrCls *classes;
     ParticlePose pose;
     u16 scale[4];              /* 4.12 fixed-point colour multipliers */
-    int w78;
+    u32 specular;
     u8 pad7C[4];
 } Slot80;
 

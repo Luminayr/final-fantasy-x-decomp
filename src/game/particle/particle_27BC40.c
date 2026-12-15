@@ -107,7 +107,7 @@ void func_0027BCB8(ScriptWork *base, ParticleScrollKey *k, T6_PrEnt *ctx)
     draw.packet = D_006A3BCC;
     draw.geometry.tables.points = base->pts;
     draw.geometry.tables.normals = base->normals;
-    draw.x1C = 0;
+    draw.specular = 0;
     draw.x40 = 0;
     D_006A3BCC = op1_md_draw(mdl, &draw);
 }
@@ -215,7 +215,7 @@ void func_0027C0A0(ScriptWork *base, ParticleScrollKey *k, T6_PrEnt *ctx)
     draw.packet = D_006A3BCC;
     draw.geometry.tables.points = base->pts;
     draw.geometry.tables.normals = base->normals;
-    draw.x1C = 0;
+    draw.specular = 0;
     draw.x40 = 0;
     D_006A3BCC = op1_md_draw(mdl, &draw);
 }
