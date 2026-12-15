@@ -30,6 +30,22 @@ typedef struct Oef2Texture {
     s8 relocated;
 } Oef2Texture;
 
+/* Table 2 entries are copied as two quadwords. Negative IDs synthesize
+ * a framebuffer descriptor using packed origin and dimension stores. */
+typedef struct Oef2TextureHeader {
+    unsigned long tex0;
+    u32 origin, dimensions;
+} Oef2TextureHeader;
+
+typedef union Oef2TextureCopy {
+    Oef2Texture texture;
+    u_long128 quadwords[2];
+    Oef2TextureHeader packed;
+} Oef2TextureCopy;
+
+void func_002D07A0(Oef2Hdr *resource, s16 id, Oef2TextureCopy *out);
+void func_002A4318(Oef2Hdr *resource, s16 id, Oef2TextureCopy *out);
+
 typedef struct Oef2Clut {
     u16 address;
     u16 size16;

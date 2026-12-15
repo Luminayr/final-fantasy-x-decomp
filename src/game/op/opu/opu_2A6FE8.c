@@ -125,9 +125,8 @@ u8 *func_002A7318(const MdcHdr *model, s32 index) {
 }
 
 void op_free(void *a, void *ptr);
-struct Oef2Hdr;
 
-void opus_mdc_free(int res, Chr *chr, int addr)
+void opus_mdc_free(Oef2Hdr *res, Chr *chr, void *heap)
 {
     int idx;
     OpCharacterStatus *e;
@@ -141,7 +140,7 @@ void opus_mdc_free(int res, Chr *chr, int addr)
         return;
     }
     e = &owu_chr_status[idx];
-    if (addr <= 0x1AFFFFF) {
+    if ((int)heap <= 0x1AFFFFF) {
         slot = e->mdcSlot[0];
         e->mdcSlot[0] = 0xFF;
     } else {
@@ -151,11 +150,11 @@ void opus_mdc_free(int res, Chr *chr, int addr)
     Ch_TextureSetImageBase(chr, -1, -1);
     Ch_TextureSetClutBase(chr, -1, -1);
     if (slot != 0xFF) {
-        void *p = op_oef2_a_get((struct Oef2Hdr *)res, 4, slot);
+        void *p = op_oef2_a_get(res, 4, slot);
 
         if (p != 0) {
-            op_free((void *)addr, p);
-            op_oef2_a_set((struct Oef2Hdr *)res, 4, slot, 0);
+            op_free(heap, p);
+            op_oef2_a_set(res, 4, slot, 0);
         }
     }
 }
@@ -1621,8 +1620,8 @@ typedef struct EncModels {
     EncModel entries[0];
 } EncModels;
 
-int func_002AA6C8(int res, int start, int n);
-void opus_encount4_init(EncModels *p, int res, OpusPool *p324, ScriptSub *sub, s16 *pc);
+int func_002AA6C8(Oef2Hdr *res, int start, int n);
+void opus_encount4_init(EncModels *p, Oef2Hdr *res, OpusPool *p324, ScriptSub *sub, s16 *pc);
 int opus_encount4_calc(EncModels *p, ScriptThread *th, OpusPool *obj300, ScriptSub *sub, ScriptSub *no, s16 *pc);
 void func_002AAF30(void *models, void *command);
 void func_002AB178(void *models, void *command);
@@ -1677,7 +1676,7 @@ typedef struct {
     OpusPool *pool;
     ScriptSub *sub;
     ScriptSub *target;
-    int resource;
+    Oef2Hdr *resource;
     s16 *pc;
     u8 pad14[0xC];
     float scale[4][4];
@@ -1690,7 +1689,7 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
     ScriptSub *sub = th->sub;
     register s16 *pc __asm__("$19") = pc_arg; /* DEBT(REG): keep the opcode pointer in s3 across mode-specific calls */
     s16 mode = pc[1];
-    int res = th->pool.resources[sub->b1E].key;
+    Oef2Hdr *res = th->pool.resources[sub->b1E].effect;
     u8 stack_pad[0x20];
 
     switch (mode) {
@@ -1698,7 +1697,7 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
         EncGrid *p0 = op_malloc(th->pool.heap, sizeof(EncGrid));
         EncGrid *p = p0;
         int c12 = ENC_GRID_SIDE;
-        register int a0 __asm__("$4"); /* DEBT(REG): prepare the resource base in a0 before storing dimensions */
+        register Oef2Hdr *a0 __asm__("$4"); /* DEBT(REG): prepare the resource base in a0 before storing dimensions */
         int a1;
         __asm__ volatile("" : "+r"(p0), "+r"(c12)); /* DEBT(ORDER): keep the allocation and grid size live before publishing the pointer */
         sub->pBC = p0;
@@ -1709,7 +1708,7 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
         p->width = c12;
         __asm__ volatile("" : "+r"(c12)); /* DEBT(ORDER): finish the width write before reusing the grid size */
         p->height = c12;
-        p->model = op_oef2_a_get((struct Oef2Hdr *)a0, a1, pc[2]);
+        p->model = op_oef2_a_get(a0, a1, pc[2]);
         pc += 3;
         func_002A9960(p);
         break;
@@ -1965,14 +1964,13 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, EncGrid *p_arg)
 
 void *func_002B3888(int);
 void func_002B39C0(int);
-void func_002D07A0(int, s16, OpD07A0Out *);
-void *func_002A9F10(ScriptSub *A, ScriptSub *B, OpD07A0Out *src, OmdH *out, EncWork *th);
+void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, OmdH *out, EncWork *th);
 void func_002B2730(s32);
 
 void op_ota_encount1_draw(void *arg0, void *slot)
 {
     EncWork *w = (EncWork *)arg0;
-    OpD07A0Out buf;
+    Oef2TextureCopy buf;
     void *mdl;
     register ScriptThread *mem __asm__("$19") = func_002B3888(0x400); /* DEBT(REG): retain the temporary thread in s3 across setup calls */
     register s16 *p10 __asm__("$22") = w->pc; /* DEBT(REG): keep the command stream in s6 across resource lookup */
@@ -1989,7 +1987,7 @@ void op_ota_encount1_draw(void *arg0, void *slot)
         void *_a1 = p8;
         void *_a0 = p4;
         void *_t0 = w;
-        void *_a2 = &buf;
+        Oef2TextureHeader *_a2 = &buf.packed;
         void *m = mdl;
         __asm__("" : "+r"(_a1) : "r"(mdl), "r"(p8)); /* DEBT(ORDER): prepare the target after loading the model */
         __asm__("" : "+r"(_a0) : "r"(_a1)); /* DEBT(ORDER): prepare the source script after the target */
@@ -2044,7 +2042,7 @@ typedef struct {
     u64 c3 : 32;
 } A9fCol;
 
-void *func_002A9F10(ScriptSub *A, ScriptSub *B, OpD07A0Out *src, OmdH *out, EncWork *th)
+void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, OmdH *out, EncWork *th)
 {
     float mtx[16];
     s32 scr[4];
@@ -2087,7 +2085,7 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, OpD07A0Out *src, OmdH *out, EncW
     *(u16 *)(sub + 2) = out->pc;
     /* DEBT(REG): q64 gets a second, code-free definition in the last loop (see there), which makes it a
      * function-wide pseudo: the header copy below is then allocated to $a1 instead of $a0. */
-    q64 = src->q0;
+    q64 = src->tex0;
     *(u64 *)(sub + 8) = q64;
     {
     float *pa;
@@ -2454,20 +2452,20 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, OpD07A0Out *src, OmdH *out, EncW
     return (u8 *)out + out->na + (out->nc << 4);
 }
 
-int func_002AA6C8(int res, int start, int n)
+int func_002AA6C8(Oef2Hdr *res, int start, int n)
 {
     int total = 0;
     int i;
 
     for (i = 0; i < n; i++) {
-        total += ((OmdH *)op_oef2_a_get((struct Oef2Hdr *)res, 4, start++))->vc;
+        total += ((OmdH *)op_oef2_a_get(res, 4, start++))->vc;
     }
     return total * 16 + (sizeof(EncModels) + n * sizeof(EncModel));
 }
 
 float func_002B3E38(float, float);
 
-void opus_encount4_init(EncModels *p_arg, int res, OpusPool *p324, ScriptSub *sub, s16 *pc)
+void opus_encount4_init(EncModels *p_arg, Oef2Hdr *res, OpusPool *p324, ScriptSub *sub, s16 *pc)
 {
     EncModels *w = p_arg;
     EncModel *p = w->entries;
@@ -2507,7 +2505,7 @@ void opus_encount4_init(EncModels *p_arg, int res, OpusPool *p324, ScriptSub *su
         p->active = 1;
         p->flags = 0;
         p->age = 0;
-        mdl = op_oef2_a_get((struct Oef2Hdr *)res, 4, idx);
+        mdl = op_oef2_a_get(res, 4, idx);
 
         {
             u32 voff;

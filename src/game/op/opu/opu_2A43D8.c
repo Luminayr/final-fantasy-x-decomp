@@ -978,7 +978,6 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
     return pc;
 }
 
-void opus_mdc_free(int res, Chr *chr, int addr);
 int func_002A7120(int a, int b, int c);
 void *op_malloc(void *, int);
 int opus_get_chr_status_index(Chr *, int, int);
@@ -987,7 +986,8 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
 {
     OpusPool *pool = &th->pool;
     ScriptSub *sub = th->sub;
-    void *slot = pool->resources[sub->b1E].effect;
+    Oef2Hdr *resource = pool->resources[sub->b1E].effect;
+    void *slot;
     Chr *chr = owu_chr_hd[sub->b18];
     void *m80;
     void *mC0;
@@ -1004,7 +1004,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
             s16 id;
             int st;
 
-            opus_mdc_free((int)slot, chr, (int)(th->pool.heap));
+            opus_mdc_free(resource, chr, th->pool.heap);
             idx = (s16)pc[2];
             Ch_TextureSetImageBase(chr, -1, 0x3C00);
             Ch_TextureSetClutBase(chr, -1, 0x2EE0);
@@ -1014,7 +1014,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
             }
             mem = op_malloc(th->pool.heap, size);
             id = (s16)pc[1];
-            op_oef2_a_set(slot, 4, id, mem);
+            op_oef2_a_set(resource, 4, id, mem);
             if (th->flags & 0x800) {
                 func_002A72F8(mem, chr, idx, pool->slots.workBuffer);
             } else {
@@ -1035,7 +1035,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
             break;
         }
     case 0x1000:
-        opus_mdc_free((int)slot, chr, (int)(th->pool.heap));
+        opus_mdc_free(resource, chr, th->pool.heap);
         pc += 2;
         break;
     case 0x2000:

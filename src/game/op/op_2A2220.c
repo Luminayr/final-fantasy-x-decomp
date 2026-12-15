@@ -1384,7 +1384,7 @@ OpHsv *_impl_op_hsv_to_rgba(void *rgba, OpHsv *src, long n, int hue_deg, int arg
     return src;
 }
 
-void func_002A4318(s32 a, s16 b, void *out) {
+void func_002A4318(Oef2Hdr *a, s16 b, Oef2TextureCopy *out) {
     func_002D07A0(a, b, out);
 }
 

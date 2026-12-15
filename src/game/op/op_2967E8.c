@@ -667,7 +667,6 @@ extern char D_00574C60[];
 void func_002996E0(Chr *key);
 void op_mdc_mem_transfer_cue_free(int id);
 int func_00298A80(Chr *key);
-void opus_mdc_free(int res, Chr *chr, int addr);
 extern OpCharacterStatus _mfree_owu_chr_status[] __asm__("owu_chr_status.NON_MATCHING");
 extern char _mfree_D_00764A30[] __asm__("D_00764A30.NON_MATCHING");
 extern HandlePool _mfree_D_00703E20 __asm__("D_00703E20.NON_MATCHING");
@@ -712,7 +711,7 @@ void op_et_monster_free(Chr *key)
                 func_002973A8(_mfree_D_00703E20.resources[idx]);
                 _mfree_D_00703E20.resources[idx] = 0;
                 _mfree_D_00703E20.textureMask.bits[idx] = 0;
-                opus_mdc_free(e->w8, key, (int)o->heap);
+                opus_mdc_free((Oef2Hdr *)e->w8, key, o->heap);
             }
         }
     }

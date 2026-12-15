@@ -1007,20 +1007,20 @@ extern u8 D_00703FF4;
 
 extern u64 D_006F2D00;
 
-void func_002D07A0(int a0, s16 id, OpD07A0Out *out)
+void func_002D07A0(Oef2Hdr *resource, s16 id, Oef2TextureCopy *out)
 {
     int v;
 
     if (id >= 0) {
-        u_long128 *p = op_oef2_a_get((struct Oef2Hdr *)a0, 2, id);
-        ((u_long128 *)out)[0] = p[0];
-        ((u_long128 *)out)[1] = p[1];
+        u_long128 *p = op_oef2_a_get(resource, 2, id);
+        out->quadwords[0] = p[0];
+        out->quadwords[1] = p[1];
         return;
     }
     if (D_00703FF4 != 0) {
         if (id == -0x8000) {
-            out->q0 = 0x264A21A00;
-            out->b18 = 10;
+            out->packed.tex0 = 0x264A21A00;
+            out->texture.format = 10;
         } else {
             v = D_006F2D00 & 0x1FF;
             if (!(id & 1)) {
@@ -1030,14 +1030,14 @@ void func_002D07A0(int a0, s16 id, OpD07A0Out *out)
             } else {
                 v = 0xD00;
             }
-            out->q0 = (0x24120000 | v) | 0x240000000;
-            out->b18 = 1;
+            out->packed.tex0 = (0x24120000 | v) | 0x240000000;
+            out->texture.format = 1;
         }
-        out->w8 = 0x20200000;
-        out->wC = 0x2000200;
-        out->w10 = 0;
-        out->w14 = 0;
-        out->b19 = 0;
+        out->packed.origin = 0x20200000;
+        out->packed.dimensions = 0x2000200;
+        out->texture.size = 0;
+        out->texture.data = 0;
+        out->texture.pad19[0] = 0;
     } else {
         if (id == -0x8000) {
             v = 0x1A00;
@@ -1051,13 +1051,13 @@ void func_002D07A0(int a0, s16 id, OpD07A0Out *out)
                 v = 0xD00;
             }
         }
-        out->q0 = (0x24020000 | v) | 0x1C0000000;
-        out->w8 = 0x8200000;
-        out->wC = 0x800200;
-        out->w10 = 0;
-        out->w14 = 0;
-        out->b18 = 0;
-        out->b19 = 0;
+        out->packed.tex0 = (0x24020000 | v) | 0x1C0000000;
+        out->packed.origin = 0x8200000;
+        out->packed.dimensions = 0x800200;
+        out->texture.size = 0;
+        out->texture.data = 0;
+        out->texture.format = 0;
+        out->texture.pad19[0] = 0;
     }
 }
 

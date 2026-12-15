@@ -3530,6 +3530,8 @@ void func_00299B48(void);
 void func_00299B60(void);
 void func_00299CE8(void);
 void func_00299E60(void);
+struct Oef2Hdr;
+void opus_mdc_free(struct Oef2Hdr *resource, Chr *chr, void *heap);
 u8 func_00299E68(OpusPool *pool, int key, int add);
 void func_00299EE0(OpusPool *pool, int key);
 int func_0029A110(int key);
@@ -3624,7 +3626,6 @@ void func_002A2C68(void);
 u16 *func_002A3600(ScriptThread *c, u16 *pc);
 void func_002A3B38(void);
 s32 op_chara_hsv_size_get(Chr *a);
-void func_002A4318(s32 a, s16 b, void *out);
 void opus_all_clut_dispose(void);
 u32 func_002A5488(const HeapCfg *config);
 s32 func_002AE200(ScriptThread *thread);
@@ -3860,8 +3861,6 @@ void op_md_tex0_change_limit(OmdH *model, u64 b, s32 c, s32 d); /* DS(R)L32 extr
 void *func_002CD590(void *shape, ShapeDrawParams *draw);
 void func_002CEDD8(ShapeAnimation *address, s64 value, int first, int last);
 void func_002CEE70(ShapeAnimation *a, s32 b, s32 c, s32 d, s32 e);
-struct OpD07A0Out;
-void func_002D07A0(int a0, s16 id, struct OpD07A0Out *out);
 void func_002D20D0(void (*fn)(void));
 void func_002D2F20(s32 port, s32 slot, W10PadInfo *info); /* DEBT(TYPE): asm reads (int a, int b); C callers c_2D2F20.c:64 pass 3 */
 void func_002D34E8(s32 port, s32 slot, W10PadInfo *info);

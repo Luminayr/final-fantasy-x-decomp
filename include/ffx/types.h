@@ -1876,16 +1876,6 @@ enum {
     OMD_G4, OMD_G4L, OMD_GT4, OMD_GT4L
 };
 
-typedef struct OpD07A0Out {
-    u64 q0;
-    u32 w8;
-    u32 wC;
-    u32 w10;
-    u32 w14;
-    u8 b18;
-    u8 b19;
-} OpD07A0Out;
-
 typedef struct OmdPrimH {
     s8 flag;
     s8 ptype;
