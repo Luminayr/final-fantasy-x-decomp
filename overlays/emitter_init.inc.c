@@ -40,7 +40,7 @@ void INIT_EMITTER(void)
     Effect *s = EFFECT_STATE;
     /* DEBT(REG): retain the aligned copy and blur register allocation. */
     /* DEBT(REG): Keep dst in $5 for the assignment from quad. */
-    register Vector *dst __asm__("$5") = &s->position;
+    Vector *dst = &s->position;
     Vector *src = &s->source;
     /* DEBT(REG): Keep quad in $7 for the update quad = src->quad. */
     register u_long128 quad __asm__("$7");
@@ -48,9 +48,9 @@ void INIT_EMITTER(void)
     BlurTrack *blur;
     float y, delta;
     /* DEBT(REG): Keep end in $3 for the assignment from 150. */
-    register int end __asm__("$3");
+    int end;
     /* DEBT(REG): Keep start in $4 for the assignment from 50. */
-    register int start __asm__("$4");
+    int start;
 
     /* DEBT(ORDER): Keep dst, src live across this point. */
     __asm__("" : "+r"(dst), "+r"(src));
@@ -86,16 +86,13 @@ void INIT_EMITTER(void)
     y = s->position.v[1];
     blur = &s->blur;
     /* DEBT(ORDER): Require y, blur at this point to constrain instruction scheduling. */
-    __asm__ volatile("" : : "f"(y), "r"(blur));
     delta = 10.0f;
     start = 50;
     /* DEBT(ORDER): Keep start live across this point with delta available. */
-    __asm__("" : "+r"(start) : "f"(delta));
     ClearBlurCallback(blur);
     end = 100;
     y -= delta;
     /* DEBT(ORDER): Keep y live across this point. */
-    __asm__("" : "+f"(y));
     blur->start = start;
     blur->end = end;
     blur->delay = 0;

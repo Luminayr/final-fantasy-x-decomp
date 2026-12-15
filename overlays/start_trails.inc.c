@@ -48,7 +48,6 @@ void START_TRAILS(void)
         float *roll;
         float angle = state->angles[0] + -1.5707964f;
         /* DEBT(ORDER): Keep pitch live across this point. */
-        __asm__("" : "+r"(pitch));
         if (angle > 3.1415927f)
             angle -= 6.2831855f;
         else if (angle < -3.1415927f)

@@ -52,7 +52,6 @@ void CENTER_FUNCTION(CenterCommand *cmd)
     for (; i < group->count; i++) {
         Target *target = &group->targets[i];
         /* DEBT(ORDER): Keep target live across this point. */
-        __asm__("" : "+r"(target));
         MsGetChrBtlPos(target->actor, buffers.position);
         OVL_VEC3_OP("vsub", buffers.position, buffers.position, frame->origin);
         OVL_VEC3_OP("vadd", buffers.sum, buffers.sum, buffers.position);

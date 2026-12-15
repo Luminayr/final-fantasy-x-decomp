@@ -100,9 +100,9 @@ void P1_MD_3078_FUNC(void *omdArg, void *reqArg, void *arg2, void *arg3Arg, void
         spr->alpha_hi = omd->alpha_hi;
     }
     {
-        register u_long128 q30 __asm__("$3") = env->q30;
+        u_long128 q30 = env->q30;
         register unsigned long r5 __asm__("$5") = 5UL;
-        register unsigned long r42 __asm__("$4") = 0x42UL;
+        unsigned long r42 = 0x42UL;
         unsigned long r8 = 8UL;
         spr->alpha_reg = r42;
         spr->env_q30 = q30;

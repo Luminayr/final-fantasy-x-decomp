@@ -54,7 +54,7 @@ void PARTICLE_UPDATE(void)
             float *dst = &p->angles[2];
             /* DEBT(REG): Keep angle in $f0 for the assignment from ANGLE(velocity, 2). */
             /* DEBT(REG): Keep spin in $f1 for the assignment from SPIN(velocity, 2). */
-            register float angle __asm__("$f0"), spin __asm__("$f1");
+            float angle, spin __asm__("$f1");
             float next;
             spin = SPIN(velocity, 2);
             angle = ANGLE(velocity, 2);

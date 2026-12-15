@@ -16,7 +16,7 @@ u16 P1_MD_5F98_FUNC(void *omdArg, void *reqArg, void *arg2, void *arg3Arg)
     P1MdOmd *omd;
     P1MdArg3 *arg3;
     register P1MdReq *req __asm__("$18");
-    register P1MdSpr *spr __asm__("$20");
+    P1MdSpr *spr;
     register void *nrm_buf __asm__("$21");
     register P1MdPrim *prim __asm__("$24");
     register void *vtx_buf __asm__("$25");
@@ -28,9 +28,8 @@ u16 P1_MD_5F98_FUNC(void *omdArg, void *reqArg, void *arg2, void *arg3Arg)
     __asm__ volatile(""); /* DEBT(ORDER): place sd ra after move s0, a0 and before sd s5..s3 */
 
     spr = func_002B3888(0x1800);
-    __asm__("" : "+r"(spr)); /* DEBT(CSE): keep spr in $s4 */
     {
-        register u32 f __asm__("$2") = omd->flags;
+        u32 f = omd->flags;
         omd->flags = f | 4;
     }
     req = func_002B73D8(omd, req, spr);

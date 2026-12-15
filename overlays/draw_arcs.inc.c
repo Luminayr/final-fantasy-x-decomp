@@ -83,13 +83,12 @@ static inline void load_angle(long angle, float *table)
     /* DEBT(REG): Keep x in $2 for the assignment from 0x3ffc. */
     register s32 x __asm__("$2");
     /* DEBT(REG): Keep z in $3 for the assignment from (x + 4096) & 0x3ffc. */
-    register s32 z __asm__("$3");
+    s32 z;
     /* DEBT(REG): Keep packed in $3 for the VU0_QMTC2 operands. */
-    register u_long128 packed __asm__("$3");
+    u_long128 packed;
     /* DEBT(REG): Keep sines in $4 for the MIPS_ADD operands. */
     register float *sines __asm__("$4") = table;
     /* DEBT(FAKE): The empty template supplies x through the constrained inputs shifted. */
-    __asm__("" : "=r"(x) : "0"(shifted));
     x &= 0x3ffc;
     z = (x + 4096) & 0x3ffc;
     /* DEBT(FAKE): MIPS_ADD explicitly selects the instruction for x, x, sines. */
@@ -118,7 +117,6 @@ static inline void write_vertex(u8 *out_arg, Arc *arc_arg, ArcBuffer *buf)
     /* DEBT(REG): Keep col in $2 for the MMI_OP2Z operands. */
     register u_long128 col __asm__("$2");
     /* DEBT(ORDER): Require out, arc at this point to constrain instruction scheduling. */
-    __asm__("" : : "r"(out), "r"(arc));
     VU0_OP("vmulax.xyzw ACC, $vf16, $vf31x");
     VU0_OP("vmadday.xyzw ACC, $vf17, $vf31y");
     VU0_OP("vmaddaz.xyzw ACC, $vf18, $vf31z");
@@ -134,9 +132,8 @@ static inline void write_vertex(u8 *out_arg, Arc *arc_arg, ArcBuffer *buf)
     *(u_long128 *)out = col;
     {
         /* DEBT(REG): Keep alpha in $2 for the assignment to out[12]. */
-        register int alpha __asm__("$2") = *(s8 *)&buf->alpha;
+        int alpha = *(s8 *)&buf->alpha;
         /* DEBT(ORDER): Keep alpha live across this point. */
-        __asm__("" : "+r"(alpha));
         out[12] = alpha;
     }
 }
@@ -145,7 +142,7 @@ static inline void write_vertex(u8 *out_arg, Arc *arc_arg, ArcBuffer *buf)
 static inline void flush(ArcBuffer *buf, int vertex_count, int swap_buffers)
 {
     /* DEBT(REG): Keep start in $7 for the assignment from buf->last. */
-    register u8 *start __asm__("$7");
+    u8 *start;
     /* DEBT(REG): Keep cur in $2 for the update cur = buf->cur. */
     register u8 *cur __asm__("$2");
     /* DEBT(REG): Keep diff in $6 for the assignment from cur - start. */
@@ -162,31 +159,27 @@ static inline void flush(ArcBuffer *buf, int vertex_count, int swap_buffers)
     cur = buf->cur;
     diff = cur - start;
     /* DEBT(ORDER): Keep diff live across this point. */
-    __asm__ volatile("" : "+r"(diff));
     start -= 16;
     MMI_SQ_ZERO(0, start);
     {
         s32 neg1;
         s32 qwc;
         /* DEBT(REG): Keep hi in $4 for the assignment from 0x70000000. */
-        register u32 hi __asm__("$4");
+        u32 hi;
         /* DEBT(REG): Keep tag in $6 for the assignment from (qwc >> 4) + hi. */
         register u32 tag __asm__("$6");
         /* DEBT(REG): only the mid-buffer path holds the comparison value in v0. */
         if (swap_buffers) {
             /* DEBT(REG): Keep loop_neg1 in $2 for the assignment to neg1. */
-            register s32 loop_neg1 __asm__("$2") = -1;
+            s32 loop_neg1 = -1;
             /* DEBT(ORDER): Keep loop_neg1 live across this point. */
-            __asm__ volatile("" : "+r"(loop_neg1));
             neg1 = loop_neg1;
         } else {
             neg1 = -1;
             /* DEBT(ORDER): Keep neg1 live across this point. */
-            __asm__ volatile("" : "+r"(neg1));
         }
         qwc = diff + 15;
         /* DEBT(ORDER): Keep qwc live across this point. */
-        __asm__ volatile("" : "+r"(qwc));
         hi = 0x70000000;
         if (diff > neg1)
             qwc = diff;
@@ -244,11 +237,11 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
     func_002DA610(0, 0);
     {
         /* DEBT(REG): Keep point in $3 for the value 0x2024400000000001UL. */
-        register u_long64 point __asm__("$3") = 0x2024400000000001UL;
+        u_long64 point = 0x2024400000000001UL;
         /* DEBT(REG): Keep line in $2 for the assignment from 0x2025400000000001UL. */
-        register u_long64 line __asm__("$2");
+        u_long64 line;
         /* DEBT(REG): Keep reglist in $4 for the assignment from 0x41. */
-        register u_long64 reglist __asm__("$4");
+        u_long64 reglist;
         /* DEBT(REG): Keep tags in $7 for the assignment from reglist. */
         register u_long64 *tags __asm__("$7") = (u_long64 *)&buf->point_tag;
         /* DEBT(ORDER): Keep point, tags live across this point. */
@@ -284,7 +277,7 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
             /* DEBT(REG): Keep subdivision in $6 for the assignment from rounded >> 4. */
             register int subdivision __asm__("$6");
             /* DEBT(REG): Keep sweep in $5 for the update sweep = arc->sweep. */
-            register int sweep __asm__("$5");
+            int sweep;
             /* DEBT(REG): Keep sines in $4 for the assignment from D_004F4610. */
             register float *sines __asm__("$4");
             /* DEBT(REG): Keep out in $9 for the assignment from buf->cur. */
@@ -301,7 +294,6 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
                 else {
                     int full = 128;
                     /* DEBT(ORDER): Keep full live across this point. */
-                    __asm__("" : "+r"(full));
                     buf->alpha = full;
                 }
                 if (!paused)
@@ -311,16 +303,15 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
                 arc->phase += arc->phase_step;
             {
                 /* DEBT(REG): Keep phase in $4 for the assignment from 0xfff. */
-                register int phase __asm__("$4") = (u16)arc->phase;
+                int phase = (u16)arc->phase;
                 /* DEBT(REG): Keep rounded in $3 for the assignment from sweep + 15. */
                 register int rounded __asm__("$3");
                 int negative = -1;
                 sweep = arc->sweep;
                 /* DEBT(ORDER): Keep negative live across this point. */
-                __asm__("" : "+r"(negative));
                 {
                     /* DEBT(REG): Keep nonnegative in $2 for the test (nonnegative). */
-                    register int nonnegative __asm__("$2") = sweep > negative;
+                    int nonnegative = sweep > negative;
                     rounded = sweep + 15;
                     /* DEBT(ORDER): Keep rounded live across this point with nonnegative available. */
                     __asm__("" : "+r"(rounded) : "r"(nonnegative));
@@ -340,13 +331,12 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
                     subdivision = 32;
                 {
                     /* DEBT(REG): Keep step in $2 for the assignment from sweep / subdivision. */
-                    register int step __asm__("$2");
+                    int step;
                     int delta;
                     buf->segments = subdivision;
                     step = sweep / subdivision;
                     delta = 128 / subdivision;
                     /* DEBT(ORDER): Require step, delta at this point to constrain instruction scheduling. */
-                    __asm__("" : : "r"(step), "r"(delta));
                     buf->angle_step = step;
                     /* DEBT(ORDER): Keep delta live across this point with buf->angle_step available. */
                     __asm__("" : "+r"(delta) : "m"(buf->angle_step));
@@ -361,7 +351,6 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
             VU0_OP_NR("nop");
             func_002B37A0();
             /* DEBT(FAKE): The empty template supplies sines without an instruction defining the output. */
-            __asm__("" : "=r"(sines));
 #endif
             out = buf->cur;
             buf->last = out;
@@ -380,7 +369,6 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
                     VU0_LQC2(28, 0, arc);
                     angle_step = buf->angle_step;
                     /* DEBT(ORDER): Keep angle_step live across this point. */
-                    __asm__("" : "+r"(angle_step));
                     do {
                         int alpha;
                         /* DEBT(ORDER): Keep angle live across this point with angle_step available. */
@@ -416,7 +404,6 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
                     } while (--segments);
                 }
                 /* DEBT(ORDER): Keep out live across this point. */
-                __asm__ volatile("" : "+r"(out));
             } else {
                 /* DEBT(ORDER): Keep segments, angle live across this point. */
                 __asm__ volatile("" : "+r"(segments), "+r"(angle));
@@ -439,7 +426,6 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
             __asm__("" : "+r"(arc_index));
             buf->cur = out;
             /* DEBT(ORDER): Prevent memory operations from moving across this point. */
-            __asm__ volatile("" : : : "memory");
             {
                 /* DEBT(REG): Keep below_batch_size in $5 for the test (!below_batch_size). */
                 register int below_batch_size __asm__("$5") = vertex_count < 32;
