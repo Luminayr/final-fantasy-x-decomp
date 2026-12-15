@@ -656,6 +656,14 @@ void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera
 void func_002A8460(OpWeaponTrail *l, int history, int subdivisions, int segments);
 int MsDetachWeapon(int a, int b);
 
+/* The second bone matrix spans the regular m80 and mC0 scratch slots. */
+typedef struct {
+    float root[4][4];
+    float first[4][4];
+    float reserved80[2][4];
+    float second[4][4];
+} OpTrailTransforms;
+
 u16 *func_002A81D0(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
@@ -688,14 +696,13 @@ u16 *func_002A81D0(ScriptThread *th, u16 *pc)
                 c = owu_chr_hd[sub->characterId];
             }
             if (c != 0) {
-                u8 *m40 = (u8 *)th + 0x40;
-                u8 *mA0 = (u8 *)th + 0xA0;
-                Ch_GetRootGlobalMatrix(c, th);
-                opus_get_bone_matrix(m40, c, sub->data.shadow.firstBone);
-                opus_get_bone_matrix(mA0, c, sub->data.shadow.secondBone);
-                func_002B56D8(m40, th, m40);
-                func_002B56D8(mA0, th, mA0);
-                op_2point_shadow(sub->pBC, (u8 *)th + 0x70, (u8 *)th + 0xD0);
+                OpTrailTransforms *matrices = (OpTrailTransforms *)th;
+                Ch_GetRootGlobalMatrix(c, matrices->root);
+                opus_get_bone_matrix(matrices->first, c, sub->data.shadow.firstBone);
+                opus_get_bone_matrix(matrices->second, c, sub->data.shadow.secondBone);
+                func_002B56D8(matrices->first, matrices->root, matrices->first);
+                func_002B56D8(matrices->second, matrices->root, matrices->second);
+                op_2point_shadow(sub->pBC, matrices->first[3], matrices->second[3]);
             }
         }
         pc += 1;
@@ -1337,28 +1344,28 @@ u16 *opu_et_ovl(ScriptThread *th, u16 *pc)
 
 u16 *opu_et_etc(ScriptThread *th, u16 *pc)
 {
-    u8 *obj300 = (u8 *)th + 0x300;
+    OpusPool *pool = &th->pool;
     ScriptSub *sub = th->sub;
     u8 chrid = sub->characterId;
     Chr *chr = owu_chr_hd[chrid];
-    register u16 mask __asm__("$18");
+    register u16 mask __asm__("$18"); /* DEBT(REG): preserve the status mask in s2 across calls */
 
     switch ((s16)(pc[1] - 1)) {
     case 0:
-        obj300[0x3A]++;
-        if (obj300[0x3A] >= 0xFA) {
-            obj300[0x3A] = 0xFA;
+        pool->genkoCounter++;
+        if (pool->genkoCounter >= 0xFA) {
+            pool->genkoCounter = 0xFA;
         }
         pc += 2;
         break;
     case 1:
-        if (obj300[0x3A] != 0) {
-            obj300[0x3A]--;
+        if (pool->genkoCounter != 0) {
+            pool->genkoCounter--;
         }
         pc += 2;
         break;
     case 2:
-        if (obj300[0x3A] >= 10) {
+        if (pool->genkoCounter >= 10) {
             pc = opusJumpAt(pc, 2);
         } else {
             pc += 3;
@@ -1403,13 +1410,14 @@ u16 *opu_et_etc(ScriptThread *th, u16 *pc)
         pc += 2;
         break;
     case 12: {
-        register int i __asm__("$5") = opus_get_weapon_index_by_chrid(chrid);
-        register HandlePool *hp __asm__("$3");
+        register int i __asm__("$5") = opus_get_weapon_index_by_chrid(chrid); /* DEBT(REG): reuse a1 for both weapon lookups */
+        register HandlePool *hp __asm__("$3"); /* DEBT(REG): keep the pool base in v1 across the branch */
         u8 *ap;
-        __asm__ volatile("" : "+r"(i));
+        __asm__ volatile("" : "+r"(i)); /* DEBT(ORDER): move the index before loading the pool base */
         hp = &D_00703E20;
+        /* DEBT(FAKE): preserve base-first addu operands for the weapon slot lookup. */
         __asm__("sll %0, %2, 2\n\taddu %0, %1, %0" : "=&r"(ap) : "r"(hp), "r"(i));
-        chr = *(Chr **)(ap + 0x10);
+        chr = *(Chr **)(ap + offsetof(HandlePool, weapon));
         if (chr == 0) {
             pc += 3;
         } else {
@@ -1439,15 +1447,15 @@ check_status:
         if (func_00110758(chr) != 0) {
             pc = opusJumpAt(pc, 2);
         } else {
-            register int idx __asm__("$5") = opus_get_chr_status_index(chr, 0, 0);
+            register int idx __asm__("$5") = opus_get_chr_status_index(chr, 0, 0); /* DEBT(REG): move the status result to a1 before the sign test */
             if (idx < 0) {
                 pc = opusJumpAt(pc, 2);
             } else {
-                int off = idx << 5;
-                register u16 gflags __asm__("$5") = D_00704010;
-                register int hit __asm__("$2");
+                OpCharacterStatus *status = &owu_chr_status[idx];
+                register u16 gflags __asm__("$5") = D_00704010; /* DEBT(REG): reuse a1 after computing the status address */
+                register int hit __asm__("$2"); /* DEBT(REG): combine and test flags in v0 */
                 mask |= 0x4020;
-                hit = mask & (((OpCharacterStatus *)((u8 *)owu_chr_status + off))->flags | gflags);
+                hit = mask & (status->flags | gflags);
                 if (hit != 0) {
                     pc = opusJumpAt(pc, 2);
                 } else {

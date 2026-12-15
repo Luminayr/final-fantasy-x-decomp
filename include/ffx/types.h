@@ -5129,7 +5129,7 @@ typedef union OpusResource {
 typedef struct OpusPool {
     IdList slots;
     u16 cur_used;
-    u8 b3A;
+    u8 genkoCounter;            /* op_et_battle_genko_counter_get, capped at 250 */
     s8 breakSlots;              /* one bit per active MDC break buffer */
     u8 pad3C[4];
     float initialVector[4];

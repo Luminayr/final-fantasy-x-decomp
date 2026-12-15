@@ -539,7 +539,7 @@ void func_0029B818(void) {
 }
 
 int op_et_battle_genko_counter_get(void) {
-    return D_0054D5E8[0]->b3A;
+    return D_0054D5E8[0]->genkoCounter;
 }
 
 int func_0029B830(int a) {

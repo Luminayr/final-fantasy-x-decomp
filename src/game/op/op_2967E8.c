@@ -817,7 +817,7 @@ void op_et_battle_effect_init(void) {
     D_00704012 = 1;
     op_ovl_effect_free();
     if (D_0054D5E8[0] != 0) {
-        D_0054D5E8[0]->b3A = 0;
+        D_0054D5E8[0]->genkoCounter = 0;
     }
 }
 
