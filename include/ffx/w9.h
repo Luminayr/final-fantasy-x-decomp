@@ -32,21 +32,6 @@ typedef struct Wkb2 {
 typedef struct QueueReq { u8 type; u8 pad1[7]; int w8; } QueueReq;
 
 /*W9STRUCTS*/
-typedef struct Wkf8fCf14f18 {
-    u8 pad0[0x8];
-    float f8;
-    float fC;
-    u8 pad10[0x4];
-    float f14;
-    float f18;
-} Wkf8fCf14f18;
-
-typedef struct Wkw0w4w8 {
-    int w0;
-    int w4;
-    int w8;
-} Wkw0w4w8;
-
 typedef struct Wkh0h2 {
     s16 h0;
     s16 h2;

@@ -678,21 +678,6 @@ extern void *D_00303550;
 extern float eff_sin_t[];
 
 
-#define MUL_COL_272A28(dst_p, src_p, mng_p) { \
-        register void *_d __asm__("$16") = (dst_p); /* DEBT(REG): retain the packed draw color destination in s0. */ \
-        void *_s = (src_p); \
-        void *_m = (mng_p); \
-        __asm__ volatile("ld $8, 0(%0)" : : "r"(_s), "r"(_m), "r"(_d) : "$8", "memory"); \
-        __asm__ volatile("ld $9, 0(%0)" : : "r"(_m), "r"(_s) : "$9", "memory"); \
-        __asm__ volatile("pextlh $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("pextlh $9, $0, $9" : : : "$9"); \
-        __asm__ volatile("pmulth $8, $8, $9" : : : "$8"); \
-        __asm__ volatile("psrlw $8, $8, 19" : : : "$8"); \
-        __asm__ volatile("ppach $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("ppacb $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
-    }
-
 void func_00272A28(ScriptWork *base, YanagiWaveKey *k, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
@@ -761,7 +746,7 @@ void func_00272A28(ScriptWork *base, YanagiWaveKey *k, T6_PrEnt *ctx)
             }
         }
     }
-    MUL_COL_272A28(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
+    MMI_MUL_COLOR(draw.color.channel, SLOT_WORK(ParticleColor16, base, ctx, 0), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }
@@ -1199,7 +1184,7 @@ void func_002735F8(ScriptWork *base_, YanagiGridKey *k_, T6_PrEnt *ctx_)
         ofs[0] = (float)((double)ofs[0] - func_002E8D40((double)ofs[0], (double)stepx));
         ofs[2] = (float)((double)ofs[2] - func_002E8D40((double)ofs[2], (double)stepz));
     }
-    MMI_MUL_COLOR(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
+    MMI_MUL_COLOR(draw.color.channel, SLOT_WORK(ParticleColor16, base, ctx, 0), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }

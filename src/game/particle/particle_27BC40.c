@@ -1,65 +1,51 @@
 /* tu_303 0x27bc40-0x27ed88: low; unk_27BC40 (config/tu_map.tsv) */
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
 #include "common.h"
+#include "vu0.h"
 #include "ffx/model_draw.h"
 #include "ffx/r6.h"
 #include "ffx/w9.h"
 #include "ffx/q6.h"
 #include "ffx/t6.h"
+#include "ffx/particle_scroll.h"
 #include "ffx/u4.h"
 #include "ffx/v6.h"
 #include "ffx/g4.h"
 
-void func_0027BC40(R6Src *s, R6Dst *d) {
-    d->f4 = s->f8;
+void func_0027BC40(ParticleScrollKey *s, ParticleScrollWork *d) {
+    d->uv.u = s->delta.u;
     d->src = s;
-    d->f10 = s->f14;
-    d->f8 = d->fC = d->f14 = d->f18 = 0.0f;
+    d->uv.v = s->delta.v;
+    d->uv.vu = d->uv.au = d->uv.vv = d->uv.av = 0.0f;
 }
 
-void func_0027BC70(char *base, T6_PrEnt *ctx) {
-    Wkw0w4w8 *w = SLOT_WORK(Wkw0w4w8, base, ctx, 2);
+void func_0027BC70(ScriptWork *base, T6_PrEnt *ctx) {
+    ParticleScrollWork *w = SLOT_WORK(ParticleScrollWork, base, ctx, 2);
 
-    w->w0 = 0;
+    w->src = 0;
 }
 
-void func_0027BC88(char *base, T6_PrEnt *ctx) {
-    Wkf8fCf14f18 *w = SLOT_WORK(Wkf8fCf14f18, base, ctx, 2);
+void func_0027BC88(ScriptWork *base, T6_PrEnt *ctx) {
+    ParticleScrollWork *w = SLOT_WORK(ParticleScrollWork, base, ctx, 2);
 
-    w->f8 = w->fC = w->f14 = w->f18 = 0.0f;
+    w->uv.vu = w->uv.au = w->uv.vv = w->uv.av = 0.0f;
 }
 
 void func_0027BCB0(void) {
 }
 
-extern double func_002E8D40(double, double);
 extern u8 *D_006A3BCC;
 extern void *D_00303550;
 
 
-#define MUL_COL_27BCB8(dst_p, src_p, mng_p) { \
-        void *_s = (src_p); \
-        void *_m = (mng_p); \
-        void *_d = (dst_p); \
-        __asm__ volatile("ld $8, 0(%0)" : : "r"(_s), "r"(_m), "r"(_d) : "$8", "memory"); \
-        __asm__ volatile("ld $9, 0(%0)" : : "r"(_m), "r"(_s) : "$9", "memory"); \
-        __asm__ volatile("pextlh $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("pextlh $9, $0, $9" : : : "$9"); \
-        __asm__ volatile("pmulth $8, $8, $9" : : : "$8"); \
-        __asm__ volatile("psrlw $8, $8, 19" : : : "$8"); \
-        __asm__ volatile("ppach $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("ppacb $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
-    }
-
-void func_0027BCB8(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
+void func_0027BCB8(ScriptWork *base, ParticleScrollKey *k, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     float mat[16] __attribute__((aligned(16)));
-    R6Dst *w;
+    ParticleScrollWork *w;
     OmdH *mdl;
 
-    w = SLOT_WORK(R6Dst, base, ctx, 2);
+    w = SLOT_WORK(ParticleScrollWork, base, ctx, 2);
     if (k->resIdx == 0xFFFF) {
         return;
     }
@@ -68,27 +54,16 @@ void func_0027BCB8(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
         func_0027BC40(k, w);
     }
     if (D_006A3BC4 == 0) {
-        if (k->triggerTime == (u32)base->frameTime) {
-            w->f8 += k->fC;
-            w->fC += k->f10;
-            w->f14 += k->f18;
-            w->f18 += k->f1C;
-        }
-        w->f8 += w->fC;
-        w->f4 += w->f8;
-        w->f14 += w->f18;
-        w->f10 += w->f14;
-        w->f4 = (float)func_002E8D40((double)w->f4, 32768.0);
-        w->f10 = (float)func_002E8D40((double)w->f10, 32768.0);
+        ADVANCE_PARTICLE_UV(w, k, k->triggerTime == (u32)base->frameTime);
     }
-    MUL_COL_27BCB8(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
+    MMI_MUL_COLOR(draw.color.channel, SLOT_WORK(ParticleColor16, base, ctx, 0), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }
     draw.flags = 0;
-    if (k->flags22 & 2) {
+    if (k->flags & 2) {
         draw.flags = 4;
-    } else if (k->flags22 & 1) {
+    } else if (k->flags & 1) {
         draw.flags = 0x80;
     }
     if (!(mdl->flag & 1)) {
@@ -97,13 +72,13 @@ void func_0027BCB8(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
     if (!(mdl->flag & 2)) {
         draw.flags |= 0x10;
     }
-    if (k->b23 != 0) {
+    if (k->enable200 != 0) {
         draw.flags |= 0x200;
     }
-    if (k->b24 != 0) {
+    if (k->enable100 != 0) {
         draw.flags |= 0x100;
     }
-    if (k->b25 != 0) {
+    if (k->useMatrix != 0) {
         draw.flags = (draw.flags & ~0x10) | 0x2000;
         draw.x30 = mat;
         func_002DCE38(mat, D_006A39B0, base->m10);
@@ -111,16 +86,16 @@ void func_0027BCB8(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
         draw.x30 = 0;
     }
     draw.workBuffer = D_00303550;
-    if (k->u20.drawIdByte == 0xFF) {
+    if (k->drawId.low == 0xFF) {
         draw.drawId = omdDrawId(mdl);
     } else {
-        draw.drawId = k->u20.drawId;
+        draw.drawId = k->drawId.value;
     }
     draw.x0A = 0;
     draw.x0C.word = 0;
-    draw.uv.offset.u = (s32)(w->f4 * 65536.0f);
-    draw.uv.offset.v = (s32)(w->f10 * 65536.0f);
-    if (k->b26 != 0) {
+    draw.uv.offset.u = (s32)(w->uv.u * 65536.0f);
+    draw.uv.offset.v = (s32)(w->uv.v * 65536.0f);
+    if (k->useExtraWork != 0) {
         draw.x44 = SLOT_WORK(u8, base, ctx, 3);
     } else {
         draw.x44 = 0;
@@ -137,23 +112,23 @@ void func_0027BCB8(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
     D_006A3BCC = op1_md_draw(mdl, &draw);
 }
 
-void func_0027C028(R6Src *s, R6Dst *d) {
-    d->f4 = s->f8;
+void func_0027C028(ParticleScrollKey *s, ParticleScrollWork *d) {
+    d->uv.u = s->delta.u;
     d->src = s;
-    d->f10 = s->f14;
-    d->f8 = d->fC = d->f14 = d->f18 = 0.0f;
+    d->uv.v = s->delta.v;
+    d->uv.vu = d->uv.au = d->uv.vv = d->uv.av = 0.0f;
 }
 
-void func_0027C058(char *base, T6_PrEnt *ctx) {
-    Wkw0w4w8 *w = SLOT_WORK(Wkw0w4w8, base, ctx, 2);
+void func_0027C058(ScriptWork *base, T6_PrEnt *ctx) {
+    ParticleScrollWork *w = SLOT_WORK(ParticleScrollWork, base, ctx, 2);
 
-    w->w0 = 0;
+    w->src = 0;
 }
 
-void func_0027C070(char *base, T6_PrEnt *ctx) {
-    Wkf8fCf14f18 *w = SLOT_WORK(Wkf8fCf14f18, base, ctx, 2);
+void func_0027C070(ScriptWork *base, T6_PrEnt *ctx) {
+    ParticleScrollWork *w = SLOT_WORK(ParticleScrollWork, base, ctx, 2);
 
-    w->f8 = w->fC = w->f14 = w->f18 = 0.0f;
+    w->uv.vu = w->uv.au = w->uv.vv = w->uv.av = 0.0f;
 }
 
 void func_0027C098(void) {
@@ -161,17 +136,17 @@ void func_0027C098(void) {
 
 extern u8 D_006A3960[];
 
-void func_0027C0A0(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
+void func_0027C0A0(ScriptWork *base, ParticleScrollKey *k, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     float mat0[16] __attribute__((aligned(16)));
     float mat1[16] __attribute__((aligned(16)));
     float mat2[16] __attribute__((aligned(16)));
     float mat3[16] __attribute__((aligned(16)));
-    R6Dst *w;
+    ParticleScrollWork *w;
     OmdH *mdl;
 
-    w = SLOT_WORK(R6Dst, base, ctx, 2);
+    w = SLOT_WORK(ParticleScrollWork, base, ctx, 2);
     if (k->resIdx == 0xFFFF) {
         return;
     }
@@ -180,20 +155,9 @@ void func_0027C0A0(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
         func_0027C028(k, w);
     }
     if (D_006A3BC4 == 0) {
-        if (k->triggerTime == (u32)base->frameTime) {
-            w->f8 += k->fC;
-            w->fC += k->f10;
-            w->f14 += k->f18;
-            w->f18 += k->f1C;
-        }
-        w->f8 += w->fC;
-        w->f4 += w->f8;
-        w->f14 += w->f18;
-        w->f10 += w->f14;
-        w->f4 = (float)func_002E8D40((double)w->f4, 32768.0);
-        w->f10 = (float)func_002E8D40((double)w->f10, 32768.0);
+        ADVANCE_PARTICLE_UV(w, k, k->triggerTime == (u32)base->frameTime);
     }
-    MUL_COL_27BCB8(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
+    MMI_MUL_COLOR(draw.color.channel, SLOT_WORK(ParticleColor16, base, ctx, 0), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }
@@ -205,9 +169,9 @@ void func_0027C0A0(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
     func_002DCE38(mat0, mat2, base->m10);
     func_002DCE38(mat1, D_006A3AB0, mat0);
     draw.flags = 0;
-    if (k->flags22 & 2) {
+    if (k->flags & 2) {
         draw.flags = 4;
-    } else if (k->flags22 & 1) {
+    } else if (k->flags & 1) {
         draw.flags = 0x80;
     }
     if (!(mdl->flag & 1)) {
@@ -216,13 +180,13 @@ void func_0027C0A0(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
     if (!(mdl->flag & 2)) {
         draw.flags |= 0x10;
     }
-    if (k->b23 != 0) {
+    if (k->enable200 != 0) {
         draw.flags |= 0x200;
     }
-    if (k->b24 != 0) {
+    if (k->enable100 != 0) {
         draw.flags |= 0x100;
     }
-    if (k->b25 != 0) {
+    if (k->useMatrix != 0) {
         draw.flags = (draw.flags & ~0x10) | 0x2000;
         draw.x30 = mat3;
         func_002DCE38(mat3, D_006A39B0, mat0);
@@ -230,16 +194,16 @@ void func_0027C0A0(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
         draw.x30 = 0;
     }
     draw.workBuffer = D_00303550;
-    if (k->u20.drawIdByte == 0xFF) {
+    if (k->drawId.low == 0xFF) {
         draw.drawId = omdDrawId(mdl);
     } else {
-        draw.drawId = k->u20.drawId;
+        draw.drawId = k->drawId.value;
     }
     draw.x0A = 0;
     draw.x0C.word = 0;
-    draw.uv.offset.u = (s32)(w->f4 * 65536.0f);
-    draw.uv.offset.v = (s32)(w->f10 * 65536.0f);
-    if (k->b26 != 0) {
+    draw.uv.offset.u = (s32)(w->uv.u * 65536.0f);
+    draw.uv.offset.v = (s32)(w->uv.v * 65536.0f);
+    if (k->useExtraWork != 0) {
         draw.x44 = SLOT_WORK(u8, base, ctx, 3);
     } else {
         draw.x44 = 0;
@@ -438,7 +402,6 @@ void func_0027C8B0(int *a) {
     func_00270C78(a);
 }
 
-#include "vu0.h"
 extern void op_rot_m_z(void *, void *, float);
 
 void func_0027C8B8(Particle *p, ParticleTrackKey *k, ParticleTrackWork *s)

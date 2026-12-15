@@ -5,7 +5,7 @@
 #include "ffx/w9.h"
 #include "ffx/q6.h"
 #include "ffx/t6.h"
-#include "ffx/r6.h" /* needed by t6.h (R6Fvec) */
+#include "ffx/r6.h"
 #include "ffx/u4.h"
 #include "ffx/v6.h"
 #include "../particle_angle.h"

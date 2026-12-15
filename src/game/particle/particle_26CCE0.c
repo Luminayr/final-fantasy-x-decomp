@@ -218,21 +218,6 @@ void func_0026D310(ScriptWorkRows *storage)
     func_002DCE08(work->m50[3], D_006A3AB0, &work->position);
 }
 
-#define PPP_MUL_COL(dst_p, src_p, mng_p) { \
-        void *_s = (src_p); \
-        void *_m = (mng_p); \
-        void *_d = (dst_p); \
-        __asm__ volatile("ld $8, 0(%0)" : : "r"(_s), "r"(_m), "r"(_d) : "$8", "memory"); \
-        __asm__ volatile("ld $9, 0(%0)" : : "r"(_m), "r"(_s) : "$9", "memory"); \
-        __asm__ volatile("pextlh $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("pextlh $9, $0, $9" : : : "$9"); \
-        __asm__ volatile("pmulth $8, $8, $9" : : : "$8"); \
-        __asm__ volatile("psrlw $8, $8, 19" : : : "$8"); \
-        __asm__ volatile("ppach $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("ppacb $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
-    }
-
 void func_0026D3A8(ScriptWork *base, ParticleModelKey *param, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
@@ -241,7 +226,7 @@ void func_0026D3A8(ScriptWork *base, ParticleModelKey *param, T6_PrEnt *ctx)
     if (param->resIdx == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
+    MMI_MUL_COLOR(draw.color.channel, SLOT_WORK(ParticleColor16, base, ctx, 0), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }
@@ -280,7 +265,7 @@ void func_0026D500(ScriptWork *base, ParticleDrawIdKey *param, T6_PrEnt *ctx)
     if (param->resIdx == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
+    MMI_MUL_COLOR(draw.color.channel, SLOT_WORK(ParticleColor16, base, ctx, 0), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }
@@ -332,7 +317,7 @@ void func_0026D670(ScriptWork *base, ParticleUvKey *param, T6_PrEnt *ctx)
     if (param->resIdx == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.color.channel, base->data + slot[0], ppvMng->scale);
+    MMI_MUL_COLOR(draw.color.channel, base->data + slot[0], ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }

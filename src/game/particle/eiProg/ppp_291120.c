@@ -384,21 +384,6 @@ void name(V2Vec4 *pos, V2Vec4 *color, ScriptWorkRef *ref) \
 
 DEFINE_MODEL_LIGHT(func_00291C40)
 
-#define PPP_MUL_COL(dst_p, src_p, mng_p) { \
-        void *_s = (src_p); \
-        void *_m = (mng_p); \
-        void *_d = (dst_p); \
-        __asm__ volatile("ld $8, 0(%0)" : : "r"(_s), "r"(_m), "r"(_d) : "$8", "memory"); \
-        __asm__ volatile("ld $9, 0(%0)" : : "r"(_m), "r"(_s) : "$9", "memory"); \
-        __asm__ volatile("pextlh $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("pextlh $9, $0, $9" : : : "$9"); \
-        __asm__ volatile("pmulth $8, $8, $9" : : : "$8"); \
-        __asm__ volatile("psrlw $8, $8, 19" : : : "$8"); \
-        __asm__ volatile("ppach $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("ppacb $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
-    }
-
 void func_00291DA8(ScriptWork *base, ModelEvent *param, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
@@ -408,7 +393,7 @@ void func_00291DA8(ScriptWork *base, ModelEvent *param, T6_PrEnt *ctx)
     if (param->model == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.color.channel, SLOT_WORK(ParticleColor16, base, ctx, 0), ppvMng->scale);
+    MMI_MUL_COLOR(draw.color.channel, SLOT_WORK(ParticleColor16, base, ctx, 0), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }
@@ -463,7 +448,7 @@ void func_00292170(ScriptWork *base, ModelDrawEvent *param, T6_PrEnt *ctx)
     if (param->model == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.color.channel, SLOT_WORK(ParticleColor16, base, ctx, 0), ppvMng->scale);
+    MMI_MUL_COLOR(draw.color.channel, SLOT_WORK(ParticleColor16, base, ctx, 0), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }
@@ -537,7 +522,7 @@ void func_00292558(ScriptWork *base, ModelScrollEvent *param, T6_PrEnt *ctx)
     if (param->model == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.color.channel, SLOT_WORK(ParticleColor16, base, ctx, 0), ppvMng->scale);
+    MMI_MUL_COLOR(draw.color.channel, SLOT_WORK(ParticleColor16, base, ctx, 0), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }
@@ -637,21 +622,6 @@ void func_002928A0(ScriptWork *base, ScriptWorkRef *param, float *out)
     }
 }
 
-#define MUL_COL_292B20(dst, src, mng) \
-    { \
-        u8 *_s = (src); \
-        u8 *_m = (mng); \
-        u8 *_d = (dst); \
-        __asm__ volatile("ld $8, 0(%0)" : : "r"(_s), "r"(_m), "r"(_d) : "$8", "$9", "memory"); \
-        __asm__ volatile("ld $9, 0(%0)" : : "r"(_m) : "$9", "memory"); \
-        __asm__ volatile("pextlh $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("pextlh $9, $0, $9" : : : "$9"); \
-        __asm__ volatile("pmulth $8, $8, $9" : : : "$8"); \
-        __asm__ volatile("psrlw $8, $8, 19" : : : "$8"); \
-        __asm__ volatile("ppach $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("ppacb $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("sw $8, 0(%0)" : : "r"(_d) : "memory"); \
-    }
 
 typedef struct ShapeLightEvent {
     s32 frameTime;
@@ -706,7 +676,7 @@ void func_00292B20(ScriptWork *base, ShapeLightEvent *param, T6_PrEnt *ctx)
             if (c > 0x7FFF) c = 0x7FFF;
             shapeWork.draw.color.channel[3] = (c * mng->scale[3]) >> 19;
         } else {
-            MUL_COL_292B20(shapeWork.draw.color.channel, (u8 *)colSrc, (u8 *)ppvMng->scale);
+            MMI_MUL_COLOR(shapeWork.draw.color.channel, colSrc, ppvMng->scale);
         }
     }
 

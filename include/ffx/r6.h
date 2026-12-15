@@ -7,38 +7,6 @@
 extern char D_005737F0[];   /* "%s" */
 extern char D_005737F8[];   /* build date string */
 
-/* Source/destination pair copied by the 0x27BC40 family. DEBT(NAME): guessed */
-typedef struct R6Src {
-    u32 triggerTime;
-    u32 resIdx;
-    float f8;
-    float fC;
-    float f10;
-    float f14;
-    float f18;
-    float f1C;
-    union {
-        u16 drawId;
-        u8 drawIdByte;
-    } u20;
-    u8 flags22;
-    u8 b23;
-    u8 b24;
-    u8 b25;
-    u8 b26;
-    u8 pad27;
-} R6Src;
-
-typedef struct R6Dst {
-    R6Src *src;
-    float f4;
-    float f8;
-    float fC;
-    float f10;
-    float f14;
-    float f18;
-} R6Dst;
-
 extern char D_00574D48[];
 extern char D_00574D68[];
 extern char D_00574CA8[];
@@ -55,20 +23,20 @@ static inline ScriptSub *opusSlotAt(OpusPool *pool, int index)
 
 
 /* The slot retains the key whose delta is subtracted at teardown. */
-typedef struct T6_VKeyF { int key; u8 pad4[0xC]; float d[3]; } T6_VKeyF;
-typedef struct T6_VKeyI { int key; u8 pad4[0xC]; int d[3]; } T6_VKeyI;
+typedef struct ParticleFloatVectorKey { s32 frameTime; u8 pad4[0xC]; float delta[3]; } ParticleFloatVectorKey;
+typedef struct ParticleIntVectorKey { s32 frameTime; u8 pad4[0xC]; int delta[3]; } ParticleIntVectorKey;
 
-typedef struct R6Fvec {
+typedef struct ParticleFloatVectorWork {
     float x, y, z;
     u8 padC[4];
-    T6_VKeyF *key;
-} R6Fvec;
+    ParticleFloatVectorKey *key;
+} ParticleFloatVectorWork;
 
-typedef struct R6Wvec {
+typedef struct ParticleIntVectorWork {
     int x, y, z;
     u8 padC[4];
-    T6_VKeyI *key;
-} R6Wvec;
+    ParticleIntVectorKey *key;
+} ParticleIntVectorWork;
 
 typedef union ConeDirection {
     Vec4 vector;
@@ -115,20 +83,6 @@ extern char D_005735F8[];   /* "rect_iscroll" */
 extern char D_00573670[];   /* "rect_abscroll" */
 extern s16 D_0069BEE0[4];
 extern s16 D_0069BEE8[4];
-
-/* Script messages (DEBT(NAME): guessed from field use) */
-typedef struct R6FMsg {
-    int id;
-    float f4;
-} R6FMsg;
-
-typedef struct R6FMsg2 {
-    int id;
-    float f4;
-    float f8;
-} R6FMsg2;
-
-
 
 typedef struct R6TypedObj {
     u8 type;

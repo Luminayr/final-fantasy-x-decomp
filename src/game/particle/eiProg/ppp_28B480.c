@@ -5,7 +5,7 @@
 #include "ffx/w9.h"
 #include "ffx/q6.h"
 #include "ffx/t6.h"
-#include "ffx/r6.h" /* needed by t6.h (R6Fvec) */
+#include "ffx/r6.h"
 #include "ffx/u4.h"
 #include "ffx/v6.h"
 
@@ -556,7 +556,13 @@ void func_0028C920(char *base, T6_PrEnt *ctx) {
     func_00266EE8(&D_0036F1F0, &SLOT_WORK(ParticleAxisEmitter, base, ctx, 0)->draw.node);
 }
 
-void func_0028C940(ScriptWork *base, R6FMsg2 *msg, T6_PrEnt *ctx)
+typedef struct ParticleLensDeltaKey {
+    s32 frameTime;
+    float angularDelta;
+    float rangeDelta;
+} ParticleLensDeltaKey;
+
+void func_0028C940(ScriptWork *base, ParticleLensDeltaKey *msg, T6_PrEnt *ctx)
 {
     ParticleLensWork *w;
     ParticleLensDelta *d;
@@ -564,9 +570,9 @@ void func_0028C940(ScriptWork *base, R6FMsg2 *msg, T6_PrEnt *ctx)
     if (D_006A3BC4 == 0) {
         d = SLOT_WORK(ParticleLensDelta, base, ctx, 0);
         w = SLOT_WORK(ParticleLensWork, base, ctx, 1);
-        if (base->frameTime == msg->id) {
-            d->angularDelta += msg->f4;
-            d->rangeDelta += msg->f8;
+        if (base->frameTime == msg->frameTime) {
+            d->angularDelta += msg->angularDelta;
+            d->rangeDelta += msg->rangeDelta;
             if (base->frameTime == 0) {
                 return;
             }
@@ -647,14 +653,20 @@ void pppKeHmgEff(ScriptWork *base, HmgMsg *msg, T6_PrEnt *ctx)
 void func_0028CBA8(void) {
 }
 
-void func_0028CBB0(ScriptWork *base, R6FMsg2 *msg, T6_PrEnt *ctx) {
+typedef struct ParticlePullFieldKey {
+    s32 frameTime;
+    float radius;
+    float strength;
+} ParticlePullFieldKey;
+
+void func_0028CBB0(ScriptWork *base, ParticlePullFieldKey *msg, T6_PrEnt *ctx) {
     ParticlePullField *w;
 
-    if (base->frameTime == msg->id) {
+    if (base->frameTime == msg->frameTime) {
         w = SLOT_WORK(ParticlePullField, base, ctx, 1);
-        w->radius = msg->f4;
+        w->radius = msg->radius;
         w->center = SLOT_WORK(Vec4, base, ctx, 0);
-        w->strength = msg->f8;
+        w->strength = msg->strength;
     }
 }
 
@@ -712,13 +724,18 @@ void func_0028CC18(ScriptWork *object, PullMsg *msg, T6_PrEnt *ctx)
 void func_0028CD58(void) {
 }
 
-void func_0028CD60(ScriptWork *base, R6FMsg *msg, T6_PrEnt *ctx) {
+typedef struct ParticleSphereKey {
+    s32 frameTime;
+    float radius;
+} ParticleSphereKey;
+
+void func_0028CD60(ScriptWork *base, ParticleSphereKey *msg, T6_PrEnt *ctx) {
     ParticleSphere *w;
 
-    if (base->frameTime == msg->id) {
+    if (base->frameTime == msg->frameTime) {
         w = SLOT_WORK(ParticleSphere, base, ctx, 1);
         w->center = SLOT_WORK(Vec4, base, ctx, 0);
-        w->radius = msg->f4;
+        w->radius = msg->radius;
     }
 }
 

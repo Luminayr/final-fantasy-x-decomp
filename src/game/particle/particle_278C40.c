@@ -8,59 +8,44 @@
 #include "ffx/w9.h"
 #include "ffx/q6.h"
 #include "ffx/t6.h"
+#include "ffx/particle_scroll.h"
 #include "ffx/u4.h"
 #include "ffx/v6.h"
 
-void func_00278C40(R6Src *s, R6Dst *d) {
-    d->f4 = s->f8;
+void func_00278C40(ParticleScrollKey *s, ParticleScrollWork *d) {
+    d->uv.u = s->delta.u;
     d->src = s;
-    d->f10 = s->f14;
-    d->f8 = d->fC = d->f14 = d->f18 = 0.0f;
+    d->uv.v = s->delta.v;
+    d->uv.vu = d->uv.au = d->uv.vv = d->uv.av = 0.0f;
 }
 
-void func_00278C70(char *base, T6_PrEnt *ctx) {
-    Wkw0w4w8 *w = SLOT_WORK(Wkw0w4w8, base, ctx, 2);
+void func_00278C70(ScriptWork *base, T6_PrEnt *ctx) {
+    ParticleScrollWork *w = SLOT_WORK(ParticleScrollWork, base, ctx, 2);
 
-    w->w0 = 0;
+    w->src = 0;
 }
 
-void func_00278C88(char *base, T6_PrEnt *ctx) {
-    Wkf8fCf14f18 *w = SLOT_WORK(Wkf8fCf14f18, base, ctx, 2);
+void func_00278C88(ScriptWork *base, T6_PrEnt *ctx) {
+    ParticleScrollWork *w = SLOT_WORK(ParticleScrollWork, base, ctx, 2);
 
-    w->f8 = w->fC = w->f14 = w->f18 = 0.0f;
+    w->uv.vu = w->uv.au = w->uv.vv = w->uv.av = 0.0f;
 }
 
 void func_00278CB0(void) {
 }
 
-extern double func_002E8D40(double, double);
 extern u8 *D_006A3BCC;
 extern void *D_00303550;
 
 
-#define MUL_COL_278CB8(dst_p, src_p, mng_p) { \
-        void *_s = (src_p); \
-        void *_m = (mng_p); \
-        void *_d = (dst_p); \
-        __asm__ volatile("ld $8, 0(%0)" : : "r"(_s), "r"(_m), "r"(_d) : "$8", "memory"); \
-        __asm__ volatile("ld $9, 0(%0)" : : "r"(_m), "r"(_s) : "$9", "memory"); \
-        __asm__ volatile("pextlh $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("pextlh $9, $0, $9" : : : "$9"); \
-        __asm__ volatile("pmulth $8, $8, $9" : : : "$8"); \
-        __asm__ volatile("psrlw $8, $8, 19" : : : "$8"); \
-        __asm__ volatile("ppach $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("ppacb $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
-    }
-
-void func_00278CB8(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
+void func_00278CB8(ScriptWork *base, ParticleScrollKey *k, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     float mat[16] __attribute__((aligned(16)));
-    R6Dst *w;
+    ParticleScrollWork *w;
     OmdH *mdl;
 
-    w = SLOT_WORK(R6Dst, base, ctx, 2);
+    w = SLOT_WORK(ParticleScrollWork, base, ctx, 2);
     if (k->resIdx == 0xFFFF) {
         return;
     }
@@ -69,27 +54,16 @@ void func_00278CB8(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
         func_00278C40(k, w);
     }
     if (D_006A3BC4 == 0) {
-        if (k->triggerTime == (u32)base->frameTime) {
-            w->f8 += k->fC;
-            w->fC += k->f10;
-            w->f14 += k->f18;
-            w->f18 += k->f1C;
-        }
-        w->f8 += w->fC;
-        w->f4 += w->f8;
-        w->f14 += w->f18;
-        w->f10 += w->f14;
-        w->f4 = (float)func_002E8D40((double)w->f4, 32768.0);
-        w->f10 = (float)func_002E8D40((double)w->f10, 32768.0);
+        ADVANCE_PARTICLE_UV(w, k, k->triggerTime == (u32)base->frameTime);
     }
-    MUL_COL_278CB8(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
+    MMI_MUL_COLOR(draw.color.channel, SLOT_WORK(ParticleColor16, base, ctx, 0), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }
     draw.flags = 0;
-    if (k->flags22 & 2) {
+    if (k->flags & 2) {
         draw.flags = 4;
-    } else if (k->flags22 & 1) {
+    } else if (k->flags & 1) {
         draw.flags = 0x80;
     }
     if (!(mdl->flag & 1)) {
@@ -98,13 +72,13 @@ void func_00278CB8(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
     if (!(mdl->flag & 2)) {
         draw.flags |= 0x10;
     }
-    if (k->b23 != 0) {
+    if (k->enable200 != 0) {
         draw.flags |= 0x200;
     }
-    if (k->b24 != 0) {
+    if (k->enable100 != 0) {
         draw.flags |= 0x100;
     }
-    if (k->b25 != 0) {
+    if (k->useMatrix != 0) {
         draw.flags = (draw.flags & ~0x10) | 0x2000;
         draw.x30 = mat;
         func_002DCE38(mat, D_006A39B0, base->m10);
@@ -112,17 +86,17 @@ void func_00278CB8(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
         draw.x30 = 0;
     }
     draw.workBuffer = D_00303550;
-    if (k->u20.drawIdByte == 0xFF) {
+    if (k->drawId.low == 0xFF) {
         draw.drawId = omdDrawId(mdl);
     } else {
-        draw.drawId = k->u20.drawId;
+        draw.drawId = k->drawId.value;
     }
     draw.matrix = base->m50;
     draw.lightColors = D_006A3B70.vectors;
     draw.lightPositions = D_006A3B30.vectors;
-    draw.uv.offset.u = (s32)(w->f4 * 65536.0f);
+    draw.uv.offset.u = (s32)(w->uv.u * 65536.0f);
     draw.localMatrix = base->m10;
-    draw.uv.offset.v = (s32)(w->f10 * 65536.0f);
+    draw.uv.offset.v = (s32)(w->uv.v * 65536.0f);
     draw.packet = D_006A3BCC;
     draw.geometry.tables.points = base->pts;
     draw.geometry.tables.normals = base->normals;
@@ -134,42 +108,42 @@ void func_00278CB8(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
     D_006A3BCC = op1_md_draw(mdl, &draw);
 }
 
-void func_00279008(T6_VKeyF *key, R6Fvec *v) {
+void func_00279008(ParticleFloatVectorKey *key, ParticleFloatVectorWork *v) {
     v->key = key;
     v->x = v->y = v->z = 0.0f;
 }
 
 void func_00279020(ScriptWork *base, T6_PrEnt *ctx) {
-    R6Fvec *w = SLOT_WORK(R6Fvec, base, ctx, 0);
+    ParticleFloatVectorWork *w = SLOT_WORK(ParticleFloatVectorWork, base, ctx, 0);
 
     w->key = 0;
 }
 
 void func_00279038(ScriptWork *base, T6_PrEnt *ctx) {
-    R6Fvec *w = SLOT_WORK(R6Fvec, base, ctx, 0);
+    ParticleFloatVectorWork *w = SLOT_WORK(ParticleFloatVectorWork, base, ctx, 0);
 
-    w->x -= w->key->d[0];
-    w->y -= w->key->d[1];
-    w->z -= w->key->d[2];
+    w->x -= w->key->delta[0];
+    w->y -= w->key->delta[1];
+    w->z -= w->key->delta[2];
 }
 
-void func_00279080(ScriptWork *base, T6_VKeyF *k, T6_PrEnt *ctx)
+void func_00279080(ScriptWork *base, ParticleFloatVectorKey *k, T6_PrEnt *ctx)
 {
-    R6Fvec *v = SLOT_WORK(R6Fvec, base, ctx, 0);
+    ParticleFloatVectorWork *v = SLOT_WORK(ParticleFloatVectorWork, base, ctx, 0);
 
     if (D_006A3BC4 == 0) {
         if (v->key == 0) {
             func_00279008(k, v);
         }
-        if (k->key == base->frameTime) {
-            v->x += k->d[0];
-            v->y += k->d[1];
-            v->z += k->d[2];
+        if (k->frameTime == base->frameTime) {
+            v->x += k->delta[0];
+            v->y += k->delta[1];
+            v->z += k->delta[2];
         }
     }
 }
 
-void func_00279128(T6_VKeyI *key, R6Wvec *w) {
+void func_00279128(ParticleIntVectorKey *key, ParticleIntVectorWork *w) {
     w->key = key;
     w->y = 0;
     w->x = 0;
@@ -177,66 +151,66 @@ void func_00279128(T6_VKeyI *key, R6Wvec *w) {
 }
 
 void func_00279140(ScriptWork *base, T6_PrEnt *ctx) {
-    R6Wvec *w = SLOT_WORK(R6Wvec, base, ctx, 0);
+    ParticleIntVectorWork *w = SLOT_WORK(ParticleIntVectorWork, base, ctx, 0);
 
     w->key = 0;
 }
 
 void func_00279158(ScriptWork *base, T6_PrEnt *ctx) {
-    R6Wvec *w = SLOT_WORK(R6Wvec, base, ctx, 0);
+    ParticleIntVectorWork *w = SLOT_WORK(ParticleIntVectorWork, base, ctx, 0);
 
-    w->x -= w->key->d[0];
-    w->y -= w->key->d[1];
-    w->z -= w->key->d[2];
+    w->x -= w->key->delta[0];
+    w->y -= w->key->delta[1];
+    w->z -= w->key->delta[2];
 }
 
-void func_002791A0(ScriptWork *base, T6_VKeyI *k, T6_PrEnt *ctx)
+void func_002791A0(ScriptWork *base, ParticleIntVectorKey *k, T6_PrEnt *ctx)
 {
-    R6Wvec *v = SLOT_WORK(R6Wvec, base, ctx, 0);
+    ParticleIntVectorWork *v = SLOT_WORK(ParticleIntVectorWork, base, ctx, 0);
 
     if (D_006A3BC4 == 0) {
         if (v->key == 0) {
             func_00279128(k, v);
         }
-        if (k->key == base->frameTime) {
-            v->x += k->d[0];
-            v->y += k->d[1];
-            v->z += k->d[2];
+        if (k->frameTime == base->frameTime) {
+            v->x += k->delta[0];
+            v->y += k->delta[1];
+            v->z += k->delta[2];
         }
     }
 }
 
-void func_00279248(T6_VKeyF *key, R6Fvec *v) {
+void func_00279248(ParticleFloatVectorKey *key, ParticleFloatVectorWork *v) {
     v->key = key;
     v->x = v->y = v->z = 0.0f;
 }
 
 void func_00279260(ScriptWork *base, T6_PrEnt *ctx) {
-    R6Fvec *w = SLOT_WORK(R6Fvec, base, ctx, 0);
+    ParticleFloatVectorWork *w = SLOT_WORK(ParticleFloatVectorWork, base, ctx, 0);
 
     w->key = 0;
 }
 
 void func_00279278(ScriptWork *base, T6_PrEnt *ctx) {
-    R6Fvec *w = SLOT_WORK(R6Fvec, base, ctx, 0);
+    ParticleFloatVectorWork *w = SLOT_WORK(ParticleFloatVectorWork, base, ctx, 0);
 
-    w->x -= w->key->d[0];
-    w->y -= w->key->d[1];
-    w->z -= w->key->d[2];
+    w->x -= w->key->delta[0];
+    w->y -= w->key->delta[1];
+    w->z -= w->key->delta[2];
 }
 
-void func_002792C0(ScriptWork *base, T6_VKeyF *k, T6_PrEnt *ctx)
+void func_002792C0(ScriptWork *base, ParticleFloatVectorKey *k, T6_PrEnt *ctx)
 {
-    R6Fvec *v = SLOT_WORK(R6Fvec, base, ctx, 0);
+    ParticleFloatVectorWork *v = SLOT_WORK(ParticleFloatVectorWork, base, ctx, 0);
 
     if (D_006A3BC4 == 0) {
         if (v->key == 0) {
             func_00279248(k, v);
         }
-        if (k->key == base->frameTime) {
-            v->x += k->d[0];
-            v->y += k->d[1];
-            v->z += k->d[2];
+        if (k->frameTime == base->frameTime) {
+            v->x += k->delta[0];
+            v->y += k->delta[1];
+            v->z += k->delta[2];
         }
     }
 }
@@ -255,16 +229,16 @@ void func_002793A8(ScriptWork *base, T6_PrEnt *ctx) {
     func_00279380(base, ctx);
 }
 
-void func_002793B0(ScriptWork *base, T6_VKeyF *k, T6_PrEnt *ctx)
+void func_002793B0(ScriptWork *base, ParticleFloatVectorKey *k, T6_PrEnt *ctx)
 {
     float *v = SLOT_WORK(float, base, ctx, 0);
     float *d = SLOT_WORK(float, base, ctx, 1);
 
     if (D_006A3BC4 == 0) {
-        if (k->key == base->frameTime) {
-            d[0] += k->d[0];
-            d[1] += k->d[1];
-            d[2] += k->d[2];
+        if (k->frameTime == base->frameTime) {
+            d[0] += k->delta[0];
+            d[1] += k->delta[1];
+            d[2] += k->delta[2];
         }
         v[0] += d[0];
         v[1] += d[1];
@@ -284,16 +258,16 @@ void func_00279478(ScriptWork *base, T6_PrEnt *ctx) {
     func_00279458(base, ctx);
 }
 
-void func_00279480(ScriptWork *base, T6_VKeyI *k, T6_PrEnt *ctx)
+void func_00279480(ScriptWork *base, ParticleIntVectorKey *k, T6_PrEnt *ctx)
 {
     int *v = SLOT_WORK(int, base, ctx, 0);
     int *d = SLOT_WORK(int, base, ctx, 1);
 
     if (D_006A3BC4 == 0) {
-        if (k->key == base->frameTime) {
-            d[0] += k->d[0];
-            d[1] += k->d[1];
-            d[2] += k->d[2];
+        if (k->frameTime == base->frameTime) {
+            d[0] += k->delta[0];
+            d[1] += k->delta[1];
+            d[2] += k->delta[2];
         }
         v[0] += d[0];
         v[1] += d[1];
@@ -311,16 +285,16 @@ void func_00279550(ScriptWork *base, T6_PrEnt *ctx) {
     func_00279528(base, ctx);
 }
 
-void func_00279558(ScriptWork *base, T6_VKeyF *k, T6_PrEnt *ctx)
+void func_00279558(ScriptWork *base, ParticleFloatVectorKey *k, T6_PrEnt *ctx)
 {
     float *v = SLOT_WORK(float, base, ctx, 0);
     float *d = SLOT_WORK(float, base, ctx, 1);
 
     if (D_006A3BC4 == 0) {
-        if (k->key == base->frameTime) {
-            d[0] += k->d[0];
-            d[1] += k->d[1];
-            d[2] += k->d[2];
+        if (k->frameTime == base->frameTime) {
+            d[0] += k->delta[0];
+            d[1] += k->delta[1];
+            d[2] += k->delta[2];
         }
         v[0] += d[0];
         v[1] += d[1];
@@ -330,8 +304,7 @@ void func_00279558(ScriptWork *base, T6_VKeyF *k, T6_PrEnt *ctx)
 
 typedef struct TextureMotionKey {
     u32 frame, id;
-    float u, du, ddu;
-    float v, dv, ddv;
+    ParticleUvMotion delta;
     u8 billboard, animate, animId, frameDelay;
     u16 drawId;
     u8 mode, flag200, flag100, flag2000;
@@ -339,8 +312,7 @@ typedef struct TextureMotionKey {
 
 typedef struct TextureMotionWork {
     TextureMotionKey *src;
-    float u, du, ddu;
-    float v, dv, ddv;
+    ParticleUvMotion uv;
     u8 scrolling, timer, animFrame, frameCount;
 } TextureMotionWork;
 
@@ -350,12 +322,12 @@ void func_00279600(TextureMotionKey *s, TextureMotionWork *d)
     W3ImgPair *h;
 
     shape = D_006A3924->res[s->id].shape;
-    d->u = s->u;
-    d->v = s->v;
-    d->du = d->ddu = d->dv = d->ddv = 0.0f;
+    d->uv.u = s->delta.u;
+    d->uv.v = s->delta.v;
+    d->uv.vu = d->uv.au = d->uv.vv = d->uv.av = 0.0f;
     d->scrolling = 0;
     d->src = s;
-    if (s->du != 0.0f || s->ddu != 0.0f || s->dv != 0.0f || s->ddv != 0.0f) {
+    if (s->delta.vu != 0.0f || s->delta.au != 0.0f || s->delta.vv != 0.0f || s->delta.av != 0.0f) {
         d->scrolling = 1;
     }
     d->timer = s->frameDelay;
@@ -378,7 +350,7 @@ void func_00279728(ScriptWork *base, T6_PrEnt *ctx) {
 void func_00279740(ScriptWork *base, T6_PrEnt *ctx) {
     TextureMotionWork *w = SLOT_WORK(TextureMotionWork, base, ctx, 2);
 
-    w->du = w->ddu = w->dv = w->ddv = 0.0f;
+    w->uv.vu = w->uv.au = w->uv.vv = w->uv.av = 0.0f;
 }
 
 void func_00279768(void) {
@@ -413,18 +385,7 @@ void func_00279770(ScriptWork *base, TextureMotionKey *k, T6_PrEnt *ctx)
     }
     if (D_006A3BC4 == 0) {
         if (w->scrolling != 0) {
-            if (k->frame == (u32)base->frameTime) {
-                w->du += k->du;
-                w->ddu += k->ddu;
-                w->dv += k->dv;
-                w->ddv += k->ddv;
-            }
-            w->du += w->ddu;
-            w->u += w->du;
-            w->dv += w->ddv;
-            w->v += w->dv;
-            w->u = (float)func_002E8D40((double)w->u, 32768.0);
-            w->v = (float)func_002E8D40((double)w->v, 32768.0);
+            ADVANCE_PARTICLE_UV(w, k, k->frame == (u32)base->frameTime);
         }
         if (k->animate != 0) {
             w->timer++;
@@ -441,7 +402,7 @@ void func_00279770(ScriptWork *base, TextureMotionKey *k, T6_PrEnt *ctx)
             }
         }
     }
-    MUL_COL_278CB8(draw.color.channel, SLOT_WORK(s16, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    MMI_MUL_COLOR(draw.color.channel, SLOT_WORK(ParticleColor16, base, ctx, 0), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }
@@ -491,9 +452,9 @@ void func_00279770(ScriptWork *base, TextureMotionKey *k, T6_PrEnt *ctx)
     draw.matrix = mat2;
     draw.lightPositions = D_006A3B30.vectors;
     draw.localMatrix = mat3;
-    draw.uv.offset.u = (s32)(w->u * 65536.0f);
+    draw.uv.offset.u = (s32)(w->uv.u * 65536.0f);
     draw.packet = D_006A3BCC;
-    draw.uv.offset.v = (s32)(w->v * 65536.0f);
+    draw.uv.offset.v = (s32)(w->uv.v * 65536.0f);
     draw.geometry.tables.points = base->pts;
     draw.geometry.tables.normals = base->normals;
     draw.x0A = 0;

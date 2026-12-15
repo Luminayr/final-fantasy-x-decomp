@@ -117,21 +117,6 @@ extern u8 *D_006A3BCC;
 extern void *D_00303550;
 
 
-#define MUL_COL_27A178(dst_p, src_p, mng_p) { \
-        void *_s = (src_p); \
-        void *_m = (mng_p); \
-        void *_d = (dst_p); \
-        __asm__ volatile("ld $8, 0(%0)" : : "r"(_s), "r"(_m), "r"(_d) : "$8", "memory"); \
-        __asm__ volatile("ld $9, 0(%0)" : : "r"(_m), "r"(_s) : "$9", "memory"); \
-        __asm__ volatile("pextlh $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("pextlh $9, $0, $9" : : : "$9"); \
-        __asm__ volatile("pmulth $8, $8, $9" : : : "$8"); \
-        __asm__ volatile("psrlw $8, $8, 19" : : : "$8"); \
-        __asm__ volatile("ppach $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("ppacb $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
-    }
-
 void func_0027A178(ScriptWork *base, ParticleModelKey *k, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
@@ -146,7 +131,7 @@ void func_0027A178(ScriptWork *base, ParticleModelKey *k, T6_PrEnt *ctx)
     if (w->initialized == 0) {
         func_0027A078(k, w);
     }
-    MUL_COL_27A178(draw.color.channel, SLOT_WORK(ParticleColor16, base, ctx, 3), ppvMng->scale);
+    MMI_MUL_COLOR(draw.color.channel, SLOT_WORK(ParticleColor16, base, ctx, 3), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }
@@ -268,19 +253,6 @@ void func_0027A5D8(ScriptWork *base, T6_PrEnt *ctx) {
 extern u8 *D_006A3BCC;
 extern s32 D_006A3BC4;
 
-#define MUL_COL_27A600(dst_p, src_p, mng_p) { \
-        register void *_m __asm__("$2") = (mng_p); /* DEBT(REG): keep the color scale pointer in v0 for the two packed loads. */ \
-        void *_d = (dst_p); \
-        __asm__ volatile("ld $8, 0(%0)" : : "r"(src_p), "r"(_m), "r"(_d) : "$8", "memory"); \
-        __asm__ volatile("ld $9, 0(%0)" : : "r"(_m), "r"(src_p) : "$9", "memory"); \
-        __asm__ volatile("pextlh $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("pextlh $9, $0, $9" : : : "$9"); \
-        __asm__ volatile("pmulth $8, $8, $9" : : : "$8"); \
-        __asm__ volatile("psrlw $8, $8, 19" : : : "$8"); \
-        __asm__ volatile("ppach $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("ppacb $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(src_p), "r"(_m) : "memory"); \
-    }
 
 void func_0027A600(ScriptWork *base, ParticleShapeKey *k, T6_PrEnt *ctx)
 {
@@ -317,7 +289,7 @@ void func_0027A600(ScriptWork *base, ParticleShapeKey *k, T6_PrEnt *ctx)
     shapeWork.draw.matrix = base->m50;
     __builtin_memset(&shapeWork.draw.params, 0, sizeof(ShapeParams));
     shapeWork.draw.field18 = 0;
-    MUL_COL_27A600(shapeWork.draw.color.channel, col_src, ppvMng->scale);
+    MMI_MUL_COLOR(shapeWork.draw.color.channel, col_src, ppvMng->scale);
     data = *entry;
     frame = &data->frames[w->frame];
     ofs = frame->offset;
