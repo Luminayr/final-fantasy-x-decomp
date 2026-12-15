@@ -301,7 +301,7 @@ void func_00256A90(u8 *arg0, float x, float y, float z)
     shapeWork.draw.color.channel[3] = *((u8 *)lpamng + 0x11569);
     shapeWork.draw.matrix = mat;
     shapeWork.draw.secondMatrix = m2;
-    __builtin_memset(shapeWork.draw.params, 0, sizeof(shapeWork.draw.params));
+    __builtin_memset(&shapeWork.draw.params, 0, sizeof(ShapeParams));
     shapeWork.draw.field18 = 0;
     MMI_SQ_ZERO(0, m2);
     MMI_SQ_ZERO(0x10, m2);

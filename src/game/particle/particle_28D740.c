@@ -937,7 +937,7 @@ void func_0028F408(P28List *a0, P28Arg1 *a1, P28Arg2 *a2, s32 a3)
                         shapeWork.draw.secondMatrix = 0;
                     }
                     shapeWork.draw.matrix = (u8 *)node + 0x50;
-                    __builtin_memset(shapeWork.draw.params, 0, sizeof(shapeWork.draw.params));
+                    __builtin_memset(&shapeWork.draw.params, 0, sizeof(ShapeParams));
                     shapeWork.draw.field18 = 0;
                     MUL_COL_28F408(colPtr, colSrc, (u8 *)ppvMng + 0x70);
                     hdr = *entry;
@@ -1043,7 +1043,7 @@ void func_0028F730(ScriptWork *base, ParticleTrailKey *ev, T6_PrEnt *ctx)
     w = SLOT_WORK(ParticleTrail, base, ctx, 0);
     wk.draw.flags = 0x80;
     ref = &D_006A3924->tbl[ev->id];
-    __builtin_memset(wk.draw.params, 0, sizeof(u32));
+    __builtin_memset(&wk.draw.params, 0, sizeof(u32));
     wk.draw.field18 = 0;
     wk.draw.matrix = wk.m1;
     if (ev->flag800 != 0) {
@@ -1059,8 +1059,8 @@ void func_0028F730(ScriptWork *base, ParticleTrailKey *ev, T6_PrEnt *ctx)
     }
     anm = *ref;
     ent = &anm->frames[w->frame];
-    wk.draw.params[2] = 0;
-    wk.draw.params[3] = 0;
+    wk.draw.params.otIndex = 0;
+    wk.draw.params.depthBias = 0;
     shape = (u8 *)anm + ent->offset;
     func_002DD0C0(wk.m0, base->m10);
     t = 1.0f;

@@ -714,7 +714,7 @@ void func_00292B20(ScriptWork *base, ShapeLightEvent *param, T6_PrEnt *ctx)
         ShapeAnimation **entry = D_006A3924->tbl + param->shape;
         s32 ofs;
         shapeWork.draw.field18 = 0;
-        *(u64 *)shapeWork.draw.params = 0; /* DEBT(CAST): preserve the aligned 64-bit store after the frame lookup. */
+        *(u64 *)&shapeWork.draw.params = 0; /* DEBT(CAST): preserve the single doubleword clear after the matrix store. */
         shapeWork.draw.matrix = shapeWork.draw.secondMatrix = base->m50;
         shapeWork.draw.flags = 0x80;
         hdr = *entry;

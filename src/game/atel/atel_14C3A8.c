@@ -99,10 +99,10 @@ void AtelExecDrawShape(void) {
     shapeWork.draw.field00 = 0;
     shapeWork.draw.matrix = &mat;
     shapeWork.draw.secondMatrix = 0;
-    shapeWork.draw.params[0] = 0;
-    shapeWork.draw.params[1] = 0;
+    shapeWork.draw.params.p0 = 0;
+    shapeWork.draw.params.p1 = 0;
     shapeWork.draw.field18 = 0;
-    shapeWork.draw.params[3] = 0;
+    shapeWork.draw.params.depthBias = 0;
     if (D_0058F7F0 != 0) {
         ptr = _ds_func_002CFC70((u8 *)ptr, 8, D_0058F7F0, 0x1A00, 0x1B00);
     }
@@ -120,7 +120,7 @@ void AtelExecDrawShape(void) {
             shapeWork.draw.color.channel[1] = (u32)(e->brightness * e->green) / 0xFFU;
             shapeWork.draw.color.channel[2] = (u32)(e->brightness * e->blue) / 0xFFU;
             shapeWork.draw.color.channel[3] = e->alpha;
-            shapeWork.draw.params[2] = 0x1030;
+            shapeWork.draw.params.otIndex = 0x1030;
             if (e->drawMode != mode) {
                 if (e->drawMode != 0) {
                     ptr = func_0014C4E0(0x1030, ptr);
@@ -138,7 +138,7 @@ void AtelExecDrawShape(void) {
         }
     }
     if (mode == 0) {
-        func_0014C4E0(shapeWork.draw.params[2], ptr);
+        func_0014C4E0(shapeWork.draw.params.otIndex, ptr);
     }
 }
 

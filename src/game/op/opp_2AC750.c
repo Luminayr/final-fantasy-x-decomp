@@ -231,7 +231,7 @@ void opp_anm(ScriptThread *thread, OpusPool *b)
     } else {
         dst->secondMatrix = 0;
     }
-    dst->params[2] = sub->data.draw.params.half[0];
+    dst->params.otIndex = sub->data.draw.params.half[0];
     if (thread->updatesPaused == 0) {
         ShapeAnimation *a = sub->data.draw.playback.anim.animation;
         sub->data.draw.playback.anim.delay -= sub->data.draw.playback.anim.tick;
@@ -534,7 +534,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
         ACD_SEQ();
         ((ShapeDrawParams *)th)->field18 = 0;
         *(u8 **)&((ShapeDrawParams *)th)->matrix = m80;
-        *(u32 *)((u8 *)th + offsetof(ShapeDrawParams, params[2])) = c4;
+        *(u32 *)((u8 *)th + offsetof(ShapeDrawParams, params.otIndex)) = c4;
         idx = res->head;
         bb = ACD_V(u8 *, sp.b);
         pkt = ((OpusPool *)bb)->packetCursor;

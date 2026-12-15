@@ -315,7 +315,7 @@ void func_0027A600(ScriptWork *base, ParticleShapeKey *k, T6_PrEnt *ctx)
         shapeWork.draw.secondMatrix = 0;
     }
     shapeWork.draw.matrix = base->m50;
-    __builtin_memset(shapeWork.draw.params, 0, sizeof(shapeWork.draw.params));
+    __builtin_memset(&shapeWork.draw.params, 0, sizeof(ShapeParams));
     shapeWork.draw.field18 = 0;
     MUL_COL_27A600(shapeWork.draw.color.channel, col_src, ppvMng->scale);
     data = *entry;
@@ -557,7 +557,7 @@ void func_0027AE48(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx, T6_PSysW *s)
     shapeWork.draw.field18 = 0;
     data = *entry;
     zero = 0.0f;
-    __builtin_memset(shapeWork.draw.params, 0, sizeof(shapeWork.draw.params));
+    __builtin_memset(&shapeWork.draw.params, 0, sizeof(ShapeParams));
     shapeWork.draw.matrix = m30;
     func_002DD0C0(mF0, D_006A3970);
     mF0[3][2] = zero;

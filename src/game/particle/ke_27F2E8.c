@@ -44,8 +44,8 @@ void func_0027F3A0(ParticleShapePlayer *p)
     ShapeFrame *key = &(*anim)->frames[pos->frame.index];
 
     p->draw.field18 = 0;
-    *(u32 *)p->draw.params = 0; /* DEBT(CAST): clear the first two parameters with one word store. */
-    p->draw.params[2] = 0x11;
+    *(u32 *)&p->draw.params = 0; /* DEBT(CAST): clear the first two parameters with one word store. */
+    p->draw.params.otIndex = 0x11;
     p->draw.packet = D_006A3BCC;
     p->draw.flags |= 0xB0;
     D_006A3BCC = func_002CD590((u8 *)*anim + key->offset, &p->draw);
@@ -248,9 +248,9 @@ void func_0027F960(ParticleLineDraw *arg, int flags)
     pl.draw.flags = flags;
     pl.draw.matrix = m1;
     pl.draw.secondMatrix = 0;
-    __builtin_memset(pl.draw.params, 0, sizeof(u32));
-    pl.draw.params[2] = 0;
-    pl.draw.params[3] = 0;
+    __builtin_memset(&pl.draw.params, 0, sizeof(u32));
+    pl.draw.params.otIndex = 0;
+    pl.draw.params.depthBias = 0;
     if (lens->directional != 0) {
         py = 0.0f;
         px = 0.0f;
@@ -374,8 +374,8 @@ void func_0027FD60(ParticleAttachDraw *arg, int flags)
         pl.draw.flags = flags;
         pl.draw.matrix = m;
         pl.draw.secondMatrix = 0;
-        __builtin_memset(pl.draw.params, 0, sizeof(u32));
-        __builtin_memset(pl.draw.params + 2, 0, sizeof(u32));
+        __builtin_memset(&pl.draw.params, 0, sizeof(u32));
+        __builtin_memset((u8 *)&pl.draw.params + offsetof(ShapeParams, otIndex), 0, sizeof(u32));
         func_0027F3A0(&pl);
     }
 }
@@ -436,9 +436,9 @@ void func_0027FF18(ParticleTimedDraw *arg, int flags)
     pl.draw.flags = flags;
     pl.draw.matrix = m;
     pl.draw.secondMatrix = 0;
-    __builtin_memset(pl.draw.params, 0, sizeof(u32));
-    pl.draw.params[2] = 0;
-    pl.draw.params[3] = 0;
+    __builtin_memset(&pl.draw.params, 0, sizeof(u32));
+    pl.draw.params.otIndex = 0;
+    pl.draw.params.depthBias = 0;
     func_0027F3A0(&pl);
 }
 
@@ -521,9 +521,9 @@ void func_00280180(ParticleTimedDraw *arg, int flags)
     pl.draw.flags = flags;
     pl.draw.matrix = m;
     pl.draw.secondMatrix = 0;
-    __builtin_memset(pl.draw.params, 0, sizeof(u32));
-    pl.draw.params[2] = 0;
-    pl.draw.params[3] = 0;
+    __builtin_memset(&pl.draw.params, 0, sizeof(u32));
+    pl.draw.params.otIndex = 0;
+    pl.draw.params.depthBias = 0;
     func_0027F3A0(&pl);
 }
 

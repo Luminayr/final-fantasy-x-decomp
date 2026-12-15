@@ -243,10 +243,10 @@ void func_002889F0(ScriptWork *base, ParticleTrailKey *ev, T6_PrEnt *ctx)
     anm = *ref;
     ent = &anm->frames[w->frame];
     wk.draw.matrix = wk.m1;
-    __builtin_memset(wk.draw.params, 0, sizeof(u32));
+    __builtin_memset(&wk.draw.params, 0, sizeof(u32));
     wk.draw.secondMatrix = 0;
-    wk.draw.params[2] = 0;
-    wk.draw.params[3] = 0;
+    wk.draw.params.otIndex = 0;
+    wk.draw.params.depthBias = 0;
     shape = (u8 *)anm + ent->offset;
     func_002DD0C0(wk.m0, base->m10);
     VU0_KE_SCALE_XYZ(&wk.m0[0], &wk.m0[0], mng->pose.scale[0]);
@@ -408,10 +408,10 @@ void func_00289160(ScriptWork *base, ParticleGradientKey *ev, T6_PrEnt *ctx)
     anm = *ref;
     ent = &anm->frames[w->frame];
     wk.draw.matrix = wk.m1;
-    wk.draw.params[3] = 0;
-    wk.draw.params[2] = 0;
-    wk.draw.params[1] = 0;
-    wk.draw.params[0] = 0;
+    wk.draw.params.depthBias = 0;
+    wk.draw.params.otIndex = 0;
+    wk.draw.params.p1 = 0;
+    wk.draw.params.p0 = 0;
     wk.draw.secondMatrix = 0;
     shape = (u8 *)anm + ent->offset;
     func_002DD0C0(wk.m0, base->m10);

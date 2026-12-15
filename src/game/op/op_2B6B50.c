@@ -3883,7 +3883,7 @@ void *func_002CD590(void *shapeArg, ShapeDrawParams *draw)
             }
 
             if (flags & 0x20) {
-                otIdx = draw->params[2];
+                otIdx = draw->params.otIndex;
                 if (otIdx < 0) {
                     otIdx = 0;
                 } else if (otIdx >= 0x103C) {

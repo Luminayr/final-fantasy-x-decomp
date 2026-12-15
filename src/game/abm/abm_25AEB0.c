@@ -1033,7 +1033,7 @@ void func_0025CD18(void)
     MMI_OP2Z("ppacb", col, col);
     view = viewMatrix;
     placement = placementMatrix;
-    __builtin_memset(shapeWork.draw.params, 0, sizeof(shapeWork.draw.params));
+    __builtin_memset(&shapeWork.draw.params, 0, sizeof(ShapeParams));
     shapeWork.draw.field18 = 0;
     shapeWork.draw.matrix = view;
     shapeWork.draw.secondMatrix = placement;

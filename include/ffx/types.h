@@ -1671,12 +1671,19 @@ typedef struct W10TexturePacket {
     W10TextureTag tag;
 } W10TexturePacket;
 
+/* Flag 0x20 selects the explicit ordering-table index instead of packet depth. */
+typedef struct __attribute__((aligned(8))) ShapeParams {
+    s16 p0, p1;
+    s16 otIndex;
+    s16 depthBias;
+} ShapeParams;
+
 /* Shared by ATEL, animated effects and particle trails. */
 typedef struct ShapeDrawParams {
     u16 field00;
     u16 flags;
     union { u32 word; u8 channel[4]; } color;
-    s16 params[4] __attribute__((aligned(8)));
+    ShapeParams params;
     void *matrix;
     void *packet;
     u8 field18;

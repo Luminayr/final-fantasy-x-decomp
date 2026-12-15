@@ -385,7 +385,7 @@ void func_0026D8B0(u8 *base, u8 *k, T6_PrEnt *ctx)
     shapeWork.draw.secondMatrix = base + 0x50;
     shapeWork.draw.matrix = base + 0x50;
     shapeWork.draw.flags = 0x80;
-    __builtin_memset(shapeWork.draw.params, 0, sizeof(shapeWork.draw.params));
+    __builtin_memset(&shapeWork.draw.params, 0, sizeof(ShapeParams));
     shapeWork.draw.field18 = 0;
     MMI_MUL_COLOR(shapeWork.draw.color.channel, col_src, (u8 *)ppvMng + 0x70);
     data = *entry;

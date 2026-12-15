@@ -216,7 +216,7 @@ void func_002773A0(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx, T6_PSysB *s)
     shapeWork.draw.field18 = 0;
     data = *entry;
     zero = 0.0f;
-    __builtin_memset(shapeWork.draw.params, 0, sizeof(shapeWork.draw.params));
+    __builtin_memset(&shapeWork.draw.params, 0, sizeof(ShapeParams));
     shapeWork.draw.matrix = m30;
     func_002DD0C0(mF0, D_006A3970);
     mF0[3][2] = zero;
