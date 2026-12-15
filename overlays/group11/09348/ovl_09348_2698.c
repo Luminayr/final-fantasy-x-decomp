@@ -42,16 +42,13 @@ void func_01B02698(void) {
     phase = s->phase;
     second = second + step;
     /* DEBT(ORDER): Load phase before shifting the second height. */
-    __asm__("" : "+f"(second) : "f"(phase));
     base = base + offset;
     /* DEBT(ORDER): Finish the second height before shifting the center. */
-    __asm__("" : "+f"(base) : "f"(second));
     step = 0.1f;
     /* DEBT(ORDER): Reuse the step register after computing the center. */
-    __asm__("" : "+f"(step) : "f"(base));
+    __asm__("" : "+f"(second), "+f"(base), "+f"(step), "+f"(first) : "f"(phase));
     first = first + f;
     /* DEBT(ORDER): Load the phase increment before adjusting the first height. */
-    __asm__("" : "+f"(first) : "f"(step));
     /* DEBT(ORDER): Finish the first adjustment before storing the shared height. */
     __asm__("" : "+f"(height) : "f"(first));
     s->vec14E0[1] = height;

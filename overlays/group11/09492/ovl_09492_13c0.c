@@ -81,10 +81,9 @@ void func_01B013C0(TargetMotion *s2)
             /* DEBT(REG): Hold the first Y coordinate in f2 during interpolation. */
             register float f2 __asm__("$f2");
             /* DEBT(ORDER): Form the approach address before the temporary vector. */
-            __asm__("" : "+r"(p760));
+            __asm__("" : "+r"(p760), "+r"(pv2));
             v3[2] = 0.0f;
             /* DEBT(ORDER): Prepare the temporary before loading the control points. */
-            __asm__("" : "+r"(pv2));
             f1 = p3[0];
             v2[0] = f1 + (p4[0] - f1) * half;
             f2 = p3[1];

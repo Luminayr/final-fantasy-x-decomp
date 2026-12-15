@@ -61,11 +61,10 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
             register float (*dst_p)[4] __asm__("$7");
 
             /* DEBT(FAKE): Retain the unused scratchpad address alongside the destination buffer in the projection setup. */
-            __asm__ volatile("" : "+r"(dead_a1), "+r"(vb_tmp));
             VU0_OP("vmove.xyzw $vf28, $vf0");
             dead_t1 = 0xFFFFFFFFULL;
             /* DEBT(FAKE): Retain the unused mask load emitted by the original transform setup. */
-            __asm__ volatile("" : "+r"(dead_t1));
+            __asm__ volatile("" : "+r"(dead_a1), "+r"(vb_tmp), "+r"(dead_t1));
             VU0_LQC2(24, 0, mat);
             VU0_LQC2(25, 0x10, mat);
             VU0_LQC2(26, 0x20, mat);

@@ -64,10 +64,9 @@ retry:
                     s0908 += 0x908;
                     m0[3] = ptr;
                     s1cb0 += 0x1CB0;
-                    __asm__ volatile("" : "+r"(s1cb0));
                     c4 = (void *)4;
                     a0r = p0;
-                    __asm__ volatile("" : "+r"(c4), "+r"(a0r));
+                    __asm__ volatile("" : "+r"(s1cb0), "+r"(c4), "+r"(a0r));
                     *(void * volatile *)&p0[5] = c4;
                     sub480 = o->sub480;
                     *(void * volatile *)&p0[1] = s0908;

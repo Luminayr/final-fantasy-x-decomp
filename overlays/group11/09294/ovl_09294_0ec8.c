@@ -135,10 +135,9 @@ void ovl_09294_0ec8(P8CharacterPath *arg)
             /* DEBT(REG): Keep the frame count in s5 across allocator calls. */
             register s32 six3 __asm__("$21");
             /* DEBT(ORDER): Keep floating constants live across the burst loop. */
-            __asm__ volatile("" : "+f"(f2_b), "+f"(f1_b), "+f"(f10_b));
+            __asm__ volatile("" : "+f"(f2_b), "+f"(f1_b), "+f"(f10_b), "+r"(i));
             i = 0;
             /* DEBT(ORDER): Keep the loop index live across particle initialization. */
-            __asm__ volatile("" : "+r"(i));
             six3 = 6;
             do {
                 ShapeParticle *p = func_01B05BC8();

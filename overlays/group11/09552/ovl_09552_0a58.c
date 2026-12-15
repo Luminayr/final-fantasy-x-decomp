@@ -182,11 +182,10 @@ int ovl_09552_0a58(void)
             c->curve[0][1] = f1;
             a0b = b;
             /* DEBT(ORDER): Keep a0b live across this instruction boundary. */
-            __asm__ volatile("" : "+r"(a0b));
             c->curve[1][0] = f0;
             c20 = 20;
             /* DEBT(ORDER): Keep c20 live across this instruction boundary. */
-            __asm__ volatile("" : "+r"(c20));
+            __asm__ volatile("" : "+r"(a0b), "+r"(c20));
             *(volatile float *)&c->curve[1][1] = f2;
             *(volatile u16 *)&c->flags = h;
             *(volatile u8 *)&b->start[3] = c128;

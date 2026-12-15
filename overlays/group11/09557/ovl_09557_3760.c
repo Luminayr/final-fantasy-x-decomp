@@ -317,9 +317,8 @@ loop:
                     float f5 = 0.5f;
                     float f03;
                     void **p_arg = p;
-                    __asm__ volatile("" : "+f"(f5), "+r"(p_arg), "+r"(s0));
                     f03 = 0.03f;
-                    __asm__ volatile("" : "+f"(f03));
+                    __asm__ volatile("" : "+f"(f5), "+r"(p_arg), "+r"(s0), "+f"(f03));
                     *(float *)(s0 + 0x30) = f5;
                     a10.m8b.p00 = s0;
                     *(float *)&p[2] = f03;

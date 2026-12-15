@@ -38,10 +38,9 @@ void func_01B01E98(void)
         void *a0;
         __asm__("" : "+r"(t), "+r"(a1));
         b21 = 0x21;
-        __asm__("" : "+r"(b21));
         a0 = t;
         s1->b16 = b21;
-        __asm__("" : "+r"(t) : : "memory");
+        __asm__("" : "+r"(b21), "+r"(t) :  : "memory");
         s2 = t;
         __asm__("" : "+r"(t));
         s1->pC8 = t;

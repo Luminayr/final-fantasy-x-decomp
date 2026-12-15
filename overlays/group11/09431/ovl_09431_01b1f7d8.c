@@ -216,10 +216,9 @@ void func_01B1F7D8(TrailEffect *e)
             {
                 register u32 ec asm("$4") = e0->edge;
                 c1 = q.count[1];
-                __asm__ volatile("" : "+r"(ec), "+r"(c1));
                 c0 -= 1;
                 g2 = group;
-                __asm__ volatile("" : "+r"(c0), "+r"(g2));
+                __asm__ volatile("" : "+r"(ec), "+r"(c1), "+r"(c0), "+r"(g2));
                 edgeColor = ec;
                 __asm__ volatile("" : : "r"(ec));
             }
@@ -410,9 +409,8 @@ tail:
             register Vec *o1 __asm__("$5") = out0 + 1;
             register Vec *o2 __asm__("$6") = out0 + 2;
             out1 = o1;
-            __asm__ volatile("" : : "r"(o1));
             prevCenter = vi - 3;
-            __asm__ volatile("" : "+r"(prevCenter));
+            __asm__ volatile("" : "+r"(prevCenter) : "r"(o1));
             out2 = o2;
             prevLeft = vi - 2;
         }

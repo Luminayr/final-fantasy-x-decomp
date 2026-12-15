@@ -102,11 +102,10 @@ void func_01B03800(void) {
             p->w[3] = a;
             p++;
             /* DEBT(ORDER): Require m, src at this point to constrain instruction scheduling. */
-            __asm__ volatile("" : : "r"(m), "r"(src));
+            __asm__ volatile("" :  : "r"(m), "r"(src), "r"(i));
             PROJECT_POINT(dst, m, src);
             PACK_XYZ(p, dst);
             /* DEBT(ORDER): Require i at this point to constrain instruction scheduling. */
-            __asm__ volatile("" : : "r"(i));
             p++;
         }
         if (!func_002DD9F8(p0, p1, p2)) {

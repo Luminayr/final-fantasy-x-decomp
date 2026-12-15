@@ -401,9 +401,8 @@ retry:
                 asm volatile("" : "+r"(pos13));
                 *(void *volatile *)&m50.transform.object = obj13;
                 pos13 += 0x7370;
-                asm volatile("" : "+r"(pos13));
                 rot13 = (u8 *)0x01B00000;
-                asm volatile("" : "+r"(rot13));
+                asm volatile("" : "+r"(pos13), "+r"(rot13));
                 *(volatile float *)(pos13 + 0x2C) = f13;
                 rot13 += 0x7760;
                 transform->componentData = c13;
@@ -500,9 +499,8 @@ retry:
                 message->index = 10;
                 m50.animation.resource = resource;
                 arg0 = message;
-                asm volatile("" : "+r"(arg0));
                 obj32 = (u8 *)0x01B10000;
-                asm volatile("" : "+r"(obj32));
+                asm volatile("" : "+r"(arg0), "+r"(obj32));
                 message->data = table;
                 obj32 += -28992;
                 m50.animation.transform = node;
@@ -556,10 +554,9 @@ retry:
                 *(void *volatile *)&m50.transform.object = obj40;
                 asm("" : "+m"(m50) : : "$7");
                 n40 = (u8 *)0x01B00000;
-                asm("" : "+r"(n40), "+m"(m50));
+                asm("" : "+r"(n40), "+m"(m50) :  : "$f0");
                 m->transform.componentData = c40;
                 n40 += 0x7400;
-                asm("" : "+r"(n40), "+m"(m50) : : "$f0");
                 f1 = 1.0f;
                 asm("" : "+f"(f1), "+m"(m50) : : "$2");
                 pos40 = (u8 *)0x01B00000;
@@ -567,11 +564,9 @@ retry:
                 f012 = 0.12f;
                 asm("" : "+f"(f012), "+m"(m50) : : "$3");
                 rot40 = (u8 *)0x01B00000;
-                asm("" : "+r"(rot40), "+m"(m50));
+                asm("" : "+r"(rot40), "+m"(m50), "+r"(pos40));
                 *(volatile float *)(n40 + 0x28) = f1;
-                asm("" : "+r"(pos40), "+m"(m50));
                 pos40 += 0x6E00;
-                asm("" : "+r"(pos40), "+m"(m50));
                 *(volatile float *)(n40 + 0x2C) = f012;
                 asm("" : "+r"(rot40), "+m"(m50));
                 rot40 += 0x7760;
@@ -617,9 +612,8 @@ retry:
                 message->index = idx40;
                 dat40 += -18704;
                 obj40b = (u8 *)0x01B10000;
-                asm volatile("" : "+r"(obj40b));
                 tr40b = (u8 *)0x01B00000;
-                asm volatile("" : "+r"(tr40b));
+                asm volatile("" : "+r"(obj40b), "+r"(tr40b));
                 message->data = dat40;
                 obj40b += -28224;
                 asm volatile("" : "+r"(obj40b));

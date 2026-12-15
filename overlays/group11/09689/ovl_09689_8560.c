@@ -65,13 +65,10 @@ void func_01B08560(u8 *a0, void *a1) {
         float f0 = 0.2f;
         Args6 *q = &arg.u.q;
         __asm__("" : "+r"(c), "+f"(f0) : "m"(*(float *)(a0 + 0x1C8)));
-        __asm__("" : "+r"(q) : "f"(f0));
         arg.u.q.a = s5;
-        __asm__("" : "+r"(c) : "r"(q), "m"(arg.u.q.a));
         c += 0x7D0;
-        __asm__("" : "+f"(f20) : "r"(c));
         *(float *)(a0 + 0x1C0) = f20;
-        __asm__("" : "+f"(f20) : "m"(*(float *)(a0 + 0x1C0)) : "$5");
+        __asm__("" : "+r"(q), "+r"(c), "+f"(f20) : "f"(f0), "m"(arg.u.q.a), "m"(*(float *)(a0 + 0x1C0)) : "$5");
         {
             register u8 *e __asm__("$5") = (u8 *)0x01B00000;
             __asm__("" : "+r"(e) : "f"(f20));

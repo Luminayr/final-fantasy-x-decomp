@@ -198,10 +198,9 @@ state1:
                 s1cb0 += 0x1CB0;
                 m0[2] = sub30;
                 a0r = p0;
-                __asm__ volatile("" : "+r"(a0r));
                 m0[3] = ptr;
                 p0[4] = s1cb0;
-                __asm__ volatile("" : : "m"(p0[4]));
+                __asm__ volatile("" : "+r"(a0r) : "m"(p0[4]));
                 p0[5] = (void *)st;
                 func_01B0F910(a0r);
             }

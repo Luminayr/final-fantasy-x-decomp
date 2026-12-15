@@ -175,10 +175,9 @@ void func_01B04EE8(P8Task *task)
         COPY_VEC(tmp, pos);
         y = sub->velocity[1];
         /* DEBT(ORDER): Compute the height before updating the velocity pointer. */
-        __asm__ volatile("" : "+f"(y));
         vel = sub->velocity;
         /* DEBT(ORDER): Keep the velocity address live until the height update. */
-        __asm__ volatile("" : "+r"(vel));
+        __asm__ volatile("" : "+f"(y), "+r"(vel));
         sub->velocity[1] = y + 0.05f;
         VU0_LQC2(1, 0, pos);
         VU0_LQC2(2, 0, vel);

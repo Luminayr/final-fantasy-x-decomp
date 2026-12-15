@@ -17,9 +17,8 @@ void func_01B06AB0(void)
         u_long128 *dst = (u_long128 *)(s1 + 0xD0);
         u_long128 *src = (u_long128 *)(s1 + 0xCA0);
         register u_long128 q __asm__("$7");
-        __asm__("" : "+f"(f), "+r"(dst), "+r"(src));
         *(float *)(s1 + 0xC4) = f;
-        __asm__ volatile("");
+        __asm__ volatile("" : "+f"(f), "+r"(dst), "+r"(src));
         q = *src;
         *dst = q;
     }

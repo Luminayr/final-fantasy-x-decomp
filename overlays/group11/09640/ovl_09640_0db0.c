@@ -155,9 +155,8 @@ void ovl_09640_1008(void)
         int z = 0;
         Vec4 *p0 = &v0;
         /* DEBT(ORDER): Keep z live at this point to preserve instruction scheduling. */
-        __asm__("" : "+r"(z));
+        __asm__("" : "+r"(z), "+r"(p0) : "r"(s1));
         /* DEBT(ORDER): Keep p0, s1 live at this point to preserve instruction scheduling. */
-        __asm__("" : "+r"(p0) : "r"(s1));
         func_01B017C8(z, p0, 0);
     }
     VEC_COPY(&s1->v450, &v0);

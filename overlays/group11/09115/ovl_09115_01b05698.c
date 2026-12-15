@@ -115,20 +115,16 @@ again:
             /* DEBT(REG): Reserve $2 for v0 during the initial pair. */
             register u8 *v0 __asm__("$2") = (u8 *)0x01B00000;
             /* DEBT(ORDER): Keep v0 live during the initial pair. */
-            __asm__("" : "+r"(v0));
             p3520 = (P6Obj150 *)0x01B00000;
             /* DEBT(ORDER): Keep p3520 live during the initial pair. */
-            __asm__("" : "+r"(p3520));
             p3220 = (P6RotNode30 *)0x01B00000;
             /* DEBT(ORDER): Keep p3220 live during the initial pair. */
-            __asm__("" : "+r"(p3220));
+            __asm__ volatile("" : "+r"(v0), "+r"(p3520), "+r"(p3220)); /* DEBT(ORDER): Preserve scheduling around f20. */
             f20 = 1.0f;
-            __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around f20. */
             p3220 = (P6RotNode30 *)((u8 *)p3220 + 0x3220);
-            __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around p3220. */
             p4c40 = (OrbitFollower *)(v0 + 0x4C40);
             /* DEBT(ORDER): Keep p4c40 live during the initial pair. */
-            __asm__("" : "+r"(p4c40));
+            __asm__ volatile("" : "+r"(p4c40)); /* DEBT(ORDER): Preserve scheduling around p3220. */
             p3520 = (P6Obj150 *)((u8 *)p3520 + 0x3520);
             /* DEBT(ORDER): Keep p3520 live during the initial pair. */
             __asm__("" : "+r"(p3520));
@@ -185,9 +181,8 @@ again:
             __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around f065. */
             p860 = (void *)0x01B00000;
             /* DEBT(ORDER): Keep p860 live during the initial pair. */
-            __asm__("" : "+r"(p860));
             a[4].p = p3520;
-            __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around a[4].p. */
+            __asm__ volatile("" : "+r"(p860)); /* DEBT(ORDER): Preserve scheduling around a[4].p. */
             q = &a[4];
             p860 = (u8 *)p860 + 0x0860;
             __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around p860. */
@@ -198,9 +193,8 @@ again:
                 /* DEBT(REG): Pass the message in $4 while its fields are still being filled. */
                 register Word *a0 __asm__("$4") = q;
                 /* DEBT(ORDER): Keep a0 live during the initial pair. */
-                __asm__("" : "+r"(a0));
                 q[1].p = pA88;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around q[1].p. */
+                __asm__ volatile("" : "+r"(a0)); /* DEBT(ORDER): Preserve scheduling around q[1].p. */
                 q[2].p = p860;
                 a[7].p = p4c40;
                 a[8].p = p3220;
@@ -221,10 +215,9 @@ again:
             /* DEBT(ORDER): Keep pAA8 live during the initial pair. */
             __asm__("" : "+r"(pAA8));
             v3b5c = *(s32 *)(a2 + 0x3B5C);
-            __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around v3b5c. */
             p3b30 = (void *)0x01B10000;
             /* DEBT(ORDER): Keep p3b30 live during the initial pair. */
-            __asm__("" : "+r"(p3b30));
+            __asm__ volatile("" : "+r"(p3b30)); /* DEBT(ORDER): Preserve scheduling around v3b5c. */
             pAA8 = (u8 *)pAA8 + 0x0AA8;
             p3b30 = (u8 *)p3b30 + 0x3B30;
             __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around p3b30. */
@@ -356,12 +349,10 @@ again:
             /* DEBT(REG): Reserve $6 for one during the initial pair. */
             register s32 one __asm__("$6");
             /* DEBT(ORDER): Keep a2 live during the initial pair. */
-            __asm__("" : "+r"(a2));
             p46f0 = (void *)0x01B00000;
             /* DEBT(ORDER): Keep p46f0 live during the initial pair. */
-            __asm__("" : "+r"(p46f0));
             v3b5c = *(s32 *)(a2 + 0x3B5C);
-            __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around v3b5c. */
+            __asm__ volatile("" : "+r"(a2), "+r"(p46f0)); /* DEBT(ORDER): Preserve scheduling around v3b5c. */
             p3a60 = &D_01B03A60_1;
             __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around p3a60. */
             p46f0 = (u8 *)p46f0 + 0x46F0;
@@ -396,12 +387,10 @@ again:
         /* DEBT(ORDER): Keep p4c40_if live during pair creation. */
         __asm__("" : "+r"(p4c40_if));
         f2 = work->previousProgress;
-        __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around f2. */
         p4c40_if = (OrbitFollower *)((u8 *)p4c40_if + 0x4C40);
         /* DEBT(ORDER): Keep p4c40_if live during pair creation. */
-        __asm__("" : "+r"(p4c40_if));
+        __asm__ volatile("" : "+r"(p4c40_if)); /* DEBT(ORDER): Preserve scheduling around f2. */
         f3 = work->scale;
-        __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around f3. */
         f1 = p4c40_if->progress;
         f0 = 0.05f;
         f1 = f1 - f2;
@@ -440,12 +429,10 @@ again:
 
                 p4c40_0 = (OrbitFollower *)0x01B00000;
                 /* DEBT(ORDER): Keep p4c40_0 live during pair creation. */
-                __asm__("" : "+r"(p4c40_0));
                 f0b = 0.9f;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around f0b. */
                 idx = work->pairIndex;
                 /* DEBT(ORDER): Keep idx live during pair creation. */
-                __asm__("" : "+r"(idx));
+                __asm__ volatile("" : "+r"(p4c40_0), "+r"(idx)); /* DEBT(ORDER): Preserve scheduling around f0b. */
                 p4c40_0 = (OrbitFollower *)((u8 *)p4c40_0 + 0x4C40);
                 __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around p4c40_0. */
                 f0b = f3 * f0b;
@@ -467,19 +454,16 @@ again:
                 /* DEBT(ORDER): Keep a2 live during pair creation. */
                 __asm__("" : "+r"(a2));
                 f0b = p4c40_0->progress;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around f0b. */
                 v0 = (u8 *)0x01B00000;
                 /* DEBT(ORDER): Keep v0 live during pair creation. */
-                __asm__("" : "+r"(v0));
+                __asm__ volatile("" : "+r"(v0)); /* DEBT(ORDER): Preserve scheduling around f0b. */
                 a2 = a2 + 0x2F70;
                 v0 = v0 + 0x3670;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around v0. */
                 pA88 = (void *)0x01B00000;
                 /* DEBT(ORDER): Keep pA88 live during pair creation. */
-                __asm__("" : "+r"(pA88));
                 v1 = (u8 *)0x01B00000;
                 /* DEBT(ORDER): Keep v1 live during pair creation. */
-                __asm__("" : "+r"(v1));
+                __asm__ volatile("" : "+r"(pA88), "+r"(v1)); /* DEBT(ORDER): Preserve scheduling around v0. */
                 o30 = (P6Node30 *)(idx48 + (u32)a2);
                 pA88 = (u8 *)pA88 + 0x0A88;
                 __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around pA88. */
@@ -488,18 +472,16 @@ again:
                 __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around work->previousProgress. */
                 idx = idx << 8;
                 v1 = v1 + 0x43F0;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around v1. */
                 p3220 = (P6RotNode30 *)0x01B00000;
                 /* DEBT(ORDER): Keep p3220 live during pair creation. */
-                __asm__("" : "+r"(p3220));
+                __asm__ volatile("" : "+r"(p3220)); /* DEBT(ORDER): Preserve scheduling around v1. */
                 f20 = 1.0f;
                 p3220 = (P6RotNode30 *)((u8 *)p3220 + 0x3220);
                 __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around p3220. */
                 o100 = (P6PartObj *)(idx + (u32)v1);
                 /* DEBT(ORDER): Keep o100 live during pair creation. */
-                __asm__("" : "+r"(o100));
                 a[0].p = o30;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around a[0].p. */
+                __asm__ volatile("" : "+r"(o100)); /* DEBT(ORDER): Preserve scheduling around a[0].p. */
                 {
                     /* DEBT(REG): Pass the message in $4 while its fields are still being filled. */
                     register Word *a0 __asm__("$4") = a;
@@ -514,9 +496,8 @@ again:
                     /* DEBT(REG): Keep the orbit basis in $5 while preparing the next message. */
                     register void *p4bf0 __asm__("$5") = (void *)0x01B00000;
                     /* DEBT(ORDER): Keep p4bf0 live during pair creation. */
-                    __asm__("" : "+r"(p4bf0));
                     o30->v.y = f20;
-                    __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around o30->v.y. */
+                    __asm__ volatile("" : "+r"(p4bf0)); /* DEBT(ORDER): Preserve scheduling around o30->v.y. */
                     p4bf0 = (u8 *)p4bf0 + 0x4BF0;
                     o30->v.z = f20;
                     __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around o30->v.z. */
@@ -573,21 +554,18 @@ again:
                     __asm__("" : "+r"(a0_tab));
                     v1_hi = (u8 *)0x01B10000;
                     /* DEBT(ORDER): Keep v1_hi live during pair creation. */
-                    __asm__("" : "+r"(v1_hi));
                     a0_tab = a0_tab + 0x0698;
                     v0_i = work->pairIndex;
-                    __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around v0_i. */
+                    __asm__ volatile("" : "+r"(v1_hi)); /* DEBT(ORDER): Preserve scheduling around v0_i. */
                     pAA8 = (void *)0x01B00000;
                     /* DEBT(ORDER): Keep pAA8 live during pair creation. */
-                    __asm__("" : "+r"(pAA8));
+                    __asm__ volatile("" : "+r"(pAA8)); /* DEBT(ORDER): Preserve scheduling around a[0].p. */
                     a[0].p = o100;
-                    __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around a[0].p. */
                     p3b30 = (void *)0x01B10000;
                     /* DEBT(ORDER): Keep p3b30 live during pair creation. */
-                    __asm__("" : "+r"(p3b30));
+                    __asm__ volatile("" : "+r"(p3b30)); /* DEBT(ORDER): Preserve scheduling around a1_v. */
                     v0_i = v0_i << 2;
                     a1_v = *(s32 *)(v1_hi + 0x3B5C);
-                    __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around a1_v. */
                     v0_i = v0_i + (u32)a0_tab;
                     pAA8 = (u8 *)pAA8 + 0x0AA8;
                     v1_v = *(s32 *)v0_i;
@@ -631,12 +609,10 @@ again:
 
                     a2 = (u8 *)0x01B00000;
                     /* DEBT(ORDER): Keep a2 live during pair creation. */
-                    __asm__("" : "+r"(a2));
+                    __asm__ volatile("" : "+r"(a2)); /* DEBT(ORDER): Preserve scheduling around idx. */
                     idx = work->pairIndex;
-                    __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around idx. */
                     a2 = a2 + 0x2F70;
                     /* DEBT(ORDER): Keep a2 live during pair creation. */
-                    __asm__("" : "+r"(a2));
                     v1 = (u8 *)0x01B00000;
                     /* DEBT(ORDER): Keep v1 live during pair creation. */
                     __asm__ volatile("" : "+r"(v1)); /* DEBT(ORDER): Preserve scheduling around v1. */
@@ -651,27 +627,23 @@ again:
                     t64 = idx << 6;
                     a0 = (u8 *)0x01B00000;
                     /* DEBT(ORDER): Keep a0 live during pair creation. */
-                    __asm__("" : "+r"(a0));
                     o40 = (OrbitFollower *)(t64 + (u32)v0);
-                    __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around o40. */
+                    __asm__ volatile("" : "+r"(a0)); /* DEBT(ORDER): Preserve scheduling around o40. */
                     t48 = idx * c48;
-                    __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around t48. */
                     a0 = a0 + 0x43F0;
                     /* DEBT(ORDER): Keep a0 live during pair creation. */
-                    __asm__("" : "+r"(a0));
+                    __asm__ volatile("" : "+r"(a0)); /* DEBT(ORDER): Preserve scheduling around t48. */
                     v1 = a0 + 0x400;
-                    __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around v1. */
+                    __asm__ volatile("" : "+r"(t336)); /* DEBT(ORDER): Preserve scheduling around v1. */
                     idx = idx << 8;
                     /* DEBT(ORDER): Keep t336 live during pair creation. */
-                    __asm__("" : "+r"(t336));
                     idx336 = t336;
                     /* DEBT(ORDER): Restrict temporary registers during pair creation. */
                     __asm__ volatile("" : "+r"(t48), "+r"(v1), "+r"(a1) : : "$2", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "$22", "$23", "$24", "$25");
                     o100 = (P6PartObj *)(idx + (u32)v1);
-                    __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around o100. */
                     a2 = (u8 *)0x01B00000;
                     /* DEBT(ORDER): Keep a2 live during pair creation. */
-                    __asm__("" : "+r"(a2));
+                    __asm__ volatile("" : "+r"(a2)); /* DEBT(ORDER): Preserve scheduling around o100. */
                     a[1].p = pA88;
                     a2 = a2 + 0x3670;
                     /* DEBT(ORDER): Keep a2 live during pair creation. */
@@ -722,10 +694,9 @@ again:
                     void *p3250;
                     float f0b;
                     /* DEBT(ORDER): Keep p4d40a live during pair creation. */
-                    __asm__("" : "+r"(p4d40a));
                     p860 = (void *)0x01B00000;
                     /* DEBT(ORDER): Keep p860 live during pair creation. */
-                    __asm__("" : "+r"(p860));
+                    __asm__("" : "+r"(p4d40a), "+r"(p860));
                     p4d40a = (OrbitFollower *)((u8 *)p4d40a + 0x4D40);
                     /* DEBT(ORDER): Keep p4d40a live during pair creation. */
                     __asm__("" : "+r"(p4d40a));
@@ -734,14 +705,12 @@ again:
                     f0b = p4d40a->step;
                     p4d40b = (OrbitFollower *)0x01B00000;
                     /* DEBT(ORDER): Keep p4d40b live during pair creation. */
-                    __asm__("" : "+r"(p4d40b));
+                    __asm__ volatile("" : "+r"(p4d40b)); /* DEBT(ORDER): Preserve scheduling around a[1].p. */
                     a[1].p = pA88;
-                    __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around a[1].p. */
                     p4d40b = (OrbitFollower *)((u8 *)p4d40b + 0x4D40);
                     /* DEBT(ORDER): Keep p4d40b live during pair creation. */
-                    __asm__("" : "+r"(p4d40b));
                     o40->step = f0b;
-                    __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around o40->step. */
+                    __asm__ volatile("" : "+r"(p4d40b)); /* DEBT(ORDER): Preserve scheduling around o40->step. */
                     p3250 = (void *)0x01B00000;
                     /* DEBT(ORDER): Keep p3250 live during pair creation. */
                     __asm__("" : "+r"(p3250));
@@ -775,23 +744,19 @@ again:
                     s32 v1_v;
                     a0_e7 = oE7;
                     /* DEBT(ORDER): Keep a0_e7 live during pair creation. */
-                    __asm__("" : "+r"(a0_e7));
                     a2_hi = (u8 *)0x01B10000;
                     /* DEBT(ORDER): Keep a2_hi live during pair creation. */
-                    __asm__("" : "+r"(a2_hi));
                     v1_tab = (u8 *)0x01B00000;
                     /* DEBT(ORDER): Keep v1_tab live during pair creation. */
-                    __asm__("" : "+r"(v1_tab));
+                    __asm__ volatile("" : "+r"(a0_e7), "+r"(a2_hi), "+r"(v1_tab)); /* DEBT(ORDER): Preserve scheduling around a0_e7->order. */
                     a0_e7->order = 0;
-                    __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around a0_e7->order. */
                     v1_tab = v1_tab + 0x0698;
                     {
                         /* DEBT(REG): Pass the message in $4 while its fields are still being filled. */
                         register Word *a0 __asm__("$4") = a;
-                        __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around v1_tab. */
                         a1_v = *(s32 *)(a2_hi + 0x3B5C);
                         v0_i = work->pairIndex;
-                        __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around v0_i. */
+                        __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around v1_tab. */
                         a2_e7 = oE7;
                         /* DEBT(ORDER): Keep a2_e7 live during pair creation. */
                         __asm__("" : "+r"(a2_e7));
@@ -864,9 +829,8 @@ again:
                     /* DEBT(REG): Reserve $2 for seven during the final effect. */
                     register s32 seven __asm__("$2") = 7;
                     /* DEBT(ORDER): Keep arg2 live during the final effect. */
-                    __asm__ volatile("" : "+r"(arg2)); /* DEBT(ORDER): Preserve scheduling around arg2. */
+                    __asm__ volatile("" : "+r"(arg2), "+r"(seven)); /* DEBT(ORDER): Preserve scheduling around arg2. */
                     /* DEBT(ORDER): Keep seven live during the final effect. */
-                    __asm__("" : "+r"(seven));
                     i = seven;
                     func_001C5E90(arg0, arg1, arg2);
                     __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around i. */
@@ -877,23 +841,19 @@ again:
                 register u8 *pa88 __asm__("$3");
                 e0 = (P6Node30 *)0x01B00000;
                 /* DEBT(ORDER): Keep e0 live during the final effect. */
-                __asm__("" : "+r"(e0));
                 pa88 = (u8 *)0x01B00000;
                 /* DEBT(ORDER): Keep pa88 live during the final effect. */
-                __asm__ volatile("" : "+r"(pa88)); /* DEBT(ORDER): Preserve scheduling around pa88. */
+                __asm__ volatile("" : "+r"(e0), "+r"(pa88)); /* DEBT(ORDER): Preserve scheduling around pa88. */
                 e0 = (P6Node30 *)((u8 *)e0 + 0x2EE0);
                 /* DEBT(ORDER): Keep e0 live during the final effect. */
-                __asm__("" : "+r"(e0));
                 p = &a[4];
                 /* DEBT(ORDER): Keep p live during the final effect. */
-                __asm__("" : "+r"(p));
                 a[4].p = e0;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around a[4].p. */
+                __asm__ volatile("" : "+r"(e0), "+r"(p)); /* DEBT(ORDER): Preserve scheduling around a[4].p. */
                 pa88 = pa88 + 0x0A88;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around pa88. */
                 p4bf0 = (OrbitNode *)0x01B00000;
                 /* DEBT(ORDER): Keep p4bf0 live during the final effect. */
-                __asm__("" : "+r"(p4bf0));
+                __asm__ volatile("" : "+r"(p4bf0)); /* DEBT(ORDER): Preserve scheduling around pa88. */
                 p2ca0 = D_01B02CA0;
                 p3fa0 = &D_01B03FA0;
                 p4bf0 = (OrbitNode *)((u8 *)p4bf0 + 0x4BF0);
@@ -942,9 +902,8 @@ again:
                 v0 = D_01B00860;
                 a[4].p = p3fa0;
                 /* DEBT(ORDER): Keep v0 live during the final effect. */
-                __asm__("" : "+r"(v0));
                 e1->v.z = 1.0f;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around e1->v.z. */
+                __asm__ volatile("" : "+r"(v0)); /* DEBT(ORDER): Preserve scheduling around e1->v.z. */
                 v1 = D_01B00830;
                 e1->v.w = f01;
                 /* DEBT(ORDER): Keep v1 live during the final effect. */
@@ -954,16 +913,14 @@ again:
                 a2 = D_01B00A88_2;
                 a[7].p = e0;
                 /* DEBT(ORDER): Keep a2 live during the final effect. */
-                __asm__("" : "+r"(a2));
+                __asm__ volatile("" : "+r"(a2)); /* DEBT(ORDER): Preserve scheduling around p[4].p. */
                 p[4].p = v1;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around p[4].p. */
                 {
                     /* DEBT(REG): Pass the message in $4 while its fields are still being filled. */
                     register Word *a0 __asm__("$4") = p;
                     a[9].p = e1;
-                    __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around a[9].p. */
                     e1->v.x = 1.0f;
-                    __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around e1->v.x. */
+                    __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around a[9].p. */
                     e1->v.y = 1.0f;
                     p[1].p = a2;
                     func_01B0E7C0(a0);
@@ -983,9 +940,8 @@ again:
                 p3b30 = D_01B13B30;
                 p3fa0->order = one;
                 /* DEBT(ORDER): Keep p3b30 live during the final effect. */
-                __asm__("" : "+r"(p3b30));
+                __asm__ volatile("" : "+r"(p3b30)); /* DEBT(ORDER): Preserve scheduling around p[1].p. */
                 p[1].p = paa8;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around p[1].p. */
                 two = 2;
                 a[7].i = v3b5c;
                 __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around a[7].i. */
@@ -995,10 +951,9 @@ again:
                 {
                     Word *a0 = p;
                     /* DEBT(ORDER): Keep a0 live during the final effect. */
-                    __asm__("" : "+r"(a0));
+                    __asm__ volatile("" : "+r"(a0) : "m"(a[4].p));
                     a[4].p = p4af0;
                     /* DEBT(ORDER): Keep a[4].p live during the final effect. */
-                    __asm__ volatile("" : : "m"(a[4].p));
                     a[6].p = p3fa0;
                     func_01B11798(a0);
                 }
@@ -1040,11 +995,10 @@ again:
                 void *arg0;
                 s32 arg2;
                 /* DEBT(ORDER): Restrict temporary registers during the final effect. */
-                __asm__ volatile("" : : : "$2", "$3");
                 arg0 = D_01B00690_1;
                 arg2 = 0;
                 /* DEBT(ORDER): Keep arg2 live during the final effect. */
-                __asm__("" : "+r"(arg2));
+                __asm__ volatile("" : "+r"(arg2) :  : "$2", "$3");
                 func_0014D3F0(7, 1, (int)op_oef2_a_get(arg0, 5, arg2));
             }
             {

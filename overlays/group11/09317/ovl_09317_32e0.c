@@ -239,11 +239,9 @@ loop_1:
                 *(float *)(sc + 0x28) = f20;
                 ha0 = 0x01B00000;
                 f2 = 2.0f;
-                __asm__ volatile("" : "+r"(ha0), "+f"(f2) : "m"(*(float *)(sc + 0x28)));
                 p12 = (void **)&frame[12];
-                __asm__ volatile("" : "+r"(p12));
                 frame[12].p = p16C0;
-                __asm__ volatile("" : : "m"(frame[12].p));
+                __asm__ volatile("" : "+r"(ha0), "+f"(f2), "+r"(p12) : "m"(*(float *)(sc + 0x28)), "m"(frame[12].p));
                 v1 = ha0 + 0x780;
                 *(float *)(sc + 0x20) = f20;
                 a0 = p12;
@@ -270,10 +268,9 @@ loop_1:
                 register u32 a1 __asm__("$5");
                 void *a0;
                 register u8 *tmp __asm__("$5");
-                __asm__ volatile("" : "+r"(ha1), "+r"(v0));
                 a3 = *(void **)(ha1 - 0x1164);
                 ha0 = 0x01B00000;
-                __asm__ volatile("" : "+r"(a3), "+r"(ha0));
+                __asm__ volatile("" : "+r"(ha1), "+r"(v0), "+r"(a3), "+r"(ha0));
                 *(u8 *)(p16C0 + 0x14C) = v0;
                 v1 = ha0 + 0x9C8;
                 ((void **)p8)[1] = (void *)v1;
@@ -361,10 +358,9 @@ loop_1:
                         v0 = hv1 + 0x780;
                         frame[8].p = p16C0;
                         a0 = p8;
-                        __asm__ volatile("" : "+r"(a0) : "m"(frame[8].p));
                         *(float *)(sc + 0x28) = f0;
                         *(float *)(sc + 0x2C) = f1;
-                        __asm__ volatile("" : : "m"(*(float *)(sc + 0x2C)));
+                        __asm__ volatile("" : "+r"(a0) : "m"(frame[8].p), "m"(*(float *)(sc + 0x2C)));
                         *(float *)(sc + 0x20) = f0;
                         __asm__ volatile("" : : "m"(*(float *)(sc + 0x20)));
                         *(float *)(sc + 0x24) = f0;
@@ -388,10 +384,9 @@ loop_1:
                         register u32 a1 __asm__("$5");
                         void *a0;
                         register u8 *tmp __asm__("$5");
-                        __asm__ volatile("" : "+r"(ha0), "+r"(v0));
                         a3 = *(void **)(ha0 - 0x1164);
                         ha1 = 0x01B00000;
-                        __asm__ volatile("" : "+r"(a3), "+r"(ha1));
+                        __asm__ volatile("" : "+r"(ha0), "+r"(v0), "+r"(a3), "+r"(ha1));
                         *(u8 *)(p16C0 + 0x14C) = v0;
                         v1 = ha1 + 0x9C8;
                         ((void **)p8)[1] = (void *)v1;

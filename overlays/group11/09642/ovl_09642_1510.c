@@ -20,9 +20,8 @@ void func_01B01510(void)
         BlurTrack *arg = cursor;
         BlurTrack *blur = cursor;
         /* DEBT(ORDER): Load the duration before setting up the blur argument. */
-        __asm__("" : "+r"(duration));
+        __asm__("" : "+r"(duration), "+r"(arg));
         /* DEBT(ORDER): Keep the call argument separate from the store base. */
-        __asm__("" : "+r"(arg));
         blur->start = 0x64;
         /* DEBT(ORDER): Write the initial strength before clearing the endpoint. */
         __asm__("" : : "m"(blur->start));

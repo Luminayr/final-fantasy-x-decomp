@@ -138,11 +138,10 @@ void func_01B0AE80(P6Iter *visit)
                                     a1p = ((TrailTransform *)a1p)->world;
                                     frame.delta[2] = 0.0f;
                                     /* DEBT(ORDER): Store Z before Y and X as the transform argument becomes live. */
-                                    __asm__ volatile("" : : "r"(a1p), "f"(c10) : "memory");
                                     frame.delta[1] = height;
                                     frame.delta[0] = c10;
                                     /* DEBT(ORDER): Finish the XYZ stores before writing the homogeneous coordinate. */
-                                    __asm__ volatile("" : : : "memory");
+                                    __asm__ volatile("" :  : "r"(a1p), "f"(c10) : "memory");
                                 }
                                 frame.delta[3] = f20;
                                 func_002DCE08(dst, a1p, a2p);

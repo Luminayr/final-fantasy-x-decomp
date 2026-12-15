@@ -64,17 +64,15 @@ int func_01B014E8(void)
         __asm__("" : "+f"(f4) : "f"(f2), "m"(D_01B00530.pose.position.z), "m"(D_01B00530.pose.scale[2]));
         D_01B00BD0[0] = f2;
         /* DEBT(ORDER): Keep f2, D_01B00BD0[0] live across the preceding stores. */
-        __asm__("" : "+f"(f2) : "m"(D_01B00BD0[0]));
+        __asm__("" : "+f"(f2), "+f"(f4) : "m"(D_01B00BD0[0]), "m"(D_01B00530.pose.position.x));
         D_01B00530.pose.position.x = f2;
         /* DEBT(ORDER): Keep f4, D_01B00530.pose.position.x live across the preceding stores. */
-        __asm__("" : "+f"(f4) : "m"(D_01B00530.pose.position.x));
         D_01B00530.pose.position.y = f4;
         /* DEBT(ORDER): Keep f1, f0 live across the preceding stores. */
-        __asm__("" : "+f"(f1), "+f"(f0) : "m"(D_01B00530.pose.position.y), "m"(D_01B00530.pose.position.x));
         D_01B00530.pose.position.w = f1;
         D_01B00530.pose.scale[0] = f0;
         /* DEBT(ORDER): Keep f0, f1 live across the preceding stores. */
-        __asm__("" : "+f"(f0), "+f"(f1) : "m"(D_01B00530.pose.position.w), "m"(D_01B00530.pose.scale[0]));
+        __asm__("" : "+f"(f1), "+f"(f0) : "m"(D_01B00530.pose.position.y), "m"(D_01B00530.pose.position.x), "m"(D_01B00530.pose.position.w), "m"(D_01B00530.pose.scale[0]));
         D_01B00530.pose.scale[1] = f0;
         D_01B00530.pose.scale[3] = f1;
         /* DEBT(ORDER): Keep one, D_01B00530.pose.scale[1] live across the preceding stores. */

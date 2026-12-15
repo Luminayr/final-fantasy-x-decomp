@@ -131,9 +131,8 @@ void func_01B0AA28(ControllerTask *a0)
                 void *arg0;
                 __asm__("" : "+r"(v1)); /* DEBT(ORDER): Keep v1 live in a register at this instruction boundary. */
                 c_r2 = (u8 *)0x01B00000;
-                __asm__ volatile("" : "+r"(c_r2)); /* DEBT(ORDER): Keep c_r2 live in a register at this instruction boundary. */
                 m = &frame.u.m0;
-                __asm__("" : "+r"(m)); /* DEBT(ORDER): Keep m live in a register at this instruction boundary. */
+                __asm__ volatile("" : "+r"(c_r2), "+r"(m)); /* DEBT(ORDER): Keep c_r2 live in a register at this instruction boundary. */
                 c_r2 = c_r2 + 0xD20;
                 __asm__("" : "+r"(c_r2)); /* DEBT(ORDER): Keep c_r2 live in a register at this instruction boundary. */
                 w = *(int *)(v1 + 0x908);
@@ -224,9 +223,8 @@ void func_01B0AA28(ControllerTask *a0)
                 __asm__("" : "+r"(ta1)); /* DEBT(ORDER): Keep ta1 live in a register at this instruction boundary. */
                 ta0 += 0x7350;
                 ta1 += 0x7FB0;
-                __asm__("" : "+r"(ta1)); /* DEBT(ORDER): Keep ta1 live in a register at this instruction boundary. */
                 tv1 = (u8 *)0x01B00000;
-                __asm__("" : "+r"(tv1)); /* DEBT(ORDER): Keep tv1 live in a register at this instruction boundary. */
+                __asm__("" : "+r"(ta1), "+r"(tv1)); /* DEBT(ORDER): Keep ta1 live in a register at this instruction boundary. */
                 frame.u.s.m1.p[3] = ta0;
                 __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `frame.u.s.m1.p[3] = ta0`. */
                 m1 = &frame.u.s.m1;
@@ -234,14 +232,12 @@ void func_01B0AA28(ControllerTask *a0)
                 __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `frame.u.s.m1.p[0] = ta1`. */
                 tv1 += 0xAC0;
                 ta2 = (u8 *)0x01B00000;
-                __asm__("" : "+r"(ta2)); /* DEBT(ORDER): Keep ta2 live in a register at this instruction boundary. */
+                __asm__ volatile("" : "+r"(ta2)); /* DEBT(ORDER): Keep ta2 live in a register at this instruction boundary. */
                 m1->p[2] = tv1;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `m1->p[2] = tv1`. */
                 ta2 += 0x7770;
                 c_r3 = (u8 *)0x01B00000;
-                __asm__("" : "+r"(c_r3)); /* DEBT(ORDER): Keep c_r3 live in a register at this instruction boundary. */
+                __asm__ volatile("" : "+r"(c_r3)); /* DEBT(ORDER): Keep c_r3 live in a register at this instruction boundary. */
                 frame.u.s.m1.p[4] = ta2;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `frame.u.s.m1.p[4] = ta2`. */
                 c_r3 += 0xA60;
                 ta0 = (u8 *)m1;
                 m1->p[1] = c_r2;
@@ -277,9 +273,8 @@ void func_01B0AA28(ControllerTask *a0)
                     register u8 *ta0 __asm__("$4") = (u8 *)0x01B00000; /* DEBT(REG): Keep ta0 in $4 to reproduce the original argument-register allocation. */
                 u8 *tv1;
                 register int w __asm__("$2"); /* DEBT(REG): Keep w in $2 to reproduce the original temporary-register allocation. */
-                __asm__("" : "+r"(ta0)); /* DEBT(ORDER): Keep ta0 live in a register at this instruction boundary. */
                 tv1 = (u8 *)0x01B00000;
-                __asm__("" : "+r"(tv1)); /* DEBT(ORDER): Keep tv1 live in a register at this instruction boundary. */
+                __asm__("" : "+r"(ta0), "+r"(tv1)); /* DEBT(ORDER): Keep ta0 live in a register at this instruction boundary. */
                 ta0 += 0x5450;
                 __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `ta0 += 0x5450`. */
                 c_r1 = (u8 *)0x01B00000;
@@ -336,15 +331,12 @@ void func_01B0AA28(ControllerTask *a0)
                 float f2;
                 register float f0 __asm__("$f0"); /* DEBT(REG): Keep f0 in $f0 to reproduce the original temporary-register allocation. */
                 register void *arg0 __asm__("$4"); /* DEBT(REG): Keep arg0 in $4 to reproduce the original argument-register allocation. */
-                __asm__("" : "+f"(f1)); /* DEBT(ORDER): Keep f1 live in a register at this instruction boundary. */
                 ta1 = (u8 *)0x01B00000;
-                __asm__("" : "+r"(ta1)); /* DEBT(ORDER): Keep ta1 live in a register at this instruction boundary. */
+                __asm__("" : "+f"(f1), "+r"(ta1)); /* DEBT(ORDER): Keep f1 live in a register at this instruction boundary. */
                 f2 = 15.0f;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `f2 = 15.0f`. */
                 ta1 += 0x71A0;
-                __asm__("" : "+r"(ta1)); /* DEBT(ORDER): Keep ta1 live in a register at this instruction boundary. */
+                __asm__ volatile("" : "+r"(ta1), "+f"(f0)); /* DEBT(ORDER): Preserve scheduling after `f2 = 15.0f`. */
                 f0 = -0.1f;
-                __asm__("" : "+f"(f0)); /* DEBT(ORDER): Keep f0 live in a register at this instruction boundary. */
                 arg0 = m;
                 ((SceneTranslation *)ta1)->translation[0] = f1;
                 ((SceneTranslation *)ta1)->translation[2] = f0;
@@ -362,14 +354,11 @@ void func_01B0AA28(ControllerTask *a0)
                 register u8 *ta2 __asm__("$6"); /* DEBT(REG): Keep ta2 in $6 to reproduce the original argument-register allocation. */
                 register float f0 __asm__("$f0"); /* DEBT(REG): Keep f0 in $f0 to reproduce the original temporary-register allocation. */
                 register void *arg0 __asm__("$4"); /* DEBT(REG): Keep arg0 in $4 to reproduce the original argument-register allocation. */
-                __asm__("" : "+r"(v0)); /* DEBT(ORDER): Keep v0 live in a register at this instruction boundary. */
                 f1 = -10.0f;
                 f2 = *(float *)(v0 - 0x4C08);
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `f2 = *(float *)(v0 - 0x4C08)`. */
                 ta2 = (u8 *)0x01B00000;
-                __asm__("" : "+r"(ta2)); /* DEBT(ORDER): Keep ta2 live in a register at this instruction boundary. */
                 f0 = -18.0f;
-                __asm__("" : "+f"(f0)); /* DEBT(ORDER): Keep f0 live in a register at this instruction boundary. */
+                __asm__ volatile("" : "+r"(v0), "+r"(ta2), "+f"(f0)); /* DEBT(ORDER): Keep v0 live in a register at this instruction boundary. */
                 ta2 += 0x77A0;
                 position->v.x = f1;
                 __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `position->v.x = f1`. */
@@ -394,19 +383,16 @@ void func_01B0AA28(ControllerTask *a0)
                 tv1 += 0x77A0;
                 __asm__ volatile("" : "+r"(tv1)); /* DEBT(ORDER): Keep tv1 live in a register at this instruction boundary. */
                 tv0 = -0x2000;
-                __asm__("" : "+r"(tv0)); /* DEBT(ORDER): Keep tv0 live in a register at this instruction boundary. */
                 ta1 = (u8 *)0x01B10000;
-                __asm__("" : "+r"(ta1)); /* DEBT(ORDER): Keep ta1 live in a register at this instruction boundary. */
+                __asm__("" : "+r"(tv0), "+r"(ta1)); /* DEBT(ORDER): Keep tv0 live in a register at this instruction boundary. */
                 m->p[5] = c_r3;
                 ((P6RotNode30 *)tv1)->v.y = tv0;
                 ta1 -= 0x7F00;
                 ((P6RotNode30 *)tv1)->v.x = 0;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `((P6RotNode30 *)tv1)->v.x = 0`. */
                 ta2 = (u8 *)0x01B00000;
-                __asm__("" : "+r"(ta2)); /* DEBT(ORDER): Keep ta2 live in a register at this instruction boundary. */
+                __asm__ volatile("" : "+r"(ta2)); /* DEBT(ORDER): Preserve scheduling after `((P6RotNode30 *)tv1)->v.x = 0`. */
                 ((P6RotNode30 *)tv1)->v.z = 0;
                 ta2 += 0x7FB0;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `ta2 += 0x7FB0`. */
                 frame.u.m0.p[0] = ta1;
                 arg0 = m;
                 m->p[1] = c_r2;
@@ -438,13 +424,10 @@ void func_01B0AA28(ControllerTask *a0)
                 register float f0 __asm__("$f0"); /* DEBT(REG): Keep f0 in $f0 to reproduce the original temporary-register allocation. */
                 register float f1 __asm__("$f1"); /* DEBT(REG): Keep f1 in $f1 to reproduce the original temporary-register allocation. */
                 void *arg0;
-                __asm__("" : "+f"(f2)); /* DEBT(ORDER): Keep f2 live in a register at this instruction boundary. */
                 tv1 = (u8 *)0x01B10000;
-                __asm__("" : "+r"(tv1)); /* DEBT(ORDER): Keep tv1 live in a register at this instruction boundary. */
+                __asm__ volatile("" : "+f"(f2), "+r"(tv1)); /* DEBT(ORDER): Keep f2 live in a register at this instruction boundary. */
                 f0 = position->v.y;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `f0 = position->v.y`. */
                 tv1 -= 0x7F00;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `tv1 -= 0x7F00`. */
                 f1 = position->v.z;
                 arg0 = m;
                 second->translation[0] = f2;
@@ -500,9 +483,8 @@ void func_01B0AA28(ControllerTask *a0)
                 register float f2 __asm__("$f2"); /* DEBT(REG): Keep f2 in $f2 to reproduce the original temporary-register allocation. */
                 int arg0;
                 int *arg1;
-                __asm__("" : "+f"(f0)); /* DEBT(ORDER): Keep f0 live in a register at this instruction boundary. */
                 ta2 = (u8 *)0x01B10000;
-                __asm__ volatile("" : "+r"(ta2)); /* DEBT(ORDER): Keep ta2 live in a register at this instruction boundary. */
+                __asm__ volatile("" : "+f"(f0), "+r"(ta2)); /* DEBT(ORDER): Keep f0 live in a register at this instruction boundary. */
                 ta2 -= 0x7F00;
                 __asm__("" : "+r"(ta2)); /* DEBT(ORDER): Keep ta2 live in a register at this instruction boundary. */
                 f3 = -2.0453100204467773f;
@@ -510,27 +492,22 @@ void func_01B0AA28(ControllerTask *a0)
                 __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `second->translation[2] = f0`. */
                 tv1 = -0x3000;
                 ((P6Obj150 *)ta2)->order = 0;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `((P6Obj150 *)ta2)->order = 0`. */
                 tv0 = 0x1000;
-                __asm__("" : "+r"(tv0)); /* DEBT(ORDER): Keep tv0 live in a register at this instruction boundary. */
                 f1 = -35.29838562011719f;
-                __asm__("" : "+f"(f1)); /* DEBT(ORDER): Keep f1 live in a register at this instruction boundary. */
+                __asm__ volatile("" : "+r"(tv0), "+f"(f1)); /* DEBT(ORDER): Preserve scheduling after `((P6Obj150 *)ta2)->order = 0`. */
                 ta2 = (u8 *)0x01B00000;
                 __asm__("" : "+r"(ta2)); /* DEBT(ORDER): Keep ta2 live in a register at this instruction boundary. */
                 f2 = -14.0f;
                 __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `f2 = -14.0f`. */
                 ta2 += 0x7FB0;
                 second->translation[0] = f3;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `second->translation[0] = f3`. */
                 arg0 = 16;
-                __asm__("" : "+r"(arg0)); /* DEBT(ORDER): Keep arg0 live in a register at this instruction boundary. */
+                __asm__ volatile("" : "+r"(arg0)); /* DEBT(ORDER): Preserve scheduling after `second->translation[0] = f3`. */
                 second->translation[1] = f1;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `second->translation[1] = f1`. */
                 arg1 = &frame.count;
-                __asm__("" : "+r"(arg1)); /* DEBT(ORDER): Keep arg1 live in a register at this instruction boundary. */
                 position->v.y = f2;
                 position->v.z = 0.0f;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `position->v.z = 0.0f`. */
+                __asm__ volatile("" : "+r"(arg1)); /* DEBT(ORDER): Keep arg1 live in a register at this instruction boundary. */
                 second->source = (ComponentTransformNode *)ta2;
                 first->translation[2] = f21;
                 ta2 = D_01B077A0_c;
@@ -599,10 +576,9 @@ void func_01B0AA28(ControllerTask *a0)
             m = &frame.u.m0;
             f0 = -14.0f;
             arg0 = m;
-            __asm__("" : "+r"(arg0)); /* DEBT(ORDER): Keep arg0 live in a register at this instruction boundary. */
+            __asm__ volatile("" : "+r"(arg0)); /* DEBT(ORDER): Keep arg0 live in a register at this instruction boundary. */
             first->translation[2] = f1;
             position->v.y = f0;
-            __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `position->v.y = f0`. */
             position->v.z = 0.0f;
             __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `position->v.z = 0.0f`. */
             position->v.x = 0.0f;
@@ -717,15 +693,12 @@ void func_01B0AA28(ControllerTask *a0)
                 float f20c;
                 register u8 *arg1 __asm__("$5"); /* DEBT(REG): Keep arg1 in $5 to reproduce the original argument-register allocation. */
                 register float *arg0 __asm__("$4"); /* DEBT(REG): Keep arg0 in $4 to reproduce the original argument-register allocation. */
-                __asm__("" : "+f"(fv)); /* DEBT(ORDER): Keep fv live in a register at this instruction boundary. */
                 t8100 = (u8 *)0x01B10000;
-                __asm__("" : "+r"(t8100)); /* DEBT(ORDER): Keep t8100 live in a register at this instruction boundary. */
+                __asm__("" : "+f"(fv), "+r"(t8100)); /* DEBT(ORDER): Keep fv live in a register at this instruction boundary. */
                 f20c = 20.0f;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `f20c = 20.0f`. */
                 t8100 -= 0x7F00;
-                __asm__("" : "+r"(t8100)); /* DEBT(ORDER): Keep t8100 live in a register at this instruction boundary. */
+                __asm__ volatile("" : "+r"(t8100)); /* DEBT(ORDER): Preserve scheduling after `f20c = 20.0f`. */
                 arg1 = t8100 - 0xB0;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `arg1 = t8100 - 0xB0`. */
                 arg0 = frame.mtx;
                 __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `arg0 = frame.mtx`. */
                 second->translation[1] = fv - f20c;

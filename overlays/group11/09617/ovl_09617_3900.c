@@ -131,9 +131,8 @@ retry:
                 Args6 *a0p;
                 p->b = s1;
                 v0 = (u8 *)0x01B00000;
-                __asm__ volatile("" : "+r"(v0));
                 a0p = p;
-                __asm__ volatile("" : "+r"(a0p));
+                __asm__ volatile("" : "+r"(v0), "+r"(a0p));
                 arg.pb.a = s2;
                 {
                     void *c = (void *)(u32)*(u8 *)(v0 + 0x748);
@@ -228,11 +227,9 @@ retry:
                 {
                     register u8 *v0 __asm__("$2") = (u8 *)0x01B00000;
                     register u8 *v1 __asm__("$3");
-                    __asm__ volatile("" : "+r"(v0));
                     v1 = (u8 *)0x01B00000;
-                    __asm__ volatile("" : "+r"(v1));
                     p = &arg.p;
-                    __asm__ volatile("" : "+r"(p));
+                    __asm__ volatile("" : "+r"(v0), "+r"(v1), "+r"(p));
                     v0 += 0x860;
                     v1 += 0x890;
                     p->c = v0;

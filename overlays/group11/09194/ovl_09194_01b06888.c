@@ -214,9 +214,8 @@ void func_01B06888(TaskArg6888 *s2)
             *(volatile float *)(s5 + 0xC4) = 1.0f;
             *(volatile float *)(s5 + 0xC8) = 1.0f;
             v1_c = 1;
-            __asm__ volatile("" : "+r"(v1_c));
             a0_p = p;
-            __asm__ volatile("" : "+r"(a0_p));
+            __asm__ volatile("" : "+r"(v1_c), "+r"(a0_p));
             p[1] = a78;
             p[2] = p140;
             p[3] = d7A0;

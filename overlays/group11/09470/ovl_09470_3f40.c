@@ -157,9 +157,8 @@ void func_01B03F40(void *ctxArg)
                                     qwc >>= 4;
                                     c256 = 0x100;
                                     *d2_qwc = qwc;
-                                    __asm__ volatile("" : "+r"(c256));
                                     c7168 = 0x1C00;
-                                    __asm__("" : "+r"(c256) : "r"(c7168));
+                                    __asm__ volatile("" : "+r"(c256) : "r"(c7168));
                                     *d2_chcr = c256;
                                     toggle = spr->buf_toggle + 1;
                                     spr->buf_toggle = toggle;

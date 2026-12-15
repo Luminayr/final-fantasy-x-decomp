@@ -207,10 +207,9 @@ void func_01B09360(void *node, void *unused)
     ((volatile TrailPrim *)prim_v1)->tex0 = 0;
     f1_255 = 255.0f;
     /* DEBT(ORDER): Keep the blue scale live through color setup. */
-    asm volatile("" : "+f"(f1_255));
     f0_1 = 1.0f;
     /* DEBT(ORDER): Separate the unit scale load from the segment count reload. */
-    asm volatile("" : "+f"(f0_1) : : "$17");
+    asm volatile("" : "+f"(f1_255), "+f"(f0_1) :  : "$17");
     n_a2 = n;
     /* DEBT(ORDER): Load the primitive count before storing colors. */
     asm volatile("" : "+r"(n_a2));

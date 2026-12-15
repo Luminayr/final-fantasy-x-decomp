@@ -972,10 +972,9 @@ retry:
             {
                 MsgU *first = &m60.h;
                 /* DEBT(ORDER): Form the first call argument directly in a0. */
-                asm("" : "+r"(first));
                 m60.h.p.p0 = p62d0;
                 /* DEBT(ORDER): Store slot 1 before forming the call argument. */
-                asm("" : "+m"(m60.h.p.p0));
+                asm("" : "+r"(first), "+m"(m60.h.p.p0));
                 m60.h.p.p4 = NULL;
                 func_01B1B160(first);
             }

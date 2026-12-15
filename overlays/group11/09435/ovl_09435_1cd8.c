@@ -108,11 +108,10 @@ void func_01B01CD8(Sub1CD8 *s)
         f1 = -3.5f;
         a0 = v20;
         /* DEBT(ORDER): Schedule the scalar and vector address together before clearing v780. */
-        __asm__ volatile("" : "+f"(f1), "+r"(a0));
         f0 = 1.0f;
         a2 = v10;
         /* DEBT(ORDER): Schedule the scalar and vector address together before clearing v780. */
-        __asm__ volatile("" : "+f"(f0), "+r"(a2));
+        __asm__ volatile("" : "+f"(f1), "+r"(a0), "+f"(f0), "+r"(a2));
         *(volatile float *)&s->v780[0] = 0.0f;
         *(volatile float *)&s->v780[1] = 0.0f;
         *(volatile float *)&s->v780[2] = 0.0f;

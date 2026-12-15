@@ -27,9 +27,8 @@ void ovl_09476_16c8(OvlObj *s1)
             u_long128 *dst = (u_long128 *)&s0->fD0;
             u_long128 *src;
             register u_long128 _t __asm__("$7");
-            __asm__("" : "+r"(dst) : : "memory");
             src = (u_long128 *)&s1->fD0;
-            __asm__("" : "+r"(src));
+            __asm__("" : "+r"(dst), "+r"(src) :  : "memory");
             _t = *src;
             *dst = _t;
             __asm__("" : : : "memory");

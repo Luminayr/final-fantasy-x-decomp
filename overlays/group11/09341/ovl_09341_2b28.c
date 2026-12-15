@@ -327,9 +327,8 @@ void func_01B02B28(Visitor *visitor)
         v130 = &frame.v130;
         __asm__("" : "+r"(v120), "+f"(f94_r), "+r"(v130) : "f"(ten));
         colors = frame.light_col;
-        __asm__("" : "+r"(colors), "+f"(f94_r) : "r"(q58));
+        __asm__("" : "+r"(colors), "+f"(f94_r), "+r"(node) : "r"(q58));
         f94_r *= scale;
-        __asm__("" : "+r"(node) : "f"(f94_r));
         q80_r = *(unsigned long *)&node->q80;
         pl = *(void**)&node->payload;
         __asm__ volatile("" : "+r"(pl) : "r"(q80_r));
@@ -500,9 +499,8 @@ void func_01B02B28(Visitor *visitor)
                                             qwc >>= 4;
                                             c256 = 0x100;
                                             *d2_qwc = qwc;
-                                            __asm__ volatile("" : "+r"(c256));
                                             c7168 = 0x1C00;
-                                            __asm__("" : "+r"(c256) : "r"(c7168));
+                                            __asm__ volatile("" : "+r"(c256) : "r"(c7168));
                                             *d2_chcr = c256;
                                             toggle = spr->buf_toggle + 1;
                                             spr->buf_toggle = toggle;

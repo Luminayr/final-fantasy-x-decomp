@@ -263,11 +263,9 @@ retry:
             __asm__ volatile("" : "+r"(ht1));
             cam->p15C = resource;
             a0p = p;
-            __asm__ volatile("" : "+r"(a0p));
             cam->f1A4 = offset;
-            __asm__ volatile("" : : "m"(cam->f1A4));
             cam->f238 = prod;
-            __asm__ volatile("" : : "m"(cam->f238));
+            __asm__ volatile("" : "+r"(a0p) : "m"(cam->f1A4), "m"(cam->f238));
             u20.m2.p0 = p12e0;
             *(s32 *)(ht1 + 0x1578) = 0;
             D_01B01574 = state;

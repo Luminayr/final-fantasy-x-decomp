@@ -347,9 +347,8 @@ static inline void do_case_90(FadeObj *p4330) {
     func_01B14CA8(a0r);
 
     v0r = 0x01B00000;
-    __asm__ volatile("" : "+r"(v0r));
     ((void **)s0)[1] = s3;
-    __asm__ volatile("" : : "m"(((void **)s0)[1]));
+    __asm__ volatile("" : "+r"(v0r) : "m"(((void **)s0)[1]));
     v1r = *(u32 *)(v0r + 2948);
     a0r = s0;
     v0r = 0x01B00000;
@@ -430,10 +429,9 @@ static inline void do_case_90(FadeObj *p4330) {
     __asm__ volatile("" : "+r"(s4p), "+r"(v0r), "+r"(v1r));
     ((void **)s0)[3] = (void *)v0r;
     a0r = s0;
-    __asm__ volatile("" : "+r"(a0r));
     ((void **)s0)[4] = (void *)v1r;
     ((void **)s0)[1] = s3;
-    __asm__ volatile("" : : "m"(((void **)s0)[1]));
+    __asm__ volatile("" : "+r"(a0r) : "m"(((void **)s0)[1]));
     ((void **)s0)[2] = s4p;
     func_01B16560(a0r);
 
@@ -550,10 +548,9 @@ static inline void do_case_92(void) {
 
     s7 = 0;
     f0 = 1.0f;
-    __asm__ volatile("" : "+r"(s7), "+f"(f0));
     a0hi = 0x01B00000;
     f1 = 0.05f;
-    __asm__ volatile("" : "+r"(a0hi), "+f"(f1));
+    __asm__ volatile("" : "+r"(s7), "+f"(f0), "+r"(a0hi), "+f"(f1));
     v1r = 0x01B00000;
     v0r = 0x01B00000;
     __asm__ volatile("" : "+r"(v1r), "+r"(v0r));
@@ -591,9 +588,8 @@ static inline void do_case_92(void) {
         m.a2 = s3;
         s6++;
         ((struct { void *a0; s32 a1; void *a2; } *)&m)->a1 = idv;
-        __asm__ volatile("" : : "m"(((struct { void *a0; s32 a1; void *a2; } *)&m)->a1));
         v0r = 0x01B00000;
-        __asm__ volatile("" : "+r"(v0r));
+        __asm__ volatile("" : "+r"(v0r) : "m"(((struct { void *a0; s32 a1; void *a2; } *)&m)->a1));
         v0r += 19344;
         m.a0 = (void *)v0r;
         func_01B0F528(a0r);
@@ -610,9 +606,8 @@ static inline void do_case_92(void) {
         s0->a1 = (void *)v1r;
         v0r += 3376;
         v1r = 0x01B00000;
-        __asm__ volatile("" : "+r"(v0r), "+r"(v1r));
         s0->a2 = (void *)v0r;
-        __asm__ volatile("" : : "m"(s0->a2));
+        __asm__ volatile("" : "+r"(v0r), "+r"(v1r) : "m"(s0->a2));
         v1r += 3328;
         a0r = s0;
         s0->a4 = (void *)v1r;
@@ -671,10 +666,9 @@ static inline void do_case_94(void) {
     p4DF0 = (VecObj *)(s0_hi + 19952);
     s1 = &m;
     p0F70 = (void *)(s2_hi + 3952);
-    __asm__ volatile("" : "+r"(p4DF0), "+r"(s1), "+r"(p0F70));
     m.a0 = p4DF0;
     s3_hi = 0x01B00000;
-    __asm__ volatile("" : "+r"(s3_hi));
+    __asm__ volatile("" : "+r"(p4DF0), "+r"(s1), "+r"(p0F70), "+r"(s3_hi));
     s1->a1 = p0F70;
     p5210 = (void *)(s3_hi + 21008);
     a0r = s1;
@@ -709,9 +703,8 @@ static inline void do_case_94(void) {
 
     v0r = 0x01B00000;
     f0 = 2.5f;
-    __asm__ volatile("" : "+r"(v0r), "+f"(f0));
     a0hi = 0x01B00000;
-    __asm__ volatile("" : "+r"(a0hi));
+    __asm__ volatile("" : "+r"(v0r), "+f"(f0), "+r"(a0hi));
     a1v = *(s32 *)(v0r + 2400);
     p4CD0 = (CamTargetObj *)(a0hi + 19664);
     s1->a1 = p0F70;
@@ -772,9 +765,8 @@ static inline void do_case_95(void) {
     m.a3 = va3;
     r4 -= 24512;
     r5 = 8;
-    __asm__ volatile("" : "+r"(r4), "+r"(r5));
     s2_hi = 0x01B00000;
-    __asm__ volatile("" : "+r"(s2_hi));
+    __asm__ volatile("" : "+r"(r4), "+r"(r5), "+r"(s2_hi));
     p5210 = (void *)(s2_hi + 21008);
     s0->a4 = (void *)r4;
     s0->a5 = r5;
@@ -796,9 +788,8 @@ static inline void do_case_95(void) {
     __asm__ volatile("" : "+r"(s1_hi));
     s0->a3 = (void *)r4hi;
     pAC30 = (void *)(s1_hi - 21456);
-    __asm__ volatile("" : "+r"(pAC30));
     a0r = s0;
-    __asm__ volatile("" : "+r"(a0r));
+    __asm__ volatile("" : "+r"(pAC30), "+r"(a0r));
     ((Msg6II *)&m)->a4 = va4;
     m.a0 = pAC30;
     ((Msg6II *)&m)->a5 = 0;
@@ -827,9 +818,8 @@ static inline CamTargetObj *call_func_01B13958_c0(void) {
     __asm__ volatile("" : "+r"(mp));
     u.m.a2 = (void *)r2;
     s0_hi = 0x01B00000;
-    __asm__ volatile("" : "+r"(s0_hi));
     mp[1] = (void *)r1;
-    __asm__ volatile("" : : "m"(mp[1]));
+    __asm__ volatile("" : "+r"(s0_hi) : "m"(mp[1]));
     c80 = (CamTargetObj *)(s0_hi + 0x4C80);
     u.m.a0 = c80;
     func_01B13958(mp);

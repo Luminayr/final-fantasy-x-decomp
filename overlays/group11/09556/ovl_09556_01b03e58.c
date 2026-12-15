@@ -91,9 +91,8 @@ inc_state:
                 float f1 = 1.0f;
                 u8 *s6c0 = (u8 *)0x01B00000;
                 register void **p1 __asm__("$2");
-                __asm__ volatile("" : "+r"(ptr500), "+f"(f1), "+r"(s6c0));
                 p1 = m1;
-                __asm__ volatile("" : "+r"(p1));
+                __asm__ volatile("" : "+r"(ptr500), "+f"(f1), "+r"(s6c0), "+r"(p1));
                 s6c0 += 0x6C0;
                 o->v50[3] = f1;
                 {

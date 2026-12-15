@@ -261,11 +261,10 @@ retry:
         __asm__ volatile("" : "+r"(hs0), "+r"(hs3));
         s0 = (P6Node30 *)(hs0 + 0x1200);
         /* DEBT(ORDER): Keep s0 live across this scheduling point. */
-        __asm__ volatile("" : "+r"(s0));
         s3 = (P6RotNode30 *)(hs3 + 0x1010);
         s2 = (CharacterTransform *)(hs2 + 0x19B0);
         /* DEBT(ORDER): Keep s2 live across this scheduling point. */
-        __asm__ volatile("" : "+r"(s2));
+        __asm__ volatile("" : "+r"(s0), "+r"(s2));
         s4 = &s0[1];
 
         msg.w[0] = pv0;
@@ -334,10 +333,9 @@ retry:
             register CharacterTransform *p0 __asm__("$5");
             void *a0p;
             /* DEBT(ORDER): Keep ha1 live across this scheduling point. */
-            __asm__ volatile("" : "+r"(ha1));
             s5->v.x = fm2000;
             /* DEBT(ORDER): Complete the store to s5->v.x before continuing setup. */
-            __asm__ volatile("" : : "m"(s5->v.x));
+            __asm__ volatile("" : "+r"(ha1) : "m"(s5->v.x));
             p0 = (CharacterTransform *)(ha1 + 0x1B10);
             s5->v.z = fm1200;
             a0p = &msg;
@@ -590,15 +588,13 @@ retry:
                 p9a0->f30 = f0;
                 hs4 = 0x01B00000;
                 /* DEBT(ORDER): Complete the store to p9a0->f30 before continuing setup. */
-                __asm__ volatile("" : "+r"(hs4) : "m"(p9a0->f30));
                 msg.w[0] = p9a0;
                 hs1 = 0x01B00000;
                 /* DEBT(ORDER): Complete the store to msg.w[0] before continuing setup. */
-                __asm__ volatile("" : "+r"(hs1) : "m"(msg.w[0]));
                 p9a0->f6C = f0;
                 hs0 = 0x01B00000;
                 /* DEBT(ORDER): Complete the store to p9a0->f6C before continuing setup. */
-                __asm__ volatile("" : "+r"(hs0) : "m"(p9a0->f6C));
+                __asm__ volatile("" : "+r"(hs4), "+r"(hs1), "+r"(hs0) : "m"(p9a0->f30), "m"(msg.w[0]), "m"(p9a0->f6C));
                 p9a0->f68 = f0;
                 hs5 = 0x01B00000;
                 /* DEBT(ORDER): Complete the store to p9a0->f68 before continuing setup. */
@@ -606,15 +602,13 @@ retry:
                 p9a0->f64 = f0;
                 s0 = (P6Node30 *)(hs0 + 0x1290);
                 /* DEBT(ORDER): Complete the store to p9a0->f64 before continuing setup. */
-                __asm__ volatile("" : "+r"(s0) : "m"(p9a0->f64));
                 p9a0->f60 = f0;
                 s1 = (P6RotNode30 *)(hs1 + 0x1040);
                 /* DEBT(ORDER): Complete the store to p9a0->f60 before continuing setup. */
-                __asm__ volatile("" : "+r"(s1) : "m"(p9a0->f60));
                 p9a0->f38 = f0;
                 s5 = (P6Obj150 *)(hs5 + 0x1470);
                 /* DEBT(ORDER): Complete the store to p9a0->f38 before continuing setup. */
-                __asm__ volatile("" : "+r"(s5) : "m"(p9a0->f38));
+                __asm__ volatile("" : "+r"(s0), "+r"(s1), "+r"(s5) : "m"(p9a0->f64), "m"(p9a0->f60), "m"(p9a0->f38));
                 p9a0->f34 = f0;
                 s4 = (CharacterTransform *)(hs4 + 0x19B0);
 
@@ -728,10 +722,9 @@ retry:
                     void *a0p;
                     P6RotNode30 *p1070;
                     /* DEBT(ORDER): Keep hv0 live across this scheduling point. */
-                    __asm__ volatile("" : "+r"(hv0));
                     a0p = &msg;
                     /* DEBT(ORDER): Keep a0p live across this scheduling point. */
-                    __asm__ volatile("" : "+r"(a0p));
+                    __asm__ volatile("" : "+r"(hv0), "+r"(a0p));
                     p1070 = (P6RotNode30 *)(hv0 + 0x1070);
                     msg.w[1] = s2;
                     msg.w[0] = p1070;
@@ -761,11 +754,10 @@ retry:
                     p1070->v.z = v0_m3000;
                     a0p = &msg;
                     /* DEBT(ORDER): Complete the store to p1070->v.z before continuing setup. */
-                    __asm__ volatile("" : "+r"(a0p) : "m"(p1070->v.z));
                     p1070->v.y = 0;
                     msg.w[0] = p12c0;
                     /* DEBT(ORDER): Complete the store to msg.w[0] before continuing setup. */
-                    __asm__ volatile("" : : "m"(msg.w[0]));
+                    __asm__ volatile("" : "+r"(a0p) : "m"(p1070->v.z), "m"(msg.w[0]));
                     msg.w[1] = s2;
                     func_01B08E60(a0p);
                 }
@@ -799,11 +791,10 @@ retry:
                     p12c0->v.w = f20;
                     a0p = &msg;
                     /* DEBT(ORDER): Complete the store to p12c0->v.w before continuing setup. */
-                    __asm__ volatile("" : "+r"(a0p) : "m"(p12c0->v.w));
                     msg.w[3] = p12c0;
                     msg.w[1] = s2;
                     /* DEBT(ORDER): Complete the store to msg.w[1] before continuing setup. */
-                    __asm__ volatile("" : : "m"(msg.w[1]));
+                    __asm__ volatile("" : "+r"(a0p) : "m"(p12c0->v.w), "m"(msg.w[1]));
                     msg.w[2] = p1b10;
                     msg.w[4] = p1070;
                     msg.w[5] = s3;
@@ -877,11 +868,10 @@ retry:
             s0 = (P6Node30 *)(hs0 + 0x11D0);
             s4 = (P6Obj150 *)(hs4 + 0x1320);
             /* DEBT(ORDER): Keep s4 live across this scheduling point. */
-            __asm__ volatile("" : "+r"(s4));
             s3 = (Sub10E0 *)(hs3 + 0x10E0);
             s5 = (P6PartObj *)(hs5 + 0x1C70);
             /* DEBT(ORDER): Keep s5 live across this scheduling point. */
-            __asm__ volatile("" : "+r"(s5));
+            __asm__ volatile("" : "+r"(s4), "+r"(s5));
 
             msg.w[0] = s2;
             msg.w[1] = s1;
@@ -911,15 +901,13 @@ retry:
                 f1 = 0.6f;
                 p730 = (u8 *)(hv0 + 0x0730);
                 /* DEBT(ORDER): Keep p730 live across this scheduling point. */
-                __asm__ volatile("" : "+r"(p730));
                 s0->v.z = f0;
                 a0p = &msg;
                 /* DEBT(ORDER): Complete the store to s0->v.z before continuing setup. */
-                __asm__ volatile("" : "+r"(a0p) : "m"(s0->v.z));
                 s0->v.w = f1;
                 msg.w[1] = s1;
                 /* DEBT(ORDER): Complete the store to msg.w[1] before continuing setup. */
-                __asm__ volatile("" : : "m"(msg.w[1]));
+                __asm__ volatile("" : "+r"(p730), "+r"(a0p) : "m"(s0->v.z), "m"(msg.w[1]));
                 msg.w[2] = p730;
                 msg.w[3] = s3;
                 msg.w[4] = s2;

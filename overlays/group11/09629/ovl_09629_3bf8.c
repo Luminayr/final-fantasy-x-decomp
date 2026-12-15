@@ -348,9 +348,8 @@ retry:
                 float f1 = -30.0f;
                 float f0 = 5.0f;
                 fp->sub130.w20 = 0;
-                __asm__("" : "+f"(f20) : "f"(f1), "f"(f0));
+                __asm__("" : "+f"(f20), "+f"(f1), "+f"(f0) : "m"(fp->sub130.f2C));
                 fp->sub130.f2C = f20;
-                __asm__("" : "+f"(f1), "+f"(f0) : "m"(fp->sub130.f2C));
                 fp->sub130.f24 = f1;
                 fp->sub130.f28 = f0;
             }
@@ -375,9 +374,8 @@ retry:
                 __asm__("" : "+f"(f20) : "r"(a1p), "m"(s0[2]));
                 fp->sub160.f28 = f20;
                 fp->sub160.f20 = f20;
-                __asm__("" : "+f"(f20) : "m"(fp->sub160.f20));
                 fp->sub160.f24 = f20;
-                __asm__("" : "+f"(f0), "+r"(a1p) : "m"(fp->sub160.f24));
+                __asm__("" : "+f"(f20), "+f"(f0), "+r"(a1p) : "m"(fp->sub160.f20), "m"(fp->sub160.f24));
                 fp->sub160.f2C = f0;
                 __asm__("" : "+r"(v1p) : "m"(fp->sub160.f2C));
                 s0[3] = v1p;
@@ -521,9 +519,8 @@ retry:
                 void **a0m;
                 hv1 = 0x01B00000;
                 ha1 = 0x01B00000;
-                __asm__ volatile("" : "+r"(hv0), "+r"(hv1), "+r"(ha1));
                 s0 = st.a.m10.w;
-                __asm__ volatile("" : "+r"(s0), "+r"(hv0));
+                __asm__ volatile("" : "+r"(hv0), "+r"(hv1), "+r"(ha1), "+r"(s0));
                 a2p = *(void **)(hv0 + 0x0618);
                 v1p = (void *)(hv1 + 0x0A38);
                 a1p = (void *)(ha1 + 0x0780);

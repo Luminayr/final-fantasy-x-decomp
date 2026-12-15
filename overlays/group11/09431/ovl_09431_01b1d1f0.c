@@ -88,9 +88,8 @@ retry:
             register void *sub470 __asm__("$6");
             u8 *s2e0a8;
             register void *c1 __asm__("$7");
-            __asm__ volatile("" : "+r"(ptr), "+r"(sub5c0), "+r"(s0b28));
             p1 = u.m0;
-            __asm__ volatile("" : "+r"(p1));
+            __asm__ volatile("" : "+r"(ptr), "+r"(sub5c0), "+r"(s0b28), "+r"(p1));
             u.m0[0] = sub5c0;
             s0b28 += 0xB28;
             sub470 = o->sub470;

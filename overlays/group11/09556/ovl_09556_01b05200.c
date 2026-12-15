@@ -75,13 +75,11 @@ void ovl_09556_01b05200(Obj5200 *s0, u8 *a1, Arg5200_A2 *s7, s32 s6, s32 t0)
     register float *a2p asm("$6");
     float *a1p;
     a0p = p370;
-    asm("" : "+r"(a0p) : "f"(f0), "f"(f1), "f"(f2));
     va1 = a1;
-    asm("" : "+r"(va1) : "r"(a0p));
+    asm("" : "+r"(a0p), "+r"(va1) : "f"(f0), "f"(f1), "f"(f2));
     a2p = tmp;
-    asm("" : "+r"(a2p), "+f"(f20) : "r"(va1));
+    asm("" : "+r"(a2p), "+f"(f20), "+f"(f0) : "r"(va1));
     *(volatile float *)&tmp[3] = f20;
-    asm("" : "+f"(f0) : "r"(a2p));
     f0 = f0 * f2;
     *(volatile float *)&tmp[1] = 0.0f;
     asm("" : "+f"(f1) : "m"(tmp[1]), "f"(f0));

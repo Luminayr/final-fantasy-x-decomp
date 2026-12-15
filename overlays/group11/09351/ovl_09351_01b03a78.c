@@ -113,16 +113,13 @@ void func_01B03A78(ParticleModel *s2)
                 register s32 r3 __asm__("$3") = 0xC;
                 s32 r4 = -0xC;
                 /* DEBT(ORDER): Preserve the order of scale and lifetime calculations for half, sz. */
-                __asm__("" : "+f"(half) : "f"(sz));
+                __asm__("" : "+f"(half), "+r"(r2), "+r"(r3) : "f"(sz));
                 /* DEBT(ORDER): Preserve the order of scale and lifetime calculations for r2, half. */
-                __asm__("" : "+r"(r2) : "f"(half));
                 /* DEBT(ORDER): Preserve the order of scale and lifetime calculations for r3, r2. */
-                __asm__("" : "+r"(r3) : "r"(r2));
                 /* DEBT(ORDER): Preserve the order of scale and lifetime calculations for r4, r3. */
-                __asm__("" : "+r"(r4) : "r"(r3));
+                __asm__("" : "+r"(r4), "+f"(sz) : "r"(r3));
                 p->life = r2;
                 /* DEBT(ORDER): Preserve the order of scale and lifetime calculations for sz, r4. */
-                __asm__("" : "+f"(sz) : "r"(r4));
                 sz *= half;
                 /* DEBT(ORDER): Preserve the order of scale and lifetime calculations for r3, sz. */
                 __asm__("" : "+r"(r3) : "f"(sz));

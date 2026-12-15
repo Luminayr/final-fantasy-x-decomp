@@ -65,15 +65,13 @@ void func_01B06C08(u8 *a0, void *a1, void *a2) {
         {
             float f0 = 10.5f;
             Args6 *q = &arg.u.q;
-            __asm__("" : "+r"(q), "+f"(f20) : "f"(f0));
+            __asm__("" : "+r"(q), "+f"(f20) : "f"(f0), "m"(*(float *)(a0 + 0x40)) : "$3");
             *(volatile float *)(a0 + 0x40) = f20;
-            __asm__("" : "+f"(f20) : "m"(*(float *)(a0 + 0x40)) : "$3");
             {
                 register u8 *e __asm__("$3") = (u8 *)0x01B00000;
-                __asm__("" : "+r"(e) : "f"(f20));
+                __asm__("" : "+r"(e), "+f"(f20));
                 *(volatile float *)(a0 + 0x44) = f20;
                 e += 0x940;
-                __asm__("" : "+f"(f20) : "r"(e));
                 *(volatile float *)(a0 + 0x48) = f20;
                 __asm__("" : "+r"(q) : "m"(*(float *)(a0 + 0x48)));
                 {
@@ -112,11 +110,9 @@ void func_01B06C08(u8 *a0, void *a1, void *a2) {
         __asm__("" : "+r"(v0) : "r"(v1));
         __asm__("" : "+r"(v1) : "f"(f1));
         v1 += 0x8E0;
-        __asm__("" : "+r"(v0) : "r"(v1));
+        __asm__("" : "+r"(v0), "+f"(f0), "+f"(f2) : "r"(v1), "m"(*(void **)(v0 + 0x74)), "m"(*(float *)(v0 + 0x3C)) : "$4");
         *(void * volatile *)(v0 + 0x74) = s2;
-        __asm__("" : "+f"(f0) : "m"(*(void **)(v0 + 0x74)));
         *(volatile float *)(v0 + 0x3C) = f0;
-        __asm__("" : "+f"(f2) : "m"(*(float *)(v0 + 0x3C)) : "$4");
         {
             void *a0p = &arg.pf;
             __asm__("" : "+f"(f2) : "r"(a0p));

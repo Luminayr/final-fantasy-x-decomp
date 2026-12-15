@@ -61,9 +61,8 @@ void ovl_09644_1170(void *s2)
             /* DEBT(REG): Carry the quadword between the vector load and store in a3. */
             register u_long128 _t __asm__("$7");
             /* DEBT(ORDER): Materialize the destination address before the vector load. */
-            __asm__("" : "+r"(dst) : : "memory");
+            __asm__("" : "+r"(dst), "+r"(src) :  : "memory");
             /* DEBT(ORDER): Materialize the source address before the vector load. */
-            __asm__("" : "+r"(src));
             _t = *src;
             *dst = _t;
             /* DEBT(ORDER): Finish this vector copy before the next memory access. */
@@ -76,9 +75,8 @@ void ovl_09644_1170(void *s2)
             /* DEBT(REG): Carry the quadword between the vector load and store in a3. */
             register u_long128 _t __asm__("$7");
             /* DEBT(ORDER): Materialize the destination address before the vector load. */
-            __asm__("" : "+r"(dst) : : "memory");
+            __asm__("" : "+r"(dst), "+r"(src) :  : "memory");
             /* DEBT(ORDER): Materialize the source address before the vector load. */
-            __asm__("" : "+r"(src));
             _t = *src;
             *dst = _t;
             /* DEBT(ORDER): Finish this vector copy before the next memory access. */
@@ -90,9 +88,8 @@ void ovl_09644_1170(void *s2)
             /* DEBT(REG): Carry the quadword between the vector load and store in a3. */
             register u_long128 _t __asm__("$7");
             /* DEBT(ORDER): Materialize the destination address before the vector load. */
-            __asm__("" : "+r"(dst) : : "memory");
+            __asm__("" : "+r"(dst), "+r"(src) :  : "memory");
             /* DEBT(ORDER): Materialize the source address before the vector load. */
-            __asm__("" : "+r"(src));
             _t = *src;
             *dst = _t;
             /* DEBT(ORDER): Finish this vector copy before the next memory access. */

@@ -119,9 +119,8 @@ void func_01B01518(State9435_1518 *s1)
             f1 = p0[1];
             {
                 float p03 = p0[3];
-                __asm__ volatile("" : "+f"(p03));
                 v2[3] = one;
-                __asm__ volatile("" : : : "memory");
+                __asm__ volatile("" : "+f"(p03) :  : "memory");
                 v2[2] = f1 + (p03 - f1) * half;
             }
             COPY_VEC4_BOTH(p760, pv2);

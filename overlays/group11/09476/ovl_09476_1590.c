@@ -46,10 +46,9 @@ void ovl_09476_1590(void)
         /* DEBT(REG): Keep _t in $7 to avoid an extra move. */
         register u_long128 _t __asm__("$7");
         /* DEBT(ORDER): Keep dst live at this point to preserve instruction scheduling. */
-        __asm__("" : "+r"(dst) : : "memory");
         src = &s1->vF70;
         /* DEBT(ORDER): Keep src live at this point to preserve instruction scheduling. */
-        __asm__("" : "+r"(src));
+        __asm__("" : "+r"(dst), "+r"(src) :  : "memory");
         _t = *src;
         *dst = _t;
         /* DEBT(ORDER): Preserve the boundary between the preceding and following updates. */

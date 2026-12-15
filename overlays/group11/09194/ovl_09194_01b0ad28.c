@@ -86,10 +86,9 @@ void ovl_09194_01b0ad28(ArgAd28 *a0) {
             register u16 e __asm__("$5");
             SubAd28 *a2;
             e = a0->f0E;
-            __asm__ volatile("" : : "r"(e), "r"(v1), "r"(f8), "r"(v0) : "memory");
             n->fE0 = v1;
             a2 = a0->f18;
-            __asm__ volatile("" : : "r"(e), "r"(a2), "r"(f8), "r"(v0) : "memory");
+            __asm__ volatile("" :  : "r"(e), "r"(v1), "r"(f8), "r"(v0), "r"(a2) : "memory");
             v0->f1C = f8;
             v0->f22 = e;
             v0->f24 = 0;

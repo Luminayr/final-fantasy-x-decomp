@@ -89,14 +89,12 @@ void func_01B00B98(RcefObj *o, float ang, int idx, int count)
         register float *tmp_p __asm__("$2");
         __asm__("" : "+f"(k02), "+f"(k014) : "f"(sc));
         __asm__("" : "+f"(f_cnt), "+f"(k15) : "f"(k014));
-        __asm__("" : "+f"(f_idx), "+f"(sc) : "f"(k15));
         sc = sc * rng_k;
-        __asm__("" : "+f"(sc) : : "$f2", "$f6", "$2");
+        __asm__("" : "+f"(f_idx), "+f"(sc) : "f"(k15) : "$f2", "$f6", "$2");
         k05 = 0.5f;
         f_dur = (float)D_01B01B1C;
-        __asm__("" : "+f"(f_dur) : "f"(k05));
         tmp_p = tmp;
-        __asm__("" : "+r"(tmp_p), "+f"(f_idx) : "f"(f_dur));
+        __asm__("" : "+f"(f_dur), "+r"(tmp_p), "+f"(f_idx) : "f"(k05));
         f_idx = f_idx / f_cnt;
         __asm__("" : "+f"(sc) : "f"(f_idx));
         sc *= k02;

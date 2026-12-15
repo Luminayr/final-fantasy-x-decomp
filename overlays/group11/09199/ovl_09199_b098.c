@@ -431,30 +431,25 @@ next_chr:
 
                 z = p7420->coord[0];
                 /* DEBT(ORDER): Materialize -1.0f after reloading the cleared x coordinate. */
-                __asm__("" : "+f"(z) : "f"(fm10) : "$f2");
 
                 fm1 = -1.0f;
                 /* DEBT(ORDER): Form the vector address after materializing -1.0f. */
-                __asm__("" : "+f"(fm1) : : "$3");
+                __asm__("" : "+f"(z), "+f"(fm1) : "f"(fm10) : "$f2", "$3");
                 vp = vec40;
                 /* DEBT(ORDER): Finish the vector address before storing the height. */
-                __asm__("" : "+f"(fm10) : "r"(vp));
+                __asm__("" : "+f"(fm10), "+f"(fm1) : "r"(vp) : "$4", "memory");
 
                 p71d0->translation[2] = fm10;
                 /* DEBT(ORDER): Materialize the ED18 message address between the height and vector stores. */
-                __asm__("" : "+f"(fm1) : : "$4", "memory");
                 a0b = m;
                 /* DEBT(ORDER): Keep the message pointer live until the ED18 call. */
-                __asm__("" : "+f"(fm1) : "r"(a0b));
                 p7220->translation[1] = fm1;
                 /* DEBT(ORDER): Write target Z after target Y. */
-                __asm__("" : "+f"(fm10) : : "memory");
                 p7220->translation[2] = fm10;
                 /* DEBT(ORDER): Finish the target before setting effect Y. */
-                __asm__("" : "+f"(fm1) : : "memory");
                 p7420->coord[1] = fm1;
                 /* DEBT(ORDER): Write effect Z after effect Y. */
-                __asm__("" : "+f"(fm10) : : "memory");
+                __asm__("" : "+f"(fm1), "+f"(fm10) : "r"(a0b) : "memory");
                 p7420->coord[2] = fm10;
                 p7220->translation[0] = z;
                 /* DEBT(ORDER): Reserve f3 until the target X store completes. */
@@ -526,10 +521,9 @@ next_chr:
 
             vec40[2] = 0.0f;
             /* DEBT(ORDER): Separate the vector z clear from multiplication by the controller scale. */
-            __asm__ volatile("");
+            __asm__ volatile("" : "+f"(t));
             t = t * f20;
             /* DEBT(ORDER): Materialize the scaled displacement before adding the controller height. */
-            __asm__ volatile("" : "+f"(t));
             f1c = f1c + t;
             vec40[1] = f1c;
             func_01B0ED18(&a0->cameraPosition);
@@ -674,17 +668,15 @@ next_chr:
             Msg70 *a0;
 
             /* DEBT(ORDER): Make the integer 1000 depend on the materialized 200.0 height. */
-            __asm__("" : "+r"(k1000) : "f"(f200));
+            __asm__("" : "+r"(k1000), "+f"(f40) : "f"(f200));
             /* DEBT(ORDER): Order the 40.0 scale after the integer 1000. */
-            __asm__("" : "+f"(f40) : "r"(k1000));
             m = &m70;
             /* DEBT(ORDER): Form the message address after the 40.0 scale. */
-            __asm__("" : "+r"(m) : "f"(f40));
             f100 = 100.0f;
 
             vp = vec40;
             /* DEBT(ORDER): Form the vector address after the 100.0 height. */
-            __asm__("" : "+r"(vp) : "f"(f100));
+            __asm__("" : "+r"(m), "+r"(vp) : "f"(f40), "f"(f100));
 
             s1->cameraAngle = k1000;
             a0 = m;

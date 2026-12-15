@@ -83,10 +83,9 @@ loop:
             a10.p08 = 0;
             f1 = 1.0f;
             /* DEBT(ORDER): Keep f1 and p00 live across the next packet setup step. */
-            __asm__ volatile("" : "+f"(f1), "+r"(p00));
             a0_arg = p;
             /* DEBT(ORDER): Keep a0_arg live across the next packet setup step. */
-            __asm__ volatile("" : "+r"(a0_arg));
+            __asm__ volatile("" : "+f"(f1), "+r"(p00), "+r"(a0_arg));
             p->u10.f = f3;
             *(volatile float *)&p->u14.f = f1;
             *(volatile float *)&p->u0C.f = f1;

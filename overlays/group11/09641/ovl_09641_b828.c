@@ -202,9 +202,8 @@ static inline void call_14ca8_1(void *a0, void *a1, void *a2, void *a3, void *a4
     (void)a0; (void)a2;
     r4 = 0x01B00000;
     r3 = 0x01B00000;
-    __asm__("" : "+r"(r4));
+    __asm__ volatile("" : "+r"(r4), "+r"(r3));
     r4 += 0x5600;
-    __asm__ volatile("" : "+r"(r3), "+r"(r4));
     m.a3 = a3;
     p = &m;
     __asm__ volatile("" : "+r"(p) : "m"(m.a3));
@@ -214,10 +213,9 @@ static inline void call_14ca8_1(void *a0, void *a1, void *a2, void *a3, void *a4
     __asm__ volatile("" : "+r"(r4));
     p->a2 = (void *)r3;
     r3 = 0x01B00000;
-    __asm__("" : "+r"(r3));
+    __asm__ volatile("" : "+r"(r3));
     m.a4 = a4;
     r3 += 0x0CD0;
-    __asm__ volatile("" : "+r"(r3));
     p->a1 = a1;
     p->a5 = (void *)r3;
     func_01B14CA8((void *)r4);
@@ -358,10 +356,9 @@ static inline void set_902_cam(VecObj *p5060, RotObj *p51E0, CamTargetObj *p4D70
     CamTargetObj *r4D70b;
     RotObj *r51E0b;
     void *r43B0;
-    __asm__ volatile("" : "+f"(f0));
     r5060 = p5060;
     f1 = -5.0f;
-    __asm__ volatile("" : "+f"(f1), "+r"(r5060));
+    __asm__ volatile("" : "+f"(f0), "+f"(f1), "+r"(r5060));
     *(volatile float *)&p->a1 = f0;
     c = 0x4400;
     r5060->z = m70;
@@ -523,11 +520,9 @@ void func_01B0B828(ArgB828 *arg)
                     v1_hi = 0x01B00000;
                     *(volatile float *)&p5060->x = f1;
                     *(volatile float *)&p5060->y = f0;
-                    __asm__("" : "+r"(v1_hi) : "m"(p5060->y));
+                    __asm__ volatile("" : "+r"(v1_hi), "+f"(m70_900) : "m"(p5060->y), "r"(v1_p));
                     v1_p = (void *)(v1_hi + 0x51E0);
-                    __asm__("" : "+f"(m70_900) : "r"(v1_p));
                     p5060->z = m70_900;
-                    __asm__ volatile("");
                     call_13ff0_p(v1_p, D_01B00F90);
                 }
             }
@@ -591,10 +586,9 @@ void func_01B0B828(ArgB828 *arg)
             void *a1;
             float *a0;
             float *a2;
-            __asm__("" : "+f"(m70) : "f"(one));
             f1 = -12.0f;
             s1p = vec1;
-            __asm__("" : "+f"(f1) : "f"(m70));
+            __asm__("" : "+f"(m70), "+f"(f1) : "f"(one));
             f0 = -25.0f;
             __asm__("" : "+f"(f0) : "f"(f1), "r"(s1p));
             a0 = s1p;
@@ -605,9 +599,8 @@ void func_01B0B828(ArgB828 *arg)
             vec1[0] = f1;
             __asm__("" : "+f"(f0) : "m"(vec1[0]));
             vec1[1] = f0;
-            __asm__("" : "+f"(m70) : "m"(vec1[1]));
+            __asm__("" : "+f"(m70), "+f"(one) : "m"(vec1[1]), "m"(vec1[2]));
             vec1[2] = m70;
-            __asm__("" : "+f"(one) : "m"(vec1[2]));
             vec1[3] = one;
             func_002DCE08(a0, a1, a2);
 

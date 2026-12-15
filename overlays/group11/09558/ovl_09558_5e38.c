@@ -37,10 +37,9 @@ void func_01B05E38(CharacterInit *arg)
         __asm__("" : "+r"(transform) : "r"(col));
         baseLevel = 0x80;
         /* DEBT(ORDER): Keep all three pointers live while setting the base level. */
-        __asm__("" : "+r"(baseLevel) : "r"(light), "r"(resource), "r"(transform), "r"(col));
         f84 = 20000.0f;
         /* DEBT(ORDER): Load the distance limit after the base level. */
-        __asm__("" : "+f"(f84) : "r"(baseLevel));
+        __asm__("" : "+r"(baseLevel), "+f"(f84) : "r"(light), "r"(resource), "r"(transform), "r"(col));
         flags = 2;
         /* DEBT(ORDER): Set the initial flags after the floating-point limit. */
         __asm__("" : "+r"(flags) : "f"(f84));

@@ -57,9 +57,8 @@ void func_01B012C8(void)
     {
         void *pC50 = &w->vC50;
         QVec *p1;
-        __asm__("" : "+r"(pC50) : : "memory");
         v1.f[2] = 0.0f;
-        __asm__("" : : : "memory");
+        __asm__("" : "+r"(pC50) :  : "memory");
         p1 = &v1;
         v1.f[3] = 0.0f;
         copy_q(pC50, &p1->q);

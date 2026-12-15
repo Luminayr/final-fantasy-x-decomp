@@ -167,10 +167,9 @@ again:
                 __asm__("" : "+r"(offset16) : "r"(angle));
                 slot = (u8 *)st + offset16;
                 /* DEBT(ORDER): Keep slot live across this point. */
-                __asm__("" : "+r"(slot));
                 size = SPRITE_VELOCITY(slot)[3];
                 /* DEBT(ORDER): Keep angle live across this point with size available. */
-                __asm__("" : "+r"(angle) : "f"(size));
+                __asm__("" : "+r"(slot), "+r"(angle) : "f"(size));
                 sine_angle = angle;
                 /* DEBT(ORDER): Keep sine_angle live across this point with sines available. */
                 __asm__("" : "+r"(sine_angle) : "r"(sines));

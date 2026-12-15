@@ -112,10 +112,9 @@ retry:
             u8 *sub8d0;
             sub6f0 = o->sub6F0;
             /* DEBT(ORDER): Keep sub6f0 live at this point to preserve instruction scheduling. */
-            __asm__ volatile("" : "+r"(sub6f0));
             s0b08 = (u8 *)0x01B00000;
             /* DEBT(ORDER): Keep s0b08 live at this point to preserve instruction scheduling. */
-            __asm__ volatile("" : "+r"(s0b08));
+            __asm__ volatile("" : "+r"(sub6f0), "+r"(s0b08));
             p1 = m1;
             /* DEBT(ORDER): Keep p1 live at this point to preserve instruction scheduling. */
             __asm__ volatile("" : "+r"(p1));
@@ -142,11 +141,10 @@ retry:
                 void **a0r;
                 a0r = p1;
                 /* DEBT(ORDER): Keep a0r live at this point to preserve instruction scheduling. */
-                __asm__ volatile("" : "+r"(a0r));
                 *(void * volatile *)&m1[0] = sub720;
                 *(volatile float *)&o->v710[3] = f1;
                 /* DEBT(ORDER): Keep o->v710[3] live through the access to o->v710[3]. */
-                __asm__ volatile("" : : "m"(o->v710[3]));
+                __asm__ volatile("" : "+r"(a0r) : "m"(o->v710[3]));
                 p1[1] = s0b08;
                 func_01B261F0(a0r);
             }
@@ -198,10 +196,9 @@ retry:
                 /* DEBT(REG): Keep a0r in $4 to match the original register allocation. */
                 register void **a0r __asm__("$4");
                 /* DEBT(ORDER): Keep ptr, s0b28 live at this point to preserve instruction scheduling. */
-                __asm__("" : "+r"(ptr), "+r"(s0b28));
                 subb20 = o->subB20;
                 /* DEBT(ORDER): Keep subb20, s0b28 live at this point to preserve instruction scheduling. */
-                __asm__("" : "+r"(subb20) : "r"(s0b28));
+                __asm__("" : "+r"(ptr), "+r"(s0b28), "+r"(subb20));
                 s2e0a8 = (u8 *)0x01B30000;
                 m1[0] = subb20;
                 /* DEBT(ORDER): Keep s2e0a8 live through the access to m1[0]. */

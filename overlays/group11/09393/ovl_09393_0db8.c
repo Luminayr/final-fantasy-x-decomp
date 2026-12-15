@@ -64,11 +64,10 @@ void func_01B00DB8(void *a0)
             MMI_COPY_SQ_A3(dp);
             i++;
             /* DEBT(ORDER): Advance the loop count before updating the vector pointers. */
-            __asm__("" : "+r"(i));
             src++;
             dp += 0x40;
             /* DEBT(ORDER): Form both vector addresses before the quadword load. */
-            __asm__("" : "+r"(dp) : "r"(src));
+            __asm__("" : "+r"(i), "+r"(dp) : "r"(src));
         }
     }
     /* DEBT(ORDER): Finish the copy loop before testing the script result. */

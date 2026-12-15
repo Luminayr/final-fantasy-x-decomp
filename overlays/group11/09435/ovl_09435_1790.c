@@ -146,14 +146,12 @@ void func_01B01790(State9435_1790 *s1)
                 vec6[1] = 0.0f;
                 {
                     float *a0 = pvec4;
-                    __asm__("" : "+r"(a0) : : "memory");
+                    __asm__ volatile("" : "+r"(a0) :  : "memory");
                     vec6[3] = one;
-                    __asm__ volatile("" : : : "memory");
                     {
                         float *a1 = pvec2;
-                        __asm__ volatile("" : "+r"(a1) : : "memory");
                         vec6[2] = 0.0f;
-                        __asm__("" : "+r"(pvec6) : : "memory");
+                        __asm__ volatile("" : "+r"(a1), "+r"(pvec6) :  : "memory");
                         func_01B06330(a0, a1, pvec6);
                     }
                 }

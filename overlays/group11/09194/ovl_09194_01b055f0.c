@@ -99,18 +99,16 @@ void func_01B055F0(Obj54A0 *s1_arg, void *a1)
     {
         void *v0_418;
         register void *a0p __asm__("$4");
-        __asm__("" : "+r"(s1) : "r"(s3_400));
         v0_418 = s1->sub418;
-        __asm__("" : "+r"(v0_418) : : "$4");
+        __asm__("" : "+r"(s1), "+r"(v0_418) : "r"(s3_400) : "$4");
         a0p = p;
         __asm__("" : "+r"(a0p), "=m"(u.m.p00));
         u.m.p00 = s3_400;
         __asm__("" : "+r"(s1) : "m"(u.m.p00));
         s7_2980 = s1->sub2980;
         u.m.p08 = s1;
-        __asm__("" : "+r"(s1) : "m"(u.m.p08));
         s8_29b0 = s1->sub29B0;
-        __asm__("" : "=m"(sp.sub418) : "r"(s8_29b0), "m"(u.m.p08));
+        __asm__("" : "+r"(s1), "=m"(sp.sub418) : "m"(u.m.p08), "r"(s8_29b0));
         *(void *volatile *)&sp.sub418 = v0_418;
         __asm__("" : "+r"(s1) : "m"(sp.sub418));
         s4_29e0 = s1->sub29E0;

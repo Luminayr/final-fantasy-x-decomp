@@ -162,9 +162,8 @@ again:
             u8 *t8c0;
             u8 *c50 = s5->fC50;
             p = &msg[4];
-            __asm__("" : "+r"(p) : "f"(f10));
             f035 = 0.35f;
-            __asm__("" : "+f"(f035) : "r"(p), "r"(c50));
+            __asm__("" : "+r"(p), "+f"(f035) : "f"(f10), "r"(c50));
             t8f0 = D_01B008F0;
             __asm__ volatile("" : "+r"(t8f0), "+f"(f035));
             *(void * volatile *)&msg[4] = c50;

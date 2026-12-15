@@ -157,9 +157,8 @@ void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
         {
             void *a1_tmp = node;
             void *a0_tmp;
-            __asm__ volatile("" : "+r"(a1_tmp));
             a0_tmp = obj;
-            __asm__ volatile("" : "+r"(a0_tmp));
+            __asm__ volatile("" : "+r"(a1_tmp), "+r"(a0_tmp));
             {
                 u32 uc8 = node->uC8;
                 void *p54 = ctx->p54;
