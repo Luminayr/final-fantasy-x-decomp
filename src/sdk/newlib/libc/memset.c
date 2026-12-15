@@ -32,7 +32,7 @@ void *func_002EF0D0(void *dst, int value, int count)
                 __asm__ volatile("pcpyld %0, %1, %1" : "=r"(quad) : "r"(pattern));
                 do {
                     int smallBlock;
-                    *(volatile u_long128 *)out = quad;
+                    *(u_long128 *)out = quad;
                     remaining -= 32;
                     out += 16;
                     smallBlock = remaining < 32;
@@ -57,10 +57,12 @@ void *func_002EF0D0(void *dst, int value, int count)
     }
     {
         unsigned last = 0xffff0000U;
+        __asm__("" : "+r"(last)); /* DEBT(ORDER): Keep the byte-loop sentinel available before decrementing the remaining fill length. */
         --remaining;
         last |= 0xffffU;
         if (remaining != last) {
             last = 0xffff0000U;
+            __asm__("" : "+r"(last)); /* DEBT(ORDER): Keep the loop sentinel as a separate lui/ori pair. */
             last |= 0xffffU;
             do {
                 *bytes++ = value;
