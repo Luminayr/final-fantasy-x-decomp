@@ -136,12 +136,12 @@ void MsBtlReadManage(void)
     state_10:
         D_003172F0.f20FC = 1;
         MsCalcChrDirAll();
-        D_003172F0.f210C = MsGetFirstAttack(0x20);
+        D_003172F0.firstAttackMode = MsGetFirstAttack(0x20);
         MsAtelRegist(0, D_003172F0.encounterName, D_003172F0.sceneBanks[0].script);
         MsAtelRegist(0, D_003172F0.encounterName, s->script);
         func_001B1700(0);
         if (D_003172F0.f53 != 0xFF) {
-            D_003172F0.f210C = D_003172F0.f53;
+            D_003172F0.firstAttackMode = D_003172F0.f53;
         }
         func_002D8778(D_003172F0.sceneBanks[1].scene->b1 == 1);
         if (_save_3d14.w3D14 < 0xFFFFFFF && D_003172F0.f2115 != 2) {
@@ -229,19 +229,19 @@ void MsBtlReadManage(void)
         }
         D_003172F0.battlePhase = 21;
     case 21:
-        switch (D_003172F0.f210C) {
+        switch (D_003172F0.firstAttackMode) {
         case 0:
             break;
         case 1:
-            MsMessageCueRegist(2, 0, 0, 0x11, 0x19);
+            MsMessageCueRegist(BTL_MSG_PREEMPTIVE, 0, 0, 0x11, 0x19);
             break;
         case 2:
-            MsMessageCueRegist(3, 0, 0, 0x11, 0x19);
+            MsMessageCueRegist(BTL_MSG_AMBUSH, 0, 0, 0x11, 0x19);
             break;
         }
         D_003172F0.battlePhase = 22;
     case 22:
-        if (D_003172F0.f2040 != 0) {
+        if (D_003172F0.messages.drawResult != 0) {
             break;
         }
         if (MsSEPtransCheck() != 0) {
@@ -427,7 +427,7 @@ void func_001B0528(void) {
         func_001B1700(1);
     }
     func_001B05F8();
-    MsSetFirstCTB(D_003172F0.f210C);
+    MsSetFirstCTB(D_003172F0.firstAttackMode);
     MsCheckStatus();
 }
 

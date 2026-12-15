@@ -104,7 +104,7 @@ int func_001C6050(int sourceId, int actionIndex, int id, int *out, int flags)
             if (slot->itemPending != 0) {
                 MsMenuCloseTitleWindow(0);
                 slot->itemPending = 0;
-                MsMessageCueRegist(4, slot->stolenItem, slot->stolenQuantity, 0x1B, 0x23);
+                MsMessageCueRegist(BTL_MSG_STOLEN_ITEM, slot->stolenItem, slot->stolenQuantity, 0x1B, 0x23);
                 if (slot->stolenQuantity > 0) {
                     func_001CF6A8(id, slot->count);
                     MsRegSEplay2(id, 0x41);
@@ -114,7 +114,7 @@ int func_001C6050(int sourceId, int actionIndex, int id, int *out, int flags)
             if (slot->gilPending != 0) {
                 MsMenuCloseTitleWindow(0);
                 slot->gilPending = 0;
-                MsMessageCueRegist(8, slot->stolenGil, 0, 0x1B, 0x23);
+                MsMessageCueRegist(BTL_MSG_STOLEN_GIL, slot->stolenGil, 0, 0x1B, 0x23);
                 if (slot->stolenGil > 0) {
                     MsPayGIL(-slot->stolenGil);
                     func_001CF6D0(id, slot->count);
@@ -136,7 +136,7 @@ int func_001C6050(int sourceId, int actionIndex, int id, int *out, int flags)
                         int cmd = p->learnCommand;
                         if (MsGetSaveCommand(3, cmd) == 0) {
                             MsSetSaveCommand(3, cmd, 1);
-                            MsMessageCueRegist(6, 3, cmd, 0x1E, 0x32);
+                            MsMessageCueRegist(BTL_MSG_LEARN_COMMAND, 3, cmd, 0x1E, 0x32);
                             chr->params.overdrive = chr->params.maxOverdrive;
                         }
                     }

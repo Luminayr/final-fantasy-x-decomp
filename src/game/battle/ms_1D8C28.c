@@ -1050,7 +1050,7 @@ int MsCheckStatusAfterInput(void) {
     int n = 0;
     for (i = 0; i < 0x1F; i++) {
         BtlChr *c = MsGetChr(i);
-        c->params.f3B0 = 0;
+        c->params.creditedModeMask = 0;
         c->params.f39A = 0;
         MsPopBtlPos(c);
         n += MsCheckAutoStatus(i, c);

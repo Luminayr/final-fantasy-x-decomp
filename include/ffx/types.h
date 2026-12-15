@@ -2776,7 +2776,7 @@ typedef struct BattleChrParams {
     u8 f3A1;
     u8 pad3A2[2];
     s32 f3A4, f3A8, f3AC;
-    s32 f3B0;
+    s32 creditedModeMask;
     s32 f3B4;
     s32 f3B8;
     s32 f3BC;
@@ -3163,7 +3163,7 @@ typedef struct BtlChr {
 } BtlChr;
 
 /* Party slot record, stride 0x94, array inside SaveData (+0x55CC == D_0031EA9C); also returned by MsGetSavePlayerPtr(id).
-   DEBT(NAME): member names are offsets until the meaning is known. v1C..v88 came from the (w7) "GameSettings" view of
+   DEBT(NAME): member names are offsets until the meaning is known. v1C..v58 came from the (w7) "GameSettings" view of
    the same record: MsGetSavePlayerPtr is defined in C as returning a PartySlot, so the two are the same object. */
 typedef struct PartySlot {
     u16 nameOffset;
@@ -3194,8 +3194,8 @@ typedef struct PartySlot {
     s32 v54;
     s32 v58;
     u8 pad5C[4];
-    u16 h60[20];
-    s32 v88;
+    u16 modeUsesRemaining[20];
+    s32 learnedModeMask;
     u8 pad8C[0x94 - 0x8C];
 } PartySlot;
 
@@ -3292,7 +3292,9 @@ typedef struct SaveParty {
     u16 startingItems[8];
     u8 startingCounts[8];
     s32 yojimboCompatibility;
-    u8 pad60[0x24];
+    u8 pad60[4];
+    s32 tidusOverdriveUses;
+    u8 pad68[0x1C];
 } SaveParty;
 
 /* Group 13, table 8. Luck copies the summoner's value without scaling. */
@@ -3379,7 +3381,7 @@ typedef struct SaveData {
     u16 itemIds[256];
     u8 itemCounts[256];
     u8 pad41CC[0x420C - 0x41CC];
-    u8 flag[0x280]; /* DEBT(TYPE): indexed up to 0xFFF by MsGetMonsterCapture */
+    u8 monsterCaptures[0x280]; /* DEBT(TYPE): indexed up to 0xFFF by MsGetMonsterCapture */
     u16 bits[8]; /* 0x448C: 128 event bits */
     SaveEquipment equipment[200]; /* 0x449C, also addressed as D_0031D96C */
     PartySlot slot[18]; /* D_0031EA9C..D_0031F504 */
@@ -3763,15 +3765,35 @@ typedef struct BattleFieldEntry {
     u8 name[8];
 } BattleFieldEntry;
 
-/* Queued command of the ring at D_003172F0.f2044 (see MsMessageCueProcess). */
-typedef struct CmdEnt {
+enum {
+    BTL_MSG_COMMAND = 1,
+    BTL_MSG_PREEMPTIVE = 2,
+    BTL_MSG_AMBUSH = 3,
+    BTL_MSG_STOLEN_ITEM = 4,
+    BTL_MSG_CAPTURE = 5,
+    BTL_MSG_LEARN_COMMAND = 6,
+    BTL_MSG_LEARN_MODE = 7,
+    BTL_MSG_STOLEN_GIL = 8,
+    BTL_MESSAGE_CAPACITY = 4
+};
+
+typedef struct BattleMessage {
     u8 op;
-    u8 b1;
-    u8 b2;
+    u8 skipBelow;
+    u8 duration;
     u8 pad3;
-    s32 a;
-    s32 b;
-} CmdEnt;
+    s32 arg0;
+    s32 arg1;
+} BattleMessage;
+
+typedef struct BattleMessageQueue {
+    s32 drawResult;
+    BattleMessage entries[BTL_MESSAGE_CAPACITY];
+    u8 count;
+    u8 head;
+    s8 remaining;
+    s8 skipBelow; /* Accept a new button press when remaining drops below this value. */
+} BattleMessageQueue;
 
 typedef struct CtbListEntry {
     s8 id; /* -1 for an empty slot */
@@ -3994,7 +4016,7 @@ typedef struct GameState {
     u8 f1758;
     u8 f1759;
     u8 f175A;
-    u8 f175B;
+    u8 pendingOverdriveUnlocks;
     s32 w175C[128];
     s32 f195C[8];
     s32 f197C;
@@ -4024,19 +4046,14 @@ typedef struct GameState {
     s32 f2018;
     s32 f201C;
     s32 f2020;
-    s32 f2024;
+    s32 pendingSystemMessage;
     s32 f2028;
     s32 f202C;
     s32 f2030;
-    u32 w2034;
-    u32 w2038;
+    u32 padButtons;
+    u32 previousPadButtons;
     s32 stoneStartedMask;
-    s32 f2040;
-    CmdEnt f2044[4]; /* ring of queued commands, head f2075, count f2074 */
-    u8 f2074;
-    u8 f2075;
-    s8 f2076;
-    s8 f2077;
+    BattleMessageQueue messages;
     u16 h2078;
     u16 limitCommand;
     u16 endMusic;
@@ -4058,7 +4075,7 @@ typedef struct GameState {
     s8 f2109;
     s8 f210A;
     s8 f210B; /* set by func_001B0528 when monsters were registered */
-    s8 f210C; /* passed to MsSetFirstCTB */
+    s8 firstAttackMode; /* passed to MsSetFirstCTB */
     s8 f210D;
     s8 f210E;
     u8 f210F;

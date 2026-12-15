@@ -2,12 +2,8 @@
 #include "common.h"
 #include "ffx/s3.h"
 #include "ffx/q4.h"
-#define MsMessageCueRegist _hdr_MsMessageCueRegist
 #include "ffx/r3.h"
-#undef MsMessageCueRegist
-#define MsSystemMessageOpen u2_MsSystemMessageOpen /* DEBT(TYPE): u2.h declares void return */
 #include "ffx/u2.h"
-#undef MsSystemMessageOpen
 #include "ffx/v3.h"
 #include "ffx/g2.h"
 #include "ffx/g3.h"
@@ -45,7 +41,7 @@ void MsWeaponDispose(int kind, int i, int flags, BtlChr *p) {
     q = MsGetWeaponSpecial(kind, i);
     if (q != 0) {
         MsBtlChrInfoFree(q);
-        *(s32 *)&q->chr = *(s32 *)&p->chr; /* DEBT(CAST): copied as a plain word */
+        *(s32 *)&q->chr = *(s32 *)&p->chr; /* DEBT(CAST): preserve the load of chr before f04. */
         q->f04 = p->f04;
         q->f08 = p->f08;
         q->f38 = p->f38;
@@ -412,78 +408,78 @@ void func_001E1418(int id, BtlChr *c, int a) {
 
 void func_001E1528(void)
 {
-    D_003172F0.f2040 = 0;
-    D_003172F0.f2074 = 0;
-    D_003172F0.f2075 = 0;
-    D_003172F0.f2076 = 0;
-    D_003172F0.f2077 = 0;
+    D_003172F0.messages.drawResult = 0;
+    D_003172F0.messages.count = 0;
+    D_003172F0.messages.head = 0;
+    D_003172F0.messages.remaining = 0;
+    D_003172F0.messages.skipBelow = 0;
 }
 
-int MsMessageCueRegist(int op, int a, int b, int b1, int b2) {
+int MsMessageCueRegist(int op, int arg0, int arg1, int skipBelow, int duration) {
     int r = 0;
-    if (D_003172F0.f2074 < 4) {
-        CmdEnt *c;
+    if (D_003172F0.messages.count < BTL_MESSAGE_CAPACITY) {
+        BattleMessage *c;
         MsMenuCloseTitleWindow(0);
         r = 1;
-        c = &D_003172F0.f2044[(D_003172F0.f2075 + D_003172F0.f2074) % 4];
+        c = &D_003172F0.messages.entries[(D_003172F0.messages.head + D_003172F0.messages.count) % BTL_MESSAGE_CAPACITY];
         c->op = op;
-        c->a = a;
-        c->b = b;
-        c->b1 = b1;
-        c->b2 = b2;
-        D_003172F0.f2074++;
+        c->arg0 = arg0;
+        c->arg1 = arg1;
+        c->skipBelow = skipBelow;
+        c->duration = duration;
+        D_003172F0.messages.count++;
     }
     return r;
 }
 
 int MsMessageCueProcess(void) {
-    if (D_003172F0.f2076 != 0) {
-        D_003172F0.f2076--;
+    if (D_003172F0.messages.remaining != 0) {
+        D_003172F0.messages.remaining--;
     }
-    while (D_003172F0.f2074 != 0) {
-        int r = D_003172F0.f2040;
+    while (D_003172F0.messages.count != 0) {
+        int r = D_003172F0.messages.drawResult;
         if (r == 0) {
-            CmdEnt *c = &D_003172F0.f2044[D_003172F0.f2075 & 3];
+            BattleMessage *c = &D_003172F0.messages.entries[D_003172F0.messages.head & (BTL_MESSAGE_CAPACITY - 1)];
             r = -1;
             switch (c->op) {
-            case 1:
-                r = func_00217200(c->a, c->b);
+            case BTL_MSG_COMMAND:
+                r = func_00217200(c->arg0, c->arg1);
                 break;
-            case 4:
-                r = func_00217310(c->a, c->b);
+            case BTL_MSG_STOLEN_ITEM:
+                r = func_00217310(c->arg0, c->arg1);
                 break;
-            case 8:
-                r = func_00217400(c->a);
+            case BTL_MSG_STOLEN_GIL:
+                r = func_00217400(c->arg0);
                 break;
-            case 5:
-                r = TOBtlDrawCaptureMonsterMessageWindow(c->a, c->b);
+            case BTL_MSG_CAPTURE:
+                r = TOBtlDrawCaptureMonsterMessageWindow(c->arg0, c->arg1);
                 break;
-            case 6:
+            case BTL_MSG_LEARN_COMMAND:
                 MsRegSEplay(0xFF, 0x39);
-                r = TOBtlDrawLearningMessageWindow(c->a, c->b);
+                r = TOBtlDrawLearningMessageWindow(c->arg0, c->arg1);
                 break;
-            case 7:
+            case BTL_MSG_LEARN_MODE:
                 MsRegSEplay(0xFF, 0x39);
-                r = func_00217270(c->a, c->b);
+                r = func_00217270(c->arg0, c->arg1);
                 break;
-            case 2:
+            case BTL_MSG_PREEMPTIVE:
                 r = func_00217498();
                 break;
-            case 3:
+            case BTL_MSG_AMBUSH:
                 r = func_002174C8();
                 break;
             }
-            D_003172F0.f2040 = r;
-            D_003172F0.f2076 = c->b2;
-            D_003172F0.f2077 = c->b1;
+            D_003172F0.messages.drawResult = r;
+            D_003172F0.messages.remaining = c->duration;
+            D_003172F0.messages.skipBelow = c->skipBelow;
         } else {
             GameState *g = &D_003172F0;
             int done = 0;
             if (r < 0) {
                 done = 1;
             } else {
-                int t = g->f2076;
-                if (((g->w2034 & 0x20) && !(g->w2038 & 0x20) && t < g->f2077) || t == 0) {
+                int t = g->messages.remaining;
+                if (((g->padButtons & 0x20) && !(g->previousPadButtons & 0x20) && t < g->messages.skipBelow) || t == 0) {
                     done = 1;
                 }
             }
@@ -491,17 +487,17 @@ int MsMessageCueProcess(void) {
                 if (r >= 0) {
                     TOBtlCloseSimpleHelpMes();
                 }
-                D_003172F0.f2075 = (D_003172F0.f2075 + 1) % 4;
-                D_003172F0.f2074--;
-                D_003172F0.f2076 = 0;
-                D_003172F0.f2077 = 0;
-                D_003172F0.f2040 = 0;
+                D_003172F0.messages.head = (D_003172F0.messages.head + 1) % BTL_MESSAGE_CAPACITY;
+                D_003172F0.messages.count--;
+                D_003172F0.messages.remaining = 0;
+                D_003172F0.messages.skipBelow = 0;
+                D_003172F0.messages.drawResult = 0;
             } else {
                 break;
             }
         }
     }
-    return D_003172F0.f2074;
+    return D_003172F0.messages.count;
 }
 
 int MsSystemMessageOpen(int a) {
@@ -529,7 +525,7 @@ int MsSystemMessageCheck(void) {
 
 int MsGetMonsterCapture(int i)
 {
-    return D_003194D0.flag[i & 0xFFF];
+    return D_003194D0.monsterCaptures[i & 0xFFF];
 }
 
 void MsSetMonsterCheck(int i, u16 *bits)
@@ -561,7 +557,7 @@ int func_001E19A8(int idx, int delta)
         if (v > 10) {
             v = 10;
         }
-        D_003194D0.flag[i] = v;
+        D_003194D0.monsterCaptures[i] = v;
     }
     return v;
 }
@@ -578,7 +574,7 @@ int MsMonsterCapture(int a, int id) {
         msg = 0x300A;
         func_001E19A8(id, 1);
     }
-    MsMessageCueRegist(5, a, msg, 0x1B, 0x23);
+    MsMessageCueRegist(BTL_MSG_CAPTURE, a, msg, 0x1B, 0x23);
     return r;
 }
 
@@ -737,9 +733,9 @@ int MsVoiceStart(void)
             return -1;
         }
         SndStartStream();
-        if (D_003172F0.f2024 >= 0) {
-            _ms_SystemMessageOpen(D_003172F0.f2024);
-            D_003172F0.f2024 = -1;
+        if (D_003172F0.pendingSystemMessage >= 0) {
+            _ms_SystemMessageOpen(D_003172F0.pendingSystemMessage);
+            D_003172F0.pendingSystemMessage = -1;
         }
     }
     return 0;

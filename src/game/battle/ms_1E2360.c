@@ -1,7 +1,6 @@
 /* tu_211 0x1e2360-0x1e4c30: medium; ~Ms (config/tu_map.tsv) */
 #define msResetHeadTarget _hdr_msResetHeadTarget
 #define func_001E2560 _hdr_func_001E2560
-#define MsMessageCueRegist _hdr_MsMessageCueRegist
 #define MsLimitUp _hdr_MsLimitUp
 #include "common.h"
 #include "ffx/g3.h"
@@ -12,10 +11,8 @@
 #include "ffx/w5.h"
 #undef msResetHeadTarget
 #undef func_001E2560
-#undef MsMessageCueRegist
 #undef MsLimitUp
 
-int MsMessageCueRegist(int a, int b, int c, int d, int e);
 int MsSetSaveCommand(int a, int b, int c);
 
 int func_001E2360(void) {
@@ -40,44 +37,39 @@ void MsLimitTypeProcess(void) {
     u16 *h;
     u16 cmd;
 
-    if (g->f14 == 0 && g->f1752 == 1 && g->f175B != 0 && func_001E2360() == 0) {
+    if (g->f14 == 0 && g->f1752 == 1 && g->pendingOverdriveUnlocks != 0 && func_001E2360() == 0) {
         flag = 0;
         for (i = 0; i < 7; i++) {
             id = D_003192B5[i];
             if (id != 0xFF) {
                 p = &D_0031EA9C[id];
                 MsGetChr(id);
-                m = p->v88;
-                h = p->h60;
+                m = p->learnedModeMask;
+                h = p->modeUsesRemaining;
                 for (j = 0; j < 20; j++, h++) {
                     if (!((m >> j) & 1) && *h == 0) {
                         flag = 1;
-                        if (MsMessageCueRegist(7, id, j, 0x1E, 0x32) != 0) {
+                        if (MsMessageCueRegist(BTL_MSG_LEARN_MODE, id, j, 0x1E, 0x32) != 0) {
                             m |= 1 << j;
                         }
                     }
                 }
-                p->v88 = m;
+                p->learnedModeMask = m;
             }
         }
         cmd = D_003172F0.limitCommand;
         if (cmd != 0) {
             flag = 1;
-            if (MsMessageCueRegist(6, 0, cmd, 0x1E, 0x32) != 0) {
+            if (MsMessageCueRegist(BTL_MSG_LEARN_COMMAND, 0, cmd, 0x1E, 0x32) != 0) {
                 MsSetSaveCommand(0, cmd, 1);
                 D_003172F0.limitCommand = 0;
             }
         }
         if (flag == 0) {
-            D_003172F0.f175B = 0;
+            D_003172F0.pendingOverdriveUnlocks = 0;
         }
     }
 }
-
-typedef struct {
-    u8 pad0[0x3DAC];
-    s32 f3DAC;
-} SaveDataE2560;
 
 extern u16 D_00320068[];
 extern s32 D_00320070[];
@@ -88,13 +80,13 @@ int func_001E2560(int id) {
 
     if (id == 0 && D_003172F0.f2115 != 2) {
         MsGetChr(0);
-        ((SaveDataE2560 *)&D_003194D0)->f3DAC++;
+        D_003194D0.party.tidusOverdriveUses++;
         for (i = 0; i < 4; i++) {
             u16 cmd = D_00320068[i];
-            if (MsGetSaveCommand(id, cmd) == 0 && ((SaveDataE2560 *)&D_003194D0)->f3DAC >= D_00320070[i]) {
+            if (MsGetSaveCommand(id, cmd) == 0 && D_003194D0.party.tidusOverdriveUses >= D_00320070[i]) {
                 r = 1;
                 D_003172F0.limitCommand = cmd;
-                D_003172F0.f175B = 1;
+                D_003172F0.pendingOverdriveUnlocks = 1;
             }
         }
     }
@@ -112,15 +104,15 @@ int func_001E2658(int i, int k, int force) {
     if (g->f2115 == 0 && i >= 0 && i < 7 && (u32)k < 17) {
         c = MsGetChr(i);
         if ((c->condition.bytes.death == 0 && c->condition.bytes.stone == 0) || force) {
-            bits = c->params.f3B0;
+            bits = c->params.creditedModeMask;
             if (!((bits >> k) & 1)) {
                 p = &D_0031EA9C[i];
-                if (p->h60[k] != 0xFFFF) {
-                    c->params.f3B0 = bits | (1 << k);
-                    m = p->v88;
-                    if (p->h60[k] == 0 || --p->h60[k] == 0) {
+                if (p->modeUsesRemaining[k] != 0xFFFF) {
+                    c->params.creditedModeMask = bits | (1 << k);
+                    m = p->learnedModeMask;
+                    if (p->modeUsesRemaining[k] == 0 || --p->modeUsesRemaining[k] == 0) {
                         if (!((m >> k) & 1)) {
-                            g->f175B = 1;
+                            g->pendingOverdriveUnlocks = 1;
                             r = 1;
                         }
                     }

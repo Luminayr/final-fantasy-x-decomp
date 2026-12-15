@@ -83,7 +83,7 @@ void func_0010A230(Chr *chr, float a, float b);
 typedef struct Ent3174A0 { u8 b0; u8 b1; u8 b2; u8 b3; u8 pad4[4]; } Ent3174A0; /* 8-byte entries indexed by BtlChr.fAA4 */
 typedef struct Tbl3174A0 { Ent3174A0 e[620]; s8 id; } Tbl3174A0; /* DEBT(TYPE): length guessed from the offset of id (0x1360) */
 extern Tbl3174A0 D_003174A0;
-int MsMessageCueRegist(int a, int b, int c, int d, int e);
+int MsMessageCueRegist(int op, int arg0, int arg1, int skipBelow, int duration);
 int MsActChangeCommand(int id, int a, int b);
 float MsGetChrGround(int id);
 float func_001AC348(float *a, float *b);

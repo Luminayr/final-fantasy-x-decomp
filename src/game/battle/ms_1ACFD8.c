@@ -571,10 +571,10 @@ void MsBattleExe(int flag, int field, int enc, int grp)
     D_003172F0.ent[0].handle = 0;
     D_003172F0.ent[0].w4 = 0;
     D_003172F0.f1753 = 0;
-    D_003172F0.f175B = 0;
+    D_003172F0.pendingOverdriveUnlocks = 0;
     D_003172F0.f20FC = 0;
     D_003172F0.f2109 = flag;
-    D_003172F0.f210C = 0;
+    D_003172F0.firstAttackMode = 0;
     D_003172F0.f2106 = 0;
     D_003172F0.f2108 = 0;
     D_003172F0.commandQueue.ctbTicks = 0;
@@ -591,7 +591,7 @@ void MsBattleExe(int flag, int field, int enc, int grp)
     D_003172F0.f17 = 0;
     D_003172F0.f1514 = 0.5f;
     D_003172F0.f200C = 0xFF;
-    D_003172F0.f2024 = -1;
+    D_003172F0.pendingSystemMessage = -1;
     D_003172F0.f202C = -1;
     D_003172F0.f2119 = -1;
     D_003172F0.f210D = 1;

@@ -344,8 +344,8 @@ void func_001BD188(void) {
     for (i = 0; i < 7; i++) {
         s = &D_0031EA9C[i];
         for (j = 0; j < 20; j++) {
-            if (s->h60[j] != 0) {
-                s->h60[j] = 1;
+            if (s->modeUsesRemaining[j] != 0) {
+                s->modeUsesRemaining[j] = 1;
             }
         }
     }

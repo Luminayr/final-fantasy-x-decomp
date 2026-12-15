@@ -868,7 +868,7 @@ int func_001E6A40(void) {
     if (D_003172F0.f14 != 0 && D_003172F0.f15 == 1) {
         D_003172F0.f15 = 0;
     }
-    if (D_003172F0.f2114 >= 0 || D_003172F0.f2100 != 0 || D_003172F0.f2108 != 0 || D_003172F0.commandQueue.count != 0 || D_003172F0.f2074 != 0) {
+    if (D_003172F0.f2114 >= 0 || D_003172F0.f2100 != 0 || D_003172F0.f2108 != 0 || D_003172F0.commandQueue.count != 0 || D_003172F0.messages.count != 0) {
         D_003172F0.effects.bytes.actorId = -1;
         ret = 0;
         D_003172F0.effects.bytes.effectId = 0xDE;

@@ -82,7 +82,7 @@ void func_001C8C80(void)
             MsBattleProcess();
         }
         pad = TkGetControlerHist(0, 0, 0);
-        D_003172F0.w2034 = pad;
+        D_003172F0.padButtons = pad;
         D_003172F0.f2131 = MsSEP3Dprocess();
         D_003172F0.f2030++;
         D_003172F0.hasPreviewCommand = 0;
@@ -174,7 +174,7 @@ void func_001C8C80(void)
             func_00148390(D_003172F0.f104, ((D_003172F0.currentField->id) << 16) | D_003172F0.currentMember->sceneId, D_003172F0.f1984, D_003172F0.battleResult);
             D_003172F0.f104 = 0;
         }
-        D_003172F0.w2038 = D_003172F0.w2034;
+        D_003172F0.previousPadButtons = D_003172F0.padButtons;
     } else {
         if (dbg == 1 && FFXIsDebug() != 0 && (TkGetControlerHist(0, 0, 0) & 0x4F) == 0x4F) {
             func_0020AE58();
@@ -188,10 +188,10 @@ void func_001C8C80(void)
 }
 
 s32 func_001C90C0(void) {
-    if ((D_003172F0.f2100 != 0) || (D_003172F0.f211A != 0) || (D_003172F0.f2114 >= 0) || (D_003172F0.f2074 != 0) || (D_003172F0.f14 != 0)) {
+    if ((D_003172F0.f2100 != 0) || (D_003172F0.f211A != 0) || (D_003172F0.f2114 >= 0) || (D_003172F0.messages.count != 0) || (D_003172F0.f14 != 0)) {
         return 0;
     }
-    if (D_003172F0.f175B != 0) {
+    if (D_003172F0.pendingOverdriveUnlocks != 0) {
         return 0;
     }
     return (D_003172F0.effects.packed & BATTLE_STONE_BUSY_MASK) ? 0 : -1;
@@ -590,8 +590,8 @@ void func_001C9920(void)
                 int m1;
                 m1 = -1;
                 __asm__("" : "+r"(m1) : "r"(p1)); /* DEBT(ORDER): prepare the input mask and game over state together. */
-                D_003172F0.w2038 = m1;
-                __asm__("" : : "m"(D_003172F0.w2038)); /* DEBT(ORDER): write the previous input mask before the game over state. */
+                D_003172F0.previousPadButtons = m1;
+                __asm__("" : : "m"(D_003172F0.previousPadButtons)); /* DEBT(ORDER): write the previous input mask before the game over state. */
                 D_003172F0.gameOverPhase = p1;
             }
         }
@@ -644,18 +644,18 @@ void func_001C9920(void)
                 break;
             }
             case 5: {
-                int pad = D_003172F0.w2034;
+                int pad = D_003172F0.padButtons;
                 if (D_003172F0.endDelay != 0) {
                     return;
                 }
-                if (D_003172F0.w2038 == 0 && (pad & 0xF0) != 0) {
+                if (D_003172F0.previousPadButtons == 0 && (pad & 0xF0) != 0) {
                     D_003172F0.gameOverPhase = -1;
                 }
                 break;
             }
             }
         }
-        if (D_003172F0.endDelay != 0 || D_003172F0.gameOverPhase > 0 || D_003172F0.ending.bytes.waitForEffects != 0 || D_003172F0.f14 != 0 || D_003172F0.f175B != 0 ||
+        if (D_003172F0.endDelay != 0 || D_003172F0.gameOverPhase > 0 || D_003172F0.ending.bytes.waitForEffects != 0 || D_003172F0.f14 != 0 || D_003172F0.pendingOverdriveUnlocks != 0 ||
             SndGetStreamState() != 0 || MsSystemMessageCheck() != 0 || MsStoneEffectCheck() != 0) {
             break;
         }
@@ -1078,7 +1078,7 @@ int func_001CAD60(void)
     int ret = 0;
     int ok;
 
-    if (D_003172F0.ending.bytes.checkPartyPosition != 0 || D_003172F0.f2104 != 0 || (D_003172F0.effects.packed & BATTLE_STONE_BUSY_MASK) || D_003172F0.f2074 != 0 || SndGetStreamState() != 0 || MsSystemMessageCheck() != 0) {
+    if (D_003172F0.ending.bytes.checkPartyPosition != 0 || D_003172F0.f2104 != 0 || (D_003172F0.effects.packed & BATTLE_STONE_BUSY_MASK) || D_003172F0.messages.count != 0 || SndGetStreamState() != 0 || MsSystemMessageCheck() != 0) {
         return 0;
     }
     while (1) {
@@ -1221,17 +1221,17 @@ int func_001CAD60(void)
                         }
                         if (ok == 0) {
                             if (mimic_fail != 0) {
-                                MsMessageCueRegist(1, id, 0x3016, 0x1B, 0x23);
+                                MsMessageCueRegist(BTL_MSG_COMMAND, id, 0x3016, 0x1B, 0x23);
                             } else {
                                 int retry = 0;
 
                                 MsUseItem(id, e, 1);
                                 if (far_cnt != 0 && (s8)c->fAB4 == 0) {
                                     retry = 1;
-                                    MsMessageCueRegist(1, id, 0x300E, 0x1B, 0x23);
+                                    MsMessageCueRegist(BTL_MSG_COMMAND, id, 0x300E, 0x1B, 0x23);
                                 } else if (((u8 *)c)[0x3D7] != 0) {
                                     retry = 0;
-                                    MsMessageCueRegist(1, id, 0x3017, 0x1B, 0x23);
+                                    MsMessageCueRegist(BTL_MSG_COMMAND, id, 0x3017, 0x1B, 0x23);
                                     MsSetMotion(id, 0x22, 1, 1, 1, 0, 0);
                                 }
                                 if (retry != 0 && func_001D9DF0(id) != 0) {
