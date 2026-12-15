@@ -18,29 +18,29 @@ void func_0028D740(char *base, T6_PrEnt *ctx) {
     w->w8 = 0;
 }
 
-void func_0028D760(T6_SWorkMtx *base, void *msg, T6_PrEnt *ctx)
+void func_0028D760(ScriptWork *base, void *msg, T6_PrEnt *ctx)
 {
     void *dst = SLOT_WORK(void, base, ctx, 1);
 
-    func_002DCE38(base->b, D_006A39B0, base->a);
-    func_002DD0C0(dst, base->b);
-    func_002DCE38(base->b, D_006A3A70, base->b);
+    func_002DCE38(base->m50, D_006A39B0, base->m10);
+    func_002DD0C0(dst, base->m50);
+    func_002DCE38(base->m50, D_006A3A70, base->m50);
 }
 
-void func_0028D7D0(T6_SWorkMtx *base, void *msg, T6_PrEnt *ctx)
+void func_0028D7D0(ScriptWork *base, void *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
     void *dst = SLOT_WORK(void, base, ctx, 1);
 
-    func_002DD068(base->b[0], base->a[0], mgr->pose.scale[0]);
-    func_002DD068(base->b[1], base->a[1], mgr->pose.scale[1]);
-    func_002DD068(base->b[2], base->a[2], mgr->pose.scale[2]);
-    func_002DCE08(base->b[3], D_006A39B0, base->a[3]);
-    func_002DD0C0(dst, base->b);
-    func_002DCE38(base->b, D_006A3A70, base->b);
+    func_002DD068(base->m50[0], &base->m10[0], mgr->pose.scale[0]);
+    func_002DD068(base->m50[1], &base->m10[1], mgr->pose.scale[1]);
+    func_002DD068(base->m50[2], &base->m10[2], mgr->pose.scale[2]);
+    func_002DCE08(base->m50[3], D_006A39B0, &base->position);
+    func_002DD0C0(dst, base->m50);
+    func_002DCE38(base->m50, D_006A3A70, base->m50);
 }
 
-void func_0028D888(T6_SWorkMtx *base, void *msg, T6_PrEnt *ctx)
+void func_0028D888(ScriptWork *base, void *msg, T6_PrEnt *ctx)
 {
     float *pos = SLOT_WORK(float, base, ctx, 0);
     s32 *rot = SLOT_WORK(s32, base, ctx, 1);
@@ -67,26 +67,26 @@ void func_0028D888(T6_SWorkMtx *base, void *msg, T6_PrEnt *ctx)
     m[12] = pos[0];
     m[13] = pos[1];
     m[14] = pos[2];
-    func_002DD128(base->a);
-    base->a[0][0] = scl[0];
-    base->a[1][1] = scl[1];
-    base->a[2][2] = scl[2];
-    func_002DD0B0(base->a[3], m + 12);
+    func_002DD128(base->m10);
+    base->m10[0].x = scl[0];
+    base->m10[1].y = scl[1];
+    base->m10[2].z = scl[2];
+    func_002DD0B0(&base->position, m + 12);
 }
 
-void func_0028D990(T6_SWorkMtx *base, void *msg, T6_PrEnt *ctx)
+void func_0028D990(ScriptWork *base, void *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
 
     func_002DCE38(SLOT_WORK(void, base, ctx, 1), D_006A39B0, SLOT_WORK(void, base, ctx, 0));
-    func_002DD068(base->b[0], base->a[0], mgr->pose.scale[0]);
-    func_002DD068(base->b[1], base->a[1], mgr->pose.scale[1]);
-    func_002DD068(base->b[2], base->a[2], mgr->pose.scale[2]);
-    func_002DCE08(base->b[3], D_006A39B0, base->a[3]);
-    func_002DCE38(base->b, D_006A3A70, base->b);
+    func_002DD068(base->m50[0], &base->m10[0], mgr->pose.scale[0]);
+    func_002DD068(base->m50[1], &base->m10[1], mgr->pose.scale[1]);
+    func_002DD068(base->m50[2], &base->m10[2], mgr->pose.scale[2]);
+    func_002DCE08(base->m50[3], D_006A39B0, &base->position);
+    func_002DCE38(base->m50, D_006A3A70, base->m50);
 }
 
-void func_0028DA50(T6_SWorkMtx *base, void *msg, T6_PrEnt *ctx)
+void func_0028DA50(ScriptWork *base, void *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
     T6_Row *dst = SLOT_WORK(T6_Row, base, ctx, 1);
@@ -96,11 +96,11 @@ void func_0028DA50(T6_SWorkMtx *base, void *msg, T6_PrEnt *ctx)
     func_002DD068(dst[1], src[1], mgr->pose.scale[1]);
     func_002DD068(dst[2], src[2], mgr->pose.scale[2]);
     func_002DCE08(dst[3], D_006A39B0, src[3]);
-    func_002DD068(base->b[0], base->a[0], mgr->pose.scale[0]);
-    func_002DD068(base->b[1], base->a[1], mgr->pose.scale[1]);
-    func_002DD068(base->b[2], base->a[2], mgr->pose.scale[2]);
-    func_002DCE08(base->b[3], D_006A39B0, base->a[3]);
-    func_002DCE38(base->b, D_006A3A70, base->b);
+    func_002DD068(base->m50[0], &base->m10[0], mgr->pose.scale[0]);
+    func_002DD068(base->m50[1], &base->m10[1], mgr->pose.scale[1]);
+    func_002DD068(base->m50[2], &base->m10[2], mgr->pose.scale[2]);
+    func_002DCE08(base->m50[3], D_006A39B0, &base->position);
+    func_002DCE38(base->m50, D_006A3A70, base->m50);
 }
 
 extern Vec4 D_006A3B30[4];

@@ -4948,9 +4948,10 @@ typedef union OppAnimColor {
 /* Each slot is allocated and cleared in 0x100-byte units. */
 typedef struct ScriptSub {
     union {
-        u16 *pc;
-        int tagged;             /* opu_task combines a bytecode address with a flag */
-    } tasks[4];
+        u16 *pc[4];
+        int tagged[4];          /* opu_task combines a bytecode address with a flag */
+        u_long128 packed;       /* all four tasks are cleared together */
+    } tasks;
     u8 b10[4];                  /* per-task byte cleared by opu_task */
     u16 h14;                    /* NAME guess: index into owu_eff_status */
     u8 pad16[2];

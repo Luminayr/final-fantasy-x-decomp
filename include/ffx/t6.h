@@ -333,13 +333,6 @@ typedef struct T6_MtxNode {
 } T6_MtxNode;
 
 /* ---- func_0028D7D0 ---- */
-/* DEBT(NAME): script memory header seen as two matrices (rows at 0x10 and 0x50) */
-typedef struct T6_SWorkMtx {
-    u8 pad0[0x10];
-    float a[4][4];
-    float b[4][4];
-} T6_SWorkMtx;
-
 /* ---- func_0028DA50 ---- */
 typedef float T6_Row[4]; /* one matrix row / vector */
 

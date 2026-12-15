@@ -189,17 +189,24 @@ void func_0026D210(void) {
     func_002DCE38(D_006A3AF0, D_006A3A70, q);
 }
 
-void func_0026D310(ScriptTransformWork *work)
-{
-    T6_ColMgr *manager = ppvMng;
-    u_long128 *output = work->output;
+typedef union {
+    ScriptWork script;
+    u_long128 rows[sizeof(ScriptWork) / sizeof(u_long128)];
+} ScriptWorkRows;
 
-    func_002DD068(output, &work->input[0], manager->pose.scale[0]);
-    func_002DD068(&work->output[1], &work->input[1], manager->pose.scale[1]);
-    func_002DD068(&work->output[2], &work->input[2], manager->pose.scale[2]);
-    work->output[3] = work->input[3];
+void func_0026D310(ScriptWorkRows *storage)
+{
+    ScriptWork *work = &storage->script;
+    T6_ColMgr *manager = ppvMng;
+    float (*output)[4] = work->m50;
+
+    func_002DD068(output, &work->m10[0], manager->pose.scale[0]);
+    func_002DD068(work->m50[1], &work->m10[1], manager->pose.scale[1]);
+    func_002DD068(work->m50[2], &work->m10[2], manager->pose.scale[2]);
+    storage->rows[offsetof(ScriptWork, m50[3]) / sizeof(u_long128)] =
+        storage->rows[offsetof(ScriptWork, position) / sizeof(u_long128)];
     func_002DCE38(output, D_006A3AF0, output);
-    func_002DCE08(&work->output[3], D_006A3AB0, &work->input[3]);
+    func_002DCE08(work->m50[3], D_006A3AB0, &work->position);
 }
 
 extern Vec4 D_006A3B30[4];

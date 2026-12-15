@@ -22,7 +22,7 @@ ScriptSub *func_002A0820(OpusPool *p, ScriptSub *arg, u16 *pc, int key)
     if ((u16)++p->slots.serial > 0xFFEF) {
         p->slots.serial = -0x8000;
     }
-    b->tasks[0].pc = pc;
+    b->tasks.pc[0] = pc;
     return b;
 }
 
@@ -51,7 +51,7 @@ u16 *opu_unit(ScriptThread *th, u16 *pc)
     if ((u16)serial > 0xFFEF) {
         th->pool.slots.serial = -0x8000;
     }
-    unit->tasks[0].pc = (u16 *)((u8 *)pc + (s16)pc[1]);
+    unit->tasks.pc[0] = (u16 *)((u8 *)pc + (s16)pc[1]);
     th->result.unit = unit;
     return pc + 2;
 }
@@ -121,13 +121,13 @@ u16 *opu_task(ScriptThread *th, u16 *pc)
 
     if (i == 0) {
         for (i = 1; i < 4; i++) {
-            if (sub->tasks[i].tagged == 0) {
+            if (sub->tasks.tagged[i] == 0) {
                 goto found; /* DEBT(GOTO): free slot shares the store with the explicit-slot path */
             }
         }
     } else {
 found:
-        sub->tasks[i].tagged = (int)((u8 *)pc + (s16)pc[1]) | flag;
+        sub->tasks.tagged[i] = (int)((u8 *)pc + (s16)pc[1]) | flag;
         sub->b10[i] = 0;
     }
     return pc + 2;
@@ -138,11 +138,11 @@ u16 *func_002A0C58(ScriptThread *th, u16 *pc) {
     ScriptSub *sub = th->sub;
 
     if (idx == 0) {
-        sub->tasks[3].tagged = 0;
-        sub->tasks[2].tagged = 0;
-        sub->tasks[1].tagged = 0;
+        sub->tasks.tagged[3] = 0;
+        sub->tasks.tagged[2] = 0;
+        sub->tasks.tagged[1] = 0;
     } else {
-        sub->tasks[idx].tagged = 0;
+        sub->tasks.tagged[idx] = 0;
     }
     return pc + 1;
 }
@@ -253,7 +253,7 @@ s16 *opu_unit_etc(ScriptThread *th, s16 *pc)
             register int slot __asm__("$16") = pc2 & 3; /* DEBT(REG): Retain the task number in s0 across both address calculations. */
             int off = pc[3];
             register ScriptSub *base __asm__("$2") = (ScriptSub *)((u8 *)first + sh); /* DEBT(REG): Keep the target slot base in v0 for both task fields. */
-            register int *wp __asm__("$3") = &base->tasks[slot].tagged; /* DEBT(REG): Address the tagged command pointer through v1. */
+            register int *wp __asm__("$3") = &base->tasks.tagged[slot]; /* DEBT(REG): Address the tagged command pointer through v1. */
             register u8 *bp __asm__("$6"); /* DEBT(REG): Keep the per-task byte address in a2 until the final store. */
             register u32 old __asm__("$4"); /* DEBT(REG): Retain the previous task tag in a0 during the branch update. */
             int one;

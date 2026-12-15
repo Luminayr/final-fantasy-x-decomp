@@ -391,7 +391,7 @@ u32 opu_et_unit(struct Oef2Hdr *a0, int a1, int a2, int a3)
     D_00551F00 = sub;
     sub->b1E = idx;
     p = (u8 *)op_oef2_a_get(obj->resources[idx].effect, 1, a1);
-    sub->tasks[0].pc = (u16 *)(p + ((s32 *)p)[a2] + (a2 << 2));
+    sub->tasks.pc[0] = (u16 *)(p + ((s32 *)p)[a2] + (a2 << 2));
     {
         register int st_i __asm__("$5") = opus_get_eff_status_index(a3, idx, 1); /* DEBT(REG): keep the status index in a1 for the slot address calculation. */
         sub->h14 = st_i;
@@ -453,7 +453,7 @@ void opu_et_init(void)
     D_00373550 = 0;
     func_00295EB8(o, 0);
     o->cur_used = 0;
-    o->slots.subs[0].tasks[0].tagged = 0;
+    o->slots.subs[0].tasks.tagged[0] = 0;
 }
 
 int func_002971F0(u8 *a, int b, int c, int d)
@@ -2344,13 +2344,13 @@ void op_et_astatus_effect_change(Chr *key, int v)
         if (!(bits & 8)) {
             if (!(sub->hB0 & 0xF)) {
                 MMI_SQ_SW_ZERO(sub);
-                sub->tasks[0].pc = (u16 *)((char *)p + *p);
+                sub->tasks.pc[0] = (u16 *)((char *)p + *p);
             }
         } else {
             if (!(sub->hB0 & 8)) {
                 p++;
                 MMI_SQ_SW_ZERO(sub);
-                sub->tasks[0].pc = (u16 *)((char *)p + *p);
+                sub->tasks.pc[0] = (u16 *)((char *)p + *p);
             }
         }
         sub->hB0 = bits;

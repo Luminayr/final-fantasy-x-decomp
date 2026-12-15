@@ -151,7 +151,6 @@ typedef struct ScriptAxis { float acceleration, velocity, position; } ScriptAxis
 typedef struct ScriptAxisWork { ScriptAxis axis; void *velocitySource; void *positionSource; } ScriptAxisWork;
 typedef struct ScriptAxisEvent { int owner; float delta[2][3]; } ScriptAxisEvent;
 typedef struct ScriptAxisPair { ScriptAxis axis[2]; } ScriptAxisPair;
-typedef struct ScriptTransformWork { u8 pad0[0x10]; u_long128 input[4]; u_long128 output[4]; } ScriptTransformWork;
 extern float D_006A3AF0[4][4];
 
 #endif

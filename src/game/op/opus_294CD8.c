@@ -134,7 +134,7 @@ inner:
     n = (u16)th->sp;
     /* DEBT(ORDER): keeps the slot number in its own register (no merged sign-extending reload) */
     __asm__ volatile("" : "+r"(n));
-    pc = sub->tasks[(s16)n].pc;
+    pc = sub->tasks.pc[(s16)n];
     if (pc != 0) {
         n0 = n;
         /* DEBT(FAKE): the slot number copy stays a plain copy (not a shared shifted value) */
@@ -283,7 +283,7 @@ op_loop:
     n = (u16)th->sp;
     /* DEBT(ORDER): keeps the reloaded slot number in its own register (no merged sign-extending reload) */
     __asm__ volatile("" : "+r"(n));
-    sub->tasks[(s16)n].pc = pc;
+    sub->tasks.pc[(s16)n] = pc;
     flag = th->secondPass;
     goto skip;
 done:
@@ -302,7 +302,8 @@ u16 *opu_end(ScriptThread *th, u16 *pc)
     OpEffectStatus *e;
 
     if (th->sp == 0) {
-        *(u_long128 *)sub->tasks = 0; /* DEBT(CAST): clear all four task addresses in one quadword store. */
+        u_long128 *tasks = &sub->tasks.packed;
+        *tasks = 0;
         e = &owu_eff_status[sub->h14];
         if (e->sub == sub && (e->key & 0xF0000000) == 0x40000000) {
             th->f210 = 0x78;
@@ -758,7 +759,7 @@ void func_00295C00(u16 i, u16 n) {
 #ifndef MMI_SQ_ZERO
 #define MMI_SQ_ZERO(off, p) __asm__ volatile("sq $0, " #off "(%0)" : : "r"(p) : "memory")
 #endif
-/* DEBT(CAST) */
+/* DEBT(ORDER): direct sq stores avoid materializing a zero quadword in v0. */
 void func_00295C50(ScriptSub *b) {
     MMI_SQ_ZERO(0, b);
     MMI_SQ_ZERO(0x10, b);
@@ -779,11 +780,11 @@ void func_00295C50(ScriptSub *b) {
     b->data.draw.color.word = 0x80808080;
 }
 
-/* DEBT(CAST): 0x100-byte script block copied field by field, raw byte offsets */
+/* DEBT(CAST): copy each vector and its fourth component with a single quadword load and store. */
 void func_00295CA0(OpusPool *p, ScriptSub *b, ScriptSub *parent)
 {
     *(u_long128 *)b->v30 = *(u_long128 *)parent->v30;
-    b->parentIndex = (u32)((u8 *)parent - (u8 *)p->slots.subs) >> 8;
+    b->parentIndex = (u32)((u8 *)parent - (u8 *)p->slots.subs) / sizeof(*parent);
     *(u_long128 *)b->v40 = *(u_long128 *)parent->v40;
     *(u_long128 *)b->pos = *(u_long128 *)parent->pos;
     b->b1E = parent->b1E;
