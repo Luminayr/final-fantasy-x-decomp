@@ -641,11 +641,11 @@ void *MsGetSaveWindow(int id, int kind, int *out_cnt) {
         break;
     }
     case 6:
-        res = D_003172F0.h1DE6;
+        res = D_003172F0.inventory.items;
         cnt = 0x14;
         break;
     case 17:
-        res = D_003172F0.h1EC6;
+        res = D_003172F0.inventory.useItems;
         cnt = 0x32;
         break;
     case 20:
@@ -1465,8 +1465,7 @@ int func_001BF888(int cmd, int enabled)
             if (enabled) result = mask;
             p->characterBits[i] = (p->characterBits[i] & clear) | result;
         } else {
-            /* DEBT(FAKE): register pin plus empty asm barrier below keep mask and result in separate registers. */
-            register int m2 __asm__("$4");
+            register int m2 __asm__("$4"); /* DEBT(REG): keep the shared command mask in a0 while result may be cleared. */
             cmd -= 0x3060;
             cmd &= 0xfff;
             i = cmd / 16;

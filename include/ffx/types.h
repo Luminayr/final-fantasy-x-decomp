@@ -3850,6 +3850,14 @@ typedef struct BattleSelectionLists {
     u16 monsters[8];
 } BattleSelectionLists;
 
+/* MsGetSaveWeaponList filters the equipment table. MsSetItemWindow
+ * splits battle items between the Item and Use commands (windows 6 and 17). */
+typedef struct BattleInventoryLists {
+    u16 equipment[200];
+    u16 items[112];
+    u16 useItems[112];
+} BattleInventoryLists;
+
 /* Game/system work area at D_003172F0 (0x2148 bytes).
    DEBT(NAME): was "SysCfg" (w4) and "GameState" (w5) for the same global; merged. Member names are offset
    placeholders. Many small globals between 0x3172F0 and 0x319438 (D_00317304, D_0031731C, ...) alias members of it. */
@@ -3997,9 +4005,8 @@ typedef struct GameState {
     s8 f1989;
     char encounterName[0x1998 - 0x198A];
     BattleSelectionLists selection;
-    u8 pad1AB6[0x1DE6 - 0x1AB6];
-    u16 h1DE6[0x70]; /* DEBT(NAME): two id lists rebuilt by MsSetItemWindow */
-    u16 h1EC6[0x70];
+    u8 pad1AB6[0x1C56 - 0x1AB6];
+    BattleInventoryLists inventory;
     u8 pad1FA6[0x1FC5 - 0x1FA6];
     u8 activeParty[7];
     u8 savedParty[7];

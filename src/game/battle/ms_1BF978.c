@@ -1,25 +1,12 @@
 /* tu_191 0x1bf978-0x1c0720: low; ~Ms (config/tu_map.tsv) */
-#define GameState _hdr_GameState
-#define D_003172F0 _hdr_D_003172F0
 #include "common.h"
 #include "ffx/q4.h"
 #include "ffx/r3.h"
 #include "ffx/u2.h"
 #include "ffx/v3.h"
 #include "ffx/g2.h"
-#undef GameState
-#undef D_003172F0
 
-typedef struct GameState {
-    u8 pad0[0x1C56];
-    u16 h1C56[0xC8];
-    u16 h1DE6[0x70];
-    u16 h1EC6[0x70];
-    u8 pad1FA6[0x2078 - 0x1FA6];
-    u16 h2078;
-} GameState;
-
-extern GameState D_003172F0;
+/* Linker alias for D_003172F0.inventory.equipment returned by MsGetSaveWeaponList. */
 extern u16 D_00318F46[];
 
 int MsSetSaveCommandUse(int id, int cmd, int on) {
@@ -140,8 +127,8 @@ int MsSaveItemUse(int item, int delta) {
 void MsSetItemWindow(void) {
     int n;
     u16 *list = MsSaveItemTypeBuffer(&n);
-    int a = 0;
-    int b = 0;
+    int useCount = 0;
+    int itemCount = 0;
     int i;
     int k;
     u32 f;
@@ -154,17 +141,17 @@ void MsSetItemWindow(void) {
         f = MsGetRomItem(k, 0)->action.flags;
         if ((f >> 1) & 1) {
             if ((f >> 10) & 1) {
-                D_003172F0.h1EC6[a++] = k;
+                D_003172F0.inventory.useItems[useCount++] = k;
             } else {
-                D_003172F0.h1DE6[b++] = k;
+                D_003172F0.inventory.items[itemCount++] = k;
             }
         }
     }
-    for (; a < 0x70; a++) {
-        D_003172F0.h1EC6[a] = 0xFF;
+    for (; useCount < 0x70; useCount++) {
+        D_003172F0.inventory.useItems[useCount] = 0xFF;
     }
-    for (; b < 0x70; b++) {
-        D_003172F0.h1DE6[b] = 0xFF;
+    for (; itemCount < 0x70; itemCount++) {
+        D_003172F0.inventory.items[itemCount] = 0xFF;
     }
 }
 
@@ -340,7 +327,7 @@ u16 *MsGetSaveWeaponList(int chr, int kind, int unequipped, int *out) {
             }
         }
         if (ok != 0) {
-            D_003172F0.h1C56[n++] = 0x5000 + i;
+            D_003172F0.inventory.equipment[n++] = 0x5000 + i;
         }
     }
     if (out != 0) {
