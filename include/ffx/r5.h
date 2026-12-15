@@ -13,7 +13,7 @@ int func_002249B8(SaveEquipment *equipment);
 #define SYS_TBL ((SysEntry *)0x1D57300)
 #endif
 
-extern void *D_00692CF0; /* draw environment from Sg_GetDBuffDC (func_0021FF58) */
+extern SgDBuffDc *D_00692CF0; /* draw environment from Sg_GetDBuffDC (func_0021FF58) */
 extern s32 D_00693030;
 extern int D_00693AB0;
 extern ExcelTable *D_00694090;

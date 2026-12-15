@@ -1129,14 +1129,14 @@ void func_00244678(void) {
 
 void func_002446E8(void)
 {
-    U4Rec28 *r = Sg_GetDBuffDC(&D_0069A874);
+    SgDispEnv *r = Sg_GetDBuffDC(&D_0069A874)->disp;
     int src;
     int dst = 0x1BD0000;
     int i;
 
     D_0069A874 &= 1;
     r += D_0069A874;
-    src = r->w10 & 0x1FF;
+    src = r->dispfb.words[0] & 0x1FF;
     src <<= 11;
     for (i = 0; i < 13; i++) {
         func_002421B0(dst, src, 0xC000);
@@ -1197,9 +1197,9 @@ void func_00244938(void) {
     }
 }
 
-void func_002449A8(U4DispEnv *env)
+void func_002449A8(SgDispEnv *env)
 {
-    unsigned long dispfb = env->dispfb;
+    unsigned long dispfb = env->dispfb.value;
     unsigned long display;
 
     dispfb += 0x8000UL << 31;
@@ -1209,18 +1209,18 @@ void func_002449A8(U4DispEnv *env)
     GS_DISPLAY2 = display;
 }
 
-void func_002449E0(U4DispEnv *env, int i)
+void func_002449E0(SgDBuffDc *env, int i)
 {
-    U4DispEnv *e;
+    SgDispEnv *e;
     unsigned long disp;
 
     func_002F8660(0);
-    func_002DB640((u8 *)env, i);
-    e = &env[i & 1];
+    func_002DB640(env, i);
+    e = &env->disp[i & 1];
     disp = e->display;
     GS_PMODE = e->pmode | 0x8021;
-    GS_DISPFB1 = e->dispfb;
-    GS_DISPFB2 = e->dispfb;
+    GS_DISPFB1 = e->dispfb.value;
+    GS_DISPFB2 = e->dispfb.value;
     GS_DISPLAY2 = disp;
     disp -= 0x1000; /* DEBT(ORDER): in-place update keeps the register allocation */
     GS_DISPLAY1 = disp;
@@ -1363,7 +1363,7 @@ void func_00244A90(int mode)
     func_002492F0();
     func_002DA610(0, 0);
     if (hi != 0x10000) {
-        void *db;
+        SgDBuffDc *db;
         func_002DA610(0, 0);
         func_002448C8();
         func_00244780(0x80, 0x80, 0, 0);
@@ -1409,7 +1409,7 @@ void func_00244F00(int flag)
         mask = 0xFFFF;
     }
     if ((*(u32 *)(work + 0x210) >> 4) & 1) {
-        void *db = Sg_GetDBuffDC(&dc);
+        SgDBuffDc *db = Sg_GetDBuffDC(&dc);
         int alpha = 0x80;
         int waitRel = 1;
 
@@ -1577,8 +1577,8 @@ u32 func_00245458(void) { return 0x1D4EB00; }
 
 u32 func_00245468(void) { return 0x1E00000; }
 
-void *func_00245470(int *p) {
-    void *r = Sg_GetDBuffDC(0);
+SgDBuffDc *func_00245470(int *p) {
+    SgDBuffDc *r = Sg_GetDBuffDC(0);
 
     if (p) {
         *p = D_0069BBF8;

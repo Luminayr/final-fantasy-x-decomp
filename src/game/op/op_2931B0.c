@@ -229,34 +229,17 @@ void func_00293570(void)
     }
 }
 
-typedef struct OpDbuffQ16 { u64 q[16]; } OpDbuffQ16;
-
-typedef struct OpDbuffState {
-    u8 pad0[0x60];
-    OpDbuffQ16 drawEnv0;
-    u8 padE0[0x1D0 - 0xE0];
-    OpDbuffQ16 drawEnv1;
-} OpDbuffState;
-
-typedef struct OpDbuffCopy {
-    u8 pad0[0x60];
-    OpDbuffQ16 drawEnv0;
-    u8 padE0[0x150 - 0xE0];
-    OpDbuffQ16 drawEnv1;
-    u8 pad1D0[0x230 - 0x1D0];
-} OpDbuffCopy;
-
 void op_loop_ffx_after(void)
 {
-    OpDbuffCopy local;
+    SgDBuff local;
     s32 dc;
-    OpDbuffState *blk;
+    SgDBuffDc *blk;
 
     D_00551BD0++;
     D_00551BD4++;
-    blk = (OpDbuffState *)Sg_GetDBuffDC(&dc);
-    local.drawEnv0 = blk->drawEnv0;
-    local.drawEnv1 = blk->drawEnv1;
+    blk = Sg_GetDBuffDC(&dc);
+    local.page[0].draw = blk->page[0].draw[0];
+    local.page[1].draw = blk->page[1].draw[0];
     func_002B21E0(&local, dc & 1);
     op_pad_set(0, 0, TkGetControlerHist(0, 0, 0) & 0xFFFF);
     op_pad_set(1, 0, TkGetControlerHist(1, 0, 0) & 0xFFFF);

@@ -140,7 +140,6 @@ void func_00184F50(u64 frame, u64 scissor, int w, int h)
 }
 
 
-void *Sg_GetDBuffDC(s32 *p);
 
 void func_00185408(void)
 {

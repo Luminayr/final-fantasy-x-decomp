@@ -3797,6 +3797,160 @@ typedef struct {
     u64 reg;
 } GsAdPacket;
 
+typedef struct {
+    unsigned long NLOOP : 15;
+    unsigned long EOP : 1;
+    unsigned long pad16 : 16;
+    unsigned long id : 14;
+    unsigned long PRE : 1;
+    unsigned long PRIM : 11;
+    unsigned long FLG : 2;
+    unsigned long NREG : 4;
+    unsigned long REGS0 : 4;
+    unsigned long REGS1 : 4;
+    unsigned long REGS2 : 4;
+    unsigned long REGS3 : 4;
+    unsigned long REGS4 : 4;
+    unsigned long REGS5 : 4;
+    unsigned long REGS6 : 4;
+    unsigned long REGS7 : 4;
+    unsigned long REGS8 : 4;
+    unsigned long REGS9 : 4;
+    unsigned long REGS10 : 4;
+    unsigned long REGS11 : 4;
+    unsigned long REGS12 : 4;
+    unsigned long REGS13 : 4;
+    unsigned long REGS14 : 4;
+    unsigned long REGS15 : 4;
+} SgGifTag;
+
+typedef struct {
+    unsigned long FBP : 9;
+    unsigned long pad09 : 7;
+    unsigned long FBW : 6;
+    unsigned long pad22 : 2;
+    unsigned long PSM : 6;
+    unsigned long pad30 : 2;
+    unsigned long FBMSK : 32;
+} SgFrameBits;
+
+typedef struct {
+    unsigned long ZBP : 9;
+    unsigned long pad09 : 15;
+    unsigned long PSM : 4;
+    unsigned long pad28 : 4;
+    unsigned long ZMSK : 1;
+    unsigned long pad33 : 31;
+} SgZbufBits;
+
+typedef struct {
+    unsigned long OFX : 16;
+    unsigned long pad16 : 16;
+    unsigned long OFY : 16;
+    unsigned long pad48 : 16;
+} SgXyoffsetBits;
+
+typedef struct {
+    unsigned long SCAX0 : 11;
+    unsigned long pad11 : 5;
+    unsigned long SCAX1 : 11;
+    unsigned long pad27 : 5;
+    unsigned long SCAY0 : 11;
+    unsigned long pad43 : 5;
+    unsigned long SCAY1 : 11;
+    unsigned long pad59 : 5;
+} SgScissorBits;
+
+typedef struct GsVideoMode {
+    s16 interlace;
+    s16 omode;
+    s16 ffmode;
+    s16 version;
+    s32 vimode;
+    s32 vblank_id;
+} GsVideoMode;
+
+typedef union GsGParam {
+    GsVideoMode fields;
+    u64 packed[2];
+} GsGParam;
+
+typedef struct SgSmode2 {
+    u8 bytes[8];
+} SgSmode2;
+
+/* DISPFB and FRAME share the nine-bit base address, but not the width field. */
+typedef struct SgDispEnv {
+    u64 pmode;
+    union { u64 value; SgSmode2 raw; } smode2;
+    union {
+        u64 value;
+        u32 words[2];
+        struct {
+            u64 FBP : 9;
+            u64 FBW : 6;
+            u64 PSM : 5;
+            u64 pad : 44;
+        } bits;
+    } dispfb;
+    u64 display;
+    u64 bgcolor;
+} SgDispEnv;
+
+/* Eight GIF A+D writes initialized by func_002D9EA8 or func_002DB460. */
+typedef struct SgDrawBits {
+    SgFrameBits frame;
+    u64 frameReg;
+    SgZbufBits zbuf;
+    u64 zbufReg;
+    SgXyoffsetBits xyoffset;
+    u64 xyoffsetReg;
+    SgScissorBits scissor;
+    u64 scissorReg;
+    GsAdPacket prmodecont;
+    GsAdPacket colclamp;
+    GsAdPacket dthe;
+    GsAdPacket test;
+} SgDrawBits;
+
+typedef struct SgDrawPackets {
+    GsAdPacket frame;
+    GsAdPacket zbuf;
+    GsAdPacket xyoffset;
+    GsAdPacket scissor;
+    GsAdPacket prmodecont;
+    GsAdPacket colclamp;
+    GsAdPacket dthe;
+    GsAdPacket test;
+} SgDrawPackets;
+
+typedef union SgDrawEnv {
+    SgDrawBits bits;
+    SgDrawPackets ad;
+} SgDrawEnv;
+
+/* The game uses both GS contexts. OP and Sphere Grid copy context 1 only. */
+typedef struct SgDBuffDc {
+    SgDispEnv disp[2];
+    struct {
+        SgGifTag tag;
+        SgDrawEnv draw[2];
+        u64 clear[12];
+    } page[2];
+} SgDBuffDc;
+
+/* Position of the first drawing context relative to the start of the buffer. */
+#define SG_DRAW_OFFSET(i) (offsetof(SgDBuffDc, page[0].draw) + (i) * sizeof(((SgDBuffDc *)0)->page[0]))
+
+typedef struct SgDBuff {
+    SgDispEnv disp[2];
+    struct {
+        SgGifTag tag;
+        SgDrawEnv draw;
+        u64 clear[12];
+    } page[2];
+} SgDBuff;
+
 /* Four-word GS/GIF-style quad (vertex coordinates etc.). */
 typedef struct {
     s32 w[4];

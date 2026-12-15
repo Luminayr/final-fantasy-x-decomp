@@ -2004,14 +2004,14 @@ after_25B160:
 
 void func_002659F8(void)
 {
-    T6_GsSrc *src;
+    SgDBuffDc *src;
 
     if (lpamng->f1156A == 0) {
         func_00293570();
         op_loop_ffx_after();
         src = func_00245470(&D_006A36BC);
-        D_006A36C0.a = src->a;
-        D_006A36C0.b = src->b;
+        D_006A36C0.page[0].draw = src->page[0].draw[0];
+        D_006A36C0.page[1].draw = src->page[1].draw[0];
         func_002B21E0(&D_006A36C0, D_006A36BC & 1);
         op_gs1_transfer();
         func_002D0408();

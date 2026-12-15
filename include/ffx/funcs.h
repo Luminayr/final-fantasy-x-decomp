@@ -2789,7 +2789,7 @@ void TkMenuRefreshPartyList(void);
 void func_00245450(void);
 u32 func_00245458(void);
 u32 func_00245468(void);
-void *func_00245470(int *p);
+SgDBuffDc *func_00245470(int *p);
 u32 func_002454C0(void);
 void func_00207F50(u8 *name, int x, int y);
 int func_002454E0(u8 *s);
@@ -3628,7 +3628,7 @@ void func_002B19C0(void);
 void func_002B1CF0(void);
 void func_002B1E00(void);
 void func_002B1F88(void);
-void func_002B21E0(void *base, int page);
+void func_002B21E0(SgDBuff *base, int page);
 void func_002B2730(s32 a);
 void op_wot_triger(s32 on);
 void func_002B2C70(s32 bank);
@@ -3842,7 +3842,7 @@ int func_00252888(s32 a, s32 b, s32 c, s32 d);
 s32 func_00252AE8(int shift);
 u8 *func_002A3EC8(u8 *dst, void *src, s32 n);
 void func_002AEFB8(ScriptSub *a);
-void func_002B1F90(u8 *base, int page);
+void func_002B1F90(SgDBuff *base, int page);
 void op_gs1_transfer(void);
 void func_002B24F8(s32 a, s32 b, s32 c, s32 d);
 void func_002B2748(s32 a, s32 b);
@@ -3983,9 +3983,9 @@ int FFXGetLang(void);
 int func_002D9868(void);
 u8 func_002D9880(void);
 void func_002D9890(int v);
-u8 *func_002D9A38(void);
-int func_002DA518(u8 *base, int side);
-int func_002DB640(u8 *base, int side);
+GsGParam *func_002D9A38(void);
+int func_002DA518(SgDBuff *base, int side);
+int func_002DB640(SgDBuffDc *base, int side);
 void func_002DB6A0(u8 *p, int n);
 double func_002E7C30(double x); /* newlib libm fabs (s_fabs.c) */
 int func_002E7C68(double x); /* newlib libm finite (s_finite.c) */
@@ -4088,7 +4088,11 @@ void func_00252AB8(int a, int b, int c, s32 d, int e);
 int func_00252FA8(void);
 void func_002D62F8(int id);
 void func_002D7F88(void *p);
-void func_002D9D20(void *p);
+void func_0011FC58(SgDispEnv *env);
+void func_002D9D20(SgDispEnv *env);
+void func_002D9AB0(SgDispEnv *disp, s16 psm, s16 w, s16 h, s16 dx, s16 dy);
+int func_002D9EA8(SgDrawEnv *p, s16 psm, s16 w, s16 h, s16 ztest, s16 zpsm);
+int func_002DB460(SgDrawEnv *p, s16 psm, s16 w, s16 h, s16 ztest, s16 zpsm);
 int func_002DA198(void *p);
 int func_002DF3C0(int a);
 int func_002DF478(int a, int b, int c);
@@ -4275,7 +4279,7 @@ void TkRefreshHDDMode(void);
 
 int yiKeyFrame_attachDObj(void *p, int a, int b, int c);
 
-void *Sg_GetDBuffDC(s32 *p);
+SgDBuffDc *Sg_GetDBuffDC(s32 *p);
 
 void func_002B3168(int v);
 

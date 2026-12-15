@@ -8,16 +8,6 @@
 #include "ffx/r7.h"
 #include "ffx/v7.h"
 
-typedef struct GsGParam {
-    s16 interlace;
-    s16 omode;
-    s16 ffmode;
-    s16 version;
-    s32 vimode;
-    s32 vblank_id;
-} GsGParam;
-
-u8 *func_002D9A38(void);
 void func_002F8720(int mask);
 int func_002F8E08(int irq);
 void func_002F80E0(int irq, int id);
@@ -25,7 +15,7 @@ void func_002F7FE0(int interlace, int omode, int ffmode);
 
 void func_002D98A8(int mode, int interlace, int omode, int ffmode)
 {
-    GsGParam *gp;
+    GsVideoMode *gp;
 
     mode = (s16)mode;
     interlace = (s16)interlace;
@@ -33,14 +23,14 @@ void func_002D98A8(int mode, int interlace, int omode, int ffmode)
     ffmode = (s16)ffmode;
     switch (mode) {
     case 0:
-        gp = (GsGParam *)func_002D9A38();
+        gp = &func_002D9A38()->fields;
         *(volatile unsigned long *)0x12001000 = 0x200;
         gp->interlace = interlace;
         gp->omode = omode;
         gp->version = (s16)((*(volatile unsigned long *)0x12001000 >> 16) & 0xFF);
         func_002F8720(0xFF00);
         {
-            register int ff __asm__("$3") = (ffmode != 0);
+            register int ff __asm__("$3") = (ffmode != 0); /* DEBT(REG): keep the normalized field mode in v1 across the CSR read */
             gp->ffmode = ff;
         }
         if (gp->vimode != 0) {
@@ -55,7 +45,7 @@ void func_002D98A8(int mode, int interlace, int omode, int ffmode)
         *(volatile unsigned long *)0x12001000 = 0x100;
         break;
     case 5:
-        gp = (GsGParam *)func_002D9A38();
+        gp = &func_002D9A38()->fields;
         gp->ffmode = (ffmode != 0);
         gp->interlace = interlace;
         gp->omode = omode;
@@ -65,9 +55,9 @@ void func_002D98A8(int mode, int interlace, int omode, int ffmode)
     }
 }
 
-u8 *func_002D9A38(void)
+GsGParam *func_002D9A38(void)
 {
-    return D_00566210;
+    return &D_00566210;
 }
 
 extern u_long128 _lg_D_00566220[2] __asm__("D_00566220");
@@ -140,10 +130,11 @@ typedef struct GsDispEnvWords {
 
 extern char D_00576480[]; /* "sceGsDefDispEnv:Not support displaymode for %d!!\n" */
 
-void func_002D9AB0(GsDispEnvWords *disp, s16 psm, s16 w, s16 h, s16 dx, s16 dy)
+void func_002D9AB0(SgDispEnv *env, s16 psm, s16 w, s16 h, s16 dx, s16 dy)
 {
-    GsGParam *gp = (GsGParam *)func_002D9A38();
+    GsVideoMode *gp = &func_002D9A38()->fields;
 
+    GsDispEnvWords *disp = (GsDispEnvWords *)env;
     disp->pmode = 0x66;
     if (gp->interlace != 0) {
         if (gp->ffmode != 0) {
@@ -230,63 +221,60 @@ void func_002D9AB0(GsDispEnvWords *disp, s16 psm, s16 w, s16 h, s16 dx, s16 dy)
     disp->bgcolor = 0;
 }
 
-void func_002D9D20(void *data) {
-    /* DEBT(CAST): buffer and MMIO registers use 64-bit GS words. */
-    unsigned long *regs = data;
-    if (*(s16 *)(func_002D9A38() + 6) == 1) {
-        *(volatile unsigned long *)0x12000000 = regs[0];
-        *(volatile unsigned long *)0x12000070 = regs[2];
-        *(volatile unsigned long *)0x12000080 = regs[3];
-        *(volatile unsigned long *)0x120000C0 = regs[4];
+void func_002D9D20(SgDispEnv *env) {
+    if (func_002D9A38()->fields.version == 1) {
+        *(volatile unsigned long *)0x12000000 = env->pmode;
+        *(volatile unsigned long *)0x12000070 = env->dispfb.value;
+        *(volatile unsigned long *)0x12000080 = env->display;
+        *(volatile unsigned long *)0x120000C0 = env->bgcolor;
     } else {
-        *(volatile unsigned long *)0x12000000 = regs[0];
-        *(volatile unsigned long *)0x12000020 = regs[1];
-        *(volatile unsigned long *)0x12000090 = regs[2];
-        *(volatile unsigned long *)0x120000A0 = regs[3];
-        *(volatile unsigned long *)0x120000E0 = regs[4];
+        *(volatile unsigned long *)0x12000000 = env->pmode;
+        *(volatile unsigned long *)0x12000020 = env->smode2.value;
+        *(volatile unsigned long *)0x12000090 = env->dispfb.value;
+        *(volatile unsigned long *)0x120000A0 = env->display;
+        *(volatile unsigned long *)0x120000E0 = env->bgcolor;
     }
 }
 
 s16 func_002D9DE0(s16 format, s16 width, s16 height) {
-    u8 *state = func_002D9A38();
+    GsGParam *state = func_002D9A38();
     int columns = (width + 63) / 64;
     int rows;
     if (format & 2) rows = (height + 63) / 64;
     else rows = (height + 31) / 32;
-    /* DEBT(CAST): read the packed GS mode fields as one 64-bit word. */
-    if ((*(unsigned long *)state & 0x0000ffff0000ffffUL) == 1) return columns * rows;
+    if ((state->packed[0] & 0x0000ffff0000ffffUL) == 1) return columns * rows;
     return columns * rows * 2;
 }
 
-int func_002D9EA8(unsigned long *p, s16 psm, s16 w, s16 h, s16 ztest, s16 zpsm)
+int func_002D9EA8(SgDrawEnv *p, s16 psm, s16 w, s16 h, s16 ztest, s16 zpsm)
 {
-    p[1] = 0x4C;
-    p[0] = ((unsigned long)(((w + 63) >> 6) & 0x3F) << 16) | ((unsigned long)(psm & 0xF) << 24);
-    p[3] = 0x4E;
+    p->ad.frame.reg = 0x4C;
+    p->ad.frame.data = ((unsigned long)(((w + 63) >> 6) & 0x3F) << 16) | ((unsigned long)(psm & 0xF) << 24);
+    p->ad.zbuf.reg = 0x4E;
     if (ztest == 0) {
-        p[2] = func_002D9DE0(psm, w, h) | ((unsigned long)(zpsm & 0xF) << 24) | (1UL << 32);
+        p->ad.zbuf.data = func_002D9DE0(psm, w, h) | ((unsigned long)(zpsm & 0xF) << 24) | (1UL << 32);
     } else {
-        p[2] = func_002D9DE0(psm, w, h) | ((unsigned long)(zpsm & 0xF) << 24);
+        p->ad.zbuf.data = func_002D9DE0(psm, w, h) | ((unsigned long)(zpsm & 0xF) << 24);
     }
-    p[5] = 0x18;
-    p[4] = ((0x800UL - (s16)(w >> 1)) << 4) | ((0x800UL - (s16)(h >> 1)) << 36);
-    p[7] = 0x40;
-    p[6] = ((unsigned long)(w - 1) << 16) | ((unsigned long)(s16)(h - 1) << 48);
-    p[9] = 0x1A;
-    p[8] |= 1;
-    p[11] = 0x46;
-    p[10] |= 1;
-    p[13] = 0x45;
+    p->ad.xyoffset.reg = 0x18;
+    p->ad.xyoffset.data = ((0x800UL - (s16)(w >> 1)) << 4) | ((0x800UL - (s16)(h >> 1)) << 36);
+    p->ad.scissor.reg = 0x40;
+    p->ad.scissor.data = ((unsigned long)(w - 1) << 16) | ((unsigned long)(s16)(h - 1) << 48);
+    p->ad.prmodecont.reg = 0x1A;
+    p->ad.prmodecont.data |= 1;
+    p->ad.colclamp.reg = 0x46;
+    p->ad.colclamp.data |= 1;
+    p->ad.dthe.reg = 0x45;
     if (psm & 2) {
-        p[12] |= 1;
+        p->ad.dthe.data |= 1;
     } else {
-        p[12] &= ~1UL;
+        p->ad.dthe.data &= ~1UL;
     }
-    p[15] = 0x47;
+    p->ad.test.reg = 0x47;
     if (ztest != 0) {
-        p[14] = ((unsigned long)(ztest & 3) << 17) | 0x10000;
+        p->ad.test.data = ((unsigned long)(ztest & 3) << 17) | 0x10000;
     } else {
-        p[14] = 0x30000;
+        p->ad.test.data = 0x30000;
     }
     SYNC();
     return 8;
@@ -338,102 +326,51 @@ int func_002DA198(void *packet) {
     return 0;
 }
 
-typedef struct {
-    unsigned long NLOOP : 15;
-    unsigned long EOP : 1;
-    unsigned long pad16 : 16;
-    unsigned long id : 14;
-    unsigned long PRE : 1;
-    unsigned long PRIM : 11;
-    unsigned long FLG : 2;
-    unsigned long NREG : 4;
-    unsigned long REGS0 : 4;
-    unsigned long REGS1 : 4;
-    unsigned long REGS2 : 4;
-    unsigned long REGS3 : 4;
-    unsigned long REGS4 : 4;
-    unsigned long REGS5 : 4;
-    unsigned long REGS6 : 4;
-    unsigned long REGS7 : 4;
-    unsigned long REGS8 : 4;
-    unsigned long REGS9 : 4;
-    unsigned long REGS10 : 4;
-    unsigned long REGS11 : 4;
-    unsigned long REGS12 : 4;
-    unsigned long REGS13 : 4;
-    unsigned long REGS14 : 4;
-    unsigned long REGS15 : 4;
-} GsGifTag;
-
-typedef struct {
-    unsigned long FBP : 9;
-    unsigned long pad : 55;
-} GsFbpReg;
-
-typedef struct {
-    unsigned long pmode;
-    unsigned long smode2;
-    GsFbpReg dispfb;
-    unsigned long display;
-    unsigned long bgcolor;
-} GsDispEnv;
-
-typedef struct {
-    GsDispEnv disp[2];
-    GsGifTag gif0;
-    GsFbpReg frame1_0;
-    unsigned long draw0[15];
-    unsigned long clear0[12];
-    GsGifTag gif1;
-    unsigned long draw1[16];
-    unsigned long clear1[12];
-} GsDBuff;
-
-void func_002DA280(GsDBuff *db, s16 psm, s16 w, s16 h, s16 ztest, s16 zpsm, s16 clear)
+void func_002DA280(SgDBuff *db, s16 psm, s16 w, s16 h, s16 ztest, s16 zpsm, s16 clear)
 {
-    u8 *gp = func_002D9A38();
+    GsGParam *gp = func_002D9A38();
     s16 fbp;
 
-    func_002D9AB0((GsDispEnvWords *)&db->disp[0], psm, w, h, 0, 0);
-    func_002D9AB0((GsDispEnvWords *)&db->disp[1], psm, w, h, 0, 0);
-    func_002D9EA8((unsigned long *)&db->frame1_0, psm, w, h, ztest, zpsm);
-    func_002D9EA8(db->draw1, psm, w, h, ztest, zpsm);
+    func_002D9AB0(&db->disp[0], psm, w, h, 0, 0);
+    func_002D9AB0(&db->disp[1], psm, w, h, 0, 0);
+    func_002D9EA8(&db->page[0].draw, psm, w, h, ztest, zpsm);
+    func_002D9EA8(&db->page[1].draw, psm, w, h, ztest, zpsm);
     if (clear) {
         s16 x = 0x800 - (w >> 1);
         s16 y = 0x800 - (h >> 1);
-        func_002DA090(db->clear0, ztest, x, y, w, h, 0, 0, 0, 0, 0);
-        func_002DA090(db->clear1, ztest, x, y, w, h, 0, 0, 0, 0, 0);
+        func_002DA090(db->page[0].clear, ztest, x, y, w, h, 0, 0, 0, 0, 0);
+        func_002DA090(db->page[1].clear, ztest, x, y, w, h, 0, 0, 0, 0, 0);
     }
-    *(u_long128 *)&db->gif0 = 0;
-    *(u_long128 *)&db->gif1 = 0;
-    db->gif0.NLOOP = clear ? 14 : 8;
-    db->gif0.EOP = 1;
-    db->gif0.NREG = 1;
-    db->gif0.REGS0 = 0xE;
-    db->gif1.NLOOP = clear ? 14 : 8;
-    db->gif1.EOP = 1;
-    db->gif1.NREG = 1;
-    db->gif1.REGS0 = 0xE;
+    *(u_long128 *)&db->page[0].tag = 0;
+    *(u_long128 *)&db->page[1].tag = 0;
+    db->page[0].tag.NLOOP = clear ? 14 : 8;
+    db->page[0].tag.EOP = 1;
+    db->page[0].tag.NREG = 1;
+    db->page[0].tag.REGS0 = 0xE;
+    db->page[1].tag.NLOOP = clear ? 14 : 8;
+    db->page[1].tag.EOP = 1;
+    db->page[1].tag.NREG = 1;
+    db->page[1].tag.REGS0 = 0xE;
     fbp = func_002D9DE0(psm, w, h);
-    if ((*(unsigned long *)gp & 0x0000ffff0000ffffUL) == 0x0000000100000001UL || *(s16 *)gp == 0) {
+    if ((gp->packed[0] & 0x0000ffff0000ffffUL) == 0x0000000100000001UL || gp->fields.interlace == 0) {
         s16 half = fbp >> 1;
-        db->disp[1].dispfb.FBP = half;
-        db->frame1_0.FBP = fbp >> 1;
+        db->disp[1].dispfb.bits.FBP = half;
+        db->page[0].draw.bits.frame.FBP = fbp >> 1;
     }
 }
 
 /* Module: sound/vu glue */
 
-int func_002DA518(u8 *base, int side)
+int func_002DA518(SgDBuff *base, int side)
 {
     int ret;
 
     side &= 1;
-    func_002D9D20(base + side * 0x28);
+    func_002D9D20(&base->disp[side]);
     if (side != 0) {
-        ret = func_002DA198(base + 0x140);
+        ret = func_002DA198(&base->page[1].tag);
     } else {
-        ret = func_002DA198(base + 0x50);
+        ret = func_002DA198(&base->page[0].tag);
     }
     return ret;
 }
@@ -443,16 +380,16 @@ long func_002F88A0(void);
 
 int func_002DA578(void)
 {
-    u8 *state = func_002D9A38();
+    GsGParam *state = func_002D9A38();
 
-    if (*(int *)(state + 8) == 0) {
+    if (state->fields.vimode == 0) {
         func_002F8860();
-        if (*(s16 *)state == 1) {
+        if (state->fields.interlace == 1) {
             return (int)((*(volatile unsigned long *)0x12001000 >> 13) & 1);
         }
     } else {
         long bit = (func_002F88A0() >> 13) & 1;
-        if (*(s16 *)state == 1) {
+        if (state->fields.interlace == 1) {
             return (int)bit;
         }
     }
@@ -566,7 +503,7 @@ int func_002DA610(int mode, int timeout)
 extern char D_00576680[];
 
 typedef struct {
-    GsGifTag giftag1;
+    SgGifTag giftag1;
     unsigned long bitbltbuf;
     unsigned long bitbltbufaddr;
     unsigned long trxpos;
@@ -575,7 +512,7 @@ typedef struct {
     unsigned long trxregaddr;
     unsigned long trxdir;
     unsigned long trxdiraddr;
-    GsGifTag giftag2;
+    SgGifTag giftag2;
 } GsLoadImage;
 
 int func_002DA928(GsLoadImage *p, s16 dbp, s16 dbw, s16 dpsm, s16 x, s16 y, s16 w, s16 h)
@@ -635,7 +572,7 @@ int func_002DA928(GsLoadImage *p, s16 dbp, s16 dbw, s16 dpsm, s16 x, s16 y, s16 
 
 typedef struct {
     u32 vifcode[4];
-    GsGifTag giftag;
+    SgGifTag giftag;
     unsigned long bitbltbuf;
     unsigned long bitbltbufaddr;
     unsigned long trxpos;
@@ -979,35 +916,35 @@ int func_002DADD0(GsStoreImage *sp, u_long128 *dstaddr)
     return 0;
 }
 
-int func_002DB460(unsigned long *p, s16 psm, s16 w, s16 h, s16 ztest, s16 zpsm)
+int func_002DB460(SgDrawEnv *p, s16 psm, s16 w, s16 h, s16 ztest, s16 zpsm)
 {
-    p[1] = 0x4D;
-    p[0] = ((unsigned long)((w >> 6) & 0x3F) << 16) | ((unsigned long)(psm & 0xF) << 24);
-    p[3] = 0x4F;
+    p->ad.frame.reg = 0x4D;
+    p->ad.frame.data = ((unsigned long)((w >> 6) & 0x3F) << 16) | ((unsigned long)(psm & 0xF) << 24);
+    p->ad.zbuf.reg = 0x4F;
     if (ztest == 0) {
-        p[2] = func_002D9DE0(psm, w, h) | ((unsigned long)(zpsm & 0xF) << 24) | (1UL << 32);
+        p->ad.zbuf.data = func_002D9DE0(psm, w, h) | ((unsigned long)(zpsm & 0xF) << 24) | (1UL << 32);
     } else {
-        p[2] = func_002D9DE0(psm, w, h) | ((unsigned long)(zpsm & 0xF) << 24);
+        p->ad.zbuf.data = func_002D9DE0(psm, w, h) | ((unsigned long)(zpsm & 0xF) << 24);
     }
-    p[5] = 0x19;
-    p[4] = ((0x800UL - (s16)(w >> 1)) << 4) | ((0x800UL - (s16)(h >> 1)) << 36);
-    p[7] = 0x41;
-    p[6] = ((unsigned long)(w - 1) << 16) | ((unsigned long)(s16)(h - 1) << 48);
-    p[9] = 0x1A;
-    p[8] |= 1;
-    p[11] = 0x46;
-    p[10] |= 1;
-    p[13] = 0x45;
+    p->ad.xyoffset.reg = 0x19;
+    p->ad.xyoffset.data = ((0x800UL - (s16)(w >> 1)) << 4) | ((0x800UL - (s16)(h >> 1)) << 36);
+    p->ad.scissor.reg = 0x41;
+    p->ad.scissor.data = ((unsigned long)(w - 1) << 16) | ((unsigned long)(s16)(h - 1) << 48);
+    p->ad.prmodecont.reg = 0x1A;
+    p->ad.prmodecont.data |= 1;
+    p->ad.colclamp.reg = 0x46;
+    p->ad.colclamp.data |= 1;
+    p->ad.dthe.reg = 0x45;
     if (psm & 2) {
-        p[12] |= 1;
+        p->ad.dthe.data |= 1;
     } else {
-        p[12] &= ~1UL;
+        p->ad.dthe.data &= ~1UL;
     }
-    p[15] = 0x48;
+    p->ad.test.reg = 0x48;
     if (ztest != 0) {
-        p[14] = ((unsigned long)(ztest & 3) << 17) | 0x10000;
+        p->ad.test.data = ((unsigned long)(ztest & 3) << 17) | 0x10000;
     } else {
-        p[14] = 0x30000;
+        p->ad.test.data = 0x30000;
     }
     SYNC();
     return 8;
@@ -1015,16 +952,16 @@ int func_002DB460(unsigned long *p, s16 psm, s16 w, s16 h, s16 ztest, s16 zpsm)
 
 /* Module: sound/misc glue, VU0 helpers */
 
-int func_002DB640(u8 *base, int side)
+int func_002DB640(SgDBuffDc *base, int side)
 {
     int ret;
 
     side &= 1;
-    func_002D9D20(base + side * 0x28);
+    func_002D9D20(&base->disp[side]);
     if (side != 0) {
-        ret = func_002DA198(base + 0x1C0);
+        ret = func_002DA198(&base->page[1].tag);
     } else {
-        ret = func_002DA198(base + 0x50);
+        ret = func_002DA198(&base->page[0].tag);
     }
     return ret;
 }

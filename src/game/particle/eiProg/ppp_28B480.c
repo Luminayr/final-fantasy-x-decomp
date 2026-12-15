@@ -240,53 +240,6 @@ void pppKeLnsLpTDraw(ScriptWork *base, ParticleLensSampleMessage *msg, T6_PrEnt 
     w->projected.stamped.frame = D_0036F1F0.u.head.frame;
 }
 
-typedef struct {
-    unsigned long FBP : 9;
-    unsigned long pad09 : 7;
-    unsigned long FBW : 6;
-    unsigned long pad22 : 2;
-    unsigned long PSM : 6;
-    unsigned long pad30 : 2;
-    unsigned long FBMSK : 32;
-} GsFrameBD28;
-
-typedef struct {
-    unsigned long ZBP : 9;
-    unsigned long pad09 : 15;
-    unsigned long PSM : 4;
-    unsigned long pad28 : 4;
-    unsigned long ZMSK : 1;
-    unsigned long pad33 : 31;
-} GsZbufBD28;
-
-typedef struct {
-    unsigned long OFX : 16;
-    unsigned long pad16 : 16;
-    unsigned long OFY : 16;
-    unsigned long pad48 : 16;
-} GsXyoffsetBD28;
-
-typedef struct {
-    unsigned long SCAX0 : 11;
-    unsigned long pad11 : 5;
-    unsigned long SCAX1 : 11;
-    unsigned long pad27 : 5;
-    unsigned long SCAY0 : 11;
-    unsigned long pad43 : 5;
-    unsigned long SCAY1 : 11;
-    unsigned long pad59 : 5;
-} GsScissorBD28;
-
-typedef struct {
-    GsFrameBD28 frame1;
-    u64 frame1addr;
-    GsZbufBD28 zbuf1;
-    u64 zbuf1addr;
-    GsXyoffsetBD28 xyoffset1;
-    u64 xyoffset1addr;
-    GsScissorBD28 scissor1;
-    u64 scissor1addr;
-} GsDrawEnvBD28;
 
 void func_002DD0E8(void *out, void *in);
 void func_002B39C0(int size);
@@ -302,8 +255,8 @@ void func_0028BD28(void *context, int index, int frame)
     int i;
     int d0;
     int d1;
-    u8 *db;
-    GsDrawEnvBD28 *s1;
+    SgDBuffDc *db;
+    SgDrawBits *s1;
     int s6;
     int s7;
     int s2;
@@ -333,14 +286,14 @@ void func_0028BD28(void *context, int index, int frame)
         w->work.basis.offset.intensity *= w->work.attenuation;
         return;
     }
-    db = (u8 *)Sg_GetDBuffDC(&i);
-    s1 = (GsDrawEnvBD28 *)((i & 1) ? (db + 0x1D0) : (db + 0x60));
-    s6 = s1->xyoffset1.OFY;
-    s7 = s1->xyoffset1.OFX;
-    rect2[0] = s1->scissor1.SCAX0;
-    rect2[1] = s1->scissor1.SCAY0;
-    rect2[2] = s1->scissor1.SCAX1;
-    rect2[3] = s1->scissor1.SCAY1;
+    db = Sg_GetDBuffDC(&i);
+    s1 = (i & 1) ? &db->page[1].draw[0].bits : &db->page[0].draw[0].bits;
+    s6 = s1->xyoffset.OFY;
+    s7 = s1->xyoffset.OFX;
+    rect2[0] = s1->scissor.SCAX0;
+    rect2[1] = s1->scissor.SCAY0;
+    rect2[2] = s1->scissor.SCAX1;
+    rect2[3] = s1->scissor.SCAY1;
     rect2[0] = s7 + (rect2[0] << 4);
     rect2[1] = s6 + (rect2[1] << 4);
     rect2[2] = s7 + ((rect2[2] + 1) << 4);
@@ -386,7 +339,7 @@ void func_0028BD28(void *context, int index, int frame)
     f20 = 0.0f;
     p = (u8 *)func_002B3888(0x3060);
     ((void (*)(void *, u16, u16, int, s16, s16, s16, s16))func_002DAB10)(
-        store_img, s1->zbuf1.ZBP << 5, s1->frame1.FBW, 0x31, s7, s6, s4, s0_h);
+        store_img, s1->zbuf.ZBP << 5, s1->frame.FBW, 0x31, s7, s6, s4, s0_h);
     p += 0x60;
     func_002F8660(0);
     func_002DADD0((struct GsStoreImage *)store_img, (u_long128 *)p);

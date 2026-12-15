@@ -12,12 +12,6 @@
 typedef u32 u128 __attribute__((mode(TI)));
 extern u128 D_006F2D00[];
 
-typedef struct {
-    u64 OFX : 16;
-    u64 pad16 : 16;
-    u64 OFY : 16;
-    u64 pad48 : 16;
-} GsXyoffset288570;
 
 void func_00288570(void *arg0, u8 *arg1)
 {
@@ -26,12 +20,12 @@ void func_00288570(void *arg0, u8 *arg1)
     u64 *p64;
     u32 *p32;
     u128 *p128;
-    u8 *env;
+    SgDrawEnv *env;
     u64 f;
     u64 tex0;
-    GsXyoffset288570 *xy;
+    SgXyoffsetBits *xy;
     u32 x;
-    register s32 y __asm__("$4");
+    register s32 y __asm__("$4"); /* DEBT(REG): retain OFY in a0 for both sprite corners */
 
     if (arg1[4] == 2) {
         return;
@@ -42,9 +36,9 @@ void func_00288570(void *arg0, u8 *arg1)
     p32 = (u32 *)pkt;
     p128 = (u128 *)pkt;
     {
-        u8 *db = (u8 *)Sg_GetDBuffDC(&idx);
-        s32 off = (idx & 1) * 0x170 + 0x60;
-        env = db + off;
+        SgDBuffDc *db = Sg_GetDBuffDC(&idx);
+        s32 off = SG_DRAW_OFFSET(idx & 1);
+        env = (SgDrawEnv *)((u8 *)db + off);
     }
 
     p64[2] = 0x020800D0ULL;
@@ -52,7 +46,7 @@ void func_00288570(void *arg0, u8 *arg1)
     p64[1] = 0x000000EE43431EEEULL;
     p64[3] = 0x4CULL;
 
-    f = *(u64 *)env;
+    f = env->ad.frame.data;
     tex0 = ((f & 0xFF) << 5) | (10ULL << 30);
     tex0 |= (((f >> 24) & 0x3F) << 20) | (((f >> 16) & 0x3F) << 14);
     tex0 |= (10 << 26);
@@ -61,7 +55,7 @@ void func_00288570(void *arg0, u8 *arg1)
     p64[6] = 0;
     p64[7] = 0x14ULL;
 
-    xy = (GsXyoffset288570 *)(env + 0x20);
+    xy = &env->bits.xyoffset;
     p32[19] = 0x80;
     p32[18] = 0x80;
     p32[17] = 0x80;
@@ -72,22 +66,22 @@ void func_00288570(void *arg0, u8 *arg1)
     y = xy->OFY;
     {
         u32 ff = 0xFFFFFFFFU;
-        register u32 c2000 __asm__("$8");
-        register u32 x2000 __asm__("$10");
-        register u32 c1a00 __asm__("$9");
+        register u32 c2000 __asm__("$8"); /* DEBT(REG): keep the horizontal span in t0 through the frame copy */
+        register u32 x2000 __asm__("$10"); /* DEBT(REG): hold the right edge in t2 until the second vertex store */
+        register u32 c1a00 __asm__("$9"); /* DEBT(REG): preserve the vertical span in t1 across both packet loads */
         u128 q5;
         s32 y1a00;
         c2000 = 0x2000;
         x2000 = x + 0x2000;
         c1a00 = 0x1A00;
-        __asm__("" : "+r"(c2000), "+r"(c1a00) : "r"(ff));
+        __asm__("" : "+r"(c2000), "+r"(c1a00) : "r"(ff)); /* DEBT(ORDER): build both spans before copying FRAME */
         ((volatile u128 *)p128)[9] = D_006F2D00[0];
-        __asm__("" : "+r"(y), "+r"(c2000));
+        __asm__("" : "+r"(y), "+r"(c2000)); /* DEBT(ORDER): keep OFY and the horizontal span live after FRAME */
         ((volatile u32 *)p32)[28] = c2000;
         q5 = ((volatile u128 *)D_006F2D00)[5];
-        __asm__("" : "+r"(y) : "r"(q5));
+        __asm__("" : "+r"(y) : "r"(q5)); /* DEBT(ORDER): load TEX1 before adding the vertical span */
         y1a00 = y + 0x1A00;
-        __asm__("" : "+r"(x2000) : "r"(y1a00));
+        __asm__("" : "+r"(x2000) : "r"(y1a00)); /* DEBT(ORDER): finish the lower edge before storing the right edge */
         ((volatile u32 *)p32)[32] = x2000;
         ((volatile u32 *)p32)[29] = c1a00;
         ((volatile u32 *)p32)[33] = y1a00;
@@ -123,10 +117,10 @@ void func_00288780(void)
     u64 *p64;
     u32 *p32;
     u128 *p128;
-    u8 *env;
+    SgDrawEnv *env;
     u64 f;
     u64 tex0;
-    GsXyoffset288570 *xy;
+    SgXyoffsetBits *xy;
     u32 x;
     s32 y;
 
@@ -135,9 +129,9 @@ void func_00288780(void)
     p32 = (u32 *)pkt;
     p128 = (u128 *)pkt;
     {
-        u8 *db = (u8 *)Sg_GetDBuffDC(&idx);
-        s32 off = (idx & 1) * 0x170 + 0x60;
-        env = db + off;
+        SgDBuffDc *db = Sg_GetDBuffDC(&idx);
+        s32 off = SG_DRAW_OFFSET(idx & 1);
+        env = (SgDrawEnv *)((u8 *)db + off);
     }
 
     p64[2] = 0x020800D0ULL;
@@ -145,7 +139,7 @@ void func_00288780(void)
     p64[1] = 0x000000EE43431EEEULL;
     p64[3] = 0x4CULL;
 
-    f = *(u64 *)env;
+    f = env->ad.frame.data;
     tex0 = ((f & 0xFF) << 5) | (10ULL << 30);
     tex0 |= (((f >> 24) & 0x3F) << 20) | (((f >> 16) & 0x3F) << 14);
     tex0 |= (10 << 26);
@@ -154,7 +148,7 @@ void func_00288780(void)
     p64[6] = 0;
     p64[7] = 0x14ULL;
 
-    xy = (GsXyoffset288570 *)(env + 0x20);
+    xy = &env->bits.xyoffset;
     p32[19] = 0x80;
     p32[18] = 0x80;
     p32[17] = 0x80;

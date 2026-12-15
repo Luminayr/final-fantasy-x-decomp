@@ -924,25 +924,17 @@ void func_001FCC88(int a, int b, int c, u32 rgba)
     func_001EFA30();
 }
 
-typedef struct {
-    u8 pad0[0x60];
-    unsigned long f60 : 9;
-    unsigned long pad60 : 55;
-    u8 pad68[0x168];
-    unsigned long f1D0 : 9;
-    unsigned long pad1D0 : 55;
-} To1FCD48DBuff;
 
 extern s32 D_006672D4;
 
 void func_001FCD48(void)
 {
-    To1FCD48DBuff *p = Sg_GetDBuffDC(&D_006672D4);
+    SgDBuffDc *p = Sg_GetDBuffDC(&D_006672D4);
 
     if (D_006672D4 & 1) {
-        D_006672D0 = p->f1D0;
+        D_006672D0 = p->page[1].draw[0].bits.frame.FBP;
     } else {
-        D_006672D0 = p->f60;
+        D_006672D0 = p->page[0].draw[0].bits.frame.FBP;
     }
     GIF_AD_TAG(1);
     func_001FB210(0, 8, 0, 0);

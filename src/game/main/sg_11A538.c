@@ -25,7 +25,7 @@ void op_gs1_transfer(void);
 void func_00125010(void);
 int func_002D3FF0(s32);
 
-void *Sg_GetDBuffDC(s32 *p)
+SgDBuffDc *Sg_GetDBuffDC(s32 *p)
 {
     if (p != 0) {
         *p = D_00307F2C;
@@ -69,74 +69,11 @@ void Sg_SetMovieGomiAvoid(s8 v)
     D_00580825 = v;
 }
 
-typedef struct {
-    unsigned long NLOOP : 15;
-    unsigned long EOP : 1;
-    unsigned long pad16 : 16;
-    unsigned long id : 14;
-    unsigned long PRE : 1;
-    unsigned long PRIM : 11;
-    unsigned long FLG : 2;
-    unsigned long NREG : 4;
-    unsigned long REGS0 : 4;
-    unsigned long REGS1 : 4;
-    unsigned long REGS2 : 4;
-    unsigned long REGS3 : 4;
-    unsigned long REGS4 : 4;
-    unsigned long REGS5 : 4;
-    unsigned long REGS6 : 4;
-    unsigned long REGS7 : 4;
-    unsigned long REGS8 : 4;
-    unsigned long REGS9 : 4;
-    unsigned long REGS10 : 4;
-    unsigned long REGS11 : 4;
-    unsigned long REGS12 : 4;
-    unsigned long REGS13 : 4;
-    unsigned long REGS14 : 4;
-    unsigned long REGS15 : 4;
-} SgGifTag;
-
-typedef struct {
-    unsigned long BP : 9;
-    unsigned long pad : 55;
-} SgBpReg;
-
-typedef struct {
-    unsigned long pmode;
-    unsigned long smode2;
-    SgBpReg dispfb;
-    unsigned long display;
-    unsigned long bgcolor;
-} SgDispEnv;
-
-typedef struct {
-    SgBpReg frame;
-    unsigned long frameaddr;
-    SgBpReg zbuf;
-    unsigned long rest[13];
-} SgDrawEnv;
-
-typedef struct {
-    SgDispEnv disp[2];
-    SgGifTag giftag0;
-    SgDrawEnv draw01;
-    SgDrawEnv draw02;
-    unsigned long clear0[12];
-    SgGifTag giftag1;
-    SgDrawEnv draw11;
-    SgDrawEnv draw12;
-} SgDBuffDc;
-
 extern s16 D_00307F10[];
-#define SGDB (*(SgDBuffDc *)&D_005804F0)
-void func_002D9AB0(SgDispEnv *disp, s16 psm, s16 w, s16 h, s16 dx, s16 dy);
-int func_002D9EA8(SgDrawEnv *p, s16 psm, s16 w, s16 h, s16 ztest, s16 zpsm);
-int func_002DB460(SgDrawEnv *p, s16 psm, s16 w, s16 h, s16 ztest, s16 zpsm);
 void Sg_SetDBuffDc(int side)
 {
   int odd;
   int ztest = 3;
-  SgDBuffDc *new_var;
   int dy = 0xE;
   int w;
   int h;
@@ -175,44 +112,43 @@ void Sg_SetDBuffDc(int side)
   odd = side & 1;
   if (odd)
   {
-    func_002D9AB0(&(*((SgDBuffDc *) (&D_005804F0))).disp[0], 1, w, h, 0, dy);
-    (*((SgDBuffDc *) (&D_005804F0))).disp[0].dispfb.BP = fbp0;
+    func_002D9AB0(&D_005804F0.disp[0], 1, w, h, 0, dy);
+    D_005804F0.disp[0].dispfb.bits.FBP = fbp0;
   }
   else
   {
-    func_002D9AB0(&(*((SgDBuffDc *) (&D_005804F0))).disp[1], 1, w, h, 0, dy);
-    (*((SgDBuffDc *) (&D_005804F0))).disp[1].dispfb.BP = fbp;
+    func_002D9AB0(&D_005804F0.disp[1], 1, w, h, 0, dy);
+    D_005804F0.disp[1].dispfb.bits.FBP = fbp;
   }
   if (!odd)
   {
-    (*((SgDBuffDc *) (&D_005804F0))).giftag0.NLOOP = 16;
-    (*((SgDBuffDc *) (&D_005804F0))).giftag0.EOP = 1;
-    (*((SgDBuffDc *) (&D_005804F0))).giftag0.NREG = 1;
-    (*((SgDBuffDc *) (&D_005804F0))).giftag0.PRE = 0;
-    (*((SgDBuffDc *) (&D_005804F0))).giftag0.REGS0 = 0xE;
-    func_002D9EA8(&(*((SgDBuffDc *) (&D_005804F0))).draw01, 1, w, h, ztest, 0x31);
-    func_002DB460(&(*((SgDBuffDc *) (&D_005804F0))).draw02, 1, w, h, ztest, 0x31);
-    (*((SgDBuffDc *) (&D_005804F0))).draw02.frame.BP = fbp;
-    (*((SgDBuffDc *) (&D_005804F0))).draw01.frame.BP = fbp;
+    D_005804F0.page[0].tag.NLOOP = 16;
+    D_005804F0.page[0].tag.EOP = 1;
+    D_005804F0.page[0].tag.NREG = 1;
+    D_005804F0.page[0].tag.PRE = 0;
+    D_005804F0.page[0].tag.REGS0 = 0xE;
+    func_002D9EA8(&D_005804F0.page[0].draw[0], 1, w, h, ztest, 0x31);
+    func_002DB460(&D_005804F0.page[0].draw[1], 1, w, h, ztest, 0x31);
+    D_005804F0.page[0].draw[1].bits.frame.FBP = fbp;
+    D_005804F0.page[0].draw[0].bits.frame.FBP = fbp;
     zbp = Sg_VramGetAddrZ() / 2048;
-    (*((SgDBuffDc *) (&D_005804F0))).draw02.zbuf.BP = zbp;
-    (*((SgDBuffDc *) (&D_005804F0))).draw01.zbuf.BP = zbp;
+    D_005804F0.page[0].draw[1].bits.zbuf.ZBP = zbp;
+    D_005804F0.page[0].draw[0].bits.zbuf.ZBP = zbp;
   }
   else
   {
-    new_var = (SgDBuffDc *) (&D_005804F0);
-    (*((SgDBuffDc *) (&D_005804F0))).giftag1.NLOOP = 16;
-    (*new_var).giftag1.EOP = 1;
-    (*new_var).giftag1.NREG = 1;
-    (*new_var).giftag1.PRE = 0;
-    (*new_var).giftag1.REGS0 = 0xE;
-    func_002D9EA8(&(*new_var).draw11, 1, w, h, ztest, 0x31);
-    func_002DB460(&(*new_var).draw12, 1, w, h, ztest, 0x31);
-    (*new_var).draw12.frame.BP = 0;
-    (*new_var).draw11.frame.BP = 0;
+    D_005804F0.page[1].tag.NLOOP = 16;
+    D_005804F0.page[1].tag.EOP = 1;
+    D_005804F0.page[1].tag.NREG = 1;
+    D_005804F0.page[1].tag.PRE = 0;
+    D_005804F0.page[1].tag.REGS0 = 0xE;
+    func_002D9EA8(&D_005804F0.page[1].draw[0], 1, w, h, ztest, 0x31);
+    func_002DB460(&D_005804F0.page[1].draw[1], 1, w, h, ztest, 0x31);
+    D_005804F0.page[1].draw[1].bits.frame.FBP = 0;
+    D_005804F0.page[1].draw[0].bits.frame.FBP = 0;
     zbp = Sg_VramGetAddrZ() / 2048;
-    (*new_var).draw12.zbuf.BP = zbp;
-    (*new_var).draw11.zbuf.BP = zbp;
+    D_005804F0.page[1].draw[1].bits.zbuf.ZBP = zbp;
+    D_005804F0.page[1].draw[0].bits.zbuf.ZBP = zbp;
   }
 }
 
@@ -846,7 +782,7 @@ void Sg_MainLoop(void)
     D_00307F2C++;
     func_002DB640(&D_005804F0, D_00307F2C);
     Sg_SetTkAntiXYB(0, 1, 0x80);
-    func_0011FC58((u8 *)&D_005804F0 + (D_00307F2C & 1) * 0x28);
+    func_0011FC58(&D_005804F0.disp[D_00307F2C & 1]);
     if (func_001577F8() != 0) {
         TOSetEnvMovieMessage();
     }

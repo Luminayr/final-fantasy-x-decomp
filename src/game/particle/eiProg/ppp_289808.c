@@ -528,8 +528,8 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, T6_PrEnt *ctx)
     PppTailWork27 *w;
     ShapeAnimation **ref;
     u8 *shape;
-    u8 *dbuf;
-    u8 *ent;
+    SgDBuffDc *dbuf;
+    SgDrawPackets *ent;
     u8 *p;
     u64 fbp;
     int n;
@@ -588,18 +588,18 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, T6_PrEnt *ctx)
     wk.ctx.tbl = D_006A3A70;
     wk.sx = ev->f28 * mng->pose.scale[0];
     wk.sy = ev->f2C * mng->pose.scale[1];
-    dbuf = (u8 *)Sg_GetDBuffDC(&dbIdx);
+    dbuf = Sg_GetDBuffDC(&dbIdx);
     wk.ctx.offset[0] = wk.ctx.offset[2] = *(float *)&wk.ctx.flags = 0.0f; /* DEBT(CAST): Zero the fourth lane as a float before the vector transform overwrites it. */
     wk.ctx.offset[1] = -w->f1E0;
-    ent = dbuf + (((dbIdx + ev->b63) & 1) * 0x170 + 0x60);
-    fbp = *(u64 *)ent;
+    ent = (SgDrawPackets *)((u8 *)dbuf + SG_DRAW_OFFSET((dbIdx + ev->b63) & 1));
+    fbp = ent->frame.data;
     {
         u64 t0 = ((fbp & 0xFF) << 5) | (10ULL << 30);
         u64 t1 = (((fbp >> 24) & 0x3F) << 20) | (((fbp >> 16) & 0x3F) << 14);
         wk.ctx.tex0 = (t0 | t1) | (10ULL << 26);
     }
-    wk.ctx.scissor = *(u64 *)(ent + 0x30);
-    wk.ctx.xyoffset = *(u64 *)(ent + 0x20);
+    wk.ctx.scissor = ent->scissor.data;
+    wk.ctx.xyoffset = ent->xyoffset.data;
     func_002DCE08(wk.ctx.offset, w2, wk.ctx.offset);
     wk.ctx.flags = ev->b64;
     t = ev->fC;
@@ -793,8 +793,8 @@ void func_0028B148(char *base, Ppp28B148Arg *arg, T6_PrEnt *ctx)
     u8 *w2 = SLOT_WORK(u8, base, ctx, 2);
     float *w0 = SLOT_WORK(float, base, ctx, 0);
     s16 *w1;
-    u8 *dbuf;
-    u8 *ent;
+    SgDBuffDc *dbuf;
+    SgDrawPackets *ent;
     u64 fbp;
 
     if (D_006A3BC4 == 0) {
@@ -829,18 +829,18 @@ void func_0028B148(char *base, Ppp28B148Arg *arg, T6_PrEnt *ctx)
     sp.out = (u8 *)D_006A3BCC + 0x10;
     sp.width = arg->f10 * *(float *)(mng + 0x60);
     sp.height = arg->f14 * *(float *)(mng + 0x64);
-    dbuf = (u8 *)Sg_GetDBuffDC(&dbIdx);
+    dbuf = Sg_GetDBuffDC(&dbIdx);
     sp.offset[0] = sp.offset[2] = *(float *)&sp.flags = 0.0f; /* DEBT(CAST): Zero the fourth lane as a float before the vector transform overwrites it. */
     sp.offset[1] = -w0[0];
-    ent = dbuf + (((dbIdx + arg->b18) & 1) * 0x170 + 0x60);
-    fbp = *(u64 *)ent;
+    ent = (SgDrawPackets *)((u8 *)dbuf + SG_DRAW_OFFSET((dbIdx + arg->b18) & 1));
+    fbp = ent->frame.data;
     {
         u64 t0 = ((fbp & 0xFF) << 5) | (10ULL << 30);
         u64 t1 = (((fbp >> 24) & 0x3F) << 20) | (((fbp >> 16) & 0x3F) << 14);
         sp.tex0 = (t0 | t1) | (10ULL << 26);
     }
-    sp.scissor = *(u64 *)(ent + 0x30);
-    sp.xyoffset = *(u64 *)(ent + 0x20);
+    sp.scissor = ent->scissor.data;
+    sp.xyoffset = ent->xyoffset.data;
     func_002DCE08(sp.offset, w2, sp.offset);
     sp.flags = arg->b19;
     func_002830A0(&sp);

@@ -86,12 +86,12 @@ void func_002B1E30(void)
 void func_002B1F88(void) {
 }
 
-static inline void initGsEnvRegisters(GsEnvPacket *dst, const u64 *src)
+static inline void initGsEnvRegisters(GsEnvPacket *dst, const SgDrawEnv *src)
 {
     dst->zbuf.ad.reg = 0x4E;
-    dst->xyoffset.ad.data = src[4];
+    dst->xyoffset.ad.data = src->ad.xyoffset.data;
     dst->xyoffset.ad.reg = 0x18;
-    dst->scissor.ad.data = src[6];
+    dst->scissor.ad.data = src->ad.scissor.data;
     dst->scissor.ad.reg = 0x40;
     dst->test.ad.data = 0x5000D;
     dst->test.ad.reg = 0x47;
@@ -105,9 +105,9 @@ static inline void initGsEnvRegisters(GsEnvPacket *dst, const u64 *src)
     dst->fogcol.ad.reg = 0x3D;
 }
 
-void func_002B1F90(u8 *a0, int a1)
+void func_002B1F90(SgDBuff *base, int page)
 {
-    u64 *src = (u64 *)(a0 + ((a1 & 1) ? 0x150 : 0x60));
+    SgDrawEnv *src = (page & 1) ? &base->page[1].draw : &base->page[0].draw;
     GsEnvPacket *dst;
 
     u64 mask;
@@ -117,10 +117,10 @@ void func_002B1F90(u8 *a0, int a1)
     dst = &D_006F2CE0;
     dst->gif.ul64[0] = 0x9000000000008001ULL;
     dst->gif.ul64[1] = 0x00000EEEEEEEEEEEULL;
-    dst->frame.ad.data = src[0];
+    dst->frame.ad.data = src->ad.frame.data;
     dst->frame.ad.reg = 0x4C;
     {
-        register u64 s2 __asm__("$8") = src[2]; /* DEBT(REG): Keep ZBUF in t0 across the frame store and mask operation. */
+        register u64 s2 __asm__("$8") = src->ad.zbuf.data; /* DEBT(REG): Keep ZBUF in t0 across the frame store and mask operation. */
         register u64 a __asm__("$2") = s2 & mask; /* DEBT(REG): Hold the write-enabled ZBUF value in v0 for the global store. */
         register u64 o __asm__("$3") = s2 | (1ULL << 32); /* DEBT(REG): Build the Z write mask in v1 before storing the first packet. */
         D_006F2F58 = a;
@@ -131,10 +131,10 @@ void func_002B1F90(u8 *a0, int a1)
     dst = &D_006F2D90;
     dst->gif.ul64[0] = 0x9000000000008001ULL;
     dst->gif.ul64[1] = 0x00000EEEEEEEEEEEULL;
-    dst->frame.ad.data = src[0];
+    dst->frame.ad.data = src->ad.frame.data;
     dst->frame.ad.reg = 0x4C;
     {
-        register u64 s2 __asm__("$8") = src[2]; /* DEBT(REG): Keep ZBUF in t0 across the frame store and mask operation. */
+        register u64 s2 __asm__("$8") = src->ad.zbuf.data; /* DEBT(REG): Keep ZBUF in t0 across the frame store and mask operation. */
         mask &= s2;
         dst->zbuf.ad.data = mask;
     }
@@ -151,7 +151,7 @@ void func_002B1F90(u8 *a0, int a1)
     D_006F2E60[5] = 0;
 }
 
-void func_002B21E0(void *base, int page) {
+void func_002B21E0(SgDBuff *base, int page) {
     func_002B1F90(base, page);
 }
 

@@ -217,7 +217,7 @@ extern int D_00591EC4;
 
 extern u16 D_00597A18;
 
-extern int D_0030E9E0;
+extern SgDBuffDc *D_0030E9E0;
 
 extern int D_0030E9E4;
 

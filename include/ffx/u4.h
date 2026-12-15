@@ -64,14 +64,6 @@ void func_002492A0(u8 *buf);
 #define GS_DISPFB2  (*(volatile unsigned long *)0x12000090) /* hardware register */
 #define GS_DISPLAY2 (*(volatile unsigned long *)0x120000A0) /* hardware register */
 
-/* display environment: pmode, smode2, dispfb, display, bgcolor (sceGsDispEnv-like, 0x28 bytes) */
-typedef struct U4DispEnv {
-    unsigned long pmode;
-    unsigned long smode2;
-    unsigned long dispfb;
-    unsigned long display;
-    unsigned long bgcolor;
-} U4DispEnv;
 #define GS_PMODE    (*(volatile unsigned long *)0x12000000) /* hardware register */
 #define GS_DISPFB1  (*(volatile unsigned long *)0x12000070) /* hardware register */
 #define GS_DISPLAY1 (*(volatile unsigned long *)0x12000080) /* hardware register */
@@ -165,9 +157,6 @@ extern ExcelTable *D_0069408C;
 Task *func_002397D8(void);
 Task *func_0023BDD0(void);
 void func_002421B0(int dst, int src, int size);
-
-/* 0x28-byte records returned by Sg_GetDBuffDC */
-typedef struct U4Rec28 { u8 pad0[0x10]; int w10; u8 pad14[0x14]; } U4Rec28;
 
 /* PAL group 47. Item and equipment shops use parallel stock tables. */
 typedef struct ShopStock {

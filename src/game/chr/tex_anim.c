@@ -6,7 +6,6 @@
 #include "ffx/g1.h"
 
 void func_00161A20(int a0, int a1, int a2, int a3);
-void *Sg_GetDBuffDC(s32 *p);
 
 void tex_anim_pos_set(int a, int channel, int value) {
     switch (D_0078D898[a].version) {

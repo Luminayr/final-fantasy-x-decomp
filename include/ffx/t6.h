@@ -501,14 +501,8 @@ void func_00263C98(void);
 
 /* ---- func_002644C0 ---- */
 /* ---- func_002659F8 ---- */
-/* DEBT(NAME): 0x80-byte register block copied between the display environments */
-typedef struct T6_GsBlk { u64 q[16]; } T6_GsBlk;
-/* DEBT(NAME): display environment returned by func_00245470 */
-typedef struct T6_GsSrc { u8 pad0[0x60]; T6_GsBlk a; u8 padE0[0xF0]; T6_GsBlk b; } T6_GsSrc;
-/* DEBT(NAME): display environment at D_006A36C0 */
-typedef struct T6_GsDst { u8 pad0[0x60]; T6_GsBlk a; u8 padE0[0x70]; T6_GsBlk b; } T6_GsDst;
 extern int D_006A36BC;
-extern T6_GsDst D_006A36C0;
+extern SgDBuff D_006A36C0;
 void func_00293570(void);
 void op_loop_ffx_after(void);
 void func_002D0408(void);

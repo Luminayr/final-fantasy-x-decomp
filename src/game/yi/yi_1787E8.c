@@ -7,7 +7,7 @@
 #include "ffx/s2.h"
 #include "ffx/v2.h"
 
-void func_001787E8(int a, int b) {
+void func_001787E8(SgDBuffDc *a, int b) {
     D_0030E9E0 = a;
     D_0030E9E4 = b;
 }
@@ -18,10 +18,6 @@ typedef struct {
     u8 b;
     u8 a;
 } YiColor;
-
-typedef struct {
-    u8 b[8];
-} YiSmode2;
 
 typedef struct {
     u64 FBP : 9;
@@ -44,18 +40,6 @@ typedef struct {
     unsigned int pad1 : 9;
 } YiDisplay;
 
-typedef struct {
-    u64 pmode;
-    YiSmode2 smode2;
-    YiDispfb dispfb;
-    YiDisplay display;
-    u64 bgcolor;
-} YiDispEnv;
-
-typedef struct {
-    YiDispEnv disp[2];
-} YiDBuff;
-
 static inline void yi_set_gs_reg(R2Qw *p, u64 val, int reg)
 {
     p->w[0] = (u32)(val & 0xFFFFFFFFULL);
@@ -75,7 +59,7 @@ int func_00178800(const u8 *str, int x0, int y0, int center, const u8 *rgba)
     int x;
     int y;
 
-    D_0030E9E0 = (int)Sg_GetDBuffDC(&dbuf_idx);
+    D_0030E9E0 = Sg_GetDBuffDC(&dbuf_idx);
     x = x0;
     y = y0;
     bg_color = rgba[0] | ((rgba[3] << 24) | ((rgba[2] << 16) | (rgba[1] << 8)));
@@ -122,13 +106,13 @@ int func_00178800(const u8 *str, int x0, int y0, int center, const u8 *rgba)
                 u32 psm;
 
                 if (dbuf_idx & 1) {
-                    u64 d = *(u64 *)((u8 *)D_0030E9E0 + 0x38);
-                    fbp = *(u32 *)((u8 *)D_0030E9E0 + 0x38) & 0x1FF;
+                    u64 d = D_0030E9E0->disp[1].dispfb.value;
+                    fbp = D_0030E9E0->disp[1].dispfb.words[0] & 0x1FF;
                     fbw = (int)(d >> 9) & 0x3F;
                     psm = (int)(d >> 15) & 0x1F;
                 } else {
-                    u64 d = *(u64 *)((u8 *)D_0030E9E0 + 0x10);
-                    fbp = *(u32 *)((u8 *)D_0030E9E0 + 0x10) & 0x1FF;
+                    u64 d = D_0030E9E0->disp[0].dispfb.value;
+                    fbp = D_0030E9E0->disp[0].dispfb.words[0] & 0x1FF;
                     fbw = (int)(d >> 9) & 0x3F;
                     psm = (int)(d >> 15) & 0x1F;
                 }
@@ -181,7 +165,7 @@ void func_00178C08(const u8 *str, int x0, int y0, u32 max_cols, u32 max_rows, in
     u32 cur_col;
     u32 cur_row;
 
-    D_0030E9E0 = (int)Sg_GetDBuffDC(&dbuf_idx);
+    D_0030E9E0 = Sg_GetDBuffDC(&dbuf_idx);
     x = x0;
     y = y0;
     cur_col = 0;
@@ -239,13 +223,13 @@ void func_00178C08(const u8 *str, int x0, int y0, u32 max_cols, u32 max_rows, in
                 u32 psm;
 
                 if (dbuf_idx & 1) {
-                    u64 d = *(u64 *)((u8 *)D_0030E9E0 + 0x38);
-                    fbp = *(u32 *)((u8 *)D_0030E9E0 + 0x38) & 0x1FF;
+                    u64 d = D_0030E9E0->disp[1].dispfb.value;
+                    fbp = D_0030E9E0->disp[1].dispfb.words[0] & 0x1FF;
                     fbw = (int)(d >> 9) & 0x3F;
                     psm = (int)(d >> 15) & 0x1F;
                 } else {
-                    u64 d = *(u64 *)((u8 *)D_0030E9E0 + 0x10);
-                    fbp = *(u32 *)((u8 *)D_0030E9E0 + 0x10) & 0x1FF;
+                    u64 d = D_0030E9E0->disp[0].dispfb.value;
+                    fbp = D_0030E9E0->disp[0].dispfb.words[0] & 0x1FF;
                     fbw = (int)(d >> 9) & 0x3F;
                     psm = (int)(d >> 15) & 0x1F;
                 }
@@ -351,29 +335,10 @@ static inline void yi_set_gs_rgbaq(R2Qw *p, YiColor *c, u32 q)
 #define YI_GS_XYZ(x, y, z) \
     ((u64)(x) | ((u64)(y) << 16) | ((u64)(z) << 32))
 
-typedef struct {
-    u64 DX : 12;
-    u64 DY : 11;
-    u64 MAGH : 4;
-    u64 MAGV : 2;
-    u64 pad0 : 3;
-    u64 DW : 12;
-    u64 DH : 11;
-    u64 pad1 : 9;
-} YiDisplay64;
-
-typedef struct {
-    u64 pmode;
-    YiSmode2 smode2;
-    YiDispfb dispfb;
-    YiDisplay64 display;
-    u64 bgcolor;
-} YiDispEnv64;
-
 void yiAssert(int cont, char *file, char *fmt, ...)
 {
   char buf[0x1000];
-  YiSmode2 smode2;
+  SgSmode2 smode2;
   u8 pad[0x20];
   YiColor clear;
   YiColor black = {0, 0, 0, 0xFF};
@@ -411,7 +376,7 @@ void yiAssert(int cont, char *file, char *fmt, ...)
   }
 
   BREAK();
-  D_0030E9E0 = (int) Sg_GetDBuffDC(&dbuf);
+  D_0030E9E0 = Sg_GetDBuffDC(&dbuf);
   YI_VA_START(ap, fmt);
   func_002EF240(D_0056C348);
   func_002EF240(D_0056C360, file);
@@ -437,17 +402,17 @@ void yiAssert(int cont, char *file, char *fmt, ...)
   p = pkt + 1;
   if (dbuf & 1)
   {
-    fbd.dispfb.FBP = (*((u32 *) (((u8 *) D_0030E9E0) + 0x38))) & 0x1FF;
-    fbd.dispfb.FBW = ((int) ((*((u64 *) (((u8 *) D_0030E9E0) + 0x38))) >> 9)) & 0x3F;
-    fbd.dispfb.PSM = ((int) ((*((u64 *) (((u8 *) D_0030E9E0) + 0x38))) >> 15)) & 0x1F;
-    smode2 = ((YiDispEnv64 *) D_0030E9E0)[1].smode2;
+    fbd.dispfb.FBP = D_0030E9E0->disp[1].dispfb.words[0] & 0x1FF;
+    fbd.dispfb.FBW = ((int) (D_0030E9E0->disp[1].dispfb.value >> 9)) & 0x3F;
+    fbd.dispfb.PSM = ((int) (D_0030E9E0->disp[1].dispfb.value >> 15)) & 0x1F;
+    smode2 = D_0030E9E0->disp[1].smode2.raw;
   }
   else
   {
-    fbd.dispfb.FBP = (*((u32 *) (((u8 *) D_0030E9E0) + 0x10)))  & 0x1FF;
-    fbd.dispfb.FBW = ((int) ((*((u64 *) (((u8 *) D_0030E9E0) + 0x10))) >> 9)) & 0x3F;
-    fbd.dispfb.PSM = ((int) ((*((u64 *) (((u8 *) D_0030E9E0) + 0x10))) >> 15)) & 0x1F;
-    smode2 = ((YiDispEnv64 *) D_0030E9E0)[0].smode2;
+    fbd.dispfb.FBP = D_0030E9E0->disp[0].dispfb.words[0] & 0x1FF;
+    fbd.dispfb.FBW = ((int) (D_0030E9E0->disp[0].dispfb.value >> 9)) & 0x3F;
+    fbd.dispfb.PSM = ((int) (D_0030E9E0->disp[0].dispfb.value >> 15)) & 0x1F;
+    smode2 = D_0030E9E0->disp[0].smode2.raw;
   }
   {
     u64 d = *((u64 *) (&fbd.dispfb));
@@ -456,7 +421,7 @@ void yiAssert(int cont, char *file, char *fmt, ...)
     psm = ((int) (d >> 15)) & 0x1F;
   }
   cx = fbw * 32;
-  cy = (((int) ((*((u64 *) (((u8 *) D_0030E9E0) + 0x18))) >> 44)) & 0x7FF) >> 1;
+  cy = (((int) (D_0030E9E0->disp[0].display >> 44)) & 0x7FF) >> 1;
   y0 = cy - 0xC0;
   x0 = cx - 0xC0;
   yi_set_gs_reg(p++, (((u64) fbp) | (((u64) fbw) << 16)) | (((u64) psm) << 24), 0x4C);

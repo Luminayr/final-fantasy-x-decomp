@@ -60,10 +60,9 @@ void TODrawMenu(void)
     TOInitAddPkt();
 }
 
-extern s32 _m2c_func_0021FF58_D_00692CF0 __asm__("D_00692CF0");
-extern s32 _m2c_func_0021FF58_D_00693030 __asm__("D_00693030");
 void func_0021FF58(void) {
-    _m2c_func_0021FF58_D_00692CF0 = Sg_GetDBuffDC(&_m2c_func_0021FF58_D_00693030);
+    SgDBuffDc **out = &D_00692CF0;
+    *out = Sg_GetDBuffDC(&D_00693030);
 }
 
 void func_0021FF88(void)

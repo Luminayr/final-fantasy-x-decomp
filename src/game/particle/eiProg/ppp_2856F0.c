@@ -471,20 +471,6 @@ typedef struct {
     } u;
 } Wk6630;
 
-typedef struct {
-    u64 frame;
-    u8 pad08[0x18];
-    u64 zbuf;
-    u8 pad28[8];
-    u64 xyoffset;
-    u8 pad38[0x170 - 0x38];
-} DBuffDraw6630;
-
-typedef struct {
-    u8 pad0[0x60];
-    DBuffDraw6630 draw[2];
-} DBuffDC6630;
-
 extern T6_ColMgr *ppvMng_6630 __asm__("ppvMng");
 extern u8 *D_006A3BCC_6630 __asm__("D_006A3BCC.NON_MATCHING");
 void func_00286940(Req6630 *req);
@@ -504,7 +490,8 @@ void func_00286630(ScriptWork *base, Ev6630 *msg, T6_PrEnt *ctx) {
     Req6630 req;
     float col[4];
     int dbuf;
-    DBuffDraw6630 *draw;
+    SgDBuffDc *db;
+    SgDrawEnv *draw;
 
     if (D_006A3BC4 == 0) {
         s0->f4 += s0->u.f8;
@@ -546,14 +533,15 @@ void func_00286630(ScriptWork *base, Ev6630 *msg, T6_PrEnt *ctx) {
     } else {
         req.x40 = 0;
     }
-    draw = &((DBuffDC6630 *)Sg_GetDBuffDC(&dbuf))->draw[(dbuf + msg->b14) & 1];
+    db = Sg_GetDBuffDC(&dbuf);
+    draw = (SgDrawEnv *)((u8 *)db + SG_DRAW_OFFSET((dbuf + msg->b14) & 1));
     if (msg->b14 < 2) {
-        req.x08 = SCE_GS_SET_TEX0_6630((draw->frame & 0xFF) << 5, (draw->frame >> 16) & 0x3F, (draw->frame >> 24) & 0x3F, 10, 10, 0, 0, 0, 0, 0, 0, 0);
+        req.x08 = SCE_GS_SET_TEX0_6630((draw->ad.frame.data & 0xFF) << 5, (draw->ad.frame.data >> 16) & 0x3F, (draw->ad.frame.data >> 24) & 0x3F, 10, 10, 0, 0, 0, 0, 0, 0, 0);
     } else {
-        req.x08 = (((draw->frame >> 16) & 0x3F) << 14) | 0x2A8201A00ULL;
+        req.x08 = (((draw->ad.frame.data >> 16) & 0x3F) << 14) | 0x2A8201A00ULL;
     }
-    req.x28 = draw->xyoffset;
-    req.x00 = draw->zbuf;
+    req.x28 = draw->ad.scissor.data;
+    req.x00 = draw->ad.xyoffset.data;
     func_00286940(&req);
     D_006A3BCC_6630 = req.x18;
     if (msg->b14 >= 4 && s0->u.p8 != 0) {

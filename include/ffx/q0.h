@@ -43,7 +43,7 @@ s32 func_0010AE50(s32 a);
 void func_0010AEE0(void);
 void Sg_PcWrite(s32 *p, s32 a1, s32 a2);
 extern s32 (*D_0078E4A0)(void);
-extern s32 D_005804F0;
+extern SgDBuffDc D_005804F0;
 extern s32 D_00307F2C;
 extern s32 D_00580910;
 extern u8 D_00580449;
