@@ -313,7 +313,7 @@ void func_001BBDC0(int *a, int *b, int *c) {
 }
 
 OfsTbl *MsGetComData(int id, int *base) {
-    OfsTbl *r = &D_00662580;
+    void *r = &D_00662580;
     int type = id >> 12;
     int full = id;
 
@@ -483,7 +483,7 @@ OfsTbl *MsGetRomItem(int a, s32 *pos) {
     return MsGetExcelData(a & 0xFFF, D_00317360, pos);
 }
 
-OfsTbl *MsGetRomAbility(int a, s32 *pos) {
+BattleAutoAbility *MsGetRomAbility(int a, s32 *pos) {
     return MsGetExcelData(a & 0xFFF, D_00317364, pos);
 }
 
@@ -497,20 +497,20 @@ TblEnt *MsGetRomCTBbase(int a) {
     return MsGetExcelData(MsCheckRange(a, 1, 255) - 1, D_0031736C, 0);
 }
 
-int MsGetRomSummonGrow(s32 *out) {
+BattleUpgrade *MsGetRomSummonGrow(s32 *out) {
     int v = MsGetExcelDataNum(D_003172F0.p90, 0);
-    void *r = MsGetExcelData(0, D_003172F0.p90, 0);
+    BattleUpgrade *r = MsGetExcelData(0, D_003172F0.p90, 0);
     if (out != 0) {
         *out = v;
     }
-    return (int)r; /* DEBT(TYPE): callers use the table entry pointer as int */
+    return r;
 }
 
-int MsGetRomKaizou(s32 *out) {
+BattleUpgrade *MsGetRomKaizou(s32 *out) {
     int v = MsGetExcelDataNum(D_003172F0.p94, 0);
-    void *r = MsGetExcelData(0, D_003172F0.p94, 0);
+    BattleUpgrade *r = MsGetExcelData(0, D_003172F0.p94, 0);
     if (out != 0) {
         *out = v;
     }
-    return (int)r; /* DEBT(TYPE): callers use the table entry pointer as int */
+    return r;
 }

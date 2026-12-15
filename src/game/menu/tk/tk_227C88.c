@@ -40,28 +40,28 @@ void TkMsSetSaveParamAll(void) { func_001BE878(); }
 
 void func_00227DE8(void)
 {
-    u8 *p;
+    BattleUpgrade *p;
     s32 n;
 
     if (D_003257E0 == 0) {
-        p = (u8 *)TkMn2GetSummonGrow(); /* DEBT(CAST): summon grow entry (8 bytes) not modeled */
+        p = TkMn2GetSummonGrow();
         MsGetRomSummonGrow(&n);
         if (n == 0) return;
-        if (p[7] != 0) return;
-        /* DEBT(ORDER): first iteration peeled by hand; the loop body is not rotated in the target */
+        if (p->isStat != 0) return;
+        /* DEBT(ORDER): the first increment precedes the loop that decrements the count. */
         D_003257E0++;
-        p += 8;
+        p++;
         for (;;) {
             n--;
             if (n == 0) return;
-            if (p[7] != 0) return;
+            if (p->isStat != 0) return;
             D_003257E0++;
-            p += 8;
+            p++;
         }
     }
 }
 
-int TkMn2GetSummonGrow(void) {
+BattleUpgrade *TkMn2GetSummonGrow(void) {
     s32 buf;
 
     return MsGetRomSummonGrow(&buf);
@@ -73,7 +73,7 @@ int func_00227EA8(void)
     return D_003257E0;
 }
 
-int func_00227ED0(void) {
+BattleUpgrade *func_00227ED0(void) {
     s32 buf;
 
     return MsGetRomKaizou(&buf);

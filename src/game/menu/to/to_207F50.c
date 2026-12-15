@@ -70,9 +70,9 @@ int func_002080B0(int id)
 s32 func_002080D8(int a)
 {
     s32 pos;
-    OfsTbl *t = MsGetRomAbility(a, &pos);
+    BattleAutoAbility *t = MsGetRomAbility(a, &pos);
 
-    return pos + t->a[0].x;
+    return pos + t->name.parts[0].offset;
 }
 
 void func_002082B8(s32 arg0, u8 *arg1, TextItem *arg2);

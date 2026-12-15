@@ -86,7 +86,7 @@ extern s16 D_00693BD0[];
 struct Task;
 void func_0022BC18(struct Task *t, int x, int y, int i, int b);
 void func_0022D5E0(int a, int x, int y, int i, int b);
-void func_0022DFD0(int a, int x, int y, int i, int b);
+void func_0022DFD0(struct Task *t, int x, int y, int i, int b);
 
 /* DEBT(TYPE): graphicUiRemapY2 is void (c_225920.c); the list drawers call it through an int prototype */
 #define graphicUiRemapY2_int() (((int (*)(void))graphicUiRemapY2)())

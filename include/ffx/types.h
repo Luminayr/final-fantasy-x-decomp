@@ -2204,9 +2204,28 @@ typedef struct BattleStatusMask {
     u16 flags2;
 } BattleStatusMask;
 
-/* Auto-ability record read through GameState.p74. */
+/* Shared by the customization and aeon growth tables (group 0x2F). */
+typedef struct BattleUpgrade {
+    u8 targetMask;
+    u8 pad1;
+    u16 resultId;
+    u16 materialId;
+    u8 amount; /* material cost for abilities, stat increment for growth */
+    u8 isStat;
+} BattleUpgrade;
+
+typedef union AbilityTextPair {
+    struct {
+        u16 offset;
+        u16 metadata;
+    } parts[2];
+    u32 packed[2];
+} AbilityTextPair;
+
+/* Auto-ability record read through GameState.p74 (group 0x0D, file 9). */
 typedef struct BattleAutoAbility {
-    u8 pad00[0x10];
+    AbilityTextPair name;
+    AbilityTextPair help;
     u8 flags;
     u8 attackElements;
     u8 elements[4];
@@ -2218,6 +2237,10 @@ typedef struct BattleAutoAbility {
     u16 attackStatusFlags;
     u16 resistFlags;
     u16 abilityFlags[3];
+    u8 icon;
+    u8 group;
+    u8 rank;
+    u8 variant;
 } BattleAutoAbility;
 
 /* One hit. MsMergeDamage sums HP, MP and CTB changes across a slot. */
@@ -3903,10 +3926,8 @@ typedef struct MenuCommandEntry {
     u16 id;
 } MenuCommandEntry;
 
-/* Entry of the tables handed out by MsGetExcelData (idx, table handle D_003173xx, pos out).
-   DEBT(NAME)/DEBT(TYPE): merged from the w5 "W5Ent" (f69), the w6 "ResEntry" (u16 ofs at 0 == a[0].x, flags at 0x1C)
-   and the w7 "OfsTbl" views, which all describe the entries of the tables behind MsGetRomPlyCommand..MsGetRomAbility (same
-   table handles D_0031734C..D_00317364). The tables behind D_00317358/D_0031736C use TblEnt instead. */
+/* DEBT(NAME)/DEBT(TYPE): command and item records share a text prefix.
+ * MsGetComData also returns this prefix for BattleAutoAbility. */
 typedef struct OfsTbl {
     /* 0x00 */ Pt16 a[2];
     /* 0x08 */ Pt16 b[2];
@@ -3944,9 +3965,7 @@ typedef struct OfsTbl {
     /* 0x5B */ u8 pad5B;
     /* 0x5C */ u8 commandOrder;
     /* 0x5D */ u8 b5D;
-    /* 0x5E */ u8 pad5E[0x68 - 0x5E];
-    /* 0x68 */ u8 b68;
-    /* 0x69 */ u8 f69;
+    /* 0x5E */ u8 pad5E[0x6C - 0x5E];
 } OfsTbl;
 
 

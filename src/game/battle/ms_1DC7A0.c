@@ -91,9 +91,9 @@ int func_001DCA38(BattleRewards *rewards) {
 int func_001DCAA0(int id)
 {
     if (id != 0) {
-        OfsTbl *e = MsGetExcelData(id & 0xFFF, D_00317364, 0);
+        BattleAutoAbility *e = MsGetExcelData(id & 0xFFF, D_00317364, 0);
 
-        return e->f69;
+        return e->group;
     }
     return -1;
 }

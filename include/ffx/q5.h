@@ -483,13 +483,6 @@ extern u16 *D_003257B4;
 
 int func_001C03B0(int a, int b);
 
-typedef struct FieldDesc {
-    u8 pad00[0xC];
-    u16 h0C;
-    u16 h0E;
-    s32 kind;
-} FieldDesc;
-
 void _TOBtlGetMainPad(BattleMenuWindow *wk);
 
 extern u32 D_006930A8;

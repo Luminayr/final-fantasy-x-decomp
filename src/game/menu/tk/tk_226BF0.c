@@ -332,18 +332,18 @@ u8 *TkMn2GetItemHelp(int id) {
 u8 *TkMn2GetAbilityHelp(int id) {
     s32 pos;
     int sel = func_0013A398() != 0;
-    OfsTbl *t = MsGetRomAbility(id, &pos);
+    BattleAutoAbility *t = MsGetRomAbility(id, &pos);
 
-    pos += t->b[sel].x;
+    pos += t->help.parts[sel].offset;
     return (u8 *)pos;
 }
 
 int func_00227768(int id) {
     s32 pos;
     int sel = func_0013A398() != 0;
-    OfsTbl *t = MsGetRomAbility(id, &pos);
+    BattleAutoAbility *t = MsGetRomAbility(id, &pos);
 
-    pos += t->a[sel].x;
+    pos += t->name.parts[sel].offset;
     return pos;
 }
 

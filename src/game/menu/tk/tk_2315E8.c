@@ -250,17 +250,17 @@ loop:
     }
     case 0xD: {
         SysEntry *slot = SYS_TBL;
-        u8 *tbl;
+        BattleUpgrade *tbl;
         SaveEquipment *w;
         u8 *mes;
 
         slot += D_00693D5C->selection;
-        tbl = (u8 *)func_00227ED0() + slot->b3 * 8;
+        tbl = &func_00227ED0()[slot->b3];
         w = MsGetSaveWeapon(D_00693D60[D_00693D58->selection], &name);
         func_002F072C(D_00693DA0, (char *)name);
         func_00231740(w, slot->h0);
         MsSetWeaponName(w);
-        MsSaveItemUse(*(u16 *)(tbl + 4), -tbl[6]);
+        MsSaveItemUse(tbl->materialId, -tbl->amount);
         func_002EF240(D_00571FD8);
         SndSepPlaySimple(0x80000063);
         MsGetSaveWeapon(D_00693D60[D_00693D58->selection], &name);
@@ -541,9 +541,9 @@ void func_00232728(Task *t)
     V5_func_00225920_void();
     slot = base + t->selection * 4;
     if (slot[3] != 0xFF) {
-        u8 *tbl = (u8 *)func_00227ED0() + slot[3] * 8;
-        item = *(u16 *)(tbl + 4);
-        cost = tbl[6];
+        BattleUpgrade *tbl = &func_00227ED0()[slot[3]];
+        item = tbl->materialId;
+        cost = tbl->amount;
     } else {
         item = -1;
         cost = 100;

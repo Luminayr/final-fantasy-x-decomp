@@ -49,14 +49,6 @@ int func_002249B8(SaveEquipment *equipment)
     return result;
 }
 
-typedef struct GrowEntry {
-    u8 b0;
-    u8 pad1;
-    u16 h2;
-    u16 h4;
-    u8 b6;
-    u8 pad7;
-} GrowEntry;
 
 
 extern u8 D_0036F1D8[];
@@ -69,9 +61,9 @@ int MsImportantGet(int id);
 
 void func_002249E8(int mode, int arg1)
 {
-    int arr0[4];
-    u32 arr1[4];
-    int arr2[4];
+    int groups[4];
+    u32 ranks[4];
+    int variants[4];
     s32 buf30;
     s32 n34;
     s32 buf38;
@@ -277,13 +269,13 @@ void func_002249E8(int mode, int arg1)
     case 3: {
         int imp = MsImportantGet(0xA022);
         int max;
-        GrowEntry *g;
+        BattleUpgrade *g;
 
         chr = func_00242940();
         max = func_00227EA8();
-        g = (GrowEntry *)TkMn2GetSummonGrow();
+        g = TkMn2GetSummonGrow();
         for (i = 0; i < max; i++, p++, g++) {
-            u16 cmd = g->h2;
+            u16 cmd = g->resultId;
 
             p->b3 = 0xFF;
             if (MsGetSaveCommand(chr, cmd) != 0) {
@@ -291,12 +283,12 @@ void func_002249E8(int mode, int arg1)
                 p->b2 = 5;
                 p->b3 = i;
             } else {
-                int have = func_001BFE30(g->h4);
+                int have = func_001BFE30(g->materialId);
 
                 if (have != 0) {
                     p->h0 = cmd;
-                    if (have >= g->b6) {
-                        if ((((g->b0 >> (chr - 8)) & 1) == 0) && imp == 0) {
+                    if (have >= g->amount) {
+                        if ((((g->targetMask >> (chr - 8)) & 1) == 0) && imp == 0) {
                             p->b3 = i;
                             p->b2 = 6;
                         } else {
@@ -355,11 +347,11 @@ void func_002249E8(int mode, int arg1)
         break;
     }
     case 5: {
-        GrowEntry *g = (GrowEntry *)func_00227ED0();
+        BattleUpgrade *g = func_00227ED0();
         int max = func_00227EF0();
         int nslot;
         int mask = 1;
-        int hasFF = 0;
+        int hasVariantFF = 0;
         int hidden;
         SaveEquipment *equipment = (SaveEquipment *)arg1;
         u16 *slots = equipment->abilities;
@@ -369,49 +361,49 @@ void func_002249E8(int mode, int arg1)
             mask = 2;
         }
         for (i = 0; i < 4; i++) {
-            arr0[i] = 0;
-            arr1[i] = 0xFFFFFFFFU;
+            groups[i] = 0;
+            ranks[i] = 0xFFFFFFFFU;
         }
         nslot = 0;
         for (i = 0; i < 4; i++) {
             u16 ab = slots[i];
 
             if (ab != 0 && ab != 0xFF) {
-                u8 *rom = (u8 *)MsGetRomAbility(ab, &buf54);
+                BattleAutoAbility *rom = MsGetRomAbility(ab, &buf54);
 
-                arr0[nslot] = rom[0x69];
-                arr1[nslot] = rom[0x6A];
-                arr2[nslot] = rom[0x6B];
+                groups[nslot] = rom->group;
+                ranks[nslot] = rom->rank;
+                variants[nslot] = rom->variant;
                 nslot++;
-                if (rom[0x6B] == 0xFF) {
-                    hasFF = 1;
+                if (rom->variant == 0xFF) {
+                    hasVariantFF = 1;
                 }
             }
         }
         hidden = 0;
         for (i = 0; i < max; i++, g++) {
-            if (g->b0 & mask) {
-                u16 ab = g->h2;
-                u8 *rom = (u8 *)MsGetRomAbility(ab, &buf58);
-                int have = func_001BFE30(g->h4);
+            if (g->targetMask & mask) {
+                u16 ab = g->resultId;
+                BattleAutoAbility *rom = MsGetRomAbility(ab, &buf58);
+                int have = func_001BFE30(g->materialId);
 
                 if (have != 0) {
                     int st = 0xB;
 
                     for (j = 0; j < nslot; j++) {
-                        if (arr0[j] == rom[0x69]) {
-                            if ((u32)rom[0x6A] < (u32)arr1[j]) {
+                        if (groups[j] == rom->group) {
+                            if ((u32)rom->rank < (u32)ranks[j]) {
                                 st = 0xF;
                             }
-                            if (arr1[j] == rom[0x6A]) {
-                                st = (arr2[j] == rom[0x6B]) ? 0xC : 0xF;
+                            if (ranks[j] == rom->rank) {
+                                st = (variants[j] == rom->variant) ? 0xC : 0xF;
                             }
                         }
-                        if (hasFF != 0 && rom[0x6B] == 0xFE) {
+                        if (hasVariantFF != 0 && rom->variant == 0xFE) {
                             st = 0xF;
                         }
                     }
-                    if (st == 0xB && have < g->b6) {
+                    if (st == 0xB && have < g->amount) {
                         st = 0xE;
                     }
                     if (func_002249B8(equipment) == 0) {

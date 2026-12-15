@@ -255,17 +255,16 @@ void *func_001F8ED8(void *list, int id, int x, int y, int d)
 void func_001F8FE8(void *draw_list, s32 text_id, s32 x, s32 y, s32 style)
 {
     int base;
-    OfsTbl *table;
+    BattleAutoAbility *table;
     int text;
     u16 offset;
     void *list;
 
     table = MsGetRomAbility(text_id, &base);
-    /* DEBT(CAST): read the packed pair of 16-bit offsets through its word view. */
-    offset = (u16)*(u32 *)&table->a[0];
+    offset = (u16)table->name.packed[0];
     InvokedFromSelectCursor = draw_list;
     text = base + offset;
-    list = TOAddPktMenuIcon(draw_list, x + 3, y + 1, table->b68);
+    list = TOAddPktMenuIcon(draw_list, x + 3, y + 1, table->icon);
     InvokedFromSelectCursor = list;
     InvokedFromSelectCursor = func_001F78C8(list, text, x + 0x16, y, style);
 }

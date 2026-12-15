@@ -58,11 +58,11 @@ void *func_001F5290(void *list, int id, int x, int y, int d)
 void *func_001F5380(void *list, int id, int x, int y, int d)
 {
     int base;
-    OfsTbl *t = MsGetRomAbility(id, &base);
-    u8 *text = (u8 *)base + t->a[0].x;
+    BattleAutoAbility *t = MsGetRomAbility(id, &base);
+    u8 *text = (u8 *)base + t->name.parts[0].offset;
 
     y++;
-    list = TOAddPktMenuIcon(list, x + 0xC, y, t->b68);
+    list = TOAddPktMenuIcon(list, x + 0xC, y, t->icon);
     return func_001F41C0(list, text, x + 0x1D, y, d);
 }
 

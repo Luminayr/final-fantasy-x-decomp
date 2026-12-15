@@ -86,8 +86,19 @@ extern s16 D_00693D6A;
 extern u8 D_00693F68;
 extern MenuConfigItem **D_00693F70;
 
-typedef struct R5Rec1C { u8 pad00[4]; int w4; u8 pad08[0x14]; } R5Rec1C;
-extern R5Rec1C D_00325900[];
+/* Offsets select the current and base values in PartySlot. */
+typedef struct AeonStat {
+    int index;
+    int helpId;
+    int nameId;
+    u16 currentOffset;
+    u16 baseOffset;
+    s32 width;
+    s32 limit;
+    int (*materialCost)(int aeonId, int currentValue);
+} AeonStat;
+
+extern AeonStat D_00325900[10];
 extern u8 D_006930B0;
 extern s32 D_006930A0;
 extern s32 D_006930A4;

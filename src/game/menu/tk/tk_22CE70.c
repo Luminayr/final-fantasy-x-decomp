@@ -280,9 +280,9 @@ void func_0022D790(Task *t)
     e = SYS_TBL;
     e += t->selection;
     if (e->b2 != 0) {
-        u8 *g = (u8 *)TkMn2GetSummonGrow() + e->b3 * 8;
-        item = *(u16 *)(g + 4);
-        cnt = g[6];
+        BattleUpgrade *g = &TkMn2GetSummonGrow()[e->b3];
+        item = g->materialId;
+        cnt = g->amount;
     } else {
         item = -1;
         cnt = 0;
@@ -498,28 +498,28 @@ void func_0022DF10(Task *t)
     TkMenuCtrlSelFileWindow(t);
     if (t->selection < (u16)t->itemCount) {
         if (t->selectionStep == 0) {
-            TkMenuSetHelpMessage(func_00220D18(D_00325900[t->selection].w4));
+            TkMenuSetHelpMessage(func_00220D18(D_00325900[t->selection].helpId));
         }
     }
 }
 
-int func_0022DF88(u8 *base, FieldDesc *d, int sel)
+int func_0022DF88(PartySlot *player, AeonStat *d, int current)
 {
-    switch (d->kind) {
+    u8 *base = (u8 *)player;
+    switch (d->width) {
     case 4:
-        return *(s32 *)(base + (sel ? d->h0C : d->h0E));
+        return *(s32 *)(base + (current ? d->currentOffset : d->baseOffset));
     case 1:
     default:
-        return base[sel ? d->h0C : d->h0E];
+        return base[current ? d->currentOffset : d->baseOffset];
     }
 }
 
 extern s16 D_00325878[2];
 extern s32 D_00693BF0;
 
-void func_0022DFD0(int a, int x, int y, int idx, int flg)
+void func_0022DFD0(Task *t, int x, int y, int idx, int flg)
 {
-    Task *t = (Task *)a; /* DEBT(CAST): u3.h declares arg0 as int */
     int dis;
     int val;
 
@@ -532,41 +532,42 @@ void func_0022DFD0(int a, int x, int y, int idx, int flg)
     func_00226D88(x, y, 0x10);
     func_00226E10(x + D_00325878[0] + 0x58, y + D_00325878[1], 0xD7);
     dis = ((D_00693BF0 >> idx) & 1) ^ 1;
-    func_00226350(x + 0x1D, y + 1, TOMenuGetSummonMes(D_00325900[idx].w4), dis);
-    val = func_0022DF88((u8 *)MsGetSavePlayerPtr(func_00242940()), (FieldDesc *)&D_00325900[idx], 1); /* DEBT(CAST): R5Rec1C is FieldDesc */
+    func_00226350(x + 0x1D, y + 1, TOMenuGetSummonMes(D_00325900[idx].helpId), dis);
+    val = func_0022DF88(MsGetSavePlayerPtr(func_00242940()), &D_00325900[idx], 1);
     func_00226C78(x + D_00693BE8[0], y + D_00693BE8[1], val, dis);
 }
 
-void func_0022E158(int a, int b, int c, int x, int y)
+void func_0022E158(Task *t, int b, int c, int x, int y)
 {
     int i;
 
     x += D_00693BD0[0];
     y += D_00693BD0[1];
     for (i = -1; i < 10; i++) {
-        func_0022DFD0(a, x, y, i + c, b);
+        func_0022DFD0(t, x, y, i + c, b);
         graphicUiRemapY2_int();
         y += 0x20;
     }
 }
 
-void func_0022E1F8(u8 *base, FieldDesc *d, int sel, int v)
+void func_0022E1F8(PartySlot *player, AeonStat *d, int current, int v)
 {
-    switch (d->kind) {
+    u8 *base = (u8 *)player;
+    switch (d->width) {
     case 4:
-        *(s32 *)(base + (sel ? d->h0C : d->h0E)) = v;
+        *(s32 *)(base + (current ? d->currentOffset : d->baseOffset)) = v;
         break;
     case 1:
     default:
-        base[sel ? d->h0C : d->h0E] = v;
+        base[current ? d->currentOffset : d->baseOffset] = v;
         break;
     }
 }
 
-int func_0022E240(int a0) {
-    int base = TkMn2GetSummonGrow() + a0 * 8; /* DEBT(ORDER): temp fixes evaluation order */
+BattleUpgrade *func_0022E240(int a0) {
+    BattleUpgrade *base = TkMn2GetSummonGrow() + a0;
 
-    return base + func_00227EA8() * 8;
+    return base + func_00227EA8();
 }
 
 int func_0022E280(int x) {
@@ -579,55 +580,54 @@ int func_0022E280(int x) {
     return x;
 }
 
-void func_0022E2A0(int a0, int a1)
+void func_0022E2A0(int statIndex, int aeonId)
 {
-    PartySlot *chr = MsGetSavePlayerPtr(a1);
-    u8 *p;
-    R5Rec1C *d;
-    int n;
+    PartySlot *chr = MsGetSavePlayerPtr(aeonId);
+    BattleUpgrade *upgrade;
+    AeonStat *stat;
+    int cost;
     u32 val;
 
-    if (a0 < 10) {
-        p = (u8 *)func_0022E240(a0);
-        d = &D_00325900[a0];
-        n = func_0022E280((*(s32 (**)(s32, s32))((u8 *)d + 0x18))(a1, func_0022DF88((u8 *)chr, (FieldDesc *)d, 1)));
-        MsSaveItemUse(*(u16 *)(p + 4), -n);
-        val = func_0022DF88((u8 *)chr, (FieldDesc *)d, 0) + p[6];
-        if (val > *(u32 *)((u8 *)d + 0x14)) {
-            val = *(u32 *)((u8 *)d + 0x14);
+    if (statIndex < 10) {
+        upgrade = func_0022E240(statIndex);
+        stat = &D_00325900[statIndex];
+        cost = func_0022E280(stat->materialCost(aeonId, func_0022DF88(chr, stat, 1)));
+        MsSaveItemUse(upgrade->materialId, -cost);
+        val = func_0022DF88(chr, stat, 0) + upgrade->amount;
+        if (val > (u32)stat->limit) {
+            val = (u32)stat->limit;
         }
-        func_0022E1F8((u8 *)chr, (FieldDesc *)d, 0, val);
+        func_0022E1F8(chr, stat, 0, val);
     }
-    TkMsSetSaveParam(a1);
+    TkMsSetSaveParam(aeonId);
 }
 
-/* DEBT(CAST): interpret each R5Rec1C using the field descriptor layout. */
-s32 func_0022E380(s32 arg0, s32 arg1, s32 *arg2, s32 *arg3) {
-    PartySlot *temp_18;
-    R5Rec1C *temp_16;
-    s32 temp_2;
-    s32 var_21;
-    void *p;
-    s32 temp_7;
+s32 func_0022E380(s32 statIndex, s32 aeonId, s32 *materialId, s32 *cost) {
+    PartySlot *player;
+    AeonStat *stat;
+    s32 value;
+    s32 canRaise;
+    BattleUpgrade *upgrade;
+    s32 item;
 
-    var_21 = 0;
-    *arg2 = -1;
-    *arg3 = 0;
-    temp_18 = MsGetSavePlayerPtr(arg1);
-    if (arg0 < 0xA) {
-        p = (void *)func_0022E240(arg0);
-        temp_16 = &D_00325900[arg0];
-        temp_7 = (*(u16 *)((u8 *)(p) + (4)));
-        *arg2 = temp_7;
-        temp_2 = func_0022DF88((u8 *)temp_18, (FieldDesc *)temp_16, 1);
-        if (temp_2 < (*(s32 *)((u8 *)(temp_16) + (0x14)))) {
-            var_21 = 1;
-            *arg3 = func_0022E280((*(s32 (**)(s32, s32))((u8 *)(temp_16) + (0x18)))(arg1, temp_2));
+    canRaise = 0;
+    *materialId = -1;
+    *cost = 0;
+    player = MsGetSavePlayerPtr(aeonId);
+    if (statIndex < 0xA) {
+        upgrade = func_0022E240(statIndex);
+        stat = &D_00325900[statIndex];
+        item = upgrade->materialId;
+        *materialId = item;
+        value = func_0022DF88(player, stat, 1);
+        if (value < stat->limit) {
+            canRaise = 1;
+            *cost = func_0022E280(stat->materialCost(aeonId, value));
         } else {
-            *arg3 = 0;
+            *cost = 0;
         }
     }
-    return var_21;
+    return canRaise;
 }
 
 void func_0022E468(int a0)
@@ -675,12 +675,12 @@ void func_0022E538(Task *t)
     y = D_00693BD0[1];
     if (t->firstRow == t->targetRow) {
         func_002274A0(y, 0x120, 0, t->transition);
-        func_0022E158((int)t, 0, t->firstRow, 0, -0x20);
+        func_0022E158(t, 0, t->firstRow, 0, -0x20);
     } else {
         func_002274A0(y, 0x120, 1, t->transition);
-        func_0022E158((int)t, 1, t->firstRow, 0, -0x20);
+        func_0022E158(t, 1, t->firstRow, 0, -0x20);
         func_002274A0(y, 0x120, 2, t->transition);
-        func_0022E158((int)t, 2, t->targetRow, 0, -(t->transition * 0x120) / 0x1000 - 0x20);
+        func_0022E158(t, 2, t->targetRow, 0, -(t->transition * 0x120) / 0x1000 - 0x20);
     }
     func_00225908();
     func_0022D768(t, D_00693BD0[0] + 0xC, D_00693BD0[1] + 1);
@@ -748,14 +748,6 @@ void func_0022E8D8(void)
     }
 }
 
-typedef struct {
-    int w0;
-    int w4;
-    int w8;
-    u8 padC[0x10];
-} SummonStatRec;
-
-extern SummonStatRec _tbl_D_00325900[] __asm__("D_00325900");
 extern char D_00571BB8[];
 extern char D_00571BF8[];
 extern char D_00571C08[];
@@ -946,13 +938,13 @@ again:
                     {
                         SysEntry *e = SYS_TBL;
                         int chr;
-                        u8 *g;
+                        BattleUpgrade *g;
                         int r;
                         e += D_00693B80->selection;
                         chr = func_00242940();
-                        g = (u8 *)TkMn2GetSummonGrow() + e->b3 * 8;
-                        r = ((int (*)(int, int, int))MsSetSaveCommand)(chr, e->h0, 1);
-                        MsSaveItemUse(*(u16 *)(g + 4), -g[6]);
+                        g = &TkMn2GetSummonGrow()[e->b3];
+                        r = MsSetSaveCommand(chr, e->h0, 1);
+                        MsSaveItemUse(g->materialId, -g->amount);
                         func_002EF240(D_00571BB8, chr, e->h0, e->h0, r);
                         func_002EF240(D_00571BF8);
                         SndSepPlaySimple(0x80000066);
@@ -1003,14 +995,14 @@ again:
     case 27:
         {
             int idx = D_00693B84->selection;
-            u8 *p = (u8 *)func_0022E240(idx);
+            BattleUpgrade *p = func_0022E240(idx);
             u8 *m0;
             u8 *m1;
             u8 *m2;
             Task *yn;
             TkMn2SetMacroParam(0, 0x13, func_00242940());
-            TkMn2SetMacroParam(1, 0, func_00220A78(_tbl_D_00325900[idx].w8));
-            TkMn2SetMacroParam(2, 1, (int)p[6]);
+            TkMn2SetMacroParam(1, 0, func_00220A78(D_00325900[idx].nameId));
+            TkMn2SetMacroParam(2, 1, (int)p->amount);
             if ((D_00693BF0 >> idx) & 1) {
                 m0 = func_00249520(0xE);
                 m1 = func_00249520(0xB);
@@ -1058,11 +1050,11 @@ again:
     case 30:
         {
             int idx = D_00693B84->selection;
-            u8 *p = (u8 *)func_0022E240(idx);
+            BattleUpgrade *p = func_0022E240(idx);
             Task *yn;
             TkMn2SetMacroParam(0, 0x13, func_00242940());
-            TkMn2SetMacroParam(1, 0, func_00220A78(_tbl_D_00325900[idx].w8));
-            TkMn2SetMacroParam(2, 1, (int)p[6]);
+            TkMn2SetMacroParam(1, 0, func_00220A78(D_00325900[idx].nameId));
+            TkMn2SetMacroParam(2, 1, (int)p->amount);
             func_00236940(func_00249520(0xF), 0, 0);
             yn = TOMenuGetYesNoWindow();
             yn->layer = 4;

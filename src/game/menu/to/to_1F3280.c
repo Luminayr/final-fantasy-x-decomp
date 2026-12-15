@@ -27,8 +27,8 @@ void TOBtlDrawWeaponAbilityWindow(int id, int x, int y)
     maxW = 0;
     for (i = 0; i < w->slots; i++) {
         if (w->abilities[i] != 0xFF) {
-            u16 *ab = (u16 *)MsGetRomAbility(w->abilities[i], &base);
-            _TOGetMessageWH(0, (u8 *)(base + ab[0]), &w_val, &h_val, 0, 0);
+            BattleAutoAbility *ab = MsGetRomAbility(w->abilities[i], &base);
+            _TOGetMessageWH(0, (u8 *)(base + ab->name.parts[0].offset), &w_val, &h_val, 0, 0);
             if (maxW < w_val) {
                 maxW = w_val;
             }
@@ -45,10 +45,10 @@ void TOBtlDrawWeaponAbilityWindow(int id, int x, int y)
         if (w->abilities[i] == 0xFF) {
             func_001F37C8((void *)MsMenuGetText(1, 0x1005, 0), x + 0xD, i * 20 + y + 7);
         } else {
-            u8 *ab = (u8 *)MsGetRomAbility(w->abilities[i], &base);
-            void *str = (void *)(base + *(u16 *)ab);
+            BattleAutoAbility *ab = MsGetRomAbility(w->abilities[i], &base);
+            void *str = (void *)(base + ab->name.parts[0].offset);
 
-            InvokedFromSelectCursor = TOAddPktMenuIcon(InvokedFromSelectCursor, x + 0xD, i * 20 + y + 5, ab[0x68]);
+            InvokedFromSelectCursor = TOAddPktMenuIcon(InvokedFromSelectCursor, x + 0xD, i * 20 + y + 5, ab->icon);
             InvokedFromSelectCursor = func_001F41C0(InvokedFromSelectCursor, str, x + 0x20, i * 20 + y + 4, 0);
         }
     }
