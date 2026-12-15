@@ -902,7 +902,7 @@ int func_00211E80(MenuListLocal *o)
             u16 f = o->fields[j];
             int digits = f & 0xFF;
             int val;
-            u8 *w;
+            SaveEquipment *w;
 
             switch (f >> 8) {
             case 1:
@@ -940,9 +940,9 @@ int func_00211E80(MenuListLocal *o)
                 x += digits * 12;
                 break;
             case 7:
-                w = (u8 *)MsGetSaveWeapon(o->items[i], &text);
-                _func_001F3068(x, y, w[4] * 2 + w[5] + 1);
-                if (w[4] == w[6]) {
+                w = MsGetSaveWeapon(o->items[i], &text);
+                _func_001F3068(x, y, w->owner * 2 + w->kind + 1);
+                if (w->owner == w->equippedBy) {
                     _func_001F3068(x, y, 0x31);
                 }
                 x += 20;

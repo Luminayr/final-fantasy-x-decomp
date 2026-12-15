@@ -119,13 +119,13 @@ void func_002249E8(int mode, int arg1)
             SaveEquipment *w = MsGetSaveWeapon(id, &buf38);
 
             if (id != 0) {
-                if (w->b2 == 0 || ((w->b3 >> 1) & 1)) {
+                if (w->occupied == 0 || ((w->flags >> 1) & 1)) {
                     p->h0 = id;
                     p->b3 = 0;
                     p->b2 = 0;
                 } else {
                     p->h0 = id;
-                    if (((w->b3 >> 2) & 1) || ((w->b3 >> 3) & 1) || (w->b3 & 1)) {
+                    if (((w->flags >> 2) & 1) || ((w->flags >> 3) & 1) || (w->flags & 1)) {
                         p->b3 = 0;
                     } else if (((u8 *)w)[6] != 0xFF) {
                         p->b3 = 0;
@@ -137,7 +137,7 @@ void func_002249E8(int mode, int arg1)
             }
         }
         for (i = n34 - 1; i >= 0; i--) {
-            if (MsGetSaveWeapon(list[i], &buf38)->b2 != 0) {
+            if (MsGetSaveWeapon(list[i], &buf38)->occupied != 0) {
                 i++;
                 break;
             }
@@ -159,13 +159,13 @@ void func_002249E8(int mode, int arg1)
             SaveEquipment *w = MsGetSaveWeapon(id, &buf40);
 
             if (id != 0) {
-                if (w->b2 == 0 || ((w->b3 >> 1) & 1)) {
+                if (w->occupied == 0 || ((w->flags >> 1) & 1)) {
                     p->h0 = 0;
                     p->b3 = 0;
                     p->b2 = 0;
                 } else {
                     p->h0 = id;
-                    if (((w->b3 >> 2) & 1) || ((w->b3 >> 3) & 1) || (w->b3 & 1)) {
+                    if (((w->flags >> 2) & 1) || ((w->flags >> 3) & 1) || (w->flags & 1)) {
                         p->b3 = 0;
                     } else if (((u8 *)w)[6] != 0xFF) {
                         p->b3 = 0;
@@ -177,7 +177,7 @@ void func_002249E8(int mode, int arg1)
             }
         }
         for (i = n3C - 1; i >= 0; i--) {
-            if (MsGetSaveWeapon(list[i], &buf40)->b2 != 0) {
+            if (MsGetSaveWeapon(list[i], &buf40)->occupied != 0) {
                 i++;
                 break;
             }
@@ -342,7 +342,7 @@ void func_002249E8(int mode, int arg1)
         for (k = 0; k < n4C; k++) {
             u16 id = list[k];
 
-            if (MsGetSaveWeapon(id, &buf50)->b2 != 0) {
+            if (MsGetSaveWeapon(id, &buf50)->occupied != 0) {
                 p->h0 = id;
                 p->b3 = 1;
                 p->b2 = 1;

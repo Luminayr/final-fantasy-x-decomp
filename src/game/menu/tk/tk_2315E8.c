@@ -33,14 +33,14 @@ void func_002315E8(void)
     func_00227460(D_00571F90, D_00693D98);
 }
 
-void func_00231740(SlotRec *r, int id) {
+void func_00231740(SaveEquipment *r, int id) {
     int i;
 
-    for (i = 0; i < r->count; i++) {
-        u16 v = r->slots[i];
+    for (i = 0; i < r->slots; i++) {
+        u16 v = r->abilities[i];
 
         if (v == 0 || v == 0xFF) {
-            r->slots[i] = id;
+            r->abilities[i] = id;
             break;
         }
     }
@@ -59,19 +59,19 @@ int func_002317C0(int id, int b)
     s32 buf[4];
     SaveEquipment *p = MsGetSaveWeapon(id, buf);
 
-    if (p->b2 == 0) {
+    if (p->occupied == 0) {
         return 0;
     }
-    if ((p->b3 >> 1) & 1) {
+    if ((p->flags >> 1) & 1) {
         return 0;
     }
     if (b != 0) {
         return 1;
     }
-    if ((p->b3 >> 2) & 1) {
+    if ((p->flags >> 2) & 1) {
         return 0;
     }
-    if ((p->b3 >> 3) & 1) {
+    if ((p->flags >> 3) & 1) {
         return 0;
     }
     return func_002249B8(p);
@@ -126,7 +126,7 @@ loop:
 
                 PLAY_SE(0x80000003);
                 p = MsGetSaveWeapon(D_00693D60[t->selection], &scratch.weaponBase);
-                if (((p->b3 >> 2) & 1) || ((p->b3 >> 3) & 1)) {
+                if (((p->flags >> 2) & 1) || ((p->flags >> 3) & 1)) {
                     scratch.prompt = TOMenuGetSummonMes(0x1A);
                 } else {
                     scratch.prompt = TOMenuGetSummonMes(0x1B);
@@ -263,7 +263,7 @@ loop:
         tbl = (u8 *)func_00227ED0() + slot->b3 * 8;
         w = MsGetSaveWeapon(D_00693D60[D_00693D58->selection], &name);
         func_002F072C(D_00693DA0, (char *)name);
-        func_00231740((SlotRec *)w, slot->h0);
+        func_00231740(w, slot->h0);
         MsSetWeaponName(w);
         MsSaveItemUse(*(u16 *)(tbl + 4), -tbl[6]);
         func_002EF240(D_00571FD8);
@@ -290,10 +290,10 @@ int func_00231DC8(Task *t)
     s32 buf;
     SaveEquipment *p = MsGetSaveWeapon(D_00693D60[t->selection], &buf);
 
-    if (p->b2 == 0) {
+    if (p->occupied == 0) {
         return -1;
     }
-    return p->b4;
+    return p->owner;
 }
 
 void func_00231E10(int level)
@@ -327,10 +327,10 @@ void func_00231E68(int a, int x, int y, int i, int b)
     func_00226D88(x, y, 0);
     func_00226E10(x + D_00325878[0] + 0x58, y + D_00325878[1], 0xD7);
     p = MsGetSaveWeapon(D_00693D60[i], buf);
-    if (p->b2 == 0) {
+    if (p->occupied == 0) {
         return;
     }
-    if ((p->b3 >> 1) & 1) {
+    if ((p->flags >> 1) & 1) {
         return;
     }
     b = func_002317C0(D_00693D60[i], 0) == 0;
@@ -360,19 +360,19 @@ void func_00232028(int i)
     int y;
     int j;
 
-    if (p->b2 == 0) {
+    if (p->occupied == 0) {
         return;
     }
     x = D_00693D80[0];
     y = D_00693D80[1];
-    for (j = 0; j < ((SlotRec *)p)->count; j++, y += 0x20) {
+    for (j = 0; j < p->slots; j++, y += 0x20) {
         func_00226D88(x, y, 0x10);
         func_00226E10(x + D_00325878[0] + 0x58, y + D_00325878[1], 0xD7);
     }
     x = D_00693D80[0];
     y = D_00693D80[1];
     for (j = 0; j < 4; j++, y += 0x20) {
-        u16 id = p->fE[j];
+        u16 id = p->abilities[j];
 
         if (id != 0 && id != 0xFF) {
             func_00226800(id, x, y, 0);
@@ -661,7 +661,7 @@ void func_00232B58(Task *o)
     o->control.step = 0;
     D_00693D60 = MsGetSaveWeaponList(-1, -1, 0, &count);
     for (i = count - 1; i > 0; i--) {
-        if (MsGetSaveWeapon(D_00693D60[i], &idx)->b2 != 0) {
+        if (MsGetSaveWeapon(D_00693D60[i], &idx)->occupied != 0) {
             i++;
             break;
         }

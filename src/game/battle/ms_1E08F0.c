@@ -129,7 +129,7 @@ int func_001E0C98(void)
 
     for (i = 0; i < 200; i++) {
         p = &D_0031D96C[i];
-        if (p->b2 != 0 && ((p->b3 >> 3) & 1) && !((p->b3 >> 1) & 1)) {
+        if (p->occupied != 0 && ((p->flags >> 3) & 1) && !((p->flags >> 1) & 1)) {
             return 1;
         }
     }
@@ -143,11 +143,11 @@ int func_001E0CF0(int clear)
 
     for (i = 0; i < 200; i++) {
         p = &D_0031D96C[i];
-        if (p->b2 != 0 && ((p->b3 >> 3) & 1)) {
+        if (p->occupied != 0 && ((p->flags >> 3) & 1)) {
             if (clear != 0) {
-                p->b3 &= 0xFD;
+                p->flags &= 0xFD;
             } else {
-                p->b3 |= 2;
+                p->flags |= 2;
             }
             return 1;
         }
@@ -164,19 +164,11 @@ void MsChangeWeaponInvisible(int arg, int flag) {
             u8 id = i == 0 ? p->f2D : p->f2E;
             if (id != 0xFF) {
                 SaveEquipment *e = MsGetSaveWeapon(id, 0);
-                e->b3 = (e->b3 & ~2) | ((flag & 1) << 1);
+                e->flags = (e->flags & ~2) | ((flag & 1) << 1);
             }
         }
     }
 }
-
-typedef struct {
-    u8 pad0[0xD2];
-    s8 fD2;
-    u8 padD3[0xFE - 0xD3];
-    SaveEquipment entFE;
-    u8 pad114[0x1B0 - 0x114];
-} W5BufLocal;
 
 int func_001E0DE8(int a) {
     SaveEquipment *p;
@@ -187,16 +179,16 @@ int func_001E0DE8(int a) {
 
     for (i = 0; i < 200; i++) {
         p = &D_0031D96C[i];
-        if (p->b2 != 0 && ((p->b3 >> 3) & 1) && !((p->b3 >> 1) & 1)) {
+        if (p->occupied != 0 && ((p->flags >> 3) & 1) && !((p->flags >> 1) & 1)) {
             MsFieldItemGetMes(a);
-            if (((W5BufLocal *)&btlgetdata_mes)->fD2 > 0) {
-                h0 = p->h0;
-                b2 = p->b2;
-                b6 = p->b6;
-                *p = ((W5BufLocal *)&btlgetdata_mes)->entFE;
-                p->h0 = h0;
-                p->b2 = b2;
-                p->b6 = b6;
+            if (btlgetdata_mes.equipmentCount > 0) {
+                h0 = p->nameId;
+                b2 = p->occupied;
+                b6 = p->equippedBy;
+                *p = btlgetdata_mes.equipment[0];
+                p->nameId = h0;
+                p->occupied = b2;
+                p->equippedBy = b6;
             }
             return 1;
         }

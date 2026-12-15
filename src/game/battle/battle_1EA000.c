@@ -1777,7 +1777,7 @@ int func_001EE590(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 
     for (i = 0; i < 2; i++) {
         q = MsGetSaveWeapon(c->item252[i], 0);
-        if (q != 0 && (q->b3 >> 3 & 1)) {
+        if (q != 0 && (q->flags >> 3 & 1)) {
             found = 1;
         }
     }

@@ -104,9 +104,9 @@ void MsSetSaveStartGame(void)
                 break;
             }
             *dst = *p;
-            if (dst->b4 < 7) {
-                dst->h0 = ((int (*)(void))MsWeaponNameNum)();
-                MsWeaponName(dst->h0, dst->b4, 0, &dst->fC);
+            if (dst->owner < 7) {
+                dst->nameId = ((int (*)(void))MsWeaponNameNum)();
+                MsWeaponName(dst->nameId, dst->owner, 0, &dst->fC);
             }
         }
     }
@@ -1177,7 +1177,7 @@ void MsSetSaveParam(int id)
 
         if (w != 0) {
             for (j = 0; j < 4; j++) {
-                int ab = w->fE[j];
+                int ab = w->abilities[j];
 
                 if (ab != 0 && ab != 0xFF) {
                     SspAbil *g = MsGetExcelData(ab & 0xFFF, D_003172F0.p74, 0);

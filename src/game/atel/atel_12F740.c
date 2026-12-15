@@ -18,7 +18,6 @@ int func_0012F740(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     return on;
 }
 
-
 u8 *func_0012F788(Actor *a, void *op, ScriptCtx *ctx)
 {
     int k = AtelPopStackInteger(a, ctx) * 2;
@@ -391,21 +390,6 @@ int func_00130370(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     return 1;
 }
 
-typedef struct {
-    u8 pad0[0xCC];
-    s32 gil;
-    s8 bD0;
-    s8 bD1;
-    s8 bD2;
-    u8 padD3;
-    u16 hD4[8];
-    u8 bE4[8];
-    u16 hEC;
-    u16 hEE[8];
-} BtlGetData;
-
-#define BTLGET ((BtlGetData *)&btlgetdata)
-
 void func_00130400(Actor *a, AtelOpState *st, ScriptCtx *ctx)
 {
     s32 buf[2];
@@ -427,23 +411,23 @@ void func_00130400(Actor *a, AtelOpState *st, ScriptCtx *ctx)
     func_00206860(win, 0, 0);
     func_00206860(win, 1, 1);
     text = TkBtlEndGetText(0x401D);
-    if (BTLGET->bD0 != 0) {
-        TkMsGetRomItem(BTLGET->hD4[0], &buf[0]);
-        func_00206888(win, 1, (int)BTLGET->bE4[0]);
-        if (BTLGET->bE4[0] == 1) {
+    if (btlgetdata.itemCount != 0) {
+        TkMsGetRomItem(btlgetdata.itemIds[0], &buf[0]);
+        func_00206888(win, 1, (int)btlgetdata.quantities[0]);
+        if (btlgetdata.quantities[0] == 1) {
             text = TkBtlEndGetText(0x4018);
         } else {
             text = TkBtlEndGetText(0x4019);
         }
-        MsSaveItemUse(BTLGET->hD4[0], BTLGET->bE4[0]);
+        MsSaveItemUse(btlgetdata.itemIds[0], btlgetdata.quantities[0]);
     }
-    if (BTLGET->bD1 != 0) {
-        buf[0] = (s32)MsImportantName(BTLGET->hEC);
+    if (btlgetdata.hasKeyItem != 0) {
+        buf[0] = (s32)MsImportantName(btlgetdata.keyItemId);
         text = TkBtlEndGetText(0x4017);
-        TkMsImportantSet(BTLGET->hEC);
+        TkMsImportantSet(btlgetdata.keyItemId);
     }
-    if (BTLGET->bD2 != 0) {
-        wpn = BTLGET->hEE[0];
+    if (btlgetdata.equipmentCount != 0) {
+        wpn = btlgetdata.equipmentIds[0];
         text = TkBtlEndGetText(0x4016);
         if (func_001C0598(MsGetSaveWeapon(wpn, &buf[0])) != 0) {
             buf[1] = 0;
@@ -451,10 +435,10 @@ void func_00130400(Actor *a, AtelOpState *st, ScriptCtx *ctx)
             buf[1] = 1;
         }
     }
-    if (BTLGET->gil != 0) {
-        func_00206888(win, 1, BTLGET->gil);
+    if (btlgetdata.gil != 0) {
+        func_00206888(win, 1, btlgetdata.gil);
         text = TkBtlEndGetText(0x401A);
-        MsPayGIL(-BTLGET->gil);
+        MsPayGIL(-btlgetdata.gil);
     }
     func_00206888(win, 0, buf[0]);
     AtelPushStackInteger(a, ctx, win);
@@ -1112,14 +1096,14 @@ void func_00131E60(Actor *a, AtelOpState *st, ScriptCtx *ctx)
     s32 f = 0;
 
     func_001DD578(AtelPopStackInteger(a, ctx));
-    if (BTLGET->bD0 != 0) {
-        MsSaveItemUse(BTLGET->hD4[0], BTLGET->bE4[0]);
+    if (btlgetdata.itemCount != 0) {
+        MsSaveItemUse(btlgetdata.itemIds[0], btlgetdata.quantities[0]);
     }
-    if (BTLGET->bD1 != 0) {
-        TkMsImportantSet(BTLGET->hEC);
+    if (btlgetdata.hasKeyItem != 0) {
+        TkMsImportantSet(btlgetdata.keyItemId);
     }
-    if (BTLGET->bD2 != 0) {
-        wpn = BTLGET->hEE[0];
+    if (btlgetdata.equipmentCount != 0) {
+        wpn = btlgetdata.equipmentIds[0];
         /* DEBT(FAKE): reusing f for the result keeps the branchy 0/1 assignment */
         f = func_001C0598(MsGetSaveWeapon(wpn, &buf[0]));
         if (f != 0) {
@@ -1128,8 +1112,8 @@ void func_00131E60(Actor *a, AtelOpState *st, ScriptCtx *ctx)
             f = 1;
         }
     }
-    if (BTLGET->gil != 0) {
-        MsPayGIL(-BTLGET->gil);
+    if (btlgetdata.gil != 0) {
+        MsPayGIL(-btlgetdata.gil);
     }
     st->reward.equipment = wpn;
     st->reward.phase = 0;
@@ -2570,7 +2554,7 @@ int func_00134D80(void) {
     for (i = 0; i < buf[0]; i++, p++) {
         int id = *p;
 
-        if ((MsGetSaveWeapon(id, &buf[1])->b3 >> 3) & 1) {
+        if ((MsGetSaveWeapon(id, &buf[1])->flags >> 3) & 1) {
             MsEquipSaveWeapon(0, 0, id);
             r = 1;
             TkMsSetSaveParamAll();

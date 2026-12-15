@@ -244,9 +244,9 @@ void *func_001F8ED8(void *list, int id, int x, int y, int d)
     int text = func_001C0040(id);
 
     InvokedFromSelectCursor = list;
-    InvokedFromSelectCursor = TOAddPktMenuIcon(list, x + 3, y + 1, it->b5 + it->b4 * 2 + 1);
+    InvokedFromSelectCursor = TOAddPktMenuIcon(list, x + 3, y + 1, it->kind + it->owner * 2 + 1);
     InvokedFromSelectCursor = func_001F41C0(InvokedFromSelectCursor, text, x + 0x16, y, d);
-    if (it->b4 == it->b6) {
+    if (it->owner == it->equippedBy) {
         InvokedFromSelectCursor = TOAddPktMenuIcon(InvokedFromSelectCursor, x + 3, y + 1, 0x31);
     }
     return InvokedFromSelectCursor;

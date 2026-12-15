@@ -69,13 +69,6 @@ extern char D_00573368[];
 extern char D_00573380[];
 int func_002EF240();
 
-typedef struct {
-    u8 pad00[0x0B];
-    u8 slots;
-    u8 pad0C[0x02];
-    u16 abil[4];
-} SaveWep24B900;
-
 void func_0024B900(int base, int ofs, int count)
 {
     u32 masks[200 * 8];
@@ -85,15 +78,15 @@ void func_0024B900(int base, int ofs, int count)
     int j;
 
     for (i = 0; i < count; i++) {
-        SaveWep24B900 *w;
+        SaveEquipment *w;
 
         for (j = 0; j < 8; j++) {
             masks[i * 8 + j] = 0;
         }
-        w = (SaveWep24B900 *)MsGetSaveWeapon((tbl + ofs)[i].h0, &tmp);
+        w = MsGetSaveWeapon((tbl + ofs)[i].h0, &tmp);
         func_002EF240(D_00573320, (tbl + ofs)[i].h0, ofs + i);
         for (j = 0; j < w->slots; j++) {
-            u16 ab = w->abil[j];
+            u16 ab = w->abilities[j];
             if (ab != 0xFF) {
                 int idx;
                 int bit;
@@ -115,8 +108,8 @@ void func_0024B900(int base, int ofs, int count)
                 func_002EF240(D_00573368, best, i);
                 best = j;
             } else if (cmp == 0) {
-                SaveWep24B900 *wb = (SaveWep24B900 *)MsGetSaveWeapon((tbl + ofs)[best].h0, &tmp);
-                SaveWep24B900 *wj = (SaveWep24B900 *)MsGetSaveWeapon((tbl + ofs)[j].h0, &tmp);
+                SaveEquipment *wb = MsGetSaveWeapon((tbl + ofs)[best].h0, &tmp);
+                SaveEquipment *wj = MsGetSaveWeapon((tbl + ofs)[j].h0, &tmp);
                 int sb = wb->slots;
                 int sj = wj->slots;
                 if (sb < sj) {
@@ -124,8 +117,8 @@ void func_0024B900(int base, int ofs, int count)
                 } else if (sb == sj) {
                     int k;
                     for (k = 0; k < sb; k++) {
-                        int a = wb->abil[k];
-                        int b = wj->abil[k];
+                        int a = wb->abilities[k];
+                        int b = wj->abilities[k];
                         if (a < b) {
                             best = j;
                             break;
@@ -210,9 +203,9 @@ void func_0024BDF8(void) {
     }
     for (i = 0; i < count; i++, e++) {
         SaveEquipment *w = MsGetSaveWeapon(e->h0, &buf);
-        int c = w->b4;
+        int c = w->owner;
         if (c < 7) {
-            int b = w->b5 != 0;
+            int b = w->kind != 0;
             D_0069BEA8[c][b]++;
         }
     }
@@ -242,7 +235,7 @@ int func_0024BF18(void)
 
     for (i = 0; i < count; i++) {
         SaveEquipment *w = MsGetSaveWeapon(table[i].h0, &buf);
-        owner[i] = w->b4;
+        owner[i] = w->owner;
     }
     for (i = 0; i < 7; i++) {
         int n = D_0069BEA8[i][0] + D_0069BEA8[i][1];
@@ -277,7 +270,7 @@ int func_0024C088(void)
 
     for (i = 0; i < count; i++) {
         SaveEquipment *w = MsGetSaveWeapon(table[i].h0, &buf);
-        kind[i] = w->b5 != 0;
+        kind[i] = w->kind != 0;
     }
     pos = 0;
     for (i = 0; i < 7; i++) {
@@ -377,8 +370,8 @@ void func_0024C458(Task *t) {
         e += t->selection;
         if (e->h0 != 0 && e->b2 != 0) {
             wpn = MsGetSaveWeapon(e->h0, &buf);
-            if (wpn->b2 != 0) {
-                chr = wpn->b4;
+            if (wpn->occupied != 0) {
+                chr = wpn->owner;
             }
         } else {
             wpn = 0;
@@ -387,7 +380,7 @@ void func_0024C458(Task *t) {
         if (e->h0 != 0 && e->b2 != 0) {
             int eq;
             SaveEquipment *cur;
-            if (wpn->b5 != 0) {
+            if (wpn->kind != 0) {
                 eq = TkMenuGetArmor(chr);
             } else {
                 eq = TkMenuGetWeapon(chr);

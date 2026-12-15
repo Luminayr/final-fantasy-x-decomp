@@ -17,17 +17,17 @@ void TOBtlDrawWeaponAbilityWindow(int id, int x, int y)
     s16 w_val;
     s16 h_val;
     s32 base;
-    SlotRec *w = (SlotRec *)MsGetSaveWeapon(id, &base);
+    SaveEquipment *w = MsGetSaveWeapon(id, &base);
     int maxW;
     int i;
 
-    if (w->count == 0) {
+    if (w->slots == 0) {
         return;
     }
     maxW = 0;
-    for (i = 0; i < w->count; i++) {
-        if (w->slots[i] != 0xFF) {
-            u16 *ab = (u16 *)MsGetRomAbility(w->slots[i], &base);
+    for (i = 0; i < w->slots; i++) {
+        if (w->abilities[i] != 0xFF) {
+            u16 *ab = (u16 *)MsGetRomAbility(w->abilities[i], &base);
             _TOGetMessageWH(0, (u8 *)(base + ab[0]), &w_val, &h_val, 0, 0);
             if (maxW < w_val) {
                 maxW = w_val;
@@ -38,14 +38,14 @@ void TOBtlDrawWeaponAbilityWindow(int id, int x, int y)
         maxW = 0x6A;
     }
     y -= 3;
-    y -= w->count * 10;
+    y -= w->slots * 10;
     TODrawScissorXYWH(0, 0, 0x1FF, 0x19F);
-    func_001FA7D0(x, y, maxW + 0x2A, w->count * 20 + 6);
-    for (i = 0; i < w->count; i++) {
-        if (w->slots[i] == 0xFF) {
+    func_001FA7D0(x, y, maxW + 0x2A, w->slots * 20 + 6);
+    for (i = 0; i < w->slots; i++) {
+        if (w->abilities[i] == 0xFF) {
             func_001F37C8((void *)MsMenuGetText(1, 0x1005, 0), x + 0xD, i * 20 + y + 7);
         } else {
-            u8 *ab = (u8 *)MsGetRomAbility(w->slots[i], &base);
+            u8 *ab = (u8 *)MsGetRomAbility(w->abilities[i], &base);
             void *str = (void *)(base + *(u16 *)ab);
 
             InvokedFromSelectCursor = TOAddPktMenuIcon(InvokedFromSelectCursor, x + 0xD, i * 20 + y + 5, ab[0x68]);

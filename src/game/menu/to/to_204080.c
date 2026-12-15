@@ -1235,19 +1235,6 @@ extern u8 D_00323708[];
 extern u8 D_00667600[];
 char *func_00207538(U3NumFmt *f);
 
-typedef struct {
-    u8 pad00[0xCC];
-    s32 wCC;
-    s8 bD0;
-    s8 bD1;
-    s8 bD2;
-    u8 padD3;
-    u16 hD4;
-    u8 padD6[0x16];
-    u16 hEC;
-    u16 hEE;
-} BtlGetDataMes;
-
 u8 *TOGetChangeMacroAddress(int id, u8 *s)
 {
     u8 tmp[16];
@@ -1289,36 +1276,36 @@ u8 *TOGetChangeMacroAddress(int id, u8 *s)
                 break;
             }
             if (D_0066AB00[id][idx]->type == 0x37) {
-                BtlGetDataMes *b;
+                BattleRewards *b;
                 s16 total;
 
                 MsFieldItemGetMes(D_0066AB00[id][idx]->value);
-                b = (BtlGetDataMes *)&btlgetdata_mes;
+                b = &btlgetdata_mes;
                 total = 0;
-                if (b->wCC > 0) {
+                if (b->gil > 0) {
                     total++;
                 }
-                total += b->bD0;
-                total += b->bD1;
-                total += b->bD2;
+                total += b->itemCount;
+                total += b->hasKeyItem;
+                total += b->equipmentCount;
                 if (total != 1) {
                     return D_00323708;
                 }
-                if (b->wCC > 0) {
-                    _TOIntToMes(b->wCC, D_00667600, 0, 0);
+                if (b->gil > 0) {
+                    _TOIntToMes(b->gil, D_00667600, 0, 0);
                     ret = D_00667600;
                     break;
                 }
-                if (b->bD0 > 0) {
-                    ret = (u8 *)func_00208068(b->hD4);
+                if (b->itemCount > 0) {
+                    ret = (u8 *)func_00208068(b->itemIds[0]);
                     break;
                 }
-                if (b->bD1 > 0) {
-                    ret = (u8 *)MsImportantName(b->hEC);
+                if (b->hasKeyItem > 0) {
+                    ret = (u8 *)MsImportantName(b->keyItemId);
                     break;
                 }
-                if (b->bD2 > 0) {
-                    ret = (u8 *)func_00208090(b->hEE);
+                if (b->equipmentCount > 0) {
+                    ret = (u8 *)func_00208090(b->equipmentIds[0]);
                     break;
                 }
             }

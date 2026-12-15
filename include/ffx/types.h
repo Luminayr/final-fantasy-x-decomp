@@ -1693,7 +1693,6 @@ struct ScriptWork {
     char data[0];               /* variable-length work area */
 };
 
-
 /* ======== types from the 0x14xxxx-0x17xxxx (w2) ======== */
 
 /* Character record, 0x1D8 bytes per entry, D_0030E0C0 points at the array.
@@ -2725,19 +2724,19 @@ typedef struct AtelPartySnapshot {
 
 /* Shared by the save inventory, battle drops and menu equipment lists. */
 typedef struct SaveEquipment {
-    u16 h0;
-    u8 b2;
-    u8 b3;
-    u8 b4;
-    u8 b5;
-    u8 b6;
+    u16 nameId;
+    u8 occupied;
+    u8 flags;
+    u8 owner;
+    u8 kind;
+    u8 equippedBy;
     u8 b7;
     u8 b8;
     u8 b9;
     u8 bA;
     u8 slots;
     u16 fC;
-    u16 fE[4];
+    u16 abilities[4];
 } SaveEquipment;
 
 typedef struct SaveData {
@@ -3336,30 +3335,26 @@ typedef struct GameState {
     u8 f2147;
 } GameState;
 
-/* DEBT(NAME): all W5 record structs below are named by shape only */
-typedef struct W5Buf { /* btlgetdata */
-    u8 pad0[0x38];
-    s32 cur[18];
-    s32 next[18];
-    u8 padC8[0xD0 - 0xC8];
-    s8 bD0;
-    u8 padD1[3];
-    u16 hD4[8];
-    u8 bE4[8];
-    u8 padEC[2];
-    u16 h[8];
-    u8 padFE[0x1B0 - 0xFE];
-} W5Buf;
-
-typedef struct W5Rec {
-    u16 h0;
-    u8 pad2[2];
-    u8 b4;
-    u8 b5;
-    u8 pad6[6];
-    u16 h0C;
-    u16 h0E[4];
-} W5Rec;
+typedef struct BattleRewards {
+    s8 present[18];
+    s8 flags12[18];
+    s8 participated[18];
+    u8 pad36[2];
+    s32 currentAP[18];
+    s32 nextAP[18];
+    s32 valueC8;
+    s32 gil;
+    s8 itemCount;
+    s8 hasKeyItem;
+    s8 equipmentCount;
+    u8 padD3;
+    u16 itemIds[8];
+    u8 quantities[8];
+    u16 keyItemId;
+    u16 equipmentIds[8]; /* Category 7 for battle, 11 for field messages. */
+    SaveEquipment equipment[8];
+    u8 pad1AE[2];
+} BattleRewards;
 
 typedef struct W5OffTbl { u16 count; u16 off[1]; } W5OffTbl;
 
@@ -3367,7 +3362,6 @@ typedef struct W5Bits { s32 w0; s32 w4; u8 b8[8]; u16 bits[6]; } W5Bits; /* 0x1C
 
 
 typedef struct W5Msg { u8 pad0[4]; s16 h4; s16 h6; } W5Msg;
-
 
 /* ======== types from the 0x1F9xxx-0x2237B0 GS packet builders, text and UI (w6) ======== */
 
@@ -3616,14 +3610,6 @@ typedef struct FlagRec {
     s32 x10;
     s32 x14;
 } FlagRec;
-
-/* record with a slot list: count at 0x0B, u16 slots from 0x0E (0 or 0xFF = free) */
-typedef struct SlotRec {
-    /* 0x00 */ u8 pad00[0x0B];
-    /* 0x0B */ u8 count;
-    /* 0x0C */ u8 pad0C[2];
-    /* 0x0E */ u16 slots[1];
-} SlotRec;
 
 /* 4-byte table entry (DEBT(NAME): name guessed) */
 typedef struct SysEntry { u16 h0; u8 b2; u8 b3; } SysEntry;

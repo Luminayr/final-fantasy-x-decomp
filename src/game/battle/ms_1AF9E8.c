@@ -169,7 +169,7 @@ void MsBtlReadManage(void)
             c = MsGetChr(i);
             id = c->f0C;
             if (c->fA88 != 0) {
-                ((u8 *)&btlgetdata)[id] = 1;
+                btlgetdata.present[id] = 1;
                 MsBtlReadCueRegist(0, id, id, c->f04, 1);
             }
         }

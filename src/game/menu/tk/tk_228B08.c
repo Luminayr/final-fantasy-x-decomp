@@ -985,7 +985,7 @@ int TkMenuGetDispCommand(int a0, int a1, int a2, int chr, int *out)
         int a = TkMenuGetArmor(chr);
 
         if (w != 0xFF) {
-            u16 *p = (u16 *)((u8 *)MsGetSaveWeapon(w, &dummy2) + 0xE);
+            u16 *p = MsGetSaveWeapon(w, &dummy2)->abilities;
             for (i = 0; i < 4; i++) {
                 u16 v = p[i];
                 if (v != 0 && v != 0xFF) {
@@ -994,7 +994,7 @@ int TkMenuGetDispCommand(int a0, int a1, int a2, int chr, int *out)
             }
         }
         if (a != 0xFF) {
-            u16 *p = (u16 *)((u8 *)MsGetSaveWeapon(a, &dummy2) + 0xE);
+            u16 *p = MsGetSaveWeapon(a, &dummy2)->abilities;
             for (i = 0; i < 4; i++) {
                 u16 v = p[i];
                 if (v != 0 && v != 0xFF) {

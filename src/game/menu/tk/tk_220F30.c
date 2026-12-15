@@ -28,10 +28,10 @@ int func_00220F30(void)
     SaveEquipment *e;
 
     for (i = 0; i < 8; i++) {
-        e = MsGetSaveWeapon(btlgetdata.h[i], &buf);
-        if (e->b2 != 0 && ((e->b3 >> 2) & 1 || e->b3 & 1 || (e->b3 >> 3) & 1)) {
+        e = MsGetSaveWeapon(btlgetdata.equipmentIds[i], &buf);
+        if (e->occupied != 0 && ((e->flags >> 2) & 1 || e->flags & 1 || (e->flags >> 3) & 1)) {
             n++;
-            text = func_001C0040(btlgetdata.h[i]);
+            text = func_001C0040(btlgetdata.equipmentIds[i]);
         }
     }
     if (n == 1) {
@@ -86,12 +86,12 @@ int func_00221108(int id)
 
 s32 func_00221128(s32 i)
 {
-    return btlgetdata.next[i];
+    return btlgetdata.nextAP[i];
 }
 
 void func_00221140(s32 i, s32 v)
 {
-    btlgetdata.next[i] = v;
+    btlgetdata.nextAP[i] = v;
 }
 
 int func_00221158(int id, int ap)
@@ -276,7 +276,7 @@ int func_002214D8(int idx)
 
 void func_00221620(void)
 {
-    func_001C03B0(D_003257B4[D_00693328 + D_00693338[0]], btlgetdata.h[D_00693338[1]]);
+    func_001C03B0(D_003257B4[D_00693328 + D_00693338[0]], btlgetdata.equipmentIds[D_00693338[1]]);
 }
 
 void func_00221668(void)
@@ -290,7 +290,7 @@ void func_00221668(void)
     if (id == 0) {
         id = D_003257B4[D_00693328 + D_00693338[0]];
     } else {
-        id = btlgetdata.h[D_0069333C];
+        id = btlgetdata.equipmentIds[D_0069333C];
     }
     MsGetSaveWeapon(id, &pos);
 }
@@ -799,8 +799,8 @@ again:
             goto again;
         }
         if (trg & 0x20) {
-            u8 *w = (u8 *)MsGetSaveWeapon(D_003257B4[D_00693328 + D_00693338[0]], &buf);
-            if (w[6] == 0xFF || w[2] == 0) {
+            SaveEquipment *w = MsGetSaveWeapon(D_003257B4[D_00693328 + D_00693338[0]], &buf);
+            if (w->equippedBy == 0xFF || !w->occupied) {
                 SndSepPlaySimple(0x80000001);
                 func_00221620();
                 st = 0x27;
@@ -966,8 +966,8 @@ void func_002227A0(void)
 {
     int i;
 
-    for (i = 0; i < btlgetdata.bD0; i++) {
-        MsSaveItemUse(btlgetdata.hD4[i], btlgetdata.bE4[i]);
+    for (i = 0; i < btlgetdata.itemCount; i++) {
+        MsSaveItemUse(btlgetdata.itemIds[i], btlgetdata.quantities[i]);
     }
 }
 
@@ -1143,10 +1143,10 @@ void func_00222DB0(s32 x)
     TOMenuDrawKickTmp();
     func_002243C0(0xB, x + 0x1C, 0x2D);
     TOMenuOpenPktBuffTmp();
-    for (i = 0; i < btlgetdata.bD0; i++) {
+    for (i = 0; i < btlgetdata.itemCount; i++) {
         func_001F4EB0(px, py, 0xA);
-        func_001F5580(btlgetdata.hD4[i], px, py, 0);
-        func_001F5E80(btlgetdata.bE4[i], x + 0xF1, py + 6, 0);
+        func_001F5580(btlgetdata.itemIds[i], px, py, 0);
+        func_001F5E80(btlgetdata.quantities[i], x + 0xF1, py + 6, 0);
         py += 0x20;
     }
     TOMenuDrawKickTmp();
@@ -1166,10 +1166,10 @@ void func_00222EB0(int x)
     func_002243C0(6, x + 0x115, 0x2D);
     TOMenuOpenPktBuffTmp();
     for (i = 0; i < 8; i++, py += 0x20) {
-        e = MsGetSaveWeapon(btlgetdata.h[i], buf);
-        if (e->b2 != 0) {
+        e = MsGetSaveWeapon(btlgetdata.equipmentIds[i], buf);
+        if (e->occupied != 0) {
             func_001F4EB0(px, py, 1);
-            func_001F55C8(btlgetdata.h[i], px, py, 0);
+            func_001F55C8(btlgetdata.equipmentIds[i], px, py, 0);
         }
     }
     TOMenuDrawKickTmp();
@@ -1227,9 +1227,9 @@ void func_00223140(s32 idx, s32 x, s32 y, s32 fixed)
             y += D_00693324 / 128;
         }
         w = MsGetSaveWeapon(id, buf);
-        if (w->b2 != 0) {
+        if (w->occupied != 0) {
             func_001F4EB0(x, y, 1);
-            if (w->b6 != 0xFF) {
+            if (w->equippedBy != 0xFF) {
                 func_001F55C8(id, x, y, 1);
                 return;
             }
@@ -1293,21 +1293,6 @@ int func_00242040(void);
 void func_001FE7F8(int, int, int);
 void func_002243C0(int, int, int);
 
-typedef struct {
-    u8 b0;
-    u8 b1;
-    u8 b2;
-    u8 f0 : 1;
-    u8 f1 : 1;
-    u8 f2 : 1;
-    u8 f3 : 1;
-    u8 f4 : 4;
-    u8 pad4[7];
-    u8 bB;
-    u8 padC[2];
-    u16 hE[4];
-} WepInfo223;
-
 void func_00223468(int x)
 {
     register int px __asm__("$18");
@@ -1335,14 +1320,14 @@ void func_00223468(int x)
         func_001FE7F8(0, px, D_0069333C * 32 + 0x46);
     }
     for (i = 0; i < 8; i++, y += 0x20) {
-        SaveEquipment *w = MsGetSaveWeapon(btlgetdata.h[i], &buf);
-        if (w->b2 != 0) {
+        SaveEquipment *w = MsGetSaveWeapon(btlgetdata.equipmentIds[i], &buf);
+        if (w->occupied != 0) {
             int col = 0;
-            if (((w->b3 >> 2) & 1) || (w->b3 & 1) || ((w->b3 >> 3) & 1)) {
+            if (((w->flags >> 2) & 1) || (w->flags & 1) || ((w->flags >> 3) & 1)) {
                 col = 1;
             }
             func_001F4EB0(px, y, 1);
-            func_001F55C8(btlgetdata.h[i], px, y, col);
+            func_001F55C8(btlgetdata.equipmentIds[i], px, y, col);
         }
     }
     TOMenuDrawKickTmp();
@@ -1355,7 +1340,7 @@ void func_00223620(int x)
     int px;
     int side;
     int id;
-    WepInfo223 *w;
+    SaveEquipment *w;
     s32 buf;
 
     px = x + 0x1E;
@@ -1384,13 +1369,13 @@ void func_00223620(int x)
         if (side == 0) {
             rid = D_003257B4[D_00693328 + D_00693338[0]];
         } else {
-            rid = btlgetdata.h[D_0069333C];
+            rid = btlgetdata.equipmentIds[D_0069333C];
         }
-        w = (WepInfo223 *)MsGetSaveWeapon(rid, &buf);
+        w = MsGetSaveWeapon(rid, &buf);
     }
-    if (w->b2 != 0) {
-        for (i = 0; i < w->bB; i++) {
-            u16 ab = w->hE[i];
+    if (w->occupied != 0) {
+        for (i = 0; i < w->slots; i++) {
+            u16 ab = w->abilities[i];
             if (ab == 0 || ab == 0xFF) {
                 func_001F4EB0(px, y, 0x11);
             } else {
@@ -1577,8 +1562,8 @@ void func_00223E98(void)
     Rec0E *entry;
     D_006930B1 = 0;
     for (i = 0; i < 8; i++) {
-        if ((s8)btlgetdata.pad0[i] != 0) {
-            if (btlgetdata.next[i] != 0) {
+        if (btlgetdata.present[i] != 0) {
+            if (btlgetdata.nextAP[i] != 0) {
                 D_006930B1 = 1;
             }
             total++;
@@ -1586,7 +1571,7 @@ void func_00223E98(void)
     }
     row = 0;
     for (i = 0; i < 8; i++) {
-        if ((s8)btlgetdata.pad0[i] != 0) {
+        if (btlgetdata.present[i] != 0) {
             entry = &D_006930B8[row];
             entry->h2 = row * 6;
             entry->h4 = 0;
@@ -1670,7 +1655,7 @@ void TkBtlEndInit(int a0, int a1)
     D_003257B4 = MsGetSaveWeaponList(-1, -1, 0, &D_00693320);
     top = 0;
     for (i = 0; i < D_00693320; i++) {
-        if (MsGetSaveWeapon(D_003257B4[i], &buf0)->b2 == 0) {
+        if (MsGetSaveWeapon(D_003257B4[i], &buf0)->occupied == 0) {
             found = i;
             top = found - 3;
             break;
@@ -1692,15 +1677,15 @@ void TkBtlEndInit(int a0, int a1)
         D_00693338[0] = 5;
     }
     MsGetSaveWeaponAmount(&amount);
-    for (i = (s8)btlgetdata.padC8[10]; i < 8; i++) {
-        MsGetSaveWeapon(btlgetdata.h[i], &buf1)->b2 = 0;
+    for (i = btlgetdata.equipmentCount; i < 8; i++) {
+        MsGetSaveWeapon(btlgetdata.equipmentIds[i], &buf1)->occupied = 0;
     }
-    if (amount < (s8)btlgetdata.padC8[10]) {
+    if (amount < btlgetdata.equipmentCount) {
         D_0069331C = 1;
     } else {
         D_0069331C = 0;
-        for (i = 0; i < (s8)btlgetdata.padC8[10]; i++) {
-            func_001C0598(MsGetSaveWeapon(btlgetdata.h[i], &buf2));
+        for (i = 0; i < btlgetdata.equipmentCount; i++) {
+            func_001C0598(MsGetSaveWeapon(btlgetdata.equipmentIds[i], &buf2));
         }
     }
     t0 = TkBtlEndGetText(0x4000);

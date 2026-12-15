@@ -10,8 +10,6 @@
 #undef func_001D1DF8
 #undef D_0031FA50
 
-extern u8 _ms_btlgetdata[] __asm__("btlgetdata");
-
 typedef struct {
     u16 h0;
     u8 b2;
@@ -81,13 +79,7 @@ typedef struct {
     u8 f2145;
 } ParseGS;
 
-typedef struct {
-    u8 pad0[0x24];
-    u8 b24[8];
-} ParseBtlGetData;
-
 extern ParseGS _pgs_D_003172F0 __asm__("D_003172F0");
-extern ParseBtlGetData _pbg_btlgetdata __asm__("btlgetdata");
 
 int MsParseCommand(GsEnt48 *ent)
 {
@@ -603,7 +595,7 @@ int MsParseCommand(GsEnt48 *ent)
         MsAtelRequestMagicCamera(0, id, *(u16 *)(cp + 0xC1C), mcam_a3, mcam_t0, 0, 1, 0, 0);
     }
     if (flag44 != 0 && id < 8) {
-        _pbg_btlgetdata.b24[id] = 1;
+        btlgetdata.participated[id] = 1;
     }
     return *(s8 *)(cp + 0xAB2);
 }
@@ -732,7 +724,7 @@ int MsExchangeChr(int a, int b, int mode, int arg3)
                 cb->f1E = 0;
                 cb->fFD = 4;
             } else {
-                _ms_btlgetdata[b] = 1;
+                btlgetdata.present[b] = 1;
                 if (mode < 0) {
                     cb->fA8B = 0;
                     cb->f1A = 0;

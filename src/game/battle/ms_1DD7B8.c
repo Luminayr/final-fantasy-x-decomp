@@ -96,21 +96,21 @@ void MsWeaponNameFree(void) {
     }
 }
 
-int func_001DDB18(W5Rec *r, u16 key)
+int func_001DDB18(SaveEquipment *r, u16 key)
 {
     int i;
 
     for (i = 0; i < 4; i++) {
-        if (r->h0E[i] == key) {
+        if (r->abilities[i] == key) {
             return 1;
         }
     }
     return 0;
 }
 
-int MsWeaponNameNum(W5Rec *r)
+int MsWeaponNameNum(SaveEquipment *r)
 {
-    if (r->b5 == 0) {
+    if (r->kind == 0) {
         return func_001DDC18(r);
     }
     return func_001DE468(r);
@@ -129,7 +129,7 @@ int MsWeaponName(int a, int b, int alt, u16 *len) {
     return pos + t->a[lang].ofs;
 }
 
-int func_001DDC18(W5Rec *r)
+int func_001DDC18(SaveEquipment *r)
 {
     int atk;
     int mag;
@@ -382,7 +382,7 @@ int func_001DDC18(W5Rec *r)
     return 0x5046;
 }
 
-int func_001DE468(W5Rec *r)
+int func_001DE468(SaveEquipment *r)
 {
     int v_8008;
     int elem_eat;

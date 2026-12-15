@@ -25,13 +25,13 @@ void MsBtlGetInit(void) {
     func_001DC7F0(&btlgetdata, 7);
 }
 
-void func_001DC7F0(W5Buf *b, int n)
+void func_001DC7F0(BattleRewards *b, int n)
 {
     int i;
 
-    MsStructClear(b, 0x1B0);
+    MsStructClear(b, sizeof(*b));
     for (i = 0; i < 8; i++) {
-        b->h[i] = (n << 12) + i;
+        b->equipmentIds[i] = (n << 12) + i;
     }
 }
 
@@ -40,61 +40,49 @@ void func_001DC850(void)
     int i;
 
     for (i = 0; i < 18; i++) {
-        btlgetdata.cur[i] = btlgetdata.next[i];
+        btlgetdata.currentAP[i] = btlgetdata.nextAP[i];
     }
 }
-
-typedef struct W5BufTerm {
-    s8 b0[18];
-    s8 b12[18];
-    s8 b24[18];
-    u8 pad36[2];
-    s32 cur[18];
-    s32 next[18];
-    s32 wC8;
-} W5BufTerm;
-
-extern W5BufTerm _btlgetdata_term __asm__("btlgetdata");
 
 void MsBtlGetTerm(void) {
     int i;
     for (i = 0; i < 18; i++) {
         BtlChr *c = MsGetChr(i);
-        if (_btlgetdata_term.b24[i] == 0 || c->fA8C != 0 || c->fA8E != 0) {
-            _btlgetdata_term.next[i] = _btlgetdata_term.cur[i];
+        if (btlgetdata.participated[i] == 0 || c->fA8C != 0 || c->fA8E != 0) {
+            btlgetdata.nextAP[i] = btlgetdata.currentAP[i];
         }
-        if (_btlgetdata_term.b0[i] != 0) {
+        if (btlgetdata.present[i] != 0) {
             MsSaveAddInfoData(i, 0);
         }
     }
     for (i = 0; i < 8; i++) {
     }
-    _btlgetdata_term.wC8 = 0;
+    btlgetdata.valueC8 = 0;
 }
 
-void func_001DC968(int id, int n, W5Buf *s) {
+void func_001DC968(int id, int n, BattleRewards *s) {
     if (id != 0 && n > 0) {
-        int cnt = s->bD0;
+        int cnt = s->itemCount;
         int i;
         for (i = 0; i < cnt; i++) {
-            if (id == s->hD4[i]) {
-                s->bE4[i] = MsCheckRange(s->bE4[i] + n, 0, 99);
+            if (id == s->itemIds[i]) {
+                s->quantities[i] = MsCheckRange(s->quantities[i] + n, 0, 99);
                 return;
             }
         }
         if (cnt < 8) {
-            s->hD4[cnt] = id;
-            s->bE4[cnt] = MsCheckRange(n, 0, 99);
-            s->bD0++;
+            s->itemIds[cnt] = id;
+            s->quantities[cnt] = MsCheckRange(n, 0, 99);
+            s->itemCount++;
         }
     }
 }
 
-int func_001DCA38(BtlChr *c) {
-    int n = (s8)c->fD2;
+int func_001DCA38(BattleRewards *rewards) {
+    int n = rewards->equipmentCount;
     if (n < 8) {
-        MsStructClear((u8 *)c + (n * 0x16 + 0xFE), 0x16);
-        c->fD2++;
+        MsStructClear(&rewards->equipment[n], sizeof(SaveEquipment));
+        rewards->equipmentCount++;
         return n;
     }
     return -1;
@@ -111,18 +99,31 @@ int func_001DCAA0(int id)
 }
 
 typedef struct {
-    u8 pad0[0x2D];
+    u16 gil;
+    u16 ap;
+    u16 ap_ok;
+    u8 pad6[2];
+    u8 rate[2];
+    u8 padA;
+    u8 wep_rate;
+    u16 item[4];
+    u8 cnt[4];
+    u16 item_ok[4];
+    u8 cnt_ok[4];
+    u8 pad24[6];
+    u16 bribe_item;
+    u8 bribe_cnt;
     u8 b2D;
     u8 b2E;
     u8 b2F;
     u8 b30;
     u8 b31;
     u16 h32[7][2][8];
-} W5DropTbl;
+} MonDropData;
 
-int func_001DCAD8(int chr_id, W5DropTbl *tbl, BtlChr *c)
+int func_001DCAD8(int chr_id, MonDropData *tbl, BattleRewards *rewards)
 {
-    int n = func_001DCA38(c);
+    int n = func_001DCA38(rewards);
 
     if (n >= 0) {
         int joined = 0;
@@ -135,13 +136,13 @@ int func_001DCAD8(int chr_id, W5DropTbl *tbl, BtlChr *c)
         int num_abil;
         int slots;
         u16 a;
-        SaveEquipment *r = (SaveEquipment *)((u8 *)c + (n * 0x16 + 0xFE));
+        SaveEquipment *r = &rewards->equipment[n];
         u16 *abil_base;
         u16 *abil_tbl;
         int is_ply;
 
-        r->b2 = 1;
-        r->b3 = 0;
+        r->occupied = 1;
+        r->flags = 0;
         i = 0;
         is_ply = chr_id < 7;
         abil_base = &tbl->h32[0][0][0];
@@ -167,22 +168,22 @@ int func_001DCAD8(int chr_id, W5DropTbl *tbl, BtlChr *c)
                 }
             }
         }
-        r->b4 = owner;
-        r->b5 = brnd(12) & 1;
-        r->b6 = 0xFF;
+        r->owner = owner;
+        r->kind = brnd(12) & 1;
+        r->equippedBy = 0xFF;
         r->b8 = tbl->b2E;
         r->b9 = tbl->b30;
         r->bA = tbl->b2F;
         r1 = (brnd(12) & 7) + 1;
         r2 = (brnd(12) & 7) + 1;
         r->slots = MsCheckRange((tbl->b2D + r1 - 5) / 4, 1, 4);
-        abil_tbl = abil_base + ((r->b4 << 4) + (r->b5 << 3));
+        abil_tbl = abil_base + ((r->owner << 4) + (r->kind << 3));
         num_abil = (tbl->b31 + r2 - 5) / 8;
         slots = 0;
         a = abil_tbl[0];
         if (slots < r->slots) {
             if (a != 0) {
-                r->fE[0] = a;
+                r->abilities[0] = a;
                 slots = 1;
             }
         }
@@ -196,13 +197,13 @@ int func_001DCAD8(int chr_id, W5DropTbl *tbl, BtlChr *c)
                     int g = func_001DCAA0(a);
 
                     for (i = 0; i < slots; i++) {
-                        if (func_001DCAA0(r->fE[i]) == g) {
+                        if (func_001DCAA0(r->abilities[i]) == g) {
                             a = 0;
                             break;
                         }
                     }
                     if (a != 0) {
-                        r->fE[slots++] = a;
+                        r->abilities[slots++] = a;
                     }
                 }
             } else {
@@ -210,19 +211,19 @@ int func_001DCAD8(int chr_id, W5DropTbl *tbl, BtlChr *c)
             }
         }
         for (; slots < 4; slots++) {
-            r->fE[slots] = 0xFF;
+            r->abilities[slots] = 0xFF;
         }
-        r->h0 = MsWeaponNameNum((W5Rec *)r);
-        MsWeaponName(r->h0, r->b4, 0, &r->fC);
+        r->nameId = MsWeaponNameNum(r);
+        MsWeaponName(r->nameId, r->owner, 0, &r->fC);
         return 0;
     }
     return -1;
 }
 
-void MsSetWeaponName(W5Rec *r)
+void MsSetWeaponName(SaveEquipment *r)
 {
-    r->h0 = MsWeaponNameNum(r);
-    MsWeaponName(r->h0, r->b4, 0, &r->h0C);
+    r->nameId = MsWeaponNameNum(r);
+    MsWeaponName(r->nameId, r->owner, 0, &r->fC);
 }
 
 int MsApUp(int idx, BtlChr *c, int v, int r) {
@@ -237,7 +238,7 @@ int MsApUp(int idx, BtlChr *c, int v, int r) {
                 add <<= (c->f37E >> 4) & 1;
             }
         }
-        btlgetdata.next[idx] = MsCheckRange(btlgetdata.next[idx] + add, 0, 999999999);
+        btlgetdata.nextAP[idx] = MsCheckRange(btlgetdata.nextAP[idx] + add, 0, 999999999);
     }
     return r;
 }
@@ -252,28 +253,6 @@ typedef struct {
     s8 f42;
     s8 f43;
 } ItemGS;
-
-typedef struct {
-    u8 pad0[0xCC];
-    s32 fCC;
-} W5BufGil;
-
-typedef struct {
-    u16 gil;
-    u16 ap;
-    u16 ap_ok;
-    u8 pad6[2];
-    u8 rate[2];
-    u8 padA;
-    u8 wep_rate;
-    u16 item[4];
-    u8 cnt[4];
-    u16 item_ok[4];
-    u8 cnt_ok[4];
-    u8 pad24[6];
-    u16 bribe_item;
-    u8 bribe_cnt;
-} MonDropData;
 
 void MsGetItem(int a0, BtlChr *a1, MonDropData *a2, int a3, int a4) {
     u16 *item_id;
@@ -310,8 +289,8 @@ void MsGetItem(int a0, BtlChr *a1, MonDropData *a2, int a3, int a4) {
             int cnt = MsCheckRange((int)((a2->bribe_cnt * sqrtf((float)*(s32 *)((u8 *)a1 + 0x3C8)) * 0.0625f * ((r1 % 11) + 20)) / 25.0f + (r2 & 1)), 1, 99);
             func_001DC968(a2->bribe_item, cnt, &btlgetdata);
         } else {
-            W5BufGil *bg = (W5BufGil *)&btlgetdata;
-            bg->fCC = MsCheckRange(bg->fCC + gil * r, 0, 999999999);
+            BattleRewards *bg = &btlgetdata;
+            bg->gil = MsCheckRange(bg->gil + gil * r, 0, 999999999);
             for (i = 0; i < 2; i++) {
                 if (brnd(10) % 255 < a2->rate[i] || (((ItemGS *)&D_003172F0)->f3A != 0 && a2->rate[i] != 0)) {
                     int rare;
@@ -341,7 +320,7 @@ void MsGetItem(int a0, BtlChr *a1, MonDropData *a2, int a3, int a4) {
             }
         }
         if (brnd(10) % 255 < a2->wep_rate || (((ItemGS *)&D_003172F0)->f3A != 0 && a2->wep_rate != 0)) {
-            func_001DCAD8(a0, (u8 *)a2, &btlgetdata);
+            func_001DCAD8(a0, a2, &btlgetdata);
         }
     }
 }
@@ -355,30 +334,30 @@ s32 func_001DD2D0(s32 arg0, s32 arg1, s32 arg2) {
     if (arg0 != 0) {
         temp_2 = func_001DCA38(&btlgetdata);
         if (temp_2 >= 0) {
-            var_16 = (void *)((temp_2 * 0x16) + btlgetdata.padFE);
+            var_16 = &btlgetdata.equipment[temp_2];
         }
     } else {
         for (var_5 = 0; var_5 < 0xC8; var_5++) {
             SaveEquipment *temp_2_2 = &D_0031D96C[var_5];
-            if (temp_2_2->b2 == 0) {
+            if (temp_2_2->occupied == 0) {
                 var_16 = temp_2_2;
                 break;
             }
         }
     }
     if (var_16 != NULL) {
-        var_16->h0 = arg2;
-        var_16->b2 = 1;
-        var_16->b3 = 0;
-        var_16->b4 = arg1;
-        var_16->b5 = 0;
-        var_16->b6 = 0xFF;
+        var_16->nameId = arg2;
+        var_16->occupied = 1;
+        var_16->flags = 0;
+        var_16->owner = arg1;
+        var_16->kind = 0;
+        var_16->equippedBy = 0xFF;
         var_16->b8 = 1;
         var_16->b9 = 1;
         var_16->bA = 0;
         var_16->slots = 1;
         for (var_5 = 0; var_5 < 4; var_5++) {
-            var_16->fE[var_5] = 0xFF;
+            var_16->abilities[var_5] = 0xFF;
         }
         return 0;
     }
@@ -410,20 +389,20 @@ void func_001DD520(void) {
     }
 }
 
-W5Buf *func_001DD578(int a)
+BattleRewards *func_001DD578(int a)
 {
     func_001DD5F8(a, &btlgetdata);
     return &btlgetdata;
 }
 
-W5Buf *MsFieldItemGetMes(int a)
+BattleRewards *MsFieldItemGetMes(int a)
 {
     func_001DC7F0(&btlgetdata_mes, 0xB);
     func_001DD5F8(a, &btlgetdata_mes);
     return &btlgetdata_mes;
 }
 
-void func_001DD5F8(int idx, W5Buf *buf)
+void func_001DD5F8(int idx, BattleRewards *buf)
 {
     u8 *ent;
     int slot;
@@ -434,23 +413,23 @@ void func_001DD5F8(int idx, W5Buf *buf)
         func_001DC968(*(u16 *)(ent + 2), ent[1], buf);
         break;
     case 10:
-        ((u8 *)buf)[0xD1] = 1; /* DEBT(CAST): untyped W5Buf fields */
-        *(u16 *)((u8 *)buf + 0xEC) = *(u16 *)(ent + 2);
+        buf->hasKeyItem = 1;
+        buf->keyItemId = *(u16 *)(ent + 2);
         break;
     case 5:
         slot = func_001DCA38(buf);
         if (slot >= 0) {
             u8 *wrom = (u8 *)MsGetExcelData(*(u16 *)(ent + 2), D_00662E08, 0);
-            SaveEquipment *w = (SaveEquipment *)((u8 *)buf + 0xFE + slot * 0x16);
+            SaveEquipment *w = &buf->equipment[slot];
             int slots;
             int n;
             int i;
 
-            w->b2 = 1;
-            w->b3 = wrom[0];
-            w->b4 = wrom[1];
-            w->b5 = wrom[2];
-            w->b6 = 0xFF;
+            w->occupied = 1;
+            w->flags = wrom[0];
+            w->owner = wrom[1];
+            w->kind = wrom[2];
+            w->equippedBy = 0xFF;
             w->b8 = wrom[4];
             w->b9 = wrom[5];
             w->bA = wrom[6];
@@ -461,7 +440,7 @@ void func_001DD5F8(int idx, W5Buf *buf)
                 if (ab == 0) {
                     ab = 0xFF;
                 }
-                w->fE[i] = ab;
+                w->abilities[i] = ab;
                 if (ab != 0xFF) {
                     n++;
                 }
@@ -470,12 +449,12 @@ void func_001DD5F8(int idx, W5Buf *buf)
                 slots = n;
             }
             w->slots = slots;
-            w->h0 = MsWeaponNameNum(w);
-            MsWeaponName(w->h0, w->b4, 0, &w->fC);
+            w->nameId = MsWeaponNameNum(w);
+            MsWeaponName(w->nameId, w->owner, 0, &w->fC);
         }
         break;
     default:
-        *(s32 *)((u8 *)buf + 0xCC) += ent[1] * 100;
+        buf->gil += ent[1] * 100;
         break;
     }
 }

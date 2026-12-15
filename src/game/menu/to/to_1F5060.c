@@ -31,10 +31,10 @@ void *func_001F50F8(void *list, int id, int x, int y, int d)
 
 void *TOAdpMenuIconWeaponName2(void *list, SaveEquipment *it, int x, int y, int d)
 {
-    u8 *text = (u8 *)MsWeaponName(it->h0, it->b4, MsGetSaveConfigHiragana(), 0);
-    list = TOAddPktMenuIcon(list, x + 0xC, y + 1, it->b5 + it->b4 * 2 + 1);
+    u8 *text = (u8 *)MsWeaponName(it->nameId, it->owner, MsGetSaveConfigHiragana(), 0);
+    list = TOAddPktMenuIcon(list, x + 0xC, y + 1, it->kind + it->owner * 2 + 1);
     list = func_001F41C0(list, text, x + 0x1D, y + 1, d);
-    if (it->b4 == it->b6) {
+    if (it->owner == it->equippedBy) {
         list = TOAddPktMenuIcon(list, x + 0xC, y + 1, 0x31);
     }
     return list;
@@ -47,9 +47,9 @@ void *func_001F5290(void *list, int id, int x, int y, int d)
     int y1 = y + 1;
     u8 *text = (u8 *)func_001C0040(id);
 
-    list = TOAddPktMenuIcon(list, x + 0xC, y1, (it->b5 + it->b4 * 2 + 1) & 0xFF);
+    list = TOAddPktMenuIcon(list, x + 0xC, y1, (it->kind + it->owner * 2 + 1) & 0xFF);
     list = func_001F41C0(list, text, x + 0x1D, y1, d);
-    if (it->b4 == it->b6) {
+    if (it->owner == it->equippedBy) {
         list = TOAddPktMenuIcon(list, x + 0xC, y1, 0x31);
     }
     return list;

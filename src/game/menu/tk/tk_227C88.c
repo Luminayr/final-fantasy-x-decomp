@@ -99,7 +99,7 @@ SaveEquipment *TkSetLegendAbility(int id)
     list = MsGetSaveWeaponList(id, -1, 0, &count);
     for (; count > 0; count--, list++) {
         w = MsGetSaveWeapon(*list, &idx);
-        if (((w->b3 >> 2) & 1) && w->b4 == id) {
+        if (((w->flags >> 2) & 1) && w->owner == id) {
             func_002EF240(D_005713E0, id);
             return w;
         }
@@ -180,7 +180,7 @@ int func_00227FD8(int id, int sel)
     rec = TkSetLegendAbility(id);
     if (rec != 0) {
         if (src != 0) {
-            dst = rec->fE;
+            dst = rec->abilities;
             for (i = 0; i < 4; i++) {
                 *dst++ = *src++;
             }

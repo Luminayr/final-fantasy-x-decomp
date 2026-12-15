@@ -1143,10 +1143,10 @@ void MsSetRamChrAbility(int id, BtlChr *chr) {
                 break;
             case 7:
                 for (j = 0; j < 200; j++) {
-                    if (D_003194D0.equipment[j].b2 != 0 &&
-                        D_003194D0.equipment[j].b5 == 0 &&
-                        D_003194D0.equipment[j].b4 == id &&
-                        !((D_003194D0.equipment[j].b3 >> 1) & 1)) {
+                    if (D_003194D0.equipment[j].occupied != 0 &&
+                        D_003194D0.equipment[j].kind == 0 &&
+                        D_003194D0.equipment[j].owner == id &&
+                        !((D_003194D0.equipment[j].flags >> 1) & 1)) {
                         has = 1;
                         break;
                     }
@@ -1154,10 +1154,10 @@ void MsSetRamChrAbility(int id, BtlChr *chr) {
                 break;
             case 15:
                 for (j = 0; j < 200; j++) {
-                    if (D_003194D0.equipment[j].b2 != 0 &&
-                        D_003194D0.equipment[j].b5 == 1 &&
-                        D_003194D0.equipment[j].b4 == id &&
-                        !((D_003194D0.equipment[j].b3 >> 1) & 1)) {
+                    if (D_003194D0.equipment[j].occupied != 0 &&
+                        D_003194D0.equipment[j].kind == 1 &&
+                        D_003194D0.equipment[j].owner == id &&
+                        !((D_003194D0.equipment[j].flags >> 1) & 1)) {
                         has = 1;
                         break;
                     }
@@ -1280,7 +1280,7 @@ void func_001BA720(int id) {
 
         for (i = 0; i < 0xC8; i++) {
             SaveEquipment *p = &D_0031D96C[i];
-            if (p->b2 != 0 && p->b5 == k && p->b4 == id && !((p->b3 >> 1) & 1)) {
+            if (p->occupied != 0 && p->kind == k && p->owner == id && !((p->flags >> 1) & 1)) {
                 *dst++ = i + 0x5000;
             }
         }

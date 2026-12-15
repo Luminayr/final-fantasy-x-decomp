@@ -239,8 +239,8 @@ void MsEquipSaveWeapon(int arg, int which, int id) {
     u8 old;
     id &= 0xFFF;
     if (which == 0) old = p->f2D; else old = p->f2E;
-    if (old != 0xFF) MsGetSaveWeapon(old, 0)->b6 = 0xFF;
-    if (id != 0xFF) MsGetSaveWeapon(id, 0)->b6 = slot;
+    if (old != 0xFF) MsGetSaveWeapon(old, 0)->equippedBy = 0xFF;
+    if (id != 0xFF) MsGetSaveWeapon(id, 0)->equippedBy = slot;
     if (which == 0) p->f2D = id; else p->f2E = id;
 }
 
@@ -248,7 +248,7 @@ int func_001C0040(int a) {
     int k = MsGetSaveConfigHiragana();
     SaveEquipment *p = MsGetSaveWeapon(a, 0);
     if (p != 0) {
-        return MsWeaponName(p->h0, p->b4, k, 0);
+        return MsWeaponName(p->nameId, p->owner, k, 0);
     }
     return 0;
 }
@@ -282,7 +282,7 @@ int MsGetSaveWeaponModel(int id) {
 
 int MsGetSaveWeaponAmount(int *out) {
     SaveData *s = &D_003194D0;
-    u8 *p = &s->equipment[0].b3;
+    u8 *p = &s->equipment[0].flags;
     int used = 0;
     int n = 0;
     int i;
@@ -303,15 +303,15 @@ int MsGetSaveWeaponAmount(int *out) {
 void MsInitSaveWeaponEquipFlag(void) {
     int i;
     for (i = 0; i < 200; i++) {
-        D_003194D0.equipment[i].b6 = 0xFF;
+        D_003194D0.equipment[i].equippedBy = 0xFF;
     }
     for (i = 0; i < 18; i++) {
         SaveData *s = &D_003194D0;
         if (s->slot[i].f2D != 0xFF) {
-            s->equipment[s->slot[i].f2D].b6 = i;
+            s->equipment[s->slot[i].f2D].equippedBy = i;
         }
         if (s->slot[i].f2E != 0xFF) {
-            s->equipment[s->slot[i].f2E].b6 = i;
+            s->equipment[s->slot[i].f2E].equippedBy = i;
         }
     }
 }
@@ -322,20 +322,20 @@ u16 *MsGetSaveWeaponList(int chr, int kind, int unequipped, int *out) {
     int i;
     for (i = 0; i < 200; i++, p++) {
         int ok = 1;
-        if (p->b2 != 0) {
-            if (((p->b3 >> 1) & 1) && chr < 8) {
+        if (p->occupied != 0) {
+            if (((p->flags >> 1) & 1) && chr < 8) {
                 continue;
             }
-            if (p->b4 != chr && chr >= 0) {
+            if (p->owner != chr && chr >= 0) {
                 ok = 0;
             }
-            if (unequipped != 0 && p->b6 != 0xFF) {
+            if (unequipped != 0 && p->equippedBy != 0xFF) {
                 ok = 0;
             }
-            if (kind == 0 && p->b5 != 0) {
+            if (kind == 0 && p->kind != 0) {
                 ok = 0;
             }
-            if (kind == 1 && p->b5 != 1) {
+            if (kind == 1 && p->kind != 1) {
                 ok = 0;
             }
         }
@@ -353,8 +353,8 @@ int func_001C0318(int id) {
     SaveEquipment *e;
     if (id != 0xFF) {
         e = MsGetSaveWeapon(id, 0);
-        if (e->b2 != 0) {
-            e->b2 = 0;
+        if (e->occupied != 0) {
+            e->occupied = 0;
             if ((id >> 12) != 7) {
                 int i;
                 id &= 0xFFF;
@@ -397,35 +397,35 @@ int func_001C03B0(int id1, int id2)
         for (i = 0; i < 18; i++) {
             if (D_003194D0.slot[i].f2D == id1) {
                 if (ok != 0) {
-                    w2->b6 = i;
+                    w2->equippedBy = i;
                     D_003194D0.slot[i].f2D = id2;
                 } else {
-                    w2->b6 = 0xFF;
+                    w2->equippedBy = 0xFF;
                     D_003194D0.slot[i].f2D = 0xFF;
                 }
             } else if (D_003194D0.slot[i].f2D == id2) {
                 if (ok != 0) {
-                    w1->b6 = i;
+                    w1->equippedBy = i;
                     D_003194D0.slot[i].f2D = id1;
                 } else {
-                    w1->b6 = 0xFF;
+                    w1->equippedBy = 0xFF;
                     D_003194D0.slot[i].f2D = 0xFF;
                 }
             }
             if (D_003194D0.slot[i].f2E == id1) {
                 if (ok != 0) {
-                    w2->b6 = i;
+                    w2->equippedBy = i;
                     D_003194D0.slot[i].f2E = id2;
                 } else {
-                    w2->b6 = 0xFF;
+                    w2->equippedBy = 0xFF;
                     D_003194D0.slot[i].f2E = 0xFF;
                 }
             } else if (D_003194D0.slot[i].f2E == id2) {
                 if (ok != 0) {
-                    w1->b6 = i;
+                    w1->equippedBy = i;
                     D_003194D0.slot[i].f2E = id1;
                 } else {
-                    w1->b6 = 0xFF;
+                    w1->equippedBy = 0xFF;
                     D_003194D0.slot[i].f2E = 0xFF;
                 }
             }
@@ -439,10 +439,10 @@ int func_001C0598(SaveEquipment *src) {
     SaveEquipment *p = D_0031D96C;
     int i;
     for (i = 0; i < 200; i++, p++) {
-        if (p->b2 == 0) {
+        if (p->occupied == 0) {
             *p = *src;
-            p->b2 = 1;
-            p->b6 = 0xFF;
+            p->occupied = 1;
+            p->equippedBy = 0xFF;
             return 0x5000 + i;
         }
     }

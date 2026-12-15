@@ -86,15 +86,6 @@ typedef struct {
 } RamPartyView;
 
 typedef struct {
-    u8 pad00[0x8];
-    u8 f08;
-    u8 f09;
-    u8 f0A;
-    u8 pad0B[0x3];
-    u16 f0E[4];
-} RamWeaponView;
-
-typedef struct {
     u8 pad00[0x10];
     u8 f10;
     u8 f11;
@@ -116,7 +107,7 @@ typedef struct {
 
 void MsSetRamChrParam(int chr_id)
 {
-    RamWeaponView *wpn[2];
+    SaveEquipment *wpn[2];
     BtlChr *chr = MsGetChr(chr_id);
     RamChrSub *sub = (RamChrSub *)((u8 *)chr + 0x200);
     RamPartyView *p = &((RamPartyView *)D_0031EA9C)[chr_id];
@@ -138,7 +129,7 @@ void MsSetRamChrParam(int chr_id)
     sub->f53 = p->f2E;
 
     for (i = 0; i < 2; i++) {
-        wpn[i] = (RamWeaponView *)MsGetSaveWeapon(chr->item252[i], 0);
+        wpn[i] = MsGetSaveWeapon(chr->item252[i], 0);
     }
 
     sub->f81 = 1;
@@ -177,12 +168,12 @@ void MsSetRamChrParam(int chr_id)
     for (i = 0; i < 2; i++) {
         if (wpn[i] != 0) {
             if (i == 0) {
-                sub->f81 = wpn[0]->f08;
-                sub->f87 = wpn[0]->f09;
+                sub->f81 = wpn[0]->b8;
+                sub->f87 = wpn[0]->b9;
             }
-            sub->f98 += wpn[i]->f0A;
+            sub->f98 += wpn[i]->bA;
             for (j = 0; j < 4; j++) {
-                u16 ab = wpn[i]->f0E[j];
+                u16 ab = wpn[i]->abilities[j];
                 if (ab != 0 && ab != 0xFF) {
                     RamAutoAbView *a = (RamAutoAbView *)MsGetExcelData(ab & 0xFFF, D_003172F0.p74, 0);
                     sub->f99 |= a->f11;

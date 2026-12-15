@@ -92,8 +92,8 @@ void func_00237BE0(Task *t)
 int func_00237C88(int a0) {
     s32 buf;
     SaveEquipment *p = MsGetSaveWeapon(a0, &buf);
-    int b4 = p->b4;
-    int b5 = p->b5;
+    int b4 = p->owner;
+    int b5 = p->kind;
     int old1C = TkMenuGetHP(b4);
     int old20 = TkMenuGetMP(b4);
     int b2D2E;
@@ -122,8 +122,8 @@ int func_00237C88(int a0) {
 void func_00237D88(int a0) {
     s32 buf;
     SaveEquipment *p = MsGetSaveWeapon(a0, &buf);
-    int b5 = p->b5;
-    int b4 = p->b4;
+    int b5 = p->kind;
+    int b4 = p->owner;
 
     if (b5 != 0) {
         TkMenuGetArmor(b4);
@@ -134,23 +134,10 @@ void func_00237D88(int a0) {
     TkMsSetSaveParam(b4);
 }
 
-void *func_00237E00(int a)
+SaveEquipment *func_00237E00(int a)
 {
     return func_00228220(a & 0xFFF, D_00694090);
 }
-
-typedef struct WeaponRec {
-    u16 h0;
-    u8 b2;
-    u8 b3;
-    u8 b4;
-    u8 b5;
-    u8 b6;
-    u8 pad7[4];
-    u8 bB;
-    u16 fC;
-    u16 fE[4];
-} WeaponRec;
 
 extern s32 D_00694088;
 int func_002664D8(int a, int b, int c);
@@ -159,19 +146,19 @@ void func_00226800(int a, int x, int y, int d);
 void func_00226E90(FlagRec *rect);
 void func_00226A40(int a, int b, int c, int d);
 
-void func_00237E28(int x, int y, WeaponRec *w)
+void func_00237E28(int x, int y, SaveEquipment *w)
 {
     int i = 0;
     int cy = y;
 
-    for (; i < w->bB; i++) {
+    for (; i < w->slots; i++) {
         func_00226D88(x, cy, 0x10);
         func_00226E10(x + D_00325878[0] + 0x58, cy + D_00325878[1], 0xD7);
         cy += 0x20;
     }
     cy = y;
     for (i = 0; i < 4; i++, cy += 0x20) {
-        u16 abil = w->fE[i];
+        u16 abil = w->abilities[i];
         if (abil != 0 && abil != 0xFF) {
             func_00226800(abil, x, cy, 0);
         }
@@ -182,8 +169,8 @@ void func_00237F28(Task *t, int is_buy)
 {
     s32 buf0;
     s32 buf1;
-    WeaponRec *cur;
-    WeaponRec *eq;
+    SaveEquipment *cur;
+    SaveEquipment *eq;
     U4IdList *list;
     int eq_idx;
 
@@ -197,15 +184,15 @@ void func_00237F28(Task *t, int is_buy)
         int idx = t->selection;
         u32 ptr = 0x1D57300;
         ptr = (u32)(idx * 4) + ptr;
-        cur = (WeaponRec *)MsGetSaveWeapon(*(u16 *)ptr, &buf0);
+        cur = MsGetSaveWeapon(*(u16 *)ptr, &buf0);
     }
-    if (cur->b5 != 0) {
+    if (cur->kind != 0) {
         eq_idx = TkMenuGetArmor(D_00694084);
     } else {
         eq_idx = TkMenuGetWeapon(D_00694084);
     }
     if (eq_idx != 0xFF) {
-        eq = (WeaponRec *)MsGetSaveWeapon(eq_idx, &buf1);
+        eq = MsGetSaveWeapon(eq_idx, &buf1);
     } else {
         eq = 0;
     }
@@ -246,19 +233,17 @@ void func_00237F28(Task *t, int is_buy)
     }
 }
 
-/* DEBT(TYPE): old-style definition; func_002383F8 calls with 0 args */
-int func_002381F0(w)
-    WeaponRec *w;
+int func_002381F0(SaveEquipment *w)
 {
     register int sum __asm__("$18") = 0; /* DEBT(REG): ee-gcc permutes s0/s1/s3/s4 */
     int i = 0;
-    register int empty __asm__("$16") = w->bB;
+    register int empty __asm__("$16") = w->slots; /* DEBT(REG): keep the empty slot count in s0 across ability lookups. */
     int slots = empty;
     int price;
 
     if (empty != 0) {
         do {
-            u16 abil = w->fE[i];
+            u16 abil = w->abilities[i];
 
             if (abil != 0xFF && abil != 0) {
                 int *e = (int *)func_00228220(abil & 0xFFF, D_00694088);
@@ -277,19 +262,18 @@ int func_002381F0(w)
     return price;
 }
 
-int func_002382D0(int arg0)
+int func_002382D0(SaveEquipment *w)
 {
-    WeaponRec *w = (WeaponRec *)arg0; /* DEBT(CAST): v5.h declares int */
     register int sum __asm__("$18") = 0; /* DEBT(REG): ee-gcc permutes s0/s1/s3/s4 (same as func_002381F0) */
     int i = 0;
-    register int empty __asm__("$16") = w->bB;
+    register int empty __asm__("$16") = w->slots; /* DEBT(REG): keep the empty slot count in s0 across ability lookups. */
     int slots = empty;
     int price;
     int flags;
 
     if (empty != 0) {
         do {
-            u16 abil = w->fE[i];
+            u16 abil = w->abilities[i];
 
             if (abil != 0xFF && abil != 0) {
                 int *e = (int *)func_00228220(abil & 0xFFF, D_00694088);
@@ -302,25 +286,20 @@ int func_002382D0(int arg0)
     }
     price = func_002664D8(sum, slots, empty < 0 ? 0 : empty);
     price = func_00266DC8(D_00694080, price);
-    flags = w->b3;
+    flags = w->flags;
     if ((((u8)flags >> 2) & 1) || (((u8)flags >> 3) & 1) || (flags & 1)) {
         price = 0;
     }
     return price;
 }
 
-/* DEBT(FAKE) */
-s32 func_002383F8(void *weapon) {
-    register s32 v0 __asm__("$2");
-    s32 temp_16;
-
-    v0 = D_00693FF4;
-    if (v0 == 0) {
-        __asm__ volatile("" : "=r"(v0));
+s32 func_002383F8(SaveEquipment *weapon) {
+    s32 price;
+    if (D_00693FF4 == 0) {
         return 0;
     }
-    temp_16 = func_002381F0();
-    return MsGetGIL() >= temp_16;
+    price = func_002381F0(weapon);
+    return MsGetGIL() >= price;
 }
 
 void func_00238440(Task *t)
@@ -332,7 +311,7 @@ void func_00238440(Task *t)
         if (t->selection >= 0) {
             U4IdList *l = func_00228220(D_00694080, D_0069408C);
 
-            D_00694084 = ((u8 *)func_00237E00(l->ids[t->selection]))[4]; /* DEBT(CAST): record with a byte at 4 */
+            D_00694084 = func_00237E00(l->ids[t->selection])->owner;
         }
     }
 }
@@ -346,7 +325,7 @@ void func_00226A40(int a, int b, int c, int d);
 void func_002384D8(int address,int x,int y,int index,int fixed,int ids)
 {
     FlagRec rect;
-    void *weapon;
+    SaveEquipment *weapon;
     int value;
     WeaponList *list=(WeaponList *)address;
     if (!fixed) y-=list->scroll/128;
@@ -460,8 +439,8 @@ void func_00238968(Task *t)
             tbl += t->selection;
             if (tbl->h0 != 0) {
                 r = MsGetSaveWeapon(tbl->h0, buf);
-                if (r->b2 != 0) {
-                    D_00694084 = r->b4;
+                if (r->occupied != 0) {
+                    D_00694084 = r->owner;
                 }
             }
         }
@@ -472,7 +451,7 @@ void func_00238A08(int address,int x,int y,int index,int fixed, int unused)
 {
     FlagRec rect;
     s32 count;
-    void *weapon;
+    SaveEquipment *weapon;
     SysEntry *entry=(SysEntry *)0x1D57300;
     WeaponList *list=(WeaponList *)address;
     if (!fixed) y-=list->scroll/128;
@@ -486,7 +465,7 @@ void func_00238A08(int address,int x,int y,int index,int fixed, int unused)
         if(entry->h0) {
             int value;
             weapon=MsGetSaveWeapon(entry->h0,&count);
-            value=func_002382D0((int)weapon);
+            value=func_002382D0(weapon);
             func_00226D00(x+D_003261DC-D_003261B8[0],y+D_003261B8[1],value,0x25);
             func_00226A40((int)weapon,x,y,!entry->b3);
         }
@@ -685,7 +664,7 @@ Task *func_002390D8(Task *src)
     t->canClose = func_002390D0;
     tbl += src->selection;
     MENU_SHOP(t)->item = (s32)func_00237E00(tbl[1]);
-    MENU_SHOP(t)->price = func_002381F0(MENU_SHOP(t)->item);
+    MENU_SHOP(t)->price = func_002381F0((SaveEquipment *)MENU_SHOP(t)->item);
     MENU_SHOP(t)->owned = 1;
     MENU_SHOP(t)->gil = MsGetGIL();
     t->selection = 1;
@@ -801,7 +780,7 @@ Task *func_002393D8(Task *src)
     t->canClose = func_002393D0;
     t->layer = 4;
     MENU_SHOP(t)->item = (s32)MsGetSaveWeapon(id, &pos);
-    MENU_SHOP(t)->price = func_002382D0(MENU_SHOP(t)->item);
+    MENU_SHOP(t)->price = func_002382D0((SaveEquipment *)MENU_SHOP(t)->item);
     MENU_SHOP(t)->owned = 1;
     MENU_SHOP(t)->gil = MsGetGIL();
     MENU_SHOP(t)->inventoryIndex = id;
@@ -839,7 +818,7 @@ void func_002394F8(void)
     ids = MsGetSaveWeaponList(-1, -1, 0, &count);
     D_00693FF4 = 0;
     for (i = 0; i < count; i++, ids++) {
-        if (MsGetSaveWeapon(*ids, &buf)->b2 == 0) {
+        if (MsGetSaveWeapon(*ids, &buf)->occupied == 0) {
             D_00693FF4 = 1;
             break;
         }
@@ -848,10 +827,10 @@ void func_002394F8(void)
         int id = list->ids[i];
 
         if (id != 0) {
-            WeaponRec *w = func_00237E00(id);
+            SaveEquipment *w = func_00237E00(id);
 
-            w->b6 = 0xFF;
-            MsSetWeaponName((W5Rec *)w); /* DEBT(CAST): WeaponRec and W5Rec describe the same record */
+            w->equippedBy = 0xFF;
+            MsSetWeaponName(w);
         } else {
             break;
         }
@@ -1225,9 +1204,9 @@ again:
             if (id != 0) {
                 s32 buf;
                 SaveEquipment *w = MsGetSaveWeapon(id, &buf);
-                if (((w->b3 >> 2) & 1) || ((w->b3 >> 3) & 1) || (w->b3 & 1)) {
+                if (((w->flags >> 2) & 1) || ((w->flags >> 3) & 1) || (w->flags & 1)) {
                     msg = TkMenuMainMes(0x36);
-                } else if (w->b5 != 0) {
+                } else if (w->kind != 0) {
                     msg = TkMenuMainMes(0x35);
                 } else {
                     msg = TkMenuMainMes(0x34);
@@ -1271,7 +1250,7 @@ again:
             __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after SndSepPlaySimple. */
             tbl = SYS_TBL;
             id = *(u16 *)&tbl[D_00693FD4->selection];
-            price = func_002382D0((s32)MsGetSaveWeapon(id, &buf));
+            price = func_002382D0(MsGetSaveWeapon(id, &buf));
             func_001C0318(id);
             MsPayGIL(-price);
         }

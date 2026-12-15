@@ -68,7 +68,7 @@ extern int D_00693FF4;
 extern s16 D_00693A74;
 extern s16 D_00693A76;
 extern u16 D_0069BCE4;
-extern int func_002381F0();
+int func_002381F0(SaveEquipment *w);
 extern int TODapsPrintf();
 void TODapsSetPos(int x, int y);
 s32 func_0014B0A0(void);
