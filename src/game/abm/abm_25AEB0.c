@@ -669,9 +669,8 @@ void func_0025C350(void)
 
         tex = D_003276C0[ent->sizeIndex];
         hd = tex + *(s16 *)(tex + 0x10);
-        vt = hd + 0x20;
+        vt = 0x20 + hd;
         /* DEBT(FAKE): Give hd priority over the vertex pointers during register allocation. */
-        __asm__("" : : "r"(hd));
         __asm__ volatile("sq       $0, 0x0(%0)\n"
                          "sq       $0, 0x10(%0)\n"
                          "sq       $0, 0x20(%0)\n"
@@ -935,8 +934,6 @@ void func_0025CB68(void)
     OpMdDrawReq param;
     u8 *base = (u8 *)lpamng;
     u8 *mdl = D_00338260;
-    register float *view __asm__("$11");
-    register float *placement __asm__("$9");
     u8 *mat;
     float s;
 
@@ -945,8 +942,6 @@ void func_0025CB68(void)
     param.color.channel[3] = *(u8 *)(base + 0x11575) >> 1;
     param.drawId = 0x48;
     param.workBuffer = (void *)0x01F00000;
-    view = viewMatrix;
-    placement = placementMatrix;
     param.specular = 0;
     param.x0A = 0;
     param.geometry.tables.normals = 0;
@@ -954,8 +949,8 @@ void func_0025CB68(void)
     param.textureOffsets.packed = 0;
     param.uv.packed = 0;
     param.x40 = 0;
-    param.matrix = view;
-    param.secondMatrix = placement;
+    param.matrix = viewMatrix;
+    param.secondMatrix = placementMatrix;
     param.localMatrix = 0;
     param.lightPositions = 0;
     param.lightColors = 0;
@@ -964,7 +959,7 @@ void func_0025CB68(void)
                      "sq       $0, 0x20(%0)\n"
                      "sq       $0, 0x30(%0)"
                      :
-                     : "r"(placement)
+                     : "r"(placementMatrix)
                      : "memory");
     placementMatrix[14] = 12800.0f;
     placementMatrix[15] = 1.0f;
@@ -1013,7 +1008,7 @@ void func_0025CB68(void)
                      "sqc2     $vf26, 0x20(%2)\n"
                      "sqc2     $vf27, 0x30(%2)"
                      :
-                     : "r"(mat), "r"(modelMatrix), "r"(view)
+                     : "r"(mat), "r"(modelMatrix), "r"(viewMatrix)
                      : "memory");
     op1_md_draw((OmdH *)mdl, &param);
 }
@@ -2091,13 +2086,13 @@ void func_0025EDA0(void)
     float v1[4] __attribute__((aligned(16)));
     u8 clip[(ABM_GRID_ROWS + 1) * ABM_GRID_STRIDE];
     AbmGridVtx *dst;
-    register u8 *cp __asm__("$5");
     u8 *clip0;
     u8 *out;
     float *v1p;
     float z0;
     int y;
     int x;
+    u8 *cp;
 
     v0[2] = 0.0f;
     v0[3] = 1.0f;
@@ -2492,7 +2487,6 @@ void func_0025F770(void)
     float placementMatrix[16] __attribute__((aligned(16)));
     OpMdDrawReq param;
     float *view;
-    register float *placement __asm__("$6");
     int flags;
     GlobalWork **manager = &lpamng;
     SaveMenu *menu = MsGetSaveMenu();
@@ -2500,10 +2494,9 @@ void func_0025F770(void)
     param.flags = 0x34;
     flags = 0x01F00000;
     view = viewMatrix;
-    placement = placementMatrix;
     param.color.packed = 0x40808080;
     param.workBuffer = (void *)flags;
-    param.secondMatrix = placement;
+    param.secondMatrix = placementMatrix;
     param.specular = 0;
     param.x0A = 0;
     param.geometry.tables.normals = 0;
@@ -2520,7 +2513,7 @@ void func_0025F770(void)
                      "sq       $0, 0x20(%0)\n"
                      "sq       $0, 0x30(%0)"
                      :
-                     : "r"(placement)
+                     : "r"(placementMatrix)
                      : "memory");
     placementMatrix[14] = 16640.0f;
     placementMatrix[15] = 1.0f;

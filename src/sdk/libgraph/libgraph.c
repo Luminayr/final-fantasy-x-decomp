@@ -760,9 +760,8 @@ int func_002DADD0(GsStoreImage *sp, void *destination)
         break;
     }
 
-    __asm__("" : : "r"(rem_qwc));
 
-    if (rem_bytes != 0) {
+    if (0 != rem_bytes) {
         *(volatile unsigned long *)(((u32)&sp->gif.trxreg.value) | 0x20000000) =
             (unsigned long)(int)(sp->gif.trxreg.value & 0xFFF) | ((unsigned long)h_aligned << 32);
     }

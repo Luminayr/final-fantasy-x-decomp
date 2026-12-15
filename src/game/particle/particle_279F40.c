@@ -303,8 +303,7 @@ void func_0027A600(ScriptWork *base, ParticleShapeKey *k, T6_PrEnt *ctx)
     ofs = frame->offset;
     shapeWork.draw.packet = D_006A3BCC;
     D_006A3BCC = func_002CD590(shapePacketAt(data, ofs), &shapeWork.draw);
-    if (D_006A3BC4 == 0) {
-        __asm__("" : : "r"(k)); /* DEBT(ORDER): keep the key live until the playback step. */
+    if (0 == D_006A3BC4) {
         w->elapsed += k->frameStep;
         if (w->elapsed >= frame->duration) {
             u16 oldFrame = w->frame;

@@ -714,7 +714,7 @@ void func_002B7EA0(MdcHdr *model, void *view, float *min, float *max)
     float m[4][4];
     register OmdH *mesh __asm__("$16"); /* DEBT(REG): hold the OMD base while resolving the vertex table. */
     register Vec4 *v __asm__("$17"); /* DEBT(REG): preserve the vertex cursor across the matrix call. */
-    register int k __asm__("$18"); /* DEBT(REG): count down vertices in the VU loop delay slot. */
+    int k; /* DEBT(REG): count down vertices in the VU loop delay slot. */
     register MdcModelEntry *part __asm__("$19"); /* DEBT(REG): retain the entry across matrix calls. */
     int n;
 
@@ -1465,7 +1465,7 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
     }
     MODEL_RENDER(spr)->orderingTable = D_006F3B20;
     {
-        register u32 ptByte __asm__("$4") = (u8)prim->ptype; /* DEBT(REG): keep the type byte live through the DMA wait in $4. */
+        u32 ptByte = (u8)prim->ptype; /* DEBT(REG): keep the type byte live through the DMA wait in $4. */
         register s32 ptShift __asm__("$2"); /* DEBT(REG): sign-extend the type across the dispatch branch in $2. */
         OP_MD_WAIT_SPR_DMA(ptByte);
         ptShift = (s32)ptByte << 24;
@@ -1945,18 +1945,17 @@ next_prim:
             MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
         }
         {
-            register u32 *texTab __asm__("$9") = D_003F3900;
+            u32 *texTab = D_003F3900;
             u32 scrollU = opUvOffset(&reqBuf->uv.offset.u);
             u32 scrollV = opUvOffset(&reqBuf->uv.offset.v);
             OP_MD_OT_UV_SCROLL(spr2, texTab, scrollU, scrollV);
         }
         {
-            register u64 g50 __asm__("$3") = 0x5000000000008001ULL;
-            register u64 dma76 __asm__("$8") = 0x70000006ULL; /* DEBT(REG): stage the six-quadword DMA tag in t0 through packet setup. */
+            u64 dma76 = 0x70000006ULL; /* DEBT(REG): stage the six-quadword DMA tag in t0 through packet setup. */
             u64 p10;
             u64 six;
             MODEL_DRAW(spr)->dma[0] = dma76;
-            MODEL_DRAW(spr)->gif[0] = g50;
+            MODEL_DRAW(spr)->gif[0] = 0x5000000000008001ULL;
             MODEL_EXTRA(spr)->primitive.data = ((OmdExtendedGroup *)prim)->primitive;
             p10 = ((OmdExtendedGroup *)prim)->tex0;
             if (p10 == 0) {

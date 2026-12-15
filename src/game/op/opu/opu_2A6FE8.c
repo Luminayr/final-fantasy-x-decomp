@@ -2022,8 +2022,7 @@ void func_002B2730(s32);void op_ota_encount1_draw(void *arg0, void *slot)
         __asm__("" : "+r"(_a1) : "r"(surface), "r"(target)); /* DEBT(ORDER): prepare the target after loading the model */
         __asm__("" : "+r"(_a0) : "r"(_a1)); /* DEBT(ORDER): prepare the source script after the target */
         __asm__("" : "+r"(_t0) : "r"(_a0)); /* DEBT(ORDER): pass the work record after the source */
-        __asm__("" : "+r"(_a2) : "r"(_t0)); /* DEBT(ORDER): set the texture descriptor after the work record */
-        __asm__("" : "+r"(m) : "r"(_a2)); /* DEBT(ORDER): pass the output model last */
+        __asm__("" : "+r"(_a2), "+r"(m) : "r"(_t0), "r"(_a2)); /* DEBT(ORDER): set the texture descriptor after the work record */
         func_002A9F10(_a0, _a1, _a2, m, _t0);
     }
     func_002B0178(request, mem, pool, source, -1);

@@ -287,7 +287,6 @@ float func_002E89C0(float);
 float func_001AC458(s32 *dst, float *m, float *v, int unusedMode)
 {
     float out[4];
-    register double k __asm__("$17");
 
     __asm__ volatile("lqc2     $vf4, 0x0(%0)\n"
                      "lqc2     $vf5, 0x10(%0)\n"
@@ -305,9 +304,8 @@ float func_001AC458(s32 *dst, float *m, float *v, int unusedMode)
                      :
                      : "r"(m), "r"(v), "r"(out)
                      : "memory");
-    k = 16.0;
-    dst[0] = (s32)(out[0] * k);
-    dst[1] = (s32)(out[1] * k);
+    dst[0] = (s32)(out[0] * 16.0);
+    dst[1] = (s32)(out[1] * 16.0);
     dst[3] = (s32)out[3];
     dst[2] = (s32)out[2];
     return 1.0f / out[3];
@@ -451,7 +449,6 @@ void func_001AC750(float *dst, const float *org, float a, float b, float r)
     v1[0] = func_002E8648(a);
     v1[2] = func_002E89C0(a);
     p1 = v1;
-    __asm__ volatile("" : "+r"(p1));
     __asm__ volatile("mfc1     %0, %1\n"
                      "lqc2     $vf4, 0(%2)\n"
                      "vsub.zw  $vf4, $vf4, $vf4\n"

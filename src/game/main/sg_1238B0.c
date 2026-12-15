@@ -89,10 +89,9 @@ void func_00123C78(Quad *dst, const u8 *indices, int count, int stride)
     __asm__("lui %0, %%hi(D_00580E00)" : "=r"(vertices)); /* DEBT(FAKE) */
     __asm__ volatile("lw %0, %%lo(D_00580E00)(%0)" : "+r"(vertices) : : "memory");
     do {
-        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Keep memory accesses on their original side of the update of index. */
         index = *(const u16 *)indices;
-        indices += stride;
         vertex = (u8 *)((index << 4) + vertices);
+        indices += stride;
         __asm__ volatile("lqc2     $vf8, 0(%2)\n"
                          "vmulax.xyzw ACC, $vf4, $vf8x\n"
                          "vmadday.xyzw ACC, $vf5, $vf8y\n"

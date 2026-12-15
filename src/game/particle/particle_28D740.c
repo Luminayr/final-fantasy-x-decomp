@@ -349,10 +349,10 @@ void func_0028E148(u8 *base, u8 *param, T6_PrEnt *ctx)
         break;
     case 2:
         {
-            register u8 *p10 __asm__("$5");
+            u8 *p10;
             Vec4 *m3;
             VU0_MUL_MAT4(D_006A3930, mat, mat);
-            p10 = param + 0x10;
+            p10 = 0x10 + param;
             m3 = &mat[3];
             __asm__ volatile("lqc2     $vf10, 0(%0)\n"
                              "lqc2     $vf11, 0(%1)\n"
@@ -375,9 +375,9 @@ void func_0028E4A0(u8 *base, u8 *param, T6_PrEnt *ctx)
 {
     Vec4 mat[4];
     Vec4 v;
-    register s32 slot0 __asm__("$2") = ctx->slot[0]; /* DEBT(REG): form the work address from v0 before the VU0 transform */
-    u8 *mng60 = (u8 *)ppvMng + 0x60;
+    s32 slot0 = ctx->slot[0]; /* DEBT(REG): form the work address from v0 before the VU0 transform */
     u8 *b10 = base + 0x10;
+    u8 *mng60 = (u8 *)ppvMng + 0x60;
     u8 *dst = base + (slot0 + 0xA0);
     Vec4 *vp;
     u8 *b40;

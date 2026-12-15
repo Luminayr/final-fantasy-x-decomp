@@ -1275,7 +1275,6 @@ void func_0024DCD0(Task *t)
         {
             if (D_0069BE6C == 1) {
                 sel = D_0069BE6C;
-                __asm__("" : "+r"(sel));
                 if (i != t->selection) {
                     sel = 0;
                 }

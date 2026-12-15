@@ -730,9 +730,9 @@ void MsSetRamChr(int unused, int id)
     MsSetAutoStatus(c);
     if (params->currentHp <= 0 || (c->params.statusFlags & 1)) {
         u16 f = c->params.statusFlags | 1;
-        register s8 v2 __asm__("$3") = 2; /* DEBT(REG): write the initial death state from v1. */
-        c->params.statusFlags = f;
+        s8 v2 = 2; /* DEBT(REG): write the initial death state from v1. */
         c->condition.bytes.death = v2;
+        c->params.statusFlags = f;
     }
 }
 

@@ -127,7 +127,7 @@ void func_002D0AF0(Vec4 *output, const Vec4 *input, const Vec4 *axes)
 {
     Vec4 *dst;
     register const Vec4 *rows __asm__("$12"); /* DEBT(REG): rows in $12 holds the source row addresses for direction composition. */
-    register const Vec4 *basis __asm__("$11"); /* DEBT(REG): basis in $11 holds the reference basis used to compose the output directions. */
+    const Vec4 *basis; /* DEBT(REG): basis in $11 holds the reference basis used to compose the output directions. */
     register u32 scratch __asm__("$10"); /* DEBT(REG): scratch in $10 holds the scratchpad base used by the direction transform. */
     __asm__ volatile("lui %0, 0x7000" : "=r"(scratch));
     __asm__ volatile("move     %0, %3\n"
@@ -143,7 +143,7 @@ void func_002D0CE0(Vec4 *output, const Vec4 *input, const Vec4 *axes)
 {
     Vec4 *dst;
     register const Vec4 *rows __asm__("$11"); /* DEBT(REG): rows in $11 holds the source row addresses for direction composition. */
-    register const Vec4 *basis __asm__("$10"); /* DEBT(REG): basis in $10 holds the reference basis used to compose the output directions. */
+    const Vec4 *basis; /* DEBT(REG): basis in $10 holds the reference basis used to compose the output directions. */
     __asm__ volatile("move     %0, %3\n"
                      "move     %1, %4\n"
                      "move     %2, %5"
@@ -787,7 +787,7 @@ void func_002D17F0(u8 *p0, u8 *p1, u8 *p2)
     register u32 v0 __asm__("$2");
     register u32 v1 __asm__("$3");
     u32 a0;
-    register u32 a1 __asm__("$5");
+    u32 a1;
     register u32 a2 __asm__("$6");
     register u32 a3 __asm__("$7");
     register u32 t0 __asm__("$8");

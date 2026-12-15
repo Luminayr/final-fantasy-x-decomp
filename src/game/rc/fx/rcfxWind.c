@@ -42,7 +42,6 @@ void func_001A4FC8(RcfxForce *force, R2Obj1A44 *particles)
                              : "r"(s3), "r"(d3)
                              : "memory");
             /* DEBT(ORDER): keep both vector addresses live through the last copy. */
-            __asm__ volatile("" : : "r"(d3), "r"(s3));
         }
     }
     nail->lastTime = particles->time;

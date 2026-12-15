@@ -203,7 +203,7 @@ void func_002B22F8(s32 x0, s32 n)
 {
     u_long128 pad[12]; /* DEBT(FAKE): unused 0xC0-byte local area of the original frame */
     /* DEBT(REG): the argument is parked in $2 and masked in the delay slot of the first call */
-    register s32 xr __asm__("$2") = x0;
+    s32 xr = x0;
     u16 x;
     u8 *buf;
     register u32 *p __asm__("$6");
@@ -215,8 +215,8 @@ void func_002B22F8(s32 x0, s32 n)
     s32 lim;
     s32 next;
 
-    x = xr;
     buf = (u8 *)func_002B3888(0xC00);
+    x = xr;
     func_002DA928(buf, (s16)x, 1, 0, 0, 0, 0x10, 0x10);
     {
         /* DEBT(REG)/DEBT(ORDER): the two constants are built interleaved in $3/$4 */

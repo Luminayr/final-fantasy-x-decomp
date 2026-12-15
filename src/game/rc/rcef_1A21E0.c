@@ -875,8 +875,7 @@ void func_001A3A40(s32 id, float *src, float *dst)
                          : "f"(f), "r"(dst)
                          : "memory");
         f = s[1];
-        p1 = dst + 4;
-        __asm__("" : "+r"(p1) : "f"(f)); /* DEBT(ORDER): load the Y scale before advancing to the second row. */
+        p1 = 4 + dst;
         __asm__ volatile("mfc1     %0, %1\n"
                          "lqc2     $vf31, 0(%2)\n"
                          "qmtc2.ni %0, $vf30\n"
@@ -989,8 +988,7 @@ void func_001A3C50(int id, int elem, float *dst, float *in)
     Ch_ElemGetBaseMatrix(c, elem, m3);
     k = -0.001f;
     q = m1 + 12;
-    p = m3 + 12;
-    __asm__("" : "+r"(q), "+r"(p) : "f"(k));
+    p = 12 + m3;
     __asm__ volatile("mfc1     %0, %1\n"
                      "lqc2     $vf31, 0(%2)\n"
                      "qmtc2.ni %0, $vf30\n"
@@ -1037,8 +1035,7 @@ void func_001A3DC8(int id, int elem, float *dst, float *in)
     Ch_ElemGetBaseMatrix(c, elem, m3);
     k = -0.001f;
     q = m1 + 12;
-    p = m3 + 12;
-    __asm__("" : "+r"(q), "+r"(p) : "f"(k));
+    p = 12 + m3;
     __asm__ volatile("mfc1     %0, %1\n"
                      "lqc2     $vf31, 0(%2)\n"
                      "qmtc2.ni %0, $vf30\n"
@@ -1089,8 +1086,7 @@ void func_001A3ED8(int id, int elem, float *dst, float *in, float ang)
     Ch_ElemGetBaseMatrix(c, elem, m4);
     k = -0.01f;
     q = m2 + 12;
-    p = m4 + 12;
-    __asm__("" : "+r"(q), "+r"(p) : "f"(k));
+    p = 12 + m4;
     __asm__ volatile("mfc1     %0, %1\n"
                      "lqc2     $vf31, 0(%2)\n"
                      "qmtc2.ni %0, $vf30\n"

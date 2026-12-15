@@ -1028,11 +1028,10 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         }
         c80 = 0x80;
         th->result.shape.field18 = 0;
-        th->result.shape.flags = c80;
-        m80 = (u8 *)th->m80;
-        __asm__ volatile("" : "+r"(m80)); /* DEBT(ORDER): Set the matrix address before the next draw setup. */
-        *(u8 **)&th->result.shape.matrix = m80;
         YOD_SEQ();
+        m80 = (u8 *)th->m80;
+        *(u8 **)&th->result.shape.matrix = m80;
+        th->result.shape.flags = c80;
         c4 = res->capacity;
         th->result.words[2] = 0;
         a2 = c4 & 0xFFFF;
@@ -1267,8 +1266,8 @@ void opp_dtt(ScriptThread *th, OpusPool *b)
     float one;
     float k;
     float fx, fy;
+    u32 c; /* DEBT(REG): Expand packed color in v0 before the VU transfer. */
     s32 fl;
-    register u32 c __asm__("$2"); /* DEBT(REG): Expand packed color in v0 before the VU transfer. */
     u_long128 q;
 
     if (owu_chr_drawoff_back[sub->characterId] & sub->flags.drawOffMask) {
@@ -1567,11 +1566,11 @@ top:
         }
     }
     {
-        register u32 c __asm__("$2") = e->control.state.commandDelay; /* DEBT(REG): decrement the command delay in v0 before masking. */
-        register u32 c8 __asm__("$3"); /* DEBT(REG): test the low byte in v1. */
-        c -= 1;
-        c8 = c & 0xFF;
+        u32 c = e->control.state.commandDelay; /* DEBT(REG): decrement the command delay in v0 before masking. */
+        u32 c8; /* DEBT(REG): test the low byte in v1. */
+        c = c - (1);
         e->control.state.commandDelay = c;
+        c8 = c & 0xFF;
         if (c8 == 0) {
             /* DEBT(FAKE): Split the callback table address so its high half is loaded before saving the iteration count. */
             u8 *tblhi;

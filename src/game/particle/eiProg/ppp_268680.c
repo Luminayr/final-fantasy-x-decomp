@@ -245,10 +245,10 @@ void func_00268CA8(void) {
 }
 
 void pppFpSetRotMatrix(Slot80 *slot, int order) {
+    s32 v4; /* DEBT(REG): pass the y scale to VU0 through a0 */
     float f0;
     ParticleModelMatrix *m;
     s32 v3;
-    register s32 v4 __asm__("$4"); /* DEBT(REG): pass the y scale to VU0 through a0 */
     Vec4 *p1;
     register Vec4 *p2 __asm__("$4"); /* DEBT(REG): reuse a0 for the z basis address */
 

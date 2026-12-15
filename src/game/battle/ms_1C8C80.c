@@ -450,7 +450,7 @@ void func_001C9920(void)
             int wait = 0;
             register int next __asm__("$17") = 0x1B; /* DEBT(REG): keep the next battle phase in s1 across the status checks. */
             int fade;
-            register int bgm __asm__("$3"); /* DEBT(REG): hold the selected music ID in v1 until the shared store. */
+            int bgm; /* DEBT(REG): hold the selected music ID in v1 until the shared store. */
             switch (g->ending.bytes.result) {
             case 2: {
                 int ff = AtelGetPlayStatusFanfare();

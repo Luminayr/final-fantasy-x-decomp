@@ -58,6 +58,7 @@ void rcbgModelDump(void *dst, void *src, int n, float scale);
 
 void func_00197E10(R2ObjA8 *o, S2Vt *model)
 {
+    Vec4 *pos; /* DEBT(REG): retain the vertex array in s6 during spring construction */
     R2Obj1A44 *part;
     RcModelHdr *hdr;
     RcfxSpring *spring;
@@ -69,7 +70,6 @@ void func_00197E10(R2ObjA8 *o, S2Vt *model)
     int n_edges = 0;
     int n_unique;
     int i, j;
-    register Vec4 *pos __asm__("$22"); /* DEBT(REG): retain the vertex array in s6 during spring construction */
     float *sp_len;
     Vec4 diff;
 
@@ -162,10 +162,10 @@ void func_00197E10(R2ObjA8 *o, S2Vt *model)
     sp_len = spring->rest;
     for (i = 0; i < n_edges; i++) {
         if (dup[i] == 0) {
-            register int a __asm__("$3") = edges[i].a; /* DEBT(REG): use v1 for the first endpoint index when building the spring */
+            int a = edges[i].a; /* DEBT(REG): use v1 for the first endpoint index when building the spring */
             int b = edges[i].b;
-            register Vec4 *pa __asm__("$4") = &pos[a]; /* DEBT(REG): feed the first spring endpoint to VU0 through a0 */
-            register Vec4 *pb __asm__("$2") = &pos[b]; /* DEBT(REG): feed the second spring endpoint to VU0 through v0 */
+            Vec4 *pa = &pos[a]; /* DEBT(REG): feed the first spring endpoint to VU0 through a0 */
+            Vec4 *pb = &pos[b]; /* DEBT(REG): feed the second spring endpoint to VU0 through v0 */
             dst->a = a;
             dst->b = b;
             __asm__ volatile("lqc2     $vf31, 0(%0)\n"

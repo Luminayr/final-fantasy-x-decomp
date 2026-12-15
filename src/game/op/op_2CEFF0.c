@@ -628,10 +628,10 @@ void *func_002CFC70(u8 *arg0, int a1, OpTim2 *tim2, s16 tbp, s16 cbp)
     }
     if (pic->clutSize != 0) {
         /* DEBT(REG): Form the DMA tag in v1 before storing it. */
-        register u32 tag __asm__("$3");
+        u32 tag;
 
         func_002DA928(cur + 0x10, cbp, 1, 0, 0, 0, 16, 16);
-        tag = (*(u32 *)(cur + 0x60) & 0x7FFF) | 0x30000000;
+        tag = (*(u32 *)(0x60 + cur) & 0x7FFF) | 0x30000000;
         __asm__ volatile("sq $0, 0x70(%0)" : : "r"(cur) : "memory");
         *(u32 *)(cur + 0x70) = tag;
         *(u32 *)(cur + 0x74) = (u32)clut;

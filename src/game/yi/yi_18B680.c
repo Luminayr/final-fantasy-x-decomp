@@ -781,7 +781,6 @@ void func_0018CB90(Sys597F00 *sys)
                 q[3] = *src++ >> 24;
             }
             /* DEBT(REG): boost src priority over k for t0/t1 global-alloc tie */
-            __asm__("" :: "r"(src), "r"(src), "r"(src), "r"(src), "r"(src), "r"(src), "r"(src), "r"(src));
             __asm__ volatile("lqc2     $vf16, 0x0(%0)\n"
                              "lqc2     $vf17, 0x10(%0)\n"
                              "lqc2     $vf18, 0x20(%0)\n"
