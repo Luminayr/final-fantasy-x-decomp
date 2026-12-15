@@ -65,10 +65,13 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
             dead_t1 = 0xFFFFFFFFULL;
             /* DEBT(FAKE): Retain the unused mask load emitted by the original transform setup. */
             __asm__ volatile("" : "+r"(dead_a1), "+r"(vb_tmp), "+r"(dead_t1));
-            VU0_LQC2(24, 0, mat);
-            VU0_LQC2(25, 0x10, mat);
-            VU0_LQC2(26, 0x20, mat);
-            VU0_LQC2(27, 0x30, mat);
+            __asm__ volatile("lqc2     $vf24, 0(%0)\n"
+                             "lqc2     $vf25, 0x10(%0)\n"
+                             "lqc2     $vf26, 0x20(%0)\n"
+                             "lqc2     $vf27, 0x30(%0)"
+                             :
+                             : "r"(mat)
+                             : "memory");
             vcnt = mesh->vtx_cnt;
             src_p = vsrc;
             dst_p = vb_tmp;
@@ -163,21 +166,24 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
                         __asm__ volatile("" : : : "memory");
 
                         third = 0x3EAAAAAB;
-                        VU0_LQC2(1, 0, v0);
-                        VU0_LQC2(2, 0, v1);
-                        VU0_LQC2(3, 0, v2);
-                        VU0_OP("vadd.xyzw $vf31, $vf1, $vf2");
-                        VU0_QMTC2(4, third);
-                        VU0_OP("vadd.xyzw $vf31, $vf31, $vf3");
-                        VU0_OP("vmulx.xyz $vf31, $vf31, $vf4x");
-                        VU0_OP("vsub.xyz $vf1, $vf1, $vf31");
-                        VU0_OP("vsub.xyz $vf2, $vf2, $vf31");
-                        VU0_OP("vsub.xyz $vf3, $vf3, $vf31");
-                        VU0_SQC2(31, 0, ent);
-                        VU0_SQC2(1, 0x20, ent);
-                        VU0_SQC2(2, 0x30, ent);
-                        VU0_SQC2(3, 0x40, ent);
-                        MMI_SQ_ZERO(0x50, ent);
+                        __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                                         "lqc2     $vf2, 0(%1)\n"
+                                         "lqc2     $vf3, 0(%2)\n"
+                                         "vadd.xyzw $vf31, $vf1, $vf2\n"
+                                         "qmtc2    %3, $vf4\n"
+                                         "vadd.xyzw $vf31, $vf31, $vf3\n"
+                                         "vmulx.xyz $vf31, $vf31, $vf4x\n"
+                                         "vsub.xyz $vf1, $vf1, $vf31\n"
+                                         "vsub.xyz $vf2, $vf2, $vf31\n"
+                                         "vsub.xyz $vf3, $vf3, $vf31\n"
+                                         "sqc2     $vf31, 0(%4)\n"
+                                         "sqc2     $vf1, 0x20(%4)\n"
+                                         "sqc2     $vf2, 0x30(%4)\n"
+                                         "sqc2     $vf3, 0x40(%4)\n"
+                                         "sq       $0, 0x50(%4)"
+                                         :
+                                         : "r"(v0), "r"(v1), "r"(v2), "r"(third), "r"(ent)
+                                         : "memory");
                         {
                             s32 c4096 = 4096;
                             ent->h1C = 0;

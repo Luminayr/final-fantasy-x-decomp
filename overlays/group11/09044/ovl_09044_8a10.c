@@ -103,35 +103,40 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
                             u_long64 hdr;
                             register u8 *outp __asm__("$2");
 
-                            VU0_LQC2(16, 0, p0);
-                            VU0_LQC2(17, 0, p1);
-                            VU0_LQC2(18, 0, p2);
-                            VU0_OP("vmulax.xyzw ACC, $vf8, $vf16x");
-                            VU0_OP("vmadday.xyzw ACC, $vf9, $vf16y");
-                            VU0_OP("vmaddaz.xyzw ACC, $vf10, $vf16z");
-                            VU0_OP("vmaddw.xyzw $vf16, $vf11, $vf0w");
-                            VU0_OP("vmulax.xyzw ACC, $vf8, $vf17x");
-                            VU0_OP("vmadday.xyzw ACC, $vf9, $vf17y");
-                            VU0_OP("vmaddaz.xyzw ACC, $vf10, $vf17z");
-                            VU0_OP("vmaddw.xyzw $vf17, $vf11, $vf0w");
-                            VU0_OP("vmulax.xyzw ACC, $vf8, $vf18x");
-                            VU0_OP("vmadday.xyzw ACC, $vf9, $vf18y");
-                            VU0_OP("vmaddaz.xyzw ACC, $vf10, $vf18z");
-                            VU0_OP("vmaddw.xyzw $vf18, $vf11, $vf0w");
+                            __asm__ volatile("lqc2     $vf16, 0(%0)\n"
+                                             "lqc2     $vf17, 0(%1)\n"
+                                             "lqc2     $vf18, 0(%2)\n"
+                                             "vmulax.xyzw ACC, $vf8, $vf16x\n"
+                                             "vmadday.xyzw ACC, $vf9, $vf16y\n"
+                                             "vmaddaz.xyzw ACC, $vf10, $vf16z\n"
+                                             "vmaddw.xyzw $vf16, $vf11, $vf0w\n"
+                                             "vmulax.xyzw ACC, $vf8, $vf17x\n"
+                                             "vmadday.xyzw ACC, $vf9, $vf17y\n"
+                                             "vmaddaz.xyzw ACC, $vf10, $vf17z\n"
+                                             "vmaddw.xyzw $vf17, $vf11, $vf0w\n"
+                                             "vmulax.xyzw ACC, $vf8, $vf18x\n"
+                                             "vmadday.xyzw ACC, $vf9, $vf18y\n"
+                                             "vmaddaz.xyzw ACC, $vf10, $vf18z\n"
+                                             "vmaddw.xyzw $vf18, $vf11, $vf0w"
+                                             :
+                                             : "r"(p0), "r"(p1), "r"(p2)
+                                             : "memory");
 
                             v0 = 0x3F000000;
                             VU0_QMTC2(14, v0);
                             v0 = 0x3EAAAAAB;
-                            VU0_QMTC2(15, v0);
-                            VU0_OP("vadd.xyz $vf19xyz, $vf16xyz, $vf17xyz");
-                            VU0_OP("vadd.xyz $vf19xyz, $vf19xyz, $vf18xyz");
-                            VU0_OP("vmulx.xyz $vf19xyz, $vf19xyz, $vf15x");
-                            VU0_OP("vadd.xyz $vf20xyz, $vf16xyz, $vf17xyz");
-                            VU0_OP("vmulx.xyz $vf20xyz, $vf20xyz, $vf14x");
-                            VU0_OP("vadd.xyz $vf21xyz, $vf17xyz, $vf18xyz");
-                            VU0_OP("vmulx.xyz $vf21xyz, $vf21xyz, $vf14x");
-                            VU0_OP("vadd.xyz $vf22xyz, $vf18xyz, $vf16xyz");
-                            VU0_OP("vmulx.xyz $vf22xyz, $vf22xyz, $vf14x");
+                            __asm__ volatile("qmtc2    %0, $vf15\n"
+                                             "vadd.xyz $vf19xyz, $vf16xyz, $vf17xyz\n"
+                                             "vadd.xyz $vf19xyz, $vf19xyz, $vf18xyz\n"
+                                             "vmulx.xyz $vf19xyz, $vf19xyz, $vf15x\n"
+                                             "vadd.xyz $vf20xyz, $vf16xyz, $vf17xyz\n"
+                                             "vmulx.xyz $vf20xyz, $vf20xyz, $vf14x\n"
+                                             "vadd.xyz $vf21xyz, $vf17xyz, $vf18xyz\n"
+                                             "vmulx.xyz $vf21xyz, $vf21xyz, $vf14x\n"
+                                             "vadd.xyz $vf22xyz, $vf18xyz, $vf16xyz\n"
+                                             "vmulx.xyz $vf22xyz, $vf22xyz, $vf14x"
+                                             :
+                                             : "r"(v0));
 
                             v0 = *(u32 *)(tri + 8);
                             v1 = *(u32 *)(tri + 12);
@@ -149,115 +154,135 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
                             __asm__ volatile("pcpyld %0, %1, %2" : "=r"(v0) : "r"(c4096), "r"(v0));
                             __asm__ volatile("pcpyld %0, %1, %2" : "=r"(v1) : "r"(c4096), "r"(v1));
                             __asm__ volatile("pcpyld %0, %1, %2" : "=r"(a0) : "r"(c4096), "r"(a0));
-                            VU0_QMTC2(24, v0);
-                            VU0_QMTC2(25, v1);
-                            VU0_QMTC2(26, a0);
-                            VU0_OP("vitof12.xyz $vf24xyz, $vf24xyz");
-                            VU0_OP("vitof12.xyz $vf25xyz, $vf25xyz");
-                            VU0_OP("vitof12.xyz $vf26xyz, $vf26xyz");
-                            VU0_OP("vmove.zw $vf27zw, $vf24zw");
-                            VU0_OP("vmove.zw $vf28zw, $vf24zw");
-                            VU0_OP("vmove.zw $vf29zw, $vf24zw");
-                            VU0_OP("vmove.zw $vf30zw, $vf24zw");
-                            VU0_OP("vadd.xy $vf27xy, $vf24xy, $vf25xy");
-                            VU0_OP("vadd.xy $vf27xy, $vf27xy, $vf26xy");
-                            VU0_OP("vmulx.xy $vf27xy, $vf27xy, $vf15x");
-                            VU0_OP("vadd.xy $vf28xy, $vf24xy, $vf25xy");
-                            VU0_OP("vmulx.xy $vf28xy, $vf28xy, $vf14x");
-                            VU0_OP("vadd.xy $vf29xy, $vf25xy, $vf26xy");
-                            VU0_OP("vmulx.xy $vf29xy, $vf29xy, $vf14x");
-                            VU0_OP("vadd.xy $vf30xy, $vf26xy, $vf24xy");
-                            VU0_OP("vmulx.xy $vf30xy, $vf30xy, $vf14x");
+                            __asm__ volatile("qmtc2    %0, $vf24\n"
+                                             "qmtc2    %1, $vf25\n"
+                                             "qmtc2    %2, $vf26\n"
+                                             "vitof12.xyz $vf24xyz, $vf24xyz\n"
+                                             "vitof12.xyz $vf25xyz, $vf25xyz\n"
+                                             "vitof12.xyz $vf26xyz, $vf26xyz\n"
+                                             "vmove.zw $vf27zw, $vf24zw\n"
+                                             "vmove.zw $vf28zw, $vf24zw\n"
+                                             "vmove.zw $vf29zw, $vf24zw\n"
+                                             "vmove.zw $vf30zw, $vf24zw\n"
+                                             "vadd.xy  $vf27xy, $vf24xy, $vf25xy\n"
+                                             "vadd.xy  $vf27xy, $vf27xy, $vf26xy\n"
+                                             "vmulx.xy $vf27xy, $vf27xy, $vf15x\n"
+                                             "vadd.xy  $vf28xy, $vf24xy, $vf25xy\n"
+                                             "vmulx.xy $vf28xy, $vf28xy, $vf14x\n"
+                                             "vadd.xy  $vf29xy, $vf25xy, $vf26xy\n"
+                                             "vmulx.xy $vf29xy, $vf29xy, $vf14x\n"
+                                             "vadd.xy  $vf30xy, $vf26xy, $vf24xy\n"
+                                             "vmulx.xy $vf30xy, $vf30xy, $vf14x"
+                                             :
+                                             : "r"(v0), "r"(v1), "r"(a0));
 
                             hdr = *(u_long64 *)buf;
                             outp = dst;
                             __asm__ volatile("" : "+r"(hdr), "+r"(outp));
 
-                            VU0_SQC2(19, 0x40, outp);
-                            VU0_SQC2(16, 0x50, outp);
-                            VU0_SQC2(20, 0x60, outp);
-                            VU0_SQC2(27, 0x10, outp);
-                            VU0_SQC2(24, 0x20, outp);
-                            VU0_SQC2(28, 0x30, outp);
-                            VU0_OP("vadd.xyz $vf31xyz, $vf19xyz, $vf16xyz");
-                            VU0_OP("vadd.xyz $vf31xyz, $vf31xyz, $vf20xyz");
-                            VU0_OP("vmulx.xyz $vf31xyz, $vf31xyz, $vf15x");
-                            VU0_SQC2(31, 0x70, outp);
+                            __asm__ volatile("sqc2     $vf19, 0x40(%0)\n"
+                                             "sqc2     $vf16, 0x50(%0)\n"
+                                             "sqc2     $vf20, 0x60(%0)\n"
+                                             "sqc2     $vf27, 0x10(%0)\n"
+                                             "sqc2     $vf24, 0x20(%0)\n"
+                                             "sqc2     $vf28, 0x30(%0)\n"
+                                             "vadd.xyz $vf31xyz, $vf19xyz, $vf16xyz\n"
+                                             "vadd.xyz $vf31xyz, $vf31xyz, $vf20xyz\n"
+                                             "vmulx.xyz $vf31xyz, $vf31xyz, $vf15x\n"
+                                             "sqc2     $vf31, 0x70(%0)"
+                                             :
+                                             : "r"(outp)
+                                             : "memory");
                             *(u_long64 *)(outp + 0) = hdr;
                             *(u32 *)(outp + 8) = 0;
                             outp += 0x80;
                             __asm__ volatile("" : "+r"(outp));
 
-                            VU0_SQC2(19, 0x40, outp);
-                            VU0_SQC2(20, 0x50, outp);
-                            VU0_SQC2(17, 0x60, outp);
-                            VU0_SQC2(27, 0x10, outp);
-                            VU0_SQC2(28, 0x20, outp);
-                            VU0_SQC2(25, 0x30, outp);
-                            VU0_OP("vadd.xyz $vf31xyz, $vf19xyz, $vf20xyz");
-                            VU0_OP("vadd.xyz $vf31xyz, $vf31xyz, $vf17xyz");
-                            VU0_OP("vmulx.xyz $vf31xyz, $vf31xyz, $vf15x");
-                            VU0_SQC2(31, 0x70, outp);
+                            __asm__ volatile("sqc2     $vf19, 0x40(%0)\n"
+                                             "sqc2     $vf20, 0x50(%0)\n"
+                                             "sqc2     $vf17, 0x60(%0)\n"
+                                             "sqc2     $vf27, 0x10(%0)\n"
+                                             "sqc2     $vf28, 0x20(%0)\n"
+                                             "sqc2     $vf25, 0x30(%0)\n"
+                                             "vadd.xyz $vf31xyz, $vf19xyz, $vf20xyz\n"
+                                             "vadd.xyz $vf31xyz, $vf31xyz, $vf17xyz\n"
+                                             "vmulx.xyz $vf31xyz, $vf31xyz, $vf15x\n"
+                                             "sqc2     $vf31, 0x70(%0)"
+                                             :
+                                             : "r"(outp)
+                                             : "memory");
                             *(u_long64 *)(outp + 0) = hdr;
                             *(u32 *)(outp + 8) = 0;
                             outp += 0x80;
                             __asm__ volatile("" : "+r"(outp));
 
-                            VU0_SQC2(19, 0x40, outp);
-                            VU0_SQC2(17, 0x50, outp);
-                            VU0_SQC2(21, 0x60, outp);
-                            VU0_SQC2(27, 0x10, outp);
-                            VU0_SQC2(25, 0x20, outp);
-                            VU0_SQC2(29, 0x30, outp);
-                            VU0_OP("vadd.xyz $vf31xyz, $vf19xyz, $vf17xyz");
-                            VU0_OP("vadd.xyz $vf31xyz, $vf31xyz, $vf21xyz");
-                            VU0_OP("vmulx.xyz $vf31xyz, $vf31xyz, $vf15x");
-                            VU0_SQC2(31, 0x70, outp);
+                            __asm__ volatile("sqc2     $vf19, 0x40(%0)\n"
+                                             "sqc2     $vf17, 0x50(%0)\n"
+                                             "sqc2     $vf21, 0x60(%0)\n"
+                                             "sqc2     $vf27, 0x10(%0)\n"
+                                             "sqc2     $vf25, 0x20(%0)\n"
+                                             "sqc2     $vf29, 0x30(%0)\n"
+                                             "vadd.xyz $vf31xyz, $vf19xyz, $vf17xyz\n"
+                                             "vadd.xyz $vf31xyz, $vf31xyz, $vf21xyz\n"
+                                             "vmulx.xyz $vf31xyz, $vf31xyz, $vf15x\n"
+                                             "sqc2     $vf31, 0x70(%0)"
+                                             :
+                                             : "r"(outp)
+                                             : "memory");
                             *(u_long64 *)(outp + 0) = hdr;
                             *(u32 *)(outp + 8) = 0;
                             outp += 0x80;
                             __asm__ volatile("" : "+r"(outp));
 
-                            VU0_SQC2(19, 0x40, outp);
-                            VU0_SQC2(21, 0x50, outp);
-                            VU0_SQC2(18, 0x60, outp);
-                            VU0_SQC2(27, 0x10, outp);
-                            VU0_SQC2(29, 0x20, outp);
-                            VU0_SQC2(26, 0x30, outp);
-                            VU0_OP("vadd.xyz $vf31xyz, $vf19xyz, $vf21xyz");
-                            VU0_OP("vadd.xyz $vf31xyz, $vf31xyz, $vf18xyz");
-                            VU0_OP("vmulx.xyz $vf31xyz, $vf31xyz, $vf15x");
-                            VU0_SQC2(31, 0x70, outp);
+                            __asm__ volatile("sqc2     $vf19, 0x40(%0)\n"
+                                             "sqc2     $vf21, 0x50(%0)\n"
+                                             "sqc2     $vf18, 0x60(%0)\n"
+                                             "sqc2     $vf27, 0x10(%0)\n"
+                                             "sqc2     $vf29, 0x20(%0)\n"
+                                             "sqc2     $vf26, 0x30(%0)\n"
+                                             "vadd.xyz $vf31xyz, $vf19xyz, $vf21xyz\n"
+                                             "vadd.xyz $vf31xyz, $vf31xyz, $vf18xyz\n"
+                                             "vmulx.xyz $vf31xyz, $vf31xyz, $vf15x\n"
+                                             "sqc2     $vf31, 0x70(%0)"
+                                             :
+                                             : "r"(outp)
+                                             : "memory");
                             *(u_long64 *)(outp + 0) = hdr;
                             *(u32 *)(outp + 8) = 0;
                             outp += 0x80;
                             __asm__ volatile("" : "+r"(outp));
 
-                            VU0_SQC2(19, 0x40, outp);
-                            VU0_SQC2(18, 0x50, outp);
-                            VU0_SQC2(22, 0x60, outp);
-                            VU0_SQC2(27, 0x10, outp);
-                            VU0_SQC2(26, 0x20, outp);
-                            VU0_SQC2(30, 0x30, outp);
-                            VU0_OP("vadd.xyz $vf31xyz, $vf19xyz, $vf18xyz");
-                            VU0_OP("vadd.xyz $vf31xyz, $vf31xyz, $vf22xyz");
-                            VU0_OP("vmulx.xyz $vf31xyz, $vf31xyz, $vf15x");
-                            VU0_SQC2(31, 0x70, outp);
+                            __asm__ volatile("sqc2     $vf19, 0x40(%0)\n"
+                                             "sqc2     $vf18, 0x50(%0)\n"
+                                             "sqc2     $vf22, 0x60(%0)\n"
+                                             "sqc2     $vf27, 0x10(%0)\n"
+                                             "sqc2     $vf26, 0x20(%0)\n"
+                                             "sqc2     $vf30, 0x30(%0)\n"
+                                             "vadd.xyz $vf31xyz, $vf19xyz, $vf18xyz\n"
+                                             "vadd.xyz $vf31xyz, $vf31xyz, $vf22xyz\n"
+                                             "vmulx.xyz $vf31xyz, $vf31xyz, $vf15x\n"
+                                             "sqc2     $vf31, 0x70(%0)"
+                                             :
+                                             : "r"(outp)
+                                             : "memory");
                             *(u_long64 *)(outp + 0) = hdr;
                             *(u32 *)(outp + 8) = 0;
                             outp += 0x80;
                             __asm__ volatile("" : "+r"(outp));
 
-                            VU0_SQC2(19, 0x40, outp);
-                            VU0_SQC2(22, 0x50, outp);
-                            VU0_SQC2(16, 0x60, outp);
-                            VU0_SQC2(27, 0x10, outp);
-                            VU0_SQC2(30, 0x20, outp);
-                            VU0_SQC2(24, 0x30, outp);
-                            VU0_OP("vadd.xyz $vf31xyz, $vf19xyz, $vf22xyz");
-                            VU0_OP("vadd.xyz $vf31xyz, $vf31xyz, $vf16xyz");
-                            VU0_OP("vmulx.xyz $vf31xyz, $vf31xyz, $vf15x");
-                            VU0_SQC2(31, 0x70, outp);
+                            __asm__ volatile("sqc2     $vf19, 0x40(%0)\n"
+                                             "sqc2     $vf22, 0x50(%0)\n"
+                                             "sqc2     $vf16, 0x60(%0)\n"
+                                             "sqc2     $vf27, 0x10(%0)\n"
+                                             "sqc2     $vf30, 0x20(%0)\n"
+                                             "sqc2     $vf24, 0x30(%0)\n"
+                                             "vadd.xyz $vf31xyz, $vf19xyz, $vf22xyz\n"
+                                             "vadd.xyz $vf31xyz, $vf31xyz, $vf16xyz\n"
+                                             "vmulx.xyz $vf31xyz, $vf31xyz, $vf15x\n"
+                                             "sqc2     $vf31, 0x70(%0)"
+                                             :
+                                             : "r"(outp)
+                                             : "memory");
                             *(u_long64 *)(outp + 0) = hdr;
                             *(u32 *)(outp + 8) = 0;
                             __asm__ volatile("" : : : "memory");

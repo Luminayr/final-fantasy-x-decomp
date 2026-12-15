@@ -91,12 +91,15 @@ void ovl_09468_2728(void *node, void *unused)
         Ovl9468Owner *w50 = o->owner;
         float f = w50->f13C;
         int bits;
-        VU0_LQC2(31, 0, scale);
-        VU0_LQC2(29, 0, scale);
-        MIPS_MFC1(bits, f);
-        VU0_QMTC2(30, bits);
-        VU0_OP("vmulx.xyz $vf29xyz, $vf31xyz, $vf30x");
-        VU0_SQC2(29, 0, scale);
+        __asm__ volatile("lqc2     $vf31, 0(%1)\n"
+                         "lqc2     $vf29, 0(%1)\n"
+                         "mfc1     %0, %2\n"
+                         "qmtc2    %0, $vf30\n"
+                         "vmulx.xyz $vf29xyz, $vf31xyz, $vf30x\n"
+                         "sqc2     $vf29, 0(%1)"
+                         : "=&r"(bits)
+                         : "r"(scale), "f"(f)
+                         : "memory");
         func_002DD050(scale, scale, w50->vec130);
     }
     scale[3] = 1.0f;

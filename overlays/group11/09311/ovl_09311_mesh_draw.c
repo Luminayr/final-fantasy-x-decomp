@@ -322,13 +322,10 @@ void func_01B00C48(Mesh *mesh, float *view, float *light, u32 fix, int mode)
         register u64 guard __asm__("$7") = 0x4580000045800000ULL;
         VU0_QMTC2(20, guard);
     }
-    __asm__ volatile("lqc2     $vf5, 0x00(%0)\n"
-                     "lqc2     $vf6, 0x10(%0)\n"
-                     "lqc2     $vf7, 0x20(%0)\n"
-                     "lqc2     $vf8, 0x30(%0)"
-                     :
-                     : "r"(light)
-                     : "memory");
+    VU0_LQC2(5, 0x00, light);
+    VU0_LQC2(6, 0x10, light);
+    VU0_LQC2(7, 0x20, light);
+    VU0_LQC2(8, 0x30, light);
     grp = (MeshGroup *)((u8 *)mesh + mesh->groups);
     src = (s16 *)((u8 *)mesh + mesh->verts);
     {

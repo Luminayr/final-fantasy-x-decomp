@@ -85,8 +85,11 @@ void func_01B04380(void) {
     if (func_001ACEA0() & 1) {
         float ang1;
         float ang2;
-        MMI_COPY_LQ_A3(sp10, s1->poses[0].rotation.f);
-        MMI_COPY_SQ_A3(sp10);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(sp10), "r"(s1->poses[0].rotation.f)
+                         : "$7", "memory");
         ang1 = sp10[1] - 1.0995574f;
         if (ang1 > 3.1415927f) {
             ang1 -= 6.2831855f;
@@ -108,8 +111,11 @@ void func_01B04380(void) {
         sp0[1] = 0.6f;
         sp0[2] = 1.5f;
         func_01B08500(sp10, s1->poses[0].position.f, sp0);
-        MMI_COPY_LQ_A3(s1->poses[1].position.f, s1->poses[0].position.f);
-        MMI_COPY_SQ_A3(s1->poses[1].position.f);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(s1->poses[1].position.f), "r"(s1->poses[0].position.f)
+                         : "$7", "memory");
         s1->restorePose = 1;
     } else {
         s1->restorePose = 0;

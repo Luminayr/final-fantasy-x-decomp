@@ -51,10 +51,13 @@ void ovl_09116_01b01440(P8Task *task) {
             float *velocity = e->motion.velocity;
             /* DEBT(REG): Keep the acceleration address in v1 for the second VU load. */
             register float *acceleration __asm__("$3") = e->motion.acceleration;
-            VU0_LQC2(1, 0, velocity);
-            VU0_LQC2(2, 0, acceleration);
-            VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-            VU0_SQC2(1, 0, velocity);
+            __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                             "lqc2     $vf2, 0(%1)\n"
+                             "vadd.xyz $vf1, $vf1, $vf2\n"
+                             "sqc2     $vf1, 0(%0)"
+                             :
+                             : "r"(velocity), "r"(acceleration)
+                             : "memory");
 
             VU0_LQC2(1, 0, e->motion.position);
             VU0_LQC2(2, 0, velocity);

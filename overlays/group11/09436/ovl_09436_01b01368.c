@@ -36,10 +36,13 @@ void ovl_09436_01b01368(void)
         n = 15;
     }
     a1 = s0->vFD0;
-    VU0_LQC2(1, 0, s1);
-    VU0_LQC2(2, 0, s2);
-    VU0_OP("vsub.xyz $vf1, $vf1, $vf2");
-    VU0_SQC2(1, 0, a1);
+    __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                     "lqc2     $vf2, 0(%1)\n"
+                     "vsub.xyz $vf1, $vf1, $vf2\n"
+                     "sqc2     $vf1, 0(%2)"
+                     :
+                     : "r"(s1), "r"(s2), "r"(a1)
+                     : "memory");
 
     inv = 1.0f / (float)n;
     MIPS_MFC1(bits, inv);

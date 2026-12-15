@@ -179,16 +179,19 @@ void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
         register void *pos __asm__("$21") = (u8 *)obj + 0xB0;
         p40 = (u8 *)node2 + 0x40;
         do {
-            VU0_LQC2(27, 0, pts);
-            VU0_LQC2(28, 0, matC0);
-            VU0_LQC2(29, 0x10, matC0);
-            VU0_LQC2(30, 0x20, matC0);
-            VU0_LQC2(31, 0x30, matC0);
-            VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
-            VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
-            VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
-            VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf0w");
-            VU0_SQC2(26, 0, pos);
+            __asm__ volatile("lqc2     $vf27, 0(%0)\n"
+                             "lqc2     $vf28, 0(%1)\n"
+                             "lqc2     $vf29, 0x10(%1)\n"
+                             "lqc2     $vf30, 0x20(%1)\n"
+                             "lqc2     $vf31, 0x30(%1)\n"
+                             "vmulax.xyzw ACC, $vf28, $vf27x\n"
+                             "vmadday.xyzw ACC, $vf29, $vf27y\n"
+                             "vmaddaz.xyzw ACC, $vf30, $vf27z\n"
+                             "vmaddw.xyzw $vf26, $vf31, $vf0w\n"
+                             "sqc2     $vf26, 0(%2)"
+                             :
+                             : "r"(pts), "r"(matC0), "r"(pos)
+                             : "memory");
 
             if (*(float *)((u8 *)obj + 0xB4) > node->f94) {
                 node->hB0 |= 0x1000;
@@ -206,10 +209,13 @@ void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
                 sc *= c4096;
                 MIPS_MFC1(sc_bits, sc);
                 one_bits = 0x3F800000;
-                MMI_SQ_ZERO(0, m80);
-                MMI_SQ_ZERO(0x10, m80);
-                MMI_SQ_ZERO(0x20, m80);
-                MMI_SQ_ZERO(0x30, m80);
+                __asm__ volatile("sq       $0, 0(%0)\n"
+                                 "sq       $0, 0x10(%0)\n"
+                                 "sq       $0, 0x20(%0)\n"
+                                 "sq       $0, 0x30(%0)"
+                                 :
+                                 : "r"(m80)
+                                 : "memory");
                 m80[0] = sc_bits;
                 m80[5] = sc_bits;
                 __asm__ volatile("" : "+r"(obj) : "r"(p40) : "memory");

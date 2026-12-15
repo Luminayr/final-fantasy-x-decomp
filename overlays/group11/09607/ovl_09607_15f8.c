@@ -23,8 +23,11 @@ void func_01B015F8(void) {
     float *ground;
 
     func_01B049D0(-1, sp0, 0);
-    MMI_COPY_LQ_A3(start, sp0);
-    MMI_COPY_SQ_A3(start);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(start), "r"(sp0)
+                     : "$7", "memory");
     ground = scene->ground;
     scene->ground[1] = func_01B04E20(func_01B05100(ground));
     func_01B08020(sp10, sp0, ground);
@@ -41,8 +44,11 @@ void func_01B015F8(void) {
     sp20[1] = 0.0f;
     sp20[2] = -60.0f;
     sp20[3] = 1.0f;
-    MMI_COPY_LQ_A3(scene->offsetPoint, start);
-    MMI_COPY_SQ_A3(scene->offsetPoint);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(scene->offsetPoint), "r"(start)
+                     : "$7", "memory");
     func_01B08128(sp10, scene->offsetPoint, sp20);
 
     scene->updateTask = 0;
