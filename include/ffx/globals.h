@@ -180,12 +180,12 @@ extern int D_003708E4;
 extern struct YanagiGridWork *D_00372FF4;
 extern u32 D_00373050;
 extern u8 D_003730E4;
-extern OpCharacterStatus owu_chr_status[0xF0];
+extern OpCharacterStatus owu_chr_status[OP_CHARACTER_COUNT];
 extern ScriptThread *D_0054D5E0; /* active script thread during command execution */
 extern OpEffectStatus owu_eff_status[OP_EFFECT_STATUS_COUNT];
-extern Chr *owu_chr_hd[0xF0];
-extern u8 owu_chr_drawoff_back[];
-extern u8 owu_chr_drawoff[];
+extern Chr *owu_chr_hd[OP_CHARACTER_COUNT];
+extern u8 owu_chr_drawoff_back[OP_CHARACTER_COUNT];
+extern u8 owu_chr_drawoff[OP_CHARACTER_COUNT];
 extern u8 D_00565F28[];
 extern int D_005661E8;
 extern int D_005661EC;

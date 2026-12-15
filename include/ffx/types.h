@@ -5382,6 +5382,20 @@ typedef struct OppAnimList {
 typedef u8 *OppAnimCommand(ScriptThread *, OpusPool *, u8 *, AnimWork *);
 typedef OppAnimCommand *OppAnimHandler;
 
+/* The first handles mirror the battle roster. When battle ends, live
+ * handles move into the remaining slots and their indices are remapped. */
+enum {
+    OP_BATTLE_HANDLES = 32,
+    OP_EXTRA_HANDLES = 208,
+    OP_CHARACTER_COUNT = OP_BATTLE_HANDLES + OP_EXTRA_HANDLES,
+    OP_CHARACTER_UNMAPPED = 0xFFFF,
+    OP_SCRIPT_NO_CHARACTER = 0xFF
+};
+
+typedef struct OpCharacterRemap {
+    u16 newIndex[OP_CHARACTER_COUNT]; /* indexed by the previous handle slot */
+} OpCharacterRemap;
+
 /* Both RGBA factors default to 0x80 per channel. The renderer multiplies
  * their RGB components and divides by 128 squared. */
 enum { OP_STATUS_STONE = 1 };

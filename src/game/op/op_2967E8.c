@@ -30,7 +30,7 @@ extern u8 D_00703FF5;
 OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool *obj, int capacity, int unused, int effectKey);
 void *op_heap_init(void *buf, int size);
 int func_00297A10(struct Oef2Hdr *h);
-int func_00298AF0(u16 *map);
+int func_00298AF0(OpCharacterRemap *remap);
 void func_00298BB8(void);
 void func_00299D40(OpusPool *o);
 void func_0029A1A8(void);
@@ -583,7 +583,7 @@ void func_00297650(void) {
 
 void op_et_monster_init(Chr *chr, int key)
 {
-    u16 hE_list[0xF0];
+    u16 characterIndices[OP_CHARACTER_COUNT];
     int i = opus_get_chr_status_index(chr, 0, 0);
     OpCharacterStatus *e;
     int j;
@@ -594,16 +594,16 @@ void op_et_monster_init(Chr *chr, int key)
     } else {
         i = opus_get_chr_status_index(chr, key, 1);
         if (i >= 0) {
-            for (j = 0; j < 0xF0; j++) {
-                hE_list[j] = owu_chr_status[j].characterIndex;
+            for (j = 0; j < OP_CHARACTER_COUNT; j++) {
+                characterIndices[j] = owu_chr_status[j].characterIndex;
             }
             j = 0;
             do {
-                if (hE_list[j] == 0xFFFF) {
+                if (characterIndices[j] == OP_CHARACTER_UNMAPPED) {
                     goto found;
                 }
                 j++;
-            } while (j < 0xF0);
+            } while (j < OP_CHARACTER_COUNT);
             return;
 found:
             e = &owu_chr_status[i];
@@ -689,7 +689,7 @@ void op_et_monster_free(Chr *key)
 void func_002979B8(void) {
     int i;
 
-    for (i = 0; i < 0xF0; i++) {
+    for (i = 0; i < OP_CHARACTER_COUNT; i++) {
         if (owu_chr_status[i].chr != 0) {
             op_et_monster_free(owu_chr_status[i].chr);
         }
@@ -1157,7 +1157,7 @@ void opus_check_forced_draw(void)
     s8 any = 0;
     int i;
 
-    for (i = 0; i < 0xF0; i++) {
+    for (i = 0; i < OP_CHARACTER_COUNT; i++) {
         any |= owu_chr_drawoff[i];
     }
     if (any != 0) {
@@ -1199,7 +1199,7 @@ int func_002986D0(struct Oef2Hdr *v) {
 void func_00298708(void) {
     int i;
 
-    for (i = 0; i < 0xF0; i++) {
+    for (i = 0; i < OP_CHARACTER_COUNT; i++) {
         func_00298740(i);
     }
 }
@@ -1207,37 +1207,37 @@ void func_00298708(void) {
 #ifndef MMI_SQ_ZERO
 #define MMI_SQ_ZERO(off, p) __asm__ volatile("sq $0, " #off "(%0)" : : "r"(p) : "memory")
 #endif
-/* DEBT(CAST) */
 void func_00298740(s32 i) {
-    Chr **var_6;
-    Chr *temp_7;
-    OpCharacterStatus *temp_3;
-    s32 var_5;
+    Chr **handle;
+    Chr *chr;
+    OpCharacterStatus *status;
+    s32 slot;
 
-    if (i < 0xF1) {
-        temp_3 = &owu_chr_status[i];
-        temp_7 = temp_3->chr;
-        MMI_SQ_ZERO(0, temp_3);
-        MMI_SQ_ZERO(0x10, temp_3);
-        temp_3->statusFlags = 0;
-        temp_3->mdcSlot[0] = 0xFF;
-        temp_3->previousFieldMode = 0;
-        temp_3->primaryRgba = 0x80808080;
-        temp_3->mdcSlot[1] = 0xFF;
-        temp_3->secondaryRgba = 0x80808080;
-        temp_3->characterIndex = 0xFFFF;
-        if (temp_7 != 0) {
-            var_6 = owu_chr_hd;
-            var_5 = 0;
+    /* The original guard also accepts the one-past index. */
+    if (i <= OP_CHARACTER_COUNT) {
+        status = &owu_chr_status[i];
+        chr = status->chr;
+        MMI_SQ_ZERO(0, status);
+        MMI_SQ_ZERO(0x10, status);
+        status->statusFlags = 0;
+        status->mdcSlot[0] = 0xFF;
+        status->previousFieldMode = 0;
+        status->primaryRgba = 0x80808080;
+        status->mdcSlot[1] = 0xFF;
+        status->secondaryRgba = 0x80808080;
+        status->characterIndex = OP_CHARACTER_UNMAPPED;
+        if (chr != 0) {
+            handle = owu_chr_hd;
+            slot = 0;
             do {
-                if (*var_6 == temp_7) {
-                    owu_chr_drawoff_back[var_5] = 0;
-                    owu_chr_drawoff[var_5] = 0;
-                    *var_6 = 0;
+                if (*handle == chr) {
+                    owu_chr_drawoff_back[slot] = 0;
+                    owu_chr_drawoff[slot] = 0;
+                    *handle = 0;
                 }
-                var_5 += 1;
-                var_6 = (Chr **)((u8 *)var_6 + (4));
-            } while (var_5 < 0xF0);
+                slot += 1;
+                handle++;
+            } while (slot < OP_CHARACTER_COUNT);
         }
     }
 }
@@ -1252,7 +1252,7 @@ int opus_get_chr_status_index(Chr *chr, int key, int add)
     if (chr == 0) {
         return -1;
     }
-    for (i = 0; i < 0xF0; i++) {
+    for (i = 0; i < OP_CHARACTER_COUNT; i++) {
         if (owu_chr_status[i].chr == chr) {
             return i;
         }
@@ -1268,22 +1268,22 @@ int opus_get_chr_status_index(Chr *chr, int key, int add)
         } else {
             res = Ch_EffectGetResidentPtr(chr);
         }
-        for (i = 0; i < 0xF0; i++) {
+        for (i = 0; i < OP_CHARACTER_COUNT; i++) {
             if (owu_chr_status[i].chr == 0) {
-                for (j = 0; j < 0xF0; j++) {
+                for (j = 0; j < OP_CHARACTER_COUNT; j++) {
                     if (owu_chr_hd[j] == chr) {
                         goto found;
                     }
                 }
                 if (res != 0) {
-                    for (j = 0x20; j < 0xF0; j++) {
+                    for (j = OP_BATTLE_HANDLES; j < OP_CHARACTER_COUNT; j++) {
                         if (owu_chr_hd[j] == 0) {
                             goto found;
                         }
                     }
                     return -1;
                 } else {
-                    for (j = 0xEF; j >= 0x20; j--) {
+                    for (j = OP_CHARACTER_COUNT - 1; j >= OP_BATTLE_HANDLES; j--) {
                         if (owu_chr_hd[j] == 0) {
                             goto found;
                         }
@@ -1316,13 +1316,13 @@ int func_002989C8(u32 id) {
     if ((id & 0xF0000000) == 0) {
         id &= 0xFF;
         e = owu_chr_status;
-        for (i = 0; i < 0xF0; i++, e++) {
+        for (i = 0; i < OP_CHARACTER_COUNT; i++, e++) {
             if (e->characterIndex == id) {
                 return i;
             }
         }
         e = owu_chr_status;
-        for (i = 0; i < 0xF0; i++, e++) {
+        for (i = 0; i < OP_CHARACTER_COUNT; i++, e++) {
             if (e->chr != 0) {
                 return i;
             }
@@ -1335,7 +1335,7 @@ int func_002989C8(u32 id) {
 int opus_get_chr_status_index_by_chrno(int key) {
     int i;
 
-    for (i = 0; i < 0xD0; i++) {
+    for (i = 0; i < OP_EXTRA_HANDLES; i++) {
         if (owu_chr_status[i].key == key) {
             return i;
         }
@@ -1355,7 +1355,7 @@ int func_00298A80(Chr *key)
     }
     e = &owu_chr_status[i];
     n = 0;
-    for (j = 0; j < 0xF0; j++) {
+    for (j = 0; j < OP_CHARACTER_COUNT; j++) {
         if (owu_chr_status[j].key == e->key) {
             n++;
         }
@@ -1363,18 +1363,19 @@ int func_00298A80(Chr *key)
     return n;
 }
 
-int func_00298AF0(u16 *map)
+int func_00298AF0(OpCharacterRemap *remap)
 {
+    u16 *map = remap->newIndex;
     int changed = 0;
     int i;
     OpCharacterStatus *e;
     int j;
 
-    for (i = 0; i < 0xF0; i++) {
-        map[i] = 0xFFFF;
+    for (i = 0; i < OP_CHARACTER_COUNT; i++) {
+        map[i] = OP_CHARACTER_UNMAPPED;
     }
     e = owu_chr_status;
-    for (i = 0; i < 0xF0; i++, e++) {
+    for (i = 0; i < OP_CHARACTER_COUNT; i++, e++) {
         if (e->chr != 0) {
             j = 0;
             do {
@@ -1382,7 +1383,7 @@ int func_00298AF0(u16 *map)
                     goto found;
                 }
                 j++;
-            } while (j < 0xF0);
+            } while (j < OP_CHARACTER_COUNT);
             func_00120108(D_005750E8);
             func_002EA328(1);
 found:
@@ -1397,21 +1398,21 @@ found:
 
 void func_00298BB8(void)
 {
-    u16 map[0xF0];
-    u8 back[0xF0];
-    u8 drawoff[0xF0];
+    OpCharacterRemap map;
+    u8 back[OP_CHARACTER_COUNT];
+    u8 drawoff[OP_CHARACTER_COUNT];
     int i;
 
-    if (func_00298AF0(map) != 0) {
-        for (i = 0; i < 0xF0; i++) {
+    if (func_00298AF0(&map) != 0) {
+        for (i = 0; i < OP_CHARACTER_COUNT; i++) {
             back[i] = owu_chr_drawoff_back[i];
             drawoff[i] = owu_chr_drawoff[i];
         }
-        for (i = 0; i < 0xF0; i++) {
+        for (i = 0; i < OP_CHARACTER_COUNT; i++) {
             if (owu_chr_status[i].chr != 0) {
                 owu_chr_drawoff_back[i] = back[owu_chr_status[i].characterIndex];
                 owu_chr_drawoff[i] = drawoff[owu_chr_status[i].characterIndex];
-                owu_chr_status[i].characterIndex = map[owu_chr_status[i].characterIndex];
+                owu_chr_status[i].characterIndex = map.newIndex[owu_chr_status[i].characterIndex];
             }
         }
     }
@@ -1422,21 +1423,21 @@ void func_00298CA0(void)
     int i;
     int j;
 
-    for (i = 0; i < 0x20; i++) {
+    for (i = 0; i < OP_BATTLE_HANDLES; i++) {
         owu_chr_hd[i] = (Chr *)MsGetChrHandle(i);
     }
-    for (i = 0; i < 0x20; i++) {
+    for (i = 0; i < OP_BATTLE_HANDLES; i++) {
         Chr *chr = owu_chr_hd[i];
 
         if (chr != 0) {
             j = 0;
             do {
-                if (chr == owu_chr_hd[j + 0x20]) {
-                    owu_chr_hd[j + 0x20] = 0;
+                if (chr == owu_chr_hd[j + OP_BATTLE_HANDLES]) {
+                    owu_chr_hd[j + OP_BATTLE_HANDLES] = 0;
                     break;
                 }
                 j++;
-            } while (j < 0xD0);
+            } while (j < OP_EXTRA_HANDLES);
         }
     }
     func_00299D40(D_0054D5E8[0]);
@@ -1449,19 +1450,19 @@ void func_00298D80(void)
     int i;
     int j;
 
-    for (i = 0; i < 0x20; i++) {
+    for (i = 0; i < OP_BATTLE_HANDLES; i++) {
         Chr *chr = owu_chr_hd[i];
 
         if (chr != 0) {
             owu_chr_hd[i] = 0;
             j = 0;
             do {
-                if (owu_chr_hd[j + 0x20] == 0) {
-                    owu_chr_hd[j + 0x20] = chr;
+                if (owu_chr_hd[j + OP_BATTLE_HANDLES] == 0) {
+                    owu_chr_hd[j + OP_BATTLE_HANDLES] = chr;
                     break;
                 }
                 j++;
-            } while (j < 0xD0);
+            } while (j < OP_EXTRA_HANDLES);
         }
     }
     func_00299D40(D_0054D5E8[0]);
@@ -1486,7 +1487,7 @@ int func_00298E78(Chr **out) {
     int n = 0;
     int i;
 
-    for (i = 0; i < 0xD0; i++) {
+    for (i = 0; i < OP_EXTRA_HANDLES; i++) {
         if (owu_chr_status[i].chr != 0) {
             *out++ = owu_chr_status[i].chr;
             n++;
@@ -1917,7 +1918,7 @@ void func_00299C58(void)
     int found = 0;
     int i;
 
-    for (i = 0; i < 0xD0; i++) {
+    for (i = 0; i < OP_EXTRA_HANDLES; i++) {
         if (owu_chr_status[i].chr != 0) {
             found |= func_00299BC0(owu_chr_status[i].chr);
         }
@@ -1932,7 +1933,7 @@ void func_00299C58(void)
 void func_00299CE8(void) {
     int i;
 
-    for (i = 0; i < 0xD0; i++) {
+    for (i = 0; i < OP_EXTRA_HANDLES; i++) {
         Chr *chr = owu_chr_status[i].chr;
 
         if (chr != 0) {
@@ -1944,34 +1945,34 @@ void func_00299CE8(void) {
 void func_00299D40(OpusPool *arg)
 {
     OpusPool *o = arg;
-    u16 map[0xF0];
+    OpCharacterRemap map;
     s16 *p;
     int idx;
     ScriptSub *sub;
     u32 v;
 
-    if (func_00298AF0(map) != 0) {
+    if (func_00298AF0(&map) != 0) {
         for (p = o->slots.lists[0]; (idx = *p) >= 0; p++) {
             sub = &o->slots.subs[idx];
-            v = map[sub->characterId];
-            if (v >= 0xFF) {
-                v = 0xFF;
+            v = map.newIndex[sub->characterId];
+            if (v >= OP_SCRIPT_NO_CHARACTER) {
+                v = OP_SCRIPT_NO_CHARACTER;
             }
             sub->characterId = v;
         }
         for (p = o->slots.lists[1]; (idx = *p) >= 0; p++) {
             sub = &o->slots.subs[idx];
-            v = map[sub->characterId];
-            if (v >= 0xFF) {
-                v = 0xFF;
+            v = map.newIndex[sub->characterId];
+            if (v >= OP_SCRIPT_NO_CHARACTER) {
+                v = OP_SCRIPT_NO_CHARACTER;
             }
             sub->characterId = v;
         }
         for (p = o->slots.lists[2]; (idx = *p) >= 0; p++) {
             sub = &o->slots.subs[idx];
-            v = map[sub->characterId];
-            if (v >= 0xFF) {
-                v = 0xFF;
+            v = map.newIndex[sub->characterId];
+            if (v >= OP_SCRIPT_NO_CHARACTER) {
+                v = OP_SCRIPT_NO_CHARACTER;
             }
             sub->characterId = v;
         }
@@ -2138,20 +2139,20 @@ void func_0029A1A8(void) {
 
 void func_0029A1F8(void)
 {
-    u16 map[0xF0];
+    OpCharacterRemap map;
     OpEffectStatus *e;
     int i;
     int j;
 
-    if (func_00298AF0(map) != 0) {
+    if (func_00298AF0(&map) != 0) {
         e = owu_eff_status;
         for (i = 0; i < OP_EFFECT_STATUS_COUNT; e++, i++) {
             if (e->key != 0xFFFFFFFF) {
                 for (j = 0; j < e->targetCount; j++) {
-                    e->targets[j] = map[e->targets[j]];
+                    e->targets[j] = map.newIndex[e->targets[j]];
                 }
                 for (j = 0; j < e->sourceCount; j++) {
-                    e->sources[j] = map[e->sources[j]];
+                    e->sources[j] = map.newIndex[e->sources[j]];
                 }
             }
         }
@@ -2162,16 +2163,17 @@ void func_0029A2E8(void)
 {
     int i;
 
-    for (i = 0x20; i < 0x100; i++) {
+    /* The original disposal loop scans 16 slots beyond the handle table. */
+    for (i = OP_BATTLE_HANDLES; i < 0x100; i++) {
         if (owu_chr_hd[i] != 0) {
             Ch_Dispose(owu_chr_hd[i]);
         }
     }
-    for (i = 0; i < 0x20; i++) {
+    for (i = 0; i < OP_BATTLE_HANDLES; i++) {
         owu_chr_hd[i] = 0;
     }
     if (MsBattleGetStatus() != 0) {
-        for (i = 0; i < 0x20; i++) {
+        for (i = 0; i < OP_BATTLE_HANDLES; i++) {
             owu_chr_hd[i] = (Chr *)MsGetChrHandle(i);
         }
     }
@@ -2180,7 +2182,7 @@ void func_0029A2E8(void)
 void func_0029A3A0(void) {
     int i;
 
-    for (i = 0xEF; i >= 0; i--) {
+    for (i = OP_CHARACTER_COUNT - 1; i >= 0; i--) {
         owu_chr_hd[i] = 0;
     }
 }
@@ -2364,7 +2366,7 @@ void op_et_astatus_effect_off(Chr *key)
 void func_0029A7B8(void) {
     int i;
 
-    for (i = 0; i < 0xF0; i++) {
+    for (i = 0; i < OP_CHARACTER_COUNT; i++) {
         if (owu_chr_status[i].chr != 0) {
             op_et_astatus_effect_off(owu_chr_status[i].chr);
         }
