@@ -367,12 +367,11 @@ case10_body:
                 register u32 v0 __asm__("$2");
                 register Word *a0 __asm__("$4");
                 hv0 = 0x01B00000;
-                __asm__ volatile("" : "+r"(hv0));
                 f1 = 0.05f;
+                __asm__ volatile("" : "+r"(hv0), "+r"(v0) : "m"(packet[12].ptr));
                 p12 = &packet[12];
                 packet[12].ptr = p1580;
                 v0 = hv0 + 0x850;
-                __asm__ volatile("" : "+r"(v0) : "m"(packet[12].ptr));
                 p13A0->f28 = f0;
                 a0 = p12;
                 __asm__ volatile("" : "+r"(a0));
@@ -495,10 +494,9 @@ case10_body:
                 u32 v1;
                 Word *a0;
                 hv0 = 0x01B00000;
-                __asm__ volatile("" : "+r"(hv0));
                 packet[8].ptr = p1820;
+                __asm__ volatile("" : "+r"(hv0), "+r"(v0) : "m"(packet[8].ptr));
                 v0 = hv0 + 0x850;
-                __asm__ volatile("" : "+r"(v0) : "m"(packet[8].ptr));
                 p13D0->f2C = f0;
                 hv1 = 0x01B00000;
                 __asm__ volatile("" : "+r"(hv1) : "m"(p13D0->f2C));

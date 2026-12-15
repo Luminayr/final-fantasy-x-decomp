@@ -78,9 +78,9 @@ void func_01B0D7F8(CtxD7F8 *s1) {
             NodeD7F8 *s0 = s1->node;
             func_002DD068(sp_p1 + 0x40, s0->p48 + 0xC0, -1.0f);
             {
-                register u8 *sp_p2 __asm__("$29") = (u8 *)pad00;
-                __asm__("" : "+r"(sp_p2));
-                func_002DCEC8(sp_p2 + 0x40, sp_p2 + 0x40);
+                sp_p1 = (u8 *)pad00;
+                __asm__("" : "+r"(sp_p1));
+                func_002DCEC8(sp_p1 + 0x40, sp_p1 + 0x40);
             }
             vec40.f[3] = 1.0f;
 

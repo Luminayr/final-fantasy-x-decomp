@@ -85,18 +85,14 @@ void func_01B02FD8(void)
             /* DEBT(REG): Pass zero in t0 before the setup call. */
             register int t0 __asm__("$8");
             /* DEBT(ORDER): Load the scale before forming the callback address. */
-            __asm__("" : "+f"(f12));
             /* DEBT(ORDER): Form the callback address before the manager argument. */
-            __asm__("" : "+r"(t1) : "f"(f12));
             a0 = a228;
             /* DEBT(ORDER): Set the manager argument before the object. */
-            __asm__("" : "+r"(a0) : "r"(t1));
             a1 = f390;
             /* DEBT(ORDER): Set the object argument before the model index. */
-            __asm__("" : "+r"(a1) : "r"(a0));
+            __asm__ volatile("" : "+r"(a1), "+r"(a2) : "r"(a0));
             a2 = 3;
             /* DEBT(ORDER): Load the model index before the zero argument. */
-            __asm__("" : "+r"(a2) : "r"(a1));
             t0 = 0;
             /* DEBT(ORDER): Keep the last integer argument live until setup. */
             __asm__("" : "+r"(t0) : "r"(a2));

@@ -107,10 +107,9 @@ again:
                         SPRITE_VELOCITY(slot)[3] = (jitter * 0.75f + 0.15f) * 1.6f * 0.5f;
                         func_002DD068(mat[1], mat[0], (float)remaining);
                         /* DEBT(ORDER): Keep offset16 live across this point with mat[1][0] available. */
-                        __asm__("" : "+r"(offset16) : "m"(mat[1][0]));
+                        __asm__ volatile("" : "+r"(offset16) : "m"(mat[1][0]));
                         offset16 += 16;
                         /* DEBT(ORDER): Require offset16 at this point to constrain instruction scheduling. */
-                        __asm__("" : : "r"(offset16));
                         func_002DD020((u8 *)st + offset16, current, mat[1]);
                         {
                             /* DEBT(REG): Keep off2 in $2 for the value i * 2. */

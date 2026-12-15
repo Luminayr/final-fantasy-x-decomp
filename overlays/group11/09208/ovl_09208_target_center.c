@@ -64,7 +64,7 @@ void func_01B100E8(CenterCommand *cmd)
         buffers.sum[3] = 1.0f;
         for (; i < group->count; i++) {
             /* DEBT(REG): Keep current in $29 for the func_01B13A60 operands. */
-            register CenterFrame *current __asm__("$29") = &buffers;
+            frame = &buffers;
             {
                 /* DEBT(REG): retain the EE query setup and target stride scheduling. */
                 int stride = sizeof(Target);
@@ -75,7 +75,7 @@ void func_01B100E8(CenterCommand *cmd)
                 entry = (TargetGroup *)((unsigned)offset + (unsigned)group);
                 buffers.query.target = entry->targets;
             }
-            func_01B13A60(&current->query);
+            func_01B13A60(&frame->query);
             OVL_VEC3_OP("vsub", buffers.position, buffers.position, buffers.origin);
             OVL_VEC3_OP("vadd", buffers.sum, buffers.sum, buffers.position);
         }

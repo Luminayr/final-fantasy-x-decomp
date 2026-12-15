@@ -181,13 +181,11 @@ void func_01B0AA28(ControllerTask *a0)
                 register u8 *t1 __asm__("$5") = (u8 *)0x01B00000; /* DEBT(REG): Keep t1 in $5 to reproduce the original argument-register allocation. */
                 register u8 *t2 __asm__("$6"); /* DEBT(REG): Keep t2 in $6 to reproduce the original argument-register allocation. */
                 void *arg0;
-                __asm__("" : "+r"(t1)); /* DEBT(ORDER): Keep t1 live in a register at this instruction boundary. */
                 t2 = (u8 *)0x01B00000;
-                __asm__("" : "+r"(t2)); /* DEBT(ORDER): Keep t2 live in a register at this instruction boundary. */
+                __asm__ volatile("" : "+r"(t1), "+r"(t2)); /* DEBT(ORDER): Keep t1 live in a register at this instruction boundary. */
                 t1 += 0x7350;
-                __asm__("" : "+r"(t1)); /* DEBT(ORDER): Keep t1 live in a register at this instruction boundary. */
                 t2 += 0x7770;
-                __asm__("" : "+r"(t2)); /* DEBT(ORDER): Keep t2 live in a register at this instruction boundary. */
+                __asm__ volatile("" : "+r"(t1), "+r"(t2)); /* DEBT(ORDER): Keep t1 live in a register at this instruction boundary. */
                 ((P6Node30 *)t1)->v.w = f20;
                 arg0 = m;
                 frame.u.m0.p[0] = t2;
@@ -218,9 +216,8 @@ void func_01B0AA28(ControllerTask *a0)
                 register u8 *tv1 __asm__("$3"); /* DEBT(REG): Keep tv1 in $3 to reproduce the original temporary-register allocation. */
                 CallMsg *m1;
                 register u8 *ta2 __asm__("$6"); /* DEBT(REG): Keep ta2 in $6 to reproduce the original argument-register allocation. */
-                __asm__("" : "+r"(ta0)); /* DEBT(ORDER): Keep ta0 live in a register at this instruction boundary. */
                 ta1 = (u8 *)0x01B00000;
-                __asm__("" : "+r"(ta1)); /* DEBT(ORDER): Keep ta1 live in a register at this instruction boundary. */
+                __asm__ volatile("" : "+r"(ta0), "+r"(ta1)); /* DEBT(ORDER): Keep ta0 live in a register at this instruction boundary. */
                 ta0 += 0x7350;
                 ta1 += 0x7FB0;
                 tv1 = (u8 *)0x01B00000;
@@ -292,9 +289,8 @@ void func_01B0AA28(ControllerTask *a0)
             {
                 register u8 *t1 __asm__("$5") = (u8 *)0x01B00000; /* DEBT(REG): Keep t1 in $5 to reproduce the original argument-register allocation. */
                 register u8 *t2 __asm__("$6"); /* DEBT(REG): Keep t2 in $6 to reproduce the original argument-register allocation. */
-                __asm__("" : "+r"(t1)); /* DEBT(ORDER): Keep t1 live in a register at this instruction boundary. */
                 t2 = (u8 *)0x01B00000;
-                __asm__("" : "+r"(t2)); /* DEBT(ORDER): Keep t2 live in a register at this instruction boundary. */
+                __asm__ volatile("" : "+r"(t1), "+r"(t2)); /* DEBT(ORDER): Keep t1 live in a register at this instruction boundary. */
                 t1 += 0x6E10;
                 t2 += 0x5450;
                 frame.u.m0.p[0] = t1;
@@ -403,14 +399,11 @@ void func_01B0AA28(ControllerTask *a0)
                 u8 *tv0;
                 register void *arg0 __asm__("$4"); /* DEBT(REG): Keep arg0 in $4 to reproduce the original argument-register allocation. */
                 frame.u.m0.p[0] = second;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `frame.u.m0.p[0] = second`. */
                 tv0 = (u8 *)0x01B00000;
-                __asm__("" : "+r"(tv0)); /* DEBT(ORDER): Keep tv0 live in a register at this instruction boundary. */
                 m->p[1] = c_r2;
+                __asm__ volatile("" : "+r"(tv0)); /* DEBT(ORDER): Preserve scheduling after `frame.u.m0.p[0] = second`. */
                 tv0 += 0x7FB0;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `tv0 += 0x7FB0`. */
                 arg0 = m;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `arg0 = m`. */
                 frame.u.m0.p[2] = tv0;
                 func_01B14D18(arg0);
             }

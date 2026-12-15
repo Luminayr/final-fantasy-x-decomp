@@ -129,12 +129,11 @@ void func_01B021B0(Work09464 *work)
         work->position.value.f[3] = f20;
         hv1 = 0x01B00000;
         /* DEBT(ORDER): Keep hv1 separate from the following address calculation. */
-        __asm__ volatile("" : "+r"(hv1));
         u.s10.u10.p[0] = scale;
+        __asm__ volatile("" : "+r"(hv1), "+r"(v1), "+r"(a0m));
         v1 = (void *)(hv1 + 0x07F8);
         a0m = p;
         /* DEBT(ORDER): Keep v1, a0m live across the adjacent argument stores. */
-        __asm__ volatile("" : "+r"(v1), "+r"(a0m));
         p->p[1] = v1;
         func_01B06E18(a0m);
     }
@@ -178,12 +177,11 @@ void func_01B021B0(Work09464 *work)
             v0->p[4] = v1;
             hv1 = 0x01B00000;
             /* DEBT(ORDER): Keep hv1 separate from the following address calculation. */
-            __asm__ volatile("" : "+r"(hv1));
             u.s20.u20.p[5] = scale;
+            __asm__ volatile("" : "+r"(hv1), "+r"(v0));
             v1 = (void *)(hv1 + 0x07F8);
             v0->p[2] = d5d0;
             /* DEBT(ORDER): Keep v0 live across the adjacent argument stores. */
-            __asm__ volatile("" : "+r"(v0));
             v0->p[1] = v1;
             func_01B0AB38(a0m);
         }
@@ -449,12 +447,11 @@ void func_01B021B0(Work09464 *work)
         a0m = p;
         hv1 = 0x01B00000;
         /* DEBT(ORDER): Keep a0m, hv1 separate from the following address calculation. */
-        __asm__ volatile("" : "+r"(a0m), "+r"(hv1));
         u.s10.u10.p[0] = de18;
+        __asm__ volatile("" : "+r"(a0m), "+r"(hv1), "+r"(de18));
         v1f = (void *)(hv1 + 0x07F8);
         p->p[3] = d540;
         /* DEBT(ORDER): Keep de18 live across the adjacent argument stores. */
-        __asm__ volatile("" : "+r"(de18));
         p->p[1] = v1f;
         dde0_r = de18 - 0x38;
         u.s10.u10.w[5] = 0;

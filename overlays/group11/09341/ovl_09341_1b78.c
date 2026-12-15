@@ -203,13 +203,11 @@ again:
             __asm__ volatile("" : "+r"(d578));
             h11d0 = 0x01B00000;
             h790 = 0x01B00000;
-            __asm__ volatile("" : "+r"(h11d0), "+r"(h790));
             msg.w[3] = (u32)pB00;
+            __asm__ volatile("" : "+r"(h11d0), "+r"(h790) : "m"(msg.w[2]));
             h790 += 0x790;
-            __asm__ volatile("" : "+r"(h790));
             msg.w[4] = d578;
             msg.w[2] = h790;
-            __asm__ volatile("" : : "m"(msg.w[2]));
             h11d0 += 0x11D0;
             pB00->b44 = 0;
             a0p = &msg;

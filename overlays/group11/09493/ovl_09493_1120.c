@@ -56,9 +56,8 @@ void ovl_09493_1120(void)
         int n = 60;
         u_long128 *dst;
         register u_long128 _t __asm__("$7");
-        __asm__("" : "+r"(n) : : "memory");
         dst = &s0->vFA0;
-        __asm__("" : "+r"(dst) : : "memory");
+        __asm__ volatile("" : "+r"(n), "+r"(dst) :  : "memory");
         _t = s.sp00;
         *(u_long128 *)dst = _t;
         __asm__("" : : : "memory");

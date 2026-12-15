@@ -749,10 +749,9 @@ again:
                 void *tgt;
                 float f15;
                 /* DEBT(FAKE): Reserve output registers before the following assignments. */
-                __asm__("" : "+f"(f8), "=r"(q));
                 q = &a.pulse.args;
                 /* DEBT(FAKE): Reserve output registers before the following assignments. */
-                __asm__("" : "+r"(q), "=f"(f2));
+                __asm__ volatile("" : "+f"(f8), "=r"(q), "+r"(q), "=f"(f2));
                 f2 = 2.0f;
                 /* DEBT(FAKE): Reserve output registers before the following assignments. */
                 __asm__("" : "+f"(f2), "=r"(a0q));
@@ -951,13 +950,11 @@ again:
                 register Args *p __asm__("$4");
                 int one;
                 /* DEBT(FAKE): Reserve output registers before the following assignments. */
-                __asm__("" : "+r"(be), "=r"(p));
                 p = &a;
                 /* DEBT(FAKE): Reserve output registers before the following assignments. */
-                __asm__("" : "+r"(p), "=r"(one));
                 one = 1;
                 /* DEBT(ORDER): Keep one, be live at this point. */
-                __asm__("" : "+r"(one), "+r"(be));
+                __asm__ volatile("" : "+r"(be), "=r"(p), "+r"(p), "=r"(one), "+r"(one));
                 a.word.object = be;
                 p->word.value = one;
                 func_01B15A40(p);
@@ -1007,10 +1004,8 @@ again:
                 *(volatile float *)&a.center.sum[0] = 0.0f;
                 *(void *volatile *)&r[SLOT_RESULT] = pv;
                 /* DEBT(FAKE): Model a partial store to preserve field ordering. */
-                __asm__("" : "=m"(((u8 *)&a.center.sum[1])[0]), "=r"(n) : "m"(r[SLOT_RESULT]));
                 n = 0;
                 /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
-                __asm__("" : "+r"(n) : : "memory");
                 a.center.sum[1] = 0.0f;
                 a.center.sum[2] = 0.0f;
                 p->center.sum[3] = f1;
@@ -1024,12 +1019,11 @@ again:
                 r[SLOT_RELEASE] = &r[3];
                 transform = &w->effectTransform;
                 /* DEBT(ORDER): Keep the field access before the next operation. */
-                __asm__("" : : "m"(r[SLOT_POSITION]), "r"(transform));
+                __asm__ volatile("" : "=r"(hv1), "=r"(pv) : "m"(r[SLOT_POSITION]), "r"(transform), "m"(r[SLOT_BLUR]), "m"(r[SLOT_RELEASE]));
                 effect = &w->bodyEffect;
                 origin = (float *)(stack + 0x30);
                 sum = (float *)(stack + 0x20);
                 /* DEBT(FAKE): Reserve output registers before the following assignments. */
-                __asm__("" : "=r"(hv1), "=r"(pv) : "m"(r[SLOT_POSITION]), "m"(r[SLOT_BLUR]), "m"(r[SLOT_RELEASE]));
             /* DEBT(FAKE): a goto loop, so the loop optimizer does not hoist the stack addresses */
             next:
                 {
@@ -1172,10 +1166,9 @@ again:
                 /* DEBT(FAKE): Reserve output registers before the following assignments. */
                 a0p = p;
                 /* DEBT(FAKE): Reserve output registers before the following assignments. */
-                __asm__("" : "+f"(f200), "=r"(a0p), "+r"(a0p), "=r"(bl));
                 bl = ACD_V(Blur *, r[SLOT_BLUR]);
                 /* DEBT(FAKE): Reserve output registers before the following assignments. */
-                __asm__("" : "+r"(bl), "=f"(f128));
+                __asm__ volatile("" : "+f"(f200), "=r"(a0p), "+r"(a0p), "=r"(bl), "+r"(bl), "=f"(f128));
                 f128 = 128.0f;
                 /* DEBT(FAKE): Reserve output registers before the following assignments. */
                 __asm__("" : "+f"(f128), "=f"(f02));
@@ -1212,14 +1205,12 @@ again:
                     Args *a0p;
                     float f1;
                     /* DEBT(FAKE): Reserve output registers before the following assignments. */
-                    __asm__("" : "+r"(bl), "=r"(p));
                     p = &a;
                     /* DEBT(FAKE): Reserve output registers before the following assignments. */
-                    __asm__("" : "+r"(p), "=r"(m1) : : "memory");
                     *(Blur**)&a.tint.object = bl;
                     m1 = 1;
                     /* DEBT(FAKE): Reserve output registers before the following assignments. */
-                    __asm__("" : "+r"(m1), "=f"(f1) : "m"(a.tint.object));
+                    __asm__ volatile("" : "+r"(bl), "=r"(p), "+r"(p), "=r"(m1), "+r"(m1), "=f"(f1) : "m"(a.tint.object) : "memory");
                     f1 = 1.0f;
                     /* DEBT(FAKE): Reserve output registers before the following assignments. */
                     __asm__("" : "+f"(f1), "=r"(a0p));

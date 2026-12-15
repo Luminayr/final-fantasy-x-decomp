@@ -167,13 +167,11 @@ static inline void call_7d10_pb(ObjVec *pb, void *a1, ObjVec *pa, float one) {
     float f1;
     void *two;
     Call2 *a0r = p;
-    __asm__ __volatile__("" : "+r"(a0r) : "f"(f0));
     f1 = 4.0f;
-    __asm__ __volatile__("" : "+f"(f1) : "r"(a0r));
+    __asm__ volatile("" : "+r"(a0r), "+f"(f1) : "f"(f0));
     two = (void *)2;
-    __asm__ __volatile__("" : : "r"(two), "f"(f1));
     pa->f2C = one;
-    __asm__ __volatile__("" : : "m"(pa->f2C));
+    __asm__ volatile("" :  : "r"(two), "f"(f1), "m"(pa->f2C));
     f0 -= f1;
     __asm__ __volatile__("" : "+f"(f0));
     c.a0 = pb;
@@ -199,9 +197,8 @@ static inline void call_8e98_51(void *a0, void *a1, void *a3, ObjVec *pb, float 
     __asm__("" : : "r"(p) : "memory");
     r4 = g_7f0;
     p->a2 = r2;
-    __asm__("" : "+r"(r4) : : "memory");
+    __asm__ volatile("" : "+r"(r4) :  : "memory");
     c.a3 = a3;
-    __asm__("" : : : "memory");
     {
         Call6 *a0r = p;
         __asm__("" : "+r"(a0r) : : "memory");

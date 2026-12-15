@@ -25,10 +25,9 @@ void func_01B02698(void) {
     /* DEBT(ORDER): Load the base height before copying the side offset. */
     first = base;
     /* DEBT(ORDER): Copy the first height after loading the side offset. */
-    __asm__("" : "+f"(first) : "f"(step));
     offset = 47.0f;
     /* DEBT(ORDER): Materialize the center offset after the first height copy. */
-    __asm__("" : "+f"(offset) : "f"(first));
+    __asm__ volatile("" : "+f"(first), "+f"(offset) : "f"(step));
     height = base + f;
     /* DEBT(ORDER): Compute the shared height after loading the center offset. */
     second = first;

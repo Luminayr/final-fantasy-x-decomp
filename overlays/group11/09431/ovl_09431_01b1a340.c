@@ -198,15 +198,13 @@ retry:
                 /* DEBT(ORDER): Keep ptr, s0b28 live at this point to preserve instruction scheduling. */
                 subb20 = o->subB20;
                 /* DEBT(ORDER): Keep subb20, s0b28 live at this point to preserve instruction scheduling. */
-                __asm__("" : "+r"(ptr), "+r"(s0b28), "+r"(subb20));
                 s2e0a8 = (u8 *)0x01B30000;
+                __asm__ volatile("" : "+r"(ptr), "+r"(s0b28), "+r"(subb20), "+r"(s2e0a8) : "m"(m1[0]), "m"(p1[1]));
                 m1[0] = subb20;
                 /* DEBT(ORDER): Keep s2e0a8 live through the access to m1[0]. */
-                __asm__("" : "+r"(s2e0a8) : "m"(m1[0]));
                 s2e0a8 -= 0x1F58;
                 p1[1] = s0b28;
                 /* DEBT(ORDER): Keep p1[1] live through the access to p1[1]. */
-                __asm__ volatile("" : : "m"(p1[1]));
                 m1[2] = sub8d0;
                 /* DEBT(ORDER): Keep c3 live at this point to preserve instruction scheduling. */
                 c3 = (void *)3;

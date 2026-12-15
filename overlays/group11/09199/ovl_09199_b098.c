@@ -665,7 +665,6 @@ next_chr:
             Msg70 *a0;
 
             /* DEBT(ORDER): Make the integer 1000 depend on the materialized 200.0 height. */
-            __asm__("" : "+r"(k1000), "+f"(f40) : "f"(f200));
             /* DEBT(ORDER): Order the 40.0 scale after the integer 1000. */
             m = &m70;
             /* DEBT(ORDER): Form the message address after the 40.0 scale. */
@@ -673,7 +672,7 @@ next_chr:
 
             vp = vec40;
             /* DEBT(ORDER): Form the vector address after the 100.0 height. */
-            __asm__("" : "+r"(m), "+r"(vp) : "f"(f40), "f"(f100));
+            __asm__ volatile("" : "+r"(k1000), "+f"(f40), "+r"(m), "+r"(vp) : "f"(f200), "f"(f100));
 
             s1->cameraAngle = k1000;
             a0 = m;

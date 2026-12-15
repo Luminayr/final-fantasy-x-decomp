@@ -272,11 +272,10 @@ void ovl_09218_0fd0(OvlCtxSmall *a0)
         float f2;
         Vec4 *a2_;
         /* DEBT(ORDER): Keep z live across this instruction boundary. */
-        __asm__("" : "+f"(z) : : "memory");
         a0_ = &out;
         f1 = -1000.0f;
         /* DEBT(ORDER): Keep a0_, f1 live across this instruction boundary. */
-        __asm__("" : "+r"(a0_), "+f"(f1) : : "memory");
+        __asm__ volatile("" : "+f"(z), "+r"(a0_), "+f"(f1) :  : "memory");
         a1_ = mat;
         f2 = 1.0f;
         /* DEBT(ORDER): Keep a1_, f2 live across this instruction boundary. */

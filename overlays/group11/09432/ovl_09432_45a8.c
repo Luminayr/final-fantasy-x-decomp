@@ -215,10 +215,9 @@ void func_01B045A8(Ctx45A8 *a0)
                 void *a0_arg;
                 sub30 = s->sub30;
                 c0 = 0.0f;
-                __asm__("" : "+r"(sub30), "+f"(c0) : "f"(c96));
                 a0_arg = q;
                 c128 = 128.0f;
-                __asm__("" : "+r"(a0_arg), "+f"(c128) : "f"(c0));
+                __asm__ volatile("" : "+r"(sub30), "+f"(c0), "+r"(a0_arg), "+f"(c128) : "f"(c96));
                 s->f58 = c96;
                 s->f54 = c96;
                 s->f5C = c128;

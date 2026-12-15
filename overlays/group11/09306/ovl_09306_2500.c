@@ -369,11 +369,10 @@ case_10:
             register s32 cneg __asm__("$6");
             void **a0m;
             hf10 = 0x01B00000;
-            __asm__ volatile("" : "+r"(hv1), "+r"(hf10));
             a44 = *(void **)(hv1 + 0x0A44);
+            __asm__ volatile("" : "+r"(hv1), "+r"(hf10), "+r"(a44), "+r"(f10), "+r"(cneg));
             f10 = (void *)(hf10 + 0x0F10);
             cneg = -0x71C;
-            __asm__ volatile("" : "+r"(a44), "+r"(f10), "+r"(cneg));
             msg0.m42c0.p00 = f10;
             a0m = msg0.w;
             msg0.m42c0.p08 = a44;
