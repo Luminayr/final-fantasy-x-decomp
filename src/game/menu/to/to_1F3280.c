@@ -388,9 +388,9 @@ void *func_001F46D0(void *list, u8 *str, int x, int y, int clut, int r, int g, i
     R4CharInfo *glyph = &D_00323930;
     TextItem *it = &D_00323918;
     int rx = x;
-    register int ry __asm__("$20") = y; /* DEBT(FAKE): break s4/s5 regalloc tie */
-    register int rg __asm__("$18") = g; /* DEBT(FAKE): break s2/s3 regalloc tie */
-    register int rb __asm__("$19") = b; /* DEBT(FAKE): break s2/s3 regalloc tie */
+    int ry = y; /* DEBT(FAKE): break s4/s5 regalloc tie */
+    int rg = g; /* DEBT(FAKE): break s2/s3 regalloc tie */
+    int rb = b; /* DEBT(FAKE): break s2/s3 regalloc tie */
 
     func_002EF0D0(glyph, 0, 0x20);
     func_002EF0D0(it, 0, 0x14);

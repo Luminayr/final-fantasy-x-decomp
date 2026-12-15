@@ -158,21 +158,19 @@ void MsAtelRequestAdd(int a, int b, int c, int d) {
 
 MsAtelTarget *func_001B1BD8(MsAtelRequestTable *p, int idx, int *out) {
     register u8 *base __asm__("$7") = (u8 *)p; /* DEBT(REG): preserve the table base in a3 while a0 becomes the map count. */
-    register u8 *tbl __asm__("$2") = base + offsetof(MsAtelRequestTable, map); /* DEBT(REG): compute the map address in v0 in the null check delay slot. */
+    u8 *tbl = base + offsetof(MsAtelRequestTable, map); /* DEBT(REG): compute the map address in v0 in the null check delay slot. */
 
     if (base != 0) {
         int val = *out;
         register u8 *ent_p __asm__("$8"); /* DEBT(REG): keep the indexed map address in t0 before the slot load. */
         u32 ent_idx;
 
-        __asm__("" : "+r"(base), "+r"(tbl) : "r"(val)); /* DEBT(ORDER): read the requested entry before indexing the map. */
         ent_p = tbl + idx;
-        __asm__("" : "+r"(ent_p)); /* DEBT(ORDER): finish the address addition before loading the slot byte. */
+        __asm__("" : "+r"(base), "+r"(tbl), "+r"(ent_p) : "r"(val)); /* DEBT(ORDER): read the requested entry before indexing the map. */
         ent_idx = *ent_p;
         {
-            register u32 ff __asm__("$2"); /* DEBT(REG): reuse v0 for the missing-slot sentinel. */
+            u32 ff; /* DEBT(REG): reuse v0 for the missing-slot sentinel. */
             register u32 cnt __asm__("$4"); /* DEBT(REG): load the count into a0 in the sentinel branch delay slot. */
-            __asm__("" : "+r"(base), "+r"(ent_idx) : "r"(tbl)); /* DEBT(ORDER): keep the slot load ahead of the count and sentinel check. */
             ff = 0xFF;
             cnt = ((MsAtelRequestTable *)base)->count;
             if (ent_idx != ff && idx < (int)cnt) {

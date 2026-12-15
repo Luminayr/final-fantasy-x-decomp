@@ -852,11 +852,10 @@ int MsInsertChrCommand(int id, int target, int mode) {
         e.actions[0].commandIds[0] = v0_cmd;
         a1_zero = 0;
         /* DEBT(ORDER): keep the null argument live through entry initialization. */
-        __asm__ volatile("" : "+r"(a1_zero));
         e.actions[0].targets = v1_mask;
         e.actionIndex = 0;
         /* DEBT(ORDER): finish the entry index store before clearing flags. */
-        __asm__ volatile("" : : "m"(e.actionIndex));
+        __asm__ volatile("" : "+r"(a1_zero) : "m"(e.actionIndex));
         flag = 0;
         /* DEBT(ORDER): clear the cue flags before the command lookup. */
         __asm__ volatile("" : "+r"(flag));

@@ -1254,16 +1254,14 @@ void func_0016AC00(void)
                             register u32 htag __asm__("$2");
                             register u32 tag __asm__("$4");
                             u_long128 z2;
-                            __asm__("" : "+r"(end));
+                            __asm__("" : "+r"(end), "+r"(etag) : "r"(d));
                             ((ToDmaQword *)end)->q = z1;
                             d = (u32)(end - pkt) >> 4;
                             etag = 0x70000000;
-                            __asm__("" : "+r"(etag) : "r"(d));
                             qwc = d - 1;
                             ((ToDmaQword *)end)->w[0] = etag;
-                            __asm__("" : "+r"(qwc) : "m"(((ToDmaQword *)end)->w[0]));
                             htag = 0x10000000;
-                            __asm__("" : "+r"(htag));
+                            __asm__("" : "+r"(qwc), "+r"(htag) : "m"(((ToDmaQword *)end)->w[0]));
                             tag = qwc | htag;
                             z2 = 0;
                             ((ToDmaQword *)pkt)->q = z2;

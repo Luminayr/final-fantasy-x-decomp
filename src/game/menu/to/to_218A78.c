@@ -71,7 +71,7 @@ void func_00218A78(int id, int x, int y)
         func_001F64A0(D_00570E30, x1 + 0x5A, y2);
         func_001F63B8(MsGetRamChrHPmax(id), x1 + 0xA0, y2, 0);
         {
-            register int tmp __asm__("$2") = y1 + 0x10; /* DEBT(REG): compute the lower edge in v0 before drawing */
+            int tmp = y1 + 0x10; /* DEBT(REG): compute the lower edge in v0 before drawing */
             y1 = tmp;
         }
         if (f0 != 0) {

@@ -1861,9 +1861,8 @@ void MsSetCameraMatrix(float f, s32 a, s32 b, s32 c, s32 d, s32 e) {
         __asm__ volatile("" : "+r"(p) : : "memory");
         q = *(u_long128 *)e;
         *p = q;
-        __asm__ volatile("" : : : "memory");
+        __asm__ volatile("" :  : "r"(p) : "memory");
         D_0065FDC0 = f;
-        __asm__("" : : "r"(p));
     }
 }
 

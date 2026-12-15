@@ -453,9 +453,8 @@ void MsVectorRect2Polar(const void *src, const void *org, float *yaw, float *pit
         u32 exp;
         MIPS_MFC1(bits, ratio);
         exp = bits;
-        __asm__("" : "+r"(exp));
+        __asm__("" : "+r"(exp), "+f"(ratio));
         exp &= mask;
-        __asm__("" : "+f"(ratio) : "r"(exp));
         ratio2 = ratio;
         if (exp == mask) {
             if ((double)v[2] >= 0.0) {

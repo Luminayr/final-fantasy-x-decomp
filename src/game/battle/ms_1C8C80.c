@@ -576,9 +576,8 @@ void func_001C9920(void)
                     wait = 0x1E;
                 set_bgm:
                     g->f211E = fade;
-                    __asm__("" : : "m"(g->f211E));
                     next = 0x19;
-                    __asm__("" : "+r"(bgm) : "r"(next));
+                    __asm__("" : "+r"(bgm) : "m"(g->f211E), "r"(next));
                     g->f207C = bgm;
                 }
                 break;
