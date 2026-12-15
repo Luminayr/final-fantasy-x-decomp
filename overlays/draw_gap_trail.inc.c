@@ -209,14 +209,13 @@ void DRAW_GAP_TRAIL(TrailEffect *e, int unused)
             asm volatile("" : "+r"(cp), "+r"(sz));
             centerPtr = cp;
             sp_ = &side;
-            asm volatile("" : "+r"(sp_));
             {
                 register Vec *vp asm("$3") = verts;
                 register Vec *dp asm("$2");
                 register Vec *ep asm("$5");
                 dp = &delta;
                 ep = &edge;
-                asm volatile("" : "+r"(dp), "+r"(ep));
+                asm volatile("" : "+r"(sp_), "+r"(dp), "+r"(ep));
                 sizes = sz;
                 sidePtr = sp_;
                 asm volatile("" : : "r"(sp_));

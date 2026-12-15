@@ -131,11 +131,10 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
         /* DEBT(REG): Keep model in $20 for the assignment to mesh. */
         register Mesh *model __asm__("$20") = mesh;
         /* DEBT(ORDER): Keep model live across this point. */
-        __asm__("" : "+r"(model));
+        __asm__("" : "+r"(model), "+r"(bank_index));
         mesh = model;
     }
     /* DEBT(ORDER): Keep bank_index live across this point. */
-    __asm__("" : "+r"(bank_index));
     func_002DA610(0, 0);
     {
         /* DEBT(REG): Keep setup in $16 for the assignment from empty. */
@@ -418,7 +417,6 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
             __asm__("" : "+r"(zero));
             bank->q = zero;
             /* DEBT(FAKE): The empty template supplies wait_arg through the constrained inputs zero. */
-            __asm__("" : "=r"(wait_arg) : "0"(zero));
             {
                 /* DEBT(REG): Keep type in $3 for the assignment to size |. */
                 register u32 type __asm__("$3") = 0x70000000;
@@ -426,7 +424,7 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
                 register Word *first __asm__("$9") = base_bank;
                 out = SETUP;
                 /* DEBT(ORDER): Keep out live across this point with type available. */
-                __asm__("" : "+r"(out) : "r"(type));
+                __asm__("" : "=r"(wait_arg), "+r"(out) : "0"(zero), "r"(type));
                 /* DEBT(ORDER): Keep first live across this point with wait_arg available. */
                 side ^= 1;
                 /* DEBT(ORDER): Toggle banks before forming the partial packet tag. */

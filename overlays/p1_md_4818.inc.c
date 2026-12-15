@@ -33,13 +33,12 @@ void P1_MD_4818_FUNC(void *omdArg, void *reqArg, void *arg2Arg, void *arg3, void
     __asm__ volatile(""); /* DEBT(ORDER): place sd ra after move s0, a0 and before sd s8..s2 */
 
     spr = func_002B3888(0x1800);
-    __asm__("" : "+r"(spr), "=r"(keep_s2)); /* DEBT(CSE): keep spr in $s4 and save $s2 */
     {
         register u32 f __asm__("$2") = omd->flags;
         omd->flags = f | 4;
     }
     req = func_002B73D8(omd, req, spr);
-    __asm__("" : "+r"(req)); /* DEBT(CSE): keep req in $s5 */
+    __asm__("" : "+r"(spr), "=r"(keep_s2), "+r"(req)); /* DEBT(CSE): keep spr in $s4 and save $s2 */
     {
         register u32 col __asm__("$6") = req->color;
         P1_MD_UNPACK_COLOR(col);

@@ -141,7 +141,7 @@ void INIT_SPLINES(void) {
         bend[1] = func_002B3DF8(100.0f);
 #ifndef SPLINE_HEIGHT_JITTER
         /* DEBT(ORDER): Keep rotatedPtr live across this point with offset[2] available. */
-        __asm__("" : "+r"(rotatedPtr) : "m"(offset[2]));
+        __asm__("" : "+r"(rotatedPtr) : "m"(offset[2]), "r"(color));
 #endif
         func_002DCE08(ROTATED_VECTOR, temp, bendPtr);
         VEC_OP("vadd", body, body, ROTATED_VECTOR);
@@ -151,7 +151,6 @@ void INIT_SPLINES(void) {
         /* DEBT(ORDER): Keep body live across this point. */
 #ifndef SPLINE_HEIGHT_JITTER
         /* DEBT(ORDER): Require color at this point to constrain instruction scheduling. */
-        __asm__("" : : "r"(color));
 #endif
         frames = func_002EFD78() % 6 + 20;
         body->duration = frames;
