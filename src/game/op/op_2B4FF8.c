@@ -588,7 +588,7 @@ void func_002B50E0(void *dst, void *src, float angle);
 void func_002B6440(void *a, void *b, float angle)
 {
     int m[4][4];
-    volatile int (*diagonal)[4] = m;
+    volatile int (*diagonal)[4] = (volatile int (*)[4])m;
     unsigned int one;
 
     __asm__ volatile("lui %0, 0x3f80" : "=r"(one));

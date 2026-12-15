@@ -246,7 +246,7 @@ void func_0026D3A8(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.x0A = 0;
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
     draw.points = *(T6_LtPt **)(base + 0x90);
-    draw.x3C = *(u32 *)(base + 0x94);
+    draw.normals = *(void **)(base + 0x94);
     draw.workBuffer = D_00303550;
     draw.matrix = base + 0x50;
     draw.lightColors = D_006A3B70;
@@ -257,7 +257,7 @@ void func_0026D3A8(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.uv.packed = 0;
     draw.x40 = 0;
     draw.x44 = 0;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
+    D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
 }
 
 void func_0026D500(u8 *base, u8 *param, T6_PrEnt *ctx)
@@ -281,7 +281,7 @@ void func_0026D500(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.drawId = *(u16 *)(param + 8);
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
     draw.points = *(T6_LtPt **)(base + 0x90);
-    draw.x3C = *(u32 *)(base + 0x94);
+    draw.normals = *(void **)(base + 0x94);
     draw.workBuffer = D_00303550;
     draw.x0C.word = 0;
     draw.uv.packed = 0;
@@ -291,7 +291,7 @@ void func_0026D500(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.lightPositions = D_006A3B30;
     draw.localMatrix = base + 0x10;
     draw.packet = D_006A3BCC;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
+    D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
 }
 
 void func_0026D640(char *base, T6_PrEnt *ctx)
@@ -351,7 +351,7 @@ void func_0026D670(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.x0A = 0;
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
     draw.points = *(T6_LtPt **)(base + 0x90);
-    draw.x3C = *(u32 *)(base + 0x94);
+    draw.normals = *(void **)(base + 0x94);
     draw.workBuffer = D_00303550;
     draw.matrix = base + 0x50;
     draw.lightColors = D_006A3B70;
@@ -363,7 +363,7 @@ void func_0026D670(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.uv.offset.v = (s32)(w->v * 65536.0f);
     draw.x40 = 0;
     draw.x44 = 0;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
+    D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
 }
 
 void func_0026D890(char *base, T6_PrEnt *ctx) {

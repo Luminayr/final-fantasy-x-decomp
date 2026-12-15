@@ -105,7 +105,7 @@ void func_0028DA50(T6_SWorkMtx *base, void *msg, T6_PrEnt *ctx)
 
 extern Vec4 D_006A3B30[4];
 extern Vec4 D_006A3B70[4];
-extern void func_002CBCC0(void *, void *, s32, u32);
+extern u8 *func_002CBCC0(void *, void *, s32, u32);
 
 
 #define PPP_MUL_COL(dst_p, src_p, mng_p) { \
@@ -160,7 +160,7 @@ void func_0028DB58(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.x0A = 0;
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
     draw.points = *(T6_LtPt **)(base + 0x90);
-    draw.x3C = *(u32 *)(base + 0x94);
+    draw.normals = *(void **)(base + 0x94);
     draw.workBuffer = D_00303550;
     draw.x0C.word = 0;
     draw.uv.packed = 0;
@@ -170,7 +170,7 @@ void func_0028DB58(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.lightPositions = D_006A3B30;
     draw.localMatrix = base + 0x10;
     draw.packet = D_006A3BCC;
-    D_006A3BCC = op1_md_draw((int)mdl, &draw);
+    D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
 }
 
 void func_0028DD08(u8 *base, u8 *param, T6_PrEnt *ctx)
@@ -210,7 +210,7 @@ void func_0028DD08(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.drawId = *(u16 *)(param + 8);
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
     draw.points = *(T6_LtPt **)(base + 0x90);
-    draw.x3C = *(u32 *)(base + 0x94);
+    draw.normals = *(void **)(base + 0x94);
     draw.workBuffer = D_00303550;
     draw.x0C.word = 0;
     draw.uv.packed = 0;
@@ -220,7 +220,7 @@ void func_0028DD08(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.lightPositions = D_006A3B30;
     draw.localMatrix = base + 0x10;
     draw.packet = D_006A3BCC;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
+    D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
 }
 
 void func_0028DEB8(char *base, T6_PrEnt *ctx)
@@ -279,7 +279,7 @@ void func_0028DEE8(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.x0A = 0;
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
     draw.points = *(T6_LtPt **)(base + 0x90);
-    draw.x3C = *(u32 *)(base + 0x94);
+    draw.normals = *(void **)(base + 0x94);
     draw.uv.offset.u = (s32)(work[0] * 65536.0f);
     draw.uv.offset.v = (s32)(work[3] * 65536.0f);
     draw.workBuffer = D_00303550;
@@ -290,7 +290,7 @@ void func_0028DEE8(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.lightPositions = D_006A3B30;
     draw.localMatrix = base + 0x10;
     draw.packet = D_006A3BCC;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
+    D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
 }
 
 #define VU0_MUL_MAT4(m_ptr, src_m, dst_m) do { \
@@ -602,7 +602,7 @@ void func_0028E6B0(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.x0A = 0;
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
     draw.points = *(T6_LtPt **)(base + 0x90);
-    draw.x3C = *(u32 *)(base + 0x94);
+    draw.normals = *(void **)(base + 0x94);
     draw.workBuffer = D_00303550;
     draw.matrix = base + 0x50;
     draw.lightColors = D_006A3B70;
@@ -615,7 +615,7 @@ void func_0028E6B0(u8 *base, u8 *param, T6_PrEnt *ctx)
     if (*(u8 *)(param + 8) & 4) {
         func_002CBCC0(mdl, &draw, 0, 0xFFFFFFFFU);
     } else {
-        D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
+        D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
     }
 }
 
@@ -672,7 +672,7 @@ void func_0028E938(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.drawId = *(u16 *)(param + 8);
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
     draw.points = *(T6_LtPt **)(base + 0x90);
-    draw.x3C = *(u32 *)(base + 0x94);
+    draw.normals = *(void **)(base + 0x94);
     draw.workBuffer = D_00303550;
     draw.matrix = base + 0x50;
     draw.lightColors = D_006A3B70;
@@ -682,7 +682,7 @@ void func_0028E938(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.x0C.word = 0;
     draw.uv.packed = 0;
     draw.x40 = 0;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
+    D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
 }
 
 void func_0028EB80(char *base, T6_PrEnt *ctx)
@@ -761,7 +761,7 @@ void func_0028EBB0(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.x0A = 0;
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
     draw.points = *(T6_LtPt **)(base + 0x90);
-    draw.x3C = *(u32 *)(base + 0x94);
+    draw.normals = *(void **)(base + 0x94);
     draw.workBuffer = D_00303550;
     draw.matrix = base + 0x50;
     draw.lightColors = D_006A3B70;
@@ -772,7 +772,7 @@ void func_0028EBB0(u8 *base, u8 *param, T6_PrEnt *ctx)
     draw.uv.offset.u = (s32)(w->u * 65536.0f);
     draw.uv.offset.v = (s32)(w->v * 65536.0f);
     draw.x40 = 0;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
+    D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
 }
 
 /* defined in ke_2803C0.c (u32 colours, u8 flags); these callers pass plain ints. DEBT(TYPE) */

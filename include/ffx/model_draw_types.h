@@ -30,7 +30,7 @@ typedef struct OpMdDrawReq {
     void *x30;
     u8 *packet;
     struct T6_LtPt *points;
-    u32 x3C;
+    void *normals;
     u32 x40;
     void *x44;
     u32 x48;

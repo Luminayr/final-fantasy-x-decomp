@@ -1201,7 +1201,7 @@ void func_001A1AB0(RcefDrawObj *effect) {
     storeEffectChannel(&request->color.channel[2], b);
     storeEffectChannel(&request->color.channel[3], a);
     request->packet = D_006A3BCC;
-    D_006A3BCC = (u8 *)op1_md_draw((int)effect->model, request);
+    D_006A3BCC = op1_md_draw((OmdH *)effect->model, request);
 }
 
 void func_001A1BE8(RcefDrawObj *unused)

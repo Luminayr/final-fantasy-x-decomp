@@ -502,7 +502,7 @@ int yiPacketConvToOMD_DRAWACC(void *a0, YiMesh1854D8 *a1, float *a2, float *a3, 
     func_00184F50(a5, scissor, w, h);
     func_001786F8((int)a0);
     func_00178730((int)a0);
-    op_md_draw_map_test((int)a1, mat, Sg_PacketGetPtr());
+    op_md_draw_map_test((OmdH *)a1, mat, Sg_PacketGetPtr());
     func_002DA610(0, 0);
     func_00185408();
     func_001855C0(a1, min, max, a4, scale, a5, scissor);

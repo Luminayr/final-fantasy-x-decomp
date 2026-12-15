@@ -2262,7 +2262,7 @@ void func_00282E68(u8 *base, s32 mdl_idx, void *col_src, s32 arg3, s32 u_off, s3
     draw.drawId = *(u16 *)(mdl + 0x16);
     draw.x1C = arg9;
     draw.points = *(T6_LtPt **)(base + 0x90);
-    draw.x3C = *(u32 *)(base + 0x94);
+    draw.normals = *(void **)(base + 0x94);
     draw.workBuffer = D_00303550;
     draw.x0C.half.hi = arg3;
     draw.uv.offset.u = u_off << 16;
@@ -2275,7 +2275,7 @@ void func_00282E68(u8 *base, s32 mdl_idx, void *col_src, s32 arg3, s32 u_off, s3
     draw.x0C.half.lo = 0;
     draw.x40 = 0;
     draw.x0A = 0;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
+    D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
 }
 
 /* Builds the GS setup packet of the haze sprite in scratch memory and loads it, with the constants of

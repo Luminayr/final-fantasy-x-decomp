@@ -1558,7 +1558,7 @@ u16 *opu_mdmap(ScriptThread *th, u16 *pc)
         func_002B5348(th->m80, th->m80, sub->v30, sub->pos);
         func_002B56D8(th->m80, opus_local_get(th, sub), th->m80);
         func_002B56D8(th->mC0, th->m2C0, th->m80);
-        op_md_draw_map_test(0x6800000, th->mC0, (void *)0x1F00000);
+        op_md_draw_map_test((OmdH *)0x6800000, th->mC0, (void *)0x1F00000);
         break;
     case 0x2000:
         break;
@@ -1955,7 +1955,7 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, EncGrid *p_arg)
             packet = ((volatile OpusPool *)pool)->packetCursor;
             mdl = ((volatile EncGrid *)grid)->model;
             ctx->packet = packet;
-            pool->packetCursor = (u8 *)op1_md_draw((int)mdl, ctx);
+            pool->packetCursor = op1_md_draw((OmdH *)mdl, ctx);
         }
     }
 }
@@ -2023,7 +2023,7 @@ void op_ota_encount1_draw(void *arg0, void *slot)
     func_002B56D8(pC0, w->local, p80);
     func_002B56D8(pC0, w->projection, pC0);
     func_002B2730(0);
-    op1_md_draw((int)mdl, p100);
+    op1_md_draw((OmdH *)mdl, p100);
     func_002B39C0(0x400);
 }
 
@@ -2895,8 +2895,8 @@ void func_002AAF30(void *models, void *command)
                     w8 = (u32)p->vertices;
                     wC = (u32)p->normals;
                     ctx->points = (T6_LtPt *)w8;
-                    ctx->x3C = wC;
-                    op1_md_draw((int)(p->model), ctx);
+                    ctx->normals = (void *)wC;
+                    op1_md_draw((OmdH *)(p->model), ctx);
                     n = a0->count;
                 }
                 i++;
@@ -2984,7 +2984,7 @@ void func_002AB178(void *models, void *command)
                     {
                         float f = no->f4C * 16.0f;
                         ctx->points = (T6_LtPt *)(u32)p->vertices;
-                        ctx->x3C = (u32)p->normals;
+                        ctx->normals = p->normals;
                         func_002CA930(p->model, ctx, tex, f);
                     }
                     n = a0->count;

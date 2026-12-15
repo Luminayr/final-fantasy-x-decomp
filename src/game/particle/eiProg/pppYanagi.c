@@ -799,13 +799,13 @@ void func_00272A28(ScriptWork *base, YanagiWaveKey *k, T6_PrEnt *ctx)
     draw.uv.offset.v = (s32)(w->v.offset * 65536.0f);
     draw.packet = D_006A3BCC;
     draw.points = base->pts;
-    draw.x3C = base->w94;
+    draw.normals = base->normals;
     draw.x0A = 0;
     draw.x0C.word = 0;
     draw.x1C = 0;
     draw.x44 = 0;
     draw.x40 = 0;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl2, &draw);
+    D_006A3BCC = op1_md_draw((OmdH *)mdl2, &draw);
 }
 
 typedef struct YanagiGridKey {
@@ -1234,7 +1234,7 @@ void func_002735F8(ScriptWork *base_, YanagiGridKey *k_, T6_PrEnt *ctx_)
     nz = (s32)(k->radius / stepz + 1.0f);
     nx = (s32)(k->radius / stepx + 1.0f);
     draw.uv.offset.v = (s32)(w->v.offset * 65536.0f);
-    draw.x3C = base->w94;
+    draw.normals = base->normals;
     draw.x0A = 0;
     draw.x0C.word = 0;
     draw.x1C = 0;
@@ -1280,7 +1280,7 @@ void func_002735F8(ScriptWork *base_, YanagiGridKey *k_, T6_PrEnt *ctx_)
                 func_002DCE38(matB, matA, matF);
                 if (func_00270DD8((char *)matB, (char *)box, 4) == 0) {
                     draw.packet = D_006A3BCC;
-                    D_006A3BCC = (void *)op1_md_draw((int)mdl2, &draw);
+                    D_006A3BCC = op1_md_draw((OmdH *)mdl2, &draw);
                 }
             }
         }
@@ -1535,7 +1535,7 @@ void func_00274740(ScriptWork *base, SimulationEvent *k, T6_PrEnt *ctx)
     points = base->pts;
     draw->packet = (u8 *)packetAddress;
     draw->points = points;
-    draw->x3C = (u32)*(void **)&base->w94; /* DEBT(CAST): keep the final point parameter load with the packet address */
+    draw->normals = base->normals;
     draw->localMatrix = base->m10;
     sim = ((SimulationHandle *)w)->simulation;
     draw->x44 = 0;
@@ -1544,7 +1544,7 @@ void func_00274740(ScriptWork *base, SimulationEvent *k, T6_PrEnt *ctx)
     draw->lightColors = D_006A3B70;
     draw->lightPositions = D_006A3B30;
     func_00198690(sim);
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, draw);
+    D_006A3BCC = op1_md_draw((OmdH *)mdl, draw);
 }
 
 
@@ -2060,7 +2060,7 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
         draw.points = s90;
     }
     draw.lightColors = D_006A3B70;
-    draw.x3C = base->w94;
+    draw.normals = base->normals;
     draw.uv.offset.u = (s32)(w->u * 65536.0f);
     draw.x0A = 0;
     draw.uv.offset.v = (s32)(w->v * 65536.0f);
@@ -2080,7 +2080,7 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
     func_002DCE38(matD, D_006A3970, matD);
     func_002DCE38(matC, D_006A3A70, matD);
     draw.packet = D_006A3BCC;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
+    D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
 }
 
 int func_00275A68(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx)

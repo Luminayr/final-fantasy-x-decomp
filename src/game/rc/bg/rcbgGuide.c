@@ -203,7 +203,7 @@ void rcbgModelDraw(S2Vt *o)
         }
     }
     func_00195948((o->flags & 2) ? 1 : 2);
-    op1_md_draw((int)o->data, &o->drawState.request);
+    op1_md_draw((OmdH *)o->data, &o->drawState.request);
     func_001927F8();
 }
 

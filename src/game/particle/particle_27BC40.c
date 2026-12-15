@@ -133,10 +133,10 @@ void func_0027BCB8(char *base, R6Src *k, T6_PrEnt *ctx)
     draw.localMatrix = base + 0x10;
     draw.packet = D_006A3BCC;
     draw.points = *(T6_LtPt **)(base + 0x90);
-    draw.x3C = *(u32 *)(base + 0x94);
+    draw.normals = *(void **)(base + 0x94);
     draw.x1C = 0;
     draw.x40 = 0;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
+    D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
 }
 
 void func_0027C028(R6Src *s, R6Dst *d) {
@@ -252,10 +252,10 @@ void func_0027C0A0(char *base, R6Src *k, T6_PrEnt *ctx)
     draw.localMatrix = mat0;
     draw.packet = D_006A3BCC;
     draw.points = *(T6_LtPt **)(base + 0x90);
-    draw.x3C = *(u32 *)(base + 0x94);
+    draw.normals = *(void **)(base + 0x94);
     draw.x1C = 0;
     draw.x40 = 0;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
+    D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
 }
 
 /* One emitter samples velocity by age. The extended form integrates

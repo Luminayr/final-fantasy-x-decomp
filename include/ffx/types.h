@@ -1815,7 +1815,7 @@ struct ScriptWork {
     Vec4 position;              /* 0x40: translation of the local transform */
     float m50[4][4];
     T6_LtPt *pts;               /* 0x90: optional point table override */
-    int w94;
+    void *normals;              /* 0x94: optional normal table override */
     u8 pad98[8];
     char data[0];               /* variable-length work area */
 };

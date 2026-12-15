@@ -196,7 +196,7 @@ void func_0027A178(char *base, T6_RKey *k, T6_PrEnt *ctx)
     draw.x0A = 0;
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
     draw.points = *(T6_LtPt **)(base + 0x90);
-    draw.x3C = *(u32 *)(base + 0x94);
+    draw.normals = *(void **)(base + 0x94);
     draw.workBuffer = D_00303550;
     draw.matrix = base + 0x50;
     draw.lightColors = D_006A3B70;
@@ -206,7 +206,7 @@ void func_0027A178(char *base, T6_RKey *k, T6_PrEnt *ctx)
     draw.x0C.word = 0;
     draw.uv.packed = 0;
     draw.x40 = 0;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
+    D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
 }
 
 void func_0027A3F0(T6TransformFrame *frame, int unused1, T6TransformInput *input)

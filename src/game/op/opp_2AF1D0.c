@@ -645,7 +645,7 @@ void func_002AFDC0(ScriptThread *o, OpusPool *b)
     OP_MD_CLEAR_POINTS(req);
     __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Clear point data before x44. */
     req->x44 = 0;
-    b->packetCursor = (u8 *)op1_md_draw((s32)sub->data.draw.playback.resource, (OpMdDrawReq *)a1);
+    b->packetCursor = op1_md_draw((OmdH *)sub->data.draw.playback.resource, (OpMdDrawReq *)a1);
 }
 
 
@@ -666,7 +666,7 @@ void opp_md_point4(void *arg0, OpusPool *arg1)
     s16 *pA8_1 = pA8 + 1;
     register float sc __asm__("$f0") = t->f3C; /* DEBT(REG): keep the scale in f0 until multiplication. */
     OpMdDrawReq *p100;
-    s32 ret;
+    OmdH *ret;
 
     __asm__ volatile("" : "+f"(sc)); /* DEBT(ORDER): load the scale before the vector copy. */
     *(u_long128 *)o->result.v00 = *(u_long128 *)(t->v30);
@@ -677,10 +677,10 @@ void opp_md_point4(void *arg0, OpusPool *arg1)
     func_002B5348(p80, p80, t->v30, t->pos);
     func_002B56D8(pC0, opus_local_get(arg0, t), p80);
     func_002B56D8(pC0, o->m2C0, pC0);
-    ret = (s32)func_002B0178(p100, arg0, arg1, t, pA8[1]);
+    ret = func_002B0178(p100, arg0, arg1, t, pA8[1]);
     o->scratch.draw.flags |= 0x40;
     func_002B0400(p100, arg0, arg1, t, pA8_1);
-    arg1->packetCursor = (u8 *)op1_md_draw(ret, p100);
+    arg1->packetCursor = op1_md_draw(ret, p100);
 }
 
 void *func_002B0178(OpMdDrawReq *d, ScriptThread *arg1, OpusPool *p2, ScriptSub *p3, s32 arg4)

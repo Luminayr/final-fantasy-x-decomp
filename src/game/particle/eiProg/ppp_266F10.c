@@ -160,7 +160,7 @@ ScriptWork *func_00267320(T6_ColMgr *m, T6_PrCls *cls)
     cur = m->list;
     o->frameTime = 0;
     o->pts = 0;
-    o->w94 = 0;
+    o->normals = 0;
     o->cls = cls;
     if (cur == 0) {
         cls->first = o;

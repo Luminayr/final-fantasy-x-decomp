@@ -412,7 +412,7 @@ void func_00291DA8(ScriptWork *base, ModelEvent *param, T6_PrEnt *ctx)
     draw.x0A = 0;
     draw.x1C = ppvMng->w78;
     draw.points = base->pts;
-    draw.x3C = base->w94;
+    draw.normals = base->normals;
     idx = param->lights.levels.classIndex;
     if (idx != 0xFFFFFFFFU) {
         ScriptAxisPair *p = scriptWorkRef(&param->lights.levels);
@@ -433,7 +433,7 @@ void func_00291DA8(ScriptWork *base, ModelEvent *param, T6_PrEnt *ctx)
     draw.uv.packed = 0;
     draw.x40 = 0;
     draw.x44 = 0;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
+    D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
 }
 
 DEFINE_MODEL_LIGHT(func_00292008)
@@ -463,7 +463,7 @@ void func_00292170(ScriptWork *base, ModelDrawEvent *param, T6_PrEnt *ctx)
     draw.drawId = param->drawId;
     draw.x1C = ppvMng->w78;
     draw.points = base->pts;
-    draw.x3C = base->w94;
+    draw.normals = base->normals;
     idx = param->lights.levels.classIndex;
     if (idx != 0xFFFFFFFFU) {
         ScriptAxisPair *p = scriptWorkRef(&param->lights.levels);
@@ -484,7 +484,7 @@ void func_00292170(ScriptWork *base, ModelDrawEvent *param, T6_PrEnt *ctx)
     draw.lightPositions = D_006A3B30;
     draw.localMatrix = base->m10;
     draw.packet = D_006A3BCC;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
+    D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
 }
 
 void func_002923C0(char *base, T6_PrEnt *ctx)
@@ -541,7 +541,7 @@ void func_00292558(ScriptWork *base, ModelScrollEvent *param, T6_PrEnt *ctx)
     draw.x0A = 0;
     draw.x1C = ppvMng->w78;
     draw.points = base->pts;
-    draw.x3C = base->w94;
+    draw.normals = base->normals;
     idx = param->lights.levels.classIndex;
     if (idx != 0xFFFFFFFFU) {
         ScriptAxisPair *p = scriptWorkRef(&param->lights.levels);
@@ -563,7 +563,7 @@ void func_00292558(ScriptWork *base, ModelScrollEvent *param, T6_PrEnt *ctx)
     draw.x0C.word = 0;
     draw.x40 = 0;
     draw.x44 = 0;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
+    D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
 }
 
 void func_00292880(char *base, T6_PrEnt *ctx) {

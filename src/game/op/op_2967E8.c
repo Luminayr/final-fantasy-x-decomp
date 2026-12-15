@@ -2292,7 +2292,7 @@ found:
              * (the %lo add in the delay slot).  The empty asm statement emits no instruction: it ties the third
              * argument to a 64-bit copy of `e` and names the format string as a memory operand, which only changes
              * the scheduler's ranking of the argument moves against the %lo add. */
-            long e2 = (long)e;
+            long e2 = (s32)e;
             __asm__("" : "+r"(e2) : "m"(_oeas_D_00575300[0]));
             func_00120108(_oeas_D_00575300, h, e2);
         }

@@ -3674,7 +3674,7 @@ void *op_oef2_obj_a_get(struct Oef2Hdr *resource, int table, int index);
 void op_oef2_set2(void *a);
 void op_oef2_set2_16(char *a);
 void op_md_tex0_change(OmdH *model, u64 b); /* packed coordinates, including bits 37..50 */
-s32 op_md_packet_size_check(void);
+s32 op_md_packet_size_check(OmdH *model, u8 *packet, int count);
 void func_002CEE60(ShapeAnimation *a, s32 b);
 int func_002CEF70(W10TexturePacket *packet);
 void func_002CEEC0(ShapeAnimation *a, u16 b, u16 c);

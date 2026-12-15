@@ -915,7 +915,7 @@ void func_0025CB68(void)
     placement = placementMatrix;
     param.x1C = 0;
     param.x0A = 0;
-    param.x3C = 0;
+    param.normals = 0;
     param.points = 0;
     param.x0C.word = 0;
     param.uv.packed = 0;
@@ -972,7 +972,7 @@ void func_0025CB68(void)
     VU0_SQC2(25, 0x10, view);
     VU0_SQC2(26, 0x20, view);
     VU0_SQC2(27, 0x30, view);
-    op1_md_draw((int)mdl, &param);
+    op1_md_draw((OmdH *)mdl, &param);
 }
 
 
@@ -1185,7 +1185,7 @@ void func_0025D050(void)
     placement = placementMatrix;
     param.x1C = 0;
     param.x0A = 0;
-    param.x3C = 0;
+    param.normals = 0;
     param.points = 0;
     param.x0C.word = 0;
     param.uv.packed = 0;
@@ -1277,7 +1277,7 @@ void func_0025D050(void)
                         /* DEBT(ORDER): no instruction (arg = arg); makes the scheduler load the argument before
                          * the model address, as in the original */
                         __asm__("" : "=r"(arg) : "0"(arg));
-                        op1_md_draw((int)D_003395E0, arg);
+                        op1_md_draw((OmdH *)D_003395E0, arg);
                     }
                 } else {
                     param.lightLevel = 0;
@@ -1352,7 +1352,7 @@ void func_0025D050(void)
                             u8 *mat = (u8 *)lpamng + matoff;
                             VU0_ABM_MUL_MATRIX(view, mat, modelMatrix);
                         }
-                        op1_md_draw((int)D_0033A3F0, &param);
+                        op1_md_draw((OmdH *)D_0033A3F0, &param);
                     }
                     goto adv;
                 }
@@ -2439,7 +2439,7 @@ void func_0025F770(void)
     param.x44 = placement;
     param.x1C = 0;
     param.x0A = 0;
-    param.x3C = 0;
+    param.normals = 0;
     param.points = 0;
     param.x0C.word = 0;
     param.uv.packed = 0;
@@ -2458,10 +2458,10 @@ void func_0025F770(void)
     func_002DCE38(view, (u8 *)(*manager) + 0x113D0, modelMatrix);
     if (((menu->options.flags >> 14) & 3) != 2) {
         param.drawId = 0x44;
-        op1_md_draw((int)D_0033CA20, &param);
+        op1_md_draw((OmdH *)D_0033CA20, &param);
     } else {
         param.drawId = 0x48;
-        op1_md_draw((int)D_00355630, &param);
+        op1_md_draw((OmdH *)D_00355630, &param);
     }
 }
 
@@ -2520,7 +2520,7 @@ void func_0025F898(void)
     param.x1C = 0;
     ang0 = (*(u16 *)(base + offsetof(GlobalWork, frameCounter)) << 11) & 0xFFFF;
     e = lpamng->points;
-    param.x3C = 0;
+    param.normals = 0;
     view = viewMatrix;
     param.drawId = 0x48;
     placement = placementMatrix;
@@ -2619,7 +2619,7 @@ void func_0025F898(void)
             VU0_SQC2(25, 0x10, view);
             VU0_SQC2(26, 0x20, view);
             VU0_SQC2(27, 0x30, view);
-            op1_md_draw((int)D_003389D0, &param);
+            op1_md_draw((OmdH *)D_003389D0, &param);
         }
     }
     func_00256650(0x3F80000080FFFFFF, 1);
