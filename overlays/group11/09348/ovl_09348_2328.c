@@ -27,7 +27,6 @@ static __inline__ void copy_last_position(P8PObj *part, float *src)
     register float *rs __asm__("$30") = src;
     __asm__ volatile("lq $7, 0(%1)" : : "r"(rs), "r"(rs) : "$7", "memory");
     /* DEBT(ORDER): Consume the source before storing the last position. */
-    __asm__("" : "+r"(rs));
     __asm__ volatile("sq $7, 0(%0)" : : "r"(part->trans.f) : "memory");
 }
 

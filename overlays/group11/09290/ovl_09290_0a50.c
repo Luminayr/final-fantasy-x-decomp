@@ -58,7 +58,7 @@ int ovl_09290_0a50(void)
     P8PObj *ctx;
     OvlArc *arc;
     /* DEBT(REG): Keep arc_p1 in $22 to avoid an extra move. */
-    register float *arc_p1 __asm__("$22");
+    float *arc_p1;
     u8 *sub;
 
     g_ovl_ptr_64a0 = p;

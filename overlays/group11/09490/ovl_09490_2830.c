@@ -16,7 +16,7 @@ void func_01B02830(void) {
     TrailScene *s = D_01B0B398;
     P8PObj *w = &s->objects[16];
     /* DEBT(REG): keep the translation address in a0 for the quadword copy. */
-    register P8Vec *dst __asm__("$4");
+    P8Vec *dst;
     P8Vec *src;
     /* DEBT(REG): use v1 for the high scene offset after the copy. */
     u8 *hi;

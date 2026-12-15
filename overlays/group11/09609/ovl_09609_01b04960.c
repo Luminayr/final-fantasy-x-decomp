@@ -5,7 +5,7 @@ void func_01B04960(void) {
     FlightScene *work = D_01B0DF78;
     P8PObj *sub = &work->objects[16];
     /* DEBT(REG): Pass the translation address in a0 to the quadword copy. */
-    register float *dst __asm__("$4");
+    float *dst;
     float *src;
     /* DEBT(REG): Keep the high scene offset in v1 across the origin copy. */
 

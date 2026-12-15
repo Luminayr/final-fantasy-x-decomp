@@ -202,7 +202,7 @@ void func_01B01F48(Arg1F48 *a0)
             {
                 float f0 = 0.001f;
                 /* DEBT(REG): Keep d760 in $3 to match the original register allocation. */
-                register void *d760 __asm__("$3");
+                void *d760;
                 /* DEBT(REG): Keep f1 in $f1 to match the original register allocation. */
                 register float f1 __asm__("$f1");
                 /* DEBT(REG): Keep q in $2 to match the original register allocation. */

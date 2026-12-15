@@ -32,7 +32,7 @@ void func_01B01E90(void) {
     /* DEBT(REG): Keep the scene in s1 across setup calls. */
     PartScene9612 *s;
     /* DEBT(REG): Keep the rotation vector in s2 across matrix calls. */
-    register float *v1_p __asm__("$18");
+    float *v1_p;
 
     s = D_01B0A568;
     func_01B03390(-1, v0, 0);

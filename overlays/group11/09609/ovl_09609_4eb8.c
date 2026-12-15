@@ -29,7 +29,7 @@ void func_01B04EB8(void) {
     FlightScene *s = D_01B0DF78;
     P8PObj *w = &s->objects[13];
     /* DEBT(REG): Pass the translation address in a0 to the quadword copy. */
-    register P8Vec *dst __asm__("$4");
+    P8Vec *dst;
     P8Vec *src;
     /* DEBT(REG): Keep the high scene offset in v1 across the origin copy. */
     u8 *hi;
@@ -273,7 +273,7 @@ void func_01B05530(P8Task *arg0) {
     FlightScene *s;
     BounceGroup *sub;
     /* DEBT(REG): Keep the destination vector in s6 across the impact call. */
-    register P9Vec *v270 __asm__("$22");
+    P9Vec *v270;
     P9Vec *v260;
     P9Vec *v280;
     float t;

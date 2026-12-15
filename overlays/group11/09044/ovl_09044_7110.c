@@ -142,7 +142,7 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
                     if (y0 <= f12) {
                         P3FadeEnt *ent;
                         /* DEBT(REG): The VU center calculation transfers the float bits for one third from v0. */
-                        register u32 third __asm__("$2");
+                        u32 third;
                         /* DEBT(REG): The optional particle-emission test uses v1 after updating the slot. */
                         void *a2_chk;
 
