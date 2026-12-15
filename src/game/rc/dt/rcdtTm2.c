@@ -6,37 +6,36 @@
 #include "ffx/t2.h"
 #include "ffx/v2.h"
 
-W3Obj50 *func_0019F190(void) {
-    W3Obj50 *p = _rcAlloc(0x50, D_0056DDB8, 27);
+Tim2Img *func_0019F190(void) {
+    Tim2Img *p = _rcAlloc(sizeof(Tim2Img), D_0056DDB8, 27);
 
     rcdtTm2Init(p);
     return p;
 }
 
-void func_0019F1D0(W3Obj50 *p) {
+void func_0019F1D0(Tim2Img *p) {
     rcdtTm2Fini(p);
     func_0018FC10(p);
 }
 
-void rcdtTm2Init(W3Obj50 *p) {
-    func_002EF0D0(p, 0, 0x50);
+void rcdtTm2Init(Tim2Img *p) {
+    func_002EF0D0(p, 0, sizeof(*p));
 }
 
-void rcdtTm2Fini(W3Obj50 *o) {
-    if (o->p40 != 0) {
-        func_0018FC10(o->p40);
-        o->p40 = 0;
+void rcdtTm2Fini(Tim2Img *o) {
+    if (o->image != 0) {
+        func_0018FC10(o->image);
+        o->image = 0;
     }
-    if (o->p44 != 0) {
-        func_0018FC10(o->p44);
-        o->p44 = 0;
+    if (o->clut != 0) {
+        func_0018FC10(o->clut);
+        o->clut = 0;
     }
 }
 
-int func_0019F258(W3Obj50 *o, char *file, int swizzle) {
+int func_0019F258(Tim2Img *t, char *file, int swizzle) {
     W3Pair *blk;
     W3Reader *rd;
-    Tim2Img *t = (Tim2Img *)o; /* DEBT(CAST): W3Obj50 is the opaque view of the image */
     Tim2Pic *pic = &t->pic;
     int size;
     int ofs;
@@ -52,12 +51,12 @@ int func_0019F258(W3Obj50 *o, char *file, int swizzle) {
         func_0018F5E8(D_0056DDE0);
         return 0;
     }
-    rcdtTm2Fini(o);
+    rcdtTm2Fini(t);
     rd = func_0019D648();
     rcdtParseSet(rd, blk);
-    func_0019DE78(rd, t->fileHdr, 0x10);
-    func_0019DE78(rd, pic, 0x30);
-    t->texType = func_0019FB60((Obj19FB60 *)pic);
+    func_0019DE78(rd, &t->fileHdr, sizeof(t->fileHdr));
+    func_0019DE78(rd, pic, sizeof(*pic));
+    t->texType = func_0019FB60(pic);
     w = pic->width;
     h = pic->height;
     switch (pic->imageType) {
@@ -72,7 +71,7 @@ int func_0019F258(W3Obj50 *o, char *file, int swizzle) {
         func_0018F5E8(D_0056DDF0);
         return 0;
     }
-    ofs = pic->headerSize + 0x10;
+    ofs = pic->headerSize + sizeof(t->fileHdr);
     func_0019D9F8(rd, ofs);
     t->image = _rcAlloc(size, D_0056DDB8, 94);
     func_0019DE78(rd, t->image, size);
@@ -91,11 +90,11 @@ int func_0019F258(W3Obj50 *o, char *file, int swizzle) {
     return 1;
 }
 
-int func_0019F460(W3Obj50 *o, char *file) {
+int func_0019F460(Tim2Img *o, char *file) {
     return func_0019F258(o, file, 1);
 }
 
-int func_0019F480(W3Obj50 *o, char *file) {
+int func_0019F480(Tim2Img *o, char *file) {
     return func_0019F258(o, file, 0);
 }
 
@@ -285,11 +284,11 @@ void func_0019F9E8(Tim2Img *t, int *px, int *py, int *pw, int *ph)
     *ph = sh;
 }
 
-int func_0019FB60(Obj19FB60 *o) {
+int func_0019FB60(Tim2Pic *o) {
     int v = 0;
 
-    if (o->sel != 0) {
-        v = D_00313C90[o->sel - 1];
+    if (o->imageType != 0) {
+        v = D_00313C90[o->imageType - 1];
     }
     return v;
 }

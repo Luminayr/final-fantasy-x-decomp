@@ -5,6 +5,7 @@
 #include "ffx/q3.h"
 #include "ffx/v2.h"
 #include "ffx/s2.h"
+#include "ffx/t2.h"
 
 /* DEBT(TYPE): The caller passes four promoted doubles. The HSV converter consumes the low words as integers. */
 void func_002A3D88(void *, void *, int, double, double, double, double);
@@ -839,55 +840,29 @@ void func_0018CB90(void *arg0)
     }
 }
 
-typedef struct {
-    u8 pad0[0x10C];
-    u16 type;
-    u8 pad10E[0x124 - 0x10E];
-    u32 idx;
-    u8 pad128[0x134 - 0x128];
-    u16 cltW;
-    u8 pad136[2];
-    u16 cltH;
-    u8 pad13A[0x148 - 0x13A];
-    void *clutData;
-    u8 pad14C[0x178 - 0x14C];
-} YiClutEntry;
-
-typedef struct {
-    u8 pad0[0x68870];
-    float fadeScale;
-} YiClutFadeView;
-
-typedef struct {
-    u8 pad0[0x9E7D0];
-    u32 count;
-    YiClutEntry *ents;
-} YiClutListView;
-
 int func_0018C9D0(void *dst, void *src, int n, float scale);
 
-int func_0018CEC8(S2Ctx *ctx) /* DEBT(TYPE): declared int with no return so $v0 is live across loop exit (emits bnezl) */
+int func_0018CEC8(Sys597F00 *ctx) /* DEBT(TYPE): declared int with no return so $v0 is live across loop exit (emits bnezl) */
 {
     u8 buf[0x400];
     float a[4];
     int b[4];
     int i;
     int cnt;
-    YiClutListView *lv = (YiClutListView *)ctx; /* DEBT(CAST): offset view into S2Ctx */
 
     for (i = 0; i < 4; i++) {
         a[i] = 1.0f;
         b[i] = 0;
     }
 
-    for (i = 0; (u32)i < lv->count; i++) {
-        if (lv->ents[i].idx == 0xFFFFFFFFu) {
+    for (i = 0; (u32)i < ctx->imageCount; i++) {
+        if (ctx->images[i].fadeIndex == 0xFFFFFFFFu) {
             continue;
         }
-        if (((YiClutFadeView *)((u8 *)ctx + lv->ents[i].idx * 0xC0))->fadeScale == 1.0f) {
+        if (ctx->ent[ctx->images[i].fadeIndex].fadeScale == 1.0f) {
             continue;
         }
-        switch (lv->ents[i].type) {
+        switch (ctx->images[i].psm) {
         case 0x14:
         case 0x24:
         case 0x2C:
@@ -902,17 +877,17 @@ int func_0018CEC8(S2Ctx *ctx) /* DEBT(TYPE): declared int with no return so $v0 
             break;
         }
         if (cnt > 0) {
-            a[0] = ((YiClutFadeView *)((u8 *)ctx + lv->ents[i].idx * 0xC0))->fadeScale;
-            func_0018C9D0(buf, lv->ents[i].clutData, cnt, a[0]);
-            switch (lv->ents[i].type) {
+            a[0] = ctx->ent[ctx->images[i].fadeIndex].fadeScale;
+            func_0018C9D0(buf, ctx->images[i].clutData, cnt, a[0]);
+            switch (ctx->images[i].psm) {
             case 0x14:
             case 0x24:
             case 0x2C:
-                func_0018B5A8((struct R2Sys460 *)ctx, (struct R2Quad *)buf, lv->ents[i].cltH, lv->ents[i].cltW);
+                func_0018B5A8((struct R2Sys460 *)ctx, (struct R2Quad *)buf, ctx->images[i].clutIndex, ctx->images[i].csa);
                 break;
             case 0x13:
             case 0x1B:
-                func_0018B558((struct R2Sys460 *)ctx, (struct R2Quad *)buf, lv->ents[i].cltH);
+                func_0018B558((struct R2Sys460 *)ctx, (struct R2Quad *)buf, ctx->images[i].clutIndex);
                 break;
             }
         }

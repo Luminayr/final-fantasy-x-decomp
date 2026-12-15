@@ -14,24 +14,30 @@
 
 /* ---- yiImage resource manager (c_17EDC8, strings "yiImageRman_entry", "yiImage_loadTIM") ---- */
 typedef struct YiImage {
-    u8 pad_000[4];
+    u32 flags;
     char name[0x104];
-    u32 bp;            /* 108: GS buffer pointer, in 64-word units */
-    u16 psm;           /* 10C: SCE_GS_PSM* */
-    u16 tbw;           /* 10E */
-    u8 pad_110[8];
-    s32 res;           /* 118: index into Sys597F00.res */
-    s32 x;             /* 11C */
-    s32 y;             /* 120 */
-    u8 pad_124[8];
-    u32 cbp;           /* 12C: CLUT buffer pointer */
-    u8 pad_130[4];
-    u16 csa;           /* 134 */
-    u8 pad_136[6];
-    u32 w;             /* 13C */
-    u32 h;             /* 140 */
-    u8 pad_144[0x2C];
-    struct YiImage *next; /* 170 */
+    u32 bp;                     /* 108: GS buffer pointer in 64-word units */
+    u16 psm, tbw;
+    u32 referenceCount;         /* 110: most referenced images upload first */
+    u32 w114;
+    s32 res;                    /* index into Sys597F00.res */
+    s32 x, y;
+    u32 fadeIndex;              /* 124: index into Sys597F00.ent or -1 */
+    u8 pad128[4];
+    u32 cbp;
+    u16 clutPsm, clutFlag;
+    u16 csa;
+    u8 pad136[2];
+    u16 clutIndex;
+    u8 pad13A[2];
+    u32 w, h;
+    u8 *texData;
+    void *clutData;
+    u8 pad14C[4];
+    u64 tex0, tex0Indexed;      /* 150: separate CLUT load for 4-bit textures */
+    u64 regionRepeat, regionClamp;
+    struct YiImage *next;
+    u32 w174;
 } YiImage;
 
 /* GS pixel storage modes (libgraph names, see the SCE_GS_PSM* strings at 0x56CA78) */
@@ -195,20 +201,31 @@ typedef struct Tim2Pic {
     u32 gsRegs;
     u32 gsTexClut;
 } Tim2Pic;
-/* TIM2 image loaded by func_0019F258 (the W3Obj50 object) */
+typedef struct Tim2FileHeader {
+    u32 magic;
+    u8 version, format;
+    u16 pictureCount;
+    u8 reserved[8];
+} Tim2FileHeader;
+
+int func_0019FB60(Tim2Pic *pic);
+
 typedef struct Tim2Img {
-    u8 fileHdr[0x10];
+    Tim2FileHeader fileHdr;
     Tim2Pic pic;
     void *image;   /* 0x40 */
     void *clut;    /* 0x44 */
     int texType;   /* 0x48: from func_0019FB60 */
     u8 pad4C[4];
 } Tim2Img;
+
+void rcdtTm2Init(Tim2Img *image);
+void rcdtTm2Fini(Tim2Img *image);
 extern char D_0056DDC8[]; /* "Error in %s, line %d: " */
 extern char D_0056DDE0[]; /* "File not found" */
 extern char D_0056DDF0[]; /* "Image Type Error" */
 void rcefMainInit(void *clut);
-int func_0019F258(W3Obj50 *o, char *file, int swizzle);
+int func_0019F258(Tim2Img *o, char *file, int swizzle);
 void func_0019F658(Tim2Img *t, u8 *dst, int x, int y, int w, int h);
 int func_002DAC50(void *packet, void *src); /* same as r0.h; sceGsExecLoadImage-like */
 typedef struct Tim2Clut16 { u32 c[16]; } Tim2Clut16; /* a 16 colour CLUT */

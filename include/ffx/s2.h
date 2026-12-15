@@ -59,16 +59,6 @@ typedef struct S2Ctx {
     u32 mode;
 } S2Ctx;
 
-typedef struct S2Disp {
-    u8 pad0[0x10C];
-    u16 type;
-    u8 pad10E[0x12C - 0x10E];
-    s32 w12C;
-    u8 pad130[4];
-    u16 h134;
-    u8 pad136[2];
-    u16 h138;
-} S2Disp;
 
 extern u32 D_0030ECAC, D_0030ECB0, D_0030ECB4;
 extern int yiImage_GSmallocclut(int n);

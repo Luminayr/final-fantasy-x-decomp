@@ -67,7 +67,9 @@ typedef struct Q3Ent2 { /* DEBT(NAME): 0xC0-byte entries; entry count is read fr
     u8 pad_9C[4];
     u8 rgbaA0[4];
     u8 rgbaA4[4];
-    u8 pad_A8[0x18];
+    u8 pad_A8[8];
+    float fadeScale;
+    u8 pad_B4[12];
 } Q3Ent2;
 
 /* MAP1 file offsets are relative to the header. Zero denotes an absent section. */
@@ -98,7 +100,9 @@ typedef struct Sys597F00 { /* DEBT(NAME): named after D_00597F00; large object, 
     u8 pad_00000[0x67F20];
     s32 w67F20;
     u32 w67F24;
-    u8 pad_67F28[0x18];
+    u8 pad_67F28[0x10];
+    u32 mode;
+    u8 pad_67F3C[4];
     s32 w67F40;
     s32 w67F44;
     s32 w67F48;
@@ -138,11 +142,15 @@ typedef struct Sys597F00 { /* DEBT(NAME): named after D_00597F00; large object, 
     u8 b683A9;
     u8 b683AA;
     u8 b683AB;
-    u8 pad_683AC[0x40C];
+    u8 pad_683AC[8];
+    u32 objectCount;
+    struct YiObj180618 *objects[256];
     s32 w687B8;
     u8 pad_687BC[0x4];
     Q3Ent2 ent[1100];
-    u8 pad_9C0C0[0x2718];
+    u8 pad_9C0C0[0x2710];
+    u32 imageCount;
+    struct YiImage *images;
     s32 w9E7D8;
     u8 pad_9E7DC[4];
     Q3Res res[64]; /* GS memory blocks, count in w9E7D8 */
@@ -343,11 +351,6 @@ extern char D_00597A08[];
 
 extern int D_00313C90[];
 
-typedef struct Obj19FB60 { /* DEBT(NAME): named after its chunk; only a selector byte at 0x13 is known */
-    u8 pad_00[0x13];
-    u8 sel;
-} Obj19FB60;
-
 extern s16 D_00591E70;
 
 extern u32 *D_0078E4C0;
@@ -373,21 +376,6 @@ void func_00175D88(Sys597F00 *s);
 void yiRender_resetobj(Sys597F00 *s);
 
 extern u8 D_0056C958;
-
-typedef struct Obj17DBA0 { /* DEBT(NAME): named after its chunk; only the initialised members are known */
-    s32 w00;
-    u8 b04;
-    u8 pad_05[0x10B];
-    s32 w110;
-    s32 w114;
-    u8 pad_118[0xC];
-    u32 w124;
-    u8 pad_128[0x1C];
-    s32 w144;
-    u8 pad_148[0x28];
-    s32 w170;
-    s32 w174;
-} Obj17DBA0;
 
 typedef struct Obj190E38 { /* DEBT(NAME): named after its chunk */
     u8 pad_00[0x14];

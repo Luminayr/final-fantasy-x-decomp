@@ -14,7 +14,7 @@ void func_0019D3C0(void)
 
 void func_0019D3C8(void)
 {
-    W3Obj50 a;
+    Tim2Img a;
     RsdData b;
     W3Obj20 d;
     Vec4 c;

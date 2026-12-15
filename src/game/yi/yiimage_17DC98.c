@@ -259,16 +259,15 @@ void func_0017E758(s32 arg0, s32 arg1) {
     D_0030ECB0 = 0;
 }
 
-int func_0017E788(S2Ctx *ctx, S2Disp *d, int a2) {
+int func_0017E788(Sys597F00 *ctx, YiImage *d, void *clut) {
     u8 buf[0x60];
-    u16 idx;
 
-    switch (d->type) {
+    switch (d->psm) {
     case 0x14:
     case 0x24:
     case 0x2C:
-        d->h134 = D_0030ECB0;
-        if (d->h134 == 0) {
+        d->csa = D_0030ECB0;
+        if (d->csa == 0) {
             if (ctx->mode >= 2) {
                 if (ctx->mode < 5) {
                     D_0030ECB4 = func_0018AAB8();
@@ -278,14 +277,14 @@ int func_0017E788(S2Ctx *ctx, S2Disp *d, int a2) {
                 D_0030ECAC = yiImage_GSmallocclut(0x100);
             }
         }
-        d->w12C = D_0030ECAC;
-        d->h138 = D_0030ECB4;
+        d->cbp = D_0030ECAC;
+        d->clutIndex = D_0030ECB4;
         if (ctx->mode >= 2) {
             if (ctx->mode < 5) {
-                func_0018B5A8((struct R2Sys460 *)ctx, (struct R2Quad *)a2, d->h138, d->h134);
+                func_0018B5A8((struct R2Sys460 *)ctx, clut, d->clutIndex, d->csa);
             }
         }
-        func_002DA928(buf, d->w12C, 1, 0, (d->h134 & 1) << 3, (s16)((d->h134 >> 1) << 1), 8, 2);
+        func_002DA928(buf, d->cbp, 1, 0, (d->csa & 1) << 3, (s16)((d->csa >> 1) << 1), 8, 2);
         D_0030ECB0++;
         if (D_0030ECB0 >= 0x10) {
             D_0030ECB0 = 0;
@@ -294,21 +293,21 @@ int func_0017E788(S2Ctx *ctx, S2Disp *d, int a2) {
     case 0x13:
     case 0x1B:
         if (ctx->mode < 2) {
-            d->w12C = yiImage_GSmallocclut(0x100);
+            d->cbp = yiImage_GSmallocclut(0x100);
         } else if (ctx->mode < 5) {
-            d->h138 = func_0018AAB8();
-            d->w12C = func_0018AAC8(ctx->mode);
-            func_0018B558((struct R2Sys460 *)ctx, (struct R2Quad *)a2, d->h138);
+            d->clutIndex = func_0018AAB8();
+            d->cbp = func_0018AAC8(ctx->mode);
+            func_0018B558((struct R2Sys460 *)ctx, clut, d->clutIndex);
         }
-        d->h134 = 0;
-        func_002DA928(buf, d->w12C, 1, 0, 0, 0, 0x10, 0x10);
+        d->csa = 0;
+        func_002DA928(buf, d->cbp, 1, 0, 0, 0, 0x10, 0x10);
         break;
     default:
         return 0;
     }
     func_002F8660(0);
     func_002DA610(0, 0);
-    func_002DAC50(buf, (void *)a2);
+    func_002DAC50(buf, clut);
 }
 
 u32 func_0017E9D0(void) {
@@ -326,15 +325,15 @@ int yiImage_GSmallocclut(int n) {
     }
 }
 
-void func_0017EA28(Obj17DBA0 *o) {
-    o->w00 = 0;
+void func_0017EA28(YiImage *o) {
+    o->flags = 0;
     o->w114 = 0;
-    o->w110 = 0;
-    o->b04 = D_0056C958;
-    o->w170 = 0;
-    o->w144 = 0;
+    o->referenceCount = 0;
+    o->name[0] = D_0056C958;
+    o->next = 0;
+    o->texData = 0;
     o->w174 = 0;
-    o->w124 = 0xFFFFFFFF;
+    o->fadeIndex = 0xFFFFFFFF;
 }
 
 int func_0017EA60(int mask) {
@@ -384,13 +383,13 @@ int func_0017EB00(int a) {
 void func_0017EB28(Sys597F00 *s, YiImage *img)
 {
     if (img->psm == SCE_GS_PSMT4 || img->psm == SCE_GS_PSMT4HH || img->psm == SCE_GS_PSMT4HL) {
-        *(u64 *)((u8 *)img + 0x150) = (u64)img->bp | ((u64)img->tbw << 14) | ((u64)SCE_GS_PSMT8 << 20) | ((u64)func_0017EA60(s->res[img->res].w) << 26) | ((u64)func_0017EA60(s->res[img->res].h) << 30) | (1ULL << 34) | ((u64)img->cbp << 37) | (3ULL << 61);
-        *(u64 *)((u8 *)img + 0x158) = (u64)img->bp | ((u64)img->tbw << 14) | ((u64)img->psm << 20) | ((u64)func_0017EA60(s->res[img->res].w) << 26) | ((u64)func_0017EA60(s->res[img->res].h) << 30) | (1ULL << 34) | ((u64)img->cbp << 37) | ((u64)img->csa << 56);
+        img->tex0 = (u64)img->bp | ((u64)img->tbw << 14) | ((u64)SCE_GS_PSMT8 << 20) | ((u64)func_0017EA60(s->res[img->res].w) << 26) | ((u64)func_0017EA60(s->res[img->res].h) << 30) | (1ULL << 34) | ((u64)img->cbp << 37) | (3ULL << 61);
+        img->tex0Indexed = (u64)img->bp | ((u64)img->tbw << 14) | ((u64)img->psm << 20) | ((u64)func_0017EA60(s->res[img->res].w) << 26) | ((u64)func_0017EA60(s->res[img->res].h) << 30) | (1ULL << 34) | ((u64)img->cbp << 37) | ((u64)img->csa << 56);
     } else {
-        *(u64 *)((u8 *)img + 0x150) = (u64)img->bp | ((u64)img->tbw << 14) | ((u64)img->psm << 20) | ((u64)func_0017EA60(s->res[img->res].w) << 26) | ((u64)func_0017EA60(s->res[img->res].h) << 30) | (1ULL << 34) | ((u64)img->cbp << 37) | (3ULL << 61);
+        img->tex0 = (u64)img->bp | ((u64)img->tbw << 14) | ((u64)img->psm << 20) | ((u64)func_0017EA60(s->res[img->res].w) << 26) | ((u64)func_0017EA60(s->res[img->res].h) << 30) | (1ULL << 34) | ((u64)img->cbp << 37) | (3ULL << 61);
     }
-    *(u64 *)((u8 *)img + 0x160) = 0xFULL | ((u64)func_0017EAF8(img->w) << 4) | ((u64)(u32)img->x << 14) | ((u64)func_0017EAF8(img->h) << 24) | ((u64)(u32)img->y << 34);
-    *(u64 *)((u8 *)img + 0x168) = 0xAULL | ((u64)(u32)img->x << 4) | ((u64)(u32)(img->x + img->w - 1) << 14) | ((u64)(u32)img->y << 24) | ((u64)(u32)(img->y + img->h - 1) << 34);
+    img->regionRepeat = 0xFULL | ((u64)func_0017EAF8(img->w) << 4) | ((u64)(u32)img->x << 14) | ((u64)func_0017EAF8(img->h) << 24) | ((u64)(u32)img->y << 34);
+    img->regionClamp = 0xAULL | ((u64)(u32)img->x << 4) | ((u64)(u32)(img->x + img->w - 1) << 14) | ((u64)(u32)img->y << 24) | ((u64)(u32)(img->y + img->h - 1) << 34);
 }
 
 int func_0017EDC8(Sys597F00 *s, YiImage *img) {
@@ -640,24 +639,9 @@ extern u32 D_0030EC08[];
 extern u32 D_0030EBF0[];
 void *func_0017DBA0(int size);
 
-typedef struct {
-    u32 flags;
-    u8 pad04[0x10C - 0x04];
-    u16 psm;
-    u8 pad10E[0x130 - 0x10E];
-    u16 clutPsm;
-    u16 clutFlag;
-    u8 pad134[0x13C - 0x134];
-    u32 w;
-    u32 h;
-    u8 *texData;
-    u8 *clutData;
-} YiImgLoadRec;
-
-u32 func_0017FA08(void *unused, char *name, YiImgLoadRec *img)
+u32 func_0017FA08(void *unused, char *name, YiImage *img)
 {
-    u8 hdr[0x10];
-    u8 info[0x40];
+    Tim2Img tim;
     char path[0x560];
     int fd;
     u8 *clut;
@@ -671,30 +655,30 @@ u32 func_0017FA08(void *unused, char *name, YiImgLoadRec *img)
         yiAssert(0, D_0056CBF8, D_0056CC08, path);
         return 0xFFFFFFFFU;
     }
-    func_002FCB20(fd, hdr, 0x10);
-    if (*(u16 *)(hdr + 6) != 0) {
-        func_002FCB20(fd, info, 0x30);
-        if (*(u16 *)(info + 0xC) != 0x30) {
+    func_002FCB20(fd, &tim.fileHdr, sizeof(tim.fileHdr));
+    if (tim.fileHdr.pictureCount != 0) {
+        func_002FCB20(fd, &tim.pic, sizeof(tim.pic));
+        if (tim.pic.headerSize != sizeof(tim.pic)) {
             yiAssert(0, D_0056CC28, D_0056CC40);
         }
-        img->texData = func_0017DBA0(*(u32 *)(info + 8));
-        if (*(u32 *)(info + 8) != 0) {
-            func_002FCB20(fd, img->texData, *(u32 *)(info + 8));
+        img->texData = func_0017DBA0(tim.pic.imageSize);
+        if (tim.pic.imageSize != 0) {
+            func_002FCB20(fd, img->texData, tim.pic.imageSize);
         }
         {
             register u32 *psmTbl __asm__("$4") = D_0030EC08; /* DEBT(REG): match $a0/$v1 allocation */
 
-            img->w = *(u16 *)(info + 0x14);
-            img->h = *(u16 *)(info + 0x16);
-            img->psm = psmTbl[info[0x13] & 0x7F];
+            img->w = tim.pic.width;
+            img->h = tim.pic.height;
+            img->psm = psmTbl[tim.pic.imageType & 0x7F];
         }
-        if ((info[0x12] & 0x1F) != 0) {
+        if ((tim.pic.clutType & 0x1F) != 0) {
             img->clutFlag = 1;
-            img->clutPsm = D_0030EBF0[info[0x12] & 0x1F];
-            if (*(u32 *)(info + 4) != 0) {
-                img->clutData = func_0017DBA0(*(u32 *)(info + 4));
+            img->clutPsm = D_0030EBF0[tim.pic.clutType & 0x1F];
+            if (tim.pic.clutSize != 0) {
+                img->clutData = func_0017DBA0(tim.pic.clutSize);
                 clut = img->clutData;
-                func_002FCB20(fd, clut, *(u32 *)(info + 4));
+                func_002FCB20(fd, clut, tim.pic.clutSize);
             }
             if (img->clutPsm != 0) {
                 img->flags |= 2;
@@ -718,7 +702,7 @@ u32 func_0017FA08(void *unused, char *name, YiImgLoadRec *img)
                 }
                 break;
             default:
-                yiAssert(0, D_0056CC68, D_0056CC90, img->psm, info[0x12]);
+                yiAssert(0, D_0056CC68, D_0056CC90, img->psm, tim.pic.clutType);
                 return 0xFFFFFFFFU;
             }
         }
@@ -752,7 +736,7 @@ extern YiTimRgba D_0065F810[256];
 extern char D_0056CCB8[];
 extern char D_0056CCC8[];
 
-u32 func_0017FC80(void *unused, char *name, YiImgLoadRec *img)
+u32 func_0017FC80(void *unused, char *name, YiImage *img)
 {
     YiTimHdr hdr;
     u8 clutHdr[0x10];
@@ -842,52 +826,14 @@ u32 func_0017FC80(void *unused, char *name, YiImgLoadRec *img)
     return 0;
 }
 
-typedef struct YiImgRec {
-    u32 flags;
-    char name[0x104];
-    u32 bp;
-    u16 psm;
-    u16 tbw;
-    u32 w110;
-    u32 w114;
-    s32 res;
-    s32 x;
-    s32 y;
-    u8 pad_124[8];
-    u32 cbp;
-    u8 pad_130[4];
-    u16 csa;
-    u8 pad_136[6];
-    u32 w;
-    u32 h;
-    u8 *texData;
-    int clutData;
-    u8 pad_14C[0x24];
-    struct YiImgRec *next;
-    u32 w174;
-} YiImgRec;
-
-typedef struct YiImgMgr {
-    u8 pad_00000[0x9E7D0];
-    u32 n9E7D0;
-    YiImgRec *imgs9E7D4;
-} YiImgMgr;
-
 extern char D_0056CCE0[];
 extern char D_0056CCF8[];
 
-extern int _yi_func_0017EDC8(Sys597F00 *, YiImgRec *) __asm__("func_0017EDC8");
-extern int _yi_foecrentry(Sys597F00 *, YiImgRec *) __asm__("yiImageRman_foecrentry");
-struct S2Ctx;
-struct S2Disp;
-extern int _yi_func_0017E788(struct S2Ctx *ctx, struct S2Disp *d, int a2) __asm__("func_0017E788");
-extern int _yi_readonlyTIM1(YiImgMgr *, YiImgRec *) __asm__("yiImage_readonlyTIM1");
-
-int yiImage_readonlyTIM1(Sys597F00 *s, YiImgRec *img)
+int yiImage_readonlyTIM1(Sys597F00 *s, YiImage *img)
 {
     u8 buf[0x60];
 
-    if (!_yi_func_0017EDC8(s, img)) {
+    if (!func_0017EDC8(s, img)) {
         img->flags |= 2;
         yiAssert(0, D_0056CCE0, D_0056CCF8);
         return -1;
@@ -896,18 +842,18 @@ int yiImage_readonlyTIM1(Sys597F00 *s, YiImgRec *img)
     func_002F8660(0);
     func_002DA610(0, 0);
     func_002DAC50(buf, img->texData);
-    _yi_func_0017E788((struct S2Ctx *)s, (struct S2Disp *)img, img->clutData);
+    func_0017E788(s, img, img->clutData);
     func_002DA610(0, 0);
     func_0017EB28(s, img);
     img->flags |= 0x10;
     return 0;
 }
 
-int func_001801A0(Sys597F00 *s, YiImgRec *img)
+int func_001801A0(Sys597F00 *s, YiImage *img)
 {
     u8 buf[0x60];
 
-    if (!_yi_foecrentry(s, img)) {
+    if (!yiImageRman_foecrentry(s, img)) {
         img->flags |= 2;
         yiAssert(0, D_0056CCE0, D_0056CCF8);
         return -1;
@@ -916,13 +862,13 @@ int func_001801A0(Sys597F00 *s, YiImgRec *img)
     func_002F8660(0);
     func_002DA610(0, 0);
     func_002DAC50(buf, img->texData);
-    _yi_func_0017E788((struct S2Ctx *)s, (struct S2Disp *)img, img->clutData);
+    func_0017E788(s, img, img->clutData);
     func_0017EB28(s, img);
     img->flags |= 0x10;
     return 0;
 }
 
-int func_00180270(Sys597F00 *s, YiImgRec *img)
+int func_00180270(Sys597F00 *s, YiImage *img)
 {
     u8 *p;
     u32 x;
@@ -956,7 +902,7 @@ void func_00180370(void)
 
 void *func_0017DBA0(int size);
 
-int func_00180378(Sys597F00 *s, YiImgRec *img)
+int func_00180378(Sys597F00 *s, YiImage *img)
 {
     u8 *p;
     u8 *dst;
@@ -1004,19 +950,19 @@ void func_00180520(void)
 {
 }
 
-int func_00180528(YiImgMgr *s)
+int func_00180528(Sys597F00 *s)
 {
     u32 i;
     u32 j;
     u32 max_val;
     u32 best_idx;
 
-    for (i = 0; i < s->n9E7D0; i++) {
+    for (i = 0; i < s->imageCount; i++) {
         max_val = 0;
-        for (j = 0; j < s->n9E7D0; j++) {
-            if (!(s->imgs9E7D4[j].flags & 0x10)) {
-                if (max_val < s->imgs9E7D4[j].w110) {
-                    max_val = s->imgs9E7D4[j].w110;
+        for (j = 0; j < s->imageCount; j++) {
+            if (!(s->images[j].flags & 0x10)) {
+                if (max_val < s->images[j].referenceCount) {
+                    max_val = s->images[j].referenceCount;
                     best_idx = j;
                 }
             }
@@ -1024,6 +970,6 @@ int func_00180528(YiImgMgr *s)
         if (max_val == 0) {
             break;
         }
-        _yi_readonlyTIM1(s, &s->imgs9E7D4[best_idx]);
+        yiImage_readonlyTIM1(s, &s->images[best_idx]);
     }
 }

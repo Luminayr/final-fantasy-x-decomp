@@ -1626,8 +1626,6 @@ u8 *func_0019D7E8(W3Reader *r);
 struct RsdData;
 void func_0019E150(struct RsdData *d);
 void func_0019E160(struct RsdData *d);
-void rcdtTm2Init(W3Obj50 *o);
-void rcdtTm2Fini(W3Obj50 *o);
 void rcefMainProcRunAfter(void *o);
 int func_001A1400(void *a);
 int func_001A1410(void *a);

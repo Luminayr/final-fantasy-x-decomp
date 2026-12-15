@@ -18,50 +18,29 @@ typedef struct YiObj180618 {
     u32 count;
 } YiObj180618;
 
-typedef struct YiImgRec180618 {
-    u32 flags;
-    char name[0x104];
-    u32 bp;
-    u16 psm;
-    u16 tbw;
-    u32 w110;
-    u8 pad_114[0x34];
-    u32 *clutData;
-    u8 pad_14C[0x2C];
-} YiImgRec180618;
-
-typedef struct YiSys180618 {
-    u8 pad_00000[0x683B4];
-    u32 n683B4;
-    YiObj180618 *objs683B8[1];
-    u8 pad_683BC[0x9E7D0 - 0x683BC];
-    u32 n9E7D0;
-    YiImgRec180618 *imgs9E7D4;
-} YiSys180618;
-
-void func_00180618(YiSys180618 *s)
+void func_00180618(Sys597F00 *s)
 {
     u32 i, j;
 
-    for (i = 0; i < s->n683B4; i++) {
-        for (j = 0; j < s->objs683B8[i]->count; j++) {
-            YiSub180618 *sub = &s->objs683B8[i]->subs[j];
+    for (i = 0; i < s->objectCount; i++) {
+        for (j = 0; j < s->objects[i]->count; j++) {
+            YiSub180618 *sub = &s->objects[i]->subs[j];
             if (sub->imgIdx != 0) {
-                s->imgs9E7D4[sub->imgIdx - 1].w110++;
+                s->images[sub->imgIdx - 1].referenceCount++;
             }
         }
     }
 }
 
-int func_001806E0(YiSys180618 *s)
+int func_001806E0(Sys597F00 *s)
 {
     u32 i;
     int j;
     int n;
     u32 *clut;
 
-    for (i = 0; i < s->n9E7D0; i++) {
-        switch (s->imgs9E7D4[i].psm) {
+    for (i = 0; i < s->imageCount; i++) {
+        switch (s->images[i].psm) {
         case 0x14:
             n = 0x10;
             break;
@@ -72,7 +51,7 @@ int func_001806E0(YiSys180618 *s)
             n = 0;
             break;
         }
-        clut = s->imgs9E7D4[i].clutData;
+        clut = s->images[i].clutData;
         for (j = 0; j < n; j++, clut++) {
             if ((*clut >> 24) >= 0x80) {
                 *clut = (*clut & 0x00FFFFFF) | 0x7F000000;

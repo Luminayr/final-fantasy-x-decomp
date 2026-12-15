@@ -1840,7 +1840,6 @@ typedef struct W3Reader {
 } W3Reader;
 
 /* Opaque objects living on the stack of func_0019D3C8; only their sizes are known */
-typedef struct W3Obj50 { u8 pad[0x40]; void *p40; void *p44; u8 pad48[8]; } W3Obj50;
 
 typedef struct W3Obj20 { float v[8]; } W3Obj20; /* two (x, y, z, 1) vectors, see func_0018F310 */
 
