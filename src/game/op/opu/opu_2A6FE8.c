@@ -1207,14 +1207,34 @@ u8 *func_002A88F8(OpWeaponTrail *l, s32 prog, u8 *pkt_arg, u32 col0, u32 col1, s
 
 extern void op_oef2_sep_free_all(int);
 extern int op_oef2_sound_cue_check(int);
-extern void _2A8D08_MsChrSEfoot(int, int) __asm__("MsChrSEfoot"); /* DEBT(TYPE): int arg 1 */
 extern int SndGetNowPlayMusic(void);
+
+/* Short forms end after the opcode or first operand. The interpreter
+ * prefetches the cue index even when the opcode consumes no operands. */
+typedef struct {
+    u16 opcode;
+    union {
+        u16 cue;
+        s16 musicVolume;
+    } first;
+    union {
+        s16 streamChannel;
+        s16 fadeDuration;
+    } second;
+} OpuSoundCommand;
+
+typedef struct {
+    u16 opcode;
+    s16 bankIndex;
+    s16 effect;
+} OpuVibrationCommand;
 
 s16 *func_002A8D08(ScriptThread *th, s16 *pc)
 {
     ScriptSub *sub = th->sub;
     u8 resourceIndex = sub->resourceIndex;
-    u16 pc1 = (u16)pc[1];
+    OpuSoundCommand *cmd = (OpuSoundCommand *)pc;
+    u16 cue = cmd->first.cue;
     Oef2Hdr *res = th->pool.resources[resourceIndex].effect;
     int mask = 8;
     int i;
@@ -1233,7 +1253,7 @@ s16 *func_002A8D08(ScriptThread *th, s16 *pc)
     switch (th->flags & 0xF000) {
         case 0x0000:
             pc += 2;
-            op_oef2_se_on(op_oef2_a_get(res, 6, pc1), 0x40, 0x100);
+            op_oef2_se_on(op_oef2_a_get(res, 6, cue), 0x40, 0x100);
             break;
         case 0x1000:
             op_oef2_sound_cue_multi(res, 0, 0x3E8, mask);
@@ -1251,16 +1271,16 @@ s16 *func_002A8D08(ScriptThread *th, s16 *pc)
             }
             break;
         case 0x4000:
-            pc += 3;
-            op_oef2_se_3d_on(op_oef2_a_get(res, 6, pc1), sub->pos, 0x100);
+            pc = (s16 *)(cmd + 1);
+            op_oef2_se_3d_on(op_oef2_a_get(res, 6, cue), sub->pos, 0x100);
             break;
         case 0x5000:
-            pc += 3;
-            op_oef2_se_3d_move(op_oef2_a_get(res, 6, pc1), sub->pos, 0x100);
+            pc = (s16 *)(cmd + 1);
+            op_oef2_se_3d_move(op_oef2_a_get(res, 6, cue), sub->pos, 0x100);
             break;
         case 0x6000:
-            op_oef2_stream_cue(op_oef2_a_get(res, 6, pc1), pc[2], mask);
-            pc += 3;
+            op_oef2_stream_cue(op_oef2_a_get(res, 6, cue), cmd->second.streamChannel, mask);
+            pc = (s16 *)(cmd + 1);
             break;
         case 0x7000:
             MsChrSEfoot(sub->characterId, 1);
@@ -1273,7 +1293,7 @@ s16 *func_002A8D08(ScriptThread *th, s16 *pc)
         case 0x9000:
             for (i = 0; i < 0x20; i++) {
                 if (owu_chr_hd[i] != 0) {
-                    _2A8D08_MsChrSEfoot(i, 1);
+                    MsChrSEfoot(i, 1);
                 }
             }
             pc += 1;
@@ -1281,20 +1301,20 @@ s16 *func_002A8D08(ScriptThread *th, s16 *pc)
         case 0xA000:
             for (i = 0; i < 0x20; i++) {
                 if (owu_chr_hd[i] != 0) {
-                    _2A8D08_MsChrSEfoot(i, 0);
+                    MsChrSEfoot(i, 0);
                 }
             }
             pc += 1;
             break;
         case 0xB000:
-            op_oef2_se_fade_out(op_oef2_a_get(res, 6, pc1), pc[2]);
-            pc += 3;
+            op_oef2_se_fade_out(op_oef2_a_get(res, 6, cue), cmd->second.fadeDuration);
+            pc = (s16 *)(cmd + 1);
             break;
         case 0xC000:
             {
                 register int mus __asm__("$16") = SndGetNowPlayMusic(); /* DEBT(REG): pin mus to $s0 */
                 if (mus >= 0) {
-                    func_002D85F0(mus, pc[1], 0);
+                    func_002D85F0(mus, cmd->first.musicVolume, 0);
                 }
                 pc += 2;
             }
@@ -1306,13 +1326,14 @@ s16 *func_002A8D08(ScriptThread *th, s16 *pc)
 s16 *opu_vibration(ScriptThread *th, s16 *pc)
 {
     ScriptSub *sub = th->sub;
+    OpuVibrationCommand *cmd = (OpuVibrationCommand *)pc;
     AtelRumbleBank *bank;
 
     if (((s16)th->flags & 0xF000) == 0) {
-        bank = op_oef2_a_get(th->pool.resources[sub->resourceIndex].effect, 5, pc[1]);
+        bank = op_oef2_a_get(th->pool.resources[sub->resourceIndex].effect, 5, cmd->bankIndex);
         func_0014D468(7);
-        func_0014D3F0(7, pc[2], bank);
-        pc += 3;
+        func_0014D3F0(7, cmd->effect, bank);
+        pc = (s16 *)(cmd + 1);
     }
     return pc;
 }
@@ -1405,17 +1426,14 @@ u16 *opu_et_etc(ScriptThread *th, u16 *pc)
         break;
     case 12: {
         register int i __asm__("$5") = opus_get_weapon_index_by_chrid(chrid); /* DEBT(REG): reuse a1 for both weapon lookups */
-        register HandlePool *hp __asm__("$3"); /* DEBT(REG): keep the pool base in v1 across the branch */
-        u8 *ap;
-        __asm__ volatile("" : "+r"(i)); /* DEBT(ORDER): move the index before loading the pool base */
-        hp = &D_00703E20;
-        /* DEBT(FAKE): preserve base-first addu operands for the weapon slot lookup. */
-        __asm__("sll %0, %2, 2\n\taddu %0, %1, %0" : "=&r"(ap) : "r"(hp), "r"(i));
-        chr = *(Chr **)(ap + offsetof(HandlePool, weapon));
-        if (chr == 0) {
+        HandlePool *hp = &D_00703E20;
+        register Oef2Hdr *effect __asm__("$17") = hp->weapon[i]; /* DEBT(REG): Reuse s1 for the effect pointer after the character lookup. */
+        if (effect == 0) {
             pc += 3;
         } else {
-            if (hp->weaponLevel[i] >= 0x21) {
+            int level = hp->weaponLevel[i];
+            __asm__("" : : "r"(i)); /* DEBT(ORDER): Keep the index live so the level address reuses the pool register. */
+            if (level >= 0x21) {
                 pc = opusJumpAt(pc, 2);
             } else {
                 pc += 3;
