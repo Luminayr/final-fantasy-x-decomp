@@ -65,6 +65,7 @@ typedef struct {
 
 void ovl_09431_01b1a910(EventA910 *ctx)
 {
+    register int prod __asm__("$2");
     float point[4];
     void *msg[4];
     void *c0, *c1, *c2, *c3, *c4, *c5, *c6, *c7, *c8;
@@ -152,7 +153,7 @@ again:
         point[3] = 1.0f;
         {
             register int m336 __asm__("$5") = 0x150;
-            register int prod __asm__("$2") = side * m336;
+            prod = side * m336;
             func_002DCE08(point, (u8 *)prod + (int)obj + 0x66C0, point);
         }
         func_01B1A6C8(&obj->slots[i], strength, point, obj->target_mat[target],
@@ -172,13 +173,12 @@ again:
     case 10000: {
         register u8 *cursor __asm__("$4");
         int word;
-        register int mask __asm__("$2");
         side = 4;
         cursor = (u8 *)&obj->model[0].state;
         for (i = 1; i >= 0; i--) {
             word = *(u32 *)cursor;
-            mask = side & 4;
-            side = mask & word;
+            prod = side & 4;
+            side = prod & word;
             cursor += sizeof(obj->model[0]);
         }
         if (side) {
@@ -186,8 +186,8 @@ again:
             cursor = (u8 *)&obj->slots[0].state;
             for (i = 7; i >= 0; i--) {
                 word = *(u32 *)cursor;
-                mask = side & 0x2000;
-                side = mask & word;
+                prod = side & 0x2000;
+                side = prod & word;
                 cursor += sizeof(obj->slots[0]);
             }
             if (side) {

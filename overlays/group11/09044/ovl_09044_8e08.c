@@ -116,6 +116,10 @@ static inline void d2_kick(void *tag)
 
 void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg, void *mtx1_arg, void *mtx2_arg)
 {
+    register s32 r_6_1 __asm__("$6");
+    register u8 *cur __asm__("$2");
+    register s32 a2v __asm__("$11");
+    register u32 tagw __asm__("$6");
     F4bSub *sub = sub_arg;
     /* DEBT(REG): Keep the first transform across the initial GIF submission and matrix callbacks. */
     void *mtx1 = mtx1_arg;
@@ -308,7 +312,7 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                     }
                     {
                         /* DEBT(REG): Convert the third vertex alpha in t3 before its byte store. */
-                        register s32 a2v __asm__("$11") = (s32)d;
+                        a2v = (s32)d;
                         tr->a2 = (s8)a2v;
                     }
                 }
@@ -438,14 +442,12 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
 
                     {
                         /* DEBT(REG): Branch on the eight-triangle bank limit using t3. */
-                        register s32 lt8 __asm__("$11") = ((s32)nvert_r < 8);
-                        if (!lt8) {
+                        a2v = ((s32)nvert_r < 8);
+                        if (!a2v) {
                             /* DEBT(REG): Form the DMA chain header address in t0. */
                             register u8 *start __asm__("$8");
                             /* DEBT(REG): Load the packet end in v0 for the byte-count subtraction. */
-                            register u8 *cur __asm__("$2");
                             /* DEBT(REG): Compute the signed packet byte count in a2 before converting to quadwords. */
-                            register s32 diff __asm__("$6");
                             /* DEBT(REG): Assemble the full-bank quadword count in v1. */
                             s32 qwc;
                             /* DEBT(REG): Toggle the packet bank index in a2 after the DMA kick. */
@@ -456,9 +458,9 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                             *(u32 *)start |= 0x8000;
                             start = (u8 *)buf->pkt_start;
                             cur = (u8 *)buf->pkt_cur;
-                            diff = cur - start;
+                            r_6_1 = cur - start;
                             /* DEBT(ORDER): Compute the byte count before clearing the DMA header. */
-                            __asm__ volatile("" : "+r"(diff));
+                            __asm__ volatile("" : "+r"(r_6_1));
                             start -= 0x10;
                             __asm__ volatile("sq $0, 0(%0)" : : "r"(start) : "memory");
                             {
@@ -466,12 +468,11 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                                 /* DEBT(REG): Hold the DMA end tag bits apart from its quadword count. */
                                 u32 tag_hi;
                                 /* DEBT(REG): Store the assembled DMA chain tag from a2. */
-                                register u32 tagw __asm__("$6");
                                 F4bTris *tp2;
-                                qwc = diff + 15;
+                                qwc = r_6_1 + 15;
                                 tag_hi = 0x70000000;
-                                if (diff > neg1) {
-                                    qwc = diff;
+                                if (r_6_1 > neg1) {
+                                    qwc = r_6_1;
                                 }
                                 next_tr = tr + 1;
                                 qwc >>= 4;
@@ -532,9 +533,7 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
         if (nvert_r != 0) {
             u8 *start;
             /* DEBT(REG): Load the packet end in v0 for the byte-count subtraction. */
-            register u8 *cur __asm__("$2");
             /* DEBT(REG): Compute the signed packet byte count in a2 before converting to quadwords. */
-            register s32 diff __asm__("$6");
             /* DEBT(REG): Keep the running triangle total in a3 across the last DMA kick. */
             register u32 tot __asm__("$7");
 
@@ -542,7 +541,7 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
             *(u32 *)start |= 0x8000;
             start = (u8 *)buf->pkt_start;
             cur = (u8 *)buf->pkt_cur;
-            diff = cur - start;
+            r_6_1 = cur - start;
             start -= 0x10;
             __asm__ volatile("sq $0, 0(%0)" : : "r"(start) : "memory");
             {
@@ -550,11 +549,10 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                 s32 qwc;
                 u32 tag_hi_f;
                 /* DEBT(REG): Store the assembled DMA chain tag from a2. */
-                register u32 tagw __asm__("$6");
-                qwc = diff + 15;
+                qwc = r_6_1 + 15;
                 tag_hi_f = 0x70000000;
-                if (diff > neg1_f) {
-                    qwc = diff;
+                if (r_6_1 > neg1_f) {
+                    qwc = r_6_1;
                 }
                 tagw = (qwc >> 4) + tag_hi_f;
                 *(u32 *)start = tagw;
@@ -566,8 +564,8 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
             __asm__ volatile("" : "+r"(tot));
             {
                 /* DEBT(REG): Write the final triangle total from a2. */
-                register u32 new_tot __asm__("$6") = tot + nvert_r;
-                buf->total_verts = new_tot;
+                tagw = tot + nvert_r;
+                buf->total_verts = tagw;
             }
         }
         D_006F2E60[1] += buf->total_verts;

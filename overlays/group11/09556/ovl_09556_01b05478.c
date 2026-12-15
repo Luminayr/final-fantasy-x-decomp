@@ -46,6 +46,7 @@ extern void func_01B10968(void *m);
 
 void ovl_09556_01b05478(Arg5478 *arg)
 {
+    register void *c2 __asm__("$5");
     Obj5478 *o = arg->obj;
     float col[4];           /* sp+0x00 (col[3] = sp+0x0C) */
     void *m0[6];            /* sp+0x10 */
@@ -130,7 +131,6 @@ state1:
                 void *sub3c0 = o->sub3C0;
                 register void *ptr __asm__("$6") = g_ptr_1cdc;
                 void *sub30 = o->sub30;
-                register void *c2 __asm__("$5");
                 void **a0r;
                 s0908 = (u8 *)0x01B00000;
                 s1cb0 = (u8 *)0x01B10000;
@@ -153,18 +153,17 @@ state1:
                 void *sub4c0 = o->sub4C0;
                 void *ptr;
                 void *sub180;
-                register void *c7 __asm__("$5");
                 void **a0r;
                 ptr = g_ptr_1cdc;
                 m0[0] = sub4c0;
                 sub180 = o->sub180;
                 p0[1] = s0908;
-                c7 = (void *)7;
+                c2 = (void *)7;
                 m0[2] = sub180;
                 a0r = p0;
                 m0[3] = ptr;
                 p0[4] = s1cb0;
-                p0[5] = c7;
+                p0[5] = c2;
                 func_01B0F910(a0r);
             }
 

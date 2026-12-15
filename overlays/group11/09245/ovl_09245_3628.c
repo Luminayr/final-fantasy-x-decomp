@@ -161,6 +161,9 @@ typedef union {
 
 void func_01B03628(Ovl09245Arg3628 *arg)
 {
+    register s32 flag __asm__("$6");
+    register u8 *a68 __asm__("$3");
+    register u8 *r_17_1 __asm__("$17");
     StackFrame3628 st;
     void *p50;
     void *p54;
@@ -193,9 +196,9 @@ retry:
                 }
             }
             {
-                register u8 *pA48 __asm__("$17") = D_01B00A48;
                 Ovl09245Node *p1B00;
-                st.m5f48.b = pA48;
+                r_17_1 = D_01B00A48;
+                st.m5f48.b = r_17_1;
                 st.m5f48.c = D_01B00670;
                 st.m5f48.a = D_01B01120;
                 st.m5f48.d = 0;
@@ -203,7 +206,7 @@ retry:
                 p1B00 = &D_01B01B00;
 
                 st.p[0] = &D_01B01410.a;
-                st.p[1] = pA48;
+                st.p[1] = r_17_1;
                 func_01B08CE8(st.p);
 
                 {
@@ -215,7 +218,7 @@ retry:
                 D_01B01410.a.v20[3] = 1.0f;
 
                 st.p[0] = ctx->sub40;
-                st.p[1] = pA48;
+                st.p[1] = r_17_1;
                 func_01B091B8(st.p);
 
                 st.p[0] = D_01B01120;
@@ -223,7 +226,7 @@ retry:
                 func_01B05ED8(st.p);
 
                 st.p[0] = &D_01B01410.b;
-                st.p[1] = pA48;
+                st.p[1] = r_17_1;
                 func_01B08CE8(st.p);
 
                 {
@@ -231,7 +234,7 @@ retry:
                     void **cmd5 = st.s10.u10.p;
                     u8 *p820 = D_01B00820;
                     float f14;
-                    cmd5[1] = pA48;
+                    cmd5[1] = r_17_1;
                     f14 = 1.4f;
                     {
                         void **a0 = cmd5;
@@ -333,7 +336,6 @@ retry:
             register u8 *p1D50 __asm__("$23");
             u8 *p1120;
             Ovl09245VecObj *p1380;
-            register u8 *p2078 __asm__("$17");
             float f1;
             __asm__("" : "+r"(cmd));
 
@@ -399,11 +401,10 @@ retry:
 
             {
                 void *e3bc = D_01B0E3BC;
-                register u8 *a68 __asm__("$3") = D_01B00A68;
                 s32 one;
                 u8 *e390;
-                register s32 flag __asm__("$6");
                 void **a0;
+                a68 = D_01B00A68;
                 __asm__ volatile("" : "+r"(e3bc));
                 one = 1;
                 *(u8 volatile *)&p19B0->b14C = one;
@@ -424,19 +425,19 @@ retry:
             {
                 void *p668 = D_01B00668;
                 void **a0;
-                p2078 = D_01B02078;
-                __asm__ volatile("" : "+r"(p668), "+r"(p2078));
+                r_17_1 = D_01B02078;
+                __asm__ volatile("" : "+r"(p668), "+r"(r_17_1));
                 cmd[1] = pA48;
                 a0 = cmd;
                 cmd[2] = D_01B00820_2;
                 st.s10.u10.p[3] = p13B0;
                 st.s10.u10.p[4] = p668;
-                st.s10.u10.p[0] = p2078;
+                st.s10.u10.p[0] = r_17_1;
                 st.s10.u10.p[5] = 0;
                 func_01B0B760(a0);
             }
 
-            st.s10.u10.p[0] = p2078;
+            st.s10.u10.p[0] = r_17_1;
             st.s10.u10.p[1] = 0;
             func_01B0B728(cmd);
 
@@ -517,11 +518,10 @@ retry:
 
                     {
                         register void *e3bc __asm__("$7") = D_01B0E3BC;
-                        register u8 *a68 __asm__("$3") = D_01B00A68;
                         s32 one;
                         u8 *e390;
-                        register s32 flag __asm__("$6");
                         void **a0;
+                        a68 = D_01B00A68;
                         __asm__ volatile("" : "+r"(e3bc), "+r"(a68));
                         one = 1;
                         *(u8 volatile *)&p1860->b14C = one;

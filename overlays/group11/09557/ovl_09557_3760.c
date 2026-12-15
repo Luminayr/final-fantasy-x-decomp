@@ -47,6 +47,9 @@ extern void func_01B035E8(void *, void *, void *);
 extern void func_01B0F1F0(void *);
 
 void func_01B03760(TaskArg3760 *a0) {
+    register void *r_3_1 __asm__("$3");
+    u8 *r_16_1;
+    register u8 *t6c0 __asm__("$3");
     float sp0[4];
     union {
         void *p[12];
@@ -130,7 +133,7 @@ loop:
                 func_01B096A0(p);
             }
             {
-                register u8 *t6c0 __asm__("$3") = fp + 0x6C0;
+                t6c0 = fp + 0x6C0;
                 __asm__("" : "+r"(t6c0) : "m"(a10.p[0]));
                 p6c0 = t6c0;
             }
@@ -150,12 +153,12 @@ loop:
 
             {
                 register u8 *t730 __asm__("$2") = fp + 0x730;
-                register u8 *t20 __asm__("$3") = fp + 0x20;
-                __asm__("" : "+r"(t730), "+r"(t20) : "m"(a10.p[0]));
+                t6c0 = fp + 0x20;
+                __asm__("" : "+r"(t730), "+r"(t6c0) : "m"(a10.p[0]));
                 p730 = t730;
                 *(float *)(fp + 0x66C) = 1.0f;
                 __asm__ volatile("");
-                p20 = t20;
+                p20 = t6c0;
             }
             __asm__ volatile("");
             func_002DD0B0(p40, p660);
@@ -193,23 +196,22 @@ loop:
                     void **p = a10.p;
                     void **p_arg;
                     void *v0 = p7a0;
-                    register u8 *d800 __asm__("$16");
                     __asm__("" : "+r"(v0));
-                    d800 = D_01B00800;
-                    __asm__ volatile("" : "+r"(d800));
+                    r_16_1 = D_01B00800;
+                    __asm__ volatile("" : "+r"(r_16_1));
                     *(void *volatile *)&a10.p[5] = s7;
                     *(void *volatile *)&a10.p[0] = v0;
                     __asm__ volatile("");
                     p_arg = p;
                     __asm__ volatile("" : "+r"(p_arg));
-                    p[2] = d800;
+                    p[2] = r_16_1;
                     p[1] = s2;
                     a10.p[4] = s3;
                     __asm__ volatile("");
                     {
-                        register void *v1 __asm__("$3") = p640;
-                        __asm__("" : "+r"(v1));
-                        a10.p[3] = v1;
+                        r_3_1 = p640;
+                        __asm__("" : "+r"(r_3_1));
+                        a10.p[3] = r_3_1;
                     }
                     func_01B0C038(p_arg);
                 }
@@ -258,10 +260,9 @@ loop:
 
             {
                 void **p = a10.p;
-                register u8 *d800 __asm__("$16");
                 a10.p[3] = s4;
                 a10.p[0] = fp + 0x8F0;
-                *(volatile void **)&p[2] = d800;
+                *(volatile void **)&p[2] = r_16_1;
                 a10.p[4] = s3;
                 a10.p[5] = s5;
                 *(volatile void **)&p[1] = s2;
@@ -269,9 +270,9 @@ loop:
             }
 
             {
-                register void *v1 __asm__("$3") = p730;
-                __asm__("" : "+r"(v1));
-                a10.p[0] = v1;
+                r_3_1 = p730;
+                __asm__("" : "+r"(r_3_1));
+                a10.p[0] = r_3_1;
                 a10.p[1] = p640;
                 func_01B0A5E0(&a10);
             }

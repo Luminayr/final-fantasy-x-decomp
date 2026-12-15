@@ -518,9 +518,7 @@ retry:
                 register u8 *rot32 asm("$3");
                 obj32 = D_01B07A70;
                 m->transform.parent = D_01B00D00;
-                asm("" : "+r"(obj32) : : "$2");
                 c32 = &D_01B00AC0;
-                asm("" : "+r"(obj32) : "r"(c32));
                 *(void *volatile *)&m50.transform.object = obj32;
                 asm("" : "+m"(m50.transform.object) : : "$7");
                 sc32 = (u8 *)0x01B00000;
@@ -609,16 +607,12 @@ retry:
                 register float f1 asm("$f0");
                 register float f012 asm("$f1");
                 *(void *volatile *)&m50.transform.object = obj40;
-                asm("" : "+m"(m50) : : "$7");
                 n40 = D_01B07410;
-                __asm__("" : "+m"(m50) :  : "$f0");
                 m->transform.componentData = c40;
                 f1 = 1.0f;
-                asm("" : "+f"(f1), "+m"(m50) : : "$2");
                 pos40 = (u8 *)0x01B00000;
-                asm("" : "+r"(pos40), "+m"(m50) : : "$f1");
                 f012 = 0.12f;
-                asm("" : "+f"(f012), "+m"(m50) : : "$3");
+                __asm__("" : "+f"(f1), "+m"(m50), "+r"(pos40), "+f"(f012) :  : "$2", "$f1", "$3");
                 rot40 = (u8 *)0x01B00000;
                 asm("" : "+r"(rot40), "+m"(m50), "+r"(pos40));
                 *(volatile float *)(n40 + 0x28) = f1;

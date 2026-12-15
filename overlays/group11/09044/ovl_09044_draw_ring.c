@@ -26,6 +26,7 @@ typedef struct {
 
 static __inline__ void submit(PacketWord *buffer, int count)
 {
+    register u32 words __asm__("$4");
     /* DEBT(REG): Keep channel in $2 for the update channel = (DmaChannel *)((u32)channel | 0xa000). */
     register DmaChannel *channel __asm__("$2") = (DmaChannel *)0x10000000;
     /* DEBT(REG): Use the architectural zero register for the constant zero operand without loading an immediate. */
@@ -51,7 +52,6 @@ static __inline__ void submit(PacketWord *buffer, int count)
     /* DEBT(ORDER): Keep busy live across this point. */
     {
         /* DEBT(REG): Keep words in $4 for the MIPS_ASM_DSLL_TO operands. */
-        register u32 words __asm__("$4");
         /* DEBT(FAKE): MIPS_ASM_DSLL_TO explicitly selects the instruction for words, count, 1. */
         __asm__ volatile("dsll %0, %1, 1" : "=r"(words) : "r"(count));
         words++;
@@ -60,23 +60,23 @@ static __inline__ void submit(PacketWord *buffer, int count)
     {
         int end;
         /* DEBT(REG): Keep address in $4 for the update address = (u32)buffer | address. */
-        register u32 address __asm__("$4") = 0x80000000;
-        address = (u32)buffer | address;
+        words = 0x80000000;
+        words = (u32)buffer | words;
         /* DEBT(FAKE): MIPS_ADDIU0 explicitly selects the instruction for end, -1. */
         __asm__ volatile("addiu %0, $0, -1" : "=r"(end));
-        channel->tadr = address;
+        channel->tadr = words;
     }
 
     {
         /* DEBT(REG): Keep clearMode in $4 for the assignment from busy. */
-        register u32 clearMode __asm__("$4") = 0xFFFFFFF3;
-        /* DEBT(ORDER): Keep clearMode live across this point. */
-        __asm__("" : "+r"(busy), "+r"(clearMode));
+        words = 0xFFFFFFF3;
+        /* DEBT(ORDER): Keep words live across this point. */
+        __asm__("" : "+r"(busy), "+r"(words));
         /* Clear the GIF DMA quadword count after preparing the control mask. */
         /* DEBT(FAKE): Handwritten template uses sw to control the emitted instructions. */
-        __asm__ volatile("sw $0,32(%0)" : : "r"(channel), "r"(clearMode) : "memory");
-        clearMode &= busy;
-        channel->chcr.word = clearMode | 0x105;
+        __asm__ volatile("sw $0,32(%0)" : : "r"(channel), "r"(words) : "memory");
+        words &= busy;
+        channel->chcr.word = words | 0x105;
     }
 }
 

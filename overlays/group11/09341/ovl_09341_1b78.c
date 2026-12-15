@@ -84,6 +84,8 @@ extern void func_01B0CB70(void *);
 
 void ovl_09341_1b78(OvlCtx1B78 *ctx)
 {
+    register u32 r_3_1 __asm__("$3");
+    register u32 r_2_1 __asm__("$2");
     union {
         u32 w[12];
         float f[12];
@@ -156,12 +158,12 @@ again:
         func_01B028B0(p1);
 
         {
-            register u32 h __asm__("$3") = 0x01B00000;
             s32 a1 = 2;
             u32 ret;
             s32 k2;
+            r_3_1 = 0x01B00000;
             __asm__ volatile("" : "+r"(a1));
-            ret = (u32)func_002B49A0(*(u32 *)(h + 0x578), a1, 6);
+            ret = (u32)func_002B49A0(*(u32 *)(r_3_1 + 0x578), a1, 6);
             k2 = 2;
             a0p = &msg;
             __asm__ volatile("" : "+r"(k2), "+r"(a0p), "+r"(ret));
@@ -193,13 +195,13 @@ again:
         func_01B08290(&msg);
 
         {
-            register u32 h __asm__("$2") = 0x01B00000;
             u32 d578;
             register u32 h11d0 __asm__("$16");
             register u32 h790 __asm__("$2");
-            __asm__ volatile("" : "+r"(h));
+            r_2_1 = 0x01B00000;
+            __asm__ volatile("" : "+r"(r_2_1));
             msg.w[1] = (u32)p9b8;
-            d578 = *(u32 *)(h + 0x578);
+            d578 = *(u32 *)(r_2_1 + 0x578);
             __asm__ volatile("" : "+r"(d578));
             h11d0 = 0x01B00000;
             h790 = 0x01B00000;
@@ -336,7 +338,6 @@ again:
         f1 = 1.0f;
         {
             u32 h790 = 0x01B00000;
-            register u32 h730 __asm__("$3");
             __asm__ volatile("" : "+r"(h790));
             msg.s1.w1[3] = (u32)pB00;
             msg.s1.w1[0] = (u32)pE80;
@@ -344,12 +345,12 @@ again:
             h790 += 0x790;
             p1[2] = h790;
             __asm__ volatile("" : : "m"(p1[2]));
-            h730 = 0x01B00000;
-            __asm__ volatile("" : "+r"(h730));
+            r_3_1 = 0x01B00000;
+            __asm__ volatile("" : "+r"(r_3_1));
             msg.s1.w1[4] = (u32)p1210;
-            h730 += 0x730;
+            r_3_1 += 0x730;
             a0p = p1;
-            p1[5] = h730;
+            p1[5] = r_3_1;
             __asm__ volatile("" : : "m"(p1[5]));
             p1[1] = (u32)p9b8;
             func_01B099B8(a0p);
@@ -391,13 +392,13 @@ again:
 
         {
             u32 h1 = 0x01B10000;
-            register u32 h2 __asm__("$2") = 0x01B00000;
             u32 deec;
             u32 h3;
             u32 h4;
-            __asm__ volatile("" : "+r"(h1), "+r"(h2));
+            r_2_1 = 0x01B00000;
+            __asm__ volatile("" : "+r"(h1), "+r"(r_2_1));
             deec = *(u32 *)(h1 - 0x2114);
-            h2 += 0x9D8;
+            r_2_1 += 0x9D8;
             h3 = 0x01B00000;
             h4 = 0x01B10000;
             __asm__ volatile("" : "+r"(h3), "+r"(h4));
@@ -405,7 +406,7 @@ again:
             h4 -= 0x2140;
             msg.s1.w1[0] = h3;
             a0p = p1;
-            p1[1] = h2;
+            p1[1] = r_2_1;
             msg.s1.w1[2] = (u32)pBE0;
             msg.s1.w1[3] = deec;
             p1[4] = h4;
@@ -497,17 +498,17 @@ again:
 
         {
             u32 h1 = 0x01B10000;
-            register u32 h2 __asm__("$2") = 0x01B00000;
             register u32 deec __asm__("$6");
             u32 h4;
             register s32 k1 __asm__("$3");
-            __asm__ volatile("" : "+r"(h1), "+r"(h2));
+            r_2_1 = 0x01B00000;
+            __asm__ volatile("" : "+r"(h1), "+r"(r_2_1));
             deec = *(u32 *)(h1 - 0x2114);
-            h2 += 0x9D8;
+            r_2_1 += 0x9D8;
             msg.s1.w1[0] = (u32)p10D0;
             h4 = 0x01B10000;
             __asm__ volatile("" : "+r"(h4));
-            p1[1] = h2;
+            p1[1] = r_2_1;
             h4 -= 0x2140;
             msg.s1.w1[2] = (u32)pD30;
             k1 = 1;

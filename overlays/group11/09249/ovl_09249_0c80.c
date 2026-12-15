@@ -52,6 +52,7 @@ extern int func_01B03198(P8Motion *);
 
 void ovl_09249_0c80(void)
 {
+    register P8Vec *d __asm__("$3");
     Work62B0 *s4 = D_01B062B0;
     s32 st;
 
@@ -66,7 +67,7 @@ void ovl_09249_0c80(void)
             func_01B04018(D_01B062C0, obj, 2, 0, 0, 0, 0.035f);
             {
                 /* DEBT(REG): Keep the translation copy destination in v1. */
-                register P8Vec *d __asm__("$3") = &obj->trans;
+                d = &obj->trans;
                 __asm__ volatile("lq       $7, 0(%1)\n"
                                  "sq       $7, 0(%0)"
                                  :
@@ -81,7 +82,7 @@ void ovl_09249_0c80(void)
             func_01B04018(D_01B062C0, &s4->objs[0], 0, 125, 0, 0, 0.03f);
             {
                 /* DEBT(REG): Keep the translation copy destination in v1. */
-                register P8Vec *d __asm__("$3") = &s4->objs[0].trans;
+                d = &s4->objs[0].trans;
                 __asm__ volatile("lq       $7, 0(%1)\n"
                                  "sq       $7, 0(%0)"
                                  :

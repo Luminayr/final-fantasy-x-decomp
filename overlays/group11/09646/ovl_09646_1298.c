@@ -636,6 +636,7 @@ void ovl_09646_20e8(void)
 
 void ovl_09646_2278(void)
 {
+    register float *d __asm__("$3");
     float v00[4];
     float v10[4];
     Work9646 *w = D_01B098A0;
@@ -674,7 +675,7 @@ void ovl_09646_2278(void)
     func_01B05238(&D_01B09718, s, 0xD, 0x13, 0, 0, 0.015f);
     {
         /* DEBT(REG): Keep d in $3 to avoid an extra move. */
-        register float *d __asm__("$3") = s->pos;
+        d = s->pos;
         /* DEBT(ORDER): Keep d live across this instruction boundary. */
         __asm__ volatile("" : "+r"(d));
         copy_vec(d, w->v1AA0[0]);
@@ -686,7 +687,7 @@ void ovl_09646_2278(void)
     func_01B05238(&D_01B09718, s, 0xD, 0x1B, 0, 0, 0.015f);
     {
         /* DEBT(REG): Keep d in $3 to avoid an extra move. */
-        register float *d __asm__("$3") = s->pos;
+        d = s->pos;
         /* DEBT(ORDER): Keep d live across this instruction boundary. */
         __asm__ volatile("" : "+r"(d));
         copy_vec(d, w->v1AA0[1]);

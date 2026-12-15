@@ -129,6 +129,7 @@ extern void func_01B10968(void *m);
 
 void ovl_09556_01b05990(Arg5990 *arg)
 {
+    register void *r_3_1 __asm__("$3");
     Obj5990 *o = arg->obj;
     float vec[4]; /* sp+0x00 */
     union {
@@ -332,19 +333,19 @@ retry:
 
         {
             /* DEBT(REG): Keep t6a0 in $3 to stage the subobject before writing packet fields. */
-            register void *t6a0 __asm__("$3") = sub6a0;
             void *sub880;
             void **a0r;
             u8 *s6c0;
             /* DEBT(REG): Keep t6d0 in $2 to stage the next packet source. */
             register void *t6d0 __asm__("$2");
+            r_3_1 = sub6a0;
             sub880 = o->sub880;
             /* DEBT(ORDER): Keep sub880 live across the next packet setup step. */
             __asm__ volatile("" : "+r"(sub880));
             u.m1[0] = sub880;
             a0r = p1;
             /* DEBT(ORDER): Keep a0r live across the next packet setup step. */
-            u.m1[3] = t6a0;
+            u.m1[3] = r_3_1;
             t6d0 = sub6d0;
             s6c0 = (u8 *)0x01B00000;
             /* DEBT(ORDER): Keep s6c0 live across the next packet setup step. */
@@ -385,7 +386,6 @@ retry:
             /* DEBT(REG): Keep s6c0 in $3 to form the packet address after loading the resource. */
             register u8 *s6c0 __asm__("$3");
             /* DEBT(REG): Keep t640 in $3 to reuse the packet address register. */
-            register void *t640 __asm__("$3");
             void *tc90;
             s6c0 = (u8 *)0x01B00000;
             /* DEBT(ORDER): Load the resource pointer before completing the packet address. */
@@ -394,9 +394,9 @@ retry:
             s6c0 += 0x6C0;
             p1[2] = s6c0;
             u.m1[4] = p500;
-            t640 = sub640;
+            r_3_1 = sub640;
             tc90 = subc90;
-            *(void *volatile *)&u.m1[3] = t640;
+            *(void *volatile *)&u.m1[3] = r_3_1;
             u.m1[0] = tc90;
             u.m1[5] = 0;
             func_01B0F0A0(p1);

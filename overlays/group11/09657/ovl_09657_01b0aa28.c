@@ -485,12 +485,11 @@ void func_01B0AA28(ControllerTask *a0)
                 __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `f2 = -14.0f`. */
                 second->translation[0] = f3;
                 arg0 = 16;
-                __asm__ volatile("" : "+r"(arg0)); /* DEBT(ORDER): Preserve scheduling after `second->translation[0] = f3`. */
                 second->translation[1] = f1;
                 arg1 = &frame.count;
                 position->v.y = f2;
                 position->v.z = 0.0f;
-                __asm__ volatile("" : "+r"(arg1)); /* DEBT(ORDER): Keep arg1 live in a register at this instruction boundary. */
+                __asm__ volatile("" : "+r"(arg0), "+r"(arg1)); /* DEBT(ORDER): Preserve scheduling after `second->translation[0] = f3`. */
                 second->source = (ComponentTransformNode *)ta2;
                 first->translation[2] = f21;
                 ta2 = D_01B077A0_c;

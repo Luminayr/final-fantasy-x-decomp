@@ -55,6 +55,11 @@ extern void func_01B0E6E8(void *);
 
 void func_01B02188(u8 *s1)
 {
+    register void *r_2_1 __asm__("$2");
+    register u32 hv0 __asm__("$2");
+    u32 r_5_1;
+    register u32 r_3_2 __asm__("$3");
+    register void *r_3_1 __asm__("$3");
     union {
         float v0[4];
         struct {
@@ -122,15 +127,14 @@ void func_01B02188(u8 *s1)
     }
 
     {
-        register void *v1 __asm__("$3") = D_01B007F8_b;
+        r_3_1 = D_01B007F8_b;
         u.s10.u10.p[0] = p130;
-        p->p[1] = v1;
+        p->p[1] = r_3_1;
         func_01B06D88(p);
     }
 
     {
         u8 *a1;
-        register u32 hv1 __asm__("$3");
         void *v1;
         Param *v0;
         float f0;
@@ -138,15 +142,15 @@ void func_01B02188(u8 *s1)
         u.s20.u20.p[0] = p160;
         a1 = s1 + 0x3B0;
         *(float *)(s1 + 0x150) = f20;
-        hv1 = 0x01B00000;
-        __asm__ volatile("" : "+r"(a1), "+r"(hv1));
+        r_3_2 = 0x01B00000;
+        __asm__ volatile("" : "+r"(a1), "+r"(r_3_2));
         effect = a1;
         v0 = &u.s20.u20;
         *(float *)(s1 + 0x154) = f20;
         a1 = s1 + 0x550;
         f0 = 0.6f;
-        __asm__ volatile("" : "+r"(a1), "+f"(f0), "+r"(hv1), "+r"(v0) : : "memory");
-        v1 = (void *)(hv1 + 0x0880);
+        __asm__ volatile("" : "+r"(a1), "+f"(f0), "+r"(r_3_2), "+r"(v0) : : "memory");
+        v1 = (void *)(r_3_2 + 0x0880);
         __asm__ volatile("" : "+r"(a1), "+f"(f0), "+r"(v1), "+r"(v0));
         p550 = a1;
         hs2 = 0x01B00000;
@@ -162,10 +166,10 @@ void func_01B02188(u8 *s1)
             p2b0 = a1;
             v0->p[4] = v1;
             __asm__ volatile("" : "+r"(a0m), "+r"(v0) : : "memory");
-            hv1 = 0x01B00000;
-            __asm__ volatile("" : "+r"(a0m), "+r"(hv1), "+r"(v0) : : "memory");
+            r_3_2 = 0x01B00000;
+            __asm__ volatile("" : "+r"(a0m), "+r"(r_3_2), "+r"(v0) : : "memory");
             u.s20.u20.p[5] = p130;
-            v1 = (void *)(hv1 + 0x07F8);
+            v1 = (void *)(r_3_2 + 0x07F8);
             v0->p[2] = d5d0;
             __asm__ volatile("" : "+r"(a0m), "+r"(v1), "+r"(v0) : : "memory");
             v0->p[1] = v1;
@@ -203,21 +207,20 @@ void func_01B02188(u8 *s1)
     {
         float f0 = 0.002f;
         u32 hv1;
-        register void *v1 __asm__("$3");
         Param *a0m;
         hv1 = 0x01B00000;
         *(float *)(s1 + 0x348) = f20;
         __asm__ volatile("" : "+r"(hv1), "+f"(f0) : : "memory");
-        v1 = (void *)(hv1 + 0x07F8);
+        r_3_1 = (void *)(hv1 + 0x07F8);
         *(float *)(s1 + 0x340) = f20;
         a0m = p;
-        __asm__ volatile("" : "+r"(a0m), "+r"(v1), "+f"(f0));
+        __asm__ volatile("" : "+r"(a0m), "+r"(r_3_1), "+f"(f0));
         *(float *)(s1 + 0x344) = f20;
-        __asm__ volatile("" : "+r"(a0m), "+r"(v1), "+f"(f0) : : "memory");
+        __asm__ volatile("" : "+r"(a0m), "+r"(r_3_1), "+f"(f0) : : "memory");
         *(float *)(s1 + 0x34C) = f0;
         u.s10.u10.p[0] = p350;
-        __asm__ volatile("" : "+r"(a0m), "+r"(v1) : : "memory");
-        p->p[1] = v1;
+        __asm__ volatile("" : "+r"(a0m), "+r"(r_3_1) : : "memory");
+        p->p[1] = r_3_1;
         func_01B08DF0(a0m);
     }
 
@@ -237,15 +240,14 @@ void func_01B02188(u8 *s1)
         u8 *a0e = effect;
         s32 v0c;
         s32 v1c;
-        register u32 ha1 __asm__("$5");
         void *a1d;
         Param *a0m;
         v0c = 0x2000;
         v1c = 0x1000;
-        ha1 = 0x01B00000;
-        __asm__ volatile("" : "+r"(a0e), "+r"(v0c), "+r"(v1c), "+r"(ha1));
+        r_5_1 = 0x01B00000;
+        __asm__ volatile("" : "+r"(a0e), "+r"(v0c), "+r"(v1c), "+r"(r_5_1));
         u.s10.u10.p[0] = a0e;
-        a1d = (void *)(ha1 + 0x07F8);
+        a1d = (void *)(r_5_1 + 0x07F8);
         p->p[2] = d5d0;
         a0m = p;
         *(unsigned long *)(s1 + 0x3A8) = 0;
@@ -288,13 +290,12 @@ void func_01B02188(u8 *s1)
 
     {
         float f0 = 0.5f;
-        register u32 hv1 __asm__("$3");
         void *a0p;
         s32 a1v;
         s32 a2v;
-        hv1 = 0x01B00000;
-        __asm__ volatile("" : "+r"(hv1), "+f"(f0));
-        a0p = *(void **)(hv1 + 0x0410);
+        r_3_2 = 0x01B00000;
+        __asm__ volatile("" : "+r"(r_3_2), "+f"(f0));
+        a0p = *(void **)(r_3_2 + 0x0410);
         *(float *)(s1 + 0x530) = f0;
         a1v = 4;
         *(float *)(s1 + 0x534) = f0;
@@ -320,37 +321,34 @@ void func_01B02188(u8 *s1)
 
     {
         u8 *v1p = p2b0;
-        register u32 hv0 __asm__("$2") = 0x01B00000;
-        register void *v0p __asm__("$2");
+        hv0 = 0x01B00000;
         __asm__ volatile("" : "+r"(v1p), "+r"(hv0));
         u.s10.u10.p[2] = s1;
-        v0p = (void *)(hv0 + 0x1F00);
-        __asm__ volatile("" : "+r"(v1p), "+r"(v0p) : : "memory");
+        r_2_1 = (void *)(hv0 + 0x1F00);
+        __asm__ volatile("" : "+r"(v1p), "+r"(r_2_1) : : "memory");
         u.s10.u10.p[0] = v1p;
-        p->p[1] = v0p;
+        p->p[1] = r_2_1;
         func_01B0E2E0(p);
     }
 
     {
         register u8 *a0b __asm__("$4") = p2b0;
-        register void *v0p __asm__("$2");
-        v0p = D_01B007E0;
+        r_2_1 = D_01B007E0;
         u.s10.u10.p[1] = a0b;
-        u.s10.u10.p[0] = v0p;
+        u.s10.u10.p[0] = r_2_1;
         func_01B0E6E8(p);
     }
 
     {
-        register u32 ha1 __asm__("$5") = 0x01B00000;
-        register u32 hv0 __asm__("$2");
         void *v1p;
         void *v0p;
         register u32 hs3 __asm__("$19");
         Param *a0m;
         register u8 *dde0_r __asm__("$21");
+        r_5_1 = 0x01B00000;
         hv0 = 0x01B00000;
-        __asm__ volatile("" : "+r"(ha1), "+r"(hv0));
-        v1p = *(void **)(ha1 + 0x0410);
+        __asm__ volatile("" : "+r"(r_5_1), "+r"(hv0));
+        v1p = *(void **)(r_5_1 + 0x0410);
         v0p = (void *)(hv0 + 0x0B20);
         p->p[2] = v0p;
         __asm__ volatile("" : "+r"(v1p) : : "memory");

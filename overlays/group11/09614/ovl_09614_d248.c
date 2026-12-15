@@ -299,6 +299,10 @@ static inline void setGrayscaleTransition(ColorTransition *transition, float cur
 
 void ovl_09614_d248(EffectControllerArg *arg)
 {
+    register Obj4B90 *r_5_2 __asm__("$5");
+    register AnimationNode *r_3_1 __asm__("$3");
+    register u8 *r_5_1 __asm__("$5");
+    register int r_2_1 __asm__("$2");
     float mat00[4][4];
     float vec40[4];
     u8 pad50[0x10];
@@ -594,13 +598,12 @@ retry:
                 /* DEBT(REG): Use a1 for the data address while v0 holds the activation byte. */
                 register u8 *data asm("$5") = D_01B1D5C0;
                 /* DEBT(REG): Reuse v0 for the activation byte after loading the program table. */
-                register int active asm("$2");
                 void *root = D_01B00FB0;
 
                 m60.h.particle.object = slot;
-                active = 1;
+                r_2_1 = 1;
                 /* DEBT(ORDER): Activate the component before writing the animation parent. */
-                ((volatile ComponentTransformNode *)component)->state = active;
+                ((volatile ComponentTransformNode *)component)->state = r_2_1;
                 command->particle.parent = root;
                 m60.h.particle.resource = programs;
                 command->particle.data = data;
@@ -639,14 +642,14 @@ retry:
             /* DEBT(REG): Keep the parent in v0 until the offset 4 store. */
             register u8 *parent asm("$2") = D_01B00FB0;
             /* DEBT(REG): Hold the data address in a1 through the offset 12 store. */
-            register u8 *data asm("$5") = D_01B00D30;
             SceneVectorNode *pos = &D_01B04DC0[0];
             MsgU *command = &m60.h;
             MsgU *init;
+            r_5_1 = D_01B00D30;
             m60.h.p.p8 = pos;
             command->p.p4 = parent;
-            command->p.pC = data;
-            /* DEBT(ORDER): Prepare the argument after the data store so the object
+            command->p.pC = r_5_1;
+            /* DEBT(ORDER): Prepare the argument after the r_5_1 store so the object
              * pointer can be written in the call delay slot. */
             init = command;
             asm("" : "+r"(init) : "r"(&D_01B042B0), "m"(m60.h));
@@ -791,11 +794,11 @@ retry:
                          * here and reloads the next animation table address in a1. */
                         extern u8 trailRoot[] asm("D_01B00FB0");
                         /* DEBT(REG): Reuse a1 for the parent after storing the program table. */
-                        register u8 *root asm("$5") = trailRoot;
+                        r_5_1 = trailRoot;
                         m60.h.particle.transform = xf;
                         command->particle.index = index;
                         m60.h.particle.object = trail;
-                        command->particle.parent = root;
+                        command->particle.parent = r_5_1;
                     }
                     command->particle.data = D_01B1D5C0;
                 }
@@ -1040,8 +1043,8 @@ retry:
             func_01B1B160(command);
             {
                 /* DEBT(REG): Use v1 for slot 3 while a0 receives the restart message. */
-                register AnimationNode *slot asm("$3") = &D_01B061D0[3];
-                command->w1.p0 = slot;
+                r_3_1 = &D_01B061D0[3];
+                command->w1.p0 = r_3_1;
             }
             command->w1.w4 = 1;
             func_01B1B160(command);
@@ -1137,18 +1140,18 @@ retry:
         /* DEBT(FAKE): Alias the actor so its address is independent of the earlier matrix reload. */
         extern Obj4B90 localActor asm("D_01B04AF0");
         /* DEBT(REG): Build the actor address in a1 while v0 holds the vector. */
-        register Obj4B90 *obj asm("$5") = &localActor;
+        r_5_2 = &localActor;
         m60.h.p.p4 = vec;
-        m60.h.p.p0 = obj;
+        m60.h.p.p0 = r_5_2;
         func_01B12E30(msg);
         {
             /* DEBT(REG): Reuse v0 for the rotation address after storing state 800. */
             register SceneRotationNode *rot asm("$2");
             /* DEBT(REG): Keep the controller state in v0 during the rotation reset. */
-            register int next asm("$2") = 800;
             /* DEBT(REG): Keep the reset timer in a0 for the shared frame increment. */
             register int timer asm("$4") = 0;
-            D_01B0ACA8.state = next;
+            r_2_1 = 800;
+            D_01B0ACA8.state = r_2_1;
             rot = &D_01B051B0;
             /* DEBT(ORDER): Prepare the timer and load Y and Z before clearing the first rotation angle. */
             asm("" : : "r"(timer), "f"(p4f70->vector[1]), "f"(p4f70->vector[2]));
@@ -1181,8 +1184,8 @@ retry:
         func_01B1B258(&m9C);
         {
             /* DEBT(REG): Use v1 for slot 7 before a0 holds the next copy of its address. */
-            register AnimationNode *slot asm("$3") = &D_01B061D0[7];
-            mA0 = slot;
+            r_3_1 = &D_01B061D0[7];
+            mA0 = r_3_1;
         }
         func_01B1B360(&mA0);
         /* DEBT(ORDER): Keep both slot addresses live across the message handoff.
@@ -1234,10 +1237,10 @@ retry:
         }
         {
             /* DEBT(REG): Use a1 for the character node before clearing the second argument. */
-            register Obj4B90 *ch asm("$5") = p4b90;
+            r_5_2 = p4b90;
             /* DEBT(ORDER): Materialize the node address before loading its character pointer. */
-            asm("" : "+r"(ch));
-            Ch_MotionSetHokan(ch->chr, 0);
+            asm("" : "+r"(r_5_2));
+            Ch_MotionSetHokan(r_5_2->chr, 0);
         }
         s->timer = 0;
         s->state++;

@@ -23,6 +23,9 @@ static inline u32 stripColor(float *base, float *delta, float sample, float opac
 
 void func_01B09360(void *node, void *unused)
 {
+    register s32 n_a2 __asm__("$6");
+    register u32 primitiveOffset __asm__("$6");
+    register u32 d4 __asm__("$4");
   float c0[4];
   float dc0[4];
   float c1[4];
@@ -105,7 +108,6 @@ void func_01B09360(void *node, void *unused)
     {
       u32 d2;
       /* DEBT(REG): Reserve a0 until the view matrix is ready. */
-      register u32 d4 asm("$4");
       u32 d7;
       /* DEBT(REG): Pass the view destination through a0. */
       register void *a0_mA0 asm("$4");
@@ -131,7 +133,6 @@ void func_01B09360(void *node, void *unused)
     TrailPrim *prim_v1;
     u32 vertexOffset;
     /* DEBT(REG): Hold the primitive offset in a2 until the header store. */
-    register u32 primitiveOffset asm("$6");
     TrailHeader *pkt_a0;
     TrailHeader *pkt_v0;
     TrailHeader *pkt_t1;
@@ -146,7 +147,6 @@ void func_01B09360(void *node, void *unused)
     /* DEBT(REG): Hold the quad primitive type in t1 across header stores. */
     register u8 t1_4 asm("$9");
     /* DEBT(REG): Reuse a2 for the primitive count. */
-    register s32 n_a2 asm("$6");
 
     pkt_a0 = header;
     vtx_tmp = (float *) ((((u32) pkt_a0) + sizeof(TrailHeader) + 15) & 0xFFFFFFF0U);
@@ -306,7 +306,6 @@ void func_01B09360(void *node, void *unused)
         if (n_s1 > 0)
         {
           /* DEBT(REG): Use a2 for the loop termination test. */
-          register s32 n_a2 asm("$6");
           do
           {
             n = --n_s1;
@@ -356,15 +355,13 @@ void func_01B09360(void *node, void *unused)
     u32 v1_c = 0x80808080U;
     u32 t0_3550;
     /* DEBT(REG): Keep the draw flags in a2 until the request store. */
-    register u32 a2_2404 asm("$6");
     void *packet;
     u32 a3_48;
     ((volatile TrailPrim *)strip)->ptype = -1;
-    a2_2404 = 0x2404;
+    primitiveOffset = 0x2404;
     t0_3550 = D_00303550;
     {
       /* DEBT(REG): Reserve a0 before the packet cursor load. */
-      register u32 d4 asm("$4");
       /* DEBT(REG): Reserve a1 before the packet cursor load. */
       register u32 d5 asm("$5");
       /* DEBT(REG): Reserve a3 before the packet cursor load. */
@@ -376,7 +373,7 @@ void func_01B09360(void *node, void *unused)
       asm volatile("" : "+r"(packet) : "r"(d4), "r"(d5), "r"(d7));
     }
     a3_48 = 0x48;
-    ((volatile TrailDraw *)&draw)->flags = a2_2404;
+    ((volatile TrailDraw *)&draw)->flags = primitiveOffset;
     {
       void *a0_pkt = header;
       /* DEBT(ORDER): Set the model argument before storing the draw color. */

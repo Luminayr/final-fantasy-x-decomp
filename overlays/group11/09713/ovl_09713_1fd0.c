@@ -29,6 +29,7 @@ extern void func_01B03110(void *, void *, int);
 
 int func_01B01FD0(void *a0)
 {
+    register u8 *aa0 __asm__("$3");
     func_01B027D8(D_01B04AD8);
     D_01B00884 = D_01B75560;
     D_01B00888 = D_01B00884 + 0x100000;
@@ -41,15 +42,15 @@ int func_01B01FD0(void *a0)
     func_01B027D8(D_01B04B28, D_01B00894);
     {
         /* DEBT(REG): stage the allocation base in v1 for the end address calculation. */
-        register u8 *aa0 __asm__("$3") = D_01B00AA0;
+        aa0 = D_01B00AA0;
         func_01B027D8(D_01B04B40, aa0 + 0x17700);
     }
     D_01B00898 = a0;
     {
         /* DEBT(REG): hold the resource pointer in v1 before passing it in a0. */
-        register u8 *p __asm__("$3") = D_01B05E30;
-        D_01B0089C = p;
-        func_002B4980(p);
+        aa0 = D_01B05E30;
+        D_01B0089C = aa0;
+        func_002B4980(aa0);
     }
     func_002D02E8(D_01B0089C, 0, 1000, 0x2000);
     D_01B008A0 = P8ParticleConfig(D_01B0089C, 0);

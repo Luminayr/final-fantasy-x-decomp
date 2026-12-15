@@ -46,6 +46,7 @@ extern void func_01B07908(void *);
 extern void func_01B0FC98(void *);
 
 void func_01B050D8(SceneTask *a0) {
+    u32 r_3_1;
     /* DEBT(PADDING): Keep the message union at sp + 0x10. */
     u8 pad00[0x10];
     union {
@@ -292,14 +293,14 @@ loop:
             register u32 t __asm__("$2");
             {
                 /* DEBT(REG): Preserve the alternating v0/v1 mask reduction for child completion. */
-                register u32 r __asm__("$3") = fp->animation.state & 20000;
-                t = r & fp->attached.state;
+                r_3_1 = fp->animation.state & 20000;
+                t = r_3_1 & fp->attached.state;
             }
             t &= fp->emitter.state;
             {
                 /* DEBT(REG): Preserve the alternating v0/v1 mask reduction for child completion. */
-                register u32 ok __asm__("$3") = t & fp->model.state;
-                if (ok != 0) {
+                r_3_1 = t & fp->model.state;
+                if (r_3_1 != 0) {
                     u8 *s0 = fp->actor;
                     CharacterNode *s1 = &fp->character;
                     m40[0] = s0;

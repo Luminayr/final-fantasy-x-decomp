@@ -422,6 +422,7 @@ void func_01B02AB8(void)
 
 void func_01B02C48(void)
 {
+    register float *d __asm__("$3");
     float rot[4];
     float ofs[4];
     Ovl09633Work *w = D_01B0A270;
@@ -460,7 +461,7 @@ void func_01B02C48(void)
     func_01B05C08(D_01B0A0E8, s, 0xD, 0x13, 0, 0, 0.015f);
     {
         /* DEBT(REG): Keep the position destination in v1. */
-        register float *d __asm__("$3") = s->pos;
+        d = s->pos;
         /* DEBT(ORDER): Form the destination before loading the vector. */
         __asm__ volatile("" : "+r"(d));
         copy_vec(d, w->q1A40[0]);
@@ -472,7 +473,7 @@ void func_01B02C48(void)
     func_01B05C08(D_01B0A0E8, s, 0xD, 0x1B, 0, 0, 0.015f);
     {
         /* DEBT(REG): Keep the position destination in v1. */
-        register float *d __asm__("$3") = s->pos;
+        d = s->pos;
         /* DEBT(ORDER): Form the destination before loading the vector. */
         __asm__ volatile("" : "+r"(d));
         copy_vec(d, w->q1A40[1]);

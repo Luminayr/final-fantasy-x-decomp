@@ -43,6 +43,7 @@ static inline void copy_vec(void *dst, void *src)
 
 void ovl_09461_0e18(void)
 {
+    ShapeAnimation *data;
     float mat[4][4];
     Vec128 vec40;
     s32 cnt;
@@ -97,7 +98,6 @@ void ovl_09461_0e18(void)
         {
             ScaledImpactParticle *p1 = func_1B01440();
             /* DEBT(REG): Keep the animation in s1 across the motion setup calls. */
-            register ShapeAnimation *data __asm__("$17");
             float sc;
             if (p1 == 0) {
                 return;
@@ -134,7 +134,6 @@ void ovl_09461_0e18(void)
         {
             ScaledImpactParticle *p2 = func_1B01440();
             /* DEBT(REG): Keep the animation in s1 across the motion setup calls. */
-            register ShapeAnimation *data __asm__("$17");
             float sc;
             if (p2 == 0) {
                 return;
@@ -170,7 +169,6 @@ void ovl_09461_0e18(void)
     {
         ScaledImpactParticle *p3 = func_1B01440();
         /* DEBT(REG): Keep the animation in s1 across the motion setup calls. */
-        register ShapeAnimation *data __asm__("$17");
         float sc;
         if (p3 == 0) {
             return;

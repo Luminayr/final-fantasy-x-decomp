@@ -141,6 +141,10 @@ extern void func_01B0EAA8(void *);
 
 void func_01B02500(Arg2500 *a0)
 {
+    register void *a44 __asm__("$5");
+    register u32 h3 __asm__("$19");
+    register u32 h6 __asm__("$4");
+    register s32 c10 __asm__("$4");
     union {
         struct {
             union {
@@ -183,7 +187,7 @@ void func_01B02500(Arg2500 *a0)
             goto case_12;
         if ((u32)state < 13) {
             {
-                register s32 c10 __asm__("$4") = 10;
+                c10 = 10;
                 if (state == c10)
                     goto case_10;
             }
@@ -208,14 +212,12 @@ void func_01B02500(Arg2500 *a0)
 case_0:
     {
         register u32 h5a8 __asm__("$3");
-        register u32 h6 __asm__("$4");
         s32 w08;
         u8 *s1;
         Sub0F10 *s6;
         register u32 h2 __asm__("$18");
         u32 h5;
         u32 h4;
-        register u32 h3 __asm__("$19");
         u32 h0;
         Sub1080 *s2;
         Sub1310 *s0;
@@ -345,7 +347,7 @@ case_0:
         }
 
         {
-            register s32 c10 __asm__("$4") = 10;
+            c10 = 10;
             fp->state = c10;
         }
     }
@@ -363,15 +365,13 @@ case_10:
 
         {
             u32 hv1 = 0x01B00000;
-            register u32 hf10 __asm__("$4");
-            register void *a44 __asm__("$5");
             register void *f10 __asm__("$2");
             register s32 cneg __asm__("$6");
             void **a0m;
-            hf10 = 0x01B00000;
+            h6 = 0x01B00000;
             a44 = *(void **)(hv1 + 0x0A44);
-            __asm__ volatile("" : "+r"(hv1), "+r"(hf10), "+r"(a44), "+r"(f10), "+r"(cneg));
-            f10 = (void *)(hf10 + 0x0F10);
+            __asm__ volatile("" : "+r"(hv1), "+r"(h6), "+r"(a44), "+r"(f10), "+r"(cneg));
+            f10 = (void *)(h6 + 0x0F10);
             cneg = -0x71C;
             msg0.m42c0.p00 = f10;
             a0m = msg0.w;
@@ -418,7 +418,6 @@ case_11:
         u32 h4;
         register u32 h5 __asm__("$21");
         u32 h2;
-        register u32 h3 __asm__("$19");
         Sub13A0 *s4;
         u8 *s2;
         Sub0FB0 *s3;
@@ -484,16 +483,15 @@ case_11:
             register void *fe1c __asm__("$6");
             void *d9a8;
             register u8 one __asm__("$2");
-            register void *fdf0 __asm__("$5");
             msg2.w[0] = s5;
             fe1c = D_01B0FE1C;
             d9a8 = D_01B009A8;
             one = 1;
             s4->b14C = one;
-            fdf0 = D_01B0FDF0;
+            a44 = D_01B0FDF0;
             s1[1] = d9a8;
             msg2.w[3] = fe1c;
-            s1[4] = fdf0;
+            s1[4] = a44;
             msg2.w[2] = s4;
             msg2.w[5] = 0;
             func_01B0DA50(s1);

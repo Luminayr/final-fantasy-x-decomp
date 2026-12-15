@@ -13,6 +13,7 @@ extern void func_01B08B18(void *, ParticleModel *, s32, s32, s32, s32, float);
 
 void func_01B02DA8(void)
 {
+    register float *v1 __asm__("$3");
     ParticleScene9351 *scene = D_01B0E828;
     ColorTrack *color = &scene->colors[0];
     ParticleShake *shake = &scene->shakes[0];
@@ -53,7 +54,7 @@ void func_01B02DA8(void)
     func_01B08B18(D_01B0D6B8, model, 6, 0, 0, 0, 0.2f);
     {
         /* DEBT(REG): Keep the model position in v1 for the quadword store. */
-        register float *v1 __asm__("$3") = model->position;
+        v1 = model->position;
         COPY_VEC(v1, ground);
     }
     model->heading = scene->heading;
@@ -63,7 +64,7 @@ void func_01B02DA8(void)
     func_01B08B18(D_01B0D6B8, model, 12, 1, 0, 0, 0.11f);
     {
         /* DEBT(REG): Keep the model position in v1 for the quadword store. */
-        register float *v1 __asm__("$3") = model->position;
+        v1 = model->position;
         COPY_VEC(v1, ground);
     }
     model->heading = scene->heading;

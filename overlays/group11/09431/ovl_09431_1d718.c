@@ -58,6 +58,7 @@ typedef union {
 } Work;
 void ovl_09431_1d718(Update *ctx)
 {
+    register int incremented __asm__("$2");
     float point[4], unused[4];
     Work msg;
     void *drop[12];
@@ -233,7 +234,6 @@ again:
             }
         }
         {
-            register int incremented __asm__("$2");
             int ready;
             incremented = next + 1;
             obj->index = incremented;
@@ -272,10 +272,9 @@ again:
     case 0x1000: {
         register int flags __asm__("$18");
         int right;
-        register int left __asm__("$2");
-        left = *(int *)(effect + 0xBD8);
+        incremented = *(int *)(effect + 0xBD8);
         right = *(int *)(effect + 0x4C38);
-        flags = left & 0x2000;
+        flags = incremented & 0x2000;
         flags = flags & right;
         if (flags) {
             drop[0] = effect + 0x720;

@@ -264,6 +264,13 @@ typedef union {
 
 void ovl_09208_dfa0(EffectUpdate *update)
 {
+    register int r_4_3 __asm__("$4");
+    register CompanionController *r_4_2 __asm__("$4");
+    register P6PartRes *r_6_1 __asm__("$6");
+    register P6Node30 *r_4_1 __asm__("$4");
+    register ResourceNode *r_17_1 __asm__("$17");
+    register float step __asm__("$f2");
+    register int r_3_1 __asm__("$3");
     u8 pad00[0x50];
     SceneCommand command;
     void *m70;
@@ -568,12 +575,12 @@ dispatch:
             func_01B13830(&message->bone);
             {
                 /* DEBT(REG): Use a0 for the W store before passing the message. */
-                register P6Node30 *node asm("$4") = &D_01B091A0;
                 P6Node30 *pos = node91a0;
+                r_4_1 = &D_01B091A0;
                 command.component.obj = particleTransform4;
                 message->component.parent = &D_01B00AB0;
                 /* DEBT(ORDER): Keep the W store separate from the position pointer store. */
-                *(volatile float *)&node->v.w = 1.0f;
+                *(volatile float *)&r_4_1->v.w = 1.0f;
                 ((P6LinkArg *)message)->ringParent = &D_01B00CF0;
                 command.component.n0 = pos;
                 command.component.n1 = rotation;
@@ -582,16 +589,16 @@ dispatch:
             func_01B18FB0(&message->component);
             {
                 /* DEBT(ORDER): Load the program table before storing the particle object. */
-                register P6PartRes *programs asm("$6") = *(P6PartRes**)&D_01B1E36C;
                 void *heap = &D_01B1E340;
+                r_6_1 = *(P6PartRes**)&D_01B1E36C;
                 /* DEBT(REG): Keep program 8 in v1 while v0 forms the transform address. */
-                register int index asm("$3") = 8;
+                r_3_1 = 8;
                 command.particle.obj = particle;
                 message->particle.parent = &D_01B00D30;
                 command.particle.transform = particleTransform4;
-                command.particle.res = programs;
+                command.particle.res = r_6_1;
                 message->particle.heap = heap;
-                message->particle.idx = index;
+                message->particle.idx = r_3_1;
             }
             func_01B1BF88(&message->particle);
             goto advanceState;
@@ -620,12 +627,12 @@ dispatch:
             func_01B13830(&message->bone);
             {
                 /* DEBT(REG): Use a0 for the W store before passing the message. */
-                register P6Node30 *node asm("$4") = &D_01B09170;
                 P6Node30 *pos = vectorNode1;
+                r_4_1 = &D_01B09170;
                 command.component.obj = particleTransform3;
                 message->component.parent = &D_01B00AB0;
                 /* DEBT(ORDER): Keep the W store separate from the position pointer store. */
-                *(volatile float *)&node->v.w = 1.0f;
+                *(volatile float *)&r_4_1->v.w = 1.0f;
                 ((P6LinkArg *)message)->ringParent = &D_01B00CF0;
                 command.component.n0 = pos;
                 command.component.n1 = rotation;
@@ -636,15 +643,14 @@ dispatch:
                 P6Node *parent;
                 void *heap;
                 /* DEBT(REG): Hold the resource in a2 while setting the particle parent. */
-                register P6PartRes *programs asm("$6");
                 /* DEBT(REG): Keep program 8 in a1 until the transform address replaces it. */
                 register int index asm("$5");
                 /* DEBT(FAKE): Artificial v1 clobber makes GCC use a0 for the table address. */
                 asm("" : : : "$3");
-                programs = D_01B1E36C;
+                r_6_1 = D_01B1E36C;
                 parent = &D_01B00D30;
                 message->particle.parent = parent;
-                command.particle.res = programs;
+                command.particle.res = r_6_1;
                 heap = &D_01B1E340;
                 /* DEBT(ORDER): Finish forming the heap address before storing program 8. */
                 asm("" : : "r"(heap));
@@ -667,11 +673,11 @@ dispatch:
         frame = object->stateFrames;
         if (frame >= 0xF) {
             /* DEBT(REG): Form the controller address in a0 before loading its signal. */
-            register CompanionController *dst asm("$4") = &D_01B0BC50;
+            r_4_2 = &D_01B0BC50;
             /* DEBT(REG): Hold the new controller state in v1 until the store. */
-            register int signal asm("$3") = 0x96;
+            r_3_1 = 0x96;
 
-            dst->state = signal;
+            r_4_2->state = r_3_1;
             goto advanceState;
         }
         break;
@@ -741,7 +747,6 @@ dispatch:
             func_01B126B0(&message->colorInit);
             {
                 /* DEBT(REG): Keep the step in f2 while f0 and f1 hold the channel values. */
-                register float step asm("$f2");
                 initWhiteFadeOut(color);
                 orderWhiteFade(&command.color, color, &color->current.a);
                 step = 1.0f / 24.0f;
@@ -855,11 +860,11 @@ dispatch:
         frame = object->stateFrames;
         if (frame >= 0x1E) {
             /* DEBT(REG): Form the controller address in a0 before loading its signal. */
-            register CompanionController *dst asm("$4") = &D_01B0BC50;
+            r_4_2 = &D_01B0BC50;
             /* DEBT(REG): Hold the new controller state in v1 until the store. */
-            register int signal asm("$3") = 0xC8;
+            r_3_1 = 0xC8;
 
-            dst->state = signal;
+            r_4_2->state = r_3_1;
             goto advanceState;
         }
         break;
@@ -869,9 +874,9 @@ dispatch:
             /* DEBT(REG): Form the controller address in a0 before loading its signal. */
             register CharacterController *dst asm("$4") = &D_01B0B9D8;
             /* DEBT(REG): Hold the new controller state in v1 until the store. */
-            register int signal asm("$3") = 0x32;
+            r_3_1 = 0x32;
 
-            dst->state = signal;
+            dst->state = r_3_1;
             goto advanceState;
         }
         break;
@@ -914,7 +919,6 @@ dispatch:
             func_01B1BF88(&message->particle);
             {
                 /* DEBT(REG): Reserve a0 so v0 carries the target address. */
-                register int hold asm("$4");
                 ResourceNodeInit *message = &command.resource;
                 /* DEBT(REG): Keep the header in a2 while v0 and v1 form the parent and source. */
                 struct Oef2Hdr *resource = *(struct Oef2Hdr *volatile *)&D_01B00848;
@@ -932,7 +936,7 @@ dispatch:
                 command.resource.target = translation0;
                 /* DEBT(FAKE): End the dummy a0 range and delay the header store until the
                  * target is written. The next assignment supplies the actual header. */
-                asm("" : "+m"(command.resource.target), "=m"(command.resource.resource) : "r"(hold), "r"(index));
+                asm("" : "+m"(command.resource.target), "=m"(command.resource.resource) : "r"(r_4_3), "r"(index));
                 command.resource.resource = resource;
                 message->index = index;
                 {
@@ -974,31 +978,30 @@ dispatch:
             }
             {
                 /* DEBT(REG): Reserve a0 so v0 carries the target address. */
-                register int hold asm("$4");
                 ResourceNodeInit *message = &command.resource;
                 /* DEBT(REG): Keep the header in a2 while v0 and v1 form the parent and source. */
                 struct Oef2Hdr *resource = *(struct Oef2Hdr *volatile *)&D_01B00848;
                 /* DEBT(REG): Keep index 5 in a1 while preparing the tracker address. */
                 register int index asm("$5") = 5;
                 /* DEBT(REG): Keep the resource node in s1 through the countdown setup. */
-                register ResourceNode *node asm("$17") = &D_01B0B8C0[4];
+                r_17_1 = &D_01B0B8C0[4];
                 /* DEBT(FAKE): Create a dummy a0 live range across address calculations. */
-                asm("" : "=r"(hold));
+                asm("" : "=r"(r_4_3));
                 *(void *volatile *)&message->parent = &D_01B00CF0;
                 *(void *volatile *)&message->source = &D_01B00AB0;
                 command.resource.target = positionEffect0;
                 /* DEBT(FAKE): End the dummy range with the index ready at the target store. */
-                asm("" : "+m"(command.resource.target) : "r"(hold), "r"(index));
+                asm("" : "+m"(command.resource.target) : "r"(r_4_3), "r"(index));
                 command.resource.resource = resource;
                 message->index = index;
                 {
-                    /* DEBT(REG): Pass the command in a0 before the final node store. */
+                    /* DEBT(REG): Pass the command in a0 before the final r_17_1 store. */
                     register ResourceNodeInit *arg asm("$4") = message;
                     /* DEBT(ORDER): Finish the index store before moving the argument. */
                     asm("" : "+m"(command.resource.index));
                     /* DEBT(ORDER): Leave the object store in the call delay slot. */
                     asm("" : "+r"(arg));
-                    command.resource.object = node;
+                    command.resource.object = r_17_1;
                     func_01B1B718(arg);
                 }
             }
@@ -1049,14 +1052,14 @@ dispatch:
             /* DEBT(REG): Keep program 3 in a1 through the target store. */
             register int index asm("$5") = 3;
             /* DEBT(REG): Keep the resource node in s1 across setup and countdown, leaving s0 for the message. */
-            register ResourceNode *node asm("$17") = &D_01B0B8C0[3];
+            r_17_1 = &D_01B0B8C0[3];
             /* DEBT(ORDER): Store the parent before the transform and target pointers. */
             *(void *volatile *)&message->resource.parent = &D_01B00CF0;
             command.resource.source = particleTransform3;
             message->resource.target = D_01B00A20;
             command.resource.resource = programs;
             message->resource.index = index;
-            command.resource.object = node;
+            command.resource.object = r_17_1;
         }
         func_01B1B718(&message->resource);
         command.countdown.object = &D_01B0B8C0[3];
@@ -1089,7 +1092,6 @@ dispatch:
         if (frame >= 0x1E) {
             SceneCommand *message = &command;
             /* DEBT(REG): Keep the step in f2 while f0 and f1 hold the two color values. */
-            register float step asm("$f2");
             initWhiteFade(color);
             orderWhiteFade(&command.color, color, &color->target.a);
             step = 1.0f / 30.0f;
@@ -1167,7 +1169,6 @@ dispatch:
         if (frame >= 2) {
             SceneCommand *message = &command;
             /* DEBT(REG): Keep the step in f2 while f0 and f1 hold the two color values. */
-            register float step asm("$f2");
             initWhiteFadeOut(color);
             orderWhiteFade(&command.color, color, &color->current.a);
             step = 0.1f;

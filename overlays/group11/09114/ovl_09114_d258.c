@@ -298,6 +298,13 @@ extern u8 D_01B00CA0_c93[] __asm__("D_01B00CA0");
 #define p4c80 (&D_01B04C80[0])
 void ovl_09114_d258(ArgD258 *update)
 {
+    register ResourceNode *r_17_1 __asm__("$17");
+    register P6Node30 *size __asm__("$2");
+    register Msg60 *arg62b __asm__("$4");
+    register float r_f1_1 __asm__("$f1");
+    float f128;
+    register int d2 __asm__("$2");
+    register ComponentTransformNode *r_5_1 __asm__("$5");
     float mat00[16];
     float vec40[4];
     float vec50[4];
@@ -633,10 +640,10 @@ retry:
             /* DEBT(REG): Build the blur parent in v0 alongside the position in v1. */
             register void *parent asm("$2") = &D_01B00FB0;
             /* DEBT(REG): Hold the transform in a1 while a0 takes the message pointer. */
-            register ComponentTransformNode *data asm("$5") = &D_01B00D30;
+            r_5_1 = &D_01B00D30;
             m60.blur.position = D_01B04DC0;
             command->blur.parent = parent;
-            command->blur.transform = data;
+            command->blur.transform = r_5_1;
             /* DEBT(ORDER): Keep the fade pointer live while the object store fills the call delay slot. */
             asm("" : "+r"(command));
             m60.blur.object = &D_01B042B0;
@@ -657,13 +664,13 @@ retry:
                 /* DEBT(REG): Keep the fade step in f2 while f3 holds alpha. */
                 register float step asm("$f2") = 0.125f;
                 /* DEBT(REG): Keep the white channel in f1 while f2 holds the step. */
-                register float f255 asm("$f1") = 255.0f;
+                r_f1_1 = 255.0f;
                 /* DEBT(REG): Use f3 for alpha alongside the white channel. */
-                register float f128 asm("$f3") = 128.0f;
+                f128 = 128.0f;
                 /* DEBT(ORDER): Load both color constants before the transition stores. */
-                asm("" : "+f"(f255), "+f"(f128));
+                asm("" : "+f"(r_f1_1), "+f"(f128));
                 *(volatile float *)&p4a30->current.r = black;
-                *(volatile float *)&p4a30->target.r = f255;
+                *(volatile float *)&p4a30->target.r = r_f1_1;
                 *(volatile float *)&p4a30->target.a = f128;
                 ((volatile ColorTransitionMessage *)&m60.color)->transition = p4a30;
                 ((volatile ColorTransitionMessage *)&command->color)->step = step;
@@ -672,9 +679,9 @@ retry:
                 *(volatile float *)&p4a30->current.g = black;
                 *(volatile float *)&p4a30->current.a = f128;
                 /* DEBT(ORDER): Finish the current alpha store before reusing the white channel. */
-                asm("" : "+f"(f255) : "m"(p4a30->current.a));
-                p4a30->target.g = f255;
-                p4a30->target.b = f255;
+                asm("" : "+f"(r_f1_1) : "m"(p4a30->current.a));
+                p4a30->target.g = r_f1_1;
+                p4a30->target.b = r_f1_1;
             }
             func_01B12B20(&command->color);
             s8->stateFrames = 0;
@@ -764,28 +771,26 @@ retry:
             }
             {
                 /* DEBT(REG): Reserve v0 during animation resource setup. */
-                register int d2 asm("$2");
                 int d6;
                 /* DEBT(REG): Keep the program table in v1 across the transform state store. */
                 register AnimationPrograms *progs asm("$3");
                 /* DEBT(REG): Use a1 for the node shared by the state and transform stores. */
-                register ComponentTransformNode *node asm("$5");
                 /* DEBT(REG): Keep the particle in a2 while loading the program table. */
                 register AnimationNode *particle asm("$6");
                 /* DEBT(ORDER): Reserve v0 without emitting a load during particle setup. */
                 asm volatile("" : "=r"(d2));
                 progs = D_01B1EB7C;
-                node = &D_01B05210[11];
+                r_5_1 = &D_01B05210[11];
                 particle = &D_01B069D0;
-                node->state = 1;
+                r_5_1->state = 1;
                 m60.particle.object = particle;
-                m60.particle.transform = node;
+                m60.particle.transform = r_5_1;
                 m60.particle.resource = progs;
             }
             m->particle.index = 10;
             {
                 /* DEBT(REG): Keep the message in a0 for the particle constructor. */
-                register Msg60 *arg62b asm("$4") = m;
+                arg62b = m;
                 /* DEBT(ORDER): Set the argument before the parent and data stores. */
                 asm("" : "+r"(arg62b));
                 m->particle.parent = &D_01B00FB0;
@@ -1033,21 +1038,20 @@ retry:
                 /* DEBT(REG): Reuse a2 for all three rotation stores and v0 for both 0x4000 and the scale address. */
                 register P6RotNode30 *angle asm("$6") = &D_01B05150_c52b;
                 /* DEBT(REG): Reuse v0 for the scale address after storing the quarter turn. */
-                register P6Node30 *size asm("$2");
                 /* DEBT(REG): Materialize the quarter turn in v0 for the X rotation store. */
                 register s32 qturn asm("$2") = 0x4000;
                 /* DEBT(REG): Keep the scale initialization message in a0 during the rotation stores. */
-                register Msg60 *arg997 asm("$4") = m;
+                arg62b = m;
 
                 angle->v.x = qturn;
                 /* DEBT(ORDER): Block v1 before the Y zero store so v0 forms the scale address in place. */
-                asm("" : "+m"(angle->v.y) : "r"(arg997) : "$3");
+                asm("" : "+m"(angle->v.y) : "r"(arg62b) : "$3");
                 *(volatile s32 *)&angle->v.y = 0;
                 angle->v.z = 0;
                 size = &D_01B04DC0_c52[7];
                 *(P6Node30 *volatile *)&m60.p.p0 = size;
                 m->p.p4 = f70;
-                func_01B17A08(arg997);
+                func_01B17A08(arg62b);
             }
             {
                 ComponentTransformNode *source;
@@ -1245,7 +1249,6 @@ retry:
     case 70:
         if (s8->stateFrames >= 40) {
             /* DEBT(REG): Carry the effect in s1 across both message calls. */
-            register ResourceNode *effect asm("$17");
             struct Oef2Hdr *header;
             D_01B0ACA8.state = 700;
             op_et_bindeff(p4b90->chr);
@@ -1256,16 +1259,16 @@ retry:
                 int index = 2;
                 /* DEBT(REG): Prepare the translation in a1 before the resource message. */
                 register SceneTranslation *target asm("$5") = &D_01B04C80[0];
-                effect = &D_01B0AB50[2];
+                r_17_1 = &D_01B0AB50[2];
                 message->parent = &D_01B00F70;
                 message->source = &D_01B00D30;
                 (&m60.resource)->target = target;
                 (&m60.resource)->resource = header;
                 message->index = index;
-                message->object = effect;
+                message->object = r_17_1;
                 func_01B1BF20(message);
             }
-            m60.countdown.object = effect;
+            m60.countdown.object = r_17_1;
             m60.countdown.frames = 0;
             func_01B1BEE8(&m60.countdown);
             s8->state++;
@@ -1431,8 +1434,8 @@ retry:
                 register float intensity asm("$f0") = 180.0f;
                 float black = 0.0f;
                 /* DEBT(REG): Keep alpha in f3 alongside intensity and black. */
-                register float f128 asm("$f3") = 128.0f;
                 s32 one = 1;
+                f128 = 128.0f;
                 /* DEBT(ORDER): Load the three channel values before writing the transition. */
                 asm("" : "+f"(intensity), "+f"(black), "+f"(f128));
                 *(volatile float *)&p4a30->current.r = intensity;
@@ -1604,8 +1607,8 @@ retry:
                     u8 *data = D_01B1EB50;
                     {
                         /* DEBT(REG): Use v0 for activation before loading the animation data address. */
-                        register int flag asm("$2") = 1;
-                        *(u8 *)&transform->state = flag;
+                        d2 = 1;
+                        *(u8 *)&transform->state = d2;
                     }
                     *(AnimationNode**)&m60.particle.object = &D_01B061D0[5 + i];
                     *(ComponentTransformNode**)&m60.particle.transform = transform;
@@ -1659,12 +1662,10 @@ retry:
         if (s8->stateFrames >= 60) {
             float height = 2.5f;
             /* DEBT(REG): Keep the effect in s1 from resource creation through countdown setup. */
-            register ResourceNode *effect asm("$17");
             /* DEBT(REG): Keep program 8 in a3 while a1 reloads the position. */
             register int program asm("$7") = 8;
             AnimationNodeInit *message = &m60.particle;
             /* DEBT(REG): Use v0 for the four scale stores before the animation call. */
-            register P6Node30 *scale __asm__("$2") = &D_01B04DC0[1];
             /* DEBT(REG): Keep the transform in s2 across animation and resource setup. */
             register ComponentTransformNode *sourceNode asm("$18") = p5210;
             /* DEBT(REG): Hold the animation table in t0 through the object and parent stores. */
@@ -1673,12 +1674,13 @@ retry:
             register u8 *data asm("$5") = D_01B1EB50;
             /* DEBT(REG): Pass slot zero through a2 before preparing the animation message. */
             register AnimationNode *particle asm("$6") = &D_01B061D0[0];
-            /* DEBT(REG): Keep width in f1 while f0 supplies the unit scale. */
-            register float width asm("$f1") = 0.122499995f;
+            size = &D_01B04DC0[1];
+            /* DEBT(REG): Keep width in f1 while f0 supplies the unit size. */
+            r_f1_1 = 0.122499995f;
 
             *(volatile float *)&p4cd0->translation[1] = height;
-            scale->v.w = width;
-            scale->v.z = 1.0f;
+            size->v.w = r_f1_1;
+            size->v.z = 1.0f;
             m60.particle.object = particle;
             message->parent = &D_01B00FB0;
             m60.particle.resource = programs;
@@ -1686,10 +1688,10 @@ retry:
             message->index = program;
             /* DEBT(ORDER): Commit the program index before attaching the translated position. */
             asm("" : "+m"(message->index));
-            /* DEBT(ORDER): Store the position before the X scale in the animation setup. */
+            /* DEBT(ORDER): Store the position before the X size in the animation setup. */
             ((volatile ComponentTransformNode *)sourceNode)->position = p4cd0;
-            scale->v.y = 1.0f;
-            *(volatile float *)&scale->v.x = 1.0f;
+            size->v.y = 1.0f;
+            *(volatile float *)&size->v.x = 1.0f;
             m60.particle.transform = sourceNode;
             func_01B1C790(message);
             {
@@ -1698,7 +1700,7 @@ retry:
                 register struct Oef2Hdr *header asm("$6") = *(struct Oef2Hdr *volatile *)&D_01B00960;
                 /* DEBT(REG): Hold resource index 4 in a1 until the index store. */
                 register int index asm("$5") = 4;
-                effect = &D_01B0AB50[4];
+                r_17_1 = &D_01B0AB50[4];
                 *(void *volatile *)&message->parent = &D_01B00F70;
                 m60.resource.source = sourceNode;
                 message->target = D_01B00CA0;
@@ -1706,10 +1708,10 @@ retry:
                 /* DEBT(ORDER): Finish the header store before preparing the resource call. */
                 asm("" : "+m"(m60.resource.resource));
                 message->index = index;
-                m60.resource.object = effect;
+                m60.resource.object = r_17_1;
                 func_01B1BF20(message);
             }
-            m60.countdown.object = effect;
+            m60.countdown.object = r_17_1;
             m60.countdown.frames = 0;
             func_01B1BEE8(&m60.countdown);
             s8->state++;

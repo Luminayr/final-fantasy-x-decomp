@@ -89,6 +89,8 @@ static inline void copy_vec(void *dst, void *src)
 
 int ovl_09349_0b50(void)
 {
+    register int off __asm__("$16");
+    register void *d __asm__("$3");
     float v00[4];
     float v10[4];
     float v20[4];
@@ -137,7 +139,7 @@ int ovl_09349_0b50(void)
     fn_4010(mgr, obj, 4, 0.1f, 24, 0, 0);
     {
         /* DEBT(REG): Keep the vector destination in v1 for the quadword copy. */
-        register void *d __asm__("$3") = ((OvlProj *)obj)->pos;
+        d = ((OvlProj *)obj)->pos;
         __asm__ volatile("lq       $7, 0(%1)\n"
                          "sq       $7, 0(%0)"
                          :
@@ -147,7 +149,7 @@ int ovl_09349_0b50(void)
     ((OvlProj *)obj)->fC4 = v00[1];
     {
         /* DEBT(REG): Keep the heap offset in s0 for the buffer calculation. */
-        register int off __asm__("$16") = 0x168000;
+        off = 0x168000;
         buf = heap + off;
     }
     fn_3798(buf, &g_res_data, g_data_06a8);
@@ -181,7 +183,7 @@ int ovl_09349_0b50(void)
     obj->fC4 = ang;
     {
         /* DEBT(REG): Keep the heap offset in s0 for the buffer calculation. */
-        register int off __asm__("$16") = 0x168040;
+        off = 0x168040;
         buf = heap + off;
     }
     fn_3798(buf, &g_res_data, g_data_06c0);
@@ -191,7 +193,7 @@ int ovl_09349_0b50(void)
     fn_4010(mgr, obj, 0, 0.25f, t + 47, 0, 0);
     {
         /* DEBT(REG): Keep the vector destination in v1 for the quadword copy. */
-        register void *d __asm__("$3") = obj->pos;
+        d = obj->pos;
         __asm__ volatile("lq       $7, 0(%1)\n"
                          "sq       $7, 0(%0)"
                          :

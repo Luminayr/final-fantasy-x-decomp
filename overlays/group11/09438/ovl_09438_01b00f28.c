@@ -19,6 +19,7 @@ extern void func_0011ABA8(signed char);
 extern int func_002DA610(s32, s32);
 
 void func_01B00F28(void) {
+    s32 y2;
     DmaChannel *ch;
     Qword *p;
     s32 a;
@@ -86,7 +87,7 @@ void func_01B00F28(void) {
     p++;
 
     {
-        register s32 y2 __asm__("$8") = 0x8CF8;
+        y2 = 0x8CF8;
         ((volatile u32 *)p->w)[1] = y2;
         ((volatile u32 *)p->w)[0] = x1;
         p->w[2] = 0;
@@ -142,9 +143,9 @@ void func_01B00F28(void) {
     p++;
 
     {
-        register s32 yt __asm__("$8") = 0x77F8;
+        y2 = 0x77F8;
         p->w[0] = x0;
-        p->w[1] = yt;
+        p->w[1] = y2;
         p->w[2] = 0;
         p->w[3] = 0;
         p++;
@@ -156,12 +157,12 @@ void func_01B00F28(void) {
         p++;
 
         p->w[0] = x1;
-        p->w[1] = yt;
+        p->w[1] = y2;
         p->w[2] = 0;
         p->w[3] = 0;
         p++;
 
-        yt = 0x8CF8;
+        y2 = 0x8CF8;
 
         p->w[0] = 0;
         p->w[1] = 0;
@@ -195,7 +196,7 @@ void func_01B00F28(void) {
         p++;
 
         p->w[0] = x0;
-        p->w[1] = yt;
+        p->w[1] = y2;
         p->w[2] = 0;
         p->w[3] = 0;
         p++;
@@ -207,7 +208,7 @@ void func_01B00F28(void) {
         p++;
 
         p->w[0] = x1;
-        p->w[1] = yt;
+        p->w[1] = y2;
         p->w[2] = 0;
         p->w[3] = 0;
         p++;

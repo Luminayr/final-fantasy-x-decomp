@@ -145,6 +145,13 @@ extern void func_01B0F2F0(void *msg);
  * into high halves and offsets to reproduce the dispatcher schedule. */
 void func_01B02A78(GravityTask *a0)
 {
+    register u32 hs3 __asm__("$19");
+    register u32 r_16_1 __asm__("$16");
+    register void *r_2_1 __asm__("$2");
+    register s32 r_5_2 __asm__("$5");
+    register u32 hs1 __asm__("$17");
+    register u32 hv1_1 __asm__("$3");
+    register u32 r_5_1 __asm__("$5");
     union {
         void *w[6];
         float f[6];
@@ -242,7 +249,6 @@ retry:
         Sub0A60 *pv0 = &D_01B00A60[0];
         u32 hs0;
         /* DEBT(REG): Hold the high half in $19 until the overlay offset is added. */
-        register u32 hs3 __asm__("$19");
         P6Node30 *s0;
         P6RotNode30 *s3;
         /* DEBT(REG): Keep the node address in $18 while filling the message. */
@@ -359,7 +365,6 @@ retry:
             s32 arg1;
             CharacterTransform *p1;
             /* DEBT(REG): Use $5 for one during argument setup. */
-            register s32 one __asm__("$5");
             struct Chr *h;
             s32 arg2;
             CharacterTransform *p2;
@@ -369,20 +374,20 @@ retry:
             /* DEBT(ORDER): Keep hv0, hv1_1 live across this scheduling point. */
             __asm__ volatile("" : "+r"(hv0), "+r"(hv1_1));
             arg1 = *(s32 *)(hv0 + 0x0580);
-            one = 1;
+            r_5_2 = 1;
             p1 = (CharacterTransform *)(hv1_1 + 0x1B10);
             /* DEBT(ORDER): Keep p1 live across this scheduling point. */
             __asm__ volatile("" : "+r"(p1));
-            p1->transform.order = one;
+            p1->transform.order = r_5_2;
             h = MsGetChrHandle(arg1);
             {
                 u32 hv1 = 0x01B00000;
                 /* DEBT(REG): Hold the high half in $5 until the overlay offset is added. */
-                register u32 ha1 __asm__("$5") = 0x01B00000;
-                /* DEBT(ORDER): Keep ha1 live across this scheduling point. */
-                __asm__ volatile("" : "+r"(ha1));
+                r_5_1 = 0x01B00000;
+                /* DEBT(ORDER): Keep r_5_1 live across this scheduling point. */
+                __asm__ volatile("" : "+r"(r_5_1));
                 arg2 = *(s32 *)(hv1 + 0x0580);
-                p2 = (CharacterTransform *)(ha1 + 0x1B10);
+                p2 = (CharacterTransform *)(r_5_1 + 0x1B10);
                 c36 = 0x36;
                 p2->w154 = c36;
                 /* DEBT(ORDER): Complete the store to p2->w154 before continuing setup. */
@@ -415,7 +420,6 @@ retry:
 
             {
                 /* DEBT(REG): Hold the high half in $17 until the overlay offset is added. */
-                register u32 hs1 __asm__("$17");
                 void *a0p;
                 /* DEBT(ORDER): Keep ha1_0 live across this scheduling point. */
                 __asm__ volatile("" : "+r"(ha1_0));
@@ -462,16 +466,15 @@ retry:
                 u32 hv1 = 0x01B10000;
                 s32 a1 = 3;
                 /* DEBT(REG): Load the resource pointer into $2 before the particle call. */
-                register void *v0 __asm__("$2");
                 void *a0p;
                 /* DEBT(ORDER): Force a fresh resource load for this particle. */
-                v0 = *(void *volatile *)(hv1 + 0x065C);
+                r_2_1 = *(void *volatile *)(hv1 + 0x065C);
                 a0p = &msg;
                 /* DEBT(ORDER): Keep a0p live across this scheduling point. */
                 __asm__ volatile("" : "+r"(a0p));
                 msg.part.obj = s6;
                 msg.part.transform = s2;
-                msg.part.res = v0;
+                msg.part.res = r_2_1;
                 msg.part.parent = s4;
                 msg.part.heap = s5;
                 /* DEBT(ORDER): Complete the store to msg.part.heap before continuing setup. */
@@ -482,16 +485,16 @@ retry:
 
             {
                 /* DEBT(REG): Hold the high half in $3 until the overlay offset is added. */
-                register u32 hv1 __asm__("$3") = 0x01B10000;
                 /* DEBT(REG): Hold the high half in $5 until the overlay offset is added. */
-                register u32 ha1 __asm__("$5") = 0x01B00000;
                 void *v0;
                 P6PartObj *a1;
                 void *a0p;
-                /* DEBT(ORDER): Keep hv1, ha1 live across this scheduling point. */
-                __asm__ volatile("" : "+r"(hv1), "+r"(ha1));
-                v0 = *(void **)(hv1 + 0x065C);
-                a1 = (P6PartObj *)(ha1 + 0x1E70);
+                hv1_1 = 0x01B10000;
+                r_5_1 = 0x01B00000;
+                /* DEBT(ORDER): Keep hv1_1, r_5_1 live across this scheduling point. */
+                __asm__ volatile("" : "+r"(hv1_1), "+r"(r_5_1));
+                v0 = *(void **)(hv1_1 + 0x065C);
+                a1 = (P6PartObj *)(r_5_1 + 0x1E70);
                 a0p = &msg;
                 /* DEBT(ORDER): Keep a0p live across this scheduling point. */
                 __asm__ volatile("" : "+r"(a0p));
@@ -524,17 +527,17 @@ retry:
 
             {
                 /* DEBT(REG): Hold the high half in $3 until the overlay offset is added. */
-                register u32 hv1 __asm__("$3") = 0x01B10000;
                 /* DEBT(REG): Hold the high half in $5 until the overlay offset is added. */
-                register u32 ha1 __asm__("$5") = 0x01B00000;
                 void *v0;
                 P6Obj150 *p1860;
                 void *a0p;
                 s32 c3;
-                /* DEBT(ORDER): Keep hv1, ha1 live across this scheduling point. */
-                __asm__ volatile("" : "+r"(hv1), "+r"(ha1));
-                v0 = *(void **)(hv1 + 0x065C);
-                p1860 = (P6Obj150 *)(ha1 + 0x1860);
+                hv1_1 = 0x01B10000;
+                r_5_1 = 0x01B00000;
+                /* DEBT(ORDER): Keep hv1_1, r_5_1 live across this scheduling point. */
+                __asm__ volatile("" : "+r"(hv1_1), "+r"(r_5_1));
+                v0 = *(void **)(hv1_1 + 0x065C);
+                p1860 = (P6Obj150 *)(r_5_1 + 0x1860);
                 a0p = &msg;
                 /* DEBT(ORDER): Keep a0p live across this scheduling point. */
                 __asm__ volatile("" : "+r"(a0p));
@@ -577,9 +580,7 @@ retry:
                 /* DEBT(REG): Hold the high half in $20 until the overlay offset is added. */
                 register u32 hs4 __asm__("$20");
                 /* DEBT(REG): Hold the high half in $17 until the overlay offset is added. */
-                register u32 hs1 __asm__("$17");
                 /* DEBT(REG): Hold the high half in $16 until the overlay offset is added. */
-                register u32 hs0 __asm__("$16");
                 /* DEBT(REG): Hold the high half in $21 until the overlay offset is added. */
                 register u32 hs5 __asm__("$21");
                 void *a0p;
@@ -591,15 +592,15 @@ retry:
                 hs1 = 0x01B00000;
                 /* DEBT(ORDER): Complete the store to msg.w[0] before continuing setup. */
                 p9a0->f6C = f0;
-                hs0 = 0x01B00000;
+                r_16_1 = 0x01B00000;
                 /* DEBT(ORDER): Complete the store to p9a0->f6C before continuing setup. */
-                __asm__ volatile("" : "+r"(hs4), "+r"(hs1), "+r"(hs0) : "m"(p9a0->f30), "m"(msg.w[0]), "m"(p9a0->f6C));
+                __asm__ volatile("" : "+r"(hs4), "+r"(hs1), "+r"(r_16_1) : "m"(p9a0->f30), "m"(msg.w[0]), "m"(p9a0->f6C));
                 p9a0->f68 = f0;
                 hs5 = 0x01B00000;
                 /* DEBT(ORDER): Complete the store to p9a0->f68 before continuing setup. */
                 __asm__ volatile("" : "+r"(hs5) : "m"(p9a0->f68));
                 p9a0->f64 = f0;
-                s0 = (P6Node30 *)(hs0 + 0x1290);
+                s0 = (P6Node30 *)(r_16_1 + 0x1290);
                 /* DEBT(ORDER): Complete the store to p9a0->f64 before continuing setup. */
                 p9a0->f60 = f0;
                 s1 = (P6RotNode30 *)(hs1 + 0x1040);
@@ -676,21 +677,19 @@ retry:
                 struct HeapMgr *s1b;
                 {
                     /* DEBT(REG): Hold the high half in $5 until the overlay offset is added. */
-                    register u32 ha1 __asm__("$5") = 0x01B10000;
                     u32 hs0;
                     void *v0;
                     /* DEBT(REG): Hold the high half in $17 until the overlay offset is added. */
-                    register u32 hs1 __asm__("$17");
                     /* DEBT(REG): Hold the high half in $3 until the overlay offset is added. */
                     register u32 hv1 __asm__("$3");
                     P6PartObj *v1;
                     /* DEBT(REG): Use $5 for a1 during argument setup. */
-                    register s32 a1 __asm__("$5");
                     void *a0p;
+                    r_5_1 = 0x01B10000;
                     hs0 = 0x01B00000;
                     /* DEBT(ORDER): Keep hs0 live across this scheduling point. */
                     __asm__ volatile("" : "+r"(hs0));
-                    v0 = *(void **)(ha1 + 0x065C);
+                    v0 = *(void **)(r_5_1 + 0x065C);
                     hs1 = 0x01B10000;
                     hv1 = 0x01B00000;
                     /* DEBT(ORDER): Keep hs1, hv1 live across this scheduling point. */
@@ -698,9 +697,9 @@ retry:
                     s0b = (P6Node *)(hs0 + 0x0978);
                     s1b = (struct HeapMgr *)(hs1 + 0x0630);
                     v1 = (P6PartObj *)(hv1 + 0x2170);
-                    a1 = 1;
-                    /* DEBT(ORDER): Keep v1, a1 live across this scheduling point. */
-                    __asm__ volatile("" : "+r"(v1), "+r"(a1));
+                    r_5_2 = 1;
+                    /* DEBT(ORDER): Keep v1, r_5_2 live across this scheduling point. */
+                    __asm__ volatile("" : "+r"(v1), "+r"(r_5_2));
                     msg.part.obj = v1;
                     msg.part.transform = s5;
                     /* DEBT(ORDER): Complete the store to msg.part.transform before continuing setup. */
@@ -711,7 +710,7 @@ retry:
                     msg.part.res = v0;
                     msg.part.parent = s0b;
                     msg.part.heap = s1b;
-                    msg.part.idx = a1;
+                    msg.part.idx = r_5_2;
                     func_01B0E298(a0p);
                 }
 
@@ -735,18 +734,17 @@ retry:
                     /* DEBT(REG): Keep the node address in $3 while filling the message. */
                     register P6RotNode30 *p1070 __asm__("$3");
                     /* DEBT(REG): Hold the high half in $5 until the overlay offset is added. */
-                    register u32 ha1 __asm__("$5");
                     /* DEBT(REG): Keep the node address in $5 while filling the message. */
                     register P6Node30 *p12c0 __asm__("$5");
                     void *a0p;
                     /* DEBT(ORDER): Keep hv1, v0_m3000 live across this scheduling point. */
                     __asm__ volatile("" : "+r"(hv1), "+r"(v0_m3000));
                     p1070 = (P6RotNode30 *)(hv1 + 0x1070);
-                    ha1 = 0x01B00000;
-                    /* DEBT(ORDER): Keep p1070, ha1 live across this scheduling point. */
-                    __asm__ volatile("" : "+r"(p1070), "+r"(ha1));
+                    r_5_1 = 0x01B00000;
+                    /* DEBT(ORDER): Keep p1070, r_5_1 live across this scheduling point. */
+                    __asm__ volatile("" : "+r"(p1070), "+r"(r_5_1));
                     p1070->v.x = 0;
-                    p12c0 = (P6Node30 *)(ha1 + 0x12C0);
+                    p12c0 = (P6Node30 *)(r_5_1 + 0x12C0);
                     /* DEBT(ORDER): Complete the store to p1070->v.x before continuing setup. */
                     __asm__ volatile("" : "+r"(p12c0) : "m"(p1070->v.x));
                     p1070->v.z = v0_m3000;
@@ -767,7 +765,6 @@ retry:
                     P6Node30 *p12c0;
                     u32 hv1;
                     /* DEBT(REG): Hold the high half in $5 until the overlay offset is added. */
-                    register u32 ha1 __asm__("$5");
                     CharacterTransform *p1b10;
                     P6RotNode30 *p1070;
                     void *a0p;
@@ -777,14 +774,14 @@ retry:
                     __asm__ volatile("" : "+r"(hv0), "+f"(f0));
                     p12c0 = (P6Node30 *)(hv0 + 0x12C0);
                     hv1 = 0x01B00000;
-                    ha1 = 0x01B00000;
-                    /* DEBT(ORDER): Keep p12c0, hv1, ha1 live across this scheduling point. */
-                    __asm__ volatile("" : "+r"(p12c0), "+r"(hv1), "+r"(ha1));
+                    r_5_1 = 0x01B00000;
+                    /* DEBT(ORDER): Keep p12c0, hv1, r_5_1 live across this scheduling point. */
+                    __asm__ volatile("" : "+r"(p12c0), "+r"(hv1), "+r"(r_5_1));
                     p12c0->v.x = f1;
                     p1b10 = (CharacterTransform *)(hv1 + 0x1B10);
                     /* DEBT(ORDER): Complete the store to p12c0->v.x before continuing setup. */
                     p12c0->v.y = f0;
-                    p1070 = (P6RotNode30 *)(ha1 + 0x1070);
+                    p1070 = (P6RotNode30 *)(r_5_1 + 0x1070);
                     p12c0->v.w = f20;
                     a0p = &msg;
                     /* DEBT(ORDER): Complete the store to p12c0->v.w before continuing setup. */
@@ -806,17 +803,16 @@ retry:
                 {
                     u32 hv1 = 0x01B10000;
                     /* DEBT(REG): Hold the high half in $5 until the overlay offset is added. */
-                    register u32 ha1 __asm__("$5") = 0x01B00000;
                     /* DEBT(REG): Load the resource pointer into $2 before the particle call. */
-                    register void *v0 __asm__("$2");
                     P6PartObj *a1;
                     P6Obj150 *p15c0;
                     s32 one;
                     void *a0p;
-                    /* DEBT(ORDER): Keep ha1 live across this scheduling point. */
-                    __asm__ volatile("" : "+r"(ha1));
-                    v0 = *(void **)(hv1 + 0x065C);
-                    a1 = (P6PartObj *)(ha1 + 0x2270);
+                    r_5_1 = 0x01B00000;
+                    /* DEBT(ORDER): Keep r_5_1 live across this scheduling point. */
+                    __asm__ volatile("" : "+r"(r_5_1));
+                    r_2_1 = *(void **)(hv1 + 0x065C);
+                    a1 = (P6PartObj *)(r_5_1 + 0x2270);
                     msg.part.obj = a1;
                     /* DEBT(ORDER): Complete the store to msg.part.obj before continuing setup. */
                     p15c0 = &D_01B015C0_b;
@@ -827,7 +823,7 @@ retry:
                     __asm__ volatile("" : "+r"(a0p));
                     msg.part.parent = s0b;
                     msg.part.transform = p15c0;
-                    msg.part.res = v0;
+                    msg.part.res = r_2_1;
                     msg.part.heap = s1b;
                     msg.part.idx = one;
                     func_01B0E298(a0p);
@@ -847,9 +843,7 @@ retry:
             P6Node *s1 = &D_01B00958;
             u32 hs4 = 0x01B00000;
             /* DEBT(REG): Hold the high half in $19 until the overlay offset is added. */
-            register u32 hs3 __asm__("$19") = 0x01B00000;
             /* DEBT(REG): Hold the high half in $16 until the overlay offset is added. */
-            register u32 hs0 __asm__("$16") = 0x01B00000;
             /* DEBT(REG): Hold the high half in $21 until the overlay offset is added. */
             u32 hs5;
             P6Node30 *s0;
@@ -858,12 +852,14 @@ retry:
             P6PartObj *s5;
             /* DEBT(REG): Use $23 for s7_hi during argument setup. */
             register u32 s7_hi __asm__("$23");
+            hs3 = 0x01B00000;
+            r_16_1 = 0x01B00000;
             /* DEBT(ORDER): Keep s2, s1, hs4 live across this scheduling point. */
             __asm__ volatile("" : "+r"(s2), "+r"(s1), "+r"(hs4));
             hs5 = 0x01B00000;
-            /* DEBT(ORDER): Keep hs3, hs0, hs5 live across this scheduling point. */
-            __asm__ volatile("" : "+r"(hs3), "+r"(hs0), "+r"(hs5));
-            s0 = (P6Node30 *)(hs0 + 0x11D0);
+            /* DEBT(ORDER): Keep hs3, r_16_1, hs5 live across this scheduling point. */
+            __asm__ volatile("" : "+r"(hs3), "+r"(r_16_1), "+r"(hs5));
+            s0 = (P6Node30 *)(r_16_1 + 0x11D0);
             s4 = (P6Obj150 *)(hs4 + 0x1320);
             /* DEBT(ORDER): Keep s4 live across this scheduling point. */
             s3 = (Sub10E0 *)(hs3 + 0x10E0);
@@ -921,7 +917,6 @@ retry:
                 u32 hv1 = 0x01B00000;
                 void *a3;
                 /* DEBT(REG): Hold the high half in $5 until the overlay offset is added. */
-                register u32 ha1 __asm__("$5");
                 s32 c1;
                 P6Node *p978;
                 struct HeapMgr *p630;
@@ -931,13 +926,13 @@ retry:
                 /* DEBT(ORDER): Keep hv1 live across this scheduling point. */
                 __asm__ volatile("" : "+r"(hv1));
                 a3 = *(void **)(hv0 + 0x065C);
-                ha1 = 0x01B10000;
-                /* DEBT(ORDER): Keep ha1 live across this scheduling point. */
-                __asm__ volatile("" : "+r"(ha1));
+                r_5_1 = 0x01B10000;
+                /* DEBT(ORDER): Keep r_5_1 live across this scheduling point. */
+                __asm__ volatile("" : "+r"(r_5_1));
                 c1 = 1;
                 p978 = (P6Node *)(hv1 + 0x0978);
                 s4->order = c1;
-                p630 = (struct HeapMgr *)(ha1 + 0x0630);
+                p630 = (struct HeapMgr *)(r_5_1 + 0x0630);
                 c2 = 2;
                 a0p = &msg;
                 /* DEBT(ORDER): Keep a0p live across this scheduling point. */

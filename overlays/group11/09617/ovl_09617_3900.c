@@ -68,6 +68,7 @@ typedef struct {
 } Args3H;
 
 void func_01B03900(Ctx3900 *a0) {
+    register u8 *v0_ __asm__("$2");
     float vec[4];
     union {
         Args6 p;
@@ -108,8 +109,8 @@ retry:
                 s3 = s + 0x30;
                 p->b = s1;
                 {
-                    register u8 *v0_ __asm__("$2") = s + 0xF50;
                     Args6 *a0p = p;
+                    v0_ = s + 0xF50;
                     __asm__ volatile("" : "+r"(v0_), "+r"(a0p));
                     arg.pb.c = c73c;
                     arg.pb.a = s3;
@@ -221,32 +222,32 @@ retry:
                 u8 *s3;
 
                 {
-                    register u8 *v0 __asm__("$2") = (u8 *)0x01B00000;
                     register u8 *v1 __asm__("$3");
+                    v0_ = (u8 *)0x01B00000;
                     v1 = (u8 *)0x01B00000;
                     p = &arg.p;
-                    __asm__ volatile("" : "+r"(v0), "+r"(v1), "+r"(p));
-                    v0 += 0x860;
+                    __asm__ volatile("" : "+r"(v0_), "+r"(v1), "+r"(p));
+                    v0_ += 0x860;
                     v1 += 0x890;
-                    p->c = v0;
+                    p->c = v0_;
                     p->e = v1;
                     __asm__ volatile("" : : "m"(p->e));
                     s1 = s + 0x280;
                     v1 = s + 0x590;
                     s3 = (u8 *)0x01B00000;
-                    v0 = (u8 *)0x01B00000;
-                    __asm__ volatile("" : "+r"(v1), "+r"(s3), "+r"(v0));
+                    v0_ = (u8 *)0x01B00000;
+                    __asm__ volatile("" : "+r"(v1), "+r"(s3), "+r"(v0_));
                     s3 += 0xB18;
                     arg.p.a = s1;
-                    v0 += 0x8C0;
-                    __asm__ volatile("" : "+r"(v0));
+                    v0_ += 0x8C0;
+                    __asm__ volatile("" : "+r"(v0_));
                     p590 = v1;
                     {
                         Args6 *a0p = p;
                         __asm__ volatile("" : "+r"(a0p));
                         p->b = s3;
                         s2 = s + 0x540;
-                        p->d = v0;
+                        p->d = v0_;
                         s6 = s + 0x1D0;
                         func_01B0C310(a0p);
                     }

@@ -20,6 +20,7 @@ void func_01B04A60(int a0);
 
 void func_01B02638(void)
 {
+    register u8 *dst __asm__("$3");
     float rot[4];
     float ofs[4];
     u8 *s0;
@@ -50,7 +51,7 @@ void func_01B02638(void)
     func_01B05510(D_01B09360, s2, 2, 0x15, 0, 0, 0.15f);
     {
         /* DEBT(REG): Keep the third object translation destination in v1. */
-        register u8 *dst __asm__("$3") = s0 + 0x330;
+        dst = s0 + 0x330;
         __asm__ volatile("lq       $7, 0(%1)\n"
                          "sq       $7, 0(%0)"
                          :
@@ -62,7 +63,7 @@ void func_01B02638(void)
     func_01B05510(D_01B09360, s0, 0, 0x3A, 0, 0, 0.22500001f);
     {
         /* DEBT(REG): Keep the first object translation destination in v1. */
-        register u8 *dst __asm__("$3") = s0 + 0xD0;
+        dst = s0 + 0xD0;
         __asm__ volatile("lq       $7, 0(%1)\n"
                          "sq       $7, 0(%0)"
                          :

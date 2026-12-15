@@ -24,6 +24,7 @@ extern void func_01B03490(s32, s32, s32, s32, s32, s32, unsigned long);
 
 s32 func_01B035C0(float *a0, float *a1, unsigned long a2)
 {
+    register struct vector_frame *vectors __asm__("$29");
     struct vector_frame {
         float p0[4];
         float p1[4];
@@ -45,7 +46,7 @@ s32 func_01B035C0(float *a0, float *a1, unsigned long a2)
     func_002DD0B0(frame.p0, a0);
     func_002DD0B0(frame.p1, a1);
     {
-        register struct vector_frame *vectors __asm__("$29") = &frame;
+        vectors = &frame;
 
         vectors->p0[3] = 1.0f;
         vectors->p1[3] = 1.0f;
@@ -124,7 +125,7 @@ s32 func_01B035C0(float *a0, float *a1, unsigned long a2)
         }
         t = (float)d;
         {
-            register struct vector_frame *vectors __asm__("$29") = &frame;
+            vectors = &frame;
 
             __asm__("" : "+r"(vectors));
             func_002DD038(d1, vectors->c0, vectors->c1);

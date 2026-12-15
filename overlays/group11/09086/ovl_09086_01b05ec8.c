@@ -127,6 +127,7 @@ extern void *func_002B49A0(void *, s32, s32);
 extern void func_0014D3F0(int a, int b, int c);
 
 void ovl_09086_01b05ec8(Arg5EC8 *arg0) {
+    register u8 *p180 __asm__("$3");
     union {
         void *p[10];
         MsgFade5EC8 mf;
@@ -251,7 +252,6 @@ void ovl_09086_01b05ec8(Arg5EC8 *arg0) {
             {
                 float f28 = s5->f28;
                 float d;
-                register u8 *p180 __asm__("$3");
                 register float d90 __asm__("$f2");
                 register u8 c55 __asm__("$2");
                 register float c20 __asm__("$f4");
@@ -346,11 +346,11 @@ void ovl_09086_01b05ec8(Arg5EC8 *arg0) {
 
         case 60:
             {
-                register u8 *p860 __asm__("$3") = g_sym_0860;
                 register void *p734 __asm__("$6") = g_sym_0734;
                 register void *c3 __asm__("$5") = (void *)3;
                 void **m = &msg.p[4];
-                m[3] = p860;
+                p180 = g_sym_0860;
+                m[3] = p180;
                 msg.p[8] = p734;
                 m[5] = c3;
                 msg.p[4] = &g_sym_2768;

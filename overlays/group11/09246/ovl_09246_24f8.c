@@ -76,6 +76,19 @@ typedef struct {
  * stack-relative message setup and the original LO-to-v0 transfer by hand. */
 void func_01B024F8(Task *task)
 {
+    register P6ChrGroup *a0_pp __asm__("$4");
+    register int one __asm__("$4");
+    register int *s5 __asm__("$21");
+    register void *r_3_2 __asm__("$3");
+    register void *r_5_1 __asm__("$5");
+    register void *r_4_3 __asm__("$4");
+    register u32 r_19_1 __asm__("$19");
+    register int r_3_1 __asm__("$3");
+    register u32 r_17_1 __asm__("$17");
+    register void *r_2_2 __asm__("$2");
+    register u32 r_4_2 __asm__("$4");
+    register u32 r_4_1 __asm__("$4");
+    register u32 r_2_1 __asm__("$2");
     Frame stk;
     /* DEBT(REG): Hold the overlay high half in $18 until the low offset is added. */
     register u32 s2_hi __asm__("$18") = 0x01B00000;
@@ -96,27 +109,25 @@ retry:
             /* DEBT(REG): Reuse $3 for v1 to avoid a temporary move. */
             register u8 v1 __asm__("$3");
             /* DEBT(REG): Reuse $2 for v0 to avoid a temporary move. */
-            register void *v0 __asm__("$2");
             /* DEBT(REG): Hold the overlay high half in $17 until the low offset is added. */
-            register u32 s1_h __asm__("$17");
             u32 v0_hi = 0x01B00000;
             /* DEBT(REG): Hold the overlay high half in $19 until the low offset is added. */
-            register u32 s3_h __asm__("$19") = 0x01B00000;
-            /* DEBT(ORDER): Keep v0_hi, s3_h live at this instruction boundary. */
-            __asm__ volatile("" : "+r"(v0_hi), "+r"(s3_h));
+            r_19_1 = 0x01B00000;
+            /* DEBT(ORDER): Keep v0_hi, r_19_1 live at this instruction boundary. */
+            __asm__ volatile("" : "+r"(v0_hi), "+r"(r_19_1));
             s0 = &stk.u;
-            s3 = (P6Node *)(s3_h + 0x9A8);
+            s3 = (P6Node *)(r_19_1 + 0x9A8);
             a1 = *(int *)(v0_hi + 0x5CC);
             v1 = 1;
             *(&s0->init.parent) = s3;
             /* DEBT(ORDER): Finish storing s0->init.parent before continuing setup. */
             __asm__ volatile("" : : "m"(*(&s0->init.parent)));
-            v0 = (void *)(s2_hi + 0xA20);
-            s1_h = 0x01B00000;
-            /* DEBT(ORDER): Keep s1_h live at this instruction boundary. */
-            __asm__ volatile("" : "+r"(s1_h));
-            stk.u.init.pool = v0;
-            s1 = (u8 *)(s1_h + 0x1050);
+            r_2_2 = (void *)(s2_hi + 0xA20);
+            r_17_1 = 0x01B00000;
+            /* DEBT(ORDER): Keep r_17_1 live at this instruction boundary. */
+            __asm__ volatile("" : "+r"(r_17_1));
+            stk.u.init.pool = r_2_2;
+            s1 = (u8 *)(r_17_1 + 0x1050);
             /* DEBT(ORDER): Keep s1 live at this instruction boundary. */
             __asm__ volatile("" : "+r"(s1));
             a0 = s0;
@@ -165,25 +176,23 @@ retry:
             float f0 = 1.0f;
             int v1;
             /* DEBT(REG): Hold the overlay high half in $17 until the low offset is added. */
-            register u32 s1_h __asm__("$17");
             /* DEBT(REG): Hold the overlay high half in $2 until the low offset is added. */
             register u32 v0_h2 __asm__("$2");
             /* DEBT(REG): Reuse $2 for v0_p to avoid a temporary move. */
-            register void *v0_p __asm__("$2");
             /* DEBT(ORDER): Keep v0_hi, f0 live at this instruction boundary. */
             __asm__ volatile("" : "+r"(v0_hi), "+f"(f0));
             v1 = *(int *)(v0_hi + 0x5C8);
-            s1_h = 0x01B00000;
+            r_17_1 = 0x01B00000;
             v0_h2 = 0x01B00000;
-            /* DEBT(ORDER): Keep s1_h, v0_h2 live at this instruction boundary. */
-            __asm__ volatile("" : "+r"(s1_h), "+r"(v0_h2));
+            /* DEBT(ORDER): Keep r_17_1, v0_h2 live at this instruction boundary. */
+            __asm__ volatile("" : "+r"(r_17_1), "+r"(v0_h2));
             s2->v.w = f0;
-            v0_p = (void *)(v0_h2 + 0x780);
+            r_2_2 = (void *)(v0_h2 + 0x780);
             s0->setup.parent = s3;
-            s0->setup.resource = v0_p;
+            s0->setup.resource = r_2_2;
             /* DEBT(ORDER): Finish storing s0->setup.parent, s0->setup.resource before continuing setup. */
             __asm__ volatile("" : : "m"(s0->setup.parent), "m"(s0->setup.resource));
-            s1 = (u8 *)(s1_h + 0x9E8);
+            s1 = (u8 *)(r_17_1 + 0x9E8);
             s0->setup.position = s2;
             a0 = s0;
             /* DEBT(ORDER): Keep a0 live at this instruction boundary. */
@@ -226,24 +235,23 @@ retry:
             register int s8 __asm__("$30");
             float f20;
             /* DEBT(REG): Build a0 directly in the argument register during call setup. */
-            register void *a0 __asm__("$4");
             {
                 u32 s2_h = 0x01B00000;
                 /* DEBT(REG): Hold the overlay high half in $2 until the low offset is added. */
-                register u32 v0_h __asm__("$2") = 0x01B00000;
                 /* DEBT(REG): Hold the overlay high half in $20 until the low offset is added. */
                 register u32 s4_h __asm__("$20");
                 u32 s1_h;
                 /* DEBT(REG): Hold the overlay high half in $16 until the low offset is added. */
                 register u32 s0_h __asm__("$16");
                 u8 *c1050;
-                /* DEBT(ORDER): Keep s2_h, v0_h live at this instruction boundary. */
-                __asm__ volatile("" : "+r"(s2_h), "+r"(v0_h));
+                r_2_1 = 0x01B00000;
+                /* DEBT(ORDER): Keep s2_h, r_2_1 live at this instruction boundary. */
+                __asm__ volatile("" : "+r"(s2_h), "+r"(r_2_1));
                 s2 = (P6RotNode30 *)(s2_h + 0xF90);
                 s7 = &stk.u;
                 /* DEBT(ORDER): Keep s2, s7 live at this instruction boundary. */
                 __asm__ volatile("" : "+r"(s2), "+r"(s7));
-                s3 = (P6Node *)(v0_h + 0x9A8);
+                s3 = (P6Node *)(r_2_1 + 0x9A8);
                 stk.u.pair.node = s2;
                 s4_h = 0x01B00000;
                 s1_h = 0x01B00000;
@@ -270,45 +278,43 @@ retry:
             {
                 u32 v1_h = 0x01B00000;
                 /* DEBT(REG): Hold the overlay high half in $4 until the low offset is added. */
-                register u32 a0_h __asm__("$4") = 0x01B00000;
                 void *v1_p;
                 /* DEBT(REG): Hold the overlay high half in $2 until the low offset is added. */
-                register u32 v0_h __asm__("$2");
                 /* DEBT(REG): Build a1_p directly in the argument register during call setup. */
-                register void *a1_p __asm__("$5");
                 void *v0_p;
                 void *v1_p2;
-                /* DEBT(ORDER): Keep v1_h, a0_h live at this instruction boundary. */
-                __asm__ volatile("" : "+r"(v1_h), "+r"(a0_h));
+                r_4_1 = 0x01B00000;
+                /* DEBT(ORDER): Keep v1_h, r_4_1 live at this instruction boundary. */
+                __asm__ volatile("" : "+r"(v1_h), "+r"(r_4_1));
                 v1_p = (void *)(v1_h + 0x13F0);
-                v0_h = 0x01B00000;
-                /* DEBT(ORDER): Keep v0_h live at this instruction boundary. */
-                __asm__ volatile("" : "+r"(v0_h));
+                r_2_1 = 0x01B00000;
+                /* DEBT(ORDER): Keep r_2_1 live at this instruction boundary. */
+                __asm__ volatile("" : "+r"(r_2_1));
                 stk.u.link.obj = v1_p;
-                a1_p = (void *)(a0_h + 0x720);
-                v0_p = (void *)(v0_h + 0x780);
+                r_5_1 = (void *)(r_4_1 + 0x720);
+                v0_p = (void *)(r_2_1 + 0x780);
                 v1_p2 = (void *)&s1[-1];
                 s7->link.parent = v0_p;
-                a0 = s7;
+                r_4_3 = s7;
                 s7->link.n0 = v1_p2;
                 s8 = 0;
                 s7->link.n1 = s2;
-                s7->link.n2 = a1_p;
+                s7->link.n2 = r_5_1;
                 /* DEBT(ORDER): Finish storing s7->link.n1, s7->link.n2 before continuing setup. */
                 __asm__ volatile("" : : "m"(s7->link.n1), "m"(s7->link.n2));
                 s7->link.ringParent = s3;
-                func_01B08650(a0);
+                func_01B08650(r_4_3);
             }
             {
                 stk.u.pair.node = &s1[0];
-                a0 = s7;
+                r_4_3 = s7;
                 s7->pair.arg = s3;
-                func_01B074C8(a0);
+                func_01B074C8(r_4_3);
             }
             {
                 float f1 = 10.0f;
                 float f0;
-                a0 = s7;
+                r_4_3 = s7;
                 f0 = -32.0f;
                 s1[0].v.y = f1;
                 s1[0].v.z = f0;
@@ -316,7 +322,7 @@ retry:
                 s1[0].v.w = f20;
                 stk.u.pair.node = s0;
                 s7->pair.arg = s3;
-                func_01B074C8(a0);
+                func_01B074C8(r_4_3);
             }
             {
                 float f1 = -1.0f;
@@ -338,7 +344,7 @@ retry:
                 __asm__ volatile("" : : "m"(s0->v.y));
                 v0_p = (void *)(v0_h + 0x750);
                 s0->v.z = f1;
-                a0 = s7;
+                r_4_3 = s7;
                 s0->v.w = f0;
                 /* DEBT(ORDER): Finish storing s0->v.w before continuing setup. */
                 __asm__ volatile("" : : "m"(s0->v.w));
@@ -348,50 +354,46 @@ retry:
                 s7->link.n1 = v0_p;
                 stk.u.link.n2 = s0;
                 s0->v.x = f20;
-                func_01B08650(a0);
+                func_01B08650(r_4_3);
             }
             {
                 u32 v0_h = 0x01B10000;
                 /* DEBT(REG): Hold the overlay high half in $4 until the low offset is added. */
-                register u32 a0_h __asm__("$4") = 0x01B00000;
                 void *a2;
                 void *a0_p;
                 int v0_1;
                 u32 v1_h;
                 /* DEBT(REG): Reuse $3 for v1_p to avoid a temporary move. */
-                register void *v1_p __asm__("$3");
                 u32 a1_h;
                 /* DEBT(REG): Build a1_p directly in the argument register during call setup. */
-                register void *a1_p __asm__("$5");
-                /* DEBT(ORDER): Keep v0_h, a0_h live at this instruction boundary. */
-                __asm__ volatile("" : "+r"(v0_h), "+r"(a0_h));
+                r_4_1 = 0x01B00000;
+                /* DEBT(ORDER): Keep v0_h, r_4_1 live at this instruction boundary. */
+                __asm__ volatile("" : "+r"(v0_h), "+r"(r_4_1));
                 a2 = *(void **)(v0_h - 13444);
-                a0_p = (void *)(a0_h + 0x1A80);
+                a0_p = (void *)(r_4_1 + 0x1A80);
                 stk.u.part.obj = a0_p;
                 v0_1 = 1;
                 v1_h = 0x01B00000;
                 /* DEBT(ORDER): Keep v1_h live at this instruction boundary. */
                 __asm__ volatile("" : "+r"(v1_h));
                 s4->order = v0_1;
-                v1_p = (void *)(v1_h + 0x9C8);
+                r_3_2 = (void *)(v1_h + 0x9C8);
                 a1_h = 0x01B10000;
-                /* DEBT(ORDER): Keep v1_p, a1_h live at this instruction boundary. */
-                __asm__ volatile("" : "+r"(v1_p), "+r"(a1_h));
-                s7->part.parent = v1_p;
-                a1_p = (void *)(a1_h - 13488);
+                /* DEBT(ORDER): Keep r_3_2, a1_h live at this instruction boundary. */
+                __asm__ volatile("" : "+r"(r_3_2), "+r"(a1_h));
+                s7->part.parent = r_3_2;
+                r_5_1 = (void *)(a1_h - 13488);
                 stk.u.part.transform = s4;
-                a0 = s7;
+                r_4_3 = s7;
                 stk.u.part.res = a2;
-                s7->part.heap = a1_p;
+                s7->part.heap = r_5_1;
                 stk.u.part.idx = 0;
-                func_01B0A7B0(a0);
+                func_01B0A7B0(r_4_3);
             }
             {
                 u32 r60_h;
                 /* DEBT(REG): Hold the overlay high half in $17 until the low offset is added. */
-                register u32 d12a0_h __asm__("$17");
                 /* DEBT(REG): Hold the overlay high half in $19 until the low offset is added. */
-                register u32 d6f0_h __asm__("$19");
                 /* DEBT(REG): Keep r60 in $16 across adjacent calculations. */
                 register P6RotNode30 *r60 __asm__("$16");
                 P6Obj150 *d12a0;
@@ -408,27 +410,24 @@ retry:
                 __asm__ volatile("" : "+r"(v1_pp));
                 if (v1_pp->count > 0) {
                     /* DEBT(REG): Preserve the pending array base across calls. */
-                    register int *s5 __asm__("$21") = effect->pending;
                     int off;
+                    s5 = effect->pending;
                     r60_h = 0x01B00000;
-                    d12a0_h = 0x01B00000;
-                    d6f0_h = 0x01B00000;
+                    r_17_1 = 0x01B00000;
+                    r_19_1 = 0x01B00000;
                     do {
                         /* DEBT(REG): Build one directly in the argument register during call setup. */
-                        register int one __asm__("$4");
                         /* DEBT(REG): Reuse $2 for ptr to avoid a temporary move. */
                         register int *ptr __asm__("$2");
                         /* DEBT(REG): Reuse $3 for cnt to avoid a temporary move. */
-                        register int cnt __asm__("$3");
                         u32 a0_ph;
                         /* DEBT(REG): Build a0_pp directly in the argument register during call setup. */
-                        register P6ChrGroup *a0_pp __asm__("$4");
                         off = s8 << 2;
                         one = 1;
                         ptr = (int *)((u8 *)s5 + off);
                         s8++;
                         /* DEBT(ORDER): Keep ptr live at this instruction boundary. */
-                        __asm__ volatile("" : "+r"(ptr), "+r"(r60_h), "+r"(d12a0_h), "+r"(d6f0_h));
+                        __asm__ volatile("" : "+r"(ptr), "+r"(r60_h), "+r"(r_17_1), "+r"(r_19_1));
                         *ptr = one;
                         a0_ph = 0x01B00000;
                         /* DEBT(ORDER): Keep a0_ph live at this instruction boundary. */
@@ -436,16 +435,16 @@ retry:
                         a0_pp = (P6ChrGroup *)(a0_ph + 0xA20);
                         /* DEBT(ORDER): Keep a0_pp live at this instruction boundary. */
                         __asm__ volatile("" : "+r"(a0_pp));
-                        cnt = a0_pp->count;
-                        if (!(s8 < cnt))
+                        r_3_1 = a0_pp->count;
+                        if (!(s8 < r_3_1))
                             break;
                     } while (1);
-                    /* DEBT(ORDER): Keep r60_h, d12a0_h, d6f0_h live at this instruction boundary. */
+                    /* DEBT(ORDER): Keep r60_h, r_17_1, r_19_1 live at this instruction boundary. */
                     r60 = (P6RotNode30 *)(r60_h + 0xF60);
                 } else {
                     r60_h = 0x01B00000;
-                    d12a0_h = 0x01B00000;
-                    d6f0_h = 0x01B00000;
+                    r_17_1 = 0x01B00000;
+                    r_19_1 = 0x01B00000;
                     /* DEBT(ORDER): Keep r60_h live at this instruction boundary. */
                     __asm__ volatile("" : "+r"(r60_h));
                     r60 = (P6RotNode30 *)(r60_h + 0xF60);
@@ -455,35 +454,33 @@ retry:
                 __asm__ volatile("" : "+r"(v0_h));
                 s2_9a8 = (P6Node *)(v0_h + 0x9A8);
                 stk.u.pair.node = r60;
-                a0 = s7;
-                /* DEBT(ORDER): Finish storing a0, stk.u.pair.node before continuing setup. */
-                __asm__ volatile("" : "+r"(a0) : "m"(stk.u.pair.node));
+                r_4_3 = s7;
+                /* DEBT(ORDER): Finish storing r_4_3, stk.u.pair.node before continuing setup. */
+                __asm__ volatile("" : "+r"(r_4_3) : "m"(stk.u.pair.node));
                 s7->pair.arg = s2_9a8;
-                func_01B07998(a0);
+                func_01B07998(r_4_3);
                 /* DEBT(ORDER): Prevent scheduling across this setup step. */
                 __asm__ volatile("");
                 {
                     /* DEBT(REG): Hold the overlay high half in $4 until the low offset is added. */
-                    register u32 a0_h __asm__("$4");
                     void *a1_p;
                     /* DEBT(REG): Reuse $3 for v1_p to avoid a temporary move. */
-                    register void *v1_p __asm__("$3");
                     void *v0_p;
-                    d12a0 = (P6Obj150 *)(d12a0_h + 0x12A0);
-                    a0_h = 0x01B00000;
-                    /* DEBT(ORDER): Keep d12a0, a0_h live at this instruction boundary. */
+                    d12a0 = (P6Obj150 *)(r_17_1 + 0x12A0);
+                    r_4_2 = 0x01B00000;
+                    /* DEBT(ORDER): Keep d12a0, r_4_2 live at this instruction boundary. */
                     stk.u.link.obj = d12a0;
                     /* DEBT(ORDER): Finish storing stk.u.link.obj before continuing setup. */
-                    __asm__ volatile("" : "+r"(d12a0), "+r"(a0_h) : "m"(stk.u.link.obj));
-                    a1_p = (void *)(a0_h + 0x720);
-                    v1_p = (void *)(d6f0_h + 0x6F0);
+                    __asm__ volatile("" : "+r"(d12a0), "+r"(r_4_2) : "m"(stk.u.link.obj));
+                    a1_p = (void *)(r_4_2 + 0x720);
+                    r_3_2 = (void *)(r_19_1 + 0x6F0);
                     v0_p = (void *)&d12a0[1];
                     s7->link.ringParent = s2_9a8;
-                    a0 = s7;
-                    /* DEBT(ORDER): Finish storing a0, s7->link.ringParent before continuing setup. */
-                    __asm__ volatile("" : "+r"(a0) : "m"(s7->link.ringParent));
+                    r_4_3 = s7;
+                    /* DEBT(ORDER): Finish storing r_4_3, s7->link.ringParent before continuing setup. */
+                    __asm__ volatile("" : "+r"(r_4_3) : "m"(s7->link.ringParent));
                     s7->link.parent = v0_p;
-                    s7->link.n0 = v1_p;
+                    s7->link.n0 = r_3_2;
                     s7->link.n1 = r60;
                     /* DEBT(ORDER): Finish storing s7->link.n1 before continuing setup. */
                     __asm__ volatile("" : : "m"(s7->link.n1));
@@ -493,7 +490,7 @@ retry:
                     /* DEBT(ORDER): Finish storing r60->v.y before continuing setup. */
                     __asm__ volatile("" : : "m"(r60->v.y));
                     r60->v.z = 0;
-                    func_01B08650(a0);
+                    func_01B08650(r_4_3);
                     d12a0[0].order = 1;
                 }
             }
@@ -522,7 +519,6 @@ retry:
         if (cnt > 0) {
             float *ref_v1 = stk.reference;
             /* DEBT(REG): Preserve the pending array base across calls. */
-            register int *s5 __asm__("$21") = effect->pending;
             /* DEBT(REG): Keep targetStride in $23 across adjacent calculations. */
             register int targetStride __asm__("$23");
             /* DEBT(REG): Use the stack pointer as the base for the outgoing message. */
@@ -530,13 +526,12 @@ retry:
             u8 *poolBytes = (u8 *)&D_01B00A20;
             u8 *rotationBytes = (u8 *)D_01B00FC0;
             u8 *transformBytes = (u8 *)D_01B01690;
+            s5 = effect->pending;
             stk.ref_ptr = ref_v1;
             do {
                 float *s2;
                 /* DEBT(REG): Build a0 directly in the argument register during call setup. */
-                register void *a0 __asm__("$4");
                 /* DEBT(REG): Reuse $3 for off to avoid a temporary move. */
-                register int off __asm__("$3");
                 /* DEBT(REG): Reuse $3 for pptr to avoid a temporary move. */
                 int *pptr;
                 /* DEBT(REG): Hold the overlay high half in $3 until the low offset is added. */
@@ -546,22 +541,22 @@ retry:
                     targetStride = sizeof(P6ChrSlot);
                     tptr = poolBytes + i * targetStride;
                     stk.u.pair.arg = stk.direction;
-                    a0 = sp_reg + (int)&((Frame *)0)->u;
-                    /* DEBT(ORDER): Finish storing a0, stk.u.pair.arg before continuing setup. */
-                    __asm__ volatile("" : "+r"(a0) : "m"(stk.u.pair.arg));
+                    r_4_3 = sp_reg + (int)&((Frame *)0)->u;
+                    /* DEBT(ORDER): Finish storing r_4_3, stk.u.pair.arg before continuing setup. */
+                    __asm__ volatile("" : "+r"(r_4_3) : "m"(stk.u.pair.arg));
                 }
                 v1_h = 0x01B00000;
                 /* DEBT(ORDER): Keep v1_h live at this instruction boundary. */
                 __asm__ volatile("" : "+r"(v1_h));
                 s2 = (float *)(v1_h + 0x1110);
-                off = i << 2;
-                pptr = (int *)((u8 *)s5 + off);
-                stk.pendingOffset = off;
+                r_3_1 = i << 2;
+                pptr = (int *)((u8 *)s5 + r_3_1);
+                stk.pendingOffset = r_3_1;
                 /* DEBT(ORDER): Finish storing pptr, stk.pendingOffset before continuing setup. */
                 __asm__ volatile("" : "+r"(pptr) : "m"(stk.pendingOffset));
                 stk.pend_ptr = pptr;
                 stk.u.pair.node = (P5Chr *)(tptr + TARGET_OFFSET);
-                func_01B045A0(a0);
+                func_01B045A0(r_4_3);
 
                 {
                     float *a0_d = stk.direction;
@@ -614,12 +609,12 @@ retry:
                                 /* DEBT(ORDER): Keep s3 live at this instruction boundary. */
                                 __asm__ volatile("" : "+r"(s3));
                                 s0->pair.arg = s3;
-                                a0 = s0;
+                                r_4_3 = s0;
                                 f20 = 1.0f;
-                                /* DEBT(ORDER): Finish storing a0, f20, s0->pair.arg before continuing setup. */
-                                __asm__ volatile("" : "+r"(a0), "+f"(f20), "+r"(targetStride), "+r"(rotationStride) : "m"(s0->pair.arg));
+                                /* DEBT(ORDER): Finish storing r_4_3, f20, s0->pair.arg before continuing setup. */
+                                __asm__ volatile("" : "+r"(r_4_3), "+f"(f20), "+r"(targetStride), "+r"(rotationStride) : "m"(s0->pair.arg));
                                 stk.u.pair.node = rv0;
-                                func_01B07998(a0);
+                                func_01B07998(r_4_3);
                                 /* DEBT(ORDER): Keep targetStride, rotationStride live at this instruction boundary. */
                             }
                             {
@@ -628,10 +623,10 @@ retry:
                                 s0->aim.origin = s2;
                                 tv0 = (P5Chr *)(poolBytes + i * targetStride + TARGET_OFFSET);
                                 rv1 = (P6RotNode30 *)(rotationBytes + i * rotationStride);
-                                a0 = s0;
+                                r_4_3 = s0;
                                 stk.u.aim.target = tv0;
                                 stk.u.aim.angles = &rv1->v;
-                                func_01B046F0(a0);
+                                func_01B046F0(r_4_3);
                                 /* DEBT(ORDER): Keep targetStride, rotationStride live at this instruction boundary. */
                                 __asm__ volatile("" : "+r"(targetStride), "+r"(rotationStride));
                             }
@@ -655,9 +650,9 @@ retry:
                                 __asm__ volatile("" : "+r"(v1_h2));
                                 v1_p = v1_h2 + 0x1180;
                                 s0->pair.arg = s3;
-                                a0 = s0;
-                                /* DEBT(ORDER): Finish storing a0, s0->pair.arg before continuing setup. */
-                                __asm__ volatile("" : "+r"(a0) : "m"(s0->pair.arg));
+                                r_4_3 = s0;
+                                /* DEBT(ORDER): Finish storing r_4_3, s0->pair.arg before continuing setup. */
+                                __asm__ volatile("" : "+r"(r_4_3) : "m"(s0->pair.arg));
                                 s4 = (P6RotNode30 *)(off48 + v0_r);
                                 s2_pos = (P6Node30 *)(off48 + v1_p);
                                 ang = s4->v.y;
@@ -670,20 +665,20 @@ retry:
                                 ang -= 0x2000;
                                 s1_scl = (P6Node30 *)(off48 + v1_s);
                                 s4->v.y = ang;
-                                func_01B074C8(a0);
+                                func_01B074C8(r_4_3);
                             }
                             {
                                 P5Chr *tv1;
-                                a0 = s0;
+                                r_4_3 = s0;
                                 tv1 = (P5Chr *)(poolBytes + i * targetStride + TARGET_OFFSET);
                                 stk.u.pair.arg = &s2_pos->v;
                                 stk.u.pair.node = tv1;
-                                func_01B045A0(a0);
+                                func_01B045A0(r_4_3);
                             }
                             {
                                 float f1 = s2_pos->v.y;
                                 float f0 = 0.1f;
-                                a0 = s0;
+                                r_4_3 = s0;
                                 /* DEBT(ORDER): Keep f0 live at this instruction boundary. */
                                 __asm__ volatile("" : "+f"(f0) : "m"(s2_pos->v.w));
                                 s2_pos->v.w = f20;
@@ -692,27 +687,26 @@ retry:
                                 stk.u.pair.node = s1_scl;
                                 s0->pair.arg = s3;
                                 s2_pos->v.y = f1;
-                                func_01B074C8(a0);
+                                func_01B074C8(r_4_3);
                             }
                             {
                                 float f0 = 0.7f;
                                 void *xf;
                                 /* DEBT(REG): Reuse $2 for v0_780 to avoid a temporary move. */
-                                register void *v0_780 __asm__("$2");
                                 s1_scl->v.z = f20;
                                 s1_scl->v.w = f0;
                                 xf = transformBytes + i * sizeof(P6Obj150);
                                 s0->link.ringParent = s3;
-                                a0 = s0;
-                                v0_780 = D_01B00780;
+                                r_4_3 = s0;
+                                r_2_2 = D_01B00780;
                                 stk.u.link.obj = xf;
-                                s0->link.parent = v0_780;
+                                s0->link.parent = r_2_2;
                                 stk.u.link.n0 = s2_pos;
                                 stk.u.link.n1 = s4;
                                 stk.u.link.n2 = s1_scl;
                                 s1_scl->v.y = f20;
                                 s1_scl->v.x = f20;
-                                func_01B08650(a0);
+                                func_01B08650(r_4_3);
                                 /* DEBT(ORDER): Keep i live at this instruction boundary. */
                                 __asm__ volatile("" : "+r"(i));
                             }
@@ -729,7 +723,6 @@ retry:
                                 /* DEBT(REG): Build a3_1 directly in the argument register during call setup. */
                                 register int a3_1 __asm__("$7") = 1;
                                 /* DEBT(REG): Capture the transform address in the original mflo destination. */
-                                register void *xf_v0 __asm__("$2");
                                 void *t0_p;
                                 /* DEBT(REG): Build a0_xf directly in the argument register during call setup. */
                                 register P6Obj150 *a0_xf __asm__("$4");
@@ -740,32 +733,32 @@ retry:
                                 __asm__("" : "+r"(v1_b), "+r"(a1_p));
                                 /* DEBT(ORDER): Keep a1_p live at this instruction boundary. */
                                 /* DEBT(FAKE): Model the implicit mflo into v0 after setting the particle arguments. */
-                                stk.u.part.transform = xf_v0;
+                                stk.u.part.transform = r_2_2;
                                 /* DEBT(ORDER): Finish storing stk.u.part.transform before continuing setup. */
                                 __asm__ volatile("" : : "m"(stk.u.part.transform));
                                 t0_p = D_01B0CB7C;
                                 /* DEBT(ORDER): Keep t0_p live at this instruction boundary. */
-                                __asm__ volatile("" : "=r"(xf_v0), "+r"(t0_p) : "r"(v1_b), "r"(a1_p), "r"(a2_p), "r"(a3_1), "l"(xf), "r"(a0_b));
+                                __asm__ volatile("" : "=r"(r_2_2), "+r"(t0_p) : "r"(v1_b), "r"(a1_p), "r"(a2_p), "r"(a3_1), "l"(xf), "r"(a0_b));
                                 /* DEBT(ORDER): Reload the transform pointer from the outgoing message. */
                                 a0_xf = *(P6Obj150 *volatile *)&stk.u.part.transform;
                                 v0_1 = 1;
                                 a0_xf->order = v0_1;
                                 stk.u.part.obj = v1_b;
-                                a0 = s0;
-                                /* DEBT(ORDER): Finish storing a0, stk.u.part.obj before continuing setup. */
+                                r_4_3 = s0;
+                                /* DEBT(ORDER): Finish storing r_4_3, stk.u.part.obj before continuing setup. */
                                 s0->part.parent = a1_p;
                                 stk.u.part.res = t0_p;
                                 s0->part.heap = a2_p;
                                 /* DEBT(ORDER): Finish storing s0->part.heap before continuing setup. */
                                 s0->part.idx = a3_1;
-                                func_01B0A7B0(a0);
+                                func_01B0A7B0(r_4_3);
                             }
                             {
                                 P5Chr *tv2;
                                 tv2 = (P5Chr *)(poolBytes + i * targetStride + TARGET_OFFSET);
                                 func_001C5E90(D_01B005D0, tv2->id, 0);
                                 /* DEBT(ORDER): Keep targetStride live at this instruction boundary. */
-                                __asm__ volatile("" : "+r"(a0), "+r"(targetStride) : "m"(stk.u.part.obj), "m"(s0->part.heap));
+                                __asm__ volatile("" : "+r"(r_4_3), "+r"(targetStride) : "m"(stk.u.part.obj), "m"(s0->part.heap));
                             }
                             {
                                 /* DEBT(REG): Reuse $3 for pv1 to avoid a temporary move. */
@@ -777,26 +770,25 @@ retry:
                 }
                 {
                     /* DEBT(REG): Build a0_off directly in the argument register during call setup. */
-                    register int a0_off __asm__("$4") = stk.pendingOffset;
                     int *pv0;
                     u32 a0_h;
                     /* DEBT(REG): Build a0_p directly in the argument register during call setup. */
-                    register P6ChrGroup *a0_p __asm__("$4");
                     int pcnt;
                     int pval;
                     int ap;
                     int cond;
+                    one = stk.pendingOffset;
                     i++;
                     /* DEBT(ORDER): Keep i live at this instruction boundary. */
                     __asm__ volatile("" : "+r"(i));
-                    pv0 = (int *)((u8 *)s5 + a0_off);
+                    pv0 = (int *)((u8 *)s5 + one);
                     a0_h = 0x01B00000;
                     /* DEBT(ORDER): Keep a0_h live at this instruction boundary. */
                     __asm__ volatile("" : "+r"(a0_h));
-                    a0_p = (P6ChrGroup *)(a0_h + 0xA20);
-                    /* DEBT(ORDER): Keep a0_p live at this instruction boundary. */
-                    __asm__ volatile("" : "+r"(a0_p));
-                    pcnt = a0_p->count;
+                    a0_pp = (P6ChrGroup *)(a0_h + 0xA20);
+                    /* DEBT(ORDER): Keep a0_pp live at this instruction boundary. */
+                    __asm__ volatile("" : "+r"(a0_pp));
+                    pcnt = a0_pp->count;
                     pval = *pv0;
                     ap = stk.any_pending;
                     cond = (i < pcnt);
@@ -811,15 +803,15 @@ retry:
         }
         {
             /* DEBT(REG): Reuse $3 for ap_chk to avoid a temporary move. */
-            register int ap_chk __asm__("$3") = stk.any_pending;
             /* DEBT(REG): Hold the overlay high half in $4 until the low offset is added. */
-            register u32 a0_h __asm__("$4") = 0x01B00000;
             P6RotNode30 *rot;
-            if (ap_chk == 0)
+            r_3_1 = stk.any_pending;
+            r_4_2 = 0x01B00000;
+            if (r_3_1 == 0)
                 effect->state++;
-            /* DEBT(ORDER): Keep a0_h live at this instruction boundary. */
-            __asm__ volatile("" : "+r"(a0_h));
-            rot = (P6RotNode30 *)(a0_h + 0xF60);
+            /* DEBT(ORDER): Keep r_4_2 live at this instruction boundary. */
+            __asm__ volatile("" : "+r"(r_4_2));
+            rot = (P6RotNode30 *)(r_4_2 + 0xF60);
             rot->v.y -= 0x1000;
         }
         break;

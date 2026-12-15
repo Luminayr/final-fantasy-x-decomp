@@ -52,6 +52,7 @@ void func_01B028B0(BounceFlight *arg0, float *arg1) {
 }
 
 void func_01B02970(P8Task *arg0) {
+    register float t __asm__("$f4");
     P9Vec prev;
     BounceFlight *obj;
     TrailScene *s;
@@ -127,7 +128,6 @@ void func_01B02970(P8Task *arg0) {
 
         if (obj->motion.rebound.y > 0.0f) {
             /* DEBT(REG): keep the floor intersection fraction in f4. */
-            register float t __asm__("$f4");
             t = (obj->position.y - floorY) / (obj->position.y - prev.y);
             obj->position.x = prev.x + (obj->position.x - prev.x) * t;
             obj->position.z = prev.z + (obj->position.z - prev.z) * t;
@@ -151,9 +151,9 @@ void func_01B02970(P8Task *arg0) {
             /* DEBT(REG): load the rebound weight into f2 before division. */
             register float w __asm__("$f2") = obj->motion.rebound.w;
             /* DEBT(REG): keep the normalization ratio in f4 for scaling. */
-            register float r __asm__("$f4") = len / w;
-            obj->angularVelocity.x *= r;
-            obj->angularVelocity.y *= r;
+            t = len / w;
+            obj->angularVelocity.x *= t;
+            obj->angularVelocity.y *= t;
         }
     }
 

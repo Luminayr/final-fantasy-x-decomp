@@ -247,6 +247,7 @@ void func_01B03430(void)
 
 void func_01B035C0(void)
 {
+    register float *d __asm__("$3");
     float v00[4];
     float v10[4];
     Work9555 *w = D_01B0ABE8;
@@ -285,7 +286,7 @@ void func_01B035C0(void)
     func_01B06580(D_01B0AA60, s, 0xD, 0x13, 0, 0, 0.015f);
     {
         /* DEBT(REG): Keep the position destination in v1. */
-        register float *d __asm__("$3") = s->pos;
+        d = s->pos;
         /* DEBT(ORDER): Form the destination before loading the vector. */
         __asm__ volatile("" : "+r"(d));
         copy_vec(d, w->v1AA0[0]);
@@ -297,7 +298,7 @@ void func_01B035C0(void)
     func_01B06580(D_01B0AA60, s, 0xD, 0x1B, 0, 0, 0.015f);
     {
         /* DEBT(REG): Keep the position destination in v1. */
-        register float *d __asm__("$3") = s->pos;
+        d = s->pos;
         /* DEBT(ORDER): Form the destination before loading the vector. */
         __asm__ volatile("" : "+r"(d));
         copy_vec(d, w->v1AA0[1]);

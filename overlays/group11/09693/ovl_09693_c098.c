@@ -62,6 +62,11 @@ extern void func_01B16D00(void *);
 
 void func_01B0C098(OvlCtxC098 *ctx)
 {
+    register u32 scratch __asm__("$2");
+    register u32 r_5_1 __asm__("$5");
+    void *r_4_1;
+    register u32 r_3_1 __asm__("$3");
+    register s32 t __asm__("$5");
   /* Addresses cached while the scene nodes are attached. */
   enum {
     SECOND_POSITION_V, FIRST_SCALE, SECOND_ROTATION_V, LEAD_POSITION,
@@ -117,17 +122,15 @@ void func_01B0C098(OvlCtxC098 *ctx)
         {
           u32 id = D_01B0059C;
           /* DEBT(REG): Carry the other actor ID in a1 through the lookup. */
-          register s32 t asm("$5");
           /* DEBT(REG): Keep the initialization message in argument register a0. */
-          register void *a0p asm("$4");
           mp = msg.w;
           *((volatile u32 *) (&mp[1])) = (u32) D_01B00978;
           /* DEBT(ORDER): Form the actor address before filling the next message field. */
           asm volatile("" : : "r"(&obj->actors[0]));
           t = 0x10AE;
           *((volatile u32 *) (&msg.w[2])) = id;
-          a0p = mp;
-          PREPARE_MESSAGE(a0p);
+          r_4_1 = mp;
+          PREPARE_MESSAGE(r_4_1);
           *((volatile u32 *) (&msg.w[0])) = (u32) &obj->actors[0];
           *((volatile u8 *) (&msg.b[12])) = 0;
           /* DEBT(ORDER): Commit the mode byte before computing the other actor address. */
@@ -135,15 +138,13 @@ void func_01B0C098(OvlCtxC098 *ctx)
           /* DEBT(ORDER): Form the actor address before filling the next message field. */
           asm volatile("" : : "r"(&obj->actors[1]));
           st.target_id = t;
-          func_01B0EFC8(a0p);
+          func_01B0EFC8(r_4_1);
         }
         else
         {
           u32 id = D_01B0059C;
           /* DEBT(REG): Carry the other actor ID in a1 through the lookup. */
-          register s32 t asm("$5");
           /* DEBT(REG): Keep the initialization message in argument register a0. */
-          register void *a0p asm("$4");
           mp = msg.w;
           *((volatile u32 *) (&mp[1])) = (u32) D_01B00978;
           /* DEBT(ORDER): Keep the parent store and a1 live through actor selection. */
@@ -152,8 +153,8 @@ void func_01B0C098(OvlCtxC098 *ctx)
           asm volatile("" : : "r"(&obj->actors[1]));
           t = 0x10AD;
           *((volatile u32 *) (&msg.w[2])) = id;
-          a0p = mp;
-          PREPARE_MESSAGE(a0p);
+          r_4_1 = mp;
+          PREPARE_MESSAGE(r_4_1);
           *((volatile u32 *) (&msg.w[0])) = (u32) &obj->actors[1];
           *((volatile s32 *) (&st.target_id)) = t;
           /* DEBT(ORDER): Store the target ID before computing the other actor address. */
@@ -161,24 +162,22 @@ void func_01B0C098(OvlCtxC098 *ctx)
           /* DEBT(ORDER): Form the actor address before filling the next message field. */
           asm volatile("" : : "r"(&obj->actors[0]));
           msg.b[12] = 0;
-          func_01B0EFC8(a0p);
+          func_01B0EFC8(r_4_1);
         }
       }
       {
         /* DEBT(REG): Hold the node parent in v1 during lead setup. */
-        register u32 d978 asm("$3");
         u32 id;
         {
           /* DEBT(REG): Reserve a1 during actor selection. */
-          register u32 d5 asm("$5");
           /* DEBT(FAKE): Dummy a1 output delays the actor setup stores. */
-          asm volatile("" : "=r"(d5) : "m"(D_01B005A8));
-          d978 = (u32) D_01B00978;
+          asm volatile("" : "=r"(r_5_1) : "m"(D_01B005A8));
+          r_3_1 = (u32) D_01B00978;
           /* DEBT(ORDER): Delay the parent address until the lead ID is read. */
-          asm volatile("" : "+r"(d978) : "r"(d5), "m"(D_01B005A8));
+          asm volatile("" : "+r"(r_3_1) : "r"(r_5_1), "m"(D_01B005A8));
         }
         id = D_01B005A8;
-        *((volatile u32 *) (&mp[1])) = d978;
+        *((volatile u32 *) (&mp[1])) = r_3_1;
         COMMIT_PARENT(mp);
         {
           void *a0p = mp;
@@ -269,8 +268,8 @@ void func_01B0C098(OvlCtxC098 *ctx)
         {
           s32 r_res = func_001B4E18(*p);
           /* DEBT(REG): Carry the other actor ID in a1 through the lookup. */
-          register s32 r_tid asm("$5") = st.target_id;
-          if (r_res == r_tid)
+          t = st.target_id;
+          if (r_res == t)
           {
             break;
           }
@@ -280,14 +279,13 @@ void func_01B0C098(OvlCtxC098 *ctx)
       if (st.target_id == 0x10AE)
       {
         /* DEBT(REG): Reserve a1 during actor selection. */
-        register u32 d5 asm("$5");
         u32 id;
         /* DEBT(FAKE): Dummy a1 output delays the actor setup stores. */
-        asm volatile("" : "=r"(d5));
+        asm volatile("" : "=r"(r_5_1));
         id = *p;
         *((volatile u32 *) (&mp[1])) = (u32) D_01B00978;
         /* DEBT(ORDER): Keep the parent store and a1 live through actor selection. */
-        asm volatile("" : : "m"(mp[1]), "r"(d5));
+        asm volatile("" : : "m"(mp[1]), "r"(r_5_1));
         {
           void *a0p = mp;
           PREPARE_MESSAGE(a0p);
@@ -505,7 +503,6 @@ void func_01B0C098(OvlCtxC098 *ctx)
         {
           void *a0p;
           /* DEBT(REG): Reserve v0 after the void setup call to match the resource load schedule. */
-          register u32 scratch asm("$2");
           func_01B0B430(st.slots[SECOND_SEQUENCE], &obj->actors[1], 1, st.slots[SECOND_ORIGIN], st.slots[SECOND_TRANSFORM]);
           /* DEBT(FAKE): Dummy dependency models register pressure after B430 without reading a return value. */
           asm volatile("" : "=r"(scratch));
@@ -627,20 +624,20 @@ void func_01B0C098(OvlCtxC098 *ctx)
     case 10000:
     {
       /* DEBT(REG): Use v1 for the outer terms of the completion mask. */
-      register u32 firstSequence asm("$3") = obj->sequences[0].common.state;
       /* DEBT(REG): Keep the completion mask in s1 through the cleanup branch. */
       register u32 flags asm("$17");
       /* DEBT(REG): Accumulate the inner completion terms in v0. */
-      register u32 firstEffect asm("$2") = obj->effects[0].state;
       u32 secondSequence;
       /* DEBT(REG): Use v1 for the outer terms of the completion mask. */
       register u32 secondEffect asm("$3");
-      flags = firstSequence & 0x4E20;
-      firstEffect = flags & firstEffect;
+      scratch = obj->effects[0].state;
+      r_3_1 = obj->sequences[0].common.state;
+      flags = r_3_1 & 0x4E20;
+      scratch = flags & scratch;
       secondSequence = obj->sequences[1].common.state;
-      firstEffect &= secondSequence;
+      scratch &= secondSequence;
       secondEffect = obj->effects[1].state;
-      flags = firstEffect & secondEffect;
+      flags = scratch & secondEffect;
       if (flags != 0)
       {
         st.m1 = &obj->actors[0];

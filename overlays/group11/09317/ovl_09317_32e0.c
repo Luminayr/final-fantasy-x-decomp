@@ -54,6 +54,16 @@ extern int func_001C5E90(int, int, int);
 extern void func_001C69C8(int, int, int);
 
 void func_01B032E0(Context *context) {
+    register u8 *tmp __asm__("$5");
+    register void *a3 __asm__("$7");
+    register s32 a2 __asm__("$6");
+    register void **p4 __asm__("$2");
+    register u32 r_5_1 __asm__("$5");
+    register u32 r_2_1 __asm__("$2");
+    register u32 ha0 __asm__("$4");
+    register u32 hv0 __asm__("$2");
+    register u32 ha1 __asm__("$5");
+    register u32 hv1 __asm__("$3");
     union { void *p; int i; float f; u8 byte[4]; } frame[28];
     State *state;
     s32 index;
@@ -104,14 +114,11 @@ loop_1:
         }
         break;
     case 0xA: {
-        register u32 hv1 __asm__("$3") = 0x01B00000;
-        register u32 ha1 __asm__("$5");
         register u32 v1 __asm__("$3");
-        register void **p4 __asm__("$2");
         u32 a1;
-        register s32 a2 __asm__("$6");
         float f0;
         void **a0;
+        hv1 = 0x01B00000;
         __asm__ volatile("" : "+r"(hv1));
         ha1 = 0x01B00000;
         v1 = hv1 + 0x1140;
@@ -141,17 +148,16 @@ loop_1:
         }
         break;
     case 0x14: {
-        register u32 hv0 __asm__("$2") = 0x01B00000;
         register void **p8 __asm__("$5");
-        register u32 v0 __asm__("$2");
         s32 v1;
         void **a0;
+        hv0 = 0x01B00000;
         __asm__ volatile("" : "+r"(hv0));
         p8 = (void **)&frame[8];
-        v0 = hv0 + 0x1140;
+        r_2_1 = hv0 + 0x1140;
         v1 = 0xB1;
-        __asm__ volatile("" : "+r"(p8), "+r"(v0), "+r"(v1));
-        frame[8].p = (void *)v0;
+        __asm__ volatile("" : "+r"(p8), "+r"(r_2_1), "+r"(v1));
+        frame[8].p = (void *)r_2_1;
         a0 = p8;
         ((int *)p8)[1] = v1;
         func_01B065E8((Args *)a0);
@@ -171,24 +177,23 @@ loop_1:
             register u8 *sc;
             float f20;
             {
-                register u32 hv0 __asm__("$2") = 0x01B00000;
-                register u32 ha0 __asm__("$4") = 0x01B00000;
-                register u32 hv1 __asm__("$3");
-                __asm__ volatile("" : "+r"(hv0), "+r"(ha0));
-                p12A0 = (u8 *)(hv0 + 0x12A0);
+                r_2_1 = 0x01B00000;
+                ha0 = 0x01B00000;
+                __asm__ volatile("" : "+r"(r_2_1), "+r"(ha0));
+                p12A0 = (u8 *)(r_2_1 + 0x12A0);
                 ha0 = ha0 + 0x1E00;
-                hv0 = 0x01B00000;
-                __asm__ volatile("" : "+r"(hv0));
+                r_2_1 = 0x01B00000;
+                __asm__ volatile("" : "+r"(r_2_1));
                 p8 = &frame[8];
-                p09A8 = (u8 *)(hv0 + 0x9A8);
+                p09A8 = (u8 *)(r_2_1 + 0x9A8);
                 p1E00 = (u8 *)ha0;
                 frame[8].p = p12A0;
                 __asm__ volatile("" : : "m"(frame[8].p));
                 hv1 = 0x01B00000;
-                hv0 = 0x01B00000;
+                r_2_1 = 0x01B00000;
                 p1140 = (u8 *)0x01B00000;
-                __asm__ volatile("" : "+r"(hv1), "+r"(hv0), "+r"(p1140));
-                p0FE0 = (u8 *)(hv0 + 0xFE0);
+                __asm__ volatile("" : "+r"(hv1), "+r"(r_2_1), "+r"(p1140));
+                p0FE0 = (u8 *)(r_2_1 + 0xFE0);
                 p16C0 = (u8 *)(hv1 + 0x16C0);
                 p1140 += 0x1140;
             }
@@ -231,27 +236,24 @@ loop_1:
                 func_01B097E8((Args *)a0);
             }
             {
-                register u32 ha0 __asm__("$4");
                 float f2;
-                register void **p12 __asm__("$2");
-                register u32 v1 __asm__("$3");
                 void **a0;
                 *(float *)(sc + 0x28) = f20;
                 ha0 = 0x01B00000;
                 f2 = 2.0f;
-                p12 = (void **)&frame[12];
+                p4 = (void **)&frame[12];
                 frame[12].p = p16C0;
-                __asm__ volatile("" : "+r"(ha0), "+f"(f2), "+r"(p12) : "m"(*(float *)(sc + 0x28)), "m"(frame[12].p));
-                v1 = ha0 + 0x780;
+                __asm__ volatile("" : "+r"(ha0), "+f"(f2), "+r"(p4) : "m"(*(float *)(sc + 0x28)), "m"(frame[12].p));
+                hv1 = ha0 + 0x780;
                 *(float *)(sc + 0x20) = f20;
-                a0 = p12;
+                a0 = p4;
                 __asm__ volatile("" : "+r"(a0) : "m"(*(float *)(sc + 0x20)));
                 *(float *)(sc + 0x24) = f20;
                 *(float *)(sc + 0x2C) = f2;
                 frame[17].p = sc;
-                p12[1] = p09A8;
+                p4[1] = p09A8;
                 sc = p12A0 + 0xF0;
-                p12[2] = (void *)v1;
+                p4[2] = (void *)hv1;
                 frame[15].p = p12A0;
                 frame[16].p = p0FE0;
                 p12A0 += 0x60;
@@ -259,29 +261,23 @@ loop_1:
             }
             p0FE0 += 0x30;
             {
-                register u32 ha1 __asm__("$5") = 0x01B10000;
                 s32 v0 = 1;
-                register void *a3 __asm__("$7");
-                register u32 ha0 __asm__("$4");
-                register u32 v1 __asm__("$3");
-                register s32 a2 __asm__("$6");
-                register u32 a1 __asm__("$5");
                 void *a0;
-                register u8 *tmp __asm__("$5");
+                ha1 = 0x01B10000;
                 a3 = *(void **)(ha1 - 0x1164);
                 ha0 = 0x01B00000;
                 __asm__ volatile("" : "+r"(ha1), "+r"(v0), "+r"(a3), "+r"(ha0));
                 *(u8 *)(p16C0 + 0x14C) = v0;
-                v1 = ha0 + 0x9C8;
-                ((void **)p8)[1] = (void *)v1;
+                hv1 = ha0 + 0x9C8;
+                ((void **)p8)[1] = (void *)hv1;
                 ha0 = 0x01B10000;
                 __asm__ volatile("" : "+r"(ha0) : "m"(((void **)p8)[1]));
                 frame[11].p = a3;
                 a2 = 3;
                 ((int *)p8)[5] = a2;
-                a1 = ha0 - 0x1190;
-                __asm__ volatile("" : "+r"(a1) : "m"(((int *)p8)[5]));
-                ((void **)p8)[4] = (void *)a1;
+                r_5_1 = ha0 - 0x1190;
+                __asm__ volatile("" : "+r"(r_5_1) : "m"(((int *)p8)[5]));
+                ((void **)p8)[4] = (void *)r_5_1;
                 a0 = p8;
                 tmp = p1E00;
                 frame[10].p = p16C0;
@@ -303,7 +299,6 @@ loop_1:
                     {
                         register u8 **v0 __asm__("$2") = state->nodes;
                         u8 *v1 = p0FE0 + 0x20;
-                        register u32 ha1 __asm__("$5");
                         u32 a0;
                         u8 *nd;
                         frame[9].p = v1;
@@ -347,14 +342,12 @@ loop_1:
                     }
                     {
                         float f0 = 1.0f;
-                        register u32 hv1 __asm__("$3");
                         register float f1 __asm__("$f1");
-                        register u32 v0 __asm__("$2");
                         void *a0;
                         hv1 = 0x01B00000;
                         __asm__ volatile("" : "+r"(hv1));
                         f1 = 1.5f;
-                        v0 = hv1 + 0x780;
+                        hv0 = hv1 + 0x780;
                         frame[8].p = p16C0;
                         a0 = p8;
                         *(float *)(sc + 0x28) = f0;
@@ -363,7 +356,7 @@ loop_1:
                         *(float *)(sc + 0x24) = f0;
                         *(float *)(sc + 0x20) = f0;
                         ((void **)p8)[1] = D_01B009A8;
-                        ((void **)p8)[2] = (void *)v0;
+                        ((void **)p8)[2] = (void *)hv0;
                         frame[11].p = p12A0;
                         frame[12].p = p0FE0;
                         p12A0 += 0x30;
@@ -373,29 +366,23 @@ loop_1:
                     }
                     sc += 0x30;
                     {
-                        register u32 ha0 __asm__("$4") = 0x01B10000;
                         s32 v0 = 1;
-                        register void *a3 __asm__("$7");
-                        register u32 ha1 __asm__("$5");
-                        register u32 v1 __asm__("$3");
-                        register s32 a2 __asm__("$6");
-                        register u32 a1 __asm__("$5");
                         void *a0;
-                        register u8 *tmp __asm__("$5");
+                        ha0 = 0x01B10000;
                         a3 = *(void **)(ha0 - 0x1164);
                         ha1 = 0x01B00000;
                         __asm__ volatile("" : "+r"(ha0), "+r"(v0), "+r"(a3), "+r"(ha1));
                         *(u8 *)(p16C0 + 0x14C) = v0;
-                        v1 = ha1 + 0x9C8;
-                        ((void **)p8)[1] = (void *)v1;
+                        hv1 = ha1 + 0x9C8;
+                        ((void **)p8)[1] = (void *)hv1;
                         ha0 = 0x01B10000;
                         __asm__ volatile("" : "+r"(ha0) : "m"(((void **)p8)[1]));
                         frame[11].p = a3;
                         a2 = 2;
                         ((int *)p8)[5] = a2;
-                        a1 = ha0 - 0x1190;
-                        __asm__ volatile("" : "+r"(a1) : "m"(((int *)p8)[5]));
-                        ((void **)p8)[4] = (void *)a1;
+                        r_5_1 = ha0 - 0x1190;
+                        __asm__ volatile("" : "+r"(r_5_1) : "m"(((int *)p8)[5]));
+                        ((void **)p8)[4] = (void *)r_5_1;
                         a0 = p8;
                         tmp = p1E00;
                         frame[10].p = p16C0;

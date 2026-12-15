@@ -146,6 +146,8 @@ static inline s32 div_alpha(s32 x, s32 d)
 
 void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s32 arg4)
 {
+    register float r_f1_1 __asm__("$f1");
+    register u32 c_i __asm__("$7");
     register s32 alpha_scale __asm__("$23") = alpha_scale_arg;
     float rot_mtx[16] __attribute__((aligned(16)));
     float vec_one[4] __attribute__((aligned(16)));
@@ -186,7 +188,6 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
     vec_half[3] = 0.0f;
 
     {
-        register u32 c_i __asm__("$7");
         __asm__ volatile("" : : : "memory");
         c_i = 0x437F0000;
         __asm__ volatile("ctc2.ni %0, $vi21" : : "r"(c_i));
@@ -308,9 +309,8 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                         s2 += 0x10;
                         LOAD_VTX_NORM(s6 + *(u16 *)(s0 + 0x22) * stride6, 23, n_out, t3, "$3");
                         {
-                            register float zero_f __asm__("$f1");
-                            __asm__("" : "=f"(zero_f));
-                            if (n_out[2] > zero_f) {
+                            __asm__("" : "=f"(r_f1_1));
+                            if (n_out[2] > r_f1_1) {
                                 s5 = 1;
                             }
                         }
@@ -345,8 +345,7 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                         s2 += 0x10;
                         LOAD_VTX_NORM(s6 + *(u16 *)(s0 + 0x24) * stride6, 24, n_out, t3, "$3");
                         {
-                            register float zero_f __asm__("$f1");
-                            if (n_out[2] > zero_f) {
+                            if (n_out[2] > r_f1_1) {
                                 s5 = 1;
                             }
                         }
@@ -389,10 +388,9 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                                          "vnop");
 
                         {
-                            register u32 clip __asm__("$7");
                             register u32 masked __asm__("$2");
-                            __asm__ volatile("cfc2.ni %0, $vi16" : "=r"(clip));
-                            masked = clip & 0xC0;
+                            __asm__ volatile("cfc2.ni %0, $vi16" : "=r"(c_i));
+                            masked = c_i & 0xC0;
                             if (masked == 0) {
                                 u32 z = func_002ECF38((v0_out[2] + v1_out[2] + v2_out[2]) * (1.0f / 3.0f));
                                 s32 qwc = 0x1A;

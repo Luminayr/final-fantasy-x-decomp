@@ -166,6 +166,8 @@ typedef union {
 
 void func_01B0B098(ArgB098 *s0)
 {
+    register float *r_5_1 __asm__("$5");
+    s32 k800;
     float mat00[16];
     float vec40[4];
     u8 pad50[0x20];
@@ -555,8 +557,8 @@ next_chr:
         m->cameraPosition.position = vec40;
         {
             /* DEBT(REG): Use v1 for the -0x800 y rotation stored during state 151 setup. */
-            register s32 k800 __asm__("$3") = -0x800;
             float v24 = s1->f24;
+            k800 = -0x800;
             /* DEBT(ORDER): Keep the rotation update after the f24 reset. */
             __asm__("" : "+r"(k800) : "m"(s1->f24));
             p7780->w24 = k800;
@@ -767,25 +769,23 @@ next_chr:
         {
             float fm40 = -40.0f;
             /* DEBT(REG): Use a1 for the vector address stored in the state 410 ED18 message. */
-            register float *vp __asm__("$5");
             float fm14;
             s32 k3000;
             /* DEBT(REG): Use v1 for the 0x1000 y rotation in state 410. */
-            register s32 k1000 __asm__("$3");
             void *p53;
             Msg70 *a0;
 
             m = &m70;
 
-            vp = vec40;
+            r_5_1 = vec40;
 
             fm14 = -14.0f;
 
             *(float volatile *)&p71d0->translation[2] = fm40;
             k3000 = -0x3000;
 
-            *(const float *volatile *)&m->cameraPosition.position = vp;
-            k1000 = 0x1000;
+            *(const float *volatile *)&m->cameraPosition.position = r_5_1;
+            k800 = 0x1000;
 
             *(float volatile *)&p7420->coord[1] = fm14;
             p53 = &D_01B05300;
@@ -794,7 +794,7 @@ next_chr:
             a0 = m;
 
             *(s32 volatile *)&p7780->w20 = k3000;
-            *(s32 volatile *)&p7780->w24 = k1000;
+            *(s32 volatile *)&p7780->w24 = k800;
             *(s32 volatile *)&p7780->w28 = 0;
             *(float volatile *)p71d0->translation = 0.0f;
             *(float volatile *)&p71d0->translation[1] = 0.0f;
@@ -834,26 +834,24 @@ next_chr:
         {
             float fm80 = -80.0f;
             /* DEBT(REG): Use a1 for the vector address stored in the state 400 ED18 message. */
-            register float *vp __asm__("$5");
             float fm14;
             s32 k3000;
             /* DEBT(REG): Use v1 for the 0x1000 y rotation in state 400. */
-            register s32 k1000 __asm__("$3");
             void *p53;
             Msg70 *a0;
             /* DEBT(ORDER): Materialize the state 400 message address before preparing the -80.0 displacement. */
             __asm__("" : "+r"(m));
             /* DEBT(ORDER): Tie the -80.0 displacement to the prepared ED18 message address. */
             __asm__("" : "+f"(fm80) : "r"(m));
-            vp = vec40;
+            r_5_1 = vec40;
 
             fm14 = -14.0f;
 
             p71d0->translation[2] = fm80;
             k3000 = -0x3000;
 
-            m->cameraPosition.position = vp;
-            k1000 = 0x1000;
+            m->cameraPosition.position = r_5_1;
+            k800 = 0x1000;
 
             *(float volatile *)&p7420->coord[1] = fm14;
             p53 = &D_01B05300;
@@ -862,7 +860,7 @@ next_chr:
             a0 = m;
 
             *(s32 volatile *)&p7780->w20 = k3000;
-            *(s32 volatile *)&p7780->w24 = k1000;
+            *(s32 volatile *)&p7780->w24 = k800;
             *(s32 volatile *)&p7780->w28 = 0;
             *(float volatile *)p71d0->translation = 0.0f;
             *(float volatile *)&p71d0->translation[1] = 0.0f;

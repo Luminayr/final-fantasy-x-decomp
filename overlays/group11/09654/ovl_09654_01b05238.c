@@ -14,6 +14,7 @@ extern float func_002B3DB0(float);
 
 void func_01B05238(int a0, int a1, float f12)
 {
+    register u_long128 q __asm__("$7");
     Vec7A08 pos;
     int i;
 
@@ -28,7 +29,7 @@ void func_01B05238(int a0, int a1, float f12)
         g_fn_cfb8(&p->animation, func_002B49A0(g_sym_67a0, 9, 1));
         {
             /* DEBT(REG): Keep q in $7 for the position lq/sq pair. */
-            register u_long128 q __asm__("$7") = *(u_long128 *)&pos;
+            q = *(u_long128 *)&pos;
             *(u_long128 *)&p->pos = q;
         }
         /* DEBT(ORDER): Keep the vector copy ahead of the following updates. */
@@ -60,7 +61,7 @@ void func_01B05238(int a0, int a1, float f12)
             g_fn_cfb8(&p->animation, func_002B49A0(g_sym_67a0, 9, 2));
             {
                 /* DEBT(REG): Keep q in $7 for the position lq/sq pair. */
-                register u_long128 q __asm__("$7") = *(u_long128 *)&pos;
+                q = *(u_long128 *)&pos;
                 *(u_long128 *)&p->pos = q;
             }
             /* DEBT(ORDER): Keep the vector copy ahead of the following updates. */

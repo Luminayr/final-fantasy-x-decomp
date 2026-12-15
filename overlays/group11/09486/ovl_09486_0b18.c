@@ -44,6 +44,7 @@ extern void func_01B03A48(P8Task *);
 
 s32 ovl_09486_0b18(void)
 {
+    register P8Vec *vp __asm__("$3");
     P8Vec v0;
     P8Vec v1;
     u8 *p = D_01B96640;
@@ -98,7 +99,7 @@ s32 ovl_09486_0b18(void)
         func_01B03BE0(mgr, ctx, 0, delay, s, 30, D_01B04180);
         {
             /* DEBT(REG): Keep vp in $3 to avoid an extra move. */
-            register P8Vec *vp __asm__("$3") = &ctx->trans;
+            vp = &ctx->trans;
             __asm__ volatile("lq       $7, 0(%1)\n"
                              "sq       $7, 0(%0)"
                              :
@@ -115,7 +116,7 @@ s32 ovl_09486_0b18(void)
         func_01B03BE0(mgr, ctx, 1, delay, s, 0, 0);
         {
             /* DEBT(REG): Keep vp in $3 to avoid an extra move. */
-            register P8Vec *vp __asm__("$3") = &ctx->trans;
+            vp = &ctx->trans;
             __asm__ volatile("lq       $7, 0(%1)\n"
                              "sq       $7, 0(%0)"
                              :

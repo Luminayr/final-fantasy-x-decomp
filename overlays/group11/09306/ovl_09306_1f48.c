@@ -113,6 +113,7 @@ static __inline__ void init_particle_msg(void *data, void **q, float one, void *
 }
 void func_01B01F48(Arg1F48 *a0)
 {
+    register void *r_3_1 __asm__("$3");
     void *msg0[4]; /* sp+0x00 */
     void *msg1[6]; /* sp+0x10 */
     void *msg30;   /* sp+0x30 */
@@ -188,9 +189,9 @@ void func_01B01F48(Arg1F48 *a0)
 
             {
                 /* DEBT(REG): Keep p in $3 to match the original register allocation. */
-                register void *p __asm__("$3") = &D_01B009F0;
+                r_3_1 = &D_01B009F0;
                 msg0[1] = s1->sub30;
-                msg0[0] = p;
+                msg0[0] = r_3_1;
                 func_01B044F0(msg0);
             }
 
@@ -246,9 +247,9 @@ void func_01B01F48(Arg1F48 *a0)
 
             {
                 /* DEBT(REG): Keep p in $3 to match the original register allocation. */
-                register void *p __asm__("$3") = &D_01B009F0_c;
+                r_3_1 = &D_01B009F0_c;
                 msg0[1] = (void *)0x51;
-                msg0[0] = p;
+                msg0[0] = r_3_1;
                 func_01B04480(msg0);
             }
 
@@ -391,8 +392,8 @@ void func_01B01F48(Arg1F48 *a0)
     case_22:
         if (fp->timer >= 50) {
             /* DEBT(REG): Keep v in $3 to match the original register allocation. */
-            register void *v __asm__("$3") = &D_01B009F0;
-            msg30 = v;
+            r_3_1 = &D_01B009F0;
+            msg30 = r_3_1;
             func_01B04410(&msg30);
             next = 10000;
         set_state_timer0:

@@ -82,6 +82,9 @@ extern void func_001CE2F0(int, int);
 
 void ovl_09316_26a0(Context *arg0)
 {
+    register void *p530 __asm__("$4");
+    register u32 r_3_1 __asm__("$3");
+    register u32 r_4_1 __asm__("$4");
     Args args;
     void *detach;
     void *release;
@@ -94,10 +97,10 @@ again:
         s32 i;
         Obj1460 *p1460;
         {
-            register void *p530 __asm__("$4") = (void *)(*(volatile int *)&D_01B00530);
             void *p908 = D_01B00908;
             Args *a0;
             void *p10;
+            p530 = (void *)(*(volatile int *)&D_01B00530);
             *(void *volatile *)&args.node = p950;
             *(void *volatile *)&args.p8 = p530;
             p1460 = &D_01B01460;
@@ -148,30 +151,28 @@ again:
             }
             func_01B07D30(&args);
             {
-                register u32 p1420 __asm__("$4") = 0x01B00000;
-                __asm__("" : "+r"(p1420));
-                p1420 += 0x1420;
+                r_4_1 = 0x01B00000;
+                __asm__("" : "+r"(r_4_1));
+                r_4_1 += 0x1420;
                 args.parent = p908_s0;
-            args.node = (void *)p1420;
+            args.node = (void *)r_4_1;
             func_01B08CD0(&args);
         }
         {
             u32 b530;
-            register u32 h2 __asm__("$4");
             u32 pea8;
-            register u32 h3 __asm__("$3");
             register u32 h4 __asm__("$4");
             register void *d528 __asm__("$6");
             register u32 p6e0 __asm__("$3");
             register u32 p1420 __asm__("$4");
             b530 = *(u8 *)&D_01B00530;
-            h2 = 0x01B00000;
-            __asm__ volatile("" : "+r"(b530), "+r"(h2));
-            pea8 = h2 + 0xEA8;
-            h3 = 0x01B00000;
+            r_4_1 = 0x01B00000;
+            __asm__ volatile("" : "+r"(b530), "+r"(r_4_1));
+            pea8 = r_4_1 + 0xEA8;
+            r_3_1 = 0x01B00000;
             h4 = 0x01B00000;
-            __asm__ volatile("" : "+r"(h3), "+r"(h4));
-            d528 = *(void **)(h3 + 0x528);
+            __asm__ volatile("" : "+r"(r_3_1), "+r"(h4));
+            d528 = *(void **)(r_3_1 + 0x528);
             p6e0 = h4 + 0x6E0;
             p1420 = 0x01B00000;
             __asm__ volatile("" : "+r"(p1420));
@@ -194,14 +195,13 @@ again:
         }
         }
         {
-            register void *a0 __asm__("$4");
             u32 p1420;
-            a0 = st->sub40;
+            p530 = st->sub40;
             p1420 = 0x01B00000;
             __asm__ volatile("" : "+r"(p1420));
             p1420 += 0x1420;
             __asm__ volatile("" : "+r"(p1420));
-            func_01B024C0(a0, p1460, (void *)p1420);
+            func_01B024C0(p530, p1460, (void *)p1420);
             __asm__("" : : "r"(st->sub40), "r"(st->sub40), "r"(st->sub40), "r"(&args.p10), "r"(&args.p10));
         }
         st->state = 10;
@@ -278,18 +278,18 @@ again:
                     func_01B077D8(&args);
                     {
                         u32 h6e0 = 0x01B00000;
-                        register u32 h6b0 __asm__("$3") = 0x01B00000;
                         void *a0p;
+                        r_3_1 = 0x01B00000;
                         *(float *)(p14e0 + 0x2C) = f1;
-                        __asm__ volatile("" : "+r"(h6e0), "+r"(h6b0) : "m"(*(float *)(p14e0 + 0x2C)));
+                        __asm__ volatile("" : "+r"(h6e0), "+r"(r_3_1) : "m"(*(float *)(p14e0 + 0x2C)));
                         h6e0 += 0x6E0;
-                        h6b0 += 0x6B0;
+                        r_3_1 += 0x6B0;
                         args.parent = p908;
                         __asm__ volatile("" : : "m"(args.parent));
                         args.p8 = (void *)h6e0;
                         a0p = &args;
                         args.pC = p1510;
-                        args.p10 = (void *)h6b0;
+                        args.p10 = (void *)r_3_1;
                         args.p14 = p14e0;
                         *(float *)(p14e0 + 0x20) = f1;
                         *(float *)(p14e0 + 0x24) = f1;

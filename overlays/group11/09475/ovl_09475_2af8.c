@@ -9,6 +9,7 @@ extern void func_01B05228(void *);
 
 void func_01B02AF8(Matrix model)
 {
+    register int c28 __asm__("$3");
     OverlayDraw draw;
     volatile OverlayDraw *ordered = &draw;
     float mat0[4][4];
@@ -22,7 +23,7 @@ void func_01B02AF8(Matrix model)
 
     {
         /* DEBT(REG): Load the request flags in v1 before fetching the packet. */
-        register int c28 __asm__("$3") = 28;
+        c28 = 28;
         draw.flags = c28;
     }
     {
@@ -31,7 +32,6 @@ void func_01B02AF8(Matrix model)
         int c68 = 68;
         int fadeDuration;
         /* DEBT(REG): Keep the base level in v1 across the alpha calculation. */
-        register int t __asm__("$3");
         void *a0m;
         void *a1m;
         /* DEBT(ORDER): Prepare both draw ID bytes before the color stores. */
@@ -46,7 +46,7 @@ void func_01B02AF8(Matrix model)
         ordered->drawIdHi = c128;
         p2 = mat2;
         ordered->x0A = 0;
-        t = 128;
+        c28 = 128;
         ordered->u = 0;
         a0m = p1;
         ordered->v = 0;
@@ -57,7 +57,7 @@ void func_01B02AF8(Matrix model)
         draw.x0C = 0;
         draw.x0E = 0;
         draw.alpha = (s->fadeFrames * 128) / fadeDuration;
-        draw.baseLevel = t;
+        draw.baseLevel = c28;
         draw.x1C = 0;
         draw.x1D = 0;
         draw.x1E = 0;

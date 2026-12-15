@@ -23,6 +23,7 @@ int func_002DA610(int, int);
 
 void func_01B00FF8(void *arg0, void *arg1)
 {
+    u32 yc;
     DmaChannel *ch;
     Qword *p;
     int n;
@@ -77,7 +78,7 @@ void func_01B00FF8(void *arg0, void *arg1)
     p->w[3] = 0;
     p++;
     {
-        register u32 yc __asm__("$8") = 0x8CF8;
+        yc = 0x8CF8;
         p->w[1] = yc;
         __asm__("" : "+m"(*p));
         p->w[0] = 0x8FF8;
@@ -105,17 +106,17 @@ void func_01B00FF8(void *arg0, void *arg1)
     p->w[0] = 0x8FF8; p->w[1] = y; p->w[2] = 0; p->w[3] = 0;
     y = 0x87F8;
     {
-        register u32 yt __asm__("$8") = 0x77F8;
+        yc = 0x77F8;
         p++;
         p->w[0] = 0; p->w[1] = 0; p->w[2] = 0; p->w[3] = 0;
         p++;
-        p->w[0] = 0x6FF8; p->w[1] = yt; p->w[2] = 0; p->w[3] = 0;
+        p->w[0] = 0x6FF8; p->w[1] = yc; p->w[2] = 0; p->w[3] = 0;
         p++;
         p->w[0] = 0; p->w[1] = 0; p->w[2] = 0; p->w[3] = 0;
         p++;
-        p->w[0] = 0x8FF8; p->w[1] = yt; p->w[3] = 0;
-        yt = 0x8CF8;
-        __asm__("" : "+r"(yt) : "m"(p->w[3]));
+        p->w[0] = 0x8FF8; p->w[1] = yc; p->w[3] = 0;
+        yc = 0x8CF8;
+        __asm__("" : "+r"(yc) : "m"(p->w[3]));
         p->w[2] = 0;
         p++;
         p->w[0] = 0;  p->w[1] = 0;  p->w[3] = 0;  p->w[2] = 0;
@@ -128,11 +129,11 @@ void func_01B00FF8(void *arg0, void *arg1)
         p++;
         p->w[0] = 0;  p->w[1] = 0;  p->w[3] = a; __asm__("" : "+m"(*p)); p->w[2] = 0;
         p++;
-        p->w[0] = 0x6FF8; p->w[1] = yt; p->w[3] = 0;  p->w[2] = 0;
+        p->w[0] = 0x6FF8; p->w[1] = yc; p->w[3] = 0;  p->w[2] = 0;
         p++;
         p->w[0] = 0;  p->w[1] = 0; __asm__("" : "+m"(*p)); p->w[3] = a;  p->w[2] = 0;
         p++;
-        p->w[0] = 0x8FF8; p->w[1] = yt; p->w[3] = 0; p->w[2] = 0;
+        p->w[0] = 0x8FF8; p->w[1] = yc; p->w[3] = 0; p->w[2] = 0;
     }
     func_002DBA28(ch, (void *)0xF0000000U);
     func_002DA610(0, 0);

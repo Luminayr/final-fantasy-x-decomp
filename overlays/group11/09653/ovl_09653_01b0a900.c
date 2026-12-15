@@ -46,6 +46,8 @@ typedef struct {
 
 void func_01B0A900(MsgA900 *a0)
 {
+    register u8 *b __asm__("$3");
+    register u8 *d760 __asm__("$2");
     struct {
         union {
             void *m0[6];
@@ -114,7 +116,6 @@ case_10:
 case_20:
     {
         register void **a0_c20 = frame.u.m0;
-        register u8 *b __asm__("$3");
 
         *(float *)&frame.u.m0[2] = 0.5f;
         b = frame.base;
@@ -168,7 +169,6 @@ case_21:
                     register float w;
                     register float inv60;
                     register Msg6A900 *p;
-                    register u8 *d760 __asm__("$2");
                     register Msg6A900 *a0_p;
                     register u8 *ac0 __asm__("$2");
                     w = MsGetChrWidth(*(int *)(s7 + 0x54));
@@ -200,12 +200,12 @@ case_21:
                 }
 
                 {
-                    register u8 *d40 __asm__("$3") = D_01B00D40;
                     register void *d71c __asm__("$6") = D_01B1B71C;
                     register u8 *d6f0 __asm__("$5");
                     register void **a0_0;
                     register void *one __asm__("$3");
-                    frame.u.m0[1] = d40;
+                    b = D_01B00D40;
+                    frame.u.m0[1] = b;
                     __asm__("" : "+r"(d71c) : "m"(frame.u.m0[1]));
                     d6f0 = D_01B1B6F0;
                     one = (void *)1;
@@ -237,7 +237,6 @@ case_21:
                     register void **a0_1 = frame.u.m0;
                     register u8 *p0 = (u8 *)s5 + i * stride;
                     register void *v848;
-                    register u8 *a30 __asm__("$2");
                     frame.u.m0[1] = D_01B00D00;
                     frame.u.m0[2] = s2;
                     frame.u.m0[5] = four;
@@ -246,10 +245,10 @@ case_21:
                     p0 += 0x38;
 
                     frame.u.m0[0] = p0;
-                    a30 = D_01B00A30;
+                    d760 = D_01B00A30;
 
                     frame.u.m0[4] = v848;
-                    frame.u.m0[3] = a30;
+                    frame.u.m0[3] = d760;
                     func_01B18AC8(a0_1);
                 }
 
