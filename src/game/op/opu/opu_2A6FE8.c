@@ -501,8 +501,6 @@ void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, MdcBreakWork *out, MdcBreakParams
 }
 
 
-#include "opu_mdc_break_vu0.h"
-
 /* OP_MDC_BREAK_DRAW_PIECE alternates two 0x800-byte DMA buffers. */
 typedef struct {
     Vec4 viewLocal[4];
@@ -512,7 +510,8 @@ typedef struct {
     s32 processed;
     s32 pieces;
     u32 batchPieces;
-    u8 reserved20C[0x34];
+    u8 reserved20C[0x14];
+    u32 packingMasks[2][4];
     void *volatile base;
     void *volatile cursor;
     volatile u32 bufferIndex;
@@ -540,6 +539,8 @@ typedef struct {
     MdcBreakContext context;
     u8 reserved1650[0x1B0];
 } MdcBreakScratch;
+
+#include "opu_mdc_break_vu0.h"
 
 void *func_002B3888(int size);
 void func_002B39C0(int size);

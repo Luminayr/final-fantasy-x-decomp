@@ -12,27 +12,47 @@
 #define OP_MDC_BREAK_INIT_VU0(clip_tab, ctx) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "lqc2 $vf27, 0x30(%0)\n\t" \
-        "lqc2 $vf28, 0x40(%0)\n\t" \
-        "lqc2 $vf29, 0x50(%0)\n\t" \
+        "lqc2 $vf27, %2(%0)\n\t" \
+        "lqc2 $vf28, %3(%0)\n\t" \
+        "lqc2 $vf29, %4(%0)\n\t" \
         "lui $10, 0xFFFF\n\t" \
         "dsrl32 $10, $10, 0\n\t" \
         "dsll32 $11, $10, 0\n\t" \
         "or $11, $11, $10\n\t" \
         "pcpyld $11, $10, $11\n\t" \
-        "sq $11, 0x220(%1)\n\t" \
+        "sq $11, %5(%1)\n\t" \
         "lui $3, 0x3C00\n\t" \
         "pextlw $3, $3, $3\n\t" \
         "pextlw $3, $3, $3\n\t" \
-        "sq $11, 0x230(%1)\n\t" \
+        "sq $11, %6(%1)\n\t" \
         "vmr32.xyzw $vf18, $vf0\n\t" \
         "vmove.xyzw $vf19, $vf27\n\t" \
         "vmove.xyzw $vf20, $vf28\n\t" \
         "vmove.xyzw $vf21, $vf29\n\t" \
-        "sq $0, 0x200(%1)\n\t" \
+        "sq $0, %7(%1)\n\t" \
         ".set reorder\n\t" \
-        : : "r"(clip_tab), "r"(ctx) \
+        : : "r"(clip_tab), "r"(ctx), \
+            "i"(offsetof(ModelClipData, bounds[0])), \
+            "i"(offsetof(ModelClipData, bounds[1])), \
+            "i"(offsetof(ModelClipData, bounds[2])), \
+            "i"(offsetof(MdcBreakContext, packingMasks[0])), \
+            "i"(offsetof(MdcBreakContext, packingMasks[1])), \
+            "i"(offsetof(MdcBreakContext, processed)) \
         : "$3", "$10", "$11", "memory")
+
+/* The draw block uses all ten ee-gcc operands. Check its remaining
+ * literal displacements here so layout changes cannot silently break it. */
+typedef char MdcBreakPieceLayoutCheck[
+    (offsetof(MdcBreakPiece, vertices[0]) == 0x00 &&
+     offsetof(MdcBreakPiece, vertices[1]) == 0x10 &&
+     offsetof(MdcBreakPiece, vertices[2]) == 0x20 &&
+     offsetof(MdcBreakPiece, uv0) == 0x30 &&
+     offsetof(MdcBreakPiece, tex0) == 0x38 &&
+     offsetof(MdcBreakPiece, uv1) == 0x40 &&
+     offsetof(MdcBreakPiece, uv2) == 0x50 &&
+     offsetof(MdcBreakPiece, color) == 0x58) ? 1 : -1];
+typedef char MdcBreakMatrixLayoutCheck[
+    (offsetof(MdcBreakContext, viewPiece) == 0x40 && sizeof(Vec4) == 0x10) ? 1 : -1];
 
 /* INLINE_ASM: Project one break-effect piece and emit its GIF packet. Evidence: vnop padding for VU0 pipeline
  * hazards; COP2 macro-mode instructions, which ee-gcc never emits; MMI/128-bit instructions; .set noreorder with
@@ -41,7 +61,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lw $12, 0x244(%1)\n\t" \
+        "lw $12, %7(%1)\n\t" \
         "lwu $2, 0x58(%0)\n\t" \
         "dsra $3, $2, 24\n\t" \
         "beqz $3, 2f\n\t" \
@@ -149,7 +169,7 @@
         "sqc2 $vf4, 0x10($12)\n\t" \
         "sqc2 $vf5, 0x40($12)\n\t" \
         "sqc2 $vf6, 0x70($12)\n\t" \
-        "lq $5, 0x220(%1)\n\t" \
+        "lq $5, %6(%1)\n\t" \
         "vftoi4.xyz $vf15, $vf15\n\t" \
         "vftoi4.xyz $vf16, $vf16\n\t" \
         "vftoi4.xyz $vf17, $vf17\n\t" \
@@ -162,19 +182,19 @@
         "sq $2, 0x30($12)\n\t" \
         "sq $3, 0x60($12)\n\t" \
         "sq $4, 0x90($12)\n\t" \
-        "lwu $14, 0x208(%1)\n\t" \
+        "lwu $14, %5(%1)\n\t" \
         "addiu $14, $14, 0x1\n\t" \
-        "sw $14, 0x208(%1)\n\t" \
-        "lwu $2, 0x204(%1)\n\t" \
+        "sw $14, %5(%1)\n\t" \
+        "lwu $2, %4(%1)\n\t" \
         "addiu $2, $2, 0x1\n\t" \
-        "sw $2, 0x204(%1)\n\t" \
-        "lw $2, 0x244(%1)\n\t" \
+        "sw $2, %4(%1)\n\t" \
+        "lw $2, %7(%1)\n\t" \
         "addiu $2, $2, 0xA0\n\t" \
-        "sw $2, 0x244(%1)\n\t" \
+        "sw $2, %7(%1)\n\t" \
         "sltiu $4, $14, 0x8\n\t" \
         "bnez $4, 2f\n\t" \
         "nop\n\t" \
-        "sw $0, 0x208(%1)\n\t" \
+        "sw $0, %5(%1)\n\t" \
         "lui $2, 0x1000\n\t" \
         "ori $2, $2, 0xA000\n\t" \
         "1:\n\t" \
@@ -185,10 +205,10 @@
         ".word 0\n\t" \
         "andi $3, $3, 0x100\n\t" \
         "bne $0, $3, 1b\n\t" \
-        "lw $4, 0x248(%1)\n\t" \
+        "lw $4, %8(%1)\n\t" \
         "dsll $4, $4, 11\n\t" \
         "add $4, $4, %2\n\t" \
-        "lq $6, 0x1100(%2)\n\t" \
+        "lq $6, %9(%2)\n\t" \
         "sq $6, 0x10($4)\n\t" \
         "lbu $6, 0x17($4)\n\t" \
         "srl $6, $6, 4\n\t" \
@@ -213,21 +233,28 @@
         "and $4, $4, $3\n\t" \
         "ori $4, $4, 0x105\n\t" \
         "sw $4, 0x0($2)\n\t" \
-        "lw $7, 0x248(%1)\n\t" \
+        "lw $7, %8(%1)\n\t" \
         "addiu $7, $7, 0x1\n\t" \
         "andi $7, $7, 0x1\n\t" \
-        "sw $7, 0x248(%1)\n\t" \
+        "sw $7, %8(%1)\n\t" \
         "dsll $7, $7, 11\n\t" \
         "add $7, $7, %2\n\t" \
         "addiu $7, $7, 0x20\n\t" \
-        "sw $7, 0x244(%1)\n\t" \
+        "sw $7, %7(%1)\n\t" \
         "2:\n\t" \
-        "lwu $2, 0x200(%1)\n\t" \
+        "lwu $2, %3(%1)\n\t" \
         "addiu $2, $2, 0x1\n\t" \
-        "sw $2, 0x200(%1)\n\t" \
+        "sw $2, %3(%1)\n\t" \
         "nop\n\t" \
         ".set reorder\n\t" \
-        : : "r"(piece), "r"(ctx), "r"(spr) \
+        : : "r"(piece), "r"(ctx), "r"(spr), \
+            "i"(offsetof(MdcBreakContext, processed)), \
+            "i"(offsetof(MdcBreakContext, pieces)), \
+            "i"(offsetof(MdcBreakContext, batchPieces)), \
+            "i"(offsetof(MdcBreakContext, packingMasks[0])), \
+            "i"(offsetof(MdcBreakContext, cursor)), \
+            "i"(offsetof(MdcBreakContext, bufferIndex)), \
+            "i"(offsetof(MdcBreakScratch, pieceTag)) \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$12", "$14", "memory")
 
 #endif

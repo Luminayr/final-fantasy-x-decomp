@@ -133,11 +133,14 @@
 #define OP_MD_LOAD_CLIP_BOUNDS(clip_tab) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "lqc2 $vf27, 0x30(%0)\n\t" \
-        "lqc2 $vf28, 0x40(%0)\n\t" \
-        "lqc2 $vf29, 0x50(%0)\n\t" \
+        "lqc2 $vf27, %1(%0)\n\t" \
+        "lqc2 $vf28, %2(%0)\n\t" \
+        "lqc2 $vf29, %3(%0)\n\t" \
         ".set reorder\n\t" \
-        : : "r"(clip_tab))
+        : : "r"(clip_tab), \
+            "i"(offsetof(ModelClipData, bounds[0])), \
+            "i"(offsetof(ModelClipData, bounds[1])), \
+            "i"(offsetof(ModelClipData, bounds[2])))
 
 /* INLINE_ASM: Unpack the primitive colour into a VU0 float vector. Evidence: COP2 macro-mode instructions, which
  * ee-gcc never emits; MMI/128-bit instructions. */
