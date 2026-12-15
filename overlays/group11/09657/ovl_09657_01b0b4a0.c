@@ -670,7 +670,7 @@ retry:
                 dat40 += -19456;
                 obj40b = (u8 *)0x01B10000;
                 tr40b = (u8 *)0x01B00000;
-                asm volatile("" : "+r"(obj40b), "+r"(tr40b));
+                asm volatile("" : "+r"(obj40b), "+r"(tr40b) : "r"(p73e0));
                 message->data = dat40;
                 obj40b += -28208;
                 asm volatile("" : "+r"(obj40b));
@@ -690,7 +690,6 @@ retry:
             s4->state++;
             /* fallthrough */
         case 42:
-            asm("" : : "r"(p73e0));
             s4->state++;
             /* fallthrough */
         case 43:

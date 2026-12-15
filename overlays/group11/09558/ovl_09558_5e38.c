@@ -34,7 +34,6 @@ void func_01B05E38(CharacterInit *arg)
         __asm__("" : "+r"(col) : "r"(light), "r"(resource));
         transform = arg->transform;
         /* DEBT(ORDER): Schedule the transform load after the color. */
-        __asm__("" : "+r"(transform) : "r"(col));
         baseLevel = 0x80;
         /* DEBT(ORDER): Keep all three pointers live while setting the base level. */
         f84 = 20000.0f;
@@ -42,15 +41,14 @@ void func_01B05E38(CharacterInit *arg)
         __asm__("" : "+r"(baseLevel), "+f"(f84) : "r"(light), "r"(resource), "r"(transform), "r"(col));
         flags = 2;
         /* DEBT(ORDER): Set the initial flags after the floating-point limit. */
-        __asm__("" : "+r"(flags) : "f"(f84));
+        __asm__("" : "+r"(transform), "+r"(flags) : "r"(col), "f"(f84));
         source = arg->source;
         /* DEBT(ORDER): Delay the source load until the flags are live. */
-        __asm__("" : "+r"(source) : "r"(flags));
         delay = 1;
         draw->baseLevel = baseLevel;
         request = &message;
         /* DEBT(ORDER): Form the message address before writing the draw fields. */
-        __asm__ volatile("" : "+r"(request));
+        __asm__ volatile("" : "+r"(source), "+r"(request) : "r"(flags));
         ordered->color = col;
         ordered->lightLevel = 0;
         ordered->model = 0;

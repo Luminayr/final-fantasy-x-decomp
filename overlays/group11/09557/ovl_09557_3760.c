@@ -337,13 +337,12 @@ loop:
                 void **p_arg;
                 void *d640 = D_01B00640;
                 void *d770 = D_01B00770;
-                __asm__ volatile("" : "+r"(d640), "+r"(d770));
                 p[1] = s2;
                 p_arg = p;
                 __asm__ volatile("" : "+r"(p_arg));
                 {
                     void *v1 = p7a0;
-                    __asm__ volatile("" : "+r"(v1));
+                    __asm__ volatile("" : "+r"(d640), "+r"(d770), "+r"(v1));
                     a10.p[2] = v1;
                 }
                 *(volatile void **)&p[3] = d770;

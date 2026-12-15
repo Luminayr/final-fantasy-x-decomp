@@ -169,7 +169,7 @@ again:
                 /* DEBT(ORDER): Keep slot live across this point. */
                 size = SPRITE_VELOCITY(slot)[3];
                 /* DEBT(ORDER): Keep angle live across this point with size available. */
-                __asm__("" : "+r"(slot), "+r"(angle) : "f"(size));
+                __asm__("" : "+r"(slot), "+r"(angle), "+r"(offset16) : "f"(size), "r"(st));
                 sine_angle = angle;
                 /* DEBT(ORDER): Keep sine_angle live across this point with sines available. */
                 __asm__("" : "+r"(sine_angle) : "r"(sines));
@@ -193,7 +193,6 @@ again:
                 VU0_OP("vmsubx.xyzw $vf29, $vf28, $vf31x");
                 VU0_SQC2(29, 0x10, mat);
                 /* DEBT(ORDER): Keep offset16 live across this point with st available. */
-                __asm__("" : "+r"(offset16) : "r"(st));
                 func_002DCE38(mtx, D_01B009A0, mat);
                 draw_batch_frame(&st->batch, i * sizeof(SpriteFrameCursor), &spr);
                 {

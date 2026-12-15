@@ -245,13 +245,11 @@ retry:
             /* DEBT(REG): Keep cond in $19 to match the original register allocation. */
             register u32 cond __asm__("$19");
             /* DEBT(ORDER): Keep b08 live at this point to preserve instruction scheduling. */
-            __asm__("" : "+r"(b08));
             c08 = o->wC08;
             /* DEBT(ORDER): Keep c08, b08 live at this point to preserve instruction scheduling. */
-            __asm__("" : "+r"(c08) : "r"(b08));
+            __asm__("" : "+r"(b08), "+r"(cond), "+r"(c08));
             cond = b08 & 4;
             /* DEBT(ORDER): Keep cond live at this point to preserve instruction scheduling. */
-            __asm__("" : "+r"(cond));
             cond &= c08;
             if (cond) {
             c0[0] = o->sub6F0;

@@ -97,7 +97,7 @@ int ovl_09053_pppcalc(P8PppMgr *manager, void *arg1)
                             _t = *_sp;
                             rm1->q = _t;
                             /* DEBT(ORDER): preserve the SDK vector copy boundary. */
-                            __asm__ volatile("" : : : "memory");
+                            __asm__ volatile("" : "+g"(m1), "+r"(m3) :  : "memory");
                         }
                         /* DEBT(ORDER): Keep row moves before lq/sq and distinct from set_m23. */
                         rm2 = m2;
@@ -107,7 +107,6 @@ int ovl_09053_pppcalc(P8PppMgr *manager, void *arg1)
                         __asm__("" : "+r"(rm3));
                         copy_vec(m3, &unit.r[3]);
                         /* DEBT(ORDER): Keep m3 live at this point to preserve instruction scheduling. */
-                        __asm__("" : "+g"(m1), "+r"(m3));
                         break;
                     default:
                         func_002DD1C8(&m, punit, node->rot.f[2]);

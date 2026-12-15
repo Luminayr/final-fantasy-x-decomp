@@ -50,7 +50,6 @@ static __inline__ void submit(PacketWord *buffer, int count)
         buffer[1].b[0] = count;
     } while (zero != busy);
     /* DEBT(ORDER): Keep busy live across this point. */
-    __asm__("" : "+r"(busy));
     {
         /* DEBT(REG): Keep words in $4 for the MIPS_ASM_DSLL_TO operands. */
         register u32 words __asm__("$4");
@@ -73,7 +72,7 @@ static __inline__ void submit(PacketWord *buffer, int count)
         /* DEBT(REG): Keep clearMode in $4 for the assignment from busy. */
         register u32 clearMode __asm__("$4") = 0xFFFFFFF3;
         /* DEBT(ORDER): Keep clearMode live across this point. */
-        __asm__("" : "+r"(clearMode));
+        __asm__("" : "+r"(busy), "+r"(clearMode));
         /* Clear the GIF DMA quadword count after preparing the control mask. */
         /* DEBT(FAKE): Handwritten template uses sw to control the emitted instructions. */
         __asm__ volatile("sw $0,32(%0)" : : "r"(channel), "r"(clearMode) : "memory");

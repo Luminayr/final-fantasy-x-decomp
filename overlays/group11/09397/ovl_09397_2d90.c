@@ -211,14 +211,13 @@ void func_01B03138(void)
     p = s0->sub1400;
     i = 0;
     /* DEBT(ORDER): Keep i live at this point to preserve instruction scheduling. */
-    __asm__("" : "+r"(vp), "+r"(one), "+r"(i));
     v[3] = 1.0f;
     do {
         /* DEBT(REG): Keep t in $7 to avoid an extra move. */
         register u_long128 t __asm__("$7") = *(const volatile u_long128 *)vp;
         p->q00 = t;
         /* DEBT(ORDER): Preserve the boundary between the preceding and following updates. */
-        __asm__ volatile("" : : : "memory");
+        __asm__ volatile("" : "+r"(vp), "+r"(one), "+r"(i) :  : "memory");
         p->w28 = one;
         p->f20 = 0.0f;
         p->w30 = 0;

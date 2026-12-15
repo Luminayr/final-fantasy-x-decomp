@@ -246,7 +246,7 @@ void func_01B02F58(Task *task)
             p1360 += 0x1360;
             q = fm15 / scale;
             packet[0].ptr = (void *)p1360;
-            __asm__ volatile("" : : "m"(packet[0].ptr));
+            __asm__ volatile("" : "+r"(p4) : "m"(packet[0].ptr));
             packet[1].ptr = pA78;
             a0g = &packet[0];
             __asm__ volatile("" : "+r"(a0g) : "m"(packet[1].ptr));
@@ -262,7 +262,6 @@ void func_01B02F58(Task *task)
     }
     case 10:
         p4 = &packet[4];
-        __asm__("" : "+r"(p4));
 case10_body:
         {
             {

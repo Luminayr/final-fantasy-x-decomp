@@ -428,7 +428,7 @@ retry:
                         ptr = (int *)((u8 *)s5 + off);
                         s8++;
                         /* DEBT(ORDER): Keep ptr live at this instruction boundary. */
-                        __asm__ volatile("" : "+r"(ptr));
+                        __asm__ volatile("" : "+r"(ptr), "+r"(r60_h), "+r"(d12a0_h), "+r"(d6f0_h));
                         *ptr = one;
                         a0_ph = 0x01B00000;
                         /* DEBT(ORDER): Keep a0_ph live at this instruction boundary. */
@@ -441,7 +441,6 @@ retry:
                             break;
                     } while (1);
                     /* DEBT(ORDER): Keep r60_h, d12a0_h, d6f0_h live at this instruction boundary. */
-                    __asm__ volatile("" : "+r"(r60_h), "+r"(d12a0_h), "+r"(d6f0_h));
                     r60 = (P6RotNode30 *)(r60_h + 0xF60);
                 } else {
                     r60_h = 0x01B00000;
@@ -576,7 +575,7 @@ retry:
                     u32 a1_h = 0x01B00000;
                     float *a1_m;
                     /* DEBT(ORDER): Keep a1_h live at this instruction boundary. */
-                    __asm__ volatile("" : "+r"(a1_h));
+                    __asm__ volatile("" : "+r"(a1_h), "+r"(sp_reg));
                     a1_m = (float *)(a1_h + 0x1340);
                     /* DEBT(ORDER): Keep a1_m live at this instruction boundary. */
                     __asm__ volatile("" : "+r"(a1_m));
@@ -594,7 +593,6 @@ retry:
                         dot = func_002DCEA0(stk.direction, a1_r);
                         lim = -0.9f;
                         /* DEBT(ORDER): Keep sp_reg live at this instruction boundary. */
-                        __asm__ volatile("" : "+r"(sp_reg));
                         if (dot <= lim) {
                             MsgBuf *s0;
                             int rotationStride;
@@ -742,13 +740,12 @@ retry:
                                 __asm__("" : "+r"(v1_b), "+r"(a1_p));
                                 /* DEBT(ORDER): Keep a1_p live at this instruction boundary. */
                                 /* DEBT(FAKE): Model the implicit mflo into v0 after setting the particle arguments. */
-                                __asm__ volatile("" : "=r"(xf_v0) : "r"(v1_b), "r"(a1_p), "r"(a2_p), "r"(a3_1), "l"(xf), "r"(a0_b));
                                 stk.u.part.transform = xf_v0;
                                 /* DEBT(ORDER): Finish storing stk.u.part.transform before continuing setup. */
                                 __asm__ volatile("" : : "m"(stk.u.part.transform));
                                 t0_p = D_01B0CB7C;
                                 /* DEBT(ORDER): Keep t0_p live at this instruction boundary. */
-                                __asm__ volatile("" : "+r"(t0_p));
+                                __asm__ volatile("" : "=r"(xf_v0), "+r"(t0_p) : "r"(v1_b), "r"(a1_p), "r"(a2_p), "r"(a3_1), "l"(xf), "r"(a0_b));
                                 /* DEBT(ORDER): Reload the transform pointer from the outgoing message. */
                                 a0_xf = *(P6Obj150 *volatile *)&stk.u.part.transform;
                                 v0_1 = 1;

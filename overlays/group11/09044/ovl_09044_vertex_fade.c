@@ -80,7 +80,6 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState *stateArg)
     VU0_OP("vmove.xyzw $vf28, $vf0");
     wordMask = 0xffffffffUL;
     /* DEBT(ORDER): Require wordMask at this point to constrain instruction scheduling. */
-    __asm__("" : : "r"(wordMask));
     matrix = part->matrix;
     VU0_LQC2(24, 0, matrix);
     VU0_LQC2(25, 16, matrix);
@@ -104,7 +103,7 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState *stateArg)
     MIPS_MTC1(scale, bits);
     part->activeSource = part->source;
     /* DEBT(ORDER): Keep count live across this point. The memory clobber also constrains loads and stores. */
-    __asm__ volatile("" : "+r"(count) : : "memory");
+    __asm__ volatile("" : "+r"(count) : "r"(wordMask) : "memory");
     while (count > 0) {
         unsigned long transformed;
         union { u32 bits; float y; } coordinate;

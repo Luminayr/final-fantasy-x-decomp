@@ -149,7 +149,6 @@ case_21:
                 frame.u.m0[1] = D_01B00D00;
                 func_01B14B40(frame.u.m0);
                 stride = 0x38;
-                __asm__("" : "+r"(stride) : "r"(s7), "r"(s7), "r"(s7));
 
                 frame.u.m0[0] = s7;
                 frame.u.m0[1] = s0 + 0x20;
@@ -174,7 +173,7 @@ case_21:
                     register u8 *ac0 __asm__("$2");
                     w = MsGetChrWidth(*(int *)(s7 + 0x54));
                     inv60 = (1.0f / 60.0f);
-                    __asm__("" : "+f"(w), "+f"(inv60) : : "memory");
+                    __asm__("" : "+r"(stride), "+f"(w), "+f"(inv60) : "r"(s7) : "memory");
                     frame.u.s.m1.w[0] = s2;
                     ac0 = D_01B00AC0;
                     __asm__("" : "+r"(ac0));

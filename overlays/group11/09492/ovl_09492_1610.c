@@ -134,7 +134,6 @@ void func_01B01610(TargetMotion *motion)
         /* DEBT(REG): Keep the center in s5 across distance queries. */
         register float *center __asm__("$21");
         /* DEBT(ORDER): Prepare the destination before loading the target position. */
-        __asm__("" : "+r"(approach));
         COPY_VEC4_B(approach, target);
         {
             float d = TargetClearance(func_01B02DA0(targetId));
@@ -145,7 +144,7 @@ void func_01B01610(TargetMotion *motion)
             {
                 float one = 1.0f;
                 /* DEBT(ORDER): Load the homogeneous coordinate before forming the offset address. */
-                __asm__ volatile("" : "+f"(one));
+                __asm__ volatile("" : "+r"(approach), "+f"(one));
                 offset = vectors.offset;
                 /* DEBT(ORDER): Keep the offset pointer live with the unit constant. */
                 vectors.offset[1] = 0.0f;
