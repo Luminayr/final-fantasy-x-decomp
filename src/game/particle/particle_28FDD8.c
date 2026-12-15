@@ -169,45 +169,13 @@ void func_00290550(ScriptWork *base, T6_PrEnt *ctx)
 void func_00290578(ScriptWork *base, TailKey *ev, T6_PrEnt *ctx)
 {
     TailWork *w;
-    Vec4 *p;
-    int n;
-    Vec4 v;
 
     if (D_006A3BC4 != 0) {
         return;
     }
     w = SLOT_WORK(TailWork, base, ctx, 0);
-    if (base->frameTime == 0) {
-        p = w->points;
-        func_002DD0B0(&v, &base->position.vector);
-        v.w = 1.0f;
-        for (n = 28; n > 0; n--) {
-            func_002DD0B0(p, &v);
-            p++;
-        }
-    }
-    if (w->index == 0) {
-        w->index = 28;
-    }
-    w->index--;
-    func_00282798(&w->points[w->index], &base->position.vector);
-    /* Apply acceleration before advancing each color channel. */
-    w->colors.startVelocity[0] += w->colors.startAcceleration[0];
-    w->colors.start[0] += w->colors.startVelocity[0];
-    w->colors.startVelocity[1] += w->colors.startAcceleration[1];
-    w->colors.start[1] += w->colors.startVelocity[1];
-    w->colors.startVelocity[2] += w->colors.startAcceleration[2];
-    w->colors.start[2] += w->colors.startVelocity[2];
-    w->colors.startVelocity[3] += w->colors.startAcceleration[3];
-    w->colors.start[3] += w->colors.startVelocity[3];
-    w->colors.endVelocity[0] += w->colors.endAcceleration[0];
-    w->colors.end[0] += w->colors.endVelocity[0];
-    w->colors.endVelocity[1] += w->colors.endAcceleration[1];
-    w->colors.end[1] += w->colors.endVelocity[1];
-    w->colors.endVelocity[2] += w->colors.endAcceleration[2];
-    w->colors.end[2] += w->colors.endVelocity[2];
-    w->colors.endVelocity[3] += w->colors.endAcceleration[3];
-    w->colors.end[3] += w->colors.endVelocity[3];
+    tailRecordPoint(base, w);
+    tailStepColors(&w->colors, TAIL_ACCELERATION_FIRST);
     if (base->frameTime == ev->frame) {
         tailApplyDelta(w, ev);
     }
@@ -239,21 +207,13 @@ void func_002908D0(ScriptWork *base, TailMatrixKey *ev, T6_PrEnt *ctx)
     float seg;
     float rest;
     float r;
-    /* A GNU C nested function: buf, base and mng live in the frame (0x120, 0x124, 0x128) because it reads them, and
-     * buf is read again for every row.  DEBT(CAST): the rows are stored through an integer address, which is what
-     * makes the compiler reload buf after each store.  The first load of the saved ring state (buf->save) in
-     * VU0_TAIL_SETUP reads the fresh, unwritten scratch block, as the original does; VU0_TAIL_LOAD_RING replaces
-     * those registers before they are used. */
+    /* The nested function captures buf, base and mng at 0x120..0x128.
+     * VU0_TAIL_LOAD_RING replaces the initial scratch values loaded by
+     * VU0_TAIL_SETUP before the renderer uses them. */
     inline void setup(void)
     {
-        *(u_long128 *)(u32)&buf->view[0] = ((u_long128 *)D_006A39B0)[0];
-        *(u_long128 *)(u32)&buf->view[1] = ((u_long128 *)D_006A39B0)[1];
-        *(u_long128 *)(u32)&buf->view[2] = ((u_long128 *)D_006A39B0)[2];
-        *(u_long128 *)(u32)&buf->view[3] = ((u_long128 *)D_006A39B0)[3];
-        *(u_long128 *)(u32)&buf->proj[0] = ((u_long128 *)D_006A3A70)[0];
-        *(u_long128 *)(u32)&buf->proj[1] = ((u_long128 *)D_006A3A70)[1];
-        *(u_long128 *)(u32)&buf->proj[2] = ((u_long128 *)D_006A3A70)[2];
-        *(u_long128 *)(u32)&buf->proj[3] = ((u_long128 *)D_006A3A70)[3];
+        TAIL_COPY_MATRIX(buf->view, D_006A39B0);
+        TAIL_COPY_MATRIX(buf->proj, D_006A3A70);
         buf->out[0].w = 0.0f;
         buf->out[1].w = 0.0f;
         VU0_TAIL_SETUP(buf, base->m10, mng->pose.scale);
@@ -313,7 +273,7 @@ void func_002908D0(ScriptWork *base, TailMatrixKey *ev, T6_PrEnt *ctx)
     idx++;
     func_002DD0B0(&wk.previous, &wk.current);
     rest = step;
-    if (idx0 == 27) {
+    if (idx0 == TAIL_POINTS - 1) {
         idx = 0;
     }
     func_002DD0B0(&wk.next, &pts[idx]);
@@ -370,7 +330,7 @@ void func_002908D0(ScriptWork *base, TailMatrixKey *ev, T6_PrEnt *ctx)
             /* DEBT(ORDER): the old index in a variable of its own gives the original's move/xori/addiu order */
             old = idx;
             idx++;
-            if (old == 27) {
+            if (old == TAIL_POINTS - 1) {
                 idx = 0;
             }
             if (idx == idx0) {
@@ -396,18 +356,11 @@ void func_00291090(ScriptWork *base, T6_PrEnt *ctx)
 {
     TailStorage *w = SLOT_WORK(TailStorage, base, ctx, 0);
 
-    w->trail.index = 0;
-    w->trail.unk1F4 = 0;
-    w->trail.time = 0;
-    w->trail.seed = func_002EFD78();
-    tailClearColors(w);
+    tailReset(w, 1);
 }
 
 void func_002910E8(ScriptWork *base, T6_PrEnt *ctx) {
     TailStorage *w = SLOT_WORK(TailStorage, base, ctx, 0);
 
-    w->trail.index = 0;
-    w->trail.unk1F4 = 0;
-    w->trail.time = 0;
-    tailClearColors(w);
+    tailReset(w, 0);
 }

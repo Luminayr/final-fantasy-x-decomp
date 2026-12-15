@@ -20,9 +20,14 @@ typedef struct TailColors {
     u16 endVelocity[4], endAcceleration[4];
 } TailColors;
 
+enum {
+    TAIL_POINTS = 28,
+    TAIL_HAZE_POINTS = 27
+};
+
 typedef struct TailWork {
     TailColors colors;
-    Vec4 points[28];
+    Vec4 points[TAIL_POINTS];
     s32 time;
     s16 unk1F4;
     u16 seed;
@@ -31,7 +36,7 @@ typedef struct TailWork {
 
 typedef struct TailHazeWork {
     TailColors colors;
-    Vec4 points[27];
+    Vec4 points[TAIL_HAZE_POINTS];
     ParticleFadeWork offset;
     s32 time;
     s16 unk1F0;
@@ -85,6 +90,15 @@ typedef struct TailBuf {
 
 extern float eff_sin_t[];
 
+/* DEBT(CAST): integer row addresses keep the original reload of the
+ * captured buffer pointer after each quadword store. */
+#define TAIL_COPY_MATRIX(rows, source) { \
+    *(u_long128 *)(u32)&(rows)[0] = ((u_long128 *)(source))[0]; \
+    *(u_long128 *)(u32)&(rows)[1] = ((u_long128 *)(source))[1]; \
+    *(u_long128 *)(u32)&(rows)[2] = ((u_long128 *)(source))[2]; \
+    *(u_long128 *)(u32)&(rows)[3] = ((u_long128 *)(source))[3]; \
+}
+
 static inline void tailClearColors(TailStorage *w)
 {
     w->colorGroups[0] = 0;
@@ -121,6 +135,67 @@ static inline void tailApplyDelta(TailWork *w, const TailKey *key)
     w->colors.endAcceleration[1] += key->delta.endAcceleration[1];
     w->colors.endAcceleration[2] += key->delta.endAcceleration[2];
     w->colors.endAcceleration[3] += key->delta.endAcceleration[3];
+}
+
+static inline void tailReset(TailStorage *w, int randomize)
+{
+    w->trail.index = 0;
+    w->trail.unk1F4 = 0;
+    w->trail.time = 0;
+    if (randomize) {
+        w->trail.seed = func_002EFD78();
+    }
+    tailClearColors(w);
+}
+
+static inline void tailRecordPoint(ScriptWork *base, TailWork *work)
+{
+    if (base->frameTime == 0) {
+        Vec4 initial;
+        Vec4 *p = work->points;
+        int i;
+
+        func_002DD0B0(&initial, &base->position.vector);
+        initial.w = 1.0f;
+        for (i = TAIL_POINTS; i > 0; i--, p++) {
+            func_002DD0B0(p, &initial);
+        }
+    }
+    if (work->index == 0) {
+        work->index = TAIL_POINTS;
+    }
+    work->index--;
+    func_00282798(&work->points[work->index], &base->position.vector);
+}
+
+/* Matrix and haze trails apply acceleration before adding velocity.
+ * The basic trail adds the previous velocity first. */
+enum TailColorOrder {
+    TAIL_COLOR_FIRST,
+    TAIL_ACCELERATION_FIRST
+};
+
+static inline void tailStepChannel(u16 *value, u16 *velocity, u16 *acceleration, enum TailColorOrder order)
+{
+    if (order == TAIL_ACCELERATION_FIRST) {
+        *velocity += *acceleration;
+        *value += *velocity;
+    } else {
+        *value += *velocity;
+        *velocity += *acceleration;
+    }
+}
+
+static inline void tailStepColors(TailColors *c, enum TailColorOrder order)
+{
+    tailStepChannel(&c->start[0], &c->startVelocity[0], &c->startAcceleration[0], order);
+    tailStepChannel(&c->start[1], &c->startVelocity[1], &c->startAcceleration[1], order);
+    tailStepChannel(&c->start[2], &c->startVelocity[2], &c->startAcceleration[2], order);
+    tailStepChannel(&c->start[3], &c->startVelocity[3], &c->startAcceleration[3], order);
+    tailStepChannel(&c->end[0], &c->endVelocity[0], &c->endAcceleration[0], order);
+    tailStepChannel(&c->end[1], &c->endVelocity[1], &c->endAcceleration[1], order);
+    tailStepChannel(&c->end[2], &c->endVelocity[2], &c->endAcceleration[2], order);
+    tailStepChannel(&c->end[3], &c->endVelocity[3], &c->endAcceleration[3], order);
 }
 
 #endif
