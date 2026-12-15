@@ -147,11 +147,6 @@ void func_0026C5A8(void *dst, s32 *angles)
     VU0_ABM_MUL_MATRIX(dst, m.combined, m.third);
 }
 
-typedef struct ScriptPosition {
-    s64 xy;
-    float z, w;
-} ScriptPosition;
-
 /* Script slots 0, 1 and 2 hold translation, Euler angles and scale. */
 #define RESOLVE_TRANSFORM(o, slots, position, angles, scale) { \
     int scaleOffset = (slots)[2] + (int)sizeof(*(o)); \
@@ -160,7 +155,7 @@ typedef struct ScriptPosition {
     (angles) = (slots)[1]; \
     (scale) = (Vec4 *)((char *)(o) + scaleOffset); \
     (angles) += sizeof(*(o)); \
-    (position) = (ScriptPosition *)((char *)(o) + positionOffset); \
+    (position) = (ScriptTranslation *)((char *)(o) + positionOffset); \
     /* DEBT(ORDER): finish resolving the scale and position before the angle address. */ \
     __asm__("" : "+r"(scale), "+r"(position), "+r"(angles)); \
 }
@@ -181,7 +176,7 @@ typedef struct ScriptPosition {
 static inline void applyScriptTransform(ScriptWork *o, T6_PrEnt *ctx, void (*rotate)(void *, s32 *))
 {
     /* DEBT(REG): retain the position in s0 across the rotation call. */
-    register ScriptPosition *position __asm__("$16");
+    register ScriptTranslation *position __asm__("$16");
     Vec4 *scale;
     /* DEBT(REG): use s3 for the basis passed to the VU operations. */
     register Vec4 *basis __asm__("$19");
@@ -193,45 +188,48 @@ static inline void applyScriptTransform(ScriptWork *o, T6_PrEnt *ctx, void (*rot
     RESOLVE_TRANSFORM(o, slots, position, angles, scale);
     rotate(basis, (s32 *)((char *)o + angles));
     SCALE_SCRIPT_BASIS(basis, scale);
-    /* DEBT(CAST): copy x and y together without overwriting w. */
-    *(s64 *)&o->position = position->xy;
-    o->position.z = position->z;
+    {
+        s64 xy = position->xy;
+        float z = position->z;
+        o->position.paired.xy = xy;
+        o->position.paired.z = z;
+    }
 }
 
-void func_0026C6F8(ScriptWork *o, void *key, T6_PrEnt *ctx)
+void func_0026C6F8(ScriptWork *o, PropertyEvent *event, T6_PrEnt *ctx)
 {
     applyScriptTransform(o, ctx, pppGetRotMatrixXYZ);
 }
 
-void func_0026C7A0(ScriptWork *o, void *key, T6_PrEnt *ctx)
+void func_0026C7A0(ScriptWork *o, PropertyEvent *event, T6_PrEnt *ctx)
 {
     applyScriptTransform(o, ctx, func_0026C068);
 }
 
-void func_0026C848(ScriptWork *o, void *key, T6_PrEnt *ctx)
+void func_0026C848(ScriptWork *o, PropertyEvent *event, T6_PrEnt *ctx)
 {
     applyScriptTransform(o, ctx, func_0026C308);
 }
 
-void func_0026C8F0(ScriptWork *o, void *key, T6_PrEnt *ctx)
+void func_0026C8F0(ScriptWork *o, PropertyEvent *event, T6_PrEnt *ctx)
 {
     applyScriptTransform(o, ctx, func_0026C1B8);
 }
 
-void func_0026C998(ScriptWork *o, void *key, T6_PrEnt *ctx)
+void func_0026C998(ScriptWork *o, PropertyEvent *event, T6_PrEnt *ctx)
 {
     applyScriptTransform(o, ctx, func_0026C458);
 }
 
-void func_0026CA40(ScriptWork *o, void *key, T6_PrEnt *ctx)
+void func_0026CA40(ScriptWork *o, PropertyEvent *event, T6_PrEnt *ctx)
 {
     applyScriptTransform(o, ctx, func_0026C5A8);
 }
 
-void func_0026CAE8(ScriptWork *o, void *key, T6_PrEnt *ctx)
+void func_0026CAE8(ScriptWork *o, PropertyEvent *event, T6_PrEnt *ctx)
 {
-    Vec4 local[4] __attribute__((aligned(16)));
-    register ScriptPosition *position __asm__("$16"); /* DEBT(REG): retain the position in s0 across rotation */
+    ScriptTranslation local[4] __attribute__((aligned(16)));
+    register ScriptTranslation *position __asm__("$16"); /* DEBT(REG): retain the position in s0 across rotation */
     Vec4 *scale;
     void *result;
     int *slots;
@@ -244,12 +242,15 @@ void func_0026CAE8(ScriptWork *o, void *key, T6_PrEnt *ctx)
     RESOLVE_TRANSFORM(o, slots, position, angles, scale);
     pppGetRotMatrixXYZ(local, (s32 *)((char *)o + angles));
     SCALE_SCRIPT_BASIS(local, scale);
-    /* DEBT(CAST): paired x/y stores to the object and the first matrix row. */
-    *(s64 *)&o->position = position->xy;
-    view = D_006A39B0;
-    translation = &local[3];
-    local[3].z = position->z;
-    *(s64 *)&local[0] = position->xy;
+    {
+        s64 xy = position->xy;
+        float z = position->z;
+        o->position.paired.xy = xy;
+        view = D_006A39B0;
+        translation = &local[3];
+        local[3].z = z;
+    }
+    local[0].xy = position->xy;
     VU0_LQC2(27, 0x0, translation);
     VU0_LQC2(28, 0x0, view);
     VU0_LQC2(29, 0x10, view);
@@ -265,7 +266,7 @@ void func_0026CAE8(ScriptWork *o, void *key, T6_PrEnt *ctx)
     VU0_ABM_MUL_MATRIX(result, projection, local);
 }
 
-void func_0026CC38(ScriptWork *o, void *key, T6_PrEnt *ctx)
+void func_0026CC38(ScriptWork *o, PropertyEvent *event, T6_PrEnt *ctx)
 {
     applyScriptTransform(o, ctx, pppGetRotMatrixXYZ);
 }

@@ -2779,7 +2779,7 @@ void func_00283BA0(ScriptWork *base, Ke3BA0Key *k, T6_PrEnt *ctx)
         }
     }
     if (D_006A3BC4 == 0) {
-        func_00282798(w, &base->position);
+        func_00282798(w, &base->position.vector);
     }
 }
 
@@ -3174,7 +3174,7 @@ void func_00284638(ScriptWork *base, Ke4638Ev *ev, T6_PrEnt *ctx)
             v.z = vp->z;
         }
         func_002DCE08(&v, mat, &v);
-        func_00282810(dst1, &v, &base->position);
+        func_00282810(dst1, &v, &base->position.vector);
         if (mode != 0) {
             idx = func_00282628() % entB->n;
         } else {
@@ -3217,7 +3217,7 @@ static inline void spawnPointDirection(ScriptWork *base, ParticleDirectionKey *e
     dir = (*out)->data + ev->direction.offset;
     func_002DCE08(&v, base->m10, &v);
     func_00282798(at, &v);
-    func_002DD038(&v, &v, &base->position);
+    func_002DD038(&v, &v, &base->position.vector);
     func_002DCEC8(&v, &v);
     func_002DD068(&v, &v, ev->scale);
     func_00282798(dir, &v);
@@ -3272,7 +3272,7 @@ void func_00284B38(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork *
     dir = (*out)->data + ev->orientation.offset;
     func_002DCE08(&v, base->m10, &v);
     func_00282798(at, &v);
-    func_002DD038(&v, &v, &base->position);
+    func_002DD038(&v, &v, &base->position.vector);
     func_002DCEC8(&v, &v);
     func_00282798(dir, &v);
 }
@@ -3335,7 +3335,7 @@ void func_00284D28(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork *
     norm = (*out)->data + ev->normal.offset;
     func_002DCE08(&v, base->m10, &v);
     func_00282798(at, &v);
-    func_002DD038(&v, &v, &base->position);
+    func_002DD038(&v, &v, &base->position.vector);
     func_002DCEC8(&v, &v);
     func_00282798(norm, &v);
     func_002DD068(&v, &v, ev->scale);
@@ -3422,7 +3422,7 @@ void func_00284E70(ScriptWork *base, ParticleNormalKey *ev, T6_PrEnt *ctx)
             v.w = 1.0f;
             func_002DCE08(&v, base->m10, &v);
             func_00282798(at, &v);
-            func_002DD038(&v, &v, &base->position);
+            func_002DD038(&v, &v, &base->position.vector);
             func_002DCEC8(&v, &v);
             func_00282798(norm, &v);
             func_002DD068(&v, &v, ev->scale);

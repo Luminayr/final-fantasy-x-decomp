@@ -23,7 +23,7 @@ void func_00289808(ScriptWork *base, TailKey *arg, T6_PrEnt *ctx)
     w = SLOT_WORK(TailWork, base, ctx, 0);
     if (base->frameTime == 0) {
         Vec4 *p = w->points;
-        func_002DD0B0(&tmp, &base->position);
+        func_002DD0B0(&tmp, &base->position.vector);
         tmp.w = 1.0f;
         for (i = 28; i > 0; i--, p++) {
             func_002DD0B0(p, &tmp);
@@ -33,7 +33,7 @@ void func_00289808(ScriptWork *base, TailKey *arg, T6_PrEnt *ctx)
         w->index = 28;
     }
     w->index--;
-    func_00282798(&w->points[w->index], &base->position);
+    func_00282798(&w->points[w->index], &base->position.vector);
 
     /* This variant applies acceleration after advancing each color channel. */
     w->colors.start[0] += w->colors.startVelocity[0];
@@ -278,7 +278,7 @@ void func_0028A388(ScriptWork *base, TailHazeKey *arg, T6_PrEnt *ctx)
     w = SLOT_WORK(TailHazeWork, base, ctx, 0);
     if (base->frameTime == 0) {
         Vec4 *p = w->points;
-        func_002DD0B0(&tmp, &base->position);
+        func_002DD0B0(&tmp, &base->position.vector);
         tmp.w = 1.0f;
         for (i = 27; i > 0; i--, p++) {
             func_002DD0B0(p, &tmp);
@@ -288,7 +288,7 @@ void func_0028A388(ScriptWork *base, TailHazeKey *arg, T6_PrEnt *ctx)
         w->index = 27;
     }
     w->index--;
-    func_00282798(&w->points[w->index], &base->position);
+    func_00282798(&w->points[w->index], &base->position.vector);
 
     w->colors.startVelocity[0] += w->colors.startAcceleration[0];
     /* This variant applies acceleration after advancing each color channel. */

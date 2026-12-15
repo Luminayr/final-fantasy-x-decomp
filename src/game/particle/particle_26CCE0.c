@@ -21,9 +21,9 @@ void func_0026CCE8(ScriptWork *base, int a, T6_PrEnt *ctx)
     base->m10[0].x = scale->x;
     base->m10[1].y = scale->y;
     base->m10[2].z = scale->z;
-    base->position.x = trans->x;
-    base->position.y = trans->y;
-    base->position.z = trans->z;
+    base->position.vector.x = trans->x;
+    base->position.vector.y = trans->y;
+    base->position.vector.z = trans->z;
 }
 
 typedef struct ParentTransformKey {
@@ -36,7 +36,7 @@ void func_0026CD70(ScriptWork *base, ParentTransformKey *key) {
     Vec4 *m;
 
     if (key->classIndex != 0xFFFFFFFF) {
-        v = &base->position;
+        v = &base->position.vector;
         m = base->user->m10;
         VU0_LQC2(27, 0, v);
         VU0_LQC2(28, 0, m);
@@ -55,9 +55,9 @@ void func_0026CDC0(ScriptWork *o, void *unused, T6_PrEnt *ctx) {
     R6Vec3 *w = SLOT_WORK(R6Vec3, o, ctx, 0);
 
     func_002DD128(o->m10);
-    o->position.x = w->x;
-    o->position.y = w->y;
-    o->position.z = w->z;
+    o->position.vector.x = w->x;
+    o->position.vector.y = w->y;
+    o->position.vector.z = w->z;
 }
 
 typedef struct ParticleScaleKey {
@@ -146,7 +146,7 @@ void func_0026D0B8(ScriptWork *o)
     func_002DD068(o->m50[0], &o->m10[0], mgr->pose.scale[0]);
     func_002DD068(o->m50[1], &o->m10[1], mgr->pose.scale[1]);
     func_002DD068(o->m50[2], &o->m10[2], mgr->pose.scale[2]);
-    func_002DCE08(o->m50[3], D_006A39B0, &o->position);
+    func_002DCE08(o->m50[3], D_006A39B0, &o->position.vector);
     func_002DCE38(o->m50, D_006A3A70, o->m50);
 }
 
@@ -159,7 +159,7 @@ void func_0026D148(ScriptWork *o)
     func_002DD068(o->m50[0], &o->m10[0], mgr->pose.scale[0]);
     func_002DD068(o->m50[1], &o->m10[1], mgr->pose.scale[1]);
     func_002DD068(o->m50[2], &o->m10[2], mgr->pose.scale[2]);
-    func_002DD050(o->m50[3], &o->position, mgr->pose.scale);
+    func_002DD050(o->m50[3], &o->position.vector, mgr->pose.scale);
     o->m50[3][0] += D_006A39B0[3].x;
     o->m50[3][1] += D_006A39B0[3].y;
     o->m50[3][2] += D_006A39B0[3].z;
@@ -215,7 +215,7 @@ void func_0026D310(ScriptWorkRows *storage)
     storage->rows[offsetof(ScriptWork, m50[3]) / sizeof(u_long128)] =
         storage->rows[offsetof(ScriptWork, position) / sizeof(u_long128)];
     func_002DCE38(output, D_006A3AF0, output);
-    func_002DCE08(work->m50[3], D_006A3AB0, &work->position);
+    func_002DCE08(work->m50[3], D_006A3AB0, &work->position.vector);
 }
 
 void func_0026D3A8(ScriptWork *base, ParticleModelKey *param, T6_PrEnt *ctx)

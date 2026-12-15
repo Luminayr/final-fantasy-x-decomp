@@ -209,7 +209,7 @@ void func_00290578(ScriptWork *base, TailKey *ev, T6_PrEnt *ctx)
     w = SLOT_WORK(TailWork, base, ctx, 0);
     if (base->frameTime == 0) {
         p = w->points;
-        func_002DD0B0(&v, &base->position);
+        func_002DD0B0(&v, &base->position.vector);
         v.w = 1.0f;
         for (n = 28; n > 0; n--) {
             func_002DD0B0(p, &v);
@@ -220,7 +220,7 @@ void func_00290578(ScriptWork *base, TailKey *ev, T6_PrEnt *ctx)
         w->index = 28;
     }
     w->index--;
-    func_00282798(&w->points[w->index], &base->position);
+    func_00282798(&w->points[w->index], &base->position.vector);
     /* Apply acceleration before advancing each color channel. */
     w->colors.startVelocity[0] += w->colors.startAcceleration[0];
     w->colors.start[0] += w->colors.startVelocity[0];

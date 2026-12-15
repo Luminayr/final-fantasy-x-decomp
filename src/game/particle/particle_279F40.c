@@ -83,10 +83,10 @@ void func_00279F40(ScriptWork *base, ParticleModelKey *key, T6_PrEnt *ctx)
 
     {
         register float p0 __asm__("$f1") = pos->x; /* DEBT(REG): load translation X into f1 before copying Y and Z. */
-        base->position.x = p0;
+        base->position.vector.x = p0;
     }
-    base->position.y = pos->y;
-    base->position.z = pos->z;
+    base->position.vector.y = pos->y;
+    base->position.vector.z = pos->z;
     func_002DCE38(base->m50, D_006A3AB0, mat);
 }
 
@@ -219,13 +219,13 @@ void func_0027A3F0(ScriptWork *frame, ParticleShapeKey *key, T6_PrEnt *ctx)
     }
     frame->m10[1].y = scaleY;
     frame->m10[2].z = scale->z;
-    frame->position.x = position->x;
-    frame->position.y = position->y;
-    frame->position.z = position->z;
+    frame->position.vector.x = position->x;
+    frame->position.vector.y = position->y;
+    frame->position.vector.z = position->z;
     func_002DD068(frame->m50[0], matrix, manager->pose.scale[0]);
     func_002DD068(frame->m50[1], &frame->m10[1], manager->pose.scale[1]);
     func_002DD068(frame->m50[2], &frame->m10[2], manager->pose.scale[2]);
-    func_002DCE08(frame->m50[3], D_006A39B0, &frame->position);
+    func_002DCE08(frame->m50[3], D_006A39B0, &frame->position.vector);
     func_002DCE38(frame->m50, D_006A3A70, frame->m50);
 }
 

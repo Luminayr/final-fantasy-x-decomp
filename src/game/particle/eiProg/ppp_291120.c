@@ -230,19 +230,19 @@ void pppKeOfsMatXYZ(ScriptWork *base, void *event, T6_PrEnt *ctx)
     center = &work->center;
     zero = 0.0f;
     offset = &work->pivotOffset;
-    base->position.w = one;
+    base->position.vector.w = one;
     sum = &pivot;
     __asm__ volatile("" : "+r"(offset), "+r"(sum), "+f"(zero) :  : "memory"); /* DEBT(ORDER): set W before clearing XYZ. */
-    base->position.x = zero;
-    base->position.z = zero;
+    base->position.vector.x = zero;
+    base->position.vector.z = zero;
     __asm__ volatile("" : "+f"(zero) : "r"(sum), "r"(center), "r"(offset) : "memory"); /* DEBT(ORDER): store y in the vector add delay slot. */
-    base->position.y = zero;
+    base->position.vector.y = zero;
     func_002DD020(sum, center, offset);
     func_002DCE08(&transformed, matrix, &pivot);
-    base->position.x = (pivot.x + work->translation.x) - transformed.x;
-    base->position.y = (pivot.y + work->translation.y) - transformed.y;
-    base->position.z = (pivot.z + work->translation.z) - transformed.z;
-    base->position.w = one;
+    base->position.vector.x = (pivot.x + work->translation.x) - transformed.x;
+    base->position.vector.y = (pivot.y + work->translation.y) - transformed.y;
+    base->position.vector.z = (pivot.z + work->translation.z) - transformed.z;
+    base->position.vector.w = one;
 }
 
 /* Events add to the motion before the current frame is integrated. */
@@ -589,7 +589,7 @@ void func_002928A0(ScriptWork *base, ScriptWorkRef *param, float *out)
         register T6_ColMgr *mng __asm__("$4") = ppvMng; /* DEBT(REG): reuse a0 for the class table lookup after saving the object */
         src = (PointLightWork *)(mng->classes[param->classIndex].first->data + param->offset);
     }
-    b40 = &base->position;
+    b40 = &base->position.vector;
     p = src->pos;
     col = src->color;
     pos[0] = p->x;

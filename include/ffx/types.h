@@ -1896,13 +1896,24 @@ typedef union AtelVarRef {
 typedef struct T6_LtPt { s16 x; s16 y; s16 z; } T6_LtPt;
 
 /* Property slots start at offset 0xA0 from the script object. */
+/* Transform callbacks copy XY as a pair and leave W untouched. */
+typedef struct ScriptTranslation {
+    s64 xy;
+    float z, w;
+} ScriptTranslation;
+
+typedef union ScriptPosition {
+    Vec4 vector;
+    ScriptTranslation paired;
+} ScriptPosition;
+
 struct ScriptWork {
     struct ScriptWork *next;
     struct ScriptWork *user;    /* script that spawned this object */
     struct T6_PrCls *cls;
     s32 frameTime;              /* advances by 0x1000 per unpaused frame */
     Vec4 m10[3];                /* basis vectors of the local transform */
-    Vec4 position;              /* 0x40: translation of the local transform */
+    ScriptPosition position;    /* 0x40: translation of the local transform */
     float m50[4][4];
     T6_LtPt *pts;               /* 0x90: optional point table override */
     void *normals;              /* 0x94: optional normal table override */

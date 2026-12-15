@@ -36,7 +36,7 @@ void func_0028D7D0(ScriptWork *base, void *msg, T6_PrEnt *ctx)
     func_002DD068(base->m50[0], &base->m10[0], mgr->pose.scale[0]);
     func_002DD068(base->m50[1], &base->m10[1], mgr->pose.scale[1]);
     func_002DD068(base->m50[2], &base->m10[2], mgr->pose.scale[2]);
-    func_002DCE08(base->m50[3], D_006A39B0, &base->position);
+    func_002DCE08(base->m50[3], D_006A39B0, &base->position.vector);
     func_002DD0C0(dst, base->m50);
     func_002DCE38(base->m50, D_006A3A70, base->m50);
 }
@@ -72,7 +72,7 @@ void func_0028D888(ScriptWork *base, void *msg, T6_PrEnt *ctx)
     base->m10[0].x = scl->x;
     base->m10[1].y = scl->y;
     base->m10[2].z = scl->z;
-    func_002DD0B0(&base->position, &m->x);
+    func_002DD0B0(&base->position.vector, &m->x);
 }
 
 void func_0028D990(ScriptWork *base, void *msg, T6_PrEnt *ctx)
@@ -83,7 +83,7 @@ void func_0028D990(ScriptWork *base, void *msg, T6_PrEnt *ctx)
     func_002DD068(base->m50[0], &base->m10[0], mgr->pose.scale[0]);
     func_002DD068(base->m50[1], &base->m10[1], mgr->pose.scale[1]);
     func_002DD068(base->m50[2], &base->m10[2], mgr->pose.scale[2]);
-    func_002DCE08(base->m50[3], D_006A39B0, &base->position);
+    func_002DCE08(base->m50[3], D_006A39B0, &base->position.vector);
     func_002DCE38(base->m50, D_006A3A70, base->m50);
 }
 
@@ -100,7 +100,7 @@ void func_0028DA50(ScriptWork *base, void *msg, T6_PrEnt *ctx)
     func_002DD068(base->m50[0], &base->m10[0], mgr->pose.scale[0]);
     func_002DD068(base->m50[1], &base->m10[1], mgr->pose.scale[1]);
     func_002DD068(base->m50[2], &base->m10[2], mgr->pose.scale[2]);
-    func_002DCE08(base->m50[3], D_006A39B0, &base->position);
+    func_002DCE08(base->m50[3], D_006A39B0, &base->position.vector);
     func_002DCE38(base->m50, D_006A3A70, base->m50);
 }
 

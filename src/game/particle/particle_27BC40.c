@@ -639,9 +639,9 @@ void func_0027D888(ScriptWork *o, ParticleTransformKey *k, T6_PrEnt *ctx)
     func_002DD068(m[1], &o->m10[1], k->local.scale.y);
     func_002DD068(m[2], &o->m10[2], k->local.scale.z);
     cam = (float *)D_006A3930;
-    m[3][0] = o->position.x - cam[12];
-    m[3][1] = o->position.y - cam[13];
-    m[3][2] = o->position.z - cam[14];
+    m[3][0] = o->position.vector.x - cam[12];
+    m[3][1] = o->position.vector.y - cam[13];
+    m[3][2] = o->position.vector.z - cam[14];
     m[3][3] = 1.0f;
     switch (k->local.mode) {
     case 0:

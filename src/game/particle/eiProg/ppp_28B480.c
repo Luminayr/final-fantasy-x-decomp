@@ -28,10 +28,10 @@ void pppKeLnsLpDraw(ScriptWork *base, ParticleLensMessage *msg, T6_PrEnt *ctx)
         func_002DCE08(v.f32, base->m10, v.f32);
         func_00282798(&w->direction, v.f32);
     }
-    w->position[0] = base->position.x;
-    w->position[1] = base->position.y;
-    w->position[2] = base->position.z;
-    req.position = &base->position;
+    w->position[0] = base->position.vector.x;
+    w->position[1] = base->position.vector.y;
+    w->position[2] = base->position.vector.z;
+    req.position = &base->position.vector;
     req.view = D_006A39B0;
     req.projection = D_006A3A70;
     req.work = w;
@@ -923,9 +923,9 @@ void func_0028D250(ScriptWork *o)
     func_002DCEC8(rot[0], &p->m10[0]);
     func_002DCEC8(rot[1], &p->m10[1]);
     func_002DCEC8(rot[2], &p->m10[2]);
-    func_002DCE08(&pos, p->m10, &o->position);
+    func_002DCE08(&pos, p->m10, &o->position.vector);
     func_002DCE38(o->m10, rot, o->m10);
-    func_002DD0B0(&o->position, &pos);
+    func_002DD0B0(&o->position.vector, &pos);
 }
 
 u32 func_002ECF38(float v);
