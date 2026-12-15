@@ -312,7 +312,7 @@ int func_001370C0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     vz.real = AtelGetRealVarAdrs(a, vz.id);
     vy.real = AtelGetRealVarAdrs(a, vy.id);
     vx.real = AtelGetRealVarAdrs(a, vx.id);
-    chr = AtelGetBasicWork(id)->ptr9C;
+    chr = AtelGetBasicWork(id)->character;
     if (chr == 0) {
         *vz.real = 0;
         *vy.real = 0;

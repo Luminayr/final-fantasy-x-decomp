@@ -398,9 +398,9 @@ void AtelInitBasicWork(AtelBasicInitInfo *arg, int clearMyWork)
     a->w40 = 0xFFFFFFFF;
     a->f94 = 1.0f;
     a->systemEntries = 0;
-    a->stateAA = 0;
-    a->hA8 = 0;
-    a->ptr9C = 0;
+    a->bindingType = ATEL_BIND_NONE;
+    a->bindingId = 0;
+    a->character = 0;
     a->frameAccumulator = 0;
     a->cameraHandle = 0;
     a->config.bytes.bAD = 0;
@@ -842,12 +842,12 @@ void AtelUcOff(void)
         if (type == 1) {
             Actor *a = AtelGetBasicWork(i);
             ActorState *pos = AtelGetPosWorkAdrs(a);
-            if (a->stateAA == type) {
+            if (a->bindingType == type) {
                 if (a->flags34.w & 0x20) {
                     a->flags34.b.b5 = 0;
                     pos->speed = 0.0f;
-                    if (a->ptr9C) {
-                        Ch_SetSp(a->ptr9C, 0.0f);
+                    if (a->character) {
+                        Ch_SetSp(a->character, 0.0f);
                     }
                 }
             }
@@ -873,10 +873,10 @@ void AtelUcOn(void)
                 } else {
                     ok = (a->flags34.u >> 9) & 1;
                 }
-                if (a->stateAA == 1 && a->w40 != 0xFFFFFFFFL && ok) {
+                if (a->bindingType == ATEL_BIND_CHARACTER && a->w40 != 0xFFFFFFFFL && ok) {
                     a->flags34.b.b5 = 1;
-                    if (a->id == D_0058E3D8->controlledActorId && a->ptr9C) {
-                        Sg_SetPlayer(a->ptr9C);
+                    if (a->id == D_0058E3D8->controlledActorId && a->character) {
+                        Sg_SetPlayer(a->character);
                         set = 1;
                     }
                 }

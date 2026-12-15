@@ -1564,6 +1564,15 @@ typedef struct AtelParticleBinding {
     AtelPosition position;
 } AtelParticleBinding;
 
+/* Binding 3 also stores an ID, but its target type is unknown. */
+enum {
+    ATEL_BIND_NONE = 0,
+    ATEL_BIND_CHARACTER = 1,
+    ATEL_BIND_CAMERA = 2,
+    ATEL_BIND_GROUP = 4,
+    ATEL_BIND_DOBJ = 5
+};
+
 typedef struct Actor {
     /* 0x000 */ ActorHdr *hdr;
     /* 0x004 */ ScrBlobQ *blob;
@@ -1613,11 +1622,11 @@ typedef struct Actor {
     /* 0x090 */ AtelSignal *activeSignal;
     /* 0x094 */ float f94;
     /* 0x098 */ float frameAccumulator;
-    /* 0x09C */ Chr *ptr9C;
-    /* 0x0A0 */ s32 wA0; /* hide-event state saved by AtelEventRemoveForBattle */
-    /* 0x0A4 */ s32 wA4; /* DEBT(NAME): argument passed to func_00102288. */
-    /* 0x0A8 */ u16 hA8;
-    /* 0x0AA */ u8 stateAA;
+    /* 0x09C */ Chr *character;
+    /* 0x0A0 */ s32 savedHideEvent; /* hide-event state saved by AtelEventRemoveForBattle */
+    /* 0x0A4 */ Chr *savedCharacter;
+    /* 0x0A8 */ u16 bindingId;
+    /* 0x0AA */ u8 bindingType;
     /* 0x0AB */ u8 systemEventMask;
     /* 0x0AC */ union {
         u32 raw;

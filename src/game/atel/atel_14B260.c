@@ -212,7 +212,7 @@ int func_0014B7A0(Chr *chr)
     for (; i < ctrl->actorCount; i++) {
         Actor *a = AtelGetBasicWork(i);
 
-        if (a->stateAA == 1 && a->ptr9C == chr) {
+        if (a->bindingType == ATEL_BIND_CHARACTER && a->character == chr) {
             return a->id;
         }
     }
@@ -571,7 +571,7 @@ void AtelActorRemove(void)
     for (; i < n; i++) {
         Actor *a = AtelGetBasicWork(i);
 
-        if (a->stateAA == 1) {
+        if (a->bindingType == ATEL_BIND_CHARACTER) {
             int j;
             Chr **p = &a->attachments.bindings.parts.characters[0];
 
@@ -581,9 +581,9 @@ void AtelActorRemove(void)
                     *p = 0;
                 }
             }
-            if (a->ptr9C != 0) {
-                TkCh_Dispose(a->ptr9C);
-                a->ptr9C = 0;
+            if (a->character != 0) {
+                TkCh_Dispose(a->character);
+                a->character = 0;
                 a->flags38.raw &= ~0x10;
             }
         }

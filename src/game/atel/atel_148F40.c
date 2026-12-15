@@ -177,8 +177,8 @@ void func_001493C8(int v)
 
 void AtelSetMoveHokanMode(Actor *a, s32 v)
 {
-    if (a->stateAA == 1 && a->ptr9C != 0) {
-        Ch_EnRotHokan(a->ptr9C, v);
+    if (a->bindingType == ATEL_BIND_CHARACTER && a->character != 0) {
+        Ch_EnRotHokan(a->character, v);
     }
 }
 
@@ -627,7 +627,7 @@ void AtelSetBindObject(Actor *a)
     ActorState *state;
     u8 mode;
     state = AtelGetPosWorkAdrs(a);
-    mode = a->stateAA;
+    mode = a->bindingType;
     input.x = state->pose.rotation.pitch;
     input.y = state->pose.rotation.yaw;
     input.z = state->pose.rotation.roll;
@@ -636,8 +636,8 @@ void AtelSetBindObject(Actor *a)
     output.y = state->y;
     output.z = state->z;
     output.w = 1.0f;
-    if (mode == 4) yiSetRotTransGroup(a->hA8, &input, &output);
-    else if (mode == 5) yiSetRotTransDObj(a->hA8, &input, &output);
+    if (mode == ATEL_BIND_GROUP) yiSetRotTransGroup(a->bindingId, &input, &output);
+    else if (mode == ATEL_BIND_DOBJ) yiSetRotTransDObj(a->bindingId, &input, &output);
 }
 
 s32 AtelCheckEventEffectStart(s32 id)
@@ -710,16 +710,16 @@ void AtelBindFp(Actor *a, int id, int target)
             if ((idAndFlags & ~ATEL_PARTICLE_HAS_POSITION) == 0) {
                 a->particles[i].target = target;
                 a->particles[i].idAndFlags = idAndFlags | id;
-                switch (a->stateAA) {
-                case 1:
-                    if (a->ptr9C != 0) {
-                        pppFpSetStickChr(id, a->ptr9C, target);
+                switch (a->bindingType) {
+                case ATEL_BIND_CHARACTER:
+                    if (a->character != 0) {
+                        pppFpSetStickChr(id, a->character, target);
                     }
                     return;
-                case 5:
+                case ATEL_BIND_DOBJ:
                     func_00269D60(id, target);
                     return;
-                case 4:
+                case ATEL_BIND_GROUP:
                     pppFpSetStickMap(id, target);
                     return;
                 }
@@ -807,12 +807,12 @@ void TkChSetBattleChrNum(Actor *a)
 {
     s32 v;
 
-    if (a->ptr9C != 0) {
+    if (a->character != 0) {
         v = a->w40;
         if (v == -1) {
             v = 0xFF;
         }
-        Ch_SetBattleChrNum(a->ptr9C, v);
+        Ch_SetBattleChrNum(a->character, v);
     }
 }
 
@@ -1162,8 +1162,8 @@ void func_0014B0B0(Actor *actor, s32 index)
         TkCh_Dispose(chr);
         *entry = 0;
     }
-    if ((index == 0) && (actor->hA8 == 7)) {
-        attached = actor->ptr9C;
+    if ((index == 0) && (actor->bindingId == 7)) {
+        attached = actor->character;
         if (attached != 0) {
             graphicCharacterInstanceSetMeshSegmentAlpha(attached, 1, 0);
         }

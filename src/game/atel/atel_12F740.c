@@ -913,10 +913,10 @@ int func_00131658(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int v = AtelPopStackInteger(a, ctx);
 
-    switch (a->stateAA) {
-    case 4:
-    case 5:
-        AtelBindFp(a, v, a->hA8);
+    switch (a->bindingType) {
+    case ATEL_BIND_GROUP:
+    case ATEL_BIND_DOBJ:
+        AtelBindFp(a, v, a->bindingId);
     }
     return 1;
 }
@@ -926,7 +926,7 @@ int func_001316B0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int y = AtelPopStackInteger(a, ctx);
     int z = AtelPopStackInteger(a, ctx);
 
-    if (a->stateAA != 5) {
+    if (a->bindingType != ATEL_BIND_DOBJ) {
         return 0;
     }
     func_001746E8(z, y, x);
@@ -937,8 +937,8 @@ int func_00131738(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int x = AtelPopStackInteger(a, ctx);
     int y = AtelPopStackInteger(a, ctx);
 
-    if (a->stateAA == 5) {
-        AtelPushStackInteger(a, ctx, a->hA8);
+    if (a->bindingType == ATEL_BIND_DOBJ) {
+        AtelPushStackInteger(a, ctx, a->bindingId);
         AtelPushStackInteger(a, ctx, y);
         AtelPushStackInteger(a, ctx, x);
         return func_001316B0(a, op, ctx);
@@ -957,8 +957,8 @@ int func_001317F8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 int func_00131858(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
 
-    if (a->stateAA == 5) {
-        AtelPushStackInteger(a, ctx, a->hA8);
+    if (a->bindingType == ATEL_BIND_DOBJ) {
+        AtelPushStackInteger(a, ctx, a->bindingId);
         AtelPushStackInteger(a, ctx, v);
         return func_001317F8(a, op, ctx);
     }
@@ -970,8 +970,8 @@ int func_001318F0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int y = AtelPopStackInteger(a, ctx);
     int z = AtelPopStackInteger(a, ctx);
 
-    if (a->ptr9C != 0) {
-        func_001747B0(z, (int)a->ptr9C, x);
+    if (a->character != 0) {
+        func_001747B0(z, (int)a->character, x);
     }
     return 1;
 }
@@ -980,7 +980,7 @@ int func_00131960(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int x = AtelPopStackInteger(a, ctx);
     int y = AtelPopStackInteger(a, ctx);
 
-    AtelPushStackInteger(a, ctx, a->hA8);
+    AtelPushStackInteger(a, ctx, a->bindingId);
     AtelPushStackInteger(a, ctx, y);
     AtelPushStackInteger(a, ctx, x);
     return func_001318F0(a, op, ctx);
@@ -1724,10 +1724,10 @@ int func_00132E60(void) {
 }
 
 int func_00132E80(Actor *a) {
-    if (a->stateAA == 1) {
-        if (a->ptr9C != 0) {
-            op_et_bindeff(a->ptr9C);
-            func_002994B8(a->ptr9C);
+    if (a->bindingType == ATEL_BIND_CHARACTER) {
+        if (a->character != 0) {
+            op_et_bindeff(a->character);
+            func_002994B8(a->character);
             a->flags38.raw |= 0x10;
         }
     }
@@ -1735,9 +1735,9 @@ int func_00132E80(Actor *a) {
 }
 
 int func_00132EE0(Actor *a) {
-    if (a->stateAA == 1) {
-        if (a->ptr9C != 0) {
-            func_002994D8(a->ptr9C);
+    if (a->bindingType == ATEL_BIND_CHARACTER) {
+        if (a->character != 0) {
+            func_002994D8(a->character);
             a->flags38.raw &= ~0x10;
         }
     }
@@ -1745,8 +1745,8 @@ int func_00132EE0(Actor *a) {
 }
 
 int func_00132F38(Actor *a) {
-    if (a->stateAA == 1) {
-        if (a->ptr9C != 0) {
+    if (a->bindingType == ATEL_BIND_CHARACTER) {
+        if (a->character != 0) {
             AtelBindEff2On(a, 0);
         }
     }
@@ -1754,8 +1754,8 @@ int func_00132F38(Actor *a) {
 }
 
 int func_00132F78(Actor *a) {
-    if (a->stateAA == 1) {
-        if (a->ptr9C != 0) {
+    if (a->bindingType == ATEL_BIND_CHARACTER) {
+        if (a->character != 0) {
             func_00138970(a, 0);
         }
     }
@@ -1763,8 +1763,8 @@ int func_00132F78(Actor *a) {
 }
 
 int func_00132FB8(Actor *a) {
-    if (a->stateAA == 1) {
-        if (a->ptr9C != 0) {
+    if (a->bindingType == ATEL_BIND_CHARACTER) {
+        if (a->character != 0) {
             AtelBindEff2On(a, 1);
         }
     }
@@ -1772,8 +1772,8 @@ int func_00132FB8(Actor *a) {
 }
 
 int func_00132FF8(Actor *a) {
-    if (a->stateAA == 1) {
-        if (a->ptr9C != 0) {
+    if (a->bindingType == ATEL_BIND_CHARACTER) {
+        if (a->character != 0) {
             func_00138970(a, 1);
         }
     }
@@ -1781,8 +1781,8 @@ int func_00132FF8(Actor *a) {
 }
 
 int func_00133038(Actor *a) {
-    if (a->stateAA == 1) {
-        if (a->ptr9C != 0) {
+    if (a->bindingType == ATEL_BIND_CHARACTER) {
+        if (a->character != 0) {
             AtelBindEff2On(a, 2);
         }
     }
@@ -1790,8 +1790,8 @@ int func_00133038(Actor *a) {
 }
 
 int func_00133078(Actor *a) {
-    if (a->stateAA == 1) {
-        if (a->ptr9C != 0) {
+    if (a->bindingType == ATEL_BIND_CHARACTER) {
+        if (a->character != 0) {
             func_00138970(a, 2);
         }
     }
@@ -1801,7 +1801,7 @@ int func_00133078(Actor *a) {
 int func_001330B8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     Actor *t = AtelGetBasicWork(AtelPopStackInteger(a, ctx));
 
-    if (t->stateAA == 1) {
+    if (t->bindingType == ATEL_BIND_CHARACTER) {
         t->flags38.raw |= 8;
     }
     return 1;
@@ -2063,9 +2063,9 @@ int func_00133A88(void) {
 int func_00133AE0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
 
-    if (a->stateAA == 1) {
-        if (a->ptr9C != 0) {
-            Ch_EffectSetEffectLevel(a->ptr9C, v);
+    if (a->bindingType == ATEL_BIND_CHARACTER) {
+        if (a->character != 0) {
+            Ch_EffectSetEffectLevel(a->character, v);
             return 1;
         }
     }
@@ -2073,9 +2073,9 @@ int func_00133AE0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 }
 
 int func_00133B38(Actor *a) {
-    if (a->stateAA == 1) {
-        if (a->ptr9C != 0) {
-            return func_00110B78(a->ptr9C);
+    if (a->bindingType == ATEL_BIND_CHARACTER) {
+        if (a->character != 0) {
+            return func_00110B78(a->character);
         }
     }
     return 0;
@@ -2472,9 +2472,9 @@ int func_00134A60(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int x = AtelPopStackInteger(a, ctx);
     Actor *t = AtelGetBasicWork(AtelPopStackInteger(a, ctx));
 
-    if (t->stateAA == 1) {
-        if (t->ptr9C != 0) {
-            return Ch_OptposGetElement(t->ptr9C, x, 0);
+    if (t->bindingType == ATEL_BIND_CHARACTER) {
+        if (t->character != 0) {
+            return Ch_OptposGetElement(t->character, x, 0);
         }
     }
     return 0;

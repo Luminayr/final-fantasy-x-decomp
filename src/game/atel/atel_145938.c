@@ -155,16 +155,16 @@ void AtelRecoverFPFromBattle(Actor *a)
     for (i = 0; i < ATEL_PARTICLE_SLOTS; i++) {
         v = a->particles[i].idAndFlags & ~ATEL_PARTICLE_HAS_POSITION;
         if (v) {
-            switch (a->stateAA) {
-            case 1:
-                if (a->ptr9C) {
-                    pppFpSetStickChr(v, a->ptr9C, a->particles[i].target);
+            switch (a->bindingType) {
+            case ATEL_BIND_CHARACTER:
+                if (a->character) {
+                    pppFpSetStickChr(v, a->character, a->particles[i].target);
                 }
                 break;
-            case 5:
+            case ATEL_BIND_DOBJ:
                 func_00269D60(v, a->particles[i].target);
                 break;
-            case 4:
+            case ATEL_BIND_GROUP:
                 pppFpSetStickMap(v, a->particles[i].target);
                 break;
             default:
@@ -184,10 +184,10 @@ void AtelRecoverFPFromBattle(Actor *a)
 void func_00145E58(Actor *a)
 {
     if (a->flags34.b.f29 & 2) {
-        ChN_ReadSystemMGRP(a->hA8, 2);
+        ChN_ReadSystemMGRP(a->bindingId, 2);
     }
     if (a->flags34.b.f29 & 1) {
-        ChN_ReadSystemMGRP(a->hA8, 0);
+        ChN_ReadSystemMGRP(a->bindingId, 0);
     }
 }
 
@@ -214,34 +214,34 @@ void func_00145F78(Actor *actor, s32 arg1, s32 arg2)
     s32 slot;
     u8 flags;
 
-    if (actor->ptr9C != 0)
+    if (actor->character != 0)
     {
         func_00145E58(actor);
-        func_00102288(actor->ptr9C, (Chr *)actor->wA4);
-        chr = actor->ptr9C;
+        func_00102288(actor->character, actor->savedCharacter);
+        chr = actor->character;
         flags = actor->b33;
         if (chr != 0 && (flags & 0x40))
         {
             graphicLevelGetNameHash(chr, 1);
             func_00145EC0(actor, 1);
-            func_001108B8(actor->ptr9C, 0);
-            chr = actor->ptr9C;
+            func_001108B8(actor->character, 0);
+            chr = actor->character;
             flags = actor->b33;
         }
         actor->b33 = flags & 0xBF;
-        if (actor->ptr9C != 0)
+        if (actor->character != 0)
         {
             if (actor->flags38.raw & 0x1000)
             {
                 func_002EF240(D_0056AD50, actor->id);
-                graphicLevelGetNameHash(actor->ptr9C, 0);
+                graphicLevelGetNameHash(actor->character, 0);
                 func_00145EC0(actor, 0);
             }
         }
         actor->flags38.raw &= ~0x1000;
         if (arg2 != 0)
         {
-            chrForMask = actor->ptr9C;
+            chrForMask = actor->character;
             slot = actor->w40;
             if ((chrForMask != 0) && (slot < 8))
             {
@@ -259,7 +259,7 @@ void func_00145F78(Actor *actor, s32 arg1, s32 arg2)
         }
         if (arg1 == 0)
         {
-            Ch_ResetMotion(actor->ptr9C);
+            Ch_ResetMotion(actor->character);
         }
     }
 }
@@ -403,10 +403,10 @@ void func_001463F0(int unused)
     for (i = 0; i < n; i++) {
         Actor *a = AtelGetBasicWork(i);
         a->flags34.w &= ~4;
-        if (a->ptr9C != 0) {
-            ((s8 *)a)[0xAC] = func_00110560(a->ptr9C);
-            ((s8 *)a)[0xB0] = func_00110818(a->ptr9C);
-            a->wA4 = (s32)func_00102220(a->ptr9C);
+        if (a->character != 0) {
+            ((s8 *)a)[0xAC] = func_00110560(a->character);
+            ((s8 *)a)[0xB0] = func_00110818(a->character);
+            a->savedCharacter = func_00102220(a->character);
             if (a->flags38.raw & 8) {
                 a->b33 |= 0x80;
             }
@@ -414,7 +414,7 @@ void func_001463F0(int unused)
     }
     for (i = 0; i < n; i++) {
         Actor *a = AtelGetBasicWork(i);
-        if (a->ptr9C != 0 && a->hA8 == 0x5001) {
+        if (a->character != 0 && a->bindingId == 0x5001) {
             int j;
             AtelParticleBinding *ep = a->particles;
             for (j = 0; j < ATEL_PARTICLE_SLOTS; j++, ep++) {
@@ -470,49 +470,49 @@ void AtelEventRemoveForBattle(int v)
     for (i = 0; i < total; i++) {
         Actor *w = AtelGetBasicWork(i);
         w->flags34.w &= ~4;
-        if (w->stateAA != 1) {
+        if (w->bindingType != ATEL_BIND_CHARACTER) {
             continue;
         }
-        if (w->ptr9C != 0 && !(w->flags34.w & 0x400000)) {
-            Ch_SetSp(w->ptr9C, 0.0f);
+        if (w->character != 0 && !(w->flags34.w & 0x400000)) {
+            Ch_SetSp(w->character, 0.0f);
         }
         w->b33 &= ~4;
         w->flags34.b.f29 = 0;
         w->recoveryFlags &= ~1;
-        w->wA0 = 0;
-        if (w->ptr9C == 0) {
+        w->savedHideEvent = 0;
+        if (w->character == 0) {
             continue;
         }
-        if (ChN_ExistSystemMGRP(w->hA8, 0) != 0) {
+        if (ChN_ExistSystemMGRP(w->bindingId, 0) != 0) {
             w->flags34.b.f29 |= 1;
         }
-        if (ChN_ExistSystemMGRP(w->hA8, 2) != 0) {
+        if (ChN_ExistSystemMGRP(w->bindingId, 2) != 0) {
             w->flags34.b.f29 |= 2;
         }
-        w->wA0 = Ch_GetHideEvent(w->ptr9C);
+        w->savedHideEvent = Ch_GetHideEvent(w->character);
         if (w->flags38.raw & 0x1000) {
-            w->wA0 = 0;
+            w->savedHideEvent = 0;
         }
         if (!(w->flags38.raw & 0x800)) {
-            func_00110908(w->ptr9C, 0);
+            func_00110908(w->character, 0);
         }
         w->flags38.raw &= ~0x800;
         func_00145CA0(w);
-        if (w->ptr9C == 0) {
+        if (w->character == 0) {
             continue;
         }
         if (w->b33 & 2) {
             if (!(w->flags34.w & 0x400000)) {
-                if (ChN_ExistSystemMGRP(w->hA8, 0) != 0) {
-                    ChN_DisposeSystemMGRP(w->hA8, 0);
+                if (ChN_ExistSystemMGRP(w->bindingId, 0) != 0) {
+                    ChN_DisposeSystemMGRP(w->bindingId, 0);
                 }
-                if (ChN_ExistSystemMGRP(w->hA8, 2) != 0) {
-                    ChN_DisposeSystemMGRP(w->hA8, 2);
+                if (ChN_ExistSystemMGRP(w->bindingId, 2) != 0) {
+                    ChN_DisposeSystemMGRP(w->bindingId, 2);
                 }
             }
             w->b33 &= ~2;
         }
-        if (w->ptr9C == 0) {
+        if (w->character == 0) {
             continue;
         }
         if (w->b33 & 0x10) {
@@ -527,7 +527,7 @@ void AtelEventRemoveForBattle(int v)
             }
             w->b33 &= ~0x10;
         }
-        if (w->ptr9C == 0) {
+        if (w->character == 0) {
             continue;
         }
         if (w->b33 & 0x20) {
@@ -542,7 +542,7 @@ void AtelEventRemoveForBattle(int v)
             }
             w->b33 &= ~0x20;
         }
-        if (w->ptr9C == 0) {
+        if (w->character == 0) {
             continue;
         }
         if ((w->b33 & 1) && !(w->flags34.w & 0x400000)) {
@@ -557,11 +557,11 @@ void AtelEventRemoveForBattle(int v)
                     w->attachments.bindings.parts.characters[j] = 0;
                 }
             }
-            TkCh_Dispose(w->ptr9C);
+            TkCh_Dispose(w->character);
             if (dispose != 0) {
-                ChN_DataDispose(w->hA8, 0);
+                ChN_DataDispose(w->bindingId, 0);
             }
-            w->ptr9C = 0;
+            w->character = 0;
         }
     }
     AtelSetCurrentCtrl(save);
@@ -792,31 +792,31 @@ void func_00147048(Actor *a, s32 arg1) {
     a->flags38.raw &= ~0x100;
     pos = AtelGetPosWorkAdrs(a);
     if (arg1 == 0 || (u32)((D_0058E3FC & ATEL_END_MODE_MASK) - 3) >= 2 || a->w40 != D_0058E404) {
-        if (b2 && a->stateAA == 1 && a->ptr9C != 0) {
-            Ch_GetPos(a->ptr9C, &pos->x, &pos->y, &pos->z);
+        if (b2 && a->bindingType == ATEL_BIND_CHARACTER && a->character != 0) {
+            Ch_GetPos(a->character, &pos->x, &pos->y, &pos->z);
             func_0013E850(a);
             pos->pose.rotation.yaw = pos->moveYaw;
         }
         func_00145F78(a, b3, b8);
         a->b33 &= 0x7F;
-        graphicPreviousLevelGetNameHash(a->ptr9C, pos->x, pos->y - 0.1f, pos->z);
-        Ch_ClothReset(a->ptr9C);
-        Ch_SetDirF(a->ptr9C, pos->moveYaw);
-        func_00110300(a->ptr9C, pos->pose.rotation.yaw);
-        Ch_SoundSetId(a->ptr9C, a->config.bytes.soundId);
+        graphicPreviousLevelGetNameHash(a->character, pos->x, pos->y - 0.1f, pos->z);
+        Ch_ClothReset(a->character);
+        Ch_SetDirF(a->character, pos->moveYaw);
+        func_00110300(a->character, pos->pose.rotation.yaw);
+        Ch_SoundSetId(a->character, a->config.bytes.soundId);
         SndEventSetPcToActorFoot(a->config.bytes.soundId, a->id);
         AtelRecoverFPFromBattle(a);
-        if (a->hA8 == 3 && D_0058E431 == 0) {
-            TkChPatchM160(a->ptr9C, 1);
+        if (a->bindingId == 3 && D_0058E431 == 0) {
+            TkChPatchM160(a->character, 1);
         }
-        if (a->hA8 == 7 && a->ptr9C != 0) {
+        if (a->bindingId == 7 && a->character != 0) {
             if (a->attachmentMask & 1) {
-                graphicCharacterInstanceSetMeshSegmentAlpha(a->ptr9C, 1, 1);
+                graphicCharacterInstanceSetMeshSegmentAlpha(a->character, 1, 1);
             } else {
-                graphicCharacterInstanceSetMeshSegmentAlpha(a->ptr9C, 1, 0);
+                graphicCharacterInstanceSetMeshSegmentAlpha(a->character, 1, 0);
             }
         }
-        if (a->hA8 == 0x5001) {
+        if (a->bindingId == 0x5001) {
             for (i = 0; i < ATEL_PARTICLE_SLOTS; i++) {
                 int v = a->particles[i].idAndFlags & ~ATEL_PARTICLE_HAS_POSITION;
                 if (v) {
@@ -859,7 +859,7 @@ again:
         *st = 1;
     case 1: {
         Actor *a = AtelGetBasicWork(D_0058D434);
-        if (a->stateAA == 1) {
+        if (a->bindingType == ATEL_BIND_CHARACTER) {
             s = 2;
             goto again;
         }
@@ -869,17 +869,17 @@ again:
     }
     case 2: {
         Actor *a = AtelGetBasicWork(D_0058D434);
-        if (a->ptr9C != 0 && !(a->b33 & 4)) {
+        if (a->character != 0 && !(a->b33 & 4)) {
             s = 4;
             goto again;
         }
-        Ch_DataRead(a->hA8);
+        Ch_DataRead(a->bindingId);
         *st = 3;
         s = 3;
         goto again;
     }
     case 3:
-        if (Ch_DataReadSync(AtelGetBasicWork(D_0058D434)->hA8) == 1) {
+        if (Ch_DataReadSync(AtelGetBasicWork(D_0058D434)->bindingId) == 1) {
             break;
         }
         s = 4;
@@ -932,13 +932,13 @@ again:
             s = 10;
             goto again;
         }
-        ChN_ReadSystemMGRPstart(a->hA8, 0);
+        ChN_ReadSystemMGRPstart(a->bindingId, 0);
         *st = 9;
         s = 9;
         goto again;
     }
     case 9:
-        if (ChN_ReadSystemMGRPsync(AtelGetBasicWork(D_0058D434)->hA8, 0) == 1) {
+        if (ChN_ReadSystemMGRPsync(AtelGetBasicWork(D_0058D434)->bindingId, 0) == 1) {
             break;
         }
         s = 10;
@@ -949,13 +949,13 @@ again:
             s = 12;
             goto again;
         }
-        ChN_ReadSystemMGRPstart(a->hA8, 2);
+        ChN_ReadSystemMGRPstart(a->bindingId, 2);
         *st = 11;
         s = 11;
         goto again;
     }
     case 11:
-        if (ChN_ReadSystemMGRPsync(AtelGetBasicWork(D_0058D434)->hA8, 2) == 1) {
+        if (ChN_ReadSystemMGRPsync(AtelGetBasicWork(D_0058D434)->bindingId, 2) == 1) {
             break;
         }
         *st = 12;
@@ -963,12 +963,12 @@ again:
     case 12: {
         Actor *a = AtelGetBasicWork(D_0058D434);
         int i;
-        if (a->ptr9C == 0 || (a->b33 & 4)) {
-            a->ptr9C = TkCh_Allocate2(a->hA8, a->id);
+        if (a->character == 0 || (a->b33 & 4)) {
+            a->character = TkCh_Allocate2(a->bindingId, a->id);
             TkChSetBattleChrNum(a);
             if (a->flags38.raw & 0x10) {
-                op_et_bindeff(a->ptr9C);
-                func_002994B8(a->ptr9C);
+                op_et_bindeff(a->character);
+                func_002994B8(a->character);
             }
             if (a->flags38.raw & 0x20) {
                 AtelBindEff2On(a, 0);
@@ -987,7 +987,7 @@ again:
                 if (a->attachments.modelIds[i] != 0) {
                     a->attachments.bindings.parts.characters[i] = TkCh_Allocate(a->attachments.modelIds[i]);
                     Ch_SoundSetId(a->attachments.bindings.parts.characters[i], 0xF);
-                    TkCh_BindToElem(a->hA8, a->attachments.bindings.parts.characters[i], a->ptr9C, a->attachments.bindings.parts.elementIds[i], i);
+                    TkCh_BindToElem(a->bindingId, a->attachments.bindings.parts.characters[i], a->character, a->attachments.bindings.parts.elementIds[i], i);
                 }
             }
             if (a->attachments.bindings.parts.characters[i] != 0) {
@@ -995,7 +995,7 @@ again:
                 Ch_Vu1SetClipmode(a->attachments.bindings.parts.characters[i], a->attachments.clipFlags[i].mode);
             }
         }
-        if (!(a->flags34.w & 0x400000) && a->ptr9C != 0 && !(a->recoveryFlags & 1)) {
+        if (!(a->flags34.w & 0x400000) && a->character != 0 && !(a->recoveryFlags & 1)) {
             func_00147048(a, 1);
         }
         *st = 13;

@@ -27,7 +27,7 @@ s32 func_00126DA0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     u8 temp_3;
 
     temp_20 = AtelPopStackInteger(a, ctx);
-    temp_3 = a->stateAA;
+    temp_3 = a->bindingType;
     switch (temp_3) {
     case 0:
     case 3:
@@ -38,7 +38,7 @@ s32 func_00126DA0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
         break;
     case 1:
         var_17 = 0;
-        if (a->ptr9C != 0) {
+        if (a->character != 0) {
             __asm__ volatile("" : "+r"(var_17));
             var_6 = var_17;
             do {
@@ -47,22 +47,22 @@ s32 func_00126DA0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
                 func_00126D68(a, op, ctx);
                 var_6 = var_17;
             } while ((_cond = (var_17 < 2)) != 0);
-            TkCh_Dispose(a->ptr9C);
+            TkCh_Dispose(a->character);
             a->flags38.raw &= ~0x10;
             if (temp_20 != 0) {
-                ChN_DataDispose((s32) a->hA8, 0);
-                temp_5 = a->hA8;
+                ChN_DataDispose((s32) a->bindingId, 0);
+                temp_5 = a->bindingId;
                 func_002EF240(D_0056A420, temp_5, temp_5);
             }
-            a->ptr9C = 0;
+            a->character = 0;
         }
         break;
     case 2:
         MsBindOffCamera(a);
         break;
     }
-    a->stateAA = 0;
-    a->hA8 = 0;
+    a->bindingType = ATEL_BIND_NONE;
+    a->bindingId = 0;
     return 0;
 }
 
@@ -82,19 +82,19 @@ s32 func_00126F20(Actor *actor, AtelOpState *op, ScriptCtx *script)
     state = AtelGetPosWorkAdrs(actor);
     func_00126EC8(actor, op, script);
     resource = AtelPopStackInteger(actor, script);
-    actor->ptr9C = TkCh_Allocate2(resource, actor->id);
+    actor->character = TkCh_Allocate2(resource, actor->id);
     TkChSetBattleChrNum(actor);
-    Ch_SoundSetId(actor->ptr9C, actor->config.bytes.soundId);
-    Ch_SetDirF(actor->ptr9C, state->moveYaw);
-    func_00110300(actor->ptr9C, state->moveYaw);
-    actor->hA8 = (u16) resource;
-    actor->stateAA = 1;
+    Ch_SoundSetId(actor->character, actor->config.bytes.soundId);
+    Ch_SetDirF(actor->character, state->moveYaw);
+    func_00110300(actor->character, state->moveYaw);
+    actor->bindingId = (u16) resource;
+    actor->bindingType = ATEL_BIND_CHARACTER;
     AtelSetPos3d(actor, 0, state->x, state->y, state->z);
     if (game->controllerId == 0)
     {
-        if (actor->stateAA == 1)
+        if (actor->bindingType == ATEL_BIND_CHARACTER)
         {
-            chr = actor->ptr9C;
+            chr = actor->character;
             if (chr != 0)
             {
                 Ch_SoundSetId(chr, actor->config.bytes.soundId);
@@ -194,7 +194,7 @@ s32 func_00127260(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 
     AtelPushStackInteger(a, ctx, slot);
     func_00126D68(a, op, ctx);
-    if (a->ptr9C == 0) {
+    if (a->character == 0) {
         return 0;
     }
     if (modelId == 0) {
@@ -211,7 +211,7 @@ s32 func_00127260(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     }
     Ch_SoundSetId(characterEntry->character, 0xF);
     if (characterEntry->character != 0) {
-        TkCh_BindToElem(a->hA8, characterEntry->character, a->ptr9C, elementEntry->value, slot);
+        TkCh_BindToElem(a->bindingId, characterEntry->character, a->character, elementEntry->value, slot);
         Ch_SetGravMode(characterEntry->character, 0);
         Ch_EnMapID(characterEntry->character, 0);
         func_001108B8(characterEntry->character, 0);
@@ -232,8 +232,8 @@ int func_001273D8(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     n = AtelPopStackInteger(a, ctx);
     m = AtelPopStackInteger(a, ctx);
     func_00126EC8(a, op, ctx);
-    a->stateAA = 2;
-    a->hA8 = m;
+    a->bindingType = ATEL_BIND_CAMERA;
+    a->bindingId = m;
     MsBindCamera(a, m, n);
     if (m == 1) {
         a->flags34.w |= 0x100000;
@@ -247,22 +247,22 @@ int func_001273D8(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 
 s32 func_001274C8(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
-    a->hA8 = AtelPopStackInteger(a, ctx);
-    a->stateAA = 3;
+    a->bindingId = AtelPopStackInteger(a, ctx);
+    a->bindingType = 3;
     return 0;
 }
 
 s32 func_00127500(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
-    a->hA8 = AtelPopStackInteger(a, ctx);
-    a->stateAA = 4;
+    a->bindingId = AtelPopStackInteger(a, ctx);
+    a->bindingType = ATEL_BIND_GROUP;
     return 0;
 }
 
 s32 func_00127538(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
-    a->hA8 = AtelPopStackInteger(a, ctx);
-    a->stateAA = 5;
+    a->bindingId = AtelPopStackInteger(a, ctx);
+    a->bindingType = ATEL_BIND_DOBJ;
     return 0;
 }
 

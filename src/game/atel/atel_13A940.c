@@ -254,11 +254,11 @@ int AtelGetBindPCFromID(int id) {
 }
 
 int func_0013B098(Actor *a) {
-    return a->wA0;
+    return a->savedHideEvent;
 }
 
 int AtelGetHideStatusFromID(int id) {
-    return AtelGetBasicWork(id)->wA0;
+    return AtelGetBasicWork(id)->savedHideEvent;
 }
 
 int func_0013B0C0(Actor *a) {
@@ -278,7 +278,7 @@ Chr *func_0013B0F8(int id) {
     }
     a = AtelGetBasicWork(i);
     if (AtelIsBind(i)) {
-        return a->ptr9C;
+        return a->character;
     }
     return 0;
 }
@@ -292,7 +292,7 @@ Chr *func_0013B150(int id) {
     }
     a = AtelGetBasicWork(i);
     if (AtelIsBind(i)) {
-        return a->ptr9C;
+        return a->character;
     }
     return 0;
 }
@@ -362,7 +362,7 @@ void func_0013B2F8(Actor *a, int slot, int v) {
 }
 
 Chr *AtelGetCharHandle(Actor *a) {
-    return a->ptr9C;
+    return a->character;
 }
 
 int func_0013B318(Actor *a, int i) {
@@ -530,7 +530,7 @@ float func_0013B858(int id) {
 int AtelIsBind(int id) {
     Actor *a = AtelGetBasicWork(id);
 
-    if (a->stateAA == 1 && a->ptr9C) {
+    if (a->bindingType == ATEL_BIND_CHARACTER && a->character) {
         return 1;
     }
     return 0;
@@ -539,7 +539,7 @@ int AtelIsBind(int id) {
 int func_0013B8C0(int id, int idx) {
     Actor *a = AtelGetBasicWork(id);
 
-    if (a->stateAA == 1 && a->ptr9C && a->attachments.bindings.entries[idx].value) {
+    if (a->bindingType == ATEL_BIND_CHARACTER && a->character && a->attachments.bindings.entries[idx].value) {
         return 1;
     }
     return 0;
@@ -553,9 +553,9 @@ void AtelSetPos(Actor *a, int flag, float x, float z) {
     st->x = x;
     st->y = 0.0f;
     st->z = z;
-    if (a->stateAA == 1 && a->ptr9C != 0) {
-        Ch_SetPos(a->ptr9C, x, z);
-        Ch_ClothReset(a->ptr9C);
+    if (a->bindingType == ATEL_BIND_CHARACTER && a->character != 0) {
+        Ch_SetPos(a->character, x, z);
+        Ch_ClothReset(a->character);
     }
     if (a->id == D_0058E3D8->controlledActorId) {
         st2 = AtelGetPosWorkAdrs(a);
@@ -574,9 +574,9 @@ void AtelSetPos(Actor *a, int flag, float x, float z) {
             g->motion.previous[2] = g->motion.current[2];
             g->motion.previous[3] = g->motion.current[3];
         }
-        if (a->ptr9C != 0) {
-            AtelSetBattleSceneGroup(Ch_IdGetEncount(a->ptr9C));
-            AtelSetSaveDicIndex(func_00121AB0(a->ptr9C));
+        if (a->character != 0) {
+            AtelSetBattleSceneGroup(Ch_IdGetEncount(a->character));
+            AtelSetSaveDicIndex(func_00121AB0(a->character));
         } else {
             AtelSetBattleSceneGroup(0);
             AtelSetSaveDicIndex(0);
@@ -604,14 +604,14 @@ void AtelSetPos3d(Actor *a, int flag, float x, float y, float z) {
     st->x = x;
     st->y = y;
     st->z = z;
-    switch (a->stateAA) {
-    case 1:
-        if (a->ptr9C != 0) {
-            graphicPreviousLevelGetNameHash(a->ptr9C, x, y, z);
-            Ch_ClothReset(a->ptr9C);
+    switch (a->bindingType) {
+    case ATEL_BIND_CHARACTER:
+        if (a->character != 0) {
+            graphicPreviousLevelGetNameHash(a->character, x, y, z);
+            Ch_ClothReset(a->character);
         }
         break;
-    case 2:
+    case ATEL_BIND_CAMERA:
         v[0] = x;
         v[1] = y;
         v[2] = z;
@@ -634,9 +634,9 @@ void AtelSetPos3d(Actor *a, int flag, float x, float y, float z) {
             D_0058E3D8->motion.previous[2] = D_0058E3D8->motion.current[2];
             D_0058E3D8->motion.previous[3] = D_0058E3D8->motion.current[3];
         }
-        if (a->ptr9C != 0) {
-            AtelSetBattleSceneGroup(Ch_IdGetEncount(a->ptr9C));
-            AtelSetSaveDicIndex(func_00121AB0(a->ptr9C));
+        if (a->character != 0) {
+            AtelSetBattleSceneGroup(Ch_IdGetEncount(a->character));
+            AtelSetSaveDicIndex(func_00121AB0(a->character));
         } else {
             AtelSetBattleSceneGroup(0);
             AtelSetSaveDicIndex(0);

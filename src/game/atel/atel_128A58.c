@@ -125,8 +125,8 @@ int func_00128DE8(Actor *a, AtelOpState *op, ScriptCtx *ctx)
         s = v;
     }
     if (g->controllerId == 0) {
-        if (a->stateAA == 1 && a->ptr9C != 0) {
-            Ch_SoundSetId(a->ptr9C, s);
+        if (a->bindingType == ATEL_BIND_CHARACTER && a->character != 0) {
+            Ch_SoundSetId(a->character, s);
         }
         a->config.bytes.soundId = s;
         SndEventSetPcToActorFoot(s, a->id);
@@ -139,8 +139,8 @@ int func_00128EC8(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     int v = AtelPopStackInteger(a, ctx);
 
     if (AtelGetCurCtrlWork()->controllerId == 0) {
-        if (a->stateAA == 1 && a->ptr9C != 0) {
-            Ch_SoundSetId(a->ptr9C, v);
+        if (a->bindingType == ATEL_BIND_CHARACTER && a->character != 0) {
+            Ch_SoundSetId(a->character, v);
         }
         a->config.bytes.soundId = v;
         SndEventSetPcToActorFoot(v, a->id);
@@ -155,8 +155,8 @@ int func_00128F48(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     Actor *o = AtelGetBasicWork(AtelPopStackInteger(a, ctx));
 
     if (g->controllerId == 0) {
-        if (o->stateAA == 1 && o->ptr9C != 0) {
-            Ch_SoundSetId(o->ptr9C, v);
+        if (o->bindingType == ATEL_BIND_CHARACTER && o->character != 0) {
+            Ch_SoundSetId(o->character, v);
         }
         o->config.bytes.soundId = v;
         SndEventSetPcToActorFoot(v, o->id);

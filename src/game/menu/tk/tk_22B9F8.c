@@ -213,7 +213,7 @@ again:
             Actor *w = AtelGetBasicWork(D_00693B70);
             int id = func_0013B068(w);
             register int ok __asm__("$5") = 0; /* DEBT(REG): keep the eligibility flag in a1 and actor ID in a0. */
-            if (w->stateAA == 1 && w->ptr9C != 0) {
+            if (w->bindingType == ATEL_BIND_CHARACTER && w->character != 0) {
                 ok = (u32)id < 7;
             }
             if (ok) {
@@ -267,7 +267,7 @@ again:
         Chr *ch = TkCh_Allocate(w->attachments.modelIds[0]);
         w->attachments.bindings.parts.characters[0] = ch;
         Ch_SoundSetId(ch, 0xF);
-        TkCh_BindToElem(w->hA8, w->attachments.bindings.parts.characters[0], w->ptr9C, w->attachments.bindings.parts.elementIds[0], 0);
+        TkCh_BindToElem(w->bindingId, w->attachments.bindings.parts.characters[0], w->character, w->attachments.bindings.parts.elementIds[0], 0);
         Ch_EnClip(w->attachments.bindings.parts.characters[0], w->attachments.clipFlags[0].enabled);
         Ch_Vu1SetClipmode(w->attachments.bindings.parts.characters[0], w->attachments.clipFlags[0].mode);
         st = 6;
@@ -313,7 +313,7 @@ again:
         Chr *ch = TkCh_Allocate(w->attachments.modelIds[1]);
         w->attachments.bindings.parts.characters[1] = ch;
         Ch_SoundSetId(ch, 0xF);
-        TkCh_BindToElem(w->hA8, w->attachments.bindings.parts.characters[1], w->ptr9C, w->attachments.bindings.parts.elementIds[1], 1);
+        TkCh_BindToElem(w->bindingId, w->attachments.bindings.parts.characters[1], w->character, w->attachments.bindings.parts.elementIds[1], 1);
         Ch_EnClip(w->attachments.bindings.parts.characters[1], w->attachments.clipFlags[1].enabled);
         Ch_Vu1SetClipmode(w->attachments.bindings.parts.characters[1], w->attachments.clipFlags[1].mode);
         st = 9;

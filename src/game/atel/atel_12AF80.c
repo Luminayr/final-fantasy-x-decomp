@@ -88,15 +88,15 @@ float func_0012B2D0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     st->moveYaw = v;
     st->pose.rotation.yaw = v;
     AtelSetMoveHokanMode(a, 0);
-    switch (a->stateAA) {
-    case 1:
-        if (a->ptr9C != 0) {
-            Ch_SetDirF(a->ptr9C, st->moveYaw);
-            func_00110300(a->ptr9C, st->moveYaw);
+    switch (a->bindingType) {
+    case ATEL_BIND_CHARACTER:
+        if (a->character != 0) {
+            Ch_SetDirF(a->character, st->moveYaw);
+            func_00110300(a->character, st->moveYaw);
         }
         break;
-    case 4:
-    case 5:
+    case ATEL_BIND_GROUP:
+    case ATEL_BIND_DOBJ:
         AtelSetBindObject(a);
         break;
     }
@@ -111,9 +111,9 @@ float func_0012B3A8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     v = func_002D4338(AtelPopStackFloat(a, ctx));
     st->movePitch = v;
     st->pose.rotation.pitch = v;
-    switch (a->stateAA) {
-    case 4:
-    case 5:
+    switch (a->bindingType) {
+    case ATEL_BIND_GROUP:
+    case ATEL_BIND_DOBJ:
         AtelSetBindObject(a);
         break;
     }
@@ -128,11 +128,11 @@ float func_0012B440(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     v = func_002D4338(AtelPopStackFloat(a, ctx));
     st->pose.rotation.roll = v;
     AtelSetMoveHokanMode(a, 0);
-    switch (a->stateAA) {
-    case 1:
+    switch (a->bindingType) {
+    case ATEL_BIND_CHARACTER:
         break;
-    case 4:
-    case 5:
+    case ATEL_BIND_GROUP:
+    case ATEL_BIND_DOBJ:
         AtelSetBindObject(a);
         break;
     }

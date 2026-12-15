@@ -109,19 +109,19 @@ void func_00138838(void) {
 }
 
 void AtelBindEff2On(Actor *a, int mode) {
-    op_et_bindeff2(a->ptr9C);
-    func_00299820(a->ptr9C);
+    op_et_bindeff2(a->character);
+    func_00299820(a->character);
     switch (mode) {
     case 0:
-        op_et_bindeff2_walk_on(a->ptr9C);
+        op_et_bindeff2_walk_on(a->character);
         a->flags38.raw |= 0x20;
         break;
     case 1:
-        func_00299A00(a->ptr9C);
+        func_00299A00(a->character);
         a->flags38.raw |= 0x40;
         break;
     case 2:
-        func_00299A90(a->ptr9C);
+        func_00299A90(a->character);
         a->flags38.raw |= 0x80;
         break;
     }
@@ -130,21 +130,21 @@ void AtelBindEff2On(Actor *a, int mode) {
 void func_00138970(Actor *a, int mode) {
     switch (mode) {
     case 0:
-        func_00299928(a->ptr9C);
+        func_00299928(a->character);
         a->flags38.raw &= ~0x20;
         break;
     case 1:
-        func_002999B8(a->ptr9C);
+        func_002999B8(a->character);
         a->flags38.raw &= ~0x40;
         break;
     case 2:
-        func_00299A48(a->ptr9C);
+        func_00299A48(a->character);
         a->flags38.raw &= ~0x80;
         break;
     }
     if ((a->flags38.bits.b5 | a->flags38.bits.b6 | a->flags38.bits.b7) == 0) {
-        func_00299840(a->ptr9C);
-        func_002996E0(a->ptr9C);
+        func_00299840(a->character);
+        func_002996E0(a->character);
     }
 }
 

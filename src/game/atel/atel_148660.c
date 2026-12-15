@@ -249,7 +249,7 @@ void AtelSetEventElemCharIDFromID(int id, int idx, int val)
 int AtelGetEventBindIdFromID(int id)
 {
     EvGameState *old = AtelChangeCurrentCtrl(0);
-    int v = AtelGetBasicWork(id)->stateAA;
+    int v = AtelGetBasicWork(id)->bindingType;
 
     AtelSetCurrentCtrl(old);
     return v;
@@ -258,7 +258,7 @@ int AtelGetEventBindIdFromID(int id)
 int AtelGetEventCharIDFromID(int id)
 {
     EvGameState *old = AtelChangeCurrentCtrl(0);
-    int v = AtelGetBasicWork(id)->hA8;
+    int v = AtelGetBasicWork(id)->bindingId;
 
     AtelSetCurrentCtrl(old);
     return v;
@@ -269,8 +269,8 @@ void AtelSetEventCharHandleFromID(int id, Chr *c)
     EvGameState *old = AtelChangeCurrentCtrl(0);
     Actor *a = AtelGetBasicWork(id);
 
-    if (a->stateAA == 1) {
-        a->ptr9C = c;
+    if (a->bindingType == ATEL_BIND_CHARACTER) {
+        a->character = c;
     }
     AtelSetCurrentCtrl(old);
 }

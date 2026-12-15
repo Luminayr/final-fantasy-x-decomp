@@ -588,9 +588,9 @@ void func_0013DA08(Actor *a, ActorBind *op)
     st->px = st->x;
     st->py = st->y;
     st->pz = st->z;
-    if (a->stateAA == 1 && a->ptr9C != 0) {
-        Ch_GetPos(a->ptr9C, &st->x, &st->y, &st->z);
-        a->config.bytes.bAC = func_00110560(a->ptr9C);
+    if (a->bindingType == ATEL_BIND_CHARACTER && a->character != 0) {
+        Ch_GetPos(a->character, &st->x, &st->y, &st->z);
+        a->config.bytes.bAC = func_00110560(a->character);
     }
     g = D_0058E3D8;
     if (a->id == g->controlledActorId) {
@@ -602,9 +602,9 @@ void func_0013DA08(Actor *a, ActorBind *op)
         g->motion.current[1] = st->y;
         g->motion.current[2] = st->z;
         g->motion.current[3] = 1.0f;
-        if (a->ptr9C != 0) {
-            AtelSetBattleSceneGroup(Ch_IdGetEncount(a->ptr9C));
-            AtelSetSaveDicIndex(func_00121AB0(a->ptr9C));
+        if (a->character != 0) {
+            AtelSetBattleSceneGroup(Ch_IdGetEncount(a->character));
+            AtelSetSaveDicIndex(func_00121AB0(a->character));
         } else {
             AtelSetBattleSceneGroup(0);
             AtelSetSaveDicIndex(0);
@@ -676,7 +676,7 @@ void func_0013DB38(Actor *a, ActorBind *op)
             float spd = s->speed;
             float len = func_002D4290(func_002D4278(d[0], d[1], d[2]));
             float div = 10.0f;
-            if (a->stateAA == 4 || a->stateAA == 5) {
+            if (a->bindingType == ATEL_BIND_GROUP || a->bindingType == ATEL_BIND_DOBJ) {
                 div = 1.0f;
             }
             if (len <= spd / div) {
@@ -1001,32 +1001,32 @@ void func_0013E150(Actor *a, void *op)
 void func_0013E850(Actor *a) {
     ActorState *st = AtelGetPosWorkAdrs(a);
 
-    if (a->stateAA == 1 && a->ptr9C != 0) {
-        st->moveYaw = func_001102F8(a->ptr9C);
+    if (a->bindingType == ATEL_BIND_CHARACTER && a->character != 0) {
+        st->moveYaw = func_001102F8(a->character);
     }
 }
 
 void func_0013E8A8(Actor *a) {
     ActorState *st = AtelGetPosWorkAdrs(a);
 
-    if (a->stateAA == 1 && a->ptr9C != 0) {
-        st->pose.rotation.yaw = func_002D4338(func_00110288(a->ptr9C));
+    if (a->bindingType == ATEL_BIND_CHARACTER && a->character != 0) {
+        st->pose.rotation.yaw = func_002D4338(func_00110288(a->character));
     }
 }
 
 void func_0013E908(Actor *a) {
     ActorState *st = AtelGetPosWorkAdrs(a);
 
-    if (a->stateAA == 1 && a->ptr9C != 0) {
-        st->pose.rotation.yaw = func_002D4338(func_001102F8(a->ptr9C));
+    if (a->bindingType == ATEL_BIND_CHARACTER && a->character != 0) {
+        st->pose.rotation.yaw = func_002D4338(func_001102F8(a->character));
     }
 }
 
 void func_0013E968(Actor *a, ActorBind *op) {
     float f = AtelGetPosWorkAdrs(a)->moveYaw;
 
-    if (a->stateAA == 1 && a->ptr9C != 0) {
-        func_00110308(a->ptr9C, f);
+    if (a->bindingType == ATEL_BIND_CHARACTER && a->character != 0) {
+        func_00110308(a->character, f);
     }
 }
 
@@ -1036,8 +1036,8 @@ void func_0013E9B8(Actor *a, ActorBind *op) {
     float f = st->pose.rotation.yaw;
     u16 h2 = s->flags;
 
-    if (a->stateAA == 1 && a->ptr9C != 0) {
-        func_00110300(a->ptr9C, f);
+    if (a->bindingType == ATEL_BIND_CHARACTER && a->character != 0) {
+        func_00110300(a->character, f);
     }
     switch (h2 & ATEL_ROT_MODE) {
     case 5:
@@ -1103,8 +1103,8 @@ void func_0013EC80(Actor *a, ActorBind *op_p)
     if (s->flags != 0) {
         spd = st->speed;
     }
-    if (a->stateAA == 1 && a->ptr9C != 0) {
-        int m = func_00110560(a->ptr9C);
+    if (a->bindingType == ATEL_BIND_CHARACTER && a->character != 0) {
+        int m = func_00110560(a->character);
         if (m != 0) {
             if (m != 2) {
                 goto set_sp;
@@ -1118,7 +1118,7 @@ void func_0013EC80(Actor *a, ActorBind *op_p)
         do_dir:
             sx = func_002E89C0(st->movePitch) * spd;
             spd *= func_002E8648(st->movePitch);
-            func_00110270(a->ptr9C, sx);
+            func_00110270(a->character, sx);
             break;
         }
         case ATEL_MOVE_SPLINE:
@@ -1127,32 +1127,32 @@ void func_0013EC80(Actor *a, ActorBind *op_p)
             spd *= func_002E8648(st->movePitch);
             sx = func_002E89C0(st->movePitch) * spd;
             spd *= 10.0f;
-            func_00110270(a->ptr9C, sx * 10.0f);
+            func_00110270(a->character, sx * 10.0f);
             break;
         }
         case ATEL_MOVE_LINEAR:
         case ATEL_MOVE_ARC:
-            if (a->ptr9C != 0) {
+            if (a->character != 0) {
                 spd = 0.0f;
-                graphicPreviousLevelGetNameHash(a->ptr9C, st->x, st->y, st->z);
+                graphicPreviousLevelGetNameHash(a->character, st->x, st->y, st->z);
             }
             break;
         }
     set_sp:
-        Ch_SetSp(a->ptr9C, spd);
+        Ch_SetSp(a->character, spd);
     }
 
     switch (AtelMoveMode(s->flags)) {
     case ATEL_MOVE_IDLE:
-        switch (a->stateAA) {
-        case 1:
-            if (a->ptr9C != 0 && (s->flags & ATEL_MOVE_SNAP_POSITION)) {
-                graphicPreviousLevelGetNameHash(a->ptr9C, s->target.x, s->target.y, s->target.z);
+        switch (a->bindingType) {
+        case ATEL_BIND_CHARACTER:
+            if (a->character != 0 && (s->flags & ATEL_MOVE_SNAP_POSITION)) {
+                graphicPreviousLevelGetNameHash(a->character, s->target.x, s->target.y, s->target.z);
                 s->flags &= ~ATEL_MOVE_SNAP_POSITION;
             }
             break;
-        case 4:
-        case 5:
+        case ATEL_BIND_GROUP:
+        case ATEL_BIND_DOBJ:
             AtelSetBindObject(a);
             break;
         }
@@ -1679,7 +1679,7 @@ int func_00140038(Actor *a, ActorBind *op, Actor *a2)
     __asm__("" : "=r"(hit) : "0"(ret)); /* DEBT(ORDER): start the collision result in a separate live range */
 
     {
-        register int stAA __asm__("$3") = a->stateAA; /* DEBT(REG): hold actor state in v1 across the coordinate loads */
+        register int stAA __asm__("$3") = a->bindingType; /* DEBT(REG): hold actor state in v1 across the coordinate loads */
         int one = 1;
         __asm__("" : "+r"(stAA)); /* DEBT(ORDER): read actor state before the collision inputs */
         __asm__("" : "+r"(stAA)); /* DEBT(ORDER): keep actor state live across the second scheduling boundary */
@@ -1758,15 +1758,15 @@ void func_001402F8(Actor *a, ActorBind *op)
     float d[4];
     float pos[4];
 
-    switch (a->stateAA) {
-    case 2:
+    switch (a->bindingType) {
+    case ATEL_BIND_CAMERA:
     case 3:
-    case 4:
-    case 5:
+    case ATEL_BIND_GROUP:
+    case ATEL_BIND_DOBJ:
         bind = func_0013C9C8(a, a->slotIdx);
         st = AtelGetPosWorkAdrs(a);
         speed = st->speed;
-        if (a->stateAA != 4 && a->stateAA != 5) {
+        if (a->bindingType != ATEL_BIND_GROUP && a->bindingType != ATEL_BIND_DOBJ) {
             speed *= func_00138C88();
         } else {
             speed /= 10.0f;
@@ -1775,8 +1775,8 @@ void func_001402F8(Actor *a, ActorBind *op)
         st->x += d[0];
         st->y += d[1];
         st->z += d[2];
-        switch (a->stateAA) {
-        case 2:
+        switch (a->bindingType) {
+        case ATEL_BIND_CAMERA:
             if (bind->movement->flags != 0 || bind->rotation->flags != 0) {
                 pos[0] = st->x;
                 pos[1] = st->y;
@@ -1785,8 +1785,8 @@ void func_001402F8(Actor *a, ActorBind *op)
                 MsCameraSetRect(a->cameraHandle, 1, pos);
             }
             break;
-        case 4:
-        case 5:
+        case ATEL_BIND_GROUP:
+        case ATEL_BIND_DOBJ:
             AtelSetBindObject(a);
             break;
         }
@@ -1801,11 +1801,11 @@ void func_00140468(Actor *a, ActorBind *op)
     if (a->hdr->type != 1) {
         return;
     }
-    if (a->ptr9C != 0 && (a->flags38.raw & 1)) {
+    if (a->character != 0 && (a->flags38.raw & 1)) {
         ActorState *pos = AtelGetPosWorkAdrs(a);
 
-        graphicPreviousLevelGetNameHash(a->ptr9C, pos->x, pos->y - 0.1f, pos->z);
-        Ch_ClothReset(a->ptr9C);
+        graphicPreviousLevelGetNameHash(a->character, pos->x, pos->y - 0.1f, pos->z);
+        Ch_ClothReset(a->character);
         a->flags38.raw &= ~1;
     }
     func_0013DA08(a, op);
