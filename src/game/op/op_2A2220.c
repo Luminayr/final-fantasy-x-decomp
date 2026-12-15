@@ -321,7 +321,7 @@ s32 Sg_LightSetDir(int, void *);
 s32 Sg_LightSetColor(int, void *);
 
 /* Only the color is saved for the fourth light. */
-typedef struct {
+typedef struct SavedLight {
     V2Vec4 direction;
     V2Vec4 color;
 } SavedLight;
@@ -336,7 +336,7 @@ s16 *opu_ffxlight(ScriptThread *o, s16 *p)
     switch (o->flags & 0xF000) {
     case 0x0000: {
         SavedLight *m = op_malloc(o->pool.heap, 4 * sizeof(*m));
-        t->pBC = m;
+        t->work.lights = m;
         buf = m;
         Sg_LightGetDir(0, &buf[0].direction);
         Sg_LightGetDir(1, &buf[1].direction);
@@ -349,7 +349,7 @@ s16 *opu_ffxlight(ScriptThread *o, s16 *p)
         break;
     }
     case 0x1000:
-        buf = t->pBC;
+        buf = t->work.lights;
         Sg_LightSetDir(0, &buf[0].direction);
         Sg_LightSetDir(1, &buf[1].direction);
         Sg_LightSetDir(2, &buf[2].direction);
@@ -357,12 +357,12 @@ s16 *opu_ffxlight(ScriptThread *o, s16 *p)
         Sg_LightSetColor(1, &buf[1].color);
         Sg_LightSetColor(2, &buf[2].color);
         Sg_LightSetColor(3, &buf[3].color);
-        op_free(o->pool.heap, t->pBC);
-        t->pBC = 0;
+        op_free(o->pool.heap, t->work.ptr);
+        t->work.ptr = 0;
         p += 1;
         break;
     case 0x2000:
-        buf = t->pBC;
+        buf = t->work.lights;
         if (buf != 0) {
             u8 *lp[6];
             u8 *dst = (u8 *)o;
@@ -734,37 +734,37 @@ s16 *opu_clut_load(ScriptThread *o, s16 *p)
         Ch_ClutCreate(chr);
         n = op_chara_hsv_size_get(chr);
         if (n != 0) {
-            op_free(o->pool.heap, t->pBC);
-            t->pBC = op_malloc(o->pool.heap, n);
-            func_002A3BD8(chr, t->pBC);
+            op_free(o->pool.heap, t->work.ptr);
+            t->work.palette = op_malloc(o->pool.heap, n);
+            func_002A3BD8(chr, t->work.palette);
         } else {
-            t->pBC = 0;
+            t->work.palette = 0;
         }
         p += 1;
         break;
     case 0x2000:
-        if (t->pBC != 0) {
-            op_chara_hsv(chr, t->pBC, (int)t->v40[0], (int)t->v40[1],
+        if (t->work.palette != 0) {
+            op_chara_hsv(chr, t->work.palette, (int)t->v40[0], (int)t->v40[1],
                          (int)t->v40[2], (int)t->f3C);
         }
         p += 1;
         break;
     case 0x5000:
-        if (t->pBC != 0) {
+        if (t->work.palette != 0) {
             OpCharacterStatus *e = &owu_chr_status[opus_get_chr_status_index(chr, 0, 0)];
             int v = e->statusFlags;
 
             e->statusFlags = v & ~OP_STATUS_STONE;
-            op_chara_hsv(chr, t->pBC, (int)t->v40[0], (int)t->v40[1],
+            op_chara_hsv(chr, t->work.palette, (int)t->v40[0], (int)t->v40[1],
                          (int)t->v40[2], (int)t->f3C);
             e->statusFlags = v;
         }
         p += 1;
         break;
     case 0x3000:
-        if (t->pBC != 0) {
-            op_free(o->pool.heap, t->pBC);
-            t->pBC = 0;
+        if (t->work.palette != 0) {
+            op_free(o->pool.heap, t->work.ptr);
+            t->work.ptr = 0;
         }
         Ch_ClutDispose(chr);
         p += 1;

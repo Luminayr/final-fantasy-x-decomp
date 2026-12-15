@@ -225,7 +225,7 @@ typedef union {
     } point;
 } OpFifoPoint;
 
-typedef struct {
+typedef struct OpPointFifo {
     u16 type, flags, capacity, head, count, parameter;
     u32 reserved;
     OpFifoPoint points[0];

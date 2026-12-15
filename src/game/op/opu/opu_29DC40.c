@@ -860,7 +860,7 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
         break;
     case 0x5000:
         {
-            OpPointFifo *fifo = sub->pBC;
+            OpPointFifo *fifo = sub->work.fifo;
             OpFifoPoint *base = fifo->points;
             s32 previous = (s32)fifo->head - 1;
             s32 capacity = fifo->capacity;

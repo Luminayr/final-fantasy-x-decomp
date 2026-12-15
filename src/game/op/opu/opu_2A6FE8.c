@@ -672,7 +672,7 @@ u16 *func_002A81D0(ScriptThread *th, u16 *pc)
     case 0: {
         u16 n = (int)sub->v40[0];
         int sz;
-        void *p;
+        OpWeaponTrail *p;
 
         sub->drawSelector = pc[1];
         sub->data.shadow.count = n;
@@ -682,7 +682,7 @@ u16 *func_002A81D0(ScriptThread *th, u16 *pc)
         pc += 4;
         __asm__ volatile("" : "+r"(sz) : : "memory"); /* DEBT(ORDER): finish the size calculation before loading the pool heap. */
         p = op_malloc(th->pool.heap, sz);
-        sub->pBC = p;
+        sub->work.trail = p;
         func_002A8460(p, 8, 16, sub->data.shadow.count);
         opus_draw_on(&th->pool.slots, th->slotIndex);
         break;
@@ -702,7 +702,7 @@ u16 *func_002A81D0(ScriptThread *th, u16 *pc)
                 opus_get_bone_matrix(matrices->second, c, sub->data.shadow.secondBone);
                 func_002B56D8(matrices->first, matrices->root, matrices->first);
                 func_002B56D8(matrices->second, matrices->root, matrices->second);
-                op_2point_shadow(sub->pBC, matrices->first[3], matrices->second[3]);
+                op_2point_shadow(sub->work.trail, matrices->first[3], matrices->second[3]);
             }
         }
         pc += 1;
@@ -1664,7 +1664,7 @@ typedef struct EncSurfaceCommand {
     s16 lights[5];
 } EncSurfaceCommand;
 
-typedef struct {
+typedef struct EncWork {
     OpusPool *pool;
     ScriptSub *sub;
     ScriptSub *target;
@@ -1692,7 +1692,7 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
         register Oef2Hdr *a0 __asm__("$4"); /* DEBT(REG): prepare the resource base in a0 before storing dimensions */
         int a1;
         __asm__ volatile("" : "+r"(p0), "+r"(c12)); /* DEBT(ORDER): keep the allocation and grid size live before publishing the pointer */
-        sub->pBC = p0;
+        sub->work.grid = p0;
         a0 = res;
         p->depth = c12;
         a1 = 4;
@@ -1706,15 +1706,15 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
         break;
     }
     case 1:
-        func_002A9A70(th, sub, sub->pBC);
+        func_002A9A70(th, sub, sub->work.grid);
         pc += 2;
         break;
     case 2: {
-        EncWork *p = sub->pBC;
+        EncWork *p = sub->work.surface;
         void *m;
         if (p == 0) {
             EncWork *p0 = op_malloc(th->pool.heap, sizeof(EncWork));
-            sub->pBC = p0;
+            sub->work.surface = p0;
             p = p0;
         }
         p->pool = th->pool.slots.owner;
@@ -1746,7 +1746,7 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
         OpusPool *p324;
         __asm__("" : "+r"(old_pc)); /* DEBT(ORDER): preserve the command start before advancing past the operands */
         p324 = th->pool.slots.owner;
-        sub->pBC = p;
+        sub->work.models = p;
         pc += 5;
         opus_encount4_init(p, res, p324, sub, old_pc);
         break;
@@ -1754,7 +1754,7 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
     case 9: {
         OpusPool *obj300 = &th->pool;
         ScriptSub *no = opus_no_get(obj300, sub, pc[2]);
-        if (opus_encount4_calc(sub->pBC, th, obj300, sub, no, pc) == 0) {
+        if (opus_encount4_calc(sub->work.models, th, obj300, sub, no, pc) == 0) {
             sub->hB0 |= 0x8000;
         }
         pc += 3;
@@ -1762,7 +1762,7 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
     }
     case 10:
     case 11: {
-        EncModels *p = sub->pBC;
+        EncModels *p = sub->work.models;
         void *m = opus_local_get(th, sub);
         op_m_copy(p->local, m);
         if (mode == 10) {
@@ -3331,8 +3331,8 @@ s16 *opu_mimic(ScriptThread *th, s16 *p)
     switch ((s16)th->flags & 0xF000) {
     case 0: {
         i = p[1];
-        t->pBC = op_malloc(th->pool.heap, i * sizeof(MimicPart) + sizeof(OpuMimicWork));
-        m = t->pBC;
+        t->work.mimic = op_malloc(th->pool.heap, i * sizeof(MimicPart) + sizeof(OpuMimicWork));
+        m = t->work.mimic;
         m->maxParts = i;
         m->numParts = 0;
         m->paused = 0;
@@ -3348,7 +3348,7 @@ s16 *opu_mimic(ScriptThread *th, s16 *p)
         s32 idx;
         u_long128 q;
 
-        m = opus_no_get(&th->pool, t, p[1])->pBC;
+        m = opus_no_get(&th->pool, t, p[1])->work.mimic;
         parts = m->parts;
         idx = m->numParts;
         parts[idx].modelIdx = (s32)t->v40[0];
@@ -3366,7 +3366,7 @@ s16 *opu_mimic(ScriptThread *th, s16 *p)
         s32 nb;
         Chr *chr;
 
-        m = opus_get_osu_by_draw(0, 0, 0x12, 1)->pBC;
+        m = opus_get_osu_by_draw(0, 0, 0x12, 1)->work.mimic;
         chr = m->dstEntry->chr;
         Ch_TextureSetImageBase(chr, -1, 0x3C00);
         Ch_TextureSetClutBase(chr, -1, 0x2EE0);
@@ -3447,7 +3447,10 @@ void opp_mimic(ScriptThread *thread)
         OPP_MIMIC_NV(m80) = b; /* DEBT(ORDER): plain store, lets the scheduler emit &thread->pool first */
         sub = s0;
         pool = a;
-        w = (OpuMimicWork *)*(u8 **)&s0->pBC; /* DEBT(CAST): keep the work load after the pool pointer spill. */
+        {
+            u8 **bytes = &s0->work.bytes;
+            w = (OpuMimicWork *)*bytes; /* DEBT(CAST): preserve the work load after the pool pointer spill. */
+        }
     }
     {
         register OpCharacterStatus *h0 __asm__("$2") = w->srcEntry; /* DEBT(REG): load the source record in v0 */
@@ -3688,7 +3691,7 @@ int opus_mdc_size_get_mimic(int mode, int flag)
     if (osu == 0) {
         return 0;
     }
-    w = osu->pBC;
+    w = osu->work.mimic;
     chr = w->dstEntry->chr;
     e = &w->parts[0];
     total = 0;
@@ -3721,7 +3724,7 @@ void opus_mdc_make_mimic(MdcHdr *hdr, int mode, void *work)
         return;
     }
     entry = hdr->entries;
-    mimic = osu->pBC;
+    mimic = osu->work.mimic;
     count = 0;
     part = &mimic->parts[0];
     {

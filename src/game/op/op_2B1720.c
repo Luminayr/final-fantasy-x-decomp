@@ -160,13 +160,16 @@ int func_002B1AB8(ScriptSub *o)
 found:
     D_006A3924 = &D_006F2CB0;
     D_006EA8B0[i] = key;
-    o->pBC = &D_006EACB0[i];
+    {
+        Slot80 **particle = &o->work.particle;
+        *particle = &D_006EACB0[i];
+    }
     _pppStartPart(&D_006EACB0[i], 0x1000, o->data.particle.config->parts[o->data.particle.partIndex], 1);
 }
 
 int op_part_run(ScriptSub *o)
 {
-    Slot80 *s = o->pBC;
+    Slot80 *s = o->work.particle;
     HeapCfg *c = o->data.particle.config;
     HeapMgr *m = &D_006F2CB0;
     int r;
@@ -204,7 +207,8 @@ int func_002B1CF8(int unused)
 void func_002B1D88(ScriptSub *sub)
 {
     if (sub->drawSelector == 3) {
-        Slot80 *slot = sub->pBC;
+        Slot80 **particle = &sub->work.particle;
+        Slot80 *slot = *particle;
         if (slot != 0) {
             /* DEBT(FAKE): split the D_006A3924 store to put its high half
              * in the branch delay slot before loading the manager address. */
@@ -219,7 +223,7 @@ void func_002B1D88(ScriptSub *sub)
             __asm__ volatile("" : "+r"(arg)); /* DEBT(ORDER): keep the store in the call delay slot */
             *(HeapMgr **)(hi + 0x3924) = manager;
             _pppAllFreePObject(arg);
-            sub->pBC = 0;
+            *particle = 0;
             D_006EA8B0[slot->slotIndex] = 0;
             sub->drawSelector = 0;
         }

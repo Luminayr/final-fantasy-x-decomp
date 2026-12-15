@@ -471,7 +471,7 @@ u16 *opu_part_run(ScriptThread *th, u16 *pc)
         D_006A3BB0.y = 1.0f;
         D_006A3BB0.z = 1.0f;
         D_006A3BB0.w = 1.0f;
-        p = sub->pBC;
+        p = sub->work.particle;
         if (owu_chr_drawoff_back[sub->characterId] & sub->bB3) {
             p->scale[0] = 0;
             p->scale[1] = 0;

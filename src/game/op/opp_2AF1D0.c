@@ -51,7 +51,7 @@ void opp_dbg_draw_spl(ScriptThread *o, OpusPool *b)
     } else {
         tgt = opus_no_get(b, t, idx);
     }
-    spl = tgt->pBC;
+    spl = tgt->work.spline;
     if (spl == 0) {
         if (D_2008250.b2 != 0) {
             func_002B41B0(D_00575AA8);
@@ -1213,7 +1213,7 @@ void opp_weapon_shadow(ScriptThread *o, OpusPool *b)
     VU0_QMTC2_NI(31, v);
     VU0_OP("vftoi0.xyzw $vf31, $vf31");
     VU0_QMFC2_NI(v, 31);
-    b->packetCursor = func_002A88F8(t->pBC, v, packet, t->data.shadow.color,
+    b->packetCursor = func_002A88F8(t->work.trail, v, packet, t->data.shadow.color,
                                     t->a8.trailColor, t->data.shadow.alphaMode);
 }
 

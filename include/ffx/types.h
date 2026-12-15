@@ -4967,6 +4967,24 @@ typedef union OpusTaskPCs {
     u_long128 packed;
 } OpusTaskPCs;
 
+/* Commands attach one work buffer to a slot. Draw selector 3 releases
+ * its particle slot through the pool callback instead of the script heap. */
+typedef union OpusSlotWork {
+    void *ptr;
+    u8 *bytes;
+    struct PppMngFull *particle;
+    struct OpuSplBuf *spline;
+    struct OpPointFifo *fifo;
+    struct OppAnimList *animations;
+    struct OpWeaponTrail *trail;
+    struct OpPaletteSnapshot *palette;
+    struct SavedLight *lights;
+    struct EncGrid *grid;
+    struct EncWork *surface;
+    struct EncModels *models;
+    struct OpuMimicWork *mimic;
+} OpusSlotWork;
+
 /* Each slot is allocated and cleared in 0x100-byte units. */
 typedef struct ScriptSub {
     OpusTaskPCs tasks;
@@ -5019,7 +5037,7 @@ typedef struct ScriptSub {
     } control;
     u8 updateSelector;          /* index into jtbl_00373518 */
     u8 drawSelector;            /* OPUS_POOL_DRAW selects the pool callback table */
-    void *pBC;
+    OpusSlotWork work;
     union {
         float localMatrix[4][4];
         struct {

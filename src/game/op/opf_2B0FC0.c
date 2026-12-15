@@ -327,7 +327,7 @@ void opf_spl_gw(ScriptThread *th)
 {
     ScriptSub *sub = th->sub;
     ScriptSub *base = opus_no_get(&th->pool, sub, sub->motion.id[0]);
-    OpuSplBuf *sp = base->pBC;
+    OpuSplBuf *sp = base->work.spline;
 
     if (sp == 0) {
         func_00120108(D_00575AC0);

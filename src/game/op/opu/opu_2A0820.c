@@ -350,9 +350,9 @@ s16 *opu_spl(ScriptThread *th, s16 *pc)
         float *dst;
 
         n = pc[1];
-        op_free(th->pool.heap, sub->pBC);
+        op_free(th->pool.heap, sub->work.ptr);
         b = (OpuSplBuf *)op_malloc(th->pool.heap, (n << 5) | sizeof(OpuSplBuf));
-        sub->pBC = b;
+        sub->work.spline = b;
         buf = b;
         buf->count = n;
         buf->points = (float *)(buf + 1);
@@ -390,7 +390,7 @@ s16 *opu_spl(ScriptThread *th, s16 *pc)
         } else {
             t = sub;
         }
-        buf = t->pBC;
+        buf = t->work.spline;
         op_spline_xyz(th->result.v00, sub->f4C * (1.0f / 256.0f), buf->points, buf->table, buf->count);
         if (pc[2] == 0) {
             func_002B5978(sub->v40, th->result.v00, 1.0f);
@@ -410,7 +410,7 @@ s16 *opu_spl(ScriptThread *th, s16 *pc)
         } else {
             t = sub;
         }
-        buf = t->pBC;
+        buf = t->work.spline;
         f = sub->f4C;
         op_spline_xyz(th->result.v00, f * (1.0f / 256.0f), buf->points, buf->table, buf->count);
         if (sub->value[1][3] == 0.0f) {
@@ -641,10 +641,10 @@ u16 *ope_anm_sippo(ScriptThread *th, u16 *pc)
         if ((th->flags & 0x1000) == 0) {
             extra = 0;
         }
-        sub->pBC = op_malloc(th->pool.heap, base_sz + sz + extra);
-        func_002B3EA8(sub->pBC, 0, 0x8001, cnt);
+        sub->work.fifo = op_malloc(th->pool.heap, base_sz + sz + extra);
+        func_002B3EA8(sub->work.fifo, 0, 0x8001, cnt);
         {
-            register u8 *base __asm__("$2") = sub->pBC; /* DEBT(REG): Add both ring sizes in v0 before setting the packet cursor. */
+            register u8 *base __asm__("$2") = sub->work.bytes; /* DEBT(REG): Add both ring sizes in v0 before setting the packet cursor. */
             register u32 *dst __asm__("$8"); /* DEBT(REG): Advance the packet table cursor in t0 across frame repeats. */
             p = p0;
             i = 0;
@@ -670,8 +670,8 @@ u16 *ope_anm_sippo(ScriptThread *th, u16 *pc)
         register u8 *base __asm__("$3"); /* DEBT(REG): Use v1 for the ring base while v0 carries the position. */
         register u_long128 *q __asm__("$8"); /* DEBT(REG): Keep the second point cursor in t0 while copying the initial position. */
         sub->drawSelector = 17;
-        func_002B3ED0(sub->pBC, sub->pos, 0);
-        base = sub->pBC;
+        func_002B3ED0(sub->work.fifo, sub->pos, 0);
+        base = sub->work.bytes;
         q = (u_long128 *)(base + base_sz);
         for (i = 0; i < cnt; i++) {
             *q++ = *(u_long128 *)sub->pos;
@@ -705,7 +705,7 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
         cnt = pc[1];
         {
             OppAnimList *p = op_malloc(th->pool.heap, cnt * sizeof(AnimWork) + sizeof(OppAnimList) + sizeof(AnimWork));
-            ((ScriptSub *)sub)->pBC = p;
+            sub->work.animations = p;
             mem = p;
         }
         mem->count = cnt;

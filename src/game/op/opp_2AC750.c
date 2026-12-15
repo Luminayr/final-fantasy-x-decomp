@@ -411,7 +411,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
             return;
         }
     }
-    res = sub->pBC;
+    res = sub->work.fifo;
     {
         u32 k;
         register u8 *bb __asm__("$4"); /* DEBT(REG): Reload the pool before accessing its slots or packet cursor. */
@@ -787,7 +787,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         __asm__ volatile("" : "+f"(big)); /* DEBT(ORDER): Materialize the threshold before converting the height. */
         lim = (float)h;
     }
-    res = sub->pBC;
+    res = sub->work.fifo;
     if (big <= lim) {
         lim = 65536.0f;
     } else {

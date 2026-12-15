@@ -1432,9 +1432,9 @@ u16 *opu_mem(ScriptThread *th, u16 *pc) {
 
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
-        if (sub->pBC != 0) {
-            op_free(th->pool.heap, sub->pBC);
-            sub->pBC = 0;
+        if (sub->work.ptr != 0) {
+            op_free(th->pool.heap, sub->work.ptr);
+            sub->work.ptr = 0;
         }
         pc += 1;
         break;
@@ -1478,12 +1478,12 @@ u16 *opu_mfifo(ScriptThread *th, u16 *pc)
             idx = (u32)((u8 *)sub - (u8 *)o->slots.subs) >> 8;
         }
         if (th->updatesPaused == 0) {
-            op_mfifo_set(tgt->pBC, sub->pos, self, (u16)idx);
+            op_mfifo_set(tgt->work.fifo, sub->pos, self, (u16)idx);
         }
         break;
     case 17:
         if (th->updatesPaused == 0) {
-            op_mfifo_set(sub->pBC, sub->pos, 0, 0);
+            op_mfifo_set(sub->work.fifo, sub->pos, 0, 0);
         }
         break;
     }

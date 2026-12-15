@@ -866,6 +866,13 @@ found_slot:
     return j;
 }
 
+/* Load the work pointer before testing which release path owns it. */
+static inline void *slotWorkPointer(ScriptSub *sub)
+{
+    void **ptr = &sub->work.ptr;
+    return *ptr;
+}
+
 void func_00295EB8(OpusPool *pool, s16 id)
 {
     OpusPool *o;
@@ -912,14 +919,14 @@ found:
             u_long128 *tasks = &sub->tasks.packed;
             *tasks = 0;
         }
-        if (sub->pBC != 0) {
+        if (slotWorkPointer(sub) != 0) {
             if (sub->drawSelector != 3) {
-                op_free(o->heap, sub->pBC);
-                sub->pBC = 0;
+                op_free(o->heap, sub->work.ptr);
+                sub->work.ptr = 0;
             } else {
                 o->callbacks->pool.releaseSub(sub);
             }
-            sub->pBC = 0;
+            sub->work.ptr = 0;
         }
     }
     o->cur_used--;
