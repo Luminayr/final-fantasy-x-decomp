@@ -4390,11 +4390,25 @@ typedef struct MenuSlot {
     WindowHandler draw;
 } MenuSlot;
 
-/* Table of byte offsets from the table start: count, then offset[count]. */
-typedef struct OffsetTable {
+/* Each shape consists of a count and consecutive texture regions.
+ * The three banks contain 85, 110 and 25 shapes respectively. */
+typedef struct MenuShapePart {
+    u8 u, v;
+    s8 dx, dy;
+    u16 w, h;
+    u16 flipX, flipY;
+} MenuShapePart;
+
+typedef struct MenuShape {
     u32 count;
-    u32 offset[1];
-} OffsetTable;
+    MenuShapePart parts[0];
+} MenuShape;
+
+/* Byte offsets relative to the beginning of this bank. */
+typedef struct MenuShapeBank {
+    u32 count;
+    u32 offset[0];
+} MenuShapeBank;
 
 /* Handles in a menu bank are byte offsets from the start of the bank. */
 typedef struct MenuSceneBank {

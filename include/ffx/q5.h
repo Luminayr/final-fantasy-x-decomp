@@ -324,11 +324,11 @@ void *func_001F9378(void *list, int a, int b, int c, u8 d, u8 e, u8 f, u8 g);
 
 void *func_001F9D78(void *list, int a, int b, int c, u8 d, u8 e, u8 f, u8 g);
 
-extern OffsetTable D_00321328;
+extern MenuShapeBank D_00321328;
 
-extern OffsetTable D_00322190;
+extern MenuShapeBank D_00322190;
 
-extern OffsetTable D_00323440;
+extern MenuShapeBank D_00323440;
 
 extern char D_00571138[];
 

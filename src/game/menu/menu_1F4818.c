@@ -8,19 +8,19 @@
 
 void *func_001F4818(void *list, int x, int y, int w, int c, int d)
 {
-    TexRect *t;
+    MenuShapePart *t;
 
     list = func_001FDDD8(list, 0xDA, x, y, 0, 0, c, c);
-    t = TEX_RECT0(0x12);
+    t = func_001FD6F0(0x12)->parts;
     return func_001FDDD8(list, 0xDB, x + t->w, y, w - t->w, 0, c, d);
 }
 
 void *func_001F48C8(void *list, int x, int y, int w, int c0, int c1)
 {
-    TexRect *t;
+    MenuShapePart *t;
 
     list = func_001FDDD8(list, 0xDA, x, y, 0, 0, c0, c0);
-    t = TEX_RECT0(0x12);
+    t = func_001FD6F0(0x12)->parts;
     list = func_001FDDD8(list, 0xDB, x + t->w, y, w - t->w, 0, c0, c1);
     c0 = 0x80000000;
     return func_001FDDD8(list, 0xD7, x + 0x61, y, 0, 0, c0, c0);
@@ -28,10 +28,10 @@ void *func_001F48C8(void *list, int x, int y, int w, int c0, int c1)
 
 void *func_001F4998(void *list, int x, int y, int w, int c0, int c1)
 {
-    TexRect *t;
+    MenuShapePart *t;
 
     list = func_001FDDD8(list, 0xDA, x, y, 0, 0, c0, c0);
-    t = TEX_RECT0(0x12);
+    t = func_001FD6F0(0x12)->parts;
     list = func_001FDDD8(list, 0xDB, x + t->w, y, w - t->w, 0, c0, c1);
     c0 = 0x80000000;
     return func_001FDDD8(list, 0x10B, x + 0x61, y, 0, 0, c0, c0);
@@ -39,10 +39,10 @@ void *func_001F4998(void *list, int x, int y, int w, int c0, int c1)
 
 void *func_001F4A68(void *list, int x, int y, int w, int c0, int c1)
 {
-    TexRect *t;
+    MenuShapePart *t;
 
     list = func_001FDDD8(list, 0xDA, x, y, 0, 0, c0, c0);
-    t = TEX_RECT0(0x12);
+    t = func_001FD6F0(0x12)->parts;
     list = func_001FDDD8(list, 0xDB, x + t->w, y, w - t->w, 0, c0, c1);
     c0 = 0x80000000;
     return func_001FDDD8(list, 0x10A, x + 0x61, y, 0, 0, c0, c0);

@@ -174,15 +174,6 @@ void func_001F31A0(int c, int x, int y);
 /* GS image upload packet: GIF tag + BITBLTBUF/TRXPOS/TRXREG/TRXDIR (A+D), then the IMAGE tag */
 extern u64 D_0068F0D0[24];
 
-/* texture rectangle, 4 bytes into the entry returned by func_001FD768 */
-typedef struct TexRect {
-    u16 u;
-    u16 v;
-    u16 w;
-    u16 h;
-} TexRect;
-#define TEX_RECT(id) ((TexRect *)(func_001FD768(id) + 4)) /* DEBT(CAST): func_001FD768 returns the entry address as int */
-#define TEX_RECT0(id) ((TexRect *)(func_001FD6F0(id) + 4)) /* DEBT(CAST): entry address returned as int */
 void TODrawMenuPlateXYWC2_Rfix(int a, int b, int x, int y, int w, u32 c0, u32 c1);
 
 extern char D_00570A38[];

@@ -10,7 +10,7 @@
 
 void *func_001FA0E8(void *list, int x0, int y0, int w, int h)
 {
-    TexRect *t = TEX_RECT(0xC8);
+    MenuShapePart *t = func_001FD768(0xC8)->parts;
 
     w -= x0;
     h -= y0;
@@ -22,7 +22,7 @@ void *func_001FA0E8(void *list, int x0, int y0, int w, int h)
 
 void *func_001FA208(void *list, int x, int y, int w, int h)
 {
-    TexRect *t = TEX_RECT(0xC8);
+    MenuShapePart *t = func_001FD768(0xC8)->parts;
 
     list = func_001FE1C8(list, 0xC8, x, y, 0, 0, D_003241C4, D_003241C4);
     list = func_001FE1C8(list, 0xC9, x + t->w, y, w - t->w, 0, D_003241C4, D_003241C8);
@@ -32,7 +32,7 @@ void *func_001FA208(void *list, int x, int y, int w, int h)
 
 void *func_001FA320(void *list, int x, int y, int w, int h, u32 c0, u32 c1)
 {
-    TexRect *t = TEX_RECT(0xC8);
+    MenuShapePart *t = func_001FD768(0xC8)->parts;
 
     list = func_001FE1C8(list, 0xC8, x, y, 0, 0, c0, c0);
     list = func_001FE1C8(list, 0xC9, x + t->w, y, w - t->w, 0, c0, c1);
@@ -42,7 +42,7 @@ void *func_001FA320(void *list, int x, int y, int w, int h, u32 c0, u32 c1)
 
 void func_001FA440(int x0, int y0, int w, int h)
 {
-    TexRect *t = TEX_RECT(0xC8);
+    MenuShapePart *t = func_001FD768(0xC8)->parts;
 
     w -= x0;
     h -= y0;
@@ -58,12 +58,12 @@ void func_001FDD78(int, int, int, int, int, int, int);
 void func_001FA548(int x, int y, int w, int h)
 {
     register int rx __asm__("$21") = x;
-    TexRect *t = TEX_RECT(0xC8);
+    MenuShapePart *t = func_001FD768(0xC8)->parts;
 
     if (w < 16) {
         register int xx __asm__("$18") = rx;
         register int ww __asm__("$16") = w;
-        t = TEX_RECT(0xC8);
+        t = func_001FD768(0xC8)->parts;
         __asm__("" : "+r"(xx));
         func_001FDD78(0xC8, xx, y, ww, t->h, D_003241C4, D_003241C4);
         func_001FDD78(0xCA, xx, y + t->h, ww, h - t->h, D_003241C4, D_003241C4);
@@ -84,12 +84,12 @@ void func_001FA548(int x, int y, int w, int h)
 
 void func_001FA6C0(int x, int y, int w, int h, int c0, int c1)
 {
-    TexRect *t;
+    MenuShapePart *t;
 
     if (w < 16) {
         w = 16;
     }
-    t = TEX_RECT(0xC8);
+    t = func_001FD768(0xC8)->parts;
     func_001FE298(0xC8, x, y, 0, 0, c0, c0);
     func_001FE298(0xC9, x + t->w, y, w - t->w, 0, c0, c1);
     func_001FE298(0xCA, x, y + t->h, 0, h - t->h, c0, c0);
@@ -1022,41 +1022,30 @@ void func_001FD0A0(UiPrim *p)
     func_001EFA30();
 }
 
-typedef struct {
-    u8 u;
-    u8 v;
-    s8 dx;
-    s8 dy;
-    u16 w;
-    u16 h;
-    u16 flipX;
-    u16 flipY;
-} ShapePart12;
-
 void func_001FD260(UiPrim *p)
 {
-    u32 *hdr;
-    ShapePart12 *part;
+    MenuShape *hdr;
+    MenuShapePart *part;
     int tbp, cbp;
     u32 col;
     int r, g, b, a;
     u32 i;
 
     if (p->p14.u < 0xC8) {
-        hdr = (u32 *)func_001FD6F0(p->p14.u);
-        part = (ShapePart12 *)(hdr + 1);
+        hdr = func_001FD6F0(p->p14.u);
+        part = hdr->parts;
         tbp = 0x3E00;
         cbp = 0x2EA0;
     }
     if (p->p14.u >= 0xC8 && p->p14.u < 0x190) {
-        hdr = (u32 *)func_001FD6F0(p->p14.u - 0xC8);
-        part = (ShapePart12 *)(hdr + 1);
+        hdr = func_001FD6F0(p->p14.u - 0xC8);
+        part = hdr->parts;
         tbp = 0x3E00;
         cbp = 0x2EA0;
     }
     if (p->p14.u >= 0x190 && p->p14.u < 0x258) {
-        hdr = (u32 *)func_001FD718(p->p14.u - 0x190);
-        part = (ShapePart12 *)(hdr + 1);
+        hdr = func_001FD718(p->p14.u - 0x190);
+        part = hdr->parts;
         tbp = 0x3F00;
         cbp = 0x2EA4;
     }
@@ -1071,7 +1060,7 @@ void func_001FD260(UiPrim *p)
     GIF_AD(0x8000000044UL, 0x42);
     GIF_AD(0xF, 0x47);
     GIF_AD(SCE_GS_SET_TEX0(tbp, 4, 0x13, 8, 8, 1, 0, cbp, 0, 0, 0, 1), 6);
-    for (i = 0; i < *hdr; i++, part++) {
+    for (i = 0; i < hdr->count; i++, part++) {
         double dx0, dx1, dy0, dy1;
         int x0, x1, y0, y1;
 
@@ -1126,32 +1115,32 @@ void TOMakePktSeqPrimFunc(R4Msg *m)
     func_001EFA30();
 }
 
-void *func_001FD6C8(OffsetTable *tbl, u32 index)
+MenuShape *func_001FD6C8(MenuShapeBank *tbl, u32 index)
 {
     if (index >= tbl->count) {
         return 0;
     }
-    return (u8 *)tbl + tbl->offset[index];
+    return (MenuShape *)((u8 *)tbl + tbl->offset[index]);
 }
 
-int func_001FD6F0(u32 id)
+MenuShape *func_001FD6F0(u32 id)
 {
-    return (int)func_001FD6C8(&D_00321328, id); /* DEBT(TYPE): prototype says int */
+    return func_001FD6C8(&D_00321328, id);
 }
 
-int func_001FD718(u32 id)
+MenuShape *func_001FD718(u32 id)
 {
-    return (int)func_001FD6C8(&D_00322190, id); /* DEBT(TYPE): prototype says int */
+    return func_001FD6C8(&D_00322190, id);
 }
 
-int func_001FD740(u32 id)
+MenuShape *func_001FD740(u32 id)
 {
-    return (int)func_001FD6C8(&D_00323440, id); /* DEBT(TYPE): prototype says int */
+    return func_001FD6C8(&D_00323440, id);
 }
 
-int func_001FD768(u32 id)
+MenuShape *func_001FD768(u32 id)
 {
-    int r; /* left unset when id is out of every range, as in the original */
+    MenuShape *r; /* left unset when id is out of every range, as in the original */
 
     if (id < 0xC7) {
         r = func_001FD6F0(id);
@@ -1204,8 +1193,8 @@ GsAdPacket *func_001FD978(GsAdPacket *p)
 void *TOMkpShapePartIndexXYWHC2(void *list, int id, int x, int y, int w, int h, int c0, int c1)
 {
     Qword *p = list;
-    u32 *hdr;
-    ShapePart12 *part;
+    MenuShape *hdr;
+    MenuShapePart *part;
     u32 i;
     int x0, x1, y0, y1;
 
@@ -1214,22 +1203,22 @@ void *TOMkpShapePartIndexXYWHC2(void *list, int id, int x, int y, int w, int h, 
     }
     if ((u32)id < 0xC7) {
         p = (Qword *)func_001FD7F8((GsAdPacket *)p);
-        hdr = (u32 *)func_001FD6F0(id);
+        hdr = func_001FD6F0(id);
     }
     if ((u32)(id - 0xC8) < 0xC7) {
         p = (Qword *)func_001FD818((GsAdPacket *)p);
-        hdr = (u32 *)func_001FD6F0(id - 0xC8);
+        hdr = func_001FD6F0(id - 0xC8);
     }
     if ((u32)(id - 0x190) < 0xC7) {
         p = (Qword *)func_001FD8C8((GsAdPacket *)p);
-        hdr = (u32 *)func_001FD718(id - 0x190);
+        hdr = func_001FD718(id - 0x190);
     }
     if ((u32)(id - 0x258) < 0x32) {
         p = (Qword *)func_001FD978((GsAdPacket *)p);
-        hdr = (u32 *)func_001FD740(id - 0x258);
+        hdr = func_001FD740(id - 0x258);
     }
-    part = (ShapePart12 *)(hdr + 1);
-    for (i = 0; i < *hdr; i++, part++) {
+    part = hdr->parts;
+    for (i = 0; i < hdr->count; i++, part++) {
         if (part->flipX == 1) {
             x0 = part->dx + x + w;
             x1 = part->dx + x;
@@ -1280,32 +1269,32 @@ void func_001FDD78(int a, int b, int c, int d, int e, int f, int g)
 void *func_001FDDD8(void *list, int id, int x, int y, int w, int h, u32 c0, u32 c1)
 {
     Qword *p = list;
-    u32 *hdr;
-    ShapePart12 *part;
+    MenuShape *hdr;
+    MenuShapePart *part;
     int pw, ph;
     u32 i;
     int x0, x1, y0, y1;
 
     if ((u32)id < 0xC7) {
         p = (Qword *)func_001FD7F8((GsAdPacket *)p);
-        hdr = (u32 *)func_001FD6F0(id);
+        hdr = func_001FD6F0(id);
     }
     if ((u32)(id - 0xC8) < 0xC7) {
         p = (Qword *)func_001FD818((GsAdPacket *)p);
-        hdr = (u32 *)func_001FD6F0(id - 0xC8);
+        hdr = func_001FD6F0(id - 0xC8);
     }
     if ((u32)(id - 0x190) < 0xC7) {
         p = (Qword *)func_001FD8C8((GsAdPacket *)p);
-        hdr = (u32 *)func_001FD718(id - 0x190);
+        hdr = func_001FD718(id - 0x190);
     }
     if ((u32)(id - 0x258) < 0x32) {
         p = (Qword *)func_001FD978((GsAdPacket *)p);
-        hdr = (u32 *)func_001FD740(id - 0x258);
+        hdr = func_001FD740(id - 0x258);
     }
-    part = (ShapePart12 *)(hdr + 1);
+    part = hdr->parts;
     pw = w;
     ph = h;
-    for (i = 0; i < *hdr; i++, part++) {
+    for (i = 0; i < hdr->count; i++, part++) {
         if (w == 0) {
             pw = part->w;
         }
@@ -1414,8 +1403,8 @@ Qword *func_001FE2F8(Qword *p, int mode, int x, int y)
     int b = (col >> 16) & 0xFF;
     int a = col >> 24;
     int id;
-    u32 *hdr;
-    ShapePart12 *part;
+    MenuShape *hdr;
+    MenuShapePart *part;
     u32 i;
 
     if (mode == 0) {
@@ -1424,7 +1413,7 @@ Qword *func_001FE2F8(Qword *p, int mode, int x, int y)
     if (mode == 1) {
         id = 9;
     }
-    hdr = (u32 *)func_001FD6F0(id);
+    hdr = func_001FD6F0(id);
     p->ul64[0] = 0x3000000000000001UL;
     p->ul64[1] = 0xEEE;
     p++;
@@ -1437,8 +1426,8 @@ Qword *func_001FE2F8(Qword *p, int mode, int x, int y)
     p->ul64[0] = 0x2005D40621313E00UL;
     p->ul64[1] = 6;
     p++;
-    part = (ShapePart12 *)(hdr + 1);
-    for (i = 0; i < *hdr; i++, part++) {
+    part = hdr->parts;
+    for (i = 0; i < hdr->count; i++, part++) {
         Quad32 *q;
 
         p->ul64[0] = 0x60AB400000008001UL;
@@ -1472,8 +1461,8 @@ CmdRec *func_001FE578(CmdRec *p_in, int mode, int x, int y)
     int b = (col >> 16) & 0xFF;
     int a = col >> 24;
     int id;
-    u32 *hdr;
-    ShapePart12 *part;
+    MenuShape *hdr;
+    MenuShapePart *part;
     u32 i;
 
     if (mode == 0) {
@@ -1482,7 +1471,7 @@ CmdRec *func_001FE578(CmdRec *p_in, int mode, int x, int y)
     if (mode == 1) {
         id = 9;
     }
-    hdr = (u32 *)func_001FD6F0(id);
+    hdr = func_001FD6F0(id);
     p->ul64[0] = 0x3000000000000001UL;
     p->ul64[1] = 0xEEE;
     p++;
@@ -1495,8 +1484,8 @@ CmdRec *func_001FE578(CmdRec *p_in, int mode, int x, int y)
     p->ul64[0] = 0x2005D40621313E00UL;
     p->ul64[1] = 6;
     p++;
-    part = (ShapePart12 *)(hdr + 1);
-    for (i = 0; i < *hdr; i++, part++) {
+    part = hdr->parts;
+    for (i = 0; i < hdr->count; i++, part++) {
         Quad32 *q;
 
         p->ul64[0] = 0x60AB400000008001UL;
@@ -1526,8 +1515,8 @@ void func_001FE7F8(int mode, int x, int y)
     int r, g, b, a;
     int id;
     int flag;
-    u32 *hdr;
-    ShapePart12 *part;
+    MenuShape *hdr;
+    MenuShapePart *part;
     u32 i;
 
     if (mode == 0) {
@@ -1578,7 +1567,7 @@ void func_001FE7F8(int mode, int x, int y)
         a = D_003241D4 >> 24;
         flag = 0;
     }
-    hdr = (u32 *)func_001FD6F0(id);
+    hdr = func_001FD6F0(id);
     TOMakePktScissor(0, 0, 0x1FF, 0x19F);
     GIF_CUR()->ul64[0] = 0x3000000000000001UL;
     GIF_CUR()->ul64[1] = 0xEEE;
@@ -1586,8 +1575,8 @@ void func_001FE7F8(int mode, int x, int y)
     GIF_AD(0x8000000044UL, 0x42);
     GIF_AD(0xF, 0x47);
     GIF_AD(0x2005D40621313E00UL, 6);
-    part = (ShapePart12 *)(hdr + 1);
-    for (i = 0; i < *hdr; i++, part++) {
+    part = hdr->parts;
+    for (i = 0; i < hdr->count; i++, part++) {
         GIF_CUR()->ul64[0] = 0x60AB400000008001UL;
         GIF_CUR()->ul64[1] = 0x431431;
         GIF_NEXT();
@@ -1628,11 +1617,11 @@ void func_001FE7F8(int mode, int x, int y)
     func_001EFA30();
 }
 
-void func_001FEE30(int a, int b, int c);
+void func_001FEE30(MenuShape *hdr, int b, int c);
 
 void func_001FECB8(int a, int x, int y)
 {
-    int r;
+    MenuShape *r;
 
     GIF_CUR()->ul64[0] = 0x3000000000000001UL;
     GIF_CUR()->ul64[1] = 0xEEE;
@@ -1654,14 +1643,13 @@ void func_001FECB8(int a, int x, int y)
     func_001FEE30(r, x, y);
 }
 
-void func_001FEE30(int a, int x, int y)
+void func_001FEE30(MenuShape *hdr, int x, int y)
 {
-    u32 *hdr = (u32 *)a;
-    ShapePart12 *part = (ShapePart12 *)(hdr + 1);
+    MenuShapePart *part = hdr->parts;
     u32 i;
     int x0, x1, y0, y1;
 
-    for (i = 0; i < *hdr; i++, part++) {
+    for (i = 0; i < hdr->count; i++, part++) {
         GIF_CUR()->ul64[0] = 0x60AB400000008001UL;
         GIF_CUR()->ul64[1] = 0x431431;
         GIF_NEXT();
@@ -1700,7 +1688,7 @@ void func_001FEE30(int a, int x, int y)
 /* draw texture a, then texture b stretched to fill the rest of width w */
 void *func_001FF020(void *list, int a, int b, int x, int y, int w, u32 c0, u32 c1)
 {
-    TexRect *t = TEX_RECT(a);
+    MenuShapePart *t = func_001FD768(a)->parts;
 
     list = func_001FDDD8(list, a, x, y, 0, 0, c0, c0);
     return func_001FDDD8(list, b, x + t->w, y, w - t->w, 0, c0, c1);
@@ -1709,7 +1697,7 @@ void *func_001FF020(void *list, int a, int b, int x, int y, int w, u32 c0, u32 c
 /* draw texture a stretched to width w minus texture b, then b at the right end */
 void *func_001FF0F8(void *list, int a, int b, int x, int y, int w, u32 c0, u32 c1)
 {
-    TexRect *t = TEX_RECT(b);
+    MenuShapePart *t = func_001FD768(b)->parts;
 
     list = func_001FDDD8(list, a, x, y, w - t->w, 0, c0, c1);
     return func_001FDDD8(list, b, x + w - t->w, y, 0, 0, c1, c1);
@@ -1717,7 +1705,7 @@ void *func_001FF0F8(void *list, int a, int b, int x, int y, int w, u32 c0, u32 c
 
 void func_001FF1D8(int a, int b, int x, int y, int w, u32 c0, u32 c1)
 {
-    TexRect *t = TEX_RECT(a);
+    MenuShapePart *t = func_001FD768(a)->parts;
 
     InvokedFromSelectCursor = func_001FDDD8(InvokedFromSelectCursor, a, x, y, 0, 0, c0, c0);
     InvokedFromSelectCursor = func_001FDDD8(InvokedFromSelectCursor, b, x + t->w, y, w - t->w, 0, c0, c1);
@@ -1725,7 +1713,7 @@ void func_001FF1D8(int a, int b, int x, int y, int w, u32 c0, u32 c1)
 
 void TODrawMenuPlateXYWC2_Rfix(int a, int b, int x, int y, int w, u32 c0, u32 c1)
 {
-    TexRect *t = TEX_RECT(b);
+    MenuShapePart *t = func_001FD768(b)->parts;
 
     InvokedFromSelectCursor = func_001FDDD8(InvokedFromSelectCursor, a, x, y, w - t->w, 0, c0, c1);
     InvokedFromSelectCursor = func_001FDDD8(InvokedFromSelectCursor, b, x + w - t->w, y, 0, 0, c1, c1);
@@ -1753,23 +1741,15 @@ void func_001FF398(int x, int y, int w, int h, int c0, int c1)
     func_001EFA30();
 }
 
-typedef struct TexRect8 {
-    u8 u;
-    u8 v;
-    u16 pad;
-    u16 w;
-    u16 h;
-} TexRect8;
-
 void func_001FF500(int x, int y, int w, int h, u32 c0, u32 c1)
 {
-    void *p[2];
-    TexRect8 *t[2];
+    MenuShape *p[2];
+    MenuShapePart *t[2];
 
-    p[0] = (void *)func_001FD6F0(4);
-    t[0] = (TexRect8 *)((u8 *)p[0] + 4);
-    p[1] = (void *)func_001FD6F0(5);
-    t[1] = (TexRect8 *)((u8 *)p[1] + 4);
+    p[0] = func_001FD6F0(4);
+    t[0] = p[0]->parts;
+    p[1] = func_001FD6F0(5);
+    t[1] = p[1]->parts;
     GIF_CUR()->ul64[0] = 0x3000000000000001UL;
     GIF_CUR()->ul64[1] = 0xEEE;
     GIF_NEXT();
