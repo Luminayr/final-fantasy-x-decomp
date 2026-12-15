@@ -207,23 +207,32 @@ void pppKeOfsMatXYZ(ScriptWork *base, PropertyEvent *event, T6_PrEnt *ctx)
     work = (KeOfsPtWork *)((char *)base + workOffset);
     __asm__("" : "+r"(scale), "+r"(angleOffset), "+r"(work) : "r"(workOffset)); /* DEBT(ORDER): finish resolving the pivot first. */
     pppGetRotMatrixXYZ(matrix, (s32 *)((char *)base + angleOffset));
-    VU0_QMTC2_NI(9, scale->x);
-    VU0_LQC2(10, 0, matrix);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, matrix);
+    __asm__ volatile("qmtc2.ni %0, $vf9\n"
+                     "lqc2     $vf10, 0(%1)\n"
+                     "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                     "sqc2     $vf10, 0(%1)"
+                     :
+                     : "r"(scale->x), "r"(matrix)
+                     : "memory");
 
     row = &matrix[1];
-    VU0_QMTC2_NI(9, scale->y);
-    VU0_LQC2(10, 0, row);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, row);
+    __asm__ volatile("qmtc2.ni %0, $vf9\n"
+                     "lqc2     $vf10, 0(%1)\n"
+                     "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                     "sqc2     $vf10, 0(%1)"
+                     :
+                     : "r"(scale->y), "r"(row)
+                     : "memory");
 
     scaleZ = scale->z;
     row = &matrix[2];
-    VU0_QMTC2_NI(9, scaleZ);
-    VU0_LQC2(10, 0, row);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, row);
+    __asm__ volatile("qmtc2.ni %0, $vf9\n"
+                     "lqc2     $vf10, 0(%1)\n"
+                     "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                     "sqc2     $vf10, 0(%1)"
+                     :
+                     : "r"(scaleZ), "r"(row)
+                     : "memory");
 
     one = 1.0f;
     center = &work->center;
@@ -588,16 +597,19 @@ void func_002928A0(ScriptWork *base, const ScriptWorkRef *param, float *out)
     pos.vec.x = p->x;
     pos.vec.y = p->y;
     pos.vec.z = p->z;
-    VU0_LQC2(9, 0, &pos);
-    VU0_LQC2(10, 0, objectPosition);
-    VU0_OP("vsub.xyz $vf10, $vf10, $vf9");
-    VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
-    VU0_OP("vaddy.x $vf10, $vf10, $vf10y");
-    VU0_OP("vaddz.x $vf10, $vf10, $vf10z");
-    VU0_OP("vsqrt Q, $vf10x");
-    VU0_OP("vwaitq");
-    VU0_OP("vaddq.x $vf10, $vf0, Q");
-    VU0_QMFC2_NI(dist, 10);
+    __asm__ volatile("lqc2     $vf9, 0(%1)\n"
+                     "lqc2     $vf10, 0(%2)\n"
+                     "vsub.xyz $vf10, $vf10, $vf9\n"
+                     "vmul.xyz $vf10, $vf10, $vf10\n"
+                     "vaddy.x  $vf10, $vf10, $vf10y\n"
+                     "vaddz.x  $vf10, $vf10, $vf10z\n"
+                     "vsqrt    Q, $vf10x\n"
+                     "vwaitq\n"
+                     "vaddq.x  $vf10, $vf0, Q\n"
+                     "qmfc2.ni %0, $vf10"
+                     : "=r"(dist)
+                     : "r"(&pos), "r"(objectPosition)
+                     : "memory");
     r = src->radius.value;
     if (r < dist) {
         dist = (r / dist) * (1.0 / 64.0);

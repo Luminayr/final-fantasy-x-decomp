@@ -296,10 +296,13 @@ void opus_chara_status_rgb_set(Chr *a0, s32 a1)
     VU0_QMTC2_NI(30, c2);
     VU0_OP("vitof0.xyzw $vf30, $vf30");
     cscale = 0x38800000U;
-    VU0_QMTC2_NI(29, cscale);
-    VU0_OP("vmul.xyz $vf31, $vf30, $vf31");
-    VU0_OP("vmulx.xyz $vf31, $vf31, $vf29x");
-    VU0_SQC2(31, 0, vp);
+    __asm__ volatile("qmtc2.ni %0, $vf29\n"
+                     "vmul.xyz $vf31, $vf30, $vf31\n"
+                     "vmulx.xyz $vf31, $vf31, $vf29x\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(cscale), "r"(vp)
+                     : "memory");
     func_00110530(a0, vec[0], vec[1], vec[2]);
     if (a1 != 0) {
         a0 = MsGetWeaponHandle(h0e, 0);
@@ -385,16 +388,22 @@ u16 *opu_ffxlight(ScriptThread *o, u16 *instruction)
                     /* DEBT(REG): Reuse v1 for the scale bits during the vector transfer. */
                     register u32 sc __asm__("$3");
                     src = (u8 *)opus_no_get(pool, t, sp[1]);
-                    VU0_LQC2(16, 0x90, t);
-                    VU0_LQC2(17, 0x90, src);
-                    VU0_OP("vsub.xyzw $vf31, $vf16, $vf17");
-                    VU0_SQC2(31, 0x0, dst);
+                    __asm__ volatile("lqc2     $vf16, 0x90(%0)\n"
+                                     "lqc2     $vf17, 0x90(%1)\n"
+                                     "vsub.xyzw $vf31, $vf16, $vf17\n"
+                                     "sqc2     $vf31, 0x0(%2)"
+                                     :
+                                     : "r"(t), "r"(src), "r"(dst)
+                                     : "memory");
                     sc = 0x38000000U;
-                    VU0_QMTC2_NI(12, sc);
-                    VU0_LQC2(31, 0x30, src);
-                    VU0_OP("vmulw.xyz $vf31, $vf31, $vf31w");
-                    VU0_OP("vmulx.xyz $vf31, $vf31, $vf12x");
-                    VU0_SQC2(31, 0x10, dst);
+                    __asm__ volatile("qmtc2.ni %0, $vf12\n"
+                                     "lqc2     $vf31, 0x30(%1)\n"
+                                     "vmulw.xyz $vf31, $vf31, $vf31w\n"
+                                     "vmulx.xyz $vf31, $vf31, $vf12x\n"
+                                     "sqc2     $vf31, 0x10(%2)"
+                                     :
+                                     : "r"(sc), "r"(src), "r"(dst)
+                                     : "memory");
                 } else {
                     u_long128 qv;
                     qv = buf->direction.q;
@@ -409,30 +418,36 @@ u16 *opu_ffxlight(ScriptThread *o, u16 *instruction)
                     /* DEBT(REG): Keep the converted component in v1 for the transfer. */
                     register u32 fi __asm__("$3");
                     u32 c1;
-                    VU0_QMTC2_NI(12, sc1);
-                    MIPS_MFC1(fi, f);
-                    VU0_QMTC2_NI(13, fi);
-                    VU0_LQC2(16, 0x0, dst);
-                    VU0_LQC2(17, 0x0, buf);
-                    VU0_OP("vsub.xyzw $vf31, $vf16, $vf17");
-                    VU0_OP("vmulx.xyz $vf31, $vf31, $vf13x");
-                    VU0_OP("vmulx.xyz $vf31, $vf31, $vf12x");
-                    VU0_OP("vadd.xyz $vf31, $vf31, $vf17");
-                    VU0_OP("vmove.w $vf31, $vf0");
-                    VU0_SQC2(31, 0x0, dst);
+                    __asm__ volatile("qmtc2.ni %1, $vf12\n"
+                                     "mfc1     %0, %2\n"
+                                     "qmtc2.ni %0, $vf13\n"
+                                     "lqc2     $vf16, 0x0(%3)\n"
+                                     "lqc2     $vf17, 0x0(%4)\n"
+                                     "vsub.xyzw $vf31, $vf16, $vf17\n"
+                                     "vmulx.xyz $vf31, $vf31, $vf13x\n"
+                                     "vmulx.xyz $vf31, $vf31, $vf12x\n"
+                                     "vadd.xyz $vf31, $vf31, $vf17\n"
+                                     "vmove.w  $vf31, $vf0\n"
+                                     "sqc2     $vf31, 0x0(%3)"
+                                     : "=&r"(fi)
+                                     : "r"(sc1), "f"(f), "r"(dst), "r"(buf)
+                                     : "memory");
                     c1 = 0x3F800000U;
-                    VU0_CTC2_NI(21, c1);
-                    VU0_OP("vsub.xyzw $vf30, $vf0, $vf0");
-                    VU0_LQC2(16, 0x10, dst);
-                    VU0_LQC2(17, 0x10, buf);
-                    VU0_OP("vsub.xyzw $vf31, $vf16, $vf17");
-                    VU0_OP("vmulx.xyz $vf31, $vf31, $vf13x");
-                    VU0_OP("vmulx.xyz $vf31, $vf31, $vf12x");
-                    VU0_OP("vadd.xyz $vf31, $vf31, $vf17");
-                    VU0_OP("vminii.xyzw $vf31, $vf31, I");
-                    VU0_OP("vmax.xyzw $vf31, $vf31, $vf30");
-                    VU0_OP("vmove.w $vf31, $vf0");
-                    VU0_SQC2(31, 0x10, dst);
+                    __asm__ volatile("ctc2.ni  %0, $vi21\n"
+                                     "vsub.xyzw $vf30, $vf0, $vf0\n"
+                                     "lqc2     $vf16, 0x10(%1)\n"
+                                     "lqc2     $vf17, 0x10(%2)\n"
+                                     "vsub.xyzw $vf31, $vf16, $vf17\n"
+                                     "vmulx.xyz $vf31, $vf31, $vf13x\n"
+                                     "vmulx.xyz $vf31, $vf31, $vf12x\n"
+                                     "vadd.xyz $vf31, $vf31, $vf17\n"
+                                     "vminii.xyzw $vf31, $vf31, I\n"
+                                     "vmax.xyzw $vf31, $vf31, $vf30\n"
+                                     "vmove.w  $vf31, $vf0\n"
+                                     "sqc2     $vf31, 0x10(%1)"
+                                     :
+                                     : "r"(c1), "r"(dst), "r"(buf)
+                                     : "memory");
                 }
                 sp += 1;
                 dst += 0x20;

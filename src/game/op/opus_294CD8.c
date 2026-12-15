@@ -178,25 +178,31 @@ vu:
         __asm__ volatile("" : "+r"(a3), "+r"(pb));
         b = *pb;
         k = 0x3D800000;
-        VU0_LQC2(20, 0x0, a3);
-        VU0_LQC2(21, 0x10, a3);
+        __asm__ volatile("lqc2     $vf20, 0x0(%0)\n"
+                         "lqc2     $vf21, 0x10(%0)"
+                         :
+                         : "r"(a3)
+                         : "memory");
         b &= OPUS_SKIP_INTEGRATION;
         VU0_QMTC2_NI(26, k);
         if (b == 0) {
             t = (u16)th->updatesPaused;
             VU0_LQC2(22, 0x20, a3);
             if (t == 0) {
-                VU0_LQC2(23, 0x30, a3);
-                VU0_LQC2(24, 0x40, a3);
-                VU0_LQC2(25, 0x50, a3);
-                VU0_OP("vadd.xyzw $vf22, $vf22, $vf24");
-                VU0_OP("vadd.xyzw $vf23, $vf23, $vf25");
-                VU0_SQC2(22, 0x20, a3);
-                VU0_SQC2(23, 0x30, a3);
-                VU0_OP("vadd.xyzw $vf20, $vf22, $vf20");
-                VU0_OP("vadd.xyzw $vf21, $vf23, $vf21");
-                VU0_SQC2(20, 0x0, a3);
-                VU0_SQC2(21, 0x10, a3);
+                __asm__ volatile("lqc2     $vf23, 0x30(%0)\n"
+                                 "lqc2     $vf24, 0x40(%0)\n"
+                                 "lqc2     $vf25, 0x50(%0)\n"
+                                 "vadd.xyzw $vf22, $vf22, $vf24\n"
+                                 "vadd.xyzw $vf23, $vf23, $vf25\n"
+                                 "sqc2     $vf22, 0x20(%0)\n"
+                                 "sqc2     $vf23, 0x30(%0)\n"
+                                 "vadd.xyzw $vf20, $vf22, $vf20\n"
+                                 "vadd.xyzw $vf21, $vf23, $vf21\n"
+                                 "sqc2     $vf20, 0x0(%0)\n"
+                                 "sqc2     $vf21, 0x10(%0)"
+                                 :
+                                 : "r"(a3)
+                                 : "memory");
             }
         }
         /* DEBT(ORDER): keeps the compiler from pulling the next load into the delay slots of the branches above */
@@ -204,8 +210,11 @@ vu:
         c = sub->flags.mode;
         c &= OPUS_SKIP_POSITION_UPDATE;
         if (c == 0) {
-            VU0_OP("vmulx.xyzw $vf21, $vf21, $vf26x");
-            VU0_SQC2(21, 0x60, a3);
+            __asm__ volatile("vmulx.xyzw $vf21, $vf21, $vf26x\n"
+                             "sqc2     $vf21, 0x60(%0)"
+                             :
+                             : "r"(a3)
+                             : "memory");
             c = sub->updateSelector;
             /* DEBT(ORDER): Separate command decoding from the table lookup. */
             __asm__ volatile("" : "+r"(c));
@@ -746,22 +755,25 @@ void func_00295C00(u16 i, u16 n) {
 #endif
 /* DEBT(ORDER): direct sq stores avoid materializing a zero quadword in v0. */
 void func_00295C50(ScriptSub *b) {
-    MMI_SQ_ZERO(0, b);
-    MMI_SQ_ZERO(0x10, b);
-    MMI_SQ_ZERO(0x20, b);
-    MMI_SQ_ZERO(0x30, b);
-    MMI_SQ_ZERO(0x40, b);
-    MMI_SQ_ZERO(0x50, b);
-    MMI_SQ_ZERO(0x60, b);
-    MMI_SQ_ZERO(0x70, b);
-    MMI_SQ_ZERO(0x80, b);
-    MMI_SQ_ZERO(0x90, b);
-    MMI_SQ_ZERO(0xA0, b);
-    MMI_SQ_ZERO(0xB0, b);
-    MMI_SQ_ZERO(0xC0, b);
-    MMI_SQ_ZERO(0xD0, b);
-    MMI_SQ_ZERO(0xE0, b);
-    MMI_SQ_ZERO(0xF0, b);
+    __asm__ volatile("sq       $0, 0(%0)\n"
+                     "sq       $0, 0x10(%0)\n"
+                     "sq       $0, 0x20(%0)\n"
+                     "sq       $0, 0x30(%0)\n"
+                     "sq       $0, 0x40(%0)\n"
+                     "sq       $0, 0x50(%0)\n"
+                     "sq       $0, 0x60(%0)\n"
+                     "sq       $0, 0x70(%0)\n"
+                     "sq       $0, 0x80(%0)\n"
+                     "sq       $0, 0x90(%0)\n"
+                     "sq       $0, 0xA0(%0)\n"
+                     "sq       $0, 0xB0(%0)\n"
+                     "sq       $0, 0xC0(%0)\n"
+                     "sq       $0, 0xD0(%0)\n"
+                     "sq       $0, 0xE0(%0)\n"
+                     "sq       $0, 0xF0(%0)"
+                     :
+                     : "r"(b)
+                     : "memory");
     b->data.draw.color.word = 0x80808080;
 }
 

@@ -64,22 +64,31 @@ void func_00279F40(ScriptWork *base, ParticleModelKey *key, T6_PrEnt *ctx)
         s[2] = t2;
     }
 
-    VU0_QMTC2_NI(9, s[0]);
-    VU0_LQC2(10, 0, mat);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, mat);
+    __asm__ volatile("qmtc2.ni %0, $vf9\n"
+                     "lqc2     $vf10, 0(%1)\n"
+                     "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                     "sqc2     $vf10, 0(%1)"
+                     :
+                     : "r"(s[0]), "r"(mat)
+                     : "memory");
 
     row1 = &base->m10[1];
-    VU0_QMTC2_NI(9, s[1]);
-    VU0_LQC2(10, 0, row1);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, row1);
+    __asm__ volatile("qmtc2.ni %0, $vf9\n"
+                     "lqc2     $vf10, 0(%1)\n"
+                     "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                     "sqc2     $vf10, 0(%1)"
+                     :
+                     : "r"(s[1]), "r"(row1)
+                     : "memory");
 
     row2 = &base->m10[2];
-    VU0_QMTC2_NI(9, s[2]);
-    VU0_LQC2(10, 0, row2);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, row2);
+    __asm__ volatile("qmtc2.ni %0, $vf9\n"
+                     "lqc2     $vf10, 0(%1)\n"
+                     "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                     "sqc2     $vf10, 0(%1)"
+                     :
+                     : "r"(s[2]), "r"(row2)
+                     : "memory");
 
     {
         register float p0 __asm__("$f1") = pos->x; /* DEBT(REG): load translation X into f1 before copying Y and Z. */

@@ -241,22 +241,31 @@ void pppSetMatrix(Slot80 *slot)
     float yPos;
 
     pppGetRotMatrixXYZ(matrix, slot->pose.angles);
-    VU0_QMTC2_NI(9, slot->pose.scale[0]);
-    VU0_LQC2(10, 0, matrix);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, matrix);
+    __asm__ volatile("qmtc2.ni %0, $vf9\n"
+                     "lqc2     $vf10, 0(%1)\n"
+                     "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                     "sqc2     $vf10, 0(%1)"
+                     :
+                     : "r"(slot->pose.scale[0]), "r"(matrix)
+                     : "memory");
 
     y = &matrix->basis[1];
-    VU0_QMTC2_NI(9, slot->pose.scale[1]);
-    VU0_LQC2(10, 0, y);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, y);
+    __asm__ volatile("qmtc2.ni %0, $vf9\n"
+                     "lqc2     $vf10, 0(%1)\n"
+                     "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                     "sqc2     $vf10, 0(%1)"
+                     :
+                     : "r"(slot->pose.scale[1]), "r"(y)
+                     : "memory");
 
     z = &matrix->basis[2];
-    VU0_QMTC2_NI(9, slot->pose.scale[2]);
-    VU0_LQC2(10, 0, z);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, z);
+    __asm__ volatile("qmtc2.ni %0, $vf9\n"
+                     "lqc2     $vf10, 0(%1)\n"
+                     "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                     "sqc2     $vf10, 0(%1)"
+                     :
+                     : "r"(slot->pose.scale[2]), "r"(z)
+                     : "memory");
 
     outer = slot->pose.position.x;
     matrix->x = outer;

@@ -292,40 +292,43 @@ void op_oef2_texture_load(Oef2Texture *t, int flag)
     if (t->data == 0) {
         /* debug register dump to the scratchpad (one instruction per macro) */
         u32 *dump = (u32 *)0x70003F00;
-        MIPS_SW_REG(0, 0x0, dump);
-        MIPS_SW_REG(2, 0x8, dump);
-        MIPS_SW_REG(3, 0xC, dump);
-        MIPS_SW_REG(4, 0x10, dump);
-        MIPS_SW_REG(5, 0x14, dump);
-        MIPS_SW_REG(6, 0x18, dump);
-        MIPS_SW_REG(7, 0x1C, dump);
-        MIPS_SW_REG(8, 0x20, dump);
-        MIPS_SW_REG(9, 0x24, dump);
-        MIPS_SW_REG(10, 0x28, dump);
-        MIPS_SW_REG(11, 0x2C, dump);
-        MIPS_SW_REG(12, 0x30, dump);
-        MIPS_SW_REG(13, 0x34, dump);
-        MIPS_SW_REG(14, 0x38, dump);
-        MIPS_SW_REG(15, 0x3C, dump);
-        MIPS_SW_REG(16, 0x40, dump);
-        MIPS_SW_REG(17, 0x44, dump);
-        MIPS_SW_REG(18, 0x48, dump);
-        MIPS_SW_REG(19, 0x4C, dump);
-        MIPS_SW_REG(20, 0x50, dump);
-        MIPS_SW_REG(21, 0x54, dump);
-        MIPS_SW_REG(22, 0x58, dump);
-        MIPS_SW_REG(23, 0x5C, dump);
-        MIPS_SW_REG(24, 0x60, dump);
-        MIPS_SW_REG(25, 0x64, dump);
-        MIPS_SW_REG(26, 0x68, dump);
-        MIPS_SW_REG(27, 0x6C, dump);
-        MIPS_SW_REG(28, 0x70, dump);
-        MIPS_SW_REG(29, 0x74, dump);
-        MIPS_SW_REG(30, 0x78, dump);
-        MIPS_SW_REG(31, 0x7C, dump);
-        MIPS_NOP();
-        MIPS_NOP();
-        MIPS_NOP();
+        __asm__ volatile("sw       $0, 0x0(%0)\n"
+                         "sw       $2, 0x8(%0)\n"
+                         "sw       $3, 0xC(%0)\n"
+                         "sw       $4, 0x10(%0)\n"
+                         "sw       $5, 0x14(%0)\n"
+                         "sw       $6, 0x18(%0)\n"
+                         "sw       $7, 0x1C(%0)\n"
+                         "sw       $8, 0x20(%0)\n"
+                         "sw       $9, 0x24(%0)\n"
+                         "sw       $10, 0x28(%0)\n"
+                         "sw       $11, 0x2C(%0)\n"
+                         "sw       $12, 0x30(%0)\n"
+                         "sw       $13, 0x34(%0)\n"
+                         "sw       $14, 0x38(%0)\n"
+                         "sw       $15, 0x3C(%0)\n"
+                         "sw       $16, 0x40(%0)\n"
+                         "sw       $17, 0x44(%0)\n"
+                         "sw       $18, 0x48(%0)\n"
+                         "sw       $19, 0x4C(%0)\n"
+                         "sw       $20, 0x50(%0)\n"
+                         "sw       $21, 0x54(%0)\n"
+                         "sw       $22, 0x58(%0)\n"
+                         "sw       $23, 0x5C(%0)\n"
+                         "sw       $24, 0x60(%0)\n"
+                         "sw       $25, 0x64(%0)\n"
+                         "sw       $26, 0x68(%0)\n"
+                         "sw       $27, 0x6C(%0)\n"
+                         "sw       $28, 0x70(%0)\n"
+                         "sw       $29, 0x74(%0)\n"
+                         "sw       $30, 0x78(%0)\n"
+                         "sw       $31, 0x7C(%0)\n"
+                         "nop\n"
+                         "nop\n"
+                         "nop"
+                         :
+                         : "r"(dump)
+                         : "memory");
         func_00120108(D_00575F40);
         func_002B41A8(&D_00764740, D_00575F68);
         func_002B4190(D_00764740.masks, D_00575F78);
@@ -530,8 +533,10 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
         /* DEBT(REG): Expand the color in v0 before packing it. */
         register int ci __asm__("$2");
         ci = col; OPQ(ci);
-        MMI_OP2Z("pextlb", cc, ci);
-        MMI_OP2Z("pextlh", cc, cc);
+        __asm__ volatile("pextlb   %0, $0, %1\n"
+                         "pextlh   %0, $0, %0"
+                         : "=r"(cc)
+                         : "r"(ci));
         *(u_long128 *)(pkt + 0xA0) = cc;
     }
     /* DEBT(ORDER): x is brought back from its save slot before the next constant is formed */

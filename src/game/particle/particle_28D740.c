@@ -51,20 +51,29 @@ void func_0028D888(ScriptWork *base, PropertyEvent *msg, T6_PrEnt *ctx)
     Vec4 *r2;
 
     func_0026C5A8(m, rot);
-    VU0_QMTC2_NI(9, scl->x);
-    VU0_LQC2(10, 0, m);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, m);
+    __asm__ volatile("qmtc2.ni %0, $vf9\n"
+                     "lqc2     $vf10, 0(%1)\n"
+                     "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                     "sqc2     $vf10, 0(%1)"
+                     :
+                     : "r"(scl->x), "r"(m)
+                     : "memory");
     r1 = &m->basis[1];
-    VU0_QMTC2_NI(9, scl->y);
-    VU0_LQC2(10, 0, r1);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, r1);
+    __asm__ volatile("qmtc2.ni %0, $vf9\n"
+                     "lqc2     $vf10, 0(%1)\n"
+                     "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                     "sqc2     $vf10, 0(%1)"
+                     :
+                     : "r"(scl->y), "r"(r1)
+                     : "memory");
     r2 = &m->basis[2];
-    VU0_QMTC2_NI(9, scl->z);
-    VU0_LQC2(10, 0, r2);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, r2);
+    __asm__ volatile("qmtc2.ni %0, $vf9\n"
+                     "lqc2     $vf10, 0(%1)\n"
+                     "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                     "sqc2     $vf10, 0(%1)"
+                     :
+                     : "r"(scl->z), "r"(r2)
+                     : "memory");
     m->x = pos->x;
     m->y = pos->y;
     m->z = pos->z;
@@ -292,16 +301,19 @@ void func_0028E148(u8 *base, u8 *param, T6_PrEnt *ctx)
     register u8 *b10 __asm__("$5") = base + 0x10;
     register u8 *dst __asm__("$9") = base + (slot0 + 0xA0);
 
-    VU0_LQC2(9, 0, p20);
-    VU0_LQC2(10, 0, b10);
-    VU0_LQC2(11, 0x10, b10);
-    VU0_LQC2(12, 0x20, b10);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_OP("vmuly.xyz $vf11, $vf11, $vf9y");
-    VU0_OP("vmulz.xyz $vf12, $vf12, $vf9z");
-    VU0_SQC2(10, 0, mat);
-    VU0_SQC2(11, 0x10, mat);
-    VU0_SQC2(12, 0x20, mat);
+    __asm__ volatile("lqc2     $vf9, 0(%0)\n"
+                     "lqc2     $vf10, 0(%1)\n"
+                     "lqc2     $vf11, 0x10(%1)\n"
+                     "lqc2     $vf12, 0x20(%1)\n"
+                     "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                     "vmuly.xyz $vf11, $vf11, $vf9y\n"
+                     "vmulz.xyz $vf12, $vf12, $vf9z\n"
+                     "sqc2     $vf10, 0(%2)\n"
+                     "sqc2     $vf11, 0x10(%2)\n"
+                     "sqc2     $vf12, 0x20(%2)"
+                     :
+                     : "r"(p20), "r"(b10), "r"(mat)
+                     : "memory");
     *(u_long128 *)&mat[3] = *(u_long128 *)(base + 0x40);
 
     switch (*(u8 *)(param + 0x30)) {
@@ -309,10 +321,13 @@ void func_0028E148(u8 *base, u8 *param, T6_PrEnt *ctx)
         {
             register u8 *p10 __asm__("$4") = param + 0x10;
             Vec4 *m3 = &mat[3];
-            VU0_LQC2(10, 0, m3);
-            VU0_LQC2(11, 0, p10);
-            VU0_OP("vadd.xyzw $vf10, $vf10, $vf11");
-            VU0_SQC2(10, 0, m3);
+            __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                             "lqc2     $vf11, 0(%1)\n"
+                             "vadd.xyzw $vf10, $vf10, $vf11\n"
+                             "sqc2     $vf10, 0(%0)"
+                             :
+                             : "r"(m3), "r"(p10)
+                             : "memory");
             VU0_MUL_MAT4(D_006A39B0, mat, mat);
         }
         break;
@@ -323,10 +338,13 @@ void func_0028E148(u8 *base, u8 *param, T6_PrEnt *ctx)
             VU0_MUL_MAT4(D_006A39B0, mat, mat);
             p10 = param + 0x10;
             m3 = &mat[3];
-            VU0_LQC2(10, 0, m3);
-            VU0_LQC2(11, 0, p10);
-            VU0_OP("vadd.xyzw $vf10, $vf10, $vf11");
-            VU0_SQC2(10, 0, m3);
+            __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                             "lqc2     $vf11, 0(%1)\n"
+                             "vadd.xyzw $vf10, $vf10, $vf11\n"
+                             "sqc2     $vf10, 0(%0)"
+                             :
+                             : "r"(m3), "r"(p10)
+                             : "memory");
         }
         break;
     case 2:
@@ -339,12 +357,15 @@ void func_0028E148(u8 *base, u8 *param, T6_PrEnt *ctx)
             mng60 = mng + 0x60;
             m3 = &mat[3];
             __asm__ volatile("" : "+r"(p10), "+r"(mng60), "+r"(m3));
-            VU0_LQC2(10, 0, p10);
-            VU0_LQC2(11, 0, mng60);
-            VU0_LQC2(12, 0, mng60);
-            VU0_OP("vmul.xyz $vf10, $vf10, $vf11");
-            VU0_OP("vadd.xyz $vf12, $vf12, $vf10");
-            VU0_SQC2(12, 0, m3);
+            __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                             "lqc2     $vf11, 0(%1)\n"
+                             "lqc2     $vf12, 0(%1)\n"
+                             "vmul.xyz $vf10, $vf10, $vf11\n"
+                             "vadd.xyz $vf12, $vf12, $vf10\n"
+                             "sqc2     $vf12, 0(%2)"
+                             :
+                             : "r"(p10), "r"(mng60), "r"(m3)
+                             : "memory");
             VU0_MUL_MAT4(D_006A3970, mat, mat);
         }
         break;
@@ -369,25 +390,31 @@ void func_0028E4A0(u8 *base, u8 *param, T6_PrEnt *ctx)
     Vec4 *m3;
 
     __asm__ volatile("" : "+r"(mng60), "+r"(b10), "+r"(dst));
-    VU0_LQC2(9, 0, mng60);
-    VU0_LQC2(10, 0, b10);
-    VU0_LQC2(11, 0x10, b10);
-    VU0_LQC2(12, 0x20, b10);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_OP("vmuly.xyz $vf11, $vf11, $vf9y");
-    VU0_OP("vmulz.xyz $vf12, $vf12, $vf9z");
-    VU0_SQC2(10, 0, mat);
-    VU0_SQC2(11, 0x10, mat);
-    VU0_SQC2(12, 0x20, mat);
+    __asm__ volatile("lqc2     $vf9, 0(%0)\n"
+                     "lqc2     $vf10, 0(%1)\n"
+                     "lqc2     $vf11, 0x10(%1)\n"
+                     "lqc2     $vf12, 0x20(%1)\n"
+                     "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                     "vmuly.xyz $vf11, $vf11, $vf9y\n"
+                     "vmulz.xyz $vf12, $vf12, $vf9z\n"
+                     "sqc2     $vf10, 0(%2)\n"
+                     "sqc2     $vf11, 0x10(%2)\n"
+                     "sqc2     $vf12, 0x20(%2)"
+                     :
+                     : "r"(mng60), "r"(b10), "r"(mat)
+                     : "memory");
 
     vp = &v;
     b40 = base + 0x40;
     p20 = param + 0x20;
     __asm__ volatile("" : "+r"(b40), "+r"(p20));
-    VU0_LQC2(10, 0, b40);
-    VU0_LQC2(11, 0, p20);
-    VU0_OP("vmul.xyz $vf10, $vf10, $vf11");
-    VU0_SQC2(10, 0, vp);
+    __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                     "lqc2     $vf11, 0(%1)\n"
+                     "vmul.xyz $vf10, $vf10, $vf11\n"
+                     "sqc2     $vf10, 0(%2)"
+                     :
+                     : "r"(b40), "r"(p20), "r"(vp)
+                     : "memory");
 
     switch (*(u8 *)(param + 0x30)) {
     case 0:
@@ -395,23 +422,29 @@ void func_0028E4A0(u8 *base, u8 *param, T6_PrEnt *ctx)
             void *m0;
             register Vec4 *m30 __asm__("$2");
             p10 = param + 0x10;
-            VU0_LQC2(10, 0, vp);
-            VU0_LQC2(11, 0, p10);
-            VU0_OP("vadd.xyzw $vf10, $vf10, $vf11");
-            VU0_SQC2(10, 0, vp);
+            __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                             "lqc2     $vf11, 0(%1)\n"
+                             "vadd.xyzw $vf10, $vf10, $vf11\n"
+                             "sqc2     $vf10, 0(%0)"
+                             :
+                             : "r"(vp), "r"(p10)
+                             : "memory");
 
             m30 = &mat[3];
             m0 = D_006A39B0;
-            VU0_LQC2(27, 0, vp);
-            VU0_LQC2(28, 0, m0);
-            VU0_LQC2(29, 0x10, m0);
-            VU0_LQC2(30, 0x20, m0);
-            VU0_LQC2(31, 0x30, m0);
-            VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
-            VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
-            VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
-            VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf0w");
-            VU0_SQC2(26, 0, m30);
+            __asm__ volatile("lqc2     $vf27, 0(%0)\n"
+                             "lqc2     $vf28, 0(%1)\n"
+                             "lqc2     $vf29, 0x10(%1)\n"
+                             "lqc2     $vf30, 0x20(%1)\n"
+                             "lqc2     $vf31, 0x30(%1)\n"
+                             "vmulax.xyzw ACC, $vf28, $vf27x\n"
+                             "vmadday.xyzw ACC, $vf29, $vf27y\n"
+                             "vmaddaz.xyzw ACC, $vf30, $vf27z\n"
+                             "vmaddw.xyzw $vf26, $vf31, $vf0w\n"
+                             "sqc2     $vf26, 0(%2)"
+                             :
+                             : "r"(vp), "r"(m0), "r"(m30)
+                             : "memory");
         }
         break;
     case 1:
@@ -419,22 +452,28 @@ void func_0028E4A0(u8 *base, u8 *param, T6_PrEnt *ctx)
             register u8 *p10_1 __asm__("$4");
             m = D_006A39B0;
             m3 = &mat[3];
-            VU0_LQC2(27, 0, vp);
-            VU0_LQC2(28, 0, m);
-            VU0_LQC2(29, 0x10, m);
-            VU0_LQC2(30, 0x20, m);
-            VU0_LQC2(31, 0x30, m);
-            VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
-            VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
-            VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
-            VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf0w");
-            VU0_SQC2(26, 0, m3);
+            __asm__ volatile("lqc2     $vf27, 0(%0)\n"
+                             "lqc2     $vf28, 0(%1)\n"
+                             "lqc2     $vf29, 0x10(%1)\n"
+                             "lqc2     $vf30, 0x20(%1)\n"
+                             "lqc2     $vf31, 0x30(%1)\n"
+                             "vmulax.xyzw ACC, $vf28, $vf27x\n"
+                             "vmadday.xyzw ACC, $vf29, $vf27y\n"
+                             "vmaddaz.xyzw ACC, $vf30, $vf27z\n"
+                             "vmaddw.xyzw $vf26, $vf31, $vf0w\n"
+                             "sqc2     $vf26, 0(%2)"
+                             :
+                             : "r"(vp), "r"(m), "r"(m3)
+                             : "memory");
 
             p10_1 = param + 0x10;
-            VU0_LQC2(10, 0, m3);
-            VU0_LQC2(11, 0, p10_1);
-            VU0_OP("vadd.xyzw $vf10, $vf10, $vf11");
-            VU0_SQC2(10, 0, m3);
+            __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                             "lqc2     $vf11, 0(%1)\n"
+                             "vadd.xyzw $vf10, $vf10, $vf11\n"
+                             "sqc2     $vf10, 0(%0)"
+                             :
+                             : "r"(m3), "r"(p10_1)
+                             : "memory");
         }
         break;
     case 2:
@@ -443,56 +482,65 @@ void func_0028E4A0(u8 *base, u8 *param, T6_PrEnt *ctx)
             register u8 *p10_2 __asm__("$3");
             m = D_006A3930;
             m3_2 = &mat[3];
-            VU0_LQC2(27, 0, vp);
-            VU0_LQC2(28, 0, m);
-            VU0_LQC2(29, 0x10, m);
-            VU0_LQC2(30, 0x20, m);
-            VU0_LQC2(31, 0x30, m);
-            VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
-            VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
-            VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
-            VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf0w");
-            VU0_SQC2(26, 0, m3_2);
+            __asm__ volatile("lqc2     $vf27, 0(%0)\n"
+                             "lqc2     $vf28, 0(%1)\n"
+                             "lqc2     $vf29, 0x10(%1)\n"
+                             "lqc2     $vf30, 0x20(%1)\n"
+                             "lqc2     $vf31, 0x30(%1)\n"
+                             "vmulax.xyzw ACC, $vf28, $vf27x\n"
+                             "vmadday.xyzw ACC, $vf29, $vf27y\n"
+                             "vmaddaz.xyzw ACC, $vf30, $vf27z\n"
+                             "vmaddw.xyzw $vf26, $vf31, $vf0w\n"
+                             "sqc2     $vf26, 0(%2)"
+                             :
+                             : "r"(vp), "r"(m), "r"(m3_2)
+                             : "memory");
 
             p10_2 = param + 0x10;
-            VU0_LQC2(10, 0, p10_2);
-            VU0_LQC2(11, 0, mng60);
-            VU0_LQC2(12, 0, mng60);
-            VU0_OP("vmul.xyz $vf10, $vf10, $vf11");
-            VU0_OP("vadd.xyz $vf12, $vf12, $vf10");
-            VU0_SQC2(12, 0, m3_2);
+            __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                             "lqc2     $vf11, 0(%1)\n"
+                             "lqc2     $vf12, 0(%1)\n"
+                             "vmul.xyz $vf10, $vf10, $vf11\n"
+                             "vadd.xyz $vf12, $vf12, $vf10\n"
+                             "sqc2     $vf12, 0(%2)"
+                             :
+                             : "r"(p10_2), "r"(mng60), "r"(m3_2)
+                             : "memory");
         }
         break;
     }
 
-    VU0_LQC2(28, 0, D_006A3A70);
-    VU0_LQC2(29, 0x10, D_006A3A70);
-    VU0_LQC2(30, 0x20, D_006A3A70);
-    VU0_LQC2(31, 0x30, D_006A3A70);
-    VU0_LQC2(24, 0, mat);
-    VU0_LQC2(25, 0x10, mat);
-    VU0_LQC2(26, 0x20, mat);
-    VU0_LQC2(27, 0x30, mat);
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf24x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf24y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf24z");
-    VU0_OP("vmaddw.xyzw $vf24, $vf31, $vf24w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf25x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf25y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf25z");
-    VU0_OP("vmaddw.xyzw $vf25, $vf31, $vf25w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf26x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf26y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf26z");
-    VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf26w");
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
-    VU0_OP("vmaddw.xyzw $vf27, $vf31, $vf27w");
-    VU0_SQC2(24, 0, dst);
-    VU0_SQC2(25, 0x10, dst);
-    VU0_SQC2(26, 0x20, dst);
-    VU0_SQC2(27, 0x30, dst);
+    __asm__ volatile("lqc2     $vf28, 0(%0)\n"
+                     "lqc2     $vf29, 0x10(%0)\n"
+                     "lqc2     $vf30, 0x20(%0)\n"
+                     "lqc2     $vf31, 0x30(%0)\n"
+                     "lqc2     $vf24, 0(%1)\n"
+                     "lqc2     $vf25, 0x10(%1)\n"
+                     "lqc2     $vf26, 0x20(%1)\n"
+                     "lqc2     $vf27, 0x30(%1)\n"
+                     "vmulax.xyzw ACC, $vf28, $vf24x\n"
+                     "vmadday.xyzw ACC, $vf29, $vf24y\n"
+                     "vmaddaz.xyzw ACC, $vf30, $vf24z\n"
+                     "vmaddw.xyzw $vf24, $vf31, $vf24w\n"
+                     "vmulax.xyzw ACC, $vf28, $vf25x\n"
+                     "vmadday.xyzw ACC, $vf29, $vf25y\n"
+                     "vmaddaz.xyzw ACC, $vf30, $vf25z\n"
+                     "vmaddw.xyzw $vf25, $vf31, $vf25w\n"
+                     "vmulax.xyzw ACC, $vf28, $vf26x\n"
+                     "vmadday.xyzw ACC, $vf29, $vf26y\n"
+                     "vmaddaz.xyzw ACC, $vf30, $vf26z\n"
+                     "vmaddw.xyzw $vf26, $vf31, $vf26w\n"
+                     "vmulax.xyzw ACC, $vf28, $vf27x\n"
+                     "vmadday.xyzw ACC, $vf29, $vf27y\n"
+                     "vmaddaz.xyzw ACC, $vf30, $vf27z\n"
+                     "vmaddw.xyzw $vf27, $vf31, $vf27w\n"
+                     "sqc2     $vf24, 0(%2)\n"
+                     "sqc2     $vf25, 0x10(%2)\n"
+                     "sqc2     $vf26, 0x20(%2)\n"
+                     "sqc2     $vf27, 0x30(%2)"
+                     :
+                     : "r"(D_006A3A70), "r"(mat), "r"(dst)
+                     : "memory");
 }
 
 void func_0028E6B0(ScriptWork *base, ParticleModelKey *param, T6_PrEnt *ctx)

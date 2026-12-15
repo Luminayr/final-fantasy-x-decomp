@@ -38,16 +38,19 @@ void func_0026CD70(ScriptWork *base, ParentTransformKey *key) {
     if (key->classIndex != SCRIPT_CLASS_NONE) {
         v = &base->position.vector;
         m = base->user->m10;
-        VU0_LQC2(27, 0, v);
-        VU0_LQC2(28, 0, m);
-        VU0_LQC2(29, 0x10, m);
-        VU0_LQC2(30, 0x20, m);
-        VU0_LQC2(31, 0x30, m);
-        VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
-        VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
-        VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
-        VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf0w");
-        VU0_SQC2(26, 0, v);
+        __asm__ volatile("lqc2     $vf27, 0(%0)\n"
+                         "lqc2     $vf28, 0(%1)\n"
+                         "lqc2     $vf29, 0x10(%1)\n"
+                         "lqc2     $vf30, 0x20(%1)\n"
+                         "lqc2     $vf31, 0x30(%1)\n"
+                         "vmulax.xyzw ACC, $vf28, $vf27x\n"
+                         "vmadday.xyzw ACC, $vf29, $vf27y\n"
+                         "vmaddaz.xyzw ACC, $vf30, $vf27z\n"
+                         "vmaddw.xyzw $vf26, $vf31, $vf0w\n"
+                         "sqc2     $vf26, 0(%0)"
+                         :
+                         : "r"(v), "r"(m)
+                         : "memory");
     }
 }
 

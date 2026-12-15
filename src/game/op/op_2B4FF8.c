@@ -23,16 +23,19 @@ void func_002B5318(Vec4 *dst, const Vec4 *src, const Vec4 *translation)
     register u_long128 x __asm__("$7"); /* DEBT(REG): x in $7 holds the source matrix row retained for its aligned quadword copy. */
     register u_long128 y __asm__("$8"); /* DEBT(REG): y in $8 holds the source matrix row retained for its aligned quadword copy. */
     register u_long128 z __asm__("$9"); /* DEBT(REG): z in $9 holds the source matrix row retained for its aligned quadword copy. */
-    VU0_LQC2(31, 0, translation);
-    VU0_LQC2(30, 0x30, src);
-    MMI_LQV(x, 0, src);
-    MMI_LQV(y, 0x10, src);
-    MMI_LQV(z, 0x20, src);
-    VU0_OP("vadd.xyz $vf30, $vf30, $vf31");
-    MMI_SQV(x, 0, dst);
-    MMI_SQV(y, 0x10, dst);
-    MMI_SQV(z, 0x20, dst);
-    VU0_SQC2(30, 0x30, dst);
+    __asm__ volatile("lqc2     $vf31, 0(%3)\n"
+                     "lqc2     $vf30, 0x30(%4)\n"
+                     "lq       %0, 0(%4)\n"
+                     "lq       %1, 0x10(%4)\n"
+                     "lq       %2, 0x20(%4)\n"
+                     "vadd.xyz $vf30, $vf30, $vf31\n"
+                     "sq       %0, 0(%5)\n"
+                     "sq       %1, 0x10(%5)\n"
+                     "sq       %2, 0x20(%5)\n"
+                     "sqc2     $vf30, 0x30(%5)"
+                     : "=&r"(x), "=&r"(y), "=&r"(z)
+                     : "r"(translation), "r"(src), "r"(dst)
+                     : "memory");
 }
 
 void func_002B5348(void *a, void *b, void *c, void *d);
@@ -90,26 +93,35 @@ void op_rt_m_6(void *a, void *b, void *c, void *d, int sel)
 
 static inline void opMultiplyMatrices(Vec4 *dst, const Vec4 *a, const Vec4 *b, int affine)
 {
-    VU0_LQC2(28, 0, a);
-    VU0_LQC2(29, 0x10, a);
-    VU0_LQC2(30, 0x20, a);
+    __asm__ volatile("lqc2     $vf28, 0(%0)\n"
+                     "lqc2     $vf29, 0x10(%0)\n"
+                     "lqc2     $vf30, 0x20(%0)"
+                     :
+                     : "r"(a)
+                     : "memory");
     if (affine) {
         VU0_LQC2(31, 0x30, a);
     }
-    VU0_LQC2(24, 0, b);
-    VU0_LQC2(25, 0x10, b);
-    VU0_LQC2(26, 0x20, b);
-    VU0_LQC2(27, 0x30, b);
+    __asm__ volatile("lqc2     $vf24, 0(%0)\n"
+                     "lqc2     $vf25, 0x10(%0)\n"
+                     "lqc2     $vf26, 0x20(%0)\n"
+                     "lqc2     $vf27, 0x30(%0)"
+                     :
+                     : "r"(b)
+                     : "memory");
     OP_MULTIPLY_COLUMN(24, affine);
     OP_MULTIPLY_COLUMN(25, affine);
     OP_MULTIPLY_COLUMN(26, affine);
     if (affine) {
         OP_MULTIPLY_COLUMN(27, 1);
     }
-    VU0_SQC2(24, 0, dst);
-    VU0_SQC2(25, 0x10, dst);
-    VU0_SQC2(26, 0x20, dst);
-    VU0_SQC2(27, 0x30, dst);
+    __asm__ volatile("sqc2     $vf24, 0(%0)\n"
+                     "sqc2     $vf25, 0x10(%0)\n"
+                     "sqc2     $vf26, 0x20(%0)\n"
+                     "sqc2     $vf27, 0x30(%0)"
+                     :
+                     : "r"(dst)
+                     : "memory");
 }
 
 void func_002B56D8(Vec4 *dst, const Vec4 *a, const Vec4 *b)
@@ -126,10 +138,13 @@ void op_unit_m(float *m)
 {
     int one = 0x3F800000;
 
-    MMI_SQ_ZERO(0x0, m);
-    MMI_SQ_ZERO(0x10, m);
-    MMI_SQ_ZERO(0x20, m);
-    MMI_SQ_ZERO(0x30, m);
+    __asm__ volatile("sq       $0, 0x0(%0)\n"
+                     "sq       $0, 0x10(%0)\n"
+                     "sq       $0, 0x20(%0)\n"
+                     "sq       $0, 0x30(%0)"
+                     :
+                     : "r"(m)
+                     : "memory");
     ((int *)m)[5] = one;
     ((int *)m)[10] = one;
     ((int *)m)[15] = one;
@@ -139,10 +154,13 @@ void op_unit_m(float *m)
 void op_unit_m_scale(float *m, float a)
 {
     int one = 0x3F800000;
-    MMI_SQ_ZERO(0x0, m);
-    MMI_SQ_ZERO(0x10, m);
-    MMI_SQ_ZERO(0x20, m);
-    MMI_SQ_ZERO(0x30, m);
+    __asm__ volatile("sq       $0, 0x0(%0)\n"
+                     "sq       $0, 0x10(%0)\n"
+                     "sq       $0, 0x20(%0)\n"
+                     "sq       $0, 0x30(%0)"
+                     :
+                     : "r"(m)
+                     : "memory");
     m[5] = a;
     m[10] = a;
     m[0] = a;
@@ -165,10 +183,13 @@ void op_unit_m_scale2(int *m, int *s)
     s0 = s[0];
     /* DEBT(ORDER): Read all scale components before the first matrix clear. */
     __asm__ volatile("" : "+r"(s0), "+r"(s1), "+r"(s2));
-    MMI_SQ_ZERO(0x0, m);
-    MMI_SQ_ZERO(0x10, m);
-    MMI_SQ_ZERO(0x20, m);
-    MMI_SQ_ZERO(0x30, m);
+    __asm__ volatile("sq       $0, 0x0(%0)\n"
+                     "sq       $0, 0x10(%0)\n"
+                     "sq       $0, 0x20(%0)\n"
+                     "sq       $0, 0x30(%0)"
+                     :
+                     : "r"(m)
+                     : "memory");
     m[5] = s1;
     m[10] = s2;
     m[15] = one;
@@ -187,18 +208,21 @@ void op_m_copy(void *dst_, void *src_)
 
 static inline void opTransformVector(const Vec4 *matrix, const Vec4 *src, int translate)
 {
-    VU0_LQC2(27, 0, src);
-    VU0_LQC2(28, 0, matrix);
-    VU0_LQC2(29, 0x10, matrix);
-    VU0_LQC2(30, 0x20, matrix);
+    __asm__ volatile("lqc2     $vf27, 0(%0)\n"
+                     "lqc2     $vf28, 0(%1)\n"
+                     "lqc2     $vf29, 0x10(%1)\n"
+                     "lqc2     $vf30, 0x20(%1)"
+                     :
+                     : "r"(src), "r"(matrix)
+                     : "memory");
     if (translate) {
         VU0_LQC2(31, 0x30, matrix);
     }
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
+    __asm__ volatile("vmulax.xyzw ACC, $vf28, $vf27x\n"
+                     "vmadday.xyzw ACC, $vf29, $vf27y");
     if (translate) {
-        VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
-        VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf0w");
+        __asm__ volatile("vmaddaz.xyzw ACC, $vf30, $vf27z\n"
+                         "vmaddw.xyzw $vf26, $vf31, $vf0w");
     } else {
         VU0_OP("vmaddz.xyzw $vf26, $vf30, $vf27z");
     }
@@ -219,11 +243,14 @@ void func_002B5880(Vec4 *dst, const Vec4 *matrix, const Vec4 *src)
 void func_002B58B0(u_long128 *dst, const Vec4 *matrix, const Vec4 *src)
 {
     opTransformVector(matrix, src, 1);
-    VU0_OP("vdiv Q, $vf0w, $vf26w");
-    VU0_OP("vwaitq");
-    VU0_OP("vmulq.xyz $vf26, $vf26, Q");
-    VU0_OP("vftoi4.xyzw $vf27, $vf26");
-    VU0_SQC2(27, 0, dst);
+    __asm__ volatile("vdiv     Q, $vf0w, $vf26w\n"
+                     "vwaitq\n"
+                     "vmulq.xyz $vf26, $vf26, Q\n"
+                     "vftoi4.xyzw $vf27, $vf26\n"
+                     "sqc2     $vf27, 0(%0)"
+                     :
+                     : "r"(dst)
+                     : "memory");
 }
 
 #define OP_NORMALIZE_BASIS(offset) do { \
@@ -252,11 +279,14 @@ void func_002B5978(float *dst, const Vec4 *src, float scale)
     register u32 bits __asm__("$3"); /* DEBT(REG): bits in $3 holds the scalar float bits transferred to the vector unit. */
     register u64 xyz __asm__("$2"); /* DEBT(REG): xyz in $2 holds the vector-unit result before extracting its scalar component. */
     register u32 z __asm__("$2"); /* DEBT(REG): z in $2 holds the packed component selected from the vector result. */
-    VU0_LQC2(30, 0, src);
-    MIPS_MFC1(bits, scale);
-    VU0_QMTC2_NI(31, bits);
-    VU0_OP("vmulx.xyz $vf30, $vf30, $vf31x");
-    VU0_QMFC2_NI(xyz, 30);
+    __asm__ volatile("lqc2     $vf30, 0(%2)\n"
+                     "mfc1     %0, %3\n"
+                     "qmtc2.ni %0, $vf31\n"
+                     "vmulx.xyz $vf30, $vf30, $vf31x\n"
+                     "qmfc2.ni %1, $vf30"
+                     : "=r"(bits), "=r"(xyz)
+                     : "r"(src), "f"(scale)
+                     : "memory");
     *(u64 *)dst = xyz;
     MMI_OP2("pexew", z, xyz);
     *(u32 *)(dst + 2) = z;
@@ -265,11 +295,14 @@ void func_002B5978(float *dst, const Vec4 *src, float scale)
 void func_002B59A0(Vec4 *dst, const Vec4 *src, float scale)
 {
     register u32 bits __asm__("$3"); /* DEBT(REG): bits in $3 holds the scalar float bits transferred to the vector unit. */
-    VU0_LQC2(30, 0, src);
-    MIPS_MFC1(bits, scale);
-    VU0_QMTC2_NI(31, bits);
-    VU0_OP("vmulx.xyzw $vf30, $vf30, $vf31x");
-    VU0_SQC2(30, 0, dst);
+    __asm__ volatile("lqc2     $vf30, 0(%1)\n"
+                     "mfc1     %0, %2\n"
+                     "qmtc2.ni %0, $vf31\n"
+                     "vmulx.xyzw $vf30, $vf30, $vf31x\n"
+                     "sqc2     $vf30, 0(%3)"
+                     : "=&r"(bits)
+                     : "r"(src), "f"(scale), "r"(dst)
+                     : "memory");
 }
 
 void func_002B59B8(float *m, float *x, float *y, int n)
@@ -525,10 +558,13 @@ int func_002B6358(float *a, void *b, void *c)
 
     s32 one;
     __asm__ volatile("lui %0, 0x3f80" : "=r"(one) : "r"(tmp), "r"(b), "r"(c) : "memory");
-    VU0_LQC2(31, 0, b);
-    VU0_LQC2(30, 0, c);
-    VU0_OP("vsub.xyzw $vf31, $vf30, $vf31");
-    VU0_SQC2(31, 0, tmp);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "lqc2     $vf30, 0(%1)\n"
+                     "vsub.xyzw $vf31, $vf30, $vf31\n"
+                     "sqc2     $vf31, 0(%2)"
+                     :
+                     : "r"(b), "r"(c), "r"(tmp)
+                     : "memory");
     tmp[3] = one;
     return func_002B6278(a, b, (float *)tmp);
 }
@@ -572,18 +608,21 @@ float op_length_get(const Vec4 *a, const Vec4 *b)
     p = *(volatile const u_long128 *)a; /* DEBT(ORDER): volatile keeps the two loads in source order */
     q = *(volatile const u_long128 *)b;
 
-    VU0_QMTC2_NI(30, p);
-    VU0_QMTC2_NI(31, q);
-    VU0_OP("vsub.xyz $vf31, $vf31, $vf30");
-    VU0_OP("vmul.xyz $vf31, $vf31, $vf31");
-    VU0_OP("vaddy.x $vf31, $vf31, $vf31y");
-    VU0_OP("vaddz.x $vf31, $vf31, $vf31z");
-    VU0_OP(".word 0x4A1F03BD"); /* vsqrt Q, $vf31x */
-    VU0_OP("vwaitq");
-    VU0_OP("vaddq.x $vf31, $vf0, Q");
-    VU0_QMFC2_NI(bits, 31);
-    MIPS_ASM_MTC1(r, bits);
-    MIPS_NOP();
+    /* vsqrt Q, $vf31x */
+    __asm__ volatile("qmtc2.ni %2, $vf30\n"
+                     "qmtc2.ni %3, $vf31\n"
+                     "vsub.xyz $vf31, $vf31, $vf30\n"
+                     "vmul.xyz $vf31, $vf31, $vf31\n"
+                     "vaddy.x  $vf31, $vf31, $vf31y\n"
+                     "vaddz.x  $vf31, $vf31, $vf31z\n"
+                     ".word    0x4A1F03BD\n"
+                     "vwaitq\n"
+                     "vaddq.x  $vf31, $vf0, Q\n"
+                     "qmfc2.ni %0, $vf31\n"
+                     "mtc1     %0, %1\n"
+                     "nop"
+                     : "=r"(bits), "=f"(r)
+                     : "r"(p), "r"(q));
     return r;
 }
 
@@ -596,10 +635,13 @@ void func_002B6440(void *a, void *b, float angle)
     unsigned int one;
 
     __asm__ volatile("lui %0, 0x3f80" : "=r"(one));
-    MMI_SQ_ZERO(0x0, m);
-    MMI_SQ_ZERO(0x10, m);
-    MMI_SQ_ZERO(0x20, m);
-    MMI_SQ_ZERO(0x30, m);
+    __asm__ volatile("sq       $0, 0x0(%0)\n"
+                     "sq       $0, 0x10(%0)\n"
+                     "sq       $0, 0x20(%0)\n"
+                     "sq       $0, 0x30(%0)"
+                     :
+                     : "r"(m)
+                     : "memory");
     diagonal[0][0] = one;
     diagonal[1][1] = one;
     diagonal[2][2] = one;
@@ -617,19 +659,25 @@ void func_002B64B0(void *a, void *origin, void *target, float angle)
     void *b = origin;
     register void *c __asm__("$17") = target; /* DEBT(REG): c in $17 holds the endpoint address retained while the direction is computed from origin and target. */
 
-    VU0_SQC2(30, 0, save);
-    VU0_SQC2(31, 0x10, save);
-    VU0_LQC2(30, 0, b);
-    VU0_LQC2(31, 0, c);
-    VU0_OP("vsub.xz $vf31, $vf30, $vf31");
-    VU0_SQC2(31, 0, tmp);
+    __asm__ volatile("sqc2     $vf30, 0(%0)\n"
+                     "sqc2     $vf31, 0x10(%0)\n"
+                     "lqc2     $vf30, 0(%1)\n"
+                     "lqc2     $vf31, 0(%2)\n"
+                     "vsub.xz  $vf31, $vf30, $vf31\n"
+                     "sqc2     $vf31, 0(%3)"
+                     :
+                     : "r"(save), "r"(b), "r"(c), "r"(tmp)
+                     : "memory");
     func_002B6440(tmp, tmp, angle);
-    VU0_LQC2(30, 0, b);
-    VU0_LQC2(31, 0, tmp);
-    VU0_OP("vadd.xz $vf30, $vf30, $vf31");
-    VU0_SQC2(30, 0, a);
-    VU0_LQC2(31, 0x10, save);
-    VU0_LQC2(30, 0, save);
+    __asm__ volatile("lqc2     $vf30, 0(%0)\n"
+                     "lqc2     $vf31, 0(%1)\n"
+                     "vadd.xz  $vf30, $vf30, $vf31\n"
+                     "sqc2     $vf30, 0(%2)\n"
+                     "lqc2     $vf31, 0x10(%3)\n"
+                     "lqc2     $vf30, 0(%3)"
+                     :
+                     : "r"(b), "r"(tmp), "r"(a), "r"(save)
+                     : "memory");
 }
 
 int func_002B69A8(float *rx, float *ry, float cx, float cy, float r, float x0, float y0, float x1, float y1);

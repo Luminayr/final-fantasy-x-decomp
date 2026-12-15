@@ -322,10 +322,13 @@ void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, MdcBreakWork *out, MdcBreakParams
         MdcTriangle *t;
 
         func_002B56D8(mtx, m, ent->mat);
-        VU0_LQC2(16, 0x0, mtx);
-        VU0_LQC2(17, 0x10, mtx);
-        VU0_LQC2(18, 0x20, mtx);
-        VU0_LQC2(19, 0x30, mtx);
+        __asm__ volatile("lqc2     $vf16, 0x0(%0)\n"
+                         "lqc2     $vf17, 0x10(%0)\n"
+                         "lqc2     $vf18, 0x20(%0)\n"
+                         "lqc2     $vf19, 0x30(%0)"
+                         :
+                         : "r"(mtx)
+                         : "memory");
         obj = mdcModel(ent);
         w8 = obj->va;
         h = mdcTriangleGroups(obj);
@@ -430,43 +433,46 @@ void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, MdcBreakWork *out, MdcBreakParams
                         z2 -= cz;
                         e->vertices[2][2] = z2;
                     }
-                    VU0_LQC2(24, 0x60, e);
-                    VU0_LQC2(25, 0x0, e);
-                    VU0_LQC2(26, 0x10, e);
-                    VU0_LQC2(27, 0x20, e);
-                    VU0_OP("vmulax.xyzw ACC, $vf16, $vf24x");
-                    VU0_OP("vmadday.xyzw ACC, $vf17, $vf24y");
-                    VU0_OP("vmaddaz.xyzw ACC, $vf18, $vf24z");
-                    VU0_OP("vmaddw.xyzw $vf28, $vf19, $vf0w");
-                    VU0_OP("vmulax.xyzw ACC, $vf16, $vf25x");
-                    VU0_OP("vmadday.xyzw ACC, $vf17, $vf25y");
-                    VU0_OP("vmaddaz.xyzw ACC, $vf18, $vf25z");
-                    VU0_OP("vmaddw.xyzw $vf29, $vf0, $vf25w");
-                    VU0_OP("vmulax.xyzw ACC, $vf16, $vf26x");
-                    VU0_OP("vmadday.xyzw ACC, $vf17, $vf26y");
-                    VU0_OP("vmaddaz.xyzw ACC, $vf18, $vf26z");
-                    VU0_OP("vmaddw.xyzw $vf30, $vf0, $vf26w");
-                    VU0_OP("vmulax.xyzw ACC, $vf16, $vf27x");
-                    VU0_OP("vmadday.xyzw ACC, $vf17, $vf27y");
-                    VU0_OP("vmaddaz.xyzw ACC, $vf18, $vf27z");
-                    VU0_OP("vmaddw.xyzw $vf31, $vf0, $vf27w");
-                    VU0_SQC2(28, 0x60, e);
-                    VU0_SQC2(29, 0x0, e);
-                    VU0_SQC2(30, 0x10, e);
-                    VU0_SQC2(31, 0x20, e);
-                    VU0_OP("vsub.xyz $vf30, $vf28, $vf12");
-                    VU0_OP("vmul.xyz $vf31, $vf30, $vf30");
-                    VU0_OP("vaddy.x $vf31, $vf31, $vf31y");
-                    VU0_OP("vaddz.x $vf31, $vf31, $vf31z");
-                    VU0_OP("vsqrt Q, $vf31x");
-                    VU0_OP("vwaitq");
-                    VU0_OP("vmulq.w $vf31, $vf0, Q");
-                    VU0_OP("vdiv Q, $vf0w, $vf31w");
-                    VU0_OP("vwaitq");
-                    VU0_OP("vmulq.xyz $vf31, $vf30, Q");
-                    VU0_SQC2(31, 0x70, e);
-                    MMI_SQ_ZERO(0xB4, e);
-                    MMI_SQ_ZERO(0x90, e);
+                    __asm__ volatile("lqc2     $vf24, 0x60(%0)\n"
+                                     "lqc2     $vf25, 0x0(%0)\n"
+                                     "lqc2     $vf26, 0x10(%0)\n"
+                                     "lqc2     $vf27, 0x20(%0)\n"
+                                     "vmulax.xyzw ACC, $vf16, $vf24x\n"
+                                     "vmadday.xyzw ACC, $vf17, $vf24y\n"
+                                     "vmaddaz.xyzw ACC, $vf18, $vf24z\n"
+                                     "vmaddw.xyzw $vf28, $vf19, $vf0w\n"
+                                     "vmulax.xyzw ACC, $vf16, $vf25x\n"
+                                     "vmadday.xyzw ACC, $vf17, $vf25y\n"
+                                     "vmaddaz.xyzw ACC, $vf18, $vf25z\n"
+                                     "vmaddw.xyzw $vf29, $vf0, $vf25w\n"
+                                     "vmulax.xyzw ACC, $vf16, $vf26x\n"
+                                     "vmadday.xyzw ACC, $vf17, $vf26y\n"
+                                     "vmaddaz.xyzw ACC, $vf18, $vf26z\n"
+                                     "vmaddw.xyzw $vf30, $vf0, $vf26w\n"
+                                     "vmulax.xyzw ACC, $vf16, $vf27x\n"
+                                     "vmadday.xyzw ACC, $vf17, $vf27y\n"
+                                     "vmaddaz.xyzw ACC, $vf18, $vf27z\n"
+                                     "vmaddw.xyzw $vf31, $vf0, $vf27w\n"
+                                     "sqc2     $vf28, 0x60(%0)\n"
+                                     "sqc2     $vf29, 0x0(%0)\n"
+                                     "sqc2     $vf30, 0x10(%0)\n"
+                                     "sqc2     $vf31, 0x20(%0)\n"
+                                     "vsub.xyz $vf30, $vf28, $vf12\n"
+                                     "vmul.xyz $vf31, $vf30, $vf30\n"
+                                     "vaddy.x  $vf31, $vf31, $vf31y\n"
+                                     "vaddz.x  $vf31, $vf31, $vf31z\n"
+                                     "vsqrt    Q, $vf31x\n"
+                                     "vwaitq\n"
+                                     "vmulq.w  $vf31, $vf0, Q\n"
+                                     "vdiv     Q, $vf0w, $vf31w\n"
+                                     "vwaitq\n"
+                                     "vmulq.xyz $vf31, $vf30, Q\n"
+                                     "sqc2     $vf31, 0x70(%0)\n"
+                                     "sq       $0, 0xB4(%0)\n"
+                                     "sq       $0, 0x90(%0)"
+                                     :
+                                     : "r"(e)
+                                     : "memory");
                     j++;
                     t++;
                     a = prm->radialSpeed;
@@ -570,10 +576,13 @@ void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera
                 e->verticalSpeed += e->verticalAccel;
                 e->distance += e->radialSpeed;
                 e->verticalOffset += e->verticalSpeed;
-                VU0_LQC2(24, 0x90, e);
-                VU0_LQC2(25, 0xA0, e);
-                VU0_OP("vadd.xyz $vf31, $vf24, $vf25");
-                VU0_SQC2(31, 0x90, e);
+                __asm__ volatile("lqc2     $vf24, 0x90(%0)\n"
+                                 "lqc2     $vf25, 0xA0(%0)\n"
+                                 "vadd.xyz $vf31, $vf24, $vf25\n"
+                                 "sqc2     $vf31, 0x90(%0)"
+                                 :
+                                 : "r"(e)
+                                 : "memory");
                 frames = e->framesLeft - 1;
                 if (frames <= 0) {
                     frames = 0;
@@ -630,13 +639,16 @@ void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera
         }
 
         for (i = 0; i < work->count; i++, e++) {
-            VU0_LQC2(24, 0x10, work);
-            VU0_LQC2(25, 0x70, e);
-            VU0_LQC2(26, 0xB0, e);
-            VU0_OP("vmulw.xyz $vf25, $vf25, $vf25w");
-            VU0_OP("vadd.xyz $vf31, $vf24, $vf25");
-            VU0_OP("vadd.y $vf31, $vf31, $vf26");
-            VU0_SQC2(31, 0x60, e);
+            __asm__ volatile("lqc2     $vf24, 0x10(%0)\n"
+                             "lqc2     $vf25, 0x70(%1)\n"
+                             "lqc2     $vf26, 0xB0(%1)\n"
+                             "vmulw.xyz $vf25, $vf25, $vf25w\n"
+                             "vadd.xyz $vf31, $vf24, $vf25\n"
+                             "vadd.y   $vf31, $vf31, $vf26\n"
+                             "sqc2     $vf31, 0x60(%1)"
+                             :
+                             : "r"(work), "r"(e)
+                             : "memory");
             if (e->centroid[1] >= work->ground) {
                 e->verticalSpeed = -e->verticalSpeed;
             }
@@ -801,10 +813,13 @@ void op_2point_shadow(OpWeaponTrail *s, void *a1, void *a2)
     s16 n0 = s->sampleCount;
 
     e += (s16)(n0 % n2);
-    MMI_ASM_LQ(2, 0, a1);
-    MMI_ASM_SQ(2, 0, e);
-    MMI_ASM_LQ(2, 0, a2);
-    MMI_ASM_SQ(2, 0x10, e);
+    __asm__ volatile("lq       $2, 0(%0)\n"
+                     "sq       $2, 0(%1)\n"
+                     "lq       $2, 0(%2)\n"
+                     "sq       $2, 0x10(%1)"
+                     :
+                     : "r"(a1), "r"(e), "r"(a2)
+                     : "$2", "memory");
     s->visiblePairs = 0;
     e->second[3] = 1.0f;
     e->first[3] = 1.0f;
@@ -2178,14 +2193,17 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
             __asm__ volatile("" : "+r"(n), "+r"(vertexOffset), "+r"(q)); /* DEBT(ORDER): finish the angle before reading the sine table. */
             c = sinb[n];
             c2 = c * c;
-            MIPS_MFC1(bits, c2);
-            VU0_QMTC2_NI(31, bits);
-            VU0_OP("vsqrt Q, $vf31x");
-            VU0_OP("vwaitq");
-            VU0_OP("vaddq.x $vf31, $vf0, Q");
-            VU0_QMFC2_NI(bits, 31);
             /* DEBT(FAKE): the square root is moved to $f5 and never read; one instruction, no C equivalent */
-            MIPS_MTC1_FREG(5, bits);
+            __asm__ volatile("mfc1     %0, %1\n"
+                             "qmtc2.ni %0, $vf31\n"
+                             "vsqrt    Q, $vf31x\n"
+                             "vwaitq\n"
+                             "vaddq.x  $vf31, $vf0, Q\n"
+                             "qmfc2.ni %0, $vf31\n"
+                             "mtc1     %0, $f5"
+                             : "=r"(bits)
+                             : "f"(c2)
+                             : "$f5");
             one = 1.0f;
             for (j = ENC_SECTORS; j >= 0; j--) {
                 q->z = y;
@@ -2414,10 +2432,13 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
                     __asm__ volatile("" : "+r"(col)); /* DEBT(ORDER) */
                     col |= al;
                     /* DEBT(FAKE): stored with one-instruction macros: plain C narrows col once (dsll32/dsra32) first */
-                    MIPS_ASM_SW(col, 0, p);
-                    MIPS_ASM_SW(col, 4, p);
-                    MIPS_ASM_SW(col, 8, p);
-                    MIPS_ASM_SW(col, 12, p);
+                    __asm__ volatile("sw       %0, 0(%1)\n"
+                                     "sw       %0, 4(%1)\n"
+                                     "sw       %0, 8(%1)\n"
+                                     "sw       %0, 12(%1)"
+                                     :
+                                     : "r"(col), "r"(p)
+                                     : "memory");
                     __asm__ volatile("" : "+f"(f9)); /* DEBT(ORDER): stores before the float block */
                     x = c0 * f9;
                     y = s0 * f9;
@@ -2690,9 +2711,12 @@ void opus_encount4_init(EncModels *p_arg, Oef2Hdr *res, OpusPool *p324, ScriptSu
             }
         }
 
-        MMI_SQ_ZERO(0, &p->displacement);
-        MMI_SQ_ZERO(0, &p->velocity);
-        MMI_SQ_ZERO(0, &p->acceleration);
+        __asm__ volatile("sq       $0, 0(%0)\n"
+                         "sq       $0, 0(%1)\n"
+                         "sq       $0, 0(%2)"
+                         :
+                         : "r"(&p->displacement), "r"(&p->velocity), "r"(&p->acceleration)
+                         : "memory");
         p->spin[0] = func_002B3E38(16.0f, 0.5f);
         i = i_next;
         p->spin[1] = func_002B3E38(16.0f, 0.5f);
@@ -3549,14 +3573,17 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
         u32 v;
         VU0_LQC2_IN3(31, 1, s, thread, s);
         v = 0x437F0000;
-        VU0_CTC2_NI(21, v);
-        VU0_OP("vsub.xyzw $vf30, $vf0, $vf0");
-        VU0_OP("vminii.xyzw $vf31, $vf31, I");
-        VU0_OP("vmax.xyzw $vf31, $vf31, $vf30");
-        VU0_OP("vftoi0.xyzw $vf31, $vf31");
-        VU0_QMFC2_NI(v, 31);
-        MMI_OP2Z("ppach", v, v);
-        MMI_OP2Z("ppacb", v, v);
+        __asm__ volatile("ctc2.ni  %0, $vi21\n"
+                         "vsub.xyzw $vf30, $vf0, $vf0\n"
+                         "vminii.xyzw $vf31, $vf31, I\n"
+                         "vmax.xyzw $vf31, $vf31, $vf30\n"
+                         "vftoi0.xyzw $vf31, $vf31"
+                         :
+                         : "r"(v));
+        __asm__ volatile("qmfc2.ni %0, $vf31\n"
+                         "ppach    %0, $0, %0\n"
+                         "ppacb    %0, $0, %0"
+                         : "=r"(v));
         s->data.draw.color.word = v;
     }
     {

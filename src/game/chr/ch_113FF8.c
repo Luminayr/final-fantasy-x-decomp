@@ -346,14 +346,17 @@ void func_001149C0(Chr *chr, float *x, float *y, float *z)
 
 void func_001149F8(Vec4 *dst, const Vec4 *basis, const Vec4 *direction)
 {
-    VU0_LQC2(4, 0, basis);
-    VU0_LQC2(5, 0x10, basis);
-    VU0_LQC2(6, 0x20, basis);
-    VU0_LQC2(7, 0, direction);
-    VU0_OP("vmulax.xyzw ACC, $vf4, $vf7x");
-    VU0_OP("vmadday.xyzw ACC, $vf5, $vf7y");
-    VU0_OP("vmaddz.xyzw $vf8, $vf6, $vf7z");
-    VU0_SQC2(8, 0, dst);
+    __asm__ volatile("lqc2     $vf4, 0(%0)\n"
+                     "lqc2     $vf5, 0x10(%0)\n"
+                     "lqc2     $vf6, 0x20(%0)\n"
+                     "lqc2     $vf7, 0(%1)\n"
+                     "vmulax.xyzw ACC, $vf4, $vf7x\n"
+                     "vmadday.xyzw ACC, $vf5, $vf7y\n"
+                     "vmaddz.xyzw $vf8, $vf6, $vf7z\n"
+                     "sqc2     $vf8, 0(%2)"
+                     :
+                     : "r"(basis), "r"(direction), "r"(dst)
+                     : "memory");
 }
 
 void func_00114A20(Chr *c) {
@@ -846,18 +849,24 @@ s32 func_00114BA0(Chr *chr)
 
 void func_00115DF0(Vec4 *dst, const Vec4 *a, const Vec4 *b)
 {
-    VU0_LQC2(4, 0, a);
-    VU0_LQC2(5, 0, b);
-    VU0_OP("vadd.xyz $vf6, $vf4, $vf5");
-    VU0_SQC2(6, 0, dst);
+    __asm__ volatile("lqc2     $vf4, 0(%0)\n"
+                     "lqc2     $vf5, 0(%1)\n"
+                     "vadd.xyz $vf6, $vf4, $vf5\n"
+                     "sqc2     $vf6, 0(%2)"
+                     :
+                     : "r"(a), "r"(b), "r"(dst)
+                     : "memory");
 }
 
 void func_00115E08(Vec4 *dst, const Vec4 *a, const Vec4 *b)
 {
-    VU0_LQC2(4, 0, a);
-    VU0_LQC2(5, 0, b);
-    VU0_OP("vsub.xyz $vf6, $vf4, $vf5");
-    VU0_SQC2(6, 0, dst);
+    __asm__ volatile("lqc2     $vf4, 0(%0)\n"
+                     "lqc2     $vf5, 0(%1)\n"
+                     "vsub.xyz $vf6, $vf4, $vf5\n"
+                     "sqc2     $vf6, 0(%2)"
+                     :
+                     : "r"(a), "r"(b), "r"(dst)
+                     : "memory");
 }
 
 float func_00115E20(const Vec4 *a, const Vec4 *b)
@@ -877,11 +886,14 @@ float func_00115E20(const Vec4 *a, const Vec4 *b)
 void func_00115E48(Vec4 *dst, const Vec4 *src, float scale)
 {
     register u32 bits __asm__("$8"); /* DEBT(REG): bits in $8 holds the scalar bit pattern crossing between the host and vector arithmetic registers. */
-    VU0_LQC2(4, 0, src);
-    MIPS_MFC1(bits, scale);
-    VU0_QMTC2_NI(5, bits);
-    VU0_OP("vmulx.xyz $vf6, $vf4, $vf5x");
-    VU0_SQC2(6, 0, dst);
+    __asm__ volatile("lqc2     $vf4, 0(%1)\n"
+                     "mfc1     %0, %2\n"
+                     "qmtc2.ni %0, $vf5\n"
+                     "vmulx.xyz $vf6, $vf4, $vf5x\n"
+                     "sqc2     $vf6, 0(%3)"
+                     : "=&r"(bits)
+                     : "r"(src), "f"(scale), "r"(dst)
+                     : "memory");
 }
 
 void func_00115E60(u_long128 *dst, u_long128 *src)

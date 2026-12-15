@@ -1212,9 +1212,12 @@ void opp_weapon_shadow(ScriptThread *o, OpusPool *b)
     progress.f = t->params[1].xyz[1];
     v = progress.bits;
 
-    VU0_QMTC2_NI(31, v);
-    VU0_OP("vftoi0.xyzw $vf31, $vf31");
-    VU0_QMFC2_NI(v, 31);
+    __asm__ volatile("qmtc2.ni %0, $vf31\n"
+                     "vftoi0.xyzw $vf31, $vf31"
+                     :
+                     : "r"(v));
+    __asm__ volatile("qmfc2.ni %0, $vf31"
+                     : "=r"(v));
     b->packetCursor = func_002A88F8(t->work.trail, v, packet, t->data.shadow.color,
                                     t->a8.trailColor, t->data.shadow.alphaMode);
 }

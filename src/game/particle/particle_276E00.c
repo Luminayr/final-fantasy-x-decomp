@@ -153,8 +153,11 @@ void func_00277298(struct T6_PObj *o, struct PtEmitterB *k, T6_PrEnt *ctx)
                 u32 idx;
                 func_00277188(p, k, s);
                 q = &p->position.x;
-                VU0_LQC2(31, 0, &mat[3][0]);
-                VU0_SQC2(31, 0, q);
+                __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                                 "sqc2     $vf31, 0(%1)"
+                                 :
+                                 : "r"(&mat[3][0]), "r"(q)
+                                 : "memory");
                 func_00270E40(q, k->spread, k->spreadMode);
                 idx = s->next + 1;
                 s->next = idx;

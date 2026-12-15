@@ -53,9 +53,10 @@ void func_00123BAC(SgVertexPair *dst, const u16 *indices, int count)
         MMI_LQV(normal, 0, src);
         dst->position = position;
         dst->normal = normal;
-        MIPS_ADDI(count, -1);
-        MIPS_ADDI(indices, 4);
-        MIPS_ADDI(dst, 0x30);
+        __asm__ volatile("addi     %0, %0, -1\n"
+                         "addi     %1, %1, 4\n"
+                         "addi     %2, %2, 0x30"
+                         : "+r"(count), "+r"(indices), "+r"(dst));
     } while (zero != count);
 }
 
@@ -92,18 +93,21 @@ void func_00123C78(Quad *dst, const u8 *indices, int count, int stride)
         index = *(const u16 *)indices;
         indices += stride;
         vertex = (u8 *)((index << 4) + vertices);
-        VU0_LQC2(8, 0, vertex);
-        VU0_OP("vmulax.xyzw ACC, $vf4, $vf8x");
-        VU0_OP("vmadday.xyzw ACC, $vf5, $vf8y");
-        VU0_OP("vmaddaz.xyzw ACC, $vf6, $vf8z");
-        VU0_OP("vmaddw.xyzw $vf12, $vf7, $vf8w");
-        VU0_OP("vdiv Q, $vf0w, $vf12w");
-        VU0_OP("vwaitq");
-        VU0_OP("vmulq.xyzw $vf12, $vf12, Q");
-        VU0_OP("vftoi4.xyzw $vf13, $vf12");
-        VU0_SQC2(13, 0, dst);
-        MIPS_ADDI(dst, 0x10);
-        MIPS_ADDI(count, -1);
+        __asm__ volatile("lqc2     $vf8, 0(%2)\n"
+                         "vmulax.xyzw ACC, $vf4, $vf8x\n"
+                         "vmadday.xyzw ACC, $vf5, $vf8y\n"
+                         "vmaddaz.xyzw ACC, $vf6, $vf8z\n"
+                         "vmaddw.xyzw $vf12, $vf7, $vf8w\n"
+                         "vdiv     Q, $vf0w, $vf12w\n"
+                         "vwaitq\n"
+                         "vmulq.xyzw $vf12, $vf12, Q\n"
+                         "vftoi4.xyzw $vf13, $vf12\n"
+                         "sqc2     $vf13, 0(%3)\n"
+                         "addi     %0, %0, 0x10\n"
+                         "addi     %1, %1, -1"
+                         : "+r"(dst), "+r"(count)
+                         : "r"(vertex), "r"(dst)
+                         : "memory");
     } while (zero != count);
 }
 

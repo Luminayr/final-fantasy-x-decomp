@@ -25,10 +25,13 @@ void func_0026AC38(char *a0, int *a1, char *a2) {
         q = a1 + 4;
         off = **(int **)(a2 + 0xC) + 0xA0;
         p = a0 + off;
-        VU0_LQC2(10, 0, p);
-        VU0_LQC2(11, 0, q);
-        VU0_OP("vadd.xyzw $vf10, $vf10, $vf11");
-        VU0_SQC2(10, 0, p);
+        __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                         "lqc2     $vf11, 0(%1)\n"
+                         "vadd.xyzw $vf10, $vf10, $vf11\n"
+                         "sqc2     $vf10, 0(%0)"
+                         :
+                         : "r"(p), "r"(q)
+                         : "memory");
     }
 }
 
@@ -47,15 +50,21 @@ void func_0026ACA0(char *a0, int *a1, char *a2) {
     if (D_006A3BC4 == 0) {
         if (a1[0] == *(int *)(a0 + 0xC)) {
             int *q = a1 + 4;
-            VU0_LQC2(10, 0, p1);
-            VU0_LQC2(11, 0, q);
-            VU0_OP("vadd.xyzw $vf10, $vf10, $vf11");
-            VU0_SQC2(10, 0, p1);
+            __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                             "lqc2     $vf11, 0(%1)\n"
+                             "vadd.xyzw $vf10, $vf10, $vf11\n"
+                             "sqc2     $vf10, 0(%0)"
+                             :
+                             : "r"(p1), "r"(q)
+                             : "memory");
         }
-        VU0_LQC2(10, 0, p0);
-        VU0_LQC2(11, 0, p1);
-        VU0_OP("vadd.xyzw $vf10, $vf10, $vf11");
-        VU0_SQC2(10, 0, p0);
+        __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                         "lqc2     $vf11, 0(%1)\n"
+                         "vadd.xyzw $vf10, $vf10, $vf11\n"
+                         "sqc2     $vf10, 0(%0)"
+                         :
+                         : "r"(p0), "r"(p1)
+                         : "memory");
     }
 }
 
@@ -74,15 +83,21 @@ void func_0026AD28(char *a0, int *a1, char *a2) {
     if (D_006A3BC4 == 0) {
         if (a1[0] == *(int *)(a0 + 0xC)) {
             int *q = a1 + 4;
-            VU0_LQC2(10, 0, p1);
-            VU0_LQC2(11, 0, q);
-            VU0_OP("vadd.xyzw $vf10, $vf10, $vf11");
-            VU0_SQC2(10, 0, p1);
+            __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                             "lqc2     $vf11, 0(%1)\n"
+                             "vadd.xyzw $vf10, $vf10, $vf11\n"
+                             "sqc2     $vf10, 0(%0)"
+                             :
+                             : "r"(p1), "r"(q)
+                             : "memory");
         }
-        VU0_LQC2(10, 0, p0);
-        VU0_LQC2(11, 0, p1);
-        VU0_OP("vadd.xyzw $vf10, $vf10, $vf11");
-        VU0_SQC2(10, 0, p0);
+        __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                         "lqc2     $vf11, 0(%1)\n"
+                         "vadd.xyzw $vf10, $vf10, $vf11\n"
+                         "sqc2     $vf10, 0(%0)"
+                         :
+                         : "r"(p0), "r"(p1)
+                         : "memory");
     }
 }
 
@@ -175,10 +190,13 @@ void func_0026AF28(char *a0, int *a1, char *a2) {
         q = a1 + 4;
         off = **(int **)(a2 + 0xC) + 0xA0;
         p = a0 + off;
-        VU0_LQC2(10, 0, p);
-        VU0_LQC2(11, 0, q);
-        VU0_OP("vadd.xyzw $vf10, $vf10, $vf11");
-        VU0_SQC2(10, 0, p);
+        __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                         "lqc2     $vf11, 0(%1)\n"
+                         "vadd.xyzw $vf10, $vf10, $vf11\n"
+                         "sqc2     $vf10, 0(%0)"
+                         :
+                         : "r"(p), "r"(q)
+                         : "memory");
     }
 }
 
@@ -197,15 +215,21 @@ void func_0026AF90(char *a0, int *a1, char *a2) {
     if (D_006A3BC4 == 0) {
         if (a1[0] == *(int *)(a0 + 0xC)) {
             int *q = a1 + 4;
-            VU0_LQC2(10, 0, p1);
-            VU0_LQC2(11, 0, q);
-            VU0_OP("vadd.xyzw $vf10, $vf10, $vf11");
-            VU0_SQC2(10, 0, p1);
+            __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                             "lqc2     $vf11, 0(%1)\n"
+                             "vadd.xyzw $vf10, $vf10, $vf11\n"
+                             "sqc2     $vf10, 0(%0)"
+                             :
+                             : "r"(p1), "r"(q)
+                             : "memory");
         }
-        VU0_LQC2(10, 0, p0);
-        VU0_LQC2(11, 0, p1);
-        VU0_OP("vadd.xyzw $vf10, $vf10, $vf11");
-        VU0_SQC2(10, 0, p0);
+        __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                         "lqc2     $vf11, 0(%1)\n"
+                         "vadd.xyzw $vf10, $vf10, $vf11\n"
+                         "sqc2     $vf10, 0(%0)"
+                         :
+                         : "r"(p0), "r"(p1)
+                         : "memory");
     }
 }
 
@@ -224,15 +248,21 @@ void func_0026B018(char *a0, int *a1, char *a2) {
     if (D_006A3BC4 == 0) {
         if (a1[0] == *(int *)(a0 + 0xC)) {
             int *q = a1 + 4;
-            VU0_LQC2(10, 0, p1);
-            VU0_LQC2(11, 0, q);
-            VU0_OP("vadd.xyzw $vf10, $vf10, $vf11");
-            VU0_SQC2(10, 0, p1);
+            __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                             "lqc2     $vf11, 0(%1)\n"
+                             "vadd.xyzw $vf10, $vf10, $vf11\n"
+                             "sqc2     $vf10, 0(%0)"
+                             :
+                             : "r"(p1), "r"(q)
+                             : "memory");
         }
-        VU0_LQC2(10, 0, p0);
-        VU0_LQC2(11, 0, p1);
-        VU0_OP("vadd.xyzw $vf10, $vf10, $vf11");
-        VU0_SQC2(10, 0, p0);
+        __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                         "lqc2     $vf11, 0(%1)\n"
+                         "vadd.xyzw $vf10, $vf10, $vf11\n"
+                         "sqc2     $vf10, 0(%0)"
+                         :
+                         : "r"(p0), "r"(p1)
+                         : "memory");
     }
 }
 

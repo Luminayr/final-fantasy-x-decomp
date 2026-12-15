@@ -363,20 +363,29 @@ void func_00269050(Slot80 *s80, ParticleAttachment *attachment, FpPdtEntry *ent)
                 float *p2;
                 func_001072F8(attachment->target.character, attachment->boneIndex, m);
                 k = 0x447A0000;
-                VU0_QMTC2_NI(9, k);
-                VU0_LQC2(10, 0, m);
-                VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-                VU0_SQC2(10, 0, m);
+                __asm__ volatile("qmtc2.ni %0, $vf9\n"
+                                 "lqc2     $vf10, 0(%1)\n"
+                                 "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                                 "sqc2     $vf10, 0(%1)"
+                                 :
+                                 : "r"(k), "r"(m)
+                                 : "memory");
                 p1 = m[1];
-                VU0_QMTC2_NI(9, k);
-                VU0_LQC2(10, 0, p1);
-                VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-                VU0_SQC2(10, 0, p1);
+                __asm__ volatile("qmtc2.ni %0, $vf9\n"
+                                 "lqc2     $vf10, 0(%1)\n"
+                                 "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                                 "sqc2     $vf10, 0(%1)"
+                                 :
+                                 : "r"(k), "r"(p1)
+                                 : "memory");
                 p2 = m[2];
-                VU0_QMTC2_NI(9, k);
-                VU0_LQC2(10, 0, p2);
-                VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-                VU0_SQC2(10, 0, p2);
+                __asm__ volatile("qmtc2.ni %0, $vf9\n"
+                                 "lqc2     $vf10, 0(%1)\n"
+                                 "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                                 "sqc2     $vf10, 0(%1)"
+                                 :
+                                 : "r"(k), "r"(p2)
+                                 : "memory");
             } else if (attachment->flags & FP_ATTACH_MAP) {
                 func_001742A0(attachment->target.objectId, (struct Blk64 *)m);
             } else if (attachment->flags & FP_ATTACH_DISPLAY) {
@@ -397,39 +406,48 @@ void func_00269050(Slot80 *s80, ParticleAttachment *attachment, FpPdtEntry *ent)
             func_002DD0C0(gm, attachment->mtx);
             func_002DCE38(gm, m, gm);
             out = tmp;
-            VU0_LQC2(10, 0, gm);
-            VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
-            VU0_OP("vmove.xyz $vf9, $vf10");
-            VU0_OP("vaddx.y $vf9, $vf9, $vf9x");
-            VU0_OP("vaddy.z $vf9, $vf9, $vf9y");
-            VU0_OP("vsqrt Q, $vf9z");
-            VU0_OP("vwaitq");
-            VU0_OP("vaddq.x $vf10, $vf0, Q");
-            VU0_SQC2(10, 0, out);
+            __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                             "vmul.xyz $vf10, $vf10, $vf10\n"
+                             "vmove.xyz $vf9, $vf10\n"
+                             "vaddx.y  $vf9, $vf9, $vf9x\n"
+                             "vaddy.z  $vf9, $vf9, $vf9y\n"
+                             "vsqrt    Q, $vf9z\n"
+                             "vwaitq\n"
+                             "vaddq.x  $vf10, $vf0, Q\n"
+                             "sqc2     $vf10, 0(%1)"
+                             :
+                             : "r"(gm), "r"(out)
+                             : "memory");
             v = tmp[0];
             s80->pose.scale[0] = v;
 
             r1 = gm + 0x10;
-            VU0_LQC2(10, 0, r1);
-            VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
-            VU0_OP("vmove.xyz $vf9, $vf10");
-            VU0_OP("vaddx.y $vf9, $vf9, $vf9x");
-            VU0_OP("vaddy.z $vf9, $vf9, $vf9y");
-            VU0_OP("vsqrt Q, $vf9z");
-            VU0_OP("vwaitq");
-            VU0_OP("vaddq.x $vf10, $vf0, Q");
-            VU0_SQC2(10, 0, out);
+            __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                             "vmul.xyz $vf10, $vf10, $vf10\n"
+                             "vmove.xyz $vf9, $vf10\n"
+                             "vaddx.y  $vf9, $vf9, $vf9x\n"
+                             "vaddy.z  $vf9, $vf9, $vf9y\n"
+                             "vsqrt    Q, $vf9z\n"
+                             "vwaitq\n"
+                             "vaddq.x  $vf10, $vf0, Q\n"
+                             "sqc2     $vf10, 0(%1)"
+                             :
+                             : "r"(r1), "r"(out)
+                             : "memory");
             gm += 0x20;
             s80->pose.scale[1] = v;
-            VU0_LQC2(10, 0, gm);
-            VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
-            VU0_OP("vmove.xyz $vf9, $vf10");
-            VU0_OP("vaddx.y $vf9, $vf9, $vf9x");
-            VU0_OP("vaddy.z $vf9, $vf9, $vf9y");
-            VU0_OP("vsqrt Q, $vf9z");
-            VU0_OP("vwaitq");
-            VU0_OP("vaddq.x $vf10, $vf0, Q");
-            VU0_SQC2(10, 0, out);
+            __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                             "vmul.xyz $vf10, $vf10, $vf10\n"
+                             "vmove.xyz $vf9, $vf10\n"
+                             "vaddx.y  $vf9, $vf9, $vf9x\n"
+                             "vaddy.z  $vf9, $vf9, $vf9y\n"
+                             "vsqrt    Q, $vf9z\n"
+                             "vwaitq\n"
+                             "vaddq.x  $vf10, $vf0, Q\n"
+                             "sqc2     $vf10, 0(%1)"
+                             :
+                             : "r"(gm), "r"(out)
+                             : "memory");
             s80->pose.scale[2] = v;
         } else {
             u8 *gm = (u8 *)D_006A3930;
@@ -468,15 +486,18 @@ void pppFpInfPrint(void)
     func_002DD038(&diff, &ply_pos, &cam_pos);
     {
         register Vec4 *out __asm__("$3") = &len_vec; /* DEBT(REG): use v1 for the VU length result */
-        VU0_LQC2(10, 0, &diff);
-        VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
-        VU0_OP("vmove.xyz $vf9, $vf10");
-        VU0_OP("vaddx.y $vf9, $vf9, $vf9x");
-        VU0_OP("vaddy.z $vf9, $vf9, $vf9y");
-        VU0_OP("vsqrt Q, $vf9z");
-        VU0_OP("vwaitq");
-        VU0_OP("vaddq.x $vf10, $vf0, Q");
-        VU0_SQC2(10, 0, out);
+        __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                         "vmul.xyz $vf10, $vf10, $vf10\n"
+                         "vmove.xyz $vf9, $vf10\n"
+                         "vaddx.y  $vf9, $vf9, $vf9x\n"
+                         "vaddy.z  $vf9, $vf9, $vf9y\n"
+                         "vsqrt    Q, $vf9z\n"
+                         "vwaitq\n"
+                         "vaddq.x  $vf10, $vf0, Q\n"
+                         "sqc2     $vf10, 0(%1)"
+                         :
+                         : "r"(&diff), "r"(out)
+                         : "memory");
     }
     dist = len_vec.x;
     func_002B4390(2, 2);

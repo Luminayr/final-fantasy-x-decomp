@@ -19,8 +19,10 @@ void *func_002EEDA8(const void *src, int value, int size)
         __asm__ volatile("" : "+r"(shifted), "+r"(initial)); /* DEBT(ORDER): Keep shifted live here before the update of initial. */
         pair = shifted + ch;
         signBits = 0x8080808080808080UL;
-        MMI_OP2V("pcpyh", half, pair);
-        MMI_OP3V("pcpyld", pattern, half, half);
+        __asm__ volatile("pcpyh    %0, %2\n"
+                         "pcpyld   %1, %0, %0"
+                         : "=r"(half), "=r"(pattern)
+                         : "r"(pair));
         ones = initial;
         MMI_OP3V("pcpyld", signs, signBits, signBits);
         do {

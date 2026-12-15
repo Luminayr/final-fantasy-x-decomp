@@ -93,8 +93,10 @@ void op_init_ffx(void)
     func_002EFD68(0x3F4CF27B);
     {
         u32 seed = 0xBFBFBFBFU;
-        VU0_QMTC2_NI(31, seed);
-        VU0_OP("vrinit R, $vf31x");
+        __asm__ volatile("qmtc2.ni %0, $vf31\n"
+                         "vrinit   R, $vf31x"
+                         :
+                         : "r"(seed));
     }
     {
         /* DEBT(REG): test the first initialization flag in v1 */

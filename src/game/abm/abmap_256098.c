@@ -113,15 +113,21 @@ void func_00256478(void)
     Vec4 *p2;
 
     p1 = lpamng->lightColors;
-    MMI_SQ_ZERO(0x0, p1);
-    MMI_SQ_ZERO(0x10, p1);
-    MMI_SQ_ZERO(0x20, p1);
-    MMI_SQ_ZERO(0x30, p1);
+    __asm__ volatile("sq       $0, 0x0(%0)\n"
+                     "sq       $0, 0x10(%0)\n"
+                     "sq       $0, 0x20(%0)\n"
+                     "sq       $0, 0x30(%0)"
+                     :
+                     : "r"(p1)
+                     : "memory");
     p2 = lpamng->lightPositions;
-    MMI_SQ_ZERO(0x0, p2);
-    MMI_SQ_ZERO(0x10, p2);
-    MMI_SQ_ZERO(0x20, p2);
-    MMI_SQ_ZERO(0x30, p2);
+    __asm__ volatile("sq       $0, 0x0(%0)\n"
+                     "sq       $0, 0x10(%0)\n"
+                     "sq       $0, 0x20(%0)\n"
+                     "sq       $0, 0x30(%0)"
+                     :
+                     : "r"(p2)
+                     : "memory");
     lpamng->lightPositions[0].w =
     lpamng->lightPositions[1].w =
     lpamng->lightPositions[2].w =
@@ -303,21 +309,27 @@ void func_00256A90(u8 *arg0, float x, float y, float z)
     shapeWork.draw.secondMatrix = m2;
     __builtin_memset(&shapeWork.draw.params, 0, sizeof(ShapeParams));
     shapeWork.draw.field18 = 0;
-    MMI_SQ_ZERO(0, m2);
-    MMI_SQ_ZERO(0x10, m2);
-    MMI_SQ_ZERO(0x20, m2);
-    MMI_SQ_ZERO(0x30, m2);
+    __asm__ volatile("sq       $0, 0(%0)\n"
+                     "sq       $0, 0x10(%0)\n"
+                     "sq       $0, 0x20(%0)\n"
+                     "sq       $0, 0x30(%0)"
+                     :
+                     : "r"(m2)
+                     : "memory");
     mats[2][3][2] = z;
     mats[2][3][3] = 1.0f;
-    VU0_OP("vsub.xyzw $vf4, $vf0, $vf0");
-    VU0_OP("vadd.w $vf4, $vf4, $vf0");
-    VU0_OP("vmr32.xyzw $vf5, $vf4");
-    VU0_OP("vmr32.xyzw $vf6, $vf5");
-    VU0_OP("vmr32.xyzw $vf7, $vf6");
-    VU0_SQC2(4, 0x30, mat);
-    VU0_SQC2(5, 0x20, mat);
-    VU0_SQC2(6, 0x10, mat);
-    VU0_SQC2(7, 0, mat);
+    __asm__ volatile("vsub.xyzw $vf4, $vf0, $vf0\n"
+                     "vadd.w   $vf4, $vf4, $vf0\n"
+                     "vmr32.xyzw $vf5, $vf4\n"
+                     "vmr32.xyzw $vf6, $vf5\n"
+                     "vmr32.xyzw $vf7, $vf6\n"
+                     "sqc2     $vf4, 0x30(%0)\n"
+                     "sqc2     $vf5, 0x20(%0)\n"
+                     "sqc2     $vf6, 0x10(%0)\n"
+                     "sqc2     $vf7, 0(%0)"
+                     :
+                     : "r"(mat)
+                     : "memory");
     mats[1][3][0] = x + 1792.0f;
     mats[1][3][1] = y + 1840.0f;
     {

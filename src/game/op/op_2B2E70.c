@@ -88,8 +88,10 @@ void *func_002B2F30(u8 *p, u32 col, u8 a2, u8 a3)
     p[0x20] = a2;
     p[0x24] = a3;
     *(u64 *)(p + 0x28) = 0x42ULL;
-    MMI_OP2Z("pextlb", qcol, col);
-    MMI_OP2Z("pextlh", qcol, qcol);
+    __asm__ volatile("pextlb   %0, $0, %1\n"
+                     "pextlh   %0, $0, %0"
+                     : "=r"(qcol)
+                     : "r"(col));
     *(u_long128 *)(p + 0x30) = qcol;
     MAKE_XYZ2_7000(v0);
     MAKE_XYZ2_9000(v1);
@@ -261,8 +263,10 @@ void func_002B3168(int arg0)
     pkt.xyz1_z = 1;
     pkt.xyz1_f = 0;
     c = 0x80808080;
-    MMI_OP2Z("pextlb", col, c);
-    MMI_OP2Z("pextlh", col, col);
+    __asm__ volatile("pextlb   %0, $0, %1\n"
+                     "pextlh   %0, $0, %0"
+                     : "=r"(col)
+                     : "r"(c));
     pkt.rgbaq = col;
     pkt.gif2_hi = 0xEEEEEEEEEEULL;
     __asm__ volatile("" ::: "memory");

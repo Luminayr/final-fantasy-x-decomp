@@ -41,8 +41,10 @@ int func_002DC2D0(void)
 
 void func_002DC310(int addr)
 {
-    VU0_CTC2_NI(27, addr & 0xFFFF);
-    VU0_OP("vcallmsr $vi27");
+    __asm__ volatile("ctc2.ni  %0, $vi27\n"
+                     "vcallmsr $vi27"
+                     :
+                     : "r"(addr & 0xFFFF));
 }
 
 int func_002DC320(void)

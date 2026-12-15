@@ -38,25 +38,31 @@ int func_0019A8A8(char *m, char *v, int n) {
     register int f __asm__("$2");
     int c;
 
-    VU0_LQC2(4, 0, m);
-    VU0_LQC2(5, 0x10, m);
-    VU0_LQC2(6, 0x20, m);
-    VU0_LQC2(7, 0x30, m);
+    __asm__ volatile("lqc2     $vf4, 0(%0)\n"
+                     "lqc2     $vf5, 0x10(%0)\n"
+                     "lqc2     $vf6, 0x20(%0)\n"
+                     "lqc2     $vf7, 0x30(%0)"
+                     :
+                     : "r"(m)
+                     : "memory");
     f = 0x3F;
 loop:
-    VU0_LQC2(8, 0, v);
-    MIPS_ADDI(v, 0x10);
-    VU0_OP("vmulax.xyzw ACC, $vf4, $vf8x");
-    VU0_OP("vmadday.xyzw ACC, $vf5, $vf8y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf6, $vf8z");
-    VU0_OP("vmaddw.xyzw $vf9, $vf7, $vf8w");
-    VU0_OP("vclipw.xyz $vf9, $vf9w");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_CFC2_NI(c, 18);
+    __asm__ volatile("lqc2     $vf8, 0(%2)\n"
+                     "addi     %0, %0, 0x10\n"
+                     "vmulax.xyzw ACC, $vf4, $vf8x\n"
+                     "vmadday.xyzw ACC, $vf5, $vf8y\n"
+                     "vmaddaz.xyzw ACC, $vf6, $vf8z\n"
+                     "vmaddw.xyzw $vf9, $vf7, $vf8w\n"
+                     "vclipw.xyz $vf9, $vf9w\n"
+                     "vnop\n"
+                     "vnop\n"
+                     "vnop\n"
+                     "vnop\n"
+                     "vnop\n"
+                     "cfc2.ni  %1, $vi18"
+                     : "+r"(v), "=r"(c)
+                     : "r"(v)
+                     : "memory");
     f &= c;
     if (f != 0) {
         MIPS_ADDI(n, -1);
@@ -74,11 +80,14 @@ void func_0019A910(FieldParticleEntry *e, void *sub)
     Vec4 *p = &e->rotation;
     register int ki __asm__("$3"); /* DEBT(REG): pass the angle factor from FPU to VU0 through v1. */
 
-    MIPS_MFC1(ki, k);
-    VU0_LQC2(31, 0, p);
-    VU0_QMTC2_NI(30, ki);
-    VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-    VU0_SQC2(31, 0, v);
+    __asm__ volatile("mfc1     %0, %1\n"
+                     "lqc2     $vf31, 0(%2)\n"
+                     "qmtc2.ni %0, $vf30\n"
+                     "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                     "sqc2     $vf31, 0(%3)"
+                     : "=&r"(ki)
+                     : "f"(k), "r"(p), "r"(v)
+                     : "memory");
     func_002DD128(sub);
     rcMat4fSetScaleVec3f(sub, &e->scale);
     op_rt_m_yxz(sub, sub, v, &e->position);

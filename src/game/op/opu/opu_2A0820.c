@@ -993,13 +993,16 @@ u16 *opu_rgba_map(ScriptThread *th, u16 *pc)
         __asm__ volatile("" : : : "$2", "$3"); /* DEBT(ORDER): keep both VU constants out of the branch delay slot. */
         r2 = 0x3F800000;
         r3 = 0x3C000000;
-        VU0_CTC2_NI(21, r2);
-        VU0_QMTC2_NI(29, r3);
-        VU0_OP("vmulx.xyzw $vf31, $vf31, $vf29x");
-        VU0_OP("vsub.xyzw $vf30, $vf0, $vf0");
-        VU0_OP("vminii.xyzw $vf31, $vf31, I");
-        VU0_OP("vmax.xyzw $vf31, $vf31, $vf30");
-        VU0_SQC2(31, 0, th);
+        __asm__ volatile("ctc2.ni  %0, $vi21\n"
+                         "qmtc2.ni %1, $vf29\n"
+                         "vmulx.xyzw $vf31, $vf31, $vf29x\n"
+                         "vsub.xyzw $vf30, $vf0, $vf0\n"
+                         "vminii.xyzw $vf31, $vf31, I\n"
+                         "vmax.xyzw $vf31, $vf31, $vf30\n"
+                         "sqc2     $vf31, 0(%2)"
+                         :
+                         : "r"(r2), "r"(r3), "r"(th)
+                         : "memory");
     }
     yiRenderEnable(4);
     func_00173720(th->result.values[0]);

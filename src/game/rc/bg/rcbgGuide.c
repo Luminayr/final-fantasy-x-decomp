@@ -95,9 +95,12 @@ void func_001953B8(S2Vt *o, s32 n, float size)
             float *fvp = fv;
             fv[0] = (size * (float)x / (float)n - half) * inv;
             fv[2] = -((size * (float)y / (float)n - half) * inv);
-            VU0_LQC2(31, 0, fvp);
-            VU0_OP("vftoi0.xyzw $vf31, $vf31");
-            VU0_SQC2(31, 0, iv);
+            __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                             "vftoi0.xyzw $vf31, $vf31\n"
+                             "sqc2     $vf31, 0(%1)"
+                             :
+                             : "r"(fvp), "r"(iv)
+                             : "memory");
             vtx[0] = iv[0];
             vtx[1] = iv[1];
             vtx[2] = iv[2];
@@ -180,17 +183,23 @@ void rcbgModelDraw(S2Vt *o)
         float sc = func_00195688(o);
         v0p = v[0];
         inv = 1.0f / sc;
-        MIPS_MFC1(ki, inv);
-        VU0_LQC2(31, 0, p90);
-        VU0_QMTC2_NI(30, ki);
-        VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-        VU0_SQC2(31, 0, v0p);
+        __asm__ volatile("mfc1     %0, %1\n"
+                         "lqc2     $vf31, 0(%2)\n"
+                         "qmtc2.ni %0, $vf30\n"
+                         "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                         "sqc2     $vf31, 0(%3)"
+                         : "=&r"(ki)
+                         : "f"(inv), "r"(p90), "r"(v0p)
+                         : "memory");
         v1p = v[1];
         pA0 = &o->v90.v[4];
-        VU0_LQC2(31, 0, pA0);
-        VU0_QMTC2_NI(30, ki);
-        VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-        VU0_SQC2(31, 0, v1p);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "qmtc2.ni %1, $vf30\n"
+                         "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                         "sqc2     $vf31, 0(%2)"
+                         :
+                         : "r"(pA0), "r"(ki), "r"(v1p)
+                         : "memory");
         v[2][0] = v[0][0];
         v[2][1] = v[0][1];
         v[2][2] = v[1][2];
@@ -253,13 +262,16 @@ void rcbgModelFToS0(void *dst, Vec4 *src, int n, float scale)
     inv = 1.0f / scale;
     MIPS_MFC1(ki, inv);
     for (i = 0; i < n; i++) {
-        VU0_LQC2(31, 0, src);
-        VU0_QMTC2_NI(30, ki);
-        VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-        VU0_SQC2(31, 0, fv);
-        VU0_LQC2(31, 0, fv);
-        VU0_OP("vftoi0.xyzw $vf31, $vf31");
-        VU0_SQC2(31, 0, iv);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "qmtc2.ni %1, $vf30\n"
+                         "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                         "sqc2     $vf31, 0(%2)\n"
+                         "lqc2     $vf31, 0(%2)\n"
+                         "vftoi0.xyzw $vf31, $vf31\n"
+                         "sqc2     $vf31, 0(%3)"
+                         :
+                         : "r"(src), "r"(ki), "r"(fv), "r"(iv)
+                         : "memory");
         ((s16 *)dst)[0] = iv[0];
         ((s16 *)dst)[1] = iv[1];
         ((s16 *)dst)[2] = iv[2];
@@ -543,8 +555,11 @@ void func_001961F8(GuideMap *obj, float *p0, float *p1, float *rect, float f12_u
             r = (func_001960D0(p0, p1, c1, c3, hit) != 0);
         }
         if (!r) {
-            VU0_LQC2(31, 0, p1);
-            VU0_SQC2(31, 0, hit);
+            __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                             "sqc2     $vf31, 0(%1)"
+                             :
+                             : "r"(p1), "r"(hit)
+                             : "memory");
         }
     }
 
@@ -566,8 +581,11 @@ void func_001961F8(GuideMap *obj, float *p0, float *p1, float *rect, float f12_u
     func_00190698((int)col, hit[0], hit[1], 6.0f, ang);
 
     t *= 10.0f;
-    VU0_LQC2(31, 0, (u8 *)base + 0x50);
-    VU0_SQC2(31, 0, col);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"((u8 *)base + 0x50), "r"(col)
+                     : "memory");
     col[3] *= alpha;
     func_00190BF0((int)col, hit[0], hit[1], t);
 }

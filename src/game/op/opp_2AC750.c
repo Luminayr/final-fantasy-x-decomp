@@ -188,8 +188,11 @@ void opp_anm(ScriptThread *thread, OpusPool *b)
     } else if (rot != 0.0f) {
         op_rot_m_z((Vec4 *)m80, (Vec4 *)m80, rot);
     }
-    MMI_ASM_LQ(2, 0x90, sub);
-    MMI_ASM_SQ(2, 0x40, thread);
+    __asm__ volatile("lq       $2, 0x90(%0)\n"
+                     "sq       $2, 0x40(%1)"
+                     :
+                     : "r"(sub), "r"(thread)
+                     : "$2", "memory");
     {
         void *l = opus_local_get(thread, sub);
         __asm__ volatile("" : "+r"(l)); /* DEBT(ORDER): Prepare the local transform before the destination vector. */
@@ -1268,12 +1271,15 @@ void opp_dtt(ScriptThread *th, OpusPool *b)
         register float *dst __asm__("$5") = w->color; /* DEBT(REG): Prepare the floating-point color destination in a1. */
         register u32 *src __asm__("$4") = &sub->data.draw.color.word; /* DEBT(REG): Prepare the packed color source in a0. */
         w->pos[3] = one;
-        MIPS_ASM_LW(c, 0, src);
-        MMI_OP2Z("pextlb", c, c);
-        MMI_OP2Z("pextlh", c, c);
-        VU0_QMTC2_NI(31, c);
-        VU0_OP("vitof0.xyzw $vf31, $vf31");
-        VU0_SQC2(31, 0, dst);
+        __asm__ volatile("lw       %0, 0(%1)\n"
+                         "pextlb   %0, $0, %0\n"
+                         "pextlh   %0, $0, %0\n"
+                         "qmtc2.ni %0, $vf31\n"
+                         "vitof0.xyzw $vf31, $vf31\n"
+                         "sqc2     $vf31, 0(%2)"
+                         : "=&r"(c)
+                         : "r"(src), "r"(dst)
+                         : "memory");
     }
     k = 0.0625f;
     m80 = (Vec4 *)th->m80;
@@ -1419,9 +1425,12 @@ static inline void oppPolarPosition(ScriptThread *th, AnimWork *e)
 
     input.angle = e->position.parts.xyz[2];
     a = input.bits;
-    VU0_QMTC2_NI(31, a);
-    VU0_OP("vftoi0.xyzw $vf31, $vf31");
-    VU0_QMFC2_NI(a, 31);
+    __asm__ volatile("qmtc2.ni %0, $vf31\n"
+                     "vftoi0.xyzw $vf31, $vf31"
+                     :
+                     : "r"(a));
+    __asm__ volatile("qmfc2.ni %0, $vf31"
+                     : "=r"(a));
     tb = eff_sin_t;
     /* DEBT(FAKE): hides the table address so that only its `lui` half is shared with the reload below */
     __asm__("" : "+r"(tb));
@@ -1447,8 +1456,11 @@ static inline void oppPolarPosition(ScriptThread *th, AnimWork *e)
     th->mC0[0][1] = f1;
     AMM_SEQ(); /* DEBT(ORDER): Store height before loading the conversion constant. */
     k = 0x3D800000;
-    VU0_QMTC2_NI(31, k);
-    VU0_LQC2(16, 0xC0, th);
+    __asm__ volatile("qmtc2.ni %0, $vf31\n"
+                     "lqc2     $vf16, 0xC0(%1)"
+                     :
+                     : "r"(k), "r"(th)
+                     : "memory");
 }
 
 void opp_anmm(ScriptThread *th_, OpusPool *b_)

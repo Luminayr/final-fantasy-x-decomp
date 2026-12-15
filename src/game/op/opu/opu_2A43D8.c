@@ -79,10 +79,13 @@ u16 *func_002A4540(ScriptThread *s2, u16 *s4)
     {
         u32 one;
         __asm__ volatile("lui %0, 0x3f80" : "=r"(one) : "r"(s1), "r"(a0));
-        VU0_LQC2(31, 0x90, s1);
-        VU0_LQC2(30, 0x90, a0);
-        VU0_OP("vsub.xyzw $vf31, $vf30, $vf31");
-        VU0_SQC2(31, 0, s2);
+        __asm__ volatile("lqc2     $vf31, 0x90(%0)\n"
+                         "lqc2     $vf30, 0x90(%1)\n"
+                         "vsub.xyzw $vf31, $vf30, $vf31\n"
+                         "sqc2     $vf31, 0(%2)"
+                         :
+                         : "r"(s1), "r"(a0), "r"(s2)
+                         : "memory");
         s2->result.bits[3] = one;
         __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Keep memory accesses on their original side of the update of flag. */
     }
@@ -97,8 +100,11 @@ u16 *func_002A4540(ScriptThread *s2, u16 *s4)
         {
             u32 one;
             __asm__ volatile("lui %0, 0x3f80" : "=r"(one) : "r"(s3), "r"(s0));
-            VU0_LQC2(31, 0x90, s3);
-            VU0_SQC2(31, 0x30, s0);
+            __asm__ volatile("lqc2     $vf31, 0x90(%0)\n"
+                             "sqc2     $vf31, 0x30(%1)"
+                             :
+                             : "r"(s3), "r"(s0)
+                             : "memory");
             __asm__ volatile("sw %0, 0x3c(%1)" : : "r"(one), "r"(s0) : "memory");
         }
     }
@@ -270,13 +276,15 @@ static inline u64 opuReadTex0(const s16 *words)
     register s32 hi __asm__("$3"); /* DEBT(REG): hi in $3 holds the halfwords assembled into the texture descriptor. */
     register u64 value __asm__("$16"); /* DEBT(REG): value in $16 holds the packed texture descriptor reconstructed from its fields. */
 
-    MIPS_LH(lo, 0, words);
-    MIPS_LH(hi, 4, words);
-    MMI_OP3V("pextlh", value, hi, lo);
-    MIPS_LH(lo, 2, words);
-    MIPS_LH(hi, 6, words);
-    MMI_OP3V("pextlh", lo, hi, lo);
-    MMI_OP3V("pextlh", value, lo, value);
+    __asm__ volatile("lh       %0, 0(%3)\n"
+                     "lh       %1, 4(%3)\n"
+                     "pextlh   %2, %1, %0\n"
+                     "lh       %0, 2(%3)\n"
+                     "lh       %1, 6(%3)\n"
+                     "pextlh   %0, %1, %0\n"
+                     "pextlh   %2, %0, %2"
+                     : "=&r"(lo), "=&r"(hi), "=&r"(value)
+                     : "r"(words));
     return value;
 }
 
@@ -505,9 +513,12 @@ u16 *opu_part_run(ScriptThread *th, u16 *pc)
             if (sub->data.particle.flags & 1) {
                 f[1] = -f[1];
             }
-            VU0_LQC2(31, 0, th);
-            VU0_OP("vftoi0.xyzw $vf31, $vf31");
-            VU0_SQC2(31, 0, q);
+            __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                             "vftoi0.xyzw $vf31, $vf31\n"
+                             "sqc2     $vf31, 0(%1)"
+                             :
+                             : "r"(th), "r"(q)
+                             : "memory");
         }
         func_002DD068(p->pose.scale, e, sub->data.particle.scale * sub->params[0].w * 0.00390625f);
         pppSetMatrix_p(p);

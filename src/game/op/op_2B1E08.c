@@ -182,8 +182,10 @@ void func_002B2298(void)
 {
     register int seed __asm__("$3") = func_002EFD78();
 
-    VU0_QMTC2_NI(31, seed);
-    VU0_OP("vrinit R, $vf31x");
+    __asm__ volatile("qmtc2.ni %0, $vf31\n"
+                     "vrinit   R, $vf31x"
+                     :
+                     : "r"(seed));
 }
 
 int func_002B22C0(int n)

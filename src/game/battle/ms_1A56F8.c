@@ -775,8 +775,11 @@ void func_001A7308(int id, int which, MsCameraState *state, MsCameraTrack *rec, 
             }
         }
     }
-    MMI_COPY_LQ_T0(rec->v50, pos);
-    MMI_COPY_SQ_T0(rec->v50);
+    __asm__ volatile("lq       $8, 0(%1)\n"
+                     "sq       $8, 0(%0)"
+                     :
+                     : "r"(rec->v50), "r"(pos)
+                     : "$8", "memory");
     MsCameraSetRoll(id, pos[3]);
     rec->f6C = 0.0f;
     area->f68 += area->f6C;
@@ -817,8 +820,11 @@ void func_001A7648(int id, int which, MsCameraTrack *rec, MsCameraArea *area, Ms
     } else {
         TkMtCalcSpline_promoted(pos, area->obj->points, area->obj->count, area2->f24);
     }
-    MMI_COPY_LQ_T0(rec->v50, pos);
-    MMI_COPY_SQ_T0(rec->v50);
+    __asm__ volatile("lq       $8, 0(%1)\n"
+                     "sq       $8, 0(%0)"
+                     :
+                     : "r"(rec->v50), "r"(pos)
+                     : "$8", "memory");
     rec->f6C = 0.0f;
 }
 
@@ -862,13 +868,19 @@ void MsCameraSetRect(int h, int which, void *v) {
         area->b02 = 1;
         area->b07 = 0;
         area->b00 = 0;
-        MMI_COPY_LQ_T0(area->v30, v);
-        MMI_COPY_SQ_T0(area->v30);
+        __asm__ volatile("lq       $8, 0(%1)\n"
+                         "sq       $8, 0(%0)"
+                         :
+                         : "r"(area->v30), "r"(v)
+                         : "$8", "memory");
         current = func_001A6738(h);
         if (current == h) {
             record->f6C = 0.0f;
-            MMI_COPY_LQ_T0(record->v50, v);
-            MMI_COPY_SQ_T0(record->v50);
+            __asm__ volatile("lq       $8, 0(%1)\n"
+                             "sq       $8, 0(%0)"
+                             :
+                             : "r"(record->v50), "r"(v)
+                             : "$8", "memory");
             MsSetCheckChange(current, which, 0, 0);
         }
     }
@@ -888,8 +900,11 @@ void MsCameraSetAct(int h, int which, int a2, int a3, void *v) {
         area->actorIds[1] = a3;
         area->b07 = 0;
         area->b00 = 0;
-        MMI_COPY_LQ_T0(area->v30, v);
-        MMI_COPY_SQ_T0(area->v30);
+        __asm__ volatile("lq       $8, 0(%1)\n"
+                         "sq       $8, 0(%0)"
+                         :
+                         : "r"(area->v30), "r"(v)
+                         : "$8", "memory");
         current = func_001A6738(h);
         if (current == h) {
             func_001A7A58(record, area);
@@ -1935,12 +1950,18 @@ void MsEffectCameraInit(void) {
 void func_001AA360(float *pos, float *at, float a, float b) {
     ms_effect_camera_flag = 1;
     if (pos != 0) {
-        MMI_COPY_LQ_T0(&D_0065FE10, pos);
-        MMI_COPY_SQ_T0(&D_0065FE10);
+        __asm__ volatile("lq       $8, 0(%1)\n"
+                         "sq       $8, 0(%0)"
+                         :
+                         : "r"(&D_0065FE10), "r"(pos)
+                         : "$8", "memory");
     }
     if (at != 0) {
-        MMI_COPY_LQ_T0(&D_0065FE00, at);
-        MMI_COPY_SQ_T0(&D_0065FE00);
+        __asm__ volatile("lq       $8, 0(%1)\n"
+                         "sq       $8, 0(%0)"
+                         :
+                         : "r"(&D_0065FE00), "r"(at)
+                         : "$8", "memory");
     }
     D_00317128 = a;
     D_0065FDF0 = b;
@@ -1980,8 +2001,11 @@ int MsScreenProcess(int idx)
         cur = p->current[i];
         oth = p->current[1 - i];
         v60 = p->offset[i];
-        MMI_COPY_LQ_T0(cur, p->base[i]);
-        MMI_COPY_SQ_T0(cur);
+        __asm__ volatile("lq       $8, 0(%1)\n"
+                         "sq       $8, 0(%0)"
+                         :
+                         : "r"(cur), "r"(p->base[i])
+                         : "$8", "memory");
         v60[0] = (oth[2] - (float)D_00314250) * 0.5f;
         v60[1] = (oth[3] - (float)D_00314254) * 0.5f;
         if (p->fC2[i] != 0) {
@@ -1993,8 +2017,11 @@ int MsScreenProcess(int idx)
             case 2:
                 v60[0] = 0.0f;
                 v60[1] = 0.0f;
-                MMI_COPY_LQ_T0(cur, oth);
-                MMI_COPY_SQ_T0(cur);
+                __asm__ volatile("lq       $8, 0(%1)\n"
+                                 "sq       $8, 0(%0)"
+                                 :
+                                 : "r"(cur), "r"(oth)
+                                 : "$8", "memory");
                 break;
             }
         }
@@ -2071,8 +2098,11 @@ void MsSetScreenData(u32 idx, int a1, int a2, int a3, int a4, int a5, int unused
         p->base[0][1] = a2;
         p->base[0][2] = a3;
         p->base[0][3] = a4;
-        MMI_COPY_LQ_T0(p->current[0], p->base[0]);
-        MMI_COPY_SQ_T0(p->current[0]);
+        __asm__ volatile("lq       $8, 0(%1)\n"
+                         "sq       $8, 0(%0)"
+                         :
+                         : "r"(p->current[0]), "r"(p->base[0])
+                         : "$8", "memory");
         p->wC4 = a5;
     }
 }
@@ -2085,8 +2115,11 @@ void MsSetDrawData(u32 idx, int a1, int a2, int a3, int a4) {
         p->base[1][1] = a2;
         p->base[1][2] = a3;
         p->base[1][3] = a4;
-        MMI_COPY_LQ_T0(p->current[1], p->base[1]);
-        MMI_COPY_SQ_T0(p->current[1]);
+        __asm__ volatile("lq       $8, 0(%1)\n"
+                         "sq       $8, 0(%0)"
+                         :
+                         : "r"(p->current[1]), "r"(p->base[1])
+                         : "$8", "memory");
     }
 }
 
@@ -2170,8 +2203,11 @@ void func_001AAB10(u32 idx, int b, int c, int d) {
             s[i].total = c;
             s[i].time = 0;
         }
-        MMI_COPY_LQ_T0(p->target[b], p->current[b]);
-        MMI_COPY_SQ_T0(p->target[b]);
+        __asm__ volatile("lq       $8, 0(%1)\n"
+                         "sq       $8, 0(%0)"
+                         :
+                         : "r"(p->target[b]), "r"(p->current[b])
+                         : "$8", "memory");
     }
 }
 
@@ -2192,8 +2228,11 @@ void func_001AAB88(u32 idx, int b, int t0, int t1, int t2) {
             s[i].t1 = t1;
             s[i].t2 = t2;
         }
-        MMI_COPY_LQ_T0(p->target[b], p->current[b]);
-        MMI_COPY_SQ_T0(p->target[b]);
+        __asm__ volatile("lq       $8, 0(%1)\n"
+                         "sq       $8, 0(%0)"
+                         :
+                         : "r"(p->target[b]), "r"(p->current[b])
+                         : "$8", "memory");
     }
 }
 

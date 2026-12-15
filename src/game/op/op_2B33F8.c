@@ -448,12 +448,12 @@ static inline void advanceOpRandom(int signedRange, enum OpRandomScale scale, u3
     }
     VU0_QMTC2_NI(27, step);
     if (signedRange) {
-        VU0_OP("vmul.x $vf31, $vf31, $vf29");
-        VU0_OP("vsubx.w $vf25, $vf31, $vf27x");
-        VU0_OP("vsub.x $vf31, $vf31, $vf28");
+        __asm__ volatile("vmul.x   $vf31, $vf31, $vf29\n"
+                         "vsubx.w  $vf25, $vf31, $vf27x\n"
+                         "vsub.x   $vf31, $vf31, $vf28");
     } else {
-        VU0_OP("vsub.x $vf31, $vf31, $vf29");
-        VU0_OP("vsubx.w $vf25, $vf31, $vf27x");
+        __asm__ volatile("vsub.x   $vf31, $vf31, $vf29\n"
+                         "vsubx.w  $vf25, $vf31, $vf27x");
     }
 }
 
@@ -464,10 +464,11 @@ static inline int opRandomInteger(int range, int signedRange)
     register s32 integer __asm__("$7"); /* DEBT(REG): integer in $7 holds the low word of the random result returned to the caller. */
     VU0_QMTC2_NI(30, input);
     advanceOpRandom(signedRange, OP_RANDOM_INT, 0);
-    VU0_OP("vmul.x $vf30, $vf31, $vf30");
-    VU0_OP("vftoi0.x $vf30, $vf30");
-    VU0_QMFC2_NI(result, 30);
-    VU0_OP("vrinit R, $vf25w");
+    __asm__ volatile("vmul.x   $vf30, $vf31, $vf30\n"
+                     "vftoi0.x $vf30, $vf30\n"
+                     "qmfc2.ni %0, $vf30\n"
+                     "vrinit   R, $vf25w"
+                     : "=r"(result));
     if (signedRange) {
         result = (s32)result;
     }
@@ -491,10 +492,11 @@ static inline float scaledOpRandom(float range, int signedRange)
     float result;
     MIPS_MFC1(bits, range);
     advanceOpRandom(signedRange, OP_RANDOM_FLOAT, bits);
-    VU0_OP("vmul.x $vf31, $vf31, $vf30");
-    VU0_QMFC2_NI(bits, 31);
-    MIPS_MTC1(result, bits);
-    VU0_OP("vrinit R, $vf25w");
+    __asm__ volatile("vmul.x   $vf31, $vf31, $vf30\n"
+                     "qmfc2.ni %0, $vf31\n"
+                     "mtc1     %0, %1\n"
+                     "vrinit   R, $vf25w"
+                     : "=r"(bits), "=f"(result));
     return result;
 }
 

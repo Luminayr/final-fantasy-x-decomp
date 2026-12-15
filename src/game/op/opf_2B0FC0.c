@@ -16,11 +16,15 @@ u16 *func_002B0FC0(ScriptThread *thread, u16 *pc)
     u16 *ret;
     __asm__ volatile("" : "+r"(base)); /* DEBT(ORDER): Form the parameter address before the VU scale. */
     scaleBits = 0x3D800000;
-    VU0_QMTC2_NI(26, scaleBits);
-    VU0_LQC2(21, 0x10, base);
-    VU0_OP("vmulx.xyzw $vf21, $vf21, $vf26x");
-    VU0_SQC2(21, 0x60, base);
-    MIPS_MOVE(ret, pc); /* DEBT(ORDER): Place the PC copy in the return delay slot. */
+    /* DEBT(ORDER): Place the PC copy in the return delay slot. */
+    __asm__ volatile("qmtc2.ni %1, $vf26\n"
+                     "lqc2     $vf21, 0x10(%2)\n"
+                     "vmulx.xyzw $vf21, $vf21, $vf26x\n"
+                     "sqc2     $vf21, 0x60(%2)\n"
+                     "move     %0, %3"
+                     : "=&r"(ret)
+                     : "r"(scaleBits), "r"(base), "r"(pc)
+                     : "memory");
     return ret;
 }
 

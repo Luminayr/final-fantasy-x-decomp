@@ -380,40 +380,46 @@ void func_00258C48(float *out, float *p0, float *p1, float *center, float t)
 
     {
         register u32 r2 __asm__("$2"); /* DEBT(REG): preserve the VU0 normalization result register */
-        VU0_LQC2(10, 0, v0);
-        VU0_OP("vadd.xyz $vf8, $vf0, $vf10");
-        VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
-        VU0_OP("vmove.xyz $vf9, $vf10");
-        VU0_OP("vaddx.y $vf9, $vf9, $vf9x");
-        VU0_OP("vaddy.z $vf9, $vf9, $vf9y");
-        VU0_OP("vsqrt Q, $vf9z");
-        VU0_OP("vwaitq");
-        VU0_OP("vaddq.x $vf10, $vf0, Q");
-        VU0_QMFC2_NI(r2, 10);
-        VU0_OP("vdiv Q, $vf0w, $vf10x");
-        VU0_OP("vwaitq");
-        VU0_OP("vmulq.xyz $vf9, $vf8, Q");
-        VU0_SQC2(9, 0, v0);
+        __asm__ volatile("lqc2     $vf10, 0(%1)\n"
+                         "vadd.xyz $vf8, $vf0, $vf10\n"
+                         "vmul.xyz $vf10, $vf10, $vf10\n"
+                         "vmove.xyz $vf9, $vf10\n"
+                         "vaddx.y  $vf9, $vf9, $vf9x\n"
+                         "vaddy.z  $vf9, $vf9, $vf9y\n"
+                         "vsqrt    Q, $vf9z\n"
+                         "vwaitq\n"
+                         "vaddq.x  $vf10, $vf0, Q\n"
+                         "qmfc2.ni %0, $vf10\n"
+                         "vdiv     Q, $vf0w, $vf10x\n"
+                         "vwaitq\n"
+                         "vmulq.xyz $vf9, $vf8, Q\n"
+                         "sqc2     $vf9, 0(%1)"
+                         : "=&r"(r2)
+                         : "r"(v0)
+                         : "memory");
         tmp_l0 = r2;
     }
     l0 = *(float *)&tmp_l0;
     {
         float *p = v1;
         register u32 r3 __asm__("$3"); /* DEBT(REG): preserve the VU0 normalization result register */
-        VU0_LQC2(10, 0, p);
-        VU0_OP("vadd.xyz $vf8, $vf0, $vf10");
-        VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
-        VU0_OP("vmove.xyz $vf9, $vf10");
-        VU0_OP("vaddx.y $vf9, $vf9, $vf9x");
-        VU0_OP("vaddy.z $vf9, $vf9, $vf9y");
-        VU0_OP("vsqrt Q, $vf9z");
-        VU0_OP("vwaitq");
-        VU0_OP("vaddq.x $vf10, $vf0, Q");
-        VU0_QMFC2_NI(r3, 10);
-        VU0_OP("vdiv Q, $vf0w, $vf10x");
-        VU0_OP("vwaitq");
-        VU0_OP("vmulq.xyz $vf9, $vf8, Q");
-        VU0_SQC2(9, 0, p);
+        __asm__ volatile("lqc2     $vf10, 0(%1)\n"
+                         "vadd.xyz $vf8, $vf0, $vf10\n"
+                         "vmul.xyz $vf10, $vf10, $vf10\n"
+                         "vmove.xyz $vf9, $vf10\n"
+                         "vaddx.y  $vf9, $vf9, $vf9x\n"
+                         "vaddy.z  $vf9, $vf9, $vf9y\n"
+                         "vsqrt    Q, $vf9z\n"
+                         "vwaitq\n"
+                         "vaddq.x  $vf10, $vf0, Q\n"
+                         "qmfc2.ni %0, $vf10\n"
+                         "vdiv     Q, $vf0w, $vf10x\n"
+                         "vwaitq\n"
+                         "vmulq.xyz $vf9, $vf8, Q\n"
+                         "sqc2     $vf9, 0(%1)"
+                         : "=&r"(r3)
+                         : "r"(p)
+                         : "memory");
         tmp_l1 = r3;
     }
     l1 = *(float *)&tmp_l1;
@@ -448,20 +454,23 @@ AbmLinkSample *func_00258EA0(AbmLinkSample *sample, float *v0, float *v1, float 
     diff[1] = v1[1] - v0[1];
     diff[2] = 0.0f;
     diff[3] = 1.0f;
-    VU0_LQC2(10, 0, diff);
-    VU0_OP("vadd.xyz $vf8, $vf0, $vf10");
-    VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
-    VU0_OP("vmove.xyz $vf9, $vf10");
-    VU0_OP("vaddx.y $vf9, $vf9, $vf9x");
-    VU0_OP("vaddy.z $vf9, $vf9, $vf9y");
-    VU0_OP("vsqrt Q, $vf9z");
-    VU0_OP("vwaitq");
-    VU0_OP("vaddq.x $vf10, $vf0, Q");
-    VU0_QMFC2_NI(tmp, 10);
-    VU0_OP("vdiv Q, $vf0w, $vf10x");
-    VU0_OP("vwaitq");
-    VU0_OP("vmulq.xyz $vf9, $vf8, Q");
-    VU0_SQC2(9, 0, diff);
+    __asm__ volatile("lqc2     $vf10, 0(%1)\n"
+                     "vadd.xyz $vf8, $vf0, $vf10\n"
+                     "vmul.xyz $vf10, $vf10, $vf10\n"
+                     "vmove.xyz $vf9, $vf10\n"
+                     "vaddx.y  $vf9, $vf9, $vf9x\n"
+                     "vaddy.z  $vf9, $vf9, $vf9y\n"
+                     "vsqrt    Q, $vf9z\n"
+                     "vwaitq\n"
+                     "vaddq.x  $vf10, $vf0, Q\n"
+                     "qmfc2.ni %0, $vf10\n"
+                     "vdiv     Q, $vf0w, $vf10x\n"
+                     "vwaitq\n"
+                     "vmulq.xyz $vf9, $vf8, Q\n"
+                     "sqc2     $vf9, 0(%1)"
+                     : "=&r"(tmp)
+                     : "r"(diff)
+                     : "memory");
 
     nx = diff[0];
     ny = diff[1];
@@ -878,16 +887,19 @@ void func_00259BA8(AbmGridPoint *obj, float *out)
     {
         u8 *m = lpamng->m113D0;
         float *p = obj->v10;
-        VU0_LQC2(27, 0, p);
-        VU0_LQC2(28, 0, m);
-        VU0_LQC2(29, 0x10, m);
-        VU0_LQC2(30, 0x20, m);
-        VU0_LQC2(31, 0x30, m);
-        VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
-        VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
-        VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
-        VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf0w");
-        VU0_SQC2(26, 0, v);
+        __asm__ volatile("lqc2     $vf27, 0(%0)\n"
+                         "lqc2     $vf28, 0(%1)\n"
+                         "lqc2     $vf29, 0x10(%1)\n"
+                         "lqc2     $vf30, 0x20(%1)\n"
+                         "lqc2     $vf31, 0x30(%1)\n"
+                         "vmulax.xyzw ACC, $vf28, $vf27x\n"
+                         "vmadday.xyzw ACC, $vf29, $vf27y\n"
+                         "vmaddaz.xyzw ACC, $vf30, $vf27z\n"
+                         "vmaddw.xyzw $vf26, $vf31, $vf0w\n"
+                         "sqc2     $vf26, 0(%2)"
+                         :
+                         : "r"(p), "r"(m), "r"(v)
+                         : "memory");
     }
     if (v[3] <= 0.0f) {
         out[0] = 100000000000.0f;
@@ -895,13 +907,16 @@ void func_00259BA8(AbmGridPoint *obj, float *out)
     }
     {
         u32 w;
-        MIPS_MFC1(w, v[3]);
-        VU0_LQC2(4, 0, v);
-        VU0_QMTC2_NI(5, w);
-        VU0_OP("vdiv Q, $vf0w, $vf5x");
-        VU0_OP("vwaitq");
-        VU0_OP("vmulq.xyz $vf4, $vf4, Q");
-        VU0_SQC2(4, 0, v);
+        __asm__ volatile("mfc1     %0, %1\n"
+                         "lqc2     $vf4, 0(%2)\n"
+                         "qmtc2.ni %0, $vf5\n"
+                         "vdiv     Q, $vf0w, $vf5x\n"
+                         "vwaitq\n"
+                         "vmulq.xyz $vf4, $vf4, Q\n"
+                         "sqc2     $vf4, 0(%2)"
+                         : "=&r"(w)
+                         : "f"(v[3]), "r"(v)
+                         : "memory");
     }
     x = v[0] + (float)(obj->labelOffsetX16 >> 4);
     y = v[1] + (float)(obj->labelOffsetY16 >> 4);

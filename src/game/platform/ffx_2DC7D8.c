@@ -219,14 +219,17 @@ int func_002DCDA8(u_long128 *src, int n)
 
 void func_002DCE08(void *dst, const void *matrix, const void *src)
 {
-    VU0_LQC2(4, 0, matrix);
-    VU0_LQC2(5, 0x10, matrix);
-    VU0_LQC2(6, 0x20, matrix);
-    VU0_LQC2(7, 0x30, matrix);
-    VU0_LQC2(8, 0, src);
-    VU0_OP("vmulax.xyzw ACC, $vf4, $vf8x");
-    VU0_OP("vmadday.xyzw ACC, $vf5, $vf8y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf6, $vf8z");
-    VU0_OP("vmaddw.xyzw $vf9, $vf7, $vf8w");
-    VU0_SQC2(9, 0, dst);
+    __asm__ volatile("lqc2     $vf4, 0(%0)\n"
+                     "lqc2     $vf5, 0x10(%0)\n"
+                     "lqc2     $vf6, 0x20(%0)\n"
+                     "lqc2     $vf7, 0x30(%0)\n"
+                     "lqc2     $vf8, 0(%1)\n"
+                     "vmulax.xyzw ACC, $vf4, $vf8x\n"
+                     "vmadday.xyzw ACC, $vf5, $vf8y\n"
+                     "vmaddaz.xyzw ACC, $vf6, $vf8z\n"
+                     "vmaddw.xyzw $vf9, $vf7, $vf8w\n"
+                     "sqc2     $vf9, 0(%2)"
+                     :
+                     : "r"(matrix), "r"(src), "r"(dst)
+                     : "memory");
 }

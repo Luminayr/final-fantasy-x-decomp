@@ -754,14 +754,17 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
         break;
     case 0xB000:
         func_00109590(owu_chr_hd[sub->characterId], th->result.values[0]);
-        VU0_LQC2(31, 0, th);
-        VU0_OP("vmul.xyz $vf31, $vf31, $vf31");
-        VU0_OP("vaddy.x $vf31, $vf31, $vf31y");
-        VU0_OP("vaddz.x $vf31, $vf31, $vf31z");
-        VU0_OP("vsqrt Q, $vf31x");
-        VU0_OP("vwaitq");
-        VU0_OP("vaddq.x $vf31, $vf0, Q");
-        VU0_SQC2(31, 0x10, th);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "vmul.xyz $vf31, $vf31, $vf31\n"
+                         "vaddy.x  $vf31, $vf31, $vf31y\n"
+                         "vaddz.x  $vf31, $vf31, $vf31z\n"
+                         "vsqrt    Q, $vf31x\n"
+                         "vwaitq\n"
+                         "vaddq.x  $vf31, $vf0, Q\n"
+                         "sqc2     $vf31, 0x10(%0)"
+                         :
+                         : "r"(th)
+                         : "memory");
         f = th->result.vectors[1].x;
         switch (th->flags & 0xF00) {
         case 0x000:

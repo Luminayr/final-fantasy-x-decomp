@@ -241,16 +241,22 @@ void func_001A2698(int a, int b, int c, int d)
         } else {
             func_001A2F00(id, c, v1);
         }
-        VU0_LQC2(31, 0, D_00313F30.center);
-        VU0_LQC2(30, 0, v1);
-        VU0_OP("vadd.xyz $vf31, $vf31, $vf30");
-        VU0_SQC2(31, 0, D_00313F30.center);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "lqc2     $vf30, 0(%1)\n"
+                         "vadd.xyz $vf31, $vf31, $vf30\n"
+                         "sqc2     $vf31, 0(%0)"
+                         :
+                         : "r"(D_00313F30.center), "r"(v1)
+                         : "memory");
 
         horizontal = &slot->direction;
-        VU0_LQC2(31, 0, v1);
-        VU0_LQC2(30, 0, v0);
-        VU0_OP("vsub.xyz $vf31, $vf31, $vf30");
-        VU0_SQC2(31, 0, horizontal);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "lqc2     $vf30, 0(%1)\n"
+                         "vsub.xyz $vf31, $vf31, $vf30\n"
+                         "sqc2     $vf31, 0(%2)"
+                         :
+                         : "r"(v1), "r"(v0), "r"(horizontal)
+                         : "memory");
 
         slot->height = slot->direction.y;
         slot->direction.y = slot->direction.w = 0.0f;
@@ -267,11 +273,14 @@ void func_001A2698(int a, int b, int c, int d)
         int ki;
         float inv;
         inv = one / cnt;
-        MIPS_MFC1(ki, inv);
-        VU0_LQC2(31, 0, p310);
-        VU0_QMTC2_NI(30, ki);
-        VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-        VU0_SQC2(31, 0, p310);
+        __asm__ volatile("mfc1     %0, %1\n"
+                         "lqc2     $vf31, 0(%2)\n"
+                         "qmtc2.ni %0, $vf30\n"
+                         "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                         "sqc2     $vf31, 0(%2)"
+                         : "=&r"(ki)
+                         : "f"(inv), "r"(p310)
+                         : "memory");
     }
 }
 extern double D_0056DE08;
@@ -345,9 +354,13 @@ float func_001A2A58(s32 arg0) {
 
 void func_001A2A78(float *dst)
 {
-    VU0_LQC2(31, 0, D_00314240);
-    VU0_SQC2(31, 0, dst);
-    MIPS_NOP(); /* DEBT(ORDER): delay slot of jr $ra */
+    /* DEBT(ORDER): delay slot of jr $ra */
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "sqc2     $vf31, 0(%1)\n"
+                     "nop"
+                     :
+                     : "r"(D_00314240), "r"(dst)
+                     : "memory");
 }
 
 int rcefIsBattle(void)
@@ -497,11 +510,14 @@ void func_001A2DD8(float *v)
     float k = -651.89862f; /* 0xC422F983 */
     int ki;
 
-    MIPS_MFC1(ki, k);
-    VU0_LQC2(31, 0, v);
-    VU0_QMTC2_NI(30, ki);
-    VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-    VU0_SQC2(31, 0, v);
+    __asm__ volatile("mfc1     %0, %1\n"
+                     "lqc2     $vf31, 0(%2)\n"
+                     "qmtc2.ni %0, $vf30\n"
+                     "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                     "sqc2     $vf31, 0(%2)"
+                     : "=&r"(ki)
+                     : "f"(k), "r"(v)
+                     : "memory");
     k = 1024.0f;
     v[1] -= k;
 }
@@ -529,8 +545,11 @@ void func_001A2F00(int a, int b, float *c)
     float m[16];
 
     func_001072F8(rcefGetChrHandle(a), b, m);
-    VU0_LQC2(31, 0, m + 12);
-    VU0_SQC2(31, 0, c);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(m + 12), "r"(c)
+                     : "memory");
 }
 
 void func_001A2F50(int a, int b, float *c, float *d)
@@ -542,11 +561,14 @@ void func_001A2F50(int a, int b, float *c, float *d)
 
     func_001072F8(rcefGetChrHandle(a), b, m);
     k = 1000.0f;
-    MIPS_MFC1(ki, k);
-    VU0_LQC2(31, 0, c);
-    VU0_QMTC2_NI(30, ki);
-    VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-    VU0_SQC2(31, 0, c);
+    __asm__ volatile("mfc1     %0, %1\n"
+                     "lqc2     $vf31, 0(%2)\n"
+                     "qmtc2.ni %0, $vf30\n"
+                     "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                     "sqc2     $vf31, 0(%2)"
+                     : "=&r"(ki)
+                     : "f"(k), "r"(c)
+                     : "memory");
     one = 1.0f;
     c[3] = one;
     func_002DCE08(d, m, c);
@@ -910,8 +932,11 @@ void func_001A3BD8(int id, void *dst, float *in)
     float b[4];
     float m[16];
 
-    VU0_LQC2(31, 0, in);
-    VU0_SQC2(31, 0, a);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(in), "r"(a)
+                     : "memory");
     func_001A2DD8(a);
     func_001B6790(id, b);
     func_001A2D58(m);
@@ -937,8 +962,11 @@ void func_001A3C50(int id, int elem, float *dst, float *in)
 
     c = rcefGetChrHandle(id);
     func_002DD128(m3);
-    VU0_LQC2(31, 0, in);
-    VU0_SQC2(31, 0, v0);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(in), "r"(v0)
+                     : "memory");
     func_001A2DD8(v0);
     v1[0] = v1[1] = v1[2] = v1[3] = 0.0f;
     op_rt_m_yxz(m0, m3, v0, v1);
@@ -948,11 +976,14 @@ void func_001A3C50(int id, int elem, float *dst, float *in)
     q = m1 + 12;
     p = m3 + 12;
     __asm__("" : "+r"(q), "+r"(p) : "f"(k));
-    MIPS_MFC1(ki, k);
-    VU0_LQC2(31, 0, p);
-    VU0_QMTC2_NI(30, ki);
-    VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-    VU0_SQC2(31, 0, q);
+    __asm__ volatile("mfc1     %0, %1\n"
+                     "lqc2     $vf31, 0(%2)\n"
+                     "qmtc2.ni %0, $vf30\n"
+                     "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                     "sqc2     $vf31, 0(%3)"
+                     : "=&r"(ki)
+                     : "f"(k), "r"(p), "r"(q)
+                     : "memory");
     func_002DD128(m2);
     func_001B6790(id, m2 + 12);
     func_001A2D98(dst);
@@ -980,8 +1011,11 @@ void func_001A3DC8(int id, int elem, float *dst, float *in)
 
     c = rcefGetChrHandle(id);
     func_002DD128(m3);
-    VU0_LQC2(31, 0, in);
-    VU0_SQC2(31, 0, v0);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(in), "r"(v0)
+                     : "memory");
     func_001A2DD8(v0);
     v1[0] = v1[1] = v1[2] = v1[3] = 0.0f;
     op_rt_m_yxz(m0, m3, v0, v1);
@@ -991,11 +1025,14 @@ void func_001A3DC8(int id, int elem, float *dst, float *in)
     q = m1 + 12;
     p = m3 + 12;
     __asm__("" : "+r"(q), "+r"(p) : "f"(k));
-    MIPS_MFC1(ki, k);
-    VU0_LQC2(31, 0, p);
-    VU0_QMTC2_NI(30, ki);
-    VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-    VU0_SQC2(31, 0, q);
+    __asm__ volatile("mfc1     %0, %1\n"
+                     "lqc2     $vf31, 0(%2)\n"
+                     "qmtc2.ni %0, $vf30\n"
+                     "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                     "sqc2     $vf31, 0(%3)"
+                     : "=&r"(ki)
+                     : "f"(k), "r"(p), "r"(q)
+                     : "memory");
     func_001A2D98(dst);
     func_002DCE38(dst, m1, dst);
     func_002DCE38(dst, m0, dst);
@@ -1022,8 +1059,11 @@ void func_001A3ED8(int id, int elem, float *dst, float *in, float ang)
 
     c = rcefGetChrHandle(id);
     func_002DD128(m4);
-    VU0_LQC2(31, 0, in_r);
-    VU0_SQC2(31, 0, v0);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(in_r), "r"(v0)
+                     : "memory");
     func_001A2DD8(v0);
     v2[0] = v2[1] = v2[2] = v2[3] = 0.0f;
     m0_r = m0;
@@ -1038,23 +1078,32 @@ void func_001A3ED8(int id, int elem, float *dst, float *in, float ang)
     q = m2 + 12;
     p = m4 + 12;
     __asm__("" : "+r"(q), "+r"(p) : "f"(k));
-    MIPS_MFC1(ki, k);
-    VU0_LQC2(31, 0, p);
-    VU0_QMTC2_NI(30, ki);
-    VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-    VU0_SQC2(31, 0, q);
+    __asm__ volatile("mfc1     %0, %1\n"
+                     "lqc2     $vf31, 0(%2)\n"
+                     "qmtc2.ni %0, $vf30\n"
+                     "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                     "sqc2     $vf31, 0(%3)"
+                     : "=&r"(ki)
+                     : "f"(k), "r"(p), "r"(q)
+                     : "memory");
     func_002DCE08(v1, m1, q);
-    VU0_LQC2(31, 0, v1);
-    VU0_LQC2(30, 0, q);
-    VU0_OP("vsub.xyz $vf31, $vf31, $vf30");
-    VU0_SQC2(31, 0, v1);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "lqc2     $vf30, 0(%1)\n"
+                     "vsub.xyz $vf31, $vf31, $vf30\n"
+                     "sqc2     $vf31, 0(%0)"
+                     :
+                     : "r"(v1), "r"(q)
+                     : "memory");
     func_002DD128(m3);
     q = m3 + 12;
     func_001B6790(id_r, q);
-    VU0_LQC2(31, 0, q);
-    VU0_LQC2(30, 0, v1);
-    VU0_OP("vsub.xyz $vf31, $vf31, $vf30");
-    VU0_SQC2(31, 0, q);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "lqc2     $vf30, 0(%1)\n"
+                     "vsub.xyz $vf31, $vf31, $vf30\n"
+                     "sqc2     $vf31, 0(%0)"
+                     :
+                     : "r"(q), "r"(v1)
+                     : "memory");
     func_001A2D58(dst);
     func_002DCE38(dst, m2, dst);
     func_002DCE38(dst, m0_r, dst);
@@ -1103,8 +1152,11 @@ void func_001A41D0(int a, Vec4 *out)
     float m[16];
 
     func_001A2E80(a, 0, m);
-    VU0_LQC2(31, 0, m + 8);
-    VU0_SQC2(31, 0, out);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(m + 8), "r"(out)
+                     : "memory");
     rcVec3fNormalize(out);
 }
 
@@ -1120,11 +1172,14 @@ void func_001A4210(float *m, float *rot)
     v0[0] = v0[1] = v0[2] = v0[3] = 0.0f;
     p = v1;
     k = 651.89862060546875f;
-    MIPS_MFC1(ki, k);
-    VU0_LQC2(31, 0, rot);
-    VU0_QMTC2_NI(30, ki);
-    VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-    VU0_SQC2(31, 0, p);
+    __asm__ volatile("mfc1     %0, %1\n"
+                     "lqc2     $vf31, 0(%2)\n"
+                     "qmtc2.ni %0, $vf30\n"
+                     "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                     "sqc2     $vf31, 0(%3)"
+                     : "=&r"(ki)
+                     : "f"(k), "r"(rot), "r"(p)
+                     : "memory");
     op_rt_m_yxz(m, m, p, v0);
 }
 

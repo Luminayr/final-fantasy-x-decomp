@@ -262,18 +262,22 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
         long c;
         q = q0;
         do {
-            MMI_SQV(ones, 0, q);
-            MMI_SQV(ones, 0, q1);
-            MMI_SQV(ones, 0, q2);
-            MMI_SQV(ones, 0, q3);
-            MIPS_ADDI(q, 0x10);
-            MIPS_ADDI(q1, 0x10);
-            MIPS_ADDI(q2, 0x10);
-            MIPS_ADDI(q3, 0x10);
+            __asm__ volatile("sq       %2, 0(%3)\n"
+                             "sq       %2, 0(%4)\n"
+                             "sq       %2, 0(%5)\n"
+                             "sq       %2, 0(%6)\n"
+                             "addi     %0, %0, 0x10\n"
+                             "addi     %1, %1, 0x10"
+                             : "+r"(q), "+r"(q1)
+                             : "r"(ones), "r"(q), "r"(q1), "r"(q2), "r"(q3)
+                             : "memory");
+            __asm__ volatile("addi     %0, %0, 0x10\n"
+                             "addi     %1, %1, 0x10"
+                             : "+r"(q2), "+r"(q3));
             i++;
             c = i < (int)cnt;
-            MIPS_NOP();
-            MIPS_NOP_B();
+            __asm__ volatile("nop\n"
+                             "sll      $0, $0, 0");
         } while (c);
     }
     {
@@ -1216,8 +1220,11 @@ void func_00298740(s32 i) {
     if (i <= OP_CHARACTER_COUNT) {
         status = &owu_chr_status[i];
         chr = status->chr;
-        MMI_SQ_ZERO(0, status);
-        MMI_SQ_ZERO(0x10, status);
+        __asm__ volatile("sq       $0, 0(%0)\n"
+                         "sq       $0, 0x10(%0)"
+                         :
+                         : "r"(status)
+                         : "memory");
         status->statusFlags = 0;
         status->mdcSlot[0] = 0xFF;
         status->previousFieldMode = 0;
@@ -2228,18 +2235,22 @@ int opus_end_all_sub(int a)
             register u8 *p2 __asm__("$5") = *(u8 **)(o + 0x18);
             long c;
             do {
-                MMI_SQV(ones, 0, p0);
-                MMI_SQV(ones, 0, p1);
-                MMI_SQV(ones, 0, p2);
-                MMI_SQV(ones, 0, p3);
-                MIPS_ADDI(p0, 0x10);
-                MIPS_ADDI(p1, 0x10);
-                MIPS_ADDI(p2, 0x10);
-                MIPS_ADDI(p3, 0x10);
+                __asm__ volatile("sq       %2, 0(%3)\n"
+                                 "sq       %2, 0(%4)\n"
+                                 "sq       %2, 0(%5)\n"
+                                 "sq       %2, 0(%6)\n"
+                                 "addi     %0, %0, 0x10\n"
+                                 "addi     %1, %1, 0x10"
+                                 : "+r"(p0), "+r"(p1)
+                                 : "r"(ones), "r"(p0), "r"(p1), "r"(p2), "r"(p3)
+                                 : "memory");
+                __asm__ volatile("addi     %0, %0, 0x10\n"
+                                 "addi     %1, %1, 0x10"
+                                 : "+r"(p2), "+r"(p3));
                 i++;
                 c = i < n;
-                MIPS_NOP();
-                MIPS_NOP_B();
+                __asm__ volatile("nop\n"
+                                 "sll      $0, $0, 0");
             } while (c);
         }
     }

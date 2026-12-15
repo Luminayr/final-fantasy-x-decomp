@@ -809,8 +809,11 @@ void func_0027DF48(T6_PObj *o, ParticleAccelKey *k, T6_PrEnt *ctx)
                 Vec4 *q;
                 func_0027DE20(p, k, s);
                 q = &p->position;
-                VU0_LQC2(31, 0, D_006A3960);
-                VU0_SQC2(31, 0, q);
+                __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                                 "sqc2     $vf31, 0(%1)"
+                                 :
+                                 : "r"(D_006A3960), "r"(q)
+                                 : "memory");
                 func_00270E40(&q->x, k->spread, k->spreadMode);
                 func_002DCE08(&p->vel, mat, &p->vel);
                 func_002DCE08(&p->acceleration, mat, &p->acceleration);

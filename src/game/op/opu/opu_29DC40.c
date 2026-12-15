@@ -343,8 +343,11 @@ u16 *func_0029E8F0(ScriptThread *th, u16 *pc)
 
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
-        MMI_SQ_ZERO(0x30, sub);
-        MMI_SQ_ZERO(0x40, sub);
+        __asm__ volatile("sq       $0, 0x30(%0)\n"
+                         "sq       $0, 0x40(%0)"
+                         :
+                         : "r"(sub)
+                         : "memory");
         jtbl_00373518[sub->updateSelector](th, pc);
         break;
     case 0x1000:
@@ -356,10 +359,13 @@ u16 *func_0029E8F0(ScriptThread *th, u16 *pc)
         jtbl_00373518[sub->updateSelector](th, pc);
         break;
     case 0x4000:
-        MMI_SQ_ZERO(0x50, sub);
-        MMI_SQ_ZERO(0x60, sub);
-        MMI_SQ_ZERO(0x70, sub);
-        MMI_SQ_ZERO(0x80, sub);
+        __asm__ volatile("sq       $0, 0x50(%0)\n"
+                         "sq       $0, 0x60(%0)\n"
+                         "sq       $0, 0x70(%0)\n"
+                         "sq       $0, 0x80(%0)"
+                         :
+                         : "r"(sub)
+                         : "memory");
         break;
     case 0x5000:
         opusClearXYZ(sub->velocity[1].xyz);
@@ -870,13 +876,16 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
             entry = base + idx;
             __asm__ volatile("" : "+r"(entry)); /* DEBT(ORDER): finish the point address before loading 16.0f. */
             f16 = 0x41800000;
-            VU0_QMTC2_NI(28, f16);
-            VU0_LQC2(31, 0, entry);
-            VU0_LQC2(30, 0x90, sub);
-            VU0_LQC2(29, 0x60, sub);
-            VU0_OP("vsub.xyz $vf29, $vf30, $vf31");
-            VU0_OP("vmulx.xyz $vf29, $vf29, $vf28x");
-            VU0_SQC2(29, 0x60, sub);
+            __asm__ volatile("qmtc2.ni %0, $vf28\n"
+                             "lqc2     $vf31, 0(%1)\n"
+                             "lqc2     $vf30, 0x90(%2)\n"
+                             "lqc2     $vf29, 0x60(%2)\n"
+                             "vsub.xyz $vf29, $vf30, $vf31\n"
+                             "vmulx.xyz $vf29, $vf29, $vf28x\n"
+                             "sqc2     $vf29, 0x60(%2)"
+                             :
+                             : "r"(f16), "r"(entry), "r"(sub)
+                             : "memory");
             pc += 2;
         }
         break;
@@ -886,8 +895,11 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
             u32 w;
             func_002967E8(th, pc);
             func_001AF2E8(th);
-            VU0_LQC2(31, 0, th);
-            VU0_QMFC2_NI(v, 31);
+            __asm__ volatile("lqc2     $vf31, 0(%1)\n"
+                             "qmfc2.ni %0, $vf31"
+                             : "=r"(v)
+                             : "r"(th)
+                             : "memory");
             *(u64 *)sub->pos = v;
             __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): store XY before extracting Z in the same register. */
             MMI_OP2("pexew", w, v);
@@ -1166,10 +1178,13 @@ u16 *func_002A0010(ScriptThread *th, u16 *pc)
             ofs = pc[7];
             func_002B6440(a0, a1, *OPUS_FLOAT_AT(sub, ofs));
         }
-        VU0_LQC2(31, 0x40, sub);
-        VU0_LQC2(30, 0, th);
-        VU0_OP("vadd.xyz $vf31, $vf30, $vf31");
-        VU0_QMFC2_NI(v, 31);
+        __asm__ volatile("lqc2     $vf31, 0x40(%1)\n"
+                         "lqc2     $vf30, 0(%2)\n"
+                         "vadd.xyz $vf31, $vf30, $vf31\n"
+                         "qmfc2.ni %0, $vf31"
+                         : "=r"(v)
+                         : "r"(sub), "r"(th)
+                         : "memory");
         *(u64 *)&sub->params[1] = v;
         __asm__ volatile("pexew %0, %1" : "=r"(v32) : "r"(v));
         *(u32 *)&sub->params[1].xyz[2] = v32;

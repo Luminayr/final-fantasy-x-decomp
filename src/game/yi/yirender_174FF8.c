@@ -1086,10 +1086,12 @@ void func_00176778(void *p, int v)
     m90[5] = s->f68210[1];
     m90[10] = s->f68210[2];
     func_002DCE38(m90, s->m67F90, m90);
-    VU0_LQC2_NC(1, 0x0, m90);
-    VU0_LQC2_NC(2, 0x10, m90);
-    VU0_LQC2_NC(3, 0x20, m90);
-    VU0_LQC2_NC(4, 0x30, m90);
+    __asm__ volatile("lqc2     $vf1, 0x0(%0)\n"
+                     "lqc2     $vf2, 0x10(%0)\n"
+                     "lqc2     $vf3, 0x20(%0)\n"
+                     "lqc2     $vf4, 0x30(%0)"
+                     :
+                     : "r"(m90));
     func_002DD128(m90);
     m90[0] = s->f68210[0];
     m90[5] = s->f68210[1];
@@ -1180,10 +1182,12 @@ void func_00176778(void *p, int v)
         }
         func_002DCE38(m90, s->ent[i].m10, s->m67DB0);
         func_002DCE38(m90, s->m67F90, m90);
-        VU0_LQC2_NC(1, 0x0, m90);
-        VU0_LQC2_NC(2, 0x10, m90);
-        VU0_LQC2_NC(3, 0x20, m90);
-        VU0_LQC2_NC(4, 0x30, m90);
+        __asm__ volatile("lqc2     $vf1, 0x0(%0)\n"
+                         "lqc2     $vf2, 0x10(%0)\n"
+                         "lqc2     $vf3, 0x20(%0)\n"
+                         "lqc2     $vf4, 0x30(%0)"
+                         :
+                         : "r"(m90));
         node = s->ent[i].head;
         while (node != 0) {
             if (node->qwc > 0xFFFF) {

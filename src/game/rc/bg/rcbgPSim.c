@@ -168,10 +168,13 @@ void func_00197E10(R2ObjA8 *o, S2Vt *model)
             register Vec4 *pb __asm__("$2") = &pos[b]; /* DEBT(REG): feed the second spring endpoint to VU0 through v0 */
             dst->a = a;
             dst->b = b;
-            VU0_LQC2_INPUTS(31, pa, pb, pa);
-            VU0_LQC2(30, 0, pb);
-            VU0_OP("vsub.xyz $vf31, $vf31, $vf30");
-            VU0_SQC2(31, 0, &diff);
+            __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                             "lqc2     $vf30, 0(%1)\n"
+                             "vsub.xyz $vf31, $vf31, $vf30\n"
+                             "sqc2     $vf31, 0(%2)"
+                             :
+                             : "r"(pa), "r"(pb), "r"(&diff)
+                             : "memory");
             *sp_len = rcVec3fLength(&diff);
             dst++;
             sp_len++;
@@ -289,8 +292,11 @@ void rcbgPSimAddGravity(R2ObjA8 *o, float *g)
     func_0018F5E8(D_0056DAD0, (double)g[0], (double)g[1], (double)g[2]);
     p = rcfxGravityNew();
     dst = &p->acceleration;
-    VU0_LQC2(31, 0, g);
-    VU0_SQC2(31, 0, dst);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(g), "r"(dst)
+                     : "memory");
     rcfxParticleAddForce(o->particles, &p->base);
 }
 

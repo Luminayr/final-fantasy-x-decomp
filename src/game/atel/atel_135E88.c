@@ -71,19 +71,25 @@ void func_00135F60(Snd3dWork *work, int b, int c)
     if (flags & ATEL_SOUND_LISTEN_AT_ACTOR) {
         if (D_0058D1E0 != 1) {
             float *m = D_0058D160;
-            VU0_LQC2(16, 0, m);
-            VU0_LQC2(17, 0x10, m);
-            VU0_LQC2(18, 0x20, m);
-            VU0_LQC2(19, 0x30, m);
+            __asm__ volatile("lqc2     $vf16, 0(%0)\n"
+                             "lqc2     $vf17, 0x10(%0)\n"
+                             "lqc2     $vf18, 0x20(%0)\n"
+                             "lqc2     $vf19, 0x30(%0)"
+                             :
+                             : "r"(m)
+                             : "memory");
         }
         D_0058D1E0 = 1;
     } else {
         if (D_0058D1E0 != 0) {
             float *m = D_0058D1A0;
-            VU0_LQC2(16, 0, m);
-            VU0_LQC2(17, 0x10, m);
-            VU0_LQC2(18, 0x20, m);
-            VU0_LQC2(19, 0x30, m);
+            __asm__ volatile("lqc2     $vf16, 0(%0)\n"
+                             "lqc2     $vf17, 0x10(%0)\n"
+                             "lqc2     $vf18, 0x20(%0)\n"
+                             "lqc2     $vf19, 0x30(%0)"
+                             :
+                             : "r"(m)
+                             : "memory");
         }
         D_0058D1E0 = 0;
     }
@@ -112,20 +118,26 @@ void func_00135F60(Snd3dWork *work, int b, int c)
             v1[2] = z2;
         }
     }
-    VU0_LQC2(24, 0, v0);
-    VU0_OP("vmulax.xyzw ACC, $vf16, $vf24x");
-    VU0_OP("vmadday.xyzw ACC, $vf17, $vf24y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf18, $vf24z");
-    VU0_OP("vmaddw.xyzw $vf24, $vf19, $vf24w");
+    __asm__ volatile("lqc2     $vf24, 0(%0)\n"
+                     "vmulax.xyzw ACC, $vf16, $vf24x\n"
+                     "vmadday.xyzw ACC, $vf17, $vf24y\n"
+                     "vmaddaz.xyzw ACC, $vf18, $vf24z\n"
+                     "vmaddw.xyzw $vf24, $vf19, $vf24w"
+                     :
+                     : "r"(v0)
+                     : "memory");
     if (flags & ATEL_SOUND_SEGMENT) {
         v1[3] = 1.0f;
-        VU0_LQC2(25, 0, v1);
-        VU0_OP("vmulax.xyzw ACC, $vf16, $vf25x");
-        VU0_OP("vmadday.xyzw ACC, $vf17, $vf25y");
-        VU0_OP("vmaddaz.xyzw ACC, $vf18, $vf25z");
-        VU0_OP("vmaddw.xyzw $vf25, $vf19, $vf25w");
-        VU0_SQC2(24, 0, v0);
-        VU0_SQC2(25, 0, v1);
+        __asm__ volatile("lqc2     $vf25, 0(%0)\n"
+                         "vmulax.xyzw ACC, $vf16, $vf25x\n"
+                         "vmadday.xyzw ACC, $vf17, $vf25y\n"
+                         "vmaddaz.xyzw ACC, $vf18, $vf25z\n"
+                         "vmaddw.xyzw $vf25, $vf19, $vf25w\n"
+                         "sqc2     $vf24, 0(%1)\n"
+                         "sqc2     $vf25, 0(%0)"
+                         :
+                         : "r"(v1), "r"(v0)
+                         : "memory");
         t = func_002D5AE8(&D_0058D150, v0, v1);
     } else {
         VU0_OP("vaddx.xyzw $vf25, $vf24, $vf0x");
@@ -134,23 +146,29 @@ void func_00135F60(Snd3dWork *work, int b, int c)
     VU0_SQC2(24, 0, v0);
     v2[1] = t;
     v2[0] = 1.0f - t;
-    VU0_LQC2(26, 0, v2);
-    VU0_OP("vmulax.xyz ACC, $vf24, $vf26x");
-    VU0_OP("vmaddy.xyz $vf24, $vf25, $vf26y");
-    VU0_SQC2(24, 0, v0);
+    __asm__ volatile("lqc2     $vf26, 0(%0)\n"
+                     "vmulax.xyz ACC, $vf24, $vf26x\n"
+                     "vmaddy.xyz $vf24, $vf25, $vf26y\n"
+                     "sqc2     $vf24, 0(%1)"
+                     :
+                     : "r"(v2), "r"(v0)
+                     : "memory");
     if (flags & ATEL_SOUND_DISTANCE_XZ) {
-        VU0_OP("vmul.xyzw $vf26, $vf24, $vf24");
-        VU0_OP("vaddz.x $vf26, $vf26, $vf26z");
-        VU0_OP("vsqrt Q, $vf26x");
+        __asm__ volatile("vmul.xyzw $vf26, $vf24, $vf24\n"
+                         "vaddz.x  $vf26, $vf26, $vf26z\n"
+                         "vsqrt    Q, $vf26x");
     } else {
-        VU0_OP("vmul.xyzw $vf26, $vf24, $vf24");
-        VU0_OP("vaddy.x $vf26, $vf26, $vf26y");
-        VU0_OP("vaddz.x $vf26, $vf26, $vf26z");
-        VU0_OP("vsqrt Q, $vf26x");
+        __asm__ volatile("vmul.xyzw $vf26, $vf24, $vf24\n"
+                         "vaddy.x  $vf26, $vf26, $vf26y\n"
+                         "vaddz.x  $vf26, $vf26, $vf26z\n"
+                         "vsqrt    Q, $vf26x");
     }
-    VU0_OP("vwaitq");
-    VU0_OP("vaddq.x $vf26, $vf0, Q");
-    VU0_SQC2(26, 0, v2);
+    __asm__ volatile("vwaitq\n"
+                     "vaddq.x  $vf26, $vf0, Q\n"
+                     "sqc2     $vf26, 0(%0)"
+                     :
+                     : "r"(v2)
+                     : "memory");
     dist = v2[0];
     angle = func_002D4520(0.0f, 0.0f, v0[2], v0[0]);
     if (angle > 1.5707963705062866f) {

@@ -23,10 +23,13 @@ void func_0026BDE0(void *dst, u32 rot) {
 
     sine = EFF_SIN(rot);
     cosine = EFF_COS(rot);
-    MMI_SQ_ZERO(0, m);
-    MMI_SQ_ZERO(0x10, m);
-    MMI_SQ_ZERO(0x20, m);
-    MMI_SQ_ZERO(0x30, m);
+    __asm__ volatile("sq       $0, 0(%0)\n"
+                     "sq       $0, 0x10(%0)\n"
+                     "sq       $0, 0x20(%0)\n"
+                     "sq       $0, 0x30(%0)"
+                     :
+                     : "r"(m)
+                     : "memory");
     m[0][0] = 1.0f;
     m[1][1] = cosine;
     m[1][2] = sine;
@@ -42,10 +45,13 @@ void func_0026BE48(void *dst, u32 rot) {
 
     sine = EFF_SIN(rot);
     cosine = EFF_COS(rot);
-    MMI_SQ_ZERO(0, m);
-    MMI_SQ_ZERO(0x10, m);
-    MMI_SQ_ZERO(0x20, m);
-    MMI_SQ_ZERO(0x30, m);
+    __asm__ volatile("sq       $0, 0(%0)\n"
+                     "sq       $0, 0x10(%0)\n"
+                     "sq       $0, 0x20(%0)\n"
+                     "sq       $0, 0x30(%0)"
+                     :
+                     : "r"(m)
+                     : "memory");
     m[0][0] = cosine;
     m[0][2] = -sine;
     m[1][1] = 1.0f;
@@ -61,10 +67,13 @@ void func_0026BEB0(void *dst, u32 rot) {
 
     sine = EFF_SIN(rot);
     cosine = EFF_COS(rot);
-    MMI_SQ_ZERO(0, m);
-    MMI_SQ_ZERO(0x10, m);
-    MMI_SQ_ZERO(0x20, m);
-    MMI_SQ_ZERO(0x30, m);
+    __asm__ volatile("sq       $0, 0(%0)\n"
+                     "sq       $0, 0x10(%0)\n"
+                     "sq       $0, 0x20(%0)\n"
+                     "sq       $0, 0x30(%0)"
+                     :
+                     : "r"(m)
+                     : "memory");
     m[0][0] = cosine;
     m[0][1] = sine;
     m[2][2] = 1.0f;
@@ -251,16 +260,19 @@ void func_0026CAE8(ScriptWork *o, PropertyEvent *event, T6_PrEnt *ctx)
         local[3].z = z;
     }
     local[0].xy = position->xy;
-    VU0_LQC2(27, 0x0, translation);
-    VU0_LQC2(28, 0x0, view);
-    VU0_LQC2(29, 0x10, view);
-    VU0_LQC2(30, 0x20, view);
-    VU0_LQC2(31, 0x30, view);
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
-    VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf0w");
-    VU0_SQC2(26, 0x0, translation);
+    __asm__ volatile("lqc2     $vf27, 0x0(%0)\n"
+                     "lqc2     $vf28, 0x0(%1)\n"
+                     "lqc2     $vf29, 0x10(%1)\n"
+                     "lqc2     $vf30, 0x20(%1)\n"
+                     "lqc2     $vf31, 0x30(%1)\n"
+                     "vmulax.xyzw ACC, $vf28, $vf27x\n"
+                     "vmadday.xyzw ACC, $vf29, $vf27y\n"
+                     "vmaddaz.xyzw ACC, $vf30, $vf27z\n"
+                     "vmaddw.xyzw $vf26, $vf31, $vf0w\n"
+                     "sqc2     $vf26, 0x0(%0)"
+                     :
+                     : "r"(translation), "r"(view)
+                     : "memory");
     result = o->m50;
     projection = D_006A3A70;
     VU0_ABM_MUL_MATRIX(result, projection, local);
