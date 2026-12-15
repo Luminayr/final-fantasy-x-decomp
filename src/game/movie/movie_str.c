@@ -290,9 +290,8 @@ void func_0015CB00(void)
         typedef struct { u8 pad[0x84]; void (*f84)(int); } Vt84;
         int dead_a, dead_b;
         Vt84 *vt = (Vt84 *)&D_0078E498;
-        __asm__("" : "=r"(dead_a) : "r"(_movm_D_0030DDF0));
+        __asm__("" : "=r"(dead_a) : "r"(_movm_D_0030DDF0), "r"(dead_b));
         __asm__("" : "=r"(dead_b) : "r"(dead_a));
-        __asm__("" : "=r"(dead_a) : "r"(dead_b));
         vt->f84((s8)TkGetFFXCofingAdrs()[0xF]);
     }
     func_00158FE8();

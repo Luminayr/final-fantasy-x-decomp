@@ -753,7 +753,7 @@ int func_002DADD0(GsStoreImage *sp, void *destination)
                 register int q __asm__("$2");
                 h_aligned = hv & 0xFFFFFFF8UL;
                 m = w * h_aligned;
-                __asm__("" : "+r"(m));
+                __asm__("" : "+r"(m) : "r"(rem_qwc));
                 q = m >> 5;
                 pad_qwc = q - dma_qwc - rem_qwc - 1;
             }
@@ -763,7 +763,6 @@ int func_002DADD0(GsStoreImage *sp, void *destination)
         break;
     }
 
-    __asm__("" : : "r"(rem_qwc));
     __asm__("" : : "r"(rem_qwc));
 
     if (rem_bytes != 0) {

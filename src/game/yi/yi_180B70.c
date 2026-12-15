@@ -510,7 +510,6 @@ u32 yiPacketConvToOMD(u8 *arg0, YiOmdHdr *dst, u32 idx)
     if (idx >= ((YiConvOff *)(arg0 + 0x68000))->cnt) return 0;
     ent = (YiConvOff *)((arg0 + idx * 0xC0) + 0x68000);
     if (ent->head == 0) return 0;
-    __asm__("" :: "r"(ent), "r"(ent), "r"(ent), "r"(ent));
 
     ctx = func_0017DBA0(0x4090);
     func_00180B70((R2Big4000 *)ctx);
@@ -519,7 +518,7 @@ u32 yiPacketConvToOMD(u8 *arg0, YiOmdHdr *dst, u32 idx)
     for (node = ent->head; node != 0; node = *(u8 **)(node + 0x4C))
         total_qwc += *(u32 *)(node + 0x48);
 
-    __asm__("" : "+r"(dst), "+r"(idx));
+    __asm__("" : "+r"(dst), "+r"(idx) : "r"(ent));
     {
         register u32 c192 __asm__("$2") = 0xC0;
         register u32 off __asm__("$5");

@@ -236,12 +236,11 @@ void Ch_Neck(Chr *chr)
                 dz = dir[2];
                 hd = (double)half;
             }
-            __asm__("" : : "f"(dz));
             ang = (float)((a - hd) - (f10 = neck->f10, chr->f164));
             while (ang > NECK_PI) {
                 ang -= NECK_PI * 2.0f;
             }
-            __asm__("" : : "f"(f10));
+            __asm__("" :  : "f"(dz), "f"(f10));
             while (ang < -NECK_PI) {
                 ang += NECK_PI * 2.0f;
             }

@@ -639,7 +639,6 @@ void func_0018A5E0(Sys597F00 *s_arg)
         r_t1_64 = 0x100000000ULL;
         YI_ST(&q2->w[3], 0);
         q3 = &head[3];
-        __asm__ volatile("" : "+r"(q3));
         YI_ST(&q2->w[1], 0);
         q4 = &head[4];
         YI_ST(&q2->w[2], c3f);
@@ -651,7 +650,7 @@ void func_0018A5E0(Sys597F00 *s_arg)
             {
                 register u32 c1 __asm__("$19");
                 u32 arg0 = 0x200;
-                __asm__ volatile("" : "+r"(arg0));
+                __asm__ volatile("" : "+r"(q3), "+r"(arg0));
                 c1 = 1;
                 __asm__ volatile("" : "+r"(c1), "+r"(tmp));
                 v64 = (u64)((tmp >> 11) | r_t0) | r_t1_64;
@@ -748,7 +747,6 @@ void func_0018A5E0(Sys597F00 *s_arg)
                     r4 = 0x80800000;
                     YI_ST(&r3_q->w[3], 0);
                     r2_q = &head[10];
-                    __asm__ volatile("" : "+r"(r4), "+r"(r2_q));
                     YI_ST(&r3_q->w[1], 0);
                     r4 |= 0x8080;
                     YI_ST(&head[10].w[0], r5);
@@ -758,7 +756,7 @@ void func_0018A5E0(Sys597F00 *s_arg)
                     r10 = 0x3F800000;
                     YI_ST(&r2_q->w[1], 0);
                     r5_q = &head[12];
-                    __asm__ volatile("" : "+r"(r5_q));
+                    __asm__ volatile("" : "+r"(r4), "+r"(r2_q), "+r"(r5_q));
                     YI_ST(&r2_q->w[2], 0);
                     r11 = 2;
                     YI_ST(&head[11].w[0], r4);

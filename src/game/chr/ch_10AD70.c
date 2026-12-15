@@ -633,14 +633,13 @@ Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
                     if (cond == 0) {
                         first = cur;
                     }
-                    __asm__("" : "+r"(tbp) : "r"(cond)); /* DEBT(ORDER): finish the first-address selection before writing the base. */
+                    __asm__("" : "+r"(tbp) : "r"(cond), "r"(i)); /* DEBT(ORDER): finish the first-address selection before writing the base. */
                     t->tbp = tbp;
-                    __asm__("" : "+r"(sz2) : "m"(t->tbp)); /* DEBT(ORDER): keep the second block count live across the base store. */
+                    __asm__("" : "+r"(sz2), "+r"(t) : "m"(t->tbp)); /* DEBT(ORDER): keep the second block count live across the base store. */
                     le = cur + sz2;
                     __asm__("" : "+r"(le), "+r"(nxt)); /* DEBT(ORDER): retain the separate range-end calculation. */
                     last_end = le;
                     D_0057EAC0 = nxt;
-                    __asm__("" : "+r"(t) : "m"(t->tbp)); /* DEBT(ORDER): store the image base before calling the GS helper. */
                     Sg_GsloadSetBase(t);
                 }
                 if (t->data != 0) {
@@ -662,7 +661,6 @@ Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
             pkt = chr_texanim_draw(chr->textureAnimSlot, pkt, first);
         }
         func_002F8660(0);
-        __asm__("" : : "r"(i)); /* DEBT(ORDER): preserve the final image loop index through the range update. */
     }
     return pkt;
 }

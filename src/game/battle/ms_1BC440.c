@@ -204,7 +204,6 @@ void func_001BCE30(void) {
     register int j __asm__("$6");
     register int next_i __asm__("$10");
 
-    __asm__("" : "+r"(i), "+r"(s), "+r"(c99) : "r"(dummy_a1));
     do {
         u32 h0 = s->itemIds[0];
         register int id __asm__("$8") = 0x2000 + i;
@@ -219,7 +218,6 @@ void func_001BCE30(void) {
             j++;
             __asm__("" : "+r"(j), "+r"(s2));
             h_arr2 = s2->itemIds;
-            __asm__("" : "+r"(h_arr2));
             {
 inner_loop:
                 {
@@ -228,9 +226,9 @@ inner_loop:
                     register int cond __asm__("$2");
                     register u16 *p __asm__("$3");
                     u32 val;
-                    __asm__("" : "+r"(tmp));
+                    __asm__("" : "+r"(i), "+r"(s), "+r"(c99), "+r"(tmp) : "r"(dummy_a1));
                     off = tmp;
-                    __asm__("" : "+r"(off));
+                    __asm__("" : "+r"(h_arr2), "+r"(off));
                     cond = (j < 0x70);
                     if (!cond) {
                         goto after_inner;

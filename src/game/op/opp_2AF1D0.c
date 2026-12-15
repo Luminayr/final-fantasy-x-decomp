@@ -818,7 +818,7 @@ static inline void opParallelLights(OpMdDrawReq *req, ScriptThread *thread, Opus
                 VU0_OP("vaddq.x $vf28, $vf0, Q");
             }
         join:
-            __asm__ volatile(""); /* DEBT(ORDER): join both attenuation paths before loading the scale */
+            __asm__ volatile("" :  : "r"(scratchAddr), "r"(fp)); /* DEBT(ORDER): join both attenuation paths before loading the scale */
             v0 = 0x3B800000;
             VU0_QMTC2_NI(26, v0);
             v0 = *(u32 *)&t->params[0].w;
@@ -841,7 +841,6 @@ static inline void opParallelLights(OpMdDrawReq *req, ScriptThread *thread, Opus
         positions++;
         p++;
     } while (--i >= 0);
-    __asm__ volatile("" : : "r"(scratchAddr), "r"(fp)); /* DEBT(ORDER): keep the scratch address and frame value live through the light loop */
     opSetLightLevels(draw, source);
 }
 

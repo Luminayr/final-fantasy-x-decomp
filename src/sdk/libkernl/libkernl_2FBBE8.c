@@ -733,7 +733,7 @@ s32 func_002FCD90(s32 fd, void *buf, s32 size) {
     }
     temp_16_2 = (size < temp_16_2) ? size : temp_16_2;
     if (!(flags & FIO_SKIP_CACHE_SYNC)) {
-        __asm__("" :: "r"(size)); /* DEBT(ORDER): keep the length live until the cache sync. */
+        __asm__("" : "+r"(flags) : "r"(size)); /* DEBT(ORDER): keep the length live until the cache sync. */
         func_002FABD8(buf, size);
     }
     buf = UNCACHED(buf);
@@ -746,7 +746,6 @@ s32 func_002FCD90(s32 fd, void *buf, s32 size) {
         func_002FC180();
         return -0xB;
     }
-    __asm__("" : "+r"(flags)); /* DEBT(ORDER): retest async mode after the RPC, not before submitting it. */
     temp_16_3 = *(s32 *)UNCACHED(&D_00794A00);
     func_002FC180();
     if (temp_16_3 == 0) {

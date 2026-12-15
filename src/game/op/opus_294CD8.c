@@ -123,13 +123,12 @@ loop:
     th->sub = sub;
 inner:
     /* DEBT(FAKE): see the note at the top */
-    __asm__ volatile("" : "+r"(flag));
     if (th->skipFirstPass != 0 && (s8)flag == 0) {
         goto vu;
     }
     n = (u16)th->taskIndex;
     /* DEBT(ORDER): keeps the task index in its own register (no merged sign-extending reload) */
-    __asm__ volatile("" : "+r"(n));
+    __asm__ volatile("" : "+r"(flag), "+r"(n));
     pc = sub->tasks.pc[(s16)n];
     if (pc != 0) {
         n0 = n;

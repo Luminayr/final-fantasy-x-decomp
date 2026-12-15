@@ -2186,7 +2186,7 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
                 n = n / 2;
             }
             n += 0x200;
-            __asm__("" : "+r"(n)); /* DEBT(ORDER): finish the angle before reading the sine table. */
+            __asm__ volatile("" : "+r"(n), "+r"(vertexOffset), "+r"(q)); /* DEBT(ORDER): finish the angle before reading the sine table. */
             c = sinb[n];
             c2 = c * c;
             MIPS_MFC1(bits, c2);
@@ -2214,7 +2214,6 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
         s32 prev;
         s32 cur;
         register s32 off __asm__("$18"); /* DEBT(REG): retain the row offset across the angle call. */
-        __asm__ volatile("" : "+r"(vertexOffset), "+r"(q)); /* DEBT(FAKE): keeps out + vertexOffset from being shared across the sections */
         q = (Vec4 *)((u8 *)out + vertexOffset);
         {
             /* DEBT(REG)/DEBT(ORDER): argument registers loaded in the order of the original */
@@ -2549,7 +2548,7 @@ void opus_encount4_init(EncModels *p_arg, Oef2Hdr *res, OpusPool *p324, ScriptSu
                     tmp = vp->x;
                     j++;
                     lim = nv1_sh >> 16;
-                    __asm__("" : "+r"(tmp), "+r"(j), "+r"(nv1_sh), "+r"(lim)); /* DEBT(ORDER): load X before incrementing the index */
+                    __asm__("" : "+r"(tmp), "+r"(j), "+r"(nv1_sh), "+r"(lim), "+r"(nv1_u)); /* DEBT(ORDER): load X before incrementing the index */
                     f0 = (float)tmp;
                     cond = (j < lim);
                     tmp = vp->y;
@@ -2564,7 +2563,6 @@ void opus_encount4_init(EncModels *p_arg, Oef2Hdr *res, OpusPool *p324, ScriptSu
                         break;
                     }
                 } while (1);
-                __asm__("" : "+r"(nv1_u)); /* DEBT(ORDER): keep the raw count live after accumulation */
             } else {
                 i_next = i + 1;
                 __asm__("" : "+r"(nv1_u)); /* DEBT(ORDER): keep the raw count live on the empty path */

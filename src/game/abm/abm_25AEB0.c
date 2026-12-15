@@ -2559,7 +2559,7 @@ void func_0025F898(void)
 
         x = w->projected[0];
         c = 0x24;
-        __asm__("" : : "r"(x), "r"(c)); /* DEBT(ORDER): no instruction; both temporaries are set up first */
+        __asm__("" :  : "r"(x), "r"(c), "r"(ang)); /* DEBT(ORDER): no instruction; both temporaries are set up first */
         /* DEBT(FAKE): the original loads the two halves of the table address apart (lui here, addiu before the loop) */
         MIPS_LUI_HI(thi, D_003278F0);
         __asm__("" : : "r"(c)); /* DEBT(ORDER): keep flags live through the split table address load */
@@ -2572,7 +2572,6 @@ void func_0025F898(void)
         MIPS_ADDIU_LO(tblp, thi, D_003278F0);
     }
     for (n = 0; n < 8; n++, e++, ang += 0x2000, tblp++) {
-        __asm__("" : : "r"(ang)); /* DEBT(ORDER): materialize the angle before the draw loop */
         if (e->radius > z) {
             u8 *mat;
             float s;

@@ -106,7 +106,6 @@ void op_spline_draw_path3(float *spl, float *table, int n, void *mtx, u8 *pkt)
             __asm__ volatile("" : "+r"(x0), "+r"(c80));
             y0 = p->a.w[1];
             cc = c80 - c;
-            __asm__ volatile("" : "+r"(y0), "+r"(cc));
             x1 = p->b.w[0];
             x0 -= 8;
             y1 = p->b.w[1];
@@ -121,7 +120,7 @@ void op_spline_draw_path3(float *spl, float *table, int n, void *mtx, u8 *pkt)
             p->b.w[1] = y1;
             more = i < 0x32;
             p->rgba[2] = cc;
-            __asm__ volatile("" : : : "memory");
+            __asm__ volatile("" : "+r"(y0), "+r"(cc) :  : "memory");
             p->rgba[3] = c80;
             p->rgba[0] = cc;
             __asm__ volatile("" : : : "memory");

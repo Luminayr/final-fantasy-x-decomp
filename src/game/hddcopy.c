@@ -854,7 +854,7 @@ int func_00167488(void)
             }
             {
                 register int wr __asm__("$2") = write_retry;
-                __asm__("" : "+r"(wr));
+                __asm__("" : "+r"(wr) : "r"(chunk2));
                 wr = wr + 1;
                 write_retry = wr;
                 if (wr < 4) {
@@ -873,7 +873,6 @@ int func_00167488(void)
             lba32 = (s32)lba;
 
         chunk_check:
-            __asm__("" : : "r"(chunk2));
             if (rem > max_chunk) {
                 goto big_chunk;
             }

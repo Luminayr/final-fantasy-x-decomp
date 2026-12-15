@@ -874,7 +874,7 @@ void func_00159148(char *a0, char *a1, int arg2)
         u8 *p68;
         register u8 *p6c __asm__("$3"); /* DEBT(REG): retain a separate v1 base for the second playback counter. */
         u8 *p50;
-        __asm__("" : "+r"(f10)); /* DEBT(ORDER): load the group selector before writing the task group. */
+        __asm__("" : "+r"(f10) : "r"(a2)); /* DEBT(ORDER): load the group selector before writing the task group. */
         s0 += 0x1B00000;
         *(SaTaskGroup *volatile *)&D_0030D418 = t;
         __asm__("" : "+r"(s0) : "r"(f10), "r"(t)); /* DEBT(ORDER): keep the work address calculation after the callback load. */
@@ -904,7 +904,6 @@ void func_00159148(char *a0, char *a1, int arg2)
     D_0058FE54->b5076C = 1;
     D_0058FE54->b5076E = (a2 >> 11) & 1;
     D_0030D418->call.streamWithGroup(func_0015CAE0, 1, 0, D_0030D418);
-    __asm__("" : : "r"(a2)); /* DEBT(ORDER): keep playback flags live across task creation. */
     func_00158508(0x100);
     D_0030D3EC = 1;
     D_0030D410 = 1;
