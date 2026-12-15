@@ -395,8 +395,8 @@ int func_0012AE38(Actor *a)
     if (v >= 0) {
         return v;
     }
-    r = a->flags34.b.f17;
-    return r != 3 ? r : -1;
+    r = a->flags34.b.crossingSide;
+    return r != ATEL_CROSSING_UNSET ? r : -1;
 }
 
 int func_0012AE80(Actor *a, AtelOpState *op, ScriptCtx *ctx)
@@ -408,10 +408,10 @@ int func_0012AE80(Actor *a, AtelOpState *op, ScriptCtx *ctx)
         ActorState *st = AtelGetPosWorkAdrs(a);
 
         if (id == st->targetActor || st->targetActor == 0xFFFF) {
-            int f = a->flags34.b.f17;
+            int f = a->flags34.b.crossingSide;
 
             r = f;
-            if (f == 3) {
+            if (f == ATEL_CROSSING_UNSET) {
                 r = -1;
             }
         }

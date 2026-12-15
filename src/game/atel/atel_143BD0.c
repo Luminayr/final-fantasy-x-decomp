@@ -84,19 +84,19 @@ int func_00143DB8(ScrBlobQ *a) {
 void func_00143E18(Actor *a)
 {
     int type = a->hdr->type;
-    ObjExtraPool *pool;
-    ObjPoolNode *node;
-    NodeQ *head;
-    NodeQ *next;
+    AtelExtraSignalPool *pool;
+    AtelSignalNode *node;
+    AtelSignalLink *head;
+    AtelSignalLink *next;
     int remaining;
 
     if (type < 7) {
         if (type >= 5) {
             pool = a->work.compact.extraPool;
             if (pool != 0) {
-                node = pool->node;
+                node = pool->nodes;
                 head = &a->freeSignals;
-                remaining = 15;
+                remaining = ATEL_SIGNAL_NODES - 1;
                 do {
                     next = a->freeSignals.next;
                     if (next != 0) {
@@ -116,17 +116,17 @@ void func_00143E18(Actor *a)
 void func_00143E78(Actor *a)
 {
     int type = a->hdr->type;
-    ObjExtraPool *pool;
+    AtelExtraSignalPool *pool;
     int index;
 
     if (type < 7) {
         if (type >= 5) {
             pool = a->work.compact.extraPool;
             if (pool != 0) {
-                for (index = 0; index < 8; index++) {
-                    pool->slot[index].id = 0xFFFF;
-                    pool->slot[index].signalEntry = 0;
-                    pool->slot[index].flags = 3;
+                for (index = 0; index < ATEL_CROSSING_TARGETS; index++) {
+                    pool->targets[index].actorId = ATEL_CROSSING_UNUSED;
+                    pool->targets[index].signalEntry = 0;
+                    pool->targets[index].side = ATEL_CROSSING_UNSET;
                 }
             }
         }
@@ -137,7 +137,7 @@ int func_00143ED8(Actor *a, int id)
 {
     int type = a->hdr->type;
     int res = -1;
-    ObjExtraPool *pool;
+    AtelExtraSignalPool *pool;
     AtelSignal *signal;
     int i;
 
@@ -148,16 +148,16 @@ int func_00143ED8(Actor *a, int id)
             if (pool != 0 && signal != 0) {
                 u16 signalEntry = signal->entry;
                 if (id >= 0) {
-                    for (i = 0; i < 8; i++) {
-                        if (pool->slot[i].signalEntry == signalEntry && pool->slot[i].id == id) {
-                            res = pool->slot[i].flags;
+                    for (i = 0; i < ATEL_CROSSING_TARGETS; i++) {
+                        if (pool->targets[i].signalEntry == signalEntry && pool->targets[i].actorId == id) {
+                            res = pool->targets[i].side;
                             break;
                         }
                     }
                 } else {
-                    for (i = 0; i < 8; i++) {
-                        if (pool->slot[i].signalEntry == signalEntry) {
-                            res = pool->slot[i].flags;
+                    for (i = 0; i < ATEL_CROSSING_TARGETS; i++) {
+                        if (pool->targets[i].signalEntry == signalEntry) {
+                            res = pool->targets[i].side;
                             break;
                         }
                     }
@@ -165,7 +165,7 @@ int func_00143ED8(Actor *a, int id)
             }
         }
     }
-    if (res == 3) {
+    if (res == ATEL_CROSSING_UNSET) {
         res = -1;
     }
     return res;
@@ -175,29 +175,29 @@ int func_00143FB8(Actor *a, int id, int signalEntry)
 {
     int type = a->hdr->type;
     int idx = -1;
-    ObjExtraPool *pool;
+    AtelExtraSignalPool *pool;
     int i;
 
     if (type < 7) {
         if (type >= 5) {
             pool = a->work.compact.extraPool;
             if (pool != 0) {
-                for (i = 0; i < 8; i++) {
-                    if (pool->slot[i].id == id) {
+                for (i = 0; i < ATEL_CROSSING_TARGETS; i++) {
+                    if (pool->targets[i].actorId == id) {
                         idx = i;
                     }
                 }
                 if (idx < 0) {
-                    for (i = 0; i < 8; i++) {
-                        if (pool->slot[i].id == 0xFFFF || pool->slot[i].signalEntry == 0) {
+                    for (i = 0; i < ATEL_CROSSING_TARGETS; i++) {
+                        if (pool->targets[i].actorId == ATEL_CROSSING_UNUSED || pool->targets[i].signalEntry == 0) {
                             idx = i;
                         }
                     }
                 }
                 if (idx >= 0) {
-                    pool->slot[idx].id = id;
-                    pool->slot[idx].signalEntry = signalEntry;
-                    pool->slot[idx].flags = 3;
+                    pool->targets[idx].actorId = id;
+                    pool->targets[idx].signalEntry = signalEntry;
+                    pool->targets[idx].side = ATEL_CROSSING_UNSET;
                 }
             }
         }
@@ -210,7 +210,7 @@ int func_00143FB8(Actor *a, int id, int signalEntry)
     return idx;
 }
 
-int func_00144080(Actor *a, ObjExtraPool *v) {
+void func_00144080(Actor *a, AtelExtraSignalPool *v) {
     int type = a->hdr->type;
 
     if (type < 7) {
@@ -225,9 +225,9 @@ int func_00144080(Actor *a, ObjExtraPool *v) {
 void func_001440C8(Actor *a)
 {
     int type = a->hdr->type;
-    NodeQ *head;
-    NodeQ *next;
-    ObjPoolNode *node;
+    AtelSignalLink *head;
+    AtelSignalLink *next;
+    AtelSignalNode *node;
     int remaining;
 
     if (type < 7) {
@@ -235,7 +235,7 @@ void func_001440C8(Actor *a)
         if (type >= 5) {
             a->work.compact.extraPool = 0;
             node = a->work.compact.signalNodes;
-            remaining = 7;
+            remaining = ATEL_COMPACT_SIGNAL_NODES - 1;
             do {
                 next = a->freeSignals.next;
                 if (next != 0) {
@@ -253,7 +253,7 @@ void func_001440C8(Actor *a)
         head = &a->freeSignals;
     }
     node = a->signalNodes;
-    remaining = 15;
+    remaining = ATEL_SIGNAL_NODES - 1;
     do {
         next = a->freeSignals.next;
         if (next != 0) {
@@ -268,7 +268,7 @@ void func_001440C8(Actor *a)
 }
 
 u8 *func_00144158(Actor *a) {
-    return &a->idC0;
+    return &a->battleCharacterId;
 }
 
 u8 *AtelGetBattleIdAdrs(int id) {

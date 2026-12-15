@@ -89,7 +89,7 @@ int func_0012D748(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 }
 
 int func_0012D790(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
-    ObjExtraPool *v = AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx));
+    AtelExtraSignalPool *v = AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx));
 
     func_00144080(a, v);
     return 1;

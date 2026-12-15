@@ -46,8 +46,8 @@ int AtelDecodeCommand(int id, int c) {
     return func_00140B48(AtelGetBasicWork(id), c, 1);
 }
 
-void func_00142190(NodeQ *p, NodeQ *n) {
-    NodeQ *prev = p->prev;
+void func_00142190(AtelSignalLink *p, AtelSignalLink *n) {
+    AtelSignalLink *prev = p->prev;
 
     if (prev) {
         prev->next = n;
@@ -57,12 +57,11 @@ void func_00142190(NodeQ *p, NodeQ *n) {
     n->next = p;
 }
 
-void func_001421B0(NodeQ *tail, NodeQ *node)
+void func_001421B0(AtelSignalLink *tail, AtelSignalLink *node)
 {
-    NodeQ *next;
+    AtelSignalLink *next;
 
-    /* DEBT(CAST): address comparison preserves the original loop and shared splice sequence. */
-    while ((u32)(next = tail->next) > 0)
+    while ((next = tail->next) != 0)
     {
         tail = next;
     }
@@ -76,9 +75,9 @@ void func_001421B0(NodeQ *tail, NodeQ *node)
     node->next = next;
 }
 
-void func_001421F8(NodeQ *n) {
-    NodeQ *prev = n->prev;
-    NodeQ *next = n->next;
+void func_001421F8(AtelSignalLink *n) {
+    AtelSignalLink *prev = n->prev;
+    AtelSignalLink *next = n->next;
 
     if (prev) {
         prev->next = next;
@@ -89,9 +88,9 @@ void func_001421F8(NodeQ *n) {
 }
 
 void func_00142218(Actor *a, void *p) {
-    NodeQ *n = p;
-    NodeQ *head;
-    NodeQ *next;
+    AtelSignalLink *n = p;
+    AtelSignalLink *head;
+    AtelSignalLink *next;
 
     if (n) {
         func_001421F8(n);
@@ -106,34 +105,34 @@ void func_00142218(Actor *a, void *p) {
     }
 }
 
-void AtelDeleteSignal(int id, NodeQ *n) {
+void AtelDeleteSignal(int id, AtelSignalLink *n) {
     func_00142218(AtelGetBasicWork(id), n);
 }
 
 int func_001422A0(AtelSignalRequest *r, int x)
 {
-    int w4 = r->receiver;
-    int w0 = r->sender;
-    int w8 = r->kind;
-    int w10 = r->entry;
-    int wC = r->level;
+    int receiver = r->receiver;
+    int sender = r->sender;
+    int kind = r->kind;
+    int entry = r->entry;
+    int level = r->level;
     Actor *a;
     AtelSignal *n;
-    int h14;
-    int h12;
-    int h10;
+    int controller;
+    int bin;
+    int index;
     int type;
 
     (void)x;
-    if (w4 == 0xFFFF) {
+    if (receiver == 0xFFFF) {
         return 0;
     }
-    a = AtelGetBasicWork(w4);
+    a = AtelGetBasicWork(receiver);
     type = a->hdr->type;
     if (type < 7) {
         if (type >= 5) {
-            if (wC >= 2) {
-                wC = 1;
+            if (level >= ATEL_COMPACT_SLOTS) {
+                level = ATEL_COMPACT_SLOTS - 1;
             }
         }
     }
@@ -142,30 +141,32 @@ int func_001422A0(AtelSignalRequest *r, int x)
         func_0013AB38(a, 3);
         return 0;
     }
-    func_001421F8((NodeQ *)n);
+    func_001421F8((AtelSignalLink *)n);
     if (D_0058E3D8->scripts != 0) {
-        h14 = ((AtelScriptSignal *)r)->controller;
-        h12 = ((AtelScriptSignal *)r)->bin;
-        h10 = ((AtelScriptSignal *)r)->index;
+        AtelScriptSignal *script = (AtelScriptSignal *)r;
+
+        controller = script->controller;
+        bin = script->bin;
+        index = script->index;
     } else {
         ActorBind *s = func_0013C9C8(a, 0);
 
-        h14 = s->controller;
-        h12 = s->bin;
-        h10 = s->index;
+        controller = s->controller;
+        bin = s->bin;
+        index = s->index;
     }
-    n->meta.bits.level = wC;
-    n->meta.bits.receiver = w4;
-    n->meta.bits.kind = w8;
-    n->entry = w10;
-    n->controller = h14;
-    n->bin = h12;
-    n->index = h10;
-    n->sender = w0;
+    n->meta.bits.level = level;
+    n->meta.bits.receiver = receiver;
+    n->meta.bits.kind = kind;
+    n->entry = entry;
+    n->controller = controller;
+    n->bin = bin;
+    n->index = index;
+    n->sender = sender;
     n->meta.bits.state = 1;
     n->meta.bits.fresh = 1;
-    if (w8 == 3) {
-        func_001421B0((NodeQ *)&a->signals, (NodeQ *)n);
+    if (kind == 3) {
+        func_001421B0((AtelSignalLink *)&a->signals, (AtelSignalLink *)n);
     } else {
         int lv = (n->meta.raw >> 16) & 0xF;
         AtelSignal *cur = a->signals.first;
@@ -181,11 +182,11 @@ int func_001422A0(AtelSignalRequest *r, int x)
                 AtelSignal *next = cur->next;
 
                 if (cur->meta.bits.kind == 3) {
-                    func_00142190((NodeQ *)cur, (NodeQ *)n);
+                    func_00142190((AtelSignalLink *)cur, (AtelSignalLink *)n);
                     break;
                 }
                 if (cur->meta.bits.level < lv) {
-                    func_00142190((NodeQ *)cur, (NodeQ *)n);
+                    func_00142190((AtelSignalLink *)cur, (AtelSignalLink *)n);
                     break;
                 }
                 if (next == 0) {
@@ -198,8 +199,8 @@ int func_001422A0(AtelSignalRequest *r, int x)
             }
         }
     }
-    if (D_0058E3D8->controllerId == 0 && w0 != 0xFFFF) {
-        Actor *src = AtelGetBasicWork(w0);
+    if (D_0058E3D8->controllerId == 0 && sender != 0xFFFF) {
+        Actor *src = AtelGetBasicWork(sender);
 
         if (src->flags34.w & ATEL_PROPAGATE_CYCLE) {
             a->flags34.bits.queuedCycles = 1;

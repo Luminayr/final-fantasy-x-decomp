@@ -1005,7 +1005,7 @@ typedef struct ActorFlags {
     unsigned f13 : 2;
     unsigned b15 : 1;
     unsigned b16 : 1;
-    unsigned f17 : 2;
+    unsigned crossingSide : 2;
     unsigned b19 : 3;
     unsigned b22 : 1;
     unsigned b23 : 4;
@@ -1446,7 +1446,11 @@ typedef struct ActorBind {
     ActorRotation *rotation;
 } ActorBind;
 
-typedef struct NodeQ { struct NodeQ *next; struct NodeQ *prev; } NodeQ; /* DEBT(NAME): doubly linked list node, next at 0 and prev at 4 */
+typedef struct AtelSignalLink {
+    struct AtelSignalLink *next;
+    struct AtelSignalLink *prev;
+} AtelSignalLink;
+
 typedef struct AtelSignal {
     struct AtelSignal *next;
     struct AtelSignal *prev;
@@ -1470,9 +1474,31 @@ typedef struct AtelSignal {
 } AtelSignal;
 
 /* Free nodes use the same first two words as a queued signal. */
-typedef union ObjPoolNode { NodeQ link; AtelSignal signal; } ObjPoolNode;
-typedef struct ObjPoolSlot { u16 id; u16 signalEntry; u8 flags; u8 pad5[3]; } ObjPoolSlot;
-typedef struct ObjExtraPool { ObjPoolSlot slot[8]; ObjPoolNode node[16]; } ObjExtraPool;
+typedef union AtelSignalNode { AtelSignalLink link; AtelSignal signal; } AtelSignalNode;
+
+enum {
+    ATEL_CROSSING_TARGETS = 8,
+    ATEL_SIGNAL_NODES = 16,
+    ATEL_COMPACT_SIGNAL_NODES = 8,
+    ATEL_CROSSING_UNUSED = 0xFFFF,
+    ATEL_CROSSING_NONPOSITIVE = 0,
+    ATEL_CROSSING_POSITIVE = 1,
+    ATEL_CROSSING_UNSET = 3
+};
+
+/* A crossing updates the side before dispatching the target's script entry. */
+typedef struct AtelCrossingTarget {
+    u16 actorId;
+    u16 signalEntry;
+    u8 side;
+    u8 pad5[3];
+} AtelCrossingTarget;
+
+typedef struct AtelExtraSignalPool {
+    AtelCrossingTarget targets[ATEL_CROSSING_TARGETS];
+    AtelSignalNode nodes[ATEL_SIGNAL_NODES];
+} AtelExtraSignalPool;
+
 enum { ATEL_ACTOR_SLOTS = 9, ATEL_COMPACT_SLOTS = 2 };
 
 /* Types 5 and 6 have two bindings and reuse the rest of the work area. */
@@ -1480,10 +1506,10 @@ typedef union ActorWork {
     ActorBind bindings[ATEL_ACTOR_SLOTS];
     struct {
         ActorBind bindings[ATEL_COMPACT_SLOTS];
-        ObjPoolNode signalNodes[8];
+        AtelSignalNode signalNodes[ATEL_COMPACT_SIGNAL_NODES];
         ActorState position;
         u8 pad2D4[0x2E4 - 0x2D4];
-        ObjExtraPool *extraPool;
+        AtelExtraSignalPool *extraPool;
     } compact;
 } ActorWork;
 
@@ -1562,7 +1588,7 @@ typedef struct Actor {
         AtelSignal *first;
         AtelSignal *prev;
     } signals;
-    /* 0x088 */ NodeQ freeSignals;
+    /* 0x088 */ AtelSignalLink freeSignals;
     /* 0x090 */ AtelSignal *activeSignal;
     /* 0x094 */ float f94;
     /* 0x098 */ float frameAccumulator;
@@ -1586,11 +1612,11 @@ typedef struct Actor {
     /* 0x0B0 */ u8 padB0[8];
     /* 0x0B8 */ char *localVars;
     /* 0x0BC */ u32 wBC;
-    /* 0x0C0 */ u8 idC0; /* DEBT(NAME): name guessed; func_00144158 returns &idC0 and callers pass it to MsGetChr */
+    /* 0x0C0 */ u8 battleCharacterId;
     /* 0x0C1 */ u8 padC1[3];
     /* 0x0C4 */ ScriptCtx stack;
     /* 0x12C */ ActorWork work;
-    /* 0x3D8 */ ObjPoolNode signalNodes[16];
+    /* 0x3D8 */ AtelSignalNode signalNodes[ATEL_SIGNAL_NODES];
     /* 0x558 */ ActorState st558; /* position work of the other actor types */
     /* 0x5A8 */ u8 pad5A8[0x5B8 - 0x5A8];
     /* 0x5B8 */ ActorMovement movements[ATEL_ACTOR_SLOTS];

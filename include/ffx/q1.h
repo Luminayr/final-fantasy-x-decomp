@@ -339,7 +339,7 @@ extern int D_0058E994;
 #define ATEL_ACTOR_BYTES ((int)sizeof(Actor))
 #define ATEL_BACKGROUND_BYTES ((int)offsetof(Actor, st558))
 #define ATEL_LINE_BYTES ((int)offsetof(Actor, movements))
-#define ATEL_EVENT_LINE_BYTES ((int)(offsetof(Actor, work.compact.extraPool) + sizeof(ObjExtraPool *)))
+#define ATEL_EVENT_LINE_BYTES ((int)(offsetof(Actor, work.compact.extraPool) + sizeof(AtelExtraSignalPool *)))
 #define ATEL_NAMESPACE_BYTES ((int)offsetof(Actor, h30))
 
 extern Actor *D_0058E99C;
@@ -496,11 +496,11 @@ void func_0013E968(Actor *a, ActorBind *op);
 void func_0013EB88(Actor *a, float x, float y, float z);
 
 int AtelDecodeCommand(int id, int c);
-void func_00142190(NodeQ *p, NodeQ *n);
-void func_001421B0(NodeQ *p, NodeQ *n);
-void func_001421F8(NodeQ *n);
+void func_00142190(AtelSignalLink *p, AtelSignalLink *n);
+void func_001421B0(AtelSignalLink *p, AtelSignalLink *n);
+void func_001421F8(AtelSignalLink *n);
 void func_00142218(Actor *a, void *n);
-void AtelDeleteSignal(int id, NodeQ *n);
+void AtelDeleteSignal(int id, AtelSignalLink *n);
 int func_001422A0(AtelSignalRequest *r, int x);
 int func_00142530(int a, int b, int c, int d, int e);
 int func_00142560(AtelSignalRequest *r);
@@ -548,7 +548,7 @@ void func_00143E78(Actor *a);
 
 
 /* DEBT(TYPE): callers use only the side effects; no return-value contract recovered. */
-void func_0013EF90(Actor *a, ActorBind *op, int id, ObjPoolSlot *entry);
+void func_0013EF90(Actor *a, ActorBind *op, int id, AtelCrossingTarget *entry);
 
 void func_001430B0(int id, float *a, float *b, float *c);
 void func_00143608(int id, float x, float y, float z);

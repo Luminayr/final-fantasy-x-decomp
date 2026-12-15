@@ -1203,7 +1203,7 @@ void func_0013EC80(Actor *a, ActorBind *op_p)
 int func_002D5458(float *a, float *b, float *c, float *d);
 float func_002D5540(float *a, float *b, float *c, float *d);
 
-void func_0013EF90(Actor *a, ActorBind *op, int id, ObjPoolSlot *entry) {
+void func_0013EF90(Actor *a, ActorBind *op, int id, AtelCrossingTarget *entry) {
     float v0[4];
     float v1[4];
     float v2[4];
@@ -1250,9 +1250,9 @@ void func_0013EF90(Actor *a, ActorBind *op, int id, ObjPoolSlot *entry) {
                     func_0014B720(0xFFFF, a->id, 4);
                 } else {
                     if (res > 0) {
-                        entry->flags = 1;
+                        entry->side = ATEL_CROSSING_POSITIVE;
                     } else {
-                        entry->flags = 0;
+                        entry->side = ATEL_CROSSING_NONPOSITIVE;
                     }
                     func_0014B780(0xFFFF, a->id, 4, entry->signalEntry);
                 }
@@ -1262,8 +1262,8 @@ void func_0013EF90(Actor *a, ActorBind *op, int id, ObjPoolSlot *entry) {
 }
 
 void func_0013F1D8(Actor *a, ActorBind *op) {
-    ObjExtraPool *pool;
-    ObjPoolSlot *entry;
+    AtelExtraSignalPool *pool;
+    AtelCrossingTarget *entry;
     u16 *signalEntries;
     int left;
     u16 id, signalEntry, sentinel;
@@ -1272,12 +1272,12 @@ void func_0013F1D8(Actor *a, ActorBind *op) {
     pool = a->work.compact.extraPool;
     if (pool) {
         /* DEBT(ORDER): initialize the signal entry stream before the record cursor. */
-        sentinel = 0xFFFF;
-        signalEntries = &pool->slot[0].signalEntry;
-        entry = pool->slot;
-        left = 7;
+        sentinel = ATEL_CROSSING_UNUSED;
+        signalEntries = &pool->targets[0].signalEntry;
+        entry = pool->targets;
+        left = ATEL_CROSSING_TARGETS - 1;
         do {
-            id = entry->id;
+            id = entry->actorId;
             signalEntry = *signalEntries;
             if (id != sentinel && signalEntry)
                 func_0013EF90(a, op, id, entry);

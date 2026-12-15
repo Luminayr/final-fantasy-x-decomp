@@ -855,7 +855,7 @@ EvGameState *AtelRequireCtrlWork(int id, ScrBlobQ *bin, u8 *actorWork, int actor
 int AtelGetCtrlworkActorTotal(EvGameState *ctrl);
 EvGameState *AtelGetCtrlWork(int i);
 int func_00143ED8(Actor *a, int v);
-int func_00144080(Actor *a, ObjExtraPool *v);
+void func_00144080(Actor *a, AtelExtraSignalPool *v);
 void func_00144968(int id);
 void AtelUcOff(void);
 void AtelUcOn(void);
@@ -2169,7 +2169,7 @@ int func_001EF678(Actor *ctx, int *p);
 int func_001EF710(Actor *ctx);
 int func_001EF748(Actor *ctx);
 int func_001EF878(Actor *ctx);
-u8 *func_00144158(Actor *a); /* DEBT(NAME): returns &a->idC0, the object id byte (name guessed from users: MsGetChr(id)) */
+u8 *func_00144158(Actor *a);
 void func_001AC230(float *dst, const float *src);
 int func_001AEAE8(int a, int b);
 int MsAtelRequestMagicCamera(int a, int b, int c, int d, int e, int f, int g, Actor *h, int *i);
