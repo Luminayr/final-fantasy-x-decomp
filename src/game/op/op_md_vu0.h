@@ -45,6 +45,103 @@ typedef char ModelDrawOffsetCheck[
     "sll $2, $2, 4\n\t" \
     "sh $2, " OP_MD_SPR(packetBytes) "(%2)\n\t"
 
+/* Primitive operands share %0. Verify the immediate strides and load
+ * locations here since the draw loops have no free operand slots. */
+#define OP_MD_SIZE_OmdG3 0x14
+#define OP_MD_SIZE_OmdGT3 0x20
+#define OP_MD_SIZE_OmdG4 0x18
+#define OP_MD_SIZE_OmdGT4 0x28
+#define OP_MD_SIZE_OmdG3L 0x1C
+#define OP_MD_SIZE_OmdGT3L 0x28
+#define OP_MD_SIZE_OmdG4L 0x20
+#define OP_MD_SIZE_OmdGT4L 0x30
+#define OP_MD_SIZE_OmdFlatTriangle 0x1C
+#define OP_MD_SIZE_OmdTriangle20 0x20
+#define OP_MD_NEXT_FACE(type) "addi %0, %0, " OP_MD_STRING(OP_MD_SIZE_##type) "\n\t"
+
+typedef char OmdDrawRecordCheck[
+    (sizeof(OmdG3) == OP_MD_SIZE_OmdG3 &&
+     sizeof(OmdGT3) == OP_MD_SIZE_OmdGT3 &&
+     sizeof(OmdG4) == OP_MD_SIZE_OmdG4 &&
+     sizeof(OmdGT4) == OP_MD_SIZE_OmdGT4 &&
+     sizeof(OmdG3L) == OP_MD_SIZE_OmdG3L &&
+     sizeof(OmdGT3L) == OP_MD_SIZE_OmdGT3L &&
+     sizeof(OmdG4L) == OP_MD_SIZE_OmdG4L &&
+     sizeof(OmdGT4L) == OP_MD_SIZE_OmdGT4L &&
+     sizeof(OmdFlatTriangle) == OP_MD_SIZE_OmdFlatTriangle &&
+     sizeof(OmdTriangle20) == OP_MD_SIZE_OmdTriangle20 &&
+     offsetof(OmdFlatTriangle, v) == 0x0 && sizeof(((OmdFlatTriangle *)0)->v[0]) == 2 &&
+     offsetof(OmdG3, v) == 0xC && sizeof(((OmdG3 *)0)->v[0]) == 2 &&
+     offsetof(OmdGT3, v) == 0xC && sizeof(((OmdGT3 *)0)->v[0]) == 2 &&
+     offsetof(OmdG4, v) == 0x10 && sizeof(((OmdG4 *)0)->v[0]) == 2 &&
+     offsetof(OmdGT4, v) == 0x10 && sizeof(((OmdGT4 *)0)->v[0]) == 2 &&
+     offsetof(OmdG3L, n) == 0x14 && sizeof(((OmdG3L *)0)->n[0]) == 2 &&
+     offsetof(OmdFlatTriangle, n) == 0x14 && sizeof(((OmdFlatTriangle *)0)->n[0]) == 2 &&
+     offsetof(OmdGT3L, n) == 0x20 && sizeof(((OmdGT3L *)0)->n[0]) == 2 &&
+     offsetof(OmdG4L, n) == 0x18 && sizeof(((OmdG4L *)0)->n[0]) == 2 &&
+     offsetof(OmdGT4L, n) == 0x28 && sizeof(((OmdGT4L *)0)->n[0]) == 2 &&
+     offsetof(OmdG3, col) == 0x0 && sizeof(((OmdG3 *)0)->col[0]) == 4 &&
+     offsetof(OmdGT3, normal) == 0x0 && sizeof(((OmdGT3 *)0)->normal[0]) == 4 &&
+     offsetof(OmdG4, col) == 0x0 && sizeof(((OmdG4 *)0)->col[0]) == 4 &&
+     offsetof(OmdGT4, col) == 0x0 && sizeof(((OmdGT4 *)0)->col[0]) == 4 &&
+     offsetof(OmdFlatTriangle, uv) == 0x8 && sizeof(((OmdFlatTriangle *)0)->uv[0]) == 4 &&
+     offsetof(OmdGT3, st) == 0x14 && sizeof(((OmdGT3 *)0)->st[0]) == 4 &&
+     offsetof(OmdGT4, uv) == 0x18 && sizeof(((OmdGT4 *)0)->uv[0]) == 4) ? 1 : -1];
+
+#define OP_MD_LOAD_QUAD_VERTICES \
+    "lhu $2, 0x10(%0)\n\t" \
+    "lhu $3, 0x12(%0)\n\t" \
+    "lhu $4, 0x14(%0)\n\t" \
+    "lhu $5, 0x16(%0)\n\t"
+#define OP_MD_LOAD_QUAD_NORMALS \
+    "lhu $2, 0x18(%0)\n\t" \
+    "lhu $3, 0x1A(%0)\n\t" \
+    "lhu $4, 0x1C(%0)\n\t" \
+    "lhu $5, 0x1E(%0)\n\t"
+#define OP_MD_LOAD_TEX_QUAD_NORMALS \
+    "lhu $2, 0x28(%0)\n\t" \
+    "lhu $3, 0x2A(%0)\n\t" \
+    "lhu $4, 0x2C(%0)\n\t" \
+    "lhu $5, 0x2E(%0)\n\t"
+#define OP_MD_LOAD_QUAD_UV \
+    "lw $2, 0x18(%0)\n\t" \
+    "lw $3, 0x1C(%0)\n\t" \
+    "lw $4, 0x20(%0)\n\t" \
+    "lw $5, 0x24(%0)\n\t"
+#define OP_MD_LOAD_QUAD_COLORS \
+    "lw $2, 0x0(%0)\n\t" \
+    "lw $3, 0x4(%0)\n\t" \
+    "lw $4, 0x8(%0)\n\t" \
+    "lw $5, 0xC(%0)\n\t"
+#define OP_MD_LOAD_TRI_NORMALS \
+    "lhu $2, 0x14(%0)\n\t" \
+    "lhu $3, 0x16(%0)\n\t" \
+    "lhu $4, 0x18(%0)\n\t"
+#define OP_MD_LOAD_TEX_TRI_NORMALS \
+    "lhu $2, 0x20(%0)\n\t" \
+    "lhu $3, 0x22(%0)\n\t" \
+    "lhu $4, 0x24(%0)\n\t"
+#define OP_MD_LOAD_TRI_VERTICES \
+    "lhu $2, 0xC(%0)\n\t" \
+    "lhu $3, 0xE(%0)\n\t" \
+    "lhu $4, 0x10(%0)\n\t"
+#define OP_MD_LOAD_FLAT_VERTICES \
+    "lhu $2, 0x0(%0)\n\t" \
+    "lhu $3, 0x2(%0)\n\t" \
+    "lhu $4, 0x4(%0)\n\t"
+#define OP_MD_LOAD_TRI_UV \
+    "lw $2, 0x14(%0)\n\t" \
+    "lw $3, 0x18(%0)\n\t" \
+    "lw $4, 0x1C(%0)\n\t"
+#define OP_MD_LOAD_FLAT_UV \
+    "lw $2, 0x8(%0)\n\t" \
+    "lw $3, 0xC(%0)\n\t" \
+    "lw $4, 0x10(%0)\n\t"
+#define OP_MD_LOAD_TRI_COLORS \
+    "lw $2, 0x0(%0)\n\t" \
+    "lw $3, 0x4(%0)\n\t" \
+    "lw $4, 0x8(%0)\n\t"
+
 /* Keep the draw loops within ee-gcc's ten-operand limit. Each group
  * occupies three consecutive quadwords checked by ModelRenderSlotCheck. */
 #define OP_MD_DRAW_OFFSETS \
@@ -375,9 +472,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0x0(%0)\n\t" \
-        "lhu $3, 0x2(%0)\n\t" \
-        "lhu $4, 0x4(%0)\n\t" \
+        OP_MD_LOAD_FLAT_VERTICES \
         "dsll $2, $2, 5\n\t" \
         "dsll $3, $3, 5\n\t" \
         "dsll $4, $4, 5\n\t" \
@@ -458,9 +553,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf2, 0x40($15)\n\t" \
         "sqc2 $vf3, 0x70($15)\n\t" \
         "lq $6, %5+16(%2)\n\t" \
-        "lw $2, 0x8(%0)\n\t" \
-        "lw $3, 0xC(%0)\n\t" \
-        "lw $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_FLAT_UV \
         "and $2, $2, $10\n\t" \
         "and $3, $3, $10\n\t" \
         "and $4, $4, $10\n\t" \
@@ -497,9 +590,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf15, 0x20($15)\n\t" \
         "sqc2 $vf16, 0x50($15)\n\t" \
         "sqc2 $vf17, 0x80($15)\n\t" \
-        "lhu $2, 0x0(%0)\n\t" \
-        "lhu $3, 0x2(%0)\n\t" \
-        "lhu $4, 0x4(%0)\n\t" \
+        OP_MD_LOAD_FLAT_VERTICES \
         "dsll $2, $2, 5\n\t" \
         "dsll $3, $3, 5\n\t" \
         "dsll $4, $4, 5\n\t" \
@@ -517,7 +608,7 @@ typedef char ModelDrawOffsetCheck[
         "4:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x1C\n\t" \
+        OP_MD_NEXT_FACE(OmdFlatTriangle) \
         "bgez $2, 5f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -613,9 +704,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "3:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0x0(%0)\n\t" \
-        "lhu $3, 0x2(%0)\n\t" \
-        "lhu $4, 0x4(%0)\n\t" \
+        OP_MD_LOAD_FLAT_VERTICES \
         "dsll $2, $2, 5\n\t" \
         "dsll $3, $3, 5\n\t" \
         "dsll $4, $4, 5\n\t" \
@@ -673,9 +762,7 @@ typedef char ModelDrawOffsetCheck[
         "and $4, $4, $3\n\t" \
         "bnez $4, 5f\n\t" \
         "nop\n\t" \
-        "lhu $2, 0x14(%0)\n\t" \
-        "lhu $3, 0x16(%0)\n\t" \
-        "lhu $4, 0x18(%0)\n\t" \
+        OP_MD_LOAD_TRI_NORMALS \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -711,9 +798,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf2, 0x40($15)\n\t" \
         "sqc2 $vf3, 0x70($15)\n\t" \
         "lq $6, %6+16(%2)\n\t" \
-        "lw $2, 0x8(%0)\n\t" \
-        "lw $3, 0xC(%0)\n\t" \
-        "lw $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_FLAT_UV \
         "and $2, $2, $10\n\t" \
         "and $3, $3, $10\n\t" \
         "and $4, $4, $10\n\t" \
@@ -750,9 +835,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf15, 0x20($15)\n\t" \
         "sqc2 $vf16, 0x50($15)\n\t" \
         "sqc2 $vf17, 0x80($15)\n\t" \
-        "lhu $2, 0x0(%0)\n\t" \
-        "lhu $3, 0x2(%0)\n\t" \
-        "lhu $4, 0x4(%0)\n\t" \
+        OP_MD_LOAD_FLAT_VERTICES \
         "dsll $2, $2, 5\n\t" \
         "dsll $3, $3, 5\n\t" \
         "dsll $4, $4, 5\n\t" \
@@ -770,7 +853,7 @@ typedef char ModelDrawOffsetCheck[
         "5:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x1C\n\t" \
+        OP_MD_NEXT_FACE(OmdFlatTriangle) \
         "bgez $2, 6f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 3b\n\t" \
@@ -1102,9 +1185,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -1163,9 +1244,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 4f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
+        OP_MD_LOAD_TRI_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -1199,9 +1278,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf3, 0x70($15)\n\t" \
         "lq $6, %6+16(%2)\n\t" \
         "lq $5, 0x400(%2)\n\t" \
-        "lhu $2, 0x20(%0)\n\t" \
-        "lhu $3, 0x22(%0)\n\t" \
-        "lhu $4, 0x24(%0)\n\t" \
+        OP_MD_LOAD_TEX_TRI_NORMALS \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -1252,7 +1329,7 @@ typedef char ModelDrawOffsetCheck[
         "4:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x28\n\t" \
+        OP_MD_NEXT_FACE(OmdGT3L) \
         "bgez $2, 5f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -1347,10 +1424,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -1414,10 +1488,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 4f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
-        "lw $5, 0xC(%0)\n\t" \
+        OP_MD_LOAD_QUAD_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -1461,10 +1532,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf4, 0xA0($15)\n\t" \
         "lq $6, %6+16(%2)\n\t" \
         "lq $7, 0x400(%2)\n\t" \
-        "lhu $2, 0x28(%0)\n\t" \
-        "lhu $3, 0x2A(%0)\n\t" \
-        "lhu $4, 0x2C(%0)\n\t" \
-        "lhu $5, 0x2E(%0)\n\t" \
+        OP_MD_LOAD_TEX_QUAD_NORMALS \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -1529,7 +1597,7 @@ typedef char ModelDrawOffsetCheck[
         "4:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x30\n\t" \
+        OP_MD_NEXT_FACE(OmdGT4L) \
         "bgez $2, 5f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -1624,9 +1692,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0x0(%0)\n\t" \
-        "lhu $3, 0x2(%0)\n\t" \
-        "lhu $4, 0x4(%0)\n\t" \
+        OP_MD_LOAD_FLAT_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -1721,9 +1787,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf3, 0x70($15)\n\t" \
         "lq $6, %6+16(%2)\n\t" \
         "lq $5, 0x400(%2)\n\t" \
-        "lhu $2, 0x14(%0)\n\t" \
-        "lhu $3, 0x16(%0)\n\t" \
-        "lhu $4, 0x18(%0)\n\t" \
+        OP_MD_LOAD_TRI_NORMALS \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -1774,7 +1838,7 @@ typedef char ModelDrawOffsetCheck[
         "4:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x1C\n\t" \
+        OP_MD_NEXT_FACE(OmdFlatTriangle) \
         "bgez $2, 5f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -2020,9 +2084,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -2081,9 +2143,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 4f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
+        OP_MD_LOAD_TRI_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -2132,7 +2192,7 @@ typedef char ModelDrawOffsetCheck[
         "4:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x14\n\t" \
+        OP_MD_NEXT_FACE(OmdG3) \
         "bgez $2, 5f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -2227,9 +2287,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -2288,9 +2346,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 4f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
+        OP_MD_LOAD_TRI_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -2323,9 +2379,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf2, 0x40($15)\n\t" \
         "sqc2 $vf3, 0x70($15)\n\t" \
         "lq $6, %5+16(%2)\n\t" \
-        "lw $2, 0x14(%0)\n\t" \
-        "lw $3, 0x18(%0)\n\t" \
-        "lw $4, 0x1C(%0)\n\t" \
+        OP_MD_LOAD_TRI_UV \
         "and $2, $2, $10\n\t" \
         "and $3, $3, $10\n\t" \
         "and $4, $4, $10\n\t" \
@@ -2373,7 +2427,7 @@ typedef char ModelDrawOffsetCheck[
         "4:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x20\n\t" \
+        OP_MD_NEXT_FACE(OmdGT3) \
         "bgez $2, 5f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -2468,10 +2522,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -2535,10 +2586,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 4f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
-        "lw $5, 0xC(%0)\n\t" \
+        OP_MD_LOAD_QUAD_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -2604,7 +2652,7 @@ typedef char ModelDrawOffsetCheck[
         "4:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x18\n\t" \
+        OP_MD_NEXT_FACE(OmdG4) \
         "bgez $2, 5f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -2699,10 +2747,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -2766,10 +2811,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 4f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
-        "lw $5, 0xC(%0)\n\t" \
+        OP_MD_LOAD_QUAD_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -2812,10 +2854,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf3, 0x70($15)\n\t" \
         "sqc2 $vf4, 0xA0($15)\n\t" \
         "lq $6, %5+16(%2)\n\t" \
-        "lw $2, 0x18(%0)\n\t" \
-        "lw $3, 0x1C(%0)\n\t" \
-        "lw $4, 0x20(%0)\n\t" \
-        "lw $5, 0x24(%0)\n\t" \
+        OP_MD_LOAD_QUAD_UV \
         "and $2, $2, $10\n\t" \
         "and $3, $3, $10\n\t" \
         "and $4, $4, $10\n\t" \
@@ -2880,7 +2919,7 @@ typedef char ModelDrawOffsetCheck[
         "4:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x28\n\t" \
+        OP_MD_NEXT_FACE(OmdGT4) \
         "bgez $2, 5f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -3130,9 +3169,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -3191,9 +3228,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 4f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
+        OP_MD_LOAD_TRI_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -3203,9 +3238,7 @@ typedef char ModelDrawOffsetCheck[
         "qmtc2.ni $2, $vf4\n\t" \
         "qmtc2.ni $3, $vf5\n\t" \
         "qmtc2.ni $4, $vf6\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -3257,7 +3290,7 @@ typedef char ModelDrawOffsetCheck[
         "4:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x14\n\t" \
+        OP_MD_NEXT_FACE(OmdG3) \
         "bgez $2, 5f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -3351,9 +3384,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -3412,9 +3443,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 4f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
+        OP_MD_LOAD_TRI_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -3424,9 +3453,7 @@ typedef char ModelDrawOffsetCheck[
         "qmtc2.ni $2, $vf4\n\t" \
         "qmtc2.ni $3, $vf5\n\t" \
         "qmtc2.ni $4, $vf6\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -3462,9 +3489,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf2, 0x40($15)\n\t" \
         "sqc2 $vf3, 0x70($15)\n\t" \
         "lq $6, %6+16(%2)\n\t" \
-        "lw $2, 0x14(%0)\n\t" \
-        "lw $3, 0x18(%0)\n\t" \
-        "lw $4, 0x1C(%0)\n\t" \
+        OP_MD_LOAD_TRI_UV \
         "and $2, $2, $10\n\t" \
         "and $3, $3, $10\n\t" \
         "and $4, $4, $10\n\t" \
@@ -3512,7 +3537,7 @@ typedef char ModelDrawOffsetCheck[
         "4:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x20\n\t" \
+        OP_MD_NEXT_FACE(OmdGT3) \
         "bgez $2, 5f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -3606,10 +3631,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -3673,10 +3695,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 4f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
-        "lw $5, 0xC(%0)\n\t" \
+        OP_MD_LOAD_QUAD_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -3689,10 +3708,7 @@ typedef char ModelDrawOffsetCheck[
         "qmtc2.ni $3, $vf6\n\t" \
         "qmtc2.ni $4, $vf7\n\t" \
         "qmtc2.ni $5, $vf8\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -3765,7 +3781,7 @@ typedef char ModelDrawOffsetCheck[
         "4:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x18\n\t" \
+        OP_MD_NEXT_FACE(OmdG4) \
         "bgez $2, 5f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -3859,10 +3875,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -3926,10 +3939,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 4f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
-        "lw $5, 0xC(%0)\n\t" \
+        OP_MD_LOAD_QUAD_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -3942,10 +3952,7 @@ typedef char ModelDrawOffsetCheck[
         "qmtc2.ni $3, $vf6\n\t" \
         "qmtc2.ni $4, $vf7\n\t" \
         "qmtc2.ni $5, $vf8\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -3992,10 +3999,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf3, 0x70($15)\n\t" \
         "sqc2 $vf4, 0xA0($15)\n\t" \
         "lq $6, %6+16(%2)\n\t" \
-        "lw $2, 0x18(%0)\n\t" \
-        "lw $3, 0x1C(%0)\n\t" \
-        "lw $4, 0x20(%0)\n\t" \
-        "lw $5, 0x24(%0)\n\t" \
+        OP_MD_LOAD_QUAD_UV \
         "and $2, $2, $10\n\t" \
         "and $3, $3, $10\n\t" \
         "and $4, $4, $10\n\t" \
@@ -4063,7 +4067,7 @@ typedef char ModelDrawOffsetCheck[
         "4:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x28\n\t" \
+        OP_MD_NEXT_FACE(OmdGT4) \
         "bgez $2, 5f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -4355,9 +4359,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -4416,9 +4418,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 4f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
+        OP_MD_LOAD_TRI_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -4428,9 +4428,7 @@ typedef char ModelDrawOffsetCheck[
         "qmtc2.ni $2, $vf4\n\t" \
         "qmtc2.ni $3, $vf5\n\t" \
         "qmtc2.ni $4, $vf6\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -4482,7 +4480,7 @@ typedef char ModelDrawOffsetCheck[
         "4:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x14\n\t" \
+        OP_MD_NEXT_FACE(OmdG3) \
         "bgez $2, 5f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -4671,9 +4669,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -4732,9 +4728,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 4f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
+        OP_MD_LOAD_TRI_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -4744,9 +4738,7 @@ typedef char ModelDrawOffsetCheck[
         "qmtc2.ni $2, $vf4\n\t" \
         "qmtc2.ni $3, $vf5\n\t" \
         "qmtc2.ni $4, $vf6\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -4782,9 +4774,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf2, 0x40($15)\n\t" \
         "sqc2 $vf3, 0x70($15)\n\t" \
         "lq $6, %6+16(%2)\n\t" \
-        "lw $2, 0x14(%0)\n\t" \
-        "lw $3, 0x18(%0)\n\t" \
-        "lw $4, 0x1C(%0)\n\t" \
+        OP_MD_LOAD_TRI_UV \
         "and $2, $2, $10\n\t" \
         "and $3, $3, $10\n\t" \
         "and $4, $4, $10\n\t" \
@@ -4832,7 +4822,7 @@ typedef char ModelDrawOffsetCheck[
         "4:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x20\n\t" \
+        OP_MD_NEXT_FACE(OmdGT3) \
         "bgez $2, 5f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -5014,10 +5004,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -5081,10 +5068,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 4f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
-        "lw $5, 0xC(%0)\n\t" \
+        OP_MD_LOAD_QUAD_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -5097,10 +5081,7 @@ typedef char ModelDrawOffsetCheck[
         "qmtc2.ni $3, $vf6\n\t" \
         "qmtc2.ni $4, $vf7\n\t" \
         "qmtc2.ni $5, $vf8\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -5173,7 +5154,7 @@ typedef char ModelDrawOffsetCheck[
         "4:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x18\n\t" \
+        OP_MD_NEXT_FACE(OmdG4) \
         "bgez $2, 5f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -5362,10 +5343,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -5429,10 +5407,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 4f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
-        "lw $5, 0xC(%0)\n\t" \
+        OP_MD_LOAD_QUAD_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -5445,10 +5420,7 @@ typedef char ModelDrawOffsetCheck[
         "qmtc2.ni $3, $vf6\n\t" \
         "qmtc2.ni $4, $vf7\n\t" \
         "qmtc2.ni $5, $vf8\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -5495,10 +5467,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf3, 0x70($15)\n\t" \
         "sqc2 $vf4, 0xA0($15)\n\t" \
         "lq $6, %6+16(%2)\n\t" \
-        "lw $2, 0x18(%0)\n\t" \
-        "lw $3, 0x1C(%0)\n\t" \
-        "lw $4, 0x20(%0)\n\t" \
-        "lw $5, 0x24(%0)\n\t" \
+        OP_MD_LOAD_QUAD_UV \
         "and $2, $2, $10\n\t" \
         "and $3, $3, $10\n\t" \
         "and $4, $4, $10\n\t" \
@@ -5566,7 +5535,7 @@ typedef char ModelDrawOffsetCheck[
         "4:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x28\n\t" \
+        OP_MD_NEXT_FACE(OmdGT4) \
         "bgez $2, 5f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -5853,9 +5822,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -5943,9 +5910,7 @@ typedef char ModelDrawOffsetCheck[
         "nop\n\t" \
         "4:\n\t" \
         "lw $6, " OP_MD_SPR(vertices) "(%2)\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -5960,9 +5925,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf6, 0x470(%2)\n\t" \
         "sqc2 $vf4, 0x4A0(%2)\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
+        OP_MD_LOAD_TRI_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -6587,9 +6550,7 @@ typedef char ModelDrawOffsetCheck[
         "addiu $15, $15, 0x10\n\t" \
         "32:\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
+        OP_MD_LOAD_TRI_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -6638,7 +6599,7 @@ typedef char ModelDrawOffsetCheck[
         "33:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x14\n\t" \
-        "addi %0, %0, 0x14\n\t" \
+        OP_MD_NEXT_FACE(OmdG3) \
         "bgez $2, 34f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -6745,9 +6706,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -6835,9 +6794,7 @@ typedef char ModelDrawOffsetCheck[
         "nop\n\t" \
         "4:\n\t" \
         "lw $6, " OP_MD_SPR(vertices) "(%2)\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -6852,9 +6809,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf6, 0x490(%2)\n\t" \
         "sqc2 $vf4, 0x4D0(%2)\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
+        OP_MD_LOAD_TRI_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -6885,9 +6840,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf3, 0x4A0(%2)\n\t" \
         "sqc2 $vf1, 0x4E0(%2)\n\t" \
         "lq $6, %5+16(%2)\n\t" \
-        "lw $2, 0x14(%0)\n\t" \
-        "lw $3, 0x18(%0)\n\t" \
-        "lw $4, 0x1C(%0)\n\t" \
+        OP_MD_LOAD_TRI_UV \
         "and $2, $2, $10\n\t" \
         "and $3, $3, $10\n\t" \
         "and $4, $4, $10\n\t" \
@@ -7550,9 +7503,7 @@ typedef char ModelDrawOffsetCheck[
         "addiu $15, $15, 0x10\n\t" \
         "32:\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
+        OP_MD_LOAD_TRI_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -7585,9 +7536,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf2, 0x40($15)\n\t" \
         "sqc2 $vf3, 0x70($15)\n\t" \
         "lq $6, %5+16(%2)\n\t" \
-        "lw $2, 0x14(%0)\n\t" \
-        "lw $3, 0x18(%0)\n\t" \
-        "lw $4, 0x1C(%0)\n\t" \
+        OP_MD_LOAD_TRI_UV \
         "and $2, $2, $10\n\t" \
         "and $3, $3, $10\n\t" \
         "and $4, $4, $10\n\t" \
@@ -7635,7 +7584,7 @@ typedef char ModelDrawOffsetCheck[
         "33:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x14\n\t" \
-        "addi %0, %0, 0x20\n\t" \
+        OP_MD_NEXT_FACE(OmdGT3) \
         "bgez $2, 34f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -7742,10 +7691,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -7844,10 +7790,7 @@ typedef char ModelDrawOffsetCheck[
         "nop\n\t" \
         "4:\n\t" \
         "lw $6, " OP_MD_SPR(vertices) "(%2)\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -7866,10 +7809,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf6, 0x4A0(%2)\n\t" \
         "sqc2 $vf4, 0x4D0(%2)\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
-        "lw $5, 0xC(%0)\n\t" \
+        OP_MD_LOAD_QUAD_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -8503,10 +8443,7 @@ typedef char ModelDrawOffsetCheck[
         "addiu $15, $15, 0x10\n\t" \
         "32:\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
-        "lw $5, 0xC(%0)\n\t" \
+        OP_MD_LOAD_QUAD_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -8572,7 +8509,7 @@ typedef char ModelDrawOffsetCheck[
         "33:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x14\n\t" \
-        "addi %0, %0, 0x18\n\t" \
+        OP_MD_NEXT_FACE(OmdG4) \
         "bgez $2, 34f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -8679,10 +8616,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -8781,10 +8715,7 @@ typedef char ModelDrawOffsetCheck[
         "nop\n\t" \
         "4:\n\t" \
         "lw $6, " OP_MD_SPR(vertices) "(%2)\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -8803,10 +8734,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf6, 0x4D0(%2)\n\t" \
         "sqc2 $vf4, 0x510(%2)\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
-        "lw $5, 0xC(%0)\n\t" \
+        OP_MD_LOAD_QUAD_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -8846,10 +8774,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf3, 0x4E0(%2)\n\t" \
         "sqc2 $vf1, 0x520(%2)\n\t" \
         "lq $6, %5+16(%2)\n\t" \
-        "lw $2, 0x18(%0)\n\t" \
-        "lw $3, 0x1C(%0)\n\t" \
-        "lw $4, 0x20(%0)\n\t" \
-        "lw $5, 0x24(%0)\n\t" \
+        OP_MD_LOAD_QUAD_UV \
         "and $2, $2, $10\n\t" \
         "and $3, $3, $10\n\t" \
         "and $4, $4, $10\n\t" \
@@ -9519,10 +9444,7 @@ typedef char ModelDrawOffsetCheck[
         "addiu $15, $15, 0x10\n\t" \
         "32:\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
-        "lw $5, 0xC(%0)\n\t" \
+        OP_MD_LOAD_QUAD_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -9565,10 +9487,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf3, 0x70($15)\n\t" \
         "sqc2 $vf4, 0xA0($15)\n\t" \
         "lq $6, %5+16(%2)\n\t" \
-        "lw $2, 0x18(%0)\n\t" \
-        "lw $3, 0x1C(%0)\n\t" \
-        "lw $4, 0x20(%0)\n\t" \
-        "lw $5, 0x24(%0)\n\t" \
+        OP_MD_LOAD_QUAD_UV \
         "and $2, $2, $10\n\t" \
         "and $3, $3, $10\n\t" \
         "and $4, $4, $10\n\t" \
@@ -9633,7 +9552,7 @@ typedef char ModelDrawOffsetCheck[
         "33:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x14\n\t" \
-        "addi %0, %0, 0x28\n\t" \
+        OP_MD_NEXT_FACE(OmdGT4) \
         "bgez $2, 34f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -9917,9 +9836,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -9978,9 +9895,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 4f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
+        OP_MD_LOAD_TRI_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -10029,7 +9944,7 @@ typedef char ModelDrawOffsetCheck[
         "4:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x14\n\t" \
+        OP_MD_NEXT_FACE(OmdG3) \
         "bgez $2, 5f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -10127,9 +10042,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -10188,9 +10101,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 4f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
+        OP_MD_LOAD_TRI_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -10223,9 +10134,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf2, 0x40($15)\n\t" \
         "sqc2 $vf3, 0x70($15)\n\t" \
         "lq $6, %6+16(%2)\n\t" \
-        "lw $2, 0x14(%0)\n\t" \
-        "lw $3, 0x18(%0)\n\t" \
-        "lw $4, 0x1C(%0)\n\t" \
+        OP_MD_LOAD_TRI_UV \
         "and $2, $2, $10\n\t" \
         "and $3, $3, $10\n\t" \
         "and $4, $4, $10\n\t" \
@@ -10273,7 +10182,7 @@ typedef char ModelDrawOffsetCheck[
         "4:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x20\n\t" \
+        OP_MD_NEXT_FACE(OmdGT3) \
         "bgez $2, 5f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -10366,10 +10275,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -10433,10 +10339,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 4f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
-        "lw $5, 0xC(%0)\n\t" \
+        OP_MD_LOAD_QUAD_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -10502,7 +10405,7 @@ typedef char ModelDrawOffsetCheck[
         "4:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x18\n\t" \
+        OP_MD_NEXT_FACE(OmdG4) \
         "bgez $2, 5f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -10595,10 +10498,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -10662,10 +10562,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 4f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
-        "lw $5, 0xC(%0)\n\t" \
+        OP_MD_LOAD_QUAD_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -10708,10 +10605,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf3, 0x70($15)\n\t" \
         "sqc2 $vf4, 0xA0($15)\n\t" \
         "lq $6, %6+16(%2)\n\t" \
-        "lw $2, 0x18(%0)\n\t" \
-        "lw $3, 0x1C(%0)\n\t" \
-        "lw $4, 0x20(%0)\n\t" \
-        "lw $5, 0x24(%0)\n\t" \
+        OP_MD_LOAD_QUAD_UV \
         "and $2, $2, $10\n\t" \
         "and $3, $3, $10\n\t" \
         "and $4, $4, $10\n\t" \
@@ -10776,7 +10670,7 @@ typedef char ModelDrawOffsetCheck[
         "4:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x28\n\t" \
+        OP_MD_NEXT_FACE(OmdGT4) \
         "bgez $2, 5f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -10869,9 +10763,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -10930,9 +10822,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 4f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
+        OP_MD_LOAD_TRI_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -10981,7 +10871,7 @@ typedef char ModelDrawOffsetCheck[
         "4:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x20\n\t" \
+        OP_MD_NEXT_FACE(OmdTriangle20) \
         "bgez $2, 5f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -11074,9 +10964,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -11136,9 +11024,7 @@ typedef char ModelDrawOffsetCheck[
         "nop\n\t" \
         "lq $25, 0xA0($29)\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
+        OP_MD_LOAD_TRI_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -11171,9 +11057,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf2, 0x40($15)\n\t" \
         "sqc2 $vf3, 0x70($15)\n\t" \
         "lq $6, %5+16(%2)\n\t" \
-        "lw $2, 0x14(%0)\n\t" \
-        "lw $3, 0x18(%0)\n\t" \
-        "lw $4, 0x1C(%0)\n\t" \
+        OP_MD_LOAD_TRI_UV \
         "and $2, $2, $10\n\t" \
         "and $3, $3, $10\n\t" \
         "and $4, $4, $10\n\t" \
@@ -11221,7 +11105,7 @@ typedef char ModelDrawOffsetCheck[
         "4:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x20\n\t" \
+        OP_MD_NEXT_FACE(OmdGT3) \
         "bgez $2, 5f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -11315,9 +11199,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "3:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -11375,9 +11257,7 @@ typedef char ModelDrawOffsetCheck[
         "and $4, $4, $3\n\t" \
         "bnez $4, 5f\n\t" \
         "nop\n\t" \
-        "lhu $2, 0x14(%0)\n\t" \
-        "lhu $3, 0x16(%0)\n\t" \
-        "lhu $4, 0x18(%0)\n\t" \
+        OP_MD_LOAD_TRI_NORMALS \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -11387,9 +11267,7 @@ typedef char ModelDrawOffsetCheck[
         "lqc2 $vf22, 0x0($2)\n\t" \
         "lqc2 $vf23, 0x0($3)\n\t" \
         "lqc2 $vf24, 0x0($4)\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
+        OP_MD_LOAD_TRI_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -11441,7 +11319,7 @@ typedef char ModelDrawOffsetCheck[
         "5:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x1C\n\t" \
+        OP_MD_NEXT_FACE(OmdG3L) \
         "bgez $2, 6f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 3b\n\t" \
@@ -11535,9 +11413,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "3:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -11595,9 +11471,7 @@ typedef char ModelDrawOffsetCheck[
         "and $4, $4, $3\n\t" \
         "bnez $4, 5f\n\t" \
         "nop\n\t" \
-        "lhu $2, 0x20(%0)\n\t" \
-        "lhu $3, 0x22(%0)\n\t" \
-        "lhu $4, 0x24(%0)\n\t" \
+        OP_MD_LOAD_TEX_TRI_NORMALS \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -11607,9 +11481,7 @@ typedef char ModelDrawOffsetCheck[
         "lqc2 $vf22, 0x0($2)\n\t" \
         "lqc2 $vf23, 0x0($3)\n\t" \
         "lqc2 $vf24, 0x0($4)\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
+        OP_MD_LOAD_TRI_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -11645,9 +11517,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf2, 0x40($15)\n\t" \
         "sqc2 $vf3, 0x70($15)\n\t" \
         "lq $6, %6+16(%2)\n\t" \
-        "lw $2, 0x14(%0)\n\t" \
-        "lw $3, 0x18(%0)\n\t" \
-        "lw $4, 0x1C(%0)\n\t" \
+        OP_MD_LOAD_TRI_UV \
         "and $2, $2, $10\n\t" \
         "and $3, $3, $10\n\t" \
         "and $4, $4, $10\n\t" \
@@ -11695,7 +11565,7 @@ typedef char ModelDrawOffsetCheck[
         "5:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x28\n\t" \
+        OP_MD_NEXT_FACE(OmdGT3L) \
         "bgez $2, 6f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 3b\n\t" \
@@ -11789,10 +11659,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "3:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -11855,10 +11722,7 @@ typedef char ModelDrawOffsetCheck[
         "and $4, $4, $3\n\t" \
         "bnez $4, 5f\n\t" \
         "nop\n\t" \
-        "lhu $2, 0x18(%0)\n\t" \
-        "lhu $3, 0x1A(%0)\n\t" \
-        "lhu $4, 0x1C(%0)\n\t" \
-        "lhu $5, 0x1E(%0)\n\t" \
+        OP_MD_LOAD_QUAD_NORMALS \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -11871,10 +11735,7 @@ typedef char ModelDrawOffsetCheck[
         "lqc2 $vf23, 0x0($3)\n\t" \
         "lqc2 $vf24, 0x0($4)\n\t" \
         "lqc2 $vf25, 0x0($5)\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
-        "lw $5, 0xC(%0)\n\t" \
+        OP_MD_LOAD_QUAD_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -11944,7 +11805,7 @@ typedef char ModelDrawOffsetCheck[
         "5:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x20\n\t" \
+        OP_MD_NEXT_FACE(OmdG4L) \
         "bgez $2, 6f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 3b\n\t" \
@@ -12038,10 +11899,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "3:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -12104,10 +11962,7 @@ typedef char ModelDrawOffsetCheck[
         "and $4, $4, $3\n\t" \
         "bnez $4, 5f\n\t" \
         "nop\n\t" \
-        "lhu $2, 0x28(%0)\n\t" \
-        "lhu $3, 0x2A(%0)\n\t" \
-        "lhu $4, 0x2C(%0)\n\t" \
-        "lhu $5, 0x2E(%0)\n\t" \
+        OP_MD_LOAD_TEX_QUAD_NORMALS \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -12120,10 +11975,7 @@ typedef char ModelDrawOffsetCheck[
         "lqc2 $vf23, 0x0($3)\n\t" \
         "lqc2 $vf24, 0x0($4)\n\t" \
         "lqc2 $vf25, 0x0($5)\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
-        "lw $5, 0xC(%0)\n\t" \
+        OP_MD_LOAD_QUAD_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -12170,10 +12022,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf3, 0x70($15)\n\t" \
         "sqc2 $vf4, 0xA0($15)\n\t" \
         "lq $6, %6+16(%2)\n\t" \
-        "lw $2, 0x18(%0)\n\t" \
-        "lw $3, 0x1C(%0)\n\t" \
-        "lw $4, 0x20(%0)\n\t" \
-        "lw $5, 0x24(%0)\n\t" \
+        OP_MD_LOAD_QUAD_UV \
         "and $2, $2, $10\n\t" \
         "and $3, $3, $10\n\t" \
         "and $4, $4, $10\n\t" \
@@ -12238,7 +12087,7 @@ typedef char ModelDrawOffsetCheck[
         "5:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x30\n\t" \
+        OP_MD_NEXT_FACE(OmdGT4L) \
         "bgez $2, 6f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 3b\n\t" \
@@ -12520,9 +12369,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -12581,9 +12428,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 6f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
+        OP_MD_LOAD_TRI_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -12593,9 +12438,7 @@ typedef char ModelDrawOffsetCheck[
         "qmtc2.ni $2, $vf4\n\t" \
         "qmtc2.ni $3, $vf5\n\t" \
         "qmtc2.ni $4, $vf6\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -12687,7 +12530,7 @@ typedef char ModelDrawOffsetCheck[
         "6:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x14\n\t" \
+        OP_MD_NEXT_FACE(OmdG3) \
         "bgez $2, 7f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -12788,9 +12631,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -12849,9 +12690,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 6f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
+        OP_MD_LOAD_TRI_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -12861,9 +12700,7 @@ typedef char ModelDrawOffsetCheck[
         "qmtc2.ni $2, $vf4\n\t" \
         "qmtc2.ni $3, $vf5\n\t" \
         "qmtc2.ni $4, $vf6\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -12899,9 +12736,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf2, 0x90($15)\n\t" \
         "sqc2 $vf3, 0xC0($15)\n\t" \
         "lq $6, %6+16(%2)\n\t" \
-        "lw $2, 0x14(%0)\n\t" \
-        "lw $3, 0x18(%0)\n\t" \
-        "lw $4, 0x1C(%0)\n\t" \
+        OP_MD_LOAD_TRI_UV \
         "and $2, $2, $10\n\t" \
         "and $3, $3, $10\n\t" \
         "and $4, $4, $10\n\t" \
@@ -12991,7 +12826,7 @@ typedef char ModelDrawOffsetCheck[
         "6:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x20\n\t" \
+        OP_MD_NEXT_FACE(OmdGT3) \
         "bgez $2, 7f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -13092,10 +12927,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -13159,10 +12991,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 6f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
-        "lw $5, 0xC(%0)\n\t" \
+        OP_MD_LOAD_QUAD_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -13175,10 +13004,7 @@ typedef char ModelDrawOffsetCheck[
         "qmtc2.ni $3, $vf6\n\t" \
         "qmtc2.ni $4, $vf7\n\t" \
         "qmtc2.ni $5, $vf8\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -13292,7 +13118,7 @@ typedef char ModelDrawOffsetCheck[
         "6:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x18\n\t" \
+        OP_MD_NEXT_FACE(OmdG4) \
         "bgez $2, 7f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -13393,10 +13219,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -13460,10 +13283,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 6f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
-        "lw $5, 0xC(%0)\n\t" \
+        OP_MD_LOAD_QUAD_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -13476,10 +13296,7 @@ typedef char ModelDrawOffsetCheck[
         "qmtc2.ni $3, $vf6\n\t" \
         "qmtc2.ni $4, $vf7\n\t" \
         "qmtc2.ni $5, $vf8\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -13526,10 +13343,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf3, 0xC0($15)\n\t" \
         "sqc2 $vf4, 0xF0($15)\n\t" \
         "lq $6, %6+16(%2)\n\t" \
-        "lw $2, 0x18(%0)\n\t" \
-        "lw $3, 0x1C(%0)\n\t" \
-        "lw $4, 0x20(%0)\n\t" \
-        "lw $5, 0x24(%0)\n\t" \
+        OP_MD_LOAD_QUAD_UV \
         "and $2, $2, $10\n\t" \
         "and $3, $3, $10\n\t" \
         "and $4, $4, $10\n\t" \
@@ -13640,7 +13454,7 @@ typedef char ModelDrawOffsetCheck[
         "6:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x28\n\t" \
+        OP_MD_NEXT_FACE(OmdGT4) \
         "bgez $2, 7f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -13747,9 +13561,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -13808,9 +13620,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 4f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
+        OP_MD_LOAD_TRI_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -13859,7 +13669,7 @@ typedef char ModelDrawOffsetCheck[
         "4:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x14\n\t" \
+        OP_MD_NEXT_FACE(OmdG3) \
         "bgez $2, 5f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -14047,9 +13857,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -14108,9 +13916,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 4f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
+        OP_MD_LOAD_TRI_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -14143,9 +13949,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf2, 0x40($15)\n\t" \
         "sqc2 $vf3, 0x70($15)\n\t" \
         "lq $6, %6+16(%2)\n\t" \
-        "lw $2, 0x14(%0)\n\t" \
-        "lw $3, 0x18(%0)\n\t" \
-        "lw $4, 0x1C(%0)\n\t" \
+        OP_MD_LOAD_TRI_UV \
         "and $2, $2, $10\n\t" \
         "and $3, $3, $10\n\t" \
         "and $4, $4, $10\n\t" \
@@ -14193,7 +13997,7 @@ typedef char ModelDrawOffsetCheck[
         "4:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x20\n\t" \
+        OP_MD_NEXT_FACE(OmdGT3) \
         "bgez $2, 5f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -14374,10 +14178,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -14441,10 +14242,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 4f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
-        "lw $5, 0xC(%0)\n\t" \
+        OP_MD_LOAD_QUAD_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -14510,7 +14308,7 @@ typedef char ModelDrawOffsetCheck[
         "4:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x18\n\t" \
+        OP_MD_NEXT_FACE(OmdG4) \
         "bgez $2, 5f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -14698,10 +14496,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -14765,10 +14560,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 4f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
-        "lw $5, 0xC(%0)\n\t" \
+        OP_MD_LOAD_QUAD_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -14811,10 +14603,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf3, 0x70($15)\n\t" \
         "sqc2 $vf4, 0xA0($15)\n\t" \
         "lq $6, %6+16(%2)\n\t" \
-        "lw $2, 0x18(%0)\n\t" \
-        "lw $3, 0x1C(%0)\n\t" \
-        "lw $4, 0x20(%0)\n\t" \
-        "lw $5, 0x24(%0)\n\t" \
+        OP_MD_LOAD_QUAD_UV \
         "and $2, $2, $10\n\t" \
         "and $3, $3, $10\n\t" \
         "and $4, $4, $10\n\t" \
@@ -14879,7 +14668,7 @@ typedef char ModelDrawOffsetCheck[
         "4:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x28\n\t" \
+        OP_MD_NEXT_FACE(OmdGT4) \
         "bgez $2, 5f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -15058,9 +14847,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -15119,9 +14906,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 6f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
+        OP_MD_LOAD_TRI_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -15210,7 +14995,7 @@ typedef char ModelDrawOffsetCheck[
         "6:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x14\n\t" \
+        OP_MD_NEXT_FACE(OmdG3) \
         "bgez $2, 7f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -15311,9 +15096,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -15372,9 +15155,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 6f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
+        OP_MD_LOAD_TRI_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -15407,9 +15188,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf2, 0x90($15)\n\t" \
         "sqc2 $vf3, 0xC0($15)\n\t" \
         "lq $6, %6+16(%2)\n\t" \
-        "lw $2, 0x14(%0)\n\t" \
-        "lw $3, 0x18(%0)\n\t" \
-        "lw $4, 0x1C(%0)\n\t" \
+        OP_MD_LOAD_TRI_UV \
         "and $2, $2, $10\n\t" \
         "and $3, $3, $10\n\t" \
         "and $4, $4, $10\n\t" \
@@ -15499,7 +15278,7 @@ typedef char ModelDrawOffsetCheck[
         "6:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x20\n\t" \
+        OP_MD_NEXT_FACE(OmdGT3) \
         "bgez $2, 7f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -15600,10 +15379,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -15667,10 +15443,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 6f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
-        "lw $5, 0xC(%0)\n\t" \
+        OP_MD_LOAD_QUAD_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -15777,7 +15550,7 @@ typedef char ModelDrawOffsetCheck[
         "6:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x18\n\t" \
+        OP_MD_NEXT_FACE(OmdG4) \
         "bgez $2, 7f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -15878,10 +15651,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $14, $0, $0\n\t" \
         "2:\n\t" \
         "daddu $8, $0, $0\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -15945,10 +15715,7 @@ typedef char ModelDrawOffsetCheck[
         "bnez $4, 6f\n\t" \
         "nop\n\t" \
         "qmfc2.ni $6, $vf21\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
-        "lw $5, 0xC(%0)\n\t" \
+        OP_MD_LOAD_QUAD_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -15991,10 +15758,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf3, 0xC0($15)\n\t" \
         "sqc2 $vf4, 0xF0($15)\n\t" \
         "lq $6, %6+16(%2)\n\t" \
-        "lw $2, 0x18(%0)\n\t" \
-        "lw $3, 0x1C(%0)\n\t" \
-        "lw $4, 0x20(%0)\n\t" \
-        "lw $5, 0x24(%0)\n\t" \
+        OP_MD_LOAD_QUAD_UV \
         "and $2, $2, $10\n\t" \
         "and $3, $3, $10\n\t" \
         "and $4, $4, $10\n\t" \
@@ -16102,7 +15866,7 @@ typedef char ModelDrawOffsetCheck[
         "6:\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x28\n\t" \
+        OP_MD_NEXT_FACE(OmdGT4) \
         "bgez $2, 7f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 2b\n\t" \
@@ -16203,9 +15967,7 @@ typedef char ModelDrawOffsetCheck[
         "addi $15, $15, 0x800\n\t" \
         "daddu $14, $0, $0\n\t" \
         "3:\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -16262,9 +16024,7 @@ typedef char ModelDrawOffsetCheck[
         "and $4, $4, $3\n\t" \
         "bnez $4, 7f\n\t" \
         "nop\n\t" \
-        "lhu $2, 0x14(%0)\n\t" \
-        "lhu $3, 0x16(%0)\n\t" \
-        "lhu $4, 0x18(%0)\n\t" \
+        OP_MD_LOAD_TRI_NORMALS \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -16274,9 +16034,7 @@ typedef char ModelDrawOffsetCheck[
         "lqc2 $vf22, 0x0($2)\n\t" \
         "lqc2 $vf23, 0x0($3)\n\t" \
         "lqc2 $vf24, 0x0($4)\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
+        OP_MD_LOAD_TRI_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -16369,7 +16127,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $8, $0, $0\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x1C\n\t" \
+        OP_MD_NEXT_FACE(OmdG3L) \
         "bgez $2, 8f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 3b\n\t" \
@@ -16470,9 +16228,7 @@ typedef char ModelDrawOffsetCheck[
         "addi $15, $15, 0x800\n\t" \
         "daddu $14, $0, $0\n\t" \
         "3:\n\t" \
-        "lhu $2, 0xC(%0)\n\t" \
-        "lhu $3, 0xE(%0)\n\t" \
-        "lhu $4, 0x10(%0)\n\t" \
+        OP_MD_LOAD_TRI_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -16529,9 +16285,7 @@ typedef char ModelDrawOffsetCheck[
         "and $4, $4, $3\n\t" \
         "bnez $4, 7f\n\t" \
         "nop\n\t" \
-        "lhu $2, 0x20(%0)\n\t" \
-        "lhu $3, 0x22(%0)\n\t" \
-        "lhu $4, 0x24(%0)\n\t" \
+        OP_MD_LOAD_TEX_TRI_NORMALS \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -16541,9 +16295,7 @@ typedef char ModelDrawOffsetCheck[
         "lqc2 $vf22, 0x0($2)\n\t" \
         "lqc2 $vf23, 0x0($3)\n\t" \
         "lqc2 $vf24, 0x0($4)\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
+        OP_MD_LOAD_TRI_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -16579,9 +16331,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf2, 0x90($15)\n\t" \
         "sqc2 $vf3, 0xC0($15)\n\t" \
         "lq $6, %6+16(%2)\n\t" \
-        "lw $2, 0x14(%0)\n\t" \
-        "lw $3, 0x18(%0)\n\t" \
-        "lw $4, 0x1C(%0)\n\t" \
+        OP_MD_LOAD_TRI_UV \
         "and $2, $2, $10\n\t" \
         "and $3, $3, $10\n\t" \
         "and $4, $4, $10\n\t" \
@@ -16672,7 +16422,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $8, $0, $0\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x28\n\t" \
+        OP_MD_NEXT_FACE(OmdGT3L) \
         "bgez $2, 8f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 3b\n\t" \
@@ -16773,10 +16523,7 @@ typedef char ModelDrawOffsetCheck[
         "addi $15, $15, 0x800\n\t" \
         "daddu $14, $0, $0\n\t" \
         "3:\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -16838,10 +16585,7 @@ typedef char ModelDrawOffsetCheck[
         "and $4, $4, $3\n\t" \
         "bnez $4, 7f\n\t" \
         "nop\n\t" \
-        "lhu $2, 0x18(%0)\n\t" \
-        "lhu $3, 0x1A(%0)\n\t" \
-        "lhu $4, 0x1C(%0)\n\t" \
-        "lhu $5, 0x1E(%0)\n\t" \
+        OP_MD_LOAD_QUAD_NORMALS \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -16854,10 +16598,7 @@ typedef char ModelDrawOffsetCheck[
         "lqc2 $vf23, 0x0($3)\n\t" \
         "lqc2 $vf24, 0x0($4)\n\t" \
         "lqc2 $vf25, 0x0($5)\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
-        "lw $5, 0xC(%0)\n\t" \
+        OP_MD_LOAD_QUAD_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -16969,7 +16710,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $8, $0, $0\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x20\n\t" \
+        OP_MD_NEXT_FACE(OmdG4L) \
         "bgez $2, 8f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 3b\n\t" \
@@ -17070,10 +16811,7 @@ typedef char ModelDrawOffsetCheck[
         "addi $15, $15, 0x800\n\t" \
         "daddu $14, $0, $0\n\t" \
         "3:\n\t" \
-        "lhu $2, 0x10(%0)\n\t" \
-        "lhu $3, 0x12(%0)\n\t" \
-        "lhu $4, 0x14(%0)\n\t" \
-        "lhu $5, 0x16(%0)\n\t" \
+        OP_MD_LOAD_QUAD_VERTICES \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -17135,10 +16873,7 @@ typedef char ModelDrawOffsetCheck[
         "and $4, $4, $3\n\t" \
         "bnez $4, 7f\n\t" \
         "nop\n\t" \
-        "lhu $2, 0x28(%0)\n\t" \
-        "lhu $3, 0x2A(%0)\n\t" \
-        "lhu $4, 0x2C(%0)\n\t" \
-        "lhu $5, 0x2E(%0)\n\t" \
+        OP_MD_LOAD_TEX_QUAD_NORMALS \
         "dsll $2, $2, 4\n\t" \
         "dsll $3, $3, 4\n\t" \
         "dsll $4, $4, 4\n\t" \
@@ -17151,10 +16886,7 @@ typedef char ModelDrawOffsetCheck[
         "lqc2 $vf23, 0x0($3)\n\t" \
         "lqc2 $vf24, 0x0($4)\n\t" \
         "lqc2 $vf25, 0x0($5)\n\t" \
-        "lw $2, 0x0(%0)\n\t" \
-        "lw $3, 0x4(%0)\n\t" \
-        "lw $4, 0x8(%0)\n\t" \
-        "lw $5, 0xC(%0)\n\t" \
+        OP_MD_LOAD_QUAD_COLORS \
         "pextlb $2, $0, $2\n\t" \
         "pextlb $3, $0, $3\n\t" \
         "pextlb $4, $0, $4\n\t" \
@@ -17201,10 +16933,7 @@ typedef char ModelDrawOffsetCheck[
         "sqc2 $vf3, 0xC0($15)\n\t" \
         "sqc2 $vf4, 0xF0($15)\n\t" \
         "lq $6, %6+16(%2)\n\t" \
-        "lw $2, 0x18(%0)\n\t" \
-        "lw $3, 0x1C(%0)\n\t" \
-        "lw $4, 0x20(%0)\n\t" \
-        "lw $5, 0x24(%0)\n\t" \
+        OP_MD_LOAD_QUAD_UV \
         "and $2, $2, $10\n\t" \
         "and $3, $3, $10\n\t" \
         "and $4, $4, $10\n\t" \
@@ -17313,7 +17042,7 @@ typedef char ModelDrawOffsetCheck[
         "daddu $8, $0, $0\n\t" \
         "addi %1, %1, -0x1\n\t" \
         "addi $2, $14, -0x8\n\t" \
-        "addi %0, %0, 0x30\n\t" \
+        OP_MD_NEXT_FACE(OmdGT4L) \
         "bgez $2, 8f\n\t" \
         "addi $3, $3, 0x1\n\t" \
         "bgtz %1, 3b\n\t" \
