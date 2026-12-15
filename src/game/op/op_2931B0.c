@@ -123,13 +123,13 @@ void op_init_ffx(void)
             opu_test_data_read(0);
             b0d = D_00764990.userNameMatch;
             if (b0d != 0) {
-                if (d2->h40 & 1) {
-                    struct Oef2Hdr *v = d2->battle;
+                if (d2->h40 & OP_TEST_BATTLE) {
+                    struct Oef2Hdr *v = d2->battle.header;
                     D_00703E20.cur = v;
                     op_et_battle_init(v);
                 }
-                if (d2->h40 & 0x20) {
-                    D_00703E20.encounter = d2->encounter;
+                if (d2->h40 & OP_TEST_ENCOUNTER) {
+                    D_00703E20.encounter = d2->encounter.header;
                 }
             }
         }

@@ -544,14 +544,14 @@ void func_00297578(struct Oef2Hdr *a) {
     HwRegs2008250 *hw = &D_2008250;
     struct Oef2Hdr *v = a;
 
-    if (D_007649A0 != 0 && (hw->h40 & 0x20)) {
-        v = hw->encounter;
+    if (D_007649A0 != 0 && (hw->h40 & OP_TEST_ENCOUNTER)) {
+        v = hw->encounter.header;
     }
     D_00703E20.encounter = v;
     func_00297530(v);
 }
 
-void func_002975B0(void) {
+void func_002975B0(struct Oef2Hdr *unusedEncounter) {
     struct Oef2Hdr *w = D_00703E20.encounter;
 
     if (w != 0) {
@@ -565,8 +565,8 @@ void op_et_battle_init(struct Oef2Hdr *h)
     HwRegs2008250 *pad = &D_2008250;
 
     func_00297650();
-    if (D_007649A0 != 0 && (pad->h40 & 1)) {
-        h = pad->battle;
+    if (D_007649A0 != 0 && (pad->h40 & OP_TEST_BATTLE)) {
+        h = pad->battle.header;
     }
     D_00703E20.cur = h;
     func_00297530(h);
@@ -925,16 +925,16 @@ int op_et_eff(struct Oef2Hdr *a0, int a1, int a2, int a3)
         if (func_002986D0(h) >= 0) {
             goto type2;
         }
-        if (hw->h40 & 1) {
-            h = hw->battle;
+        if (hw->h40 & OP_TEST_BATTLE) {
+            h = hw->battle.header;
             goto do_bit1;
         }
-        if (hw->h40 & 2) {
-            h = hw->monster;
+        if (hw->h40 & OP_TEST_MONSTER) {
+            h = hw->monster.header;
             goto do_bit2;
         }
-        if (hw->h40 & 4) {
-            h = hw->weapon;
+        if (hw->h40 & OP_TEST_WEAPON) {
+            h = hw->weapon.header;
             goto do_bit4;
         }
         func_00120108(D_00574DC8);
@@ -950,8 +950,8 @@ int op_et_eff(struct Oef2Hdr *a0, int a1, int a2, int a3)
     return 1;
 
 type0:
-    if (hw->h40 & 1) {
-        h = hw->battle;
+    if (hw->h40 & OP_TEST_BATTLE) {
+        h = hw->battle.header;
     do_bit1:
         if (h == 0) {
             return -1;
@@ -968,8 +968,8 @@ type0:
     return 1;
 
 type1:
-    if (hw->h40 & 2) {
-        h = hw->monster;
+    if (hw->h40 & OP_TEST_MONSTER) {
+        h = hw->monster.header;
     do_bit2:
         if (h == 0) {
             return -1;
@@ -995,8 +995,8 @@ type1:
     return 1;
 
 type2:
-    if (hw->h40 & 4) {
-        h = hw->weapon;
+    if (hw->h40 & OP_TEST_WEAPON) {
+        h = hw->weapon.header;
     do_bit4:
         if (h == 0) {
             return -1;
@@ -1260,8 +1260,8 @@ int opus_get_chr_status_index(Chr *chr, int key, int add)
     if (add != 0) {
         if (D_007649A0 != 0) {
             hw = &D_2008250;
-            if (hw->h40 & 2) {
-                res = hw->monster;
+            if (hw->h40 & OP_TEST_MONSTER) {
+                res = hw->monster.header;
             } else {
                 res = Ch_EffectGetResidentPtr(chr);
             }
@@ -1555,8 +1555,8 @@ void op_et_bindeff(Chr *key)
             }
             h40 = hw->h40;
         }
-        if ((h40 & 2) && (u32)h <= 0x1FFFFFF) {
-            h = hw->monster;
+        if ((h40 & OP_TEST_MONSTER) && (u32)h <= 0x1FFFFFF) {
+            h = hw->monster.header;
             goto ok;
         }
         if (h40 != 0) {

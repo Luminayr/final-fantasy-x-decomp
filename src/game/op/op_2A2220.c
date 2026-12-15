@@ -514,7 +514,7 @@ u16 *opu_tc_load(ScriptThread *o, u16 *instruction)
         p += 2;
         break;
     case 0x1000:
-        if (D_00764990.mirror != 0 && (D_2008250.h40 & 2) && (u32)p <= 0x01FFFFFFU) {
+        if (D_00764990.mirror != 0 && (D_2008250.h40 & OP_TEST_MONSTER) && (u32)p <= 0x01FFFFFFU) {
             p += 2;
             break;
         }
@@ -593,7 +593,7 @@ u16 *opu_tc_load(ScriptThread *o, u16 *instruction)
     case 0x2000:
         {
             s16 *p_next;
-            if (D_00764990.mirror != 0 && (D_2008250.h40 & 2) && (u32)p <= 0x01FFFFFFU) {
+            if (D_00764990.mirror != 0 && (D_2008250.h40 & OP_TEST_MONSTER) && (u32)p <= 0x01FFFFFFU) {
                 p_next = p + 2;
                 goto adv2;
             }

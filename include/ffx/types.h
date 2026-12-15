@@ -5481,7 +5481,27 @@ typedef struct Oef2SoundQueue {
     Oef2SoundCue *streams[2];   /* NULL is idle, -1 waits for the channel */
 } Oef2SoundQueue;
 
-/* NAME guess: 0x2008250 region, read by the key/pad input code */
+/* The test loader uses one mask bit per path pair. The buffer pairs
+ * have a different order, with encounter before extra. */
+enum {
+    OP_TEST_BATTLE = 1 << 0,
+    OP_TEST_MONSTER = 1 << 1,
+    OP_TEST_WEAPON = 1 << 2,
+    OP_TEST_EXTRA = 1 << 4,
+    OP_TEST_ENCOUNTER = 1 << 5
+};
+
+typedef struct OpTestResource {
+    struct Oef2Hdr *header;
+    void *data;
+} OpTestResource;
+
+typedef struct OpTestPaths {
+    char header[0x100];
+    char data[0x100];
+} OpTestPaths;
+
+/* Shared input and effect test controls at D_2008250. */
 typedef struct HwRegs2008250 {
     u8 pad0;
     s8 b1;
@@ -5496,27 +5516,26 @@ typedef struct HwRegs2008250 {
     s8 b0A;
     s8 b0B;
     u8 pad0C[0x34];
-    u16 h40;
+    u16 h40; /* OP_TEST_* resource mask */
     s16 h42;
-    s16 h44;
+    s16 maxCameraDistance;
     u8 pad46[0x3A];
-    struct Oef2Hdr *battle;
-    void *battleData;
-    struct Oef2Hdr *monster;
-    void *monsterData;
-    struct Oef2Hdr *weapon;
-    void *weaponData;
-    struct Oef2Hdr *encounter;
-    void *encounterData;
+    OpTestResource battle;
+    OpTestResource monster;
+    OpTestResource weapon;
+    OpTestResource encounter;
     u8 padA0[8];
-    struct Oef2Hdr *extra;
-    void *extraData;
+    OpTestResource extra;
     int battleIndex;
     int monsterIndex;
     int weaponIndex;
     int encounterIndex;
     u8 padC0[0x40];
-    char paths[12][0x100]; /* Pairs of header and data paths for test loading. */
+    struct {
+        OpTestPaths battle, monster, weapon;
+        u8 reserved[sizeof(OpTestPaths)];
+        OpTestPaths extra, encounter;
+    } paths;
 } HwRegs2008250;
 
 typedef ListNode ObjTable;

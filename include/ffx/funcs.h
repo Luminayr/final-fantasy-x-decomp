@@ -3495,7 +3495,7 @@ void func_00297530(struct Oef2Hdr *a);
 void func_00297568(struct Oef2Hdr *a);
 void func_00297570(struct Oef2Hdr *a);
 void func_00297578(struct Oef2Hdr *a);
-void func_002975B0(void);
+void func_002975B0(struct Oef2Hdr *unusedEncounter);
 void func_00297650(void);
 void func_002979B8(void);
 void func_00297BC0(void);

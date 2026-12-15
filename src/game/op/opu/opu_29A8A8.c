@@ -24,42 +24,42 @@ void opu_test_data_read(int unusedMode)
     HwRegs2008250 *hw = &D_2008250;
 
     if (D_007649A0 != 0) {
-        if (hw->h40 & 0x20) {
-            ((void (*)(struct Oef2Hdr *))func_002975B0)(hw->encounter); /* DEBT(CAST): test loader passes the old encounter resource to the no-argument cleanup. */
-            op_file_read(hw->paths[10], hw->encounter);
-            op_oef2_set2(hw->encounter);
-            op_file_read(hw->paths[11], hw->encounterData);
-            op_oef2_set(hw->encounter, hw->encounterData);
+        if (hw->h40 & OP_TEST_ENCOUNTER) {
+            func_002975B0(hw->encounter.header);
+            op_file_read(hw->paths.encounter.header, hw->encounter.header);
+            op_oef2_set2(hw->encounter.header);
+            op_file_read(hw->paths.encounter.data, hw->encounter.data);
+            op_oef2_set(hw->encounter.header, hw->encounter.data);
         }
-        if (hw->h40 & 0x1) {
-            op_file_read(hw->paths[0], hw->battle);
-            op_oef2_set2(hw->battle);
-            op_file_read(hw->paths[1], hw->battleData);
-            op_oef2_set(hw->battle, hw->battleData);
+        if (hw->h40 & OP_TEST_BATTLE) {
+            op_file_read(hw->paths.battle.header, hw->battle.header);
+            op_oef2_set2(hw->battle.header);
+            op_file_read(hw->paths.battle.data, hw->battle.data);
+            op_oef2_set(hw->battle.header, hw->battle.data);
         }
-        if (hw->h40 & 0x2) {
-            op_et_monster_free((Chr *)hw->monster); /* DEBT(CAST): the test loader uses the resource as a character lookup key. */
-            op_file_read(hw->paths[2], hw->monster);
-            op_oef2_set2(hw->monster);
-            if (hw->monsterData != 0) {
-                op_file_read(hw->paths[3], hw->monsterData);
-                op_oef2_set(hw->monster, hw->monsterData);
+        if (hw->h40 & OP_TEST_MONSTER) {
+            op_et_monster_free((Chr *)hw->monster.header); /* DEBT(CAST): the test loader uses the resource as a character lookup key. */
+            op_file_read(hw->paths.monster.header, hw->monster.header);
+            op_oef2_set2(hw->monster.header);
+            if (hw->monster.data != 0) {
+                op_file_read(hw->paths.monster.data, hw->monster.data);
+                op_oef2_set(hw->monster.header, hw->monster.data);
             }
         }
-        if (hw->h40 & 0x4) {
-            op_et_weapon_free(hw->monster);
-            op_file_read(hw->paths[4], hw->weapon);
-            op_oef2_set2(hw->weapon);
-            if (hw->weaponData != 0) {
-                op_file_read(hw->paths[5], hw->weaponData);
-                op_oef2_set(hw->weapon, hw->weaponData);
+        if (hw->h40 & OP_TEST_WEAPON) {
+            op_et_weapon_free(hw->monster.header);
+            op_file_read(hw->paths.weapon.header, hw->weapon.header);
+            op_oef2_set2(hw->weapon.header);
+            if (hw->weapon.data != 0) {
+                op_file_read(hw->paths.weapon.data, hw->weapon.data);
+                op_oef2_set(hw->weapon.header, hw->weapon.data);
             }
         }
-        if (hw->h40 & 0x10) {
-            op_file_read(hw->paths[8], hw->extra);
-            op_oef2_set2(hw->extra);
-            op_file_read(hw->paths[9], hw->extraData);
-            op_oef2_set(hw->extra, hw->extraData);
+        if (hw->h40 & OP_TEST_EXTRA) {
+            op_file_read(hw->paths.extra.header, hw->extra.header);
+            op_oef2_set2(hw->extra.header);
+            op_file_read(hw->paths.extra.data, hw->extra.data);
+            op_oef2_set(hw->extra.header, hw->extra.data);
         }
     }
 }
@@ -151,7 +151,7 @@ void opu_debug_check(void)
 
     mode = 0;
     reload = 0;
-    if (hw->h40 & 0x10) {
+    if (hw->h40 & OP_TEST_EXTRA) {
         mode = 1;
     }
     obj0 = D_0054D5E8[0];
@@ -181,7 +181,7 @@ do_reload:
             func_0029B808(obj0);
             func_2069D88();
             op_oef2_tex_clut_ovl_clear(0xFFFFFFFFU);
-            if (hw->h40 & 0x10) {
+            if (hw->h40 & OP_TEST_EXTRA) {
                 func_002B22F8(0x3400, 0x800);
             }
             DBG.b0 = 0;
@@ -203,22 +203,22 @@ do_reload:
                 op_et_battle_init(h0);
                 func_00297578(D_00703E20.encounter);
             }
-            if (!(hw->h40 & 0xFE) && (hw->h40 & 0x1) && reload != 0) {
+            if (!(hw->h40 & 0xFE) && (hw->h40 & OP_TEST_BATTLE) && reload != 0) {
                 opu_et_unit(D_00703E20.cur, 0, hw->battleIndex, -2);
             }
-            if ((hw->h40 & 0x20) && reload != 0 && hw->encounterIndex != 0) {
-                opu_et_unit(hw->encounter, 0, hw->encounterIndex, -3);
+            if ((hw->h40 & OP_TEST_ENCOUNTER) && reload != 0 && hw->encounterIndex != 0) {
+                opu_et_unit(hw->encounter.header, 0, hw->encounterIndex, -3);
             }
-            if (hw->h40 & 0x2) {
+            if (hw->h40 & OP_TEST_MONSTER) {
                 op_et_monster_init(0, -1);
                 if (reload != 0 && hw->monsterIndex != 0) {
-                    opu_et_unit(hw->monster, 0, hw->monsterIndex, -3);
+                    opu_et_unit(hw->monster.header, 0, hw->monsterIndex, -3);
                 }
             }
-            if (hw->h40 & 0x4) {
-                op_et_weapon_init(hw->weapon, 0);
+            if (hw->h40 & OP_TEST_WEAPON) {
+                op_et_weapon_init(hw->weapon.header, 0);
                 if (reload != 0 && hw->weaponIndex != 0) {
-                    opu_et_unit(hw->weapon, 0, hw->weaponIndex, -3);
+                    opu_et_unit(hw->weapon.header, 0, hw->weaponIndex, -3);
                 }
             }
             if (obj1 != 0) {
@@ -383,8 +383,8 @@ do_tgt:
                         angle += dz * dz;
                         (void)func_002ED038(angle);
                         dx = (float)func_002E9290((double)angle);
-                        if (dx >= (float)hw->h44) {
-                            dx = (float)hw->h44;
+                        if (dx >= (float)hw->maxCameraDistance) {
+                            dx = (float)hw->maxCameraDistance;
                         }
                         D_0054B7D0 = dx;
                     }
@@ -565,8 +565,8 @@ void op_et_encount_effect_on(int a, int b)
         if (D_00703E28 != 0) {
             ((EncounterUnitCall)opu_et_unit)(D_00703E28, 0, a + 8, b);
         }
-    } else if (hw->h40 & 0x20) {
-        ((EncounterUnitCall)opu_et_unit)(hw->encounter, 0, hw->encounterIndex, b);
+    } else if (hw->h40 & OP_TEST_ENCOUNTER) {
+        ((EncounterUnitCall)opu_et_unit)(hw->encounter.header, 0, hw->encounterIndex, b);
     } else {
         if (D_00703E28 != 0) {
             ((EncounterUnitCall)opu_et_unit)(D_00703E28, 0, a + 8, b);
@@ -733,12 +733,12 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
             HwRegs2008250 *hw = &D_2008250;
             u32 *pad = &D_00551CBC;
             if (D_00703FFA != 0) {
-                if (hw->h40 & 0x10) {
+                if (hw->h40 & OP_TEST_EXTRA) {
                     goto chk_pad;
                 }
                 goto adv1;
             } else {
-                if (hw->h40 & 1) {
+                if (hw->h40 & OP_TEST_BATTLE) {
                 chk_pad:
                     if ((*pad & 0xA0) != 0xA0) {
                         goto set_wait;
