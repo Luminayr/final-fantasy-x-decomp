@@ -38,7 +38,7 @@ void pppKeLnsLpDraw(ScriptWork *base, ParticleLensMessage *msg, T6_PrEnt *ctx)
     KeLnsLp_Update(&req);
 }
 
-void func_0028B578(char *base, T6_PrEnt *ctx) {
+void func_0028B578(ScriptWork *base, T6_PrEnt *ctx) {
     ParticleLensWork *w = SLOT_WORK(ParticleLensWork, base, ctx, 0);
 
     func_0027F928(w);
@@ -46,7 +46,7 @@ void func_0028B578(char *base, T6_PrEnt *ctx) {
     w->range = 0.0f;
 }
 
-void func_0028B5B8(char *base, T6_PrEnt *ctx) {
+void func_0028B5B8(ScriptWork *base, T6_PrEnt *ctx) {
     ParticleLensWork *w = SLOT_WORK(ParticleLensWork, base, ctx, 0);
 
     w->direction.angularLimit = 0.0f;
@@ -89,7 +89,7 @@ void func_0028B658(ScriptWork *base, ParticleAttachMessage *msg, T6_PrEnt *ctx)
     func_0027FD60(&req, 0);
 }
 
-void func_0028B740(char *base, T6_PrEnt *ctx) {
+void func_0028B740(ScriptWork *base, T6_PrEnt *ctx) {
     func_0027FF00(SLOT_WORK(AttachWork, base, ctx, 0));
 }
 
@@ -131,7 +131,7 @@ void func_0028B808(ScriptWork *base, ParticleLineMessage *msg, T6_PrEnt *ctx)
     func_0027F960(&req, 0);
 }
 
-void func_0028B900(char *base, T6_PrEnt *ctx) {
+void func_0028B900(ScriptWork *base, T6_PrEnt *ctx) {
     KeLnsSlot *w = SLOT_WORK(KeLnsSlot, base, ctx, 0);
 
     func_0027FD48(w);
@@ -174,7 +174,7 @@ void func_0028B9B8(ScriptWork *base, ParticleTimedMessage *msg, T6_PrEnt *ctx)
     func_0027FF18(&req, 0);
 }
 
-void func_0028BAB0(char *base, T6_PrEnt *ctx) {
+void func_0028BAB0(ScriptWork *base, T6_PrEnt *ctx) {
     func_00280168(SLOT_WORK(AttachWork, base, ctx, 0));
 }
 
@@ -216,7 +216,7 @@ void func_0028BB48(ScriptWork *base, ParticleTimedMessage *msg, T6_PrEnt *ctx)
     func_00280180(&req, 0);
 }
 
-void func_0028BC40(char *base, T6_PrEnt *ctx) {
+void func_0028BC40(ScriptWork *base, T6_PrEnt *ctx) {
     func_002803A8(SLOT_WORK(AttachWork, base, ctx, 0));
 }
 
@@ -361,7 +361,7 @@ void func_0028BD28(void *context, int index, int frame)
     w->work.basis.offset.intensity *= f20;
 }
 
-void func_0028C150(char *base, T6_PrEnt *ctx) {
+void func_0028C150(ScriptWork *base, T6_PrEnt *ctx) {
     ParticleLensEmitter *w = SLOT_WORK(ParticleLensEmitter, base, ctx, 0);
 
     func_0027F928(&w->work);
@@ -376,14 +376,14 @@ void func_0028C150(char *base, T6_PrEnt *ctx) {
     D_003730E4++;
 }
 
-void func_0028C1F0(char *base, T6_PrEnt *ctx) {
+void func_0028C1F0(ScriptWork *base, T6_PrEnt *ctx) {
     ParticleLensEmitter *w = SLOT_WORK(ParticleLensEmitter, base, ctx, 0);
 
     w->work.direction.angularLimit = 0.0f;
     w->work.range = 0.0f;
 }
 
-void func_0028C210(char *base, T6_PrEnt *ctx) {
+void func_0028C210(ScriptWork *base, T6_PrEnt *ctx) {
     func_00266EE8(&D_0036F1F0, &SLOT_WORK(ParticleLensEmitter, base, ctx, 0)->node);
 }
 
@@ -415,14 +415,14 @@ void func_0028C310(void *context, int index, int frame) {
     func_0027FD60(&req, 4);
 }
 
-void func_0028C360(char *base, T6_PrEnt *ctx) {
+void func_0028C360(ScriptWork *base, T6_PrEnt *ctx) {
     ParticleAttachEmitter *w = SLOT_WORK(ParticleAttachEmitter, base, ctx, 0);
 
     func_0027FF00(&w->work);
     func_00266EB8(&D_0036F1F0, &w->node, func_0028C310, w);
 }
 
-void func_0028C3B0(char *base, T6_PrEnt *ctx) {
+void func_0028C3B0(ScriptWork *base, T6_PrEnt *ctx) {
     func_00266EE8(&D_0036F1F0, &SLOT_WORK(ParticleAttachEmitter, base, ctx, 0)->node);
 }
 
@@ -456,7 +456,7 @@ void func_0028C4C0(void *context, int index, int frame) {
     func_0027F960(&req, 4);
 }
 
-void func_0028C518(char *base, T6_PrEnt *ctx) {
+void func_0028C518(ScriptWork *base, T6_PrEnt *ctx) {
     ParticleLineEmitter *w = SLOT_WORK(ParticleLineEmitter, base, ctx, 0);
 
     func_0027FD48(&w->slot);
@@ -464,7 +464,7 @@ void func_0028C518(char *base, T6_PrEnt *ctx) {
     func_00266EB8(&D_0036F1F0, &w->node, func_0028C4C0, w);
 }
 
-void func_0028C570(char *base, T6_PrEnt *ctx) {
+void func_0028C570(ScriptWork *base, T6_PrEnt *ctx) {
     func_00266EE8(&D_0036F1F0, &SLOT_WORK(ParticleLineEmitter, base, ctx, 0)->node);
 }
 
@@ -501,14 +501,14 @@ void func_0028C690(void *context, int index, int frame)
     func_0027FF18(&req, 4);
 }
 
-void func_0028C700(char *base, T6_PrEnt *ctx) {
+void func_0028C700(ScriptWork *base, T6_PrEnt *ctx) {
     ParticleTimedEmitter *w = SLOT_WORK(ParticleTimedEmitter, base, ctx, 0);
 
     func_00280168(&w->draw.work);
     func_00266EB8(&D_0036F1F0, &w->draw.node, func_0028C690, w);
 }
 
-void func_0028C750(char *base, T6_PrEnt *ctx) {
+void func_0028C750(ScriptWork *base, T6_PrEnt *ctx) {
     func_00266EE8(&D_0036F1F0, &SLOT_WORK(ParticleTimedEmitter, base, ctx, 0)->draw.node);
 }
 
@@ -545,14 +545,14 @@ void func_0028C868(void *context, int index, int frame)
     func_00280180(&req, 4);
 }
 
-void func_0028C8D0(char *base, T6_PrEnt *ctx) {
+void func_0028C8D0(ScriptWork *base, T6_PrEnt *ctx) {
     ParticleAxisEmitter *w = SLOT_WORK(ParticleAxisEmitter, base, ctx, 0);
 
     func_002803A8(&w->draw.work);
     func_00266EB8(&D_0036F1F0, &w->draw.node, func_0028C868, w);
 }
 
-void func_0028C920(char *base, T6_PrEnt *ctx) {
+void func_0028C920(ScriptWork *base, T6_PrEnt *ctx) {
     func_00266EE8(&D_0036F1F0, &SLOT_WORK(ParticleAxisEmitter, base, ctx, 0)->draw.node);
 }
 
@@ -582,23 +582,29 @@ void func_0028C940(ScriptWork *base, ParticleLensDeltaKey *msg, T6_PrEnt *ctx)
     }
 }
 
-void func_0028C9C8(char *base, T6_PrEnt *ctx) {
+void func_0028C9C8(ScriptWork *base, T6_PrEnt *ctx) {
     ParticleLensDelta *w = SLOT_WORK(ParticleLensDelta, base, ctx, 0);
 
     w->angularDelta = 0.0f;
     w->rangeDelta = 0.0f;
 }
 
-typedef struct {
-    s32 id;
-    float blend;
-    ScriptWorkRef target;
-} HmgMsg;
+/* A missing target uses the shared scratch address as a sentinel. */
+#define PARTICLE_NO_TARGET ((void *)&D_006EA450)
+
+#define PARTICLE_BIND_TARGET(dst, ref) \
+    { \
+        if ((ref)->classIndex != SCRIPT_CLASS_NONE) { \
+            (dst) = scriptWorkRef(ref); \
+        } else { \
+            (dst) = PARTICLE_NO_TARGET; \
+        } \
+    }
 
 typedef struct {
     float blend;
     Vec4 *target;
-} HmgWk;
+} ParticleHomingWork;
 
 typedef union {
     Vec4 vector;
@@ -610,25 +616,21 @@ void func_002DCEC8(void *dst, void *src);
 void func_002DCFF8(void *dst, void *a, void *b, float t);
 int func_00282628(void);
 
-void pppKeHmgEff(ScriptWork *base, HmgMsg *msg, T6_PrEnt *ctx)
+void pppKeHmgEff(ScriptWork *base, const ParticleHomingKey *msg, T6_PrEnt *ctx)
 {
     Vec4U toward;
     Vec4U sum;
     Vec4U direction;
-    HmgWk *w = SLOT_WORK(HmgWk, base, ctx, 2);
+    ParticleHomingWork *w = SLOT_WORK(ParticleHomingWork, base, ctx, 2);
 
-    if (base->frameTime == msg->id) {
+    if (base->frameTime == msg->frameTime) {
         w->blend = msg->blend;
-        if (msg->target.classIndex != SCRIPT_CLASS_NONE) {
-            w->target = scriptWorkRef(&msg->target);
-        } else {
-            w->target = (void *)&D_006EA450;
-        }
+        PARTICLE_BIND_TARGET(w->target, &msg->target);
         if (base->frameTime == 0) {
             return;
         }
     }
-    if (D_006A3BC4 == 0 && w->target != (void *)&D_006EA450) {
+    if (D_006A3BC4 == 0 && w->target != PARTICLE_NO_TARGET) {
         Vec4 *position = SLOT_WORK(Vec4, base, ctx, 0);
         Vec4 *velocity = SLOT_WORK(Vec4, base, ctx, 1);
         float speed;
@@ -652,13 +654,7 @@ void pppKeHmgEff(ScriptWork *base, HmgMsg *msg, T6_PrEnt *ctx)
 void func_0028CBA8(void) {
 }
 
-typedef struct ParticlePullFieldKey {
-    s32 frameTime;
-    float radius;
-    float strength;
-} ParticlePullFieldKey;
-
-void func_0028CBB0(ScriptWork *base, ParticlePullFieldKey *msg, T6_PrEnt *ctx) {
+void func_0028CBB0(ScriptWork *base, const ParticlePullFieldKey *msg, T6_PrEnt *ctx) {
     ParticlePullField *w;
 
     if (base->frameTime == msg->frameTime) {
@@ -669,42 +665,33 @@ void func_0028CBB0(ScriptWork *base, ParticlePullFieldKey *msg, T6_PrEnt *ctx) {
     }
 }
 
-void func_0028CC00(char *base, T6_PrEnt *ctx) {
+void func_0028CC00(ScriptWork *base, T6_PrEnt *ctx) {
     ParticlePullField *w = SLOT_WORK(ParticlePullField, base, ctx, 1);
 
     w->center = 0;
 }
 
 typedef struct {
-    s32 id;
-    ScriptWorkRef target;
-} PullMsg;
-
-typedef struct {
     ParticlePullField *field;
-} PullWk;
+} ParticlePullWork;
 
-void func_0028CC18(ScriptWork *object, PullMsg *msg, T6_PrEnt *ctx)
+void func_0028CC18(ScriptWork *object, const ParticlePullKey *msg, T6_PrEnt *ctx)
 {
     Vec4 delta;
     register ScriptWork *base __asm__("$7") = object; /* DEBT(REG): keep the script base in a3 across the frame check. */
     register s32 *slots __asm__("$8") = ctx->slot; /* DEBT(REG): retain slot offsets in t0 across target lookup. */
-    PullWk *wk = (PullWk *)(base->data + slots[2]);
+    ParticlePullWork *wk = (ParticlePullWork *)(base->data + slots[2]);
     s32 frame = base->frameTime;
 
-    if (frame == msg->id) {
-        if (msg->target.classIndex != SCRIPT_CLASS_NONE) {
-            wk->field = scriptWorkRef(&msg->target);
-        } else {
-            wk->field = (void *)&D_006EA450;
-        }
+    if (frame == msg->frameTime) {
+        PARTICLE_BIND_TARGET(wk->field, &msg->target);
         if (frame == 0) {
             return;
         }
     }
     if (D_006A3BC4 == 0) {
         ParticlePullField *tgt = wk->field;
-        if (tgt != (void *)&D_006EA450) {
+        if (tgt != PARTICLE_NO_TARGET) {
             Vec4 *position = (Vec4 *)(base->data + slots[0]);
             Vec4 *velocity = (Vec4 *)(base->data + slots[1]);
             float len;
@@ -723,12 +710,7 @@ void func_0028CC18(ScriptWork *object, PullMsg *msg, T6_PrEnt *ctx)
 void func_0028CD58(void) {
 }
 
-typedef struct ParticleSphereKey {
-    s32 frameTime;
-    float radius;
-} ParticleSphereKey;
-
-void func_0028CD60(ScriptWork *base, ParticleSphereKey *msg, T6_PrEnt *ctx) {
+void func_0028CD60(ScriptWork *base, const ParticleSphereKey *msg, T6_PrEnt *ctx) {
     ParticleSphere *w;
 
     if (base->frameTime == msg->frameTime) {
@@ -785,7 +767,7 @@ void func_0028CDB0(ScriptWork *base, ParticleHitMessage *msg, T6_PrEnt *ctx)
     }
 }
 
-void func_0028CEF8(char *base, T6_PrEnt *ctx) {
+void func_0028CEF8(ScriptWork *base, T6_PrEnt *ctx) {
     *SLOT_WORK(u8, base, ctx, 2) = 0;
 }
 
@@ -804,11 +786,7 @@ void pppKeHitChkPxB(ScriptWork *base, ParticleHitMessage *msg, T6_PrEnt *ctx)
         return;
     }
     if (base->frameTime == msg->frameTime) {
-        if (msg->target.classIndex != SCRIPT_CLASS_NONE) {
-            hit->sphere = scriptWorkRef(&msg->target);
-        } else {
-            hit->sphere = (void *)&D_006EA450;
-        }
+        PARTICLE_BIND_TARGET(hit->sphere, &msg->target);
         if (msg->option != 0) {
             hit->flags |= PARTICLE_HIT_STOP;
         }
@@ -818,7 +796,7 @@ void pppKeHitChkPxB(ScriptWork *base, ParticleHitMessage *msg, T6_PrEnt *ctx)
     }
     if (D_006A3BC4 == 0) {
         sphere = hit->sphere;
-        if (sphere != (void *)&D_006EA450) {
+        if (sphere != PARTICLE_NO_TARGET) {
             position = SLOT_WORK(Vec4, base, ctx, 0);
             velocity = SLOT_WORK(Vec4, base, ctx, 1);
             if (sphere->radius != 0.0f) {
@@ -842,7 +820,7 @@ void pppKeHitChkPxB(ScriptWork *base, ParticleHitMessage *msg, T6_PrEnt *ctx)
     }
 }
 
-void func_0028D100(char *base, T6_PrEnt *ctx)
+void func_0028D100(ScriptWork *base, T6_PrEnt *ctx)
 {
     ParticleHit *w = SLOT_WORK(ParticleHit, base, ctx, 2);
 
@@ -850,13 +828,7 @@ void func_0028D100(char *base, T6_PrEnt *ctx)
     w->flags = 0;
 }
 
-typedef struct ParticlePositionMessage {
-    int frameTime;
-    u8 pad4[0xC];
-    float x, y, z;
-} ParticlePositionMessage;
-
-void func_0028D128(ScriptWork *base, ParticlePositionMessage *msg, T6_PrEnt *ctx) {
+void func_0028D128(ScriptWork *base, const ParticlePositionMessage *msg, T6_PrEnt *ctx) {
     Vec4 *position;
 
     if (base->frameTime == msg->frameTime) {
@@ -867,7 +839,7 @@ void func_0028D128(ScriptWork *base, ParticlePositionMessage *msg, T6_PrEnt *ctx
     }
 }
 
-void func_0028D168(char *base, T6_PrEnt *ctx)
+void func_0028D168(ScriptWork *base, T6_PrEnt *ctx)
 {
     SLOT_WORK(Vec4, base, ctx, 0)->w = 1.0f;
 }
@@ -884,7 +856,7 @@ typedef struct ParticleRotationWork {
 
 extern u_long128 D_003730A0;
 
-void func_0028D188(char *base, int unused, T6_PrEnt *ctx) {
+void func_0028D188(ScriptWork *base, const void *unused, T6_PrEnt *ctx) {
     IVec4 t;
     IVec4 *s = SLOT_WORK(IVec4, base, ctx, 1);
     ParticleRotationWork *d = SLOT_WORK(ParticleRotationWork, base, ctx, 0);
@@ -904,7 +876,7 @@ void func_0028D188(char *base, int unused, T6_PrEnt *ctx) {
     d->rotation[3].ul128 = D_003730A0;
 }
 
-void func_0028D230(char *base, T6_PrEnt *ctx) {
+void func_0028D230(ScriptWork *base, T6_PrEnt *ctx) {
     ParticleRotationWork *w = SLOT_WORK(ParticleRotationWork, base, ctx, 0);
 
     w->previous.x = 0;

@@ -6026,6 +6026,34 @@ typedef union ParticlePointEvent {
     ParticleNormalKey normal;
 } ParticlePointEvent;
 
+typedef struct ParticleHomingKey {
+    s32 frameTime;
+    float blend;
+    ScriptWorkRef target;
+} ParticleHomingKey;
+
+typedef struct ParticlePullFieldKey {
+    s32 frameTime;
+    float radius;
+    float strength;
+} ParticlePullFieldKey;
+
+typedef struct ParticlePullKey {
+    s32 frameTime;
+    ScriptWorkRef target;
+} ParticlePullKey;
+
+typedef struct ParticleSphereKey {
+    s32 frameTime;
+    float radius;
+} ParticleSphereKey;
+
+typedef struct ParticlePositionMessage {
+    int frameTime;
+    u8 pad4[0xC];
+    float x, y, z;
+} ParticlePositionMessage;
+
 typedef struct ParticleInterpolateKey {
     u8 pad0[4];
     u8 count;
