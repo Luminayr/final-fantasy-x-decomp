@@ -294,7 +294,7 @@ void func_0027A600(ScriptWork *base, ParticleShapeKey *k, T6_PrEnt *ctx)
     frame = &data->frames[w->frame];
     ofs = frame->offset;
     shapeWork.draw.packet = D_006A3BCC;
-    D_006A3BCC = func_002CD590((u8 *)data + ofs, &shapeWork.draw);
+    D_006A3BCC = func_002CD590(shapePacketAt(data, ofs), &shapeWork.draw);
     if (D_006A3BC4 == 0) {
         __asm__("" : : "r"(k)); /* DEBT(ORDER): keep the key live until the playback step. */
         w->elapsed += k->frameStep;
@@ -502,7 +502,7 @@ void func_0027AE48(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx, T6_PSysW *s)
     float m1B0[4][4] __attribute__((aligned(16)));
     float m1F0[4][4] __attribute__((aligned(16)));
     ShapeAnimation **entry;
-    u8 *shape;
+    OpShapePacket *shape;
     ShapeAnimation *data;
     Particle *part;
     float *w;
@@ -566,7 +566,7 @@ void func_0027AE48(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx, T6_PSysW *s)
     n = k->count;
     for (i = 0; i < n; i++, part++) {
         if (part->flags & 1) {
-            shape = (u8 *)data + (part->frame + data->frames)->offset;
+            shape = shapePacketAt(data, (part->frame + data->frames)->offset);
             MMI_MUL_COLOR(shapeWork.draw.color.channel, &s->colors[part->age], ppvMng->scale);
             func_002DD128(mB0);
             mB0[0][0] = part->scale.x;

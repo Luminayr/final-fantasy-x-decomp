@@ -386,7 +386,7 @@ void func_0026D8B0(u8 *base, u8 *k, T6_PrEnt *ctx)
     frame = &data->frames[w->h2];
     ofs = frame->offset;
     shapeWork.draw.packet = D_006A3BCC;
-    D_006A3BCC = func_002CD590((u8 *)data + ofs, &shapeWork.draw);
+    D_006A3BCC = func_002CD590(shapePacketAt(data, ofs), &shapeWork.draw);
     if (D_006A3BC4 == 0) {
         w->h0 += *(u16 *)(k + 8);
         if (w->h0 >= frame->duration) {

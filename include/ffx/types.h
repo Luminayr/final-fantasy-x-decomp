@@ -1659,17 +1659,26 @@ typedef struct AtelBreakpoint {
     u8 savedOpcode;
     u8 resume;
 } AtelBreakpoint;
-typedef union W10TextureTag {
+typedef union OpShapeTex0 {
     s64 value;
     u32 words[2];
-} W10TextureTag;
+} OpShapeTex0;
 
-typedef struct W10TexturePacket {
+typedef struct OpShapePacket {
     u16 flags;
     s16 count;
-    u8 pad04[12];
-    W10TextureTag tag;
-} W10TexturePacket;
+    s32 attrOffset;
+    u8 pad08[8];
+    OpShapeTex0 tex0;
+    u8 pad18[8];
+    s16 vertices[0];
+} OpShapePacket;
+
+/* Frame offsets count bytes from the start of the animation. */
+static inline OpShapePacket *shapePacketAt(void *animation, s32 offset)
+{
+    return (OpShapePacket *)((u8 *)animation + offset);
+}
 
 /* Flag 0x20 selects the explicit ordering-table index instead of packet depth. */
 typedef struct __attribute__((aligned(8))) ShapeParams {
@@ -4645,9 +4654,9 @@ typedef struct AbmOffset {
 } AbmOffset;
 
 typedef struct AbmNodeIcon {
-    void *active;
-    void *inactive;
-    void *highlight;
+    OpShapePacket *active;
+    OpShapePacket *inactive;
+    OpShapePacket *highlight;
     s16 width;
     s16 height;
     float scale;
@@ -5071,7 +5080,7 @@ typedef struct ScriptSub {
                 struct {
                     ShapeAnimation *animation;
                     ShapeFrame *current;
-                    u8 *packet;
+                    OpShapePacket *packet;
                     u16 index;
                     u16 delay;
                     u16 tick;
@@ -5079,7 +5088,7 @@ typedef struct ScriptSub {
                     s16 rotation;
                 } anim;
                 struct {
-                    u32 *packets;
+                    OpShapePacket **packets;
                     u32 phase;
                     u16 count;
                 } yodare;

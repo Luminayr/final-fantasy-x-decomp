@@ -3683,7 +3683,7 @@ void op_oef2_set2_16(char *a);
 void op_md_tex0_change(OmdH *model, u64 b); /* packed coordinates, including bits 37..50 */
 s32 op_md_packet_size_check(OmdH *model, u8 *packet, int count);
 void func_002CEE60(ShapeAnimation *a, s32 b);
-int func_002CEF70(W10TexturePacket *packet);
+int func_002CEF70(OpShapePacket *packet);
 void func_002CEEC0(ShapeAnimation *a, u16 b, u16 c);
 void func_002CEED8(ShapeAnimation *a, s32 b);
 void func_002CEFE8(void *data, void *draw);
@@ -3871,7 +3871,7 @@ void func_002B2FF0(s32 a, s32 b, s32 c);
 void func_002B40E8(const int *p, const char *label, int size);
 void op_oef2_set(void *a, void *b);
 void op_md_tex0_change_limit(OmdH *model, u64 b, s32 c, s32 d); /* DS(R)L32 extracts the second coordinate. */
-void *func_002CD590(void *shape, ShapeDrawParams *draw);
+void *func_002CD590(OpShapePacket *shape, ShapeDrawParams *draw);
 void func_002CEDD8(ShapeAnimation *address, s64 value, int first, int last);
 void func_002CEE70(ShapeAnimation *a, s32 b, s32 c, s32 d, s32 e);
 void func_002D20D0(void (*fn)(void));

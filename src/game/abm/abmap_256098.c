@@ -326,7 +326,7 @@ void func_00256A90(u8 *arg0, float x, float y, float z)
         __asm__("" : "+r"(q)); /* DEBT(ORDER): place the packet store in the draw call delay slot. */
         shapeWork.draw.packet = q;
     }
-    D_006A3BCC = func_002CD590(arg0 + ((ShapeAnimation *)arg0)->frames[0].offset, &shapeWork.draw);
+    D_006A3BCC = func_002CD590(shapePacketAt(arg0, ((ShapeAnimation *)arg0)->frames[0].offset), &shapeWork.draw);
 }
 
 extern u8 D_0033ADB0[];

@@ -1283,18 +1283,11 @@ void func_0025AA20(int a)
     }
 }
 
-typedef struct {
-    u8 pad00[0x10];
-    s16 off10;
-    u8 pad12[0x0E];
-    s16 v20[8];
-} EiIconTex;
-
-extern EiIconTex *D_003276E0[];
-extern EiIconTex *D_00327730[];
-extern EiIconTex D_0033B910;
-extern EiIconTex D_0033B8A0;
-extern EiIconTex D_0033B830;
+extern ShapeAnimation *D_003276E0[];
+extern ShapeAnimation *D_00327730[];
+extern ShapeAnimation D_0033B910;
+extern ShapeAnimation D_0033B8A0;
+extern ShapeAnimation D_0033B830;
 
 void func_0025AAB8(void)
 {
@@ -1306,26 +1299,26 @@ void func_0025AAB8(void)
     for (i = 0; i < 0x82; i++) {
         AbmNodeIcon *dst = &lpamng->icons[i];
         AbmNodeParam *p = func_00256F08(i, &out);
-        EiIconTex *hdr;
-        EiIconTex *tex;
+        ShapeAnimation *hdr;
+        OpShapePacket *tex;
         int off;
-        void *tmp;
+        OpShapePacket *tmp;
         register int wshift __asm__("$6"); /* DEBT(REG): match the register used for icon width arithmetic */
         u32 flags;
         int wcmp;
         register u32 w __asm__("$3"); /* DEBT(REG): match the register used for icon width arithmetic */
 
         hdr = D_003276E0[p->icon];
-        off = hdr->off10;
-        tmp = (u8 *)hdr + off;
+        off = hdr->frames[0].offset;
+        tmp = (OpShapePacket *)((u8 *)hdr + off);
         dst->active = tmp;
-        tex = (EiIconTex *)tmp;
+        tex = tmp;
         hdr = D_00327730[p->icon];
-        off = hdr->off10;
-        tmp = (u8 *)hdr + off;
+        off = hdr->frames[0].offset;
+        tmp = (OpShapePacket *)((u8 *)hdr + off);
         dst->inactive = tmp;
         if (tex != 0) {
-            s16 *v = tex->v20;
+            s16 *v = tex->vertices;
             dst->width = (v[6] - v[0]) >> 4;
             dst->height = (v[7] - v[1]) >> 4;
         } else {
@@ -1342,9 +1335,9 @@ void func_0025AAB8(void)
             hdr = &D_0033B830;
         }
         wshift = w << 16;
-        off = hdr->off10;
+        off = hdr->frames[0].offset;
         flags = p->flags;
-        tmp = (u8 *)hdr + off;
+        tmp = (OpShapePacket *)((u8 *)hdr + off);
         dst->highlight = tmp;
         dst->scale = (float)(wshift >> 16) * 0.000078125f;
         if (flags == 0 || (flags & 0x8000)) {

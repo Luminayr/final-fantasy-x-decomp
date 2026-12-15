@@ -80,7 +80,7 @@ void func_00289B68(ScriptWork *base, TailKey *ev, T6_PrEnt *ctx)
     Vec4 *pts;
     ShapeAnimation *anm;
     ShapeAnimation **ref;
-    u8 *shape;
+    OpShapePacket *shape;
     int n;
     int idx0;
     int idx;
@@ -186,7 +186,7 @@ void func_00289B68(ScriptWork *base, TailKey *ev, T6_PrEnt *ctx)
     for (;;) {
         seed = (seed * 0x80D + 7) & 0xFFFF;
         r = (float)seed / 65535.0f;
-        shape = (u8 *)anm + anm->frames[((time + seed) / div) % frames].offset;
+        shape = shapePacketAt(anm, anm->frames[((time + seed) / div) % frames].offset);
         VU0_KE_FTOI0_SB4(&wk.draw.color.channel[0], &wk.col);
         /* DEBT(REG): r reused for the factor keeps the original's $f0/$f1/$f2 assignment */
         r = 1.0f - r * ev->scaleVariation;
@@ -399,7 +399,7 @@ void pppKeShpTailPhtDraw(ScriptWork *base, TailHazeKey *ev, T6_PrEnt *ctx)
     float al;
     TailHazeWork *w;
     ShapeAnimation **ref;
-    u8 *shape;
+    OpShapePacket *shape;
     SgDBuffDc *dbuf;
     u8 *p;
     int n;
@@ -514,7 +514,7 @@ void pppKeShpTailPhtDraw(ScriptWork *base, TailHazeKey *ev, T6_PrEnt *ctx)
     for (;;) {
         seed = (seed * 0x80D + 7) & 0xFFFF;
         r = (float)seed / 65535.0f;
-        shape = (u8 *)anm + anm->frames[((time + seed) / div) % frames].offset;
+        shape = shapePacketAt(anm, anm->frames[((time + seed) / div) % frames].offset);
         VU0_KE_FTOI0_SB4(&wk.draw.color.channel[0], &wk.col);
         r = 1.0f - r * ev->scaleVariation;
         VU0_KE_SCALE_XYZ(&wk.m1[0], &wk.m0[0], t * mng->pose.scale[0] * r);

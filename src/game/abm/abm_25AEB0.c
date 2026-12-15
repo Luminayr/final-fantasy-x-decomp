@@ -1054,7 +1054,7 @@ void func_0025CD18(void)
 
             if (ent->parameterId != none && vis[ent->cell] != 0) {
                 u8 *mat;
-                void *a0;
+                OpShapePacket *a0;
 
                 MMI_SQ_ZERO(0x0, modelMatrix);
                 MMI_SQ_ZERO(0x10, modelMatrix);

@@ -392,7 +392,7 @@ void func_00271988(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx, T6_PSysW *s)
     float m1B0[4][4] __attribute__((aligned(16)));
     float m1F0[4][4] __attribute__((aligned(16)));
     ShapeAnimation **entry;
-    u8 *shape;
+    OpShapePacket *shape;
     ShapeAnimation *data;
     Particle *part;
     float *w;
@@ -456,7 +456,7 @@ void func_00271988(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx, T6_PSysW *s)
     n = k->count;
     for (i = 0; i < n; i++, part++) {
         if (part->flags & 1) {
-            shape = (u8 *)data + (part->frame + data->frames)->offset;
+            shape = shapePacketAt(data, (part->frame + data->frames)->offset);
             MMI_MUL_COLOR(shapeWork.draw.color.channel, &s->colors[part->age], ppvMng->scale);
             func_002DD128(mB0);
             mB0[0][0] = part->scale.x;
@@ -2220,7 +2220,7 @@ void func_00276008(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx, T6_PSysB *s)
     float m1B0[4][4] __attribute__((aligned(16)));
     float m1F0[4][4] __attribute__((aligned(16)));
     ShapeAnimation **entry;
-    u8 *shape;
+    OpShapePacket *shape;
     ShapeAnimation *data;
     Particle *part;
     float *w;
@@ -2284,7 +2284,7 @@ void func_00276008(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx, T6_PSysB *s)
     n = k->count;
     for (i = 0; i < n; i++, part++) {
         if (part->flags & 1) {
-            shape = (u8 *)data + (part->frame + data->frames)->offset;
+            shape = shapePacketAt(data, (part->frame + data->frames)->offset);
             MMI_MUL_COLOR(shapeWork.draw.color.channel, &s->colors[part->age], ppvMng->scale);
             func_002DD128(mB0);
             mB0[0][0] = part->scale.x;

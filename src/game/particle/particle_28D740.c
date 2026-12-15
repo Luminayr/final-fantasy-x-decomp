@@ -914,7 +914,7 @@ void func_0028F408(P28List *a0, P28Arg1 *a1, P28Arg2 *a2, s32 a3)
                     key = &hdr->frames[w->frame];
                     ofs = key->offset;
                     shapeWork.draw.packet = D_006A3BCC;
-                    D_006A3BCC = func_002CD590((u8 *)hdr + ofs, &shapeWork.draw);
+                    D_006A3BCC = func_002CD590(shapePacketAt(hdr, ofs), &shapeWork.draw);
                     if (D_006A3BC4 == 0) {
                         w->time += *(u16 *)(p + 8);
                         if (w->time >= key->duration) {
@@ -976,7 +976,7 @@ void func_0028F730(ScriptWork *base, ParticleTrailKey *ev, T6_PrEnt *ctx)
     T6_ColMgr *mng = ppvMng;
     s16 *c;
     ParticleTrail *w;
-    u8 *shape;
+    OpShapePacket *shape;
     ShapeAnimation *anm;
     ShapeFrame *ent;
     Vec4 *pts;
@@ -1031,7 +1031,7 @@ void func_0028F730(ScriptWork *base, ParticleTrailKey *ev, T6_PrEnt *ctx)
     ent = &anm->frames[w->frame];
     wk.draw.params.otIndex = 0;
     wk.draw.params.depthBias = 0;
-    shape = (u8 *)anm + ent->offset;
+    shape = shapePacketAt(anm, ent->offset);
     func_002DD0C0(wk.m0, base->m10);
     t = 1.0f;
     func_002DD128(wk.m1);

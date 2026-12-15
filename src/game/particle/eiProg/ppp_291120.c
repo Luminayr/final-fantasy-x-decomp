@@ -691,7 +691,7 @@ void func_00292B20(ScriptWork *base, ShapeLightEvent *param, T6_PrEnt *ctx)
         key = &hdr->frames[w->frame.word];
         ofs = key->offset;
         shapeWork.draw.packet = D_006A3BCC;
-        D_006A3BCC = func_002CD590((u8 *)hdr + ofs, &shapeWork.draw);
+        D_006A3BCC = func_002CD590(shapePacketAt(hdr, ofs), &shapeWork.draw);
     }
     if (D_006A3BC4 == 0) {
         w->elapsed += param->step;

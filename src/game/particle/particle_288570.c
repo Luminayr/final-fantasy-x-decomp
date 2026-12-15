@@ -202,7 +202,7 @@ void func_002889F0(ScriptWork *base, ParticleTrailKey *ev, T6_PrEnt *ctx)
     T6_ColMgr *mng = ppvMng;
     s16 *c;
     ParticleTrail *w;
-    u8 *shape;
+    OpShapePacket *shape;
     ShapeAnimation *anm;
     ShapeFrame *ent;
     Vec4 *pts;
@@ -247,7 +247,7 @@ void func_002889F0(ScriptWork *base, ParticleTrailKey *ev, T6_PrEnt *ctx)
     wk.draw.secondMatrix = 0;
     wk.draw.params.otIndex = 0;
     wk.draw.params.depthBias = 0;
-    shape = (u8 *)anm + ent->offset;
+    shape = shapePacketAt(anm, ent->offset);
     func_002DD0C0(wk.m0, base->m10);
     VU0_KE_SCALE_XYZ(&wk.m0[0], &wk.m0[0], mng->pose.scale[0]);
     VU0_KE_SCALE_XYZ(&wk.m0[1], &wk.m0[1], mng->pose.scale[1]);
@@ -366,7 +366,7 @@ void func_00289160(ScriptWork *base, ParticleGradientKey *ev, T6_PrEnt *ctx)
     T6_ColMgr *mng = ppvMng;
     s16 *c;
     ParticleTrail *w;
-    u8 *shape;
+    OpShapePacket *shape;
     ShapeAnimation *anm;
     ShapeFrame *ent;
     Vec4 *pts;
@@ -413,7 +413,7 @@ void func_00289160(ScriptWork *base, ParticleGradientKey *ev, T6_PrEnt *ctx)
     wk.draw.params.p1 = 0;
     wk.draw.params.p0 = 0;
     wk.draw.secondMatrix = 0;
-    shape = (u8 *)anm + ent->offset;
+    shape = shapePacketAt(anm, ent->offset);
     func_002DD0C0(wk.m0, base->m10);
     VU0_KE_SCALE_XYZ(&wk.m0[0], &wk.m0[0], mng->pose.scale[0]);
     VU0_KE_SCALE_XYZ(&wk.m0[1], &wk.m0[1], mng->pose.scale[1]);

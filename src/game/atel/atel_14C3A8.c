@@ -109,13 +109,13 @@ void AtelExecDrawShape(void) {
     for (i = 0; i < 0x80; i++, e++) {
         if (e->active != 0 && e->animation != 0) {
             ShapeAnimation *base = e->animation;
-            W10TexturePacket *shape;
+            OpShapePacket *shape;
             mat = _ds_D_0030BA40;
             mat.m[0][0] = (float)e->scaleX * (1.0f / 256.0f);
             mat.m[1][1] = (float)e->scaleY * (1.0f / 256.0f);
             mat.m[3][0] += (float)e->x;
             mat.m[3][1] += (float)e->y;
-            shape = (W10TexturePacket *)((u8 *)base + (e->frame + base->frames)->offset);
+            shape = shapePacketAt(base, (e->frame + base->frames)->offset);
             shapeWork.draw.color.channel[0] = (u32)(e->brightness * e->red) / 0xFFU;
             shapeWork.draw.color.channel[1] = (u32)(e->brightness * e->green) / 0xFFU;
             shapeWork.draw.color.channel[2] = (u32)(e->brightness * e->blue) / 0xFFU;

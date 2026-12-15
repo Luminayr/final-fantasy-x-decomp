@@ -189,7 +189,7 @@ void func_002773A0(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx, T6_PSysB *s)
     float m1F0[4][4] __attribute__((aligned(16)));
     float pos[4];
     ShapeAnimation **entry;
-    u8 *shape;
+    OpShapePacket *shape;
     ShapeAnimation *data;
     Particle *part;
     float *w;
@@ -257,7 +257,7 @@ void func_002773A0(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx, T6_PSysB *s)
     pos[3] = 0.0f;
     for (i = 0; i < n; i++, part++) {
         if (part->flags & 1) {
-            shape = (u8 *)data + (part->frame + data->frames)->offset;
+            shape = shapePacketAt(data, (part->frame + data->frames)->offset);
             MMI_MUL_COLOR(shapeWork.draw.color.channel, &s->colors[part->age], ppvMng->scale);
             func_002DD128(mB0);
             mB0[0][0] = part->scale.x;

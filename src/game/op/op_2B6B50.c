@@ -3713,14 +3713,6 @@ next_prim:
 
 #include "op_shape_vu0.h"
 
-typedef struct {
-    u16 flags;
-    s16 count;
-    s32 attrOffset;
-    u8 pad08[8];
-    u64 tex0;
-} OpShapeHdr;
-
 extern s32 D_006F2E60[];
 extern u8 D_004F43A0[];
 extern u8 D_00703FA0[];
@@ -3730,16 +3722,16 @@ extern u8 D_006F3960[];
 extern u8 D_006F3B20[];
 extern void func_002B3778(void);
 
-void *func_002CD590(void *shapeArg, ShapeDrawParams *draw)
+void *func_002CD590(OpShapePacket *shapeArg, ShapeDrawParams *draw)
 {
     u32 stackPad[8]; /* DEBT(PADDING): preserve original 0x80 stack frame */
     u8 *pkt;
-    register OpShapeHdr *shape __asm__("$17") = (OpShapeHdr *)shapeArg;
-    register u8 *hdr __asm__("$18");
+    register OpShapePacket *shape __asm__("$17") = shapeArg; /* DEBT(REG): retain the shape in s1 through VU setup. */
+    register u8 *hdr __asm__("$18"); /* DEBT(REG): retain the packet header in s2 across VU calls */
     u16 flags;
     u16 shapeFlags;
-    register u8 *verts __asm__("$5");
-    register u8 *attrs __asm__("$7");
+    register s16 *verts __asm__("$5"); /* DEBT(REG): pass the vertex stream to VU blocks in a1 */
+    register u8 *attrs __asm__("$7"); /* DEBT(REG): pass the attribute stream to VU blocks in a3 */
     u32 drawn;
     u32 primFog;
     s32 qwc;
@@ -3748,8 +3740,8 @@ void *func_002CD590(void *shapeArg, ShapeDrawParams *draw)
     (void)stackPad;
     flags = draw->flags;
     if (!(flags & 4)) {
-        register u32 p __asm__("$3") = (u32)draw->packet + 0xF;
-        register u32 mask __asm__("$2") = 0xFFFFFFF0u;
+        u32 p = (u32)draw->packet + 0xF;
+        u32 mask = 0xFFFFFFF0u;
         pkt = (u8 *)(p & mask);
     } else {
         pkt = (u8 *)func_002B3888(0x1800);
@@ -3757,13 +3749,12 @@ void *func_002CD590(void *shapeArg, ShapeDrawParams *draw)
     }
 
     {
-        register s32 *st __asm__("$5") = D_006F2E60;
+        register s32 *st __asm__("$5") = D_006F2E60; /* DEBT(REG): update draw counters through a1 before loading vertices */
         s32 cnt0 = shape->count;
-        register s32 attrOfs __asm__("$4");
+        register s32 attrOfs __asm__("$4"); /* DEBT(REG): load the attribute offset in a0 before the previous count */
         s32 prevCnt;
         s32 nextCnt;
         u8 *clipTab;
-        __asm__("" : "+r"(st), "+r"(cnt0), "+r"(shape)); /* DEBT(ORDER): load st & cnt0 before attrOfs */
         attrOfs = shape->attrOffset;
         prevCnt = st[2];
         __asm__ volatile("" : "+r"(attrOfs), "+r"(prevCnt)); /* DEBT(ORDER): load attrOfs & prevCnt before clipTab */
@@ -3775,12 +3766,11 @@ void *func_002CD590(void *shapeArg, ShapeDrawParams *draw)
         hdr = pkt;
         __asm__("" : "+r"(hdr), "+r"(nextCnt)); /* DEBT(ORDER): copy hdr = pkt before storing st[2] */
         st[2] = nextCnt;
-        verts = (u8 *)shape + 0x20;
+        verts = shape->vertices;
         OP_VU0_LOAD_CLIP_BOUNDS(clipTab);
     }
 
     pkt += 0x40;
-    __asm__("" : "+r"(pkt)); /* DEBT(ORDER): keep pkt+0x40 in s0 before movn */
     shapeFlags = shape->flags;
     {
         u32 hasEnv = flags & 0x18;
@@ -3814,8 +3804,8 @@ void *func_002CD590(void *shapeArg, ShapeDrawParams *draw)
     __asm__("" : "+r"(flags), "+r"(shapeFlags)); /* DEBT(CSE): recompute flag tests after VU0 loop */
 
     {
-        register u32 cnt __asm__("$7") = drawn;
-        register s32 total __asm__("$4") = D_006F2E60[5] + cnt;
+        register u32 cnt __asm__("$7") = drawn; /* DEBT(REG): reuse a3 for the emitted primitive count */
+        register s32 total __asm__("$4") = D_006F2E60[5] + cnt; /* DEBT(REG): update the cumulative count in a0 before testing draw flags */
         D_006F2E60[5] = total;
         primFog = (flags & 0x800) ? 0x20 : 0;
         if (cnt != 0) {
@@ -3877,7 +3867,7 @@ void *func_002CD590(void *shapeArg, ShapeDrawParams *draw)
             if (flags & 4) {
                 *(s64 *)hdr = qwc + 0x6FFFFFFF;
                 func_002B3778();
-                __asm__("" : : : "$2");
+                __asm__("" : : : "$2"); /* DEBT(ORDER): discard v0 before forming the DMA address. */
                 func_002DBA28(D_003F395C, DMA_SCRATCHPAD_CHAIN(hdr));
                 func_002B3778();
                 func_002B39C0(0x1800);

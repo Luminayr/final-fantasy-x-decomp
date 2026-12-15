@@ -100,11 +100,11 @@ void func_002CEDD8(ShapeAnimation *table, s64 value, int first, int last) {
     count = table->packetCount;
     entry = start;
     for (; count > 0; count--, entry++) {
-        W10TexturePacket *packet = (W10TexturePacket *)((u8 *)table + entry->offset);
-        int id = packet->tag.words[0] & 0x3FFF;
+        OpShapePacket *packet = shapePacketAt(table, entry->offset);
+        int id = packet->tex0.words[0] & 0x3FFF;
 
         if (id >= (u16)first && id <= last) {
-            packet->tag.value = value;
+            packet->tex0.value = value;
         }
     }
 }
@@ -121,7 +121,7 @@ void func_002CEE70(ShapeAnimation *table, s32 x, s32 y, s32 first, s32 last)
     register u32 stop __asm__("$7"); /* DEBT(REG): stop in $7 holds one end of the texture entry range. */
     u32 v;
     register u32 u __asm__("$8"); /* DEBT(REG): u in $8 holds the incoming texture coordinate before masking to fourteen bits. */
-    W10TexturePacket *packet;
+    OpShapePacket *packet;
     u64 value;
     u64 all;
     register u64 mask __asm__("$3"); /* DEBT(REG): mask in $3 holds the mask preserving the existing tag fields while replacing coordinates. */
@@ -134,8 +134,8 @@ void func_002CEE70(ShapeAnimation *table, s32 x, s32 y, s32 first, s32 last)
     stop = (u16)last;
     v = (u16)y;
     u = (u16)x;
-    packet = (W10TexturePacket *)((u8 *)table + offset);
-    value = packet->tag.value;
+    packet = (OpShapePacket *)((u8 *)table + offset);
+    value = packet->tex0.value;
     __asm__ volatile("addi %0, $0, -1" : "=r"(all));
     mask = 0x3fff;
     __asm__ volatile("" : "+r"(mask)); /* DEBT(ORDER): Keep mask live here before the update of mask. */
@@ -168,26 +168,26 @@ void func_002CEEE0(void *arg0, u16 arg1, u16 arg2, u16 arg3, u16 arg4) {
     s32 count;
     /* DEBT(REG): reuse v0 when patching the two halves of the texture tag. */
     register u32 word __asm__("$2");
-    W10TexturePacket *packet;
+    OpShapePacket *packet;
     u32 s2 = arg2 << 5;
     u32 s4 = arg4 << 5;
 
     count = table->packetCount;
     entry = table->frames;
     for (; count > 0; count--, entry++) {
-        packet = (W10TexturePacket *)((u8 *)arg0 + entry->offset);
-        word = packet->tag.words[0];
+        packet = shapePacketAt(arg0, entry->offset);
+        word = packet->tex0.words[0];
         if ((word & 0x3FFF) == arg1) {
-            packet->tag.words[0] = (word & 0xFFFFFC00) | arg3;
+            packet->tex0.words[0] = (word & 0xFFFFFC00) | arg3;
         }
-        word = packet->tag.words[1];
+        word = packet->tex0.words[1];
         if ((word & 0x7FFE0) == s2) {
-            packet->tag.words[1] = (word & 0xFFF8001F) | s4;
+            packet->tex0.words[1] = (word & 0xFFF8001F) | s4;
         }
     }
 }
 
-int func_002CEF70(W10TexturePacket *packet)
+int func_002CEF70(OpShapePacket *packet)
 {
     int multiplier = 7;
     if (packet->flags & 8) multiplier = 14;

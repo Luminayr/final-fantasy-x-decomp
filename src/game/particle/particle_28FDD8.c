@@ -44,7 +44,7 @@ void func_0028FEB8(ScriptWork *base, ParticleGradientKey *ev, T6_PrEnt *ctx)
     T6_ColMgr *mng = ppvMng;
     s16 *c;
     ParticleTrail *w;
-    u8 *shape;
+    OpShapePacket *shape;
     ShapeAnimation *anm;
     ShapeFrame *ent;
     Vec4 *pts;
@@ -101,7 +101,7 @@ void func_0028FEB8(ScriptWork *base, ParticleGradientKey *ev, T6_PrEnt *ctx)
     }
     anm = *ref;
     ent = &anm->frames[w->frame];
-    shape = (u8 *)anm + ent->offset;
+    shape = shapePacketAt(anm, ent->offset);
     func_002DD0C0(wk.m0, base->m10);
     func_002DD128(wk.m1);
     t = ev->startScale;
@@ -264,7 +264,7 @@ void func_002908D0(ScriptWork *base, TailMatrixKey *ev, T6_PrEnt *ctx)
     Vec4 *pts;
     ShapeAnimation *anm;
     ShapeAnimation **ref;
-    u8 *shape;
+    OpShapePacket *shape;
     int n;
     int idx0;
     int idx;
@@ -374,7 +374,7 @@ void func_002908D0(ScriptWork *base, TailMatrixKey *ev, T6_PrEnt *ctx)
     for (;;) {
         seed = (seed * 0x80D + 7) & 0xFFFF;
         r = (float)seed / 65535.0f;
-        shape = (u8 *)anm + anm->frames[((time + seed) / div) % frames].offset;
+        shape = shapePacketAt(anm, anm->frames[((time + seed) / div) % frames].offset);
         VU0_KE_FTOI0_SB4(&wk.draw.color.channel[0], &wk.col);
         /* DEBT(REG): r reused for the factor keeps the original's $f0/$f1/$f2 assignment */
         r = 1.0f - r * ev->tail.scaleVariation;

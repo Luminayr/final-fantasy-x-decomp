@@ -1108,7 +1108,7 @@ void func_001A17E8(RcefAnimation *o) {
         draw->color.channel[3] = 0;
     }
     draw->packet = D_006A3BCC;
-    D_006A3BCC = func_002CD590((u8 *)anim + frame->offset, draw);
+    D_006A3BCC = func_002CD590(shapePacketAt(anim, frame->offset), draw);
 }
 
 void func_001A1948(RcefAnimation *o)

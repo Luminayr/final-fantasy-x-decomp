@@ -470,7 +470,7 @@ u16 *ope_anm(ScriptThread *th, u16 *pc)
     p[2] = *(u8 *)&th->flags - 0x24;
     opus_draw_on(slots, th->slotIndex);
     sub->data.draw.playback.anim.current = a->frames;
-    sub->data.draw.playback.anim.packet = (u8 *)(a->frames[0].offset + (s32)a);
+    sub->data.draw.playback.anim.packet = (OpShapePacket *)(a->frames[0].offset + (s32)a);
     sub->data.draw.playback.anim.index = 0xFFFF;
     sub->data.draw.playback.anim.delay = 0x200;
     sub->data.draw.playback.anim.tick = 0x200;
@@ -634,7 +634,7 @@ u16 *ope_anm_sippo(ScriptThread *th, u16 *pc)
         mask = 0x7FFFFFF0;
         n = rounded >> 8;
         sub->data.draw.playback.yodare.count = n;
-        sz = (n * (int)sizeof(u32) + 0xF) & mask;
+        sz = (n * (int)sizeof(OpShapePacket *) + 0xF) & mask;
         cnt = (s16)pc[2];
         extra = cnt * (int)sizeof(OpFifoPoint);
         base_sz = extra + sizeof(OpPointFifo);
@@ -645,13 +645,13 @@ u16 *ope_anm_sippo(ScriptThread *th, u16 *pc)
         func_002B3EA8(sub->work.fifo, 0, 0x8001, cnt);
         {
             register u8 *base __asm__("$2") = sub->work.bytes; /* DEBT(REG): Add both ring sizes in v0 before setting the packet cursor. */
-            register u32 *dst __asm__("$8"); /* DEBT(REG): Advance the packet table cursor in t0 across frame repeats. */
+            register OpShapePacket **dst __asm__("$8"); /* DEBT(REG): Advance the packet table cursor in t0 across frame repeats. */
             p = p0;
             i = 0;
-            dst = (u32 *)((base + base_sz) + extra);
+            dst = (OpShapePacket **)((base + base_sz) + extra);
             sub->data.draw.playback.yodare.packets = dst;
             for (; i < a->packetCount; i++) {
-                u32 ent = (u32)a + p->offset;
+                OpShapePacket *ent = shapePacketAt(a, p->offset);
                 int j;
                 for (j = 0; j < p->duration; j += 0x100) {
                     *dst++ = ent;

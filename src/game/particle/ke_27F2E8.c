@@ -48,7 +48,7 @@ void func_0027F3A0(ParticleShapePlayer *p)
     p->draw.params.otIndex = 0x11;
     p->draw.packet = D_006A3BCC;
     p->draw.flags |= 0xB0;
-    D_006A3BCC = func_002CD590((u8 *)*anim + key->offset, &p->draw);
+    D_006A3BCC = func_002CD590(shapePacketAt(*anim, key->offset), &p->draw);
 }
 
 /* Direct symbol for the view translation Z at D_006A39B0 + 0x38. */

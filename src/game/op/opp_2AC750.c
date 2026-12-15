@@ -260,7 +260,7 @@ void opp_anm(ScriptThread *thread, OpusPool *b)
             e = n + a->frames;
             __asm__ volatile("" : "+r"(e)); /* DEBT(ORDER): Compute the frame address before storing it in the slot. */
             sub->data.draw.playback.anim.current = e;
-            sub->data.draw.playback.anim.packet = (u8 *)(e->offset + (s32)a);
+            sub->data.draw.playback.anim.packet = (OpShapePacket *)(e->offset + (s32)a);
             {
                 register u32 w __asm__("$2") = (u16)e->duration; /* DEBT(REG): Load the frame duration through v0. */
                 sub->data.draw.playback.anim.delay = w;
@@ -294,13 +294,13 @@ typedef struct {
 /* The two callbacks keep the draw state in different saved registers.
  * Expand the VU blocks in place to preserve those operands. */
 #define DRAW_TRAIL_SEGMENT(result, w, sub, buffer, th) { \
-    u32 md; \
+    OpShapePacket *md; \
     register u8 *dst __asm__("$4"); /* DEBT(REG): Load the draw buffer into a0 before the VU transfer. */ \
     u32 c; \
     { \
         u32 fr = (w)->phase; \
         u32 dv = (sub)->data.draw.playback.yodare.count; \
-        register u32 *tbl __asm__("$3"); /* DEBT(REG): Load the frame table into v1 before indexing. */ \
+        register OpShapePacket **tbl __asm__("$3"); /* DEBT(REG): Load the frame table into v1 before indexing. */ \
         u32 r; \
         fr >>= 8; \
         r = fr % dv; \
@@ -318,7 +318,7 @@ typedef struct {
     MMI_OP2Z("ppacb", c, c); \
     MIPS_ASM_SW(c, 4, dst); \
     VU0_SQC2(28, 0x10, w); \
-    (result) = func_002CD590((void *)md, (ShapeDrawParams *)(th)); \
+    (result) = func_002CD590(md, (ShapeDrawParams *)(th)); \
 }
 
 #define INIT_TRAIL_COLOR(w, start, end, count, first) { \
@@ -1838,14 +1838,15 @@ dispatch:
             goto cont_reload;
         }
         {
-            u8 *a;
+            s32 offset;
+            OpShapePacket *packet;
             u8 *pk;
-            a = (u8 *)(s32)(e->control.state.frame + an->frames)->offset;
-            __asm__ volatile("" : "+r"(a)); /* DEBT(ORDER): Load the frame offset before reloading the packet cursor. */
+            offset = (e->control.state.frame + an->frames)->offset;
+            __asm__ volatile("" : "+r"(offset)); /* DEBT(ORDER): Load the frame offset before reloading the packet cursor. */
             pk = AMM_V(u8 *, sp.pkt);
-            a = (u8 *)((s32)a + (s32)an);
+            packet = (OpShapePacket *)(offset + (s32)an);
             ((ShapeDrawParams *)th)->packet = pk;
-            sp.pkt = func_002CD590(a, tha);
+            sp.pkt = func_002CD590(packet, tha);
         }
         goto cont_reload;
     }
