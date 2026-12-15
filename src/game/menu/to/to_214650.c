@@ -8,19 +8,7 @@
 #include "ffx/t4.h"
 #include "ffx/v4.h"
 
-typedef struct {
-    u8 pad00[0xC];
-    s16 hC[4];
-    s16 h14;
-    u8 pad16[6];
-    s32 w1C;
-    u8 pad20[4];
-} BtlHistEnt;
-
-extern u8 D_006906A0[18];
-extern BtlHistEnt D_006906B8[18][10];
 extern char D_00570D20[];
-extern R4Init D_00325170;
 
 void TOBtlInitChrNum(void);
 void TOBtlInitStatusWin(void);
@@ -43,12 +31,13 @@ void func_00214650(void)
     }
     for (i = 0; i < 18; i++) {
         for (j = 0; j < 10; j++) {
-            /* DEBT(CAST): explicit offset order matches (j*0x24 + i*0x168) + base */
-            func_002EF0D0((u8 *)D_006906B8 + (j * sizeof(BtlHistEnt) + i * sizeof(BtlHistEnt) * 10), 0, sizeof(BtlHistEnt));
+            /* DEBT(CAST): add the column and row offsets before the base address. */
+            func_002EF0D0((u8 *)D_006906B8 + (j * sizeof(BattleCursorSave) + i * sizeof(D_006906B8[0])),
+                          0, sizeof(BattleCursorSave));
             for (k = 0; k < 4; k++) {
-                D_006906B8[i][j].hC[k] = 0xFF;
+                D_006906B8[i][j].selectedItems[k] = 0xFF;
             }
-            D_006906B8[i][j].h14 = 0xFF;
+            D_006906B8[i][j].commandId = 0xFF;
         }
     }
 }
@@ -65,10 +54,10 @@ void func_00214790(void)
     TOSeqGetNum(2, D_00570D20, &D_00325022);
     TOSetExeMessageWindowArea(1);
     func_002EF0D0(D_003249C0, 0, 0x660);
-    func_002EF0D0(&toTarget, 0, sizeof(R4Init));
+    func_002EF0D0(&toTarget, 0, sizeof(toTarget));
     for (i = 0; i < 18; i++) {
         for (j = 0; j < 10; j++) {
-            D_006906B8[i][j].w1C = 0;
+            D_006906B8[i][j].targetMask = 0;
         }
     }
     D_003252A4 = 0xFF;
@@ -193,8 +182,8 @@ void TODrawBtlWindow(void)
             }
         }
         func_00218330();
-        func_00218A78(toTarget.h124, 0x14, 0x46);
-        TOBtlDrawInfoWinMes(toTarget.h124);
+        func_00218A78(toTarget.selectedId, 0x14, 0x46);
+        TOBtlDrawInfoWinMes(toTarget.selectedId);
     }
     TODrawScissorXYWH(0, 0, 0x1FF, 0x19F);
     TOSeqDraw(2, 1);
@@ -260,16 +249,14 @@ int TOBtlSetNextAction(int id, int cmd_arg)
     int i;
     int cmd = cmd_arg;
 
-    if (D_003249C0[D_00325020].b2 == 1) {
+    if (D_003249C0[D_00325020].isTarget == 1) {
         if (D_003249C0[D_00325020].h96 >= D_003249C0[D_00325020].h94) {
             TOBtlFinishCommand();
             return 1;
         }
         {
-            extern u64 _a_toTarget[] __asm__("toTarget");
-            extern u64 _a_D_00325170[] __asm__("D_00325170");
             cmd = 0x3115;
-            __builtin_memcpy(_a_D_00325170, _a_toTarget, 0x134);
+            __builtin_memcpy(&D_00325170, &toTarget, sizeof(toTarget));
         }
         if (D_003249A4 == 0x10000) {
             int buf;
@@ -338,29 +325,17 @@ int TOBtlSetNextAction(int id, int cmd_arg)
             }
         }
     }
-    if (D_003249C0[D_00325020].b2 == 1) {
-        typedef struct {
-            u8 pad00[0x10];
-            s32 w10;
-            u8 pad14[0x84];
-            u32 w98;
-            u8 pad9C[0xC];
-            s32 wA8;
-            s16 hAC;
-            u8 padAE[2];
-            s32 wB0[1];
-        } ToTarget98;
-        ToTarget98 *tt = (ToTarget98 *)&toTarget;
-        if (tt->w98 == 0xFFFFFFFFU && tt->w10 == 0) {
+    if (D_003249C0[D_00325020].isTarget == 1) {
+        if (toTarget.aliveMask == 0xFFFFFFFFU && toTarget.groupMode == 0) {
             for (i = 0; i < D_00692008; i++) {
                 if (MsGetChrStatDeath(D_00692010[i]) == 1) {
-                    toTarget.h126 = toTarget.hAC;
-                    toTarget.wA8 = (&toTarget.wB0)[i];
-                    toTarget.h124 = D_00692010[i];
-                    toTarget.p128 = &toTarget.wB0;
-                    toTarget.h130 = 0;
+                    toTarget.groupCount = toTarget.allyCount;
+                    toTarget.selectedMask = toTarget.allyGroups[i];
+                    toTarget.selectedId = D_00692010[i];
+                    toTarget.activeGroups = toTarget.allyGroups;
+                    toTarget.side = 0;
                     __asm__ volatile("" : "+r"(i) : : "memory"); /* DEBT(ORDER): store the reset flag before the target index */
-                    toTarget.h12C = i;
+                    toTarget.cursor = i;
                     break;
                 }
             }
@@ -369,7 +344,6 @@ int TOBtlSetNextAction(int id, int cmd_arg)
     return 1;
 }
 
-extern R4Init D_00325170;
 extern s16 D_00692040[];
 
 int TOBtlSetPrevAction(void)
@@ -390,7 +364,7 @@ int TOBtlSetPrevAction(void)
     if (rec->commandId == 0x3029) {
         D_003249A4 = 0;
     }
-    if (rec->b2 == 1) {
+    if (rec->isTarget == 1) {
         int idx = D_00325020 - 1;
         rec->h96 = D_003249C0[idx].h96;
     }
@@ -400,10 +374,8 @@ int TOBtlSetPrevAction(void)
     if (prev->selectionIndex >= prev->selectionCount && prev->selectionIndex > 0) {
         prev->selectionIndex--;
     }
-    if (D_003249C0[D_00325020].b2 == 1) {
-        extern u64 _a_toTarget[] __asm__("toTarget"); /* DEBT(CAST): 8-byte aligned view for __builtin_memcpy 0x134 bytes */
-        extern u64 _a_D_00325170[] __asm__("D_00325170");
-        __builtin_memcpy(_a_toTarget, _a_D_00325170, 0x134);
+    if (D_003249C0[D_00325020].isTarget == 1) {
+        __builtin_memcpy(&toTarget, &D_00325170, sizeof(toTarget));
         D_00692040[3] = 0;
     }
     return 1;
@@ -453,7 +425,7 @@ void TOControlMsSetMenuCommand(void)
         if ((u16)h == 0xFFFE) {
             continue;
         }
-        if (D_003249C0[i].b2 == 0) {
+        if (D_003249C0[i].isTarget == 0) {
             if (sub >= 2) {
                 ((ToBtlCmdBuf *)D_003252A8)->item[cnt].h0[0] = ((ToBtlCmdBuf *)D_003252A8)->item[cnt].h0[1];
                 sub--;
@@ -461,7 +433,7 @@ void TOControlMsSetMenuCommand(void)
             ((ToBtlCmdBuf *)D_003252A8)->item[cnt].h0[sub] = h;
             sub++;
         } else {
-            ((ToBtlCmdBuf *)D_003252A8)->item[cnt].w8 = D_003249C0[i].wC8;
+            ((ToBtlCmdBuf *)D_003252A8)->item[cnt].w8 = D_003249C0[i].targetMask;
             cnt++;
             sub = 0;
         }
@@ -479,7 +451,7 @@ void TOControlMsSetMenuCommand(void)
     ((ToBtlCmdBuf *)D_003252A8)->b0 = (u8)D_003249C0[0].owner;
     ((ToBtlCmdBuf *)D_003252A8)->b3 = (u8)cnt;
     func_001C94C0(D_003252A8);
-    if (D_003249C0[D_00325020].b2 == 0) {
+    if (D_003249C0[D_00325020].isTarget == 0) {
         mask = 1 << D_003249C0[D_00325020].owner;
     } else {
         mask = D_003250D8;
@@ -572,17 +544,17 @@ s32 TOCheckBtlCommandTarget(s32 a, s32 b) {
     func_0021DBF0();
     TOBtlMakeTargetTargetBit();
     if (D_003249A4 == 0x100) {
-        toTarget.h12E = 0;
-        toTarget.h130 = 0;
-        toTarget.h126 = 1;
-        toTarget.w10 = 2;
-        toTarget.p128 = &toTarget.wB0;
-        temp_3 = toTarget.wC & toTarget.w84 & toTarget.w8C;
-        toTarget.hAC = 1;
-        toTarget.h12C = 0;
-        toTarget.wB0 = temp_3;
-        toTarget.wA8 = temp_3;
-        toTarget.h124 = 0xFF;
+        toTarget.canSwitchSide = 0;
+        toTarget.side = 0;
+        toTarget.groupCount = 1;
+        toTarget.groupMode = 2;
+        toTarget.activeGroups = toTarget.allyGroups;
+        temp_3 = toTarget.participantMask & toTarget.cursorMask & toTarget.event0Mask;
+        toTarget.allyCount = 1;
+        toTarget.cursor = 0;
+        toTarget.allyGroups[0] = temp_3;
+        toTarget.selectedMask = temp_3;
+        toTarget.selectedId = 0xFF;
     }
     return 1;
 }
@@ -623,7 +595,7 @@ void func_002159A8(int idx, int a1, int cmd)
 {
     BattleMenuWindow *r = &D_003249C0[idx];
 
-    r->b2 = 0;
+    r->isTarget = 0;
     switch (cmd) {
     case 0xFE:
         r->selectionIndex = 0;
@@ -674,10 +646,10 @@ void TOBtlSetTarget(int i, int a, int b)
 {
     BattleMenuWindow *r = &D_003249C0[i];
 
-    r->b2 = 1;
+    r->isTarget = 1;
     TOCheckBtlCommandTarget(a, b);
-    r->cursor = toTarget.h12C;
-    r->wC8 = toTarget.wA8;
+    r->cursor = toTarget.cursor;
+    r->targetMask = toTarget.selectedMask;
     r->h96++;
     func_00210358(r);
 }
@@ -1239,7 +1211,7 @@ void _TOBtlDrawTargetCursor(void)
     int i;
 
     for (i = 0; i < 28; i++) {
-        if ((toTarget.wA8 >> i) & 1) {
+        if ((toTarget.selectedMask >> i) & 1) {
             MsGetChrTargetPos(i, &x, &y);
             func_001F23E8();
             if (i < 20) {

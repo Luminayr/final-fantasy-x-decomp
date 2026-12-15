@@ -212,23 +212,23 @@ void TOBtlCtrlInfoWinMes(void)
     int i;
     int n;
 
-    if (D_003249C0[D_00325020].b2 != 1) {
+    if (D_003249C0[D_00325020].isTarget != 1) {
         D_003249AD = 0;
         return;
     }
-    if (MsMenuCheckLook() == -1 && (u16)(toTarget.h124 - 0x14) < 8) {
-        if (D_00692502 != (u16)toTarget.h124) {
-            TOBtlSetInfoWinMes((u16)toTarget.h124);
-            D_00692502 = (u16)toTarget.h124;
+    if (MsMenuCheckLook() == -1 && (u16)(toTarget.selectedId - 0x14) < 8) {
+        if (D_00692502 != (u16)toTarget.selectedId) {
+            TOBtlSetInfoWinMes((u16)toTarget.selectedId);
+            D_00692502 = (u16)toTarget.selectedId;
         }
         D_003249AD = 1;
     } else {
         D_003249AD = 0;
     }
-    if (MsMenuCheckChrLive((u16)toTarget.h124) == 1 && (u16)(toTarget.h124 - 0x14) < 8) {
-        if (D_00692502 != (u16)toTarget.h124) {
-            TOBtlSetInfoWinMes((u16)toTarget.h124);
-            D_00692502 = (u16)toTarget.h124;
+    if (MsMenuCheckChrLive((u16)toTarget.selectedId) == 1 && (u16)(toTarget.selectedId - 0x14) < 8) {
+        if (D_00692502 != (u16)toTarget.selectedId) {
+            TOBtlSetInfoWinMes((u16)toTarget.selectedId);
+            D_00692502 = (u16)toTarget.selectedId;
         }
         D_003249AD = 1;
     }
@@ -1687,7 +1687,7 @@ void TOBtlDrawStatusWin(void)
                 func_0021D1B0(D_006926F0[i].lim_disp, pA0[0], pA0[1]);
                 break;
             case 0:
-                if ((toTarget.wA8 >> D_006926E8[i]) & 1) {
+                if ((toTarget.selectedMask >> D_006926E8[i]) & 1) {
                     func_001FF1D8(0x199, 0x19A, p00[0], p00[1], width, c20[0], c20[1]);
                     ToMakeBtlEasyEdgeFontChrName(p00[0], p00[1], p00[0] + 0x32, p00[1], 0x00808080, 0x80A0A0A0);
                     ToMakeBtlEasyEdgeFontChrName(p00[0] + 0x32, p00[1], p00[0] + 0x32 + width, p00[1], 0x80A0A0A0, 0x80A0A0A0);
@@ -1707,7 +1707,7 @@ void TOBtlDrawStatusWin(void)
                 ((void (*)(int, int, int))func_001F5E80)(MsGetRamChrHPmax(D_006926E8[i]), p90[0], p90[1]);
                 break;
             case 1:
-                if ((toTarget.wA8 >> D_006926E8[i]) & 1) {
+                if ((toTarget.selectedMask >> D_006926E8[i]) & 1) {
                     func_001FF1D8(0x199, 0x19A, p00[0], p00[1], width, c20[0], c20[1]);
                     ToMakeBtlEasyEdgeFontChrName(p00[0], p00[1], p00[0] + 0x32, p00[1], 0x00808080, 0x80A0A0A0);
                     ToMakeBtlEasyEdgeFontChrName(p00[0] + 0x32, p00[1], p00[0] + 0x32 + width, p00[1], 0x80A0A0A0, 0x80A0A0A0);
@@ -1727,7 +1727,7 @@ void TOBtlDrawStatusWin(void)
                 ((void (*)(int, int, int))func_001F5E80)(MsGetRamChrMPmax(D_006926E8[i]), p90[0], p90[1]);
                 break;
             case 2:
-                if ((toTarget.wA8 >> D_006926E8[i]) & 1) {
+                if ((toTarget.selectedMask >> D_006926E8[i]) & 1) {
                     func_001FF1D8(0x199, 0x19A, p00[0], p00[1], width, c20[0], c20[1]);
                     ToMakeBtlEasyEdgeFontChrName(p00[0], p00[1], p00[0] + 0x32, p00[1], 0x00808080, 0x80A0A0A0);
                     ToMakeBtlEasyEdgeFontChrName(p00[0] + 0x32, p00[1], p00[0] + 0x32 + width, p00[1], 0x80A0A0A0, 0x80A0A0A0);

@@ -44,7 +44,7 @@ void TOBtlCtrlHelpWin(void)
             ((PadState *)MsGetSaveMenu())->flags = ((PadState *)MsGetSaveMenu())->flags & 0xFFFFFBFF;
         }
     }
-    if (D_003249C0[D_00325020].b2 == 0) {
+    if (D_003249C0[D_00325020].isTarget == 0) {
         switch ((D_003249C0 + D_00325020)->commandId) {
         case 0x3002:
         case 0x3117:
@@ -74,20 +74,20 @@ void TOBtlCtrlHelpWin(void)
         func_00218470();
         return;
     }
-    if (D_003249C0[D_00325020].b2 == 1) {
+    if (D_003249C0[D_00325020].isTarget == 1) {
         if ((D_003249C0 + D_00325020)->commandId == 0x3056) {
-            if (toTarget.wA8 & 0x38000) {
+            if (toTarget.selectedMask & 0x38000) {
                 int base;
                 u16 *com = (u16 *)MsGetComData(0x30FF, &base);
                 func_002188A0((void *)(base + *com));
             } else {
-                TOBtlSetTargetHelpMes((u16)toTarget.h124);
+                TOBtlSetTargetHelpMes((u16)toTarget.selectedId);
             }
             func_00218470();
             return;
         }
-        if (toTarget.w10 == 0 || toTarget.w10 == 3) {
-            TOBtlSetTargetHelpMes((u16)toTarget.h124);
+        if (toTarget.groupMode == 0 || toTarget.groupMode == 3) {
+            TOBtlSetTargetHelpMes((u16)toTarget.selectedId);
             func_00218470();
             return;
         }
@@ -229,15 +229,15 @@ void func_00218928(void)
 
 void TOBtlCtrlInfoWin(void)
 {
-    if (D_003249C0[D_00325020].b2 != 1) {
+    if (D_003249C0[D_00325020].isTarget != 1) {
         D_003249AC = 0;
         return;
     }
     if (MsMenuCheckLook() == -1) {
-        if ((u16)toTarget.h124 >= 0x14 && (u16)toTarget.h124 < 0x1C && MsMenuCheckChrLook((u16)toTarget.h124) == 1) {
-            if ((u16)D_00692500 != (u16)toTarget.h124) {
-                TOBtlSetInfoWinParam((u16)toTarget.h124);
-                D_00692500 = toTarget.h124;
+        if ((u16)toTarget.selectedId >= 0x14 && (u16)toTarget.selectedId < 0x1C && MsMenuCheckChrLook((u16)toTarget.selectedId) == 1) {
+            if ((u16)D_00692500 != (u16)toTarget.selectedId) {
+                TOBtlSetInfoWinParam((u16)toTarget.selectedId);
+                D_00692500 = toTarget.selectedId;
             }
             D_003249AC = 1;
             goto check_live; /* DEBT(GOTO): matches single D_003249AC = 0 fallthrough */
@@ -245,11 +245,11 @@ void TOBtlCtrlInfoWin(void)
     }
     D_003249AC = 0;
 check_live:
-    if (MsMenuCheckChrLive((u16)toTarget.h124) == 1) {
-        if ((u16)toTarget.h124 >= 0x14 && (u16)toTarget.h124 < 0x1C) {
-            if ((u16)D_00692500 != (u16)toTarget.h124) {
-                TOBtlSetInfoWinParam((u16)toTarget.h124);
-                D_00692500 = toTarget.h124;
+    if (MsMenuCheckChrLive((u16)toTarget.selectedId) == 1) {
+        if ((u16)toTarget.selectedId >= 0x14 && (u16)toTarget.selectedId < 0x1C) {
+            if ((u16)D_00692500 != (u16)toTarget.selectedId) {
+                TOBtlSetInfoWinParam((u16)toTarget.selectedId);
+                D_00692500 = toTarget.selectedId;
             }
             D_003249AC = 1;
         }

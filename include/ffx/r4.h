@@ -284,35 +284,60 @@ typedef struct R4Msg {
 #define R4PT(i) (D_0068F0A8[i])
 void TOFuncPadMessageSelect(int id);
 
-extern BattleMenuWindow D_003249C0[];
+extern BattleMenuWindow D_003249C0[8];
 
-/* Init block toTarget (0x134 bytes). DEBT(NAME): guessed */
-typedef struct R4Init {
-    s16 h0;
-    s16 h2;
-    s32 w4;
-    s32 w8;
-    s32 wC;
-    s32 w10;
-    u8 pad14[0x84 - 0x14];
-    s32 w84;
-    u8 pad88[0x8C - 0x88];
-    s32 w8C;
-    u8 pad90[0xA8 - 0x90];
-    s32 wA8;
-    s16 hAC;
-    u8 padAE[0xB0 - 0xAE];
-    s32 wB0;
-    u8 padB4[0x124 - 0xB4];
-    u16 h124;
-    s16 h126;
-    s32 *p128;
-    u16 h12C;
-    s16 h12E;
-    s16 h130;
-    u8 pad132[0x134 - 0x132];
-} R4Init;
-extern R4Init toTarget;
+typedef struct BattleCursorSave {
+    s16 isTarget;
+    s16 selectionCount;
+    s16 selectedRows[4];
+    u16 selectedItems[4];
+    u16 commandId;
+    s16 top;
+    s16 targetSide;
+    s16 targetMode;
+    s32 targetMask;
+    s16 cursor;
+    s16 h22;
+} BattleCursorSave;
+
+extern u8 D_006906A0[18];
+extern BattleCursorSave D_006906B8[18][10];
+
+/* Target selection and its saved copy. Groups 0..19 are allies, 20..27 enemies. */
+typedef struct BattleTargetSelection {
+    s16 owner;
+    u16 commandId;
+    s32 allyMask;
+    s32 enemyMask;
+    s32 participantMask;
+    s32 groupMode;
+    s32 groups[0x1C];
+    u32 cursorMask;
+    s32 event1Mask;
+    s32 event0Mask;
+    u32 preferredSideMask;
+    u32 switchSideMask;
+    u32 aliveMask;
+    u32 rangeMask;
+    u32 eventMask;
+    s32 eligibleMask;
+    s32 selectedMask;
+    s16 allyCount;
+    u8 padAE[2];
+    s32 allyGroups[20];
+    s16 enemyCount;
+    u8 pad102[2];
+    s32 enemyGroups[8];
+    u16 selectedId;
+    s16 groupCount;
+    s32 *activeGroups;
+    s16 cursor;
+    s16 canSwitchSide;
+    s16 side;
+    s16 previousCursor;
+} BattleTargetSelection;
+extern BattleTargetSelection toTarget __attribute__((aligned(8)));
+extern BattleTargetSelection D_00325170 __attribute__((aligned(8)));
 extern s8 D_00325020;
 int TOCheckBtlCommandTarget(int a, int b);
 void *func_001FF020(void *list, int a, int b, int c, int d, int e, u32 f, u32 g);
@@ -352,24 +377,8 @@ void func_001F1630(TextItem *it, R4CharInfo *glyph);
 
 int func_0020E468(u8 *s, R4CharInfo *out);
 
-typedef struct R4S4 {
-    s8 c[4];
-} R4S4; /* DEBT(NAME) */
-extern R4S4 D_00570D08;
+extern CtbSlideSteps D_00570D08, D_00570D10;
 
-/* Step-table walker object. DEBT(NAME): guessed from use */
-typedef struct R4Walk {
-    s8 b00;
-    u8 pad01[0x0B];
-    s8 b0C;
-    s8 b0D;
-    u8 pad0E;
-    s8 b0F;
-    s16 h10;
-    s16 h12;
-    s32 (*f14)();
-} R4Walk;
-s32 func_00213F70();
 typedef struct R4Fx {
     s32 on;
     s16 x4;
@@ -381,7 +390,6 @@ typedef struct R4Fx {
     float f18;
 } R4Fx;
 extern char D_00570F78[];
-s32 func_00213EF8();
 
 /* 16-byte entry of the table D_00692050 (count in D_00692450, at most 0x3F). DEBT(NAME): guessed */
 typedef struct R4Ent16 {

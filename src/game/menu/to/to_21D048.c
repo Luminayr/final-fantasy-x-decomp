@@ -1,6 +1,5 @@
 /* tu_244 0x21d048-0x21f9a8: low; ~TOBtlMakeStatusBuff (config/tu_map.tsv) */
 #define func_0021D820 _hdr_func_0021D820
-#define toTarget _hdr_toTarget
 #define MsMenuBitStatus _hdr_MsMenuBitStatus
 #define MsMenuCountStatus _hdr_MsMenuCountStatus
 #define MsMenuBitStatus2 _hdr_MsMenuBitStatus2
@@ -18,7 +17,6 @@
 #include "ffx/s4.h"
 #include "ffx/g2.h"
 #undef func_0021D820
-#undef toTarget
 #undef MsMenuBitStatus
 #undef MsMenuCountStatus
 #undef MsMenuBitStatus2
@@ -27,40 +25,6 @@
 #undef MsGetChrDist
 #undef MsGetChrCursorFlag
 
-typedef struct {
-    s16 h0;
-    u16 h2;
-    s32 w4;
-    s32 w8;
-    s32 wC;
-    s32 w10;
-    s32 pad14[0x1C];
-    u32 w84;
-    s32 w88;
-    s32 w8C;
-    u32 w90;
-    u32 w94;
-    u32 w98;
-    u32 w9C;
-    u32 wA0;
-    s32 wA4;
-    s32 wA8;
-    s16 hAC;
-    u8 padAE[2];
-    s32 ally_bits[20];
-    s16 h100;
-    u8 pad102[2];
-    s32 enemy_bits[8];
-    s16 h124;
-    s16 h126;
-    s32 *p128;
-    s16 h12C;
-    s16 h12E;
-    s16 h130;
-    s16 h132;
-} R4InitFull;
-
-extern R4InitFull toTarget;
 extern s16 D_00324348;
 extern s16 D_0032434A;
 extern s16 D_00324350;
@@ -228,12 +192,12 @@ void func_0021D7A0(int a, int b)
 {
     BattleMenuWindow *r;
 
-    func_002EF0D0(&toTarget, 0, 0x134);
-    toTarget.h0 = a;
-    toTarget.h2 = b;
+    func_002EF0D0(&toTarget, 0, sizeof(toTarget));
+    toTarget.owner = a;
+    toTarget.commandId = b;
     r = &D_003249C0[D_00325020];
     r->cursor = 0;
-    r->wC8 = 0;
+    r->targetMask = 0;
 }
 
 int func_0021D820(void)
@@ -241,54 +205,54 @@ int func_0021D820(void)
     int i;
 
     for (i = 0; i < D_00692008; i++) {
-        toTarget.w4 |= 1 << D_00692010[i];
+        toTarget.allyMask |= 1 << D_00692010[i];
     }
     for (i = 0; i < D_00692020; i++) {
-        toTarget.w8 |= 1 << D_00692028[i];
+        toTarget.enemyMask |= 1 << D_00692028[i];
     }
-    toTarget.wC = toTarget.w4 | toTarget.w8;
+    toTarget.participantMask = toTarget.allyMask | toTarget.enemyMask;
     return D_00692008 + D_00692020;
 }
 
 void TOBtlMakeTargetGroupBit(void)
 {
     s32 buf;
-    u8 *com = (u8 *)MsGetComData(toTarget.h2, &buf);
-    s32 *grp_arr = (s32 *)toTarget.pad14;
+    OfsTbl *com = MsGetComData(toTarget.commandId, &buf);
+    s32 *grp_arr = toTarget.groups;
     int grp;
     int i;
 
-    func_002EF0D0(grp_arr, 0, 0x70);
-    grp = (*(u16 *)(com + 0x1A) >> 2) & 3;
-    toTarget.w10 = grp;
+    func_002EF0D0(grp_arr, 0, sizeof(toTarget.groups));
+    grp = (com->h1A >> 2) & 3;
+    toTarget.groupMode = grp;
     switch (grp) {
     case 0:
         for (i = 0; i < 0x1C; i++) {
-            if ((toTarget.wC >> i) & 1) {
+            if ((toTarget.participantMask >> i) & 1) {
                 grp_arr[i] = 1 << i;
             }
         }
         break;
     case 2:
-        *(s32 *)((u8 *)&toTarget + 0x14) = toTarget.w4;
-        *(s32 *)((u8 *)&toTarget + 0x64) = toTarget.w8;
+        toTarget.groups[0] = toTarget.allyMask;
+        toTarget.groups[20] = toTarget.enemyMask;
         break;
     case 1:
         for (i = 0; i < 0x14; i++) {
-            if ((toTarget.w4 >> i) & 1) {
+            if ((toTarget.allyMask >> i) & 1) {
                 grp_arr[MsGetChrGroup(i)] |= 1 << i;
             }
         }
         for (i = 0x14; i < 0x1C; i++) {
-            if ((toTarget.w8 >> i) & 1) {
+            if ((toTarget.enemyMask >> i) & 1) {
                 int g = MsGetChrGroup(i) + 0x14;
 
-                ((s32 *)toTarget.pad14)[g] |= 1 << i;
+                toTarget.groups[g] |= 1 << i;
             }
         }
         break;
     case 3:
-        grp_arr[(u16)toTarget.h0] = 1 << (u16)toTarget.h0;
+        grp_arr[(u16)toTarget.owner] = 1 << (u16)toTarget.owner;
         break;
     }
 }
@@ -297,31 +261,31 @@ void TOBtlMakeTargetChrStatusBit(void)
 {
     int i;
 
-    toTarget.w84 = 0;
-    toTarget.w88 = 0;
-    toTarget.w8C = 0;
-    toTarget.w9C = 0;
-    toTarget.w98 = 0;
+    toTarget.cursorMask = 0;
+    toTarget.event1Mask = 0;
+    toTarget.event0Mask = 0;
+    toTarget.rangeMask = 0;
+    toTarget.aliveMask = 0;
     for (i = 0; i < 0x1C; i++) {
-        if ((toTarget.wC >> i) & 1) {
+        if ((toTarget.participantMask >> i) & 1) {
             if (MsGetChrCursorFlag(i) == 1) {
-                toTarget.w84 |= 1 << i;
+                toTarget.cursorMask |= 1 << i;
             }
-            switch (MsGetChrEventFlag(i, toTarget.h2)) {
+            switch (MsGetChrEventFlag(i, toTarget.commandId)) {
             case 0:
-                toTarget.w8C |= 1 << i;
+                toTarget.event0Mask |= 1 << i;
                 break;
             case 1:
-                toTarget.w88 |= 1 << i;
+                toTarget.event1Mask |= 1 << i;
                 break;
             case 2:
                 break;
             }
             if (MsGetChrDist(i) == 0) {
-                toTarget.w9C |= 1 << i;
+                toTarget.rangeMask |= 1 << i;
             }
             if (MsGetChrStatDeath(i) == 0) {
-                toTarget.w98 |= 1 << i;
+                toTarget.aliveMask |= 1 << i;
             }
         }
     }
@@ -330,30 +294,30 @@ void TOBtlMakeTargetChrStatusBit(void)
 void func_0021DBF0(void)
 {
     int buf;
-    u8 *com = (u8 *)MsGetComData(toTarget.h2, &buf);
-    u64 f = *(u16 *)(com + 0x1A); /* DEBT(TYPE): command flag word; u64 keeps the 64-bit dsrl of the last test. */
-    int one; /* DEBT(FAKE): permuter-found temp; forces the original register allocation. */
+    OfsTbl *com = MsGetComData(toTarget.commandId, &buf);
+    u64 f = com->h1A;
+    int one; /* DEBT(FAKE): preserve the 64-bit shift and branch without a sign extension */
 
     if (((u16)f >> 6) & 1) {
-        toTarget.w98 = 0xFFFFFFFF;
+        toTarget.aliveMask = 0xFFFFFFFF;
     }
-    toTarget.w9C = 0xFFFFFFFF;
+    toTarget.rangeMask = 0xFFFFFFFF;
     if (((u16)f >> 11) & 1) {
-        toTarget.wA0 |= toTarget.w88;
+        toTarget.eventMask |= toTarget.event1Mask;
     }
     if (((u16)f >> 10) & 1) {
-        toTarget.wA0 |= toTarget.w8C;
+        toTarget.eventMask |= toTarget.event0Mask;
     }
     one = 1;
     if (((u16)f >> 1) & 1) {
-        toTarget.w90 = 0xFFF00000;
+        toTarget.preferredSideMask = 0xFFF00000;
     } else {
-        toTarget.w90 = 0xFFFFF;
+        toTarget.preferredSideMask = 0xFFFFF;
     }
     if ((f >> 5) & one) {
-        toTarget.w94 = 0xFFFFFFFF;
+        toTarget.switchSideMask = 0xFFFFFFFF;
     } else {
-        toTarget.w94 = 0;
+        toTarget.switchSideMask = 0;
     }
 }
 
@@ -372,107 +336,107 @@ int TOBtlSetNextAction(int, int);
 void TOBtlMakeTargetTargetBit(void)
 {
     s32 buf;
-    u8 *com;
+    OfsTbl *com;
     int i;
     int bit;
     BattleMenuWindow *r;
 
-    func_002EF0D0(toTarget.ally_bits, 0, 0x50);
-    func_002EF0D0(toTarget.enemy_bits, 0, 0x20);
-    com = (u8 *)MsGetComData(toTarget.h2, &buf);
-    toTarget.wA4 = toTarget.w84 & toTarget.wA0 & toTarget.w98 & toTarget.w9C;
-    toTarget.hAC = 0;
-    toTarget.h100 = 0;
-    switch (toTarget.w10) {
+    func_002EF0D0(toTarget.allyGroups, 0, sizeof(toTarget.allyGroups));
+    func_002EF0D0(toTarget.enemyGroups, 0, sizeof(toTarget.enemyGroups));
+    com = MsGetComData(toTarget.commandId, &buf);
+    toTarget.eligibleMask = toTarget.cursorMask & toTarget.eventMask & toTarget.aliveMask & toTarget.rangeMask;
+    toTarget.allyCount = 0;
+    toTarget.enemyCount = 0;
+    switch (toTarget.groupMode) {
     case 0:
         for (i = 0; i < D_00692008; i++) {
-            bit = toTarget.wA4 & ((s32 *)toTarget.pad14)[D_00692010[i]];
+            bit = toTarget.eligibleMask & toTarget.groups[D_00692010[i]];
             if (bit != 0) {
-                toTarget.ally_bits[toTarget.hAC++] = bit;
+                toTarget.allyGroups[toTarget.allyCount++] = bit;
             }
         }
         for (i = 0; i < D_00692020; i++) {
-            bit = toTarget.wA4 & ((s32 *)toTarget.pad14)[D_00692028[i]];
+            bit = toTarget.eligibleMask & toTarget.groups[D_00692028[i]];
             if (bit != 0) {
-                toTarget.enemy_bits[toTarget.h100++] = bit;
+                toTarget.enemyGroups[toTarget.enemyCount++] = bit;
             }
         }
         break;
     case 2:
-        if (toTarget.wA4 & toTarget.pad14[0]) {
-            toTarget.ally_bits[0] = toTarget.wA4 & toTarget.pad14[0];
-            toTarget.hAC = 1;
+        if (toTarget.eligibleMask & toTarget.groups[0]) {
+            toTarget.allyGroups[0] = toTarget.eligibleMask & toTarget.groups[0];
+            toTarget.allyCount = 1;
         }
-        if (toTarget.wA4 & toTarget.pad14[0x14]) {
-            toTarget.enemy_bits[0] = toTarget.wA4 & toTarget.pad14[0x14];
-            toTarget.h100 = 1;
+        if (toTarget.eligibleMask & toTarget.groups[0x14]) {
+            toTarget.enemyGroups[0] = toTarget.eligibleMask & toTarget.groups[0x14];
+            toTarget.enemyCount = 1;
         }
         break;
     case 1:
         for (i = 0; i < 8; i++) {
-            if (toTarget.wA4 & ((s32 *)toTarget.pad14)[i]) {
-                toTarget.ally_bits[toTarget.hAC++] = toTarget.wA4 & ((s32 *)toTarget.pad14)[i];
+            if (toTarget.eligibleMask & toTarget.groups[i]) {
+                toTarget.allyGroups[toTarget.allyCount++] = toTarget.eligibleMask & toTarget.groups[i];
             }
         }
         for (i = 0; i < 8; i++) {
-            if (toTarget.wA4 & ((s32 *)toTarget.pad14)[i + 0x14]) {
-                toTarget.enemy_bits[toTarget.h100++] = toTarget.wA4 & ((s32 *)toTarget.pad14)[i + 0x14];
+            if (toTarget.eligibleMask & toTarget.groups[i + 0x14]) {
+                toTarget.enemyGroups[toTarget.enemyCount++] = toTarget.eligibleMask & toTarget.groups[i + 0x14];
             }
         }
         break;
     case 3:
-        if ((u16)toTarget.h0 < 0x14) {
-            toTarget.ally_bits[0] = 1 << (u16)toTarget.h0;
-            toTarget.hAC = 1;
+        if ((u16)toTarget.owner < 0x14) {
+            toTarget.allyGroups[0] = 1 << (u16)toTarget.owner;
+            toTarget.allyCount = 1;
         }
-        if ((u16)toTarget.h0 >= 0x14 && (u16)toTarget.h0 < 0x1C) {
-            toTarget.enemy_bits[0] = 1 << (u16)toTarget.h0;
-            toTarget.h100 = 1;
+        if ((u16)toTarget.owner >= 0x14 && (u16)toTarget.owner < 0x1C) {
+            toTarget.enemyGroups[0] = 1 << (u16)toTarget.owner;
+            toTarget.enemyCount = 1;
         }
         break;
     }
 
-    toTarget.h12C = 0;
-    if ((*(u16 *)(com + 0x1A) >> 1) & 1) {
-        toTarget.h130 = 1;
-        toTarget.p128 = toTarget.enemy_bits;
-        toTarget.h126 = toTarget.h100;
+    toTarget.cursor = 0;
+    if ((com->h1A >> 1) & 1) {
+        toTarget.side = 1;
+        toTarget.activeGroups = toTarget.enemyGroups;
+        toTarget.groupCount = toTarget.enemyCount;
     } else {
-        toTarget.h130 = 0;
-        toTarget.h126 = toTarget.hAC;
-        toTarget.p128 = toTarget.ally_bits;
-        if (toTarget.w10 == 0) {
-            for (i = 0; i < toTarget.h126; i++) {
-                if (toTarget.p128[i] == (1 << (u16)toTarget.h0)) {
-                    toTarget.h12C = i;
+        toTarget.side = 0;
+        toTarget.groupCount = toTarget.allyCount;
+        toTarget.activeGroups = toTarget.allyGroups;
+        if (toTarget.groupMode == 0) {
+            for (i = 0; i < toTarget.groupCount; i++) {
+                if (toTarget.activeGroups[i] == (1 << (u16)toTarget.owner)) {
+                    toTarget.cursor = i;
                     break;
                 }
             }
         }
     }
 
-    if ((*(u16 *)(com + 0x1A) >> 5) & 1) {
-        toTarget.h12E = 1;
+    if ((com->h1A >> 5) & 1) {
+        toTarget.canSwitchSide = 1;
     } else {
-        toTarget.h12E = 0;
+        toTarget.canSwitchSide = 0;
     }
 
-    toTarget.wA8 = toTarget.p128[toTarget.h12C];
-    if (toTarget.w10 == 0 || toTarget.w10 == 3) {
+    toTarget.selectedMask = toTarget.activeGroups[toTarget.cursor];
+    if (toTarget.groupMode == 0 || toTarget.groupMode == 3) {
         for (i = 0; i < 0x1C; i++) {
-            if ((toTarget.wA8 >> i) & 1) {
-                toTarget.h124 = i;
+            if ((toTarget.selectedMask >> i) & 1) {
+                toTarget.selectedId = i;
             }
         }
     } else {
-        toTarget.h124 = 0xFF;
+        toTarget.selectedId = 0xFF;
     }
 
     r = D_003249C0;
-    r[D_00325020].wC8 = toTarget.wA8;
-    r[D_00325020].hC4 = toTarget.h130;
-    r[D_00325020].hC6 = toTarget.w10;
-    r[D_00325020].cursor = toTarget.h12C;
+    r[D_00325020].targetMask = toTarget.selectedMask;
+    r[D_00325020].targetSide = toTarget.side;
+    r[D_00325020].targetMode = toTarget.groupMode;
+    r[D_00325020].cursor = toTarget.cursor;
 }
 
 void _TOBtlGetTargetPad(BattleMenuWindow *arg)
@@ -485,61 +449,61 @@ void _TOBtlGetTargetPad(BattleMenuWindow *arg)
     BattleMenuWindow *r;
 
     type = MsBattleCursorType() & 0xFF;
-    prev_idx = toTarget.h12C;
-    prev_side = toTarget.h130;
+    prev_idx = toTarget.cursor;
+    prev_side = toTarget.side;
     if (D_003238D0.h16 & tbl.v[type][0]) {
-        toTarget.h12C--;
+        toTarget.cursor--;
     }
     if (D_003238D0.h16 & tbl.v[type][1]) {
-        toTarget.h12C++;
+        toTarget.cursor++;
     }
-    if (toTarget.h12C < 0) {
-        toTarget.h12C = toTarget.h126 - 1;
+    if (toTarget.cursor < 0) {
+        toTarget.cursor = toTarget.groupCount - 1;
     }
-    if (toTarget.h12C >= toTarget.h126) {
-        toTarget.h12C = 0;
+    if (toTarget.cursor >= toTarget.groupCount) {
+        toTarget.cursor = 0;
     }
     if ((D_003238D0.h14 & tbl.v[type][2]) || (D_003238D0.h14 & tbl.v[type][3])) {
-        if (toTarget.h12E == 1) {
-            if (toTarget.h130 == 0) {
-                if (toTarget.h100 > 0) {
-                    s16 old = toTarget.h12C;
-                    toTarget.h126 = toTarget.h100;
-                    toTarget.p128 = toTarget.enemy_bits;
-                    toTarget.h12C = TOBtlSearchRevNearTarget();
-                    toTarget.h132 = old;
-                    toTarget.h130 = 1;
+        if (toTarget.canSwitchSide == 1) {
+            if (toTarget.side == 0) {
+                if (toTarget.enemyCount > 0) {
+                    s16 old = toTarget.cursor;
+                    toTarget.groupCount = toTarget.enemyCount;
+                    toTarget.activeGroups = toTarget.enemyGroups;
+                    toTarget.cursor = TOBtlSearchRevNearTarget();
+                    toTarget.previousCursor = old;
+                    toTarget.side = 1;
                 }
             } else {
-                if (toTarget.hAC > 0) {
-                    s16 old = toTarget.h12C;
-                    toTarget.h126 = toTarget.hAC;
-                    toTarget.p128 = toTarget.ally_bits;
-                    toTarget.h12C = TOBtlSearchRevNearTarget();
-                    toTarget.h132 = old;
-                    toTarget.h130 = 0;
+                if (toTarget.allyCount > 0) {
+                    s16 old = toTarget.cursor;
+                    toTarget.groupCount = toTarget.allyCount;
+                    toTarget.activeGroups = toTarget.allyGroups;
+                    toTarget.cursor = TOBtlSearchRevNearTarget();
+                    toTarget.previousCursor = old;
+                    toTarget.side = 0;
                 }
             }
         }
     }
-    if (toTarget.h12C != prev_idx || toTarget.h130 != prev_side) {
+    if (toTarget.cursor != prev_idx || toTarget.side != prev_side) {
         func_002D70D8(1);
     }
-    toTarget.wA8 = toTarget.p128[toTarget.h12C];
-    if (toTarget.w10 == 0 || toTarget.w10 == 3) {
+    toTarget.selectedMask = toTarget.activeGroups[toTarget.cursor];
+    if (toTarget.groupMode == 0 || toTarget.groupMode == 3) {
         for (i = 0; i < 0x1C; i++) {
-            if ((toTarget.wA8 >> i) & 1) {
-                toTarget.h124 = i;
+            if ((toTarget.selectedMask >> i) & 1) {
+                toTarget.selectedId = i;
             }
         }
     } else {
-        toTarget.h124 = 0xFF;
+        toTarget.selectedId = 0xFF;
     }
     r = D_003249C0;
-    r[D_00325020].cursor = toTarget.h12C;
-    r[D_00325020].wC8 = toTarget.wA8;
-    r[D_00325020].hC4 = toTarget.h130;
-    MsSetBtlTarget((u16)toTarget.h0, toTarget.wA8);
+    r[D_00325020].cursor = toTarget.cursor;
+    r[D_00325020].targetMask = toTarget.selectedMask;
+    r[D_00325020].targetSide = toTarget.side;
+    MsSetBtlTarget((u16)toTarget.owner, toTarget.selectedMask);
     if (D_003238D0.h14 & 0x40) {
         MsResetBtlTarget(arg->owner);
         TOBtlSetPrevAction();
@@ -574,9 +538,9 @@ int TOBtlSearchRevNearTarget(void)
     float best_score;
 
     func_002EF0D0(ally_center, 0, sizeof(ally_center));
-    for (i = 0; i < toTarget.hAC; i++) {
+    for (i = 0; i < toTarget.allyCount; i++) {
         for (j = 0; j < 0x14; j++) {
-            if ((toTarget.ally_bits[i] >> j) & 1) {
+            if ((toTarget.allyGroups[i] >> j) & 1) {
                 MsGetChrBtlPos(j, cur_pos);
                 ally_center[0] += cur_pos[0];
                 ally_center[1] = 0.0f;
@@ -584,14 +548,14 @@ int TOBtlSearchRevNearTarget(void)
             }
         }
     }
-    ally_center[0] /= (float)toTarget.hAC;
-    ally_center[1] /= (float)toTarget.hAC;
-    ally_center[2] /= (float)toTarget.hAC;
+    ally_center[0] /= (float)toTarget.allyCount;
+    ally_center[1] /= (float)toTarget.allyCount;
+    ally_center[2] /= (float)toTarget.allyCount;
 
     near_cnt = 0;
-    for (i = 0; i < toTarget.h100; i++) {
+    for (i = 0; i < toTarget.enemyCount; i++) {
         for (j = 0x14; j < 0x1C; j++) {
-            if ((toTarget.enemy_bits[i] >> j) & 1) {
+            if ((toTarget.enemyGroups[i] >> j) & 1) {
                 if (MsGetChrDist(j) == 0) {
                     near_cnt++;
                 }
@@ -600,9 +564,9 @@ int TOBtlSearchRevNearTarget(void)
     }
 
     func_002EF0D0(enemy_center, 0, sizeof(enemy_center));
-    for (i = 0; i < toTarget.h100; i++) {
+    for (i = 0; i < toTarget.enemyCount; i++) {
         for (j = 0x14; j < 0x1C; j++) {
-            if ((toTarget.enemy_bits[i] >> j) & 1) {
+            if ((toTarget.enemyGroups[i] >> j) & 1) {
                 if (near_cnt > 0 && MsGetChrDist(j) != 0) {
                     continue;
                 }
@@ -614,24 +578,24 @@ int TOBtlSearchRevNearTarget(void)
         }
     }
     if (near_cnt == 0) {
-        near_cnt = toTarget.h100;
+        near_cnt = toTarget.enemyCount;
     }
     enemy_center[0] /= (float)near_cnt;
     enemy_center[1] /= (float)near_cnt;
     enemy_center[2] /= (float)near_cnt;
 
-    MsGetChrBtlPos((u16)toTarget.h124, cur_pos);
-    if ((u16)toTarget.h124 < 0x14) {
+    MsGetChrBtlPos((u16)toTarget.selectedId, cur_pos);
+    if ((u16)toTarget.selectedId < 0x14) {
         dir[0] = enemy_center[0] - ally_center[0];
         dir[1] = enemy_center[1] - ally_center[1];
         dir[2] = enemy_center[2] - ally_center[2];
         start_id = 0x14;
         end_id = 0x1C;
-        cnt = toTarget.h100;
-        __builtin_memcpy(bits, toTarget.enemy_bits, 32);
-        for (i = 0; i < toTarget.h100; i++) {
+        cnt = toTarget.enemyCount;
+        __builtin_memcpy(bits, toTarget.enemyGroups, 32);
+        for (i = 0; i < toTarget.enemyCount; i++) {
             for (j = 0x14; j < 0x1C; j++) {
-                if ((toTarget.enemy_bits[i] >> j) & 1) {
+                if ((toTarget.enemyGroups[i] >> j) & 1) {
                     float d;
                     MsGetChrBtlPos(j, tmp_pos);
                     tmp_pos[0] -= cur_pos[0];
@@ -652,14 +616,14 @@ int TOBtlSearchRevNearTarget(void)
         dir[2] = ally_center[2] - enemy_center[2];
         start_id = 0;
         end_id = 0x14;
-        cnt = toTarget.hAC;
+        cnt = toTarget.allyCount;
         {
             typedef struct { u64 d[10]; } Copy80;
-            *(Copy80 *)bits = *(Copy80 *)toTarget.ally_bits;
+            *(Copy80 *)bits = *(Copy80 *)toTarget.allyGroups;
         }
-        for (i = 0; i < toTarget.hAC; i++) {
+        for (i = 0; i < toTarget.allyCount; i++) {
             for (j = 0; j < 0x14; j++) {
-                if ((toTarget.ally_bits[i] >> j) & 1) {
+                if ((toTarget.allyGroups[i] >> j) & 1) {
                     float d;
                     MsGetChrBtlPos(j, tmp_pos);
                     tmp_pos[0] -= cur_pos[0];
@@ -711,22 +675,6 @@ int TOBtlSearchRevNearTarget(void)
     return best_idx;
 }
 
-typedef struct {
-    s16 h00;
-    s16 h02;
-    s16 h04[4];
-    u16 h0C[4];
-    u16 h14;
-    s16 h16;
-    s16 h18;
-    s16 h1A;
-    s32 w1C;
-    s16 h20;
-    s16 h22;
-} CursorSaveSlot;
-
-extern u8 D_006906A0[];
-extern CursorSaveSlot D_006906B8[][10];
 
 void func_0021ECC0(void)
 {
@@ -737,20 +685,20 @@ void func_0021ECC0(void)
         return;
     }
     for (i = 0; i <= D_00325020; i++) {
-        D_006906B8[D_003252A4][i].h00 = D_003249C0[i].b2;
-        D_006906B8[D_003252A4][i].h02 = D_003249C0[i].selectionCount;
+        D_006906B8[D_003252A4][i].isTarget = D_003249C0[i].isTarget;
+        D_006906B8[D_003252A4][i].selectionCount = D_003249C0[i].selectionCount;
         for (j = 0; j < D_003249C0[i].selectionCount; j++) {
-            D_006906B8[D_003252A4][i].h04[j] = D_003249C0[i].selectedRows[j];
-            D_006906B8[D_003252A4][i].h0C[j] = D_003249C0[i].selectedItems[j];
+            D_006906B8[D_003252A4][i].selectedRows[j] = D_003249C0[i].selectedRows[j];
+            D_006906B8[D_003252A4][i].selectedItems[j] = D_003249C0[i].selectedItems[j];
         }
         {
             BattleMenuWindow *src = &D_003249C0[i];
-            D_006906B8[D_003252A4][i].h14 = src->commandId;
-            D_006906B8[D_003252A4][i].w1C = src->wC8;
-            D_006906B8[D_003252A4][i].h18 = src->hC4;
-            D_006906B8[D_003252A4][i].h1A = src->hC6;
-            D_006906B8[D_003252A4][i].h20 = src->cursor;
-            D_006906B8[D_003252A4][i].h16 = src->top;
+            D_006906B8[D_003252A4][i].commandId = src->commandId;
+            D_006906B8[D_003252A4][i].targetMask = src->targetMask;
+            D_006906B8[D_003252A4][i].targetSide = src->targetSide;
+            D_006906B8[D_003252A4][i].targetMode = src->targetMode;
+            D_006906B8[D_003252A4][i].cursor = src->cursor;
+            D_006906B8[D_003252A4][i].top = src->top;
         }
     }
     D_006906A0[D_003252A4] = 1;
@@ -762,22 +710,22 @@ void TOBtlSetDefaultCursorPos(void)
     int found = 0;
     int i, j;
 
-    if (windows[D_00325020].commandId != D_006906B8[D_003252A4][D_00325020].h14) {
+    if (windows[D_00325020].commandId != D_006906B8[D_003252A4][D_00325020].commandId) {
         return;
     }
-    if (windows[D_00325020].b2 == 0) {
+    if (windows[D_00325020].isTarget == 0) {
         for (i = 0; i < windows[D_00325020].count; i++) {
-            if (D_006906B8[D_003252A4][D_00325020].h0C[windows[D_00325020].selectionIndex] ==
+            if (D_006906B8[D_003252A4][D_00325020].selectedItems[windows[D_00325020].selectionIndex] ==
                 windows[D_00325020].items[i]) {
                 found = 1;
                 break;
             }
         }
         if (found == 1) {
-            D_003249C0[D_00325020].b2 = D_006906B8[D_003252A4][D_00325020].h00;
+            D_003249C0[D_00325020].isTarget = D_006906B8[D_003252A4][D_00325020].isTarget;
             D_003249C0[D_00325020].selectedRows[D_003249C0[D_00325020].selectionIndex] = i;
-            D_003249C0[D_00325020].selectedItems[D_003249C0[D_00325020].selectionIndex] = D_006906B8[D_003252A4][D_00325020].h0C[D_003249C0[i].selectionIndex];
-            D_003249C0[D_00325020].commandId = D_006906B8[D_003252A4][D_00325020].h14;
+            D_003249C0[D_00325020].selectedItems[D_003249C0[D_00325020].selectionIndex] = D_006906B8[D_003252A4][D_00325020].selectedItems[D_003249C0[i].selectionIndex];
+            D_003249C0[D_00325020].commandId = D_006906B8[D_003252A4][D_00325020].commandId;
             {
                 BattleMenuWindow *cur = &D_003249C0[D_00325020];
                 cur->top = (i / cur->cols) * cur->cols - cur->cols;
@@ -795,91 +743,91 @@ void TOBtlSetDefaultCursorPos(void)
             {
                 BattleMenuWindow *cur2 = &D_003249C0[D_00325020];
                 cur2->cursor = i;
-                cur2->wC8 = D_006906B8[D_003252A4][D_00325020].w1C;
+                cur2->targetMask = D_006906B8[D_003252A4][D_00325020].targetMask;
             }
         } else {
             D_003249C0[D_00325020].cursor = 0;
             D_003249C0[D_00325020].top = 0;
         }
     }
-    if (D_003249C0[D_00325020].b2 == 1) {
-        if (D_006906B8[D_003252A4][D_00325020].w1C != 0) {
-            switch (D_006906B8[D_003252A4][D_00325020].h1A) {
+    if (D_003249C0[D_00325020].isTarget == 1) {
+        if (D_006906B8[D_003252A4][D_00325020].targetMask != 0) {
+            switch (D_006906B8[D_003252A4][D_00325020].targetMode) {
             case 0:
-                if (D_006906B8[D_003252A4][D_00325020].h18 == 0) {
+                if (D_006906B8[D_003252A4][D_00325020].targetSide == 0) {
                     for (i = 0; i < 0x14; i++) {
-                        if (toTarget.ally_bits[i] == D_006906B8[D_003252A4][D_00325020].w1C) {
-                            toTarget.wA8 = toTarget.ally_bits[i];
-                            toTarget.h12C = i;
-                            toTarget.h130 = 0;
+                        if (toTarget.allyGroups[i] == D_006906B8[D_003252A4][D_00325020].targetMask) {
+                            toTarget.selectedMask = toTarget.allyGroups[i];
+                            toTarget.cursor = i;
+                            toTarget.side = 0;
                             for (j = 0; j < 0x14; j++) {
-                                if ((toTarget.wA8 >> j) & 1) {
-                                    toTarget.h124 = j;
+                                if ((toTarget.selectedMask >> j) & 1) {
+                                    toTarget.selectedId = j;
                                 }
                             }
-                            toTarget.h126 = toTarget.hAC;
-                            toTarget.p128 = toTarget.ally_bits;
+                            toTarget.groupCount = toTarget.allyCount;
+                            toTarget.activeGroups = toTarget.allyGroups;
                             break;
                         }
                     }
                 } else {
                     for (i = 0; i < 8; i++) {
-                        if (toTarget.enemy_bits[i] == D_006906B8[D_003252A4][D_00325020].w1C) {
-                            toTarget.wA8 = toTarget.enemy_bits[i];
-                            toTarget.h130 = 1;
-                            toTarget.h12C = i;
+                        if (toTarget.enemyGroups[i] == D_006906B8[D_003252A4][D_00325020].targetMask) {
+                            toTarget.selectedMask = toTarget.enemyGroups[i];
+                            toTarget.side = 1;
+                            toTarget.cursor = i;
                             for (j = 0x14; j < 0x1C; j++) {
-                                if ((toTarget.wA8 >> j) & 1) {
-                                    toTarget.h124 = j;
+                                if ((toTarget.selectedMask >> j) & 1) {
+                                    toTarget.selectedId = j;
                                 }
                             }
-                            toTarget.h126 = toTarget.h100;
-                            toTarget.p128 = toTarget.enemy_bits;
+                            toTarget.groupCount = toTarget.enemyCount;
+                            toTarget.activeGroups = toTarget.enemyGroups;
                             break;
                         }
                     }
                 }
                 break;
             case 2:
-                if (D_006906B8[D_003252A4][D_00325020].h18 == 0) {
-                    toTarget.wA8 = toTarget.ally_bits[0];
-                    toTarget.h126 = toTarget.hAC;
-                    toTarget.h124 = 0xFF;
-                    toTarget.p128 = toTarget.ally_bits;
-                    toTarget.h12C = 0;
-                    toTarget.h130 = 0;
+                if (D_006906B8[D_003252A4][D_00325020].targetSide == 0) {
+                    toTarget.selectedMask = toTarget.allyGroups[0];
+                    toTarget.groupCount = toTarget.allyCount;
+                    toTarget.selectedId = 0xFF;
+                    toTarget.activeGroups = toTarget.allyGroups;
+                    toTarget.cursor = 0;
+                    toTarget.side = 0;
                 } else {
-                    s32 b = toTarget.enemy_bits[0];
-                    toTarget.h130 = 1;
-                    toTarget.h126 = toTarget.h100;
-                    toTarget.wA8 = b;
-                    toTarget.h124 = 0xFF;
-                    toTarget.p128 = toTarget.enemy_bits;
-                    toTarget.h12C = 0;
+                    s32 b = toTarget.enemyGroups[0];
+                    toTarget.side = 1;
+                    toTarget.groupCount = toTarget.enemyCount;
+                    toTarget.selectedMask = b;
+                    toTarget.selectedId = 0xFF;
+                    toTarget.activeGroups = toTarget.enemyGroups;
+                    toTarget.cursor = 0;
                 }
                 break;
             case 1:
-                if (D_006906B8[D_003252A4][D_00325020].h18 == 0) {
-                    for (i = 0; i < toTarget.hAC; i++) {
-                        if (D_006906B8[D_003252A4][D_00325020].w1C & toTarget.ally_bits[i]) {
-                            toTarget.h12C = i;
-                            toTarget.h126 = toTarget.hAC;
-                            toTarget.wA8 = toTarget.ally_bits[i];
-                            toTarget.h124 = 0xFF;
-                            toTarget.p128 = toTarget.ally_bits;
-                            toTarget.h130 = 0;
+                if (D_006906B8[D_003252A4][D_00325020].targetSide == 0) {
+                    for (i = 0; i < toTarget.allyCount; i++) {
+                        if (D_006906B8[D_003252A4][D_00325020].targetMask & toTarget.allyGroups[i]) {
+                            toTarget.cursor = i;
+                            toTarget.groupCount = toTarget.allyCount;
+                            toTarget.selectedMask = toTarget.allyGroups[i];
+                            toTarget.selectedId = 0xFF;
+                            toTarget.activeGroups = toTarget.allyGroups;
+                            toTarget.side = 0;
                             break;
                         }
                     }
                 } else {
-                    for (i = 0; i < toTarget.h100; i++) {
-                        if (D_006906B8[D_003252A4][D_00325020].w1C & toTarget.enemy_bits[i]) {
-                            toTarget.h130 = 1;
-                            toTarget.h12C = i;
-                            toTarget.wA8 = toTarget.enemy_bits[i];
-                            toTarget.h124 = 0xFF;
-                            toTarget.p128 = toTarget.enemy_bits;
-                            toTarget.h126 = toTarget.h100;
+                    for (i = 0; i < toTarget.enemyCount; i++) {
+                        if (D_006906B8[D_003252A4][D_00325020].targetMask & toTarget.enemyGroups[i]) {
+                            toTarget.side = 1;
+                            toTarget.cursor = i;
+                            toTarget.selectedMask = toTarget.enemyGroups[i];
+                            toTarget.selectedId = 0xFF;
+                            toTarget.activeGroups = toTarget.enemyGroups;
+                            toTarget.groupCount = toTarget.enemyCount;
                             break;
                         }
                     }

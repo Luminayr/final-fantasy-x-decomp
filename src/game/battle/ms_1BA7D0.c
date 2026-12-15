@@ -215,9 +215,9 @@ void MsSetRamChrParam(int chr_id)
     sub->f94 = MsCheckRange(sub->f94, 0, sub->f58);
 }
 
-void func_001BADA8(int a, int b, PairU16 *src) {
-    D_003172F0.slot[a].id = b;
-    D_003172F0.slot[a].val = src[b].v;
+void func_001BADA8(int slot, int id, const s32 *ctb) {
+    D_003172F0.turnOrder[slot].id = id;
+    D_003172F0.turnOrder[slot].value = (u16)ctb[id];
 }
 
 void func_001BADD8(int id, int a1, s32 *a2, u8 *a3, u8 *a4) {
@@ -237,9 +237,9 @@ extern void MsOrderInit(void);
 extern void MsOrderRegist(int);
 extern u8 *MsOrderCalc(s32 *);
 extern u8 D_00318810[];
-extern u8 D_00317420[];
+extern CtbListEntry D_00317420[32]; /* D_003172F0.turnOrder */
 
-void *MsGetCTBlist(s32 *out_cnt)
+CtbListEntry *MsGetCTBlist(s32 *out_cnt)
 {
     s32 ctb[0x20];
     u8 spd[0x20];
@@ -273,7 +273,7 @@ void *MsGetCTBlist(s32 *out_cnt)
     ord_idx = 0;
     slot = 0;
     if (act_id >= 0 && ctb[act_id] >= 0) {
-        func_001BADA8(0, act_id, (void *)ctb);
+        func_001BADA8(0, act_id, ctb);
         slot = 1;
         MsCalcDamageCTB(D_00318810, ctb, cost, spd, slw);
         func_001BADD8(act_id, cost, ctb, spd, slw);
@@ -301,7 +301,7 @@ void *MsGetCTBlist(s32 *out_cnt)
             }
             ord_idx = 0;
         }
-        func_001BADA8(slot, ord_list[ord_idx], (void *)ctb);
+        func_001BADA8(slot, ord_list[ord_idx], ctb);
         slot++;
         func_001BADD8(ord_list[ord_idx], 3, ctb, spd, slw);
         ord_idx++;
@@ -309,8 +309,8 @@ void *MsGetCTBlist(s32 *out_cnt)
     }
 
     for (; slot < 0x20; slot++) {
-        D_003172F0.slot[slot].id = -1;
-        D_003172F0.slot[slot].val = 0;
+        D_003172F0.turnOrder[slot].id = -1;
+        D_003172F0.turnOrder[slot].value = 0;
     }
     if (out_cnt != 0) {
         *out_cnt = 0x20;

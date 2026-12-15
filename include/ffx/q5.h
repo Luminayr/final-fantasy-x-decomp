@@ -427,8 +427,6 @@ void TOSetExeMessageWindowArea(int a);
 
 extern s32 D_003249A0;
 
-int func_00214028();
-
 extern char D_00570F80[];
 
 extern s16 D_00692656;

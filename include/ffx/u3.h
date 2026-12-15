@@ -32,11 +32,6 @@ void func_001FA548(int x, int y, int w, int h);
 void func_00237818(void);
 void func_0022FB10(void);
 void TOMenuExecLayerHandle(int a, int b, int c);
-/* 4-step walk offsets (D_00570D10, rodata), copied to the stack by func_00213F70 */
-typedef struct U3Step4 {
-    s8 d[4];
-} U3Step4;
-extern U3Step4 D_00570D10;
 
 /* ASCII 0x20..0x7A -> 2-byte game charset table at 0x003248C0 ({prefix, code}; prefix 0 = one byte).
  * splat split the data at 0x003248C1, so the table is reached through that label. DEBT(CAST) */

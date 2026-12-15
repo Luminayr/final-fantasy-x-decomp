@@ -3070,8 +3070,6 @@ typedef struct Obj1A { u8 pad0[0x1A]; u16 f1A; } Obj1A;
 
 typedef struct Obj1CD860 { u8 padx[0xC4C]; Sub1C *fC4C; } Obj1CD860;
 
-typedef struct PairU16 { u16 v; u16 pad; } PairU16;
-
 typedef struct MsScreen {
     float f00, f04, f08, f0C;
     float f10, f14, f18, f1C;
@@ -3158,6 +3156,12 @@ typedef struct CmdEnt {
     s32 a;
     s32 b;
 } CmdEnt;
+
+typedef struct CtbListEntry {
+    s8 id; /* -1 for an empty slot */
+    u8 pad1;
+    u16 value;
+} CtbListEntry;
 
 /* Game/system work area at D_003172F0 (0x2148 bytes).
    DEBT(NAME): was "SysCfg" (w4) and "GameState" (w5) for the same global; merged. Member names are offset
@@ -3255,7 +3259,7 @@ typedef struct GameState {
     s16 *p120;
     u8 pad124[0x12C - 0x124];
     u8 *p12C;
-    struct { s8 id; u8 pad1; s16 val; } slot[32]; /* 0x130 (MsGetCTBlist order, -1 = empty); DEBT(TYPE): length = distance to ent8 */
+    CtbListEntry turnOrder[32]; /* 0x130, returned by MsGetCTBlist */
     GsEnt8 ent8[62];
     GsEnt48 ent48[62];
     s8 f1510;
@@ -3499,16 +3503,21 @@ typedef struct TextItem {
     u8 f13;
 } TextItem;
 
-/* Small frame-counter record (c_213EF8). DEBT(NAME): all names guessed. */
-typedef struct FrameCounter {
-    /* 0x00 */ u8 active;
-    /* 0x01 */ u8 pad01[0xB];
-    /* 0x0C */ s8 level;
-    /* 0x0D */ u8 pad0D[2];
-    /* 0x0F */ s8 frame;
-    /* 0x10 */ u8 pad10[4];
-    /* 0x14 */ s32 (*value)(); /* next step handler (same record as R4Walk, f14) */
-} FrameCounter;
+/* CTB window rows move horizontally and vertically in four-frame steps. */
+typedef struct CtbWindowEntry {
+    s8 active, id;
+    u8 pad2[2];
+    s32 displayedCtb, targetCtb;
+    s8 targetRow, previousRow;
+    u8 flags;
+    s8 frame;
+    s16 x, y;
+    int (*step)(struct CtbWindowEntry *entry);
+} CtbWindowEntry;
+
+typedef struct CtbSlideSteps {
+    s8 dx[4];
+} CtbSlideSteps;
 
 
 /* ======== types from the 0x2237B0-0x24CC70 UI/menu state handlers (w7) ======== */
@@ -5414,7 +5423,7 @@ typedef int (*BattleMenuCallback)(BattleMenuWindow *window);
 struct BattleMenuWindow {
     u8 b0;
     s8 state;
-    s8 b2;
+    s8 isTarget;
     u8 pad03[3];
     s16 kind;
     s16 owner;
@@ -5449,8 +5458,8 @@ struct BattleMenuWindow {
     s32 nlabels;
     u8 *label[2];
     u8 padAC[0xC4 - 0xAC];
-    s16 hC4, hC6;
-    s32 wC8;
+    s16 targetSide, targetMode;
+    s32 targetMask;
 };
 
 #endif /* FFX_TYPES_H */

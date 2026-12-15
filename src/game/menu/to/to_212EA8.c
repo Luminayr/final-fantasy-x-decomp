@@ -104,28 +104,11 @@ int func_002130F8(BattleMenuWindow *o)
     return 0;
 }
 
-typedef struct CtbWindowEntry {
-    s8 active, id;
-    u8 pad2[2];
-    s32 value4, value8;
-    u8 orderC, orderD, flags, padF;
-    s16 x, y;
-    int (*state)();
-} CtbWindowEntry;
-typedef struct CtbListEntry {
-    s8 id, pad;
-    u16 value;
-} CtbListEntry;
-
 extern s16 D_0032498C, D_0032498E, D_00324988, D_0032498A;
 extern u8 D_00324990;
 extern s32 D_006902BC;
 extern CtbWindowEntry D_00690340[32];
 extern CtbWindowEntry *D_006902C0[32];
-CtbListEntry *MsGetCTBlist(int *);
-int func_00213E80(R4Walk *o);
-int func_00213FF0(FrameCounter *c);
-
 void TOBtlInitCtbWindow(void)
 {
     int count;
@@ -138,21 +121,21 @@ void TOBtlInitCtbWindow(void)
     D_00324988 = 0;
     D_0032498A = 0;
     D_006902BC = 0;
-    func_002EF0D0(D_00690340, 0, 0x300);
-    func_002EF0D0(D_006902C0, 0, 0x80);
+    func_002EF0D0(D_00690340, 0, sizeof(D_00690340));
+    func_002EF0D0(D_006902C0, 0, sizeof(D_006902C0));
     src = MsGetCTBlist(&count);
     dst = D_00690340;
     for (i = 0; i < 16; i++) {
         dst->active = 1;
         dst->id = src->id;
-        dst->value4 = src->value;
-        dst->value8 = src->value;
-        dst->orderC = i;
-        dst->orderD = i;
+        dst->displayedCtb = src->value;
+        dst->targetCtb = src->value;
+        dst->targetRow = i;
+        dst->previousRow = i;
         dst->flags = 0;
         dst->x = 0;
         dst->y = i * 22;
-        dst->state = 0;
+        dst->step = 0;
         src++;
         dst++;
     }
@@ -181,37 +164,37 @@ void TOBtlCtrlCtbWindow(int a0, int mask)
         for (i = 0; i < 16; i++) {
             D_006902C0[i]->active = 1;
             D_006902C0[i]->y = i * 22;
-            D_006902C0[i]->value4 = D_006902C0[i]->value8;
+            D_006902C0[i]->displayedCtb = D_006902C0[i]->targetCtb;
             D_006902C0[i]->x = 0;
-            D_006902C0[i]->padF = 0;
-            D_006902C0[i]->state = 0;
+            D_006902C0[i]->frame = 0;
+            D_006902C0[i]->step = 0;
         }
         for (i = 16; i < 32; i++) {
             if (D_006902C0[i] != 0) {
                 D_006902C0[i]->active = 0;
-                D_006902C0[i]->value4 = D_006902C0[i]->value8;
+                D_006902C0[i]->displayedCtb = D_006902C0[i]->targetCtb;
                 D_006902C0[i]->x = 0;
                 D_006902C0[i]->y = 0;
-                D_006902C0[i]->padF = 0;
-                D_006902C0[i]->state = 0;
+                D_006902C0[i]->frame = 0;
+                D_006902C0[i]->step = 0;
                 D_006902C0[i] = 0;
             }
         }
-        func_002EF0D0(tmp, 0, 0x80);
+        func_002EF0D0(tmp, 0, sizeof(tmp));
         for (i = 0; i < 16; i++) {
             for (j = 0; j < 16; j++) {
                 if (tmp[j] == 0 && D_006902C0[i]->id == src[j].id) {
                     tmp[j] = D_006902C0[i];
-                    D_006902C0[i]->orderD = D_006902C0[i]->orderC;
-                    tmp[j]->orderC = j;
+                    D_006902C0[i]->previousRow = D_006902C0[i]->targetRow;
+                    tmp[j]->targetRow = j;
                     D_006902C0[i] = 0;
-                    tmp[j]->value8 = src[j].value;
+                    tmp[j]->targetCtb = src[j].value;
                     if (i == j) {
-                        tmp[j]->state = 0;
+                        tmp[j]->step = 0;
                     } else if ((mask >> tmp[j]->id) & 1) {
-                        tmp[j]->state = (int (*)())func_00213E80;
+                        tmp[j]->step = func_00213E80;
                     } else {
-                        tmp[j]->state = (int (*)())func_00213FF0;
+                        tmp[j]->step = func_00213FF0;
                     }
                     break;
                 }
@@ -221,14 +204,14 @@ void TOBtlCtrlCtbWindow(int a0, int mask)
         for (i = 0; i < 16; i++) {
             if (D_006902C0[i] != 0) {
                 tmp[k] = D_006902C0[i];
-                D_006902C0[i]->orderD = D_006902C0[i]->orderC;
-                tmp[k]->orderC = k;
+                D_006902C0[i]->previousRow = D_006902C0[i]->targetRow;
+                tmp[k]->targetRow = k;
                 D_006902C0[i] = 0;
-                tmp[k]->value8 = src[i].value;
+                tmp[k]->targetCtb = src[i].value;
                 if ((mask >> tmp[k]->id) & 1) {
-                    tmp[k]->state = (int (*)())func_00213E80;
+                    tmp[k]->step = func_00213E80;
                 } else {
-                    tmp[k]->state = (int (*)())func_00213FF0;
+                    tmp[k]->step = func_00213FF0;
                 }
                 k++;
             }
@@ -241,18 +224,18 @@ void TOBtlCtrlCtbWindow(int a0, int mask)
                         break;
                     }
                 }
-                D_00690340[j].orderC = i;
+                D_00690340[j].targetRow = i;
                 D_00690340[j].active = 1;
-                D_00690340[j].orderD = k;
+                D_00690340[j].previousRow = k;
                 D_00690340[j].id = src[i].id;
-                D_00690340[j].value4 = src[i].value;
-                D_00690340[j].value8 = src[i].value;
+                D_00690340[j].displayedCtb = src[i].value;
+                D_00690340[j].targetCtb = src[i].value;
                 D_00690340[j].y = k * 22;
                 D_00690340[j].x = 0;
                 if ((mask >> D_00690340[j].id) & 1) {
-                    D_00690340[j].state = (int (*)())func_00213E80;
+                    D_00690340[j].step = func_00213E80;
                 } else {
-                    D_00690340[j].state = (int (*)())func_00213FF0;
+                    D_00690340[j].step = func_00213FF0;
                 }
                 tmp[i] = &D_00690340[j];
                 k++;
@@ -261,22 +244,22 @@ void TOBtlCtrlCtbWindow(int a0, int mask)
         __builtin_memcpy(D_006902C0, tmp, 0x80);
     }
     for (i = 0; i < 32; i++) {
-        if (D_006902C0[i] != 0 && D_006902C0[i]->state != 0) {
-            D_006902C0[i]->state(D_006902C0[i]);
+        if (D_006902C0[i] != 0 && D_006902C0[i]->step != 0) {
+            D_006902C0[i]->step(D_006902C0[i]);
         }
     }
     for (i = 0; i < 32; i++) {
-        if (D_006902C0[i] != 0 && D_006902C0[i]->value8 != D_006902C0[i]->value4) {
-            if (D_006902C0[i]->value8 < D_006902C0[i]->value4) {
-                D_006902C0[i]->value4 -= 3;
-                if (D_006902C0[i]->value8 >= D_006902C0[i]->value4) {
-                    D_006902C0[i]->value4 = D_006902C0[i]->value8;
+        if (D_006902C0[i] != 0 && D_006902C0[i]->targetCtb != D_006902C0[i]->displayedCtb) {
+            if (D_006902C0[i]->targetCtb < D_006902C0[i]->displayedCtb) {
+                D_006902C0[i]->displayedCtb -= 3;
+                if (D_006902C0[i]->targetCtb >= D_006902C0[i]->displayedCtb) {
+                    D_006902C0[i]->displayedCtb = D_006902C0[i]->targetCtb;
                 }
             }
-            if (D_006902C0[i]->value8 > D_006902C0[i]->value4) {
-                D_006902C0[i]->value4 += 3;
-                if (D_006902C0[i]->value8 <= D_006902C0[i]->value4) {
-                    D_006902C0[i]->value4 = D_006902C0[i]->value8;
+            if (D_006902C0[i]->targetCtb > D_006902C0[i]->displayedCtb) {
+                D_006902C0[i]->displayedCtb += 3;
+                if (D_006902C0[i]->targetCtb <= D_006902C0[i]->displayedCtb) {
+                    D_006902C0[i]->displayedCtb = D_006902C0[i]->targetCtb;
                 }
             }
         }
@@ -331,22 +314,22 @@ void TOBtlDrawCtbWindow(int x, int y)
         if (e != 0) {
             px = x + e->x + 8;
             py = y + e->y + D_0032498A;
-            if ((void *)e->state != (void *)func_00213EF8) {
+            if (e->step != func_00213EF8) {
                 if (i == 0) {
                     TOMkpShapeXY(0x1D8, px, py);
                 }
-                TODrawBtlCtbParts((s8)D_006902C0[i]->id, D_006902C0[i]->value4, px, py);
+                TODrawBtlCtbParts(D_006902C0[i]->id, D_006902C0[i]->displayedCtb, px, py);
             }
         }
     }
-    if (D_003249C0[(s8)D_00325020].b2 == 1) {
+    if (D_003249C0[(s8)D_00325020].isTarget == 1) {
         TODrawScissorXYWH(x - 0x1E, y, 0x58, 0xAE);
         px = x;
         for (i = 0; i < 16; i++) {
             py = y + D_006902C0[i]->y + D_0032498A;
-            if ((D_006902BC >> (s8)D_006902C0[i]->id) & 1) {
+            if ((D_006902BC >> D_006902C0[i]->id) & 1) {
                 TOMkpShapeXY(0x1D6, x + px + 8, y);
-                if ((s8)D_006902C0[i]->id >= 0x14) {
+                if (D_006902C0[i]->id >= 0x14) {
                     func_001FE240(0x1AD, px, py, D_003241D4, D_003241D4);
                 } else {
                     func_001FE240(0x1AD, px, py, D_003241D0, D_003241D0);
@@ -420,80 +403,80 @@ void TODrawBtlCtbParts(int id, int val, int x, int y)
     }
 }
 
-int func_00213E80(R4Walk *o)
+int func_00213E80(CtbWindowEntry *o)
 {
-    R4S4 t = D_00570D08;
+    CtbSlideSteps t = D_00570D08;
 
-    o->h10 += t.c[o->b0F];
-    o->b0F++;
-    if (o->b0F >= 4) {
-        o->b0F = 0;
-        o->f14 = func_00213EF8;
+    o->x += t.dx[o->frame];
+    o->frame++;
+    if (o->frame >= 4) {
+        o->frame = 0;
+        o->step = func_00213EF8;
     }
     return 0;
 }
 
-int func_00213EF8(R4Walk *o)
+int func_00213EF8(CtbWindowEntry *o)
 {
-    int d = (o->b0C - o->b0D) * 22;
+    int d = (o->targetRow - o->previousRow) * 22;
 
-    o->b0F++;
-    o->h12 += d / 4;
-    if (o->b0F >= 4) {
-        o->b0F = 0;
-        o->f14 = func_00213F70;
-        o->h12 = o->b0C * 22;
+    o->frame++;
+    o->y += d / 4;
+    if (o->frame >= 4) {
+        o->frame = 0;
+        o->step = func_00213F70;
+        o->y = o->targetRow * 22;
     }
     return 0;
 }
 
-s32 func_00213F70(R4Walk *o)
+s32 func_00213F70(CtbWindowEntry *o)
 {
-    U3Step4 t = D_00570D10;
+    CtbSlideSteps t = D_00570D10;
 
-    o->h10 += t.d[o->b0F];
-    o->b0F++;
-    if (o->b0F >= 4) {
-        o->b0F = 0;
-        o->f14 = 0;
-        if (o->b0C >= 16) {
-            o->b00 = 0;
+    o->x += t.dx[o->frame];
+    o->frame++;
+    if (o->frame >= 4) {
+        o->frame = 0;
+        o->step = 0;
+        if (o->targetRow >= 16) {
+            o->active = 0;
         }
     }
     return 0;
 }
 
-int func_00213FF0(FrameCounter *c)
+int func_00213FF0(CtbWindowEntry *c)
 {
     c->frame++;
     if (c->frame >= 4) {
         c->frame = 0;
-        c->value = func_00214028;
+        c->step = func_00214028;
     }
     return 0;
 }
 
-int func_00214028(R4Walk *o)
+int func_00214028(CtbWindowEntry *o)
 {
-    int d = (o->b0C - o->b0D) * 22;
+    int d = (o->targetRow - o->previousRow) * 22;
 
-    o->b0F++;
-    o->h12 += d / 4;
-    if (o->b0F >= 4) {
-        o->b0F = 0;
-        o->f14 = func_002140A0;
-        o->h12 = o->b0C * 22;
+    o->frame++;
+    o->y += d / 4;
+    if (o->frame >= 4) {
+        o->frame = 0;
+        o->step = func_002140A0;
+        o->y = o->targetRow * 22;
     }
     return 0;
 }
 
-int func_002140A0(FrameCounter *c)
+int func_002140A0(CtbWindowEntry *c)
 {
     c->frame++;
     if (c->frame >= 4) {
         c->frame = 0;
-        c->value = 0;
-        if (c->level >= 0x10) {
+        c->step = 0;
+        if (c->targetRow >= 0x10) {
             c->active = 0;
         }
     }
