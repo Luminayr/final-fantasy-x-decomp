@@ -306,7 +306,7 @@ int AtelGetGuideMapActorInfo(int idx, GuideMapActorInfo *out)
 
             res = (a->flags34.u >> 27) & 1;
             out->id = id;
-            overrideFlags = (s32)a->wBC;
+            overrideFlags = (s32)a->guideMapFlagsOverride;
             if (overrideFlags < 0) {
                 flags = overrideFlags & 0x7FFFFFFF;
             }
@@ -808,7 +808,7 @@ void TkChSetBattleChrNum(Actor *a)
     s32 v;
 
     if (a->character != 0) {
-        v = a->w40;
+        v = a->boundPcId;
         if (v == -1) {
             v = 0xFF;
         }

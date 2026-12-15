@@ -220,7 +220,7 @@ int func_0013AF90(int id) {
     int i;
 
     for (i = 0; i < n; i++) {
-        if (id == AtelGetBasicWork(i)->w40) {
+        if (id == AtelGetBasicWork(i)->boundPcId) {
             return i;
         }
     }
@@ -246,7 +246,7 @@ int func_0013B008(int v) {
 }
 
 int func_0013B068(Actor *a) {
-    return a->w40;
+    return a->boundPcId;
 }
 
 int AtelGetBindPCFromID(int id) {

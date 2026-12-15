@@ -517,11 +517,11 @@ AtelSignal *func_0013D7A8(Actor *a, ActorBind *op) {
 }
 
 float func_0013D818(Actor *a) {
-    return a->f94 * D_0058E590;
+    return a->frameScale * D_0058E590;
 }
 
 void func_0013D830(int id, float f) {
-    AtelGetBasicWork(id)->f94 = f;
+    AtelGetBasicWork(id)->frameScale = f;
 }
 
 void func_0013D858(float f) {
@@ -590,7 +590,7 @@ void func_0013DA08(Actor *a, ActorBind *op)
     st->pz = st->z;
     if (a->bindingType == ATEL_BIND_CHARACTER && a->character != 0) {
         Ch_GetPos(a->character, &st->x, &st->y, &st->z);
-        a->config.bytes.bAC = func_00110560(a->character);
+        a->config.bytes.savedFieldMode = func_00110560(a->character);
     }
     g = D_0058E3D8;
     if (a->id == g->controlledActorId) {

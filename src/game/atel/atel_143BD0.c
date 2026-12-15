@@ -375,14 +375,14 @@ void AtelInitBasicWork(AtelBasicInitInfo *arg, int clearMyWork)
     a->flags38.bits.b10 = 0;
     a->flags38.bits.b11 = 0;
     a->flags38.bits.b12 = 0;
-    a->b33 = 0;
+    a->eventLinkFlags = 0;
     a->slotIdx = 0;
     a->signals.prev = 0;
     a->signals.first = 0;
     a->freeSignals.prev = 0;
     a->freeSignals.next = 0;
     a->activeSignal = 0;
-    a->wBC = 0;
+    a->guideMapFlagsOverride = 0;
     if (D_0058E3D8->controllerId < 2) {
         a->flags34.bits.b22 = 0;
     } else {
@@ -395,8 +395,8 @@ void AtelInitBasicWork(AtelBasicInitInfo *arg, int clearMyWork)
     a->flags34.bits.b29_30 = 0;
     a->flags34.bits.b31 = 0;
     a->config.bytes.soundId = 0xF;
-    a->w40 = 0xFFFFFFFF;
-    a->f94 = 1.0f;
+    a->boundPcId = ATEL_PC_NONE;
+    a->frameScale = 1.0f;
     a->systemEntries = 0;
     a->bindingType = ATEL_BIND_NONE;
     a->bindingId = 0;
@@ -873,7 +873,7 @@ void AtelUcOn(void)
                 } else {
                     ok = (a->flags34.u >> 9) & 1;
                 }
-                if (a->bindingType == ATEL_BIND_CHARACTER && a->w40 != 0xFFFFFFFFL && ok) {
+                if (a->bindingType == ATEL_BIND_CHARACTER && a->boundPcId != ATEL_PC_NONE && ok) {
                     a->flags34.b.b5 = 1;
                     if (a->id == D_0058E3D8->controlledActorId && a->character) {
                         Sg_SetPlayer(a->character);

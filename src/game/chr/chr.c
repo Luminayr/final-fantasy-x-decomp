@@ -929,7 +929,7 @@ void func_00102288(Chr *dst, Chr *src)
 
     dst->b18C = src->b18C;
     dst->b18D = src->b18D;
-    dst->b18E = src->b18E;
+    dst->gravityMode = src->gravityMode;
     dst->b18F = src->b18F;
     dst->fieldMode = src->fieldMode;
     dst->b192 = src->b192;

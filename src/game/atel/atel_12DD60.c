@@ -219,7 +219,7 @@ s32 func_0012E3E8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     } else {
         k = 0;
     }
-    return AtelGetElemId(a->w40, k);
+    return AtelGetElemId(a->boundPcId, k);
 }
 
 int func_0012E438(Actor *a, AtelOpState *op, ScriptCtx *ctx)
@@ -236,8 +236,8 @@ int func_0012E438(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     } else {
         n = 0;
     }
-    if ((u32)o->w40 < 8) {
-        return AtelGetElemId(o->w40, n);
+    if ((u32)o->boundPcId < 8) {
+        return AtelGetElemId(o->boundPcId, n);
     }
     return 0;
 }

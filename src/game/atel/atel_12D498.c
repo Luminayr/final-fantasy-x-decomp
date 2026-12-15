@@ -74,7 +74,7 @@ int func_0012D690(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 }
 
 int func_0012D710(Actor *a) {
-    return a->w40;
+    return a->boundPcId;
 }
 
 int func_0012D718(Actor *a, AtelOpState *op, ScriptCtx *ctx) {

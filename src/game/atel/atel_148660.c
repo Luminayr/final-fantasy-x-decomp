@@ -117,14 +117,14 @@ int AtelGetEventActorLinkWork(int id)
     Actor *a = AtelGetBasicWork(id);
 
     AtelSetCurrentCtrl(old);
-    return a->b33;
+    return a->eventLinkFlags;
 }
 
 void AtelSetEventActorLinkWork(int id, u8 v)
 {
     EvGameState *old = AtelChangeCurrentCtrl(0);
 
-    AtelGetBasicWork(id)->b33 = v;
+    AtelGetBasicWork(id)->eventLinkFlags = v;
     AtelSetCurrentCtrl(old);
 }
 

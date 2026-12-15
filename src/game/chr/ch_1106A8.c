@@ -101,12 +101,12 @@ void func_001107D8(Chr *chr, float *x, float *y, float *z)
 
 void Ch_SetGravMode(Chr *chr, int v)
 {
-    chr->b18E = v;
+    chr->gravityMode = v;
 }
 
 s8 func_00110818(Chr *chr)
 {
-    return chr->b18E;
+    return chr->gravityMode;
 }
 
 void Ch_SetMotionSpeed(Chr *chr, int v)

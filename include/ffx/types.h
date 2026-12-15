@@ -670,7 +670,7 @@ struct Chr {
     float f188;
     s8 b18C;
     s8 b18D;
-    s8 b18E;
+    s8 gravityMode;
     s8 b18F;
     s8 b190;
     s8 fieldMode;              /* Ch_SetFieldMode */
@@ -1016,7 +1016,7 @@ typedef struct ActorFlags {
     unsigned b23 : 4;
     unsigned b27 : 1;
     unsigned b28 : 1;
-    unsigned f29 : 2; /* motion groups present (AtelEventRemoveForBattle) */
+    unsigned savedMotionGroups : 2;
     unsigned b31 : 1;
 } ActorFlags;
 
@@ -1573,6 +1573,22 @@ enum {
     ATEL_BIND_DOBJ = 5
 };
 
+/* Event actor link requests consumed when releasing resources for battle. */
+enum {
+    ATEL_RELEASE_CHARACTER = 0x01,
+    ATEL_RELEASE_MOTION_GROUPS = 0x02,
+    ATEL_RELEASE_ATTACHMENT_0 = 0x10,
+    ATEL_RELEASE_ATTACHMENT_1 = 0x20
+};
+
+/* System motion groups 0 and 2 have separate reload steps. */
+enum {
+    ATEL_SAVED_MGRP_0 = 1,
+    ATEL_SAVED_MGRP_2 = 2
+};
+
+#define ATEL_PC_NONE 0xFFFFFFFFU
+
 typedef struct Actor {
     /* 0x000 */ ActorHdr *hdr;
     /* 0x004 */ ScrBlobQ *blob;
@@ -1584,11 +1600,11 @@ typedef struct Actor {
             u16 h18;
         } fields;
     } data;
-    /* 0x02C */ u16 h2C;
+    /* 0x02C */ u16 signalEntry;
     /* 0x02E */ u16 id;
     /* 0x030 */ u16 h30;
     /* 0x032 */ u8 slotIdx;
-    /* 0x033 */ u8 b33;
+    /* 0x033 */ u8 eventLinkFlags;
     /* 0x034 */ ActorFlagWord flags34;
     /* 0x038 */ union {
         s32 raw;
@@ -1610,7 +1626,7 @@ typedef struct Actor {
         } bits;
     } flags38;
     /* 0x03C */ int cameraHandle;
-    /* 0x040 */ u32 w40;
+    /* 0x040 */ u32 boundPcId;
     /* 0x044 */ AtelSystemEntries *systemEntries;
     /* 0x048 */ int intRegs[ATEL_INT_REGS];
     /* 0x058 */ float floatRegs[ATEL_FLOAT_REGS];
@@ -1620,7 +1636,7 @@ typedef struct Actor {
     } signals;
     /* 0x088 */ AtelSignalLink freeSignals;
     /* 0x090 */ AtelSignal *activeSignal;
-    /* 0x094 */ float f94;
+    /* 0x094 */ float frameScale;
     /* 0x098 */ float frameAccumulator;
     /* 0x09C */ Chr *character;
     /* 0x0A0 */ s32 savedHideEvent; /* hide-event state saved by AtelEventRemoveForBattle */
@@ -1631,7 +1647,7 @@ typedef struct Actor {
     /* 0x0AC */ union {
         u32 raw;
         struct { u16 lo, hi; } half;
-        struct { s8 bAC; u8 bAD, bAE, soundId; } bytes;
+        struct { s8 savedFieldMode; u8 bAD, bAE, soundId; } bytes;
         struct {
             unsigned pad0 : 16;
             unsigned controller : 4;
@@ -1639,9 +1655,10 @@ typedef struct Actor {
             unsigned pad24 : 8;
         } origin;
     } config;
-    /* 0x0B0 */ u8 padB0[8];
+    /* 0x0B0 */ s8 savedGravityMode;
+    /* 0x0B1 */ u8 padB1[7];
     /* 0x0B8 */ char *localVars;
-    /* 0x0BC */ u32 wBC;
+    /* 0x0BC */ u32 guideMapFlagsOverride;
     /* 0x0C0 */ u8 battleCharacterId;
     /* 0x0C1 */ u8 padC1[3];
     /* 0x0C4 */ ScriptCtx stack;

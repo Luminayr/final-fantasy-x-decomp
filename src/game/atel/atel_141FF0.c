@@ -31,7 +31,7 @@ void func_00142070(Actor *a, AtelSignal *n) {
         w = n->entry;
         s = func_0013C9C8(a, slot);
         a->slotIdx = slot;
-        a->h2C = w;
+        a->signalEntry = w;
         func_0013C9C8(a, slot)->callDepth = 0;
         s->bin = n->bin;
         s->index = n->index;

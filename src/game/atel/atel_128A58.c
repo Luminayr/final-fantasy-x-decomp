@@ -110,7 +110,7 @@ int func_00128DE8(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     int s;
 
     if (a->hdr->type == 1) {
-        a->w40 = v;
+        a->boundPcId = v;
         TkChSetBattleChrNum(a);
     }
     z = 0;

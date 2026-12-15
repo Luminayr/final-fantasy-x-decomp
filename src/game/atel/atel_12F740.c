@@ -171,7 +171,7 @@ u32 func_0012FC28(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     if (v != 0) {
         v |= 0x80000000;
     }
-    a->wBC = v;
+    a->guideMapFlagsOverride = v;
     return v;
 }
 
@@ -184,7 +184,7 @@ int func_0012FC70(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     if (v) {
         v |= 0x80000000;
     }
-    o->wBC = v;
+    o->guideMapFlagsOverride = v;
     return v;
 }
 
@@ -210,8 +210,8 @@ s32 func_0012FDB0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     s32 v = AtelPopStackInteger(a, ctx) != 0;
 
-    if (a->w40 != 0xFFFFFFFF) {
-        func_002D6CC8(a->w40, v);
+    if (a->boundPcId != ATEL_PC_NONE) {
+        func_002D6CC8(a->boundPcId, v);
     }
     return v;
 }
@@ -268,7 +268,7 @@ int func_0012FF58(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 
 s32 func_0012FFF0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
-    func_002D6CC8(a->w40, 1);
+    func_002D6CC8(a->boundPcId, 1);
     return 1;
 }
 
@@ -280,7 +280,7 @@ s32 func_00130018(Actor *a, AtelOpState *unused, ScriptCtx *ctx)
 
 s32 func_00130048(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
-    func_002D6CC8(a->w40, 0);
+    func_002D6CC8(a->boundPcId, 0);
     return 0;
 }
 
@@ -292,19 +292,19 @@ s32 func_00130070(Actor *a, AtelOpState *unused, ScriptCtx *ctx)
 
 s32 func_001300A0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
-    if (a->w40 == 0xFFFFFFFF) {
+    if (a->boundPcId == ATEL_PC_NONE) {
         return 0;
     }
-    func_002D6D00(a->w40, 1);
+    func_002D6D00(a->boundPcId, 1);
     return 1;
 }
 
 s32 func_001300D8(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
-    if (a->w40 == 0xFFFFFFFF) {
+    if (a->boundPcId == ATEL_PC_NONE) {
         return 0;
     }
-    func_002D6D00(a->w40, 0);
+    func_002D6D00(a->boundPcId, 0);
     return 1;
 }
 
@@ -322,19 +322,19 @@ s32 func_00130140(Actor *a, AtelOpState *unused, ScriptCtx *ctx)
 
 s32 func_00130170(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
-    if (a->w40 == 0xFFFFFFFF) {
+    if (a->boundPcId == ATEL_PC_NONE) {
         return 0;
     }
-    func_002D6D78(a->w40, 1);
+    func_002D6D78(a->boundPcId, 1);
     return 1;
 }
 
 s32 func_001301A8(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
-    if (a->w40 == 0xFFFFFFFF) {
+    if (a->boundPcId == ATEL_PC_NONE) {
         return 0;
     }
-    func_002D6D78(a->w40, 0);
+    func_002D6D78(a->boundPcId, 0);
     return 1;
 }
 

@@ -588,7 +588,7 @@ void func_001395A8(int id, int b) {
             return;
         }
         r = func_00124828();
-        id = AtelGetBasicWork(id)->w40;
+        id = AtelGetBasicWork(id)->boundPcId;
         if ((u32)id >= 8) {
             return;
         }

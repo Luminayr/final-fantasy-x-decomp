@@ -36,7 +36,7 @@ int func_0012C848(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 
 int func_0012C878(Actor *a) {
     int v[3];
-    int id = a->w40;
+    int id = a->boundPcId;
     int i;
 
     MsGetSavePartyMember(&v[0], &v[1], &v[2]);

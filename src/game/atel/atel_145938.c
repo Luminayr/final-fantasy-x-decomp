@@ -183,10 +183,10 @@ void AtelRecoverFPFromBattle(Actor *a)
 
 void func_00145E58(Actor *a)
 {
-    if (a->flags34.b.f29 & 2) {
+    if (a->flags34.b.savedMotionGroups & ATEL_SAVED_MGRP_2) {
         ChN_ReadSystemMGRP(a->bindingId, 2);
     }
-    if (a->flags34.b.f29 & 1) {
+    if (a->flags34.b.savedMotionGroups & ATEL_SAVED_MGRP_0) {
         ChN_ReadSystemMGRP(a->bindingId, 0);
     }
 }
@@ -219,16 +219,16 @@ void func_00145F78(Actor *actor, s32 arg1, s32 arg2)
         func_00145E58(actor);
         func_00102288(actor->character, actor->savedCharacter);
         chr = actor->character;
-        flags = actor->b33;
+        flags = actor->eventLinkFlags;
         if (chr != 0 && (flags & 0x40))
         {
             graphicLevelGetNameHash(chr, 1);
             func_00145EC0(actor, 1);
             func_001108B8(actor->character, 0);
             chr = actor->character;
-            flags = actor->b33;
+            flags = actor->eventLinkFlags;
         }
-        actor->b33 = flags & 0xBF;
+        actor->eventLinkFlags = flags & 0xBF;
         if (actor->character != 0)
         {
             if (actor->flags38.raw & 0x1000)
@@ -242,7 +242,7 @@ void func_00145F78(Actor *actor, s32 arg1, s32 arg2)
         if (arg2 != 0)
         {
             chrForMask = actor->character;
-            slot = actor->w40;
+            slot = actor->boundPcId;
             if ((chrForMask != 0) && (slot < 8))
             {
                 if (((s32) D_0058E42C >> slot) & 1)
@@ -404,11 +404,11 @@ void func_001463F0(int unused)
         Actor *a = AtelGetBasicWork(i);
         a->flags34.w &= ~4;
         if (a->character != 0) {
-            ((s8 *)a)[0xAC] = func_00110560(a->character);
-            ((s8 *)a)[0xB0] = func_00110818(a->character);
+            a->config.bytes.savedFieldMode = func_00110560(a->character);
+            a->savedGravityMode = func_00110818(a->character);
             a->savedCharacter = func_00102220(a->character);
             if (a->flags38.raw & 8) {
-                a->b33 |= 0x80;
+                a->eventLinkFlags |= 0x80;
             }
         }
     }
@@ -476,18 +476,18 @@ void AtelEventRemoveForBattle(int v)
         if (w->character != 0 && !(w->flags34.w & 0x400000)) {
             Ch_SetSp(w->character, 0.0f);
         }
-        w->b33 &= ~4;
-        w->flags34.b.f29 = 0;
+        w->eventLinkFlags &= ~4;
+        w->flags34.b.savedMotionGroups = 0;
         w->recoveryFlags &= ~1;
         w->savedHideEvent = 0;
         if (w->character == 0) {
             continue;
         }
         if (ChN_ExistSystemMGRP(w->bindingId, 0) != 0) {
-            w->flags34.b.f29 |= 1;
+            w->flags34.b.savedMotionGroups |= ATEL_SAVED_MGRP_0;
         }
         if (ChN_ExistSystemMGRP(w->bindingId, 2) != 0) {
-            w->flags34.b.f29 |= 2;
+            w->flags34.b.savedMotionGroups |= ATEL_SAVED_MGRP_2;
         }
         w->savedHideEvent = Ch_GetHideEvent(w->character);
         if (w->flags38.raw & 0x1000) {
@@ -501,7 +501,7 @@ void AtelEventRemoveForBattle(int v)
         if (w->character == 0) {
             continue;
         }
-        if (w->b33 & 2) {
+        if (w->eventLinkFlags & ATEL_RELEASE_MOTION_GROUPS) {
             if (!(w->flags34.w & 0x400000)) {
                 if (ChN_ExistSystemMGRP(w->bindingId, 0) != 0) {
                     ChN_DisposeSystemMGRP(w->bindingId, 0);
@@ -510,12 +510,12 @@ void AtelEventRemoveForBattle(int v)
                     ChN_DisposeSystemMGRP(w->bindingId, 2);
                 }
             }
-            w->b33 &= ~2;
+            w->eventLinkFlags &= ~ATEL_RELEASE_MOTION_GROUPS;
         }
         if (w->character == 0) {
             continue;
         }
-        if (w->b33 & 0x10) {
+        if (w->eventLinkFlags & ATEL_RELEASE_ATTACHMENT_0) {
             if (!(w->flags34.w & 0x400000)) {
                 if (w->attachments.bindings.parts.characters[0] != 0) {
                     TkCh_Dispose(w->attachments.bindings.parts.characters[0]);
@@ -525,12 +525,12 @@ void AtelEventRemoveForBattle(int v)
                     w->attachments.bindings.parts.characters[0] = 0;
                 }
             }
-            w->b33 &= ~0x10;
+            w->eventLinkFlags &= ~ATEL_RELEASE_ATTACHMENT_0;
         }
         if (w->character == 0) {
             continue;
         }
-        if (w->b33 & 0x20) {
+        if (w->eventLinkFlags & ATEL_RELEASE_ATTACHMENT_1) {
             if (!(w->flags34.w & 0x400000)) {
                 if (w->attachments.bindings.parts.characters[1] != 0) {
                     TkCh_Dispose(w->attachments.bindings.parts.characters[1]);
@@ -540,14 +540,14 @@ void AtelEventRemoveForBattle(int v)
                     w->attachments.bindings.parts.characters[1] = 0;
                 }
             }
-            w->b33 &= ~0x20;
+            w->eventLinkFlags &= ~ATEL_RELEASE_ATTACHMENT_1;
         }
         if (w->character == 0) {
             continue;
         }
-        if ((w->b33 & 1) && !(w->flags34.w & 0x400000)) {
+        if ((w->eventLinkFlags & ATEL_RELEASE_CHARACTER) && !(w->flags34.w & 0x400000)) {
             int j;
-            w->b33 &= ~1;
+            w->eventLinkFlags &= ~ATEL_RELEASE_CHARACTER;
             for (j = 0; j < 2; j++) {
                 if (w->attachments.bindings.parts.characters[j] != 0) {
                     TkCh_Dispose(w->attachments.bindings.parts.characters[j]);
@@ -791,14 +791,14 @@ void func_00147048(Actor *a, s32 arg1) {
     a->flags38.raw &= ~8;
     a->flags38.raw &= ~0x100;
     pos = AtelGetPosWorkAdrs(a);
-    if (arg1 == 0 || (u32)((D_0058E3FC & ATEL_END_MODE_MASK) - 3) >= 2 || a->w40 != D_0058E404) {
+    if (arg1 == 0 || (u32)((D_0058E3FC & ATEL_END_MODE_MASK) - 3) >= 2 || a->boundPcId != D_0058E404) {
         if (b2 && a->bindingType == ATEL_BIND_CHARACTER && a->character != 0) {
             Ch_GetPos(a->character, &pos->x, &pos->y, &pos->z);
             func_0013E850(a);
             pos->pose.rotation.yaw = pos->moveYaw;
         }
         func_00145F78(a, b3, b8);
-        a->b33 &= 0x7F;
+        a->eventLinkFlags &= 0x7F;
         graphicPreviousLevelGetNameHash(a->character, pos->x, pos->y - 0.1f, pos->z);
         Ch_ClothReset(a->character);
         Ch_SetDirF(a->character, pos->moveYaw);
@@ -869,7 +869,7 @@ again:
     }
     case 2: {
         Actor *a = AtelGetBasicWork(D_0058D434);
-        if (a->character != 0 && !(a->b33 & 4)) {
+        if (a->character != 0 && !(a->eventLinkFlags & 4)) {
             s = 4;
             goto again;
         }
@@ -928,7 +928,7 @@ again:
         goto again;
     case 8: {
         Actor *a = AtelGetBasicWork(D_0058D434);
-        if (!(a->flags34.b.f29 & 1)) {
+        if (!(a->flags34.b.savedMotionGroups & ATEL_SAVED_MGRP_0)) {
             s = 10;
             goto again;
         }
@@ -945,7 +945,7 @@ again:
         goto again;
     case 10: {
         Actor *a = AtelGetBasicWork(D_0058D434);
-        if (!(a->flags34.b.f29 & 2)) {
+        if (!(a->flags34.b.savedMotionGroups & ATEL_SAVED_MGRP_2)) {
             s = 12;
             goto again;
         }
@@ -963,7 +963,7 @@ again:
     case 12: {
         Actor *a = AtelGetBasicWork(D_0058D434);
         int i;
-        if (a->character == 0 || (a->b33 & 4)) {
+        if (a->character == 0 || (a->eventLinkFlags & 4)) {
             a->character = TkCh_Allocate2(a->bindingId, a->id);
             TkChSetBattleChrNum(a);
             if (a->flags38.raw & 0x10) {
@@ -980,10 +980,10 @@ again:
                 AtelBindEff2On(a, 2);
             }
         }
-        a->b33 &= ~4;
+        a->eventLinkFlags &= ~4;
         for (i = 0; i < 2; i++) {
             if (a->attachments.bindings.parts.characters[i] == 0 && ((a->attachmentMask >> i) & 1)) {
-                a->attachments.modelIds[i] = AtelGetElemId(a->w40, i);
+                a->attachments.modelIds[i] = AtelGetElemId(a->boundPcId, i);
                 if (a->attachments.modelIds[i] != 0) {
                     a->attachments.bindings.parts.characters[i] = TkCh_Allocate(a->attachments.modelIds[i]);
                     Ch_SoundSetId(a->attachments.bindings.parts.characters[i], 0xF);

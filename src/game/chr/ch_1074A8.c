@@ -1092,7 +1092,7 @@ void Ch_CalcMain(void)
             flg = (flg & ~(1LL << 29)) | ((s64)sub << 29);
             p->flags.raw = flg;
         }
-        switch (p->b18E) {
+        switch (p->gravityMode) {
         case 0:
             p->f510 = 0.0f;
             if (!FLAGS_BIT(p, 7)) {
