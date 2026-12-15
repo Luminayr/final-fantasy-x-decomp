@@ -473,7 +473,7 @@ u16 *opu_part_run(ScriptThread *th, u16 *pc)
     float *f = th->result.values[0];
     s8 r;
     void *loc;
-    register u8 *base __asm__("$3"); /* DEBT(REG): form the entry address from v1 */
+    u8 *base; /* DEBT(REG): form the entry address from v1 */
 
     if (sub->drawSelector == OPUS_PARTICLE_DRAW) {
         if (th->updatesPaused != 0) {
@@ -509,7 +509,7 @@ u16 *opu_part_run(ScriptThread *th, u16 *pc)
         f[2] = sub->params[0].xyz[2] * 16.0f;
         f[3] = 1.0f;
         {
-            register s32 *q __asm__("$3") = p->pose.angles; /* DEBT(REG): sqc2 addresses angles through v1 */
+            base = (u8 *)p->pose.angles;
             if (sub->data.particle.flags & 1) {
                 f[1] = -f[1];
             }
@@ -517,22 +517,26 @@ u16 *opu_part_run(ScriptThread *th, u16 *pc)
                              "vftoi0.xyzw $vf31, $vf31\n"
                              "sqc2     $vf31, 0(%1)"
                              :
-                             : "r"(th), "r"(q)
+                             : "r"(th), "r"(base)
                              : "memory");
         }
         func_002DD068(p->pose.scale, e, sub->data.particle.scale * sub->params[0].w * 0.00390625f);
         pppSetMatrix_p(p);
         loc = opus_local_get(th, sub);
         op_m_copy(D_006A3970, loc);
-        if (sub->matrixFlags & OPUS_ALT_MATRIX) {
-            register u_long128 *cp __asm__("$6") = (u_long128 *)D_004F4050; /* DEBT(REG): keep the matrix address out of the four quad temporaries */
-            register u_long128 *cq __asm__("$7") = (u_long128 *)D_006A3A70; /* DEBT(REG): keep the matrix address out of the four quad temporaries */
-            OPU_PART_M_COPY(cq, cp);
-        } else {
-            register u_long128 *cq __asm__("$7") = (u_long128 *)th->m2C0; /* DEBT(REG): keep the matrix address out of the four quad temporaries */
-            register u_long128 *cp __asm__("$6") = (u_long128 *)D_006A3A70; /* DEBT(REG): keep the matrix address out of the four quad temporaries */
-            __asm__ volatile("" : "+r"(cq) : "r"(cp)); /* DEBT(ORDER): compute both addresses before the quad loads */
-            OPU_PART_M_COPY(cp, cq);
+        {
+            register u_long128 *cp __asm__("$6");
+            u_long128 *cq;
+            if (sub->matrixFlags & OPUS_ALT_MATRIX) {
+                cp = (u_long128 *)D_004F4050;
+                cq = (u_long128 *)D_006A3A70;
+                OPU_PART_M_COPY(cq, cp);
+            } else {
+                cq = (u_long128 *)th->m2C0;
+                cp = (u_long128 *)D_006A3A70;
+                __asm__ volatile("" : "+r"(cq) : "r"(cp)); /* DEBT(ORDER): compute both addresses before the quad loads */
+                OPU_PART_M_COPY(cp, cq);
+            }
         }
         func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
         func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
@@ -747,6 +751,8 @@ extern u8 D_00373688[];
 
 u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
 {
+    register float *r2_2_1 __asm__("$2");
+    register s32 r2_7_1 __asm__("$7");
     ScriptSub *sub = th->sub;
     int flag1 = th->flags & 1;
     u16 bone = pc[1];
@@ -818,9 +824,9 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
         break;
     }
     case 4: {
-        register float *v __asm__("$2") = sub->params[0].xyz; /* DEBT(REG): address the operand vector through v0 */
-        __asm__("" : "+r"(v)); /* DEBT(ORDER): materialize the vector base before indexing by bone */
-        p30 = v;
+        r2_2_1 = sub->params[0].xyz; /* DEBT(REG): address the operand vector through v0 */
+        __asm__("" : "+r"(r2_2_1)); /* DEBT(ORDER): materialize the vector base before indexing by bone */
+        p30 = r2_2_1;
         f = p30[bone];
         bone = (u16)(int)f;
         goto case1_body;
@@ -847,15 +853,15 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
         pc += 5;
         break;
     case 6: {
-        register int a3 __asm__("$7") = func_0010B948(chr) - 1; /* DEBT(REG): keep the last bone index in a3 */
-        __asm__("" : "+r"(a3)); /* DEBT(ORDER): finish subtracting one before the bounds check */
-        max_bone = a3;
+        r2_7_1 = func_0010B948(chr) - 1;
+        __asm__("" : "+r"(r2_7_1)); /* DEBT(ORDER): finish subtracting one before the bounds check */
+        max_bone = r2_7_1;
         tmp0 = (s16)pc[2];
-        if (tmp0 < a3) {
-            a3 = tmp0;
+        if (tmp0 < r2_7_1) {
+            r2_7_1 = tmp0;
         }
         tmp0 = (s16)pc[1];
-        bone = func_002B3D68(a3 - tmp0) + tmp0;
+        bone = func_002B3D68(r2_7_1 - tmp0) + tmp0;
         if ((int)bone > max_bone) {
             bone = max_bone;
         }
@@ -922,28 +928,26 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
             int i2;
             u8 *p1;
             u8 *p2;
-            register u32 b0 __asm__("$7"); /* DEBT(REG): reuse a3 for the output axis and final byte offset */
             float *fp;
-            register float *fp2 __asm__("$2"); /* DEBT(REG): address the last component through v0 */
 
             p0 = D_00373688 + oidx;
             i1 = oidx + 1;
-            b0 = *p0;
+            r2_7_1 = *p0;
             p1 = i1 + D_00373688;
             i2 = oidx + 2;
             p2 = i2 + D_00373688;
-            fp = &pC0[b0];
+            fp = &pC0[r2_7_1];
             *fp = th->result.vectors[0].x;
-            b0 = *p1;
-            fp = &pC0[b0];
+            r2_7_1 = *p1;
+            fp = &pC0[r2_7_1];
             *fp = th->result.vectors[0].y;
             {
                 register u32 b2 __asm__("$6") = *p2; /* DEBT(REG): load the last axis index into a2 before scaling */
-                b0 = b2 << 2;
+                r2_7_1 = b2 << 2;
             }
-            fp2 = (float *)((u8 *)pC0 + b0);
-            __asm__("" : "+r"(fp2)); /* DEBT(ORDER): finish forming the address before loading Z */
-            *fp2 = th->result.vectors[0].z;
+            r2_2_1 = (float *)((u8 *)pC0 + r2_7_1);
+            __asm__("" : "+r"(r2_2_1)); /* DEBT(ORDER): finish forming the address before loading Z */
+            *r2_2_1 = th->result.vectors[0].z;
         }
         opus_chara_root_m_get(th, chr);
         opus_get_bone_matrix(th->m40[0], chr, (s16)pc[1]);
@@ -1329,10 +1333,9 @@ u16 *opu_mdc_break(ScriptThread *th, u16 *pc)
             }
             {
                 u32 ub = (u8)bit;
-                register s32 inv __asm__("$3"); /* DEBT(REG): reuse v1 for the inverted byte mask */
                 ub = (~ub) << 24;
-                inv = (s32)ub >> 24;
-                pool->breakSlots = inv & pool->breakSlots;
+                bit = (s32)ub >> 24;
+                pool->breakSlots = bit & pool->breakSlots;
             }
             sub->flags.mode &= ~OPUS_GLOBAL_PACKET;
             if (pool->breakSlots == 0) {
