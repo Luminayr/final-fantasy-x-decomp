@@ -4,12 +4,9 @@
 #include "ffx/w8.h"
 #include "ffx/q6.h"
 #include "ffx/t6.h"
+#include "ffx/particle_key.h"
 #include "ffx/w9.h"
 #include "ffx/u4.h"
-
-#define KEY_WORK(T, base, ofs) ((T *)((char *)(base) + ((ofs) + 0xA0)))
-extern u8 _part_scratch_u8[] __asm__("D_006EA450");
-extern u16 _part_scratch_u16[] __asm__("D_006EA450");
 
 s8 func_00270220(s8 a, float s) {
     return a * s;
@@ -18,50 +15,37 @@ s8 func_00270220(s8 a, float s) {
 float func_00270248(u8 range) {
     float a;
     float b;
-    register int t __asm__("$8");
 
-    MIPS_ADDI0(t, -1);
-    VU0_QMTC2_NI(2, t);
-    VU0_OP("vrxor R, $vf2x");
-    VU0_OP("vitof0.x $vf2, $vf2");
-    VU0_OP("vrnext.x $vf1, R");
-    VU0_OP("vadd.x $vf1, $vf1, $vf2");
-    VU0_QMFC2_NI(a, 1);
+    a = particleKeyRandom();
     a = -a;
     if (range != 0) {
-        MIPS_ADDI0(t, -1);
-        VU0_QMTC2_NI(2, t);
-        VU0_OP("vrxor R, $vf2x");
-        VU0_OP("vitof0.x $vf2, $vf2");
-        VU0_OP("vrnext.x $vf1, R");
-        VU0_OP("vadd.x $vf1, $vf1, $vf2");
-        VU0_QMFC2_NI(b, 1);
+        b = particleKeyRandom();
         a = (a - b) * 0.5f;
     }
     return a;
 }
 
-void func_002702B0(ScriptWork *base, T6_FxKeyB *k, T6_PrEnt *ctx)
+void func_002702B0(ScriptWork *base, ParticleKeyByte *k, T6_PrEnt *ctx)
 {
     float *v;
     u8 *dst;
 
     if (D_006A3BC4 == 0) {
-        if (k->key == base->frameTime) {
+        if (k->frameTime == base->frameTime) {
             v = SLOT_WORK(float, base, ctx, 0);
             v[0] = func_00270248(k->range);
             v[1] = func_00270248(k->range);
             v[2] = func_00270248(k->range);
             v[3] = func_00270248(k->range);
             if (k->dst != -1) {
-                dst = KEY_WORK(u8, base, k->dst);
+                dst = particleKeyTarget(base, k->dst);
             } else {
-                dst = _part_scratch_u8;
+                dst = D_006EA450.bytes;
             }
-            dst[0] += func_00270220(k->d[0], v[0]);
-            dst[1] += func_00270220(k->d[1], v[1]);
-            dst[2] += func_00270220(k->d[2], v[2]);
-            dst[3] += func_00270220(k->d[3], v[3]);
+            dst[0] += func_00270220(k->delta[0], v[0]);
+            dst[1] += func_00270220(k->delta[1], v[1]);
+            dst[2] += func_00270220(k->delta[2], v[2]);
+            dst[3] += func_00270220(k->delta[3], v[3]);
         }
     }
 }
@@ -73,23 +57,10 @@ s8 func_002703C0(s16 a, float s) {
 float func_002703F0(u8 range) {
     float a;
     float b;
-    register int t __asm__("$8");
 
-    MIPS_ADDI0(t, -1);
-    VU0_QMTC2_NI(2, t);
-    VU0_OP("vrxor R, $vf2x");
-    VU0_OP("vitof0.x $vf2, $vf2");
-    VU0_OP("vrnext.x $vf1, R");
-    VU0_OP("vadd.x $vf1, $vf1, $vf2");
-    VU0_QMFC2_NI(a, 1);
+    a = particleKeyRandom();
     if (range != 0) {
-        MIPS_ADDI0(t, -1);
-        VU0_QMTC2_NI(2, t);
-        VU0_OP("vrxor R, $vf2x");
-        VU0_OP("vitof0.x $vf2, $vf2");
-        VU0_OP("vrnext.x $vf1, R");
-        VU0_OP("vadd.x $vf1, $vf1, $vf2");
-        VU0_QMFC2_NI(b, 1);
+        b = particleKeyRandom();
         a += b;
     } else {
         a += a;
@@ -97,27 +68,27 @@ float func_002703F0(u8 range) {
     return a;
 }
 
-void func_00270448(ScriptWork *base, T6_FxKeyH *k, T6_PrEnt *ctx)
+void func_00270448(ScriptWork *base, ParticleKeyHalf *k, T6_PrEnt *ctx)
 {
     float *v;
     u16 *dst;
 
     if (D_006A3BC4 == 0) {
-        if (k->key == base->frameTime) {
+        if (k->frameTime == base->frameTime) {
             v = SLOT_WORK(float, base, ctx, 0);
             v[0] = func_002703F0(k->range);
             v[1] = func_002703F0(k->range);
             v[2] = func_002703F0(k->range);
             v[3] = func_002703F0(k->range);
             if (k->dst != -1) {
-                dst = KEY_WORK(u16, base, k->dst);
+                dst = particleKeyTarget(base, k->dst);
             } else {
-                dst = _part_scratch_u16;
+                dst = D_006EA450.halves;
             }
-            dst[0] += func_002703C0(k->d[0], v[0]);
-            dst[1] += func_002703C0(k->d[1], v[1]);
-            dst[2] += func_002703C0(k->d[2], v[2]);
-            dst[3] += func_002703C0(k->d[3], v[3]);
+            dst[0] += func_002703C0(k->delta[0], v[0]);
+            dst[1] += func_002703C0(k->delta[1], v[1]);
+            dst[2] += func_002703C0(k->delta[2], v[2]);
+            dst[3] += func_002703C0(k->delta[3], v[3]);
         }
     }
 }
@@ -129,49 +100,36 @@ s8 func_00270558(s16 a, float s) {
 float func_00270580(u8 range) {
     float a;
     float b;
-    register int t __asm__("$8");
 
-    MIPS_ADDI0(t, -1);
-    VU0_QMTC2_NI(2, t);
-    VU0_OP("vrxor R, $vf2x");
-    VU0_OP("vitof0.x $vf2, $vf2");
-    VU0_OP("vrnext.x $vf1, R");
-    VU0_OP("vadd.x $vf1, $vf1, $vf2");
-    VU0_QMFC2_NI(a, 1);
+    a = particleKeyRandom();
     if (range != 0) {
-        MIPS_ADDI0(t, -1);
-        VU0_QMTC2_NI(2, t);
-        VU0_OP("vrxor R, $vf2x");
-        VU0_OP("vitof0.x $vf2, $vf2");
-        VU0_OP("vrnext.x $vf1, R");
-        VU0_OP("vadd.x $vf1, $vf1, $vf2");
-        VU0_QMFC2_NI(b, 1);
+        b = particleKeyRandom();
         a = (a + b) * 0.5f;
     }
     return a;
 }
 
-void func_002705E8(ScriptWork *base, T6_FxKeyH *k, T6_PrEnt *ctx)
+void func_002705E8(ScriptWork *base, ParticleKeyHalf *k, T6_PrEnt *ctx)
 {
     float *v;
     u16 *dst;
 
     if (D_006A3BC4 == 0) {
-        if (k->key == base->frameTime) {
+        if (k->frameTime == base->frameTime) {
             v = SLOT_WORK(float, base, ctx, 0);
             v[0] = func_00270580(k->range);
             v[1] = func_00270580(k->range);
             v[2] = func_00270580(k->range);
             v[3] = func_00270580(k->range);
             if (k->dst != -1) {
-                dst = KEY_WORK(u16, base, k->dst);
+                dst = particleKeyTarget(base, k->dst);
             } else {
-                dst = _part_scratch_u16;
+                dst = D_006EA450.halves;
             }
-            dst[0] += func_00270558(k->d[0], v[0]);
-            dst[1] += func_00270558(k->d[1], v[1]);
-            dst[2] += func_00270558(k->d[2], v[2]);
-            dst[3] += func_00270558(k->d[3], v[3]);
+            dst[0] += func_00270558(k->delta[0], v[0]);
+            dst[1] += func_00270558(k->delta[1], v[1]);
+            dst[2] += func_00270558(k->delta[2], v[2]);
+            dst[3] += func_00270558(k->delta[3], v[3]);
         }
     }
 }
@@ -183,50 +141,37 @@ s8 func_002706F8(s16 a, float s) {
 float func_00270720(u8 range) {
     float a;
     float b;
-    register int t __asm__("$8");
 
-    MIPS_ADDI0(t, -1);
-    VU0_QMTC2_NI(2, t);
-    VU0_OP("vrxor R, $vf2x");
-    VU0_OP("vitof0.x $vf2, $vf2");
-    VU0_OP("vrnext.x $vf1, R");
-    VU0_OP("vadd.x $vf1, $vf1, $vf2");
-    VU0_QMFC2_NI(a, 1);
+    a = particleKeyRandom();
     a = -a;
     if (range != 0) {
-        MIPS_ADDI0(t, -1);
-        VU0_QMTC2_NI(2, t);
-        VU0_OP("vrxor R, $vf2x");
-        VU0_OP("vitof0.x $vf2, $vf2");
-        VU0_OP("vrnext.x $vf1, R");
-        VU0_OP("vadd.x $vf1, $vf1, $vf2");
-        VU0_QMFC2_NI(b, 1);
+        b = particleKeyRandom();
         a = (a - b) * 0.5f;
     }
     return a;
 }
 
-void func_00270788(ScriptWork *base, T6_FxKeyH *k, T6_PrEnt *ctx)
+void func_00270788(ScriptWork *base, ParticleKeyHalf *k, T6_PrEnt *ctx)
 {
     float *v;
     u16 *dst;
 
     if (D_006A3BC4 == 0) {
-        if (k->key == base->frameTime) {
+        if (k->frameTime == base->frameTime) {
             v = SLOT_WORK(float, base, ctx, 0);
             v[0] = func_00270720(k->range);
             v[1] = func_00270720(k->range);
             v[2] = func_00270720(k->range);
             v[3] = func_00270720(k->range);
             if (k->dst != -1) {
-                dst = KEY_WORK(u16, base, k->dst);
+                dst = particleKeyTarget(base, k->dst);
             } else {
-                dst = _part_scratch_u16;
+                dst = D_006EA450.halves;
             }
-            dst[0] += func_002706F8(k->d[0], v[0]);
-            dst[1] += func_002706F8(k->d[1], v[1]);
-            dst[2] += func_002706F8(k->d[2], v[2]);
-            dst[3] += func_002706F8(k->d[3], v[3]);
+            dst[0] += func_002706F8(k->delta[0], v[0]);
+            dst[1] += func_002706F8(k->delta[1], v[1]);
+            dst[2] += func_002706F8(k->delta[2], v[2]);
+            dst[3] += func_002706F8(k->delta[3], v[3]);
         }
     }
 }
@@ -307,14 +252,6 @@ typedef struct ConeForceEvent {
     float divisor;
 } ConeForceEvent;
 
-typedef struct ConeForce {
-    float direction[4];
-    float radius;
-    u8 pad14[4];
-    float minDot;
-    float strength;
-} ConeForce;
-
 void func_002709B0(u8 *base, ConeForceEvent *param, T6_PrEnt *ctx)
 {
     float vec[4] __attribute__((aligned(16)));
@@ -328,12 +265,12 @@ void func_002709B0(u8 *base, ConeForceEvent *param, T6_PrEnt *ctx)
     if (param->cone.classIndex != 0xFFFFFFFF) {
         cone = scriptWorkRef(&param->cone);
     } else {
-        cone = (ConeForce *)D_006EA450;
+        cone = &D_006EA450.cone;
     }
     if (param->origin.classIndex != 0xFFFFFFFF) {
         origin = scriptWorkRef(&param->origin);
     } else {
-        origin = (float *)D_006EA450;
+        origin = D_006EA450.vector;
     }
     vec[0] = p0[0] - origin[0];
     vec[1] = p0[1] - origin[1];

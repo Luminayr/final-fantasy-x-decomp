@@ -2620,8 +2620,8 @@ void pppKeTh(u8 *base, KeThEv *ev, T6_PrEnt *ctx)
     if (*(s32 *)(base + 0xC) == ev->w00) {
         if (*(s32 *)(base + 0xC) == 0) {
             Pool *pool = SLOT_WORK(Pool, base, ctx, 1);
-            void *src = (ev->source.classIndex != 0xFFFFFFFFU) ? scriptWorkRef(&ev->source) : (void *)D_006EA450;
-            if (w->paths == (void *)D_006EA450) {
+            void *src = (ev->source.classIndex != 0xFFFFFFFFU) ? scriptWorkRef(&ev->source) : (void *)&D_006EA450;
+            if (w->paths == (void *)&D_006EA450) {
                 return;
             }
             w->paths = src;
@@ -2797,13 +2797,13 @@ void func_00283BA0(ScriptWork *base, Ke3BA0Key *k, T6_PrEnt *ctx)
         w->f10 = k->f8;
         w->f18 = k->f4;
         w->f14 = k->fC;
-        w->src = (k->source.classIndex != 0xFFFFFFFFU) ? scriptWorkRef(&k->source) : (void *)D_006EA450;
-        if (w->src == D_006EA450) {
+        w->src = (k->source.classIndex != 0xFFFFFFFFU) ? scriptWorkRef(&k->source) : (void *)&D_006EA450;
+        if (w->src == &D_006EA450) {
             w->src = 0;
         }
     }
     if (D_006A3BC4 == 0) {
-        func_00282798(w, (char *)base + 0x40);
+        func_00282798(w, &base->position);
     }
 }
 

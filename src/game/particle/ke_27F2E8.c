@@ -224,7 +224,7 @@ void func_0027F960(ParticleLineDraw *arg, int flags)
     s32 cnt;
     KeLnsItem *it;
 
-    if (lens == (void *)D_006EA450) {
+    if (lens == (void *)&D_006EA450) {
         return;
     }
     if (s->anim == 0) {
@@ -328,7 +328,7 @@ void func_0027FC48(KeLnsSlot *s, ShapeAnimation **anim, int seed)
 void func_0027FD48(KeLnsSlot *o) {
     o->anim = 0;
     o->flags = 0;
-    o->lens = (void *)D_006EA450;
+    o->lens = (void *)&D_006EA450;
 }
 
 
@@ -344,7 +344,7 @@ void func_0027FD60(ParticleAttachDraw *arg, int flags)
     ParticleLensWork *lens = w->lens;
     float s;
 
-    if (lens != (void *)D_006EA450 && w->anim != 0 && lens->basis.offset.intensity != 0.0f) {
+    if (lens != (void *)&D_006EA450 && w->anim != 0 && lens->basis.offset.intensity != 0.0f) {
         if (lens->directional != 0) {
             func_002DD0C0(m, lens->transform);
         } else {
@@ -382,7 +382,7 @@ void func_0027FD60(ParticleAttachDraw *arg, int flags)
 
 void func_0027FF00(AttachWork *o) {
     o->anim = 0;
-    o->lens = (void *)D_006EA450;
+    o->lens = (void *)&D_006EA450;
 }
 
 void func_0027FF18(ParticleTimedDraw *arg, int flags)
@@ -395,7 +395,7 @@ void func_0027FF18(ParticleTimedDraw *arg, int flags)
     float s;
     float a;
 
-    if (lens == (void *)D_006EA450) {
+    if (lens == (void *)&D_006EA450) {
         return;
     }
     if (w->anim == 0) {
@@ -449,7 +449,7 @@ void func_00280150(AttachWork *w, ShapeAnimation **p) {
 
 void func_00280168(AttachWork *o) {
     o->anim = 0;
-    o->lens = (void *)D_006EA450;
+    o->lens = (void *)&D_006EA450;
 }
 
 void func_00280180(ParticleTimedDraw *arg, int flags)
@@ -463,7 +463,7 @@ void func_00280180(ParticleTimedDraw *arg, int flags)
     float inv;
     float s;
 
-    if (lens == (void *)D_006EA450) {
+    if (lens == (void *)&D_006EA450) {
         return;
     }
     if (w->anim == 0) {
@@ -529,5 +529,5 @@ void func_00280180(ParticleTimedDraw *arg, int flags)
 
 void func_002803A8(AttachWork *o) {
     o->anim = 0;
-    o->lens = (void *)D_006EA450;
+    o->lens = (void *)&D_006EA450;
 }

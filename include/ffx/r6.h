@@ -70,7 +70,28 @@ typedef struct R6Wvec {
     T6_VKeyI *key;
 } R6Wvec;
 
-extern u8 D_006EA450[];
+typedef struct ConeForce {
+    float direction[4];
+    float radius;
+    u8 pad14[4];
+    float minDot;
+    float strength;
+} ConeForce;
+
+/* Unbound script references share one address. Channel updates write
+ * here for dst == -1, while other callbacks compare the address itself.
+ * Only the views used by these callbacks are described. */
+typedef union ParticleScratch {
+    ConeForce cone;
+    float vector[4];
+    int signedVector[4];
+    u32 words[4];
+    u16 halves[4];
+    u8 bytes[4];
+    char raw[4];
+} ParticleScratch;
+
+extern ParticleScratch D_006EA450;
 
 void func_00297210(OpusPool *obj, struct Oef2Hdr *a);
 void func_002973B8(OpusPool *obj, int a);

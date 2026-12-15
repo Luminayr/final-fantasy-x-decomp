@@ -848,9 +848,9 @@ void func_00287058(ScriptWork *base, Ev287058 *arg, T6_PrEnt *ctx)
     if (arg->target.classIndex != 0xFFFFFFFF) {
         dst = scriptWorkRef(&arg->target);
     } else {
-        dst = (char *)D_006EA450;
+        dst = D_006EA450.raw;
     }
-    if (dst == (char *)D_006EA450) {
+    if (dst == D_006EA450.raw) {
         return;
     }
     {

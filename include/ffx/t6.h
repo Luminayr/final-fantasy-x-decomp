@@ -104,11 +104,6 @@ extern char D_005739D0[]; /* "addMenuPrim error!!!  menu->mprimn >= MAXMENUPRIM\
 int func_00269BA8(u16 id);
 
 /* ---- func_0026FAF0 ---- */
-/* DEBT(NAME): key records of the 0x26FA88 effect channels (key = owner, dst = work-area offset or -1) */
-typedef struct T6_FxKeyF { int key; int dst; u8 pad8[8]; float d[3]; u8 pad1C[4]; u8 range; } T6_FxKeyF;
-typedef struct T6_FxKeyB { int key; int dst; s8 d[4]; u8 range; } T6_FxKeyB;
-typedef struct T6_FxKeyH { int key; int dst; s16 d[4]; u8 range; } T6_FxKeyH;
-extern u8 D_006EA450[];
 float func_0026FA98(u8 range);
 float func_0026FA88(float a, float b);
 

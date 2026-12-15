@@ -617,13 +617,13 @@ void pppKeHmgEff(ScriptWork *base, HmgMsg *msg, T6_PrEnt *ctx)
         if (msg->target.classIndex != 0xFFFFFFFF) {
             w->target = scriptWorkRef(&msg->target);
         } else {
-            w->target = (void *)D_006EA450;
+            w->target = (void *)&D_006EA450;
         }
         if (base->frameTime == 0) {
             return;
         }
     }
-    if (D_006A3BC4 == 0 && w->target != (void *)D_006EA450) {
+    if (D_006A3BC4 == 0 && w->target != (void *)&D_006EA450) {
         Vec4 *position = SLOT_WORK(Vec4, base, ctx, 0);
         Vec4 *velocity = SLOT_WORK(Vec4, base, ctx, 1);
         float speed;
@@ -685,7 +685,7 @@ void func_0028CC18(ScriptWork *object, PullMsg *msg, T6_PrEnt *ctx)
         if (msg->target.classIndex != 0xFFFFFFFF) {
             wk->field = scriptWorkRef(&msg->target);
         } else {
-            wk->field = (void *)D_006EA450;
+            wk->field = (void *)&D_006EA450;
         }
         if (frame == 0) {
             return;
@@ -693,7 +693,7 @@ void func_0028CC18(ScriptWork *object, PullMsg *msg, T6_PrEnt *ctx)
     }
     if (D_006A3BC4 == 0) {
         ParticlePullField *tgt = wk->field;
-        if (tgt != (void *)D_006EA450) {
+        if (tgt != (void *)&D_006EA450) {
             Vec4 *position = (Vec4 *)(base->data + slots[0]);
             Vec4 *velocity = (Vec4 *)(base->data + slots[1]);
             float len;
@@ -792,7 +792,7 @@ void pppKeHitChkPxB(ScriptWork *base, ParticleHitMessage *msg, T6_PrEnt *ctx)
         if (msg->target.classIndex != 0xFFFFFFFF) {
             hit->sphere = scriptWorkRef(&msg->target);
         } else {
-            hit->sphere = (void *)D_006EA450;
+            hit->sphere = (void *)&D_006EA450;
         }
         if (msg->option != 0) {
             hit->flags |= PARTICLE_HIT_STOP;
@@ -803,7 +803,7 @@ void pppKeHitChkPxB(ScriptWork *base, ParticleHitMessage *msg, T6_PrEnt *ctx)
     }
     if (D_006A3BC4 == 0) {
         sphere = hit->sphere;
-        if (sphere != (void *)D_006EA450) {
+        if (sphere != (void *)&D_006EA450) {
             position = SLOT_WORK(Vec4, base, ctx, 0);
             velocity = SLOT_WORK(Vec4, base, ctx, 1);
             if (sphere->radius != 0.0f) {
