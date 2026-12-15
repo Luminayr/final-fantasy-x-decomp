@@ -1,7 +1,6 @@
 /* tu_231 0x209460-0x20cc98: low; ~TOSetExeWindowArea (config/tu_map.tsv) */
 #define TODrawMessageWindowForMenu _hdr_TODrawMessageWindowForMenu
 #define TODrawMessageWindow _hdr_TODrawMessageWindow
-#define D_0066B530 _hdr_D_0066B530
 #include "common.h"
 #include "ffx/dma_channel.h"
 #include "ffx/q5.h"
@@ -11,18 +10,9 @@
 #include "ffx/u3.h"
 #include "ffx/v4.h"
 #include "ffx/s4.h"
-#undef D_0066B530
 #undef TODrawMessageWindow
 #undef TODrawMessageWindowForMenu
 
-typedef struct {
-    u8 *w0;
-    u8 *w4;
-    u32 w8;
-    s16 hC;
-    s16 hE;
-} FtcRec;
-extern FtcRec D_0066B530[];
 
 int TOGetSaveChrName(int i)
 {
@@ -74,43 +64,43 @@ int TOFTCTransfer(FtcHdr *p)
     if (p->h04 < 0xC8) {
         return 1;
     }
-    D_0066B530[p->h08].w0 = (u8 *)p + p->w20;
+    D_0066B530[p->h08].pixels = (u8 *)p + p->w20;
     D_0066B530[p->h08].w8 = p->w24;
-    D_0066B530[p->h08].hC = p->h28;
-    D_0066B530[p->h08].hE = p->h2A;
+    D_0066B530[p->h08].width = p->h28;
+    D_0066B530[p->h08].height = p->h2A;
     if (p->h08 == 0) {
         func_002EEF1C(D_0067A5A0, (u8 *)p + p->w20, p->w24);
-        D_0066B530[p->h08].w0 = D_0067A5A0;
+        D_0066B530[p->h08].pixels = D_0067A5A0;
     }
     if (p->h08 == 4) {
         func_002EEF1C(D_0068A5A0, (u8 *)p + p->w20, p->w24);
-        D_0066B530[p->h08].w0 = D_0068A5A0;
+        D_0066B530[p->h08].pixels = D_0068A5A0;
     }
     switch (p->h08) {
     case 0:
-        D_0066B530[p->h08].w4 = D_0068E5A0;
+        D_0066B530[p->h08].widths = D_0068E5A0;
         break;
     case 1:
-        D_0066B530[p->h08].w4 = D_0068EA60;
+        D_0066B530[p->h08].widths = D_0068EA60;
         break;
     case 2:
-        D_0066B530[p->h08].w4 = D_0068EBE0;
+        D_0066B530[p->h08].widths = D_0068EBE0;
         break;
     case 3:
-        D_0066B530[p->h08].w4 = D_0068ED60;
+        D_0066B530[p->h08].widths = D_0068ED60;
         break;
     case 4:
-        D_0066B530[p->h08].w4 = D_0068E990;
+        D_0066B530[p->h08].widths = D_0068E990;
         break;
     default:
-        D_0066B530[p->h08].w4 = 0;
+        D_0066B530[p->h08].widths = 0;
         return 1;
     }
-    func_002EEF1C(D_0066B530[p->h08].w4, (u8 *)p + p->w30, p->w10);
+    func_002EEF1C(D_0066B530[p->h08].widths, (u8 *)p + p->w30, p->w10);
     return 0;
 }
 
-void TOTransImageHL(u32 addr, int dbp, int psm, int x, int y, int w, int h)
+void TOTransImageHL(const void *addr, int dbp, int psm, int x, int y, int w, int h)
 {
     Qword tag[2];
     DmaChannel *ch = func_002DB6D8(2);
@@ -148,7 +138,7 @@ void TOTransImageHL(u32 addr, int dbp, int psm, int x, int y, int w, int h)
         bw = 1;
     }
     tag[1].ul128 = 0;
-    tag[1].ui32[1] = addr;
+    tag[1].ui32[1] = (u32)addr;
     D_0068F0D0[0] = 0x1000000000000004;
     D_0068F0D0[1] = 0xE;
     D_0068F0D0[2] = ((u64)dbp << 32) | ((u64)bw << 48) | ((u64)psm << 56);
@@ -209,30 +199,30 @@ void func_0020C700(int sbp, int spsm, int ssax, int ssay, int unused4, int unuse
 
 void TOTransTexture(void)
 {
-    R4Rec16 *temp_2;
+    MenuFont *font;
 
-    temp_2 = (R4Rec16 *)&D_0066B530[TOGetInternationalBaseDicType()];
-    TOTransImageHL((u32) temp_2->w0, 0x3C00, 0x14, 0, 0, (s32) temp_2->hC, (s32) temp_2->hE);
+    font = &D_0066B530[TOGetInternationalBaseDicType()];
+    TOTransImageHL(font->pixels, 0x3C00, 0x14, 0, 0, (s32) font->width, (s32) font->height);
     if (MsBattleGetStatus() != 0)
     {
         if (func_001AF320() != 0)
         {
-            TOTransImageHL((u32) D_0066B530[2].w0, 0x3D00, 0x14, 0, 0, (s32) D_0066B530[2].hC, (s32) D_0066B530[2].hE);
+            TOTransImageHL(D_0066B530[2].pixels, 0x3D00, 0x14, 0, 0, (s32) D_0066B530[2].width, (s32) D_0066B530[2].height);
         }
         if (func_0020B850() == 0)
         {
-            TOTransImageHL((u32) D_0066B530[4].w0, 0x3D40, 0x14, 0, 0, (s32) D_0066B530[4].hC, (s32) D_0066B530[4].hE);
+            TOTransImageHL(D_0066B530[4].pixels, 0x3D40, 0x14, 0, 0, (s32) D_0066B530[4].width, (s32) D_0066B530[4].height);
         }
     }
     else if (func_0014D7C0() != 0)
     {
-        TOTransImageHL((u32) D_0066B530[1].w0, 0x3D00, 0x14, 0, 0, (s32) D_0066B530[1].hC, (s32) D_0066B530[1].hE);
+        TOTransImageHL(D_0066B530[1].pixels, 0x3D00, 0x14, 0, 0, (s32) D_0066B530[1].width, (s32) D_0066B530[1].height);
     }
     TOTransImageHL(D_0066B584, 0x3D80, 0x14, 0, 0, 0x80, 0x100);
-    TOTransImageHL((u32) D_0066B588, 0x3DC0, 0x14, 0, 0, 0x100, 0x80);
-    TOTransImageHL((u32) D_0066B590, 0x3E00, 0x13, 0, 0, 0x100, 0x100);
+    TOTransImageHL(D_0066B588, 0x3DC0, 0x14, 0, 0, 0x100, 0x80);
+    TOTransImageHL(D_0066B590, 0x3E00, 0x13, 0, 0, 0x100, 0x100);
     TOTransImageHL(func_0020B8C0(), 0x3F00, 0x13, 0, 0, 0x100, 0x100);
-    TOTransImageHL((u32) D_0066B598, 0x2EA0, 0, 0, 0, 0x40, 0x40);
+    TOTransImageHL(D_0066B598, 0x2EA0, 0, 0, 0, 0x40, 0x40);
 }
 
 void func_0020CA38(void)
@@ -240,20 +230,20 @@ void func_0020CA38(void)
     int type = TOGetInternationalBaseDicType();
 
     if (func_0020B850() == 0) {
-        TOTransImageHL((u32)D_0066B530[0].w0, 0x3C00, 0x14, 0, 0, D_0066B530[0].hC, D_0066B530[0].hE);
-        TOTransImageHL((u32)D_0066B530[4].w0, 0x3D40, 0x14, 0, 0, D_0066B530[4].hC, D_0066B530[4].hE);
+        TOTransImageHL(D_0066B530[0].pixels, 0x3C00, 0x14, 0, 0, D_0066B530[0].width, D_0066B530[0].height);
+        TOTransImageHL(D_0066B530[4].pixels, 0x3D40, 0x14, 0, 0, D_0066B530[4].width, D_0066B530[4].height);
     } else {
-        TOTransImageHL((u32)D_0066B530[type].w0, 0x3C00, 0x14, 0, 0, D_0066B530[type].hC, D_0066B530[type].hE);
+        TOTransImageHL(D_0066B530[type].pixels, 0x3C00, 0x14, 0, 0, D_0066B530[type].width, D_0066B530[type].height);
     }
     if (func_0016C318() != 0) {
-        TOTransImageHL((u32)D_0066B530[3].w0, 0x3D00, 0x14, 0, 0, D_0066B530[3].hC, D_0066B530[3].hE);
+        TOTransImageHL(D_0066B530[3].pixels, 0x3D00, 0x14, 0, 0, D_0066B530[3].width, D_0066B530[3].height);
     }
     TOTransImageHL(D_0066B584, 0x3D80, 0x14, 0, 0, 0x80, 0x100);
-    TOTransImageHL((u32)D_0066B588, 0x3DC0, 0x14, 0, 0, 0x100, 0x80);
+    TOTransImageHL(D_0066B588, 0x3DC0, 0x14, 0, 0, 0x100, 0x80);
     TOTransImageHL(D_0066B58C, 0x3F00, 0x14, 0, 0, 0x200, 0x80);
     if (func_0020BED0() == 0) {
-        TOTransImageHL((u32)D_0066B590, 0x3E00, 0x13, 0, 0, 0x100, 0x100);
-        TOTransImageHL((u32)D_0066B598, 0x2EA0, 0, 0, 0, 0x40, 0x40);
+        TOTransImageHL(D_0066B590, 0x3E00, 0x13, 0, 0, 0x100, 0x100);
+        TOTransImageHL(D_0066B598, 0x2EA0, 0, 0, 0, 0x40, 0x40);
     }
 }
 

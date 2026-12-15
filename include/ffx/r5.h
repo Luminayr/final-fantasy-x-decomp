@@ -7,14 +7,7 @@
 #include "ffx/funcs.h"
 
 /* DEBT(NAME): menu list view; the byte index selects a one-based halfword entry. */
-typedef struct R5ChoiceList {
-    u8 pad0[0xB];
-    u8 selection;
-    u8 padC[2];
-    u16 entries[1]; /* C89 trailing array; allocation determines the entry count. */
-} R5ChoiceList;
-
-int func_002249B8(R5ChoiceList *choices);
+int func_002249B8(SaveEquipment *equipment);
 
 #ifndef SYS_TBL
 #define SYS_TBL ((SysEntry *)0x1D57300)
@@ -91,7 +84,7 @@ extern u32 D_0032587C;
 extern u32 D_00325880;
 extern s16 D_00693D6A;
 extern u8 D_00693F68;
-extern FlagRec **D_00693F70;
+extern MenuConfigItem **D_00693F70;
 
 typedef struct R5Rec1C { u8 pad00[4]; int w4; u8 pad08[0x14]; } R5Rec1C;
 extern R5Rec1C D_00325900[];

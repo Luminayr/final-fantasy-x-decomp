@@ -197,7 +197,7 @@ void func_00124528(int v);
 int func_00148390(int a, int b, int c, int d);
 void func_001463F0(int v);
 void AtelEventRemoveForBattle(int v);
-s32 func_00208448(void);
+void *func_00208448(void);
 void SndStartShoutStream(int a, int b, int c);
 
 void func_2059B48(void);

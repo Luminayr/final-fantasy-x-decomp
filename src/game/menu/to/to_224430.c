@@ -25,12 +25,12 @@ void TkMenuCtrlWorldMap(Task *o)
         }
         break;
     case 2:
-        func_0020CD30(0x12, 0x17, 0x800000);
+        func_0020CD30(0x12, 0x17, (void *)0x800000);
         *state = 3;
         break;
     case 3:
         if (func_0020CDB8() == 0) {
-            TOTransImageHL(0x800000, 0x3800, 0x13, 0, 0, 0x200, 0x1A0);
+            TOTransImageHL((void *)0x800000, 0x3800, 0x13, 0, 0, 0x200, 0x1A0);
             *state = 4;
         }
         break;

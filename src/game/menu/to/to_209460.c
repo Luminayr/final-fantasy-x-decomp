@@ -13,6 +13,8 @@
 #undef TODrawMessageWindow
 #undef TODrawMessageWindowForMenu
 
+void func_0020B520(s16 *out);
+
 void func_00209460(s32 i)
 {
     func_002EF0D0(D_0066B508[i], 0, 0x5C);
@@ -163,11 +165,11 @@ void TOInit(void)
     func_001EF910();
     D_0068EEDC = 0;
     D_0068EEE0 = 0;
-    p = (void *)TODVDFileReadAuto(0x12, 0);
+    p = TODVDFileReadAuto(0x12, 0);
     TOFTCTransfer(p);
     func_0011D590(p, 2);
     if (TOGetFFXLangSwapFlag() == 1) {
-        p = (void *)TODVDFileReadAuto(4, 0);
+        p = TODVDFileReadAuto(4, 0);
         TOFTCTransfer(p);
         func_0011D590(p, 2);
     }
@@ -182,11 +184,11 @@ void TOInit(void)
     D_0066B588 = TODVDFileReadAuto(lang, 0xE);
     D_0066B598 = TODVDFileReadAuto(lang, 8);
     func_0020CC20(lang, 6, D_00324140);
-    D_003241C0 = (int)D_00324140;
-    func_0020CC20(lang, 5, (void *)TOGetFFXToAlbhedTblAdrs());
+    D_003241C0 = D_00324140;
+    func_0020CC20(lang, 5, TOGetFFXToAlbhedTblAdrs());
     func_0020CC20(lang, 7, D_00323960);
     func_0020CC20(lang, 0x16, D_00670DA0);
-    D_0066B584 = (void *)TODVDFileReadAuto(0x12, 0x13);
+    D_0066B584 = TODVDFileReadAuto(0x12, 0x13);
     func_0020CC20(0x12, 0x14, D_0066B5A0);
     func_0020CC20(0x12, 0x15, D_0066BDA0);
     func_0020DD38();
@@ -255,10 +257,10 @@ void func_00209B68(void)
     TOSeqInitParam();
 }
 
-extern u8 D_003241CC;
-extern u8 D_003241D0;
-extern u8 D_003241D4;
-extern u8 D_003241F8[];
+extern int D_003241CC;
+extern int D_003241D0;
+extern int D_003241D4;
+extern u8 D_003241F8[4];
 extern u8 D_003241FC;
 extern u8 D_003241FD;
 extern u8 D_003241FE;
@@ -267,310 +269,310 @@ extern u8 D_00324200;
 extern u8 D_00324201;
 extern u8 D_00324202;
 extern u8 D_00324203;
-extern u8 D_00324204;
-extern u8 D_00324206;
-extern u8 D_0032420A;
-extern u8 D_00324218;
-extern u8 D_0032421A;
-extern u8 D_0032421C;
-extern u8 D_0032421E;
-extern u8 D_00324220;
-extern u8 D_00324222;
-extern u8 D_00324224;
-extern u8 D_00324226;
-extern u8 D_00324230;
-extern u8 D_00324232;
-extern u8 D_00324238;
-extern u8 D_00324244[];
-extern u8 D_00324270;
-extern u8 D_00324272;
-extern u8 D_00324274;
-extern u8 D_00324278;
-extern u8 D_0032427C;
-extern u8 D_00324280;
-extern u8 D_00324282;
-extern u8 D_00324284;
-extern u8 D_00324288;
-extern u8 D_0032428C;
-extern u8 D_00324290;
-extern u8 D_00324292;
-extern u8 D_00324294;
-extern u8 D_00324296;
-extern u8 D_00324298;
-extern u8 D_0032429C;
-extern u8 D_003242A0;
-extern u8 D_003242A4;
-extern u8 D_003242A8;
-extern u8 D_003242AC;
-extern u8 D_003242B0;
-extern u8 D_003242B4;
-extern u8 D_003242C0;
-extern u8 D_003242C4;
-extern u8 D_003242C8[];
-extern u8 D_003242DC[];
-extern u8 D_003242E0[];
-extern u8 D_003242E4;
-extern u8 D_003242E8;
-extern u8 D_003242EC[];
-extern u8 D_003242F0[];
-extern u8 D_003242F4;
-extern u8 D_003242F8;
-extern u8 D_003242FC[];
-extern u8 D_0032430C;
-extern u8 D_0032430E;
-extern u8 D_00324310;
-extern u8 D_00324312;
-extern u8 D_00324314;
-extern u8 D_00324318;
-extern u8 D_0032431C;
-extern u8 D_00324320;
-extern u8 D_00324324;
-extern u8 D_00324326;
-extern u8 D_00324328;
-extern u8 D_0032432A;
-extern u8 D_0032432C;
-extern u8 D_0032432E;
+extern s16 D_00324204;
+extern s16 D_00324206;
+extern s16 D_0032420A;
+extern s16 D_00324218;
+extern s16 D_0032421A;
+extern s16 D_0032421C;
+extern s16 D_0032421E;
+extern s16 D_00324220;
+extern s16 D_00324222;
+extern s16 D_00324224;
+extern s16 D_00324226;
+extern s16 D_00324230;
+extern s16 D_00324232;
+extern s16 D_00324238;
+extern s16 D_00324244[2];
+extern s16 D_00324270;
+extern s16 D_00324272;
+extern s16 D_00324274;
+extern int D_00324278;
+extern int D_0032427C;
+extern s16 D_00324280;
+extern s16 D_00324282;
+extern s16 D_00324284;
+extern int D_00324288;
+extern int D_0032428C;
+extern s16 D_00324290;
+extern s16 D_00324292;
+extern s16 D_00324294;
+extern s16 D_00324296;
+extern int D_00324298;
+extern int D_0032429C;
+extern int D_003242A0;
+extern int D_003242A4;
+extern int D_003242A8;
+extern int D_003242AC;
+extern int D_003242B0;
+extern int D_003242B4;
+extern int D_003242C0;
+extern int D_003242C4;
+extern s16 D_003242C8[2];
+extern s16 D_003242DC[2];
+extern s16 D_003242E0[2];
+extern int D_003242E4;
+extern int D_003242E8;
+extern s16 D_003242EC[2];
+extern s16 D_003242F0[2];
+extern int D_003242F4;
+extern int D_003242F8;
+extern s16 D_003242FC[2];
+extern s16 D_0032430C;
+extern s16 D_0032430E;
+extern s16 D_00324310;
+extern s16 D_00324312;
+extern int D_00324314;
+extern int D_00324318;
+extern int D_0032431C;
+extern int D_00324320;
+extern s16 D_00324324;
+extern s16 D_00324326;
+extern s16 D_00324328;
+extern s16 D_0032432A;
+extern s16 D_0032432C;
+extern s16 D_0032432E;
 extern u8 D_00324330;
 extern u8 D_00324331;
 extern u8 D_00324332;
 extern u8 D_00324333;
-extern u8 D_00324334;
-extern u8 D_00324336;
-extern u8 D_00324338;
-extern u8 D_0032433A;
-extern u8 D_0032433C;
-extern u8 D_0032433E;
-extern u8 D_00324340;
-extern u8 D_00324342;
-extern u8 D_00324344;
-extern u8 D_00324346;
-extern u8 D_00324348;
-extern u8 D_0032434A;
-extern u8 D_0032434C;
-extern u8 D_00324350;
-extern u8 D_00324352;
-extern u8 D_00324356;
-extern u8 D_00324358;
-extern u8 D_0032435A;
-extern u8 D_00324360;
-extern u8 D_00324362;
-extern u8 D_00324366;
-extern u8 D_00324368;
-extern u8 D_0032436E;
-extern u8 D_00324370;
-extern u8 D_00324378;
-extern u8 D_00570370[];
-extern u8 D_00570380[];
-extern u8 D_00570390[];
-extern u8 D_00570398[];
-extern u8 D_005703A0[];
-extern u8 D_005703A8[];
-extern u8 D_005703B8[];
-extern u8 D_005703C8[];
-extern u8 D_005703D8[];
-extern u8 D_005703E8[];
-extern u8 D_005703F8[];
-extern u8 D_00570408[];
-extern u8 D_00570418[];
-extern u8 D_00570428[];
-extern u8 D_00570438[];
-extern u8 D_00570448[];
-extern u8 D_00570458[];
-extern u8 D_00570468[];
-extern u8 D_00570478[];
-extern u8 D_00570488[];
-extern u8 D_00570498[];
-extern u8 D_005704A8[];
-extern u8 D_005704B8[];
-extern u8 D_005704C8[];
-extern u8 D_005704D8[];
-extern u8 D_005704E8[];
-extern u8 D_005704F8[];
-extern u8 D_00570508[];
-extern u8 D_00570518[];
-extern u8 D_00570528[];
-extern u8 D_00570538[];
-extern u8 D_00570548[];
-extern u8 D_00570558[];
-extern u8 D_00570568[];
-extern u8 D_00570578[];
-extern u8 D_00570588[];
-extern u8 D_00570598[];
-extern u8 D_005705A8[];
-extern u8 D_005705B8[];
-extern u8 D_005705C8[];
-extern u8 D_005705E0[];
-extern u8 D_005705F8[];
-extern u8 D_00570610[];
-extern u8 D_00570620[];
-extern u8 D_00570630[];
-extern u8 D_00570640[];
-extern u8 D_00570650[];
-extern u8 D_00570660[];
-extern u8 D_00570670[];
-extern u8 D_00570680[];
-extern u8 D_00570690[];
-extern u8 D_005706A0[];
-extern u8 D_005706B0[];
-extern u8 D_005706C0[];
-extern u8 D_005706D0[];
-extern u8 D_005706E0[];
-extern u8 D_005706F0[];
-extern u8 D_00570700[];
-extern u8 D_00570710[];
-extern u8 D_00570720[];
-extern u8 D_00570730[];
-extern u8 D_00570740[];
-extern u8 D_00570750[];
-extern u8 D_00570760[];
-extern u8 D_00570768[];
-extern u8 D_00570770[];
-extern u8 D_00570778[];
-extern u8 D_00570780[];
-extern u8 D_00570788[];
-extern u8 D_00570790[];
-extern u8 D_00570798[];
-extern u8 D_005707A0[];
-extern u8 D_005707A8[];
-extern u8 D_005707B0[];
-extern u8 D_005707B8[];
-extern u8 D_005707C0[];
-extern u8 D_005707C8[];
-extern u8 D_005707D0[];
-extern u8 D_005707D8[];
-extern u8 D_005707E0[];
-extern u8 D_005707E8[];
-extern u8 D_005707F0[];
-extern u8 D_005707F8[];
-extern u8 D_00570800[];
-extern u8 D_00570808[];
-extern u8 D_00570810[];
-extern u8 D_00570818[];
-extern u8 D_00570820[];
-extern u8 D_00570828[];
-extern u8 D_00570830[];
+extern s16 D_00324334;
+extern s16 D_00324336;
+extern s16 D_00324338;
+extern s16 D_0032433A;
+extern s16 D_0032433C;
+extern s16 D_0032433E;
+extern s16 D_00324340;
+extern s16 D_00324342;
+extern s16 D_00324344;
+extern s16 D_00324346;
+extern s16 D_00324348;
+extern s16 D_0032434A;
+extern int D_0032434C;
+extern s16 D_00324350;
+extern s16 D_00324352;
+extern s16 D_00324356;
+extern s16 D_00324358;
+extern s16 D_0032435A;
+extern s16 D_00324360;
+extern s16 D_00324362;
+extern s16 D_00324366;
+extern s16 D_00324368;
+extern s16 D_0032436E;
+extern s16 D_00324370;
+extern s16 D_00324378;
+extern const char D_00570370[];
+extern const char D_00570380[];
+extern const char D_00570390[];
+extern const char D_00570398[];
+extern const char D_005703A0[];
+extern const char D_005703A8[];
+extern const char D_005703B8[];
+extern const char D_005703C8[];
+extern const char D_005703D8[];
+extern const char D_005703E8[];
+extern const char D_005703F8[];
+extern const char D_00570408[];
+extern const char D_00570418[];
+extern const char D_00570428[];
+extern const char D_00570438[];
+extern const char D_00570448[];
+extern const char D_00570458[];
+extern const char D_00570468[];
+extern const char D_00570478[];
+extern const char D_00570488[];
+extern const char D_00570498[];
+extern const char D_005704A8[];
+extern const char D_005704B8[];
+extern const char D_005704C8[];
+extern const char D_005704D8[];
+extern const char D_005704E8[];
+extern const char D_005704F8[];
+extern const char D_00570508[];
+extern const char D_00570518[];
+extern const char D_00570528[];
+extern const char D_00570538[];
+extern const char D_00570548[];
+extern const char D_00570558[];
+extern const char D_00570568[];
+extern const char D_00570578[];
+extern const char D_00570588[];
+extern const char D_00570598[];
+extern const char D_005705A8[];
+extern const char D_005705B8[];
+extern const char D_005705C8[];
+extern const char D_005705E0[];
+extern const char D_005705F8[];
+extern const char D_00570610[];
+extern const char D_00570620[];
+extern const char D_00570630[];
+extern const char D_00570640[];
+extern const char D_00570650[];
+extern const char D_00570660[];
+extern const char D_00570670[];
+extern const char D_00570680[];
+extern const char D_00570690[];
+extern const char D_005706A0[];
+extern const char D_005706B0[];
+extern const char D_005706C0[];
+extern const char D_005706D0[];
+extern const char D_005706E0[];
+extern const char D_005706F0[];
+extern const char D_00570700[];
+extern const char D_00570710[];
+extern const char D_00570720[];
+extern const char D_00570730[];
+extern const char D_00570740[];
+extern const char D_00570750[];
+extern const char D_00570760[];
+extern const char D_00570768[];
+extern const char D_00570770[];
+extern const char D_00570778[];
+extern const char D_00570780[];
+extern const char D_00570788[];
+extern const char D_00570790[];
+extern const char D_00570798[];
+extern const char D_005707A0[];
+extern const char D_005707A8[];
+extern const char D_005707B0[];
+extern const char D_005707B8[];
+extern const char D_005707C0[];
+extern const char D_005707C8[];
+extern const char D_005707D0[];
+extern const char D_005707D8[];
+extern const char D_005707E0[];
+extern const char D_005707E8[];
+extern const char D_005707F0[];
+extern const char D_005707F8[];
+extern const char D_00570800[];
+extern const char D_00570808[];
+extern const char D_00570810[];
+extern const char D_00570818[];
+extern const char D_00570820[];
+extern const char D_00570828[];
+extern const char D_00570830[];
 
-extern u8 D_00324208;
-extern u8 D_0032420C;
-extern u8 D_00324210;
-extern u8 D_00324214;
-extern u8 D_00324216;
-extern u8 D_00324228;
-extern u8 D_0032422A;
-extern u8 D_0032422C;
-extern u8 D_0032422E;
-extern u8 D_00324264;
-extern u8 D_00324268;
-extern u8 D_0032426C;
-extern u8 D_0032426E;
+extern s16 D_00324208;
+extern int D_0032420C;
+extern int D_00324210;
+extern s16 D_00324214;
+extern s16 D_00324216;
+extern s16 D_00324228;
+extern s16 D_0032422A;
+extern s16 D_0032422C;
+extern s16 D_0032422E;
+extern int D_00324264;
+extern int D_00324268;
+extern s16 D_0032426C;
+extern s16 D_0032426E;
 
 extern u8 _D_003241F8_0x1 __asm__("D_003241F8+0x1"); /* DEBT(TYPE): split scalar symbol at +0x1 */
 extern u8 _D_003241F8_0x2 __asm__("D_003241F8+0x2"); /* DEBT(TYPE): split scalar symbol at +0x2 */
 extern u8 _D_003241F8_0x3 __asm__("D_003241F8+0x3"); /* DEBT(TYPE): split scalar symbol at +0x3 */
-extern u8 _D_00324244_0x2 __asm__("D_00324244+0x2"); /* DEBT(TYPE): split scalar symbol at +0x2 */
-extern u8 _D_003242C8_0x2 __asm__("D_003242C8+0x2"); /* DEBT(TYPE): split scalar symbol at +0x2 */
-extern u8 _D_003242DC_0x2 __asm__("D_003242DC+0x2"); /* DEBT(TYPE): split scalar symbol at +0x2 */
-extern u8 _D_003242E0_0x2 __asm__("D_003242E0+0x2"); /* DEBT(TYPE): split scalar symbol at +0x2 */
-extern u8 _D_003242EC_0x2 __asm__("D_003242EC+0x2"); /* DEBT(TYPE): split scalar symbol at +0x2 */
-extern u8 _D_003242F0_0x2 __asm__("D_003242F0+0x2"); /* DEBT(TYPE): split scalar symbol at +0x2 */
-extern u8 _D_003242FC_0x2 __asm__("D_003242FC+0x2"); /* DEBT(TYPE): split scalar symbol at +0x2 */
+extern s16 _D_00324244_0x2 __asm__("D_00324244+0x2"); /* DEBT(TYPE): split scalar symbol at +0x2 */
+extern s16 _D_003242C8_0x2 __asm__("D_003242C8+0x2"); /* DEBT(TYPE): split scalar symbol at +0x2 */
+extern s16 _D_003242DC_0x2 __asm__("D_003242DC+0x2"); /* DEBT(TYPE): split scalar symbol at +0x2 */
+extern s16 _D_003242E0_0x2 __asm__("D_003242E0+0x2"); /* DEBT(TYPE): split scalar symbol at +0x2 */
+extern s16 _D_003242EC_0x2 __asm__("D_003242EC+0x2"); /* DEBT(TYPE): split scalar symbol at +0x2 */
+extern s16 _D_003242F0_0x2 __asm__("D_003242F0+0x2"); /* DEBT(TYPE): split scalar symbol at +0x2 */
+extern s16 _D_003242FC_0x2 __asm__("D_003242FC+0x2"); /* DEBT(TYPE): split scalar symbol at +0x2 */
 
 void TOSeqInitParam(void)
 {
     s16 dummy;
 
-    TOSeqGetColor(1, D_00570370, (void *)&D_003241C4);
-    TOSeqGetColor(1, D_00570380, (void *)&D_003241C8);
-    TOSeqGetColor(1, D_00570390, (void *)&D_003241D4);
-    TOSeqGetColor(1, D_00570398, (void *)&D_003241D0);
-    TOSeqGetColor(1, D_005703A0, (void *)&D_003241CC);
-    TOSeqGetColor(1, D_005703A8, (void *)&D_003241D8);
-    TOSeqGetColor(1, D_005703B8, (void *)&D_003241DC);
-    TOSeqGetColor(1, D_005703C8, (void *)&D_003241E0);
-    TOSeqGetColor(1, D_005703D8, (void *)&D_003241E4);
-    TOSeqGetColor(1, D_005703E8, (void *)&D_003241E8);
-    TOSeqGetColor(1, D_005703F8, (void *)&D_003241EC);
-    TOSeqGetColor(1, D_00570408, (void *)&D_003241F0);
-    TOSeqGetColor(1, D_00570418, (void *)&D_003241F4);
-    TOSeqGetColorRGBA(1, D_00570428, (void *)D_003241F8, (void *)&_D_003241F8_0x2, (void *)&_D_003241F8_0x1, (void *)&_D_003241F8_0x3);
-    TOSeqGetColorRGBA(1, D_00570438, (void *)&D_003241FC, (void *)&D_003241FE, (void *)&D_003241FD, (void *)&D_003241FF);
-    TOSeqGetColorRGBA(1, D_00570448, (void *)&D_00324200, (void *)&D_00324202, (void *)&D_00324201, (void *)&D_00324203);
-    TOSeqGetRect(1, D_00570458, (void *)&D_00324204, (void *)&D_00324206, (void *)&D_00324208, &dummy);
-    TOSeqGetNum(1, D_00570468, (void *)&D_0032420A);
-    TOSeqGetColor(1, D_00570478, (void *)&D_0032420C);
-    TOSeqGetColor(1, D_00570488, (void *)&D_00324210);
-    TOSeqGetPoint(1, D_00570498, (void *)&D_00324214, (void *)&D_00324216);
-    TOSeqGetPoint(1, D_005704A8, (void *)&D_00324218, (void *)&D_0032421A);
-    TOSeqGetPoint(1, D_005704B8, (void *)&D_0032421C, (void *)&D_0032421E);
-    TOSeqGetPoint(1, D_005704C8, (void *)&D_00324220, (void *)&D_00324222);
-    TOSeqGetPoint(1, D_005704D8, (void *)&D_00324224, (void *)&D_00324226);
-    TOSeqGetPoint(1, D_005704E8, (void *)&D_00324228, (void *)&D_0032422A);
-    TOSeqGetPoint(1, D_005704F8, (void *)&D_0032422C, (void *)&D_0032422E);
-    TOSeqGetRect(1, D_00570508, (void *)&D_00324230, (void *)&D_00324232, (void *)&D_00324234, (void *)&D_00324236);
-    TOSeqGetColor(1, D_00570518, (void *)&D_0032423C);
-    TOSeqGetColor(1, D_00570528, (void *)&D_00324240);
-    TOSeqGetNum(1, D_00570538, (void *)&D_00324238);
-    TOSeqGetPoint(1, D_00570548, (void *)D_00324244, (void *)&_D_00324244_0x2);
-    TOSeqGetRect(1, D_00570558, (void *)&D_00324248, (void *)&D_0032424A, (void *)&D_0032424C, &dummy);
-    TOSeqGetColor(1, D_00570568, (void *)&D_00324250);
-    TOSeqGetColor(1, D_00570578, (void *)&D_00324254);
-    TOSeqGetRect(1, D_00570588, (void *)&D_0032425C, (void *)&D_0032425E, (void *)&D_00324260, &dummy);
-    TOSeqGetColor(1, D_00570598, (void *)&D_00324264);
-    TOSeqGetColor(1, D_005705A8, (void *)&D_00324268);
-    TOSeqGetPoint(1, D_005705B8, (void *)&D_0032426C, (void *)&D_0032426E);
-    TOSeqGetRect(1, D_005705C8, (void *)&D_00324270, (void *)&D_00324272, (void *)&D_00324274, &dummy);
-    TOSeqGetColor(1, D_005705E0, (void *)&D_00324278);
-    TOSeqGetColor(1, D_005705F8, (void *)&D_0032427C);
-    TOSeqGetRect(1, D_00570610, (void *)&D_00324280, (void *)&D_00324282, (void *)&D_00324284, &dummy);
-    TOSeqGetColor(1, D_00570620, (void *)&D_00324288);
-    TOSeqGetColor(1, D_00570630, (void *)&D_0032428C);
-    TOSeqGetPoint(1, D_00570640, (void *)&D_00324290, (void *)&D_00324292);
-    TOSeqGetPoint(1, D_00570650, (void *)&D_00324294, (void *)&D_00324296);
-    TOSeqGetColor(1, D_00570660, (void *)&D_00324298);
-    TOSeqGetColor(1, D_00570660, (void *)&D_0032429C);
-    TOSeqGetColor(1, D_00570670, (void *)&D_003242A0);
-    TOSeqGetColor(1, D_00570680, (void *)&D_003242A4);
-    TOSeqGetColor(1, D_00570690, (void *)&D_003242A8);
-    TOSeqGetColor(1, D_00570690, (void *)&D_003242AC);
-    TOSeqGetColor(1, D_005706A0, (void *)&D_003242B0);
-    TOSeqGetColor(1, D_005706B0, (void *)&D_003242B4);
-    TOSeqGetColor(1, D_005706C0, (void *)&D_003242C0);
-    TOSeqGetColor(1, D_005706D0, (void *)&D_003242C4);
-    TOSeqGetPoint(1, D_005706E0, (void *)D_003242C8, (void *)&_D_003242C8_0x2);
-    TOSeqGetRect(1, D_005706F0, (void *)D_003242DC, (void *)&_D_003242DC_0x2, (void *)D_003242E0, (void *)&_D_003242E0_0x2);
-    TOSeqGetColor(1, D_00570700, (void *)&D_003242E4);
-    TOSeqGetColor(1, D_00570710, (void *)&D_003242E8);
-    TOSeqGetRect(1, D_00570720, (void *)D_003242EC, (void *)&_D_003242EC_0x2, (void *)D_003242F0, (void *)&_D_003242F0_0x2);
-    TOSeqGetColor(1, D_00570730, (void *)&D_003242F4);
-    TOSeqGetColor(1, D_00570740, (void *)&D_003242F8);
-    TOSeqGetPoint(1, D_00570750, (void *)D_003242FC, (void *)&_D_003242FC_0x2);
-    TOSeqGetPoint(2, D_00570760, (void *)&D_00324300, (void *)&D_00324302);
-    TOSeqGetColor(2, D_00570768, (void *)&D_00324304);
-    TOSeqGetColor(2, D_00570770, (void *)&D_00324308);
-    TOSeqGetPoint(2, D_00570778, (void *)&D_0032430C, (void *)&D_0032430E);
-    TOSeqGetNum(2, D_00570780, (void *)&D_00324310);
-    TOSeqGetNum(2, D_00570788, (void *)&D_00324312);
-    TOSeqGetColor(2, D_00570790, (void *)&D_00324314);
-    TOSeqGetColor(2, D_00570798, (void *)&D_00324318);
-    TOSeqGetColor(2, D_005707A0, (void *)&D_0032431C);
-    TOSeqGetColor(2, D_005707A8, (void *)&D_00324320);
-    TOSeqGetPoint(2, D_005707B0, (void *)&D_00324324, (void *)&D_00324326);
-    TOSeqGetRect(2, D_005707B8, (void *)&D_00324328, (void *)&D_0032432A, (void *)&D_0032432C, (void *)&D_0032432E);
-    TOSeqGetColorRGBA(2, D_005707C0, (void *)&D_00324330, (void *)&D_00324331, (void *)&D_00324332, (void *)&D_00324333);
-    TOSeqGetPoint(2, D_005707C8, (void *)&D_00324334, (void *)&D_00324336);
-    TOSeqGetPoint(2, D_005707D0, (void *)&D_00324338, (void *)&D_0032433A);
-    TOSeqGetPoint(2, D_005707D8, (void *)&D_0032433C, (void *)&D_0032433E);
-    TOSeqGetPoint(2, D_005707E0, (void *)&D_00324340, (void *)&D_00324342);
-    TOSeqGetRect(2, D_005707E8, (void *)&D_00324344, (void *)&D_00324346, (void *)&D_00324348, (void *)&D_0032434A);
-    TOSeqGetColor(2, D_005707F0, (void *)&D_0032434C);
-    TOSeqGetRect(2, D_005707F8, (void *)&D_00324350, (void *)&D_00324352, (void *)&D_00324354, (void *)&D_00324356);
-    TOSeqGetRect(2, D_00570800, (void *)&D_00324358, (void *)&D_0032435A, (void *)&D_0032435C, (void *)&D_0032435E);
-    TOSeqGetNum(2, D_00570808, (void *)&D_00324360);
-    TOSeqGetPoint(2, D_00570810, (void *)&D_00324362, (void *)&D_00324364);
-    TOSeqGetPoint(2, D_00570818, (void *)&D_00324366, (void *)&D_00324368);
-    TOSeqGetPoint(2, D_00570820, (void *)&D_0032436A, (void *)&D_0032436C);
-    TOSeqGetPoint(2, D_00570828, (void *)&D_0032436E, (void *)&D_00324370);
-    TOSeqGetNum(2, D_00570830, (void *)&D_00324378);
+    TOSeqGetColor(1, D_00570370, &D_003241C4);
+    TOSeqGetColor(1, D_00570380, &D_003241C8);
+    TOSeqGetColor(1, D_00570390, &D_003241D4);
+    TOSeqGetColor(1, D_00570398, &D_003241D0);
+    TOSeqGetColor(1, D_005703A0, &D_003241CC);
+    TOSeqGetColor(1, D_005703A8, &D_003241D8);
+    TOSeqGetColor(1, D_005703B8, &D_003241DC);
+    TOSeqGetColor(1, D_005703C8, &D_003241E0);
+    TOSeqGetColor(1, D_005703D8, &D_003241E4);
+    TOSeqGetColor(1, D_005703E8, &D_003241E8);
+    TOSeqGetColor(1, D_005703F8, &D_003241EC);
+    TOSeqGetColor(1, D_00570408, &D_003241F0);
+    TOSeqGetColor(1, D_00570418, &D_003241F4);
+    TOSeqGetColorRGBA(1, D_00570428, D_003241F8, &_D_003241F8_0x2, &_D_003241F8_0x1, &_D_003241F8_0x3);
+    TOSeqGetColorRGBA(1, D_00570438, &D_003241FC, &D_003241FE, &D_003241FD, &D_003241FF);
+    TOSeqGetColorRGBA(1, D_00570448, &D_00324200, &D_00324202, &D_00324201, &D_00324203);
+    TOSeqGetRect(1, D_00570458, &D_00324204, &D_00324206, &D_00324208, &dummy);
+    TOSeqGetNum(1, D_00570468, &D_0032420A);
+    TOSeqGetColor(1, D_00570478, &D_0032420C);
+    TOSeqGetColor(1, D_00570488, &D_00324210);
+    TOSeqGetPoint(1, D_00570498, &D_00324214, &D_00324216);
+    TOSeqGetPoint(1, D_005704A8, &D_00324218, &D_0032421A);
+    TOSeqGetPoint(1, D_005704B8, &D_0032421C, &D_0032421E);
+    TOSeqGetPoint(1, D_005704C8, &D_00324220, &D_00324222);
+    TOSeqGetPoint(1, D_005704D8, &D_00324224, &D_00324226);
+    TOSeqGetPoint(1, D_005704E8, &D_00324228, &D_0032422A);
+    TOSeqGetPoint(1, D_005704F8, &D_0032422C, &D_0032422E);
+    TOSeqGetRect(1, D_00570508, &D_00324230, &D_00324232, &D_00324234, &D_00324236);
+    TOSeqGetColor(1, D_00570518, &D_0032423C);
+    TOSeqGetColor(1, D_00570528, &D_00324240);
+    TOSeqGetNum(1, D_00570538, &D_00324238);
+    TOSeqGetPoint(1, D_00570548, D_00324244, &_D_00324244_0x2);
+    TOSeqGetRect(1, D_00570558, &D_00324248, &D_0032424A, &D_0032424C, &dummy);
+    TOSeqGetColor(1, D_00570568, &D_00324250);
+    TOSeqGetColor(1, D_00570578, &D_00324254);
+    TOSeqGetRect(1, D_00570588, &D_0032425C, &D_0032425E, &D_00324260, &dummy);
+    TOSeqGetColor(1, D_00570598, &D_00324264);
+    TOSeqGetColor(1, D_005705A8, &D_00324268);
+    TOSeqGetPoint(1, D_005705B8, &D_0032426C, &D_0032426E);
+    TOSeqGetRect(1, D_005705C8, &D_00324270, &D_00324272, &D_00324274, &dummy);
+    TOSeqGetColor(1, D_005705E0, &D_00324278);
+    TOSeqGetColor(1, D_005705F8, &D_0032427C);
+    TOSeqGetRect(1, D_00570610, &D_00324280, &D_00324282, &D_00324284, &dummy);
+    TOSeqGetColor(1, D_00570620, &D_00324288);
+    TOSeqGetColor(1, D_00570630, &D_0032428C);
+    TOSeqGetPoint(1, D_00570640, &D_00324290, &D_00324292);
+    TOSeqGetPoint(1, D_00570650, &D_00324294, &D_00324296);
+    TOSeqGetColor(1, D_00570660, &D_00324298);
+    TOSeqGetColor(1, D_00570660, &D_0032429C);
+    TOSeqGetColor(1, D_00570670, &D_003242A0);
+    TOSeqGetColor(1, D_00570680, &D_003242A4);
+    TOSeqGetColor(1, D_00570690, &D_003242A8);
+    TOSeqGetColor(1, D_00570690, &D_003242AC);
+    TOSeqGetColor(1, D_005706A0, &D_003242B0);
+    TOSeqGetColor(1, D_005706B0, &D_003242B4);
+    TOSeqGetColor(1, D_005706C0, &D_003242C0);
+    TOSeqGetColor(1, D_005706D0, &D_003242C4);
+    TOSeqGetPoint(1, D_005706E0, D_003242C8, &_D_003242C8_0x2);
+    TOSeqGetRect(1, D_005706F0, D_003242DC, &_D_003242DC_0x2, D_003242E0, &_D_003242E0_0x2);
+    TOSeqGetColor(1, D_00570700, &D_003242E4);
+    TOSeqGetColor(1, D_00570710, &D_003242E8);
+    TOSeqGetRect(1, D_00570720, D_003242EC, &_D_003242EC_0x2, D_003242F0, &_D_003242F0_0x2);
+    TOSeqGetColor(1, D_00570730, &D_003242F4);
+    TOSeqGetColor(1, D_00570740, &D_003242F8);
+    TOSeqGetPoint(1, D_00570750, D_003242FC, &_D_003242FC_0x2);
+    TOSeqGetPoint(2, D_00570760, &D_00324300, &D_00324302);
+    TOSeqGetColor(2, D_00570768, &D_00324304);
+    TOSeqGetColor(2, D_00570770, &D_00324308);
+    TOSeqGetPoint(2, D_00570778, &D_0032430C, &D_0032430E);
+    TOSeqGetNum(2, D_00570780, &D_00324310);
+    TOSeqGetNum(2, D_00570788, &D_00324312);
+    TOSeqGetColor(2, D_00570790, &D_00324314);
+    TOSeqGetColor(2, D_00570798, &D_00324318);
+    TOSeqGetColor(2, D_005707A0, &D_0032431C);
+    TOSeqGetColor(2, D_005707A8, &D_00324320);
+    TOSeqGetPoint(2, D_005707B0, &D_00324324, &D_00324326);
+    TOSeqGetRect(2, D_005707B8, &D_00324328, &D_0032432A, &D_0032432C, &D_0032432E);
+    TOSeqGetColorRGBA(2, D_005707C0, &D_00324330, &D_00324331, &D_00324332, &D_00324333);
+    TOSeqGetPoint(2, D_005707C8, &D_00324334, &D_00324336);
+    TOSeqGetPoint(2, D_005707D0, &D_00324338, &D_0032433A);
+    TOSeqGetPoint(2, D_005707D8, &D_0032433C, &D_0032433E);
+    TOSeqGetPoint(2, D_005707E0, &D_00324340, &D_00324342);
+    TOSeqGetRect(2, D_005707E8, &D_00324344, &D_00324346, &D_00324348, &D_0032434A);
+    TOSeqGetColor(2, D_005707F0, &D_0032434C);
+    TOSeqGetRect(2, D_005707F8, &D_00324350, &D_00324352, &D_00324354, &D_00324356);
+    TOSeqGetRect(2, D_00570800, &D_00324358, &D_0032435A, &D_0032435C, &D_0032435E);
+    TOSeqGetNum(2, D_00570808, &D_00324360);
+    TOSeqGetPoint(2, D_00570810, &D_00324362, &D_00324364);
+    TOSeqGetPoint(2, D_00570818, &D_00324366, &D_00324368);
+    TOSeqGetPoint(2, D_00570820, &D_0032436A, &D_0032436C);
+    TOSeqGetPoint(2, D_00570828, &D_0032436E, &D_00324370);
+    TOSeqGetNum(2, D_00570830, &D_00324378);
 }
 
 void TOSetExeMessageWindowArea(int a)
@@ -1075,37 +1077,37 @@ s32 TOGetFFXVideoMode(void)
     return D_0068F198;
 }
 
-s32 func_0020B880(int i)
+u8 *func_0020B880(int i)
 {
-    return D_0066B530[i].w0;
+    return D_0066B530[i].pixels;
 }
 
-s32 TOGetFontWidthTblAdrs(int i)
+u8 *TOGetFontWidthTblAdrs(int i)
 {
-    return D_0066B530[i].w4;
+    return D_0066B530[i].widths;
 }
 
-s32 func_0020B8B0(void)
+void *func_0020B8B0(void)
 {
     return D_0066B590;
 }
 
-u32 func_0020B8C0(void)
+void *func_0020B8C0(void)
 {
     return D_0066B594;
 }
 
-s32 func_0020B8D0(void)
+void *func_0020B8D0(void)
 {
     return D_0066B58C;
 }
 
-s32 func_0020B8E0(void)
+void *func_0020B8E0(void)
 {
     return D_0066B588;
 }
 
-s32 func_0020B8F0(void)
+void *func_0020B8F0(void)
 {
     return D_0066B598;
 }
@@ -1145,13 +1147,13 @@ void TOSwapInternationalEnvInit(int a)
 s32 TOSwapInternationalEnvExec(void)
 {
     D_003238B4 = 1;
-    func_0020CC20(D_003238AC, 0xB, (void *)func_0020B8B0());
-    func_0020CC20(D_003238AC, 0xA, (void *)func_0020B8C0());
-    func_0020CC20(D_003238AC, 0xF, (void *)func_0020B8D0());
-    func_0020CC20(D_003238AC, 0xE, (void *)func_0020B8E0());
-    func_0020CC20(D_003238AC, 8, (void *)func_0020B8F0());
+    func_0020CC20(D_003238AC, 0xB, func_0020B8B0());
+    func_0020CC20(D_003238AC, 0xA, func_0020B8C0());
+    func_0020CC20(D_003238AC, 0xF, func_0020B8D0());
+    func_0020CC20(D_003238AC, 0xE, func_0020B8E0());
+    func_0020CC20(D_003238AC, 8, func_0020B8F0());
     func_0020CC20(D_003238AC, 6, D_00324140);
-    func_0020CC20(D_003238AC, 5, (void *)TOGetFFXToAlbhedTblAdrs());
+    func_0020CC20(D_003238AC, 5, TOGetFFXToAlbhedTblAdrs());
     func_0020CC20(D_003238AC, 7, D_00323960);
     func_0020DC78(2);
     func_0020CC20(D_003238AC, 0x16, D_00670DA0);
@@ -1221,7 +1223,7 @@ s32 TOSwapInternationalEnvExecNonBlock(void)
         }
         break;
     case 12:
-        func_0020CD30(D_003238AC, 6, (int)D_00324140); /* DEBT(CAST): buffer address passed as int */
+        func_0020CD30(D_003238AC, 6, D_00324140);
         *st = 13;
         break;
     case 13:
@@ -1230,7 +1232,7 @@ s32 TOSwapInternationalEnvExecNonBlock(void)
         }
         break;
     case 14:
-        func_0020CD30(D_003238AC, 5, (int)TOGetFFXToAlbhedTblAdrs()); /* DEBT(CAST): buffer address passed as int */
+        func_0020CD30(D_003238AC, 5, TOGetFFXToAlbhedTblAdrs());
         *st = 15;
         break;
     case 15:
@@ -1239,7 +1241,7 @@ s32 TOSwapInternationalEnvExecNonBlock(void)
         }
         break;
     case 16:
-        func_0020CD30(D_003238AC, 7, (int)D_00323960); /* DEBT(CAST): buffer address passed as int */
+        func_0020CD30(D_003238AC, 7, D_00323960);
         *st = 17;
         break;
     case 17:
@@ -1252,7 +1254,7 @@ s32 TOSwapInternationalEnvExecNonBlock(void)
         *st = 19;
         /* fallthrough */
     case 19:
-        func_0020CD30(D_003238AC, 0x16, (int)D_00670DA0); /* DEBT(CAST): buffer address passed as int */
+        func_0020CD30(D_003238AC, 0x16, D_00670DA0);
         *st = 20;
         break;
     case 20:
@@ -1346,7 +1348,7 @@ int TOSwapInternationalEnvExecMenu(void)
         *st = 2;
         break;
     case 2:
-        func_0020CD30(D_003238C0, 0xD, 0x1D3EB00);
+        func_0020CD30(D_003238C0, 0xD, (void *)0x1D3EB00);
         *st = 3;
         break;
     case 3:

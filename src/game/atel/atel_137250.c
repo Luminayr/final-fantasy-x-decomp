@@ -134,7 +134,7 @@ int func_00137688(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 
 int func_001376C0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
-    u16 *t = (void *)func_00208448();
+    u16 *t = func_00208448();
     int i = v * 2;
 
     if (func_0013A398() != 0) {

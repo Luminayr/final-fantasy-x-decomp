@@ -34,9 +34,9 @@ s32 func_002249A8(void)
     return D_0069385C;
 }
 
-int func_002249B8(R5ChoiceList *choices)
+int func_002249B8(SaveEquipment *equipment)
 {
-    u16 value = choices->entries[choices->selection - 1];
+    u16 value = equipment->abilities[equipment->slots - 1];
     int result = 0;
 
     /* DEBT(ORDER): accumulate the zero-entry flag before the 0xFF sentinel check. */
@@ -361,10 +361,11 @@ void func_002249E8(int mode, int arg1)
         int mask = 1;
         int hasFF = 0;
         int hidden;
-        u16 *slots = ((R5ChoiceList *)arg1)->entries;
+        SaveEquipment *equipment = (SaveEquipment *)arg1;
+        u16 *slots = equipment->abilities;
         int j;
 
-        if (((u8 *)arg1)[5] != 0) {
+        if (equipment->kind != 0) {
             mask = 2;
         }
         for (i = 0; i < 4; i++) {
@@ -413,7 +414,7 @@ void func_002249E8(int mode, int arg1)
                     if (st == 0xB && have < g->b6) {
                         st = 0xE;
                     }
-                    if (func_002249B8((R5ChoiceList *)arg1) == 0) {
+                    if (func_002249B8(equipment) == 0) {
                         st = 0x10;
                     }
                     p->h0 = ab;

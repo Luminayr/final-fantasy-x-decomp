@@ -368,7 +368,7 @@ u8 *func_00204CA8(u8 *s, void *out)
         ci[2] = 0;
         return s + 1;
     } else if (*s >= 0x2C) {
-        u8 *tbl = (u8 *)TOGetFontWidthTblAdrs(TOGetInternationalBaseDicType());
+        u8 *tbl = TOGetFontWidthTblAdrs(TOGetInternationalBaseDicType());
         if (*s < 0x30) {
             idx = (*s++ - 0x2B) * 0xD0;
         }
@@ -389,7 +389,7 @@ u8 *func_00204CA8(u8 *s, void *out)
         ci[2] = idx & 1;
         return s + 1;
     } else if (*s == 0x2A || *s == 0x2B) {
-        u8 *tbl = (u8 *)TOGetFontWidthTblAdrs(1);
+        u8 *tbl = TOGetFontWidthTblAdrs(1);
         idx = (*s - 0x2A) * 0xD0;
         idx += s[1] - 0x30;
         ci[0] = 0x3D00;
@@ -404,7 +404,7 @@ u8 *func_00204CA8(u8 *s, void *out)
         ci[2] = idx & 1;
         return s + 2;
     } else if (*s == 0x28 || *s == 0x29) {
-        u8 *tbl = (u8 *)TOGetFontWidthTblAdrs(2);
+        u8 *tbl = TOGetFontWidthTblAdrs(2);
         idx = (*s - 0x28) * 0xD0;
         idx += s[1] - 0x30;
         ci[0] = 0x3D00;
@@ -419,7 +419,7 @@ u8 *func_00204CA8(u8 *s, void *out)
         ci[2] = idx & 1;
         return s + 2;
     } else if (*s == 0x26 || *s == 0x27) {
-        u8 *tbl = (u8 *)TOGetFontWidthTblAdrs(3);
+        u8 *tbl = TOGetFontWidthTblAdrs(3);
         idx = (*s - 0x26) * 0xD0;
         idx += s[1] - 0x30;
         ci[0] = 0x3D00;
@@ -457,7 +457,7 @@ u8 *TOGetFontInfoInterMode(u8 *s, void *out, int mode)
             ci[2] = idx & 1;
             return s + 1;
         } else if (*s >= 0x2C) {
-            u8 *tbl = (u8 *)TOGetFontWidthTblAdrs(0);
+            u8 *tbl = TOGetFontWidthTblAdrs(0);
             if (*s < 0x30) {
                 idx = (*s++ - 0x2B) * 0xD0;
             }
@@ -479,7 +479,7 @@ u8 *TOGetFontInfoInterMode(u8 *s, void *out, int mode)
             return s + 1;
         }
     } else if (*s >= 0x2C) {
-        u8 *tbl = (u8 *)TOGetFontWidthTblAdrs(4);
+        u8 *tbl = TOGetFontWidthTblAdrs(4);
         idx = *s - 0x30;
         ci[0] = 0x3D40;
         ci[1] = 0x14;
@@ -1322,7 +1322,7 @@ u8 *TOGetChangeMacroAddress(int id, u8 *s)
                 ret = D_00667600;
             }
         } else {
-            tbl = (u8 *)D_003241C0;
+            tbl = D_003241C0;
             off = *(u16 *)(tbl + (s[1] - 0x50) * 4 + D_00668740[id]->h20 * 2);
             ret = tbl + off;
         }

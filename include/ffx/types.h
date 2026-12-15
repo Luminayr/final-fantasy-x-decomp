@@ -3655,6 +3655,23 @@ typedef struct Task {
 #define MENU_RAW(window) (&(window)->data.raw)
 
 /* DEBT(TYPE): record whose word at 0x08 is a flag (func_00235230/func_002351F8); probably the same family as Task */
+/* Eleven configuration records at 0x325D60, spaced 0x30 bytes apart. */
+typedef struct MenuConfigItem {
+    s32 x00;
+    s32 count;
+    s32 selection;
+    s32 enabled;
+    void (*initialize)(struct MenuConfigItem *);
+    void (*apply)(struct MenuConfigItem *);
+    u16 title;
+    u16 pad1A;
+    struct {
+        u16 msg;
+        u16 pad;
+    } options[2];
+    u8 unknown24[0xC];
+} MenuConfigItem;
+
 typedef struct FlagRec {
     s16 rect[4]; /* x, y, width, height */
     s32 x08; /* plate color 1 */

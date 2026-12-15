@@ -27,12 +27,12 @@ void *TODVDFileReadAuto(int group, int id)
     return buf;
 }
 
-void func_0020CD30(int a, int b, int c)
+void func_0020CD30(int group, int id, void *buffer)
 {
     D_0068F420 = GetCD();
-    D_0068F420->f10(a);
-    if (D_0068F420->f14(b) != 0) {
-        D_0068F420->readFile(b, (void *)c, 0, 0);
+    D_0068F420->f10(group);
+    if (D_0068F420->f14(id) != 0) {
+        D_0068F420->readFile(id, buffer, 0, 0);
     }
 }
 

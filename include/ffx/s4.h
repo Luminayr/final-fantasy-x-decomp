@@ -95,7 +95,7 @@ extern s16 D_0069261C;
 extern char D_00570F10[]; /* string in rodata */
 
 void func_0020B308(int id, int x, int y, int w, int h);
-void func_0020CD30(int a, int b, int c);
+void func_0020CD30(int group, int id, void *buffer);
 void _TOBtlDrawLibraLeft(int a, int b);
 void _TOBtlDrawLibraRight(int a, int b);
 

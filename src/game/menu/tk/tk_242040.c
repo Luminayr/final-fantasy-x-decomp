@@ -756,7 +756,7 @@ void func_00243A48(Task *o)
         }
         break;
     case 5:
-        func_0020CD30(0x12, 0xC, 0x1D36B00);
+        func_0020CD30(0x12, 0xC, (void *)0x1D36B00);
         *state = 6;
         break;
     case 6:
@@ -765,7 +765,7 @@ void func_00243A48(Task *o)
         }
         break;
     case 7:
-        func_0020CD30(func_0020BEE0(), 0xD, 0x1D3EB00);
+        func_0020CD30(func_0020BEE0(), 0xD, (void *)0x1D3EB00);
         *state = 8;
         break;
     case 8:
@@ -774,7 +774,7 @@ void func_00243A48(Task *o)
         }
         break;
     case 9:
-        func_0020CD30(0x12, 0x12, 0x1CC0000);
+        func_0020CD30(0x12, 0x12, (void *)0x1CC0000);
         *state = 11;
         break;
     case 11:
@@ -785,7 +785,7 @@ void func_00243A48(Task *o)
         *state = 13;
         break;
     case 13:
-        func_0020CD30(0x12, 0x10, 0x1C80000);
+        func_0020CD30(0x12, 0x10, (void *)0x1C80000);
         *state = 15;
         break;
     case 15:
@@ -794,7 +794,7 @@ void func_00243A48(Task *o)
         }
         break;
     case 17:
-        func_0020CD30(0x12, 0x11, 0x1CA0000);
+        func_0020CD30(0x12, 0x11, (void *)0x1CA0000);
         *state = 19;
         break;
     case 19:

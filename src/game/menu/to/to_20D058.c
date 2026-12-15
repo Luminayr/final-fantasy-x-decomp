@@ -155,7 +155,7 @@ void func_0020D468(void)
         pmode.ALP = 0x80;
         *(volatile u64 *)0x12000000 = *(u64 *)&pmode;
         if (_to_D_003238CA == 1) {
-            TOTransImageHL((s32)_to_D_0068F42C, 0x2100, 0x1B, 0, 0, 0x200, 0x80);
+            TOTransImageHL(_to_D_0068F42C, 0x2100, 0x1B, 0, 0, 0x200, 0x80);
         }
         func_0020B6F0(0);
         _to_D_003238C9 = 0;

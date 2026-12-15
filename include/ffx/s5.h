@@ -37,7 +37,7 @@ extern s16 D_003260C2;
 extern s16 D_0069BE72;
 extern s32 D_00693FF8;
 int func_0020CDB8(void);
-void func_0020CD30(int a, int b, int c);
+void func_0020CD30(int group, int id, void *buffer);
 Task *func_00224608(void);
 int func_00224910(void);
 void func_00224920(int a);

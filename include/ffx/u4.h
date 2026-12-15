@@ -229,10 +229,10 @@ typedef struct U4VecSrc {
 } U4VecSrc;
 
 /* flag tables picked by func_00235AA8 */
-extern FlagRec *D_00325F70[];
-extern FlagRec *D_00325F98[];
-extern FlagRec *D_00325FB8[];
-extern FlagRec *D_00325FE0[];
+extern MenuConfigItem *D_00325F70[];
+extern MenuConfigItem *D_00325F98[];
+extern MenuConfigItem *D_00325FB8[];
+extern MenuConfigItem *D_00325FE0[];
 void func_00234A30(void);
 
 extern struct Pt16s D_00693D88; /* list origin x, y (Pt16s, q6.h) */

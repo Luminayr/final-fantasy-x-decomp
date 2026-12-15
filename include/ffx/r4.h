@@ -10,14 +10,21 @@
 #include "ffx/funcs.h"
 #include "ffx/q5.h"
 
-/* DEBT(NAME): record layouts and names below are guessed from use. */
-typedef struct R4Rec16 {
-    s32 w0;
-    s32 w4;
-    s32 w8;
-    s16 hC;
-    s16 hE;
-} R4Rec16;
+typedef struct MenuFont {
+    u8 *pixels;
+    u8 *widths;
+    u32 w8;
+    s16 width;
+    s16 height;
+} MenuFont;
+
+typedef struct MenuCaption {
+    s32 visible;
+    s32 font;
+    u8 *text;
+    s16 width;
+    s16 height;
+} MenuCaption;
 
 /* menu task object with handler slots at 0x7C..0x90. DEBT(NAME): guessed from use */
 typedef struct R4Task {
@@ -97,8 +104,8 @@ typedef struct R4Pair {
 
 extern s8 *D_003173E0;
 extern s32 D_00319320;
-extern R4Rec16 D_0066B530[];
-extern R4Rec16 D_00692458[];
+extern MenuFont D_0066B530[];
+extern MenuCaption D_00692458[];
 extern TblEntry *D_00690268[];
 extern R4Obj *D_0066AF00[];
 extern SysVt *D_0068F420;
@@ -106,8 +113,8 @@ extern DmaChannel *D_006632B0;
 
 s8 func_001EE238(void);
 float func_001EED50(void);
-s32 func_0020B880(int i);
-s32 TOGetFontWidthTblAdrs(int i);
+u8 *func_0020B880(int i);
+u8 *TOGetFontWidthTblAdrs(int i);
 void func_0020E388(u8 *s, s16 x, s16 y, int a);
 void func_0020E370(u8 *s, s16 x, s16 y);
 void func_00217180(int i);
@@ -236,7 +243,7 @@ void func_001F65B8(char *a, int b, int c, int d, int e, int f, int g, int h);
 void func_001F6AA8(char *a, int b, int c, int d, int e, int f, int g, int h);
 void func_001F3A00(int a, void *b, int c, int d, int e, int f, int g, int h, int i);
 
-extern u32 D_0066B584;
+extern u8 *D_0066B584;
 u8 *func_001AF320(void);
 
 #endif

@@ -7,7 +7,7 @@
 #include "ffx/t4.h"
 #include "ffx/v4.h"
 
-s32 func_00208448(void)
+void *func_00208448(void)
 {
     return D_003241C0;
 }

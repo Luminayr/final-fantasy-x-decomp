@@ -1904,17 +1904,17 @@ void func_001FFBC8(int x, int y, int scale, int alpha)
 
 void func_001FFDA0(void)
 {
-    TOTransImageHL(0x1CC0000, 0x3100, 0x13, 0, 0, 0x100, 0x80);
+    TOTransImageHL((void *)0x1CC0000, 0x3100, 0x13, 0, 0, 0x100, 0x80);
 }
 
 void func_001FFDC0(void)
 {
-    TOTransImageHL(0x1C80000, 0x3A00, 0x13, 0, 0, 0x200, 0x100);
+    TOTransImageHL((void *)0x1C80000, 0x3A00, 0x13, 0, 0, 0x200, 0x100);
 }
 
 void func_001FFDE0(void)
 {
-    TOTransImageHL(0x1CA0000, 0x3800, 0x13, 0, 0, 0x200, 0x100);
+    TOTransImageHL((void *)0x1CA0000, 0x3800, 0x13, 0, 0, 0x200, 0x100);
 }
 
 void func_001FFE00(int a, int b, int c)

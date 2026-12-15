@@ -98,7 +98,7 @@ extern u8 D_00572218[];
 extern u8 D_00572220[];
 extern u8 D_00572370[];
 extern u8 D_00572378[];
-extern FlagRec **D_00693F70;
+extern MenuConfigItem **D_00693F70;
 extern int D_00693E30;
 
 typedef struct Pt16s { s16 x, y; } Pt16s;

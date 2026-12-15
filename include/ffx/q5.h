@@ -63,7 +63,7 @@ extern u8 D_005700B0[];
 
 extern u8 D_005702D0[];
 
-extern s32 D_003241C0;
+extern u8 *D_003241C0;
 
 extern u8 D_00570358[];
 
@@ -77,15 +77,15 @@ extern s32 D_0068F194;
 
 extern s32 D_0068F198;
 
-extern s32 D_0066B590;
+extern u8 *D_0066B590;
 
-extern s32 D_0066B594;
+extern u8 *D_0066B594;
 
-extern s32 D_0066B58C;
+extern u8 *D_0066B58C;
 
-extern s32 D_0066B588;
+extern u8 *D_0066B588;
 
-extern s32 D_0066B598;
+extern u8 *D_0066B598;
 
 extern u8 D_0066B5A0[];
 

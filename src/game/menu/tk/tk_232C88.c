@@ -224,9 +224,8 @@ void func_00233398(Task *a)
         box.rect[1] = y;
         func_00226E90(&box);
         {
-            /* DEBT(FAKE): register pins fix v0/v1/a1 allocation on D_00693ED0 */
-            Pt16 *off = &D_00693ED0;
-            register int ox_r __asm__("$3");
+            Pt16s *off = &D_00693ED0;
+            register int ox_r __asm__("$3"); /* DEBT(REG): keep the x offset in v1 while loading the item ID. */
             int oy_r;
             int id;
             ox_r = D_00693ED0.x;
