@@ -124,6 +124,24 @@ typedef struct KeThBPUpdateArg {
     KeThCfg *cfg;
 } KeThBPUpdateArg;
 
+typedef struct KeDmaFields {
+    u16 qwc;
+    u8 reserved;
+    u8 id;
+    u32 address;
+    u64 data;
+} KeDmaFields;
+
+typedef union KeStripDmaTag {
+    u_long128 quad;
+    KeDmaFields fields;
+} KeStripDmaTag;
+
+typedef struct KeStripEnd {
+    u_long128 gifTag;
+    u_long128 test;
+} KeStripEnd;
+
 typedef struct KeThDrawArg {
     void *camMtx;
     KeThBP *bp;
@@ -144,7 +162,16 @@ typedef union KeQw {
 
 extern KeQw D_00373010[3];      /* GIF tags: [0] setup, [1] strip body, [2] strip start / end */
 extern u_long128 D_00373040;
-extern u_long128 D_006F2D40;
+
+typedef struct KeTestPacket {
+    u32 data[2];
+    u64 reg;
+} KeTestPacket;
+
+extern union {
+    KeTestPacket test;
+    u_long128 quad;
+} D_006F2D40;
 
 /* Strip state shared by func_00281010 and its stages (0x40 bytes of scratch from func_002B3888) */
 typedef struct KeStrip {
@@ -180,7 +207,7 @@ int func_00281010(KeThDrawArg *a)
     KeStrip *s;
     KeThBP *bp;
     u8 *start;
-    u8 *p;
+    KeStripEnd *end;
 
     /* first triangle of the strip: projects the points in $vf11/$vf12, loads the third */
     void func_002803F8(void)
@@ -1122,11 +1149,11 @@ int func_00281010(KeThDrawArg *a)
         func_00280D28();
     }
 done:
-    p = (u8 *)st->pkt;
-    *(u_long128 *)p = D_00373040;
-    a->pktPtr = p + 0x20;
-    a->gifTag = (u64 *)p;
-    *(u_long128 *)(p + 0x10) = D_006F2D40;
+    end = (KeStripEnd *)st->pkt;
+    end->gifTag = D_00373040;
+    a->pktPtr = (u8 *)(end + 1);
+    a->gifTag = (u64 *)&end->gifTag;
+    end->test = D_006F2D40.quad;
     func_002B39C0(0x40);
     return 1;
 }
@@ -1696,7 +1723,7 @@ void func_00282358(KeThCp *cp, void *a1, void *a2, void *a3, u8 **pbuf, u64 a5, 
 {
     KeThDrawArg d;
     u8 *cur = *pbuf;
-    u8 *prev = cur;
+    KeDmaFields *prev = (KeDmaFields *)cur;
     KeThBP *o = cp->head;
 
     d.color = a3;
@@ -1705,23 +1732,23 @@ void func_00282358(KeThCp *cp, void *a1, void *a2, void *a3, u8 **pbuf, u64 a5, 
     d.alpha1 = a5;
     d.test1 = a6;
     d.texData = a7;
-    d.pktPtr = cur + 0x10;
+    d.pktPtr = cur + sizeof(KeStripDmaTag);
     while (o != 0) {
         d.bp = o;
         if (func_00281010(&d) != 0) {
-            prev = cur;
+            prev = (KeDmaFields *)cur;
             cur = d.pktPtr;
-            *(u_long128 *)prev = 0; /* DEBT(TYPE): 128-bit zero store via TI mode */
-            prev[3] = 0x10;
-            *(u16 *)prev = ((u32)(cur - prev) >> 4) - 1;
-            d.pktPtr += 0x10;
+            ((KeStripDmaTag *)prev)->quad = 0;
+            prev->id = 0x10;
+            prev->qwc = ((u32)(cur - (u8 *)prev) >> 4) - 1;
+            d.pktPtr += sizeof(KeStripDmaTag);
         }
         o = o->next;
     }
     if (cur != *pbuf) {
         DmaChannel *ch = func_002DB6D8(2);
         *d.gifTag |= 0x8000;
-        prev[3] = 0x70;
+        prev->id = 0x70;
         func_002DA610(0, 0);
         func_002F8660(0);
         func_002DBA28(ch, *pbuf);
@@ -2277,47 +2304,61 @@ void func_00282E68(ScriptWork *base, s32 mdl_idx, ParticleColor16 *col_src, s32 
     D_006A3BCC = op1_md_draw(mdl, &draw);
 }
 
+typedef struct HazeSetup {
+    u64 setupTag[2];
+    GsAdPacket tex0;
+    GsAdPacket test;
+    GsAdPacket alpha;
+    GsAdPacket clamp;
+    u64 spriteTag[2];
+    u64 restoreTag[2];
+    KeTestPacket restoreTest;
+    s32 origin[4];
+} HazeSetup;
+
 /* Builds the GS setup packet of the haze sprite in scratch memory and loads it, with the constants of
  * func_002832F0, into VU0 registers. */
 void func_002830A0(KeHazeArg *a)
 {
-    u64 *buf = func_002B3888(0x90);
+    HazeSetup *buf = func_002B3888(sizeof(*buf));
     u64 sc;
     u64 ofs;
     s32 x, y;
 
-    buf[0] = 0x4000000000000001;
-    buf[1] = 0xEEEE;
-    buf[2] = (a->tex0 & ~(0xFFULL << 26)) | (0xAAULL << 26);
-    buf[3] = 6;
+    buf->setupTag[0] = 0x4000000000000001;
+    buf->setupTag[1] = 0xEEEE;
+    buf->tex0.data = (a->tex0 & ~(0xFFULL << 26)) | (0xAAULL << 26);
+    buf->tex0.reg = 6;
     if (*(s32 *)&a->offset[3] & 4) { /* DEBT(CAST): read packed flags directly from the fourth VU lane before the TEX0 store. */
-        buf[4] = 0x31001;
+        buf->test.data = 0x31001;
     } else {
-        buf[4] = 0x71001;
+        buf->test.data = 0x71001;
     }
-    buf[5] = 0x47;
-    buf[6] = 0x44;
-    buf[7] = 0x42;
+    buf->test.reg = 0x47;
+    buf->alpha.data = 0x44;
+    buf->alpha.reg = 0x42;
     sc = a->scissor;
-    buf[8] = 0xA | ((sc & 0x7FF) << 4) | ((((sc >> 16) & 0x7FF) - 1) << 14) | (((sc >> 32) & 0x7FF) << 24)
+    buf->clamp.data = 0xA | ((sc & 0x7FF) << 4) | ((((sc >> 16) & 0x7FF) - 1) << 14) | (((sc >> 32) & 0x7FF) << 24)
              | ((((sc >> 48) & 0x7FF) - 1) << 34);
-    buf[9] = 8;
-    buf[10] = 0x302EC0000000000A;
-    buf[11] = 0x412;
-    buf[12] = 0x1000000000008001;
-    buf[13] = 0xE;
-    buf[15] = 0x47;
+    buf->clamp.reg = 8;
+    buf->spriteTag[0] = 0x302EC0000000000A;
+    buf->spriteTag[1] = 0x412;
+    buf->restoreTag[0] = 0x1000000000008001;
+    buf->restoreTag[1] = 0xE;
+    buf->restoreTest.reg = 0x47;
     ofs = a->xyoffset;
-    ((u32 *)buf)[0x1C] = ((u32 *)&D_006F2D40)[0];
-    ((u32 *)buf)[0x1D] = ((u32 *)&D_006F2D40)[1];
+    {
+        KeTestPacket *test = &D_006F2D40.test;
+        buf->restoreTest.data[0] = test->data[0];
+        buf->restoreTest.data[1] = test->data[1];
+    }
     y = ((ofs >> 32) & 0xFFFF) - 8;
     x = (ofs & 0xFFFF) - 8;
-    ((s32 *)buf)[0x20] = x;
-    ((s32 *)buf)[0x21] = y;
+    buf->origin[0] = x;
+    buf->origin[1] = y;
     {
-        /* DEBT(REG): the original block names its registers ($a0, $v1, scratch $v0) */
-        register void *mtx __asm__("$4") = a->mtx;
-        register void *tbl __asm__("$3") = a->tbl;
+        register void *mtx __asm__("$4") = a->mtx; /* DEBT(REG): keep the four matrix loads based on a0. */
+        register void *tbl __asm__("$3") = a->tbl; /* DEBT(REG): keep the projection rows in v1 while v0 supplies constants. */
         u64 k;
 
         VU0_LQC2(25, 0x0, buf);
@@ -2361,7 +2402,7 @@ void func_002830A0(KeHazeArg *a)
         VU0_OP("vaddw.z $vf26, $vf0, $vf0w");
         VU0_OP("vsubw.w $vf30, $vf0, $vf0w");
     }
-    func_002B39C0(0x90);
+    func_002B39C0(sizeof(*buf));
 }
 
 
