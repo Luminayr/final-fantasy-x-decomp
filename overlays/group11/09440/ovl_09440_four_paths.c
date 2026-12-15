@@ -7,32 +7,6 @@ extern void func_01B07758(void *, void *, void *);
 extern PathTask *func_01B05E50(void (*)(PathTask *));
 extern void func_01B06018(PathTask *);
 
-/* Subtract the start point from the endpoint using VU0 XYZ lanes. */
-#define VECTOR_DELTA(out, start, end) \
-    __asm__ volatile ("lqc2 $vf1, 0(%1)\n\tlqc2 $vf2, 0(%2)\n\t" \
-    "vsub.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, 0(%0)" \
-    : : "r"(out), "r"(end), "r"(start) : "memory")
-
-/* Scale XYZ by the low lane of the interpolation factor. */
-#define SCALE_VECTOR(out, t, clobbers...) \
-    __asm__ volatile ("lqc2 $vf1, 0(%0)\n\tqmtc2.ni %1, $vf2\n\t" \
-    "vmulx.xyz $vf1, $vf1, $vf2x\n\tsqc2 $vf1, 0(%0)" \
-    : : "r"(out), "r"(t) : clobbers)
-
-static __inline__ void addStart(float *out, float *start)
-{
-    __asm__ volatile ("lqc2 $vf1, 0(%0)\n\tlqc2 $vf2, 0(%1)\n\t"
-                      "vadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, 0(%0)"
-                      : : "r"(out), "r"(start) : "memory");
-}
-
-/* Copy one aligned four-component point through the EE integer unit. */
-#define COPY_POINT(dst, src) \
-    /* DEBT(FAKE): Handwritten template uses lq to control the emitted instructions. */ \
-    __asm__ volatile ("lq $7, 0(%1)\n\tsq $7, 0(%0)" \
-                      : : "r"(dst), "r"(src) : "$7", "memory")
-
-
 /* DEBT(REG): The retail VU transfers use alternating integer registers. */
 #define INTERPOLATE(out, start, end, weight, reg) do { \
     /* DEBT(REG): Bind factor to the register selected by the macro parameter reg. */ \
@@ -71,14 +45,10 @@ static __inline__ void addStart(float *out, float *start)
      \
     frame.point.f[1] += 1; \
     objectPosition = path->moving.trans.f; \
-    /* DEBT(FAKE): COPY_POINT supplies the handwritten lq, sq sequence at this use. */ \
-    COPY_POINT(objectPosition, frame.point.f); \
-    /* DEBT(FAKE): COPY_POINT supplies the handwritten lq, sq sequence at this use. */ \
-    COPY_POINT(pathBase, frame.point.f); \
-    /* DEBT(FAKE): COPY_POINT supplies the handwritten lq, sq sequence at this use. */ \
-    COPY_POINT(spline->control[0], frame.point.f); \
-    /* DEBT(FAKE): COPY_POINT supplies the handwritten lq, sq sequence at this use. */ \
-    if (!(narrow)) COPY_POINT(quarter, frame.point.f); \
+    copyPathPoint(objectPosition, frame.point.f); \
+    copyPathPoint(*pathBase, frame.point.f); \
+    copyPathPoint(spline->control[0], frame.point.f); \
+    if (!(narrow)) copyPathPoint(quarter, frame.point.f); \
     if (narrow) spline->control[0][1] = work->origin[1] - 18; \
     else middle[-2][1] = work->origin[1] - 18; \
     endpoint = end; \
@@ -186,8 +156,7 @@ void func_01B02280(void)
         PathTask *task;
         middle = (Vec *)((u8 *)work + middleOffset);
         path = cursor;
-        /* DEBT(FAKE): COPY_POINT supplies the handwritten lq, sq sequence at this use. */
-        COPY_POINT(frame.point.f, originAddress);
+        copyPathPoint(frame.point.f, originAddress);
         record = (CurvedPath *)((u8 *)work + recordOffset);
         spline = &record->spline;
         pathBase = &path->startCopy;
@@ -246,10 +215,8 @@ void func_01B02280(void)
             spline->mode = mode;
             break;
         }
-        /* DEBT(FAKE): COPY_POINT supplies the handwritten lq, sq sequence at this use. */
-        COPY_POINT(path->spline.endCopy[0], endpoint);
-        /* DEBT(FAKE): COPY_POINT supplies the handwritten lq, sq sequence at this use. */
-        COPY_POINT(path->spline.endCopy[1], endpoint);
+        copyPathPoint(path->spline.endCopy[0], endpoint);
+        copyPathPoint(path->spline.endCopy[1], endpoint);
         currentMode = spline->mode;
         expectedMode = 2;
         if (currentMode == expectedMode) {

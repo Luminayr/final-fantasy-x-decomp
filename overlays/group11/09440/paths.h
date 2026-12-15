@@ -5,6 +5,35 @@
 #include "p8_types.h"
 
 typedef float Vec[4];
+
+/* INLINE_ASM: The EE copies one aligned XYZW point through a3 in both path builders.
+ * DEBT(FAKE): Keep the handwritten lq/sq pair together. Separate loads and stores
+ * change address scheduling at the control points. */
+static __inline__ void copyPathPoint(Vec dst, const Vec src)
+{
+    __asm__ volatile ("lq $7, 0(%1)\n\tsq $7, 0(%0)"
+                      : : "r"(dst), "r"(src) : "$7", "memory");
+}
+
+/* Subtract the start point from the endpoint using VU0 XYZ lanes. */
+#define VECTOR_DELTA(out, start, end) \
+    __asm__ volatile ("lqc2 $vf1, 0(%1)\n\tlqc2 $vf2, 0(%2)\n\t" \
+    "vsub.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, 0(%0)" \
+    : : "r"(out), "r"(end), "r"(start) : "memory")
+
+/* Scale XYZ by the low lane of the interpolation factor. */
+#define SCALE_VECTOR(out, t, clobbers...) \
+    __asm__ volatile ("lqc2 $vf1, 0(%0)\n\tqmtc2.ni %1, $vf2\n\t" \
+    "vmulx.xyz $vf1, $vf1, $vf2x\n\tsqc2 $vf1, 0(%0)" \
+    : : "r"(out), "r"(t) : clobbers)
+
+static __inline__ void addStart(float *out, float *start)
+{
+    __asm__ volatile ("lqc2 $vf1, 0(%0)\n\tlqc2 $vf2, 0(%1)\n\t"
+                      "vadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, 0(%0)"
+                      : : "r"(out), "r"(start) : "memory");
+}
+
 typedef struct {
     Vec control[5];
     Vec endCopy[2];
