@@ -213,7 +213,6 @@ again:
             h11d0 += 0x11D0;
             pB00->b44 = 0;
             a0p = &msg;
-            __asm__ volatile("" : "+r"(a0p));
             msg.w[0] = h11d0;
             msg.w[5] = 0;
             func_01B0B2A8(a0p);

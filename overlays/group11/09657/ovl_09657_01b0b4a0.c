@@ -599,7 +599,7 @@ retry:
             {
                 void *obj40 = p7e60;
                 ComponentTransformNode *c40 = &D_01B00AC0;
-                register float f1 asm("$f0");
+                float f1;
                 register float f012 asm("$f1");
                 *(void *volatile *)&m50.transform.object = obj40;
                 r2_7_1 = D_01B07410;

@@ -105,7 +105,7 @@ retry:
             u8 *m0_0 = (u8 *)m0[0];
             u8 *sub6f0;
             /* DEBT(REG): Keep s0b08 in $17 to match the original register allocation. */
-            register u8 *s0b08 __asm__("$17");
+            u8 *s0b08;
             void **p1;
             /* DEBT(REG): Keep s2 in $18 to match the original register allocation. */
             register u8 *s2 __asm__("$18");

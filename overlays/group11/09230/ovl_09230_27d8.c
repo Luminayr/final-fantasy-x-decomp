@@ -478,7 +478,7 @@ void func_01B027D8(Ctx27D8 *ctx)
       {
         u8 *s0_a18 = D_01B00A18;
         s32 v1_5f0 = D_01B005F0;
-        register u8 *v0_18e0 asm("$2");
+        u8 *v0_18e0;
         v0_18e0 = OVL_HI;
         asm __volatile__("" : "+r"(v0_18e0) : "r"(s0_a18));
         *((void * volatile *) (&p.w[1].p)) = p_9d8;

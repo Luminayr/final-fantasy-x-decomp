@@ -180,7 +180,7 @@ void func_01B00E58(int horizontalJitter, int verticalJitter, int maxHeight,
         int v0;
         int v2;
         /* DEBT(REG): Keep halfHeight in $2 while computing the middle screen and texture coordinates. */
-        register int halfHeight __asm__("$2");
+        int halfHeight;
         int upperDisplacement, lowerBase, middleBase;
 
         p = (StripQword *)((i & 1) == 0 ? 0x70000000 : 0x70002000);

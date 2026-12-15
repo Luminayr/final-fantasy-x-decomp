@@ -80,7 +80,6 @@ void func_01B00FF8(void *arg0, void *arg1)
     {
         yc = 0x8CF8;
         p->w[1] = yc;
-        __asm__("" : "+m"(*p));
         p->w[0] = 0x8FF8;
         p->w[2] = 0;
         p->w[3] = 0;

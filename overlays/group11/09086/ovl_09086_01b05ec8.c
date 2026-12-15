@@ -252,31 +252,26 @@ void ovl_09086_01b05ec8(Arg5EC8 *arg0) {
             {
                 float f28 = s5->f28;
                 float d;
-                register float d90 __asm__("$f2");
-                register u8 c55 __asm__("$2");
-                register float c20 __asm__("$f4");
+                float d90;
+                u8 c55;
+                float c20;
                 register float cm40 __asm__("$f3");
-                register float c80 __asm__("$f0");
-                register float c85 __asm__("$f4");
+                float c80;
+                float c85;
                 CamObj5EC8 *cam = &g_sym_0b70;
-                __asm__("" : "+f"(f28), "+r"(cam) : : "$2", "$3");
                 d = 1.0f;
                 p180 = s5->f180;
                 d90 = 90.0f;
                 c55 = 0x55;
-                __asm__("" : "+f"(d90), "+f"(d), "+r"(c55) : "r"(p180) : "$2", "$f4");
                 d = d - f28;
                 c20 = 20.0f;
-                __asm__("" : "+f"(c20), "+f"(d) : "r"(c55), "r"(p180) : "memory");
                 cam->f164 = p180;
                 s5->f3AC = c55;
-                __asm__("" : "+f"(d), "+f"(d90), "+f"(c20) : "m"(s5->f3AC) : "$f3", "$f0");
                 d90 = d * d90;
                 cm40 = -40.0f;
                 d = d * c20;
                 c80 = 80.0f;
                 c85 = 0.85f;
-                __asm__("" : "+f"(c85) : "f"(c80), "f"(d), "f"(d90), "f"(cm40) : "memory");
                 {
                     s32 st = g_sym_0b18;
                     d90 = d90 + c80;

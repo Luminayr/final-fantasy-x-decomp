@@ -290,7 +290,7 @@ loop:
     case 10000:
         {
             /* DEBT(REG): Preserve the alternating v0/v1 mask reduction for child completion. */
-            register u32 t __asm__("$2");
+            u32 t;
             {
                 /* DEBT(REG): Preserve the alternating v0/v1 mask reduction for child completion. */
                 r_3_1 = fp->animation.state & 20000;

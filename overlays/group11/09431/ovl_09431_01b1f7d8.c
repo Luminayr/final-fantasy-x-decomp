@@ -366,7 +366,7 @@ main:
                 out0 += 3;
                 __asm__ volatile("" : "+r"(out0));
                 {
-                    register u32 alpha_m asm("$2") = ((u32)(s32)((e_op->opacity * c100) * prev.w)) << 24;
+                    u32 alpha_m = ((u32)(s32)((e_op->opacity * c100) * prev.w)) << 24;
                     va = e->center | alpha_m;
                     centerColor = va;
                 }

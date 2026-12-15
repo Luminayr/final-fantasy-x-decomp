@@ -351,9 +351,7 @@ void func_01B02188(u8 *s1)
         v1p = *(void **)(r_5_1 + 0x0410);
         v0p = (void *)(hv0 + 0x0B20);
         p->p[2] = v0p;
-        __asm__ volatile("" : "+r"(v1p) : : "memory");
         de18 = D_01B00E18;
-        __asm__ volatile("" : "+r"(de18), "+r"(v1p) : : "memory");
         *(s16 *)(s1 + 0x560) = 0;
         hs3 = 0x01B00000;
         hv0 = 0x01B00000;
