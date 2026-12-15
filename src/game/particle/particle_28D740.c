@@ -213,32 +213,26 @@ void func_0028DEB8(ScriptWork *base, T6_PrEnt *ctx)
 {
     ParticleUvMotion *w = SLOT_WORK(ParticleUvMotion, base, ctx, 2);
 
-    w->u = w->vu = w->au = w->v = w->vv = w->av = 0.0f;
+    PARTICLE_RESET_UV(w);
 }
 
-void func_0028DEE8(ScriptWork *base, ParticleUvKey *param, T6_PrEnt *ctx)
+void func_0028DEE8(ScriptWork *base, const ParticleUvKey *param, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     ParticleUvMotion *work = SLOT_WORK(ParticleUvMotion, base, ctx, 2);
     OmdH *mdl;
 
     if (D_006A3BC4 == 0) {
-        work->vu += work->au;
-        work->vv += work->av;
-        work->u += work->vu;
-        work->v += work->vv;
-        if (param->triggerTime == base->frameTime) {
-            PARTICLE_ADD_UV_MOTION(work, &param->delta);
-        }
+        PARTICLE_STEP_MODEL_UV(work, &param->motion, base);
     }
-    if (param->resIdx == 0xFFFF) {
+    if (param->motion.resIdx == 0xFFFF) {
         return;
     }
     MMI_MUL_COLOR(draw.color.channel, SLOT_WORK(ParticleColor16, base, ctx, 0), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }
-    mdl = PARTICLE_RESOURCE(param->resIdx)->shape;
+    mdl = PARTICLE_RESOURCE(param->motion.resIdx)->shape;
     PARTICLE_MODEL_FLAGS(draw.flags, param->options.flags, mdl);
     draw.drawId = omdDrawId(mdl);
     draw.x0A = 0;
@@ -627,34 +621,27 @@ void func_0028EB80(ScriptWork *base, T6_PrEnt *ctx)
 {
     ParticleUvMotion *w = SLOT_WORK(ParticleUvMotion, base, ctx, 2);
 
-    w->u = w->vu = w->au = w->v = w->vv = w->av = 0.0f;
+    PARTICLE_RESET_UV(w);
 }
 
-void func_0028EBB0(ScriptWork *base, ParticleUvKey *param, T6_PrEnt *ctx)
+void func_0028EBB0(ScriptWork *base, const ParticleUvKey *param, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     float mat[16];
-    s32 *slot = ctx->slot;
-    ParticleUvMotion *w = (ParticleUvMotion *)(base->data + slot[2]);
+    ParticleUvMotion *w = SLOT_WORK(ParticleUvMotion, base, ctx, 2);
     OmdH *mdl;
 
     if (D_006A3BC4 == 0) {
-        w->vu += w->au;
-        w->u += w->vu;
-        w->vv += w->av;
-        w->v += w->vv;
-        if (param->triggerTime == base->frameTime) {
-            PARTICLE_ADD_UV_MOTION(w, &param->delta);
-        }
+        PARTICLE_STEP_MODEL_UV(w, &param->motion, base);
     }
-    if (param->resIdx == 0xFFFF) {
+    if (param->motion.resIdx == 0xFFFF) {
         return;
     }
-    MMI_MUL_COLOR(draw.color.channel, base->data + slot[0], ppvMng->scale);
+    MMI_MUL_COLOR(draw.color.channel, SLOT_WORK(ParticleColor16, base, ctx, 0), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }
-    mdl = PARTICLE_RESOURCE(param->resIdx)->shape;
+    mdl = PARTICLE_RESOURCE(param->motion.resIdx)->shape;
     PARTICLE_MODEL_FLAGS(draw.flags, param->options.flags, mdl);
     if (param->options.enable200) {
         draw.flags |= 0x200;
@@ -818,7 +805,7 @@ void func_0028F3A8(ScriptWork *base, T6_PrEnt *ctx)
         w->uv.u = w->uv.vu = w->uv.au = w->uv.v = w->uv.vv = w->uv.av = 0.0f;
 }
 
-void func_0028F3E8(char *base, T6_PrEnt *ctx) {
+void func_0028F3E8(ScriptWork *base, T6_PrEnt *ctx) {
     Wkh0h2 *w = SLOT_WORK(Wkh0h2, base, ctx, 0);
 
     w->h2 = 0;

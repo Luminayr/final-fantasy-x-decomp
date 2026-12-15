@@ -225,10 +225,14 @@ typedef struct ParticleUvMotion {
     float v, vv, av;
 } ParticleUvMotion;
 
-typedef struct ParticleUvKey {
+typedef struct ParticleModelUv {
     s32 triggerTime;
     u32 resIdx;
     ParticleUvMotion delta;
+} ParticleModelUv;
+
+typedef struct ParticleUvKey {
+    ParticleModelUv motion;
     ParticleModelOptions options;
 } ParticleUvKey;
 
@@ -306,6 +310,20 @@ typedef struct PppTexFadeUvParam {
     (work)->v += (delta)->v; \
     (work)->vv += (delta)->vv; \
     (work)->av += (delta)->av; \
+}
+
+#define PARTICLE_RESET_UV(w) \
+    ((w)->u = (w)->vu = (w)->au = (w)->v = (w)->vv = (w)->av = 0.0f)
+
+/* Model events add the key after integrating both texture coordinates. */
+#define PARTICLE_STEP_MODEL_UV(w, key, base) { \
+    (w)->vu += (w)->au; \
+    (w)->vv += (w)->av; \
+    (w)->u += (w)->vu; \
+    (w)->v += (w)->vv; \
+    if ((key)->triggerTime == (base)->frameTime) { \
+        PARTICLE_ADD_UV_MOTION(w, &(key)->delta); \
+    } \
 }
 
 typedef struct ParticleShapeKey {

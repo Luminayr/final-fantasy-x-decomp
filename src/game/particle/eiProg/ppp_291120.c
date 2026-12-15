@@ -347,9 +347,7 @@ typedef struct ModelDrawEvent {
 } ModelDrawEvent;
 
 typedef struct ModelScrollEvent {
-    s32 frameTime;
-    u32 model;
-    ParticleUvMotion delta;
+    ParticleModelUv motion;
     ModelLights lights;
 } ModelScrollEvent;
 
@@ -490,7 +488,7 @@ void func_002923C0(ScriptWork *base, T6_PrEnt *ctx)
 {
     ParticleUvMotion *w = SLOT_WORK(ParticleUvMotion, base, ctx, 2);
 
-    w->u = w->vu = w->au = w->v = w->vv = w->av = 0.0f;
+    PARTICLE_RESET_UV(w);
 }
 
 DEFINE_MODEL_LIGHT(func_002923F0)
@@ -504,20 +502,9 @@ void func_00292558(ScriptWork *base, ModelScrollEvent *param, T6_PrEnt *ctx)
     u32 idx;
 
     if (D_006A3BC4 == 0) {
-        work->vu += work->au;
-        work->vv += work->av;
-        work->u += work->vu;
-        work->v += work->vv;
-        if (param->frameTime == base->frameTime) {
-            work->u += param->delta.u;
-            work->vu += param->delta.vu;
-            work->au += param->delta.au;
-            work->v += param->delta.v;
-            work->vv += param->delta.vv;
-            work->av += param->delta.av;
-        }
+        PARTICLE_STEP_MODEL_UV(work, &param->motion, base);
     }
-    if (param->model == 0xFFFF) {
+    if (param->motion.resIdx == 0xFFFF) {
         return;
     }
     MMI_MUL_COLOR(draw.color.channel, SLOT_WORK(ParticleColor16, base, ctx, 0), ppvMng->scale);
@@ -525,7 +512,7 @@ void func_00292558(ScriptWork *base, ModelScrollEvent *param, T6_PrEnt *ctx)
         return;
     }
     {
-        T6_LtRes *res = &D_006A3924->res[param->model];
+        T6_LtRes *res = &D_006A3924->res[param->motion.resIdx];
         mdl = res->shape;
     }
     if (mdl->flag & 1) {

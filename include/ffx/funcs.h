@@ -3473,7 +3473,7 @@ void func_0028D188(ScriptWork *base, const void *unused, T6_PrEnt *ctx);
 void func_0028D230(ScriptWork *base, T6_PrEnt *ctx);
 void func_0028D740(ScriptWork *base, T6_PrEnt *ctx);
 void func_0028F0D8(ScriptWork *base, T6_PrEnt *ctx);
-void func_0028F3E8(char *base, T6_PrEnt *ctx);
+void func_0028F3E8(ScriptWork *base, T6_PrEnt *ctx);
 void func_0028FDB0(ScriptWork *base, T6_PrEnt *ctx);
 void func_00290550(ScriptWork *base, T6_PrEnt *ctx);
 void func_002918F0(ScriptWork *base, T6_PrEnt *ctx);

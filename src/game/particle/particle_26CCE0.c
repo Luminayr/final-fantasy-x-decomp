@@ -295,29 +295,22 @@ void func_0026D640(ScriptWork *base, T6_PrEnt *ctx)
 {
     ParticleUvMotion *w = SLOT_WORK(ParticleUvMotion, base, ctx, 2);
 
-    w->u = w->vu = w->au = w->v = w->vv = w->av = 0.0f;
+    PARTICLE_RESET_UV(w);
 }
 
-void func_0026D670(ScriptWork *base, ParticleUvKey *param, T6_PrEnt *ctx)
+void func_0026D670(ScriptWork *base, const ParticleModelUv *param, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
-    s32 *slot = ctx->slot;
-    ParticleUvMotion *w = (ParticleUvMotion *)(base->data + slot[2]);
+    ParticleUvMotion *w = SLOT_WORK(ParticleUvMotion, base, ctx, 2);
     OmdH *mdl;
 
     if (D_006A3BC4 == 0) {
-        w->vu += w->au;
-        w->u += w->vu;
-        w->vv += w->av;
-        w->v += w->vv;
-        if (param->triggerTime == base->frameTime) {
-            PARTICLE_ADD_UV_MOTION(w, &param->delta);
-        }
+        PARTICLE_STEP_MODEL_UV(w, param, base);
     }
     if (param->resIdx == 0xFFFF) {
         return;
     }
-    MMI_MUL_COLOR(draw.color.channel, base->data + slot[0], ppvMng->scale);
+    MMI_MUL_COLOR(draw.color.channel, SLOT_WORK(ParticleColor16, base, ctx, 0), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }
@@ -349,7 +342,7 @@ void func_0026D670(ScriptWork *base, ParticleUvKey *param, T6_PrEnt *ctx)
     D_006A3BCC = op1_md_draw(mdl, &draw);
 }
 
-void func_0026D890(char *base, T6_PrEnt *ctx) {
+void func_0026D890(ScriptWork *base, T6_PrEnt *ctx) {
     Wkh0h2 *w = SLOT_WORK(Wkh0h2, base, ctx, 0);
 
     w->h0 = w->h2 = 0;
