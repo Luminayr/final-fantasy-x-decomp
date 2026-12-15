@@ -778,7 +778,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         s32 id = sub->a8.h;
         ScriptSub *a1v;
         a1v = sub;
-        sp.other = opus_no_get(sp.b, a1v, id);
+        sp.other = opus_no_get((OpusPool *)sp.b, a1v, id); /* DEBT(CAST): a typed pool spill moves the store ahead of the s5 save. */
     }
     {
         s32 h = (s16)sub->a8.operands[1];

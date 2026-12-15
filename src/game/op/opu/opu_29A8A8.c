@@ -1100,7 +1100,7 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
     }
     case 1:
         if (th->b21E != 0) {
-            register u8 v __asm__("$5") = *(u8 *)(pc + 1); /* DEBT(REG): keep the immediate character index in a1. */
+            register u8 v __asm__("$5") = (u8)pc[1]; /* DEBT(REG): keep the immediate character index in a1. */
             sub->characterId = v;
         } else {
             func_00120108(D_005753E0);
@@ -1109,7 +1109,7 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
         break;
     case 3:
         if (D_007649A0 != 0) {
-            u8 cid = *(u8 *)(pc + 1);
+            u8 cid = (u8)pc[1];
             if (owu_chr_hd[cid] == 0) {
                 int i = opus_get_chr_status_index(opd_target_handle_by_index(0), 0, 0);
                 register u8 v __asm__("$5") = owu_chr_status[i].characterIndex; /* DEBT(REG): keep the fallback character index in a1. */
@@ -1397,7 +1397,7 @@ u16 *func_0029CBD0(ScriptThread *arg0, u16 *pc)
     return pc + 2;
 }
 
-/* DEBT(CAST): operand 1 is a byte offset into the entity block starting at ScriptSub.a8 */
+/* The displacement is relative to the scratch word and may reach other slot fields. */
 u16 *func_0029CF78(ScriptThread *th, u16 *pc) {
     ScriptSub *sub = th->sub;
     s16 idx = pc[1];
@@ -1405,16 +1405,16 @@ u16 *func_0029CF78(ScriptThread *th, u16 *pc) {
 
     switch (((s16)th->flags & 0xF000) >> 12) {
     case 0:
-        *(u8 *)((char *)sub + idx + 0xA8) = val;
+        OPUS_BYTES_AT(sub, idx)[offsetof(ScriptSub, a8)] = val;
         pc += 3;
         break;
     case 1:
-        *(u16 *)((char *)&sub->a8 + idx) = val;
+        OPUS_HALFWORDS_AT(OPUS_SCRATCH(sub), idx)[0] = val;
         pc += 3;
         break;
     case 2:
-        *(u16 *)((char *)&sub->a8 + idx) = val;
-        *(u16 *)((char *)&sub->a8 + idx + 2) = pc[3];
+        OPUS_HALFWORDS_AT(OPUS_SCRATCH(sub), idx)[0] = val;
+        OPUS_HALFWORDS_AT(OPUS_SCRATCH(sub), idx)[1] = pc[3];
         pc += 4;
         break;
     }

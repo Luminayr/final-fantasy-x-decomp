@@ -13,7 +13,7 @@ extern char D_00574CA8[];
 extern char D_005753B0[];
 extern u8 D_00704012;
 extern OpusPool *D_0054D5E8[];
-ScriptSub *opus_no_get(void *obj300, ScriptSub *sub, s16 id);
+ScriptSub *opus_no_get(OpusPool *pool, ScriptSub *sub, s16 id);
 
 /* DEBT(CAST): direct indexing swaps the EE address registers in the removal loops. */
 static inline ScriptSub *opusSlotAt(OpusPool *pool, int index)

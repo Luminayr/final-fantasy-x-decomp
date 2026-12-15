@@ -8,6 +8,13 @@
 /* DEBT(CAST): the bytecode addresses aligned floats by byte displacement. */
 #define OPUS_FLOAT_AT(sub, byteOffset) ((float *)((u8 *)(sub) + (byteOffset)))
 
+/* Slot operands count bytes, including signed displacements from a8.
+ * Halfword instructions require an aligned destination. */
+#define OPUS_BYTES_AT(sub, offset) ((u8 *)(sub) + (offset))
+#define OPUS_SCRATCH(sub) OPUS_BYTES_AT(sub, offsetof(ScriptSub, a8))
+/* DEBT(CAST): the script selects a halfword within the slot by byte address. */
+#define OPUS_HALFWORDS_AT(sub, offset) ((u16 *)OPUS_BYTES_AT(sub, offset))
+
 /* A branch stores a signed 16-bit displacement in bytes from its opcode. */
 static inline u16 *opusJumpAt(u16 *pc, int operand)
 {

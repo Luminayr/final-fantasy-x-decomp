@@ -231,19 +231,19 @@ s16 *opu_unit_etc(ScriptThread *th, s16 *pc)
         break;
     }
     case 0x2000: {
-        u8 *p = (u8 *)opus_no_get(pool, sub, pc[1]);
+        ScriptSub *p = opus_no_get(pool, sub, pc[1]);
         register int off __asm__("$16") = pc[2]; /* DEBT(REG): Keep the destination field offset in s0 after lookup. */
 
-        *(u16 *)(p + off) = (u16)th->slotIndex;
+        *OPUS_HALFWORDS_AT(p, off) = (u16)th->slotIndex;
         pc += 3;
         break;
     }
     case 0x3000: {
         register int idx __asm__("$16") = pc[1]; /* DEBT(REG): Reuse s0 for the field offset and indirect slot number. */
         {
-            register u8 *ptr __asm__("$2") = (u8 *)sub + idx; /* DEBT(REG): Load the indirect slot through v0. */
+            register u16 *ptr __asm__("$2") = OPUS_HALFWORDS_AT(sub, idx); /* DEBT(REG): Load the indirect slot through v0. */
             __asm__("" : "+r"(ptr)); /* DEBT(ORDER): Form the field address before reading the indirect slot. */
-            idx = *(s16 *)ptr;
+            idx = (s16)*ptr;
         }
 
         if (idx != 0) {

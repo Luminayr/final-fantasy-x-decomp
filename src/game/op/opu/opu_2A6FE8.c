@@ -3348,7 +3348,7 @@ s16 *opu_mimic(ScriptThread *th, s16 *p)
         s32 idx;
         u_long128 q;
 
-        m = opus_no_get(&th->pool.slots, t, p[1])->pBC;
+        m = opus_no_get(&th->pool, t, p[1])->pBC;
         parts = m->parts;
         idx = m->numParts;
         parts[idx].modelIdx = (s32)t->v40[0];

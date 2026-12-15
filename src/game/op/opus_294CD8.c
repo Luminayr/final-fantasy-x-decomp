@@ -960,9 +960,8 @@ found:
     *p = -1;
 }
 
-ScriptSub *opus_no_get(void *obj300, ScriptSub *sub, s16 id)
+ScriptSub *opus_no_get(OpusPool *o, ScriptSub *sub, s16 id)
 {
-    OpusPool *o = obj300;
     ScriptSub *cur;
     s16 *p;
     int idx;
