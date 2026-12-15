@@ -851,7 +851,7 @@ retry:
             /* DEBT(REG): Hold the high half in $16 until the overlay offset is added. */
             register u32 hs0 __asm__("$16") = 0x01B00000;
             /* DEBT(REG): Hold the high half in $21 until the overlay offset is added. */
-            register u32 hs5 __asm__("$21") = 0x01B00000;
+            u32 hs5;
             P6Node30 *s0;
             P6Obj150 *s4;
             Sub10E0 *s3;
@@ -860,6 +860,7 @@ retry:
             register u32 s7_hi __asm__("$23");
             /* DEBT(ORDER): Keep s2, s1, hs4 live across this scheduling point. */
             __asm__ volatile("" : "+r"(s2), "+r"(s1), "+r"(hs4));
+            hs5 = 0x01B00000;
             /* DEBT(ORDER): Keep hs3, hs0, hs5 live across this scheduling point. */
             __asm__ volatile("" : "+r"(hs3), "+r"(hs0), "+r"(hs5));
             s0 = (P6Node30 *)(hs0 + 0x11D0);
@@ -909,10 +910,9 @@ retry:
                 msg.w[3] = s3;
                 msg.w[4] = s2;
                 msg.w[5] = s0;
-                s0->v.x = f0;
-                /* DEBT(ORDER): Complete the store to s0->v.x before continuing setup. */
-                __asm__ volatile("" : : "m"(s0->v.x));
                 s0->v.y = f0;
+                /* DEBT(ORDER): Complete the store to s0->v.x before continuing setup. */
+                s0->v.x = f0;
                 msg.w[0] = s4;
                 func_01B0B2C0(a0p);
             }

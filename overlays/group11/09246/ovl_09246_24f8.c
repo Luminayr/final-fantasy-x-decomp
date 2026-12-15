@@ -538,7 +538,7 @@ retry:
                 /* DEBT(REG): Reuse $3 for off to avoid a temporary move. */
                 register int off __asm__("$3");
                 /* DEBT(REG): Reuse $3 for pptr to avoid a temporary move. */
-                register int *pptr __asm__("$3");
+                int *pptr;
                 /* DEBT(REG): Hold the overlay high half in $3 until the low offset is added. */
                 register u32 v1_h __asm__("$3");
                 u8 *tptr;
@@ -555,8 +555,8 @@ retry:
                 __asm__ volatile("" : "+r"(v1_h));
                 s2 = (float *)(v1_h + 0x1110);
                 off = i << 2;
-                stk.pendingOffset = off;
                 pptr = (int *)((u8 *)s5 + off);
+                stk.pendingOffset = off;
                 /* DEBT(ORDER): Finish storing pptr, stk.pendingOffset before continuing setup. */
                 __asm__ volatile("" : "+r"(pptr) : "m"(stk.pendingOffset));
                 stk.pend_ptr = pptr;

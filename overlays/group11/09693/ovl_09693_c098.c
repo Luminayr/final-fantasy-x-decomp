@@ -582,10 +582,9 @@ void func_01B0C098(OvlCtxC098 *ctx)
         obj->color.secondary[0] = fz;
         f05 = 0.05f;
         msg.w[0] = (u32) &obj->color;
-        ((float *) mp)[1] = f05;
-        /* DEBT(ORDER): Store the step before writing the mode word. */
-        asm volatile("" : : "m"(((float *) mp)[1]));
         mp[2] = 1;
+        /* DEBT(ORDER): Store the step before writing the mode word. */
+        ((float *) mp)[1] = f05;
         func_01B0CDF0(a0p);
       }
       obj->state = 10;

@@ -713,7 +713,7 @@ retry:
                 SceneTranslation *target;
                 Msg50 *m = &m50;
                 /* DEBT(REG): Keep the first resource node in s1 until its countdown starts. */
-                register ResourceNode *restartNode asm("$17");
+                ResourceNode *restartNode;
                 int resourceIndex;
                 struct Oef2Hdr *header;
                 {
@@ -731,8 +731,8 @@ retry:
                     asm("" : "+m"(m50.animation.index));
                     /* DEBT(ORDER): Volatile loads and stores pin the resource header, parent, target, and resource field order before the index and object stores. */
                     header = *(struct Oef2Hdr *volatile *)&D_01B00848;
-                    resourceIndex = 2;
                     restartNode = &D_01B09B40[0];
+                    resourceIndex = 2;
                     target = p7150;
                     *(void *volatile *)&m->resource.parent = D_01B00D00;
                     m->resource.source = &D_01B00AC0;

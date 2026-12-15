@@ -100,7 +100,6 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
     register PacketWord *work __asm__("$17");
     RingParticle *particle;
     /* DEBT(REG): Keep alphaRegister in $6 for the assignment from 0x42. */
-    register unsigned long alphaRegister __asm__("$6");
 
     transform = matrix;
     work = func_002B3888(0x1100);
@@ -115,7 +114,6 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
     setup = work + 256;
     setup->d[0] = setupDmaTag;
     alphaValue = 0x48;
-    alphaRegister = 0x42;
     setupGifTag = 0x1000000000008001ULL;
     /* DEBT(ORDER): Keep setupGifTag live across this point. */
     __asm__("" : "+r"(setupGifTag));
@@ -124,7 +122,7 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
     setup[1].d[0] = setupGifTag;
     setup[1].d[1] = setupRegisterList;
     setup[2].w[0] = alphaValue;
-    setup[2].d[1] = alphaRegister;
+    setup[2].d[1] = 0x42;
     func_002DA610(0, 0);
     {
         u32 segment = 0x80000000;

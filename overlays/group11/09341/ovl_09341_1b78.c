@@ -451,7 +451,7 @@ again:
         VecObj1B78 *pB80;
         u8 *p9b8;
         u8 *pD30;
-        register u8 *pE80 __asm__("$22");
+        u8 *pE80;
         u8 *p10D0;
         void *a0p;
         if (obj->timer < 125) {
@@ -472,8 +472,8 @@ again:
         a0p = p1;
         __asm__ volatile("" : "+r"(p1), "+r"(a0p));
         p1[1] = (u32)p9b8;
-        func_01B07DC0(a0p);
         pE80 = pD30 + 0x150;
+        func_01B07DC0(a0p);
         {
             float f1_21 = 1.0f;
             u32 h760;

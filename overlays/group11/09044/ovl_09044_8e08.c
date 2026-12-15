@@ -498,10 +498,9 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                             {
                                 u32 next = (u32)((u8 *)buf + (idx << 11));
                                 nvert_r = 0;
-                                buf->pkt_start = next;
-                                /* DEBT(ORDER): Publish the new bank start before its current cursor. */
-                                __asm__ volatile("" : : : "memory");
                                 buf->pkt_cur = next;
+                                /* DEBT(ORDER): Publish the new bank start before its current cursor. */
+                                buf->pkt_start = next;
                             }
                             goto next_tri;
                         }

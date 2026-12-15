@@ -272,12 +272,10 @@ static inline void do_case_90(FadeObj *p4330) {
     a2i = 0;
     f21 = 5.0f;
     v0p = func_002B49A0(a0i, a1i, a2i);
-    s4 = &D_01B051B0;
-    __asm__ volatile("" : "+r"(v0p), "+r"(s4));
-
     f20 = 1.0f;
-    __asm__ volatile("" : "+f"(f20));
+
     a2i = (s32)v0p;
+    s4 = &D_01B051B0;
     a0i = 7;
     a1i = 2;
     func_0014D3F0(a0i, a1i, (int)a2i);
