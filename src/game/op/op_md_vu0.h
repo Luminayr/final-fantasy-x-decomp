@@ -1,6 +1,21 @@
 #ifndef FFX_OP_MD_VU0_H
 #define FFX_OP_MD_VU0_H
 
+/* The indexed operands follow the draw loop's buffer inputs. OT loops
+ * restore separately after the DMA wait, using spr as operand 0. */
+#define OP_MD_S012_OFFSETS \
+    "i"(offsetof(ModelRenderScratch, savedS0)), \
+    "i"(offsetof(ModelRenderScratch, savedS1)), \
+    "i"(offsetof(ModelRenderScratch, savedS2))
+#define OP_MD_SAVE_S012_ASM(base, s0, s1, s2) \
+    "sq $16, " #s0 "(" #base ")\n\t" \
+    "sq $17, " #s1 "(" #base ")\n\t" \
+    "sq $18, " #s2 "(" #base ")\n\t"
+#define OP_MD_LOAD_S012_ASM(base, s0, s1, s2) \
+    "lq $18, " #s2 "(" #base ")\n\t" \
+    "lq $17, " #s1 "(" #base ")\n\t" \
+    "lq $16, " #s0 "(" #base ")\n\t"
+
 /* Reconstructed VU0/MMI & GIF-DMA macros for the op_2B6B50.c model renderers.
  * Raw .word encodings are VU0 instructions ee-as 2.9 cannot encode (vclipw with a partial dest field, vsqrt Q);
  * each carries its mnemonic in a comment.
@@ -271,9 +286,7 @@
 #define OP_MD_DRAW_TRI_UNLIT(prim, count, spr, vtx_buf) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %4, %5, %6) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -504,11 +517,9 @@
         "b 1b\n\t" \
         "nop\n\t" \
         "8:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %4, %5, %6) \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: Clip, project, light and emit triangles as GIF packets. Evidence: vnop padding for VU0 pipeline
@@ -519,9 +530,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         "1:\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -767,11 +776,9 @@
         "b 2b\n\t" \
         "nop\n\t" \
         "9:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %5, %6, %7) \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: Spin until GIF DMA (D2_CHCR.STR) is idle. Evidence: the D2_CHCR address is rebuilt inside the loop and
@@ -1010,9 +1017,7 @@
 #define OP_MD_DRAW_ENV_TRI_VCOL(prim, count, spr, vtx_buf, norm_buf) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -1251,11 +1256,9 @@
         "b 1b\n\t" \
         "nop\n\t" \
         "8:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %5, %6, %7) \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: Clip, project and emit environment-mapped vertex-coloured quads. Evidence: vnop padding for VU0
@@ -1265,9 +1268,7 @@
 #define OP_MD_DRAW_ENV_QUAD_VCOL(prim, count, spr, vtx_buf, norm_buf) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -1538,11 +1539,9 @@
         "b 1b\n\t" \
         "nop\n\t" \
         "8:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %5, %6, %7) \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: Clip, project and emit environment-mapped flat triangles. Evidence: vnop padding for VU0 pipeline
@@ -1552,9 +1551,7 @@
 #define OP_MD_DRAW_ENV_TRI_FLAT(prim, count, spr, vtx_buf, norm_buf) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -1793,11 +1790,9 @@
         "b 1b\n\t" \
         "nop\n\t" \
         "8:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %5, %6, %7) \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* --- func_002CBCC0 (planar shadow model renderer) --- */
@@ -1953,9 +1948,7 @@
 #define OP_MD_DRAW_SHADOW_TRI_UNTEX(prim, count, spr, vtx_buf) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %4, %5, %6) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -2156,11 +2149,9 @@
         "b 1b\n\t" \
         "nop\n\t" \
         "8:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %4, %5, %6) \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: Clip, project and emit textured planar-shadow triangles. Evidence: vnop padding for VU0 pipeline
@@ -2170,9 +2161,7 @@
 #define OP_MD_DRAW_SHADOW_TRI_TEX(prim, count, spr, vtx_buf) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %4, %5, %6) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -2407,11 +2396,9 @@
         "b 1b\n\t" \
         "nop\n\t" \
         "8:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %4, %5, %6) \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: Clip, project and emit untextured planar-shadow quads. Evidence: vnop padding for VU0 pipeline hazards;
@@ -2421,9 +2408,7 @@
 #define OP_MD_DRAW_SHADOW_QUAD_UNTEX(prim, count, spr, vtx_buf) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %4, %5, %6) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -2648,11 +2633,9 @@
         "b 1b\n\t" \
         "nop\n\t" \
         "8:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %4, %5, %6) \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: Clip, project and emit textured planar-shadow quads. Evidence: vnop padding for VU0 pipeline hazards;
@@ -2662,9 +2645,7 @@
 #define OP_MD_DRAW_SHADOW_QUAD_TEX(prim, count, spr, vtx_buf) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %4, %5, %6) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -2934,11 +2915,9 @@
         "b 1b\n\t" \
         "nop\n\t" \
         "8:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %4, %5, %6) \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: Transform model vertices (f32 or s16) and compute per-vertex fog into scratchpad buffers. Evidence: vnop
@@ -3097,9 +3076,7 @@
 #define OP_MD_DRAW_FOG_TRI_UNTEX(prim, count, spr, vtx_buf, fog_buf) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -3315,11 +3292,9 @@
         "b 1b\n\t" \
         "nop\n\t" \
         "8:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %5, %6, %7) \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: Clip, project and emit fogged textured triangles as GIF packets. Evidence: vnop padding for VU0 pipeline
@@ -3328,9 +3303,7 @@
 #define OP_MD_DRAW_FOG_TRI_TEX(prim, count, spr, vtx_buf, fog_buf) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -3580,11 +3553,9 @@
         "b 1b\n\t" \
         "nop\n\t" \
         "8:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %5, %6, %7) \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: Clip, project and emit fogged untextured quads as GIF packets. Evidence: vnop padding for VU0 pipeline
@@ -3593,9 +3564,7 @@
 #define OP_MD_DRAW_FOG_QUAD_UNTEX(prim, count, spr, vtx_buf, fog_buf) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -3843,11 +3812,9 @@
         "b 1b\n\t" \
         "nop\n\t" \
         "8:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %5, %6, %7) \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: Clip, project and emit fogged textured quads as GIF packets. Evidence: vnop padding for VU0 pipeline
@@ -3856,9 +3823,7 @@
 #define OP_MD_DRAW_FOG_QUAD_TEX(prim, count, spr, vtx_buf, fog_buf) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -4151,11 +4116,9 @@
         "b 1b\n\t" \
         "nop\n\t" \
         "8:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %5, %6, %7) \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: Scroll texture UVs for OT-buffered model primitives. Evidence: MMI/128-bit instructions (sq, dsll/dsra),
@@ -4356,9 +4319,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         ".set noat\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -4659,12 +4620,10 @@
         "ori $2, $2, 0x8000\n\t" \
         "sw $2, 0x0($5)\n\t" \
         "16:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %5, %6, %7) \
         ".set at\n\t" \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf), OP_MD_S012_OFFSETS \
         : "$1", "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: Clip, project and emit fogged textured triangles into OT buffers. Evidence: vnop padding for VU0
@@ -4674,9 +4633,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         ".set noat\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -5018,12 +4975,10 @@
         "ori $2, $2, 0x8000\n\t" \
         "sw $2, 0x0($5)\n\t" \
         "16:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %5, %6, %7) \
         ".set at\n\t" \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf), OP_MD_S012_OFFSETS \
         : "$1", "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: Clip, project and emit fogged untextured quads into OT buffers. Evidence: vnop padding for VU0
@@ -5033,9 +4988,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         ".set noat\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -5368,12 +5321,10 @@
         "ori $2, $2, 0x8000\n\t" \
         "sw $2, 0x0($5)\n\t" \
         "16:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %5, %6, %7) \
         ".set at\n\t" \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf), OP_MD_S012_OFFSETS \
         : "$1", "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: Clip, project and emit fogged textured quads into OT buffers. Evidence: vnop padding for VU0
@@ -5383,9 +5334,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         ".set noat\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -5770,12 +5719,10 @@
         "ori $2, $2, 0x8000\n\t" \
         "sw $2, 0x0($5)\n\t" \
         "16:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %5, %6, %7) \
         ".set at\n\t" \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf), OP_MD_S012_OFFSETS \
         : "$1", "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: Load MVP and near-plane clipping matrices plus Z-bias into VU0 registers. Evidence: COP2 macro-mode
@@ -5889,9 +5836,7 @@
 #define OP_MD_DRAW_CLIP_TRI_UNTEX(prim, count, spr, raw_vtx) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %4, %5, %6) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -6779,11 +6724,9 @@
         "b 1b\n\t" \
         "nop\n\t" \
         "39:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %4, %5, %6) \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(raw_vtx) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(raw_vtx), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: Clip against view frustum planes, project and emit textured triangles as GIF packets. Evidence: vnop
@@ -6792,9 +6735,7 @@
 #define OP_MD_DRAW_CLIP_TRI_TEX(prim, count, spr, raw_vtx) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %4, %5, %6) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -7787,11 +7728,9 @@
         "b 1b\n\t" \
         "nop\n\t" \
         "39:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %4, %5, %6) \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(raw_vtx) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(raw_vtx), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: Clip against view frustum planes, project and emit untextured quads as GIF packets. Evidence: vnop
@@ -7800,9 +7739,7 @@
 #define OP_MD_DRAW_CLIP_QUAD_UNTEX(prim, count, spr, raw_vtx) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %4, %5, %6) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -8735,11 +8672,9 @@
         "b 1b\n\t" \
         "nop\n\t" \
         "39:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %4, %5, %6) \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(raw_vtx) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(raw_vtx), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: Clip against view frustum planes, project and emit textured quads as GIF packets. Evidence: vnop
@@ -8748,9 +8683,7 @@
 #define OP_MD_DRAW_CLIP_QUAD_TEX(prim, count, spr, raw_vtx) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %4, %5, %6) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -9807,11 +9740,9 @@
         "b 1b\n\t" \
         "nop\n\t" \
         "39:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %4, %5, %6) \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(raw_vtx) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(raw_vtx), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 
@@ -9999,9 +9930,7 @@
 #define OP_MD_DRAW_DIRECT_TRI_UNTEX(prim, count, spr, vtx_buf, norm_buf) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -10207,11 +10136,9 @@
         "b 1b\n\t" \
         "nop\n\t" \
         "8:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %5, %6, %7) \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: VU0 direct textured triangle rasterization/DMA packet loop (func_002BCB60).
@@ -10219,9 +10146,7 @@
 #define OP_MD_DRAW_DIRECT_TRI_TEX(prim, count, spr, vtx_buf, norm_buf) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -10456,11 +10381,9 @@
         "b 1b\n\t" \
         "nop\n\t" \
         "8:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %5, %6, %7) \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: VU0 direct untextured quad rasterization/DMA packet loop (func_002BCB60).
@@ -10468,9 +10391,7 @@
 #define OP_MD_DRAW_DIRECT_QUAD_UNTEX(prim, count, spr, vtx_buf, norm_buf) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -10695,11 +10616,9 @@
         "b 1b\n\t" \
         "nop\n\t" \
         "8:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %5, %6, %7) \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: VU0 direct textured quad rasterization/DMA packet loop (func_002BCB60).
@@ -10707,9 +10626,7 @@
 #define OP_MD_DRAW_DIRECT_QUAD_TEX(prim, count, spr, vtx_buf, norm_buf) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -10979,11 +10896,9 @@
         "b 1b\n\t" \
         "nop\n\t" \
         "8:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %5, %6, %7) \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: VU0 direct untextured triangle type-0x20 packet loop (func_002BCB60).
@@ -10991,9 +10906,7 @@
 #define OP_MD_DRAW_DIRECT_TRI_UNTEX_20(prim, count, spr, vtx_buf, norm_buf) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -11194,11 +11107,9 @@
         "b 1b\n\t" \
         "nop\n\t" \
         "8:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %5, %6, %7) \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: VU0 direct textured triangle type-0x22 packet loop (func_002BCB60).
@@ -11206,9 +11117,7 @@
 #define OP_MD_DRAW_DIRECT_TRI_TEX_22(prim, count, spr, vtx_buf) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %4, %5, %6) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -11444,11 +11353,9 @@
         "b 1b\n\t" \
         "nop\n\t" \
         "8:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %4, %5, %6) \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: VU0 direct lit untextured triangle rasterization/DMA packet loop (func_002BCB60).
@@ -11457,9 +11364,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         "1:\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -11674,11 +11579,9 @@
         "b 2b\n\t" \
         "nop\n\t" \
         "9:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %5, %6, %7) \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: VU0 direct lit textured triangle rasterization/DMA packet loop (func_002BCB60).
@@ -11687,9 +11590,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         "1:\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -11938,11 +11839,9 @@
         "b 2b\n\t" \
         "nop\n\t" \
         "9:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %5, %6, %7) \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: VU0 direct lit untextured quad rasterization/DMA packet loop (func_002BCB60).
@@ -11951,9 +11850,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         "1:\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -12197,11 +12094,9 @@
         "b 2b\n\t" \
         "nop\n\t" \
         "9:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %5, %6, %7) \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: VU0 direct lit textured quad rasterization/DMA packet loop (func_002BCB60).
@@ -12210,9 +12105,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         "1:\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -12501,11 +12394,9 @@
         "b 2b\n\t" \
         "nop\n\t" \
         "9:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %5, %6, %7) \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 
@@ -12692,19 +12583,15 @@
  * Evidence: MMI 128-bit lq restores of $s0-$s2. */
 #define OP_MD_RESTORE_S012(spr) \
     __asm__ volatile( \
-        "lq $18, 0x3d0(%0)\n\t" \
-        "lq $17, 0x3e0(%0)\n\t" \
-        "lq $16, 0x3f0(%0)\n\t" \
-        : : "r"(spr) : "memory")
+        OP_MD_LOAD_S012_ASM(%0, %1, %2, %3) \
+        : : "r"(spr), OP_MD_S012_OFFSETS : "memory")
 
 /* INLINE_ASM: VU0 OT fog untextured triangle rasterization/DMA packet loop (func_002BAF68).
  * Evidence: VU0 COP2 (lqc2/vclipw/sqc2), MMI, .set noreorder, trapping add/addi/sub. */
 #define OP_MD_DRAW_OT_FOG_TRI_UNTEX(prim, count, spr, vtx_buf, fog_buf) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -12970,7 +12857,7 @@
         "addi $13, $13, 0x1\n\t" \
         "99:\n\t" \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: VU0 OT fog textured triangle rasterization/DMA packet loop (func_002BAF68).
@@ -12978,9 +12865,7 @@
 #define OP_MD_DRAW_OT_FOG_TRI_TEX(prim, count, spr, vtx_buf, fog_buf) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -13282,7 +13167,7 @@
         "addi $13, $13, 0x1\n\t" \
         "99:\n\t" \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: VU0 OT fog untextured quad rasterization/DMA packet loop (func_002BAF68).
@@ -13290,9 +13175,7 @@
 #define OP_MD_DRAW_OT_FOG_QUAD_UNTEX(prim, count, spr, vtx_buf, fog_buf) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -13591,7 +13474,7 @@
         "addi $13, $13, 0x1\n\t" \
         "99:\n\t" \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: VU0 OT fog textured quad rasterization/DMA packet loop (func_002BAF68).
@@ -13599,9 +13482,7 @@
 #define OP_MD_DRAW_OT_FOG_QUAD_TEX(prim, count, spr, vtx_buf, fog_buf) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -13947,7 +13828,7 @@
         "addi $13, $13, 0x1\n\t" \
         "99:\n\t" \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 
@@ -13957,9 +13838,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         ".set noat\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -14245,12 +14124,10 @@
         "ori $2, $2, 0x8000\n\t" \
         "sw $2, 0x0($5)\n\t" \
         "16:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %5, %6, %7) \
         ".set at\n\t" \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf), OP_MD_S012_OFFSETS \
         : "$1", "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: VU0 OT-bucketed textured triangle rasterization/DMA packet loop (op_md_one8).
@@ -14259,9 +14136,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         ".set noat\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -14588,12 +14463,10 @@
         "ori $2, $2, 0x8000\n\t" \
         "sw $2, 0x0($5)\n\t" \
         "16:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %5, %6, %7) \
         ".set at\n\t" \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf), OP_MD_S012_OFFSETS \
         : "$1", "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: VU0 OT-bucketed untextured quad rasterization/DMA packet loop (op_md_one8).
@@ -14602,9 +14475,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         ".set noat\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -14914,12 +14785,10 @@
         "ori $2, $2, 0x8000\n\t" \
         "sw $2, 0x0($5)\n\t" \
         "16:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %5, %6, %7) \
         ".set at\n\t" \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf), OP_MD_S012_OFFSETS \
         : "$1", "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: VU0 OT-bucketed textured quad rasterization/DMA packet loop (op_md_one8).
@@ -14928,9 +14797,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         ".set noat\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -15292,12 +15159,10 @@
         "ori $2, $2, 0x8000\n\t" \
         "sw $2, 0x0($5)\n\t" \
         "16:\n\t" \
-        "lq $18, 0x3D0(%2)\n\t" \
-        "lq $17, 0x3E0(%2)\n\t" \
-        "lq $16, 0x3F0(%2)\n\t" \
+        OP_MD_LOAD_S012_ASM(%2, %5, %6, %7) \
         ".set at\n\t" \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf), OP_MD_S012_OFFSETS \
         : "$1", "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 
@@ -15308,9 +15173,7 @@
 #define OP_MD_DRAW_OT_TRI_UNTEX(prim, count, spr, vtx_buf, norm_buf) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -15561,7 +15424,7 @@
         "addi $13, $13, 0x1\n\t" \
         "99:\n\t" \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: func_002B7FB0 textured triangle OT-linked loop.
@@ -15569,9 +15432,7 @@
 #define OP_MD_DRAW_OT_TRI_TEX(prim, count, spr, vtx_buf, norm_buf) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -15858,7 +15719,7 @@
         "addi $13, $13, 0x1\n\t" \
         "99:\n\t" \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: func_002B7FB0 untextured quad OT-linked loop.
@@ -15866,9 +15727,7 @@
 #define OP_MD_DRAW_OT_QUAD_UNTEX(prim, count, spr, vtx_buf, norm_buf) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -16144,7 +16003,7 @@
         "addi $13, $13, 0x1\n\t" \
         "99:\n\t" \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: func_002B7FB0 textured quad OT-linked loop.
@@ -16152,9 +16011,7 @@
 #define OP_MD_DRAW_OT_QUAD_TEX(prim, count, spr, vtx_buf, norm_buf) \
     __asm__ volatile( \
         ".set noreorder\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -16477,7 +16334,7 @@
         "addi $13, $13, 0x1\n\t" \
         "99:\n\t" \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: func_002B7FB0 lit untextured triangle OT-linked loop.
@@ -16486,9 +16343,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         "1:\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -16752,7 +16607,7 @@
         "addi $13, $13, 0x1\n\t" \
         "99:\n\t" \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: func_002B7FB0 lit textured triangle OT-linked loop.
@@ -16761,9 +16616,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         "1:\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -17063,7 +16916,7 @@
         "addi $13, $13, 0x1\n\t" \
         "99:\n\t" \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: func_002B7FB0 lit untextured quad OT-linked loop.
@@ -17072,9 +16925,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         "1:\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -17368,7 +17219,7 @@
         "addi $13, $13, 0x1\n\t" \
         "99:\n\t" \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* INLINE_ASM: func_002B7FB0 lit textured quad OT-linked loop.
@@ -17377,9 +17228,7 @@
     __asm__ volatile( \
         ".set noreorder\n\t" \
         "1:\n\t" \
-        "sq $16, 0x3F0(%2)\n\t" \
-        "sq $17, 0x3E0(%2)\n\t" \
-        "sq $18, 0x3D0(%2)\n\t" \
+        OP_MD_SAVE_S012_ASM(%2, %5, %6, %7) \
         "lw $18, 0x300(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -17720,7 +17569,7 @@
         "addi $13, $13, 0x1\n\t" \
         "99:\n\t" \
         ".set reorder\n\t" \
-        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf) \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf), OP_MD_S012_OFFSETS \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
 /* --- func_002BCB60 (direct-GIF lit/unlit/env model renderer) --- */

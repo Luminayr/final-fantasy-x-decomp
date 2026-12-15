@@ -878,6 +878,9 @@ typedef struct {
     u8 *vertices;
     u8 *clip;
     u8 *fog;
+    u8 pad3A0[0x30];
+    /* VU0 draw loops borrow the full 128-bit EE registers in reverse slot order. */
+    u_long128 savedS2, savedS1, savedS0;
 } ModelRenderScratch;
 
 #define MODEL_RENDER(spr) ((ModelRenderScratch *)(spr))
