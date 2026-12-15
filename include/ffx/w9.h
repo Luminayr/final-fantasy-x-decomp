@@ -7,11 +7,6 @@
 #include "ffx/globals.h"
 #include "ffx/funcs.h"
 
-/* Four halfword lanes consumed by the particle color multiply. */
-typedef struct ParticleColor16 {
-    u16 channel[4];
-} ParticleColor16;
-
 void func_00282E68(ScriptWork *base, s32 modelIndex, ParticleColor16 *color, s32 paletteOffset, s32 uOffset,
                    s32 vOffset, u8 flags, ParticleModelMatrix *secondMatrix, u16 *scale, s32 arg9);
 

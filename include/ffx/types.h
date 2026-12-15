@@ -5492,25 +5492,28 @@ typedef struct PtEmitterB {
     ParticleDrawKey draw;
 } PtEmitterB;
 
-typedef struct T6_PRec { u16 h[4]; } T6_PRec;
+/* Four halfword channels recorded per age and scaled by the draw callback. */
+typedef struct ParticleColor16 {
+    u16 channel[4];
+} ParticleColor16;
 
 typedef struct T6_PSysW {
-    u8 pad0[0x40];
+    Vec4 matrix[4];
     Particle *parts;            /* 0xA0-byte particles, flag word first */
     void *aux;
     int delay;
     u32 next;
-    T6_PRec *rec;
+    ParticleColor16 *colors;
     u32 nrec;
     int done;
 } T6_PSysW, PtOwner;
 
 typedef struct T6_PSysB {
-    u8 pad0[0x40];
+    Vec4 matrix[4];
     Particle *parts;
     int delay;
     u32 next;
-    T6_PRec *rec;
+    ParticleColor16 *colors;
     u32 nrec;
     int done;
 } T6_PSysB, PtOwnerB;

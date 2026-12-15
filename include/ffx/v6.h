@@ -29,22 +29,6 @@ typedef struct V6Wk {
     long d88;
 } V6Wk;
 
-typedef struct Wkp40p4C {
-    u8 pad0[0x40];
-    void *p40;
-    u8 pad44[8];
-    void *p4C;
-} Wkp40p4C;
-
-
-/* DEBT(NAME): ring of positions at slot[0]: count, current index, then the entries */
-typedef struct WkRing {
-    u8 count;
-    u8 cur;
-    u8 pad2[0xE];
-    Vec4 v[1];
-} WkRing;
-
 /* ---- particle update (func_002725B8, func_0027BA78). DEBT(NAME): names guessed from the use ---- */
 void func_002DD020(Vec4 *dst, const Vec4 *lhs, const Vec4 *rhs);
 

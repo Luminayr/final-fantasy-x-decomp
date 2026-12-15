@@ -299,7 +299,7 @@ typedef struct ParticleTrackWork {
     void *aux;
     int delay;
     u32 next;
-    T6_PRec *colors;
+    ParticleColor16 *colors;
     Vec4 *velocities;
     u32 nrec;
     int done;
@@ -310,7 +310,7 @@ typedef struct ParticleAccelWork {
     ParticleExt *parts;
     int delay;
     u32 next;
-    T6_PRec *colors;
+    ParticleColor16 *colors;
     u32 nrec;
     int done;
 } ParticleAccelWork;
@@ -385,7 +385,7 @@ void func_0027C6A8(T6_PObj *o, ParticleTrackKey *k, T6_PrEnt *ctx)
 {
     ParticleTrackWork *s = SLOT_WORK(ParticleTrackWork, o, ctx, 0);
     T6_PLife *life = *o->life;
-    T6_PRec *src;
+    ParticleColor16 *src;
     Particle *p;
     int t;
     int i;
@@ -403,15 +403,15 @@ void func_0027C6A8(T6_PObj *o, ParticleTrackKey *k, T6_PrEnt *ctx)
     t = o->t;
     n = t / 4096;
     if (s->done == 0 && (u32)n < s->nrec) {
-        src = SLOT_WORK(T6_PRec, o, ctx, 1);
+        src = SLOT_WORK(ParticleColor16, o, ctx, 1);
         s->velocities[n].x = k->velocity.x;
-        s->colors[n].h[0] = src->h[0];
+        s->colors[n].channel[0] = src->channel[0];
         s->velocities[n].y = k->velocity.y;
-        s->colors[n].h[1] = src->h[1];
+        s->colors[n].channel[1] = src->channel[1];
         s->velocities[n].z = k->velocity.z;
-        s->colors[n].h[2] = src->h[2];
+        s->colors[n].channel[2] = src->channel[2];
         s->velocities[n].w = 0.0f;
-        s->colors[n].h[3] = src->h[3];
+        s->colors[n].channel[3] = src->channel[3];
     }
     if (t >= life->len - 0x1000) {
         p = s->parts;
@@ -760,7 +760,7 @@ void func_0027DC40(T6_PObj *o, ParticleAccelKey *k, T6_PrEnt *ctx)
 {
     ParticleAccelWork *s = SLOT_WORK(ParticleAccelWork, o, ctx, 0);
     T6_PLife *life = *o->life;
-    T6_PRec *src;
+    ParticleColor16 *src;
     ParticleExt *p;
     int t;
     int i;
@@ -778,11 +778,11 @@ void func_0027DC40(T6_PObj *o, ParticleAccelKey *k, T6_PrEnt *ctx)
     t = o->t;
     n = t / 4096;
     if (s->done == 0 && (u32)n < s->nrec) {
-        src = SLOT_WORK(T6_PRec, o, ctx, 1);
-        s->colors[n].h[0] = src->h[0];
-        s->colors[n].h[1] = src->h[1];
-        s->colors[n].h[2] = src->h[2];
-        s->colors[n].h[3] = src->h[3];
+        src = SLOT_WORK(ParticleColor16, o, ctx, 1);
+        s->colors[n].channel[0] = src->channel[0];
+        s->colors[n].channel[1] = src->channel[1];
+        s->colors[n].channel[2] = src->channel[2];
+        s->colors[n].channel[3] = src->channel[3];
     }
     if (t >= life->len - 0x1000) {
         p = s->parts;

@@ -231,11 +231,11 @@ int func_002713C0(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx)
     if (s->aux == 0) {
         return 0;
     }
-    s->rec = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, s->nrec * sizeof(*s->rec));
-    if (s->rec == 0) {
+    s->colors = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, s->nrec * sizeof(*s->colors));
+    if (s->colors == 0) {
         return 0;
     }
-    func_002EF0D0(s->rec, 0, s->nrec * sizeof(*s->rec));
+    func_002EF0D0(s->colors, 0, s->nrec * sizeof(*s->colors));
     return 1;
 }
 
@@ -244,13 +244,13 @@ void func_002714A0(T6_PObj *o, T6_PrEnt *ctx)
     T6_PLife *life = *o->life;
     T6_PSysW *s = SLOT_WORK(T6_PSysW, o, ctx, 0);
 
-    func_002DD128(s);
+    func_002DD128(s->matrix);
     s->delay = 0;
     s->parts = 0;
     s->next = 0;
     s->aux = 0;
     s->nrec = (life->len2 - life->start2) / 4096 + 1;
-    s->rec = 0;
+    s->colors = 0;
     s->done = 0;
 }
 
@@ -266,9 +266,9 @@ void func_00271528(T6_PObj *o, T6_PrEnt *ctx)
         func_00267028(&D_006A3924->main, &D_006A3924->sub, s->aux);
         s->aux = 0;
     }
-    if (s->rec != 0) {
-        func_00267028(&D_006A3924->main, &D_006A3924->sub, s->rec);
-        s->rec = 0;
+    if (s->colors != 0) {
+        func_00267028(&D_006A3924->main, &D_006A3924->sub, s->colors);
+        s->colors = 0;
     }
 }
 
@@ -276,7 +276,7 @@ void func_002715A8(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx)
 {
     T6_PLife *life = *o->life;
     T6_PSysW *s = SLOT_WORK(T6_PSysW, o, ctx, 0);
-    T6_PRec *src;
+    ParticleColor16 *src;
     Particle *p;
     int t;
     int i;
@@ -294,11 +294,11 @@ void func_002715A8(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx)
     t = o->t;
     n = t / 4096;
     if (s->done == 0 && n < s->nrec) {
-        src = SLOT_WORK(T6_PRec, o, ctx, 1);
-        s->rec[n].h[0] = src->h[0];
-        s->rec[n].h[1] = src->h[1];
-        s->rec[n].h[2] = src->h[2];
-        s->rec[n].h[3] = src->h[3];
+        src = SLOT_WORK(ParticleColor16, o, ctx, 1);
+        s->colors[n].channel[0] = src->channel[0];
+        s->colors[n].channel[1] = src->channel[1];
+        s->colors[n].channel[2] = src->channel[2];
+        s->colors[n].channel[3] = src->channel[3];
     }
     if (t >= life->len - 0x1000) {
         p = s->parts;
@@ -457,7 +457,7 @@ void func_00271988(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx, T6_PSysW *s)
     for (i = 0; i < n; i++, part++) {
         if (part->flags & 1) {
             shape = (u8 *)data + (part->frame + data->frames)->offset;
-            MMI_MUL_COLOR(shapeWork.draw.color.channel, &s->rec[part->age], ppvMng->scale);
+            MMI_MUL_COLOR(shapeWork.draw.color.channel, &s->colors[part->age], ppvMng->scale);
             func_002DD128(mB0);
             mB0[0][0] = part->scale.x;
             mB0[1][1] = part->scale.y;
@@ -643,7 +643,7 @@ int func_00272780(YanagiWaveKey *key, YanagiWaveWork *work)
     return 1;
 }
 
-void func_00272978(char *base, T6_PrEnt *ctx) {
+void func_00272978(ScriptWork *base, T6_PrEnt *ctx) {
     YanagiWaveWork *w = SLOT_WORK(YanagiWaveWork, base, ctx, 2);
 
     w->vertices = 0;
@@ -651,14 +651,14 @@ void func_00272978(char *base, T6_PrEnt *ctx) {
     w->key = 0;
 }
 
-void func_00272998(char *base, T6_PrEnt *ctx)
+void func_00272998(ScriptWork *base, T6_PrEnt *ctx)
 {
     YanagiWaveWork *w = SLOT_WORK(YanagiWaveWork, base, ctx, 2);
 
     w->u.velocity = w->u.acceleration = w->v.velocity = w->v.acceleration = 0.0f;
 }
 
-void func_002729C0(char *base, T6_PrEnt *ctx)
+void func_002729C0(ScriptWork *base, T6_PrEnt *ctx)
 {
     YanagiWaveWork *w = SLOT_WORK(YanagiWaveWork, base, ctx, 2);
 
@@ -944,7 +944,7 @@ int func_00272F80(YanagiGridKey *k, YanagiGridWork *w)
     return 1;
 }
 
-void func_00273488(char *base, T6_PrEnt *ctx) {
+void func_00273488(ScriptWork *base, T6_PrEnt *ctx) {
     YanagiGridWork *w = SLOT_WORK(YanagiGridWork, base, ctx, 2);
 
     w->vertices = 0;
@@ -952,14 +952,14 @@ void func_00273488(char *base, T6_PrEnt *ctx) {
     w->key = 0;
 }
 
-void func_002734B0(char *base, T6_PrEnt *ctx)
+void func_002734B0(ScriptWork *base, T6_PrEnt *ctx)
 {
     YanagiGridWork *w = SLOT_WORK(YanagiGridWork, base, ctx, 2);
 
     w->u.velocity = w->u.acceleration = w->v.velocity = w->v.acceleration = 0.0f;
 }
 
-void func_002734D8(char *base, T6_PrEnt *ctx)
+void func_002734D8(ScriptWork *base, T6_PrEnt *ctx)
 {
     YanagiGridWork *w = SLOT_WORK(YanagiGridWork, base, ctx, 2);
     OmdH *shape;
@@ -1435,21 +1435,21 @@ s32 func_00274350(ScriptWork *base, SimulationEvent *key, YanagiSimulationWork *
     return 1;
 }
 
-void func_002746A8(char *base, T6_PrEnt *ctx) {
+void func_002746A8(ScriptWork *base, T6_PrEnt *ctx) {
     YanagiSimulationWork *w = SLOT_WORK(YanagiSimulationWork, base, ctx, 2);
 
     w->simulation = 0;
     w->event = 0;
 }
 
-void func_002746C8(char *base, T6_PrEnt *ctx)
+void func_002746C8(ScriptWork *base, T6_PrEnt *ctx)
 {
     YanagiSimulationWork *w = SLOT_WORK(YanagiSimulationWork, base, ctx, 2);
 
     w->u.velocity = w->u.acceleration = w->v.velocity = w->v.acceleration = 0.0f;
 }
 
-void func_002746F0(char *base, T6_PrEnt *ctx) {
+void func_002746F0(ScriptWork *base, T6_PrEnt *ctx) {
     YanagiSimulationWork *w = SLOT_WORK(YanagiSimulationWork, base, ctx, 2);
 
     if (w->simulation != 0) {
@@ -1832,20 +1832,18 @@ int func_00275388(ScriptWork *base, int ev, T6_PrEnt *ctx) /* DEBT(TYPE): return
 typedef struct YanagiMotionKey {
     u32 frame;
     u32 model;
-    float u, du, ddu;
-    float v, dv, ddv;
+    ParticleUvMotion uv;
     u8 animId, frameDelay;
     u16 drawId;
     u8 flag10, flag2000, flag200, flag8, disable20, mode;
 } YanagiMotionKey;
 
 typedef struct YanagiMotion {
-    u8 matrix[0x40];
+    Vec4 matrix[4];
     Vec4 translation;
     Vec4 rotation;
     Vec4 step;
-    float u, du, ddu;
-    float v, dv, ddv;
+    ParticleUvMotion uv;
     YanagiMotionKey *key;
     u8 timer;
     u8 animFrame, frameCount;
@@ -1869,12 +1867,12 @@ void func_002753C8(YanagiMotionKey *k, YanagiMotion *w) {
         VU0_SQC2(0, 0, &w->step);
         f0 = 0.0f;
         w->key = k;
-        w->ddv = f0;
-        w->dv = f0;
-        w->v = f0;
-        w->ddu = f0;
-        w->du = f0;
-        w->u = f0;
+        w->uv.av = f0;
+        w->uv.vv = f0;
+        w->uv.v = f0;
+        w->uv.au = f0;
+        w->uv.vu = f0;
+        w->uv.u = f0;
         delay = k->frameDelay;
         w->frameCount = 0;
         w->timer = delay;
@@ -1897,7 +1895,7 @@ void func_002754D0(ScriptWork *base, T6_PrEnt *ctx)
 {
     YanagiMotion *w = SLOT_WORK(YanagiMotion, base, ctx, 2);
 
-    w->du = w->ddu = w->dv = w->ddv = 0.0f;
+    w->uv.vu = w->uv.au = w->uv.vv = w->uv.av = 0.0f;
 }
 
 void func_002754F8(void) {
@@ -1966,23 +1964,23 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
     if (D_006A3BC4 == 0) {
         if (w->b8F == 0) {
             if (k->frame == (u32)base->frameTime) {
-                w->u += k->u;
-                w->du += k->du;
-                w->ddu += k->ddu;
-                w->v += k->v;
-                w->dv += k->dv;
-                w->ddv += k->ddv;
+                w->uv.u += k->uv.u;
+                w->uv.vu += k->uv.vu;
+                w->uv.au += k->uv.au;
+                w->uv.v += k->uv.v;
+                w->uv.vv += k->uv.vv;
+                w->uv.av += k->uv.av;
             }
-            w->du += w->ddu;
-            w->u += w->du;
-            w->dv += w->ddv;
-            w->v += w->dv;
+            w->uv.vu += w->uv.au;
+            w->uv.u += w->uv.vu;
+            w->uv.vv += w->uv.av;
+            w->uv.v += w->uv.vv;
         } else {
-            w->u += w->step.x;
-            w->v += w->step.y;
+            w->uv.u += w->step.x;
+            w->uv.v += w->step.y;
         }
-        w->u = (float)func_002E8D40((double)w->u, 32768.0);
-        w->v = (float)func_002E8D40((double)w->v, 32768.0);
+        w->uv.u = (float)func_002E8D40((double)w->uv.u, 32768.0);
+        w->uv.v = (float)func_002E8D40((double)w->uv.v, 32768.0);
         if (k->frameDelay != 0) {
             w->timer++;
             if (w->timer >= k->frameDelay) {
@@ -2063,9 +2061,9 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
     }
     draw.lightColors = D_006A3B70;
     draw.geometry.tables.normals = base->normals;
-    draw.uv.offset.u = (s32)(w->u * 65536.0f);
+    draw.uv.offset.u = (s32)(w->uv.u * 65536.0f);
     draw.x0A = 0;
-    draw.uv.offset.v = (s32)(w->v * 65536.0f);
+    draw.uv.offset.v = (s32)(w->uv.v * 65536.0f);
     draw.x0C.word = 0;
     draw.x1C = 0;
     draw.matrix = matC;
@@ -2094,11 +2092,11 @@ int func_00275A68(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx)
         return 0;
     }
     func_002EF0D0(s->parts, 0, k->count * sizeof(*s->parts));
-    s->rec = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, s->nrec * sizeof(*s->rec));
-    if (s->rec == 0) {
+    s->colors = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, s->nrec * sizeof(*s->colors));
+    if (s->colors == 0) {
         return 0;
     }
-    func_002EF0D0(s->rec, 0, s->nrec * sizeof(*s->rec));
+    func_002EF0D0(s->colors, 0, s->nrec * sizeof(*s->colors));
     return 1;
 }
 
@@ -2107,26 +2105,26 @@ void func_00275B30(T6_PObj *o, T6_PrEnt *ctx)
     T6_PLife *life = *o->life;
     T6_PSysB *s = SLOT_WORK(T6_PSysB, o, ctx, 0);
 
-    func_002DD128(s);
+    func_002DD128(s->matrix);
     s->delay = 0;
     s->next = 0;
     s->parts = 0;
-    s->rec = 0;
+    s->colors = 0;
     s->nrec = (life->len - life->start) / 4096 + 1;
     s->done = 0;
 }
 
-void func_00275BB8(char *base, T6_PrEnt *ctx)
+void func_00275BB8(T6_PObj *base, T6_PrEnt *ctx)
 {
-    Wkp40p4C *w = SLOT_WORK(Wkp40p4C, base, ctx, 0);
+    T6_PSysB *w = SLOT_WORK(T6_PSysB, base, ctx, 0);
 
-    if (w->p40 != 0) {
-        func_00267028(&D_006A3924->main, &D_006A3924->sub, w->p40);
-        w->p40 = 0;
+    if (w->parts != 0) {
+        func_00267028(&D_006A3924->main, &D_006A3924->sub, w->parts);
+        w->parts = 0;
     }
-    if (w->p4C != 0) {
-        func_00267028(&D_006A3924->main, &D_006A3924->sub, w->p4C);
-        w->p4C = 0;
+    if (w->colors != 0) {
+        func_00267028(&D_006A3924->main, &D_006A3924->sub, w->colors);
+        w->colors = 0;
     }
 }
 
@@ -2137,7 +2135,7 @@ void func_00275C20(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx)
 {
     T6_PLife *life = *o->life;
     T6_PSysB *s = SLOT_WORK(T6_PSysB, o, ctx, 0);
-    T6_PRec *src;
+    ParticleColor16 *src;
     Particle *p;
     int t;
     int i;
@@ -2155,11 +2153,11 @@ void func_00275C20(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx)
     t = o->t;
     n = t / 4096;
     if (s->done == 0 && n < s->nrec) {
-        src = SLOT_WORK(T6_PRec, o, ctx, 1);
-        s->rec[n].h[0] = src->h[0];
-        s->rec[n].h[1] = src->h[1];
-        s->rec[n].h[2] = src->h[2];
-        s->rec[n].h[3] = src->h[3];
+        src = SLOT_WORK(ParticleColor16, o, ctx, 1);
+        s->colors[n].channel[0] = src->channel[0];
+        s->colors[n].channel[1] = src->channel[1];
+        s->colors[n].channel[2] = src->channel[2];
+        s->colors[n].channel[3] = src->channel[3];
     }
     if (t >= life->len - 0x1000) {
         p = s->parts;
@@ -2315,7 +2313,7 @@ void func_00276008(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx, T6_PSysB *s)
     for (i = 0; i < n; i++, part++) {
         if (part->flags & 1) {
             shape = (u8 *)data + (part->frame + data->frames)->offset;
-            MMI_MUL_COLOR(shapeWork.draw.color.channel, &s->rec[part->age], ppvMng->scale);
+            MMI_MUL_COLOR(shapeWork.draw.color.channel, &s->colors[part->age], ppvMng->scale);
             func_002DD128(mB0);
             mB0[0][0] = part->scale.x;
             mB0[1][1] = part->scale.y;

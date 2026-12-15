@@ -8,6 +8,7 @@
 #include "ffx/r6.h"
 #include "ffx/t6.h"
 #include "ffx/v6.h"
+#include "particle_trail.h"
 
 typedef u32 u128 __attribute__((mode(TI)));
 extern u128 D_006F2D00[];
@@ -176,28 +177,7 @@ void func_00288780(void)
 
 void func_00288910(ScriptWork *base, void *ev, T6_PrEnt *ctx)
 {
-    WkRing *w;
-    Vec4 *p;
-    int n;
-    Vec4 v;
-
-    if (D_006A3BC4 == 0) {
-        w = SLOT_WORK(WkRing, base, ctx, 0);
-        if (base->frameTime == 0) {
-            p = w->v;
-            func_002DD0B0(&v, &base->position);
-            v.w = 1.0f;
-            for (n = w->count; n > 0; n--) {
-                func_002DD0B0(p, &v);
-                p++;
-            }
-        }
-        if (w->cur == 0) {
-            w->cur = w->count;
-        }
-        w->cur--;
-        func_00282798(&w->v[w->cur], &base->position);
-    }
+    particleTrailRecord(base, ctx);
 }
 
 
@@ -355,39 +335,14 @@ done:
 }
 
 
-void func_00289058(char *base, T6_PrEnt *ctx) {
-    Wkb0b1h2h4 *w = SLOT_WORK(Wkb0b1h2h4, base, ctx, 0);
-
-    w->b0 = 0x1F;
-    w->h4 = 0;
-    w->b1 = 0;
-    w->h2 = 0;
+void func_00289058(ScriptWork *base, T6_PrEnt *ctx)
+{
+    particleTrailReset(base, ctx);
 }
 
 void func_00289080(ScriptWork *base, void *ev, T6_PrEnt *ctx)
 {
-    WkRing *w;
-    Vec4 *p;
-    int n;
-    Vec4 v;
-
-    if (D_006A3BC4 == 0) {
-        w = SLOT_WORK(WkRing, base, ctx, 0);
-        if (base->frameTime == 0) {
-            p = w->v;
-            func_002DD0B0(&v, &base->position);
-            v.w = 1.0f;
-            for (n = w->count; n > 0; n--) {
-                func_002DD0B0(p, &v);
-                p++;
-            }
-        }
-        if (w->cur == 0) {
-            w->cur = w->count;
-        }
-        w->cur--;
-        func_00282798(&w->v[w->cur], &base->position);
-    }
+    particleTrailRecord(base, ctx);
 }
 
 
@@ -550,11 +505,7 @@ done:
 }
 
 
-void func_002897E0(char *base, T6_PrEnt *ctx) {
-    Wkb0b1h2h4 *w = SLOT_WORK(Wkb0b1h2h4, base, ctx, 0);
-
-    w->b0 = 0x1F;
-    w->h4 = 0;
-    w->b1 = 0;
-    w->h2 = 0;
+void func_002897E0(ScriptWork *base, T6_PrEnt *ctx)
+{
+    particleTrailReset(base, ctx);
 }

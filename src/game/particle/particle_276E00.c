@@ -17,11 +17,11 @@ int func_00276E00(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx)
         return 0;
     }
     func_002EF0D0(s->parts, 0, k->count * sizeof(*s->parts));
-    s->rec = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, s->nrec * sizeof(*s->rec));
-    if (s->rec == 0) {
+    s->colors = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, s->nrec * sizeof(*s->colors));
+    if (s->colors == 0) {
         return 0;
     }
-    func_002EF0D0(s->rec, 0, s->nrec * sizeof(*s->rec));
+    func_002EF0D0(s->colors, 0, s->nrec * sizeof(*s->colors));
     return 1;
 }
 
@@ -30,26 +30,26 @@ void func_00276EC8(T6_PObj *o, T6_PrEnt *ctx)
     T6_PLife *life = *o->life;
     T6_PSysB *s = SLOT_WORK(T6_PSysB, o, ctx, 0);
 
-    func_002DD128(s);
+    func_002DD128(s->matrix);
     s->delay = 0;
     s->next = 0;
     s->parts = 0;
-    s->rec = 0;
+    s->colors = 0;
     s->nrec = (life->len - life->start) / 4096 + 1;
     s->done = 0;
 }
 
-void func_00276F50(char *base, T6_PrEnt *ctx)
+void func_00276F50(T6_PObj *base, T6_PrEnt *ctx)
 {
-    Wkp40p4C *w = SLOT_WORK(Wkp40p4C, base, ctx, 0);
+    T6_PSysB *w = SLOT_WORK(T6_PSysB, base, ctx, 0);
 
-    if (w->p40 != 0) {
-        func_00267028(&D_006A3924->main, &D_006A3924->sub, w->p40);
-        w->p40 = 0;
+    if (w->parts != 0) {
+        func_00267028(&D_006A3924->main, &D_006A3924->sub, w->parts);
+        w->parts = 0;
     }
-    if (w->p4C != 0) {
-        func_00267028(&D_006A3924->main, &D_006A3924->sub, w->p4C);
-        w->p4C = 0;
+    if (w->colors != 0) {
+        func_00267028(&D_006A3924->main, &D_006A3924->sub, w->colors);
+        w->colors = 0;
     }
 }
 
@@ -57,7 +57,7 @@ void func_00276FB8(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx)
 {
     T6_PLife *life = *o->life;
     T6_PSysB *s = SLOT_WORK(T6_PSysB, o, ctx, 0);
-    T6_PRec *src;
+    ParticleColor16 *src;
     Particle *p;
     int t;
     int i;
@@ -75,11 +75,11 @@ void func_00276FB8(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx)
     t = o->t;
     n = t / 4096;
     if (s->done == 0 && n < s->nrec) {
-        src = SLOT_WORK(T6_PRec, o, ctx, 1);
-        s->rec[n].h[0] = src->h[0];
-        s->rec[n].h[1] = src->h[1];
-        s->rec[n].h[2] = src->h[2];
-        s->rec[n].h[3] = src->h[3];
+        src = SLOT_WORK(ParticleColor16, o, ctx, 1);
+        s->colors[n].channel[0] = src->channel[0];
+        s->colors[n].channel[1] = src->channel[1];
+        s->colors[n].channel[2] = src->channel[2];
+        s->colors[n].channel[3] = src->channel[3];
     }
     if (t >= life->len - 0x1000) {
         p = s->parts;
@@ -258,7 +258,7 @@ void func_002773A0(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx, T6_PSysB *s)
     for (i = 0; i < n; i++, part++) {
         if (part->flags & 1) {
             shape = (u8 *)data + (part->frame + data->frames)->offset;
-            MMI_MUL_COLOR(shapeWork.draw.color.channel, &s->rec[part->age], ppvMng->scale);
+            MMI_MUL_COLOR(shapeWork.draw.color.channel, &s->colors[part->age], ppvMng->scale);
             func_002DD128(mB0);
             mB0[0][0] = part->scale.x;
             mB0[1][1] = part->scale.y;
