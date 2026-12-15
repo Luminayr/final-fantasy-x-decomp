@@ -2564,7 +2564,7 @@ void func_0025F898(void)
         MIPS_LUI_HI(thi, D_003278F0);
         __asm__("" : : "r"(c)); /* DEBT(ORDER): keep flags live through the split table address load */
         vp = x;
-        z = *(float *)&modelMatrix[14]; /* DEBT(FAKE): the original reloads the zero it just stored */
+        z = 0.0f;
         hi16 = 0x10000;
         param.flags = c;
         ang = ang0;

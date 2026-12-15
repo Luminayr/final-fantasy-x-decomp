@@ -183,7 +183,7 @@ void Ch_TextureReMapping(Chr *chr)
         return;
     }
     i = s->linkCount * (int)sizeof(ChrTextureInfo);
-    n = (u16)(s16)s->paletteCount * (int)sizeof(ChrTextureUpload); /* DEBT(FAKE): (u16)chr->clutCount * 0x70 read back before the stores */
+    n = s->paletteCount * (int)sizeof(ChrTextureUpload);
     chr->clutUploads = (ChrTextureUpload *)(work + i);
     chr->clutCount = s->paletteCount;
     chr->imageCount = s->imageCount;
