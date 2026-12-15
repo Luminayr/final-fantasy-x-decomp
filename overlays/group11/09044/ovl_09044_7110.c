@@ -123,7 +123,6 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
                     float y1;
                     float y2;
                     /* DEBT(REG): The mean-height division takes its divisor from f2. */
-                    register float c3 __asm__("$f2");
 
                     /* DEBT(ORDER): Fetch the first two vertex indices before forming their byte offsets. */
                     vb = vbuf;
@@ -138,9 +137,8 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
                     v2 = (float *)((u8 *)vb + i2);
                     y2 = v2[1];
                     y0 += y1;
-                    c3 = 3.0f;
                     y0 += y2;
-                    y0 = y0 / c3;
+                    y0 = y0 / 3.0f;
                     if (y0 <= f12) {
                         P3FadeEnt *ent;
                         /* DEBT(REG): The VU center calculation transfers the float bits for one third from v0. */

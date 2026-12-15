@@ -103,8 +103,9 @@ s32 func_01B09AE0(void) {
         float f0 = 128.0f;
         float fz = 0.0f;
         /* DEBT(REG): keep 1.0 in f2 across the parameter stores */
-        register float f2 __asm__("$f2") = 1.0f;
+        float f2;
         /* DEBT(ORDER): materialize all three constants before the parameter stores */
+        f2 = 1.0f;
         __asm__("" : "+f"(f0), "+f"(fz), "+f"(f2));
         *(volatile float *)(D_01B00C60 + 0x64) = f2;
         *(volatile float *)(D_01B00C60 + 0x20) = f0;
@@ -114,10 +115,9 @@ s32 func_01B09AE0(void) {
         *(volatile float *)(D_01B00C60 + 0x30) = f0;
         *(volatile float *)(D_01B00C60 + 0x28) = f0;
         *(volatile float *)(D_01B00C60 + 0x24) = f0;
-        *(volatile float *)(D_01B00C60 + 0x3C) = fz;
-        /* DEBT(ORDER): store the zero at 0x3C before reusing 1.0 at 0x60 */
-        __asm__("" : "+f"(f2) : "m"(*(float *)(D_01B00C60 + 0x3C)));
         *(float *)(D_01B00C60 + 0x60) = f2;
+        /* DEBT(ORDER): store the zero at 0x3C before reusing 1.0 at 0x60 */
+        *(volatile float *)(D_01B00C60 + 0x3C) = fz;
         func_002B4980(D_01B00708);
     }
 

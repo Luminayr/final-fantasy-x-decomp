@@ -393,9 +393,8 @@ again:
                 args.p10 = p1420;
                 args.p14 = p14b0;
                 __asm__ volatile("" : : "m"(args.p14));
-                *(float *)(p14b0 + 0x20) = f1;
-                __asm__ volatile("" : : "m"(*(float *)(p14b0 + 0x20)));
                 *(float *)(p14b0 + 0x24) = f1;
+                *(float *)(p14b0 + 0x20) = f1;
                 args.node = p1540;
                 func_01B09C38(a0p);
             }

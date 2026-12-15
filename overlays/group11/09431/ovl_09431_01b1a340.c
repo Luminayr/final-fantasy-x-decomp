@@ -207,18 +207,16 @@ retry:
                 p1[1] = s0b28;
                 /* DEBT(ORDER): Keep p1[1] live through the access to p1[1]. */
                 __asm__ volatile("" : : "m"(p1[1]));
-                c3 = (void *)3;
-                /* DEBT(ORDER): Keep c3 live at this point to preserve instruction scheduling. */
-                __asm__("" : "+r"(c3));
                 m1[2] = sub8d0;
+                /* DEBT(ORDER): Keep c3 live at this point to preserve instruction scheduling. */
+                c3 = (void *)3;
                 a0r = p1;
                 /* DEBT(ORDER): Keep a0r live at this point to preserve instruction scheduling. */
                 __asm__ volatile("" : "+r"(a0r));
                 m1[3] = ptr;
-                p1[4] = s2e0a8;
-                /* DEBT(ORDER): Keep c3 live through the access to p1[4]. */
-                __asm__("" : "+r"(c3) : "m"(p1[4]));
                 p1[5] = c3;
+                /* DEBT(ORDER): Keep c3 live through the access to p1[4]. */
+                p1[4] = s2e0a8;
                 func_01B2BC98(a0r);
             }
 

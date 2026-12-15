@@ -21,15 +21,15 @@ void func_01B04570(P8Task *task) {
         float t = (float)item->remaining / (float)item->duration;
         float u = 1.0f - t;
         /* DEBT(REG): Keep the angle vector in s5 across transfer and impact calls. */
-        register float *p280 __asm__("$21");
+        float *p280;
         s32 i;
 
         for (i = 0; i < 3; i++) {
             pos[i] = item->end[i] * u + item->start[i] * t;
         }
         pos[3] = 1.0f;
-        func_01B04188(blk->mode, pos);
         p280 = item->angles;
+        func_01B04188(blk->mode, pos);
         func_01B06FA8(p280, pos, 0x80);
         __asm__ volatile("lq       $7, 0(%1)\n"
                          "sq       $7, 0(%0)"

@@ -43,7 +43,7 @@ void func_01B02630(void) {
     /* DEBT(REG): Keep mat1_p in $18 across the transform loop. */
     register float *mat1_p __asm__("$18");
     /* DEBT(REG): Keep five in $19 across the transform loop. */
-    register s32 five __asm__("$19");
+    s32 five;
     AnimatedParticleSlot *p;
 
     vec0[0] = 0.0f;
@@ -52,8 +52,8 @@ void func_01B02630(void) {
     vec0[3] = 1.0f;
 
     copy_vec(pos, src_pos);
-    pos[1] -= 42.0f;
     five = 5;
+    pos[1] -= 42.0f;
     func_002DD128(mat0);
     vec1_p = vec1;
     vec0_p = vec0;

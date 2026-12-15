@@ -118,7 +118,6 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
 {
     F4bSub *sub = sub_arg;
     /* DEBT(REG): Keep the first transform across the initial GIF submission and matrix callbacks. */
-    register void *mtx0 __asm__("$22") = mtx0_arg;
     void *mtx1 = mtx1_arg;
     void *mtx2 = mtx2_arg;
     F4bBuf *buf;
@@ -172,7 +171,7 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                          "lqc2     $vf20, 0x1200(%1)\n"
                          "lqc2     $vf21, 0x00(%2)"
                          :
-                         : "r"(mtx0), "r"(buf2), "r"(v90p)
+                         : "r"(mtx0_arg), "r"(buf2), "r"(v90p)
                          : "memory");
     }
 

@@ -44,10 +44,9 @@ void func_01B0ABA0(P6AttachArg *arg) {
         __asm__ volatile("" : : "r"(one20));
         {
             /* DEBT(REG): Keep one30 in $3 for the VU0_SQC2 operands. */
-            register char *one30 __asm__("$3") = base + 0x30;
+            char *one30 = base + 0x30;
             char *zero40 = base + 0x40;
             /* DEBT(ORDER): Require one50, back, one60, zero70, one20, one30, zero40 at this point to constrain instruction scheduling. */
-            __asm__ volatile("" : : "r"(one50),"r"(back),"r"(one60),"r"(zero70),"r"(one20),"r"(one30),"r"(zero40));
             __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                              "vitof0.xyzw $vf30, $vf31\n"
                              "sqc2     $vf30, 0(%1)\n"

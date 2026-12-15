@@ -52,14 +52,13 @@ void ovl_09341_29e8(Arg29E8 *a)
     OvlObj *v1 = a->obj;
     float d = (float)a->w04;
     register float f0 __asm__("$f0");
-    register u16 v0 __asm__("$2");
     u16 h08;
+    u16 v0;
 
-    __asm__ __volatile__("" : "+r"(v1), "+f"(d));
     f0 = 1.0f;
     v1->fA4 = f0;
-    f0 = f0 / d;
     v0 = v1->hB4 | 8;
+    f0 = f0 / d;
     __asm__ __volatile__("" : "+r"(v0));
     h08 = a->h08;
     v1->hB4 = v0;

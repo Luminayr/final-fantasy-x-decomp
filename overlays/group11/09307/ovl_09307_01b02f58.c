@@ -318,9 +318,8 @@ case10_body:
                     __asm__ volatile("" : : "m"(packet[7].f));
                     packet[6].f = f0;
                     packet[8].ptr = v0;
-                    p8[1].ptr = p4;
-                    __asm__ volatile("" : : "m"(p8[1].ptr));
                     p8[2].f = f2;
+                    p8[1].ptr = p4;
                     func_01B04F68(a0);
                 }
             }
@@ -382,9 +381,8 @@ case10_body:
                 packet[15].ptr = p12D0;
                 packet[16].ptr = p10A0;
                 packet[17].ptr = p13A0;
-                p13A0->f20 = f0;
-                __asm__ volatile("" : : "m"(p13A0->f20));
                 p13A0->f24 = f0;
+                p13A0->f20 = f0;
                 p12[1].ptr = p0A78;
                 func_01B0B200(a0);
             }

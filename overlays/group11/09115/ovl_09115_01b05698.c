@@ -262,9 +262,8 @@ again:
             {
                 /* DEBT(REG): Pass the message in $4 while its fields are still being filled. */
                 register Word *a0 __asm__("$4") = a;
-                p3000->v.y = f20;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around p3000->v.y. */
                 p3000->v.z = f20;
+                p3000->v.y = f20;
                 a[0].p = p3250;
                 __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around a[0].p. */
                 a[1].p = pA88;
@@ -860,9 +859,8 @@ again:
             {
                 float *e0_f20 = &e0->v.x;
                 /* DEBT(ORDER): Keep e0_f20 live during the final effect. */
-                __asm__ volatile("" : "+r"(e0_f20)); /* DEBT(ORDER): Preserve scheduling around p[1].p. */
-                a[4].p = p2ca0;
                 a[5].p = e0_f20;
+                a[4].p = p2ca0;
                 e1 = e0 + 1;
                 func_01B09270(p);
                 {
@@ -912,13 +910,11 @@ again:
                 p[4].p = v1;
                 {
                     /* DEBT(REG): Pass the message in $4 while its fields are still being filled. */
-                    register Word *a0 __asm__("$4") = p;
                     a[9].p = e1;
-                    e1->v.x = 1.0f;
-                    __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around a[9].p. */
                     e1->v.y = 1.0f;
+                    e1->v.x = 1.0f;
                     p[1].p = a2;
-                    func_01B0E7C0(a0);
+                    func_01B0E7C0(p);
                 }
             }
             {

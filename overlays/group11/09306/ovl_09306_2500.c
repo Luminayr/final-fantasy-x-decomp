@@ -291,9 +291,8 @@ case_0:
             msg0.w[2] = s0;
             __asm__ volatile("" : "+f"(f0), "+r"(a0m) :  : "memory");
             msg0.w[3] = s2;
-            s0->w20 = 0;
-            __asm__ volatile("" : "+r"(a0m) : : "memory");
             s0->w24 = 0;
+            s0->w20 = 0;
             msg0.w[1] = s1;
             func_01B08658(a0m);
         }
@@ -337,9 +336,8 @@ case_0:
         {
             s32 c5461 = 0x1555;
             void *d17b0;
-            __asm__ volatile("" : "+r"(c5461));
-            d17b0 = D_01B017B0;
             s4->w30 = c5461;
+            d17b0 = D_01B017B0;
             s4->w38 = 0;
             __asm__ volatile("" : "+r"(d17b0) : : "memory");
             s4->w34 = 0;
@@ -405,9 +403,8 @@ case_10:
             __asm__ volatile("" : "+f"(z), "+r"(p00), "+r"(v0), "+r"(a0m) :  : "memory");
             msg1.f[2] = z;
             msg2.m4250.p00 = p00;
-            v0->p04 = s7;
-            __asm__ volatile("" : "+f"(f02), "+r"(v0), "+r"(a0m) : : "memory");
             v0->f08 = f02;
+            v0->p04 = s7;
             func_01B04250(a0m);
         }
 

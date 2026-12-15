@@ -144,15 +144,15 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
     /* DEBT(REG): Preserve the pool across the randomization calls and bank submissions. */
     register F7Pool *pool __asm__("$23") = pool_arg;
     /* DEBT(REG): Keep the emission origin across the initialization callbacks. */
-    register F7Node *node __asm__("$21") = node_arg;
     void *mtx1 = mtx1_arg;
     /* DEBT(REG): Preserve the second matrix through the setup packet submission. */
-    register void *mtx2 __asm__("$16") = mtx2_arg;
+    void *mtx2;
     F7Buf *buf;
     F7Particle *p;
     u32 i;
     s32 nvert;
 
+    mtx2 = mtx2_arg;
     buf = (F7Buf *)func_002B3888(0x1300);
     *(u_long64 *)((u8 *)buf + 0x00) = 0x70000004ULL;
     *(u_long64 *)((u8 *)buf + 0x08) = 0;
@@ -176,9 +176,8 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
         u_long64 t_lo = 0x2024400000000001ULL;
         u_long64 t_hi = 0x41ULL;
         /* DEBT(REG): Use v0 for the origin vector passed to the VU load. */
-        register void *v90p __asm__("$2");
+        void *v90p = &node_arg->v90;
         *(u_long64 *)((u8 *)buf + 0x1100) = t_lo;
-        v90p = &node->v90;
         *(u_long64 *)((u8 *)buf + 0x1108) = t_hi;
 
         __asm__ volatile("lqc2     $vf12, 0x00(%0)\n"
@@ -234,12 +233,12 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                             pt->f10 = e->f70 + func_002B3DB0(f2);
                             pt->f14 = sub->f40 * f256;
                             pt->f18 = sub->f44 * (1.0f / 4096.0f);
-                            r = func_002B6190(&pt->f08, node->v90.f[1], node->v90.f[2], e->f74, e->f78);
-                            pt->f08 = (node->f30 - node->f34) + func_002B3DB0(f2);
+                            r = func_002B6190(&pt->f08, node_arg->v90.f[1], node_arg->v90.f[2], e->f74, e->f78);
+                            pt->f08 = (node_arg->f30 - node_arg->f34) + func_002B3DB0(f2);
                             pt->f0C = (sub->f48 + func_002B3DB0(sub->f48 * (1.0f / 64.0f))) * f256;
                             pt->h1C = (s16)(s32)r;
                             pt->h1E = (s16)((float)(s16)(s32)(sub->f30 + func_002B3DB0(sub->f34)) * f256);
-                            pt->v20 = node->v90.q;
+                            pt->v20 = node_arg->v90.q;
                             /* DEBT(ORDER): Initialize the origin before decrementing the emission accumulator. */
                             __asm__ volatile("" : "+r"(acc) : : "memory");
                             acc -= 256;
@@ -292,7 +291,8 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
             u32 tag_hi = 0x70000000;
             volatile u32 *d2_chcr = (volatile u32 *)0x1000A000;
             /* DEBT(REG): Keep the address translation constant across all full-bank submissions. */
-            register u32 kseg __asm__("$14") = 0x80000000U;
+            u32 kseg;
+            kseg = 0x80000000U;
             /* DEBT(ORDER): Prepare the DMA address and control constants before entering the loop. */
             __asm__ volatile("" : "+r"(tag_hi), "+r"(d2_chcr), "+r"(kseg));
 
@@ -476,7 +476,7 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
             __asm__("" : "=r"(dummy_v0));
             if (nvert_r != 0) {
                 /* DEBT(REG): Use a3 for the final DMA header address. */
-                register u8 *start __asm__("$7");
+                u8 *start = (u8 *)buf->last_giftag;
                 /* DEBT(REG): Load the packet end in v0 before computing the final byte size. */
                 register u8 *cur __asm__("$2");
                 /* DEBT(REG): Compute the final signed packet byte length in a2. */
@@ -484,7 +484,6 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                 /* DEBT(REG): Keep the previous total in t1 through the final DMA kick. */
                 register u32 tot __asm__("$9");
 
-                start = (u8 *)buf->last_giftag;
                 *(u32 *)start |= 0x8000;
                 start = (u8 *)buf->pkt_start;
                 cur = (u8 *)buf->pkt_cur;

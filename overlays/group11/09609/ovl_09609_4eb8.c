@@ -32,7 +32,6 @@ void func_01B04EB8(void) {
     register P8Vec *dst __asm__("$4");
     P8Vec *src;
     /* DEBT(REG): Keep the high scene offset in v1 across the origin copy. */
-    register u32 off __asm__("$3");
     u8 *hi;
 
     func_01B09F18(&D_01B0DEB0, w, 0xD, 0, 0, 0, 0.5f);
@@ -43,8 +42,7 @@ void func_01B04EB8(void) {
                      :
                      : "r"(dst), "r"(src)
                      : "$7", "memory");
-    off = 0x8000;
-    hi = (u8 *)s + off;
+    hi = (u8 *)s + 0x8000;
     *(s32 *)(hi + (offsetof(FlightScene, bounce.mode) - 0x8000)) = 0;
     w->rot.v.y = *(float *)(hi + (offsetof(FlightScene, yaw) - 0x8000));
 }

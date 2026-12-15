@@ -55,10 +55,9 @@ void func_01B100E8(CenterCommand *cmd)
         result = command->result;
     } else {
         i = 0;
-        frame = &buffers;
-        /* DEBT(ORDER): Keep frame live across this point. */
-        __asm__("" : "+r"(frame));
         func_002DD0B0(frame->origin, command->origin);
+        /* DEBT(ORDER): Keep frame live across this point. */
+        frame = &buffers;
         buffers.sum[0] = 0.0f;
         buffers.sum[1] = 0.0f;
         buffers.sum[2] = 0.0f;

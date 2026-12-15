@@ -360,9 +360,8 @@ loop_1:
                         *(float *)(sc + 0x28) = f0;
                         *(float *)(sc + 0x2C) = f1;
                         __asm__ volatile("" : "+r"(a0) : "m"(frame[8].p), "m"(*(float *)(sc + 0x2C)));
-                        *(float *)(sc + 0x20) = f0;
-                        __asm__ volatile("" : : "m"(*(float *)(sc + 0x20)));
                         *(float *)(sc + 0x24) = f0;
+                        *(float *)(sc + 0x20) = f0;
                         ((void **)p8)[1] = D_01B009A8;
                         ((void **)p8)[2] = (void *)v0;
                         frame[11].p = p12A0;

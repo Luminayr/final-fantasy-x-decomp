@@ -503,17 +503,15 @@ retry:
                         void **a0;
                         st.s10.u10.p[0] = p1860;
                         *(float volatile *)&p1350->v20[3] = f3;
-                        a0 = cmd;
-                        __asm__("" : "+r"(a0) : "m"(p1350->v20[3]));
                         *(void *volatile *)&cmd[1] = pA48;
+                        a0 = cmd;
                         cmd[2] = p820;
                         *(void *volatile *)&st.s10.u10.p[3] = p1320;
                         *(void *volatile *)&st.s10.u10.p[4] = p1090;
                         *(void *volatile *)&st.s10.u10.p[5] = p1350;
                         *(float volatile *)&p1350->v20[0] = f1;
-                        *(float volatile *)&p1350->v20[1] = f1;
-                        __asm__ volatile("" : "+f"(f1));
                         p1350->v20[2] = f1;
+                        *(float volatile *)&p1350->v20[1] = f1;
                         func_01B09E70(a0);
                     }
 

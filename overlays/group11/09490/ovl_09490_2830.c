@@ -19,7 +19,6 @@ void func_01B02830(void) {
     register P8Vec *dst __asm__("$4");
     P8Vec *src;
     /* DEBT(REG): use v1 for the high scene offset after the copy. */
-    register u32 off __asm__("$3");
     u8 *hi;
 
     func_01B07360(&D_01B0B2D0, w, 0x10, 0, 0, 0, 0.5f);
@@ -30,8 +29,7 @@ void func_01B02830(void) {
                      :
                      : "r"(dst), "r"(src)
                      : "$7", "memory");
-    off = 0x8000;
-    hi = (u8 *)s + off;
+    hi = (u8 *)s + 0x8000;
     *(w->rot.f + 1) = *(float *)(hi + (offsetof(TrailScene, yaw) - 0x8000));
     *(s32 *)(hi + (offsetof(TrailScene, bounce.mode) - 0x8000)) = 0;
 }
@@ -205,7 +203,7 @@ void func_01B02CD0(P8Task *arg0) {
     P9Vec *v270;
     P9Vec *v260;
     /* DEBT(REG): preserve the angle pointer in s0 across the impact call. */
-    register P9Vec *anglesPtr __asm__("$16");
+    P9Vec *anglesPtr;
     float t;
     s32 i;
 
@@ -218,8 +216,8 @@ void func_01B02CD0(P8Task *arg0) {
     }
 
     v270 = &obj->motion.destination;
-    v260 = &obj->position;
     anglesPtr = &obj->angles;
+    v260 = &obj->position;
     {
         float *dst = &pos.x;
         float *p1 = &v260->x;

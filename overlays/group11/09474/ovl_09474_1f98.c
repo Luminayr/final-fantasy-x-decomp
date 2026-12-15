@@ -32,7 +32,7 @@ void func_01B01F98(void) {
     float v0[4];
     float v1[4];
     u8 *s;
-    register float *v1_p __asm__("$18");
+    float *v1_p;
 
     s = D_01B0A480;
     func_01B037B0(0, v0, 0);
@@ -42,8 +42,8 @@ void func_01B01F98(void) {
     {
         u8 *pc50 = s + 0xC50;
         v1[2] = 0.0f;
-        v1[3] = 0.0f;
         v1_p = v1;
+        v1[3] = 0.0f;
         copy_vec_m(pc50, v1_p);
     }
     copy_vec(s + 0xC60, v0);

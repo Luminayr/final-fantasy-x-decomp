@@ -348,9 +348,8 @@ void func_01B027D8(Ctx27D8 *ctx)
               v1_9f8 = v1_9f8 + 0x9F8;
               v0_18e0b = OVL_HI;
               asm("" : "+r"(v0_18e0b) : "r"(v1_9f8));
-              *((void * volatile *) (&p.w[1].p)) = v1_9f8;
-              asm __volatile__("" : : "m"(p.w[1].p));
               v0_18e0b = v0_18e0b + 0x18E0;
+              *((void * volatile *) (&p.w[1].p)) = v1_9f8;
               v1_6a0 = OVL_HI1;
               asm("" : "+r"(v1_6a0) : "r"(v0_18e0b));
               *((void * volatile *) (&p.w[2].p)) = v0_18e0b;
@@ -394,9 +393,8 @@ void func_01B027D8(Ctx27D8 *ctx)
               Pkt27D8 *a0r = &p;
               asm __volatile__("" : "+r"(a0r) : "m"(p.w[2].p));
               *((volatile float *) (&p.w[3].f)) = f0_10;
-              p_1290 = p_12e0 - 1;
               *((volatile float *) (&p.w[4].f)) = f1_05;
-              asm __volatile__("" : : "m"(p.w[4].f));
+              p_1290 = p_12e0 - 1;
               *((void * volatile *) (&p.w[0].p)) = p_11c0;
               p.w[1].p = p_9d8;
               func_01B04AE0(a0r);
@@ -446,9 +444,8 @@ void func_01B027D8(Ctx27D8 *ctx)
               s2_720 = ((u8 *) s2_720) + 0x720;
               {
                 Pkt27D8 *a0r;
-                *((void * volatile *) (&p.w[5].p)) = p_1100;
-                asm __volatile__("" : : "m"(p.w[5].p));
                 a0r = &p;
+                *((void * volatile *) (&p.w[5].p)) = p_1100;
                 asm __volatile__("" : "+r"(a0r));
                 p.w[2].p = p_1a30;
                 p.w[4].p = p_12e0;
@@ -629,16 +626,14 @@ void func_01B027D8(Ctx27D8 *ctx)
           void *a3_cc = D_01B106CC;
           void *v1_9f8 = OVL_HI;
           register void *a1_6a0 asm("$5");
-          void *v0_1f40;
           register s32 a2_1 asm("$6");
-          asm __volatile__("" : "+r"(a3_cc) : "r"(v1_9f8));
+          void *v0_1f40;
           a1_6a0 = OVL_HI1;
           {
             u8 v0_1 = 1;
             asm("" : "+r"(v1_9f8), "+r"(a1_6a0), "+r"(v0_1) : "r"(a3_cc));
-            v1_9f8 = ((u8 *) v1_9f8) + 0x9F8;
             *((volatile u8 *) (&p_14e0->enabled)) = v0_1;
-            asm __volatile__("" : : "m"(p_14e0->enabled));
+            v1_9f8 = ((u8 *) v1_9f8) + 0x9F8;
           }
           a1_6a0 = ((u8 *) a1_6a0) + 0x6A0;
           asm __volatile__("" : "+r"(a1_6a0));
@@ -716,9 +711,8 @@ void func_01B027D8(Ctx27D8 *ctx)
       u8 *p_9d8 = D_01B009D8;
       RotNode27D8 *p_1290;
       Trans27D8 *p_1a30;
-      asm("" : "+r"(p_1160), "+r"(p_9d8));
-      *((void * volatile *) (&p.w[0].p)) = p_1160;
       p_1290 = &D_01B01290[0];
+      *((void * volatile *) (&p.w[0].p)) = p_1160;
       *((void * volatile *) (&p.w[1].p)) = p_9d8;
       {
         Pkt27D8 *a0r = &p;
@@ -735,9 +729,8 @@ void func_01B027D8(Ctx27D8 *ctx)
         id = D_01B005F8;
         *((volatile float *) (&p_1160->v[0])) = f0;
         *((volatile float *) (&p_1160->v[2])) = f1;
-        *((volatile float *) (&p_1160->v[3])) = f2;
-        asm("" : "+r"(id) : "m"(p_1160->v[3]) : "memory");
         p_1160->v[1] = 0.0f;
+        *((volatile float *) (&p_1160->v[3])) = f2;
         func_00108290(func_001B4E58(id));
       }
       {
@@ -758,12 +751,10 @@ void func_01B027D8(Ctx27D8 *ctx)
         register u8 one_a2 asm("$6");
         register s32 a0_aaab asm("$4");
         register s32 a1_ccc asm("$5");
-        *((volatile s32 *) (&p_1a30->w1F4)) = v1_1;
-        asm __volatile__("" : : "m"(p_1a30->w1F4));
         one_a2 = 1;
-        *((volatile s32 *) (&p_1290->w3C)) = v0_b6;
-        asm __volatile__("" : : "m"(p_1290->w3C));
+        *((volatile s32 *) (&p_1a30->w1F4)) = v1_1;
         a0_aaab = 0xAAAB;
+        *((volatile s32 *) (&p_1290->w3C)) = v0_b6;
         *((volatile u8 *) (&p_1a30->enabled)) = one_a2;
         asm __volatile__("" : : "m"(p_1a30->enabled));
         a1_ccc = 0xCCC;

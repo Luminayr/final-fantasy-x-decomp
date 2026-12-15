@@ -81,10 +81,9 @@ void func_01B05238(int a0, int a1, float f12)
                 float s = func_002B3DB0(0.025f) + 0.15f;
                 p->life = 0x1B;
                 p->endColor.rgba[3] = a1;
-                p->baseScale = s;
-                /* DEBT(ORDER): Keep the scale store before the color duration reset. */
-                __asm__ volatile("");
                 p->colorDuration = 0;
+                /* DEBT(ORDER): Keep the scale store before the color duration reset. */
+                p->baseScale = s;
             }
         }
     } while (i <= 0);

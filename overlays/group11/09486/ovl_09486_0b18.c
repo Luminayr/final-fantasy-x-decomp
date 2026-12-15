@@ -49,7 +49,7 @@ s32 ovl_09486_0b18(void)
     u8 *p = D_01B96640;
     P8PppMgr *mgr = &D_01B04A00;
     /* DEBT(REG): Keep ctx in $17 to avoid an extra move. */
-    register P8PObj *ctx __asm__("$17");
+    P8PObj *ctx;
     P8Fade *fade;
     s32 id;
     s32 found;
@@ -81,8 +81,8 @@ s32 ovl_09486_0b18(void)
     }
 
     ang = func_01B01198(-1);
-    delay = 0;
     ctx = D_01B04A40;
+    delay = 0;
     __asm__ volatile("lq       $7, 0(%1)\n"
                      "sq       $7, 0(%0)"
                      :

@@ -295,12 +295,10 @@ void func_01B02188(u8 *s1)
         hv1 = 0x01B00000;
         __asm__ volatile("" : "+r"(hv1), "+f"(f0));
         a0p = *(void **)(hv1 + 0x0410);
+        *(float *)(s1 + 0x530) = f0;
         a1v = 4;
-        __asm__ volatile("" : "+r"(a0p), "+r"(a1v), "+f"(f0));
         *(float *)(s1 + 0x534) = f0;
         a2v = 0;
-        __asm__ volatile("" : "+r"(a0p), "+r"(a1v), "+r"(a2v), "+f"(f0) : : "memory");
-        *(float *)(s1 + 0x530) = f0;
         res = func_002B49A0(a0p, a1v, a2v);
     }
 

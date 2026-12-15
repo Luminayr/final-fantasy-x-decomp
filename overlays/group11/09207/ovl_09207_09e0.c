@@ -60,7 +60,7 @@ int ovl_09207_09e0(void)
     P8Vec pos0;
     P8Vec pos1;
     /* DEBT(REG): pin &pos1 to s4 so mgr gets s3 */
-    register P8Vec *pos1p __asm__("$20");
+    P8Vec *pos1p;
     float rot;
     int i;
     int delay;
@@ -84,8 +84,8 @@ int ovl_09207_09e0(void)
     ctx->trans.v.y -= 14.0f;
     D_01B05CC0 = ctx->trans.v.y;
     ctx->on_tick = ovl_09207_0eb0;
-    ctx->trans.v.y -= 150.0f;
     pos1p = &pos1;
+    ctx->trans.v.y -= 150.0f;
     __asm__ volatile("lq       $7, 0(%1)\n"
                      "sq       $7, 0(%0)"
                      :

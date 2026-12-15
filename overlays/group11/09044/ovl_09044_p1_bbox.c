@@ -14,7 +14,7 @@ void func_01B02F68(MdcHdr *model, void *view, float *min, float *max)
     float m[4][4];
     register OmdH *mesh __asm__("$16"); /* DEBT(REG): hold the OMD base while resolving the vertex table. */
     register Vec4 *v __asm__("$17"); /* DEBT(REG): preserve the vertex cursor across the matrix call. */
-    register int k __asm__("$18"); /* DEBT(REG): count down vertices in the VU loop delay slot. */
+    int k; /* DEBT(REG): count down vertices in the VU loop delay slot. */
     register MdcModelEntry *part __asm__("$19"); /* DEBT(REG): retain the entry across matrix calls. */
     int n;
 
@@ -35,8 +35,8 @@ void func_01B02F68(MdcHdr *model, void *view, float *min, float *max)
         goto end;
 next:
     mesh = (OmdH *)part->pkt;
-    v = (Vec4 *)(mesh->va + (int)mesh);
     k = mesh->vc;
+    v = (Vec4 *)(mesh->va + (int)mesh);
     func_002B56D8(m, view, part->mat);
     __asm__ volatile("lqc2     $vf28, 0x0(%0)\n"
                      "lqc2     $vf29, 0x10(%0)\n"

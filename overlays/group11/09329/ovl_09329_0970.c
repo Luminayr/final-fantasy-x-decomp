@@ -69,7 +69,7 @@ s32 ovl_09329_0970(void)
     Vec4 v20;
     u8 *mem = D_01BA4000;
     /* DEBT(REG): Keep res in $18 to avoid an extra move. */
-    register u8 *res __asm__("$18");
+    u8 *res;
     float f20;
     P8PObj *s4;
     s32 i;
@@ -79,8 +79,8 @@ s32 ovl_09329_0970(void)
 
     D_01B0739C = mem + 0x40000;
     D_01B07350 = mem + 0x140000;
-    D_01B07398 = mem;
     res = D_01B0C690;
+    D_01B07398 = mem;
     ctx = &D_01B07358;
     ctx->cfg = P8ParticleConfig(res, 0);
     func_01B03EB0(ctx, D_01B00040, D_01B07398, 0x40000);

@@ -12,8 +12,7 @@ void func_01B04550(void)
 {
     MeshEffect09206 *w = D_01B0C888;
     float v = w->restorePosition.v.y;
-    w->poses[2].position.v.y = v;
-    /* DEBT(ORDER): Keep the height stores in order. */
-    __asm__ volatile("");
     w->poses[1].position.v.y = v;
+    /* DEBT(ORDER): Keep the height stores in order. */
+    w->poses[2].position.v.y = v;
 }

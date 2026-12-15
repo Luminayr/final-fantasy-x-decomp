@@ -42,9 +42,8 @@ void func_01B0A870(AnchorEmitterInit *a)
         o->origin = origin;
         o->transform = transform;
         o->age = 0.0f;
-        ring->readIndex = 0;
-        /* DEBT(ORDER): Reset the read index before the count. */
-        __asm__ volatile("");
         ring->usedCount = 0;
+        /* DEBT(ORDER): Reset the read index before the count. */
+        ring->readIndex = 0;
     }
 }

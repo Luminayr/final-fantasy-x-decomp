@@ -52,7 +52,7 @@ int ovl_09286_0960(void)
     P8PppMgr *mgr;
     OvlState *state;
     /* DEBT(REG): Keep ctx in $17 to avoid an extra move. */
-    register P8PObj *ctx __asm__("$17");
+    P8PObj *ctx;
     P8Task *t;
     int idx;
     int val;
@@ -66,8 +66,8 @@ int ovl_09286_0960(void)
 
     state = &g_ovl_state;
     idx = fn_ovl_0e88();
-    val = g_ovl_tab_0478[idx];
     ctx = g_ovl_ctx;
+    val = g_ovl_tab_0478[idx];
 
     fn_ovl_3bb0(mgr, ctx, 0, val - 1, 0, 0, 0.12f);
     fn_ovl_1290(-1, ctx->trans.f, 0);

@@ -925,9 +925,8 @@ again:
                 /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                 a0p = p;
                 /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
-                __asm__("" : "+r"(a0p) : : "memory");
-                p->effect.index = idx;
                 p->effect.data = dat;
+                p->effect.index = idx;
                 func_01B15AE8(a0p);
             }
             func_01B08700(&w->spawner, &w->rightLink, &w->bodyTransform, w->pulseTarget);
@@ -1144,9 +1143,8 @@ again:
                     par = (u8 *)(h2 + 3056);
                 }
                 /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
-                __asm__ volatile("" : "+r"(res), "+r"(par) : "r"(dat) : "memory");
-                a.effect.object = (AnimationNode *)effect;
                 dat = D_01B17E88;
+                a.effect.object = (AnimationNode *)effect;
                 *(u8**)&p->effect.parent = par;
                 /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+r"(dat) : "r"(idx), "m"(p->effect.parent) : "memory");

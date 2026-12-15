@@ -68,7 +68,7 @@ int ovl_09342_0990(void)
     float rot[4];
     float tmp[4];
     /* DEBT(REG): Keep pos0p in $23 to avoid an extra move. */
-    register float *pos0p __asm__("$23");
+    float *pos0p;
     u8 *p = g_ovl_buf;
     u8 *res;
     P8PppMgr *mgr;
@@ -93,9 +93,9 @@ int ovl_09342_0990(void)
     ctx->rot.f[1] = fn_ovl_1478(-1);
     p += 0x240000;
     fn_ovl_3648(p, res, g_ovl_dat_04f0);
-    ctx->attachment = p;
-
     pos0p = pos0;
+
+    ctx->attachment = p;
     __asm__ volatile("lq       $7, 0(%1)\n"
                      "sq       $7, 0(%0)"
                      :

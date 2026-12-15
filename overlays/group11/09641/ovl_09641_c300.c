@@ -271,9 +271,8 @@ static inline void do_case_90(FadeObj *p4330) {
     a0i = *(s32 *)(v0r + 2400);
     a2i = 0;
     f21 = 5.0f;
-    __asm__ volatile("" : "+r"(a0i), "+r"(a2i), "+f"(f21));
-    s4 = &D_01B051B0;
     v0p = func_002B49A0(a0i, a1i, a2i);
+    s4 = &D_01B051B0;
     __asm__ volatile("" : "+r"(v0p), "+r"(s4));
 
     f20 = 1.0f;
@@ -399,10 +398,9 @@ static inline void do_case_90(FadeObj *p4330) {
     v1r = 1;
     __asm__ volatile("" : "+r"(v0r), "+r"(v1r));
     v0r += 19344;
-    a0r = s0;
-    __asm__ volatile("" : "+r"(v0r), "+r"(a0r));
     u.s.m70.i.a0 = (void *)v0r;
     ((s32 *)s0)[1] = (s32)v1r;
+    a0r = s0;
     func_01B0F1A8(a0r);
 
     v0r = 0x01B00000;

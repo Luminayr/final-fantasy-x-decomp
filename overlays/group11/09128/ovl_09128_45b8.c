@@ -193,12 +193,11 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
     }
     {
         float *p1 = vec_one;
-        register float *p2 __asm__("$2") = vec_half;
         __asm__ volatile("vsub.xyzw $vf21, $vf0, $vf0\n"
                          "lqc2     $vf25, 0x0(%0)\n"
                          "lqc2     $vf19, 0x0(%1)"
                          :
-                         : "r"(p1), "r"(p2)
+                         : "r"(p1), "r"(vec_half)
                          : "memory");
     }
     {

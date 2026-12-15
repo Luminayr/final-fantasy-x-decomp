@@ -27,7 +27,7 @@ void func_01B01830(AttachmentEffect *effect)
     /* DEBT(REG): Keep saved in $19 for the assignment from &origin. */
     register QuadVector *saved __asm__("$19");
     /* DEBT(REG): Keep delta in $17 for the assignment from &offset. */
-    register QuadVector *delta __asm__("$17");
+    QuadVector *delta;
 
     func_002DD128(rotation[0].vector);
     func_002DD270(rotation[0].vector, rotation[0].vector, 0.87266463f);
@@ -50,8 +50,8 @@ void func_01B01830(AttachmentEffect *effect)
     offset.vector[1] = 2.0f;
     offset.vector[2] = -2.0f;
     offset.vector[3] = 1.0f;
-    transform[3].vector[0] = transform[3].vector[1] = transform[3].vector[2] = offset.vector[0];
     delta = &offset;
+    transform[3].vector[0] = transform[3].vector[1] = transform[3].vector[2] = offset.vector[0];
     func_002DCE08(delta, transform, delta);
     __asm__ volatile("lqc2     $vf1, 0(%0)\n"
                      "lqc2     $vf2, 0(%1)\n"

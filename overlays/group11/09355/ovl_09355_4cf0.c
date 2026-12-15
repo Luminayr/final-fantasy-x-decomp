@@ -64,10 +64,9 @@ void ovl_09355_4cf0(P8CharacterPath *a0, int a1, P8Point *a2, int a3, float f12,
     a0->flags = 0;
 
     t = func_01B03608(ovl_09355_4e78);
-    t->arg.work = a0;
     t->group = 1;
+    t->arg.work = a0;
     /* DEBT(ORDER): Preserve the boundary between the preceding and following updates. */
-    __asm__ volatile("" : : : "memory");
     func_01B037D0(t);
 }
 

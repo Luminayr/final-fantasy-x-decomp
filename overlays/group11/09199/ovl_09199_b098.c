@@ -940,11 +940,10 @@ next_chr:
         p7780->w24 = -0x1000;
         p7780->w28 = 0;
         p71d0->translation[2] = 150.0f;
+        p71d0->translation[1] = 0.0f;
         p71d0->translation[0] = 0.0f;
         s1->state++;
         /* DEBT(ORDER): Separate the state increment from the final y-coordinate clear. */
-        __asm__ volatile("");
-        p71d0->translation[1] = 0.0f;
         break;
     }
     case 701:

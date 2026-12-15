@@ -227,7 +227,7 @@ void ovl_09633_17c8(void)
     /* DEBT(REG): Keep w in $16 to avoid an extra move. */
     Work9633 *w;
     /* DEBT(REG): Keep p10 in $18 to avoid an extra move. */
-    register float *p10 __asm__("$18");
+    float *p10;
 
     w = D_01B0A270;
     func_01B032E8(-1, v00, 0);
@@ -237,8 +237,8 @@ void ovl_09633_17c8(void)
     {
         float *dst = w->v1940;
         v10[2] = 0.0f;
-        p10 = v10;
         v10[3] = 0.0f;
+        p10 = v10;
         copy_vec(dst, p10);
     }
     copy_vec(w->v1950, v00);

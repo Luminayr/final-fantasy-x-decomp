@@ -88,10 +88,9 @@ void ovl_09319_0e80(void *task)
             /* DEBT(ORDER): Keep both factors live before loading one. */
             f0 = 1.0f;
             /* DEBT(ORDER): Form the vector address before multiplying. */
-            f1 = f2 * f1;
-            /* DEBT(ORDER): Finish the product before subtraction. */
-            __asm__("" : "+f"(f0) : "f"(f1));
             f0 = f0 - f2;
+            /* DEBT(ORDER): Finish the product before subtraction. */
+            f1 = f2 * f1;
             s = s * (f0 + f1);
             scale[0] = s;
             scale[1] = s;

@@ -119,10 +119,9 @@ void ovl_09662_3a00(Task9662 *a0)
                         p[7] = sub250;
                         v0[4] = p670;
                         p[9] = sub2B0;
-                        w->scale2D0.x = f0;
-                        /* DEBT(ORDER): Keep f0 live at this point to preserve instruction scheduling. */
-                        __asm__("" : : "f"(f0) : "memory");
                         w->scale2D0.y = f0;
+                        /* DEBT(ORDER): Keep f0 live at this point to preserve instruction scheduling. */
+                        w->scale2D0.x = f0;
                         fn_ovl_a8b8(a0_);
                     }
                 }

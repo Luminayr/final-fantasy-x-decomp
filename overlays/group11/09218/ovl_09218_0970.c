@@ -243,14 +243,12 @@ void ovl_09218_0f28(OvlCtxSmall *a0)
         register Vec4 *dst __asm__("$4") = &a0->pos;
         Vec4 *src = (Vec4 *)a0->mat80[3];
         /* DEBT(REG): Keep two in $3 to avoid an extra move. */
-        register u8 two __asm__("$3");
         __asm__ volatile("lq       $7, 0(%1)\n"
                          "sq       $7, 0(%0)"
                          :
                          : "r"(dst), "r"(src)
                          : "$7", "memory");
-        two = 2;
-        a0->b126 = two;
+        a0->b126 = 2;
     }
 }
 

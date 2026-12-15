@@ -278,7 +278,7 @@ void ovl_09646_1668(void)
     /* DEBT(REG): Keep w in $16 to avoid an extra move. */
     Work9646 *w;
     /* DEBT(REG): Keep p10 in $18 to avoid an extra move. */
-    register float *p10 __asm__("$18");
+    float *p10;
 
     w = D_01B098A0;
     func_01B02918(0, v00, 0);
@@ -288,8 +288,8 @@ void ovl_09646_1668(void)
     {
         float *dst = w->v1980;
         v10[2] = 0.0f;
-        p10 = v10;
         v10[3] = 0.0f;
+        p10 = v10;
         copy_vec(dst, p10);
     }
     copy_vec(w->v1990, v00);
@@ -406,9 +406,8 @@ void ovl_09646_1940(void)
     copy_vec(w->v1A00, w->v19A0);
     {
         /* DEBT(REG): Keep d in $3 to avoid an extra move. */
-        register float *d __asm__("$3") = w->v1A10;
+        float *d = w->v1A10;
         /* DEBT(ORDER): Keep d live across this instruction boundary. */
-        __asm__ volatile("" : "+r"(d));
         copy_vec(d, w->v19B0);
     }
     w->v1A10[1] -= 1.0f;
@@ -420,9 +419,8 @@ void ovl_09646_1940(void)
     copy_vec(w->v1A20, w->v19C0);
     {
         /* DEBT(REG): Keep d in $3 to avoid an extra move. */
-        register float *d __asm__("$3") = w->v1A30;
+        float *d = w->v1A30;
         /* DEBT(ORDER): Keep d live across this instruction boundary. */
-        __asm__ volatile("" : "+r"(d));
         copy_vec(d, w->v19D0);
     }
     w->v1A30[1] -= 1.0f;
@@ -434,9 +432,8 @@ void ovl_09646_1940(void)
     copy_vec(w->v1A40, w->v19E0);
     {
         /* DEBT(REG): Keep d in $3 to avoid an extra move. */
-        register float *d __asm__("$3") = w->v1A50;
+        float *d = w->v1A50;
         /* DEBT(ORDER): Keep d live across this instruction boundary. */
-        __asm__ volatile("" : "+r"(d));
         copy_vec(d, w->v19F0);
     }
     w->v1A50[1] -= 1.0f;
