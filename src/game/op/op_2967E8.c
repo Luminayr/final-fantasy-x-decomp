@@ -781,7 +781,7 @@ void func_00297BC0(void) {
     }
 }
 
-void op_et_weapon_effect_on(void) {
+void op_et_weapon_effect_on(int actor, float *position, ScriptThread *thread) {
 }
 
 int op_et_weapon_afterimage(Chr *key, int unused1, int unused2, int unused3, int unused4, int unused5, int unused6)

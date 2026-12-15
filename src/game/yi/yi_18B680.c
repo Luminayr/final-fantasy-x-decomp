@@ -9,29 +9,31 @@
 
 /* DEBT(TYPE): The caller passes four promoted doubles. The HSV converter consumes the low words as integers. */
 void func_002A3D88(void *, void *, int, double, double, double, double);
-void func_0018CB90(void *);
+void func_0018CB90(Sys597F00 *sys);
+int func_0018C468(u32 *dst, u32 *src, const float *mul, const float *add, int n);
 
-void func_0018B680(u8 *ctx)
+void func_0018B680(void *arg)
 {
-    s32 mode = *(s32 *)(ctx + 0x67F44);
+    Sys597F00 *ctx = arg;
 
-    switch (mode) {
+    switch (ctx->paletteMode) {
     case 4: {
-        u8 *p2 = ctx + 0xB8000;
-        u8 *p1 = ctx + 0x13B90;
-        u8 *p0 = ctx + 0x70;
-        s32 i = 0x47;
+        /* DEBT(ORDER): form the upper address once and use signed load displacements. */
+        enum { paletteOffset = offsetof(Sys597F00, palette), page = paletteOffset & ~0x7FFF };
+        u8 *base = (u8 *)ctx + page;
+#define HSV_PARAMS ((YiPaletteTransform *)(base + (paletteOffset - page)))->hsv
+        u8 *dst = (u8 *)ctx + offsetof(Sys597F00, output[0].colors);
+        u8 *src = (u8 *)ctx + offsetof(Sys597F00, source[0].colors);
+        s32 i = YI_PALETTE_COUNT - 1;
 
         do {
             i--;
-            func_002A3D88(p1, p0, 0x100,
-                *(float *)(p2 + 0x4B4C),
-                *(float *)(p2 + 0x4B50),
-                *(float *)(p2 + 0x4B54),
-                *(float *)(p2 + 0x4B58));
-            p0 += 0x460;
-            p1 += 0x460;
+            func_002A3D88(dst, src, YI_PALETTE_COLORS,
+                HSV_PARAMS[0], HSV_PARAMS[1], HSV_PARAMS[2], HSV_PARAMS[3]);
+            src += sizeof(YiPaletteRow);
+            dst += sizeof(YiPaletteRow);
         } while (i >= 0);
+#undef HSV_PARAMS
         break;
     }
     case 8:
@@ -40,14 +42,14 @@ void func_0018B680(u8 *ctx)
     }
 }
 
-void func_0018B7A0(void *p, s32 a, s32 b) {
-    s32 var_17;
-    void *var_16;
+void func_0018B7A0(Sys597F00 *sys, const float *mul, const float *add)
+{
+    s32 i;
+    u8 *row = (u8 *)sys + offsetof(Sys597F00, source[0].colors);
 
-    var_16 = p + 0x70;
-    for (var_17 = 0; var_17 < 0x48; var_17++) {
-        func_0018C468(var_16, var_16, a, b, 0x100);
-        var_16 += 0x460;
+    for (i = 0; i < YI_PALETTE_COUNT; i++) {
+        func_0018C468((u32 *)row, (u32 *)row, mul, add, YI_PALETTE_COLORS);
+        row += sizeof(YiPaletteRow);
     }
 }
 
@@ -83,7 +85,7 @@ void func_0018B810(void)
     }
 }
 
-void func_0018B950(u8 *p)
+void func_0018B950(Sys597F00 *p)
 {
     u8 unused[0x1000];
     float a[4];
@@ -92,19 +94,19 @@ void func_0018B950(u8 *p)
     int i;
 
     func_002EF0D0(a, 0, 0x10);
-    q = p + 0x70;
-    i = 0x47;
+    q = (u8 *)p + offsetof(Sys597F00, source[0].colors);
+    i = YI_PALETTE_COUNT - 1;
     a[0] = 1.0f;
     func_002EF0D0(b, 0, 0x10);
     {
-        register volatile int *reg __asm__("$2") = (volatile int *)0x10000000;
-        __asm__("" : "+r"(reg));
+        register volatile int *reg __asm__("$2") = (volatile int *)0x10000000; /* DEBT(REG): issue the timer reset via v0. */
+        __asm__("" : "+r"(reg)); /* DEBT(ORDER): load the timer address before setting the blue bias. */
         b[2] = 64.0f;
         *reg = 0;
     }
     do {
-        func_0018C468(q, q, a, b, 0x100);
-        q += 0x460;
+        func_0018C468((u32 *)q, (u32 *)q, a, b, YI_PALETTE_COLORS);
+        q += sizeof(YiPaletteRow);
         i--;
     } while (i >= 0);
     *(volatile int *)0x10000000;
@@ -512,7 +514,7 @@ extern const YiMat48 D_0056D200;
 extern const YiMat48 D_0056D230;
 extern const YiMat48 D_0056D260;
 
-int func_0018C468(void *dst_p, void *src_p, void *mul_p, void *add_p, int n)
+int func_0018C468(u32 *dst_p, u32 *src_p, const float *mul_p, const float *add_p, int n)
 {
     volatile s32 tmp[4];
     u8 pad10[0x10];
@@ -714,22 +716,7 @@ int func_0018C9D0(void *dst_p, void *src_p, int n, float scale)
     }
 }
 
-typedef struct {
-    u8 hdr[0x60];
-    u32 px[0x100];
-} YiCB90Row;
-
-typedef struct {
-    u8 pad0[0x10];
-    YiCB90Row src[0x48];
-    u8 pad1[0x20];
-    YiCB90Row dst[0x48];
-    u8 pad_end[0xBCB5C - (0x13B30 + 0x48 * 0x460)];
-    float mul[3];
-    float add[3];
-} YiCB90Sys;
-
-void func_0018CB90(void *arg0)
+void func_0018CB90(Sys597F00 *sys)
 {
     s32 buf[4][4];
     u8 pad_sp[0x10];
@@ -738,7 +725,6 @@ void func_0018CB90(void *arg0)
     YiMat48 m1 = D_0056D1D0;
     YiMat48 m2 = D_0056D200;
     float clamp[4];
-    YiCB90Sys *sys = (YiCB90Sys *)arg0;
     int y;
     int x;
     int k;
@@ -746,12 +732,12 @@ void func_0018CB90(void *arg0)
     func_002EF0D0(clamp, 0, 0x10);
     clamp[1] = 255.0f;
 
-    mul[0] = sys->mul[0];
-    mul[1] = sys->mul[1];
-    mul[2] = sys->mul[2];
-    add[0] = sys->add[0];
-    add[1] = sys->add[1];
-    add[2] = sys->add[2];
+    mul[0] = sys->palette.mul[0];
+    mul[1] = sys->palette.mul[1];
+    mul[2] = sys->palette.mul[2];
+    add[0] = sys->palette.add[0];
+    add[1] = sys->palette.add[1];
+    add[2] = sys->palette.add[2];
 
     VU0_LQC2(4, 0x0, &m1);
     VU0_LQC2(5, 0x10, &m1);
@@ -763,9 +749,9 @@ void func_0018CB90(void *arg0)
     VU0_LQC2(13, 0x0, mul);
     VU0_LQC2(14, 0x0, add);
 
-    for (y = 0; y < 0x48; y++) {
-        volatile u32 *src = sys->src[y].px;
-        u32 *dst = sys->dst[y].px;
+    for (y = 0; y < YI_PALETTE_COUNT; y++) {
+        volatile u32 *src = sys->source[y].colors;
+        u32 *dst = sys->output[y].colors;
         for (x = 0; x < 0x40; x++) {
             volatile s32 *q = buf[0];
             for (k = 0; k < 4; k++, q += 4) {

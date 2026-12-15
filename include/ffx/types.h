@@ -5344,8 +5344,8 @@ typedef struct SysFlags {
     u8 padB[1];
     u16 hC;
     u8 bE;
-    u8 flagF;
-    u8 buf[0x10];   /* 0x10: passed by address to func_00173650 */
+    u8 hasSavedBackColor;
+    int savedBackColor[4];
     u16 h20;
     u8 b22;
     u8 b23;

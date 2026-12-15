@@ -96,15 +96,31 @@ typedef struct Q3Res { /* 0x28-byte GS memory block of the yiImage resource mana
     u64 d20; /* DEBT(TYPE): unused here, but the entry is 8-byte aligned (address codegen of the res[] accesses) */
 } Q3Res;
 
+enum { YI_PALETTE_COUNT = 72, YI_PALETTE_COLORS = 256 };
+
+typedef struct YiPaletteRow {
+    u8 header[0x60];
+    u32 colors[YI_PALETTE_COLORS];
+} YiPaletteRow;
+
+typedef struct YiPaletteTransform {
+    float hsv[4];               /* mode 4 */
+    float mul[3], add[3];       /* mode 8 */
+} YiPaletteTransform;
+
 typedef struct Sys597F00 { /* DEBT(NAME): named after D_00597F00; large object, only these members are known */
-    u8 pad_00000[0x67F20];
+    u8 pad_00000[0x10];
+    YiPaletteRow source[YI_PALETTE_COUNT];
+    u8 pad_13B10[0x20];
+    YiPaletteRow output[YI_PALETTE_COUNT];
+    u8 pad_27630[0x67F20 - 0x27630];
     s32 w67F20;
     u32 w67F24;
     u8 pad_67F28[0x10];
     u32 mode;
     u8 pad_67F3C[4];
     s32 w67F40;
-    s32 w67F44;
+    s32 paletteMode;
     s32 w67F48;
     s32 w67F4C;
     u8 pad_67F50[0x40];
@@ -171,16 +187,7 @@ typedef struct Sys597F00 { /* DEBT(NAME): named after D_00597F00; large object, 
     void *wBCB20;
     s32 wBCB24;
     u8 pad_BCB28[0x24];
-    float fBCB4C;
-    float fBCB50;
-    float fBCB54;
-    float fBCB58;
-    float fBCB5C;
-    float fBCB60;
-    float fBCB64;
-    float fBCB68;
-    float fBCB6C;
-    float fBCB70;
+    YiPaletteTransform palette;
     u8 pad_BCB74[0x426C];
     u32 wC0DE0;
     float fC0DE4;
@@ -511,11 +518,6 @@ extern int D_0030D3EC;
 extern S58FE54 *D_0058FE54;
 
 extern char D_0056B950[]; /* "SYNC WAIT !!!" */
-
-typedef struct Q3Px { /* DEBT(NAME): 4-byte element of which only the first byte is read */
-    u8 v;
-    u8 pad[3];
-} Q3Px;
 
 typedef struct Obj190E70 { /* DEBT(NAME): named after its chunk; owns a buffer at 0xC */
     u8 pad_00[0xC];

@@ -1346,15 +1346,15 @@ u16 *func_0029CBD0(ScriptThread *arg0, u16 *pc)
         th->pool.camera = 0;
         break;
     case 3:
-        func_001AAC18(*sub->pos, *(float *)((u8 *)sub + 0x94));
+        func_001AAC18(*sub->pos, sub->pos[1]);
         break;
     case 4:
         MsCameraGetPosNow(1, sub->pos);
-        func_002B5978((float *)((u8 *)sub + 0x40), sub->pos, 16.0f);
+        func_002B5978(sub->v40, sub->pos, 16.0f);
         break;
     case 5:
         MsCameraGetPosNow(0, sub->pos);
-        func_002B5978((float *)((u8 *)sub + 0x40), sub->pos, 16.0f);
+        func_002B5978(sub->v40, sub->pos, 16.0f);
         break;
     case 6: {
         register float d __asm__("$f1") = (s16)pc[1];
@@ -1747,13 +1747,13 @@ u16 *func_0029D8B8(ScriptThread *th, u16 *pc) {
 
     switch (op) {
     case 0:
-        a = (int)*(float *)((u8 *)sub + 0x34);
+        a = (int)sub->v30[1];
         pc += 2;
         f1 = (a + 0x400) & 0xFFF;
-        f0 = *(float *)((u8 *)sub + 0x38);
+        f0 = sub->v30[2];
         f1 = f1 * 0.000244140625f * 360.0f - 90.0f;
         f0 += func_002B3DB0(10.0f);
-        func_001149A8(chr, *(float *)((u8 *)sub + 0x30) * 0.00390625f, f1, f0);
+        func_001149A8(chr, sub->v30[0] * 0.00390625f, f1, f0);
         break;
     case 1:
         func_00114968(chr, 0);

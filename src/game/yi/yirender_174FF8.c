@@ -24,40 +24,40 @@ int func_00174FF8(float *out, int i)
 
 void func_00175060(int a, int b, int c, int d)
 {
-    D_00597F00.fBCB4C = a;
-    D_00597F00.fBCB50 = b;
-    D_00597F00.fBCB54 = c;
-    D_00597F00.fBCB58 = d;
+    D_00597F00.palette.hsv[0] = a;
+    D_00597F00.palette.hsv[1] = b;
+    D_00597F00.palette.hsv[2] = c;
+    D_00597F00.palette.hsv[3] = d;
 }
 
 void func_001750A8(int v)
 {
     yiRenderEnable(0x100);
-    D_00597F00.w67F44 = v;
+    D_00597F00.paletteMode = v;
 }
 
 void func_001750E8(float a, float b, float c, float d) {
-    D_00597F00.fBCB4C = a;
-    D_00597F00.fBCB50 = b;
-    D_00597F00.fBCB54 = c;
-    D_00597F00.fBCB58 = d;
+    D_00597F00.palette.hsv[0] = a;
+    D_00597F00.palette.hsv[1] = b;
+    D_00597F00.palette.hsv[2] = c;
+    D_00597F00.palette.hsv[3] = d;
 }
 
 void func_00175110(float a, float b, float c, float d, float e, float f) {
-    D_00597F00.fBCB5C = a;
-    D_00597F00.fBCB60 = b;
-    D_00597F00.fBCB64 = c;
-    D_00597F00.fBCB68 = d;
-    D_00597F00.fBCB6C = e;
-    D_00597F00.fBCB70 = f;
+    D_00597F00.palette.mul[0] = a;
+    D_00597F00.palette.mul[1] = b;
+    D_00597F00.palette.mul[2] = c;
+    D_00597F00.palette.add[0] = d;
+    D_00597F00.palette.add[1] = e;
+    D_00597F00.palette.add[2] = f;
 }
 
 void func_00175140(void) {
     yiRenderDisable(256);
 }
 
-void func_00175148(int a, int b) {
-    func_0018B7A0(&D_00597F00, a, b);
+void func_00175148(const float *mul, const float *add) {
+    func_0018B7A0(&D_00597F00, mul, add);
 }
 
 int func_00175160(u32 i, int *a, int *b)
@@ -206,7 +206,7 @@ typedef struct YiSys5468 {
     u32 w67F38;
     u32 w67F3C;
     u32 w67F40;
-    u32 w67F44;
+    u32 paletteMode;
     s32 w67F48;
     s32 w67F4C;
     V2Blk40 m67F50;
@@ -284,16 +284,7 @@ typedef struct YiSys5468 {
     u32 wBCB40;
     float fBCB44;
     float fBCB48;
-    float fBCB4C;
-    float fBCB50;
-    float fBCB54;
-    float fBCB58;
-    float fBCB5C;
-    float fBCB60;
-    float fBCB64;
-    float fBCB68;
-    float fBCB6C;
-    float fBCB70;
+    YiPaletteTransform palette;
     u8 pad_BCB74[0x42A0];
     u32 wC0E14;
     u32 wC0E18;
@@ -449,13 +440,13 @@ void func_00175468(Sys597F00 *s0, int a1, int a2, int a3)
         s->pBCB18 = 0;
         s->wBCB1C = 0;
     }
-    s->fBCB4C = s->fBCB50 = s->fBCB54 = 0.0f;
-    s->fBCB58 = 1.0f;
-    s->fBCB64 = 1.0f;
-    s->fBCB60 = 1.0f;
-    s->fBCB5C = 1.0f;
-    s->fBCB68 = s->fBCB6C = s->fBCB70 = 0.0f;
-    s->w67F44 = 0;
+    s->palette.hsv[0] = s->palette.hsv[1] = s->palette.hsv[2] = 0.0f;
+    s->palette.hsv[3] = 1.0f;
+    s->palette.mul[2] = 1.0f;
+    s->palette.mul[1] = 1.0f;
+    s->palette.mul[0] = 1.0f;
+    s->palette.add[0] = s->palette.add[1] = s->palette.add[2] = 0.0f;
+    s->paletteMode = 0;
 
     s->pBCB20 = (u8 *)func_0017DBA0(a2 << 4);
     s->pBCB24 = s->pBCB20;

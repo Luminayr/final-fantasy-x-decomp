@@ -559,7 +559,7 @@ void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera
     }
 
     if (alive == 0) {
-        *(u16 *)((u8 *)sub + 0xB0) |= work->params->completionFlags;
+        sub->hB0 |= work->params->completionFlags;
     } else {
         u8 *env = D_006F2CE0;
         u8 *unitMtx = ctx + 0x80;
@@ -1400,9 +1400,9 @@ u16 *opu_et_etc(ScriptThread *th, u16 *pc)
         break;
     case 3:
         MMI_SQ_ZERO(0, th);
-        *(float *)((u8 *)th + 4) = *(float *)((u8 *)sub + 0x34);
+        th->result.v00[1] = sub->v30[1];
         pc += 2;
-        op_et_weapon_effect_on(sub->b18, (u8 *)sub + 0x90, th);
+        op_et_weapon_effect_on(sub->b18, sub->pos, th);
         break;
     case 4:
         func_002992B8(chr, pc[2]);

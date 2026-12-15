@@ -696,13 +696,11 @@ void yiGetBackColor(int *v)
     }
 }
 
-void func_00173650(void *src) {
-    Q3Px *p = src;
-
-    D_00597F00.b683A8 = p[0].v;
-    D_00597F00.b683A9 = p[1].v;
-    D_00597F00.b683AA = p[2].v;
-    D_00597F00.b683AB = p[3].v;
+void func_00173650(const int *rgba) {
+    D_00597F00.b683A8 = rgba[0];
+    D_00597F00.b683A9 = rgba[1];
+    D_00597F00.b683AA = rgba[2];
+    D_00597F00.b683AB = rgba[3];
 }
 
 void func_00173688(void) {
@@ -817,11 +815,11 @@ void func_00173A28(void *a) {
     func_002DD0B0(a, D_00600280);
 }
 
-void func_00173A38(Q3Px *p) {
-    D_00597F00.b68370 = p[0].v;
-    D_00597F00.b68371 = p[1].v;
-    D_00597F00.b68372 = p[2].v;
-    D_00597F00.b68373 = p[3].v;
+void func_00173A38(int *rgba) {
+    D_00597F00.b68370 = rgba[0];
+    D_00597F00.b68371 = rgba[1];
+    D_00597F00.b68372 = rgba[2];
+    D_00597F00.b68373 = rgba[3];
 }
 
 void yiRenderEnable(int v) {

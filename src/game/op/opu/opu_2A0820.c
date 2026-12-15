@@ -855,10 +855,10 @@ void func_001750A8(s32);
 void func_001750E8(float, float, float, float);
 void func_00175110(float, float, float, float, float, float);
 void func_00175140(void);
-void func_00175148(int a, int b);
+void func_00175148(const float *mul, const float *add);
 void opus_map_rgba_free(void);
 void func_002A2168(void);
-void func_002A21A8(void *arg0);
+void func_002A21A8(const float *rgba);
 
 u16 *opu_rgba_map(ScriptThread *th, u16 *pc)
 {
@@ -877,29 +877,29 @@ u16 *opu_rgba_map(ScriptThread *th, u16 *pc)
         yiRenderEnable(1);
         th->result.v00[0] = th->result.v00[1] = th->result.v00[2] = th->result.v00[3] = 1.0f;
         func_00173720(th->result.v00);
-        ((void (*)(void *))func_002A2168)((u8 *)sub + 0x40);
+        ((void (*)(void *))func_002A2168)(sub->v40);
         return pc + 1;
     case 0x3000:
         yiRenderEnable(4);
         yiRenderDisable(1);
         MMI_SQ_ZERO(0, th);
         func_00173720(th->result.v00);
-        func_002A21A8(th);
+        func_002A21A8(th->result.v00);
         return pc + 1;
     case 0x4000:
         func_001750A8(4);
         func_001750E8(
-            *(float *)((u8 *)sub + 0x40) * (1.0f / 4096.0f),
-            *(float *)((u8 *)sub + 0x44) * (1.0f / 4096.0f),
-            *(float *)((u8 *)sub + 0x48) * (1.0f / 4096.0f),
-            *(float *)((u8 *)sub + 0x3C) * (1.0f / 4096.0f));
+            sub->v40[0] * (1.0f / 4096.0f),
+            sub->v40[1] * (1.0f / 4096.0f),
+            sub->v40[2] * (1.0f / 4096.0f),
+            sub->f3C * (1.0f / 4096.0f));
         return pc + 1;
     case 0x5000:
     case 0xA000:
         func_00175140();
         return pc + 1;
     case 0x6000:
-        func_002A21A8((u8 *)sub + 0x40);
+        func_002A21A8(sub->v40);
         return pc + 1;
     case 0x7000:
         yiSetDrawMask(yiGetDrawMask() | 4);
@@ -910,33 +910,33 @@ u16 *opu_rgba_map(ScriptThread *th, u16 *pc)
     case 0x9000:
         func_001750A8(8);
         func_00175110(
-            *(float *)((u8 *)sub + 0x40) * (1.0f / 256.0f),
-            *(float *)((u8 *)sub + 0x44) * (1.0f / 256.0f),
-            *(float *)((u8 *)sub + 0x48) * (1.0f / 256.0f),
-            *(float *)((u8 *)sub + 0x30) * (1.0f / 16.0f),
-            *(float *)((u8 *)sub + 0x34) * (1.0f / 16.0f),
-            *(float *)((u8 *)sub + 0x38) * (1.0f / 16.0f));
+            sub->v40[0] * (1.0f / 256.0f),
+            sub->v40[1] * (1.0f / 256.0f),
+            sub->v40[2] * (1.0f / 256.0f),
+            sub->v30[0] * (1.0f / 16.0f),
+            sub->v30[1] * (1.0f / 16.0f),
+            sub->v30[2] * (1.0f / 16.0f));
         return pc + 1;
     case 0xB000: {
         float c[4];
         float p[4];
-        c[0] = *(float *)((u8 *)sub + 0x40) * (1.0f / 256.0f);
-        c[1] = *(float *)((u8 *)sub + 0x44) * (1.0f / 256.0f);
-        c[2] = *(float *)((u8 *)sub + 0x48) * (1.0f / 256.0f);
+        c[0] = sub->v40[0] * (1.0f / 256.0f);
+        c[1] = sub->v40[1] * (1.0f / 256.0f);
+        c[2] = sub->v40[2] * (1.0f / 256.0f);
         c[3] = 1.0f;
-        p[0] = *(float *)((u8 *)sub + 0x30) * (1.0f / 16.0f);
-        p[1] = *(float *)((u8 *)sub + 0x34) * (1.0f / 16.0f);
-        p[2] = *(float *)((u8 *)sub + 0x38) * (1.0f / 16.0f);
+        p[0] = sub->v30[0] * (1.0f / 16.0f);
+        p[1] = sub->v30[1] * (1.0f / 16.0f);
+        p[2] = sub->v30[2] * (1.0f / 16.0f);
         p[3] = 1.0f;
-        func_00175148((int)c, (int)p);
+        func_00175148(c, p);
         func_00175140();
         return pc + 1;
     }
     }
     {
-        register u32 r2 __asm__("$2");
-        register u32 r3 __asm__("$3");
-        __asm__ volatile("" : : : "$2", "$3");
+        register u32 r2 __asm__("$2"); /* DEBT(REG): feed the VU clamp constant through v0. */
+        register u32 r3 __asm__("$3"); /* DEBT(REG): feed the VU scale constant through v1. */
+        __asm__ volatile("" : : : "$2", "$3"); /* DEBT(ORDER): keep both VU constants out of the branch delay slot. */
         r2 = 0x3F800000;
         r3 = 0x3C000000;
         VU0_CTC2_NI(21, r2);
@@ -963,22 +963,21 @@ void opus_map_rgba_free(void)
 }
 
 void func_002A2168(void) {
-    if (D_00703FF0.flagF) {
-        func_00173650(D_00703FF0.buf);
-        D_00703FF0.flagF = 0;
+    if (D_00703FF0.hasSavedBackColor) {
+        func_00173650(D_00703FF0.savedBackColor);
+        D_00703FF0.hasSavedBackColor = 0;
     }
 }
 
-/* DEBT(CAST) */
-void func_002A21A8(void *arg0) {
+void func_002A21A8(const float *rgba) {
     s32 sp[4];
-    if (D_00703FF0.flagF == 0) {
-        D_00703FF0.flagF = 1;
-        yiGetBackColor((int *)D_00703FF0.buf);
+    if (D_00703FF0.hasSavedBackColor == 0) {
+        D_00703FF0.hasSavedBackColor = 1;
+        yiGetBackColor(D_00703FF0.savedBackColor);
     }
-    sp[0] = (s32) (*(float *)((u8 *)(arg0) + (0)));
-    sp[1] = (s32) (*(float *)((u8 *)(arg0) + (4)));
-    sp[2] = (s32) (*(float *)((u8 *)(arg0) + (8)));
-    sp[3] = (s32) (*(float *)((u8 *)(arg0) + (0xC)));
+    sp[0] = (s32)rgba[0];
+    sp[1] = (s32)rgba[1];
+    sp[2] = (s32)rgba[2];
+    sp[3] = (s32)rgba[3];
     func_00173650(sp);
 }

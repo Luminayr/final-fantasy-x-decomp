@@ -3497,7 +3497,7 @@ void func_002975B0(void);
 void func_00297650(void);
 void func_002979B8(void);
 void func_00297BC0(void);
-void op_et_weapon_effect_on(); /* DEBT(TYPE): empty stub, called with three arguments by opu_et_etc */
+void op_et_weapon_effect_on(int actor, float *position, ScriptThread *thread);
 int op_et_weapon_afterimage(Chr *chr, int a, int b, int c, int d, int e, int f);
 void func_00297CE8(int key);
 void func_00297DA8(void);
@@ -3855,7 +3855,7 @@ u8 *Ch_ClutGetPtr(Chr *chr, s32 i);
 s32 Ch_ClutGetSize(Chr *a, s32 i);
 void *func_00117C18(Chr *a, s32 i);
 void yiGetBackColor(int *v);
-void func_00173650(void *p);
+void func_00173650(const int *rgba);
 s32 func_002524B8(int shift);
 int func_00252888(s32 a, s32 b, s32 c, s32 d);
 s32 func_00252AE8(int shift);
@@ -4199,7 +4199,8 @@ void func_0015FCE8(MovieWork *arg, MovieHeader *hdr);
 
 void func_00176778(void *p, int v);
 
-void func_0018B7A0(void *p, int a, int b);
+struct Sys597F00;
+void func_0018B7A0(struct Sys597F00 *sys, const float *mul, const float *add);
 
 void func_001577A8(void *a, void *b, int line);
 
