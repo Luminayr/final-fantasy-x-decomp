@@ -25,7 +25,7 @@ void func_01B03F40(void *ctxArg)
         spr = func_002B3888(sizeof(ChrSpr));
 
         {
-            register unsigned long c6 __asm__("$6") = 6UL; /* DEBT(REG): keep constant 6 in $a2 */
+            unsigned long c6 = 6UL; /* DEBT(REG): keep constant 6 in $a2 */
             register u_long128 *t __asm__("$8");
             register u8 *buf0 __asm__("$5");
             unsigned long q08;
@@ -43,9 +43,7 @@ void func_01B03F40(void *ctxArg)
             __asm__("" : "+r"(t) : "r"(buf_end));
             q = *(volatile u_long128 *)t;
             *(u8 *volatile *)&spr->cur = buf0;
-            __asm__("" : "+r"(t) : "r"(buf0), "m"(spr->cur));
             t--;
-            __asm__("" : "+r"(c6) : "r"(t));
             *(volatile unsigned long *)&spr->fog_reg = c6;
             *(u8 *volatile *)&spr->buf_start = buf0;
             *(u8 *volatile *)&spr->buf_end = buf_end;
@@ -85,10 +83,8 @@ void func_01B03F40(void *ctxArg)
             offC = model->nrm_off;
             spr->vtx_base = vtx;
             spr->prim = pr;
-            __asm__("" : "+r"(offC) : : "memory");
             nrm_base = (u8 *)model + offC;
             spr->model = model;
-            __asm__("" : : : "memory"); /* DEBT(ORDER): reload prim from spr->prim */
             do {
                 s32 tri_cnt;
                 prim = spr->prim;
@@ -159,9 +155,7 @@ void func_01B03F40(void *ctxArg)
                                     *d2_madr = madr;
                                     __asm__ volatile("" : "+r"(qwc));
                                     qwc >>= 4;
-                                    __asm__ volatile("" : "+r"(qwc));
                                     c256 = 0x100;
-                                    __asm__("" : "+r"(qwc) : "r"(c256));
                                     *d2_qwc = qwc;
                                     __asm__ volatile("" : "+r"(c256));
                                     c7168 = 0x1C00;

@@ -313,7 +313,7 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                     /* DEBT(REG): Use t1 for the advanced triangle index at the loop join. */
                     register u32 next_ir __asm__("$9");
                     /* DEBT(REG): Compare the next index against the triangle count in t3. */
-                    register u32 tri_cnt __asm__("$11");
+                    u32 tri_cnt;
 
                     buf->last_giftag = (u32)t1;
                     /* DEBT(ORDER): Publish the last GIF tag address before filling that tag. */
@@ -422,7 +422,7 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                             /* DEBT(REG): Compute the signed packet byte count in a2 before converting to quadwords. */
                             register s32 diff __asm__("$6");
                             /* DEBT(REG): Assemble the full-bank quadword count in v1. */
-                            register s32 qwc __asm__("$3");
+                            s32 qwc;
                             /* DEBT(REG): Toggle the packet bank index in a2 after the DMA kick. */
                             register u32 idx __asm__("$6");
                             u32 tot;
@@ -439,7 +439,7 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                             {
                                 s32 neg1 = -1;
                                 /* DEBT(REG): Hold the DMA end tag bits apart from its quadword count. */
-                                register u32 tag_hi __asm__("$4");
+                                u32 tag_hi;
                                 /* DEBT(REG): Store the assembled DMA chain tag from a2. */
                                 register u32 tagw __asm__("$6");
                                 F4bTris *tp2;
@@ -452,14 +452,12 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                                 qwc >>= 4;
                                 tp2 = tris;
                                 /* DEBT(ORDER): Prepare the following triangle, quadword count and mesh pointer before submitting the tag. */
-                                __asm__ volatile("" : "+r"(next_tr), "+r"(qwc), "+r"(tp2));
                                 tagw = qwc + tag_hi;
                                 next_ir = ir + 1;
                                 *(u32 *)start = tagw;
                                 tri_cnt = *(u16 *)&tp2->count;
                             }
                             /* DEBT(ORDER): Advance the triangle index and reload the count before polling DMA. */
-                            __asm__ volatile("" : "+r"(next_ir), "+r"(tri_cnt));
                             idx = buf->buf_idx;
                             tot = buf->total_verts;
                             d2_wait();
@@ -485,21 +483,19 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                     }
                     {
                         /* DEBT(REG): Reload the mesh count from v1 on the partial-bank path. */
-                        register F4bTris *tp_else __asm__("$3") = tris;
+                        F4bTris *tp_else = tris;
                         /* DEBT(ORDER): Reload the mesh pointer on the non-flushing path before advancing the triangle. */
-                        __asm__ volatile("" : "+r"(tp_else));
                         next_tr = tr + 1;
                         next_ir = ir + 1;
                         tri_cnt = tp_else->count;
                     }
                     /* DEBT(ORDER): Join both packet paths with the following triangle, index and count available. */
-                    __asm__ volatile("" : "+r"(next_tr), "+r"(next_ir), "+r"(tri_cnt));
                 next_tri:
                     ir = next_ir;
                     tr = next_tr;
                     {
                         /* DEBT(REG): Test the loop index against the reloaded count in v0. */
-                        register s32 cmp __asm__("$2") = ((s32)ir < (s32)tri_cnt);
+                        s32 cmp = ((s32)ir < (s32)tri_cnt);
                         if (cmp) {
                             continue;
                         }

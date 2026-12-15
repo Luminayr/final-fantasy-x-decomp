@@ -57,7 +57,7 @@ void func_01B06C08(u8 *a0, void *a1, void *a2) {
     func_01B16EA0(&arg.p);
 
     {
-        register u8 *bb0 __asm__("$16") = D_01B00BB0;
+        u8 *bb0 = D_01B00BB0;
         arg.p.a = s3;
         arg.p.b = bb0;
         func_01B10B58(&arg.p);

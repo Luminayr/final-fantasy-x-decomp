@@ -184,7 +184,7 @@ void func_01B0B098(ArgB098 *s0)
     u8 *p7090 = D_01B07090;
     CameraTargetState *p5300 = &D_01B05300;
     /* DEBT(REG): Keep the controller in s1 across callbacks and the common timer epilogue. */
-    register ObjB098 *s1 __asm__("$17") = s0->obj;
+    ObjB098 *s1 = s0->obj;
     BlurNode *p6eb0 = &D_01B06EB0;
     u8 *p6df0 = D_01B06DF0;
     ParticleTracker *p52c0 = &D_01B052C0;
@@ -414,7 +414,7 @@ next_chr:
             func_01B10410(&a0->fade);
             {
                 /* DEBT(REG): Keep the reloaded 0.0f x coordinate in f1. */
-                register float z __asm__("$f1");
+                float z;
                 s32 k1000;
                 float fm10;
                 /* DEBT(REG): Keep -1.0f in f2 across the vector stores. */
@@ -424,7 +424,7 @@ next_chr:
                 /* DEBT(REG): Keep the vector address in v1 for the ED18 message. */
                 register float *vp __asm__("$3");
                 /* DEBT(REG): Use a0 for the ED18 message address while initializing the vectors. */
-                register Msg70 *a0b __asm__("$4");
+                Msg70 *a0b;
                 p7420->coord[0] = 0.0f;
                 k1000 = -0x1000;
                 fm10 = -10.0f;
@@ -445,8 +445,6 @@ next_chr:
                 __asm__("" : "+f"(fm1) : : "$4", "memory");
                 a0b = m;
                 /* DEBT(ORDER): Keep the message pointer live until the ED18 call. */
-                __asm__("" : "+r"(a0b));
-                /* DEBT(ORDER): Set up the message pointer before writing target Y. */
                 __asm__("" : "+f"(fm1) : "r"(a0b));
                 p7220->translation[1] = fm1;
                 /* DEBT(ORDER): Write target Z after target Y. */

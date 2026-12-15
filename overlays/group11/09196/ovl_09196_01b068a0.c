@@ -334,7 +334,7 @@ void ovl_09196_01b068a0(Arg68A0 *arg0) {
 
             func_001CE050(g_sym_0750, 0xB9);
             {
-                register s32 t __asm__("$3") = g_sym_0b2c + 1;
+                s32 t = g_sym_0b2c + 1;
                 g_sym_0b2c = t;
             }
             s7->f20 = 0;

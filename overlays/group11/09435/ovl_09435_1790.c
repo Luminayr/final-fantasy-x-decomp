@@ -34,7 +34,7 @@ typedef struct {
 } while (0)
 
 #define ADD7(x) ({ float _r = (x); float _s = 7.0f; __asm__("" : "+f"(_s) : "f"(_r)); _r = _r + _s; _r; })
-#define F100() ({ float _h = 100.0f; __asm__("" : "+f"(_h)); _h; })
+#define F100() ({ float _h = 100.0f;  _h; })
 #define SP_OFF(off) ({ register u8 *_sp __asm__("$29"); __asm__("" : "=r"(_sp)); (float *)(_sp + (off)); })
 
 extern void func_01B010F8(float *, float *, float *, float);

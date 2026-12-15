@@ -188,20 +188,16 @@ void func_01B02F58(Task *task)
         {
             u32 h69c = 0x01B00000;
             u32 p12d0;
-            register s32 kC __asm__("$2");
+            s32 kC;
             Word *a0h;
             __asm__("" : "+r"(h69c));
             packet[2].ptr = MsGetChrHandle(*(s32 *)(h69c + 0x69C));
-            __asm__ volatile("" : : "m"(packet[2].ptr));
             p12d0 = (u32)D_01B012D0;
-            __asm__ volatile("" : "+r"(p12d0));
             kC = 0xC;
             __asm__ volatile("" : "+r"(kC));
             packet[0].ptr = (void *)p12d0;
             a0h = &packet[0];
-            __asm__ volatile("" : "+r"(a0h) : "m"(packet[0].ptr));
             packet[3].i = kC;
-            __asm__ volatile("" : : "m"(packet[3].i));
             packet[1].ptr = pA78;
             func_01B08830(a0h);
         }
@@ -613,7 +609,7 @@ case10_body:
                 u32 ha1;
                 u32 a1;
                 register s32 a2 __asm__("$6");
-                register Word *a0 __asm__("$4");
+                Word *a0;
                 __asm__ volatile("" : "+r"(hv0), "+r"(hv1));
                 a3 = *(s32 *)(hv0 + 0x59C);
                 v1 = hv1 + 0xA98;
@@ -626,11 +622,9 @@ case10_body:
                 a2 = 1;
                 p8[1].ptr = (void *)v1;
                 a0 = p8;
-                __asm__ volatile("" : "+r"(a0) : "m"(p8[1].ptr));
                 packet[11].i = a3;
                 p8[4].ptr = (void *)a1;
                 p8[5].i = a2;
-                __asm__ volatile("" : : "m"(p8[5].i));
                 packet[10].ptr = p1970;
                 func_01B0E1D8(a0);
             }

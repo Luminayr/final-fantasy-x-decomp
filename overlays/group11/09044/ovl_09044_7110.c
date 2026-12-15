@@ -109,11 +109,11 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
                     u32 i0 = tri->vertex[0];
                     u32 i1 = tri->vertex[1];
                     /* DEBT(REG): The indexed vertex loads form their addresses from the transformed buffer in t0. */
-                    register float (*vb)[4] __asm__("$8");
+                    float (*vb)[4];
                     /* DEBT(REG): The third vertex index is scaled in a0 while loading the first two heights. */
-                    register u32 i2 __asm__("$4");
+                    u32 i2;
                     /* DEBT(REG): The center and relative-coordinate calculations both read the first vertex through t3. */
-                    register float *v0 __asm__("$11");
+                    float *v0;
                     float *v1;
                     float *v2;
                     /* DEBT(REG): The Y sum accumulates in f3 before the threshold comparison. */
@@ -124,7 +124,6 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
                     register float c3 __asm__("$f2");
 
                     /* DEBT(ORDER): Fetch the first two vertex indices before forming their byte offsets. */
-                    __asm__ volatile("" : "+r"(i0), "+r"(i1));
                     vb = vbuf;
                     i0 <<= 4;
                     i1 <<= 4;
@@ -145,7 +144,7 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
                         /* DEBT(REG): The VU center calculation transfers the float bits for one third from v0. */
                         register u32 third __asm__("$2");
                         /* DEBT(REG): The optional particle-emission test uses v1 after updating the slot. */
-                        register void *a2_chk __asm__("$3");
+                        void *a2_chk;
 
                         tbl[tri_idx] = a1->nextSlot;
                         ent = &a1->ent[a1->nextSlot];
@@ -223,9 +222,8 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
         i++;
         {
             /* DEBT(REG): The outer loop reloads the model count through t0 at its back edge. */
-            register S7110A0 *a0_t0 __asm__("$8") = a0;
+            S7110A0 *a0_t0 = a0;
             /* DEBT(ORDER): Keep the model pointer and updated loop index available together at the count test. */
-            __asm__("" : "+r"(i) : "r"(a0_t0));
             if (i >= (s32)a0_t0->count) {
                 break;
             }

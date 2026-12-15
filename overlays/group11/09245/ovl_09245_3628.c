@@ -424,12 +424,11 @@ retry:
 
             {
                 void *p668 = D_01B00668;
-                register void **a0 __asm__("$4");
+                void **a0;
                 p2078 = D_01B02078;
                 __asm__ volatile("" : "+r"(p668), "+r"(p2078));
                 cmd[1] = pA48;
                 a0 = cmd;
-                __asm__("" : "+r"(a0) : "m"(cmd[1]));
                 cmd[2] = D_01B00820_2;
                 st.s10.u10.p[3] = p13B0;
                 st.s10.u10.p[4] = p668;
@@ -467,17 +466,13 @@ retry:
             if (func_001B85B0(ctx->p1C->w54) == 0) {
                 void **cmd = st.s10.u10.p;
                 u8 *pA48 = D_01B00A48;
-                __asm__("" : "+r"(cmd), "+r"(pA48));
-
                 st.s10.u10.p[0] = p1320;
                 cmd[1] = pA48;
                 func_01B08CE8(cmd);
 
                 {
                     float f1;
-                    __asm__ volatile("");
                     f1 = 1.0f;
-                    __asm__ volatile("" : "+f"(f1));
                     {
                         Ovl09245Actor *act = ctx->p1C;
                         st.s10.u10.p[1] = p1320->v20;

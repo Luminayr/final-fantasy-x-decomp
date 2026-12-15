@@ -481,7 +481,6 @@ void func_01B027D8(Ctx27D8 *ctx)
         asm("" : "+r"(a0r) : "m"(p.w[5].p));
         {
           u32 d5;
-          asm("" : "=r"(d5));
           p.w[4].p = D_01B106A0;
           p.w[1].p = D_01B009F8;
         }
@@ -679,7 +678,7 @@ void func_01B027D8(Ctx27D8 *ctx)
         }
       }
       {
-        register u32 s asm("$3") = st->state;
+        u32 s = st->state;
         st->timer = 0;
         st->state = s + 1;
       }

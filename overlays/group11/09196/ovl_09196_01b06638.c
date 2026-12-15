@@ -65,16 +65,14 @@ DEF_CALL3(fn_01b12fe0)
 static __inline__ void call_fn_01b14ac8_x(Obj6638 *s0, void *a, void *b, void *c, void *d, void *e, void *f) {
     void *m[6];
     register void **p __asm__("$5");
-    register void **a0 __asm__("$4");
+    void **a0;
     s32 c1000 = 0x1000;
     s32 cm1000 = -0x1000;
     __asm__("" : "+r"(cm1000), "=m"(s0->f158), "+r"(c1000));
     s0->f158 = 0;
     __asm__("" : "+r"(c1000) : "m"(s0->f158) : "$5");
     p = m;
-    __asm__("" : "+r"(c1000) : "r"(p));
     s0->f150 = c1000;
-    __asm__("" : "+r"(cm1000) : "m"(s0->f150) : "$4");
     a0 = p;
     __asm__("" : "+r"(cm1000) : "r"(a0));
     s0->f154 = cm1000;

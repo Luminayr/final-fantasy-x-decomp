@@ -336,9 +336,7 @@ void func_01B02188(u8 *s1)
     {
         register u8 *a0b __asm__("$4") = p2b0;
         register void *v0p __asm__("$2");
-        __asm__ volatile("" : "+r"(a0b));
         v0p = D_01B007E0;
-        __asm__ volatile("" : "+r"(a0b), "+r"(v0p));
         u.s10.u10.p[1] = a0b;
         u.s10.u10.p[0] = v0p;
         func_01B0E6E8(p);

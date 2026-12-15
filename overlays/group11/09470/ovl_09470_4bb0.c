@@ -106,25 +106,25 @@ static __inline__ DrawFrame *draw_frame(DrawFrame *frame)
 /* Keep the in-place vector calls in their original argument registers. */
 #define NORMALIZE_ROW(stack, index)                                                                \
     {                                                                                              \
-        register float *row __asm__("$4") = draw_frame(stack)->mtx[index];                         \
+        float *row = draw_frame(stack)->mtx[index];                         \
         func_002DCEC8(row, row);                                                                   \
     }
 
 #define NEGATE_ROW(stack, index)                                                                   \
     {                                                                                              \
-        register float *row __asm__("$4") = draw_frame(stack)->mtx[index];                         \
+        float *row = draw_frame(stack)->mtx[index];                         \
         __asm__("" : "+r"(row) : : "$f12");                                                        \
         {                                                                                          \
             register float factor __asm__("$f12") = -1.0f;                                         \
-            __asm__("" : "+f"(factor) : "r"(row) : "$5");                                          \
+                                                      \
             func_002DD068(row, row, factor);                                                       \
         }                                                                                          \
     }
 
 #define TRANSFORM_LIGHT(stack, index)                                                              \
     {                                                                                              \
-        register float *row __asm__("$4") = draw_frame(stack)->light_dir[index];                   \
-        register DrawFrame *fm __asm__("$29") = (stack);                                           \
+        float *row = draw_frame(stack)->light_dir[index];                   \
+        DrawFrame *fm = (stack);                                           \
         __asm__("" : "+r"(row) : "r"(fm) : "$5");                                                  \
         func_002DCE08(row, fm->mtx, row);                                                          \
     }
@@ -228,7 +228,6 @@ void func_01B04BB0(Visitor *visitor)
         v120 = &frame.v120;
 
         f94 = node->f94 * scale * 10.0f;
-        __asm__("" : "+f"(f94));
         frame.ctx.q08 = node->q80;
 
         colors = frame.light_col;
@@ -237,7 +236,6 @@ void func_01B04BB0(Visitor *visitor)
         q58 = D_006F2D10;
         frame.ctx.q58 = q58;
         frame.ctx.vector30 = v120;
-        __asm__("" : "+f"(f94));
         frame.ctx.f54 = f94;
         frame.ctx.vector4C = v130;
         frame.ctx.light_colors = colors;

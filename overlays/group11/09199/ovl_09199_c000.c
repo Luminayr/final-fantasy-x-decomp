@@ -766,14 +766,12 @@ retry:
                 register ResourceNode *node asm("$17") = &D_01B09AB0[2];
                 void *source;
                 /* DEBT(FAKE): Create a dummy a0 live range across address calculations. */
-                asm("" : "=r"(hold));
                 *(void *volatile *)&message->parent = &D_01B00CF0;
                 source = &D_01B00AB0;
                 /* DEBT(ORDER): Prepare the source before reusing v0 for the target. */
                 asm("" : "+r"(source));
                 message->source = source;
                 /* DEBT(ORDER): Complete the source store before preparing the target. */
-                asm("" : "+m"(m50.resource.source) : "r"(source));
                 m50.resource.target = p7130;
                 /* DEBT(FAKE): End the dummy range with the index ready at the target store. */
                 /* DEBT(ORDER): Keep the header live until the target is stored so its

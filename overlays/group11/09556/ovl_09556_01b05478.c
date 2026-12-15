@@ -208,7 +208,7 @@ state1:
         }
         func_001C5E90((int)g_ptr_0508, g_byte_0518, 0);
         {
-            register s32 s __asm__("$3") = o->state;
+            s32 s = o->state;
             s++;
             o->state = s;
         }

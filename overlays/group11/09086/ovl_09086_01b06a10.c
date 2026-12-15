@@ -72,13 +72,11 @@ static __inline__ void call_fn_01b12760_x(Obj6A10 *s0, void *a, void *b, void *c
     void *ra = a;
     void *rc = c;
     register void *rd __asm__("$5") = d;
-    register void **p __asm__("$2");
+    void **p;
     void **a0;
     register void *rf __asm__("$6");
-    __asm__("" : "+r"(ra) : : "$2");
     m[0] = ra;
     p = m;
-    __asm__("" : "+r"(p) : "m"(m[0]));
     __asm__("" : "+r"(rc), "+r"(rd) : "r"(p));
     s0->f2F0 = 0;
     s0->f2F4 = 0;

@@ -133,11 +133,11 @@ static __inline__ DrawFrame *draw_frame(DrawFrame *frame)
 
 #define NEGATE_ROW(stack, index)                                                                   \
     {                                                                                              \
-        register float *row __asm__("$4") = draw_frame(stack)->mtx[index];                         \
+        float *row = draw_frame(stack)->mtx[index];                         \
         __asm__("" : "+r"(row) : : "$f12");                                                        \
         {                                                                                          \
             register float factor __asm__("$f12") = -1.0f;                                         \
-            __asm__("" : "+f"(factor) : "r"(row) : "$5");                                          \
+                                                      \
             func_002DD068(row, row, factor);                                                       \
         }                                                                                          \
     }
@@ -427,10 +427,8 @@ void func_01B02B28(Visitor *visitor)
                     offC = model->nrm_off;
                     spr->vtx_base = vtx;
                     spr->prim = pr;
-                    __asm__("" : "+r"(offC) : : "memory");
                     nrm_base = (u8 *)model + offC;
                     spr->model = model;
-                    __asm__("" : : : "memory");
                     do {
                         s32 tri_cnt;
                         prim = spr->prim;
@@ -500,9 +498,7 @@ void func_01B02B28(Visitor *visitor)
                                             *d2_madr = madr;
                                             __asm__ volatile("" : "+r"(qwc));
                                             qwc >>= 4;
-                                            __asm__ volatile("" : "+r"(qwc));
                                             c256 = 0x100;
-                                            __asm__("" : "+r"(qwc) : "r"(c256));
                                             *d2_qwc = qwc;
                                             __asm__ volatile("" : "+r"(c256));
                                             c7168 = 0x1C00;

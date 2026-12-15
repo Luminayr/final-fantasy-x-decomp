@@ -607,15 +607,13 @@ dispatch:
             func_01B17790(message);
             {
                 /* DEBT(REG): Keep the joint index in a1 until the character pointer reuses it. */
-                register int bone asm("$5") = D_01B00850;
+                int bone = D_01B00850;
                 P6Node30 *node = vectorNode1;
                 /* DEBT(REG): Store the output pointer from v1 before loading the character address. */
-                register P6Vec *out asm("$3");
+                P6Vec *out;
                 /* DEBT(ORDER): Materialize the node base separately from its vector offset. */
-                asm("" : : "r"(node));
                 out = &node->v;
                 /* DEBT(ORDER): Keep the joint load ahead of the vector pointer store. */
-                asm("" : "+r"(out) : "r"(bone));
                 command.bone.bone = bone;
                 command.bone.out = out;
                 command.bone.character = chr8ea0;
@@ -926,14 +924,12 @@ dispatch:
                 register ResourceNode *node asm("$17") = &D_01B0B8C0[2];
                 void *source;
                 /* DEBT(FAKE): Create a dummy a0 live range across address calculations. */
-                asm("" : "=r"(hold));
                 *(void *volatile *)&message->parent = &D_01B00CF0;
                 source = &D_01B00AB0;
                 /* DEBT(ORDER): Prepare the source before reusing v0 for the target. */
                 asm("" : "+r"(source));
                 message->source = source;
                 /* DEBT(ORDER): Keep the header in a2 until the program index is ready. */
-                asm("" : "+r"(resource) : "r"(index));
                 command.resource.target = translation0;
                 /* DEBT(FAKE): End the dummy a0 range and delay the header store until the
                  * target is written. The next assignment supplies the actual header. */

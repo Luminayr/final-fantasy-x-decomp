@@ -424,10 +424,8 @@ again:
             a0p = p1;
             p1[1] = h2;
             msg.s1.w1[2] = (u32)pBE0;
-            __asm__ volatile("" : : "m"(msg.s1.w1[2]));
             msg.s1.w1[3] = deec;
             p1[4] = h4;
-            __asm__ volatile("" : : "m"(p1[4]));
             msg.s1.w1[5] = 0;
             func_01B0BB18(a0p);
         }

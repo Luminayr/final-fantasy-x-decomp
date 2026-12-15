@@ -161,12 +161,10 @@ loop:
             func_002DD0B0(p40, p660);
 
             {
-                register u8 *ta40 __asm__("$2") = fp + 0xA40;
+                u8 *ta40 = fp + 0xA40;
                 void **p = a10.p;
                 void **p_arg;
-                __asm__("" : "+r"(ta40) : "m"(a10.p[0]));
                 a10.p[0] = s7;
-                __asm__ volatile("");
                 pa40 = ta40;
                 p_arg = p;
                 *(volatile void **)&p[1] = s2;

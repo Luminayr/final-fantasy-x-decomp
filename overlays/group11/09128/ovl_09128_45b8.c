@@ -35,13 +35,13 @@ static inline s32 div_alpha(s32 x, s32 d)
     _p = (s16 *)(fp + _off); \
     __asm__ volatile("" : "+r"(_p), "+r"(_d)); \
     t2 = 1; \
-    __asm__("" : "+r"(t2) : "r"(_p), "r"(_d)); \
+     \
     a3 = _p[0]; \
     __asm__("" : "+r"(a3) : "r"(t2)); \
     t0 = _p[1]; \
     __asm__("" : "+r"(t0) : "r"(a3)); \
     t1 = _p[2]; \
-    __asm__("" : "+r"(t1) : "r"(t0)); \
+     \
     MMI_OP3("pextlw", a3, t1, a3); \
     MMI_OP3("pextlw", t1, t2, t0); \
     MMI_OP3("pextlw", a3, t1, a3); \
@@ -66,17 +66,17 @@ static inline s32 div_alpha(s32 x, s32 d)
     register s32 a3 __asm__("$7"); \
     register s32 t0 __asm__("$8"); \
     register s32 t1 __asm__("$9"); \
-    __asm__ volatile("" : "+r"(_p)); \
+     \
     _d = (dst_out); \
     __asm__ volatile("" : "+r"(_p), "+r"(_d)); \
     t2 = 1; \
-    __asm__("" : "+r"(t2) : "r"(_p), "r"(_d)); \
+     \
     a3 = _p[0]; \
     __asm__("" : "+r"(a3) : "r"(t2)); \
     t0 = _p[1]; \
     __asm__("" : "+r"(t0) : "r"(a3)); \
     t1 = _p[2]; \
-    __asm__("" : "+r"(t1) : "r"(t0)); \
+     \
     MMI_OP3("pextlw", a3, t1, a3); \
     MMI_OP3("pextlw", t1, t2, t0); \
     MMI_OP3("pextlw", a3, t1, a3); \
@@ -100,9 +100,9 @@ static inline s32 div_alpha(s32 x, s32 d)
     register s32 t0 __asm__("$8"); \
     __asm__("" : "+r"(_p), "+r"(t1)); \
     a3 = _p[0]; \
-    __asm__("" : "+r"(a3)); \
+     \
     t0 = _p[1]; \
-    __asm__("" : "+r"(t0) : "r"(a3)); \
+     \
     MMI_OP3("pextlw", a3, t1, a3); \
     MMI_OP3Z("pextlw", t1, t0); \
     MMI_OP3("pextlw", a3, t1, a3); \
@@ -120,13 +120,13 @@ static inline s32 div_alpha(s32 x, s32 d)
     register s32 t1 __asm__("$9"); \
     __asm__ volatile("" : "+r"(_p)); \
     t2 = 0x1000; \
-    __asm__("" : "+r"(t2) : "r"(_p)); \
+     \
     a3 = _p[0]; \
     __asm__("" : "+r"(a3) : "r"(t2)); \
     t0 = _p[1]; \
     __asm__("" : "+r"(t0) : "r"(a3)); \
     t1 = _p[2]; \
-    __asm__("" : "+r"(t1) : "r"(t0)); \
+     \
     MMI_OP3("pextlw", a3, t1, a3); \
     MMI_OP3("pextlw", t1, t2, t0); \
     MMI_OP3("pextlw", a3, t1, a3); \
