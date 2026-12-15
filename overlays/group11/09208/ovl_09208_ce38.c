@@ -273,11 +273,10 @@ void func_01B0CE38(EffectUpdate *update)
 
         {
             u8 *ta0 = (u8 *)0x01B10000;
-            register u8 *ta1 __asm__("$5"); /* DEBT(REG): Keep ta1 in $5 to reproduce the original argument-register allocation. */
+            u8 *ta1 = (u8 *)0x01B10000; /* DEBT(REG): Keep ta1 in $5 to reproduce the original argument-register allocation. */
             u8 *tv1;
             register CallMsg *m1 __asm__("$2"); /* DEBT(REG): Keep m1 in $2 to reproduce the original temporary-register allocation. */
             __asm__("" : "+r"(ta0)); /* DEBT(ORDER): Keep ta0 live in a register at this instruction boundary. */
-            ta1 = (u8 *)0x01B10000;
             __asm__("" : "+r"(ta1)); /* DEBT(ORDER): Keep ta1 live in a register at this instruction boundary. */
             ta0 -= 0x6EC0;
             ta1 -= 0x6260;
@@ -559,11 +558,10 @@ void func_01B0CE38(EffectUpdate *update)
         {
             float f20 = 1.0f;
             float f0;
-            register void *arg0 __asm__("$4"); /* DEBT(REG): Keep arg0 in $4 to reproduce the original argument-register allocation. */
+            void *arg0 = m0; /* DEBT(REG): Keep arg0 in $4 to reproduce the original argument-register allocation. */
             float f1;
             float f2;
             f0 = 128.0f;
-            arg0 = m0;
             f1 = 96.0f;
             ((Obj8CC0 *)p8cc0)->f30 = f0;
             ((Obj8CC0 *)p8cc0)->f2C = f1;
@@ -614,9 +612,8 @@ void func_01B0CE38(EffectUpdate *update)
                 p9230->f28 = f0b;
                 p9030->f30 = f1b;
                 f3b = 60.0f;
-                p8fe0->f30 = f1b;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `p8fe0->f30 = f1b`. */
                 p8fe0->f34 = f1b;
+                p8fe0->f30 = f1b;
                 obj->f1C = f3b;
                 obj->f20 = f20;
                 frame.vec[0] = f1b;
@@ -855,11 +852,10 @@ void func_01B0CE38(EffectUpdate *update)
             {
                 int w = obj->f3C;
                 register u8 *tv1b __asm__("$3"); /* DEBT(REG): Keep tv1b in $3 to reproduce the original temporary-register allocation. */
-                register void *arg0b __asm__("$4"); /* DEBT(REG): Keep arg0b in $4 to reproduce the original argument-register allocation. */
+                void *arg0b = m0; /* DEBT(REG): Keep arg0b in $4 to reproduce the original argument-register allocation. */
                 tv1b = (u8 *)0x01B00000;
                 __asm__ volatile("" : "+r"(w), "+r"(tv1b)); /* DEBT(ORDER): Keep w live in a register at this instruction boundary. */
                 tv1b += 0x7100;
-                arg0b = m0;
                 frame.u.m0.p[0] = tv1b;
                 __asm__ volatile("" : "+r"(arg0b)); /* DEBT(ORDER): Keep arg0b live in a register at this instruction boundary. */
                 frame.u.m0.w[1] = w;
@@ -945,13 +941,14 @@ void func_01B0CE38(EffectUpdate *update)
         }
 
         {
-            register float f0 __asm__("$f0") = -40.0f; /* DEBT(REG): Keep f0 in $f0 to reproduce the original temporary-register allocation. */
+            float f0; /* DEBT(REG): Keep f0 in $f0 to reproduce the original temporary-register allocation. */
             register float *ta1 __asm__("$5"); /* DEBT(REG): Keep ta1 in $5 to reproduce the original argument-register allocation. */
             register float f1 __asm__("$f1"); /* DEBT(REG): Keep f1 in $f1 to reproduce the original temporary-register allocation. */
             register int tv0 __asm__("$2"); /* DEBT(REG): Keep tv0 in $2 to reproduce the original temporary-register allocation. */
             register int tv1 __asm__("$3"); /* DEBT(REG): Keep tv1 in $3 to reproduce the original temporary-register allocation. */
             u8 *pa1;
             register void *arg0 __asm__("$4"); /* DEBT(REG): Keep arg0 in $4 to reproduce the original argument-register allocation. */
+            f0 = -40.0f;
             m0 = &frame.u.m0;
             ta1 = frame.vec;
             f1 = -14.0f;
@@ -971,9 +968,8 @@ void func_01B0CE38(EffectUpdate *update)
             p9590->w20 = tv0;
             p9590->w24 = tv1;
             p9590->w28 = 0;
-            p8fe0->f30 = 0.0f;
-            __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `p8fe0->f30 = 0.0f`. */
             p8fe0->f34 = 0.0f;
+            p8fe0->f30 = 0.0f;
             frame.vec[0] = 0.0f;
             frame.vec[1] = 0.0f;
             frame.vec[2] = 0.0f;
@@ -1236,9 +1232,8 @@ void func_01B0CE38(EffectUpdate *update)
             __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `p8fe0->p40 = ta0`. */
             p9030->f38 = f0;
             p9030->p40 = ta0;
-            p9030->f30 = f20;
-            __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `p9030->f30 = f20`. */
             p9030->f34 = 0.0f;
+            p9030->f30 = f20;
             p9590->w20 = 0;
             __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `p9590->w20 = 0`. */
             p9590->w24 = 0;
