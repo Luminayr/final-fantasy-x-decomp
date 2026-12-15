@@ -192,11 +192,11 @@ void func_00160CB8(ChrParamSub *sub, int idx)
 
     *(TaWord0 *)&D_0078D898[idx].header = *(TaWord0 *)&sub->animation;
     w = D_0078D898[idx].work;
-    if (sub->h0C != 0) {
+    if (sub->imageCount != 0) {
         do {
-            w->images[i] = *(TaWord0 *)&sub->ents[i].data;
+            w->images[i] = *(TaWord0 *)&sub->images[i].data;
             i++;
-        } while (i < sub->h0C);
+        } while (i < sub->imageCount);
     }
 }
 
@@ -287,10 +287,10 @@ void func_00160D30(int idx, Chr *owner, ChrParamSub *sub)
         }
     }
     w->count = cnt;
-    for (j = 0; j < sub->h0C; j++) {
-        w->images[j] = sub->ents[j].data;
-        w->widths[j] = sub->ents[j].w;
-        w->heights[j] = sub->ents[j].h;
+    for (j = 0; j < sub->imageCount; j++) {
+        w->images[j] = sub->images[j].data;
+        w->widths[j] = sub->images[j].w;
+        w->heights[j] = sub->images[j].h;
     }
 }
 
@@ -546,7 +546,7 @@ void chr_texanim_main_sub_new(int idx)
     }
 }
 
-u16 Ch_TextureGetImageBase(void *o, s32 i);
+u16 Ch_TextureGetImageBase(Chr *o, s32 i);
 u32 *setLoadImageTagsTexAnim(u32 *tag, u32 *data, u32 x, u32 y, int w, int h, int tbw, u32 tbp);
 s32 Ch_GetName(Chr *chr);
 

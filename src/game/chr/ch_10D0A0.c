@@ -4,29 +4,10 @@
 #include "ffx/q0.h"
 #include "ffx/r0.h"
 
-typedef struct {
-    /* 0x00 */ u8 pad00[0x60];
-    /* 0x60 */ s32 val60;
-    /* 0x64 */ u8 pad64[2];
-    /* 0x66 */ u16 val66;
-    /* 0x68 */ s16 val68;
-    /* 0x6A */ u16 val6A;
-    /* 0x6C */ u8 pad6C[4];
-} TblEntry70; /* size 0x70 */
-
-/* two tables (pointer + count) live at 0x6F0 and 0x6F8 of the owner struct */
-typedef struct {
-    /* 0x000 */ u8 pad000[0x6F0];
-    /* 0x6F0 */ TblEntry70 *tblB;
-    /* 0x6F4 */ s16 cntB;
-    /* 0x6F6 */ s16 pad6F6;
-    /* 0x6F8 */ TblEntry70 *tblA;
-    /* 0x6FC */ s16 cntA;
-} TblOwner;
+#include "ffx/v0.h"
 #include "ffx/s0.h"
 #include "ffx/u0.h"
 
-void Sg_GsloadSetBase(TblEntry70 *);
 
 extern char D_00569618[];
 extern void func_0011EDA8(int addr, int size, void *p);
@@ -54,47 +35,47 @@ int func_0010D048(void)
     return 0;
 }
 
-s32 func_0010D0A0(int arg0, int cnt, int base, int idx)
+s32 func_0010D0A0(ChrTextureUpload *arg0, int cnt, int base, int idx)
 {
-    register TblEntry70 *tbl __asm__("$16") = (TblEntry70 *)arg0;
+    register ChrTextureUpload *tbl __asm__("$16") = arg0; /* DEBT(REG): keep the upload cursor in s0 across base writes. */
     int i;
 
     if (idx == -1) {
         for (i = 0; i < cnt; i++, tbl++) {
-            tbl->val68 = base;
-            tbl->val6A = base;
+            tbl->fixedBase = base;
+            tbl->tbp = base;
             Sg_GsloadSetBase(tbl);
             if (base != -1) {
-                base += tbl->val66;
+                base += tbl->blocks;
             }
         }
     } else {
         tbl += idx;
-        tbl->val68 = base;
-        tbl->val6A = base;
+        tbl->fixedBase = base;
+        tbl->tbp = base;
         Sg_GsloadSetBase(tbl);
         if (base != -1) {
-            base += tbl->val66;
+            base += tbl->blocks;
         }
     }
     return base;
 }
 
 
-void ch_TextureLoad(int arg0, int cnt, int c)
+void ch_TextureLoad(ChrTextureUpload *arg0, int cnt, int c)
 {
-    TblEntry70 *tbl = (TblEntry70 *)arg0;
+    ChrTextureUpload *tbl = arg0;
     s64 pkt[6];
     int i;
     int loaded = 0;
 
     for (i = 0; i < cnt; i++, tbl++) {
-        if (tbl->val68 != -1) {
+        if (tbl->fixedBase != -1) {
             s32 p;
 
-            tbl->val6A = tbl->val68;
+            tbl->tbp = tbl->fixedBase;
             Sg_GsloadSetBase(tbl);
-            p = tbl->val60;
+            p = tbl->data;
             if (p != 0) {
                 func_002DBF78(dmaGif, 0, 0);
                 loaded = 1;
@@ -102,7 +83,7 @@ void ch_TextureLoad(int arg0, int cnt, int c)
                 ((s32 *)pkt)[0] = 0x30000005;
                 pkt[1] = 0;
                 pkt[3] = 0;
-                ((void **)pkt)[5] = (void *)(tbl->val60 - 0x10);
+                ((void **)pkt)[5] = (void *)(tbl->data - 0x10);
                 ((s32 *)pkt)[4] = (*(s32 *)(p - 0x10) & 0x7FFF) + 1;
                 func_002F8660(0);
                 func_002DBA28(dmaGif, pkt);
@@ -122,46 +103,46 @@ void ch_TextureLoad(int arg0, int cnt, int c)
     func_002DBF78(dmaGif, 0, 0);
 }
 
-u16 Ch_TextureGetImageBase(TblOwner *o, s32 i) {
-    TblEntry70 *e = o->tblA;
-    if (o->cntA < i) {
+u16 Ch_TextureGetImageBase(Chr *o, s32 i) {
+    ChrTextureUpload *e = o->imageUploads;
+    if (o->imageCount < i) {
         return 0;
     }
-    return e[i].val6A;
+    return e[i].tbp;
 }
 
-u16 func_0010D2F0(TblOwner *o, s32 i) {
-    TblEntry70 *e = o->tblB;
-    if (o->cntB < i) {
+u16 func_0010D2F0(Chr *o, s32 i) {
+    ChrTextureUpload *e = o->clutUploads;
+    if (o->clutCount < i) {
         return 0;
     }
-    return e[i].val6A;
+    return e[i].tbp;
 }
 
-s32 func_0010D320(TblOwner *o, s32 i) {
-    TblEntry70 *e = o->tblA;
-    if (o->cntA < i) {
+s32 func_0010D320(Chr *o, s32 i) {
+    ChrTextureUpload *e = o->imageUploads;
+    if (o->imageCount < i) {
         return 0;
     }
-    return e[i].val60;
+    return e[i].data;
 }
 
-s32 func_0010D350(TblOwner *o, s32 i) {
-    TblEntry70 *e = o->tblB;
-    if (o->cntB < i) {
+s32 func_0010D350(Chr *o, s32 i) {
+    ChrTextureUpload *e = o->clutUploads;
+    if (o->clutCount < i) {
         return 0;
     }
-    return e[i].val60;
+    return e[i].data;
 }
 
 s32 Ch_TextureSetImageBase(Chr *chr, s32 v, s32 w)
 {
-    return func_0010D0A0(chr->w6F8, chr->h6FC, w, v);
+    return func_0010D0A0(chr->imageUploads, chr->imageCount, w, v);
 }
 
 s32 Ch_TextureSetClutBase(Chr *chr, s32 v, s32 w)
 {
-    return func_0010D0A0(chr->w6F0, chr->h6F4, w, v);
+    return func_0010D0A0(chr->clutUploads, chr->clutCount, w, v);
 }
 
 extern DmaChannel *D_00307F4C; /* DMA channel handle passed to func_002DBA28 */
@@ -171,14 +152,14 @@ void func_0010D3D0(Chr *chr) {
 
     if (chr->textureAnim != 0) {
         if (D_0057EAE8 != 0) {
-            temp_2 = chr_texanim_draw(chr->textureAnimSlot, sp, func_0010D320((TblOwner *)chr, 0));
+            temp_2 = chr_texanim_draw(chr->textureAnimSlot, sp, func_0010D320(chr, 0));
             if (temp_2 != sp) {
                 temp_2[1] = 0;
                 temp_2[0] = 0x70000000;
                 func_002F8660(0);
                 do {
 
-                __asm__ volatile("" : : : "memory");
+                __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): reload the DMA busy bit on each iteration. */
                 } while (*(s32 *)0x10009000 & 0x100);
                 func_002DBA28(D_00307F4C, sp);
                 do {
@@ -191,13 +172,13 @@ void func_0010D3D0(Chr *chr) {
 
 void Ch_TextureLoadImage(Chr *chr, int v)
 {
-    ch_TextureLoad(chr->w6F8, chr->h6FC, v);
+    ch_TextureLoad(chr->imageUploads, chr->imageCount, v);
     func_0010D3D0(chr);
 }
 
 void func_0010D4D8(Chr *chr, int v)
 {
-    ch_TextureLoad(chr->w6F0, chr->h6F4, v);
+    ch_TextureLoad(chr->clutUploads, chr->clutCount, v);
 }
 
 Cmd16 *Sg_GsGet(void);

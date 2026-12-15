@@ -153,7 +153,7 @@ void *func_0010EBD8(QwPkt *pkt)
     GifTagBF tag0;
     GifTagBF tag1;
     float f0, f1, f2;
-    u8 *p;
+    ChrTextureInfo *p;
 
     pkt->d[1] = 0;
     pkt->d[0] = 0x1000001A;
@@ -189,10 +189,10 @@ void *func_0010EBD8(QwPkt *pkt)
 
     pkt->d[0] = 5;
     pkt->d[1] = 0x8;
-    p = (u8 *)func_001176F0();
+    p = func_001176F0();
     pkt++;
 
-    pkt->d[0] = *(u64 *)(p + 0x18);
+    pkt->d[0] = p->tex0.value;
     pkt->d[1] = 6;
     D_0057EB90[0] = 0x1000000000000001ULL;
     D_0057EB90[1] = (D_0057EB44 != 0) ? 0xE : 0xF;
@@ -234,7 +234,7 @@ void *func_0010EBD8(QwPkt *pkt)
     pkt->w[2] = 0;
     pkt->w[3] = 0x6C010028;
     pkt++;
-    pkt->d[0] = *(u64 *)(p + 0x18);
+    pkt->d[0] = p->tex0.value;
     pkt->d[1] = 0x16;
     pkt++;
 
@@ -242,7 +242,7 @@ void *func_0010EBD8(QwPkt *pkt)
     pkt->w[2] = 0;
     pkt->w[3] = 0x6C010214;
     pkt++;
-    pkt->d[0] = *(u64 *)(p + 0x18);
+    pkt->d[0] = p->tex0.value;
     pkt->d[1] = 0x16;
     pkt++;
 
@@ -354,18 +354,18 @@ void *func_0010F0D8(QwPkt *pkt, s32 idx)
 }
 
 extern s32 D_0057EB70;
-extern s32 D_0057EB78;
+extern ChrTextureInfo *D_0057EB78;
 
 QwPkt *func_0010F1A0(QwPkt *pkt, s32 idx)
 {
-    u8 *base = (u8 *)D_003036A8;
-    u8 *ent;
+    ChrTextureInfo *base = D_003036A8;
+    ChrTextureInfo *ent;
 
     if (base == 0) {
         return pkt;
     }
-    ent = base + (idx << 5);
-    D_0057EB78 = (s32)ent;
+    ent = &base[idx];
+    D_0057EB78 = ent;
     if (D_0057EB70 == 2) {
         pkt->q = 0x10000007U;
     } else {
@@ -378,14 +378,14 @@ QwPkt *func_0010F1A0(QwPkt *pkt, s32 idx)
         pkt->q = 0;
         w2 = 0x10000000;
         pkt->w[3] = w3;
-        __asm__ volatile("" : : : "memory");
+        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): write the VIF direct command before the preceding word. */
         pkt->w[2] = w2;
     }
     {
         u64 gif = 0x3000000000008001UL;
         u64 v_eee;
         u64 v_3f;
-        register u64 v_7 __asm__("$5");
+        register u64 v_7 __asm__("$5"); /* DEBT(REG): hold the TEX0 register number in a1. */
         u64 v_43;
         s32 mode;
         s32 two;
@@ -394,22 +394,22 @@ QwPkt *func_0010F1A0(QwPkt *pkt, s32 idx)
         v_eee = 0xEEE;
         pkt->d[0] = gif;
         v_3f = 0x3F;
-        __asm__ volatile("" : "+r"(v_3f) : : "memory");
+        __asm__ volatile("" : "+r"(v_3f) : : "memory"); /* DEBT(ORDER): load the flush register number before storing the GIF list. */
         pkt->d[1] = v_eee;
         v_7 = 7;
-        __asm__ volatile("" : "+r"(v_7) : : "$6", "memory");
+        __asm__ volatile("" : "+r"(v_7) : : "$6", "memory"); /* DEBT(ORDER): keep the TEX0 selector live across the mode load. */
         mode = D_0057EB70;
         pkt++;
         pkt->d[1] = v_3f;
         v_43 = 0x43;
         pkt++;
         two = 2;
-        __asm__ volatile("" : "+r"(two) : : "memory");
-        pkt->d[0] = *(u64 *)(ent + 0x18);
+        __asm__ volatile("" : "+r"(two) : : "memory"); /* DEBT(ORDER): load the mode constant before copying the texture register. */
+        pkt->d[0] = ent->tex0.value;
         pkt->d[1] = v_7;
         pkt++;
-        pkt->w[0] = *(s8 *)(ent + 0x11);
-        pkt->w[1] = *(s8 *)(ent + 0x12);
+        pkt->w[0] = (s8)ent->b11;
+        pkt->w[1] = (s8)ent->b12;
         pkt->d[1] = v_43;
         pkt++;
         if (mode == two) {
@@ -417,7 +417,7 @@ QwPkt *func_0010F1A0(QwPkt *pkt, s32 idx)
         pkt->q = 0;
         pkt->w[3] = 0x6C010027;
         pkt++;
-        tex = *(u64 *)(ent + 0x18);
+        tex = ent->tex0.value;
         pkt->d[1] = 0x17;
         pkt->d[0] = tex;
         pkt++;
@@ -426,14 +426,14 @@ QwPkt *func_0010F1A0(QwPkt *pkt, s32 idx)
         pkt->q = 0;
         pkt->w[3] = 0x6C0100DF;
         pkt++;
-        tex = *(u64 *)(ent + 0x18);
+        tex = ent->tex0.value;
         pkt->d[1] = 0x17;
         pkt->d[0] = tex;
         pkt++;
         pkt->q = 0;
         pkt->w[3] = 0x6C0102CB;
         pkt++;
-        tex = *(u64 *)(ent + 0x18);
+        tex = ent->tex0.value;
         pkt->d[1] = 0x17;
         pkt->d[0] = tex;
         pkt++;
@@ -461,23 +461,23 @@ s32 func_0010F308(QwPkt *pkt, s32 mode)
         pkt->d[1] = D_0057EB90[1];
         pkt++;
         {
-            register s32 p78 __asm__("$3") = D_0057EB78;
+            register ChrTextureInfo *p78 __asm__("$3") = D_0057EB78; /* DEBT(REG): test the active texture in v1. */
             if (p78 != 0) {
                 u_long128 z = 0;
-                register u8 *p __asm__("$5") = (u8 *)p78;
+                register ChrTextureInfo *p __asm__("$5") = p78; /* DEBT(REG): keep the texture in a1 across tag writes. */
                 u64 c17 = 0x17;
                 u32 tag2;
                 pkt->q = z;
                 pkt->w[3] = 0x6C0100DF;
                 pkt++;
-                pkt->d[0] = *(u64 *)(p + 0x18);
+                pkt->d[0] = p->tex0.value;
                 pkt->d[1] = c17;
                 pkt++;
                 tag2 = 0x6C0102CB;
                 pkt->q = z;
                 pkt->w[3] = tag2;
                 pkt++;
-                pkt->d[0] = *(u64 *)(p + 0x18);
+                pkt->d[0] = p->tex0.value;
                 pkt->d[1] = c17;
             } else {
                 pkt->q = 0;
@@ -495,12 +495,12 @@ s32 func_0010F308(QwPkt *pkt, s32 mode)
         }
         ret = 6;
     } else if (mode == 2) {
-        u8 *p = (u8 *)D_0057EB78;
+        ChrTextureInfo *p = D_0057EB78;
         if (p != 0) {
             pkt->q = 0;
             pkt->w[3] = 0x6C010027;
             pkt++;
-            pkt->d[0] = *(u64 *)(p + 0x18);
+            pkt->d[0] = p->tex0.value;
             pkt->d[1] = 0x17;
             ret = 2;
         }

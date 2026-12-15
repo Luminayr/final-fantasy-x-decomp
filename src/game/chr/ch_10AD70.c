@@ -3,7 +3,6 @@
 #define func_0010B558 _hdr_func_0010B558
 #define func_0010BE38 _hdr_func_0010BE38
 #define func_0010BFA0 _hdr_func_0010BFA0
-#define Sg_GsloadSetBase _hdr_Sg_GsloadSetBase
 #define func_0010EA70 _hdr_func_0010EA70
 #define func_0010EA90 _hdr_func_0010EA90
 #define func_0010EAE0 _hdr_func_0010EAE0
@@ -12,17 +11,19 @@
 #include "ffx/q0.h"
 #include "ffx/r0.h"
 #include "ffx/u0.h"
+#define Sg_GsloadSetBase _hdr_Sg_GsloadSetBase
 #include "ffx/v0.h"
+#undef Sg_GsloadSetBase
+/* DEBT(TYPE): this caller reserves v0 for an unused result after setting the GS base. */
+s32 Sg_GsloadSetBase(ChrTextureUpload *t);
 #undef func_0010B358
 #undef func_0010B558
 #undef func_0010BE38
 #undef func_0010BFA0
-#undef Sg_GsloadSetBase
 #undef func_0010EA70
 #undef func_0010EA90
 #undef func_0010EAE0
 
-s32 Sg_GsloadSetBase(V0TexUpload *t);
 
 extern char D_00308100[];
 extern char D_00569600[];
@@ -362,40 +363,22 @@ s32 func_0010B558(Chr *chr)
     return 0;
 }
 
-typedef struct TexLinkEnt {
-    u16 h00;
-    u16 h02;
-    u8 pad04[0x14];
-    struct {
-        u64 tbp0 : 14;
-        u64 pad14 : 23;
-        u64 cbp : 14;
-        u64 pad51 : 13;
-    } tex0;
-} TexLinkEnt;
-
-typedef struct TexEnt70 {
-    u8 pad00[0x6A];
-    u16 h6A;
-    u8 pad6C[4];
-} TexEnt70;
-
 void func_0010B6D0(Chr *chr)
 {
-    TexLinkEnt *base = (TexLinkEnt *)chr->w6EC;
+    ChrTextureInfo *base = chr->textureLinks;
     int i;
 
-    D_003036A8 = (s32)base;
+    D_003036A8 = base;
     if (base == 0) {
         return;
     }
-    for (i = 0; i < *(s32 *)((u8 *)chr + 0x700); i++) {
-        u32 h02 = base[i].h02;
-        register u32 tbp __asm__("$2") = ((TexEnt70 *)chr->w6F8)[h02].h6A;
-        register u32 cbp __asm__("$2");
-        base[i].tex0.tbp0 = tbp;
-        cbp = ((TexEnt70 *)*(u32 *)((u8 *)chr + 0x6F0))[base[i].h00].h6A;
-        base[i].tex0.cbp = cbp;
+    for (i = 0; i < chr->textureLinkCount; i++) {
+        u32 h02 = base[i].imageIndex;
+        register u32 tbp __asm__("$2") = chr->imageUploads[h02].tbp; /* DEBT(REG): pass the image base through v0 into TEX0. */
+        register u32 cbp __asm__("$2"); /* DEBT(REG): reuse v0 for the palette base. */
+        base[i].tex0.bits.TBP0 = tbp;
+        cbp = chr->clutUploads[base[i].clutIndex].tbp;
+        base[i].tex0.bits.CBP = cbp;
     }
 }
 
@@ -440,7 +423,7 @@ void Ch_ModelCreateEffectPacket(Chr *chr, s32 index, s32 value)
 
     entry = &chr->ents[index];
     CALL_func_00123878_INT((s32)entry->positions, (s32)entry->normals);
-    D_003036A8 = D_0057EA08 ? (s32)chr->w6EC : 0;
+    D_003036A8 = D_0057EA08 ? chr->textureLinks : 0;
     func_0010B6D0(chr);
     Ch_EffectPacketSetPtr(value);
     Ch_EffectPacketCreateMain(entry);
@@ -544,12 +527,12 @@ extern s32 D_0057EADC;
 extern s32 D_0057EAE0;
 extern s32 D_0057EAE4;
 Pkt16 *func_0010F0A8(Pkt16 *pkt);
-Pkt16 *func_00116E50(Pkt16 *pkt, V0TexUpload *t);
+Pkt16 *func_00116E50(Pkt16 *pkt, ChrTextureUpload *t);
 Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt);
 
 Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
 {
-    V0TexUpload *t;
+    ChrTextureUpload *t;
     s32 i;
     s32 first;
     s32 last_end;
@@ -561,17 +544,17 @@ Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
         D_003036A8 = 0;
         return pkt;
     }
-    D_003036A8 = (s32)chr->w6EC;
+    D_003036A8 = chr->textureLinks;
     if (D_003036A8 != 0) {
-        t = (V0TexUpload *)chr->w6F0;
+        t = chr->clutUploads;
         first = -1;
         prev_start = D_0057EAE0;
         need_flush = 1;
         prev_end = D_0057EAE4;
         last_end = 0;
-        for (i = 0; i < chr->h6F4; i++, t++) {
-            if ((s16)t->h68 == -1) {
-                u16 size = t->h66;
+        for (i = 0; i < chr->clutCount; i++, t++) {
+            if ((s16)t->fixedBase == -1) {
+                u16 size = t->blocks;
                 if (D_0057EAD4 + size > D_0057EAD8) {
                     D_0057EAD4 = D_0057EADC;
                 }
@@ -586,15 +569,15 @@ Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
                 }
                 {
                     s32 cur = D_0057EAD4;
-                    V0TexUpload *tp;
-                    register u16 sz __asm__("$3");
-                    register u16 tbp __asm__("$5");
-                    __asm__("" : "+r"(t) : "r"(cur));
+                    ChrTextureUpload *tp;
+                    register u16 sz __asm__("$3"); /* DEBT(REG): retain the palette block count in v1 while loading its base. */
+                    register u16 tbp __asm__("$5"); /* DEBT(REG): keep the previous palette base in a1 for the upload record. */
+                    __asm__("" : "+r"(t) : "r"(cur)); /* DEBT(ORDER): read the palette cursor before taking the upload pointer. */
                     tp = t;
-                    __asm__("" : "+r"(t) : "r"(tp));
-                    sz = *(volatile u16 *)&t->h66;
+                    __asm__("" : "+r"(t) : "r"(tp)); /* DEBT(ORDER): preserve a separate upload pointer for the GS call. */
+                    sz = *(volatile u16 *)&t->blocks;
                     tbp = *(volatile u16 *)&D_0057EAD4;
-                    __asm__("" : "+r"(pkt) : "m"(D_0057EAD4), "m"(D_0057EAD4));
+                    __asm__("" : "+r"(pkt) : "m"(D_0057EAD4), "m"(D_0057EAD4)); /* DEBT(ORDER): delay packet advancement until after the cursor reads. */
                     cur = cur + (s32)sz;
                     t->tbp = tbp;
                     D_0057EAD4 = cur;
@@ -616,14 +599,14 @@ Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
         D_0057EAE4 = D_0057EAD4;
 
         need_flush = 1;
-        t = (V0TexUpload *)chr->w6F8;
+        t = chr->imageUploads;
         prev_start = D_0057EACC;
         first = -1;
         prev_end = D_0057EAD0;
-        for (; i < chr->h6FC; i++, t++) {
-            register s32 h68 __asm__("$2") = (s16)t->h68;
+        for (; i < chr->imageCount; i++, t++) {
+            register s32 h68 __asm__("$2") = (s16)t->fixedBase; /* DEBT(REG): test the signed fixed base in v0 before allocating VRAM. */
             if (h68 == -1) {
-                u16 size = t->h66;
+                u16 size = t->blocks;
                 if (D_0057EAC0 + size > D_0057EAC4) {
                     D_0057EAC0 = D_0057EAC8;
                 }
@@ -634,33 +617,33 @@ Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
                     }
                 }
                 {
-                    register s32 sz __asm__("$2") = t->h66;
-                    register s32 neg1 __asm__("$4") = -1;
+                    register s32 sz __asm__("$2") = t->blocks; /* DEBT(REG): load the image block count into v0 before the sentinel check. */
+                    register s32 neg1 __asm__("$4") = -1; /* DEBT(REG): keep the first-allocation sentinel in a0. */
                     s32 cur = D_0057EAC0;
-                    register s32 cond __asm__("$6");
-                    register u16 tbp __asm__("$7");
-                    register s32 sz2 __asm__("$5");
-                    register s32 nxt __asm__("$2");
-                    register s32 le __asm__("$3");
-                    __asm__("" : "+r"(neg1) : "r"(sz));
+                    register s32 cond __asm__("$6"); /* DEBT(REG): hold the first-allocation test in a2 while computing the next address. */
+                    register u16 tbp __asm__("$7"); /* DEBT(REG): keep the image base in a3 until the halfword store. */
+                    register s32 sz2 __asm__("$5"); /* DEBT(REG): copy the block count to a1 for the range end. */
+                    register s32 nxt __asm__("$2"); /* DEBT(REG): reuse v0 for the next image allocation. */
+                    register s32 le __asm__("$3"); /* DEBT(REG): retain the range end in v1 separately from the next base. */
+                    __asm__("" : "+r"(neg1) : "r"(sz)); /* DEBT(ORDER): load the block count before testing the first allocation. */
                     cond = first ^ neg1;
                     tbp = D_0057EAC0;
-                    __asm__("" : "+r"(tbp) : "r"(cond));
+                    __asm__("" : "+r"(tbp) : "r"(cond)); /* DEBT(ORDER): compute the sentinel comparison before copying the base. */
                     sz2 = sz;
                     nxt = cur + sz;
-                    __asm__("" : "+r"(cond) : "r"(nxt));
+                    __asm__("" : "+r"(cond) : "r"(nxt)); /* DEBT(ORDER): compute the next address before updating the first address. */
                     if (cond == 0) {
                         first = cur;
                     }
-                    __asm__("" : "+r"(tbp) : "r"(cond));
+                    __asm__("" : "+r"(tbp) : "r"(cond)); /* DEBT(ORDER): finish the first-address selection before writing the base. */
                     t->tbp = tbp;
-                    __asm__("" : "+r"(sz2) : "m"(t->tbp));
+                    __asm__("" : "+r"(sz2) : "m"(t->tbp)); /* DEBT(ORDER): keep the second block count live across the base store. */
                     le = cur + sz2;
-                    __asm__("" : "+r"(le));
+                    __asm__("" : "+r"(le)); /* DEBT(ORDER): retain the separate range-end calculation. */
                     last_end = le;
-                    __asm__("" : "+r"(nxt) : "r"(le));
+                    __asm__("" : "+r"(nxt) : "r"(le)); /* DEBT(ORDER): compute both range ends before advancing the cursor. */
                     D_0057EAC0 = nxt;
-                    __asm__("" : "+r"(t) : "m"(t->tbp));
+                    __asm__("" : "+r"(t) : "m"(t->tbp)); /* DEBT(ORDER): store the image base before calling the GS helper. */
                     Sg_GsloadSetBase(t);
                 }
                 if (t->data != 0) {
@@ -682,7 +665,7 @@ Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
             pkt = chr_texanim_draw(chr->textureAnimSlot, pkt, first);
         }
         func_002F8660(0);
-        __asm__("" : : "r"(i));
+        __asm__("" : : "r"(i)); /* DEBT(ORDER): preserve the final image loop index through the range update. */
     }
     return pkt;
 }
@@ -694,21 +677,21 @@ s8 func_0010BE28(void)
 
 Pkt16 *func_0010BE38(Chr *chr, Pkt16 *pkt)
 {
-    V0TexUpload *t;
+    ChrTextureUpload *t;
     s32 i;
 
     if (!D_0057EA08) {
         D_003036A8 = 0;
         return pkt;
     }
-    D_003036A8 = (s32)chr->w6EC;
+    D_003036A8 = chr->textureLinks;
     if (D_003036A8 != 0) {
         Ch_TextureSetImageBase(chr, 1, 0x3400);
         D_0057EAE9 = 1;
-        t = (V0TexUpload *)chr->w6F8;
-        for (i = 0; i < chr->h6FC; i++, t++) {
-            if ((s16)t->h68 != -1) {
-                t->tbp = t->h68;
+        t = chr->imageUploads;
+        for (i = 0; i < chr->imageCount; i++, t++) {
+            if ((s16)t->fixedBase != -1) {
+                t->tbp = t->fixedBase;
                 Sg_GsloadSetBase(t);
                 if (t->data != 0) {
                     TexDataHdr *h;

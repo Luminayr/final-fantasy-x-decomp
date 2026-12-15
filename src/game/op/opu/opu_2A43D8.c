@@ -1021,7 +1021,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
             }
             st = opus_get_chr_status_index(chr, 0, 0);
             {
-                ResEntry *entry = &owu_chr_status[st];
+                OpCharacterStatus *entry = &owu_chr_status[st];
                 if ((th->flags & 0x400) == 0) {
                     if ((u32)sub <= 0x1AFFFFFU) {
                         entry->mdcSlot[0] = id;

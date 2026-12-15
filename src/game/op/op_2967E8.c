@@ -615,7 +615,7 @@ void op_et_monster_init(Chr *chr, int key)
 {
     u16 hE_list[0xF0];
     int i = opus_get_chr_status_index(chr, 0, 0);
-    ResEntry *e;
+    OpCharacterStatus *e;
     int j;
 
     if (i >= 0) {
@@ -625,7 +625,7 @@ void op_et_monster_init(Chr *chr, int key)
         i = opus_get_chr_status_index(chr, key, 1);
         if (i >= 0) {
             for (j = 0; j < 0xF0; j++) {
-                hE_list[j] = owu_chr_status[j].hE;
+                hE_list[j] = owu_chr_status[j].characterIndex;
             }
             j = 0;
             do {
@@ -668,14 +668,14 @@ void func_002996E0(Chr *key);
 void op_mdc_mem_transfer_cue_free(int id);
 int func_00298A80(Chr *key);
 void opus_mdc_free(int res, Chr *chr, int addr);
-extern ResEntry _mfree_owu_chr_status[] __asm__("owu_chr_status.NON_MATCHING");
+extern OpCharacterStatus _mfree_owu_chr_status[] __asm__("owu_chr_status.NON_MATCHING");
 extern char _mfree_D_00764A30[] __asm__("D_00764A30.NON_MATCHING");
 extern HandlePool _mfree_D_00703E20 __asm__("D_00703E20.NON_MATCHING");
 
 void op_et_monster_free(Chr *key)
 {
     int i = opus_get_chr_status_index(key, 0, 0);
-    ResEntry *e;
+    OpCharacterStatus *e;
     int idx;
     OpusPool *o;
     int n;
@@ -802,7 +802,7 @@ void op_et_weapon_effect_on(void) {
 int op_et_weapon_afterimage(Chr *key, int unused1, int unused2, int unused3, int unused4, int unused5, int unused6)
 {
     int i = opus_get_chr_status_index(key, 0, 0);
-    ResEntry *e;
+    OpCharacterStatus *e;
     int h;
     int idx;
     int base;
@@ -812,7 +812,7 @@ int op_et_weapon_afterimage(Chr *key, int unused1, int unused2, int unused3, int
         return 0;
     }
     e = &owu_chr_status[i];
-    h = func_002964F0(e->hE);
+    h = func_002964F0(e->characterIndex);
     if (h != 0) {
         idx = opus_get_weapon_index(h);
     } else {
@@ -1140,7 +1140,7 @@ int func_00298438(Chr *key, int set) {
     if (i < 0) {
         return 0;
     }
-    p = owu_chr_drawoff[owu_chr_status[i].hE] != 0 ? (s8 *)&owu_chr_drawoff[owu_chr_status[i].hE] : (s8 *)&owu_chr_drawoff_back[owu_chr_status[i].hE];
+    p = owu_chr_drawoff[owu_chr_status[i].characterIndex] != 0 ? (s8 *)&owu_chr_drawoff[owu_chr_status[i].characterIndex] : (s8 *)&owu_chr_drawoff_back[owu_chr_status[i].characterIndex];
     old = ~*p & 1;
     if (set) {
         *(u8 *)p |= 1;
@@ -1162,7 +1162,7 @@ int func_002984F8(Chr *key) {
 int func_00298518(Chr *key, int off)
 {
     int i = opus_get_chr_status_index(key, 0, 0);
-    register ResEntry *e __asm__("$2");
+    register OpCharacterStatus *e __asm__("$2"); /* DEBT(REG): form the character status address in v0. */
     u8 *drawoff;
     u16 hE_u16;
     register int hE;
@@ -1175,21 +1175,21 @@ int func_00298518(Chr *key, int off)
     e = owu_chr_status;
     i <<= 5;
     drawoff = owu_chr_drawoff;
-    e = (ResEntry *)(i + (int)e);
-    hE_u16 = e->hE;
+    e = (OpCharacterStatus *)(i + (int)e);
+    hE_u16 = e->characterIndex;
     hE = hE_u16;
     p = (u8 *)(hE + (int)drawoff);
     old = *p;
     if (off == 0) {
-        register int hE2 __asm__("$4") = hE;
-        register u8 *back __asm__("$3") = owu_chr_drawoff_back;
+        register int hE2 __asm__("$4") = hE; /* DEBT(REG): keep a second character index in a0 for clearing the backup. */
+        register u8 *back __asm__("$3") = owu_chr_drawoff_back; /* DEBT(REG): keep the backup table base in v1. */
         u8 *p1;
-        register u8 *p2 __asm__("$4");
-        register u8 bval __asm__("$2");
-        __asm__ volatile("" : "+r"(hE2), "+r"(back));
+        register u8 *p2 __asm__("$4"); /* DEBT(REG): reuse a0 as the destination of the clear. */
+        register u8 bval __asm__("$2"); /* DEBT(REG): load the backup byte into v0 before restoring visibility. */
+        __asm__ volatile("" : "+r"(hE2), "+r"(back)); /* DEBT(ORDER): keep the two character indices distinct until address calculation. */
         p1 = (u8 *)(hE + (int)back);
         p2 = (u8 *)(hE2 + (int)back);
-        __asm__ volatile("" : "+r"(p1), "+r"(p2));
+        __asm__ volatile("" : "+r"(p1), "+r"(p2)); /* DEBT(ORDER): retain separate read and clear addresses for the backup byte. */
         bval = *p1;
         *p2 = 0;
         *p = bval | 0x80;
@@ -1269,7 +1269,7 @@ void func_00298708(void) {
 void func_00298740(s32 i) {
     Chr **var_6;
     Chr *temp_7;
-    ResEntry *temp_3;
+    OpCharacterStatus *temp_3;
     s32 var_5;
 
     if (i < 0xF1) {
@@ -1277,13 +1277,13 @@ void func_00298740(s32 i) {
         temp_7 = temp_3->chr;
         MMI_SQ_ZERO(0, temp_3);
         MMI_SQ_ZERO(0x10, temp_3);
-        temp_3->b17 = 0;
+        temp_3->statusFlags = 0;
         temp_3->mdcSlot[0] = 0xFF;
         temp_3->b16 = 0;
-        temp_3->color10 = 0x80808080;
+        temp_3->primaryRgba = 0x80808080;
         temp_3->mdcSlot[1] = 0xFF;
-        temp_3->color18 = 0x80808080;
-        temp_3->hE = 0xFFFF;
+        temp_3->secondaryRgba = 0x80808080;
+        temp_3->characterIndex = 0xFFFF;
         if (temp_7 != 0) {
             var_6 = owu_chr_hd;
             var_5 = 0;
@@ -1354,11 +1354,11 @@ int opus_get_chr_status_index(Chr *chr, int key, int add)
     return -1;
 found:
     {
-        ResEntry *e = &owu_chr_status[i];
+        OpCharacterStatus *e = &owu_chr_status[i];
         owu_chr_hd[j] = chr;
         *(Chr **)&e->key = (Chr *)key;
         e->flags = 0;
-        e->hE = j;
+        e->characterIndex = j;
         owu_chr_drawoff_back[j] = 0;
         owu_chr_drawoff[j] = 0;
         e->chr = chr;
@@ -1368,14 +1368,14 @@ found:
 }
 
 int func_002989C8(u32 id) {
-    ResEntry *e;
+    OpCharacterStatus *e;
     int i;
 
     if ((id & 0xF0000000) == 0) {
         id &= 0xFF;
         e = owu_chr_status;
         for (i = 0; i < 0xF0; i++, e++) {
-            if (e->hE == id) {
+            if (e->characterIndex == id) {
                 return i;
             }
         }
@@ -1404,7 +1404,7 @@ int opus_get_chr_status_index_by_chrno(int key) {
 int func_00298A80(Chr *key)
 {
     int i = opus_get_chr_status_index(key, 0, 0);
-    ResEntry *e;
+    OpCharacterStatus *e;
     int n;
     int j;
 
@@ -1425,7 +1425,7 @@ int func_00298AF0(u16 *map)
 {
     int changed = 0;
     int i;
-    ResEntry *e;
+    OpCharacterStatus *e;
     int j;
 
     for (i = 0; i < 0xF0; i++) {
@@ -1444,10 +1444,10 @@ int func_00298AF0(u16 *map)
             func_00120108(D_005750E8);
             func_002EA328(1);
 found:
-            if (e->hE != j) {
+            if (e->characterIndex != j) {
                 changed++;
             }
-            map[e->hE] = j;
+            map[e->characterIndex] = j;
         }
     }
     return changed;
@@ -1467,9 +1467,9 @@ void func_00298BB8(void)
         }
         for (i = 0; i < 0xF0; i++) {
             if (owu_chr_status[i].chr != 0) {
-                owu_chr_drawoff_back[i] = back[owu_chr_status[i].hE];
-                owu_chr_drawoff[i] = drawoff[owu_chr_status[i].hE];
-                owu_chr_status[i].hE = map[owu_chr_status[i].hE];
+                owu_chr_drawoff_back[i] = back[owu_chr_status[i].characterIndex];
+                owu_chr_drawoff[i] = drawoff[owu_chr_status[i].characterIndex];
+                owu_chr_status[i].characterIndex = map[owu_chr_status[i].characterIndex];
             }
         }
     }
@@ -1578,7 +1578,7 @@ void op_et_bindeff(Chr *key)
     extern u8 _bind_D_00703FF5 __asm__("D_00703FF5.NON_MATCHING");
     HwRegs2008250_Full *hw = &_bind_D_2008250;
     int i;
-    ResEntry *e;
+    OpCharacterStatus *e;
     int h;
     u16 h40;
     s16 saved_h40;
@@ -1648,7 +1648,7 @@ ok:
 void op_et_bindeff_off(Chr *key)
 {
     int i = opus_get_chr_status_index(key, 0, 0);
-    ResEntry *e;
+    OpCharacterStatus *e;
     int id;
 
     if (i >= 0) {
@@ -1712,7 +1712,7 @@ void func_00299360(void *key, int v)
 
 int func_00299408(Chr *key, int set) {
     int i = opus_get_chr_status_index(key, 0, 0);
-    ResEntry *e;
+    OpCharacterStatus *e;
     s8 *p;
     int old;
 
@@ -1723,7 +1723,7 @@ int func_00299408(Chr *key, int set) {
     if (!(e->flags & 0x1)) {
         return 0;
     }
-    p = owu_chr_drawoff[e->hE] != 0 ? (s8 *)&owu_chr_drawoff[e->hE] : (s8 *)&owu_chr_drawoff_back[e->hE];
+    p = owu_chr_drawoff[e->characterIndex] != 0 ? (s8 *)&owu_chr_drawoff[e->characterIndex] : (s8 *)&owu_chr_drawoff_back[e->characterIndex];
     old = ~*p & 4;
     if (set) {
         *(u8 *)p |= 4;
@@ -1772,7 +1772,7 @@ void op_et_bindeff2(Chr *key)
     int idx;
     int i;
     int id;
-    ResEntry *e;
+    OpCharacterStatus *e;
 
     if (D_00703FF5 == 0) {
         h = D_00703E28;
@@ -1800,7 +1800,7 @@ void op_et_bindeff2(Chr *key)
 void func_002996E0(Chr *key)
 {
     int i = opus_get_chr_status_index(key, 0, 0);
-    ResEntry *e;
+    OpCharacterStatus *e;
 
     if (i >= 0) {
         e = &owu_chr_status[i];
@@ -1812,7 +1812,7 @@ void func_002996E0(Chr *key)
 
 int func_00299770(Chr *key, int set) {
     int i = opus_get_chr_status_index(key, 0, 0);
-    ResEntry *e;
+    OpCharacterStatus *e;
     s8 *p;
     int old;
 
@@ -1823,7 +1823,7 @@ int func_00299770(Chr *key, int set) {
     if (!(e->flags & 0x10)) {
         return 0;
     }
-    p = owu_chr_drawoff[e->hE] != 0 ? (s8 *)&owu_chr_drawoff[e->hE] : (s8 *)&owu_chr_drawoff_back[e->hE];
+    p = owu_chr_drawoff[e->characterIndex] != 0 ? (s8 *)&owu_chr_drawoff[e->characterIndex] : (s8 *)&owu_chr_drawoff_back[e->characterIndex];
     old = ~*p & 8;
     if (set) {
         *(u8 *)p |= 8;
@@ -1952,7 +1952,7 @@ int func_00299BC0(Chr *key)
 {
     int v = func_001730F0();
     int i;
-    ResEntry *e;
+    OpCharacterStatus *e;
 
     i = 0;
     do {
@@ -2121,13 +2121,13 @@ int opus_get_eff_status_index(Chr *key_arg, int b1c_arg, int add)
                         e->b9 = 1;
                     } else {
                         int ci = func_002989C8(key);
-                        register ResEntry *c __asm__("$5");
+                        register OpCharacterStatus *c __asm__("$5"); /* DEBT(REG): keep the selected status in a1 for both character-index reads. */
                         e->b8 = 1;
                         c = &owu_chr_status[ci];
-                        __asm__ volatile("" : "+r"(c));
-                        e->list[0] = c->hE;
+                        __asm__ volatile("" : "+r"(c)); /* DEBT(ORDER): finish the slot count store before reading the character index. */
+                        e->list[0] = c->characterIndex;
                         e->b9 = 1;
-                        e->b18 = c->hE;
+                        e->b18 = c->characterIndex;
                     }
                 } else {
                     e->b8 = 1;
@@ -2138,13 +2138,13 @@ int opus_get_eff_status_index(Chr *key_arg, int b1c_arg, int add)
                 return i;
             } else {
                 int ci = func_002989C8(key);
-                register ResEntry *c __asm__("$5");
+                register OpCharacterStatus *c __asm__("$5"); /* DEBT(REG): keep the selected status in a1 for both character-index reads. */
                 e->b8 = 1;
                 c = &owu_chr_status[ci];
-                __asm__ volatile("" : "+r"(c));
-                e->list[0] = c->hE;
+                __asm__ volatile("" : "+r"(c)); /* DEBT(ORDER): finish the slot count store before reading the character index. */
+                e->list[0] = c->characterIndex;
                 e->b9 = 1;
-                e->b18 = c->hE;
+                e->b18 = c->characterIndex;
                 return i;
             }
         }
@@ -2370,7 +2370,7 @@ void op_et_astatus_effect_change(Chr *key, int v)
     s16 *p;
 
     if (i >= 0) {
-        ResEntry *ce = &owu_chr_status[i];
+        OpCharacterStatus *ce = &owu_chr_status[i];
 
         id = i + 0x60004000;
         func_00120108(D_00575338, ce->key, key, v);
@@ -2412,7 +2412,7 @@ void op_et_astatus_effect_change(Chr *key, int v)
 
 void op_et_astatus_effect_off(Chr *key)
 {
-    ResEntry *temp_17;
+    OpCharacterStatus *temp_17;
     s32 temp_16;
     s32 temp_2;
     u8 temp_3;
@@ -2425,17 +2425,17 @@ void op_et_astatus_effect_off(Chr *key)
         func_00297520(temp_2 + 0x60004000);
         temp_16 = MsBattleChrStart() != 0;
         /* DEBT(ORDER): independent packed color writes retain original scheduling. */
-        temp_17->color10 = 0x80808080;
-        temp_17->color18 = 0x80808080;
+        temp_17->primaryRgba = 0x80808080;
+        temp_17->secondaryRgba = 0x80808080;
         func_002A2558(key, 0x80808080, temp_16);
         opus_chara_status_rgb_set(key, temp_16);
-        temp_3 = temp_17->b17;
+        temp_3 = temp_17->statusFlags;
         if (temp_3 & 1)
         {
-            temp_17->b17 = temp_3 & 0xFE;
+            temp_17->statusFlags = temp_3 & 0xFE;
             Ch_ClutDispose(temp_17->chr);
         }
-        temp_17->b17 = 0;
+        temp_17->statusFlags = 0;
     }
 }
 
@@ -2452,7 +2452,7 @@ void func_0029A7B8(void) {
 int op_get_chr_status_stone(Chr *key) {
     int i = opus_get_chr_status_index(key, 0, 0);
 
-    return owu_chr_status[i].b17 & 1;
+    return owu_chr_status[i].statusFlags & OP_STATUS_STONE;
 }
 
 void func_0029A848(void *unused) {

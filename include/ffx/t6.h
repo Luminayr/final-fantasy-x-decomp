@@ -420,11 +420,9 @@ ScriptSub *func_002A0820(OpusPool *pool, ScriptSub *parent, int w, int key);
 
 float opus_cwidth_scale_get(int id, int v);
 
-/* ---- func_002A3BD8 ---- */
-typedef struct T6_PackBuf { u16 n; u16 len[15]; u8 data[1]; } T6_PackBuf; /* DEBT(NAME): count, per-entry sizes, then packed data at 0x20 */
-
-/* ---- op_chara_hsv ---- */
-u8 *op_hsv_to_rgba(void *src, u8 *dst, int len, int a, int b, int c, int d);
+void func_002A3BD8(Chr *chr, OpPaletteSnapshot *snapshot);
+void op_chara_hsv(Chr *chr, OpPaletteSnapshot *snapshot, int hue, int saturation, int value, int blend);
+OpHsv *op_hsv_to_rgba(void *dst, OpHsv *src, int count, int hue, int saturation, int value, int blend);
 
 /* ---- func_002A7420 ---- */
 typedef struct T6_Slot16 { int id; int val; int w8; int wC; } T6_Slot16; /* DEBT(NAME): D_006F37E0 entries with their second word */

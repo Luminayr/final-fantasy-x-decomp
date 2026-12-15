@@ -73,17 +73,7 @@ typedef struct {
     u8 pad12[0xE];
 } EffectPolyHdr;
 
-typedef struct {
-    u8 pad00[8];
-    u16 w;
-    u16 h;
-    u8 pad0C[5];
-    u8 b11;
-    u8 b12;
-    u8 pad13[5];
-    u32 w18;
-    u32 w1C;
-} EffectTexInfo;
+
 
 typedef struct {
     u16 v0;
@@ -103,8 +93,8 @@ typedef struct {
 } EffectPolyEnt;
 
 extern EffectPolyHdr *D_0057F608;
-extern EffectTexInfo *D_0057F630;
-extern s32 D_003036A8;
+extern ChrTextureInfo *D_0057F630;
+extern ChrTextureInfo *D_003036A8;
 extern s32 D_0057F614;
 extern s32 D_0057F618;
 extern s32 D_0057F61C;
@@ -124,7 +114,7 @@ void Ch_EffectPacketStorePoly(EffectVtx *a0, EffectVtx *a1, EffectVtx *a2, int u
         D_0057F62A = D_0057F628;
         Ch_EffectPrevTexAttr = Ch_EffectTexAttr;
         if (D_0057F60C != 0) {
-            D_0057F630 = D_003036A8 != 0 ? (EffectTexInfo *)D_003036A8 + D_0057F620 : 0;
+            D_0057F630 = D_003036A8 != 0 ? D_003036A8 + D_0057F620 : 0;
             D_0057F608 = (EffectPolyHdr *)D_0057F60C;
             D_0057F608->b00 = 0;
             D_0057F608->h02 = 0;
@@ -134,8 +124,8 @@ void Ch_EffectPacketStorePoly(EffectVtx *a0, EffectVtx *a1, EffectVtx *a2, int u
             D_0057F608->b06 = 0xC0;
             D_0057F608->b07 = 0x7F;
             if (D_0057F630 != 0) {
-                D_0057F608->w08 = D_0057F630->w18;
-                D_0057F608->w0C = D_0057F630->w1C;
+                D_0057F608->w08 = D_0057F630->tex0.words[0];
+                D_0057F608->w0C = D_0057F630->tex0.words[1];
                 D_0057F608->b10 = D_0057F630->b11;
                 D_0057F608->b11 = D_0057F630->b12;
             } else {
@@ -160,13 +150,13 @@ void Ch_EffectPacketStorePoly(EffectVtx *a0, EffectVtx *a1, EffectVtx *a2, int u
         e->n1 = a1->n;
         e->n2 = a2->n;
         if (D_0057F630 != 0) {
-            EffectTexInfo *tex = D_0057F630;
-            e->u0 = (s32)((a0->u * 4096.0f) / (tex->w * 16.0f));
-            e->t0 = (s32)((a0->t * 4096.0f) / (tex->h * 16.0f));
-            e->u1 = (s32)((a1->u * 4096.0f) / (tex->w * 16.0f));
-            e->t1 = (s32)((a1->t * 4096.0f) / (tex->h * 16.0f));
-            e->u2 = (s32)((a2->u * 4096.0f) / (tex->w * 16.0f));
-            e->t2 = (s32)((a2->t * 4096.0f) / (tex->h * 16.0f));
+            ChrTextureInfo *tex = D_0057F630;
+            e->u0 = (s32)((a0->u * 4096.0f) / (tex->width * 16.0f));
+            e->t0 = (s32)((a0->t * 4096.0f) / (tex->height * 16.0f));
+            e->u1 = (s32)((a1->u * 4096.0f) / (tex->width * 16.0f));
+            e->t1 = (s32)((a1->t * 4096.0f) / (tex->height * 16.0f));
+            e->u2 = (s32)((a2->u * 4096.0f) / (tex->width * 16.0f));
+            e->t2 = (s32)((a2->t * 4096.0f) / (tex->height * 16.0f));
         }
         D_0057F60C += 0x1C;
         D_0057F608->h02++;

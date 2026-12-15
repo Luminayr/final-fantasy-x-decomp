@@ -87,20 +87,20 @@ typedef struct V0GsLoadPk {
     /* 0x58 */ long trxdiraddr;
 } V0GsLoadPk;
 
-typedef struct V0TexUpload {
+typedef struct ChrTextureUpload {
     /* 0x00 */ V0GsLoadPk pk;
     /* 0x60 */ u32 data;
     /* 0x64 */ u16 tbw;
-    /* 0x66 */ u16 h66;
-    /* 0x68 */ u16 h68;
+    /* 0x66 */ u16 blocks;
+    /* 0x68 */ s16 fixedBase;
     /* 0x6A */ u16 tbp;
     /* 0x6C */ union { int i; u16 h; } n; /* DEBT(TYPE): written as int, read back as u16 */
-} V0TexUpload;
+} ChrTextureUpload;
 
-void Sg_GsloadSetBase(V0TexUpload *t);
+void Sg_GsloadSetBase(ChrTextureUpload *t);
 void func_00116EB0(V0GsLoadPk *p, int dbw, int dpsm, int dsax, int dsay, int rrw, int rrh);
-void func_001170A8(ChrTextureImage *h, V0TexUpload *t);
-void func_001170E8(ChrAnimPair *in, V0TexUpload *t);
+void func_001170A8(ChrTextureImage *h, ChrTextureUpload *t);
+void func_001170E8(ChrPaletteSource *in, ChrTextureUpload *t);
 
 /* GS register numbers and value builders (Sony libgraph names/layout) for the c_11D178 writers */
 #define GS_REG_RGBAQ      0x01

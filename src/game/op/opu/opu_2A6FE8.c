@@ -17,7 +17,7 @@
 
 s8 Ch_ModelGetHide(Chr *chr, int i);
 int Ch_ModelCalcSizeEffectPacket(Chr *chr, int i);
-ResEntry *opus_mimic_check(Chr *key);
+OpCharacterStatus *opus_mimic_check(Chr *key);
 int opus_mdc_size_get_mimic(int mode, int flag);
 
 int op_mdc_size_get_main(int a, int mode, int flag, int check_mimic)
@@ -131,7 +131,7 @@ s32 op_oef2_a_set(struct Oef2Hdr *base_, s32 kind_, s32 idx, void *val);
 void opus_mdc_free(int res, Chr *chr, int addr)
 {
     int idx;
-    ResEntry *e;
+    OpCharacterStatus *e;
     u8 slot;
 
     if (chr == 0) {
@@ -1485,7 +1485,7 @@ check_status:
                 register u16 gflags __asm__("$5") = D_00704010;
                 register int hit __asm__("$2");
                 mask |= 0x4020;
-                hit = mask & (((ResEntry *)((u8 *)owu_chr_status + off))->flags | gflags);
+                hit = mask & (((OpCharacterStatus *)((u8 *)owu_chr_status + off))->flags | gflags);
                 if (hit != 0) {
                     pc = (u16 *)((u8 *)pc + (s16)pc[2]);
                 } else {
@@ -1532,15 +1532,15 @@ s16 *opu_bind2(ScriptThread *th, s16 *pc)
 
 u16 *func_002A9470(ScriptThread *th, u16 *pc)
 {
-    ResEntry *e = &owu_chr_status[opus_get_chr_status_index(owu_chr_hd[th->sub->b18], 0, 0)];
+    OpCharacterStatus *e = &owu_chr_status[opus_get_chr_status_index(owu_chr_hd[th->sub->b18], 0, 0)];
 
     switch ((s16)th->flags & 0xF000) {
     case 0:
-        e->b17 |= 1;
+        e->statusFlags |= OP_STATUS_STONE;
         pc += 2;
         break;
     case 0x1000:
-        e->b17 &= ~1;
+        e->statusFlags &= ~OP_STATUS_STONE;
         pc += 2;
         break;
     }
@@ -3300,8 +3300,8 @@ typedef struct MimicPart {
 } MimicPart;
 
 typedef struct OpuMimicWork {
-    ResEntry *srcEntry;
-    ResEntry *dstEntry;
+    OpCharacterStatus *srcEntry;
+    OpCharacterStatus *dstEntry;
     void *mdcBuf;                 /* EE address returned by func_001E4F20 */
     s16 maxParts;
     u16 numParts;
@@ -3448,8 +3448,8 @@ void opp_mimic(u8 *th_)
         w = (OpuMimicWork *)*(u8 **)(s0 + 0xBC);
     }
     {
-        register ResEntry *h0 __asm__("$2") = w->srcEntry; /* DEBT(REG): load the source record in v0 */
-        register volatile ResEntry *h1 __asm__("$3") = w->dstEntry; /* DEBT(REG): read the destination in v1 after saving the source */
+        register OpCharacterStatus *h0 __asm__("$2") = w->srcEntry; /* DEBT(REG): load the source record in v0 */
+        register volatile OpCharacterStatus *h1 __asm__("$3") = w->dstEntry; /* DEBT(REG): read the destination in v1 after saving the source */
         register void *c0 __asm__("$2"); /* DEBT(REG): reuse v0 for the source character */
         register void *c1 __asm__("$3"); /* DEBT(REG): reuse v1 for the destination character */
         register void *a0v __asm__("$4"); /* DEBT(REG): stage the motion speed argument in a0 */
@@ -3480,7 +3480,7 @@ void opp_mimic(u8 *th_)
                 p->pos[3] = ((ScriptSub *)e)->v30[1];
             }
             {
-                ResEntry *h = w->srcEntry;
+                OpCharacterStatus *h = w->srcEntry;
                 u8 *a0v;
                 void *a1v;
                 int a2v;
@@ -3523,11 +3523,11 @@ void opp_mimic(u8 *th_)
     }
     Ch_TextureSetImageBase(w->srcEntry->chr, -1, 0x3C00);
     {
-        ResEntry *h = w->srcEntry;
+        OpCharacterStatus *h = w->srcEntry;
         Ch_TextureSetClutBase(h->chr, -1, 0x2EE0);
     }
     {
-        ResEntry *h = w->srcEntry;
+        OpCharacterStatus *h = w->srcEntry;
         Ch_TextureLoadImage(h->chr, -1);
     }
     func_0010D4D8(w->srcEntry->chr, -1);
@@ -3655,9 +3655,9 @@ void opp_mimic(u8 *th_)
 
 #undef OPP_MIMIC_NV
 
-ResEntry *opus_mimic_check(Chr *key)
+OpCharacterStatus *opus_mimic_check(Chr *key)
 {
-    ResEntry *e = &owu_chr_status[opus_get_chr_status_index(key, 0, 0)];
+    OpCharacterStatus *e = &owu_chr_status[opus_get_chr_status_index(key, 0, 0)];
 
     if (e->key == 0x10FB) {
         return e;

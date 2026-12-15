@@ -609,7 +609,7 @@ void func_00293E70(void)
 
 void op_et_tex_load_triger(int on)
 {
-    ResEntry *e;
+    OpCharacterStatus *e;
     int i;
     u8 unused[0x340]; /* DEBT(PADDING): the original frame has an unused 0x340-byte local */
 
@@ -617,14 +617,14 @@ void op_et_tex_load_triger(int on)
     e = owu_chr_status;
     if (on) {
         for (i = 0; i < 208; i++, e++) {
-            if (e->chr != 0 && e->hE < 0xF0) {
-                owu_chr_drawoff_back[e->hE] &= ~2;
+            if (e->chr != 0 && e->characterIndex < 0xF0) {
+                owu_chr_drawoff_back[e->characterIndex] &= ~2;
             }
         }
     } else {
         for (i = 0; i < 208; i++, e++) {
-            if (e->chr != 0 && e->hE < 0xF0) {
-                owu_chr_drawoff_back[e->hE] |= 2;
+            if (e->chr != 0 && e->characterIndex < 0xF0) {
+                owu_chr_drawoff_back[e->characterIndex] |= 2;
             }
         }
     }

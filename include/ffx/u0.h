@@ -16,7 +16,6 @@ extern float D_0057F664;
 extern float D_003038F0;
 extern float D_0057F670;
 float func_00119810(void);
-typedef struct U0Rec70 { u8 pad00[0x60]; s32 w60; u8 pad64[0xC]; } U0Rec70; /* DEBT(NAME): 0x70-byte records behind Chr.w6F0 */
 extern u8 D_0058E9A0;
 extern s32 D_0058E3F0;
 extern s32 D_0058E3F4;
@@ -44,7 +43,7 @@ void func_0011D998(int r, int g, int b, int a);
 void Sg_GsPRIM(s64 v);
 void Sg_GsXYZF2(int x, int y);
 extern s32 D_00307F34;
-extern s32 D_003036A8;
+extern ChrTextureInfo *D_003036A8;
 extern char D_00569B58[];
 extern char D_00569BB0[];
 extern char D_00569CE8[];

@@ -325,17 +325,57 @@ struct ChrHdr {
     u16 h2C;
 };
 
+typedef struct {
+    unsigned long TBP0 : 14;
+    unsigned long TBW : 6;
+    unsigned long PSM : 6;
+    unsigned long TW : 4;
+    unsigned long TH : 4;
+    unsigned long TCC : 1;
+    unsigned long TFX : 2;
+    unsigned long CBP : 14;
+    unsigned long CPSM : 4;
+    unsigned long CSM : 1;
+    unsigned long CSA : 5;
+    unsigned long CLD : 3;
+} ChrTex0Bits;
+
+typedef struct ChrTextureInfo {
+    u16 clutIndex;
+    u16 imageIndex;
+    u16 h4, h6;
+    u16 width, height;         /* power-of-two dimensions for texture coordinates */
+    u16 imageWidth, imageHeight;
+    u8 b10, b11, b12;
+    u8 pad13[5];
+    union { ChrTex0Bits bits; u32 words[2]; u64 value; } tex0;
+} ChrTextureInfo;
+
+struct ChrTextureUpload;
+
 typedef struct ChrTextureImage {
     /* 0x00 */ u16 psm;
-    /* 0x02 */ u16 h2;
+    /* 0x02 */ u16 blocks;
     /* 0x04 */ u16 x;
     /* 0x06 */ u16 y;
     /* 0x08 */ u16 w;
     /* 0x0A */ u16 h;
     /* 0x0C */ u32 data;
-} ChrTextureImage; /* DEBT(NAME): fields named from how func_001170A8 feeds them to the upload packet */
+} ChrTextureImage;
 
-typedef struct ChrAnimPair { s32 a; s32 b; } ChrAnimPair; /* DEBT(NAME) */
+typedef struct ChrPaletteSource {
+    s32 count;
+    u8 *data;
+} ChrPaletteSource;
+
+typedef struct ChrTextureLink {
+    u8 imageIndex;
+    u8 clutIndex;
+    u16 format;
+    u16 width, height;
+    u16 offsets;
+    u8 pad0A[6];
+} ChrTextureLink;
 
 typedef struct TexAnimHeader {
     s8 kind;
@@ -346,21 +386,22 @@ typedef struct TexAnimHeader {
     s32 dataOffset;
 } TexAnimHeader;
 
+/* Texture resource after Ch_TexDataMapping relocates its internal pointers. */
 typedef struct ChrParamSub {
-    s32 w00;
-    u16 h04;
+    s32 mappedBase;
+    u16 linkCount;
     u16 pad06;
-    u16 h08;
+    u16 paletteCount;
     u16 pad0A;
-    u16 h0C;
+    u16 imageCount;
     u16 pad0E;
-    u16 h10;
+    u16 version;
     u16 pad12;
-    s32 w14;
-    ChrAnimPair *pairs; /* DEBT(NAME): 8-byte records read by func_001175D8 */
-    ChrTextureImage *ents;
+    ChrTextureLink *links;
+    ChrPaletteSource *palettes;
+    ChrTextureImage *images;
     union { s32 offset; TexAnimHeader *header; } animation; /* From version 0x1126. */
-} ChrParamSub; /* DEBT(NAME): texture block behind ChrParam+0x14 */
+} ChrParamSub;
 
 typedef struct ChrBoneRemap {
     u16 h00, count;
@@ -678,15 +719,15 @@ struct Chr {
     ChrVector v6D0;
     s32 w6E0;
     s32 w6E4;
-    u8 *work6E8; /* DEBT(NAME): allocation used by Ch_TextureReMapping. */
-    u8 *w6EC; /* DEBT(NAME): optional state copied to D_003036A8. */
-    s32 w6F0;
-    s16 h6F4;
-    s16 h6F6;
-    s32 w6F8;
-    s16 h6FC;
-    s16 h6FE;
-    s32 w700;
+    u8 *work6E8; /* link records followed by CLUT uploads and image uploads */
+    ChrTextureInfo *textureLinks;
+    struct ChrTextureUpload *clutUploads;
+    s16 clutCount;
+    s16 clutBlocks;
+    struct ChrTextureUpload *imageUploads;
+    s16 imageCount;
+    s16 imageBlocks;
+    s32 textureLinkCount;
     u8 pad704[0x4];
     TexAnimHeader *textureAnim;
     s32 textureAnimSlot;
@@ -5097,21 +5138,33 @@ typedef struct Counter16 {
     s16 n;
 } Counter16;
 
-/* Slot table owu_chr_status (0x20 byte records). DEBT(NAME): merged from w9 "ResEntry" (id) and w10 "W10Slot" (ptr).
-   The first word is a pointer to the character: func_00110560(Chr *) and Ch_ClutDispose take it directly. */
-typedef struct ResEntry {
+/* Both RGBA factors default to 0x80 per channel. The renderer multiplies
+ * their RGB components and divides by 128 squared. */
+enum { OP_STATUS_STONE = 1 };
+typedef struct OpCharacterStatus {
     Chr *chr;
     int key;
     int w8;
     u16 flags;
-    u16 hE;
-    u32 color10; /* DEBT(NAME): initialized to packed RGBA 0x80808080. */
+    u16 characterIndex;
+    u32 primaryRgba;
     u8 mdcSlot[2];              /* low and overlay heaps, 0xFF if unassigned */
     u8 b16;
-    u8 b17;
-    u32 color18; /* DEBT(NAME): same packed color as color10. */
+    u8 statusFlags;
+    u32 secondaryRgba;
     u8 pad1C[4];
-} ResEntry;
+} OpCharacterStatus;
+
+/* Hue wraps at 0x300. Saturation is in units of 1/256. */
+typedef struct OpHsv {
+    s16 h, s, v, a;
+} OpHsv;
+
+typedef struct OpPaletteSnapshot {
+    u16 paletteCount;
+    u16 colorCount[15];
+    OpHsv colors[0];
+} OpPaletteSnapshot;
 
 /* Script thread slot table (0x20 byte records). */
 typedef struct SlotEntry {

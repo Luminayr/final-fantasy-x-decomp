@@ -1,5 +1,5 @@
 /* tu_320 0x2a2220-0x2a43d8: medium; ~opu_rgba_en (config/tu_map.tsv) */
-/* DEBT(NAME): module and names guessed: misc. engine helpers (see w10.h). */
+/* OP character shading, texture transfers and palette animation. */
 #include "common.h"
 #include "ffx/dma_channel.h"
 #include "ffx/gs_env.h"
@@ -15,12 +15,11 @@ void func_002A2558(Chr *a0, int a1, s32 a2);
 void func_002A26B0(Chr *a0, int a1, s32 a2);
 void opus_chara_status_rgb_set(Chr *, s32);
 void func_00110C30(Chr *, s32, float);
-void _op2_Ch_DrawCalcShade(Chr *, float *, float *, float *) __asm__("Ch_DrawCalcShade");
-float _op2_Ch_DrawGetModelAlpha(Chr *, s32) __asm__("Ch_DrawGetModelAlpha");
 
 #define OP_CLAMP_RGBA(out, base, off) \
     { \
  \
+        /* DEBT(REG): place the channel limit in v0 for the VU0 transfer. */ \
         register u32 _c255 __asm__("$2"); \
         VU0_LQC2(31, off, base); \
         _c255 = 0x437F0000U; \
@@ -75,11 +74,11 @@ s16 *func_002A2220(ScriptThread *th, s16 *pc)
             /* DEBT(REG): Reuse v0 for the character status index. */
             register s32 idx __asm__("$2") = opus_get_chr_status_index(chr, 0, 0);
             /* DEBT(REG): Reuse a0 for the status entry after the index lookup. */
-            register u8 *st __asm__("$4") = (u8 *)owu_chr_status;
-            idx <<= 5;
-            st = (u8 *)((u32)idx + (u32)st);
+            register OpCharacterStatus *st __asm__("$4") = owu_chr_status;
+            idx *= sizeof(*st);
+            st = (OpCharacterStatus *)((u8 *)st + idx);
             OP_CLAMP_RGBA(rgba, sub, 0x40);
-            *(u32 *)(st + 0x18) = rgba;
+            st->secondaryRgba = rgba;
             /* DEBT(ORDER): Store the packed color before reloading the thread flag. */
             __asm__ volatile("" ::: "memory");
             a1 = th->b21E;
@@ -91,15 +90,15 @@ s16 *func_002A2220(ScriptThread *th, s16 *pc)
             /* DEBT(REG): Reuse v0 for the character status index. */
             register s32 idx __asm__("$2");
             /* DEBT(REG): Reuse a0 for the status entry after the index lookup. */
-            register u8 *st __asm__("$4");
+            register OpCharacterStatus *st __asm__("$4");
             /* DEBT(ORDER): Keep is_hi live here to preserve instruction scheduling. */
             __asm__("" : "+r"(is_hi));
             idx = opus_get_chr_status_index(chr, 0, 0);
-            st = (u8 *)owu_chr_status;
-            idx <<= 5;
-            st = (u8 *)((u32)idx + (u32)st);
+            st = owu_chr_status;
+            idx *= sizeof(*st);
+            st = (OpCharacterStatus *)((u8 *)st + idx);
             OP_CLAMP_RGBA(rgba, sub, 0x40);
-            *(u32 *)(st + 0x10) = rgba;
+            st->primaryRgba = rgba;
             a1 = th->b21E;
         }
     call_rgb_set:
@@ -149,8 +148,8 @@ s16 *func_002A2220(ScriptThread *th, s16 *pc)
     case 0x4000:
         {
             u32 rgba;
-            _op2_Ch_DrawCalcShade(chr, (float *)th, (float *)((u8 *)th + 4), (float *)((u8 *)th + 8));
-            th->result.v00[3] = _op2_Ch_DrawGetModelAlpha(chr, 0);
+            Ch_DrawCalcShade(chr, &th->result.v00[0], &th->result.v00[1], &th->result.v00[2]);
+            th->result.v00[3] = Ch_DrawGetModelAlpha(chr, 0);
             func_002B5978((float *)th, (float *)th, 256.0f);
             OP_CLAMP_RGBA(rgba, th, 0);
             sub->data.draw.color.word = rgba;
@@ -177,14 +176,14 @@ void func_002A2558(Chr *a0, int a1, s32 a2)
     /* DEBT(REG): Keep the vector in s0 across status calls. */
     register float *vp __asm__("$16") = vec;
     int idx;
-    u8 *st;
+    OpCharacterStatus *st;
     int h0e;
     /* DEBT(REG): Use v0 for the packed color component. */
     register u32 t __asm__("$2");
 
     idx = opus_get_chr_status_index(a0, 0, 0);
-    st = (u8 *)owu_chr_status + (idx << 5);
-    h0e = *(u16 *)(st + 0xE);
+    st = &owu_chr_status[idx];
+    h0e = st->characterIndex;
     MMI_OP2Z("pextlb", t, a1);
     MMI_OP2Z("pextlh", t, t);
     VU0_QMTC2_NI(31, t);
@@ -227,15 +226,15 @@ void func_002A26B0(Chr *a0, int a1, s32 a2)
     /* DEBT(REG): Keep the vector in s0 across status calls. */
     register float *vp __asm__("$16") = vec;
     int idx;
-    u8 *st;
+    OpCharacterStatus *st;
     int h0e;
     /* DEBT(REG): Use v0 for the packed color component. */
     register u32 t __asm__("$2");
     Chr *h;
 
     idx = opus_get_chr_status_index(a0, 0, 0);
-    st = (u8 *)owu_chr_status + (idx << 5);
-    h0e = *(u16 *)(st + 0xE);
+    st = &owu_chr_status[idx];
+    h0e = st->characterIndex;
     MMI_OP2Z("pextlb", t, a1);
     MMI_OP2Z("pextlh", t, t);
     VU0_QMTC2_NI(31, t);
@@ -274,7 +273,7 @@ void opus_chara_status_rgb_set(Chr *a0, s32 a1)
     /* DEBT(REG): Keep the vector in s0 across status calls. */
     register float *vp __asm__("$16") = vec;
     int idx;
-    u8 *st;
+    OpCharacterStatus *st;
     u16 h0e;
     /* DEBT(REG): Keep the first color in v0 for unpacking. */
     register u32 c1 __asm__("$2");
@@ -283,14 +282,14 @@ void opus_chara_status_rgb_set(Chr *a0, s32 a1)
     u32 cscale;
 
     idx = opus_get_chr_status_index(a0, 0, 0);
-    st = (u8 *)owu_chr_status + (idx << 5);
-    h0e = *(u16 *)(st + 0xE);
-    c1 = *(u32 *)(st + 0x10);
+    st = &owu_chr_status[idx];
+    h0e = st->characterIndex;
+    c1 = st->primaryRgba;
     MMI_OP2Z("pextlb", c1, c1);
     MMI_OP2Z("pextlh", c1, c1);
     VU0_QMTC2_NI(31, c1);
     VU0_OP("vitof0.xyzw $vf31, $vf31");
-    c2 = *(u32 *)(st + 0x18);
+    c2 = st->secondaryRgba;
     MMI_OP2Z("pextlb", c2, c2);
     MMI_OP2Z("pextlh", c2, c2);
     VU0_QMTC2_NI(30, c2);
@@ -703,17 +702,25 @@ s16 *opu_tc_load(ScriptThread *o, s16 *p)
 }
 
 void op_free(void *heap, void *p);
+/* The CLUT opcode selects one of eight 16 KiB slots by palette index. */
+typedef struct OpPaletteScratch {
+    OpHsv hsv[512];
+    u8 rgba[0x1000];
+    union { Oef2Clut clut; u_long128 q; } descriptor;
+    u8 pad2010[0x1FF0];
+} OpPaletteScratch;
+
 s16 *opu_clut_load(ScriptThread *o, s16 *p)
 {
     ScriptSub *t = o->sub;
     Chr *chr = owu_chr_hd[t->b18];
-    int src = o->pool.res[t->b1E];
+    Oef2Hdr *src = (Oef2Hdr *)o->pool.res[t->b1E];
     int n;
     u8 *x;
 
     switch ((s16)o->flags & 0xF000) {
     case 0:
-        op_oef2_clut_load(op_oef2_a_get((struct Oef2Hdr *)src, 3, p[1]), 1);
+        op_oef2_clut_load(op_oef2_a_get(src, 3, p[1]), 1);
         p += 2;
         break;
     case 0x1000:
@@ -737,13 +744,13 @@ s16 *opu_clut_load(ScriptThread *o, s16 *p)
         break;
     case 0x5000:
         if (t->pBC != 0) {
-            u8 *e = (u8 *)&owu_chr_status[opus_get_chr_status_index(chr, 0, 0)];
-            int v = e[0x17];
+            OpCharacterStatus *e = &owu_chr_status[opus_get_chr_status_index(chr, 0, 0)];
+            int v = e->statusFlags;
 
-            e[0x17] = v & 0xFE;
+            e->statusFlags = v & ~OP_STATUS_STONE;
             op_chara_hsv(chr, t->pBC, (int)t->v40[0], (int)t->v40[1],
                          (int)t->v40[2], (int)t->f3C);
-            e[0x17] = v;
+            e->statusFlags = v;
         }
         p += 1;
         break;
@@ -756,7 +763,7 @@ s16 *opu_clut_load(ScriptThread *o, s16 *p)
         p += 1;
         break;
     case 0x4000: {
-        u8 *s = (u8 *)op_oef2_a_get((struct Oef2Hdr *)src, 9, p[2]);
+        u8 *s = (u8 *)op_oef2_a_get(src, 9, p[2]);
         int i;
 
         x = func_001175D8(chr, p[1], &n);
@@ -768,21 +775,21 @@ s16 *opu_clut_load(ScriptThread *o, s16 *p)
     }
     case 0x6000: {
         int v = p[1];
-        int *s;
-        u8 *big;
+        Oef2Clut *s;
+        OpPaletteScratch *big;
         u8 *d;
 
         p += 2;
-        s = op_oef2_a_get((struct Oef2Hdr *)src, 3, v);
-        big = op_malloc(o->pool.heap, 0x20000);
-        d = big + ((v & 7) << 14);
-        *(u_long128 *)(d + 0x2000) = *(u_long128 *)s;
-        func_002A3EC8(d, (void *)s[1], (u32)((u16 *)s)[1] >> 2);
-        x = d + 0x1000;
-        op_hsv_to_rgba(x, d, (u32)((u16 *)s)[1] >> 2, (int)t->v40[0], (int)t->v40[1],
+        s = op_oef2_a_get(src, 3, v);
+        big = op_malloc(o->pool.heap, 8 * sizeof(*big));
+        d = (u8 *)&big[v & 7];
+        *(u_long128 *)(d + offsetof(OpPaletteScratch, descriptor)) = *(u_long128 *)s;
+        func_002A3EC8((OpHsv *)d, s->data, (u32)s->size16 >> 2);
+        x = d + offsetof(OpPaletteScratch, rgba);
+        op_hsv_to_rgba(x, (OpHsv *)d, (u32)s->size16 >> 2, (int)t->v40[0], (int)t->v40[1],
                        (int)t->v40[2], (int)t->f3C);
-        d += 0x2000;
-        *(u8 **)(d + 4) = x;
+        d += offsetof(OpPaletteScratch, descriptor);
+        ((Oef2Clut *)d)->data = x;
         op_oef2_clut_load((Oef2Clut *)d, 1);
         op_free(o->pool.heap, big);
         break;
@@ -795,7 +802,7 @@ s16 *opu_clut_load(ScriptThread *o, s16 *p)
 s16 *opu_texture_load(ScriptThread *o, s16 *p)
 {
     ScriptSub *t = o->sub;
-    int src = o->pool.res[t->b1E];
+    Oef2Hdr *src = (Oef2Hdr *)o->pool.res[t->b1E];
     Chr *chr = owu_chr_hd[t->b18];
     int *s;
     u_long128 *d;
@@ -805,7 +812,7 @@ s16 *opu_texture_load(ScriptThread *o, s16 *p)
 
     switch ((s16)o->flags & 0xF000) {
     case 0:
-        op_oef2_texture_load(op_oef2_a_get((struct Oef2Hdr *)src, 2, p[1]), 1);
+        op_oef2_texture_load(op_oef2_a_get(src, 2, p[1]), 1);
         p += 2;
         break;
     case 0x1000:
@@ -817,7 +824,7 @@ s16 *opu_texture_load(ScriptThread *o, s16 *p)
         p += 1;
         break;
     case 0x4000:
-        s = op_oef2_a_get((struct Oef2Hdr *)src, 9, p[2]);
+        s = op_oef2_a_get(src, 9, p[2]);
         d = Ch_TextureGetImagePtr(chr, p[1], &w[0], &w[1]);
         n = w[0] * w[1];
         for (i = 0; i < n; i += 16) {
@@ -1140,27 +1147,27 @@ s32 op_chara_hsv_size_get(Chr *a) {
         return 0;
     }
     for (i = 0; i < n; i++) {
-        total += Ch_ClutGetSize(a, i) << 3;
+        total += Ch_ClutGetSize(a, i) * sizeof(OpHsv);
     }
     total = (total + 0xF) & 0xFFFFFFF0;
     if (total != 0) {
-        return total + 0x20;
+        return total + sizeof(OpPaletteSnapshot);
     }
     return 0;
 }
 
-void func_002A3BD8(Chr *chr, T6_PackBuf *buf)
+void func_002A3BD8(Chr *chr, OpPaletteSnapshot *buf)
 {
     int n;
-    u8 *dst;
+    OpHsv *dst;
     int i;
     int len;
 
     if (op_get_chr_status_stone(chr) == 0) {
-        dst = buf->data;
-        buf->n = n = func_00117BB8(chr);
+        dst = buf->colors;
+        buf->paletteCount = n = func_00117BB8(chr);
         for (i = 0; i < n; i++) {
-            buf->len[i] = len = Ch_ClutGetSize(chr, i);
+            buf->colorCount[i] = len = Ch_ClutGetSize(chr, i);
             if (len != 0) {
                 dst = func_002A3EC8(dst, func_00117C18(chr, i), len);
             }
@@ -1168,18 +1175,18 @@ void func_002A3BD8(Chr *chr, T6_PackBuf *buf)
     }
 }
 
-void op_chara_hsv(Chr *chr, T6_PackBuf *buf, int a, int b, int c, int d)
+void op_chara_hsv(Chr *chr, OpPaletteSnapshot *buf, int a, int b, int c, int d)
 {
-    u8 *src;
+    OpHsv *src;
     int n;
     int i;
     int len;
 
     if (op_get_chr_status_stone(chr) == 0) {
-        n = buf->n;
-        src = buf->data;
+        n = buf->paletteCount;
+        src = buf->colors;
         for (i = 0; i < n; i++) {
-            len = buf->len[i];
+            len = buf->colorCount[i];
             if (len != 0) {
                 src = op_hsv_to_rgba(Ch_ClutGetPtr(chr, i), src, len, a, b, c, d);
             }
@@ -1191,7 +1198,7 @@ void func_002A3D88(u32 *dst, u32 *src, int count, int a3, int t0, int t1, int t2
 {
     u32 *d;
     u32 *s;
-    void *buf;
+    OpHsv *buf;
     int n;
 
     buf = func_002B3888(0x800);
@@ -1213,24 +1220,16 @@ void func_002A3D88(u32 *dst, u32 *src, int count, int a3, int t0, int t1, int t2
     func_002B39C0(0x800);
 }
 
-typedef struct OpHsv {
-    s16 h;
-    s16 s;
-    s16 v;
-    s16 a;
-} OpHsv;
-
-u8 *func_002A3EC8(u8 *dst, void *src, s32 n)
+OpHsv *func_002A3EC8(OpHsv *out, const void *src, s32 n)
 {
-    OpHsv *out = (OpHsv *)dst;
-    u8 *in = src;
+    const u8 *in = src;
     int r, g, b;
     int max, min, d;
     int h, s;
     long i; /* DEBT(TYPE): the counter is decremented as a 64-bit value */
 
     for (i = n; i > 0; i--) {
-        if (*(u32 *)in == 0) {
+        if (*(const u32 *)in == 0) {
             *(u64 *)out = 0;
         } else {
             r = in[0];
@@ -1278,13 +1277,14 @@ u8 *func_002A3EC8(u8 *dst, void *src, s32 n)
         in += 4;
         out++;
     }
-    return (u8 *)out;
+    return out;
 }
 
-u8 *_impl_op_hsv_to_rgba(u8 *dst, void *src_p, long n, int hue_deg, int arg4, int arg5, int arg6) __asm__("op_hsv_to_rgba");
-u8 *_impl_op_hsv_to_rgba(u8 *dst, void *src_p, long n, int hue_deg, int arg4, int arg5, int arg6)
+/* DEBT(TYPE): callers shift the palette count as a word. The loop decrements a 64-bit count. */
+OpHsv *_impl_op_hsv_to_rgba(void *, OpHsv *, long, int, int, int, int) __asm__("op_hsv_to_rgba");
+OpHsv *_impl_op_hsv_to_rgba(void *rgba, OpHsv *src, long n, int hue_deg, int arg4, int arg5, int arg6)
 {
-    OpHsv *src = (OpHsv *)src_p;
+    u8 *dst = rgba;
     long r, g, b;
     long s_ofs = arg4;
     long v_ofs = arg5;
@@ -1381,7 +1381,7 @@ u8 *_impl_op_hsv_to_rgba(u8 *dst, void *src_p, long n, int hue_deg, int arg4, in
             dst[3] = src->a;
         }
     }
-    return (u8 *)src;
+    return src;
 }
 
 void func_002A4318(s32 a, s16 b, void *out) {
