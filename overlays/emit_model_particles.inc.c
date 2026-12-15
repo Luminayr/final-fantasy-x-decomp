@@ -40,9 +40,8 @@ void EMIT_PARTICLES(void) {
     func_002DD270(matrix, matrix, ROTATION);
     func_002DCE38(effect->emitter.matrix, effect->emitter.matrix, matrix);
     /* DEBT(ORDER): Keep effect live across this point. */
-    __asm__("" : "+r"(effect));
+    __asm__ volatile("" : "+r"(effect), "+r"(emitter));
     /* DEBT(ORDER): Keep effect, emitter live across this point. */
-    __asm__("" : "+r"(effect), "+r"(emitter));
     if (--emitter->countdown == 0) {
         float position_scale;
         int i;

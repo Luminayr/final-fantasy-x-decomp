@@ -136,9 +136,8 @@ void SCENE_54A0_FUNC(Obj54A0 *s1_arg, void *a1)
         __asm__("" : "+r"(v1_418), "+r"(a0p), "=m"(sp.flag));
         *(s32 volatile *)&sp.flag = s5_val;
         *(void *volatile *)&u.m.p00 = D_01B00A60;
-        __asm__("" : : "r"(D_01B00A60), "r"(D_01B00A60));
         s5_val = 90;
-        __asm__("" : "+r"(s5_val), "+r"(v1_418) : "m"(u.m.p00));
+        __asm__ volatile("" : "+r"(s5_val), "+r"(v1_418) : "r"(D_01B00A60), "m"(u.m.p00));
         u.m.p04 = v1_418;
         func_01B163C0(a0p);
     }
