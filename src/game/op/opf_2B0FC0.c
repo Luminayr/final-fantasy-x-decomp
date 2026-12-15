@@ -11,7 +11,7 @@
 
 int func_002B0FC0(ScriptThread *thread, int result)
 {
-    register float *base __asm__("$6") = thread->sub->v30; /* DEBT(REG): base in $6 anchors the relative VU loads and stores. */
+    register float *base __asm__("$6") = thread->sub->params[0].xyz; /* DEBT(REG): base in $6 anchors the relative VU loads and stores. */
     register u32 scaleBits __asm__("$3"); /* DEBT(REG): scaleBits in $3 holds the 1/16 scalar transferred to the vector unit. */
     int ret;
     __asm__ volatile("lui %0, 0x3d80" : "=r"(scaleBits));
@@ -32,7 +32,7 @@ void func_002B5978(float *dst, float *src, float s);
 static inline u32 opfAngleBits(const ScriptSub *sub)
 {
     union { float angle; u32 bits; } value;
-    value.angle = sub->v40[2];
+    value.angle = sub->params[1].xyz[2];
     return value.bits;
 }
 
@@ -59,7 +59,7 @@ static inline int opfOrbit(ScriptThread *th, int a1, int relativeHeight)
     ang &= 0xFFF;
     {
         float *sample = &sineTable[ang];
-        radius = sub->v40[0];
+        radius = sub->params[1].xyz[0];
         scale = 0.0625f;
         __asm__ volatile("" : "+r"(sample), "+f"(scale)); /* DEBT(ORDER): Materialize the scale before loading the sine. */
         wave = *sample;
@@ -76,7 +76,7 @@ static inline int opfOrbit(ScriptThread *th, int a1, int relativeHeight)
         float *sample;
         register int ret __asm__("$2"); /* DEBT(REG): Reuse v0 for the return value before writing XYZ. */
         __asm__ volatile("" : "+r"(off)); /* DEBT(ORDER): Compute the cosine offset before loading the height. */
-        height = sub->v40[1];
+        height = sub->params[1].xyz[1];
         __asm__ volatile("" : "+f"(height)); /* DEBT(ORDER): Load height before forming the cosine address. */
         sample = (float *)((u8 *)sineTable + off);
         ret = a1;
@@ -132,7 +132,7 @@ int func_002B1170(ScriptThread *th, int a1)
     sin_tbl = eff_sin_t;
     ang &= 0xFFF;
     off = ang << 2;
-    r = sub->v40[0];
+    r = sub->params[1].xyz[0];
     __asm__ volatile("" : "+f"(r)); /* DEBT(ORDER): Load the radius before computing the sine address. */
     p3 = (float *)((u8 *)sin_tbl + off);
     sc = 0.0625f;
@@ -143,7 +143,7 @@ int func_002B1170(ScriptThread *th, int a1)
     f0 *= r;
     off = ang << 2;
     p3 = (float *)((u8 *)sin_tbl + off);
-    f2 = sub->v40[1];
+    f2 = sub->params[1].xyz[1];
     f0 *= sc;
     f2 *= sc;
     f0 += f1;
@@ -170,7 +170,7 @@ int func_002B1170(ScriptThread *th, int a1)
     f0 += f2;
     VU0_SQRT(bits, f0);
     MIPS_ASM_MTC1(d, bits);
-    f1 = sub->v30[0];
+    f1 = sub->params[0].xyz[0];
     r *= sc;
     f1 *= sc;
     f0 = d + f1;
@@ -193,10 +193,10 @@ static inline int opfCircle(ScriptThread *th, int a1, int xy)
     int sineAxis = xy ? 1 : 0;
     int cosineAxis = xy ? 0 : 2;
     int heightAxis = xy ? 2 : 1;
-    float sineBase = s->v40[sineAxis];
+    float sineBase = s->params[1].xyz[sineAxis];
     float scale = 0.0625f;
-    float cosineBase = s->v40[cosineAxis];
-    float heightBase = s->v40[heightAxis];
+    float cosineBase = s->params[1].xyz[cosineAxis];
+    float heightBase = s->params[1].xyz[heightAxis];
     register float sine __asm__("$f0") = eff_sin_t[ang]; /* DEBT(REG): Use f0 for the sine while the cosine is fetched. */
 
     s->pos[sineAxis] = (sine * radius + sineBase) * scale;
@@ -224,8 +224,8 @@ int opf_sph(ScriptThread *th, int a1)
     u32 z;
 
     op_unit_m(th);
-    func_002B5348(th, th, sub->v30, origin->pos);
-    func_002B5978(point, sub->v40, 0.0625f);
+    func_002B5348(th, th, sub->params[0].xyz, origin->pos);
+    func_002B5978(point, sub->params[1].xyz, 0.0625f);
     func_002B5880(point, th, point);
     q = *(u_long128 *)point;
     __asm__ volatile("sd %1, 0x90(%0)" : : "r"(sub), "r"(q) : "memory");
@@ -288,7 +288,7 @@ int func_002B1500(ScriptThread *th, int a1)
     __asm__ volatile("" : "+r"(dst)); /* DEBT(ORDER): Prepare the destination before either endpoint. */
     start = first->pos;
     end = second->pos;
-    factor = sub->v40;
+    factor = sub->params[1].xyz;
     __asm__ volatile("" : "+r"(start), "+r"(end), "+r"(factor)); /* DEBT(ORDER): Form both addresses before loading the scale. */
     q = opfLerp(factor, start, end);
     opfStorePosition(dst, q);
@@ -307,11 +307,11 @@ int func_002B15B0(ScriptThread *th, int a1)
 
     dst = sub->pos;
     end = target->pos;
-    factor = sub->v40;
+    factor = sub->params[1].xyz;
     __asm__ volatile("" : "+r"(end), "+r"(factor)); /* DEBT(ORDER): Prepare the factor and endpoint before staging XYZ. */
     th->result.vectors[0].x = x;
-    th->result.vectors[0].y = sub->v40[1];
-    th->result.vectors[0].z = sub->v40[2];
+    th->result.vectors[0].y = sub->params[1].xyz[1];
+    th->result.vectors[0].z = sub->params[1].xyz[2];
     __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): Publish all three components before the VU load. */
     q = opfLerp(factor, th->result.values[0], end);
     opfStorePosition(dst, q);

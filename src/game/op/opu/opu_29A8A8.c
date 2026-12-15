@@ -295,24 +295,24 @@ do_reload:
             ScriptSub *sub = &obj0->slots.subs[slot];
             if (pad[0] & 0x20) {
                 p3 = pad[3];
-                if (p3 & 0x8000) sub->v40[0] -= 8.0f;
-                if (p3 & 0x2000) sub->v40[0] += 8.0f;
-                if (p3 & 0x1000) sub->v40[1] -= 8.0f;
-                if (p3 & 0x4000) sub->v40[1] += 8.0f;
-                if (p3 & 0x0004) sub->v40[2] -= 8.0f;
-                if (p3 & 0x0008) sub->v40[2] += 8.0f;
-                if (p3 & 0x0001) sub->f4C -= 8.0f;
-                if (p3 & 0x0002) sub->f4C += 8.0f;
+                if (p3 & 0x8000) sub->params[1].xyz[0] -= 8.0f;
+                if (p3 & 0x2000) sub->params[1].xyz[0] += 8.0f;
+                if (p3 & 0x1000) sub->params[1].xyz[1] -= 8.0f;
+                if (p3 & 0x4000) sub->params[1].xyz[1] += 8.0f;
+                if (p3 & 0x0004) sub->params[1].xyz[2] -= 8.0f;
+                if (p3 & 0x0008) sub->params[1].xyz[2] += 8.0f;
+                if (p3 & 0x0001) sub->params[1].w -= 8.0f;
+                if (p3 & 0x0002) sub->params[1].w += 8.0f;
             }
             if (pad[0] & 0x10) {
-                if (pad[3] & 0x8000) sub->v30[0] -= 16.0f;
-                if (pad[3] & 0x2000) sub->v30[0] += 16.0f;
-                if (pad[3] & 0x1000) sub->v30[1] -= 16.0f;
-                if (pad[3] & 0x4000) sub->v30[1] += 16.0f;
-                if (pad[3] & 0x0004) sub->v30[2] -= 16.0f;
-                if (pad[3] & 0x0008) sub->v30[2] += 16.0f;
-                if (pad[3] & 0x0001) sub->f3C -= 16.0f;
-                if (pad[3] & 0x0002) sub->f3C += 16.0f;
+                if (pad[3] & 0x8000) sub->params[0].xyz[0] -= 16.0f;
+                if (pad[3] & 0x2000) sub->params[0].xyz[0] += 16.0f;
+                if (pad[3] & 0x1000) sub->params[0].xyz[1] -= 16.0f;
+                if (pad[3] & 0x4000) sub->params[0].xyz[1] += 16.0f;
+                if (pad[3] & 0x0004) sub->params[0].xyz[2] -= 16.0f;
+                if (pad[3] & 0x0008) sub->params[0].xyz[2] += 16.0f;
+                if (pad[3] & 0x0001) sub->params[0].w -= 16.0f;
+                if (pad[3] & 0x0002) sub->params[0].w += 16.0f;
             }
         }
     }
@@ -1308,14 +1308,14 @@ u16 *func_0029CBD0(ScriptThread *arg0, u16 *pc)
     case 0:
         func_002B5978(th->result.values[0], sub->pos, 1.0f);
         if (s1 == 0) {
-            func_002B5978(th->result.values[1], sub->v30, 0.0625f);
+            func_002B5978(th->result.values[1], sub->params[0].xyz, 0.0625f);
         } else {
             func_002B5978(th->result.values[1], opus_no_get(&th->pool, sub, s1)->pos, 1.0f);
         }
         MsCameraSetRect(cam, 1, th->result.values[0]);
         MsCameraSetRect(cam, 0, th->result.values[1]);
-        MsCameraSetRoll(cam, sub->f4C * 3.141592f * 0.00048828125f);
-        MsCameraSetScrDpt(cam, sub->f3C + 1024.0f);
+        MsCameraSetRoll(cam, sub->params[1].w * 3.141592f * 0.00048828125f);
+        MsCameraSetScrDpt(cam, sub->params[0].w + 1024.0f);
         break;
     case 1:
         func_001CB798(0);
@@ -1341,11 +1341,11 @@ u16 *func_0029CBD0(ScriptThread *arg0, u16 *pc)
         break;
     case 4:
         MsCameraGetPosNow(1, sub->pos);
-        func_002B5978(sub->v40, sub->pos, 16.0f);
+        func_002B5978(sub->params[1].xyz, sub->pos, 16.0f);
         break;
     case 5:
         MsCameraGetPosNow(0, sub->pos);
-        func_002B5978(sub->v40, sub->pos, 16.0f);
+        func_002B5978(sub->params[1].xyz, sub->pos, 16.0f);
         break;
     case 6: {
         register float d __asm__("$f1") = (s16)pc[1]; /* DEBT(REG): convert the depth operand in f1 before adding the bias */
@@ -1362,11 +1362,11 @@ u16 *func_0029CBD0(ScriptThread *arg0, u16 *pc)
     case 7:
         func_002B5978(th->result.values[0], sub->pos, 1.0f);
         if (s1 == 0) {
-            func_002B5978(th->result.values[1], sub->v30, 0.0625f);
+            func_002B5978(th->result.values[1], sub->params[0].xyz, 0.0625f);
         } else {
             func_002B5978(th->result.values[1], opus_no_get(&th->pool, sub, s1)->pos, 1.0f);
         }
-        func_001AA360(th->result.values[1], th->result.values[0], sub->f3C + 1024.0f, sub->f4C * 3.141592f * 0.00048828125f);
+        func_001AA360(th->result.values[1], th->result.values[0], sub->params[0].w + 1024.0f, sub->params[1].w * 3.141592f * 0.00048828125f);
         break;
     case 8:
         func_001AA3A8();
@@ -1595,11 +1595,11 @@ u16 *func_0029D4D8(ScriptThread *th, u16 *pc)
     case 0x0000:
         other = opus_no_get(&th->pool, sub, (s16)pc[1]);
         pc += 2;
-        sub->v40[2] = op_deg_get(sub->v40, sub->v40[0], sub->v40[2], other->v40[0], other->v40[2]);
+        sub->params[1].xyz[2] = op_deg_get(sub->params[1].xyz, sub->params[1].xyz[0], sub->params[1].xyz[2], other->params[1].xyz[0], other->params[1].xyz[2]);
         break;
     case 0x1000:
         sub->updateSelector = 0;
-        func_002B5978(sub->v40, sub->pos, 16.0f);
+        func_002B5978(sub->params[1].xyz, sub->pos, 16.0f);
         pc += 2;
         break;
     }
@@ -1737,13 +1737,13 @@ u16 *func_0029D8B8(ScriptThread *th, u16 *pc) {
 
     switch (op) {
     case 0:
-        a = (int)sub->v30[1];
+        a = (int)sub->params[0].xyz[1];
         pc += 2;
         f1 = (a + 0x400) & 0xFFF;
-        f0 = sub->v30[2];
+        f0 = sub->params[0].xyz[2];
         f1 = f1 * 0.000244140625f * 360.0f - 90.0f;
         f0 += func_002B3DB0(10.0f);
-        func_001149A8(chr, sub->v30[0] * 0.00390625f, f1, f0);
+        func_001149A8(chr, sub->params[0].xyz[0] * 0.00390625f, f1, f0);
         break;
     case 1:
         func_00114968(chr, 0);

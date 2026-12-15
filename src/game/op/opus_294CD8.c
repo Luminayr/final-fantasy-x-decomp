@@ -173,7 +173,7 @@ vu:
         u32 t;
         u32 i;
 
-        a3 = (u8 *)sub->v30;
+        a3 = (u8 *)sub->params[0].xyz;
         pb = &sub->flags.mode;
         /* DEBT(ORDER): Materialize the vector and flag addresses before the VU block. */
         __asm__ volatile("" : "+r"(a3), "+r"(pb));
@@ -769,9 +769,9 @@ void func_00295C50(ScriptSub *b) {
 /* DEBT(CAST): copy each vector and its fourth component with a single quadword load and store. */
 void func_00295CA0(OpusPool *p, ScriptSub *b, ScriptSub *parent)
 {
-    *(u_long128 *)b->v30 = *(u_long128 *)parent->v30;
+    OPUS_PARAM_QUAD(b->params[0]) = OPUS_PARAM_QUAD(parent->params[0]);
     b->parentIndex = (u32)((u8 *)parent - (u8 *)p->slots.subs) / sizeof(*parent);
-    *(u_long128 *)b->v40 = *(u_long128 *)parent->v40;
+    OPUS_PARAM_QUAD(b->params[1]) = OPUS_PARAM_QUAD(parent->params[1]);
     *(u_long128 *)b->pos = *(u_long128 *)parent->pos;
     b->resourceIndex = parent->resourceIndex;
     b->effectIndex = parent->effectIndex;

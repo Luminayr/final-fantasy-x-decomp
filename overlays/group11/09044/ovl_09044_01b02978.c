@@ -67,12 +67,12 @@ void func_01B02978(P3EdgeOwner *th, ScriptSub *sub, P3Edge *ed, float *pos, P3Ed
     zval = 0xFFFFFF;
     {
         /* DEBT(REG): Convert the second vertex alpha from f0 before loading the first alpha. */
-        register float f4c __asm__("$f0") = sub->f4C;
+        register float f4c __asm__("$f0") = sub->params[1].w;
         float f48;
         a1 = (int)f4c;
         pkt->w60 = ((u8 *)sub)[0xC2];
         c80 = 0x80;
-        f48 = sub->v40[2];
+        f48 = sub->params[1].xyz[2];
         a0 = (int)f48;
     }
     px = pos[0];

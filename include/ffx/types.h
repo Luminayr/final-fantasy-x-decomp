@@ -5012,6 +5012,13 @@ enum {
     OPUS_SKIP_POSITION_UPDATE = 4
 };
 
+/* Commands address individual floats and packed words. Slot inheritance
+ * copies all four lanes, including each draw mode's scalar parameter. */
+typedef struct OpusParameterVector {
+    float xyz[3];
+    float w;
+} __attribute__((aligned(16))) OpusParameterVector;
+
 /* Each slot is allocated and cleared in 0x100-byte units. */
 typedef struct ScriptSub {
     OpusTaskPCs tasks;
@@ -5025,10 +5032,7 @@ typedef struct ScriptSub {
     u8 resourceIndex;           /* selects OpusPool.resources and scopes slot serials */
     u8 pad1F[1];
     u16 *returnPc[OPUS_TASK_COUNT]; /* one saved return address per task */
-    float v30[3];               /* NAME guess: vectors/angles handed to the 0x1A7840 family by func_0029CBD0 */
-    float f3C;
-    float v40[3];
-    float f4C;
+    OpusParameterVector params[2]; /* 0x30 and 0x40, advanced by value on each tick */
     float value[2][4];          /* opu_s_div computes steps toward zero */
     float step[2][4];
     float pos[4];
@@ -5041,7 +5045,7 @@ typedef struct ScriptSub {
         u16 *p;
         u16 operands[2];
         s16 *drawArgs;
-        s8 drawModes[2];        /* f3C and f4C control scale, alpha or UV offsets */
+        s8 drawModes[2];        /* the two w lanes control scale, alpha or UV offsets */
         struct OppAnimList *animations;
         struct MdcBreakWork *breakWork;
         u32 trailColor;

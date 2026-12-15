@@ -160,7 +160,7 @@ void opp_anm(ScriptThread *thread, OpusPool *b)
     }
     switch (c) {
     case 1:
-        f0 = sub->f3C;
+        f0 = sub->params[0].w;
         break;
     case 2:
         ANM_CLAMP_BYTE(sub, 0x3C, dst)
@@ -168,7 +168,7 @@ void opp_anm(ScriptThread *thread, OpusPool *b)
     }
     switch (t[1]) {
     case 1:
-        f0 = sub->f4C;
+        f0 = sub->params[1].w;
         break;
     case 2:
         ANM_CLAMP_BYTE(sub, 0x4C, dst)
@@ -184,7 +184,7 @@ void opp_anm(ScriptThread *thread, OpusPool *b)
     m80b = m80;
     op_unit_m_scale(m80, f0 * 0.000244140625f);
     if (t[2] != 0) {
-        func_002B52C0(m80, m80, sub->v30);
+        func_002B52C0(m80, m80, sub->params[0].xyz);
     } else if (rot != 0.0f) {
         op_rot_m_z((Vec4 *)m80, (Vec4 *)m80, rot);
     }
@@ -202,9 +202,9 @@ void opp_anm(ScriptThread *thread, OpusPool *b)
         float x = thread->m80[3][0];
         float y = thread->m80[3][1];
         float z = thread->m80[3][2];
-        thread->m80[3][0] = x + sub->v30[0] * k;
-        thread->m80[3][1] = y + sub->v30[1] * k;
-        thread->m80[3][2] = z + sub->v30[2] * k;
+        thread->m80[3][0] = x + sub->params[0].xyz[0] * k;
+        thread->m80[3][1] = y + sub->params[0].xyz[1] * k;
+        thread->m80[3][2] = z + sub->params[0].xyz[2] * k;
     }
     m2C0 = (u8 *)thread->m2C0;
     {
@@ -435,12 +435,12 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
     if (cnt == 0) {
         return;
     }
-    f3 = sub->v30[0];
+    f3 = sub->params[0].xyz[0];
     a2 = (s32)f3;
     if (a2 <= 0) {
         return;
     }
-    a1 = (s32)sub->f4C;
+    a1 = (s32)sub->params[1].w;
     {
         s32 nv = a2 - a1;
         sp.n = nv;
@@ -468,7 +468,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
         w = (OppTrailDrawState *)(th->scratch.bytes + 0x40);
         dv = res->capacity;
         x -= cnt;
-        s = sub->v30[1];
+        s = sub->params[0].xyz[1];
         x += 1;
         k = 0.00390625f;
         x &= 0xFFFF;
@@ -489,16 +489,16 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
         } else {
             dt = zero;
         }
-        f1 = other->f3C;
+        f1 = other->params[0].w;
         fa = (float)a1;
-        f0 = sub->f3C;
+        f0 = sub->params[0].w;
         e4 = sub->data.draw.playback.yodare.phase;
         f1 -= f0;
         w->phase = e4;
         f1 /= f3;
         w->scaleStep = f1;
         f1 *= fa;
-        f0 = other->f3C;
+        f0 = other->params[0].w;
         f0 -= f1;
         w->scale = f0;
     }
@@ -658,7 +658,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
             i += 1;
             sp.i = i;
             ACD_SEQ();
-            f2 = sub->v30[2];
+            f2 = sub->params[0].xyz[2];
             f0 = w->scale;
             MIPS_CVT_W_S(f3t, f2);
             MIPS_MFC1(sh, f3t);
@@ -819,7 +819,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         YOD_SEQ();
         f1 = (float)(s32)c;
         f2 = 0.0625f;
-        f0 = sub->f4C;
+        f0 = sub->params[1].w;
         YOD_SEQ();
         o = YOD_V(ScriptSub *, sp.other);
         s3 = &res->points[2 * c - 1];
@@ -828,7 +828,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         f12 = 0.00390625f;
         idx = res->head;
         YOD_SEQ();
-        o40 = (u8 *)o->v40;
+        o40 = (u8 *)o->params[1].xyz;
         YOD_SEQ();
         base = res->points;
         t = 0.0f;
@@ -871,7 +871,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
             ScriptSub *o = YOD_V(ScriptSub *, sp.other);
             events = &sub->flags.events;
             a1 = res->capacity;
-            f3 = o->v30[0];
+            f3 = o->params[0].xyz[0];
         }
         do {
             u32 v;
@@ -915,7 +915,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         register ScriptSub *o __asm__("$3") = YOD_V(ScriptSub *, sp.other); /* DEBT(REG): Retain the linked slot across the intervening scalar loads. */
         events = &sub->flags.events;
         a1 = res->capacity;
-        f3 = o->v30[0];
+        f3 = o->params[0].xyz[0];
     }
     {
         u32 v;
@@ -936,7 +936,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         if (c1 <= 0) {
             return;
         }
-        c0 = (s32)sp.other->f4C;
+        c0 = (s32)sp.other->params[1].w;
         {
             s32 nv = c1 - c0;
             sp.n = nv;
@@ -964,7 +964,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
             k = 0.0625f;
             __asm__ volatile("" : "+f"(k)); /* DEBT(ORDER): Prepare the unit conversion before the point lookup. */
             s3 = TRAIL_POINT_AT(base, x);
-            f0 = o->v30[1];
+            f0 = o->params[0].xyz[1];
             w = (OppTrailDrawState *)(th->scratch.bytes + 0x40);
             zero = 0.0f;
             __asm__ volatile("" : "+f"(zero)); /* DEBT(ORDER): Prepare zero before dividing the distance. */
@@ -981,15 +981,15 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
             }
             o2 = sp.other;
             fa = (float)c0;
-            f1 = sub->f3C;
-            f0 = o2->f3C;
+            f1 = sub->params[0].w;
+            f0 = o2->params[0].w;
             e4 = sub->data.draw.playback.yodare.phase;
             f1 -= f0;
             w->phase = e4;
             f1 /= f3;
             w->scaleStep = f1;
             f1 *= fa;
-            f0 = sub->f3C;
+            f0 = sub->params[0].w;
             f0 -= f1;
             w->scale = f0;
             {
@@ -1161,7 +1161,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
                 register s32 sh2 __asm__("$2"); /* DEBT(REG): Reuse v0 for twice the phase step. */
                 o = YOD_V(ScriptSub *, sp.other);
                 t += dt;
-                f2 = o->v30[2];
+                f2 = o->params[0].xyz[2];
                 YOD_SEQ();
                 sp.pkt = rv;
                 MIPS_CVT_W_S(f3t, f2);
@@ -1292,9 +1292,9 @@ void opp_dtt(ScriptThread *th, OpusPool *b)
     w->pos[3] = one;
     *(u_long128 *)w->pos = q;
     op_unit_m(th->result.values[0]);
-    func_002B52C0(th, th, sub->v30);
+    func_002B52C0(th, th, sub->params[0].xyz);
     MMI_SQ_ZERO(0x40, th);
-    th->m40[0][2] = sub->f4C * k;
+    th->m40[0][2] = sub->params[1].w * k;
     func_002B5880(m40, &th->result.vectors[0], m40);
     MMI_SQ_ZERO(0xB0, th);
     func_002B5880(&th->result.vectors[0], m80, m40);
@@ -1335,11 +1335,11 @@ void opp_dtt(ScriptThread *th, OpusPool *b)
         f3 = th->result.vectors[0].z;
         w->offset[3] = 0.0f;
         w->offset[2] = f3;
-        f0 = sub->f3C;
+        f0 = sub->params[0].w;
         f2 *= f0;
         f2 *= f4;
         w->width = f2;
-        f0 = sub->f3C;
+        f0 = sub->params[0].w;
         f1 *= f0;
         f1 *= f4;
         w->height = f1;

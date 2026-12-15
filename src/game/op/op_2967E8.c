@@ -1809,7 +1809,7 @@ void func_00299860(Chr *key, float *src, int unused1, int unused2)
 
                 b = func_002A0820(D_0054D5E8[0], se->sub, op_oef2_obj_a_get(D_00703E28, 0, 0x20), 1);
                 if (b != 0) {
-                    func_002B5978(b->v40, src, 16.0f);
+                    func_002B5978(b->params[1].xyz, src, 16.0f);
                 }
             }
         }

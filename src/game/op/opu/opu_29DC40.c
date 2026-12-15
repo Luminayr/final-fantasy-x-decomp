@@ -348,11 +348,11 @@ u16 *func_0029E8F0(ScriptThread *th, u16 *pc)
         jtbl_00373518[sub->updateSelector](th, pc);
         break;
     case 0x1000:
-        opusClearXYZ(sub->v40);
+        opusClearXYZ(sub->params[1].xyz);
         jtbl_00373518[sub->updateSelector](th, pc);
         break;
     case 0x2000:
-        opusClearXYZ(sub->v30);
+        opusClearXYZ(sub->params[0].xyz);
         jtbl_00373518[sub->updateSelector](th, pc);
         break;
     case 0x4000:
@@ -378,7 +378,7 @@ u16 *opu_v_get(ScriptThread *th, u16 *pc)
     ScriptSub *sub = th->sub;
     ScriptSub *tgt = opus_no_get(&th->pool, sub, (s16)pc[2]);
     s16 op = pc[1];
-    int ofs = (op & 7) * sizeof(Vec4) + offsetof(ScriptSub, v30);
+    int ofs = (op & 7) * sizeof(Vec4) + offsetof(ScriptSub, params);
     int *src = (int *)((char *)tgt + ofs);
     int *dst = (int *)((char *)sub + ofs);
     s16 fx;
@@ -428,7 +428,7 @@ u16 *opu_v_en(ScriptThread *th, u16 *pc)
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
         func_002A06A0(sub->characterId, th->result.values[0]);
-        func_002B5978(sub->v40, th->result.values[0], 16.0f);
+        func_002B5978(sub->params[1].xyz, th->result.values[0], 16.0f);
         break;
     case 0x1000:
         h = func_002965F8(sub->characterId, th->inBattle) * 0.5f;
@@ -440,17 +440,17 @@ u16 *opu_v_en(ScriptThread *th, u16 *pc)
         opus_get_bone_vertex(&th->result.vectors[1], owu_chr_hd[sub->characterId], 0x8003);
         th->result.vectors[0].x = th->result.vectors[1].x;
         th->result.vectors[0].z = th->result.vectors[1].z;
-        func_002B5978(sub->v40, th->result.values[0], 16.0f);
+        func_002B5978(sub->params[1].xyz, th->result.values[0], 16.0f);
         break;
     case 0x2000:
         func_002967E8(th, pc);
         opus_v_en_all(&owu_eff_status[sub->effectIndex], th->result.values[0], 0);
-        func_002B5978(sub->v40, th->result.values[0], 16.0f);
+        func_002B5978(sub->params[1].xyz, th->result.values[0], 16.0f);
         break;
     case 0x3000:
         func_002967E8(th, pc);
         MsGetChrBtlPos(sub->characterId, th->result.values[0]);
-        func_002B5978(sub->v40, th->result.values[0], 16.0f);
+        func_002B5978(sub->params[1].xyz, th->result.values[0], 16.0f);
         break;
     case 0x4000:
         func_002A06A0(sub->characterId, th->result.values[0]);
@@ -458,26 +458,26 @@ u16 *opu_v_en(ScriptThread *th, u16 *pc)
         if (_opu_func_002966E8(sub->characterId) != 0) {
             th->result.vectors[0].y += h;
         }
-        func_002B5978(sub->v40, th->result.values[0], 16.0f);
+        func_002B5978(sub->params[1].xyz, th->result.values[0], 16.0f);
         break;
     case 0x5000:
         func_002967E8(th, pc);
         opus_v_en_all(&owu_eff_status[sub->effectIndex], th->result.values[0], 1);
-        func_002B5978(sub->v40, th->result.values[0], 16.0f);
+        func_002B5978(sub->params[1].xyz, th->result.values[0], 16.0f);
         break;
     case 0x6000:
     case 0x7000:
         bone = (th->flags & 0x1000) ? 0x11 : 0x10;
         opus_get_bone_vertex(&th->result.vectors[0], owu_chr_hd[sub->characterId], bone | 0x8000);
-        func_002B5978(sub->v40, th->result.values[0], 16.0f);
+        func_002B5978(sub->params[1].xyz, th->result.values[0], 16.0f);
         break;
     case 0x8000:
         func_002967E8(th, pc);
         opus_v_chara_all(th->result.values[0]);
-        func_002B5978(sub->v40, th->result.values[0], 16.0f);
+        func_002B5978(sub->params[1].xyz, th->result.values[0], 16.0f);
         break;
     }
-    func_002B5978(sub->pos, sub->v40, 0.0625f);
+    func_002B5978(sub->pos, sub->params[1].xyz, 0.0625f);
     return pc + 1;
 }
 
@@ -505,7 +505,7 @@ u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
         pc += 1;
         break;
     case 0x2000:
-        dir = func_002A0660(sub->v30[1]);
+        dir = func_002A0660(sub->params[0].xyz[1]);
         _opu_opus_set_chr_dirf(sub->characterId, func_002ED038(dir));
         pc += 1;
         break;
@@ -602,7 +602,7 @@ u16 *func_0029F208(ScriptThread *th, u16 *pc)
     OpusPool *pool = &th->pool;
     ScriptSub *a = opus_no_get(pool, sub, (s16)pc[1]);
     ScriptSub *b = opus_no_get(pool, sub, (s16)pc[2]);
-    float *factor = sub->v40;
+    float *factor = sub->params[1].xyz;
 
     VU0_LERP3_256(sub->pos, a->pos, b->pos, factor);
     return pc + 3;
@@ -628,7 +628,7 @@ u16 *func_0029F2B8(ScriptThread *th, u16 *pc)
         pc += 4;
         {
             u8 *base = OPUS_BYTES_AT(sub, idx * (int)sizeof(float));
-            weight = *OPUS_FLOAT_AT(base, offsetof(ScriptSub, v30));
+            weight = *OPUS_FLOAT_AT(base, offsetof(ScriptSub, params));
         }
         break;
     }
@@ -697,17 +697,17 @@ u16 *opu_r_en(ScriptThread *th, u16 *pc)
     dir = func_002A0618(th->result.vectors[0].x);
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
-        sub->v30[1] = dir;
-        sub->v30[0] = 0.0f;
-        sub->v30[2] = 0.0f;
+        sub->params[0].xyz[1] = dir;
+        sub->params[0].xyz[0] = 0.0f;
+        sub->params[0].xyz[2] = 0.0f;
         pc += 1;
         break;
     case 0x1000:
-        sub->v40[2] = dir;
+        sub->params[1].xyz[2] = dir;
         pc += 1;
         break;
     case 0x2000:
-        sub->v30[1] = dir;
+        sub->params[0].xyz[1] = dir;
         pc += 1;
         break;
     case 0x3000:
@@ -797,12 +797,12 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
         func_002967E8(th, pc);
         pc += 1;
         func_001AF2E8(th);
-        sub->v40[1] = th->result.vectors[0].y * 16.0f;
+        sub->params[1].xyz[1] = th->result.vectors[0].y * 16.0f;
         sub->pos[1] = th->result.vectors[0].y;
         break;
     case 0x1000:
         {
-            u8 *base = (u8 *)sub->v30;
+            u8 *base = (u8 *)sub->params[0].xyz;
             float *dst;
             dst = (float *)(base + ((s16)pc[1] << 2));
             y = func_002965F8(sub->characterId, th->inBattle);
@@ -847,7 +847,7 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
             *q1 += th->translation[1];
             *q2 += th->translation[2];
             pc += sizeof(*cmd) / sizeof(*pc);
-            func_002B5978(sub->pos, sub->v40, 0.0625f);
+            func_002B5978(sub->pos, sub->params[1].xyz, 0.0625f);
         }
         break;
     case 0x4000:
@@ -855,7 +855,7 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
         pc += 1;
         y = MsGetChrBtlPosHeight(sub->characterId);
         sub->pos[1] = y;
-        sub->v40[1] = y * 16.0f;
+        sub->params[1].xyz[1] = y * 16.0f;
         break;
     case 0x5000:
         {
@@ -894,14 +894,14 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
             *(u32 *)&sub->pos[2] = w;
             __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): store Z before preparing the scale argument. */
             pc += 1;
-            func_002B5978(sub->v40, th->result.values[0], 16.0f);
+            func_002B5978(sub->params[1].xyz, th->result.values[0], 16.0f);
         }
         break;
     case 0x7000:
         pc += 1;
         y = Sg_GetSuimen();
         sub->pos[1] = y;
-        sub->v40[1] = y * 16.0f;
+        sub->params[1].xyz[1] = y * 16.0f;
         break;
     case 0x8000:
         {
@@ -988,7 +988,7 @@ u16 *opu_v_scale(ScriptThread *th, u16 *pc)
     }
     switch ((s16)(th->flags & 0x1000)) {
     case 0x0000:
-        v = sub->v30;
+        v = sub->params[0].xyz;
         for (i = 0; i < 8; i++, v++) {
             if (mask & 1) {
                 *v *= s;
@@ -997,7 +997,7 @@ u16 *opu_v_scale(ScriptThread *th, u16 *pc)
         }
         break;
     case 0x1000:
-        v = sub->v40;
+        v = sub->params[1].xyz;
         s *= 16.0f;
         mask >>= 4;
         for (i = 0; i < 3; i++, v++) {
@@ -1126,26 +1126,26 @@ u16 *func_002A0010(ScriptThread *th, u16 *pc)
     switch ((s16)th->flags & 0xF000) {
     case 0x0000: {
         int idx;
-        float *v30;
+        float *operands;
         op_unit_m(th->result.values[0]);
         th->m80[0][0] = func_002B3DB0(4096.0f);
         th->m80[0][1] = func_002B3DB0(4096.0f);
         th->m80[0][2] = func_002B3DB0(4096.0f);
-        func_002B5348(th->result.values[0], th->result.values[0], th->m80, sub->v40);
+        func_002B5348(th->result.values[0], th->result.values[0], th->m80, sub->params[1].xyz);
         idx = pc[1] & 0xF;
-        v30 = sub->v30;
+        operands = OPUS_FLOAT_AT(sub, offsetof(ScriptSub, params));
         MMI_SQ_ZERO(0x90, th);
-        th->m80[1][2] = v30[idx];
+        th->m80[1][2] = operands[idx];
         pc += 2;
-        func_002B5880((Vec4 *)sub->v40, &th->result.vectors[0], (const Vec4 *)th->m80[1]);
-        func_002B5978(sub->pos, sub->v40, 0.0625f);
+        func_002B5880((Vec4 *)&sub->params[1], &th->result.vectors[0], (const Vec4 *)th->m80[1]);
+        func_002B5978(sub->pos, sub->params[1].xyz, 0.0625f);
         break;
     }
     case 0x1000:
-        th->result.vectors[0].x = func_002B3DB0(sub->v30[0]) + sub->v40[0];
+        th->result.vectors[0].x = func_002B3DB0(sub->params[0].xyz[0]) + sub->params[1].xyz[0];
         pc += 1;
-        th->result.vectors[0].y = func_002B3DB0(sub->v30[1]) + sub->v40[1];
-        th->result.vectors[0].z = func_002B3DB0(sub->v30[2]) + sub->v40[2];
+        th->result.vectors[0].y = func_002B3DB0(sub->params[0].xyz[1]) + sub->params[1].xyz[1];
+        th->result.vectors[0].z = func_002B3DB0(sub->params[0].xyz[2]) + sub->params[1].xyz[2];
         func_002B5978(sub->pos, th->result.values[0], 0.0625f);
         break;
     case 0x2000: {
@@ -1170,11 +1170,11 @@ u16 *func_002A0010(ScriptThread *th, u16 *pc)
         VU0_LQC2(30, 0, th);
         VU0_OP("vadd.xyz $vf31, $vf30, $vf31");
         VU0_QMFC2_NI(v, 31);
-        *(u64 *)sub->v40 = v;
+        *(u64 *)&sub->params[1] = v;
         __asm__ volatile("pexew %0, %1" : "=r"(v32) : "r"(v));
-        *(u32 *)&sub->v40[2] = v32;
+        *(u32 *)&sub->params[1].xyz[2] = v32;
         __asm__ volatile("" : : : "memory");
-        func_002B5978(sub->pos, sub->v40, 0.0625f);
+        func_002B5978(sub->pos, sub->params[1].xyz, 0.0625f);
         pc += 8;
         break;
     }
@@ -1216,8 +1216,8 @@ u16 *opu_v_2d(ScriptThread *th, u16 *pc)
         MMI_SQ_ZERO(0x0, th);
         pc += 2;
         func_002B58B0((u_long128 *)th->result.words, (const Vec4 *)th->mC0, &th->result.vectors[0]);
-        sub->pos[0] = (float)((projected[0] - 0x8000) >> 4) * sub->v40[0] * 0.00390625f;
-        sub->pos[1] = (float)((projected[1] - 0x8000) >> 4) * sub->v40[0] * 0.00390625f;
+        sub->pos[0] = (float)((projected[0] - 0x8000) >> 4) * sub->params[1].xyz[0] * 0.00390625f;
+        sub->pos[1] = (float)((projected[1] - 0x8000) >> 4) * sub->params[1].xyz[0] * 0.00390625f;
     }
     return pc;
 }

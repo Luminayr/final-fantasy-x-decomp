@@ -669,7 +669,7 @@ u16 *func_002A81D0(ScriptThread *th, u16 *pc)
 
     switch (((s16)th->flags & 0xF000) >> 12) {
     case 0: {
-        u16 n = (int)sub->v40[0];
+        u16 n = (int)sub->params[1].xyz[0];
         int sz;
         OpWeaponTrail *p;
 
@@ -1367,7 +1367,7 @@ u16 *opu_et_etc(ScriptThread *th, u16 *pc)
         break;
     case 3:
         MMI_SQ_ZERO(0, th);
-        th->result.vectors[0].y = sub->v30[1];
+        th->result.vectors[0].y = sub->params[0].xyz[1];
         pc += 2;
         op_et_weapon_effect_on(sub->characterId, sub->pos, th);
         break;
@@ -1522,8 +1522,8 @@ u16 *opu_mdmap(ScriptThread *th, u16 *pc)
         break;
     case 0x1000:
         pc += 1;
-        op_unit_m_scale(th->m80, sub->f3C * (1.0f / 1024));
-        func_002B5348(th->m80, th->m80, sub->v30, sub->pos);
+        op_unit_m_scale(th->m80, sub->params[0].w * (1.0f / 1024));
+        func_002B5348(th->m80, th->m80, sub->params[0].xyz, sub->pos);
         func_002B56D8(th->m80, opus_local_get(th, sub), th->m80);
         func_002B56D8(th->mC0, th->m2C0, th->m80);
         op_md_draw_map_test((OmdH *)0x6800000, th->mC0, (void *)0x1F00000);
@@ -1720,8 +1720,8 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
         m = opus_local_get(th, sub);
         op_m_copy(p->local, m);
         func_002DD610(p->projection, 512.0f, 0.8f, 0.87285f,
-                      sub->v40[0] + 2048.0f,
-                      sub->v40[1] + 2048.0f,
+                      sub->params[1].xyz[0] + 2048.0f,
+                      sub->params[1].xyz[1] + 2048.0f,
                       1.0f, 16777215.0f, 1.0f, 65536.0f);
         func_002B2E10(op_ota_encount1_draw, p, (void *)(s32)th->slotIndex, 1);
         break;
@@ -1876,7 +1876,7 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, EncGrid *p_arg)
         h8 = sub->data.draw.mode.drawId;
         *(volatile u16 *)&ctx->drawId = h8;
         *(volatile u64 *)&ctx->uv.packed = 0;
-        sc = sub->f3C * k_sc;
+        sc = sub->params[0].w * k_sc;
         *(volatile u32 *)&ctx->flags = sub->data.draw.flags;
         rz = sub->value[0][2];
         {
@@ -1896,7 +1896,7 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, EncGrid *p_arg)
         }
         op_unit_m_scale(m40, sc);
     }
-    *(volatile float *)&th->m40[1][1] *= sub->f4C * (1.0f / 256.0f);
+    *(volatile float *)&th->m40[1][1] *= sub->params[1].w * (1.0f / 256.0f);
     __asm__("" : "+r"(grid) : "m"(*(volatile float *)&th->m40[1][1])); /* DEBT(ORDER): finish scaling before loading grid dimensions */
 
     span = grid->width << 6;
@@ -2018,8 +2018,8 @@ void func_002B2730(s32);void op_ota_encount1_draw(void *arg0, void *slot)
         s16 c511 = 0x1FF;
         register s16 c1 __asm__("$6") = 1; /* DEBT(REG): reuse a2 for the minimum X and Y coordinates */
         float f4C;
-        *(volatile u8 *)&request->baseLevel = (s32)(source->f3C * 0.5f);
-        f4C = *(volatile float *)&source->f4C;
+        *(volatile u8 *)&request->baseLevel = (s32)(source->params[0].w * 0.5f);
+        f4C = *(volatile float *)&source->params[1].w;
         *(volatile s16 *)&request->right = c511;
         f4C *= 0.5f;
         *(volatile s16 *)&request->top = c1;
@@ -2108,7 +2108,7 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
         f9 = 0.0f;
         __asm__ volatile("" : "+f"(f9));
         a4 = t & 0xFFF;
-        f8 = A->v30[0];
+        f8 = A->params[0].xyz[0];
         a4 <<= 2;
         __asm__ volatile("" : "+r"(a4));
         ps = (float *)((u8 *)eff_sin_t + po);
@@ -2126,7 +2126,7 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
                 pa->y = c;
             }
             pa++;
-            f8 += A->v30[1];
+            f8 += A->params[0].xyz[1];
             f9 += f8;
         }
     }
@@ -2141,14 +2141,14 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
         /* DEBT(FAKE): the table address is materialised again here (not shared with the first loop) */
         /* DEBT(ORDER): empty asm statements keep the statement order of the original */
         MIPS_LUI_HI(hi, eff_sin_t);
-        f9 = B->v40[0];
-        f8 = B->v40[1];
+        f9 = B->params[1].xyz[0];
+        f8 = B->params[1].xyz[1];
         __asm__ volatile("" : "+f"(f8));
         MIPS_ADDIU_LO(sinb, hi, eff_sin_t);
         __asm__ volatile("" : "+r"(sinb), "+r"(vertexOffset)); /* DEBT(FAKE): keeps out + vertexOffset from being shared across the sections */
-        g3 = B->v30[0];
+        g3 = B->params[0].xyz[0];
         i = 0;
-        g4 = B->v30[1];
+        g4 = B->params[0].xyz[1];
         base = (u8 *)out + vertexOffset;
         __asm__ volatile("" : "+r"(base));
         for (; i < ENC_RING_POINTS; i++) {
@@ -2184,8 +2184,8 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
                 q->w = one;
                 q += ENC_RING_POINTS;
             }
-            f8 += B->v40[2];
-            g4 += B->v30[2];
+            f8 += B->params[1].xyz[2];
+            g4 += B->params[0].xyz[2];
             f9 += f8;
             g3 += g4;
         }
@@ -2255,9 +2255,9 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
     }
     acc = 0.0f;
     {
-        f8 = A->v30[0];
+        f8 = A->params[0].xyz[0];
         for (i = ENC_SEGMENTS; i >= 0; i--) {
-            f8 += A->v30[1];
+            f8 += A->params[0].xyz[1];
             acc += f8;
         }
     }
@@ -2316,8 +2316,8 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
         sy = y1;
         sx = x2;
         {
-            float s = A->v30[0];
-            float d = A->v30[1];
+            float s = A->params[0].xyz[0];
+            float d = A->params[0].xyz[1];
             EncSurfaceQuad *p = pkt;
             register int inext __asm__("$12"); /* DEBT(REG)/DEBT(ORDER): i + 1, computed where the original does */
             for (i = 0; i < ENC_SECTORS; i = inext) {
@@ -2721,14 +2721,14 @@ int opus_encount4_calc(EncModels *p_arg, ScriptThread *th, OpusPool *obj300, Scr
 
         if (mode < 2) {
             float c256 = 0.00390625f;
-            register float t0 __asm__("$f0") = no->v40[0]; /* DEBT(REG): load the first threshold through f0 */
+            register float t0 __asm__("$f0") = no->params[1].xyz[0]; /* DEBT(REG): load the first threshold through f0 */
             t0 = diff * t0;
             t0 = t0 * c256;
             f20 = f21 + t0;
         }
         if (mode - 2 < 2) {
             float c256 = 0.00390625f;
-            register float t0 __asm__("$f0") = no->v40[0]; /* DEBT(REG): load the opposite threshold through f0 */
+            register float t0 __asm__("$f0") = no->params[1].xyz[0]; /* DEBT(REG): load the opposite threshold through f0 */
             t0 = diff * t0;
             t0 = t0 * c256;
             f21 = f20 - t0;
@@ -2777,7 +2777,7 @@ int opus_encount4_calc(EncModels *p_arg, ScriptThread *th, OpusPool *obj300, Scr
     for (i = 0; i < a0->count; i++, p++) {
         int ang = (int)p->angle & 0x3FFF;
         float r = p->radius;
-        register float f2 __asm__("$f2") = no->f3C; /* DEBT(REG): retain the radial adjustment in f2 */
+        register float f2 __asm__("$f2") = no->params[0].w; /* DEBT(REG): retain the radial adjustment in f2 */
         float sc = 0.000244140625f;
         float f1 = p->displacement.y;
         float f3 = p->initialY;
@@ -2797,7 +2797,7 @@ int opus_encount4_calc(EncModels *p_arg, ScriptThread *th, OpusPool *obj300, Scr
             f6 = f2 + f6;
             {
                 float c1 = eff_sin_t[(ang + 0x400) & 0xFFF];
-                register float f0 __asm__("$f0") = no->f3C; /* DEBT(REG): reload the adjustment in f0 for the active model */
+                register float f0 __asm__("$f0") = no->params[0].w; /* DEBT(REG): reload the adjustment in f0 for the active model */
                 f9 = c1 * r;
                 p->position[1] = f3;
                 p->position[0] = f6;
@@ -2880,7 +2880,7 @@ void func_002AAF30(void *models, void *command)
                 if (p->active != 0) {
                     func_002B5978(vec_pos, p->position, 1.0f / 512.0f);
                     func_002B5978(vec_rot, p->spin,
-                                  (no->f3C - 4096.0f) * (1.0f / 64.0f) + (float)p->age * 4.0f);
+                                  (no->params[0].w - 4096.0f) * (1.0f / 64.0f) + (float)p->age * 4.0f);
                     scale[0] = sc;
                     scale[1] = sc * 0.5f;
                     scale[2] = sc;
@@ -2938,8 +2938,8 @@ void func_002AB178(void *models, void *command)
         ctx->drawId = *drawId;
         /* DEBT(CAST): word stores keep the UV loads after the scale constant. */
         *(u32 *)&ctx->textureOffsets = 0;
-        ((s32 *)&ctx->uv)[0] = (s32)(no->v30[0] * 65536.0f);
-        ((s32 *)&ctx->uv)[1] = (s32)(no->v30[1] * 65536.0f);
+        ((s32 *)&ctx->uv)[0] = (s32)(no->params[0].xyz[0] * 65536.0f);
+        ((s32 *)&ctx->uv)[1] = (s32)(no->params[0].xyz[1] * 65536.0f);
         *(u32 *)&ctx->color = no->data.draw.color.word;
         ctx->specular = 0;
         localMatrix = local;
@@ -2965,7 +2965,7 @@ void func_002AB178(void *models, void *command)
                 if (p->active != 0) {
                     func_002B5978(vec_pos, p->position, 1.0f / 512.0f);
                     func_002B5978(vec_rot, p->spin,
-                                  (no->f3C - 4096.0f) * (1.0f / 64.0f) + (float)p->age * 4.0f);
+                                  (no->params[0].w - 4096.0f) * (1.0f / 64.0f) + (float)p->age * 4.0f);
                     scale[0] = sc;
                     scale[1] = sc * 0.5f;
                     scale[2] = sc;
@@ -2974,7 +2974,7 @@ void func_002AB178(void *models, void *command)
                     func_002B56D8(projectedMatrix, camera, group->local);
                     func_002B56D8(projectedMatrix, projectedMatrix, localMatrix);
                     {
-                        float f = no->f4C * 16.0f;
+                        float f = no->params[1].w * 16.0f;
                         ctx->geometry.vectors.points = p->vertices;
                         ctx->geometry.vectors.normals = p->normals;
                         func_002CA930(p->model, ctx, tex, f);
@@ -3076,8 +3076,8 @@ void func_002AB678(ScriptThread *th_arg, ScriptSub *sub, EncRayWork *work, float
     pkt->tex0 = 0x264A21A00ULL;
     pkt->tex0Reg = 0x6ULL;
 
-    a0_alpha = (s32)s_sub->v40[2];
-    a1_alpha = (s32)s_sub->f4C;
+    a0_alpha = (s32)s_sub->params[1].xyz[2];
+    a1_alpha = (s32)s_sub->params[1].w;
 
     for (i = 0; i < ENC_RAYS; i++, p++, out++) {
         if (th->updatesPaused == 0) {
@@ -3334,8 +3334,8 @@ s16 *opu_mimic(ScriptThread *th, s16 *p)
         m = opus_no_get(&th->pool, t, p[1])->work.mimic;
         parts = m->parts;
         idx = m->numParts;
-        parts[idx].modelIdx = (s32)t->v40[0];
-        parts[idx].boneIdx = (s32)t->f4C;
+        parts[idx].modelIdx = (s32)t->params[1].xyz[0];
+        parts[idx].boneIdx = (s32)t->params[1].w;
         parts[idx].sub = t;
         __asm__ volatile("lq %0, 0x30(%1)" : "=r"(q) : "r"(t));
         __asm__ volatile("sq %0, 0x10(%1)" : : "r"(q), "r"(&parts[idx]) : "memory");
@@ -3463,9 +3463,9 @@ void opp_mimic(ScriptThread *thread)
         do {
             partSub = p->sub;
             if (w->paused != 0) {
-                partSub->v30[1] = p->pos[3];
+                partSub->params[0].xyz[1] = p->pos[3];
             } else {
-                p->pos[3] = partSub->v30[1];
+                p->pos[3] = partSub->params[0].xyz[1];
             }
             {
                 OpCharacterStatus *h = w->srcEntry;
@@ -3487,7 +3487,7 @@ void opp_mimic(ScriptThread *thread)
             i++;
             {
                 register float c256 __asm__("$f12") = 0.00390625f; /* DEBT(REG): load the scale factor into the float argument register */
-                op_unit_m_scale(thread, partSub->f3C * c256);
+                op_unit_m_scale(thread, partSub->params[0].w * c256);
             }
             func_002B5348(mC0, thread, m40, v50);
             {

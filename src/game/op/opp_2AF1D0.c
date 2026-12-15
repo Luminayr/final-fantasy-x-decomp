@@ -7,6 +7,7 @@
 #include "ffx/q7.h"
 #include "ffx/w10.h"
 #include "ffx/r6.h"
+#include "ffx/opus_operand.h"
 #include "ffx/v6.h"
 #include "ffx/g4.h"
 
@@ -232,14 +233,14 @@ void func_002AF648(ScriptThread *o, OpusPool *b)
     {
         u32 idx = t->characterId;
         float f40;
-        f40 = t->v40[0];
+        f40 = t->params[1].xyz[0];
         s0 = b->packetCursor;
         chr = owu_chr_hd[idx];
         __asm__("" : "+f"(f40) : "r"(chr)); /* DEBT(ORDER): load the character before converting its bone index */
         bone = (int)f40;
     }
     sc = 10.0f / func_00110AF0(chr);
-    func_002B5978(pC0, t->v30, sc);
+    func_002B5978(pC0, t->params[0].xyz, sc);
     opus_chara_root_m_get(arg0, chr);
     opus_get_bone_matrix(p40, chr, bone);
     func_002B56D8(arg0, arg0, p40);
@@ -406,7 +407,7 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
             MMI_SQ_ZERO(0x100, o);
             o->scratch.matrix[0][0] = t3->pos[0];
             o->scratch.matrix[0][1] = 0.0f;
-            o->scratch.matrix[0][2] = t3->pos[2] + t3->f3C * sc;
+            o->scratch.matrix[0][2] = t3->pos[2] + t3->params[0].w * sc;
             func_002B37A0();
             {
                 u8 *x0 = pt;
@@ -480,7 +481,7 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
         float f17v;
         float f18v;
         pool->packetCursor = s0;
-        f0v = t3->f3C;
+        f0v = t3->params[0].w;
         g = (ScriptSub *)targets[0];
         f14v = 0.0625f;
         f16v = g->pos[2];
@@ -589,7 +590,7 @@ void func_002AFDC0(ScriptThread *o, OpusPool *b)
     mode = sub->a8.drawModes;
     switch (mode[0]) {
     case 1:
-        sc = sub->f3C;
+        sc = sub->params[0].w;
         break;
     case 2:
         VU0_FTOI0_CLAMP255_SB(d, 0x1B, sub, 0x3C);
@@ -603,7 +604,7 @@ void func_002AFDC0(ScriptThread *o, OpusPool *b)
     }
     switch (mode[1]) {
     case 1:
-        sc = sub->f4C;
+        sc = sub->params[1].w;
         break;
     case 2:
         VU0_FTOI0_CLAMP255_SB(d, 0x1B, sub, 0x4C);
@@ -621,7 +622,7 @@ void func_002AFDC0(ScriptThread *o, OpusPool *b)
     req->flags = sub->data.draw.flags;
     req->textureOffsets.packed = sub->data.draw.textureOffsets.packed;
     op_unit_m_scale(p80, sc * (1.0f / 2097152.0f));
-    func_002B5348(p80, p80, sub->v30, sub->pos);
+    func_002B5348(p80, p80, sub->params[0].xyz, sub->pos);
     a1 = opus_local_get(o, sub);
     __asm__ volatile("" : "+r"(a1)); /* DEBT(ORDER): Keep the local transform in a1 through the matrix call. */
     func_002B56D8(p80, a1, p80);
@@ -661,17 +662,17 @@ void opp_md_point4(void *arg0, OpusPool *arg1)
     ScriptSub *t = o->sub;
     s16 *pA8 = t->a8.drawArgs;
     s16 *pA8_1 = pA8 + 1;
-    register float sc __asm__("$f0") = t->f3C; /* DEBT(REG): keep the scale in f0 until multiplication. */
+    register float sc __asm__("$f0") = t->params[0].w; /* DEBT(REG): keep the scale in f0 until multiplication. */
     OpMdDrawReq *p100;
     OmdH *ret;
 
     __asm__ volatile("" : "+f"(sc)); /* DEBT(ORDER): load the scale before the vector copy. */
-    *(u_long128 *)o->result.values[0] = *(u_long128 *)(t->v30);
+    *(u_long128 *)o->result.values[0] = OPUS_PARAM_QUAD(t->params[0]);
     __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): finish the quadword copy before zeroing the first component. */
     o->result.words[0] = 0;
     p100 = &o->scratch.draw;
     op_unit_m_scale(p80, sc * (1.0f / 2097152.0f));
-    func_002B5348(p80, p80, t->v30, t->pos);
+    func_002B5348(p80, p80, t->params[0].xyz, t->pos);
     func_002B56D8(pC0, opus_local_get(arg0, t), p80);
     func_002B56D8(pC0, o->m2C0, pC0);
     ret = func_002B0178(p100, arg0, arg1, t, pA8[1]);
@@ -726,7 +727,7 @@ static inline void opSetLightLevels(OpMdDrawReq *req, ScriptSub *sub)
     s32 c80 = 0x80;
     s32 cm1 = -1;
     {
-        register s32 t __asm__("$7") = (s32)sub->v30[0]; /* DEBT(REG): reuse a3 for conversion and the clamped level */
+        register s32 t __asm__("$7") = (s32)sub->params[0].xyz[0]; /* DEBT(REG): reuse a3 for conversion and the clamped level */
         register s32 v __asm__("$2") = (u32)t >> 31; /* DEBT(REG): hold the rounded half in v0 */
         register s32 r __asm__("$7"); /* DEBT(REG): reuse a3 for conversion and the clamped level */
         v = (t + v) >> 1;
@@ -742,7 +743,7 @@ static inline void opSetLightLevels(OpMdDrawReq *req, ScriptSub *sub)
         req->baseLevel = r;
     }
     {
-        register s32 t __asm__("$7") = (s32)sub->f4C; /* DEBT(REG): reuse a3 for conversion and the clamped level */
+        register s32 t __asm__("$7") = (s32)sub->params[1].w; /* DEBT(REG): reuse a3 for conversion and the clamped level */
         register s32 v __asm__("$2") = (u32)t >> 31; /* DEBT(REG): hold the rounded half in v0 */
         register s32 r __asm__("$7"); /* DEBT(REG): reuse a3 for conversion and the clamped level */
         v = (t + v) >> 1;
@@ -792,7 +793,7 @@ static inline void opParallelLights(OpMdDrawReq *req, ScriptThread *thread, Opus
             VU0_LQC2(30, 0x90, t);
             VU0_OP("vsub.xyzw $vf29, $vf30, $vf31");
             VU0_SQC2(29, 0x0, positions);
-            v0 = *(u32 *)&t->f4C;
+            v0 = *(u32 *)&t->params[1].w;
             if (v0 == 0) {
                 MIPS_NOP();
                 v0 = 0x3F800000;
@@ -820,7 +821,7 @@ static inline void opParallelLights(OpMdDrawReq *req, ScriptThread *thread, Opus
             __asm__ volatile(""); /* DEBT(ORDER): join both attenuation paths before loading the scale */
             v0 = 0x3B800000;
             VU0_QMTC2_NI(26, v0);
-            v0 = *(u32 *)&t->f3C;
+            v0 = *(u32 *)&t->params[0].w;
             VU0_QMTC2_NI(25, v0);
             VU0_OP("vmulx.x $vf28, $vf28, $vf26x");
             VU0_OP("vmulx.x $vf28, $vf28, $vf25x");
@@ -882,7 +883,7 @@ void func_002B0400(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Scrip
 
             VU0_LQC2(30, 0x90, t);
             VU0_SQC2(30, 0x0, positions);
-            v0 = *(u32 *)&t->f4C;
+            v0 = *(u32 *)&t->params[1].w;
             VU0_QMTC2_NI(28, v0);
             v0 = 0x3D800000;
             VU0_QMTC2_NI(26, v0);
@@ -950,7 +951,7 @@ void func_002B06B0(ScriptThread *thread) {
     transform = thread->mC0;
     cameraMatrix = thread->m2C0;
     draw = &thread->scratch.draw;
-    opus_rt_m_chara(actorMatrix, sub->characterId, sub->f3C, sub->v30, sub->pos, thread->inBattle);
+    opus_rt_m_chara(actorMatrix, sub->characterId, sub->params[0].w, sub->params[0].xyz, sub->pos, thread->inBattle);
     pool = &thread->pool;
     func_002B56D8(transform, opus_local_get(thread, sub), actorMatrix);
     func_002B56D8(transform, cameraMatrix, transform);
@@ -973,10 +974,10 @@ void opp_mdc_parallel4(void *arg0, OpusPool *arg1)
     MdcHdr *ret;
 
     __asm__ volatile("" : "+r"(pA8), "+r"(pC0), "+r"(p100)); /* DEBT(ORDER): retain command, matrix and request pointers across the vector copy */
-    *(u_long128 *)o->result.values[0] = *(u_long128 *)(t->v30);
+    *(u_long128 *)o->result.values[0] = OPUS_PARAM_QUAD(t->params[0]);
     __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): finish the vector copy before clearing its first word */
     o->result.words[0] = 0;
-    opus_rt_m_chara(p80, t->characterId, t->f3C, arg0, t->pos, o->inBattle);
+    opus_rt_m_chara(p80, t->characterId, t->params[0].w, arg0, t->pos, o->inBattle);
     func_002B56D8(pC0, opus_local_get(arg0, t), p80);
     func_002B56D8(pC0, o->m2C0, pC0);
     ret = rcefChrDraw(p100, o, arg1, t, *pA8);
@@ -995,10 +996,10 @@ void opp_mdc_point4(void *arg0, OpusPool *arg1)
     MdcHdr *ret;
 
     __asm__ volatile("" : "+r"(pA8), "+r"(pC0), "+r"(p100)); /* DEBT(ORDER): retain command, matrix and request pointers across the vector copy */
-    *(u_long128 *)o->result.values[0] = *(u_long128 *)(t->v30);
+    *(u_long128 *)o->result.values[0] = OPUS_PARAM_QUAD(t->params[0]);
     __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): finish the vector copy before clearing its first word */
     o->result.words[0] = 0;
-    opus_rt_m_chara(p80, t->characterId, t->f3C, arg0, t->pos, o->inBattle);
+    opus_rt_m_chara(p80, t->characterId, t->params[0].w, arg0, t->pos, o->inBattle);
     func_002B56D8(pC0, opus_local_get(arg0, t), p80);
     func_002B56D8(pC0, o->m2C0, pC0);
     ret = rcefChrDraw(p100, o, arg1, t, *pA8);
@@ -1164,7 +1165,7 @@ void func_002B0DC8(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Scrip
 
             VU0_LQC2(30, 0x90, t);
             VU0_SQC2(30, 0x0, positions);
-            v0 = *(u32 *)&t->f4C;
+            v0 = *(u32 *)&t->params[1].w;
             VU0_QMTC2_NI(28, v0);
             v0 = 0x3D800000;
             VU0_QMTC2_NI(26, v0);
@@ -1175,7 +1176,7 @@ void func_002B0DC8(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Scrip
             MMI_OP2Z("pextlb", q, v0);
             MMI_OP2Z("pextlh", q, q);
             VU0_QMTC2_NI(31, q);
-            v1 = *(u32 *)&t->f3C;
+            v1 = *(u32 *)&t->params[0].w;
             VU0_QMTC2_NI(29, v1);
             VU0_OP("vitof0.xyzw $vf31, $vf31");
             v0 = 0x3B800000;
@@ -1204,7 +1205,7 @@ void opp_weapon_shadow(ScriptThread *o, OpusPool *b)
     union { float f; int bits; } progress;
     int v;
 
-    progress.f = t->v40[1];
+    progress.f = t->params[1].xyz[1];
     v = progress.bits;
 
     VU0_QMTC2_NI(31, v);

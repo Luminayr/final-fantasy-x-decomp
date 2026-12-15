@@ -740,8 +740,8 @@ s16 *opu_clut_load(ScriptThread *o, s16 *p)
         break;
     case 0x2000:
         if (t->work.palette != 0) {
-            op_chara_hsv(chr, t->work.palette, (int)t->v40[0], (int)t->v40[1],
-                         (int)t->v40[2], (int)t->f3C);
+            op_chara_hsv(chr, t->work.palette, (int)t->params[1].xyz[0], (int)t->params[1].xyz[1],
+                         (int)t->params[1].xyz[2], (int)t->params[0].w);
         }
         p += 1;
         break;
@@ -751,8 +751,8 @@ s16 *opu_clut_load(ScriptThread *o, s16 *p)
             int v = e->statusFlags;
 
             e->statusFlags = v & ~OP_STATUS_STONE;
-            op_chara_hsv(chr, t->work.palette, (int)t->v40[0], (int)t->v40[1],
-                         (int)t->v40[2], (int)t->f3C);
+            op_chara_hsv(chr, t->work.palette, (int)t->params[1].xyz[0], (int)t->params[1].xyz[1],
+                         (int)t->params[1].xyz[2], (int)t->params[0].w);
             e->statusFlags = v;
         }
         p += 1;
@@ -792,8 +792,8 @@ s16 *opu_clut_load(ScriptThread *o, s16 *p)
         *(u_long128 *)((u8 *)cursor + offsetof(OpPaletteScratch, descriptor)) = *(u_long128 *)s;
         func_002A3EC8(slot->hsv, s->data, opClutColorCount(s));
         x = slot->rgba;
-        op_hsv_to_rgba(x, slot->hsv, opClutColorCount(s), (int)t->v40[0], (int)t->v40[1],
-                       (int)t->v40[2], (int)t->f3C);
+        op_hsv_to_rgba(x, slot->hsv, opClutColorCount(s), (int)t->params[1].xyz[0], (int)t->params[1].xyz[1],
+                       (int)t->params[1].xyz[2], (int)t->params[0].w);
         cursor = (u8 *)cursor + offsetof(OpPaletteScratch, descriptor);
         clut = cursor;
         clut->data = x;
@@ -889,7 +889,7 @@ s16 *func_002A3678(ScriptThread *o, s16 *p)
         lo = q[0];
         hi = q[1];
         o->pool.packetCursor = func_002CFA20(o->pool.packetCursor, tex, v, (hi << 16) | lo, p[4],
-                                                  (int)t->v40[0], (int)t->v40[1],
+                                                  (int)t->params[1].xyz[0], (int)t->params[1].xyz[1],
                                                   t->data.draw.color.word, t->data.draw.mode.alpha.low, t->data.draw.mode.alpha.high);
         p += 5;
         break;

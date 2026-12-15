@@ -37,7 +37,7 @@ s16 *opu_world(ScriptThread *o, s16 *p)
     }
     idx = (o->flags & 0x7000) >> 12;
     t->matrixFlags = idx;
-    op_rt_m_6(o, o, t->v30, t->pos, idx);
+    op_rt_m_6(o, o, t->params[0].xyz, t->pos, idx);
     if (!(o->flags & 0x800)) {
         if (!(o->flags & 0x200)) {
             func_002B56D8(t->data.localMatrix, o->localMatrix, o);
@@ -127,7 +127,7 @@ u16 *func_002A4680(ScriptThread *th, u16 *pc)
         pc += 2;
         func_002DCF48(th, p);
         func_002B5880(sub->pos, th, sub->pos);
-        func_002B5978(sub->v40, sub->pos, 16.0f);
+        func_002B5978(sub->params[1].xyz, sub->pos, 16.0f);
         sub->control.local.id = savedLocalId;
         break;
     case 0x1000:
@@ -160,7 +160,7 @@ u16 *func_002A4680(ScriptThread *th, u16 *pc)
     case 0x7000:
         op_unit_m(th);
         pc += 1;
-        func_002B52C0(th, th, sub->v30);
+        func_002B52C0(th, th, sub->params[0].xyz);
         func_002B56D8(sub->data.localMatrix, sub->data.localMatrix, th);
         break;
     case 0x8000:
@@ -322,7 +322,7 @@ u16 *func_002A4B40(ScriptThread *th, u16 *pc)
         m40 = th->m40[0];
         mC0 = th->mC0[0];
         pc += 2;
-        op_unit_m_scale(th, sub->f3C * 0.000000476837158203125f);
+        op_unit_m_scale(th, sub->params[0].w * 0.000000476837158203125f);
         loc = opus_local_get(th, sub);
         func_002B56D8(m40, D_004F4010, D_004F3FD0);
         func_002B56D8(mC0, loc, th);
@@ -490,9 +490,9 @@ u16 *opu_part_run(ScriptThread *th, u16 *pc)
         p->pose.position.y = sub->pos[1];
         p->pose.position.z = sub->pos[2];
         p->pose.position.w = 1.0f;
-        f[0] = sub->v30[0] * 16.0f;
-        f[1] = sub->v30[1] * 16.0f;
-        f[2] = sub->v30[2] * 16.0f;
+        f[0] = sub->params[0].xyz[0] * 16.0f;
+        f[1] = sub->params[0].xyz[1] * 16.0f;
+        f[2] = sub->params[0].xyz[2] * 16.0f;
         f[3] = 1.0f;
         {
             register s32 *q __asm__("$3") = p->pose.angles; /* DEBT(REG): sqc2 addresses angles through v1 */
@@ -503,7 +503,7 @@ u16 *opu_part_run(ScriptThread *th, u16 *pc)
             VU0_OP("vftoi0.xyzw $vf31, $vf31");
             VU0_SQC2(31, 0, q);
         }
-        func_002DD068(p->pose.scale, e, sub->data.particle.scale * sub->f3C * 0.00390625f);
+        func_002DD068(p->pose.scale, e, sub->data.particle.scale * sub->params[0].w * 0.00390625f);
         pppSetMatrix_p(p);
         loc = opus_local_get(th, sub);
         op_m_copy(D_006A3970, loc);
@@ -654,11 +654,11 @@ u16 *func_002A5750(ScriptThread *th, u16 *pc)
     case 0x0000:
     case 0x4000:
 do_chara:
-        opus_rt_m_chara(th, sub->characterId, sub->f3C, 0, 0, th->inBattle);
+        opus_rt_m_chara(th, sub->characterId, sub->params[0].w, 0, 0, th->inBattle);
         if (th->flags & 0x4000) {
-            func_002B52C0(th, th, sub->v30);
+            func_002B52C0(th, th, sub->params[0].xyz);
         } else {
-            func_002B5348(th, th, sub->v30, sub->pos);
+            func_002B5348(th, th, sub->params[0].xyz, sub->pos);
         }
         if (th->flags & 0x800) {
             func_002B56D8(sub->data.localMatrix, loc, th);
@@ -683,8 +683,8 @@ do_chara:
         goto do_chara;
     case 0x6000: {
         void *m100 = th->scratch.matrix;
-        opus_rt_m_chara(m100, sub->characterId, sub->f3C, 0, 0, th->inBattle);
-        func_002B5348(th, m100, sub->v30, sub->pos);
+        opus_rt_m_chara(m100, sub->characterId, sub->params[0].w, 0, 0, th->inBattle);
+        func_002B5348(th, m100, sub->params[0].xyz, sub->pos);
         if (th->flags & 0x800) {
             func_002B56D8(th, loc, th);
         }
@@ -703,12 +703,12 @@ do_chara:
         break;
     }
     case 0x7000: {
-        float xz = sub->f3C * 0.00390625f * 0.001f;
+        float xz = sub->params[0].w * 0.00390625f * 0.001f;
         th->m40[0][2] = xz;
         th->m40[0][0] = xz;
-        th->m40[0][1] = sub->f4C * 0.00390625f * 0.001f;
+        th->m40[0][1] = sub->params[1].w * 0.00390625f * 0.001f;
         op_unit_m_scale2(th, th->m40[0]);
-        func_002B5348(th, th, sub->v30, sub->pos);
+        func_002B5348(th, th, sub->params[0].xyz, sub->pos);
 do_jack:
         if (th->flags & 0x800) {
             func_002B56D8(sub->data.localMatrix, loc, th);
@@ -744,15 +744,15 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
     case 0:
         if (flag1) {
             opus_get_bone_vertex(&th->result.vectors[0], chr, bone);
-            func_002B5978(sub->v40, th->result.values[0], 16.0f);
+            func_002B5978(sub->params[1].xyz, th->result.values[0], 16.0f);
         } else {
             Ch_ElemGetBaseMatrix(chr, bone, th);
-            func_002B5978(sub->v40, th->translation, 0.016f);
+            func_002B5978(sub->params[1].xyz, th->translation, 0.016f);
         }
         pc += 2;
         break;
     case 1:
-        p30 = sub->v30;
+        p30 = sub->params[0].xyz;
     case1_body:
         if (flag1) {
             void *m40 = th->m40[0];
@@ -762,21 +762,21 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
             func_002B56D8(th, th, m40);
             func_002B5978(m80, p30, 10.0f / scale);
             func_002B5880(m40, th, m80);
-            func_002B5978(sub->v40, m40, 16.0f);
+            func_002B5978(sub->params[1].xyz, m40, 16.0f);
         } else {
             void *m40 = th->m40[0];
             void *m80 = th->m80[0];
             opus_get_bone_matrix(m40, chr, bone);
             func_002B5978(m80, p30, 10.0f / scale);
             func_002B5880(m40, th, m80);
-            func_002B5978(sub->v40, m40, 0.016f);
+            func_002B5978(sub->params[1].xyz, m40, 0.016f);
         }
         pc += 2;
         break;
     case 2:
         if (flag1) {
             Ch_OptposGet(chr, bone, th);
-            func_002B5978(sub->v40, th->result.values[0], 16.0f);
+            func_002B5978(sub->params[1].xyz, th->result.values[0], 16.0f);
         }
         pc += 2;
         break;
@@ -795,13 +795,13 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
             opus_chara_root_m_get(th, chr);
             opus_get_bone_matrix(th->m40[0], chr, bone);
             func_002B5880(th, th, th->m40[3]);
-            func_002B5978(sub->v40, th->result.values[0], 16.0f);
+            func_002B5978(sub->params[1].xyz, th->result.values[0], 16.0f);
         }
         pc += 1;
         break;
     }
     case 4: {
-        register float *v __asm__("$2") = sub->v30; /* DEBT(REG): address the operand vector through v0 */
+        register float *v __asm__("$2") = sub->params[0].xyz; /* DEBT(REG): address the operand vector through v0 */
         __asm__("" : "+r"(v)); /* DEBT(ORDER): materialize the vector base before indexing by bone */
         p30 = v;
         f = p30[bone];
@@ -821,11 +821,11 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
             opus_get_bone_matrix(th->m40[0], chr, bone);
             func_002B56D8(th, th, th->m40[0]);
             func_002B5880(th->m40[0], th, th->mC0[0]);
-            func_002B5978(sub->v40, th->m40[0], 16.0f);
+            func_002B5978(sub->params[1].xyz, th->m40[0], 16.0f);
         } else {
             opus_get_bone_matrix(th->m40[0], chr, bone);
             func_002B5880(th->m40[0], th, th->mC0[0]);
-            func_002B5978(sub->v40, th->m40[0], 0.016f);
+            func_002B5978(sub->params[1].xyz, th->m40[0], 0.016f);
         }
         pc += 5;
         break;
@@ -844,7 +844,7 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
         }
         if (flag1) {
             func_00107428(chr, bone, 0, &th->result.vectors[0]);
-            func_002B5978(sub->v40, th->result.values[0], 16.0f);
+            func_002B5978(sub->params[1].xyz, th->result.values[0], 16.0f);
         }
         pc += 3;
         break;
@@ -860,7 +860,7 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
         bone = (u16)tbl[idx + 1];
         if (flag1) {
             func_00107428(chr, bone, 0, &th->result.vectors[0]);
-            func_002B5978(sub->v40, th->result.values[0], 16.0f);
+            func_002B5978(sub->params[1].xyz, th->result.values[0], 16.0f);
         }
         pc += 2;
         break;
@@ -870,7 +870,7 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
         float *pC0;
         register u8 b __asm__("$3") = sub->flags.mode; /* DEBT(REG): keep the selector in v1 across the sine table address load */
 
-        ang = *(u32 *)&sub->v40[2];
+        ang = *(u32 *)&sub->params[1].xyz[2];
         VU0_QMTC2_NI(31, ang);
         VU0_OP("vftoi0.xyzw $vf31, $vf31");
         VU0_QMFC2_NI(ang, 31);
@@ -882,7 +882,7 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
             __asm__ volatile("addiu %0, %0, %%lo(eff_sin_t)" : "+r"(sin_tbl), "+r"(b)); /* DEBT(FAKE): complete the sine table address after updating the selector */
             sub->flags.mode = b;
             f = sin_tbl[ang];
-            th->result.vectors[0].x = (f * sub->v40[0] * 0.0625f) / 0.001f;
+            th->result.vectors[0].x = (f * sub->params[1].xyz[0] * 0.0625f) / 0.001f;
             {
                 int tmp_ang = ang + 0x400;
                 ang = tmp_ang & 0xFFF;
@@ -892,8 +892,8 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
                 f = *(float *)((u32)sh + (u32)sin_tbl);
             }
         }
-        th->result.vectors[0].z = (f * sub->v40[0] * 0.0625f) / 0.001f;
-        th->result.vectors[0].y = (sub->v40[1] * 0.0625f) / 0.001f;
+        th->result.vectors[0].z = (f * sub->params[1].xyz[0] * 0.0625f) / 0.001f;
+        th->result.vectors[0].y = (sub->params[1].xyz[1] * 0.0625f) / 0.001f;
         pC0 = th->mC0[0];
         {
             int oidx = ((s16)pc[2] << 18) >> 16;
@@ -965,16 +965,16 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
         f = *OPUS_FLOAT_AT(sub, (s16)pc[1]);
         opus_get_bone_vertex(&th->result.vectors[0], chr, (u16)(int)f);
         pc += 2;
-        func_002B5978(sub->v40, th->result.values[0], 16.0f);
+        func_002B5978(sub->params[1].xyz, th->result.values[0], 16.0f);
         break;
     default:
         func_002967E8(th, pc);
         func_001B6790(sub->characterId, th->result.values[0]);
-        func_002B5978(sub->v40, th->result.values[0], 16.0f);
-        sub->v40[1] -= 256.0f;
+        func_002B5978(sub->params[1].xyz, th->result.values[0], 16.0f);
+        sub->params[1].xyz[1] -= 256.0f;
         break;
     }
-    func_002B5978(sub->pos, sub->v40, 0.0625f);
+    func_002B5978(sub->pos, sub->params[1].xyz, 0.0625f);
     return pc;
 }
 
@@ -1043,7 +1043,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
         mC0 = th->mC0[0];
         m100 = &th->scratch.draw;
         __asm__ volatile(""); /* DEBT(ORDER): compute request address before copying rotation */
-        *(u_long128 *)th = *(u_long128 *)(sub->v30);
+        *(u_long128 *)th = OPUS_PARAM_QUAD(sub->params[0]);
         *(u32 *)th = 0;
         __asm__ volatile(""); /* DEBT(ORDER): clear the first component before preparing arguments */
         {
@@ -1056,7 +1056,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
             __asm__ volatile("" : "+r"(_a0), "+r"(_t0), "+r"(_a2)); /* DEBT(ORDER): prepare matrix and rotation before character fields */
             _a1 = sub->characterId;
             _a3 = sub->pos;
-            _f12 = sub->f3C;
+            _f12 = sub->params[0].w;
             opus_rt_m_chara(_a0, _a1, _f12, _a2, _a3, _t0);
         }
         loc = opus_local_get(th, sub);
@@ -1092,7 +1092,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
             mC0 = th->mC0[0];
             m100 = &th->scratch.draw;
             __asm__ volatile(""); /* DEBT(ORDER): form request address before loading rotation */
-            tmp = *(u_long128 *)(sub->v30);
+            tmp = OPUS_PARAM_QUAD(sub->params[0]);
             *(u_long128 *)th = tmp;
             __asm__ volatile("" : : "r"(tmp)); /* DEBT(ORDER): finish the rotation copy before testing flags */
             if ((th->flags & 0x200) == 0) {
@@ -1100,7 +1100,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
             } else {
                 th->result.vectors[0].x = sub->data.localMatrix[0][3];
             }
-            opus_rt_m_chara(slot, sub->characterId, sub->f3C, th, sub->pos, th->inBattle);
+            opus_rt_m_chara(slot, sub->characterId, sub->params[0].w, th, sub->pos, th->inBattle);
             loc = opus_local_get(th, sub);
             func_002B56D8(mC0, loc, slot);
             func_002B56D8(mC0, th->m2C0[0], mC0);
@@ -1273,7 +1273,7 @@ u16 *opu_mdc_break(ScriptThread *th, u16 *pc)
             op_mdc_mem_transfer_cue_free(chr);
             params = (MdcBreakParams *)((u8 *)pc + (s16)pc[1]);
             sub->a8.breakWork = work;
-            opus_rt_m_chara(th, sub->characterId, sub->f3C, sub->v30, sub->pos, th->inBattle);
+            opus_rt_m_chara(th, sub->characterId, sub->params[0].w, sub->params[0].xyz, sub->pos, th->inBattle);
             pc += 2;
             opus_get_bone_vertex(center, chr, 0x8010);
             opus_mdc_break_make_VitaSafe((MdcHdr *)MDC_BREAK_MODEL, work, params, th, center, MsGetChrGround(sub->characterId));

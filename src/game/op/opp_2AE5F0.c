@@ -476,7 +476,7 @@ void func_002AEDC0(ScriptThread *o, OpusPool *b)
     k13 = 0xD;
     p->clamp.reg = a1;
     OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing a3. */
-    a3 = *(s32 *)&t->v30[1];
+    a3 = *(s32 *)&t->params[0].xyz[1];
     VU0_QMTC2_NI(31, a3);
     VU0_OP("vftoi0.xyzw $vf31, $vf31");
     VU0_QMFC2_NI(a3, 31);
@@ -507,7 +507,7 @@ void func_002AEDC0(ScriptThread *o, OpusPool *b)
         u_long128 q;
         u_long128 e;
 
-        w = *(s32 *)&t->v30[0];
+        w = *(s32 *)&t->params[0].xyz[0];
         VU0_QMTC2_NI(31, w);
         VU0_OP("vftoi0.xyzw $vf31, $vf31");
         VU0_QMFC2_NI(w, 31);
@@ -636,7 +636,7 @@ void func_002AEFB8(ScriptSub *a)
     OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing k13. */
     k13 = 0xD;
     p->clamp.reg = a1;
-    a3 = *(s32 *)&t->v30[1];
+    a3 = *(s32 *)&t->params[0].xyz[1];
     VU0_QMTC2_NI(31, a3);
     VU0_OP("vftoi0.xyzw $vf31, $vf31");
     VU0_QMFC2_NI(a3, 31);
@@ -667,7 +667,7 @@ void func_002AEFB8(ScriptSub *a)
         u_long128 q;
         u_long128 e;
 
-        w = *(s32 *)&t->v30[0];
+        w = *(s32 *)&t->params[0].xyz[0];
         VU0_QMTC2_NI(31, w);
         VU0_OP("vftoi0.xyzw $vf31, $vf31");
         VU0_QMFC2_NI(w, 31);

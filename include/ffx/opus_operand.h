@@ -15,6 +15,10 @@
 /* DEBT(CAST): the script selects a halfword within the slot by byte address. */
 #define OPUS_HALFWORDS_AT(sub, offset) ((u16 *)OPUS_BYTES_AT(sub, offset))
 
+/* DEBT(CAST): EE copies a parameter in one aligned lq/sq pair. A struct
+ * assignment on this compiler splits the transfer into smaller loads. */
+#define OPUS_PARAM_QUAD(param) (*(u_long128 *)&(param))
+
 /* A branch stores a signed 16-bit displacement in bytes from its opcode. */
 static inline u16 *opusJumpAt(u16 *pc, int operand)
 {

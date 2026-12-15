@@ -102,14 +102,14 @@ u16 *opu_unit_ex(ScriptThread *th, u16 *pc)
         tbl = (s16 *)((char *)pc + (s16)pc[2]);
         b = th->result.unit;
         pc += 3;
-        b->v30[0] = tbl[0];
-        b->v30[1] = tbl[1];
-        b->v30[2] = tbl[2];
-        b->f3C = tbl[3];
-        b->v40[0] = tbl[4];
-        b->v40[1] = tbl[5];
-        b->v40[2] = tbl[6];
-        b->f4C = tbl[7];
+        b->params[0].xyz[0] = tbl[0];
+        b->params[0].xyz[1] = tbl[1];
+        b->params[0].xyz[2] = tbl[2];
+        b->params[0].w = tbl[3];
+        b->params[1].xyz[0] = tbl[4];
+        b->params[1].xyz[1] = tbl[5];
+        b->params[1].xyz[2] = tbl[6];
+        b->params[1].w = tbl[7];
     }
     return pc;
 }
@@ -316,14 +316,14 @@ u16 *func_002A0FF0(ScriptThread *th, u16 *pc)
     switch (mode) {
     case 8:
     case 9:
-        sub->v40[0] = sub->pos[0] * 16.0f;
-        sub->v40[1] = sub->pos[1] * 16.0f;
-        sub->v40[2] = sub->pos[2] * 16.0f;
+        sub->params[1].xyz[0] = sub->pos[0] * 16.0f;
+        sub->params[1].xyz[1] = sub->pos[1] * 16.0f;
+        sub->params[1].xyz[2] = sub->pos[2] * 16.0f;
         break;
     case 11:
         sub->fA4 = sub->pos[0];
-        sub->v40[1] = sub->pos[1];
-        sub->v40[2] = sub->pos[2];
+        sub->params[1].xyz[1] = sub->pos[1];
+        sub->params[1].xyz[2] = sub->pos[2];
         break;
     }
     return pc + 4;
@@ -362,9 +362,9 @@ s16 *opu_spl(ScriptThread *th, s16 *pc)
         for (i = 0; i < n; i++, tbl++) {
             ScriptSub *t = opus_no_get(&th->pool, sub, *tbl);
             if (mode == 0) {
-                dst[0] = t->v40[0];
-                dst[1] = t->v40[1];
-                dst[2] = t->v40[2];
+                dst[0] = t->params[1].xyz[0];
+                dst[1] = t->params[1].xyz[1];
+                dst[2] = t->params[1].xyz[2];
             } else {
                 dst[0] = t->pos[0];
                 dst[1] = t->pos[1];
@@ -390,13 +390,13 @@ s16 *opu_spl(ScriptThread *th, s16 *pc)
             t = sub;
         }
         buf = t->work.spline;
-        op_spline_xyz(th->result.values[0], sub->f4C * (1.0f / 256.0f), buf->points, buf->table, buf->count);
+        op_spline_xyz(th->result.values[0], sub->params[1].w * (1.0f / 256.0f), buf->points, buf->table, buf->count);
         if (pc[2] == 0) {
-            func_002B5978(sub->v40, th->result.values[0], 1.0f);
+            func_002B5978(sub->params[1].xyz, th->result.values[0], 1.0f);
         } else {
-            func_002B5978(sub->v40, th->result.values[0], 16.0f);
+            func_002B5978(sub->params[1].xyz, th->result.values[0], 16.0f);
         }
-        func_002B5978(sub->pos, sub->v40, 0.0625f);
+        func_002B5978(sub->pos, sub->params[1].xyz, 0.0625f);
         pc += 3;
         break;
     }
@@ -410,7 +410,7 @@ s16 *opu_spl(ScriptThread *th, s16 *pc)
             t = sub;
         }
         buf = t->work.spline;
-        f = sub->f4C;
+        f = sub->params[1].w;
         op_spline_xyz(th->result.values[0], f * (1.0f / 256.0f), buf->points, buf->table, buf->count);
         if (sub->value[1][3] == 0.0f) {
             f += 0.000001f;
@@ -419,12 +419,12 @@ s16 *opu_spl(ScriptThread *th, s16 *pc)
         }
         op_spline_xyz(th->result.values[1], f * (1.0f / 256.0f), buf->points, buf->table, buf->count);
         if (pc[2] == 0) {
-            func_002B5978(sub->v40, th->result.values[0], 1.0f);
+            func_002B5978(sub->params[1].xyz, th->result.values[0], 1.0f);
         } else {
-            func_002B5978(sub->v40, th->result.values[0], 16.0f);
+            func_002B5978(sub->params[1].xyz, th->result.values[0], 16.0f);
             func_002B5978(th->result.values[1], th->result.values[1], 16.0f);
         }
-        func_002B5978(sub->pos, sub->v40, 0.0625f);
+        func_002B5978(sub->pos, sub->params[1].xyz, 0.0625f);
         func_002B5978(th->result.values[1], th->result.values[1], 0.0625f);
         func_002B6358(th->m40, sub->pos, th->result.values[1]);
         func_002B56D8(sub->data.localMatrix, th->localMatrix, th->m40);
@@ -764,7 +764,7 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
                     if (fl & 0x8000) {
                         func_002B5978(entry->position, orig_sub->pos, 16.0f);
                     } else {
-                        *(u_long128 *)entry->position = *(u_long128 *)orig_sub->v40;
+                        *(u_long128 *)entry->position = OPUS_PARAM_QUAD(orig_sub->params[1]);
                     }
                 }
             }
@@ -874,7 +874,7 @@ u16 *opu_rgba_map(ScriptThread *th, u16 *pc)
         yiRenderEnable(1);
         th->result.vectors[0].x = th->result.vectors[0].y = th->result.vectors[0].z = th->result.vectors[0].w = 1.0f;
         func_00173720(th->result.values[0]);
-        ((void (*)(void *))func_002A2168)(sub->v40);
+        ((void (*)(void *))func_002A2168)(sub->params[1].xyz);
         return pc + 1;
     case 0x3000:
         yiRenderEnable(4);
@@ -886,17 +886,17 @@ u16 *opu_rgba_map(ScriptThread *th, u16 *pc)
     case 0x4000:
         func_001750A8(4);
         func_001750E8(
-            sub->v40[0] * (1.0f / 4096.0f),
-            sub->v40[1] * (1.0f / 4096.0f),
-            sub->v40[2] * (1.0f / 4096.0f),
-            sub->f3C * (1.0f / 4096.0f));
+            sub->params[1].xyz[0] * (1.0f / 4096.0f),
+            sub->params[1].xyz[1] * (1.0f / 4096.0f),
+            sub->params[1].xyz[2] * (1.0f / 4096.0f),
+            sub->params[0].w * (1.0f / 4096.0f));
         return pc + 1;
     case 0x5000:
     case 0xA000:
         func_00175140();
         return pc + 1;
     case 0x6000:
-        func_002A21A8(sub->v40);
+        func_002A21A8(sub->params[1].xyz);
         return pc + 1;
     case 0x7000:
         yiSetDrawMask(yiGetDrawMask() | 4);
@@ -907,23 +907,23 @@ u16 *opu_rgba_map(ScriptThread *th, u16 *pc)
     case 0x9000:
         func_001750A8(8);
         func_00175110(
-            sub->v40[0] * (1.0f / 256.0f),
-            sub->v40[1] * (1.0f / 256.0f),
-            sub->v40[2] * (1.0f / 256.0f),
-            sub->v30[0] * (1.0f / 16.0f),
-            sub->v30[1] * (1.0f / 16.0f),
-            sub->v30[2] * (1.0f / 16.0f));
+            sub->params[1].xyz[0] * (1.0f / 256.0f),
+            sub->params[1].xyz[1] * (1.0f / 256.0f),
+            sub->params[1].xyz[2] * (1.0f / 256.0f),
+            sub->params[0].xyz[0] * (1.0f / 16.0f),
+            sub->params[0].xyz[1] * (1.0f / 16.0f),
+            sub->params[0].xyz[2] * (1.0f / 16.0f));
         return pc + 1;
     case 0xB000: {
         float c[4];
         float p[4];
-        c[0] = sub->v40[0] * (1.0f / 256.0f);
-        c[1] = sub->v40[1] * (1.0f / 256.0f);
-        c[2] = sub->v40[2] * (1.0f / 256.0f);
+        c[0] = sub->params[1].xyz[0] * (1.0f / 256.0f);
+        c[1] = sub->params[1].xyz[1] * (1.0f / 256.0f);
+        c[2] = sub->params[1].xyz[2] * (1.0f / 256.0f);
         c[3] = 1.0f;
-        p[0] = sub->v30[0] * (1.0f / 16.0f);
-        p[1] = sub->v30[1] * (1.0f / 16.0f);
-        p[2] = sub->v30[2] * (1.0f / 16.0f);
+        p[0] = sub->params[0].xyz[0] * (1.0f / 16.0f);
+        p[1] = sub->params[0].xyz[1] * (1.0f / 16.0f);
+        p[2] = sub->params[0].xyz[2] * (1.0f / 16.0f);
         p[3] = 1.0f;
         func_00175148(c, p);
         func_00175140();
