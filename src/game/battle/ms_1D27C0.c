@@ -636,18 +636,18 @@ float MsGetMoveTargetPos(int arg_id, BtlChr *c, int mode, float *arg_pos, int *o
 
     switch (mode & 0x7F) {
     case 3:
-        MsGetChrEscapePos(id, (int)pos);
+        MsGetChrEscapePos(id, pos);
         break;
     case 4:
         c = MsGetChr(D_00319408);
-        MsBtlGetPos(0, c, c->f1BC.a, c->f1BC.b, c->f1BC.c, (int)pos);
+        MsBtlGetPos(0, c, c->battlePosition.formation, c->battlePosition.kind, c->battlePosition.index, pos);
         break;
     case 18:
         MsGetSummonerPos(MsGetChr(D_003172F0.f2118), D_003172F0.f2118, 3, pos);
         break;
     case 5:
         c = MsGetChr(D_00319408);
-        MsBtlGetPos(0, c, c->f1BC.a, c->f1BC.b + 3, c->f1BC.c, (int)pos);
+        MsBtlGetPos(0, c, c->battlePosition.formation, c->battlePosition.kind + BTL_POS_ESCAPE_DELTA, c->battlePosition.index, pos);
         break;
     case 1:
         MsGetChrBtlPos(id, pos);
@@ -769,7 +769,7 @@ float MsGetEscapeDir(int id) {
     float pos2[4];
     float dir;
 
-    MsGetChrEscapePos(id, (int)pos2);
+    MsGetChrEscapePos(id, pos2);
     func_001B6790(id, pos1);
     MsVectorRect2Polar(pos2, pos1, &dir, 0, 0);
     dir = MsNearRag(0.0f, dir);
@@ -784,7 +784,7 @@ float MsGetSummonDir(int id) {
     float dir;
     BtlChr *c = MsGetChr(D_00319408);
 
-    MsBtlGetPos(0, c, (s8)c->f1BC.a, (s8)c->f1BC.b, (s8)c->f1BC.c, (int)pos2);
+    MsBtlGetPos(0, c, c->battlePosition.formation, c->battlePosition.kind, c->battlePosition.index, pos2);
     func_001B6790(id, pos1);
     MsVectorRect2Polar(pos2, pos1, &dir, 0, 0);
     dir = MsNearRag(0.0f, dir);

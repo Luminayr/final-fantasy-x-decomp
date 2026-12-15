@@ -605,9 +605,9 @@ int MsExchangeChr(int a, int b, int mode, int arg3)
     int i;
 
     if (a != 0xFF && ca->f10 != 0) {
-        ca->f1C0.a = ca->f1C9.a;
-        ca->f1C0.b = ca->f1C9.b;
-        ca->f1C0.c = ca->f1C9.c;
+        ca->returnPosition.formation = ca->savedPosition.formation;
+        ca->returnPosition.kind = ca->savedPosition.kind;
+        ca->returnPosition.index = ca->savedPosition.index;
         if (ca->fA8D == 0) {
             ca->fA88 = 0;
             ca->fAB8 = 1;
@@ -621,9 +621,9 @@ int MsExchangeChr(int a, int b, int mode, int arg3)
                 func_001B7498(a, -1);
                 D_003172F0.f2118 = b;
                 D_003172F0.f2119 = a;
-                ca->f1BC.a = cb->f1BC.a;
-                ca->f1BC.b = 12;
-                ca->f1BC.c = b;
+                ca->battlePosition.formation = cb->battlePosition.formation;
+                ca->battlePosition.kind = 12;
+                ca->battlePosition.index = b;
                 MsSetDirThetaMode(ca);
                 if (b != 0xFF) {
                     ca->f1D4[1] = cb->f1D4[cb->f1D1];
@@ -631,7 +631,7 @@ int MsExchangeChr(int a, int b, int mode, int arg3)
                 MsSetMotion(a, 3, 1, 1, 1, 0, 0);
             } else {
                 ca->fF6 = 0;
-                ca->f1BC.b += 3;
+                ca->battlePosition.kind += BTL_POS_ESCAPE_DELTA;
                 MsSetMotion(a, 0x12, 1, 1, 1, 0, 0);
             }
             MsPushBtlPos(ca);
@@ -663,9 +663,9 @@ int MsExchangeChr(int a, int b, int mode, int arg3)
             MsPushBtlPos(cb);
         } else {
             if (mode <= 0 && ca != 0) {
-                cb->f1BC.a = ca->f1C0.a;
-                cb->f1BC.b = ca->f1C0.b;
-                cb->f1BC.c = ca->f1C0.c;
+                cb->battlePosition.formation = ca->returnPosition.formation;
+                cb->battlePosition.kind = ca->returnPosition.kind;
+                cb->battlePosition.index = ca->returnPosition.index;
                 cb->f1BF = ca->f1BF;
                 cb->f1D4[0] = ca->f1D4[0];
                 cb->f1D4[1] = ca->f1D4[1];
@@ -753,7 +753,7 @@ void MsEscapeAll(void) {
             c->fDC = 0;
             if (c->fA88 != 0 && c->fA8C == 0 && c->fA8E == 0) {
                 MsLimitTypeEscapeCheck(id, c);
-                c->f1BC.b += 3;
+                c->battlePosition.kind += BTL_POS_ESCAPE_DELTA;
                 MsSetMotion(id, 0x12, 1, 1, 1, 0, 0);
                 MsPushBtlPos(c);
             }
@@ -999,9 +999,9 @@ void MsExchangePlayer(int summonId) {
         if (id != 0xFF) {
             BtlChr *c = MsGetChr(id);
             int k = id == D_003172F0.f2119 ? -1 : 0;
-            c->f1BC.a = c->f1C0.a;
-            c->f1BC.b = c->f1C0.b;
-            c->f1BC.c = c->f1C0.c;
+            c->battlePosition.formation = c->returnPosition.formation;
+            c->battlePosition.kind = c->returnPosition.kind;
+            c->battlePosition.index = c->returnPosition.index;
             MsExchangeChr(0xFF, id, k, 0);
         }
     }

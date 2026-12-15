@@ -255,7 +255,7 @@ void MsSetRamChrData(void)
         u8 id = D_0031D228[i];
         if (id != 0xFF) {
             c = MsGetChr(id);
-            c->f1BC.c = i;
+            c->battlePosition.index = i;
             c->f10 = 1;
             c->fA88 = 1;
             if (i == 1) {
@@ -298,13 +298,13 @@ void MsSetRamChrData(void)
             c->fB5 = 3;
             c->fB6 = 3;
             c->fFD = 3;
-            c->f1BC.b = 5;
+            c->battlePosition.kind = BTL_POS_MONSTER;
         } else {
             c->fB5 = 0;
             c->fB6 = 0;
             if (MsGetRamChrSummon(i) != 0) {
-                c->f1BC.c = i - 8;
-                c->f1BC.b = 4;
+                c->battlePosition.index = i - 8;
+                c->battlePosition.kind = BTL_POS_SUMMON;
                 c->f1E = 1;
                 c->fFD = 8;
                 c->fB9 = 1;
@@ -313,7 +313,7 @@ void MsSetRamChrData(void)
                     c->fB8 = 1;
                 }
             } else {
-                c->f1BC.b = 3;
+                c->battlePosition.kind = BTL_POS_PARTY;
                 c->fFD = 8;
                 c->fF7 = 1;
             }
@@ -326,7 +326,7 @@ void MsSetRamChrData(void)
         MsGetChrID(c);
         if (c->fE != 0xFFFF) {
             MsSetMonsterCheck(c->fE, MsGetSaveMonsterMeet());
-            c->f1BC.c = j++;
+            c->battlePosition.index = j++;
             c->fAB3 = 1;
             c->f10 = 1;
             c->f39 = 1;

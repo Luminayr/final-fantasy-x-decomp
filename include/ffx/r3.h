@@ -31,7 +31,6 @@ extern char D_0056FA58[];
 extern SaveCommandUse D_0031F504[18];
 extern char D_0056FA20[];
 extern char D_0056FA78[];
-int MsGetChrEscapePos(int id, int v);
 float MsNearRag(float a, float b);
 int MsBattleLabelExe(int a, int b, int c);
 void MsSetChrMotionInfo(int id, int a, float f);

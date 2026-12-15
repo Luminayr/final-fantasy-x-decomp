@@ -21,8 +21,8 @@ void MsEffectChrMotionOut(u8 id)
         D_00319430 = 1;
         c->fABF = 1;
         c->fF6 = 0;
-        c->f1BC.b += 3;
-        c->f1C9.b = c->f1BC.b;
+        c->battlePosition.kind += BTL_POS_ESCAPE_DELTA;
+        c->savedPosition.kind = c->battlePosition.kind;
         MsSetMotion(id, 0x12, 1, 0, 1, 0, 0);
     }
 }
@@ -34,12 +34,12 @@ void MsEffectChrMotionIn(u8 id)
 
     if (c->fABF != 0) {
         c->fABF = 0;
-        c->f1BC.b -= 3;
-        c->f1C9.b = c->f1BC.b;
+        c->battlePosition.kind -= BTL_POS_ESCAPE_DELTA;
+        c->savedPosition.kind = c->battlePosition.kind;
         c->fB0 = 0xFF;
         c->fDC = 1;
         MsSetChrMoveFlag(id, 0);
-        MsGetChrEscapePos(id, (int)pos);
+        MsGetChrEscapePos(id, pos);
         MsSetChrPosReset(id, pos);
         MsStatusEffectCheck(id);
         MsSetWeaponEffectAttribute(id, c);

@@ -3,7 +3,6 @@
 #define func_001B0528 _hdr_func_001B0528
 #define func_001B0940 _hdr_func_001B0940
 #define MsBtlReadSetScene _hdr_MsBtlReadSetScene
-#define MsGetChrEscapePos _hdr_MsGetChrEscapePos
 #include "common.h"
 #include "ffx/r2.h"
 #include "ffx/q4.h"
@@ -11,7 +10,6 @@
 #include "ffx/u2.h"
 #include "ffx/v2.h"
 #include "ffx/t2.h"
-#undef MsGetChrEscapePos
 #undef MsBtlReadSetScene
 #undef func_001B0940
 #undef func_001B0528
@@ -591,7 +589,6 @@ void MsBtlReadPlayerModelProcess(int id) {
     MsStatusEffectCheck(id);
 }
 
-int MsGetChrEscapePos(int id, int v);
 extern int D_0065FF78;
 extern int D_0065FF7C;
 extern int D_0065FF80;
@@ -630,7 +627,7 @@ void MsBtlReadPlayerProcess(int id, int mode) {
         c->fB0 = 0xFF;
         c->fC0 = 0xFFFF;
         mot = 0x32;
-        MsGetChrEscapePos(id, (int)pos);
+        MsGetChrEscapePos(id, pos);
         MsSetChrPosReset(id, pos);
         break;
     case 8:

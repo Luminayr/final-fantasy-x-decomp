@@ -372,9 +372,9 @@ void *MsBtlWeaponRegist(int chr_id, int a1, int slot)
                 f34 = 0;
                 break;
             case 0x1E:
-                sp->f1BC.a = 0;
-                sp->f1BC.c = chr_id;
-                sp->f1BC.b = 0xE;
+                sp->battlePosition.formation = 0;
+                sp->battlePosition.index = chr_id;
+                sp->battlePosition.kind = 0xE;
                 f175 = 0;
                 MsPushBtlPos(sp);
                 MsGetChrBtlPos(0x1E, pos);
@@ -577,7 +577,7 @@ int func_001B5208(u8 id) {
 s8 func_001B5258(int arg) {
     u8 id = arg;
     if (MsBtlChrNumCheck(id)) {
-        return MsGetChr(id)->f1BC.a;
+        return MsGetChr(id)->battlePosition.formation;
     }
     return 0;
 }

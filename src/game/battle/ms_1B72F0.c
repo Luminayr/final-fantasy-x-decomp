@@ -21,7 +21,7 @@ s32 MsGetChrBtlPos(s32 id, float *pos) {
     if (MsBtlChrNumCheck(id) != 0) {
         BtlChr *c = MsGetChr(id);
 
-        MsBtlGetPos(0, c, c->f1BC.a, c->f1BC.b, c->f1BC.c, pos);
+        MsBtlGetPos(0, c, c->battlePosition.formation, c->battlePosition.kind, c->battlePosition.index, pos);
         if ((c->params.statusTurns[BTL_SLEEP] == 0 && (c->fA8C == 0 || c->fAA7 != 0)) || c->f1CD != 0) {
             pos[1] += c->f1F4;
         }
@@ -84,13 +84,13 @@ void func_001B7518(Chr **p, float v) {
     }
 }
 
-int MsGetChrEscapePos(int id, int v) {
+int MsGetChrEscapePos(int id, float *out) {
     BtlChr *c;
 
     id &= 0xFF;
     if (MsBtlChrNumCheck(id)) {
         c = MsGetChr(id);
-        MsBtlGetPos(0, c, c->f1BC.a, c->f1BC.b + 3, c->f1BC.c, v);
+        MsBtlGetPos(0, c, c->battlePosition.formation, c->battlePosition.kind + BTL_POS_ESCAPE_DELTA, c->battlePosition.index, out);
         return -1;
     }
     return 0;

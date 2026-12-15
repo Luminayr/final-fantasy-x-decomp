@@ -1112,8 +1112,8 @@ void MsDefenseStartProcess(void)
                 MsGetChrBtlPos(s2, pos2);
                 MsGetChrBtlPos(s0, pos0);
                 func_001AC258(posMid, pos2, pos0, (MsGetChrWidth(i) + MsGetChrWidth(s0)) + 5.0);
-                func_001AC3D0((float *)c->pad70, pos0, posMid);
-                MsVectorRect2Polar(pos2, c->pad70, &c->f1D4[3], 0, 0);
+                func_001AC3D0(c->positionOverride, pos0, posMid);
+                MsVectorRect2Polar(pos2, c->positionOverride, &c->f1D4[3], 0, 0);
                 MsSetDirThetaMode(c);
                 MsSetMotion(i, ((c->params.f2D6 >> 13) & 1) ? 0x3D : 0x3C, 0, 0, 1, 0, 0);
                 if (func_001DAF88(MsGetChr(s2), 0)) {

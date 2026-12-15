@@ -2148,7 +2148,39 @@ typedef struct W3Sched {
 
 /* Battle/party character record, stride 0xC50, array at D_00662574 (see MsGetMon).
    Only members touched by decompiled code are named. */
-typedef struct Trio { s8 a, b, c; } Trio; /* DEBT(NAME): 3 byte record, usage unknown (read signed by MsBtlGetPos callers) */
+typedef struct BattlePositionRef {
+    s8 formation, kind, index;
+} BattlePositionRef;
+
+enum {
+    BTL_POS_PARTY = 3, BTL_POS_SUMMON, BTL_POS_MONSTER,
+    BTL_POS_ESCAPE_DELTA = 3
+};
+
+/* Only the first record supplies the format and formation count.
+ * Every vector offset is relative to the beginning of the table. */
+typedef struct BattleFormation {
+    s8 compact, formationCount;
+    s8 result9, result10;
+    s8 partyCount, summonCount, monsterCount;
+    u8 pad07[2];
+    s8 scalarCount;
+    u8 pad0A[6];
+    s32 partyOffset;
+    s32 partyEscapeOffset;
+    s32 summonOffset;
+    s32 summonEscapeOffset;
+} BattleFormation;
+
+typedef struct BattleFormationFull {
+    BattleFormation header;
+    s32 monsterOffset;
+    s32 monsterEscapeOffset;
+    u8 pad28[4];
+    s32 scalarOffset;
+    float origin[4];
+    float vector9[4], vector10[4];
+} BattleFormationFull;
 
 
 /* ======== types from the 0x1D1DF8-0x1F9938 battle actor helpers and event-script opcodes (w5) ======== */
@@ -2634,7 +2666,7 @@ typedef struct BtlChr {
     float f64;
     float f68;
     float f6C;
-    u8 pad70[0x10];
+    float positionOverride[4];
     float f80[4];
     float moveTargetPos[4];
     float directionTarget[4];
@@ -2776,16 +2808,16 @@ typedef struct BtlChr {
     float f1B0;
     float fixedDirection;
     void *f1B8;
-    Trio f1BC;
+    BattlePositionRef battlePosition;
     s8 f1BF;
-    Trio f1C0;
+    BattlePositionRef returnPosition;
     u8 pad1C3[0x1];
     u8 f1C4;
     s8 f1C5;
     s8 f1C6;
     u8 pad1C7[0x1];
     s8 f1C8;
-    Trio f1C9;
+    BattlePositionRef savedPosition;
     s8 f1CC;
     s8 f1CD;
     u8 f1CE;
@@ -3655,7 +3687,9 @@ typedef struct GameState {
     BattleCommandQueue commandQueue;
     u8 pad1514[0x4];
     float f1518;
-    u8 pad151C[0x1520 - 0x151C];
+    u8 pad151C[2];
+    u8 selectedFormation; /* one-based */
+    u8 pad151F;
     BattleCommand previewCommand;
     BattleCommand mimicCommand;
     u8 pad15B0[0x10];

@@ -1930,6 +1930,7 @@ int func_001B3278(BattleEffectScript *script);
 void MsAtelCamInit(void);
 BattleFieldEntry *MsBtlListField(int i);
 float func_001D3350(BtlChr *chr, float angle);
+int MsGetChrEscapePos(int id, float *out);
 BtlChr *MsGetChr(int id);
 int MsGetChrID(BtlChr *chr);
 void MsGetItem(int attacker, BtlChr *target, BtlItemSlot *items, int overkill, int flags);

@@ -11,7 +11,7 @@ int func_001B5298(int arg, int v) {
     BtlChr *c;
     if (MsBtlChrNumCheck(id)) {
         c = MsGetChr(id);
-        c->f1C9.a = c->f1BC.a = v;
+        c->savedPosition.formation = c->battlePosition.formation = v;
         return -1;
     }
     return 0;

@@ -1,5 +1,4 @@
 /* tu_182 0x1b3388-0x1b4100: medium; ~Ms (config/tu_map.tsv) */
-#define MsBtlGetPos _hdr_MsBtlGetPos
 #include "common.h"
 #include "vu0.h"
 #include "ffx/r2.h"
@@ -7,7 +6,6 @@
 #include "ffx/s2.h"
 #include "ffx/u2.h"
 #include "ffx/v2.h"
-#undef MsBtlGetPos
 
 void func_001B39A8(u8 *src_base, u8 *dst_base, int idx);
 void MsGetSummonerPos(BtlChr *chr, int id, int mode, float *out);
@@ -94,88 +92,84 @@ int MsBtlListFieldNum(int id) {
     return r;
 }
 
-typedef struct {
-    float x, y, z, w;
-} MsPosQuad;
-
-int MsBtlGetPos(int mode, BtlChr *chr, int a2, int type, int idx, float *out) {
-    u8 *p = (u8 *)D_003173D0;
-    register u8 *base __asm__("$12") = p;
+int MsBtlGetPos(int mode, BtlChr *chr, int formation, int type, int idx, float *out) {
+    BattleFormation *p = D_003173D0;
+    register u8 *base __asm__("$12") = (u8 *)p; /* DEBT(REG): retain the table base in t4 across formation selection */
     int ret = 0;
     float *vptr = 0;
     float *fptr = 0;
 
-    if (a2 < 0 || a2 >= *(s8 *)(p + 1)) {
+    if (formation < 0 || formation >= p->formationCount) {
         return -1;
     }
-    if (*(s8 *)p != 0) {
-        p += a2 * 0x20;
-        if (type != 3) {
+    if (p->compact != 0) {
+        p += formation;
+        if (type != BTL_POS_PARTY) {
             return -1;
         }
     } else {
-        p += a2 * 0x60;
+        p = &((BattleFormationFull *)p)[formation].header;
     }
-    if (chr != 0 && out != 0 && ((u8 *)chr)[0x394] != 0xFF) {
-        u_long128 *src = (u_long128 *)((u8 *)chr + 0x70);
-        register u_long128 tmp __asm__("$8");
-        __asm__("" : "+r"(src));
+    if (chr != 0 && out != 0 && chr->params.f394 != 0xFF) {
+        u_long128 *src = (u_long128 *)chr->positionOverride;
+        register u_long128 tmp __asm__("$8"); /* DEBT(REG): copy the position quadword through t0 */
+        __asm__("" : "+r"(src)); /* DEBT(ORDER): form the override address before the quadword load */
         tmp = *src;
         *(u_long128 *)out = tmp;
-        __asm__("" : : "m"(*(u_long128 *)out));
+        __asm__("" : : "m"(*(u_long128 *)out)); /* DEBT(ORDER): finish the override copy before returning */
         return 0;
     }
     switch (type) {
-    case 3:
-        if (idx >= 0 && idx < *(s8 *)(p + 4)) {
-            vptr = (float *)(base + *(s32 *)(p + 0x10));
+    case BTL_POS_PARTY:
+        if (idx >= 0 && idx < p->partyCount) {
+            vptr = (float *)(base + p->partyOffset);
             vptr += idx * 4;
         }
         break;
-    case 6:
-        if (idx >= 0 && idx < *(s8 *)(p + 4)) {
-            vptr = (float *)(base + *(s32 *)(p + 0x14));
+    case BTL_POS_PARTY + BTL_POS_ESCAPE_DELTA:
+        if (idx >= 0 && idx < p->partyCount) {
+            vptr = (float *)(base + p->partyEscapeOffset);
             vptr += idx * 4;
         }
         break;
-    case 5:
-        if (idx >= 0 && idx < *(s8 *)(p + 6)) {
-            vptr = (float *)(base + *(s32 *)(p + 0x20));
+    case BTL_POS_MONSTER:
+        if (idx >= 0 && idx < p->monsterCount) {
+            vptr = (float *)(base + ((BattleFormationFull *)p)->monsterOffset);
             vptr += idx * 4;
         }
         break;
-    case 8:
-        if (idx >= 0 && idx < *(s8 *)(p + 6)) {
-            vptr = (float *)(base + *(s32 *)(p + 0x24));
+    case BTL_POS_MONSTER + BTL_POS_ESCAPE_DELTA:
+        if (idx >= 0 && idx < p->monsterCount) {
+            vptr = (float *)(base + ((BattleFormationFull *)p)->monsterEscapeOffset);
             vptr += idx * 4;
         }
         break;
-    case 4:
-        if (idx >= 0 && idx < *(s8 *)(p + 5)) {
-            vptr = (float *)(base + *(s32 *)(p + 0x18));
+    case BTL_POS_SUMMON:
+        if (idx >= 0 && idx < p->summonCount) {
+            vptr = (float *)(base + p->summonOffset);
             vptr += idx * 4;
         }
         break;
-    case 7:
-        if (idx >= 0 && idx < *(s8 *)(p + 5)) {
-            vptr = (float *)(base + *(s32 *)(p + 0x1C));
+    case BTL_POS_SUMMON + BTL_POS_ESCAPE_DELTA:
+        if (idx >= 0 && idx < p->summonCount) {
+            vptr = (float *)(base + p->summonEscapeOffset);
             vptr += idx * 4;
         }
         break;
     case 9:
-        vptr = (float *)(p + 0x40);
-        ret = *(s8 *)(p + 2);
+        vptr = ((BattleFormationFull *)p)->vector9;
+        ret = p->result9;
         break;
     case 10:
-        vptr = (float *)(p + 0x50);
-        ret = *(s8 *)(p + 3);
+        vptr = ((BattleFormationFull *)p)->vector10;
+        ret = p->result10;
         break;
     case 2:
-        vptr = (float *)(p + 0x30);
+        vptr = ((BattleFormationFull *)p)->origin;
         break;
     case 11:
-        if (idx >= 0 && idx < *(s8 *)(p + 9)) {
-            fptr = (float *)(base + *(s32 *)(p + 0x2C));
+        if (idx >= 0 && idx < p->scalarCount) {
+            fptr = (float *)(base + ((BattleFormationFull *)p)->scalarOffset);
             fptr += idx;
         }
         break;
@@ -184,14 +178,14 @@ int MsBtlGetPos(int mode, BtlChr *chr, int a2, int type, int idx, float *out) {
             return 0;
         }
         MsGetSummonerPos(chr, idx, 0, out);
-        __asm__("");
+        __asm__(""); /* DEBT(ORDER): keep a separate return after the summoner lookup */
         return 0;
     case 13:
         if (out == 0) {
             return 0;
         }
         MsGetSummonerPos(chr, idx, 1, out);
-        __asm__("");
+        __asm__(""); /* DEBT(ORDER): keep a separate return after the summoner lookup */
         return 0;
     case 14:
         if (out == 0) {
@@ -228,25 +222,16 @@ int MsBtlGetPos(int mode, BtlChr *chr, int a2, int type, int idx, float *out) {
     return ret;
 }
 
-typedef struct Bw1B38E8 {
-    u8 pad00[0xC0];
-    u8 *pC0;
-    u8 padC4[0x1C];
-    void *pE0;
-    u8 padE4[0x143A];
-    u8 b151E;
-} Bw1B38E8;
-
 void func_001B38E8(int arg0)
 {
-    u8 *p = ((Bw1B38E8 *)&D_003172F0)->pC0; /* DEBT(CAST): D_003172F0 fields at +0xC0, +0xE0, +0x151E */
-    int n = *(s8 *)(p + 1);
+    BattleFormation *p = (BattleFormation *)D_003172F0.sceneBanks[0].data;
+    int n = p->formationCount;
     int first = -1;
     int last = -1;
     int idx;
 
-    for (idx = 0; idx < n; idx++, p += 0x20) {
-        if (*(s8 *)(p + 4) == arg0) {
+    for (idx = 0; idx < n; idx++, p++) {
+        if (p->partyCount == arg0) {
             if (first < 0) {
                 first = idx;
             }
@@ -263,37 +248,14 @@ void func_001B38E8(int arg0)
         last = idx;
     }
     idx = first + func_001ACEA0() % (last - first);
-    ((Bw1B38E8 *)&D_003172F0)->b151E = idx + 1;
-    func_001B39A8(((Bw1B38E8 *)&D_003172F0)->pC0, ((Bw1B38E8 *)&D_003172F0)->pE0, idx);
+    D_003172F0.selectedFormation = idx + 1;
+    func_001B39A8(D_003172F0.sceneBanks[0].data, D_003172F0.sceneBanks[1].data, idx);
 }
-
-/* DEBT(NAME): offset-table headers; layout from the copy loop below */
-typedef struct {
-    u8 b0;
-    s8 n;
-    u8 pad2[2];
-    s8 cnt;
-    u8 pad5[0xB];
-    s32 ofs;
-    u8 pad14[0xC];
-} MsOfsSetHdr;
-
-typedef struct {
-    u8 b0;
-    s8 n;
-    u8 pad2[2];
-    s8 cnt;
-    u8 pad5[0xB];
-    s32 ofs;
-    u8 pad14[0x1C];
-    float pos[3];
-    u8 pad3C[0x24];
-} MsOfsDstHdr;
 
 void func_001B39A8(u8 *src_base, u8 *dst_base, int idx)
 {
-    MsOfsSetHdr *s = (MsOfsSetHdr *)src_base;
-    MsOfsDstHdr *d;
+    BattleFormation *s = (BattleFormation *)src_base;
+    BattleFormationFull *d;
     float *in;
     float *out;
     int i;
@@ -301,21 +263,21 @@ void func_001B39A8(u8 *src_base, u8 *dst_base, int idx)
     int n;
     int cnt;
 
-    if (idx >= 0 && idx < s->n) {
-        d = (MsOfsDstHdr *)dst_base;
+    if (idx >= 0 && idx < s->formationCount) {
+        d = (BattleFormationFull *)dst_base;
         s += idx;
-        cnt = d->n;
+        cnt = d->header.formationCount;
         for (i = 0; i < cnt; i++) {
-            in = (float *)(src_base + s->ofs);
-            n = s->cnt;
-            if (d->cnt < n) {
-                n = d->cnt;
+            in = (float *)(src_base + s->partyOffset);
+            n = s->partyCount;
+            if (d->header.partyCount < n) {
+                n = d->header.partyCount;
             }
-            out = (float *)(dst_base + d->ofs);
+            out = (float *)(dst_base + d->header.partyOffset);
             for (j = 0; j < n; j++) {
-                out[0] = in[0] + d->pos[0];
-                out[1] = in[1] + d->pos[1];
-                out[2] = in[2] + d->pos[2];
+                out[0] = in[0] + d->origin[0];
+                out[1] = in[1] + d->origin[1];
+                out[2] = in[2] + d->origin[2];
                 in += 4;
                 out += 4;
             }
@@ -325,17 +287,17 @@ void func_001B39A8(u8 *src_base, u8 *dst_base, int idx)
 }
 
 void func_001B3A80(void) {
-    s8 *p;
+    BattleFormation *p;
     int r;
     func_001B38E8(3);
     p = D_003173D0;
-    if (p[9] > 0) {
-        r = func_001ACEA0() % p[9];
+    if (p->scalarCount > 0) {
+        r = func_001ACEA0() % p->scalarCount;
     }
 }
 
 s8 func_001B3AD0(void) {
-    return D_003173D0[1];
+    return D_003173D0->formationCount;
 }
 
 void MsPushBtlPosAll(void) {
@@ -346,9 +308,9 @@ void MsPushBtlPosAll(void) {
 }
 
 void MsPushBtlPos(BtlChr *chr) {
-    chr->f1C9.a = chr->f1BC.a;
-    chr->f1C9.b = chr->f1BC.b;
-    chr->f1C9.c = chr->f1BC.c;
+    chr->savedPosition.formation = chr->battlePosition.formation;
+    chr->savedPosition.kind = chr->battlePosition.kind;
+    chr->savedPosition.index = chr->battlePosition.index;
 }
 
 void func_001B3B40(void) {
@@ -359,9 +321,9 @@ void func_001B3B40(void) {
 }
 
 void MsPopBtlPos(BtlChr *chr) {
-    chr->f1BC.a = chr->f1C9.a;
-    chr->f1BC.b = chr->f1C9.b;
-    chr->f1BC.c = chr->f1C9.c;
+    chr->battlePosition.formation = chr->savedPosition.formation;
+    chr->battlePosition.kind = chr->savedPosition.kind;
+    chr->battlePosition.index = chr->savedPosition.index;
 }
 
 void MsGetSummonerPos(BtlChr *chr, int id, int mode, float *out)
@@ -373,7 +335,7 @@ void MsGetSummonerPos(BtlChr *chr, int id, int mode, float *out)
     MMI_SQ_ZERO(0, out);
     dist = 0.0f;
     c = MsGetChr(id);
-    MsBtlGetPos(0, c, (s8)c->f1BC.a, (s8)c->f1BC.b, (s8)c->f1BC.c, out);
+    MsBtlGetPos(0, c, c->battlePosition.formation, c->battlePosition.kind, c->battlePosition.index, out);
     dir = c->f1D4[c->f1D1] - 0.7853981852531433f;
     switch (c->f04) {
     case 0x3001:
@@ -443,7 +405,7 @@ void MsGetSummonerPos(BtlChr *chr, int id, int mode, float *out)
             for (i = 0; i < 3; i++) {
                 float d;
                 c = MsGetChr(i + 15);
-                MsBtlGetPos(0, c, (s8)c->f1BC.a, (s8)c->f1BC.b, (s8)c->f1BC.c, pos);
+                MsBtlGetPos(0, c, c->battlePosition.formation, c->battlePosition.kind, c->battlePosition.index, pos);
                 func_001AC3D0(out, out, pos);
                 d = c->f1D4[c->f1D1];
                 if (first != 0) {
