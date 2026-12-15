@@ -397,7 +397,7 @@ void func_00256EB8(R6Dump *d) {
     func_002EF240(D_00573900, d->h0, d->h4, d->h8, d->hC, d->h10, d->h12, d->b14, d->b15, d->b16);
 }
 
-Pt16 *func_00256F08(int a, u8 **out)
+AbmNodeParam *func_00256F08(int a, u8 **out)
 {
     return MsGetExcelData(a, D_006A38F0, out);
 }
@@ -407,9 +407,9 @@ AbmSphereParam *func_00256F30(int a, u8 **out)
     return MsGetExcelData(a, D_006A38F4, out);
 }
 
-u8 *func_00256F58(u8 *base, Pt16 *tbl)
+u8 *func_00256F58(u8 *base, BattleTextOffset *tbl)
 {
-    return base + tbl[MsGetSaveConfigHiragana() & 1].x;
+    return base + tbl[MsGetSaveConfigHiragana() & 1].offset;
 }
 
 u8 *func_00256FA0(int a)
@@ -767,17 +767,16 @@ AbmSphereParam *func_00257E18(int a, u8 **out)
     return r;
 }
 
-int abmap_special_sphere_select_check(int a, int b, Pt16 *c, int d);
 
 int func_00257E60(WorkEnt *e, AbmSphereRequest *req)
 {
     u8 *out;
-    Pt16 *p = func_00256F08(e->parameterId, &out);
+    AbmNodeParam *p = func_00256F08(e->parameterId, &out);
 
     if (req->tbl->special != 0) {
         req->result |= abmap_special_sphere_select_check(req->tbl->special, e - lpamng->ents, p, req->ch);
     } else if ((e->flags & req->bit) == 0) {
-        u16 x = p[4].x;
+        u16 x = p->flags;
         u16 m = req->tbl->nodeMask;
         if ((x & 0x8000) == 0) {
             req->result |= x & m;

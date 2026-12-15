@@ -66,7 +66,7 @@ void func_00258278(u8 mask)
     int i;
 
     for (i = 0; i < lpamng->count; e++, i++) {
-        if (e->parameterId != 0xFFFF && (func_00256F08(e->parameterId, &out)[4].x & 0x8000)) { /* DEBT(CAST): flag word at 0x10 of the table entry */
+        if (e->parameterId != 0xFFFF && (func_00256F08(e->parameterId, &out)->flags & 0x8000)) {
             p = 0;
             while ((p = func_00258140(i, p, &other, 0, 0)) != 0) {
                 p->linkFlags |= mask;
@@ -259,13 +259,6 @@ typedef struct {
 } SaveAbmMap;
 
 typedef struct {
-    u8 pad00[0x10];
-    u16 h10;
-    u16 h12;
-    u8 b14;
-} EiParaEnt;
-
-typedef struct {
     int v[7];
 } EiArr7;
 
@@ -291,20 +284,20 @@ void eiAbmParaGet(int a)
 
     for (i = 0; i < 0x400; i++) {
         if ((save->nodes[i].b1 >> a) & 1) {
-            EiParaEnt *ent = (EiParaEnt *)func_00256F08(save->nodes[i].b0, &out);
-            u16 f = ent->h10;
+            AbmNodeParam *ent = func_00256F08(save->nodes[i].b0, &out);
+            u16 f = ent->flags;
 
-            if (f & 1) b0 += ent->b14;
-            if (f & 2) b1 += ent->b14;
-            if (f & 4) b2 += ent->b14;
-            if (f & 8) b3 += ent->b14;
-            if (f & 0x10) b4 += ent->b14;
-            if (f & 0x20) b5 += ent->b14;
-            if (f & 0x40) b6 += ent->b14;
-            if (f & 0x80) b7 += ent->b14;
-            if (f & 0x100) s0 += ent->b14;
-            if (f & 0x200) s1 += ent->b14;
-            func_001E03A0(tbl.v[a], ent->h12);
+            if (f & 1) b0 += ent->amount;
+            if (f & 2) b1 += ent->amount;
+            if (f & 4) b2 += ent->amount;
+            if (f & 8) b3 += ent->amount;
+            if (f & 0x10) b4 += ent->amount;
+            if (f & 0x20) b5 += ent->amount;
+            if (f & 0x40) b6 += ent->amount;
+            if (f & 0x80) b7 += ent->amount;
+            if (f & 0x100) s0 += ent->amount;
+            if (f & 0x200) s1 += ent->amount;
+            func_001E03A0(tbl.v[a], ent->commandId);
         }
     }
     if (s0 > 0xFFFFFFFF) s0 = 0xFFFFFFFF;
@@ -1297,13 +1290,6 @@ typedef struct {
     s16 v20[8];
 } EiIconTex;
 
-typedef struct {
-    u8 pad00[0x10];
-    u16 h10;
-    u8 pad12[4];
-    u8 b16;
-} EiParaInfo;
-
 extern EiIconTex *D_003276E0[];
 extern EiIconTex *D_00327730[];
 extern EiIconTex D_0033B910;
@@ -1319,7 +1305,7 @@ void func_0025AAB8(void)
 
     for (i = 0; i < 0x82; i++) {
         AbmNodeIcon *dst = &lpamng->icons[i];
-        EiParaInfo *p = (EiParaInfo *)func_00256F08(i, &out);
+        AbmNodeParam *p = func_00256F08(i, &out);
         EiIconTex *hdr;
         EiIconTex *tex;
         int off;
@@ -1329,12 +1315,12 @@ void func_0025AAB8(void)
         int wcmp;
         register u32 w __asm__("$3"); /* DEBT(REG): match the register used for icon width arithmetic */
 
-        hdr = D_003276E0[p->b16];
+        hdr = D_003276E0[p->icon];
         off = hdr->off10;
         tmp = (u8 *)hdr + off;
         dst->active = tmp;
         tex = (EiIconTex *)tmp;
-        hdr = D_00327730[p->b16];
+        hdr = D_00327730[p->icon];
         off = hdr->off10;
         tmp = (u8 *)hdr + off;
         dst->inactive = tmp;
@@ -1357,7 +1343,7 @@ void func_0025AAB8(void)
         }
         wshift = w << 16;
         off = hdr->off10;
-        flags = p->h10;
+        flags = p->flags;
         tmp = (u8 *)hdr + off;
         dst->highlight = tmp;
         dst->scale = (float)(wshift >> 16) * 0.000078125f;

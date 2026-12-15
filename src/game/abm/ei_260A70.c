@@ -338,25 +338,18 @@ void func_002614B8(void)
     func_00260A70(&D_006A3610);
 }
 
-typedef struct {
-    u8 pad0[0x10];
-    u16 h10;
-    u16 h12;
-    u8 b14;
-} EiParaEnt14;
-
 void func_002614E0(int ch, int idx) __attribute__((register_precision(s3, 128)));
 void func_002614E0(int ch, int idx)
 {
     u8 *out;
     u8 *pos;
-    EiParaEnt14 *ent = (EiParaEnt14 *)func_00256F08(lpamng->ents[idx].parameterId, &out);
-    u16 f = ent->h10;
+    AbmNodeParam *ent = func_00256F08(lpamng->ents[idx].parameterId, &out);
+    u16 f = ent->flags;
 
     lpamng->notice.framesLeft = 0x78;
     lpamng->notice.secondText = 0;
     lpamng->notice.firstText = 0;
-    lpamng->notice.amount = ent->b14;
+    lpamng->notice.amount = ent->amount;
     lpamng->notice.text = func_00256FA0(0x21);
     lpamng->notice.firstText = (u8 *)TOGetSaveChrName(ch);
     lpamng->notice.kind = 0;
@@ -382,10 +375,10 @@ void func_002614E0(int ch, int idx)
     } else if (f & 0x200) {
         lpamng->notice.secondText = func_00257010(1);
         lpamng->notice.amount *= 5;
-    } else if (ent->h12 != 0) {
-        Pt16 *cmd = (Pt16 *)MsGetRomPlyCommand(ent->h12, &pos);
+    } else if (ent->commandId != 0) {
+        PlayerCommandData *cmd = MsGetRomPlyCommand(ent->commandId, &pos);
         lpamng->notice.text = func_00256FA0(0x20);
-        lpamng->notice.secondText = func_00256F58(pos, cmd);
+        lpamng->notice.secondText = func_00256F58(pos, cmd->action.name.parts);
         lpamng->notice.kind = 1;
     }
 }
@@ -524,15 +517,15 @@ void func_00261DC8(int a, int b) __attribute__((register_precision(s3, 128)));
 void func_00261DC8(int a, int b)
 {
     u8 *out0, *out1;
-    Pt16 *p0, *p1;
+    AbmNodeParam *p0, *p1;
 
     p0 = func_00256F08(lpamng->ents[b].parameterId, &out0);
     p1 = func_00256F08(a, &out1);
     lpamng->notice.framesLeft = 0x78;
     lpamng->notice.amount = 0;
     lpamng->notice.text = func_00256FA0(0x22);
-    lpamng->notice.firstText = func_00256F58(out0, p0);
-    lpamng->notice.secondText = func_00256F58(out1, p1);
+    lpamng->notice.firstText = func_00256F58(out0, p0->name.parts);
+    lpamng->notice.secondText = func_00256F58(out1, p1->name.parts);
     lpamng->notice.kind = 2;
 }
 
@@ -1601,7 +1594,7 @@ void func_00264708(ChrWork *menu, ChrSub *entry, int index)
     AbmSphereParam *tbl = func_00257E18(entry->arg.itemId, &arg);
 
     if (tbl != 0) {
-        func_00257288(func_00256F58((u8 *)arg, tbl->text));
+        func_00257288(func_00256F58(arg, tbl->name.parts));
     }
 }
 

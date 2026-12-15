@@ -219,48 +219,48 @@ int func_002664D8(int a0, int a1, int a2)
     return (int)((float)x * t1.v[a1] * t2.v[a2]);
 }
 
-int abmap_special_sphere_select_check(int a, int b, S6Ent *o, int ch)
+int abmap_special_sphere_select_check(int a, int b, AbmNodeParam *o, int ch)
 {
     int i;
 
     switch (a) {
     case 1:
-        if (o->b16 == 0x12) {
+        if (o->icon == 0x12) {
             return 1;
         }
         break;
     case 2:
-        if (o->b16 == 0x11) {
+        if (o->icon == 0x11) {
             return 1;
         }
         break;
     case 3:
-        if (o->b16 == 0) {
+        if (o->icon == 0) {
             return 1;
         }
         break;
     case 4:
-        if (o->b16 == 0x10) {
+        if (o->icon == 0x10) {
             return 1;
         }
         break;
     case 8:
-        if (abmap_check_getpanel(ch, b) == 0 && o->b16 == 0xF && abmap_check_getpanel_other(ch, b) != 0) {
+        if (abmap_check_getpanel(ch, b) == 0 && o->icon == 0xF && abmap_check_getpanel_other(ch, b) != 0) {
             return 1;
         }
         break;
     case 9:
-        if (abmap_check_getpanel(ch, b) == 0 && o->b16 == 0xE && abmap_check_getpanel_other(ch, b) != 0) {
+        if (abmap_check_getpanel(ch, b) == 0 && o->icon == 0xE && abmap_check_getpanel_other(ch, b) != 0) {
             return 1;
         }
         break;
     case 10:
-        if (abmap_check_getpanel(ch, b) == 0 && o->b16 == 0xC && abmap_check_getpanel_other(ch, b) != 0) {
+        if (abmap_check_getpanel(ch, b) == 0 && o->icon == 0xC && abmap_check_getpanel_other(ch, b) != 0) {
             return 1;
         }
         break;
     case 11:
-        if (abmap_check_getpanel(ch, b) == 0 && o->b16 == 0xD && abmap_check_getpanel_other(ch, b) != 0) {
+        if (abmap_check_getpanel(ch, b) == 0 && o->icon == 0xD && abmap_check_getpanel_other(ch, b) != 0) {
             return 1;
         }
         break;
@@ -284,7 +284,7 @@ int abmap_special_sphere_select_check(int a, int b, S6Ent *o, int ch)
         }
         break;
     case 15:
-        if (func_00257A08(ch) != b && !(o->h10 & 0x8000)) {
+        if (func_00257A08(ch) != b && !(o->flags & 0x8000)) {
             return 1;
         }
         break;
@@ -298,17 +298,17 @@ int abmap_special_sphere_select_check(int a, int b, S6Ent *o, int ch)
     case 20:
     case 21:
     case 22:
-        if (o->b16 == 1) {
+        if (o->icon == 1) {
             return 1;
         }
         break;
     case 23:
-        if ((u8)(o->b16 - 2) < 10) {
+        if ((u8)(o->icon - 2) < 10) {
             return 1;
         }
         break;
     case 24:
-        if (abmap_check_getpanel(ch, b) == 0 && (u8)(o->b16 - 2) < 10 && abmap_check_getpanel_other(ch, b) != 0) {
+        if (abmap_check_getpanel(ch, b) == 0 && (u8)(o->icon - 2) < 10 && abmap_check_getpanel_other(ch, b) != 0) {
             return 1;
         }
         break;

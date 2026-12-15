@@ -45,7 +45,6 @@ extern int D_0069BFC0;
 extern char D_00573770[];
 extern char D_005736D8[];
 
-typedef struct S6Ent { u8 pad0[0x10]; u16 h10; u8 pad12[4]; u8 b16; } S6Ent; /* DEBT(NAME): fields from abmap_special_sphere_select_check */
 
 extern char D_005742F8[];
 extern char D_00574328[];

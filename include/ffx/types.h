@@ -4279,13 +4279,25 @@ typedef struct WorkEnt {
     u16 reversedIndex;
 } WorkEnt;
 
-/* Sphere item table prefix. The two text variants use the common Pt16 format. */
+/* Sphere Grid node and sphere records, groups 7 and 13, tables 17 and 18. */
+typedef struct AbmNodeParam {
+    BattleTextPair name;
+    BattleTextPair help;
+    u16 flags;
+    u16 commandId;
+    u8 amount;
+    u8 unk15;
+    u8 icon;
+    u8 unk17;
+} AbmNodeParam;
+
 typedef struct AbmSphereParam {
-    Pt16 text[2];
+    BattleTextPair name;
     u16 pad08;
     u16 nodeMask;
     u8 range;
     u8 special;
+    u8 unk0E[2];
 } AbmSphereParam;
 
 typedef struct AbmSphereRequest {
