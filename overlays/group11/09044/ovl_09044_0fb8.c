@@ -212,7 +212,7 @@ void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
                 MMI_SQ_ZERO(0x30, m80);
                 m80[0] = sc_bits;
                 m80[5] = sc_bits;
-                __asm__ volatile("" : "+r"(obj) :  : "memory");
+                __asm__ volatile("" : "+r"(obj) : "r"(p40) : "memory");
                 m80[10] = sc_bits;
                 m80[15] = one_bits;
 
@@ -265,7 +265,6 @@ void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
                     VU0_SQC2(27, 0x30, m40);
                 }
             }
-            __asm__ volatile("" : : "r"(p40));
             obj->p14 = func_002CD590(res_data, obj);
             i++;
             pts++;

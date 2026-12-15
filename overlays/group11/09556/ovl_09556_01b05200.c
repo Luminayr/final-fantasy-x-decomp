@@ -50,7 +50,7 @@ void ovl_09556_01b05200(Obj5200 *s0, u8 *a1, Arg5200_A2 *s7, s32 s6, s32 t0)
   void *(*new_var)[10];
   void *msg[10];
   void **p0;
-  register float *p370 __asm__("$21");
+  float *p370;
   float f20;
   p0 = *(new_var = &msg);
   p370 = s0->v370;
@@ -72,7 +72,7 @@ void ovl_09556_01b05200(Obj5200 *s0, u8 *a1, Arg5200_A2 *s7, s32 s6, s32 t0)
     float f0 = (float)(1 - (s6 << 1));
     register float *a0p asm("$4");
     register u8 *va1 asm("$2");
-    register float *a2p asm("$6");
+    float *a2p;
     float *a1p;
     a0p = p370;
     va1 = a1;
