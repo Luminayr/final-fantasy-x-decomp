@@ -75,7 +75,7 @@ int func_01B01F50(Slot80 *obj)
         /* DEBT(REG): Keep points in $19 to avoid an extra move. */
         register void *points __asm__("$19");
         /* DEBT(REG): Keep curve in $18 to avoid an extra move. */
-        register void *curve __asm__("$18");
+        void *curve;
         int target;
         u8 *list;
         void *actor;
@@ -96,8 +96,8 @@ int func_01B01F50(Slot80 *obj)
         __asm__("" : : "r"(actor_position), "r"(list), "f"(one));
         target = list[index];
         positions = D_01B01020[0];
-        points = (u8 *)D_01B01110 + matrix_offset;
         curve = (u8 *)D_01B01050 + matrix_offset;
+        points = (u8 *)D_01B01110 + matrix_offset;
         {
             /* DEBT(REG): Keep handle in $2 to avoid an extra move. */
             register void *handle __asm__("$2");
@@ -195,14 +195,12 @@ int func_01B01F50(Slot80 *obj)
             void *pos;
             sound_position[3] = one;
             page = (EffectResources *)0x1b00000;
-            pos = position;
             sound = ((EffectResources *)page)->sound;
             /* DEBT(ORDER): Keep sound, sound_position[3] live across the preceding stores. */
-            __asm__("" : "+r"(sound) : "m"(sound_position[3]));
             /* DEBT(ORDER): Keep page live across this instruction boundary. */
             __asm__("" : : "r"(page));
 
-            op_oef2_se_3d_on(sound, (int)pos, 0x100);
+            op_oef2_se_3d_on(sound, (int)position, 0x100);
         }
     }
     return 1;

@@ -213,13 +213,13 @@ void func_01B1F7D8(TrailEffect *e)
             __asm__ volatile("" : "+r"(e0));
             c0 = q.count[0];
             {
-                register u32 ec asm("$4") = e0->edge;
+                fp_raw = e0->edge;
                 c1 = q.count[1];
                 c0 -= 1;
                 g2 = group;
-                __asm__ volatile("" : "+r"(ec), "+r"(c1), "+r"(c0), "+r"(g2));
-                edgeColor = ec;
-                __asm__ volatile("" : : "r"(ec));
+                __asm__ volatile("" : "+r"(fp_raw), "+r"(c1), "+r"(c0), "+r"(g2));
+                edgeColor = fp_raw;
+                __asm__ volatile("" : : "r"(fp_raw));
             }
             *((volatile float *)&edge.w) = f1_0;
             *((volatile int *)&counts[0]) = c0;

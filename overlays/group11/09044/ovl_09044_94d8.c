@@ -440,8 +440,8 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                             idx = (idx + 1) & 1;
                             {
                                 /* DEBT(REG): Accumulate the new full-bank total in v1. */
-                                register u32 new_tot __asm__("$3") = tot + nvert_r;
-                                buf->total_verts = new_tot;
+                                v1 = tot + nvert_r;
+                                buf->total_verts = v1;
                             }
                             buf->buf_idx = idx;
                             {

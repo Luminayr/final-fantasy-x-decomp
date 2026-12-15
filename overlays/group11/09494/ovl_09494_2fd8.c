@@ -74,9 +74,9 @@ void func_01B02FD8(void)
         func_01B06578(a228, s2->f130);
         {
             /* DEBT(REG): Pass the scale in f12. */
-            register float f12 __asm__("$f12") = 0.02f;
+            float f12 = 0.02f;
             /* DEBT(REG): Keep the callback address in t1. */
-            register void *t1 __asm__("$9") = D_01B066A8;
+            void *t1 = D_01B066A8;
             /* DEBT(REG): Use a0 for the effect manager. */
             register void *a0 __asm__("$4");
             void *a1;

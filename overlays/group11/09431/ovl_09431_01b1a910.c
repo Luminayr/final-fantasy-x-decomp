@@ -170,28 +170,27 @@ again:
         obj->wait = func_001ACEA0() % 6 + 2;
         break;
     case 10000: {
-        register int finished __asm__("$16");
         register u8 *cursor __asm__("$4");
         int word;
         register int mask __asm__("$2");
-        finished = 4;
+        side = 4;
         cursor = (u8 *)&obj->model[0].state;
         for (i = 1; i >= 0; i--) {
             word = *(u32 *)cursor;
-            mask = finished & 4;
-            finished = mask & word;
+            mask = side & 4;
+            side = mask & word;
             cursor += sizeof(obj->model[0]);
         }
-        if (finished) {
-            finished = 0x2000;
+        if (side) {
+            side = 0x2000;
             cursor = (u8 *)&obj->slots[0].state;
             for (i = 7; i >= 0; i--) {
                 word = *(u32 *)cursor;
-                mask = finished & 0x2000;
-                finished = mask & word;
+                mask = side & 0x2000;
+                side = mask & word;
                 cursor += sizeof(obj->slots[0]);
             }
-            if (finished) {
+            if (side) {
                 i = 0;
                 if (0 < obj->targets->count) {
                     do {

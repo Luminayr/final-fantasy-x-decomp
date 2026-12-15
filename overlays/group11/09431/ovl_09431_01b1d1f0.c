@@ -215,8 +215,8 @@ done_w20:
 done:
     {
         s32 tmr_m1 = tmr - 1;
-        register s32 w20_m1 __asm__("$2") = w20 - 1;
+        tmr = w20 - 1;
         o->timer = tmr_m1;
-        o->w20 = w20_m1;
+        o->w20 = tmr;
     }
 }

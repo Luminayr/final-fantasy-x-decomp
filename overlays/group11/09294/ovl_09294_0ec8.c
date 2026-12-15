@@ -132,12 +132,11 @@ void ovl_09294_0ec8(P8CharacterPath *arg)
             /* DEBT(REG): Preserve the loop constant across random number calls. */
             register float f10_b __asm__("$f21") = f10;
             /* DEBT(REG): Keep the frame count in s5 across allocator calls. */
-            register s32 six3 __asm__("$21");
             /* DEBT(ORDER): Keep floating constants live across the burst loop. */
             __asm__ volatile("" : "+f"(f2_b), "+f"(f1_b), "+f"(f10_b), "+r"(i));
             i = 0;
             /* DEBT(ORDER): Keep the loop index live across particle initialization. */
-            six3 = 6;
+            six = 6;
             do {
                 ShapeParticle *p = func_01B05BC8();
                 if (p == 0) {
@@ -170,8 +169,8 @@ void ovl_09294_0ec8(P8CharacterPath *arg)
                     /* DEBT(ORDER): Store alpha before the three frame counters. */
                     volatile ShapeParticle *fade = p;
                     fade->endColor.rgba[3] = 0;
-                    fade->life = six3;
-                    fade->colorDuration = six3;
+                    fade->life = six;
+                    fade->colorDuration = six;
                     fade->colorFrame = 0;
                 }
             } while (i < 3);

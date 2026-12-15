@@ -210,16 +210,15 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
                     goto alpha_ready;
                 } else {
                     /* DEBT(REG): Keep distance in $3 for the assignment to alpha. */
-                    register int distance __asm__("$3");
                     /* DEBT(FAKE): Handwritten template uses addi to control the emitted instructions. */
-                    __asm__("addi %0,%1,-32" : "=r"(distance) : "r"(frame));
+                    __asm__("addi %0,%1,-32" : "=r"(active) : "r"(frame));
                     __asm__ volatile(".set reorder");
                     /* DEBT(FAKE): Handwritten template uses neg to control the emitted instructions. */
-                    __asm__ volatile("neg %0,%0" : "+r"(distance));
+                    __asm__ volatile("neg %0,%0" : "+r"(active));
                     factor = 8;
                     /* DEBT(ORDER): Keep factor live across this point. */
                     __asm__("" : "+r"(factor));
-                    alpha = distance * factor;
+                    alpha = active * factor;
                 }
             alpha_ready:
                 /* DEBT(ORDER): Keep the age increment at the join so GCC

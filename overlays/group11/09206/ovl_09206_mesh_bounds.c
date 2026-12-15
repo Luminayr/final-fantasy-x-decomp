@@ -101,7 +101,6 @@ static inline int load_next_vertex(float *v, Vertex *verts, unsigned index, int 
     float vertex_y;
     int vertex_x_raw;
     /* DEBT(REG): Keep vertex_y_raw in $6 for the assignment from py->y. */
-    register int vertex_y_raw __asm__("$6");
     int vertex_z_raw;
     /* DEBT(REG): Keep sum_x in $f0 for the assignment from sum[0]. */
     register float sum_x __asm__("$f0");
@@ -127,16 +126,14 @@ static inline int load_next_vertex(float *v, Vertex *verts, unsigned index, int 
     sum_x += previous[0];
     sum_y += previous[1];
     sum_z += previous[2];
-    px = (Vertex *)((u8 *)verts + offset);
     /* DEBT(ORDER): Keep px live across this point with sum_y available. */
-    __asm__("" : "+r"(px) : "f"(sum_y));
     py = (Vertex *)((u8 *)verts + y * vertex_stride);
     sum[0] = sum_x;
     sum[1] = sum_y;
     sum[2] = sum_z;
     pz = (Vertex *)((u8 *)verts + z * vertex_stride);
-    vertex_y_raw = py->y;
-    vertex_y = vertex_y_raw;
+    px = (Vertex *)((u8 *)verts + offset);
+    vertex_y = py->y;
     vertex_x_raw = px->x;
     vertex_z_raw = pz->z;
     v[0] = vertex_x_raw;
