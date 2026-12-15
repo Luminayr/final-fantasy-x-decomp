@@ -1,12 +1,10 @@
 /* tu_234 0x20dfc8-0x20e248: low; ~TOSeqGetRect (config/tu_map.tsv) */
-#define TOSeqGetRect _hdr_TOSeqGetRect
 #include "common.h"
 #include "ffx/q5.h"
 #include "ffx/w6.h"
 #include "ffx/r4.h"
 #include "ffx/t4.h"
 #include "ffx/u3.h"
-#undef TOSeqGetRect
 
 void TOSeqGetRect(int a, const char *name, s16 *x, s16 *y, s16 *w, s16 *h)
 {

@@ -260,7 +260,10 @@ void func_00209B68(void)
 extern int D_003241CC;
 extern int D_003241D0;
 extern int D_003241D4;
-extern u8 D_003241F8[4];
+extern u8 D_003241F8;
+extern u8 D_003241F9;
+extern u8 D_003241FA;
+extern u8 D_003241FB;
 extern u8 D_003241FC;
 extern u8 D_003241FD;
 extern u8 D_003241FE;
@@ -283,7 +286,8 @@ extern s16 D_00324226;
 extern s16 D_00324230;
 extern s16 D_00324232;
 extern s16 D_00324238;
-extern s16 D_00324244[2];
+extern s16 D_00324244;
+extern s16 D_00324246;
 extern s16 D_00324270;
 extern s16 D_00324272;
 extern s16 D_00324274;
@@ -308,16 +312,22 @@ extern int D_003242B0;
 extern int D_003242B4;
 extern int D_003242C0;
 extern int D_003242C4;
-extern s16 D_003242C8[2];
-extern s16 D_003242DC[2];
-extern s16 D_003242E0[2];
+extern s16 D_003242C8;
+extern s16 D_003242CA;
+extern s16 D_003242DC;
+extern s16 D_003242DE;
+extern s16 D_003242E0;
+extern s16 D_003242E2;
 extern int D_003242E4;
 extern int D_003242E8;
-extern s16 D_003242EC[2];
-extern s16 D_003242F0[2];
+extern s16 D_003242EC;
+extern s16 D_003242EE;
+extern s16 D_003242F0;
+extern s16 D_003242F2;
 extern int D_003242F4;
 extern int D_003242F8;
-extern s16 D_003242FC[2];
+extern s16 D_003242FC;
+extern s16 D_003242FE;
 extern s16 D_0032430C;
 extern s16 D_0032430E;
 extern s16 D_00324310;
@@ -466,17 +476,6 @@ extern int D_00324268;
 extern s16 D_0032426C;
 extern s16 D_0032426E;
 
-extern u8 _D_003241F8_0x1 __asm__("D_003241F8+0x1"); /* DEBT(TYPE): split scalar symbol at +0x1 */
-extern u8 _D_003241F8_0x2 __asm__("D_003241F8+0x2"); /* DEBT(TYPE): split scalar symbol at +0x2 */
-extern u8 _D_003241F8_0x3 __asm__("D_003241F8+0x3"); /* DEBT(TYPE): split scalar symbol at +0x3 */
-extern s16 _D_00324244_0x2 __asm__("D_00324244+0x2"); /* DEBT(TYPE): split scalar symbol at +0x2 */
-extern s16 _D_003242C8_0x2 __asm__("D_003242C8+0x2"); /* DEBT(TYPE): split scalar symbol at +0x2 */
-extern s16 _D_003242DC_0x2 __asm__("D_003242DC+0x2"); /* DEBT(TYPE): split scalar symbol at +0x2 */
-extern s16 _D_003242E0_0x2 __asm__("D_003242E0+0x2"); /* DEBT(TYPE): split scalar symbol at +0x2 */
-extern s16 _D_003242EC_0x2 __asm__("D_003242EC+0x2"); /* DEBT(TYPE): split scalar symbol at +0x2 */
-extern s16 _D_003242F0_0x2 __asm__("D_003242F0+0x2"); /* DEBT(TYPE): split scalar symbol at +0x2 */
-extern s16 _D_003242FC_0x2 __asm__("D_003242FC+0x2"); /* DEBT(TYPE): split scalar symbol at +0x2 */
-
 void TOSeqInitParam(void)
 {
     s16 dummy;
@@ -494,7 +493,7 @@ void TOSeqInitParam(void)
     TOSeqGetColor(1, D_005703F8, &D_003241EC);
     TOSeqGetColor(1, D_00570408, &D_003241F0);
     TOSeqGetColor(1, D_00570418, &D_003241F4);
-    TOSeqGetColorRGBA(1, D_00570428, D_003241F8, &_D_003241F8_0x2, &_D_003241F8_0x1, &_D_003241F8_0x3);
+    TOSeqGetColorRGBA(1, D_00570428, &D_003241F8, &D_003241FA, &D_003241F9, &D_003241FB);
     TOSeqGetColorRGBA(1, D_00570438, &D_003241FC, &D_003241FE, &D_003241FD, &D_003241FF);
     TOSeqGetColorRGBA(1, D_00570448, &D_00324200, &D_00324202, &D_00324201, &D_00324203);
     TOSeqGetRect(1, D_00570458, &D_00324204, &D_00324206, &D_00324208, &dummy);
@@ -512,7 +511,7 @@ void TOSeqInitParam(void)
     TOSeqGetColor(1, D_00570518, &D_0032423C);
     TOSeqGetColor(1, D_00570528, &D_00324240);
     TOSeqGetNum(1, D_00570538, &D_00324238);
-    TOSeqGetPoint(1, D_00570548, D_00324244, &_D_00324244_0x2);
+    TOSeqGetPoint(1, D_00570548, &D_00324244, &D_00324246);
     TOSeqGetRect(1, D_00570558, &D_00324248, &D_0032424A, &D_0032424C, &dummy);
     TOSeqGetColor(1, D_00570568, &D_00324250);
     TOSeqGetColor(1, D_00570578, &D_00324254);
@@ -538,14 +537,14 @@ void TOSeqInitParam(void)
     TOSeqGetColor(1, D_005706B0, &D_003242B4);
     TOSeqGetColor(1, D_005706C0, &D_003242C0);
     TOSeqGetColor(1, D_005706D0, &D_003242C4);
-    TOSeqGetPoint(1, D_005706E0, D_003242C8, &_D_003242C8_0x2);
-    TOSeqGetRect(1, D_005706F0, D_003242DC, &_D_003242DC_0x2, D_003242E0, &_D_003242E0_0x2);
+    TOSeqGetPoint(1, D_005706E0, &D_003242C8, &D_003242CA);
+    TOSeqGetRect(1, D_005706F0, &D_003242DC, &D_003242DE, &D_003242E0, &D_003242E2);
     TOSeqGetColor(1, D_00570700, &D_003242E4);
     TOSeqGetColor(1, D_00570710, &D_003242E8);
-    TOSeqGetRect(1, D_00570720, D_003242EC, &_D_003242EC_0x2, D_003242F0, &_D_003242F0_0x2);
+    TOSeqGetRect(1, D_00570720, &D_003242EC, &D_003242EE, &D_003242F0, &D_003242F2);
     TOSeqGetColor(1, D_00570730, &D_003242F4);
     TOSeqGetColor(1, D_00570740, &D_003242F8);
-    TOSeqGetPoint(1, D_00570750, D_003242FC, &_D_003242FC_0x2);
+    TOSeqGetPoint(1, D_00570750, &D_003242FC, &D_003242FE);
     TOSeqGetPoint(2, D_00570760, &D_00324300, &D_00324302);
     TOSeqGetColor(2, D_00570768, &D_00324304);
     TOSeqGetColor(2, D_00570770, &D_00324308);

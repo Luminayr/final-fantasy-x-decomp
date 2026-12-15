@@ -7,7 +7,7 @@
 #include "ffx/u3.h"
 #include "ffx/g3.h"
 
-TblEntry *func_0020EC90(int a)
+MenuSceneBank *func_0020EC90(int a)
 {
     return D_00690268[a];
 }
@@ -17,41 +17,41 @@ void TkMenuSetSceneDataAdrs(int i, void *e)
     D_00690268[i] = e;
 }
 
-TblEntry *func_0020ECC0(int a, int idx)
+MenuScene *func_0020ECC0(int a, int idx)
 {
-    TblEntry *base;
+    MenuSceneBank *base;
 
     if (idx != 0) {
         base = func_0020EC90(a);
         if (base != 0) {
-            return TBL_ENTRY(base, idx);
+            return MENU_SCENE(base, idx);
         }
     }
     return 0;
 }
 
-TblEntry *func_0020ECF8(int a, int idx, int start)
+MenuScene *func_0020ECF8(int a, int idx, int start)
 {
-    TblEntry *e = func_0020ECC0(a, idx);
-    R4AnimGrp *grp;
-    R4Anim *an;
+    MenuScene *e = func_0020ECC0(a, idx);
+    MenuTrackGroup *grp;
+    MenuTrack *an;
     int n;
 
     if (e != 0) {
-        e->flags &= 0x3FFFFFFF;
-        grp = (R4AnimGrp *)TBL_ENTRY(func_0020EC90(a), e->flags & 0x3FFFFFFF); /* DEBT(CAST): group reached by byte offset */
-        for (n = grp->count, an = grp->ent; n > 0; n--, an++) {
+        e->groupAndFlags &= 0x3FFFFFFF;
+        grp = (MenuTrackGroup *)((u8 *)func_0020EC90(a) + (e->groupAndFlags & 0x3FFFFFFF));
+        for (n = grp->count, an = grp->tracks; n > 0; n--, an++) {
             if (!start) {
-                an->w0 &= 0x3FFFFFFF;
+                an->idAndFlags &= 0x3FFFFFFF;
             } else {
-                an->w0 |= 0x80000000;
+                an->idAndFlags |= 0x80000000;
             }
-            an->h8 = 0;
-            an->hA = 0;
-            an->hC = -1;
-            an->h4 = 0;
-            an->hE = 0;
-            an->h10 = 0;
+            an->position = 0;
+            an->previousPosition = 0;
+            an->waitTrack = -1;
+            an->remainingFrames = 0;
+            an->loopStart = 0;
+            an->loopCount = 0;
         }
     }
     return e;
@@ -59,37 +59,37 @@ TblEntry *func_0020ECF8(int a, int idx, int start)
 
 void func_0020EDC8(int a, int idx)
 {
-    TblEntry *e = func_0020ECF8(a, idx, 1);
+    MenuScene *e = func_0020ECF8(a, idx, 1);
 
     if (e != 0) {
-        e->flags |= 0xC0000000;
+        e->groupAndFlags |= 0xC0000000;
     }
 }
 
 void func_0020EE00(int a, int idx)
 {
-    TblEntry *e = func_0020ECF8(a, idx, 0);
+    MenuScene *e = func_0020ECF8(a, idx, 0);
 
     if (e != 0) {
-        e->flags &= 0x3FFFFFFF;
+        e->groupAndFlags &= 0x3FFFFFFF;
     }
 }
 
-TblEntry *func_0020EE38(int a, int idx)
+MenuScene *func_0020EE38(int a, int idx)
 {
-    TblEntry *e = func_0020ECC0(a, idx);
+    MenuScene *e = func_0020ECC0(a, idx);
 
-    if (e && (e->flags & 0x80000000)) {
+    if (e && (e->groupAndFlags & 0x80000000)) {
         return e;
     }
     return 0;
 }
 
-TblEntry *TkMenuIsTermScene(int a, int idx)
+MenuScene *TkMenuIsTermScene(int a, int idx)
 {
-    TblEntry *e = func_0020ECC0(a, idx);
+    MenuScene *e = func_0020ECC0(a, idx);
 
-    if (e && !(e->flags & 0x40000000)) {
+    if (e && !(e->groupAndFlags & 0x40000000)) {
         return e;
     }
     return 0;
@@ -310,15 +310,15 @@ float func_0020F750(u16 mode, int elapsed, int duration)
     return t;
 }
 
-void func_0020F850(u16 *code, R4Anim *an, int t, int dur)
+void func_0020F850(u16 *code, MenuTrack *an, int t, int dur)
 {
-    UiPrim *cur = (UiPrim *)&code[an->h8]; /* DEBT(CAST): primitives are stored inline in the command stream */
-    UiPrim *prev = (UiPrim *)&code[an->hA];
+    UiPrim *cur = (UiPrim *)&code[an->position]; /* DEBT(CAST): primitives are stored inline in the command stream */
+    UiPrim *prev = (UiPrim *)&code[an->previousPosition];
     u16 fc = cur->flags;
     u16 fp = prev->flags;
     float f;
 
-    if (an->h6 < 0) {
+    if (an->duration < 0) {
         func_0020EEB8(fp, prev, prev, 0.0f);
         return;
     }
@@ -342,37 +342,37 @@ void func_0020F850(u16 *code, R4Anim *an, int t, int dur)
     func_0020EEB8(fc, cur, cur, 0.0f);
 }
 
-u16 *func_0020F9D8(u16 *pc, R4Anim *a, int op, int flag)
+u16 *func_0020F9D8(u16 *pc, MenuTrack *a, int op, int flag)
 {
     u8 *st = &D_00324978[op];
     u16 *r = pc + *st;
 
     if (flag) {
-        a->hA = a->h8;
+        a->previousPosition = a->position;
     }
-    a->h8 += *st;
+    a->position += *st;
     return r;
 }
 
-u16 *func_0020FA18(u16 *pc, R4Anim *a, u8 *root, int pos, s32 *ofs, int flag)
+u16 *func_0020FA18(u16 *pc, MenuTrack *a, u8 *root, int pos, s32 *ofs, int flag)
 {
     if (flag) {
-        a->hA = a->h8;
+        a->previousPosition = a->position;
     }
-    a->h8 = pos;
-    return (u16 *)(root + ofs[a->w0]) + pos;
+    a->position = pos;
+    return (u16 *)(root + ofs[a->idAndFlags]) + pos;
 }
 
-int func_0020FA50(u8 *root, R4AnimGrp *grp, R4Anim *an, s32 *ofs)
+int func_0020FA50(u8 *root, MenuTrackGroup *grp, MenuTrack *an, s32 *ofs)
 {
     int ret = 1;
     int loop = 1;
-    u16 *code = (u16 *)(root + ofs[an->w0]);
-    u16 *pc = code + an->h8;
+    u16 *code = (u16 *)(root + ofs[an->idAndFlags]);
+    u16 *pc = code + an->position;
 
-    if (an->h4 != 0) {
-        an->h4--;
-        func_0020F850(code, an, an->h4, an->h6);
+    if (an->remainingFrames != 0) {
+        an->remainingFrames--;
+        func_0020F850(code, an, an->remainingFrames, an->duration);
     } else {
         do {
             u16 op = *pc;
@@ -380,36 +380,36 @@ int func_0020FA50(u8 *root, R4AnimGrp *grp, R4Anim *an, s32 *ofs)
 
             switch (kind) {
             case 2:
-                an->h6 = -1;
-                an->h4 = 0;
-                if (an->hC < 0) {
+                an->duration = -1;
+                an->remainingFrames = 0;
+                if (an->waitTrack < 0) {
                     u32 n = grp->count;
-                    R4Anim *e = grp->ent;
+                    MenuTrack *e = grp->tracks;
                     u16 id = pc[1];
                     u32 i;
 
                     for (i = 0; i < n; i++, e++) {
-                        if (id == (e->w0 & 0x3FFFFFFF)) {
-                            an->hC = i;
+                        if (id == (e->idAndFlags & 0x3FFFFFFF)) {
+                            an->waitTrack = i;
                             break;
                         }
                     }
                 }
-                if (an->hC >= 0 && *(s32 *)((u8 *)grp + an->hC * (int)sizeof(R4Anim) + 4) < 0) {
+                if (an->waitTrack >= 0 && (grp->tracks + an->waitTrack)->idAndFlags < 0) {
                     loop = 0;
                 } else {
-                    an->h6 = 0;
-                    an->hC = -1;
+                    an->duration = 0;
+                    an->waitTrack = -1;
                     pc = func_0020F9D8(pc, an, kind, 0);
                 }
                 break;
             case 3: {
                 u16 dur = pc[1];
 
-                an->h6 = -1;
-                an->h4 = dur;
+                an->duration = -1;
+                an->remainingFrames = dur;
                 if (dur != 0) {
-                    an->h4 = dur - 1;
+                    an->remainingFrames = dur - 1;
                     loop = 0;
                 }
                 pc = func_0020F9D8(pc, an, kind, 1);
@@ -423,59 +423,57 @@ int func_0020FA50(u8 *root, R4AnimGrp *grp, R4Anim *an, s32 *ofs)
                 u16 dur = pc[1];
 
                 pc = func_0020F9D8(pc, an, kind, 1);
-                an->h4 = dur;
-                an->h6 = dur;
+                an->remainingFrames = dur;
+                an->duration = dur;
                 if (dur != 0) {
-                    an->h4 = dur - 1;
+                    an->remainingFrames = dur - 1;
                     loop = 0;
                 }
                 break;
             }
             case 8:
                 if (op & 0x800) {
-                    an->h10 = 1;
-                } else if (an->h10 <= 0) {
-                    an->h10 = pc[1];
+                    an->loopCount = 1;
+                } else if (an->loopCount <= 0) {
+                    an->loopCount = pc[1];
                 } else {
-                    an->h10--;
+                    an->loopCount--;
                 }
-                if (an->h10 > 0) {
-                    pc = func_0020FA18(pc, an, root, an->hE, ofs, 0);
+                if (an->loopCount > 0) {
+                    pc = func_0020FA18(pc, an, root, an->loopStart, ofs, 0);
                 } else {
                     pc = func_0020F9D8(pc, an, kind, 0);
-                    an->h10 = 0;
+                    an->loopCount = 0;
                 }
                 break;
             case 9:
                 pc = func_0020F9D8(pc, an, kind, 0);
-                an->hE = an->h8;
+                an->loopStart = an->position;
                 break;
             case 1:
                 pc = func_0020F9D8(pc, an, kind, 1);
                 break;
             case 0:
-                an->w0 &= 0x3FFFFFFF;
-                an->h6 = -1;
-                an->h4 = 0;
+                an->idAndFlags &= 0x3FFFFFFF;
+                an->duration = -1;
+                an->remainingFrames = 0;
                 ret = 0;
                 loop = 0;
                 break;
             }
         } while (loop != 0);
-        func_0020F850(code, an, an->h4, an->h6);
+        func_0020F850(code, an, an->remainingFrames, an->duration);
     }
     return ret;
 }
 
-extern R4AnimRoot *_tk_func_0020EC90(int) __asm__("func_0020EC90");
-
 int TkMenuExecScene(int a, int idx)
 {
-    TblEntry *e = func_0020EE38(a, idx);
-    R4AnimRoot *root;
+    MenuScene *e = func_0020EE38(a, idx);
+    MenuSceneBank *root;
     s32 *ofs;
-    R4AnimGrp *grp;
-    R4Anim *an;
+    MenuTrackGroup *grp;
+    MenuTrack *an;
     int n;
     int res;
 
@@ -483,32 +481,32 @@ int TkMenuExecScene(int a, int idx)
         return 0;
     }
     res = 0;
-    D_00690288 = e->val0;
-    D_0069028C = e->val1;
-    root = _tk_func_0020EC90(a);
-    ofs = (s32 *)((u8 *)root + root->ofs);
-    grp = (R4AnimGrp *)((u8 *)root + (e->flags & 0x3FFFFFFF));
-    for (n = grp->count, an = grp->ent; n > 0; n--, an++) {
+    D_00690288 = e->x;
+    D_0069028C = e->y;
+    root = func_0020EC90(a);
+    ofs = (s32 *)((u8 *)root + root->commandTable);
+    grp = (MenuTrackGroup *)((u8 *)root + (e->groupAndFlags & 0x3FFFFFFF));
+    for (n = grp->count, an = grp->tracks; n > 0; n--, an++) {
         res |= func_0020FA50((u8 *)root, grp, an, ofs);
     }
     if (res == 0) {
-        e->flags &= 0xBFFFFFFF;
+        e->groupAndFlags &= 0xBFFFFFFF;
     }
     return res;
 }
 
 void func_0020FE48(int a, int g)
 {
-    R4AnimRoot *root;
+    MenuSceneBank *root;
     s32 *p;
     s32 n;
 
     g = g < 0 ? 0 : (g < 16 ? g : 15);
-    root = _tk_func_0020EC90(a);
-    if (root == 0 || root->group[g] == 0) {
+    root = func_0020EC90(a);
+    if (root == 0 || root->layers[g] == 0) {
         return;
     }
-    p = (s32 *)((u8 *)root + root->group[g]);
+    p = (s32 *)((u8 *)root + root->layers[g]);
     for (n = *p++; n != 0; n--) {
         TkMenuExecScene(a, *p++);
     }
@@ -516,16 +514,16 @@ void func_0020FE48(int a, int g)
 
 void TOMenuExecLayerHandle(int a, int g, int idx)
 {
-    R4AnimRoot *root;
+    MenuSceneBank *root;
     s32 *p;
     s32 n;
 
     g = g < 0 ? 0 : (g < 16 ? g : 15);
-    root = _tk_func_0020EC90(a);
-    if (root == 0 || root->group[g] == 0) {
+    root = func_0020EC90(a);
+    if (root == 0 || root->layers[g] == 0) {
         return;
     }
-    p = (s32 *)((u8 *)root + root->group[g]);
+    p = (s32 *)((u8 *)root + root->layers[g]);
     for (n = *p++; n != 0; n--) {
         if (idx == *p++) {
             TkMenuExecScene(a, idx);
@@ -535,7 +533,7 @@ void TOMenuExecLayerHandle(int a, int g, int idx)
 
 int func_0020FF90(int a, int idx)
 {
-    TblEntry *base;
+    MenuSceneBank *base;
 
     if (idx == 0) {
         return 0;
@@ -544,12 +542,12 @@ int func_0020FF90(int a, int idx)
     if (base == 0) {
         return 0;
     }
-    return TBL_ENTRY(base, idx)->val0;
+    return MENU_SCENE(base, idx)->x;
 }
 
 int func_0020FFD0(int a, int idx)
 {
-    TblEntry *base;
+    MenuSceneBank *base;
 
     if (idx == 0) {
         return 0;
@@ -558,32 +556,27 @@ int func_0020FFD0(int a, int idx)
     if (base == 0) {
         return 0;
     }
-    return TBL_ENTRY(base, idx)->val1;
+    return MENU_SCENE(base, idx)->y;
 }
 
 void func_00210010(int a, int idx, int v0, int v1)
 {
-    TblEntry *base;
-    TblEntry *e;
+    MenuSceneBank *base;
+    MenuScene *e;
 
     if (idx != 0) {
         base = func_0020EC90(a);
         if (base != 0) {
-                    e = TBL_ENTRY(base, idx);
-            e->val0 = v0;
-            e->val1 = v1;
+            e = MENU_SCENE(base, idx);
+            e->x = v0;
+            e->y = v1;
         }
     }
 }
 
-typedef struct {
-    /* 0x00 */ s32 param_hash[16];
-    /* 0x40 */ s32 scene_hash[16];
-} TkSceneBank;
-
 int TkMenuGetSceneHandle(int a, const char *name)
 {
-    TkSceneBank *root;
+    MenuSceneBank *root;
     const u8 *c;
     u8 ch;
     u32 h;
@@ -591,7 +584,7 @@ int TkMenuGetSceneHandle(int a, const char *name)
     int n;
 
     a = a < 0 ? 0 : (a < 8 ? a : 7);
-    root = (TkSceneBank *)func_0020EC90(a);
+    root = func_0020EC90(a);
     if (root == 0) {
         return 0;
     }
@@ -600,12 +593,13 @@ int TkMenuGetSceneHandle(int a, const char *name)
     while ((ch = *c++) != 0) {
         h ^= ch;
     }
-    p = (s32 *)root->scene_hash[h & 0xF];
+    p = (s32 *)root->sceneBuckets[h & 0xF];
     if (p != 0) {
         p = (s32 *)((u8 *)p + (u32)root);
-        for (n = *p++; n != 0; n--, p += 3) {
-            if (func_002F05E8((u8 *)root + *p, name) == 0) {
-                return (u8 *)p - (u8 *)root;
+        for (n = *p++; n != 0; n--, p += sizeof(MenuScene) / sizeof(*p)) {
+            MenuScene *scene = (MenuScene *)p;
+            if (func_002F05E8((u8 *)root + scene->nameOffset, name) == 0) {
+                return (u8 *)scene - (u8 *)root;
             }
         }
     }
@@ -614,40 +608,40 @@ int TkMenuGetSceneHandle(int a, const char *name)
 
 u32 func_00210158(int a, int idx)
 {
-    TblEntry *e;
+    MenuScene *scene;
 
     if (idx < 0) {
         return 0;
     }
-    e = func_0020EC90(a);
-    if (e == 0) {
+    scene = (MenuScene *)func_0020EC90(a);
+    if (scene == 0) {
         return 0;
     }
-    e = TBL_ENTRY(e, idx);
-    return e->flags;
+    scene = MENU_SCENE(scene, idx);
+    return scene->groupAndFlags;
 }
 
 int TkMenuGetParamOffset(int a, int idx, int i)
 {
-    TblEntry *e;
+    MenuParameter *param;
     int ret;
 
     if (idx < 0) {
         return 0;
     }
-    e = func_0020EC90(a);
-    if (e == 0) {
+    param = (MenuParameter *)func_0020EC90(a);
+    if (param == 0) {
         ret = 0;
     } else {
-        e = TBL_ENTRY(e, idx);
-        ret = (&e->flags)[i];
+        param = (MenuParameter *)((u8 *)param + idx);
+        ret = *(param->values + i);
     }
     return ret;
 }
 
 int TkMenuGetParamHandle(int a, const char *name)
 {
-    TkSceneBank *root;
+    MenuSceneBank *root;
     const u8 *c;
     u8 ch;
     u32 h;
@@ -657,7 +651,7 @@ int TkMenuGetParamHandle(int a, const char *name)
     int step;
 
     a = a < 0 ? 0 : (a < 8 ? a : 7);
-    root = (TkSceneBank *)func_0020EC90(a);
+    root = func_0020EC90(a);
     if (root == 0) {
         return 0;
     }
@@ -666,11 +660,11 @@ int TkMenuGetParamHandle(int a, const char *name)
     while ((ch = *c++) != 0) {
         h ^= ch;
     }
-    p = (u32 *)root->param_hash[h & 0xF];
+    p = (u32 *)root->parameterBuckets[h & 0xF];
     if (p != 0) {
         p = (u32 *)((u8 *)p + (u32)root);
         for (n = *p++; n != 0; n--) {
-            w = *p;
+            w = ((MenuParameter *)p)->nameAndCount;
             if (func_002F05E8((u8 *)root + (w & 0xFFFFFF), name) == 0) {
                 return (u8 *)p - (u8 *)root;
             }

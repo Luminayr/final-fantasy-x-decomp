@@ -104,10 +104,10 @@ void TOMakePktSeqPrimMes(struct R4Msg *m);
 void TOMakePktSeqPrimFunc(struct R4Msg *m);
 
 /* group of animation tracks: count, then the tracks */
-typedef struct R4AnimGrp {
+typedef struct MenuTrackGroup {
     s32 count;
-    R4Anim ent[1];
-} R4AnimGrp;
+    MenuTrack tracks[0];
+} MenuTrackGroup;
 
 void func_0020EEB8(u16 flags, UiPrim *a, UiPrim *b, float t);
 float func_002E8648(float x);
@@ -205,15 +205,7 @@ void func_001FE7F8(int kind, int x, int y);
 
 void func_001F56E8(void);
 
-/* root of an animation bank (func_0020EC90) */
-typedef struct R4AnimRoot {
-    /* 0x00 */ s32 hash[16]; /* byte offsets of the name hash chains */
-    /* 0x40 */ u8 pad40[0x80 - 0x40];
-    /* 0x80 */ s32 ofs;      /* byte offset of the command offset table */
-    /* 0x84 */ u8 pad84[0x90 - 0x84];
-    /* 0x90 */ s32 group[16]; /* byte offsets of track id lists */
-} R4AnimRoot;
-int func_0020FA50(u8 *root, R4AnimGrp *grp, R4Anim *an, s32 *ofs);
+int func_0020FA50(u8 *root, MenuTrackGroup *grp, MenuTrack *an, s32 *ofs);
 int TkMenuExecScene(int a, int idx);
 int TkMenuGetSceneHandle(int a, const char *name);
 int func_002F05E8(const void *a, const void *b);

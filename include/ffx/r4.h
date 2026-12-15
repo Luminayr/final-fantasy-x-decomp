@@ -26,19 +26,18 @@ typedef struct MenuCaption {
     s16 height;
 } MenuCaption;
 
-/* Animation track (0x14 bytes, c_20F850): w0 is the track id (bit31 active, bit30 ...), h8/hA the
-   current/previous command offset (in u16 units), h4 the frames left, h6 the frame count of the step. */
-typedef struct R4Anim {
-    s32 w0;
-    u16 h4;
-    s16 h6;
-    u16 h8;
-    u16 hA;
-    s16 hC; /* track index of a jump target, -1 when not looked up */
-    u16 hE; /* loop start */
-    s16 h10; /* loop counter */
+/* Track command positions count 16-bit words. */
+typedef struct MenuTrack {
+    s32 idAndFlags;
+    u16 remainingFrames;
+    s16 duration;
+    u16 position;
+    u16 previousPosition;
+    s16 waitTrack; /* -1 until the referenced track is found */
+    u16 loopStart;
+    s16 loopCount;
     u8 pad12[2];
-} R4Anim; /* DEBT(NAME) */
+} MenuTrack;
 
 typedef struct R4Pmode {
     u64 en1 : 1;
@@ -84,7 +83,7 @@ extern s8 *D_003173E0;
 extern s32 D_00319320;
 extern MenuFont D_0066B530[];
 extern MenuCaption D_00692458[];
-extern TblEntry *D_00690268[];
+extern MenuSceneBank *D_00690268[8];
 extern R4Obj *D_0066AF00[];
 extern SysVt *D_0068F420;
 extern DmaChannel *D_006632B0;
@@ -137,7 +136,7 @@ void func_00205A10(int i, int x, int y, int w, int h);
 void func_002096F0(int i, int x, int y, int w, int h);
 int TOGetInternationalBaseDicType(void);
 void TOSetEnvMovieMessage(void);
-u16 *func_0020FA18(u16 *pc, R4Anim *a, u8 *root, int pos, s32 *ofs, int flag);
+u16 *func_0020FA18(u16 *pc, MenuTrack *a, u8 *root, int pos, s32 *ofs, int flag);
 void func_00210358(BattleMenuWindow *o);
 int func_002130C0(BattleMenuWindow *o);
 void func_00216FA0(int i);
@@ -181,9 +180,9 @@ u8 *TOSkipCode(u8 *s);
 int TOGetGroup(u8 c);
 int func_001EF940(void);
 void func_0020E5B0(int a, int b, int c);
-TblEntry *func_0020EE38(int a, int idx);
-TblEntry *TkMenuIsTermScene(int a, int idx);
-u16 *func_0020F9D8(u16 *pc, R4Anim *a, int op, int flag);
+MenuScene *func_0020EE38(int a, int idx);
+MenuScene *TkMenuIsTermScene(int a, int idx);
+u16 *func_0020F9D8(u16 *pc, MenuTrack *a, int op, int flag);
 int func_001EED60(void);
 void *func_001F4178(void *list, void *a, int b, int c);
 void func_001F5538(int a, int b, int c, int d);

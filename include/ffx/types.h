@@ -4396,16 +4396,28 @@ typedef struct OffsetTable {
     u32 offset[1];
 } OffsetTable;
 
-/* Entry in the table at func_0020EC90() (reached by byte offset). DEBT(NAME): all member names guessed. */
-typedef struct TblEntry {
-    u32 w0;
-    u32 flags; /* bit31/bit30 are tested and set/cleared as a pair */
-    s16 val0;
-    s16 val1;
-} TblEntry;
+/* Handles in a menu bank are byte offsets from the start of the bank. */
+typedef struct MenuSceneBank {
+    s32 parameterBuckets[16];
+    s32 sceneBuckets[16];
+    s32 commandTable;
+    u8 pad84[0xC];
+    s32 layers[16];
+} MenuSceneBank;
 
-/* Entry of the table at func_0020EC90(), reached by byte offset from the table base. */
-#define TBL_ENTRY(base, off) ((TblEntry *)((u8 *)(base) + (off)))
+typedef struct MenuScene {
+    u32 nameOffset;
+    u32 groupAndFlags; /* Low 30 bits locate the track group, bit 31 enables playback, bit 30 marks it unfinished. */
+    s16 x;
+    s16 y;
+} MenuScene;
+
+typedef struct MenuParameter {
+    u32 nameAndCount; /* Low 24 bits locate the name, high byte counts the values. */
+    u32 values[0];
+} MenuParameter;
+
+#define MENU_SCENE(base, off) ((MenuScene *)((u8 *)(base) + (off)))
 
 typedef struct U3Rect {
     s16 x0;
