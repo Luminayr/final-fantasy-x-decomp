@@ -239,7 +239,7 @@ void *func_001F8ED8(void *list, int id, int x, int y, int d)
 {
     s32 base;
     SaveEquipment *it = MsGetSaveWeapon(id, &base);
-    int text = func_001C0040(id);
+    u8 *text = func_001C0040(id);
 
     InvokedFromSelectCursor = list;
     InvokedFromSelectCursor = TOAddPktMenuIcon(list, x + 3, y + 1, it->kind + it->owner * 2 + 1);

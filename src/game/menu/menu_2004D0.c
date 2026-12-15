@@ -14,16 +14,16 @@ void func_002004D0(int a, int b, int c, int d, int e)
 
 void *func_00200520(void *list, int tex, int x, int y, int w, int h)
 {
-    u64 *p = (u64 *)list;
+    GsAdPacket *p = list;
     void *cur;
 
-    p[0] = 0xF08E400000008001UL;
-    p[1] = 0x0431431431431EEEUL;
-    p[2] = 0x8000000044UL;
-    p[3] = 0x42;
-    p[4] = 0xF;
-    p[5] = 0x47;
-    cur = func_001FB9D0(p + 6, tex, 8, 0, 9, 7, 1, 0, 0, 0, 0, 0, 2);
+    p[0].data = 0xF08E400000008001UL;
+    p[0].reg = 0x0431431431431EEEUL;
+    p[1].data = 0x8000000044UL;
+    p[1].reg = 0x42;
+    p[2].data = 0xF;
+    p[2].reg = 0x47;
+    cur = func_001FB9D0(p + 3, tex, 8, 0, 9, 7, 1, 0, 0, 0, 0, 0, 2);
     cur = func_001FBB30(cur, 0x80, 0x80, 0x80, 0x80);
     cur = func_001FBAF0(cur, 0, 0);
     cur = func_001FBBB0(cur, x, y);

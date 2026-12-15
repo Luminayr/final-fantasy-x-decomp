@@ -340,7 +340,7 @@ void *MsGetComData(int id, u8 **base) {
     case 7:
     case 11:
         if (base != 0) {
-            *base = (u8 *)func_001C0040(full);
+            *base = func_001C0040(full);
         }
         break;
     case 8:

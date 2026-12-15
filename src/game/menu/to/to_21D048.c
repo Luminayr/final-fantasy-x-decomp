@@ -872,19 +872,19 @@ void TOBtlDrawDamageValue2(void)
     func_002EF0D0(&sp, 0, 4);
     func_001F56E8();
     for (i = 0; i < D_00692450; i++) {
-        R4Ent16 *base = D_00692050;
-        R4Ent16 *e = &base[i];
+        BattleDamageGlyph *base = D_00692050;
+        BattleDamageGlyph *e = &base[i];
 
-        if ((u32)e->w8 < 10) {
-            func_001F3140(e->w8, e->x, e->y, e->bC, e->bD, e->bE, e->bF);
-        } else if (e->w8 == 0x3D) {
-            func_001F30E8(0, e->x, e->y, e->bF);
-        } else if (e->w8 == 0x3C) {
-            func_001F30E8(1, e->x, e->y, e->bF);
-        } else if (e->w8 == 0x3B) {
-            func_001F30E8(2, e->x, e->y, e->bF);
-        } else if (e->w8 == 0x3A) {
-            func_001F30E8(3, e->x, e->y, e->bF);
+        if ((u32)e->code < 10) {
+            func_001F3140(e->code, e->x, e->y, e->color.c[0], e->color.c[1], e->color.c[2], e->color.c[3]);
+        } else if (e->code == 0x3D) {
+            func_001F30E8(0, e->x, e->y, e->color.c[3]);
+        } else if (e->code == 0x3C) {
+            func_001F30E8(1, e->x, e->y, e->color.c[3]);
+        } else if (e->code == 0x3B) {
+            func_001F30E8(2, e->x, e->y, e->color.c[3]);
+        } else if (e->code == 0x3A) {
+            func_001F30E8(3, e->x, e->y, e->color.c[3]);
         }
     }
     D_00692450 = 0;

@@ -115,7 +115,7 @@ int MsWeaponNameNum(SaveEquipment *r)
     return func_001DE468(r);
 }
 
-int MsWeaponName(int index, int owner, int alt, u16 *nameId) {
+u8 *MsWeaponName(int index, int owner, int alt, u16 *nameId) {
     u8 *pos;
     u8 slot = owner;
     WeaponNameEntry *entry = MsGetExcelData(index & 0xFFF, D_00662E18, &pos);
@@ -123,9 +123,9 @@ int MsWeaponName(int index, int owner, int alt, u16 *nameId) {
         *nameId = entry->nameId[slot];
     }
     if (alt != 0) {
-        return (s32)pos + entry->alternate[slot].offset;
+        return pos + entry->alternate[slot].offset;
     }
-    return (s32)pos + entry->primary[slot].offset;
+    return pos + entry->primary[slot].offset;
 }
 
 int func_001DDC18(SaveEquipment *r)

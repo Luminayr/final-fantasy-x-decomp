@@ -390,18 +390,16 @@ typedef struct R4Fx {
 } R4Fx;
 extern char D_00570F78[];
 
-/* 16-byte entry of the table D_00692050 (count in D_00692450, at most 0x3F). DEBT(NAME): guessed */
-typedef struct R4Ent16 {
+/* Both damage renderers consume this queue. Writers cap the count at 63. */
+typedef struct BattleDamageGlyph {
     s16 x;
     s16 y;
     s32 w4;
-    s32 w8;
-    u8 bC;
-    u8 bD;
-    u8 bE;
-    u8 bF;
-} R4Ent16;
-extern R4Ent16 D_00692050[];
+    s32 code;
+    V4Rgba4 color;
+} BattleDamageGlyph;
+
+extern BattleDamageGlyph D_00692050[64];
 extern s16 D_00692450;
 void func_00207648(int a, void *out, int c);
 

@@ -228,7 +228,7 @@ SaveEquipment *MsGetSaveWeapon(int id, s32 *name_out) {
         break;
     }
     if (name_out != 0) {
-        *name_out = func_001C0040(raw);
+        *name_out = (s32)func_001C0040(raw);
     }
     return p;
 }
@@ -244,7 +244,7 @@ void MsEquipSaveWeapon(int arg, int which, int id) {
     if (which == 0) p->f2D = id; else p->f2E = id;
 }
 
-int func_001C0040(int a) {
+u8 *func_001C0040(int a) {
     int k = MsGetSaveConfigHiragana();
     SaveEquipment *p = MsGetSaveWeapon(a, 0);
     if (p != 0) {

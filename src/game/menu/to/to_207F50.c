@@ -54,7 +54,7 @@ u8 *func_00208068(int id)
     return base + e->action.name.parts[0].offset;
 }
 
-int func_00208090(int id)
+u8 *func_00208090(int id)
 {
     return func_001C0040(id);
 }

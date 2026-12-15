@@ -395,7 +395,7 @@ void func_001694E8(ToRegVal *arg0)
 void func_00169B10(void)
 {
     int flag0;
-    int retry;
+    ToRegVal retry;
     To169278Ent *p;
     int n;
     int i;
@@ -570,7 +570,7 @@ retry_top:
         }
     }
     func_001694E8(&retry);
-    if (retry == 1) {
+    if (retry.w == 1) {
         goto retry_top;
     }
 }

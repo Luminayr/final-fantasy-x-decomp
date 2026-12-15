@@ -1264,7 +1264,7 @@ u8 *TOGetChangeMacroAddress(int id, u8 *s)
                 break;
             }
             if (D_0066AB00[id][idx]->type == 0x34) {
-                ret = (u8 *)func_00208090(D_0066AB00[id][idx]->value);
+                ret = func_00208090(D_0066AB00[id][idx]->value);
                 break;
             }
             if (D_0066AB00[id][idx]->type == 0x35) {
@@ -1305,7 +1305,7 @@ u8 *TOGetChangeMacroAddress(int id, u8 *s)
                     break;
                 }
                 if (b->equipmentCount > 0) {
-                    ret = (u8 *)func_00208090(b->equipmentIds[0]);
+                    ret = func_00208090(b->equipmentIds[0]);
                     break;
                 }
             }

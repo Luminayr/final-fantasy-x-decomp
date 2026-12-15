@@ -323,27 +323,27 @@ void func_0024C238(Task *t, int x, int y, int i, int b)
     }
 }
 
-/* DEBT(FAKE) */
-void func_0024C398(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    register s32 _cond __asm__("$3");
-    s32 temp_19;
-    s32 temp_7;
-    s32 var_16;
-    s32 var_17;
-    s32 var_6;
+void func_0024C398(Task *task, s32 mode, s32 firstRow, s32 dx, s32 dy) {
+    /* DEBT(REG): keep the loop test in v1 after graphicUiRemapY2 to preserve register allocation. */
+    register s32 more __asm__("$3");
+    s32 x;
+    s32 index;
+    s32 row;
+    s32 nextY;
+    s32 y;
 
-    var_16 = -1;
-    temp_19 = arg3 + D_003260B8.x;
-    var_17 = arg4 + D_003260B8.y;
-    var_6 = var_17;
+    row = -1;
+    x = dx + D_003260B8.x;
+    nextY = dy + D_003260B8.y;
+    y = nextY;
     do {
-        temp_7 = var_16 + arg2;
-        func_0024C238(arg0, temp_19, var_6, temp_7, arg1);
-        var_16 += 1;
-        var_17 += 0x20;
+        index = row + firstRow;
+        func_0024C238(task, x, y, index, mode);
+        row += 1;
+        nextY += 0x20;
         graphicUiRemapY2();
-        var_6 = var_17;
-    } while ((_cond = (var_16 < 0xA)) != 0);
+        y = nextY;
+    } while ((more = (row < 10)) != 0);
 }
 
 void func_0024C438(Task *o) {
@@ -415,12 +415,12 @@ void func_0024C670(Task *o)
     func_0024C458(D_0069BE40);
     if (o->firstRow == o->targetRow) {
         func_002274A0(y - 8, 0x128, 0, o->transition);
-        func_0024C398((s32)o, 0, o->firstRow, 0, -0x20);
+        func_0024C398(o, 0, o->firstRow, 0, -0x20);
     } else {
         func_002274A0(y - 8, 0x128, 1, o->transition);
-        func_0024C398((s32)o, 1, o->firstRow, 0, -0x20);
+        func_0024C398(o, 1, o->firstRow, 0, -0x20);
         func_002274A0(y - 8, 0x128, 2, o->transition);
-        func_0024C398((s32)o, 2, o->targetRow, 0, (-(o->transition * 0x120)) / 4096 - 0x20);
+        func_0024C398(o, 2, o->targetRow, 0, (-(o->transition * 0x120)) / 4096 - 0x20);
     }
     func_00225908();
     if (o->selectionStep >= 0) {

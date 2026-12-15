@@ -256,86 +256,86 @@ void func_002178E0(int x, int y, int w, int h, int col)
     func_001F26B0(&q);
 }
 
-int TOBtlSetDamageValue(s16 x, s16 y, int w8, u8 c0, u8 c1, u8 c2, u8 c3)
+int TOBtlSetDamageValue(s16 x, s16 y, int code, u8 c0, u8 c1, u8 c2, u8 c3)
 {
-    R4Ent16 *e;
+    BattleDamageGlyph *e;
 
     if (D_00692450 >= 0x3F) {
         return -1;
     }
     e = &D_00692050[D_00692450];
-    e->bF = c3;
+    e->color.c[3] = c3;
     e->x = x;
     e->y = y;
-    e->bC = c0;
-    e->bD = c1;
-    e->bE = c2;
-    e->w8 = w8;
+    e->color.c[0] = c0;
+    e->color.c[1] = c1;
+    e->color.c[2] = c2;
+    e->code = code;
     return D_00692450 = D_00692450 + 1;
 }
 
-int func_00217CD0(s16 x, s16 y, int w4, int w8, u8 c0, u8 c1, u8 c2, u8 c3)
+int func_00217CD0(s16 x, s16 y, int w4, int code, u8 c0, u8 c1, u8 c2, u8 c3)
 {
-    R4Ent16 *e;
+    BattleDamageGlyph *e;
 
     if (D_00692450 >= 0x3F) {
         return -1;
     }
     e = &D_00692050[D_00692450];
-    e->bF = c3;
+    e->color.c[3] = c3;
     e->x = x;
     e->y = y;
-    e->bC = c0;
-    e->bD = c1;
-    e->bE = c2;
-    e->w8 = w8;
+    e->color.c[0] = c0;
+    e->color.c[1] = c1;
+    e->color.c[2] = c2;
+    e->code = code;
     e->w4 = w4;
     return D_00692450 = D_00692450 + 1;
 }
 
 void func_00217D50(void)
 {
-    u8 buf[0x20];
-    u8 item[0x20];
+    R4CharInfo glyph;
+    TextItem item;
     u8 str[4];
     s16 i;
 
     func_002EF0D0(str, 0, 4);
     func_001F1EB8();
     for (i = 0; i < D_00692450; i++) {
-        R4Ent16 *e = &D_00692050[i];
-        item[0x13] = 0;
-        *(u16 *)(item + 4) = e->x;
-        *(u16 *)(item + 6) = e->y;
-        item[0] = e->bC;
-        item[1] = e->bD;
-        item[2] = e->bE;
-        item[3] = e->bF;
-        if (e->w8 >= 0 && e->w8 <= 9) {
-            str[0] = e->w8 + 0x30;
+        BattleDamageGlyph *e = &D_00692050[i];
+        item.f13 = 0;
+        item.box.x0 = e->x;
+        item.box.y0 = e->y;
+        item.col.c[0] = e->color.c[0];
+        item.col.c[1] = e->color.c[1];
+        item.col.c[2] = e->color.c[2];
+        item.col.c[3] = e->color.c[3];
+        if (e->code >= 0 && e->code <= 9) {
+            str[0] = e->code + 0x30;
         }
-        if (e->w8 >= 0x41 && e->w8 <= 0x5A) {
-            if (e->w8 >= 0x47) {
+        if (e->code >= 0x41 && e->code <= 0x5A) {
+            if (e->code >= 0x47) {
                 str[0] = 0x23;
-                str[1] = (e->w8 - 0x47) * 2 + 0x30;
+                str[1] = (e->code - 0x47) * 2 + 0x30;
                 str[2] = 0;
             } else {
                 str[1] = 0;
-                str[0] = (e->w8 - 0x41) * 2 - 0xC;
+                str[0] = (e->code - 0x41) * 2 - 0xC;
             }
         }
-        if (i[D_00692050].w8 >= 0x61 && i[D_00692050].w8 <= 0x7A) {
-            if (i[D_00692050].w8 >= 0x67) {
+        if (i[D_00692050].code >= 0x61 && i[D_00692050].code <= 0x7A) {
+            if (i[D_00692050].code >= 0x67) {
                 str[2] = 0;
                 str[0] = 0x23;
-                str[1] = (i[D_00692050].w8 - 0x67) * 2 + 0x31;
+                str[1] = (i[D_00692050].code - 0x67) * 2 + 0x31;
             } else {
                 str[1] = 0;
-                str[0] = (i[D_00692050].w8 - 0x61) * 2 - 0xB;
+                str[0] = (i[D_00692050].code - 0x61) * 2 - 0xB;
             }
         }
-        func_0020E468(str, buf);
-        func_001F1F60(item, buf);
+        func_0020E468(str, &glyph);
+        func_001F1F60(&item, &glyph);
     }
     D_00692450 = 0;
 }

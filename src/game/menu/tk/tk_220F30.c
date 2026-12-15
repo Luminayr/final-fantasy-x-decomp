@@ -13,7 +13,7 @@ int func_00220F30(void)
 {
     s32 buf;
     int i;
-    int text;
+    u8 *text;
     int n = 0;
     SaveEquipment *e;
 
