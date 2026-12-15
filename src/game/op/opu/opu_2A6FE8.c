@@ -2142,11 +2142,10 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
         f8 = B->v40[1];
         __asm__ volatile("" : "+f"(f8));
         MIPS_ADDIU_LO(sinb, hi, eff_sin_t);
-        __asm__ volatile("" : "+r"(sinb));
+        __asm__ volatile("" : "+r"(sinb), "+r"(vertexOffset)); /* DEBT(FAKE): keeps out + vertexOffset from being shared across the sections */
         g3 = B->v30[0];
         i = 0;
         g4 = B->v30[1];
-        __asm__("" : "+r"(vertexOffset)); /* DEBT(FAKE): keeps out + vertexOffset from being shared across the sections */
         base = (u8 *)out + vertexOffset;
         __asm__ volatile("" : "+r"(base));
         for (; i < ENC_RING_POINTS; i++) {

@@ -972,12 +972,11 @@ void func_0028D2F0(ScriptWork *base, ParticleClutKey *key, T6_PrEnt *ctx)
         f0 = w->value;
         q = src->quad[0];
         /* DEBT(ORDER): Read the palette index after position and the first stride quadword. */
-        __asm__("" : "+r"(msg) : "f"(f0), "r"(q));
         idx = msg->resIdx;
         buf->steps.quad[0] = q;
         col1 = msg->startColor;
         /* DEBT(ORDER): Load the second stride quadword after the color and texture offset. */
-        __asm__("" : "+r"(src) : "r"(col1), "r"(idx * sizeof(T6_LtRes)));
+        __asm__("" : "+r"(msg), "+r"(src) : "f"(f0), "r"(q), "r"(col1), "r"(idx * sizeof(T6_LtRes)));
         q = src->quad[1];
         /* DEBT(ORDER): Convert the gradient position after the second stride load. */
         __asm__("" : "+f"(f0) : "r"(q));

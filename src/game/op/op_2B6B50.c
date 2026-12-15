@@ -178,9 +178,8 @@ void func_002B6E20(OmdH *a0, u16 a1, u16 a2) {
     register u64 t0 __asm__("$2"); /* DEBT(REG): mask TBP into v0 before the palette shift */
     register u64 t1 __asm__("$3"); /* DEBT(REG): shift CBP in v1 without clobbering a2 */
     register u64 res __asm__("$7"); /* DEBT(REG): stage TEX0 in a3 before moving it to a1 */
-    __asm__ volatile("" : "+r"(_a1), "+r"(_a2)); /* DEBT(ORDER): prevent folding the halfword extensions into the address masks */
     t0 = _a1 & 0x3FFF;
-    __asm__ volatile("" : "+r"(_a2), "+r"(t0)); /* DEBT(ORDER): mask the texture base before the palette base */
+    __asm__ volatile("" : "+r"(_a1), "+r"(_a2), "+r"(t0)); /* DEBT(ORDER): prevent folding the halfword extensions into the address masks */
     t1 = _a2 & 0x3FFF;
     res = t0 | (t1 << 37);
     __asm__ volatile("" : "+r"(res)); /* DEBT(ORDER): finish packing before the tail call argument moves */
@@ -910,11 +909,9 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
         spIdx++;
         D_004F3F80 = spIdx;
         nextSpr = spr + 0x2800;
-        __asm__("" : "+r"(nextSpr) : "r"(spTab)); /* DEBT(ORDER): addiu $v1 before move $s3 */
         spr2 = spr;
-        __asm__("" : "+r"(spr2)); /* DEBT(ORDER): move $s3 before addiu $s6 */
         reqBuf = &MODEL_RENDER(spr)->request;
-        __asm__("" : "+r"(reqBuf)); /* DEBT(CSE): keep reqBuf in $s6 */
+        __asm__("" : "+r"(nextSpr), "+r"(spr2), "+r"(reqBuf) : "r"(spTab)); /* DEBT(ORDER): addiu $v1 before move $s3 */
         spTab[spIdx] = nextSpr;
     }
 
@@ -1021,10 +1018,9 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
             vtxBuf = vbOut;
             normBuf = nbOut;
             prim = (OmdPrimH *)((u8 *)omd + primOfs);
-            __asm__("" : "+r"(vtxBuf), "+r"(normBuf), "+r"(prim)); /* DEBT(ORDER): moves/addu before env0/env1 lo */
             env0 = &D_006F2CE0;
             env1 = &D_006F2D90;
-            __asm__("" : "+r"(env0), "+r"(env1)); /* DEBT(ORDER): finish env0/env1 before stores */
+            __asm__("" : "+r"(vtxBuf), "+r"(normBuf), "+r"(prim), "+r"(env0), "+r"(env1)); /* DEBT(ORDER): moves/addu before env0/env1 lo */
             MODEL_DRAW(spr)->gif[0] = g0;
             MODEL_DRAW(spr)->gif[1] = e5;
             __asm__ volatile("" : "+r"(c6) : : "memory"); /* DEBT(ORDER): keep sd 0x128 in beqz delay slot */
@@ -1067,11 +1063,9 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
                     register u64 dmaTag __asm__("$2") = 0x20000009ULL;
                     u64 tag0 = 0x8025C00000008001ULL;
                     register u64 reglist __asm__("$4"); /* DEBT(REG): stage the GIF register list in $4 before the packet store. */
-                    __asm__("" : "+r"(dmaTag), "+r"(tag0)); /* DEBT(ORDER): build dmaTag and tag0 before sd 0x100 */
                     MODEL_DRAW(spr)->dma[0] = dmaTag;
-                    __asm__ volatile("" : "+r"(tag0) : : "memory"); /* DEBT(ORDER): sd 0x100 before reglist */
                     reglist = 0x414141EEULL;
-                    __asm__("" : "+r"(reglist)); /* DEBT(ORDER): build reglist before sd 0x1F0 */
+                    __asm__ volatile("" : "+r"(dmaTag), "+r"(tag0), "+r"(reglist) :  : "memory"); /* DEBT(ORDER): build dmaTag and tag0 before sd 0x100 */
                     MODEL_RENDER(spr)->gifControl = tag0;
                     MODEL_RENDER(spr)->gifRegisters = reglist;
                 }
@@ -1254,14 +1248,12 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
         register OpDrawStats *st __asm__("$5") = &D_006F2E60; /* DEBT(REG): retain the counter base in $5 during primitive setup. */
         s32 c4 = st->drawnTriangles;
         register s32 idx __asm__("$3") = D_004F3F80;
-        __asm__("" : "+r"(c4), "+r"(idx)); /* DEBT(TYPE): keep lb instead of lbu & order before addu */
+        __asm__ volatile("" : "+r"(c4), "+r"(idx) :  : "memory"); /* DEBT(TYPE): keep lb instead of lbu & order before addu */
         c4 += s1e0;
-        __asm__ volatile("" : "+r"(c4) : : "memory"); /* DEBT(ORDER): addu c4 before lw st->drawnQuads */
         {
             s32 c3 = st->drawnQuads;
-            __asm__("" : "+r"(c3)); /* DEBT(ORDER): lw st->drawnQuads before sw st->drawnTriangles */
+            __asm__ volatile("" : "+r"(c3), "+r"(idx) :  : "memory"); /* DEBT(ORDER): lw st->drawnQuads before sw st->drawnTriangles */
             st->drawnTriangles = c4;
-            __asm__ volatile("" : "+r"(idx) : : "memory"); /* DEBT(ORDER): sw st->drawnTriangles before idx-- */
             idx--;
             {
                 s32 s1e4 = MODEL_RENDER(spr)->quads;
@@ -1308,11 +1300,9 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
         spIdx++;
         D_004F3F80 = spIdx;
         nextSpr = spr + 0x2800;
-        __asm__("" : "+r"(nextSpr) : "r"(spTab)); /* DEBT(ORDER): addiu $v1 before move $s3, keep $a1 live */
         spr2 = spr;
-        __asm__("" : "+r"(spr2)); /* DEBT(ORDER): move $s3 before addiu $s6 */
         reqBuf = &MODEL_RENDER(spr)->request;
-        __asm__("" : "+r"(reqBuf)); /* DEBT(CSE): keep reqBuf in $s6 */
+        __asm__("" : "+r"(nextSpr), "+r"(spr2), "+r"(reqBuf) : "r"(spTab)); /* DEBT(ORDER): addiu $v1 before move $s3, keep $a1 live */
         spTab[spIdx] = nextSpr;
     }
 
@@ -1635,9 +1625,8 @@ u8 *func_002BCB60(OmdH *model, OpMdDrawReq *req)
                         u8 *nsrc = reqBuf->geometry.tables.normals;
                         if (ncnt > 0) {
                             nbOut = MODEL_RENDER(spr)->normals;
-                            __asm__("" : "+r"(spr) : "r"(nbOut)); /* DEBT(ORDER): lw nbOut before lui $t2 and lw vbOut */
+                            __asm__("" : "+r"(spr), "+r"(omd) : "r"(nbOut), "r"(vbOut)); /* DEBT(ORDER): lw nbOut before lui $t2 and lw vbOut */
                             vbOut = MODEL_RENDER(spr)->vertices;
-                            __asm__("" : "+r"(omd) : "r"(vbOut)); /* DEBT(ORDER): lw vbOut before lw primOfs */
                             primOfs = omd->pa;
                             do {
                                 OP_MD_LIGHT_NORMAL_S16(nsrc, nbDst);
@@ -1685,9 +1674,8 @@ u8 *func_002BCB60(OmdH *model, OpMdDrawReq *req)
 
     load_clip:
         nbOut = MODEL_RENDER(spr)->normals;
-        __asm__("" : "+r"(spr) : "r"(nbOut)); /* DEBT(ORDER): lw nbOut before lui $t2 and lw vbOut */
         vbOut = MODEL_RENDER(spr)->vertices;
-        __asm__("" : "+r"(omd) : "r"(vbOut)); /* DEBT(ORDER): lw primOfs after lw vbOut */
+        __asm__("" : "+r"(spr), "+r"(omd) : "r"(nbOut), "r"(vbOut)); /* DEBT(ORDER): lw nbOut before lui $t2 and lw vbOut */
         primOfs = omd->pa;
         prim = (OmdPrimH *)((u8 *)omd + primOfs);
 
@@ -2007,9 +1995,8 @@ u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
         D_004F3F80 = spIdx;
         spr2 = spr;
         nextSpr = spr + 0x1800;
-        __asm__("" : "+r"(spr2), "+r"(nextSpr)); /* DEBT(ORDER): move $t9, addiu $v1 before addiu $s6 */
         reqBuf = &MODEL_RENDER(spr)->request;
-        __asm__("" : "+r"(reqBuf)); /* DEBT(CSE): keep reqBuf in $s6 */
+        __asm__("" : "+r"(spr2), "+r"(nextSpr), "+r"(reqBuf)); /* DEBT(ORDER): move $t9, addiu $v1 before addiu $s6 */
         spTab[spIdx] = nextSpr;
     }
 
@@ -2069,28 +2056,23 @@ u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
         MODEL_RENDER(spr)->fog = fb;
         vbTmp = vb;
         OP_MD_TRANSFORM_VERTS_S16_FOG(omd, reqPtr, spr2, fogTab);
-        __asm__("" : "+r"(fb)); /* DEBT(REG): keep fb in $t3 across transform */
+        __asm__ volatile("" : "+r"(fb), "+r"(g0) :  : "memory"); /* DEBT(REG): keep fb in $t3 across transform */
         fbTmp = fb;
 
-        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): keep env0 out of transform loop */
         env0 = &D_006F2CE0;
         g0 = 0x4000000000008001ULL;
-        __asm__("" : "+r"(g0)); /* DEBT(ORDER): build g0 before d0 */
         d0 = 0x70000005ULL;
-        __asm__ volatile("" : "+r"(d0) : "r"(g0)); /* DEBT(ORDER): build d0 before sd 0x110 */
         MODEL_DRAW(spr)->gif[0] = g0;
-        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): end g0 ($a0) live range before env1 */
+        __asm__ volatile("" : "+r"(d0) : "r"(g0) : "memory"); /* DEBT(ORDER): build d0 before sd 0x110 */
         env1 = &D_006F2D90;
         r118 = 0xEEEEULL;
         r128 = 6ULL;
         MODEL_DRAW(spr)->dma[0] = d0;
-        __asm__ volatile("" : : "r"(env1) : "memory"); /* DEBT(ORDER): env1 lo after sd 0x100, before sd 0x118 */
+        __asm__ volatile("" : "+r"(vtxBuf), "+r"(fogBuf) : "r"(env1) : "memory"); /* DEBT(ORDER): env1 lo after sd 0x100, before sd 0x118 */
         MODEL_DRAW(spr)->gif[1] = r118;
         vtxBuf = vbTmp;
-        __asm__ volatile("" : "+r"(vtxBuf) : : "memory"); /* DEBT(ORDER): move $s4 before sd 0x128 */
         MODEL_DRAW(spr)->tex0.reg = r128;
         fogBuf = fbTmp;
-        __asm__ volatile("" : "+r"(fogBuf) : : "memory"); /* DEBT(ORDER): move $s7 before sd 0x108 */
         MODEL_DRAW(spr)->dma[1] = 0ULL;
         prim = (OmdPrimH *)((u8 *)omd + omd->pa);
 
@@ -2123,10 +2105,9 @@ next_prim:
         {
             u64 tag0 = 0x6035C00000008001ULL;
             register u64 reglist __asm__("$8"); /* DEBT(REG): stage the GIF register list in $8 before the packet store. */
-            __asm__("" : "+r"(tag0)); /* DEBT(ORDER): build tag0 before reglist */
+            __asm__("" : "+r"(tag0), "+r"(reglist)); /* DEBT(ORDER): build tag0 before reglist */
             reglist = 0x414141ULL;
             MODEL_RENDER(spr)->gifControl = tag0;
-            __asm__("" : "+r"(reglist)); /* DEBT(ORDER): store 0x1F0 before 0x1F8 */
             MODEL_RENDER(spr)->gifRegisters = reglist;
         }
         OP_MD_KICK_STATE(spr2);
@@ -2165,10 +2146,9 @@ next_prim:
         {
             u64 tag0 = 0x8036400000008001ULL;
             register u64 reglist __asm__("$8"); /* DEBT(REG): stage the GIF register list in $8 before the packet store. */
-            __asm__("" : "+r"(tag0)); /* DEBT(ORDER): build tag0 before reglist */
+            __asm__("" : "+r"(tag0), "+r"(reglist)); /* DEBT(ORDER): build tag0 before reglist */
             reglist = 0x41414141ULL;
             MODEL_RENDER(spr)->gifControl = tag0;
-            __asm__("" : "+r"(reglist)); /* DEBT(ORDER): store 0x1F0 before 0x1F8 */
             MODEL_RENDER(spr)->gifRegisters = reglist;
         }
         OP_MD_KICK_STATE(spr2);
@@ -2245,9 +2225,8 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
         D_004F3F80 = spIdx;
         spr2 = spr;
         nextSpr = spr + 0x1800;
-        __asm__("" : "+r"(spr2), "+r"(nextSpr)); /* DEBT(ORDER): move $s4, addiu $v1 before addiu $s6 */
         reqBuf = &MODEL_RENDER(spr)->request;
-        __asm__("" : "+r"(reqBuf)); /* DEBT(CSE): keep reqBuf in $s6 */
+        __asm__("" : "+r"(spr2), "+r"(nextSpr), "+r"(reqBuf)); /* DEBT(ORDER): move $s4, addiu $v1 before addiu $s6 */
         spTab[spIdx] = nextSpr;
     }
 
@@ -2502,14 +2481,12 @@ next_prim:
             u64 tag1;
             register u32 *texTab __asm__("$19");
             reglist = 0x412ULL;
-            __asm__("" : "+r"(reglist) : "r"(p120)); /* DEBT(ORDER): build reglist before textureBase */
             textureBase = opTextureBase(&reqBuf->textureOffsets.base.texture);
-            __asm__("" : "+r"(textureBase) : "r"(reglist)); /* DEBT(ORDER): load textureBase before tag0 */
+            __asm__("" : "+r"(reglist), "+r"(textureBase) : "r"(p120)); /* DEBT(ORDER): build reglist before textureBase */
             tag0 = 0x302DC00000008000ULL;
             paletteBase = opTextureBase(&reqBuf->textureOffsets.base.palette);
-            __asm__("" : "+r"(paletteBase) : "r"(tag0)); /* DEBT(ORDER): load paletteBase before tag1 */
             tag1 = 0x302EC00000008000ULL;
-            __asm__("" : "+r"(tag1) : "r"(paletteBase)); /* DEBT(ORDER): build tag1 before p120 += textureBase */
+            __asm__("" : "+r"(paletteBase), "+r"(tag1) : "r"(tag0)); /* DEBT(ORDER): load paletteBase before tag1 */
             p120 += textureBase;
             __asm__ volatile("" : "+r"(p120) : "r"(tag1)); /* DEBT(ORDER): compute p120 before texTab */
             MODEL_DRAW(spr)->tex0.words[0] = p120;
@@ -2569,14 +2546,12 @@ next_prim:
             u64 tag1;
             register u32 *texTab __asm__("$19");
             reglist = 0x412ULL;
-            __asm__("" : "+r"(reglist) : "r"(p120)); /* DEBT(ORDER): build reglist before textureBase */
             textureBase = opTextureBase(&reqBuf->textureOffsets.base.texture);
-            __asm__("" : "+r"(textureBase) : "r"(reglist)); /* DEBT(ORDER): load textureBase before tag0 */
+            __asm__("" : "+r"(reglist), "+r"(textureBase) : "r"(p120)); /* DEBT(ORDER): build reglist before textureBase */
             tag0 = 0x302E400000008000ULL;
             paletteBase = opTextureBase(&reqBuf->textureOffsets.base.palette);
-            __asm__("" : "+r"(paletteBase) : "r"(tag0)); /* DEBT(ORDER): load paletteBase before tag1 */
             tag1 = 0x302EC00000008000ULL;
-            __asm__("" : "+r"(tag1) : "r"(paletteBase)); /* DEBT(ORDER): build tag1 before p120 += textureBase */
+            __asm__("" : "+r"(paletteBase), "+r"(tag1) : "r"(tag0)); /* DEBT(ORDER): load paletteBase before tag1 */
             p120 += textureBase;
             __asm__ volatile("" : "+r"(p120) : "r"(tag1)); /* DEBT(ORDER): compute p120 before texTab */
             MODEL_DRAW(spr)->tex0.words[0] = p120;
@@ -2652,9 +2627,8 @@ u8 *op_md_one8(OmdH *omdArg, OpMdDrawReq *reqArg)
         D_004F3F80 = spIdx;
         nextSpr = spr + 0x2800;
         spr2 = spr;
-        __asm__("" : "+r"(spr2)); /* DEBT(ORDER): move $s3 before addiu $s6 */
         reqBuf = &MODEL_RENDER(spr)->request;
-        __asm__("" : "+r"(reqBuf)); /* DEBT(CSE): keep reqBuf in $s6 */
+        __asm__("" : "+r"(spr2), "+r"(reqBuf)); /* DEBT(ORDER): move $s3 before addiu $s6 */
         spTab[spIdx] = nextSpr;
     }
 
@@ -2970,9 +2944,8 @@ u8 *op_md_one8_fog(OmdH *omdArg, OpMdDrawReq *reqArg)
         D_004F3F80 = spIdx;
         nextSpr = spr + 0x2800;
         spr2 = spr;
-        __asm__("" : "+r"(spr2)); /* DEBT(ORDER): move $t9 before addiu $s6 */
         reqBuf = &MODEL_RENDER(spr)->request;
-        __asm__("" : "+r"(reqBuf)); /* DEBT(CSE): keep reqBuf in $s6 */
+        __asm__("" : "+r"(spr2), "+r"(reqBuf)); /* DEBT(ORDER): move $t9 before addiu $s6 */
         spTab[spIdx] = nextSpr;
     }
 
@@ -3033,9 +3006,8 @@ u8 *op_md_one8_fog(OmdH *omdArg, OpMdDrawReq *reqArg)
             env0 = &D_006F2CE0;
             e5 = 0xEEEEEULL;
             c20 = 0x20000000ULL;
-            __asm__ volatile("" : "+r"(c20) : "r"(e5)); /* DEBT(ORDER): build c20 before sd 0x118 */
             MODEL_DRAW(spr)->gif[1] = e5;
-            __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): end e5 ($a1) live range before env1 */
+            __asm__ volatile("" : "+r"(c20) : "r"(e5) : "memory"); /* DEBT(ORDER): build c20 before sd 0x118 */
             env1 = &D_006F2D90;
             g0 = 0x5000000000008001ULL;
             c6 = 6ULL;
@@ -3587,23 +3559,18 @@ u8 *func_002CBCC0(OmdH *omdArg, OpMdDrawReq *reqArg, s32 zValArg, u32 alphaRegAr
         s32 n16;
         u8 *vp;
         register s32 i __asm__("$19");
-        __asm__("" : "+f"(zf)); /* DEBT(ORDER): cvt.s.w before sll */
         n16 = (s32)vertCnt << 16;
-        __asm__("" : "+r"(n16)); /* DEBT(ORDER): sll before lw vp */
         vp = MODEL_RENDER(spr)->vertices;
-        __asm__("" : "+r"(vp)); /* DEBT(ORDER): load vp before blez */
+        __asm__("" : "+f"(zf), "+r"(n16), "+r"(vp)); /* DEBT(ORDER): cvt.s.w before sll */
         if (n16 > 0) {
             i = 0;
             do {
                 register s32 lim __asm__("$2");
                 *(volatile float *)(vp + 8) = zf;
-                __asm__ volatile("" : : "r"(vp) : "memory"); /* DEBT(ORDER): keep swc1 at top of loop */
                 i++;
-                __asm__("" : "+r"(n16) : "r"(i)); /* DEBT(LOOP): keep sra inside loop after i++ */
                 lim = n16 >> 16;
-                __asm__("" : "+r"(vp) : "r"(lim)); /* DEBT(ORDER): sra before addiu vp */
                 vp += 0x10;
-                __asm__("" : "+r"(lim) : "r"(vp)); /* DEBT(ORDER): addiu vp before slt */
+                __asm__ volatile("" : "+r"(n16), "+r"(vp), "+r"(lim) : "r"(i) : "memory"); /* DEBT(ORDER): keep swc1 at top of loop */
                 if (i >= lim) {
                     break;
                 }
@@ -3632,9 +3599,8 @@ u8 *func_002CBCC0(OmdH *omdArg, OpMdDrawReq *reqArg, s32 zValArg, u32 alphaRegAr
             c03 |= 0xD;
             __asm__("" : "+r"(c03), "+r"(env0)); /* DEBT(ORDER): ori c03 before loading q60 */
             q60 = *(u_long128 *)(env0 + offsetof(GsEnvPacket, test));
-            __asm__("" : "+r"(q60)); /* DEBT(ORDER): lq 0x60 before ld 0x68 */
             d68 = *(u64 *)(env0 + offsetof(GsEnvPacket, test.ad.reg));
-            __asm__("" : "+r"(q60), "+r"(d68)); /* DEBT(ORDER): load q60 & d68 before sw 0x420 */
+            __asm__("" : "+r"(q60), "+r"(d68)); /* DEBT(ORDER): lq 0x60 before ld 0x68 */
             MODEL_GS(spr)->setup.test.low = c03;
             MODEL_GS(spr)->setup.test.reg = d68;
             MODEL_GS(spr)->restore.test = q60;
@@ -3668,10 +3634,9 @@ u8 *func_002CBCC0(OmdH *omdArg, OpMdDrawReq *reqArg, s32 zValArg, u32 alphaRegAr
 
     prim = (OmdPrimH *)((u8 *)omd + omd->pa);
     vtxBuf = MODEL_RENDER(spr)->vertices;
-    __asm__("" : "+r"(vtxBuf)); /* DEBT(ORDER): load vtxBuf before normBuf */
+    __asm__("" : "+r"(vtxBuf), "=r"(zVal)); /* DEBT(ORDER): load vtxBuf before normBuf */
     normBuf = MODEL_RENDER(spr)->normals;
     OP_MD_LOAD_CLIP_BOUNDS(D_004F43A0);
-    __asm__("" : "=r"(zVal)); /* DEBT(REG): mark $s1 live after clip load so case 4/6 use $t0 for D_006F2E60 */
 
 next_prim:
     switch (prim->ptype) {
@@ -3679,10 +3644,9 @@ next_prim:
         {
             u64 tag0 = 0x6025C00000008001ULL;
             register u64 reglist __asm__("$8"); /* DEBT(REG): stage the GIF register list in $8 before the packet store. */
-            __asm__("" : "+r"(tag0)); /* DEBT(ORDER): build tag0 before reglist */
+            __asm__("" : "+r"(tag0), "+r"(reglist)); /* DEBT(ORDER): build tag0 before reglist */
             reglist = 0x414141ULL;
             MODEL_RENDER(spr)->gifControl = tag0;
-            __asm__("" : "+r"(reglist)); /* DEBT(ORDER): store 0x1F0 before 0x1F8 */
             MODEL_RENDER(spr)->gifRegisters = reglist;
         }
         OP_MD_KICK_STATE(spr2);
@@ -3721,10 +3685,9 @@ next_prim:
         {
             u64 tag0 = 0x8026400000008001ULL;
             u64 reglist;
-            __asm__("" : "+r"(tag0)); /* DEBT(ORDER): build tag0 before reglist */
             reglist = 0x41414141ULL;
             MODEL_RENDER(spr)->gifControl = tag0;
-            __asm__("" : "+r"(reglist)); /* DEBT(ORDER): store 0x1F0 before 0x1F8 */
+            __asm__("" : "+r"(tag0), "+r"(reglist)); /* DEBT(ORDER): build tag0 before reglist */
             MODEL_RENDER(spr)->gifRegisters = reglist;
         }
         OP_MD_KICK_STATE(spr2);
