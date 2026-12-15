@@ -422,7 +422,7 @@ next_chr:
                 /* DEBT(REG): Keep the initial controller height 60.0 in f3 through the stores. */
                 register float f60 __asm__("$f3");
                 /* DEBT(REG): Keep the vector address in v1 for the ED18 message. */
-                register float *vp __asm__("$3");
+                float *vp;
                 /* DEBT(REG): Use a0 for the ED18 message address while initializing the vectors. */
                 Msg70 *a0b;
                 p7420->coord[0] = 0.0f;
@@ -434,11 +434,8 @@ next_chr:
 
                 fm1 = -1.0f;
                 /* DEBT(ORDER): Form the vector address after materializing -1.0f. */
-                __asm__("" : "+f"(z), "+f"(fm1) : "f"(fm10) : "$f2", "$3");
                 vp = vec40;
                 /* DEBT(ORDER): Finish the vector address before storing the height. */
-                __asm__("" : "+f"(fm10), "+f"(fm1) : "r"(vp) : "$4", "memory");
-
                 p71d0->translation[2] = fm10;
                 /* DEBT(ORDER): Materialize the ED18 message address between the height and vector stores. */
                 a0b = m;

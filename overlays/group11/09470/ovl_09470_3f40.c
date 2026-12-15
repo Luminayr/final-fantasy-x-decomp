@@ -140,7 +140,7 @@ void func_01B03F40(void *ctxArg)
                                 v2 = tri->v2;
                                 while (*(volatile u32 *)0x1000A000 & 0x100) {
                                 }
-                                __asm__("" : "+r"(buf_start) : : "memory"); /* DEBT(ORDER): compute buf_start-0x10 after wait */
+                                __asm__("" : "+r"(buf_start), "+r"(i0), "+r"(i1), "+r"(i2), "+r"(vtx_base) :  : "memory"); /* DEBT(ORDER): compute buf_start-0x10 after wait */
                                 end_adj = buf_start - 0x10;
                                 __asm__ volatile("" : "+r"(end_adj));
                                 {
@@ -179,7 +179,6 @@ void func_01B03F40(void *ctxArg)
                                 u2 = tri->u2;
                                 v2 = tri->v2;
                             }
-                            __asm__("" : "+r"(i0), "+r"(i1), "+r"(i2), "+r"(vtx_base));
                             {
                                 register u32 o0 __asm__("$2") = i0 << 4;
                                 register u32 o1 __asm__("$4") = i1 << 4;

@@ -435,7 +435,6 @@ void func_01B0B828(ArgB828 *arg)
         __asm__("" : : "r"(vec1), "r"(vec1), "r"(vec1), "r"(vec1), "r"(vec1), "r"(vec1));
         __asm__("" : : "r"(vec1), "r"(vec1), "r"(vec1), "r"(vec1), "r"(vec1), "r"(vec1));
         __asm__("" : : "r"(vec1), "r"(vec1), "r"(vec1), "r"(vec1), "r"(vec1), "r"(vec1));
-        __asm__("" : : "r"(vec1), "r"(vec1), "r"(vec1), "r"(vec1), "r"(vec1), "r"(vec1));
         {
             s32 area = func_001AF358();
             switch (area) {
@@ -480,7 +479,7 @@ void func_01B0B828(ArgB828 *arg)
                 {
                     VecObj *p1020 = &D_01B01020;
                     D_01B00FF0.x = 0.0f;
-                    __asm__("" : : "m"(D_01B00FF0.x));
+                    __asm__("" :  : "r"(vec1), "m"(D_01B00FF0.x));
                     *(volatile float *)&D_01B00FF0.y = 0.0f;
                     *(volatile float *)&D_01B00FF0.z = 0.0f;
                     __asm__ volatile("");

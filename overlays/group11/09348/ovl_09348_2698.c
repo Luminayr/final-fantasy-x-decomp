@@ -23,7 +23,6 @@ void func_01B02698(void) {
     base = s->vec1570[1];
     step = 65.0f;
     /* DEBT(ORDER): Load the base height before copying the side offset. */
-    __asm__("" : "+f"(step) : "f"(base));
     first = base;
     /* DEBT(ORDER): Copy the first height after loading the side offset. */
     __asm__("" : "+f"(first) : "f"(step));
@@ -32,7 +31,6 @@ void func_01B02698(void) {
     __asm__("" : "+f"(offset) : "f"(first));
     height = base + f;
     /* DEBT(ORDER): Compute the shared height after loading the center offset. */
-    __asm__("" : "+f"(height) : "f"(offset));
     second = first;
     /* DEBT(ORDER): Copy the second height after computing the shared one. */
     __asm__("" : "+f"(second) : "f"(height));
