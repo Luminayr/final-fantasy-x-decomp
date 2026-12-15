@@ -3,9 +3,9 @@
 
 #include "common.h"
 
-/* Tier-1 hardware macros (docs/ASM_POLICY.md section 4): one macro is one VU0 macro-mode, MMI, COP0 or R5900 instruction.
- * They are `asm volatile`, so they keep their order relative to each other and (memory clobber) to C loads/stores.
- * VU0 register numbers are literals: VU0_LQC2(4, 0x10, p) is `lqc2 $vf4, 0x10(p)`. */
+/* Legacy single-instruction wrappers, still used by some helper macros. New code writes VU0/MMI instructions as
+ * plain __asm__ blocks, one per original asm sequence (docs/ASM_POLICY.md §4); the named multi-instruction helpers
+ * further down are the shared fixed operations. */
 
 #define VU0_LQC2(vf, off, p) __asm__ volatile("lqc2 $vf" #vf ", " #off "(%0)" : : "r"(p) : "memory")
 #define VU0_SQC2(vf, off, p) __asm__ volatile("sqc2 $vf" #vf ", " #off "(%0)" : : "r"(p) : "memory")
@@ -122,11 +122,11 @@
 #define VU0_SQC2_NR(vf, off, p) \
     __asm__ volatile(".set noreorder\n\tsqc2 $vf" #vf ", " #off "(%0)\n\t.set reorder" : : "r"(p) : "memory")
 
-/* tier 1.5: load the four rows of a 4x4 matrix into vf1..vf4 (set-up for a run of vector transforms) */
+/* Named block (§4 rule 5): load the four rows of a 4x4 matrix into vf1..vf4 (set-up for a run of vector transforms) */
 #define VU0_LOAD_MATRIX_ROWS(m) \
     __asm__ volatile("lqc2 $vf1, 0x0(%0)\n\tlqc2 $vf2, 0x10(%0)\n\tlqc2 $vf3, 0x20(%0)\n\tlqc2 $vf4, 0x30(%0)" : : "r"(m) : "memory")
 
-/* Tier 1.5 (docs/ASM_POLICY.md): dst = a * b, 4x4 matrix product (the sceVu0MulMatrix body as one inline block).
+/* Named block (docs/ASM_POLICY.md §4 rule 5): dst = a * b, 4x4 matrix product (the sceVu0MulMatrix body as one inline block).
  * Straight-line; the three pointers are compiler-chosen registers. */
 #define VU0_MUL_MATRIX(dst, a, b) \
     __asm__ volatile( \
@@ -160,7 +160,7 @@
         "sqc2 $vf26, 0x30(%0)" \
         : : "r"(dst), "r"(a), "r"(b) : "memory")
 
-/* Tier 1.5: dst[0..3] = (src[i] * mul[i]) >> 7 for four colour bytes (one MMI block: pextlh/pmulth/psrlw/ppach/ppacb).
+/* Named block (§4 rule 5): dst[0..3] = (src[i] * mul[i]) >> 7 for four colour bytes (one MMI block: pextlh/pmulth/psrlw/ppach/ppacb).
  * Straight-line; the pointers are compiler-chosen. DEBT(REG): the scratch pair is $t0/$t1 as in the original block
  * (compiler-chosen scratch operands pick $v0/$v1 and change the surrounding allocation). */
 #define MMI_MUL_COLOR(dst, src, mul) \
@@ -175,7 +175,7 @@
         "ppacb $8, $0, $8\n" \
         "sw $8, 0(%0)" \
         : : "r"(dst), "r"(src), "r"(mul) : "$8", "$9", "memory")
-/* Tier 1.5 (docs/ASM_POLICY.md): the rc library's inline 3-vector helpers, one asm block per operation, operands chosen
+/* Named block (docs/ASM_POLICY.md §4 rule 5): the rc library's inline 3-vector helpers, one asm block per operation, operands chosen
  * by the compiler ($vf31/$vf30 are the helpers' fixed scratch registers).
  *   RC_VEC3_SUB(d, a, b)    d.xyz = a.xyz - b.xyz
  *   RC_VEC3_ADD(d, a, b)    d.xyz = a.xyz + b.xyz
@@ -197,7 +197,7 @@
 #define RC_VEC4_FTOI4(d, a) \
     __asm__ volatile("lqc2 $vf31, 0(%1)\n\tvftoi4.xyzw $vf31, $vf31\n\tsqc2 $vf31, 0(%0)" : : "r"(d), "r"(a) : "memory")
 
-/* Tier 1.5: dst.xyz = a.xyz + (b.xyz - a.xyz) * t.x * (1/256), one straight-line block.
+/* Named block (§4 rule 5): dst.xyz = a.xyz + (b.xyz - a.xyz) * t.x * (1/256), one straight-line block.
  * The 12 result bytes are stored through a GPR (qmfc2 + sd, pextuw + sw), as in the original.
  * DEBT(REG): the scratch GPR (constant, then result) is $v0 as in the original block, which also declares $v1 as
  * scratch (clobber list); the pointers are compiler-chosen. */
@@ -218,7 +218,7 @@
         "sw $2, 8(%0)" \
         : : "r"(dst), "r"(a), "r"(b), "r"(t) : "$2", "$3", "memory")
 
-/* Tier 1.5 (opp_2AF1D0 colour/scroll setters), one straight-line block each; the float is read as raw bits from
+/* Named block (opp_2AF1D0 colour/scroll setters), one straight-line block each; the float is read as raw bits from
  * soff(src) and the result is stored at doff(dst).
  *   VU0_FTOI0_CLAMP255_SB   byte  = (int)max(min(f, 255.0), 0.0)
  *   VU0_FTOI0_SHL16_SW      word  = (int)f << 16
@@ -247,7 +247,7 @@
         "sw $2, %2(%0)" \
         : : "r"(dst), "r"(src), "i"(doff), "i"(soff) : "$2", "$3", "memory")
 
-/* Tier 1.5: scalar VU0 helpers, one straight-line block each; operands are compiler-chosen GPRs (a float operand is
+/* Named block (§4 rule 5): scalar VU0 helpers, one straight-line block each; operands are compiler-chosen GPRs (a float operand is
  * moved to/from its GPR by the compiler).
  *   VU0_FTOI0(i, f)   i = (int)f            (qmtc2 / vftoi0 / qmfc2 through $vf31)
  *   VU0_SQRT(r, x)    r = sqrt(x)           (qmtc2 / vsqrt Q / vwaitq / vaddq / qmfc2 through $vf31; the result
@@ -258,7 +258,7 @@
     __asm__ volatile( \
         "qmtc2.ni %1, $vf31\n\t.word 0x4A1F03BD\n\tvwaitq\n\tvaddq.x $vf31, $vf0, Q\n\tqmfc2.ni %0, $vf31" \
         : "=r"(r) : "0"(x))
-/* Tier 1.5 (docs/ASM_POLICY.md): inline VU0 helpers of the abm world-map code, one straight-line block per operation,
+/* Named block (docs/ASM_POLICY.md §4 rule 5): inline VU0 helpers of the abm world-map code, one straight-line block per operation,
  * pointers chosen by the compiler.
  *   VU0_ABM_APPLY_POINT(dst, m, v)  dst = m * (v.xyz, 1)   (4x4 matrix times point)
  *   VU0_ABM_PERSP_DIV(p, bits)      p.xyz /= w             (w given as raw float bits in a GPR)
@@ -360,7 +360,7 @@
         "lh $8, 0(%1)\n\tlh $9, 2(%1)\n\tpextlw $8, $9, $8\n\tqmtc2.ni $8, $vf4\n\t" \
         "vitof12.xy $vf4, $vf4\n\tvmove.zw $vf4, $vf0\n\tsqc2 $vf4, 0(%0)" \
         : : "r"(dst), "r"(src) : "$8", "$9", "memory")
-/* Tier 1.5: x = x + (((y - x) * fac) >> 7) on each of four colour bytes (one MMI block; fac is a 128-bit value holding
+/* Named block (§4 rule 5): x = x + (((y - x) * fac) >> 7) on each of four colour bytes (one MMI block; fac is a 128-bit value holding
  * the 0..128 blend weight in each halfword). DEBT(REG): $t0/$t1 are the scratch registers of the original block. */
 #define MMI_ABM_LERP_COLOR(x, y, fac) \
     __asm__ volatile( \
@@ -368,7 +368,7 @@
         "psubsw %0, $9, $8\n\tpmulth %0, %0, %3\n\tpsrlw %0, %0, 7\n\tpaddsw %0, %0, $8\n\t" \
         "ppacb %0, $0, %0\n\tppacb %0, $0, %0" \
         : "=r"(x) : "0"(x), "r"(y), "r"(fac) : "$8", "$9")
-/* Tier 1.5: one step of the s16 point-list morph, out[0..2] = a + (b - a) * t with t in $vf6x (set by the caller);
+/* Named block (§4 rule 5): one step of the s16 point-list morph, out[0..2] = a + (b - a) * t with t in $vf6x (set by the caller);
  * advances the three pointers by one point (6 bytes).  Straight-line; the pointers are compiler-chosen.
  * DEBT(FAKE): as in the original block, the pointers are listed as inputs although the block advances them (as in/out
  * operands they count as loop-modified registers and get other callee-saved registers).  They must be variables that
@@ -408,7 +408,7 @@
         "addi %0, %0, 6" \
         : : "r"(out), "r"(a), "r"(b) : "$8", "$9", "$10", "memory")
 
-/* Tier 1.5: one pseudo-random float from the VU0 random number generator: R ^= -1 (reseed step), then
+/* Named block (§4 rule 5): one pseudo-random float from the VU0 random number generator: R ^= -1 (reseed step), then
  * out = next(R) + (float)-1, i.e. [1, 2) - 1 = [0, 1).  Straight-line; scratch $t0 as in the original block. */
 #define VU0_RAND_UNIT(out) \
     __asm__ volatile( \
@@ -421,12 +421,12 @@
         "qmfc2.ni %0, $vf1" \
         : "=r"(out) : : "$8")
 
-/* Tier 1.5: load a constant vector into $vf1 and the 64-bit word at *pi into the VU0 I register ($vi21). Goes through
+/* Named block (§4 rule 5): load a constant vector into $vf1 and the 64-bit word at *pi into the VU0 I register ($vi21). Goes through
  * $t0, the scratch register the original blocks name. */
 #define VU0_LOAD_VF1_I(pk, pi) \
     __asm__ volatile("lqc2 $vf1, 0(%0)\n\tld $8, 0(%1)\n\tctc2.ni $8, $vi21" : : "r"(pk), "r"(pi) : "$8", "memory")
 
-/* Tier 1.5: inline VU0 vector helpers of the particle trail drawers (particle_288570.c), one straight-line block each;
+/* Named block (§4 rule 5): inline VU0 vector helpers of the particle trail drawers (particle_288570.c), one straight-line block each;
  * pointers and floats are compiler-chosen registers.  DEBT(REG): $v0 is the scratch GPR the original blocks name.
  *   VU0_KE_SCALE_XYZ(dst, src, f)    dst.xyz = src.xyz * f, dst.w kept
  *   VU0_KE_SCALE_XYZW(dst, src, f)   dst = src * f
@@ -476,7 +476,7 @@
         "vmaddaz.xyzw ACC, $vf29, $vf31z\n\tvmaddw.xyzw $vf27, $vf30, $vf31w\n\tsqc2 $vf27, 0x00(%0)" \
         : : "r"(dst), "r"(m), "r"(v) : "memory")
 
-/* Tier 1.5: the tail drawers that keep their state in VU0 registers across the loop (func_00289B68 in ppp_289808.c,
+/* Named block (§4 rule 5): the tail drawers that keep their state in VU0 registers across the loop (func_00289B68 in ppp_289808.c,
  * func_002908D0 in particle_28FDD8.c),
  * one straight-line block per operation; pointers are compiler-chosen registers.
  * vf10-13 view matrix, vf14-17 projection matrix, vf6/vf7 scaled x/y axes, vf29 current point, vf28 previous ring
@@ -543,7 +543,7 @@
                      ".word 0x4A1F03BD\n\tvwaitq\n\tvaddq.x $vf31, $vf0, Q\n\tsqc2 $vf31, 0(%0)" \
                      : : "r"(len) : "memory")
 
-/* Tier 1.5: cull transform of one node.  $vf5 = |M * pos| (M in $vf1..$vf4, abs on x/y only) -> c,
+/* Named block (§4 rule 5): cull transform of one node.  $vf5 = |M * pos| (M in $vf1..$vf4, abs on x/y only) -> c,
  * $vf6 = rad * scale.x -> r */
 #define YIR_CULL_XFORM(pos, rad, scale, c, r) \
     __asm__ volatile("lqc2 $vf5, 0(%0)\n\tlqc2 $vf6, 0(%1)\n\tlqc2 $vf7, 0(%2)\n" \
@@ -552,7 +552,7 @@
                      "\tvmulx.xyzw $vf6, $vf6, $vf7x\n\tvabs.xy $vf5, $vf5\n" \
                      "\tsqc2 $vf5, 0(%3)\n\tsqc2 $vf6, 0(%4)" \
                      : : "r"(pos), "r"(rad), "r"(scale), "r"(c), "r"(r) : "memory")
-/* Tier 1.5: out.x = length of $vf5.xyz (.word = vsqrt Q, $vf5x).
+/* Named block (§4 rule 5): out.x = length of $vf5.xyz (.word = vsqrt Q, $vf5x).
  * DEBT(FAKE): no "memory" clobber although the block stores to out: with the clobber GCSE drops the c[2] value the
  * original keeps in a register across the block.  out is only read after the block, never cached before it. */
 #define YIR_VF5_LENGTH(out) \
