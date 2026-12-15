@@ -218,7 +218,7 @@ void TOSetBtlActiveChr(int id)
         func_002EF0D0(D_003249C0,0,0x660);
         D_00325020=-1;
         func_002EF0D0(D_00692040,0,8);
-        func_002EF0D0(D_003252A8,0,0x48);
+        func_002EF0D0(&D_003252A8, 0, sizeof(D_003252A8));
         TOBtlInitAnm();
         TOBtlInitCtbWindow();
         TOBtlInitChrNum();
@@ -388,19 +388,6 @@ void func_00215360(int unused)
     D_00690698 = 0;
 }
 
-typedef struct {
-    u8 b0;
-    u8 pad1[2];
-    u8 b3;
-    u8 pad4[4];
-    struct {
-        u16 h0[2];
-        u16 pad4[2];
-        u32 w8;
-        u32 padC;
-    } item[3];
-} ToBtlCmdBuf;
-
 extern u32 D_003250D8;
 
 void TOControlMsSetMenuCommand(void)
@@ -411,9 +398,9 @@ void TOControlMsSetMenuCommand(void)
     u32 mask;
 
     for (i = 0; i < 3; i++) {
-        ((ToBtlCmdBuf *)D_003252A8)->item[i].h0[0] = 0xFF;
-        ((ToBtlCmdBuf *)D_003252A8)->item[i].h0[1] = 0xFF;
-        ((ToBtlCmdBuf *)D_003252A8)->item[i].w8 = 0;
+        D_003252A8.actions[i].commandIds[0] = 0xFF;
+        D_003252A8.actions[i].commandIds[1] = 0xFF;
+        D_003252A8.actions[i].targets = 0;
     }
     cnt = 0;
     sub = 0;
@@ -427,47 +414,47 @@ void TOControlMsSetMenuCommand(void)
         }
         if (D_003249C0[i].isTarget == 0) {
             if (sub >= 2) {
-                ((ToBtlCmdBuf *)D_003252A8)->item[cnt].h0[0] = ((ToBtlCmdBuf *)D_003252A8)->item[cnt].h0[1];
+                D_003252A8.actions[cnt].commandIds[0] = D_003252A8.actions[cnt].commandIds[1];
                 sub--;
             }
-            ((ToBtlCmdBuf *)D_003252A8)->item[cnt].h0[sub] = h;
+            D_003252A8.actions[cnt].commandIds[sub] = h;
             sub++;
         } else {
-            ((ToBtlCmdBuf *)D_003252A8)->item[cnt].w8 = D_003249C0[i].targetMask;
+            D_003252A8.actions[cnt].targets = D_003249C0[i].targetMask;
             cnt++;
             sub = 0;
         }
     }
     if (D_003249A4 == 0x100) {
         BattleMenuWindow *rec = D_003249C0;
-        ((ToBtlCmdBuf *)D_003252A8)->item[0].h0[0] = 0x311E;
-        ((ToBtlCmdBuf *)D_003252A8)->item[0].h0[1] = rec[2].selectedItems[0];
-        ((ToBtlCmdBuf *)D_003252A8)->item[1].h0[0] = rec[2].selectedItems[1];
+        D_003252A8.actions[0].commandIds[0] = 0x311E;
+        D_003252A8.actions[0].commandIds[1] = rec[2].selectedItems[0];
+        D_003252A8.actions[1].commandIds[0] = rec[2].selectedItems[1];
         cnt = 2;
     }
     if (cnt == 0) {
         cnt = 1;
     }
-    ((ToBtlCmdBuf *)D_003252A8)->b0 = (u8)D_003249C0[0].owner;
-    ((ToBtlCmdBuf *)D_003252A8)->b3 = (u8)cnt;
-    func_001C94C0(D_003252A8);
+    D_003252A8.id = (u8)D_003249C0[0].owner;
+    D_003252A8.actionCount = (u8)cnt;
+    func_001C94C0(&D_003252A8);
     if (D_003249C0[D_00325020].isTarget == 0) {
         mask = 1 << D_003249C0[D_00325020].owner;
     } else {
         mask = D_003250D8;
     }
-    if (((ToBtlCmdBuf *)D_003252A8)->item[0].h0[1] == 0xFF) {
-        TOBtlCtrlCtbWindow((s16)((ToBtlCmdBuf *)D_003252A8)->item[0].h0[0], mask);
+    if (D_003252A8.actions[0].commandIds[1] == 0xFF) {
+        TOBtlCtrlCtbWindow((s16)D_003252A8.actions[0].commandIds[0], mask);
     } else {
-        TOBtlCtrlCtbWindow((s16)((ToBtlCmdBuf *)D_003252A8)->item[0].h0[1], mask);
+        TOBtlCtrlCtbWindow((s16)D_003252A8.actions[0].commandIds[1], mask);
     }
 }
 
 void TOBtlFinishCommand(void)
 {
     TOControlMsSetMenuCommand();
-    MsSetBtlCommand(D_003252A8, D_00325670, 0);
-    if (MsGetSaveConfigCursorSave() == 1 && D_003252A8[0] < 0x12) {
+    MsSetBtlCommand(&D_003252A8, D_00325670, 0);
+    if (MsGetSaveConfigCursorSave() == 1 && D_003252A8.id < 0x12) {
         func_0021ECC0();
     }
     func_002184B8();
@@ -769,13 +756,13 @@ void _TOBtlGetMainPad(BattleMenuWindow *wk)
     if (D_003238D0.h14 & 0x10) {
         int skip = MsMenuGetChrSkipCommand(wk->owner);
         if (skip != 0) {
-            ((ToBtlCmdBuf *)D_003252A8)->b0 = wk->owner;
-            ((ToBtlCmdBuf *)D_003252A8)->b3 = 1;
-            ((ToBtlCmdBuf *)D_003252A8)->item[0].h0[0] = skip;
-            ((ToBtlCmdBuf *)D_003252A8)->item[0].h0[1] = 0xFF;
+            D_003252A8.id = wk->owner;
+            D_003252A8.actionCount = 1;
+            D_003252A8.actions[0].commandIds[0] = skip;
+            D_003252A8.actions[0].commandIds[1] = 0xFF;
             D_003250D8 = 1 << wk->owner;
-            ((ToBtlCmdBuf *)D_003252A8)->item[0].w8 = 1 << wk->owner;
-            MsSetBtlCommand(D_003252A8, 0, 0);
+            D_003252A8.actions[0].targets = 1 << wk->owner;
+            MsSetBtlCommand(&D_003252A8, 0, 0);
             func_00215360(D_003252A4);
             func_002184B8();
             func_0020DC78(2);
@@ -919,13 +906,13 @@ void _TOBtlGetStdPad(BattleMenuWindow *wk)
         int skip = MsMenuGetChrSkipCommand(wk->owner);
         if (skip != 0) {
             func_002D70D8(1);
-            ((ToBtlCmdBuf *)D_003252A8)->b0 = wk->owner;
-            ((ToBtlCmdBuf *)D_003252A8)->b3 = 1;
-            ((ToBtlCmdBuf *)D_003252A8)->item[0].h0[0] = skip;
-            ((ToBtlCmdBuf *)D_003252A8)->item[0].h0[1] = 0xFF;
+            D_003252A8.id = wk->owner;
+            D_003252A8.actionCount = 1;
+            D_003252A8.actions[0].commandIds[0] = skip;
+            D_003252A8.actions[0].commandIds[1] = 0xFF;
             D_003250D8 = 1 << wk->owner;
-            ((ToBtlCmdBuf *)D_003252A8)->item[0].w8 = 1 << wk->owner;
-            MsSetBtlCommand(D_003252A8, 0, 0);
+            D_003252A8.actions[0].targets = 1 << wk->owner;
+            MsSetBtlCommand(&D_003252A8, 0, 0);
             func_00215360(D_003252A4);
             func_002184B8();
             func_0020DC78(2);

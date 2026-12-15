@@ -427,27 +427,14 @@ s32 MsLimitTypeWinCheck(void)
     return count;
 }
 
-typedef struct {
-    u8 pad0[0x26];
-    u8 f26;
-} UnkCmd26;
-
-typedef struct {
-    u8 pad0[8];
-    struct {
-        u16 h[2];
-        u8 pad4[12];
-    } f8[4];
-} GsEnt48Arr;
-
-int MsLimitCommandProcess(int id, BtlChr *chr, GsEnt48 *ent, int idx) {
+int MsLimitCommandProcess(int id, BtlChr *chr, BattleCommand *ent, int idx) {
     s8 flag = 0;
     int i;
     for (i = 0; i < 2; i++) {
-        int cmd = ((GsEnt48Arr *)ent)->f8[idx].h[i];
-        UnkCmd26 *t = (UnkCmd26 *)MsGetCommand(id, 0, -1, 0, &cmd);
+        int cmd = ent->actions[idx].commandIds[i];
+        OfsTbl *t = MsGetCommand(id, 0, -1, 0, &cmd);
         if (t != 0) {
-            u8 v = t->f26;
+            u8 v = t->b26;
             if (v != 0) {
                 chr->f38D = v;
                 if (cmd == 0x3118) {
@@ -578,7 +565,7 @@ int func_001E3698(int id, BtlChr *chr, int flag, int unused)
     int cnt;
     int sub;
     int kind;
-    GsEnt48 *cc;
+    BattleCommand *cc;
     BtlDamageSlot *drain_rec;
     OfsTbl *cmd;
     OfsTbl *sub_cmd;
@@ -589,7 +576,7 @@ int func_001E3698(int id, BtlChr *chr, int flag, int unused)
 
     cc = MsGetChrCommand(id);
     cnt = 0;
-    sub = cc->f2;
+    sub = cc->actionIndex;
     cmd_id = chr->fC1C;
     drain_rec = 0;
     cmd = MsGetCommand(id, 0, -1, 0, &cmd_id);
@@ -809,8 +796,8 @@ int func_001E3698(int id, BtlChr *chr, int flag, int unused)
     }
 
     chr->fA80 = mask;
-    if (sub < cc->f3) {
-        cc->f8[sub].targets = mask;
+    if (sub < cc->actionCount) {
+        cc->actions[sub].targets = mask;
     }
     chr->f9E6 = 0;
 
@@ -840,11 +827,11 @@ void func_001E3DA8(CdReadRequest *req)
     MsGetChr(req->user.character.id)->fABD = 0;
 }
 
-int MsCheckRikkuLimit(int id, BtlChr *c, GsEnt48 *e) {
+int MsCheckRikkuLimit(int id, BtlChr *c, BattleCommand *e) {
     CdReadArgs arg;
     int tmp;
     int r = 0;
-    MsGetCommand(id, 0, -1, &e->f8[e->f2], &tmp);
+    MsGetCommand(id, 0, -1, &e->actions[e->actionIndex], &tmp);
     if (tmp == 0x311E) {
         r = 1;
         msSetEndDir(c);
@@ -859,7 +846,7 @@ int MsCheckRikkuLimit(int id, BtlChr *c, GsEnt48 *e) {
     return r;
 }
 
-int MsSetRikkuLimit(int id, BtlChr *c, GsEnt48 *e)
+int MsSetRikkuLimit(int id, BtlChr *c, BattleCommand *e)
 {
     int items[2];
     int i;
@@ -873,16 +860,16 @@ int MsSetRikkuLimit(int id, BtlChr *c, GsEnt48 *e)
     } else if (c->pad3D7[0] != 0) {
         ret = (s8)c->fF5 != 0;
     } else {
-        register struct GsEnt48Sub *sub __asm__("s0");
+        register BattleAction *sub __asm__("s0"); /* DEBT(REG): retain the first action in s0 across command lookups */
         int cnt;
-        u32 n = e->f3;
+        u32 n = e->actionCount;
         int ff = 0xFF;
         items[1] = ff;
         cnt = 0;
-        __asm__("" : : "r"(cnt), "r"(n));
+        __asm__("" : : "r"(cnt), "r"(n)); /* DEBT(ORDER): load the action count before clearing the first item */
         items[0] = ff;
         for (i = 0; i != (int)n;) {
-            u16 *p = &e->f8[i].h0;
+            u16 *p = &e->actions[i].commandIds[0];
             for (j = 0; j < 2; j++, p++) {
                 u16 v = *p;
                 if (v != 0xFF && v != 0x311E && v != 0x3001 && cnt < 2) {
@@ -895,7 +882,7 @@ int MsSetRikkuLimit(int id, BtlChr *c, GsEnt48 *e)
                 break;
             }
         }
-        sub = &e->f8[0];
+        sub = &e->actions[0];
         if (cnt < 2) {
             MsSaveItemUse(items[0], -1);
             cmd = items[0];
@@ -926,11 +913,11 @@ int MsSetRikkuLimit(int id, BtlChr *c, GsEnt48 *e)
             int one = 1;
             int ff = 0xFF;
             register int a0 __asm__("$4");
-            e->f8[0].h0 = cmd;
-            e->f3 = one;
+            e->actions[0].commandIds[0] = cmd;
+            e->actionCount = one;
             a0 = id;
             __asm__("" : "+r"(a0));
-            sub->h2 = ff;
+            sub->commandIds[1] = ff;
             tgt = MsGetCommandTarget(a0, cmd, -1, 1);
         }
         sub->targets = tgt;
@@ -1003,7 +990,7 @@ void MsSetReelResult(int id, u8 *reels, float f0, float f1)
         chr->f9E6 = 1;
         chr->f9F0 = f1;
     }
-    cmd_idx = MsGetChrCommand(id)->f2;
+    cmd_idx = MsGetChrCommand(id)->actionIndex;
     for (i = 0; i < 0x1F; i++) {
         BtlChr *c = MsGetChr(i);
         for (j = 0; j < 2; j++) {

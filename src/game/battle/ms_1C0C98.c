@@ -48,41 +48,23 @@ void func_001C0D00(BtlDamageEntry *dst, BtlDamageEntry *src, Unk1C0D00Chr *c) {
     }
 }
 
-typedef struct {
-    u8 pad0[0x2115];
-    u8 b2115;
-} BtlWork2115;
-
-typedef struct {
-    u8 b0;
-    u8 b1;
-    u8 b2;
-    u8 b3;
-    u8 pad4[4];
-    struct {
-        u8 b0[8];
-        u8 b8[4];
-        s32 f0C;
-    } ent[1];
-} CmdWork;
-
 int func_001C14F0(int a0, u8 *a1, u8 *a2, OfsTbl *a3, int a4, int *a5, int *a6);
 struct Unk1C55D0_A2;
 int func_001C55D0(BtlChr *a0, BtlChr *a1, struct Unk1C55D0_A2 *a2, BtlDamageSlot *a3, int a4);
 int func_001C5798(BtlChr *a0, BtlChr *a1, void *a2, BtlDamageSlot *a3, int a4);
 
-int MsCalcCommand(CmdWork *a0, int a1) {
+int MsCalcCommand(BattleCommand *a0, int a1) {
     int ret = 0;
 
     if (a0 != 0) {
-        int caster_id = a0->b0;
+        int caster_id = a0->id;
         BtlChr *caster = MsGetChr(caster_id);
         int cmd_id;
-        OfsTbl *cmd = MsGetCommand(caster_id, 0, -1, &a0->ent[a1], &cmd_id);
+        OfsTbl *cmd = MsGetCommand(caster_id, 0, -1, &a0->actions[a1], &cmd_id);
 
-        *(u16 *)((u8 *)caster + 0xC1C) = cmd_id;
-        *((u8 *)caster + 0xAA8) = MsCalcCostCTB(a0);
-        if (a1 < a0->b3 && cmd != 0) {
+        caster->fC1C = cmd_id;
+        caster->fAA8 = MsCalcCostCTB(a0);
+        if (a1 < a0->actionCount && cmd != 0) {
             u8 target_flag[0x20];
             u8 reflect_flag[0x20];
             int drain_vals[3];
@@ -96,14 +78,14 @@ int MsCalcCommand(CmdWork *a0, int a1) {
                 drain_vals[i] = 0;
             }
             drain_slot = 0;
-            if ((*(u32 *)((u8 *)cmd + 0x1C) >> 8) & 1) {
+            if ((cmd->flags >> 8) & 1) {
                 drain_slot = func_001C0C98(caster);
                 if (drain_slot != 0) {
                     drain_slot->id = caster_id;
                     drain_slot->sub = a1;
                 }
             }
-            a0->ent[a1].f0C = func_001C14F0(caster_id, target_flag, reflect_flag, cmd, cmd_id, (int *)a0->ent[a1].b8, &ret);
+            a0->actions[a1].result = func_001C14F0(caster_id, target_flag, reflect_flag, cmd, cmd_id, &a0->actions[a1].targets, &ret);
             for (i = 0; i < 0x1F; i++) {
                 if (target_flag[i] != 0) {
                     if (drain_slot == 0 || i != caster_id) {
@@ -115,34 +97,34 @@ int MsCalcCommand(CmdWork *a0, int a1) {
                         tgt = MsGetChr(last_tgt);
                         slot = func_001C0C98(tgt);
                         if (slot != 0) {
-                            *(s32 *)((u8 *)tgt + 0xC20) = *(s32 *)((u8 *)tgt + 0x264);
+                            tgt->fC20 = *(s32 *)((u8 *)tgt + 0x264);
                             MsCalcDamage(caster_id, caster, last_tgt, tgt, cmd, cmd_id, slot, drain_vals, &hit_cnt, &dmg_flag, reflect_flag[last_tgt]);
                             slot->b14 = cmd->b58;
                             slot->id = caster_id;
                             slot->sub = a1;
-                            if (((*(u32 *)((u8 *)cmd + 0x1C) >> 25) & 1) && *((s8 *)tgt + 0xA8E) == 0) {
+                            if (((cmd->flags >> 25) & 1) && *((s8 *)tgt + 0xA8E) == 0) {
                                 slot->flags |= 1;
                             }
-                            if ((*(u32 *)((u8 *)cmd + 0x1C) >> 24) & 1) {
+                            if ((cmd->flags >> 24) & 1) {
                                 slot->b6 = 1;
                             }
-                            if ((*(u32 *)((u8 *)cmd + 0x1C) >> 9) & 1) {
+                            if ((cmd->flags >> 9) & 1) {
                                 func_001C55D0(caster, tgt, *(void **)((u8 *)tgt + 0xC48), slot, dmg_flag);
                             } else {
                                 slot->b7 = 0;
                                 slot->h8 = 0;
                                 slot->hA = 0;
                             }
-                            if ((*(u16 *)((u8 *)cmd + 0x20) >> 8) & 1) {
+                            if ((cmd->flags20 >> 8) & 1) {
                                 func_001C5798(caster, tgt, *(void **)((u8 *)tgt + 0xC48), slot, dmg_flag);
                             } else {
                                 slot->bC = 0;
                                 slot->f10 = 0;
                             }
-                            if (((*(u32 *)((u8 *)cmd + 0x1C) >> 18) & 1) && ((*(u16 *)((u8 *)caster + 0x380) >> 2) & 1) && ((BtlWork2115 *)&D_003172F0)->b2115 == 0) {
-                                *((u8 *)tgt + 0xA90) = 1;
+                            if (((cmd->flags >> 18) & 1) && ((*(u16 *)((u8 *)caster + 0x380) >> 2) & 1) && D_003172F0.f2115 == 0) {
+                                tgt->fA90 = 1;
                             } else {
-                                *((u8 *)tgt + 0xA90) = 0;
+                                tgt->fA90 = 0;
                             }
                         }
                     } else {
@@ -510,7 +492,7 @@ int func_001C1908(int a0, BtlChr *caster, int a2, BtlChr *target, OfsTbl *cmd, i
     if (func_001C3578(cmd, param_d4, res) != 0) {
         cnt[0]++;
         mode_flag = 2;
-        hit_flags = *((u8 *)cmd + 0x23);
+        hit_flags = cmd->damageFlags;
         ret_b0 = func_001C5B10(a0, a2, *(u16 *)((u8 *)cmd + 0x20) & 3, 0, 0, 0, dmg_arr, arr50, arr70, cmd, 0, res[7], hit_flags, eff_flags, cnt);
     } else {
         int r = func_001C4008(caster, target, cmd, res, var_dc);
@@ -532,14 +514,14 @@ int func_001C1908(int a0, BtlChr *caster, int a2, BtlChr *target, OfsTbl *cmd, i
         } else {
             int res14;
             (*a8)++;
-            hit_flags = *((u8 *)cmd + 0x23);
+            hit_flags = cmd->damageFlags;
             orig_hit_flags = hit_flags;
             eff_flags = hit_flags;
             if (param_d0 != 0) {
                 if (hit_flags & 1) {
                     dmg = 0;
                     func_001C3828(a2, target, cmd, arr50, arr70, res);
-                    dmg = MsCalcDamageCommand(caster, target, (int)cmd, param_cc, param_d0, *(u16 *)(res + 0x14), 1, var_dc - ((BtlWork1908 *)&D_003172F0)->b38, (int)&t4_val, (int)&t0_val, dmg);
+                    dmg = MsCalcDamageCommand(caster, target, cmd, param_cc, param_d0, *(u16 *)(res + 0x14), 1, var_dc - ((BtlWork1908 *)&D_003172F0)->b38, &t4_val, &t0_val, dmg);
                     dmg = func_001C2758(target, &hit_flags, dmg);
                     dmg = func_001C38A8(cmd, &hit_flags, &mode_flag, res, dmg);
                     dmg = func_001C38E8(cmd, &hit_flags, &mode_flag, res, dmg);
@@ -562,7 +544,7 @@ int func_001C1908(int a0, BtlChr *caster, int a2, BtlChr *target, OfsTbl *cmd, i
                 }
                 if (hit_flags & 2) {
                     dmg = 0;
-                    dmg = MsCalcDamageCommand(caster, target, (int)cmd, param_cc, param_d0, *(u16 *)(res + 0x14), 2, 1 - ((BtlWork1908 *)&D_003172F0)->b38, 0, 0, 0);
+                    dmg = MsCalcDamageCommand(caster, target, cmd, param_cc, param_d0, *(u16 *)(res + 0x14), 2, 1 - ((BtlWork1908 *)&D_003172F0)->b38, 0, 0, 0);
                     func_001C2800(caster, cmd, a5, &dmg);
                     dmg = func_001C2898(caster, cmd, a5, param_cc, dmg);
                     if (dmg > 0 && dmg > *(s32 *)((u8 *)target + 0x3A8)) {
@@ -574,7 +556,7 @@ int func_001C1908(int a0, BtlChr *caster, int a2, BtlChr *target, OfsTbl *cmd, i
                 if (hit_flags & 4) {
                     eff_flags &= ~4U;
                     dmg = 0;
-                    dmg = MsCalcDamageCommand(caster, target, (int)cmd, param_cc, param_d0, *(u16 *)(res + 0x14), 4, 1 - ((BtlWork1908 *)&D_003172F0)->b38, 0, 0, 0);
+                    dmg = MsCalcDamageCommand(caster, target, cmd, param_cc, param_d0, *(u16 *)(res + 0x14), 4, 1 - ((BtlWork1908 *)&D_003172F0)->b38, 0, 0, 0);
                     dmg = func_001C3A88(caster, cmd, res, dmg);
                     dmg_arr[2] = dmg;
                 }
@@ -671,7 +653,7 @@ int func_001C1908(int a0, BtlChr *caster, int a2, BtlChr *target, OfsTbl *cmd, i
         rp->b3 = mode_flag;
         rp->h1A = orig_hit_flags;
     }
-    *(s32 *)(res + 0x1C) = MsCalcDamageCommand(caster, target, (int)cmd, param_cc, param_d0, 0, 1, 0, 0, 0, 0);
+    *(s32 *)(res + 0x1C) = MsCalcDamageCommand(caster, target, cmd, param_cc, param_d0, 0, 1, 0, 0, 0, 0);
     res[4] = arr50[7];
     func_001C2500(a0, caster, (Q4Act *)cmd, (int *)(res + 0x20), arr50[4]);
     if (arr70[3] != 0) {
@@ -695,7 +677,7 @@ int func_001C2500(int unused, BtlChr *c, Q4Act *act, int *q, int force) {
     return r;
 }
 
-int MsCalcMagic(GsEnt48 *e, int idx) {
+int MsCalcMagic(BattleCommand *e, int idx) {
     int sp0;
     if (e != 0) {
         int id = e->id;
@@ -708,11 +690,11 @@ int MsCalcMagic(GsEnt48 *e, int idx) {
             sp0 = 0x3028;
             t = MsGetCommand(id, 0, -1, 0, &sp0);
             mp = MsCheckUseCommand(id, t, 0);
-            if (e->f2 != 0) {
+            if (e->actionIndex != 0) {
                 mp = 0;
             }
         } else {
-            t = MsGetCommand(id, 0, 0x305F, &e->f8[idx], &sp0);
+            t = MsGetCommand(id, 0, 0x305F, &e->actions[idx], &sp0);
             mp = MsCheckUseCommand(id, t, 0);
         }
         lim = 0;
@@ -853,7 +835,7 @@ int MsGetCommandMP(int id, OfsTbl *t) {
     return mp;
 }
 
-void *MsGetCommand(int id, int a, int stop_cmd, void *cmd_list, int *io_cmd) {
+OfsTbl *MsGetCommand(int id, int a, int stop_cmd, const BattleAction *cmd_list, int *io_cmd) {
     int count = (cmd_list != 0) ? 2 : 1;
     int found_cmd = 0;
     int i = 0;
@@ -865,7 +847,7 @@ void *MsGetCommand(int id, int a, int stop_cmd, void *cmd_list, int *io_cmd) {
         int sub;
 
         if (cmd_list != 0) {
-            cmd = ((u16 *)cmd_list)[i];
+            cmd = cmd_list->commandIds[i];
         } else {
             cmd = 0xFF;
             if (io_cmd != 0) {
@@ -939,13 +921,13 @@ s32 func_001C2C98(s32 id, s32 a, s32 b) {
             var_17 = ((u16) temp_2->h1A >> 2) & 3;
             break;
         case 2:
-            var_17 = temp_2->pad23 & 1;
+            var_17 = temp_2->damageFlags & 1;
             break;
         case 3:
-            var_17 = temp_2->pad23 & 2;
+            var_17 = temp_2->damageFlags & 2;
             break;
         case 4:
-            var_17 = temp_2->pad23 & 4;
+            var_17 = temp_2->damageFlags & 4;
             break;
         case 5:
             var_17 = ((s32) var_5 >> 4) & 1;
@@ -993,12 +975,9 @@ int MsSetChrImageDamageAttack(BtlChr *c) {
     return c->f3B4 = b;
 }
 
-int MsCalcDamageCommand(BtlChr *src, BtlChr *dst, int c, int d, int e, int f, int g, int h, int i, int j, int k)
+int MsCalcDamageCommand(BtlChr *src, BtlChr *dst, const OfsTbl *cmd, int d, int e, int f, int g, int h, int *out_def, int *out_mdef, int k)
 {
-    u8 *cmd = (u8 *)c;
     u16 flags = f;
-    int *out_def = (int *)i;
-    int *out_mdef = (int *)j;
     int cur_val = 0;
     int max_val = 0;
     int ret = k;
@@ -1025,7 +1004,7 @@ int MsCalcDamageCommand(BtlChr *src, BtlChr *dst, int c, int d, int e, int f, in
         max_val = dst->f31D;
         break;
     }
-    if (cmd != 0 && (cmd[0x23] & 1)) {
+    if (cmd != 0 && (cmd->damageFlags & 1)) {
         if ((flags >> 6) & 1) {
             def = 0;
         }
@@ -1158,7 +1137,7 @@ int MsCalcDamageCommand(BtlChr *src, BtlChr *dst, int c, int d, int e, int f, in
         ret = e * 9999;
         break;
     }
-    if (cmd != 0 && ((*(u16 *)(cmd + 0x20) >> 4) & 1)) {
+    if (cmd != 0 && ((cmd->flags20 >> 4) & 1)) {
         if (!((flags >> 1) & 1)) {
             ret = -ret;
         }
@@ -1258,7 +1237,7 @@ end:
 int func_001C3758(int id, BtlChr *c, int x, BtlChr *c2) {
     int r = 0;
     if (MsAutoCommandStatusCheck(c2, 1, 1, 1) != 0) {
-        GsEnt48 e;
+        BattleCommand e;
         r = 1;
         if (c->f106 == 1) {
             c->f39D = 1;
@@ -1267,10 +1246,10 @@ int func_001C3758(int id, BtlChr *c, int x, BtlChr *c2) {
         }
         MsStructClear(&e, 0x48);
         e.id = x;
-        e.f3 = 1;
-        e.f8[0].h0 = c2->f386;
-        e.f8[0].h2 = 0xFF;
-        e.f8[0].targets = 1 << id;
+        e.actionCount = 1;
+        e.actions[0].commandIds[0] = c2->f386;
+        e.actions[0].commandIds[1] = 0xFF;
+        e.actions[0].targets = 1 << id;
         MsInsertBtlCommand(&e, 0, 1, id);
     }
     c2->f39C = 0;
@@ -2067,11 +2046,11 @@ s32 func_001C5340(s32 arg0, void *arg1, void *arg2, void *arg3, void *arg4) {
 
     var_22 = 0;
     if ((*(s32 *)((u8 *)(arg2) + (0x1C))) < 0) {
-        temp_19 = ((u32) ((u32) ((D_003172F0.f15C0 + (*(s32 *)((u8 *)(arg1) + (0x3C4)))) << 8) / (u32) (*(u32 *)((u8 *)(arg1) + (0x254)))) / 20U) - 0x40;
+        temp_19 = ((u32) ((u32) ((D_003172F0.commandGil + (*(s32 *)((u8 *)(arg1) + (0x3C4)))) << 8) / (u32) (*(u32 *)((u8 *)(arg1) + (0x254)))) / 20U) - 0x40;
         temp_3 = brnd(MsGetRndChr(arg0, 2)) & 0xFF;
         if ((((u16) (*(u16 *)((u8 *)(arg1) + (0x278))) >> 0xA) & 1) || ((*(u8 *)((u8 *)(arg4) + (7))) != 0)) {
             (*(s32 *)((u8 *)(arg3) + (0x14))) = (s32) ((*(s32 *)((u8 *)(arg3) + (0x14))) + 1);
-        } else if (((temp_3 < temp_19) && (D_003172F0.f15C0 > 0)) || ((s8) D_003172F0.pad34[6] != 0)) {
+        } else if (((temp_3 < temp_19) && (D_003172F0.commandGil > 0)) || ((s8) D_003172F0.pad34[6] != 0)) {
             (*(s32 *)((u8 *)(arg1) + (0x3C8))) = temp_19;
             (*(s8 *)((u8 *)(arg1) + (0x3C1))) = 2;
             var_22 = 1;
@@ -2080,7 +2059,7 @@ s32 func_001C5340(s32 arg0, void *arg1, void *arg2, void *arg3, void *arg4) {
         } else {
             (*(s32 *)((u8 *)(arg3) + (0x18))) = (s32) ((*(s32 *)((u8 *)(arg3) + (0x18))) + 1);
         }
-        (*(s32 *)((u8 *)(arg1) + (0x3C4))) = MsCheckRange((*(s32 *)((u8 *)(arg1) + (0x3C4))) + D_003172F0.f15C0, 0, 0x3B9AC9FF);
+        (*(s32 *)((u8 *)(arg1) + (0x3C4))) = MsCheckRange((*(s32 *)((u8 *)(arg1) + (0x3C4))) + D_003172F0.commandGil, 0, 0x3B9AC9FF);
     }
     return var_22;
 }
@@ -2231,7 +2210,7 @@ void MsCalcDrainResult(int a0, BtlChr *a1, OfsTbl *a2, BtlDamageSlot *a3, int *a
         int sp40[8];
         int sp60[2];
         int i;
-        int orig_kind = a2->pad23;
+        int orig_kind = a2->damageFlags;
         int b2C8 = a1->f2C8;
         int *p40 = sp40;
         int *p60 = sp60;

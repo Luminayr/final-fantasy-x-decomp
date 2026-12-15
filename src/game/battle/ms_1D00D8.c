@@ -32,7 +32,6 @@ float func_001AC348(float *a, float *b);
 extern u64 _u64_D_00317320 __asm__("D_00317320");
 extern s64 _d_D_0056EA98 __asm__("D_0056EA98");
 
-extern void *MsGetCommand(int, int, int, void *, int *);
 extern int MsCheckRange(int, int, int);
 extern int func_001D0D48(u16 *);
 extern void func_001B7498(int, int);
@@ -43,7 +42,7 @@ extern void MsMusicVolume(int, int);
 extern void MsSetTargetDir(int, int);
 extern int _m_MsGetMagicEffNum(int, int, void *) __asm__("MsGetMagicEffNum");
 extern int MsSetSaveCommandUse(int, int, int);
-extern int MsLimitCommandProcess(int, BtlChr *, GsEnt48 *, int);
+extern int MsLimitCommandProcess(int, BtlChr *, BattleCommand *, int);
 extern void func_001D0D98(int, BtlChr *);
 extern void MsSetMotionAttackWait(int);
 extern int MsEffectRead(int, int);
@@ -81,7 +80,7 @@ typedef struct {
 
 extern ParseGS _pgs_D_003172F0 __asm__("D_003172F0");
 
-int MsParseCommand(GsEnt48 *ent)
+int MsParseCommand(BattleCommand *ent)
 {
     int cmd_id;
     int show_title;
@@ -113,10 +112,10 @@ int MsParseCommand(GsEnt48 *ent)
     int eff_num;
     u16 cmd_u16;
 
-    idx = ent->f2;
+    idx = ent->actionIndex;
     flag48 = 1;
     flag44 = -1;
-    cmd = (u8 *)MsGetCommand(id, 1, -1, &ent->f8[idx], &cmd_id);
+    cmd = (u8 *)MsGetCommand(id, 1, -1, &ent->actions[idx], &cmd_id);
     c = MsGetChr(id);
     cp = (u8 *)c;
 
@@ -147,7 +146,7 @@ int MsParseCommand(GsEnt48 *ent)
     cp[0x111] = func_001D1BF0(id, (Sub1C *)cmd);
 
     if (idx == 0) {
-        cp[0x390] = func_001D0D48((u16 *)&ent->f8[0]);
+        cp[0x390] = func_001D0D48((u16 *)&ent->actions[0]);
     }
     if (cp[0x390] != 0) {
         _pgs_D_003172F0.f2145++;
@@ -486,7 +485,7 @@ int MsParseCommand(GsEnt48 *ent)
             cp[0xAC1] = 0x2F;
             do_act = 0;
             show_title = 0;
-            func_001E0A18(c, 0, ent->f8[idx].h2);
+            func_001E0A18(c, 0, ent->actions[idx].commandIds[1]);
             break;
         case 0x3005:
             cp[0xAC0] = 0x2E;
@@ -494,7 +493,7 @@ int MsParseCommand(GsEnt48 *ent)
             cp[0xAC1] = 0x2F;
             do_act = 0;
             show_title = 0;
-            func_001E0A18(c, 1, ent->f8[idx].h2);
+            func_001E0A18(c, 1, ent->actions[idx].commandIds[1]);
             break;
         case 0x3003:
             if (MsCalcEscape(id, c) != 0) {
@@ -526,7 +525,7 @@ int MsParseCommand(GsEnt48 *ent)
             {
                 int t;
                 flag44 = 0;
-                t = ent->f8[idx].h2;
+                t = ent->actions[idx].commandIds[1];
                 do_act = 0;
                 req_mcam = 1;
                 _pgs_D_003172F0.f2125 = 1;
@@ -546,7 +545,7 @@ int MsParseCommand(GsEnt48 *ent)
             break;
         case 0x3117:
         case 0x3118:
-            cmd_u16 = ent->f8[idx].h2;
+            cmd_u16 = ent->actions[idx].commandIds[1];
             do_act = 0;
             _pgs_D_003172F0.f1753 = 0;
             use_mp = 0;
@@ -805,14 +804,14 @@ void MsEscapeAll(void) {
 }
 
 s32 func_001D1458(int id, int a, int h) {
-    GsEnt48 e;
+    BattleCommand e;
     MsGetChr(id)->fAB2 = 0;
     MsStructClear(&e, 0x48);
-    e.f3 = 1;
-    e.f8[0].h0 = h;
-    e.f8[0].targets = D_003172F0.f2000;
-    e.f2 = 0;
-    e.f8[0].h2 = 0;
+    e.actionCount = 1;
+    e.actions[0].commandIds[0] = h;
+    e.actions[0].targets = D_003172F0.f2000;
+    e.actionIndex = 0;
+    e.actions[0].commandIds[1] = 0;
     MsInsertInputCue(id, 0, 0, 0, a, 1);
     MsInsertCommandCue(id, &e, 8, 0, 0, 0, a);
     return D_003172F0.f2000;
@@ -869,7 +868,7 @@ typedef struct {
 } InsCmdRom;
 
 int MsInsertChrCommand(int id, int target, int mode) {
-    GsEnt48 e;
+    BattleCommand e;
     int val_a;
     int val_b;
     BtlChr *c;
@@ -887,9 +886,9 @@ int MsInsertChrCommand(int id, int target, int mode) {
         }
     }
     c->fAB2 = 0;
-    e.f3 = 1;
+    e.actionCount = 1;
     /* DEBT(ORDER): store the entry count before forming the target mask. */
-    __asm__("" : : "m"(e.f3));
+    __asm__("" : : "m"(e.actionCount));
     {
         int v1_mask = 1 << target;
         int v0_cmd;
@@ -903,18 +902,18 @@ int MsInsertChrCommand(int id, int target, int mode) {
         a0_cmd = 0x3100;
         /* DEBT(ORDER): prepare the lookup argument before writing the command. */
         __asm__ volatile("" : "+r"(a0_cmd));
-        e.f8[0].h0 = v0_cmd;
+        e.actions[0].commandIds[0] = v0_cmd;
         a1_zero = 0;
         /* DEBT(ORDER): keep the null argument live through entry initialization. */
         __asm__ volatile("" : "+r"(a1_zero));
-        e.f8[0].targets = v1_mask;
-        e.f2 = 0;
+        e.actions[0].targets = v1_mask;
+        e.actionIndex = 0;
         /* DEBT(ORDER): finish the entry index store before clearing flags. */
-        __asm__ volatile("" : : "m"(e.f2));
+        __asm__ volatile("" : : "m"(e.actionIndex));
         flag = 0;
         /* DEBT(ORDER): clear the cue flags before the command lookup. */
         __asm__ volatile("" : "+r"(flag));
-        e.f8[0].h2 = 0;
+        e.actions[0].commandIds[1] = 0;
         cmd = (InsCmdRom *)MsGetRomPlyCommand(a0_cmd, (void *)a1_zero);
     }
     cmd->f1C = (cmd->f1C & ~0x40000000U) | ((val_b & 1) << 30);

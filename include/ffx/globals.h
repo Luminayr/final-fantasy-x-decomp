@@ -87,9 +87,9 @@ extern s8 *D_003173D0; /* DEBT(TYPE): pointer to an unknown struct; asm reads by
 extern s32 D_003173EC;
 extern u8 D_003173F4;
 extern u8 D_003173F7;
-extern GsEnt48 D_00317690[];
+extern BattleCommandQueue D_00317690;
 extern u8 D_0031880D;
-extern u8 D_00318858[];
+extern BattleCommand D_00318858; /* D_003172F0.mimicCommand */
 extern s32 D_003188B0;
 extern u8 D_00318A41;
 extern u8 D_00318A42;

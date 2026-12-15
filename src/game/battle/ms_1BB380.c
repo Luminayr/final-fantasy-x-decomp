@@ -32,7 +32,7 @@ int MsGetDamageInfo(int a, int b, int *outA, int *outB, int *outC) {
     int x = 0;
 
     if (MsBtlChrNumCheck(id)) {
-        int sub = MsGetChrCommand(id)->f2;
+        int sub = MsGetChrCommand(id)->actionIndex;
         BtlChr *o = MsGetChr(b);
         int i;
         for (i = 0; i < 2; i++) {
@@ -74,7 +74,7 @@ int MsMergeDamage(int a, int b) {
     int f;
 
     if (MsBtlChrNumCheck(id)) {
-        sub = MsGetChrCommand(id)->f2;
+        sub = MsGetChrCommand(id)->actionIndex;
         o = MsGetChr(b);
         for (i = 0; i < 2; i++) {
             s = &o->damage[i];
@@ -125,7 +125,7 @@ int func_001BB7F8(int a, int b, int *outA, int *outB, int *outC) {
     int x = 0;
 
     if (MsBtlChrNumCheck(id)) {
-        int sub = MsGetChrCommand(id)->f2;
+        int sub = MsGetChrCommand(id)->actionIndex;
         BtlChr *o = MsGetChr(b);
         int i;
         for (i = 0; i < 2; i++) {
@@ -165,7 +165,7 @@ int func_001BB930(int a, int b, u32 *o0, u32 *o1, u32 *o2, u32 *o3, u32 *o4, u32
     int ret = 0;
 
     if (MsBtlChrNumCheck(id)) {
-        int sub = MsGetChrCommand(id)->f2;
+        int sub = MsGetChrCommand(id)->actionIndex;
         BtlChr *chr = MsGetChr(b);
         int hp = chr->f290;
         u16 st1 = chr->f2C6;
@@ -253,7 +253,7 @@ int MsGetDamageResult(int a, int b, int *outA, int *outB, int *outC) {
     BtlDamageEntry *e;
 
     if (MsBtlChrNumCheck(id)) {
-        sub = MsGetChrCommand(id)->f2;
+        sub = MsGetChrCommand(id)->actionIndex;
         s = MsGetChr(b)->damage;
         for (i = 0; i < 2; i++, s++) {
             if (s->id != id || s->sub != sub) {
@@ -286,7 +286,7 @@ int MsGetDamageLimit(int arg, int other) {
     u8 id = arg;
     int r = 0;
     if (MsBtlChrNumCheck(id) != 0) {
-        u8 k = MsGetChrCommand(id)->f2;
+        u8 k = MsGetChrCommand(id)->actionIndex;
         BtlChr *c = MsGetChr(other);
         int i;
         for (i = 0; i < 2; i++) {

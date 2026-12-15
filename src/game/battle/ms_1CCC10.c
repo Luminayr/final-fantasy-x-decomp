@@ -519,11 +519,11 @@ typedef struct {
         s32 targets;
         s32 fC;
     } f8[4];
-} GsEnt48_View;
+} BattleCommand_View;
 
 void func_001CD900(int id, BtlChr *c) {
     if (c->fACD == 0) {
-        GsEnt48_View *cmd = (GsEnt48_View *)MsGetChrCommand(id);
+        BattleCommand_View *cmd = (BattleCommand_View *)MsGetChrCommand(id);
         s32 mask = cmd->f8[cmd->f2].fC;
         int flag = 0;
         int i;

@@ -35,8 +35,8 @@ int func_001C5E90(int a, int v, int z) {
     if (MsBtlChrNumCheck(id)) {
         int i = 0;
         BtlChr *c = MsGetChr(id);
-        GsEnt48 *cmd = MsGetChrCommand(id);
-        u8 sub = cmd->f2;
+        BattleCommand *cmd = MsGetChrCommand(id);
+        u8 sub = cmd->actionIndex;
         int mask = MsGetChrBit(id, v, 1, 1);
 
         for (; i < 31; i++) {
@@ -46,7 +46,7 @@ int func_001C5E90(int a, int v, int z) {
                 r += func_001C6878(id, sub, i) & 1;
             }
         }
-        if (r == 0 && c->fAA9 != 0 && c->fAA4 != 0xFF && cmd->f2 + 1 >= cmd->f3) {
+        if (r == 0 && c->fAA9 != 0 && c->fAA4 != 0xFF && cmd->actionIndex + 1 >= cmd->actionCount) {
             if (sp0 >= 0) {
                 MsRegSEplay(sp0, 0x3A);
             }
@@ -524,7 +524,7 @@ void MsSetDamageMotion(int a, int kind, int arg) {
     if (MsBtlChrNumCheck(id)) {
         MsGetChr(id);
         i = 0;
-        sub = MsGetChrCommand(id)->f2;
+        sub = MsGetChrCommand(id)->actionIndex;
         mask = MsGetChrBit(id, kind, 1, 1);
         for (; i < 31; i++) {
             if (!((mask >> i) & 1)) {
@@ -580,7 +580,7 @@ int MsDamageCheckDeath(int a, int b, int c, int d) {
             cb->fA91 = cb->fA90;
             D_003172F0.pad211B[0]++;
             MsSaveAddInfoData(a, 1);
-            if (*(s32 *)cb->padC20 <= 0 && (s8)D_003172F0.pad3D[7] == 0) {
+            if (cb->fC20 <= 0 && (s8)D_003172F0.pad3D[7] == 0) {
                 cb->fC1F = 1;
                 MsNumberRegist(b, 5, -1, -1, 0, 0, 0x81);
             }
@@ -599,9 +599,9 @@ int MsDamageCheckDeath(int a, int b, int c, int d) {
             }
             cb->f2C6 |= 1;
             if (cb->pad390[0] != 0) {
-                GsEnt48 *cmd = MsGetChrCommand2(b);
+                BattleCommand *cmd = MsGetChrCommand2(b);
                 if (cmd != 0) {
-                    cmd->f3 = cmd->f2 + 1;
+                    cmd->actionCount = cmd->actionIndex + 1;
                 }
             }
             MsCleanInputCue(b, 1);
@@ -1035,22 +1035,22 @@ void MsSubCTB(int a, BtlChr *c, int n, int x, int y, int z) {
     c->f31C = MsCheckRange(c->f31C + n, 0, 0xFF);
 }
 
-int MsCalcCostCTB(GsEnt48 *e) {
-    struct GsEnt48Sub sp0;
+int MsCalcCostCTB(BattleCommand *e) {
+    BattleAction sp0;
     OfsTbl *t = 0;
 
     if (e != 0) {
-        struct GsEnt48Sub *p = e->f8;
+        BattleAction *p = e->actions;
         int id = e->id;
         BtlChr *c;
         u16 *cmd_p;
         int done;
         int i;
 
-        sp0.h2 = 0xFF;
+        sp0.commandIds[1] = 0xFF;
         sp0.targets = p->targets;
         c = MsGetChr(id);
-        cmd_p = &p->h0;
+        cmd_p = &p->commandIds[0];
         done = 0;
         for (i = 0; i < 2; i++, cmd_p++) {
             u16 cmd = *cmd_p;
@@ -1059,7 +1059,7 @@ int MsCalcCostCTB(GsEnt48 *e) {
                 if (c->f39E != 0) {
                     cmd = 0x3028;
                 }
-                sp0.h0 = cmd;
+                sp0.commandIds[0] = cmd;
                 res = MsGetCommand(id, 0, -1, &sp0, 0);
                 switch (cmd) {
                 case 0x3029:
@@ -1087,14 +1087,14 @@ int MsCalcCostCTB(GsEnt48 *e) {
     return 3;
 }
 
-void MsCalcDamageCTB(GsEnt48 *e, int *ctb, int arg2, u8 *p3, u8 *p4) {
+void MsCalcDamageCTB(BattleCommand *e, int *ctb, int arg2, u8 *p3, u8 *p4) {
     int i = 0;
     int j;
     int id = e->id;
     BtlChr *ca = MsGetChr(id);
 
-    for (; i < e->f3; i++) {
-        OfsTbl *cmd = MsGetCommand(id, 0, -1, &e->f8[i], 0);
+    for (; i < e->actionCount; i++) {
+        OfsTbl *cmd = MsGetCommand(id, 0, -1, &e->actions[i], 0);
         if (cmd != 0) {
             int flg;
             int v40;
@@ -1110,7 +1110,7 @@ void MsCalcDamageCTB(GsEnt48 *e, int *ctb, int arg2, u8 *p3, u8 *p4) {
                 v40 = cmd->b28;
                 v44 = cmd->b2A;
             }
-            targets = e->f8[i].targets;
+            targets = e->actions[i].targets;
             for (j = 0; j < 31; j++) {
                 if (((targets >> j) & 1) && ctb[j] >= 0) {
                     int v_s7 = 0;
@@ -1148,14 +1148,14 @@ void MsCalcDamageCTB(GsEnt48 *e, int *ctb, int arg2, u8 *p3, u8 *p4) {
                         p4[j] = 0;
                     }
                     old_ctb = ctb[j];
-                    if (cmd->pad23 & 4) {
-                        ctb[j] += MsCalcDamageCommand(ca, cb, (int)cmd, v40, v44, cb->f2C6, 4, 0, 0, 0, 0);
+                    if (cmd->damageFlags & 4) {
+                        ctb[j] += MsCalcDamageCommand(ca, cb, cmd, v40, v44, cb->f2C6, 4, 0, 0, 0, 0);
                         if (ctb[j] < 0) {
                             ctb[j] = 0;
                         }
                     }
                     if (v_s7 != 0) {
-                        if ((*(u16 *)cmd->pad20 >> 5) & 1) {
+                        if ((cmd->flags20 >> 5) & 1) {
                             if (p3[j] < 0xFF) {
                                 p3[j] = MsCheckRange(p3[j] - v_s7, 0, 0xFF);
                             } else {
@@ -1169,7 +1169,7 @@ void MsCalcDamageCTB(GsEnt48 *e, int *ctb, int arg2, u8 *p3, u8 *p4) {
                         }
                     }
                     if (v_fp != 0) {
-                        if ((*(u16 *)cmd->pad20 >> 5) & 1) {
+                        if ((cmd->flags20 >> 5) & 1) {
                             if (p4[j] < 0xFF) {
                                 p4[j] = MsCheckRange(p4[j] - v_fp, 0, 0xFF);
                             } else {
@@ -1251,27 +1251,27 @@ int MsAutoCommandStatusCheck(BtlChr *c, int a, int b, int d) {
 }
 
 void func_001C86A8(int id, int bit, int c, int h, int a) {
-    GsEnt48 e;
-    struct GsEnt48Sub *p;
+    BattleCommand e;
+    BattleAction *p;
     MsStructClear(&e, 0x48);
-    p = e.f8;
+    p = e.actions;
     e.id = id;
-    e.f3 = 1;
-    p->h0 = 0x3001;
-    p->h2 = h;
+    e.actionCount = 1;
+    p->commandIds[0] = 0x3001;
+    p->commandIds[1] = h;
     p->targets = 1 << bit;
     MsInsertBtlCommand(&e, a, 1, c);
 }
 
 void func_001C8740(int id, int bit, int c, int h, int a) {
-    GsEnt48 e;
-    struct GsEnt48Sub *p;
+    BattleCommand e;
+    BattleAction *p;
     MsStructClear(&e, 0x48);
-    p = e.f8;
+    p = e.actions;
     e.id = id;
-    e.f3 = 1;
-    p->h0 = h;
-    p->h2 = 0xFF;
+    e.actionCount = 1;
+    p->commandIds[0] = h;
+    p->commandIds[1] = 0xFF;
     p->targets = 1 << bit;
     MsInsertBtlCommand(&e, a, 1, c);
 }

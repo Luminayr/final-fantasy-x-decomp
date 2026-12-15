@@ -16,10 +16,12 @@ typedef struct Blk662D28 { /* DEBT(NAME): 0x870-byte block allocated by c_1D9F08
     float f808;
     float f80C;
     Vec4 *up;
-    float f814[3];
-    float f820;
-    float f824[3];
-    float f830;
+    union {
+        struct {
+            struct { float yaw[3], roll; } target, current;
+        } pair;
+        s32 words[8];
+    } rotation;
     float f834;
     float f838;
     float f83C;
@@ -49,15 +51,14 @@ extern char D_0056FB50[];
 void MsSetRamChrParam(int id);
 int MsSetWeaponEffectAttribute(int id, BtlChr *c);
 
-typedef struct Ent48Tbl { GsEnt48 e[62]; s8 f1170; s8 n; } Ent48Tbl; /* view of D_00317690 == &D_003172F0.ent48 up to GameState.f1511 */
 
 typedef struct BtlEvt { s8 b0; u8 b1; u8 b2; u8 b3; u8 b4; s8 b5; s8 b6; s8 b7; u16 h8; u16 hA; u8 bC; u8 bD; u8 padE[2]; struct BtlEvt *next; } BtlEvt; /* DEBT(NAME): 0x14-byte records of the 0x80-entry pool at D_00662D1C, queued on D_00662D20 */
 
-int MsCalcDamageCommand(BtlChr *a, BtlChr *b, int c, int d, int e, int f, int g, int h, int i, int j, int k);
+int MsCalcDamageCommand(BtlChr *src, BtlChr *dst, const OfsTbl *cmd, int d, int e, int f, int g, int h, int *out_def, int *out_mdef, int k);
 extern char D_0056F7F8[];
 extern char D_0056F800[];
 
-int MsInsertBtlCommand(GsEnt48 *e, int a, int b, int c);
+int MsInsertBtlCommand(BattleCommand *e, int a, int b, int c);
 extern s8 D_00319419;
 void MsEffectCameraEnd(int flag);
 typedef struct CbObj { void *f0; int (*f4)(int); } CbObj; /* DEBT(TYPE): callback result is unused; int matches the call site. */ /* DEBT(NAME): object behind the D_00662614 handle, callback at +4 */
@@ -74,7 +75,7 @@ extern char D_0056E958[];
 extern char D_0056FBB0[];
 int MsGetCommandTarget(int id, int v, int flag, int d);
 int MsInsertInputCue(int id, int a, int b, int c, int d, int e);
-int MsInsertCommandCue(int id, GsEnt48 *e, int n, int a, int b, int c, int d);
+int MsInsertCommandCue(int id, BattleCommand *e, int n, int a, int b, int c, int d);
 
 extern SaveEquipment D_0031FCEE[8];
 extern SaveEquipment D_0031FE9E[8];

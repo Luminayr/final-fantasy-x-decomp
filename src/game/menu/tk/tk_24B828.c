@@ -916,7 +916,7 @@ int func_0024D6A0(int id)
     D_0069BE6A = id;
     t = TkMsGetRomItem(id, &buf);
     ret = 0;
-    switch (t->pad23) {
+    switch (t->damageFlags) {
     case 1:
         D_0069BE6D = 0;
         break;
@@ -984,7 +984,7 @@ int func_0024D888(int id)
     D_0069BE6A = id;
     t = MsGetRomPlyCommand(id, &buf);
     ret = 0;
-    switch (t->pad23) {
+    switch (t->damageFlags) {
     case 1:
         D_0069BE6D = 0;
         break;

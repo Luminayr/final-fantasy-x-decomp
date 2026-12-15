@@ -2121,16 +2121,33 @@ typedef struct Trio { s8 a, b, c; } Trio; /* DEBT(NAME): 3 byte record, usage un
 
 /* ======== types from the 0x1D1DF8-0x1F9938 battle actor helpers and event-script opcodes (w5) ======== */
 
-typedef struct GsEnt48 { /* 0x48-byte entry */
+/* Up to four actions are queued together. MsGetCommand resolves either ID. */
+typedef struct BattleAction {
+    u16 commandIds[2];
+    u8 pad4[4];
+    s32 targets;
+    s32 result;
+} BattleAction;
+
+typedef struct BattleCommand {
     u8 id;
     u8 sub;
-    u8 f2;
-    u8 f3;
+    u8 actionIndex;
+    u8 actionCount;
     u8 f4;
     u8 pad5[2];
     u8 f7;
-    struct GsEnt48Sub { u16 h0; u16 h2; u8 pad4[4]; s32 targets; u8 padC[4]; } f8[4]; /* DEBT(NAME): targets is a party bit mask (MsGetChrBit) */
-} GsEnt48;
+    BattleAction actions[4];
+} BattleCommand;
+
+/* D_00317690 is also the tail of the input and command queues in GameState. */
+typedef struct BattleCommandQueue {
+    BattleCommand entries[62];
+    s8 inputCount;
+    s8 count;
+    u8 ctbTicks;
+    u8 ctbInterval;
+} BattleCommandQueue;
 
 
 /* ======== types from the 0x1A8850-0x1D0D48 battle/party/system code (w4) ======== */
@@ -2557,7 +2574,7 @@ typedef struct BtlChr {
     s8 f3E6[2];
     s8 f3E8[2];
     u8 pad3EA[0x2];
-    GsEnt48 f3EC;
+    BattleCommand f3EC;
     BtlDamageSlot damage[2];
     u8 f9E4;
     u8 f9E5;
@@ -2672,7 +2689,7 @@ typedef struct BtlChr {
     u16 fC1C;
     u8 fC1E;
     u8 fC1F;
-    u8 padC20[0x4];
+    s32 fC20;
     u8 fC24;
     u8 fC25;
     s16 fC26;
@@ -3025,8 +3042,6 @@ typedef struct TblEnt {
     u8 f13;
 } TblEnt;
 
-typedef struct Unk33D0 { s16 f0; s16 f2; s16 f4; } Unk33D0;
-
 typedef struct MsAtelRegistry {
     s32 count;
     void *actorWork;
@@ -3065,8 +3080,6 @@ typedef struct Unk314840 {
 
 
 typedef struct Sub1C { u8 pad0[0x1C]; u32 f1C; } Sub1C;
-
-typedef struct Obj1A { u8 pad0[0x1A]; u16 f1A; } Obj1A;
 
 typedef struct Obj1CD860 { u8 padx[0xC4C]; Sub1C *fC4C; } Obj1CD860;
 
@@ -3137,7 +3150,12 @@ typedef struct Gs32 { /* 32-byte record, copied as a whole by func_001AF990 */
 
 typedef struct GsTbl { s32 w0; s32 off4; s32 off8; } GsTbl;
 
-typedef struct GsEnt14 { s16 h0; u8 pad2[12]; } GsEnt14;
+typedef struct BattleFieldEntry {
+    s16 id;
+    s16 encounterOffset;
+    s16 memberBase;
+    u8 name[8];
+} BattleFieldEntry;
 
 /* Event list handed to MsCheckSummon: page selector at +2, then pages of 8 event ids from +8. DEBT(NAME) */
 typedef struct EvList {
@@ -3242,7 +3260,7 @@ typedef struct GameState {
     u8 padB2[0xB4 - 0xB2];
     Gs32 h32[2]; /* 0xB4..0xF3, bank indices checked in func_001B1C70 */
     GsTbl *pF4;
-    GsEnt14 *pF8;
+    BattleFieldEntry *pF8;
     void *pFC;
     s16 h100;
     s16 h102;
@@ -3256,23 +3274,20 @@ typedef struct GameState {
     float f114;
     float f118;
     float f11C;
-    s16 *p120;
+    BattleFieldEntry *currentField;
     u8 pad124[0x12C - 0x124];
     u8 *p12C;
     CtbListEntry turnOrder[32]; /* 0x130, returned by MsGetCTBlist */
     GsEnt8 ent8[62];
-    GsEnt48 ent48[62];
-    s8 f1510;
-    s8 f1511;
-    u8 pad1512[0x1];
-    u8 f1513;
+    BattleCommandQueue commandQueue;
     u8 pad1514[0x4];
     float f1518;
     u8 pad151C[0x1520 - 0x151C];
-    GsEnt48 ent1520;
-    u8 pad1568[0x15C0 - 0x1568];
-    s32 f15C0;
-    u8 pad15C4[0x4];
+    BattleCommand previewCommand;
+    BattleCommand mimicCommand;
+    u8 pad15B0[0x10];
+    s32 commandGil;
+    s32 mimicGil;
     struct SysEnt { void *handle; s32 w4; u8 pad8[2]; u8 fA; u8 padB; } ent[32]; /* DEBT(TYPE): count guessed */
     u8 pad1748[8];
     u8 f1750;
@@ -3354,7 +3369,7 @@ typedef struct GameState {
     u8 pad2112[0x2114 - 0x2112];
     s8 f2114;
     u8 f2115;
-    s8 f2116;
+    s8 hasPreviewCommand;
     s8 f2117;
     s8 f2118;
     s8 f2119;
@@ -3723,9 +3738,9 @@ typedef struct OfsTbl {
     /* 0x19 */ u8 commandOwner;
     /* 0x1A */ u16 h1A;
     /* 0x1C */ u32 flags;
-    /* 0x20 */ u8 pad20[2];
+    /* 0x20 */ u16 flags20;
     /* 0x22 */ u8 b22;
-    /* 0x23 */ u8 pad23;
+    /* 0x23 */ u8 damageFlags;
     /* 0x24 */ u8 b24;
     /* 0x25 */ u8 b25;
     /* 0x26 */ u8 b26;

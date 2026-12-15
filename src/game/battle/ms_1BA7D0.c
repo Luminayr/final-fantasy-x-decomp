@@ -231,12 +231,10 @@ void func_001BADD8(int id, int a1, s32 *a2, u8 *a3, u8 *a4) {
     }
 }
 
-extern int MsCalcCostCTB(void *);
-extern void MsCalcDamageCTB(void *, s32 *, int, u8 *, u8 *);
 extern void MsOrderInit(void);
 extern void MsOrderRegist(int);
 extern u8 *MsOrderCalc(s32 *);
-extern u8 D_00318810[];
+extern BattleCommand D_00318810; /* D_003172F0.previewCommand */
 extern CtbListEntry D_00317420[32]; /* D_003172F0.turnOrder */
 
 CtbListEntry *MsGetCTBlist(s32 *out_cnt)
@@ -252,9 +250,9 @@ CtbListEntry *MsGetCTBlist(s32 *out_cnt)
     register u8 *ord_list __asm__("$18"); /* DEBT(REG): pin ord_list to $s2 */
     GameState *gs = &D_003172F0;
 
-    if (gs->f2116 != 0) {
-        act_id = gs->ent1520.id;
-        cost = MsCalcCostCTB(&gs->ent1520);
+    if (gs->hasPreviewCommand != 0) {
+        act_id = gs->previewCommand.id;
+        cost = MsCalcCostCTB(&gs->previewCommand);
     }
 
     for (slot = 0; slot < 0x1F; slot++) {
@@ -275,7 +273,7 @@ CtbListEntry *MsGetCTBlist(s32 *out_cnt)
     if (act_id >= 0 && ctb[act_id] >= 0) {
         func_001BADA8(0, act_id, ctb);
         slot = 1;
-        MsCalcDamageCTB(D_00318810, ctb, cost, spd, slw);
+        MsCalcDamageCTB(&D_00318810, ctb, cost, spd, slw);
         func_001BADD8(act_id, cost, ctb, spd, slw);
     }
 

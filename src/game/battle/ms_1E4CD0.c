@@ -197,14 +197,14 @@ u8 *MsGetTargetList(int characterId, int *out) {
     if (MsBtlChrNumCheck(id) != 0) {
         int count = 0;
         BtlChr *c = MsGetChr(id);
-        GsEnt48 *cmd = MsGetChrCommand2(id);
+        BattleCommand *cmd = MsGetChrCommand2(id);
         int mask;
         int seen;
         int i;
 
         res = c->fA00;
         if (cmd != 0) {
-            mask = cmd->f8[cmd->f2].targets;
+            mask = cmd->actions[cmd->actionIndex].targets;
         } else {
             mask = c->fA80;
         }
@@ -770,8 +770,8 @@ int func_001E6718(Actor *ctx, AtelOpState *unused, ScriptCtx *arg)
     int v = AtelPopStackInteger(ctx, arg);
 
     if (D_003172F0.f10 != 0) {
-        if (D_003172F0.p120 != 0) {
-            if (*D_003172F0.p120 == v >> 16) {
+        if (D_003172F0.currentField != 0) {
+            if (D_003172F0.currentField->id == v >> 16) {
                 r = 1;
             }
         }
@@ -868,12 +868,12 @@ int func_001E6A40(void) {
     if (D_003172F0.f14 != 0 && D_003172F0.f15 == 1) {
         D_003172F0.f15 = 0;
     }
-    if (D_003172F0.f2114 >= 0 || D_003172F0.f2100 != 0 || D_003172F0.f2108 != 0 || D_003172F0.f1511 != 0 || D_003172F0.f2074 != 0) {
+    if (D_003172F0.f2114 >= 0 || D_003172F0.f2100 != 0 || D_003172F0.f2108 != 0 || D_003172F0.commandQueue.count != 0 || D_003172F0.f2074 != 0) {
         D_003172F0.f2138 = -1;
         ret = 0;
         D_003172F0.f2139 = 0xDE;
         if (D_003172F0.f3B != 0) {
-            func_002EF240(D_0056FAD0, D_003172F0.f2114, D_003172F0.f2100, D_003172F0.f2108, D_003172F0.f1511);
+            func_002EF240(D_0056FAD0, D_003172F0.f2114, D_003172F0.f2100, D_003172F0.f2108, D_003172F0.commandQueue.count);
         }
     } else {
         for (i = 0; i < 0x1F; i++) {

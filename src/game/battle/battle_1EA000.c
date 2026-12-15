@@ -690,28 +690,17 @@ int func_001EBEB0(Actor *a, AtelOpState *unused, ScriptCtx *ctx) {
     return v;
 }
 
-typedef struct {
-    u8 pad00[0x1A];
-    u16 h1A;
-    u8 pad1C[7];
-    u8 b23;
-    u8 pad24[4];
-    u8 b28;
-    u8 pad29;
-    u8 b2A;
-} BtlCmdRec;
-
 void func_001EBF18(Actor *a, void *unused, ScriptCtx *ctx) {
     int command = AtelPopStackInteger(a, ctx);
     int target = AtelPopStackInteger(a, ctx);
     int user = AtelPopStackInteger(a, ctx);
     u8 id = *func_00144158(a);
-    BtlCmdRec *cmd;
+    OfsTbl *cmd;
 
     user = func_001B8198(id, user, 0, 1);
     target = func_001B8198(id, target, 0, 1);
-    cmd = (BtlCmdRec *)MsGetCommand(user, 0, -1, 0, &command);
-    MsCalcDamageCommand(MsGetChr(user), MsGetChr(target), (int)cmd, cmd->b28, cmd->b2A, 0, cmd->b23, 0, 0, 0, 0);
+    cmd = MsGetCommand(user, 0, -1, 0, &command);
+    MsCalcDamageCommand(MsGetChr(user), MsGetChr(target), cmd, cmd->b28, cmd->b2A, 0, cmd->damageFlags, 0, 0, 0, 0);
 }
 
 int func_001EC020(Actor *a)
@@ -755,7 +744,7 @@ int func_001EC118(Actor *a, void *unused, ScriptCtx *ctx) /* DEBT(TYPE): no retu
     u8 id = *func_00144158(a);
     BtlChr *c = MsGetChr(id);
     s32 v = AtelPopStackInteger(a, ctx);
-    BtlCmdRec *r = (BtlCmdRec *)MsGetCommand(id, 0, -1, 0, &v);
+    OfsTbl *r = MsGetCommand(id, 0, -1, 0, &v);
 
     c->fA80 = MsGetCommandTarget(id, v, ((r->h1A >> 1) & 1) ^ 1, 1);
 }

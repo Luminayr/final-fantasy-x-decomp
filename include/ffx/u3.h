@@ -38,7 +38,7 @@ void TOMenuExecLayerHandle(int a, int b, int c);
 extern u8 D_003248C1[];
 #define U3_CHARMAP ((u8 (*)[2])(D_003248C1 - 1))
 
-extern u8 D_003252A8[]; /* DEBT(TYPE): only the first byte is read here */
+extern BattleCommand D_003252A8;
 extern s16 D_003252A4;
 extern s32 D_00325670;
 void func_0021ECC0(void);

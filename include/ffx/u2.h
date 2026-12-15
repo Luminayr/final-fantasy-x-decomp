@@ -45,7 +45,6 @@ void func_001B60F8(s32 h);
 /* c_1B0528, c_1E2968 */
 int MsBtlReadCueRegistWeapon(int p);
 void MsBtlReadCueRegist(int a, int b, int c, int d, int e);
-void *MsGetCommand(int id, int a, int b, void *c, int *d);
 void TOBtlInitTidusLimitWindow(void);
 void TOBtlOpenTidusLimitWindow(int a);
 void TOBtlInitAuronLimitWindow(void);

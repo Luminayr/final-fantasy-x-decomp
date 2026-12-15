@@ -324,8 +324,8 @@ int MsGetChrBit(int id, int kind, int dead, int all) {
         i = D_00319400;
         sel = 0;
         if (i != 0xFF && MsGetChr(i)->fAB0 != 0) {
-            GsEnt48 *e = MsGetChrCommand(i);
-            sel = e->f8[e->f2].targets;
+            BattleCommand *e = MsGetChrCommand(i);
+            sel = e->actions[e->actionIndex].targets;
         }
         for (i = 0; i < 31; i++) {
             c = MsGetChr(i);

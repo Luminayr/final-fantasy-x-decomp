@@ -19,20 +19,20 @@ float func_002E89C0(float x);
 void func_001B3388(void) {
     GsTbl *t = D_003172F0.pF4;
 
-    D_003172F0.h100 = (u32)(t->off8 - t->off4) / sizeof(GsEnt14);
-    D_003172F0.pF8 = (GsEnt14 *)((u8 *)t + t->off4);
+    D_003172F0.h100 = (u32)(t->off8 - t->off4) / sizeof(BattleFieldEntry);
+    D_003172F0.pF8 = (BattleFieldEntry *)((u8 *)t + t->off4);
     D_003172F0.pFC = (u8 *)t + t->off8;
 }
 
-Unk33D0 *MsBtlListField(int i) {
+BattleFieldEntry *MsBtlListField(int i) {
     if (i < 0 || i >= D_003172F0.h100) {
         i = 0;
     }
-    return (Unk33D0 *)(D_003172F0.pF8 + i); /* DEBT(CAST): the record is viewed as Unk33D0 by its caller */
+    return D_003172F0.pF8 + i;
 }
 
 u8 *MsBtlListEncount(int id) {
-    return (u8 *)(D_003173EC + MsBtlListField(id)->f2);
+    return (u8 *)(D_003173EC + MsBtlListField(id)->encounterOffset);
 }
 
 u8 *func_001B3448(int a, int n) {
@@ -54,7 +54,7 @@ u8 *func_001B3448(int a, int n) {
 
 int func_001B34B8(int id, int *group, int *member) {
     register int base __asm__("$17"); /* DEBT(REG): the running group offset stays in s1 */
-    Unk33D0 *field = MsBtlListField(id);
+    BattleFieldEntry *field = MsBtlListField(id);
     u8 *enc = MsBtlListEncount(id);
     u8 *grp;
     int g = *group;
@@ -79,14 +79,14 @@ int func_001B34B8(int id, int *group, int *member) {
         *member = 0;
         m = 0;
     }
-    return field->f4 + base + m;
+    return field->memberBase + base + m;
 }
 
 int MsBtlListFieldNum(int id) {
     int r = -1;
     int i;
     for (i = 0; i < D_003172F0.h100; i++) {
-        if (D_003172F0.pF8[i].h0 == id && id > 0) {
+        if (D_003172F0.pF8[i].id == id && id > 0) {
             r = i;
             break;
         }

@@ -34,8 +34,8 @@ void func_001DAB90(float *rot, float unused);
 
 int MsCheckCommandCue(int id, int sub)
 {
-    int n = D_003172F0.f1511;
-    GsEnt48 *p = D_003172F0.ent48;
+    int n = D_003172F0.commandQueue.count;
+    BattleCommand *p = D_003172F0.commandQueue.entries;
     int i;
 
     for (i = 0; i < n; i++, p++) {
@@ -48,8 +48,8 @@ int MsCheckCommandCue(int id, int sub)
 
 int func_001D8C78(int id, int hi)
 {
-    int n = D_003172F0.f1511;
-    GsEnt48 *p = D_003172F0.ent48;
+    int n = D_003172F0.commandQueue.count;
+    BattleCommand *p = D_003172F0.commandQueue.entries;
     int i;
 
     hi &= 0xF0;
@@ -65,8 +65,8 @@ int func_001D8CD0(int id) {
     BtlChr *c = MsGetChr(id);
     int i;
     GameState *g = &D_003172F0;
-    int n = g->f1511;
-    GsEnt48 *e = g->ent48;
+    int n = g->commandQueue.count;
+    BattleCommand *e = g->commandQueue.entries;
     for (i = 0; i < n; i++, e++) {
         if (e->id == id && c->fAA5 != i && (e->f7 & 0xF0) != 0x40) {
             return 1;
@@ -75,25 +75,24 @@ int func_001D8CD0(int id) {
     return 0;
 }
 
-int MsUseItem(int id, GsEnt48 *e, int v);
 
-int MsRegistCommandCue(int id, GsEnt48 *p, int a, int b, int c)
+int MsRegistCommandCue(int id, BattleCommand *p, int a, int b, int c)
 {
-    int n = D_003172F0.f1511;
+    int n = D_003172F0.commandQueue.count;
     if (n < 0x3E) {
         BtlChr *ch = MsGetChr(id);
-        GsEnt48 *e = &D_003172F0.ent48[n];
+        BattleCommand *e = &D_003172F0.commandQueue.entries[n];
         ch->fAA7++;
         *e = *p;
         e->f7 = b;
         e->sub = c;
         e->f4 = 0;
-        e->f2 = 0;
+        e->actionIndex = 0;
         e->pad5[0] = 0;
         e->pad5[1] = a;
         e->id = id;
         MsUseItem(id, p, -1);
-        D_003172F0.f1511 = n + 1;
+        D_003172F0.commandQueue.count = n + 1;
         return -1;
     }
     return 0;
@@ -101,18 +100,18 @@ int MsRegistCommandCue(int id, GsEnt48 *p, int a, int b, int c)
 
 int MsInsertCommandCue(int id, u8 *p, int a, int b, int c, int d, int e)
 {
-    int n = D_003172F0.f1511;
+    int n = D_003172F0.commandQueue.count;
     if (n < 0x3E) {
         int found = 1;
         int pos = 0;
         int i;
         BtlChr *ch;
-        GsEnt48 *ent;
+        BattleCommand *ent;
 
         if (MsBtlChrNumCheck(e) != 0) {
             pos = MsGetChr(e)->fAA5;
             if (pos != 0xFF) {
-                ent = &D_003172F0.ent48[pos];
+                ent = &D_003172F0.commandQueue.entries[pos];
                 if (ent->id == e) {
                     pos++;
                     found = 0;
@@ -120,7 +119,7 @@ int MsInsertCommandCue(int id, u8 *p, int a, int b, int c, int d, int e)
             }
         }
         if (found != 0) {
-            ent = D_00317690;
+            ent = D_00317690.entries;
             pos = 0;
             for (i = 0; i < n; i++, ent++) {
                 if (ent->f4 == 0) {
@@ -130,7 +129,7 @@ int MsInsertCommandCue(int id, u8 *p, int a, int b, int c, int d, int e)
             }
         }
         if ((b & 0xF0) != 0) {
-            ent = &D_00317690[pos];
+            ent = &D_00317690.entries[pos];
             for (i = pos; i < n; i++, ent++) {
                 if ((ent->f7 & 0xF0) == 0 || ent->f7 > b) {
                     pos = i;
@@ -141,42 +140,42 @@ int MsInsertCommandCue(int id, u8 *p, int a, int b, int c, int d, int e)
                 pos = i;
             }
         }
-        ent = D_00317690;
+        ent = D_00317690.entries;
         for (i = n; i > pos; i--) {
-            GsEnt48 *dst = &ent[i];
-            GsEnt48 *src = dst - 1;
+            BattleCommand *dst = &ent[i];
+            BattleCommand *src = dst - 1;
             *dst = *src;
         }
         ch = MsGetChr(id);
         ch->fAA7++;
-        ent = &D_00317690[pos];
-        *ent = *(GsEnt48 *)p;
+        ent = &D_00317690.entries[pos];
+        *ent = *(BattleCommand *)p;
         ent->f7 = b;
         ent->sub = c;
         ent->f4 = d;
-        ent->f2 = 0;
+        ent->actionIndex = 0;
         ent->pad5[0] = 0;
         ent->pad5[1] = a;
         ent->id = id;
-        MsUseItem(id, (GsEnt48 *)p, -1);
-        D_003172F0.f1511 = n + 1;
+        MsUseItem(id, (BattleCommand *)p, -1);
+        D_003172F0.commandQueue.count = n + 1;
         return -1;
     }
     return 0;
 }
 
-GsEnt48 *func_001D92A0(void)
+BattleCommand *func_001D92A0(void)
 {
-    if (D_003172F0.f1511 > 0) {
-        return D_003172F0.ent48;
+    if (D_003172F0.commandQueue.count > 0) {
+        return D_003172F0.commandQueue.entries;
     }
     return 0;
 }
 
 int MsDeleteCommandCue(int id, int idx, int flag)
 {
-    Ent48Tbl *tbl = (Ent48Tbl *)D_00317690;
-    int n = tbl->n;
+    BattleCommandQueue *tbl = &D_00317690;
+    int n = tbl->count;
     BtlChr *chr;
     int i;
     int dst;
@@ -185,14 +184,14 @@ int MsDeleteCommandCue(int id, int idx, int flag)
     if (n > 0 && idx != 0xFF) {
         chr = MsGetChr(id);
         for (i = 0, dst = 0, deleted = 0; i < n; i++) {
-            if (i == idx && tbl->e[i].id == id) {
+            if (i == idx && tbl->entries[i].id == id) {
                 if (i == chr->fAA5) {
                     if (flag != 0) {
                         goto keep; /* DEBT(GOTO): fall into keep path when active slot is protected by flag */
                     }
                     chr->fAA5 = 0xFF;
                 }
-                ((u8 *)chr)[0x39E] = 0;
+                chr->f39E = 0;
                 deleted++;
                 ((u8 *)chr)[0x3D7] = 0;
                 chr->fAA7--;
@@ -200,7 +199,7 @@ int MsDeleteCommandCue(int id, int idx, int flag)
             } else {
             keep:
                 if (i != dst) {
-                    tbl->e[dst] = tbl->e[i];
+                    tbl->entries[dst] = tbl->entries[i];
                 }
                 dst++;
             }
@@ -223,33 +222,33 @@ int MsCleanCommandCue(int a, int b) {
     return sum;
 }
 
-GsEnt48 *MsGetChrCommand(int id)
+BattleCommand *MsGetChrCommand(int id)
 {
     BtlChr *c = MsGetChr(id);
 
     if (c->fAA5 != 0xFF) {
-        return &D_00317690[c->fAA5];
+        return &D_00317690.entries[c->fAA5];
     }
     return &c->f3EC;
 }
 
-GsEnt48 *MsGetChrCommand2(int id)
+BattleCommand *MsGetChrCommand2(int id)
 {
     BtlChr *c = MsGetChr(id);
 
     if (c->fAA5 != 0xFF) {
-        return &D_00317690[c->fAA5];
+        return &D_00317690.entries[c->fAA5];
     }
     return 0;
 }
 
 int func_001D95C0(int id, int v) {
-    Ent48Tbl *t = (Ent48Tbl *)D_00317690; /* DEBT(CAST): D_00317690 is D_003172F0.ent48, n is GameState.f1511 */
+    BattleCommandQueue *t = &D_00317690;
     int r = 0;
-    if (t->n > 0) {
+    if (t->count > 0) {
         BtlChr *c = MsGetChr(id);
         if (c->fAA5 != 0xFF) {
-            GsEnt48 *e = &t->e[c->fAA5];
+            BattleCommand *e = &t->entries[c->fAA5];
             if (e->id == id) {
                 e->f4 = v;
                 r = 1;
@@ -259,12 +258,12 @@ int func_001D95C0(int id, int v) {
     return r;
 }
 
-int MsUseItem(int id, GsEnt48 *e, int v) {
+int MsUseItem(int id, BattleCommand *e, int v) {
     int n = 0;
     int i;
     int tmp;
-    struct GsEnt48Sub *s = e->f8;
-    for (i = 0; i < e->f3; s++, i++) {
+    BattleAction *s = e->actions;
+    for (i = 0; i < e->actionCount; s++, i++) {
         MsGetCommand(id, 0, -1, s, &tmp);
         if (tmp == 0x311E) break;
         if ((tmp >> 12) == 2 && MsGetRamChrMonster(id) == 0) {
@@ -276,7 +275,7 @@ int MsUseItem(int id, GsEnt48 *e, int v) {
 
 int func_001D9730(int id, int sub)
 {
-    int n = D_003172F0.f1510;
+    int n = D_003172F0.commandQueue.inputCount;
     GsEnt8 *p = D_003172F0.ent8;
     int i;
 
@@ -295,7 +294,7 @@ int func_001D9780(int id)
     int i;
 
     MsGetChr(id);
-    n = D_003172F0.f1510;
+    n = D_003172F0.commandQueue.inputCount;
     p = D_003172F0.ent8;
     for (i = 0; i < n; i++, p++) {
         if (p->id == id && (p->f4 & 0xF0) != 0x40) {
@@ -306,7 +305,7 @@ int func_001D9780(int id)
 }
 
 int MsRegistInputCue(int id, int a, int b, int c) {
-    int n = D_003172F0.f1510;
+    int n = D_003172F0.commandQueue.inputCount;
     if (n < 0x3E) {
         BtlChr *ch = MsGetChr(id);
         GsEnt8 *e = &D_003172F0.ent8[n];
@@ -316,7 +315,7 @@ int MsRegistInputCue(int id, int a, int b, int c) {
         e->sub = c;
         e->f2 = b;
         e->f3 = 0;
-        D_003172F0.f1510 = n + 1;
+        D_003172F0.commandQueue.inputCount = n + 1;
         return -1;
     }
     return 0;
@@ -324,7 +323,7 @@ int MsRegistInputCue(int id, int a, int b, int c) {
 
 int MsInsertInputCue(int id, int a, int b, int c, int d, int e)
 {
-    int n = D_003172F0.f1510;
+    int n = D_003172F0.commandQueue.inputCount;
     if (n < 0x3E) {
         int found = 1;
         int pos = 0;
@@ -387,7 +386,7 @@ int MsInsertInputCue(int id, int a, int b, int c, int d, int e)
 
 GsEnt8 *MsGetInputCue(void)
 {
-    if (D_003172F0.f1510 > 0) {
+    if (D_003172F0.commandQueue.inputCount > 0) {
         return D_003172F0.ent8;
     }
     return 0;
@@ -413,7 +412,7 @@ int MsDeleteInputCue(int id, int idx, int a2, int flag)
                     chr->fAA4 = 0xFF;
                 }
                 act = 1;
-                D_003172F0.f15C0 = 0;
+                D_003172F0.commandGil = 0;
                 chr->fAA6--;
                 MsDefenseEndProcess();
                 MsCheckStatusAfterInput();
@@ -488,7 +487,7 @@ int func_001D9DF0(int id) {
 void func_001D9E70(int id) {
     GameState *g = &D_003172F0;
     GsEnt8 *e = g->ent8;
-    if (g->f1510 > 0) {
+    if (g->commandQueue.inputCount > 0) {
         if (e->f3 != 0 && g->ent8[0].id == id) {
             BtlChr *c = MsGetChr(id);
             if (c->fAA4 == 0xFF) {
@@ -548,7 +547,7 @@ void func_001D9F58(int mode)
         p->f858 = 0;
         p->f85C = 0;
         {
-            s32 *q = &p->f814[4];
+            s32 *q = &p->rotation.words[4];
             for (i = 0; i < 4; i++, q++) {
                 q[-4] = 0;
                 q[0] = 0;
@@ -637,12 +636,12 @@ void MsBattleSpecial(void)
         f22 = (float)n;
         f23 = f22 * 0.001953125f;
         f21 = (float)(5 - SP->f854) / 5.0f;
-        if (f23 < SP->f830) {
+        if (f23 < SP->rotation.pair.current.roll) {
             SP->f838 = (float)(SP->f838 - 0.00013);
-            ang = SP->f830 - f23;
-        } else if (f23 > SP->f830) {
+            ang = SP->rotation.pair.current.roll - f23;
+        } else if (f23 > SP->rotation.pair.current.roll) {
             SP->f838 = (float)(SP->f838 + 0.00013);
-            ang = f23 - SP->f830;
+            ang = f23 - SP->rotation.pair.current.roll;
         }
         SP->f838 = (float)(SP->f838 * 0.96);
         if (SP->f850 == n) {
@@ -655,9 +654,9 @@ void MsBattleSpecial(void)
             SP->f854 = 0;
         }
         SP->f838 *= f21;
-        SP->f820 += SP->f838;
-        SP->f830 += (MsNearRag(SP->f830, SP->f820) - SP->f830) * 0.0625f;
-        SP->f830 = MsNearRag(0.0f, SP->f830);
+        SP->rotation.pair.target.roll += SP->f838;
+        SP->rotation.pair.current.roll += (MsNearRag(SP->rotation.pair.current.roll, SP->rotation.pair.target.roll) - SP->rotation.pair.current.roll) * 0.0625f;
+        SP->rotation.pair.current.roll = MsNearRag(0.0f, SP->rotation.pair.current.roll);
         SP->f83C = SP->f838;
         SP->f850 = n;
         if (--SP->f858 < 0) {
@@ -683,12 +682,12 @@ void MsBattleSpecial(void)
         }
         f21 = f22 / 100.0f;
         for (i = 0; i < 3; i++) {
-            SP->f814[i] += f21 / (float)(0x100 - i * 0x20);
-            SP->f824[i] += (MsNearRag(SP->f824[i], SP->f814[i]) - SP->f824[i]) * 0.25f;
-            SP->f824[i] = MsNearRag(0.0f, SP->f824[i]);
+            SP->rotation.pair.target.yaw[i] += f21 / (float)(0x100 - i * 0x20);
+            SP->rotation.pair.current.yaw[i] += (MsNearRag(SP->rotation.pair.current.yaw[i], SP->rotation.pair.target.yaw[i]) - SP->rotation.pair.current.yaw[i]) * 0.25f;
+            SP->rotation.pair.current.yaw[i] = MsNearRag(0.0f, SP->rotation.pair.current.yaw[i]);
             rot[0] = 0.0f;
-            rot[1] = MsNearRag(0.0f, SP->f824[i] + SP->f834);
-            rot[2] = SP->f830;
+            rot[1] = MsNearRag(0.0f, SP->rotation.pair.current.yaw[i] + SP->f834);
+            rot[2] = SP->rotation.pair.current.roll;
             rot[3] = 1.0f;
             tr[0] = 0.0f;
             tr[1] = 0.0f;
@@ -706,8 +705,8 @@ void MsBattleSpecial(void)
             f23 = 0.0f;
         }
         SP->f800 = 0.0f;
-        SP->f804 = SP->f824[1];
-        SP->f808 = SP->f830;
+        SP->f804 = SP->rotation.pair.current.yaw[1];
+        SP->f808 = SP->rotation.pair.current.roll;
         SP->f80C = 1.0f;
         tr[0] = 0.0f;
         tr[1] = 0.0f;

@@ -58,9 +58,8 @@ extern void MsAtelRequestInit(void);
 extern void MsAtelRequestAdd(int, int, int, int);
 extern int MsAtelRequestExe(int, int, int, int, Actor *, int *);
 extern int MsAtelParseSysTag(int, int, int);
-extern GsEnt48 _ent_D_00662CC8 __asm__("D_00662CC8");
 
-int MsActionRequest(int id_in, int a1, int a2, int a3, int a4, GsEnt48 *a5)
+int MsActionRequest(int id_in, int a1, int a2, int a3, int a4, BattleCommand *a5)
 {
     u8 id = id_in;
     BtlChr *c = MsGetChr(id);
@@ -115,12 +114,12 @@ int MsActionRequest(int id_in, int a1, int a2, int a3, int a4, GsEnt48 *a5)
         }
     }
 
-    if (_ent_D_00662CC8.f3 != 0 && (u32)a4 < 2) {
+    if (D_00662CC8.actionCount != 0 && (u32)a4 < 2) {
         if (a5 != 0) {
-            _ent_D_00662CC8.f4 = a5->f4;
-            *a5 = _ent_D_00662CC8;
+            D_00662CC8.f4 = a5->f4;
+            *a5 = D_00662CC8;
         } else if (a4 == 0) {
-            MsSetBtlCommand(&_ent_D_00662CC8, 0, 0);
+            MsSetBtlCommand(&D_00662CC8, 0, 0);
         } else {
             BtlChr *chr = 0;
             if (a1 != 0xFF && D_00662CBC == 0) {
@@ -132,7 +131,7 @@ int MsActionRequest(int id_in, int a1, int a2, int a3, int a4, GsEnt48 *a5)
                 }
             }
             if (chr == 0) {
-                MsInsertBtlCommand(&_ent_D_00662CC8, D_00662CC0, a4, a1);
+                MsInsertBtlCommand(&D_00662CC8, D_00662CC0, a4, a1);
             }
         }
     }
@@ -160,8 +159,8 @@ int MsActionTarget(int mask, int v, int unused2, int unused3, int w, int mode) {
 
 int func_001D4EC0(int a) {
     if (ZanmatoSep != -1) {
-        MsStructClear(D_00662CC8, 0x48);
-        D_00662CC8[0] = a;
+        MsStructClear(&D_00662CC8, sizeof(D_00662CC8));
+        D_00662CC8.id = a;
         D_00662CC0 = 0;
         D_00662CBC = 0;
         return 0;
@@ -169,31 +168,29 @@ int func_001D4EC0(int a) {
     return -1;
 }
 
-void *MsGetCommand(int id, int a, int b, void *c, int *d);
 int func_001B81E8(int id, int mask);
 void *func_001E4A30(u32 i);
 
-extern GsEnt48 _ent_D_00662CC8 __asm__("D_00662CC8");
 
 int MsActCommandAdd(int id, int cmd, int mask, int d, int e) {
     int res = -1;
     if (ZanmatoSep != -1) {
-        if (id == _ent_D_00662CC8.id && _ent_D_00662CC8.f3 < 4) {
-            struct GsEnt48Sub *sub = &_ent_D_00662CC8.f8[_ent_D_00662CC8.f3];
-            Obj1A *cmd_obj;
+        if (id == D_00662CC8.id && D_00662CC8.actionCount < 4) {
+            BattleAction *sub = &D_00662CC8.actions[D_00662CC8.actionCount];
+            OfsTbl *cmd_obj;
             int valid_mask;
             int i;
             int allow_dead;
 
-            sub->h0 = cmd;
-            sub->h2 = 0;
+            sub->commandIds[0] = cmd;
+            sub->commandIds[1] = 0;
             cmd_obj = MsGetCommand(id, 0, -1, sub, 0);
             if (cmd_obj != 0) {
                 if (e >= 0) {
                     D_00662CC0 = e;
                 }
                 valid_mask = 0;
-                allow_dead = (cmd_obj->f1A >> 6) & 1;
+                allow_dead = (cmd_obj->h1A >> 6) & 1;
                 for (i = 0; i < 0x1F; i++) {
                     BtlChr *c = MsGetChr(i);
                     if ((mask >> i) & 1) {
@@ -207,7 +204,7 @@ int MsActCommandAdd(int id, int cmd, int mask, int d, int e) {
                     func_001B81E8(id, valid_mask);
                     res = 0;
                     D_00662CBC = d;
-                    _ent_D_00662CC8.f3++;
+                    D_00662CC8.actionCount++;
                 }
             }
         }
@@ -223,9 +220,9 @@ typedef struct {
 int MsActReCommand(int id) {
     int sp0 = 0;
     if (ZanmatoSep != -1) {
-        GsEnt48 *e = MsGetChrCommand(MsGetChr(MsGetChr(id)->fAAD)->f0C);
+        BattleCommand *e = MsGetChrCommand(MsGetChr(MsGetChr(id)->fAAD)->f0C);
         int idx;
-        MsGetCommand(id, 0, -1, &e->f8[e->f2], &sp0);
+        MsGetCommand(id, 0, -1, &e->actions[e->actionIndex], &sp0);
         idx = -1;
         switch (sp0) {
         case 0x3074:
@@ -255,11 +252,11 @@ int MsActChangeCommand(int id, int h, int targets) {
     if (ZanmatoSep != -1) {
         BtlChr *c = MsGetChr(MsGetChr(id)->fAAD);
         if (c->fAB0 != 3) {
-            GsEnt48 *e = MsGetChrCommand2(c->f0C);
+            BattleCommand *e = MsGetChrCommand2(c->f0C);
             if (e != 0) {
-                e->f8[e->f2].h0 = h;
-                e->f8[e->f2].h2 = 0xFF;
-                e->f8[e->f2].targets = targets;
+                e->actions[e->actionIndex].commandIds[0] = h;
+                e->actions[e->actionIndex].commandIds[1] = 0xFF;
+                e->actions[e->actionIndex].targets = targets;
             }
         }
     }

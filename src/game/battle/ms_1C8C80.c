@@ -25,7 +25,7 @@ void func_001CB8A8(int v);
 void MsBattleProcess(void);
 
 int MsInsertInputCue(int id, int a, int b, int c, int d, int e);
-int MsInsertCommandCue(int id, GsEnt48 *e, int n, int a, int b, int c, int d);
+int MsInsertCommandCue(int id, BattleCommand *e, int n, int a, int b, int c, int d);
 int MsGetChrCursorFlag(int id);
 int MsGetChrDist(int id);
 
@@ -82,7 +82,7 @@ typedef struct {
     u8 pad4B[0x104 - 0x4B];
     u8 f104;
     u8 pad105[0x120 - 0x105];
-    s16 *p120;
+    BattleFieldEntry *currentField;
     u8 pad124[0x12C - 0x124];
     u8 *p12C;
     u8 pad130[0x1984 - 0x130];
@@ -101,7 +101,7 @@ typedef struct {
     s8 f2100;
     s8 f2101;
     u8 pad2102[0x2116 - 0x2102];
-    s8 f2116;
+    s8 hasPreviewCommand;
     u8 pad2117[0x211A - 0x2117];
     s8 f211A;
     u8 pad211B;
@@ -135,7 +135,7 @@ void func_001C8C80(void)
         _gs_main.f2034 = pad;
         _gs_main.f2131 = MsSEP3Dprocess();
         _gs_main.f2030++;
-        _gs_main.f2116 = 0;
+        _gs_main.hasPreviewCommand = 0;
         _gs_main.f2010 = 0;
         _gs_main.f2014 = 0;
         if (_gs_main.f2100 != 0) {
@@ -221,7 +221,7 @@ void func_001C8C80(void)
                 MsSetSaveData();
             }
             MsBattleFree();
-            func_00148390(_gs_main.f104, ((*_gs_main.p120) << 16) | *_gs_main.p12C, _gs_main.f1984, _gs_main.f13);
+            func_00148390(_gs_main.f104, ((_gs_main.currentField->id) << 16) | *_gs_main.p12C, _gs_main.f1984, _gs_main.f13);
             _gs_main.f104 = 0;
         }
         _gs_main.f2038 = _gs_main.f2034;
@@ -311,7 +311,7 @@ void MsSetBtlTarget(int a, int b) {
     GameState *g = &D_003172F0;
     g->f1FF8 = b;
     if (g->f1FFC != b) {
-        if (g->f1511 == 0 || g->f210E != 0) {
+        if (g->commandQueue.count == 0 || g->f210E != 0) {
             MsSetTargetDir(a, b);
             MsSetHeadTarget(a, b);
             MsAtelRequestCamera(0, a, 0x19, 0xFFFF, 1, 1, 0, 0);
@@ -321,25 +321,25 @@ void MsSetBtlTarget(int a, int b) {
 }
 
 void MsResetBtlTarget(int a) {
-    if (D_003172F0.f1511 == 0) {
+    if (D_003172F0.commandQueue.count == 0) {
         MsSetHeadTarget(a, 0);
         MsAtelRequestCamera(0, a, 0x84, 0xFFFF, 0, 1, 0, 0);
     }
     *(u32 *)&D_003172F0.f1FFC = 0xFFFFFFFF;
 }
 
-void func_001C94C0(GsEnt48 *e) {
-    D_003172F0.f2116 = 1;
-    D_003172F0.ent1520 = *e;
+void func_001C94C0(BattleCommand *e) {
+    D_003172F0.hasPreviewCommand = 1;
+    D_003172F0.previewCommand = *e;
 }
 
-int MsSetBtlCommand(GsEnt48 *p, int a, int b) {
+int MsSetBtlCommand(BattleCommand *p, int a, int b) {
     int r = -1;
     D_003172F0.f2127 = 0;
     if (p != 0) {
         int id = p->id;
         BtlChr *c = MsGetChr(id);
-        D_003172F0.f15C0 = a;
+        D_003172F0.commandGil = a;
         if (MsBtlChrNumCheck(id) != 0 && (u32)b < 2) {
             if (MsRegistCommandCue(id, p, 0, 0, b) != 0) {
                 return 0;
@@ -350,7 +350,7 @@ int MsSetBtlCommand(GsEnt48 *p, int a, int b) {
     return r;
 }
 
-int MsInsertBtlCommand(GsEnt48 *e, int a, int b, int c) {
+int MsInsertBtlCommand(BattleCommand *e, int a, int b, int c) {
     if (e != 0) {
         int id = e->id;
         BtlChr *chr = MsGetChr(id);
@@ -801,7 +801,7 @@ int func_001CA248(void) {
     u8 *order;
     int i;
 
-    if ((s8)D_003172F0.pad11[0] != 0 || D_003172F0.f1510 != 0) {
+    if ((s8)D_003172F0.pad11[0] != 0 || D_003172F0.commandQueue.inputCount != 0) {
         return 0;
     }
     MsOrderInit();
@@ -819,9 +819,9 @@ int func_001CA248(void) {
             MsLimitTypeTurnCheck(*order, c);
         }
     } else {
-        D_003172F0.pad1512[0]++;
-        if ((s8)D_003172F0.pad1512[0] >= (s8)D_003172F0.pad1512[1]) {
-            D_003172F0.pad1512[0] = 0;
+        D_003172F0.commandQueue.ctbTicks++;
+        if ((s8)D_003172F0.commandQueue.ctbTicks >= (s8)D_003172F0.commandQueue.ctbInterval) {
+            D_003172F0.commandQueue.ctbTicks = 0;
             for (i = 0; i < 31; i++) {
                 BtlChr *c = MsGetChr(i);
                 if (c->fAA6 == 0 && c->fA88 != 0 && c->fA8C == 0 && !((c->f2C6 >> 2) & 1)) {
@@ -1115,7 +1115,7 @@ extern GsInpCue _gs_ic __asm__("D_003172F0");
 
 void func_001CA9D8(void)
 {
-    GsEnt48 ent;
+    BattleCommand ent;
 
     if (_gs_ic.f2135 != 0) {
         return;
@@ -1175,7 +1175,7 @@ void func_001CA9D8(void)
                     need_menu = 0;
                 } else if (c->f2C8 != 0) {
                     ent.id = id;
-                    ent.f3 = 0;
+                    ent.actionCount = 0;
                     MsSetBtlCommand(&ent, 0, cue->sub);
                     need_menu = 0;
                 } else if ((c->f2C6 >> 10) & 1) {
@@ -1194,7 +1194,7 @@ void func_001CA9D8(void)
                         TOSetBtlActiveChr(id);
                     } else {
                         ent.id = id;
-                        ent.f3 = 0;
+                        ent.actionCount = 0;
                         MsSetBtlCommand(&ent, 0, cue->sub);
                     }
                 }
@@ -1225,28 +1225,26 @@ extern char D_0056E790[];
 extern int MsSystemMessageCheck(void);
 extern int MsDefenseProcess(void);
 extern int func_001DBB50(BtlChr *);
-extern int MsSetRikkuLimit(int, BtlChr *, GsEnt48 *);
-extern int MsCheckRikkuLimit(int, BtlChr *, GsEnt48 *);
+extern int MsSetRikkuLimit(int, BtlChr *, BattleCommand *);
+extern int MsCheckRikkuLimit(int, BtlChr *, BattleCommand *);
 extern void func_001D9E70(int);
 extern void func_001B8728(void);
-extern int MsCheckSummon(int, BtlChr *, int, GsEnt48 *);
-extern int MsCalcMagic(GsEnt48 *, int);
+extern int MsCheckSummon(int, BtlChr *, int, BattleCommand *);
+extern int MsCalcMagic(BattleCommand *, int);
 extern int MsActionTarget(int mask, int v, int unused2, int unused3, int w, int mode);
-extern int MsCalcCommand(GsEnt48 *, int);
 extern void MsDefenseStartProcess(void);
 extern int MsMessageCueRegist(int, int, int, int, int);
 extern int func_001D9DF0(int);
 extern int func_001D9D68(int, int);
 extern void func_001DBB30(BtlChr *);
-extern int MsParseCommand(GsEnt48 *);
+extern int MsParseCommand(BattleCommand *);
 extern int func_001CB4E0(int);
-extern int func_001CB560(int, GsEnt48 *, int, int *);
-extern int MsSetChrMimic(int, BtlChr *, GsEnt48 *);
+extern int func_001CB560(int, BattleCommand *, int, int *);
+extern int MsSetChrMimic(int, BtlChr *, BattleCommand *);
 extern int func_001CB888(int, Q4Obj176 *);
 extern int SndGetStreamState(void);
 extern int MsAutoCommandStatusCheck(BtlChr *, int, int, int);
 extern s32 msResetHeadTarget(BtlChr *);
-extern int MsUseItem(int, GsEnt48 *, int);
 
 typedef struct {
     u8 pad0[0x15C0];
@@ -1301,7 +1299,7 @@ int func_001CAD60(void)
         return 0;
     }
     while (1) {
-        GsEnt48 *e = (GsEnt48 *)func_001D92A0();
+        BattleCommand *e = func_001D92A0();
         int id;
         BtlChr *c;
         int kind;
@@ -1328,7 +1326,7 @@ int func_001CAD60(void)
                 if (MsDefenseProcess() != 0) {
                     _gs_cp.f212B = 2;
                     ((u8 *)e)[4] = 1;
-                    *(s32 *)((u8 *)c + 0xA80) = e->f8[((u8 *)e)[2]].targets;
+                    *(s32 *)((u8 *)c + 0xA80) = e->actions[((u8 *)e)[2]].targets;
                     c->fAB0 = 3;
                 }
                 break;
@@ -1358,7 +1356,7 @@ int func_001CAD60(void)
                     if (MsCheckRikkuLimit(id, c, e) != 0) {
                         break;
                     }
-                    if (id == 5 && ((int (*)(int, BtlChr *, GsEnt48 *))func_001CB888)(5, c, e) != 0) {
+                    if (id == 5 && ((int (*)(int, BtlChr *, BattleCommand *))func_001CB888)(5, c, e) != 0) {
                         break;
                     }
                     if (_gs_cp2.f2146 != 0) {
@@ -1392,7 +1390,7 @@ int func_001CAD60(void)
                         func_001B8728();
                         if (c->f2C8 == 0) {
                             if (MsCheckSummon(id, c, kind, e) != 0) {
-                                if (e->f3 == 0) {
+                                if (e->actionCount == 0) {
                                     ((s8 *)c)[0xAB4] = ret;
                                     if (kind == 0) {
                                         MsActionRequest(id, 0xFF, 0, 1, 0, (void *)e);
@@ -1404,16 +1402,16 @@ int func_001CAD60(void)
                                 }
                             }
                             sub = ((u8 *)e)[2];
-                            targets = e->f8[sub].targets;
+                            targets = e->actions[sub].targets;
                             _gs_cp.f1FF8 = targets;
                         }
                         if (((u8 *)e)[7] == 0x30 && MsAutoCommandStatusCheck(c, 1, 1, 1) == 0) {
                             targets = 0;
-                            e->f8[sub].targets = 0;
+                            e->actions[sub].targets = 0;
                         }
                         ok = 0;
                         ((u8 *)c)[0xAAA] = ((u8 *)e)[6];
-                        if (mimic_fail == 0 && e->f3 != 0 && MsCalcMagic(e, sub) != 0) {
+                        if (mimic_fail == 0 && e->actionCount != 0 && MsCalcMagic(e, sub) != 0) {
                             *(s32 *)((u8 *)c + 0xA80) = targets;
                             MsActionTarget(targets, id, (int)e, sub, 2, 1);
                             if (func_001CB560(id, e, sub, &far_cnt) != 0) {
@@ -1421,7 +1419,7 @@ int func_001CAD60(void)
                                 MsCalcCommand(e, sub);
                                 {
                                     int tgt = *(s32 *)((u8 *)c + 0xA80);
-                                    if (tgt == 0 || e->f8[sub].targets != 0) {
+                                    if (tgt == 0 || e->actions[sub].targets != 0) {
                                         c->fAB0 = 3;
                                         MsPayGIL(_gs_cp.f15C0);
                                         if (func_001CB4E0(targets) != 0) {
@@ -1506,7 +1504,7 @@ int func_001CB4E0(int mask) {
 extern int MsAutoCommandStatusCheck(BtlChr *, int, int, int);
 extern s32 msResetHeadTarget(BtlChr *);
 
-int func_001CB560(int id, GsEnt48 *e, int idx, int *out_far)
+int func_001CB560(int id, BattleCommand *e, int idx, int *out_far)
 {
     int ret = -1;
     int mask = 0;
@@ -1516,16 +1514,16 @@ int func_001CB560(int id, GsEnt48 *e, int idx, int *out_far)
     int bit27;
     OfsTbl *cmd;
 
-    targets = e->f8[idx].targets;
-    cmd = (OfsTbl *)MsGetCommand(id, 0, -1, (void *)&e->f8[idx], 0);
+    targets = e->actions[idx].targets;
+    cmd = MsGetCommand(id, 0, -1, &e->actions[idx], 0);
 
     if (cmd != 0) {
         int far;
         int i;
 
-        bit27 = (*(u32 *)((u8 *)cmd + 0x1C) >> 27) & 1;
+        bit27 = (cmd->flags >> 27) & 1;
         allow_dead = (cmd->h1A >> 6) & 1;
-        far = MsGetCommandFar(id, (Obj1A *)cmd);
+        far = MsGetCommandFar(id, cmd);
 
         for (i = 0; i < 31; i++) {
             BtlChr *c = MsGetChr(i);
@@ -1553,7 +1551,7 @@ int func_001CB560(int id, GsEnt48 *e, int idx, int *out_far)
                 }
             }
         }
-        if (((u8 *)cmd)[0x2B] != 0 || ((*(u32 *)((u8 *)cmd + 0x1C) >> 9) & 1) || ((*(u16 *)((u8 *)cmd + 0x20) >> 8) & 1)) {
+        if (cmd->b2B != 0 || ((cmd->flags >> 9) & 1) || ((cmd->flags20 >> 8) & 1)) {
             if (mask == 0) {
                 ret = 0;
             }
@@ -1562,7 +1560,7 @@ int func_001CB560(int id, GsEnt48 *e, int idx, int *out_far)
     if (out_far != 0) {
         *out_far = far_cnt;
     }
-    e->f8[idx].targets = mask;
+    e->actions[idx].targets = mask;
     D_003172F0.f1FF8 = mask;
     return ret;
 }
@@ -1692,7 +1690,7 @@ void MsBattleProcess(void)
     }
 }
 
-int MsSetBerserkCommand(int id, BtlChr *c, GsEnt48 *e, int arg, int mode) {
+int MsSetBerserkCommand(int id, BtlChr *c, BattleCommand *e, int arg, int mode) {
     int r = 0;
     int k;
     int cmd;
@@ -1709,16 +1707,16 @@ int MsSetBerserkCommand(int id, BtlChr *c, GsEnt48 *e, int arg, int mode) {
             t = 0;
         }
         e->id = id;
-        e->f3 = 1;
-        e->f8[0].h0 = cmd;
-        e->f8[0].h2 = 0xFF;
-        e->f8[0].targets = t;
+        e->actionCount = 1;
+        e->actions[0].commandIds[0] = cmd;
+        e->actions[0].commandIds[1] = 0xFF;
+        e->actions[0].targets = t;
         MsSetBtlCommand(e, 0, arg);
     }
     return r;
 }
 
-int MsSetProvokingCommand(int id, BtlChr *c, GsEnt48 *e, int arg) {
+int MsSetProvokingCommand(int id, BtlChr *c, BattleCommand *e, int arg) {
     int r = 0;
 
     if (e != 0) {
@@ -1779,10 +1777,10 @@ int MsSetProvokingCommand(int id, BtlChr *c, GsEnt48 *e, int arg) {
                 mask = 0;
             }
             e->id = id;
-            e->f8[0].targets = mask;
-            e->f3 = 1;
-            e->f8[0].h0 = cmd;
-            e->f8[0].h2 = 0xFF;
+            e->actions[0].targets = mask;
+            e->actionCount = 1;
+            e->actions[0].commandIds[0] = cmd;
+            e->actions[0].commandIds[1] = 0xFF;
             MsSetBtlCommand(e, 0, arg);
         }
     }
@@ -1850,7 +1848,7 @@ int MsGetCursorTarget(int id, int kind, OfsTbl *t, int k, int arg) {
                 fail = 1;
                 break;
             }
-            far = MsGetCommandFar(id, (Obj1A *)t);
+            far = MsGetCommandFar(id, t);
             if (far < MsGetChrDist(i)) {
                 if (id != i) {
                     fail = 1;
@@ -1869,17 +1867,17 @@ int MsGetCursorTarget(int id, int kind, OfsTbl *t, int k, int arg) {
     return mask;
 }
 
-int MsSetDeathSentence(int id, BtlChr *c, GsEnt48 *e, int arg) {
+int MsSetDeathSentence(int id, BtlChr *c, BattleCommand *e, int arg) {
     int r = 0;
     if ((c->f2D6 >> 14) & 1) {
         if (c->f3D6 == 0 && e != 0) {
             if (c->f288 == 0 || --c->f288 == 0) {
                 r = 1;
-                e->f8[0].h0 = 0x3120;
-                e->f8[0].h2 = 0xFF;
-                e->f8[0].targets = 1 << id;
+                e->actions[0].commandIds[0] = 0x3120;
+                e->actions[0].commandIds[1] = 0xFF;
+                e->actions[0].targets = 1 << id;
                 e->id = id;
-                e->f3 = 1;
+                e->actionCount = 1;
                 MsSetBtlCommand(e, 0, arg);
             }
         }
@@ -1887,96 +1885,82 @@ int MsSetDeathSentence(int id, BtlChr *c, GsEnt48 *e, int arg) {
     return r;
 }
 
-typedef struct {
-    u8 pad0[0x1568];
-    GsEnt48 mimic_ent;
-    u8 pad15B0[0x10];
-    s32 w15C0;
-    s32 w15C4;
-} MimicGS;
+int func_001CC648(int mask, OfsTbl *command);
+int func_001CC728(int a, int mask);
 
-extern MimicGS _mim_D_003172F0 __asm__("D_003172F0");
-extern OfsTbl *_mim_MsGetComData(int id, int *base) __asm__("MsGetComData");
-extern int _mim_MsUseItem(int, GsEnt48 *, int) __asm__("MsUseItem");
-extern OfsTbl *_mim_MsGetCommand(int, int, int, void *, int *) __asm__("MsGetCommand");
-extern int _mim_func_001CC648(int, OfsTbl *) __asm__("func_001CC648");
-extern int _mim_func_001CC728(int, int) __asm__("func_001CC728");
-extern int _mim_MsGetCommandTarget(int, int, int, int) __asm__("MsGetCommandTarget");
-extern int _mim_MsGetGIL(void) __asm__("MsGetGIL");
-
-int MsSetChrMimic(int id, BtlChr *c, GsEnt48 *ent) {
+int MsSetChrMimic(int id, BtlChr *c, BattleCommand *ent) {
     int cmd_id;
     int ret = 0;
     int flag = 0;
-    int idx = ent->f2;
+    int idx = ent->actionIndex;
     int i;
 
-    if (((u8 *)ent)[1] == 0 && idx == 0 && id < 8) {
+    if (ent->sub == 0 && idx == 0 && id < 8) {
         for (i = 0; i < 2; i++) {
-            cmd_id = *(u16 *)((u8 *)ent + (idx * 16 + i * 2) + 8);
+            cmd_id = ent->actions[idx].commandIds[i];
             if (cmd_id == 0x3028) {
                 flag = -1;
                 break;
             }
             if (cmd_id != 0xFF) {
-                OfsTbl *cd = _mim_MsGetComData(cmd_id, 0);
-                flag |= (*(u32 *)((u8 *)cd + 0x1C) >> 28) & 1;
+                OfsTbl *cd = MsGetComData(cmd_id, 0);
+                flag |= (cd->flags >> 28) & 1;
             }
         }
     }
     if (flag < 0) {
-        *ent = _mim_D_003172F0.mimic_ent;
+        *ent = D_003172F0.mimicCommand;
         {
-            register int one __asm__("$16") = 1;
-            register int a0_id __asm__("$4");
-            register GsEnt48 *a1_ent __asm__("$5");
+            register int one __asm__("$16") = 1; /* DEBT(REG): keep the failure code in s0 across MsUseItem */
+            register int a0_id __asm__("$4"); /* DEBT(REG): pass the caster in a0 before changing the command owner */
+            register BattleCommand *a1_ent __asm__("$5"); /* DEBT(REG): retain the copied command in a1 for MsUseItem */
             int a2_m1;
-            int f3;
-            __asm__("" : "+r"(one) : "m"(*ent));
+            int actionCount;
+            __asm__("" : "+r"(one) : "m"(*ent)); /* DEBT(ORDER): finish copying the command before setting the failure code */
             ret = one;
-            __asm__("" : "+r"(ret) : : "memory");
-            f3 = ent->f3;
-            __asm__("" : "+r"(id) : "r"(f3));
+            __asm__("" : "+r"(ret) : : "memory"); /* DEBT(ORDER): initialize the return value before reading the copied count */
+            actionCount = ent->actionCount;
+            __asm__("" : "+r"(id) : "r"(actionCount)); /* DEBT(ORDER): read the action count before preparing the caster argument */
             a0_id = id;
-            __asm__("" : : "r"(a0_id) : "memory");
+            __asm__("" : : "r"(a0_id) : "memory"); /* DEBT(ORDER): prepare a0 before storing the new owner */
             ent->id = id;
             a1_ent = ent;
-            __asm__("" : : "r"(a1_ent));
-            if (f3 != 0) {
+            __asm__("" : : "r"(a1_ent)); /* DEBT(ORDER): prepare a1 before testing the copied count */
+            if (actionCount != 0) {
                 ret = 0;
             }
             a2_m1 = -1;
-            if (_mim_MsUseItem(a0_id, a1_ent, a2_m1) != 0) {
+            if (MsUseItem(a0_id, a1_ent, a2_m1) != 0) {
                 ret = one;
             }
         }
         if (ret == 0) {
-            for (i = 0; i < ent->f3; i++) {
-                struct { u16 h0; u16 h2; u8 pad4[4]; u32 targets; u8 padC[4]; } *sub = (void *)&ent->f8[i];
+            for (i = 0; i < ent->actionCount; i++) {
+                BattleAction *sub = &ent->actions[i];
                 u32 targets = sub->targets;
-                OfsTbl *cmd = _mim_MsGetCommand(id, 0, -1, sub, &cmd_id);
+                OfsTbl *cmd = MsGetCommand(id, 0, -1, sub, &cmd_id);
                 if (((cmd->h1A >> 2) & 3) == 3) {
                     targets = 1 << id;
                 }
-                if (_mim_func_001CC648(targets, cmd) != 0) {
-                    targets = _mim_MsGetCommandTarget(id, cmd_id, _mim_func_001CC728(id, targets), 1);
+                if (func_001CC648(targets, cmd) != 0) {
+                    targets = MsGetCommandTarget(id, cmd_id, func_001CC728(id, targets), 1);
                 }
                 sub->targets = targets;
             }
             c->f39E = 1;
             {
-                int w = _mim_D_003172F0.w15C4;
-                int g = _mim_MsGetGIL();
+                int w = D_003172F0.mimicGil;
+                int g = MsGetGIL();
                 if (g < w) {
                     w = g;
                 }
-                _mim_D_003172F0.w15C0 = w;
+                D_003172F0.commandGil = w;
             }
         }
     }
     if (flag != 0) {
-        _mim_D_003172F0.mimic_ent = *ent;
-        _mim_D_003172F0.w15C4 = _mim_D_003172F0.w15C0;
+        D_003172F0.mimicCommand = *ent;
+        D_003172F0.mimicGil = D_003172F0.commandGil;
     }
     return ret;
 }
@@ -2024,12 +2008,12 @@ int func_001CC728(int a, int mask) {
 }
 
 void func_001CC798(void) {
-    MsStructClear(D_00318858, 0x48);
+    MsStructClear(&D_00318858, sizeof(D_00318858));
 }
 
-int MsGetCommandFar(int a, Obj1A *p) {
-    int m = (p->f1A >> 7) & 3;
-    if ((p->f1A >> 9) & 1) {
+int MsGetCommandFar(int a, OfsTbl *p) {
+    int m = (p->h1A >> 7) & 3;
+    if ((p->h1A >> 9) & 1) {
         if (a == 4 || a == 8 || a == 13) {
             m = 3;
         }

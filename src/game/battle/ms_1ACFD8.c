@@ -1,5 +1,4 @@
 /* tu_179 0x1acfd8-0x1af9e8: low; ~Ms (config/tu_map.tsv) */
-#define MsBattleFree _hdr_MsBattleFree
 #define MsSetCountryName _hdr_MsSetCountryName
 #define func_002D9868 _hdr_func_002D9868
 #define func_002D9880 _hdr_func_002D9880
@@ -11,7 +10,7 @@
 #include "ffx/v2.h"
 #include "ffx/u2.h"
 #include "ffx/g2.h"
-#undef MsBattleFree
+void MsBtlBridgeBtl2Event(void);
 #undef MsSetCountryName
 #undef func_002D9868
 #undef func_002D9880
@@ -259,7 +258,7 @@ void MsBattleInit(void)
     MsWeaponNameRead();
     GetCD()->f8(0);
     MsSetSaveStartGame();
-    D_003172F0.f1513 = 1;
+    D_003172F0.commandQueue.ctbInterval = 1;
     D_003172F0.f1518 = -14.0f;
     D_003172F0.f53 = 0xFF;
     func_001B3388();
@@ -505,7 +504,7 @@ typedef struct {
     u8 padDC[0x29];
     s8 f105;
     u8 pad106[0x1A];
-    u8 *f120;
+    BattleFieldEntry *currentField;
     void *f124;
     u8 *f128;
     u8 *f12C;
@@ -639,7 +638,6 @@ extern void MsScreenFocusResetAll(void);
 extern void func_00117E38(int);
 extern void func_00116030(int);
 extern void Sg_SetPlayer(int);
-extern void MsBattleFree(void);
 extern void MsSEP3Dinit(void);
 extern void func_001AD9C8(int);
 extern void func_001E1528(void);
@@ -834,17 +832,17 @@ void MsBattleExe(int flag, int field, int enc, int grp)
     BTL_EXE_GS->f212E = 0;
     BTL_EXE_GS->f212F = 0;
 
-    BTL_EXE_GS->f120 = MsBtlListField(field);
+    BTL_EXE_GS->currentField = MsBtlListField(field);
     BTL_EXE_GS->f124 = MsBtlListEncount(field);
     p = func_001B3448(field, enc);
     BTL_EXE_GS->f128 = p;
     BTL_EXE_GS->f12C = p + 5;
     BTL_EXE_GS->f12C += grp * 2;
     if (flag == 0 && FFXIsDebug() != 0) {
-        func_204B058(field, enc, grp, *(s16 *)BTL_EXE_GS->f120, BTL_EXE_GS->f12C[0]);
+        func_204B058(field, enc, grp, BTL_EXE_GS->currentField->id, BTL_EXE_GS->f12C[0]);
     }
     for (i = 0; i < 8; i++) {
-        BTL_EXE_GS->f198A[i] = *(BTL_EXE_GS->f120 + i + 6);
+        BTL_EXE_GS->f198A[i] = BTL_EXE_GS->currentField->name[i];
     }
     BTL_EXE_GS->f198A[i] = 0;
     func_002F0008(BTL_EXE_GS->f198A, D_0056E140, BTL_EXE_GS->f198A, BTL_EXE_GS->f12C[0]);
@@ -1132,7 +1130,7 @@ int MsBattleChrStart(void) {
 
 int func_001AEBD8(void) {
     if (MsBattleGetStatus() != 0) {
-        return (D_003172F0.pF8[D_003172F0.h1986].h0 << 16) | *D_003172F0.p12C;
+        return (D_003172F0.pF8[D_003172F0.h1986].id << 16) | *D_003172F0.p12C;
     }
     return 0;
 }
@@ -1455,8 +1453,8 @@ u8 func_001AF348(void) {
 
 int func_001AF358(void) {
     int r = 0;
-    if (D_003172F0.f10 != 0 && D_003172F0.p120 != 0) {
-        r = (D_003172F0.p120[0] << 16) + D_003172F0.p12C[0];
+    if (D_003172F0.f10 != 0 && D_003172F0.currentField != 0) {
+        r = (D_003172F0.currentField->id << 16) + D_003172F0.p12C[0];
     }
     return r;
 }

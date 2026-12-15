@@ -129,17 +129,6 @@ typedef struct {
     u16 h16;
 } PadWorkLocal;
 extern PadWorkLocal _pad_D_003238D0 __asm__("D_003238D0");
-typedef struct {
-    u8 b0;
-    u8 pad1[2];
-    u8 b3;
-    u8 pad4[4];
-    s16 h8;
-    s16 hA;
-    u8 padC[4];
-    s32 w10;
-} BtlCmdWorkLocal;
-extern BtlCmdWorkLocal _cmd_D_003252A8 __asm__("D_003252A8");
 extern s32 _w_D_003250D8 __asm__("D_003250D8");
 extern s16 _h_D_003252A4 __asm__("D_003252A4");
 int func_00211E80(BattleMenuWindow *o);
@@ -154,7 +143,6 @@ void _func_001F3580(int digits, int val, int x, int y, int color) __asm__("func_
 void _func_001F3808(void *text, int x, int y, int color) __asm__("func_001F3808");
 void _func_001BFEA8(int a) __asm__("func_001BFEA8");
 int _func_001BFE30(int a) __asm__("func_001BFE30");
-int _MsSetBtlCommand(void *a, int b, int c) __asm__("MsSetBtlCommand");
 void _func_002184B8(void) __asm__("func_002184B8");
 void _func_0020DC78(int a) __asm__("func_0020DC78");
 
@@ -486,14 +474,14 @@ void _TOBtlGetLeftPad(BattleMenuWindow *o)
         int cmd = MsMenuGetChrSkipCommand(o->owner);
         if (cmd != 0) {
             int bit;
-            _cmd_D_003252A8.b0 = o->owner;
-            _cmd_D_003252A8.b3 = 1;
-            _cmd_D_003252A8.h8 = cmd;
-            _cmd_D_003252A8.hA = 0xFF;
+            D_003252A8.id = o->owner;
+            D_003252A8.actionCount = 1;
+            D_003252A8.actions[0].commandIds[0] = cmd;
+            D_003252A8.actions[0].commandIds[1] = 0xFF;
             bit = 1 << o->owner;
             _w_D_003250D8 = bit;
-            _cmd_D_003252A8.w10 = bit;
-            _MsSetBtlCommand(&_cmd_D_003252A8, 0, 0);
+            D_003252A8.actions[0].targets = bit;
+            MsSetBtlCommand(&D_003252A8, 0, 0);
             func_00215360(_h_D_003252A4);
             _func_002184B8();
             _func_0020DC78(2);
@@ -655,14 +643,14 @@ void _TOBtlGetRightPad(BattleMenuWindow *o)
         int cmd = MsMenuGetChrSkipCommand(o->owner);
         if (cmd != 0) {
             int bit;
-            _cmd_D_003252A8.b0 = o->owner;
-            _cmd_D_003252A8.b3 = 1;
-            _cmd_D_003252A8.h8 = cmd;
-            _cmd_D_003252A8.hA = 0xFF;
+            D_003252A8.id = o->owner;
+            D_003252A8.actionCount = 1;
+            D_003252A8.actions[0].commandIds[0] = cmd;
+            D_003252A8.actions[0].commandIds[1] = 0xFF;
             bit = 1 << o->owner;
             _w_D_003250D8 = bit;
-            _cmd_D_003252A8.w10 = bit;
-            _MsSetBtlCommand(&_cmd_D_003252A8, 0, 0);
+            D_003252A8.actions[0].targets = bit;
+            MsSetBtlCommand(&D_003252A8, 0, 0);
             func_00215360(_h_D_003252A4);
             _func_002184B8();
             _func_0020DC78(2);

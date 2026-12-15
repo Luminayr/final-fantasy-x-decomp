@@ -19,7 +19,7 @@ s32 MsGetChrBtlPos(int id, float *v);
 int MsSetChrPosReset(int id, float *v);
 void func_00104EA8(void);
 int MsNumberRegist(int chr, int kind, int val, int flag, int unused, int a5, int a6);
-extern u8 D_00662CC8[];
+extern BattleCommand D_00662CC8;
 extern s32 D_00662CC0;
 extern s32 D_00662CBC;
 extern struct BtlEvt *D_00662D20;
@@ -110,8 +110,7 @@ void MsMoveSpline(int a, int b, int c, float f, int d);
 extern s8 D_0031732B;
 extern char D_0056FB38[];
 extern char D_0056FB88[];
-int MsRegistCommandCue(int id, GsEnt48 *p, int a, int b, int c);
-int MsSetBtlCommand(GsEnt48 *p, int a, int b);
+int MsRegistCommandCue(int id, BattleCommand *p, int a, int b, int c);
 int func_001EB048(int id, int a, int b, int c, int d, int e);
 int MsCameraFree(int h);
 /* DEBT(NAME): command work has a count at zero and a 0x210-byte stride, indexed by channel 0..2. */
