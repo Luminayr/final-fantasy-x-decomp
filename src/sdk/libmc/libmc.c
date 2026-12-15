@@ -204,7 +204,7 @@ int func_002DF478(int fd, int offset, int origin)
 
 void func_002DF550(volatile void *p)
 {
-    McReadEnd *u = UNCACHED(p);
+    SifReadCompletion *u = UNCACHED(p);
     u8 *dst;
     int i;
 

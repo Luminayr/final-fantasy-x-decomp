@@ -99,7 +99,7 @@ int func_002E08F0(int prio, void *stack, int size)
 
 void func_002E09C8(volatile void *data)
 {
-    McReadEnd *u = UNCACHED(data);
+    SifReadCompletion *u = UNCACHED(data);
     u8 *dst;
     int i;
 

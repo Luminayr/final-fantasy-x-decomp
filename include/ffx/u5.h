@@ -98,24 +98,25 @@ void func_002FB9E0(SifServeData *sd);
 SifServeData *func_002FB988(SifQueueData *qd);
 
 /* file I/O client (c_2FB4C8/c_2FD578) */
-typedef struct U5FioSlot {      /* DEBT(NAME): 16-byte request slot, only the in-use word is known */
-    s32 w0;
-    s32 busy;
-    s32 w8;
-    s32 wC;
-} U5FioSlot;
-extern U5FioSlot D_00794E80[32];
+enum { FIO_SLOT_COUNT = 32, FIO_SLOT_RESERVED = 0x10000000 };
+
+typedef struct FioSlot {
+    s32 fd;
+    s32 flags;                  /* reservation bit plus the open flags, zero when free */
+    u8 pad08[8];
+} FioSlot;
+extern FioSlot D_00794E80[FIO_SLOT_COUNT];
 extern int D_00568E78;          /* fio RPC bound */
 extern u8 D_0056862C[4];
 extern u8 D_007950A8[4];
 extern u8 *D_00568E88;
 typedef void (*SifFileCallback)(void *arg);
 
-typedef struct U5Callback {
+typedef struct FioCallback {
     SifFileCallback func;
     void *arg;
-} U5Callback;
-extern U5Callback D_00795100;
+} FioCallback;
+extern FioCallback D_00795100;
 int func_002FC250(void);
 int func_002EEE88(const void *a, const void *b, int n); /* memcmp; also in t4.h, which needs r4.h */
 void func_002FBBE8(void);
@@ -142,19 +143,19 @@ typedef struct McNameParam {    /* 0x414-byte request for path based calls */
     char name[1024];            /* 0x014 */
 } McNameParam;
 
-typedef struct McReadEnd {      /* read completion data, filled by the IOP (accessed uncached) */
+typedef struct SifReadCompletion {      /* read completion data, filled by the IOP (accessed uncached) */
     s32 size1;                  /* 0x00 */
     s32 size2;                  /* 0x04 */
     u8 *dest1;                  /* 0x08 */
     u8 *dest2;                  /* 0x0C */
     u8 buf1[64];                /* 0x10 */
     u8 buf2[64];                /* 0x50 */
-} McReadEnd;
+} SifReadCompletion;
 
 extern SifClientData D_0078C000;
 extern McDescParam D_0078C080;
 extern McNameParam D_0078C0B0;
-extern McReadEnd D_0078C500;
+extern SifReadCompletion D_0078C500;
 extern s32 D_0078D5C0[];        /* rpc receive buffer */
 extern s32 D_00566388;          /* last command */
 extern s32 D_0056638C;          /* client semaphore */

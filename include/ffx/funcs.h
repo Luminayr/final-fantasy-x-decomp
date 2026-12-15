@@ -4362,7 +4362,7 @@ int func_00188020(void *p, int a, int b);
 
 int func_001880A8(void *p, int a, int b);
 
-int func_002FD050(int fd, int a, int *out);
+int func_002FD050(int fd, int cmd, void *arg);
 
 /* text item drawing (c_1F1408), see TextItem / R4CharInfo */
 struct R4CharInfo;
