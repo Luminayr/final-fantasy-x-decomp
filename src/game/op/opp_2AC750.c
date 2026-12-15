@@ -553,7 +553,6 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
     skip:
         s7 = a0 - 1;
     top:
-        __asm__ volatile("" : "+r"(s7)); /* DEBT(ORDER): Materialize the previous index before masking it. */
         a0 = s7 & 0xFFFF;
         {
             u32 r = a0 % d;
@@ -623,7 +622,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
                     s32 h;
                     float f1v;
                     k16 = 0.0625f;
-                    __asm__ volatile("" : "+r"(a0m), "+f"(k16)); /* DEBT(ORDER): Prepare the destination before loading the translation. */
+                    __asm__ volatile("" : "+r"(s7), "+r"(a0m), "+f"(k16)); /* DEBT(ORDER): Materialize the previous index before masking it. */
                     a1m = m2C0;
                     ACD_SEQ();
                     h = sub->data.draw.params.half[1];

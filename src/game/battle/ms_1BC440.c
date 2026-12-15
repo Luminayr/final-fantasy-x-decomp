@@ -214,9 +214,8 @@ void func_001BCE30(void) {
             u16 *h_arr2;
             j = 0;
             next_i = i + 1;
-            __asm__("" : "+r"(next_i), "+r"(j));
+            __asm__("" : "+r"(next_i), "+r"(j), "+r"(s2));
             j++;
-            __asm__("" : "+r"(j), "+r"(s2));
             h_arr2 = s2->itemIds;
             {
 inner_loop:

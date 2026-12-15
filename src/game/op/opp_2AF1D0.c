@@ -786,7 +786,6 @@ static inline void opParallelLights(OpMdDrawReq *req, ScriptThread *thread, Opus
     MMI_SQ_ZERO(0x30, positions);
     scratchAddr = 0x70003F00;
     i = 3;
-    __asm__ volatile("" : "+r"(scratchAddr), "+r"(fp)); /* DEBT(ORDER): keep the scratch address and frame value live through the light loop */
     do {
         if (*p != 0) {
             register ScriptSub *t __asm__("$4") = opus_no_get(lightPool, source, *p); /* DEBT(REG): keep the target in a0 for VU loads */
@@ -823,7 +822,7 @@ static inline void opParallelLights(OpMdDrawReq *req, ScriptThread *thread, Opus
                 VU0_OP("vaddq.x $vf28, $vf0, Q");
             }
         join:
-            __asm__ volatile("" :  : "r"(scratchAddr), "r"(fp)); /* DEBT(ORDER): join both attenuation paths before loading the scale */
+            __asm__ volatile("" : "+r"(scratchAddr), "+r"(fp)); /* DEBT(ORDER): keep the scratch address and frame value live through the light loop */
             v0 = 0x3B800000;
             VU0_QMTC2_NI(26, v0);
             v0 = *(u32 *)&t->params[0].w;
@@ -877,7 +876,6 @@ void func_002B0400(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Scrip
     MMI_SQ_ZERO(0x30, positions);
     scratchAddr = 0x70003F00;
     fp = 0;
-    __asm__ volatile("" : "+r"(scratchAddr), "+r"(fp)); /* DEBT(ORDER): keep the scratch address and frame value live through the light loop */
     i = 3;
     do {
         if (*p != 0) {
@@ -908,7 +906,7 @@ void func_002B0400(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Scrip
         positions++;
         p++;
     } while (--i >= 0);
-    __asm__ volatile("" : : "r"(scratchAddr), "r"(fp)); /* DEBT(ORDER): keep the scratch address and frame value live through the light loop */
+    __asm__ volatile("" : "+r"(scratchAddr), "+r"(fp)); /* DEBT(ORDER): keep the scratch address and frame value live through the light loop */
     opSetLightLevels(draw, source);
 }
 
@@ -1108,7 +1106,7 @@ void *opps_mdc_init_notc(OpMdDrawReq *a0, ScriptThread *a1, OpusPool *a2, Script
     v3 = (u32)r_a2->slots.workBuffer;
     v6 = r_a3->data.draw.params.word;
     a0->lightLevel = c80;
-    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): write light level before the pool word */
+    __asm__ volatile("" : "+r"(c808080) :  : "memory"); /* DEBT(ORDER): write light level before the pool word */
     {
         /* DEBT(ORDER): write the scratch address before the base level. */
         volatile OpMdDrawReq *draw = a0;
@@ -1117,7 +1115,6 @@ void *opps_mdc_init_notc(OpMdDrawReq *a0, ScriptThread *a1, OpusPool *a2, Script
     }
     a0->x40 = v6;
     c808080 = (u32)r_a2->packetCursor;
-    __asm__ volatile("" : "+r"(c808080) : : "memory"); /* DEBT(ORDER): load the packet before the draw ID */
     v3 = r_a3->data.draw.mode.drawId;
     a0->packet = (u8 *)c808080;
     a0->drawId = v3;
@@ -1162,7 +1159,6 @@ void func_002B0DC8(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Scrip
     MMI_SQ_ZERO(0x30, positions);
     scratchAddr = 0x70003F00;
     fp = 0;
-    __asm__ volatile("" : "+r"(scratchAddr), "+r"(fp)); /* DEBT(ORDER): keep the scratch address and frame value live through the light loop */
     i = 3;
     do {
         if (*p != 0) {
@@ -1200,7 +1196,7 @@ void func_002B0DC8(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Scrip
         positions++;
         p++;
     } while (--i >= 0);
-    __asm__ volatile("" : : "r"(scratchAddr), "r"(fp)); /* DEBT(ORDER): keep the scratch address and frame value live through the light loop */
+    __asm__ volatile("" : "+r"(scratchAddr), "+r"(fp)); /* DEBT(ORDER): keep the scratch address and frame value live through the light loop */
     opSetLightLevels(draw, source);
 }
 

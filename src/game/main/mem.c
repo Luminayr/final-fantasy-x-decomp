@@ -84,7 +84,7 @@ void func_0011BB08(void *p, u8 *name, s32 line)
         register int sep __asm__("$18") = ' '; /* DEBT(REG): Keep the name separator in s2 across line formatting. */
         int col = ':';
 
-        __asm__("" : "+r"(sep)); /* DEBT(ORDER): Materialize the default space before testing the line number. */
+        __asm__("" : "+r"(sep), "+r"(table)); /* DEBT(ORDER): Materialize the default space before testing the line number. */
         if (line >= 1) {
             sep = col;
         }
@@ -116,9 +116,7 @@ void func_0011BB08(void *p, u8 *name, s32 line)
             int i;
             char *cur;
 
-            __asm__("" : "+r"(table)); /* DEBT(ORDER): Keep the table base distinct from the first slot. */
             slot = (char *)table + 0x20;
-            __asm__ volatile("" : "+r"(slot)); /* DEBT(ORDER): Initialize the slot cursor before scanning names. */
             i = 1;
             cur = slot;
             do {
@@ -131,7 +129,7 @@ void func_0011BB08(void *p, u8 *name, s32 line)
                 }
                 {
                     register char *t3 __asm__("$3") = slot; /* DEBT(REG): Advance the name slot via v1. */
-                    __asm__("" : "+r"(t3), "+r"(i), "+r"(cur) : "r"(slot)); /* DEBT(ORDER): Keep the slot increment separate from the scan cursor. */
+                    __asm__ volatile("" : "+r"(slot), "+r"(t3), "+r"(i), "+r"(cur)); /* DEBT(ORDER): Initialize the slot cursor before scanning names. */
                     i++;
                     slot = t3 + 0x20;
                 }
