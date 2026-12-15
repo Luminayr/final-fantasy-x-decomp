@@ -232,7 +232,7 @@ int MsCheckStartEffect(int id, int v);
 extern char D_0056FE48[];
 int func_002EF240(char *fmt, ...);
 float MsGetChrCamWidth(int id);
-extern const MenuFn D_00323710[][6];
+extern const WindowCallbacks D_00323710[13];
 extern u8 D_006926D8[];
 void func_0020DD38(void);
 void TOSeqInitParam(void);

@@ -218,7 +218,7 @@ int TkMenuExecScene(int a, int idx);
 int TkMenuGetSceneHandle(int a, const char *name);
 int func_002F05E8(const void *a, const void *b);
 
-/* window frame drawn by the UiWidget draw callbacks (c_208588) */
+/* window frame drawn by the MenuSlot draw callbacks (c_208588) */
 typedef struct UiBox {
     s16 x0;
     s16 y0;

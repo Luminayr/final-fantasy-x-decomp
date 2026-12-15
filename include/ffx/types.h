@@ -4346,33 +4346,49 @@ typedef struct UiRgba {
     u8 a;
 } UiRgba;
 
-/* UI slide/animation widget (c_208588 .. c_209xxx). DEBT(NAME): every member name is a guess from
- * how the animation callbacks use it (rects are x,y,w,h; phase 2 = open, 4 = close). */
-typedef struct UiWidget {
-    /* 0x00 */ s16 f00;
-    /* 0x02 */ s16 f02;
-    /* 0x04 */ s16 f04;
-    /* 0x06 */ s16 f06;
-    /* 0x08 */ s16 phase;
-    /* 0x0A */ u8 pad0A[2];
-    /* 0x0C */ s16 timer;
-    /* 0x0E */ s16 duration;
-    /* 0x10 */ s16 scale; /* DEBT(NAME): multiplied by f06 (4.12 fixed point) */
-    /* 0x12 */ u8 pad12[4];
-    /* 0x16 */ s16 start[4];
-    /* 0x1E */ s16 target[4];
-    /* 0x26 */ s16 stepX;
-    /* 0x28 */ s16 stepY;
-    /* 0x2A */ u8 pad2A[2];
-    /* 0x2C */ s16 f2C;
-    /* 0x2E */ s16 cur[4];
-    /* 0x36 */ UiRgba col[1];
-    /* 0x3A */ u8 pad3A[0x0E];
-    /* 0x48 */ s32 (*onOpen)();
-    /* 0x4C */ u8 pad4C[4];
-    /* 0x50 */ s32 (*onClose)();
-    /* 0x54 */ s32 (*result)(); /* next step handler */
-} UiWidget;
+struct MenuSlot;
+typedef s32 (*WindowHandler)(struct MenuSlot *window);
+
+/* D_00323710 has eleven window styles followed by two empty rows. */
+typedef struct WindowCallbacks {
+    WindowHandler init;
+    WindowHandler opening;
+    WindowHandler onOpen;
+    WindowHandler closing;
+    WindowHandler onClose;
+    WindowHandler draw;
+} WindowCallbacks;
+
+/* TOSetExeWindowArea selects one of two banks of eight windows.
+ * Rectangles store left, top, right and bottom in screen coordinates. */
+typedef struct MenuSlot {
+    s16 active;
+    s16 id;
+    s16 style;
+    s16 progress; /* 0..4096 for the horizontal reveal */
+    s16 state;
+    u8 pad0A[2];
+    s16 timer;
+    s16 duration;
+    s16 width;
+    u8 pad12[2];
+    s16 height;
+    s16 start[4];
+    s16 target[4];
+    s16 stepX;
+    s16 stepY;
+    u8 pad2A[4];
+    s16 cur[4];
+    UiRgba color;
+    u8 pad3A[6];
+    WindowHandler init;
+    WindowHandler opening;
+    WindowHandler onOpen;
+    WindowHandler closing;
+    WindowHandler onClose;
+    WindowHandler update;
+    WindowHandler draw;
+} MenuSlot;
 
 /* Table of byte offsets from the table start: count, then offset[count]. */
 typedef struct OffsetTable {
@@ -6589,7 +6605,6 @@ typedef union {
 
 /* Menu command object, one per slot of D_00668740 (state machine driven through the
    handlers in fn[]). DEBT(NAME): member names are guesses from use. */
-typedef s32 (*MenuFn)();
 struct MenuCmd;
 typedef s32 (*MessageHandler)(struct MenuCmd *window);
 typedef void (*MessagePadHandler)(int id);
@@ -6658,35 +6673,6 @@ typedef struct MenuCmd {
     /* 0x108 */ MessageHandler f108;
     /* 0x10C */ MessageHandler draw;
 } MenuCmd;
-
-/* Smaller menu slot object of D_0066B508. */
-typedef struct MenuSlot {
-    /* 0x00 */ s16 w00;
-    /* 0x02 */ s16 h2;
-    /* 0x04 */ s16 w04;
-    /* 0x06 */ s16 w06;
-    /* 0x08 */ s16 state;
-    /* 0x0A */ u8 pad0A[0x10 - 0x0A];
-    /* 0x10 */ s16 w;
-    /* 0x12 */ u8 pad12[2];
-    /* 0x14 */ s16 h;
-    /* 0x16 */ u8 pad16[0x1E - 0x16];
-    /* 0x1E */ s16 x;
-    /* 0x20 */ s16 y;
-    /* 0x22 */ s16 x1;
-    /* 0x24 */ s16 y1;
-    /* 0x26 */ u8 pad26[0x2E - 0x26];
-    /* 0x2E */ s16 h2E;
-    /* 0x30 */ s16 h30;
-    /* 0x32 */ s16 h32;
-    /* 0x34 */ s16 h34;
-    /* 0x36 */ u8 b36;
-    /* 0x37 */ u8 b37;
-    /* 0x38 */ u8 b38;
-    /* 0x39 */ u8 b39;
-    /* 0x3A */ u8 pad3A[0x40 - 0x3A];
-    /* 0x40 */ MenuFn fn[7];
-} MenuSlot;
 
 typedef struct MessageInputEntry {
     s16 flag;

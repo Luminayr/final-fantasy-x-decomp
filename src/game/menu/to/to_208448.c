@@ -37,26 +37,26 @@ void func_00208458(u8 *src, u8 *dst)
     *dst = 0;
 }
 
-/* Menu/window slide animation callbacks (UiWidget). Module guess: meswin.c-like (string "meswin.c" exists in the ELF). */
+/* Menu/window slide animation callbacks (MenuSlot). Module guess: meswin.c-like (string "meswin.c" exists in the ELF). */
 
 void TOInitWindowCallBack(MenuSlot *s)
 {
-    s->fn[0] = D_00323710[s->w04][0];
-    s->fn[1] = D_00323710[s->w04][1];
-    s->fn[2] = D_00323710[s->w04][2];
-    s->fn[3] = D_00323710[s->w04][3];
-    s->fn[4] = D_00323710[s->w04][4];
-    s->fn[6] = D_00323710[s->w04][5];
+    s->init = D_00323710[s->style].init;
+    s->opening = D_00323710[s->style].opening;
+    s->onOpen = D_00323710[s->style].onOpen;
+    s->closing = D_00323710[s->style].closing;
+    s->onClose = D_00323710[s->style].onClose;
+    s->draw = D_00323710[s->style].draw;
 }
 
-int func_002085E8(void)
+int func_002085E8(MenuSlot *window)
 {
     return 0;
 }
 
-int func_002085F0(UiWidget *w)
+int func_002085F0(MenuSlot *w)
 {
-    w->f06 = 0;
+    w->progress = 0;
     w->cur[0] = w->target[0];
     w->cur[1] = w->target[1];
     w->cur[2] = w->target[0];
@@ -64,36 +64,36 @@ int func_002085F0(UiWidget *w)
     return 0;
 }
 
-int func_00208618(UiWidget *w)
+int func_00208618(MenuSlot *w)
 {
-    w->f06 += 0x2AA;
-    if (w->f06 >= 0x1000) {
-        w->f06 = 0x1000;
+    w->progress += 0x2AA;
+    if (w->progress >= 0x1000) {
+        w->progress = 0x1000;
     }
-    w->cur[2] = w->target[0] + w->f06 * w->scale / 4096;
+    w->cur[2] = w->target[0] + w->progress * w->width / 4096;
     if (w->cur[2] >= w->target[2]) {
-        w->phase = 2;
-        w->result = func_002086A8;
+        w->state = 2;
+        w->update = func_002086A8;
         return 1;
     }
     return 0;
 }
 
-int func_002086A8(void)
+int func_002086A8(MenuSlot *window)
 {
     return 0;
 }
 
-int func_002086B0(UiWidget *w)
+int func_002086B0(MenuSlot *w)
 {
-    w->f06 -= 0x2AA;
-    if (w->f06 <= 0) {
-        w->f06 = 0;
+    w->progress -= 0x2AA;
+    if (w->progress <= 0) {
+        w->progress = 0;
     }
-    w->cur[2] = w->target[0] + w->f06 * w->scale / 4096;
+    w->cur[2] = w->target[0] + w->progress * w->width / 4096;
     if (w->cur[2] <= w->target[0]) {
-        w->phase = 4;
-        w->result = func_00208730;
+        w->state = 4;
+        w->update = func_00208730;
         return 1;
     }
     return 0;
@@ -101,13 +101,13 @@ int func_002086B0(UiWidget *w)
 
 s32 func_00208730(MenuSlot *s)
 {
-    s->w00 = 0;
+    s->active = 0;
     s->state = 0;
-    s->fn[5] = func_002085E8;
+    s->update = func_002085E8;
     return 1;
 }
 
-int func_00208750(UiWidget *w)
+int func_00208750(MenuSlot *w)
 {
     TODrawScissorXYWH(0, 0, 0x1FF, 0x19F);
     func_001FA548(w->cur[0], w->cur[1], w->cur[2] - w->cur[0], w->cur[3] - w->cur[1]);
@@ -115,7 +115,7 @@ int func_00208750(UiWidget *w)
     return 0;
 }
 
-int func_002087C8(UiWidget *w)
+int func_002087C8(MenuSlot *w)
 {
     w->cur[0] = w->target[0];
     w->cur[1] = w->target[1];
@@ -126,23 +126,23 @@ int func_002087C8(UiWidget *w)
     return 0;
 }
 
-int func_002087F8(UiWidget *w)
+int func_002087F8(MenuSlot *w)
 {
-    w->phase = 2;
-    w->result = w->onOpen;
+    w->state = 2;
+    w->update = w->onOpen;
     return 1;
 }
 
-int func_00208810(void)
+int func_00208810(MenuSlot *window)
 {
     return 0;
 }
 
-int func_00208818(UiWidget *w)
+int func_00208818(MenuSlot *w)
 {
     if (--w->timer <= 0) {
-        w->phase = 4;
-        w->result = w->onClose;
+        w->state = 4;
+        w->update = w->onClose;
         return 1;
     }
     return 0;
@@ -150,24 +150,25 @@ int func_00208818(UiWidget *w)
 
 s32 func_00208850(MenuSlot *s)
 {
-    s->w00 = 0;
-    s->fn[5] = func_002085E8;
+    s->active = 0;
+    s->update = func_002085E8;
     return 1;
 }
 
-int func_00208868(UiWidget *w)
+int func_00208868(MenuSlot *w)
 {
-    s16 v[12]; /* DEBT(PADDING): original local is a larger struct, rect sits at +4 */
+    UiFrame frame;
 
-    v[2] = w->cur[0];
-    v[3] = w->cur[1];
-    v[4] = w->cur[2];
-    v[5] = w->cur[3];
-    TOMakePktScissor(v[2], v[3], v[4], v[5]);
+
+    frame.box.x0 = w->cur[0];
+    frame.box.y0 = w->cur[1];
+    frame.box.x1 = w->cur[2];
+    frame.box.y1 = w->cur[3];
+    TOMakePktScissor(frame.box.x0, frame.box.y0, frame.box.x1, frame.box.y1);
     return 0;
 }
 
-int func_002088C8(UiWidget *w)
+int func_002088C8(MenuSlot *w)
 {
     w->target[3] += w->target[1];
     w->start[3] = 0;
@@ -183,7 +184,7 @@ int func_002088C8(UiWidget *w)
     return 0;
 }
 
-int func_00208940(UiWidget *w)
+int func_00208940(MenuSlot *w)
 {
     w->target[1] = 0;
     w->target[3] = 0x19F;
@@ -200,29 +201,29 @@ int func_00208940(UiWidget *w)
     return 0;
 }
 
-int func_002089A8(UiWidget *w)
+int func_002089A8(MenuSlot *w)
 {
     w->cur[3] += w->stepY;
     if (--w->timer <= 0) {
         w->timer = w->duration;
-        w->phase = 2;
-        w->result = w->onOpen;
+        w->state = 2;
+        w->update = w->onOpen;
         return 1;
     }
     return 0;
 }
 
-int func_002089F8(void)
+int func_002089F8(MenuSlot *window)
 {
     return 0;
 }
 
-int func_00208A00(UiWidget *w)
+int func_00208A00(MenuSlot *w)
 {
     w->cur[3] -= w->stepY;
     if (--w->timer <= 0) {
-        w->phase = 4;
-        w->result = w->onClose;
+        w->state = 4;
+        w->update = w->onClose;
         return 1;
     }
     return 0;
@@ -230,12 +231,12 @@ int func_00208A00(UiWidget *w)
 
 s32 func_00208A48(MenuSlot *s)
 {
-    s->w00 = 0;
-    s->fn[5] = func_002085E8;
+    s->active = 0;
+    s->update = func_002085E8;
     return 1;
 }
 
-int func_00208A60(UiWidget *w)
+int func_00208A60(MenuSlot *w)
 {
     UiFrame f;
 
@@ -243,14 +244,14 @@ int func_00208A60(UiWidget *w)
     f.box.y0 = w->cur[1];
     f.box.x1 = w->cur[2];
     f.box.y1 = w->cur[3];
-    f.col = *w->col;
+    f.col = w->color;
     TODrawScissorXYWH(0, 0, 0x1FF, 0x19F);
     func_001FA548(f.box.x0, f.box.y0, f.box.x1 - f.box.x0, f.box.y1 - f.box.y0);
     func_001F1D60(f.box.x0 + 12, f.box.y0 + 4, f.box.x1 - 12, f.box.y1 - 4);
     return 0;
 }
 
-int func_00208B40(UiWidget *w)
+int func_00208B40(MenuSlot *w)
 {
     w->target[1] += w->target[3] - 0x19F;
     w->start[3] = 0x19F;
@@ -266,7 +267,7 @@ int func_00208B40(UiWidget *w)
     return 0;
 }
 
-int func_00208BC0(UiWidget *w)
+int func_00208BC0(MenuSlot *w)
 {
     w->target[3] = 0x19F;
     w->target[1] = 0;
@@ -283,29 +284,29 @@ int func_00208BC0(UiWidget *w)
     return 0;
 }
 
-int func_00208C28(UiWidget *w)
+int func_00208C28(MenuSlot *w)
 {
     w->cur[1] -= w->stepY;
     if (--w->timer <= 0) {
         w->timer = w->duration;
-        w->phase = 2;
-        w->result = w->onOpen;
+        w->state = 2;
+        w->update = w->onOpen;
         return 1;
     }
     return 0;
 }
 
-int func_00208C78(void)
+int func_00208C78(MenuSlot *window)
 {
     return 0;
 }
 
-int func_00208C80(UiWidget *w)
+int func_00208C80(MenuSlot *w)
 {
     w->cur[1] += w->stepY;
     if (--w->timer <= 0) {
-        w->phase = 4;
-        w->result = w->onClose;
+        w->state = 4;
+        w->update = w->onClose;
         return 1;
     }
     return 0;
@@ -313,12 +314,12 @@ int func_00208C80(UiWidget *w)
 
 s32 func_00208CC8(MenuSlot *s)
 {
-    s->w00 = 0;
-    s->fn[5] = func_002085E8;
+    s->active = 0;
+    s->update = func_002085E8;
     return 1;
 }
 
-int func_00208CE0(UiWidget *w)
+int func_00208CE0(MenuSlot *w)
 {
     UiFrame f;
 
@@ -326,14 +327,14 @@ int func_00208CE0(UiWidget *w)
     f.box.y0 = w->cur[1];
     f.box.x1 = w->cur[2];
     f.box.y1 = w->cur[3];
-    f.col = *w->col;
+    f.col = w->color;
     TODrawScissorXYWH(0, 0, 0x1FF, 0x19F);
     func_001FA548(f.box.x0, f.box.y0, f.box.x1 - f.box.x0, f.box.y1 - f.box.y0);
     func_001F1D60(f.box.x0 + 12, f.box.y0 + 4, f.box.x1 - 12, f.box.y1 - 4);
     return 0;
 }
 
-int func_00208DC0(UiWidget *w)
+int func_00208DC0(MenuSlot *w)
 {
     w->target[2] += w->target[0];
     w->start[2] = 0;
@@ -349,7 +350,7 @@ int func_00208DC0(UiWidget *w)
     return 0;
 }
 
-int func_00208E38(UiWidget *w)
+int func_00208E38(MenuSlot *w)
 {
     w->target[0] = 0;
     w->target[2] = 0x1FF;
@@ -366,29 +367,29 @@ int func_00208E38(UiWidget *w)
     return 0;
 }
 
-int func_00208EA0(UiWidget *w)
+int func_00208EA0(MenuSlot *w)
 {
     w->cur[2] += w->stepX;
     if (--w->timer <= 0) {
         w->timer = w->duration;
-        w->phase = 2;
-        w->result = w->onOpen;
+        w->state = 2;
+        w->update = w->onOpen;
         return 1;
     }
     return 0;
 }
 
-int func_00208EF0(void)
+int func_00208EF0(MenuSlot *window)
 {
     return 0;
 }
 
-int func_00208EF8(UiWidget *w)
+int func_00208EF8(MenuSlot *w)
 {
     w->cur[2] -= w->stepX;
     if (--w->timer <= 0) {
-        w->phase = 4;
-        w->result = w->onClose;
+        w->state = 4;
+        w->update = w->onClose;
         return 1;
     }
     return 0;
@@ -396,12 +397,12 @@ int func_00208EF8(UiWidget *w)
 
 s32 func_00208F40(MenuSlot *s)
 {
-    s->w00 = 0;
-    s->fn[5] = func_002085E8;
+    s->active = 0;
+    s->update = func_002085E8;
     return 1;
 }
 
-int func_00208F58(UiWidget *w)
+int func_00208F58(MenuSlot *w)
 {
     UiFrame f;
 
@@ -409,14 +410,14 @@ int func_00208F58(UiWidget *w)
     f.box.y0 = w->cur[1];
     f.box.x1 = w->cur[2];
     f.box.y1 = w->cur[3];
-    f.col = *w->col;
+    f.col = w->color;
     TODrawScissorXYWH(0, 0, 0x1FF, 0x19F);
     func_001FA548(f.box.x0, f.box.y0, f.box.x1 - f.box.x0, f.box.y1 - f.box.y0);
     func_001F1D60(f.box.x0 + 12, f.box.y0 + 4, f.box.x1 - 12, f.box.y1 - 4);
     return 0;
 }
 
-int func_00209038(UiWidget *w)
+int func_00209038(MenuSlot *w)
 {
     w->target[0] += w->target[2] - 0x1FF;
     w->start[2] = 0x1FF;
@@ -432,7 +433,7 @@ int func_00209038(UiWidget *w)
     return 0;
 }
 
-int func_002090B8(UiWidget *w)
+int func_002090B8(MenuSlot *w)
 {
     w->target[2] = 0x1FF;
     w->target[0] = 0;
@@ -449,29 +450,29 @@ int func_002090B8(UiWidget *w)
     return 0;
 }
 
-int func_00209120(UiWidget *w)
+int func_00209120(MenuSlot *w)
 {
     w->cur[0] -= w->stepX;
     if (--w->timer <= 0) {
         w->timer = w->duration;
-        w->phase = 2;
-        w->result = w->onOpen;
+        w->state = 2;
+        w->update = w->onOpen;
         return 1;
     }
     return 0;
 }
 
-int func_00209170(void)
+int func_00209170(MenuSlot *window)
 {
     return 0;
 }
 
-int func_00209178(UiWidget *w)
+int func_00209178(MenuSlot *w)
 {
     w->cur[0] += w->stepX;
     if (--w->timer <= 0) {
-        w->phase = 4;
-        w->result = w->onClose;
+        w->state = 4;
+        w->update = w->onClose;
         return 1;
     }
     return 0;
@@ -479,12 +480,12 @@ int func_00209178(UiWidget *w)
 
 s32 func_002091C0(MenuSlot *s)
 {
-    s->w00 = 0;
-    s->fn[5] = func_002085E8;
+    s->active = 0;
+    s->update = func_002085E8;
     return 1;
 }
 
-int func_002091D8(UiWidget *w)
+int func_002091D8(MenuSlot *w)
 {
     UiFrame f;
 
@@ -492,34 +493,34 @@ int func_002091D8(UiWidget *w)
     f.box.y0 = w->cur[1];
     f.box.x1 = w->cur[2];
     f.box.y1 = w->cur[3];
-    f.col = *w->col;
+    f.col = w->color;
     TODrawScissorXYWH(0, 0, 0x1FF, 0x19F);
     func_001FA548(f.box.x0, f.box.y0, f.box.x1 - f.box.x0, f.box.y1 - f.box.y0);
     func_001F1D60(f.box.x0 + 12, f.box.y0 + 4, f.box.x1 - 12, f.box.y1 - 4);
     return 0;
 }
 
-int func_002092B8(UiWidget *w)
+int func_002092B8(MenuSlot *w)
 {
     w->cur[1] = 8;
     w->cur[2] = 0x1FF;
     w->cur[3] = 0x1C;
     w->cur[0] = 0;
-    w->col->r = 0x80;
-    w->col->g = 0x80;
-    w->col->b = 0x80;
-    w->col->a = 0x80;
+    w->color.r = 0x80;
+    w->color.g = 0x80;
+    w->color.b = 0x80;
+    w->color.a = 0x80;
     return 0;
 }
 
 s32 func_002092F0(MenuSlot *s)
 {
     s->state = 2;
-    s->fn[5] = func_002086A8;
+    s->update = func_002086A8;
     return 1;
 }
 
-int func_00209310(void)
+int func_00209310(MenuSlot *window)
 {
     return 0;
 }
@@ -527,19 +528,19 @@ int func_00209310(void)
 s32 func_00209318(MenuSlot *s)
 {
     s->state = 4;
-    s->fn[5] = func_00208730;
+    s->update = func_00208730;
     return 1;
 }
 
 s32 func_00209338(MenuSlot *s)
 {
-    s->w00 = 0;
+    s->active = 0;
     s->state = 0;
-    s->fn[5] = func_002085E8;
+    s->update = func_002085E8;
     return 1;
 }
 
-int _TODrawWindowHelp(UiWidget *w)
+int _TODrawWindowHelp(MenuSlot *w)
 {
     UiFrame f;
 
@@ -547,7 +548,7 @@ int _TODrawWindowHelp(UiWidget *w)
     f.box.y0 = w->cur[1];
     f.box.x1 = w->cur[2];
     f.box.y1 = w->cur[3];
-    f.col = *w->col;
+    f.col = w->color;
     TODrawScissorXYWH(0, 0, 0x1FF, 0x19F);
     ((int (*)(int, int, s16, s16, s16, int, int))TODrawMenuPlateXYWC2_Rfix)(0x10D, 0x10E, D_00324248, D_0032424A, D_0032424C, D_00324250, D_00324254);
     ((int (*)(int, int, s16, s16, s16, int, int))TODrawMenuPlateXYWC2_Rfix)(0xCE, 0xCF, D_0032425C, D_0032425E, D_00324260, 0x40000000, 0x40000000);

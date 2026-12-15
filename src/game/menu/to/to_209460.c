@@ -17,7 +17,7 @@ void func_0020B520(s16 *out);
 
 void func_00209460(s32 i)
 {
-    func_002EF0D0(D_0066B508[i], 0, 0x5C);
+    func_002EF0D0(D_0066B508[i], 0, sizeof(MenuSlot));
 }
 
 void TOSetExeWindowArea(int a)
@@ -35,9 +35,9 @@ void TOSetExeWindowArea(int a)
     }
 }
 
-void func_00209508(UiWidget *w)
+void func_00209508(MenuSlot *w)
 {
-    w->f06 = 0x1000;
+    w->progress = 0x1000;
     w->cur[0] = w->target[0];
     w->cur[1] = w->target[1];
     w->cur[2] = w->target[2];
@@ -53,45 +53,45 @@ void TOOpenWindow(int i)
 {
     MenuSlot *s = D_0066B508[i];
 
-    s->w00 = 1;
+    s->active = 1;
     s->state = 0;
-    s->fn[0](s);
+    s->init(s);
     s = D_0066B508[i];
     s->state = 1;
-    s->fn[5] = s->fn[1];
+    s->update = s->opening;
 }
 
 int TOControlWindow(int i)
 {
     MenuSlot *m = D_0066B508[i];
 
-    if (m->w00 == 0) {
+    if (m->active == 0) {
         return 0;
     }
-    return m->fn[5]();
+    return m->update(m);
 }
 
 int TOCloseWindow(int i)
 {
     MenuSlot *s = D_0066B508[i];
 
-    if (s->w00 != 0) {
+    if (s->active != 0) {
         s->state = 3;
-        s->fn[5] = s->fn[3];
+        s->update = s->closing;
     }
 }
 
 s16 func_00209630(s32 i)
 {
-    return D_0066B508[i]->w04;
+    return D_0066B508[i]->style;
 }
 
 void TODrawWindow(int i)
 {
     MenuSlot *s = D_0066B508[i];
 
-    if (s->w00 != 0) {
-        s->fn[6](s);
+    if (s->active != 0) {
+        s->draw(s);
     }
 }
 
@@ -110,7 +110,7 @@ int func_002096D0(int i, int v)
 {
     MenuSlot *s = D_0066B508[i];
 
-    s->w04 = v;
+    s->style = v;
     TOInitWindowCallBack(s);
 }
 
@@ -118,30 +118,30 @@ void func_002096F0(int i, int x, int y, int w, int h)
 {
     MenuSlot *m = D_0066B508[i];
 
-    m->w = w;
-    m->h = h;
-    m->x = x;
-    m->y = y;
-    m->x1 = x + w;
-    m->y1 = y + h;
+    m->width = w;
+    m->height = h;
+    m->target[0] = x;
+    m->target[1] = y;
+    m->target[2] = x + w;
+    m->target[3] = y + h;
 }
 
 void func_00209728(s32 i, s32 *x, s32 *y, s32 *w, s32 *h)
 {
     MenuSlot *s = D_0066B508[i];
 
-    *x = s->x;
-    *y = s->y;
-    *w = s->w;
-    *h = s->h;
+    *x = s->target[0];
+    *y = s->target[1];
+    *w = s->width;
+    *h = s->height;
 }
 
 void func_00209760(s32 i, u8 a, u8 b, u8 c, u8 d)
 {
-    D_0066B508[i]->b36 = a;
-    D_0066B508[i]->b37 = b;
-    D_0066B508[i]->b38 = c;
-    D_0066B508[i]->b39 = d;
+    D_0066B508[i]->color.r = a;
+    D_0066B508[i]->color.g = b;
+    D_0066B508[i]->color.b = c;
+    D_0066B508[i]->color.a = d;
 }
 
 extern u8 D_00324140[];
@@ -623,7 +623,7 @@ void func_0020A7B8(void)
     int i;
 
     for (i = 0; i < 8; i++) {
-        R4PT(i)->p10->w00 = 0;
+        R4PT(i)->p10->active = 0;
         R4PT(i)->p14->w00 = 0;
         R4PT(i)->input->b0 = 0;
         R4PT(i)->p10->state = 0;
@@ -643,7 +643,7 @@ void TOInitMessageWindow(int i)
     R4PT(i)->input = func_002043E8(i);
     func_002EF0D0(R4PT(i)->p10, 0, 0x5C);
     func_00204168(i);
-    R4PT(i)->p10->h2 = i;
+    R4PT(i)->p10->id = i;
     R4PT(i)->p14->id = i;
     D_0068F0A8[i]->w04 = -1;
     R4PT(i)->p14->handlePad = func_00207AA0;
@@ -664,7 +664,7 @@ void TOCloseMessageWindow(int i)
 
 void func_0020A948(int i)
 {
-    R4PT(i)->p10->w00 = 0;
+    R4PT(i)->p10->active = 0;
     R4PT(i)->p14->w00 = 0;
     R4PT(i)->input->b0 = 0;
     R4PT(i)->p10->state = 0;
@@ -785,7 +785,7 @@ void func_0020AE58(void)
     int i;
 
     for (i = 0; i < 8; i++) {
-        R4PT(i)->p10->w00 = 0;
+        R4PT(i)->p10->active = 0;
         R4PT(i)->p14->w00 = 0;
         R4PT(i)->input->b0 = 0;
         R4PT(i)->p10->state = 0;
@@ -816,7 +816,7 @@ void TOSetMessageWindowPosition(int i, int align, int x, int y)
     R4PT(i)->p14->h14 = x;
     R4PT(i)->p14->h16 = y;
 
-    k = R4PT(i)->p10->w04;
+    k = R4PT(i)->p10->style;
     tw = R4PT(i)->p14->w;
     th = R4PT(i)->p14->h;
     w = D_00323848[k].x + D_00323848[k].w;
@@ -883,7 +883,7 @@ void TOSetMessageWindowPositionRect(int i, int align, int x, int y, int w, int h
 int func_0020B238(int font, u8 *text)
 {
     s16 size[2];
-    int k = R4PT(font)->p10->w04;
+    int k = R4PT(font)->p10->style;
     s16 x = D_00323848[k].x + D_00323848[k].w;
     s16 y = D_00323848[k].y + D_00323848[k].h;
 
@@ -899,7 +899,7 @@ void func_0020B308(int id, int x, int y, int w, int h)
     if (TOGetMessageWindowMode() == 1) {
         func_00205A10(id, x, y, w, h);
     } else {
-        int k = R4PT(id)->p10->w04;
+        int k = R4PT(id)->p10->style;
         int dx = (s16)D_00323848[k].x;
         int dy = (s16)D_00323848[k].y;
 
