@@ -88,8 +88,8 @@ int MsRegistCommandCue(int id, BattleCommand *p, int a, int b, int c)
         e->sub = c;
         e->f4 = 0;
         e->actionIndex = 0;
-        e->pad5[0] = 0;
-        e->pad5[1] = a;
+        e->reflectStep = 0;
+        e->f6 = a;
         e->id = id;
         MsUseItem(id, p, -1);
         D_003172F0.commandQueue.count = n + 1;
@@ -154,8 +154,8 @@ int MsInsertCommandCue(int id, u8 *p, int a, int b, int c, int d, int e)
         ent->sub = c;
         ent->f4 = d;
         ent->actionIndex = 0;
-        ent->pad5[0] = 0;
-        ent->pad5[1] = a;
+        ent->reflectStep = 0;
+        ent->f6 = a;
         ent->id = id;
         MsUseItem(id, (BattleCommand *)p, -1);
         D_003172F0.commandQueue.count = n + 1;

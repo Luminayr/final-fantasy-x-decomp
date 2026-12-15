@@ -524,28 +524,28 @@ int MsDeathYoujinbou(int a) {
 
 void MsStoneInit(void)
 {
-    D_003172F0.f213A = 0;
-    D_003172F0.f213B = 0;
-    D_003172F0.f213C = 0;
-    D_003172F0.f203C = 0;
-    D_003172F0.f213D = 0;
+    D_003172F0.effects.bytes.stoneEnabled = 0;
+    D_003172F0.effects.bytes.stoneCount = 0;
+    D_003172F0.effects.bytes.stoneActive = 0;
+    D_003172F0.stoneStartedMask = 0;
+    D_003172F0.effects.bytes.stoneMoves = 0;
 }
 
 int MsStoneRegist(int id) {
     int r = 1;
     int i;
-    for (i = 0; i < D_003172F0.f213B; i++) {
-        if (D_003172F0.f2080[i] == id) {
+    for (i = 0; i < D_003172F0.effects.bytes.stoneCount; i++) {
+        if (D_003172F0.stoneQueue[i] == id) {
             r = 0;
             break;
         }
     }
-    if ((D_003172F0.f203C >> id) & 1) {
+    if ((D_003172F0.stoneStartedMask >> id) & 1) {
         r = 0;
     }
-    if (r != 0 && D_003172F0.f213B < 0x1F) {
-        D_003172F0.f2080[D_003172F0.f213B] = id;
-        D_003172F0.f213B++;
+    if (r != 0 && D_003172F0.effects.bytes.stoneCount < BATTLE_STONE_CAPACITY) {
+        D_003172F0.stoneQueue[D_003172F0.effects.bytes.stoneCount] = id;
+        D_003172F0.effects.bytes.stoneCount++;
     }
     return r;
 }
@@ -556,20 +556,20 @@ int func_001E5FF8(void) {
     int i;
     int k;
 
-    if (D_003172F0.f213B > 0 && D_003172F0.f213A != 0) {
+    if (D_003172F0.effects.bytes.stoneCount > 0 && D_003172F0.effects.bytes.stoneEnabled != 0) {
         r = 1;
-        while (D_003172F0.f213C < 3) {
-            i = D_003172F0.f2080[0];
-            D_003172F0.f203C |= 1 << i;
-            D_003172F0.f213B--;
+        while (D_003172F0.effects.bytes.stoneActive < BATTLE_STONE_CONCURRENT) {
+            i = D_003172F0.stoneQueue[0];
+            D_003172F0.stoneStartedMask |= 1 << i;
+            D_003172F0.effects.bytes.stoneCount--;
             g = &D_003172F0; /* DEBT(FAKE): alias only steers the base register of the loop tests */
-            for (k = 0; k < D_003172F0.f213B; k++) {
-                D_003172F0.f2080[k] = D_003172F0.f2080[k + 1];
+            for (k = 0; k < D_003172F0.effects.bytes.stoneCount; k++) {
+                D_003172F0.stoneQueue[k] = D_003172F0.stoneQueue[k + 1];
             }
             if (MsDeathEffectStart(i, 7)) {
-                D_003172F0.f213C++;
+                D_003172F0.effects.bytes.stoneActive++;
             }
-            if (g->f213B <= 0) {
+            if (g->effects.bytes.stoneCount <= 0) {
                 break;
             }
         }
@@ -579,12 +579,12 @@ int func_001E5FF8(void) {
 
 int MsStoneEffectCheck(void)
 {
-    return D_003172F0.f213B + D_003172F0.f213C;
+    return D_003172F0.effects.bytes.stoneCount + D_003172F0.effects.bytes.stoneActive;
 }
 
 void MsStoneMove(int a, BtlChr *c)
 {
-    D_003172F0.f213D++;
+    D_003172F0.effects.bytes.stoneMoves++;
     MsSetMotion(a, 0x4F, 1, 0, 1, 0, 0);
 }
 
@@ -869,9 +869,9 @@ int func_001E6A40(void) {
         D_003172F0.f15 = 0;
     }
     if (D_003172F0.f2114 >= 0 || D_003172F0.f2100 != 0 || D_003172F0.f2108 != 0 || D_003172F0.commandQueue.count != 0 || D_003172F0.f2074 != 0) {
-        D_003172F0.f2138 = -1;
+        D_003172F0.effects.bytes.actorId = -1;
         ret = 0;
-        D_003172F0.f2139 = 0xDE;
+        D_003172F0.effects.bytes.effectId = 0xDE;
         if (D_003172F0.f3B != 0) {
             func_002EF240(D_0056FAD0, D_003172F0.f2114, D_003172F0.f2100, D_003172F0.f2108, D_003172F0.commandQueue.count);
         }
@@ -881,15 +881,15 @@ int func_001E6A40(void) {
             int hit = 0;
 
             if (c->fA88 != 0 && (c->f1C8 != 0 || c->fF2 != 0 || c->effectState != 0)) {
-                D_003172F0.f2139 = 0xDF;
-                D_003172F0.f2138 = i;
+                D_003172F0.effects.bytes.effectId = 0xDF;
+                D_003172F0.effects.bytes.actorId = i;
                 if (D_003172F0.f3B != 0) {
                     func_002EF240(D_0056FAF0, i, c->f1C8, c->fF2, c->effectState);
                 }
                 hit = 1;
             } else if (c->f10 != 0 && (c->fF6 != 0 || c->fAB0 != 0)) {
-                D_003172F0.f2139 = 0xDD;
-                D_003172F0.f2138 = i;
+                D_003172F0.effects.bytes.effectId = 0xDD;
+                D_003172F0.effects.bytes.actorId = i;
                 if (D_003172F0.f3B != 0) {
                     func_002EF240(D_0056FB18, i, c->fF6, c->fAB0);
                 }

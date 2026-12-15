@@ -3,7 +3,6 @@
 #define func_001E2560 _hdr_func_001E2560
 #define MsMessageCueRegist _hdr_MsMessageCueRegist
 #define MsLimitUp _hdr_MsLimitUp
-#define D_003172F0 _hdr_D_003172F0
 #include "common.h"
 #include "ffx/g3.h"
 #include "ffx/q4.h"
@@ -15,29 +14,9 @@
 #undef func_001E2560
 #undef MsMessageCueRegist
 #undef MsLimitUp
-#undef D_003172F0
 
 int MsMessageCueRegist(int a, int b, int c, int d, int e);
 int MsSetSaveCommand(int a, int b, int c);
-
-typedef struct {
-    u8 pad0[0x14];
-    s8 f14;
-    u8 pad15[0x1752 - 0x15];
-    u8 f1752;
-    u8 pad1753[0x175B - 0x1753];
-    u8 f175B;
-    u8 pad175C[0x207A - 0x175C];
-    u16 h207A;
-    u8 pad207C[0x2115 - 0x207C];
-    u8 f2115;
-    u8 pad2116[0x2133 - 0x2116];
-    s8 f2133;
-    u8 pad2134[0x213E - 0x2134];
-    u8 f213E;
-} GameStateLocal;
-
-extern GameStateLocal D_003172F0;
 
 int func_001E2360(void) {
     int i;
@@ -51,7 +30,7 @@ int func_001E2360(void) {
 }
 
 void MsLimitTypeProcess(void) {
-    register GameStateLocal *g __asm__("s0") = &D_003172F0;
+    register GameState *g __asm__("s0") = &D_003172F0; /* DEBT(REG): retain the game state in s0 across the party scan. */
     int flag;
     int i;
     int j;
@@ -81,12 +60,12 @@ void MsLimitTypeProcess(void) {
                 p->v88 = m;
             }
         }
-        cmd = D_003172F0.h207A;
+        cmd = D_003172F0.limitCommand;
         if (cmd != 0) {
             flag = 1;
             if (MsMessageCueRegist(6, 0, cmd, 0x1E, 0x32) != 0) {
                 MsSetSaveCommand(0, cmd, 1);
-                D_003172F0.h207A = 0;
+                D_003172F0.limitCommand = 0;
             }
         }
         if (flag == 0) {
@@ -114,7 +93,7 @@ int func_001E2560(int id) {
             u16 cmd = D_00320068[i];
             if (MsGetSaveCommand(id, cmd) == 0 && ((SaveDataE2560 *)&D_003194D0)->f3DAC >= D_00320070[i]) {
                 r = 1;
-                D_003172F0.h207A = cmd;
+                D_003172F0.limitCommand = cmd;
                 D_003172F0.f175B = 1;
             }
         }
@@ -123,7 +102,7 @@ int func_001E2560(int id) {
 }
 
 int func_001E2658(int i, int k, int force) {
-    GameStateLocal *g = &D_003172F0;
+    GameState *g = &D_003172F0;
     int r = 0;
     BtlChr *c;
     s32 bits;
@@ -808,7 +787,7 @@ int func_001E3698(int id, BtlChr *chr, int flag, int unused)
             hits[i] = 0;
         }
         rlist = MsGetTargetRandomList(id, &rand_cnt, 1);
-        D_003172F0.f213E = rand_cnt;
+        D_003172F0.effects.bytes.randomTargetCount = rand_cnt;
         for (i = 0; i < rand_cnt; i++) {
             u8 tid = rlist[i];
             r = recs[tid];

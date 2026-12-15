@@ -2377,7 +2377,8 @@ typedef struct BattleCommand {
     u8 actionIndex;
     u8 actionCount;
     u8 f4;
-    u8 pad5[2];
+    u8 reflectStep;
+    u8 f6;
     u8 f7;
     BattleAction actions[4];
 } BattleCommand;
@@ -3780,6 +3781,26 @@ typedef struct BattleEncounterTable {
     BattleEncounterGroup groups[0]; /* Only the first group has a fixed offset. */
 } BattleEncounterTable;
 
+/* Queue insertion rejects duplicates and stops at 31 character IDs. */
+enum { BATTLE_STONE_CAPACITY = 31, BATTLE_STONE_CONCURRENT = 3 };
+
+typedef union BattleEffectState {
+    struct {
+        s8 actorId;
+        u8 effectId;
+        s8 stoneEnabled;
+        s8 stoneCount;
+        s8 stoneActive;
+        s8 stoneMoves;
+        u8 randomTargetCount;
+        s8 f213F;
+    } bytes;
+    u64 packed;
+} BattleEffectState;
+
+/* Command dispatch waits for both queued stone effects and stone motions. */
+#define BATTLE_STONE_BUSY_MASK ((0xFFULL << 24) | (0xFFULL << 40))
+
 /* Game/system work area at D_003172F0 (0x2148 bytes).
    DEBT(NAME): was "SysCfg" (w4) and "GameState" (w5) for the same global; merged. Member names are offset
    placeholders. Many small globals between 0x3172F0 and 0x319438 (D_00317304, D_0031731C, ...) alias members of it. */
@@ -3827,7 +3848,8 @@ typedef struct GameState {
     u8 pad45[3];
     s8 f48;
     u8 f49;
-    u8 pad4A[2];
+    s8 f4A;
+    u8 pad4B;
     s8 f4C;
     s8 forcePartyHpOne, forceMonsterHpOne;
     s8 f4F;
@@ -3951,7 +3973,7 @@ typedef struct GameState {
     s32 f2030;
     u32 w2034;
     u32 w2038;
-    s32 f203C;
+    s32 stoneStartedMask;
     s32 f2040;
     CmdEnt f2044[4]; /* ring of queued commands, head f2075, count f2074 */
     u8 f2074;
@@ -3959,10 +3981,10 @@ typedef struct GameState {
     s8 f2076;
     s8 f2077;
     u16 h2078;
-    s16 f207A;
+    u16 limitCommand;
     u8 pad207C[2];
     s16 f207E;
-    s32 f2080[31]; /* DEBT(TYPE): length guessed from the gap up to f20FE */
+    s32 stoneQueue[BATTLE_STONE_CAPACITY];
     s8 f20FC;
     s8 f20FD;
     s8 f20FE;
@@ -3994,7 +4016,7 @@ typedef struct GameState {
     s8 f2119;
     s8 f211A;
     u8 defeatedMonsters;
-    s8 f211C, f211D;
+    u8 f211C, f211D;
     u8 pad211E;
     s8 f211F;
     u8 pad2120;
@@ -4019,20 +4041,13 @@ typedef struct GameState {
     s8 suppressInputCue;
     s8 f2136;
     s8 effectFadeStep;
-    s8 f2138;
-    u8 f2139;
-    s8 f213A;
-    s8 f213B;
-    s8 f213C;
-    s8 f213D; /* stone counter (MsStoneMove) */
-    u8 pad213E[1];
-    s8 f213F;
+    BattleEffectState effects;
     s8 f2140;
     s8 f2141, f2142;
     s8 f2143;
     s8 f2144;
     u8 doublecastActions;
-    s8 f2146;
+    u8 pendingCameraRequest;
     u8 f2147;
 } GameState;
 

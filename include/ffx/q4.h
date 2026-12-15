@@ -28,8 +28,6 @@ extern u8 D_00319415;
 extern u8 D_00663280;
 extern u8 D_00663281;
 
-typedef struct Q4Obj176 { u8 pad[0x176]; u8 f176; } Q4Obj176;
-
 extern s32 D_00662660[];
 extern float D_00663200[];
 extern s32 D_00663240[];

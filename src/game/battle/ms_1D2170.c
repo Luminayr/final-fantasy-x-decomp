@@ -111,8 +111,8 @@ int func_001D2420(int id, BtlChr *c) {
                 func_001B6790(i, pos2);
                 if (func_001AC348(pos1, pos2) < w) {
                     r = 0;
-                    D_003172F0.f2138 = i;
-                    D_003172F0.f2139 = 0xFC;
+                    D_003172F0.effects.bytes.actorId = i;
+                    D_003172F0.effects.bytes.effectId = 0xFC;
                     break;
                 }
             }

@@ -620,17 +620,17 @@ void MsBattleExe(int flag, int field, int enc, int grp)
     D_003172F0.musicLowered = 0;
     D_003172F0.suppressInputCue = 0;
     D_003172F0.f2136 = 0;
-    D_003172F0.f2138 = 0;
-    D_003172F0.f2139 = 0;
-    D_003172F0.f213F = 0;
+    D_003172F0.effects.bytes.actorId = 0;
+    D_003172F0.effects.bytes.effectId = 0;
+    D_003172F0.effects.bytes.f213F = 0;
     D_003172F0.f2142 = 1;
     D_003172F0.f2140 = 0;
     D_003172F0.f2141 = 0;
     D_003172F0.f2143 = 0;
     D_003172F0.f2144 = 0;
     D_003172F0.doublecastActions = 0;
-    D_003172F0.f2146 = 0;
-    D_003172F0.f207A = 0;
+    D_003172F0.pendingCameraRequest = 0;
+    D_003172F0.limitCommand = 0;
     if (FFXGetLang() == 5) {
         D_003172F0.f207E = 0x2C8;
     } else {

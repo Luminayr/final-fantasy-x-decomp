@@ -663,7 +663,7 @@ void MsRelife(int id, BtlChr *c, int full) {
     c->params.f3C0 = 0;
     c->params.f3C1 = 0;
     c->params.statusFlags &= ~1;
-    D_003172F0.f203C &= ~(1 << id);
+    D_003172F0.stoneStartedMask &= ~(1 << id);
     func_001B7518(&c->chr, c->f19C);
     MsSetEscapeFlag(id, c, 0);
     c->f109 = 0;

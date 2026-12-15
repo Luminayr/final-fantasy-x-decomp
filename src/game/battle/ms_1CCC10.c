@@ -450,22 +450,10 @@ void func_001CD8A0(int a, BtlChr *c) {
 int MsLimitTypeStatusCheck(int id, BtlChr *c, int tid, BtlChr *t, int a, int b);
 int MsStatusEffectReflect(int tid);
 
-typedef struct {
-    u8 id, sub, f2, f3, f4;
-    u8 pad5[2];
-    u8 f7;
-    struct {
-        u16 h0, h2;
-        u8 pad4[4];
-        s32 targets;
-        s32 fC;
-    } f8[4];
-} BattleCommand_View;
-
 void func_001CD900(int id, BtlChr *c) {
     if (c->fACD == 0) {
-        BattleCommand_View *cmd = (BattleCommand_View *)MsGetChrCommand(id);
-        s32 mask = cmd->f8[cmd->f2].fC;
+        BattleCommand *cmd = MsGetChrCommand(id);
+        s32 mask = cmd->actions[cmd->actionIndex].result;
         int flag = 0;
         int i;
 
@@ -474,7 +462,7 @@ void func_001CD900(int id, BtlChr *c) {
         }
         if (flag != 0) {
             if (mask != 0) {
-                switch (cmd->pad5[0]) {
+                switch (cmd->reflectStep) {
                 case 0:
                     for (i = 0; i < 0x1F; i++) {
                         if ((mask >> i) & 1) {
@@ -485,7 +473,7 @@ void func_001CD900(int id, BtlChr *c) {
                             MsRegSEplay2(i, 0x3B);
                         }
                     }
-                    cmd->pad5[0] = 1;
+                    cmd->reflectStep = 1;
                     break;
                 case 1: {
                     int count = 0;
@@ -497,7 +485,7 @@ void func_001CD900(int id, BtlChr *c) {
                         }
                     }
                     if (count == 0) {
-                        cmd->pad5[0] = 2;
+                        cmd->reflectStep = 2;
                         c->fACD = 1;
                         if (c->deferEffectCamera == 0) {
                             func_001CD8A0(id, c);
@@ -668,8 +656,8 @@ void MsEffectTerminate(int arg) {
         break;
     case 15:
         if (c->fB7 != 0 && c->fF6 != 0) {
-            if (D_003172F0.f213C != 0) {
-                D_003172F0.f213C--;
+            if (D_003172F0.effects.bytes.stoneActive != 0) {
+                D_003172F0.effects.bytes.stoneActive--;
             }
             c->fB7 = 0;
             c->fAD7 = 1;
@@ -750,8 +738,8 @@ int MsEffectCheckMotion(int arg) {
     BtlChr *c = MsGetChr(id);
     if (c->chr == 0 || c->fC0 == 0) return -1;
     if (Ch_GetWaitMotion(c->chr) != 0) {
-        D_003172F0.f2138 = id;
-        D_003172F0.f2139 = c->fB0;
+        D_003172F0.effects.bytes.actorId = id;
+        D_003172F0.effects.bytes.effectId = c->fB0;
         return 0;
     }
     return -1;
@@ -761,8 +749,8 @@ int MsEffectCheckMotion2(int arg) {
     u8 id = arg;
     BtlChr *c = MsGetChr(id);
     if (c->chr == 0 || c->fC0 == 0 || Ch_GetWaitMotion(c->chr) == 0 || c->fF4 != 0) return -1;
-    D_003172F0.f2138 = id;
-    D_003172F0.f2139 = c->fB0;
+    D_003172F0.effects.bytes.actorId = id;
+    D_003172F0.effects.bytes.effectId = c->fB0;
     return 0;
 }
 

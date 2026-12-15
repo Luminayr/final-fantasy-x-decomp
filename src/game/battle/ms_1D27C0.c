@@ -23,9 +23,9 @@ int MsCheckStartEffect(int id, int mask) {
         if ((mask >> i) & 1) {
             BtlChr *c = MsGetChr(i);
             if ((id != i && c->f1C8 != 0) || c->fF6 != 0) {
-                D_003172F0.f2138 = id;
+                D_003172F0.effects.bytes.actorId = id;
                 n++;
-                D_003172F0.f2139 = 0xFF;
+                D_003172F0.effects.bytes.effectId = 0xFF;
             }
         }
     }

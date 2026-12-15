@@ -705,8 +705,8 @@ int func_001B0FE8(void) {
 
     for (i = 0; i < 31; i++) {
         if (MsGetChr(i)->fF3 != 0) {
-            g->f2138 = i;
-            g->f2139 = 0xD0;
+            g->effects.bytes.actorId = i;
+            g->effects.bytes.effectId = 0xD0;
             return -1;
         }
     }
