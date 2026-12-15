@@ -12,11 +12,8 @@
 #include "ffx/v6.h"
 #include "ffx/g4.h"
 
-void func_0027BC40(ParticleScrollKey *s, ParticleScrollWork *d) {
-    d->uv.u = s->delta.u;
-    d->src = s;
-    d->uv.v = s->delta.v;
-    d->uv.vu = d->uv.au = d->uv.vv = d->uv.av = 0.0f;
+void func_0027BC40(const ParticleScrollKey *s, ParticleScrollWork *d) {
+    PARTICLE_START_SCROLL(d, s);
 }
 
 void func_0027BC70(ScriptWork *base, T6_PrEnt *ctx) {
@@ -28,7 +25,7 @@ void func_0027BC70(ScriptWork *base, T6_PrEnt *ctx) {
 void func_0027BC88(ScriptWork *base, T6_PrEnt *ctx) {
     ParticleScrollWork *w = SLOT_WORK(ParticleScrollWork, base, ctx, 2);
 
-    w->uv.vu = w->uv.au = w->uv.vv = w->uv.av = 0.0f;
+    PARTICLE_STOP_SCROLL(w);
 }
 
 void func_0027BCB0(void) {
@@ -38,7 +35,7 @@ extern u8 *D_006A3BCC;
 extern void *D_00303550;
 
 
-void func_0027BCB8(ScriptWork *base, ParticleScrollKey *k, T6_PrEnt *ctx)
+void func_0027BCB8(ScriptWork *base, const ParticleScrollKey *k, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     float mat[16] __attribute__((aligned(16)));
@@ -46,15 +43,15 @@ void func_0027BCB8(ScriptWork *base, ParticleScrollKey *k, T6_PrEnt *ctx)
     OmdH *mdl;
 
     w = SLOT_WORK(ParticleScrollWork, base, ctx, 2);
-    if (k->resIdx == 0xFFFF) {
+    if (k->motion.resIdx == 0xFFFF) {
         return;
     }
-    mdl = D_006A3924->res[k->resIdx].shape;
+    mdl = D_006A3924->res[k->motion.resIdx].shape;
     if (w->src == 0) {
         func_0027BC40(k, w);
     }
     if (D_006A3BC4 == 0) {
-        ADVANCE_PARTICLE_UV(w, k, k->triggerTime == (u32)base->frameTime);
+        ADVANCE_PARTICLE_UV(w, &k->motion, base);
     }
     MMI_MUL_COLOR(draw.color.channel, SLOT_WORK(ParticleColor16, base, ctx, 0), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
@@ -112,11 +109,8 @@ void func_0027BCB8(ScriptWork *base, ParticleScrollKey *k, T6_PrEnt *ctx)
     D_006A3BCC = op1_md_draw(mdl, &draw);
 }
 
-void func_0027C028(ParticleScrollKey *s, ParticleScrollWork *d) {
-    d->uv.u = s->delta.u;
-    d->src = s;
-    d->uv.v = s->delta.v;
-    d->uv.vu = d->uv.au = d->uv.vv = d->uv.av = 0.0f;
+void func_0027C028(const ParticleScrollKey *s, ParticleScrollWork *d) {
+    PARTICLE_START_SCROLL(d, s);
 }
 
 void func_0027C058(ScriptWork *base, T6_PrEnt *ctx) {
@@ -128,7 +122,7 @@ void func_0027C058(ScriptWork *base, T6_PrEnt *ctx) {
 void func_0027C070(ScriptWork *base, T6_PrEnt *ctx) {
     ParticleScrollWork *w = SLOT_WORK(ParticleScrollWork, base, ctx, 2);
 
-    w->uv.vu = w->uv.au = w->uv.vv = w->uv.av = 0.0f;
+    PARTICLE_STOP_SCROLL(w);
 }
 
 void func_0027C098(void) {
@@ -136,7 +130,7 @@ void func_0027C098(void) {
 
 extern u8 D_006A3960[];
 
-void func_0027C0A0(ScriptWork *base, ParticleScrollKey *k, T6_PrEnt *ctx)
+void func_0027C0A0(ScriptWork *base, const ParticleScrollKey *k, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     float mat0[16] __attribute__((aligned(16)));
@@ -147,15 +141,15 @@ void func_0027C0A0(ScriptWork *base, ParticleScrollKey *k, T6_PrEnt *ctx)
     OmdH *mdl;
 
     w = SLOT_WORK(ParticleScrollWork, base, ctx, 2);
-    if (k->resIdx == 0xFFFF) {
+    if (k->motion.resIdx == 0xFFFF) {
         return;
     }
-    mdl = D_006A3924->res[k->resIdx].shape;
+    mdl = D_006A3924->res[k->motion.resIdx].shape;
     if (w->src == 0) {
         func_0027C028(k, w);
     }
     if (D_006A3BC4 == 0) {
-        ADVANCE_PARTICLE_UV(w, k, k->triggerTime == (u32)base->frameTime);
+        ADVANCE_PARTICLE_UV(w, &k->motion, base);
     }
     MMI_MUL_COLOR(draw.color.channel, SLOT_WORK(ParticleColor16, base, ctx, 0), ppvMng->scale);
     if (draw.color.channel[3] == 0) {

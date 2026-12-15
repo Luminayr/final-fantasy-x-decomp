@@ -6,9 +6,7 @@
 /* In this variant the 0x100 switch precedes the matrix switch.
  * A low byte of 0xff selects the model's default draw ID. */
 typedef struct ParticleScrollKey {
-    u32 triggerTime;
-    u32 resIdx;
-    ParticleUvMotion delta;
+    ParticleModelUv motion;
     union {
         u16 value;
         u8 low;
@@ -22,14 +20,26 @@ typedef struct ParticleScrollKey {
 } ParticleScrollKey;
 
 typedef struct ParticleScrollWork {
-    ParticleScrollKey *src;
+    const ParticleScrollKey *src;
     ParticleUvMotion uv;
 } ParticleScrollWork;
 
 extern double func_002E8D40(double, double);
 
-#define ADVANCE_PARTICLE_UV(work, key, triggered) { \
-    if (triggered) { \
+/* Loop resets retain the current texture coordinates. */
+#define PARTICLE_STOP_SCROLL(w) \
+    ((w)->uv.vu = (w)->uv.au = (w)->uv.vv = (w)->uv.av = 0.0f)
+
+/* Set the starting coordinates once. Later keys change only the rates. */
+#define PARTICLE_START_SCROLL(w, key) { \
+    (w)->uv.u = (key)->motion.delta.u; \
+    (w)->src = (key); \
+    (w)->uv.v = (key)->motion.delta.v; \
+    PARTICLE_STOP_SCROLL(w); \
+}
+
+#define ADVANCE_PARTICLE_UV(work, key, base) { \
+    if ((key)->triggerTime == (base)->frameTime) { \
         (work)->uv.vu += (key)->delta.vu; \
         (work)->uv.au += (key)->delta.au; \
         (work)->uv.vv += (key)->delta.vv; \

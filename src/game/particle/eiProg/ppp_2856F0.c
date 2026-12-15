@@ -207,6 +207,25 @@ void func_00285EA8(ScriptWork *base, T6_PrEnt *ctx) {
     w->acceleration = 0.0f;
 }
 
+#define RESET_FADE_UV(w) \
+    ((w)->fade.value = (w)->fade.velocity = (w)->fade.acceleration = \
+        (w)->uv.u = (w)->uv.vu = (w)->uv.au = (w)->uv.v = (w)->uv.vv = (w)->uv.av = 0.0f)
+
+#define STEP_FADE_UV(w, key, base) { \
+    (w)->fade.velocity += (w)->fade.acceleration; \
+    (w)->fade.value += (w)->fade.velocity; \
+    (w)->uv.vu += (w)->uv.au; \
+    (w)->uv.u += (w)->uv.vu; \
+    (w)->uv.vv += (w)->uv.av; \
+    (w)->uv.v += (w)->uv.vv; \
+    if ((base)->frameTime == (key)->gradient.triggerTime) { \
+        (w)->fade.value += (key)->gradient.delta.value; \
+        (w)->fade.velocity += (key)->gradient.delta.velocity; \
+        (w)->fade.acceleration += (key)->gradient.delta.acceleration; \
+        PARTICLE_ADD_UV_MOTION(&(w)->uv, &(key)->delta); \
+    } \
+}
+
 void func_00285EC8(ScriptWork *base, PppTexFadeUvParam *key, T6_PrEnt *ctx) {
     ParticleFadeUvWork *w;
     s32 id;
@@ -217,23 +236,7 @@ void func_00285EC8(ScriptWork *base, PppTexFadeUvParam *key, T6_PrEnt *ctx) {
 
     w = SLOT_WORK(ParticleFadeUvWork, base, ctx, 2);
     if (D_006A3BC4 == 0) {
-        w->fade.velocity += w->fade.acceleration;
-        w->fade.value += w->fade.velocity;
-        w->uv.vu += w->uv.au;
-        w->uv.u += w->uv.vu;
-        w->uv.vv += w->uv.av;
-        w->uv.v += w->uv.vv;
-        if (base->frameTime == key->gradient.triggerTime) {
-            w->fade.value += key->gradient.delta.value;
-            w->fade.velocity += key->gradient.delta.velocity;
-            w->fade.acceleration += key->gradient.delta.acceleration;
-            w->uv.u += key->delta.u;
-            w->uv.vu += key->delta.vu;
-            w->uv.au += key->delta.au;
-            w->uv.v += key->delta.v;
-            w->uv.vv += key->delta.vv;
-            w->uv.av += key->delta.av;
-        }
+        STEP_FADE_UV(w, key, base);
     }
     id = key->gradient.resIdx;
     if (id != 0xFFFF) {
@@ -254,8 +257,7 @@ void func_00286110(ScriptWork *base, T6_PrEnt *ctx)
 {
     ParticleFadeUvWork *w = SLOT_WORK(ParticleFadeUvWork, base, ctx, 2);
 
-    w->fade.value = w->fade.velocity = w->fade.acceleration =
-        w->uv.u = w->uv.vu = w->uv.au = w->uv.v = w->uv.vv = w->uv.av = 0.0f;
+    RESET_FADE_UV(w);
 }
 
 
@@ -319,23 +321,7 @@ void func_00286368(ScriptWork *base, PppTexFadeUvParam *key, T6_PrEnt *ctx) {
 
     w = SLOT_WORK(ParticleFadeUvWork, base, ctx, 2);
     if (D_006A3BC4 == 0) {
-        w->fade.velocity += w->fade.acceleration;
-        w->fade.value += w->fade.velocity;
-        w->uv.vu += w->uv.au;
-        w->uv.u += w->uv.vu;
-        w->uv.vv += w->uv.av;
-        w->uv.v += w->uv.vv;
-        if (base->frameTime == key->gradient.triggerTime) {
-            w->fade.value += key->gradient.delta.value;
-            w->fade.velocity += key->gradient.delta.velocity;
-            w->fade.acceleration += key->gradient.delta.acceleration;
-            w->uv.u += key->delta.u;
-            w->uv.vu += key->delta.vu;
-            w->uv.au += key->delta.au;
-            w->uv.v += key->delta.v;
-            w->uv.vv += key->delta.vv;
-            w->uv.av += key->delta.av;
-        }
+        STEP_FADE_UV(w, key, base);
     }
     id = key->gradient.resIdx;
     if (id != 0xFFFF) {
@@ -363,8 +349,7 @@ void func_002865F0(ScriptWork *base, T6_PrEnt *ctx)
 {
     ParticleFadeUvWork *w = SLOT_WORK(ParticleFadeUvWork, base, ctx, 2);
 
-    w->fade.value = w->fade.velocity = w->fade.acceleration =
-        w->uv.u = w->uv.vu = w->uv.au = w->uv.v = w->uv.vv = w->uv.av = 0.0f;
+    RESET_FADE_UV(w);
 }
 
 typedef struct {

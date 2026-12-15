@@ -12,11 +12,8 @@
 #include "ffx/u4.h"
 #include "ffx/v6.h"
 
-void func_00278C40(ParticleScrollKey *s, ParticleScrollWork *d) {
-    d->uv.u = s->delta.u;
-    d->src = s;
-    d->uv.v = s->delta.v;
-    d->uv.vu = d->uv.au = d->uv.vv = d->uv.av = 0.0f;
+void func_00278C40(const ParticleScrollKey *s, ParticleScrollWork *d) {
+    PARTICLE_START_SCROLL(d, s);
 }
 
 void func_00278C70(ScriptWork *base, T6_PrEnt *ctx) {
@@ -28,7 +25,7 @@ void func_00278C70(ScriptWork *base, T6_PrEnt *ctx) {
 void func_00278C88(ScriptWork *base, T6_PrEnt *ctx) {
     ParticleScrollWork *w = SLOT_WORK(ParticleScrollWork, base, ctx, 2);
 
-    w->uv.vu = w->uv.au = w->uv.vv = w->uv.av = 0.0f;
+    PARTICLE_STOP_SCROLL(w);
 }
 
 void func_00278CB0(void) {
@@ -38,7 +35,7 @@ extern u8 *D_006A3BCC;
 extern void *D_00303550;
 
 
-void func_00278CB8(ScriptWork *base, ParticleScrollKey *k, T6_PrEnt *ctx)
+void func_00278CB8(ScriptWork *base, const ParticleScrollKey *k, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     float mat[16] __attribute__((aligned(16)));
@@ -46,15 +43,15 @@ void func_00278CB8(ScriptWork *base, ParticleScrollKey *k, T6_PrEnt *ctx)
     OmdH *mdl;
 
     w = SLOT_WORK(ParticleScrollWork, base, ctx, 2);
-    if (k->resIdx == 0xFFFF) {
+    if (k->motion.resIdx == 0xFFFF) {
         return;
     }
-    mdl = D_006A3924->res[k->resIdx].shape;
+    mdl = D_006A3924->res[k->motion.resIdx].shape;
     if (w->src == 0) {
         func_00278C40(k, w);
     }
     if (D_006A3BC4 == 0) {
-        ADVANCE_PARTICLE_UV(w, k, k->triggerTime == (u32)base->frameTime);
+        ADVANCE_PARTICLE_UV(w, &k->motion, base);
     }
     MMI_MUL_COLOR(draw.color.channel, SLOT_WORK(ParticleColor16, base, ctx, 0), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
@@ -303,32 +300,31 @@ void func_00279558(ScriptWork *base, ParticleFloatVectorKey *k, T6_PrEnt *ctx)
 }
 
 typedef struct TextureMotionKey {
-    u32 frame, id;
-    ParticleUvMotion delta;
+    ParticleModelUv motion;
     u8 billboard, animate, animId, frameDelay;
     u16 drawId;
     u8 mode, flag200, flag100, flag2000;
 } TextureMotionKey;
 
 typedef struct TextureMotionWork {
-    TextureMotionKey *src;
+    const TextureMotionKey *src;
     ParticleUvMotion uv;
     u8 scrolling;
     ParticleTextureCursor animation;
 } TextureMotionWork;
 
-void func_00279600(TextureMotionKey *s, TextureMotionWork *d)
+void func_00279600(const TextureMotionKey *s, TextureMotionWork *d)
 {
     OmdH *shape;
     W3ImgPair *h;
 
-    shape = D_006A3924->res[s->id].shape;
-    d->uv.u = s->delta.u;
-    d->uv.v = s->delta.v;
-    d->uv.vu = d->uv.au = d->uv.vv = d->uv.av = 0.0f;
+    shape = D_006A3924->res[s->motion.resIdx].shape;
+    d->uv.u = s->motion.delta.u;
+    d->uv.v = s->motion.delta.v;
+    PARTICLE_STOP_SCROLL(d);
     d->scrolling = 0;
     d->src = s;
-    if (s->delta.vu != 0.0f || s->delta.au != 0.0f || s->delta.vv != 0.0f || s->delta.av != 0.0f) {
+    if (s->motion.delta.vu != 0.0f || s->motion.delta.au != 0.0f || s->motion.delta.vv != 0.0f || s->motion.delta.av != 0.0f) {
         d->scrolling = 1;
     }
     d->animation.elapsed = s->frameDelay;
@@ -351,7 +347,7 @@ void func_00279728(ScriptWork *base, T6_PrEnt *ctx) {
 void func_00279740(ScriptWork *base, T6_PrEnt *ctx) {
     TextureMotionWork *w = SLOT_WORK(TextureMotionWork, base, ctx, 2);
 
-    w->uv.vu = w->uv.au = w->uv.vv = w->uv.av = 0.0f;
+    PARTICLE_STOP_SCROLL(w);
 }
 
 void func_00279768(void) {
@@ -362,7 +358,7 @@ extern void func_002DD0C0(void *, void *);
 extern u8 D_006A3970[];
 extern u8 D_006A3A70[];
 
-void func_00279770(ScriptWork *base, TextureMotionKey *k, T6_PrEnt *ctx)
+void func_00279770(ScriptWork *base, const TextureMotionKey *k, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     float mat0[16] __attribute__((aligned(16)));
@@ -374,10 +370,10 @@ void func_00279770(ScriptWork *base, TextureMotionKey *k, T6_PrEnt *ctx)
     OmdH *mdl;
 
     w = SLOT_WORK(TextureMotionWork, base, ctx, 2);
-    if (k->id == 0xFFFF) {
+    if (k->motion.resIdx == 0xFFFF) {
         return;
     }
-    mdl = D_006A3924->res[k->id].shape;
+    mdl = D_006A3924->res[k->motion.resIdx].shape;
     if (mdl == 0) {
         return;
     }
@@ -386,7 +382,7 @@ void func_00279770(ScriptWork *base, TextureMotionKey *k, T6_PrEnt *ctx)
     }
     if (D_006A3BC4 == 0) {
         if (w->scrolling != 0) {
-            ADVANCE_PARTICLE_UV(w, k, k->frame == (u32)base->frameTime);
+            ADVANCE_PARTICLE_UV(w, &k->motion, base);
         }
         if (k->animate != 0) {
             w->animation.elapsed++;
