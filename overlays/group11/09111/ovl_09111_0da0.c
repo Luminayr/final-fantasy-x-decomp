@@ -54,14 +54,12 @@ void ovl_09111_0da0(void)
     float v80[4];
     float *dst;
     /* DEBT(REG): Keep the shared v70 destination in s5 across both transforms. */
-    register float *p70 __asm__("$21");
     int i;
     OvlTask9111 *t;
 
     ovl_1480(-1, v60, 0);
     ovl_1480(0, v40, 0);
-    p70 = v70;
-    ovl_4ad0(p70, v40, v60);
+    ovl_4ad0(v70, v40, v60);
     func_002DD128(mat);
     func_002DD318(mat, mat, v70[1]);
 
@@ -88,7 +86,7 @@ void ovl_09111_0da0(void)
                          :
                          : "r"(v40), "r"(v80), "r"(dst)
                          : "memory");
-        ovl_4ad0(p70, v50, dst);
+        ovl_4ad0(v70, v50, dst);
         dst[3] = v70[1];
         __asm__ volatile("lq       $7, 0(%1)\n"
                          "sq       $7, 0(%0)"
