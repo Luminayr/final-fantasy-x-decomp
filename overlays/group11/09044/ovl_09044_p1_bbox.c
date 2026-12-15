@@ -1,4 +1,6 @@
 #include "common.h"
+#include "ffx/types.h"
+#include "ffx/mdc_model.h"
 #include "vu0.h"
 
 /* Bounding-box helper linked into every p1 effect overlay: a byte-identical copy of resident func_002B7EA0
@@ -6,36 +8,14 @@
 
 void func_002B56D8(void *dst, void *a, void *b);
 
-/* One mesh of a bounding-box model: its vertex quads start off bytes from the mesh header. */
-typedef struct {
-    u8 pad0[8];
-    s32 off;
-    u8 pad1[6];
-    s16 count;
-} BboxMesh;
-
-typedef struct {
-    BboxMesh *mesh;
-    void *mtx;
-    u8 pad[8];
-} BboxPart;
-
-typedef struct {
-    u8 pad0[4];
-    u16 count;
-    u8 pad1[10];
-    BboxPart parts[1];
-} BboxModel;
-
 /* Transforms every vertex of every mesh of model and grows the box [min, max] (xyz) around them. */
-void func_01B02F68(BboxModel *model, void *view, float *min, float *max)
+void func_01B02F68(MdcHdr *model, void *view, float *min, float *max)
 {
     float m[4][4];
-    /* DEBT(REG): mesh, vertex pointer, vertex count and part in s0..s3, as in the original. */
-    register BboxMesh *mesh __asm__("$16");
-    register u8 *v __asm__("$17");
-    register int k __asm__("$18");
-    register BboxPart *part __asm__("$19");
+    register OmdH *mesh __asm__("$16"); /* DEBT(REG): hold the OMD base while resolving the vertex table. */
+    register Vec4 *v __asm__("$17"); /* DEBT(REG): preserve the vertex cursor across the matrix call. */
+    register int k __asm__("$18"); /* DEBT(REG): count down vertices in the VU loop delay slot. */
+    register MdcModelEntry *part __asm__("$19"); /* DEBT(REG): retain the entry across matrix calls. */
     int n;
 
     min[2] = 16777216.0f;
@@ -47,14 +27,14 @@ void func_01B02F68(BboxModel *model, void *view, float *min, float *max)
     VU0_LQC2(16, 0, min);
     VU0_LQC2(17, 0, max);
     n = model->count;
-    part = model->parts;
+    part = model->entries;
     if (n <= 0)
         goto end;
 next:
-    mesh = part->mesh;
-    v = (u8 *)(mesh->off + (int)mesh);
-    k = mesh->count;
-    func_002B56D8(m, view, part->mtx);
+    mesh = (OmdH *)part->pkt;
+    v = (Vec4 *)(mesh->va + (int)mesh);
+    k = mesh->vc;
+    func_002B56D8(m, view, part->mat);
     VU0_LQC2(28, 0x0, m);
     VU0_LQC2(29, 0x10, m);
     VU0_LQC2(30, 0x20, m);
@@ -74,7 +54,7 @@ loop:
     VU0_OP("vmaddw.xyzw $vf24, $vf31, $vf0w");
     VU0_OP("vmini.xyz $vf16, $vf16, $vf24");
     VU0_OP("vmax.xyz $vf17, $vf17, $vf24");
-    v += 0x10;
+    v++;
     goto loop;
     /* DEBT(FAKE): an empty loop; its loop note gives the label below the 8-byte loop alignment (the nop before it). */
     do {

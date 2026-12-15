@@ -327,7 +327,7 @@ void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, MdcBreakWork *out, MdcBreakParams
         VU0_LQC2(19, 0x30, mtx);
         obj = mdcModel(ent);
         w8 = obj->va;
-        h = (MdcTriangleGroup *)obj->prim;
+        h = mdcTriangleGroups(obj);
         {
             s32 b = h->type;
             s32 term;

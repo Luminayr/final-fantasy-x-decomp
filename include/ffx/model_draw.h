@@ -30,6 +30,8 @@ void *func_002B0178(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Scri
 void *rcefChrDraw(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, ScriptSub *sub, s32 id);
 void *opps_mdc_init_notc(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, ScriptSub *sub, int id);
 /* Type 0x10 groups carry an extra quadword before the triangle array. */
+enum { MDC_TRIANGLE_GROUP = 0x10 };
+
 typedef struct MdcTriangle {
     s16 vertex[3];
     u16 pad06;
@@ -47,6 +49,12 @@ typedef struct MdcTriangleGroup {
     u8 pad10[0x10];
     MdcTriangle triangles[0];
 } MdcTriangleGroup;
+
+/* MDC stores the first group inline, independent of the OMD pa offset. */
+static inline MdcTriangleGroup *mdcTriangleGroups(OmdH *model)
+{
+    return (MdcTriangleGroup *)model->prim;
+}
 
 /* Scratch space holds a fixed-size list per vertex. The output packs
  * just the count and distinct normal indices after a quadword header. */
