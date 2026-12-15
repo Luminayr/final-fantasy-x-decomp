@@ -58,7 +58,6 @@ int ovl_09053_pppcalc(P8PppMgr *manager, void *arg1)
     m1 = &m.r[1];
     m2 = &m.r[2];
     /* DEBT(ORDER): Hoist row pointers across the loop and fill the branch delay slot with m3. */
-    __asm__ volatile("" : "+r"(m2) : "r"(mgr), "r"(list));
     m3 = &m.r[3];
 
     while ((node = fn_ovl_4130(list)) != 0) {
@@ -97,7 +96,7 @@ int ovl_09053_pppcalc(P8PppMgr *manager, void *arg1)
                             _t = *_sp;
                             rm1->q = _t;
                             /* DEBT(ORDER): preserve the SDK vector copy boundary. */
-                            __asm__ volatile("" : "+g"(m1), "+r"(m3) :  : "memory");
+                            __asm__ volatile("" : "+r"(m2), "+g"(m1), "+r"(m3) : "r"(mgr), "r"(list) : "memory");
                         }
                         /* DEBT(ORDER): Keep row moves before lq/sq and distinct from set_m23. */
                         rm2 = m2;

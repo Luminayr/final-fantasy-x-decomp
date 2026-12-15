@@ -129,7 +129,7 @@ void ovl_09294_0ec8(P8CharacterPath *arg)
         {
             float f2_b = f2;
             /* DEBT(REG): Preserve the loop constant across random number calls. */
-            register float f1_b __asm__("$f22") = 1.0f;
+            float f1_b = 1.0f;
             /* DEBT(REG): Preserve the loop constant across random number calls. */
             register float f10_b __asm__("$f21") = f10;
             /* DEBT(REG): Keep the frame count in s5 across allocator calls. */

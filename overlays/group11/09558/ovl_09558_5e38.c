@@ -22,7 +22,7 @@ void func_01B05E38(CharacterInit *arg)
         float f84;
         u16 flags;
         /* DEBT(REG): Keep the source in t1 for both the message and node. */
-        register CharacterNode *source __asm__("$9");
+        CharacterNode *source;
         /* DEBT(REG): Reserve a2 for the one-frame draw delay. */
         register u16 delay __asm__("$6");
         CharacterMessage *request;

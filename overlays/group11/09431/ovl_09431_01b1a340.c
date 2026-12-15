@@ -189,7 +189,7 @@ retry:
                 void *ptr = g_ptr_2e0d4;
                 u8 *s0b28 = g_sym_0b28;
                 /* DEBT(REG): Keep subb20 in $2 to match the original register allocation. */
-                register u8 *subb20 __asm__("$2");
+                u8 *subb20;
                 u8 *s2e0a8;
                 /* DEBT(REG): Keep c3 in $6 to match the original register allocation. */
                 register void *c3 __asm__("$6");

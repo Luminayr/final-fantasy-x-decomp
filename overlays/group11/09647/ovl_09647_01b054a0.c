@@ -97,7 +97,7 @@ void func_01B054A0(Obj54A0 *s1_arg, void *a1)
     s3_400 = s1->sub400;
     {
         void *v0_418;
-        register void *a0p __asm__("$4");
+        void *a0p;
         v0_418 = s1->sub418;
         __asm__("" : "+r"(s1), "+r"(v0_418) : "m"(p->p04), "r"(s3_400) : "$4");
         a0p = p;
