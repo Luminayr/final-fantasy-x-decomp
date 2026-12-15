@@ -42,7 +42,7 @@ long func_002F01F0(void *cookie, long off, int whence); /* __sseek */
 int func_002F5E90(W11File *fp, struct V7Uio *uio); /* __sfvwrite */
 int func_002F22C8(W11Reent *ptr, W11File *fp, const char *fmt, void *ap); /* _vfprintf_r */
 int func_002F3A70(W11File *fp, const char *fmt, void *ap); /* __svfscanf */
-int func_002F0078(void); /* eofread */
+int func_002F0078(void *cookie, char *buf, int n); /* eofread */
 extern char D_005781D8[]; /* "\n" */
 extern double D_005789E0[]; /* mprec tens[] */
 int func_002F6358(W11Reent *ptr, int fd, long off, int whence); /* _lseek_r */

@@ -308,7 +308,7 @@ int func_002F0008(char *buf, const char *fmt, ...)
     return ret;
 }
 
-int func_002F0078(void)
+int func_002F0078(void *cookie, char *buf, int n)
 {
     return 0;
 }
