@@ -10,44 +10,34 @@
 
 extern s32 D_004F4140[];
 
-typedef struct {
-    u8 pad00[0x12];
-    s16 vtx_cnt;
-    s16 nrm_cnt;
-    u8 pad16[0x0A];
-} OpMdSizeHdr;
+s32 op_md_size_get(void *model)
+{
+    OmdH *hdr = model;
+    OmdPrimH *group = hdr->prim;
 
-typedef struct {
-    u8 pad00;
-    s8 type;
-    s16 cnt;
-} OpMdChunkHdr;
-
-s32 op_md_size_get(void *arg0) {
-    OpMdSizeHdr *hdr = (OpMdSizeHdr *)arg0;
-    u8 *p = (u8 *)arg0 + 0x20;
-    s32 sz;
-    s32 t;
-    s32 cnt;
-    s32 prod;
     while (1) {
-        switch (((OpMdChunkHdr *)p)->type & 0xF0) {
+        s32 size;
+        s32 type;
+        s32 count;
+        s32 bytes;
+
+        switch (group->ptype & 0xF0) {
         case 0x10:
         case 0x20:
             return 0;
         case 0xF0:
-            p += 0x10;
-            sz = (s32)p - (s32)arg0;
-            sz += hdr->vtx_cnt * 6;
-            sz += hdr->nrm_cnt * 6;
-            return (sz + 0xF) & 0x7FFFFFF0;
+            group++;
+            size = (u8 *)group - (u8 *)hdr;
+            size += hdr->vc * 6;
+            size += hdr->nc * 6;
+            return (size + 0xF) & 0x7FFFFFF0;
         }
-        t = (u8)((OpMdChunkHdr *)p)->type & 7;
-        cnt = ((OpMdChunkHdr *)p)->cnt;
-        t = D_004F4140[t];
-        prod = t * cnt;
-        p = prod + p;
-        p += 0x10;
+        type = (u8)group->ptype & 7;
+        count = group->pc;
+        type = D_004F4140[type];
+        bytes = type * count;
+        group = (OmdPrimH *)(bytes + (u8 *)group);
+        group++;
     }
 }
 
@@ -75,8 +65,6 @@ void op_md_copy(u_long128 *src, u_long128 *dst)
         n--;
     }
 }
-
-extern s32 D_004F4140[];
 
 /* DEBT(FAKE): tex0 split via a real-instruction asm. Every C form of the TBP/CBP
  * extraction either truncates the u64 (dsll32/dsra32 or andi 0xffff) before the
@@ -244,37 +232,36 @@ s32 op_md_packet_size_check(OmdH *model, u8 *packet, int count) {
     return 0;
 }
 
-void func_002B7128(MdcTriangle *a, u8 *b);
+void func_002B7128(MdcTriangle *triangle, MdcVertexNormals *work);
 
-s32 op_md_vn_index(u8 *md, u16 *out, u16 *work)
+s32 op_md_vn_index(OmdH *model, MdcNormalIndex *out, MdcVertexNormals *work)
 {
     int i;
-    OmdH *model = (OmdH *)md;
-    MdcTriangleGroup *p;
-    MdcTriangle *q;
+    MdcTriangleGroup *group;
+    MdcTriangle *triangle;
     u16 *dst;
     u16 *src;
     s16 n;
 
-    model->vna = (u8 *)out - md;
+    model->vna = (u8 *)out - (u8 *)model;
     model->flag |= 8;
-    src = work;
-    for (i = 0; i < model->vc; i++, src += 0x20) {
+    src = (u16 *)work;
+    for (i = 0; i < model->vc; i++, src += sizeof(*work) / sizeof(*src)) {
         *src = 0;
     }
-    p = (MdcTriangleGroup *)model->prim;
-    while (p->type != -1) {
-        q = p->triangles;
-        for (i = 0; i < p->count; i++, q++) {
-            func_002B7128(q, (u8 *)work);
+    group = (MdcTriangleGroup *)model->prim;
+    while (group->type != -1) {
+        triangle = group->triangles;
+        for (i = 0; i < group->count; i++, triangle++) {
+            func_002B7128(triangle, work);
         }
-        p = (MdcTriangleGroup *)q;
+        group = (MdcTriangleGroup *)triangle;
     }
-    dst = out;
+    dst = &out->normalCount;
     *dst = model->nc;
-    dst += 8;
+    dst = out->lists;
     for (i = 0; i < model->vc; i++) {
-        src = (u16 *)((i << 6) + (int)work);
+        src = (u16 *)(i * (int)sizeof(*work) + (u32)work);
         n = *src++;
         *dst++ = n;
         for (; n > 0; n--) {
@@ -284,49 +271,30 @@ s32 op_md_vn_index(u8 *md, u16 *out, u16 *work)
     return ((s32)dst + 0xF) & 0xFFFFFF0;
 }
 
-void func_002B7128(MdcTriangle *a, u8 *b)
+void func_002B7128(MdcTriangle *triangle, MdcVertexNormals *work)
 {
-    s16 *list;
+    MdcVertexNormals *list;
     s16 n;
     s16 *p;
     int i;
 
-    i = 0;
-    list = (s16 *)(b + ((u16)a->vertex[0] << 6));
-    n = list[0];
-    p = list + 1;
-    for (; i < n; i++, p++) {
-        if (*p == a->normal[0]) {
-            goto next1;
-        }
-    }
-    *p = a->normal[0];
-    list[0] = n + 1;
-next1:
-    i = 0;
-    list = (s16 *)(b + ((u16)a->vertex[1] << 6));
-    n = list[0];
-    p = list + 1;
-    for (; i < n; i++, p++) {
-        if (*p == a->normal[1]) {
-            goto next2;
-        }
-    }
-    *p = a->normal[1];
-    list[0] = n + 1;
-next2:
-    i = 0;
-    list = (s16 *)(b + ((u16)a->vertex[2] << 6));
-    n = list[0];
-    p = list + 1;
-    for (; i < n; i++, p++) {
-        if (*p == a->normal[2]) {
-            goto next3;
-        }
-    }
-    *p = a->normal[2];
-    list[0] = n + 1;
-next3:;
+    /* Keep the first occurrence of each normal for this vertex. Unrolling
+     * the three corners keeps their vertex and normal offsets constant. */
+#define ADD_NORMAL(corner) \
+    i = 0; \
+    list = &work[(u16)triangle->vertex[corner]]; \
+    n = list->count; \
+    p = list->indices; \
+    for (; i < n; i++, p++) { \
+        if (*p == triangle->normal[corner]) goto next##corner; \
+    } \
+    *p = triangle->normal[corner]; \
+    list->count = n + 1; \
+next##corner:
+    ADD_NORMAL(0);
+    ADD_NORMAL(1);
+    ADD_NORMAL(2);
+#undef ADD_NORMAL
 }
 
 void func_002B7208(u8 *a0, u8 *a1, u32 *a2)

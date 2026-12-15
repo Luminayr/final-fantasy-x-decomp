@@ -1952,14 +1952,15 @@ typedef union OmdTexturedGroup {
 
 typedef struct OmdH {
     s32 flag;
-    s32 pa, va, na;
+    s32 pa;
+    s32 va, na;                 /* position and normal offsets from the packet base */
     s16 pc, vc, nc;
     union {
         struct { u8 alpha, alphafix; } bytes;
         u16 drawId;
     } blend;
     s16 res[2];
-    s32 vna;
+    s32 vna;                    /* packed vertex-to-normal index offset when flag bit 3 is set */
     OmdPrimH prim[1];
 } OmdH;
 

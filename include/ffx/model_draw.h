@@ -34,7 +34,21 @@ typedef struct MdcTriangleGroup {
     MdcTriangle triangles[0];
 } MdcTriangleGroup;
 
-s32 op_md_vn_index(u8 *md, u16 *out, u16 *work);
+/* Scratch space holds a fixed-size list per vertex. The output packs
+ * just the count and distinct normal indices after a quadword header. */
+typedef struct MdcVertexNormals {
+    s16 count;
+    s16 indices[31];
+} MdcVertexNormals;
+
+typedef struct MdcNormalIndex {
+    u16 normalCount;
+    u16 reserved[7];
+    u16 lists[0];
+} MdcNormalIndex;
+
+s32 op_md_size_get(void *model);
+s32 op_md_vn_index(OmdH *model, MdcNormalIndex *out, MdcVertexNormals *work);
 
 typedef struct MdcBreakParams {
     u16 completionFlags;

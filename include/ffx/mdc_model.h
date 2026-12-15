@@ -20,14 +20,6 @@ typedef struct MdcHdr {
     MdcModelEntry entries[0];
 } MdcHdr;
 
-/* Character geometry can move after the model packet is built. Both
- * offsets are relative to the beginning of that packet. */
-typedef struct MdcGeometryRefs {
-    u8 pad00[8];
-    s32 positionsOffset;
-    s32 normalsOffset;
-} MdcGeometryRefs;
-
 typedef struct MdcTransferCue {
     struct Chr *chr;
     MdcHdr *model;

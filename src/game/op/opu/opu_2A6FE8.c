@@ -98,7 +98,7 @@ void func_002A7140(void *buffer, Chr *chr, s32 mode, s32 flag, s32 check_mimic, 
             Ch_ModelCreateEffectPacket(chr, i, dst);
             next = dst + ((sz + 0xF) & 0xFFFFFF0);
             if (mode == 2) {
-                next = (void *)op_md_vn_index(dst, (u16 *)next, work);
+                next = (void *)op_md_vn_index((OmdH *)dst, (MdcNormalIndex *)next, work);
             }
             dst = next;
             e++;
@@ -209,9 +209,9 @@ void func_002A74A8(void)
             next = cue + 1;
             nextIndex = i + 1;
             do {
-                MdcGeometryRefs *packet = (MdcGeometryRefs *)entry->pkt;
-                packet->positionsOffset = func_00110C18(chr, entry->model_idx) - (s32)packet;
-                packet->normalsOffset = func_00110C00(chr, entry->model_idx) - (s32)packet;
+                OmdH *packet = (OmdH *)entry->pkt;
+                packet->va = func_00110C18(chr, entry->model_idx) - (s32)packet;
+                packet->na = func_00110C00(chr, entry->model_idx) - (s32)packet;
                 entry->mat = Ch_ModelGetBaseMatrix(chr, entry->model_idx, 0);
                 entry++;
                 j++;
@@ -3493,17 +3493,17 @@ void opp_mimic(ScriptThread *thread)
         nb = Ch_GetNbModel(chr2);
     }
     for (; k < nb;) {
-        MdcGeometryRefs *e = (MdcGeometryRefs *)slot->pkt;
+        OmdH *e = (OmdH *)slot->pkt;
         slot++;
         {
             s32 d = func_00110C18(chr2, k) - (s32)e;
             int kk;
             __asm__ volatile("" : "+r"(d)); /* DEBT(ORDER): finish the position offset before advancing the index */
             kk = k;
-            e->positionsOffset = d;
+            e->va = d;
             k++;
             __asm__ volatile(""); /* DEBT(ORDER): store the position offset before requesting normals */
-            e->normalsOffset = func_00110C00(chr2, kk) - (s32)e;
+            e->na = func_00110C00(chr2, kk) - (s32)e;
         }
     }
     {
@@ -3662,7 +3662,7 @@ void opus_mdc_make_mimic(MdcHdr *hdr, int mode, void *work)
         Ch_ModelCreateEffectPacket(chr, part->modelIdx, packet);
         next = packet + ((sz + 0xF) & 0xFFFFFF0);
         if (mode == 2) {
-            next = (void *)op_md_vn_index(packet, (u16 *)next, work);
+            next = (void *)op_md_vn_index((OmdH *)packet, (MdcNormalIndex *)next, work);
         }
         packet = next;
     }
