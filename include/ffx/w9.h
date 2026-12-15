@@ -47,17 +47,6 @@ typedef struct Wkf0f4f8 {
     float f8;
 } Wkf0f4f8;
 
-typedef struct Wkq0q8q10q18w20w24w28w2C {
-    s64 q0;
-    s64 q8;
-    s64 q10;
-    s64 q18;
-    int w20;
-    int w24;
-    int w28;
-    int w2C;
-} Wkq0q8q10q18w20w24w28w2C;
-
 typedef struct Wkq0q8q10q18q20q28w1F0h1F4b1F8 {
     s64 q0;
     s64 q8;
@@ -99,20 +88,6 @@ typedef struct Wkh0h2 {
     s16 h0;
     s16 h2;
 } Wkh0h2;
-
-typedef struct Wkb0b1h2h4 {
-    s8 b0;
-    s8 b1;
-    s16 h2;
-    s16 h4;
-} Wkb0b1h2h4;
-
-typedef struct Wkb0b1b2b3 {
-    s8 b0;
-    s8 b1;
-    s8 b2;
-    s8 b3;
-} Wkb0b1b2b3;
 
 typedef struct WkwCw1C {
     u8 pad0[0xC];

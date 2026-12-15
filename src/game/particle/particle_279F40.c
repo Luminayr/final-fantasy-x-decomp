@@ -10,60 +10,56 @@
 #include "ffx/u4.h"
 #include "ffx/v6.h"
 
-typedef struct {
-    u8 b0;
-    u8 b1;
-    u8 b2;
-    u8 b3;
-} Fl279F40;
+typedef struct ParticleModelFlip {
+    u8 initialized;
+    u8 x, y, z;
+} ParticleModelFlip;
 
-void func_00279F40(void *base_v, void *arg1, void *ctx_v)
+void func_00279F40(ScriptWork *base, ParticleModelKey *key, T6_PrEnt *ctx)
 {
-    u8 *base = (u8 *)base_v;
-    T6_PrEnt *ctx = (T6_PrEnt *)ctx_v;
     float s[4];
-    u8 *mat = base + 0x10;
+    Vec4 *mat = base->m10;
     s32 *ofs = ctx->slot;
-    s32 o2 = ofs[2];
-    register s32 o5 __asm__("$2") = ofs[5];
-    register s32 o0 __asm__("$6") = ofs[0];
-    s32 o1;
-    register Fl279F40 *fl __asm__("$18");
-    float *sc;
-    float *pos;
-    void *rot;
-    u8 *row1;
-    u8 *row2;
+    s32 scaleOffset = ofs[2];
+    register s32 flipOffset __asm__("$2") = ofs[5]; /* DEBT(REG): retain the flip slot offset in v0 until the header adjustment. */
+    register s32 positionOffset __asm__("$6") = ofs[0]; /* DEBT(REG): reuse a2 for the position offset after reading the slot table. */
+    s32 rotationOffset;
+    register ParticleModelFlip *fl __asm__("$18"); /* DEBT(REG): preserve the flip state in s2 across the rotation call. */
+    Vec4 *sc;
+    Vec4 *pos;
+    s32 *rot;
+    Vec4 *row1;
+    Vec4 *row2;
 
-    __asm__("" : "+r"(o2), "+r"(o5), "+r"(o0) : "r"(ofs));
-    o2 += 0xA0;
-    __asm__("" : "+r"(o2), "+r"(ofs) : "r"(o5), "r"(o0));
-    o1 = ofs[1];
-    __asm__("" : "+r"(o1), "+r"(o5), "+r"(o0));
-    o5 += 0xA0;
-    o0 += 0xA0;
-    fl = (Fl279F40 *)(base + o5);
-    __asm__("" : "+r"(fl), "+r"(o1), "+r"(o2), "+r"(o0));
-    o1 += 0xA0;
-    sc = (float *)(base + o2);
-    pos = (float *)(base + o0);
-    rot = base + o1;
+    __asm__("" : "+r"(scaleOffset), "+r"(flipOffset), "+r"(positionOffset) : "r"(ofs)); /* DEBT(ORDER): load scale, flip and position offsets before adding the script header. */
+    scaleOffset += sizeof(ScriptWork);
+    __asm__("" : "+r"(scaleOffset), "+r"(ofs) : "r"(flipOffset), "r"(positionOffset)); /* DEBT(ORDER): adjust the scale offset before loading rotation. */
+    rotationOffset = ofs[1];
+    __asm__("" : "+r"(rotationOffset), "+r"(flipOffset), "+r"(positionOffset)); /* DEBT(ORDER): load rotation before adjusting flip and position. */
+    flipOffset += sizeof(ScriptWork);
+    positionOffset += sizeof(ScriptWork);
+    fl = (ParticleModelFlip *)((char *)base + flipOffset);
+    __asm__("" : "+r"(fl), "+r"(rotationOffset), "+r"(scaleOffset), "+r"(positionOffset)); /* DEBT(ORDER): form the flip pointer before adjusting rotation. */
+    rotationOffset += sizeof(ScriptWork);
+    sc = (Vec4 *)((char *)base + scaleOffset);
+    pos = (Vec4 *)((char *)base + positionOffset);
+    rot = (s32 *)((char *)base + rotationOffset);
     pppGetRotMatrixXYZ(mat, rot);
     {
-        register u32 f1 __asm__("$2") = fl->b1;
-        float t0 = sc[0];
+        register u32 f1 __asm__("$2") = fl->x; /* DEBT(REG): load the X flip into v0 before the scale test. */
+        float t0 = sc->x;
         u32 f2;
         float t1;
         u32 f3;
         float t2;
         if (f1 != 0) t0 = -t0;
-        f2 = fl->b2;
+        f2 = fl->y;
         s[0] = t0;
-        t1 = sc[1];
+        t1 = sc->y;
         if (f2 != 0) t1 = -t1;
-        f3 = fl->b3;
+        f3 = fl->z;
         s[1] = t1;
-        t2 = sc[2];
+        t2 = sc->z;
         if (f3 != 0) t2 = -t2;
         s[2] = t2;
     }
@@ -73,51 +69,50 @@ void func_00279F40(void *base_v, void *arg1, void *ctx_v)
     VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
     VU0_SQC2(10, 0, mat);
 
-    row1 = base + 0x20;
+    row1 = &base->m10[1];
     VU0_QMTC2_NI(9, s[1]);
     VU0_LQC2(10, 0, row1);
     VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
     VU0_SQC2(10, 0, row1);
 
-    row2 = base + 0x30;
+    row2 = &base->m10[2];
     VU0_QMTC2_NI(9, s[2]);
     VU0_LQC2(10, 0, row2);
     VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
     VU0_SQC2(10, 0, row2);
 
     {
-        register float p0 __asm__("$f1") = pos[0];
-        *(float *)(base + 0x40) = p0;
+        register float p0 __asm__("$f1") = pos->x; /* DEBT(REG): load translation X into f1 before copying Y and Z. */
+        base->position.x = p0;
     }
-    *(float *)(base + 0x44) = pos[1];
-    *(float *)(base + 0x48) = pos[2];
-    func_002DCE38(base + 0x50, D_006A3AB0, mat);
+    base->position.y = pos->y;
+    base->position.z = pos->z;
+    func_002DCE38(base->m50, D_006A3AB0, mat);
 }
 
-void func_0027A078(ParticleModelKey *k, Wkb0b1b2b3 *w)
+void func_0027A078(ParticleModelKey *k, ParticleModelFlip *w)
 {
-    w->b0 = 1;
+    w->initialized = 1;
     if (k->randomize[0] != 0 && func_002B3DB0(1.0f) > 0.0f) {
-        w->b1 = 1;
+        w->x = 1;
     }
     if (k->randomize[1] != 0 && func_002B3DB0(1.0f) > 0.0f) {
-        w->b2 = 1;
+        w->y = 1;
     }
     if (k->randomize[2] != 0 && func_002B3DB0(1.0f) > 0.0f) {
-        w->b3 = 1;
+        w->z = 1;
     }
 }
 
-void func_0027A150(char *base, T6_PrEnt *ctx) {
-    Wkb0b1b2b3 *w = SLOT_WORK(Wkb0b1b2b3, base, ctx, 5);
+void func_0027A150(ScriptWork *base, T6_PrEnt *ctx) {
+    ParticleModelFlip *w = SLOT_WORK(ParticleModelFlip, base, ctx, 5);
 
-    w->b0 = 0;
-    w->b3 = 0;
-    w->b2 = 0;
-    w->b1 = 0;
+    w->initialized = 0;
+    w->z = 0;
+    w->y = 0;
+    w->x = 0;
 }
 
-extern void func_00279F40(void *, void *, void *);
 extern u8 *D_006A3BCC;
 extern void *D_00303550;
 extern Vec4 D_006A3B30[4];
@@ -143,17 +138,17 @@ void func_0027A178(ScriptWork *base, ParticleModelKey *k, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     float mat[16] __attribute__((aligned(16)));
-    Wkb0b1b2b3 *w;
+    ParticleModelFlip *w;
     OmdH *mdl;
 
-    w = SLOT_WORK(Wkb0b1b2b3, base, ctx, 5);
+    w = SLOT_WORK(ParticleModelFlip, base, ctx, 5);
     if (k->resIdx == 0xFFFF) {
         return;
     }
-    if ((u8)w->b0 == 0) {
+    if (w->initialized == 0) {
         func_0027A078(k, w);
     }
-    MUL_COL_27A178(draw.color.channel, SLOT_WORK(u8, base, ctx, 3), ppvMng->scale);
+    MUL_COL_27A178(draw.color.channel, SLOT_WORK(ParticleColor16, base, ctx, 3), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }
@@ -188,7 +183,7 @@ void func_0027A178(ScriptWork *base, ParticleModelKey *k, T6_PrEnt *ctx)
         func_002DCE38(mat, D_006A39B0, base->m10);
     }
     if (k->options.useExtraWork != 0) {
-        draw.x44 = SLOT_WORK(u8, base, ctx, 4);
+        draw.x44 = SLOT_WORK(ParticleModelMatrix, base, ctx, 4);
     } else {
         draw.x44 = 0;
     }
@@ -209,84 +204,74 @@ void func_0027A178(ScriptWork *base, ParticleModelKey *k, T6_PrEnt *ctx)
     D_006A3BCC = op1_md_draw(mdl, &draw);
 }
 
-void func_0027A3F0(T6TransformFrame *frame, int unused1, T6TransformInput *input)
+typedef struct ParticleShapeWork {
+    u8 initialized;
+    u8 flip;
+    u16 elapsed;
+    u16 frame;
+} ParticleShapeWork;
+
+enum { SHAPE_FLIP_Y = 1, SHAPE_FLIP_X = 2 };
+
+void func_0027A3F0(ScriptWork *frame, ParticleShapeKey *key, T6_PrEnt *ctx)
 {
     T6_ColMgr *manager;
     float scaleX;
     float scaleY;
-    float *matrix;
-    u8 *flags;
-    float *world;
-    float *scale;
-    float *position;
-    int *offsets;
+    Vec4 *matrix = frame->m10;
+    ParticleShapeWork *w = SLOT_WORK(ParticleShapeWork, frame, ctx, 0);
+    Vec4 *position = SLOT_WORK(Vec4, frame, ctx, 1);
+    Vec4 *scale = SLOT_WORK(Vec4, frame, ctx, 2);
 
-    matrix = frame->matrix[0];
-    offsets = input->offsets;
-    /* DEBT(CAST): offsets select byte flags and float vectors in the payload. */
-    /* DEBT(ORDER): independent payload views preserve original load scheduling. */
-    flags = (u8 *)(frame->payload + offsets[0]);
-    position = (float *)(frame->payload + offsets[1]);
-    scale = (float *)(frame->payload + offsets[2]);
     manager = ppvMng;
     func_002DD128(matrix);
-    scaleX = scale[0];
-    if (flags[1] & 2)
-    {
+    scaleX = scale->x;
+    if (w->flip & SHAPE_FLIP_X) {
         scaleX = -scaleX;
     }
-    frame->matrix[0][0] = scaleX;
-    scaleY = scale[1];
-    if (flags[1] & 1)
-    {
+    frame->m10[0].x = scaleX;
+    scaleY = scale->y;
+    if (w->flip & SHAPE_FLIP_Y) {
         scaleY = -scaleY;
     }
-    frame->matrix[1][1] = scaleY;
-    world = frame->world[0];
-    frame->matrix[2][2] = (float) scale[2];
-    frame->matrix[3][0] = (float) position[0];
-    frame->matrix[3][1] = (float) position[1];
-    frame->matrix[3][2] = (float) position[2];
-    func_002DD068(world, matrix, manager->pose.scale[0]);
-    func_002DD068(frame->world[1], frame->matrix[1], manager->pose.scale[1]);
-    func_002DD068(frame->world[2], frame->matrix[2], manager->pose.scale[2]);
-    func_002DCE08(frame->world[3], D_006A39B0, frame->matrix[3]);
-    func_002DCE38(world, D_006A3A70, world);
+    frame->m10[1].y = scaleY;
+    frame->m10[2].z = scale->z;
+    frame->position.x = position->x;
+    frame->position.y = position->y;
+    frame->position.z = position->z;
+    func_002DD068(frame->m50[0], matrix, manager->pose.scale[0]);
+    func_002DD068(frame->m50[1], &frame->m10[1], manager->pose.scale[1]);
+    func_002DD068(frame->m50[2], &frame->m10[2], manager->pose.scale[2]);
+    func_002DCE08(frame->m50[3], D_006A39B0, &frame->position);
+    func_002DCE38(frame->m50, D_006A3A70, frame->m50);
 }
 
-void func_0027A520(ParticleShapeKey *k, Wkb0b1h2h4 *w)
+void func_0027A520(ParticleShapeKey *k, ParticleShapeWork *w)
 {
-    w->b0 = 1;
-    w->b1 = 0;
-    if ((k->randomMask & 1) && func_002B3DB0(1.0f) > 0.0f) {
-        w->b1 |= 1;
+    w->initialized = 1;
+    w->flip = 0;
+    if ((k->randomMask & SHAPE_FLIP_Y) && func_002B3DB0(1.0f) > 0.0f) {
+        w->flip |= SHAPE_FLIP_Y;
     }
-    if ((k->randomMask & 2) && func_002B3DB0(1.0f) > 0.0f) {
-        w->b1 |= 2;
+    if ((k->randomMask & SHAPE_FLIP_X) && func_002B3DB0(1.0f) > 0.0f) {
+        w->flip |= SHAPE_FLIP_X;
     }
 }
 
-void func_0027A5D8(char *base, T6_PrEnt *ctx) {
-    Wkb0b1h2h4 *w = SLOT_WORK(Wkb0b1h2h4, base, ctx, 0);
+void func_0027A5D8(ScriptWork *base, T6_PrEnt *ctx) {
+    ParticleShapeWork *w = SLOT_WORK(ParticleShapeWork, base, ctx, 0);
 
-    w->b0 = 0;
-    w->b1 = 0;
-    w->h4 = 0;
-    w->h2 = 0;
+    w->initialized = 0;
+    w->flip = 0;
+    w->frame = 0;
+    w->elapsed = 0;
 }
 
 extern u8 *D_006A3BCC;
 extern s32 D_006A3BC4;
 
-typedef struct {
-    /* 0x00 */ u8 b0;
-    /* 0x01 */ u8 b1;
-    /* 0x02 */ u16 h2;
-    /* 0x04 */ u16 h4;
-} Work27A600;
-
 #define MUL_COL_27A600(dst_p, src_p, mng_p) { \
-        register void *_m __asm__("$2") = (mng_p); \
+        register void *_m __asm__("$2") = (mng_p); /* DEBT(REG): keep the color scale pointer in v0 for the two packed loads. */ \
         void *_d = (dst_p); \
         __asm__ volatile("ld $8, 0(%0)" : : "r"(src_p), "r"(_m), "r"(_d) : "$8", "memory"); \
         __asm__ volatile("ld $9, 0(%0)" : : "r"(_m), "r"(src_p) : "$9", "memory"); \
@@ -302,22 +287,22 @@ typedef struct {
 void func_0027A600(ScriptWork *base, ParticleShapeKey *k, T6_PrEnt *ctx)
 {
     ShapeDrawWork shapeWork;
-    u8 *col_src;
-    Work27A600 *w;
+    ParticleColor16 *col_src;
+    ParticleShapeWork *w;
     ShapeAnimation **entry;
     ShapeAnimation *data;
     ShapeFrame *frame;
     s32 ofs;
 
-    w = SLOT_WORK(Work27A600, base, ctx, 0);
-    col_src = SLOT_WORK(u8, base, ctx, 3);
+    w = SLOT_WORK(ParticleShapeWork, base, ctx, 0);
+    col_src = SLOT_WORK(ParticleColor16, base, ctx, 3);
     if (k->animation == 0xFFFF) {
         return;
     }
-    if (w->b0 == 0) {
-        func_0027A520(k, (Wkb0b1h2h4 *)w);
+    if (w->initialized == 0) {
+        func_0027A520(k, w);
     }
-    func_0027A3F0((T6TransformFrame *)base, (int)k, (T6TransformInput *)ctx);
+    func_0027A3F0(base, k, ctx);
     entry = D_006A3924->tbl + k->animation;
     shapeWork.draw.flags = 0x80;
     if (k->enable800 != 0) {
@@ -327,7 +312,7 @@ void func_0027A600(ScriptWork *base, ParticleShapeKey *k, T6_PrEnt *ctx)
         shapeWork.draw.flags |= 0x400;
     }
     if (k->useSlot4 != 0) {
-        shapeWork.draw.secondMatrix = SLOT_WORK(u8, base, ctx, 4);
+        shapeWork.draw.secondMatrix = SLOT_WORK(ParticleModelMatrix, base, ctx, 4);
     } else {
         shapeWork.draw.secondMatrix = 0;
     }
@@ -336,25 +321,25 @@ void func_0027A600(ScriptWork *base, ParticleShapeKey *k, T6_PrEnt *ctx)
     shapeWork.draw.field18 = 0;
     MUL_COL_27A600(shapeWork.draw.color.channel, col_src, ppvMng->scale);
     data = *entry;
-    frame = &data->frames[w->h4];
+    frame = &data->frames[w->frame];
     ofs = frame->offset;
     shapeWork.draw.packet = D_006A3BCC;
     D_006A3BCC = func_002CD590((u8 *)data + ofs, &shapeWork.draw);
     if (D_006A3BC4 == 0) {
         __asm__("" : : "r"(k)); /* DEBT(ORDER): keep the key live until the playback step. */
-        w->h2 += k->frameStep;
-        if (w->h2 >= frame->duration) {
-            u16 old_h4 = w->h4;
-            w->h2 -= (u16)frame->duration;
-            w->h4 = old_h4 + 1;
-            if (w->h4 >= data->packetCount) {
+        w->elapsed += k->frameStep;
+        if (w->elapsed >= frame->duration) {
+            u16 oldFrame = w->frame;
+            w->elapsed -= (u16)frame->duration;
+            w->frame = oldFrame + 1;
+            if (w->frame >= data->packetCount) {
                 if (frame->flags & 0x80) {
-                    w->h2 = 0;
+                    w->elapsed = 0;
                     __asm__("" : : : "memory"); /* DEBT(ORDER): reset elapsed time before wrapping the frame index. */
-                    w->h4 = 0;
+                    w->frame = 0;
                 } else {
-                    w->h4 = old_h4;
-                    w->h2 = 0;
+                    w->frame = oldFrame;
+                    w->elapsed = 0;
                 }
             }
         }

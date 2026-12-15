@@ -2931,12 +2931,12 @@ void func_00284118(char *base, T6_PrEnt *ctx) {
     func_00282060(SLOT_WORK(Pool, base, ctx, 0), 8, 64);
 }
 
-void func_00284138(T6TransformFrame *frame, KeTh4138Ev *ev, T6_PrEnt *ctx)
+void func_00284138(ScriptWork *frame, KeTh4138Ev *ev, T6_PrEnt *ctx)
 {
     u8 *flag = SLOT_WORK(u8, frame, ctx, 1);
     KeThBP *o;
 
-    if (frame->idC == ev->frameId) {
+    if (frame->frameTime == ev->frameId) {
         if (ev->enable != 0) {
             *flag |= 2;
         } else {
@@ -2960,7 +2960,7 @@ void func_00284138(T6TransformFrame *frame, KeTh4138Ev *ev, T6_PrEnt *ctx)
                     if (m == 0) {
                         return;
                     }
-                    m->user = (ScriptWork *)frame;
+                    m->user = frame;
                 } else {
                     m = 0;
                 }
@@ -2978,7 +2978,7 @@ void func_00284138(T6TransformFrame *frame, KeTh4138Ev *ev, T6_PrEnt *ctx)
                     if (m == 0) {
                         return;
                     }
-                    m->user = (ScriptWork *)frame;
+                    m->user = frame;
                 } else {
                     m = 0;
                 }
@@ -2989,27 +2989,22 @@ void func_00284138(T6TransformFrame *frame, KeTh4138Ev *ev, T6_PrEnt *ctx)
     }
 }
 
-void func_00284310(char *base, T6_PrEnt *ctx) {
-    Wkb0b1b2b3 *w = SLOT_WORK(Wkb0b1b2b3, base, ctx, 1);
-
-    w->b0 = 0;
+void func_00284310(ScriptWork *base, T6_PrEnt *ctx) {
+    *SLOT_WORK(u8, base, ctx, 1) = 0;
 }
 
-void func_00284328(T6TransformFrame *frame, T6AttributeDelta *delta, T6TransformInput *input)
+void func_00284328(ScriptWork *frame, T6AttributeDelta *delta, T6_PrEnt *ctx)
 {
     T6AttributeValues *values;
     T6AttributeOutput *output;
     T6AttributeVectors *vectors;
-    int *offsets;
 
     if (D_006A3BC4 != 0)
         return;
-    offsets = input->offsets;
-    /* DEBT(CAST): payload offsets select these typed attribute blocks. */
-    output = (T6AttributeOutput *)(frame->payload + offsets[1]);
+    output = SLOT_WORK(T6AttributeOutput, frame, ctx, 1);
     vectors = &output->vectors;
-    values = (T6AttributeValues *)(frame->payload + offsets[0]);
-    if (frame->idC == delta->id)
+    values = &SLOT_WORK(T6AttributeWork, frame, ctx, 0)->delta;
+    if (frame->frameTime == delta->id)
     {
         output->enabled = (u8) delta->enabled;
         values->channels[0] = (u16) (values->channels[0] + delta->channels[0]);
@@ -3033,7 +3028,7 @@ void func_00284328(T6TransformFrame *frame, T6AttributeDelta *delta, T6Transform
         values->channels[13] = (u16) (values->channels[13] + delta->channels[13]);
         values->channels[14] = (u16) (values->channels[14] + delta->channels[14]);
         values->channels[15] = (u16) (values->channels[15] + delta->channels[15]);
-        if (frame->idC == 0)
+        if (frame->frameTime == 0)
             return;
     }
 
@@ -3059,17 +3054,17 @@ void func_00284328(T6TransformFrame *frame, T6AttributeDelta *delta, T6Transform
     output->channels[15] = (u16) (output->channels[15] + values->channels[15]);
 }
 
-void func_00284600(char *base, T6_PrEnt *ctx) {
-    Wkq0q8q10q18w20w24w28w2C *w = SLOT_WORK(Wkq0q8q10q18w20w24w28w2C, base, ctx, 0);
+void func_00284600(ScriptWork *base, T6_PrEnt *ctx) {
+    T6AttributeWork *w = SLOT_WORK(T6AttributeWork, base, ctx, 0);
 
-    w->w28 = 0;
-    w->w20 = 0;
-    w->w24 = 0;
-    w->w2C = 0;
-    w->q0 = 0;
-    w->q8 = 0;
-    w->q10 = 0;
-    w->q18 = 0;
+    w->reset.valueBits[2] = 0;
+    w->reset.valueBits[0] = 0;
+    w->reset.valueBits[1] = 0;
+    w->reset.valueBits[3] = 0;
+    w->reset.channelGroups[0] = 0;
+    w->reset.channelGroups[1] = 0;
+    w->reset.channelGroups[2] = 0;
+    w->reset.channelGroups[3] = 0;
 }
 
 typedef struct Ke4638Ev {

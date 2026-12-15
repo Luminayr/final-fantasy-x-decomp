@@ -655,21 +655,6 @@ extern char D_00573740[]; /* "Music Data Size Error !! ( Size = 0x%8.8X )\n" */
 
 /* @@T6_INSERT@@ */
 
-/* DEBT(NAME): transform views inferred from func_0027A3F0. */
-/* DEBT(TYPE): payload is a variable-sized C89 trailing byte region. */
-typedef struct T6TransformFrame {
-    u8 pad0[0xC];
-    int idC;
-    float matrix[4][4];
-    float world[4][4];
-    u8 pad90[0x10];
-    u8 payload[1];
-} T6TransformFrame;
-typedef struct T6TransformInput {
-    u8 pad0[0xC];
-    int *offsets;
-} T6TransformInput;
-
 extern PppPdt **D_00327980;
 
 /* Two-byte language codes embedded in writable host paths. */
@@ -695,6 +680,14 @@ typedef struct T6AttributeValues {
     u16 channels[16];
     float values[4];
 } T6AttributeValues;
+
+typedef union T6AttributeWork {
+    T6AttributeValues delta;
+    struct {
+        u64 channelGroups[4];
+        u32 valueBits[4];
+    } reset;
+} T6AttributeWork;
 typedef struct T6AttributeVectors {
     u8 pad0[0xC];
     float value0C;
