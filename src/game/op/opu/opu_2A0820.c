@@ -92,24 +92,59 @@ u16 *opu_unit_en(ScriptThread *th, u16 *pc)
     return pc;
 }
 
+/* Script parameters are signed halfwords expanded into two float vectors. */
+typedef struct {
+    s16 xyz[3];
+    s16 w;
+} OpuPackedParameter;
+
+typedef struct {
+    u16 opcode;
+    s16 table;
+    s16 entry;
+} OpuEffectStart;
+
+typedef struct {
+    u16 opcode;
+    s16 serial;
+    union {
+        s16 jump;
+        s16 fieldOffset;
+    } operand;
+} OpuSlotCommand;
+
+typedef struct {
+    u16 opcode;
+    s16 slotOffset;
+    u16 task;
+    s16 jump;
+} OpuTaskRedirect;
+
+typedef struct {
+    u16 opcode;
+    u8 selector;
+    u8 pad;
+    s16 id[2];
+} OpuMotionCommand;
+
 u16 *opu_unit_ex(ScriptThread *th, u16 *pc)
 {
-    s16 *tbl;
+    OpuPackedParameter *tbl;
     ScriptSub *b;
 
     if ((th->flags & 0xF00) == 0) {
         opu_unit(th, pc);
-        tbl = (s16 *)((char *)pc + (s16)pc[2]);
+        tbl = (OpuPackedParameter *)opusJumpAt(pc, 2);
         b = th->result.unit;
         pc += 3;
-        b->params[0].xyz[0] = tbl[0];
-        b->params[0].xyz[1] = tbl[1];
-        b->params[0].xyz[2] = tbl[2];
-        b->params[0].w = tbl[3];
-        b->params[1].xyz[0] = tbl[4];
-        b->params[1].xyz[1] = tbl[5];
-        b->params[1].xyz[2] = tbl[6];
-        b->params[1].w = tbl[7];
+        b->params[0].xyz[0] = tbl[0].xyz[0];
+        b->params[0].xyz[1] = tbl[0].xyz[1];
+        b->params[0].xyz[2] = tbl[0].xyz[2];
+        b->params[0].w = tbl[0].w;
+        b->params[1].xyz[0] = tbl[1].xyz[0];
+        b->params[1].xyz[1] = tbl[1].xyz[1];
+        b->params[1].xyz[2] = tbl[1].xyz[2];
+        b->params[1].w = tbl[1].w;
     }
     return pc;
 }
@@ -128,7 +163,7 @@ u16 *opu_task(ScriptThread *th, u16 *pc)
         }
     } else {
 found:
-        sub->tasks.tagged[i] = (int)((u8 *)pc + (s16)pc[1]) | flag;
+        sub->tasks.tagged[i] = (int)opusJumpAt(pc, 1) | flag;
         sub->waitTicks[i] = 0;
     }
     return pc + 2;
@@ -151,10 +186,11 @@ u16 *func_002A0C58(ScriptThread *th, u16 *pc) {
 s16 *opu_et_eff(ScriptThread *th, s16 *pc)
 {
     int unused[4]; /* DEBT(PADDING): the original frame has 16 more bytes */
+    OpuEffectStart *start = (OpuEffectStart *)pc;
 
     switch ((s16)th->flags & 0xF000) {
     case 0:
-        opu_et_unit(D_00703E20.cur, pc[1], pc[2], -2);
+        opu_et_unit(D_00703E20.cur, start->table, start->entry, -2);
         pc += 3;
         break;
     case 0x1000:
@@ -178,8 +214,9 @@ s16 *opu_unit_etc(ScriptThread *th, s16 *pc)
 
     switch (flags & 0xF000) {
     case 0: {
-        int id = pc[1];
-        register int off __asm__("$16") = pc[2]; /* DEBT(REG): Preserve the relative branch offset across slot comparisons. */
+        OpuSlotCommand *cmd = (OpuSlotCommand *)pc;
+        int id = cmd->serial;
+        register int off __asm__("$16") = cmd->operand.jump; /* DEBT(REG): Preserve the relative branch offset across slot comparisons. */
         ScriptSub *p = opus_no_get(pool, sub, id);
         register ScriptSub *first __asm__("$3") = pool->slots.subs; /* DEBT(REG): Compare the selected slot with the pool base in v1. */
 
@@ -230,15 +267,17 @@ s16 *opu_unit_etc(ScriptThread *th, s16 *pc)
         break;
     }
     case 0x2000: {
-        ScriptSub *p = opus_no_get(pool, sub, pc[1]);
-        register int off __asm__("$16") = pc[2]; /* DEBT(REG): Keep the destination field offset in s0 after lookup. */
+        OpuSlotCommand *cmd = (OpuSlotCommand *)pc;
+        ScriptSub *p = opus_no_get(pool, sub, cmd->serial);
+        register int off __asm__("$16") = cmd->operand.fieldOffset; /* DEBT(REG): Keep the destination field offset in s0 after lookup. */
 
         *OPUS_HALFWORDS_AT(p, off) = (u16)th->slotIndex;
         pc += 3;
         break;
     }
     case 0x3000: {
-        register int idx __asm__("$16") = pc[1]; /* DEBT(REG): Reuse s0 for the field offset and indirect slot number. */
+        OpuTaskRedirect *redirect = (OpuTaskRedirect *)pc;
+        register int idx __asm__("$16") = redirect->slotOffset; /* DEBT(REG): Reuse s0 for the field offset and indirect slot number. */
         {
             register u16 *ptr __asm__("$2") = OPUS_HALFWORDS_AT(sub, idx); /* DEBT(REG): Load the indirect slot through v0. */
             __asm__("" : "+r"(ptr)); /* DEBT(ORDER): Form the field address before reading the indirect slot. */
@@ -247,11 +286,11 @@ s16 *opu_unit_etc(ScriptThread *th, s16 *pc)
 
         if (idx != 0) {
             register int sh __asm__("$5") = idx * (int)sizeof(ScriptSub); /* DEBT(REG): Scale the slot number in a1 before adding the pool base. */
-            int pc2 = (u16)pc[2];
+            int task = redirect->task;
             register ScriptSub *first __asm__("$4") = pool->slots.subs; /* DEBT(REG): Load the first slot in a0 before reusing it for the old task. */
             u32 mask = 0x80000000;
-            register int slot __asm__("$16") = pc2 & 3; /* DEBT(REG): Retain the task number in s0 across both address calculations. */
-            int off = pc[3];
+            register int slot __asm__("$16") = task & (OPUS_TASK_COUNT - 1); /* DEBT(REG): Retain the task number in s0 across both address calculations. */
+            int off = redirect->jump;
             register ScriptSub *base __asm__("$2") = (ScriptSub *)((u8 *)first + sh); /* DEBT(REG): Keep the target slot base in v0 for both task fields. */
             register int *wp __asm__("$3") = &base->tasks.tagged[slot]; /* DEBT(REG): Address the tagged command pointer through v1. */
             register u8 *bp __asm__("$6"); /* DEBT(REG): Keep the per-task byte address in a2 until the final store. */
@@ -260,14 +299,13 @@ s16 *opu_unit_etc(ScriptThread *th, s16 *pc)
             u32 nv;
             __asm__("" : "+r"(wp)); /* DEBT(ORDER): Compute the command address before the counter address. */
             bp = (u8 *)base + slot;
-            __asm__ volatile("" : "+r"(wp), "+r"(bp), "+r"(mask), "+r"(off), "+r"(old)); /* DEBT(ORDER): Keep both task addresses and the branch operands live before the load. */
+            __asm__ volatile("" : "+r"(wp), "+r"(bp), "+r"(mask), "+r"(off)); /* DEBT(ORDER): Keep both task addresses and the branch operands live before the load. */
             old = *wp;
             one = 1;
-            __asm__("" : "+r"(old), "+r"(one)); /* DEBT(ORDER): Materialize the reset value before masking the old tag. */
             nv = old & mask;
             nv = (u32)pc + nv + off;
             *wp = nv;
-            bp[0x10] = one;
+            bp[offsetof(ScriptSub, waitTicks)] = one;
         }
         pc += 4;
         break;
@@ -308,11 +346,12 @@ u16 *func_002A0FF0(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
     int mode;
+    OpuMotionCommand *motion = (OpuMotionCommand *)pc;
 
-    sub->updateSelector = ((u8 *)pc)[2];
+    sub->updateSelector = motion->selector;
     mode = sub->updateSelector;
-    sub->motion.id[0] = pc[2];
-    sub->motion.id[1] = pc[3];
+    sub->motion.id[0] = motion->id[0];
+    sub->motion.id[1] = motion->id[1];
     switch (mode) {
     case 8:
     case 9:

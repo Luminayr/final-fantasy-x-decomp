@@ -244,7 +244,7 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
         *p++ = 0;
     }
     /* DEBT(ORDER): keeps the table pointer arithmetic after the clear loop (gcse would hoist it) */
-    __asm__ volatile("" : "+r"(q0), "+r"(half), "+r"(sh), "+r"(ones)); /* DEBT(ORDER): materialize the fill pattern before publishing the draw list. */
+    __asm__ volatile("" : "+r"(q0), "+r"(half), "+r"(sh) : : "$12"); /* DEBT(ORDER): Reserve the fill register until after the list address calculations. */
     q1 = q0 + half;
     cnt = sh & 0xFFFF;
     q2 = q1 + half;
@@ -2185,7 +2185,7 @@ void func_0029A3A0(void) {
     }
 }
 
-int func_0029A3D8(ScriptThread *h)
+u16 *func_0029A3D8(ScriptThread *h, u16 *pc)
 {
     ScriptSub *u;
     u_long128 z = 0;
@@ -2193,7 +2193,7 @@ int func_0029A3D8(ScriptThread *h)
     h->listCursor = 0;
     u = h->sub;
     h->slotIndex = 0;
-    *(u_long128 *)u = z;
+    u->tasks.packed = z;
     h->yieldTicks = 1;
     opus_end_all_sub(u->effectIndex);
     return 0;

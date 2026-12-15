@@ -3559,15 +3559,20 @@ void func_0029B808(OpusPool *pool);
 void func_0029B810(int unused0, int unused1, int unused2);
 void func_0029B818(void);
 int func_0029B830(int a);
-u16 *func_0029B9B0(ScriptThread *th, u16 *pc);
-u16 *func_0029C338(ScriptThread *th, u16 *pc);
-u16 *func_0029C360(ScriptThread *th);
+/* D_00373118 opcodes 0..5 share the interpreter's task and PC convention. */
+OpusCommand opu_end;
+OpusCommand func_0029A3D8;
+OpusCommand func_0029B9B0;
+OpusCommand func_0029C338;
+OpusCommand func_0029C360;
+OpusCommand func_0029DC40;
 u16 *func_0029C378(ScriptThread *th, u16 *pc);
 u16 *opu_et_no(ScriptThread *th, u16 *pc);
 u16 *func_0029C3C8(ScriptThread *th, u16 *pc);
 u16 *func_0029C550(ScriptThread *th, u16 *pc);
 void func_002A08D0(void);
-u16 *func_002A0C58(ScriptThread *th, u16 *pc);
+OpusCommand opu_task;
+OpusCommand func_002A0C58;
 u16 *func_002A1658(ScriptThread *th, u16 *pc);
 u16 *func_002A1680(ScriptThread *th, u16 *pc);
 /* Callees below are partly INCLUDE_ASM. For those, argument count, void/int return and pointer-vs-int were read from the disassembly; widths stay `int` (narrowing parameters to u8/u16 changes caller codegen, tested). Prototypes that still disagree with the asm carry their own DEBT(TYPE). */

@@ -987,7 +987,7 @@ u16 *func_0029C338(ScriptThread *th, u16 *pc) {
     return opusJumpAt(pc, 1);
 }
 
-u16 *func_0029C360(ScriptThread *th) {
+u16 *func_0029C360(ScriptThread *th, u16 *pc) {
     return th->sub->returnPc[th->taskIndex];
 }
 

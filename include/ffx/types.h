@@ -5133,7 +5133,8 @@ typedef struct ScriptSub {
 struct OpusPool;
 struct ScriptThread;
 typedef void (*OpusDrawHandler)(struct ScriptThread *, struct OpusPool *);
-typedef u16 *(*OpusCommandHandler)(struct ScriptThread *, u16 *);
+typedef u16 *OpusCommand(struct ScriptThread *, u16 *);
+typedef OpusCommand *OpusCommandHandler;
 typedef void (*OpusUpdateHandler)(struct ScriptThread *, u16 *);
 
 extern OpusCommandHandler D_00373118[];
