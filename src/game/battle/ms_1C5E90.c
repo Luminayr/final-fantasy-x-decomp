@@ -50,13 +50,13 @@ int func_001C5E90(int a, int v, int z) {
             if (sp0 >= 0) {
                 MsRegSEplay(sp0, 0x3A);
             }
-            if (c->params.pad38A != 0) {
+            if (c->params.dieAfterAction != 0) {
                 c->params.currentHp = 0;
                 c->fC1E |= 4;
                 c->params.f2D6 |= 0x100;
                 MsBlowProcess(id, c);
                 MsDamageCheckDeath(id, id, 1, 0);
-                c->params.pad38A = 0;
+                c->params.dieAfterAction = 0;
             }
             c->fAA9 = 0;
             D_003193F0 = 6;
@@ -596,7 +596,7 @@ int MsDamageCheckDeath(int a, int b, int c, int d) {
                 cb->params.f27C = 0;
             }
             cb->params.f2C6 |= 1;
-            if (cb->params.pad390[0] != 0) {
+            if (cb->params.doublecast != 0) {
                 BattleCommand *cmd = MsGetChrCommand2(b);
                 if (cmd != 0) {
                     cmd->actionCount = cmd->actionIndex + 1;

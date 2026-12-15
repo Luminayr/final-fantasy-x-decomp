@@ -1476,12 +1476,6 @@ void TOBtlInitStatusWin(void)
     }
 }
 
-typedef struct {
-    u8 pad00[0x22];
-    u8 statusWinFlags;
-} BtlComData;
-
-
 void func_0021D038(s8 v);
 s32 func_0021F960(int hp, int maxHp);
 
@@ -1495,8 +1489,8 @@ void TOBtlCtrlStatusWin(void)
     if (D_003252A4 == 0xFF) {
         func_0021D038(3);
     } else {
-        BtlComData *com = (BtlComData *)MsGetComData(D_003249C0[D_00325020].commandId, &dummy);
-        u8 b = com->statusWinFlags;
+        BattleActionData *com = MsGetComData(D_003249C0[D_00325020].commandId, &dummy);
+        u8 b = com->menuTargetFlags;
         if (b & 1) {
             int mode = (b >> 1) & 3;
             if (D_006928A0 != mode) {

@@ -506,15 +506,15 @@ int TOCheckBtlCommandUse(int owner, int item)
     if (MsCheckUseCommand(owner, cmd, D_00692046) == -1) {
         return -2;
     }
-    kind = cmd->b16 & 0xF8;
+    kind = cmd->menuFlags & 0xF8;
     if (kind == 8 || kind == 16) {
-        TOGetSaveWindow(owner, cmd->b17, &output[1]);
+        TOGetSaveWindow(owner, cmd->submenu, &output[1]);
         if (output[1] == 0) {
             return kind != 8 ? -3 : -4;
         }
-        return cmd->b17;
+        return cmd->submenu;
     }
-    if (cmd->h1A & 1) {
+    if (cmd->targeting & 1) {
         return 0xFE;
     }
     return D_003249A4 == 0x100 ? 0xFE : 0xFF;
@@ -603,11 +603,11 @@ void func_002159A8(int idx, int a1, int cmd)
     default:
         {
             int buf;
-            u8 *com = (u8 *)MsGetComData(cmd, &buf);
+            BattleActionData *com = MsGetComData(cmd, &buf);
             BattleMenuWindow *r2 = &D_003249C0[idx];
             BattleMenuWindow *cur = &D_003249C0[D_00325020];
 
-            r2->kind = com[0x17];
+            r2->kind = com->submenu;
             r2->selectionIndex = 0;
             r2->selectionCount = 1;
             if (*(volatile u16 *)&cur->commandId == 0x311E) { /* DEBT(ORDER): reload commandId after writing selectionCount */
@@ -666,8 +666,8 @@ void TOBtlScanCommandWH(BattleMenuWindow *o)
             continue;
         }
         com = MsGetComData(cmd, &strBase);
-        if ((com->b16 & 0xF8) == 8) {
-            TOGetSaveWindow(o->owner, com->b17, &cnt);
+        if ((com->menuFlags & 0xF8) == 8) {
+            TOGetSaveWindow(o->owner, com->submenu, &cnt);
             if (cnt == 0) {
                 continue;
             }

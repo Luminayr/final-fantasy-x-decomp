@@ -774,13 +774,13 @@ void MsSetRamChrAbility(int id, BtlChr *chr) {
     for (i = 0; i < 0x140; i++) {
         int kind;
         cmd = MsGetRomPlyCommand(i, 0);
-        kind = cmd->action.b16 & 0xF8;
+        kind = cmd->action.menuFlags & 0xF8;
         if (kind == 8) {
             int has = 0;
-            int sub = cmd->action.b17;
+            int sub = cmd->action.submenu;
             for (j = 0; j < 0x140; j++) {
                 PlayerCommandData *c2 = MsGetRomPlyCommand(j, 0);
-                if ((c2->action.b16 & 7) == 0 && c2->action.commandGroup == sub) {
+                if ((c2->action.menuFlags & 7) == 0 && c2->action.commandGroup == sub) {
                     if (func_001B93E8(id, j) & 1) {
                         has = 1;
                         break;
@@ -860,7 +860,7 @@ void MsSetRamChrAbility(int id, BtlChr *chr) {
         cmd_id = i + 0x3000;
         list = 0;
         max = 0;
-        if ((cmd->action.b16 & 7) == 0) {
+        if ((cmd->action.menuFlags & 7) == 0) {
             switch (cmd->action.commandGroup) {
             case 1:
                 list = btl_ply_win[id].f78;

@@ -13,9 +13,9 @@ s32 func_001CE8E0(void) {
     return D_00319308;
 }
 
-int MsEffectGetLastMagicNum2(PackedCmd cmd) {
+int MsEffectGetLastMagicNum2(BattleEffectKey key) {
     int r = -1;
-    if (cmd.lo == 2) {
+    if (key.kind == 2) {
         r = D_00319308;
     }
     return r;
@@ -203,11 +203,11 @@ void MsStatusEffect(int id, BtlChr *c, BattleStatusEffect *e, int on, s32 *w) {
 int MsStatusEffectReflect(int id) {
     int r = 0;
     BtlChr *c = MsGetChr(id);
-    if (c->fB64 == 0) {
-        r = MsGetEffID(c->fAE6, 9, id);
-        c->fAE6++;
+    if (c->reflectEffectKey == 0) {
+        r = MsGetEffID(c->reflectEffectSerial, 9, id);
+        c->reflectEffectSerial++;
         op_et_eff(D_0031737C, 0, 0xF, r);
-        c->fB64 = r;
+        c->reflectEffectKey = r;
     }
     return r;
 }
@@ -227,8 +227,8 @@ u32 MsEtEffectEncount(int a, u32 v) {
 
 u32 func_001CF0C0(int id, int unused) {
     BtlChr *c = MsGetChr(id);
-    u32 r = MsGetEffID(c->fADE, 0xC, id);
-    c->fADE++;
+    u32 r = MsGetEffID(c->sharedEffectSerial, 0xC, id);
+    c->sharedEffectSerial++;
     op_et_eff(D_0031737C, 0, 0x36, r);
     return r;
 }
@@ -353,8 +353,8 @@ int func_001CF458(int a, int b, int c, int unused) {
 int func_001CF4B0(int id, int a, int b) {
     int r = 0;
     BtlChr *c = MsGetChr(id);
-    u32 v = MsGetEffID(c->fADE, 7, id);
-    c->fADE = c->fADE + 1;
+    u32 v = MsGetEffID(c->sharedEffectSerial, 7, id);
+    c->sharedEffectSerial = c->sharedEffectSerial + 1;
     if (op_et_eff(D_0031737C, a, b, v) > 0) {
         c->fAD2++;
         r = 1;
@@ -365,8 +365,8 @@ int func_001CF4B0(int id, int a, int b) {
 int func_001CF558(int id, int a, int b) {
     int r = 0;
     BtlChr *c = MsGetChr(id);
-    u32 v = MsGetEffID(c->fADE, 8, id);
-    c->fADE = c->fADE + 1;
+    u32 v = MsGetEffID(c->sharedEffectSerial, 8, id);
+    c->sharedEffectSerial = c->sharedEffectSerial + 1;
     if (op_et_eff(D_0031737C, a, b, v) > 0) {
         c->fAD3++;
         r = 1;
@@ -407,8 +407,8 @@ s32 func_001CF6F8(s32 a, s32 b, s32 c, s32 d, s32 e) {
             var_4 = temp_16->fAE2;
             temp_16->fAE2 = var_4 + 1;
         } else {
-            var_4 = temp_16->fADE;
-            temp_16->fADE = var_4 + 1;
+            var_4 = temp_16->sharedEffectSerial;
+            temp_16->sharedEffectSerial = var_4 + 1;
         }
         temp_17 = MsGetEffID((s32) var_4, c, a);
         var_4_2 = 0;
@@ -759,9 +759,9 @@ int MsDeathEffectStart(int id, int kind) {
             MsRegSEplay(id, se);
         }
         if (eff != 0) {
-            u32 eff_id = MsGetEffID(c->fADE, type, id);
+            u32 eff_id = MsGetEffID(c->sharedEffectSerial, type, id);
             c->fB7 = 1;
-            c->fADE++;
+            c->sharedEffectSerial++;
             op_et_eff(D_003172F0.f8C, 0, eff, eff_id);
             return 1;
         }

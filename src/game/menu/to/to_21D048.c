@@ -223,7 +223,7 @@ void TOBtlMakeTargetGroupBit(void)
     int i;
 
     func_002EF0D0(grp_arr, 0, sizeof(toTarget.groups));
-    grp = (com->h1A >> 2) & 3;
+    grp = (com->targeting >> 2) & 3;
     toTarget.groupMode = grp;
     switch (grp) {
     case 0:
@@ -295,7 +295,7 @@ void func_0021DBF0(void)
 {
     int buf;
     BattleActionData *com = MsGetComData(toTarget.commandId, &buf);
-    u64 f = com->h1A;
+    u64 f = com->targeting;
     int one; /* DEBT(FAKE): preserve the 64-bit shift and branch without a sign extension */
 
     if (((u16)f >> 6) & 1) {
@@ -397,7 +397,7 @@ void TOBtlMakeTargetTargetBit(void)
     }
 
     toTarget.cursor = 0;
-    if ((com->h1A >> 1) & 1) {
+    if ((com->targeting >> 1) & 1) {
         toTarget.side = 1;
         toTarget.activeGroups = toTarget.enemyGroups;
         toTarget.groupCount = toTarget.enemyCount;
@@ -415,7 +415,7 @@ void TOBtlMakeTargetTargetBit(void)
         }
     }
 
-    if ((com->h1A >> 5) & 1) {
+    if ((com->targeting >> 5) & 1) {
         toTarget.canSwitchSide = 1;
     } else {
         toTarget.canSwitchSide = 0;

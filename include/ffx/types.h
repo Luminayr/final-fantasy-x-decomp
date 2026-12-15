@@ -2480,13 +2480,13 @@ typedef struct BattleChrParams {
     u8 pad382[4];
     u16 f386;
     u16 f388;
-    u8 pad38A;
+    u8 dieAfterAction;
     u8 extraCommandCount;
     u8 f38C;
     u8 f38D;
     u8 pad38E[0x1];
     u8 f38F;
-    u8 pad390[0x1];
+    u8 doublecast;
     u8 f391;
     u8 f392;
     u8 f393;
@@ -2500,7 +2500,8 @@ typedef struct BattleChrParams {
     u8 f39C;
     u8 f39D;
     u8 f39E;
-    u8 pad39F[0x2];
+    u8 actionsTaken;
+    u8 f3A0;
     u8 f3A1;
     u8 pad3A2[2];
     s32 f3A4, f3A8, f3AC;
@@ -2528,6 +2529,14 @@ typedef struct BattleChrParams {
     s8 f3E8[2];
     u8 pad3EA[0x2];
 } BattleChrParams;
+
+/* Phases 0 and 1 supply the two motion and camera requests for an action. */
+typedef struct BattleActionPresentation {
+    u8 motion[2];
+    u8 pad02[2];
+    u16 camera[2];
+    u16 cameraArg[2];
+} BattleActionPresentation;
 
 typedef struct BtlChr {
     Chr *chr; /* 3D model character (Ch_GetWaitMotion/func_00110B78 take it) */
@@ -2818,17 +2827,11 @@ typedef struct BtlChr {
     s8 fAB9;
     u8 padABA;
     s8 effectState;
-    u8 fABC;
+    s8 specialWeaponMotionPending;
     s8 readPending;
     s8 fABE;
     s8 fABF;
-    u8 fAC0;
-    u8 fAC1;
-    u8 padAC2[0x2];
-    u16 fAC4;
-    u16 fAC6;
-    u16 fAC8;
-    u16 fACA;
+    BattleActionPresentation presentation;
     u8 fACC;
     s8 fACD;
     u8 fACE;
@@ -2837,26 +2840,26 @@ typedef struct BtlChr {
     u8 fAD1;
     u8 fAD2;
     u8 fAD3;
-    u8 padAD4;
+    u8 deferEffectCamera;
     s8 fAD5;
     s8 fAD6;
     u8 fAD7;
     u8 padAD8[0x1];
     s8 fAD9;
     s16 fADA;
-    u8 padADC[0x2];
-    u16 fADE;
+    u16 magicEffectSerial;
+    u16 sharedEffectSerial;
     u16 statusEffectSerial;
     u16 fAE2;
     u16 fAE4;
-    u16 fAE6;
+    u16 reflectEffectSerial;
     u8 padAE8[0x2];
     u16 fAEA;
     s32 fAEC; /* effect level (Ch_EffectSetEffectLevel) */
     s32 statusEffects[24];
     s32 fB50[4];
     int fB60;
-    s32 fB64;
+    s32 reflectEffectKey;
     int fB68; /* handle later passed to func_00297CE8 (int there; DEBT(TYPE) in that file) */
     s32 fB6C[32]; /* DEBT(NAME): resource handles released with SndSepClear */
     u8 fBEC;
@@ -2868,7 +2871,7 @@ typedef struct BtlChr {
     u8 padC04[0x10];
     s32 fC14;
     s32 fC18;
-    u16 fC1C;
+    u16 currentCommandId;
     u8 fC1E;
     u8 overkillAchieved;
     s32 overkillRemaining;
@@ -3219,12 +3222,17 @@ typedef struct BattleDamagePercent {
     u8 magicReduction;
 } BattleDamagePercent;
 
-/* Small command record returned by value in v0: byte0, byte1, 12-bit id. */
-typedef struct PackedCmd {
-    u8 hi; /* DEBT(NAME): member names guessed */
-    u8 lo;
-    u16 id;
-} PackedCmd;
+/* MsGetEffID packs the low 12 bits of the serial into the high halfword. */
+typedef struct BattleEffectKey {
+    u8 actorId;
+    u8 kind;
+    u16 serial;
+} BattleEffectKey;
+
+typedef union BattleEffectWord {
+    BattleEffectKey key;
+    u32 value;
+} BattleEffectWord;
 
 /* Entry of the lookup tables at D_0031734C.. returned by MsGetExcelData (only first byte and flags known). */
 typedef struct TblEnt {
@@ -3397,7 +3405,8 @@ typedef struct GameState {
     u8 pad26[0x2];
     s8 f28;
     s8 f29;
-    u8 pad2A[0x2C - 0x2A];
+    s8 f2A;
+    s8 forceCtbOne;
     u8 f2C;
     u8 f2D;
     s8 f2E;
@@ -3428,7 +3437,9 @@ typedef struct GameState {
     u8 f53;
     u8 pad54;
     s8 debugEffectScript;
-    u8 pad56[3];
+    u8 pad56;
+    s8 f57;
+    u8 pad58;
     u8 f59;
     u8 f5A;
     u8 pad5B[0x1];
@@ -3534,7 +3545,7 @@ typedef struct GameState {
     s32 f2024;
     s32 f2028;
     s32 f202C;
-    u8 pad2030[0x2034 - 0x2030];
+    s32 f2030;
     u32 w2034;
     u32 w2038;
     s32 f203C;
@@ -3584,7 +3595,8 @@ typedef struct GameState {
     u8 f2125;
     u8 pad2126;
     u8 f2127;
-    u8 pad2128[0x212B - 0x2128];
+    u8 pad2128[2];
+    s8 f212A;
     s8 f212B;
     s8 f212C;
     u8 pad212D[0x1];
@@ -3594,7 +3606,8 @@ typedef struct GameState {
     s8 f2131;
     u8 pad2132[0x1];
     s8 f2133;
-    u8 pad2134[0x2136 - 0x2134];
+    s8 musicLowered;
+    s8 suppressInputCue;
     s8 f2136;
     s8 effectFadeStep;
     s8 f2138;
@@ -3606,9 +3619,11 @@ typedef struct GameState {
     u8 pad213E[1];
     s8 f213F;
     s8 f2140;
-    u8 pad2141[3];
+    u8 pad2141[2];
+    s8 f2143;
     s8 f2144;
-    u8 pad2145[2];
+    u8 doublecastActions;
+    s8 f2146;
     u8 f2147;
 } GameState;
 
@@ -3935,20 +3950,17 @@ typedef struct MenuCommandEntry {
 typedef struct BattleActionData {
     /* 0x00 */ BattleTextPair name;
     /* 0x08 */ BattleTextPair help;
-    /* 0x10 */ u8 b10;
-    /* 0x11 */ u8 pad11;
-    /* 0x12 */ u8 b12;
-    /* 0x13 */ u8 pad13;
+    /* 0x10 */ u16 magicEffect[2];
     /* 0x14 */ u8 icon;
-    /* 0x15 */ u8 pad15;
-    /* 0x16 */ u8 b16;
-    /* 0x17 */ u8 b17;
+    /* 0x15 */ u8 motionType;
+    /* 0x16 */ u8 menuFlags;
+    /* 0x17 */ u8 submenu;
     /* 0x18 */ u8 commandGroup;
     /* 0x19 */ u8 commandOwner;
-    /* 0x1A */ u16 h1A;
+    /* 0x1A */ u16 targeting;
     /* 0x1C */ u32 flags;
     /* 0x20 */ u16 flags20;
-    /* 0x22 */ u8 targetFlags;
+    /* 0x22 */ u8 menuTargetFlags;
     /* 0x23 */ u8 damageFlags;
     /* 0x24 */ u8 b24;
     /* 0x25 */ u8 mpCost;

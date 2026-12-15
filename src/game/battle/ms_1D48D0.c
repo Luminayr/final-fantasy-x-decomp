@@ -167,7 +167,6 @@ int func_001D4EC0(int a) {
 int func_001B81E8(int id, int mask);
 void *func_001E4A30(u32 i);
 
-
 int MsActCommandAdd(int id, int cmd, int mask, int d, int e) {
     int res = -1;
     if (ZanmatoSep != -1) {
@@ -186,7 +185,7 @@ int MsActCommandAdd(int id, int cmd, int mask, int d, int e) {
                     D_00662CC0 = e;
                 }
                 valid_mask = 0;
-                allow_dead = (cmd_obj->h1A >> 6) & 1;
+                allow_dead = (cmd_obj->targeting >> 6) & 1;
                 for (i = 0; i < 0x1F; i++) {
                     BtlChr *c = MsGetChr(i);
                     if ((mask >> i) & 1) {
@@ -1254,10 +1253,10 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 if (sub != 0 && sum < sub->b112) sum = sub->b112;
                 break;
             case 276:
-                sum += *(u8 *)(cp + 0x39F);
+                sum += c->params.actionsTaken;
                 break;
             case 277:
-                sum += *(u8 *)(cp + 0x3A0);
+                sum += c->params.f3A0;
                 break;
             case 278:
                 sum += c->savedMoveCount;
@@ -2305,10 +2304,10 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 if (sub != 0) sub->b112 = val;
                 break;
             case 276:
-                *(u8 *)(cp + 0x39F) = val;
+                c->params.actionsTaken = val;
                 break;
             case 277:
-                *(u8 *)(cp + 0x3A0) = val;
+                c->params.f3A0 = val;
                 break;
             case 278:
                 c->savedMoveCount = val;

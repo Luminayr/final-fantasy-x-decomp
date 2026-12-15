@@ -9,12 +9,14 @@
 #include "ffx/s3.h"
 #undef func_001CE050
 
-u32 MsGetEffID(int id, int lo, int hi) {
-    PackedCmd c;
-    c.hi = hi;
-    c.lo = lo;
-    c.id = id & 0xFFF;
-    return *(u32 *)&c; /* DEBT(CAST): type-pun the 4 byte record to a word (union and struct-return forms change the codegen) */
+u32 MsGetEffID(int serial, int kind, int actorId) {
+    BattleEffectKey effect;
+    u32 value;
+    effect.actorId = actorId;
+    effect.kind = kind;
+    effect.serial = serial & 0xFFF;
+    __builtin_memcpy(&value, &effect, sizeof(value));
+    return value;
 }
 
 void func_001CCC30(void) {
@@ -186,7 +188,7 @@ void MsEffectStart(void)
                 MsSetVoiceCheck(i, 9, 1, 0, 0);
                 MsMenuOpenTitleWindow(D_003172F0.effectTitle, 0x3C);
                 c->effectState = 2;
-                k = c->fAC0;
+                k = c->presentation.motion[0];
                 c->fB2 = 0xFF;
                 if (c->fD3 != 0) {
                     MsSetChrWeak(i, 0);
@@ -194,9 +196,9 @@ void MsEffectStart(void)
                         c->f110 = 1;
                     }
                 }
-                if (((s8 *)c)[0xABC] != 0) {
+                if (c->specialWeaponMotionPending != 0) {
                     BtlChr *w;
-                    ((s8 *)c)[0xABC] = 0;
+                    c->specialWeaponMotionPending = 0;
                     w = MsGetWeaponSpecial(i, 0);
                     if (w != 0) {
                         MsSetMotion(w->f0C, 8, 1, 0, 1, 0, 0);
@@ -208,7 +210,7 @@ void MsEffectStart(void)
                     MsSetMotion(i, k, 1, 0, 1, 0, 0);
                 }
                 if (c->effectOverlay != 0) {
-                    MsAtelRequestCamera(0, i, c->fAC4, c->fAC8, 0, 1, 0, 0);
+                    MsAtelRequestCamera(0, i, c->presentation.camera[0], c->presentation.cameraArg[0], 0, 1, 0, 0);
                 }
             }
             break;
@@ -240,8 +242,8 @@ void MsEffectStart(void)
                 D_003172F0.f2D = D_003172F0.f2C;
                 D_003172F0.f2C = 0;
                 fx = c->effectOverlay;
-                eff_id = MsGetEffID(*(u16 *)((u8 *)c + 0xADC), 2, i);
-                (*(u16 *)((u8 *)c + 0xADC))++;
+                eff_id = MsGetEffID(c->magicEffectSerial, 2, i);
+                c->magicEffectSerial++;
                 MsSetChrMoveFlagAll(c->fD3);
                 func_001CFBC8(i);
                 func_002F8660(0);
@@ -330,10 +332,10 @@ void func_001CD538(int a, BtlChr *c) {
     MsActionRequest(a, 0xFF, 7, 0, 2, 0);
     MsPopBtlPos(c);
     MsMenuOpenTitleWindow(D_003192F8, 0x3C);
-    k = c->fAC0;
+    k = c->presentation.motion[0];
     c->fB2 = 0xFF;
     MsSetMotion(a, k, 1, 1, 1, 0, 0);
-    MsAtelRequestMagicCamera(0, a, c->fC1C, c->fAC4, c->fAC8, 1, 1, 0, 0);
+    MsAtelRequestMagicCamera(0, a, c->currentCommandId, c->presentation.camera[0], c->presentation.cameraArg[0], 1, 1, 0, 0);
 }
 
 extern void (*D_003737AC)(int);
@@ -443,7 +445,7 @@ void func_001CD860(BtlChr *o) {
 
 void func_001CD8A0(int a, BtlChr *c) {
     if (c->effectOverlay != 0) {
-        c->fABE = MsAtelRequestMagicCamera(0, a, c->fC1C, c->fAC6, c->fACA, 1, 1, 0, 0);
+        c->fABE = MsAtelRequestMagicCamera(0, a, c->currentCommandId, c->presentation.camera[1], c->presentation.cameraArg[1], 1, 1, 0, 0);
     }
     MsEffectCameraCall(-1, 1);
 }
@@ -492,7 +494,7 @@ void func_001CD900(int id, BtlChr *c) {
                     int count = 0;
                     for (i = 0; i < 0x1F; i++) {
                         if ((mask >> i) & 1) {
-                            if (MsGetChr(i)->fB64 != 0) {
+                            if (MsGetChr(i)->reflectEffectKey != 0) {
                                 count++;
                             }
                         }
@@ -500,7 +502,7 @@ void func_001CD900(int id, BtlChr *c) {
                     if (count == 0) {
                         cmd->pad5[0] = 2;
                         c->fACD = 1;
-                        if (c->padAD4 == 0) {
+                        if (c->deferEffectCamera == 0) {
                             func_001CD8A0(id, c);
                         }
                     }
@@ -509,7 +511,7 @@ void func_001CD900(int id, BtlChr *c) {
                 }
             } else {
                 c->fACD = 1;
-                if (c->padAD4 == 0) {
+                if (c->deferEffectCamera == 0) {
                     func_001CD8A0(id, c);
                 }
             }
@@ -519,10 +521,12 @@ void func_001CD900(int id, BtlChr *c) {
 
 int MsEffectMotionLevel(int arg) {
     int r = 0;
-    u8 *p = (u8 *)&arg; /* DEBT(CAST): 4-byte id/kind pair passed as int */
-    u8 id = p[0];
+    BattleEffectKey effect;
+    u8 id;
+    __builtin_memcpy(&effect, &arg, sizeof(effect));
+    id = effect.actorId;
 
-    switch (p[1]) {
+    switch (effect.kind) {
     case 0x80:
         r = 1;
         break;
@@ -542,7 +546,7 @@ void func_001CDB68(BtlChr *c, s32 target, s32 mode, s32 flag)
 
     id = c->f0C;
     MsPopBtlPos(c);
-    command = c->fAC1;
+    command = c->presentation.motion[1];
     c->fC5 = (u8) flag;
     if (mode == 1)
     {
@@ -560,7 +564,7 @@ void func_001CDB68(BtlChr *c, s32 target, s32 mode, s32 flag)
     {
         c->fD4 = 1;
     }
-    if (c->padAD4 != 0)
+    if (c->deferEffectCamera != 0)
     {
         func_001CD8A0(id, c);
     }
@@ -568,14 +572,16 @@ void func_001CDB68(BtlChr *c, s32 target, s32 mode, s32 flag)
 }
 
 void MsEffectReady(int arg, int v) {
-    u8 *p = (u8 *)&arg; /* DEBT(CAST): 4-byte id/kind pair passed as int */
-    u8 id = p[0];
-    switch (p[1]) {
+    BattleEffectWord effect;
+    u8 id;
+    __builtin_memcpy(&effect, &arg, sizeof(effect));
+    id = effect.key.actorId;
+    switch (effect.key.kind) {
     case 2: {
         BtlChr *c = MsGetChr(id);
         if (c->effectState == 4) {
             func_001CDB68(c, c->fD3 == 0, v, 0);
-            MsEffectCameraCall(arg, 0);
+            MsEffectCameraCall(effect.value, 0);
             c->effectState = 5;
         }
         break;
@@ -592,13 +598,15 @@ void MsEffectReady(int arg, int v) {
 }
 
 void func_001CDD38(int arg) {
-    u8 *p = (u8 *)&arg; /* DEBT(CAST): 4-byte id/kind pair passed as int */
-    u8 id = p[0];
-    if (p[1] == 2) {
+    BattleEffectKey effect;
+    u8 id;
+    __builtin_memcpy(&effect, &arg, sizeof(effect));
+    id = effect.actorId;
+    if (effect.kind == 2) {
         BtlChr *c = MsGetChr(id);
         u8 k;
         c->fC5 = 0;
-        k = c->fAC1;
+        k = c->presentation.motion[1];
         MsEffectResetMotionDisable(c);
         if (k != 0xFF) {
             u8 s = c->fDB;
@@ -610,8 +618,8 @@ void func_001CDD38(int arg) {
 }
 
 void MsEffectTerminate(int arg) {
-    u8 *p = (u8 *)&arg;
-    u8 id = p[0];
+    const u8 *bytes = (const u8 *)&arg;
+    u8 id = bytes[offsetof(BattleEffectKey, actorId)];
     BtlChr *c;
 
     if (MsGetChrTop() != 0) {
@@ -619,7 +627,7 @@ void MsEffectTerminate(int arg) {
     } else {
         c = 0;
     }
-    switch (p[1]) {
+    switch (bytes[offsetof(BattleEffectKey, kind)]) {
     case 2:
         if (c->effectState != 5) {
             MsBattleError(D_0056E8F0);
@@ -647,8 +655,8 @@ void MsEffectTerminate(int arg) {
         }
         break;
     case 9:
-        if (arg == c->fB64) {
-            c->fB64 = 0;
+        if (arg == c->reflectEffectKey) {
+            c->reflectEffectKey = 0;
         }
         break;
     case 10:

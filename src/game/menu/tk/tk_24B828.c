@@ -529,7 +529,7 @@ int TkMenuItemRefresh(int mode)
                 break;
             }
             if (rom->action.flags & 1) {
-                if (!((rom->action.targetFlags >> 7) & 1) || ((rom->action.targetFlags >> 6) & 1) || TkMenuSummonEnableMask() != 0) {
+                if (!((rom->action.menuTargetFlags >> 7) & 1) || ((rom->action.menuTargetFlags >> 6) & 1) || TkMenuSummonEnableMask() != 0) {
                     flag = 1;
                 } else {
                     flag = 0;
@@ -698,7 +698,7 @@ int func_0024CD78(int p)
                     e->h0 = id;
                     e->b2 = 1;
                     t = MsGetRomPlyCommand(id, &buf);
-                    if (((t->action.targetFlags >> 6) & 1) && !(lim < t->action.mpCost)) {
+                    if (((t->action.menuTargetFlags >> 6) & 1) && !(lim < t->action.mpCost)) {
                         e->b3 = 1;
                         if (D_0069BE72 < 0) {
                             D_0069BE72 = cnt;
@@ -794,14 +794,14 @@ void func_0024D168(s32 chr)
         return;
     }
     rec = TkMsGetRomItem(D_0069BE6A, buf);
-    if (rec->action.targetFlags >> 7) {
+    if (rec->action.menuTargetFlags >> 7) {
         n = TkMenuGetSummonListMax();
         for (i = 0; i < n; i++) {
             chr = func_00242798(i);
             func_0024D108(chr, func_0024CF48(D_0069BE6A, chr, 0));
         }
     }
-    if ((rec->action.targetFlags >> 6) & 1) {
+    if ((rec->action.menuTargetFlags >> 6) & 1) {
         n = func_00242818();
         for (i = 0; i < n; i++) {
             chr = TkMenuGetPlayerFromIndex(i);
@@ -824,14 +824,14 @@ void func_0024D2B0(s32 chr, s32 idx)
         return;
     }
     rec = MsGetRomPlyCommand(D_0069BE6A, buf);
-    if (rec->action.targetFlags >> 7) {
+    if (rec->action.menuTargetFlags >> 7) {
         n = TkMenuGetSummonListMax();
         for (i = 0; i < n; i++) {
             chr = func_00242798(i);
             func_0024D108(chr, func_0024CF48(D_0069BE6A, chr, 0));
         }
     }
-    if ((rec->action.targetFlags >> 6) & 1) {
+    if ((rec->action.menuTargetFlags >> 6) & 1) {
         n = func_00242818();
         for (i = 0; i < n; i++) {
             chr = TkMenuGetPlayerFromIndex(i);
@@ -863,14 +863,14 @@ void func_0024D450(s32 chr)
         return;
     }
     rec = TkMsGetRomItem(D_0069BE6A, buf);
-    if (rec->action.targetFlags >> 7) {
+    if (rec->action.menuTargetFlags >> 7) {
         n = TkMenuGetSummonListMax();
         for (i = 0; i < n; i++) {
             chr = func_00242798(i);
             func_0024D3F0(chr, func_0024CF48(D_0069BE6A, chr, 1));
         }
     }
-    if ((rec->action.targetFlags >> 6) & 1) {
+    if ((rec->action.menuTargetFlags >> 6) & 1) {
         n = func_00242818();
         for (i = 0; i < n; i++) {
             chr = TkMenuGetPlayerFromIndex(i);
@@ -930,10 +930,10 @@ int func_0024D6A0(int id)
         D_0069BE6D = 0;
         break;
     }
-    if ((t->action.targetFlags >> 4) & 1) {
+    if ((t->action.menuTargetFlags >> 4) & 1) {
         D_0069BE6D = 3;
     }
-    switch ((t->action.h1A >> 2) & 3) {
+    switch ((t->action.targeting >> 2) & 3) {
     case 0:
         D_0069BE6C = 1;
         break;
@@ -948,7 +948,7 @@ int func_0024D6A0(int id)
         D_0069BE6C = 1;
         break;
     }
-    if ((t->action.targetFlags >> 7) & 1) {
+    if ((t->action.menuTargetFlags >> 7) & 1) {
         n = TkMenuGetSummonListMax();
         for (i = 0; i < n; i++) {
             int ch = func_00242798(i);
@@ -958,7 +958,7 @@ int func_0024D6A0(int id)
         }
         ret = 1;
     }
-    if ((t->action.targetFlags >> 6) & 1) {
+    if ((t->action.menuTargetFlags >> 6) & 1) {
         n = func_00242818();
         for (i = 0; i < n; i++) {
             int ch = TkMenuGetPlayerFromIndex(i);
@@ -998,7 +998,7 @@ int func_0024D888(int id)
         D_0069BE6D = 0;
         break;
     }
-    switch ((t->action.h1A >> 2) & 3) {
+    switch ((t->action.targeting >> 2) & 3) {
     case 0:
         D_0069BE6C = 1;
         break;
@@ -1013,7 +1013,7 @@ int func_0024D888(int id)
         D_0069BE6C = 1;
         break;
     }
-    if ((t->action.targetFlags >> 7) & 1) {
+    if ((t->action.menuTargetFlags >> 7) & 1) {
         n = TkMenuGetSummonListMax();
         for (i = 0; i < n; i++) {
             int ch = func_00242798(i);
@@ -1023,7 +1023,7 @@ int func_0024D888(int id)
         }
         ret = 1;
     }
-    if ((t->action.targetFlags >> 6) & 1) {
+    if ((t->action.menuTargetFlags >> 6) & 1) {
         n = func_00242818();
         for (i = 0; i < n; i++) {
             int ch = TkMenuGetPlayerFromIndex(i);
@@ -2013,7 +2013,7 @@ loop:
         SysEntry *e = (SysEntry *)0x1D57300;
 
         e += D_0069BE58->selection * 2 + MENU_GRID(D_0069BE58)->positions[0];
-        if (((u8 *)MsGetRomItem(e->h0, &buf))[0x22] & 8) {
+        if (MsGetRomItem(e->h0, &buf)->action.menuTargetFlags & 8) {
             D_0069BED8 = 1;
             st = 7;
             goto loop;
@@ -2036,7 +2036,7 @@ loop:
         SysEntry *e = (SysEntry *)0x1D57300;
 
         e += D_0069BE58->selection * 2 + MENU_GRID(D_0069BE58)->positions[0];
-        if (((u8 *)MsGetRomItem(e->h0, &buf))[0x22] & 8) {
+        if (MsGetRomItem(e->h0, &buf)->action.menuTargetFlags & 8) {
             D_0069BED8 = 1;
             st = 7;
             goto loop;

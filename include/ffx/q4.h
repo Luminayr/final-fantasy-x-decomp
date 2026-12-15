@@ -63,8 +63,11 @@ int MsCheckSummon(int id, BtlChr *chr, int mode, BattleCommand *command);
 void TkChPatchM160(Chr *chr, int v);
 int MsDetachWeapon(int a, int b);
 void func_001B38E8(int a);
-typedef struct Q4Ev { u16 key; u16 v[2]; } Q4Ev; /* DEBT(NAME): 6-byte records at D_00662630 */
-extern Q4Ev D_00662630[];
+typedef struct MagicEffectOverride {
+    u16 commandId;
+    u16 magicEffect[2];
+} MagicEffectOverride;
+extern MagicEffectOverride D_00662630[8];
 extern SphereGridBonuses D_00662EF0[];
 extern s16 D_0031D1DE;
 void MsSetRamChr(int a, int b);

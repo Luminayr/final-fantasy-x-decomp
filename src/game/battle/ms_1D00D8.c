@@ -40,7 +40,6 @@ extern int MsGetRamChrSummon(int);
 extern BtlChr *MsGetWeaponSpecial(int, int);
 extern void MsMusicVolume(int, int);
 extern void MsSetTargetDir(int, int);
-extern int _m_MsGetMagicEffNum(int, int, void *) __asm__("MsGetMagicEffNum");
 extern int MsSetSaveCommandUse(int, int, int);
 extern int MsLimitCommandProcess(int, BtlChr *, BattleCommand *, int);
 extern void func_001D0D98(int, BtlChr *);
@@ -58,26 +57,6 @@ extern int MsCheckMegas(int);
 extern s32 func_001D1458(int, int, int);
 extern void MsPopBtlPos(BtlChr *);
 extern void MsUseChrMpLimit(int);
-
-extern void _m_MsMenuOpenTitleWindow(int, int) __asm__("MsMenuOpenTitleWindow");
-
-typedef struct {
-    u8 pad0[0x1753];
-    u8 f1753;
-    u8 pad1754[0x2004 - 0x1754];
-    s32 f2004;
-    s32 f2008;
-    s32 f200C;
-    u8 pad2010[0x2125 - 0x2010];
-    u8 f2125;
-    u8 pad2126[0x2134 - 0x2126];
-    s8 f2134;
-    u8 f2135;
-    u8 pad2136[0x2145 - 0x2136];
-    u8 f2145;
-} ParseGS;
-
-extern ParseGS _pgs_D_003172F0 __asm__("D_003172F0");
 
 int MsParseCommand(BattleCommand *ent)
 {
@@ -100,9 +79,8 @@ int MsParseCommand(BattleCommand *ent)
     int fBA;
     int do_act = -1;
     int id = ent->id;
-    u8 *cmd;
+    BattleActionData *cmd;
     BtlChr *c;
-    u8 *cp;
     BtlChr *wsp;
     int mS6;
     int mFP;
@@ -114,15 +92,14 @@ int MsParseCommand(BattleCommand *ent)
     idx = ent->actionIndex;
     flag48 = 1;
     flag44 = -1;
-    cmd = (u8 *)MsGetCommand(id, 1, -1, &ent->actions[idx], &cmd_id);
+    cmd = MsGetCommand(id, 1, -1, &ent->actions[idx], &cmd_id);
     c = MsGetChr(id);
-    cp = (u8 *)c;
 
     show_title = -1;
     {
         u16 c16 = cmd_id;
-        _pgs_D_003172F0.f2008 = cmd_id;
-        _pgs_D_003172F0.f200C = cmd_id;
+        D_003172F0.effectTitle = cmd_id;
+        D_003172F0.f200C = cmd_id;
         use_mp = -1;
         mot = -1;
         f106 = 0;
@@ -132,25 +109,25 @@ int MsParseCommand(BattleCommand *ent)
         mcam_a3 = 0xFFFF;
         mcam_t0 = 0xFFFF;
 
-        _pgs_D_003172F0.f2135 = (*(u32 *)(cmd + 0x1C) >> 29) & 1;
-        _pgs_D_003172F0.f2134 = (*(u32 *)(cmd + 0x1C) >> 30) & 1;
-        cp[0xAD6] = flag48;
-        cp[0xAD9] = flag48;
-        *(u16 *)(cp + 0xC1C) = c16;
-        *(s16 *)(cp + 0xADA) = flag44;
+        D_003172F0.suppressInputCue = (cmd->flags >> 29) & 1;
+        D_003172F0.musicLowered = (cmd->flags >> 30) & 1;
+        c->fAD6 = flag48;
+        c->fAD9 = flag48;
+        c->currentCommandId = c16;
+        c->fADA = flag44;
     }
-    cp[0x39F] = MsCheckRange(cp[0x39F] + 1, 1, 0xFF);
-    cp[0x10A] = 0;
-    cp[0xAD4] = (*(u16 *)(cmd + 0x1A) >> 14) & 1;
-    cp[0x111] = func_001D1BF0(id, (Sub1C *)cmd);
+    c->params.actionsTaken = MsCheckRange(c->params.actionsTaken + 1, 1, 0xFF);
+    c->f10A = 0;
+    c->deferEffectCamera = (cmd->targeting >> 14) & 1;
+    c->f111 = func_001D1BF0(id, cmd);
 
     if (idx == 0) {
-        cp[0x390] = func_001D0D48((u16 *)&ent->actions[0]);
+        c->params.doublecast = func_001D0D48(ent->actions[0].commandIds);
     }
-    if (cp[0x390] != 0) {
-        _pgs_D_003172F0.f2145++;
+    if (c->params.doublecast != 0) {
+        D_003172F0.doublecastActions++;
     }
-    if (*(u32 *)(cp + 0x16C) & 0x10000) {
+    if (c->flags & 0x10000) {
         func_001B7498(id, -1);
     }
 
@@ -179,31 +156,31 @@ int MsParseCommand(BattleCommand *ent)
 
     wsp = MsGetWeaponSpecial(id, 0);
     if (wsp != 0) {
-        *(s32 *)((u8 *)wsp + 0xA80) = *(s32 *)(cp + 0xA80);
+        wsp->fA80 = c->fA80;
     }
-    if (*(s8 *)(cp + 0xAAA) == 1) {
+    if (c->fAAA == 1) {
         target_dir = 0;
         mS6 = 0xFFFF;
         mFP = 0x89;
     } else {
-        target_dir = *(s32 *)(cp + 0xA80);
+        target_dir = c->fA80;
     }
-    _pgs_D_003172F0.f2004 = *(s32 *)(cp + 0xA80);
-    if (_pgs_D_003172F0.f2134 != 0) {
+    D_003172F0.f2004 = c->fA80;
+    if (D_003172F0.musicLowered != 0) {
         MsMusicVolume(0x65, 0x1E);
     }
     MsSetTargetDir(id, target_dir);
-    if ((*(u32 *)(cmd + 0x1C) >> 22) & 1) {
-        cp[0x38A] = 1;
+    if ((cmd->flags >> 22) & 1) {
+        c->params.dieAfterAction = 1;
     }
-    if (!((*(u32 *)(cmd + 0x1C) >> 26) & 1)) {
-        cp[0xACF] = 0;
+    if (!((cmd->flags >> 26) & 1)) {
+        c->fACF = 0;
     }
     for (i = 0; i < 4; i++) {
         ((struct { u8 pad[0xAC0]; u8 b[4]; u16 h[4]; } *)c)->b[i] = 0xFF;
         ((struct { u8 pad[0xAC0]; u8 b[4]; u16 h[4]; } *)c)->h[i] = 0xFFFF;
     }
-    eff_num = _m_MsGetMagicEffNum(id, cmd_id, cmd);
+    eff_num = MsGetMagicEffNum(id, cmd_id, cmd);
     MsSetSaveCommandUse(id, cmd_id, 1);
     cmd_u16 = cmd_id;
     switch (cmd_u16) {
@@ -216,7 +193,7 @@ int MsParseCommand(BattleCommand *ent)
     }
     MsLimitCommandProcess(id, c, ent, idx);
 
-    switch (cmd[0x15]) {
+    switch (cmd->motionType) {
     case 30:
         fBA = 1;
         mot_atk = 0x50;
@@ -234,12 +211,12 @@ int MsParseCommand(BattleCommand *ent)
             mcam_a3 = 0x31;
             mcam_t0 = 0x1A;
         }
-        if (*(u32 *)(cp + 0x16C) & 0x10) {
+        if (c->flags & 0x10) {
             do_act = 0;
-            cp[0xAC0] = mot_atk;
-            *(u16 *)(cp + 0xAC4) = mcam_a3;
+            c->presentation.motion[0] = mot_atk;
+            c->presentation.camera[0] = mcam_a3;
             show_title = 0;
-            *(u16 *)(cp + 0xAC8) = mcam_t0;
+            c->presentation.cameraArg[0] = mcam_t0;
             MsSetMotionAttackWait(id);
         } else {
             req_mcam = 1;
@@ -249,10 +226,10 @@ int MsParseCommand(BattleCommand *ent)
     case 23:
         func_001D0D98(id, c);
         do_act = 0;
-        *(u16 *)(cp + 0xAC4) = m3C;
-        cp[0xAC0] = 0xA;
-        *(u16 *)(cp + 0xAC6) = m40;
-        cp[0xAC1] = 2;
+        c->presentation.camera[0] = m3C;
+        c->presentation.motion[0] = 0xA;
+        c->presentation.camera[1] = m40;
+        c->presentation.motion[1] = 2;
         f106 = 3;
         show_title = 0;
         use_mp = 0;
@@ -262,10 +239,10 @@ int MsParseCommand(BattleCommand *ent)
     case 24:
         func_001D0D98(id, c);
         do_act = 0;
-        *(u16 *)(cp + 0xAC4) = m3C;
-        cp[0xAC0] = 0xA;
-        *(u16 *)(cp + 0xAC6) = m40;
-        cp[0xAC1] = 0x42;
+        c->presentation.camera[0] = m3C;
+        c->presentation.motion[0] = 0xA;
+        c->presentation.camera[1] = m40;
+        c->presentation.motion[1] = 0x42;
         f106 = 3;
         show_title = 0;
         use_mp = 0;
@@ -273,57 +250,57 @@ int MsParseCommand(BattleCommand *ent)
         MsEffectRead(id, eff_num);
         break;
     case 5:
-        cp[0xAC0] = 0x13;
-        *(u16 *)(cp + 0xAC4) = 0x37;
+        c->presentation.motion[0] = 0x13;
+        c->presentation.camera[0] = 0x37;
         do_act = 0;
         show_title = 0;
         MsSetMotionReturn(id);
         break;
     case 6:
-        cp[0xAC0] = 0x14;
-        *(u16 *)(cp + 0xAC4) = 0x38;
+        c->presentation.motion[0] = 0x14;
+        c->presentation.camera[0] = 0x38;
         do_act = 0;
         show_title = 0;
         MsSetMotionReturn(id);
         break;
     case 7:
-        cp[0xAC0] = 0x15;
-        *(u16 *)(cp + 0xAC4) = 0x39;
+        c->presentation.motion[0] = 0x15;
+        c->presentation.camera[0] = 0x39;
         do_act = 0;
         show_title = 0;
         MsSetMotionReturn(id);
         break;
     case 8:
-        cp[0xAC0] = 0x16;
-        *(u16 *)(cp + 0xAC4) = 0x3A;
+        c->presentation.motion[0] = 0x16;
+        c->presentation.camera[0] = 0x3A;
         do_act = 0;
         show_title = 0;
         MsSetMotionReturn(id);
         break;
     case 18:
-        cp[0xAC0] = 0x17;
-        *(u16 *)(cp + 0xAC4) = 0x7E;
+        c->presentation.motion[0] = 0x17;
+        c->presentation.camera[0] = 0x7E;
         do_act = 0;
         show_title = 0;
         MsSetMotionReturn(id);
         break;
     case 19:
-        cp[0xAC0] = 0x18;
-        *(u16 *)(cp + 0xAC4) = 0x7F;
+        c->presentation.motion[0] = 0x18;
+        c->presentation.camera[0] = 0x7F;
         do_act = 0;
         show_title = 0;
         MsSetMotionReturn(id);
         break;
     case 20:
-        cp[0xAC0] = 0x19;
-        *(u16 *)(cp + 0xAC4) = 0x80;
+        c->presentation.motion[0] = 0x19;
+        c->presentation.camera[0] = 0x80;
         do_act = 0;
         show_title = 0;
         MsSetMotionReturn(id);
         break;
     case 21:
-        cp[0xAC0] = 0x1A;
-        *(u16 *)(cp + 0xAC4) = 0x81;
+        c->presentation.motion[0] = 0x1A;
+        c->presentation.camera[0] = 0x81;
         do_act = 0;
         show_title = 0;
         MsSetMotionReturn(id);
@@ -345,54 +322,54 @@ int MsParseCommand(BattleCommand *ent)
     case 11:
     case 12:
     case 13:
-        cp[0xAC0] = cmd[0x15] + 0x14;
-        *(u16 *)(cp + 0xAC4) = mS6;
+        c->presentation.motion[0] = cmd->motionType + 0x14;
+        c->presentation.camera[0] = mS6;
         show_title = 0;
         do_act = 0;
         f106 = 2;
         use_mp = 0;
-        cp[0xAC1] = cmd[0x15] + 0x19;
-        *(u16 *)(cp + 0xAC6) = mFP;
+        c->presentation.motion[1] = cmd->motionType + 0x19;
+        c->presentation.camera[1] = mFP;
         MsEffectRead(id, eff_num);
         break;
     case 25:
     case 26:
     case 27:
-        cp[0xAC0] = cmd[0x15] + 0x2B;
-        *(u16 *)(cp + 0xAC4) = mS6;
+        c->presentation.motion[0] = cmd->motionType + 0x2B;
+        c->presentation.camera[0] = mS6;
         do_act = 0;
         show_title = 0;
         use_mp = 0;
         f106 = 2;
-        cp[0xAC1] = cmd[0x15] + 0x2E;
-        *(u16 *)(cp + 0xAC6) = mFP;
+        c->presentation.motion[1] = cmd->motionType + 0x2E;
+        c->presentation.camera[1] = mFP;
         MsEffectRead(id, eff_num);
         break;
     case 28:
-        *(u16 *)(cp + 0xAC4) = m34;
+        c->presentation.camera[0] = m34;
         do_act = 0;
-        cp[0xAC0] = 0xFF;
-        *(u16 *)(cp + 0xAC6) = m38;
-        cp[0xAC1] = 0x22;
+        c->presentation.motion[0] = 0xFF;
+        c->presentation.camera[1] = m38;
+        c->presentation.motion[1] = 0x22;
         show_title = 0;
         f106 = 2;
         MsEffectRead(id, eff_num);
         break;
     case 2:
-        *(u16 *)(cp + 0xAC4) = m34;
+        c->presentation.camera[0] = m34;
         do_act = 0;
-        cp[0xAC0] = 6;
-        *(u16 *)(cp + 0xAC6) = m38;
-        cp[0xAC1] = 7;
+        c->presentation.motion[0] = 6;
+        c->presentation.camera[1] = m38;
+        c->presentation.motion[1] = 7;
         show_title = 0;
         f106 = 2;
         MsEffectRead(id, eff_num);
         break;
     case 3:
-        cp[0xAC0] = 4;
-        cp[0xAC1] = 5;
-        *(u16 *)(cp + 0xAC4) = mS6;
-        *(u16 *)(cp + 0xAC6) = mFP;
+        c->presentation.motion[0] = 4;
+        c->presentation.motion[1] = 5;
+        c->presentation.camera[0] = mS6;
+        c->presentation.camera[1] = mFP;
         do_act = 0;
         show_title = 0;
         use_mp = 0;
@@ -400,8 +377,8 @@ int MsParseCommand(BattleCommand *ent)
         MsEffectRead(id, eff_num);
         break;
     case 17:
-        *(u16 *)(cp + 0xAC4) = mS6;
-        *(u16 *)(cp + 0xAC6) = mFP;
+        c->presentation.camera[0] = mS6;
+        c->presentation.camera[1] = mFP;
         f106 = 2;
         do_act = 0;
         show_title = 0;
@@ -409,10 +386,10 @@ int MsParseCommand(BattleCommand *ent)
         MsEffectRead(id, eff_num);
         break;
     case 16:
-        cp[0xAC0] = 0x2A;
-        cp[0xAC1] = 0x2B;
-        *(u16 *)(cp + 0xAC4) = mS6;
-        *(u16 *)(cp + 0xAC6) = mFP;
+        c->presentation.motion[0] = 0x2A;
+        c->presentation.motion[1] = 0x2B;
+        c->presentation.camera[0] = mS6;
+        c->presentation.camera[1] = mFP;
         do_act = 0;
         show_title = 0;
         use_mp = 0;
@@ -420,10 +397,10 @@ int MsParseCommand(BattleCommand *ent)
         MsEffectRead(id, eff_num);
         break;
     case 29:
-        cp[0xAC0] = 0x4C;
-        cp[0xAC1] = 0x4D;
-        *(u16 *)(cp + 0xAC4) = mS6;
-        *(u16 *)(cp + 0xAC6) = mFP;
+        c->presentation.motion[0] = 0x4C;
+        c->presentation.motion[1] = 0x4D;
+        c->presentation.camera[0] = mS6;
+        c->presentation.camera[1] = mFP;
         do_act = 0;
         show_title = 0;
         use_mp = 0;
@@ -431,22 +408,22 @@ int MsParseCommand(BattleCommand *ent)
         MsEffectRead(id, eff_num);
         break;
     case 4:
-        *(u16 *)(cp + 0xAC4) = m3C;
+        c->presentation.camera[0] = m3C;
         do_act = 0;
-        cp[0xAC0] = 0xA;
-        *(u16 *)(cp + 0xAC6) = m40;
-        cp[0xAC1] = 0xB;
+        c->presentation.motion[0] = 0xA;
+        c->presentation.camera[1] = m40;
+        c->presentation.motion[1] = 0xB;
         f106 = 2;
         show_title = 0;
         use_mp = 0;
         MsEffectRead(id, eff_num);
         break;
     case 22:
-        cp[0xABC] = 1;
-        cp[0xAC0] = 0x4B;
-        cp[0xAC1] = 0x2B;
-        *(u16 *)(cp + 0xAC4) = mS6;
-        *(u16 *)(cp + 0xAC6) = mFP;
+        c->specialWeaponMotionPending = 1;
+        c->presentation.motion[0] = 0x4B;
+        c->presentation.motion[1] = 0x2B;
+        c->presentation.camera[0] = mS6;
+        c->presentation.camera[1] = mFP;
         do_act = 0;
         show_title = 0;
         use_mp = 0;
@@ -456,8 +433,8 @@ int MsParseCommand(BattleCommand *ent)
     default:
         switch (cmd_u16) {
         case 0x3055:
-            cp[0xAC0] = 0x4A;
-            *(u16 *)(cp + 0xAC4) = 0x47;
+            c->presentation.motion[0] = 0x4A;
+            c->presentation.camera[0] = 0x47;
             do_act = 0;
             show_title = 0;
             MsSetMotionReturn(id);
@@ -465,31 +442,31 @@ int MsParseCommand(BattleCommand *ent)
         case 0x3021:
         case 0x3023:
         case 0x3054:
-            cp[0xAC0] = 0x35;
-            *(u16 *)(cp + 0xAC4) = 0x77;
+            c->presentation.motion[0] = 0x35;
+            c->presentation.camera[0] = 0x77;
             do_act = 0;
             show_title = 0;
             MsSetMotionReturn(id);
             break;
         case 0x3022:
-            cp[0xAC0] = 0x3E;
-            *(u16 *)(cp + 0xAC4) = 0x7D;
+            c->presentation.motion[0] = 0x3E;
+            c->presentation.camera[0] = 0x7D;
             do_act = 0;
             show_title = 0;
             MsSetMotionReturn(id);
             break;
         case 0x3004:
-            cp[0xAC0] = 0x2E;
-            *(u16 *)(cp + 0xAC4) = 0x82;
-            cp[0xAC1] = 0x2F;
+            c->presentation.motion[0] = 0x2E;
+            c->presentation.camera[0] = 0x82;
+            c->presentation.motion[1] = 0x2F;
             do_act = 0;
             show_title = 0;
             func_001E0A18(c, 0, ent->actions[idx].commandIds[1]);
             break;
         case 0x3005:
-            cp[0xAC0] = 0x2E;
-            *(u16 *)(cp + 0xAC4) = 0x82;
-            cp[0xAC1] = 0x2F;
+            c->presentation.motion[0] = 0x2E;
+            c->presentation.camera[0] = 0x82;
+            c->presentation.motion[1] = 0x2F;
             do_act = 0;
             show_title = 0;
             func_001E0A18(c, 1, ent->actions[idx].commandIds[1]);
@@ -498,12 +475,12 @@ int MsParseCommand(BattleCommand *ent)
             if (MsCalcEscape(id, c) != 0) {
                 MsLimitTypeEscapeCheck(id, c);
                 mot = 0x11;
-                cp[0xDC] = 0;
+                c->fDC = 0;
                 req_mcam = 1;
                 mcam_a3 = 0x35;
-                *(float *)(cp + 0x15C) = MsGetEscapeDir(id);
-                *(u16 *)(cp + 0x2C6) &= ~8;
-                cp[0xAAA] = 4;
+                c->f15C = MsGetEscapeDir(id);
+                c->params.f2C6 &= ~8;
+                c->fAAA = 4;
             } else {
                 mot = 0x37;
                 req_mcam = 1;
@@ -512,11 +489,11 @@ int MsParseCommand(BattleCommand *ent)
             break;
         case 0x3018:
             req_mcam = 1;
-            _pgs_D_003172F0.f2125 = 1;
+            D_003172F0.f2125 = 1;
             do_act = 0;
-            cp[0xAAA] = 5;
+            c->fAAA = 5;
             mcam_a3 = 0x35;
-            *(u16 *)(cp + 0x2C6) &= ~8;
+            c->params.f2C6 &= ~8;
             MsEscapeAll();
             MsSetVoiceCheck(id, 0xF, 1, 0, 0);
             break;
@@ -527,8 +504,8 @@ int MsParseCommand(BattleCommand *ent)
                 t = ent->actions[idx].commandIds[1];
                 do_act = 0;
                 req_mcam = 1;
-                _pgs_D_003172F0.f2125 = 1;
-                cp[0xAAA] = 6;
+                D_003172F0.f2125 = 1;
+                c->fAAA = 6;
                 MsExchangeChr(id, t, 0, 0);
                 mcam_a3 = 0x36;
                 MsSetVoiceCheck(t, 0xB, 1, 0, 0);
@@ -536,7 +513,7 @@ int MsParseCommand(BattleCommand *ent)
             break;
         case 0x30FF:
             do_act = 0;
-            _pgs_D_003172F0.f1753 = 0;
+            D_003172F0.f1753 = 0;
             MsExchangeSummon(id, 0xF);
             use_mp = 0;
             req_mcam = 1;
@@ -546,7 +523,7 @@ int MsParseCommand(BattleCommand *ent)
         case 0x3118:
             cmd_u16 = ent->actions[idx].commandIds[1];
             do_act = 0;
-            _pgs_D_003172F0.f1753 = 0;
+            D_003172F0.f1753 = 0;
             use_mp = 0;
             MsExchangeSummon(id, cmd_u16);
             req_mcam = 1;
@@ -565,11 +542,11 @@ int MsParseCommand(BattleCommand *ent)
         break;
     }
 
-    cp[0xD3] = flag48;
-    cp[0x106] = f106;
-    if (f106 == 2 && (*(s8 *)(cp + 0x15) == 0 || *(s8 *)(cp + 0xA8E) != 0)) {
-        cp[0xAC0] = 0xFF;
-        cp[0xAC1] = 0xFF;
+    c->fD3 = flag48;
+    c->f106 = f106;
+    if (f106 == 2 && (c->f15 == 0 || c->fA8E != 0)) {
+        c->presentation.motion[0] = 0xFF;
+        c->presentation.motion[1] = 0xFF;
     }
     if (do_act != 0) {
         MsActionRequest(id, 0xFF, 7, 0, 2, 0);
@@ -579,23 +556,23 @@ int MsParseCommand(BattleCommand *ent)
         MsUseChrMpLimit(id);
     }
     if (show_title != 0) {
-        _m_MsMenuOpenTitleWindow(cmd_id, 0x3C);
+        MsMenuOpenTitleWindow(cmd_id, 0x3C);
     }
-    cp[0xBA] = fBA;
+    c->fBA = fBA;
     if (mot >= 0) {
-        cp[0xC8] = 0;
+        c->fC8 = 0;
         MsResetChrPos(id, c);
         MsSetMotion(id, mot, 1, 1, 1, 0, 0);
     }
-    cp[0xBA] = 0;
+    c->fBA = 0;
     MsAtelRequestCamera(0, id, 0x3D, 0xFFFF, 0, 1, 0, 0);
     if (req_mcam != 0) {
-        MsAtelRequestMagicCamera(0, id, *(u16 *)(cp + 0xC1C), mcam_a3, mcam_t0, 0, 1, 0, 0);
+        MsAtelRequestMagicCamera(0, id, c->currentCommandId, mcam_a3, mcam_t0, 0, 1, 0, 0);
     }
     if (flag44 != 0 && id < 8) {
         btlgetdata.participated[id] = 1;
     }
-    return *(s8 *)(cp + 0xAB2);
+    return (s8)c->fAB2;
 }
 
 int func_001D0D48(u16 *p) {
@@ -855,24 +832,13 @@ int func_001D1510(int id, int cmd, int mode, int *out_a, int *out_b) {
     return ret;
 }
 
-typedef struct {
-    u8 pad0[0x10];
-    u16 h10;
-    u16 h12;
-    u8 pad14;
-    u8 b15;
-    u8 pad16[4];
-    u16 h1A;
-    u32 f1C;
-} InsCmdRom;
-
 int MsInsertChrCommand(int id, int target, int mode) {
     BattleCommand e;
     int val_a;
     int val_b;
     BtlChr *c;
     int ret;
-    InsCmdRom *cmd;
+    PlayerCommandData *cmd;
     /* DEBT(REG): keep the cue flags in s6 across calls. */
     register int flag __asm__("$22");
 
@@ -913,23 +879,23 @@ int MsInsertChrCommand(int id, int target, int mode) {
         /* DEBT(ORDER): clear the cue flags before the command lookup. */
         __asm__ volatile("" : "+r"(flag));
         e.actions[0].commandIds[1] = 0;
-        cmd = (InsCmdRom *)MsGetRomPlyCommand(a0_cmd, (void *)a1_zero);
+        cmd = MsGetRomPlyCommand(a0_cmd, (void *)a1_zero);
     }
-    cmd->f1C = (cmd->f1C & ~0x40000000U) | ((val_b & 1) << 30);
-    cmd->f1C = (cmd->f1C & ~0x08000000U) | 0x08000000U;
-    cmd->h1A |= 0x40;
-    cmd->h10 = ret;
-    cmd->h12 = ret;
+    cmd->action.flags = (cmd->action.flags & ~0x40000000U) | ((val_b & 1) << 30);
+    cmd->action.flags = (cmd->action.flags & ~0x08000000U) | 0x08000000U;
+    cmd->action.targeting |= 0x40;
+    cmd->action.magicEffect[0] = ret;
+    cmd->action.magicEffect[1] = ret;
     switch (mode) {
     case 1:
-        cmd->b15 = 2;
+        cmd->action.motionType = 2;
         break;
     case 2: {
         /* DEBT(REG): materialize the mode 2 command byte in v1. */
         register int v16 __asm__("$3") = 0x16;
-        cmd->b15 = v16;
+        cmd->action.motionType = v16;
         flag = 0x40;
-        if (((u8 *)c)[0xB9] == 0) {
+        if (c->fB9 == 0) {
             flag = 0;
         }
         break;
@@ -938,7 +904,7 @@ int MsInsertChrCommand(int id, int target, int mode) {
         MsExchangeParty();
         /* fallthrough */
     default:
-        cmd->b15 = 0x11;
+        cmd->action.motionType = 0x11;
         break;
     }
     MsInsertInputCue(id, flag, 0, 1, target, 1);
@@ -1059,10 +1025,10 @@ void MsExchangePlayer(int summonId) {
     }
 }
 
-int func_001D1BF0(int a, Sub1C *p) {
+int func_001D1BF0(int a, BattleActionData *p) {
     int r = 1;
     if (a == 1 || a == 5) {
-        u32 f = p->f1C;
+        u32 f = p->flags;
         if ((f >> 20) & 1) {
             r = 0;
         } else if ((f >> 21) & 1) {
@@ -1165,34 +1131,25 @@ void MsComBufInit(void) {
     D_00662628 = 0;
 }
 
-int func_001D1FA8(int x, int y, int z) {
+int func_001D1FA8(int commandId, int effect0, int effect1) {
     int r = 0;
     int n = D_00662628;
     if (n < 8) {
-        Q4Ev *e = &D_00662630[n];
+        MagicEffectOverride *e = &D_00662630[n];
         r = 1;
         D_00662628 = n + 1;
-        e->key = x;
-        e->v[0] = y;
-        e->v[1] = z;
+        e->commandId = commandId;
+        e->magicEffect[0] = effect0;
+        e->magicEffect[1] = effect1;
     }
     return r;
 }
 
-typedef struct {
-    u8 pad0[0x10];
-    u16 h10[2];
-    u8 pad14[0x19 - 0x14];
-    u8 b19;
-    u8 pad1A[0x58 - 0x1A];
-    u8 b58;
-} MagicEffData;
-
-int MsGetMagicEffNum(int id, int cmd, MagicEffData *p) {
+int MsGetMagicEffNum(int id, int cmd, BattleActionData *p) {
     int idx;
     int res;
 
-    if ((u32)(p->b19 - 8) < 10) {
+    if ((u32)(p->commandOwner - 8) < 10) {
         if (((D_0031D1DC >> 11) & 1) || MsGetSaveCommandUse(id, cmd) == 0) {
             idx = 0;
         } else {
@@ -1201,7 +1158,7 @@ int MsGetMagicEffNum(int id, int cmd, MagicEffData *p) {
     } else {
         idx = D_003193EE;
     }
-    res = p->h10[idx];
+    res = p->magicEffect[idx];
     if (p->b58 == 0x24 || p->b58 == 0x34 || p->b58 == 0x44 || p->b58 == 0x54) {
         int sp0[2];
         switch (FFXGetLang()) {
@@ -1223,17 +1180,17 @@ int MsGetMagicEffNum(int id, int cmd, MagicEffData *p) {
             sp0[1] = 0x2B6;
             break;
         default:
-            sp0[0] = p->h10[0];
-            sp0[1] = p->h10[1];
+            sp0[0] = p->magicEffect[0];
+            sp0[1] = p->magicEffect[1];
             break;
         }
         res = sp0[idx];
     } else {
         int i;
-        Q4Ev *e = D_00662630;
+        MagicEffectOverride *e = D_00662630;
         for (i = 0; i < D_00662628; i++, e++) {
-            if (cmd == e->key) {
-                res = e->v[idx];
+            if (cmd == e->commandId) {
+                res = e->magicEffect[idx];
             }
         }
     }

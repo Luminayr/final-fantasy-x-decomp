@@ -51,7 +51,7 @@ int MsCalcCommand(BattleCommand *a0, int a1) {
         int cmd_id;
         BattleActionData *cmd = MsGetCommand(caster_id, 0, -1, &a0->actions[a1], &cmd_id);
 
-        caster->fC1C = cmd_id;
+        caster->currentCommandId = cmd_id;
         caster->fAA8 = MsCalcCostCTB(a0);
         if (a1 < a0->actionCount && cmd != 0) {
             u8 target_flag[0x20];
@@ -728,7 +728,7 @@ int func_001C2758(BtlChr *c, u32 *flags, int dmg) {
 }
 
 int func_001C27C0(BtlChr *c, int v) {
-    if (((c->params.f2C6 >> 9) & 1) && c->fC1C == c->params.f386) {
+    if (((c->params.f2C6 >> 9) & 1) && c->currentCommandId == c->params.f386) {
         v = v * 3 / 2;
     }
     return v;
@@ -743,7 +743,7 @@ int func_001C2800(BtlChr *c, BattleActionData *t, int kind, int *dmg) {
                 *dmg = *dmg * 3 / 2;
             }
         }
-    } else if (((c->params.abilityFlags[0] >> 6) & 1) && (u32)(t->b17 - 1) < 2) {
+    } else if (((c->params.abilityFlags[0] >> 6) & 1) && (u32)(t->submenu - 1) < 2) {
         if (dmg != 0) {
             *dmg = *dmg * 3 / 2;
         }
@@ -856,7 +856,7 @@ BattleActionData *MsGetCommand(int id, int a, int stop_cmd, const BattleAction *
             break;
         }
         if (t != 0) {
-            int kind = t->b16 & 0xF8;
+            int kind = t->menuFlags & 0xF8;
             if (res == 0 || (kind != 8 && kind != 0x10)) {
                 res = t;
                 found_cmd = cmd;
@@ -903,7 +903,7 @@ s32 func_001C2C98(s32 id, s32 a, s32 b) {
             var_17 = (*(u16 *)((u8 *)(temp_2) + (0x20))) & 3;
             break;
         case 10:
-            var_17 = ((u16) temp_2->h1A >> 2) & 3;
+            var_17 = ((u16) temp_2->targeting >> 2) & 3;
             break;
         case 2:
             var_17 = temp_2->damageFlags & 1;
@@ -1198,7 +1198,7 @@ int func_001C3578(BattleActionData *command, int mask, BtlDamageEntry *f) {
 int func_001C3688(int flag, int a, BtlChr *c, int b, BtlChr *c2, BattleActionData *act) {
     int r = 0;
     int mode = act->flags20 & 3;
-    if (((act->h1A >> 2) & 3) == 0) {
+    if (((act->targeting >> 2) & 3) == 0) {
         if (c->fAB1 != 0) goto end; /* DEBT(GOTO): an early return r gets folded to return 0 */
         if (a != b && *(s8 *)&D_00319432 != 0 /* DEBT(TYPE): read as signed here */) {
             if (mode == 1) {
@@ -1689,7 +1689,7 @@ int func_001C4368(int a0, BtlChr *caster, int a2, BtlChr *target, BattleActionDa
                                 ok = 1;
                             }
                             if (bit & 1) {
-                                switch (caster->fC1C) {
+                                switch (caster->currentCommandId) {
                                 case 0x30E2:
                                     target->params.f3C1 = 3;
                                     break;

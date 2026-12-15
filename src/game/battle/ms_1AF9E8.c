@@ -604,7 +604,7 @@ void MsBtlReadPlayerProcess(int id, int mode) {
     Chr *chr;
 
     c->f38 = 1;
-    c->fABC = 0;
+    c->specialWeaponMotionPending = 0;
     c->f40 = 1.0f;
     c->params.f3BC = -1;
     MsEffectResetMotionDisable(c);

@@ -476,7 +476,7 @@ int MsEffectLimitStart(int a, int b) { /* b: unused; callers pass 0 */
 
     c->f9E4 = 1;
     c->f9E5 = 0;
-    k = c->fC1C;
+    k = c->currentCommandId;
     t = MsGetCommand(id, 0, -1, 0, &k);
     switch (id) {
     case 0:
@@ -510,7 +510,7 @@ int func_001E3518(int arg, BtlChr *c) {
     u8 id = arg;
     int r = 0xB;
     int sel = 0;
-    int k = c->fC1C;
+    int k = c->currentCommandId;
     BattleActionData *t = MsGetCommand(id, 0, -1, 0, &k);
     switch (t->b58) {
     case 0x20:
@@ -577,7 +577,7 @@ int func_001E3698(int id, BtlChr *chr, int flag, int unused)
     cc = MsGetChrCommand(id);
     cnt = 0;
     sub = cc->actionIndex;
-    cmd_id = chr->fC1C;
+    cmd_id = chr->currentCommandId;
     drain_rec = 0;
     cmd = MsGetCommand(id, 0, -1, 0, &cmd_id);
     kind = cmd->b58;
@@ -1015,7 +1015,7 @@ void MsSetReelResult(int id, u8 *reels, float f0, float f1)
         if (res != 0 && n != 0) {
             cmd_id = D_00320080[res - 1];
             cmd = MsGetCommand(id, 0, -1, 0, &cmd_id);
-            switch ((cmd->h1A >> 2) & 3) {
+            switch ((cmd->targeting >> 2) & 3) {
             case 0:
                 for (j = 0; j < cnt; j++) {
                     int k = brnd(0x13) % n;
@@ -1216,7 +1216,7 @@ int func_001E4A58(int arg)
     int r = 0;
 
     if (MsBtlChrNumCheck(id)) {
-        switch (MsGetChr(id)->fC1C) {
+        switch (MsGetChr(id)->currentCommandId) {
         case 0x3074:
             r = 0;
             break;

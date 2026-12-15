@@ -95,13 +95,6 @@ int MsBtlListFieldNum(int id) {
 }
 
 typedef struct {
-    u8 pad0[0x1D1];
-    s8 b1D1;
-    u8 pad1D2[2];
-    float f1D4[4];
-} ChrDirView;
-
-typedef struct {
     float x, y, z, w;
 } MsPosQuad;
 
@@ -381,7 +374,7 @@ void MsGetSummonerPos(BtlChr *chr, int id, int mode, float *out)
     dist = 0.0f;
     c = MsGetChr(id);
     MsBtlGetPos(0, c, (s8)c->f1BC.a, (s8)c->f1BC.b, (s8)c->f1BC.c, out);
-    dir = ((ChrDirView *)c)->f1D4[((ChrDirView *)c)->b1D1] - 0.7853981852531433f;
+    dir = c->f1D4[c->f1D1] - 0.7853981852531433f;
     switch (c->f04) {
     case 0x3001:
         if (mode != 0) {
@@ -452,7 +445,7 @@ void MsGetSummonerPos(BtlChr *chr, int id, int mode, float *out)
                 c = MsGetChr(i + 15);
                 MsBtlGetPos(0, c, (s8)c->f1BC.a, (s8)c->f1BC.b, (s8)c->f1BC.c, pos);
                 func_001AC3D0(out, out, pos);
-                d = ((ChrDirView *)c)->f1D4[((ChrDirView *)c)->b1D1];
+                d = c->f1D4[c->f1D1];
                 if (first != 0) {
                     first = 0;
                     dir = MsNearRag(0.0f, d);
@@ -509,13 +502,13 @@ void MsSetChrPosAfterSummon(int summoner, int unusedId, int unusedFlag)
             flag = 0;
             break;
         }
-        ((u8 *)chr)[0x1C8] = 0;
-        ((u8 *)chr)[0x39F] = 0;
-        ((u8 *)chr)[0xEE] = 0;
-        ((u8 *)chr)[0xD5] = 0;
+        chr->f1C8 = 0;
+        chr->params.actionsTaken = 0;
+        chr->fEE = 0;
+        chr->fD5 = 0;
         MsGetChrBtlPos(id, pos);
         MsSetChrPosReset(id, pos);
-        MsSetChrDirF(id, ((ChrDirView *)chr)->f1D4[((ChrDirView *)chr)->b1D1]);
+        MsSetChrDirF(id, chr->f1D4[chr->f1D1]);
         func_001B57F0(id, 1);
         MsStatusEffectCheck(id);
     }

@@ -837,7 +837,7 @@ int func_001CA248(void) {
                         if (c->fA96 == 0) {
                             next_ctb = c->params.f31D;
                         }
-                    } else if ((s8)D_003172F0.pad2A[1] != 0) {
+                    } else if (D_003172F0.forceCtbOne != 0) {
                         next_ctb = 1;
                     }
                     c->params.f31C = next_ctb;
@@ -879,53 +879,6 @@ extern void MsBattleSpecialCameraFree(void);
 extern void MsResetAfterImage(BtlChr *);
 extern void func_001B7498(int, int);
 
-typedef struct {
-    u8 pad0[0x57];
-    s8 f57;
-    u8 pad58[0x1510 - 0x58];
-    s8 f1510;
-    s8 f1511;
-    u8 pad1512[0x1753 - 0x1512];
-    u8 f1753;
-    u8 pad1754[0x197C - 0x1754];
-    s32 f197C;
-    s32 f1980;
-    u8 pad1984[0x2004 - 0x1984];
-    s32 f2004;
-    u8 pad2008[0x200C - 0x2008];
-    s32 f200C;
-    u8 pad2010[0x2030 - 0x2010];
-    s32 f2030;
-    u8 pad2034[0x2101 - 0x2034];
-    s8 f2101;
-    s8 f2102;
-    s8 f2103;
-    u8 pad2104[0x210E - 0x2104];
-    s8 f210E;
-    u8 pad210F[0x2114 - 0x210F];
-    s8 f2114;
-    u8 pad2115[0x2118 - 0x2115];
-    s8 f2118;
-    s8 f2119;
-    u8 pad211A[0x2125 - 0x211A];
-    s8 f2125;
-    u8 pad2126[0x212A - 0x2126];
-    s8 f212A;
-    u8 pad212B[0x2134 - 0x212B];
-    s8 f2134;
-    s8 f2135;
-    u8 pad2136[0x213A - 0x2136];
-    s8 f213A;
-    u8 pad213B[0x213F - 0x213B];
-    s8 f213F;
-    s8 f2140;
-    u8 pad2141[0x2143 - 0x2141];
-    s8 f2143;
-    s8 f2144;
-    s8 f2145;
-    s8 f2146;
-} GsActEnd;
-extern GsActEnd _gs_ae __asm__("D_003172F0");
 
 void func_001CA480(void)
 {
@@ -947,16 +900,16 @@ void func_001CA480(void)
             func_001CA438(c);
         } else if (((s8 *)c)[0xAB2] == 0) {
             if (c->effectState == 0 || c->effectState == 6) {
-                if (_gs_ae.f2101 > 0 && _gs_ae.f2102 - 0x14 < _gs_ae.f2101) {
+                if (D_003172F0.f2101 > 0 && D_003172F0.f2102 - 0x14 < D_003172F0.f2101) {
                     continue;
                 }
-                if (_gs_ae.f2144 != 0) {
+                if (D_003172F0.f2144 != 0) {
                     if (func_001CB808() != 0) {
                         continue;
                     }
-                    _gs_ae.f2144 = 0;
+                    D_003172F0.f2144 = 0;
                 }
-                if (i == _gs_ae.f2114 && ((c->fA80 >> i) & 1) && _gs_ae.f2103 != 0) {
+                if (i == D_003172F0.f2114 && ((c->fA80 >> i) & 1) && D_003172F0.f2103 != 0) {
                     continue;
                 }
                 while (func_001C5E90(i, -5, 0x400) != 0) {
@@ -987,14 +940,14 @@ void func_001CA480(void)
         }
         MsEffectCameraCall(-1, 0);
         MsEffectCameraEnd(1);
-        if (_gs_ae.f57 == 0) {
+        if (D_003172F0.f57 == 0) {
             MsScreenFocusResetAll();
         }
         switch ((s8)(((u8 *)c)[0xAAA] - 1)) {
         case 0:
-            _gs_ae.f2140 = 0;
-            MsSetChrPosAfterSummon(_gs_ae.f2119, _gs_ae.f2118, 1);
-            MsSetVoiceCheck(_gs_ae.f2118, 0xC, 1, 0, 0);
+            D_003172F0.f2140 = 0;
+            MsSetChrPosAfterSummon(D_003172F0.f2119, D_003172F0.f2118, 1);
+            MsSetVoiceCheck(D_003172F0.f2118, 0xC, 1, 0, 0);
             break;
         case 1:
             ret_sum = 1;
@@ -1013,22 +966,22 @@ void func_001CA480(void)
             MsBtlChrFree(i, 0xC);
             break;
         case 6:
-            _gs_ae.f2125 = 1;
+            D_003172F0.f2125 = 1;
             break;
         }
-        if (_gs_ae.f2134 != 0) {
-            _gs_ae.f2134 = 0;
+        if (D_003172F0.musicLowered != 0) {
+            D_003172F0.musicLowered = 0;
             MsMusicVolume(0x7F, 0x1E);
         }
-        _gs_ae.f200C = 0xFF;
-        _gs_ae.f2004 = 0;
-        _gs_ae.f213F = 0;
-        _gs_ae.f212A = 0;
-        _gs_ae.f210E = 0;
-        _gs_ae.f2135 = 0;
-        _gs_ae.f213A = 1;
-        _gs_ae.f197C = 0;
-        _gs_ae.f1980 = 0;
+        D_003172F0.f200C = 0xFF;
+        D_003172F0.f2004 = 0;
+        D_003172F0.f213F = 0;
+        D_003172F0.f212A = 0;
+        D_003172F0.f210E = 0;
+        D_003172F0.suppressInputCue = 0;
+        D_003172F0.f213A = 1;
+        D_003172F0.f197C = 0;
+        D_003172F0.f1980 = 0;
         func_001CFBC8(i);
         MsCommandReturnChrStatusAll(-1);
         MsBattleSpecialCameraFree();
@@ -1044,7 +997,7 @@ void func_001CA480(void)
         if (done != 0) {
             c->fAB0 = 0;
             ((s8 *)c)[0x390] = 0;
-            _gs_ae.f2145 = 0;
+            D_003172F0.doublecastActions = 0;
             ((s8 *)c)[0x110] = 0;
             MsDeleteCommandCue(i, c->fAA5, 0);
             MsSetChrWeak(i, -1);
@@ -1054,18 +1007,18 @@ void func_001CA480(void)
         }
         Sg_Blur(0);
         {
-            register int f1753 __asm__("$3") = _gs_ae.f1753;
-            if (f1753 != 0 && (MsGetEndBattleStatus(0) == 0 || _gs_ae.f1510 != 0 || ret_sum != 0 || _gs_ae.f2143 != 0)) {
-                _gs_ae.f2030 = 0;
-                _gs_ae.f1753 = 0;
-                if (_gs_ae.f1511 == 0 || _gs_ae.f2143 != 0) {
+            register int f1753 __asm__("$3") = D_003172F0.f1753;
+            if (f1753 != 0 && (MsGetEndBattleStatus(0) == 0 || D_003172F0.commandQueue.inputCount != 0 || ret_sum != 0 || D_003172F0.f2143 != 0)) {
+                D_003172F0.f2030 = 0;
+                D_003172F0.f1753 = 0;
+                if (D_003172F0.commandQueue.count == 0 || D_003172F0.f2143 != 0) {
                     MsAtelRequestCamera(0, i, 0x1C, 0xFFFF, 1, 1, 0, 0);
                 } else {
-                    _gs_ae.f2146 = 1;
+                    D_003172F0.f2146 = 1;
                 }
             }
         }
-        _gs_ae.f2143 = 0;
+        D_003172F0.f2143 = 0;
     }
 }
 
@@ -1089,35 +1042,12 @@ extern int MsCheckStatusBeforeAction(int, BtlChr *);
 extern int MsGetRamChrSummon(int);
 extern void TOSetBtlActiveChr(int);
 
-typedef struct {
-    u8 pad0[0x14];
-    s8 f14;
-    u8 pad15[0x2A - 0x15];
-    s8 f2A;
-    u8 pad2B[0x1511 - 0x2B];
-    s8 f1511;
-    u8 pad1512[0x15C0 - 0x1512];
-    s32 f15C0;
-    u8 pad15C4[0x1FFC - 0x15C4];
-    s32 f1FFC;
-    u8 pad2000[0x2020 - 0x2000];
-    s32 f2020;
-    u8 pad2024[0x2078 - 0x2024];
-    s16 f2078;
-    u8 pad207A[0x2103 - 0x207A];
-    s8 f2103;
-    u8 pad2104[0x210F - 0x2104];
-    s8 f210F;
-    u8 pad2110[0x2135 - 0x2110];
-    s8 f2135;
-} GsInpCue;
-extern GsInpCue _gs_ic __asm__("D_003172F0");
 
 void func_001CA9D8(void)
 {
     BattleCommand ent;
 
-    if (_gs_ic.f2135 != 0) {
+    if (D_003172F0.suppressInputCue != 0) {
         return;
     }
     while (1) {
@@ -1135,11 +1065,11 @@ void func_001CA9D8(void)
             c = MsGetChr(id);
             st = func_001DB3B8(c);
             if (st == 2) {
-                if (_gs_ic.f1511 != 0) {
+                if (D_003172F0.commandQueue.count != 0) {
                     break;
                 }
             } else if (st == 1) {
-                if (_gs_ic.f2103 != 0) {
+                if (D_003172F0.f2103 != 0) {
                     break;
                 }
             }
@@ -1149,12 +1079,12 @@ void func_001CA9D8(void)
                 break;
             }
             if (c->fA8C == 0 && MsGetEndBattleStatus(0) == 0) {
-                _gs_ic.f15C0 = 0;
-                _gs_ic.f2020 = 0;
-                _gs_ic.f1FFC = 0;
-                _gs_ic.f210F = id;
-                _gs_ic.f2078 = 0;
-                if (_gs_ic.f1511 == 0) {
+                D_003172F0.commandGil = 0;
+                D_003172F0.f2020 = 0;
+                D_003172F0.f1FFC = 0;
+                D_003172F0.f210F = id;
+                D_003172F0.h2078 = 0;
+                if (D_003172F0.commandQueue.count == 0) {
                     MsAtelRequestCamera(0, id, 0x3E, 0xFFFF, 0, 1, 0, 0);
                 }
                 if (c->inputActionRequested == 0) {
@@ -1164,7 +1094,7 @@ void func_001CA9D8(void)
                         MsActionRequest(id, 0xFF, 0xC, 1, 2, 0);
                     }
                 }
-                if (_gs_ic.f14 != 0) {
+                if (D_003172F0.f14 != 0) {
                     break;
                 }
                 cue->f3 = 1;
@@ -1190,7 +1120,7 @@ void func_001CA9D8(void)
                     need_menu = 0;
                 }
                 if (need_menu != 0) {
-                    if (func_001CACF8(id, c) == 0 || _gs_ic.f2A != 0) {
+                    if (func_001CACF8(id, c) == 0 || D_003172F0.f2A != 0) {
                         TOSetBtlActiveChr(id);
                     } else {
                         ent.id = id;
@@ -1333,7 +1263,7 @@ int func_001CAD60(void)
                     if (func_001DBB50(c) != 0) {
                         ((u8 *)e)[4] = 1;
                         c->fAB0 = 3;
-                        ((s8 *)c)[0x3A0] = 0;
+                        c->params.f3A0 = 0;
                     }
                     break;
                 case 4:
@@ -1462,7 +1392,7 @@ int func_001CAD60(void)
                             ((s8 *)c)[0x38D] = 0;
                             ((s8 *)c)[0xAB2] = 0;
                         }
-                        if (((u8 *)c)[0x3A0] != 0) {
+                        if (c->params.f3A0 != 0) {
                             func_001DBB30(c);
                             c->fAB0 = 4;
                             ((u8 *)e)[4] = 6;
@@ -1521,7 +1451,7 @@ int func_001CB560(int id, BattleCommand *e, int idx, int *out_far)
         int i;
 
         bit27 = (cmd->flags >> 27) & 1;
-        allow_dead = (cmd->h1A >> 6) & 1;
+        allow_dead = (cmd->targeting >> 6) & 1;
         far = MsGetCommandFar(id, cmd);
 
         for (i = 0; i < 31; i++) {
@@ -1740,7 +1670,7 @@ int MsSetProvokingCommand(int id, BtlChr *c, BattleCommand *e, int arg) {
             t = MsGetComData(k, 0);
             mask = MsGetCursorTarget(id, kind, t, k, 1);
             if ((mask >> prov_id) & 1) {
-                switch ((t->h1A >> 2) & 3) {
+                switch ((t->targeting >> 2) & 3) {
                 case 0:
                 case 3:
                     mask = 1 << prov_id;
@@ -1792,7 +1722,7 @@ int MsGetCommandTarget(int id, int k, int mode, int arg) {
     int out;
 
     if (mode < 0) {
-        mode = ((t->h1A >> 1) & 1) ^ 1;
+        mode = ((t->targeting >> 1) & 1) ^ 1;
     }
     if (MsGetRamChrMonster(id) == 0) {
         r = (u8)mode ? -14 : -15;
@@ -1800,7 +1730,7 @@ int MsGetCommandTarget(int id, int k, int mode, int arg) {
         r = (u8)mode ? -15 : -14;
     }
     r = MsGetCursorTarget(id, r, t, k, arg);
-    switch ((t->h1A >> 2) & 3) {
+    switch ((t->targeting >> 2) & 3) {
     case 0:
         if (r != 0) {
             MsActTargetSearch(id, r, 0x5C, 0, 4, 0, 1, &out);
@@ -1834,12 +1764,12 @@ int MsGetCursorTarget(int id, int kind, BattleActionData *t, int k, int arg) {
             }
             switch (MsGetChrEventFlag(i, k)) {
             case 1:
-                if (!((t->h1A >> 11) & 1)) {
+                if (!((t->targeting >> 11) & 1)) {
                     fail = 1;
                 }
                 break;
             case 0:
-                if (!((t->h1A >> 10) & 1)) {
+                if (!((t->targeting >> 10) & 1)) {
                     fail = 1;
                 }
                 break;
@@ -1854,7 +1784,7 @@ int MsGetCursorTarget(int id, int kind, BattleActionData *t, int k, int arg) {
                 }
             }
             if (MsGetChrStatDeath(i) != 0) {
-                if (!((t->h1A >> 6) & 1)) {
+                if (!((t->targeting >> 6) & 1)) {
                     fail = 1;
                 }
             }
@@ -1938,7 +1868,7 @@ int MsSetChrMimic(int id, BtlChr *c, BattleCommand *ent) {
                 BattleAction *sub = &ent->actions[i];
                 u32 targets = sub->targets;
                 BattleActionData *cmd = MsGetCommand(id, 0, -1, sub, &cmd_id);
-                if (((cmd->h1A >> 2) & 3) == 3) {
+                if (((cmd->targeting >> 2) & 3) == 3) {
                     targets = 1 << id;
                 }
                 if (func_001CC648(targets, cmd) != 0) {
@@ -1970,7 +1900,7 @@ int func_001CC648(int mask, BattleActionData *command)
     int valid = 0;
     int selected = 0;
     int i = 0;
-    int allow_dead = (command->h1A >> 6) & 1;
+    int allow_dead = (command->targeting >> 6) & 1;
 
     result = 1;
     for (; i < 31; i++) {
@@ -2011,8 +1941,8 @@ void func_001CC798(void) {
 }
 
 int MsGetCommandFar(int a, BattleActionData *p) {
-    int m = (p->h1A >> 7) & 3;
-    if ((p->h1A >> 9) & 1) {
+    int m = (p->targeting >> 7) & 3;
+    if ((p->targeting >> 9) & 1) {
         if (a == 4 || a == 8 || a == 13) {
             m = 3;
         }
@@ -2089,7 +2019,7 @@ s32 MsGetCommandTarget2(s32 id, s32 a, s32 b, s32 c) {
             goto block_4;
         }
     } else {
-        var_16 = (((u16) temp_18->h1A >> 1) & 1) ^ 1;
+        var_16 = (((u16) temp_18->targeting >> 1) & 1) ^ 1;
 block_4:
         temp_ret = MsGetRamChrMonster(id);
         cond = var_16 & 0xFF;
@@ -2115,7 +2045,7 @@ int func_001CCA60(int a, int b, int mask, int k) {
     int v;
     int i;
 
-    switch ((t->h1A >> 2) & 3) {
+    switch ((t->targeting >> 2) & 3) {
     case 0:
         break;
     case 2:

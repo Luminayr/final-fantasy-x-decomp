@@ -187,13 +187,13 @@ void func_002249E8(int mode, int arg1)
         for (i = 0; i < n44; i++, p++) {
             u16 id = *types++;
             u8 num = *nums++;
-            u8 *item = (u8 *)TkMsGetRomItem(id, &buf48);
+            BattleItemData *item = TkMsGetRomItem(id, &buf48);
 
             if (num != 0) {
                 int ok;
 
-                if (*(u32 *)(item + 0x1C) & 1) {
-                    if ((item[0x22] >> 7) == 0 || ((item[0x22] >> 6) & 1) || TkMenuSummonEnableMask() != 0) {
+                if (item->action.flags & 1) {
+                    if ((item->action.menuTargetFlags >> 7) == 0 || ((item->action.menuTargetFlags >> 6) & 1) || TkMenuSummonEnableMask() != 0) {
                         ok = 1;
                     } else {
                         ok = 0;

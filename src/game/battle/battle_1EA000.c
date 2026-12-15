@@ -746,7 +746,7 @@ int func_001EC118(Actor *a, void *unused, ScriptCtx *ctx) /* DEBT(TYPE): no retu
     s32 v = AtelPopStackInteger(a, ctx);
     BattleActionData *r = MsGetCommand(id, 0, -1, 0, &v);
 
-    c->fA80 = MsGetCommandTarget(id, v, ((r->h1A >> 1) & 1) ^ 1, 1);
+    c->fA80 = MsGetCommandTarget(id, v, ((r->targeting >> 1) & 1) ^ 1, 1);
 }
 
 int func_001EC1B8(int id, int a, int b)
