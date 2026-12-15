@@ -820,8 +820,7 @@ static inline CamTargetObj *call_func_01B13958_c0(void) {
     void **mp;
     u32 s0_hi;
     CamTargetObj *c80;
-    __asm__ volatile("" : "+r"(r2));
-    __asm__ volatile("" : "+r"(r1));
+    __asm__ volatile("" : "+r"(r2), "+r"(r1));
     r2 += 0x5600;
     r1 += 0x0F70;
     mp = (void **)&u.m;

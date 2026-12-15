@@ -232,8 +232,7 @@ void func_01B027D8(Ctx27D8 *ctx)
         r = func_001B4E58(id);
         a3_cc = D_01B106CC;
         a1_9f8 = OVL_HI;
-        asm("" : "+r"(a1_9f8));
-        asm("" : "+r"(a3_cc) : "r"(a1_9f8));
+        asm("" : "+r"(a1_9f8), "+r"(a3_cc));
         a2_6a0 = OVL_HI1;
         asm("" : "+r"(a2_6a0) : "r"(a3_cc));
         v1_99 = 0x63;
@@ -373,8 +372,7 @@ void func_01B027D8(Ctx27D8 *ctx)
           register u8 *v1_18e0c asm("$3") = OVL_HI;
           float f0_10;
           register float f1_05 asm("$f1");
-          asm("" : "+r"(v0_ac0));
-          asm("" : "+r"(v1_18e0c) : "r"(v0_ac0));
+          asm("" : "+r"(v0_ac0), "+r"(v1_18e0c));
           f0_10 = 10.0f;
           v0_ac0 = v0_ac0 + 0xAC0;
           do {

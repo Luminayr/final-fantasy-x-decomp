@@ -532,8 +532,7 @@ retry:
                 asm("" : "+f"(f048) : : "$2", "$3");
                 pos32 = (u8 *)0x01B00000;
                 rot32 = (u8 *)0x01B00000;
-                asm("" : "+r"(rot32) : "r"(pos32));
-                asm("" : "+r"(sc32) : "r"(rot32));
+                asm("" : "+r"(rot32), "+r"(sc32) : "r"(pos32));
                 *(volatile float *)(sc32 + 0x20) = 1.0f;
                 *(volatile float *)(sc32 + 0x2C) = f048;
                 asm("" : "+r"(pos32) : "m"(*(float *)(sc32 + 0x2C)));

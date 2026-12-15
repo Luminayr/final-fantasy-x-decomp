@@ -68,8 +68,7 @@ static __inline__ void call_fn_01b14ac8_x(Obj6638 *s0, void *a, void *b, void *c
     register void **a0 __asm__("$4");
     s32 c1000 = 0x1000;
     s32 cm1000 = -0x1000;
-    __asm__("" : "+r"(cm1000) : "r"(c1000));
-    __asm__("" : "=m"(s0->f158), "+r"(c1000) : "r"(cm1000));
+    __asm__("" : "+r"(cm1000), "=m"(s0->f158), "+r"(c1000));
     s0->f158 = 0;
     __asm__("" : "+r"(c1000) : "m"(s0->f158) : "$5");
     p = m;

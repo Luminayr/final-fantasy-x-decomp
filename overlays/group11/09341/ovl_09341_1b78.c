@@ -411,8 +411,7 @@ again:
             u32 deec;
             u32 h3;
             u32 h4;
-            __asm__ volatile("" : "+r"(h1));
-            __asm__ volatile("" : "+r"(h2));
+            __asm__ volatile("" : "+r"(h1), "+r"(h2));
             deec = *(u32 *)(h1 - 0x2114);
             h2 += 0x9D8;
             h3 = 0x01B00000;

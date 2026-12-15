@@ -64,8 +64,7 @@ void func_01B08560(u8 *a0, void *a1) {
         u8 *c = (u8 *)0x01B00000;
         float f0 = 0.2f;
         Args6 *q = &arg.u.q;
-        __asm__("" : "+r"(c) : "m"(*(float *)(a0 + 0x1C8)));
-        __asm__("" : "+f"(f0) : "r"(c));
+        __asm__("" : "+r"(c), "+f"(f0) : "m"(*(float *)(a0 + 0x1C8)));
         __asm__("" : "+r"(q) : "f"(f0));
         arg.u.q.a = s5;
         __asm__("" : "+r"(c) : "r"(q), "m"(arg.u.q.a));

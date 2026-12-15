@@ -51,8 +51,7 @@ void ovl_09468_2728(void *node, void *unused)
         float *p_col = o->col30;
         u16 t0 = (u16)o->framesLeft;
         /* DEBT(ORDER): preserve addiu/lh interleaving before VU0 block */
-        __asm__("" : "+r"(p_tmp) : "r"(a2));
-        __asm__("" : "+r"(p_col) : "r"(e6));
+        __asm__("" : "+r"(p_tmp), "+r"(p_col) : "r"(a2), "r"(e6));
         tmp[1] = e6;
         tmp[0] = a2;
         VU0_LQC2_INPUTS(31, p_tmp, p_col, p_dst);

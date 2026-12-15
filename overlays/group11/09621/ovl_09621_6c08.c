@@ -65,8 +65,7 @@ void func_01B06C08(u8 *a0, void *a1, void *a2) {
         {
             float f0 = 10.5f;
             Args6 *q = &arg.u.q;
-            __asm__("" : "+r"(q) : "f"(f0));
-            __asm__("" : "+f"(f20) : "r"(q));
+            __asm__("" : "+r"(q), "+f"(f20) : "f"(f0));
             *(volatile float *)(a0 + 0x40) = f20;
             __asm__("" : "+f"(f20) : "m"(*(float *)(a0 + 0x40)) : "$3");
             {

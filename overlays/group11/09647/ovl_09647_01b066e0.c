@@ -86,8 +86,7 @@ void ovl_09647_01b066e0(Obj66E0 *s0) {
         float fm3 = -3.0f;
         register u8 one_b __asm__("$2") = 1;
         register s32 one_i __asm__("$3") = 1;
-        __asm__("" : "+r"(cm2000) : "f"(f01));
-        __asm__("" : "+r"(one_b) : "f"(fm3));
+        __asm__("" : "+r"(cm2000), "+r"(one_b) : "f"(f01), "f"(fm3));
         p12e0 = g_sym_12e0;
         p0a78 = g_sym_0a78;
         s0->f610 = 0;

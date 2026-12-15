@@ -149,8 +149,7 @@ void func_01B04120(Arg4120 *a0)
                 __asm__("" : "+r"(v1) : : "memory");
                 b5e0 = D_01B005E0;
                 b5d8 = D_01B005D8;
-                __asm__("" : "+r"(b5d8) : "r"(b5e0));
-                __asm__("" : "+f"(y) : "r"(b5d8));
+                __asm__("" : "+r"(b5d8), "+f"(y) : "r"(b5e0));
                 y -= c;
                 __asm__("" : "+r"(b5d8), "+r"(b5e0) : "f"(y) : "memory");
                 u.s.a0.p04 = D_01B00B58;

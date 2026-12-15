@@ -831,10 +831,8 @@ retry:
                     a1 = (P6PartObj *)(ha1 + 0x2270);
                     msg.part.obj = a1;
                     /* DEBT(ORDER): Complete the store to msg.part.obj before continuing setup. */
-                    __asm__ volatile("" : : "m"(msg.part.obj));
                     p15c0 = &D_01B015C0_b;
                     /* DEBT(ORDER): Keep p15c0 live across this scheduling point. */
-                    __asm__ volatile("" : "+r"(p15c0));
                     one = 1;
                     a0p = &msg;
                     /* DEBT(ORDER): Keep a0p live across this scheduling point. */

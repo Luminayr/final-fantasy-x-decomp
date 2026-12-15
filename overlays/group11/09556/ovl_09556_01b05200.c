@@ -79,8 +79,7 @@ void ovl_09556_01b05200(Obj5200 *s0, u8 *a1, Arg5200_A2 *s7, s32 s6, s32 t0)
     va1 = a1;
     asm("" : "+r"(va1) : "r"(a0p));
     a2p = tmp;
-    asm("" : "+r"(a2p) : "r"(va1));
-    asm("" : "+f"(f20) : "r"(a2p));
+    asm("" : "+r"(a2p), "+f"(f20) : "r"(va1));
     *(volatile float *)&tmp[3] = f20;
     asm("" : "+f"(f0) : "r"(a2p));
     f0 = f0 * f2;

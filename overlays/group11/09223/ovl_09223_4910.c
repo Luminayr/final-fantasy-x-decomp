@@ -90,8 +90,7 @@ void func_01B04910(Sub4910 *a0) {
             register float f1 __asm__("$f1") = -10.0f;
             void *a0_;
             void *a2_;
-            __asm__ volatile("" : "+r"(a1) : "f"(f0));
-            __asm__ volatile("" : "+f"(f1) : "r"(a1));
+            __asm__ volatile("" : "+r"(a1), "+f"(f1) : "f"(f0));
             a0_ = a0->unk850;
             vec[3] = f20;
             a2_ = vec;

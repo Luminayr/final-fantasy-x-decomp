@@ -121,8 +121,7 @@ void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
             u.s.q.fc = p050;
             __asm__("" : "+r"(pA10) : "m"(u.s.q.fc) : "$3");
             q = &u.s.q;
-            __asm__("" : "+r"(q) : "m"(u.s.q.fc));
-            __asm__("" : "+r"(p230) : "r"(q));
+            __asm__("" : "+r"(q), "+r"(p230) : "m"(u.s.q.fc));
             u.s.q.f0 = p230;
             __asm__("" : "+r"(r) : "m"(u.s.q.f0));
             r += 1308;

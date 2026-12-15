@@ -112,8 +112,7 @@ retry:
                 {
                     register u8 *v0_ __asm__("$2") = s + 0xF50;
                     Args6 *a0p = p;
-                    __asm__ volatile("" : "+r"(v0_));
-                    __asm__ volatile("" : "+r"(a0p));
+                    __asm__ volatile("" : "+r"(v0_), "+r"(a0p));
                     arg.pb.c = c73c;
                     arg.pb.a = s3;
                     __asm__ volatile("" : : "m"(arg.pb.a));
@@ -279,8 +278,7 @@ retry:
                         float f20 = -0.14f;
                         float f0 = -0.4f;
                         Args6 *a0p = p;
-                        __asm__("" : "+f"(f0) : "f"(f20));
-                        __asm__ volatile("" : "+r"(a0p) : "f"(f0));
+                        __asm__ volatile("" : "+f"(f0), "+r"(a0p) : "f"(f20));
                         *(volatile float *)(s + 0x570) = f21;
                         *(volatile float *)(s + 0x574) = f20;
                         *(volatile float *)(s + 0x578) = f0;

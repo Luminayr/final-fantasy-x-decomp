@@ -461,8 +461,7 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                             register u32 k1_c __asm__("$4") = 1;
                             u32 hv0_1 = 0x01B00000;
                             List7B20 *l1;
-                            __asm__("" : "+r"(k1_c));
-                            __asm__("" : "+r"(hv0_1));
+                            __asm__("" : "+r"(k1_c), "+r"(hv0_1));
                             *p6f0 = (u8)k1_c;
                             l1 = (List7B20 *)(hv0_1 + 0x7B20);
                             cnt = l1->count;
