@@ -906,12 +906,6 @@ typedef char ModelRenderSlotCheck[
      offsetof(ModelRenderScratch, savedS1) == offsetof(ModelRenderScratch, savedS2) + 16 &&
      offsetof(ModelRenderScratch, savedS0) == offsetof(ModelRenderScratch, savedS2) + 32) ? 1 : -1];
 
-/* Lit OMD records append four normal indices. Triangles use only three. */
-typedef struct { OmdG3 face; u16 n[3], pad; } OmdG3L;
-typedef struct { OmdGT3 face; u16 n[3], pad; } OmdGT3L;
-typedef struct { OmdG4 face; u16 n[4]; } OmdG4L;
-typedef struct { OmdGT4 face; u16 n[4]; } OmdGT4L;
-
 /* Extended flat triangles omit the three vertex color words. */
 typedef struct {
     u16 v[3], pad;

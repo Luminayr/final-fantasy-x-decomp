@@ -77,9 +77,13 @@ typedef char OmdDrawRecordCheck[
      offsetof(OmdGT4, v) == 0x10 && sizeof(((OmdGT4 *)0)->v[0]) == 2 &&
      offsetof(OmdG3L, n) == 0x14 && sizeof(((OmdG3L *)0)->n[0]) == 2 &&
      offsetof(OmdFlatTriangle, n) == 0x14 && sizeof(((OmdFlatTriangle *)0)->n[0]) == 2 &&
-     offsetof(OmdGT3L, n) == 0x20 && sizeof(((OmdGT3L *)0)->n[0]) == 2 &&
+     offsetof(OmdGT3L, vi) == offsetof(OmdGT3, v) &&
+     offsetof(OmdGT3L, uv) == offsetof(OmdGT3, st) &&
+     offsetof(OmdGT3L, ni) == 0x20 && sizeof(((OmdGT3L *)0)->ni[0]) == 2 &&
      offsetof(OmdG4L, n) == 0x18 && sizeof(((OmdG4L *)0)->n[0]) == 2 &&
-     offsetof(OmdGT4L, n) == 0x28 && sizeof(((OmdGT4L *)0)->n[0]) == 2 &&
+     offsetof(OmdGT4L, vertex) == offsetof(OmdGT4, v) &&
+     offsetof(OmdGT4L, uv) == offsetof(OmdGT4, uv) &&
+     offsetof(OmdGT4L, normal) == 0x28 && sizeof(((OmdGT4L *)0)->normal[0]) == 2 &&
      offsetof(OmdG3, col) == 0x0 && sizeof(((OmdG3 *)0)->col[0]) == 4 &&
      offsetof(OmdGT3, normal) == 0x0 && sizeof(((OmdGT3 *)0)->normal[0]) == 4 &&
      offsetof(OmdG4, col) == 0x0 && sizeof(((OmdG4 *)0)->col[0]) == 4 &&

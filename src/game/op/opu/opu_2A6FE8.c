@@ -1974,18 +1974,11 @@ enum {
     ENC_QUAD_COUNT = ENC_SECTORS * ENC_SEGMENTS
 };
 
-typedef struct EncSurfaceQuad {
-    u32 color[4];
-    s16 vertex[4];
-    struct { s16 u, v; } uv[4];
-    s16 normal[4];
-} EncSurfaceQuad;
-
 /* The last angular row duplicates the first to close the seam.
  * The first primitive header is part of OmdH. */
 typedef struct EncSurface {
     OmdH model;
-    EncSurfaceQuad quads[ENC_QUAD_COUNT];
+    OmdGT4L quads[ENC_QUAD_COUNT];
     OmdPrimH end;
     Vec4 vertices[ENC_POINT_COUNT];
     Vec4 normals[ENC_POINT_COUNT];
@@ -2069,7 +2062,7 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
     void *scale;
     void *local;
     void *projection;
-    EncSurfaceQuad *pkt;
+    OmdGT4L *pkt;
     OmdPrimH *sub;
     int i;
     int j;
@@ -2085,7 +2078,7 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
 
     register s32 pointCount __asm__("$11") = ENC_POINT_COUNT; /* DEBT(REG): reuse t3 for both point counts. */
     s32 groupOffset = offsetof(OmdH, prim);
-    register s32 primitiveType __asm__("$10") = 7; /* DEBT(REG): set the group type from t2. */
+    register s32 primitiveType __asm__("$10") = OMD_GT4L; /* DEBT(REG): set the group type from t2. */
 
     pkt = surface->quads;
     sub = out->prim;
@@ -2336,7 +2329,7 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
         {
             float s = A->params[0].xyz[0];
             float d = A->params[0].xyz[1];
-            EncSurfaceQuad *p = pkt;
+            OmdGT4L *p = pkt;
             register int inext __asm__("$12"); /* DEBT(REG)/DEBT(ORDER): i + 1, computed where the original does */
             for (i = 0; i < ENC_SECTORS; i = inext) {
                 /* DEBT(REG): table indices and pointers in the temporaries of the original */

@@ -887,19 +887,6 @@ void func_00287950(void) {
 }
 
 typedef struct {
-    u8 col[12];
-    u16 vi[3];
-    u16 pad12;
-    u16 uv[6];
-    u16 ni[3];
-    u16 pad26;
-} KeBmpTri;
-
-typedef struct {
-    float f[8];
-} KeBmpFace;
-
-typedef struct {
     u64 tag[22];
     s32 pos[3][4];
     float col[3][4];
@@ -1186,8 +1173,8 @@ void pppKeMdlBmpDraw(KeBmpReq *req)
     T6_LtPt *nrm = (T6_LtPt *)((u8 *)mdl + mdl->na);
     u8 *out = req->out;
     KeBmpWork *wk = func_002B3888(0x1A0);
-    KeBmpTri *tri;
-    KeBmpFace *fc;
+    OmdGT3L *tri;
+    OmdGT3 *fc;
     T6_LtPt *v;
     s16 n;
     s32 clip;
@@ -1218,8 +1205,8 @@ void pppKeMdlBmpDraw(KeBmpReq *req)
     wk->tail[1] = 0x4141414141414141;
     keBmpSetup(wk, req);
     do {
-        tri = (KeBmpTri *)(ph + 1);
-        fc = (KeBmpFace *)(fh + 1);
+        tri = (OmdGT3L *)(ph + 1);
+        fc = (OmdGT3 *)(fh + 1);
         n = ph->header.pc;
         if (ph->header.ptype != OMD_GT3L || fh->header.ptype != OMD_GT3) {
             func_002B39C0(0x1A0);
@@ -1284,9 +1271,9 @@ void pppKeMdlBmpDraw(KeBmpReq *req)
             wk->uv[1][1] = tri->uv[3];
             wk->uv[2][0] = tri->uv[4];
             wk->uv[2][1] = tri->uv[5];
-            wk->fn[0] = fc->f[0];
-            wk->fn[1] = fc->f[1];
-            wk->fn[2] = fc->f[2];
+            wk->fn[0] = fc->normal[0];
+            wk->fn[1] = fc->normal[1];
+            wk->fn[2] = fc->normal[2];
             if (n == req->dbg && *(dp = &D_003730E0) != n) {
                 func_002EF240(D_00574450, wk->uv[0][0], wk->uv[0][1]);
                 func_002EF240(D_00574460, wk->uv[1][0], wk->uv[1][1]);

@@ -1991,6 +1991,24 @@ typedef struct OmdGT3 {
 typedef struct OmdG4 { u32 col[4]; u16 v[4]; } OmdG4;
 typedef struct OmdGT4 { u32 col[4]; u16 v[4]; u32 uv[4]; } OmdGT4;
 
+/* Lit OMD records append four normal indices. Triangles use only three. */
+typedef struct { OmdG3 face; u16 n[3], pad; } OmdG3L;
+typedef struct {
+    u8 col[12];
+    u16 vi[3];
+    u16 pad12;
+    u16 uv[6];
+    u16 ni[3];
+    u16 pad26;
+} OmdGT3L;
+typedef struct { OmdG4 face; u16 n[4]; } OmdG4L;
+typedef struct {
+    u32 color[4];
+    s16 vertex[4];
+    struct { s16 u, v; } uv[4];
+    s16 normal[4];
+} OmdGT4L;
+
 static inline u16 omdDrawId(const OmdH *model)
 {
     return model->blend.drawId;
