@@ -87,7 +87,7 @@ void TOSetAlbhedFlg(int v)
     if (v == -1) {
         D_0031D1E0 = 0;
     } else if ((u32)v < 0x1A) {
-        D_003194D0.alBhedFlags |= 1 << v;
+        D_003194D0.menu.alBhedFlags |= 1 << v;
     } else if (v == 0xFF) {
         D_0031D1E0 = 0x3FFFFFF;
     }

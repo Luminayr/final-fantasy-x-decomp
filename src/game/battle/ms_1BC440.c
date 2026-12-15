@@ -28,36 +28,6 @@ extern void MsInitSaveWeaponEquipFlag(void);
 extern void TkInitSaveWork(void);
 extern void func_00265B58(void *);
 
-typedef struct { u32 d[7]; } Blk1C;
-typedef struct { u32 d[0x21]; } Blk84;
-typedef struct { u32 d[0x25]; } Blk94;
-typedef struct { u32 d[8]; } Blk20;
-
-typedef struct {
-    u8 pad00[0x3D0C];
-    Blk1C b3D0C;
-    Blk20 b3D28;
-    Blk84 b3D48;
-} SaveDataStart1;
-
-typedef struct {
-    u8 pad00[0x3D4C];
-    s32 w3D4C;
-    u8 pad3D50[0x3D8C - 0x3D50];
-    u16 h3D8C[8];
-    u8 b3D9C[8];
-    u8 pad3DA4[0x3ECC - 0x3DA4];
-    u16 h3ECC[0x100];
-    u8 b40CC[0x100];
-    u8 pad41CC[0x55CC - 0x41CC];
-    Blk94 slot[18];
-    u8 pad6034[0x634C - 0x6034];
-    u8 name[18][0x14];
-} SaveDataStart2;
-
-#define SAVE1 ((SaveDataStart1 *)&D_003194D0)
-#define SAVE2 ((SaveDataStart2 *)&D_003194D0)
-
 void MsSetSaveStartGame(void)
 {
     void *buf;
@@ -73,7 +43,7 @@ void MsSetSaveStartGame(void)
     buf = user_malloc(sz, 5, D_0056E500, -1);
     GetCD()->readFile(3, buf, 0, 0);
     GetCD()->f8(0);
-    SAVE1->b3D0C = *(Blk1C *)MsGetExcelData(0, buf, 0);
+    D_003194D0.menu = *(SaveMenu *)MsGetExcelData(0, buf, 0);
     func_0011D590(buf, 5);
 
     sz = GetCD()->f14(4);
@@ -81,7 +51,7 @@ void MsSetSaveStartGame(void)
     buf = user_malloc(sz, 5, D_0056E508, -1);
     GetCD()->readFile(4, buf, 0, 0);
     GetCD()->f8(0);
-    SAVE1->b3D48 = *(Blk84 *)MsGetExcelData(0, buf, 0);
+    D_003194D0.party = *(SaveParty *)MsGetExcelData(0, buf, 0);
     func_0011D590(buf, 5);
 
     sz = GetCD()->f14(5);
@@ -93,19 +63,18 @@ void MsSetSaveStartGame(void)
         void *first = 0;
         for (i = 0; i < 0xC8; i++) {
             SaveEquipment *dst = &D_0031D96C[i];
-            /* DEBT(REG): keep the source in a0 across the equipment copy and name lookup. */
-            register SaveEquipment *p __asm__("$4") = MsGetExcelData(i, buf, (s32 *)&str_tbl);
+            SaveEquipment *p = MsGetExcelData(i, buf, (s32 *)&str_tbl);
             if (first == 0) {
                 first = p;
             } else if (first == p) {
                 break;
             }
-            if (i >= 0x23 && ((struct { u8 pad[0x50]; s8 f50; } *)&D_003172F0)->f50 == 0) {
+            if (i >= 0x23 && D_003172F0.loadExtraEquipment == 0) {
                 break;
             }
             *dst = *p;
             if (dst->owner < 7) {
-                dst->nameId = ((int (*)(void))MsWeaponNameNum)();
+                dst->nameId = MsWeaponNameNum(p);
                 MsWeaponName(dst->nameId, dst->owner, 0, &dst->fC);
             }
         }
@@ -118,12 +87,13 @@ void MsSetSaveStartGame(void)
     GetCD()->readFile(1, buf, 0, 0);
     GetCD()->f8(0);
     for (i = 0; i < 0x12; i++) {
-        u8 *p = MsGetExcelData(i, buf, (s32 *)&str_tbl);
+        PartySlot *p = MsGetExcelData(i, buf, (s32 *)&str_tbl);
         u8 *name_dst;
         u8 *name_src;
-        SAVE2->slot[i] = *(Blk94 *)p;
-        name_dst = SAVE2->name[i];
-        name_src = str_tbl + *(u16 *)p;
+        D_003194D0.slot[i] = *p;
+        name_dst = (u8 *)D_003194D0.names[i];
+        name_src = str_tbl + p->nameOffset;
+        /* PAL copies the full field even for names near the end of the string table. */
         for (j = 0; j < 0x14; j++) {
             *name_dst++ = name_src[j];
         }
@@ -135,23 +105,23 @@ void MsSetSaveStartGame(void)
     buf = user_malloc(sz, 5, D_0056E538, -1);
     GetCD()->readFile(0x1F, buf, 0, 0);
     GetCD()->f8(0);
-    SAVE1->b3D28 = *(Blk20 *)MsGetExcelData(0, buf, 0);
+    D_003194D0.commandPanel = *(SaveCommandPanel *)MsGetExcelData(0, buf, 0);
     func_0011D590(buf, 5);
 
-    func_001ACE18(SAVE2->w3D4C + (s32)func_002D4138());
+    func_001ACE18(D_003194D0.party.seedOffset + (s32)func_002D4138());
 
     j = 0;
     for (i = 0; i < 8; i++) {
-        if (SAVE2->h3D8C[i] != 0xFFFF && SAVE2->b3D9C[i] != 0) {
-            D_003194D0.h3ECC[j] = SAVE2->h3D8C[i];
-            D_003194D0.b40CC[j] = SAVE2->b3D9C[i];
+        if (D_003194D0.party.startingItems[i] != 0xFFFF && D_003194D0.party.startingCounts[i] != 0) {
+            D_003194D0.itemIds[j] = D_003194D0.party.startingItems[i];
+            D_003194D0.itemCounts[j] = D_003194D0.party.startingCounts[i];
             j++;
-            MsSetItemCheck(SAVE2->h3D8C[i], func_001BFEB8());
+            MsSetItemCheck(D_003194D0.party.startingItems[i], func_001BFEB8());
         }
     }
     for (; j < 0x100; j++) {
-        D_003194D0.h3ECC[j] = 0xFF;
-        D_003194D0.b40CC[j] = 0;
+        D_003194D0.itemIds[j] = 0xFF;
+        D_003194D0.itemCounts[j] = 0;
     }
 
     MsSetSaveConfigEnglish(0);
@@ -209,8 +179,9 @@ void MsDebugFullCommand(void) {
     GetCD()->f8(0);
     for (i = 0; i < 0x12; i++) {
         PartySlot *p = &D_0031EA9C[i];
-        u16 *src = (u16 *)((u8 *)MsGetExcelData((i <= 7) ? 0x12 : 0x13, buf, 0) + 0x3E);
-        u16 *dst = p->h3E;
+        PartySlot *defaults = MsGetExcelData((i <= 7) ? 0x12 : 0x13, buf, 0);
+        u16 *src = defaults->commandBits;
+        u16 *dst = p->commandBits;
         for (j = 0; j < 6; j++) {
             *dst |= *src++;
             dst++;
@@ -218,7 +189,7 @@ void MsDebugFullCommand(void) {
     }
     func_0011D590(buf, 5);
     for (i = 0; i < 0x83; i++) {
-        D_003194D0.h3D6C[i / 16] |= (1 << (i & 15));
+        D_003194D0.party.sharedCommandBits[i / 16] |= (1 << (i & 15));
     }
 }
 
@@ -227,18 +198,18 @@ void func_001BCE30(void) {
     int i = 0;
     SaveData *s = &D_003194D0;
     register int c99 __asm__("$11") = 99;
-    u8 *b_arr = s->b40CC;
-    register u16 *h_arr __asm__("$24") = s->h3ECC;
+    u8 *b_arr = s->itemCounts;
+    register u16 *h_arr __asm__("$24") = s->itemIds;
     register SaveData *s2 __asm__("$15") = s;
     register int j __asm__("$6");
     register int next_i __asm__("$10");
 
     __asm__("" : "+r"(i), "+r"(s), "+r"(c99) : "r"(dummy_a1));
     do {
-        u32 h0 = s->h3ECC[0];
+        u32 h0 = s->itemIds[0];
         register int id __asm__("$8") = 0x2000 + i;
         if (h0 == (u32)id) {
-            s->b40CC[0] = c99;
+            s->itemCounts[0] = c99;
             next_i = i + 1;
         } else {
             u16 *h_arr2;
@@ -247,7 +218,7 @@ void func_001BCE30(void) {
             __asm__("" : "+r"(next_i), "+r"(j));
             j++;
             __asm__("" : "+r"(j), "+r"(s2));
-            h_arr2 = s2->h3ECC;
+            h_arr2 = s2->itemIds;
             __asm__("" : "+r"(h_arr2));
             {
 inner_loop:
@@ -296,16 +267,16 @@ after_inner:
 void func_001BCED0(void) {
     int i;
     for (i = 0; i < 0x70; i++) {
-        D_003194D0.h3ECC[i] = 0x2000 + i;
-        D_003194D0.b40CC[i] = 1;
+        D_003194D0.itemIds[i] = 0x2000 + i;
+        D_003194D0.itemCounts[i] = 1;
     }
 }
 
 void func_001BCF10(void) {
     int i;
     for (i = 0; i < 0x70; i++) {
-        D_003194D0.h3ECC[i] = 0xFF;
-        D_003194D0.b40CC[i] = 0;
+        D_003194D0.itemIds[i] = 0xFF;
+        D_003194D0.itemCounts[i] = 0;
     }
 }
 
@@ -313,8 +284,8 @@ void func_001BCF50(int d) {
     SaveData *s = &D_003194D0;
     int i;
     for (i = 0; i < 0x70; i++) {
-        s->h3ECC[i] = 0x2000 + i;
-        s->b40CC[i] = MsCheckRange(s->b40CC[i] + d, 0, 99);
+        s->itemIds[i] = 0x2000 + i;
+        s->itemCounts[i] = MsCheckRange(s->itemCounts[i] + d, 0, 99);
     }
 }
 
@@ -384,35 +355,35 @@ void func_001BD188(void) {
 }
 
 int func_001BD1E0(void) {
-    return D_0031D1DC & 1;
+    return D_0031D1DC.options.flags & 1;
 }
 
 void func_001BD1F0(int on) {
-    D_0031D1DC = (D_0031D1DC & ~1U) | (on & 1);
+    D_0031D1DC.options.flags = (D_0031D1DC.options.flags & ~1U) | (on & 1);
 }
 
 int MsGetSaveConfigCursorSave(void) {
-    return (D_0031D1DC >> 1) & 1;
+    return (D_0031D1DC.options.flags >> 1) & 1;
 }
 
 void func_001BD230(int on) {
-    D_0031D1DC = (D_0031D1DC & ~2U) | ((on & 1) << 1);
+    D_0031D1DC.options.flags = (D_0031D1DC.options.flags & ~2U) | ((on & 1) << 1);
 }
 
 int func_001BD258(void) {
-    return (D_0031D1DC >> 2) & 1;
+    return (D_0031D1DC.options.flags >> 2) & 1;
 }
 
 void func_001BD270(int on) {
-    D_0031D1DC = (D_0031D1DC & ~4U) | ((on & 1) << 2);
+    D_0031D1DC.options.flags = (D_0031D1DC.options.flags & ~4U) | ((on & 1) << 2);
 }
 
 int MsGetSaveConfigHiragana(void) {
-    return (D_0031D1DC >> 3) & 1;
+    return (D_0031D1DC.options.flags >> 3) & 1;
 }
 
 void func_001BD2B0(int on) {
-    D_0031D1DC = (D_0031D1DC & ~8U) | ((on & 1) << 3);
+    D_0031D1DC.options.flags = (D_0031D1DC.options.flags & ~8U) | ((on & 1) << 3);
 }
 
 int MsGetCheckEnglish(void) {
@@ -447,42 +418,42 @@ int func_001BD360(void) {
 int MsSetSaveConfigEnglish(int a) {
     int mode = FFXGetLang();
     if (MsGetCheckEnglish() != 0 && mode != 6) {
-        D_0031D1DC = (D_0031D1DC & 0xFFFEFFFF) | ((a & 1) << 16);
+        D_0031D1DC.options.flags = (D_0031D1DC.options.flags & 0xFFFEFFFF) | ((a & 1) << 16);
     } else {
-        D_0031D1DC &= 0xFFFEFFFF;
+        D_0031D1DC.options.flags &= 0xFFFEFFFF;
     }
 }
 
 int func_001BD430(void) {
-    return (D_0031D1DC >> 4) & 1;
+    return (D_0031D1DC.options.flags >> 4) & 1;
 }
 
 void func_001BD448(int on) {
-    D_0031D1DC = (D_0031D1DC & ~0x10U) | ((on & 1) << 4);
+    D_0031D1DC.options.flags = (D_0031D1DC.options.flags & ~0x10U) | ((on & 1) << 4);
 }
 
 int MsGetSaveConfigCreditName(void) {
-    return (D_0031D1DC >> 5) & 1;
+    return (D_0031D1DC.options.flags >> 5) & 1;
 }
 
 void func_001BD488(int on) {
-    D_0031D1DC = (D_0031D1DC & ~0x20U) | ((on & 1) << 5);
+    D_0031D1DC.options.flags = (D_0031D1DC.options.flags & ~0x20U) | ((on & 1) << 5);
 }
 
 int func_001BD4B0(void) {
-    return (D_0031D1DC >> 9) & 1;
+    return (D_0031D1DC.options.flags >> 9) & 1;
 }
 
 void func_001BD4C8(int on) {
-    D_0031D1DC = (D_0031D1DC & ~0x200U) | ((on & 1) << 9);
+    D_0031D1DC.options.flags = (D_0031D1DC.options.flags & ~0x200U) | ((on & 1) << 9);
 }
 
 int func_001BD4F0(void) {
-    return (D_0031D1DC >> 6) & 1;
+    return (D_0031D1DC.options.flags >> 6) & 1;
 }
 
 void func_001BD508(int on) {
-    D_0031D1DC = (D_0031D1DC & ~0x40U) | ((on & 1) << 6);
+    D_0031D1DC.options.flags = (D_0031D1DC.options.flags & ~0x40U) | ((on & 1) << 6);
 }
 
 void *MsGetSaveWindow(int id, int kind, int *out_cnt) {
@@ -683,7 +654,7 @@ void *MsGetSaveWindow(int id, int kind, int *out_cnt) {
         cnt = 0x32;
         break;
     case 20:
-        res = D_003194D0.h3ECC;
+        res = D_003194D0.itemIds;
         cnt = 0x70;
         break;
     case 7:
@@ -899,7 +870,7 @@ void func_001BE348(void) {
 
 void func_001BE388(void) {
     SaveData *s = &D_003194D0;
-    u8 *d = s->b3D5B;
+    u8 *d = s->party.reserve;
     int i;
 
     for (i = 0; i < 17; i++) {
@@ -988,12 +959,12 @@ void MsSetGIL(s32 gil) {
 
 int MsPayGIL(int cost) {
     int r = -1;
-    int left = D_003194D0.f3D48 - cost;
+    int left = D_003194D0.party.gil - cost;
     if (left >= 0) {
-        D_003194D0.f3D48 = left;
+        D_003194D0.party.gil = left;
         r = 0;
     }
-    MsSetGIL(D_003194D0.f3D48);
+    MsSetGIL(D_003194D0.party.gil);
     return r;
 }
 
@@ -1064,17 +1035,7 @@ void func_001BE878(void) {
     }
 }
 
-/* DEBT(NAME): views of the tables read by MsSetSaveParam, members named by offset */
-typedef struct { u8 pad0[0x18]; u8 b18[0x12]; } SspRate; /* D_003172F0.p68 entry: growth rates (multiplier/divisor pairs) */
-typedef struct { u16 h0; u16 h2; u8 b4[7]; } SspMin;     /* D_003172F0.p78 entry: minimum stats per battle-count rank */
-typedef struct { s32 w0; s32 w4; s32 count; } SspMenu;   /* D_0031D1DC; count is D_0031D1E4 (MsGetSaveBattleCount) */
-
 SphereGridBonuses *MsGetChrAbilityMap(int i, PartyStatBlock *out);
-
-/* DEBT(FAKE): MsGetSaveMenu() is defined after MsSetSaveParam in this unit, so it cannot be inlined from there; the
- * original read the battle count through an inlined accessor of this shape (the %hi part of the address is kept in
- * a spilled register instead of being rematerialised). */
-static inline void *MsGetSaveMenuInl(void) { return &D_0031D1DC; }
 
 void MsSetSaveParam(int id)
 {
@@ -1082,7 +1043,7 @@ void MsSetSaveParam(int id)
     PartyStatBlock pct;
     PartyStatBlock st;
     PartySlot *p = &D_0031EA9C[id];
-    int i = 0, j = 0, k = 0; /* DEBT(FAKE): dead initialisers; they only size the gcse hash table (spill slot order) */
+    int i = 0, j = 0, k = 0; /* DEBT(FAKE): preserve the spill order of the three stat blocks. */
     int max;
 
     for (i = 0; i < 14; i++) {
@@ -1090,7 +1051,7 @@ void MsSetSaveParam(int id)
         pct.values[i] = 0;
     }
     if (id >= 8) {
-        SspRate *e = MsGetExcelData(id, D_003172F0.p68, 0);
+        BattlePlayerData *e = MsGetExcelData(id, D_003172F0.p68, 0);
         int sum;
         int n;
 
@@ -1106,33 +1067,33 @@ void MsSetSaveParam(int id)
         st.fields.stats[6] = MsCheckRange(st.fields.stats[6], 0, 255);
         st.fields.stats[7] = MsCheckRange(st.fields.stats[7], 1, 255);
         sum = st.fields.stats[0] + st.fields.stats[1] + st.fields.stats[2] + st.fields.stats[3] + st.fields.stats[4] + st.fields.stats[6] + st.fields.stats[7] + st.fields.maxHp / 100 + st.fields.maxMp / 10;
-        a.fields.maxHp = sum * e->b18[0] + st.fields.maxHp * e->b18[1] / 100;
-        a.fields.maxMp = sum * e->b18[2] / 10 + st.fields.maxMp * e->b18[3] / 100;
-        a.fields.stats[0] = sum / e->b18[4] + st.fields.stats[0] * e->b18[5] / 10;
-        a.fields.stats[1] = sum / e->b18[6] + st.fields.stats[1] * e->b18[7] / 10;
-        a.fields.stats[2] = sum / e->b18[8] + st.fields.stats[2] * e->b18[9] / 10;
-        a.fields.stats[3] = sum / e->b18[10] + st.fields.stats[3] * e->b18[11] / 10;
-        a.fields.stats[4] = sum / e->b18[12] + st.fields.stats[4] * e->b18[13] / 10;
+        a.fields.maxHp = sum * e->hpMultiplier + st.fields.maxHp * e->summonerHpPercent / 100;
+        a.fields.maxMp = sum * e->mpMultiplierTenths / 10 + st.fields.maxMp * e->summonerMpPercent / 100;
+        a.fields.stats[0] = sum / e->growth[0].divisor + st.fields.stats[0] * e->growth[0].summonerTenths / 10;
+        a.fields.stats[1] = sum / e->growth[1].divisor + st.fields.stats[1] * e->growth[1].summonerTenths / 10;
+        a.fields.stats[2] = sum / e->growth[2].divisor + st.fields.stats[2] * e->growth[2].summonerTenths / 10;
+        a.fields.stats[3] = sum / e->growth[3].divisor + st.fields.stats[3] * e->growth[3].summonerTenths / 10;
+        a.fields.stats[4] = sum / e->growth[4].divisor + st.fields.stats[4] * e->growth[4].summonerTenths / 10;
         a.fields.stats[5] = st.fields.stats[5];
-        a.fields.stats[6] = sum / e->b18[14] + st.fields.stats[6] * e->b18[15] / 10;
-        a.fields.stats[7] = sum / e->b18[16] + st.fields.stats[7] * e->b18[17] / 10;
-        n = (u32)((SspMenu *)MsGetSaveMenuInl())->count / 30;
+        a.fields.stats[6] = sum / e->growth[5].divisor + st.fields.stats[6] * e->growth[5].summonerTenths / 10;
+        a.fields.stats[7] = sum / e->growth[6].divisor + st.fields.stats[7] * e->growth[6].summonerTenths / 10;
+        n = (u32)D_0031D1DC.battleCount / 30;
         if (n > 0) {
-            SspMin *q;
+            AeonStatMinimum *q;
 
             if (n > 20) {
                 n = 20;
             }
             q = MsGetExcelData((n - 1) * 10 + id - 8, D_003172F0.p78, 0);
-            if (a.fields.maxHp < q->h0) a.fields.maxHp = q->h0;
-            if (a.fields.maxMp < q->h2) a.fields.maxMp = q->h2;
-            if (a.fields.stats[0] < q->b4[0]) a.fields.stats[0] = q->b4[0];
-            if (a.fields.stats[1] < q->b4[1]) a.fields.stats[1] = q->b4[1];
-            if (a.fields.stats[2] < q->b4[2]) a.fields.stats[2] = q->b4[2];
-            if (a.fields.stats[3] < q->b4[3]) a.fields.stats[3] = q->b4[3];
-            if (a.fields.stats[7] < q->b4[4]) a.fields.stats[7] = q->b4[4];
-            if (a.fields.stats[6] < q->b4[5]) a.fields.stats[6] = q->b4[5];
-            if (a.fields.stats[4] < q->b4[6]) a.fields.stats[4] = q->b4[6];
+            if (a.fields.maxHp < q->hp) a.fields.maxHp = q->hp;
+            if (a.fields.maxMp < q->mp) a.fields.maxMp = q->mp;
+            if (a.fields.stats[0] < q->strength) a.fields.stats[0] = q->strength;
+            if (a.fields.stats[1] < q->defense) a.fields.stats[1] = q->defense;
+            if (a.fields.stats[2] < q->magic) a.fields.stats[2] = q->magic;
+            if (a.fields.stats[3] < q->magicDefense) a.fields.stats[3] = q->magicDefense;
+            if (a.fields.stats[7] < q->accuracy) a.fields.stats[7] = q->accuracy;
+            if (a.fields.stats[6] < q->evasion) a.fields.stats[6] = q->evasion;
+            if (a.fields.stats[4] < q->agility) a.fields.stats[4] = q->agility;
         }
         a.fields.maxHp += p->f04;
         a.fields.maxMp += p->f08;
@@ -1149,7 +1110,7 @@ void MsSetSaveParam(int id)
 
         if (w != 0) {
             for (i = 0; i < 6; i++) {
-                p->h3E[i] |= w->commandBits[i];
+                p->commandBits[i] |= w->commandBits[i];
             }
         }
     }
@@ -1161,7 +1122,7 @@ void MsSetSaveParam(int id)
         }
     }
     {
-        u16 *d = &p->h4A;
+        u16 *d = p->abilityFlags;
 
         for (k = 2; k >= 0; k--) {
             d[k] = 0;
@@ -1179,7 +1140,7 @@ void MsSetSaveParam(int id)
                     int bits, v;
 
                     {
-                        u16 *d = &p->h4A;
+                        u16 *d = p->abilityFlags;
 
                         for (k = 0; k < 3; k++) {
                             d[k] |= g->abilityFlags[k];
@@ -1201,17 +1162,20 @@ void MsSetSaveParam(int id)
             a.values[k] += a.values[k] * pct.values[k] / 100;
         }
     }
-    ((BattleDamagePercent *)D_0031F988)[id].physicalBoost = pct.fields.physicalBoost;
-    ((BattleDamagePercent *)D_0031F988)[id].magicBoost = pct.fields.magicBoost;
-    ((BattleDamagePercent *)D_0031F988)[id].physicalReduction = pct.fields.physicalReduction;
-    ((BattleDamagePercent *)D_0031F988)[id].magicReduction = pct.fields.magicReduction;
+    {
+        BattleDamagePercent *mod = &D_0031F988[id];
+        mod->physicalBoost = pct.fields.physicalBoost;
+        mod->magicBoost = pct.fields.magicBoost;
+        mod->physicalReduction = pct.fields.physicalReduction;
+        mod->magicReduction = pct.fields.magicReduction;
+    }
     max = 9999;
-    if ((p->h4C >> 9) & 1) {
+    if ((p->abilityFlags[1] >> 9) & 1) {
         max = 99999;
     }
     p->v24 = MsCheckRange(a.fields.maxHp, 0, max);
     max = 999;
-    if ((p->h4C >> 10) & 1) {
+    if ((p->abilityFlags[1] >> 10) & 1) {
         max = 9999;
     }
     p->v28 = MsCheckRange(a.fields.maxMp, 0, max);
@@ -1225,7 +1189,7 @@ void MsSetSaveParam(int id)
     p->stats[7] = MsCheckRange(a.fields.stats[7], 1, 255);
     p->v1C = MsCheckRange(p->v1C, 0, p->v24);
     p->v20 = MsCheckRange(p->v20, 0, p->v28);
-    if (MsGetSavePlyJoin(id) != 0 && ((p->h4E >> 1) & 1)) {
+    if (MsGetSavePlyJoin(id) != 0 && ((p->abilityFlags[2] >> 1) & 1)) {
         D_003173F7 = 0;
     }
 }
@@ -1276,7 +1240,7 @@ u8 MsSaveEncountCheck(void) {
     int i;
     D_003172F0.f107 = 1;
     for (i = 0; i < 0x12; i++) {
-        if (MsGetSavePlyJoin(i) != 0 && ((D_0031EA9C[i].h4E >> 1) & 1)) {
+        if (MsGetSavePlyJoin(i) != 0 && ((D_0031EA9C[i].abilityFlags[2] >> 1) & 1)) {
             D_003172F0.f107 = 0;
         }
     }
@@ -1305,12 +1269,12 @@ int MsGetSaveChrSummon(int a) {
     return (e->flags10 >> 2) & 1;
 }
 
-void *MsGetSaveMenu(void) {
+SaveMenu *MsGetSaveMenu(void) {
     return &D_0031D1DC;
 }
 
-void *func_001BF400(void) {
-    return D_0031D1F8;
+SaveCommandPanel *func_001BF400(void) {
+    return &D_0031D1F8;
 }
 
 void *MsGetSaveEventFlag(void) {
@@ -1363,7 +1327,7 @@ int MsSetSaveCommand(int id, int cmd, int on) {
             if (!on) {
                 m = 0;
             }
-            p->h3E[i] = (p->h3E[i] & inv) | m;
+            p->commandBits[i] = (p->commandBits[i] & inv) | m;
         } else {
             SaveData *p;
             cmd -= 0x3060;
@@ -1376,7 +1340,7 @@ int MsSetSaveCommand(int id, int cmd, int on) {
             if (!on) {
                 m = 0;
             }
-            p->h3D6C[i] = (p->h3D6C[i] & inv) | m;
+            p->party.sharedCommandBits[i] = (p->party.sharedCommandBits[i] & inv) | m;
         }
         if (MsGetChrTop() != 0) {
             MsSetRamChrAbility(id, MsGetChr(id));
@@ -1398,7 +1362,7 @@ int MsGetSaveCommand(int id, int cmd) {
             i = cmd / 16;
             cmd &= 15;
             m = 1 << cmd;
-            if (p->h3E[i] & m) {
+            if (p->commandBits[i] & m) {
                 r = 1;
             }
         } else {
@@ -1409,7 +1373,7 @@ int MsGetSaveCommand(int id, int cmd) {
             i = cmd / 16;
             cmd &= 15;
             m = 1 << cmd;
-            if (p->h3D6C[i] & m) {
+            if (p->party.sharedCommandBits[i] & m) {
                 r = 1;
             }
         }
@@ -1459,15 +1423,10 @@ int MsSaveAddInfoData(int id, int kind) {
     return ret;
 }
 
-typedef struct {
-    u16 a[6];
-    u16 b[10];
-} CmdMenuPanel;
-
 int MsGetSaveCommandMenuPanel(int cmd) {
     int r = 0;
     if ((cmd >> 12) == 3) {
-        CmdMenuPanel *p = func_001BF400();
+        SaveCommandPanel *p = func_001BF400();
         int i;
         int m;
         if (cmd < 0x3060) {
@@ -1475,7 +1434,7 @@ int MsGetSaveCommandMenuPanel(int cmd) {
             i = cmd / 16;
             cmd &= 15;
             m = 1 << cmd;
-            if (p->a[i] & m) {
+            if (p->characterBits[i] & m) {
                 r = 1;
             }
         } else {
@@ -1485,7 +1444,7 @@ int MsGetSaveCommandMenuPanel(int cmd) {
             cmd &= 15;
             m = 1 << cmd;
             if (i < 10) {
-                if (p->b[i] & m) {
+                if (p->sharedBits[i] & m) {
                     r = 1;
                 }
             }
@@ -1498,7 +1457,7 @@ int func_001BF888(int cmd, int enabled)
 {
     int result = 0;
     if ((cmd >> 12) == 3) {
-        CmdMenuPanel *p = func_001BF400();
+        SaveCommandPanel *p = func_001BF400();
         int i, clear;
         int mask;
         if (cmd < 0x3060) {
@@ -1509,7 +1468,7 @@ int func_001BF888(int cmd, int enabled)
             clear = mask ^ 0xffff;
             result = 0;
             if (enabled) result = mask;
-            p->a[i] = (p->a[i] & clear) | result;
+            p->characterBits[i] = (p->characterBits[i] & clear) | result;
         } else {
             /* DEBT(FAKE): register pin plus empty asm barrier below keep mask and result in separate registers. */
             register int m2 __asm__("$4");
@@ -1523,7 +1482,7 @@ int func_001BF888(int cmd, int enabled)
             __asm__("" : "+r"(result));
             if (!enabled) result = 0;
             clear = m2 ^ 0xffff;
-            if (i < 10) p->b[i] = (p->b[i] & clear) | result;
+            if (i < 10) p->sharedBits[i] = (p->sharedBits[i] & clear) | result;
         }
     }
     return result;

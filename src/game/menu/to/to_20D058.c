@@ -21,7 +21,7 @@ void TOSetEnvMovieMessage(void)
 
 void TOInitMovieMessage(int x, int y)
 {
-    if ((*(s32 *)MsGetSaveMenu() >> 9) & 1) { /* DEBT(CAST): flag word untyped */
+    if ((MsGetSaveMenu()->options.flags >> 9) & 1) {
         D_003238C8 = 1;
         if (Sg_GetDispMode()) {
             D_0068F424 = func_00160C20();
@@ -82,7 +82,7 @@ void TODrawMovieMessage(void)
     if (Sg_GetDispMode() != 0) {
         func_0020EC88();
     }
-    if (D_003238C8 != 0 && ((*(s32 *)MsGetSaveMenu() >> 9) & 1) && Sg_GetDispMode() != 0) {
+    if (D_003238C8 != 0 && ((MsGetSaveMenu()->options.flags >> 9) & 1) && Sg_GetDispMode() != 0) {
         TOTransTexture();
         db = (ToDBuffDC *)Sg_GetDBuffDC(&dc);
         TOSetPktBuffAdrs(D_0068F434, D_0068F438, (D_0068F438 / 4) * 3);

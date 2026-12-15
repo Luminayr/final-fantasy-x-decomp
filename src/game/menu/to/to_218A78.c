@@ -267,7 +267,6 @@ void TOBtlCtrlInfoWinMes(void)
     D_006925B0 = n;
 }
 
-extern s32 *_to_MsGetSaveMenu(void) __asm__("MsGetSaveMenu");
 extern int _to_GetMessageWH(int id, u8 *s, s16 *outW, s16 *outH, int a4, int a5) __asm__("_TOGetMessageWH");
 extern u8 *_to_MsGetMenuChrInfo(s32, s32) __asm__("MsGetMenuChrInfo");
 extern void _to_func_001F37C8(u8 *, int, int) __asm__("func_001F37C8");
@@ -277,7 +276,7 @@ void TOBtlDrawInfoWinMes(void)
 {
     int i;
 
-    if (D_003249AD != 0 && (*_to_MsGetSaveMenu() >> 10) & 1) {
+    if (D_003249AD != 0 && (MsGetSaveMenu()->options.flags >> 10) & 1) {
         func_001F1D60(D_006925B6, D_006925B8, D_006925BA, D_006925BC);
         for (i = 0; i < 4; i++) {
             if (D_00692560[i].h0 != 0) {

@@ -25,7 +25,7 @@ extern u16 D_00318F46[];
 int MsSetSaveCommandUse(int id, int cmd, int on) {
     if ((cmd >> 12) == 3 && id < 18) {
         int i;
-        Q4Bits2C *p;
+        SaveCommandUse *p;
         int inv;
         int m;
         cmd &= 0xFFF;
@@ -47,7 +47,7 @@ int MsGetSaveCommandUse(int id, int cmd) {
 
     if ((cmd >> 12) == 3 && id < 18) {
         int i;
-        Q4Bits2C *p;
+        SaveCommandUse *p;
         int m;
         cmd &= 0xFFF;
         i = cmd / 16;
@@ -105,11 +105,11 @@ int MsSaveItemUse(int item, int delta) {
         return -1;
     }
     for (i = 0; i < 0x70; i++) {
-        if (item == D_003194D0.h3ECC[i] && D_003194D0.b40CC[i] != 0) {
-            if (delta >= 0 || D_003194D0.b40CC[i] + delta >= 0) {
-                int cur = D_003194D0.b40CC[i];
+        if (item == D_003194D0.itemIds[i] && D_003194D0.itemCounts[i] != 0) {
+            if (delta >= 0 || D_003194D0.itemCounts[i] + delta >= 0) {
+                int cur = D_003194D0.itemCounts[i];
                 int next = MsCheckRange(cur + delta, 0, 99);
-                D_003194D0.b40CC[i] = next;
+                D_003194D0.itemCounts[i] = next;
                 if (next != cur) {
                     if (delta > 0) {
                         MsSetItemCheck(item, func_001BFEB8());
@@ -118,19 +118,19 @@ int MsSaveItemUse(int item, int delta) {
                     }
                 }
                 if (next == 0) {
-                    D_003194D0.h3ECC[i] = 0xFF;
+                    D_003194D0.itemIds[i] = 0xFF;
                 }
                 MsSetItemWindow();
                 return 0;
             }
         }
-        if ((D_003194D0.h3ECC[i] == 0 || D_003194D0.b40CC[i] == 0) && empty < 0) {
+        if ((D_003194D0.itemIds[i] == 0 || D_003194D0.itemCounts[i] == 0) && empty < 0) {
             empty = i;
         }
     }
     if (empty >= 0 && delta > 0) {
-        D_003194D0.h3ECC[empty] = item;
-        D_003194D0.b40CC[empty] = MsCheckRange(delta, 0, 99);
+        D_003194D0.itemIds[empty] = item;
+        D_003194D0.itemCounts[empty] = MsCheckRange(delta, 0, 99);
         MsSetItemWindow();
         return 0;
     }
@@ -172,8 +172,8 @@ int func_001BFE30(int id) {
     int r = 0;
     int i;
     for (i = 0; i < 0x70; i++) {
-        if (id == D_003194D0.h3ECC[i] && D_003194D0.b40CC[i] != 0) {
-            r = D_003194D0.b40CC[i];
+        if (id == D_003194D0.itemIds[i] && D_003194D0.itemCounts[i] != 0) {
+            r = D_003194D0.itemCounts[i];
             if (id == D_003172F0.h2078) {
                 r--;
             }

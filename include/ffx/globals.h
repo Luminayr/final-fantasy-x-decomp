@@ -130,9 +130,9 @@ extern BtlPlyWin *btl_ply_win;
 extern SaveData D_003194D0;
 extern u8 D_0031B6BC[];
 extern u8 D_0031C9DC[];
-extern s32 D_0031D1DC; /* bit-flag word, accessors in c_1BD188.c (bit 0, 1, 2, ...) */
+extern SaveMenu D_0031D1DC;
 extern s32 D_0031D1E4;
-extern u8 D_0031D1F8[];
+extern SaveCommandPanel D_0031D1F8;
 extern s32 D_0031D218; /* gil, clamped to 0..999999999 by MsSetGIL */
 extern u8 D_0031D228[3];
 extern s32 D_0031D274;
@@ -146,9 +146,9 @@ extern u16 D_0031D91C[];
 extern SaveEquipment D_0031D96C[200];
 extern PartySlot D_0031EA9C[];
 extern SaveCharacterName D_0031F81C[];
-extern u8 D_0031F988[31 * sizeof(BattleDamagePercent)];
+extern BattleDamagePercent D_0031F988[31];
 extern BattleStatusEffect D_0031FA18[12 + 1]; /* includes terminator */
-extern BattleStatusEffect D_0031FA50[13 + 1]; /* includes terminator */
+extern BattleEffectTables D_0031FA50;
 extern BattleStatusEffect D_0031FA88[16 + 1]; /* includes terminator */
 extern BattleRewards btlgetdata;
 extern BattleRewards btlgetdata_mes;

@@ -1048,10 +1048,10 @@ void MsWalkAbilityProcess(float dt) {
         for (i = 0; i < 18; i++) {
             if (MsGetSavePlyJoin(i) != 0) {
                 s = MsGetSavePlayerPtr(i);
-                if ((s->h4C >> 15) != 0) {
+                if ((s->abilityFlags[1] >> 15) != 0) {
                     func_001BF470(i, 1);
                 }
-                if ((s->h4E & 1) != 0) {
+                if ((s->abilityFlags[2] & 1) != 0) {
                     func_001BF4C0(i, 1);
                 }
             }

@@ -1,5 +1,4 @@
 /* tu_198 0x1d00d8-0x1d2170: low; ~Ms (config/tu_map.tsv) */
-#define D_0031FA50 _hdr_D_0031FA50
 #define func_001D1DF8 _hdr_func_001D1DF8
 #include "common.h"
 #include "ffx/s3.h"
@@ -8,24 +7,7 @@
 #include "ffx/u2.h"
 #include "ffx/v3.h"
 #undef func_001D1DF8
-#undef D_0031FA50
 
-typedef struct {
-    u16 h0;
-    u8 b2;
-    u8 pad3;
-    u16 h4;
-    u8 b6;
-    u8 pad7;
-    u16 h8;
-    u8 bA;
-    u8 padB;
-    u16 hC;
-    u8 bE;
-    u8 padF;
-} CmdUseEnt16;
-
-extern CmdUseEnt16 D_0031FA50[];
 int MsInsertChrCommand(int id, int target, int mode);
 void MsExchangeParty(void);
 float func_001AC348(float *a, float *b);
@@ -794,7 +776,7 @@ s32 func_001D1458(int id, int a, int h) {
 }
 
 int func_001D1510(int id, int cmd, int mode, int *out_a, int *out_b) {
-    CmdUseEnt16 *p = &D_0031FA50[id];
+    const SummonEffects *p = &D_0031FA50.summons[id - 8];
     int val_a;
     int val_b;
     int ret = 0;
@@ -803,23 +785,23 @@ int func_001D1510(int id, int cmd, int mode, int *out_a, int *out_b) {
 
     switch (mode) {
     case 0:
-        if (((D_0031D1DC >> 11) & 1) || MsGetSaveCommandUse(id, cmd) == 0) {
-            ret = p->h0;
-            val_b = p->b2;
+        if (((D_0031D1DC.options.flags >> 11) & 1) || MsGetSaveCommandUse(id, cmd) == 0) {
+            ret = p->first.magicEffect;
+            val_b = p->first.lowerMusic;
         } else {
-            ret = p->h4;
-            val_b = p->b6;
+            ret = p->repeat.magicEffect;
+            val_b = p->repeat.lowerMusic;
         }
         val_a = 1;
         break;
     case 1:
-        ret = p->h8;
-        val_b = p->bA;
+        ret = p->dismiss.magicEffect;
+        val_b = p->dismiss.lowerMusic;
         val_a = 3;
         break;
     case 2:
-        ret = p->hC;
-        val_b = p->bE;
+        ret = p->death.magicEffect;
+        val_b = p->death.lowerMusic;
         val_a = 2;
         break;
     }
@@ -1150,7 +1132,7 @@ int MsGetMagicEffNum(int id, int cmd, BattleActionData *p) {
     int res;
 
     if ((u32)(p->commandOwner - 8) < 10) {
-        if (((D_0031D1DC >> 11) & 1) || MsGetSaveCommandUse(id, cmd) == 0) {
+        if (((D_0031D1DC.options.flags >> 11) & 1) || MsGetSaveCommandUse(id, cmd) == 0) {
             idx = 0;
         } else {
             idx = 1;

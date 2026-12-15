@@ -956,21 +956,21 @@ u16 func_0014AC00(void)
 
 int func_0014AC20(void)
 {
-    PadState *p = MsGetSaveMenu();
+    SaveMenu *p = MsGetSaveMenu();
 
-    return (p->flags >> 8) & 1;
+    return (p->options.flags >> 8) & 1;
 }
 
 void TkSetControlerActuatorMode(void)
 {
-    PadState *p = MsGetSaveMenu();
+    SaveMenu *p = MsGetSaveMenu();
 
-    func_002D2768(0, 0, (p->flags >> 4) & 1);
+    func_002D2768(0, 0, (p->options.flags >> 4) & 1);
 }
 
 void TkRefreshSoundMode(void)
 {
-    s32 w = *(s32 *)MsGetSaveMenu();
+    s32 w = MsGetSaveMenu()->options.flags;
     int k;
 
     if ((w >> 7) & 1) {

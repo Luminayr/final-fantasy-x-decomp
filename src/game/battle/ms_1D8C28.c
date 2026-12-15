@@ -953,7 +953,7 @@ int MsCheckStatusBeforeAction(int id, BtlChr *c)
             }
         }
         st = c->params.statusTurns;
-        e = D_0031FA50;
+        e = D_0031FA50.timed;
         for (i = 0; i < 13; i++, e++) {
             u8 v = st[i];
             if ((u32)(v - 1) < 0xFD && (e->flags & BTL_TICK_ROUND)) {
@@ -1017,7 +1017,7 @@ int MsCheckStatusAfterAction(int id, BtlChr *c)
         u8 b1 = c->params.statusTurns[BTL_SILENCE];
         u8 b2 = c->params.statusTurns[BTL_DARKNESS];
         u8 *p = c->params.statusTurns;
-        BattleStatusEffect *e = D_0031FA50;
+        BattleStatusEffect *e = D_0031FA50.timed;
         int i;
 
         for (i = 0; i < 13; i++, e++) {

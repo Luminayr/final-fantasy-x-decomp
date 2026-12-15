@@ -19,9 +19,9 @@ extern s8 D_005661F4;
 void TkRefreshHDD(void)
 {
     int one = 1;
-    s32 *save = MsGetSaveMenu();
+    SaveMenu *menu = MsGetSaveMenu();
     u8 *cfg = (u8 *)TkGetFFXCofingAdrs();
-    s32 flag = (*save >> 13) & 1;
+    s32 flag = (menu->options.flags >> 13) & 1;
 
     if (func_00167D50() == 3 || get_hdd_inst_info() != one) {
         flag = 0;
@@ -33,12 +33,12 @@ void TkRefreshHDD(void)
 
 void AtelSetDolby(int v)
 {
-    u32 *p = MsGetSaveMenu();
+    u32 *flags = &MsGetSaveMenu()->options.mask;
 
     if (v) {
-        *p |= 0x80;
+        *flags |= 0x80;
     } else {
-        *p &= ~0x80;
+        *flags &= ~0x80;
     }
     TkRefreshSoundMode();
 }

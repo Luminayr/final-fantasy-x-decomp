@@ -95,7 +95,7 @@ int func_001357C0(void) {
 }
 
 int func_001357E0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
-    u32 *flags = MsGetSaveMenu();
+    u32 *flags = &MsGetSaveMenu()->options.mask;
     int on = AtelPopStackInteger(a, ctx) != 0;
 
     *flags = (*flags & ~0x2000) | (on << 13);
@@ -130,13 +130,13 @@ int func_00135908(void) {
 }
 
 int func_00135928(void) {
-    s32 *flags = MsGetSaveMenu();
+    SaveMenu *menu = MsGetSaveMenu();
 
-    return (*flags >> 14) & 3;
+    return (menu->options.flags >> 14) & 3;
 }
 
 int func_00135950(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
-    u32 *flags = MsGetSaveMenu();
+    u32 *flags = &MsGetSaveMenu()->options.mask;
     int v = AtelPopStackInteger(a, ctx);
 
     *flags = (*flags & ~0xC000) | ((v & 3) << 14);

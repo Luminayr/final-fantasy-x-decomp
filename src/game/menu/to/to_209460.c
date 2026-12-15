@@ -705,7 +705,7 @@ void TODrawMessageWindow(void)
     TOMakePktScissor(0, 0, 0x1FF, 0x19F);
     func_001EFB08();
     for (i = 0; i < 8; i++) {
-        if ((((PadState *)MsGetSaveMenu())->flags >> 9 & 1) || D_0068F0A8[i]->p14->x08 != 2
+        if ((MsGetSaveMenu()->options.flags >> 9 & 1) || D_0068F0A8[i]->p14->x08 != 2
             || (D_0068F0A8[i]->p14->h1A != 1 && D_0068F0A8[i]->p14->h1A != 3) || D_0068F0A8[i]->p14->h10 == 0x4000
             || D_0068F0A8[i]->p14->h0C != 0 || D_0068EEDC != 0) {
             TODrawWindow(i);
@@ -757,7 +757,7 @@ void TODrawMessageWindowForMenu(void)
     TOMakePktScissor(0, 0, 0x1FF, 0x19F);
     func_001EFB08();
     for (i = 0; i < 8; i++) {
-        if ((((PadState *)MsGetSaveMenu())->flags >> 9 & 1) || D_0068F0A8[i]->p14->x08 != 2
+        if ((MsGetSaveMenu()->options.flags >> 9 & 1) || D_0068F0A8[i]->p14->x08 != 2
             || (D_0068F0A8[i]->p14->h1A != 1 && D_0068F0A8[i]->p14->h1A != 3) || D_0068F0A8[i]->p14->h10 == 0x4000
             || D_0068F0A8[i]->p14->h0C != 0 || D_0068EEDC != 0) {
             TODrawWindow(i);

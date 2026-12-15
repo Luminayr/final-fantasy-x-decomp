@@ -251,7 +251,7 @@ int TOSetMessageType(int i, int v)
     } else {
         D_00668740[i]->w12 = 0;
     }
-    if (!((*(s32 *)MsGetSaveMenu() >> 8) & 1)) {
+    if (!((MsGetSaveMenu()->options.flags >> 8) & 1)) {
         D_00668740[i]->h0C = 1;
     }
     if (D_00668740[i]->x08 == 3) {

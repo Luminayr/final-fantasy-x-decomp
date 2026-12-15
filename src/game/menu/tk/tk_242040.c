@@ -75,7 +75,7 @@ s32 func_002423B0(int idx) { return func_00124828()->playSeconds; }
 
 int TkMenuGetWeapon(int idx) { return MsGetSavePlayerPtr(idx)->f2D; }
 
-u8 *func_002423F0(void) { return (u8 *)&func_00124828()->f3D48; }
+u8 *func_002423F0(void) { return (u8 *)&func_00124828()->party.gil; }
 
 int func_00242410(u16 *a0, int a1) { return (a0[a1 / 16] >> (a1 % 16)) & 1; }
 

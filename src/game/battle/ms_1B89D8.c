@@ -269,7 +269,7 @@ void MsSetRamChrData(void)
         D_003192B5[i] = 0xFF;
     }
     for (i = 0; i < 0x11; i++) {
-        D_003192C3[i] = _ram_D_003194D0[offsetof(SaveData, b3D5B) + i];
+        D_003192C3[i] = _ram_D_003194D0[offsetof(SaveData, party.reserve) + i];
     }
     for (i = 0; i < 0x12; i++) {
         c = MsGetChr(i);
@@ -514,14 +514,6 @@ void func_001B98A8(BtlChr *p) {
     }
 }
 
-typedef struct {
-    u8 pad00[0x10];
-    u8 b10;
-    u8 pad11[0x2A - 0x11];
-    u8 b2A;
-    u8 b2B;
-} PlyExcelEx;
-
 void MsSetRamChr(int unused, int id)
 {
     BtlChr *c = MsGetChr(id);
@@ -529,7 +521,7 @@ void MsSetRamChr(int unused, int id)
 
     MsStructClear(params, sizeof(*params));
     if (MsGetRamChrMonster(id) == 0) {
-        PlyExcelEx *ex = (PlyExcelEx *)MsGetExcelData(id, D_003172F0.p68, 0);
+        BattlePlayerData *ex = MsGetExcelData(id, D_003172F0.p68, 0);
         PartySlot *ps = &D_0031EA9C[id];
         u8 *name = ((u8 *)D_0031EA9C) + 0xD80 + id * 0x14;
         int j;
@@ -537,7 +529,7 @@ void MsSetRamChr(int unused, int id)
         for (j = 0; j < 0x14; j++) {
             params->name[j] = *name++;
         }
-        params->flags250 = ex->b10;
+        params->flags250 = ex->flags;
         params->partyFlags = ps->flags2C;
         params->f27A = MsCheckRange(ps->b37, 0, 0xFF);
         params->f285 = 0xFF;
@@ -758,10 +750,10 @@ void MsSetRamChrAbility(int id, BtlChr *chr) {
     int j;
 
     for (i = 0; i < 6; i++) {
-        dst[i] = ps->h3E[i];
+        dst[i] = ps->commandBits[i];
     }
     for (i = 0; i < 16; i++) {
-        dst[6 + i] = D_003194D0.h3D6C[i];
+        dst[6 + i] = D_003194D0.party.sharedCommandBits[i];
     }
     is_yojimbo = 0;
     is_magus = 0;
@@ -791,7 +783,7 @@ void MsSetRamChrAbility(int id, BtlChr *chr) {
             case 6:
             case 17:
                 for (j = 0; j < 0x70; j++) {
-                    if (D_003194D0.h3ECC[j] != 0 && D_003194D0.b40CC[j] != 0) {
+                    if (D_003194D0.itemIds[j] != 0 && D_003194D0.itemCounts[j] != 0) {
                         has = 1;
                     }
                 }

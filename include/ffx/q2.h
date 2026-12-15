@@ -6,7 +6,7 @@
 #include "ffx/types.h"
 #include "ffx/globals.h"
 #include "ffx/funcs.h"
-#include "ffx/w7.h" /* PadState */
+#include "ffx/w7.h"
 
 /* ---- chunks c_146180 .. c_156900 ---- */
 

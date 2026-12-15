@@ -116,7 +116,7 @@ int func_001CEBC8(BattleStatusEffect *p, int n) {
 
 void func_001CEC58(void) {
     int r = func_001CEBC8(D_0031FA18, 0);
-    r = func_001CEBC8(D_0031FA50, r);
+    r = func_001CEBC8(D_0031FA50.timed, r);
     func_001CEBC8(D_0031FA88, r);
 }
 
@@ -246,7 +246,7 @@ void MsStatusEffectCheck(int id) {
         }
         b = c->params.statusTurns;
         for (i = 0; i < 13; i++) {
-            MsStatusEffect(id, c, &D_0031FA50[i], b[i], c->statusEffects);
+            MsStatusEffect(id, c, &D_0031FA50.timed[i], b[i], c->statusEffects);
         }
         for (i = 0; i < 16; i++) {
             MsStatusEffect(id, c, &D_0031FA88[i], (c->params.f2D6 >> i) & 1, c->statusEffects);
@@ -459,7 +459,7 @@ u8 MsCheckStat(int i) {
 }
 
 u8 func_001CF8C0(int i) {
-    return D_0031FA50[i].flags;
+    return D_0031FA50.timed[i].flags;
 }
 
 u8 MsCheckStat2(int i) {
@@ -483,7 +483,7 @@ int MsCheckWrongStatus(BattleActionData *p) {
                 return -1;
             }
         }
-        e = D_0031FA50;
+        e = D_0031FA50.timed;
         b1 = p->status.rate + 12;
         for (i = 0; i < 13; i++, e++) {
             v1 = b1[i];

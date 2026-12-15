@@ -2893,7 +2893,8 @@ typedef struct BtlChr {
    DEBT(NAME): member names are offsets until the meaning is known. v1C..v88 came from the (w7) "GameSettings" view of
    the same record: MsGetSavePlayerPtr is defined in C as returning a PartySlot, so the two are the same object. */
 typedef struct PartySlot {
-    u8 pad00[0x4];
+    u16 nameOffset;
+    u16 nameMetadata;
     s32 f04;
     s32 f08;
     u8 f0C[8];
@@ -2914,10 +2915,8 @@ typedef struct PartySlot {
     u8 f3B;
     u8 b3C;
     u8 b3D;
-    u16 h3E[6]; /* bit set tested by MsGetSaveCommand */
-    u16 h4A;
-    u16 h4C;
-    u16 h4E;
+    u16 commandBits[6]; /* 0x3000..0x305F */
+    u16 abilityFlags[3];
     s32 v50;
     s32 v54;
     s32 v58;
@@ -2993,6 +2992,68 @@ typedef struct SaveEquipment {
     u16 abilities[4];
 } SaveEquipment;
 
+/* New-game defaults from PAL group 13, files 3, 31 and 4 respectively. */
+typedef struct SaveMenu {
+    union {
+        s32 flags;
+        u32 mask;
+        u8 bytes[4];
+    } options;
+    u32 alBhedFlags;
+    s32 battleCount;
+    u8 pad0C[0x10];
+} SaveMenu;
+
+typedef struct SaveCommandPanel {
+    u16 characterBits[6];
+    u16 sharedBits[10];
+} SaveCommandPanel;
+
+typedef struct SaveParty {
+    s32 gil;
+    s32 seedOffset;
+    u8 pad08[8];
+    u8 active[3];
+    u8 reserve[17];
+    u16 sharedCommandBits[16]; /* IDs starting at 0x3060 */
+    u16 startingItems[8];
+    u8 startingCounts[8];
+    s32 yojimboCompatibility;
+    u8 pad60[0x24];
+} SaveParty;
+
+/* Group 13, table 8. Luck copies the summoner's value without scaling. */
+typedef struct AeonGrowthRate {
+    u8 divisor;
+    u8 summonerTenths;
+} AeonGrowthRate;
+
+typedef struct BattlePlayerData {
+    u8 pad00[0x10];
+    u8 flags;
+    u8 pad11[7];
+    u8 hpMultiplier;
+    u8 summonerHpPercent;
+    u8 mpMultiplierTenths;
+    u8 summonerMpPercent;
+    AeonGrowthRate growth[7];
+    u8 b2A;
+    u8 b2B;
+} BattlePlayerData;
+
+/* Table 14 contains ten aeons per 30-battle rank. */
+typedef struct AeonStatMinimum {
+    u16 hp;
+    u16 mp;
+    u8 strength, defense, magic, magicDefense;
+    u8 accuracy, evasion, agility;
+    u8 pad0B;
+} AeonStatMinimum;
+
+typedef struct SaveCommandUse {
+    u16 bits[22];
+} SaveCommandUse;
+
 typedef struct SaveData {
     /* 0x00 */ AtelEventLocation location;
     /* 0x10 */ union {
@@ -3034,24 +3095,19 @@ typedef struct SaveData {
     /* 0xEC */ char textEC[32];
     /* 0x10C */ s32 words10C[0x38];
     /* 0x1EC */ AtelSaveVars eventVars;
-    u8 pad11EC[0x3D10 - 0x11EC];
-    u32 alBhedFlags;
-    u8 pad3D14[0x3D48 - 0x3D14];
-    s32 f3D48; /* gil, same storage as D_0031D218 */
-    u8 pad3D4C[0x3D5B - 0x3D4C];
-    u8 b3D5B[17];
-    u16 h3D6C[0x1C]; /* DEBT(TYPE): length = gap up to f3DA4; event bits 0x3060.. (MsGetSaveCommand) */
-    s32 f3DA4;
-    u8 pad3DA8[0x3ECC - 0x3DA8];
-    u16 h3ECC[0x70];
-    u8 pad3FAC[0x40CC - 0x3FAC];
-    u8 b40CC[0x70];
-    u8 pad413C[0x420C - 0x413C];
+    u8 pad11EC[0x3D0C - 0x11EC];
+    SaveMenu menu;
+    SaveCommandPanel commandPanel;
+    SaveParty party;
+    u8 pad3DCC[0x3ECC - 0x3DCC];
+    u16 itemIds[256];
+    u8 itemCounts[256];
+    u8 pad41CC[0x420C - 0x41CC];
     u8 flag[0x280]; /* DEBT(TYPE): indexed up to 0xFFF by MsGetMonsterCapture */
     u16 bits[8]; /* 0x448C: 128 event bits */
     SaveEquipment equipment[200]; /* 0x449C, also addressed as D_0031D96C */
-    PartySlot slot[18]; /* DEBT(TYPE): count from loops (0x12) */
-    u8 pad6034[0x634C - 0x6034];
+    PartySlot slot[18]; /* D_0031EA9C..D_0031F504 */
+    SaveCommandUse commandUse[18]; /* D_0031F504..D_0031F81C */
     SaveCharacterName names[18];
     u32 checksum;
 } SaveData;
@@ -3214,6 +3270,28 @@ typedef struct BattleStatusEffect {
     u8 slot;
     u8 flags;
 } BattleStatusEffect;
+
+typedef struct SummonEffect {
+    u16 magicEffect;
+    u8 lowerMusic;
+    u8 pad03;
+} SummonEffect;
+
+typedef struct SummonEffects {
+    SummonEffect first;
+    SummonEffect repeat;
+    SummonEffect dismiss;
+    SummonEffect death;
+} SummonEffects;
+
+/* The summon lookup uses the timed-status symbol plus actorId * 16.
+ * IDs 8..17 begin at 0x31FAD0, after both terminated status tables. */
+typedef struct BattleEffectTables {
+    BattleStatusEffect timed[BTL_TIMED_COUNT + 1];
+    BattleStatusEffect permanent[16 + 1]; /* also exported as D_0031FA88 */
+    u8 pad7C[4];
+    SummonEffects summons[10];
+} BattleEffectTables;
 
 typedef struct BattleDamagePercent {
     u8 physicalBoost;
@@ -3432,7 +3510,8 @@ typedef struct GameState {
     s8 f4C;
     s8 forcePartyHpOne, forceMonsterHpOne;
     s8 f4F;
-    u8 pad50[0x2];
+    s8 loadExtraEquipment;
+    u8 pad51;
     s8 f52;
     u8 f53;
     u8 pad54;

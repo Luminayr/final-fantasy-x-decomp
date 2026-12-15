@@ -402,10 +402,10 @@ void func_00259678(void);
 void func_00261728(int ch, int idx)
 {
     WorkEnt *e = &lpamng->ents[idx];
-    s32 *save = (s32 *)MsGetSaveMenu();
+    SaveMenu *menu = MsGetSaveMenu();
 
     pppCreateHeap(&D_006A3690->main, (HBlk *)0x1E81000, 0x7D000);
-    if (((*save >> 14) & 3) != 2) {
+    if (((menu->options.flags >> 14) & 3) != 2) {
         func_002560D0(&D_006A3610, 0, e->x, e->y, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
     } else {
         func_002560D0(&D_006A3610, 4, e->x, e->y, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
@@ -579,10 +579,10 @@ void func_00261E98(void)
 void abmap_cheng_panel(int a0, int idx)
 {
     WorkEnt *e = &lpamng->ents[idx];
-    s32 *save = (s32 *)MsGetSaveMenu();
+    SaveMenu *menu = MsGetSaveMenu();
 
     pppCreateHeap(&D_006A3690->main, (HBlk *)0x1E81000, 0x7D000);
-    if (((*save >> 14) & 3) != 2) {
+    if (((menu->options.flags >> 14) & 3) != 2) {
         func_002560D0(&D_006A3610, 3, e->x, e->y, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
     } else {
         func_002560D0(&D_006A3610, 5, e->x, e->y, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
@@ -1545,7 +1545,7 @@ void func_002644C0(int slot)
     int i;
 
     for (i = 0; i < w->f1E; i++, e++) {
-        if ((p->h3E[e->arg.word >> 4] >> (e->arg.word & 0xF)) & 1) {
+        if ((p->commandBits[e->arg.word >> 4] >> (e->arg.word & 0xF)) & 1) {
             e->off = 0;
         } else {
             e->off = 1;
@@ -2065,9 +2065,9 @@ void func_00265B58(EiAbmSave *dst)
 {
     u8 buf[0x500];
     u16 *hdr = (u16 *)buf;
-    s32 *save = (s32 *)MsGetSaveMenu();
+    s32 *flags = &MsGetSaveMenu()->options.flags;
     int i;
-    int mode = (*save >> 14) & 3;
+    int mode = (*flags >> 14) & 3;
 
     D_00327910 = 0;
     switch (mode) {
@@ -2092,7 +2092,7 @@ void func_00265B58(EiAbmSave *dst)
     }
     for (i = 0; i < 7; i++) {
         u16 *p;
-        switch ((*save >> 14) & 3) {
+        switch ((*flags >> 14) & 3) {
         case 0:
             p = D_0036E798[i];
             break;
@@ -2111,7 +2111,7 @@ void func_00265B58(EiAbmSave *dst)
     {
         u16 *out = (u16 *)((u8 *)dst + 0xF00);
         for (i = 0; i < 7; i++) {
-            switch ((*save >> 14) & 3) {
+            switch ((*flags >> 14) & 3) {
             case 0:
                 out[i] = D_0036E728[i];
                 break;

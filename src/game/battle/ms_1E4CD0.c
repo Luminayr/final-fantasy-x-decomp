@@ -425,7 +425,7 @@ int MsGetYoujinbouCom(void)
 
 void MsAddYoujinbouCom(int delta)
 {
-    D_003194D0.f3DA4 = MsCheckRange(D_003194D0.f3DA4 + delta, 0, 0xFF);
+    D_003194D0.party.yojimboCompatibility = MsCheckRange(D_003194D0.party.yojimboCompatibility + delta, 0, 0xFF);
 }
 
 int func_001E5CC0(void)

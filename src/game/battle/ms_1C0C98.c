@@ -1455,8 +1455,8 @@ void func_001C3EE8(BtlChr *unused, BtlDamageEntry *a, int b, int *p, BattleEffec
 }
 
 int func_001C3F58(int a, int b, BattleActionData *act, int dmg) {
-    BattleDamagePercent *p1 = &((BattleDamagePercent *)D_0031F988)[a];
-    BattleDamagePercent *p2 = &((BattleDamagePercent *)D_0031F988)[b];
+    BattleDamagePercent *p1 = &D_0031F988[a];
+    BattleDamagePercent *p2 = &D_0031F988[b];
     int m = act->flags20 & 3;
 
     if (m == 1) {
@@ -1783,7 +1783,7 @@ int func_001C4368(int a0, BtlChr *caster, int a2, BtlChr *target, BattleActionDa
                     } else {
                         if (a0 == a2) {
                             if (dur < 0xFD) {
-                                if (D_0031FA50[j].flags & BTL_TICK_TURN) {
+                                if (D_0031FA50.timed[j].flags & BTL_TICK_TURN) {
                                     dur++;
                                 }
                             }

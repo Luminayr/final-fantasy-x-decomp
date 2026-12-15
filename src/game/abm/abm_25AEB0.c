@@ -2429,7 +2429,7 @@ void func_0025F770(void)
     register float *placement __asm__("$6");
     int flags;
     GlobalWork **manager = &lpamng;
-    s32 *save = MsGetSaveMenu();
+    SaveMenu *menu = MsGetSaveMenu();
 
     param.flags = 0x34;
     flags = 0x01F00000;
@@ -2457,7 +2457,7 @@ void func_0025F770(void)
     placementMatrix[15] = 1.0f;
     func_002DD128(modelMatrix);
     func_002DCE38(view, (u8 *)(*manager) + 0x113D0, modelMatrix);
-    if (((*save >> 14) & 3) != 2) {
+    if (((menu->options.flags >> 14) & 3) != 2) {
         param.drawId = 0x44;
         op1_md_draw((int)D_0033CA20, &param);
     } else {

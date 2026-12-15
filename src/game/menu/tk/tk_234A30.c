@@ -29,10 +29,10 @@ void func_00234A30(void)
 }
 
 void func_00234B98(MenuConfigItem *o) {
-    PadState *p = MsGetSaveMenu();
+    SaveMenu *p = MsGetSaveMenu();
 
     o->enabled = 1;
-    if (p->flags & 1) {
+    if (p->options.flags & 1) {
         o->selection = 0;
     } else {
         o->selection = 1;
@@ -41,27 +41,27 @@ void func_00234B98(MenuConfigItem *o) {
 }
 
 void func_00234BD8(MenuConfigItem *o) {
-    PadState *p = MsGetSaveMenu();
+    SaveMenu *p = MsGetSaveMenu();
 
     switch (o->selection) {
     case 1:
-        p->flags &= 0xFFFFFF7F;
-        p->flags &= 0xFFFFFFFE;
+        p->options.flags &= 0xFFFFFF7F;
+        p->options.flags &= 0xFFFFFFFE;
         break;
     case 0:
     default:
-        p->flags &= 0xFFFFFF7F;
-        p->flags |= 1;
+        p->options.flags &= 0xFFFFFF7F;
+        p->options.flags |= 1;
         break;
     }
     TkRefreshSoundMode();
 }
 
 void func_00234C50(MenuConfigItem *o) {
-    PadState *p = MsGetSaveMenu();
+    SaveMenu *p = MsGetSaveMenu();
 
     o->enabled = 1;
-    if ((p->flags >> 8) & 1) {
+    if ((p->options.flags >> 8) & 1) {
         o->selection = 0;
     } else {
         o->selection = 1;
@@ -69,27 +69,27 @@ void func_00234C50(MenuConfigItem *o) {
 }
 
 void func_00234C98(MenuConfigItem *o) {
-    PadState *p = MsGetSaveMenu();
+    SaveMenu *p = MsGetSaveMenu();
     MenuConfigItem *q = func_00235320(1);
 
     if (o->selection == 0) {
-        p->flags |= 0x100;
+        p->options.flags |= 0x100;
         q->enabled = 1;
     } else {
-        p->flags &= 0xFFFFFEFF;
+        p->options.flags &= 0xFFFFFEFF;
         q->enabled = 0;
     }
 }
 
 void func_00234D10(MenuConfigItem *o) {
-    PadState *p = MsGetSaveMenu();
+    SaveMenu *p = MsGetSaveMenu();
 
-    if ((p->flags >> 8) & 1) {
+    if ((p->options.flags >> 8) & 1) {
         o->enabled = 1;
     } else {
         o->enabled = 0;
     }
-    if ((p->flags >> 9) & 1) {
+    if ((p->options.flags >> 9) & 1) {
         o->selection = 0;
     } else {
         o->selection = 1;
@@ -97,48 +97,48 @@ void func_00234D10(MenuConfigItem *o) {
 }
 
 void func_00234D78(MenuConfigItem *o) {
-    PadState *p = MsGetSaveMenu();
+    SaveMenu *p = MsGetSaveMenu();
 
-    if ((p->flags >> 8) & 1) {
+    if ((p->options.flags >> 8) & 1) {
         o->enabled = 1;
     } else {
         o->enabled = 0;
     }
     if (o->selection == 0) {
-        p->flags |= 0x200;
+        p->options.flags |= 0x200;
     } else {
-        p->flags &= 0xFFFFFDFF;
+        p->options.flags &= 0xFFFFFDFF;
     }
 }
 
 void func_00234DF0(MenuConfigItem *o) {
-    PadState *p = MsGetSaveMenu();
+    SaveMenu *p = MsGetSaveMenu();
 
-    if ((p->flags >> 5) & 1) {
+    if ((p->options.flags >> 5) & 1) {
         o->selection = 0;
     } else {
         o->selection = 1;
     }
     o->enabled = 1;
-    if (((p->flags >> 8) & 1) == 0) {
+    if (((p->options.flags >> 8) & 1) == 0) {
         o->enabled = 0;
     }
 }
 
 void func_00234E58(MenuConfigItem *o) {
-    PadState *p = MsGetSaveMenu();
+    SaveMenu *p = MsGetSaveMenu();
 
     if (o->selection == 0) {
-        p->flags |= 0x20;
+        p->options.flags |= 0x20;
     } else {
-        p->flags &= 0xFFFFFFDF;
+        p->options.flags &= 0xFFFFFFDF;
     }
 }
 
 void func_00234EB0(MenuConfigItem *o) {
-    PadState *p = MsGetSaveMenu();
+    SaveMenu *p = MsGetSaveMenu();
 
-    if ((p->flags >> 1) & 1) {
+    if ((p->options.flags >> 1) & 1) {
         o->selection = 1;
     } else {
         o->selection = 0;
@@ -146,19 +146,19 @@ void func_00234EB0(MenuConfigItem *o) {
 }
 
 void func_00234EF8(MenuConfigItem *o) {
-    PadState *p = MsGetSaveMenu();
+    SaveMenu *p = MsGetSaveMenu();
 
     if (o->selection == 0) {
-        p->flags &= 0xFFFFFFFD;
+        p->options.flags &= 0xFFFFFFFD;
     } else {
-        p->flags |= 2;
+        p->options.flags |= 2;
     }
 }
 
 void func_00234F50(MenuConfigItem *o) {
-    PadState *p = MsGetSaveMenu();
+    SaveMenu *p = MsGetSaveMenu();
 
-    if ((p->flags >> 10) & 1) {
+    if ((p->options.flags >> 10) & 1) {
         o->selection = 0;
     } else {
         o->selection = 1;
@@ -166,19 +166,19 @@ void func_00234F50(MenuConfigItem *o) {
 }
 
 void func_00234F98(MenuConfigItem *o) {
-    PadState *p = MsGetSaveMenu();
+    SaveMenu *p = MsGetSaveMenu();
 
     if (o->selection == 0) {
-        p->flags |= 0x400;
+        p->options.flags |= 0x400;
     } else {
-        p->flags &= 0xFFFFFBFF;
+        p->options.flags &= 0xFFFFFBFF;
     }
 }
 
 void func_00234FF0(MenuConfigItem *o) {
-    PadState *p = MsGetSaveMenu();
+    SaveMenu *p = MsGetSaveMenu();
 
-    if ((p->flags >> 11) & 1) {
+    if ((p->options.flags >> 11) & 1) {
         o->selection = 0;
     } else {
         o->selection = 1;
@@ -186,19 +186,19 @@ void func_00234FF0(MenuConfigItem *o) {
 }
 
 void func_00235038(MenuConfigItem *o) {
-    PadState *p = MsGetSaveMenu();
+    SaveMenu *p = MsGetSaveMenu();
 
     if (o->selection == 0) {
-        p->flags |= 0x800;
+        p->options.flags |= 0x800;
     } else {
-        p->flags &= 0xFFFFF7FF;
+        p->options.flags &= 0xFFFFF7FF;
     }
 }
 
 void func_00235090(MenuConfigItem *o) {
-    PadState *p = MsGetSaveMenu();
+    SaveMenu *p = MsGetSaveMenu();
 
-    if ((p->flags >> 6) & 1) {
+    if ((p->options.flags >> 6) & 1) {
         o->selection = 0;
     } else {
         o->selection = 1;
@@ -206,19 +206,19 @@ void func_00235090(MenuConfigItem *o) {
 }
 
 void func_002350D8(MenuConfigItem *o) {
-    PadState *p = MsGetSaveMenu();
+    SaveMenu *p = MsGetSaveMenu();
 
     if (o->selection == 0) {
-        p->flags |= 0x40;
+        p->options.flags |= 0x40;
     } else {
-        p->flags &= 0xFFFFFFBF;
+        p->options.flags &= 0xFFFFFFBF;
     }
 }
 
 void func_00235130(MenuConfigItem *o) {
-    PadState *p = MsGetSaveMenu();
+    SaveMenu *p = MsGetSaveMenu();
 
-    if ((p->flags >> 4) & 1) {
+    if ((p->options.flags >> 4) & 1) {
         o->selection = 0;
     } else {
         o->selection = 1;
@@ -232,12 +232,12 @@ void func_00235130(MenuConfigItem *o) {
 }
 
 void func_002351A0(MenuConfigItem *o) {
-    PadState *p = MsGetSaveMenu();
+    SaveMenu *p = MsGetSaveMenu();
 
     if (o->selection == 0) {
-        p->flags |= 0x10;
+        p->options.flags |= 0x10;
     } else {
-        p->flags &= 0xFFFFFFEF;
+        p->options.flags &= 0xFFFFFFEF;
     }
     TkSetControlerActuatorMode();
 }
@@ -259,9 +259,9 @@ void func_00235230(MenuConfigItem *o) {
 }
 
 void func_00235250(MenuConfigItem *o) {
-    PadState *p = MsGetSaveMenu();
+    SaveMenu *p = MsGetSaveMenu();
 
-    if ((p->flags >> 13) & 1) {
+    if ((p->options.flags >> 13) & 1) {
         o->selection = 0;
     } else {
         o->selection = 1;
@@ -281,12 +281,12 @@ void func_00235250(MenuConfigItem *o) {
 
 void func_002352C8(MenuConfigItem *o)
 {
-    PadState *p = MsGetSaveMenu();
+    SaveMenu *p = MsGetSaveMenu();
     int f;
 
     TkGetFFXCofingAdrs();
     f = o->selection == 0;
-    p->flags = (p->flags & 0xFFFFDFFF) | (f << 13);
+    p->options.flags = (p->options.flags & 0xFFFFDFFF) | (f << 13);
     TkRefreshHDD();
 }
 

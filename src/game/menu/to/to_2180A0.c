@@ -38,10 +38,10 @@ void TOBtlCtrlHelpWin(void)
         return;
     }
     if (D_003238E4 & 0x100) {
-        if (((((PadState *)MsGetSaveMenu())->flags >> 10) & 1) == 0) {
-            ((PadState *)MsGetSaveMenu())->flags = ((PadState *)MsGetSaveMenu())->flags | 0x400;
+        if (((MsGetSaveMenu()->options.flags >> 10) & 1) == 0) {
+            MsGetSaveMenu()->options.flags = MsGetSaveMenu()->options.flags | 0x400;
         } else {
-            ((PadState *)MsGetSaveMenu())->flags = ((PadState *)MsGetSaveMenu())->flags & 0xFFFFFBFF;
+            MsGetSaveMenu()->options.flags = MsGetSaveMenu()->options.flags & 0xFFFFFBFF;
         }
     }
     if (D_003249C0[D_00325020].isTarget == 0) {
@@ -99,12 +99,12 @@ void func_001F3958(int a, void *text, int x, int y, int e);
 
 void func_00218330(void)
 {
-    if ((((PadState *)MsGetSaveMenu())->flags >> 10) & 1) {
+    if ((MsGetSaveMenu()->options.flags >> 10) & 1) {
         TOSeqStartSceneNoErase(2, D_00570E28);
     } else {
         TOSeqStopScene(2, D_00570E28);
     }
-    if ((((PadState *)MsGetSaveMenu())->flags >> 10) & 1) {
+    if ((MsGetSaveMenu()->options.flags >> 10) & 1) {
         if (D_003249AB == 1) {
             TODrawScissorXYWH(0, 0, 0x1FF, 0x19F);
             TODrawMenuPlateXYWC2_Rfix(0x45, 0x46, D_00324248, D_0032424A, D_0032424C, D_00324250, D_00324254);
@@ -118,7 +118,7 @@ void func_00218330(void)
 void func_00218470(void)
 {
     D_003249AB = 1;
-    if ((((PadState *)MsGetSaveMenu())->flags >> 10) & 1) {
+    if ((MsGetSaveMenu()->options.flags >> 10) & 1) {
         TOSeqStartSceneNoErase(2, D_00570E28);
     }
 }
@@ -126,7 +126,7 @@ void func_00218470(void)
 void func_002184B8(void)
 {
     D_003249AB = 0;
-    if ((((PadState *)MsGetSaveMenu())->flags >> 10) & 1) {
+    if ((MsGetSaveMenu()->options.flags >> 10) & 1) {
         TOSeqStopScene(2, D_00570E28);
     }
 }

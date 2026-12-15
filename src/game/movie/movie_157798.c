@@ -793,7 +793,7 @@ int func_00158FA8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 }
 
 void func_00158FE8(void) {
-    u64 tmp = *(u8 *)MsGetSaveMenu();
+    u64 tmp = MsGetSaveMenu()->options.bytes[0];
     if ((tmp >> 7) != 0) {
         D_0030D3F0 = 1;
     } else {

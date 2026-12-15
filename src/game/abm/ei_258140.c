@@ -1149,10 +1149,10 @@ void func_0025A4B0(void)
 {
     AbmMapHeader *map = (AbmMapHeader *)0x01F00000;
     u8 *src = (u8 *)(map + 1);
-    s32 *save = (s32 *)MsGetSaveMenu();
+    SaveMenu *menu = MsGetSaveMenu();
 
     map->magic = 0;
-    switch ((*save >> 14) & 3) {
+    switch ((menu->options.flags >> 14) & 3) {
     case 0:
         func_0025A158(1, map);
         break;
@@ -1382,23 +1382,23 @@ void func_0025AAB8(void)
 
 void func_0025AD00(void)
 {
-    s32 *save;
+    SaveMenu *menu;
 
-    save = (s32 *)MsGetSaveMenu();
+    menu = MsGetSaveMenu();
     if (FFXGetLang() != 0) {
-        if (((*save >> 14) & 3) == 2) {
+        if (((menu->options.flags >> 14) & 3) == 2) {
             func_0025A158(0xC, D_003F3940);
         } else {
             func_0025A158(0, D_003F3940);
         }
     } else if (FFXGetLang() == 0 && func_001BD360() == 0) {
-        if (((*save >> 14) & 3) == 2) {
+        if (((menu->options.flags >> 14) & 3) == 2) {
             func_0025A158(0xC, D_003F3940);
         } else {
             func_0025A158(0, D_003F3940);
         }
     } else {
-        if (((*save >> 14) & 3) == 2) {
+        if (((menu->options.flags >> 14) & 3) == 2) {
             func_0025A158(0xE, D_003F3940);
         } else {
             func_0025A158(0xD, D_003F3940);

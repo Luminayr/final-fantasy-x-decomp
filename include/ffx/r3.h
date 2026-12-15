@@ -28,8 +28,7 @@ extern char D_0056F6A8[];
 extern u8 D_00662D10[];
 extern char D_0056FA38[];
 extern char D_0056FA58[];
-typedef struct Q4Bits2C { u16 bits[22]; } Q4Bits2C; /* DEBT(NAME): 0x2C-byte records at D_0031F504 */
-extern Q4Bits2C D_0031F504[];
+extern SaveCommandUse D_0031F504[18];
 extern char D_0056FA20[];
 extern char D_0056FA78[];
 int MsGetChrEscapePos(int id, int v);

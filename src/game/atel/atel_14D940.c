@@ -589,7 +589,7 @@ void AtelDrawSemiTrans(void)
     if (flags & 0x40000000) {
         on = 1;
     }
-    if (!((((PadState *)MsGetSaveMenu())->flags >> 6) & 1)) {
+    if (!((MsGetSaveMenu()->options.flags >> 6) & 1)) {
         on = 0;
     }
     if (gs->flags.u & 0x8000000) {

@@ -11,7 +11,7 @@ int MsGetFirstAttack(int rate) {
     int i;
 
     for (i = 0; i < 0x12; i++) {
-        if (MsGetChr(i)->fA88 != 0 && ((MsGetSavePlayerPtr(i)->h4A >> 2) & 1)) {
+        if (MsGetChr(i)->fA88 != 0 && ((MsGetSavePlayerPtr(i)->abilityFlags[0] >> 2) & 1)) {
             int t = rnd - 1;
             rnd = t - rate;
             break;

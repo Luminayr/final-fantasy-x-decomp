@@ -987,11 +987,11 @@ int func_00131960(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 }
 
 int func_00131A08(void) {
-    s32 *flags = MsGetSaveMenu();
+    SaveMenu *menu = MsGetSaveMenu();
     int r = 0;
 
-    if ((*flags >> 8) & 1) {
-        r = (*flags >> 9) & 1;
+    if ((menu->options.flags >> 8) & 1) {
+        r = (menu->options.flags >> 9) & 1;
     }
     return r;
 }
@@ -2586,7 +2586,7 @@ int func_00134EE0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 }
 
 int func_00134F10(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
-    u32 *flags = MsGetSaveMenu();
+    u32 *flags = &MsGetSaveMenu()->options.mask;
     int on = AtelPopStackInteger(a, ctx) != 0;
 
     *flags = (*flags & ~0x10) | (on << 4);
@@ -2595,9 +2595,9 @@ int func_00134F10(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 }
 
 int func_00134F80(void) {
-    s32 *flags = MsGetSaveMenu();
+    SaveMenu *menu = MsGetSaveMenu();
 
-    return (*flags >> 4) & 1;
+    return (menu->options.flags >> 4) & 1;
 }
 
 int func_00134FA8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
