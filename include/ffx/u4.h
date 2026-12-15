@@ -16,24 +16,6 @@ extern char D_00573860[];
 typedef struct PtrTab3 { void *p[3]; } PtrTab3;
 extern PtrTab3 D_00573F88;
 
-/* DEBT(NAME): script work area with floats at 0x10..0x24 (func_00270898) */
-typedef struct U4Wk10 {
-    u8 pad0[0x10];
-    float f10;
-    float f14;
-    u8 pad18[4];
-    float f1C;
-    float f20;
-    float f24;
-} U4Wk10;
-
-typedef struct Wkf0f4f8wC {
-    float f0;
-    float f4;
-    float f8;
-    int wC;
-} Wkf0f4f8wC;
-
 typedef struct WkfCw1C {
     u8 pad0[0xC];
     float fC;
@@ -101,12 +83,6 @@ extern U4Id4 D_00325B18[];
 extern U4Id4 D_00325B60[];
 void func_00233060(u8 *s);
 
-/* script work area holding a 4x4 matrix at 0x10 */
-typedef struct WkMtx10 {
-    u8 pad0[0x10];
-    float m[4][4];
-} WkMtx10;
-
 /* layout names looked up by TkMn2GetMainPos */
 extern char D_00573090[], D_005730A0[], D_005730B0[], D_005730C0[], D_005730D0[], D_005730E0[];
 extern s16 D_00326DA8[4];
@@ -128,13 +104,6 @@ void func_00226400(int x, int y, u8 *text, int style);
 
 void func_00264B20(void);
 void eiAbmCalc(void);
-
-/* script object with a basis (rows at 0x10..0x40) and its world matrix at 0x50 */
-typedef struct U4Xform {
-    u8 pad0[0x10];
-    float axis[4][4];
-    float m[4][4];
-} U4Xform;
 
 /* also declared in s0.h / r0.h / q5.h (headers these chunks do not include) */
 int func_002DA928(void *ctx, s16 a, s16 b, s16 c, s16 d, s16 e, s16 f, s16 g);

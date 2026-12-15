@@ -70,10 +70,15 @@ typedef struct R6Wvec {
     T6_VKeyI *key;
 } R6Wvec;
 
+typedef union ConeDirection {
+    Vec4 vector;
+    u64 halves[2];
+} ConeDirection;
+
 typedef struct ConeForce {
-    float direction[4];
+    ConeDirection direction;
     float radius;
-    u8 pad14[4];
+    float spread;
     float minDot;
     float strength;
 } ConeForce;
@@ -129,11 +134,6 @@ typedef struct R6TypedObj {
     u8 type;
 } R6TypedObj;
 
-typedef struct R6HeapRef1 {
-    u8 pad0[0xC];
-    void *pC;
-} R6HeapRef1;
-
 typedef struct R6HeapRef2 {
     u8 pad0[4];
     void *p4;
@@ -184,14 +184,6 @@ typedef struct R6Blk {      /* DEBT(NAME): heap block header printed by pppDumpH
     int w8;
 } R6Blk;
 typedef struct R6BlkHead { u8 pad0[4]; R6Blk *first; } R6BlkHead;
-
-typedef struct R6Mtx40 {    /* work area with a matrix at +0x10 and a vector at +0x40 */
-    u8 pad0[0x10];
-    u8 m[0x30];
-    float f40;
-    float f44;
-    float f48;
-} R6Mtx40;
 
 void func_206C440(int a, int b);
 

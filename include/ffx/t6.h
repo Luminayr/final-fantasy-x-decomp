@@ -445,15 +445,6 @@ typedef struct ParticlePullField {
     Vec4 *center;
 } ParticlePullField;
 
-/* ---- func_0028D250 ---- */
-/* DEBT(NAME): object with a parent pointer at 4 and a matrix at 0x10 (rows 0x10..0x4F) */
-typedef struct T6_MtxNode {
-    u8 pad0[4];
-    struct T6_MtxNode *parent;
-    u8 pad8[8];
-    float m[4][4];
-} T6_MtxNode;
-
 /* ---- func_0028D7D0 ---- */
 /* ---- func_0028DA50 ---- */
 typedef float T6_Row[4]; /* one matrix row / vector */

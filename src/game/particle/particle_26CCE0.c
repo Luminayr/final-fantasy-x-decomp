@@ -12,28 +12,32 @@
 void func_0026CCE0(void) {
 }
 
-void func_0026CCE8(char *base, int a, T6_PrEnt *ctx)
+void func_0026CCE8(ScriptWork *base, int a, T6_PrEnt *ctx)
 {
-    WkMtx10 *w = (WkMtx10 *)base;
-    float *trans = SLOT_WORK(float, base, ctx, 0);
-    float *scale = SLOT_WORK(float, base, ctx, 1);
+    R6Vec3 *trans = SLOT_WORK(R6Vec3, base, ctx, 0);
+    R6Vec3 *scale = SLOT_WORK(R6Vec3, base, ctx, 1);
 
-    func_002DD128(w->m);
-    w->m[0][0] = scale[0];
-    w->m[1][1] = scale[1];
-    w->m[2][2] = scale[2];
-    w->m[3][0] = trans[0];
-    w->m[3][1] = trans[1];
-    w->m[3][2] = trans[2];
+    func_002DD128(base->m10);
+    base->m10[0].x = scale->x;
+    base->m10[1].y = scale->y;
+    base->m10[2].z = scale->z;
+    base->position.x = trans->x;
+    base->position.y = trans->y;
+    base->position.z = trans->z;
 }
 
-void func_0026CD70(char *a0, int *a1) {
-    char *v;
-    char *m;
+typedef struct ParentTransformKey {
+    s32 frameTime;
+    u32 classIndex;
+} ParentTransformKey;
 
-    if ((u32)a1[1] != 0xFFFFFFFF) {
-        v = a0 + 0x40;
-        m = *(char **)(a0 + 4) + 0x10;
+void func_0026CD70(ScriptWork *base, ParentTransformKey *key) {
+    Vec4 *v;
+    Vec4 *m;
+
+    if (key->classIndex != 0xFFFFFFFF) {
+        v = &base->position;
+        m = base->user->m10;
         VU0_LQC2(27, 0, v);
         VU0_LQC2(28, 0, m);
         VU0_LQC2(29, 0x10, m);
@@ -47,114 +51,119 @@ void func_0026CD70(char *a0, int *a1) {
     }
 }
 
-void func_0026CDC0(R6Mtx40 *o, void *unused, T6_PrEnt *ctx) {
-    Wkf0f4f8 *w = SLOT_WORK(Wkf0f4f8, o, ctx, 0);
+void func_0026CDC0(ScriptWork *o, void *unused, T6_PrEnt *ctx) {
+    R6Vec3 *w = SLOT_WORK(R6Vec3, o, ctx, 0);
 
-    func_002DD128(o->m);
-    o->f40 = w->f0;
-    o->f44 = w->f4;
-    o->f48 = w->f8;
+    func_002DD128(o->m10);
+    o->position.x = w->x;
+    o->position.y = w->y;
+    o->position.z = w->z;
 }
 
-void func_0026CE18(WkMtx10 *o, float *k)
+typedef struct ParticleScaleKey {
+    s32 frameTime;
+    float factor, limit;
+} ParticleScaleKey;
+
+void func_0026CE18(ScriptWork *o, ParticleScaleKey *k)
 {
     float m[4][4];
 
     func_002DD128(m);
-    m[0][0] = D_006A3BB0.x + D_006A3BB0.x * k[1];
-    if (k[2] < m[0][0]) {
-        m[0][0] = k[2];
+    m[0][0] = D_006A3BB0.x + D_006A3BB0.x * k->factor;
+    if (k->limit < m[0][0]) {
+        m[0][0] = k->limit;
     }
     m[2][2] = m[0][0];
-    m[1][1] = D_006A3BB0.y + D_006A3BB0.y * k[1];
-    if (k[2] < m[1][1]) {
-        m[1][1] = k[2];
+    m[1][1] = D_006A3BB0.y + D_006A3BB0.y * k->factor;
+    if (k->limit < m[1][1]) {
+        m[1][1] = k->limit;
     }
-    func_002DCE38(o->m, m, o->m);
+    func_002DCE38(o->m10, m, o->m10);
 }
 
-void func_0026CEB8(WkMtx10 *o, float *k)
+void func_0026CEB8(ScriptWork *o, ParticleScaleKey *k)
 {
     float m[4][4];
 
     func_002DD128(m);
-    m[0][0] = D_006A3BB0.x + D_006A3BB0.x * k[1];
-    if (k[2] < m[0][0]) {
-        m[0][0] = k[2];
+    m[0][0] = D_006A3BB0.x + D_006A3BB0.x * k->factor;
+    if (k->limit < m[0][0]) {
+        m[0][0] = k->limit;
     }
     m[2][2] = m[0][0];
-    func_002DCE38(o->m, m, o->m);
+    func_002DCE38(o->m10, m, o->m10);
 }
 
 extern float D_006A3BB4;
 
-void func_0026CF30(WkMtx10 *o, float *k)
+void func_0026CF30(ScriptWork *o, ParticleScaleKey *k)
 {
     float m[4][4];
 
     func_002DD128(m);
-    m[1][1] = D_006A3BB4 + D_006A3BB4 * k[1];
-    if (k[2] < m[1][1]) {
-        m[1][1] = k[2];
+    m[1][1] = D_006A3BB4 + D_006A3BB4 * k->factor;
+    if (k->limit < m[1][1]) {
+        m[1][1] = k->limit;
     }
-    func_002DCE38(o->m, m, o->m);
+    func_002DCE38(o->m10, m, o->m10);
 }
 
-void func_0026CFA0(WkMtx10 *o, float *k)
+void func_0026CFA0(ScriptWork *o, ParticleScaleKey *k)
 {
     float m[4][4];
 
     func_002DD128(m);
-    m[1][1] = D_006A3BB4 + D_006A3BB4 * k[1];
-    if (k[2] < m[1][1]) {
-        m[1][1] = k[2];
+    m[1][1] = D_006A3BB4 + D_006A3BB4 * k->factor;
+    if (k->limit < m[1][1]) {
+        m[1][1] = k->limit;
     }
     m[0][0] = m[1][1] = m[2][2];
-    func_002DCE38(o->m, m, o->m);
+    func_002DCE38(o->m10, m, o->m10);
 }
 
-void func_0026D020(WkMtx10 *o, float *k)
+void func_0026D020(ScriptWork *o, ParticleScaleKey *k)
 {
     float m[4][4];
 
     func_002DD128(m);
-    m[0][0] = D_006A3BB0.x + D_006A3BB0.x * k[1];
-    if (k[2] < m[0][0]) {
-        m[0][0] = k[2];
+    m[0][0] = D_006A3BB0.x + D_006A3BB0.x * k->factor;
+    if (k->limit < m[0][0]) {
+        m[0][0] = k->limit;
     }
     m[1][1] = m[2][2] = m[0][0];
-    func_002DCE38(o->m, m, o->m);
+    func_002DCE38(o->m10, m, o->m10);
 }
 
-void func_0026D0A0(u8 *p) {
-    func_002DCE38(p + 0x50, &D_006A3AB0, p + 0x10);
+void func_0026D0A0(ScriptWork *p) {
+    func_002DCE38(p->m50, &D_006A3AB0, p->m10);
 }
 
-void func_0026D0B8(U4Xform *o)
+void func_0026D0B8(ScriptWork *o)
 {
     T6_ColMgr *mgr = ppvMng;
 
-    func_002DD068(o->m[0], o->axis[0], mgr->pose.scale[0]);
-    func_002DD068(o->m[1], o->axis[1], mgr->pose.scale[1]);
-    func_002DD068(o->m[2], o->axis[2], mgr->pose.scale[2]);
-    func_002DCE08(o->m[3], D_006A39B0, o->axis[3]);
-    func_002DCE38(o->m, D_006A3A70, o->m);
+    func_002DD068(o->m50[0], &o->m10[0], mgr->pose.scale[0]);
+    func_002DD068(o->m50[1], &o->m10[1], mgr->pose.scale[1]);
+    func_002DD068(o->m50[2], &o->m10[2], mgr->pose.scale[2]);
+    func_002DCE08(o->m50[3], D_006A39B0, &o->position);
+    func_002DCE38(o->m50, D_006A3A70, o->m50);
 }
 
 extern void func_002DD050(void *dst, void *a, void *b);
 
-void func_0026D148(U4Xform *o)
+void func_0026D148(ScriptWork *o)
 {
     T6_ColMgr *mgr = ppvMng;
 
-    func_002DD068(o->m[0], o->axis[0], mgr->pose.scale[0]);
-    func_002DD068(o->m[1], o->axis[1], mgr->pose.scale[1]);
-    func_002DD068(o->m[2], o->axis[2], mgr->pose.scale[2]);
-    func_002DD050(o->m[3], o->axis[3], mgr->pose.scale);
-    o->m[3][0] += D_006A39B0[3].x;
-    o->m[3][1] += D_006A39B0[3].y;
-    o->m[3][2] += D_006A39B0[3].z;
-    func_002DCE38(o->m, D_006A3A70, o->m);
+    func_002DD068(o->m50[0], &o->m10[0], mgr->pose.scale[0]);
+    func_002DD068(o->m50[1], &o->m10[1], mgr->pose.scale[1]);
+    func_002DD068(o->m50[2], &o->m10[2], mgr->pose.scale[2]);
+    func_002DD050(o->m50[3], &o->position, mgr->pose.scale);
+    o->m50[3][0] += D_006A39B0[3].x;
+    o->m50[3][1] += D_006A39B0[3].y;
+    o->m50[3][2] += D_006A39B0[3].z;
+    func_002DCE38(o->m50, D_006A3A70, o->m50);
 }
 
 extern char D_006A3A00[];

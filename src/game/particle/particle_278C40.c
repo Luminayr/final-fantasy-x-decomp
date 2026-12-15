@@ -3,6 +3,7 @@
 #include "common.h"
 #include "ffx/model_draw.h"
 #include "vu0.h"
+#include "ffx/particle_key.h"
 #include "ffx/r6.h"
 #include "ffx/w9.h"
 #include "ffx/q6.h"
@@ -503,11 +504,11 @@ void func_00279770(ScriptWork *base, TextureMotionKey *k, T6_PrEnt *ctx)
     D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
 }
 
-void func_00279BF0(char *base, T6_PrEnt *ctx) {
-    Wkh0h2 *w = SLOT_WORK(Wkh0h2, base, ctx, 0);
+void func_00279BF0(ScriptWork *base, T6_PrEnt *ctx) {
+    PointSpawnState *w = SLOT_WORK(PointSpawnState, base, ctx, 0);
 
-    w->h0 = 0;
-    w->h2 = 0;
+    w->index = 0;
+    w->delay = 0;
 }
 
 void func_00279C10(ScriptWork *base, EvPointSpawn *ev, T6_LtPt *pt)
@@ -538,20 +539,6 @@ void func_00279C10(ScriptWork *base, EvPointSpawn *ev, T6_LtPt *pt)
         dst->y = v.y - D_006A3930->y;
         dst->z = v.z - D_006A3930->z;
     }
-}
-
-static inline float rand_01(void) {
-    float a;
-    register int t __asm__("$8"); /* DEBT(REG): feed the VU random seed through t0. */
-
-    MIPS_ADDI0(t, -1);
-    VU0_QMTC2_NI(2, t);
-    VU0_OP("vrxor R, $vf2x");
-    VU0_OP("vitof0.x $vf2, $vf2");
-    VU0_OP("vrnext.x $vf1, R");
-    VU0_OP("vadd.x $vf1, $vf1, $vf2");
-    VU0_QMFC2_NI(a, 1);
-    return a;
 }
 
 void func_00279D28(ScriptWork *base, EvPointSpawn *ev, T6_PrEnt *ctx)
@@ -587,7 +574,7 @@ void func_00279D28(ScriptWork *base, EvPointSpawn *ev, T6_PrEnt *ctx)
             break;
         case 1:
             while (i-- != 0) {
-                register float r __asm__("$f1") = rand_01(); /* DEBT(REG): leave f0 for converting the group size. */
+                register float r __asm__("$f1") = particleKeyRandom(); /* DEBT(REG): leave f0 for converting the group size. */
                 pt = pts[grp->idx[(int)(r * (float)grp->n)]];
                 func_00279C10(base, ev, &pt);
             }

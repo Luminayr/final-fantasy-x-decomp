@@ -176,57 +176,44 @@ void func_00270788(ScriptWork *base, ParticleKeyHalf *k, T6_PrEnt *ctx)
     }
 }
 
-void func_00270898(char *base, T6_PrEnt *ctx)
-{
-    U4Wk10 *w = SLOT_WORK(U4Wk10, base, ctx, 0);
+typedef struct ConeForceKey {
+    s32 frameTime;
+    u8 pad4[0xC];
+    ConeDirection direction;
+    float radius, spread;
+    float strength, rate, acceleration;
+} ConeForceKey;
 
-    w->f10 = 0.0f;
-    w->f14 = 0.0f;
-    w->f1C = w->f20 = w->f24 = w->f10;
+typedef struct ConeForceWork {
+    ConeForce force;
+    float rate, acceleration;
+} ConeForceWork;
+
+void func_00270898(ScriptWork *base, T6_PrEnt *ctx)
+{
+    ConeForceWork *w = SLOT_WORK(ConeForceWork, base, ctx, 0);
+
+    w->force.radius = 0.0f;
+    w->force.spread = 0.0f;
+    w->force.strength = w->rate = w->acceleration = w->force.radius;
 }
 
-typedef struct {
-    u64 a;
-    u64 b;
-} Copy16;
-
-typedef struct {
-    s32 key;
-    u8 pad4[0xC];
-    Copy16 c10;
-    float f20;
-    float f24;
-    float f28;
-    float f2C;
-    float f30;
-} FxKey2708C8;
-
-typedef struct {
-    Copy16 c00;
-    float f10;
-    float f14;
-    float f18;
-    float f1C;
-    float f20;
-    float f24;
-} Wk2708C8;
-
-void func_002708C8(ScriptWork *base, FxKey2708C8 *k, T6_PrEnt *ctx)
+void func_002708C8(ScriptWork *base, ConeForceKey *k, T6_PrEnt *ctx)
 {
-    Wk2708C8 *w = SLOT_WORK(Wk2708C8, base, ctx, 0);
+    ConeForceWork *w = SLOT_WORK(ConeForceWork, base, ctx, 0);
 
     if (D_006A3BC4 == 0) {
-        w->f20 += w->f24;
-        w->f1C += w->f20;
+        w->rate += w->acceleration;
+        w->force.strength += w->rate;
     }
-    if (k->key == base->frameTime) {
+    if (k->frameTime == base->frameTime) {
         float r2, r;
         int bits;
 
-        w->c00 = k->c10;
-        w->f10 = k->f20;
-        w->f14 = k->f24;
-        r2 = w->f10 * w->f10 + w->f14 * w->f14;
+        w->force.direction = k->direction;
+        w->force.radius = k->radius;
+        w->force.spread = k->spread;
+        r2 = w->force.radius * w->force.radius + w->force.spread * w->force.spread;
         MIPS_MFC1(bits, r2);
         VU0_QMTC2_NI(2, bits);
         VU0_OP("vsqrt Q, $vf2x");
@@ -234,11 +221,11 @@ void func_002708C8(ScriptWork *base, FxKey2708C8 *k, T6_PrEnt *ctx)
         VU0_OP("vaddq.x $vf2, $vf0, Q");
         VU0_QMFC2_NI(bits, 2);
         __asm__ volatile("mtc1 %1, %0" : "=f"(r) : "r"(bits) : "memory");
-        w->f18 = w->f10 / r;
+        w->force.minDot = w->force.radius / r;
         if (D_006A3BC4 == 0) {
-            w->f1C += k->f28;
-            w->f20 += k->f2C;
-            w->f24 += k->f30;
+            w->force.strength += k->strength;
+            w->rate += k->rate;
+            w->acceleration += k->acceleration;
         }
     }
 }
@@ -252,7 +239,7 @@ typedef struct ConeForceEvent {
     float divisor;
 } ConeForceEvent;
 
-void func_002709B0(u8 *base, ConeForceEvent *param, T6_PrEnt *ctx)
+void func_002709B0(ScriptWork *base, ConeForceEvent *param, T6_PrEnt *ctx)
 {
     float vec[4] __attribute__((aligned(16)));
     float *p0 = SLOT_WORK(float, base, ctx, 0);
@@ -291,7 +278,7 @@ void func_002709B0(u8 *base, ConeForceEvent *param, T6_PrEnt *ctx)
     VU0_SQC2(9, 0, vec);
     __asm__ volatile("mtc1 %1, %0" : "=f"(dist) : "r"(bits));
     if (dist < cone->radius) {
-        dot = func_002DCEA0(cone->direction, vec);
+        dot = func_002DCEA0(&cone->direction.vector, vec);
         if (dot > cone->minDot) {
             float t1 = (dot - cone->minDot) / (1.0f - cone->minDot);
             float t2 = (cone->radius - dist) / cone->radius;

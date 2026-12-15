@@ -1,6 +1,7 @@
 /* tu_291 0x26b218-0x26bde0: low; unk_26B218 (config/tu_map.tsv) */
 #include "common.h"
 #include "vu0.h"
+#include "ffx/particle_key.h"
 #include "ffx/r6.h"
 #include "ffx/w9.h"
 #include "ffx/w8.h"
@@ -16,7 +17,7 @@ typedef struct P26B218Key {
     s16 grp;
 } P26B218Key;
 
-void func_0026B218(T6_MtxNode *base, P26B218Key *k, T6_PrEnt *ctx)
+void func_0026B218(ScriptWork *base, P26B218Key *k, T6_PrEnt *ctx)
 {
     T6_LtGrp *grp;
     T6_LtPt *pt;
@@ -33,17 +34,17 @@ void func_0026B218(T6_MtxNode *base, P26B218Key *k, T6_PrEnt *ctx)
         v.y = pt->y;
         v.z = pt->z;
         v.w = 1.0f;
-        func_002DCE08(&v, base->parent->m, &v);
+        func_002DCE08(&v, base->user->m10, &v);
         dst->x = v.x;
         dst->y = v.y;
         dst->z = v.z;
     }
 }
 
-void func_0026B318(char *base, T6_PrEnt *ctx) {
-    Wkh0h2 *w = SLOT_WORK(Wkh0h2, base, ctx, 0);
+void func_0026B318(ScriptWork *base, T6_PrEnt *ctx) {
+    PointSpawnState *w = SLOT_WORK(PointSpawnState, base, ctx, 0);
 
-    w->h2 = w->h0 = 0;
+    w->delay = w->index = 0;
 }
 
 void func_0026B338(ScriptWork *base, EvPointSpawn *ev, T6_LtPt *pt)
@@ -74,20 +75,6 @@ void func_0026B338(ScriptWork *base, EvPointSpawn *ev, T6_LtPt *pt)
         dst->y = v.y;
         dst->z = v.z;
     }
-}
-
-static inline float rand_01(void) {
-    float a;
-    register int t __asm__("$8");
-
-    MIPS_ADDI0(t, -1);
-    VU0_QMTC2_NI(2, t);
-    VU0_OP("vrxor R, $vf2x");
-    VU0_OP("vitof0.x $vf2, $vf2");
-    VU0_OP("vrnext.x $vf1, R");
-    VU0_OP("vadd.x $vf1, $vf1, $vf2");
-    VU0_QMFC2_NI(a, 1);
-    return a;
 }
 
 void func_0026B430(ScriptWork *base, EvPointSpawn *ev, T6_PrEnt *ctx)
@@ -123,7 +110,7 @@ void func_0026B430(ScriptWork *base, EvPointSpawn *ev, T6_PrEnt *ctx)
             break;
         case 1:
             while (i-- != 0) {
-                register float r __asm__("$f1") = rand_01();
+                register float r __asm__("$f1") = particleKeyRandom(); /* DEBT(REG): leave f0 for converting the group size. */
                 pt = pts[grp->idx[(int)(r * (float)grp->n)]];
                 func_0026B338(base, ev, &pt);
             }
@@ -140,10 +127,10 @@ void func_0026B648(void) {
 void func_0026B650(void) {
 }
 
-void func_0026B658(char *base, T6_PrEnt *ctx) {
-    Wkh0h2 *w = SLOT_WORK(Wkh0h2, base, ctx, 0);
+void func_0026B658(ScriptWork *base, T6_PrEnt *ctx) {
+    PointSpawnState *w = SLOT_WORK(PointSpawnState, base, ctx, 0);
 
-    w->h2 = w->h0 = 0;
+    w->delay = w->index = 0;
 }
 
 void func_0026B678(ScriptWork *base, EvPointSpawn *ev, const T6_LtPt *point)
@@ -203,7 +190,7 @@ void func_0026B730(ScriptWork *base, EvPointSpawn *ev, T6_PrEnt *ctx)
             break;
         case 1:
             while (i-- != 0) {
-                register float r __asm__("$f1") = rand_01();
+                register float r __asm__("$f1") = particleKeyRandom(); /* DEBT(REG): leave f0 for converting the group size. */
                 pt = pts[grp->idx[(int)(r * (float)grp->n)]];
                 func_0026B678(base, ev, &pt);
             }
@@ -214,10 +201,10 @@ void func_0026B730(ScriptWork *base, EvPointSpawn *ev, T6_PrEnt *ctx)
     w->delay--;
 }
 
-void func_0026B948(char *base, T6_PrEnt *ctx) {
-    Wkh0h2 *w = SLOT_WORK(Wkh0h2, base, ctx, 0);
+void func_0026B948(ScriptWork *base, T6_PrEnt *ctx) {
+    PointSpawnState *w = SLOT_WORK(PointSpawnState, base, ctx, 0);
 
-    w->h2 = w->h0 = 0;
+    w->delay = w->index = 0;
 }
 
 void func_0026B968(ScriptWork *base, EvPointSpawn *ev, u16 h)
@@ -266,7 +253,7 @@ void func_0026B9F8(ScriptWork *base, EvPointSpawn *ev, T6_PrEnt *ctx)
             break;
         case 1:
             while (i-- != 0) {
-                u16 r = (int)(rand_01() * (float)grp->n);
+                u16 r = (int)(particleKeyRandom() * (float)grp->n);
                 func_0026B968(base, ev, r);
             }
             break;
@@ -277,47 +264,58 @@ void func_0026B9F8(ScriptWork *base, EvPointSpawn *ev, T6_PrEnt *ctx)
 }
 
 /* Morph between two s16 point lists: out[i] = a[i] + (b[i] - a[i]) * t, one inline VU0 block per point. */
-void func_0026BB78(char *base, u8 *k, T6_PrEnt *ctx)
+typedef struct PointMorphKey {
+    s32 frameTime;
+    u32 resourceA, resourceB;
+    float weight, speed, acceleration;
+} PointMorphKey;
+
+typedef struct PointMorphWork {
+    float weight, speed, acceleration;
+    T6_LtPt *points;
+} PointMorphWork;
+
+void func_0026BB78(ScriptWork *base, PointMorphKey *k, T6_PrEnt *ctx)
 {
-    float *w = SLOT_WORK(float, base, ctx, 0);
+    PointMorphWork *w = SLOT_WORK(PointMorphWork, base, ctx, 0);
     T6_LtRes *res;
     u32 ia;
     u32 ib;
     T6_LtRes *ra;
     T6_LtRes *rb;
-    s16 *a;
-    s16 *b;
-    s16 *dst;
-    s16 *out;
+    T6_LtPt *a;
+    T6_LtPt *b;
+    T6_LtPt *dst;
+    T6_LtPt *out;
     int n;
     float t;
 
     if (D_006A3BC4 == 0) {
-        w[1] += w[2];
-        w[0] += w[1];
-        if (*(s32 *)k == *(s32 *)(base + 0xC)) {
-            w[0] += *(float *)(k + 0xC);
-            w[1] += *(float *)(k + 0x10);
-            w[2] += *(float *)(k + 0x14);
+        w->speed += w->acceleration;
+        w->weight += w->speed;
+        if (k->frameTime == base->frameTime) {
+            w->weight += k->weight;
+            w->speed += k->speed;
+            w->acceleration += k->acceleration;
         }
     }
-    ia = *(u32 *)(k + 4);
-    if (ia == 0xFFFF && *(u32 *)(k + 8) == ia) {
+    ia = k->resourceA;
+    if (ia == 0xFFFF && k->resourceB == ia) {
         return;
     }
-    ib = *(u32 *)(k + 8);
+    ib = k->resourceB;
     res = D_006A3924->res;
     /* DEBT(CAST): index first, base second (the operand order of the original address sums) */
-    ra = (T6_LtRes *)((ia << 5) + (u32)res);
-    rb = (T6_LtRes *)((ib << 5) + (u32)res);
-    t = w[0];
-    b = (s16 *)rb->pts;
-    a = (s16 *)ra->pts;
-    n = *(s32 *)ra;
-    dst = *(s16 **)&w[3];
+    ra = (T6_LtRes *)((ia * sizeof(*res)) + (u32)res);
+    rb = (T6_LtRes *)((ib * sizeof(*res)) + (u32)res);
+    t = w->weight;
+    b = rb->pts;
+    a = ra->pts;
+    n = ra->pointCount;
+    dst = w->points;
     if (dst == 0) {
-        s16 *p = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, n << 3);
-        *(s16 **)&w[3] = p;
+        T6_LtPt *p = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, n << 3);
+        w->points = p;
         if (p == 0) {
             return;
         }
@@ -325,7 +323,7 @@ void func_0026BB78(char *base, u8 *k, T6_PrEnt *ctx)
     }
     out = dst;
     VU0_QMTC2_NI(6, t);
-    /* the per-point block ends in the original with the count step and three padding nops before the loop branch */
+    /* DEBT(FAKE): reproduce the VU0 point loop with its three padding nops before the branch. */
     n--;
     if (n != -1) {
         do {
@@ -336,30 +334,30 @@ void func_0026BB78(char *base, u8 *k, T6_PrEnt *ctx)
             VU0_OP_NR("nop");
         } while (n != -1);
     }
-    *(s16 **)(base + 0x90) = dst;
+    base->pts = dst;
 }
 
 
-void func_0026BD48(char *base, T6_PrEnt *ctx)
+void func_0026BD48(ScriptWork *base, T6_PrEnt *ctx)
 {
-    Wkf0f4f8 *w = SLOT_WORK(Wkf0f4f8, base, ctx, 0);
+    R6Vec3 *w = SLOT_WORK(R6Vec3, base, ctx, 0);
 
-    w->f0 = w->f4 = w->f8 = 0.0f;
+    w->x = w->y = w->z = 0.0f;
 }
 
-void func_0026BD70(char *base, T6_PrEnt *ctx)
+void func_0026BD70(ScriptWork *base, T6_PrEnt *ctx)
 {
-    Wkf0f4f8wC *w = SLOT_WORK(Wkf0f4f8wC, base, ctx, 0);
+    PointMorphWork *w = SLOT_WORK(PointMorphWork, base, ctx, 0);
 
-    w->f0 = w->f4 = w->f8 = 0.0f;
-    w->wC = 0;
+    w->weight = w->speed = w->acceleration = 0.0f;
+    w->points = 0;
 }
 
-void func_0026BD98(char *base, T6_PrEnt *ctx) {
-    R6HeapRef1 *w = SLOT_WORK(R6HeapRef1, base, ctx, 0);
+void func_0026BD98(ScriptWork *base, T6_PrEnt *ctx) {
+    PointMorphWork *w = SLOT_WORK(PointMorphWork, base, ctx, 0);
 
-    if (w->pC != 0) {
-        func_00267028(&D_006A3924->main, &D_006A3924->sub, w->pC);
-        w->pC = 0;
+    if (w->points != 0) {
+        func_00267028(&D_006A3924->main, &D_006A3924->sub, w->points);
+        w->points = 0;
     }
 }

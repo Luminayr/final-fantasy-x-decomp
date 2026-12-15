@@ -897,18 +897,18 @@ void func_0028D230(char *base, T6_PrEnt *ctx) {
     w->previous.z = 0;
 }
 
-void func_0028D250(T6_MtxNode *o)
+void func_0028D250(ScriptWork *o)
 {
-    T6_MtxNode *p = o->parent;
+    ScriptWork *p = o->user;
     float rot[4][4];
     Vec4 pos;
 
-    func_002DCEC8(rot[0], p->m[0]);
-    func_002DCEC8(rot[1], p->m[1]);
-    func_002DCEC8(rot[2], p->m[2]);
-    func_002DCE08(&pos, p->m, o->m[3]);
-    func_002DCE38(o->m, rot, o->m);
-    func_002DD0B0(o->m[3], &pos);
+    func_002DCEC8(rot[0], &p->m10[0]);
+    func_002DCEC8(rot[1], &p->m10[1]);
+    func_002DCEC8(rot[2], &p->m10[2]);
+    func_002DCE08(&pos, p->m10, &o->position);
+    func_002DCE38(o->m10, rot, o->m10);
+    func_002DD0B0(&o->position, &pos);
 }
 
 u32 func_002ECF38(float v);

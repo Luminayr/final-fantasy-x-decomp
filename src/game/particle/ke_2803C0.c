@@ -5,6 +5,7 @@
 #include "ffx/haze.h"
 #include "ffx/model_draw.h"
 #include "vu0.h"
+#include "ffx/particle_key.h"
 #include "ffx/r6.h"
 #include "ffx/w9.h"
 #include "ffx/q6.h"
@@ -1806,17 +1807,7 @@ void func_00282608(void) {
 }
 
 int func_00282628(void) {
-    float a;
-    register int t __asm__("$8");
-
-    MIPS_ADDI0(t, -1);
-    VU0_QMTC2_NI(2, t);
-    VU0_OP("vrxor R, $vf2x");
-    VU0_OP("vitof0.x $vf2, $vf2");
-    VU0_OP("vrnext.x $vf1, R");
-    VU0_OP("vadd.x $vf1, $vf1, $vf2");
-    VU0_QMFC2_NI(a, 1);
-    return (int)(a * 32768.0f);
+    return (int)(particleKeyRandom() * 32768.0f);
 }
 
 float func_00282A58(float x);

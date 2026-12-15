@@ -41,12 +41,6 @@ typedef struct Wkf8fCf14f18 {
     float f18;
 } Wkf8fCf14f18;
 
-typedef struct Wkf0f4f8 {
-    float f0;
-    float f4;
-    float f8;
-} Wkf0f4f8;
-
 typedef struct Wkw0w4w8 {
     int w0;
     int w4;
