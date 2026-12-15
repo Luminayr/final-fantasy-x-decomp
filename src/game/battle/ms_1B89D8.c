@@ -1082,39 +1082,11 @@ void MsSetRamChr(int unused, int id)
     }
 }
 
-typedef struct {
-    u8 pad0[0x3D6C];
-    u16 f3D6C[16];
-    u8 pad3D8C[0x3ECC - 0x3D8C];
-    u16 f3ECC[0x70];
-    u8 pad3FAC[0x40CC - 0x3FAC];
-    u8 f40CC[0x70];
-    u8 pad413C[0x449C - 0x413C];
-    struct {
-        u16 h0;
-        u8 b2;
-        u8 b3;
-        u8 b4;
-        u8 b5;
-        u8 pad6[0x10];
-    } f449C[200];
-} SaveRamAbility;
-
-typedef struct {
-    u8 pad0[0x2C];
-    u8 f2C;
-    u8 pad2D[0x3E - 0x2D];
-    u16 f3E[6];
-    u8 pad4A[0x94 - 0x4A];
-} PartySlotLocal;
-
-void MsSortCommand(void *win);
 u8 *MsGetBattleList(int mode, int *out);
 
 void MsSetRamChrAbility(int id, BtlChr *chr) {
     u16 *dst = chr->f324;
-    PartySlotLocal *ps = &((PartySlotLocal *)D_0031EA9C)[id];
-    SaveRamAbility *ram;
+    PartySlot *ps = &D_0031EA9C[id];
     OfsTbl *cmd;
     int is_yojimbo;
     int is_magus;
@@ -1123,11 +1095,10 @@ void MsSetRamChrAbility(int id, BtlChr *chr) {
     int j;
 
     for (i = 0; i < 6; i++) {
-        dst[i] = ps->f3E[i];
+        dst[i] = ps->h3E[i];
     }
-    ram = (SaveRamAbility *)&D_003194D0;
     for (i = 0; i < 16; i++) {
-        dst[6 + i] = ram->f3D6C[i];
+        dst[6 + i] = D_003194D0.h3D6C[i];
     }
     is_yojimbo = 0;
     is_magus = 0;
@@ -1146,7 +1117,7 @@ void MsSetRamChrAbility(int id, BtlChr *chr) {
             int sub = cmd->b17;
             for (j = 0; j < 0x140; j++) {
                 OfsTbl *c2 = MsGetRomPlyCommand(j, 0);
-                if ((c2->b16 & 7) == 0 && ((u8 *)c2)[0x18] == sub) {
+                if ((c2->b16 & 7) == 0 && c2->commandGroup == sub) {
                     if (func_001B93E8(id, j) & 1) {
                         has = 1;
                         break;
@@ -1157,14 +1128,14 @@ void MsSetRamChrAbility(int id, BtlChr *chr) {
             case 6:
             case 17:
                 for (j = 0; j < 0x70; j++) {
-                    if (((SaveRamAbility *)&D_003194D0)->f3ECC[j] != 0 && ((SaveRamAbility *)&D_003194D0)->f40CC[j] != 0) {
+                    if (D_003194D0.h3ECC[j] != 0 && D_003194D0.b40CC[j] != 0) {
                         has = 1;
                     }
                 }
                 break;
             case 5:
                 for (j = 8; j < 0x12; j++) {
-                    if (((PartySlotLocal *)D_0031EA9C)[j].f2C & 1) {
+                    if (D_0031EA9C[j].flags2C & 1) {
                         has = 1;
                         break;
                     }
@@ -1172,10 +1143,10 @@ void MsSetRamChrAbility(int id, BtlChr *chr) {
                 break;
             case 7:
                 for (j = 0; j < 200; j++) {
-                    if (((SaveRamAbility *)&D_003194D0)->f449C[j].b2 != 0 &&
-                        ((SaveRamAbility *)&D_003194D0)->f449C[j].b5 == 0 &&
-                        ((SaveRamAbility *)&D_003194D0)->f449C[j].b4 == id &&
-                        !((((SaveRamAbility *)&D_003194D0)->f449C[j].b3 >> 1) & 1)) {
+                    if (D_003194D0.equipment[j].b2 != 0 &&
+                        D_003194D0.equipment[j].b5 == 0 &&
+                        D_003194D0.equipment[j].b4 == id &&
+                        !((D_003194D0.equipment[j].b3 >> 1) & 1)) {
                         has = 1;
                         break;
                     }
@@ -1183,10 +1154,10 @@ void MsSetRamChrAbility(int id, BtlChr *chr) {
                 break;
             case 15:
                 for (j = 0; j < 200; j++) {
-                    if (((SaveRamAbility *)&D_003194D0)->f449C[j].b2 != 0 &&
-                        ((SaveRamAbility *)&D_003194D0)->f449C[j].b5 == 1 &&
-                        ((SaveRamAbility *)&D_003194D0)->f449C[j].b4 == id &&
-                        !((((SaveRamAbility *)&D_003194D0)->f449C[j].b3 >> 1) & 1)) {
+                    if (D_003194D0.equipment[j].b2 != 0 &&
+                        D_003194D0.equipment[j].b5 == 1 &&
+                        D_003194D0.equipment[j].b4 == id &&
+                        !((D_003194D0.equipment[j].b3 >> 1) & 1)) {
                         has = 1;
                         break;
                     }
@@ -1206,7 +1177,7 @@ void MsSetRamChrAbility(int id, BtlChr *chr) {
             }
         }
         {
-            u8 owner = ((u8 *)cmd)[0x19];
+            u8 owner = cmd->commandOwner;
             if (owner == 0xFF) {
                 if (is_yojimbo != 0 || is_magus != 0) {
                     func_001B9458(id, i, 0);
@@ -1227,7 +1198,7 @@ void MsSetRamChrAbility(int id, BtlChr *chr) {
         list = 0;
         max = 0;
         if ((cmd->b16 & 7) == 0) {
-            switch (((u8 *)cmd)[0x18]) {
+            switch (cmd->commandGroup) {
             case 1:
                 list = btl_ply_win[id].f78;
                 max = 0x18;
@@ -1282,28 +1253,16 @@ void MsSetRamChrAbility(int id, BtlChr *chr) {
         }
     }
     MsSortCommand(&btl_ply_win[id]);
-    for (i = 0; i < ((u8 *)chr)[0x38B]; i++) {
+    for (i = 0; i < chr->extraCommandCount; i++) {
         int pos;
-        cmd_id = ((struct { u8 pad[0x3DA]; u16 f3DA[4]; u8 f3E2[4]; } *)chr)->f3DA[i];
-        pos = ((struct { u8 pad[0x3DA]; u16 f3DA[4]; u8 f3E2[4]; } *)chr)->f3E2[i];
+        cmd_id = chr->extraCommands[i];
+        pos = chr->extraCommandPositions[i];
         for (j = 7; j > pos; j--) {
             btl_ply_win[id].left[j] = btl_ply_win[id].left[j - 1];
         }
         btl_ply_win[id].left[pos] = cmd_id;
     }
 }
-
-typedef struct {
-    u8 pad0[2];
-    u8 b2;
-    u8 b3;
-    u8 b4;
-    u8 b5;
-    u8 pad6[0x16 - 6];
-} EquipItem16;
-
-extern EquipItem16 _arr_D_0031D96C[] __asm__("D_0031D96C");
-
 
 void func_001BA720(int id) {
     register BtlPlyWin *win __asm__("$5") = btl_ply_win; /* DEBT(REG): keep the window in a1 across both equipment passes. */
@@ -1320,7 +1279,7 @@ void func_001BA720(int id) {
         }
 
         for (i = 0; i < 0xC8; i++) {
-            EquipItem16 *p = &_arr_D_0031D96C[i];
+            SaveEquipment *p = &D_0031D96C[i];
             if (p->b2 != 0 && p->b5 == k && p->b4 == id && !((p->b3 >> 1) & 1)) {
                 *dst++ = i + 0x5000;
             }

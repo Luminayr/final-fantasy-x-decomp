@@ -1637,7 +1637,7 @@ int func_001EE248(Actor *a, AtelOpState *op, ScriptCtx *ctx)
         MsDebugFullGill();
         return v;
     case 11: {
-        Unk1BFED8 *p = MsGetSaveWeapon(D_0031EAC9, 0);
+        SaveEquipment *p = MsGetSaveWeapon(D_0031EAC9, 0);
 
         while (func_001C0598(p) != 0) {
         }
@@ -1773,7 +1773,7 @@ int func_001EE590(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     int i;
     int id = *func_00144158(a);
     BtlChr *c = MsGetChr(func_001B8198(id, AtelPopStackInteger(a, ctx), 0, 1));
-    Unk1BFED8 *q;
+    SaveEquipment *q;
 
     for (i = 0; i < 2; i++) {
         q = MsGetSaveWeapon(c->item252[i], 0);

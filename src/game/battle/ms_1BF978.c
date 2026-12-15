@@ -1,7 +1,6 @@
 /* tu_191 0x1bf978-0x1c0720: low; ~Ms (config/tu_map.tsv) */
 #define GameState _hdr_GameState
 #define D_003172F0 _hdr_D_003172F0
-#define D_0031D96C _hdr_D_0031D96C
 #include "common.h"
 #include "ffx/q4.h"
 #include "ffx/r3.h"
@@ -10,7 +9,6 @@
 #include "ffx/g2.h"
 #undef GameState
 #undef D_003172F0
-#undef D_0031D96C
 
 typedef struct GameState {
     u8 pad0[0x1C56];
@@ -22,7 +20,6 @@ typedef struct GameState {
 } GameState;
 
 extern GameState D_003172F0;
-extern Unk1BFED8 D_0031D96C[200];
 extern u16 D_00318F46[];
 
 int MsSetSaveCommandUse(int id, int cmd, int on) {
@@ -202,8 +199,8 @@ void *func_001BFEC8(void) {
     return D_0031D6BC;
 }
 
-Unk1BFED8 *MsGetSaveWeapon(int id, s32 *name_out) {
-    Unk1BFED8 *p;
+SaveEquipment *MsGetSaveWeapon(int id, s32 *name_out) {
+    SaveEquipment *p;
     int raw;
     if (id == 0xFF) {
         return 0;
@@ -249,7 +246,7 @@ void MsEquipSaveWeapon(int arg, int which, int id) {
 
 int func_001C0040(int a) {
     int k = MsGetSaveConfigHiragana();
-    Unk1BFED8 *p = MsGetSaveWeapon(a, 0);
+    SaveEquipment *p = MsGetSaveWeapon(a, 0);
     if (p != 0) {
         return MsWeaponName(p->h0, p->b4, k, 0);
     }
@@ -257,7 +254,7 @@ int func_001C0040(int a) {
 }
 
 int MsGetSaveChrWeaponModel(int id) {
-    Unk1BFED8 *p = MsGetSaveWeapon(D_0031EA9C[id].f2D, 0);
+    SaveEquipment *p = MsGetSaveWeapon(D_0031EA9C[id].f2D, 0);
     if (p != 0) {
         return p->fC;
     }
@@ -265,7 +262,7 @@ int MsGetSaveChrWeaponModel(int id) {
 }
 
 int MsGetSaveChrArmorModel(int id) {
-    Unk1BFED8 *p = MsGetSaveWeapon(D_0031EA9C[id].f2E, 0);
+    SaveEquipment *p = MsGetSaveWeapon(D_0031EA9C[id].f2E, 0);
     if (p != 0) {
         return p->fC;
     }
@@ -273,7 +270,7 @@ int MsGetSaveChrArmorModel(int id) {
 }
 
 int MsGetSaveWeaponModel(int id) {
-    Unk1BFED8 *p;
+    SaveEquipment *p;
     if (id != 0xFF) {
         p = MsGetSaveWeapon(id, 0);
         if (p != 0) {
@@ -285,11 +282,11 @@ int MsGetSaveWeaponModel(int id) {
 
 int MsGetSaveWeaponAmount(int *out) {
     SaveData *s = &D_003194D0;
-    u8 *p = &s->flag2[3]; /* DEBT(CAST): 200 records of 0x16 bytes at flag2+2; p points at the 2nd byte of a record */
+    u8 *p = &s->equipment[0].b3;
     int used = 0;
     int n = 0;
     int i;
-    for (i = 0; i < 200; i++, p += 0x16) {
+    for (i = 0; i < 200; i++, p += sizeof(SaveEquipment)) {
         if (p[-1] != 0) {
             used++;
             if (((p[0] >> 1) & 1) == 0) {
@@ -303,30 +300,24 @@ int MsGetSaveWeaponAmount(int *out) {
     return n;
 }
 
-typedef struct SaveData1C01B8 {
-    u8 pad0[0x449C];
-    Unk1BFED8 wep[200];
-    PartySlot slot[18];
-} SaveData1C01B8;
-
 void MsInitSaveWeaponEquipFlag(void) {
     int i;
     for (i = 0; i < 200; i++) {
-        ((SaveData1C01B8 *)&D_003194D0)->wep[i].b6 = 0xFF;
+        D_003194D0.equipment[i].b6 = 0xFF;
     }
     for (i = 0; i < 18; i++) {
-        SaveData1C01B8 *s = (SaveData1C01B8 *)&D_003194D0;
+        SaveData *s = &D_003194D0;
         if (s->slot[i].f2D != 0xFF) {
-            s->wep[s->slot[i].f2D].b6 = i;
+            s->equipment[s->slot[i].f2D].b6 = i;
         }
         if (s->slot[i].f2E != 0xFF) {
-            s->wep[s->slot[i].f2E].b6 = i;
+            s->equipment[s->slot[i].f2E].b6 = i;
         }
     }
 }
 
 u16 *MsGetSaveWeaponList(int chr, int kind, int unequipped, int *out) {
-    Unk1BFED8 *p = D_0031D96C;
+    SaveEquipment *p = D_0031D96C;
     int n = 0;
     int i;
     for (i = 0; i < 200; i++, p++) {
@@ -359,7 +350,7 @@ u16 *MsGetSaveWeaponList(int chr, int kind, int unequipped, int *out) {
 }
 
 int func_001C0318(int id) {
-    Unk1BFED8 *e;
+    SaveEquipment *e;
     if (id != 0xFF) {
         e = MsGetSaveWeapon(id, 0);
         if (e->b2 != 0) {
@@ -380,9 +371,9 @@ int func_001C0318(int id) {
 
 int func_001C03B0(int id1, int id2)
 {
-    Unk1BFED8 tmp;
-    Unk1BFED8 *w1;
-    Unk1BFED8 *w2;
+    SaveEquipment tmp;
+    SaveEquipment *w1;
+    SaveEquipment *w2;
     int ok;
     int i;
 
@@ -444,8 +435,8 @@ int func_001C03B0(int id1, int id2)
     return -1;
 }
 
-int func_001C0598(Unk1BFED8 *src) {
-    Unk1BFED8 *p = D_0031D96C;
+int func_001C0598(SaveEquipment *src) {
+    SaveEquipment *p = D_0031D96C;
     int i;
     for (i = 0; i < 200; i++, p++) {
         if (p->b2 == 0) {

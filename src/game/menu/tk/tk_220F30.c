@@ -25,7 +25,7 @@ int func_00220F30(void)
     int i;
     int text;
     int n = 0;
-    Unk1BFED8 *e;
+    SaveEquipment *e;
 
     for (i = 0; i < 8; i++) {
         e = MsGetSaveWeapon(btlgetdata.h[i], &buf);
@@ -1158,7 +1158,7 @@ void func_00222EB0(int x)
     int i;
     int px = x + 0x118;
     int py = 0x46;
-    Unk1BFED8 *e;
+    SaveEquipment *e;
 
     TOMenuOpenPktBuffTmp();
     TODrawScissorXYWH(0, 0, 0x1FF, 0x19F);
@@ -1219,7 +1219,7 @@ void func_00223140(s32 idx, s32 x, s32 y, s32 fixed)
 {
     s32 buf[4];
     u16 id;
-    Unk1BFED8 *w;
+    SaveEquipment *w;
 
     if (idx < D_00693320 && idx >= 0) {
         id = D_003257B4[idx];
@@ -1335,7 +1335,7 @@ void func_00223468(int x)
         func_001FE7F8(0, px, D_0069333C * 32 + 0x46);
     }
     for (i = 0; i < 8; i++, y += 0x20) {
-        Unk1BFED8 *w = MsGetSaveWeapon(btlgetdata.h[i], &buf);
+        SaveEquipment *w = MsGetSaveWeapon(btlgetdata.h[i], &buf);
         if (w->b2 != 0) {
             int col = 0;
             if (((w->b3 >> 2) & 1) || (w->b3 & 1) || ((w->b3 >> 3) & 1)) {

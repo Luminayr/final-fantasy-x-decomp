@@ -57,7 +57,7 @@ void func_00231780(int a0)
 int func_002317C0(int id, int b)
 {
     s32 buf[4];
-    Unk1BFED8 *p = MsGetSaveWeapon(id, buf);
+    SaveEquipment *p = MsGetSaveWeapon(id, buf);
 
     if (p->b2 == 0) {
         return 0;
@@ -122,7 +122,7 @@ loop:
                 st = 5;
                 goto loop;
             } else {
-                Unk1BFED8 *p;
+                SaveEquipment *p;
 
                 PLAY_SE(0x80000003);
                 p = MsGetSaveWeapon(D_00693D60[t->selection], &scratch.weaponBase);
@@ -256,7 +256,7 @@ loop:
     case 0xD: {
         SysEntry *slot = SYS_TBL;
         u8 *tbl;
-        Unk1BFED8 *w;
+        SaveEquipment *w;
         u8 *mes;
 
         slot += D_00693D5C->selection;
@@ -288,7 +288,7 @@ loop:
 int func_00231DC8(Task *t)
 {
     s32 buf;
-    Unk1BFED8 *p = MsGetSaveWeapon(D_00693D60[t->selection], &buf);
+    SaveEquipment *p = MsGetSaveWeapon(D_00693D60[t->selection], &buf);
 
     if (p->b2 == 0) {
         return -1;
@@ -316,7 +316,7 @@ void func_00231E68(int a, int x, int y, int i, int b)
 {
     Task *t = (Task *)a;
     s32 buf[4];
-    Unk1BFED8 *p;
+    SaveEquipment *p;
 
     if (b == 0) {
         y -= t->transition / 128;
@@ -355,7 +355,7 @@ void func_00226800(int, int, int, int);
 void func_00232028(int i)
 {
     s32 buf[4];
-    Unk1BFED8 *p = MsGetSaveWeapon(D_00693D60[i], buf);
+    SaveEquipment *p = MsGetSaveWeapon(D_00693D60[i], buf);
     int x;
     int y;
     int j;

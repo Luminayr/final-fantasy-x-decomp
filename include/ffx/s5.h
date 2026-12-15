@@ -46,7 +46,7 @@ extern char D_005712E0[];
 
 /* 8-byte rows (4 x u16) copied by func_00227FD8 */
 extern u16 D_0036E878[][4], D_0036E888[][4], D_0036E8D8[][4], D_0036E898[][4], D_0036E8A8[][4], D_0036E8B8[][4], D_0036E8C8[][4], D_0036E8E8[][4], D_0036E8F8[][4], D_0036E908[][4], D_0036E918[][4], D_0036E928[][4], D_0036E938[][4], D_0036E958[][4], D_0036E948[][4], D_0036E968[][4], D_0036E978[][4], D_0036E988[][4];
-Unk1BFED8 *TkSetLegendAbility(int id);
+SaveEquipment *TkSetLegendAbility(int id);
 
 int TkCdReadSync(int v);
 int TkCdReadNB(int a, int b, int c);

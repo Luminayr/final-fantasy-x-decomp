@@ -89,12 +89,12 @@ int func_00227EF0(void) {
 extern char D_005713E0[];
 extern char D_00571400[];
 
-Unk1BFED8 *TkSetLegendAbility(int id)
+SaveEquipment *TkSetLegendAbility(int id)
 {
     s32 count;
     s32 idx;
     u16 *list;
-    Unk1BFED8 *w;
+    SaveEquipment *w;
 
     list = MsGetSaveWeaponList(id, -1, 0, &count);
     for (; count > 0; count--, list++) {
@@ -112,7 +112,7 @@ int func_00227FD8(int id, int sel)
 {
     u16 *src;
     u16 *dst;
-    Unk1BFED8 *rec;
+    SaveEquipment *rec;
     int ok;
     int i;
 

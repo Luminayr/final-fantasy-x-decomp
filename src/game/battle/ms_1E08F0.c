@@ -124,7 +124,7 @@ void func_001E0C30(int a, int b, int c) {
 
 int func_001E0C98(void)
 {
-    W5Ent16 *p;
+    SaveEquipment *p;
     int i;
 
     for (i = 0; i < 200; i++) {
@@ -138,7 +138,7 @@ int func_001E0C98(void)
 
 int func_001E0CF0(int clear)
 {
-    W5Ent16 *p;
+    SaveEquipment *p;
     int i;
 
     for (i = 0; i < 200; i++) {
@@ -163,7 +163,7 @@ void MsChangeWeaponInvisible(int arg, int flag) {
         for (i = 0; i < 2; i++) {
             u8 id = i == 0 ? p->f2D : p->f2E;
             if (id != 0xFF) {
-                Unk1BFED8 *e = MsGetSaveWeapon(id, 0);
+                SaveEquipment *e = MsGetSaveWeapon(id, 0);
                 e->b3 = (e->b3 & ~2) | ((flag & 1) << 1);
             }
         }
@@ -171,32 +171,22 @@ void MsChangeWeaponInvisible(int arg, int flag) {
 }
 
 typedef struct {
-    u16 h0;
-    u8 b2;
-    u8 b3;
-    u8 b4;
-    u8 b5;
-    u8 b6;
-    u8 pad7[15];
-} W5Ent16Local;
-
-typedef struct {
     u8 pad0[0xD2];
     s8 fD2;
     u8 padD3[0xFE - 0xD3];
-    W5Ent16Local entFE;
+    SaveEquipment entFE;
     u8 pad114[0x1B0 - 0x114];
 } W5BufLocal;
 
 int func_001E0DE8(int a) {
-    W5Ent16Local *p;
+    SaveEquipment *p;
     int i;
     u16 h0;
     u8 b2;
     u8 b6;
 
     for (i = 0; i < 200; i++) {
-        p = &((W5Ent16Local *)D_0031D96C)[i];
+        p = &D_0031D96C[i];
         if (p->b2 != 0 && ((p->b3 >> 3) & 1) && !((p->b3 >> 1) & 1)) {
             MsFieldItemGetMes(a);
             if (((W5BufLocal *)&btlgetdata_mes)->fD2 > 0) {
@@ -556,12 +546,12 @@ void MsSetMonsterCheck(int i, u16 *bits)
     bits[i / 16] |= 1 << (i & 0xF);
 }
 
-u8 *MsGetSaveMonsterMeet(void)
+u16 *MsGetSaveMonsterMeet(void)
 {
     return D_0031D8DC;
 }
 
-u8 *MsGetSaveMonsterDefeat(void)
+u16 *MsGetSaveMonsterDefeat(void)
 {
     return D_0031D91C;
 }

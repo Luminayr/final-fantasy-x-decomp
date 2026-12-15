@@ -2463,7 +2463,8 @@ typedef struct BtlChr {
     u8 pad380[0x6];
     u16 f386;
     u16 f388;
-    u8 pad38A[0x2];
+    u8 pad38A;
+    u8 extraCommandCount;
     u8 f38C;
     u8 f38D;
     u8 pad38E[0x1];
@@ -2500,7 +2501,8 @@ typedef struct BtlChr {
     u8 f3D6;
     u8 pad3D7[2];
     u8 f3D9;
-    u8 pad3DA[0xC];
+    u16 extraCommands[4];
+    u8 extraCommandPositions[4];
     s8 f3E6[2];
     s8 f3E8[2];
     u8 pad3EA[0x2];
@@ -2721,6 +2723,23 @@ typedef struct AtelPartySnapshot {
     s32 joinedMask;
 } AtelPartySnapshot;
 
+/* Shared by the save inventory, battle drops and menu equipment lists. */
+typedef struct SaveEquipment {
+    u16 h0;
+    u8 b2;
+    u8 b3;
+    u8 b4;
+    u8 b5;
+    u8 b6;
+    u8 b7;
+    u8 b8;
+    u8 b9;
+    u8 bA;
+    u8 slots;
+    u16 fC;
+    u16 fE[4];
+} SaveEquipment;
+
 typedef struct SaveData {
     /* 0x00 */ AtelEventLocation location;
     /* 0x10 */ union {
@@ -2777,8 +2796,7 @@ typedef struct SaveData {
     u8 pad413C[0x420C - 0x413C];
     u8 flag[0x280]; /* DEBT(TYPE): indexed up to 0xFFF by MsGetMonsterCapture */
     u16 bits[8]; /* 0x448C: 128 event bits */
-    u8 flag2[0xD70];
-    u8 pad520C[0x55CC - 0x520C];
+    SaveEquipment equipment[200]; /* 0x449C, also addressed as D_0031D96C */
     PartySlot slot[18]; /* DEBT(TYPE): count from loops (0x12) */
     u8 pad6034[0x634C - 0x6034];
     SaveCharacterName names[18];
@@ -2968,7 +2986,6 @@ typedef struct MsAtelRegistry {
     s32 scriptFlags[8];
 } MsAtelRegistry;
 
-typedef struct Unk1BFED8 { u16 h0; u8 b2; u8 b3; u8 b4; u8 b5; u8 b6; u8 pad7[5]; u16 fC; u16 fE[4]; } Unk1BFED8;
 
 typedef struct Unk314840 {
     V2Vec4 up;
@@ -3348,7 +3365,6 @@ typedef struct W5OffTbl { u16 count; u16 off[1]; } W5OffTbl;
 
 typedef struct W5Bits { s32 w0; s32 w4; u8 b8[8]; u16 bits[6]; } W5Bits; /* 0x1C bytes, array at D_00662EF0 */ /* w0/w4/b8: stat bonuses added by MsGetChrAbilityMap */
 
-typedef struct W5Ent16 { u8 pad0[2]; u8 b2; u8 b3; u8 b4; u8 b5; u8 pad6[0x10]; } W5Ent16; /* 0x16-byte entry */
 
 typedef struct W5Msg { u8 pad0[4]; s16 h4; s16 h6; } W5Msg;
 
@@ -3639,7 +3655,8 @@ typedef struct OfsTbl {
     /* 0x15 */ u8 pad15;
     /* 0x16 */ u8 b16;
     /* 0x17 */ u8 b17;
-    /* 0x18 */ u8 pad18[2];
+    /* 0x18 */ u8 commandGroup;
+    /* 0x19 */ u8 commandOwner;
     /* 0x1A */ u16 h1A;
     /* 0x1C */ u32 flags;
     /* 0x20 */ u8 pad20[2];
@@ -3658,7 +3675,7 @@ typedef struct OfsTbl {
     /* 0x2E */ u8 pad2E[0x58 - 0x2E];
     /* 0x58 */ u8 b58;
     /* 0x59 */ u8 pad59[0x5C - 0x59];
-    /* 0x5C */ u8 b5C;
+    /* 0x5C */ u8 commandOrder;
     /* 0x5D */ u8 b5D;
     /* 0x5E */ u8 pad5E[0x68 - 0x5E];
     /* 0x68 */ u8 b68;

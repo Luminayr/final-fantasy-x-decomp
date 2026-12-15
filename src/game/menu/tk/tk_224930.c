@@ -116,7 +116,7 @@ void func_002249E8(int mode, int arg1)
 
         for (i = 0; i < n34; i++, p++) {
             u16 id = list[i];
-            Unk1BFED8 *w = MsGetSaveWeapon(id, &buf38);
+            SaveEquipment *w = MsGetSaveWeapon(id, &buf38);
 
             if (id != 0) {
                 if (w->b2 == 0 || ((w->b3 >> 1) & 1)) {
@@ -156,7 +156,7 @@ void func_002249E8(int mode, int arg1)
 
         for (i = 0; i < n3C; i++, p++) {
             u16 id = list[i];
-            Unk1BFED8 *w = MsGetSaveWeapon(id, &buf40);
+            SaveEquipment *w = MsGetSaveWeapon(id, &buf40);
 
             if (id != 0) {
                 if (w->b2 == 0 || ((w->b3 >> 1) & 1)) {
@@ -1150,7 +1150,7 @@ void func_00226A40(int a, int b, int c, int d)
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = TOAdpMenuIconWeaponName2(p + 1, (Unk1BFED8 *)a, b, c, d);
+    D_0069384C = TOAdpMenuIconWeaponName2(p + 1, (SaveEquipment *)a, b, c, d);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;

@@ -1082,16 +1082,18 @@ int func_001D1BF0(int a, Sub1C *p) {
     return r;
 }
 
-void MsSortCommand(u16 *p) {
-    u16 *s = (u16 *)btl_ply_win;
-    func_001D1CE0(p, s + 0x2838, 0x14);
-    func_001D1CE0(p + 0x14, s + 0x284C, 8);
-    func_001D1CE0(p + 0x1C, s + 0x2854, 8);
-    func_001D1CE0(p + 0x24, s + 0x285C, 0x18);
-    func_001D1CE0(p + 0x3C, s + 0x2874, 0x18);
-    func_001D1CE0(p + 0x54, s + 0x288C, 0x20);
-    func_001D1CE0(p + 0x74, s + 0x28AC, 0x20);
-    func_001D1CE0(p + 0x94, s + 0x28CC, 0x18);
+void MsSortCommand(BtlPlyWin *window) {
+    /* Row 18 follows the party windows and holds the parallel sort keys. */
+    BtlPlyWin *keys = &btl_ply_win[18];
+
+    func_001D1CE0(window->commands, keys->commands, sizeof(window->commands) / sizeof(u16));
+    func_001D1CE0(window->left, keys->left, sizeof(window->left) / sizeof(u16));
+    func_001D1CE0(window->f38, keys->f38, sizeof(window->f38) / sizeof(u16));
+    func_001D1CE0(window->f48, keys->f48, sizeof(window->f48) / sizeof(u16));
+    func_001D1CE0(window->f78, keys->f78, sizeof(window->f78) / sizeof(u16));
+    func_001D1CE0(window->fA8, keys->fA8, sizeof(window->fA8) / sizeof(u16));
+    func_001D1CE0(window->fE8, keys->fE8, sizeof(window->fE8) / sizeof(u16));
+    func_001D1CE0(window->f128, keys->f128, sizeof(window->f128) / sizeof(u16));
 }
 
 void func_001D1CE0(u16 *src, u16 *dst, int n) {
@@ -1105,7 +1107,7 @@ void func_001D1CE0(u16 *src, u16 *dst, int n) {
         t = k; /* DEBT(FAKE): u16 copy only steers register allocation of the sort loop */
         v = 0x100;
         if (t != 0xFF && (k >> 12) == 3) {
-            v = MsGetRomPlyCommand(k, 0)->b5C;
+            v = MsGetRomPlyCommand(k, 0)->commandOrder;
         }
         dst[i] = v;
     }

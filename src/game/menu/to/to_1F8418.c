@@ -240,7 +240,7 @@ void func_001F8E30(void *draw_list, s32 text_id, s32 x, s32 y, s32 style)
 void *func_001F8ED8(void *list, int id, int x, int y, int d)
 {
     s32 base;
-    Unk1BFED8 *it = MsGetSaveWeapon(id, &base);
+    SaveEquipment *it = MsGetSaveWeapon(id, &base);
     int text = func_001C0040(id);
 
     InvokedFromSelectCursor = list;

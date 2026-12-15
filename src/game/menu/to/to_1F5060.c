@@ -29,7 +29,7 @@ void *func_001F50F8(void *list, int id, int x, int y, int d)
     return func_001F41C0(list, text, x + 0x1D, y, d);
 }
 
-void *TOAdpMenuIconWeaponName2(void *list, Unk1BFED8 *it, int x, int y, int d)
+void *TOAdpMenuIconWeaponName2(void *list, SaveEquipment *it, int x, int y, int d)
 {
     u8 *text = (u8 *)MsWeaponName(it->h0, it->b4, MsGetSaveConfigHiragana(), 0);
     list = TOAddPktMenuIcon(list, x + 0xC, y + 1, it->b5 + it->b4 * 2 + 1);
@@ -43,7 +43,7 @@ void *TOAdpMenuIconWeaponName2(void *list, Unk1BFED8 *it, int x, int y, int d)
 void *func_001F5290(void *list, int id, int x, int y, int d)
 {
     int buf;
-    Unk1BFED8 *it = MsGetSaveWeapon(id, &buf);
+    SaveEquipment *it = MsGetSaveWeapon(id, &buf);
     int y1 = y + 1;
     u8 *text = (u8 *)func_001C0040(id);
 

@@ -120,22 +120,6 @@ typedef struct {
     u16 h32[7][2][8];
 } W5DropTbl;
 
-typedef struct {
-    u16 h0;
-    u8 b2;
-    u8 b3;
-    u8 b4;
-    u8 b5;
-    u8 b6;
-    u8 b7;
-    u8 b8;
-    u8 b9;
-    u8 bA;
-    u8 bB;
-    u16 h0C;
-    u16 h0E[4];
-} W5RecFull;
-
 int func_001DCAD8(int chr_id, W5DropTbl *tbl, BtlChr *c)
 {
     int n = func_001DCA38(c);
@@ -151,7 +135,7 @@ int func_001DCAD8(int chr_id, W5DropTbl *tbl, BtlChr *c)
         int num_abil;
         int slots;
         u16 a;
-        W5RecFull *r = (W5RecFull *)((u8 *)c + (n * 0x16 + 0xFE));
+        SaveEquipment *r = (SaveEquipment *)((u8 *)c + (n * 0x16 + 0xFE));
         u16 *abil_base;
         u16 *abil_tbl;
         int is_ply;
@@ -191,34 +175,34 @@ int func_001DCAD8(int chr_id, W5DropTbl *tbl, BtlChr *c)
         r->bA = tbl->b2F;
         r1 = (brnd(12) & 7) + 1;
         r2 = (brnd(12) & 7) + 1;
-        r->bB = MsCheckRange((tbl->b2D + r1 - 5) / 4, 1, 4);
+        r->slots = MsCheckRange((tbl->b2D + r1 - 5) / 4, 1, 4);
         abil_tbl = abil_base + ((r->b4 << 4) + (r->b5 << 3));
         num_abil = (tbl->b31 + r2 - 5) / 8;
         slots = 0;
         a = abil_tbl[0];
-        if (slots < r->bB) {
+        if (slots < r->slots) {
             if (a != 0) {
-                r->h0E[0] = a;
+                r->fE[0] = a;
                 slots = 1;
             }
         }
         for (; num_abil > 0; num_abil--) {
             int idx;
 
-            if (slots < r->bB) {
+            if (slots < r->slots) {
                 idx = (brnd(13) % 7) + 1;
                 a = abil_tbl[idx];
                 if (a != 0) {
                     int g = func_001DCAA0(a);
 
                     for (i = 0; i < slots; i++) {
-                        if (func_001DCAA0(r->h0E[i]) == g) {
+                        if (func_001DCAA0(r->fE[i]) == g) {
                             a = 0;
                             break;
                         }
                     }
                     if (a != 0) {
-                        r->h0E[slots++] = a;
+                        r->fE[slots++] = a;
                     }
                 }
             } else {
@@ -226,10 +210,10 @@ int func_001DCAD8(int chr_id, W5DropTbl *tbl, BtlChr *c)
             }
         }
         for (; slots < 4; slots++) {
-            r->h0E[slots] = 0xFF;
+            r->fE[slots] = 0xFF;
         }
         r->h0 = MsWeaponNameNum((W5Rec *)r);
-        MsWeaponName(r->h0, r->b4, 0, &r->h0C);
+        MsWeaponName(r->h0, r->b4, 0, &r->fC);
         return 0;
     }
     return -1;
@@ -363,7 +347,7 @@ void MsGetItem(int a0, BtlChr *a1, MonDropData *a2, int a3, int a4) {
 }
 
 s32 func_001DD2D0(s32 arg0, s32 arg1, s32 arg2) {
-    W5Ent16 *var_16;
+    SaveEquipment *var_16;
     s32 temp_2;
     s32 var_5;
 
@@ -375,7 +359,7 @@ s32 func_001DD2D0(s32 arg0, s32 arg1, s32 arg2) {
         }
     } else {
         for (var_5 = 0; var_5 < 0xC8; var_5++) {
-            W5Ent16 *temp_2_2 = &D_0031D96C[var_5];
+            SaveEquipment *temp_2_2 = &D_0031D96C[var_5];
             if (temp_2_2->b2 == 0) {
                 var_16 = temp_2_2;
                 break;
@@ -383,18 +367,18 @@ s32 func_001DD2D0(s32 arg0, s32 arg1, s32 arg2) {
         }
     }
     if (var_16 != NULL) {
-        *(s16 *)var_16->pad0 = arg2;
+        var_16->h0 = arg2;
         var_16->b2 = 1;
         var_16->b3 = 0;
         var_16->b4 = arg1;
         var_16->b5 = 0;
-        var_16->pad6[0] = 0xFF;
-        var_16->pad6[2] = 1;
-        var_16->pad6[3] = 1;
-        var_16->pad6[4] = 0;
-        var_16->pad6[5] = 1;
+        var_16->b6 = 0xFF;
+        var_16->b8 = 1;
+        var_16->b9 = 1;
+        var_16->bA = 0;
+        var_16->slots = 1;
         for (var_5 = 0; var_5 < 4; var_5++) {
-            ((s16 *)&var_16->pad6[8])[var_5] = 0xFF;
+            var_16->fE[var_5] = 0xFF;
         }
         return 0;
     }
@@ -457,7 +441,7 @@ void func_001DD5F8(int idx, W5Buf *buf)
         slot = func_001DCA38(buf);
         if (slot >= 0) {
             u8 *wrom = (u8 *)MsGetExcelData(*(u16 *)(ent + 2), D_00662E08, 0);
-            Unk1BFED8 *w = (Unk1BFED8 *)((u8 *)buf + 0xFE + slot * 0x16);
+            SaveEquipment *w = (SaveEquipment *)((u8 *)buf + 0xFE + slot * 0x16);
             int slots;
             int n;
             int i;
@@ -467,9 +451,9 @@ void func_001DD5F8(int idx, W5Buf *buf)
             w->b4 = wrom[1];
             w->b5 = wrom[2];
             w->b6 = 0xFF;
-            w->pad7[1] = wrom[4];
-            w->pad7[2] = wrom[5];
-            w->pad7[3] = wrom[6];
+            w->b8 = wrom[4];
+            w->b9 = wrom[5];
+            w->bA = wrom[6];
             slots = wrom[7];
             n = 0;
             for (i = 0; i < 4; i++) {
@@ -485,7 +469,7 @@ void func_001DD5F8(int idx, W5Buf *buf)
             if (slots < n) {
                 slots = n;
             }
-            w->pad7[4] = slots;
+            w->slots = slots;
             w->h0 = MsWeaponNameNum(w);
             MsWeaponName(w->h0, w->b4, 0, &w->fC);
         }

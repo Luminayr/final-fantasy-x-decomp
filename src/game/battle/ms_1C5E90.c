@@ -50,13 +50,13 @@ int func_001C5E90(int a, int v, int z) {
             if (sp0 >= 0) {
                 MsRegSEplay(sp0, 0x3A);
             }
-            if (c->pad38A[0] != 0) {
+            if (c->pad38A != 0) {
                 c->f290 = 0;
                 c->fC1E |= 4;
                 c->f2D6 |= 0x100;
                 MsBlowProcess(id, c);
                 MsDamageCheckDeath(id, id, 1, 0);
-                c->pad38A[0] = 0;
+                c->pad38A = 0;
             }
             c->fAA9 = 0;
             D_003193F0 = 6;
@@ -572,7 +572,7 @@ int MsDamageCheckDeath(int a, int b, int c, int d) {
         }
         if (MsGetRamChrMonster(b) != 0 && c == 0) {
             u16 cap;
-            MsSetMonsterCheck(cb->fE, (u16 *)MsGetSaveMonsterDefeat());
+            MsSetMonsterCheck(cb->fE, MsGetSaveMonsterDefeat());
             cap = *(u16 *)&cb->pad395[1];
             if (cb->fA90 != 0) {
                 cb->fA90 = MsMonsterCapture(b, cap);

@@ -30,7 +30,6 @@ extern void func_00265B58(void *);
 
 typedef struct { u32 d[7]; } Blk1C;
 typedef struct { u32 d[0x21]; } Blk84;
-typedef struct { u16 d[0xB]; } Blk16;
 typedef struct { u32 d[0x25]; } Blk94;
 typedef struct { u32 d[8]; } Blk20;
 
@@ -55,14 +54,6 @@ typedef struct {
     u8 pad6034[0x634C - 0x6034];
     u8 name[18][0x14];
 } SaveDataStart2;
-
-typedef struct {
-    u16 h00;
-    u16 h02;
-    u8 b04;
-    u8 pad05[7];
-    u8 b0C[10];
-} WpnStartEnt;
 
 #define SAVE1 ((SaveDataStart1 *)&D_003194D0)
 #define SAVE2 ((SaveDataStart2 *)&D_003194D0)
@@ -101,8 +92,9 @@ void MsSetSaveStartGame(void)
     {
         void *first = 0;
         for (i = 0; i < 0xC8; i++) {
-            WpnStartEnt *dst = &((WpnStartEnt *)D_0031D96C)[i];
-            register void *p __asm__("$4") = MsGetExcelData(i, buf, (s32 *)&str_tbl);
+            SaveEquipment *dst = &D_0031D96C[i];
+            /* DEBT(REG): keep the source in a0 across the equipment copy and name lookup. */
+            register SaveEquipment *p __asm__("$4") = MsGetExcelData(i, buf, (s32 *)&str_tbl);
             if (first == 0) {
                 first = p;
             } else if (first == p) {
@@ -111,10 +103,10 @@ void MsSetSaveStartGame(void)
             if (i >= 0x23 && ((struct { u8 pad[0x50]; s8 f50; } *)&D_003172F0)->f50 == 0) {
                 break;
             }
-            *(Blk16 *)dst = *(Blk16 *)p;
-            if (dst->b04 < 7) {
-                dst->h00 = ((int (*)(void))MsWeaponNameNum)();
-                MsWeaponName(dst->h00, dst->b04, 0, dst->b0C);
+            *dst = *p;
+            if (dst->b4 < 7) {
+                dst->h0 = ((int (*)(void))MsWeaponNameNum)();
+                MsWeaponName(dst->h0, dst->b4, 0, &dst->fC);
             }
         }
     }
@@ -1181,7 +1173,7 @@ void MsSetSaveParam(int id)
         }
     }
     for (i = 0; i < 2; i++) {
-        Unk1BFED8 *w = MsGetSaveWeapon(i == 0 ? p->f2D : p->f2E, 0);
+        SaveEquipment *w = MsGetSaveWeapon(i == 0 ? p->f2D : p->f2E, 0);
 
         if (w != 0) {
             for (j = 0; j < 4; j++) {

@@ -76,8 +76,8 @@ int MsGetCommandTarget(int id, int v, int flag, int d);
 int MsInsertInputCue(int id, int a, int b, int c, int d, int e);
 int MsInsertCommandCue(int id, GsEnt48 *e, int n, int a, int b, int c, int d);
 
-extern Unk1BFED8 D_0031FCEE[8];
-extern Unk1BFED8 D_0031FE9E[8];
+extern SaveEquipment D_0031FCEE[8];
+extern SaveEquipment D_0031FE9E[8];
 extern s32 D_0031FA14;
 int MsSetChrPos(int id, float *pos);
 

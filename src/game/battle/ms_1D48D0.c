@@ -266,15 +266,6 @@ int MsActChangeCommand(int id, int h, int targets) {
     return 0;
 }
 
-typedef struct {
-    u8 pad0[0x38B];
-    u8 f38B;
-    u8 pad38C[0x3DA - 0x38C];
-    u16 h3DA[4];
-    u8 b3E2[4];
-} BtlChr38B;
-
-
 int func_001D5260(int id, int a, int b, int c) {
     int count = 0;
     int i, j;
@@ -288,12 +279,12 @@ int func_001D5260(int id, int a, int b, int c) {
     }
     for (i = 0; i < 0x1F; i++) {
         if ((mask >> i) & 1) {
-            BtlChr38B *chr = (BtlChr38B *)MsGetChr(i);
-            int idx = chr->f38B;
+            BtlChr *chr = MsGetChr(i);
+            int idx = chr->extraCommandCount;
             if (idx < 4) {
-                chr->h3DA[idx] = a;
-                chr->b3E2[idx] = c;
-                chr->f38B++;
+                chr->extraCommands[idx] = a;
+                chr->extraCommandPositions[idx] = c;
+                chr->extraCommandCount++;
                 for (j = 7; c < j; j--) {
                     btl_ply_win[i].left[j] = btl_ply_win[i].left[j - 1];
                 }
@@ -312,14 +303,14 @@ int func_001D53E0(int id, int a, int b) {
 
     for (i = 0; i < 0x1F; i++) {
         if ((mask >> i) & 1) {
-            BtlChr38B *chr = (BtlChr38B *)MsGetChr(i);
+            BtlChr *chr = MsGetChr(i);
             for (j = 0; j < 4; j++) {
-                if (chr->h3DA[j] == a) {
+                if (chr->extraCommands[j] == a) {
                     for (k = j; k < 3; k++) {
-                        chr->h3DA[k] = chr->h3DA[k + 1];
+                        chr->extraCommands[k] = chr->extraCommands[k + 1];
                     }
-                    chr->h3DA[k] = 0xFF;
-                    chr->f38B--;
+                    chr->extraCommands[k] = 0xFF;
+                    chr->extraCommandCount--;
                     for (m = 0; m < 8; m++) {
                         if (btl_ply_win[i].left[m] == a) {
                             for (k = m; k < 7; k++) {

@@ -91,7 +91,7 @@ void func_00237BE0(Task *t)
 
 int func_00237C88(int a0) {
     s32 buf;
-    Unk1BFED8 *p = MsGetSaveWeapon(a0, &buf);
+    SaveEquipment *p = MsGetSaveWeapon(a0, &buf);
     int b4 = p->b4;
     int b5 = p->b5;
     int old1C = TkMenuGetHP(b4);
@@ -121,7 +121,7 @@ int func_00237C88(int a0) {
 
 void func_00237D88(int a0) {
     s32 buf;
-    Unk1BFED8 *p = MsGetSaveWeapon(a0, &buf);
+    SaveEquipment *p = MsGetSaveWeapon(a0, &buf);
     int b5 = p->b5;
     int b4 = p->b4;
 
@@ -449,7 +449,7 @@ void func_00238940(void) {
 void func_00238968(Task *t)
 {
     s32 buf[4];
-    Unk1BFED8 *r;
+    SaveEquipment *r;
     SysEntry *tbl;
 
     D_00694084 = -1;
@@ -645,7 +645,7 @@ again:
             goto again;
         case 4:
             SndSepPlaySimple(0x8000000E);
-            D_00693FF8 = func_001C0598((Unk1BFED8 *)MENU_SHOP(o)->item);
+            D_00693FF8 = func_001C0598((SaveEquipment *)MENU_SHOP(o)->item);
             MsPayGIL(MENU_SHOP(o)->price);
             o->selectionStep = 1;
             *state = 5;
@@ -1224,7 +1224,7 @@ again:
             u8 *msg;
             if (id != 0) {
                 s32 buf;
-                Unk1BFED8 *w = MsGetSaveWeapon(id, &buf);
+                SaveEquipment *w = MsGetSaveWeapon(id, &buf);
                 if (((w->b3 >> 2) & 1) || ((w->b3 >> 3) & 1) || (w->b3 & 1)) {
                     msg = TkMenuMainMes(0x36);
                 } else if (w->b5 != 0) {

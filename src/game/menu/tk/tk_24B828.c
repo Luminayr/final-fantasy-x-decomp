@@ -209,7 +209,7 @@ void func_0024BDF8(void) {
         }
     }
     for (i = 0; i < count; i++, e++) {
-        Unk1BFED8 *w = MsGetSaveWeapon(e->h0, &buf);
+        SaveEquipment *w = MsGetSaveWeapon(e->h0, &buf);
         int c = w->b4;
         if (c < 7) {
             int b = w->b5 != 0;
@@ -241,7 +241,7 @@ int func_0024BF18(void)
     int pos = 0;
 
     for (i = 0; i < count; i++) {
-        Unk1BFED8 *w = MsGetSaveWeapon(table[i].h0, &buf);
+        SaveEquipment *w = MsGetSaveWeapon(table[i].h0, &buf);
         owner[i] = w->b4;
     }
     for (i = 0; i < 7; i++) {
@@ -276,7 +276,7 @@ int func_0024C088(void)
     int pos;
 
     for (i = 0; i < count; i++) {
-        Unk1BFED8 *w = MsGetSaveWeapon(table[i].h0, &buf);
+        SaveEquipment *w = MsGetSaveWeapon(table[i].h0, &buf);
         kind[i] = w->b5 != 0;
     }
     pos = 0;
@@ -373,7 +373,7 @@ void func_0024C458(Task *t) {
 
     if (D_0069BE74 != 0) {
         SysEntry *e = (SysEntry *)0x1D57300;
-        Unk1BFED8 *wpn;
+        SaveEquipment *wpn;
         e += t->selection;
         if (e->h0 != 0 && e->b2 != 0) {
             wpn = MsGetSaveWeapon(e->h0, &buf);
@@ -386,7 +386,7 @@ void func_0024C458(Task *t) {
         func_00226018(D_00326110.x, D_00326110.y, chr);
         if (e->h0 != 0 && e->b2 != 0) {
             int eq;
-            Unk1BFED8 *cur;
+            SaveEquipment *cur;
             if (wpn->b5 != 0) {
                 eq = TkMenuGetArmor(chr);
             } else {

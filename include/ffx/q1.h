@@ -63,7 +63,7 @@ void SaveDataIsScreenClosed(s32 v);
 
 
 
-int func_001C0598(Unk1BFED8 *p);
+int func_001C0598(SaveEquipment *p);
 
 extern s8 D_005661F4;
 
