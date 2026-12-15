@@ -123,7 +123,6 @@ void func_01B11168(CameraInit *a)
         __asm__("" : "+r"(arg1), "+f"(f) : : "memory");
         n->wEC = 0;
         /* DEBT(ORDER): Clear the interpolation phase before storing its target. */
-        __asm__("" : : "m"(n->wEC));
         n->fCC = n->f68 = f;
         /* DEBT(ORDER): Store the target distance before initializing the current distance. */
         func_001D9F08(arg1);
