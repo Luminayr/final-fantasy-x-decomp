@@ -179,9 +179,6 @@ void func_01B00A20(W3Task *t)
     float n[4];
     float m[4];
     float k;
-    int ki;
-    register float *mp __asm__("$3"); /* DEBT(FAKE) */
-    register int ki3 __asm__("$3"); /* DEBT(FAKE) */
 
     t->frame[t->sp].count = D_01B01060;
     t->frame[t->sp].arg1 = D_01B01064;
@@ -191,18 +188,14 @@ void func_01B00A20(W3Task *t)
     VEC3_SUB(n, q, p);
     rcVec3fNormalize((Vec4 *)n);
     k = 14.0f;
-    mp = m;
-    MIPS_MFC1(ki, k);
-    VEC3_SCALE(mp, n, ki);
+    VEC3_SCALE(m, n, k);
     VEC3_SUB(p, p, m);
     k = 18.0f;
-    MIPS_MFC1(ki, k);
-    VEC3_SCALE(mp, n, ki);
+    VEC3_SCALE(m, n, k);
     VEC3_SUB(q, q, m);
     VEC3_SUB(r, q, p);
     k = 0.1f;
-    MIPS_MFC1(ki3, k);
-    VEC3_SCALE(r, r, ki3);
+    VEC3_SCALE(r, r, k);
     o->pos[0] = p[0];
     o->pos[1] = p[1];
     o->pos[2] = p[2];
