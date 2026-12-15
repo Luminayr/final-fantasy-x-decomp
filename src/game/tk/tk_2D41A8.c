@@ -853,16 +853,19 @@ float func_002D5A40(float x0, float y0, float z0, float x1, float y1, float z1, 
     VU0_OP("vaddz.x $vf9, $vf9, $vf9z");
     VU0_SQC2(9, 0, pr);
     if (res[0] >= 0.0f) {
-        VU0_OP("vdiv Q, $vf0w, $vf9x");
-        VU0_OP("vmul.xyz $vf9, $vf7, $vf8");
-        VU0_OP("vaddy.x $vf9, $vf9, $vf9y");
-        VU0_OP("vaddz.x $vf9, $vf9, $vf9z");
-        VU0_OP("vwaitq");
-        VU0_OP("vmulq.x $vf9, $vf9, Q");
-        VU0_OP("vsub.x $vf9, $vf0, $vf9");
-        VU0_OP("vminiw.x $vf9, $vf9, $vf0w");
-        VU0_OP("vmaxx.x $vf9, $vf9, $vf0x");
-        VU0_SQC2(9, 0, pr);
+        __asm__ volatile("vdiv     Q, $vf0w, $vf9x\n"
+                         "vmul.xyz $vf9, $vf7, $vf8\n"
+                         "vaddy.x  $vf9, $vf9, $vf9y\n"
+                         "vaddz.x  $vf9, $vf9, $vf9z\n"
+                         "vwaitq\n"
+                         "vmulq.x  $vf9, $vf9, Q\n"
+                         "vsub.x   $vf9, $vf0, $vf9\n"
+                         "vminiw.x $vf9, $vf9, $vf0w\n"
+                         "vmaxx.x  $vf9, $vf9, $vf0x\n"
+                         "sqc2     $vf9, 0(%0)"
+                         :
+                         : "r"(pr)
+                         : "memory");
         return res[0];
     }
     return 0.0f;

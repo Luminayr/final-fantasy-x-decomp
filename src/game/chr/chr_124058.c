@@ -21,10 +21,10 @@ void func_001243E8(Vec4 *vectors, int count)
         MIPS_ADD(end, count, vectors);
         VU0_LQC2(4, 0, vectors);
         do {
-            VU0_OP("vmul.xyz $vf5, $vf4, $vf4");
-            VU0_OP("vaddy.x $vf5, $vf5, $vf5y");
-            VU0_OP("vaddz.x $vf5, $vf5, $vf5z");
-            VU0_OP("vsqrt Q, $vf5x");
+            __asm__ volatile("vmul.xyz $vf5, $vf4, $vf4\n"
+                             "vaddy.x  $vf5, $vf5, $vf5y\n"
+                             "vaddz.x  $vf5, $vf5, $vf5z\n"
+                             "vsqrt    Q, $vf5x");
             vectors++;
             VU0_OP("vwaitq");
             VU0_OP("vaddq.x $vf5, $vf0, Q");

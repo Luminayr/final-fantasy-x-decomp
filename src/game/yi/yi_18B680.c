@@ -177,27 +177,30 @@ void func_0018BA08(float *dst, u32 *src, int n)
         if (zero != t1) {
             goto case_b;
         }
-        MIPS_NOP();
-        VU0_OP("vsubx.y $vf15, $vf13, $vf13x");
-        VU0_OP("vaddz.y $vf15, $vf13, $vf0z");
-        VU0_OP("vaddy.x $vf15, $vf0, $vf15y");
+        __asm__ volatile("nop\n"
+                         "vsubx.y  $vf15, $vf13, $vf13x\n"
+                         "vaddz.y  $vf15, $vf13, $vf0z\n"
+                         "vaddy.x  $vf15, $vf0, $vf15y");
         if (zero == 0) {
             goto join;
         }
         MIPS_NOP();
     case_g:
-        VU0_OP("vsuby.z $vf15, $vf13, $vf13y");
-        VU0_OP("vaddz.x $vf15, $vf0, $vf15z");
+        __asm__ volatile("vsuby.z  $vf15, $vf13, $vf13y\n"
+                         "vaddz.x  $vf15, $vf0, $vf15z");
         if (zero == 0) {
             goto join;
         }
         MIPS_NOP();
     case_b:
-        VU0_OP("vsubz.x $vf15, $vf13, $vf13z");
-        VU0_OP("vaddz.x $vf15, $vf13, $vf0z");
+        __asm__ volatile("vsubz.x  $vf15, $vf13, $vf13z\n"
+                         "vaddz.x  $vf15, $vf13, $vf0z");
     join:
-        VU0_OP("vmuli.x $vf15, $vf15, I");
-        VU0_SQC2(15, 0, h);
+        __asm__ volatile("vmuli.x  $vf15, $vf15, I\n"
+                         "sqc2     $vf15, 0(%0)"
+                         :
+                         : "r"(h)
+                         : "memory");
         dst[0] = h[0];
         dst[1] = s[0];
         dst[2] = l[0];
@@ -277,30 +280,33 @@ void func_0018BC00(void *dst_p, void *src_p, int n)
         if (zero != t1) {
             goto case_b;
         }
-        MIPS_NOP();
-        VU0_OP("vsuby.x $vf12, $vf4, $vf4y");
-        VU0_OP("vmulq.x $vf12, $vf12, Q");
-        VU0_OP("vaddw.x $vf12, $vf12, $vf1w");
+        __asm__ volatile("nop\n"
+                         "vsuby.x  $vf12, $vf4, $vf4y\n"
+                         "vmulq.x  $vf12, $vf12, Q\n"
+                         "vaddw.x  $vf12, $vf12, $vf1w");
         if (zero == 0) {
             goto join;
         }
         MIPS_NOP();
     case_g:
-        VU0_OP("vsubz.y $vf12, $vf4, $vf4z");
-        VU0_OP("vaddy.x $vf12, $vf0, $vf12y");
-        VU0_OP("vmulq.x $vf12, $vf12, Q");
+        __asm__ volatile("vsubz.y  $vf12, $vf4, $vf4z\n"
+                         "vaddy.x  $vf12, $vf0, $vf12y\n"
+                         "vmulq.x  $vf12, $vf12, Q");
         if (zero == 0) {
             goto join;
         }
         MIPS_NOP();
     case_b:
-        VU0_OP("vsubx.z $vf12, $vf4, $vf4x");
-        VU0_OP("vaddz.x $vf12, $vf0, $vf12z");
-        VU0_OP("vmulq.x $vf12, $vf12, Q");
-        VU0_OP("vaddz.x $vf12, $vf12, $vf1z");
+        __asm__ volatile("vsubx.z  $vf12, $vf4, $vf4x\n"
+                         "vaddz.x  $vf12, $vf0, $vf12z\n"
+                         "vmulq.x  $vf12, $vf12, Q\n"
+                         "vaddz.x  $vf12, $vf12, $vf1z");
     join:
-        VU0_OP("vmulx.x $vf12, $vf12, $vf1x");
-        VU0_SQC2_IN4(12, 0, h, &f0, &f1, &f2);
+        __asm__ volatile("vmulx.x  $vf12, $vf12, $vf1x\n"
+                         "sqc2     $vf12, 0(%0)"
+                         :
+                         : "r"(h), "r"(&f0), "r"(&f1), "r"(&f2)
+                         : "memory");
         dst[0] = h[0];
         dst[1] = s[0];
         dst[2] = m[0];
@@ -547,20 +553,23 @@ int func_0018C468(u32 *dst_p, u32 *src_p, const float *mul_p, const float *add_p
         tmp[1] = (*src >> 8) & 0xFF;
         tmp[2] = (*src >> 16) & 0xFF;
         tmp[3] = 0;
-        VU0_LQC2(16, 0, tmp);
-        VU0_OP("vitof0.xyz $vf16, $vf16");
-        VU0_OP("vmulax.xyz ACC, $vf4, $vf16x");
-        VU0_OP("vmadday.xyz ACC, $vf5, $vf16y");
-        VU0_OP("vmaddz.xyz $vf16, $vf6, $vf16z");
-        VU0_OP("vmul.xyz $vf16, $vf16, $vf13");
-        VU0_OP("vadd.xyz $vf16, $vf16, $vf14");
-        VU0_OP("vmulax.xyz ACC, $vf8, $vf16x");
-        VU0_OP("vmadday.xyz ACC, $vf9, $vf16y");
-        VU0_OP("vmaddz.xyz $vf16, $vf10, $vf16z");
-        VU0_OP("vmaxx.xyz $vf16, $vf16, $vf0x");
-        VU0_OP("vminiy.xyz $vf16, $vf16, $vf12y");
-        VU0_OP("vftoi0.xyzw $vf16, $vf16");
-        VU0_SQC2(16, 0, tmp);
+        __asm__ volatile("lqc2     $vf16, 0(%0)\n"
+                         "vitof0.xyz $vf16, $vf16\n"
+                         "vmulax.xyz ACC, $vf4, $vf16x\n"
+                         "vmadday.xyz ACC, $vf5, $vf16y\n"
+                         "vmaddz.xyz $vf16, $vf6, $vf16z\n"
+                         "vmul.xyz $vf16, $vf16, $vf13\n"
+                         "vadd.xyz $vf16, $vf16, $vf14\n"
+                         "vmulax.xyz ACC, $vf8, $vf16x\n"
+                         "vmadday.xyz ACC, $vf9, $vf16y\n"
+                         "vmaddz.xyz $vf16, $vf10, $vf16z\n"
+                         "vmaxx.xyz $vf16, $vf16, $vf0x\n"
+                         "vminiy.xyz $vf16, $vf16, $vf12y\n"
+                         "vftoi0.xyzw $vf16, $vf16\n"
+                         "sqc2     $vf16, 0(%0)"
+                         :
+                         : "r"(tmp)
+                         : "memory");
         *dst = (tmp[0] & 0xFF) | (*src & 0xFF000000) | (((tmp[2] << 16) & 0xFF0000) | ((tmp[1] << 8) & 0xFF00));
         src++;
         dst++;
@@ -773,62 +782,65 @@ void func_0018CB90(Sys597F00 *sys)
             }
             /* DEBT(REG): boost src priority over k for t0/t1 global-alloc tie */
             __asm__("" :: "r"(src), "r"(src), "r"(src), "r"(src), "r"(src), "r"(src), "r"(src), "r"(src));
-            VU0_LQC2(16, 0x0, buf);
-            VU0_LQC2(17, 0x10, buf);
-            VU0_LQC2(18, 0x20, buf);
-            VU0_LQC2(19, 0x30, buf);
-            VU0_OP("vitof0.xyz $vf16, $vf16");
-            VU0_OP("vitof0.xyz $vf17, $vf17");
-            VU0_OP("vitof0.xyz $vf18, $vf18");
-            VU0_OP("vitof0.xyz $vf19, $vf19");
-            VU0_OP("vmulax.xyz ACC, $vf4, $vf16x");
-            VU0_OP("vmadday.xyz ACC, $vf5, $vf16y");
-            VU0_OP("vmaddz.xyz $vf16, $vf6, $vf16z");
-            VU0_OP("vmulax.xyz ACC, $vf4, $vf17x");
-            VU0_OP("vmadday.xyz ACC, $vf5, $vf17y");
-            VU0_OP("vmaddz.xyz $vf17, $vf6, $vf17z");
-            VU0_OP("vmulax.xyz ACC, $vf4, $vf18x");
-            VU0_OP("vmadday.xyz ACC, $vf5, $vf18y");
-            VU0_OP("vmaddz.xyz $vf18, $vf6, $vf18z");
-            VU0_OP("vmulax.xyz ACC, $vf4, $vf19x");
-            VU0_OP("vmadday.xyz ACC, $vf5, $vf19y");
-            VU0_OP("vmaddz.xyz $vf19, $vf6, $vf19z");
-            VU0_OP("vmul.xyz $vf16, $vf16, $vf13");
-            VU0_OP("vmul.xyz $vf17, $vf17, $vf13");
-            VU0_OP("vmul.xyz $vf18, $vf18, $vf13");
-            VU0_OP("vmul.xyz $vf19, $vf19, $vf13");
-            VU0_OP("vadd.xyz $vf16, $vf16, $vf14");
-            VU0_OP("vadd.xyz $vf17, $vf17, $vf14");
-            VU0_OP("vadd.xyz $vf18, $vf18, $vf14");
-            VU0_OP("vadd.xyz $vf19, $vf19, $vf14");
-            VU0_OP("vmulax.xyz ACC, $vf8, $vf16x");
-            VU0_OP("vmadday.xyz ACC, $vf9, $vf16y");
-            VU0_OP("vmaddz.xyz $vf16, $vf10, $vf16z");
-            VU0_OP("vmulax.xyz ACC, $vf8, $vf17x");
-            VU0_OP("vmadday.xyz ACC, $vf9, $vf17y");
-            VU0_OP("vmaddz.xyz $vf17, $vf10, $vf17z");
-            VU0_OP("vmulax.xyz ACC, $vf8, $vf18x");
-            VU0_OP("vmadday.xyz ACC, $vf9, $vf18y");
-            VU0_OP("vmaddz.xyz $vf18, $vf10, $vf18z");
-            VU0_OP("vmulax.xyz ACC, $vf8, $vf19x");
-            VU0_OP("vmadday.xyz ACC, $vf9, $vf19y");
-            VU0_OP("vmaddz.xyz $vf19, $vf10, $vf19z");
-            VU0_OP("vmaxx.xyz $vf16, $vf16, $vf0x");
-            VU0_OP("vmaxx.xyz $vf17, $vf17, $vf0x");
-            VU0_OP("vmaxx.xyz $vf18, $vf18, $vf0x");
-            VU0_OP("vmaxx.xyz $vf19, $vf19, $vf0x");
-            VU0_OP("vminiy.xyz $vf16, $vf16, $vf12y");
-            VU0_OP("vminiy.xyz $vf17, $vf17, $vf12y");
-            VU0_OP("vminiy.xyz $vf18, $vf18, $vf12y");
-            VU0_OP("vminiy.xyz $vf19, $vf19, $vf12y");
-            VU0_OP("vftoi0.xyz $vf16, $vf16");
-            VU0_OP("vftoi0.xyz $vf17, $vf17");
-            VU0_OP("vftoi0.xyz $vf18, $vf18");
-            VU0_OP("vftoi0.xyz $vf19, $vf19");
-            VU0_SQC2(16, 0x0, buf);
-            VU0_SQC2(17, 0x10, buf);
-            VU0_SQC2(18, 0x20, buf);
-            VU0_SQC2(19, 0x30, buf);
+            __asm__ volatile("lqc2     $vf16, 0x0(%0)\n"
+                             "lqc2     $vf17, 0x10(%0)\n"
+                             "lqc2     $vf18, 0x20(%0)\n"
+                             "lqc2     $vf19, 0x30(%0)\n"
+                             "vitof0.xyz $vf16, $vf16\n"
+                             "vitof0.xyz $vf17, $vf17\n"
+                             "vitof0.xyz $vf18, $vf18\n"
+                             "vitof0.xyz $vf19, $vf19\n"
+                             "vmulax.xyz ACC, $vf4, $vf16x\n"
+                             "vmadday.xyz ACC, $vf5, $vf16y\n"
+                             "vmaddz.xyz $vf16, $vf6, $vf16z\n"
+                             "vmulax.xyz ACC, $vf4, $vf17x\n"
+                             "vmadday.xyz ACC, $vf5, $vf17y\n"
+                             "vmaddz.xyz $vf17, $vf6, $vf17z\n"
+                             "vmulax.xyz ACC, $vf4, $vf18x\n"
+                             "vmadday.xyz ACC, $vf5, $vf18y\n"
+                             "vmaddz.xyz $vf18, $vf6, $vf18z\n"
+                             "vmulax.xyz ACC, $vf4, $vf19x\n"
+                             "vmadday.xyz ACC, $vf5, $vf19y\n"
+                             "vmaddz.xyz $vf19, $vf6, $vf19z\n"
+                             "vmul.xyz $vf16, $vf16, $vf13\n"
+                             "vmul.xyz $vf17, $vf17, $vf13\n"
+                             "vmul.xyz $vf18, $vf18, $vf13\n"
+                             "vmul.xyz $vf19, $vf19, $vf13\n"
+                             "vadd.xyz $vf16, $vf16, $vf14\n"
+                             "vadd.xyz $vf17, $vf17, $vf14\n"
+                             "vadd.xyz $vf18, $vf18, $vf14\n"
+                             "vadd.xyz $vf19, $vf19, $vf14\n"
+                             "vmulax.xyz ACC, $vf8, $vf16x\n"
+                             "vmadday.xyz ACC, $vf9, $vf16y\n"
+                             "vmaddz.xyz $vf16, $vf10, $vf16z\n"
+                             "vmulax.xyz ACC, $vf8, $vf17x\n"
+                             "vmadday.xyz ACC, $vf9, $vf17y\n"
+                             "vmaddz.xyz $vf17, $vf10, $vf17z\n"
+                             "vmulax.xyz ACC, $vf8, $vf18x\n"
+                             "vmadday.xyz ACC, $vf9, $vf18y\n"
+                             "vmaddz.xyz $vf18, $vf10, $vf18z\n"
+                             "vmulax.xyz ACC, $vf8, $vf19x\n"
+                             "vmadday.xyz ACC, $vf9, $vf19y\n"
+                             "vmaddz.xyz $vf19, $vf10, $vf19z\n"
+                             "vmaxx.xyz $vf16, $vf16, $vf0x\n"
+                             "vmaxx.xyz $vf17, $vf17, $vf0x\n"
+                             "vmaxx.xyz $vf18, $vf18, $vf0x\n"
+                             "vmaxx.xyz $vf19, $vf19, $vf0x\n"
+                             "vminiy.xyz $vf16, $vf16, $vf12y\n"
+                             "vminiy.xyz $vf17, $vf17, $vf12y\n"
+                             "vminiy.xyz $vf18, $vf18, $vf12y\n"
+                             "vminiy.xyz $vf19, $vf19, $vf12y\n"
+                             "vftoi0.xyz $vf16, $vf16\n"
+                             "vftoi0.xyz $vf17, $vf17\n"
+                             "vftoi0.xyz $vf18, $vf18\n"
+                             "vftoi0.xyz $vf19, $vf19\n"
+                             "sqc2     $vf16, 0x0(%0)\n"
+                             "sqc2     $vf17, 0x10(%0)\n"
+                             "sqc2     $vf18, 0x20(%0)\n"
+                             "sqc2     $vf19, 0x30(%0)"
+                             :
+                             : "r"(buf)
+                             : "memory");
             for (k = 0; k < 4; k++) {
                 volatile s32 *q = buf[k];
                 *dst++ = (q[0] & 0xFF) | ((q[3] << 24) & 0xFF000000) | (((q[2] << 16) & 0xFF0000) | ((q[1] << 8) & 0xFF00));

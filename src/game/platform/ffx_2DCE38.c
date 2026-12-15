@@ -10,11 +10,14 @@ void func_002DCE38(void *dst, const void *left, const void *right)
     register int columns __asm__("$7"); /* DEBT(REG): columns in $7 holds the number of matrix columns remaining to transform. */
     register int zero __asm__("$0"); /* DEBT(REG): zero in $0 holds the architectural zero used by the counted loop branch. */
 
-    VU0_LQC2(4, 0, left);
-    VU0_LQC2(5, 0x10, left);
-    VU0_LQC2(6, 0x20, left);
-    VU0_LQC2(7, 0x30, left);
-    MIPS_ADDIU0(columns, 4);
+    __asm__ volatile("lqc2     $vf4, 0(%1)\n"
+                     "lqc2     $vf5, 0x10(%1)\n"
+                     "lqc2     $vf6, 0x20(%1)\n"
+                     "lqc2     $vf7, 0x30(%1)\n"
+                     "addiu    %0, $0, 4"
+                     : "=r"(columns)
+                     : "r"(left)
+                     : "memory");
     do {
         VU0_LQC2(8, 0, right);
         VU0_OP("vmulax.xyzw ACC, $vf4, $vf8x");

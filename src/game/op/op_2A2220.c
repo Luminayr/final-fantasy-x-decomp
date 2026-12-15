@@ -196,15 +196,20 @@ void func_002A2558(Chr *a0, int a1, s32 a2)
         /* DEBT(ORDER): Keep cmax live here to preserve instruction scheduling. */
         __asm__("" : "+r"(cmax));
         cscale = 0x3C000000U;
-        VU0_CTC2_NI(21, cmax);
-        VU0_QMTC2_NI(29, cscale);
+        __asm__ volatile("ctc2.ni  %0, $vi21\n"
+                         "qmtc2.ni %1, $vf29"
+                         :
+                         : "r"(cmax), "r"(cscale));
     }
-    VU0_LQC2(31, 0, vp);
-    VU0_OP("vmulx.xyzw $vf31, $vf31, $vf29x");
-    VU0_OP("vsub.xyzw $vf30, $vf0, $vf0");
-    VU0_OP("vminii.xyzw $vf31, $vf31, I");
-    VU0_OP("vmax.xyzw $vf31, $vf31, $vf30");
-    VU0_SQC2(31, 0, vp);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "vmulx.xyzw $vf31, $vf31, $vf29x\n"
+                     "vsub.xyzw $vf30, $vf0, $vf0\n"
+                     "vminii.xyzw $vf31, $vf31, I\n"
+                     "vmax.xyzw $vf31, $vf31, $vf30\n"
+                     "sqc2     $vf31, 0(%0)"
+                     :
+                     : "r"(vp)
+                     : "memory");
     Ch_SetShadeCol(a0, vec[0], vec[1], vec[2], 0);
     func_00110540(a0, vec[3], 0);
     if (a2 != 0 && h0e < 0x20) {
@@ -245,15 +250,20 @@ void func_002A26B0(Chr *a0, int a1, s32 a2)
         u32 cmax = 0x437F0000U;
         /* DEBT(REG): Keep the scale bits in v1 during color conversion. */
         register u32 cscale __asm__("$3") = 0x3C000000U;
-        VU0_CTC2_NI(21, cmax);
-        VU0_QMTC2_NI(29, cscale);
+        __asm__ volatile("ctc2.ni  %0, $vi21\n"
+                         "qmtc2.ni %1, $vf29"
+                         :
+                         : "r"(cmax), "r"(cscale));
     }
-    VU0_LQC2(31, 0, vp);
-    VU0_OP("vmulx.xyzw $vf31, $vf31, $vf29x");
-    VU0_OP("vsub.xyzw $vf30, $vf0, $vf0");
-    VU0_OP("vminii.xyzw $vf31, $vf31, I");
-    VU0_OP("vmax.xyzw $vf31, $vf31, $vf30");
-    VU0_SQC2(31, 0, vp);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "vmulx.xyzw $vf31, $vf31, $vf29x\n"
+                     "vsub.xyzw $vf30, $vf0, $vf0\n"
+                     "vminii.xyzw $vf31, $vf31, I\n"
+                     "vmax.xyzw $vf31, $vf31, $vf30\n"
+                     "sqc2     $vf31, 0(%0)"
+                     :
+                     : "r"(vp)
+                     : "memory");
     if (a2 != 0 && h0e < 0x20) {
         h = MsGetWeaponHandle(h0e, 0);
         if (h != 0) {

@@ -314,12 +314,18 @@ void func_001A0308(RcefMainCtx *ctx)
 
     if (cur == 0) {
         Vec4 *src = &ctx->color.start;
-        VU0_LQC2(31, 0, src);
-        VU0_SQC2(31, 0, col);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "sqc2     $vf31, 0(%1)"
+                         :
+                         : "r"(src), "r"(col)
+                         : "memory");
     } else if (cur == ctx->color.duration) {
         Vec4 *src = &ctx->color.end;
-        VU0_LQC2(31, 0, src);
-        VU0_SQC2(31, 0, col);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "sqc2     $vf31, 0(%1)"
+                         :
+                         : "r"(src), "r"(col)
+                         : "memory");
     } else {
         Vec4 *pE0 = &ctx->color.end;
         register Vec4 *pD0 __asm__("$2") = &ctx->color.start; /* DEBT(REG): pD0 in $2 holds the starting vector of the transition. */

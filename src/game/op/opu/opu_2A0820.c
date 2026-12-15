@@ -860,8 +860,11 @@ u16 *func_002A1C90(ScriptThread *th, u16 *instruction)
         VU0_OP("vmulw.xyz $vf31, $vf31, $vf31w");
         VU0_OP("vmuli.xyz $vf31, $vf31, I");
         s1->result.words[3] = 0x43000000;
-        VU0_LQC2(30, 0, s1);
-        VU0_OP("vmove.w $vf31, $vf30");
+        __asm__ volatile("lqc2     $vf30, 0(%0)\n"
+                         "vmove.w  $vf31, $vf30"
+                         :
+                         : "r"(s1)
+                         : "memory");
         s0 += 2;
         break;
     case 2:
@@ -869,8 +872,11 @@ u16 *func_002A1C90(ScriptThread *th, u16 *instruction)
         s1->result.words[1] = s0[2];
         s1->result.words[2] = s0[3];
         s1->result.words[3] = s0[4];
-        VU0_LQC2(31, 0, s1);
-        VU0_OP("vitof0.xyzw $vf31, $vf31");
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "vitof0.xyzw $vf31, $vf31"
+                         :
+                         : "r"(s1)
+                         : "memory");
         s0 += 5;
         break;
     case 3:
@@ -887,20 +893,25 @@ u16 *func_002A1C90(ScriptThread *th, u16 *instruction)
         s1->result.words[1] = sub->data.draw.color.channel[1];
         s1->result.words[2] = sub->data.draw.color.channel[2];
         s1->result.words[3] = s0[1];
-        VU0_LQC2(31, 0, s1);
-        VU0_OP("vitof0.xyzw $vf31, $vf31");
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "vitof0.xyzw $vf31, $vf31"
+                         :
+                         : "r"(s1)
+                         : "memory");
         s0 += 2;
         break;
     }
 
-    VU0_CTC2_NI(21, 0x437F0000);
-    VU0_OP("vsub.xyzw $vf30, $vf0, $vf0");
-    VU0_OP("vminii.xyzw $vf31, $vf31, I");
-    VU0_OP("vmax.xyzw $vf31, $vf31, $vf30");
-    VU0_OP("vftoi0.xyzw $vf31, $vf31");
-    VU0_QMFC2_NI(rgba, 31);
-    MMI_OP2Z("ppach", rgba, rgba);
-    MMI_OP2Z("ppacb", rgba, rgba);
+    __asm__ volatile("ctc2.ni  %1, $vi21\n"
+                     "vsub.xyzw $vf30, $vf0, $vf0\n"
+                     "vminii.xyzw $vf31, $vf31, I\n"
+                     "vmax.xyzw $vf31, $vf31, $vf30\n"
+                     "vftoi0.xyzw $vf31, $vf31\n"
+                     "qmfc2.ni %0, $vf31\n"
+                     "ppach    %0, $0, %0\n"
+                     "ppacb    %0, $0, %0"
+                     : "=r"(rgba)
+                     : "r"(0x437F0000));
     sub->data.draw.color.word = rgba;
     return (u16 *)s0;
 }

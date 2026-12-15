@@ -152,8 +152,11 @@ void MsCameraProcess(void)
                 switch (area->b02) {
                 case 1:
                     rec->f6C = 0.0f;
-                    MMI_COPY_LQ_T0(rec->v50, area->v30);
-                    MMI_COPY_SQ_T0_SRC(rec->v50, area->v30);
+                    __asm__ volatile("lq       $8, 0(%1)\n"
+                                     "sq       $8, 0(%0)"
+                                     :
+                                     : "r"(rec->v50), "r"(area->v30)
+                                     : "$8", "memory");
                     break;
                 case 7:
                     rec->b4 = 0;

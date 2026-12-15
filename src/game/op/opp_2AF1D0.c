@@ -883,24 +883,35 @@ void func_002B0400(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Scrip
             u32 v0;
             u_long128 q;
 
-            VU0_LQC2(30, 0x90, t);
-            VU0_SQC2(30, 0x0, positions);
+            __asm__ volatile("lqc2     $vf30, 0x90(%0)\n"
+                             "sqc2     $vf30, 0x0(%1)"
+                             :
+                             : "r"(t), "r"(positions)
+                             : "memory");
             v0 = *(u32 *)&t->params[1].w;
             VU0_QMTC2_NI(28, v0);
             v0 = 0x3D800000;
-            VU0_QMTC2_NI(26, v0);
-            VU0_OP("vmulx.x $vf28, $vf28, $vf26x");
-            VU0_QMFC2_NI(v0, 28);
+            __asm__ volatile("qmtc2.ni %0, $vf26\n"
+                             "vmulx.x  $vf28, $vf28, $vf26x"
+                             :
+                             : "r"(v0));
+            __asm__ volatile("qmfc2.ni %0, $vf28"
+                             : "=r"(v0));
             *(u32 *)&positions->w = v0;
             v0 = t->data.draw.color.word;
-            MMI_OP2Z("pextlb", q, v0);
-            MMI_OP2Z("pextlh", q, q);
-            VU0_QMTC2_NI(31, q);
-            VU0_OP("vitof0.xyzw $vf31, $vf31");
+            __asm__ volatile("pextlb   %0, $0, %1\n"
+                             "pextlh   %0, $0, %0\n"
+                             "qmtc2.ni %0, $vf31\n"
+                             "vitof0.xyzw $vf31, $vf31"
+                             : "=r"(q)
+                             : "r"(v0));
             v0 = 0x3C800000;
-            VU0_QMTC2_NI(30, v0);
-            VU0_OP("vmulx.xyzw $vf31, $vf31, $vf30x");
-            VU0_SQC2(31, 0x0, colors);
+            __asm__ volatile("qmtc2.ni %0, $vf30\n"
+                             "vmulx.xyzw $vf31, $vf31, $vf30x\n"
+                             "sqc2     $vf31, 0x0(%1)"
+                             :
+                             : "r"(v0), "r"(colors)
+                             : "memory");
         }
         colors++;
         positions++;
@@ -1167,30 +1178,43 @@ void func_002B0DC8(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Scrip
             register u32 v1 __asm__("$3"); /* DEBT(REG): load the intensity bits through v1 */
             register u_long128 q __asm__("$2"); /* DEBT(REG): unpack the colour channels in v0 */
 
-            VU0_LQC2(30, 0x90, t);
-            VU0_SQC2(30, 0x0, positions);
+            __asm__ volatile("lqc2     $vf30, 0x90(%0)\n"
+                             "sqc2     $vf30, 0x0(%1)"
+                             :
+                             : "r"(t), "r"(positions)
+                             : "memory");
             v0 = *(u32 *)&t->params[1].w;
             VU0_QMTC2_NI(28, v0);
             v0 = 0x3D800000;
-            VU0_QMTC2_NI(26, v0);
-            VU0_OP("vmulx.x $vf28, $vf28, $vf26x");
-            VU0_QMFC2_NI(v0, 28);
+            __asm__ volatile("qmtc2.ni %0, $vf26\n"
+                             "vmulx.x  $vf28, $vf28, $vf26x"
+                             :
+                             : "r"(v0));
+            __asm__ volatile("qmfc2.ni %0, $vf28"
+                             : "=r"(v0));
             *(u32 *)&positions->w = v0;
             v0 = t->data.draw.color.word;
-            MMI_OP2Z("pextlb", q, v0);
-            MMI_OP2Z("pextlh", q, q);
-            VU0_QMTC2_NI(31, q);
+            __asm__ volatile("pextlb   %0, $0, %1\n"
+                             "pextlh   %0, $0, %0\n"
+                             "qmtc2.ni %0, $vf31"
+                             : "=r"(q)
+                             : "r"(v0));
             v1 = *(u32 *)&t->params[0].w;
-            VU0_QMTC2_NI(29, v1);
-            VU0_OP("vitof0.xyzw $vf31, $vf31");
+            __asm__ volatile("qmtc2.ni %0, $vf29\n"
+                             "vitof0.xyzw $vf31, $vf31"
+                             :
+                             : "r"(v1));
             v0 = 0x3B800000;
             VU0_QMTC2_NI(30, v0);
             v1 = 0x38000000;
-            VU0_QMTC2_NI(28, v1);
-            VU0_OP("vmulx.w $vf31, $vf31, $vf30x");
-            VU0_OP("vmulx.xyz $vf31, $vf31, $vf29x");
-            VU0_OP("vmulx.xyz $vf31, $vf31, $vf28x");
-            VU0_SQC2(31, 0x0, colors);
+            __asm__ volatile("qmtc2.ni %0, $vf28\n"
+                             "vmulx.w  $vf31, $vf31, $vf30x\n"
+                             "vmulx.xyz $vf31, $vf31, $vf29x\n"
+                             "vmulx.xyz $vf31, $vf31, $vf28x\n"
+                             "sqc2     $vf31, 0x0(%1)"
+                             :
+                             : "r"(v1), "r"(colors)
+                             : "memory");
         }
         colors++;
         positions++;

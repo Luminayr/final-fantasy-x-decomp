@@ -865,26 +865,35 @@ void func_001A3A40(s32 id, float *src, float *dst)
         float f;
         func_002DD0C0(dst, src);
         f = s[0];
-        MIPS_MFC1(k0, f);
-        VU0_LQC2(31, 0, dst);
-        VU0_QMTC2_NI(30, k0);
-        VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-        VU0_SQC2(31, 0, dst);
+        __asm__ volatile("mfc1     %0, %1\n"
+                         "lqc2     $vf31, 0(%2)\n"
+                         "qmtc2.ni %0, $vf30\n"
+                         "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                         "sqc2     $vf31, 0(%2)"
+                         : "=&r"(k0)
+                         : "f"(f), "r"(dst)
+                         : "memory");
         f = s[1];
         p1 = dst + 4;
         __asm__("" : "+r"(p1) : "f"(f)); /* DEBT(ORDER): load the Y scale before advancing to the second row. */
-        MIPS_MFC1(k1, f);
-        VU0_LQC2(31, 0, p1);
-        VU0_QMTC2_NI(30, k1);
-        VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-        VU0_SQC2(31, 0, p1);
+        __asm__ volatile("mfc1     %0, %1\n"
+                         "lqc2     $vf31, 0(%2)\n"
+                         "qmtc2.ni %0, $vf30\n"
+                         "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                         "sqc2     $vf31, 0(%2)"
+                         : "=&r"(k1)
+                         : "f"(f), "r"(p1)
+                         : "memory");
         f = s[2];
         p2 = dst + 8;
-        MIPS_MFC1(k0, f);
-        VU0_LQC2(31, 0, p2);
-        VU0_QMTC2_NI(30, k0);
-        VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-        VU0_SQC2(31, 0, p2);
+        __asm__ volatile("mfc1     %0, %1\n"
+                         "lqc2     $vf31, 0(%2)\n"
+                         "qmtc2.ni %0, $vf30\n"
+                         "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                         "sqc2     $vf31, 0(%2)"
+                         : "=&r"(k0)
+                         : "f"(f), "r"(p2)
+                         : "memory");
         Ch_SetOrgMatrix(c, dst);
     } else {
         int k0;
@@ -895,11 +904,14 @@ void func_001A3A40(s32 id, float *src, float *dst)
         float *d = D_0065FD80;
         func_002DD0C0(d, src);
         f = s[0];
-        MIPS_MFC1(k1, f);
-        VU0_LQC2(31, 0, d);
-        VU0_QMTC2_NI(30, k1);
-        VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-        VU0_SQC2(31, 0, d);
+        __asm__ volatile("mfc1     %0, %1\n"
+                         "lqc2     $vf31, 0(%2)\n"
+                         "qmtc2.ni %0, $vf30\n"
+                         "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                         "sqc2     $vf31, 0(%2)"
+                         : "=&r"(k1)
+                         : "f"(f), "r"(d)
+                         : "memory");
         f = s[1];
         p1 = d + 4;
         __asm__("" : "+r"(p1) : "f"(f)); /* DEBT(ORDER): load the Y scale before advancing to the second row. */
@@ -910,11 +922,14 @@ void func_001A3A40(s32 id, float *src, float *dst)
         VU0_SQC2(31, 0, p1);
         f = s[2];
         p2 = d + 8;
-        MIPS_MFC1(k0, f);
-        VU0_LQC2(31, 0, p2);
-        VU0_QMTC2_NI(30, k0);
-        VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-        VU0_SQC2(31, 0, p2);
+        __asm__ volatile("mfc1     %0, %1\n"
+                         "lqc2     $vf31, 0(%2)\n"
+                         "qmtc2.ni %0, $vf30\n"
+                         "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                         "sqc2     $vf31, 0(%2)"
+                         : "=&r"(k0)
+                         : "f"(f), "r"(p2)
+                         : "memory");
         Ch_SetOrgMatrix(c, d);
     }
 }
@@ -1131,10 +1146,13 @@ void func_001A40E0(int a, int b, float *out)
     func_001072F8(c, i, m1);
     p = m0 + 12;
     q = m1 + 12;
-    VU0_LQC2(31, 0, p);
-    VU0_LQC2(30, 0, q);
-    VU0_OP("vsub.xyz $vf31, $vf31, $vf30");
-    VU0_SQC2(31, 0, out);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "lqc2     $vf30, 0(%1)\n"
+                     "vsub.xyz $vf31, $vf31, $vf30\n"
+                     "sqc2     $vf31, 0(%2)"
+                     :
+                     : "r"(p), "r"(q), "r"(out)
+                     : "memory");
     k = 10.0f;
     MIPS_MFC1(ki, k);
     VU0_LQC2(31, 0, out);

@@ -26,8 +26,10 @@ char *func_002F032C(char *dst, const char *src)
             u_long128 first = *(const u_long128 *)dst;
             register const u_long128 *cursor __asm__("$6"); /* DEBT(REG): cursor in $6 holds the advancing scan address. */
 
-            MMI_OP3V("pcpyld", quadOnes, ones, ones);
-            MMI_OP3V("pcpyld", quadHighBits, highBits, highBits);
+            __asm__ volatile("pcpyld   %0, %2, %2\n"
+                             "pcpyld   %1, %3, %3"
+                             : "=&r"(quadOnes), "=r"(quadHighBits)
+                             : "r"(ones), "r"(highBits));
             {
                 register unsigned long found __asm__("$3"); /* DEBT(REG): found in $3 holds the folded zero-byte mask that identifies the last destination block. */
                 u_long128 difference, inverse __asm__("$2"); /* DEBT(REG): inverse in $2 holds the complemented input used to discard false byte matches. */

@@ -888,9 +888,12 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
         register u8 b __asm__("$3") = sub->flags.mode; /* DEBT(REG): keep the selector in v1 across the sine table address load */
 
         ang = *(u32 *)&sub->params[1].xyz[2];
-        VU0_QMTC2_NI(31, ang);
-        VU0_OP("vftoi0.xyzw $vf31, $vf31");
-        VU0_QMFC2_NI(ang, 31);
+        __asm__ volatile("qmtc2.ni %0, $vf31\n"
+                         "vftoi0.xyzw $vf31, $vf31"
+                         :
+                         : "r"(ang));
+        __asm__ volatile("qmfc2.ni %0, $vf31"
+                         : "=r"(ang));
         ang &= 0xFFF;
         {
             float *sin_tbl;
@@ -968,12 +971,15 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
                 MIPS_MFC1(fraction, f);
                 VU0_QMTC2_NI(26, fraction);
                 scale = 0x41800000;
-                VU0_QMTC2_NI(27, scale);
-                VU0_OP("vsub.xyz $vf31, $vf25, $vf24");
-                VU0_OP("vmulx.xyz $vf31, $vf31, $vf26x");
-                VU0_OP("vadd.xyz $vf31, $vf31, $vf24");
-                VU0_OP("vmulx.xyz $vf31, $vf31, $vf27x");
-                VU0_SQC2(31, 0x40, sub);
+                __asm__ volatile("qmtc2.ni %0, $vf27\n"
+                                 "vsub.xyz $vf31, $vf25, $vf24\n"
+                                 "vmulx.xyz $vf31, $vf31, $vf26x\n"
+                                 "vadd.xyz $vf31, $vf31, $vf24\n"
+                                 "vmulx.xyz $vf31, $vf31, $vf27x\n"
+                                 "sqc2     $vf31, 0x40(%1)"
+                                 :
+                                 : "r"(scale), "r"(sub)
+                                 : "memory");
             }
         }
         pc += 4;

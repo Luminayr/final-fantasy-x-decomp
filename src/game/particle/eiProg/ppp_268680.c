@@ -278,11 +278,14 @@ void pppFpSetRotMatrix(Slot80 *slot, int order) {
     f0 = slot->pose.scale[0];
     __asm__ volatile("" : "+f"(f0)); /* DEBT(ORDER): load scale before computing the row address */
     m = D_006A3930;
-    MIPS_MFC1(v3, f0);
-    VU0_QMTC2_NI(9, v3);
-    VU0_LQC2(10, 0, m);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, m);
+    __asm__ volatile("mfc1     %0, %1\n"
+                     "qmtc2.ni %0, $vf9\n"
+                     "lqc2     $vf10, 0(%2)\n"
+                     "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                     "sqc2     $vf10, 0(%2)"
+                     : "=&r"(v3)
+                     : "f"(f0), "r"(m)
+                     : "memory");
 
     f0 = slot->pose.scale[1];
     __asm__ volatile("" : "+f"(f0)); /* DEBT(ORDER): load scale before computing the row address */
@@ -295,11 +298,14 @@ void pppFpSetRotMatrix(Slot80 *slot, int order) {
 
     f0 = slot->pose.scale[2];
     p2 = &m->basis[2];
-    MIPS_MFC1(v3, f0);
-    VU0_QMTC2_NI(9, v3);
-    VU0_LQC2(10, 0, p2);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, p2);
+    __asm__ volatile("mfc1     %0, %1\n"
+                     "qmtc2.ni %0, $vf9\n"
+                     "lqc2     $vf10, 0(%2)\n"
+                     "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                     "sqc2     $vf10, 0(%2)"
+                     : "=&r"(v3)
+                     : "f"(f0), "r"(p2)
+                     : "memory");
 
     {
         register float f1 __asm__("$f1") = slot->pose.position.x; /* DEBT(REG): copy x and z through f1 */

@@ -41,9 +41,12 @@ void func_001A5358(RcfxForce *force, R2Obj1A44 *particles)
         VU0_SQC2(31, 0, tp);
     }
 
-    VU0_LQC2(31, 0, &wind->direction);
-    VU0_LQC2(30, 0, &t1);
-    VU0_OP("vadd.xyz $vf31, $vf31, $vf30");
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "lqc2     $vf30, 0(%1)\n"
+                     "vadd.xyz $vf31, $vf31, $vf30"
+                     :
+                     : "r"(&wind->direction), "r"(&t1)
+                     : "memory");
     VU0_SQC2_NR(31, 0, &t0);
 
     if (nrm != 0) {
@@ -64,10 +67,13 @@ void func_001A5358(RcfxForce *force, R2Obj1A44 *particles)
         Vec4 *q = &t0;
         i = cnt;
         do {
-            VU0_LQC2(31, 0, p);
-            VU0_LQC2(30, 0, q);
-            VU0_OP("vadd.xyz $vf31, $vf31, $vf30");
-            VU0_SQC2(31, 0, p);
+            __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                             "lqc2     $vf30, 0(%1)\n"
+                             "vadd.xyz $vf31, $vf31, $vf30\n"
+                             "sqc2     $vf31, 0(%0)"
+                             :
+                             : "r"(p), "r"(q)
+                             : "memory");
             p++;
             i--;
             /* DEBT(FAKE): reproduce the handwritten VU0 loop padding before the branch. */

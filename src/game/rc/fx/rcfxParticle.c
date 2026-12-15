@@ -158,21 +158,30 @@ void rcfxParticleCalcForce(R2Obj1A44 *o)
         for (i = 0; i < n; i++) {
             register float *t __asm__("$2") = tmp; /* DEBT(REG): keep the VU0 scratch vector address in v0 */
             register int k_dt __asm__("$7"); /* DEBT(REG): feed the time step to VU0 through a3 */
-            VU0_LQC2(31, 0, &force[i]);
-            VU0_QMTC2_NI(30, k_dm);
-            VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-            VU0_SQC2(31, 0, t);
+            __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                             "qmtc2.ni %1, $vf30\n"
+                             "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                             "sqc2     $vf31, 0(%2)"
+                             :
+                             : "r"(&force[i]), "r"(k_dm), "r"(t)
+                             : "memory");
 
-            VU0_LQC2(31, 0, &vel[i]);
-            VU0_LQC2(30, 0, t);
-            VU0_OP("vadd.xyz $vf31, $vf31, $vf30");
-            VU0_SQC2(31, 0, &vel[i]);
+            __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                             "lqc2     $vf30, 0(%1)\n"
+                             "vadd.xyz $vf31, $vf31, $vf30\n"
+                             "sqc2     $vf31, 0(%0)"
+                             :
+                             : "r"(&vel[i]), "r"(t)
+                             : "memory");
 
-            MIPS_MFC1(k_dt, dt);
-            VU0_LQC2(31, 0, &vel[i]);
-            VU0_QMTC2_NI(30, k_dt);
-            VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-            VU0_SQC2(31, 0, t);
+            __asm__ volatile("mfc1     %0, %1\n"
+                             "lqc2     $vf31, 0(%2)\n"
+                             "qmtc2.ni %0, $vf30\n"
+                             "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                             "sqc2     $vf31, 0(%3)"
+                             : "=&r"(k_dt)
+                             : "f"(dt), "r"(&vel[i]), "r"(t)
+                             : "memory");
 
             VU0_LQC2(31, 0, &pos[i]);
             VU0_LQC2(30, 0, t);

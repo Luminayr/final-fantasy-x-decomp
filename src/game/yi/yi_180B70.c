@@ -645,9 +645,9 @@ void func_00181B48(float *p, int n)
         VU0_SQC2(7, 0x20, p);
         p += 12;
         n--;
-        VU0_OP("nop");
-        VU0_OP("nop");
-        VU0_OP("nop");
+        __asm__ volatile("nop\n"
+                         "nop\n"
+                         "nop");
     } while (n != 0);
 }
 
@@ -655,10 +655,13 @@ void func_00181BC8(float *m, float *v, int cnt)
 {
     int n;
 
-    VU0_LQC2(26, 0x0, m);
-    VU0_LQC2(27, 0x10, m);
-    VU0_LQC2(28, 0x20, m);
-    VU0_LQC2(29, 0x30, m);
+    __asm__ volatile("lqc2     $vf26, 0x0(%0)\n"
+                     "lqc2     $vf27, 0x10(%0)\n"
+                     "lqc2     $vf28, 0x20(%0)\n"
+                     "lqc2     $vf29, 0x30(%0)"
+                     :
+                     : "r"(m)
+                     : "memory");
     n = cnt * 3;
     if (n > 0) do {
         VU0_LQC2(30, 0x0, v);
@@ -670,9 +673,9 @@ void func_00181BC8(float *m, float *v, int cnt)
         VU0_SQC2(30, 0x0, v);
         v += 4;
         n--;
-        VU0_OP("nop");
-        VU0_OP("nop");
-        VU0_OP("nop");
+        __asm__ volatile("nop\n"
+                         "nop\n"
+                         "nop");
     } while (n != 0);
 }
 

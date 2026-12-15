@@ -224,10 +224,13 @@ void rcbgPSimAddNail(R2ObjA8 *arg0, int which, s32 *indices, int count)
     center[0] = center[1] = center[2] = center[3] = 0.0f;
     for (i = 0; i < count; i++) {
         u32 p = (indices[i] << 4) + pos;
-        VU0_LQC2(31, 0, center);
-        VU0_LQC2(30, 0, p);
-        VU0_OP("vadd.xyz $vf31, $vf31, $vf30");
-        VU0_SQC2(31, 0, center);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "lqc2     $vf30, 0(%1)\n"
+                         "vadd.xyz $vf31, $vf31, $vf30\n"
+                         "sqc2     $vf31, 0(%0)"
+                         :
+                         : "r"(center), "r"(p)
+                         : "memory");
     }
     inv = 1.0f / (float)count;
     MIPS_MFC1(kinv, inv);
@@ -242,14 +245,20 @@ void rcbgPSimAddNail(R2ObjA8 *arg0, int which, s32 *indices, int count)
         for (j = 0; j < count; j++) {
             u32 p = (indices[j] << 4) + pos;
             float *c = center;
-            VU0_LQC2(31, 0, p);
-            VU0_LQC2(30, 0, c);
-            VU0_OP("vsub.xyz $vf31, $vf31, $vf30");
-            VU0_SQC2(31, 0, p);
+            __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                             "lqc2     $vf30, 0(%1)\n"
+                             "vsub.xyz $vf31, $vf31, $vf30\n"
+                             "sqc2     $vf31, 0(%0)"
+                             :
+                             : "r"(p), "r"(c)
+                             : "memory");
             {
                 register u32 p2 __asm__("$3") = (indices[j] << 4) + pos; /* DEBT(REG): reload the translated vertex through v1 */
-                VU0_LQC2(31, 0, p2);
-                VU0_SQC2(31, 0, &dst[j]);
+                __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                                 "sqc2     $vf31, 0(%1)"
+                                 :
+                                 : "r"(p2), "r"(&dst[j])
+                                 : "memory");
             }
         }
     }

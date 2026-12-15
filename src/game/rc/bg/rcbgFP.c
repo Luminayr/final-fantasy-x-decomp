@@ -303,10 +303,13 @@ void func_0019ADC0(FPm097 *o)
         {
             float *pv = rot;
             f = 651.8986f;
-            VU0_LQC2_AFTER2(31, pv, ang, f);
-            VU0_QMTC2_NI(30, f);
-            VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-            VU0_SQC2(31, 0, pv);
+            __asm__ volatile("lqc2     $vf31, 0(%1)\n"
+                             "qmtc2.ni %2, $vf30\n"
+                             "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                             "sqc2     $vf31, 0(%0)"
+                             :
+                             : "r"(pv), "r"(ang), "r"(f)
+                             : "memory");
             zero = 0.0f;
             pa = &o->a;
             pb = &o->b;
@@ -327,8 +330,11 @@ void func_0019ADC0(FPm097 *o)
                     chr = rcuiMotionProc(e->arg);
                     if (chr != 0) {
                         func_002DD128(ma);
-                        VU0_LQC2_AFTER(31, ma_row3, &e->position);
-                        VU0_SQC2(31, 0, ma_row3);
+                        __asm__ volatile("lqc2     $vf31, 0(%1)\n"
+                                         "sqc2     $vf31, 0(%0)"
+                                         :
+                                         : "r"(ma_row3), "r"(&e->position)
+                                         : "memory");
                         ma[15] = 1.0f;
                         {
                             Vec4 *src = &e->rotation;
@@ -350,8 +356,11 @@ void func_0019ADC0(FPm097 *o)
                         m160[13] = o->f14;
                         func_002DD128(m120);
                         VU0_RELOAD_FIRST_A0(m120_row3); /* DEBT(REG) */
-                        VU0_LQC2(31, 0, m160_row3);
-                        VU0_SQC2(31, 0, m120_row3);
+                        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                                         "sqc2     $vf31, 0(%1)"
+                                         :
+                                         : "r"(m160_row3), "r"(m120_row3)
+                                         : "memory");
                         func_002DCE38(m160, me, ma);
                         func_002DCE38(m160, m120, m160);
                         func_002DCE38(m160, m0, m160);

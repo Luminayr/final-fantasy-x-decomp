@@ -597,12 +597,15 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
         nz:
             VU0_OP("vdiv Q, $vf27x, $vf29x");
             ACD_REORDER();
-            VU0_OP("vwaitq");
-            VU0_OP("vmulq.xyz $vf26, $vf26, Q");
+            __asm__ volatile("vwaitq\n"
+                             "vmulq.xyz $vf26, $vf26, Q");
         join:
-            VU0_OP("vadd.xyz $vf26, $vf26, $vf31");
-            VU0_SQC2(26, 0xF0, th);
-            MIPS_NOP();
+            __asm__ volatile("vadd.xyz $vf26, $vf26, $vf31\n"
+                             "sqc2     $vf26, 0xF0(%0)\n"
+                             "nop"
+                             :
+                             : "r"(th)
+                             : "memory");
         }
         m100 = th->scratch.bytes;
         m2C0 = (u8 *)th->m2C0;
@@ -877,35 +880,41 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         do {
             u32 v;
             register float f12 __asm__("$f12"); /* DEBT(REG): Keep the height in f12 during the VU update. */
-            VU0_LQC2(16, 0x10, s3);
-            VU0_LQC2(17, 0, s3);
-            VU0_LQC2(18, 0x40, th);
-            VU0_OP("vadd.xyzw $vf31, $vf17, $vf18");
-            VU0_OP("vsub.xyzw $vf31, $vf31, $vf16");
-            VU0_OP("vmul.xyz $vf30, $vf31, $vf31");
-            VU0_OP("vaddy.x $vf30, $vf30, $vf30y");
-            VU0_OP("vaddz.x $vf30, $vf30, $vf30z");
-            VU0_OP("vsqrt Q, $vf30x");
-            VU0_OP("vwaitq");
-            VU0_OP("vaddq.x $vf30, $vf0, Q");
-            VU0_OP("vdiv Q, $vf0w, $vf30x");
-            VU0_OP("vwaitq");
-            VU0_OP("vmulq.xyz $vf29, $vf31, Q");
-            MIPS_MFC1(v, dt);
-            VU0_QMTC2_NI(31, v);
-            VU0_OP("vmulx.xyz $vf29, $vf29, $vf31x");
-            VU0_OP("vadd.xyz $vf29, $vf29, $vf16");
-            VU0_SQC2(29, 0, s3);
-            MIPS_ASM_SWC1(t, 0xC, s3);
-            MIPS_ASM_LWC1(f12, 4, s3);
+            __asm__ volatile("lqc2     $vf16, 0x10(%2)\n"
+                             "lqc2     $vf17, 0(%2)\n"
+                             "lqc2     $vf18, 0x40(%3)\n"
+                             "vadd.xyzw $vf31, $vf17, $vf18\n"
+                             "vsub.xyzw $vf31, $vf31, $vf16\n"
+                             "vmul.xyz $vf30, $vf31, $vf31\n"
+                             "vaddy.x  $vf30, $vf30, $vf30y\n"
+                             "vaddz.x  $vf30, $vf30, $vf30z\n"
+                             "vsqrt    Q, $vf30x\n"
+                             "vwaitq\n"
+                             "vaddq.x  $vf30, $vf0, Q\n"
+                             "vdiv     Q, $vf0w, $vf30x\n"
+                             "vwaitq\n"
+                             "vmulq.xyz $vf29, $vf31, Q\n"
+                             "mfc1     %0, %4\n"
+                             "qmtc2.ni %0, $vf31\n"
+                             "vmulx.xyz $vf29, $vf29, $vf31x\n"
+                             "vadd.xyz $vf29, $vf29, $vf16\n"
+                             "sqc2     $vf29, 0(%2)\n"
+                             "swc1     %5, 0xC(%2)\n"
+                             "lwc1     %1, 4(%2)"
+                             : "=&r"(v), "=f"(f12)
+                             : "r"(s3), "r"(th), "f"(dt), "f"(t)
+                             : "memory");
             YOD_NOREORDER();
             if (!(lim <= f12)) {
                 goto no_hit;
             }
             MIPS_NOP();
             YOD_REORDER();
-            MIPS_ASM_SWC1(lim, 4, s3);
-            MIPS_ASM_LWU(v, 0x50, th);
+            __asm__ volatile("swc1     %1, 4(%2)\n"
+                             "lwu      %0, 0x50(%3)"
+                             : "=r"(v)
+                             : "f"(lim), "r"(s3), "r"(th)
+                             : "memory");
             TRAIL_STEP(th)->hits = v + 1;
         no_hit:
             MIPS_ASM_ADDIU(i, 0x1);
@@ -1102,12 +1111,15 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
             nz:
                 VU0_OP("vdiv Q, $vf27x, $vf29x");
                 YOD_REORDER();
-                VU0_OP("vwaitq");
-                VU0_OP("vmulq.xyz $vf26, $vf26, Q");
+                __asm__ volatile("vwaitq\n"
+                                 "vmulq.xyz $vf26, $vf26, Q");
             join:
-                VU0_OP("vadd.xyz $vf26, $vf26, $vf31");
-                VU0_SQC2(26, 0xF0, th);
-                MIPS_NOP();
+                __asm__ volatile("vadd.xyz $vf26, $vf26, $vf31\n"
+                                 "sqc2     $vf26, 0xF0(%0)\n"
+                                 "nop"
+                                 :
+                                 : "r"(th)
+                                 : "memory");
             }
             m100 = th->scratch.bytes;
             m2C0 = (u8 *)th->m2C0;
@@ -1640,16 +1652,18 @@ dispatch:
     case 0:
         {
             u32 k = 0x3D800000;
-            VU0_QMTC2_NI(31, k);
-            VU0_OP("vmulx.xyzw $vf16, $vf16, $vf31x");
+            __asm__ volatile("qmtc2.ni %0, $vf31\n"
+                             "vmulx.xyzw $vf16, $vf16, $vf31x"
+                             :
+                             : "r"(k));
         }
         sin3 = eff_sin_t;
         break;
     case 2:
         oppPolarPosition(th, e);
         AMM_LOAD(30, e, finishArgs);
-        VU0_OP("vadd.xyz $vf16, $vf16, $vf30");
-        VU0_OP("vmulx.xyzw $vf16, $vf16, $vf31x");
+        __asm__ volatile("vadd.xyz $vf16, $vf16, $vf30\n"
+                         "vmulx.xyzw $vf16, $vf16, $vf31x");
         sin3 = eff_sin_t;
         break;
     case 3:
@@ -1665,15 +1679,20 @@ dispatch:
             register u32 k7 __asm__("$8") = 0x70000000; /* DEBT(REG): Use t0 for the otherwise unused 0x70000000 load. */
             register u32 k __asm__("$2") = 0x3D800000; /* DEBT(REG): Transfer the scale factor from v0 to vf27. */
             __asm__ volatile("" : "+r"(k7)); /* DEBT(FAKE): Preserve the unused constant load before the VU interpolation. */
-            VU0_QMTC2_NI(27, k);
-            VU0_OP("vmulx.xyzw $vf16, $vf16, $vf27x");
+            __asm__ volatile("qmtc2.ni %0, $vf27\n"
+                             "vmulx.xyzw $vf16, $vf16, $vf27x"
+                             :
+                             : "r"(k));
             AMM_LOAD(29, e, finishArgs);
-            VU0_LQC2(30, 0xC0, th);
-            VU0_LQC2(31, 0xD0, th);
-            VU0_OP("vsub.xyz $vf31, $vf31, $vf30");
-            VU0_OP("vmulz.xyz $vf31, $vf31, $vf29z");
-            VU0_OP("vadd.xyz $vf31, $vf31, $vf30");
-            VU0_OP("vadd.xyz $vf16, $vf31, $vf16");
+            __asm__ volatile("lqc2     $vf30, 0xC0(%0)\n"
+                             "lqc2     $vf31, 0xD0(%0)\n"
+                             "vsub.xyz $vf31, $vf31, $vf30\n"
+                             "vmulz.xyz $vf31, $vf31, $vf29z\n"
+                             "vadd.xyz $vf31, $vf31, $vf30\n"
+                             "vadd.xyz $vf16, $vf31, $vf16"
+                             :
+                             : "r"(th)
+                             : "memory");
         }
         sin3 = eff_sin_t;
         break;
@@ -1721,21 +1740,26 @@ dispatch:
         MIPS_ADDI0(t2, -0x1);
         MIPS_ASM_DSRL32(t2, 0);
         a2 = e->acceleration.parts.angle.parts.value;
-        MIPS_ASM_DSLL(a2, 2);
-        MIPS_ASM_ANDI(a2, 0x3FFC);
-        MIPS_ADD(a3, a2, sin3);
-        MIPS_ASM_LWU(a3, 0, a3);
-        MIPS_ASM_MTC1_ZERO(f14);
-        MIPS_ASM_MTC1(f13, a3);
-        MIPS_ASM_FPU_OP3("sub.s", f13, f14, f13);
-        MIPS_MFC1(t0, f13);
-        MIPS_ASM_AND(t0, t0, t2);
-        MIPS_ADDI(a2, 0x1000);
-        MIPS_ASM_ANDI(a2, 0x3FFC);
-        MIPS_ADD(t1, a2, sin3);
-        MIPS_ASM_LWU(t1, 0, t1);
-        MMI_OP3V("pextlw", v0, a3, t1);
-        MMI_OP3V("pextlw", v1, t1, t0);
+        __asm__ volatile("dsll     %0, %0, 2\n"
+                         "andi     %0, %0, 0x3FFC\n"
+                         "add      %1, %0, %7\n"
+                         "lwu      %1, 0(%1)\n"
+                         "mtc1     $0, %2\n"
+                         "mtc1     %1, %3\n"
+                         "sub.s    %3, %2, %3\n"
+                         "mfc1     %4, %3\n"
+                         "and      %4, %4, %8\n"
+                         "addi     %0, %0, 0x1000\n"
+                         "andi     %0, %0, 0x3FFC\n"
+                         "add      %5, %0, %7\n"
+                         "lwu      %5, 0(%5)\n"
+                         "pextlw   %6, %1, %5"
+                         : "+r"(a2), "=&r"(a3), "=&f"(f14), "=&f"(f13), "=&r"(t0), "=r"(t1), "=r"(v0)
+                         : "r"(sin3), "r"(t2)
+                         : "memory");
+        __asm__ volatile("pextlw   %0, %1, %2"
+                         : "=r"(v1)
+                         : "r"(t1), "r"(t0));
         /* DEBT(ORDER): Keep the scale load ahead of the following constant in the VU setup. */
         __asm__ volatile("lh %0, %2(%1)" : "=r"(a2) : "r"(e), "i"(offsetof(AnimWork, scale.parts.value)) : "memory");
         a3 = 0x39800000;

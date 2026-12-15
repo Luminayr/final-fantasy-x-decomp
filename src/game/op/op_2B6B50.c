@@ -330,18 +330,21 @@ void func_002B7208(u8 *a0, u8 *a1, u32 *a2)
     Sg_LightGetDir(2, a1 + 0x20);
     MMI_SQ_ZERO(0x30, a1);
     one = 0x3F800000;
-    VU0_LQC2(28, 0x0, a1);
-    VU0_LQC2(29, 0x10, a1);
-    VU0_LQC2(30, 0x20, a1);
-    VU0_OP("vsub.xyzw $vf28, $vf0, $vf28");
-    VU0_OP("vsub.xyzw $vf29, $vf0, $vf29");
-    VU0_OP("vsub.xyzw $vf30, $vf0, $vf30");
-    VU0_OP("vmove.w $vf28, $vf0");
-    VU0_OP("vmove.w $vf29, $vf0");
-    VU0_OP("vmove.w $vf30, $vf0");
-    VU0_SQC2(28, 0x0, a1);
-    VU0_SQC2(29, 0x10, a1);
-    VU0_SQC2(30, 0x20, a1);
+    __asm__ volatile("lqc2     $vf28, 0x0(%0)\n"
+                     "lqc2     $vf29, 0x10(%0)\n"
+                     "lqc2     $vf30, 0x20(%0)\n"
+                     "vsub.xyzw $vf28, $vf0, $vf28\n"
+                     "vsub.xyzw $vf29, $vf0, $vf29\n"
+                     "vsub.xyzw $vf30, $vf0, $vf30\n"
+                     "vmove.w  $vf28, $vf0\n"
+                     "vmove.w  $vf29, $vf0\n"
+                     "vmove.w  $vf30, $vf0\n"
+                     "sqc2     $vf28, 0x0(%0)\n"
+                     "sqc2     $vf29, 0x10(%0)\n"
+                     "sqc2     $vf30, 0x20(%0)"
+                     :
+                     : "r"(a1)
+                     : "memory");
     *(u32 *)(a1 + 0x0C) = one;
     *(u32 *)(a1 + 0x1C) = one;
     __asm__ volatile("" : : : "memory");
