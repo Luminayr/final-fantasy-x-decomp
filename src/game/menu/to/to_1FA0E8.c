@@ -1124,7 +1124,7 @@ void func_001FD260(UiPrim *p)
 
 void TOMakePktSeqPrimMes(R4Msg *m)
 {
-    TOMkpEasyStrFontM((int)D_00570090, m->hC, m->hE); /* DEBT(CAST): prototype takes the string as int */
+    TOMkpEasyStrFontM(D_00570090, m->hC, m->hE);
     func_001EFA30();
 }
 

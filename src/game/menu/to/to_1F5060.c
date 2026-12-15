@@ -1,5 +1,4 @@
 /* tu_221 0x1f5060-0x1f8418: low; ~TOAdpMenuIconWeaponName2 (config/tu_map.tsv) */
-#define func_001F7BC8 _hdr_func_001F7BC8
 #include "common.h"
 #include "ffx/q5.h"
 #include "ffx/r4.h"
@@ -7,36 +6,32 @@
 #include "ffx/t4.h"
 #include "ffx/v4.h"
 #include "ffx/u3.h"
-#undef func_001F7BC8
-void *func_001F7BC8(void *list, int a1, u8 *s, int x, int y, int style, int r, int g, int b, int a);
 
 void *func_001F5060(void *list, int id, int x, int y, int d)
 {
     int base;
     OfsTbl *t = MsGetComData(id, &base);
-    int ofs = base + t->a[0].x;
+    u8 *text = (u8 *)base + t->a[0].x;
 
     y++;
     list = TOAddPktMenuIcon(list, x + 0xC, y, t->b14);
-    return func_001F41C0(list, ofs, x + 0x1D, y, d);
+    return func_001F41C0(list, text, x + 0x1D, y, d);
 }
 
 void *func_001F50F8(void *list, int id, int x, int y, int d)
 {
     int base;
     OfsTbl *t = MsGetRomItem(id, &base);
-    int ofs = base + t->a[0].x;
+    u8 *text = (u8 *)base + t->a[0].x;
 
     y++;
     list = TOAddPktMenuIcon(list, x + 0xC, y, t->b14);
-    return func_001F41C0(list, ofs, x + 0x1D, y, d);
+    return func_001F41C0(list, text, x + 0x1D, y, d);
 }
 
-void *TOAdpMenuIconWeaponName2(void *list, R4Item *it, int x, int y, int d)
+void *TOAdpMenuIconWeaponName2(void *list, Unk1BFED8 *it, int x, int y, int d)
 {
-    int text;
-
-    text = MsWeaponName(it->h0, it->b4, MsGetSaveConfigHiragana(), 0);
+    u8 *text = (u8 *)MsWeaponName(it->h0, it->b4, MsGetSaveConfigHiragana(), 0);
     list = TOAddPktMenuIcon(list, x + 0xC, y + 1, it->b5 + it->b4 * 2 + 1);
     list = func_001F41C0(list, text, x + 0x1D, y + 1, d);
     if (it->b4 == it->b6) {
@@ -48,12 +43,12 @@ void *TOAdpMenuIconWeaponName2(void *list, R4Item *it, int x, int y, int d)
 void *func_001F5290(void *list, int id, int x, int y, int d)
 {
     int buf;
-    R4Item *it = (R4Item *)MsGetSaveWeapon(id, &buf); /* DEBT(TYPE): record type of the table behind MsGetSaveWeapon */
+    Unk1BFED8 *it = MsGetSaveWeapon(id, &buf);
     int y1 = y + 1;
-    int ofs = func_001C0040(id);
+    u8 *text = (u8 *)func_001C0040(id);
 
     list = TOAddPktMenuIcon(list, x + 0xC, y1, (it->b5 + it->b4 * 2 + 1) & 0xFF);
-    list = func_001F41C0(list, ofs, x + 0x1D, y1, d);
+    list = func_001F41C0(list, text, x + 0x1D, y1, d);
     if (it->b4 == it->b6) {
         list = TOAddPktMenuIcon(list, x + 0xC, y1, 0x31);
     }
@@ -64,31 +59,31 @@ void *func_001F5380(void *list, int id, int x, int y, int d)
 {
     int base;
     OfsTbl *t = MsGetRomAbility(id, &base);
-    int ofs = base + t->a[0].x;
+    u8 *text = (u8 *)base + t->a[0].x;
 
     y++;
     list = TOAddPktMenuIcon(list, x + 0xC, y, t->b68);
-    return func_001F41C0(list, ofs, x + 0x1D, y, d);
+    return func_001F41C0(list, text, x + 0x1D, y, d);
 }
 
 void *func_001F5418(void *list, int id, int x, int y, int d)
 {
     int base;
     OfsTbl *t = MsImportantPtr(id, &base);
-    int ofs = base + t->a[0].x;
+    u8 *text = (u8 *)base + t->a[0].x;
 
     y++;
     list = TOAddPktMenuIcon(list, x + 0xC, y, t->b12);
-    return func_001F41C0(list, ofs, x + 0x1D, y, d);
+    return func_001F41C0(list, text, x + 0x1D, y, d);
 }
 
 void *func_001F54B0(void *list, int id, int x, int y, int d)
 {
-    int ofs = TOGetSaveChrName(id);
+    u8 *text = (u8 *)TOGetSaveChrName(id);
 
     y++;
     list = TOAddPktMenuIcon(list, x + 0xC, y, 0x13);
-    return func_001F41C0(list, ofs, x + 0x1D, y, d);
+    return func_001F41C0(list, text, x + 0x1D, y, d);
 }
 
 void func_001F5538(int a, int b, int c, int d)
@@ -222,25 +217,25 @@ void *func_001F59F0(void *list, u8 *s, int x, int y, int a, int r, int g, int b,
     return p;
 }
 
-void TOMkpEasyStrFontM(int a, int b, int c)
+void TOMkpEasyStrFontM(char *a, int b, int c)
 {
     InvokedFromSelectCursor = func_001F5FF0(InvokedFromSelectCursor, a, b, c, 0, 0x80, 0x80, 0x80, 0x80);
     func_001EFA30();
 }
 
-void func_001F5D08(int a, int b, int c, int d)
+void func_001F5D08(char *a, int b, int c, int d)
 {
     InvokedFromSelectCursor = func_001F5FF0(InvokedFromSelectCursor, a, b, c, d, 0x80, 0x80, 0x80, 0x80);
     func_001EFA30();
 }
 
-void func_001F5D68(int a, int b, int c, int d, int e)
+void func_001F5D68(char *a, int b, int c, int d, int e)
 {
     InvokedFromSelectCursor = func_001F5FF0(InvokedFromSelectCursor, a, b, c, d, 0x80, 0x80, 0x80, e);
     func_001EFA30();
 }
 
-void func_001F5DC8(int a, int b, int c, int d, int e, int f, int g, int h)
+void func_001F5DC8(char *a, int b, int c, int d, int e, int f, int g, int h)
 {
     InvokedFromSelectCursor = func_001F5FF0(InvokedFromSelectCursor, a, b, c, d, e, f, g, h);
     func_001EFA30();
@@ -256,15 +251,12 @@ void func_001F5E80(int a, int b, int c, int d)
     InvokedFromSelectCursor = func_001F5F50(InvokedFromSelectCursor, a, b, c, d);
 }
 
-extern void *_to_func_001F5FF0(void *list, int str, int x, int y, int a, int b, int c, int d, int e) __asm__("func_001F5FF0");
-extern void *_to_func_001F6628(void *list, int str, int x, int y, int a, int b, int c, int d, int e) __asm__("func_001F6628");
-
 void *func_001F5EC8(void *list, int n, int x, int y, int d)
 {
     char buf[32];
 
     func_002F0008(buf, D_0056FF90, n);
-    return _to_func_001F5FF0(list, (int)buf, x, y, d, 0x80, 0x80, 0x80, 0x80);
+    return func_001F5FF0(list, buf, x, y, d, 0x80, 0x80, 0x80, 0x80);
 }
 
 void *func_001F5F50(void *list, int n, int x, int y, int d)
@@ -273,32 +265,30 @@ void *func_001F5F50(void *list, int n, int x, int y, int d)
 
     func_002F0008(buf, D_0056FF90, n);
     x += 2;
-    return _to_func_001F5FF0(list, (int)buf, x - func_002F0840(buf) * 12, y, d, 0x80, 0x80, 0x80, 0x80);
+    return func_001F5FF0(list, buf, x - func_002F0840(buf) * 12, y, d, 0x80, 0x80, 0x80, 0x80);
 }
 
-void *func_001F5FF0(void *list, int str, int x, int y, int a, int b, int c, int d, int e)
+void *func_001F5FF0(void *list, char *s, int x, int y, int a, int b, int c, int d, int e)
 {
-    char *s = (char *)str; /* DEBT(CAST): prototype takes the string as int */
 
     list = func_001F5718(list);
     while (*s != 0) {
-        list = TOAdpFontM_ASCII(list, (int)s, x, y, a, b, c, d, e);
+        list = TOAdpFontM_ASCII(list, s, x, y, a, b, c, d, e);
         s++;
         x += 12;
     }
     return list;
 }
 
-void func_001F60B0(int a, int b, int c)
+void func_001F60B0(char *a, int b, int c)
 {
     InvokedFromSelectCursor = TOAdpFontM_ASCII(InvokedFromSelectCursor, a, b, c, 0, 0x80, 0x80, 0x80, 0x80);
     func_001EFA30();
 }
 
-void *TOAdpFontM_ASCII(void *list, int str, int x, int y, int a, int r, int g, int b, int alpha)
+void *TOAdpFontM_ASCII(void *list, char *s, int x, int y, int a, int r, int g, int b, int alpha)
 {
     Qword *p = (Qword *)list;
-    char *s = (char *)str;
     int ch = *s - 0x20;
     int u0 = ((ch % 24) / 2) * 10;
     int v0 = (ch / 24) * 12 + 0x90;
@@ -336,50 +326,48 @@ void *func_001F6400(void *list, int n, int x, int y, int d)
 
     func_002F0008(buf, D_0056FF90, n);
     x += 2;
-    return _to_func_001F6628(list, (int)buf, x - func_002F0840(buf) * 10, y, d, 0x80, 0x80, 0x80, 0x80);
+    return func_001F6628(list, buf, x - func_002F0840(buf) * 10, y, d, 0x80, 0x80, 0x80, 0x80);
 }
 
-void func_001F64A0(int a, int b, int c)
+void func_001F64A0(char *a, int b, int c)
 {
     InvokedFromSelectCursor = func_001F6628(InvokedFromSelectCursor, a, b, c, 0, 0x80, 0x80, 0x80, 0x80);
     func_001EFA30();
 }
 
-void func_001F64F8(int a, int b, int c, int d)
+void func_001F64F8(char *a, int b, int c, int d)
 {
     InvokedFromSelectCursor = func_001F6628(InvokedFromSelectCursor, a, b, c, d, 0x80, 0x80, 0x80, 0x80);
     func_001EFA30();
 }
 
-void func_001F6558(int a, int b, int c, int d, int e)
+void func_001F6558(char *a, int b, int c, int d, int e)
 {
     InvokedFromSelectCursor = func_001F6628(InvokedFromSelectCursor, a, b, c, d, 0x80, 0x80, 0x80, e);
     func_001EFA30();
 }
 
-void func_001F65B8(int a, int b, int c, int d, int e, int f, int g, int h)
+void func_001F65B8(char *a, int b, int c, int d, int e, int f, int g, int h)
 {
     InvokedFromSelectCursor = func_001F6628(InvokedFromSelectCursor, a, b, c, d, e, f, g, h);
     func_001EFA30();
 }
 
-void *func_001F6628(void *list, int str, int x, int y, int a, int b, int c, int d, int e)
+void *func_001F6628(void *list, char *s, int x, int y, int a, int b, int c, int d, int e)
 {
-    char *s = (char *)str; /* DEBT(CAST): prototype takes the string as int */
 
     list = func_001F5718(list);
     while (*s != 0) {
-        list = func_001F66E8(list, (int)s, x, y, a, b, c, d, e);
+        list = func_001F66E8(list, s, x, y, a, b, c, d, e);
         s++;
         x += 10;
     }
     return list;
 }
 
-void *func_001F66E8(void *list, int str, int x, int y, int a, int r, int g, int b, int alpha)
+void *func_001F66E8(void *list, char *s, int x, int y, int a, int r, int g, int b, int alpha)
 {
     Qword *p = (Qword *)list;
-    char *s = (char *)str;
     int ch = *s - 0x20;
     int u0 = ((ch % 32) / 2) * 8;
     int v0 = (ch / 32) * 10 + 0xC0;
@@ -406,33 +394,32 @@ void *func_001F66E8(void *list, int str, int x, int y, int a, int r, int g, int 
     return p;
 }
 
-void func_001F6990(int a, int b, int c)
+void func_001F6990(char *a, int b, int c)
 {
     InvokedFromSelectCursor = func_001F6B18(InvokedFromSelectCursor, a, b, c, 0, 0x80, 0x80, 0x80, 0x80);
     func_001EFA30();
 }
 
-void func_001F69E8(int a, int b, int c, int d)
+void func_001F69E8(char *a, int b, int c, int d)
 {
     InvokedFromSelectCursor = func_001F6B18(InvokedFromSelectCursor, a, b, c, d, 0x80, 0x80, 0x80, 0x80);
     func_001EFA30();
 }
 
-void func_001F6A48(int a, int b, int c, int d, int e)
+void func_001F6A48(char *a, int b, int c, int d, int e)
 {
     InvokedFromSelectCursor = func_001F6B18(InvokedFromSelectCursor, a, b, c, d, 0x80, 0x80, 0x80, e);
     func_001EFA30();
 }
 
-void func_001F6AA8(int a, int b, int c, int d, int e, int f, int g, int h)
+void func_001F6AA8(char *a, int b, int c, int d, int e, int f, int g, int h)
 {
     InvokedFromSelectCursor = func_001F6B18(InvokedFromSelectCursor, a, b, c, d, e, f, g, h);
     func_001EFA30();
 }
 
-void *func_001F6B18(void *list, int a, int b, int c, int d, int e, int f, int g, int h)
+void *func_001F6B18(void *list, char *s, int b, int c, int d, int e, int f, int g, int h)
 {
-    char *s = (char *)a; /* DEBT(TYPE): the text is passed as int */
 
     list = func_001F5718(list);
     while (*s != 0) {
@@ -665,7 +652,7 @@ void *func_001F7378(void *list, int x0, int y0, int x1, int y1)
 extern R4CharInfo D_00323930;
 extern TextItem D_00323918;
 
-void *func_001F7798(void *list, int a, int b, int c)
+void *func_001F7798(void *list, u8 *a, int b, int c)
 {
     R4CharInfo *glyph = &D_00323930;
     TextItem *it;
@@ -682,36 +669,32 @@ void *func_001F7798(void *list, int a, int b, int c)
     it->col.c[3] = 0x80;
     it->f13 = 0;
     it->f12 = 0;
-    func_00204CA8((u8 *)a, glyph);
+    func_00204CA8(a, glyph);
     func_001F11E0(it, glyph);
     func_001F0EC0(it, glyph);
     it->box.x0 += glyph->h10 + 2;
     return InvokedFromSelectCursor;
 }
 
-void *func_001F7898(void *list, int a, int b, int c)
+void *func_001F7898(void *list, u8 *a, int b, int c)
 {
     return func_001F7920(list, a, b, c, 0, 0x80, 0x80, 0x80, 0x80);
 }
 
 void *func_001F78C8(void *list, void *a, int b, int c, int d)
 {
-    return func_001F7920(list, (int)a, b, c, d, 0x80, 0x80, 0x80, 0x80);
+    return func_001F7920(list, a, b, c, d, 0x80, 0x80, 0x80, 0x80);
 }
 
-void *func_001F78F8(void *list, int a, int b, int c, int d, int e)
+void *func_001F78F8(void *list, u8 *a, int b, int c, int d, int e)
 {
     return func_001F7920(list, a, b, c, d, 0x80, 0x80, 0x80, e);
 }
 
-void func_001F1630(TextItem *it, R4CharInfo *glyph);
-void func_001F0EC0(TextItem *it, R4CharInfo *glyph);
-void func_001F11E0(TextItem *it, R4CharInfo *glyph);
-
-void *func_001F7920(void *list, int s_, int x, int y, int style, int r, int g, int b, int a)
+void *func_001F7920(void *list, u8 *s, int x, int y, int style, int r, int g, int b, int a)
 {
+    /* DEBT(REG): preserve the line origin in s5 across glyph and control-code calls. */
     register int rx __asm__("$21") = x;
-    u8 *s = (u8 *)s_;
     R4CharInfo *glyph = &D_00323930;
     TextItem *it = &D_00323918;
 
@@ -754,23 +737,21 @@ void *func_001F7920(void *list, int s_, int x, int y, int style, int r, int g, i
     return InvokedFromSelectCursor;
 }
 
-void *func_001F7B38(void *list, int a, int b, int c, int d)
+void *func_001F7B38(void *list, int a, u8 *b, int c, int d)
 {
     return func_001F7BC8(list, a, b, c, d, 0, 0x80, 0x80, 0x80, 0x80);
 }
 
-void *func_001F7B68(void *list, int a, int b, int c, int d, int e)
+void *func_001F7B68(void *list, int a, u8 *b, int c, int d, int e)
 {
     return func_001F7BC8(list, a, b, c, d, e, 0x80, 0x80, 0x80, 0x80);
 }
 
-void *func_001F7B98(void *list, int a, int b, int c, int d, int e, int f)
+void *func_001F7B98(void *list, int a, u8 *b, int c, int d, int e, int f)
 {
     return func_001F7BC8(list, a, b, c, d, e, 0x80, 0x80, 0x80, f);
 }
 
-void func_001F11E0(TextItem *it, R4CharInfo *glyph);
-void func_001F0EC0(TextItem *it, R4CharInfo *glyph);
 void *TOAddPktChangeMacro(int a0, u8 *s, TextItem *it);
 
 void *func_001F7BC8(void *list, int a1, u8 *s, int x, int y, int style, int r, int g, int b, int a)
@@ -783,10 +764,10 @@ void *func_001F7BC8(void *list, int a1, u8 *s, int x, int y, int style, int r, i
     InvokedFromSelectCursor = list;
     it->box.x0 = x;
     it->box.y0 = y;
-    ((u8 *)it)[0] = r;
-    ((u8 *)it)[1] = g;
-    ((u8 *)it)[2] = b;
-    ((u8 *)it)[3] = a;
+    it->col.c[0] = r;
+    it->col.c[1] = g;
+    it->col.c[2] = b;
+    it->col.c[3] = a;
     it->f12 = 0;
     it->f13 = style;
     while (*s != 0) {
@@ -826,10 +807,6 @@ void *func_001F7BC8(void *list, int a1, u8 *s, int x, int y, int style, int r, i
     }
     return InvokedFromSelectCursor;
 }
-
-void func_001F1630(TextItem *it, R4CharInfo *glyph);
-void func_001F0EC0(TextItem *it, R4CharInfo *glyph);
-void func_001F11E0(TextItem *it, R4CharInfo *glyph);
 
 void *TOAddPktChangeMacro(int a0, u8 *s, TextItem *it)
 {
@@ -891,11 +868,11 @@ void *func_001F7FC0(void *list, void *p, int x, int y, int style)
     return InvokedFromSelectCursor;
 }
 
-void *func_001F80D0(void *list, int id, int x, int y, int d)
+void *func_001F80D0(void *list, const char *text, int x, int y, int d)
 {
     char buf[64];
 
-    func_0020E508(id, buf);
+    func_0020E508(text, buf);
     return func_001F7FC0(list, buf, x, y, d);
 }
 

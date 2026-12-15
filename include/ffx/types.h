@@ -3457,8 +3457,8 @@ typedef union MenuWindowData {
         s32 count;
     } grid;
     struct {
-        s32 first;
-        s32 second;
+        u8 *first;
+        u8 *second;
         s32 offsetY;
         s32 reserved[11];
         s32 waitForInput;
@@ -3500,7 +3500,7 @@ typedef struct Task {
         MenuSelectionCheck check; /* selection filter for a list window */
     } control;
     /* 0x20 */ s32 x20;
-    /* 0x24 */ s32 message;
+    /* 0x24 */ u8 *message;
     /* 0x28 */ s32 state;
     /* 0x2C */ s16 results[2];
     /* 0x30 */ s16 itemCount;

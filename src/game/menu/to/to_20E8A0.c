@@ -98,7 +98,7 @@ void TODapsMakePkt(void)
                 } else {
                     ch = *p;
                 }
-                func_001F60B0((int)&ch, x, y); /* DEBT(CAST): text passed as int */
+                func_001F60B0(&ch, x, y);
                 x += 12;
             }
             col++;

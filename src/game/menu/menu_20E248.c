@@ -142,7 +142,7 @@ void func_0020E5F0(void)
     for (i = 0; i < D_0068F8C0; i++) {
         func_002F0008(buf, D_00570A68, D_0068F740[i].w8);
         func_0020E508(buf, work);
-        func_001F64A0((int)work, D_0068F740[i].h4, D_0068F740[i].h6); /* DEBT(CAST) */
+        func_001F64A0(work, D_0068F740[i].h4, D_0068F740[i].h6);
     }
     func_0020E340();
 }

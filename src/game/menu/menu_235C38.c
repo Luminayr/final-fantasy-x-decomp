@@ -79,7 +79,8 @@ again:
     }
 }
 
-void func_00246238(s32, s32, s32);
+void func_00246238(u8 *text, int x, int y);
+void func_002462C0(u8 *text, int macro, int x, int y);
 
 void func_00235DC8(Task *o)
 {
@@ -92,7 +93,7 @@ void func_00235DC8(Task *o)
     s32 tmp;
 
     w2 = 0;
-    w = func_00245520((void *)o->message, 0);
+    w = func_00245520(o->message, 0);
     h2 = (u32)w >> 16;
     w &= 0xFFFF;
     h = h2;
@@ -101,8 +102,8 @@ void func_00235DC8(Task *o)
         s32 a;
         s32 b;
         h2 = h + 0x26;
-        a = func_00245520((void *)o->data.prompt.first, 0) & 0xFFFF;
-        b = func_00245520((void *)o->data.prompt.second, 0) & 0xFFFF;
+        a = func_00245520(o->data.prompt.first, 0) & 0xFFFF;
+        b = func_00245520(o->data.prompt.second, 0) & 0xFFFF;
         w2 = b;
         if (b < a) {
             w2 = a;
@@ -136,7 +137,7 @@ void func_00235DC8(Task *o)
 int func_00235F48(Task *window) { return 1; }
 
 void func_00235DC8();
-s32 func_00235F50(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+Task *func_00235F50(u8 *arg0, u8 *arg1, u8 *arg2, s32 arg3) {
     Task *temp_2;
 
     temp_2 = func_00243400();
@@ -159,7 +160,7 @@ s32 func_00235F50(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     temp_2->data.prompt.second = arg2;
     temp_2->data.prompt.offsetY = arg3;
     TkMenuMainRegistWindow(temp_2);
-    return (s32) temp_2;
+    return temp_2;
 }
 
 void func_00236020(void)
@@ -170,9 +171,9 @@ void func_00236020(void)
     }
 }
 
-int func_00236040(int a0, int a1, int a2) { return func_00235F50(a0, a1, a2, 0); }
+Task *func_00236040(u8 *a0, u8 *a1, u8 *a2) { return func_00235F50(a0, a1, a2, 0); }
 
-int func_00236060(int a0, int a1, int a2, int a3) { return func_00235F50(a0, a1, a2, a3); }
+Task *func_00236060(u8 *a0, u8 *a1, u8 *a2, int a3) { return func_00235F50(a0, a1, a2, a3); }
 
 Task *func_00236080(void) {
     return D_0032602C;
@@ -258,7 +259,7 @@ int func_00236228(Task *t)
     int w;
     int h;
 
-    _TOGetMessageWH(0, (u8 *)t->message, (s16 *)&w, (s16 *)&h, 0, 0); /* DEBT(CAST): message address and dimensions are held in word-sized slots */
+    _TOGetMessageWH(0, t->message, (s16 *)&w, (s16 *)&h, 0, 0); /* DEBT(CAST): dimensions are held in word-sized slots */
     if (t->data.prompt.first != 0) {
         h += 0x30;
     }

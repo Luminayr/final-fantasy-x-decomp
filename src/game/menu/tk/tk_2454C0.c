@@ -331,7 +331,7 @@ void func_00246228(void) {
 
 void func_00246230(int a0, int a1, int a2) { func_00247880(a0, a1, 0); }
 
-void func_00246238(int a, int b, int c)
+void func_00246238(u8 *a, int b, int c)
 {
     u8 *p = D_0069BCDC;
     TkDmaTag *tag = (TkDmaTag *)p;
@@ -341,7 +341,7 @@ void func_00246238(int a, int b, int c)
     tkFinishPacket(tag, D_0069BCDC);
 }
 
-void func_002462C0(int a, int b, int c, int d)
+void func_002462C0(u8 *a, int b, int c, int d)
 {
     u8 *p = D_0069BCDC;
     TkDmaTag *tag = (TkDmaTag *)p;
@@ -375,7 +375,7 @@ void func_00246408(u8 *s, int y, int a, int b)
     tkFinishPacket(c, end);
 }
 
-void func_002464C0(int a, int b, int c, int d, int e)
+void func_002464C0(u8 *a, int b, int c, int d, int e)
 {
     u8 *p = D_0069BCDC;
     TkDmaTag *tag = (TkDmaTag *)p;
@@ -385,7 +385,7 @@ void func_002464C0(int a, int b, int c, int d, int e)
     tkFinishPacket(tag, D_0069BCDC);
 }
 
-void func_00246558(int a, int b, int c)
+void func_00246558(u8 *a, int b, int c)
 {
     u8 *p = D_0069BCDC;
     TkDmaTag *tag = (TkDmaTag *)p;

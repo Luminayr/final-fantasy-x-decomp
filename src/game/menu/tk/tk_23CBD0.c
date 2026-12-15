@@ -693,7 +693,7 @@ int func_0023E310(int sel, SaveSummary *summary) {
 
 extern char D_00572CD0[];
 int func_002F0008(char *buf, const char *fmt, ...);
-void _tk_1F5D08(int a, int b, int c, int d) __asm__("func_001F5D08");
+void func_001F5D08(char *text, int x, int y, int style);
 
 void func_0023E390(Task *o, int x, int y, int idx, int mode)
 {
@@ -752,7 +752,7 @@ void func_0023E390(Task *o, int x, int y, int idx, int mode)
     func_002F0008(buf, D_00572CD0, idx + 1);
     {
         int a1 = x5a;
-        _tk_1F5D08((int)buf, a1, y + 2, 0x25);
+        func_001F5D08(buf, a1, y + 2, 0x25);
         x5a = x + 0x92;
     }
     {

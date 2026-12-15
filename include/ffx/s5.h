@@ -91,7 +91,7 @@ void func_001F63B8(int a, int b, int c, int d);
 void func_001FE298(int a, int b, int c, int d, int e, int f, int g);
 void func_001F5E80(int a, int b, int c, int d);
 int func_00221108(int a);
-void func_001F64F8(int a, int b, int c, int d);
+void func_001F64F8(char *a, int b, int c, int d);
 
 /* DEBT(TYPE): the callers of SndSepPlaySimple were compiled against an int-returning prototype (the result is
    never used, but v0 is treated as clobbered). funcs.h declares it void and its definition in c_2D72F8.c is void

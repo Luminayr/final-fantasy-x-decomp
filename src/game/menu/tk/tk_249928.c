@@ -514,10 +514,10 @@ void func_0024A4A0(void)
                           func_00242BD0(ply));
             TOMkpShapeXY(0x21, dx + base_x + D_00324218, py + D_0032421A);
             func_002F0008(buf, D_005731F0, TkMenuGetHP(ply), TkMenuGetMaxHP(ply));
-            func_001F64F8((int)buf, dx + base_x + D_0032421C, py + D_0032421E, 0x25);
+            func_001F64F8(buf, dx + base_x + D_0032421C, py + D_0032421E, 0x25);
             TOMkpShapeXY(0x22, dx + base_x + D_00324220, py + D_00324222);
             func_002F0008(buf, D_005731F8, TkMenuGetMP(ply), TkMenuGetMaxMP(ply));
-            func_001F64F8((int)buf, dx + base_x + D_00324224, py + D_00324226, 0x25);
+            func_001F64F8(buf, dx + base_x + D_00324224, py + D_00324226, 0x25);
             TOMkpShapeXY(0x3D, dx + base_x + D_00324228, py + D_0032422A);
             {
                 int val = func_00242468(ply);
@@ -638,12 +638,12 @@ void func_0024AD20(u32 val, int x, int y, int c1, int c2)
     hrs = val / 3600;
     hrs = hrs < 1000 ? hrs : 999;
     func_002F0008(buf1, D_00573290, mins);
-    func_001F64F8((int)buf1, x, y, c1);
+    func_001F64F8(buf1, x, y, c1);
     x -= 0xA;
-    func_001F64F8((int)(char *)&buf2, x, y, c2);
+    func_001F64F8((char *)&buf2, x, y, c2);
     x -= 0x1E;
     func_002F0008(buf1, D_00573298, hrs);
-    func_001F64F8((int)buf1, x, y, c1);
+    func_001F64F8(buf1, x, y, c1);
 }
 
 int func_0024AE38(int i) {

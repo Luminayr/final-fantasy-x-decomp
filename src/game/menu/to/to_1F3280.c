@@ -302,9 +302,6 @@ void *func_001F4388(void *list, int a, void *b, int c, int d, int e, int f, int 
 
 extern R4CharInfo D_00323930;
 extern TextItem D_00323918;
-void func_001F1630(TextItem *it, R4CharInfo *glyph);
-void func_001F11E0(TextItem *it, R4CharInfo *glyph);
-void func_001F0EC0(TextItem *it, R4CharInfo *glyph);
 struct TextItem;
 void *TOAddPktChangeMacro(int a0, u8 *s, struct TextItem *it);
 
@@ -386,8 +383,6 @@ void *func_001F46A0(void *list, int a, int b, int c, int d, int e)
 extern R4CharInfo D_00323930;
 extern TextItem D_00323918;
 u8 *TOGetFontInfoInterMode(u8 *s, void *out, int mode);
-void func_001F11E0(TextItem *it, R4CharInfo *glyph);
-void func_001F0EC0(TextItem *it, R4CharInfo *glyph);
 
 void *func_001F46D0(void *list, int str_addr, int x, int y, int clut, int r, int g, int b, int a, int inter)
 {

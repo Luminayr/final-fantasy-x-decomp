@@ -1150,7 +1150,7 @@ void func_00226A40(int a, int b, int c, int d)
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = TOAdpMenuIconWeaponName2(p + 1, (struct R4Item *)a, b, c, d);
+    D_0069384C = TOAdpMenuIconWeaponName2(p + 1, (Unk1BFED8 *)a, b, c, d);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;

@@ -1283,7 +1283,7 @@ void func_0024DCD0(Task *t)
         {
             int tx = dx + x2 + pts[3].x - 0x3C;
             int ty = pts[3].y + 0x55;
-            func_001F64F8((int)D_005734A8, tx, ty + y, 0x25);
+            func_001F64F8(D_005734A8, tx, ty + y, 0x25);
         }
         {
             register int mode __asm__("$3") = D_0069BE6C;

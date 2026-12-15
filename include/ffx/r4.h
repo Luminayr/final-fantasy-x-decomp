@@ -125,12 +125,12 @@ void func_001F2608(R4Quad *q, int x0, int y0, int x1, int y1);
 /* display-list builders: first argument is the write cursor (InvokedFromSelectCursor), returned advanced */
 void *TOAddPktBaseMesFontLClutTypeRGBA(void *list, int a, void *b, int c, int d, int e, int f, int g, int h, int i, int j);
 void *func_001F46D0(void *list, int a, int b, int c, int d, int e, int f, int g, int h, int i);
-void *func_001F7920(void *list, int a, int b, int c, int d, int e, int f, int g, int h);
+void *func_001F7920(void *list, u8 *a, int b, int c, int d, int e, int f, int g, int h);
 void *func_001F7BC8(void *list, int a1, u8 *s, int x, int y, int style, int r, int g, int b, int a);
-void *func_001F7898(void *list, int a, int b, int c);
+void *func_001F7898(void *list, u8 *a, int b, int c);
 void *func_001F78C8(void *list, void *a, int b, int c, int d);
-void *func_001F78F8(void *list, int a, int b, int c, int d, int e);
-void *func_001F7B38(void *list, int a, int b, int c, int d);
+void *func_001F78F8(void *list, u8 *a, int b, int c, int d, int e);
+void *func_001F7B38(void *list, int a, u8 *b, int c, int d);
 
 extern s8 D_00668FEA;
 extern char D_00570A70[];
@@ -139,8 +139,8 @@ void *func_00201250(void *list, int a, int b, int c, int d);
 void *func_00201410(void *list, int a, int b, int c, int d);
 void *func_00201210(void *list, int a, int b, int c);
 void *func_00201230(void *list, int a, int b, int c);
-void *func_001F7B68(void *list, int a, int b, int c, int d, int e);
-void *func_001F7B98(void *list, int a, int b, int c, int d, int e, int f);
+void *func_001F7B68(void *list, int a, u8 *b, int c, int d, int e);
+void *func_001F7B98(void *list, int a, u8 *b, int c, int d, int e, int f);
 void *func_001F4350(void *list, int a, void *b, int c, int d, int e, int f, int g, int h, int i);
 void *func_001F4388(void *list, int a, void *b, int c, int d, int e, int f, int g, int h, int i);
 int func_00203108(MenuCmd *m);
@@ -211,29 +211,29 @@ void *TOAddPktMenuIconRGBA(void *list, int a, int b, u8 c, u8 d, u8 e, u8 f, u8 
 void *func_001F4260(void *list, void *a, int b, int c, int d, int e, int f, int g, int h);
 void *func_001F5918(void *list, int a, int b, int c, int d, int e, int f, int g, int h);
 void func_001F5790(int a, int b, int c);
-void *func_001F5FF0(void *list, int a, int b, int c, int d, int e, int f, int g, int h);
-void TOMkpEasyStrFontM(int a, int b, int c);
-void *TOAdpFontM_ASCII(void *list, int a, int b, int c, int d, int e, int f, int g, int h);
-void func_001F60B0(int a, int b, int c);
-void *func_001F6628(void *list, int a, int b, int c, int d, int e, int f, int g, int h);
-void func_001F64A0(int a, int b, int c);
-void *func_001F6B18(void *list, int a, int b, int c, int d, int e, int f, int g, int h);
-void func_001F6990(int a, int b, int c);
+void *func_001F5FF0(void *list, char *s, int b, int c, int d, int e, int f, int g, int h);
+void TOMkpEasyStrFontM(char *a, int b, int c);
+void *TOAdpFontM_ASCII(void *list, char *s, int b, int c, int d, int e, int f, int g, int h);
+void func_001F60B0(char *a, int b, int c);
+void *func_001F6628(void *list, char *s, int b, int c, int d, int e, int f, int g, int h);
+void func_001F64A0(char *a, int b, int c);
+void *func_001F6B18(void *list, char *s, int b, int c, int d, int e, int f, int g, int h);
+void func_001F6990(char *a, int b, int c);
 void func_001FE240(int a, int b, int c, int d, int e);
 void func_001F57E8(int a, int b, int c, int d);
 void func_001F5848(int a, int b, int c, int d, int e);
-void func_001F5D08(int a, int b, int c, int d);
-void func_001F5D68(int a, int b, int c, int d, int e);
-void func_001F64F8(int a, int b, int c, int d);
-void func_001F6558(int a, int b, int c, int d, int e);
-void func_001F69E8(int a, int b, int c, int d);
-void func_001F6A48(int a, int b, int c, int d, int e);
+void func_001F5D08(char *a, int b, int c, int d);
+void func_001F5D68(char *a, int b, int c, int d, int e);
+void func_001F64F8(char *a, int b, int c, int d);
+void func_001F6558(char *a, int b, int c, int d, int e);
+void func_001F69E8(char *a, int b, int c, int d);
+void func_001F6A48(char *a, int b, int c, int d, int e);
 void func_001FE298(int a, int b, int c, int d, int e, int f, int g);
 void func_001F38A0(void *a, int b, int c, int d, int e, int f, int g, int h);
 void func_001F58A8(int a, int b, int c, int d, int e, int f, int g, int h);
-void func_001F5DC8(int a, int b, int c, int d, int e, int f, int g, int h);
-void func_001F65B8(int a, int b, int c, int d, int e, int f, int g, int h);
-void func_001F6AA8(int a, int b, int c, int d, int e, int f, int g, int h);
+void func_001F5DC8(char *a, int b, int c, int d, int e, int f, int g, int h);
+void func_001F65B8(char *a, int b, int c, int d, int e, int f, int g, int h);
+void func_001F6AA8(char *a, int b, int c, int d, int e, int f, int g, int h);
 void func_001F3A00(int a, void *b, int c, int d, int e, int f, int g, int h, int i);
 
 extern u32 D_0066B584;
@@ -296,7 +296,7 @@ int func_0020DCC0(int i, int name);
 #define GIFP_AD_TAG(p, nloop) GIFP_AD(p, 0x1000000000008000UL | (nloop), 0xE)
 extern char D_0056FF90[];
 void *func_001F59F0(void *list, u8 *s, int x, int y, int a, int b, int c, int d, int e);
-void *func_001F66E8(void *list, int a, int b, int c, int d, int e, int f, int g, int h);
+void *func_001F66E8(void *list, char *s, int b, int c, int d, int e, int f, int g, int h);
 
 void func_00219DA0(int v);
 void TOBtlDrawChangeSeqAnm0(int a, int b, int c);
@@ -407,6 +407,11 @@ typedef struct R4CharInfo {
     s16 h16;
     u8 pad18[8];
 } R4CharInfo;
+
+void func_001F0EC0(TextItem *it, R4CharInfo *glyph);
+void func_001F11E0(TextItem *it, R4CharInfo *glyph);
+void func_001F1630(TextItem *it, R4CharInfo *glyph);
+
 int func_0020E468(u8 *s, R4CharInfo *out);
 
 typedef struct R4S4 {
@@ -454,15 +459,6 @@ typedef struct R4Ent16 {
 extern R4Ent16 D_00692050[];
 extern s16 D_00692450;
 void func_00207648(int a, void *out, int c);
-
-/* Item record read by TOAdpMenuIconWeaponName2. DEBT(NAME): guessed from use */
-typedef struct R4Item {
-    u16 h0;
-    u8 pad02[2];
-    u8 b4;
-    u8 b5;
-    u8 b6;
-} R4Item;
 
 int func_001CF4B0(int id, int b, int c);
 int func_001CF558(int id, int b, int c);

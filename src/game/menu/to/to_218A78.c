@@ -132,7 +132,7 @@ void func_00218A78(int id, int x, int y)
         y2 = y1 + 2;
         TOMkpShapeXY(0xE9, x1 + 2, y2);
         func_001F63B8(MsGetRamChrHP(id), x1 + 0x54, y2, 0);
-        func_001F64A0((int)D_00570E30, x1 + 0x5A, y2);
+        func_001F64A0(D_00570E30, x1 + 0x5A, y2);
         func_001F63B8(MsGetRamChrHPmax(id), x1 + 0xA0, y2, 0);
         {
             register int tmp __asm__("$2") = y1 + 0x10;
@@ -657,7 +657,7 @@ void _TOBtlDrawLibraLeft(s32 x, s32 y)
     TOMkpShapeXY(0xE9, px, py);
     py1 = py + 1;
     _void_func_001F63B8(MsGetRamChrHP(D_006925C0.h2), px + 0x50, py1, 0);
-    func_001F64A0((int)D_00570E30, px + 0x55, py1);
+    func_001F64A0(D_00570E30, px + 0x55, py1);
     _void_func_001F63B8(MsGetRamChrHPmax(D_006925C0.h2), px + 0x9B, py1, 0);
     TOMkpShapeXY(0x1F8, D_0069261A + D_0069262E, D_0069261C + D_00692630);
     func_001F5E80(MsGetRamChrStr(D_006925C0.h2), x + D_00692632, y + D_00692634, 0);

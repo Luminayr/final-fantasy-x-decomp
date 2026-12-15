@@ -31,14 +31,14 @@ void func_002362B8(Task *t)
 
     func_00124F08();
     TOMenuOpenPktBuffTmp();
-    _TOGetMessageWH(0, (void *)t->message, &w, &h, 0, 0);
+    _TOGetMessageWH(0, t->message, &w, &h, 0, 0);
     h0 = h;
     if (t->data.prompt.first != 0) {
         u16 w0;
         s16 w1;
         h += 0x30;
-        w0 = func_00245520((void *)t->data.prompt.first, 0);
-        w1 = func_00245520((void *)t->data.prompt.second, 0);
+        w0 = func_00245520(t->data.prompt.first, 0);
+        w1 = func_00245520(t->data.prompt.second, 0);
         max_w = w1;
         if (w1 < w0) {
             max_w = (s16)w0;
@@ -72,17 +72,17 @@ void func_002362B8(Task *t)
         func_0020DF10(1, D_005723C0, wx, wy);
     }
     ty = wy + text_dy;
-    func_001F3910(0, (void *)t->message, wx + text_dx, ty);
+    func_001F3910(0, t->message, wx + text_dx, ty);
     if (t->data.prompt.first != 0) {
         int ox = (0x200 - max_w) / 2;
         wy = ty + h0;
         ty = wy + 8;
-        _func_001F37C8((void *)t->data.prompt.first, ox, ty);
+        _func_001F37C8(t->data.prompt.first, ox, ty);
         if (t->selection == 0) {
             func_001FE7F8(0, ox, ty);
         }
         ty = wy + 0x1A;
-        _func_001F37C8((void *)t->data.prompt.second, ox, ty);
+        _func_001F37C8(t->data.prompt.second, ox, ty);
         if (t->selection != 0) {
             func_001FE7F8(0, ox, ty);
         }
@@ -93,7 +93,7 @@ void func_002362B8(Task *t)
 
 int func_00236558(Task *window) { return 1; }
 
-Task *func_00236560(int text, int a, int b, int c)
+Task *func_00236560(u8 *text, u8 *a, u8 *b, int c)
 {
     Task *t = func_00243400();
 
@@ -123,7 +123,7 @@ Task *func_00236560(int text, int a, int b, int c)
     return t;
 }
 
-Task *func_00236640(int text, int a, int b, int c)
+Task *func_00236640(u8 *text, u8 *a, u8 *b, int c)
 {
     Task *t = func_00243400();
 
@@ -152,7 +152,7 @@ Task *func_00236640(int text, int a, int b, int c)
     return t;
 }
 
-Task *func_00236720(int text, int a, int b, int c)
+Task *func_00236720(u8 *text, u8 *a, u8 *b, int c)
 {
     Task *t = func_00243400();
 
@@ -182,7 +182,7 @@ Task *func_00236720(int text, int a, int b, int c)
     return t;
 }
 
-Task *func_00236808(int text, int a, int b, int c)
+Task *func_00236808(u8 *text, u8 *a, u8 *b, int c)
 {
     Task *t = func_00243400();
 
@@ -223,15 +223,15 @@ void TOMenuCloseYesNoWindow(void)
     }
 }
 
-Task *func_00236940(int a0, int a1, int a2) { return func_00236560(a0, a1, a2, 0); }
+Task *func_00236940(int a0, int a1, int a2) { return func_00236560((u8 *)a0, (u8 *)a1, (u8 *)a2, 0); }
 
-Task *func_00236960(int a0, int a1, int a2) { return func_00236640(a0, a1, a2, 0); }
+Task *func_00236960(int a0, int a1, int a2) { return func_00236640((u8 *)a0, (u8 *)a1, (u8 *)a2, 0); }
 
-Task *func_00236980(int a0, int a1, int a2) { return func_00236720(a0, a1, a2, 0); }
+Task *func_00236980(int a0, int a1, int a2) { return func_00236720((u8 *)a0, (u8 *)a1, (u8 *)a2, 0); }
 
-Task *func_002369A0(int a0, int a1, int a2) { return func_00236808(a0, a1, a2, 0); }
+Task *func_002369A0(int a0, int a1, int a2) { return func_00236808((u8 *)a0, (u8 *)a1, (u8 *)a2, 0); }
 
-Task *func_002369C0(int text, int a, int b, int c) { return func_00236560(text, a, b, c); }
+Task *func_002369C0(u8 *text, u8 *a, u8 *b, int c) { return func_00236560(text, a, b, c); }
 
 Task *TOMenuGetYesNoWindow(void) {
     return D_00326038;
