@@ -2904,7 +2904,6 @@ void func_002AAF30(void *models, void *command)
     }
 }
 
-void func_002CA930(void *, void *, void *, float);
 
 void func_002AB178(void *models, void *command)
 {
@@ -2923,7 +2922,7 @@ void func_002AB178(void *models, void *command)
     OpusPool *pool = group->pool;
     ScriptSub *source = group->sub;
     ScriptSub *no;
-    void *tex;
+    const Oef2Texture *tex;
     int i = 0;
     float sc = 1.0f / 512.0f;
     OpMdDrawReq *ctx;

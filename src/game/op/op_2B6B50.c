@@ -4,6 +4,7 @@
 #include "ffx/dma_channel.h"
 #include "ffx/gs_env.h"
 #include "ffx/model_draw.h"
+#include "ffx/oef2.h"
 #include "vu0.h"
 #include "ffx/q7.h"
 #include "ffx/w10.h"
@@ -567,7 +568,6 @@ u8 *func_002BAF68(OmdH *a, OpMdDrawReq *req);
 u8 *func_002B7FB0(OmdH *a, OpMdDrawReq *req);
 u8 *op_md_one8_fog(OmdH *a, OpMdDrawReq *req);
 u8 *op_md_one8(OmdH *a, OpMdDrawReq *req);
-void func_002CA930(void *md, void *req, void *a2, float f);
 
 u8 *op1_md_draw(OmdH *a, OpMdDrawReq *req)
 {
@@ -634,7 +634,7 @@ u8 *op1_mdc_draw(MdcHdr *mdc, OpMdDrawReq *req, void *m2, void *m3, void *m4)
     return ret;
 }
 
-int func_002B7CE8(MdcHdr *mdc, OpMdDrawReq *req, void *m2, void *m3, void *m4, void *a5, float f, void *m6)
+int func_002B7CE8(MdcHdr *mdc, OpMdDrawReq *req, void *m2, void *m3, void *m4, const Oef2Texture *envTex, float f, void *m6)
 {
     u8 m0[0x40];
     u8 m40[0x40];
@@ -660,7 +660,7 @@ int func_002B7CE8(MdcHdr *mdc, OpMdDrawReq *req, void *m2, void *m3, void *m4, v
         func_002B56D8(m80, m2, e->mat);
         func_002B56D8(m40, m0, m80);
         func_002B56D8(m80, m6, e->mat);
-        func_002CA930(e->pkt, req, a5, f);
+        func_002CA930((OmdH *)e->pkt, req, envTex, f);
     }
     req->matrix = saved_20;
     req->localMatrix = saved_2C;
@@ -1927,8 +1927,8 @@ next_prim:
         }
         {
             register u32 *texTab __asm__("$9") = D_003F3900;
-            register u32 scrollU __asm__("$7") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
-            register u32 scrollV __asm__("$6") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
+            u32 scrollU = opUvOffset(&reqBuf->uv.offset.u);
+            u32 scrollV = opUvOffset(&reqBuf->uv.offset.v);
             OP_MD_OT_UV_SCROLL(spr2, texTab, scrollU, scrollV);
         }
         {
@@ -3400,27 +3400,27 @@ done_prims:
     return MODEL_RENDER(spr)->request.packet;
 }
 
-void func_002CA930(void *omdArg, void *reqArg, void *envTexArg, float param)
+void func_002CA930(OmdH *omdArg, OpMdDrawReq *reqArg, const Oef2Texture *envTexArg, float param)
 {
-    register OmdH *omd __asm__("$16");
-    register u32 keepS1 __asm__("$17");
-    register u32 keepS2 __asm__("$18");
+    register OmdH *omd __asm__("$16"); /* DEBT(REG): keep the model across setup calls. */
+    register u32 keepS1 __asm__("$17"); /* DEBT(REG): reproduce the saved s1 slot in the prologue. */
+    register u32 keepS2 __asm__("$18"); /* DEBT(REG): reproduce the saved s2 slot in the prologue. */
     register s32 count __asm__("$19"); /* DEBT(REG): pass the primitive count to the VU loop in $19. */
-    register u8 *spr __asm__("$20");
-    register OpMdDrawReq *reqBuf __asm__("$21");
-    register u8 *normBuf __asm__("$22");
-    register u8 *envTex __asm__("$23");
+    register u8 *spr __asm__("$20"); /* DEBT(REG): retain scratch base across setup calls. */
+    register OpMdDrawReq *reqBuf __asm__("$21"); /* DEBT(REG): retain request across setup calls. */
+    register u8 *normBuf __asm__("$22"); /* DEBT(REG): hold normal buffer for VU setup. */
+    register const Oef2Texture *envTex __asm__("$23"); /* DEBT(REG): keep the texture across the setup calls in $23. */
     register OmdPrimH *prim __asm__("$24"); /* DEBT(REG): retain the advancing primitive cursor through the VU draw loop in $24. */
-    register u8 *vtxBuf __asm__("$25");
+    register u8 *vtxBuf __asm__("$25"); /* DEBT(REG): hold vertex buffer for VU setup. */
     u8 *envBuf;
 
     __asm__ volatile("" : "=r"(omd), "=r"(reqBuf), "=r"(envTex), "=r"(keepS1), "=r"(keepS2)
-                     : "0"(omdArg), "1"(reqArg), "2"(envTexArg));
+                     : "0"(omdArg), "1"(reqArg), "2"(envTexArg)); /* DEBT(ORDER): bind renderer inputs before scratch allocation. */
 
     spr = (u8 *)func_002B3888(0x1800);
-    __asm__("" : "+r"(spr)); /* DEBT(CSE): keep spr in $s4 */
+    __asm__("" : "+r"(spr)); /* DEBT(ORDER): keep spr in $s4 */
     {
-        register u32 f __asm__("$2") = omd->flag;
+        register u32 f __asm__("$2") = omd->flag; /* DEBT(REG): preserve flag test register before setup. */
         omd->flag = f | 4;
     }
     reqBuf = func_002B73D8(omd, reqBuf, spr);
@@ -3436,13 +3436,13 @@ void func_002CA930(void *omdArg, void *reqArg, void *envTexArg, float param)
     }
 
     {
-        register s32 normCnt __asm__("$4") = omd->nc;
+        register s32 normCnt __asm__("$4") = omd->nc; /* DEBT(REG): pass normal count in the first argument register. */
         envBuf = MODEL_RENDER(spr)->normals + (normCnt << 4);
         *(u8 **)(spr + 0x400) = envBuf;
     }
 
     OP_MD_TRANSFORM_VERTS_DUAL(omd, reqBuf, spr);
-    func_002D1AB8(omd, reqBuf, spr, envBuf, (int)param, *(u8 *)(envTex + 0xA) << 4, *(u8 *)(envTex + 0xB) << 4);
+    func_002D1AB8(omd, reqBuf, spr, envBuf, (int)param, envTex->bufferWidth << 4, envTex->b0B << 4);
 
     {
         OmdPrimH *p = (OmdPrimH *)((u8 *)omd + omd->pa);
@@ -3458,8 +3458,8 @@ next_prim:
         MODEL_RENDER(spr)->gifControl = 0x902DC00000008001ULL;
         MODEL_RENDER(spr)->gifRegisters = 0x412412412ULL;
         {
-            register u64 tex0 __asm__("$6") = *(u64 *)envTex;
-            register u32 *texTab __asm__("$8") = D_003F3900;
+            register u64 tex0 __asm__("$6") = envTex->header.tex0; /* DEBT(REG): supply TEX0 to the packet writer in $6. */
+            register u32 *texTab __asm__("$8") = D_003F3900; /* DEBT(REG): keep the UV table base live across packet writes. */
             register u32 scrollU __asm__("$19") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
             register u32 scrollV __asm__("$9") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
             ((ModelPackedTex *)spr)->tex0.data = tex0;
@@ -3479,8 +3479,8 @@ next_prim:
         MODEL_RENDER(spr)->gifControl = 0xC02E400000008001ULL;
         MODEL_RENDER(spr)->gifRegisters = 0x412412412412ULL;
         {
-            register u64 tex0 __asm__("$6") = *(u64 *)envTex;
-            register u32 *texTab __asm__("$8") = D_003F3900;
+            register u64 tex0 __asm__("$6") = envTex->header.tex0; /* DEBT(REG): supply TEX0 to the packet writer in $6. */
+            register u32 *texTab __asm__("$8") = D_003F3900; /* DEBT(REG): keep the UV table base live across packet writes. */
             register u32 scrollU __asm__("$19") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
             register u32 scrollV __asm__("$9") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
             ((ModelPackedTex *)spr)->tex0.data = tex0;
@@ -3499,8 +3499,8 @@ next_prim:
         MODEL_RENDER(spr)->gifControl = 0x902DC00000008001ULL;
         MODEL_RENDER(spr)->gifRegisters = 0x412412412ULL;
         {
-            register u64 tex0 __asm__("$6") = *(u64 *)envTex;
-            register u32 *texTab __asm__("$8") = D_003F3900;
+            register u64 tex0 __asm__("$6") = envTex->header.tex0; /* DEBT(REG): supply TEX0 to the packet writer in $6. */
+            register u32 *texTab __asm__("$8") = D_003F3900; /* DEBT(REG): keep the UV table base live across packet writes. */
             register u32 scrollU __asm__("$19") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
             register u32 scrollV __asm__("$9") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
             ((ModelPackedTex *)spr)->tex0.data = tex0;
@@ -3770,7 +3770,7 @@ next_prim:
         MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
         {
             register u32 *texTab __asm__("$19") = D_003F3900;
-            register u32 scrollU __asm__("$9") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
+            u32 scrollU = opUvOffset(&reqBuf->uv.offset.u);
             register u32 scrollV __asm__("$8") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
             OP_MD_ENV_UV_SCROLL_AND_KICK(spr2, texTab, scrollU, scrollV);
         }
