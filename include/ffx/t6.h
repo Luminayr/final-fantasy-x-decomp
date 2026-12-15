@@ -391,9 +391,6 @@ float MsGetChrWidth(int id);
 /* DEBT(CAST): the original called these two without a prototype and converted the int left in v0 */
 #define T6_INTCALL(f, a) (((int (*)(Chr *))(f))(a))
 
-/* ---- opu_mfifo ---- */
-void op_mfifo_set(void *storage, const u_long128 *point, int prepend, u16 parameter);
-
 /* ---- opu_damage ---- */
 extern char D_005754D8[];
 extern char D_00575510[];

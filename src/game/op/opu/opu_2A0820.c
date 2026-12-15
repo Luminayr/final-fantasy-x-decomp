@@ -672,7 +672,7 @@ u16 *ope_anm_sippo(ScriptThread *th, u16 *pc)
         register u8 *base __asm__("$3"); /* DEBT(REG): Use v1 for the ring base while v0 carries the position. */
         register u_long128 *q __asm__("$8"); /* DEBT(REG): Keep the second point cursor in t0 while copying the initial position. */
         sub->bBB = 17;
-        func_002B3ED0(sub->pBC, (const u_long128 *)sub->pos, 0);
+        func_002B3ED0(sub->pBC, sub->pos, 0);
         base = sub->pBC;
         q = (u_long128 *)(base + base_sz);
         for (i = 0; i < cnt; i++) {

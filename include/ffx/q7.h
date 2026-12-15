@@ -153,7 +153,6 @@ void AtelSetEffectFlag(int a);
 void func_002DD610(void *a, float f0, float f1, float f2, float f3, float f4, float f5, float f6, float f7, float f8);
 float func_002E8750(float x);
 float func_002D4690(float a, float b);
-void op_mfifo_set(void *storage, const u_long128 *point, int prepend, u16 parameter);
 void op_md_tex0_reset(void *p, u64 v);
 /* opu_spl allocates two arrays of n four-float vectors after this header. */
 typedef struct OpuSplBuf {
@@ -207,8 +206,9 @@ typedef struct {
     OpFifoPoint points[0];
 } OpPointFifo;
 
+void op_mfifo_set(OpPointFifo *fifo, const float *position, int prepend, u16 parameter);
 void func_002B3EA8(OpPointFifo *fifo, u16 type, u16 flags, s32 capacity);
-void func_002B3ED0(OpPointFifo *fifo, const u_long128 *point, u16 parameter);
+void func_002B3ED0(OpPointFifo *fifo, const float *point, u16 parameter);
 
 /* String tables selected by func_002DE320 / func_002DE410. */
 extern char *D_00566348[8];

@@ -1,8 +1,6 @@
 /* tu_318 0x29dc40-0x2a0618: low; ~opu; split at 0x2a0618: flag split: 0x2A0618-0x2A0718 needs -Btools/cc/ee-as-delay/ -Wa,-mips4 (config/cflags.txt), func_0029FD20 does not (config/tu_map.tsv) */
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
 #define opu_v_get _hdr_opu_v_get
-#define opus_v_en_all _hdr_opus_v_en_all
-#define opus_v_chara_all _hdr_opus_v_chara_all
 #include "common.h"
 #include "vu0.h"
 #include "ffx/q7.h"
@@ -10,8 +8,9 @@
 #include "ffx/s6.h"
 #include "ffx/t6.h"
 #undef opu_v_get
-#undef opus_v_en_all
-#undef opus_v_chara_all
+
+void opus_v_en_all(SlotEntry *e, float *out, int check_flag);
+void opus_v_chara_all(float *out);
 
 u16 *func_0029DC40(ScriptThread *th, u16 *pc)
 {
@@ -829,16 +828,16 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
         func_002967E8(th, pc);
         pc += 1;
         func_001AF2E8(th);
-        *(float *)((u8 *)sub + 0x44) = *(float *)((u8 *)th + 4) * 16.0f;
-        *(float *)((u8 *)sub + 0x94) = *(float *)((u8 *)th + 4);
+        sub->v40[1] = th->result.v00[1] * 16.0f;
+        sub->pos[1] = th->result.v00[1];
         break;
     case 0x1000:
         {
             u8 *base = (u8 *)sub + 0x30;
             float *dst;
             dst = (float *)(base + ((s16)pc[1] << 2));
-            y = func_002965F8(sub->b18, *(s8 *)((u8 *)th + 0x21E));
-            func_00296640(sub->b18, *(s8 *)((u8 *)th + 0x21E));
+            y = func_002965F8(sub->b18, th->b21E);
+            func_00296640(sub->b18, th->b21E);
             y *= (float)pc[2];
             y *= 0.0625f;
             pc += 3;
@@ -852,55 +851,55 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
     case 0x3000:
         {
             u8 *bpc = (u8 *)pc;
-            void *m40;
+            float (*m40)[4];
             float *p0 = (float *)((u8 *)sub + (s8)bpc[10]);
             float *p1 = (float *)((u8 *)sub + (s8)bpc[11]);
             float *p2 = (float *)((u8 *)sub + (s8)bpc[12]);
             float *q0, *q1, *q2;
             s16 s0, s1, s2;
-            *(float *)((u8 *)th + 0) = *p0;
-            *(float *)((u8 *)th + 4) = *p1;
-            *(float *)((u8 *)th + 8) = *p2;
+            th->result.v00[0] = *p0;
+            th->result.v00[1] = *p1;
+            th->result.v00[2] = *p2;
             MMI_SQ_ZERO(0x10, th);
-            m40 = (u8 *)th + 0x40;
+            m40 = th->m40;
             op_unit_m(m40);
-            op_rt_m_6(m40, m40, th, (u8 *)th + 0x10, (s16)pc[1]);
+            op_rt_m_6(m40, m40, th->result.v00, th->v10, (s16)pc[1]);
             s0 = (s16)pc[2];
             s1 = (s16)pc[3];
             s2 = (s16)pc[4];
-            *(float *)((u8 *)th + 0x20) = (float)s0;
-            *(float *)((u8 *)th + 0x24) = (float)s1;
-            *(float *)((u8 *)th + 0x28) = (float)s2;
-            func_002B5880((u8 *)th + 0x30, m40, (u8 *)th + 0x20);
+            th->v20[0] = (float)s0;
+            th->v20[1] = (float)s1;
+            th->v20[2] = (float)s2;
+            func_002B5880(th->translation, m40, th->v20);
             q0 = (float *)((u8 *)sub + (s8)bpc[13]);
             q1 = (float *)((u8 *)sub + (s8)bpc[14]);
             q2 = (float *)((u8 *)sub + (s8)bpc[15]);
-            *q0 += *(float *)((u8 *)th + 0x30);
-            *q1 += *(float *)((u8 *)th + 0x34);
-            *q2 += *(float *)((u8 *)th + 0x38);
+            *q0 += th->translation[0];
+            *q1 += th->translation[1];
+            *q2 += th->translation[2];
             pc += 8;
-            func_002B5978((u8 *)sub + 0x90, (u8 *)sub + 0x40, 0.0625f);
+            func_002B5978(sub->pos, sub->v40, 0.0625f);
         }
         break;
     case 0x4000:
         func_002967E8(th, pc);
         pc += 1;
         y = MsGetChrBtlPosHeight(sub->b18);
-        *(float *)((u8 *)sub + 0x94) = y;
-        *(float *)((u8 *)sub + 0x44) = y * 16.0f;
+        sub->pos[1] = y;
+        sub->v40[1] = y * 16.0f;
         break;
     case 0x5000:
         {
-            u8 *pBC = *(u8 **)((u8 *)sub + 0xBC);
-            u8 *base = pBC + 0x10;
-            s32 n1 = (s32)*(u16 *)(pBC + 6) - 1;
-            s32 n2 = (s32)*(u16 *)(pBC + 4);
-            register s32 idx __asm__("$4") = n1 % n2;
-            u8 *entry;
+            OpPointFifo *fifo = sub->pBC;
+            OpFifoPoint *base = fifo->points;
+            s32 previous = (s32)fifo->head - 1;
+            s32 capacity = fifo->capacity;
+            register s32 idx __asm__("$4") = previous % capacity; /* DEBT(REG): keep the remainder in a0 for the point stride. */
+            OpFifoPoint *entry;
             u32 f16;
-            __asm__("" : "+r"(idx));
-            entry = base + (idx << 4);
-            __asm__ volatile("" : "+r"(entry));
+            __asm__("" : "+r"(idx)); /* DEBT(ORDER): keep the remainder in a0 before scaling the index. */
+            entry = base + idx;
+            __asm__ volatile("" : "+r"(entry)); /* DEBT(ORDER): finish the point address before loading 16.0f. */
             f16 = 0x41800000;
             VU0_QMTC2_NI(28, f16);
             VU0_LQC2(31, 0, entry);
@@ -920,30 +919,30 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
             func_001AF2E8(th);
             VU0_LQC2(31, 0, th);
             VU0_QMFC2_NI(v, 31);
-            *(u64 *)((u8 *)sub + 0x90) = v;
-            __asm__ volatile("" ::: "memory");
+            *(u64 *)sub->pos = v;
+            __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): store XY before extracting Z in the same register. */
             MMI_OP2("pexew", w, v);
-            *(u32 *)((u8 *)sub + 0x98) = w;
-            __asm__ volatile("" ::: "memory");
+            *(u32 *)&sub->pos[2] = w;
+            __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): store Z before preparing the scale argument. */
             pc += 1;
-            func_002B5978((u8 *)sub + 0x40, th, 16.0f);
+            func_002B5978(sub->v40, th->result.v00, 16.0f);
         }
         break;
     case 0x7000:
         pc += 1;
         y = Sg_GetSuimen();
-        *(float *)((u8 *)sub + 0x94) = y;
-        *(float *)((u8 *)sub + 0x44) = y * 16.0f;
+        sub->pos[1] = y;
+        sub->v40[1] = y * 16.0f;
         break;
     case 0x8000:
         {
-            u8 *eff = (u8 *)owu_eff_status + (*(u16 *)((u8 *)sub + 0x14) << 5);
-            register s32 n __asm__("$3");
-            func_002A06A0(eff[0x10], (float *)th);
+            SlotEntry *eff = &owu_eff_status[sub->h14];
+            register s32 n __asm__("$3"); /* DEBT(REG): load the distance threshold in v1 after the position call. */
+            func_002A06A0(eff->list[0], th->result.v00);
             n = (s16)pc[1];
             y = (float)n;
             y *= 0.0625f;
-            if (op_length_get((u8 *)sub + 0x90, th) >= y) {
+            if (op_length_get(sub->pos, th->result.v00) >= y) {
                 pc = (u16 *)((u8 *)pc + (s16)pc[2]);
             } else {
                 pc += 3;

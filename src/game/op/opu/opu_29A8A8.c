@@ -16,7 +16,6 @@
 #undef MsCameraSetScrDpt
 void MsCameraSetScrDpt(int h, float a);
 extern u32 _opu_et_unit_void(int, int, int, int) __asm__("opu_et_unit");
-extern void _opu_mfifo_set(void *, float *, int, u16) __asm__("op_mfifo_set");
 
 void opu_test_data_read(int unusedMode)
 {
@@ -1479,12 +1478,12 @@ u16 *opu_mfifo(ScriptThread *th, u16 *pc)
             idx = (u32)((u8 *)sub - (u8 *)o->slots.subs) >> 8;
         }
         if (th->updatesPaused == 0) {
-            _opu_mfifo_set(tgt->pBC, sub->pos, self, (u16)idx);
+            op_mfifo_set(tgt->pBC, sub->pos, self, (u16)idx);
         }
         break;
     case 17:
         if (th->updatesPaused == 0) {
-            _opu_mfifo_set(sub->pBC, sub->pos, 0, 0);
+            op_mfifo_set(sub->pBC, sub->pos, 0, 0);
         }
         break;
     }

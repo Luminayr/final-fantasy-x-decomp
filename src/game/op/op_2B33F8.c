@@ -519,7 +519,6 @@ INCLUDE_HASM("game/op/op_2B33F8", func_002B3E38);
 
 
 
-/* DEBT(CAST) */
 void func_002B3EA8(OpPointFifo *fifo, u16 type, u16 flags, s32 capacity)
 {
     MMI_SQ_ZERO(0, fifo);
@@ -529,7 +528,7 @@ void func_002B3EA8(OpPointFifo *fifo, u16 type, u16 flags, s32 capacity)
     fifo->head = 0xFFFF;
 }
 
-void func_002B3ED0(OpPointFifo *fifo, const u_long128 *point, u16 parameter)
+void func_002B3ED0(OpPointFifo *fifo, const float *point, u16 parameter)
 {
     int i;
 
@@ -538,9 +537,9 @@ void func_002B3ED0(OpPointFifo *fifo, const u_long128 *point, u16 parameter)
     }
 }
 
-void op_mfifo_set(void *storage, const u_long128 *point, int prepend, u16 parameter)
+void op_mfifo_set(OpPointFifo *fifo, const float *position, int prepend, u16 parameter)
 {
-    OpPointFifo *fifo = storage;
+    const u_long128 *point = (const u_long128 *)position;
 
     u16 offset;
     register u8 *points __asm__("$10") = (u8 *)fifo->points; /* DEBT(REG): points in $10 holds the base of the point ring. */
