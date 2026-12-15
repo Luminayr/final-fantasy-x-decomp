@@ -1699,7 +1699,8 @@ u8 MsBtlReadCueLevel(void);
 void func_001B1598(void);
 void MsAtelRequestInit(void);
 void MsAtelCamFree(void);
-u8 *MsBtlListEncount(int id);
+BattleEncounterTable *MsBtlListEncount(int id);
+BattleEncounterGroup *func_001B3448(int field, int group);
 s8 func_001B3AD0(void);
 void MsPushBtlPosAll(void);
 void MsPushBtlPos(BtlChr *chr);
@@ -1925,7 +1926,7 @@ void func_001AC750(float *dst, const float *org, float yaw, float pitch, float r
 void MsVectorRect2Polar(const void *src, const void *org, float *yaw, float *pitch, float *dist);
 void func_001AD9C8(int);
 void func_001ADA10(int, int);
-u8 *MsFldGetScene(u32 a, int *out_fld, int *out_i, int *out_j);
+BattleEncounterMember *MsFldGetScene(u32 a, int *out_fld, int *out_i, int *out_j);
 int func_001B0290(void);
 void func_001B0480(int);
 int func_001B3278(BattleEffectScript *script);

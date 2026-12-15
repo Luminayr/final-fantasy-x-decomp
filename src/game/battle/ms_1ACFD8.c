@@ -17,7 +17,6 @@ void MsBtlBridgeBtl2Event(void);
 #undef func_002D97C8
 
 int MsBtlListFieldNum(int a);
-u8 *func_001B3448(int a, int b);
 int func_002D9868(void);
 u8 func_002D9880(void);
 void func_002D97C8(int a);
@@ -299,8 +298,8 @@ void func_001AD9C8(int a) {
         D_003172F0.f104 = 0;
         D_003172F0.f105 = 0;
     }
-    D_003172F0.w108 = 0;
-    D_003172F0.w10C = 0;
+    D_003172F0.encounterRemainder = 0;
+    D_003172F0.encounterDistance = 0;
     D_003172F0.f110 = 1.0f;
     D_003172F0.f114 = 1.0f;
 }
@@ -313,37 +312,37 @@ void func_001ADA10(int a, int b) {
     int fld = MsBtlListFieldNum(a);
     int i;
     int j;
-    u8 *enc;
+    BattleEncounterTable *enc;
     if (fld >= 0) {
         enc = MsBtlListEncount(fld);
-        for (i = 0; i < enc[1]; i++) {
-            u8 *p = func_001B3448(fld, i);
-            u8 *q = p + 5;
+        for (i = 0; i < enc->groupCount; i++) {
+            BattleEncounterGroup *p = func_001B3448(fld, i);
+            BattleEncounterMember *q = p->members;
             int sum = 0;
-            for (j = 0; j < p[0]; j++, q += 2) {
+            for (j = 0; j < p->memberCount; j++, q++) {
                 if (b == 0) {
-                    q[1] = (q[1] & 0xF) | ((q[1] & 0xF) << 4);
+                    q->weights = (q->weights & 0xF) | ((q->weights & 0xF) << 4);
                 }
-                sum += q[1] >> 4;
+                sum += q->weights >> 4;
             }
-            p[4] = sum;
+            p->totalWeight = sum;
         }
     }
 }
 
-u8 *MsFldGetScene(u32 a, int *out_fld, int *out_i, int *out_j) {
+BattleEncounterMember *MsFldGetScene(u32 a, int *out_fld, int *out_i, int *out_j) {
     u16 target = a & 0xFFFF;
     int fld = MsBtlListFieldNum(a >> 16);
     int i;
     int j;
-    u8 *enc;
+    BattleEncounterTable *enc;
     if (fld >= 0) {
         enc = MsBtlListEncount(fld);
-        for (i = 0; i < enc[1]; i++) {
-            u8 *p = func_001B3448(fld, i);
-            u8 *q = p + 5;
-            for (j = 0; j < p[0]; j++, q += 2) {
-                if (target == q[0]) {
+        for (i = 0; i < enc->groupCount; i++) {
+            BattleEncounterGroup *p = func_001B3448(fld, i);
+            BattleEncounterMember *q = p->members;
+            for (j = 0; j < p->memberCount; j++, q++) {
+                if (target == q->sceneId) {
                     if (out_fld != 0) {
                         *out_fld = fld;
                     }
@@ -468,164 +467,6 @@ void MsBattleCursorCalc(void) {
     }
 }
 
-typedef struct {
-    u8 pad00[0x10];
-    s8 f10;
-    u8 pad11[1];
-    s8 f12;
-    s8 f13;
-    s8 f14;
-    u8 pad15[1];
-    s8 f16;
-    s8 f17;
-    s8 f18;
-    u8 pad19[3];
-    s32 f1C;
-    s32 f20;
-    u8 pad24[0x0A];
-    s8 f2E;
-    u8 pad2F[0x1A];
-    s8 f49;
-    u8 pad4A[0x0A];
-    s8 f54;
-    u8 pad55[3];
-    s8 f58;
-    s8 f59;
-    u8 pad5A[1];
-    s8 f5B;
-    u8 pad5C[0x5C];
-    void *fB8;
-    u8 padBC[0x18];
-    struct {
-        u16 f0;
-        u16 f2;
-        void *f4;
-    } fD4;
-    u8 padDC[0x29];
-    s8 f105;
-    u8 pad106[0x1A];
-    BattleFieldEntry *currentField;
-    void *f124;
-    u8 *f128;
-    u8 *f12C;
-    u8 pad130[0x13E0];
-    s8 f1510;
-    s8 f1511;
-    s8 f1512;
-    u8 pad1513[1];
-    float f1514;
-    u8 pad1518[4];
-    s8 f151C;
-    s8 f151D;
-    s8 f151E;
-    u8 pad151F[0xA9];
-    s32 f15C8;
-    s32 f15CC;
-    u8 pad15D0[0x182];
-    s8 f1752;
-    s8 f1753;
-    u8 pad1754[7];
-    s8 f175B;
-    u8 pad175C[0x228];
-    s16 f1984;
-    s16 f1986;
-    u8 f1988;
-    u8 f1989;
-    char f198A[0x10];
-    u8 pad199A[0x65E];
-    s32 f1FF8;
-    s32 f1FFC;
-    s32 f2000;
-    s32 f2004;
-    s32 f2008;
-    s32 f200C;
-    s32 f2010;
-    s32 f2014;
-    s32 f2018;
-    s32 f201C;
-    s32 f2020;
-    s32 f2024;
-    s32 f2028;
-    s32 f202C;
-    s32 f2030;
-    u8 pad2034[0x44];
-    s16 f2078;
-    s16 f207A;
-    u8 pad207C[2];
-    s16 f207E;
-    u8 pad2080[0x7C];
-    s8 f20FC;
-    s8 f20FD;
-    u8 pad20FE[2];
-    s8 f2100;
-    s8 f2101;
-    s8 f2102;
-    s8 f2103;
-    s8 f2104;
-    s8 f2105;
-    s8 f2106;
-    s8 f2107;
-    s8 f2108;
-    s8 f2109;
-    s8 f210A;
-    s8 f210B;
-    s8 f210C;
-    s8 f210D;
-    s8 f210E;
-    u8 f210F;
-    u8 f2110;
-    u8 f2111;
-    s8 f2112;
-    s8 f2113;
-    s8 f2114;
-    s8 f2115;
-    s8 f2116;
-    s8 f2117;
-    s8 f2118;
-    s8 f2119;
-    s8 f211A;
-    s8 f211B;
-    s8 f211C;
-    s8 f211D;
-    u8 pad211E[1];
-    s8 f211F;
-    u8 pad2120[1];
-    s8 f2121;
-    s8 f2122;
-    s8 f2123;
-    s8 f2124;
-    s8 f2125;
-    s8 f2126;
-    s8 f2127;
-    s8 f2128;
-    u8 pad2129[1];
-    s8 f212A;
-    s8 f212B;
-    s8 f212C;
-    s8 f212D;
-    s8 f212E;
-    s8 f212F;
-    s8 f2130;
-    u8 pad2131[1];
-    s8 f2132;
-    s8 f2133;
-    s8 f2134;
-    s8 f2135;
-    s8 f2136;
-    u8 pad2137[1];
-    s8 f2138;
-    s8 f2139;
-    u8 pad213A[5];
-    s8 f213F;
-    s8 f2140;
-    s8 f2141;
-    s8 f2142;
-    s8 f2143;
-    s8 f2144;
-    s8 f2145;
-    s8 f2146;
-} BtlExeGS; /* DEBT(NAME): GameState offset view for MsBattleExe */
-
 extern char D_0065FF48[];
 extern char D_0056E118[];
 extern char D_0056E138[];
@@ -658,14 +499,12 @@ extern u32 MsEtEffectEncount(int, int);
 extern void func_001463F0(int);
 extern void MsBtlReadManage(void);
 
-#define BTL_EXE_GS ((BtlExeGS *)&D_003172F0) /* DEBT(CAST): GameState offset view */
-
 void MsBattleExe(int flag, int field, int enc, int grp)
 {
     int file;
     int sz;
     void *buf;
-    u8 *p;
+    BattleEncounterGroup *p;
     int i;
     int eff;
     int eff_arg;
@@ -675,18 +514,18 @@ void MsBattleExe(int flag, int field, int enc, int grp)
         SsSetProjectBase(D_0065FF48);
     }
     MsEventEffectFree();
-    BTL_EXE_GS->f12 = 0;
+    D_003172F0.f12 = 0;
     file = func_001B34B8(field, &enc, &grp);
     sz = func_001AE4A8(flag, file);
     if (sz == 0) {
         return;
     }
     {
-        u8 *e = func_001B3448(field, enc);
-        BTL_EXE_GS->f1984 = e[1] + (e[2] << 8);
+        BattleEncounterGroup *e = func_001B3448(field, enc);
+        D_003172F0.f1984 = e->idLow + (e->idHigh << 8);
     }
     if (flag != 0) {
-        buf = BTL_EXE_GS->fB8;
+        buf = D_003172F0.sceneBanks[0].handle;
         if (buf == 0) {
             func_0011C348(0x40);
             buf = user_malloc(sz, 5, D_0056E138, -1);
@@ -713,142 +552,142 @@ void MsBattleExe(int flag, int field, int enc, int grp)
     func_001AD9C8(0);
     func_001E1528();
     func_001CE970();
-    func_001A6C78(BTL_EXE_GS->f54);
+    func_001A6C78(D_003172F0.f54);
     func_001CC798();
     MsComBufInit();
     MsStoneInit();
 
-    BTL_EXE_GS->f2112 = -1;
-    BTL_EXE_GS->f2113 = -1;
-    BTL_EXE_GS->f210F = 0xFF;
-    BTL_EXE_GS->f2110 = 0xFF;
-    BTL_EXE_GS->f2111 = 0xFF;
-    BTL_EXE_GS->f2114 = -1;
-    BTL_EXE_GS->f1988 = enc;
-    BTL_EXE_GS->f1989 = grp;
-    BTL_EXE_GS->f1C = file;
-    BTL_EXE_GS->f1752 = 0;
-    BTL_EXE_GS->f2078 = 0;
-    BTL_EXE_GS->f15C8 = 0;
-    BTL_EXE_GS->f15CC = 0;
-    BTL_EXE_GS->f1753 = 0;
-    BTL_EXE_GS->f175B = 0;
-    BTL_EXE_GS->f20FC = 0;
-    BTL_EXE_GS->f2109 = flag;
-    BTL_EXE_GS->f210C = 0;
-    BTL_EXE_GS->f2106 = 0;
-    BTL_EXE_GS->f2108 = 0;
-    BTL_EXE_GS->f1512 = 0;
-    BTL_EXE_GS->f13 = 0;
-    BTL_EXE_GS->f2121 = 0;
-    BTL_EXE_GS->f14 = 0;
-    BTL_EXE_GS->f2115 = 0;
-    BTL_EXE_GS->f212B = 0;
-    BTL_EXE_GS->f210B = 0;
-    BTL_EXE_GS->f1510 = 0;
-    BTL_EXE_GS->f1511 = 0;
-    BTL_EXE_GS->f1986 = field;
-    BTL_EXE_GS->f16 = 0;
-    BTL_EXE_GS->f17 = 0;
-    BTL_EXE_GS->f1514 = 0.5f;
-    BTL_EXE_GS->f200C = 0xFF;
-    BTL_EXE_GS->f2024 = -1;
-    BTL_EXE_GS->f202C = -1;
-    BTL_EXE_GS->f2119 = -1;
-    BTL_EXE_GS->f210D = 1;
-    BTL_EXE_GS->f2130 = 1;
-    BTL_EXE_GS->f18 = 0;
-    BTL_EXE_GS->f151E = 0;
-    BTL_EXE_GS->f151C = 0;
-    BTL_EXE_GS->f151D = 0;
-    BTL_EXE_GS->f1FF8 = 0;
-    BTL_EXE_GS->f1FFC = 0;
-    BTL_EXE_GS->f2000 = 0;
-    BTL_EXE_GS->f2004 = 0;
-    BTL_EXE_GS->f2008 = 0;
-    BTL_EXE_GS->f2020 = 0;
-    BTL_EXE_GS->f2028 = 0;
-    BTL_EXE_GS->f2030 = 0;
-    BTL_EXE_GS->f210E = 0;
-    BTL_EXE_GS->f2E = 0;
-    BTL_EXE_GS->f49 = 0;
-    BTL_EXE_GS->f2132 = 0;
-    BTL_EXE_GS->f210A = 0;
-    BTL_EXE_GS->f2116 = 0;
-    BTL_EXE_GS->f2117 = 0;
-    BTL_EXE_GS->f2118 = 0;
-    BTL_EXE_GS->f2133 = 0;
-    BTL_EXE_GS->f2134 = 0;
-    BTL_EXE_GS->f2135 = 0;
-    BTL_EXE_GS->f2136 = 0;
-    BTL_EXE_GS->f2138 = 0;
-    BTL_EXE_GS->f2139 = 0;
-    BTL_EXE_GS->f213F = 0;
-    BTL_EXE_GS->f2142 = 1;
-    BTL_EXE_GS->f2140 = 0;
-    BTL_EXE_GS->f2141 = 0;
-    BTL_EXE_GS->f2143 = 0;
-    BTL_EXE_GS->f2144 = 0;
-    BTL_EXE_GS->f2145 = 0;
-    BTL_EXE_GS->f2146 = 0;
-    BTL_EXE_GS->f207A = 0;
+    D_003172F0.f2112 = -1;
+    D_003172F0.f2113 = -1;
+    D_003172F0.f210F = 0xFF;
+    D_003172F0.f2110 = 0xFF;
+    D_003172F0.f2111 = 0xFF;
+    D_003172F0.f2114 = -1;
+    D_003172F0.f1988 = enc;
+    D_003172F0.f1989 = grp;
+    D_003172F0.f1C = file;
+    D_003172F0.f1752 = 0;
+    D_003172F0.h2078 = 0;
+    D_003172F0.ent[0].handle = 0;
+    D_003172F0.ent[0].w4 = 0;
+    D_003172F0.f1753 = 0;
+    D_003172F0.f175B = 0;
+    D_003172F0.f20FC = 0;
+    D_003172F0.f2109 = flag;
+    D_003172F0.f210C = 0;
+    D_003172F0.f2106 = 0;
+    D_003172F0.f2108 = 0;
+    D_003172F0.commandQueue.ctbTicks = 0;
+    D_003172F0.f13 = 0;
+    D_003172F0.f2121 = 0;
+    D_003172F0.f14 = 0;
+    D_003172F0.f2115 = 0;
+    D_003172F0.f212B = 0;
+    D_003172F0.f210B = 0;
+    D_003172F0.commandQueue.inputCount = 0;
+    D_003172F0.commandQueue.count = 0;
+    D_003172F0.h1986 = field;
+    D_003172F0.f16 = 0;
+    D_003172F0.f17 = 0;
+    D_003172F0.f1514 = 0.5f;
+    D_003172F0.f200C = 0xFF;
+    D_003172F0.f2024 = -1;
+    D_003172F0.f202C = -1;
+    D_003172F0.f2119 = -1;
+    D_003172F0.f210D = 1;
+    D_003172F0.f2130 = 1;
+    D_003172F0.f18 = 0;
+    D_003172F0.selectedFormation = 0;
+    D_003172F0.f151C = 0;
+    D_003172F0.f151D = 0;
+    D_003172F0.f1FF8 = 0;
+    D_003172F0.f1FFC = 0;
+    D_003172F0.f2000 = 0;
+    D_003172F0.f2004 = 0;
+    D_003172F0.effectTitle = 0;
+    D_003172F0.f2020 = 0;
+    D_003172F0.f2028 = 0;
+    D_003172F0.f2030 = 0;
+    D_003172F0.f210E = 0;
+    D_003172F0.f2E = 0;
+    D_003172F0.f49 = 0;
+    D_003172F0.f2132 = 0;
+    D_003172F0.f210A = 0;
+    D_003172F0.hasPreviewCommand = 0;
+    D_003172F0.f2117 = 0;
+    D_003172F0.f2118 = 0;
+    D_003172F0.f2133 = 0;
+    D_003172F0.musicLowered = 0;
+    D_003172F0.suppressInputCue = 0;
+    D_003172F0.f2136 = 0;
+    D_003172F0.f2138 = 0;
+    D_003172F0.f2139 = 0;
+    D_003172F0.f213F = 0;
+    D_003172F0.f2142 = 1;
+    D_003172F0.f2140 = 0;
+    D_003172F0.f2141 = 0;
+    D_003172F0.f2143 = 0;
+    D_003172F0.f2144 = 0;
+    D_003172F0.doublecastActions = 0;
+    D_003172F0.f2146 = 0;
+    D_003172F0.f207A = 0;
     if (FFXGetLang() == 5) {
-        BTL_EXE_GS->f207E = 0x2C8;
+        D_003172F0.f207E = 0x2C8;
     } else {
-        BTL_EXE_GS->f207E = 0x29E;
+        D_003172F0.f207E = 0x29E;
     }
-    BTL_EXE_GS->f201C = -1;
-    BTL_EXE_GS->f212C = 1;
-    BTL_EXE_GS->f2100 = 0;
-    BTL_EXE_GS->f211A = 0;
-    BTL_EXE_GS->f211B = 0;
-    BTL_EXE_GS->f211C = 0;
-    BTL_EXE_GS->f211D = 0;
-    BTL_EXE_GS->f211F = 0;
-    BTL_EXE_GS->f2121 = 0;
-    BTL_EXE_GS->f2125 = 0;
-    BTL_EXE_GS->f2107 = 0;
-    BTL_EXE_GS->f20 = 0;
-    BTL_EXE_GS->f2122 = 0;
-    BTL_EXE_GS->f2010 = 0;
-    BTL_EXE_GS->f2014 = 0;
-    BTL_EXE_GS->f2018 = 0;
-    BTL_EXE_GS->f2123 = 0;
-    BTL_EXE_GS->f2124 = 0;
-    BTL_EXE_GS->f20FD = 0;
-    BTL_EXE_GS->f212D = 0;
-    BTL_EXE_GS->f58 = 0;
-    BTL_EXE_GS->f59 = 0;
-    BTL_EXE_GS->f5B = 0;
-    BTL_EXE_GS->f2126 = 0;
-    BTL_EXE_GS->f2101 = 0;
-    BTL_EXE_GS->f2102 = 0;
-    BTL_EXE_GS->f2103 = 0;
-    BTL_EXE_GS->f2104 = 0;
-    BTL_EXE_GS->f2105 = 0;
-    BTL_EXE_GS->f2127 = 0;
-    BTL_EXE_GS->f212A = 0;
-    BTL_EXE_GS->f212E = 0;
-    BTL_EXE_GS->f212F = 0;
+    D_003172F0.f201C = -1;
+    D_003172F0.f212C = 1;
+    D_003172F0.f2100 = 0;
+    D_003172F0.f211A = 0;
+    D_003172F0.defeatedMonsters = 0;
+    D_003172F0.f211C = 0;
+    D_003172F0.f211D = 0;
+    D_003172F0.f211F = 0;
+    D_003172F0.f2121 = 0;
+    D_003172F0.f2125 = 0;
+    D_003172F0.f2107 = 0;
+    D_003172F0.f20 = 0;
+    D_003172F0.f2122 = 0;
+    D_003172F0.f2010 = 0;
+    D_003172F0.w2014 = 0;
+    D_003172F0.f2018 = 0;
+    D_003172F0.f2123 = 0;
+    D_003172F0.f2124 = 0;
+    D_003172F0.f20FD = 0;
+    D_003172F0.f212D = 0;
+    D_003172F0.f58 = 0;
+    D_003172F0.f59 = 0;
+    D_003172F0.f5B = 0;
+    D_003172F0.f2126 = 0;
+    D_003172F0.f2101 = 0;
+    D_003172F0.f2102 = 0;
+    D_003172F0.f2103 = 0;
+    D_003172F0.f2104 = 0;
+    D_003172F0.f2105 = 0;
+    D_003172F0.f2127 = 0;
+    D_003172F0.f212A = 0;
+    D_003172F0.f212E = 0;
+    D_003172F0.f212F = 0;
 
-    BTL_EXE_GS->currentField = MsBtlListField(field);
-    BTL_EXE_GS->f124 = MsBtlListEncount(field);
+    D_003172F0.currentField = MsBtlListField(field);
+    D_003172F0.encounterTable = MsBtlListEncount(field);
     p = func_001B3448(field, enc);
-    BTL_EXE_GS->f128 = p;
-    BTL_EXE_GS->f12C = p + 5;
-    BTL_EXE_GS->f12C += grp * 2;
+    D_003172F0.currentEncounter = p;
+    D_003172F0.currentMember = p->members;
+    D_003172F0.currentMember += grp;
     if (flag == 0 && FFXIsDebug() != 0) {
-        func_204B058(field, enc, grp, BTL_EXE_GS->currentField->id, BTL_EXE_GS->f12C[0]);
+        func_204B058(field, enc, grp, D_003172F0.currentField->id, D_003172F0.currentMember->sceneId);
     }
     for (i = 0; i < 8; i++) {
-        BTL_EXE_GS->f198A[i] = BTL_EXE_GS->currentField->name[i];
+        D_003172F0.s198A[i] = D_003172F0.currentField->name[i];
     }
-    BTL_EXE_GS->f198A[i] = 0;
-    func_002F0008(BTL_EXE_GS->f198A, D_0056E140, BTL_EXE_GS->f198A, BTL_EXE_GS->f12C[0]);
+    D_003172F0.s198A[i] = 0;
+    func_002F0008(D_003172F0.s198A, D_0056E140, D_003172F0.s198A, D_003172F0.currentMember->sceneId);
     if (flag != 0) {
-        BTL_EXE_GS->f10 = 5;
+        D_003172F0.f10 = 5;
     } else {
-        BTL_EXE_GS->f2128 = Sg_SetKeepFps(0);
+        D_003172F0.savedKeepFps = Sg_SetKeepFps(0);
         MsBtlChrGetMem();
         MsBtlGetItemMem();
         MsNumberGetMem();
@@ -856,12 +695,12 @@ void MsBattleExe(int flag, int field, int enc, int grp)
         MsSetItemWindow();
         func_00214790();
         MsEtEffectSet();
-        eff = func_001AE530(BTL_EXE_GS->f105, &eff_arg);
+        eff = func_001AE530(D_003172F0.f105, &eff_arg);
         if (eff >= 0) {
             MsEtEffectEncount(eff, eff_arg);
         }
-        func_001463F0(BTL_EXE_GS->f1984);
-        BTL_EXE_GS->f10 = 4;
+        func_001463F0(D_003172F0.f1984);
+        D_003172F0.f10 = 4;
     }
     MsBtlReadManage();
 }
@@ -940,42 +779,18 @@ s8 MsBattleGetMapCircleOn(void) {
     return D_0031733B;
 }
 
-typedef struct {
-    u8 pad00[0x12];
-    s8 f12;
-    u8 pad13[0x14];
-    s8 f27;
-    u8 pad28[0xDE];
-    u8 f106;
-    u8 f107;
-    float f108;
-    float f10C;
-    float f110;
-    float f114;
-    u8 pad118[0x186E];
-    s16 f1986;
-    u8 f1988;
-    u8 f1989;
-} BtlEncGS;
-
-typedef struct {
-    u8 pad0[0x3D14];
-    s32 f3D14;
-} SaveData3D14;
-
 extern int brnd(int);
 extern void func_00117E28(int);
 
-#define BTL_ENC_GS ((BtlEncGS *)&D_003172F0)
 
 int MsBattleEncountExe(int field_id, int enc, float dt)
 {
     int fld = MsBtlListFieldNum(field_id);
-    u8 *enc_tbl;
-    u8 *p;
+    BattleEncounterTable *enc_tbl;
+    BattleEncounterGroup *p;
     int step;
 
-    if (BTL_ENC_GS->f12 == 2) {
+    if (D_003172F0.f12 == 2) {
         return 0;
     }
     if (fld < 0) {
@@ -984,56 +799,56 @@ int MsBattleEncountExe(int field_id, int enc, float dt)
     if ((double)dt == 0.0) {
         return 0;
     }
-    if (BTL_ENC_GS->f107 == 0) {
+    if (D_003172F0.f107 == 0) {
         return 0;
     }
     enc_tbl = MsBtlListEncount(fld);
-    if (enc < 0 || enc >= enc_tbl[1]) {
+    if (enc < 0 || enc >= enc_tbl->groupCount) {
         return 0;
     }
     p = func_001B3448(fld, enc);
-    if (p[3] == 0) {
+    if (p->rate == 0) {
         return 0;
     }
-    if (p[4] == 0) {
+    if (p->totalWeight == 0) {
         return 0;
     }
-    BTL_ENC_GS->f108 += dt;
-    BTL_ENC_GS->f10C += dt;
-    BTL_ENC_GS->f106 = p[3];
-    step = (int)((double)BTL_ENC_GS->f10C / 10.0);
-    while ((double)BTL_ENC_GS->f108 > 10.0) {
-        u8 rate = p[3];
+    D_003172F0.encounterRemainder += dt;
+    D_003172F0.encounterDistance += dt;
+    D_003172F0.encounterRate = p->rate;
+    step = (int)((double)D_003172F0.encounterDistance / 10.0);
+    while ((double)D_003172F0.encounterRemainder > 10.0) {
+        u8 rate = p->rate;
         if (step > (rate >> 1)) {
             step -= (rate >> 1);
             step = (step << 8) / (rate * 4);
-            BTL_ENC_GS->f110 *= (float)(256 - step);
-            BTL_ENC_GS->f114 *= 256.0f;
+            D_003172F0.f110 *= (float)(256 - step);
+            D_003172F0.f114 *= 256.0f;
             if ((brnd(0) & 0xFF) < step) {
-                int r = brnd(1) % p[4];
+                int r = brnd(1) % p->totalWeight;
                 int sum = 0;
-                u8 *q = p + 5;
+                BattleEncounterMember *q = p->members;
                 int i;
-                for (i = 0; i < p[0]; i++, q += 2) {
-                    sum += q[1] >> 4;
+                for (i = 0; i < p->memberCount; i++, q++) {
+                    sum += q->weights >> 4;
                     if (r < sum) {
-                        if (BTL_ENC_GS->f27 != 0) {
+                        if (D_003172F0.f27 != 0) {
                             func_00117E28(3);
                             __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_00117E28. */
-                            ((SaveData3D14 *)&D_003194D0)->f3D14++;
+                            D_003194D0.menu.battleCount++;
                         } else {
-                            BTL_ENC_GS->f12 = 1;
+                            D_003172F0.f12 = 1;
                         }
-                        BTL_ENC_GS->f1986 = fld;
-                        BTL_ENC_GS->f1988 = enc;
-                        BTL_ENC_GS->f1989 = i;
+                        D_003172F0.h1986 = fld;
+                        D_003172F0.f1988 = enc;
+                        D_003172F0.f1989 = i;
                         func_001AD9C8(1);
                         return -1;
                     }
                 }
             }
         }
-        BTL_ENC_GS->f108 -= 10.0;
+        D_003172F0.encounterRemainder -= 10.0;
     }
     return 0;
 }
@@ -1090,19 +905,19 @@ void func_001AEA68(int a) {
 }
 
 int func_001AEAB0(int a) {
-    u8 *p = MsFldGetScene(a, 0, 0, 0);
+    BattleEncounterMember *p = MsFldGetScene(a, 0, 0, 0);
     if (p != 0) {
-        return p[1] >> 4;
+        return p->weights >> 4;
     }
     return 0;
 }
 
 int func_001AEAE8(int a, int v) {
     int r = 0;
-    u8 *p = MsFldGetScene(a, 0, 0, 0);
+    BattleEncounterMember *p = MsFldGetScene(a, 0, 0, 0);
 
     if (p) {
-        u8 old = p[1];
+        u8 old = p->weights;
 
         r = old >> 4;
         if (v < 0) {
@@ -1110,7 +925,7 @@ int func_001AEAE8(int a, int v) {
         } else if (v >= 16) {
             v = 15;
         }
-        p[1] = (old & 0xF) + v * 16;
+        p->weights = (old & 0xF) + v * 16;
         func_001ADA10(a >> 16, 1);
     }
     return r;
@@ -1129,7 +944,7 @@ int MsBattleChrStart(void) {
 
 int func_001AEBD8(void) {
     if (MsBattleGetStatus() != 0) {
-        return (D_003172F0.pF8[D_003172F0.h1986].id << 16) | *D_003172F0.p12C;
+        return (D_003172F0.pF8[D_003172F0.h1986].id << 16) | D_003172F0.currentMember->sceneId;
     }
     return 0;
 }
@@ -1415,7 +1230,7 @@ u8 func_001AF348(void) {
 int func_001AF358(void) {
     int r = 0;
     if (D_003172F0.f10 != 0 && D_003172F0.currentField != 0) {
-        r = (D_003172F0.currentField->id << 16) + D_003172F0.p12C[0];
+        r = (D_003172F0.currentField->id << 16) + D_003172F0.currentMember->sceneId;
     }
     return r;
 }

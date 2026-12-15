@@ -19,7 +19,7 @@ void func_001B3388(void) {
 
     D_003172F0.h100 = (u32)(t->off8 - t->off4) / sizeof(BattleFieldEntry);
     D_003172F0.pF8 = (BattleFieldEntry *)((u8 *)t + t->off4);
-    D_003172F0.pFC = (u8 *)t + t->off8;
+    D_003172F0.encounterData = (u8 *)t + t->off8;
 }
 
 BattleFieldEntry *MsBtlListField(int i) {
@@ -29,23 +29,25 @@ BattleFieldEntry *MsBtlListField(int i) {
     return D_003172F0.pF8 + i;
 }
 
-u8 *MsBtlListEncount(int id) {
-    return (u8 *)(D_003173EC + MsBtlListField(id)->encounterOffset);
+BattleEncounterTable *MsBtlListEncount(int id) {
+    return (BattleEncounterTable *)(D_003173EC + MsBtlListField(id)->encounterOffset);
 }
 
-u8 *func_001B3448(int a, int n) {
-    u8 *p = MsBtlListEncount(a);
+BattleEncounterGroup *func_001B3448(int a, int n) {
+    BattleEncounterTable *table = MsBtlListEncount(a);
+    BattleEncounterGroup *p;
     int i;
     int len;
 
-    if (n < 0 || n >= p[1]) {
+    if (n < 0 || n >= table->groupCount) {
         n = 0;
     }
-    p += 2;
+    p = table->groups;
     for (i = 0; i < n; i++) {
-        len = p[0];
-        p += 5;
-        p += len * 2;
+        BattleEncounterMember *members;
+        len = p->memberCount;
+        members = p->members;
+        p = (BattleEncounterGroup *)(members + len);
     }
     return p;
 }
@@ -53,13 +55,13 @@ u8 *func_001B3448(int a, int n) {
 int func_001B34B8(int id, int *group, int *member) {
     register int base __asm__("$17"); /* DEBT(REG): the running group offset stays in s1 */
     BattleFieldEntry *field = MsBtlListField(id);
-    u8 *enc = MsBtlListEncount(id);
-    u8 *grp;
+    BattleEncounterTable *enc = MsBtlListEncount(id);
+    BattleEncounterGroup *grp;
     int g = *group;
     int m;
     int i;
 
-    if (g < 0 || g >= enc[1]) {
+    if (g < 0 || g >= enc->groupCount) {
         *group = 0;
         g = 0;
     }
@@ -67,13 +69,13 @@ int func_001B34B8(int id, int *group, int *member) {
     base = 0;
     if (g > 0) {
         do {
-            base += *func_001B3448(id, i);
+            base += func_001B3448(id, i)->memberCount;
             i++;
         } while (i < *group);
     }
     grp = func_001B3448(id, *group);
     m = *member;
-    if (m < 0 || m >= *grp) {
+    if (m < 0 || m >= grp->memberCount) {
         *member = 0;
         m = 0;
     }

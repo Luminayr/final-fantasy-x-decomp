@@ -83,7 +83,7 @@ extern W5OffTbl *D_00317374;
 extern ExcelTable *D_00317378;
 extern struct Oef2Hdr *D_0031737C;
 extern BattleFormation *D_003173D0; /* sceneBanks[1].data */
-extern s32 D_003173EC;
+extern u8 *D_003173EC; /* GameState.encounterData */
 extern u8 D_003173F4;
 extern u8 D_003173F7;
 extern BattleCommandQueue D_00317690;

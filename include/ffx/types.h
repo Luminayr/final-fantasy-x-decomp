@@ -3760,6 +3760,26 @@ typedef struct CtbListEntry {
     u16 value;
 } CtbListEntry;
 
+/* Each field stores variable-length groups back to back with no alignment. */
+typedef struct BattleEncounterMember {
+    u8 sceneId;
+    u8 weights; /* default in the low nibble, current in the high nibble */
+} BattleEncounterMember;
+
+typedef struct BattleEncounterGroup {
+    u8 memberCount;
+    u8 idLow, idHigh;
+    u8 rate;
+    u8 totalWeight;
+    BattleEncounterMember members[0];
+} BattleEncounterGroup;
+
+typedef struct BattleEncounterTable {
+    u8 pad0;
+    u8 groupCount;
+    BattleEncounterGroup groups[0]; /* Only the first group has a fixed offset. */
+} BattleEncounterTable;
+
 /* Game/system work area at D_003172F0 (0x2148 bytes).
    DEBT(NAME): was "SysCfg" (w4) and "GameState" (w5) for the same global; merged. Member names are offset
    placeholders. Many small globals between 0x3172F0 and 0x319438 (D_00317304, D_0031731C, ...) alias members of it. */
@@ -3768,7 +3788,7 @@ typedef struct GameState {
     s8 f10;
     u8 pad11[0x1];
     s8 f12;
-    u8 pad13[0x1];
+    s8 f13;
     s8 f14;
     s8 f15;
     s8 f16;
@@ -3780,7 +3800,8 @@ typedef struct GameState {
     s32 f20;
     u8 pad24[0x1];
     s8 f25;
-    u8 pad26[0x2];
+    u8 pad26;
+    s8 f27;
     s8 f28;
     s8 f29;
     s8 f2A;
@@ -3814,14 +3835,14 @@ typedef struct GameState {
     u8 pad51;
     s8 f52;
     u8 f53;
-    u8 pad54;
+    s8 f54;
     s8 debugEffectScript;
     u8 pad56;
     s8 f57;
-    u8 pad58;
+    s8 f58;
     u8 f59;
     u8 f5A;
-    u8 pad5B[0x1];
+    s8 f5B;
     void *p5C; /* memory handles of the resident tables loaded by func_001AF648 */
     void *p60;
     void *p64;
@@ -3854,28 +3875,29 @@ typedef struct GameState {
     BattleSceneBank sceneBanks[2]; /* 0xB4..0xF3, bank indices checked in func_001B1C70 */
     GsTbl *pF4;
     BattleFieldEntry *pF8;
-    void *pFC;
+    u8 *encounterData;
     s16 h100;
     s16 h102;
     u8 f104;
     s8 f105;
-    u8 pad106[1];
+    u8 encounterRate;
     u8 f107;
-    s32 w108;
-    s32 w10C;
+    float encounterRemainder;
+    float encounterDistance;
     float f110;
     float f114;
     float f118;
     float f11C;
     BattleFieldEntry *currentField;
-    u8 pad124[0x12C - 0x124];
-    u8 *p12C;
+    BattleEncounterTable *encounterTable;
+    BattleEncounterGroup *currentEncounter;
+    BattleEncounterMember *currentMember;
     CtbListEntry turnOrder[32]; /* 0x130, returned by MsGetCTBlist */
     GsEnt8 ent8[62];
     BattleCommandQueue commandQueue;
-    u8 pad1514[0x4];
+    float f1514;
     float f1518;
-    u8 pad151C[2];
+    s8 f151C, f151D;
     u8 selectedFormation; /* one-based */
     u8 pad151F;
     BattleCommand previewCommand;
@@ -3937,10 +3959,12 @@ typedef struct GameState {
     s8 f2076;
     s8 f2077;
     u16 h2078;
-    u8 pad207A[0x2080 - 0x207A];
+    s16 f207A;
+    u8 pad207C[2];
+    s16 f207E;
     s32 f2080[31]; /* DEBT(TYPE): length guessed from the gap up to f20FE */
     s8 f20FC;
-    u8 pad20FD[0x1];
+    s8 f20FD;
     s8 f20FE;
     s8 f20FF;
     s8 f2100;
@@ -3956,12 +3980,12 @@ typedef struct GameState {
     s8 f210A;
     s8 f210B; /* set by func_001B0528 when monsters were registered */
     s8 f210C; /* passed to MsSetFirstCTB */
-    u8 pad210D[1];
+    s8 f210D;
     s8 f210E;
     u8 f210F;
     u8 f2110;
     u8 f2111;
-    u8 pad2112[0x2114 - 0x2112];
+    s8 f2112, f2113;
     s8 f2114;
     u8 f2115;
     s8 hasPreviewCommand;
@@ -3970,22 +3994,26 @@ typedef struct GameState {
     s8 f2119;
     s8 f211A;
     u8 defeatedMonsters;
-    u8 pad211C[5];
+    s8 f211C, f211D;
+    u8 pad211E;
+    s8 f211F;
+    u8 pad2120;
     s8 f2121;
-    u8 pad2122[3];
+    s8 f2122, f2123, f2124;
     u8 f2125;
-    u8 pad2126;
+    s8 f2126;
     u8 f2127;
-    u8 pad2128[2];
+    s8 savedKeepFps;
+    u8 pad2129;
     s8 f212A;
     s8 f212B;
     s8 f212C;
-    u8 pad212D[0x1];
+    s8 f212D;
     s8 f212E;
     s8 f212F;
     s8 f2130;
     s8 f2131;
-    u8 pad2132[0x1];
+    s8 f2132;
     s8 f2133;
     s8 musicLowered;
     s8 suppressInputCue;
@@ -4000,7 +4028,7 @@ typedef struct GameState {
     u8 pad213E[1];
     s8 f213F;
     s8 f2140;
-    u8 pad2141[2];
+    s8 f2141, f2142;
     s8 f2143;
     s8 f2144;
     u8 doublecastActions;
