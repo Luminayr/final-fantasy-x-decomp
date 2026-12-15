@@ -299,7 +299,7 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                 msg.w[1] = ad8;
                 __asm__ volatile("" : : "m"(msg.w[1]));
                 {
-                    register u32 ha0_2 __asm__("$4") = 0x01B00000;
+                    u32 ha0_2 = 0x01B00000;
                     u32 hv0_2 = 0x01B10000;
                     register u32 v1_8b0 __asm__("$3");
                     u32 a1c;

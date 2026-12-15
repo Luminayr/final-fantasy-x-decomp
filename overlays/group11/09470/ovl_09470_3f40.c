@@ -20,7 +20,6 @@ void func_01B03F40(void *ctxArg)
 
     {
         ChrDrawCtx *ctx;
-        __asm__("" : "=r"(ctx) : "0"(ctxArg));
 
         spr = func_002B3888(sizeof(ChrSpr));
 
@@ -32,7 +31,7 @@ void func_01B03F40(void *ctxArg)
             u8 *buf_end;
             u_long128 q;
             spr->tex0_reg = c6;
-            __asm__ volatile(""); /* DEBT(ORDER): emit sd a2, 24(t2) before tbl load */
+            __asm__ volatile("" : "=r"(ctx) : "0"(ctxArg)); /* DEBT(ORDER): emit sd a2, 24(t2) before tbl load */
             t = D_01B02E30;
             __asm__("" : "+r"(spr) : "r"(t));
             buf0 = spr->dma_buf[0];

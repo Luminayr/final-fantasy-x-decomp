@@ -491,7 +491,6 @@ again:
                 }
                 f21 = 0.12f;
                 o30->v.x = f20;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around o30->v.x. */
                 {
                     /* DEBT(REG): Keep the orbit basis in $5 while preparing the next message. */
                     register void *p4bf0 __asm__("$5") = (void *)0x01B00000;
@@ -822,13 +821,12 @@ again:
                 s32 arg1 = -5;
                 s32 arg0 = D_01B006A8;
                 /* DEBT(ORDER): Keep arg1, arg0 live during the final effect. */
-                __asm__("" : "+r"(arg1), "+r"(arg0));
                 {
                     s32 arg2 = 0;
                     /* DEBT(REG): Reserve $2 for seven during the final effect. */
                     register s32 seven __asm__("$2") = 7;
                     /* DEBT(ORDER): Keep arg2 live during the final effect. */
-                    __asm__ volatile("" : "+r"(arg2), "+r"(seven)); /* DEBT(ORDER): Preserve scheduling around arg2. */
+                    __asm__ volatile("" : "+r"(arg1), "+r"(arg0), "+r"(arg2), "+r"(seven)); /* DEBT(ORDER): Preserve scheduling around arg2. */
                     /* DEBT(ORDER): Keep seven live during the final effect. */
                     i = seven;
                     func_001C5E90(arg0, arg1, arg2);
@@ -859,12 +857,11 @@ again:
                 __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around p4bf0. */
                 p[1].p = pa88;
                 func_01B0CFA0(p);
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around p[1].p. */
             }
             {
                 float *e0_f20 = &e0->v.x;
                 /* DEBT(ORDER): Keep e0_f20 live during the final effect. */
-                __asm__("" : "+r"(e0_f20));
+                __asm__ volatile("" : "+r"(e0_f20)); /* DEBT(ORDER): Preserve scheduling around p[1].p. */
                 a[4].p = p2ca0;
                 a[5].p = e0_f20;
                 e1 = e0 + 1;

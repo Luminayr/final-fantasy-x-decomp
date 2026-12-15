@@ -281,13 +281,12 @@ void func_01B09360(void *node, void *unused)
         /* DEBT(REG): Reuse a0 for the end of the selected span. */
         register float (*base_a0)[4] asm("$4");
         /* DEBT(ORDER): Load the count table before indexing the span. */
-        asm("" : "+r"(p_cnts));
         c_ptr = &p_cnts[i];
         {
           /* DEBT(REG): Use a1 for the point table while indexing the count. */
           register u8 **p_a1 asm("$5") = ptrs;
           /* DEBT(ORDER): Keep the point table separate from its indexed address. */
-          asm("" : "+r"(p_a1));
+          asm("" : "+r"(p_cnts), "+r"(p_a1));
           pp = &p_a1[i];
         }
         /* DEBT(ORDER): Compute both addresses before loading the span. */

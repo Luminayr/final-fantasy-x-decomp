@@ -148,12 +148,11 @@ void func_01B01610(TargetMotion *motion)
                 __asm__ volatile("" : "+f"(one));
                 offset = vectors.offset;
                 /* DEBT(ORDER): Keep the offset pointer live with the unit constant. */
-                __asm__ volatile("" : "+r"(offset) : "f"(one));
                 vectors.offset[1] = 0.0f;
                 {
                     float *a0 = rotation;
                     /* DEBT(ORDER): Prepare rotation before storing the homogeneous coordinate. */
-                    __asm__ volatile("" : "+r"(a0) :  : "memory");
+                    __asm__ volatile("" : "+r"(offset), "+r"(a0) : "f"(one) : "memory");
                     vectors.offset[3] = one;
                     /* DEBT(ORDER): Store W before preparing the position argument. */
                     {

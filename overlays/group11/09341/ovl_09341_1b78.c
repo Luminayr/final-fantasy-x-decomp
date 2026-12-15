@@ -507,7 +507,7 @@ again:
             u32 h1 = 0x01B10000;
             register u32 h2 __asm__("$2") = 0x01B00000;
             register u32 deec __asm__("$6");
-            register u32 h4 __asm__("$5");
+            u32 h4;
             register s32 k1 __asm__("$3");
             __asm__ volatile("" : "+r"(h1), "+r"(h2));
             deec = *(u32 *)(h1 - 0x2114);
@@ -521,7 +521,6 @@ again:
             k1 = 1;
             msg.s1.w1[3] = deec;
             a0p = p1;
-            __asm__ volatile("" : "+r"(k1), "+r"(a0p) : "m"(p1[4]));
             p1[4] = h4;
             p1[5] = k1;
             func_01B0BB18(a0p);

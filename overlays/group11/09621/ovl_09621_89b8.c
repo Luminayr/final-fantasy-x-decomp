@@ -302,7 +302,6 @@ again:
         p->transform.componentData = componentData;
         func_01B12B10(p);
         /* DEBT(ORDER): Keep bodyPosition, bodyScale live at this point. */
-        __asm__("" : : "r"(bodyPosition), "r"(bodyScale));
         a.pair.object = w->actor;
         a.pair.value = bodyTransform;
         func_01B0D6B8(p);
@@ -312,7 +311,7 @@ again:
             u8 *lc;
             SEQ();
             /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
-            __asm__("" : "+r"(lb), "+r"(rl) : : "memory");
+            __asm__("" : "+r"(lb), "+r"(rl) : "r"(bodyPosition), "r"(bodyScale) : "memory");
             target = D_01B008E0;
             *(u8 *volatile *)&p->link.b = lb;
             lc = D_01B00910;
@@ -616,10 +615,9 @@ again:
                 /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                 exf = &w->effectTransform;
                 /* DEBT(FAKE): Reserve output registers before the following assignments. */
-                __asm__("" : "+r"(exf), "=r"(a0p) : : "memory");
                 a0p = p;
                 /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
-                __asm__("" : "+r"(a0p) : : "memory");
+                __asm__ volatile("" : "+r"(exf), "=r"(a0p), "+r"(a0p), "=f"(f1_0) :  : "memory");
                 p->init.parent = pBB0;
                 func_01B10B58(a0p);
             }
@@ -629,7 +627,6 @@ again:
                 float f1;
                 float f2;
                 /* DEBT(FAKE): Reserve output registers before the following assignments. */
-                __asm__ volatile("" : "=f"(f1_0));
                 f1_0 = 1.0f;
                 /* DEBT(ORDER): Keep f1_0 live at this point. */
                 f0 = -15.0f;
@@ -1131,13 +1128,12 @@ again:
                 register int idx __asm__("$5");
                 Args *a0p;
                 /* DEBT(FAKE): Reserve output registers before the following assignments. */
-                __asm__ volatile("" : "=r"(dat), "=r"(par), "=r"(idx) : "r"(i));
                 {
                     u32 h1 = 0x01B10000;
                     /* DEBT(REG): Keep the overlay address high halves separate. */
                     register u32 h2 __asm__("$5") = 0x01B00000;
                     /* DEBT(ORDER): Keep h1, h2 live at this point. */
-                    __asm__("" : "+r"(h1), "+r"(h2));
+                    __asm__ volatile("" : "=r"(dat), "=r"(par), "=r"(idx), "+r"(h1), "+r"(h2) : "r"(i));
                     res = *(AnimationPrograms **)(h1 + 32436);
                     par = (u8 *)(h2 + 3056);
                 }

@@ -161,7 +161,6 @@ retry:
                 func_01B0C310(q);
             }
 
-            __asm__("" : : : "$21", "$23");
             {
                 u32 v0 = *(u32 *)(s + 0x88);
                 u32 v1 = 0x46;
@@ -170,13 +169,12 @@ retry:
                 *(volatile u32 *)(s + 0x530) = v0;
                 {
                     Args6 *a0p = p;
-                    __asm__ volatile("" : "+r"(a0p) : "m"(*(u32 *)(s + 0x530)));
                     *(volatile u32 *)(s + 0x534) = v1;
                     arg.p.c = c;
                     p->d = d;
                     {
                         register void *t __asm__("$3");
-                        __asm__ volatile("" : : "m"(p->d));
+                        __asm__ volatile("" : "+r"(a0p) : "m"(*(u32 *)(s + 0x530)), "m"(p->d) : "$21", "$23");
                         t = pf50;
                         *(void * volatile *)&arg.p.a = t;
                         p->b = s1;

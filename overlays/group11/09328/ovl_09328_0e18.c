@@ -50,14 +50,13 @@ void ovl_09328_0ed8(Flight *s0)
         }
         s0->pos.y = 0.0f;
         /* DEBT(ORDER): Commit the vertical clamp before preparing the copy. */
-        __asm__ volatile("" : : : "memory");
         {
             u_long128 *dst = (u_long128 *)&s0->target;
             u_long128 *src = (u_long128 *)&s0->pos;
             /* DEBT(REG): Use a3 for the quadword stored in the allocation call delay slot. */
             register u_long128 value __asm__("$7");
             /* DEBT(ORDER): Form both addresses before the allocation call. */
-            __asm__("" : "+r"(dst), "+r"(src));
+            __asm__ volatile("" : "+r"(dst), "+r"(src) :  : "memory");
             value = *src;
             *dst = value;
             obj = func_01B06418();

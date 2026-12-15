@@ -174,7 +174,7 @@ void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
             f0 += f2;
             {
                 void *pC38 = D_01B00C38;
-                __asm__("" : "+r"(pC38) : "f"(f0));
+                __asm__("" : "+r"(pC38), "+r"(p9E0) : "f"(f0), "m"(u.p.f0));
                 *(void * volatile *)&u.p.f4 = pC38;
             }
             *(void * volatile *)&u.p.f8 = p230;
@@ -182,7 +182,6 @@ void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
             *(volatile float *)&obj->f0AC = f0;
             *(void * volatile *)&u.p.f14 = p080;
             *(void * volatile *)&u.p.f0 = obj->s0E0;
-            __asm__("" : "+r"(p9E0) : "m"(u.p.f0));
             u.p.f10 = p9E0;
             func_01B0B250(pp);
         }

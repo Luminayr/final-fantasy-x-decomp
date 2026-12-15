@@ -725,7 +725,7 @@ retry:
                                 register u32 a0_b __asm__("$4") = (u32)D_01B01B80;
                                 void *v1_b = (void *)(a0_b + (i * sizeof(P6PartObj)));
                                 /* DEBT(REG): Build a1_p directly in the argument register during call setup. */
-                                register void *a1_p __asm__("$5") = D_01B009C8;
+                                void *a1_p = D_01B009C8;
                                 /* DEBT(REG): Build a2_p directly in the argument register during call setup. */
                                 register void *a2_p __asm__("$6") = D_01B0CB50;
                                 /* DEBT(REG): Build a3_1 directly in the argument register during call setup. */
@@ -760,7 +760,6 @@ retry:
                                 stk.u.part.res = t0_p;
                                 s0->part.heap = a2_p;
                                 /* DEBT(ORDER): Finish storing s0->part.heap before continuing setup. */
-                                __asm__ volatile("" : "+r"(a0) : "m"(stk.u.part.obj), "m"(s0->part.heap));
                                 s0->part.idx = a3_1;
                                 func_01B0A7B0(a0);
                             }
@@ -769,7 +768,7 @@ retry:
                                 tv2 = (P5Chr *)(poolBytes + i * targetStride + TARGET_OFFSET);
                                 func_001C5E90(D_01B005D0, tv2->id, 0);
                                 /* DEBT(ORDER): Keep targetStride live at this instruction boundary. */
-                                __asm__ volatile("" : "+r"(targetStride));
+                                __asm__ volatile("" : "+r"(a0), "+r"(targetStride) : "m"(stk.u.part.obj), "m"(s0->part.heap));
                             }
                             {
                                 /* DEBT(REG): Reuse $3 for pv1 to avoid a temporary move. */

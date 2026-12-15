@@ -234,11 +234,10 @@ loop:
                     void *k1 = (void *)1;
                     a10.p[0] = s6;
                     p[2] = k1;
-                    __asm__ volatile("");
                     p_arg = p;
                     {
                         void *v0 = p6c0;
-                        __asm__("" : "+r"(v0) : "r"(p_arg));
+                        __asm__ volatile("" : "+r"(v0) : "r"(p_arg));
                         a10.p[1] = v0;
                     }
                     func_01B059A8(p_arg);

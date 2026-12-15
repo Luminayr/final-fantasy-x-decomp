@@ -38,14 +38,13 @@ void func_01B087E0(u8 *a0, void *a1) {
         *(s32 *)(a0 + 0x58 + i * 0x2D0) = 20000;
     }
 
-    __asm__("" : "+r"(sp_) : "r"(i));
     {
         u8 *v0 = (u8 *)0x01B10000;
         float f0;
         float f1;
         void *a0p;
         f0 = 1.0f;
-        __asm__ volatile("" : "+f"(f0));
+        __asm__ volatile("" : "+r"(sp_), "+f"(f0) : "r"(i));
         f1 = *(float *)(v0 + 0x2CF0);
         a0p = sp_ + 80;
         *(void * volatile *)(sp_ + 80) = a1;

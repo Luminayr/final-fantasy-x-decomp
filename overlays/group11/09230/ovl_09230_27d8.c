@@ -175,7 +175,7 @@ void func_01B027D8(Ctx27D8 *ctx)
       VecNode27D8 *p_10a0 = &D_01B010A0[0];
       VecNode27D8 *p_10d0;
       Trans27D8 *p_1780;
-      register RotNode27D8 *p_1230 asm("$17");
+      RotNode27D8 *p_1230;
       register Inst27D8 *p_1c40 asm("$21");
       p_10d0 = p_10a0 + 1;
       p_1780 = &D_01B01780;
@@ -299,12 +299,11 @@ void func_01B027D8(Ctx27D8 *ctx)
         register u32 d17 asm("$17");
         u32 d21;
         u32 d23;
-        asm("" : "=r"(d17), "=r"(d21), "=r"(d23));
         p_9d8 = OVL_HI;
         {
           u8 *v0_18e0 = OVL_HI;
           Inst27D8 *p_1d40;
-          asm("" : "+r"(p_9d8));
+          asm("" : "=r"(d17), "=r"(d21), "=r"(d23), "+r"(p_9d8));
           p_9d8 = p_9d8 + 0x9D8;
           asm("" : "+r"(v0_18e0), "+r"(p_9d8));
           v0_18e0 = v0_18e0 + 0x18E0;
@@ -635,10 +634,9 @@ void func_01B027D8(Ctx27D8 *ctx)
           register s32 a2_1 asm("$6");
           asm __volatile__("" : "+r"(a3_cc) : "r"(v1_9f8));
           a1_6a0 = OVL_HI1;
-          asm("" : "+r"(v1_9f8), "+r"(a1_6a0) : "r"(a3_cc));
           {
             u8 v0_1 = 1;
-            asm("" : "+r"(v0_1) : "r"(a1_6a0));
+            asm("" : "+r"(v1_9f8), "+r"(a1_6a0), "+r"(v0_1) : "r"(a3_cc));
             v1_9f8 = ((u8 *) v1_9f8) + 0x9F8;
             *((volatile u8 *) (&p_14e0->enabled)) = v0_1;
             asm __volatile__("" : : "m"(p_14e0->enabled));

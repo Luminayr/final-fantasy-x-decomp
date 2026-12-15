@@ -85,7 +85,6 @@ void func_01B01518(State9435_1518 *s1)
     }
 
     /* DEBT(ORDER): Preserve the operand lifetimes during setup. */
-    __asm__("" : "+r"(p0));
     COPY_VEC4(v0, s1->v7A0);
     {
         float f0 = v0[1];
@@ -94,7 +93,7 @@ void func_01B01518(State9435_1518 *s1)
         float one;
         float *a2;
         float *a1;
-        __asm__ volatile("" : "+f"(f0), "+r"(a0));
+        __asm__ volatile("" : "+r"(p0), "+f"(f0), "+r"(a0));
         one = 1.0f;
         a2 = v1;
         v1[1] = f0;

@@ -95,14 +95,12 @@ void ovl_09718_3cc8(Work9718 *w, P5Chr *target, float scale)
             p[4] = sub2E0;
             v0 = &p[4];
             /* DEBT(ORDER): Keep f1, v0 live at this point to preserve instruction scheduling. */
-            __asm__("" : "+f"(f1) : "r"(v0) : "memory");
             {
                 /* DEBT(REG): Keep p6a0 in $5 to match the original register allocation. */
                 register void *p6a0 __asm__("$5") = g_ovl_dat_6a0;
                 /* DEBT(ORDER): Keep p670 live at this point to preserve instruction scheduling. */
-                __asm__("" : "+r"(p670));
                 /* DEBT(ORDER): Keep p6a0, v0 live at this point to preserve instruction scheduling. */
-                __asm__("" : "+r"(p6a0) : "r"(v0), "r"(p670), "f"(f1));
+                __asm__("" : "+f"(f1), "+r"(p670), "+r"(p6a0) : "r"(v0) : "memory");
                 w->scale2A0.w = scale;
                 /* DEBT(ORDER): Keep v0, p6a0 live at this point to preserve instruction scheduling. */
                 __asm__("" : "+r"(v0) : "r"(p6a0) : "memory");

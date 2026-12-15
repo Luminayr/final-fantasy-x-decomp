@@ -219,7 +219,6 @@ void func_01B02F58(Task *task)
             s32 v1555 = 0x1555;
             Word *a0f;
             FIELD(p10a0, s32, 0x38) = 0;
-            __asm__ volatile("" : : "m"(FIELD(p10a0, s32, 0x38)));
             FIELD(p10a0, s32, 0x30) = v1555;
             a0f = &packet[0];
             FIELD(p10a0, s32, 0x34) = 0;
@@ -230,7 +229,7 @@ void func_01B02F58(Task *task)
         {
             register u32 p1000 __asm__("$2") = 0x01B00000;
             *(s32 *)&p1400->f20 = 0;
-            __asm__ volatile("" : "+r"(p1000) : "m"(*(s32 *)&p1400->f20));
+            __asm__ volatile("" : "+r"(p1000) : "m"(FIELD(p10a0, s32, 0x38)), "m"(*(s32 *)&p1400->f20));
             p1000 += 0x1000;
             __asm__ volatile("" : "+r"(p1000));
             *(s32 *)&p1400->f24 = 0;
@@ -495,7 +494,7 @@ case10_body:
                 float f0 = 1.0f;
                 register u32 hv0 __asm__("$2");
                 register u32 v0 __asm__("$2");
-                register u32 hv1 __asm__("$3");
+                u32 hv1;
                 u32 v1;
                 Word *a0;
                 hv0 = 0x01B00000;

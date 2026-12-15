@@ -820,7 +820,7 @@ retry:
                     asm("" : "+r"(idx2));
                     asm("" : "+r"(idx2));
                     asm("" : "+r"(idx2));
-                    asm("" : "+r"(idx2));
+                    asm("" : "+r"(idx2) : "r"(transform), "r"(particle));
                     *(volatile float *)&scale->v.w = f025;
                     ((volatile AnimationNodeInit *)&m60.particle)->object = particle;
                     ((volatile AnimationNodeInit *)&m->particle)->parent = &D_01B00FB0;
@@ -831,7 +831,6 @@ retry:
                 }
                 func_01B1C790(&m->particle);
                 /* DEBT(ORDER): Both barriers keep the transform and particle live past the constructor. */
-                asm("" : : "r"(transform), "r"(particle));
                 asm("" : : "r"(transform), "r"(particle));
             }
             s8->stateFrames = 0;

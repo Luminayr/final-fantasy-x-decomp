@@ -265,10 +265,9 @@ again:
                     __asm__ volatile("" : "+r"(p908));
                     args.node = p1510;
                     p908 += 0x908;
-                    __asm__ volatile("" : "+r"(p908));
                     {
                         void *a0p = &args;
-                        __asm__ volatile("" : "+r"(a0p));
+                        __asm__ volatile("" : "+r"(p908), "+r"(a0p));
                         args.parent = p908;
                         func_01B077D8(a0p);
                     }

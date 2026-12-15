@@ -326,7 +326,7 @@ void func_01B0AA28(ControllerTask *a0)
             }
 
             {
-                register float f1 __asm__("$f1") = -0.55f; /* DEBT(REG): Keep f1 in $f1 to reproduce the original temporary-register allocation. */
+                float f1 = -0.55f; /* DEBT(REG): Keep f1 in $f1 to reproduce the original temporary-register allocation. */
                 register u8 *ta1 __asm__("$5"); /* DEBT(REG): Keep ta1 in $5 to reproduce the original argument-register allocation. */
                 float f2;
                 register float f0 __asm__("$f0"); /* DEBT(REG): Keep f0 in $f0 to reproduce the original temporary-register allocation. */
@@ -571,7 +571,7 @@ void func_01B0AA28(ControllerTask *a0)
         if (id == 0x024B0005 || id == 0x024F000A) {
             float f1 = -40.0f;
             float f0;
-            register void *arg0 __asm__("$4"); /* DEBT(REG): Keep arg0 in $4 to reproduce the original argument-register allocation. */
+            void *arg0; /* DEBT(REG): Keep arg0 in $4 to reproduce the original argument-register allocation. */
             __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `float f0`. */
             m = &frame.u.m0;
             f0 = -14.0f;

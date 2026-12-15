@@ -271,7 +271,6 @@ void func_01B1F7D8(TrailEffect *e)
             sp_ = &side;
             cp = &center;
             op = &older;
-            __asm__ volatile("" : "+r"(sp_), "+r"(cp), "+r"(op));
             {
                 register Vec *c_inc __asm__("$4") = CUR;
                 register u_long128 z0 __asm__("$3");
@@ -280,7 +279,7 @@ void func_01B1F7D8(TrailEffect *e)
                 register Prim *g3 __asm__("$7");
                 register Vec *v3 __asm__("$3");
                 register int spn __asm__("$4");
-                __asm__ volatile("" : "+r"(c_inc));
+                __asm__ volatile("" : "+r"(sp_), "+r"(cp), "+r"(op), "+r"(c_inc));
                 edgePtr = ep;
                 f_edge = ep;
                 __asm__ volatile("" : "+r"(f_edge));
