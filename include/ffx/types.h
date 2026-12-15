@@ -4963,6 +4963,7 @@ typedef union OppAnimColor {
     int word;
     u16 half[2];
     u8 channel[4];
+    s8 delta[4];
 } OppAnimColor;
 
 /* Script thread (actor) record used by the 0x29xxxx/0x2Axxxx opcode handlers. */

@@ -14,9 +14,20 @@
 
 typedef struct {
     u16 op;
-    u16 lo;
-    u16 hi;
+    u16 rg;
+    u16 ba;
 } OppCmdRgba;
+
+typedef struct {
+    u8 value;
+    u8 pad;
+} OppChannelOperand;
+
+/* Bits 12..15 select operands in RGBA order. Unselected channels take no space. */
+typedef struct {
+    u16 op;
+    OppChannelOperand channels[0];
+} OppCmdMaskedColor;
 
 typedef struct {
     u16 op;
@@ -120,11 +131,11 @@ u8 *opp_anmm_rgba(ScriptThread *o, OpusPool *b, u8 *pc, AnimWork *w)
 {
     OppCmdRgba *p = (OppCmdRgba *)pc;
     if (o->flags & 0x1000) {
-        w->velocity.parts.colorStep.half[0] = p->lo;
-        w->velocity.parts.colorStep.half[1] = p->hi;
+        w->velocity.parts.colorStep.half[0] = p->rg;
+        w->velocity.parts.colorStep.half[1] = p->ba;
     } else {
-        w->position.parts.color.half[0] = p->lo;
-        w->position.parts.color.half[1] = p->hi;
+        w->position.parts.color.half[0] = p->rg;
+        w->position.parts.color.half[1] = p->ba;
     }
     return pc + sizeof(*p);
 }
@@ -142,15 +153,16 @@ u8 *opp_anmm_fin(ScriptThread *o, OpusPool *b, u8 *pc, AnimWork *w)
 
 u8 *func_002AE728(ScriptThread *o, OpusPool *b, u8 *pc, AnimWork *w)
 {
-    u16 *p = (u16 *)pc;
+    OppCmdMaskedColor *cmd = (OppCmdMaskedColor *)pc;
+    OppChannelOperand *p;
     u8 *q = w->position.parts.color.channel;
     u16 mask = 0x1000;
     int i;
 
-    p++;
+    p = cmd->channels;
     for (i = 0; i < 4; i++) {
         if ((s16)o->flags & mask) {
-            q[i] = *(u8 *)p;
+            q[i] = p->value;
             p++;
         }
         mask <<= 1;
@@ -210,7 +222,7 @@ u8 *opp_anmm_rgba3(ScriptThread *o, OpusPool *b, u8 *pc, AnimWork *w)
     u8 *curp;
     int diff;
 
-    *(off + w->velocity.parts.colorStep.channel) = step;
+    *(off + w->velocity.parts.colorStep.delta) = step;
     if (step == 0) {
         step = 1;
     }
@@ -254,15 +266,14 @@ u8 *func_002AE9E0(ScriptThread *o, OpusPool *r, u8 *pc, AnimWork *w)
 {
     OppCmdFrameRange *p = (OppCmdFrameRange *)pc;
     register OppCmdFrameRange *t0 __asm__("$8") = p; /* DEBT(REG): t0 in $8 holds the original command pointer retained for reading operands and returning the next command. */
-    register AnimWork *a3 __asm__("$7") = w; /* DEBT(REG): a3 in $7 holds the animation work record updated by the command. */
     register int cnt __asm__("$6"); /* DEBT(REG): cnt in $6 holds the range used to choose the random index offset. */
     register int base __asm__("$9"); /* DEBT(REG): base in $9 holds the first allowed index from the command. */
     ShapeAnimation *animation;
 
     cnt = t0->count;
-    __asm__("" : "+r"(t0), "+r"(a3) : "r"(cnt), "r"(base)); /* DEBT(ORDER): Keep t0, cnt live here before the update of base. */
+    __asm__("" : "+r"(t0), "+r"(w) : "r"(cnt), "r"(base)); /* DEBT(ORDER): Keep t0, cnt live here before the update of base. */
     base = t0->first;
-    animation = a3->animation;
+    animation = w->animation;
     if (cnt == -1) {
         register int n __asm__("$2") = (u16)animation->frameCount; /* DEBT(REG): n in $2 holds the remaining entry count after subtracting the base index. */
         n -= base;
@@ -294,11 +305,11 @@ u8 *func_002AE9E0(ScriptThread *o, OpusPool *r, u8 *pc, AnimWork *w)
         register int one __asm__("$2") = 1; /* DEBT(REG): one in $2 holds the active flag stored at work offset 0xA. */
         register int sum __asm__("$3"); /* DEBT(REG): sum in $3 holds the selected index stored at work offset 0xB. */
         sum = base + cnt;
-        a3->control.state.frameDelay = one;
+        w->control.state.frameDelay = one;
         {
             register OppCmdFrameRange *ret __asm__("$2") = t0 + 1; /* DEBT(REG): ret in $2 holds the command-stream pointer advanced past three halfwords. */
-            __asm__("" : "+r"(a3) : "r"(ret)); /* DEBT(ORDER): Keep a3, ret live here before the store to a3[0xB]. */
-            a3->control.state.frame = sum;
+            __asm__("" : "+r"(w) : "r"(ret)); /* DEBT(ORDER): Keep w, ret live here before the store to w->control.state.frame. */
+            w->control.state.frame = sum;
             return (u8 *)ret;
         }
     }
