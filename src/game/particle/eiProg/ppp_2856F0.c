@@ -193,37 +193,6 @@ void func_00285B98(char *base, void *unused, T6_PrEnt *ctx) {
     }
 }
 
-typedef struct {
-    s32 triggerTime;
-    s32 resIdx;
-    float f08;
-    float f0C;
-    float f10;
-    s32 w14;
-    s32 w18;
-    u8 b1C;
-    u8 b1D;
-} PppTexFadeParam;
-
-typedef struct {
-    s32 triggerTime;
-    s32 resIdx;
-    float f08;
-    float f0C;
-    float f10;
-    s32 w14;
-    s32 w18;
-    u8 b1C;
-    u8 pad1D[3];
-    float f20;
-    float f24;
-    float f28;
-    float f2C;
-    float f30;
-    float f34;
-    u8 b38;
-} PppTexFadeUvParam;
-
 void func_00282B88(s32, s32, u8 *, float);
 
 void func_00285CF0(ScriptWork *arg0, PppTexFadeParam *arg1, T6_PrEnt *arg2) {
@@ -245,20 +214,20 @@ void func_00285CF0(ScriptWork *arg0, PppTexFadeParam *arg1, T6_PrEnt *arg2) {
         temp_s3->f4 = temp_f2;
         temp_s3->f0 = temp_f1;
         if (arg0->frameTime == arg1->triggerTime) {
-            temp_s3->f0 = temp_f1 + arg1->f08;
-            temp_s3->f4 = temp_f2 + arg1->f0C;
-            temp_s3->f8 = temp_f3 + arg1->f10;
+            temp_s3->f0 = temp_f1 + arg1->value;
+            temp_s3->f4 = temp_f2 + arg1->velocity;
+            temp_s3->f8 = temp_f3 + arg1->acceleration;
         }
     }
     temp_a0 = arg1->resIdx;
     if (temp_a0 != 0xFFFF) {
-        temp_s2 = arg1->b1C * 4;
-        temp_a3 = *(u32 *)((u8 *)D_006A3924->res + (temp_a0 << 5) + 0x10);
+        temp_s2 = arg1->palette * 4;
+        temp_a3 = PARTICLE_RESOURCE(temp_a0)->tex0Hi;
         temp_s0 = D_006A3BCC + 0x10;
         func_002DA928(temp_s0, ((temp_a3 >> 5) & 0x3FFF) + temp_s2, 4, (temp_a3 >> 0x13) & 0xF, 0, 0, 0x10, 0x10);
         *(u64 *)(temp_s0 + 0x50) = (0x08000000ULL << 32) | 0x8100;
         temp_s0_2 = D_006A3BCC;
-        func_00282B88(arg1->w14, arg1->w18, temp_s0_2 + 0x70, temp_s3->f0);
+        func_00282B88(arg1->startColor, arg1->endColor, temp_s0_2 + 0x70, temp_s3->f0);
         func_002B2A28(D_006A3BCC, 0x107, 0, 0);
         D_006A3BCC = temp_s0_2 + 0x1070;
         func_00282E68(arg0, arg1->resIdx, SLOT_WORK(void, arg0, arg2, 0), temp_s2, 0, 0, 1, 0, ppvMng->scale, ppvMng->w78);
@@ -290,26 +259,26 @@ void func_00285EC8(ScriptWork *arg0, PppTexFadeUvParam *arg1, T6_PrEnt *arg2) {
         temp_s3->f20 += temp_s3->f24;
         temp_s3->f1C += temp_s3->f20;
         if (arg0->frameTime == arg1->triggerTime) {
-            temp_s3->f0 += arg1->f08;
-            temp_s3->f4 += arg1->f0C;
-            temp_s3->f8 += arg1->f10;
-            temp_s3->f10 += arg1->f20;
-            temp_s3->f14 += arg1->f24;
-            temp_s3->f18 += arg1->f28;
-            temp_s3->f1C += arg1->f2C;
-            temp_s3->f20 += arg1->f30;
-            temp_s3->f24 += arg1->f34;
+            temp_s3->f0 += arg1->value;
+            temp_s3->f4 += arg1->velocity;
+            temp_s3->f8 += arg1->acceleration;
+            temp_s3->f10 += arg1->delta.u;
+            temp_s3->f14 += arg1->delta.vu;
+            temp_s3->f18 += arg1->delta.au;
+            temp_s3->f1C += arg1->delta.v;
+            temp_s3->f20 += arg1->delta.vv;
+            temp_s3->f24 += arg1->delta.av;
         }
     }
     temp_a0 = arg1->resIdx;
     if (temp_a0 != 0xFFFF) {
-        temp_s2 = arg1->b1C * 4;
-        temp_a3 = *(u32 *)((u8 *)D_006A3924->res + (temp_a0 << 5) + 0x10);
+        temp_s2 = arg1->palette * 4;
+        temp_a3 = PARTICLE_RESOURCE(temp_a0)->tex0Hi;
         temp_s0 = D_006A3BCC + 0x10;
         func_002DA928(temp_s0, ((temp_a3 >> 5) & 0x3FFF) + temp_s2, 4, (temp_a3 >> 0x13) & 0xF, 0, 0, 0x10, 0x10);
         *(u64 *)(temp_s0 + 0x50) = (0x08000000ULL << 32) | 0x8100;
         temp_s0_2 = D_006A3BCC;
-        func_00282B88(arg1->w14, arg1->w18, temp_s0_2 + 0x70, temp_s3->f0);
+        func_00282B88(arg1->startColor, arg1->endColor, temp_s0_2 + 0x70, temp_s3->f0);
         func_002B2A28(D_006A3BCC, 0x107, 0, 0);
         D_006A3BCC = temp_s0_2 + 0x1070;
         func_00282E68(arg0, arg1->resIdx, SLOT_WORK(void, arg0, arg2, 0), temp_s2, (s32)temp_s3->f10, (s32)temp_s3->f1C, 1, 0, ppvMng->scale, ppvMng->w78);
@@ -339,22 +308,22 @@ void func_00286150(ScriptWork *arg0, PppTexFadeParam *arg1, T6_PrEnt *arg2) {
         temp_s0->f4 += temp_s0->f8;
         temp_s0->f0 += temp_s0->f4;
         if (arg0->frameTime == arg1->triggerTime) {
-            temp_s0->f0 += arg1->f08;
-            temp_s0->f4 += arg1->f0C;
-            temp_s0->f8 += arg1->f10;
+            temp_s0->f0 += arg1->value;
+            temp_s0->f4 += arg1->velocity;
+            temp_s0->f8 += arg1->acceleration;
         }
     }
     temp_a1 = arg1->resIdx;
     if (temp_a1 != 0xFFFF) {
-        temp_s7 = arg1->b1C * 4;
-        temp_a3 = *(u32 *)((u8 *)D_006A3924->res + (temp_a1 << 5) + 0x10);
+        temp_s7 = arg1->palette * 4;
+        temp_a3 = PARTICLE_RESOURCE(temp_a1)->tex0Hi;
         temp_s2 = D_006A3BCC + 0x10;
         func_002DA928(temp_s2, ((temp_a3 >> 5) & 0x3FFF) + temp_s7, 4, (temp_a3 >> 0x13) & 0xF, 0, 0, 0x10, 0x10);
         *(u64 *)(temp_s2 + 0x50) = (0x08000000ULL << 32) | 0x8100;
         temp_s3 = D_006A3BCC;
         temp_s0_2 = temp_s3 + 0x70;
-        func_00282B88(arg1->w14, arg1->w18, temp_s0_2, temp_s0->f0);
-        if (arg1->b1D & 2) {
+        func_00282B88(arg1->startColor, arg1->endColor, temp_s0_2, temp_s0->f0);
+        if (arg1->flags[0] & 2) {
             func_002F8660(0);
             func_002DAC50(temp_s2, temp_s0_2);
         } else {
@@ -362,7 +331,7 @@ void func_00286150(ScriptWork *arg0, PppTexFadeParam *arg1, T6_PrEnt *arg2) {
             func_002B2A28(D_006A3BCC, 0x107, 0, 0);
             D_006A3BCC = temp_s3 + 0x1070;
         }
-        func_00282E68(arg0, arg1->resIdx, SLOT_WORK(void, arg0, arg2, 0), temp_s7, 0, 0, arg1->b1D, 0, ppvMng_6150->scale, ppvMng_6150->w78);
+        func_00282E68(arg0, arg1->resIdx, SLOT_WORK(void, arg0, arg2, 0), temp_s7, 0, 0, arg1->flags[0], 0, ppvMng_6150->scale, ppvMng_6150->w78);
     }
 }
 
@@ -392,28 +361,28 @@ void func_00286368(ScriptWork *arg0, PppTexFadeUvParam *arg1, T6_PrEnt *arg2) {
         temp_s0->f20 += temp_s0->f24;
         temp_s0->f1C += temp_s0->f20;
         if (arg0->frameTime == arg1->triggerTime) {
-            temp_s0->f0 += arg1->f08;
-            temp_s0->f4 += arg1->f0C;
-            temp_s0->f8 += arg1->f10;
-            temp_s0->f10 += arg1->f20;
-            temp_s0->f14 += arg1->f24;
-            temp_s0->f18 += arg1->f28;
-            temp_s0->f1C += arg1->f2C;
-            temp_s0->f20 += arg1->f30;
-            temp_s0->f24 += arg1->f34;
+            temp_s0->f0 += arg1->value;
+            temp_s0->f4 += arg1->velocity;
+            temp_s0->f8 += arg1->acceleration;
+            temp_s0->f10 += arg1->delta.u;
+            temp_s0->f14 += arg1->delta.vu;
+            temp_s0->f18 += arg1->delta.au;
+            temp_s0->f1C += arg1->delta.v;
+            temp_s0->f20 += arg1->delta.vv;
+            temp_s0->f24 += arg1->delta.av;
         }
     }
     temp_a1 = arg1->resIdx;
     if (temp_a1 != 0xFFFF) {
-        temp_fp = arg1->b1C * 4;
-        temp_a3 = *(u32 *)((u8 *)D_006A3924->res + (temp_a1 << 5) + 0x10);
+        temp_fp = arg1->palette * 4;
+        temp_a3 = PARTICLE_RESOURCE(temp_a1)->tex0Hi;
         temp_s2 = D_006A3BCC + 0x10;
         func_002DA928(temp_s2, ((temp_a3 >> 5) & 0x3FFF) + temp_fp, 4, (temp_a3 >> 0x13) & 0xF, 0, 0, 0x10, 0x10);
         *(u64 *)(temp_s2 + 0x50) = (0x08000000ULL << 32) | 0x8100;
         temp_s4 = D_006A3BCC;
         temp_s3 = temp_s4 + 0x70;
-        func_00282B88(arg1->w14, arg1->w18, temp_s3, temp_s0->f0);
-        if (arg1->b38 & 2) {
+        func_00282B88(arg1->startColor, arg1->endColor, temp_s3, temp_s0->f0);
+        if (arg1->flags[0] & 2) {
             func_002F8660(0);
             func_002DAC50(temp_s2, temp_s3);
         } else {
@@ -421,7 +390,7 @@ void func_00286368(ScriptWork *arg0, PppTexFadeUvParam *arg1, T6_PrEnt *arg2) {
             func_002B2A28(D_006A3BCC, 0x107, 0, 0);
             D_006A3BCC = temp_s4 + 0x1070;
         }
-        func_00282E68(arg0, arg1->resIdx, SLOT_WORK(void, arg0, arg2, 0), temp_fp, (s32)temp_s0->f10, (s32)temp_s0->f1C, arg1->b38, 0, ppvMng->scale, ppvMng->w78);
+        func_00282E68(arg0, arg1->resIdx, SLOT_WORK(void, arg0, arg2, 0), temp_fp, (s32)temp_s0->f10, (s32)temp_s0->f1C, arg1->flags[0], 0, ppvMng->scale, ppvMng->w78);
     }
 }
 

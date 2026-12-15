@@ -59,22 +59,22 @@ void func_00278CB8(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
     OpMdDrawReq draw;
     float mat[16] __attribute__((aligned(16)));
     R6Dst *w;
-    u8 *mdl;
+    OmdH *mdl;
 
     w = SLOT_WORK(R6Dst, base, ctx, 2);
-    if (*(u32 *)((u8 *)k + 4) == 0xFFFF) {
+    if (k->resIdx == 0xFFFF) {
         return;
     }
-    mdl = ((u8 ***)((u8 *)D_006A3924 + 0x20))[0][(*(u32 *)((u8 *)k + 4) << 3) + 7];
+    mdl = D_006A3924->res[k->resIdx].shape;
     if (w->src == 0) {
         func_00278C40(k, w);
     }
     if (D_006A3BC4 == 0) {
-        if (*(u32 *)k == (u32)base->frameTime) {
-            w->f8 += *(float *)((u8 *)k + 0xC);
-            w->fC += *(float *)((u8 *)k + 0x10);
-            w->f14 += *(float *)((u8 *)k + 0x18);
-            w->f18 += *(float *)((u8 *)k + 0x1C);
+        if (k->triggerTime == (u32)base->frameTime) {
+            w->f8 += k->fC;
+            w->fC += k->f10;
+            w->f14 += k->f18;
+            w->f18 += k->f1C;
         }
         w->f8 += w->fC;
         w->f4 += w->f8;
@@ -83,29 +83,29 @@ void func_00278CB8(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
         w->f4 = (float)func_002E8D40((double)w->f4, 32768.0);
         w->f10 = (float)func_002E8D40((double)w->f10, 32768.0);
     }
-    MUL_COL_278CB8(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    MUL_COL_278CB8(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }
     draw.flags = 0;
-    if (*(u8 *)((u8 *)k + 0x22) & 2) {
+    if (k->flags22 & 2) {
         draw.flags = 4;
-    } else if (*(u8 *)((u8 *)k + 0x22) & 1) {
+    } else if (k->flags22 & 1) {
         draw.flags = 0x80;
     }
-    if (!(*(u32 *)mdl & 1)) {
+    if (!(mdl->flag & 1)) {
         draw.flags |= 8;
     }
-    if (!(*(u32 *)mdl & 2)) {
+    if (!(mdl->flag & 2)) {
         draw.flags |= 0x10;
     }
-    if (*(u8 *)((u8 *)k + 0x23) != 0) {
+    if (k->b23 != 0) {
         draw.flags |= 0x200;
     }
-    if (*(u8 *)((u8 *)k + 0x24) != 0) {
+    if (k->b24 != 0) {
         draw.flags |= 0x100;
     }
-    if (*(u8 *)((u8 *)k + 0x25) != 0) {
+    if (k->b25 != 0) {
         draw.flags = (draw.flags & ~0x10) | 0x2000;
         draw.x30 = mat;
         func_002DCE38(mat, D_006A39B0, base->m10);
@@ -113,10 +113,10 @@ void func_00278CB8(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
         draw.x30 = 0;
     }
     draw.workBuffer = D_00303550;
-    if (*(u8 *)((u8 *)k + 0x20) == 0xFF) {
-        draw.drawId = *(u16 *)(mdl + 0x16);
+    if (k->u20.drawIdByte == 0xFF) {
+        draw.drawId = omdDrawId(mdl);
     } else {
-        draw.drawId = *(u16 *)((u8 *)k + 0x20);
+        draw.drawId = k->u20.drawId;
     }
     draw.matrix = base->m50;
     draw.lightColors = D_006A3B70;
@@ -132,7 +132,7 @@ void func_00278CB8(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
     draw.x1C = 0;
     draw.x44 = 0;
     draw.x40 = 0;
-    D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
+    D_006A3BCC = op1_md_draw(mdl, &draw);
 }
 
 void func_00279008(T6_VKeyF *key, R6Fvec *v) {

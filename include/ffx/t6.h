@@ -187,7 +187,88 @@ float func_00270720(u8 range);
 s8 func_002706F8(s16 a, float s);
 
 /* ---- func_0027A078 ---- */
-typedef struct T6_RKey { u8 pad0[0xD]; u8 bD; u8 bE; u8 bF; } T6_RKey; /* DEBT(NAME) */
+/* DEBT(ORDER): an explicit five-bit shift preserves the table load
+ * order in the particle callbacks that use 32-byte resource records. */
+#define PARTICLE_RESOURCE(index) \
+    ((T6_LtRes *)((u8 *)D_006A3924->res + ((u32)(index) << 5)))
+
+/* Model events start with the trigger time and a resource index.
+ * The draw options follow the optional draw ID or UV animation data. */
+typedef struct ParticleModelOptions {
+    u8 flags;
+    u8 enable200;
+    u8 useMatrix;
+    u8 enable100;
+    u8 useExtraWork;
+} ParticleModelOptions;
+
+typedef struct ParticleModelKey {
+    s32 triggerTime;
+    u32 resIdx;
+    ParticleModelOptions options;
+    u8 randomize[3];
+} ParticleModelKey;
+
+typedef struct ParticleDrawIdKey {
+    s32 triggerTime;
+    u32 resIdx;
+    u16 drawId;
+    ParticleModelOptions options;
+} ParticleDrawIdKey;
+
+typedef struct ParticleUvMotion {
+    float u, vu, au;
+    float v, vv, av;
+} ParticleUvMotion;
+
+typedef struct ParticleUvKey {
+    s32 triggerTime;
+    u32 resIdx;
+    ParticleUvMotion delta;
+    ParticleModelOptions options;
+} ParticleUvKey;
+
+/* Fade keys use one flag byte or five combined bytes according to
+ * the callback. UV keys place them after the two motion triples. */
+typedef struct PppTexFadeParam {
+    s32 triggerTime;
+    s32 resIdx;
+    float value, velocity, acceleration;
+    s32 startColor, endColor;
+    u8 palette;
+    u8 flags[0];
+} PppTexFadeParam;
+
+typedef struct PppTexFadeUvParam {
+    s32 triggerTime;
+    s32 resIdx;
+    float value, velocity, acceleration;
+    s32 startColor, endColor;
+    u8 palette;
+    u8 pad1D[3];
+    ParticleUvMotion delta;
+    u8 flags[0];
+} PppTexFadeUvParam;
+
+#define PARTICLE_ADD_UV_MOTION(work, delta) { \
+    (work)->u += (delta)->u; \
+    (work)->vu += (delta)->vu; \
+    (work)->au += (delta)->au; \
+    (work)->v += (delta)->v; \
+    (work)->vv += (delta)->vv; \
+    (work)->av += (delta)->av; \
+}
+
+typedef struct ParticleShapeKey {
+    s32 triggerTime;
+    u32 animation;
+    u16 frameStep;
+    u8 pad0A[2];
+    u8 enable800;
+    u8 enable400;
+    u8 useSlot4;
+    u8 randomMask;
+} ParticleShapeKey;
 
 /* ---- func_00270110 ---- */
 float func_002700A8(u8 range);

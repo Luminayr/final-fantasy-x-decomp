@@ -59,13 +59,13 @@ void func_0027BCB8(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
     OpMdDrawReq draw;
     float mat[16] __attribute__((aligned(16)));
     R6Dst *w;
-    u8 *mdl;
+    OmdH *mdl;
 
     w = SLOT_WORK(R6Dst, base, ctx, 2);
     if (k->resIdx == 0xFFFF) {
         return;
     }
-    mdl = (u8 *)D_006A3924->res[k->resIdx].shape;
+    mdl = D_006A3924->res[k->resIdx].shape;
     if (w->src == 0) {
         func_0027BC40(k, w);
     }
@@ -83,7 +83,7 @@ void func_0027BCB8(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
         w->f4 = (float)func_002E8D40((double)w->f4, 32768.0);
         w->f10 = (float)func_002E8D40((double)w->f10, 32768.0);
     }
-    MUL_COL_27BCB8(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    MUL_COL_27BCB8(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }
@@ -93,10 +93,10 @@ void func_0027BCB8(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
     } else if (k->flags22 & 1) {
         draw.flags = 0x80;
     }
-    if (!(*(u32 *)mdl & 1)) {
+    if (!(mdl->flag & 1)) {
         draw.flags |= 8;
     }
-    if (!(*(u32 *)mdl & 2)) {
+    if (!(mdl->flag & 2)) {
         draw.flags |= 0x10;
     }
     if (k->b23 != 0) {
@@ -114,7 +114,7 @@ void func_0027BCB8(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
     }
     draw.workBuffer = D_00303550;
     if (k->u20.drawIdByte == 0xFF) {
-        draw.drawId = *(u16 *)(mdl + 0x16);
+        draw.drawId = omdDrawId(mdl);
     } else {
         draw.drawId = k->u20.drawId;
     }
@@ -136,7 +136,7 @@ void func_0027BCB8(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
     draw.geometry.tables.normals = base->normals;
     draw.x1C = 0;
     draw.x40 = 0;
-    D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
+    D_006A3BCC = op1_md_draw(mdl, &draw);
 }
 
 void func_0027C028(R6Src *s, R6Dst *d) {
@@ -171,13 +171,13 @@ void func_0027C0A0(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
     float mat2[16] __attribute__((aligned(16)));
     float mat3[16] __attribute__((aligned(16)));
     R6Dst *w;
-    u8 *mdl;
+    OmdH *mdl;
 
     w = SLOT_WORK(R6Dst, base, ctx, 2);
     if (k->resIdx == 0xFFFF) {
         return;
     }
-    mdl = (u8 *)D_006A3924->res[k->resIdx].shape;
+    mdl = D_006A3924->res[k->resIdx].shape;
     if (w->src == 0) {
         func_0027C028(k, w);
     }
@@ -195,7 +195,7 @@ void func_0027C0A0(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
         w->f4 = (float)func_002E8D40((double)w->f4, 32768.0);
         w->f10 = (float)func_002E8D40((double)w->f10, 32768.0);
     }
-    MUL_COL_27BCB8(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    MUL_COL_27BCB8(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }
@@ -212,10 +212,10 @@ void func_0027C0A0(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
     } else if (k->flags22 & 1) {
         draw.flags = 0x80;
     }
-    if (!(*(u32 *)mdl & 1)) {
+    if (!(mdl->flag & 1)) {
         draw.flags |= 8;
     }
-    if (!(*(u32 *)mdl & 2)) {
+    if (!(mdl->flag & 2)) {
         draw.flags |= 0x10;
     }
     if (k->b23 != 0) {
@@ -233,7 +233,7 @@ void func_0027C0A0(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
     }
     draw.workBuffer = D_00303550;
     if (k->u20.drawIdByte == 0xFF) {
-        draw.drawId = *(u16 *)(mdl + 0x16);
+        draw.drawId = omdDrawId(mdl);
     } else {
         draw.drawId = k->u20.drawId;
     }
@@ -255,7 +255,7 @@ void func_0027C0A0(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
     draw.geometry.tables.normals = base->normals;
     draw.x1C = 0;
     draw.x40 = 0;
-    D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
+    D_006A3BCC = op1_md_draw(mdl, &draw);
 }
 
 /* One emitter samples velocity by age. The extended form integrates

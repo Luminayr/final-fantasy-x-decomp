@@ -228,30 +228,30 @@ extern Vec4 D_006A3B70[4];
         __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
     }
 
-void func_0026D3A8(ScriptWork *base, u8 *param, T6_PrEnt *ctx)
+void func_0026D3A8(ScriptWork *base, ParticleModelKey *param, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
-    u8 *mdl;
+    OmdH *mdl;
 
-    if (*(u32 *)(param + 4) == 0xFFFF) {
+    if (param->resIdx == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    PPP_MUL_COL(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }
-    mdl = *(u8 **)(*(u8 **)((u8 *)D_006A3924 + 0x20) + (*(u32 *)(param + 4) << 5) + 0x1C);
-    if (*(u32 *)mdl & 1) {
+    mdl = PARTICLE_RESOURCE(param->resIdx)->shape;
+    if (mdl->flag & 1) {
         draw.flags = 0x80;
     } else {
         draw.flags = 0xC;
     }
-    if (!(*(u32 *)mdl & 2)) {
+    if (!(mdl->flag & 2)) {
         draw.flags |= 0x10;
     }
-    draw.drawId = *(u16 *)(mdl + 0x16);
+    draw.drawId = omdDrawId(mdl);
     draw.x0A = 0;
-    draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
+    draw.x1C = ppvMng->w78;
     draw.geometry.tables.points = base->pts;
     draw.geometry.tables.normals = base->normals;
     draw.workBuffer = D_00303550;
@@ -264,29 +264,29 @@ void func_0026D3A8(ScriptWork *base, u8 *param, T6_PrEnt *ctx)
     draw.uv.packed = 0;
     draw.x40 = 0;
     draw.x44 = 0;
-    D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
+    D_006A3BCC = op1_md_draw(mdl, &draw);
 }
 
-void func_0026D500(ScriptWork *base, u8 *param, T6_PrEnt *ctx)
+void func_0026D500(ScriptWork *base, ParticleDrawIdKey *param, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
-    u8 *mdl;
+    OmdH *mdl;
 
-    if (*(u32 *)(param + 4) == 0xFFFF) {
+    if (param->resIdx == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    PPP_MUL_COL(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }
-    mdl = *(u8 **)(*(u8 **)((u8 *)D_006A3924 + 0x20) + (*(u32 *)(param + 4) << 5) + 0x1C);
+    mdl = PARTICLE_RESOURCE(param->resIdx)->shape;
     draw.flags = 0x80;
-    if (!(*(u32 *)mdl & 2)) {
+    if (!(mdl->flag & 2)) {
         draw.flags |= 0x10;
     }
     draw.x0A = 0;
-    draw.drawId = *(u16 *)(param + 8);
-    draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
+    draw.drawId = param->drawId;
+    draw.x1C = ppvMng->w78;
     draw.geometry.tables.points = base->pts;
     draw.geometry.tables.normals = base->normals;
     draw.workBuffer = D_00303550;
@@ -298,65 +298,51 @@ void func_0026D500(ScriptWork *base, u8 *param, T6_PrEnt *ctx)
     draw.lightPositions = D_006A3B30;
     draw.localMatrix = base->m10;
     draw.packet = D_006A3BCC;
-    D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
+    D_006A3BCC = op1_md_draw(mdl, &draw);
 }
 
-void func_0026D640(char *base, T6_PrEnt *ctx)
+void func_0026D640(ScriptWork *base, T6_PrEnt *ctx)
 {
-    Wkf0f4f8fCf10f14 *w = SLOT_WORK(Wkf0f4f8fCf10f14, base, ctx, 2);
+    ParticleUvMotion *w = SLOT_WORK(ParticleUvMotion, base, ctx, 2);
 
-    w->f0 = w->f4 = w->f8 = w->fC = w->f10 = w->f14 = 0.0f;
+    w->u = w->vu = w->au = w->v = w->vv = w->av = 0.0f;
 }
 
-typedef struct {
-    float u;
-    float vu;
-    float au;
-    float v;
-    float vv;
-    float av;
-} WkUv6;
-
-void func_0026D670(ScriptWork *base, u8 *param, T6_PrEnt *ctx)
+void func_0026D670(ScriptWork *base, ParticleUvKey *param, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     s32 *slot = ctx->slot;
-    WkUv6 *w = (WkUv6 *)(base->data + slot[2]);
-    u8 *mdl;
+    ParticleUvMotion *w = (ParticleUvMotion *)(base->data + slot[2]);
+    OmdH *mdl;
 
     if (D_006A3BC4 == 0) {
         w->vu += w->au;
         w->u += w->vu;
         w->vv += w->av;
         w->v += w->vv;
-        if (*(s32 *)param == base->frameTime) {
-            w->u += *(float *)(param + 0x8);
-            w->vu += *(float *)(param + 0xC);
-            w->au += *(float *)(param + 0x10);
-            w->v += *(float *)(param + 0x14);
-            w->vv += *(float *)(param + 0x18);
-            w->av += *(float *)(param + 0x1C);
+        if (param->triggerTime == base->frameTime) {
+            PARTICLE_ADD_UV_MOTION(w, &param->delta);
         }
     }
-    if (*(u32 *)(param + 4) == 0xFFFF) {
+    if (param->resIdx == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.color.channel, base->data + slot[0], (u8 *)ppvMng + 0x70);
+    PPP_MUL_COL(draw.color.channel, base->data + slot[0], ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }
-    mdl = *(u8 **)(*(u8 **)((u8 *)D_006A3924 + 0x20) + (*(u32 *)(param + 4) << 5) + 0x1C);
-    if (*(u32 *)mdl & 1) {
+    mdl = PARTICLE_RESOURCE(param->resIdx)->shape;
+    if (mdl->flag & 1) {
         draw.flags = 0x80;
     } else {
         draw.flags = 0xC;
     }
-    if (!(*(u32 *)mdl & 2)) {
+    if (!(mdl->flag & 2)) {
         draw.flags |= 0x10;
     }
-    draw.drawId = *(u16 *)(mdl + 0x16);
+    draw.drawId = omdDrawId(mdl);
     draw.x0A = 0;
-    draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
+    draw.x1C = ppvMng->w78;
     draw.geometry.tables.points = base->pts;
     draw.geometry.tables.normals = base->normals;
     draw.workBuffer = D_00303550;
@@ -370,7 +356,7 @@ void func_0026D670(ScriptWork *base, u8 *param, T6_PrEnt *ctx)
     draw.uv.offset.v = (s32)(w->v * 65536.0f);
     draw.x40 = 0;
     draw.x44 = 0;
-    D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
+    D_006A3BCC = op1_md_draw(mdl, &draw);
 }
 
 void func_0026D890(char *base, T6_PrEnt *ctx) {

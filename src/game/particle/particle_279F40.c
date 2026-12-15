@@ -94,16 +94,16 @@ void func_00279F40(void *base_v, void *arg1, void *ctx_v)
     func_002DCE38(base + 0x50, D_006A3AB0, mat);
 }
 
-void func_0027A078(T6_RKey *k, Wkb0b1b2b3 *w)
+void func_0027A078(ParticleModelKey *k, Wkb0b1b2b3 *w)
 {
     w->b0 = 1;
-    if (k->bD != 0 && func_002B3DB0(1.0f) > 0.0f) {
+    if (k->randomize[0] != 0 && func_002B3DB0(1.0f) > 0.0f) {
         w->b1 = 1;
     }
-    if (k->bE != 0 && func_002B3DB0(1.0f) > 0.0f) {
+    if (k->randomize[1] != 0 && func_002B3DB0(1.0f) > 0.0f) {
         w->b2 = 1;
     }
-    if (k->bF != 0 && func_002B3DB0(1.0f) > 0.0f) {
+    if (k->randomize[2] != 0 && func_002B3DB0(1.0f) > 0.0f) {
         w->b3 = 1;
     }
 }
@@ -139,62 +139,62 @@ extern Vec4 D_006A3B70[4];
         __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
     }
 
-void func_0027A178(ScriptWork *base, T6_RKey *k, T6_PrEnt *ctx)
+void func_0027A178(ScriptWork *base, ParticleModelKey *k, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     float mat[16] __attribute__((aligned(16)));
-    u8 *w;
-    u8 *mdl;
+    Wkb0b1b2b3 *w;
+    OmdH *mdl;
 
-    w = SLOT_WORK(u8, base, ctx, 5);
-    if (*(u32 *)((u8 *)k + 4) == 0xFFFF) {
+    w = SLOT_WORK(Wkb0b1b2b3, base, ctx, 5);
+    if (k->resIdx == 0xFFFF) {
         return;
     }
-    if (*w == 0) {
-        func_0027A078(k, (Wkb0b1b2b3 *)w);
+    if ((u8)w->b0 == 0) {
+        func_0027A078(k, w);
     }
-    MUL_COL_27A178(draw.color.channel, SLOT_WORK(u8, base, ctx, 3), (u8 *)ppvMng + 0x70);
+    MUL_COL_27A178(draw.color.channel, SLOT_WORK(u8, base, ctx, 3), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }
-    mdl = *(u8 **)(*(u8 **)((u8 *)D_006A3924 + 0x20) + (*(u32 *)((u8 *)k + 4) << 5) + 0x1C);
+    mdl = PARTICLE_RESOURCE(k->resIdx)->shape;
     func_00279F40(base, k, ctx);
     draw.flags = 0;
-    if (*(u8 *)((u8 *)k + 8) & 2) {
+    if (k->options.flags & 2) {
         draw.flags = 4;
-        if (!(*(u32 *)mdl & 1)) {
+        if (!(mdl->flag & 1)) {
             draw.flags |= 8;
         }
     } else {
-        if (*(u8 *)((u8 *)k + 8) & 1) {
+        if (k->options.flags & 1) {
             draw.flags = 0x80;
         }
-        if (!(*(u32 *)mdl & 1)) {
+        if (!(mdl->flag & 1)) {
             draw.flags |= 8;
         }
     }
-    if (!(*(u32 *)mdl & 2)) {
+    if (!(mdl->flag & 2)) {
         draw.flags |= 0x10;
     }
-    if (*(u8 *)((u8 *)k + 9) != 0) {
+    if (k->options.enable200 != 0) {
         draw.flags |= 0x200;
     }
-    if (*(u8 *)((u8 *)k + 0xB) != 0) {
+    if (k->options.enable100 != 0) {
         draw.flags |= 0x100;
     }
-    if (*(u8 *)((u8 *)k + 0xA) != 0) {
+    if (k->options.useMatrix != 0) {
         draw.flags |= 0x2000;
         draw.x30 = mat;
         func_002DCE38(mat, D_006A39B0, base->m10);
     }
-    if (*(u8 *)((u8 *)k + 0xC) != 0) {
+    if (k->options.useExtraWork != 0) {
         draw.x44 = SLOT_WORK(u8, base, ctx, 4);
     } else {
         draw.x44 = 0;
     }
-    draw.drawId = *(u16 *)(mdl + 0x16);
+    draw.drawId = omdDrawId(mdl);
     draw.x0A = 0;
-    draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
+    draw.x1C = ppvMng->w78;
     draw.geometry.tables.points = base->pts;
     draw.geometry.tables.normals = base->normals;
     draw.workBuffer = D_00303550;
@@ -206,7 +206,7 @@ void func_0027A178(ScriptWork *base, T6_RKey *k, T6_PrEnt *ctx)
     draw.x0C.word = 0;
     draw.uv.packed = 0;
     draw.x40 = 0;
-    D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
+    D_006A3BCC = op1_md_draw(mdl, &draw);
 }
 
 void func_0027A3F0(T6TransformFrame *frame, int unused1, T6TransformInput *input)
@@ -254,14 +254,14 @@ void func_0027A3F0(T6TransformFrame *frame, int unused1, T6TransformInput *input
     func_002DCE38(world, D_006A3A70, world);
 }
 
-void func_0027A520(T6_RKey *k, Wkb0b1h2h4 *w)
+void func_0027A520(ParticleShapeKey *k, Wkb0b1h2h4 *w)
 {
     w->b0 = 1;
     w->b1 = 0;
-    if ((k->bF & 1) && func_002B3DB0(1.0f) > 0.0f) {
+    if ((k->randomMask & 1) && func_002B3DB0(1.0f) > 0.0f) {
         w->b1 |= 1;
     }
-    if ((k->bF & 2) && func_002B3DB0(1.0f) > 0.0f) {
+    if ((k->randomMask & 2) && func_002B3DB0(1.0f) > 0.0f) {
         w->b1 |= 2;
     }
 }
@@ -299,7 +299,7 @@ typedef struct {
         __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(src_p), "r"(_m) : "memory"); \
     }
 
-void func_0027A600(char *base, T6_RKey *k, T6_PrEnt *ctx)
+void func_0027A600(ScriptWork *base, ParticleShapeKey *k, T6_PrEnt *ctx)
 {
     ShapeDrawWork shapeWork;
     u8 *col_src;
@@ -311,30 +311,30 @@ void func_0027A600(char *base, T6_RKey *k, T6_PrEnt *ctx)
 
     w = SLOT_WORK(Work27A600, base, ctx, 0);
     col_src = SLOT_WORK(u8, base, ctx, 3);
-    if (*(u32 *)((u8 *)k + 4) == 0xFFFF) {
+    if (k->animation == 0xFFFF) {
         return;
     }
     if (w->b0 == 0) {
         func_0027A520(k, (Wkb0b1h2h4 *)w);
     }
     func_0027A3F0((T6TransformFrame *)base, (int)k, (T6TransformInput *)ctx);
-    entry = D_006A3924->tbl + *(u32 *)((u8 *)k + 4);
+    entry = D_006A3924->tbl + k->animation;
     shapeWork.draw.flags = 0x80;
-    if (*(u8 *)((u8 *)k + 0xC) != 0) {
+    if (k->enable800 != 0) {
         shapeWork.draw.flags = 0x880;
     }
-    if (*(u8 *)((u8 *)k + 0xD) != 0) {
+    if (k->enable400 != 0) {
         shapeWork.draw.flags |= 0x400;
     }
-    if (*(u8 *)((u8 *)k + 0xE) != 0) {
+    if (k->useSlot4 != 0) {
         shapeWork.draw.secondMatrix = SLOT_WORK(u8, base, ctx, 4);
     } else {
         shapeWork.draw.secondMatrix = 0;
     }
-    shapeWork.draw.matrix = base + 0x50;
+    shapeWork.draw.matrix = base->m50;
     __builtin_memset(shapeWork.draw.params, 0, sizeof(shapeWork.draw.params));
     shapeWork.draw.field18 = 0;
-    MUL_COL_27A600(shapeWork.draw.color.channel, col_src, (u8 *)ppvMng + 0x70);
+    MUL_COL_27A600(shapeWork.draw.color.channel, col_src, ppvMng->scale);
     data = *entry;
     frame = &data->frames[w->h4];
     ofs = frame->offset;
@@ -342,7 +342,7 @@ void func_0027A600(char *base, T6_RKey *k, T6_PrEnt *ctx)
     D_006A3BCC = func_002CD590((u8 *)data + ofs, &shapeWork.draw);
     if (D_006A3BC4 == 0) {
         __asm__("" : : "r"(k)); /* DEBT(ORDER): keep the key live until the playback step. */
-        w->h2 += *(u16 *)((u8 *)k + 8);
+        w->h2 += k->frameStep;
         if (w->h2 >= frame->duration) {
             u16 old_h4 = w->h4;
             w->h2 -= (u16)frame->duration;
