@@ -83,7 +83,7 @@ void BLUR_DRAW(P6Iter *arg0) {
         /* DEBT(REG): Keep pproj in $9 for the assignment from proj. */
         register float *pproj __asm__("$9");
         /* DEBT(REG): Keep pxy in $7 for the assignment from xyoff_i. */
-        register s32 *pxy __asm__("$7");
+        s32 *pxy;
 
         float (*transform)[4] = mat;
         float (*camera)[4] = BLUR_CAMERA;
@@ -91,7 +91,7 @@ void BLUR_DRAW(P6Iter *arg0) {
         __asm__("" : "+r"(camera), "+r"(transform));
         {
             /* DEBT(REG): Pass the local transform in a2 as the right matrix of the camera product. */
-            register float (*local)[4] __asm__("$6") = s2->transform->matrix;
+            float (*local)[4] = s2->transform->matrix;
             /* DEBT(ORDER): Keep local live across this point. */
             __asm__("" : "+r"(local));
             func_002DCE38(transform, camera, local);
@@ -218,14 +218,13 @@ void BLUR_DRAW(P6Iter *arg0) {
 
     if (BLUR_INTERPOLATE(s2)) {
         /* DEBT(REG): Keep v30 in $3 for the VU0_LQC2 operands. */
-        register float *v30 __asm__("$3") = s2->fade.targetColor;
+        float *v30 = s2->fade.targetColor;
         /* DEBT(REG): Keep v50 in $2 for the VU0_LQC2 operands. */
         register float *v50 __asm__("$2") = &s2->fade.colorRate;
         /* DEBT(REG): Keep f60 in $f1 for the update f60 = s2->fade.currentScalar. */
-        register float f60 __asm__("$f1");
+        float f60;
         float f64;
         /* DEBT(ORDER): Keep v30, v50 live across this point. */
-        __asm__ volatile("" : "+r"(v30), "+r"(v50));
         VU0_LQC2(31, 0x0, s2->fade.currentColor);
         VU0_LQC2(30, 0x0, v30);
         VU0_LQC2(29, 0x0, v50);
@@ -238,18 +237,17 @@ void BLUR_DRAW(P6Iter *arg0) {
         s2->fade.currentScalar = f60 + (f64 - f60) * s2->fade.scalarRate;
     } else {
         /* DEBT(REG): Keep t in $f0 for the test (t >= 1.0f). */
-        register float t __asm__("$f0") = s2->fade.colorPhase;
+        float t = s2->fade.colorPhase;
         if (t >= 1.0f) {
         set_v30:
             VU0_LQC2(31, 0x0, s2->fade.targetColor);
             VU0_SQC2(31, 0x0, s2->fade.currentColor);
         } else {
             /* DEBT(REG): Keep v40 in $3 for the VU0_LQC2 operands. */
-            register float *v40 __asm__("$3") = s2->fade.colorDelta;
+            float *v40 = s2->fade.colorDelta;
             /* DEBT(REG): Keep v50 in $2 for the VU0_LQC2 operands. */
             register float *v50 __asm__("$2") = &s2->fade.colorRate;
             /* DEBT(ORDER): Keep v40, v50 live across this point. */
-            __asm__ volatile("" : "+r"(v40), "+r"(v50));
             VU0_LQC2(31, 0x0, s2->fade.currentColor);
             VU0_LQC2(30, 0x0, v40);
             VU0_LQC2(29, 0x0, v50);

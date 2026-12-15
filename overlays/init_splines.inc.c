@@ -71,7 +71,7 @@ void INIT_SPLINES(void) {
 #endif
     u8 *effect;
     /* DEBT(REG): Keep body in $16 for the update body = &s->body. */
-    register SplineBody *body __asm__("$16");
+    SplineBody *body;
 #ifdef SPLINE_HEIGHT_JITTER
     float *bendPtr;
     float *track;
@@ -149,9 +149,6 @@ void INIT_SPLINES(void) {
         copy_vec(s->body.points[1], (float *)body);
 
         /* DEBT(ORDER): Keep body live across this point. */
-        __asm__("" : "+r"(body));
-        /* DEBT(ORDER): Require i at this point to constrain instruction scheduling. */
-        __asm__("" : : "r"(i));
 #ifndef SPLINE_HEIGHT_JITTER
         /* DEBT(ORDER): Require color at this point to constrain instruction scheduling. */
         __asm__("" : : "r"(color));

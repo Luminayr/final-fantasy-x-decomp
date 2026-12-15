@@ -52,7 +52,7 @@ static inline void build_strip(Strip *s) {
     TrailHeader *header;
     P6Vec *vertices;
     TrailPrim *primitive;
-    register TrailQuad *quad asm("$18"); /* DEBT(REG): retail allocates the walking packet pointer before the quad cursor */
+    TrailQuad *quad; /* DEBT(REG): retail allocates the walking packet pointer before the quad cursor */
     float t, step = 1.0f;
     int row, index;
     /* DEBT(REG): Load the 255.0f bit pattern in v0 for the transfer to vf31. */
@@ -223,7 +223,7 @@ static inline void build_strip(Strip *s) {
     }
     {
         /* DEBT(REG): Round the end pointer via v1 without updating the quad cursor. */
-        register u32 tail __asm__("$3") = (u32)quad + 3;
+        u32 tail = (u32)quad + 3;
         p = (u8 *)(tail & ~3);
     }
     ((TrailPrim *)p)->ptype = -1;
