@@ -262,21 +262,17 @@ void func_01B01418(void)
 {
     int i;
 
+    /* Five separate busy waits. EE GCC emits the loop delay slots. */
     i = 1000000;
-    /* DEBT(FAKE): Reproduce the explicit nop in this delay loop. */
-    do { i--; __asm__ volatile("nop"); } while (i != 0);
+    do { i--; } while (i != 0);
     i = 1000000;
-    /* DEBT(FAKE): Reproduce the explicit nop in this delay loop. */
-    do { i--; __asm__ volatile("nop"); } while (i != 0);
+    do { i--; } while (i != 0);
     i = 1000000;
-    /* DEBT(FAKE): Reproduce the explicit nop in this delay loop. */
-    do { i--; __asm__ volatile("nop"); } while (i != 0);
+    do { i--; } while (i != 0);
     i = 1000000;
-    /* DEBT(FAKE): Reproduce the explicit nop in this delay loop. */
-    do { i--; __asm__ volatile("nop"); } while (i != 0);
+    do { i--; } while (i != 0);
     i = 1000000;
-    /* DEBT(FAKE): Reproduce the explicit nop in this delay loop. */
-    do { i--; __asm__ volatile("nop"); } while (i != 0);
+    do { i--; } while (i != 0);
 }
 
 int func_01B014E8(void)

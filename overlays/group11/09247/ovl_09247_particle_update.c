@@ -101,12 +101,9 @@ void func_01B04280(Update *ctx)
     {
         Transform *owner = o->owner;
         float f = owner->f13C;
-        int bits;
         VU0_LQC2(31, 0, scale);
         VU0_LQC2(29, 0, scale);
-        /* DEBT(FAKE): MIPS_MFC1 explicitly selects the instruction for bits, f. */
-        MIPS_MFC1(bits, f);
-        VU0_QMTC2(30, bits);
+        VU0_QMTC2(30, f);
         VU0_OP("vmulx.xyz $vf29xyz, $vf31xyz, $vf30x");
         VU0_SQC2(29, 0, scale);
         func_002DD050(scale, scale, owner->vec130);

@@ -13,7 +13,6 @@ extern void func_01B008E8(W3Task *);
 void func_01B005A0(W3Task *t)
 {
     int caster = D_00313CB0.caster;
-    /* DEBT(REG): retain the EE allocation across resident calls and inline VU operations. */
     int targetCount;
     int index;
     float *secondStep;
@@ -27,8 +26,6 @@ void func_01B005A0(W3Task *t)
     int halfFrames;
     int scaleBits;
     float count;
-    /* DEBT(REG): Keep secondScaleBits in $2 for the MIPS_MFC1 operands. */
-    register int secondScaleBits __asm__("$2");
     float delta[4];
     float frameCount;
     float *direction;
@@ -78,13 +75,9 @@ void func_01B005A0(W3Task *t)
     firstStep = D_01B013D0;
     /* DEBT(ORDER): Require frameCount at this point to constrain instruction scheduling. */
     __asm__ volatile("" : : "f"(frameCount));
-    /* DEBT(FAKE): MIPS_MFC1 explicitly selects the instruction for scaleBits, inverseFrames. */
-    MIPS_MFC1(scaleBits, inverseFrames);
-    VEC3_SCALE(firstStep, delta, scaleBits);
+    VEC3_SCALE(firstStep, delta, inverseFrames);
     secondStep = D_01B013E0;
-    /* DEBT(FAKE): MIPS_MFC1 explicitly selects the instruction for secondScaleBits, 1.0f / (float)(D_01B0139C - D_01B01394). */
-    MIPS_MFC1(secondScaleBits, 1.0f / (float)(D_01B0139C - D_01B01394));
-    VEC3_SCALE(secondStep, firstStep, secondScaleBits);
+    VEC3_SCALE(secondStep, firstStep, 1.0f / (float)(D_01B0139C - D_01B01394));
     D_01B013F0 = 400.0f / (float)((D_01B01394 * D_01B01394 + D_01B01394) / 2);
     D_01B013F4 = D_01B013F0 * -0.5f;
     func_001A4310(2);

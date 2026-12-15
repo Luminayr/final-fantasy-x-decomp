@@ -7,9 +7,6 @@ void func_001A3000(int chr_id, int idx, float *out);
     __asm__ volatile("lqc2 $vf31, 0(%1)\n\tlqc2 $vf30, 0(%2)\n\tvadd.xyz $vf31, $vf31, $vf30\n\tsqc2 $vf31, 0(%0)" \
                      : : "r"(d), "r"(a), "r"(b) : "memory")
 
-/* DEBT(FAKE): Handwritten template uses mfc1 to control the emitted instructions. */
-#define MFC1_NV(v, f) __asm__ volatile("mfc1 %0, %1" : "=r"(v) : "f"(f))
-
 void func_01B01048(W3Task *t);
 void func_01B00BE8(W3Task *t);
 
@@ -27,14 +24,11 @@ void func_01B00D68(W3Task *t)
     float z;
     /* DEBT(REG): Keep h in $f2 for the assignment from 0.1f. */
     register float h __asm__("$f2");
-    int ki;
-    int averageBits;
     float thirty;
     int n = 60;
     int i;
     /* DEBT(REG): Keep dp in $21 for the assignment from a. */
     register float *dp __asm__("$21");
-    int count;
     int clear;
     int caster = D_00313CB0.caster;
 
@@ -43,38 +37,29 @@ void func_01B00D68(W3Task *t)
     kf = -150.0f;
     /* DEBT(ORDER): Require tmp, m + 8 at this point to constrain instruction scheduling. */
     __asm__ volatile("" : : "r"(tmp), "r"(m + 8));
-    /* DEBT(FAKE): MFC1_NV supplies the handwritten mfc1 sequence at this use. */
-    MFC1_NV(ki, kf);
-    VEC3_SCALE(tmp, m + 8, ki);
+    VEC3_SCALE(tmp, m + 8, kf);
     VEC3_ADD(p, p, tmp);
     kf = 20.0f;
     /* DEBT(ORDER): Require tmp, m + 4 at this point to constrain instruction scheduling. */
     __asm__ volatile("" : : "r"(tmp), "r"(m + 4));
-    /* DEBT(FAKE): MFC1_NV supplies the handwritten mfc1 sequence at this use. */
-    MFC1_NV(ki, kf);
-    VEC3_SCALE(tmp, m + 4, ki);
+    VEC3_SCALE(tmp, m + 4, kf);
     VEC3_ADD(p, p, tmp);
     z = 0.0f;
     c[3] = z;
     c[2] = z;
     c[1] = z;
     c[0] = z;
-    for (i = 0; i < (count = D_00313CB0.target_count); i++) {
+    for (i = 0; i < D_00313CB0.target_count; i++) {
         func_001A3000(D_00313CB0.targets[i], 0, tmp);
         VEC3_ADD(c, c, tmp);
-        /* DEBT(FAKE): The empty template supplies count without an instruction defining the output. */
     }
-    /* DEBT(FAKE): MFC1_NV supplies the handwritten mfc1 sequence at this use. */
-    MFC1_NV(averageBits, 1.0f / (float)D_00313CB0.target_count);
-    VEC3_SCALE(c, c, averageBits);
+    VEC3_SCALE(c, c, 1.0f / (float)D_00313CB0.target_count);
     dp = a;
     /* The original keeps this zero in s7 across the effect setup calls. */
     /* DEBT(FAKE): Handwritten template uses move to control the emitted instructions. */
     __asm__("move %0,$0" : "=r"(clear));
     VEC3_SUB(dp, c, p);
-    /* DEBT(FAKE): MFC1_NV supplies the handwritten mfc1 sequence at this use. */
-    MFC1_NV(ki, 1.0f / (float)n);
-    VEC3_SCALE(dp, dp, ki);
+    VEC3_SCALE(dp, dp, 1.0f / (float)n);
     h = 0.1f;
     thirty = 30.0f;
     /* DEBT(ORDER): Keep h, thirty live across this point. */
