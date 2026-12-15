@@ -703,9 +703,9 @@ void MsBattleExe(int flag, int field, int enc, int grp)
         buf = user_malloc(sz, 5, D_0056E138, -1);
     }
     {
-        struct { u16 f0; u16 f2; void *f4; } *d4 = (void *)((u8 *)&D_003172F0 + 0xD4); /* DEBT(CAST): sub-struct at 0xD4 */
-        d4->f2 = sz;
-        d4->f4 = buf;
+        BattleSceneBank *bank = &D_003172F0.sceneBanks[1];
+        bank->bufferSize = sz;
+        bank->handle = buf;
     }
     func_001AFA80();
     func_001DF1C0();
@@ -1138,82 +1138,41 @@ void func_001AEC30(int flag) {
     D_00317317 = flag & 1;
 }
 
-typedef struct {
-    void *chr;
-    s32 f04;
-    u8 pad08[4];
-    u8 b0C;
-    u8 b0D;
-    u8 pad0E[2];
-    s8 f10;
-    u8 pad11;
-    s8 f12;
-    u8 pad13[8];
-    u8 b1B;
-    u8 b1C;
-    u8 pad1D[4];
-    u8 b21;
-    u8 b22;
-} BridgeChr;
-
-extern int _br_func_001489F0(void) __asm__("func_001489F0");
-extern int _br_AtelGetEventBindIdFromID(int) __asm__("AtelGetEventBindIdFromID");
-extern int _br_AtelGetEventCharIDFromID(int) __asm__("AtelGetEventCharIDFromID");
-Chr *AtelGetEventCharHandleFromID(int id);
-extern int _br_AtelGetEventActorLinkWork(int) __asm__("AtelGetEventActorLinkWork");
 int AtelGetBindPCFromID(int id);
 int AtelGetHideStatusFromID(int id);
 int AtelGetKeepBattlePartyFromID(int id);
-extern void _br_AtelSetEventActorLinkWork(int, u8) __asm__("AtelSetEventActorLinkWork");
-extern BridgeChr *_br_MsGetWeapon(int, int) __asm__("MsGetWeapon");
-extern u16 _br_func_00148D78(int, int) __asm__("func_00148D78");
-extern int _br_AtelGetEventElemHandleFromID(int id, int i) __asm__("AtelGetEventElemHandleFromID");
-extern int _br_func_00148CB0(int, int) __asm__("func_00148CB0");
-extern int _br_MsStatusEffectClear(int) __asm__("MsStatusEffectClear");
 float Ch_SetThickness(Chr *chr, float v);
-extern void _br_func_00117D58(void *, int) __asm__("func_00117D58");
-extern void _br_Ch_ClutEnable(void *, int) __asm__("Ch_ClutEnable");
-extern void _br_Ch_ClutDispose(void *) __asm__("Ch_ClutDispose");
-extern void _br_func_001B51A0(int, int) __asm__("func_001B51A0");
-extern int _br_AtelGetEventElemStatus(int, int) __asm__("AtelGetEventElemStatus");
-extern void _br_AtelSetEventElemHandleFromID(int a, int b, int c) __asm__("AtelSetEventElemHandleFromID");
-extern void _br_AtelSetEventElemPosFromID(int, int, int) __asm__("AtelSetEventElemPosFromID");
-extern void _br_AtelSetEventElemCharIDFromID(int, int, int) __asm__("AtelSetEventElemCharIDFromID");
-extern void _br_AtelSetEventElemStatus(int, int, int) __asm__("AtelSetEventElemStatus");
-extern int _br_func_001B4538(void *) __asm__("func_001B4538");
-extern s32 _br_graphicLevelGetNameHash(void *, int) __asm__("graphicLevelGetNameHash");
-extern void _br_AtelSetEventCharHandleFromID(int, void *) __asm__("AtelSetEventCharHandleFromID");
 
 void MsBtlBridgeEvent2Btl(void)
 {
     int not_found;
-    int n = _br_func_001489F0();
+    int n = func_001489F0();
     int i;
 
     for (i = 0; i < n; i++) {
         int bind_id;
-        void *handle;
+        Chr *handle;
         int chr_idx;
         int char_id;
         int link;
         int pc;
 
         not_found = -1;
-        bind_id = _br_AtelGetEventBindIdFromID(i);
+        bind_id = AtelGetEventBindIdFromID(i);
         chr_idx = 0xFF;
-        char_id = _br_AtelGetEventCharIDFromID(i);
+        char_id = AtelGetEventCharIDFromID(i);
         handle = AtelGetEventCharHandleFromID(i);
-        link = _br_AtelGetEventActorLinkWork(i);
+        link = AtelGetEventActorLinkWork(i);
         pc = AtelGetBindPCFromID(i);
 
-        if (bind_id == 1 && handle != 0) {
-            BridgeChr *found;
-            link |= 2;
+        if (bind_id == ATEL_BIND_CHARACTER && handle != 0) {
+            BtlChr *found;
+            link |= ATEL_RELEASE_MOTION_GROUPS;
             found = 0;
-            if ((u32)pc != 0xFFFFFFFFU) {
+            if ((u32)pc != ATEL_PC_NONE) {
                 if (pc >= 0) {
                     if (pc < 0x1C) {
-                        BridgeChr *c = (BridgeChr *)MsGetChr(pc);
+                        BtlChr *c = MsGetChr(pc);
                         int cid = c->f04;
                         if (c->f10 != 0 && c->chr == 0 && cid == char_id) {
                             chr_idx = pc;
@@ -1225,7 +1184,7 @@ void MsBtlBridgeEvent2Btl(void)
             if (found == 0) {
                 int j;
                 for (j = 0; j < 0x1F; j++) {
-                    BridgeChr *c = (BridgeChr *)MsGetChr(j);
+                    BtlChr *c = MsGetChr(j);
                     int cid = c->f04;
                     if (c->f10 != 0 && c->chr == 0 && cid == char_id) {
                         chr_idx = j;
@@ -1237,23 +1196,25 @@ void MsBtlBridgeEvent2Btl(void)
             if (found != 0) {
                 int w;
                 for (w = 0; w < 2; w++) {
-                    BridgeChr *wp = _br_MsGetWeapon(chr_idx, w);
-                    int wid = _br_func_00148D78(i, w);
-                    void *wh = (void *)_br_AtelGetEventElemHandleFromID(i, w);
-                    if (wid != 0 && wh != 0) {
+                    BtlChr *wp = MsGetWeapon(chr_idx, w);
+                    int wid = func_00148D78(i, w);
+                    ActorAttachment attachment;
+                    attachment.value = AtelGetEventElemHandleFromID(i, w);
+                    if (wid != 0 && attachment.character != 0) {
                         int ok = 0;
-                        int st = _br_func_00148CB0(i, w);
+                        int st = func_00148CB0(i, w);
                         if (wp->chr == 0) {
-                            *(volatile s8 *)&wp->b0D = st;
+                            volatile BtlChr *target = wp;
+                            target->fD = st;
                             ok = 1;
-                            *(void * volatile *)&wp->chr = wh;
-                            *(volatile int *)&wp->f04 = wid;
+                            target->chr = attachment.character;
+                            target->f04 = wid;
                         }
                         if (!ok) {
                             if (w == 0) {
-                                link |= 0x10;
+                                link |= ATEL_RELEASE_ATTACHMENT_0;
                             } else {
-                                link |= 0x20;
+                                link |= ATEL_RELEASE_ATTACHMENT_1;
                             }
                         }
                     }
@@ -1262,12 +1223,12 @@ void MsBtlBridgeEvent2Btl(void)
                 found->chr = handle;
             }
             if (not_found != 0) {
-                link |= 0x01;
-                link |= 0x10;
-                link |= 0x20;
+                link |= ATEL_RELEASE_CHARACTER;
+                link |= ATEL_RELEASE_ATTACHMENT_0;
+                link |= ATEL_RELEASE_ATTACHMENT_1;
             }
         }
-        _br_AtelSetEventActorLinkWork(i, link & 0xFF);
+        AtelSetEventActorLinkWork(i, link & 0xFF);
     }
 }
 
@@ -1277,52 +1238,52 @@ void MsBtlBridgeBtl2Event(void) {
     int i;
 
     for (i = 0; i < 0x1F; i++) {
-        _br_MsStatusEffectClear(i);
+        MsStatusEffectClear(i);
     }
     for (i = 0; i < 0x5D; i++) {
-        register BridgeChr *c __asm__("$3") = (BridgeChr *)MsGetChr(i);
-        register void *h __asm__("$17");
-        __asm__("" : "+r"(c));
+        register BtlChr *c __asm__("$3") = MsGetChr(i); /* DEBT(REG): move the returned battle record to v1 before loading its model. */
+        register Chr *h __asm__("$17"); /* DEBT(REG): retain the model in s1 across the reset calls. */
+        __asm__("" : "+r"(c)); /* DEBT(ORDER): finish the record move before reading the model pointer. */
         h = c->chr;
         if (h != 0 && c->f12 == 0) {
             Ch_SetThickness(h, -1.0f);
-            _br_func_00117D58(h, 1);
-            _br_Ch_ClutEnable(h, 0);
-            _br_Ch_ClutDispose(h);
+            func_00117D58(h, 1);
+            Ch_ClutEnable(h, 0);
+            Ch_ClutDispose(h);
             func_00110738(h, 0);
             func_00110718(h, 0);
         }
     }
-    _br_func_001B51A0(6, 0);
-    count = _br_func_001489F0();
+    func_001B51A0(6, 0);
+    count = func_001489F0();
     for (i = 0; i < count; i++) {
         int bind_id;
         int chr_idx;
         int char_id;
-        void *handle;
+        Chr *handle;
         int link;
-        register int pc __asm__("$18");
+        register int pc __asm__("$18"); /* DEBT(REG): keep the bound player in s2 across the hide and party queries. */
         int hide;
         int keep;
 
         flag = -1;
-        bind_id = _br_AtelGetEventBindIdFromID(i);
+        bind_id = AtelGetEventBindIdFromID(i);
         chr_idx = 0xFF;
-        char_id = _br_AtelGetEventCharIDFromID(i);
+        char_id = AtelGetEventCharIDFromID(i);
         handle = AtelGetEventCharHandleFromID(i);
-        link = _br_AtelGetEventActorLinkWork(i);
+        link = AtelGetEventActorLinkWork(i);
         pc = AtelGetBindPCFromID(i);
         hide = AtelGetHideStatusFromID(i);
         keep = AtelGetKeepBattlePartyFromID(i);
 
-        if (bind_id == 1 && handle != 0) {
-            BridgeChr *c = 0;
+        if (bind_id == ATEL_BIND_CHARACTER && handle != 0) {
+            BtlChr *c = 0;
             int j;
-            if ((u32)pc != 0xFFFFFFFFU) {
+            if ((u32)pc != ATEL_PC_NONE) {
                 if (pc >= 0) {
                     if (pc < 0x1C) {
-                        BridgeChr *tmp = (BridgeChr *)MsGetChr(pc);
-                        void *th = tmp->chr;
+                        BtlChr *tmp = MsGetChr(pc);
+                        Chr *th = tmp->chr;
                         int tid = tmp->f04;
                         if (th != 0 && tid == char_id) {
                             chr_idx = pc;
@@ -1333,8 +1294,8 @@ void MsBtlBridgeBtl2Event(void) {
             }
             if (c == 0) {
                 for (j = 0; j < 0x1F; j++) {
-                    BridgeChr *tmp = (BridgeChr *)MsGetChr(j);
-                    void *th = tmp->chr;
+                    BtlChr *tmp = MsGetChr(j);
+                    Chr *th = tmp->chr;
                     int tid = tmp->f04;
                     if (th != 0 && tid == char_id) {
                         chr_idx = j;
@@ -1346,9 +1307,9 @@ void MsBtlBridgeBtl2Event(void) {
             if (c != 0) {
                 int k;
                 if (keep != 0) {
-                    register int found __asm__("$19") = 0;
+                    register int found __asm__("$19") = 0; /* DEBT(REG): keep the active party search result in s3. */
                     for (j = 0; j < 3; j++) {
-                        if (D_003172F0.activeParty[j] == c->b0C) {
+                        if (D_003172F0.activeParty[j] == c->f0C) {
                             found = 1;
                             break;
                         }
@@ -1358,63 +1319,64 @@ void MsBtlBridgeBtl2Event(void) {
                         hide = 0;
                     }
                 }
-                if (c->b1C != 0) {
+                if (c->f1C != 0) {
                     hide = 0;
                 }
-                if (c->b1B == 0) {
+                if (c->f1B == 0) {
                     hide = -1;
                 }
                 for (k = 0; k < 2; k++) {
-                    if (_br_AtelGetEventElemStatus(i, k) != 0) {
-                        BridgeChr *w = _br_MsGetWeapon(chr_idx, k);
-                        void *wh = w->chr;
+                    if (AtelGetEventElemStatus(i, k) != 0) {
+                        BtlChr *w = MsGetWeapon(chr_idx, k);
+                        ActorAttachment attachment;
                         int wid = w->f04;
-                        int pos = w->b0D;
-                        if (wh != 0 && wid != 0) {
-                            _br_AtelSetEventElemHandleFromID(i, k, (int)wh);
-                            _br_AtelSetEventElemPosFromID(i, k, pos);
-                            _br_AtelSetEventElemCharIDFromID(i, k, wid);
-                            _br_AtelSetEventElemStatus(i, k, 1);
-                            _br_func_001B4538(w);
+                        int pos = w->fD;
+                        attachment.character = w->chr;
+                        if (attachment.character != 0 && wid != 0) {
+                            AtelSetEventElemHandleFromID(i, k, attachment.value);
+                            AtelSetEventElemPosFromID(i, k, pos);
+                            AtelSetEventElemCharIDFromID(i, k, wid);
+                            AtelSetEventElemStatus(i, k, 1);
+                            func_001B4538(w);
                             if (hide != 0) {
-                                _br_graphicLevelGetNameHash(wh, 1);
+                                graphicLevelGetNameHash(attachment.character, 1);
                             } else {
-                                _br_graphicLevelGetNameHash(wh, 0);
+                                graphicLevelGetNameHash(attachment.character, 0);
                             }
-                            w->b22 = 0;
-                            __asm__("" : : "m"(w->b22));
+                            w->f22 = 0;
+                            __asm__("" : : "m"(w->f22)); /* DEBT(ORDER): clear the attachment state before releasing the model pointer. */
                             w->chr = 0;
                         } else {
-                            _br_AtelSetEventElemHandleFromID(i, k, 0);
-                            _br_AtelSetEventElemPosFromID(i, k, 0);
-                            _br_AtelSetEventElemCharIDFromID(i, k, 0);
-                            _br_AtelSetEventElemStatus(i, k, 0);
+                            AtelSetEventElemHandleFromID(i, k, 0);
+                            AtelSetEventElemPosFromID(i, k, 0);
+                            AtelSetEventElemCharIDFromID(i, k, 0);
+                            AtelSetEventElemStatus(i, k, 0);
                         }
                     }
                 }
-                _br_AtelSetEventCharHandleFromID(i, c->chr);
-                _br_func_001B4538(c);
+                AtelSetEventCharHandleFromID(i, c->chr);
+                func_001B4538(c);
                 {
-                    void *h = c->chr;
+                    Chr *h = c->chr;
                     c->chr = 0;
-                    c->b22 = 0;
+                    c->f22 = 0;
                     if (hide != 0) {
-                        link |= 0x40;
-                        _br_graphicLevelGetNameHash(h, 1);
+                        link |= ATEL_LINK_RESTORE_HIDE;
+                        graphicLevelGetNameHash(h, 1);
                     } else {
-                        _br_graphicLevelGetNameHash(h, 0);
+                        graphicLevelGetNameHash(h, 0);
                     }
                     flag = 0;
                 }
                 if (link & 0x80) {
-                    c->b21 = 0;
+                    c->f21 = 0;
                 }
             }
             if (flag != 0) {
-                link |= 4;
+                link |= ATEL_LINK_RELOAD_CHARACTER;
             }
         }
-        _br_AtelSetEventActorLinkWork(i, link & 0xFF);
+        AtelSetEventActorLinkWork(i, link & 0xFF);
     }
 }
 

@@ -1933,6 +1933,26 @@ void MsAtelCamInit(void);
 BattleFieldEntry *MsBtlListField(int i);
 float func_001D3350(BtlChr *chr, float angle);
 int MsGetChrEscapePos(int id, float *out);
+/* Event actor state exchanged with the battle scene. */
+int func_001489F0(void);
+int AtelGetEventBindIdFromID(int id);
+int AtelGetEventCharIDFromID(int id);
+Chr *AtelGetEventCharHandleFromID(int id);
+int AtelGetEventActorLinkWork(int id);
+void AtelSetEventActorLinkWork(int id, u8 flags);
+u16 func_00148D78(s32 id, s32 slot);
+int AtelGetEventElemHandleFromID(int id, int slot);
+s32 func_00148CB0(s32 id, s32 slot);
+int AtelGetEventElemStatus(int id, int bit);
+void AtelSetEventElemHandleFromID(int id, int slot, int handle);
+void AtelSetEventElemPosFromID(int id, int slot, int value);
+void AtelSetEventElemCharIDFromID(int id, int slot, int value);
+void AtelSetEventElemStatus(int id, int bit, int on);
+void AtelSetEventCharHandleFromID(int id, Chr *character);
+
+void func_00117D58(Chr *chr, int value);
+int func_001B4538(BtlChr *c);
+void func_001B51A0(int id, int a);
 BtlChr *MsGetChr(int id);
 int MsGetChrID(BtlChr *chr);
 void MsGetItem(int attacker, BtlChr *target, BtlItemSlot *items, int overkill, int flags);

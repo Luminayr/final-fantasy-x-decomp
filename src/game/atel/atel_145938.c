@@ -220,7 +220,7 @@ void func_00145F78(Actor *actor, s32 arg1, s32 arg2)
         func_00102288(actor->character, actor->savedCharacter);
         chr = actor->character;
         flags = actor->eventLinkFlags;
-        if (chr != 0 && (flags & 0x40))
+        if (chr != 0 && (flags & ATEL_LINK_RESTORE_HIDE))
         {
             graphicLevelGetNameHash(chr, 1);
             func_00145EC0(actor, 1);
@@ -228,7 +228,7 @@ void func_00145F78(Actor *actor, s32 arg1, s32 arg2)
             chr = actor->character;
             flags = actor->eventLinkFlags;
         }
-        actor->eventLinkFlags = flags & 0xBF;
+        actor->eventLinkFlags = flags & ~ATEL_LINK_RESTORE_HIDE;
         if (actor->character != 0)
         {
             if (actor->flags38.raw & 0x1000)
@@ -476,7 +476,7 @@ void AtelEventRemoveForBattle(int v)
         if (w->character != 0 && !(w->flags34.w & 0x400000)) {
             Ch_SetSp(w->character, 0.0f);
         }
-        w->eventLinkFlags &= ~4;
+        w->eventLinkFlags &= ~ATEL_LINK_RELOAD_CHARACTER;
         w->flags34.b.savedMotionGroups = 0;
         w->recoveryFlags &= ~1;
         w->savedHideEvent = 0;
@@ -869,7 +869,7 @@ again:
     }
     case 2: {
         Actor *a = AtelGetBasicWork(D_0058D434);
-        if (a->character != 0 && !(a->eventLinkFlags & 4)) {
+        if (a->character != 0 && !(a->eventLinkFlags & ATEL_LINK_RELOAD_CHARACTER)) {
             s = 4;
             goto again;
         }
@@ -963,7 +963,7 @@ again:
     case 12: {
         Actor *a = AtelGetBasicWork(D_0058D434);
         int i;
-        if (a->character == 0 || (a->eventLinkFlags & 4)) {
+        if (a->character == 0 || (a->eventLinkFlags & ATEL_LINK_RELOAD_CHARACTER)) {
             a->character = TkCh_Allocate2(a->bindingId, a->id);
             TkChSetBattleChrNum(a);
             if (a->flags38.raw & 0x10) {
@@ -980,7 +980,7 @@ again:
                 AtelBindEff2On(a, 2);
             }
         }
-        a->eventLinkFlags &= ~4;
+        a->eventLinkFlags &= ~ATEL_LINK_RELOAD_CHARACTER;
         for (i = 0; i < 2; i++) {
             if (a->attachments.bindings.parts.characters[i] == 0 && ((a->attachmentMask >> i) & 1)) {
                 a->attachments.modelIds[i] = AtelGetElemId(a->boundPcId, i);

@@ -1573,12 +1573,14 @@ enum {
     ATEL_BIND_DOBJ = 5
 };
 
-/* Event actor link requests consumed when releasing resources for battle. */
+/* Event actor link flags exchanged during battle entry and recovery. */
 enum {
     ATEL_RELEASE_CHARACTER = 0x01,
     ATEL_RELEASE_MOTION_GROUPS = 0x02,
+    ATEL_LINK_RELOAD_CHARACTER = 0x04,
     ATEL_RELEASE_ATTACHMENT_0 = 0x10,
-    ATEL_RELEASE_ATTACHMENT_1 = 0x20
+    ATEL_RELEASE_ATTACHMENT_1 = 0x20,
+    ATEL_LINK_RESTORE_HIDE = 0x40
 };
 
 /* System motion groups 0 and 2 have separate reload steps. */
@@ -3722,7 +3724,8 @@ typedef struct BattleSceneConfig {
 
 typedef struct BattleSceneBank { /* 32-byte record, copied as a whole by func_001AF990 */
     s8 actorCount;
-    u8 pad1[3];
+    u8 pad1;
+    u16 bufferSize;
     void *handle;
     ScrBlobQ *script;
     u8 *data;
