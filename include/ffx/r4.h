@@ -109,7 +109,6 @@ void func_001F25D8(R4Quad *q, int x, int y, int w, int h);
 void func_001F2608(R4Quad *q, int x0, int y0, int x1, int y1);
 /* display-list builders: first argument is the write cursor (InvokedFromSelectCursor), returned advanced */
 void *TOAddPktBaseMesFontLClutTypeRGBA(void *list, int a, void *b, int c, int d, int e, int f, int g, int h, int i, int j);
-void *func_001F46D0(void *list, int a, int b, int c, int d, int e, int f, int g, int h, int i);
 void *func_001F7920(void *list, u8 *a, int b, int c, int d, int e, int f, int g, int h);
 void *func_001F7BC8(void *list, int a1, u8 *s, int x, int y, int style, int r, int g, int b, int a);
 void *func_001F7898(void *list, u8 *a, int b, int c);

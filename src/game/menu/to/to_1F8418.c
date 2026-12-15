@@ -286,11 +286,11 @@ void func_001F9090(void *draw_list, s32 text_id, s32 x, s32 y, s32 style)
 
 void *func_001F9138(void *list, int id, int x, int y, int d)
 {
-    int ofs = TOGetSaveChrName(id);
+    u8 *name = TOGetSaveChrName(id);
 
     InvokedFromSelectCursor = list;
     InvokedFromSelectCursor = TOAddPktMenuIcon(list, x + 3, y + 1, 0x13);
-    InvokedFromSelectCursor = func_001F78C8(InvokedFromSelectCursor, ofs, x + 0x16, y, d);
+    InvokedFromSelectCursor = func_001F78C8(InvokedFromSelectCursor, name, x + 0x16, y, d);
     return InvokedFromSelectCursor;
 }
 

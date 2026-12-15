@@ -466,8 +466,8 @@ void func_00258278(u8 mask);
 int func_002584C0(u16 id, u16 dist);
 
 /* ---- func_002595E8 ---- */
-S6Pt50 *func_00259708(int i, int idx, float f, int a2, int a3, int a4);
-S6Pt50 *func_002599C0(int i);
+AbmGridPoint *func_00259708(int i, int idx, float f, int a2, int a3, int a4);
+AbmGridPoint *func_002599C0(int i);
 u16 func_00258698(u16 start, u16 cur, WorkEnt2 **out);
 AbmLinkSample *func_00259510(WorkEnt2 *l);
 

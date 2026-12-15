@@ -79,7 +79,7 @@ void *func_001F5418(void *list, int id, int x, int y, int d)
 
 void *func_001F54B0(void *list, int id, int x, int y, int d)
 {
-    u8 *text = (u8 *)TOGetSaveChrName(id);
+    u8 *text = TOGetSaveChrName(id);
 
     y++;
     list = TOAddPktMenuIcon(list, x + 0xC, y, 0x13);

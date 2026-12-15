@@ -1328,7 +1328,7 @@ u8 *TOGetChangeMacroAddress(int id, u8 *s)
         }
         break;
     case 0x13:
-        ret = (u8 *)TOGetSaveChrName(idx);
+        ret = TOGetSaveChrName(idx);
         break;
     case 0x14:
     case 0x15:

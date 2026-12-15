@@ -14,16 +14,16 @@
 #undef TODrawMessageWindowForMenu
 
 
-int TOGetSaveChrName(int i)
+u8 *TOGetSaveChrName(int i)
 {
     if (i >= 20) {
-        return (int)func_001BB190(i); /* DEBT(CAST) */
+        return func_001BB190(i);
     }
     if (func_0020B850() == 0 && func_001BD360() == 0) {
-        func_0014D718((u8 *)MsGetSaveChrName(i), D_0068F1A0[i]);
-        return (int)D_0068F1A0[i]; /* DEBT(CAST): returns the record address */
+        func_0014D718((u8 *)MsGetSaveChrName(i), D_0068F1A0[i].text);
+        return D_0068F1A0[i].text;
     }
-    return (int)MsGetSaveChrName(i); /* DEBT(CAST) */
+    return (u8 *)MsGetSaveChrName(i);
 }
 
 void TOInitPadData(void)

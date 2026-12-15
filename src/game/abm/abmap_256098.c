@@ -527,7 +527,7 @@ void func_00257518(u8 *a, int b, int c)
     func_002B2A80(start, (end - start) >> 4, 1, 0);
 }
 
-void func_002575A0(int a, int b, int c)
+void func_002575A0(u8 *a, int b, int c)
 {
     u8 *start = D_006A3BCC;
     u8 *end = func_001F46D0(start + 0x10, a, b, c, 0, 0x80, 0x80, 0x80, lpamng->f11569, 1);
@@ -536,10 +536,10 @@ void func_002575A0(int a, int b, int c)
     func_002B2A28(start, (end - start) >> 4, 1, 0);
 }
 
-void func_00257630(int a, int b, int c)
+void func_00257630(u8 *a, int b, int c)
 {
     u8 *start = D_006A3BCC;
-    u8 *end = func_001F4260(start + 0x10, (void *)a, b, c, 0, 0x80, 0x80, 0x80, lpamng->f11569);
+    u8 *end = func_001F4260(start + 0x10, a, b, c, 0, 0x80, 0x80, 0x80, lpamng->f11569);
 
     D_006A3BCC = end;
     func_002B2A28(start, (end - start) >> 4, 1, 0);
@@ -632,7 +632,7 @@ int func_00257A08(int ch)
     if (MsGetSavePlyJoined(ch) == 0) {
         return -1;
     }
-    return lpamng->points[ch].h44;
+    return lpamng->points[ch].nodeIndex;
 }
 
 void abmap_snd_chg_panel0(void) {
@@ -751,7 +751,7 @@ void func_00257D00(u16 id, AbmSphereVisitor fn, AbmSphereRequest *req)
 void func_00257DC0(void)
 {
     u8 *out;
-    func_00256F08(lpamng->ents[lpamng->points[lpamng->currentPlayer].h44].parameterId, &out);
+    func_00256F08(lpamng->ents[lpamng->points[lpamng->currentPlayer].nodeIndex].parameterId, &out);
 }
 
 AbmSphereParam *func_00257E18(int a, u8 **out)

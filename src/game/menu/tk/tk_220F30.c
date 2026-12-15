@@ -1065,7 +1065,7 @@ void func_002229B0(int i)
     }
     TOMenuOpenPktBuffTmp();
     TODrawMenuPlateXYWC2_Rfix(0xCC, 0xCD, s3, r->h0, D_00324208, D_0032420C, D_00324210);
-    func_001F37C8((void *)TOGetSaveChrName(r->h6), s3 + D_00324214, r->h0 + D_00324216);
+    func_001F37C8(TOGetSaveChrName(r->h6), s3 + D_00324214, r->h0 + D_00324216);
     TOMkpShapeXY(0xEB, s3 + 0x111, r->h0 + 0xB);
     func_001F63B8(func_00221128(r->h6), s3 + 0x10C, r->h0 + 0xC, 0x25);
     func_001FE298(0xE7, 0, r->h0, 0x200, 0, 0x80808080, 0x80808080);

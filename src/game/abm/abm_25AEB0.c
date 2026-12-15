@@ -561,7 +561,7 @@ void func_0025BE90(void)
 
 void func_0025C2B0(void) {
     u8 *out;
-    AbmNodeParam *t = func_00256F08(lpamng->ents[lpamng->points[7].h44].parameterId, &out);
+    AbmNodeParam *t = func_00256F08(lpamng->ents[lpamng->points[7].nodeIndex].parameterId, &out);
 
     func_00257288(func_00256F58(out, t->help.parts));
 }
@@ -2471,8 +2471,6 @@ typedef struct { s64 tag[2]; int v[8][4]; } Pkt25F898;
 extern u32 D_003278F0[];
 extern u8 D_003389D0[];
 int func_001BD360(void);
-void func_002575A0(int, int, int);
-void func_00257630(int, int, int);
 
 #define QUAD(A0, A1, R0, R1) \
     p->v[3][0] = (A0); \
@@ -2493,7 +2491,7 @@ void func_0025F898(void)
     u8 pad[0x80];
     u8 *w;
     u8 *base;
-    S6Pt50 *e;
+    AbmGridPoint *e;
     Pos25F898 *pp;
     register float *view __asm__("$23"); /* DEBT(REG) */
     register float *model __asm__("$21"); /* DEBT(REG) */
@@ -2513,10 +2511,10 @@ void func_0025F898(void)
 
     w = (u8 *)func_0025D750(0xC1, 0x7000);
     base = (u8 *)lpamng;
-    k = sizeof(S6Pt50);
+    k = sizeof(AbmGridPoint);
     {
         u8 *record = base + lpamng->currentPlayer * k;
-        key = ((S6Pt50 *)(record + offsetof(GlobalWork, points)))->h44;
+        key = ((AbmGridPoint *)(record + offsetof(GlobalWork, points)))->nodeIndex;
     }
     flags = 0x01F00000;
     param.workBuffer = (void *)flags;
@@ -2570,13 +2568,13 @@ void func_0025F898(void)
     }
     for (n = 0; n < 8; n++, e++, ang += 0x2000, tblp++) {
         __asm__("" : : "r"(ang)); /* DEBT(REG): no instruction */
-        if (e->f3C > z) {
+        if (e->radius > z) {
             u8 *mat;
             float s;
             int a;
             float f;
 
-            if (key == e->h44) {
+            if (key == e->nodeIndex) {
                 int last = 7;
 
                 if (n != ((u8 *)lpamng + hi16)[0x156C] && n != last) {
@@ -2590,7 +2588,7 @@ void func_0025F898(void)
             if (f < 1.0f) {
                 param.color.channel[3] = (int)((float)(a & 0xFF) * f);
             }
-            s = e->f3C * 0.00125f;
+            s = e->radius * 0.00125f;
             mat = lpamng->m113D0;
             *(u64 *)&modelMatrix[12] = *(u64 *)&e->x; /* DEBT(CAST): Copy the two position floats in one 64-bit transfer. */
             modelMatrix[0] = modelMatrix[5] = modelMatrix[10] = s;
@@ -2640,7 +2638,7 @@ void func_0025F898(void)
 
             __asm__("" : : "r"(view), "r"(model), "r"(hi16), "r"(w), "r"(w)); /* DEBT(REG): no instruction */
             VU0_ABM_APPLY_POINT(v2, mat, v);
-            f = e->f3C;
+            f = e->radius;
             pp->valid = 0;
             if (f > 0.0f) {
                 if (*(float *)(w + 0x3C) > 0.0f) {
@@ -2667,8 +2665,8 @@ void func_0025F898(void)
                     VU0_CFC2_NI(cflag, 16);
                     if ((cflag & 0xC0) == 0) {
                         VU0_ABM_FTOI4XY(w + 0x60, v2);
-                        pp->x = (*(int *)(w + 0x60) + e->h46) >> 4;
-                        pp->y = (*(int *)(w + 0x64) + e->h48) >> 4;
+                        pp->x = (*(int *)(w + 0x60) + e->labelOffsetX16) >> 4;
+                        pp->y = (*(int *)(w + 0x64) + e->labelOffsetY16) >> 4;
                         pp->valid = 1;
                     }
                 }
@@ -2682,7 +2680,7 @@ void func_0025F898(void)
     i = 0;
     func_00256650(0x8000000044, 0x42);
     for (; n != 0; pp++, e++, i++, n--) {
-        if (e->f3C > 0.0f && pp->valid != 0) {
+        if (e->radius > 0.0f && pp->valid != 0) {
             Pkt25F898 *p;
             int x, y, x0, y0, dx, dw, dh;
             u8 *q;
@@ -2696,13 +2694,13 @@ void func_0025F898(void)
             VU0_ABM_FTOI4XY(q, vp);
             x = p->v[1][0];
             y = p->v[1][1];
-            p->v[3][0] = x + e->h46;
+            p->v[3][0] = x + e->labelOffsetX16;
             b2 = (u8 *)lpamng;
-            p->v[3][1] = y + e->h48;
+            p->v[3][1] = y + e->labelOffsetY16;
             p->v[5][0] = x;
             p->v[5][1] = y + 0x10;
-            p->v[7][0] = x + e->h46;
-            p->v[7][1] = y + e->h48 + 0x10;
+            p->v[7][0] = x + e->labelOffsetX16;
+            p->v[7][1] = y + e->labelOffsetY16 + 0x10;
             p->v[1][2] = p->v[3][2] = p->v[5][2] = p->v[7][2] = 0x7000;
             p->v[1][3] = p->v[3][3] = p->v[5][3] = p->v[7][3] = 0;
             p->v[0][3] = p->v[2][3] = p->v[4][3] = p->v[6][3] = alpha;
@@ -2722,13 +2720,13 @@ void func_0025F898(void)
                 p->v[2][2] = p->v[6][2] = 0x28;
             }
             x0 = pp->x << 4;
-            dx = (e->h30 + e->h38) << 4;
-            dw = e->h34 << 4;
-            dh = e->h36 << 4;
+            dx = (e->nameWidth + e->labelPadding) << 4;
+            dw = e->halfLabelHeight << 4;
+            dh = e->labelHeight << 4;
             p->v[1][0] = x0;
             y0 = pp->y << 4;
             p->v[1][1] = y0;
-            switch (e->b4E & 3) {
+            switch (e->placement & 3) {
             case 0:
                 QUAD(x0 + dx, y0 - dh, x0 + dw, x0 + dx + dw);
                 break;
@@ -2759,11 +2757,11 @@ void func_0025F898(void)
     n = 7;
     pp = pos;
     for (; n != 0; pp++, e++, n--) {
-        if (e->f3C > z4 && pp->valid != 0) {
+        if (e->radius > z4 && pp->valid != 0) {
             if (FFXGetLang() == 0 && func_001BD360() == 0) {
-                func_002575A0(e->w2C, pp->x + e->h4A - 0x700, pp->y + e->h4C - 0x730);
+                func_002575A0(e->name, pp->x + e->textOffsetX - 0x700, pp->y + e->textOffsetY - 0x730);
             } else {
-                func_00257630(e->w2C, pp->x + e->h4A - 0x700, pp->y + e->h4C - 0x730);
+                func_00257630(e->name, pp->x + e->textOffsetX - 0x700, pp->y + e->textOffsetY - 0x730);
             }
         }
     }
@@ -2852,7 +2850,7 @@ void func_00260370(void)
         func_00257090(0, 0xBF, x2, 0xE3);
         func_00256A90(D_0033B050, (float)x, 151.0f, 29440.0f);
         func_002600F8(pos - 0x82, 0x5A);
-        name = (u8 *)TOGetSaveChrName(lpamng->currentPlayer);
+        name = TOGetSaveChrName(lpamng->currentPlayer);
         TOGetEasyMesWHFontL(name, &w, &h);
         {
             int hw = w / 2 + 0x50;
@@ -2869,7 +2867,7 @@ void func_00260370(void)
         func_00257090(x2, 0xBF, 0x200, 0xE3);
         func_00256A90(D_0033B3D0, (float)x, 151.0f, 29440.0f);
         func_002600F8(pos + 0x18E, 0x5A);
-        name = (u8 *)TOGetSaveChrName(lpamng->currentPlayer);
+        name = TOGetSaveChrName(lpamng->currentPlayer);
         TOGetEasyMesWHFontL(name, &w, &h);
         {
             int hw = w / 2 - 0x52;

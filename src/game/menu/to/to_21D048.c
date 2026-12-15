@@ -981,7 +981,7 @@ s32 func_0021F920(int id)
 
 u8 *func_0021F940(int a)
 {
-    return (u8 *)TOGetSaveChrName(a);
+    return TOGetSaveChrName(a);
 }
 
 /* DEBT(FAKE) */

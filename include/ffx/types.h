@@ -4308,7 +4308,7 @@ typedef struct AbmSphereRequest {
     u8 mask;
 } AbmSphereRequest;
 
-typedef struct S6Pt50 {
+typedef struct AbmGridPoint {
     float x;
     float y;
     int w8;
@@ -4317,23 +4317,23 @@ typedef struct S6Pt50 {
     s32 w20;
     s32 w24;
     s32 w28;
-    int w2C;
-    s16 h30;
-    s16 h32;
-    s16 h34;
-    s16 h36;
-    s16 h38;
+    u8 *name;
+    s16 nameWidth;
+    s16 nameHeight;
+    s16 halfLabelHeight;
+    s16 labelHeight;
+    s16 labelPadding;
     s16 h3A;
-    float f3C;
+    float radius;
     float f40;
-    u16 h44;                 /* grid node index */
-    s16 h46;
-    s16 h48;
-    s16 h4A;
-    s16 h4C;
-    u8 b4E;                  /* marker placement attempt, low two bits select a side */
+    u16 nodeIndex;                 /* grid node index */
+    s16 labelOffsetX16;
+    s16 labelOffsetY16;
+    s16 textOffsetX;
+    s16 textOffsetY;
+    u8 placement;                  /* marker placement attempt, low two bits select a side */
     u8 b4F;
-} S6Pt50;
+} AbmGridPoint;
 
 typedef struct AbmOffset {
     s16 x, y;
@@ -4386,7 +4386,7 @@ typedef struct GlobalWork {
     s16 ptsF808[8][2];
     AbmNodeIcon icons[130];
     u8 pad11088[8];
-    S6Pt50 points[8];         /* seven character positions and the cursor at 0x112C0 */
+    AbmGridPoint points[8];         /* seven character positions and the cursor at 0x112C0 */
     float position[4];        /* 0x11310 */
     float previousPosition[4];
     s32 rotation[4];

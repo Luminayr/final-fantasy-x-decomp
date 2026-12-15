@@ -18,7 +18,7 @@
 #undef func_002DD968
 #undef func_00264248
 
-S6Pt50 *func_0025A0C8(int i);
+AbmGridPoint *func_0025A0C8(int i);
 
 int SndSepPlaySimple(int handle);
 
@@ -155,15 +155,15 @@ void func_00260DD8(void)
 
 void func_00260F60(void)
 {
-    S6Pt50 *cursor = &lpamng->points[7];
+    AbmGridPoint *cursor = &lpamng->points[7];
     ABM_QUAD(lpamng->position) = ABM_QUAD(cursor);
 }
 
 float func_002DCEA0(float *, float *);
 
-WorkEnt *func_00260F88(S6Pt50 *pt, float *dir, EntFilterFn cb)
+WorkEnt *func_00260F88(AbmGridPoint *pt, float *dir, EntFilterFn cb)
 {
-    register S6Pt50 *rpt __asm__("$19") = pt; /* DEBT(REG): retain the cursor across filter calls */
+    register AbmGridPoint *rpt __asm__("$19") = pt; /* DEBT(REG): retain the cursor across filter calls */
     float v[4];
     WorkEnt *best = 0;
     WorkEnt *e = lpamng->ents;
@@ -219,7 +219,7 @@ WorkEnt *func_00260F88(S6Pt50 *pt, float *dir, EntFilterFn cb)
     return best;
 }
 
-WorkEnt *func_00261130(float *out_dist, S6Pt50 *pt, EntFilterFn cb)
+WorkEnt *func_00261130(float *out_dist, AbmGridPoint *pt, EntFilterFn cb)
 {
     float v[4];
     WorkEnt *best = 0;
@@ -270,7 +270,7 @@ void func_00261288(void)
 {
     float v0[4];
     float v1[4];
-    S6Pt50 *p = &lpamng->points[7];
+    AbmGridPoint *p = &lpamng->points[7];
     WorkEnt *e = &lpamng->ents[lpamng->moveTarget];
 
     v0[0] = e->x;
@@ -283,13 +283,13 @@ void func_00261288(void)
         p->y = v0[1];
         func_00260F60();
         lpamng->cb_a = lpamng->next_a;
-        p->f3C = lpamng->targetRadius;
+        p->radius = lpamng->targetRadius;
         lpamng->next_a = 0;
     } else {
         func_002DD968(v1, v0, lpamng->moveStart, lpamng->moveProgress);
         p->x = v1[0];
         p->y = v1[1];
-        p->f3C = (lpamng->targetRadius - lpamng->startRadius) * lpamng->moveProgress + lpamng->startRadius;
+        p->radius = (lpamng->targetRadius - lpamng->startRadius) * lpamng->moveProgress + lpamng->startRadius;
         func_00260F60();
     }
 }
@@ -301,12 +301,12 @@ void func_002613B8(int id, float step)
 
     ABM_QUAD(lpamng->moveStart) = ABM_QUAD(&lpamng->points[7]);
     lpamng->moveStep = step;
-    lpamng->startRadius = lpamng->points[7].f3C;
+    lpamng->startRadius = lpamng->points[7].radius;
     lpamng->moveProgress = 0.0f;
     v = func_002596D8(id);
     w = lpamng;
     w->moveTarget = id;
-    w->points[7].h44 = id;
+    w->points[7].nodeIndex = id;
     w->targetRadius = v;
 }
 
@@ -351,7 +351,7 @@ void func_002614E0(int ch, int idx)
     lpamng->notice.firstText = 0;
     lpamng->notice.amount = ent->amount;
     lpamng->notice.text = func_00256FA0(0x21);
-    lpamng->notice.firstText = (u8 *)TOGetSaveChrName(ch);
+    lpamng->notice.firstText = TOGetSaveChrName(ch);
     lpamng->notice.kind = 0;
     if (f & 1) {
         lpamng->notice.secondText = func_00257010(7);
@@ -427,8 +427,8 @@ void func_002618E0(void)
             lpamng->f11576 = 0x80;
         }
         if (D_006A3610.slotIndex == 0) {
-            s32 off = lpamng->movingPlayer * sizeof(S6Pt50) + offsetof(GlobalWork, points);
-            ((S6Pt50 *)((u8 *)lpamng + off))->f3C = 0.0f;
+            s32 off = lpamng->movingPlayer * sizeof(AbmGridPoint) + offsetof(GlobalWork, points);
+            ((AbmGridPoint *)((u8 *)lpamng + off))->radius = 0.0f;
             lpamng->u11600.b.b11600 = 1;
             lpamng->f11576 = 0;
         }
@@ -449,8 +449,8 @@ void func_002618E0(void)
             pppCreateHeap(&D_006A3690->main, (HBlk *)0x1E81000, 0x7D000);
             func_002560D0(&D_006A3610, 1, v0[0], v0[1], 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
             {
-                s32 off = lpamng->movingPlayer * sizeof(S6Pt50) + offsetof(GlobalWork, points);
-                ((S6Pt50 *)((u8 *)lpamng + off))->h44 = lpamng->moveTarget;
+                s32 off = lpamng->movingPlayer * sizeof(AbmGridPoint) + offsetof(GlobalWork, points);
+                ((AbmGridPoint *)((u8 *)lpamng + off))->nodeIndex = lpamng->moveTarget;
             }
             func_0025A0C8(lpamng->movingPlayer);
             func_002599C0(lpamng->movingPlayer);
@@ -491,7 +491,7 @@ void func_00261C08(void)
 
 void func_00261C40(int ch, int idx)
 {
-    WorkEnt *e = &lpamng->ents[lpamng->points[ch].h44];
+    WorkEnt *e = &lpamng->ents[lpamng->points[ch].nodeIndex];
 
     SndSepPlaySimple(0x80000070);
     lpamng->u11600.b.b11600 = 0;
@@ -532,15 +532,15 @@ void func_00261DC8(int a, int b)
 void func_00261E98(void)
 {
     int i;
-    S6Pt50 *p;
+    AbmGridPoint *p;
     float r;
 
     p = lpamng->points;
     r = lpamng->f11604 / 40.0f;
     r = (lpamng->targetRadius - lpamng->startRadius) * r + lpamng->startRadius;
     for (i = 0; i < 8; i++, p++) {
-        if (p->f3C > 0.0f && p->h44 == lpamng->f11602) {
-            p->f3C = r;
+        if (p->radius > 0.0f && p->nodeIndex == lpamng->f11602) {
+            p->radius = r;
             func_002599C0(i);
         }
     }
@@ -552,8 +552,8 @@ void func_00261E98(void)
     if (D_006A3610.slotIndex == 0) {
         p = lpamng->points;
         for (i = 0; i < 8; i++, p++) {
-            if (p->f3C > 0.0f && p->h44 == lpamng->f11602) {
-                p->f3C = lpamng->targetRadius;
+            if (p->radius > 0.0f && p->nodeIndex == lpamng->f11602) {
+                p->radius = lpamng->targetRadius;
                 func_002599C0(i);
             }
         }
@@ -624,7 +624,7 @@ void func_00262360(void)
     float v1[4] __attribute__((aligned(16)));
     float v2[4] __attribute__((aligned(16)));
     WorkEnt2 *ent2;
-    S6Pt50 *pt;
+    AbmGridPoint *pt;
 
     lpamng->moveProgress += lpamng->moveStep;
     pt = &lpamng->points[lpamng->movingPlayer];
@@ -665,7 +665,7 @@ finish:
             {
                 GlobalWork *v = lpamng;
                 *(u_long128 *)v->moveStart = *(u_long128 *)pt;
-                pt->h44 = v->moveNode;
+                pt->nodeIndex = v->moveNode;
             }
             {
                 WorkEnt *e1 = &lpamng->ents[lpamng->moveNode];
@@ -691,8 +691,8 @@ finish:
                 }
             }
             lpamng->moveProgress -= 1.0f;
-            lpamng->startRadius = pt->f3C;
-            lpamng->targetRadius = func_002596D8(pt->h44);
+            lpamng->startRadius = pt->radius;
+            lpamng->targetRadius = func_002596D8(pt->nodeIndex);
             goto loop;
         }
     }
@@ -708,7 +708,7 @@ finish:
         v2[3] = 1.0f;
         func_00258C48((float *)pt, lpamng->moveStart, v0, v2, lpamng->moveProgress);
     }
-    pt->f3C = (lpamng->targetRadius - lpamng->startRadius) * lpamng->moveProgress + lpamng->startRadius;
+    pt->radius = (lpamng->targetRadius - lpamng->startRadius) * lpamng->moveProgress + lpamng->startRadius;
     lpamng->f11577 = 1;
     func_002622D0();
 }
@@ -717,7 +717,7 @@ void func_002626D0(int a, int b)
 {
     lpamng->moveProgress = 1.0f;
     lpamng->moveStep = 0.0f;
-    lpamng->moveOrigin = lpamng->moveNode = lpamng->points[a].h44;
+    lpamng->moveOrigin = lpamng->moveNode = lpamng->points[a].nodeIndex;
     lpamng->moveTarget = b;
     lpamng->movingPlayer = a;
     if (lpamng->next_a == 0) {
@@ -729,8 +729,8 @@ void func_002626D0(int a, int b)
 void func_00262740(void)
 {
     GlobalWork *mng = lpamng;
-    u16 target = mng->points[7].h44;
-    S6Pt50 *p;
+    u16 target = mng->points[7].nodeIndex;
+    AbmGridPoint *p;
     int i;
     float t;
 
@@ -738,8 +738,8 @@ void func_00262740(void)
     if (mng->moveProgress >= 1.0f) {
         p = mng->points;
         for (i = 7; i >= 0; i--, p++) {
-            if (p->f3C > 0.0f && p->h44 == target) {
-                p->f3C = mng->targetRadius;
+            if (p->radius > 0.0f && p->nodeIndex == target) {
+                p->radius = mng->targetRadius;
             }
         }
         lpamng->f11577 = 1;
@@ -756,8 +756,8 @@ void func_00262740(void)
         t = (mng->targetRadius - mng->startRadius) * t + mng->startRadius;
         p = mng->points;
         for (i = 7; i >= 0; i--, p++) {
-            if (p->f3C > 0.0f && p->h44 == target) {
-                p->f3C = t;
+            if (p->radius > 0.0f && p->nodeIndex == target) {
+                p->radius = t;
             }
         }
         lpamng->f11577 = 1;
@@ -766,9 +766,9 @@ void func_00262740(void)
 
 void func_00262880(void)
 {
-    lpamng->startRadius = lpamng->points[7].f3C;
+    lpamng->startRadius = lpamng->points[7].radius;
     lpamng->moveProgress = 0.0f;
-    lpamng->targetRadius = func_002596D8(lpamng->points[7].h44);
+    lpamng->targetRadius = func_002596D8(lpamng->points[7].nodeIndex);
     if (lpamng->next_a == 0) {
         lpamng->next_a = lpamng->cb_a;
         lpamng->cb_a = func_00262740;
@@ -800,7 +800,7 @@ void func_00262930(int a, int b, int c)
     /* DEBT(ORDER): the original computes the index before testing p for null. */
     idx = p - lpamng->ents;
     if (p != 0) {
-        if (idx != lpamng->points[7].h44) {
+        if (idx != lpamng->points[7].nodeIndex) {
             func_00261430(idx, 0.5f);
         }
     }
@@ -813,7 +813,7 @@ void func_00262A40(void)
 {
     u16 h0;
 
-    h0 = lpamng->points[lpamng->currentPlayer].h44;
+    h0 = lpamng->points[lpamng->currentPlayer].nodeIndex;
     lpamng->cb_a = (void (*)(void))func_002638C0;
     lpamng->cb_b = func_0025C310;
     func_00258618(h0, func_001BE7B8(lpamng->currentPlayer), lpamng->currentPlayer);
@@ -921,7 +921,7 @@ void func_00262E58(ChrWork *chr, ChrSub *sub, int sel, int ok)
     if (ok != 0) {
         func_0025AFA0(8);
         func_00262C40(8, 10, 0x174, 0xC, 1);
-        func_00262930(lpamng->currentPlayer, lpamng->points[lpamng->currentPlayer].h44, sub->arg.itemId);
+        func_00262930(lpamng->currentPlayer, lpamng->points[lpamng->currentPlayer].nodeIndex, sub->arg.itemId);
     } else {
         func_00264210();
     }
@@ -1026,7 +1026,7 @@ void func_002632D8(EntFilterFn cb)
 {
     float vec[4];
     float dist;
-    S6Pt50 *pt = &lpamng->points[7];
+    AbmGridPoint *pt = &lpamng->points[7];
     WorkEnt *p;
 
     if (lpamng->next_a != 0) {
@@ -1066,20 +1066,20 @@ void func_002632D8(EntFilterFn cb)
         }
         func_00260F60();
         p = func_00261130(&dist, pt, cb);
-        if (dist <= pt->f3C) {
+        if (dist <= pt->radius) {
             float target;
 
-            pt->h44 = p - lpamng->ents;
-            target = func_002596D8(pt->h44);
-            if (target < pt->f3C) {
-                pt->f3C -= 2.0f;
-                if (pt->f3C < target) {
-                    pt->f3C = target;
+            pt->nodeIndex = p - lpamng->ents;
+            target = func_002596D8(pt->nodeIndex);
+            if (target < pt->radius) {
+                pt->radius -= 2.0f;
+                if (pt->radius < target) {
+                    pt->radius = target;
                 }
-            } else if (target > pt->f3C) {
-                pt->f3C += 2.0f;
-                if (pt->f3C > target) {
-                    pt->f3C = target;
+            } else if (target > pt->radius) {
+                pt->radius += 2.0f;
+                if (pt->radius > target) {
+                    pt->radius = target;
                 }
             }
         }
@@ -1106,7 +1106,7 @@ void func_00263580(void)
         } else {
             SndSepPlaySimple(0x80000004);
         }
-        func_00261430(lpamng->points[lpamng->currentPlayer].h44, 0.25f);
+        func_00261430(lpamng->points[lpamng->currentPlayer].nodeIndex, 0.25f);
         func_00264578();
         func_00264140();
     } else if (lpamng->f11626 & 8) {
@@ -1128,7 +1128,7 @@ void func_002636B8(ChrWork *chr, ChrSub *sub, int sel, int ok)
     } else if (sel == 1) {
         WorkEnt2 *e = lpamng->ents2;
         int n = lpamng->count2;
-        S6Pt50 *p;
+        AbmGridPoint *p;
 
         SndSepPlaySimple(0x80000004);
         while (--n != -1) {
@@ -1138,12 +1138,12 @@ void func_002636B8(ChrWork *chr, ChrSub *sub, int sel, int ok)
             e++;
         }
         p = &lpamng->points[lpamng->movingPlayer];
-        p->h44 = lpamng->moveOrigin;
+        p->nodeIndex = lpamng->moveOrigin;
         func_0025A0C8(lpamng->movingPlayer);
         func_002599C0(lpamng->movingPlayer);
         lpamng->f11577 = 1;
         func_002622D0();
-        func_00261430(p->h44, 0.5f);
+        func_00261430(p->nodeIndex, 0.5f);
     }
     func_002581D8(0xF0);
     func_0025AFC0(9);
@@ -1190,12 +1190,12 @@ void func_002638C0(void)
     if (w->f1157D != 0 || w->next_a != 0) {
         return;
     }
-    w->moveCost = (w->ents[w->points[7].h44].quarterCost + 3) >> 2;
+    w->moveCost = (w->ents[w->points[7].nodeIndex].quarterCost + 3) >> 2;
     f = w->f11622;
     if (f & 0x20) {
         func_002581D8(0xF8);
         func_00263888();
-        func_002626D0(lpamng->currentPlayer, lpamng->points[7].h44);
+        func_002626D0(lpamng->currentPlayer, lpamng->points[7].nodeIndex);
     } else if (f & 0x40) {
         func_002581D8(0xF0);
         SndSepPlaySimple(0x80000004);
@@ -1222,7 +1222,7 @@ void func_002639B8(void)
         func_0025AFC0(8);
         func_00262E10(8);
         func_002628F0();
-        func_002587A0(lpamng->currentPlayer, lpamng->points[7].h44, (u16)arg);
+        func_002587A0(lpamng->currentPlayer, lpamng->points[7].nodeIndex, (u16)arg);
         func_00264400();
         if (chr->f18 >= chr->f1E) {
             chr->f18 = chr->f1E - 1;
@@ -1297,7 +1297,7 @@ void func_00263C98(void) {
 
 void func_00263CE8(int id, float f)
 {
-    if (id == lpamng->points[7].h44) {
+    if (id == lpamng->points[7].nodeIndex) {
         func_00264210();
         return;
     }
@@ -1348,7 +1348,7 @@ void func_00263DE8(void)
         func_00263B98(4);
         func_00263B98(5);
         lpamng->f11578 = 0;
-        func_00263CE8(lpamng->points[lpamng->currentPlayer].h44, 0.25f);
+        func_00263CE8(lpamng->points[lpamng->currentPlayer].nodeIndex, 0.25f);
         return;
     }
     if (pad & 0x40) {
@@ -1462,7 +1462,7 @@ void func_00264210(void)
 void ATTR_REG_PREC_S3 func_00264248(void) {
     ChrWork *w = &D_006A391C[8];
     ChrSub *sub = w->sub;
-    u16 cur = lpamng->points[lpamng->currentPlayer].h44;
+    u16 cur = lpamng->points[lpamng->currentPlayer].nodeIndex;
     int i;
 
     for (i = 0; i < w->f1E; i++, sub++) {
@@ -1754,14 +1754,14 @@ void func_00264B20(void)
     func_0025A730();
     for (i = 0; i < 7; i++) {
         u8 *p = (u8 *)lpamng;
-        p += i * sizeof(S6Pt50);
-        if (((S6Pt50 *)(p + offsetof(GlobalWork, points)))->f3C > 0.0f) {
+        p += i * sizeof(AbmGridPoint);
+        if (((AbmGridPoint *)(p + offsetof(GlobalWork, points)))->radius > 0.0f) {
             func_0025A0C8(i);
             func_002599C0(i);
         }
     }
     lpamng->f11577 = 1;
-    func_00259708(7, lpamng->points[lpamng->currentPlayer].h44, 2.0f, 0x80808080, 0x80808080, 0x80FFFFFF);
+    func_00259708(7, lpamng->points[lpamng->currentPlayer].nodeIndex, 2.0f, 0x80808080, 0x80808080, 0x80FFFFFF);
     func_00260F60();
     func_00259678();
     func_00256478();
@@ -2005,7 +2005,7 @@ after_25B160:
     lpamng->f1156A = 0;
 }
 
-int func_002659F8(void) /* DEBT(TYPE): funcs.h says int; nothing is returned */
+void func_002659F8(void)
 {
     T6_GsSrc *src;
 

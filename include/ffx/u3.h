@@ -54,7 +54,10 @@ void func_001FE7F8(int kind, int x, int y);
 void func_00201D48(int i, int x, int y, int v);
 void func_00201DE8(int i, int x, int y, int v);
 CmdRec *func_00201F50(int a, CmdRec *p);
-extern u8 D_0068F1A0[][0x20]; /* DEBT(TYPE): 0x20-byte records filled by func_0014D718 */
+typedef struct MenuCharacterName {
+    u8 text[0x20];
+} MenuCharacterName;
+extern MenuCharacterName D_0068F1A0[20];
 
 /* 0x18-byte selection block D_00690640 (cleared by func_00214210). DEBT(NAME) */
 typedef struct U3Sel {

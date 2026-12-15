@@ -2527,7 +2527,9 @@ int func_0020B6A8(int w);
 int func_0020B850(void);
 int TOGetFFXLangSwapFlag(void);
 void *func_0020B8C0(void); /* EE memory address of a GS upload buffer */
-int TOGetSaveChrName(int a);
+u8 *TOGetSaveChrName(int id);
+void func_001F3B10(void *text, int x, int y, int clut, int inter);
+void *func_001F46D0(void *list, u8 *str, int x, int y, int clut, int r, int g, int b, int a, int inter);
 void TOTransImageHL(const void *addr, int dbp, int psm, int x, int y, int w, int h);
 void func_0020DBC8(int);
 TblEntry *func_0020EC90(int a);
@@ -2951,7 +2953,9 @@ int TkMenuItemRefresh(int a);
 int func_0024CB28(void);
 int TkMenuImportantListMax(void);
 void eiAbmTerm(void);
-int func_002659F8(void);
+void func_002575A0(u8 *name, int x, int y);
+void func_00257630(u8 *name, int x, int y);
+void func_002659F8(void);
 int func_002D27B8(int a, int b);
 void func_002F8660();
 

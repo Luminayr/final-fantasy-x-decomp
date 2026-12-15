@@ -674,21 +674,25 @@ loop:
     }
 }
 
-int func_0023E310(int sel, SaveSummary *summary) {
+void *func_0023E310(int sel, SaveSummary *summary) {
+    void *title;
+
     switch (sel) {
     case 1:
-        return (int)summary->name;
+        title = summary->name;
+        break;
     case 2:
-        func_002493D0(0x2019);
+        title = func_002493D0(0x2019);
         break;
     case 0:
     case 4:
-        func_002493D0(0x2014);
+        title = func_002493D0(0x2014);
         break;
     default:
-        func_002493D0(0x202A);
+        title = func_002493D0(0x202A);
         break;
     }
+    return title;
 }
 
 extern char D_00572CD0[];
@@ -702,7 +706,7 @@ void func_0023E390(Task *o, int x, int y, int idx, int mode)
     u8 state;
     int gray;
     SaveSummary *rec;
-    int title;
+    void *title;
     int x92;
     register int x5a __asm__("$18"); /* DEBT(REG): keep the text position in s2 across draw calls. */
 
@@ -766,10 +770,10 @@ void func_0023E390(Task *o, int x, int y, int idx, int mode)
         if (state == 1) {
             func_001F3B10(title, x5a, y, gray, 1);
         } else {
-            func_001F3808((void *)title, x5a, y, gray);
+            func_001F3808(title, x5a, y, gray);
         }
     } else {
-        func_001F3808((void *)title, x + 0x88, y, gray);
+        func_001F3808(title, x + 0x88, y, gray);
     }
     if (state == 1) {
         int y11 = y + 0x11;

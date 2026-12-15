@@ -709,50 +709,50 @@ float func_002596D8(int i)
     return func_00259698(lpamng->ents[i].parameterId);
 }
 
-S6Pt50 *func_00259708(int i, int idx, float f, int a2, int a3, int a4)
+AbmGridPoint *func_00259708(int i, int idx, float f, int a2, int a3, int a4)
 {
-    S6Pt50 *p = &lpamng->points[i];
+    AbmGridPoint *p = &lpamng->points[i];
     WorkEnt *e = &lpamng->ents[idx];
     int w;
     int h;
 
-    p->h44 = idx;
+    p->nodeIndex = idx;
     p->x = e->x;
     p->y = e->y;
     p->w8 = 0;
     p->wC = 1.0f;
-    p->f3C = func_002596D8(idx);
+    p->radius = func_002596D8(idx);
     p->f40 = f;
     p->w20 = a2;
     p->w24 = a3;
     p->w28 = a4;
-    p->b4E = 0;
+    p->placement = 0;
     if (i < 7) {
         if (FFXGetLang() == 0 && func_001BD360() == 0) {
-            p->w2C = (s32)MsGetSaveChrName(i);
+            p->name = (u8 *)MsGetSaveChrName(i);
         } else {
-            p->w2C = TOGetSaveChrName(i);
+            p->name = TOGetSaveChrName(i);
         }
         if (FFXGetLang() == 0 && func_001BD360() == 0) {
-            w = func_00205E78((u8 *)p->w2C, 1);
+            w = func_00205E78(p->name, 1);
             if (w < 0x20) {
                 w = 0x20;
             }
-            p->h30 = w;
-            p->h32 = 15;
+            p->nameWidth = w;
+            p->nameHeight = 15;
         } else {
-            TOGetEasyMesWHFontL((u8 *)p->w2C, &w, &h);
+            TOGetEasyMesWHFontL(p->name, &w, &h);
             if (w < 0x20) {
                 w = 0x20;
             }
-            p->h30 = w;
+            p->nameWidth = w;
             switch (FFXGetLang()) {
             case 0:
             case 1:
-                p->h32 = 15;
+                p->nameHeight = 15;
                 break;
             default:
-                p->h32 = 18;
+                p->nameHeight = 18;
                 break;
             }
         }
@@ -786,11 +786,11 @@ typedef union {
 typedef union {
 } Pad0; /* DEBT(FAKE): a type of size zero, see func_002598C8 */
 
-void func_002598C8(S6Pt50 *h)
+void func_002598C8(AbmGridPoint *h)
 {
     s32 w = 14;
-    s32 x = h->h30;
-    s32 y = h->h32;
+    s32 x = h->nameWidth;
+    s32 y = h->nameHeight;
 
     /* DEBT(FAKE): not the original construct, which is not known. The statement assigns an object of
      * size zero and generates no instruction. It works only through ee-gcc 2.9-991111-01 (GNU C): for
@@ -800,7 +800,7 @@ void func_002598C8(S6Pt50 *h)
     *(Pad0 *)h = (Pad0){};
     D_0032792C = x;
     D_00327938 = y + 2;
-    h->h36 = ((WordHalf *)&D_00327938)->h; /* DEBT(TYPE): re-read of the low half through the union */
+    h->labelHeight = ((WordHalf *)&D_00327938)->h; /* DEBT(TYPE): re-read of the low half through the union */
     D_00327930 = y;
     D_00327934 = x + 14;
     D_0032793C = 0;
@@ -811,53 +811,53 @@ void func_002598C8(S6Pt50 *h)
     *(s32 *)&D_00327950 = 10;
     *(s32 *)&D_00327954 = -18;
     *(s32 *)&D_00327958 = 0;
-    h->h34 = D_00327938 >> 1;
-    h->h38 = w;
+    h->halfLabelHeight = D_00327938 >> 1;
+    h->labelPadding = w;
 }
 
-S6Pt50 *func_002599C0(int i)
+AbmGridPoint *func_002599C0(int i)
 {
-    S6Pt50 *p = &lpamng->points[i];
-    u32 ang = ((p->b4E & 3) << 14) | 0x2000;
+    AbmGridPoint *p = &lpamng->points[i];
+    u32 ang = ((p->placement & 3) << 14) | 0x2000;
     s32 dx;
     s32 dy;
 
     func_002598C8(p);
-    p->v10[0] = eff_sin_t[((ang + 0x4000) & 0xFFFF) >> 4] * p->f3C + p->x;
-    p->v10[1] = -eff_sin_t[ang >> 4] * p->f3C + p->y;
+    p->v10[0] = eff_sin_t[((ang + 0x4000) & 0xFFFF) >> 4] * p->radius + p->x;
+    p->v10[1] = -eff_sin_t[ang >> 4] * p->radius + p->y;
     p->v10[2] = 0.0f;
     p->v10[3] = 1.0f;
-    if ((p->b4E & 4) == 0) {
+    if ((p->placement & 4) == 0) {
         dx = D_0032793C;
         dy = D_00327940;
     } else {
         dx = D_00327944;
         dy = D_00327948;
     }
-    switch (p->b4E & 3) {
+    switch (p->placement & 3) {
     case 0:
-        p->h46 = dx;
-        p->h48 = -dy;
-        p->h4A = D_0032794C;
-        p->h4C = D_00327954;
+        p->labelOffsetX16 = dx;
+        p->labelOffsetY16 = -dy;
+        p->textOffsetX = D_0032794C;
+        p->textOffsetY = D_00327954;
         break;
     case 1:
-        p->h46 = -dx;
-        p->h48 = -dy;
-        p->h4A = -D_00327950 - D_0032792C;
-        p->h4C = D_00327954;
+        p->labelOffsetX16 = -dx;
+        p->labelOffsetY16 = -dy;
+        p->textOffsetX = -D_00327950 - D_0032792C;
+        p->textOffsetY = D_00327954;
         break;
     case 2:
-        p->h46 = -dx;
-        p->h48 = dy;
-        p->h4A = -D_00327950 - D_0032792C;
-        p->h4C = D_00327958;
+        p->labelOffsetX16 = -dx;
+        p->labelOffsetY16 = dy;
+        p->textOffsetX = -D_00327950 - D_0032792C;
+        p->textOffsetY = D_00327958;
         break;
     case 3:
-        p->h46 = dx;
-        p->h48 = dy;
-        p->h4A = D_0032794C;
-        p->h4C = D_00327958;
+        p->labelOffsetX16 = dx;
+        p->labelOffsetY16 = dy;
+        p->textOffsetX = D_0032794C;
+        p->textOffsetY = D_00327958;
         break;
     }
     return p;
@@ -868,7 +868,7 @@ S6Pt50 *func_002599C0(int i)
 extern s32 D_00327934;
 extern s32 D_00327938;
 
-void func_00259BA8(S6Pt50 *obj, float *out)
+void func_00259BA8(AbmGridPoint *obj, float *out)
 {
     float v[4];
     float x;
@@ -903,11 +903,11 @@ void func_00259BA8(S6Pt50 *obj, float *out)
         VU0_OP("vmulq.xyz $vf4, $vf4, Q");
         VU0_SQC2(4, 0, v);
     }
-    x = v[0] + (float)(obj->h46 >> 4);
-    y = v[1] + (float)(obj->h48 >> 4);
+    x = v[0] + (float)(obj->labelOffsetX16 >> 4);
+    y = v[1] + (float)(obj->labelOffsetY16 >> 4);
     v[0] = x;
     v[1] = y;
-    switch (obj->b4E & 3) {
+    switch (obj->placement & 3) {
     case 0: {
         float h = (float)D_00327938;
         float w = (float)D_00327934;
@@ -985,26 +985,26 @@ void func_00259E98(void)
 
     {
         for (i = 0; i < 7; i++) {
-            lpamng->points[i].b4E = 0;
+            lpamng->points[i].placement = 0;
             func_002599C0(i);
         }
     }
 
     idx = lpamng->currentPlayer;
     for (i = 0; i < 7; i++) {
-        S6Pt50 *ent = &lpamng->points[idx];
+        AbmGridPoint *ent = &lpamng->points[idx];
         float *bi = box[i];
         func_00259BA8(ent, bi);
         while (1) {
             for (j = 0; j < i; j++) {
                 if (func_00259E08(bi, box[j]) != 0) {
-                    ent->b4E++;
+                    ent->placement++;
                     func_002599C0(idx);
                     func_00259BA8(ent, bi);
                     break;
                 }
             }
-            if (j >= i || ent->b4E >= 7) {
+            if (j >= i || ent->placement >= 7) {
                 break;
             }
         }
@@ -1016,15 +1016,15 @@ void func_00259E98(void)
 
     idx = lpamng->currentPlayer;
     for (i = 0; i < 7; i++) {
-        S6Pt50 *ent = &lpamng->points[idx];
+        AbmGridPoint *ent = &lpamng->points[idx];
         float *bi = box[i];
     retry2:
         for (j = 0; j < 7; j++) {
             if (i != j && func_00259E08(bi, box[j]) != 0) {
-                ent->b4E++;
+                ent->placement++;
                 func_002599C0(idx);
                 func_00259BA8(ent, bi);
-                if (ent->b4E < 7) {
+                if (ent->placement < 7) {
                     goto retry2;
                 }
                 break;
@@ -1037,16 +1037,16 @@ void func_00259E98(void)
     }
 }
 
-S6Pt50 *func_0025A0C8(int i)
+AbmGridPoint *func_0025A0C8(int i)
 {
-    S6Pt50 *p = &lpamng->points[i];
-    WorkEnt *e = &lpamng->ents[p->h44];
+    AbmGridPoint *p = &lpamng->points[i];
+    WorkEnt *e = &lpamng->ents[p->nodeIndex];
 
     p->x = e->x;
     p->y = e->y;
     p->w8 = 0;
     p->wC = 1.0f;
-    p->f3C = func_002596D8(p->h44);
+    p->radius = func_002596D8(p->nodeIndex);
     return p;
 }
 
@@ -1238,7 +1238,7 @@ void func_0025A730(void)
         e->traversedMask = save->links[j];
     }
     for (k = 0; k < 7; k++) {
-        lpamng->points[k].h44 = save->pos[k];
+        lpamng->points[k].nodeIndex = save->pos[k];
     }
     lpamng->tiltPreset = save->bF18;
     lpamng->zoomPreset = save->bF19;
@@ -1263,7 +1263,7 @@ void func_0025A8D0(void)
         save->links[i] = e->traversedMask;
     }
     for (j = 0; j < 7; j++) {
-        save->pos[j] = lpamng->points[j].h44;
+        save->pos[j] = lpamng->points[j].nodeIndex;
     }
     save->bF18 = lpamng->tiltPreset;
     save->bF19 = lpamng->zoomPreset;

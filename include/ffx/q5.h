@@ -246,7 +246,7 @@ void *func_001F4210(void *list, void *a, int b, int c, int d, int e);
 
 void *func_001F42F0(void *list, int a, void *b, int c, int d, int e);
 
-void *func_001F46A0(void *list, int a, int b, int c, int d, int e);
+void *func_001F46A0(void *list, u8 *a, int b, int c, int d, int e);
 
 void *func_001FFE50(void *list, int a, int b, int c, int d, int e, int f, int g);
 

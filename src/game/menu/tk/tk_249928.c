@@ -461,7 +461,6 @@ extern char D_00573220[];
 extern char D_00573230[];
 int func_00125D90(int a);
 int func_00242870(void);
-int TOGetSaveChrName(int ply);
 int func_00242BD0(int ply);
 void func_001F3808(void *a, int b, int c, int d);
 int TkMenuGetHP(int ply);
@@ -505,7 +504,7 @@ void func_0024A4A0(void)
             TODrawMenuPlateXYWC2_Rfix(4, 5, dx + base_x, py, plate_w, D_0032420C, D_00324210);
             func_001FE298(0x16, dx + base_x + D_0069BE30[0], py + D_0069BE30[1],
                           D_0069BE38[2], 0, 0x80808080, 0x80808080);
-            func_001F3808((void *)TOGetSaveChrName(ply), dx + base_x + D_00324214, py + D_00324216,
+            func_001F3808(TOGetSaveChrName(ply), dx + base_x + D_00324214, py + D_00324216,
                           func_00242BD0(ply));
             TOMkpShapeXY(0x21, dx + base_x + D_00324218, py + D_0032421A);
             func_002F0008(buf, D_005731F0, TkMenuGetHP(ply), TkMenuGetMaxHP(ply));

@@ -165,7 +165,7 @@ void func_001F3A80(int a, void *b, int c, int d, int e, int f, int g, int h, int
     func_001EFA30();
 }
 
-void func_001F3B10(int a, int b, int c, int d, int e)
+void func_001F3B10(void *a, int b, int c, int d, int e)
 {
     InvokedFromSelectCursor = func_001F46A0(InvokedFromSelectCursor, a, b, c, d, e);
     func_001EFA30();
@@ -375,7 +375,7 @@ void *TOAddPktBaseMesFontLClutTypeRGBA(void *list, int win, void *str_arg, int x
     return InvokedFromSelectCursor;
 }
 
-void *func_001F46A0(void *list, int a, int b, int c, int d, int e)
+void *func_001F46A0(void *list, u8 *a, int b, int c, int d, int e)
 {
     return func_001F46D0(list, a, b, c, d, 0x80, 0x80, 0x80, 0x80, e);
 }
@@ -384,9 +384,8 @@ extern R4CharInfo D_00323930;
 extern TextItem D_00323918;
 u8 *TOGetFontInfoInterMode(u8 *s, void *out, int mode);
 
-void *func_001F46D0(void *list, int str_addr, int x, int y, int clut, int r, int g, int b, int a, int inter)
+void *func_001F46D0(void *list, u8 *str, int x, int y, int clut, int r, int g, int b, int a, int inter)
 {
-    u8 *str = (u8 *)str_addr; /* DEBT(CAST): r4.h declares arg 2 as int */
     R4CharInfo *glyph = &D_00323930;
     TextItem *it = &D_00323918;
     int rx = x;

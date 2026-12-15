@@ -899,7 +899,7 @@ Task *func_002346D8(int a0, int a1)
     TkMn2GetStatusPos();
     t->data.status.panel = func_00233560();
     if (a1 >= 0) {
-        func_00233060((u8 *)TOGetSaveChrName(a1));
+        func_00233060(TOGetSaveChrName(a1));
     } else {
         func_00124828();
         func_00233060((u8 *)D_00572210);
