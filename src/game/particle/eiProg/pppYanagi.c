@@ -675,8 +675,6 @@ void func_002729C0(ScriptWork *base, T6_PrEnt *ctx)
 extern double func_002E8D40(double, double);
 extern u8 *D_006A3BCC;
 extern void *D_00303550;
-extern Vec4 D_006A3B30[4];
-extern Vec4 D_006A3B70[4];
 extern float eff_sin_t[];
 
 
@@ -792,8 +790,8 @@ void func_00272A28(ScriptWork *base, YanagiWaveKey *k, T6_PrEnt *ctx)
         draw.drawId = k->drawId;
     }
     draw.matrix = base->m50;
-    draw.lightColors = D_006A3B70;
-    draw.lightPositions = D_006A3B30;
+    draw.lightColors = D_006A3B70.vectors;
+    draw.lightPositions = D_006A3B30.vectors;
     draw.uv.offset.u = (s32)(w->u.offset * 65536.0f);
     draw.localMatrix = base->m10;
     draw.uv.offset.v = (s32)(w->v.offset * 65536.0f);
@@ -1227,9 +1225,9 @@ void func_002735F8(ScriptWork *base_, YanagiGridKey *k_, T6_PrEnt *ctx_)
     } else {
         draw.drawId = k->drawId;
     }
-    draw.lightColors = D_006A3B70;
+    draw.lightColors = D_006A3B70.vectors;
     draw.geometry.tables.points = base->pts;
-    draw.lightPositions = D_006A3B30;
+    draw.lightPositions = D_006A3B30.vectors;
     draw.uv.offset.u = (s32)(w->u.offset * 65536.0f);
     nz = (s32)(k->radius / stepz + 1.0f);
     nx = (s32)(k->radius / stepx + 1.0f);
@@ -1543,8 +1541,8 @@ void func_00274740(ScriptWork *base, SimulationEvent *k, T6_PrEnt *ctx)
     draw->x44 = 0;
     draw->x40 = 0;
     draw->matrix = base->m50;
-    draw->lightColors = D_006A3B70;
-    draw->lightPositions = D_006A3B30;
+    draw->lightColors = D_006A3B70.vectors;
+    draw->lightPositions = D_006A3B30.vectors;
     func_00198690(sim);
     D_006A3BCC = op1_md_draw((OmdH *)mdl, draw);
 }
@@ -2054,12 +2052,12 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
     } else {
         draw.drawId = k->drawId;
     }
-    draw.lightPositions = D_006A3B30;
+    draw.lightPositions = D_006A3B30.vectors;
     {
         register T6_LtPt *s90 __asm__("$5") = base->pts; /* DEBT(REG): stage the point table in a1 before setting up the draw call */
         draw.geometry.tables.points = s90;
     }
-    draw.lightColors = D_006A3B70;
+    draw.lightColors = D_006A3B70.vectors;
     draw.geometry.tables.normals = base->normals;
     draw.uv.offset.u = (s32)(w->uv.u * 65536.0f);
     draw.x0A = 0;

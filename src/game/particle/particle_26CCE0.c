@@ -209,10 +209,6 @@ void func_0026D310(ScriptWorkRows *storage)
     func_002DCE08(work->m50[3], D_006A3AB0, &work->position);
 }
 
-extern Vec4 D_006A3B30[4];
-extern Vec4 D_006A3B70[4];
-
-
 #define PPP_MUL_COL(dst_p, src_p, mng_p) { \
         void *_s = (src_p); \
         void *_m = (mng_p); \
@@ -256,8 +252,8 @@ void func_0026D3A8(ScriptWork *base, ParticleModelKey *param, T6_PrEnt *ctx)
     draw.geometry.tables.normals = base->normals;
     draw.workBuffer = D_00303550;
     draw.matrix = base->m50;
-    draw.lightColors = D_006A3B70;
-    draw.lightPositions = D_006A3B30;
+    draw.lightColors = D_006A3B70.vectors;
+    draw.lightPositions = D_006A3B30.vectors;
     draw.localMatrix = base->m10;
     draw.packet = D_006A3BCC;
     draw.x0C.word = 0;
@@ -294,8 +290,8 @@ void func_0026D500(ScriptWork *base, ParticleDrawIdKey *param, T6_PrEnt *ctx)
     draw.uv.packed = 0;
     draw.x40 = 0;
     draw.x44 = draw.matrix = base->m50;
-    draw.lightColors = D_006A3B70;
-    draw.lightPositions = D_006A3B30;
+    draw.lightColors = D_006A3B70.vectors;
+    draw.lightPositions = D_006A3B30.vectors;
     draw.localMatrix = base->m10;
     draw.packet = D_006A3BCC;
     D_006A3BCC = op1_md_draw(mdl, &draw);
@@ -347,8 +343,8 @@ void func_0026D670(ScriptWork *base, ParticleUvKey *param, T6_PrEnt *ctx)
     draw.geometry.tables.normals = base->normals;
     draw.workBuffer = D_00303550;
     draw.matrix = base->m50;
-    draw.lightColors = D_006A3B70;
-    draw.lightPositions = D_006A3B30;
+    draw.lightColors = D_006A3B70.vectors;
+    draw.lightPositions = D_006A3B30.vectors;
     draw.localMatrix = base->m10;
     draw.packet = D_006A3BCC;
     draw.x0C.word = 0;

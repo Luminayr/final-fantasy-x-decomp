@@ -35,8 +35,6 @@ void func_0027BCB0(void) {
 extern double func_002E8D40(double, double);
 extern u8 *D_006A3BCC;
 extern void *D_00303550;
-extern Vec4 D_006A3B30[4];
-extern Vec4 D_006A3B70[4];
 
 
 #define MUL_COL_27BCB8(dst_p, src_p, mng_p) { \
@@ -128,8 +126,8 @@ void func_0027BCB8(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
         draw.x44 = 0;
     }
     draw.matrix = base->m50;
-    draw.lightColors = D_006A3B70;
-    draw.lightPositions = D_006A3B30;
+    draw.lightColors = D_006A3B70.vectors;
+    draw.lightPositions = D_006A3B30.vectors;
     draw.localMatrix = base->m10;
     draw.packet = D_006A3BCC;
     draw.geometry.tables.points = base->pts;
@@ -247,8 +245,8 @@ void func_0027C0A0(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
         draw.x44 = 0;
     }
     draw.matrix = mat1;
-    draw.lightColors = D_006A3B70;
-    draw.lightPositions = D_006A3B30;
+    draw.lightColors = D_006A3B70.vectors;
+    draw.lightPositions = D_006A3B30.vectors;
     draw.localMatrix = mat0;
     draw.packet = D_006A3BCC;
     draw.geometry.tables.points = base->pts;

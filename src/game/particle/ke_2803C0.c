@@ -2218,8 +2218,6 @@ void func_00282B88(u32 c0, u32 c1, u32 *dst, float f)
     func_002B39C0(sizeof(*steps));
 }
 
-extern Vec4 D_006A3B30[4];
-extern Vec4 D_006A3B70[4];
 
 
 #define KE_MUL_COL(dst_p, src_p, mng_p) { \
@@ -2294,8 +2292,8 @@ void func_00282E68(ScriptWork *base, s32 mdl_idx, ParticleColor16 *col_src, s32 
     draw.uv.offset.u = u_off << 16;
     draw.uv.offset.v = v_off << 16;
     draw.matrix = base->m50;
-    draw.lightColors = D_006A3B70;
-    draw.lightPositions = D_006A3B30;
+    draw.lightColors = D_006A3B70.vectors;
+    draw.lightPositions = D_006A3B30.vectors;
     draw.localMatrix = base->m10;
     draw.packet = D_006A3BCC;
     draw.x0C.half.lo = 0;

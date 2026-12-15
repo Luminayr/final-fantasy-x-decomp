@@ -1140,8 +1140,6 @@ void func_001A1A00(void *b)
 {
 }
 
-extern Vec4 D_006A3B30[4];
-extern Vec4 D_006A3B70[4];
 
 void func_001A1A08(RcefDrawObj *o, int *mdl, float *mtx, float *col)
 {
@@ -1156,8 +1154,8 @@ void func_001A1A08(RcefDrawObj *o, int *mdl, float *mtx, float *col)
     /* The EE writes only the low byte of drawId. */
     ((u8 *)&req->drawId)[0] = 0x44;
     req->matrix = o->transformed;
-    req->lightColors = D_006A3B70;
-    req->lightPositions = D_006A3B30;
+    req->lightColors = D_006A3B70.vectors;
+    req->lightPositions = D_006A3B30.vectors;
     req->localMatrix = mtx;
 }
 

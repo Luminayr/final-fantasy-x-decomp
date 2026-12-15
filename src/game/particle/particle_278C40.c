@@ -35,8 +35,6 @@ void func_00278CB0(void) {
 extern double func_002E8D40(double, double);
 extern u8 *D_006A3BCC;
 extern void *D_00303550;
-extern Vec4 D_006A3B30[4];
-extern Vec4 D_006A3B70[4];
 
 
 #define MUL_COL_278CB8(dst_p, src_p, mng_p) { \
@@ -119,8 +117,8 @@ void func_00278CB8(ScriptWork *base, R6Src *k, T6_PrEnt *ctx)
         draw.drawId = k->u20.drawId;
     }
     draw.matrix = base->m50;
-    draw.lightColors = D_006A3B70;
-    draw.lightPositions = D_006A3B30;
+    draw.lightColors = D_006A3B70.vectors;
+    draw.lightPositions = D_006A3B30.vectors;
     draw.uv.offset.u = (s32)(w->f4 * 65536.0f);
     draw.localMatrix = base->m10;
     draw.uv.offset.v = (s32)(w->f10 * 65536.0f);
@@ -488,9 +486,9 @@ void func_00279770(ScriptWork *base, TextureMotionKey *k, T6_PrEnt *ctx)
     } else {
         draw.drawId = k->drawId;
     }
-    draw.lightColors = D_006A3B70;
+    draw.lightColors = D_006A3B70.vectors;
     draw.matrix = mat2;
-    draw.lightPositions = D_006A3B30;
+    draw.lightPositions = D_006A3B30.vectors;
     draw.localMatrix = mat3;
     draw.uv.offset.u = (s32)(w->u * 65536.0f);
     draw.packet = D_006A3BCC;

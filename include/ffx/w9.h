@@ -86,11 +86,6 @@ typedef struct Wkw0w4 {
 
 /*W9STRUCTSEND*/
 
-/* DEBT(NAME): integration state and event increments inferred from the two cumulative sums. */
-typedef struct ScriptAxis { float acceleration, velocity, position; } ScriptAxis;
-typedef struct ScriptAxisWork { ScriptAxis axis; void *velocitySource; void *positionSource; } ScriptAxisWork;
-typedef struct ScriptAxisEvent { int owner; float delta[2][3]; } ScriptAxisEvent;
-typedef struct ScriptAxisPair { ScriptAxis axis[2]; } ScriptAxisPair;
 extern float D_006A3AF0[4][4];
 
 #endif

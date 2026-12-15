@@ -115,8 +115,6 @@ void func_0027A150(ScriptWork *base, T6_PrEnt *ctx) {
 
 extern u8 *D_006A3BCC;
 extern void *D_00303550;
-extern Vec4 D_006A3B30[4];
-extern Vec4 D_006A3B70[4];
 
 
 #define MUL_COL_27A178(dst_p, src_p, mng_p) { \
@@ -194,8 +192,8 @@ void func_0027A178(ScriptWork *base, ParticleModelKey *k, T6_PrEnt *ctx)
     draw.geometry.tables.normals = base->normals;
     draw.workBuffer = D_00303550;
     draw.matrix = base->m50;
-    draw.lightColors = D_006A3B70;
-    draw.lightPositions = D_006A3B30;
+    draw.lightColors = D_006A3B70.vectors;
+    draw.lightPositions = D_006A3B30.vectors;
     draw.localMatrix = base->m10;
     draw.packet = D_006A3BCC;
     draw.x0C.word = 0;

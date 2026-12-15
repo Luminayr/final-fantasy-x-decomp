@@ -169,7 +169,7 @@ void pppKeOfsPt(ScriptWork *base, KeOfsPtKey *key, T6_PrEnt *ctx)
     w->pivotOffset.z = key->pivotOffset[2];
 }
 
-void func_002918F0(char *base, T6_PrEnt *ctx) {
+void func_002918F0(ScriptWork *base, T6_PrEnt *ctx) {
     KeOfsPtWork *w = SLOT_WORK(KeOfsPtWork, base, ctx, 0);
 
     w->pivotOffset.w = w->translation.x = w->translation.y = w->translation.z = 0.0f;
@@ -247,69 +247,87 @@ void pppKeOfsMatXYZ(ScriptWork *base, void *event, T6_PrEnt *ctx)
     base->position.w = one;
 }
 
-void func_00291A70(ScriptWork *base, ScriptAxisEvent *event, T6_PrEnt *ctx)
+/* Events add to the motion before the current frame is integrated. */
+typedef struct LightMotion {
+    float acceleration, velocity, value;
+} LightMotion;
+
+typedef struct PointLightWork {
+    LightMotion radius;
+    Vec4 *pos;
+    s16 *color; /* four fixed-point channels, 1.0 = 0x4000 */
+} PointLightWork;
+
+typedef struct PointLightEvent {
+    s32 frameTime;
+    LightMotion radius;
+} PointLightEvent;
+
+typedef struct LightLevels {
+    LightMotion light, base;
+} LightLevels;
+
+typedef struct LightLevelsEvent {
+    s32 frameTime;
+    LightLevels delta;
+} LightLevelsEvent;
+
+void func_00291A70(ScriptWork *base, PointLightEvent *event, T6_PrEnt *ctx)
 {
-    ScriptAxisWork *work = SLOT_WORK(ScriptAxisWork, base, ctx, 0);
+    PointLightWork *work = SLOT_WORK(PointLightWork, base, ctx, 0);
     float velocity;
 
     if (D_006A3BC4 == 0) {
-        if (event->owner == base->frameTime) {
-            work->axis.acceleration += event->delta[0][0];
-            work->velocitySource = SLOT_WORK(void, base, ctx, 1);
-            work->positionSource = SLOT_WORK(void, base, ctx, 2);
-            work->axis.velocity += event->delta[0][1];
-            work->axis.position += event->delta[0][2];
+        if (event->frameTime == base->frameTime) {
+            work->radius.acceleration += event->radius.acceleration;
+            work->pos = SLOT_WORK(Vec4, base, ctx, 1);
+            work->color = SLOT_WORK(s16, base, ctx, 2);
+            work->radius.velocity += event->radius.velocity;
+            work->radius.value += event->radius.value;
         }
-        velocity = work->axis.velocity + work->axis.acceleration;
-        work->axis.velocity = velocity;
-        work->axis.position += velocity;
+        velocity = work->radius.velocity + work->radius.acceleration;
+        work->radius.velocity = velocity;
+        work->radius.value += velocity;
     }
 }
 
-void func_00291B18(char *base, T6_PrEnt *ctx) {
-    ScriptAxisWork *w = SLOT_WORK(ScriptAxisWork, base, ctx, 0);
+void func_00291B18(ScriptWork *base, T6_PrEnt *ctx) {
+    PointLightWork *w = SLOT_WORK(PointLightWork, base, ctx, 0);
 
-    w->axis.acceleration = w->axis.velocity = w->axis.position = 0.0f;
+    w->radius.acceleration = w->radius.velocity = w->radius.value = 0.0f;
 }
 
-void func_00291B40(ScriptWork *base, ScriptAxisEvent *event, T6_PrEnt *ctx)
+void func_00291B40(ScriptWork *base, LightLevelsEvent *event, T6_PrEnt *ctx)
 {
-    ScriptAxisPair *work = SLOT_WORK(ScriptAxisPair, base, ctx, 0);
+    LightLevels *work = SLOT_WORK(LightLevels, base, ctx, 0);
     float first;
     float second;
 
     if (D_006A3BC4 == 0) {
-        if (event->owner == base->frameTime) {
-            work->axis[0].acceleration += event->delta[0][0];
-            work->axis[0].velocity += event->delta[0][1];
-            work->axis[0].position += event->delta[0][2];
-            work->axis[1].acceleration += event->delta[1][0];
-            work->axis[1].velocity += event->delta[1][1];
-            work->axis[1].position += event->delta[1][2];
+        if (event->frameTime == base->frameTime) {
+            work->light.acceleration += event->delta.light.acceleration;
+            work->light.velocity += event->delta.light.velocity;
+            work->light.value += event->delta.light.value;
+            work->base.acceleration += event->delta.base.acceleration;
+            work->base.velocity += event->delta.base.velocity;
+            work->base.value += event->delta.base.value;
         }
-        first = work->axis[0].velocity + work->axis[0].acceleration;
-        second = work->axis[1].velocity + work->axis[1].acceleration;
-        work->axis[0].velocity = first;
-        work->axis[1].velocity = second;
-        work->axis[0].position += first;
-        work->axis[1].position += second;
+        first = work->light.velocity + work->light.acceleration;
+        second = work->base.velocity + work->base.acceleration;
+        work->light.velocity = first;
+        work->base.velocity = second;
+        work->light.value += first;
+        work->base.value += second;
     }
 }
 
-void func_00291C10(char *base, T6_PrEnt *ctx)
+void func_00291C10(ScriptWork *base, T6_PrEnt *ctx)
 {
-    ScriptAxisPair *w = SLOT_WORK(ScriptAxisPair, base, ctx, 0);
+    LightLevels *w = SLOT_WORK(LightLevels, base, ctx, 0);
 
-    w->axis[1].acceleration = w->axis[1].velocity = w->axis[1].position =
-        w->axis[0].acceleration = w->axis[0].velocity = w->axis[0].position = 0.0f;
+    w->base.acceleration = w->base.velocity = w->base.value =
+        w->light.acceleration = w->light.velocity = w->light.value = 0.0f;
 }
-
-typedef struct PointLightWork {
-    u8 pad0[8];
-    float radius;
-    Vec4 *pos;
-    s16 *color;                /* four fixed-point channels, 1.0 = 0x4000 */
-} PointLightWork;
 
 typedef struct ModelLights {
     ScriptWorkRef light[4];
@@ -333,40 +351,38 @@ typedef struct ModelDrawEvent {
 typedef struct ModelScrollEvent {
     s32 frameTime;
     u32 model;
-    float delta[6];
+    ParticleUvMotion delta;
     ModelLights lights;
 } ModelScrollEvent;
 
 /* The three model event handlers have separate entry points for the same light conversion. */
 #define DEFINE_MODEL_LIGHT(name) \
-void name(Vec4 *pos, Vec4 *color, ScriptWorkRef *ref) \
+void name(V2Vec4 *pos, V2Vec4 *color, ScriptWorkRef *ref) \
 { \
     PointLightWork *w; \
+    Vec4 *source; \
     s16 *channels; \
  \
     if (ref->classIndex != 0xFFFFFFFF) { \
         w = scriptWorkRef(ref); \
         channels = w->color; \
-        pos->x = w->pos->x; \
-        pos->y = w->pos->y; \
-        pos->z = w->pos->z; \
-        pos->w = w->radius; \
-        color->x = func_002EC440(func_002EBC70(func_002ED038(channels[0]), 1.0 / 16384)); \
-        color->y = func_002EC440(func_002EBC70(func_002ED038(channels[1]), 1.0 / 16384)); \
-        color->z = func_002EC440(func_002EBC70(func_002ED038(channels[2]), 1.0 / 16384)); \
-        color->w = func_002EC440(func_002EBC70(func_002ED038(channels[3]), 1.0 / 16384)); \
+        source = w->pos; \
+        pos->vec.x = source->x; \
+        pos->vec.y = source->y; \
+        pos->vec.z = source->z; \
+        pos->vec.w = w->radius.value; \
+        color->vec.x = func_002EC440(func_002EBC70(func_002ED038(channels[0]), 1.0 / 16384)); \
+        color->vec.y = func_002EC440(func_002EBC70(func_002ED038(channels[1]), 1.0 / 16384)); \
+        color->vec.z = func_002EC440(func_002EBC70(func_002ED038(channels[2]), 1.0 / 16384)); \
+        color->vec.w = func_002EC440(func_002EBC70(func_002ED038(channels[3]), 1.0 / 16384)); \
     } else { \
-        *(u_long128 *)pos = 0; /* DEBT(CAST): cleared with one quadword store */ \
-        *(u_long128 *)color = 0; /* DEBT(CAST): aligned colour vector clear */ \
-        pos->w = 1.0f; \
+        pos->q = 0; \
+        color->q = 0; \
+        pos->vec.w = 1.0f; \
     } \
 }
 
 DEFINE_MODEL_LIGHT(func_00291C40)
-
-extern Vec4 D_006A3B30[4];
-extern Vec4 D_006A3B70[4];
-
 
 #define PPP_MUL_COL(dst_p, src_p, mng_p) { \
         void *_s = (src_p); \
@@ -392,7 +408,7 @@ void func_00291DA8(ScriptWork *base, ModelEvent *param, T6_PrEnt *ctx)
     if (param->model == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
+    PPP_MUL_COL(draw.color.channel, SLOT_WORK(ParticleColor16, base, ctx, 0), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }
@@ -415,18 +431,18 @@ void func_00291DA8(ScriptWork *base, ModelEvent *param, T6_PrEnt *ctx)
     draw.geometry.tables.normals = base->normals;
     idx = param->lights.levels.classIndex;
     if (idx != 0xFFFFFFFFU) {
-        ScriptAxisPair *p = scriptWorkRef(&param->lights.levels);
-        draw.lightLevel = func_002EC338(func_002EBC70(func_002ED038(p->axis[0].position), 128.0));
-        draw.baseLevel = func_002EC338(func_002EBC70(func_002ED038(p->axis[1].position), 128.0));
-        func_00291C40(&D_006A3B30[0], &D_006A3B70[0], &param->lights.light[0]);
-        func_00291C40(&D_006A3B30[1], &D_006A3B70[1], &param->lights.light[1]);
-        func_00291C40(&D_006A3B30[2], &D_006A3B70[2], &param->lights.light[2]);
-        func_00291C40(&D_006A3B30[3], &D_006A3B70[3], &param->lights.light[3]);
+        LightLevels *p = scriptWorkRef(&param->lights.levels);
+        draw.lightLevel = func_002EC338(func_002EBC70(func_002ED038(p->light.value), 128.0));
+        draw.baseLevel = func_002EC338(func_002EBC70(func_002ED038(p->base.value), 128.0));
+        func_00291C40(&D_006A3B30.rows[0], &D_006A3B70.rows[0], &param->lights.light[0]);
+        func_00291C40(&D_006A3B30.rows[1], &D_006A3B70.rows[1], &param->lights.light[1]);
+        func_00291C40(&D_006A3B30.rows[2], &D_006A3B70.rows[2], &param->lights.light[2]);
+        func_00291C40(&D_006A3B30.rows[3], &D_006A3B70.rows[3], &param->lights.light[3]);
     }
     draw.workBuffer = D_00303550;
     draw.matrix = base->m50;
-    draw.lightColors = D_006A3B70;
-    draw.lightPositions = D_006A3B30;
+    draw.lightColors = D_006A3B70.vectors;
+    draw.lightPositions = D_006A3B30.vectors;
     draw.localMatrix = base->m10;
     draw.packet = D_006A3BCC;
     draw.x0C.word = 0;
@@ -447,7 +463,7 @@ void func_00292170(ScriptWork *base, ModelDrawEvent *param, T6_PrEnt *ctx)
     if (param->model == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
+    PPP_MUL_COL(draw.color.channel, SLOT_WORK(ParticleColor16, base, ctx, 0), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }
@@ -466,13 +482,13 @@ void func_00292170(ScriptWork *base, ModelDrawEvent *param, T6_PrEnt *ctx)
     draw.geometry.tables.normals = base->normals;
     idx = param->lights.levels.classIndex;
     if (idx != 0xFFFFFFFFU) {
-        ScriptAxisPair *p = scriptWorkRef(&param->lights.levels);
-        draw.lightLevel = func_002EC338(func_002EBC70(func_002ED038(p->axis[0].position), 128.0));
-        draw.baseLevel = func_002EC338(func_002EBC70(func_002ED038(p->axis[1].position), 128.0));
-        func_00292008(&D_006A3B30[0], &D_006A3B70[0], &param->lights.light[0]);
-        func_00292008(&D_006A3B30[1], &D_006A3B70[1], &param->lights.light[1]);
-        func_00292008(&D_006A3B30[2], &D_006A3B70[2], &param->lights.light[2]);
-        func_00292008(&D_006A3B30[3], &D_006A3B70[3], &param->lights.light[3]);
+        LightLevels *p = scriptWorkRef(&param->lights.levels);
+        draw.lightLevel = func_002EC338(func_002EBC70(func_002ED038(p->light.value), 128.0));
+        draw.baseLevel = func_002EC338(func_002EBC70(func_002ED038(p->base.value), 128.0));
+        func_00292008(&D_006A3B30.rows[0], &D_006A3B70.rows[0], &param->lights.light[0]);
+        func_00292008(&D_006A3B30.rows[1], &D_006A3B70.rows[1], &param->lights.light[1]);
+        func_00292008(&D_006A3B30.rows[2], &D_006A3B70.rows[2], &param->lights.light[2]);
+        func_00292008(&D_006A3B30.rows[3], &D_006A3B70.rows[3], &param->lights.light[3]);
     }
     draw.x0C.word = 0;
     draw.uv.packed = 0;
@@ -480,18 +496,18 @@ void func_00292170(ScriptWork *base, ModelDrawEvent *param, T6_PrEnt *ctx)
     draw.workBuffer = D_00303550;
     draw.matrix = base->m50;
     draw.x44 = base->m50;
-    draw.lightColors = D_006A3B70;
-    draw.lightPositions = D_006A3B30;
+    draw.lightColors = D_006A3B70.vectors;
+    draw.lightPositions = D_006A3B30.vectors;
     draw.localMatrix = base->m10;
     draw.packet = D_006A3BCC;
     D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
 }
 
-void func_002923C0(char *base, T6_PrEnt *ctx)
+void func_002923C0(ScriptWork *base, T6_PrEnt *ctx)
 {
-    Wkf0f4f8fCf10f14 *w = SLOT_WORK(Wkf0f4f8fCf10f14, base, ctx, 2);
+    ParticleUvMotion *w = SLOT_WORK(ParticleUvMotion, base, ctx, 2);
 
-    w->f0 = w->f4 = w->f8 = w->fC = w->f10 = w->f14 = 0.0f;
+    w->u = w->vu = w->au = w->v = w->vv = w->av = 0.0f;
 }
 
 DEFINE_MODEL_LIGHT(func_002923F0)
@@ -500,28 +516,28 @@ DEFINE_MODEL_LIGHT(func_002923F0)
 void func_00292558(ScriptWork *base, ModelScrollEvent *param, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
-    float *work = SLOT_WORK(float, base, ctx, 2);
+    ParticleUvMotion *work = SLOT_WORK(ParticleUvMotion, base, ctx, 2);
     OmdH *mdl;
     u32 idx;
 
     if (D_006A3BC4 == 0) {
-        work[1] += work[2];
-        work[4] += work[5];
-        work[0] += work[1];
-        work[3] += work[4];
+        work->vu += work->au;
+        work->vv += work->av;
+        work->u += work->vu;
+        work->v += work->vv;
         if (param->frameTime == base->frameTime) {
-            work[0] += param->delta[0];
-            work[1] += param->delta[1];
-            work[2] += param->delta[2];
-            work[3] += param->delta[3];
-            work[4] += param->delta[4];
-            work[5] += param->delta[5];
+            work->u += param->delta.u;
+            work->vu += param->delta.vu;
+            work->au += param->delta.au;
+            work->v += param->delta.v;
+            work->vv += param->delta.vv;
+            work->av += param->delta.av;
         }
     }
     if (param->model == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
+    PPP_MUL_COL(draw.color.channel, SLOT_WORK(ParticleColor16, base, ctx, 0), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }
@@ -544,20 +560,20 @@ void func_00292558(ScriptWork *base, ModelScrollEvent *param, T6_PrEnt *ctx)
     draw.geometry.tables.normals = base->normals;
     idx = param->lights.levels.classIndex;
     if (idx != 0xFFFFFFFFU) {
-        ScriptAxisPair *p = scriptWorkRef(&param->lights.levels);
-        draw.lightLevel = func_002EC338(func_002EBC70(func_002ED038(p->axis[0].position), 128.0));
-        draw.baseLevel = func_002EC338(func_002EBC70(func_002ED038(p->axis[1].position), 128.0));
-        func_002923F0(&D_006A3B30[0], &D_006A3B70[0], &param->lights.light[0]);
-        func_002923F0(&D_006A3B30[1], &D_006A3B70[1], &param->lights.light[1]);
-        func_002923F0(&D_006A3B30[2], &D_006A3B70[2], &param->lights.light[2]);
-        func_002923F0(&D_006A3B30[3], &D_006A3B70[3], &param->lights.light[3]);
+        LightLevels *p = scriptWorkRef(&param->lights.levels);
+        draw.lightLevel = func_002EC338(func_002EBC70(func_002ED038(p->light.value), 128.0));
+        draw.baseLevel = func_002EC338(func_002EBC70(func_002ED038(p->base.value), 128.0));
+        func_002923F0(&D_006A3B30.rows[0], &D_006A3B70.rows[0], &param->lights.light[0]);
+        func_002923F0(&D_006A3B30.rows[1], &D_006A3B70.rows[1], &param->lights.light[1]);
+        func_002923F0(&D_006A3B30.rows[2], &D_006A3B70.rows[2], &param->lights.light[2]);
+        func_002923F0(&D_006A3B30.rows[3], &D_006A3B70.rows[3], &param->lights.light[3]);
     }
     draw.workBuffer = D_00303550;
     draw.matrix = base->m50;
-    draw.lightColors = D_006A3B70;
-    draw.uv.offset.u = (s32)(work[0] * 65536.0f);
-    draw.lightPositions = D_006A3B30;
-    draw.uv.offset.v = (s32)(work[3] * 65536.0f);
+    draw.lightColors = D_006A3B70.vectors;
+    draw.uv.offset.u = (s32)(work->u * 65536.0f);
+    draw.lightPositions = D_006A3B30.vectors;
+    draw.uv.offset.v = (s32)(work->v * 65536.0f);
     draw.localMatrix = base->m10;
     draw.packet = D_006A3BCC;
     draw.x0C.word = 0;
@@ -566,11 +582,11 @@ void func_00292558(ScriptWork *base, ModelScrollEvent *param, T6_PrEnt *ctx)
     D_006A3BCC = op1_md_draw((OmdH *)mdl, &draw);
 }
 
-void func_00292880(char *base, T6_PrEnt *ctx) {
-    Wkh0h2 *w = SLOT_WORK(Wkh0h2, base, ctx, 0);
+void func_00292880(ScriptWork *base, T6_PrEnt *ctx) {
+    ParticleFrameCursor *w = SLOT_WORK(ParticleFrameCursor, base, ctx, 0);
 
-    w->h2 = 0;
-    w->h0 = 0;
+    w->frame.word = 0;
+    w->elapsed = 0;
 }
 
 void func_002928A0(ScriptWork *base, ScriptWorkRef *param, float *out)
@@ -606,7 +622,7 @@ void func_002928A0(ScriptWork *base, ScriptWorkRef *param, float *out)
     VU0_OP("vwaitq");
     VU0_OP("vaddq.x $vf10, $vf0, Q");
     VU0_QMFC2_NI(dist, 10);
-    r = src->radius;
+    r = src->radius.value;
     if (r < dist) {
         dist = (r / dist) * (1.0 / 64.0);
         out[0] += (float)col[0] * dist;
@@ -620,11 +636,6 @@ void func_002928A0(ScriptWork *base, ScriptWorkRef *param, float *out)
         out[3] += (float)col[3] * (1.0 / 64.0);
     }
 }
-
-typedef struct {
-    u16 time;
-    u16 frame;
-} Wk292B20;
 
 #define MUL_COL_292B20(dst, src, mng) \
     { \
@@ -657,7 +668,7 @@ void func_00292B20(ScriptWork *base, ShapeLightEvent *param, T6_PrEnt *ctx)
         float f[4];
         u_long128 q;
     } col;
-    Wk292B20 *w = SLOT_WORK(Wk292B20, base, ctx, 0);
+    ParticleFrameCursor *w = SLOT_WORK(ParticleFrameCursor, base, ctx, 0);
     s16 *colSrc = SLOT_WORK(s16, base, ctx, 1);
     ShapeAnimation *hdr;
     ShapeFrame *key;
@@ -669,9 +680,9 @@ void func_00292B20(ScriptWork *base, ShapeLightEvent *param, T6_PrEnt *ctx)
     {
         u32 idx = param->lights.levels.classIndex;
         if (idx != 0xFFFFFFFFU) {
-            ScriptAxisPair *ref = scriptWorkRef(&param->lights.levels);
-            u32 lightLevel = (u8)(u32)(ref->axis[0].position * 128.0);
-            u32 baseLevel = (u8)(u32)(ref->axis[1].position * 128.0);
+            LightLevels *ref = scriptWorkRef(&param->lights.levels);
+            u32 lightLevel = (u8)(u32)(ref->light.value * 128.0);
+            u32 baseLevel = (u8)(u32)(ref->base.value * 128.0);
             s32 c;
             T6_ColMgr *mng;
 
@@ -707,32 +718,32 @@ void func_00292B20(ScriptWork *base, ShapeLightEvent *param, T6_PrEnt *ctx)
         shapeWork.draw.matrix = shapeWork.draw.secondMatrix = base->m50;
         shapeWork.draw.flags = 0x80;
         hdr = *entry;
-        key = &hdr->frames[w->frame];
+        key = &hdr->frames[w->frame.word];
         ofs = key->offset;
         shapeWork.draw.packet = D_006A3BCC;
         D_006A3BCC = func_002CD590((u8 *)hdr + ofs, &shapeWork.draw);
     }
     if (D_006A3BC4 == 0) {
-        w->time += param->step;
-        if (w->time >= key->duration) {
+        w->elapsed += param->step;
+        if (w->elapsed >= key->duration) {
             u16 prev;
-            w->time -= key->duration;
-            prev = w->frame;
-            w->frame++;
-            if (w->frame >= hdr->packetCount) {
+            w->elapsed -= key->duration;
+            prev = w->frame.word;
+            w->frame.word++;
+            if (w->frame.word >= hdr->packetCount) {
                 if (key->flags & 0x80) {
-                    w->frame = 0;
-                    w->time = 0;
+                    w->frame.word = 0;
+                    w->elapsed = 0;
                 } else {
-                    w->frame = prev;
-                    w->time = 0;
+                    w->frame.word = prev;
+                    w->elapsed = 0;
                 }
             }
         }
     }
 }
 
-void func_00292E70(float *a0, float *a1, ScriptWorkRef *ref) {
+void func_00292E70(V2Vec4 *position, V2Vec4 *color, ScriptWorkRef *ref) {
     u32 idx = ref->classIndex;
     if (idx != 0xFFFFFFFFU) {
         float sp00[4];
@@ -744,44 +755,44 @@ void func_00292E70(float *a0, float *a1, ScriptWorkRef *ref) {
         sp00[1] = src->y;
         sp00[2] = src->z;
         sp00[3] = 1.0f;
-        func_002DCE08((void *)a0, (void *)&D_006A3930, (void *)sp00);
-        a0[3] = p->radius * mng->pose.scale[0];
-        a1[0] = (float)((double)(float)s[0] * (1.0 / 16384.0));
-        a1[1] = (float)((double)(float)s[1] * (1.0 / 16384.0));
-        a1[2] = (float)((double)(float)s[2] * (1.0 / 16384.0));
-        a1[3] = (float)((double)(float)s[3] * (1.0 / 16384.0));
+        func_002DCE08(position->f, &D_006A3930, sp00);
+        position->f[3] = p->radius.value * mng->pose.scale[0];
+        color->f[0] = (float)((double)(float)s[0] * (1.0 / 16384.0));
+        color->f[1] = (float)((double)(float)s[1] * (1.0 / 16384.0));
+        color->f[2] = (float)((double)(float)s[2] * (1.0 / 16384.0));
+        color->f[3] = (float)((double)(float)s[3] * (1.0 / 16384.0));
     } else {
-        *(u_long128 *)a0 = 0;
-        *(u_long128 *)a1 = 0;
-        a0[3] = 1.0f;
+        position->q = 0;
+        color->q = 0;
+        position->f[3] = 1.0f;
     }
 }
 
 typedef struct {
-    float color[4][4];
-    float pos[4][4];
+    V2Vec4 color[4];
+    V2Vec4 pos[4];
     s32 enabled;
     u32 pad84;
     u8 lightLevel;
     u8 baseLevel;
-} Ppp3010Work;
+} ModelLightWork;
 
-void func_00293010(u8 *arg0, ModelEvent *arg1, T6_PrEnt *arg2) {
-    ScriptAxisPair *s0;
-    Ppp3010Work *s2;
+void func_00293010(ScriptWork *base, ModelEvent *event, T6_PrEnt *ctx) {
+    LightLevels *levels;
+    ModelLightWork *work;
     s32 idx;
 
-    idx = arg1->lights.levels.classIndex;
+    idx = event->lights.levels.classIndex;
     if (idx != 0xFFFFFFFF) {
-        s2 = SLOT_WORK(Ppp3010Work, arg0, arg2, 0);
-        if (s2->enabled != 0) {
-            s0 = scriptWorkRef(&arg1->lights.levels);
-            s2->lightLevel = func_002EC338(func_002EBC70(func_002ED038(s0->axis[0].position), 128.0));
-            s2->baseLevel = func_002EC338(func_002EBC70(func_002ED038(s0->axis[1].position), 128.0));
-            func_00292E70(s2->pos[0], s2->color[0], &arg1->lights.light[0]);
-            func_00292E70(s2->pos[1], s2->color[1], &arg1->lights.light[1]);
-            func_00292E70(s2->pos[2], s2->color[2], &arg1->lights.light[2]);
-            func_00292E70(s2->pos[3], s2->color[3], &arg1->lights.light[3]);
+        work = SLOT_WORK(ModelLightWork, base, ctx, 0);
+        if (work->enabled != 0) {
+            levels = scriptWorkRef(&event->lights.levels);
+            work->lightLevel = func_002EC338(func_002EBC70(func_002ED038(levels->light.value), 128.0));
+            work->baseLevel = func_002EC338(func_002EBC70(func_002ED038(levels->base.value), 128.0));
+            func_00292E70(&work->pos[0], &work->color[0], &event->lights.light[0]);
+            func_00292E70(&work->pos[1], &work->color[1], &event->lights.light[1]);
+            func_00292E70(&work->pos[2], &work->color[2], &event->lights.light[2]);
+            func_00292E70(&work->pos[3], &work->color[3], &event->lights.light[3]);
         }
     }
 }

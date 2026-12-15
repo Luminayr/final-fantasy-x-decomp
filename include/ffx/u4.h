@@ -44,15 +44,6 @@ typedef struct WkfCw1C {
 
 
 
-typedef struct Wkf0f4f8fCf10f14 {
-    float f0;
-    float f4;
-    float f8;
-    float fC;
-    float f10;
-    float f14;
-} Wkf0f4f8fCf10f14;
-
 extern char D_005745E0[]; /* printf format of func_00293FD8/op_dvd_debug_print2 */
 
 

@@ -4,6 +4,15 @@
 #include "ffx/types.h"
 #include "ffx/mdc_model.h"
 
+/* Draw requests consume four rows. Light setup clears an absent row in one store. */
+typedef union ModelLightTable {
+    Vec4 vectors[4];
+    V2Vec4 rows[4];
+} ModelLightTable;
+
+extern ModelLightTable D_006A3B30;
+extern ModelLightTable D_006A3B70;
+
 u8 *op1_mdc_draw(MdcHdr *mdc, OpMdDrawReq *req, void *model, void *local, void *camera);
 void func_002B0228(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, ScriptSub *sub, const s16 *args);
 void func_002B0400(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, ScriptSub *sub, const s16 *args);
