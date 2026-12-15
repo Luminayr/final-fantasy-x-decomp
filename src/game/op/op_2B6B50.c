@@ -929,6 +929,34 @@ static inline u32 modelPacketWord(const u8 *scratch)
     return *(const u32 *)(scratch + offsetof(ModelRenderScratch, state.request.packet));
 }
 
+/* Shared setup helpers for the duplicated OMD model renderer paths. */
+#define OP_MD_SETUP_COLOR_SPECULAR(reqBuf, spr2) \
+    { \
+        register u32 col __asm__("$6") = (reqBuf)->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */ \
+        OP_MD_UNPACK_COLOR(col); \
+    } \
+    OP_MD_STORE_COLOR(spr2); \
+    { \
+        register u32 *specPtr __asm__("$7") = &(reqBuf)->specular; /* DEBT(REG): unpack the specular word through the original argument register. */ \
+        OP_MD_UNPACK_SPECULAR(specPtr, spr2); \
+    }
+
+#define OP_MD_ENV_UV_SCROLL_KICK_FROM_REQ(spr2, texTab, reqBuf) \
+    { \
+        register u32 scrollU __asm__("$9") = opUvOffset(&(reqBuf)->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */ \
+        register u32 scrollV __asm__("$8") = opUvOffset(&(reqBuf)->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */ \
+        OP_MD_ENV_UV_SCROLL_AND_KICK(spr2, texTab, scrollU, scrollV); \
+    }
+
+#define OP_MD_ADD_STAT_S8(field, cnt) \
+    { \
+        register OpDrawStats *st __asm__("$8") = &D_006F2E60; /* DEBT(REG): retain the counter base in $8 during primitive setup. */ \
+        s32 c = st->field; \
+        st->field = c + (cnt); \
+    }
+
+#define OP_MD_KEEP_PTBYTE(v) __asm__ volatile("" : "+r"(v)) /* DEBT(ORDER): keep sll in b next_prim delay slot */
+
 /* Types 0x10, 0x20 and 0x22 skip two quadwords before the records.
  * Only the 0x22 path reads the extra TEX0 and primitive data here. */
 typedef struct {
@@ -995,15 +1023,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
         OP_MD_RESOLVE_GEOMETRY(reqBuf, omd, points);
     }
 
-    {
-        register u32 col __asm__("$6") = reqBuf->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */
-        OP_MD_UNPACK_COLOR(col);
-    }
-    OP_MD_STORE_COLOR(spr2);
-    {
-        register u32 *specPtr __asm__("$7") = &reqBuf->specular; /* DEBT(REG): unpack the specular word through the original argument register. */
-        OP_MD_UNPACK_SPECULAR(specPtr, spr2);
-    }
+    OP_MD_SETUP_COLOR_SPECULAR(reqBuf, spr2);
 
     {
         s32 vc = omd->vc;
@@ -1235,7 +1255,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
                 goto tail_0;
             }
             OP_MD_RESTORE_S012(spr2);
-            __asm__ volatile("" : "+r"(ptByte)); /* DEBT(ORDER): keep sll in b next_prim delay slot */
+            OP_MD_KEEP_PTBYTE(ptByte);
             goto next_prim;
 
         lit_tri_untex:
@@ -1250,7 +1270,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
                 goto tail_2;
             }
             OP_MD_RESTORE_S012(spr2);
-            __asm__ volatile("" : "+r"(ptByte)); /* DEBT(ORDER): keep sll in b next_prim delay slot */
+            OP_MD_KEEP_PTBYTE(ptByte);
             goto next_prim;
 
         lit_tri_tex:
@@ -1265,7 +1285,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
                 goto tail_4;
             }
             OP_MD_RESTORE_S012(spr2);
-            __asm__ volatile("" : "+r"(ptByte)); /* DEBT(ORDER): keep sll in b next_prim delay slot */
+            OP_MD_KEEP_PTBYTE(ptByte);
             goto next_prim;
 
         lit_quad_untex:
@@ -1280,7 +1300,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
                 goto tail_6;
             }
             OP_MD_RESTORE_S012(spr2);
-            __asm__ volatile("" : "+r"(ptByte)); /* DEBT(ORDER): keep sll in b next_prim delay slot */
+            OP_MD_KEEP_PTBYTE(ptByte);
             goto next_prim;
 
         lit_quad_tex:
@@ -1374,15 +1394,7 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
         OP_MD_RESOLVE_GEOMETRY(reqBuf, omd, points);
     }
 
-    {
-        register u32 col __asm__("$6") = reqBuf->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */
-        OP_MD_UNPACK_COLOR(col);
-    }
-    OP_MD_STORE_COLOR(spr2);
-    {
-        register u32 *specPtr __asm__("$7") = &reqBuf->specular; /* DEBT(REG): unpack the specular word through the original argument register. */
-        OP_MD_UNPACK_SPECULAR(specPtr, spr2);
-    }
+    OP_MD_SETUP_COLOR_SPECULAR(reqBuf, spr2);
 
     {
         register u8 *vb __asm__("$13") = reqBuf->workBuffer;
@@ -1550,7 +1562,7 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
             do {
             } while (*(volatile u32 *)0x1000D000 & 0x100);
             OP_MD_RESTORE_S012(spr2);
-            __asm__("" : "+r"(ptByte)); /* DEBT(ORDER): keep sll in b next_prim delay slot */
+            OP_MD_KEEP_PTBYTE(ptByte);
             ptShift = (s32)ptByte << 24;
             goto next_prim;
 
@@ -1558,7 +1570,7 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
             do {
             } while (*(volatile u32 *)0x1000D000 & 0x100);
             OP_MD_RESTORE_S012(spr2);
-            __asm__("" : "+r"(ptByte)); /* DEBT(ORDER): keep sll in b next_prim delay slot */
+            OP_MD_KEEP_PTBYTE(ptByte);
             ptShift = (s32)ptByte << 24;
             goto next_prim;
 
@@ -1566,7 +1578,7 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
             do {
             } while (*(volatile u32 *)0x1000D000 & 0x100);
             OP_MD_RESTORE_S012(spr2);
-            __asm__("" : "+r"(ptByte)); /* DEBT(ORDER): keep sll in b next_prim delay slot */
+            OP_MD_KEEP_PTBYTE(ptByte);
             ptShift = (s32)ptByte << 24;
             goto next_prim;
 
@@ -1574,7 +1586,7 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
             do {
             } while (*(volatile u32 *)0x1000D000 & 0x100);
             OP_MD_RESTORE_S012(spr2);
-            __asm__("" : "+r"(ptByte)); /* DEBT(ORDER): keep sll in b next_prim delay slot */
+            OP_MD_KEEP_PTBYTE(ptByte);
             ptShift = (s32)ptByte << 24;
             goto next_prim;
 
@@ -1626,15 +1638,7 @@ u8 *func_002BCB60(OmdH *model, OpMdDrawReq *req)
     reqBuf = func_002B73D8(omd, reqBuf, spr);
     MMI_SQ_ZERO(0x1E0, spr2);
 
-    {
-        register u32 col __asm__("$6") = reqBuf->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */
-        OP_MD_UNPACK_COLOR(col);
-    }
-    OP_MD_STORE_COLOR(spr2);
-    {
-        register u32 *specPtr __asm__("$7") = &reqBuf->specular; /* DEBT(REG): unpack the specular word through the original argument register. */
-        OP_MD_UNPACK_SPECULAR(specPtr, spr2);
-    }
+    OP_MD_SETUP_COLOR_SPECULAR(reqBuf, spr2);
 
     {
         register s32 vc __asm__("$2") = omd->vc;
@@ -1789,11 +1793,7 @@ next_prim:
             ((volatile ModelRenderScratch *)spr)->primitiveTag.registers = reglist;
             texTab = D_003F3900;
             MODEL_DRAW(spr)->tex0.words[1] = *(volatile u32 *)((u8 *)prim + offsetof(OmdPrimH, tex0.words[1])) + paletteBase; /* DEBT(ORDER): keep lw 0xC after sd 0x1F8 */
-            {
-                register u32 scrollU __asm__("$9") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
-                register u32 scrollV __asm__("$8") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
-                OP_MD_ENV_UV_SCROLL_AND_KICK(spr2, texTab, scrollU, scrollV);
-            }
+            OP_MD_ENV_UV_SCROLL_KICK_FROM_REQ(spr2, texTab, reqBuf);
         }
         {
             register OpDrawStats *st __asm__("$8"); /* DEBT(REG): retain the counter base in $8 during primitive setup. */
@@ -1869,11 +1869,7 @@ next_prim:
             ((volatile ModelRenderScratch *)spr)->primitiveTag.registers = reglist;
             texTab = D_003F3900;
             MODEL_DRAW(spr)->tex0.words[1] = *(volatile u32 *)((u8 *)prim + offsetof(OmdPrimH, tex0.words[1])) + paletteBase; /* DEBT(ORDER): keep lw 0xC after sd 0x1F8 */
-            {
-                register u32 scrollU __asm__("$9") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
-                register u32 scrollV __asm__("$8") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
-                OP_MD_ENV_UV_SCROLL_AND_KICK(spr2, texTab, scrollU, scrollV);
-            }
+            OP_MD_ENV_UV_SCROLL_KICK_FROM_REQ(spr2, texTab, reqBuf);
         }
         {
             s32 c;
@@ -2068,15 +2064,7 @@ u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
         reqBuf->geometry.tables.normals = np;
     }
 
-    {
-        register u32 col __asm__("$6") = reqBuf->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */
-        OP_MD_UNPACK_COLOR(col);
-    }
-    OP_MD_STORE_COLOR(spr2);
-    {
-        register u32 *specPtr __asm__("$7") = &reqBuf->specular; /* DEBT(REG): unpack the specular word through the original argument register. */
-        OP_MD_UNPACK_SPECULAR(specPtr, spr2);
-    }
+    OP_MD_SETUP_COLOR_SPECULAR(reqBuf, spr2);
 
     {
         u8 *vb = reqBuf->workBuffer;
@@ -2151,11 +2139,7 @@ next_prim:
         }
         OP_MD_KICK_STATE(spr2);
         count = prim->pc;
-        {
-            register OpDrawStats *st __asm__("$8") = &D_006F2E60; /* DEBT(REG): retain the counter base in $8 during primitive setup. */
-            s32 c = st->submittedTriangles;
-            st->submittedTriangles = c + count;
-        }
+        OP_MD_ADD_STAT_S8(submittedTriangles, count);
         prim++;
         OP_MD_DRAW_FOG_TRI_UNTEX(prim, count, spr2, vtxBuf, fogBuf);
         goto next_prim;
@@ -2167,16 +2151,10 @@ next_prim:
         MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
         {
             register u32 *texTab __asm__("$19") = D_003F3900;
-            register u32 scrollU __asm__("$9") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
-            register u32 scrollV __asm__("$8") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
-            OP_MD_ENV_UV_SCROLL_AND_KICK(spr2, texTab, scrollU, scrollV);
+            OP_MD_ENV_UV_SCROLL_KICK_FROM_REQ(spr2, texTab, reqBuf);
         }
         count = prim->pc;
-        {
-            register OpDrawStats *st __asm__("$8") = &D_006F2E60; /* DEBT(REG): retain the counter base in $8 during primitive setup. */
-            s32 c = st->submittedTriangles;
-            st->submittedTriangles = c + count;
-        }
+        OP_MD_ADD_STAT_S8(submittedTriangles, count);
         prim++;
         OP_MD_DRAW_FOG_TRI_TEX(prim, count, spr2, vtxBuf, fogBuf);
         goto next_prim;
@@ -2206,9 +2184,7 @@ next_prim:
         MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
         {
             register u32 *texTab __asm__("$19") = D_003F3900;
-            register u32 scrollU __asm__("$9") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
-            register u32 scrollV __asm__("$8") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
-            OP_MD_ENV_UV_SCROLL_AND_KICK(spr2, texTab, scrollU, scrollV);
+            OP_MD_ENV_UV_SCROLL_KICK_FROM_REQ(spr2, texTab, reqBuf);
         }
         count = prim->pc;
         {
@@ -2537,11 +2513,7 @@ next_prim:
             ((volatile ModelRenderScratch *)spr)->clipTag.registers = reglist;
             MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + paletteBase;
             ((volatile ModelRenderScratch *)spr)->primitiveTag.registers = reglist;
-            {
-                register u32 scrollU __asm__("$9") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
-                register u32 scrollV __asm__("$8") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
-                OP_MD_ENV_UV_SCROLL_AND_KICK(spr2, texTab, scrollU, scrollV);
-            }
+            OP_MD_ENV_UV_SCROLL_KICK_FROM_REQ(spr2, texTab, reqBuf);
         }
         count = prim->pc;
         {
@@ -2602,11 +2574,7 @@ next_prim:
             ((volatile ModelRenderScratch *)spr)->clipTag.registers = reglist;
             MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + paletteBase;
             ((volatile ModelRenderScratch *)spr)->primitiveTag.registers = reglist;
-            {
-                register u32 scrollU __asm__("$9") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
-                register u32 scrollV __asm__("$8") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
-                OP_MD_ENV_UV_SCROLL_AND_KICK(spr2, texTab, scrollU, scrollV);
-            }
+            OP_MD_ENV_UV_SCROLL_KICK_FROM_REQ(spr2, texTab, reqBuf);
         }
         count = prim->pc;
         {
@@ -2690,15 +2658,7 @@ u8 *op_md_one8(OmdH *omdArg, OpMdDrawReq *reqArg)
         OP_MD_RESOLVE_GEOMETRY(reqBuf, omd, points);
     }
 
-    {
-        register u32 col __asm__("$6") = reqBuf->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */
-        OP_MD_UNPACK_COLOR(col);
-    }
-    OP_MD_STORE_COLOR(spr2);
-    {
-        register u32 *specPtr __asm__("$7") = &reqBuf->specular; /* DEBT(REG): unpack the specular word through the original argument register. */
-        OP_MD_UNPACK_SPECULAR(specPtr, spr2);
-    }
+    OP_MD_SETUP_COLOR_SPECULAR(reqBuf, spr2);
 
     {
         register s32 vc __asm__("$2") = omd->vc;
@@ -2990,15 +2950,7 @@ u8 *op_md_one8_fog(OmdH *omdArg, OpMdDrawReq *reqArg)
         OP_MD_RESOLVE_GEOMETRY(reqBuf, omd, points);
     }
 
-    {
-        register u32 col __asm__("$6") = reqBuf->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */
-        OP_MD_UNPACK_COLOR(col);
-    }
-    OP_MD_STORE_COLOR(spr2);
-    {
-        register u32 *specPtr __asm__("$7") = &reqBuf->specular; /* DEBT(REG): unpack the specular word through the original argument register. */
-        OP_MD_UNPACK_SPECULAR(specPtr, spr2);
-    }
+    OP_MD_SETUP_COLOR_SPECULAR(reqBuf, spr2);
 
     {
         register u8 *vb __asm__("$13") = reqBuf->workBuffer;
@@ -3434,11 +3386,7 @@ next_prim:
             OP_MD_ENV_UV_SCROLL_AND_KICK(spr, texTab, scrollU, scrollV);
         }
         count = prim->pc;
-        {
-            register OpDrawStats *st __asm__("$8") = &D_006F2E60; /* DEBT(REG): retain the counter base in $8 during primitive setup. */
-            s32 c = st->submittedTriangles;
-            st->submittedTriangles = c + count;
-        }
+        OP_MD_ADD_STAT_S8(submittedTriangles, count);
         prim++;
         OP_MD_DRAW_ENV_TRI_VCOL(prim, count, spr, vtxBuf, normBuf);
         goto next_prim;
@@ -3475,11 +3423,7 @@ next_prim:
             OP_MD_ENV_UV_SCROLL_AND_KICK(spr, texTab, scrollU, scrollV);
         }
         count = prim->pc;
-        {
-            register OpDrawStats *st __asm__("$8") = &D_006F2E60; /* DEBT(REG): retain the counter base in $8 during primitive setup. */
-            s32 c = st->submittedTriangles;
-            st->submittedTriangles = c + count;
-        }
+        OP_MD_ADD_STAT_S8(submittedTriangles, count);
         prim += sizeof(OmdExtendedGroup) / sizeof(*prim);
         OP_MD_DRAW_ENV_TRI_FLAT(prim, count, spr, vtxBuf, normBuf);
         goto next_prim;
@@ -3548,15 +3492,7 @@ u8 *func_002CBCC0(OmdH *omdArg, OpMdDrawReq *reqArg, s32 zValArg, u32 alphaRegAr
     reqBuf = func_002B73D8(omd, reqBuf, spr);
     MMI_SQ_ZERO(0x1E0, spr2);
 
-    {
-        register u32 col __asm__("$6") = reqBuf->color.packed; /* DEBT(REG): feed the VU0 color unpack from the original register. */
-        OP_MD_UNPACK_COLOR(col);
-    }
-    OP_MD_STORE_COLOR(spr2);
-    {
-        register u32 *specPtr __asm__("$7") = &reqBuf->specular; /* DEBT(REG): unpack the specular word through the original argument register. */
-        OP_MD_UNPACK_SPECULAR(specPtr, spr2);
-    }
+    OP_MD_SETUP_COLOR_SPECULAR(reqBuf, spr2);
 
     {
         register s32 vc __asm__("$3") = omd->vc;
@@ -3669,11 +3605,7 @@ next_prim:
         }
         OP_MD_KICK_STATE(spr2);
         count = prim->pc;
-        {
-            register OpDrawStats *st __asm__("$8") = &D_006F2E60; /* DEBT(REG): retain the counter base in $8 during primitive setup. */
-            s32 c = st->submittedTriangles;
-            st->submittedTriangles = c + count;
-        }
+        OP_MD_ADD_STAT_S8(submittedTriangles, count);
         prim++;
         OP_MD_DRAW_SHADOW_TRI_UNTEX(prim, count, spr2, vtxBuf);
         goto next_prim;
@@ -3685,16 +3617,10 @@ next_prim:
         MODEL_DRAW(spr)->tex0.words[1] = MODEL_TEX0_WORDS(prim)[1] + (opTextureBase(&reqBuf->textureOffsets.base.palette) << 5);
         {
             register u32 *texTab __asm__("$19") = D_003F3900;
-            register u32 scrollU __asm__("$9") = opUvOffset(&reqBuf->uv.offset.u); /* DEBT(REG): preserve the UV input register across packet stores. */
-            register u32 scrollV __asm__("$8") = opUvOffset(&reqBuf->uv.offset.v); /* DEBT(REG): preserve the UV input register across packet stores. */
-            OP_MD_ENV_UV_SCROLL_AND_KICK(spr2, texTab, scrollU, scrollV);
+            OP_MD_ENV_UV_SCROLL_KICK_FROM_REQ(spr2, texTab, reqBuf);
         }
         count = prim->pc;
-        {
-            register OpDrawStats *st __asm__("$8") = &D_006F2E60; /* DEBT(REG): retain the counter base in $8 during primitive setup. */
-            s32 c = st->submittedTriangles;
-            st->submittedTriangles = c + count;
-        }
+        OP_MD_ADD_STAT_S8(submittedTriangles, count);
         prim++;
         OP_MD_DRAW_SHADOW_TRI_TEX(prim, count, spr2, vtxBuf);
         goto next_prim;
