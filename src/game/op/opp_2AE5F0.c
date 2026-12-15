@@ -213,7 +213,7 @@ OppCmdColorStep *opp_anmm_rgba3(ScriptThread *o, OpusPool *b, OppCmdColorStep *p
     if (diff < 0) {
         diff = -diff;
     }
-    o->f210 = diff / (u8)step;
+    o->yieldTicks = diff / (u8)step;
     return p + 1;
 }
 

@@ -48,7 +48,7 @@ u16 *func_0029DC40(ScriptThread *th, u16 *pc)
         break;
     case 4:
         if (t->flags & mask) {
-            th->f210 = 1;
+            th->yieldTicks = 1;
         } else {
             pc += 2;
         }
@@ -57,7 +57,7 @@ u16 *func_0029DC40(ScriptThread *th, u16 *pc)
         if (t->flags & mask) {
             pc += 2;
         } else {
-            th->f210 = 1;
+            th->yieldTicks = 1;
         }
         break;
     case 6:
@@ -102,7 +102,7 @@ u16 *func_0029DD98(ScriptThread *th, u16 *pc)
         break;
     case 4:
         if (sub->hB0 & mask) {
-            th->f210 = 1;
+            th->yieldTicks = 1;
         } else {
             pc += 2;
         }
@@ -111,7 +111,7 @@ u16 *func_0029DD98(ScriptThread *th, u16 *pc)
         if (sub->hB0 & mask) {
             pc += 2;
         } else {
-            th->f210 = 1;
+            th->yieldTicks = 1;
         }
         break;
     case 6:
@@ -156,7 +156,7 @@ u16 *func_0029DED8(ScriptThread *th, u16 *pc)
         break;
     case 4:
         if (sub->hB0 & mask) {
-            th->f210 = 1;
+            th->yieldTicks = 1;
         } else {
             pc += 3;
         }
@@ -165,7 +165,7 @@ u16 *func_0029DED8(ScriptThread *th, u16 *pc)
         if (sub->hB0 & mask) {
             pc += 3;
         } else {
-            th->f210 = 1;
+            th->yieldTicks = 1;
         }
         break;
     case 6:
@@ -209,14 +209,14 @@ u16 *func_0029E030(ScriptThread *th, u16 *pc)
         break;
     case 4:
         if (e->flags & mask) {
-            th->f210 = 1;
+            th->yieldTicks = 1;
         } else {
             pc += 3;
         }
         break;
     case 5:
         if (!(e->flags & mask)) {
-            th->f210 = 1;
+            th->yieldTicks = 1;
         } else {
             pc += 3;
         }
@@ -270,14 +270,14 @@ u16 *opu_level(ScriptThread *th, u16 *pc)
         break;
     case 0x4000:
         if ((u16)level == val) {
-            th->f210 = 1;
+            th->yieldTicks = 1;
         } else {
             pc += 2;
         }
         break;
     case 0x5000:
         if ((u16)level != val) {
-            th->f210 = 1;
+            th->yieldTicks = 1;
         } else {
             pc += 2;
         }
@@ -302,7 +302,7 @@ u16 *opu_level(ScriptThread *th, u16 *pc)
         break;
     case 0xA000:
         if (sig & val) {
-            th->f210 = 1;
+            th->yieldTicks = 1;
         } else {
             pc += 2;
         }
@@ -311,7 +311,7 @@ u16 *opu_level(ScriptThread *th, u16 *pc)
         if (sig & val) {
             pc += 2;
         } else {
-            th->f210 = 1;
+            th->yieldTicks = 1;
         }
         break;
     }
@@ -329,51 +329,32 @@ void opu_vran_256(void) {
 
 INCLUDE_HASM("game/op/opu/opu_29DC40", func_0029E6F0);
 
-typedef struct OpuSubClear {
-    u8 pad00[0x30];
-    s64 q30;
-    s32 w38;
-    s32 w3C;
-    s64 q40;
-    s32 w48;
-    s32 w4C;
-    s64 q50;
-    s32 w58;
-    s32 w5C;
-    s64 q60;
-    s32 w68;
-    s32 w6C;
-    s64 q70;
-    s32 w78;
-    s32 w7C;
-    s64 q80;
-    s32 w88;
-    s32 w8C;
-    u8 pad90[0x2A];
-    u8 bBA;
-} OpuSubClear;
+/* Clear only XYZ. The fourth component carries independent script data. */
+static inline void opusClearXYZ(float *xyz)
+{
+    *(u64 *)xyz = 0; /* DEBT(CAST): preserve the paired XY store followed by a single Z store. */
+    xyz[2] = 0.0f;
+}
 
 extern OpusUpdateHandler jtbl_00373518[];
 
 u16 *func_0029E8F0(ScriptThread *th, u16 *pc)
 {
-    OpuSubClear *sub = (OpuSubClear *)th->sub;
+    ScriptSub *sub = th->sub;
 
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
         MMI_SQ_ZERO(0x30, sub);
         MMI_SQ_ZERO(0x40, sub);
-        jtbl_00373518[sub->bBA](th, pc);
+        jtbl_00373518[sub->updateSelector](th, pc);
         break;
     case 0x1000:
-        sub->q40 = 0;
-        sub->w48 = 0;
-        jtbl_00373518[sub->bBA](th, pc);
+        opusClearXYZ(sub->v40);
+        jtbl_00373518[sub->updateSelector](th, pc);
         break;
     case 0x2000:
-        sub->q30 = 0;
-        sub->w38 = 0;
-        jtbl_00373518[sub->bBA](th, pc);
+        opusClearXYZ(sub->v30);
+        jtbl_00373518[sub->updateSelector](th, pc);
         break;
     case 0x4000:
         MMI_SQ_ZERO(0x50, sub);
@@ -382,16 +363,12 @@ u16 *func_0029E8F0(ScriptThread *th, u16 *pc)
         MMI_SQ_ZERO(0x80, sub);
         break;
     case 0x5000:
-        sub->q60 = 0;
-        sub->w68 = 0;
-        sub->q80 = 0;
-        sub->w88 = 0;
+        opusClearXYZ(sub->value[1]);
+        opusClearXYZ(sub->step[1]);
         break;
     case 0x6000:
-        sub->q50 = 0;
-        sub->w58 = 0;
-        sub->q70 = 0;
-        sub->w78 = 0;
+        opusClearXYZ(sub->value[0]);
+        opusClearXYZ(sub->step[0]);
         break;
     }
     return pc + 1;
@@ -402,7 +379,7 @@ u16 *opu_v_get(ScriptThread *th, u16 *pc)
     ScriptSub *sub = th->sub;
     ScriptSub *tgt = opus_no_get(&th->pool, sub, (s16)pc[2]);
     s16 op = pc[1];
-    int ofs = ((op & 7) << 4) + 0x30;
+    int ofs = (op & 7) * sizeof(Vec4) + offsetof(ScriptSub, v30);
     int *src = (int *)((char *)tgt + ofs);
     int *dst = (int *)((char *)sub + ofs);
     s16 fx;
@@ -838,7 +815,7 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
         }
         break;
     case 0x2000:
-        jtbl_00373518[sub->bBA](th, pc);
+        jtbl_00373518[sub->updateSelector](th, pc);
         pc += 1;
         break;
     case 0x3000:

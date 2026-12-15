@@ -988,12 +988,12 @@ done:
 }
 
 u16 *func_0029C338(ScriptThread *th, u16 *pc) {
-    th->sub->stk[th->sp] = pc + 2;
+    th->sub->returnPc[th->taskIndex] = pc + 2;
     return opusJumpAt(pc, 1);
 }
 
 u16 *func_0029C360(ScriptThread *th) {
-    return th->sub->stk[th->sp];
+    return th->sub->returnPc[th->taskIndex];
 }
 
 u16 *func_0029C378(ScriptThread *th, u16 *pc) {
@@ -1468,7 +1468,7 @@ u16 *opu_mfifo(ScriptThread *th, u16 *pc)
     int self;
     u32 idx;
 
-    switch (tgt->bBB) {
+    switch (tgt->drawSelector) {
     case 10:
         if (sub == tgt) {
             self = 1;
@@ -1586,7 +1586,7 @@ u16 *func_0029D478(ScriptThread *th, u16 *pc)
     s16 n = pc[1];
 
     sub->a8.p = pc + 2;
-    sub->bBB = 8;
+    sub->drawSelector = 8;
     opus_draw_on(&th->pool.slots, th->slotIndex);
     return pc + 3 + n;
 }
@@ -1603,7 +1603,7 @@ u16 *func_0029D4D8(ScriptThread *th, u16 *pc)
         sub->v40[2] = op_deg_get(sub->v40, sub->v40[0], sub->v40[2], other->v40[0], other->v40[2]);
         break;
     case 0x1000:
-        sub->bBA = 0;
+        sub->updateSelector = 0;
         func_002B5978(sub->v40, sub->pos, 16.0f);
         pc += 2;
         break;
@@ -1619,7 +1619,7 @@ u16 *func_0029D580(ScriptThread *th, u16 *pc) {
     sub = th->sub;
     if (((s16)th->flags & 0xF000) == 0) {
         if (func_001B84B8(sub->characterId) == 0) {
-            th->f210 = 1;
+            th->yieldTicks = 1;
         } else {
             pc += 1;
         }
@@ -1673,7 +1673,7 @@ u16 *opu_ffx(ScriptThread *th, u16 *pc)
         break;
     case 2:
         if (D_00703FF0.b[1] != 0) {
-            th->f210 = 1;
+            th->yieldTicks = 1;
         } else {
             pc += 2;
         }
@@ -1686,7 +1686,7 @@ u16 *opu_ffx(ScriptThread *th, u16 *pc)
         if (MsEffectMotionLevel(e->key) > 0) {
             pc += 2;
         } else {
-            th->f210 = 1;
+            th->yieldTicks = 1;
         }
         break;
     case 5:
@@ -1724,7 +1724,7 @@ u16 *func_0029D838(ScriptThread *o, u16 *p)
         if (func_0014AA50(a) != 0) {
             p += 2;
         } else {
-            o->f210 = 1;
+            o->yieldTicks = 1;
         }
         break;
     }

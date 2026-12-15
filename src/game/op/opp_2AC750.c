@@ -51,7 +51,7 @@ void func_002AC750(u16 id)
         u8 *tab;
         s32 x = id << 2;
         MIPS_LUI_HI(tab, D_0054D5E8);
-        z = &th->f210;
+        z = &th->yieldTicks;
         MIPS_ADDIU_LO(tab, tab, D_0054D5E8);
         x += (s32)tab;
         r = *(OpusPool **)x;
@@ -83,11 +83,11 @@ void func_002AC750(u16 id)
             th->slotIndex = i;
             sub = &base[i];
             th->sub = sub;
-            if (sub->b19 & 0x80) {
+            if (sub->matrixFlags & OPUS_ALT_MATRIX) {
                 OPP_M_COPY(m, D_004F4050);
             }
-            c = sub->bBB;
-            if (c & 0x80) {
+            c = sub->drawSelector;
+            if (c & OPUS_POOL_DRAW) {
                 OpusCallbacks *callbacks = r->callbacks;
                 /* DEBT(REG): Load the draw table in the indirect call register. */
                 register OpusDrawHandler *tb __asm__("$2");
@@ -102,7 +102,7 @@ void func_002AC750(u16 id)
             }
             n = (u16)th->listCursor + 1;
             th->listCursor = n;
-            if (sub->b19 & 0x80) {
+            if (sub->matrixFlags & OPUS_ALT_MATRIX) {
                 OPP_M_COPY(m, p4010);
             }
             i = seq[(s16)n];
@@ -1477,7 +1477,7 @@ void opp_anmm(ScriptThread *th_, OpusPool *b_)
     {
         ScriptSub *sub = th->sub;
         hd = sub->a8.animations;
-        th->f210 = 0;
+        th->yieldTicks = 0;
         e = hd->entries;
         {
             void *lm = opus_local_get(th_, sub);
@@ -1576,13 +1576,13 @@ top:
                 pc = (*slot)(a0v, bb, pc, e);
             }
             {
-                u32 fl = th->f210;
+                u32 fl = th->yieldTicks;
                 if (fl == 0) {
                     goto again;
                 }
                 e->control.state.commandDelay = fl;
                 e->pc = pc;
-                th->f210 = 0;
+                th->yieldTicks = 0;
                 if (pc == 0) {
                     goto cont_reload;
                 }
@@ -1880,13 +1880,13 @@ typedef struct OppAnmBlk {
 } OppAnmBlk;
 
 s32 func_002AE200(ScriptThread *thread) {
-    thread->f210 = 0xFF;
+    thread->yieldTicks = 0xFF;
     return 0;
 }
 
 u16 *func_002AE210(ScriptThread *o, OpusPool *b, u16 *p)
 {
-    o->f210 = o->flags >> 8;
+    o->yieldTicks = o->flags >> 8;
     return p + 1;
 }
 
@@ -1916,7 +1916,7 @@ u8 *func_002AE238(ScriptThread *o, OpusPool *b, u8 *p)
     VU0_OP("vftoi0.x $vf30, $vf30");
     VU0_QMFC2_NI(out, 30);
     VU0_OP("vrinit R, $vf25w");
-    o->f210 = out;
+    o->yieldTicks = out;
     return p + 2;
 }
 

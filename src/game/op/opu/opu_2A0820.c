@@ -121,7 +121,7 @@ u16 *opu_task(ScriptThread *th, u16 *pc)
     u8 i = (th->flags & 0x3000) >> 12;
 
     if (i == 0) {
-        for (i = 1; i < 4; i++) {
+        for (i = 1; i < OPUS_TASK_COUNT; i++) {
             if (sub->tasks.tagged[i] == 0) {
                 goto found; /* DEBT(GOTO): free slot shares the store with the explicit-slot path */
             }
@@ -129,7 +129,7 @@ u16 *opu_task(ScriptThread *th, u16 *pc)
     } else {
 found:
         sub->tasks.tagged[i] = (int)((u8 *)pc + (s16)pc[1]) | flag;
-        sub->b10[i] = 0;
+        sub->waitTicks[i] = 0;
     }
     return pc + 2;
 }
@@ -224,8 +224,8 @@ s16 *opu_unit_etc(ScriptThread *th, s16 *pc)
     case1_found:
         func_00295EB8(pool, v);
         func_00295E28(pool, v, 1);
-        th->f210 = 1;
-        th->sp = 0;
+        th->yieldTicks = 1;
+        th->taskIndex = 0;
         th->listCursor--;
         break;
     }
@@ -310,8 +310,8 @@ u16 *func_002A0FF0(ScriptThread *th, u16 *pc)
     ScriptSub *sub = th->sub;
     int mode;
 
-    sub->bBA = ((u8 *)pc)[2];
-    mode = sub->bBA;
+    sub->updateSelector = ((u8 *)pc)[2];
+    mode = sub->updateSelector;
     sub->motion.id[0] = pc[2];
     sub->motion.id[1] = pc[3];
     switch (mode) {
@@ -433,7 +433,7 @@ s16 *opu_spl(ScriptThread *th, s16 *pc)
         break;
     }
     case 0x3000:
-        sub->bBA = 10;
+        sub->updateSelector = 10;
         sub->motion.id[0] = pc[1];
         sub->motion.id[1] = pc[2];
         pc += 3;
@@ -459,7 +459,7 @@ u16 *ope_anm(ScriptThread *th, u16 *pc)
     __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): store the resource before computing the argument address. */
     p = sub->a8.ub;
     __asm__ volatile("" : "+r"(p)); /* DEBT(ORDER): keep one base register for the two byte stores. */
-    sub->bBB = c1;
+    sub->drawSelector = c1;
     slots = &th->pool.slots;
     sub->data.draw.flags = c80;
     sub->data.draw.playback.anim.scale = c100;
@@ -560,7 +560,7 @@ u16 *func_002A1698(ScriptThread *th, u16 *pc)
     sub->a8.operands[0] = pc[1];
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
-        sub->bBB = 4;
+        sub->drawSelector = 4;
         opus_draw_on(&th->pool.slots, th->slotIndex);
         break;
     case 0x1000: {
@@ -663,13 +663,13 @@ u16 *ope_anm_sippo(ScriptThread *th, u16 *pc)
 
     switch (th->flags & 0xF000) {
     case 0x0000:
-        sub->bBB = 10;
+        sub->drawSelector = 10;
         pc += 3;
         break;
     case 0x1000: {
         register u8 *base __asm__("$3"); /* DEBT(REG): Use v1 for the ring base while v0 carries the position. */
         register u_long128 *q __asm__("$8"); /* DEBT(REG): Keep the second point cursor in t0 while copying the initial position. */
-        sub->bBB = 17;
+        sub->drawSelector = 17;
         func_002B3ED0(sub->pBC, sub->pos, 0);
         base = sub->pBC;
         q = (u_long128 *)(base + base_sz);
@@ -701,7 +701,7 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
         /* DEBT(ORDER): Preserve the individual header stores before publishing the list. */
         register OppAnimList *mem __asm__("$7"); /* DEBT(REG): Keep the list base in a3 across header stores. */
 
-        sub->bBB = 9;
+        sub->drawSelector = 9;
         cnt = pc[1];
         {
             OppAnimList *p = op_malloc(th->pool.heap, cnt * sizeof(AnimWork) + sizeof(OppAnimList) + sizeof(AnimWork));
@@ -732,7 +732,7 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
         step = 4;
     common:
         if (th->updatesPaused == 0) {
-            if (sub->bBB == 9) {
+            if (sub->drawSelector == 9) {
                 register OppAnimList *hdr __asm__("$7") = sub->a8.animations; /* DEBT(REG): Keep the header in a3 during cursor wrap. */
                 u16 cur = hdr->writeCursor;
                 u16 max = hdr->count;

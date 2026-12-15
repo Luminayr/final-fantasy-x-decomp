@@ -680,7 +680,7 @@ s16 *opu_tc_load(ScriptThread *o, s16 *p)
         }
     case 0x3000:
         if (func_002D0570(mask) != 0) {
-            o->f210 = 1;
+            o->yieldTicks = 1;
         } else {
             p += 1;
         }
@@ -858,7 +858,7 @@ u16 *func_002A3600(ScriptThread *c, u16 *pc) {
     switch ((s16)c->flags & 0xF000) {
     case 0:
         a->a8.h = 0;
-        a->bBB = 7;
+        a->drawSelector = 7;
         pc++;
         opus_draw_on(&c->pool.slots, c->slotIndex);
         break;
@@ -1414,11 +1414,11 @@ u16 *func_002A4380(ScriptThread *o, u16 *p)
     switch ((s16)o->flags & 0xF000) { /* DEBT(TYPE): preserve the signed halfword load for this opcode. */
     case 0:
         t->control.local.id = p[1];
-        t->b19 &= 0x7F;
+        t->matrixFlags &= ~OPUS_ALT_MATRIX;
         break;
     case 0x1000:
         t->control.local.id = p[1];
-        t->b19 |= 0x80;
+        t->matrixFlags |= OPUS_ALT_MATRIX;
         break;
     }
     return p + 2;

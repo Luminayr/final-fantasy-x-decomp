@@ -203,7 +203,7 @@ int func_002B1CF8(int unused)
 
 void func_002B1D88(ScriptSub *sub)
 {
-    if (sub->bBB == 3) {
+    if (sub->drawSelector == 3) {
         Slot80 *slot = sub->pBC;
         if (slot != 0) {
             /* DEBT(FAKE): split the D_006A3924 store to put its high half
@@ -221,7 +221,7 @@ void func_002B1D88(ScriptSub *sub)
             _pppAllFreePObject(arg);
             sub->pBC = 0;
             D_006EA8B0[slot->slotIndex] = 0;
-            sub->bBB = 0;
+            sub->drawSelector = 0;
         }
     }
 }

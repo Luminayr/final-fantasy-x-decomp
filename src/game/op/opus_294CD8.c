@@ -90,7 +90,7 @@ void func_00294CD8(int id_, int chr_)
     O4_M_COPY(pool, 0xC0, res, 0xC0);
     {
         /* DEBT(REG): Keep the clear address separate from the thread pointer. */
-        register u8 *z __asm__("$6") = &th->f210;
+        register u8 *z __asm__("$6") = &th->yieldTicks;
         MMI_SQ_ZERO(0, z);
     }
     th->listIndex = chr;
@@ -121,7 +121,7 @@ loop:
     }
     sub = &th->pool.slots.subs[idx];
     th->slotIndex = idx;
-    th->sp = 0;
+    th->taskIndex = 0;
     th->sub = sub;
 inner:
     /* DEBT(FAKE): see the note at the top */
@@ -129,13 +129,13 @@ inner:
     if (th->skipFirstPass != 0 && (s8)flag == 0) {
         goto vu;
     }
-    n = (u16)th->sp;
-    /* DEBT(ORDER): keeps the slot number in its own register (no merged sign-extending reload) */
+    n = (u16)th->taskIndex;
+    /* DEBT(ORDER): keeps the task index in its own register (no merged sign-extending reload) */
     __asm__ volatile("" : "+r"(n));
     pc = sub->tasks.pc[(s16)n];
     if (pc != 0) {
         n0 = n;
-        /* DEBT(FAKE): the slot number copy stays a plain copy (not a shared shifted value) */
+        /* DEBT(FAKE): the task index copy stays a plain copy (not a shared shifted value) */
         __asm__ volatile("" : "+r"(n0));
         if ((s8)flag == 0) {
             if ((s32)pc <= 0) {
@@ -154,8 +154,8 @@ inner:
     }
 skip:
     n++;
-    th->sp = n;
-    if ((s16)n < 4) {
+    th->taskIndex = n;
+    if ((s16)n < OPUS_TASK_COUNT) {
         goto inner;
     }
     if ((s8)flag != 0) {
@@ -209,22 +209,24 @@ vu:
         if (c == 0) {
             VU0_OP("vmulx.xyzw $vf21, $vf21, $vf26x");
             VU0_SQC2(21, 0x60, a3);
-            c = sub->bBA;
+            c = sub->updateSelector;
             /* DEBT(ORDER): Separate command decoding from the table lookup. */
             __asm__ volatile("" : "+r"(c));
             i = c;
             if (c != 0) {
-                u32 tab = (u32)jtbl_00373518;
+                OpusUpdateHandler *tab = jtbl_00373518;
+                OpusUpdateHandler *entry;
                 /* DEBT(ORDER): materializes the table address here */
                 __asm__ volatile("" : "+r"(tab));
-                i <<= 2;
-                i += tab;
+                i *= sizeof(*tab);
+                /* DEBT(CAST): direct indexing reverses the address operands and changes the call register. */
+                entry = (OpusUpdateHandler *)(i + (u32)tab);
                 /* DEBT(ORDER): Scale the index after forming the table address. */
-                __asm__ volatile("" : "+r"(i));
+                __asm__ volatile("" : "+r"(entry));
                 {
                     ScriptThread *a0 = th;
-                    __asm__ volatile("" : "+r"(a0));
-                    (*(OpusUpdateHandler *)i)(a0, pc);
+                    __asm__ volatile("" : "+r"(a0)); /* DEBT(ORDER): prepare the thread argument after the callback address. */
+                    (*entry)(a0, pc);
                 }
                 flag = th->secondPass;
             }
@@ -235,7 +237,7 @@ next:
     seq = th->activeList;
     goto loop;
 run:
-    cnt = sub->b10;
+    cnt = sub->waitTicks;
     {
         u8 *p = cnt + (s16)n0;
         c = *p;
@@ -243,7 +245,7 @@ run:
             s32 m = c - 1;
             *p = m;
             flag = th->secondPass;
-            n = (u16)th->sp;
+            n = (u16)th->taskIndex;
             goto skip;
         }
     }
@@ -256,16 +258,16 @@ op_loop:
         } else {
             pc = D_00373118[op & 0xFF](th, pc);
         }
-        if (th->f210 == 0) {
+        if (th->yieldTicks == 0) {
             goto op_loop;
         }
     }
     {
-        s32 i = th->sp;
+        s32 i = th->taskIndex;
         /* DEBT(REG): Keep the counter address separate from its base. */
         register u8 *q __asm__("$2");
         s32 v;
-        c = th->f210;
+        c = th->yieldTicks;
         q = cnt + i;
         /* DEBT(ORDER): Keep the pointer independent of its base at this use. */
         __asm__ volatile("" : "+r"(q));
@@ -274,12 +276,12 @@ op_loop:
         v += c;
         *q = v;
     }
-    th->f210 = 0;
+    th->yieldTicks = 0;
     if (pc != 0 && (s8)th->secondPass != 0) {
         pc = (u16 *)((u32)pc | 0x80000000);
     }
-    n = (u16)th->sp;
-    /* DEBT(ORDER): keeps the reloaded slot number in its own register (no merged sign-extending reload) */
+    n = (u16)th->taskIndex;
+    /* DEBT(ORDER): keeps the reloaded task index in its own register (no merged sign-extending reload) */
     __asm__ volatile("" : "+r"(n));
     sub->tasks.pc[(s16)n] = pc;
     flag = th->secondPass;
@@ -299,12 +301,12 @@ u16 *opu_end(ScriptThread *th, u16 *pc)
     ScriptSub *sub = th->sub;
     OpEffectStatus *e;
 
-    if (th->sp == 0) {
+    if (th->taskIndex == 0) {
         u_long128 *tasks = &sub->tasks.packed;
         *tasks = 0;
         e = &owu_eff_status[sub->effectIndex];
         if (e->sub == sub && (e->key & 0xF0000000) == 0x40000000) {
-            th->f210 = 0x78;
+            th->yieldTicks = 0x78;
             return pc;
         }
         func_00295EB8(&th->pool, th->slotIndex);
@@ -314,7 +316,7 @@ u16 *opu_end(ScriptThread *th, u16 *pc)
         }
         th->listCursor--;
     }
-    th->f210 = 1;
+    th->yieldTicks = 1;
     return 0;
 }
 
@@ -356,12 +358,12 @@ u16 *func_00295390(ScriptThread *th, u16 *pc)
     if (opus_no_get(o, th->sub, (s16)pc[1]) == o->slots.subs) {
         return opu_end(th, pc);
     }
-    th->f210 = 1;
+    th->yieldTicks = 1;
     return pc;
 }
 
 u16 *func_00295400(ScriptThread *th, u16 *pc) {
-    th->f210 = th->flags >> 9;
+    th->yieldTicks = th->flags >> 9;
     return pc + 1;
 }
 
@@ -371,20 +373,20 @@ u16 *func_00295418(ScriptThread *th, u16 *pc)
 
     switch ((s16)th->flags & 0xF000) {
     case 0:
-        th->f210 = func_002B3D68((s16)pc[1]);
+        th->yieldTicks = func_002B3D68((s16)pc[1]);
         pc += 2;
         break;
     case 0x1000:
-        th->f210 = (s16)pc[1] * opus_en_index(sub);
+        th->yieldTicks = (s16)pc[1] * opus_en_index(sub);
         pc += 2;
         break;
     case 0x2000:
-        th->f210 = *OPUS_FLOAT_AT(sub, (s16)pc[1]);
+        th->yieldTicks = *OPUS_FLOAT_AT(sub, (s16)pc[1]);
         pc += 2;
         break;
     case 0x3000:
         if (opus_get_chr_status_index_by_chrno((s16)pc[1]) < 0) {
-            th->f210 = 1;
+            th->yieldTicks = 1;
         } else {
             pc += 2;
         }
@@ -393,14 +395,14 @@ u16 *func_00295418(ScriptThread *th, u16 *pc)
         if (opus_no_get(&th->pool, sub, (s16)pc[1]) == th->pool.slots.subs) {
             pc += 2;
         } else {
-            th->f210 = 1;
+            th->yieldTicks = 1;
         }
         break;
     case 0x9000:
         if (D_00703FFB) {
             pc += 1;
         } else {
-            th->f210 = 1;
+            th->yieldTicks = 1;
         }
         break;
     }
@@ -500,7 +502,7 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
         break;
     }
     if (flags & 0x200) {
-        jtbl_00373518[tgt->bBA](th, pc);
+        jtbl_00373518[tgt->updateSelector](th, pc);
     }
     return pc;
 }
@@ -573,7 +575,7 @@ u16 *opu_gw(ScriptThread *th, u16 *pc)
     }
     pc += 3;
     if (flags & 0x200) {
-        jtbl_00373518[dst->bBA](th, pc);
+        jtbl_00373518[dst->updateSelector](th, pc);
     }
     return pc;
 }
@@ -780,7 +782,7 @@ void func_00295CA0(OpusPool *p, ScriptSub *b, ScriptSub *parent)
     b->resourceIndex = parent->resourceIndex;
     b->effectIndex = parent->effectIndex;
     b->characterId = parent->characterId;
-    b->bBA = parent->bBA;
+    b->updateSelector = parent->updateSelector;
     b->bB3 = parent->bB3;
 }
 
@@ -911,7 +913,7 @@ found:
             *tasks = 0;
         }
         if (sub->pBC != 0) {
-            if (sub->bBB != 3) {
+            if (sub->drawSelector != 3) {
                 op_free(o->heap, sub->pBC);
                 sub->pBC = 0;
             } else {
@@ -1053,7 +1055,7 @@ start:
     id = sub->resourceIndex;
     for (; (idx = *p) >= 0; p++) {
         cur = &o->slots.subs[idx];
-        if (cur->bBB == type) {
+        if (cur->drawSelector == type) {
             if (any != 0 || cur->resourceIndex == id) {
                 goto found;
             }

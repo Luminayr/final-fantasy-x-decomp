@@ -2209,7 +2209,7 @@ int func_0029A3D8(ScriptThread *h)
     u = h->sub;
     h->slotIndex = 0;
     *(u_long128 *)u = z;
-    h->f210 = 1;
+    h->yieldTicks = 1;
     opus_end_all_sub(u->effectIndex);
     return 0;
 }

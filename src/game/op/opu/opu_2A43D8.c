@@ -36,7 +36,7 @@ s16 *opu_world(ScriptThread *o, s16 *p)
         p += 1;
     }
     idx = (o->flags & 0x7000) >> 12;
-    t->b19 = idx;
+    t->matrixFlags = idx;
     op_rt_m_6(o, o, t->v30, t->pos, idx);
     if (!(o->flags & 0x800)) {
         if (!(o->flags & 0x200)) {
@@ -239,7 +239,7 @@ u16 *func_002A4AA0(ScriptThread *thread, u16 *op)
 
     state = thread->sub;
     entry = op_oef2_a_get(thread->pool.resources[state->resourceIndex].effect, 4, op[1]);
-    state->bBB = 2;
+    state->drawSelector = 2;
     state->data.draw.playback.resource = entry;
     state->data.draw.flags = 0x80;
     state->data.draw.mode.drawId = 0x48;
@@ -361,7 +361,7 @@ u16 *ope_draw(ScriptThread *th, u16 *pc)
     switch ((s16)th->flags & 0xF000) {
     case 0x0000: {
         register u8 b __asm__("$3") = pc[1];
-        sub->bBB = b;
+        sub->drawSelector = b;
         sub->a8.operands[0] = pc[2];
         sub->a8.operands[1] = pc[3];
         pc += 4;
@@ -373,7 +373,7 @@ u16 *ope_draw(ScriptThread *th, u16 *pc)
         pc += 2;
         break;
     case 0x2000:
-        sub->bBB = pc[1];
+        sub->drawSelector = pc[1];
         sub->a8.p = pc + 3;
         opus_draw_on(&th->pool.slots, th->slotIndex);
         pc = (u16 *)((u8 *)pc + (u16)((s16)pc[2] * 2) + 6);
@@ -383,7 +383,7 @@ u16 *ope_draw(ScriptThread *th, u16 *pc)
         pc += 2;
         break;
     case 0x4000:
-        sub->bBB = 0;
+        sub->drawSelector = 0;
         opus_draw_off(&th->pool.slots, th->slotIndex);
         pc += 1;
         break;
@@ -409,7 +409,7 @@ u16 *opu_part_init(ScriptThread *th, u16 *pc)
         ops = &th->pool.callbacks->pool;
         ops->prepareParticle(sub);
         ops->startParticle(sub);
-        sub->bBB = 3;
+        sub->drawSelector = 3;
         break;
     case 0x1000:
         func_002967E8(th, pc);
@@ -461,7 +461,7 @@ u16 *opu_part_run(ScriptThread *th, u16 *pc)
     void *loc;
     register u8 *base __asm__("$3"); /* DEBT(REG): form the entry address from v1 */
 
-    if (sub->bBB == 3) {
+    if (sub->drawSelector == 3) {
         if (th->updatesPaused != 0) {
             D_006A3BC4 = -1;
         } else {
@@ -507,7 +507,7 @@ u16 *opu_part_run(ScriptThread *th, u16 *pc)
         pppSetMatrix_p(p);
         loc = opus_local_get(th, sub);
         op_m_copy(D_006A3970, loc);
-        if (sub->b19 & 0x80) {
+        if (sub->matrixFlags & OPUS_ALT_MATRIX) {
             register u_long128 *cp __asm__("$6") = (u_long128 *)D_004F4050; /* DEBT(REG): keep the matrix address out of the four quad temporaries */
             register u_long128 *cq __asm__("$7") = (u_long128 *)D_006A3A70; /* DEBT(REG): keep the matrix address out of the four quad temporaries */
             OPU_PART_M_COPY(cq, cp);
@@ -583,7 +583,7 @@ u16 *opu_motion(ScriptThread *th, u16 *pc)
         if (wait == 0) {
             pc += 1;
         } else {
-            th->f210 = 1;
+            th->yieldTicks = 1;
         }
         break;
     }
@@ -1261,7 +1261,7 @@ u16 *opu_mdc_break(ScriptThread *th, u16 *pc)
                 }
                 bit <<= 1;
             }
-            th->f210 = 1;
+            th->yieldTicks = 1;
             return pc;
         found:
             work = (MdcBreakWork *)(MDC_BREAK_BASE + i * MDC_BREAK_STRIDE);

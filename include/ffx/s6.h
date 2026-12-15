@@ -47,22 +47,6 @@ extern char D_00574360[];
 extern char D_00574370[];
 extern char D_00574380[];
 
-/* DEBT(NAME): view of the object at ScriptThread.sub in the 0x2A81D0 opcode handlers (not a ScriptSub) */
-typedef struct S6Sub {
-    u8 pad00[0x18];
-    u8 b18;
-    u8 pad19[0x27];
-    float f40;
-    u8 pad44[0x64];
-    int wA8;
-    u8 padAC[0xF];
-    u8 bBB;
-    void *pBC;
-    u8 padC0[0x10];
-    u16 hD0;
-    u16 hD2;
-    u16 hD4;
-} S6Sub;
 void *op_malloc(void *a, int b);
 struct OpWeaponTrail;
 void op_2point_shadow(struct OpWeaponTrail *list, void *a, void *b);

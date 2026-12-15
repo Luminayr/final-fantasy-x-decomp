@@ -4954,23 +4954,32 @@ typedef union OppAnimColor {
 } OppAnimColor;
 
 /* Script thread (actor) record used by the 0x29xxxx/0x2Axxxx opcode handlers. */
+enum {
+    OPUS_TASK_COUNT = 4,
+    OPUS_ALT_MATRIX = 0x80,
+    OPUS_POOL_DRAW = 0x80
+};
+
+/* The high address bit selects the second interpreter pass. */
+typedef union OpusTaskPCs {
+    u16 *pc[OPUS_TASK_COUNT];
+    int tagged[OPUS_TASK_COUNT];
+    u_long128 packed;
+} OpusTaskPCs;
+
 /* Each slot is allocated and cleared in 0x100-byte units. */
 typedef struct ScriptSub {
-    union {
-        u16 *pc[4];
-        int tagged[4];          /* opu_task combines a bytecode address with a flag */
-        u_long128 packed;       /* all four tasks are cleared together */
-    } tasks;
-    u8 b10[4];                  /* per-task byte cleared by opu_task */
+    OpusTaskPCs tasks;
+    u8 waitTicks[OPUS_TASK_COUNT];
     u16 effectIndex;            /* index into owu_eff_status */
     u8 pad16[2];
     u8 characterId;
-    u8 b19;
+    u8 matrixFlags;             /* rotation order and OPUS_ALT_MATRIX */
     u16 serial;
     u16 parentIndex;
     u8 resourceIndex;           /* selects OpusPool.resources and scopes slot serials */
     u8 pad1F[1];
-    u16 *stk[4];                /* NAME guess: return-address stack; depth guessed (members from 0x30 on are used by 0x29CBD0) */
+    u16 *returnPc[OPUS_TASK_COUNT]; /* one saved return address per task */
     float v30[3];               /* NAME guess: vectors/angles handed to the 0x1A7840 family by func_0029CBD0 */
     float f3C;
     float v40[3];
@@ -5008,8 +5017,8 @@ typedef struct ScriptSub {
             s16 id;
         } local;
     } control;
-    u8 bBA;
-    u8 bBB;
+    u8 updateSelector;          /* index into jtbl_00373518 */
+    u8 drawSelector;            /* OPUS_POOL_DRAW selects the pool callback table */
     void *pBC;
     union {
         float localMatrix[4][4];
@@ -5166,11 +5175,11 @@ typedef struct ScriptThread {
         OpMdDrawReq draw __attribute__((packed));
         u8 bytes[0x110];
     } scratch;
-    u8 f210;
+    u8 yieldTicks;              /* nonzero ends command dispatch, 1 resumes next tick */
     u8 pad211[1];
     s16 updatesPaused;
     s16 slotIndex;
-    s16 sp;                     /* NAME guess: index into sub->stk */
+    s16 taskIndex;
     s16 listCursor;
     u16 flags;
     u8 listIndex;

@@ -674,7 +674,7 @@ u16 *func_002A81D0(ScriptThread *th, u16 *pc)
         int sz;
         void *p;
 
-        sub->bBB = pc[1];
+        sub->drawSelector = pc[1];
         sub->data.shadow.count = n;
         sz = (n * 16 * sizeof(OpTrailPair)) | (sizeof(OpWeaponTrail) + 8 * sizeof(OpTrailPair));
         sub->data.shadow.firstBone = pc[2];
@@ -1253,7 +1253,7 @@ s16 *func_002A8D08(ScriptThread *th, s16 *pc)
             if (op_oef2_sound_cue_check(mask) == 0) {
                 pc += 1;
             } else {
-                th->f210 = 1;
+                th->yieldTicks = 1;
             }
             break;
         case 0x4000:
@@ -1335,7 +1335,7 @@ u16 *opu_et_ovl(ScriptThread *th, u16 *pc)
     case 0x1000:
         sub->a8.h = v;
         sub->pAC = dst;
-        sub->bBB = 11;
+        sub->drawSelector = 11;
         opus_draw_on(&th->pool.slots, th->slotIndex);
         break;
     }
@@ -1737,7 +1737,7 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
         if (func_001AE5D8() != 0) {
             pc += 2;
         } else {
-            th->f210 = 1;
+            th->yieldTicks = 1;
         }
         break;
     case 8: {
@@ -3179,7 +3179,7 @@ s16 *opu_dvd(ScriptThread *th, s16 *pc)
         break;
     case 1:
         if (Ch_DataReadSync(pc[2]) == 1) {
-            th->f210 = 1;
+            th->yieldTicks = 1;
             break;
         }
         pc += 3;
@@ -3190,7 +3190,7 @@ s16 *opu_dvd(ScriptThread *th, s16 *pc)
         break;
     case 3:
         if (ChN_ReadSystemMGRPsync(pc[2], pc[3]) == 1) {
-            th->f210 = 1;
+            th->yieldTicks = 1;
             break;
         }
         ChN_ReadSystemMGRP(pc[2], pc[3]);
@@ -3339,7 +3339,7 @@ s16 *opu_mimic(ScriptThread *th, s16 *p)
         m->srcEntry = &owu_chr_status[opus_get_chr_status_index_by_chrno(p[2])];
         m->dstEntry = &owu_chr_status[opus_get_chr_status_index_by_chrno(p[3])];
         p += 4;
-        t->bBB = 0x12;
+        t->drawSelector = 0x12;
         opus_draw_on(&th->pool.slots, th->slotIndex);
         break;
     }
