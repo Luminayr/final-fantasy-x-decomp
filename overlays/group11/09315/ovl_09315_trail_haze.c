@@ -36,6 +36,7 @@ extern int func_002832F0(Haze *);
 extern void func_002B2AD8(void *, u32, s32, int);
 
 void func_01B01318(SeededTrail *tr, P9Vec *basis, P9Vec *curPos) {
+    P9Vec *interp;
     Haze haze;
     P9Vec mat0[4];
     P9Vec mat1[4];
@@ -44,7 +45,6 @@ void func_01B01318(SeededTrail *tr, P9Vec *basis, P9Vec *curPos) {
     P9Vec diff;
     P9Vec interpolated;
     /* DEBT(REG): Keep the interpolated haze position in $19 while building the trail. */
-    register P9Vec *interp __asm__("$19");
     ShapeDrawParams *draw;
     int remain;
     P9Vec *m1 = mat1;

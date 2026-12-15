@@ -20,7 +20,7 @@ void func_01B05958(P9Vm *arg0) {
     BounceFlight *obj;
     P9Vec *p270;
     /* DEBT(REG): Retain the position pointer in s3 across transform calls. */
-    register P9Vec *p260 __asm__("$19");
+    P9Vec *p260;
     P8Task *task;
     s32 idx;
 

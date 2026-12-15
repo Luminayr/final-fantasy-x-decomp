@@ -19,7 +19,7 @@ void func_01B030C8(P9Vm *arg0) {
     BounceFlight *obj;
     P9Vec *destinationPtr;
     /* DEBT(REG): preserve the position pointer in s3 across vector calls. */
-    register P9Vec *positionPtr __asm__("$19");
+    P9Vec *positionPtr;
     P8Task *task;
 
     s = D_01B0B398;

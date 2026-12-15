@@ -36,13 +36,11 @@ void func_01B00D68(W3Task *t)
     func_001A2E80(caster, 6, m);
     kf = -150.0f;
     /* DEBT(ORDER): Require tmp, m + 8 at this point to constrain instruction scheduling. */
-    __asm__ volatile("" : : "r"(tmp), "r"(m + 8));
-    VEC3_SCALE(tmp, m + 8, kf);
+    VEC3_SCALE(tmp, 8 + m, kf);
     VEC3_ADD(p, p, tmp);
     kf = 20.0f;
     /* DEBT(ORDER): Require tmp, m + 4 at this point to constrain instruction scheduling. */
-    __asm__ volatile("" : : "r"(tmp), "r"(m + 4));
-    VEC3_SCALE(tmp, m + 4, kf);
+    VEC3_SCALE(tmp, 4 + m, kf);
     VEC3_ADD(p, p, tmp);
     z = 0.0f;
     c[3] = z;

@@ -23,21 +23,20 @@ void func_01B015A0(Mesh *mesh, Particle *p)
             /* DEBT(REG): retain the original EE registers for the packed vertex offsets. */
             int index0 = tri->index[0];
             /* DEBT(REG): Keep index1 in $3 for the value tri->index[1]. */
-            register int index1 __asm__("$3") = tri->index[1];
+            int index1 = tri->index[1];
             int index2 = tri->index[2];
             int offset0 = index0 * sizeof(Vertex);
             /* DEBT(REG): Keep offset1 in $6 for the assignment to vertex. */
-            register int offset1 __asm__("$6") = index1 * sizeof(Vertex);
+            int offset1 = index1 * sizeof(Vertex);
             /* DEBT(REG): Keep offset2 in $3 for the assignment to vertex. */
-            register int offset2 __asm__("$3") = index2 * sizeof(Vertex);
+            int offset2 = index2 * sizeof(Vertex);
             /* DEBT(REG): Keep divisor in $f4 for the MIPS_MFC1 operands. */
-            register float divisor __asm__("$f4") = 3.0f;
             int bits;
 
             vertex = (Vertex *)((u8 *)vertices + offset0);
             {
                 float first = vertex->x;
-                /* DEBT(FAKE): MIPS_MFC1 explicitly selects the instruction for bits, divisor. */
+                /* DEBT(FAKE): MIPS_MFC1 explicitly selects the instruction for bits, 3.0f. */
                 xyz[0][0] = first;
             }
             xyz[0][1] = vertex->y;
@@ -62,7 +61,7 @@ void func_01B015A0(Mesh *mesh, Particle *p)
                              "vmulq.xyz $vf1, $vf1, Q\n"
                              "sqc2     $vf1, 0(%0)"
                              :
-                             : "r"(p->center), "r"(divisor)
+                             : "r"(p->center), "r"(3.0f)
                              : "memory");
             p->offset[0] = 0;
             p->offset[1] = 0;

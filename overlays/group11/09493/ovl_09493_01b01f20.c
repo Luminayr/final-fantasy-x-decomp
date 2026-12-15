@@ -189,10 +189,10 @@ void func_01B01F20(void) {
             func_002DD318(mat40, mat40, ang90[1]);
             func_002DCE08(item->vB0, mat40, vec80);
             {
+                u32 raw;
                 float *pC0 = item->vC0;
                 float neg_d = -(float)item->unkD0;
                 /* DEBT(REG): Transfer MFC1 bits through v1 to QMTC2. */
-                register u32 raw __asm__("$3");
                 __asm__ volatile("mfc1     %0, %1\n"
                                  "lqc2     $vf1, 0(%2)\n"
                                  "qmtc2.ni %0, $vf2\n"

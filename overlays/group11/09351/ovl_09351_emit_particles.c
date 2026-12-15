@@ -43,9 +43,8 @@ void func_01B04F20(void) {
     func_002DCE38(effect->emitter.matrix, effect->emitter.matrix, matrix);
     /* Keep the effect and emitter bases live across the countdown check. */
     /* DEBT(ORDER): Keep effect live across this point. */
-    __asm__("" : "+r"(effect));
+    __asm__ volatile("" : "+r"(effect), "+r"(emitter));
     /* DEBT(ORDER): Keep effect, emitter live across this point. */
-    __asm__("" : "+r"(effect), "+r"(emitter));
     if (--emitter->countdown != 0)
         return;
 

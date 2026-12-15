@@ -37,11 +37,11 @@ void func_01B042E0(void *a0);
 
 void func_01B00DB8(void *a0)
 {
+    int r2;
+    int r1;
     Work09393 *w = D_01B07C10;
     /* DEBT(REG): Keep the VM result in s4 across motion updates. */
-    register int r1 __asm__("$20");
     /* DEBT(REG): Preserve the first motion result in s3 until the completion test. */
-    register int r2 __asm__("$19");
     int i;
 
     r1 = func_01B074C0(&D_01B07B30);
@@ -74,8 +74,7 @@ void func_01B00DB8(void *a0)
         }
     }
     /* DEBT(ORDER): Finish the copy loop before testing the script result. */
-    __asm__("" : "+r"(r1));
-    if (r1 == 1 && r2 == r1) {
+    if (1 == r1 && r2 == r1) {
         w->unk1C60 = 1;
         func_01B00FB0();
         func_01B042E0(a0);
