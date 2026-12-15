@@ -96,9 +96,9 @@ void func_00294CD8(int id_, int chr_)
         th->activeList = th->pool.slots.lists[chr];
     }
     if (MsBattleChrStart()) {
-        th->b21E = 1;
+        th->inBattle = 1;
     }
-    if (Sg_GetCurExecFrames() == 0 || (D_00764990.pad0[0] & D_00764990.pad0[1])) {
+    if (Sg_GetCurExecFrames() == 0 || (D_00764990.pauseMasks[0] & D_00764990.pauseMasks[1])) {
         th->updatesPaused = 1;
         th->skipFirstPass = -1;
     } else {

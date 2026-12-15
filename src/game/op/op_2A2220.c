@@ -66,7 +66,7 @@ s16 *func_002A2220(ScriptThread *th, s16 *pc)
             register u32 rgba __asm__("$7");
             OP_CLAMP_RGBA(rgba, sub, 0x40);
             pc += 1;
-            func_002A2558(chr, rgba, th->b21E);
+            func_002A2558(chr, rgba, th->inBattle);
         }
         break;
     case 0x3000:
@@ -82,7 +82,7 @@ s16 *func_002A2220(ScriptThread *th, s16 *pc)
             st->secondaryRgba = rgba;
             /* DEBT(ORDER): Store the packed color before reloading the thread flag. */
             __asm__ volatile("" ::: "memory");
-            a1 = th->b21E;
+            a1 = th->inBattle;
             goto call_rgb_set;
         }
     set_rgb10:
@@ -100,7 +100,7 @@ s16 *func_002A2220(ScriptThread *th, s16 *pc)
             st = (OpCharacterStatus *)((u8 *)st + idx);
             OP_CLAMP_RGBA(rgba, sub, 0x40);
             st->primaryRgba = rgba;
-            a1 = th->b21E;
+            a1 = th->inBattle;
         }
     call_rgb_set:
         opus_chara_status_rgb_set(chr, a1);
@@ -162,7 +162,7 @@ s16 *func_002A2220(ScriptThread *th, s16 *pc)
             register u32 rgba __asm__("$7");
             OP_CLAMP_RGBA(rgba, sub, 0x40);
             pc += 1;
-            func_002A26B0(chr, rgba, th->b21E);
+            func_002A26B0(chr, rgba, th->inBattle);
         }
         break;
     }

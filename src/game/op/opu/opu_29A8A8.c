@@ -491,18 +491,13 @@ extern int D_007649A8;
 s32 MsCameraGet(s32 a, s32 b, s32 c);
 int MsCameraFree(int h);
 
-typedef struct {
-    u8 pad00[0x18];
-    int cam;
-} OpCamState;
-
 void opd_camera_change(int a) {
     HwRegs2008250 *hw = &D_2008250;
 
     if (a != 0) {
-        ((OpCamState *)&D_00764990)->cam = MsCameraGet(3, 0, 7);
-        MsCameraSetRoll(((OpCamState *)&D_00764990)->cam, 0.0f);
-        MsCameraSetScrDpt(((OpCamState *)&D_00764990)->cam, 1024.0f);
+        D_00764990.cameraHandle = MsCameraGet(3, 0, 7);
+        MsCameraSetRoll(D_00764990.cameraHandle, 0.0f);
+        MsCameraSetScrDpt(D_00764990.cameraHandle, 1024.0f);
         MsBattleSpecialCameraPause(1);
         func_001CB798(0);
         if (hw->b6 != 0) {
@@ -1053,7 +1048,7 @@ u16 *func_0029C3D0(ScriptThread *th, u16 *pc) {
         break;
     case 0x800:
         max = pc[2];
-        f = opus_cscale_get(sub->characterId, th->b21E);
+        f = opus_cscale_get(sub->characterId, th->inBattle);
         pc += 3;
         arg = f * arg;
         if (arg > max) {
@@ -1099,7 +1094,7 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
         break;
     }
     case 1:
-        if (th->b21E != 0) {
+        if (th->inBattle != 0) {
             register u8 v __asm__("$5") = (u8)pc[1]; /* DEBT(REG): keep the immediate character index in a1. */
             sub->characterId = v;
         } else {
@@ -1121,7 +1116,7 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
         pc += 2;
         break;
     case 2:
-        if (th->b21E == 0) {
+        if (th->inBattle == 0) {
             u16 cid = pc[1];
             owu_chr_hd[cid] = func_0013B150(cid);
         }

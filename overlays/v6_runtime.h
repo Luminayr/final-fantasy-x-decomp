@@ -2,6 +2,7 @@
 #define FFX_V6_RUNTIME_H
 
 #include "ffx/oef2.h"
+#include "ffx/op_runtime.h"
 
 #include "particle_runtime.h"
 
@@ -38,11 +39,7 @@ typedef struct OvlR6Obj {
     int wB0;
 } OvlR6Obj;
 
-typedef struct V6MirrorState {
-    u8 pad0[0x10];
-    s8 mirror;
-    s8 b11;
-} V6MirrorState;
+typedef OpRuntimeState V6MirrorState;
 
 typedef struct V6DebugState {
     u8 pad00[0x40];
@@ -58,7 +55,6 @@ extern u16 D_00551CA0;
 extern u8 D_004F3FD0[];
 extern u8 D_004F4010[];
 extern HandlePool D_00703E20;
-extern V6MirrorState D_00764990;
 extern s8 D_007649A0;
 extern V6DebugState D_2008250;
 

@@ -57,13 +57,13 @@ void func_002AC750(u16 id)
         base = r->slots.subs;
         MMI_SQ_ZERO(0, z);
     }
-    if ((D_00764990.pad0[0] & D_00764990.pad0[1]) || Sg_GetCurExecFrames() == 0) {
+    if ((D_00764990.pauseMasks[0] & D_00764990.pauseMasks[1]) || Sg_GetCurExecFrames() == 0) {
         th->updatesPaused = 1;
     } else {
         th->updatesPaused = 0;
     }
     if (MsBattleChrStart()) {
-        th->b21E = 1;
+        th->inBattle = 1;
     }
     OPP_M_COPY(th->localMatrix, D_004F3FD0);
     MIPS_LUI_HI(src, D_004F4010);

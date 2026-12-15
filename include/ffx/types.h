@@ -6,6 +6,7 @@
 
 #include "common.h"
 #include "ffx/op_timed.h"
+#include "ffx/op_runtime.h"
 #include "ffx/model_draw_types.h"
 #include "ffx/shape_animation.h"
 #include "ffx/particle_slot.h"
@@ -5225,7 +5226,7 @@ typedef struct ScriptThread {
     u16 flags;
     u8 listIndex;
     u8 secondPass;
-    s8 b21E;                    /* NAME guess: nonzero = skip debug output (0x29C598) */
+    s8 inBattle;                /* MsBattleChrStart selects live character dimensions */
     s8 skipFirstPass;
     ScriptSub *sub;
     s16 *activeList;
@@ -5878,10 +5879,6 @@ typedef struct OpTimedCallback {
     u16 count;      /* remaining runs, 0 = unlimited */
     u16 pad;
 } OpTimedCallback;
-
-/* DEBT(NAME): dual-output (primary/mirror) sound/debug dispatcher flags, guessed */
-typedef struct W10Dual { u8 pad0[0x10]; s8 mirror; u8 pad11[3]; s8 primary; s8 mode15; } W10Dual;
-
 
 /* ======== types from the 0x2D5000-0x2FFFFF sound wrappers, soft float and libc (w11) ======== */
 

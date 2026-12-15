@@ -506,7 +506,7 @@ u16 *func_002A1538(ScriptThread *th, u16 *pc)
         v = pc[1];
         if (flags & 0x200) {
             f = v;
-            v = f * opus_cwidth_scale_get(sub->characterId, th->b21E);
+            v = f * opus_cwidth_scale_get(sub->characterId, th->inBattle);
         }
         sub->data.draw.params.half[1] = v;
         pc += 2;

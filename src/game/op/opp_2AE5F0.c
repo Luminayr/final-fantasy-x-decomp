@@ -340,10 +340,10 @@ s16 *opp_anmm_scale_cscale(ScriptThread *o, OpusPool *r, s16 *p, AnimWork *w)
 
     switch (mode) {
     case 0:
-        f *= opus_cscale_get(sub->characterId, o->b21E);
+        f *= opus_cscale_get(sub->characterId, o->inBattle);
         break;
     case 0x400:
-        f *= opus_cwidth_scale_get(sub->characterId, o->b21E);
+        f *= opus_cwidth_scale_get(sub->characterId, o->inBattle);
         break;
     case 0x800:
         MsGetChrScale(sub->characterId, o->mC0[0]);
@@ -390,7 +390,7 @@ u8 *opp_anmm_gw_wscale(ScriptThread *o, OpusPool *r, u8 *p, AnimWork *w)
 {
     u8 ofs = p[2];
 
-    *(float *)((u8 *)w + ofs) *= opus_cwidth_scale_get(opusSlotAt(r, w->subIndex)->characterId, o->b21E);
+    *(float *)((u8 *)w + ofs) *= opus_cwidth_scale_get(opusSlotAt(r, w->subIndex)->characterId, o->inBattle);
     return p + 4;
 }
 

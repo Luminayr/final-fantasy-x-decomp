@@ -430,7 +430,6 @@ extern HandlePool D_00703E20;
 extern SysFlags D_00703FF0;
 extern u8 D_00703FF6;
 extern u8 D_00703FF7;
-extern W10Dual D_00764990;
 extern s8 D_007649A0;
 extern s32 D_00788BC0[];
 extern s32 D_0078AC50[]; /* thread ids */

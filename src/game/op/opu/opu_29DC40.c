@@ -431,10 +431,10 @@ u16 *opu_v_en(ScriptThread *th, u16 *pc)
         func_002B5978(sub->v40, th->result.v00, 16.0f);
         break;
     case 0x1000:
-        h = func_002965F8(sub->characterId, th->b21E) * 0.5f;
+        h = func_002965F8(sub->characterId, th->inBattle) * 0.5f;
         func_002A06A0(sub->characterId, th->result.v00);
         __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_002A06A0. */
-        if (th->b21E != 0 && MsGetChrFly(sub->characterId) == 0 && func_001ADA00() == 0) {
+        if (th->inBattle != 0 && MsGetChrFly(sub->characterId) == 0 && func_001ADA00() == 0) {
             th->result.v00[1] -= h;
         }
         opus_get_bone_vertex((Vec4 *)th->v10, owu_chr_hd[sub->characterId], 0x8003);
@@ -454,7 +454,7 @@ u16 *opu_v_en(ScriptThread *th, u16 *pc)
         break;
     case 0x4000:
         func_002A06A0(sub->characterId, th->result.v00);
-        h = func_002965F8(sub->characterId, th->b21E) * 0.5f;
+        h = func_002965F8(sub->characterId, th->inBattle) * 0.5f;
         if (_opu_func_002966E8(sub->characterId) != 0) {
             th->result.v00[1] += h;
         }
@@ -805,8 +805,8 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
             u8 *base = (u8 *)sub->v30;
             float *dst;
             dst = (float *)(base + ((s16)pc[1] << 2));
-            y = func_002965F8(sub->characterId, th->b21E);
-            func_00296640(sub->characterId, th->b21E);
+            y = func_002965F8(sub->characterId, th->inBattle);
+            func_00296640(sub->characterId, th->inBattle);
             y *= (float)pc[2];
             y *= 0.0625f;
             pc += 3;
@@ -969,10 +969,10 @@ u16 *opu_v_scale(ScriptThread *th, u16 *pc)
 
     switch ((s16)th->flags & 0xE000) {
     case 0x0000:
-        s = opus_cscale_get(sub->characterId, th->b21E);
+        s = opus_cscale_get(sub->characterId, th->inBattle);
         break;
     case 0x2000:
-        if (th->b21E != 0) {
+        if (th->inBattle != 0) {
             MsGetChrScale(sub->characterId, th->result.v00);
             s = th->result.v00[1];
             if (s < 0.0f) {
@@ -983,7 +983,7 @@ u16 *opu_v_scale(ScriptThread *th, u16 *pc)
         }
         break;
     case 0x4000:
-        s = opus_cwidth_scale_get(sub->characterId, th->b21E);
+        s = opus_cwidth_scale_get(sub->characterId, th->inBattle);
         break;
     }
     switch ((s16)(th->flags & 0x1000)) {

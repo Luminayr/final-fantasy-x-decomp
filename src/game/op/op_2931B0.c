@@ -63,21 +63,6 @@ void func_002B45E0(void);
 void func_206C380(void);
 void op_et_tex_load_triger(s32);
 
-typedef struct {
-    u8 pad00[0xD];
-    s8 b0D;
-    u8 pad0E[2];
-    s8 b10;
-    u8 pad11[3];
-    s8 b14;
-    u8 pad15[7];
-    s32 w1C;
-    u8 pad20[0x1F];
-    s8 b3F;
-    u8 pad40[4];
-    s8 b44;
-} OpInitWork;
-
 void op_init_ffx(void)
 {
     HwRegs2008250 *d2 = &D_2008250;
@@ -91,17 +76,17 @@ void op_init_ffx(void)
         s32 v = func_0011A428();
         if (v == 1 || v == 2) {
             func_206B608();
-            ((OpInitWork *)&D_00764990)->b44 = 1;
+            D_00764990.debugMode44 = 1;
         } else {
             func_206A6B0();
-            ((OpInitWork *)&D_00764990)->b44 = 0;
+            D_00764990.debugMode44 = 0;
         }
     } else {
-        ((OpInitWork *)&D_00764990)->b10 = 0;
+        D_00764990.mirror = 0;
     }
     func_002B1E08();
-    if (((OpInitWork *)&D_00764990)->b14 != 0) {
-        ((OpInitWork *)&D_00764990)->b10 = 0;
+    if (D_00764990.primary != 0) {
+        D_00764990.mirror = 0;
     }
     func_002B22F8(0x3400, 0xC00);
     func_002EFD68(0x3F4CF27B);
@@ -112,10 +97,10 @@ void op_init_ffx(void)
     }
     {
         /* DEBT(REG): test the first initialization flag in v1 */
-        register s32 b10 __asm__("$3") = ((OpInitWork *)&D_00764990)->b10;
+        register s32 b10 __asm__("$3") = D_00764990.mirror;
         if (b10 != 0) {
             if (d2->b8 != 0) {
-                ((OpInitWork *)&D_00764990)->b3F = 1;
+                D_00764990.b3F = 1;
                 func_00124690(0);
             }
             if (d2->b2 != 0) {
@@ -124,18 +109,18 @@ void op_init_ffx(void)
             func_2069D88();
         }
     }
-    if (((OpInitWork *)&D_00764990)->b14 == 0) {
+    if (D_00764990.primary == 0) {
         int (*fn)(s32);
         s32 b10_2;
         opu_et_init();
         fn = D_003737A0.init;
         fn(0);
         D_00703E20.encounter = (struct Oef2Hdr *)D_004F8620;
-        b10_2 = ((OpInitWork *)&D_00764990)->b10;
+        b10_2 = D_00764990.mirror;
         if (b10_2 != 0) {
             register s32 b0d __asm__("$3"); /* DEBT(REG): branch on the second flag in v1 */
             opu_test_data_read(0);
-            b0d = ((OpInitWork *)&D_00764990)->b0D;
+            b0d = D_00764990.userNameMatch;
             if (b0d != 0) {
                 if (d2->h40 & 1) {
                     struct Oef2Hdr *v = d2->battle;
@@ -149,7 +134,7 @@ void op_init_ffx(void)
         }
         func_00297578(D_00703E20.encounter);
     }
-    if (((OpInitWork *)&D_00764990)->w1C != 0) {
+    if (D_00764990.w1C != 0) {
         func_002B4220(0x3000);
         func_002B4340();
         func_002B41B0(D_005744B0);
@@ -159,10 +144,10 @@ void op_init_ffx(void)
         func_002B4580(0);
         func_002B45E0();
     }
-    if (((OpInitWork *)&D_00764990)->b10 != 0) {
+    if (D_00764990.mirror != 0) {
         func_206C380();
     }
-    if (((OpInitWork *)&D_00764990)->b14 != 0) {
+    if (D_00764990.primary != 0) {
         d2->h42 = 0x2C00;
         func_002B4220(0x2C0000);
         op_et_tex_load_triger(0);
@@ -182,7 +167,7 @@ void ops_init_work(void)
     } else {
         primary = 0;
     }
-    func_002EF0D0(&D_00764990, 0, 0xA0);
+    func_002EF0D0(&D_00764990, 0, sizeof(D_00764990));
     D_00764990.primary = primary;
     D_00764990.mode15 = 1;
     func_002B37C0();
@@ -204,7 +189,7 @@ void ops_init_work(void)
     func_00294038();
     func_00293E08();
     name = (char *)Sg_GetUserName();
-    D_00764990.pad0[0xD] = 0;
+    D_00764990.userNameMatch = 0;
     if (name != 0) {
         for (i = 0; i < 7; i++) {
             if (D_003730F8[i] != *name) {
@@ -212,7 +197,7 @@ void ops_init_work(void)
             }
             name++;
         }
-        D_00764990.pad0[0xD] = 1;
+        D_00764990.userNameMatch = 1;
     }
 }
 
@@ -220,11 +205,10 @@ void func_00293570(void)
 {
     HwRegs2008250 *hw = &D_2008250;
 
-    /* DEBT(FAKE): (&D_00764990)-> keeps the base address in a register like the original */
-    if ((&D_00764990)->mirror != 0 && hw->b2 != 0) {
+    if (D_00764990.mirror != 0 && hw->b2 != 0) {
         func_002B4340();
     }
-    if ((&D_00764990)->primary != 0) {
+    if (D_00764990.primary != 0) {
         func_002B4340();
     }
 }
@@ -246,9 +230,9 @@ void op_loop_ffx_after(void)
     func_002B2298();
     D_003F3944 = D_003F3940;
     D_003F3950 = D_003F394C;
-    if ((s8)(&D_00764990)->pad0[0x10] != 0) {
+    if (D_00764990.mirror != 0) {
         opu_debug_check();
-        if ((s8)(&D_00764990)->pad0[0x10] != 0) {
+        if (D_00764990.mirror != 0) {
             func_2058390();
         }
     }
@@ -287,8 +271,8 @@ void func_00293740(void)
     char buf[0x400];
     HwRegs2008250 *hw = &D_2008250;
 
-    if ((s8)(&D_00764990)->pad0[0x10] != 0) {
-        int *q;
+    if (D_00764990.mirror != 0) {
+        HHead *heap;
         s16 sync;
 
         func_002D41F0(3);
@@ -297,20 +281,19 @@ void func_00293740(void)
         func_002D41E8(3);
         __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_002D41E8. */
         ((int (*)(int, int, int))func_206C3F8)(func_00293CD8((u8 *)D_00764AD8), 0x60000, 0x800);
-        q = (int *)&D_006F2CB0;
+        heap = &D_006F2CB0.main;
         {
-            /* DEBT(FAKE): register pins fix a1/v0/s2 allocation for diff */
-            register int q2 __asm__("$5") = q[2];
-            register int q1 __asm__("$2") = q[1];
-            register int diff __asm__("$18");
-            register int sign __asm__("$5");
+            register int q2 __asm__("$5") = (int)heap->last; /* DEBT(REG): load the end address in a1 before the start address. */
+            register int q1 __asm__("$2") = (int)heap->first; /* DEBT(REG): subtract the heap start from v0. */
+            register int diff __asm__("$18"); /* DEBT(REG): keep the heap span in s2 until division. */
+            register int sign __asm__("$5"); /* DEBT(REG): reuse a1 for the signed division adjustment. */
             diff = q2 - q1;
             sign = (u32)diff >> 31;
-            ((int (*)(int, int, int))func_206C3F8)(q[3], (diff + sign) >> 1, 0x801);
+            ((int (*)(int, int, int))func_206C3F8)(heap->used, (diff + sign) >> 1, 0x801);
         }
         ((int (*)(int, int, int))func_206C3F8)(D_003F3944 - D_003F3940, 0xC0000, 0x802);
         if (hw->b1 != 0) {
-            if ((s8)(&D_00764990)->pad0[0xC] == 0) {
+            if (D_00764990.b0C == 0) {
                 if (hw->b3 != 0) {
                     func_2068188();
                     func_2068988();
@@ -333,7 +316,7 @@ void func_00293740(void)
                 func_206C488();
             }
         }
-        if ((&D_00764990)->pad0[0x44] == 1) {
+        if (D_00764990.debugMode44 == 1) {
             func_20694D0();
         }
     }
@@ -370,7 +353,7 @@ void func_00293740(void)
         TODapsSetPos(0x10, 0x28);
         TODapsString(buf);
     }
-    if ((s8)(&D_00764990)->pad0[0x10] != 0) {
+    if (D_00764990.mirror != 0) {
         func_2058398();
     }
 }

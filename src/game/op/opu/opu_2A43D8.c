@@ -570,7 +570,7 @@ u16 *opu_motion(ScriptThread *th, u16 *pc)
         break;
     case 0x2000: {
         int wait;
-        if (th->b21E != 0 && sub->characterId < 0x20) {
+        if (th->inBattle != 0 && sub->characterId < 0x20) {
             if (MsEffectCheckMotion2(sub->characterId) == 0) {
                 __asm__("");
                 wait = 1;
@@ -654,7 +654,7 @@ u16 *func_002A5750(ScriptThread *th, u16 *pc)
     case 0x0000:
     case 0x4000:
 do_chara:
-        opus_rt_m_chara(th, sub->characterId, sub->f3C, 0, 0, th->b21E);
+        opus_rt_m_chara(th, sub->characterId, sub->f3C, 0, 0, th->inBattle);
         if (th->flags & 0x4000) {
             func_002B52C0(th, th, sub->v30);
         } else {
@@ -683,7 +683,7 @@ do_chara:
         goto do_chara;
     case 0x6000: {
         void *m100 = th->scratch.matrix;
-        opus_rt_m_chara(m100, sub->characterId, sub->f3C, 0, 0, th->b21E);
+        opus_rt_m_chara(m100, sub->characterId, sub->f3C, 0, 0, th->inBattle);
         func_002B5348(th, m100, sub->v30, sub->pos);
         if (th->flags & 0x800) {
             func_002B56D8(th, loc, th);
@@ -1048,7 +1048,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
         __asm__ volatile(""); /* DEBT(ORDER): clear the first component before preparing arguments */
         {
             register void *_a0 __asm__("$4") = slot; /* DEBT(REG): pass the actor matrix in a0 */
-            int _t0 = th->b21E;
+            int _t0 = th->inBattle;
             void *_a2 = th;
             int _a1;
             void *_a3;
@@ -1100,7 +1100,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
             } else {
                 th->result.v00[0] = sub->data.localMatrix[0][3];
             }
-            opus_rt_m_chara(slot, sub->characterId, sub->f3C, th, sub->pos, th->b21E);
+            opus_rt_m_chara(slot, sub->characterId, sub->f3C, th, sub->pos, th->inBattle);
             loc = opus_local_get(th, sub);
             func_002B56D8(mC0, loc, slot);
             func_002B56D8(mC0, th->m2C0[0], mC0);
@@ -1273,7 +1273,7 @@ u16 *opu_mdc_break(ScriptThread *th, u16 *pc)
             op_mdc_mem_transfer_cue_free(chr);
             params = (MdcBreakParams *)((u8 *)pc + (s16)pc[1]);
             sub->a8.breakWork = work;
-            opus_rt_m_chara(th, sub->characterId, sub->f3C, sub->v30, sub->pos, th->b21E);
+            opus_rt_m_chara(th, sub->characterId, sub->f3C, sub->v30, sub->pos, th->inBattle);
             pc += 2;
             opus_get_bone_vertex(center, chr, 0x8010);
             opus_mdc_break_make_VitaSafe((MdcHdr *)MDC_BREAK_MODEL, work, params, th, center, MsGetChrGround(sub->characterId));

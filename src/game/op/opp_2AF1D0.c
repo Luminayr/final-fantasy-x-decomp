@@ -950,7 +950,7 @@ void func_002B06B0(ScriptThread *thread) {
     transform = thread->mC0;
     cameraMatrix = thread->m2C0;
     draw = &thread->scratch.draw;
-    opus_rt_m_chara(actorMatrix, sub->characterId, sub->f3C, sub->v30, sub->pos, thread->b21E);
+    opus_rt_m_chara(actorMatrix, sub->characterId, sub->f3C, sub->v30, sub->pos, thread->inBattle);
     pool = &thread->pool;
     func_002B56D8(transform, opus_local_get(thread, sub), actorMatrix);
     func_002B56D8(transform, cameraMatrix, transform);
@@ -976,7 +976,7 @@ void opp_mdc_parallel4(void *arg0, OpusPool *arg1)
     *(u_long128 *)o->result.v00 = *(u_long128 *)(t->v30);
     __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): finish the vector copy before clearing its first word */
     o->result.words[0] = 0;
-    opus_rt_m_chara(p80, t->characterId, t->f3C, arg0, t->pos, o->b21E);
+    opus_rt_m_chara(p80, t->characterId, t->f3C, arg0, t->pos, o->inBattle);
     func_002B56D8(pC0, opus_local_get(arg0, t), p80);
     func_002B56D8(pC0, o->m2C0, pC0);
     ret = rcefChrDraw(p100, o, arg1, t, *pA8);
@@ -998,7 +998,7 @@ void opp_mdc_point4(void *arg0, OpusPool *arg1)
     *(u_long128 *)o->result.v00 = *(u_long128 *)(t->v30);
     __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): finish the vector copy before clearing its first word */
     o->result.words[0] = 0;
-    opus_rt_m_chara(p80, t->characterId, t->f3C, arg0, t->pos, o->b21E);
+    opus_rt_m_chara(p80, t->characterId, t->f3C, arg0, t->pos, o->inBattle);
     func_002B56D8(pC0, opus_local_get(arg0, t), p80);
     func_002B56D8(pC0, o->m2C0, pC0);
     ret = rcefChrDraw(p100, o, arg1, t, *pA8);
