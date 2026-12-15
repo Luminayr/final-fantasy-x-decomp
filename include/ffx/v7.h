@@ -36,16 +36,16 @@ int func_002DB7F0(void *env);
 struct V7Uio;
 struct W11Glue;
 void *func_002EE630(W11Reent *ptr, int size); /* _malloc_r */
-int func_002F0108(W11File *fp, char *buf, int n); /* __sread */
+int func_002F0108(void *cookie, char *buf, int n); /* __sread */
 int func_002F0170(void *cookie, const char *buf, int n); /* __swrite */
-long func_002F01F0(W11File *fp, int off, int whence); /* __sseek */
+long func_002F01F0(void *cookie, long off, int whence); /* __sseek */
 int func_002F5E90(W11File *fp, struct V7Uio *uio); /* __sfvwrite */
 int func_002F22C8(W11Reent *ptr, W11File *fp, const char *fmt, void *ap); /* _vfprintf_r */
 int func_002F3A70(W11File *fp, const char *fmt, void *ap); /* __svfscanf */
 int func_002F0078(void); /* eofread */
 extern char D_005781D8[]; /* "\n" */
 extern double D_005789E0[]; /* mprec tens[] */
-int func_002F6358(W11Reent *ptr, int fd, int off, int whence); /* _lseek_r */
+int func_002F6358(W11Reent *ptr, int fd, long off, int whence); /* _lseek_r */
 long func_002F4708(W11Reent *ptr, int fd, const void *buf, int n); /* _write_r */
 /* libgcc soft-double helpers (__muldf3, __subdf3 = func_002EBC08, __cmpdf2 = func_002EC198, ...)
    are called by address: the link has no libgcc symbol names, so a double operation that the
@@ -109,11 +109,11 @@ void func_002ED6D8(W11Reent *ptr, void *p); /* _free_r */
 /* newlib CHECK_INIT(): give the stream a reent and make sure stdio is set up */
 #define V7_CHECK_INIT(fp) \
     do { \
-        if ((fp)->_cookie54 == 0) { \
-            (fp)->_cookie54 = D_005681A4; \
+        if ((fp)->_data == 0) { \
+            (fp)->_data = D_005681A4; \
         } \
-        if (!(fp)->_cookie54->__sdidinit) { \
-            func_002ED500((fp)->_cookie54); \
+        if (!(fp)->_data->__sdidinit) { \
+            func_002ED500((fp)->_data); \
         } \
     } while (0)
 
@@ -149,9 +149,6 @@ char *func_002F4AE8(W11Reent *ptr, double d, int mode, int ndigits, int *decpt, 
 void *func_002EEFCC(void *dst, const void *src, int n); /* memmove */
 void *func_002EEDA8(const void *s, int c, int n); /* memchr */
 int func_002F4768(W11File *fp); /* __swsetup */
-
-/* FILE seek callback (_seek member) */
-typedef long (*V7SeekFn)(void *cookie, long off, int whence);
 
 /* newlib dlmalloc (2.6) chunk and bin macros */
 typedef struct V7MChunk {

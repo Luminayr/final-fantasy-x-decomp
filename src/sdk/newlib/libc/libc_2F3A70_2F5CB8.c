@@ -86,7 +86,6 @@ int func_002F5D70(void *buf, u32 size, u32 count, W11File *fp)
         len = iov->iov_len; \
         iov++; \
     }
-typedef int (*V7WriteFn)(void *cookie, const char *buf, int n);
 /* __sfvwrite; the gotos are those of the BSD source */
 int func_002F5E90(W11File *fp, V7Uio *uio)
 {
@@ -108,7 +107,7 @@ int func_002F5E90(W11File *fp, V7Uio *uio)
     if (fp->_flags & 2) {
         do {
             GETIOV(;);
-            w = ((V7WriteFn)fp->_write)(fp->_cookie, p, V7_MIN(len, 0x400));
+            w = fp->_write(fp->_cookie, p, V7_MIN(len, 0x400));
             if (w <= 0) {
                 goto err;
             }
@@ -134,7 +133,7 @@ int func_002F5E90(W11File *fp, V7Uio *uio)
                     goto err;
                 }
             } else if (len >= (w = fp->_bf_size)) {
-                w = ((V7WriteFn)fp->_write)(fp->_cookie, p, w);
+                w = fp->_write(fp->_cookie, p, w);
                 if (w <= 0) {
                     goto err;
                 }
@@ -165,7 +164,7 @@ int func_002F5E90(W11File *fp, V7Uio *uio)
                     goto err;
                 }
             } else if (s >= (w = fp->_bf_size)) {
-                w = ((V7WriteFn)fp->_write)(fp->_cookie, p, w);
+                w = fp->_write(fp->_cookie, p, w);
                 if (w <= 0) {
                     goto err;
                 }
@@ -221,12 +220,12 @@ u32 *func_002F6330(void)
     return func_002F62F0(D_005681A4);
 }
 
-int func_002F6358(W11Reent *ptr, int a, int b, int c)
+int func_002F6358(W11Reent *ptr, int fd, long off, int whence)
 {
     int r;
 
     D_0057CBC0 = 0;
-    r = func_002F8A30(a, b, c);
+    r = func_002F8A30(fd, off, whence);
     if (r == -1) {
         if (D_0057CBC0 != 0) {
             ptr->_errno = D_0057CBC0;
@@ -876,7 +875,7 @@ int func_002F7718(W11File *fp)
     u8 *p;
 
     if (fp->_ub_base == fp->_ubuf) {
-        if ((p = func_002EE630(fp->_cookie54, 0x400)) == 0) {
+        if ((p = func_002EE630(fp->_data, 0x400)) == 0) {
             return -1;
         }
         fp->_ub_base = p;
@@ -889,7 +888,7 @@ int func_002F7718(W11File *fp)
         return 0;
     }
     i = fp->_ub_size;
-    p = func_002F7A50(fp->_cookie54, fp->_ub_base, i << 1);
+    p = func_002F7A50(fp->_data, fp->_ub_base, i << 1);
     if (p == 0) {
         return -1;
     }

@@ -630,7 +630,7 @@ int func_002F46B0(char *buf, const char *fmt, void *ap)
     f._flags = 0x208;
     f._bf_base = f._p = (u8 *)buf;
     f._bf_size = f._w = 0x7FFFFFFF;
-    f._cookie54 = D_005681A4;
+    f._data = D_005681A4;
     ret = func_002F2250(&f, fmt, ap);
     *f._p = 0;
     return ret;
@@ -660,7 +660,7 @@ int func_002F4768(W11File *fp)
         if (fp->_flags & 4) {
             if (fp->_ub_base != 0) {
                 if (fp->_ub_base != fp->_ubuf) {
-                    func_002ED6D8(fp->_cookie54, fp->_ub_base);
+                    func_002ED6D8(fp->_data, fp->_ub_base);
                 }
                 fp->_ub_base = 0;
             }

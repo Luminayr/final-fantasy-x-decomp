@@ -4056,7 +4056,7 @@ void func_002EF198(W11Reent *ptr); /* __malloc_unlock */
 void func_002EFD68(u32 seed);
 int func_002EFD78(void);
 int func_002EFDA8(W11File *fp);
-int func_002F0258(W11File *fp);
+int func_002F0258(void *cookie);
 float func_002F1D50(const char *s, char **end);
 int func_002F20B0(W11Reent *ptr, int fd);
 int func_002F4680(const char *fmt, void *ap);

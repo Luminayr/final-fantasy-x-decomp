@@ -473,7 +473,7 @@ int func_002F8A28(void)
     return -1;
 }
 
-int func_002F8A30(int a, int b, int c)
+int func_002F8A30(int fd, long off, int whence)
 {
     return -1;
 }

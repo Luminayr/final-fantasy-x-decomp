@@ -25,7 +25,7 @@ int func_002F2198(W11File *fp, const char *fmt, void *ap)
     W11File fake;
     u8 buf[0x400];
 
-    fake._cookie54 = fp->_cookie54;
+    fake._data = fp->_data;
     fake._flags = fp->_flags & ~2;
     fake._file = fp->_file;
     fake._cookie = fp->_cookie;
@@ -46,7 +46,7 @@ int func_002F2198(W11File *fp, const char *fmt, void *ap)
 int func_002F2250(W11File *fp, const char *fmt0, void *ap)
 {
     V7_CHECK_INIT(fp);
-    return func_002F22C8(fp->_cookie54, fp, fmt0, ap);
+    return func_002F22C8(fp->_data, fp, fmt0, ap);
 }
 
 extern int D_00568608;

@@ -5863,6 +5863,11 @@ typedef struct {
  * newlib 1.x pieces (libc area 0x2ED000-0x2F2300): struct _reent and friends.
  * DEBT(PADDING): only the members used by the matched functions are named.
  */
+typedef int (*W11ReadFn)(void *cookie, char *buf, int n);
+typedef int (*W11WriteFn)(void *cookie, const char *buf, int n);
+typedef long (*W11SeekFn)(void *cookie, long off, int whence);
+typedef int (*W11CloseFn)(void *cookie);
+
 typedef struct W11File {
     u8 *_p;
     int _r;
@@ -5873,10 +5878,10 @@ typedef struct W11File {
     int _bf_size;
     int _lbfsize;
     void *_cookie;
-    void *_read;
-    void *_write;
-    void *_seek;
-    void *_close;
+    W11ReadFn _read;
+    W11WriteFn _write;
+    W11SeekFn _seek;
+    W11CloseFn _close;
     u8 *_ub_base;
     int _ub_size;
     u8 *_up;
@@ -5887,7 +5892,7 @@ typedef struct W11File {
     int _lb_size;
     int _blksize;
     int _offset;
-    struct W11Reent *_cookie54; /* DEBT(NAME): newlib _data (reent pointer) */
+    struct W11Reent *_data;
 } W11File; /* newlib FILE, 0x58 bytes */
 
 typedef struct W11Bigint {
@@ -5907,9 +5912,10 @@ struct W11Glue {
 
 typedef struct W11Reent {
     int _errno;
-    void *_stdin;
+    W11File *_stdin;
     W11File *_stdout;
-    u8 pad0[0x30 - 0xC];
+    W11File *_stderr;
+    u8 pad0[0x30 - 0x10];
     int _current_category;
     const char *_current_locale;
     int __sdidinit;

@@ -17,20 +17,20 @@ int func_002ED128(W11File *fp)
         return 0;
     }
     r = fp->_flags & 8 ? func_002ED230(fp) : 0;
-    if (fp->_close != 0 && ((int (*)(void *))fp->_close)(fp->_cookie) < 0) {
+    if (fp->_close != 0 && fp->_close(fp->_cookie) < 0) {
         r = -1;
     }
     if (fp->_flags & 0x80) {
-        func_002ED6D8(fp->_cookie54, fp->_bf_base);
+        func_002ED6D8(fp->_data, fp->_bf_base);
     }
     if (fp->_ub_base != 0) {
         if (fp->_ub_base != fp->_ubuf) {
-            func_002ED6D8(fp->_cookie54, fp->_ub_base);
+            func_002ED6D8(fp->_data, fp->_ub_base);
         }
         fp->_ub_base = 0;
     }
     if (fp->_lb_base != 0) {
-        func_002ED6D8(fp->_cookie54, fp->_lb_base);
+        func_002ED6D8(fp->_data, fp->_lb_base);
         fp->_lb_base = 0;
     }
     fp->_flags = 0;
@@ -54,7 +54,7 @@ int func_002ED230(W11File *fp)
     fp->_p = p;
     fp->_w = t & (1 | 2) ? 0 : fp->_bf_size;
     while (n > 0) {
-        t = ((int (*)(void *, char *, int))fp->_write)(fp->_cookie, (char *)p, n);
+        t = fp->_write(fp->_cookie, (char *)p, n);
         if (t <= 0) {
             fp->_flags |= 0x40;
             return -1;
@@ -79,7 +79,7 @@ void func_002ED338(W11File *ptr, int flags, int file, W11Reent *data)
     ptr->_write = func_002F0170;
     ptr->_seek = func_002F01F0;
     ptr->_close = func_002F0258;
-    ptr->_cookie54 = data;
+    ptr->_data = data;
 }
 
 struct W11Glue *func_002ED390(W11Reent *d, int n)
@@ -133,7 +133,7 @@ found:
     fp->_ub_size = 0;
     fp->_lb_base = 0;
     fp->_lb_size = 0;
-    fp->_cookie54 = d;
+    fp->_data = d;
     return fp;
 }
 
@@ -171,7 +171,7 @@ W11File *func_002ED590(W11Reent *ptr, const char *file, const char *mode)
     if ((fp = func_002ED400(ptr)) == 0) {
         return 0;
     }
-    if ((f = func_002EF1A0(fp->_cookie54, file, oflags, 0666)) < 0) {
+    if ((f = func_002EF1A0(fp->_data, file, oflags, 0666)) < 0) {
         fp->_flags = 0;
         return 0;
     }
@@ -348,18 +348,18 @@ int func_002ED9F8(W11Reent *ptr, u32 pad)
 int func_002EDB68(W11File *fp, long offset, int whence)
 {
     W11Reent *data;
-    V7SeekFn seekfn;
+    W11SeekFn seekfn;
     long target, curoff;
     u32 n;
     V7Stat st;
     int havepos;
 
     V7_CHECK_INIT(fp);
-    data = fp->_cookie54;
+    data = fp->_data;
     if (fp->_flags & 0x100 && fp->_flags & 8) {
         func_002ED230(fp);
     }
-    if ((seekfn = (V7SeekFn)fp->_seek) == 0) {
+    if ((seekfn = fp->_seek) == 0) {
         data->_errno = 29;
         return -1;
     }
@@ -401,7 +401,7 @@ int func_002EDB68(W11File *fp, long offset, int whence)
         goto dumb;
     }
     if ((fp->_flags & 0x400) == 0) {
-        if (seekfn != (V7SeekFn)func_002F01F0 || fp->_file < 0 || func_002EDFF8(data, fp->_file, &st) || (st.st_mode & 0xF000) != 0x8000) {
+        if (seekfn != func_002F01F0 || fp->_file < 0 || func_002EDFF8(data, fp->_file, &st) || (st.st_mode & 0xF000) != 0x8000) {
             fp->_flags |= 0x800;
             goto dumb;
         }
@@ -447,7 +447,7 @@ int func_002EDB68(W11File *fp, long offset, int whence)
         fp->_r = n - o;
         if (fp->_ub_base != 0) {
             if (fp->_ub_base != fp->_ubuf) {
-                func_002ED6D8(fp->_cookie54, fp->_ub_base);
+                func_002ED6D8(fp->_data, fp->_ub_base);
             }
             fp->_ub_base = 0;
         }
@@ -461,7 +461,7 @@ int func_002EDB68(W11File *fp, long offset, int whence)
     fp->_r = 0;
     if (fp->_ub_base != 0) {
         if (fp->_ub_base != fp->_ubuf) {
-            func_002ED6D8(fp->_cookie54, fp->_ub_base);
+            func_002ED6D8(fp->_data, fp->_ub_base);
         }
         fp->_ub_base = 0;
     }
@@ -482,7 +482,7 @@ dumb:
     }
     if (fp->_ub_base != 0) {
         if (fp->_ub_base != fp->_ubuf) {
-            func_002ED6D8(fp->_cookie54, fp->_ub_base);
+            func_002ED6D8(fp->_data, fp->_ub_base);
         }
         fp->_ub_base = 0;
     }
@@ -584,7 +584,7 @@ void func_002EE288(W11File *fp)
         fp->_bf_size = 1;
         return;
     }
-    if (fp->_file < 0 || func_002EDFF8(fp->_cookie54, fp->_file, &st) < 0) {
+    if (fp->_file < 0 || func_002EDFF8(fp->_data, fp->_file, &st) < 0) {
         couldbetty = 0;
         size = 0x400;
         fp->_flags |= 0x800;
@@ -598,12 +598,12 @@ void func_002EE288(W11File *fp)
             fp->_flags |= 0x800;
         }
     }
-    if ((p = func_002EE630(fp->_cookie54, size)) == 0) {
+    if ((p = func_002EE630(fp->_data, size)) == 0) {
         fp->_flags |= 2;
         fp->_bf_base = fp->_p = fp->_nbuf;
         fp->_bf_size = 1;
     } else {
-        fp->_cookie54->__cleanup = func_002ED4E0;
+        fp->_data->__cleanup = func_002ED4E0;
         fp->_flags |= 0x80;
         fp->_bf_base = fp->_p = p;
         fp->_bf_size = size;

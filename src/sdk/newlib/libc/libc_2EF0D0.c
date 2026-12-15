@@ -41,7 +41,7 @@ int func_002EF240(char *fmt, ...)
     void *ap;
 
     R7_VA_START(ap, fmt, 7);
-    D_005681A4->_stdout->_cookie54 = D_005681A4;
+    D_005681A4->_stdout->_data = D_005681A4;
     ret = func_002F2250(D_005681A4->_stdout, fmt, ap);
     return ret;
 }
@@ -232,7 +232,7 @@ int func_002EFDC8(W11File *fp)
     } else {
         if (fp->_ub_base != 0) {
             if (fp->_ub_base != fp->_ubuf) {
-                func_002ED6D8(fp->_cookie54, fp->_ub_base);
+                func_002ED6D8(fp->_data, fp->_ub_base);
             }
             fp->_ub_base = 0;
             if ((fp->_r = fp->_ur) != 0) {
@@ -245,10 +245,10 @@ int func_002EFDC8(W11File *fp)
         func_002EE288(fp);
     }
     if (fp->_flags & (1 | 2)) {
-        func_002EE058(fp->_cookie54, func_002EFDA8);
+        func_002EE058(fp->_data, func_002EFDA8);
     }
     fp->_p = fp->_bf_base;
-    fp->_r = ((int (*)(void *, char *, int))fp->_read)(fp->_cookie, (char *)fp->_p, fp->_bf_size);
+    fp->_r = fp->_read(fp->_cookie, (char *)fp->_p, fp->_bf_size);
     fp->_flags &= ~0x2000;
     if (fp->_r <= 0) {
         if (fp->_r == 0) {
@@ -286,7 +286,7 @@ int func_002EFFA0(W11Reent *ptr, char *buf, const char *fmt, ...)
     f._flags = 0x208;
     f._bf_base = f._p = (u8 *)buf;
     f._bf_size = f._w = 0x7FFFFFFF;
-    f._cookie54 = ptr;
+    f._data = ptr;
     ret = func_002F2250(&f, fmt, ap);
     *f._p = 0;
     return ret;
@@ -302,7 +302,7 @@ int func_002F0008(char *buf, const char *fmt, ...)
     f._flags = 0x208;
     f._bf_base = f._p = (u8 *)buf;
     f._bf_size = f._w = 0x7FFFFFFF;
-    f._cookie54 = D_005681A4;
+    f._data = D_005681A4;
     ret = func_002F2250(&f, fmt, ap);
     *f._p = 0;
     return ret;
@@ -325,7 +325,7 @@ int func_002F0080(const char *str, const char *fmt, ...)
     f._read = func_002F0078;
     f._ub_base = 0;
     f._lb_base = 0;
-    f._cookie54 = D_005681A4;
+    f._data = D_005681A4;
     R7_VA_START(ap, fmt, 6);
     ret = func_002F3A70(&f, fmt, ap);
     return ret;
@@ -333,9 +333,10 @@ int func_002F0080(const char *str, const char *fmt, ...)
 
 /* Module: newlib libc (reent, stdio, strtod/strtol, rand) */
 
-int func_002F0108(W11File *fp, char *buf, int n)
+int func_002F0108(void *cookie, char *buf, int n)
 {
-    int ret = func_002F7418(fp->_cookie54, fp->_file, buf, n);
+    W11File *fp = cookie;
+    int ret = func_002F7418(fp->_data, fp->_file, buf, n);
 
     if (ret >= 0) {
         fp->_offset += ret;
@@ -347,19 +348,20 @@ int func_002F0108(W11File *fp, char *buf, int n)
 
 int func_002F0170(void *cookie, const char *buf, int n)
 {
-    W11File *fp = (W11File *)cookie;
+    W11File *fp = cookie;
     int w;
     if (fp->_flags & 0x100) {
-        func_002F6358(fp->_cookie54, fp->_file, 0, 2);
+        func_002F6358(fp->_data, fp->_file, 0, 2);
     }
     fp->_flags &= ~0x1000;
-    w = func_002F4708(fp->_cookie54, fp->_file, buf, n);
+    w = func_002F4708(fp->_data, fp->_file, buf, n);
     return w;
 }
 
-long func_002F01F0(W11File *fp, int off, int whence)
+long func_002F01F0(void *cookie, long off, int whence)
 {
-    long ret = func_002F6358(fp->_cookie54, fp->_file, off, whence);
+    W11File *fp = cookie;
+    long ret = func_002F6358(fp->_data, fp->_file, off, whence);
 
     if (ret == -1) {
         fp->_flags &= ~0x1000;
@@ -370,9 +372,10 @@ long func_002F01F0(W11File *fp, int off, int whence)
     return ret;
 }
 
-int func_002F0258(W11File *fp)
+int func_002F0258(void *cookie)
 {
-    return func_002F4878(fp->_cookie54, fp->_file);
+    W11File *fp = cookie;
+    return func_002F4878(fp->_data, fp->_file);
 }
 
 int func_002F0278(const char *s1, const char *s2)

@@ -134,7 +134,7 @@ u32 func_002F8A38(int a);
 int func_002F8900(int fd, const void *buf, int n);
 int func_002F8980(int fd, void *buf, int n);
 int func_002F8A20(int a);
-int func_002F8A30(int a, int b, int c);
+int func_002F8A30(int fd, long off, int whence);
 struct V7Stat;
 int func_002F8AF0(int fd, struct V7Stat *st);
 void func_002DF880(void);
