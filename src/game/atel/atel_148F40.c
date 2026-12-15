@@ -417,11 +417,6 @@ void AtelEventRegistFootInfo(ScrBlobQ *p) {
     registerFootBank(p, 3, 10, 11, 14, 15);
 }
 
-/* DEBT(TYPE): this caller passes the id unmasked, the shared prototypes take u16 */
-void _m2c_pppFpIDon(int) __asm__("pppFpIDon");
-void _m2c_pppFpIDdispOn(int) __asm__("pppFpIDdispOn");
-void _m2c_pppFpIDdispOff(int) __asm__("pppFpIDdispOff");
-
 void func_00149E00(int on)
 {
     int *p = D_0058E5A8;
@@ -432,10 +427,10 @@ void func_00149E00(int on)
 
         if (id >= 0) {
             if (on != 0) {
-                _m2c_pppFpIDon(id);
-                _m2c_pppFpIDdispOn(id);
+                pppFpIDon(id);
+                pppFpIDdispOn(id);
             } else {
-                _m2c_pppFpIDdispOff(id);
+                pppFpIDdispOff(id);
             }
         }
     }
@@ -704,29 +699,28 @@ int func_0014A500(int id)
     return r;
 }
 
-void AtelBindFp(Actor *a, int v, int c)
+void AtelBindFp(Actor *a, int id, int target)
 {
     if (a->hdr->type == 1) {
         int i = 0;
 
-        for (; i < 4; i++) {
-            Actor *p = (Actor *)((u8 *)a + i * 0x10); /* p->fp[0] is a->fp[i] */
-            u16 h = p->fp[0].id;
+        for (; i < ATEL_PARTICLE_SLOTS; i++) {
+            u16 idAndFlags = a->particles[i].idAndFlags;
 
-            if ((h & ~0x8000) == 0) {
-                p->fp[0].h2 = c;
-                p->fp[0].id = h | v;
+            if ((idAndFlags & ~ATEL_PARTICLE_HAS_POSITION) == 0) {
+                a->particles[i].target = target;
+                a->particles[i].idAndFlags = idAndFlags | id;
                 switch (a->stateAA) {
                 case 1:
                     if (a->ptr9C != 0) {
-                        pppFpSetStickChr(v, a->ptr9C, c);
+                        pppFpSetStickChr(id, a->ptr9C, target);
                     }
                     return;
                 case 5:
-                    func_00269D60(v, c);
+                    func_00269D60(id, target);
                     return;
                 case 4:
-                    pppFpSetStickMap(v, c);
+                    pppFpSetStickMap(id, target);
                     return;
                 }
                 return;
@@ -740,18 +734,18 @@ void func_0014A650(Actor *a, int id, float x, float y, float z)
     float vec[4];
 
     if (a->hdr->type == 1) {
-        Actor *p = a;
-        int mask = 0xFFFF7FFF;
-        int i = 3;
+        int mask = ~ATEL_PARTICLE_HAS_POSITION;
+        int i = ATEL_PARTICLE_SLOTS - 1;
 
         do {
-            u16 h = p->fp[0].id;
+            int slot = ATEL_PARTICLE_SLOTS - 1 - i;
+            u16 idAndFlags = a->particles[slot].idAndFlags;
 
-            if ((h & mask) == id) {
-                p->fp[0].x = x;
-                p->fp[0].y = y;
-                p->fp[0].z = z;
-                p->fp[0].id = h | 0x8000;
+            if ((idAndFlags & mask) == id) {
+                a->particles[slot].position.x = x;
+                a->particles[slot].position.y = y;
+                a->particles[slot].position.z = z;
+                a->particles[slot].idAndFlags = idAndFlags | ATEL_PARTICLE_HAS_POSITION;
                 vec[0] = x;
                 vec[1] = y;
                 vec[2] = z;
@@ -759,43 +753,39 @@ void func_0014A650(Actor *a, int id, float x, float y, float z)
                 pppFpSetStickPos(id, vec);
             }
             i--;
-            p = (Actor *)((u8 *)p + 0x10);
         } while (i >= 0);
     }
 }
 
-/* DEBT(CAST): advance the base by one binding so the load retains the actor field displacement. */
-void func_0014A730(Actor *a, s32 v) {
-    Actor *cursor;
+void func_0014A730(Actor *a, s32 id) {
     s32 remaining;
     register s32 mask __asm__("$18"); /* DEBT(REG): retain the particle ID mask in s2 across cleanup calls */
 
     if (a->hdr->type == 1) {
-        cursor = a;
-        if (v == 0) {
-            mask = 0xFFFF7FFF;
-            __asm__ volatile("" : "+r"(mask)); /* DEBT(ORDER): finish the mask before loading the countdown */
-            remaining = 3;
+        if (id == 0) {
+            mask = ~ATEL_PARTICLE_HAS_POSITION;
+            remaining = ATEL_PARTICLE_SLOTS - 1;
             do {
-                if (cursor->fp[0].id & mask) {
-                    cursor->fp[0].id = 0U;
-                    func_00269DA8(v);
+                int slot = ATEL_PARTICLE_SLOTS - 1 - remaining;
+
+                if (a->particles[slot].idAndFlags & mask) {
+                    a->particles[slot].idAndFlags = 0U;
+                    func_00269DA8(id);
                 }
                 remaining -= 1;
-                cursor = (Actor *)((u8 *)cursor + sizeof(*cursor->fp));
             } while (remaining >= 0);
             return;
         }
-        mask = 0xFFFF7FFF;
-        __asm__ volatile("" : "+r"(mask)); /* DEBT(ORDER): finish the mask before loading the countdown */
-        remaining = 3;
+        mask = ~ATEL_PARTICLE_HAS_POSITION;
+        remaining = ATEL_PARTICLE_SLOTS - 1;
         do {
-            if ((cursor->fp[0].id & mask) == v) {
-                cursor->fp[0].id = 0U;
-                func_00269DA8(v);
+            int slot = ATEL_PARTICLE_SLOTS - 1 - remaining;
+
+            if ((a->particles[slot].idAndFlags & mask) == id) {
+                a->particles[slot].idAndFlags = 0U;
+                func_00269DA8(id);
             }
             remaining -= 1;
-            cursor = (Actor *)((u8 *)cursor + sizeof(*cursor->fp));
         } while (remaining >= 0);
     }
 }

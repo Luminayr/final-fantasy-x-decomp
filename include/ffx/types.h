@@ -1552,6 +1552,18 @@ typedef struct ActorScriptValues {
     s32 scalar;
 } ActorScriptValues;
 
+enum {
+    ATEL_PARTICLE_SLOTS = 4,
+    ATEL_PARTICLE_HAS_POSITION = 0x8000
+};
+
+/* The binding survives battle so AtelRecoverFPFromBattle can reattach the effect. */
+typedef struct AtelParticleBinding {
+    u16 idAndFlags;
+    u16 target; /* Character attachment index or map/effect target ID. */
+    AtelPosition position;
+} AtelParticleBinding;
+
 typedef struct Actor {
     /* 0x000 */ ActorHdr *hdr;
     /* 0x004 */ ScrBlobQ *blob;
@@ -1636,7 +1648,7 @@ typedef struct Actor {
     /* 0xB10 */ s32 recoveryFlags;
     /* 0xB14 */ u16 attachmentMask;
     /* 0xB16 */ u16 movementDelayFrames;
-    /* 0xB18 */ struct ActorFp { u16 id; u16 h2; float x, y, z; } fp[4]; /* particles bound by AtelBindFp; id bit 15 = position set */
+    /* 0xB18 */ AtelParticleBinding particles[ATEL_PARTICLE_SLOTS];
 } Actor;
 
 typedef char *(*AtelVarResolver)(Actor *actor, u32 offset);

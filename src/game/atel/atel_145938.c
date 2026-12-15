@@ -138,8 +138,8 @@ void func_00145CA0(Actor *a)
     int i;
     int v;
 
-    for (i = 0; i < 4; i++) {
-        v = a->fp[i].id & ~0x8000;
+    for (i = 0; i < ATEL_PARTICLE_SLOTS; i++) {
+        v = a->particles[i].idAndFlags & ~ATEL_PARTICLE_HAS_POSITION;
         if (v) {
             func_00269DA8(v);
         }
@@ -152,28 +152,28 @@ void AtelRecoverFPFromBattle(Actor *a)
     int v;
     float vec[4];
 
-    for (i = 0; i < 4; i++) {
-        v = a->fp[i].id & ~0x8000;
+    for (i = 0; i < ATEL_PARTICLE_SLOTS; i++) {
+        v = a->particles[i].idAndFlags & ~ATEL_PARTICLE_HAS_POSITION;
         if (v) {
             switch (a->stateAA) {
             case 1:
                 if (a->ptr9C) {
-                    pppFpSetStickChr(v, a->ptr9C, a->fp[i].h2);
+                    pppFpSetStickChr(v, a->ptr9C, a->particles[i].target);
                 }
                 break;
             case 5:
-                func_00269D60(v, a->fp[i].h2);
+                func_00269D60(v, a->particles[i].target);
                 break;
             case 4:
-                pppFpSetStickMap(v, a->fp[i].h2);
+                pppFpSetStickMap(v, a->particles[i].target);
                 break;
             default:
                 return;
             }
-            if (a->fp[i].id & 0x8000) {
-                vec[0] = a->fp[i].x;
-                vec[1] = a->fp[i].y;
-                vec[2] = a->fp[i].z;
+            if (a->particles[i].idAndFlags & ATEL_PARTICLE_HAS_POSITION) {
+                vec[0] = a->particles[i].position.x;
+                vec[1] = a->particles[i].position.y;
+                vec[2] = a->particles[i].position.z;
                 vec[3] = 1.0f;
                 pppFpSetStickPos(v, vec);
             }
@@ -416,9 +416,9 @@ void func_001463F0(int unused)
         Actor *a = AtelGetBasicWork(i);
         if (a->ptr9C != 0 && a->hA8 == 0x5001) {
             int j;
-            struct ActorFp *ep = a->fp;
-            for (j = 0; j < 4; j++, ep++) {
-                u32 id = ep->id & 0xFFFF7FFF;
+            AtelParticleBinding *ep = a->particles;
+            for (j = 0; j < ATEL_PARTICLE_SLOTS; j++, ep++) {
+                u32 id = ep->idAndFlags & ~ATEL_PARTICLE_HAS_POSITION;
                 if (id != 0) {
                     pppFpIDdispOff(id);
                 }
@@ -815,8 +815,8 @@ void func_00147048(Actor *a, s32 arg1) {
             }
         }
         if (a->hA8 == 0x5001) {
-            for (i = 0; i < 4; i++) {
-                int v = a->fp[i].id & ~0x8000;
+            for (i = 0; i < ATEL_PARTICLE_SLOTS; i++) {
+                int v = a->particles[i].idAndFlags & ~ATEL_PARTICLE_HAS_POSITION;
                 if (v) {
                     pppFpIDdispOn(v);
                 }

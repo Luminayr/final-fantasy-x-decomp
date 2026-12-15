@@ -421,12 +421,12 @@ void AtelInitBasicWork(AtelBasicInitInfo *arg, int clearMyWork)
         }
         a->attachmentMask = 0;
         a->flags34.bits.b7 = 1;
-        for (i = 0; i < 4; i++) {
-            a->fp[i].x = 0;
-            a->fp[i].y = 0;
-            a->fp[i].id = 0;
-            a->fp[i].h2 = 0;
-            a->fp[i].z = 0;
+        for (i = 0; i < ATEL_PARTICLE_SLOTS; i++) {
+            a->particles[i].position.x = 0;
+            a->particles[i].position.y = 0;
+            a->particles[i].idAndFlags = 0;
+            a->particles[i].target = 0;
+            a->particles[i].position.z = 0;
         }
     case 2:
     case 3:
