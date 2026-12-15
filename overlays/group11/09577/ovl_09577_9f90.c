@@ -1,30 +1,4 @@
-#include "blur_node.h"
-#include "p6_attach.h"
-
-extern P6NodeVt D_01B05A60;
-
-void func_01B09F90(BlurNodeInit *a)
-{
-    BlurNodeInit *ap = a;
-    BlurNode *o;
-    int two;
-    /* DEBT(REG): Load the transform child in a0 before the position child. */
-    register ComponentTransformNode *transform __asm__("$4");
-    BlurPositionNode *position;
-
-    P6AttachNode(&ap->object->node, ap->parent, &D_01B05A60);
-    o = ap->object;
-    two = 2;
-    transform = ap->transform;
-    position = ap->position;
-    o->bufferOffset = 0;
-    o->transform = transform;
-    {
-        /* DEBT(REG): Reload the blur object in v1 for the final flags store. */
-        register BlurNode *o2 __asm__("$3") = ap->object;
-        /* DEBT(ORDER): Keep the second object pointer live through the position store. */
-        __asm__ volatile("" : "+r"(o2));
-        o->position = position;
-        o2->fade.flags = two;
-    }
-}
+#define BLUR_NODE_INIT_FUNC func_01B09F90
+#define BLUR_NODE_INIT_VT D_01B05A60
+#define BLUR_NODE_INIT_FLAG 2
+#include "../../blur_node_init.inc.c"
