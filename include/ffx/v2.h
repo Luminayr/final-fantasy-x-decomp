@@ -96,12 +96,12 @@ void *func_0017DC08(int size);
 /* ======== 0x1807xx: host file access ======== */
 extern char D_0056CD10[] __attribute__((aligned(8))); /* "host0:" */
 
-/* ======== 0x1989xx: W3Blk drawing, dispatched by b0A ======== */
-void func_00198908(W3Blk *n);
-void func_00198978(W3Blk *n);
-void func_00198A68(W3Blk *n);
-void func_00198AE8(W3Blk *n);
-void func_00198BC8(W3Blk *n);
+/* ======== 0x1989xx: palette animation, dispatched by mode ======== */
+void func_00198908(RcPaletteAnimation *n);
+void func_00198978(RcPaletteAnimation *n);
+void func_00198A68(RcPaletteAnimation *n);
+void func_00198AE8(RcPaletteAnimation *n);
+void func_00198BC8(RcPaletteAnimation *n);
 
 /* ======== W3 pool access ======== */
 /* Pool of the global owner (g_pMainWork must be non-null). DEBT(FAKE): the duplicated test of core
@@ -136,7 +136,7 @@ void func_002DCE08(void *out, void *m, void *in);
 void func_002DD0E8(void *out, void *in);
 
 void func_00199FD8(void *o, short a, short b, short c, short d, short e, short f, short g, int x);
-void func_00198888(W3Blk *b, int n);
+void func_00198888(RcPaletteAnimation *b, int n);
 
 u8 *func_00193C80(W3Voice *v);
 

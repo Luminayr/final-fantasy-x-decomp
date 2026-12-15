@@ -36,32 +36,34 @@ int func_00199E08(W3Pool *p, int idx, int x, int y)
     return pal[pix[dx + v->i24 + (dy + v->i28) * size[0]] * 4 + 3];
 }
 
-void *func_00199ED8(void) {
-    void *p = _rcAlloc(0x40, D_0056DB60, 0x1C);
+W3Img *func_00199ED8(void) {
+    W3Img *p = _rcAlloc(sizeof(W3Img), D_0056DB60, 0x1C);
 
     func_00199F40(p);
     return p;
 }
 
-void func_00199F18(W3Img *img)
+void func_00199F18(W3Item *item)
 {
+    W3Img *img = (W3Img *)item;
+
     func_00199F90(img);
     func_0018FC10(img);
 }
 
 void func_00199F40(W3Img *o) {
-    o->id = 0x20002;
-    o->dtor = func_00199F18;
-    o->i08 = 0;
-    o->fn0C = rcbgTrxDraw;
+    o->item.id = 0x20002;
+    o->item.dtor = func_00199F18;
+    o->item.update = 0;
+    o->item.draw = rcbgTrxDraw;
     o->flags = 0;
-    o->reg28 = 0;
-    o->reg20 = 0;
-    o->reg18 = 0;
-    o->i30 = 0;
+    o->trxreg = 0;
+    o->trxpos = 0;
+    o->bitbltbuf = 0;
+    o->frameCount = 0;
     o->stride = 0;
     o->buf = 0;
-    o->i3C = -1;
+    o->pendingFrame = -1;
 }
 
 void func_00199F90(W3Img *img)
@@ -86,16 +88,16 @@ void func_0019A078(p, a, b, c, d, e, f, g)
 {
     W3Img *img = p;
 
-    img->reg18 = (s64)a << 32 | (s64)b << 48 | (s64)c << 56;
-    img->reg20 = (s64)d << 32 | (s64)e << 48;
-    img->reg28 = (s64)f | (s64)g << 32;
+    img->bitbltbuf = (s64)a << 32 | (s64)b << 48 | (s64)c << 56;
+    img->trxpos = (s64)d << 32 | (s64)e << 48;
+    img->trxreg = (s64)f | (s64)g << 32;
 }
 
 void func_0019A100(void *p, short kind, short w, short h, int n)
 {
     W3Img *img = p;
 
-    img->i30 = n;
+    img->frameCount = n;
     switch (kind) {
     case 0x13:
         img->stride = w * h + 0x10;
@@ -104,7 +106,7 @@ void func_0019A100(void *p, short kind, short w, short h, int n)
         img->stride = w * h * 4 + 0x10;
         break;
     }
-    img->buf = _rcAlloc(img->stride * img->i30, D_0056DB60, 0x6B);
+    img->buf = _rcAlloc(img->stride * img->frameCount, D_0056DB60, 0x6B);
     img->flags |= 1;
     func_0019A420(img);
 }

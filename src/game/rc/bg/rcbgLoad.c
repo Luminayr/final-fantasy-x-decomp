@@ -8,8 +8,8 @@
 #include "ffx/g2.h"
 
 u8 *func_00193C80(W3Voice *v) {
-    if (v->subB0.img != 0) {
-        return func_0019A408(v->subB0.img, 0);
+    if (v->palette.img != 0) {
+        return func_0019A408(v->palette.img, 0);
     }
     return 0;
 }
@@ -140,37 +140,37 @@ void rcbgSceneChkSortLayer(W3Pool *t) {
         if (e->flags & 0x10) {
             s32 prm;
             W3Img *pA0 = e->sub90.img;
-            W3Img *pBC = e->subB0.img;
+            W3Img *pBC = e->palette.img;
             e->cbp = addr / 64;
             rcCalcTex0Prm(e->i04, e->i08, 0, 0, (u32 *)&prm);
             addr += 0x100;
-            pA0->reg18 = ((u64)e->tbp0 << 32) | ((u64)(s64)prm << 48) | 0x1B00000000000000ULL;
-            pBC->reg18 = ((u64)e->cbp << 32) | 0x0001000000000000ULL;
+            pA0->bitbltbuf = ((u64)e->tbp0 << 32) | ((u64)(s64)prm << 48) | 0x1B00000000000000ULL;
+            pBC->bitbltbuf = ((u64)e->cbp << 32) | 0x0001000000000000ULL;
             func_0019A1A0(pA0, 0);
-            func_00198CA8(&e->subB0, 0);
-            rcbgTrxDraw(pA0);
-            rcbgTrxDraw(pBC);
+            func_00198CA8(&e->palette, 0);
+            rcbgTrxDraw(&pA0->item);
+            rcbgTrxDraw(&pBC->item);
         }
     }
 }
 
-void rcbgSceneModelLoad(void *owner, W3Reader *r) {
+void rcbgSceneModelLoad(W3Pool *owner, W3Reader *r) {
     void *o = rcbgModelNew();
 
     rcbgModelLoad(o, r);
     func_001991D8(owner, o);
 }
 
-void func_001941A0(void *owner, W3Reader *r) {
+void func_001941A0(W3Pool *owner, W3Reader *r) {
     W3Img *o = func_00199ED8();
 
     func_00194420(o, r);
-    func_001991D8(owner, o);
+    func_001991D8(owner, &o->item);
 }
 
 void rcbgLayerLoad(W3Voice *v, W3Reader *r) {
     R2Anim *anim = &v->sub90;
-    W3Blk *tex = &v->subB0;
+    RcPaletteAnimation *tex = &v->palette;
     int n;
 
     func_00192990(v);
@@ -186,8 +186,8 @@ void rcbgLayerLoad(W3Voice *v, W3Reader *r) {
         anim->img = func_00199ED8();
         func_00194420(anim->img, r);
     }
-    func_0019DE78(r, &tex->b0A, 1);
-    func_0019DE78(r, &tex->b0B, 1);
+    func_0019DE78(r, &tex->mode, 1);
+    func_0019DE78(r, &tex->delay, 1);
     func_0019D878(r, 0xE);
     tex->img = func_00199ED8();
     func_00194420(tex->img, r);
@@ -221,12 +221,12 @@ void rcbgModelLoad(S2Vt *o, W3Reader *r) {
 }
 
 void func_00194420(W3Img *o, W3Reader *r) {
-    func_0019DE78(r, &o->reg18, 8);
-    func_0019DE78(r, &o->reg20, 8);
-    func_0019DE78(r, &o->reg28, 8);
-    func_0019DE78(r, &o->i30, 4);
+    func_0019DE78(r, &o->bitbltbuf, 8);
+    func_0019DE78(r, &o->trxpos, 8);
+    func_0019DE78(r, &o->trxreg, 8);
+    func_0019DE78(r, &o->frameCount, 4);
     func_0019DE78(r, &o->stride, 4);
     o->buf = r->cur;
-    func_0019D878(r, o->i30 * o->stride);
+    func_0019D878(r, o->frameCount * o->stride);
     func_0019A420(o);
 }

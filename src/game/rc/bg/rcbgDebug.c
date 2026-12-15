@@ -488,7 +488,7 @@ void func_00191BF8(int idx)
     v = &pool->voices[idx];
     rcCalcTex0Prm(v->i04, v->i08, &tw, &th, &tbw);
     func_0019A1A0(v->sub90.img, 0);
-    func_00198CA8(&v->subB0, 0);
+    func_00198CA8(&v->palette, 0);
     func_0018FCE0(&pkt);
     func_0018FD88(&pkt, D_00303550);
     q = pkt.cur;
@@ -940,7 +940,7 @@ void func_00192990(W3Voice *v)
 {
     func_002EF0D0(v, 0, 0xC0);
     func_00190E38(&v->sub90);
-    func_00198870(&v->subB0);
+    func_00198870(&v->palette);
     v->i2C = v->i30 = 0x100;
     v->d38 = 0x44;
     v->rgba[0] = v->rgba[1] = v->rgba[2] = v->b43 = 0x80;
@@ -949,15 +949,15 @@ void func_00192990(W3Voice *v)
 
 void rcbgLayerFini(W3Voice *v) {
     if (v->sub90.img != 0) {
-        func_00199F18(v->sub90.img);
+        func_00199F18(&v->sub90.img->item);
         v->sub90.img = 0;
     }
-    if (v->subB0.img != 0) {
-        func_00199F18(v->subB0.img);
-        v->subB0.img = 0;
+    if (v->palette.img != 0) {
+        func_00199F18(&v->palette.img->item);
+        v->palette.img = 0;
     }
     func_00190E70(&v->sub90);
-    func_00198880(&v->subB0);
+    func_00198880(&v->palette);
 }
 
 void func_00192A68(W3Voice *v)
@@ -968,9 +968,9 @@ void func_00192A68(W3Voice *v)
     fr = func_00190F20(anim);
     if (fr != 0) {
         func_0019A1A0(anim->img, fr->cell);
-        func_00198CA8(&v->subB0, fr->cell);
+        func_00198CA8(&v->palette, fr->cell);
     }
-    func_00198908(&v->subB0);
+    func_00198908(&v->palette);
     func_00192AD8(v);
 }
 
@@ -1046,9 +1046,9 @@ void func_00192BC0(W3Voice *v, int mode)
         func_00192E00(v, pool, rect);
     } else {
         if (v->sub90.n >= 2) {
-            rcbgTrxDraw(v->sub90.img);
+            rcbgTrxDraw(&v->sub90.img->item);
         }
-        rcbgTrxDraw(v->subB0.img);
+        rcbgTrxDraw(&v->palette.img->item);
         func_00193110(v, pool, rect);
     }
 }
@@ -1079,11 +1079,11 @@ void func_00192E00(W3Voice *v, W3Pool *pool, float *rect)
     b2 = (s32)flags >> 2;
     b5 = (s32)flags >> 5;
     img1 = v->sub90.img;
-    img2 = v->subB0.img;
+    img2 = v->palette.img;
     rcCalcTex0Prm(v->i04, v->i08, &tw, &th, &tbw);
     b5 &= 1;
-    img1->reg18 = 0x13003C0000000000ULL | ((u64)tbw << 48);
-    img2->reg18 = 0x00012E0000000000ULL;
+    img1->bitbltbuf = 0x13003C0000000000ULL | ((u64)tbw << 48);
+    img2->bitbltbuf = 0x00012E0000000000ULL;
     tex0 = SCE_GS_SET_TEX0(0x3C00, tbw, 0x13, tw, th, 1, 0, 0x2E00, 0, 0, 0, 1);
     b2 &= 1;
     base = func_0019A1F8(img1, pool->pktCur);

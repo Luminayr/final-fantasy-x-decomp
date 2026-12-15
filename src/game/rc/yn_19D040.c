@@ -39,44 +39,44 @@ W3Obj *func_0019D0C0(void)
     return func_0019AB50(0x5A, 6, 2);
 }
 
-void func_0019D0E8(int a)
+void func_0019D0E8(float *a)
 {
     W3Obj *obj;
 
     obj = func_0019D0C0();
     if (obj != 0) {
-        func_002DD948(&obj->blk50, a);
+        func_002DD948(obj->angles, a);
     }
 }
 
-W3Blk *Yn_SeaGetAng(void)
+float *Yn_SeaGetAng(void)
 {
     W3Obj *obj;
 
     obj = func_0019D0C0();
     if (obj != 0) {
-        return &obj->blk50;
+        return obj->angles;
     }
     return 0;
 }
 
-void func_0019D150(int a)
+void func_0019D150(float *a)
 {
     W3Obj *obj;
 
     obj = func_0019D0C0();
     if (obj != 0) {
-        func_002DD948(&obj->blk40, a);
+        func_002DD948(obj->position, a);
     }
 }
 
-W3Blk *Yn_SeaGetPos(void)
+float *Yn_SeaGetPos(void)
 {
     W3Obj *obj;
 
     obj = func_0019D0C0();
     if (obj != 0) {
-        return &obj->blk40;
+        return obj->position;
     }
     return 0;
 }

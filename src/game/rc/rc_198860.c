@@ -1,42 +1,40 @@
 /* tu_155 0x198860-0x198cd8: medium; unk_198860 (config/tu_map.tsv) */
-#define func_00198AE8 _hdr_func_00198AE8
 #include "common.h"
 #include "ffx/r2.h"
 #include "ffx/q3.h"
 #include "ffx/s2.h"
 #include "ffx/t2.h"
 #include "ffx/v2.h"
-#undef func_00198AE8
 
 OpMdDrawReq *func_00198860(R2ObjA8 *sim) {
     return &sim->model->drawState.request;
 }
 
-void func_00198870(void *p)
+void func_00198870(RcPaletteAnimation *p)
 {
-    func_002EF0D0(p, 0, 0x10);
+    func_002EF0D0(p, 0, sizeof(*p));
 }
 
-void func_00198880(void *p)
+void func_00198880(RcPaletteAnimation *p)
 {
 }
 
-void func_00198888(W3Blk *b, int n)
+void func_00198888(RcPaletteAnimation *b, int n)
 {
     b->img = func_00199ED8();
     func_00199FD8(b->img, 0x2E00, 1, 0, 0, 0, 0x10, 0x10, n + 1);
 }
 
-u8 *func_001988E8(W3Blk *b, int n) {
+u8 *func_001988E8(RcPaletteAnimation *b, int n) {
     return func_0019A408(b->img, n);
 }
 
-void func_00198908(W3Blk *n) {
+void func_00198908(RcPaletteAnimation *n) {
     if (n->flags & 1) {
         func_00198A68(n);
         return;
     }
-    switch (n->b0A) {
+    switch (n->mode) {
     case 1:
         func_00198AE8(n);
         break;
@@ -49,105 +47,93 @@ void func_00198908(W3Blk *n) {
     }
 }
 
-typedef struct Copy400 {
-    int d[256];
-} Copy400;
+typedef struct RcPalette {
+    u32 colors[256];
+} RcPalette;
 
-u8 *func_00198CB0(W3Blk *b);
+u8 *func_00198CB0(RcPaletteAnimation *b);
 
-void func_00198978(W3Blk *n) {
-    Copy400 *src;
-    Copy400 *dst;
+void func_00198978(RcPaletteAnimation *n) {
+    RcPalette *src;
+    RcPalette *dst;
 
-    src = (Copy400 *)func_001988E8(n, n->h08);
-    dst = (Copy400 *)func_00198CB0(n);
+    src = (RcPalette *)func_001988E8(n, n->sourceFrame);
+    dst = (RcPalette *)func_00198CB0(n);
     *dst = *src;
-    func_0019A1A0(n->img, n->img->i30 - 1);
+    func_0019A1A0(n->img, n->img->frameCount - 1);
 }
 
-void func_00198A68(W3Blk *n) {
+void func_00198A68(RcPaletteAnimation *n) {
     u32 *src;
     u32 *dst;
     int i;
 
-    src = (u32 *)func_001988E8(n, n->h08);
+    src = (u32 *)func_001988E8(n, n->sourceFrame);
     dst = (u32 *)func_00198CB0(n);
     for (i = 0; i < 0x100; i++) {
         *dst++ = (*src++ & 0xFF000000) | 0x00FFFFFF;
     }
-    func_0019A1A0(n->img, n->img->i30 - 1);
+    func_0019A1A0(n->img, n->img->frameCount - 1);
 }
-/* DEBT(CAST): the buffer addresses are kept as ints (pointer arithmetic swaps the addu operands) */
-/* DEBT(FAKE) */
-void func_00198AE8(W3Blk *arg0) {
-    register s16 temp_3 __asm__("$3");
-    register u32 temp_3_2 __asm__("$3");
-    register s16 sub __asm__("$2");
-    s16 temp_5;
-    s32 temp_16;
-    s32 temp_18;
-    s32 temp_2;
-    W3Img *temp_4;
 
-    temp_18 = (s32)func_001988E8(arg0, arg0->h08);
-    temp_2 = (s32)func_00198CB0(arg0);
-    temp_5 = arg0->h06;
-    temp_16 = (0x100 - temp_5) * 4;
-    func_002EEF1C((void *)temp_2, (void *)((temp_5 * 4) + temp_18), temp_16);
-    func_002EEF1C((void *)(temp_16 + temp_2), (void *)temp_18, arg0->h06 * 4);
-    temp_4 = arg0->img;
-    func_0019A1A0(temp_4, temp_4->i30 - 1);
-    temp_3 = arg0->h04 + 1;
-    arg0->h04 = (u16) temp_3;
-    if ((s32) arg0->b0B < temp_3) {
-        temp_3_2 = (u16) arg0->h06 + 1;
-        arg0->h06 = temp_3_2;
-        if ((s16)temp_3_2 >= 0x100) {
-            sub = temp_3_2 - 0x100;
-            arg0->h06 = sub;
+static inline void advancePalette(RcPaletteAnimation *anim)
+{
+    u16 ticks = ++anim->ticks;
+
+    if (anim->delay < (s16)ticks) {
+        u32 offset = (u16)anim->colorOffset;
+
+        offset++;
+        anim->colorOffset = offset;
+        if ((s16)offset >= 256) {
+            anim->colorOffset = offset - 256;
         }
-        arg0->h04 = 0U;
+        anim->ticks = 0;
     }
 }
 
-/* DEBT(CAST): see func_00198AE8 */ /* DEBT(FAKE) */
-void func_00198BC8(W3Blk *n) {
-    W3Img *temp_4;
-    register s16 temp_3 __asm__("$3");
-    register u32 temp_3_2 __asm__("$3");
-    register s16 sub __asm__("$2");
-    s16 temp_5;
-    s32 temp_16;
-    s32 temp_18;
-    void *temp_2;
-
-    temp_18 = (s32)func_001988E8(n, n->h08);
-    temp_2 = func_00198CB0(n);
-    temp_5 = n->h06;
-    temp_16 = (0x100 - temp_5) * 4;
-    func_002EEF1C(temp_2, (temp_5 * 4) + temp_18, temp_16);
-    func_002EF0D0(temp_2 + temp_16, 0, n->h06 * 4);
-    temp_4 = n->img;
-    func_0019A1A0(temp_4, temp_4->i30 - 1);
-    temp_3 = n->h04 + 1;
-    n->h04 = (u16) temp_3;
-    if ((s32) n->b0B < temp_3) {
-        temp_3_2 = (u16) n->h06 + 1;
-        n->h06 = temp_3_2;
-        if ((s16)temp_3_2 >= 0x100) {
-            sub = temp_3_2 - 0x100;
-            n->h06 = sub;
-        }
-        n->h04 = 0U;
-    }
+/* DEBT(CAST): adding byte offsets as EE words keeps the offset first in addu. */
+static inline void *paletteAt(u8 *base, int bytes)
+{
+    return (void *)(bytes + (u32)base);
 }
 
-void func_00198CA8(W3Blk *blk, int v) {
-    blk->h08 = v;
+void func_00198AE8(RcPaletteAnimation *anim)
+{
+    u8 *src = func_001988E8(anim, anim->sourceFrame);
+    u8 *dst = func_00198CB0(anim);
+    int offset = anim->colorOffset;
+    int bytes = (256 - offset) * 4;
+    W3Img *img;
+
+    func_002EEF1C(dst, paletteAt(src, offset * 4), bytes);
+    func_002EEF1C(paletteAt(dst, bytes), src, anim->colorOffset * 4);
+    img = anim->img;
+    func_0019A1A0(img, img->frameCount - 1);
+    advancePalette(anim);
 }
 
-u8 *func_00198CB0(W3Blk *b) {
+void func_00198BC8(RcPaletteAnimation *anim)
+{
+    u8 *src = func_001988E8(anim, anim->sourceFrame);
+    u8 *dst = func_00198CB0(anim);
+    int offset = anim->colorOffset;
+    int bytes = (256 - offset) * 4;
+    W3Img *img;
+
+    func_002EEF1C(dst, paletteAt(src, offset * 4), bytes);
+    func_002EF0D0(dst + bytes, 0, anim->colorOffset * 4);
+    img = anim->img;
+    func_0019A1A0(img, img->frameCount - 1);
+    advancePalette(anim);
+}
+
+void func_00198CA8(RcPaletteAnimation *blk, int v) {
+    blk->sourceFrame = v;
+}
+
+u8 *func_00198CB0(RcPaletteAnimation *b) {
     W3Img *img = b->img;
 
-    return func_0019A408(img, img->i30 - 1);
+    return func_0019A408(img, img->frameCount - 1);
 }

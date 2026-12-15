@@ -465,7 +465,7 @@ void func_00199C60(W3Pool *pool)
     int i;
 
     for (i = 0, voice = pool->voices; i < pool->count; i++, voice++) {
-        func_00198CA8(&voice->subB0, 0);
+        func_00198CA8(&voice->palette, 0);
     }
 }
 

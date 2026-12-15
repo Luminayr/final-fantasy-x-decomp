@@ -260,8 +260,8 @@ void func_0019ADC0(FPm097 *o)
     Slot50 *mng;
     FieldParticleEntry *e;
     Chr *chr;
-    W3Blk *ang;
-    W3Blk *pos;
+    float *ang;
+    float *pos;
     float *ma_row3;
     float *m120_row3;
     float *m160_row3;
@@ -381,7 +381,7 @@ void rcbgFPm097shibukiProc(R2Obj19B1 *o)
 {
     float mtx[16];
     Slot50 *mng;
-    float *sea = (float *)Yn_SeaGetAng();
+    float *sea = Yn_SeaGetAng();
     float ratio = 0.0f;
     FieldParticleEntry *ent;
 

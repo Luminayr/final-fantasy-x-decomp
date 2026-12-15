@@ -712,8 +712,8 @@ void MsBattleSpecial(void)
         tr[1] = 0.0f;
         tr[2] = 0.0f;
         tr[3] = 1.0f;
-        func_0019D150((s32)tr);
-        func_0019D0E8((s32)&SP->f800);
+        func_0019D150(tr);
+        func_0019D0E8(&SP->f800);
         func_0019D1E8(-func_002E89C0(SP->f804) * f23, -func_002E8648(SP->f804) * f23);
         SP->f864 = (float)(SP->f864 - f23 * 0.03);
         rot[0] = MsNearRag(0.0f, SP->f864);

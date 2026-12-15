@@ -1845,21 +1845,25 @@ typedef struct W3Obj20 { float v[8]; } W3Obj20; /* two (x, y, z, 1) vectors, see
 
 typedef struct W3ObjBig { u8 pad[0x240]; } W3ObjBig;
 
-/* Image/GIF-packet buffer object (vtable-like head). DEBT(NAME): guess. */
+typedef struct W3Item {
+    u32 id;
+    void (*dtor)(struct W3Item *o);
+    void (*update)(struct W3Item *o);
+    void (*draw)(struct W3Item *o);
+} W3Item;
+
+/* GS transfers can be queued as scene objects. */
 typedef struct W3Img {
-    u32 id;              /* 0x20002 */
-    void (*dtor)(struct W3Img *);
-    int i08;
-    void (*fn0C)(struct W3Img *);
+    W3Item item;
     u32 flags;           /* 0x10, bit0: owns buf */
     u8 pad14[4];
-    unsigned long long reg18;
-    unsigned long long reg20;
-    unsigned long long reg28;
-    int i30;
+    unsigned long long bitbltbuf;
+    unsigned long long trxpos;
+    unsigned long long trxreg;
+    int frameCount;
     int stride;          /* 0x34 */
     u8 *buf;             /* 0x38 */
-    int i3C;
+    int pendingFrame;
 } W3Img;
 
 /* GS TEX0 register (sceGsTex0 layout) */
@@ -1956,20 +1960,21 @@ typedef struct W3ImgPair {
     W3Img palette;
 } W3ImgPair;
 
-typedef struct W3Blk { /* DEBT(NAME): guess: 0x10-byte member handled by func_002DD948 */
-    u32 flags;           /* bit0: hidden (func_00198908) */
-    u16 h04;
-    s16 h06;
-    s16 h08;
-    u8 b0A, b0B;         /* read by rcbgLayerLoad */
-    struct W3Img *img;   /* 0xC */
-} W3Blk;
+/* The last transfer frame holds the animated 256-entry palette. */
+typedef struct RcPaletteAnimation {
+    u32 flags;
+    u16 ticks;
+    s16 colorOffset;
+    s16 sourceFrame;
+    u8 mode, delay;
+    W3Img *img;
+} RcPaletteAnimation;
 
 typedef struct W3Obj { /* returned by func_0019D0C0; 0xE8+ bytes */
     int w00;
     u8 pad04[0x3C];
-    W3Blk blk40;
-    W3Blk blk50;
+    float position[4];
+    float angles[4];
     float f60;
     float f64;
     u8 pad68[0x7B];
@@ -2030,17 +2035,10 @@ typedef struct W3Voice {
     int i80;
     u8 pad84[0xC];
     R2Anim sub90;
-    W3Blk subB0; /* handled by func_00198CA8 */
+    RcPaletteAnimation palette;
 } W3Voice; /* 0xC0 */
 
 /* object kept in W3Pool.objs: a small vtable-like head. DEBT(NAME): guess */
-typedef struct W3Item {
-    u32 id;
-    void (*dtor)(struct W3Item *o);
-    void (*update)(struct W3Item *o);
-    void (*draw)(struct W3Item *o);
-} W3Item;
-
 typedef struct W3Pool {
     u32 flags;
     int count;

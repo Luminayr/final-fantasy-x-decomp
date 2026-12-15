@@ -9,19 +9,21 @@
 
 void func_0019A1A0(W3Img *img, int v)
 {
-    img->i3C = v;
+    img->pendingFrame = v;
 }
 
 int func_0019A1A8(W3Img *img)
 {
-    return img->i30;
+    return img->frameCount;
 }
 
-void rcbgTrxDraw(W3Img *img)
+void rcbgTrxDraw(W3Item *item)
 {
-    if (img->i3C != -1) {
+    W3Img *img = (W3Img *)item;
+
+    if (img->pendingFrame != -1) {
         func_0019A2E0(img);
-        img->i3C = -1;
+        img->pendingFrame = -1;
     }
 }
 
@@ -35,13 +37,13 @@ R2Qw *func_0019A1F8(W3Img *img, R2Qw *p)
     p->d.lo = 0x1000000000008004;
     p->d.hi = 0xE;
     p++;
-    p->d.lo = img->reg18;
+    p->d.lo = img->bitbltbuf;
     p->d.hi = 0x50;
     p++;
-    p->d.lo = img->reg20;
+    p->d.lo = img->trxpos;
     p->d.hi = 0x51;
     p++;
-    p->d.lo = img->reg28;
+    p->d.lo = img->trxreg;
     p->d.hi = 0x52;
     p++;
     p->d.lo = 0;
@@ -49,7 +51,7 @@ R2Qw *func_0019A1F8(W3Img *img, R2Qw *p)
     p++;
     p->tag.qwc = img->stride / 16;
     p->tag.id = 0x3000;
-    p->tag.addr = (u32)func_0019A3F0(img, img->i3C);
+    p->tag.addr = (u32)func_0019A3F0(img, img->pendingFrame);
     p->tag.pad = 0;
     return p + 1;
 }
@@ -67,13 +69,13 @@ void func_0019A2E0(W3Img *img)
     p->d.lo = 0x1000000000008004;
     p->d.hi = 0xE;
     p++;
-    p->d.lo = img->reg18;
+    p->d.lo = img->bitbltbuf;
     p->d.hi = 0x50;
     p++;
-    p->d.lo = img->reg20;
+    p->d.lo = img->trxpos;
     p->d.hi = 0x51;
     p++;
-    p->d.lo = img->reg28;
+    p->d.lo = img->trxreg;
     p->d.hi = 0x52;
     p++;
     p->d.lo = 0;
@@ -81,7 +83,7 @@ void func_0019A2E0(W3Img *img)
     p++;
     p->tag.qwc = img->stride / 16;
     p->tag.id = 0;
-    p->tag.addr = (u32)func_0019A3F0(img, img->i3C);
+    p->tag.addr = (u32)func_0019A3F0(img, img->pendingFrame);
     p->tag.pad = 0;
     ch = func_002DB6D8(2);
     func_002F8660(0);
@@ -102,7 +104,7 @@ void func_0019A420(W3Img *o) {
     int i;
     R2Qw *q;
     u32 w;
-    for (i = 0; i < o->i30; i++) {
+    for (i = 0; i < o->frameCount; i++) {
         q = func_0019A3F0(o, i);
         w = ((u32)(o->stride - 0x10) >> 4) | 0x8000;
         q->d.hi = 0;
@@ -166,8 +168,8 @@ void func_0019A610(W3ImgPair *o, V2Tex0 tex)
 
 void func_0019A6A8(W3ImgPair *o)
 {
-    rcbgTrxDraw(&o->palette);
-    rcbgTrxDraw(&o->image);
+    rcbgTrxDraw(&o->palette.item);
+    rcbgTrxDraw(&o->image.item);
 }
 
 W3ImgPair *func_0019A6D8(void) {
