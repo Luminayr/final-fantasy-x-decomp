@@ -24,7 +24,7 @@ typedef struct Oef2Texture {
     u16 width;
     u16 height;
     s32 size;
-    u32 data;
+    u8 *data;
     u8 format;
     u8 pad19[6];
     s8 relocated;
@@ -33,13 +33,15 @@ typedef struct Oef2Texture {
 typedef struct Oef2Clut {
     u16 address;
     u16 size16;
-    u32 data;
-    u8 b8;
-    u8 b9;
+    u8 *data;
+    u8 format;
+    u8 paletteCount;
     u8 pad0A[5];
     s8 relocated;
 } Oef2Clut;
 
+void op_oef2_texture_load(Oef2Texture *tex, int flag);
+void op_oef2_clut_load(Oef2Clut *clut, int flag);
 int func_002CF880(Oef2Texture *tex, int value);
 int func_002CF8D0(Oef2Clut *clut, int value);
 void *op_oef2_a_get(Oef2Hdr *base, int kind, int index);

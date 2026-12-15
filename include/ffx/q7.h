@@ -171,21 +171,38 @@ void func_002AF828(ScriptThread *o, OpusPool *b);
 void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress);
 extern u8 D_004F4050[];
 
-typedef struct EvQueue { /* DEBT(NAME): ring buffer of 64 event masks with two counters; layout from func_002CEFF0 */
-    u32 a[64];
-    u32 b[64];
-    u32 c[64];
-    u16 h300;
-    u16 h302;
-} EvQueue;
-extern EvQueue D_00764430;
+/* Seven halfword operands following the transfer opcode and address. */
+typedef struct OpImageTransfer {
+    s16 base, bufferWidth, format;
+    s16 x, y, width, height;
+} OpImageTransfer;
 
-typedef struct EvSlots { /* DEBT(NAME) */
-    u16 h00;
+void func_002CF040(const OpImageTransfer *image, u8 *src);
+void func_002CF1D0(const OpImageTransfer *image, u_long128 *dst);
+
+enum { OEF2_QUEUE_CAPACITY = 64, OEF2_TEXTURE = 0, OEF2_CLUT = 1 };
+
+/* Each pending upload is either a texture or a palette, selected by the
+ * non-null pointer. The two counters address the circular queue. */
+typedef struct Oef2UploadQueue {
+    Oef2Texture *textures[OEF2_QUEUE_CAPACITY];
+    Oef2Clut *palettes[OEF2_QUEUE_CAPACITY];
+    u32 masks[OEF2_QUEUE_CAPACITY];
+    u16 head;
+    u16 count;
+} Oef2UploadQueue;
+extern Oef2UploadQueue D_00764430;
+
+/* os_texcuev retains resources for reloading after a VRAM overlap.
+ * Clearing a mask may leave holes below the last live slot. */
+typedef struct Oef2ResidentSet {
+    u16 limit;
     u8 pad02[0xE];
-    u32 w10[64];
-} EvSlots;
-extern EvSlots D_00764740;
+    u32 masks[OEF2_QUEUE_CAPACITY];
+    u8 kinds[OEF2_QUEUE_CAPACITY];
+    void *resources[OEF2_QUEUE_CAPACITY];
+} Oef2ResidentSet;
+extern Oef2ResidentSet D_00764740;
 
 /* Each trail contains a ring, optional ground-clamped points and a packet table.
  * The VU writes cumulative distance from the newest point as raw float bits. */

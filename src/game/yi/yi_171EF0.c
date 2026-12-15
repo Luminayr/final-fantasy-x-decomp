@@ -103,7 +103,6 @@ int func_00172188(char *path)
 extern s32 _yi_func_002FCB20(s32 fd, void *buf, s32 size) __asm__("func_002FCB20");
 extern void _yi_func_0017B360(void *, struct Q3Ent *) __asm__("func_0017B360");
 extern void _yi_func_00180A88(u32 group, int idx, char *buf) __asm__("func_00180A88");
-extern void _yi_pppSetFpTex(int h) __asm__("pppSetFpTex");
 extern void _yi_pppSetFpPdt(struct Q3Ent *) __asm__("pppSetFpPdt");
 
 int func_001721E8(char *path) {
@@ -273,7 +272,7 @@ int yiMapReadMaster(int a, int b, int c, int d, int e) { /* DEBT(TYPE): the succ
         }
         h = func_001723D8(p, 2);
         if (h != 0) {
-            pppSetFpTex(h);
+            pppSetFpTex((struct Oef2Hdr *)h);
         }
         func_0017DC70((s32)p);
         D_00658D28 = a;
@@ -424,7 +423,7 @@ void yiTexReadCallback(CdReadRequest *req)
     }
     h = func_001723D8(p, 2);
     if (h != 0) {
-        pppSetFpTex(h);
+        pppSetFpTex((struct Oef2Hdr *)h);
     }
     func_0017DC70((s32)p);
     D_00597F00.w67F20 &= 0xFFFFFFBF;
@@ -1137,7 +1136,7 @@ void func_00174870(char *bin, char *pdt)
     r = func_001720F8(bin);
     func_00172188(bin);
     if (r != 0) {
-        _yi_pppSetFpTex((int)r);
+        pppSetFpTex((struct Oef2Hdr *)r);
         func_0017DC70((s32)r);
     }
     r = func_001720F8(pdt);

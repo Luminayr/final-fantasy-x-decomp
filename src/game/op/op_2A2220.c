@@ -484,8 +484,6 @@ int func_00296430(int idx);
 struct Oef2Hdr;
 void func_002B4BA8(struct Oef2Hdr *base, int a1, int a2, int a3, int a4);
 void func_002EA328(int code);
-void op_oef2_texture_load(void *tex, int flag);
-void op_oef2_clut_load(void *clut, int flag);
 void op_oef2_tex_clut_ovl_clear(u32 mask);
 
 s16 *opu_tc_load(ScriptThread *o, s16 *p)
@@ -785,7 +783,7 @@ s16 *opu_clut_load(ScriptThread *o, s16 *p)
                        (int)t->v40[2], (int)t->f3C);
         d += 0x2000;
         *(u8 **)(d + 4) = x;
-        op_oef2_clut_load((int *)d, 1);
+        op_oef2_clut_load((Oef2Clut *)d, 1);
         op_free(o->pool.heap, big);
         break;
     }
@@ -856,8 +854,6 @@ u16 *func_002A3600(ScriptThread *c, u16 *pc) {
 
 extern u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int col, int s0_, int s1_);
 extern void func_002A38A0(ScriptThread *, u8 *, int);
-extern void func_002CF040(void *, int);
-extern void func_002CF1D0(void *, int);
 
 s16 *func_002A3678(ScriptThread *o, s16 *p)
 {
@@ -907,11 +903,11 @@ s16 *func_002A3678(ScriptThread *o, s16 *p)
         p += 2;
         break;
     case 0x4000:
-        func_002CF040(&p[2], p[1] << 16);
+        func_002CF040((const OpImageTransfer *)&p[2], (u8 *)((u32)p[1] << 16));
         p += 9;
         break;
     case 0x5000:
-        func_002CF1D0(&p[2], p[1] << 16);
+        func_002CF1D0((const OpImageTransfer *)&p[2], (u_long128 *)((u32)p[1] << 16));
         p += 9;
         break;
     }

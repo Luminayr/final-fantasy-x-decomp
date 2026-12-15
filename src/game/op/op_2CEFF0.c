@@ -1,6 +1,5 @@
 /* tu_333 0x2ceff0-0x2d0af0: low; ~op (config/tu_map.tsv) */
-/* DEBT(NAME): module and names guessed: bitfield/size helpers and wrappers (see w10.h). */
-#define func_002CF8D0 _hdr_func_002CF8D0
+/* OEF2 texture and palette transfers, VRAM residency and resource queues. */
 #define func_002D0940 _hdr_func_002D0940
 #include "common.h"
 #include "ffx/oef2_range.h"
@@ -10,48 +9,51 @@
 #include "ffx/w10.h"
 #include "ffx/r7.h"
 #undef func_002D0940
-#undef func_002CF8D0
 
 void func_002CEFF0(void)
 {
     int i;
 
-    for (i = 0; i < 64; i++) {
-        D_00764430.c[i] = 0;
-        D_00764430.a[i] = 0;
-        D_00764430.b[i] = 0;
-        D_00764740.w10[i] = 0;
+    for (i = 0; i < OEF2_QUEUE_CAPACITY; i++) {
+        D_00764430.masks[i] = 0;
+        D_00764430.textures[i] = 0;
+        D_00764430.palettes[i] = 0;
+        D_00764740.masks[i] = 0;
     }
-    D_00764740.h00 = 0;
-    D_00764430.h300 = 0;
-    D_00764430.h302 = 0;
+    D_00764740.limit = 0;
+    D_00764430.head = 0;
+    D_00764430.count = 0;
 }
 
 extern u64 D_006F2E80[];
+/* DEBT(TYPE): this unit passes full words. The SDK's s16 prototype adds
+ * sign extensions to the strip coordinates in op_oef2_texture_load. */
+int func_002DA928(void *buf, int tbp, int bw, int psm, int x, int y, int w, int h);
+int func_002DAC50(void *packet, void *src);
 
-void func_002CF040(s16 *v, int src)
+void func_002CF040(const OpImageTransfer *v, u8 *src)
 {
     u16 dbp;
     u16 w;
     int i;
-    s16 *strip;
+    const OpImageTransfer *strip;
     u32 lines;
 
     strip = v; /* DEBT(FAKE): a second pointer keeps the size check's loads out of the strip loop */
-    if (v[5] * v[6] <= 0x3FFFF) {
-        func_002DA928(D_006F2E80, v[0], v[1], v[2], v[3], v[4], v[5], v[6]);
+    if (v->width * v->height <= 0x3FFFF) {
+        func_002DA928(D_006F2E80, v->base, v->bufferWidth, v->format, v->x, v->y, v->width, v->height);
         func_002F8660(0);
         func_002DA610(0, 0);
         func_002DAC50(D_006F2E80, src);
         func_002DA610(0, 0);
         return;
     }
-    /* Too large for one transfer: upload 256 lines at a time. */
-    dbp = strip[0];
-    w = strip[5];
+    /* Upload large images in strips of 256 lines. */
+    dbp = strip->base;
+    w = strip->width;
     lines = 0x100;
-    for (i = 0; i < strip[6]; i += 0x100) {
-        func_002DA928(D_006F2E80, (s16)dbp, strip[1], strip[2], strip[3], 0, strip[5],
+    for (i = 0; i < strip->height; i += 0x100) {
+        func_002DA928(D_006F2E80, (s16)dbp, strip->bufferWidth, strip->format, strip->x, 0, strip->width,
                       (lines << 16) >> 16); /* DEBT(FAKE): the two shifts reproduce the hoisted lui/srl pair */
         func_002F8660(0);
         func_002DA610(0, 0);
@@ -62,9 +64,9 @@ void func_002CF040(s16 *v, int src)
     }
 }
 
-void func_002CF1D0(s16 *values, int destination)
+void func_002CF1D0(const OpImageTransfer *values, u_long128 *destination)
 {
-    func_002DAB10(D_006F2EE0, values[0], values[1], values[2], values[3], values[4], values[5], values[6]);
+    func_002DAB10(D_006F2EE0, values->base, values->bufferWidth, values->format, values->x, values->y, values->width, values->height);
     func_002DA610(0, 0);
     func_002F8660(0);
     func_002DADD0(D_006F2EE0, destination);
@@ -103,8 +105,6 @@ typedef struct OpTim2 {
 } OpTim2;
 
 extern u8 D_004F4600[];
-void func_002DA928(void *buf, int tbp, int bw, int psm, int x, int y, int w, int h);
-int func_002DAC50(void *dst, void *src);
 
 void func_002CF258(OpTim2 *tim2)
 {
@@ -146,14 +146,28 @@ void func_002B2788(void);
 /* DEBT(ORDER): empty asm statement that keeps the original statement order */
 #define ORD(x) __asm__ volatile("" : : "r"(x))
 
-void func_002CF388(int addr, int n_, int tbp_, int flag)
+/* Each 16x16 palette reuses the template BITBLTBUF and IMAGE tag. */
+typedef struct OpClutTransfer {
+    OpChain10 count;
+    struct { u64 tag, registers; } gif;
+    union {
+        u_long128 quad;
+        struct {
+            u32 source;
+            u16 destination;
+        } bitblt;
+    } buffer;
+    Qword image;
+    OpChain10 reference;
+} OpClutTransfer;
+
+void func_002CF388(u8 *addr, int n_, int tbp_, int flag)
 {
     int n = n_;
     u16 tbp = tbp_;
     u_long128 unused[12];
-    u8 *buf;
-    /* DEBT(REG): the original builds the packet through fixed scratch registers (constants are reloaded in the loop) */
-    u8 *p;
+    Qword *buf;
+    OpClutTransfer *p;
     u32 k;
 
     if (n < 0x11) {
@@ -162,15 +176,15 @@ void func_002CF388(int addr, int n_, int tbp_, int flag)
             int a1 = (s16)tbp;
             func_002DA928(buf, a1, 1, 0, 0, 0, 0x10, 0x10);
         }
-        p = buf + 0x100;
+        p = (OpClutTransfer *)&buf[16];
         /* DEBT(ORDER): Keep p live here to preserve the original instruction order. */
         __asm__ volatile("" : "+r"(p));
         k = 0x30000005;
-        ((u32 *)p)[0] = k;
+        p->count.tag = k;
         k = 0x80000000;
         k = (u32)buf - k;
-        ((u32 *)p)[1] = k;
-        p = buf + 0x110;
+        p->count.next = (void *)k;
+        p = (OpClutTransfer *)&buf[17];
         /* DEBT(ORDER): Keep p live here to preserve the original instruction order. */
         __asm__ volatile("" : "+r"(p));
         func_002DA610(0, 0);
@@ -187,31 +201,31 @@ void func_002CF388(int addr, int n_, int tbp_, int flag)
                     u_long128 q;
                     MMI_SQ_ZERO(0, p);
                     k = 0x10000003;
-                    ((u32 *)p)[0] = k;
+                    p->count.tag = k;
                     ORD(p);
-                    q = ((u_long128 *)buf)[1];
-                    ((u64 *)p)[2] = c_tag;
-                    ((u_long128 *)p)[2] = q;
-                    ((u64 *)p)[3] = c_e;
-                    *(u16 *)(p + 0x24) = tbp;
+                    q = buf[1].ul128;
+                    p->gif.tag = c_tag;
+                    p->buffer.quad = q;
+                    p->gif.registers = c_e;
+                    p->buffer.bitblt.destination = tbp;
                     ORD(p);
-                    q = ((u_long128 *)buf)[5];
-                    ((u_long128 *)p)[3] = q;
+                    q = buf[5].ul128;
+                    p->image.ul128 = q;
                     MMI_SQ_ZERO(0x40, p);
                     k = 0x30000040;
-                    *(u32 *)(p + 0x40) = k;
+                    p->reference.tag = k;
                     ORD(p);
-                    *(u32 *)(p + 0x44) = addr;
+                    p->reference.next = addr;
                     ORD(p);
                     tbp += 4;
                     addr += 0x400;
-                    p += 0x50;
+                    p++;
                 } while (--i != 0);
             }
         }
         MMI_SQ_ZERO(0, p);
         k = 0x70000000;
-        ((u32 *)p)[0] = k;
+        p->count.tag = k;
         {
             volatile u32 *r;
             u32 v;
@@ -261,9 +275,8 @@ extern char D_00575FA8[];
 void func_002B2788(void);
 void func_002EA328(int) __attribute__((noreturn));
 
-void op_oef2_texture_load(void *p, int flag)
+void op_oef2_texture_load(Oef2Texture *t, int flag)
 {
-    Oef2Texture *t = p;
     u_long128 li[6];
     /* the declaration order of these locals (and of src/dbp below) decides register and spill-slot numbering */
     int x;
@@ -311,11 +324,11 @@ void op_oef2_texture_load(void *p, int flag)
         MIPS_NOP();
         MIPS_NOP();
         func_00120108(D_00575F40);
-        func_002B41A8((s32)&D_00764740, (s32)D_00575F68);
-        func_002B4190((s32)&D_00764740 + 0x10, (s32)D_00575F78);
-        func_002B41A0((s32)&D_00764740 + 0x110, (s32)D_00575F88);
-        func_002B4190((s32)&D_00764740 + 0x150, (s32)D_00575F98);
-        func_002B4198(0x70003F00, (s32)D_00575FA8);
+        func_002B41A8(&D_00764740, D_00575F68);
+        func_002B4190(D_00764740.masks, D_00575F78);
+        func_002B41A0(D_00764740.kinds, D_00575F88);
+        func_002B4190(D_00764740.resources, D_00575F98);
+        func_002B4198(dump, D_00575FA8);
         func_002EA328(1);
     }
     w = t->width;
@@ -330,7 +343,7 @@ void op_oef2_texture_load(void *p, int flag)
         func_002DA610(0, 0);
         func_002DAC50(li, t->data);
     } else {
-        int src;
+        u8 *src;
         u16 dbp;
         u16 ww;
         int i;
@@ -364,16 +377,13 @@ void op_oef2_texture_load(void *p, int flag)
 
 
 extern char D_00575FB0[];
-void func_002EA328(int) __attribute__((noreturn));
-void func_002CF388(int, int, int, int);
-
 void op_oef2_clut_load(Oef2Clut *p, int a)
 {
     if (p->data == 0) {
         func_00120108(D_00575FB0);
         func_002EA328(1);
     }
-    func_002CF388(p->data, p->b9, p->address, a);
+    func_002CF388(p->data, p->paletteCount, p->address, a);
 }
 
 int func_002CF850(Oef2Texture *tex, int value)
@@ -652,25 +662,17 @@ void *func_002CFC70(u8 *arg0, int a1, OpTim2 *tim2, s16 tbp, s16 cbp)
 
 extern u8 D_004F45D0[];
 
-typedef struct EvSlotsFull {
-    u16 h00;
-    u8 pad02[0xE];
-    u32 w10[64];
-    u8 b110[64];
-    void *p150[64];
-} EvSlotsFull;
-
 int func_002CFE38(void *arg0, int mask, int kind)
 {
-    EvSlotsFull *slots = (EvSlotsFull *)&D_00764740;
-    u8 *p = (u8 *)arg0;
+    Oef2ResidentSet *slots = &D_00764740;
     int tbp0, x0, y0, bw0, w0, h0, psm0;
     int x0_end, y0_end, tbp0_end;
     int i;
     int dst;
     int found;
 
-    if (kind == 0) {
+    if (kind == OEF2_TEXTURE) {
+        Oef2Texture *p = arg0;
         int v0_tmp;
         /* DEBT(REG): Reuse v1 for the vertical offset and the packed word. */
         register int v1_tmp __asm__("$3");
@@ -678,24 +680,25 @@ int func_002CFE38(void *arg0, int mask, int kind)
         register int a1_tmp __asm__("$5");
         /* DEBT(REG): Keep the buffer width in a0 for the shift. */
         register int a0_tmp __asm__("$4");
-        v0_tmp = p[8];
-        v1_tmp = p[9];
-        a1_tmp = *(u16 *)(p + 0xC);
+        v0_tmp = p->x;
+        v1_tmp = p->y;
+        a1_tmp = p->width;
         x0 = v0_tmp << 4;
         y0 = v1_tmp << 4;
-        a0_tmp = p[0xA];
-        v0_tmp = *(u16 *)(p + 0xE);
+        a0_tmp = p->bufferWidth;
+        v0_tmp = p->height;
         w0 = a1_tmp - 1;
-        v1_tmp = *(u32 *)p;
+        v1_tmp = p->header.word;
         bw0 = a0_tmp << 4;
         h0 = v0_tmp - 1;
-        psm0 = p[0x18];
+        psm0 = p->format;
         tbp0 = v1_tmp & 0x3FFF;
     } else {
-        psm0 = p[8];
+        Oef2Clut *p = arg0;
+        psm0 = p->format;
         x0 = 0;
         y0 = 0;
-        tbp0 = *(u16 *)p;
+        tbp0 = p->address;
         bw0 = 16;
         w0 = 15;
         h0 = 15;
@@ -705,31 +708,31 @@ int func_002CFE38(void *arg0, int mask, int kind)
     y0_end = y0 + h0;
     tbp0_end = tbp0 + ((bw0 * h0 * D_004F45D0[psm0]) / 4096) - 1;
 
-    for (i = 0; i < 64; i++) {
-        if (slots->w10[i] & mask) {
+    for (i = 0; i < OEF2_QUEUE_CAPACITY; i++) {
+        if (slots->masks[i] & mask) {
             int tbp1, x1, y1, bw1, w1, h1, psm1;
             int tbp1_end;
 
-            if (slots->b110[i] == 0) {
-                u8 *q = (u8 *)slots->p150[i];
-                tbp1 = *(u32 *)q & 0x3FFF;
-                x1 = q[8] << 4;
-                y1 = q[9] << 4;
-                bw1 = q[0xA] << 4;
-                w1 = *(u16 *)(q + 0xC) - 1;
-                h1 = *(u16 *)(q + 0xE) - 1;
-                psm1 = q[0x18];
+            if (slots->kinds[i] == OEF2_TEXTURE) {
+                Oef2Texture *q = slots->resources[i];
+                tbp1 = q->header.word & 0x3FFF;
+                x1 = q->x << 4;
+                y1 = q->y << 4;
+                bw1 = q->bufferWidth << 4;
+                w1 = q->width - 1;
+                h1 = q->height - 1;
+                psm1 = q->format;
             } else {
-                u8 *q = (u8 *)slots->p150[i];
+                Oef2Clut *q = slots->resources[i];
                 x1 = 0;
                 y1 = 0;
                 bw1 = 16;
-                tbp1 = *(u16 *)q;
+                tbp1 = q->address;
                 /* DEBT(ORDER): Keep q live here to preserve the original instruction order. */
                 __asm__("" : "+r"(q));
                 w1 = 15;
-                psm1 = q[8];
-                /* DEBT(ORDER): Keep psm1 live here to preserve the original instruction order. */
+                psm1 = q->format;
+                /* DEBT(ORDER): load the palette format before the height constant. */
                 __asm__ volatile("" : "+r"(psm1));
                 h1 = 15;
             }
@@ -744,62 +747,48 @@ int func_002CFE38(void *arg0, int mask, int kind)
                         continue;
                     }
                 }
-                slots->w10[i] = 0;
+                slots->masks[i] = 0;
             }
         }
     }
 
     found = 0;
     dst = 0;
-    for (i = 0; i < 64; i++) {
-        if (slots->w10[i] != 0) {
-            slots->w10[dst] = slots->w10[i];
-            slots->b110[dst] = slots->b110[i];
-            slots->p150[dst] = slots->p150[i];
+    for (i = 0; i < OEF2_QUEUE_CAPACITY; i++) {
+        if (slots->masks[i] != 0) {
+            slots->masks[dst] = slots->masks[i];
+            slots->kinds[dst] = slots->kinds[i];
+            slots->resources[dst] = slots->resources[i];
             dst++;
-            if (slots->p150[i] == p) {
+            if (slots->resources[i] == arg0) {
                 found++;
             }
         }
     }
 
-    for (i = dst; i < 64; i++) {
-        slots->w10[i] = 0;
-        slots->b110[i] = 0;
-        slots->p150[i] = 0;
+    for (i = dst; i < OEF2_QUEUE_CAPACITY; i++) {
+        slots->masks[i] = 0;
+        slots->kinds[i] = 0;
+        slots->resources[i] = 0;
     }
 
     if (found != 0) {
         return -1;
     }
-    if (dst >= 64) {
+    if (dst >= OEF2_QUEUE_CAPACITY) {
         return -1;
     }
 
-    slots->w10[dst] = mask;
-    slots->b110[dst] = kind;
-    slots->p150[dst] = p;
-    slots->h00 = dst + 1;
+    slots->masks[dst] = mask;
+    slots->kinds[dst] = kind;
+    slots->resources[dst] = arg0;
+    slots->limit = dst + 1;
     return dst;
 }
 
-void op_oef2_texture_load(void *p, int a);
-
-int func_002D0180(void *p, int mask);
-int func_002D0238(void *p, int mask);
-
-typedef struct EvQueueTyped {
-    Oef2Texture *a[64];
-    Oef2Clut *b[64];
-    u32 c[64];
-    u16 h300;
-    u16 h302;
-} EvQueueTyped;
-
-int func_002D0180(void *arg0, int mask)
+int func_002D0180(Oef2Texture *p, int mask)
 {
-    Oef2Texture *p = (Oef2Texture *)arg0;
-    EvQueueTyped *q;
+    Oef2UploadQueue *q;
     u16 cnt;
     int idx;
     u32 tbp;
@@ -813,30 +802,29 @@ int func_002D0180(void *arg0, int mask)
     tbp = p->header.word & 0x3FFF;
     if (tbp < 0x3800 || tbp >= 0x3C00) {
         if (D_00703FF6 != 0) {
-            if (func_002CFE38(p, mask, 0) >= 0) {
+            if (func_002CFE38(p, mask, OEF2_TEXTURE) >= 0) {
                 goto ok;
             }
             return -1;
         }
     }
-    q = (EvQueueTyped *)&D_00764430;
-    cnt = q->h302;
-    if (cnt >= 64) {
+    q = &D_00764430;
+    cnt = q->count;
+    if (cnt >= OEF2_QUEUE_CAPACITY) {
         return -1;
     }
-    q->h302 = cnt + 1;
-    idx = (q->h300 + cnt) & 0x3F;
-    q->a[idx] = p;
-    q->b[idx] = 0;
-    q->c[idx] = mask;
+    q->count = cnt + 1;
+    idx = (q->head + cnt) & (OEF2_QUEUE_CAPACITY - 1);
+    q->textures[idx] = p;
+    q->palettes[idx] = 0;
+    q->masks[idx] = mask;
 ok:
     return 0;
 }
 
-int func_002D0238(void *arg0, int mask)
+int func_002D0238(Oef2Clut *p, int mask)
 {
-    Oef2Clut *p = (Oef2Clut *)arg0;
-    EvQueueTyped *q;
+    Oef2UploadQueue *q;
     u16 cnt;
     int idx;
 
@@ -848,22 +836,22 @@ int func_002D0238(void *arg0, int mask)
     }
     if ((u16)(p->address - 0x3800) >= 0x400) {
         if (D_00703FF6 != 0) {
-            if (func_002CFE38(p, mask, 1) >= 0) {
+            if (func_002CFE38(p, mask, OEF2_CLUT) >= 0) {
                 goto ok;
             }
             return -1;
         }
     }
-    q = (EvQueueTyped *)&D_00764430;
-    cnt = q->h302;
-    if (cnt >= 64) {
+    q = &D_00764430;
+    cnt = q->count;
+    if (cnt >= OEF2_QUEUE_CAPACITY) {
         return -1;
     }
-    q->h302 = cnt + 1;
-    idx = (q->h300 + cnt) & 0x3F;
-    q->a[idx] = 0;
-    q->b[idx] = p;
-    q->c[idx] = mask;
+    q->count = cnt + 1;
+    idx = (q->head + cnt) & (OEF2_QUEUE_CAPACITY - 1);
+    q->textures[idx] = 0;
+    q->palettes[idx] = p;
+    q->masks[idx] = mask;
 ok:
     return 0;
 }
@@ -895,30 +883,30 @@ int func_002D02E8(Oef2Hdr *p, u16 start, u16 end, int mask)
 
 void func_002D0408(void)
 {
-    EvQueueTyped *q = (EvQueueTyped *)&D_00764430;
+    Oef2UploadQueue *q = &D_00764430;
     u16 base;
     u16 i;
     int total;
 
-    if (q->h302 != 0) {
+    if (q->count != 0) {
         total = 0;
-        base = q->h300;
-        for (i = 0; i < q->h302;) {
-            u16 idx = (base + i) % 64;
-            Oef2Texture *tex = q->a[idx];
+        base = q->head;
+        for (i = 0; i < q->count;) {
+            u16 idx = (base + i) % OEF2_QUEUE_CAPACITY;
+            Oef2Texture *tex = q->textures[idx];
             Oef2Clut *clut;
 
             if (tex != 0) {
                 op_oef2_texture_load(tex, 1);
-                q->a[idx] = 0;
-                q->c[idx] = 0;
+                q->textures[idx] = 0;
+                q->masks[idx] = 0;
                 total += tex->size;
             }
-            clut = q->b[idx];
+            clut = q->palettes[idx];
             if (clut != 0) {
                 op_oef2_clut_load(clut, 1);
-                q->b[idx] = 0;
-                q->c[idx] = 0;
+                q->palettes[idx] = 0;
+                q->masks[idx] = 0;
                 total += clut->size16 * 16;
             }
             i++;
@@ -926,67 +914,65 @@ void func_002D0408(void)
                 break;
             }
         }
-        q->h302 -= i;
-        q->h300 = (base + i) % 64;
+        q->count -= i;
+        q->head = (base + i) % OEF2_QUEUE_CAPACITY;
     }
 }
 
 int func_002D0570(int mask)
 {
-    EvQueue *q = &D_00764430;
-    u16 cnt = q->h302;
-    u16 base = q->h300;
+    Oef2UploadQueue *q = &D_00764430;
+    u16 cnt = q->count;
+    u16 base = q->head;
     u16 i;
 
     for (i = 0; i < cnt; i++) {
-        if (q->c[(u16)((base + i) % 64)] & mask) {
+        if (q->masks[(u16)((base + i) % OEF2_QUEUE_CAPACITY)] & mask) {
             return -1;
         }
     }
     return 0;
 }
 
-void op_oef2_texture_load(void *p, int a);
-
 void func_002D05F0(int a)
 {
-    EvQueue *q = &D_00764430;
+    Oef2UploadQueue *q = &D_00764430;
     int i;
-    u32 *pb = q->b;
-    u32 *pa = q->a;
-    u32 *pc = q->c;
+    Oef2Clut **pb = q->palettes;
+    Oef2Texture **pa = q->textures;
+    u32 *pc = q->masks;
 
-    for (i = 0; i < 64; i++, pa++, pb++, pc++) {
-        u32 va = *pa;
-        u32 vb = *pb;
+    for (i = 0; i < OEF2_QUEUE_CAPACITY; i++, pa++, pb++, pc++) {
+        Oef2Texture *va = *pa;
+        Oef2Clut *vb = *pb;
 
         if (va != 0) {
-            op_oef2_texture_load((void *)va, 1);
+            op_oef2_texture_load(va, 1);
         }
         if (vb != 0) {
-            op_oef2_clut_load((Oef2Clut *)vb, 1);
+            op_oef2_clut_load(vb, 1);
         }
         *pa = 0;
         *pb = 0;
         *pc = 0;
     }
-    q->h300 = 0;
-    q->h302 = 0;
+    q->head = 0;
+    q->count = 0;
 }
 
 void func_002D0698(u32 mask)
 {
     if (D_00703FF6 != 0) {
-        EvSlotsFull *d = (EvSlotsFull *)&D_00764740;
+        Oef2ResidentSet *d = &D_00764740;
         int i;
 
-        if (d->h00 != 0) {
-            for (i = 0; i < d->h00; i++) {
-                if (d->w10[i] & mask) {
-                    if (d->b110[i] == 0) {
-                        op_oef2_texture_load(d->p150[i], 1);
+        if (d->limit != 0) {
+            for (i = 0; i < d->limit; i++) {
+                if (d->masks[i] & mask) {
+                    if (d->kinds[i] == OEF2_TEXTURE) {
+                        op_oef2_texture_load(d->resources[i], 1);
                     } else {
-                        op_oef2_clut_load((Oef2Clut *)d->p150[i], 1);
+                        op_oef2_clut_load(d->resources[i], 1);
                     }
                 }
             }
@@ -996,20 +982,20 @@ void func_002D0698(u32 mask)
 
 void op_oef2_tex_clut_ovl_clear(u32 mask)
 {
-    EvSlots *d = &D_00764740;
+    Oef2ResidentSet *d = &D_00764740;
     int last = -1;
     int i;
 
-    for (i = 0; i < 64; i++) {
-        if (d->w10[i] != 0) {
-            if (d->w10[i] & mask) {
-                d->w10[i] = 0;
+    for (i = 0; i < OEF2_QUEUE_CAPACITY; i++) {
+        if (d->masks[i] != 0) {
+            if (d->masks[i] & mask) {
+                d->masks[i] = 0;
             } else {
                 last = i;
             }
         }
     }
-    d->h00 = last + 1;
+    d->limit = last + 1;
 }
 
 extern u8 D_00703FF4;

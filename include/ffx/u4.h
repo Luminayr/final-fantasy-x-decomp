@@ -271,12 +271,6 @@ void *func_001F41C0(void *list, void *a, int b, int c, int d); /* as in q5.h */
 WorkEnt2 *func_00257BE8(WorkEnt2 *p, int id, u16 *out);
 
 void op_fp_effect_init(void);
-void op_oef2_texture_load(int *p, int a);
-void op_oef2_clut_load(int *p, int a);
-
-/* resource header with the counts of its type-2 and type-3 entries (pppSetFpTex) */
-typedef struct U4ResHdr { u8 pad0[0x44]; u16 n2; u16 n3; } U4ResHdr;
-
 void func_00235718(int a, int b, int i);
 
 

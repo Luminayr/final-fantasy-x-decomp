@@ -63,18 +63,17 @@ s32 func_002686F0(void *arg0, void *arg1, float arg2, float arg3, float arg4) {
     return res;
 }
 
-void pppSetFpTex(int h)
+void pppSetFpTex(Oef2Hdr *h)
 {
-    U4ResHdr *o = (U4ResHdr *)h; /* DEBT(CAST): b0.h passes the header as int */
     int i;
 
     op_fp_effect_init();
-    op_oef2_set2((char *)o);
-    for (i = 0; i < o->n2; i++) {
-        op_oef2_texture_load(op_oef2_a_get((struct Oef2Hdr *)h, 2, i), 1);
+    op_oef2_set2(h);
+    for (i = 0; i < h->cnt[2]; i++) {
+        op_oef2_texture_load(op_oef2_a_get(h, 2, i), 1);
     }
-    for (i = 0; i < o->n3; i++) {
-        op_oef2_clut_load(op_oef2_a_get((struct Oef2Hdr *)h, 3, i), 1);
+    for (i = 0; i < h->cnt[3]; i++) {
+        op_oef2_clut_load(op_oef2_a_get(h, 3, i), 1);
     }
 }
 

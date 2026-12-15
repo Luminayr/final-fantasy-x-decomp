@@ -276,6 +276,8 @@ void op_pad_set(int pad, int unused_arg, u16 in)
     }
 }
 
+void func_002EA328(int) __attribute__((noreturn));
+
 /* DEBT(FAKE): This C reconstruction reproduces handwritten assembly for hand-managed return address. */
 void *func_002B3888(s32 a) {
     register s32 ra __asm__("$31"); /* DEBT(REG): record the caller on scratch exhaustion. */
@@ -318,10 +320,9 @@ s32 func_002B3938(s32 arg0) {
     *(s32 *)0 = 0;
 }
 
-void func_002EA328(int) __attribute__((noreturn));
 /* DEBT(FAKE): This C reconstruction reproduces handwritten assembly for hand-managed return address. */
 void func_002B39C0(s32 n) {
-    register s32 ra __asm__("$31");
+    register s32 ra __asm__("$31"); /* DEBT(REG): record the caller on scratch release mismatch. */
     s32 idx = D_004F3F80;
     s32 prev;
     if (idx > 0) {
@@ -654,30 +655,30 @@ void op_mfifo_set(OpPointFifo *fifo, const float *position, int prepend, u16 par
 
 extern char D_00575C00[];
 extern char D_00575C28[];
-void func_002B40E8(int *p, int b, int size)
+void func_002B40E8(const int *p, const char *label, int size)
 {
     int n = size / 32;
 
-    func_00120108(D_00575C00, size, b, p);
+    func_00120108(D_00575C00, size, label, p);
     for (; n > 0; n--, p += 8) {
         func_00120108(D_00575C28, p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7]);
     }
 }
 
-void func_002B4190(s32 a, s32 b) {
-    func_002B40E8(a, b, 0x100);
+void func_002B4190(const void *data, const char *label) {
+    func_002B40E8(data, label, 0x100);
 }
 
-void func_002B4198(s32 a, s32 b) {
-    func_002B40E8(a, b, 0x80);
+void func_002B4198(const void *data, const char *label) {
+    func_002B40E8(data, label, 0x80);
 }
 
-void func_002B41A0(s32 a, s32 b) {
-    func_002B40E8(a, b, 0x40);
+void func_002B41A0(const void *data, const char *label) {
+    func_002B40E8(data, label, 0x40);
 }
 
-void func_002B41A8(s32 a, s32 b) {
-    func_002B40E8(a, b, 0x20);
+void func_002B41A8(const void *data, const char *label) {
+    func_002B40E8(data, label, 0x20);
 }
 
 /* DEBT(FAKE): This C reconstruction reproduces handwritten assembly for assembler delay-slot control, hand-managed return address, hand-managed stack pointer. */

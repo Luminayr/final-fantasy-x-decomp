@@ -21,7 +21,8 @@ int func_001723D8(struct Q3Ent *p, int n);
 struct R2Mat40;
 /* DEBT(TYPE): the loader tests v0 for failure even though the callee has a void path. */
 int func_0017B360(void *a, struct R2Mat40 *b);
-void pppSetFpTex(int h);
+struct Oef2Hdr;
+void pppSetFpTex(struct Oef2Hdr *h);
 void func_0017DC70(s32 h);
 struct FpPdtTbl;
 void pppSetFpPdt(struct FpPdtTbl *pdt);

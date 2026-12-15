@@ -60,7 +60,7 @@ void op_oef2_set(void *a, void *b)
         e2 = (Oef2Texture *)(dst->off[2] + (u32)dst);
         for (i = 0; i < src->cnt[2]; i++, e2++) {
             if (*sp != 0) {
-                e2->data = *sp + (u32)src;
+                e2->data = (u8 *)(*sp + (u32)src);
             }
             sp++;
         }
@@ -70,7 +70,7 @@ void op_oef2_set(void *a, void *b)
         e3 = (Oef2Clut *)(dst->off[3] + (u32)dst);
         for (i = 0; i < src->cnt[3]; i++, e3++) {
             if (*sp != 0) {
-                e3->data = *sp + (u32)src;
+                e3->data = (u8 *)(*sp + (u32)src);
             }
             sp++;
         }
@@ -202,7 +202,7 @@ void *op_oef2_a_get(Oef2Hdr *base, int b, int c)
     }
 }
 
-int func_002B4A58(Oef2Hdr *base, int kind)
+u8 *func_002B4A58(Oef2Hdr *base, int kind)
 {
     int i;
 
