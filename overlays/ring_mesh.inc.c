@@ -47,6 +47,7 @@ static inline void set_ring_vertex_xy(Vec4 *position, Vec4 *normal, int sineInde
 void *RING_MESH_FUNCTION(const P2Wave *wv, const P2Ring *rg, const P2Texture *tex, P2Mesh *out, const Vec4 *m0, const Vec4 *m1,
                      const Vec4 *m2)
 {
+    register float c_f0_0 __asm__("$f0");
     Vec4 m[4] __attribute__((aligned(16)));
     union {
         u_long128 packed;
@@ -168,10 +169,9 @@ void *RING_MESH_FUNCTION(const P2Wave *wv, const P2Ring *rg, const P2Texture *te
         k += 0x200;
         cs = eff_sin_t[k];
         {
-            register float sq __asm__("$f0"); /* DEBT(REG): the squared cosine is formed in $f0 */
             register float root __asm__("$f12"); /* DEBT(REG): the unused root lands in $f12 */
-            sq = cs * cs;
-            VU0_SQRT(root, sq);
+            c_f0_0 = cs * cs;
+            VU0_SQRT(root, c_f0_0);
             /* DEBT(ORDER): The retail VU square root transfers its unused result back to the FPU. */
             __asm__ volatile("" : : "f"(root));
         }
@@ -283,11 +283,10 @@ void *RING_MESH_FUNCTION(const P2Wave *wv, const P2Ring *rg, const P2Texture *te
 #endif
 #ifdef RING_MESH_TWIST
     {
-        register float unit __asm__("$f0"); /* DEBT(REG): the 1/256 scale constant is loaded into $f0 */
         register float scale __asm__("$f1"); /* DEBT(REG): the ring scale is loaded into $f1 */
         scale = rg->scale;
-        unit = 1.0f / 256.0f;
-        sc = scale * unit;
+        c_f0_0 = 1.0f / 256.0f;
+        sc = scale * c_f0_0;
     }
 #else
     sc = 1.0f;

@@ -93,8 +93,7 @@ void OPEN_RING_SPAWN_FN(RcefObj *o, float ang, int idx, int count)
         register float f_idx __asm__("$f1") = (float)idx;
         register float k05 __asm__("$f2");
         register float f_dur __asm__("$f6");
-        register float *tmp_p __asm__("$2");
-        __asm__("" : "+f"(k02), "+f"(k014) : "f"(sc));
+        float *tmp_p;
         sc = sc * rng_k;
         __asm__ volatile("" : "+f"(f_cnt), "+f"(k15), "+f"(f_idx), "+f"(sc) : "f"(k014) : "$f2", "$f6", "$2");
         k05 = 0.5f;

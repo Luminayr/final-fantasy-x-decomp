@@ -88,6 +88,7 @@ u16 P1_MD_5F98_FUNC(void *omdArg, void *reqArg, void *arg2, void *arg3Arg)
     P1_MD_LOAD_CLIP_BOUNDS(D_004F43A0);
 next_prim:
     switch (prim->type) {
+    register u32 c_2_0 __asm__("$2");
     case 0x10:
 #ifdef P1_MD_5F98_HAS_FOG
         {
@@ -95,7 +96,6 @@ next_prim:
             register unsigned long tag0 __asm__("$4") = 0x903DC00000008001UL;
             unsigned long reglist;
             register u32 t8 __asm__("$3");
-            register u32 t12 __asm__("$2");
             *(u32 *)&spr->prim_col[3] = c128;
             reglist = 0x0000000412412412UL;
             __asm__ volatile("" : "+r"(c128) : "r"(reglist) : "memory"); /* DEBT(ORDER): sw 0x2EC before building reglist */
@@ -106,18 +106,17 @@ next_prim:
             t8 = prim->tex0_lo;
             *(volatile unsigned long *)&spr->reglist0 = reglist;
             *(u32 *)&spr->tex0_lo = t8;
-            t12 = prim->tex0_hi;
-            *(u32 *)&spr->tex0_hi = t12;
+            c_2_0 = prim->tex0_hi;
+            *(u32 *)&spr->tex0_hi = c_2_0;
         }
 #else
         {
             u32 t8 = prim->tex0_lo;
-            register u32 t12 __asm__("$2");
             *(unsigned long *)&spr->tag0 = 0x902DC00000008001UL;
             *(u32 *)&spr->tex0_lo = t8;
             *(unsigned long *)&spr->reglist0 = 0x0000000412412412UL;
-            t12 = prim->tex0_hi;
-            *(u32 *)&spr->tex0_hi = t12;
+            c_2_0 = prim->tex0_hi;
+            *(u32 *)&spr->tex0_hi = c_2_0;
         }
 #endif
         P1_MD_KICK_STATE_ZERO_UV(spr);

@@ -25,15 +25,15 @@ void PAIRED_STEP(void *a0)
     r = g_fn_c9d0(&g_sym_da20);
     g_fn_c9d0(&g_sym_da80);
     if (r == 0) {
+    register u_long128 c_7_0 __asm__("$7");
         {
             u_long128 *dst = &st->scene.transforms[0].r[3].q;
             u_long128 *src = &st->scene.poses[0].position.q;
             /* DEBT(REG): Carry the quadword between the vector load and store in a3. */
-            register u_long128 q __asm__("$7");
             /* DEBT(ORDER): Form both vector addresses before the quadword load. */
             __asm__("" : "+r"(dst), "+r"(src));
-            q = *src;
-            *dst = q;
+            c_7_0 = *src;
+            *dst = c_7_0;
         }
         /* DEBT(ORDER): Finish this vector copy before the next memory access. */
         __asm__ volatile("");
@@ -42,13 +42,12 @@ void PAIRED_STEP(void *a0)
             register u_long128 *src __asm__("$4") = &st->scene.poses[1].position.q;
             u_long128 *dst = &st->scene.transforms[1].r[3].q;
             /* DEBT(REG): Carry the quadword between the vector load and store in a3. */
-            register u_long128 q __asm__("$7");
             /* DEBT(ORDER): Materialize the source address before the vector load. */
             __asm__("" : "+r"(src));
             /* DEBT(ORDER): Materialize the destination address before the vector load. */
             __asm__("" : "+r"(dst));
-            q = *src;
-            *dst = q;
+            c_7_0 = *src;
+            *dst = c_7_0;
         }
         /* DEBT(ORDER): Finish this vector copy before the next memory access. */
         __asm__ volatile("");

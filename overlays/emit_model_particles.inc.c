@@ -43,6 +43,7 @@ void EMIT_PARTICLES(void) {
     __asm__ volatile("" : "+r"(effect), "+r"(emitter));
     /* DEBT(ORDER): Keep effect, emitter live across this point. */
     if (--emitter->countdown == 0) {
+    register s32 c_2_0 __asm__("$2");
         float position_scale;
         int i;
         /* DEBT(REG): Keep point_buffer in $17 for the assignment from point. */
@@ -101,9 +102,9 @@ void EMIT_PARTICLES(void) {
             int phase;
             {
                 /* DEBT(REG): Keep tag in $2 for the assignment to model->mode. */
-                register int tag __asm__("$2") = 2;
-                /* DEBT(ORDER): Require tag at this point to constrain instruction scheduling. */
-                model->mode = tag;
+                c_2_0 = 2;
+                /* DEBT(ORDER): Require c_2_0 at this point to constrain instruction scheduling. */
+                model->mode = c_2_0;
             }
             /* DEBT(ORDER): Prevent memory operations from moving across this point. */
             model->update = callback;
@@ -139,8 +140,7 @@ void EMIT_PARTICLES(void) {
             /* DEBT(REG): Keep object_index in $21 for the test (object_index = 0; (stop = (object_index < OBJECTS.count)); object_index++). */
             register int object_index __asm__("$21");
             /* DEBT(REG): Keep stop in $2 for the test (object_index = 0; (stop = (object_index < OBJECTS.count)); object_index++). */
-            register int stop __asm__("$2");
-            for (object_index = 0; (stop = (object_index < OBJECTS.count)); object_index++) {
+            for (object_index = 0; (c_2_0 = (object_index < OBJECTS.count)); object_index++) {
                 SET_OBJECT(object_index, 6);
             }
         }
