@@ -39,6 +39,11 @@ typedef struct OpMdDrawReq {
             struct T6_LtPt *points;
             void *normals;
         } tables;
+        /* Encounter fragments supply expanded four-float rows. */
+        struct {
+            struct Vec4 *points;
+            struct Vec4 *normals;
+        } vectors;
         unsigned long packed;
     } geometry;
     u32 x40;
