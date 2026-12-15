@@ -68,7 +68,7 @@ static __inline__ void addStart(float *out, float *start)
     } \
     func_01B06FE8(rotation, frame.point.f, offset); \
     /* DEBT(ORDER): Require 1.0f at this point to constrain instruction scheduling. */ \
-    __asm__("" : : "f"(1.0f)); \
+     \
     frame.point.f[1] += 1; \
     objectPosition = path->moving.trans.f; \
     /* DEBT(FAKE): COPY_POINT supplies the handwritten lq, sq sequence at this use. */ \
@@ -122,7 +122,7 @@ static __inline__ void addStart(float *out, float *start)
     __asm__("" : "+f"(x), "+f"(y) : : "memory"); \
     y -= 10.0f; \
     /* DEBT(ORDER): Keep y live across this point. */ \
-    __asm__("" : "+f"(y)); \
+     \
     z = (control)[2]; \
     (control)[1] = y; \
     (control)[0] = x + frame.point.f[0]; \

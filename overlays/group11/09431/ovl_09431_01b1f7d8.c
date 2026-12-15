@@ -335,7 +335,7 @@ void func_01B1F7D8(TrailEffect *e)
                 func_002DD0B0(out2, f_edge);
                 goto tail;
             }
-            { register Vec *q1 asm("$6") = (Vec *)q.points[1]; __asm__("" : "+r"(q1)); CUR = q1; }
+            { register Vec *q1 asm("$6") = (Vec *)q.points[1];  CUR = q1; }
         }
     }
     do {

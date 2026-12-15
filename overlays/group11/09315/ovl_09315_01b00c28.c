@@ -124,9 +124,8 @@ void ovl_09315_01b00c28(P8Task *arg0) {
         v = w->fades[1].start;
         {
             /* DEBT(REG): Keep the target index in a0 before the position lookup. */
-            register s32 z __asm__("$4") = 0;
+            s32 z = 0;
             /* DEBT(ORDER): Materialize the fade address before the position lookup. */
-            __asm__ volatile("" : "+r"(z) : "r"(v));
             func_01B01D10(z, s0->trans.f, 0);
         }
         s0->trans.f[1] -= 3.0f;
@@ -137,7 +136,6 @@ void ovl_09315_01b00c28(P8Task *arg0) {
             float f10;
             f10 = 1.0f;
             /* DEBT(ORDER): Load the fade endpoint before attaching the script. */
-            __asm__ volatile("" : "+r"(b1f00) : "f"(f10));
             s0->attachment = b1f00;
             func_01B060B0(&w->fades[1], 16, 60, f05, f10);
         }

@@ -113,7 +113,6 @@ void func_01B0C098(OvlCtxC098 *ctx)
         /* DEBT(REG): Reserve a1 during actor selection. */
         register s32 d5 asm("$5");
         /* DEBT(FAKE): Dummy a1 output delays the actor setup stores. */
-        asm volatile("" : "=r"(d5));
         if (r_10ad == 0x10AD)
         {
           u32 id = D_01B0059C;
@@ -325,7 +324,6 @@ void func_01B0C098(OvlCtxC098 *ctx)
         /* DEBT(ORDER): Load the parent address before initializing the lead nodes. */
         asm("" : : "r"(D_01B00978));
         /* DEBT(FAKE): Dummy output preserves the order of the two parent loads. */
-        asm volatile("" : "=r"(t4));
         msg.w[0] = t3;
         /* DEBT(ORDER): Load the parent address before initializing the lead nodes. */
         asm("" : : "r"(D_01B00750), "r"(t4));

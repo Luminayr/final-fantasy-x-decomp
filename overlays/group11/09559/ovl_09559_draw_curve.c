@@ -40,7 +40,7 @@ extern int func_002EC198(double, double);
             row = translation_row;                                                                 \
             TRANSFORM_POINT(row, D_006A3970, v);                                                   \
             /* DEBT(ORDER): Keep row live across this point. */ \
-            __asm__ volatile("" : "+r"(row));                                                      \
+                                                                  \
             projection = D_006A3A70;                                                               \
             VU0_ABM_MUL_MATRIX(projected, projection, model);                                      \
             shape = curve->shape;                                                                  \

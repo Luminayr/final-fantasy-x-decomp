@@ -201,11 +201,11 @@ static inline void initialize_target_group(TargetGroup *group, void *parent, s32
     message.parent = parent;
     message.sourceId = sourceId;
     /* DEBT(ORDER): Schedule the byte flag before the scalar store at offset 0x14. */
-    message.flags = flags; __asm__ volatile("");
+    message.flags = flags; 
     /* DEBT(ORDER): Preserve the scalar store before setting the message owner. */
     *(float volatile *)&message.heightOffset = heightOffset;
     /* DEBT(ORDER): Schedule the owner store before writing the last integer argument. */
-    message.group = group; __asm__ volatile("");
+    message.group = group; 
     message.w0C = groupArg;
     func_01B0D728(command);
 }
@@ -578,7 +578,6 @@ next_chr:
         mAC = s0->p0;
         func_01B1A390(&mAC);
         /* DEBT(FAKE): Keep p5310 live in a callee-saved register across cleanup. */
-        __asm__("" : : "r"(p5310));
         break;
     }
     }

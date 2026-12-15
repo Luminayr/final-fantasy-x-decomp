@@ -142,11 +142,9 @@ void func_01B04DC8(SceneMotion *sub, float *ang)
         Scene9688 *base;
         s32 flag;
         /* DEBT(ORDER): Form the vector pointer separately from the v1 temporary. */
-        __asm__("" : "+r"(p120) : : "$3");
         w->param.chr = (s32)p120;
         base = D_01B0DCA8;
         /* DEBT(ORDER): Adjust the work base before accessing the next field. */
-        __asm__ volatile("" : "+r"(base));
         flag = base->subC.mode;
         if (flag == 0) {
             id = 13;
@@ -316,25 +314,21 @@ void func_01B05230(P8Task *task)
                 /* DEBT(REG): Hold the velocity multiplier in f0 for the product. */
                 register float c10 __asm__("$f0") = 10.0f;
                 /* DEBT(REG): Prepare the first transform argument in a0 before the multiply. */
-                register float *p0 __asm__("$4");
+                float *p0;
                 float *p1;
                 float *p2;
                 float one;
                 float prod;
                 p0 = sub->rotation;
                 /* DEBT(ORDER): Form the first transform argument before loading the unit constant. */
-                __asm__ volatile("" : "+r"(p0));
                 one = 1.0f;
                 p1 = v2a0;
                 /* DEBT(ORDER): Prepare the second transform argument before the multiply. */
-                __asm__ volatile("" : "+r"(p1));
                 prod = r * c10;
                 p2 = tmp;
                 /* DEBT(ORDER): Finish the product and third argument before the vector stores. */
-                __asm__ volatile("" : "+f"(prod), "+r"(p2));
                 tmp[3] = one;
                 /* DEBT(ORDER): Store the homogeneous component before the Z component. */
-                __asm__ volatile("" : : : "memory");
                 tmp[2] = -prod;
                 func_01B0ABF8(p0, p1, p2);
                 func_01B0AAF0(v1, v2, tmp);
@@ -342,10 +336,8 @@ void func_01B05230(P8Task *task)
                     float nz = -0.7f;
                     v2b0 = sub->v2B0;
                     /* DEBT(ORDER): Prepare the second output vector before the component stores. */
-                    __asm__ volatile("" : "+r"(v2b0));
                     tmp[3] = one;
                     /* DEBT(ORDER): Store the homogeneous component before the Z component. */
-                    __asm__ volatile("" : : : "memory");
                     tmp[2] = nz;
                     tmp[0] = 0.0f;
                     tmp[1] = 0.0f;

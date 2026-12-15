@@ -594,7 +594,7 @@ again:
             /* DEBT(REG): Keep exf in a saved register across the call sequence. */
             register ComponentTransformNode *exf __asm__("$22");
             /* DEBT(REG): Keep pBF0 in a saved register across the call sequence. */
-            register u8 *pBF0 __asm__("$19");
+            u8 *pBF0;
             /* DEBT(REG): Keep be in a saved register across the call sequence. */
             register EffectNode *be __asm__("$20");
             float f1_0;
@@ -652,10 +652,8 @@ again:
                     __asm__("" : "+f"(f0), "+r"(bl), "+f"(f1), "=r"(pBF0), "=r"(ha0), "=r"(hv1));
                     f2 = -57.0f;
                     /* DEBT(ORDER): Keep f2 live at this point. */
-                    __asm__("" : "+f"(f2));
                     pBF0 = D_01B00BF0;
                     /* DEBT(ORDER): Keep pBF0, ha0, hv1 live at this point. */
-                    __asm__("" : "+r"(pBF0) : "r"(ha0), "r"(hv1));
                 }
                 /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+f"(f0), "+f"(f1), "+f"(f2) : : "memory");
