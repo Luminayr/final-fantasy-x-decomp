@@ -183,7 +183,7 @@ u16 *func_002A0C58(ScriptThread *th, u16 *pc) {
     return pc + 1;
 }
 
-s16 *opu_et_eff(ScriptThread *th, s16 *pc)
+u16 *opu_et_eff(ScriptThread *th, u16 *pc)
 {
     int unused[4]; /* DEBT(PADDING): the original frame has 16 more bytes */
     OpuEffectStart *start = (OpuEffectStart *)pc;
@@ -206,7 +206,7 @@ s16 *opu_et_eff(ScriptThread *th, s16 *pc)
 }
 
 
-s16 *opu_unit_etc(ScriptThread *th, s16 *pc)
+u16 *opu_unit_etc(ScriptThread *th, u16 *pc)
 {
     OpusPool *pool = &th->pool;
     ScriptSub *sub = th->sub;
@@ -226,14 +226,14 @@ s16 *opu_unit_etc(ScriptThread *th, s16 *pc)
             } else if (sub == p) {
                 pc += 3;
             } else if (p->serial == 0) {
-                pc = (s16 *)((u8 *)pc + off);
+                pc = (u16 *)((u8 *)pc + off);
                 break;
             } else {
                 pc += 3;
             }
         } else {
             if (sub != p) {
-                pc = (s16 *)((u8 *)pc + off);
+                pc = (u16 *)((u8 *)pc + off);
             } else {
                 pc += 3;
             }
@@ -312,7 +312,7 @@ s16 *opu_unit_etc(ScriptThread *th, s16 *pc)
     }
     case 0x4000: {
         OpTimedHandler fn = pool->callbacks->timed;
-        int mode = pc[1];
+        int mode = (s16)pc[1];
 
         if (mode == 0) {
             func_002B2DF0(fn, 0, 0, 1);
@@ -373,8 +373,9 @@ extern void *op_malloc(void *, int);
 extern int func_002B6358(void *, void *, void *);
 extern void func_002B56D8(void *, void *, void *);
 
-s16 *opu_spl(ScriptThread *th, s16 *pc)
+u16 *opu_spl(ScriptThread *th, u16 *instruction)
 {
+    s16 *pc = (s16 *)instruction;
     ScriptSub *sub = th->sub;
     OpuSplBuf *buf;
     s16 i;
@@ -477,7 +478,7 @@ s16 *opu_spl(ScriptThread *th, s16 *pc)
         pc += 3;
         break;
     }
-    return pc;
+    return (u16 *)pc;
 }
 
 u16 *ope_anm(ScriptThread *th, u16 *pc)
@@ -821,7 +822,9 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
     return pc;
 }
 
-u16 *func_002A1C90(ScriptThread *th, s16 *pc) {
+u16 *func_002A1C90(ScriptThread *th, u16 *instruction)
+{
+    s16 *pc = (s16 *)instruction;
     register ScriptThread *s1 __asm__("$17") = th; /* DEBT(REG): Retain the thread in s1 across slot lookups. */
     register s16 *s0 __asm__("$16") = pc; /* DEBT(REG): Advance the color command in s0 across lookups. */
     OpusPool *pool = &s1->pool;

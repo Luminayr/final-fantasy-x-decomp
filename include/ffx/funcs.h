@@ -7,6 +7,7 @@
 #include "ffx/types.h"
 #include "ffx/dma_channel.h"
 #include "ffx/model_work.h"
+#include "ffx/opus_commands.h"
 
 /* ---- functions of the w0 chunks, 0x101CB0-0x1275E8 ---- */
 Chr *func_00102B98(s32 id);
@@ -3481,7 +3482,6 @@ int func_002943B8(Oef2SoundCue *h);
 int func_002943E0(PtrHolderC *h);
 int func_00294618(void);
 void op_oef2_sound_cue_trans(int a);
-u16 *func_00295400(ScriptThread *th, u16 *pc);
 int opus_en_index(ScriptSub *sub);
 int func_00296390(struct Oef2Hdr *v);
 int opus_get_weapon_index(struct Oef2Hdr *v);
@@ -3559,22 +3559,7 @@ void func_0029B808(OpusPool *pool);
 void func_0029B810(int unused0, int unused1, int unused2);
 void func_0029B818(void);
 int func_0029B830(int a);
-/* D_00373118 opcodes 0..5 share the interpreter's task and PC convention. */
-OpusCommand opu_end;
-OpusCommand func_0029A3D8;
-OpusCommand func_0029B9B0;
-OpusCommand func_0029C338;
-OpusCommand func_0029C360;
-OpusCommand func_0029DC40;
-u16 *func_0029C378(ScriptThread *th, u16 *pc);
-u16 *opu_et_no(ScriptThread *th, u16 *pc);
-u16 *func_0029C3C8(ScriptThread *th, u16 *pc);
-u16 *func_0029C550(ScriptThread *th, u16 *pc);
 void func_002A08D0(void);
-OpusCommand opu_task;
-OpusCommand func_002A0C58;
-u16 *func_002A1658(ScriptThread *th, u16 *pc);
-u16 *func_002A1680(ScriptThread *th, u16 *pc);
 /* Callees below are partly INCLUDE_ASM. For those, argument count, void/int return and pointer-vs-int were read from the disassembly; widths stay `int` (narrowing parameters to u8/u16 changes caller codegen, tested). Prototypes that still disagree with the asm carry their own DEBT(TYPE). */
 void MsDamageSetMotion(int a, int b, int c);
 void func_00266EB8(ObjTable *tbl, ListNode *node, ListCallback cb, void *context);
@@ -3640,7 +3625,6 @@ void func_206C3F8(void);
 void func_002A2168(void);
 void opus_ffxfocus_free(void);
 void func_002A2C68(void);
-u16 *func_002A3600(ScriptThread *c, u16 *pc);
 void func_002A3B38(void);
 s32 op_chara_hsv_size_get(Chr *a);
 void opus_all_clut_dispose(void);
@@ -4178,7 +4162,6 @@ void func_00173688(void);
 void func_00176360(void);
 void func_00287948(void);
 void func_00287950(void);
-void opu_vran_256(void);
 void opp_et_ovl(void);
 void func_002D0F50(void);
 int func_00168B88(void);

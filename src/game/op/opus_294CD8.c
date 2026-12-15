@@ -576,8 +576,9 @@ u16 *opu_gw(ScriptThread *th, u16 *pc)
     return pc;
 }
 
-u8 *func_00295890(ScriptThread *th, u8 *pc)
+u16 *func_00295890(ScriptThread *th, u16 *instruction)
 {
+    u8 *pc = (u8 *)instruction;
     u8 *p = pc;
     u16 flags = th->flags;
     u8 *orig_pc = p;
@@ -616,37 +617,37 @@ u8 *func_00295890(ScriptThread *th, u8 *pc)
         }
         ret = p + step;
         __asm__(".set mips4");
-        return ret;
+        return (u16 *)ret;
     }
     case 0x1000:
         if (a == b) {
             break;
         }
         __asm__ volatile("");
-        return p + step;
+        return (u16 *)(p + step);
     case 0x2000:
         __asm__(".set mips3");
         if (a <= b) {
             break;
         }
         __asm__(".set mips4");
-        return p + step;
+        return (u16 *)(p + step);
     case 0x3000:
         if (a < b) {
             break;
         }
-        return p + step;
+        return (u16 *)(p + step);
     case 0x4000:
         __asm__(".set mips3");
         if (a >= b) {
             break;
         }
         __asm__(".set mips4");
-        return p + step;
+        return (u16 *)(p + step);
     case 0x5000:
         __asm__(".set mips3");
         if (!(a > b)) {
-            return p + step;
+            return (u16 *)(p + step);
         }
         __asm__(".set mips4");
         break;
@@ -656,12 +657,12 @@ u8 *func_00295890(ScriptThread *th, u8 *pc)
         if (flags & 0x200) {
             th->yieldTicks = 1;
             if (f400) {
-                return p - 2;
+                return (u16 *)(p - 2);
             }
-            return p;
+            return (u16 *)p;
         }
     }
-    return orig_pc + *(s16 *)(orig_pc + 2);
+    return (u16 *)(orig_pc + *(s16 *)(orig_pc + 2));
 }
 
 int MsGetDamageInfo(int a, int b, int *x, int *y, int *z);

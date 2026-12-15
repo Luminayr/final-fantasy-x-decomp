@@ -36,8 +36,9 @@ void func_00110C30(Chr *, s32, float);
         MMI_OP2Z("ppacb", out, out); \
     }
 
-s16 *func_002A2220(ScriptThread *th, s16 *pc)
+u16 *func_002A2220(ScriptThread *th, u16 *instruction)
 {
+    s16 *pc = (s16 *)instruction;
     /* DEBT(REG): Preserve the script slot in s2 across character calls. */
     register ScriptSub *sub __asm__("$18") = th->sub;
     /* DEBT(REG): Reuse v0 for the overlay address limit. */
@@ -166,7 +167,7 @@ s16 *func_002A2220(ScriptThread *th, s16 *pc)
         }
         break;
     }
-    return pc;
+    return (u16 *)pc;
 }
 
 
@@ -325,8 +326,9 @@ typedef struct SavedLight {
     V2Vec4 color;
 } SavedLight;
 
-s16 *opu_ffxlight(ScriptThread *o, s16 *p)
+u16 *opu_ffxlight(ScriptThread *o, u16 *instruction)
 {
+    s16 *p = (s16 *)instruction;
     OpusPool *pool = &o->pool;
     register ScriptSub *t __asm__("$20") = o->sub; /* DEBT(REG): hold the current slot in s4 across light updates. */
     /* DEBT(REG): Preserve the light cursor in s0 across lighting calls. */
@@ -455,7 +457,7 @@ s16 *opu_ffxlight(ScriptThread *o, s16 *p)
         p += 1;
         break;
     }
-    return p;
+    return (u16 *)p;
 }
 
 void opus_ffxfocus_free(void) {
@@ -485,8 +487,9 @@ void func_002B4BA8(struct Oef2Hdr *base, int a1, int a2, int a3, int a4);
 void func_002EA328(int code);
 void op_oef2_tex_clut_ovl_clear(u32 mask);
 
-s16 *opu_tc_load(ScriptThread *o, s16 *p)
+u16 *opu_tc_load(ScriptThread *o, u16 *instruction)
 {
+    s16 *p = (s16 *)instruction;
     int arg = p[1];
     ScriptSub *t = o->sub;
     u16 flags = o->flags;
@@ -695,7 +698,7 @@ s16 *opu_tc_load(ScriptThread *o, s16 *p)
         p += 1;
         break;
     }
-    return p;
+    return (u16 *)p;
 }
 
 void op_free(void *heap, void *p);
@@ -713,8 +716,9 @@ static inline s16 opClutColorCount(const Oef2Clut *clut)
     return clut->size16 / sizeof(u32);
 }
 
-s16 *opu_clut_load(ScriptThread *o, s16 *p)
+u16 *opu_clut_load(ScriptThread *o, u16 *instruction)
 {
+    s16 *p = (s16 *)instruction;
     ScriptSub *t = o->sub;
     Chr *chr = owu_chr_hd[t->characterId];
     Oef2Hdr *src = o->pool.resources[t->resourceIndex].effect;
@@ -802,12 +806,13 @@ s16 *opu_clut_load(ScriptThread *o, s16 *p)
         break;
     }
     }
-    return p;
+    return (u16 *)p;
 }
 
 
-s16 *opu_texture_load(ScriptThread *o, s16 *p)
+u16 *opu_texture_load(ScriptThread *o, u16 *instruction)
 {
+    s16 *p = (s16 *)instruction;
     ScriptSub *t = o->sub;
     Oef2Hdr *src = o->pool.resources[t->resourceIndex].effect;
     Chr *chr = owu_chr_hd[t->characterId];
@@ -844,7 +849,7 @@ s16 *opu_texture_load(ScriptThread *o, s16 *p)
         p += 1;
         break;
     }
-    return p;
+    return (u16 *)p;
 }
 
 u16 *func_002A3600(ScriptThread *c, u16 *pc) {
@@ -869,8 +874,9 @@ u16 *func_002A3600(ScriptThread *c, u16 *pc) {
 extern u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int col, int s0_, int s1_);
 extern void func_002A38A0(ScriptThread *, u8 *, int);
 
-s16 *func_002A3678(ScriptThread *o, s16 *p)
+u16 *func_002A3678(ScriptThread *o, u16 *instruction)
 {
+    s16 *p = (s16 *)instruction;
     ScriptSub *t = o->sub;
 
     switch ((s16)o->flags & 0xF000) {
@@ -925,7 +931,7 @@ s16 *func_002A3678(ScriptThread *o, s16 *p)
         p += 9;
         break;
     }
-    return p;
+    return (u16 *)p;
 }
 
 

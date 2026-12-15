@@ -14,8 +14,14 @@ void op_rt_m_6(void *m, void *n, void *a, void *b, int c);
 void func_002B5750(void *a, void *b, void *c);
 void func_002B5880(void *a, void *b, void *c);
 
-s16 *opu_world(ScriptThread *o, s16 *p)
+typedef struct {
+    u16 opcode;
+    s16 xyz[3];
+} OpuWorldScale;
+
+u16 *opu_world(ScriptThread *o, u16 *p)
 {
+    const OpuWorldScale *cmd = (const OpuWorldScale *)p;
     ScriptSub *t;
     float *f = o->result.values[0];
     int idx;
@@ -23,9 +29,9 @@ s16 *opu_world(ScriptThread *o, s16 *p)
     t = o->sub;
 
     if (o->flags & 0x400) {
-        f[0] = p[1];
-        f[1] = p[2];
-        f[2] = p[3];
+        f[0] = cmd->xyz[0];
+        f[1] = cmd->xyz[1];
+        f[2] = cmd->xyz[2];
         f[0] *= 0.00390625f;
         f[1] *= 0.00390625f;
         f[2] *= 0.00390625f;
@@ -540,10 +546,10 @@ next:
 }
 
 
-int opu_part_kill(ScriptThread *o, int b)
+u16 *opu_part_kill(ScriptThread *o, u16 *pc)
 {
     o->pool.callbacks->pool.releaseSub(o->sub);
-    return b + 2;
+    return pc + 1;
 }
 
 u32 func_002A5488(const HeapCfg *config) {

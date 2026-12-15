@@ -1229,7 +1229,7 @@ typedef struct {
     s16 effect;
 } OpuVibrationCommand;
 
-s16 *func_002A8D08(ScriptThread *th, s16 *pc)
+u16 *func_002A8D08(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
     u8 resourceIndex = sub->resourceIndex;
@@ -1271,16 +1271,16 @@ s16 *func_002A8D08(ScriptThread *th, s16 *pc)
             }
             break;
         case 0x4000:
-            pc = (s16 *)(cmd + 1);
+            pc = (u16 *)(cmd + 1);
             op_oef2_se_3d_on(op_oef2_a_get(res, 6, cue), sub->pos, 0x100);
             break;
         case 0x5000:
-            pc = (s16 *)(cmd + 1);
+            pc = (u16 *)(cmd + 1);
             op_oef2_se_3d_move(op_oef2_a_get(res, 6, cue), sub->pos, 0x100);
             break;
         case 0x6000:
             op_oef2_stream_cue(op_oef2_a_get(res, 6, cue), cmd->second.streamChannel, mask);
-            pc = (s16 *)(cmd + 1);
+            pc = (u16 *)(cmd + 1);
             break;
         case 0x7000:
             MsChrSEfoot(sub->characterId, 1);
@@ -1308,7 +1308,7 @@ s16 *func_002A8D08(ScriptThread *th, s16 *pc)
             break;
         case 0xB000:
             op_oef2_se_fade_out(op_oef2_a_get(res, 6, cue), cmd->second.fadeDuration);
-            pc = (s16 *)(cmd + 1);
+            pc = (u16 *)(cmd + 1);
             break;
         case 0xC000:
             {
@@ -1323,7 +1323,7 @@ s16 *func_002A8D08(ScriptThread *th, s16 *pc)
     return pc;
 }
 
-s16 *opu_vibration(ScriptThread *th, s16 *pc)
+u16 *opu_vibration(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
     OpuVibrationCommand *cmd = (OpuVibrationCommand *)pc;
@@ -1333,7 +1333,7 @@ s16 *opu_vibration(ScriptThread *th, s16 *pc)
         bank = op_oef2_a_get(th->pool.resources[sub->resourceIndex].effect, 5, cmd->bankIndex);
         func_0014D468(7);
         func_0014D3F0(7, cmd->effect, bank);
-        pc = (s16 *)(cmd + 1);
+        pc = (u16 *)(cmd + 1);
     }
     return pc;
 }
@@ -1494,11 +1494,11 @@ check_status:
     return pc;
 }
 
-s16 *opu_bind2(ScriptThread *th, s16 *pc)
+u16 *opu_bind2(ScriptThread *th, u16 *pc)
 {
     Chr *c = owu_chr_hd[th->sub->characterId];
     int n;
-    s16 *t;
+    u16 *t;
 
     if (((s16)th->flags & 0xF000) == 0) {
         n = Ch_IdGetEffectTable(c);
@@ -1506,8 +1506,8 @@ s16 *opu_bind2(ScriptThread *th, s16 *pc)
             func_00120108(D_005757F0, n);
             func_002EA328(1);
         }
-        t = (s16 *)((char *)pc + pc[1]) + n;
-        pc = (s16 *)(*t + (int)t); /* DEBT(CAST): table entries are byte offsets from themselves */
+        t = opusJumpAt(pc, 1) + n;
+        pc = (u16 *)((s16)*t + (int)t); /* DEBT(CAST): The signed byte offset precedes the table entry address in addu. */
     }
     return pc;
 }
@@ -1688,8 +1688,9 @@ typedef struct EncWork {
     float projection[4][4];
 } EncWork;
 
-s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
+u16 *opu_encount(ScriptThread *th, u16 *instruction)
 {
+    s16 *pc_arg = (s16 *)instruction;
     ScriptSub *sub = th->sub;
     register s16 *pc __asm__("$19") = pc_arg; /* DEBT(REG): keep the opcode pointer in s3 across mode-specific calls */
     s16 mode = pc[1];
@@ -1813,7 +1814,7 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
     }
     }
     (void)stack_pad;
-    return pc;
+    return (u16 *)pc;
 }
 
 void func_002A9960(EncGrid *grid)
@@ -3168,43 +3169,51 @@ void func_002AB678(ScriptThread *th_arg, ScriptSub *sub, EncRayWork *work, float
     func_002DA610(0, 0);
 }
 
-s16 *opu_dvd(ScriptThread *th, s16 *pc)
+typedef struct {
+    u16 opcode;
+    s16 operation;
+    s16 id;
+    s16 group;
+} OpuDiscCommand;
+
+u16 *opu_dvd(ScriptThread *th, u16 *pc)
 {
+    const OpuDiscCommand *cmd = (const OpuDiscCommand *)pc;
     int id;
     int i;
 
-    switch (pc[1]) {
+    switch (cmd->operation) {
     case 0:
-        Ch_DataRead(pc[2]);
+        Ch_DataRead(cmd->id);
         pc += 3;
         break;
     case 1:
-        if (Ch_DataReadSync(pc[2]) == 1) {
+        if (Ch_DataReadSync(cmd->id) == 1) {
             th->yieldTicks = 1;
             break;
         }
         pc += 3;
         break;
     case 2:
-        ChN_ReadSystemMGRPstart(pc[2], pc[3]);
+        ChN_ReadSystemMGRPstart(cmd->id, cmd->group);
         pc += 4;
         break;
     case 3:
-        if (ChN_ReadSystemMGRPsync(pc[2], pc[3]) == 1) {
+        if (ChN_ReadSystemMGRPsync(cmd->id, cmd->group) == 1) {
             th->yieldTicks = 1;
             break;
         }
-        ChN_ReadSystemMGRP(pc[2], pc[3]);
+        ChN_ReadSystemMGRP(cmd->id, cmd->group);
         pc += 4;
         break;
     case 4:
-        id = pc[2];
+        id = cmd->id;
         pc += 3;
         func_00102B98(id);
         opus_get_chr_status_index_by_chrno(id);
         break;
     case 5:
-        id = pc[2];
+        id = cmd->id;
         i = opus_get_chr_status_index_by_chrno(id);
         if (i >= 0) {
             if (owu_chr_status[i].chr == 0) {
@@ -3213,7 +3222,7 @@ s16 *opu_dvd(ScriptThread *th, s16 *pc)
             }
             Ch_Dispose(owu_chr_status[i].chr);
             ChN_DataDispose(id, 1);
-            ChN_DisposeSystemMGRP(id, pc[3]);
+            ChN_DisposeSystemMGRP(id, cmd->group);
         }
         pc += 4;
         break;
@@ -3231,8 +3240,17 @@ extern char D_00575988[];
 extern char D_005759A0[];
 extern char D_005759C8[];
 
-s16 *opu_file(void *a0, s16 *p)
+typedef struct {
+    u16 opcode;
+    s16 operation;
+    s16 characterNumber;
+    s16 imageCount;
+    s16 clutCount;
+} OpuFileCommand;
+
+u16 *opu_file(ScriptThread *th, u16 *p)
 {
+    const OpuFileCommand *cmd = (const OpuFileCommand *)p;
     char path[0x200];
     int w;
     int h;
@@ -3247,14 +3265,14 @@ s16 *opu_file(void *a0, s16 *p)
     void *ptr;
     int fd;
 
-    if (p[1] == 0) {
-        chrno = p[2];
+    if (cmd->operation == 0) {
+        chrno = cmd->characterNumber;
         i = opus_get_chr_status_index_by_chrno(chrno);
         if (i >= 0) {
             chr = owu_chr_status[i].chr;
             if (chr != 0) {
-                n_img = p[3];
-                n_clut = p[4];
+                n_img = cmd->imageCount;
+                n_clut = cmd->clutCount;
                 func_00120108(D_00575878, chrno);
                 cnt = Ch_TextureGetNbImage(chr);
                 if (cnt != n_img) {
@@ -3323,8 +3341,9 @@ extern s8 D_007649A0;
 extern char D_005759F8[];
 extern char D_00575A28[];
 
-s16 *opu_mimic(ScriptThread *th, s16 *p)
+u16 *opu_mimic(ScriptThread *th, u16 *instruction)
 {
+    s16 *p = (s16 *)instruction;
     ScriptSub *t = th->sub;
     OpuMimicWork *m;
     s32 i;
@@ -3372,7 +3391,7 @@ s16 *opu_mimic(ScriptThread *th, s16 *p)
         Ch_TextureSetImageBase(chr, -1, 0x3C00);
         Ch_TextureSetClutBase(chr, -1, 0x2EE0);
         if (op_mdc_size_get_main((int)chr, 2, 1, 0) == 0) {
-            return p + 3;
+            return (u16 *)(p + 3);
         }
         buf = (void *)func_001E4F20(0);
         if (buf == 0) {
@@ -3395,7 +3414,7 @@ s16 *opu_mimic(ScriptThread *th, s16 *p)
         break;
     }
     }
-    return p;
+    return (u16 *)p;
 }
 
 void Ch_TextureLoadImage(Chr *chr, int n);
