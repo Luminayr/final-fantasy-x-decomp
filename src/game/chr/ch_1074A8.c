@@ -406,8 +406,8 @@ void func_00108178(Chr *chr, float a, float b)
         }
         __asm__ volatile("" : "+r"(saved_reg_gp));
         c = *(float *)(saved_reg_gp - 0x7EDC);
-        *(float *)((u8 *)chr + 0x16C) = a;
-        *(float *)((u8 *)chr + 0x170) = b * c / 180.0f;
+        chr->f16C = a;
+        chr->f170 = b * c / 180.0f;
     } else {
         __asm__ volatile("" : "+r"(saved_reg_gp));
         c = *(float *)(saved_reg_gp - 0x7ED8);
@@ -423,9 +423,9 @@ void func_00108178(Chr *chr, float a, float b)
                 a += *(float *)(saved_reg_gp - 0x7ECC);
             } while (a < c);
         }
-        *(float *)((u8 *)chr + 0x16C) = a;
-        *(float *)((u8 *)chr + 0x168) = a;
-        *(float *)((u8 *)chr + 0x170) = 0.0f;
+        chr->f16C = a;
+        chr->f168 = a;
+        chr->f170 = 0.0f;
     }
 }
 
@@ -457,8 +457,8 @@ void Ch_CalcElement(Chr *chr)
     ChrSlot *slot = &chr->rootBone;
 
     func_002DD128(slot->u90);
-    func_002DD128((u8 *)slot + 0x10);
-    func_002DD128((u8 *)slot + 0x50);
+    func_002DD128(slot->matrix10);
+    func_002DD128(slot->matrix50);
     if (chr->p1A8 != 0) {
         Chr *parent;
         ChrParam *p;
@@ -468,13 +468,13 @@ void Ch_CalcElement(Chr *chr)
         parent = chr->p1A8;
         {
             register float one __asm__("$f2") = 1.0f;
-            sc = *(float *)((u8 *)chr + 0x1C0) * (one / parent->param->f30);
+            sc = chr->f1C0 * (one / parent->param->f30);
         }
         SPAD_MAT[2][2] = sc;
         SPAD_MAT[1][1] = sc;
         SPAD_MAT[0][0] = sc;
-        func_002DCE38(m0, parent->slots[*(s32 *)((u8 *)chr + 0x1AC)].u90, SPAD_MAT);
-        v80 = *(Vec4CE *)((u8 *)chr + 0x1B0);
+        func_002DCE38(m0, parent->slots[chr->w1AC].u90, SPAD_MAT);
+        v80 = *(Vec4CE *)chr->v1B0;
         p = chr->p1A8->param;
         v80.v.x *= p->f30;
         v80.v.y *= p->f30;
@@ -483,9 +483,9 @@ void Ch_CalcElement(Chr *chr)
         m0[3][0] = v80.v.x;
         m0[3][1] = v80.v.y;
         m0[3][2] = v80.v.z;
-        func_002DCE38((u8 *)slot + 0x10, (u8 *)chr->p1A8 + 0x1F0, m0);
-    } else if (*(void **)((u8 *)chr + 0x110) != 0) {
-        func_002DD0C0((u8 *)slot + 0x10, *(void **)((u8 *)chr + 0x110));
+        func_002DCE38(slot->matrix10, chr->p1A8->rootBone.matrix10, m0);
+    } else if ((void *)chr->w110 != 0) {
+        func_002DD0C0(slot->matrix10, (void *)chr->w110);
     } else {
         register float sc __asm__("$f2");
         register float ry __asm__("$f20");
@@ -499,15 +499,15 @@ void Ch_CalcElement(Chr *chr)
             register float f38 __asm__("$f2") = chr->param->f38;
             sc = f30 / f38 * *(float *)(gp - 0x7EC8);
         }
-        SPAD_MAT[0][0] = *(float *)((u8 *)chr + 0x60) * sc;
-        SPAD_MAT[1][1] = *(float *)((u8 *)chr + 0x64) * sc;
-        SPAD_MAT[2][2] = *(float *)((u8 *)chr + 0x68) * sc;
-        if (*(float *)((u8 *)chr + 0x16C) != 0.0f) {
-            *(float *)((u8 *)chr + 0x168) = func_001074D8(*(float *)((u8 *)chr + 0x168), *(float *)((u8 *)chr + 0x16C), *(float *)((u8 *)chr + 0x170));
-            func_002DD270(SPAD_MAT, SPAD_MAT, *(float *)((u8 *)chr + 0x168));
+        SPAD_MAT[0][0] = chr->f60 * sc;
+        SPAD_MAT[1][1] = chr->f64 * sc;
+        SPAD_MAT[2][2] = chr->f68 * sc;
+        if (chr->f16C != 0.0f) {
+            chr->f168 = func_001074D8(chr->f168, chr->f16C, chr->f170);
+            func_002DD270(SPAD_MAT, SPAD_MAT, chr->f168);
         }
         {
-            register float f164 __asm__("$f0") = *(float *)((u8 *)chr + 0x164);
+            register float f164 __asm__("$f0") = chr->f164;
             register float c7ec4 __asm__("$f1") = *(float *)(gp - 0x7EC4);
             ry = -f164 - c7ec4;
         }
@@ -526,18 +526,18 @@ void Ch_CalcElement(Chr *chr)
             ry += *(float *)(gp - 0x7EAC);
         }
         func_002DD318(SPAD_MAT, SPAD_MAT, ry);
-        SPAD_MAT[3][0] = chr->position.value.x + *(float *)((u8 *)chr + 0x70);
-        SPAD_MAT[3][1] = chr->position.value.y + *(float *)((u8 *)chr + 0x74);
-        SPAD_MAT[3][2] = chr->position.value.z + *(float *)((u8 *)chr + 0x78);
-        func_002DD0C0((u8 *)slot + 0x10, SPAD_MAT);
+        SPAD_MAT[3][0] = chr->position.value.x + chr->f70;
+        SPAD_MAT[3][1] = chr->position.value.y + chr->f74;
+        SPAD_MAT[3][2] = chr->position.value.z + chr->f78;
+        func_002DD0C0(slot->matrix10, SPAD_MAT);
     }
     func_002DD128(m40);
     {
-        register float f114 __asm__("$f3") = *(float *)((u8 *)chr + 0x114);
-        float sx = *(float *)((u8 *)chr + 0x60) * f114;
-        float sz = *(float *)((u8 *)chr + 0x68) * f114;
-        float sy = *(float *)((u8 *)chr + 0x64) * f114;
-        register float f3C __asm__("$f0") = *(float *)((u8 *)chr->param + 0x3C);
+        register float f114 __asm__("$f3") = chr->f114;
+        float sx = chr->f60 * f114;
+        float sz = chr->f68 * f114;
+        float sy = chr->f64 * f114;
+        register float f3C __asm__("$f0") = chr->param->f3C;
         register float d2 __asm__("$f1") = f3C / sz;
         register float d0 __asm__("$f2") = f3C / sx;
         register float d1 __asm__("$f0") = f3C / sy;
@@ -546,7 +546,7 @@ void Ch_CalcElement(Chr *chr)
         m40[0][0] = d0;
         m40[1][1] = d1;
     }
-    func_002DCE38((u8 *)slot + 0x50, (u8 *)slot + 0x10, m40);
+    func_002DCE38(slot->matrix50, slot->matrix10, m40);
     slot = chr->slots;
     for (i = 0; i < chr->hdr->h0A; i++, slot++) {
         if (slot->wD0 != 0) {
@@ -554,15 +554,15 @@ void Ch_CalcElement(Chr *chr)
             slot->wD0 = 0;
         } else {
             func_002DD128(SPAD_MAT);
-            SPAD_MAT[0][0] = *(float *)((u8 *)slot + 0x110);
-            SPAD_MAT[1][1] = *(float *)((u8 *)slot + 0x114);
-            SPAD_MAT[2][2] = *(float *)((u8 *)slot + 0x118);
-            func_002DD270(SPAD_MAT, SPAD_MAT, *(float *)((u8 *)slot + 0xF0));
-            func_002DD318(SPAD_MAT, SPAD_MAT, *(float *)((u8 *)slot + 0xF4));
-            func_002DD1C8(SPAD_MAT, SPAD_MAT, *(float *)((u8 *)slot + 0xF8));
-            SPAD_MAT[3][0] = *(float *)((u8 *)slot + 0x100);
-            SPAD_MAT[3][1] = *(float *)((u8 *)slot + 0x104);
-            SPAD_MAT[3][2] = *(float *)((u8 *)slot + 0x108);
+            SPAD_MAT[0][0] = slot->scale[0];
+            SPAD_MAT[1][1] = slot->scale[1];
+            SPAD_MAT[2][2] = slot->scale[2];
+            func_002DD270(SPAD_MAT, SPAD_MAT, slot->rotation[0]);
+            func_002DD318(SPAD_MAT, SPAD_MAT, slot->rotation[1]);
+            func_002DD1C8(SPAD_MAT, SPAD_MAT, slot->rotation[2]);
+            SPAD_MAT[3][0] = slot->translation[0];
+            SPAD_MAT[3][1] = slot->translation[1];
+            SPAD_MAT[3][2] = slot->translation[2];
             func_002DCE38(slot->u90, slot->parent->u90, SPAD_MAT);
             if (slot->wD4 != 0) {
                 Ch_ElemCalcQuaternion(slot);
@@ -1205,15 +1205,10 @@ s8 func_00109BE8(void)
     return D_00303636;
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void func_00109BF8(void *arg0) {
-    register u8 *saved_reg_gp __asm__("$28"); /* DEBT(REG): address the animation constants relative to the EE global pointer */
-    (*(float *)((u8 *)(arg0) + (0x4E4))) = (float) (*(float *)((u8 *)(saved_reg_gp) + (-0x7E90)));
-}
-
 typedef struct {
     s8 b00;
-    u8 pad01[7];
+    u8 pad01[3];
+    float f04;
     s16 h08;
     s16 h0A;
     u8 pad0C;
@@ -1222,28 +1217,16 @@ typedef struct {
     u8 b0F;
 } MouthWork;
 
-typedef struct {
-    u8 pad00[0x42];
-    s8 b42;
-    s8 b43;
-    float f44;
-    float f48;
-    float f4C;
-} MouthInfo;
-
-typedef struct {
-    u8 pad00[0xF0];
-    float fF0;
-    float fF4;
-    float fF8;
-    u8 padFC[0x44];
-} MouthElem;
+void func_00109BF8(Chr *chr) {
+    register u8 *saved_reg_gp __asm__("$28"); /* DEBT(REG): address the animation constants relative to the EE global pointer */
+    ((MouthWork *)&chr->b4E0)->f04 = *(float *)(saved_reg_gp - 0x7E90);
+}
 
 extern u8 D_00303640[];
 
 void Ch_Mouth(Chr *chr)
 {
-    MouthWork *m = (MouthWork *)((u8 *)chr + 0x4E0);
+    MouthWork *m = (MouthWork *)&chr->b4E0;
     s32 elem_idx;
 
     switch (D_00303636) {
@@ -1306,8 +1289,8 @@ void Ch_Mouth(Chr *chr)
         register u8 *gp __asm__("$28");
         float pi;
         float ang2;
-        MouthElem *elem = *(MouthElem **)((u8 *)chr + 0x320) + elem_idx;
-        MouthInfo *info = *(MouthInfo **)((u8 *)chr + 0x1D0);
+        ChrSlot *elem = &chr->slots[elem_idx];
+        ChrParam *info = chr->param;
         register float f44 __asm__("$f4");
         float f48;
         register float f4C __asm__("$f1");
@@ -1320,7 +1303,7 @@ void Ch_Mouth(Chr *chr)
             register float prod __asm__("$f0");
             deg = (float)m->h08;
             deg /= 10.0f;
-            if (info->b43 != 0) {
+            if ((s8)info->b43 != 0) {
                 deg = -deg;
             }
             pi = *(float *)(gp - 0x7E8C);
@@ -1344,12 +1327,12 @@ void Ch_Mouth(Chr *chr)
 
         f44 = info->f44;
         ang2 = ang;
-        elem->fF0 = f44;
+        elem->rotation[0] = f44;
         f48 = info->f48;
-        elem->fF4 = f48;
+        elem->rotation[1] = f48;
         f4C = info->f4C;
-        elem->fF8 = f4C;
-        switch (info->b42) {
+        elem->rotation[2] = f4C;
+        switch ((s8)info->b42) {
         case 0:
             {
                 float tmp;
@@ -1357,7 +1340,7 @@ void Ch_Mouth(Chr *chr)
                 __asm__ volatile("" : "+r"(gp));
                 pi = *(float *)(gp - 0x7E7C);
                 tmp = ang2;
-                elem->fF0 = sum;
+                elem->rotation[0] = sum;
                 if (tmp > pi) {
                     float two_pi = *(float *)(gp - 0x7E78);
                     do {
@@ -1381,7 +1364,7 @@ void Ch_Mouth(Chr *chr)
                 pi = *(float *)(gp - 0x7E6C);
                 sum = f48 + ang2;
                 tmp = ang2;
-                elem->fF4 = sum;
+                elem->rotation[1] = sum;
                 if (tmp > pi) {
                     float two_pi = *(float *)(gp - 0x7E68);
                     do {
@@ -1404,7 +1387,7 @@ void Ch_Mouth(Chr *chr)
                 float sum = f4C + ang2;
                 pi = *(float *)(gp - 0x7E5C);
                 tmp = ang2;
-                elem->fF8 = sum;
+                elem->rotation[2] = sum;
                 if (tmp > pi) {
                     float two_pi = *(float *)(gp - 0x7E58);
                     do {
@@ -1424,11 +1407,11 @@ void Ch_Mouth(Chr *chr)
         }
     }
 
-    if (*(s32 *)((u8 *)chr + 0x708) != 0) {
+    if (chr->textureAnim != 0) {
         if (m->h08 > D_00303638) {
-            tex_anim_pos_set(*(s32 *)((u8 *)chr + 0x70C), 1, 0);
+            tex_anim_pos_set(chr->textureAnimSlot, 1, 0);
         } else {
-            tex_anim_pos_set(*(s32 *)((u8 *)chr + 0x70C), 1, 1);
+            tex_anim_pos_set(chr->textureAnimSlot, 1, 1);
         }
     }
 }
