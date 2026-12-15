@@ -17,7 +17,7 @@ struct GuideSrc;
 void func_00120D18(struct GuideSrc *map);
 void func_0011EDD8(s32 a, s32 n);
 void func_0011FE00(s32 a, s32 b);
-void func_00122A40(s32 a);
+void func_00122A40(struct GuideSrc *map);
 void AtelDrawSemiTrans(void);
 void func_001258D0(s32 a);
 void func_00125E20(void);

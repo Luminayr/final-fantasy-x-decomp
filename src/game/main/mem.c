@@ -143,10 +143,10 @@ void func_0011BB08(void *p, u8 *name, s32 line)
     hdr->info = (hdr->info & 0xF800FFFF) | ((idx & 0x7FF) << 16);
 }
 
-void Sg_MemSetCurrentAddr(int a)
+void Sg_MemSetCurrentAddr(void *a)
 {
     s32 ra_save;
-    MemBlk *hdr = (MemBlk *)((u8 *)a - 0x10);
+    MemBlk *hdr = (MemBlk *)a - 1;
 
     if (a != 0) {
         register void *t7 __asm__("$15") = &ra_save; /* DEBT(REG): Pass the stack slot address in t7 to the return address store. */

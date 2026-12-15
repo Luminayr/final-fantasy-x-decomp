@@ -236,7 +236,7 @@ s32 Cache_Exist2(s32 kind, s32 id)
     return r;
 }
 
-s32 Cache_Exist3(s32 a, s32 b)
+void *Cache_Exist3(s32 a, s32 b)
 {
     s32 i;
     Handle *h;
@@ -244,7 +244,7 @@ s32 Cache_Exist3(s32 a, s32 b)
     for (i = 0; i < 100; i++) {
         h = D_0057F2C0[i];
         if (h->payload != 0 && h->w0 == b && h->b4 == a) {
-            return (s32)h->payload;
+            return h->payload;
         }
     }
     return 0;

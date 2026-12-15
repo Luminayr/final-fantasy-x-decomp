@@ -418,8 +418,14 @@ struct ChrParam {
     u8 pad66[2];
     s32 w68;
     ParamTbl *tbl6C;
-    s32 w70; /* Low flag bits share the word with the name starting at +0x71. */
-    u8 pad74[0x40];
+    union {
+        s32 flagsWord; /* Word updates preserve the first three bytes of name. */
+        struct {
+            u8 flags;
+            char name[0x20];
+            char section[0x20];
+        } text;
+    } identity;
     char *tag;
     u8 motionName[0x40];
     s8 bF8;

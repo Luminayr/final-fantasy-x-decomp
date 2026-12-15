@@ -29,9 +29,8 @@ s8 Sg_IdExistShade(void)
     return D_00580C50;
 }
 
-void func_00122A40(s32 a)
+void func_00122A40(GuideSrc *m)
 {
-    GuideSrc *m = (GuideSrc *)a;
     s32 diff;
     int i;
 
@@ -58,7 +57,7 @@ void func_00122A40(s32 a)
 
 void Sg_MapSetPtr(s32 a)
 {
-    func_00122A40(a);
+    func_00122A40((GuideSrc *)a);
 }
 
 s32 func_00122AD8(void)
@@ -190,7 +189,7 @@ void Sg_MapInit(void)
     char path0[0x40];
     char path1[0x40];
     char base[0x50];
-    void *p;
+    GuideSrc *p;
 
     func_00122D50();
     yiReset();

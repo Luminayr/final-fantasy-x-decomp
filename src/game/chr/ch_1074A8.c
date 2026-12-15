@@ -927,10 +927,9 @@ void func_001091C8(void)
     }
 }
 
-void Ch_CbArcMapping(ChrParam *blk, s32 a);
 void func_001603E0(ChrParamSub *a, int b);
 
-void Ch_MoveChrBlk(s32 a, s32 b)
+void Ch_MoveChrBlk(ParamTbl *a, ParamTbl *b)
 {
     ChrParam *blk = 0;
     s32 i;
@@ -938,13 +937,13 @@ void Ch_MoveChrBlk(s32 a, s32 b)
     s32 diff;
 
     for (i = 0; i < 40; i++) {
-        if (chrblk[i].w0 != -1 && (s32)chrblk[i].tbl6C == b) {
+        if (chrblk[i].w0 != -1 && chrblk[i].tbl6C == b) {
             blk = &chrblk[i];
         }
     }
     if (blk != 0) {
         Ch_CbArcMapping(blk, a);
-        diff = a - b;
+        diff = (u32)a - (u32)b;
         for (chr = D_00300664; chr != D_00300664 + D_00300668; chr++) {
             if (chr->active && chr->param == blk) {
                 func_00102AF8(chr, blk);
@@ -992,14 +991,14 @@ void MoveChrBlk_(void)
 
     for (i = 0; i < 40; i++) {
         if (chrblk[i].w0 != -1) {
-            s32 old = (s32)chrblk[i].tbl6C;
+            ParamTbl *old = chrblk[i].tbl6C;
             s32 size = Sg_MemGetSize((u8 *)old);
-            s32 mem;
+            ParamTbl *mem;
 
             func_0011C348(0x80);
-            mem = (s32)user_malloc(size, 6, D_005695F8, 0x4B8);
+            mem = user_malloc(size, 6, D_005695F8, 0x4B8);
             func_002EEF1C(mem, old, size);
-            func_0011D590(old, 6);
+            func_0011D590((s32)old, 6);
             Ch_MoveChrBlk(mem, old);
         }
     }

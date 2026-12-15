@@ -11,13 +11,24 @@
 /* c_104CC0 */
 extern char D_00569460[];
 extern char D_0057DAB8[];
-typedef struct G0Ent16 {
-    s32 w0;
-    s32 w4;
-    s32 w8;
-    s32 wC;
-} G0Ent16; /* DEBT(NAME): 16-byte records at D_0057E508 */
-extern G0Ent16 D_0057E508[50];
+typedef struct {
+    u16 id;
+    u8 pad02[0x1E];
+    char name[0x20];
+} MotionNameRecord;
+
+typedef struct {
+    u8 header[0x10];
+    MotionNameRecord records[0];
+} MotionNameFile;
+
+typedef struct {
+    MotionNameFile *file;
+    s32 occupied; /* Also set for a missing file to cache the failed lookup. */
+    s32 count;
+    s32 characterId;
+} MotionNameCacheEntry;
+extern MotionNameCacheEntry D_0057E508[50];
 
 /* c_11F190 */
 extern s32 D_00307FE4;

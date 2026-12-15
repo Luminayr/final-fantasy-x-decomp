@@ -119,7 +119,7 @@ void func_001008D8(Chr *chr)
     Ch_ModelCreatePacket(chr);
 }
 
-void func_001001B8(s32);
+void func_001001B8(ChrHdr *hdr);
 void func_001053C0(ParamTblEntry *, u32);
 
 void Ch_ArcMapping(ParamTbl *arc)
@@ -134,7 +134,7 @@ void Ch_ArcMapping(ParamTbl *arc)
                 arc->entries[i].payload.address += diff;
                 switch (i) {
                 case 0:
-                    func_001001B8(arc->entries[0].payload.address);
+                    func_001001B8(arc->entries[0].payload.data);
                     break;
                 case 4:
                     func_001053C0(&arc->entries[4], diff);
@@ -236,12 +236,12 @@ typedef struct {
     void *p120;
 } CbRecView;
 
-void Ch_CbArcMapping(ChrParam *r_in, s32 arc_in)
+void Ch_CbArcMapping(ChrParam *r_in, ParamTbl *arc_in)
 {
     CbRecView *r = (CbRecView *)r_in;
     CbArcHdr *arc = (CbArcHdr *)arc_in;
 
-    Ch_ArcMapping((ParamTbl *)arc);
+    Ch_ArcMapping(arc_in);
     r->p14 = arc->p18;
     r->p04 = arc->p10;
     r->w18 = arc->w1C;
@@ -316,7 +316,7 @@ extern char D_00308100[];
 extern char D_00568F50[];
 int Sg_MemGetSize(u8 *p);
 
-ChrParam *func_00101210(s32 id, s32 arc)
+ChrParam *func_00101210(s32 id, ParamTbl *arc)
 {
     ChrParam *r = 0;
     s32 i;
@@ -329,7 +329,7 @@ ChrParam *func_00101210(s32 id, s32 arc)
     }
     CALL_func_002ED0E0_INT((u8 *)r, sizeof(ChrParam));
     r->w0 = id;
-    r->w70 |= 1;
+    r->identity.flagsWord |= 1;
     Ch_CbArcMapping(r, arc);
     if (r->effectSource != 0) {
         s32 size = Sg_MemGetSize((u8 *)arc) - (r->effectSource - (u8 *)arc);
@@ -344,7 +344,7 @@ ChrParam *func_00101210(s32 id, s32 arc)
     return r;
 }
 
-ChrParam *func_00101368(s32 id, s32 a1, s32 a2)
+ChrParam *func_00101368(s32 id, ChrHdr *hdr, ChrParamSub *tex)
 {
     ChrParam *r = 0;
     s32 i;
@@ -357,9 +357,9 @@ ChrParam *func_00101368(s32 id, s32 a1, s32 a2)
     }
     CALL_func_002ED0E0_INT((u8 *)r, sizeof(ChrParam));
     r->w0 = id;
-    r->hdr = (ChrHdr *)a1;
-    func_001001B8(a1);
-    r->sub14 = (ChrParamSub *)a2;
+    r->hdr = hdr;
+    func_001001B8(hdr);
+    r->sub14 = tex;
     r->f30 = 1.0f;
     r->f34 = 1.0f;
     r->f38 = 0.1f;
@@ -437,6 +437,8 @@ s32 func_00101528(int i)
 }
 
 extern s32 D_0057CD88;
+/* Three consecutive pointers per debug character, indexed by the low 12 bits. */
+enum { CHR_NAME, CHR_CAPITALIZED_NAME, CHR_SECTION, CHR_NAME_STRIDE };
 extern char *D_0057CD90[];
 char *func_0011D6D0(char *s);
 
@@ -446,19 +448,19 @@ s32 func_00101590(char *s4, char *s2)
     char *p;
 
     for (i = 0; i < D_0057CD88; i++) {
-        if (func_002F05E8(D_0057CD90[i * 3], s2) == 0 &&
-            func_002F05E8(D_0057CD90[i * 3 + 2], s4) == 0) {
+        if (func_002F05E8(D_0057CD90[i * CHR_NAME_STRIDE + CHR_NAME], s2) == 0 &&
+            func_002F05E8(D_0057CD90[i * CHR_NAME_STRIDE + CHR_SECTION], s4) == 0) {
             return i + 0xF000;
         }
     }
     i = D_0057CD88++;
-    D_0057CD90[i * 3] = func_0011D6D0(s2);
+    D_0057CD90[i * CHR_NAME_STRIDE + CHR_NAME] = func_0011D6D0(s2);
     p = func_0011D6D0(s2);
-    D_0057CD90[i * 3 + 1] = p;
+    D_0057CD90[i * CHR_NAME_STRIDE + CHR_CAPITALIZED_NAME] = p;
     if ((u32)(p[0] - 'a') < 26) {
         p[0] -= 0x20;
     }
-    D_0057CD90[i * 3 + 2] = func_0011D6D0(s4);
+    D_0057CD90[i * CHR_NAME_STRIDE + CHR_SECTION] = func_0011D6D0(s4);
     return i + 0xF000;
 }
 
@@ -488,14 +490,13 @@ extern char D_00569248[];
 extern char D_00569260[];
 extern char D_00569270[];
 extern char D_00569280[];
-extern ChrDbEnt *_db_D_0057CD48[] __asm__("D_0057CD48");
+extern ChrDbEnt *D_0057CD48[];
 extern s32 D_0057CD68[];
 extern s8 ffx_debugmode;
 
 void Chb_AttachMotionTBL_OLD(ChrParam *r);
 char *ch_create_name(s32 id);
 char *ch_create_section(s32 id);
-s32 Cache_Exist3(s32 a, s32 id);
 s32 Ch_DataRead(s32 id);
 s32 func_00113480(s32 a);
 s32 Cache_CheckYet(s32 a, s32 id);
@@ -505,8 +506,8 @@ ChrParam *Ch_BlkGetHandle(s32 id)
     char buf0[0x100];
     char buf1[0x40];
     ChrParam *r;
-    s32 p;
-    s32 tex;
+    void *p;
+    ChrParamSub *tex;
     char *name;
     char *sec;
     char *tag;
@@ -518,14 +519,13 @@ ChrParam *Ch_BlkGetHandle(s32 id)
     {
         ChrDbEnt *found = 0;
         if ((id & 0xF000) == 0xF000) {
-        register s32 idx __asm__("$9") = id & 0xFFF;
-        register char *fmt __asm__("$5");
-        register char *arg2 __asm__("$6");
-        register char *arg3 __asm__("$7");
-        register s32 off __asm__("$4");
-        off = idx * 12;
-        name = *(char **)((u8 *)D_0057CD90 + off);
-        sec = D_0057CD90[idx * 3 + 2];
+        register s32 idx __asm__("$9") = id & 0xFFF; /* DEBT(REG): Keep the debug character index in t1 across both table lookups. */
+        register char *fmt __asm__("$5"); /* DEBT(REG): Select the format in a1 before the shared formatting call. */
+        register char *arg2 __asm__("$6"); /* DEBT(REG): Keep the first path component in a2 at the branch join. */
+        register char *arg3 __asm__("$7"); /* DEBT(REG): Keep the second path component in a3 at the branch join. */
+        register s32 offset __asm__("$4") = idx * (CHR_NAME_STRIDE * sizeof(char *)); /* DEBT(REG): Multiply the byte stride in a0 before looking up the section. */
+        name = *(char **)((u8 *)D_0057CD90 + offset);
+        sec = D_0057CD90[idx * CHR_NAME_STRIDE + CHR_SECTION];
         func_002F0008(buf1, D_00569200, sec, name);
         tag = D_00569220;
         func_002F0008(buf0, D_00569228, buf1, name);
@@ -533,57 +533,57 @@ ChrParam *Ch_BlkGetHandle(s32 id)
         if (p != 0) {
             r = func_00101210(id, p);
             r->tag = tag;
-            r->w70 |= 2;
+            r->identity.flagsWord |= 2;
             func_002F0008(buf0, D_00569238, buf1, name);
             func_0011C348(0x80);
             tex = Sg_PcRead(buf0);
             if (tex != 0) {
-                register s32 f __asm__("$3");
-                func_0011BB08((void *)tex, buf0, -1);
-                Ch_TexDataMapping((ChrParamSub *)tex);
-                f = r->w70;
-                r->sub14 = (ChrParamSub *)tex;
-                r->w70 = f | 4;
+                register s32 f __asm__("$3"); /* DEBT(REG): Load the flag word in v1 before assigning the texture pointer. */
+                func_0011BB08(tex, buf0, -1);
+                Ch_TexDataMapping(tex);
+                f = r->identity.flagsWord;
+                r->sub14 = tex;
+                r->identity.flagsWord = f | 4;
             }
             func_002F072C((char *)r->motionName, buf1);
-            func_002F072C((char *)r + 0x71, name);
-            func_002F072C((char *)r + 0x91, sec);
+            func_002F072C(r->identity.text.name, name);
+            func_002F072C(r->identity.text.section, sec);
             fmt = D_00569248;
-            arg2 = (char *)r + 0x91;
-            arg3 = (char *)r + 0x71;
+            arg2 = r->identity.text.section;
+            arg3 = r->identity.text.name;
         } else {
             func_002F0008(buf0, D_00569260, buf1, name);
             p = Sg_PcRead(buf0);
             if (p == 0) {
                 return 0;
             }
-            func_0011BB08((void *)p, buf0, -1);
+            func_0011BB08(p, buf0, -1);
             func_002F0008(buf0, D_00569238, buf1, name);
             func_0011C348(0x80);
             tex = Sg_PcRead(buf0);
-            func_0011BB08((void *)tex, buf0, -1);
-            Ch_TexDataMapping((ChrParamSub *)tex);
+            func_0011BB08(tex, buf0, -1);
+            Ch_TexDataMapping(tex);
             r = func_00101368(id, p, tex);
             r->tag = tag;
             func_002F072C((char *)r->motionName, buf1);
-            func_002F072C((char *)r + 0x71, name);
-            func_002F072C((char *)r + 0x91, sec);
+            func_002F072C(r->identity.text.name, name);
+            func_002F072C(r->identity.text.section, sec);
             Chb_AttachMotionTBL_OLD(r);
             fmt = D_00569270;
             arg2 = sec;
             arg3 = name;
         }
         func_002F0008(buf0, fmt, arg2, arg3);
-        func_0011BB08((void *)p, buf0, -1);
+        func_0011BB08(p, buf0, -1);
         return r;
     } else {
         if (ffx_debugmode != 0) {
             s32 grp = id >> 12;
-            register s32 sub __asm__("$9") = id & 0xFFF;
+            register s32 sub __asm__("$9") = id & 0xFFF; /* DEBT(REG): Compare the database sub-ID in t1 during the scan. */
             s32 i;
             for (i = 0; i < D_0057CD68[grp]; i++) {
-                if (_db_D_0057CD48[grp][i].id == sub) {
-                    found = &_db_D_0057CD48[grp][i];
+                if (D_0057CD48[grp][i].id == sub) {
+                    found = &D_0057CD48[grp][i];
                 }
             }
             if (found == 0) {
@@ -616,8 +616,8 @@ ChrParam *Ch_BlkGetHandle(s32 id)
         } else {
             r->motionName[0] = D_00568F00[0];
         }
-        func_002F072C((char *)r + 0x71, ch_create_name(id));
-        func_002F072C((char *)r + 0x91, ch_create_section(id));
+        func_002F072C(r->identity.text.name, ch_create_name(id));
+        func_002F072C(r->identity.text.section, ch_create_section(id));
         return r;
     }
     }
@@ -631,7 +631,7 @@ u8 *func_00101B70(Chr *chr)
 void Ch_BlkDispose(ChrParam *r)
 {
     if (r->w0 != -1) {
-        if (r->w70 & 1) {
+        if (r->identity.flagsWord & 1) {
             ChN_DisposeSystemMGRP(r->w0, 0);
             ChN_DisposeSystemMGRP(r->w0, 1);
             ChN_DisposeSystemMGRP(r->w0, 2);
@@ -647,9 +647,9 @@ void Ch_BlkDispose(ChrParam *r)
             func_0011D590((s32)r->p10C, 6);
             func_0011D590((s32)r->p108, 6);
         }
-        if ((r->w70 & 3) == 3) {
+        if ((r->identity.flagsWord & 3) == 3) {
             func_0011D590((s32)r->tbl6C, 6);
-            if (r->w70 & 4) {
+            if (r->identity.flagsWord & 4) {
                 func_0011D590((s32)r->sub14, 6);
             }
         }
@@ -733,7 +733,7 @@ void Ch_ReadMotionViewer(Chr *chr, char *a1, char *a2, char *a3)
     s32 i;
     ChrBoneRemap **tbl;
     char *a2_r = a2;
-    register char *a3_r __asm__("$19") = a3;
+    register char *a3_r __asm__("$19") = a3; /* DEBT(REG): Preserve the final path argument in s3 across file setup. */
 
     chr->flags.raw &= ~(1ULL << 31);
     blk = chr->param;
@@ -745,7 +745,7 @@ void Ch_ReadMotionViewer(Chr *chr, char *a1, char *a2, char *a3)
     } else {
         func_002F0008(buf, D_005692F8, a1, a2_r, a3_r);
     }
-    p = (u16 *)Sg_PcRead((s32)buf);
+    p = Sg_PcRead(buf);
     if (p == 0) {
         return;
     }
@@ -783,7 +783,7 @@ void Ch_ReadMotionViewer(Chr *chr, char *a1, char *a2, char *a3)
         s16 four = 4;
         chr->motionClip = &slot->clip;
         chr->flags.raw = f;
-        __asm__ volatile("" ::: "memory");
+        __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): Publish the clip and flags before setting h75E. */
         chr->h75E = four;
     }
 }
@@ -1049,7 +1049,7 @@ void func_00102AF8(Chr *chr, ChrParam *blk)
 {
     s32 i;
     ChrHdr *hdr;
-    s32 name = (s32)blk + 0x71;
+    s32 name = (s32)blk->identity.text.name;
 
     hdr = blk->hdr;
     chr->h00 = (u16)blk->w0;
@@ -1191,19 +1191,19 @@ Chr *func_00102B98(s32 id)
     func_00114A20(chr);
     {
         s16 *p = D_00300500;
-        register u32 j __asm__("$5");
+        register u32 j __asm__("$5"); /* DEBT(REG): Scan the character ID list with the counter in a1. */
         u32 k;
         for (j = 0; j < 0x62; j++, p++) {
             if (chr->h00 == *p) {
                 chr->flags.raw |= 2;
             }
         }
-        *(float *)((u8 *)chr + 0x820) = D_003005C8[0].f4;
-        *(float *)((u8 *)chr + 0x824) = D_003005C8[0].f8;
+        chr->f820 = D_003005C8[0].f4;
+        chr->f824 = D_003005C8[0].f8;
         for (k = 1; k < 13; k++) {
             if (chr->h00 == D_003005C8[k].id) {
-                *(float *)((u8 *)chr + 0x820) = D_003005C8[k].f4;
-                *(float *)((u8 *)chr + 0x824) = D_003005C8[k].f8;
+                chr->f820 = D_003005C8[k].f4;
+                chr->f824 = D_003005C8[k].f8;
             }
         }
     }
@@ -1262,7 +1262,7 @@ void Ch_Dispose(Chr *chr)
 
     if (Ch_CheckHandle(chr) == 0) {
         Ch_ClutDispose(chr);
-        if (!(chr->param->w70 & 2)) {
+        if (!(chr->param->identity.flagsWord & 2)) {
             op_et_monster_free(chr);
         }
         chr->active = 0;
@@ -1398,8 +1398,6 @@ s32 Ch_MemMove_Over(void)
     return n;
 }
 
-extern s32 D_0057CD48[];
-extern s32 D_0057CD68[];
 extern char D_005693A0[];
 void Ch_RomDataReadInit(void);
 void Ch_DrawInitAll(void);
@@ -1423,8 +1421,8 @@ void Ch_InitAll(void)
     for (i = 0; i < 7; i++) {
         if (ffx_debugmode) {
             func_002F0008(buf, D_005693A0, sg_getdbname(i));
-            D_0057CD48[i] = Sg_PcReadD((s32)buf);
-            D_0057CD68[i] = (u32)Sg_PcReadGetLen() >> 7;
+            D_0057CD48[i] = Sg_PcReadD(buf);
+            D_0057CD68[i] = (u32)Sg_PcReadGetLen() / sizeof(ChrDbEnt);
         } else {
             D_0057CD48[i] = 0;
             D_0057CD68[i] = 0;
@@ -1477,7 +1475,7 @@ void func_00103878(s32 *a0)
     s32 ra_save;
 
     {
-        register void *t7 __asm__("$15");
+        register void *t7 __asm__("$15"); /* DEBT(REG): Pass the return-address slot in t7 to MIPS_STORE_RA. */
         __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): prevent move t7,sp hoisting into prologue */
         t7 = &ra_save;
         MIPS_STORE_RA(t7);

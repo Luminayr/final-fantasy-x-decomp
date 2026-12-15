@@ -375,7 +375,7 @@ void Ch_SetSysMotion(Chr *chr, int grp, int idx)
     __asm__("" : "+r"(idx));
     m = chr->param;
 
-    if (m->w70 & 1) {
+    if (m->identity.flagsWord & 1) {
         s32 seq;
         register ChrParam *m2 __asm__("$3") = m;
     retry:
@@ -431,7 +431,7 @@ void func_00105320(Chr *c)
 void func_00105330(void)
 {
     int i;
-    G0Ent16 *p;
+    MotionNameCacheEntry *p;
 
     for (i = 49; i >= 0; i--) {
         D_0057E2B0[i].w0 = 0;
@@ -441,8 +441,8 @@ void func_00105330(void)
     }
     p = D_0057E508;
     for (i = 49; i >= 0; i--) {
-        p->w0 = 0;
-        p->w4 = 0;
+        p->file = 0;
+        p->occupied = 0;
         p++;
     }
 }
@@ -469,7 +469,7 @@ void Chb_AttachMotionTBL_OLD(ChrParam *blk)
     s32 i;
 
     func_002F0008(buf, D_00569498, name);
-    p1 = (MotionTblOld1 *)Sg_PcRead((s32)buf);
+    p1 = Sg_PcRead(buf);
     blk->p108 = p1;
     if (p1 != 0) {
         diff = (s32)p1 - (s32)p1->self;
@@ -481,7 +481,7 @@ void Chb_AttachMotionTBL_OLD(ChrParam *blk)
         }
     }
     func_002F0008(buf, D_005694B0, name);
-    p2 = (MotionTblOld2 *)Sg_PcRead((s32)buf);
+    p2 = Sg_PcRead(buf);
     blk->p10C = p2;
     if (p2 != 0) {
         diff = (s32)p2 - (s32)p2->self;
@@ -780,8 +780,8 @@ char *Ch_MotionGetName(int id)
     char buf[0x40];
     int hi = id >> 16;
     u16 cid = (u16)hi;
-    G0Ent16 *found;
-    G0Ent16 *empty;
+    MotionNameCacheEntry *found;
+    MotionNameCacheEntry *empty;
     int i;
 
     func_002F0008(D_0057E868, D_00569548, ch_create_name(cid), id);
@@ -795,11 +795,11 @@ char *Ch_MotionGetName(int id)
     found = 0;
     empty = 0;
     for (i = 0; i < 50; i++) {
-        if (D_0057E508[i].w4 == 0) {
+        if (D_0057E508[i].occupied == 0) {
             if (empty == 0) {
                 empty = &D_0057E508[i];
             }
-        } else if (D_0057E508[i].wC == cid) {
+        } else if (D_0057E508[i].characterId == cid) {
             found = &D_0057E508[i];
         }
     }
@@ -808,22 +808,22 @@ char *Ch_MotionGetName(int id)
     }
     if (found == 0) {
         func_002F0008(buf, D_00569550, func_00104CC0(cid));
-        empty->w0 = Sg_PcReadD((s32)buf);
-        empty->wC = cid;
-        if (empty->w0 != 0) {
-            empty->w8 = (u32)(Sg_PcReadGetLen() - 0x10) >> 6;
+        empty->file = Sg_PcReadD(buf);
+        empty->characterId = cid;
+        if (empty->file != 0) {
+            empty->count = (Sg_PcReadGetLen() - sizeof(MotionNameFile)) / sizeof(MotionNameRecord);
         }
         found = empty;
-        found->w4 = 1;
+        found->occupied = 1;
     }
-    if (found->w0 == 0) {
+    if (found->file == 0) {
         return D_0057E868;
     }
     {
-        u8 *rec = (u8 *)found->w0 + 0x10;
-        for (i = 0; i < found->w8; i++, rec += 0x40) {
-            if (*(u16 *)rec == id) {
-                func_002F0008(D_0057E828, D_00569568, ch_create_name(cid), rec + 0x20);
+        MotionNameRecord *rec = found->file->records;
+        for (i = 0; i < found->count; i++, rec++) {
+            if (rec->id == id) {
+                func_002F0008(D_0057E828, D_00569568, ch_create_name(cid), rec->name);
                 return D_0057E828;
             }
         }
@@ -861,7 +861,7 @@ int Ch_SetSequence(Chr *chr, u32 seq)
     chr->boneRemap = 0;
     m = chr->param;
     if (chr->h00 != grp) {
-        if (m->w70 & 1) {
+        if (m->identity.flagsWord & 1) {
             ChrBoneRemap **arr = m->p114;
             if (arr != 0) {
                 register s32 v __asm__("$2") = m->h110;
