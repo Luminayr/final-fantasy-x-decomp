@@ -10,6 +10,21 @@
 #include "ffx/shape_animation.h"
 #include "ffx/particle_slot.h"
 
+typedef void (*SifRpcEndFunc)(volatile void *arg);
+
+typedef struct SifClientData {
+    struct SifRpcPkt *pkt;      /* 0x00 */
+    s32 rpc_id;                 /* 0x04 */
+    s32 sema;                   /* 0x08 */
+    u32 mode;                   /* 0x0C */
+    u32 command;                /* 0x10 */
+    void *buff;                 /* 0x14 */
+    void *cbuff;                /* 0x18 */
+    SifRpcEndFunc end_func;     /* 0x1C */
+    volatile void *end_param;   /* 0x20 */
+    void *serve;                /* 0x24 */
+} SifClientData;
+
 typedef long s64; /* EE: long is 64 bit */
 typedef unsigned long u64;
 

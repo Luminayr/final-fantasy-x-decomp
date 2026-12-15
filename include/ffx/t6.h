@@ -507,12 +507,11 @@ void func_002B2810(void);
 void func_00293740(void);
 
 /* ---- func_00251178 ---- */
-extern u8 D_0069BF20[];
+extern SifClientData D_0069BF20[2];
 extern int *D_00327020;
-int func_002FB6B8(void *cd);
 
 /* ---- func_00251260 ---- */
-extern u8 D_0069BF48[];
+extern SifClientData D_0069BF48; /* second client, also addressed directly by the command sender */
 
 /* ---- func_002517A8 ---- */
 int func_002F8780(int a);

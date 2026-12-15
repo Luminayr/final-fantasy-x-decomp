@@ -100,9 +100,7 @@ extern s32 D_00566340;
 s32 func_002DDDB8(int mode);
 extern char D_00576A50[];
 extern char D_00576A78[];
-int func_002FB2F8(SifClientData *cd, u32 sid, int mode);
 int func_002DEE20(void);
-extern SifClientData D_0078BC40_cd[2] __asm__("D_0078BC40"); /* DEBT(TYPE): r7.h declares the client array as int[] */
 
 int func_002DDC78(int mode)
 {
@@ -111,8 +109,8 @@ int func_002DDC78(int mode)
 
     D_00566340 = 1;
     while (1) {
-        func_002FB2F8(&D_0078BC40_cd[0], 0x80000100, 0);
-        if (D_0078BC40_cd[0].serve != 0) {
+        func_002FB2F8(&D_0078BC40[0], 0x80000100, 0);
+        if (D_0078BC40[0].serve != 0) {
             break;
         }
         i = 0x10000;
@@ -120,8 +118,8 @@ int func_002DDC78(int mode)
         }
     }
     while (1) {
-        func_002FB2F8(&D_0078BC40_cd[1], 0x80000101, 0);
-        if (D_0078BC40_cd[1].serve != 0) {
+        func_002FB2F8(&D_0078BC40[1], 0x80000101, 0);
+        if (D_0078BC40[1].serve != 0) {
             break;
         }
         i = 0x10000;

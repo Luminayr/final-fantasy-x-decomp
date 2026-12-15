@@ -32,8 +32,10 @@ CdCallback func_002E0738(CdCallback cb)
     return old;
 }
 
-void func_002E0790(volatile int *p)
+void func_002E0790(volatile void *arg)
 {
+    volatile int *p = arg;
+
     D_00566414 = *p;
     D_00566418 = D_00566414;
     if (D_00566414 == 0xB) {
@@ -95,7 +97,7 @@ int func_002E08F0(int prio, void *stack, int size)
     return ret;
 }
 
-void func_002E09C8(void *data)
+void func_002E09C8(volatile void *data)
 {
     McReadEnd *u = UNCACHED(data);
     u8 *dst;
@@ -202,9 +204,9 @@ extern int D_0056640C;
 extern int D_00566410;
 extern CdFileBuf D_0078D680;
 extern int D_0078D7C0[];
-extern int D_0078D800[];
-extern int D_0078D828[];
-extern int D_0078D850[];
+extern SifClientData D_0078D800;
+extern SifClientData D_0078D828;
+extern SifClientData D_0078D850;
 extern int D_0078D880[];
 extern int D_0078D890[];
 extern char D_00576BF0[];
@@ -219,7 +221,6 @@ extern char D_00576D40[];
 extern char D_00576D60[];
 void func_002FAC88(int mode);
 int func_002F8430(int sid);
-int func_002FB2F8(void *cd, u32 sid, int mode);
 
 int func_002E0C98(CdFileInfo *fp, const u8 *name)
 {
@@ -241,7 +242,7 @@ int func_002E0C98(CdFileInfo *fp, const u8 *name)
     func_002FAC88(0);
     if (D_00566400 < 0) {
         while (1) {
-            if (func_002FB2F8(D_0078D800, 0x80000597, 0) < 0) {
+            if (func_002FB2F8(&D_0078D800, 0x80000597, 0) < 0) {
                 if (D_005663D0 > 0) {
                     func_002FA4E0(D_00576BF0);
                 }
@@ -250,7 +251,7 @@ int func_002E0C98(CdFileInfo *fp, const u8 *name)
                 }
                 continue;
             }
-            if (D_0078D800[9] != 0) {
+            if (D_0078D800.serve != 0) {
                 D_00566400 = 0;
                 break;
             }
@@ -272,7 +273,7 @@ int func_002E0C98(CdFileInfo *fp, const u8 *name)
         func_002FA4E0(D_00576C10, D_0078D680.path);
     }
     func_002FABD8(&D_0078D680, sizeof(D_0078D680));
-    if (func_002FB4C8(D_0078D800, 0, 0, &D_0078D680, sizeof(D_0078D680), D_0078D7C0, 4, 0, 0) < 0) {
+    if (func_002FB4C8(&D_0078D800, 0, 0, &D_0078D680, sizeof(D_0078D680), D_0078D7C0, 4, 0, 0) < 0) {
         func_002F8400(*(volatile int *)&D_005663E8);
         return 0;
     }
@@ -297,7 +298,6 @@ extern char D_00576C60[];
 extern char D_00576C88[];
 void func_002FAC88(int mode);
 int func_002F8430(int sid);
-int func_002FB2F8(void *cd, u32 sid, int mode);
 
 int func_002E0F98(int cmd)
 {
@@ -321,7 +321,7 @@ int func_002E0F98(int cmd)
     func_002FAC88(0);
     if (*(volatile int *)&D_005663F8 < 0) {
         while (1) {
-            if (func_002FB2F8(D_00567590, 0x80000595, 0) < 0) {
+            if (func_002FB2F8(&D_00567590, 0x80000595, 0) < 0) {
                 if (D_005663D0 > 0) {
                     func_002FA4E0(D_00576C88);
                 }
@@ -330,7 +330,7 @@ int func_002E0F98(int cmd)
                 }
                 continue;
             }
-            if (((s32 *)D_00567590)[9] != 0) {
+            if (D_00567590.serve != 0) {
                 break;
             }
             i = 0x100000;
@@ -349,7 +349,7 @@ int func_002E1108(void)
     if (func_002E0F98(2) == 0) {
         return 0;
     }
-    if (func_002FB4C8(D_00567590, 0xE, 0, 0, 0, &D_00566440, 4, 0, 0) < 0) {
+    if (func_002FB4C8(&D_00567590, 0xE, 0, 0, 0, &D_00566440, 4, 0, 0) < 0) {
         func_002F8400(D_005663E8);
         return 0;
     }
@@ -364,12 +364,12 @@ int func_002E11A0(int mode)
         if (D_005663D0 > 0) {
             func_002FA4E0(D_00576CA0);
         }
-        while (D_005663F0 != 0 || func_002FB6B8(D_00567590) != 0) {
+        while (D_005663F0 != 0 || func_002FB6B8(&D_00567590) != 0) {
             func_002E06D0(0x3C);
         }
         return 0;
     }
-    if (D_005663F0 != 0 || func_002FB6B8(D_00567590) != 0) {
+    if (D_005663F0 != 0 || func_002FB6B8(&D_00567590) != 0) {
         return 1;
     }
     return 0;
@@ -381,12 +381,12 @@ int func_002E1240(int mode)
         if (D_005663D0 > 0) {
             func_002FA4E0(D_00576CB0);
         }
-        while (func_002FB6B8(D_00567E08) != 0) {
+        while (func_002FB6B8(&D_00567E08) != 0) {
             func_002E06D0(0x3C);
         }
         return 0;
     }
-    return func_002FB6B8(D_00567E08);
+    return func_002FB6B8(&D_00567E08);
 }
 
 extern int D_005663D8;
@@ -416,7 +416,7 @@ int func_002E12B0(int cmd)
     func_002FAC88(0);
     if (*(volatile int *)&D_00566408 < 0) {
         while (1) {
-            if (func_002FB2F8(D_00567E08, 0x80000593, 0) < 0) {
+            if (func_002FB2F8(&D_00567E08, 0x80000593, 0) < 0) {
                 if (D_005663D0 > 0) {
                     func_002FA4E0(D_00576CE8);
                 }
@@ -425,7 +425,7 @@ int func_002E12B0(int cmd)
                 }
                 continue;
             }
-            if (((s32 *)D_00567E08)[9] != 0) {
+            if (D_00567E08.serve != 0) {
                 break;
             }
             i = 0x100000;
@@ -498,7 +498,7 @@ int func_002E1420(int mode)
     *(volatile int *)&D_005663F4 = 0;
     D_00566410++;
     while (1) {
-        r = func_002FB2F8(D_0078D828, 0x80000592, 0);
+        r = func_002FB2F8(&D_0078D828, 0x80000592, 0);
         if (r < 0) {
             if (D_005663D0 > 0) {
                 func_002FA4E0(D_00576D00, r, D_00566410);
@@ -508,12 +508,12 @@ int func_002E1420(int mode)
             }
             continue;
         }
-        if (D_0078D828[9] != 0) {
+        if (D_0078D828.serve != 0) {
             D_0078D880[0] = mode;
             D_0056640C = 0;
             func_002FABD8(D_0078D880, 4);
             p = D_005675C0;
-            if (func_002FB4C8(D_0078D828, 0, 0, D_0078D880, 4, p, 16, 0, 0) < 0) {
+            if (func_002FB4C8(&D_0078D828, 0, 0, D_0078D880, 4, p, 16, 0, 0) < 0) {
                 *(volatile int *)&D_005663E4 = 0;
                 return 0;
             }
@@ -575,7 +575,7 @@ int func_002E1700(int mode)
     func_002FAC88(0);
     if (D_00566404 < 0) {
         while (1) {
-            if (func_002FB2F8(D_0078D850, 0x8000059A, 0) < 0) {
+            if (func_002FB2F8(&D_0078D850, 0x8000059A, 0) < 0) {
                 if (D_005663D0 > 0) {
                     func_002FA4E0(D_00576D40);
                 }
@@ -584,7 +584,7 @@ int func_002E1700(int mode)
                 }
                 continue;
             }
-            if (D_0078D850[9] != 0) {
+            if (D_0078D850.serve != 0) {
                 D_00566404 = 0;
                 break;
             }
@@ -596,7 +596,7 @@ int func_002E1700(int mode)
     D_0078D890[0] = mode;
     func_002FABD8(D_0078D890, 4);
     recv = D_005675C0;
-    if (func_002FB4C8(D_0078D850, 0, 0, D_0078D890, 4, recv, 4, 0, 0) < 0) {
+    if (func_002FB4C8(&D_0078D850, 0, 0, D_0078D890, 4, recv, 4, 0, 0) < 0) {
         func_002F8400(*(volatile int *)&D_005663EC);
         return (mode != 8) ? 6 : -1;
     }
@@ -620,7 +620,7 @@ int func_002E18F8(int a)
     *buf = a;
     func_002FABD8(buf, 4);
     recv = D_005675C0;
-    if (func_002FB4C8(D_00567E08, 0x22, 0, buf, 4, recv, 4, 0, 0) < 0) {
+    if (func_002FB4C8(&D_00567E08, 0x22, 0, buf, 4, recv, 4, 0, 0) < 0) {
         func_002F8400(D_005663EC);
         return 0;
     }
@@ -681,7 +681,7 @@ int func_002E19C0(int lbn, int sectors, void *buf, R7CdMode *mode)
     }
     {
         void *p74c0 = D_005674C0;
-        if (func_002FB4C8(D_00567590, 1, 1, req, sizeof(D_005664C0), 0, 0, func_002E09C8, p74c0) < 0) {
+        if (func_002FB4C8(&D_00567590, 1, 1, req, sizeof(D_005664C0), 0, 0, func_002E09C8, p74c0) < 0) {
             D_00566414 = 0;
             __asm__ volatile("" : : : "$3");
             D_005663F0 = 0;
@@ -710,7 +710,7 @@ int func_002E1BA0(int lbn)
     {
         *(volatile s32 *)&D_00566414 = 4;
         *(volatile s32 *)&D_005663F0 = 1;
-        if (func_002FB4C8(D_00567590, 5, 1, req, 4, 0, 0, func_002E0790, &D_00566414) < 0) {
+        if (func_002FB4C8(&D_00567590, 5, 1, req, 4, 0, 0, func_002E0790, &D_00566414) < 0) {
             D_00566414 = 0;
             __asm__ volatile("" : : : "$3");
             D_005663F0 = 0;
@@ -729,7 +729,7 @@ s32 func_002E1C70(void) {
             D_00566414 = 5;
             __asm__ volatile("" : "=r"(p414) : "0"(&D_00566414) : "$2");
             D_005663F0 = 1;
-            if (func_002FB4C8(D_00567590, 6, 1, 0, 0, 0, 0, func_002E0790, p414) >= 0) {
+            if (func_002FB4C8(&D_00567590, 6, 1, 0, 0, 0, 0, func_002E0790, p414) >= 0) {
                 goto ret1;
             }
             {
@@ -757,7 +757,7 @@ s32 func_002E1D20(void) {
             D_00566414 = 7;
             __asm__ volatile("" : "=r"(p414) : "0"(&D_00566414) : "$2");
             D_005663F0 = 1;
-            if (func_002FB4C8(D_00567590, 8, 1, 0, 0, 0, 0, func_002E0790, p414) >= 0) {
+            if (func_002FB4C8(&D_00567590, 8, 1, 0, 0, 0, 0, func_002E0790, p414) >= 0) {
                 goto ret1;
             }
             {
@@ -786,7 +786,7 @@ int func_002E1DD0(void)
         return 0;
     }
     recv = D_005675C0;
-    if (func_002FB4C8(D_00567E08, 3, 0, 0, 0, recv, 4, 0, 0) < 0) {
+    if (func_002FB4C8(&D_00567E08, 3, 0, 0, 0, recv, 4, 0, 0) < 0) {
         func_002F8400(D_005663EC);
         return 0;
     }
@@ -804,7 +804,7 @@ int func_002E1E68(void)
         return -1;
     }
     recv = D_005675C0;
-    if (func_002FB4C8(D_00567E08, 4, 0, 0, 0, recv, 4, 0, 0) < 0) {
+    if (func_002FB4C8(&D_00567E08, 4, 0, 0, 0, recv, 4, 0, 0) < 0) {
         func_002F8400(D_005663EC);
         return -1;
     }
@@ -822,7 +822,7 @@ int func_002E1F00(void)
         return -1;
     }
     recv = D_005675C0;
-    if (func_002FB4C8(D_00567E08, 0xC, 0, 0, 0, recv, 4, 0, 0) < 0) {
+    if (func_002FB4C8(&D_00567E08, 0xC, 0, 0, 0, recv, 4, 0, 0) < 0) {
         func_002F8400(D_005663EC);
         return -1;
     }
@@ -844,7 +844,7 @@ int func_002E1FB8(void)
     }
     D_00566414 = 8;
     recv = D_005675C0;
-    if (func_002FB4C8(D_00567E08, 0x16, 0, 0, 0, recv, 4, 0, 0) < 0) {
+    if (func_002FB4C8(&D_00567E08, 0x16, 0, 0, 0, recv, 4, 0, 0) < 0) {
         func_002F8400(*(volatile int *)&D_005663EC);
         D_00566414 = 0;
         return 0;
@@ -864,7 +864,7 @@ int func_002E2070(int *out)
         return 0;
     }
     recv = D_005675C0;
-    if (func_002FB4C8(D_00567E08, 0x21, 0, 0, 0, recv, 8, 0, 0) < 0) {
+    if (func_002FB4C8(&D_00567E08, 0x21, 0, 0, 0, recv, 8, 0, 0) < 0) {
         func_002F8400(D_005663EC);
         return 0;
     }
@@ -886,7 +886,7 @@ int func_002E2128(R7Pair *out)
         func_002FA4E0(D_00576DB0);
     }
     recv = D_005675C0;
-    if (func_002FB4C8(D_00567E08, 1, 0, 0, 0, recv, 0x10, 0, 0) < 0) {
+    if (func_002FB4C8(&D_00567E08, 1, 0, 0, 0, recv, 0x10, 0, 0) < 0) {
         func_002F8400(D_005663EC);
         return 0;
     }

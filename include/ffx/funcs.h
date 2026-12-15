@@ -3244,11 +3244,14 @@ void *func_001F50F8(void *list, int id, int x, int y, int d); /* DEBT(TYPE): was
 SysIf *func_00241FC0(void);
 int func_0024CB48(void);
 int func_00251178(int a, int b);
-void func_00251260(int a, int b, void *c, int d);
+int func_002FB2F8(SifClientData *cd, u32 sid, int mode);
+int func_002FB4C8(SifClientData *cd, int rpc, int mode, void *send, int ssize, void *recv, int rsize, SifRpcEndFunc endfunc, volatile void *efarg);
+int func_002FB6B8(SifClientData *client);
+void func_00251260(int cmd, int nowait, SifRpcEndFunc endfunc, volatile void *efarg);
 void func_00251360(int cmd, int a, int b, int c, int d, int e, int f, int g);
 int SqsIopCommandSend(void);
 int func_002517A8(int a, int b);
-void func_00251828(void);
+void func_00251828(volatile void *unused);
 int func_002518C8(int a);
 int func_00254BB0(int a);
 s32 func_00255020(const char *name, s32 *size_out);

@@ -360,7 +360,7 @@ reswitch:
             base = OCT;
             goto nosign;
         case 'p':
-            _uquad = (unsigned long)(long)VA_ARG(ap, void *);
+            _uquad = (unsigned long)(int)VA_ARG(ap, void *);
             base = HEX;
             xdigs = D_005782E0;
             flags |= HEXPREFIX;

@@ -46,9 +46,9 @@ void func_002FAC88(int unused) {
     D_00793D40.pkt_table_len = 0x20;
     D_00793D40.unused0C = 0;
     D_00793D40.unused10 = 0;
-    D_00793D40.rdata_table = (u8 *)((int)D_00792D40 | 0x20000000);
+    D_00793D40.rdata_table = (SifRpcPkt *)((int)D_00792D40 | 0x20000000);
     D_00793D40.rdata_table_len = 0x20;
-    D_00793D40.client_table = (u8 *)((int)D_00793540 | 0x20000000);
+    D_00793D40.client_table = (SifRpcPkt *)((int)D_00793540 | 0x20000000);
     D_00793D40.client_table_len = 0x20;
     D_00793D40.rdata_table_idx = 0;
     D_00793D40.pid = 1;
@@ -104,25 +104,24 @@ void func_002FAEF8(SifRpcPkt *pkt) {
     pkt->rec_id &= 0xFFFFFFFE;
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
 SifRpcPkt *func_002FAF18(SifRpcState *rd) {
-    register s32 temp_hi __asm__("$2");
+    register s32 index __asm__("$2"); /* DEBT(REG): keep the ring index in v0 until the packet lookup. */
     s32 next;
     SifRpcPkt *tbl;
 
-    temp_hi = (s32) rd->rdata_table_idx % (s32) rd->rdata_table_len;
+    index = rd->rdata_table_idx % rd->rdata_table_len;
     tbl = rd->rdata_table;
-    next = temp_hi + 1;
-    temp_hi <<= 6;
+    next = index + 1;
+    index *= sizeof(*tbl);
     rd->rdata_table_idx = next;
-    return (SifRpcPkt *)((u8 *)tbl + temp_hi);
+    return (SifRpcPkt *)((u8 *)tbl + index);
 }
 
 SifRpcPkt *func_002FAF48(SifRpcState *rd, int idx) {
     if (idx < 0 || idx >= rd->client_table_len) {
         return func_002FAF18(rd);
     }
-    return (SifRpcPkt *)(rd->client_table + idx * 0x40);
+    return &rd->client_table[idx];
 }
 
 void func_002F8410(s32);
@@ -165,37 +164,26 @@ void func_002FB040(SifOtherDataPkt *req, SifRpcState *rd) {
     func_002FAA70(0x80000008, (int)rend, 0x40, (int)((s32 *)req)[8], (int)((s32 *)req)[9], ((s32 *)req)[10]);
 }
 
-typedef struct {
-    void *pkt;
-    s32 rpc_id;
-    s32 sema;
-    u32 mode;
-    u32 command;
-    void *buff;
-    void *cbuff;
-    void (*end_func)(void *);
-    void *end_param;
-    void *serve;
-} SifClientDataLocal;
-
-extern SifRpcState _D_00793D40_0 __asm__("D_00793D40");
-extern SifRpcState _D_00793D40_1 __asm__("D_00793D40");
-extern SifRpcState _D_00793D40_2 __asm__("D_00793D40");
-
-int func_002FB0A0(SifClientDataLocal *cd, void *src, void *dst, int size, int mode) {
+int func_002FB0A0(SifClientData *cd, void *src, void *dst, int size, int mode) {
     SifOtherDataPkt *pkt;
     SemaParam sema;
 
-    pkt = (SifOtherDataPkt *)func_002FAE50(&_D_00793D40_0);
+    pkt = (SifOtherDataPkt *)func_002FAE50(&D_00793D40);
     if (pkt == 0) {
         return -1;
     }
-    cd->pkt = pkt;
-    cd->rpc_id = pkt->rpc_id;
-    pkt->src = src;
-    pkt->dst = dst;
-    pkt->rsize = size;
-    pkt->pkt_addr = pkt;
+    {
+        /* DEBT(ORDER): preserve the client and packet store order before dispatch. */
+        volatile SifClientData *client = cd;
+        volatile SifOtherDataPkt *request = pkt;
+
+        client->pkt = (SifRpcPkt *)pkt;
+        client->rpc_id = pkt->rpc_id;
+        request->src = src;
+        request->dst = dst;
+        request->rsize = size;
+        request->pkt_addr = pkt;
+    }
     pkt->client = cd;
     if (!(mode & 1)) {
         sema.maxCount = 1;
@@ -326,64 +314,35 @@ void func_002FB438(SifRpcPkt *pkt) {
     }
 }
 
-/* Module: EE kernel/syscall wrapper library, SIO, misc libc */
-
-typedef struct {
-    s32 size;
-    s32 dest;
-    s32 cid;
-    s32 opt;
-    s32 rec_id;
-    s32 pkt_addr;
-    s32 rpc_id;
-    s32 client;
-    s32 command;
-    s32 send_size;
-    s32 recv;
-    s32 recv_size;
-    s32 rmode;
-    s32 server;
-} SifCallPktLocal;
-
-typedef struct {
-    s32 pkt;
-    s32 rpc_id;
-    s32 sema;
-    s32 mode;
-    s32 command;
-    s32 buff;
-    s32 cbuff;
-    s32 end_func;
-    s32 end_param;
-    s32 serve;
-} SifCallClientLocal;
-
-int func_002FB4C8(void *arg0, int rpc, int mode, void *send, int ssize, void *recv, int rsize, void *endfunc, void *efarg) {
-    SifCallClientLocal *cd = arg0;
-    SifCallPktLocal *pkt;
+int func_002FB4C8(SifClientData *cd, int rpc, int mode, void *send, int ssize, void *recv, int rsize, SifRpcEndFunc endfunc, volatile void *efarg) {
+    SifRpcPkt *pkt;
     SemaParam sema;
-    s32 ef;
-    register s32 rpc_id __asm__("$3");
-    s32 serve;
+    register s32 rpc_id __asm__("$3"); /* DEBT(REG): carry the packet ID in v1 across the client stores. */
+    void *serve;
 
-    pkt = (SifCallPktLocal *)func_002FAE50(&_D_00793D40_1);
+    pkt = func_002FAE50(&D_00793D40);
     if (pkt == 0) {
         return -1;
     }
-    ef = *(volatile s32 *)&efarg;
     rpc_id = pkt->rpc_id;
-    cd->end_param = ef;
-    cd->pkt = (s32)pkt;
-    __asm__("" : "+r"(cd), "+r"(pkt), "+r"(rpc_id));
-    cd->rpc_id = rpc_id;
-    cd->end_func = (s32)endfunc;
-    pkt->command = rpc;
-    pkt->send_size = ssize;
-    pkt->recv = (s32)recv;
-    pkt->recv_size = rsize;
-    pkt->pkt_addr = (s32)pkt;
-    serve = cd->serve;
-    pkt->client = (s32)cd;
+    cd->end_param = efarg;
+    cd->pkt = pkt;
+    __asm__("" : "+r"(cd), "+r"(pkt), "+r"(rpc_id)); /* DEBT(ORDER): publish the packet before its ID. */
+    {
+        /* DEBT(ORDER): preserve the client and packet store order before dispatch. */
+        volatile SifClientData *client = cd;
+        volatile SifRpcPkt *request = pkt;
+
+        client->rpc_id = rpc_id;
+        client->end_func = endfunc;
+        request->command = rpc;
+        request->send_size = ssize;
+        request->recv = recv;
+        request->recv_size = rsize;
+        request->pkt_addr = pkt;
+        serve = client->serve;
+        request->client = cd;
+    }
     pkt->server = serve;
     if (!(mode & 2)) {
         if (send == recv) {
@@ -407,20 +366,21 @@ int func_002FB4C8(void *arg0, int rpc, int mode, void *send, int ssize, void *re
         if (func_002FAA30(0x8000000A, (int)pkt, 0x40, (int)send, (int)cd->buff, ssize) != 0) {
             return 0;
         }
-        func_002FAEF8((SifRpcPkt *)pkt);
+        func_002FAEF8(pkt);
         return -2;
     }
     sema.maxCount = 1;
     sema.initCount = 0;
     cd->sema = func_002F83E0(&sema);
     if (cd->sema < 0) {
-        func_002FAEF8((SifRpcPkt *)pkt);
+        func_002FAEF8(pkt);
         return -3;
     }
     pkt->rmode = 1;
-    if (func_002FAA30(0x8000000A, (int)pkt, 0x40, (int)send, (int)cd->buff, ssize) == 0) {
+    /* DEBT(CAST): a word load keeps the buffer address after the reply mode store. */
+    if (func_002FAA30(0x8000000A, (int)pkt, 0x40, (int)send, *(s32 *)&cd->buff, ssize) == 0) {
         func_002F83F0(cd->sema);
-        func_002FAEF8((SifRpcPkt *)pkt);
+        func_002FAEF8(pkt);
         return -2;
     }
     func_002F8420(cd->sema);
@@ -428,9 +388,8 @@ int func_002FB4C8(void *arg0, int rpc, int mode, void *send, int ssize, void *re
     return 0;
 }
 
-int func_002FB6B8(void *arg)
+int func_002FB6B8(SifClientData *client)
 {
-    SifClientData *client = arg;
     SifRpcPkt *pkt = client->pkt;
 
     if (pkt == 0 || client->rpc_id != pkt->rpc_id || !(pkt->rec_id & 1)) {
@@ -599,9 +558,9 @@ void func_002FB9E0(SifServeData *sd) {
     }
     func_00300280();
     if (sd->rid & 4) {
-        pkt = func_002FAF48(&_D_00793D40_2, (sd->rid >> 16) & 0xFFFF);
+        pkt = func_002FAF48(&D_00793D40, (sd->rid >> 16) & 0xFFFF);
     } else {
-        pkt = func_002FAF18(&_D_00793D40_2);
+        pkt = func_002FAF18(&D_00793D40);
     }
     CALL_func_003002C8_INT();
     pkt->command = 0x8000000A;

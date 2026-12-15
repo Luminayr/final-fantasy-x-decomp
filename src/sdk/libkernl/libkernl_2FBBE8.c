@@ -9,10 +9,8 @@
 #define D_00793D80 _hdr_D_00793D80
 #define D_00793D84 _hdr_D_00793D84
 #define D_00568DF8 _hdr_D_00568DF8
-#define func_002FB4C8 _hdr_func_002FB4C8
 #define func_002FABD8 _hdr_func_002FABD8
 #define func_002FAC88 _hdr_func_002FAC88
-#define func_002FB2F8 _hdr_func_002FB2F8
 #define func_002EEF1C _hdr_func_002EEF1C
 #define func_002FBD40 _hdr_func_002FBD40
 #define func_002FC8E8 _hdr_func_002FC8E8
@@ -52,10 +50,8 @@
 #undef D_00793D80
 #undef D_00793D84
 #undef D_00568DF8
-#undef func_002FB4C8
 #undef func_002FABD8
 #undef func_002FAC88
-#undef func_002FB2F8
 #undef func_002EEF1C
 #undef func_002FBD40
 #undef func_002FC8E8
@@ -93,10 +89,8 @@ extern s32 D_007950C0;
 extern void *D_00793D80;
 extern s32 *D_00793D84;
 extern s32 D_00568DF8[];
-s32 func_002FB4C8(void *, s32, s32, void *, s32, void *, s32, void *, void *);
 void func_002FABD8(void *, s32);
 void func_002FAC88(s32);
-s32 func_002FB2F8(void *, u32, s32);
 void *func_002EEF1C(void *, const void *, s32);
 void func_002FBD40(void);
 

@@ -84,16 +84,14 @@ void func_002E9B10(void)
 extern void (*D_0057CBB0[])(void); /* __CTOR_LIST__ */
 
 /* __do_global_ctors */
-extern void (*D_0057CBB0[])(void); /* __CTOR_LIST__ */
 
 /* __do_global_ctors */
-extern void (*D_0057CBB0[])(void); /* __CTOR_LIST__ */
 
 /* __do_global_ctors (DO_GLOBAL_CTORS_BODY from gbl-ctors.h) */
 void func_002E9B68(void)
 {
     do {
-        unsigned long nptrs = (unsigned long)D_0057CBB0[0];
+        unsigned long nptrs = (int)D_0057CBB0[0];
         unsigned i;
 
         if (nptrs == (unsigned long)-1) {

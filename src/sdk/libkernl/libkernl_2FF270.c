@@ -11,7 +11,6 @@ typedef struct {
     u8 b[4];
 } B4;
 
-int func_002FB2F8(void *cd, int id, int mode);
 
 int func_002FF270(void)
 {

@@ -27,19 +27,6 @@ typedef struct SifRpcPkt {
     u8 pad38[8];
 } SifRpcPkt;
 
-typedef struct SifClientData {
-    SifRpcPkt *pkt;             /* 0x00 */
-    s32 rpc_id;                 /* 0x04 */
-    s32 sema;                   /* 0x08 */
-    u32 mode;                   /* 0x0C */
-    u32 command;                /* 0x10 */
-    void *buff;                 /* 0x14 */
-    void *cbuff;                /* 0x18 */
-    void (*end_func)(void *);   /* 0x1C */
-    void *end_param;            /* 0x20 */
-    void *serve;                /* 0x24 */
-} SifClientData;
-
 struct SifQueueData;
 
 typedef struct SifServeData {
@@ -77,9 +64,9 @@ typedef struct SifRpcState {
     s32 pkt_table_len;          /* 0x08 */
     s32 unused0C;
     s32 unused10;
-    u8 *rdata_table;            /* 0x14 */
+    SifRpcPkt *rdata_table;     /* 0x14 */
     s32 rdata_table_len;        /* 0x18 */
-    u8 *client_table;           /* 0x1C */
+    SifRpcPkt *client_table;    /* 0x1C */
     s32 client_table_len;       /* 0x20 */
     s32 rdata_table_idx;        /* 0x24 */
     SifQueueData *active_queue; /* 0x28 */
@@ -157,14 +144,14 @@ extern s32 D_0078D5C0[];        /* rpc receive buffer */
 extern s32 D_00566388;          /* last command */
 extern s32 D_0056638C;          /* client semaphore */
 s32 func_002F8430(s32 sema);    /* PollSema */
-void func_002DF550(McReadEnd *p);
+void func_002DF550(volatile void *p);
 int func_002DE358(int a, int b, int c);
 typedef struct U5Blk12 {        /* 12 bytes, byte aligned */
     u8 b[12];
 } U5Blk12;
 
 extern McTblGetDir D_0078C040;
-void func_002DF9D0(u32 addr);
+void func_002DF9D0(volatile void *arg);
 
 /* ---- cdvd callback thread (c_2DF880) ---- */
 extern volatile int D_00566418; /* volatile: copied from D_00566414 in the RPC end callback */
@@ -176,7 +163,7 @@ void func_002F8220(void);
 extern char D_0078C5C0[0x400];  /* dir/table name returned by the IOP (read uncached) */
 
 /* ---- cdvd client (Sony libcdvd, c_2E08F0) ---- */
-void func_002E0790(volatile int *stat);
+void func_002E0790(volatile void *arg);
 void func_002FA8A0(u32 cid, void *func, void *data); /* sceSifAddCmdHandler */
 void func_002FA8D0(u32 cid);                         /* sceSifRemoveCmdHandler */
 void func_002E0BF0(void);

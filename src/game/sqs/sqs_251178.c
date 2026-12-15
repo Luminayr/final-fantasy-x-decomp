@@ -27,15 +27,15 @@ int func_00251178(int cmd, int nowait)
     }
 }
 
-void func_00251260(int cmd, int nowait, void *endfunc, int efarg)
+void func_00251260(int cmd, int nowait, SifRpcEndFunc endfunc, volatile void *efarg)
 {
     int i;
 
-    while (func_002FB6B8(D_0069BF48) != 0) {
+    while (func_002FB6B8(&D_0069BF48) != 0) {
         for (i = 0x10000; i != -1; i--) {
         }
     }
-    while (func_002FB4C8(D_0069BF48, cmd, nowait == 0, D_0032701C, 0x40, D_00327024, 0x40, endfunc, (void *)efarg) < 0) {
+    while (func_002FB4C8(&D_0069BF48, cmd, nowait == 0, D_0032701C, 0x40, D_00327024, 0x40, endfunc, efarg) < 0) {
         for (i = 0x10000; i != -1; i--) {
         }
     }
@@ -178,7 +178,7 @@ int func_002517A8(int a, int wait)
     return r;
 }
 
-void func_00251828(void)
+void func_00251828(volatile void *unused)
 {
     volatile s32 *cnt = T6_REQ_CNT;
 
@@ -1360,16 +1360,16 @@ int func_00253E98(int a)
 {
     int i;
     int *p;
-    u8 *cd = (u8 *)D_0069BF20;
+    SifClientData *cd = D_0069BF20;
 
 retry:
     if (func_002FB2F8(cd, 0x1000, 0) < 0) {
         return 0;
     }
-    if (func_002FB2F8(cd + 0x28, 0x1001, 0) < 0) {
+    if (func_002FB2F8(cd + 1, 0x1001, 0) < 0) {
         return 0;
     }
-    if (*(int *)(cd + 0x24) != 0 && *(int *)(cd + 0x4C) != 0) {
+    if (cd[0].serve != 0 && cd[1].serve != 0) {
         goto ready;
     }
     for (i = 0x10000; i != -1; i--) {

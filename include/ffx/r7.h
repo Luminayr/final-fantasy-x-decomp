@@ -57,13 +57,12 @@ extern R7Blk20 D_005662E8;
 #define UNCACHED(p) ((void *)((u32)(p) | 0x20000000))
 
 /* IOP RPC client (libcdvd): sceSifCallRpc and helpers */
-int func_002FB4C8(void *cd, int rpc, int mode, void *send, int ssize, void *recv, int rsize, void *endfunc, void *efarg);
 void func_002FABD8(void *addr, int size);
 int func_002E12B0(int cmd);
 int func_00300280(void); /* DEBT(TYPE): DI wrapper, returns the old status */
 void func_003002C8(void);
 extern int D_005675C0[];
-extern int D_00567E08[];
+extern SifClientData D_00567E08;
 extern int D_00567A00;
 extern int D_005663EC;
 extern int D_005663D0;
@@ -98,12 +97,12 @@ extern int D_005663F0;
 extern int D_005663E8;
 extern int D_00567580;
 extern int D_005674C0[];
-extern int D_00567590[];
+extern SifClientData D_00567590;
 extern char D_00576D78[];
 extern char D_00576D90[];
 int func_002E1108(void);
 int func_002E0F98(int a);
-void func_002E09C8(void *data);
+void func_002E09C8(volatile void *data);
 
 
 extern int D_00568E80;
@@ -126,7 +125,7 @@ void func_002B55F0(void *a, void *b, void *c, void *d);
 void func_002E06A8(void);
 long func_002F7418(W11Reent *ptr, int fd, int buf, int n);
 extern int D_0078BF80[];
-extern int D_0078BC40[];
+extern SifClientData D_0078BC40[2];
 
 
 float func_002E6888(float x, float y); /* fdlibm __kernel_cosf (kf_cos.c) */

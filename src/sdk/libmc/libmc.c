@@ -11,7 +11,6 @@ extern char D_00576B78[];
 extern char D_00576BA0[];
 int func_002F8420(int);
 void func_002FAC88(int);
-int func_002FB2F8(void *, int, int);
 
 int func_002DEEF0(void)
 {
@@ -203,7 +202,7 @@ int func_002DF478(int fd, int offset, int origin)
     return ret;
 }
 
-void func_002DF550(McReadEnd *p)
+void func_002DF550(volatile void *p)
 {
     McReadEnd *u = UNCACHED(p);
     u8 *dst;
@@ -330,9 +329,9 @@ int func_002DF8F0(int mode, int *cmd, int *result)
     return ret;
 }
 
-void func_002DF9D0(u32 addr)
+void func_002DF9D0(volatile void *arg)
 {
-    u32 *r = (u32 *)(addr | 0x20000000);
+    u32 *r = (u32 *)((u32)arg | 0x20000000);
 
     if (D_0078C028 != 0) {
         *D_0078C028 = r[0];
@@ -421,8 +420,9 @@ int func_002DFBB0(int port, int slot, const char *name, int flags, int maxent, M
     return ret;
 }
 
-void func_002DFD08(char *dst)
+void func_002DFD08(volatile void *arg)
 {
+    char *dst = (char *)arg;
     u32 n;
 
     if (dst != 0) {
