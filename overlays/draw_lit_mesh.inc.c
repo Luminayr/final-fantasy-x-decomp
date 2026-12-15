@@ -239,10 +239,11 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
     back_color.w[3] = alpha;
     {
         /* DEBT(REG): Keep acquired in $2 for the assignment to channel. */
-        register DmaChannel *acquired __asm__("$2") = func_002DB6D8(2);
+        DmaChannel *acquired;
         /* DEBT(REG): Keep view_arg in $5 for the PROJECTION_MATRICES operands. */
         Matrix *view_arg = &view;
         uv_scale = 1.0f / 4096.0f;
+        acquired = func_002DB6D8(2);
         /* DEBT(ORDER): Require uv_scale at this point to constrain instruction scheduling. */
         channel = acquired;
         PROJECTION_MATRICES(&projection, view_arg);

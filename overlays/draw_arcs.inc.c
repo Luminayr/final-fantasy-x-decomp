@@ -345,11 +345,10 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
                     int delta;
                     buf->segments = subdivision;
                     step = sweep / subdivision;
-                    delta = 128 / subdivision;
-                    /* DEBT(ORDER): Require step, delta at this point to constrain instruction scheduling. */
                     buf->angle_step = step;
+                    /* DEBT(ORDER): Require step, delta at this point to constrain instruction scheduling. */
+                    delta = 128 / subdivision;
                     /* DEBT(ORDER): Keep delta live across this point with buf->angle_step available. */
-                    __asm__("" : "+r"(delta) : "m"(buf->angle_step));
                     buf->alpha_step = -delta;
                 }
             }

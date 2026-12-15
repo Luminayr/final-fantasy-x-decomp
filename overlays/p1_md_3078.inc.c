@@ -121,9 +121,8 @@ next_prim:
             unsigned long tag1 = 0x9035C00000008001UL;
             spr->tag0 = tag0;
             spr->tag1 = tag1;
-            spr->reglist1 = reglist;
-            __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): store 0x1E8 before 0x1F8 */
             spr->reglist0 = reglist;
+            spr->reglist1 = reglist;
         }
         P1_MD_UNPACK_PRIM_COLOR(prim, spr);
         spr->tex0_lo = prim->tex0_lo + req->tex_off_lo;

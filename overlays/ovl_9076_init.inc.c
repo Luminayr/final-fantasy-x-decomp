@@ -29,13 +29,15 @@ int OVL_9076_FUNC(void)
 {
     u8 *p = g_ovl_buf;
     /* DEBT(REG): pin s1 for &g_ovl_mgr to match original s1/s2 allocation */
-    register P8PppMgr *mgr __asm__("$17") = &g_ovl_mgr;
+    P8PppMgr *mgr;
 
     g_ovl_ptr_43d0 = p;
     {
         /* DEBT(REG): pin v0 for p + 0x40000 to match original v0/v1 allocation */
-        register u8 *q __asm__("$2") = p + 0x40000;
+        u8 *q;
+        q = p + 0x40000;
         g_ovl_ptr_43d4 = q;
+    mgr = &g_ovl_mgr;
     }
     mgr->cfg = P8ParticleConfig(g_ovl_res, 0);
     fn_ovl_3688(mgr, g_ovl_dat_0040, g_ovl_ptr_43d0, 0x40000);
