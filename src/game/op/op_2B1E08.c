@@ -111,7 +111,7 @@ void func_002B1F90(SgDBuff *base, int page)
     GsEnvPacket *dst;
 
     u64 mask;
-    register u64 s2 __asm__("$8"); /* DEBT(REG): Keep ZBUF in t0 across the frame store and mask operation. */
+    u64 zbuf;
 
     func_00293E70();
     mask = 0xFFFFFFFFULL;
@@ -120,13 +120,9 @@ void func_002B1F90(SgDBuff *base, int page)
     dst->gif.ul64[1] = 0x00000EEEEEEEEEEEULL;
     dst->frame.ad.data = src->ad.frame.data;
     dst->frame.ad.reg = 0x4C;
-    s2 = src->ad.zbuf.data;
-    {
-        register u64 a __asm__("$2") = s2 & mask; /* DEBT(REG): Hold the write-enabled ZBUF value in v0 for the global store. */
-        register u64 o __asm__("$3") = s2 | (1ULL << 32); /* DEBT(REG): Build the Z write mask in v1 before storing the first packet. */
-        D_006F2F58 = a;
-        dst->zbuf.ad.data = o;
-    }
+    zbuf = src->ad.zbuf.data;
+    D_006F2F58 = zbuf & mask;
+    dst->zbuf.ad.data = zbuf | (1ULL << 32);
     initGsEnvRegisters(dst, src);
 
     dst = &D_006F2D90;
@@ -134,8 +130,8 @@ void func_002B1F90(SgDBuff *base, int page)
     dst->gif.ul64[1] = 0x00000EEEEEEEEEEEULL;
     dst->frame.ad.data = src->ad.frame.data;
     dst->frame.ad.reg = 0x4C;
-    s2 = src->ad.zbuf.data;
-    mask &= s2;
+    zbuf = src->ad.zbuf.data;
+    mask &= zbuf;
     dst->zbuf.ad.data = mask;
     initGsEnvRegisters(dst, src);
 
@@ -205,7 +201,7 @@ void func_002B22F8(s32 x0, s32 n)
     s32 xr = x0;
     u16 x;
     u8 *buf;
-    register u32 *p __asm__("$6");
+    u8 *p;
     register u32 k0 __asm__("$4");
     u8 *tex;
     register u8 *qb __asm__("$20"); /* DEBT(REG) */
@@ -224,14 +220,14 @@ void func_002B22F8(s32 x0, s32 n)
         k1 = 0x80000000;
         k0 = 0x30000000;
         k1 |= 0x800;
-        p = (u32 *)(buf + 0x100);
+        p = buf + 0x100;
         tex = buf + k1;
         k0 |= 5;
         __asm__ volatile("" : "+r"(k1), "+r"(k0), "+r"(p));
-        p[0] = k0;
+        *(u32 *)p = k0;
         __asm__ volatile("");
     }
-    p[1] = buf - (u8 *)0x80000000;
+    *(u32 *)(p + 4) = (u32)(buf - (u8 *)0x80000000);
     __asm__ volatile(""); /* DEBT(ORDER) */
     c = (u8 *)(((s32)tex & 0x7FFFFFFF) + 0x3F0);
     for (k = 0x3F0; k >= 0; k -= 0x10) {
@@ -243,7 +239,6 @@ void func_002B22F8(s32 x0, s32 n)
         qb = buf + 0x110;
         /* DEBT(FAKE): do-while with the bound recomputed by hand at the bottom (see below) */
         do {
-        u8 *q;
         register s32 j __asm__("$3"); /* DEBT(REG) */
         register u64 tag __asm__("$8"); /* DEBT(REG): constants rebuilt on every pass, not hoisted */
         u64 regs;
@@ -252,31 +247,31 @@ void func_002B22F8(s32 x0, s32 n)
         tag = 0x2000000000000001ULL;
         regs = 0xEEEE;
         __asm__ volatile("" : "+r"(regs));
-        q = qb;
+        p = qb;
         for (j = 7; j >= 0; j--) {
             /* DEBT(REG): the tag words are rebuilt in $4 on every iteration (not hoisted) */
-            __asm__ volatile("sq $0, 0(%0)" : : "r"(q) : "memory");
+            __asm__ volatile("sq $0, 0(%0)" : : "r"(p) : "memory");
             k0 = 0x10000004;
-            *(u32 *)q = k0;
+            *(u32 *)p = k0;
             __asm__ volatile(""); /* DEBT(ORDER) */
-            *(u_long128 *)(q + 0x20) = *(u_long128 *)(buf + 0x10);
-            *(u64 *)(q + 0x10) = tag;
-            *(u64 *)(q + 0x18) = regs;
-            *(u_long128 *)(q + 0x30) = *(u_long128 *)(buf + 0x40);
+            *(u_long128 *)(p + 0x20) = *(u_long128 *)(buf + 0x10);
+            *(u64 *)(p + 0x10) = tag;
+            *(u64 *)(p + 0x18) = regs;
+            *(u_long128 *)(p + 0x30) = *(u_long128 *)(buf + 0x40);
             __asm__ volatile(""); /* DEBT(ORDER) */
-            *(u16 *)(q + 0x24) = x;
+            *(u16 *)(p + 0x24) = x;
             __asm__ volatile(""); /* DEBT(ORDER) */
-            *(u_long128 *)(q + 0x40) = *(u_long128 *)(buf + 0x50);
-            __asm__ volatile("sq $0, 0x50(%0)" : : "r"(q) : "memory");
+            *(u_long128 *)(p + 0x40) = *(u_long128 *)(buf + 0x50);
+            __asm__ volatile("sq $0, 0x50(%0)" : : "r"(p) : "memory");
             k0 = 0x30000040;
             __asm__ volatile("" : "+r"(k0));
-            *(u32 *)(q + 0x50) = k0;
-            *(u32 *)(q + 0x54) = (u32)tex;
+            *(u32 *)(p + 0x50) = k0;
+            *(u32 *)(p + 0x54) = (u32)tex;
             __asm__ volatile(""); /* DEBT(ORDER) */
             x += 4;
-            q += 0x60;
+            p += 0x60;
         }
-        __asm__ volatile("sq $0, 0(%0)" : : "r"(q) : "memory");
+        __asm__ volatile("sq $0, 0(%0)" : : "r"(p) : "memory");
         {
             /* DEBT(REG)/DEBT(ORDER): DMA channel kick of the original asm block: registers and order pinned,
              * including its unused `li $3, 4` */
@@ -284,7 +279,7 @@ void func_002B22F8(s32 x0, s32 n)
             volatile u32 *d;
             u32 chcr;
             k0 = 0x70000000;
-            *(u32 *)q = k0;
+            *(u32 *)p = k0;
             __asm__ volatile("");
             addr = 0x80000100;
             addr = (u32)buf + addr;
@@ -376,6 +371,7 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
         register s32 j __asm__("$3"); /* DEBT(REG) */
         u64 tag;
         u64 regs;
+        u32 k;
         func_002DA610(0, 0);
         next = i + 1;
         tag = 0x2000000000000001ULL;
@@ -384,7 +380,6 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
         __asm__ volatile("" : "+r"(regs));
         q = buf + 0x110;
         for (j = 7; j >= 0; j--) {
-            u32 k;
             __asm__ volatile("sq $0, 0(%0)" : : "r"(q) : "memory");
             k = 0x10000004;
             *(u32 *)q = k;
@@ -410,7 +405,6 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
         {
             /* DEBT(REG)/DEBT(ORDER): DMA channel kick of the original asm block: registers and order pinned,
              * including its unused `li $3, 4` */
-            u32 k;
             register u32 addr __asm__("$5");
             volatile u32 *d;
             u32 chcr;
@@ -418,7 +412,6 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
             *(u32 *)q = k;
             __asm__ volatile("");
             addr = 0x80000100;
-            __asm__ volatile("" : "+r"(addr));
             addr = (u32)buf + addr;
             __asm__ volatile("" : "+r"(addr));
             d = (volatile u32 *)0x10008000;
@@ -436,7 +429,6 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
                 s32 l;
                 __asm__ volatile("");
                 ge = -1;
-                __asm__ volatile("" : "+r"(ge));
                 l = n + 31;
                 __asm__ volatile("" : "+r"(l));
                 ge = ge < n;

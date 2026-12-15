@@ -80,13 +80,12 @@ static inline u16 *opfOrbit(ScriptThread *th, u16 *pc, int relativeHeight)
     {
         u32 off = ang << 2;
         float *sample;
-        register u16 *ret __asm__("$2"); /* DEBT(REG): Reuse v0 for the return value before writing XYZ. */
         __asm__ volatile("" : "+r"(off)); /* DEBT(ORDER): Compute the cosine offset before loading the height. */
         height = sub->params[1].xyz[1];
         __asm__ volatile("" : "+f"(height)); /* DEBT(ORDER): Load height before forming the cosine address. */
         sample = (float *)((u8 *)sineTable + off);
-        ret = pc;
-        __asm__ volatile("" : "+r"(ret)); /* DEBT(ORDER): Set the return register before the first position store. */
+        origin = (ScriptSub *)pc;
+        __asm__ volatile("" : "+r"(origin)); /* DEBT(ORDER): Set the return register before the first position store. */
         sub->pos[0] = component * scale + originX;
         wave = *sample;
         if (relativeHeight) {
@@ -99,7 +98,7 @@ static inline u16 *opfOrbit(ScriptThread *th, u16 *pc, int relativeHeight)
             sub->pos[1] = height;
             sub->pos[2] = radius * scale + component;
         }
-        return ret;
+        return (u16 *)origin;
     }
 }
 
