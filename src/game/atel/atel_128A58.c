@@ -126,7 +126,7 @@ int func_00128DE8(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     }
     if (g->controllerId == 0) {
         if (a->stateAA == 1 && a->ptr9C != 0) {
-            ((void (*)(Chr *, int))Ch_SoundSetId)(a->ptr9C, s);
+            Ch_SoundSetId(a->ptr9C, s);
         }
         a->config.bytes.soundId = s;
         SndEventSetPcToActorFoot(s, a->id);
@@ -140,7 +140,7 @@ int func_00128EC8(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 
     if (AtelGetCurCtrlWork()->controllerId == 0) {
         if (a->stateAA == 1 && a->ptr9C != 0) {
-            ((void (*)(Chr *, int))Ch_SoundSetId)(a->ptr9C, v); /* DEBT(CAST): declared with an s8, the original passes the int */
+            Ch_SoundSetId(a->ptr9C, v);
         }
         a->config.bytes.soundId = v;
         SndEventSetPcToActorFoot(v, a->id);
@@ -156,7 +156,7 @@ int func_00128F48(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 
     if (g->controllerId == 0) {
         if (o->stateAA == 1 && o->ptr9C != 0) {
-            ((void (*)(Chr *, int))Ch_SoundSetId)(o->ptr9C, v); /* DEBT(CAST): declared with an s8, the original passes the int */
+            Ch_SoundSetId(o->ptr9C, v);
         }
         o->config.bytes.soundId = v;
         SndEventSetPcToActorFoot(v, o->id);

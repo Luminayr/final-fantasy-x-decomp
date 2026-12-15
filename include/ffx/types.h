@@ -806,7 +806,7 @@ typedef struct {
  * ATEL dispatch gives each callback the active Actor and its binding's
  * AtelOpState. Invoke and result handlers also receive the operand stack
  * (ScriptCtx). Poll handlers only need the actor and pending state.
- * DEBT(NAME): all type names below (Actor, ActorSlot, AtelMessageWindow, ScriptCtx, ...) are guesses
+ * DEBT(NAME): all type names below (Actor, ActorMovement, AtelMessageWindow, ScriptCtx, ...) are guesses
  * made from field usage only.
  */
 
@@ -834,31 +834,36 @@ typedef union SplineBuffer {
     float slots[33][4];
 } SplineBuffer;
 
-typedef struct ActorSlot {
+/* Interpolation modes divide progress by the duration in frames.
+ * Other modes replace it with a per-frame increment during setup. */
+typedef struct ActorMovement {
     u16 targetActor;
     u16 flags;
     s16 frameLimit;
     s16 elapsedFrames;
-    float f08, f0C, f10;
+    float progress;
+    float durationOrStep;
+    float speed;
     ScriptSpline *spline;
     float f18;
     AtelPosition start;
     AtelPosition target;
     float f34, f38, f3C, f40;
     float f44, f48;
-} ActorSlot; /* size 0x4C */
+} ActorMovement; /* size 0x4C */
 
-typedef struct ActorSlotB {
+typedef struct ActorRotation {
     u16 targetActor;
     u16 flags;
     s16 frameLimit;
     s16 elapsedFrames;
-    float f08, f0C;
-    float f10, f14, f18, f1C;
+    float progress;
+    float durationOrStep;
+    float speed, alternateSpeed, f18, f1C;
     AtelAngles target;
     AtelAngles delta;
     AtelAngles saved;
-} ActorSlotB; /* size 0x44 */
+} ActorRotation; /* size 0x44 */
 
 /* flag word of an Actor at 0x34 (DEBT(NAME): bit meanings unknown; fields named by bit position).
    Bit-field access is what the compiler output shows: "(x & ~mask) | (v << n)" inserts. */
@@ -1304,8 +1309,8 @@ typedef struct ActorBind {
     u16 bin;
     u16 controller;
     u8 pad42[2];
-    ActorSlot *movement;
-    ActorSlotB *rotation;
+    ActorMovement *movement;
+    ActorRotation *rotation;
 } ActorBind;
 
 typedef struct NodeQ { struct NodeQ *next; struct NodeQ *prev; } NodeQ; /* DEBT(NAME): doubly linked list node, next at 0 and prev at 4 */
@@ -1333,7 +1338,7 @@ typedef struct AtelSignal {
 
 /* Free nodes use the same first two words as a queued signal. */
 typedef union ObjPoolNode { NodeQ link; AtelSignal signal; } ObjPoolNode;
-typedef struct ObjPoolSlot { u16 id; u16 count; u8 flags; u8 pad5[3]; } ObjPoolSlot;
+typedef struct ObjPoolSlot { u16 id; u16 signalEntry; u8 flags; u8 pad5[3]; } ObjPoolSlot;
 typedef struct ObjExtraPool { ObjPoolSlot slot[8]; ObjPoolNode node[16]; } ObjExtraPool;
 /* Types 5 and 6 have two bindings and reuse the rest of the work area. */
 typedef union ActorWork {
@@ -1446,15 +1451,15 @@ typedef struct Actor {
     /* 0x3D8 */ ObjPoolNode signalNodes[16];
     /* 0x558 */ ActorState st558; /* position work of the other actor types */
     /* 0x5A8 */ u8 pad5A8[0x5B8 - 0x5A8];
-    /* 0x5B8 */ ActorSlot slot[9];
-    /* 0x864 */ ActorSlotB slotB[9];
+    /* 0x5B8 */ ActorMovement movements[9];
+    /* 0x864 */ ActorRotation rotations[9];
     /* 0xAC8 */ u8 padAC8[0xAE0 - 0xAC8];
     /* 0xAE0 */ int arrAE0[4]; /* DEBT(TYPE): length guessed from next member */
     /* 0xAF0 */ int wAF0;
     /* 0xAF4 */ ActorAttachments attachments;
-    /* 0xB10 */ s32 wB10;
+    /* 0xB10 */ s32 recoveryFlags;
     /* 0xB14 */ u16 attachmentMask;
-    /* 0xB16 */ s16 hB16;
+    /* 0xB16 */ u16 movementDelayFrames;
     /* 0xB18 */ struct ActorFp { u16 id; u16 h2; float x, y, z; } fp[4]; /* particles bound by AtelBindFp; id bit 15 = position set */
 } Actor;
 

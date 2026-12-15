@@ -1,10 +1,4 @@
 /* tu_078 0x145938-0x148660: low; ~Atel (config/tu_map.tsv) */
-#define func_00146B40 _hdr_func_00146B40
-#define func_00147A28 _hdr_func_00147A28
-#define func_00146180 _hdr_func_00146180
-#define func_00147290 _hdr_func_00147290
-#define Ch_SoundSetId _hdr_Ch_SoundSetId
-#define ChN_ReadSystemMGRPstart _hdr_ChN_ReadSystemMGRPstart
 #include "common.h"
 #include "ffx/q1.h"
 #include "ffx/r1.h"
@@ -12,16 +6,8 @@
 #include "ffx/q2.h"
 #include "ffx/s1.h"
 #include "ffx/g0.h"
-#undef func_00146B40
-#undef func_00147A28
-#undef func_00146180
-#undef func_00147290
-#undef Ch_SoundSetId
-#undef ChN_ReadSystemMGRPstart
 
 Chr *func_00102220(Chr *pool);
-void Ch_SoundSetId(Chr *, int);
-void ChN_ReadSystemMGRPstart(int, int);
 
 void func_00145938(void) {
     D_0058E3F8 = ATEL_END_DEFAULT;
@@ -493,7 +479,7 @@ void AtelEventRemoveForBattle(int v)
         }
         w->b33 &= ~4;
         w->flags34.b.f29 = 0;
-        w->wB10 &= ~1;
+        w->recoveryFlags &= ~1;
         w->wA0 = 0;
         if (w->ptr9C == 0) {
             continue;
@@ -815,8 +801,8 @@ void func_00147048(Actor *a, s32 arg1) {
         Ch_ClothReset(a->ptr9C);
         Ch_SetDirF(a->ptr9C, pos[8]);
         func_00110300(a->ptr9C, pos[13]);
-        Ch_SoundSetId(a->ptr9C, *((u8 *)a + 0xAF));
-        SndEventSetPcToActorFoot(*((u8 *)a + 0xAF), a->id);
+        Ch_SoundSetId(a->ptr9C, a->config.bytes.soundId);
+        SndEventSetPcToActorFoot(a->config.bytes.soundId, a->id);
         AtelRecoverFPFromBattle(a);
         if (a->hA8 == 3 && D_0058E431 == 0) {
             TkChPatchM160(a->ptr9C, 1);
@@ -836,7 +822,7 @@ void func_00147048(Actor *a, s32 arg1) {
                 }
             }
         }
-        *(s32 *)((u8 *)a + 0xB10) |= 1;
+        a->recoveryFlags |= 1;
         a->flags38.raw |= 1;
     }
 }
@@ -1007,7 +993,7 @@ again:
                 Ch_Vu1SetClipmode(a->attachments.bindings.parts.characters[i], a->attachments.clipFlags[i].mode);
             }
         }
-        if (!(a->flags34.w & 0x400000) && a->ptr9C != 0 && !(a->wB10 & 1)) {
+        if (!(a->flags34.w & 0x400000) && a->ptr9C != 0 && !(a->recoveryFlags & 1)) {
             func_00147048(a, 1);
         }
         *st = 13;

@@ -435,16 +435,16 @@ int AtelGetActorType(int id) {
 
 void func_00142B50(Actor *a, ActorBind *s, int n) {
     ActorState *st = AtelGetPosWorkAdrs(a);
-    ActorSlot *temp_v0;
-    ActorSlotB *temp_v1;
+    ActorMovement *temp_v0;
+    ActorRotation *temp_v1;
 
     if (a->hdr->type == 1) {
-        temp_v0 = &a->slot[n];
-        temp_v1 = &a->slotB[n];
+        temp_v0 = &a->movements[n];
+        temp_v1 = &a->rotations[n];
         s->movement = temp_v0;
         s->rotation = temp_v1;
-        temp_v0->f08 = 0.0f;
-        temp_v0->f0C = 0.0f;
+        temp_v0->progress = 0.0f;
+        temp_v0->durationOrStep = 0.0f;
         temp_v0->targetActor = 0;
         temp_v1->targetActor = 0;
         temp_v0->flags = 0;
@@ -470,16 +470,16 @@ void func_00142B50(Actor *a, ActorBind *s, int n) {
 }
 
 void func_00142C40(Actor *a, ActorBind *b, s32 n) {
-    ActorSlot *temp_3;
-    ActorSlotB *temp_4;
+    ActorMovement *temp_3;
+    ActorRotation *temp_4;
 
-    temp_3 = &a->slot[n];
-    temp_3->f10 = 0.0f;
+    temp_3 = &a->movements[n];
+    temp_3->speed = 0.0f;
     temp_3->f3C = 3.1415927f;
     temp_3->f40 = 3.1415927f;
-    temp_4 = &a->slotB[n];
-    temp_4->f10 = 0.049087387f;
-    temp_4->f14 = 0.049087387f;
+    temp_4 = &a->rotations[n];
+    temp_4->speed = 0.049087387f;
+    temp_4->alternateSpeed = 0.049087387f;
     temp_4->f18 = 0.049087387f;
     temp_3->frameLimit = 0x5A;
     temp_3->elapsedFrames = 0;

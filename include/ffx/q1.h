@@ -342,7 +342,7 @@ extern int D_0058E994;
    namespace-only records in that order. Each group uses a different prefix. */
 #define ATEL_ACTOR_BYTES ((int)sizeof(Actor))
 #define ATEL_BACKGROUND_BYTES ((int)offsetof(Actor, st558))
-#define ATEL_LINE_BYTES ((int)offsetof(Actor, slot))
+#define ATEL_LINE_BYTES ((int)offsetof(Actor, movements))
 #define ATEL_EVENT_LINE_BYTES ((int)(offsetof(Actor, work.compact.extraPool) + sizeof(ObjExtraPool *)))
 #define ATEL_NAMESPACE_BYTES ((int)offsetof(Actor, h30))
 
@@ -389,7 +389,7 @@ void func_0013B3F8(Actor *a, int i, float f);
 
 
 void func_0013B458(Actor *a, ScriptSpline *data);
-ActorSlot *func_0013BCC8(Actor *a);
+ActorMovement *func_0013BCC8(Actor *a);
 
 int func_0013AF90(int id);
 float func_0013B7B8(int id);
@@ -485,7 +485,7 @@ int func_0013D410(Actor *a, int idx, int v);
 void func_0013D6D8(Actor *a, ScriptCtx *ctx, int idx);
 void *func_0013D120(Actor *a, int idx, int n);
 
-void func_0013DA08(Actor *a, void *op); /* op is forwarded by func_00140468 and unused */
+void func_0013DA08(Actor *a, ActorBind *op); /* op is forwarded by func_00140468 and unused */
 
 void Ch_SetPos(Chr *chr, float x, float z);
 void AtelSetPos(Actor *a, int flag, float x, float z);
@@ -497,7 +497,7 @@ float func_00110288(Chr *chr);
 void func_0013E850(Actor *a);
 void func_0013E8A8(Actor *a);
 void func_0013E908(Actor *a);
-void func_0013E968(Actor *a, void *op);
+void func_0013E968(Actor *a, ActorBind *op);
 void func_0013EB88(Actor *a, float x, float y, float z);
 
 int AtelDecodeCommand(int id, int c);
@@ -553,7 +553,7 @@ void func_00143E78(Actor *a);
 
 
 /* DEBT(TYPE): callers use only the side effects; no return-value contract recovered. */
-void func_0013EF90(Actor *a, void *op, int id, ObjPoolSlot *entry);
+void func_0013EF90(Actor *a, ActorBind *op, int id, ObjPoolSlot *entry);
 
 void func_001430B0(int id, float *a, float *b, float *c);
 void func_00143608(int id, float x, float y, float z);

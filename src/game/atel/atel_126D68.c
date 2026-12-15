@@ -71,7 +71,6 @@ int func_00126EC8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     return func_00126DA0(a, op, ctx);
 }
 
-/* DEBT(TYPE): this caller passes the full unsigned byte to the legacy signed-byte interface. */
 s32 func_00126F20(Actor *actor, AtelOpState *op, ScriptCtx *script)
 {
     ActorState *state;
@@ -85,7 +84,7 @@ s32 func_00126F20(Actor *actor, AtelOpState *op, ScriptCtx *script)
     resource = AtelPopStackInteger(actor, script);
     actor->ptr9C = TkCh_Allocate2(resource, actor->id);
     TkChSetBattleChrNum(actor);
-    CALL_Ch_SoundSetId_U8(actor->ptr9C, actor->config.bytes.soundId);
+    Ch_SoundSetId(actor->ptr9C, actor->config.bytes.soundId);
     Ch_SetDirF(actor->ptr9C, state->f20);
     func_00110300(actor->ptr9C, state->f20);
     actor->hA8 = (u16) resource;
@@ -98,7 +97,7 @@ s32 func_00126F20(Actor *actor, AtelOpState *op, ScriptCtx *script)
             chr = actor->ptr9C;
             if (chr != 0)
             {
-                CALL_Ch_SoundSetId_U8(chr, actor->config.bytes.soundId);
+                Ch_SoundSetId(chr, actor->config.bytes.soundId);
             }
         }
         SndEventSetPcToActorFoot((s32) actor->config.bytes.soundId, (s32) actor->id);
@@ -210,7 +209,7 @@ s32 func_00127260(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
         characterEntry->character = character;
         elementEntry->value = elementId;
     }
-    CALL_Ch_SoundSetId_U8(characterEntry->character, 0xF);
+    Ch_SoundSetId(characterEntry->character, 0xF);
     if (characterEntry->character != 0) {
         TkCh_BindToElem(a->hA8, characterEntry->character, a->ptr9C, elementEntry->value, slot);
         Ch_SetGravMode(characterEntry->character, 0);

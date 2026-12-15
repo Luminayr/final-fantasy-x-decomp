@@ -7,29 +7,29 @@
 #include "ffx/u0.h"
 #include "ffx/v0.h"
 
-struct ActorSlot *func_0013BCC8(Actor *a);
+struct ActorMovement *func_0013BCC8(Actor *a);
 
 void func_00127970(Actor *a, void *op, ScriptCtx *ctx) {
-    ActorSlot *s = &a->slot[a->slotIdx];
+    ActorMovement *s = &a->movements[a->slotIdx];
     float x = AtelPopStackFloat(a, ctx);
     float y = AtelPopStackFloat(a, ctx);
 
-    s->f0C = x;
-    s->f08 = y;
+    s->durationOrStep = x;
+    s->progress = y;
 }
 
 float func_001279E0(Actor *a, AtelOpState *unused, ScriptCtx *ctx)
 {
-    ActorSlotB *info = func_0013C9C8(a, a->slotIdx)->rotation;
+    ActorRotation *info = func_0013C9C8(a, a->slotIdx)->rotation;
     float scale = AtelPopStackFloat(a, ctx);
     float offset = AtelPopStackFloat(a, ctx);
 
     if (scale > 0.0f) {
-        info->f0C = scale;
+        info->durationOrStep = scale;
     } else {
-        info->f0C = 1.0f;
+        info->durationOrStep = 1.0f;
     }
-    info->f08 = offset;
+    info->progress = offset;
     return offset;
 }
 
@@ -55,7 +55,7 @@ int func_00127B18(void) {
 }
 
 float func_00127B38(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
-    ActorSlot *s = &a->slot[a->slotIdx];
+    ActorMovement *s = &a->movements[a->slotIdx];
 
     return s->f18 = AtelPopStackFloat(a, ctx);
 }
@@ -64,7 +64,7 @@ int func_00127B78(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int p3 = AtelPopStackInteger(a, ctx);
     int p2 = AtelPopStackInteger(a, ctx);
     int p1 = AtelPopStackInteger(a, ctx);
-    ActorSlot *w = func_0013BCC8(a);
+    ActorMovement *w = func_0013BCC8(a);
 
     AtelSetMoveHokanMode(a, 0);
     switch (p2 & (int)0xFFFF007F) {
@@ -74,12 +74,12 @@ int func_00127B78(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
         w->start.y = st->y;
         w->start.z = st->z;
         w->f18 = 0.0f;
-        w->f08 = 0.0f;
+        w->progress = 0.0f;
         break;
     }
     case 5:
     case 6:
-        w->f08 = 0.0f;
+        w->progress = 0.0f;
         break;
     case 9: {
         float dy, h, t;
@@ -97,12 +97,12 @@ int func_00127B78(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
         }
         w->f34 = t;
         w->f18 = h;
-        w->f08 = 0.0f;
+        w->progress = 0.0f;
         break;
     }
     default:
-        if (w->f0C != 0.0f) {
-            w->f0C = 1.0f / w->f0C;
+        if (w->durationOrStep != 0.0f) {
+            w->durationOrStep = 1.0f / w->durationOrStep;
         }
         break;
     }
@@ -117,7 +117,7 @@ int func_00127D40(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int p3 = AtelPopStackInteger(a, ctx);
     int p2 = AtelPopStackInteger(a, ctx);
     int p1 = AtelPopStackInteger(a, ctx);
-    ActorSlotB *info = func_0013C9C8(a, a->slotIdx)->rotation;
+    ActorRotation *info = func_0013C9C8(a, a->slotIdx)->rotation;
 
     AtelSetMoveHokanMode(a, 0);
     switch (p2 & (int)0xFFFF001F) {
@@ -129,16 +129,16 @@ int func_00127D40(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
         if ((p2 & 0x400) && (float)v < 0.0f) {
             v = (int)((float)v + 6.2831854820251465f);
         }
-        info->f08 = 0.0f;
-        info->f0C = __builtin_fabsf((info->f10 * 0.8333333134651184f) / (float)v);
+        info->progress = 0.0f;
+        info->durationOrStep = __builtin_fabsf((info->speed * 0.8333333134651184f) / (float)v);
         break;
     }
     case 3:
     case 4:
         break;
     default:
-        if (info->f0C != 0.0f) {
-            info->f0C = 1.0f / info->f0C;
+        if (info->durationOrStep != 0.0f) {
+            info->durationOrStep = 1.0f / info->durationOrStep;
         }
         break;
     }
@@ -147,7 +147,7 @@ int func_00127D40(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 }
 
 int func_00127F08(Actor *a) {
-    return (a->slot[a->slotIdx].flags & 0x7F) ? 0 : 5;
+    return (a->movements[a->slotIdx].flags & 0x7F) ? 0 : 5;
 }
 
 int func_00127F30(Actor *a) {
@@ -209,7 +209,7 @@ int func_00128158(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 
 float func_001281B8(Actor *a) {
     ActorState *st = AtelGetPosWorkAdrs(a);
-    ActorSlot *s = &a->slot[a->slotIdx];
+    ActorMovement *s = &a->movements[a->slotIdx];
 
     return func_002D4520(st->x, st->z, s->target.x, s->target.z);
 }
@@ -227,7 +227,7 @@ float func_00128208(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 float func_00128288(Actor *a) {
     float outA, outB;
     ActorState *st = AtelGetPosWorkAdrs(a);
-    ActorSlot *s = &a->slot[a->slotIdx];
+    ActorMovement *s = &a->movements[a->slotIdx];
 
     func_002D45C0(&outA, &outB, st->x, st->y, st->z, s->target.x, s->target.y, s->target.z);
     return outB;
@@ -257,13 +257,13 @@ float func_001283D8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 }
 
 void func_00128428(Actor *a, void *op, ScriptCtx *ctx) {
-    ActorSlot *s = &a->slot[a->slotIdx];
+    ActorMovement *s = &a->movements[a->slotIdx];
 
     s->f44 = func_002D4338(AtelPopStackFloat(a, ctx));
 }
 
 void func_00128470(Actor *a, void *op, ScriptCtx *ctx) {
-    ActorSlot *s = &a->slot[a->slotIdx];
+    ActorMovement *s = &a->movements[a->slotIdx];
 
     s->f48 = func_002D4338(AtelPopStackFloat(a, ctx));
 }
@@ -271,7 +271,7 @@ void func_00128470(Actor *a, void *op, ScriptCtx *ctx) {
 float func_001284B8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     ActorState *st = AtelGetPosWorkAdrs(a);
     float v = func_002D4338(AtelPopStackFloat(a, ctx));
-    ActorSlotB *s = &a->slotB[a->slotIdx];
+    ActorRotation *s = &a->rotations[a->slotIdx];
 
     s->target.yaw = v;
     s->delta.yaw = func_002D4338(st->f34 - v);
@@ -281,7 +281,7 @@ float func_001284B8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 float func_00128540(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     ActorState *st = AtelGetPosWorkAdrs(a);
     float v = func_002D4338(AtelPopStackFloat(a, ctx));
-    ActorSlotB *s = &a->slotB[a->slotIdx];
+    ActorRotation *s = &a->rotations[a->slotIdx];
 
     s->target.pitch = v;
     s->delta.pitch = func_002D4338(st->f30 - v);
@@ -291,7 +291,7 @@ float func_00128540(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 float func_001285C8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     ActorState *st = AtelGetPosWorkAdrs(a);
     float v = func_002D4338(AtelPopStackFloat(a, ctx));
-    ActorSlotB *s = &a->slotB[a->slotIdx];
+    ActorRotation *s = &a->rotations[a->slotIdx];
 
     s->target.roll = v;
     s->delta.roll = func_002D4338(st->f38 - v);

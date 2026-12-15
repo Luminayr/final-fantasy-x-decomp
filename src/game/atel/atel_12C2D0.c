@@ -12,7 +12,7 @@ int func_0012C2D0(Actor *a) {
 }
 
 int func_0012C300(Actor *a) {
-    return (a->slot[a->slotIdx].flags & 0x7F) != 0;
+    return (a->movements[a->slotIdx].flags & 0x7F) != 0;
 }
 
 int func_0012C320(Actor *a, AtelOpState *op, ScriptCtx *ctx)
@@ -31,7 +31,7 @@ int func_0012C320(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 float func_0014D7E0(void);
 
 s32 func_0012C3B0(Actor *a) {
-    float f = a->slotB[a->slotIdx].delta.yaw;
+    float f = a->rotations[a->slotIdx].delta.yaw;
     s32 r = 0;
 
     if (f > 0.0f) {
@@ -54,7 +54,7 @@ float fabsf(float x);
 
 int func_0012C488(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     ActorState *s = AtelGetPosWorkAdrs(a);
-    ActorSlotB *slot = &a->slotB[a->slotIdx];
+    ActorRotation *slot = &a->rotations[a->slotIdx];
     int p1 = AtelPopStackInteger(a, ctx);
     int p2 = AtelPopStackInteger(a, ctx);
     int flags = AtelPopStackInteger(a, ctx);
@@ -88,7 +88,7 @@ int func_0012C488(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 
 int func_0012C610(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     ActorState *st = AtelGetPosWorkAdrs(a);
-    ActorSlotB *s = &a->slotB[a->slotIdx];
+    ActorRotation *s = &a->rotations[a->slotIdx];
     int v1 = AtelPopStackInteger(a, ctx);
     int v2 = AtelPopStackInteger(a, ctx);
     int v3 = AtelPopStackInteger(a, ctx);

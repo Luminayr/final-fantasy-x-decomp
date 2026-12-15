@@ -213,7 +213,7 @@ s32 func_00148CB0(s32 arg0, s32 arg1) {
     EvGameState *temp_17_2;
 
     temp_17_2 = AtelChangeCurrentCtrl(0);
-    temp_17 = (((struct { u8 _pad[0xAFC]; s32 a[1]; } *)(AtelGetBasicWork(arg0)))->a[arg1]);
+    temp_17 = AtelGetBasicWork(arg0)->attachments.bindings.parts.elementIds[arg1];
     AtelSetCurrentCtrl(temp_17_2);
     return temp_17;
 }

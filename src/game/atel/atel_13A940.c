@@ -354,11 +354,11 @@ float func_0013B2D8(ScrBlobQ *bin) {
 }
 
 int func_0013B2E0(Actor *a, int slot, int v) {
-    a->slot[slot].frameLimit = v;
+    a->movements[slot].frameLimit = v;
 }
 
 int func_0013B2F8(Actor *a, int slot, int v) {
-    a->slotB[slot].frameLimit = v;
+    a->rotations[slot].frameLimit = v;
 }
 
 Chr *AtelGetCharHandle(Actor *a) {
@@ -390,67 +390,67 @@ int func_0013B398(Actor *a, int v) {
 }
 
 void func_0013B3F8(Actor *a, int i, float f) {
-    a->slot[i].f38 = f;
+    a->movements[i].f38 = f;
 }
 
 void func_0013B410(Actor *a, float f) {
     int i;
 
     for (i = 8; i >= 0; i--) {
-        a->slot[i].f38 = f;
+        a->movements[i].f38 = f;
     }
 }
 
 void func_0013B440(Actor *a, float f) {
-    a->slot[a->slotIdx].f10 = f;
+    a->movements[a->slotIdx].speed = f;
 }
 
 void func_0013B458(Actor *a, ScriptSpline *data) {
-    a->slot[a->slotIdx].spline = data;
+    a->movements[a->slotIdx].spline = data;
 }
 
 void func_0013B470(Actor *a, float v) {
-    a->slot[a->slotIdx].f0C = v;
+    a->movements[a->slotIdx].durationOrStep = v;
 }
 
 void func_0013B488(Actor *a, float v) {
-    a->slot[a->slotIdx].f08 = v;
+    a->movements[a->slotIdx].progress = v;
 }
 
 void func_0013B4A0(Actor *a, float f) {
-    a->slot[a->slotIdx].f34 = f;
+    a->movements[a->slotIdx].f34 = f;
 }
 
 void func_0013B4B8(Actor *a, float f) {
     int i;
 
     for (i = 8; i >= 0; i--) {
-        a->slot[i].f10 = f;
+        a->movements[i].speed = f;
     }
 }
 
 float func_0013B4E8(Actor *a, int i, float v) {
-    return a->slot[i].f3C = v;
+    return a->movements[i].f3C = v;
 }
 
 float func_0013B500(Actor *a, int i, float v) {
-    return a->slot[i].f40 = v;
+    return a->movements[i].f40 = v;
 }
 
 float func_0013B518(Actor *a, int i, float v) {
-    return a->slotB[i].f10 = v;
+    return a->rotations[i].speed = v;
 }
 
 float func_0013B530(Actor *a, int i, float v) {
-    return a->slotB[i].f14 = v;
+    return a->rotations[i].alternateSpeed = v;
 }
 
 float func_0013B548(Actor *a, int i, float v) {
-    return a->slotB[i].f18 = v;
+    return a->rotations[i].f18 = v;
 }
 
 float func_0013B560(Actor *a, int i, float v) {
-    return a->slotB[i].f1C = v;
+    return a->rotations[i].f1C = v;
 }
 
 void func_0013B578(Actor *a, float f) {
@@ -650,13 +650,13 @@ void AtelSetPos3d(Actor *a, int flag, float x, float y, float z) {
     D_0058E3D8->flags.w |= 0x100000;
 }
 
-ActorSlot *func_0013BCC8(Actor *a) {
-    return &a->slot[a->slotIdx];
+ActorMovement *func_0013BCC8(Actor *a) {
+    return &a->movements[a->slotIdx];
 }
 
 void func_0013BCE0(Actor *a, float x, float y, float z) {
     ActorState *st = AtelGetPosWorkAdrs(a);
-    ActorSlot *s = &a->slot[a->slotIdx];
+    ActorMovement *s = &a->movements[a->slotIdx];
 
     s->target.x = x;
     s->target.y = y;
@@ -673,11 +673,11 @@ void func_0013BD60(Actor *a, float x, float z) {
 s32 func_0013BD70(Actor *actor, s32 slotIndex)
 {
     ActorBind *bind;
-    ActorSlot *destination;
+    ActorMovement *destination;
     s32 more;
     s32 selected;
     s32 i;
-    ActorSlot *source;
+    ActorMovement *source;
 
     selected = slotIndex;
     if (selected < 0)
@@ -690,7 +690,7 @@ s32 func_0013BD70(Actor *actor, s32 slotIndex)
         func_0013BE58(actor, selected);
     }
     i = 0;
-    destination = actor->slot;
+    destination = actor->movements;
     /* DEBT(ORDER): retain the loop condition as the returned completion status. */
     for (; (more = i < 9); i++)
     {
@@ -705,8 +705,8 @@ s32 func_0013BD70(Actor *actor, s32 slotIndex)
             destination->f38 = (float) source->f38;
             destination->f44 = source->f44;
             destination->f48 = source->f48;
-            destination->f08 = source->f08;
-            destination->f0C = source->f0C;
+            destination->progress = source->progress;
+            destination->durationOrStep = source->durationOrStep;
         }
         destination++;
     }
@@ -716,8 +716,8 @@ s32 func_0013BD70(Actor *actor, s32 slotIndex)
 s32 func_0013BE58(Actor *actor, s32 slotIndex)
 {
     ActorBind *bind;
-    ActorSlotB *destination;
-    ActorSlotB *source;
+    ActorRotation *destination;
+    ActorRotation *source;
     s32 more;
     s32 i;
     s32 selected;
@@ -728,7 +728,7 @@ s32 func_0013BE58(Actor *actor, s32 slotIndex)
         selected = (s32) actor->slotIdx;
     }
     i = 0;
-    destination = actor->slotB;
+    destination = actor->rotations;
     source = func_0013C9C8(actor, selected)->rotation;
     /* DEBT(ORDER): retain the loop condition as the returned completion status. */
     for (; (more = i < 9); i++)
@@ -744,8 +744,8 @@ s32 func_0013BE58(Actor *actor, s32 slotIndex)
             destination->delta.yaw = source->delta.yaw;
             destination->delta.pitch = source->delta.pitch;
             destination->delta.roll = source->delta.roll;
-            destination->f0C = source->f0C;
-            destination->f08 = source->f08;
+            destination->durationOrStep = source->durationOrStep;
+            destination->progress = source->progress;
         }
         destination++;
     }
@@ -753,10 +753,10 @@ s32 func_0013BE58(Actor *actor, s32 slotIndex)
 }
 
 void func_0013BF20(Actor *a, int n, int mask, int flags) {
-    ActorSlot *slot;
+    ActorMovement *slot;
     int i = 0;
 
-    func_0013C9C8(a, n)->movement = slot = &a->slot[n];
+    func_0013C9C8(a, n)->movement = slot = &a->movements[n];
     mask |= 1 << n;
     if (flags & 0x20) {
         n = 7;
@@ -776,10 +776,10 @@ void func_0013BF20(Actor *a, int n, int mask, int flags) {
 }
 
 void func_0013C000(Actor *a, int n, int mask, int flags) {
-    ActorSlotB *slot;
+    ActorRotation *slot;
     int i = 0;
 
-    func_0013C9C8(a, n)->rotation = slot = &a->slotB[n];
+    func_0013C9C8(a, n)->rotation = slot = &a->rotations[n];
     mask |= 1 << n;
     if (flags & 0x20) {
         n = 7;
@@ -800,22 +800,22 @@ void func_0013C000(Actor *a, int n, int mask, int flags) {
 
 void func_0013C0E0(Actor *a, int p, int q, int h) {
     func_0013C9C8(a, a->slotIdx);
-    a->slot[a->slotIdx].targetActor = h;
-    a->slot[a->slotIdx].flags = q;
-    a->slot[a->slotIdx].elapsedFrames = 0;
+    a->movements[a->slotIdx].targetActor = h;
+    a->movements[a->slotIdx].flags = q;
+    a->movements[a->slotIdx].elapsedFrames = 0;
     func_0013BF20(a, a->slotIdx, p, q);
 }
 
 void func_0013C170(Actor *a, int p, int q, int h) {
-    a->slotB[a->slotIdx].targetActor = h;
-    a->slotB[a->slotIdx].flags = q;
-    a->slotB[a->slotIdx].elapsedFrames = 0;
+    a->rotations[a->slotIdx].targetActor = h;
+    a->rotations[a->slotIdx].flags = q;
+    a->rotations[a->slotIdx].elapsedFrames = 0;
     func_0013C000(a, a->slotIdx, p, q);
 }
 
 int func_0013C1C0(Actor *a, int mask) {
     ActorState *st = AtelGetPosWorkAdrs(a);
-    ActorSlotB *b = func_0013C9C8(a, a->slotIdx)->rotation;
+    ActorRotation *b = func_0013C9C8(a, a->slotIdx)->rotation;
 
     if (mask & 1) {
         b->saved.yaw = st->f34;

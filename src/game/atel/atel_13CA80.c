@@ -1,16 +1,10 @@
 /* tu_074 0x13ca80-0x141ff0: low; ~Atel (config/tu_map.tsv) */
-#define func_00110270 _hdr_func_00110270
 #include "common.h"
-#define func_0013EF90 _hdr_func_0013EF90
-#define func_002D47E8 _hdr_func_002D47E8
 #include "ffx/q1.h"
-#undef func_0013EF90
 #include "ffx/r0.h"
 #include "ffx/u0.h"
 #include "ffx/s0.h"
 #include "ffx/v1.h"
-#undef func_002D47E8
-#undef func_00110270
 int func_002D47E8(float a, float b, float c, float d, float e, float f);
 void func_00110270(Chr *chr, float v);
 
@@ -586,7 +580,7 @@ void func_0013D9D0(float *out, ScriptSpline *path, float f) {
     func_002D5448(out, path->points, path->count, f);
 }
 
-void func_0013DA08(Actor *a, void *op)
+void func_0013DA08(Actor *a, ActorBind *op)
 {
     ActorState *st = AtelGetPosWorkAdrs(a);
     EvGameState *g;
@@ -623,7 +617,7 @@ float func_002D4798(int mode, float a, float b, float c);
 void func_0013DB38(Actor *a, ActorBind *op)
 {
     ActorState *st = AtelGetPosWorkAdrs(a);
-    ActorSlot *s = op->movement;
+    ActorMovement *s = op->movement;
     int flags = s->flags;
     float scale;
     float d[3];
@@ -678,7 +672,7 @@ void func_0013DB38(Actor *a, ActorBind *op)
         d[1] = s->target.y - st->y;
         d[2] = s->target.z - st->z;
         {
-            float spd = s->f10;
+            float spd = s->speed;
             float len = func_002D4290(func_002D4278(d[0], d[1], d[2]));
             float div = 10.0f;
             if (a->stateAA == 4 || a->stateAA == 5) {
@@ -700,7 +694,7 @@ void func_0013DB38(Actor *a, ActorBind *op)
         {
             float len = func_002D4290(func_002D4278(d[0], d[1], d[2]));
             float spd = st->f0C;
-            float maxSpd = s->f10;
+            float maxSpd = s->speed;
             float brake;
             spd += s->f34;
             brake = func_002D4290((s->f34 + s->f34) * len);
@@ -716,9 +710,9 @@ void func_0013DB38(Actor *a, ActorBind *op)
         break;
     case 7:
         {
-            float t = s->f08 / s->f0C;
+            float t = s->progress / s->durationOrStep;
             float u;
-            s->f08 += 1.0f;
+            s->progress += 1.0f;
             if (t < 0.0f) t = 0.0f;
             if (t > 1.0f) t = 1.0f;
             u = 1.0f - t;
@@ -731,8 +725,8 @@ void func_0013DB38(Actor *a, ActorBind *op)
     case 5:
     case 6:
         {
-            float t = s->f08 / s->f0C;
-            s->f08 += 1.0f;
+            float t = s->progress / s->durationOrStep;
+            s->progress += 1.0f;
             if (t < 0.0f) t = 0.0f;
             if (t > 1.0f) t = 1.0f;
             if (s->spline != 0) {
@@ -744,7 +738,7 @@ void func_0013DB38(Actor *a, ActorBind *op)
                 func_002D45C0(&st->f20, &st->f24, st->x, st->y, st->z, pos[0], pos[1], pos[2]);
                 st->f0C = func_002D4290(func_002D4278(pos[0] - st->x, pos[1] - st->y, pos[2] - st->z));
             } else {
-                s->f08 = s->f0C + 1.0f;
+                s->progress = s->durationOrStep + 1.0f;
                 st->f0C = 0.0f;
             }
         }
@@ -754,10 +748,10 @@ void func_0013DB38(Actor *a, ActorBind *op)
             float t;
             float u;
             float nx, ny, nz;
-            if (s->elapsedFrames >= *(u16 *)((u8 *)a + 0xB16)) {
-                s->f08 += 1.0f;
-                t = s->f08 / s->f0C;
-                if (s->f08 >= s->f0C) {
+            if (s->elapsedFrames >= a->movementDelayFrames) {
+                s->progress += 1.0f;
+                t = s->progress / s->durationOrStep;
+                if (s->progress >= s->durationOrStep) {
                     t = 1.0f;
                     s->flags |= 0x1000;
                 }
@@ -787,7 +781,7 @@ void func_0013DB38(Actor *a, ActorBind *op)
 void func_0013E150(Actor *a, void *op)
 {
     ActorState *st = AtelGetPosWorkAdrs(a);
-    ActorSlot *movement = ((ActorBind *)op)->movement;
+    ActorMovement *movement = ((ActorBind *)op)->movement;
     float scale = 1.0f;
     float ease = 1.0f;
     u16 flags;
@@ -796,7 +790,7 @@ void func_0013E150(Actor *a, void *op)
     float d0, d1, d2;
 
     op = ((ActorBind *)op)->rotation;
-#define s ((ActorSlotB *)op)
+#define s ((ActorRotation *)op)
     flags = s->flags;
     if (s->frameLimit > 0) {
         if (s->elapsedFrames < 0x7FFE) {
@@ -810,17 +804,17 @@ void func_0013E150(Actor *a, void *op)
         }
     }
     if (flags & 0x200) {
-        spd = s->f14;
+        spd = s->alternateSpeed;
     } else {
-        spd = s->f10;
+        spd = s->speed;
     }
     switch (flags & 0x1F) {
     case 0:
         break;
     case 2: {
-        float f = s->f08;
+        float f = s->progress;
         float u;
-        f += s->f0C;
+        f += s->durationOrStep;
         if (f < 0.0f) {
             f = 0.0f;
         }
@@ -830,7 +824,7 @@ void func_0013E150(Actor *a, void *op)
             }
             f = 1.0f;
         }
-        s->f08 = f;
+        s->progress = f;
         u = f - 0.5f;
         ease = (u * -4.0f * u + 1.0f) * 0.6f + 0.4f;
         if (ease < 0.0f) {
@@ -862,15 +856,15 @@ void func_0013E150(Actor *a, void *op)
             st->f34 = func_002D4798(mode, st->f34, s->target.yaw, spd * ease * scale);
             st->f30 = func_002D4798(mode, st->f30, s->target.pitch, s->f18 * ease * scale);
         } else {
-            st->f34 = func_002D4338(st->f34 + s->f10);
+            st->f34 = func_002D4338(st->f34 + s->speed);
             st->f30 = func_002D4338(st->f30 + s->f18);
             st->f38 = func_002D4338(st->f38 + s->f1C);
         }
         break;
     case 3: {
-        float f = s->f08 + 1.0f;
-        t = f / s->f0C;
-        s->f08 = f;
+        float f = s->progress + 1.0f;
+        t = f / s->durationOrStep;
+        s->progress = f;
         if (t < 0.0f) {
             t = 0.0f;
         }
@@ -929,9 +923,9 @@ void func_0013E150(Actor *a, void *op)
         break;
     }
     case 4: {
-        float f = s->f08 + 1.0f;
-        t = f / s->f0C;
-        s->f08 = f;
+        float f = s->progress + 1.0f;
+        t = f / s->durationOrStep;
+        s->progress = f;
         if (t < 0.0f) {
             t = 0.0f;
         }
@@ -1027,7 +1021,7 @@ void func_0013E908(Actor *a) {
     }
 }
 
-void func_0013E968(Actor *a, void *op) {
+void func_0013E968(Actor *a, ActorBind *op) {
     float f = AtelGetPosWorkAdrs(a)->f20;
 
     if (a->stateAA == 1 && a->ptr9C != 0) {
@@ -1037,7 +1031,7 @@ void func_0013E968(Actor *a, void *op) {
 
 void func_0013E9B8(Actor *a, ActorBind *op) {
     ActorState *st = AtelGetPosWorkAdrs(a);
-    ActorSlotB *s = op->rotation;
+    ActorRotation *s = op->rotation;
     float f = st->f34;
     u16 h2 = s->flags;
 
@@ -1049,7 +1043,7 @@ void func_0013E9B8(Actor *a, ActorBind *op) {
         goto done;
     case 3:
     case 4:
-        if (s->f08 > s->f0C && !(s->flags & 0x4000)) {
+        if (s->progress > s->durationOrStep && !(s->flags & 0x4000)) {
             s->flags &= 0x5000;
             func_0013BE58(a, -1);
         }
@@ -1075,7 +1069,7 @@ int func_0013EB20(Actor *a, int v) {
 }
 
 void func_0013EB88(Actor *a, float x, float y, float z) {
-    ActorSlotB *s = func_0013C9C8(a, a->slotIdx)->rotation;
+    ActorRotation *s = func_0013C9C8(a, a->slotIdx)->rotation;
     ActorState *st = AtelGetPosWorkAdrs(a);
     float out[2];
 
@@ -1109,7 +1103,7 @@ static inline unsigned int AtelMoveMode(u16 flags)
 void func_0013EC80(Actor *a, ActorBind *op_p)
 {
     ActorState *st = AtelGetPosWorkAdrs(a);
-    ActorSlot *s = op_p->movement;
+    ActorMovement *s = op_p->movement;
     float spd = 0.0f;
 
     if (s->flags != 0) {
@@ -1171,7 +1165,7 @@ void func_0013EC80(Actor *a, ActorBind *op_p)
         break;
     case 7:
     case 9:
-        if (s->f08 > s->f0C) {
+        if (s->progress > s->durationOrStep) {
             func_0013BD70(a, -1);
             s->flags = 0;
             st->x = s->target.x;
@@ -1181,7 +1175,7 @@ void func_0013EC80(Actor *a, ActorBind *op_p)
         break;
     case 5:
     case 6:
-        if (s->f08 > s->f0C) {
+        if (s->progress > s->durationOrStep) {
             func_0013BD70(a, -1);
             s->flags = 0;
             s->spline = 0;
@@ -1215,7 +1209,7 @@ void func_0013EC80(Actor *a, ActorBind *op_p)
 int func_002D5458(float *a, float *b, float *c, float *d);
 float func_002D5540(float *a, float *b, float *c, float *d);
 
-void func_0013EF90(Actor *a, void *op, int id, ObjPoolSlot *entry) {
+void func_0013EF90(Actor *a, ActorBind *op, int id, ObjPoolSlot *entry) {
     float v0[4];
     float v1[4];
     float v2[4];
@@ -1266,34 +1260,34 @@ void func_0013EF90(Actor *a, void *op, int id, ObjPoolSlot *entry) {
                     } else {
                         entry->flags = 0;
                     }
-                    func_0014B780(0xFFFF, a->id, 4, entry->count);
+                    func_0014B780(0xFFFF, a->id, 4, entry->signalEntry);
                 }
             }
         }
     }
 }
 
-void func_0013F1D8(Actor *a, void *op) {
+void func_0013F1D8(Actor *a, ActorBind *op) {
     ObjExtraPool *pool;
     ObjPoolSlot *entry;
-    u16 *flags;
+    u16 *signalEntries;
     int left;
-    u16 id, enabled, sentinel;
+    u16 id, signalEntry, sentinel;
 
     func_0013EF90(a, op, AtelGetPosWorkAdrs(a)->h28, 0);
     pool = a->work.compact.extraPool;
     if (pool) {
-        /* DEBT(ORDER): initialize the flag stream before the record cursor. */
+        /* DEBT(ORDER): initialize the signal entry stream before the record cursor. */
         sentinel = 0xFFFF;
-        flags = &pool->slot[0].count;
+        signalEntries = &pool->slot[0].signalEntry;
         entry = pool->slot;
         left = 7;
         do {
             id = entry->id;
-            enabled = *flags;
-            if (id != sentinel && enabled)
+            signalEntry = *signalEntries;
+            if (id != sentinel && signalEntry)
                 func_0013EF90(a, op, id, entry);
-            flags += 4;
+            signalEntries += sizeof(*entry) / sizeof(*signalEntries);
             left--;
             entry++;
         } while (left >= 0);
@@ -1302,7 +1296,7 @@ void func_0013F1D8(Actor *a, void *op) {
 
 float func_002D5AE8(float *a, float *b, float *c);
 
-void func_0013F288(Actor *a, void *op, Actor *target) {
+void func_0013F288(Actor *a, ActorBind *op, Actor *target) {
     float v0[4];
     float v1[4];
     float v2[4];
@@ -1390,7 +1384,7 @@ void func_0013F288(Actor *a, void *op, Actor *target) {
     }
 }
 
-int func_0013F6D8(Actor *a, void *op)
+int func_0013F6D8(Actor *a, ActorBind *op)
 {
     ActorState *st;
     float sx, sy, sz;
@@ -1527,7 +1521,7 @@ int func_0013F6D8(Actor *a, void *op)
     }
 }
 
-void func_0013FB40(Actor *a, void *op, Actor *target)
+void func_0013FB40(Actor *a, ActorBind *op, Actor *target)
 {
     ActorState *st;
     ActorState *st2;
@@ -1678,7 +1672,7 @@ void func_0013FB40(Actor *a, void *op, Actor *target)
 }
 
 float fabsf(float);
-int func_00140038(Actor *a, void *op, Actor *a2)
+int func_00140038(Actor *a, ActorBind *op, Actor *a2)
 {
     int ret = 0;
     ActorState *st = AtelGetPosWorkAdrs(a);
@@ -1762,7 +1756,7 @@ int func_00140038(Actor *a, void *op, Actor *a2)
     return ret;
 }
 
-void func_001402F8(Actor *a, void *op)
+void func_001402F8(Actor *a, ActorBind *op)
 {
     ActorBind *bind;
     ActorState *st;
@@ -2011,7 +2005,7 @@ extern int D_0030B8C8[];
 int MsBattleCheck(void);
 int func_0013CA30(Actor *a, int n);
 int func_0013B008(int id);
-int func_00143FB8(Actor *a, int x, int y);
+int func_00143FB8(Actor *a, int id, int signalEntry);
 
 int func_00140B48(Actor *a, int mode, int cbFlag)
 {

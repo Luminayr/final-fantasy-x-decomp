@@ -113,8 +113,6 @@ s32 func_002DDE58(void);
 void func_00124D70(int a);
 
 
-/* DEBT(TYPE): preserve the unsigned argument view used by func_00126F20. */
-#define CALL_Ch_SoundSetId_U8 ((void (*)(Chr *, int))Ch_SoundSetId)
 
 /* DEBT(TYPE): preserve the integer-result declaration view used by this legacy caller. */
 #define CALL_func_002ED0E0_INT ((int (*)(void *, u32))func_002ED0E0)

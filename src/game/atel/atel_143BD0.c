@@ -125,7 +125,7 @@ void func_00143E78(Actor *a)
             if (pool != 0) {
                 for (index = 0; index < 8; index++) {
                     pool->slot[index].id = 0xFFFF;
-                    pool->slot[index].count = 0;
+                    pool->slot[index].signalEntry = 0;
                     pool->slot[index].flags = 3;
                 }
             }
@@ -138,25 +138,25 @@ int func_00143ED8(Actor *a, int id)
     int type = a->hdr->type;
     int res = -1;
     ObjExtraPool *pool;
-    u16 *p90;
+    AtelSignal *signal;
     int i;
 
     if (type < 7) {
         if (type >= 5) {
             pool = a->work.compact.extraPool;
-            p90 = *(u16 **)((u8 *)a + 0x90);
-            if (pool != 0 && p90 != 0) {
-                u16 cnt = p90[4];
+            signal = a->activeSignal;
+            if (pool != 0 && signal != 0) {
+                u16 signalEntry = signal->entry;
                 if (id >= 0) {
                     for (i = 0; i < 8; i++) {
-                        if (pool->slot[i].count == cnt && pool->slot[i].id == id) {
+                        if (pool->slot[i].signalEntry == signalEntry && pool->slot[i].id == id) {
                             res = pool->slot[i].flags;
                             break;
                         }
                     }
                 } else {
                     for (i = 0; i < 8; i++) {
-                        if (pool->slot[i].count == cnt) {
+                        if (pool->slot[i].signalEntry == signalEntry) {
                             res = pool->slot[i].flags;
                             break;
                         }
@@ -171,7 +171,7 @@ int func_00143ED8(Actor *a, int id)
     return res;
 }
 
-int func_00143FB8(Actor *a, int id, int count)
+int func_00143FB8(Actor *a, int id, int signalEntry)
 {
     int type = a->hdr->type;
     int idx = -1;
@@ -189,14 +189,14 @@ int func_00143FB8(Actor *a, int id, int count)
                 }
                 if (idx < 0) {
                     for (i = 0; i < 8; i++) {
-                        if (pool->slot[i].id == 0xFFFF || pool->slot[i].count == 0) {
+                        if (pool->slot[i].id == 0xFFFF || pool->slot[i].signalEntry == 0) {
                             idx = i;
                         }
                     }
                 }
                 if (idx >= 0) {
                     pool->slot[idx].id = id;
-                    pool->slot[idx].count = count;
+                    pool->slot[idx].signalEntry = signalEntry;
                     pool->slot[idx].flags = 3;
                 }
             }
@@ -454,7 +454,7 @@ void AtelInitBasicWork(AtelBasicInitInfo *arg, int clearMyWork)
             pos->f40 = 2.0f;
             pos->f48 = 1.5f;
             pos->f1C = 5.0f;
-            a->hB16 = 10;
+            a->movementDelayFrames = 10;
             for (i = 3; i >= 0; i--) {
                 a->arrAE0[i] = 0;
             }
@@ -873,7 +873,7 @@ void AtelUcOn(void)
                 } else {
                     ok = (a->flags34.u >> 9) & 1;
                 }
-                if (a->stateAA == 1 && *(u32 *)((u8 *)a + 0x40) != 0xFFFFFFFFL && ok) {
+                if (a->stateAA == 1 && a->w40 != 0xFFFFFFFFL && ok) {
                     a->flags34.b.b5 = 1;
                     if (a->id == D_0058E3D8->controlledActorId && a->ptr9C) {
                         Sg_SetPlayer((s32)a->ptr9C);

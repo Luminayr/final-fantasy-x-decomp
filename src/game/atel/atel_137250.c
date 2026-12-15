@@ -52,7 +52,7 @@ int func_001373A0(void) {
 
 int func_001373F0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     ActorState *st = AtelGetPosWorkAdrs(a);
-    ActorSlotB *s = &a->slotB[a->slotIdx];
+    ActorRotation *s = &a->rotations[a->slotIdx];
     int x = AtelPopStackInteger(a, ctx);
     int y = AtelPopStackInteger(a, ctx);
     int flags = AtelPopStackInteger(a, ctx);

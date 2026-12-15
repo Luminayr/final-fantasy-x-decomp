@@ -74,7 +74,7 @@ int func_0012C948(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 }
 
 void func_0012C9B8(Actor *a, void *op, ScriptCtx *ctx) {
-    a->hB16 = AtelPopStackInteger(a, ctx);
+    a->movementDelayFrames = AtelPopStackInteger(a, ctx);
 }
 
 void func_0012C9E8(Actor *a, void *op, ScriptCtx *ctx) {

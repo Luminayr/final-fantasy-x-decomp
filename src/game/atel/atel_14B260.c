@@ -1,5 +1,4 @@
 /* tu_081 0x14b260-0x14c3a8: low; ~Atel (config/tu_map.tsv) */
-#define TkRefreshHDD _hdr_TkRefreshHDD
 #define SndMusicStop _hdr_SndMusicStop
 #define SndMusicClear _hdr_SndMusicClear
 #include "common.h"
@@ -8,7 +7,6 @@
 #include "ffx/u0.h"
 #include "ffx/g0.h"
 #include "ffx/s1.h"
-#undef TkRefreshHDD
 #undef SndMusicStop
 #undef SndMusicClear
 

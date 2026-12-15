@@ -1,6 +1,4 @@
 /* tu_060 0x12f740-0x135510: low; unk_12F740 (config/tu_map.tsv) */
-#define func_00133BB8 _hdr_func_00133BB8
-#define func_0012FE90 _hdr_func_0012FE90
 #include "common.h"
 #include "ffx/q0.h"
 #include "ffx/r0.h"
@@ -8,8 +6,6 @@
 #include "ffx/v0.h"
 #include "ffx/q1.h"
 #include "ffx/s0.h"
-#undef func_00133BB8
-#undef func_0012FE90
 
 int func_0012F740(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int on = AtelPopStackInteger(a, ctx) != 0;
