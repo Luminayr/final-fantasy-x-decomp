@@ -251,11 +251,11 @@ int MsRegSEfade(int a, u32 key, int c)
 void func_001E0328(void) {
     int i;
     for (i = 0; i < 8; i++) {
-        MsStructClear(&D_00662EF0[i], 0x1C);
+        MsStructClear(&D_00662EF0[i], sizeof(D_00662EF0[i]));
     }
 }
 
-W5Bits *func_001E0378(int i) {
+SphereGridBonuses *func_001E0378(int i) {
     if ((u32)i >= 8) {
         return 0;
     }
@@ -264,12 +264,12 @@ W5Bits *func_001E0378(int i) {
 
 void func_001E03A0(int a, int v)
 {
-    W5Bits *b;
+    SphereGridBonuses *b;
 
     if ((v >> 12) == 3) {
         v &= 0xFFF;
         b = func_001E0378(a);
-        b->bits[v / 16] |= 1 << (v & 0xF);
+        b->commandBits[v / 16] |= 1 << (v & 0xF);
     }
 }
 

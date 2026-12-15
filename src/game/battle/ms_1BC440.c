@@ -1070,10 +1070,7 @@ typedef struct { u16 h0; u16 h2; u8 b4[7]; } SspMin;     /* D_003172F0.p78 entry
 typedef struct { u8 pad0[0x55]; u8 b55; u16 h56; u8 pad58[0xA]; u16 h62[3]; } SspAbil; /* D_003172F0.p74 entry (auto ability) */
 typedef struct { s32 w0; s32 w4; s32 count; } SspMenu;   /* D_0031D1DC; count is D_0031D1E4 (MsGetSaveBattleCount) */
 
-/* DEBT(TYPE): the stat block is 14 ints here (U2Stats names the first 10) */
-typedef union { U2Stats s; int v[14]; } SspStats;
-
-W5Bits *MsGetChrAbilityMap(int i, U2Stats *out);
+SphereGridBonuses *MsGetChrAbilityMap(int i, PartyStatBlock *out);
 
 /* DEBT(FAKE): MsGetSaveMenu() is defined after MsSetSaveParam in this unit, so it cannot be inlined from there; the
  * original read the battle count through an inlined accessor of this shape (the %hi part of the address is kept in
@@ -1082,44 +1079,44 @@ static inline void *MsGetSaveMenuInl(void) { return &D_0031D1DC; }
 
 void MsSetSaveParam(int id)
 {
-    SspStats a;
-    int pct[14];
-    SspStats st;
+    PartyStatBlock a;
+    PartyStatBlock pct;
+    PartyStatBlock st;
     PartySlot *p = &D_0031EA9C[id];
     int i = 0, j = 0, k = 0; /* DEBT(FAKE): dead initialisers; they only size the gcse hash table (spill slot order) */
     int max;
 
     for (i = 0; i < 14; i++) {
-        a.v[i] = 0;
-        pct[i] = 0;
+        a.values[i] = 0;
+        pct.values[i] = 0;
     }
     if (id >= 8) {
         SspRate *e = MsGetExcelData(id, D_003172F0.p68, 0);
         int sum;
         int n;
 
-        MsGetChrAbilityMap(1, &st.s);
-        st.s.w20 = MsCheckRange(st.s.w20, 0, 9999);
-        st.s.w24 = MsCheckRange(st.s.w24, 0, 999);
-        st.s.b[0] = MsCheckRange(st.s.b[0], 1, 255);
-        st.s.b[1] = MsCheckRange(st.s.b[1], 1, 255);
-        st.s.b[2] = MsCheckRange(st.s.b[2], 1, 255);
-        st.s.b[3] = MsCheckRange(st.s.b[3], 1, 255);
-        st.s.b[4] = MsCheckRange(st.s.b[4], 1, 255);
-        st.s.b[5] = MsCheckRange(st.s.b[5], 1, 255);
-        st.s.b[6] = MsCheckRange(st.s.b[6], 0, 255);
-        st.s.b[7] = MsCheckRange(st.s.b[7], 1, 255);
-        sum = st.s.b[0] + st.s.b[1] + st.s.b[2] + st.s.b[3] + st.s.b[4] + st.s.b[6] + st.s.b[7] + st.s.w20 / 100 + st.s.w24 / 10;
-        a.v[8] = sum * e->b18[0] + st.s.w20 * e->b18[1] / 100;
-        a.v[9] = sum * e->b18[2] / 10 + st.s.w24 * e->b18[3] / 100;
-        a.v[0] = sum / e->b18[4] + st.s.b[0] * e->b18[5] / 10;
-        a.v[1] = sum / e->b18[6] + st.s.b[1] * e->b18[7] / 10;
-        a.v[2] = sum / e->b18[8] + st.s.b[2] * e->b18[9] / 10;
-        a.v[3] = sum / e->b18[10] + st.s.b[3] * e->b18[11] / 10;
-        a.v[4] = sum / e->b18[12] + st.s.b[4] * e->b18[13] / 10;
-        a.v[5] = st.s.b[5];
-        a.v[6] = sum / e->b18[14] + st.s.b[6] * e->b18[15] / 10;
-        a.v[7] = sum / e->b18[16] + st.s.b[7] * e->b18[17] / 10;
+        MsGetChrAbilityMap(1, &st);
+        st.fields.maxHp = MsCheckRange(st.fields.maxHp, 0, 9999);
+        st.fields.maxMp = MsCheckRange(st.fields.maxMp, 0, 999);
+        st.fields.stats[0] = MsCheckRange(st.fields.stats[0], 1, 255);
+        st.fields.stats[1] = MsCheckRange(st.fields.stats[1], 1, 255);
+        st.fields.stats[2] = MsCheckRange(st.fields.stats[2], 1, 255);
+        st.fields.stats[3] = MsCheckRange(st.fields.stats[3], 1, 255);
+        st.fields.stats[4] = MsCheckRange(st.fields.stats[4], 1, 255);
+        st.fields.stats[5] = MsCheckRange(st.fields.stats[5], 1, 255);
+        st.fields.stats[6] = MsCheckRange(st.fields.stats[6], 0, 255);
+        st.fields.stats[7] = MsCheckRange(st.fields.stats[7], 1, 255);
+        sum = st.fields.stats[0] + st.fields.stats[1] + st.fields.stats[2] + st.fields.stats[3] + st.fields.stats[4] + st.fields.stats[6] + st.fields.stats[7] + st.fields.maxHp / 100 + st.fields.maxMp / 10;
+        a.fields.maxHp = sum * e->b18[0] + st.fields.maxHp * e->b18[1] / 100;
+        a.fields.maxMp = sum * e->b18[2] / 10 + st.fields.maxMp * e->b18[3] / 100;
+        a.fields.stats[0] = sum / e->b18[4] + st.fields.stats[0] * e->b18[5] / 10;
+        a.fields.stats[1] = sum / e->b18[6] + st.fields.stats[1] * e->b18[7] / 10;
+        a.fields.stats[2] = sum / e->b18[8] + st.fields.stats[2] * e->b18[9] / 10;
+        a.fields.stats[3] = sum / e->b18[10] + st.fields.stats[3] * e->b18[11] / 10;
+        a.fields.stats[4] = sum / e->b18[12] + st.fields.stats[4] * e->b18[13] / 10;
+        a.fields.stats[5] = st.fields.stats[5];
+        a.fields.stats[6] = sum / e->b18[14] + st.fields.stats[6] * e->b18[15] / 10;
+        a.fields.stats[7] = sum / e->b18[16] + st.fields.stats[7] * e->b18[17] / 10;
         n = (u32)((SspMenu *)MsGetSaveMenuInl())->count / 30;
         if (n > 0) {
             SspMin *q;
@@ -1128,32 +1125,32 @@ void MsSetSaveParam(int id)
                 n = 20;
             }
             q = MsGetExcelData((n - 1) * 10 + id - 8, D_003172F0.p78, 0);
-            if (a.v[8] < q->h0) a.v[8] = q->h0;
-            if (a.v[9] < q->h2) a.v[9] = q->h2;
-            if (a.v[0] < q->b4[0]) a.v[0] = q->b4[0];
-            if (a.v[1] < q->b4[1]) a.v[1] = q->b4[1];
-            if (a.v[2] < q->b4[2]) a.v[2] = q->b4[2];
-            if (a.v[3] < q->b4[3]) a.v[3] = q->b4[3];
-            if (a.v[7] < q->b4[4]) a.v[7] = q->b4[4];
-            if (a.v[6] < q->b4[5]) a.v[6] = q->b4[5];
-            if (a.v[4] < q->b4[6]) a.v[4] = q->b4[6];
+            if (a.fields.maxHp < q->h0) a.fields.maxHp = q->h0;
+            if (a.fields.maxMp < q->h2) a.fields.maxMp = q->h2;
+            if (a.fields.stats[0] < q->b4[0]) a.fields.stats[0] = q->b4[0];
+            if (a.fields.stats[1] < q->b4[1]) a.fields.stats[1] = q->b4[1];
+            if (a.fields.stats[2] < q->b4[2]) a.fields.stats[2] = q->b4[2];
+            if (a.fields.stats[3] < q->b4[3]) a.fields.stats[3] = q->b4[3];
+            if (a.fields.stats[7] < q->b4[4]) a.fields.stats[7] = q->b4[4];
+            if (a.fields.stats[6] < q->b4[5]) a.fields.stats[6] = q->b4[5];
+            if (a.fields.stats[4] < q->b4[6]) a.fields.stats[4] = q->b4[6];
         }
-        a.v[8] += p->f04;
-        a.v[9] += p->f08;
-        a.v[0] += p->f0C[0];
-        a.v[1] += p->f0C[1];
-        a.v[2] += p->f0C[2];
-        a.v[3] += p->f0C[3];
-        a.v[4] += p->f0C[4];
-        a.v[5] += p->f0C[5];
-        a.v[6] += p->f0C[6];
-        a.v[7] += p->f0C[7];
+        a.fields.maxHp += p->f04;
+        a.fields.maxMp += p->f08;
+        a.fields.stats[0] += p->f0C[0];
+        a.fields.stats[1] += p->f0C[1];
+        a.fields.stats[2] += p->f0C[2];
+        a.fields.stats[3] += p->f0C[3];
+        a.fields.stats[4] += p->f0C[4];
+        a.fields.stats[5] += p->f0C[5];
+        a.fields.stats[6] += p->f0C[6];
+        a.fields.stats[7] += p->f0C[7];
     } else {
-        W5Bits *w = MsGetChrAbilityMap(id, &a.s);
+        SphereGridBonuses *w = MsGetChrAbilityMap(id, &a);
 
         if (w != 0) {
             for (i = 0; i < 6; i++) {
-                p->h3E[i] |= w->bits[i];
+                p->h3E[i] |= w->commandBits[i];
             }
         }
     }
@@ -1193,7 +1190,7 @@ void MsSetSaveParam(int id)
                     v = g->b55;
                     for (k = 0; k < 14; k++) {
                         if ((bits >> k) & 1) {
-                            pct[k] += v;
+                            pct.values[k] += v;
                         }
                     }
                 }
@@ -1201,32 +1198,32 @@ void MsSetSaveParam(int id)
         }
     }
     for (k = 0; k < 14; k++) {
-        if (pct[k] != 0) {
-            a.v[k] += a.v[k] * pct[k] / 100;
+        if (pct.values[k] != 0) {
+            a.values[k] += a.values[k] * pct.values[k] / 100;
         }
     }
-    ((BattleDamagePercent *)D_0031F988)[id].physicalBoost = pct[10];
-    ((BattleDamagePercent *)D_0031F988)[id].magicBoost = pct[11];
-    ((BattleDamagePercent *)D_0031F988)[id].physicalReduction = pct[12];
-    ((BattleDamagePercent *)D_0031F988)[id].magicReduction = pct[13];
+    ((BattleDamagePercent *)D_0031F988)[id].physicalBoost = pct.fields.physicalBoost;
+    ((BattleDamagePercent *)D_0031F988)[id].magicBoost = pct.fields.magicBoost;
+    ((BattleDamagePercent *)D_0031F988)[id].physicalReduction = pct.fields.physicalReduction;
+    ((BattleDamagePercent *)D_0031F988)[id].magicReduction = pct.fields.magicReduction;
     max = 9999;
     if ((p->h4C >> 9) & 1) {
         max = 99999;
     }
-    p->v24 = MsCheckRange(a.v[8], 0, max);
+    p->v24 = MsCheckRange(a.fields.maxHp, 0, max);
     max = 999;
     if ((p->h4C >> 10) & 1) {
         max = 9999;
     }
-    p->v28 = MsCheckRange(a.v[9], 0, max);
-    ((u8 *)p)[0x2F] = MsCheckRange(a.v[0], 1, 255);
-    ((u8 *)p)[0x30] = MsCheckRange(a.v[1], 1, 255);
-    ((u8 *)p)[0x31] = MsCheckRange(a.v[2], 1, 255);
-    ((u8 *)p)[0x32] = MsCheckRange(a.v[3], 1, 255);
-    ((u8 *)p)[0x33] = MsCheckRange(a.v[4], 1, 255);
-    ((u8 *)p)[0x34] = MsCheckRange(a.v[5], 1, 255);
-    ((u8 *)p)[0x35] = MsCheckRange(a.v[6], 0, 255);
-    ((u8 *)p)[0x36] = MsCheckRange(a.v[7], 1, 255);
+    p->v28 = MsCheckRange(a.fields.maxMp, 0, max);
+    p->stats[0] = MsCheckRange(a.fields.stats[0], 1, 255);
+    p->stats[1] = MsCheckRange(a.fields.stats[1], 1, 255);
+    p->stats[2] = MsCheckRange(a.fields.stats[2], 1, 255);
+    p->stats[3] = MsCheckRange(a.fields.stats[3], 1, 255);
+    p->stats[4] = MsCheckRange(a.fields.stats[4], 1, 255);
+    p->stats[5] = MsCheckRange(a.fields.stats[5], 1, 255);
+    p->stats[6] = MsCheckRange(a.fields.stats[6], 0, 255);
+    p->stats[7] = MsCheckRange(a.fields.stats[7], 1, 255);
     p->v1C = MsCheckRange(p->v1C, 0, p->v24);
     p->v20 = MsCheckRange(p->v20, 0, p->v28);
     if (MsGetSavePlyJoin(id) != 0 && ((p->h4E >> 1) & 1)) {
@@ -1235,43 +1232,43 @@ void MsSetSaveParam(int id)
 }
 
 
-W5Bits *MsGetChrAbilityMap(int i, U2Stats *out) {
+SphereGridBonuses *MsGetChrAbilityMap(int i, PartyStatBlock *out) {
     PartySlot *p = &D_0031EA9C[i];
-    W5Bits *e = func_001E0378(i);
+    SphereGridBonuses *e = func_001E0378(i);
     s32 w20 = p->f04;
     s32 w24;
     u8 b0, b1, b2, b3, b4, b5, b6, b7;
 
-    out->w20 = w20;
+    out->fields.maxHp = w20;
     w24 = p->f08;
-    out->w24 = w24;
+    out->fields.maxMp = w24;
     b0 = p->f0C[0];
-    out->b[0] = b0;
+    out->fields.stats[0] = b0;
     b1 = p->f0C[1];
-    out->b[1] = b1;
+    out->fields.stats[1] = b1;
     b2 = p->f0C[2];
-    out->b[2] = b2;
+    out->fields.stats[2] = b2;
     b3 = p->f0C[3];
-    out->b[3] = b3;
+    out->fields.stats[3] = b3;
     b4 = p->f0C[4];
-    out->b[4] = b4;
+    out->fields.stats[4] = b4;
     b5 = p->f0C[5];
-    out->b[5] = b5;
+    out->fields.stats[5] = b5;
     b6 = p->f0C[6];
-    out->b[6] = b6;
+    out->fields.stats[6] = b6;
     b7 = p->f0C[7];
-    out->b[7] = b7;
+    out->fields.stats[7] = b7;
     if (e != 0) {
-        out->w20 = e->w0 * 50 + w20;
-        out->w24 = w24 + e->w4 * 5;
-        out->b[0] = b0 + e->b8[0];
-        out->b[1] = b1 + e->b8[1];
-        out->b[2] = b2 + e->b8[2];
-        out->b[3] = b3 + e->b8[3];
-        out->b[4] = b4 + e->b8[4];
-        out->b[5] = b5 + e->b8[5];
-        out->b[6] = b6 + e->b8[6];
-        out->b[7] = b7 + e->b8[7];
+        out->fields.maxHp = e->hpUnits * 50 + w20;
+        out->fields.maxMp = w24 + e->mpUnits * 5;
+        out->fields.stats[0] = b0 + e->stats[0];
+        out->fields.stats[1] = b1 + e->stats[1];
+        out->fields.stats[2] = b2 + e->stats[2];
+        out->fields.stats[3] = b3 + e->stats[3];
+        out->fields.stats[4] = b4 + e->stats[4];
+        out->fields.stats[5] = b5 + e->stats[5];
+        out->fields.stats[6] = b6 + e->stats[6];
+        out->fields.stats[7] = b7 + e->stats[7];
     }
     return e;
 }

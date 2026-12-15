@@ -2741,9 +2741,8 @@ typedef struct PartySlot {
     u8 flags2C;
     u8 f2D;
     u8 f2E;
-    u8 pad2F[2];
-    u8 b31;
-    u8 pad32[6];
+    u8 stats[8];
+    u8 pad37;
     u8 b38;
     u8 b39;
     u8 b3A;
@@ -3189,14 +3188,6 @@ typedef struct BattleFieldEntry {
     u8 name[8];
 } BattleFieldEntry;
 
-/* Event list handed to MsCheckSummon: page selector at +2, then pages of 8 event ids from +8. DEBT(NAME) */
-typedef struct EvList {
-    u8 pad0[2];
-    u8 page;
-    u8 pad3[5];
-    u16 ev[4][8];
-} EvList;
-
 /* Queued command of the ring at D_003172F0.f2044 (see MsMessageCueProcess). */
 typedef struct CmdEnt {
     u8 op;
@@ -3466,7 +3457,13 @@ typedef struct BattleRewards {
 
 typedef struct W5OffTbl { u16 count; u16 off[1]; } W5OffTbl;
 
-typedef struct W5Bits { s32 w0; s32 w4; u8 b8[8]; u16 bits[6]; } W5Bits; /* 0x1C bytes, array at D_00662EF0 */ /* w0/w4/b8: stat bonuses added by MsGetChrAbilityMap */
+/* Sphere Grid bonuses accumulated from activated nodes. */
+typedef struct SphereGridBonuses {
+    s32 hpUnits; /* 50 HP each */
+    s32 mpUnits; /* 5 MP each */
+    u8 stats[8];
+    u16 commandBits[6];
+} SphereGridBonuses;
 
 
 typedef struct W5Msg { u8 pad0[4]; s16 h4; s16 h6; } W5Msg;

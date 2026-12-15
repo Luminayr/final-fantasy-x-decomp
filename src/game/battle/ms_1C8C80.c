@@ -1229,7 +1229,6 @@ extern int MsSetRikkuLimit(int, BtlChr *, BattleCommand *);
 extern int MsCheckRikkuLimit(int, BtlChr *, BattleCommand *);
 extern void func_001D9E70(int);
 extern void func_001B8728(void);
-extern int MsCheckSummon(int, BtlChr *, int, BattleCommand *);
 extern int MsCalcMagic(BattleCommand *, int);
 extern int MsActionTarget(int mask, int v, int unused2, int unused3, int w, int mode);
 extern void MsDefenseStartProcess(void);
@@ -1393,9 +1392,9 @@ int func_001CAD60(void)
                                 if (e->actionCount == 0) {
                                     ((s8 *)c)[0xAB4] = ret;
                                     if (kind == 0) {
-                                        MsActionRequest(id, 0xFF, 0, 1, 0, (void *)e);
+                                        MsActionRequest(id, 0xFF, 0, 1, 0, e);
                                     } else {
-                                        MsActionRequest(id, 0xFF, 3, 1, kind, (void *)e);
+                                        MsActionRequest(id, 0xFF, 3, 1, kind, e);
                                     }
                                 } else if (((u8 *)e)[2] == 0) {
                                     ((s8 *)c)[0xAB4] = 0;

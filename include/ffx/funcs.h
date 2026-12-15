@@ -2199,7 +2199,7 @@ int func_001DE468(SaveEquipment *r);
 void MsSEPchrClear(BtlChr *c, int v);
 int func_001DFFA0(int id, int b);
 int MsRegSEplay(int id, u32 key);
-W5Bits *func_001E0378(int a);
+SphereGridBonuses *func_001E0378(int a);
 void func_001E0BF0(int id, int a, int b);
 int MsRegMotionRead(int a); /* callee asm reads no argument register (unused parameter); C callers c_1E6F08.c:93 pass 1 */
 W5Msg *func_001E1FD0(int a);

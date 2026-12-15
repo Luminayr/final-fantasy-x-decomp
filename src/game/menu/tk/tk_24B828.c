@@ -739,7 +739,7 @@ int func_0024CF48(int id, int idx, int flag) {
         v = t->b2A * 50;
         break;
     case 7:
-        v = ((MsGetSavePlayerPtr(idx)->b31 + t->b2A) >> 1) * t->b2A;
+        v = ((MsGetSavePlayerPtr(idx)->stats[2] + t->b2A) >> 1) * t->b2A;
         break;
     case 8:
         if (flag == 0) {
@@ -762,7 +762,7 @@ int func_0024D038(int id, int idx) {
         v = t->b2A * 50;
         break;
     case 7:
-        v = ((MsGetSavePlayerPtr(idx)->b31 + t->b2A) >> 1) * t->b2A;
+        v = ((MsGetSavePlayerPtr(idx)->stats[2] + t->b2A) >> 1) * t->b2A;
         break;
     case 8:
         v = TkMenuGetMaxHP(idx) * t->b2A / 16;

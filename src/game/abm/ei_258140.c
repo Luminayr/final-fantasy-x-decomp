@@ -286,7 +286,7 @@ void eiAbmParaGet(int a)
     int b5 = 0;
     int b6 = 0;
     int b7 = 0;
-    W5Bits *dst = func_001E0378(tbl.v[a]);
+    SphereGridBonuses *dst = func_001E0378(tbl.v[a]);
     SaveAbmMap *save = (SaveAbmMap *)MsGetSaveAbilityMap();
 
     for (i = 0; i < 0x400; i++) {
@@ -317,16 +317,16 @@ void eiAbmParaGet(int a)
     if (b5 > 0xFF) b5 = 0xFF;
     if (b6 > 0xFF) b6 = 0xFF;
     if (b7 > 0xFF) b7 = 0xFF;
-    dst->w0 = s0;
-    dst->w4 = s1;
-    dst->b8[0] = b0;
-    dst->b8[1] = b1;
-    dst->b8[2] = b2;
-    dst->b8[3] = b3;
-    dst->b8[4] = b4;
-    dst->b8[5] = b5;
-    dst->b8[6] = b6;
-    dst->b8[7] = b7;
+    dst->hpUnits = s0;
+    dst->mpUnits = s1;
+    dst->stats[0] = b0;
+    dst->stats[1] = b1;
+    dst->stats[2] = b2;
+    dst->stats[3] = b3;
+    dst->stats[4] = b4;
+    dst->stats[5] = b5;
+    dst->stats[6] = b6;
+    dst->stats[7] = b7;
 }
 
 void func_00258B48(void)

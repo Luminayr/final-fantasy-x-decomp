@@ -56,7 +56,6 @@ extern void MsExchangeSummon(int, int);
 extern void msSetEndDir(BtlChr *);
 extern int MsCheckMegas(int);
 extern s32 func_001D1458(int, int, int);
-extern int MsActionRequest(int, int, int, int, int, void *);
 extern void MsPopBtlPos(BtlChr *);
 extern void MsUseChrMpLimit(int);
 

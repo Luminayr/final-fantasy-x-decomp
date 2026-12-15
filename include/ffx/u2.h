@@ -83,7 +83,20 @@ void func_001D2958(int id);
 void Ch_NeckSetTarget(Chr *chr, s32 v);
 typedef struct U2Fx { u8 pad0[4]; void (*f4)(int a); } U2Fx; /* DEBT(NAME): object behind BtlChr.fC4C, only the callback at +4 is known */
 
-typedef struct U2Stats { s32 b[8]; s32 w20; s32 w24; } U2Stats; /* DEBT(NAME): stat block filled by MsGetChrAbilityMap */
+/* MsGetChrAbilityMap fills the first ten values. The remaining four
+ * correspond to the damage modifiers in the auto-ability percentage table. */
+typedef union PartyStatBlock {
+    struct {
+        s32 stats[8];
+        s32 maxHp;
+        s32 maxMp;
+        s32 physicalBoost;
+        s32 magicBoost;
+        s32 physicalReduction;
+        s32 magicReduction;
+    } fields;
+    s32 values[14];
+} PartyStatBlock;
 
 /* c_1DD2D0 */
 extern s32 D_00662DFC; /* sizes and buffers of two resident files loaded by MsFieldItemRead */

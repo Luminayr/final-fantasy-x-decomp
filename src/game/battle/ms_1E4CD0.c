@@ -442,17 +442,17 @@ int MsGetSummonEnergy(int id) {
     return MsGetChr(id)->f3A1;
 }
 
-int MsCheckSummon(int id, BtlChr *c, int a, EvList *e) {
+int MsCheckSummon(int id, BtlChr *c, int a, BattleCommand *e) {
     int ret = -1;
 
     if (a == 0) {
-        int page = e->page;
+        int actionIndex = e->actionIndex;
         int i;
         u16 ev;
         switch (id) {
         case 14:
             for (i = 0; i < 2; i++) {
-                ev = e->ev[page][i];
+                ev = e->actions[actionIndex].commandIds[i];
                 switch (ev) {
                 case 0x3123:
                     c->fAB4 = 1;
@@ -474,7 +474,7 @@ int MsCheckSummon(int id, BtlChr *c, int a, EvList *e) {
         case 17:
             for (i = 0; i < 2; i++) {
                 int act = 0;
-                ev = e->ev[page][i];
+                ev = e->actions[actionIndex].commandIds[i];
                 switch (ev) {
                 case 0x3124:
                     act = 0xD;

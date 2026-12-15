@@ -58,13 +58,14 @@ extern s32 D_00662EE0;
 extern u16 D_00663288[];
 u32 func_001DFD60(u32 id, int b);
 int func_001C5A80(int a, int b);
-int MsActionRequest(int a, int b, int c, int d, int e, void *f);
+int MsActionRequest(int id, int b, int c, int d, int e, BattleCommand *command);
+int MsCheckSummon(int id, BtlChr *chr, int mode, BattleCommand *command);
 void TkChPatchM160(Chr *chr, int v);
 int MsDetachWeapon(int a, int b);
 void func_001B38E8(int a);
 typedef struct Q4Ev { u16 key; u16 v[2]; } Q4Ev; /* DEBT(NAME): 6-byte records at D_00662630 */
 extern Q4Ev D_00662630[];
-extern W5Bits D_00662EF0[];
+extern SphereGridBonuses D_00662EF0[];
 extern s16 D_0031D1DE;
 void MsSetRamChr(int a, int b);
 int func_001E8DF0(int a, int b, int c);

@@ -1,11 +1,7 @@
 /* tu_201 0x1d48d0-0x1d8078: low; ~Ms (config/tu_map.tsv) */
 #include "common.h"
-#define MsActionRequest _hdr_MsActionRequest
 #include "ffx/q4.h"
-#undef MsActionRequest
-#define MsActCommandAdd _hdr_MsActCommandAdd
 #include "ffx/r3.h"
-#undef MsActCommandAdd
 #include "ffx/v3.h"
 #include "ffx/s3.h"
 
@@ -436,47 +432,6 @@ extern int func_001B66C8(int);
 extern int func_001B66DC(int);
 extern int MsGetRamChrMonster(int);
 
-extern int _m_MsGetChrStatPoison(int) __asm__("MsGetChrStatPoison");
-extern s8 _m_MsGetChrStatStone(int) __asm__("MsGetChrStatStone");
-extern int _m_func_001B65D8(int) __asm__("func_001B65D8");
-extern int _m_func_00110B78(void *) __asm__("func_00110B78");
-
-extern int _m_MsGetChrStatPoison(int) __asm__("MsGetChrStatPoison");
-extern s8 _m_MsGetChrStatStone(int) __asm__("MsGetChrStatStone");
-extern int _m_func_001B65D8(int) __asm__("func_001B65D8");
-extern int _m_func_001B6620(int) __asm__("func_001B6620");
-extern int _m_func_00110B78(void *) __asm__("func_00110B78");
-
-extern int _m_MsGetChrStatPoison(int) __asm__("MsGetChrStatPoison");
-extern s8 _m_MsGetChrStatStone(int) __asm__("MsGetChrStatStone");
-extern int _m_func_001B65D8(int) __asm__("func_001B65D8");
-extern int _m_func_001B6620(int) __asm__("func_001B6620");
-extern int _m_func_00110B78(void *) __asm__("func_00110B78");
-
-extern int _m_MsGetChrStatPoison(int) __asm__("MsGetChrStatPoison");
-extern s8 _m_MsGetChrStatStone(int) __asm__("MsGetChrStatStone");
-extern int _m_func_001B65D8(int) __asm__("func_001B65D8");
-extern int _m_func_001B6620(int) __asm__("func_001B6620");
-extern int _m_func_00110B78(void *) __asm__("func_00110B78");
-
-extern int _m_MsGetChrStatPoison(int) __asm__("MsGetChrStatPoison");
-extern s8 _m_MsGetChrStatStone(int) __asm__("MsGetChrStatStone");
-extern int _m_func_001B65D8(int) __asm__("func_001B65D8");
-extern int _m_func_001B6620(int) __asm__("func_001B6620");
-extern int _m_func_00110B78(void *) __asm__("func_00110B78");
-
-extern int _m_MsGetChrStatPoison(int) __asm__("MsGetChrStatPoison");
-extern s8 _m_MsGetChrStatStone(int) __asm__("MsGetChrStatStone");
-extern int _m_func_001B65D8(int) __asm__("func_001B65D8");
-extern int _m_func_001B6620(int) __asm__("func_001B6620");
-extern int _m_func_00110B78(void *) __asm__("func_00110B78");
-
-extern int _m_MsGetChrStatPoison(int) __asm__("MsGetChrStatPoison");
-extern s8 _m_MsGetChrStatStone(int) __asm__("MsGetChrStatStone");
-extern int _m_func_001B65D8(int) __asm__("func_001B65D8");
-extern int _m_func_001B6620(int) __asm__("func_001B6620");
-extern int _m_func_00110B78(void *) __asm__("func_00110B78");
-
 int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
     int sum = 0;
     int cnt = 0;
@@ -504,16 +459,16 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 if (MsGetChrStatDeath(i) == 0) sum++;
                 break;
             case 5:
-                if (_m_MsGetChrStatPoison(i) == 1) sum++;
+                if (MsGetChrStatPoison(i) == 1) sum++;
                 break;
             case 6:
-                if (_m_MsGetChrStatStone(i) == 1) sum++;
+                if (MsGetChrStatStone(i) == 1) sum++;
                 break;
             case 7:
-                if (_m_func_001B65D8(i) == 1) sum++;
+                if (func_001B65D8(i) == 1) sum++;
                 break;
             case 8:
-                sum += _m_func_001B6620(i); cnt++;
+                sum += func_001B6620(i); cnt++;
                 break;
             case 21:
                 if (c->fA88 != 0) sum++;
@@ -735,7 +690,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += *(s8 *)(cp + 0x1CB);
                 break;
             case 87:
-                if (*(void **)cp != 0) sum += _m_func_00110B78(*(void **)cp);
+                if (c->chr != 0) sum += func_00110B78(c->chr);
                 break;
             case 88:
                 sum += *(s8 *)(cp + 0x24);
@@ -1140,7 +1095,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += c->f23;
                 break;
             case 223:
-                if (MsGetChrStatDeath(i) == 0 && _m_MsGetChrStatStone(i) == 0) sum++;
+                if (MsGetChrStatDeath(i) == 0 && MsGetChrStatStone(i) == 0) sum++;
                 break;
             case 224:
                 sum += c->f106;
@@ -1200,7 +1155,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 if (MsGetChrStatDeath(i) == 1) sum++;
                 break;
             case 243:
-                if (MsGetChrStatDeath(i) == 1 || _m_MsGetChrStatStone(i) == 1) sum++;
+                if (MsGetChrStatDeath(i) == 1 || MsGetChrStatStone(i) == 1) sum++;
                 break;
             case 244:
                 if (MsCheckBtlPos(i, c, c->f34) != 0) sum++;
@@ -1215,10 +1170,10 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += c->f10A;
                 break;
             case 248:
-                if (c->fA88 != 0 && MsGetChrStatDeath(i) == 0 && _m_MsGetChrStatStone(i) == 0 && *(u16 *)(cp + 0x2C8) == 0) sum++;
+                if (c->fA88 != 0 && MsGetChrStatDeath(i) == 0 && MsGetChrStatStone(i) == 0 && *(u16 *)(cp + 0x2C8) == 0) sum++;
                 break;
             case 249:
-                if (c->fA88 != 0 && MsGetChrStatDeath(i) == 0 && _m_MsGetChrStatStone(i) == 0 && *(u16 *)(cp + 0x2C8) == 0 && ((c->f2C6 >> 8) & 1) == 0 && ((c->f2C6 >> 9) & 1) == 0) sum++;
+                if (c->fA88 != 0 && MsGetChrStatDeath(i) == 0 && MsGetChrStatStone(i) == 0 && *(u16 *)(cp + 0x2C8) == 0 && ((c->f2C6 >> 8) & 1) == 0 && ((c->f2C6 >> 9) & 1) == 0) sum++;
                 break;
             case 250:
                 sum += c->f10B;
@@ -1233,7 +1188,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += *(u8 *)(cp + 0x174);
                 break;
             case 254:
-                if (c->fA88 != 0 && MsGetChrStatDeath(i) == 0 && _m_MsGetChrStatStone(i) == 0 && *(u16 *)(cp + 0x2C8) == 0 && ((c->f2C6 >> 8) & 1) == 0 && ((c->f2C6 >> 9) & 1) == 0 && MsGetChrVigor(i) != 0) sum++;
+                if (c->fA88 != 0 && MsGetChrStatDeath(i) == 0 && MsGetChrStatStone(i) == 0 && *(u16 *)(cp + 0x2C8) == 0 && ((c->f2C6 >> 8) & 1) == 0 && ((c->f2C6 >> 9) & 1) == 0 && MsGetChrVigor(i) != 0) sum++;
                 break;
             case 255:
                 sum += MsAutoCommandStatusCheck(c, 0, 0, 1);
@@ -1494,7 +1449,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += c->fBB;
                 break;
             case 341:
-                if (c->fA88 != 0 && _m_MsGetChrStatStone(i) == 0 && ((c->f2D6 >> 8) & 1) == 0) sum++;
+                if (c->fA88 != 0 && MsGetChrStatStone(i) == 0 && ((c->f2D6 >> 8) & 1) == 0) sum++;
                 break;
             case 342:
                 sum += c->fA91;

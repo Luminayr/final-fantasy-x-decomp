@@ -1637,28 +1637,28 @@ void ATTR_REG_PREC_S3 func_00264780(ChrWork *menu, ChrSub *entry, s32 index, s32
         value = player->v28;
         break;
     case 2:
-        value = player->pad2F[0];
+        value = player->stats[0];
         break;
     case 3:
-        value = player->pad32[1];
+        value = player->stats[4];
         break;
     case 4:
-        value = player->pad2F[1];
+        value = player->stats[1];
         break;
     case 5:
-        value = player->pad32[2];
+        value = player->stats[5];
         break;
     case 6:
-        value = player->b31;
+        value = player->stats[2];
         break;
     case 7:
-        value = player->pad32[3];
+        value = player->stats[6];
         break;
     case 8:
-        value = player->pad32[0];
+        value = player->stats[3];
         break;
     case 9:
-        value = player->pad32[4];
+        value = player->stats[7];
         break;
     }
     if ((FFXGetLang() == 0) && (func_001BD360() == 0)) {
