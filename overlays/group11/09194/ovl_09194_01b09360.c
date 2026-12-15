@@ -409,11 +409,10 @@ void func_01B09360(void *node, void *unused)
         ((volatile TrailDraw *)&draw)->offset = 0;
         ((volatile TrailDraw *)&draw)->zero40 = 0;
         ((volatile TrailDraw *)&draw)->projection[0] = v1_m60;
-        ((volatile TrailDraw *)&draw)->override = v1_m60;
-        /* DEBT(ORDER): Complete the override store before the final two matrix stores. */
-        asm volatile("" : : "m"(draw.override));
-        draw.projection[2] = v1_m60;
         draw.projection[1] = v1_m60;
+        /* DEBT(ORDER): Complete the override store before the final two matrix stores. */
+        draw.projection[2] = v1_m60;
+        ((volatile TrailDraw *)&draw)->override = v1_m60;
         {
           void *ret = func_002B7B20(a0_pkt, a1_pf0);
           u32 d3;

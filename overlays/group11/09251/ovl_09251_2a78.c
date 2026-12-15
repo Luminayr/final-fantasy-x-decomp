@@ -890,22 +890,21 @@ retry:
                 float f0 = 1.0f;
                 u32 hv0;
                 /* DEBT(REG): Use $f1 for f1 during argument setup. */
-                register float f1 __asm__("$f1");
+                float f1;
                 u8 *p730;
                 void *a0p;
                 hv0 = 0x01B00000;
                 /* DEBT(ORDER): Keep hv0 live across this scheduling point. */
                 __asm__ volatile("" : "+r"(hv0));
-                f1 = 0.6f;
                 p730 = (u8 *)(hv0 + 0x0730);
                 /* DEBT(ORDER): Keep p730 live across this scheduling point. */
                 s0->v.z = f0;
-                a0p = &msg;
-                /* DEBT(ORDER): Complete the store to s0->v.z before continuing setup. */
+                f1 = 0.6f;
                 s0->v.w = f1;
+                /* DEBT(ORDER): Complete the store to s0->v.z before continuing setup. */
+                a0p = &msg;
                 msg.w[1] = s1;
                 /* DEBT(ORDER): Complete the store to msg.w[1] before continuing setup. */
-                __asm__ volatile("" : "+r"(p730), "+r"(a0p) : "m"(s0->v.z), "m"(msg.w[1]));
                 msg.w[2] = p730;
                 msg.w[3] = s3;
                 msg.w[4] = s2;

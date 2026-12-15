@@ -476,10 +476,10 @@ dispatch:
                       linked0, linked1, positionEffect0);
         {
             /* DEBT(REG): Keep the header in a1 while preparing the target and argument. */
-            register struct Oef2Hdr *resource asm("$5") = D_01B00848;
+            struct Oef2Hdr *resource = D_01B00848;
             ResourceNodeInit *arg;
-            message->resource.parent = root;
             message->resource.source = &D_01B00AB0;
+            message->resource.parent = root;
             arg = &message->resource;
             /* DEBT(ORDER): Prepare the argument before storing the header pointer. */
             asm("" : "+r"(root), "+r"(arg));

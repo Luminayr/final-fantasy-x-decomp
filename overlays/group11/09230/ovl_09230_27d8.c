@@ -391,10 +391,9 @@ void func_01B027D8(Ctx27D8 *ctx)
             *((void * volatile *) (&p.w[2].p)) = v0_ac0;
             {
               Pkt27D8 *a0r = &p;
-              asm __volatile__("" : "+r"(a0r) : "m"(p.w[2].p));
               *((volatile float *) (&p.w[3].f)) = f0_10;
-              *((volatile float *) (&p.w[4].f)) = f1_05;
               p_1290 = p_12e0 - 1;
+              *((volatile float *) (&p.w[4].f)) = f1_05;
               *((void * volatile *) (&p.w[0].p)) = p_11c0;
               p.w[1].p = p_9d8;
               func_01B04AE0(a0r);
