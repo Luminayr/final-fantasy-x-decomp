@@ -502,9 +502,8 @@ retry:
     }
 not_found:
     if (D_00307F58 != 0) {
-        D_00307F58 = 0;
         D_005808C0 = 0;
-        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Clear the retry and alignment state before returning failure. */
+        D_00307F58 = 0;
         return 0;
     }
     if (heap_id == 0) {

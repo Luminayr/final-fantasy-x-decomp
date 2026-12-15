@@ -100,8 +100,7 @@ void op_init_ffx(void)
     }
     {
         /* DEBT(REG): test the first initialization flag in v1 */
-        register s32 b10 __asm__("$3") = D_00764990.mirror;
-        if (b10 != 0) {
+        if (D_00764990.mirror != 0) {
             if (d2->b8 != 0) {
                 D_00764990.b3F = 1;
                 func_00124690(0);

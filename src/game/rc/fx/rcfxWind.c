@@ -87,11 +87,11 @@ void func_001A50B8(RcfxForce *force, R2Obj1A44 *particles)
 
     {
         float prev = nail->lastTime;
-        register float denom __asm__("$f0"); /* DEBT(REG): place the remaining interval in f0 for interpolation */
+        float denom; /* DEBT(REG): place the remaining interval in f0 for interpolation */
         float b0;
         i = 0;
-        denom = particles->endTime - prev;
         b0 = particles->time;
+        denom = particles->endTime - prev;
         prev = b0 - prev;
         prev = prev / denom;
         __asm__ volatile("mfc1 %0, %1" : "=r"(ti) : "f"(prev));

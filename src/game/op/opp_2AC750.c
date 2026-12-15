@@ -1677,12 +1677,11 @@ dispatch:
         func_00107428(chr, (s32)e->finishArgs[1], 0, (Vec4 *)th->mC0[1]);
         {
             register u32 k7 __asm__("$8") = 0x70000000; /* DEBT(REG): Use t0 for the otherwise unused 0x70000000 load. */
-            register u32 k __asm__("$2") = 0x3D800000; /* DEBT(REG): Transfer the scale factor from v0 to vf27. */
             __asm__ volatile("" : "+r"(k7)); /* DEBT(FAKE): Preserve the unused constant load before the VU interpolation. */
             __asm__ volatile("qmtc2.ni %0, $vf27\n"
                              "vmulx.xyzw $vf16, $vf16, $vf27x"
                              :
-                             : "r"(k));
+                             : "r"(0x3D800000));
             AMM_LOAD(29, e, finishArgs);
             __asm__ volatile("lqc2     $vf30, 0xC0(%0)\n"
                              "lqc2     $vf31, 0xD0(%0)\n"

@@ -161,7 +161,6 @@ float func_002DCEA0(float *, float *);
 
 WorkEnt *func_00260F88(AbmGridPoint *pt, float *dir, EntFilterFn cb)
 {
-    register AbmGridPoint *rpt __asm__("$19") = pt; /* DEBT(REG): retain the cursor across filter calls */
     float v[4];
     WorkEnt *best = 0;
     WorkEnt *e = lpamng->ents;
@@ -183,8 +182,8 @@ WorkEnt *func_00260F88(AbmGridPoint *pt, float *dir, EntFilterFn cb)
             continue;
         }
         {
-            float px = rpt->x;
-            float py = rpt->y;
+            float px = pt->x;
+            float py = pt->y;
             v[0] = (float)e->x - px;
             v[1] = (float)e->y - py;
         }
@@ -1601,12 +1600,12 @@ void func_00264748(AbmMenuWindow *menu, AbmMenuEntry *entry, int index, int x, i
 #endif
 void ATTR_REG_PREC_S3 func_00264780(AbmMenuWindow *menu, AbmMenuEntry *entry, s32 index, s32 x, s32 rowY) {
     PartySlot *player;
-    register s32 y __asm__("$19"); /* DEBT(REG): keeps row Y in s3 across the label and number draws. */
+    s32 y; /* DEBT(REG): keeps row Y in s3 across the label and number draws. */
     s32 value;
     u32 stat;
 
-    y = rowY - 4;
     player = MsGetSavePlayerPtr(lpamng->currentPlayer);
+    y = rowY - 4;
     func_00257108(entry->label.text, x, y);
     /* Slot 1 registers exactly ten stat rows with indices 0 through 9. */
     stat = entry->arg.word;

@@ -519,14 +519,13 @@ u16 *opu_tc_load(ScriptThread *o, u16 *instruction)
     ScriptSub *t = o->sub;
     u16 flags = o->flags;
     /* DEBT(REG): Keep the alternate resource mask in a1 through dispatch. */
-    register int c8 __asm__("$5") = 8;
     u32 mask = 0x80000000U;
     Oef2Hdr *src = o->pool.resources[t->resourceIndex].effect;
     /* DEBT(REG): Preserve the resource index in s3 across loader calls. */
     register int idx __asm__("$19");
 
     if (flags & 0x800) {
-        mask = c8;
+        mask = 8;
     }
 
     switch (flags & 0xF000) {

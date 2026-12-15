@@ -11,9 +11,10 @@
 
 u16 *func_002B0FC0(ScriptThread *thread, u16 *pc)
 {
-    register float *base __asm__("$6") = thread->sub->params[0].xyz; /* DEBT(REG): base in $6 anchors the relative VU loads and stores. */
+    float *base; /* DEBT(REG): base in $6 anchors the relative VU loads and stores. */
     register u32 scaleBits __asm__("$3"); /* DEBT(REG): scaleBits in $3 holds the 1/16 scalar transferred to the vector unit. */
     u16 *ret;
+    base = thread->sub->params[0].xyz;
     __asm__ volatile("" : "+r"(base)); /* DEBT(ORDER): Form the parameter address before the VU scale. */
     scaleBits = 0x3D800000;
     /* DEBT(ORDER): Place the PC copy in the return delay slot. */

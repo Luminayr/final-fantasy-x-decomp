@@ -259,9 +259,8 @@ void func_0027F960(ParticleLineDraw *arg, int flags)
         px = 0.0f;
     } else {
         Vec4 *b = D_006A39B0;
-        py = b[3].y;
-        __asm__("" : "+r"(b) : "f"(py)); /* DEBT(ORDER): Load view y before x. */
         px = b[3].x;
+        py = b[3].y;
     }
     {
         float start = (float)s->start;

@@ -184,7 +184,7 @@ void func_00190120(R2Pkt *pkt, float *col, float x0, float y0, float x1, float y
     R2Qw *cur = pkt->cur;
     float ftmp[4];
     s32 itmp[4];
-    register s32 *ip __asm__("$8");
+    s32 *ip;
     u64 prim;
 
     cur->d.lo = 0x1000000000000001UL;
@@ -201,8 +201,8 @@ void func_00190120(R2Pkt *pkt, float *col, float x0, float y0, float x1, float y
     }
     cur->d.hi = 5;
     cur->d.lo = (prim << 47) | 0x1000400000000002UL;
-    cur++;
     ip = itmp;
+    cur++;
     ftmp[0] = x0;
     ftmp[1] = y0;
     __asm__ volatile("lqc2     $vf31, 0(%0)\n"

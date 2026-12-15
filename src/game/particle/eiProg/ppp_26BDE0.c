@@ -41,9 +41,8 @@ void func_0026BDE0(void *dst, u32 rot) {
 void func_0026BE48(void *dst, u32 rot) {
     float (*m)[4] = dst;
     float cosine;
-    register float sine __asm__("$f0"); /* DEBT(REG): retain sine in f0 for both off-diagonal elements */
+    float sine = EFF_SIN(rot); /* DEBT(REG): retain sine in f0 for both off-diagonal elements */
 
-    sine = EFF_SIN(rot);
     cosine = EFF_COS(rot);
     __asm__ volatile("sq       $0, 0(%0)\n"
                      "sq       $0, 0x10(%0)\n"

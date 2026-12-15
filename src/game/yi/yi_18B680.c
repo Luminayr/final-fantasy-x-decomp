@@ -593,13 +593,13 @@ void func_0018C6D8(void *dst_p, void *src_p, int n, float gamma)
     float *lut;
 
     YiMat48 *p1;
-    register YiMat48 *p2 __asm__("$16");
+    YiMat48 *p2;
 
     func_002EF0D0(v, 0, 0x10);
     v[1] = 255.0f;
     p1 = &m1;
-    p2 = &m2;
     lut = (float *)0x11004000;
+    p2 = &m2;
     for (i = 0; i < 0x100; i++) {
         float f = (float)i;
         *lut = f + (sqrtf(f) - f) * (-gamma);

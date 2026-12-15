@@ -1910,8 +1910,9 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, EncGrid *p_arg)
         *(volatile u32 *)&ctx->flags = sub->data.draw.flags;
         rz = sub->velocity[0].xyz[2];
         {
-            register u32 offsets __asm__("$2") = sub->data.draw.textureOffsets.packed; /* DEBT(REG): keep the draw parameter in v0 across the pool lookup */
+            u32 offsets; /* DEBT(REG): keep the draw parameter in v0 across the pool lookup */
             p4 = *(void *volatile *)&pool->slots.workBuffer; /* DEBT(ORDER): load the work buffer after the draw flags. */
+            offsets = sub->data.draw.textureOffsets.packed;
             *(volatile u32 *)&ctx->specular = 0;
             ctx->textureOffsets.packed = offsets;
         }

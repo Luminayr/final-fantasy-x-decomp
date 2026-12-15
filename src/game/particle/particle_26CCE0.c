@@ -391,9 +391,8 @@ void func_0026D8B0(u8 *base, u8 *k, T6_PrEnt *ctx)
             w->h2 = old + 1;
             if (w->h2 >= data->packetCount) {
                 if (frame->flags & 0x80) {
-                    w->h0 = 0;
-                    __asm__("" : : : "memory"); /* DEBT(ORDER): reset elapsed time before wrapping the frame index. */
                     w->h2 = 0;
+                    w->h0 = 0;
                 } else {
                     w->h2 = old;
                     w->h0 = 0;

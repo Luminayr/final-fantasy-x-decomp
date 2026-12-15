@@ -696,9 +696,8 @@ int func_002DADD0(GsStoreImage *sp, void *destination)
     case 0x3A:
         bytes = w * h * 2;
         rem_bytes = bytes & 0xF;
-        dma_qwc = (bytes >> 4) & 0xFFFFFFF8UL;
-        __asm__("" : : "r"(dma_qwc));
         rem_qwc = (bytes >> 4) & 7;
+        dma_qwc = (bytes >> 4) & 0xFFFFFFF8UL;
         if (rem_bytes == 0) {
             h_aligned = h;
             pad_qwc = 0;
@@ -717,9 +716,8 @@ int func_002DADD0(GsStoreImage *sp, void *destination)
     case 0x1B:
         bytes = w * h;
         rem_bytes = bytes & 0xF;
-        dma_qwc = (bytes >> 4) & 0xFFFFFFF8UL;
-        __asm__("" : : "r"(dma_qwc));
         rem_qwc = (bytes >> 4) & 7;
+        dma_qwc = (bytes >> 4) & 0xFFFFFFF8UL;
         if (rem_bytes == 0) {
             h_aligned = h;
             pad_qwc = 0;
@@ -741,9 +739,8 @@ int func_002DADD0(GsStoreImage *sp, void *destination)
             int pix = w * h;
             bytes = pix >> 1;
             rem_bytes = bytes & 0xF;
-            dma_qwc = (pix >> 5) & 0xFFFFFFF8UL;
-            __asm__("" : : "r"(dma_qwc));
             rem_qwc = (pix >> 5) & 7;
+            dma_qwc = (pix >> 5) & 0xFFFFFFF8UL;
             if (rem_bytes == 0) {
                 h_aligned = h;
                 pad_qwc = 0;

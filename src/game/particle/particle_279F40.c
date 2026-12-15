@@ -91,8 +91,7 @@ void func_00279F40(ScriptWork *base, ParticleModelKey *key, T6_PrEnt *ctx)
                      : "memory");
 
     {
-        register float p0 __asm__("$f1") = pos->x; /* DEBT(REG): load translation X into f1 before copying Y and Z. */
-        base->position.vector.x = p0;
+        base->position.vector.x = pos->x;
     }
     base->position.vector.y = pos->y;
     base->position.vector.z = pos->z;
@@ -313,9 +312,8 @@ void func_0027A600(ScriptWork *base, ParticleShapeKey *k, T6_PrEnt *ctx)
             w->frame = oldFrame + 1;
             if (w->frame >= data->packetCount) {
                 if (frame->flags & 0x80) {
-                    w->elapsed = 0;
-                    __asm__("" : : : "memory"); /* DEBT(ORDER): reset elapsed time before wrapping the frame index. */
                     w->frame = 0;
+                    w->elapsed = 0;
                 } else {
                     w->frame = oldFrame;
                     w->elapsed = 0;

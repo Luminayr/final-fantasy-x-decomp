@@ -840,14 +840,13 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
 u16 *func_002A1C90(ScriptThread *th, u16 *instruction)
 {
     s16 *pc = (s16 *)instruction;
-    register ScriptThread *s1 __asm__("$17") = th; /* DEBT(REG): Retain the thread in s1 across slot lookups. */
     register s16 *s0 __asm__("$16") = pc; /* DEBT(REG): Advance the color command in s0 across lookups. */
-    OpusPool *pool = &s1->pool;
-    ScriptSub *sub = s1->sub;
+    OpusPool *pool = &th->pool;
+    ScriptSub *sub = th->sub;
     register ScriptSub *p __asm__("$3"); /* DEBT(REG): Use v1 for the VU load base after slot lookup. */
     u32 rgba;
 
-    switch (s1->flags >> 12) {
+    switch (th->flags >> 12) {
     case 0:
         p = opus_no_get(pool, sub, s0[1]);
         __asm__ volatile("lqc2 $vf31, 0x40(%0)" : : "r"(p) : "memory");
@@ -859,23 +858,23 @@ u16 *func_002A1C90(ScriptThread *th, u16 *instruction)
         __asm__ volatile("lqc2 $vf31, 0x40(%0)" : : "r"(p) : "memory");
         __asm__ volatile("vmulw.xyz $vf31, $vf31, $vf31w");
         __asm__ volatile("vmuli.xyz $vf31, $vf31, I");
-        s1->result.words[3] = 0x43000000;
+        th->result.words[3] = 0x43000000;
         __asm__ volatile("lqc2     $vf30, 0(%0)\n"
                          "vmove.w  $vf31, $vf30"
                          :
-                         : "r"(s1)
+                         : "r"(th)
                          : "memory");
         s0 += 2;
         break;
     case 2:
-        s1->result.words[0] = s0[1];
-        s1->result.words[1] = s0[2];
-        s1->result.words[2] = s0[3];
-        s1->result.words[3] = s0[4];
+        th->result.words[0] = s0[1];
+        th->result.words[1] = s0[2];
+        th->result.words[2] = s0[3];
+        th->result.words[3] = s0[4];
         __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                          "vitof0.xyzw $vf31, $vf31"
                          :
-                         : "r"(s1)
+                         : "r"(th)
                          : "memory");
         s0 += 5;
         break;
@@ -889,14 +888,14 @@ u16 *func_002A1C90(ScriptThread *th, u16 *instruction)
         s0 += 2;
         break;
     case 5:
-        s1->result.words[0] = sub->data.draw.color.channel[0];
-        s1->result.words[1] = sub->data.draw.color.channel[1];
-        s1->result.words[2] = sub->data.draw.color.channel[2];
-        s1->result.words[3] = s0[1];
+        th->result.words[0] = sub->data.draw.color.channel[0];
+        th->result.words[1] = sub->data.draw.color.channel[1];
+        th->result.words[2] = sub->data.draw.color.channel[2];
+        th->result.words[3] = s0[1];
         __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                          "vitof0.xyzw $vf31, $vf31"
                          :
-                         : "r"(s1)
+                         : "r"(th)
                          : "memory");
         s0 += 2;
         break;
@@ -1000,10 +999,8 @@ u16 *opu_rgba_map(ScriptThread *th, u16 *pc)
     }
     {
         register u32 r2 __asm__("$2"); /* DEBT(REG): feed the VU clamp constant through v0. */
-        register u32 r3 __asm__("$3"); /* DEBT(REG): feed the VU scale constant through v1. */
         __asm__ volatile("" : : : "$2", "$3"); /* DEBT(ORDER): keep both VU constants out of the branch delay slot. */
         r2 = 0x3F800000;
-        r3 = 0x3C000000;
         __asm__ volatile("ctc2.ni  %0, $vi21\n"
                          "qmtc2.ni %1, $vf29\n"
                          "vmulx.xyzw $vf31, $vf31, $vf29x\n"
@@ -1012,7 +1009,7 @@ u16 *opu_rgba_map(ScriptThread *th, u16 *pc)
                          "vmax.xyzw $vf31, $vf31, $vf30\n"
                          "sqc2     $vf31, 0(%2)"
                          :
-                         : "r"(r2), "r"(r3), "r"(th)
+                         : "r"(r2), "r"(0x3C000000), "r"(th)
                          : "memory");
     }
     yiRenderEnable(4);

@@ -875,9 +875,8 @@ void func_0017BC40(YiLoadCtx *ctx, void *texture, void *pixels)
         /* DEBT(REG): keep the output cursor in a3 across rows. */
         register u8 *out __asm__("$7") = (u8 *)dst;
         /* DEBT(REG): start the height calculation in a0. */
-        register int height __asm__("$4") = tex->h;
         int width = (s32)tex->w;
-        count = width * height;
+        count = width * tex->h;
         count = count / 8;
         {
             /* DEBT(REG): keep the current swizzle block in t0 across the inner loop. */

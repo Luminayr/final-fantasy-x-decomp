@@ -654,7 +654,8 @@ void *func_002CFC70(u8 *arg0, int a1, OpTim2 *tim2, s16 tbp, s16 cbp)
     func_002DA928(cur + 0x10, tbp, bw / 64, D_004F4600[pic->imageType], x, y, (s16)w, (s16)h);
     {
         /* DEBT(REG): Form the DMA tag in v1 before storing it. */
-        register u32 tag __asm__("$3") = (*(u32 *)(cur + 0x60) & 0x7FFF) | 0x30000000;
+        u32 tag;
+        tag = (*(u32 *)(cur + 0x60) & 0x7FFF) | 0x30000000;
         __asm__ volatile("sq $0, 0x70(%0)" : : "r"(cur) : "memory");
         *(u32 *)(cur + 0x74) = (u32)data;
         *(u32 *)(cur + 0x70) = tag;
@@ -734,14 +735,12 @@ int func_002CFE38(void *arg0, int mask, int kind)
                 x1 = 0;
                 y1 = 0;
                 bw1 = 16;
-                tbp1 = q->address;
                 /* DEBT(ORDER): Keep q live here to preserve the original instruction order. */
-                __asm__("" : "+r"(q));
                 w1 = 15;
                 psm1 = q->format;
-                /* DEBT(ORDER): load the palette format before the height constant. */
-                __asm__ volatile("" : "+r"(psm1));
                 h1 = 15;
+                /* DEBT(ORDER): load the palette format before the height constant. */
+                tbp1 = q->address;
             }
 
             tbp1_end = tbp1 + ((bw1 * h1 * D_004F45D0[psm1]) / 4096) - 1;

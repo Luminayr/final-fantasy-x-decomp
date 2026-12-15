@@ -1911,10 +1911,8 @@ int func_001C4F40(int id, BtlChr *caster, int arg2, BtlChr *c, BattleActionData 
         }
     }
     {
-        register int t8 __asm__("$3") = (mask >> 8) & 1; /* DEBT(REG): test bit 8 in v1 before the status loop */
         register int t1 __asm__("$2") = (mask >> 1) & 1; /* DEBT(REG): preserve bit 1 in v0 until the loop index is initialized */
-        __asm__ volatile("" : "+r"(t8), "+r"(t1)); /* DEBT(ORDER): evaluate both mask bits before initializing the loop */
-        m8 = t8;
+        m8 = ((mask >> 8) & 1);
         i = 0;
         m1 = t1;
     }

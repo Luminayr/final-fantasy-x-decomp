@@ -325,9 +325,8 @@ void func_001AC528(float *dst, float *src, float a)
     ns = -s;
     c = v0[1];
     v0[2] = s;
-    p1 = v1;
-    __asm__ volatile("" : "+r"(p1));
     v1[2] = c;
+    p1 = v1;
     v1[1] = ns;
     __asm__ volatile("lqc2     $vf4, 0x0(%0)\n"
                      "lqc2     $vf5, 0x10(%0)\n"
@@ -368,9 +367,8 @@ void func_001AC5E0(float *dst, float *src, float a)
     ns = -s;
     c = v0[0];
     v0[2] = s;
-    p1 = v1;
-    __asm__ volatile("" : "+r"(p1));
     v1[2] = c;
+    p1 = v1;
     v1[0] = ns;
     __asm__ volatile("lqc2     $vf4, 0x0(%0)\n"
                      "lqc2     $vf5, 0x10(%0)\n"
@@ -411,9 +409,8 @@ void func_001AC698(float *dst, float *src, float a)
     ns = -s;
     c = v0[0];
     v0[1] = s;
-    p1 = v1;
-    __asm__ volatile("" : "+r"(p1));
     v1[1] = c;
+    p1 = v1;
     v1[0] = ns;
     __asm__ volatile("lqc2     $vf4, 0x0(%0)\n"
                      "lqc2     $vf5, 0x10(%0)\n"
@@ -630,12 +627,12 @@ void func_001ACB28(float *v, float scale)
 void func_001ACB48(float *dst, float *eye, float *at, float *up, float roll)
 {
     float *p_dst = dst;
-    register float *p_eye __asm__("$18") = eye;
-    register float *p_at __asm__("$17") = at;
-    register float *p_up __asm__("$16") = up;
+    float *p1;
+    float *p_eye = eye;
+    float *p_at = at;
     float v0[4];
     float v1[4];
-    float *p1;
+    float *p_up = up;
     float s, ns, c;
 
     v0[0] = func_002E8648(roll);
@@ -643,9 +640,8 @@ void func_001ACB48(float *dst, float *eye, float *at, float *up, float roll)
     ns = -s;
     c = v0[0];
     v0[1] = s;
-    p1 = v1;
-    __asm__ volatile("" : "+r"(p1));
     v1[1] = c;
+    p1 = v1;
     v1[0] = ns;
     __asm__ volatile("lqc2     $vf4, 0x0(%0)\n"
                      "lqc2     $vf5, 0x0(%1)\n"
@@ -725,9 +721,7 @@ void func_001ACCB0(Vec4 *dst, const Vec4 *screen)
     offset = base + 7;
     scale = base + 1;
     origin = base + 2;
-    __asm__ volatile("" : "+r"(origin), "+r"(base)); /* DEBT(ORDER): Keep origin, base live here before the update of center. */
     center = base + 3;
-    __asm__ volatile("" : "+r"(center), "+r"(base)); /* DEBT(ORDER): Keep center, base live here before the update of viewport. */
     viewport = base + 5;
     __asm__ volatile("" : "+r"(viewport), "+r"(base)); /* DEBT(ORDER): Keep viewport, base live here before the update of aspect. */
     aspect = base + 4;

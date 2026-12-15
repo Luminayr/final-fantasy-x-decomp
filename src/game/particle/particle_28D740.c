@@ -298,9 +298,10 @@ void func_0028E148(u8 *base, u8 *param, T6_PrEnt *ctx)
     register s32 slot0 __asm__("$2") = ctx->slot[0]; /* DEBT(REG): form the work address from v0 before the VU0 transform */
     u8 *p20 = param + 0x20;
     u8 *mng = (u8 *)ppvMng;
-    register u8 *b10 __asm__("$5") = base + 0x10;
+    u8 *b10;
     register u8 *dst __asm__("$9") = base + (slot0 + 0xA0);
 
+    b10 = base + 0x10;
     __asm__ volatile("lqc2     $vf9, 0(%0)\n"
                      "lqc2     $vf10, 0(%1)\n"
                      "lqc2     $vf11, 0x10(%1)\n"
@@ -319,14 +320,13 @@ void func_0028E148(u8 *base, u8 *param, T6_PrEnt *ctx)
     switch (*(u8 *)(param + 0x30)) {
     case 0:
         {
-            register u8 *p10 __asm__("$4") = param + 0x10;
             Vec4 *m3 = &mat[3];
             __asm__ volatile("lqc2     $vf10, 0(%0)\n"
                              "lqc2     $vf11, 0(%1)\n"
                              "vadd.xyzw $vf10, $vf10, $vf11\n"
                              "sqc2     $vf10, 0(%0)"
                              :
-                             : "r"(m3), "r"(p10)
+                             : "r"(m3), "r"((param + 0x10))
                              : "memory");
             VU0_MUL_MAT4(D_006A39B0, mat, mat);
         }
@@ -350,13 +350,10 @@ void func_0028E148(u8 *base, u8 *param, T6_PrEnt *ctx)
     case 2:
         {
             register u8 *p10 __asm__("$5");
-            register u8 *mng60 __asm__("$4");
             Vec4 *m3;
             VU0_MUL_MAT4(D_006A3930, mat, mat);
             p10 = param + 0x10;
-            mng60 = mng + 0x60;
             m3 = &mat[3];
-            __asm__ volatile("" : "+r"(p10), "+r"(mng60), "+r"(m3));
             __asm__ volatile("lqc2     $vf10, 0(%0)\n"
                              "lqc2     $vf11, 0(%1)\n"
                              "lqc2     $vf12, 0(%1)\n"
@@ -364,7 +361,7 @@ void func_0028E148(u8 *base, u8 *param, T6_PrEnt *ctx)
                              "vadd.xyz $vf12, $vf12, $vf10\n"
                              "sqc2     $vf12, 0(%2)"
                              :
-                             : "r"(p10), "r"(mng60), "r"(m3)
+                             : "r"(p10), "r"((mng + 0x60)), "r"(m3)
                              : "memory");
             VU0_MUL_MAT4(D_006A3970, mat, mat);
         }
@@ -386,10 +383,9 @@ void func_0028E4A0(u8 *base, u8 *param, T6_PrEnt *ctx)
     u8 *b40;
     u8 *p20;
     u8 *p10;
-    void *m;
     Vec4 *m3;
+    void *m;
 
-    __asm__ volatile("" : "+r"(mng60), "+r"(b10), "+r"(dst));
     __asm__ volatile("lqc2     $vf9, 0(%0)\n"
                      "lqc2     $vf10, 0(%1)\n"
                      "lqc2     $vf11, 0x10(%1)\n"
@@ -405,9 +401,8 @@ void func_0028E4A0(u8 *base, u8 *param, T6_PrEnt *ctx)
                      : "memory");
 
     vp = &v;
-    b40 = base + 0x40;
     p20 = param + 0x20;
-    __asm__ volatile("" : "+r"(b40), "+r"(p20));
+    b40 = base + 0x40;
     __asm__ volatile("lqc2     $vf10, 0(%0)\n"
                      "lqc2     $vf11, 0(%1)\n"
                      "vmul.xyz $vf10, $vf10, $vf11\n"
@@ -420,7 +415,7 @@ void func_0028E4A0(u8 *base, u8 *param, T6_PrEnt *ctx)
     case 0:
         {
             void *m0;
-            register Vec4 *m30 __asm__("$2");
+            Vec4 *m30;
             p10 = param + 0x10;
             __asm__ volatile("lqc2     $vf10, 0(%0)\n"
                              "lqc2     $vf11, 0(%1)\n"
@@ -430,8 +425,8 @@ void func_0028E4A0(u8 *base, u8 *param, T6_PrEnt *ctx)
                              : "r"(vp), "r"(p10)
                              : "memory");
 
-            m30 = &mat[3];
             m0 = D_006A39B0;
+            m30 = &mat[3];
             __asm__ volatile("lqc2     $vf27, 0(%0)\n"
                              "lqc2     $vf28, 0(%1)\n"
                              "lqc2     $vf29, 0x10(%1)\n"
@@ -958,9 +953,8 @@ void func_0028F408(P28List *a0, P28Arg1 *a1, P28Arg2 *a2, s32 a3)
                             w->frame++;
                             if (w->frame >= hdr->packetCount) {
                                 if (key->flags & 0x80) {
-                                    w->time = 0;
-                                    __asm__("" : : : "memory"); /* DEBT(ORDER): reset elapsed time before wrapping the frame index. */
                                     w->frame = 0;
+                                    w->time = 0;
                                 } else {
                                     w->frame = prev;
                                     w->time = 0;

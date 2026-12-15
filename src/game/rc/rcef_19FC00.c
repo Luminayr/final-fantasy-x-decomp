@@ -213,9 +213,8 @@ void func_001A01B0(RcefMainCtx *ctx, const Vec4 *target, s32 duration)
     __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(end) : "memory");
     ctx->color.duration = duration;
     ctx->color.active = one;
-    ctx->color.manual = 0;
-    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Keep memory accesses on their original side of the store to ctx->color.elapsed. */
     ctx->color.elapsed = 0;
+    ctx->color.manual = 0;
 }
 
 void func_001A01E0(RcefMainCtx *ctx, const Vec4 *from, const Vec4 *to, s32 duration)
@@ -714,13 +713,12 @@ void rcefObjCalcLocalMatrix(RcefObj *o)
     }
     {
         float *scale_vel = o->scale_vel;
-        register float *scale_acc __asm__("$2") = o->scale_acc; /* DEBT(REG): preserve the VU load base across vector updates. */
         __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                          "lqc2     $vf30, 0(%1)\n"
                          "vadd.xyz $vf31, $vf31, $vf30\n"
                          "sqc2     $vf31, 0(%0)"
                          :
-                         : "r"(scale_vel), "r"(scale_acc)
+                         : "r"(scale_vel), "r"(o->scale_acc)
                          : "memory");
         scale = o->scale;
         __asm__ volatile("lqc2     $vf31, 0(%0)\n"
@@ -734,7 +732,6 @@ void rcefObjCalcLocalMatrix(RcefObj *o)
     {
         float *rgba_vel = o->rgba_vel;
         register float *rgba_acc __asm__("$3") = o->rgba_acc; /* DEBT(REG): preserve the VU load base across vector updates. */
-        register float *rgba __asm__("$2"); /* DEBT(REG): preserve the VU load base across vector updates. */
         __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                          "lqc2     $vf30, 0(%1)\n"
                          "vadd.xyzw $vf31, $vf31, $vf30\n"
@@ -742,13 +739,12 @@ void rcefObjCalcLocalMatrix(RcefObj *o)
                          :
                          : "r"(rgba_vel), "r"(rgba_acc)
                          : "memory");
-        rgba = o->rgba;
         __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                          "lqc2     $vf30, 0(%1)\n"
                          "vadd.xyzw $vf31, $vf31, $vf30\n"
                          "sqc2     $vf31, 0(%0)"
                          :
-                         : "r"(rgba), "r"(rgba_vel)
+                         : "r"(o->rgba), "r"(rgba_vel)
                          : "memory");
     }
     {

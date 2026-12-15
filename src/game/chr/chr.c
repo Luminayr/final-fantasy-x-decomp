@@ -782,9 +782,8 @@ void Ch_ReadMotionViewer(Chr *chr, char *a1, char *a2, char *a3)
         u64 f = chr->flags.raw | 0x40;
         s16 four = 4;
         chr->motionClip = &slot->clip;
-        chr->flags.raw = f;
-        __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): Publish the clip and flags before setting h75E. */
         chr->h75E = four;
+        chr->flags.raw = f;
     }
 }
 

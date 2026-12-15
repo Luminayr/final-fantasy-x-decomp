@@ -1273,9 +1273,8 @@ void func_0024DCD0(Task *t)
             func_001F64F8(D_005734A8, tx, ty + y, 0x25);
         }
         {
-            register int mode __asm__("$3") = D_0069BE6C;
-            if (mode == 1) {
-                sel = mode;
+            if (D_0069BE6C == 1) {
+                sel = D_0069BE6C;
                 __asm__("" : "+r"(sel));
                 if (i != t->selection) {
                     sel = 0;

@@ -643,11 +643,9 @@ void func_002AFDC0(ScriptThread *o, OpusPool *b)
     }
     req->matrix = pC0;
     req->viewMatrix = p80;
-    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Publish both matrices before the packet. */
+    req->secondMatrix = 0;
     req->packet = packet;
     req->geometry.packed = 0;
-    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Clear point data before the second matrix. */
-    req->secondMatrix = 0;
     b->packetCursor = op1_md_draw((OmdH *)sub->data.draw.playback.resource, (OpMdDrawReq *)a1);
 }
 

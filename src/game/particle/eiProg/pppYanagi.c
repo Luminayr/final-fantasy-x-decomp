@@ -1647,7 +1647,6 @@ void func_00274D80(ScriptWork *base, YanagiFieldKey *k, T6_PrEnt *ctx)
     maxv[2] = center[2] + r;
     for (i = 0; i < k->count; i++, p++) {
         float *v1 = p->vel;
-        register float *v2 __asm__("$3"); /* DEBT(REG): use v1 for the VU load of the streak endpoint offset */
         __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                          "lqc2     $vf30, 0(%1)\n"
                          "vadd.xyzw $vf31, $vf31, $vf30\n"
@@ -1655,13 +1654,12 @@ void func_00274D80(ScriptWork *base, YanagiFieldKey *k, T6_PrEnt *ctx)
                          :
                          : "r"(p->pos), "r"(v1)
                          : "memory");
-        v2 = p->ofs;
         __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                          "lqc2     $vf30, 0(%1)\n"
                          "vadd.xyzw $vf31, $vf31, $vf30\n"
                          "sqc2     $vf31, 0(%2)"
                          :
-                         : "r"(p->pos), "r"(v2), "r"(tmp)
+                         : "r"(p->pos), "r"(p->ofs), "r"(tmp)
                          : "memory");
         if (p->pos[0] < minv[0] && tmp[0] < minv[0]) {
             func_00274A30(p, k, center, 2);

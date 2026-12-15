@@ -522,9 +522,8 @@ void func_00286940(Req6630 *req)
     }
     {
         u64 zbuf = req->x00;
-        __asm__("" : "+r"(zbuf)); /* DEBT(CSE): keep single ld + dsrl32 for zbuf */
-        *(s32 *)(spr + 0xC4) = (s32)(((zbuf >> 32) & 0xFFFF) - 8);
         *(s32 *)(spr + 0xC0) = (s32)((zbuf & 0xFFFF) - 8);
+        *(s32 *)(spr + 0xC4) = (s32)(((zbuf >> 32) & 0xFFFF) - 8);
     }
     refractMode = req->x24;
     PPP_REFRACT_INIT_VU0(req->x10, req->x14, req, spr, req->x30, req->x34);

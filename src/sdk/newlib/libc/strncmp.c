@@ -68,9 +68,8 @@ compare:
                     if (foldQuadword(value, left))
                         goto equal;
                     first += 16;
-                    second += 16;
                     value = *(const volatile u_long128 *)first;
-                    __asm__("" : "+r"(value)); /* DEBT(ORDER): Keep value live here before the count < 16 test. */
+                    second += 16;
                     if (count < 16)
                         break;
                     other = *(const u_long128 *)second;

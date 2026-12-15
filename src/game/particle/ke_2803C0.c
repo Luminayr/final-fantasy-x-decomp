@@ -1775,9 +1775,8 @@ void func_00282128(KeThCp *cp, Pool *pool, void *a2, void *a3)
         cp->head->pprev = &o->next;
     }
     o->next = cp->head;
-    cp->head = o;
-    __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): keep pprev store after head store */
     o->pprev = &cp->head;
+    cp->head = o;
 }
 
 void KeThCp_Update(KeThCpUpdateArg *a)
@@ -2381,8 +2380,7 @@ void func_00282E68(ScriptWork *base, s32 mdl_idx, ParticleColor16 *col_src, s32 
 
     (void)colorScale; /* The draw uses the active manager scale. */
     {
-        register u16 *scale __asm__("$4") = ppvMng->scale; /* DEBT(REG): keep the scale address in a0 for the packed color loads. */
-        MMI_MUL_COLOR(draw.color.channel, col_src, scale);
+        MMI_MUL_COLOR(draw.color.channel, col_src, ppvMng->scale);
     }
     if (draw.color.channel[3] == 0) {
         return;
@@ -2560,8 +2558,7 @@ int func_002832F0(KeHazeArg *arg)
 {
     s32 pos[4];
     /* DEBT(REG): $a2 (input), $a1/$a0 (results) and $v0 (scratch) are the registers the original VU0 block names */
-    register KeHazeArg *p __asm__("$6") = arg; /* DEBT(REG): Retain the haze input in a2 while projecting the sprite. */
-    u8 *out = p->out;
+    u8 *out = arg->out;
     register s32 clip __asm__("$5");
     register s32 rejected __asm__("$4");
     s32 flags;
@@ -2596,7 +2593,7 @@ int func_002832F0(KeHazeArg *arg)
                      "cfc2.ni  %0, $vi16\n"
                      "andi     %0, %0, 0x80"
                      : "=r"(clip)
-                     : "r"(p)
+                     : "r"(arg)
                      : "memory");
     if (clip == 0) {
         __asm__ volatile("vnop\n"
@@ -2610,7 +2607,7 @@ int func_002832F0(KeHazeArg *arg)
                          "lb       %0, 0x3C(%1)\n"
                          "andi     %0, %0, 0x1"
                          : "=r"(flags)
-                         : "r"(p), "r"(out)
+                         : "r"(arg), "r"(out)
                          : "memory");
         if (flags == 0) {
             __asm__ volatile("nop\n"
@@ -2708,8 +2705,8 @@ int func_002832F0(KeHazeArg *arg)
     }
     __asm__ volatile("addiu %0, $0, 0x80" : "=r"(rejected));
     if (clip != rejected) {
-        p->out = out + 0x260;
-        p->depth = pos[2];
+        arg->out = out + 0x260;
+        arg->depth = pos[2];
         return 1;
     }
     return 0;

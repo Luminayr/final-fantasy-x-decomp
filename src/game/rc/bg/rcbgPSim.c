@@ -253,11 +253,10 @@ void rcbgPSimAddNail(R2ObjA8 *arg0, int which, s32 *indices, int count)
                              : "r"(p), "r"(c)
                              : "memory");
             {
-                register u32 p2 __asm__("$3") = (indices[j] << 4) + pos; /* DEBT(REG): reload the translated vertex through v1 */
                 __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                                  "sqc2     $vf31, 0(%1)"
                                  :
-                                 : "r"(p2), "r"(&dst[j])
+                                 : "r"(((indices[j] << 4) + pos)), "r"(&dst[j])
                                  : "memory");
             }
         }

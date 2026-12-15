@@ -236,7 +236,7 @@ extern u16 D_00561F20[4];
 
 s32 func_002D2C00(W10Pad *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     /* DEBT(REG): Reuse v1 for the masked comparison bits. */
-    register s32 temp_3_2 __asm__("$3");
+    s32 temp_3_2;
     /* DEBT(REG): Keep the current button mask in a1 for the repeat test. */
     register s32 temp_5 __asm__("$5");
     s32 var_10;
@@ -261,8 +261,8 @@ s32 func_002D2C00(W10Pad *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         temp_3 = *var_11;
         var_10 = 0;
         var_9 = *var_8;
-        temp_5 = arg2 & temp_3;
         temp_3_2 = arg3 & temp_3;
+        temp_5 = arg2 & temp_3;
         diff = temp_3_2 & (temp_3_2 ^ temp_5);
         if (temp_5 != 0) {
             if (temp_5 == temp_3_2) {

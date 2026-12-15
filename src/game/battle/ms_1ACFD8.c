@@ -1158,9 +1158,8 @@ void MsBtlBridgeBtl2Event(void) {
                             } else {
                                 graphicLevelGetNameHash(attachment.character, 0);
                             }
-                            w->f22 = 0;
-                            __asm__("" : : "m"(w->f22)); /* DEBT(ORDER): clear the attachment state before releasing the model pointer. */
                             w->chr = 0;
+                            w->f22 = 0;
                         } else {
                             AtelSetEventElemHandleFromID(i, k, 0);
                             AtelSetEventElemPosFromID(i, k, 0);

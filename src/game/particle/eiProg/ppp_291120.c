@@ -196,7 +196,6 @@ void pppKeOfsMatXYZ(ScriptWork *base, PropertyEvent *event, T6_PrEnt *ctx)
     Vec4 *offset;
     Vec4 *sum;
     Vec4 *center;
-    register float scaleZ __asm__("$f1"); /* DEBT(REG): z scale crosses into the VU through f1. */
 
     scaleOffset += sizeof(ScriptWork);
     workOffset += sizeof(ScriptWork);
@@ -224,14 +223,13 @@ void pppKeOfsMatXYZ(ScriptWork *base, PropertyEvent *event, T6_PrEnt *ctx)
                      : "r"(scale->y), "r"(row)
                      : "memory");
 
-    scaleZ = scale->z;
     row = &matrix[2];
     __asm__ volatile("qmtc2.ni %0, $vf9\n"
                      "lqc2     $vf10, 0(%1)\n"
                      "vmulx.xyz $vf10, $vf10, $vf9x\n"
                      "sqc2     $vf10, 0(%1)"
                      :
-                     : "r"(scaleZ), "r"(row)
+                     : "r"(scale->z), "r"(row)
                      : "memory");
 
     one = 1.0f;
@@ -588,8 +586,7 @@ void func_002928A0(ScriptWork *base, const ScriptWorkRef *param, float *out)
         return;
     }
     {
-        register T6_ColMgr *mng __asm__("$4") = ppvMng; /* DEBT(REG): reuse a0 for the class table lookup after saving the object */
-        src = SCRIPT_WORK_FIELD(mng->classes[param->classIndex].first, param);
+        src = SCRIPT_WORK_FIELD(ppvMng->classes[param->classIndex].first, param);
     }
     objectPosition = &base->position.vector;
     p = src->pos;

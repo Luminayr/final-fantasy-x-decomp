@@ -746,11 +746,10 @@ void func_0025C350(void)
 
             {
                 float *plo = lo;
-                register float *phi __asm__("$2") = hi; /* DEBT(REG) */
                 __asm__ volatile("lqc2     $vf4, 0x0(%0)\n"
                                  "lqc2     $vf5, 0x0(%1)"
                                  :
-                                 : "r"(plo), "r"(phi)
+                                 : "r"(plo), "r"(hi)
                                  : "memory");
             }
             CLIP_25C350(v[0]);
@@ -893,13 +892,12 @@ void func_0025C350(void)
                              : "memory");
         }
         {
-            register float *d __asm__("$3") = pkt->v[3].st; /* DEBT(REG) */
             __asm__ volatile("lqc2     $vf4, 0x0(%0)\n"
                              "qmtc2.ni %1, $vf5\n"
                              "vmulx.xyz $vf4, $vf4, $vf5x\n"
                              "sqc2     $vf4, 0x0(%2)"
                              :
-                             : "r"(uv3), "r"(qd), "r"(d)
+                             : "r"(uv3), "r"(qd), "r"(pkt->v[3].st)
                              : "memory");
         }
         c = col.q;
@@ -2573,7 +2571,7 @@ void func_0025F898(void)
     u32 ang;
     u32 ang0;
     register int flags __asm__("$6"); /* DEBT(REG): materialize the work buffer address before packet setup */
-    register int k __asm__("$8"); /* DEBT(REG): keep the point stride in the current player lookup */
+    int k = sizeof(AbmGridPoint); /* DEBT(REG): keep the point stride in the current player lookup */
     int i, n;
     float z;
     float z4;
@@ -2582,7 +2580,6 @@ void func_0025F898(void)
 
     w = &func_0025D750(0xC1, 0x7000)->plain;
     base = (u8 *)lpamng;
-    k = sizeof(AbmGridPoint);
     {
         u8 *record = base + lpamng->currentPlayer * k;
         key = ((AbmGridPoint *)(record + offsetof(GlobalWork, points)))->nodeIndex;

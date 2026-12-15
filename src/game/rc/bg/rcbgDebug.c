@@ -416,7 +416,6 @@ void func_00191A78(R2Pkt *a0, void *a1, int a2)
     float v1[4];
     float s = (float)a2;
     u8 *w = (u8 *)R2_DBGWORK_FULL;
-    register u8 *tbl __asm__("$17") = D_003135D0;
     float fmod;
 
     __asm__ volatile("lqc2     $vf31, 0(%0)\n"
@@ -424,7 +423,7 @@ void func_00191A78(R2Pkt *a0, void *a1, int a2)
                      "vmulx.xyzw $vf31, $vf31, $vf30x\n"
                      "sqc2     $vf31, 0(%1)"
                      :
-                     : "r"(tbl), "r"(v1), "r"(s)
+                     : "r"(D_003135D0), "r"(v1), "r"(s)
                      : "memory");
     func_00190230(a0, D_00313640, 3, v1, a1);
 
@@ -433,7 +432,7 @@ void func_00191A78(R2Pkt *a0, void *a1, int a2)
                      "vmulx.xyzw $vf31, $vf31, $vf30x\n"
                      "sqc2     $vf31, 0(%2)"
                      :
-                     : "r"(tbl + 0x10), "r"(s), "r"(v1)
+                     : "r"(D_003135D0 + 0x10), "r"(s), "r"(v1)
                      : "memory");
     func_00190230(a0, D_00313670, 3, v1, a1);
 
@@ -442,7 +441,7 @@ void func_00191A78(R2Pkt *a0, void *a1, int a2)
                      "vmulx.xyzw $vf31, $vf31, $vf30x\n"
                      "sqc2     $vf31, 0(%2)"
                      :
-                     : "r"(tbl + 0x30), "r"(s), "r"(v1)
+                     : "r"(D_003135D0 + 0x30), "r"(s), "r"(v1)
                      : "memory");
     func_00190230(a0, D_003136A0, 3, v1, a1);
 
@@ -457,7 +456,7 @@ void func_00191A78(R2Pkt *a0, void *a1, int a2)
                      "vmulx.xyzw $vf31, $vf31, $vf30x\n"
                      "sqc2     $vf31, 0(%2)"
                      :
-                     : "r"(tbl + 0x60), "r"(s), "r"(v1)
+                     : "r"(D_003135D0 + 0x60), "r"(s), "r"(v1)
                      : "memory");
     func_0018FFD8(a0, v1, v0[0], v0[1], fmod);
 }

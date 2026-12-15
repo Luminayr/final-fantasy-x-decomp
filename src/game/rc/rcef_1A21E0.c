@@ -560,7 +560,6 @@ void func_001A2F50(int a, int b, float *c, float *d)
     float m[16];
     float k;
     int ki;
-    register float one __asm__("$f1");
 
     func_001072F8(rcefGetChrHandle(a), b, m);
     k = 1000.0f;
@@ -572,8 +571,7 @@ void func_001A2F50(int a, int b, float *c, float *d)
                      : "=&r"(ki)
                      : "f"(k), "r"(c)
                      : "memory");
-    one = 1.0f;
-    c[3] = one;
+    c[3] = 1.0f;
     func_002DCE08(d, m, c);
 }
 
@@ -965,7 +963,6 @@ extern void func_001A2D98(float *m);
 
 void func_001A3C50(int id, int elem, float *dst, float *in)
 {
-    register int elem_r __asm__("$22") = elem;
     float v0[4];
     float v1[4];
     float m0[16];
@@ -989,7 +986,7 @@ void func_001A3C50(int id, int elem, float *dst, float *in)
     v1[0] = v1[1] = v1[2] = v1[3] = 0.0f;
     op_rt_m_yxz(m0, m3, v0, v1);
     func_002DD128(m1);
-    Ch_ElemGetBaseMatrix(c, elem_r, m3);
+    Ch_ElemGetBaseMatrix(c, elem, m3);
     k = -0.001f;
     q = m1 + 12;
     p = m3 + 12;
@@ -1021,13 +1018,12 @@ void func_001A3DC8(int id, int elem, float *dst, float *in)
     float m0[16];
     float m1[16];
     float m3[16];
-    register Chr *c __asm__("$20");
+    Chr *c = rcefGetChrHandle(id);
     float k;
     int ki;
     float *q;
     float *p;
 
-    c = rcefGetChrHandle(id);
     func_002DD128(m3);
     __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                      "sqc2     $vf31, 0(%1)"
@@ -1058,7 +1054,6 @@ void func_001A3DC8(int id, int elem, float *dst, float *in)
 
 void func_001A3ED8(int id, int elem, float *dst, float *in, float ang)
 {
-    register int id_r __asm__("$23") = id;
     float *in_r = in;
     float *m0_r;
     float v0[4];
@@ -1114,7 +1109,7 @@ void func_001A3ED8(int id, int elem, float *dst, float *in, float ang)
                      : "memory");
     func_002DD128(m3);
     q = m3 + 12;
-    func_001B6790(id_r, q);
+    func_001B6790(id, q);
     __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                      "lqc2     $vf30, 0(%1)\n"
                      "vsub.xyz $vf31, $vf31, $vf30\n"
@@ -1136,25 +1131,22 @@ void func_001A40E0(int a, int b, float *out)
 {
     float m0[16];
     float m1[16];
-    register Chr *c __asm__("$18"); /* DEBT(FAKE): keeps the original callee-saved register order */
+    Chr *c = rcefGetChrHandle(a); /* DEBT(FAKE): keeps the original callee-saved register order */
     int i;
     float *p;
-    register float *q __asm__("$2");
     float k;
     int ki;
 
-    c = rcefGetChrHandle(a);
     i = func_001A3080(a, 0);
     func_001072F8(c, b, m0);
     func_001072F8(c, i, m1);
     p = m0 + 12;
-    q = m1 + 12;
     __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                      "lqc2     $vf30, 0(%1)\n"
                      "vsub.xyz $vf31, $vf31, $vf30\n"
                      "sqc2     $vf31, 0(%2)"
                      :
-                     : "r"(p), "r"(q), "r"(out)
+                     : "r"(p), "r"((m1 + 12)), "r"(out)
                      : "memory");
     k = 10.0f;
     __asm__ volatile("mfc1 %0, %1" : "=r"(ki) : "f"(k));

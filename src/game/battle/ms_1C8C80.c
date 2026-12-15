@@ -473,19 +473,17 @@ void func_001C9920(void)
                     g->ending.bytes.gameOver = 1;
                     wait = 0x1E;
                 set_bgm:
+                    g->endMusic = bgm;
                     g->musicFadeFrames = fade;
                     next = 0x19;
-                    __asm__("" : "+r"(bgm) : "m"(g->musicFadeFrames), "r"(next)); /* DEBT(ORDER): set the fade duration and next phase before storing the music ID. */
-                    g->endMusic = bgm;
                 }
                 break;
             case 4:
                 wait = 0x1E;
                 break;
             }
-            D_003172F0.phaseDelay = wait;
-            __asm__("" : : "m"(D_003172F0.phaseDelay)); /* DEBT(ORDER): store the delay before switching phases. */
             D_003172F0.battlePhase = next;
+            D_003172F0.phaseDelay = wait;
         }
         break;
     }
