@@ -54,40 +54,40 @@ void rcbgSceneLoad(W3Pool *p, W3Reader *r) {
     func_0019DE78(r, p->blk90, 0x10);
     func_0019DE78(r, &p->iB0, 4);
     func_0019DE78(r, &p->i64, 4);
-    rcbgSceneChkLayer((S2Table *)p); /* DEBT(TYPE): S2Table and W3Pool describe the same object */
+    rcbgSceneChkLayer(p);
     rcbgSceneSetMatrix(p);
 }
 
-void rcbgSceneChkLayer(S2Table *t) {
+void rcbgSceneChkLayer(W3Pool *t) {
     int i;
-    S2TableEnt *e = t->ent;
+    W3Voice *e = t->voices;
 
     for (i = 0; i < t->count; i++, e++) {
-        if (e->w8 >= 0x1C0) {
-            t->w100 = 1;
+        if (e->i08 >= 0x1C0) {
+            t->i100 = 1;
         }
-        if (e->w0 & 0x10) {
-            t->w104 = 1;
+        if (e->flags & 0x10) {
+            t->i104 = 1;
         }
     }
     rcbgSceneChkSortLayer(t);
-    if (t->w100) {
+    if (t->i100) {
         func_0018F5E8(D_0056D820);
     }
 }
 
 void rcCalcTex0Prm(int w, int h, int *tw, int *th, int *tbw);
 
-void rcbgSceneChkSortLayer(S2Table *t) {
+void rcbgSceneChkSortLayer(W3Pool *t) {
     int overflow = 0;
     int addr = 0;
-    S2TableEnt *e = t->ent;
+    W3Voice *e = t->voices;
     int n = t->count;
-    S2TableEnt *e0 = e;
+    W3Voice *e0 = e;
     int i;
 
     for (i = 0; i < n; i++, e++) {
-        if (e->w0 & 0x10) {
+        if (e->flags & 0x10) {
             register int w0 __asm__("$4");
             register int neg1 __asm__("$6");
             int w;
@@ -95,10 +95,10 @@ void rcbgSceneChkSortLayer(S2Table *t) {
             int sz;
             int tmp;
             register int cond __asm__("$5");
-            w0 = *(int *)((u8 *)e + 4);
+            w0 = e->i04;
             __asm__ volatile("" : "+r"(w0));
             neg1 = -1;
-            h = e->w8;
+            h = e->i08;
             __asm__ volatile("" : "+r"(h));
             tmp = addr + 63;
             __asm__("" : "+r"(neg1) : "r"(tmp));
@@ -120,7 +120,7 @@ void rcbgSceneChkSortLayer(S2Table *t) {
             __asm__("" : "+r"(w) : "r"(tmp));
             sz = w * h;
             __asm__("" : "+r"(tmp) : "r"(sz));
-            *(s16 *)((u8 *)e + 0x34) = tmp;
+            e->tbp0 = tmp;
             if (overflow != 0) {
                 __asm__("");
                 sz >>= 2;
@@ -128,7 +128,7 @@ void rcbgSceneChkSortLayer(S2Table *t) {
             addr += sz;
             if (overflow == 0 && addr > 0x67FFF) {
                 addr = 0xBC000;
-                *(s16 *)((u8 *)e + 0x34) = 0x2F00;
+                e->tbp0 = 0x2F00;
                 overflow = 1;
             }
         }
@@ -137,17 +137,17 @@ void rcbgSceneChkSortLayer(S2Table *t) {
         addr = 0xBC000;
     }
     for (i = 0, e = e0; i < n; i++, e++) {
-        if (e->w0 & 0x10) {
+        if (e->flags & 0x10) {
             s32 prm;
-            W3Img *pA0 = *(W3Img **)((u8 *)e + 0xA0);
-            W3Img *pBC = *(W3Img **)((u8 *)e + 0xBC);
-            *(s16 *)((u8 *)e + 0x36) = addr / 64;
-            rcCalcTex0Prm(*(int *)((u8 *)e + 4), e->w8, 0, 0, (u32 *)&prm);
+            W3Img *pA0 = e->sub90.img;
+            W3Img *pBC = e->subB0.img;
+            e->cbp = addr / 64;
+            rcCalcTex0Prm(e->i04, e->i08, 0, 0, (u32 *)&prm);
             addr += 0x100;
-            *(u64 *)((u8 *)pA0 + 0x18) = ((u64)*(u16 *)((u8 *)e + 0x34) << 32) | ((u64)(s64)prm << 48) | 0x1B00000000000000ULL;
-            *(u64 *)((u8 *)pBC + 0x18) = ((u64)*(u16 *)((u8 *)e + 0x36) << 32) | 0x0001000000000000ULL;
+            pA0->reg18 = ((u64)e->tbp0 << 32) | ((u64)(s64)prm << 48) | 0x1B00000000000000ULL;
+            pBC->reg18 = ((u64)e->cbp << 32) | 0x0001000000000000ULL;
             func_0019A1A0(pA0, 0);
-            func_00198CA8((W3Blk *)((u8 *)e + 0xB0), 0);
+            func_00198CA8(&e->subB0, 0);
             rcbgTrxDraw(pA0);
             rcbgTrxDraw(pBC);
         }

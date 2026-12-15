@@ -97,7 +97,7 @@ void func_002DDB48(int port, int slot)
 }
 
 extern s32 D_00566340;
-s32 func_002DDDB8(void);
+s32 func_002DDDB8(int mode);
 extern char D_00576A50[];
 extern char D_00576A78[];
 int func_002FB2F8(SifClientData *cd, u32 sid, int mode);
@@ -136,48 +136,37 @@ int func_002DDC78(int mode)
         }
         return 0;
     }
-    return ((s32 (*)(int))func_002DDDB8)(mode); /* DEBT(TYPE): func_002DDDB8 is matched as (void) */
+    return func_002DDDB8(mode);
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-s32 func_002DDDB8(void) {
-    register void *sp __asm__("$29");
-    void *d;
-    s32 var_3;
-    void *var_2;
+s32 func_002DDDB8(int mode) {
+    s32 i;
+    (void)mode;
 
-    __asm__("" : "=r"(d) : "r"(sp));
-    var_2 = (void *)D_0078BC90;
-    __asm__("" : "+r"(var_2), "=r"(var_3) : "r"(d));
-    var_2 += 0x84;
-    var_3 = 3;
-    do {
-        (*(s32 *)((u8 *)(var_2) + (-0x74))) = 0;
-        var_3 -= 1;
-        (*(s32 *)((u8 *)(var_2) + (-0x6C))) = 0;
-        (*(s32 *)((u8 *)(var_2) + (-0x70))) = 0;
-        (*(s32 *)((u8 *)(var_2) + (-4))) = 0;
-        (*(s32 *)((u8 *)(var_2) + (4))) = 0;
-        (*(s32 *)((u8 *)(var_2) + (0))) = 0;
-        var_2 += 0x1C;
-    } while (var_3 >= 0);
-    (*(s32 *)((u8 *)(D_0078BF80) + (0))) = 0x10;
-    (*(s32 *)((u8 *)(D_0078BF80) + (0x10))) = 0;
+    for (i = 0; i < 4; i++) {
+        D_0078BC90[0][i].w10 = 0;
+        D_0078BC90[0][i].w18 = 0;
+        D_0078BC90[0][i].w14 = 0;
+        D_0078BC90[1][i].w10 = 0;
+        D_0078BC90[1][i].w18 = 0;
+        D_0078BC90[1][i].w14 = 0;
+    }
+    D_0078BF80[0] = 0x10;
+    D_0078BF80[4] = 0;
     if (func_002FB4C8(D_0078BC40, 1, 0, D_0078BF80, 0x80, D_0078BF80, 0x80, 0, 0) < 0) {
         return 0;
     }
-    return (*(s32 *)((u8 *)(D_0078BF80) + (0xC)));
+    return D_0078BF80[3];
 }
 
-/* DEBT(CAST) */
 s32 func_002DDE58(void) {
     s32 a3;
 
-    (*(s32 *)((u8 *)(D_0078BF80) + (0))) = 0xF;
+    D_0078BF80[0] = 0xF;
     if (func_002FB4C8(D_0078BC40, 1, 0, D_0078BF80, 0x80, D_0078BF80, 0x80, 0, 0) < 0) {
         return 0;
     }
-    a3 = (*(s32 *)((u8 *)(D_0078BF80) + (0xC)));
+    a3 = D_0078BF80[3];
     if (a3 == 1) {
         D_00566340 = 0;
     }

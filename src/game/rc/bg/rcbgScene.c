@@ -57,7 +57,7 @@ void func_00198F88(int i)
     }
     if (core != 0 && i >= 0 && i < core->npool) {
         core->pool = &core->pools[i];
-        rcbgSceneChkSortLayer((S2Table *)core->pool); /* DEBT(TYPE): s2.h declares the pool as S2Table */
+        rcbgSceneChkSortLayer(core->pool);
         if (core->npool >= 2) {
             pool = core->pools;
         } else {
