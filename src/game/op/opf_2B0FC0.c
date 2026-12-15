@@ -175,9 +175,9 @@ int func_002B1170(ScriptThread *th, int a1)
     f1 *= sc;
     f0 = d + f1;
     if (r < f0) {
-        sub->hB0 &= 0xDFFF;
+        sub->flags.events &= 0xDFFF;
     } else {
-        sub->hB0 |= 0x2000;
+        sub->flags.events |= 0x2000;
     }
     return a1;
 }

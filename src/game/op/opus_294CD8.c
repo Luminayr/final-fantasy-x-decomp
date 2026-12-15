@@ -16,8 +16,6 @@ void op_free(void *heap, void *p);
 
 extern float D_004F3FD0[];
 extern float D_004F4010[];
-extern OpusCommandHandler D_00373118[];
-extern OpusUpdateHandler jtbl_00373518[];
 s32 Sg_GetCurExecFrames(void);
 
 /* 4x4 matrix copy; the original is an asm block with scratch registers $2..$5 */
@@ -176,14 +174,14 @@ vu:
         u32 i;
 
         a3 = (u8 *)sub->v30;
-        pb = &sub->bB2;
+        pb = &sub->flags.mode;
         /* DEBT(ORDER): Materialize the vector and flag addresses before the VU block. */
         __asm__ volatile("" : "+r"(a3), "+r"(pb));
         b = *pb;
         k = 0x3D800000;
         VU0_LQC2(20, 0x0, a3);
         VU0_LQC2(21, 0x10, a3);
-        b &= 2;
+        b &= OPUS_SKIP_INTEGRATION;
         VU0_QMTC2_NI(26, k);
         if (b == 0) {
             t = (u16)th->updatesPaused;
@@ -204,8 +202,8 @@ vu:
         }
         /* DEBT(ORDER): keeps the compiler from pulling the next load into the delay slots of the branches above */
         __asm__ volatile("");
-        c = sub->bB2;
-        c &= 4;
+        c = sub->flags.mode;
+        c &= OPUS_SKIP_POSITION_UPDATE;
         if (c == 0) {
             VU0_OP("vmulx.xyzw $vf21, $vf21, $vf26x");
             VU0_SQC2(21, 0x60, a3);
@@ -779,7 +777,7 @@ void func_00295CA0(OpusPool *p, ScriptSub *b, ScriptSub *parent)
     b->effectIndex = parent->effectIndex;
     b->characterId = parent->characterId;
     b->updateSelector = parent->updateSelector;
-    b->bB3 = parent->bB3;
+    b->flags.drawOffMask = parent->flags.drawOffMask;
 }
 
 void func_00295CF8(u_long128 *a, u_long128 *b)

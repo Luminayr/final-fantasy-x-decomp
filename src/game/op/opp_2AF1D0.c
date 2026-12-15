@@ -579,7 +579,7 @@ void func_002AFDC0(ScriptThread *o, OpusPool *b)
     u32 packet;
     register u8 *a1 __asm__("$5"); /* DEBT(REG): prepare the draw argument in a1 before the request stores. */
 
-    if (owu_chr_drawoff_back[sub->characterId] & sub->bB3) {
+    if (owu_chr_drawoff_back[sub->characterId] & sub->flags.drawOffMask) {
         return;
     }
     d = (u8 *)req;

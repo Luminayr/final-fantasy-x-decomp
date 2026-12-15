@@ -677,8 +677,8 @@ u16 *ope_anm_sippo(ScriptThread *th, u16 *pc)
         }
         sub->a8.operands[0] = pc[3];
         sub->a8.operands[1] = pc[4];
-        if (owu_chr_drawoff_back[sub->characterId] & sub->bB3) {
-            sub->hB0 |= 1;
+        if (owu_chr_drawoff_back[sub->characterId] & sub->flags.drawOffMask) {
+            sub->flags.events |= 1;
         }
         pc += 5;
         break;

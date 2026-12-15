@@ -1608,7 +1608,7 @@ u16 *func_0029D4D8(ScriptThread *th, u16 *pc)
         pc += 2;
         break;
     }
-    sub->bB2 &= ~4;
+    sub->flags.mode &= ~OPUS_SKIP_POSITION_UPDATE;
     return pc;
 }
 
@@ -1635,24 +1635,24 @@ u16 *func_0029D5E0(ScriptThread *th, u16 *pc)
     case 0x0000:
         func_002967E8(th, pc);
         MsEffectWaitFlag(1);
-        sub->bB2 |= 1;
+        sub->flags.mode |= OPUS_GLOBAL_PACKET;
         break;
     case 0x1000:
         func_002967E8(th, pc);
         MsEffectWaitFlag(0);
-        sub->bB2 &= ~1;
+        sub->flags.mode &= ~OPUS_GLOBAL_PACKET;
         break;
     case 0x2000:
-        sub->bB2 |= 2;
+        sub->flags.mode |= OPUS_SKIP_INTEGRATION;
         break;
     case 0x3000:
-        sub->bB2 &= ~2;
+        sub->flags.mode &= ~OPUS_SKIP_INTEGRATION;
         break;
     case 0x4000:
-        sub->bB2 |= 4;
+        sub->flags.mode |= OPUS_SKIP_POSITION_UPDATE;
         break;
     case 0x5000:
-        sub->bB2 &= ~4;
+        sub->flags.mode &= ~OPUS_SKIP_POSITION_UPDATE;
         break;
     }
     return pc + 1;

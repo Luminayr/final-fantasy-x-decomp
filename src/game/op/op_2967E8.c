@@ -391,10 +391,10 @@ u32 opu_et_unit(struct Oef2Hdr *a0, int a1, int a2, int a3)
     }
     st->sub = sub;
     if ((a3 & 0x70000000) != 0) {
-        sub->bB3 = 0x7F;
+        sub->flags.drawOffMask = 0x7F;
     }
     if ((a3 & 0xFF00) == 0x300) {
-        sub->bB3 = 0x7F;
+        sub->flags.drawOffMask = 0x7F;
     }
     b = st->targets[0];
     if (b == 0xFF) {
@@ -1029,7 +1029,7 @@ int op_et_eff_off_signal(int id)
     if (i >= 0) {
         OpEffectStatus *e = &owu_eff_status[i];
 
-        e->sub->hB0 |= 0x4000;
+        e->sub->flags.events |= 0x4000;
         func_00120108(D_00574FC0, id);
     }
 }
@@ -1042,7 +1042,7 @@ int func_00298230(int key, int b)
     if (i >= 0) {
         OpEffectStatus *e = &owu_eff_status[i];
 
-        e->sub->hB0 |= bits;
+        e->sub->flags.events |= bits;
         func_00120108(D_00574FE0, key, bits);
     }
 }
@@ -1055,7 +1055,7 @@ int func_002982B0(int key, int b)
     if (i >= 0) {
         OpEffectStatus *e = &owu_eff_status[i];
 
-        e->sub->hB0 &= bits;
+        e->sub->flags.events &= bits;
         func_00120108(D_00575010, key, bits);
     }
 }
@@ -2330,18 +2330,18 @@ void op_et_astatus_effect_change(Chr *key, int v)
         }
         p = op_oef2_obj_a_get(D_00703E20.cur, 0, 0x40);
         if (!(bits & 8)) {
-            if (!(sub->hB0 & 0xF)) {
+            if (!(sub->flags.events & 0xF)) {
                 MMI_SQ_SW_ZERO(sub);
                 sub->tasks.pc[0] = (u16 *)((char *)p + *p);
             }
         } else {
-            if (!(sub->hB0 & 8)) {
+            if (!(sub->flags.events & 8)) {
                 p++;
                 MMI_SQ_SW_ZERO(sub);
                 sub->tasks.pc[0] = (u16 *)((char *)p + *p);
             }
         }
-        sub->hB0 = bits;
+        sub->flags.events = bits;
     }
 }
 

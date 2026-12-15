@@ -4994,6 +4994,18 @@ typedef union OpusSlotWork {
     struct OpuMimicWork *mimic;
 } OpusSlotWork;
 
+typedef struct OpusSlotFlags {
+    u16 events;                 /* set, clear and test by mask in script commands */
+    u8 mode;                    /* vector update and particle packet selection */
+    u8 drawOffMask;             /* tested against owu_chr_drawoff_back */
+} OpusSlotFlags;
+
+enum {
+    OPUS_GLOBAL_PACKET = 1,
+    OPUS_SKIP_INTEGRATION = 2,
+    OPUS_SKIP_POSITION_UPDATE = 4
+};
+
 /* Each slot is allocated and cleared in 0x100-byte units. */
 typedef struct ScriptSub {
     OpusTaskPCs tasks;
@@ -5034,9 +5046,7 @@ typedef struct ScriptSub {
         u8 ub[4];               /* two 3-bit fields stored by func_002A4AA0 */
     } a8;                       /* 0xA8: scratch word, accessed at several widths */
     u16 *pAC;                   /* jump target saved by opu_et_ovl */
-    u16 hB0;                    /* NAME guess: flag bits tested by the 0x29DD98 family */
-    u8 bB2;
-    u8 bB3;
+    OpusSlotFlags flags;
     union {
         u8 loopcnt[6];
         struct {
@@ -5113,6 +5123,10 @@ struct ScriptThread;
 typedef void (*OpusDrawHandler)(struct ScriptThread *, struct OpusPool *);
 typedef u16 *(*OpusCommandHandler)(struct ScriptThread *, u16 *);
 typedef void (*OpusUpdateHandler)(struct ScriptThread *, u16 *);
+
+extern OpusCommandHandler D_00373118[];
+extern OpusUpdateHandler jtbl_00373518[];
+extern OpusDrawHandler D_003736C0[];
 
 typedef struct OpusPoolCallbacks {
     void (*prepareParticle)(ScriptSub *);

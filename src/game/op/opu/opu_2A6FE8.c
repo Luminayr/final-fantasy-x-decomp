@@ -593,7 +593,7 @@ void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera
     }
 
     if (alive == 0) {
-        sub->hB0 |= work->params->completionFlags;
+        sub->flags.events |= work->params->completionFlags;
     } else {
         /* Quadword loads preserve the order of the GS setup stores. */
         GsEnvPacket *env = &D_006F2CE0;
@@ -1403,7 +1403,7 @@ u16 *opu_et_etc(ScriptThread *th, u16 *pc)
         pc += 2;
         break;
     case 11:
-        sub->bB3 = 0x7F;
+        sub->flags.drawOffMask = 0x7F;
         pc += 2;
         break;
     case 12: {
@@ -1751,7 +1751,7 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
         OpusPool *obj300 = &th->pool;
         ScriptSub *no = opus_no_get(obj300, sub, pc[2]);
         if (opus_encount4_calc(sub->work.models, th, obj300, sub, no, pc) == 0) {
-            sub->hB0 |= 0x8000;
+            sub->flags.events |= 0x8000;
         }
         pc += 3;
         break;
@@ -2717,7 +2717,7 @@ int opus_encount4_calc(EncModels *p_arg, ScriptThread *th, OpusPool *obj300, Scr
     int n;
 
     (void)unused_mat;
-    if ((sub->hB0 & 1) != 0 && th->updatesPaused == 0) {
+    if ((sub->flags.events & 1) != 0 && th->updatesPaused == 0) {
         float f21 = a0->lower.x * 1.2f;
         float f20 = a0->upper.x * 1.2f;
         register float diff __asm__("$f9") = f20 - f21; /* DEBT(REG): keep the X range in f9 across both modes */

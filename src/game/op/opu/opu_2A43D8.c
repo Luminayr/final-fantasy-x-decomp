@@ -472,7 +472,7 @@ u16 *opu_part_run(ScriptThread *th, u16 *pc)
         D_006A3BB0.z = 1.0f;
         D_006A3BB0.w = 1.0f;
         p = sub->work.particle;
-        if (owu_chr_drawoff_back[sub->characterId] & sub->bB3) {
+        if (owu_chr_drawoff_back[sub->characterId] & sub->flags.drawOffMask) {
             p->scale[0] = 0;
             p->scale[1] = 0;
             p->scale[2] = 0;
@@ -519,13 +519,13 @@ u16 *opu_part_run(ScriptThread *th, u16 *pc)
         }
         func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
         func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
-        if (sub->bB2 & 1) {
+        if (sub->flags.mode & OPUS_GLOBAL_PACKET) {
             D_006A3BCC = (u8 *)D_003F3950;
         } else {
             D_006A3BCC = th->pool.packetCursor;
         }
         r = th->pool.callbacks->pool.runParticle(th->sub);
-        if (sub->bB2 & 1) {
+        if (sub->flags.mode & OPUS_GLOBAL_PACKET) {
             D_003F3950 = (int)D_006A3BCC;
         } else {
             th->pool.packetCursor = D_006A3BCC;
@@ -868,7 +868,7 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
     case 8: {
         int ang;
         float *pC0;
-        register u8 b __asm__("$3") = sub->bB2; /* DEBT(REG): keep the selector in v1 across the sine table address load */
+        register u8 b __asm__("$3") = sub->flags.mode; /* DEBT(REG): keep the selector in v1 across the sine table address load */
 
         ang = *(u32 *)&sub->v40[2];
         VU0_QMTC2_NI(31, ang);
@@ -878,9 +878,9 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
         {
             float *sin_tbl;
             __asm__ volatile("lui %0, %%hi(eff_sin_t)" : "=r"(sin_tbl) : "r"(b)); /* DEBT(FAKE): split the sine table address around the selector update */
-            b |= 4;
+            b |= OPUS_SKIP_POSITION_UPDATE;
             __asm__ volatile("addiu %0, %0, %%lo(eff_sin_t)" : "+r"(sin_tbl), "+r"(b)); /* DEBT(FAKE): complete the sine table address after updating the selector */
-            sub->bB2 = b;
+            sub->flags.mode = b;
             f = sin_tbl[ang];
             th->result.v00[0] = (f * sub->v40[0] * 0.0625f) / 0.001f;
             {
@@ -1286,7 +1286,7 @@ u16 *opu_mdc_break(ScriptThread *th, u16 *pc)
         func_0010D4D8(chr, -1);
         func_002A7BA8(work, sub, th->localMatrix, th->m2C0, th->updatesPaused);
         MsEffectWaitFlag(1);
-        sub->bB2 |= 1;
+        sub->flags.mode |= OPUS_GLOBAL_PACKET;
         break;
     case 0x2000:
         {
@@ -1311,7 +1311,7 @@ u16 *opu_mdc_break(ScriptThread *th, u16 *pc)
                 inv = (s32)ub >> 24;
                 pool->breakSlots = inv & pool->breakSlots;
             }
-            sub->bB2 &= ~1;
+            sub->flags.mode &= ~OPUS_GLOBAL_PACKET;
             if (pool->breakSlots == 0) {
                 MsEffectWaitFlag(0);
             }

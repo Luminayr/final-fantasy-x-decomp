@@ -13,7 +13,6 @@
 
 extern float D_004F3FD0[];
 extern float D_004F4010[];
-extern OpusDrawHandler D_003736C0[];
 s32 Sg_GetCurExecFrames(void);
 
 #define OPP_M_COPY(d_, s_) \
@@ -253,7 +252,7 @@ void opp_anm(ScriptThread *thread, OpusPool *b)
                     }
                     opus_draw_off(&b->slots, thread->slotIndex);
                     --thread->listCursor;
-                    sub->hB0 |= 0x8000;
+                    sub->flags.events |= 0x8000;
                     return;
                 }
             }
@@ -267,7 +266,7 @@ void opp_anm(ScriptThread *thread, OpusPool *b)
             }
         }
     }
-    if (!(owu_chr_drawoff_back[sub->characterId] & sub->bB3)) {
+    if (!(owu_chr_drawoff_back[sub->characterId] & sub->flags.drawOffMask)) {
         b->packetCursor = func_002CD590(sub->data.draw.playback.anim.packet, dst);
     }
 }
@@ -402,7 +401,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
     sub = TRAIL_SLOT(th);
     sp.b = (u8 *)b_;
     {
-        register u32 m __asm__("$5") = sub->bB3; /* DEBT(REG): Use a1 for the visibility mask after spilling the pool. */
+        register u32 m __asm__("$5") = sub->flags.drawOffMask; /* DEBT(REG): Use a1 for the visibility mask after spilling the pool. */
         register u32 ix __asm__("$3") = sub->characterId; /* DEBT(REG): Use v1 for the visibility table index. */
         register u8 *tb __asm__("$4"); /* DEBT(REG): Form the visibility table address in a0. */
         MIPS_LUI_HI(tb, owu_chr_drawoff_back);
@@ -721,6 +720,14 @@ typedef struct {
     s32 n;
     s32 s7;
 } YodSpill;
+
+/* The trail update reuses the first two rows of the thread matrix. */
+typedef struct OppTrailStep {
+    Vec4 offset;
+    u32 hits;                   /* points clamped to the height limit */
+} OppTrailStep;
+
+#define TRAIL_STEP(th) ((OppTrailStep *)(th)->m40)
 /* DEBT(FAKE): read of a spill slot (reload at this use) */
 #define YOD_V(T, x) (*(T volatile *)&(x))
 /* DEBT(ORDER): empty asm statement, a scheduling barrier */
@@ -757,14 +764,14 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
     float f3;
     u32 a2;
     u32 a1;
-    u8 *pB0;
+    u16 *events;
     u8 *rv;
     float big;
 
     sub = TRAIL_SLOT(th);
     sp.b = (u8 *)b_;
     {
-        register u32 m __asm__("$5") = sub->bB3; /* DEBT(REG): Use a1 for the mask after spilling the pool. */
+        register u32 m __asm__("$5") = sub->flags.drawOffMask; /* DEBT(REG): Use a1 for the mask after spilling the pool. */
         register u32 ix __asm__("$3") = sub->characterId; /* DEBT(REG): Use v1 for the character index in the visibility lookup. */
         register u8 *tb __asm__("$4"); /* DEBT(REG): Build the visibility table address in a0. */
         MIPS_LUI_HI(tb, owu_chr_drawoff_back);
@@ -829,7 +836,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         dt = f0 * f2;
         func_002B5978((float *)a0, (Vec4 *)o40, f12);
     }
-    *(u32 *)&th->m40[1][0] = 0;
+    TRAIL_STEP(th)->hits = 0;
     YOD_SEQ();
     a2 = res->capacity;
     {
@@ -850,7 +857,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         if (lim <= y) {
             s3->point.y = lim;
             YOD_SEQ();
-            *(u32 *)&th->m40[1][0] += 1;
+            TRAIL_STEP(th)->hits += 1;
             YOD_SEQ();
             a2 = res->capacity;
         }
@@ -862,7 +869,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
     if (i < (s32)a2) {
         {
             ScriptSub *o = YOD_V(ScriptSub *, sp.other);
-            pB0 = (u8 *)&sub->hB0;
+            events = &sub->flags.events;
             a1 = res->capacity;
             f3 = o->v30[0];
         }
@@ -898,8 +905,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
             YOD_REORDER();
             MIPS_ASM_SWC1(lim, 4, s3);
             MIPS_ASM_LWU(v, 0x50, th);
-            MIPS_ASM_ADDIU(v, 0x1);
-            MIPS_ASM_SW(v, 0x50, th);
+            TRAIL_STEP(th)->hits = v + 1;
         no_hit:
             MIPS_ASM_ADDIU(i, 0x1);
             t += dt;
@@ -907,7 +913,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         } while (i < (s32)a2);
     } else {
         register ScriptSub *o __asm__("$3") = YOD_V(ScriptSub *, sp.other); /* DEBT(REG): Retain the linked slot across the intervening scalar loads. */
-        pB0 = (u8 *)&sub->hB0;
+        events = &sub->flags.events;
         a1 = res->capacity;
         f3 = o->v30[0];
     }
@@ -918,9 +924,9 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         if (v != a1) {
             goto no_flag;
         }
-        MIPS_ASM_LH(fl, 0, pB0);
-        MIPS_ASM_ORI(fl, 0x1);
-        MIPS_ASM_SH(fl, 0, pB0);
+        fl = (s16)*events;
+        fl |= 1;
+        *events = fl;
     no_flag:
     }
     {
@@ -1253,7 +1259,7 @@ void opp_dtt(ScriptThread *th, OpusPool *b)
     register u32 c __asm__("$2"); /* DEBT(REG): Expand packed color in v0 before the VU transfer. */
     u_long128 q;
 
-    if (owu_chr_drawoff_back[sub->characterId] & sub->bB3) {
+    if (owu_chr_drawoff_back[sub->characterId] & sub->flags.drawOffMask) {
         return;
     }
     tp = sub->a8.p;
@@ -1827,7 +1833,7 @@ dispatch:
                 }
             }
         }
-        if (owu_chr_drawoff_back[r->characterId] & r->bB3) {
+        if (owu_chr_drawoff_back[r->characterId] & r->flags.drawOffMask) {
             goto cont_reload;
         }
         an = e->animation;
@@ -1926,7 +1932,7 @@ OppCmd16 *opp_anmm_anm(ScriptThread *o, OpusPool *r, OppCmd16 *p, AnimWork *w)
 
     w->animation = ((ShapeAnimation **)(blk->tbl_off + (s32)blk))[p->arg];
     w->control.word = 0xFF010000;
-    w->control.state.flags = sub->bB3;
+    w->control.state.flags = sub->flags.drawOffMask;
     w->scale.word = 0x100;
     w->color.word = 0x80808080;
     w->colorStep.word = 0;

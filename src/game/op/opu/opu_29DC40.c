@@ -79,36 +79,36 @@ u16 *func_0029DD98(ScriptThread *th, u16 *pc)
 
     switch ((th->flags & 0x7000) >> 12) {
     case 0:
-        sub->hB0 |= mask;
+        sub->flags.events |= mask;
         pc += 2;
         break;
     case 1:
-        sub->hB0 &= ~mask;
+        sub->flags.events &= ~mask;
         pc += 2;
         break;
     case 2:
-        if (sub->hB0 & mask) {
+        if (sub->flags.events & mask) {
             pc = opusJumpAt(pc, 2);
         } else {
             pc += 3;
         }
         break;
     case 3:
-        if (!(sub->hB0 & mask)) {
+        if (!(sub->flags.events & mask)) {
             pc = opusJumpAt(pc, 2);
         } else {
             pc += 3;
         }
         break;
     case 4:
-        if (sub->hB0 & mask) {
+        if (sub->flags.events & mask) {
             th->yieldTicks = 1;
         } else {
             pc += 2;
         }
         break;
     case 5:
-        if (sub->hB0 & mask) {
+        if (sub->flags.events & mask) {
             pc += 2;
         } else {
             th->yieldTicks = 1;
@@ -117,7 +117,7 @@ u16 *func_0029DD98(ScriptThread *th, u16 *pc)
     case 6:
         n = opus_en_index(sub) + 1;
         if (owu_eff_status[sub->effectIndex].targetCount == n) {
-            sub->hB0 |= mask;
+            sub->flags.events |= mask;
         }
         pc += 2;
         break;
@@ -133,36 +133,36 @@ u16 *func_0029DED8(ScriptThread *th, u16 *pc)
 
     switch ((th->flags & 0x7000) >> 12) {
     case 0:
-        sub->hB0 |= mask;
+        sub->flags.events |= mask;
         pc += 3;
         break;
     case 1:
-        sub->hB0 &= ~mask;
+        sub->flags.events &= ~mask;
         pc += 3;
         break;
     case 2:
-        if (sub->hB0 & mask) {
+        if (sub->flags.events & mask) {
             pc = opusJumpAt(pc, 3);
         } else {
             pc += 4;
         }
         break;
     case 3:
-        if (!(sub->hB0 & mask)) {
+        if (!(sub->flags.events & mask)) {
             pc = opusJumpAt(pc, 3);
         } else {
             pc += 4;
         }
         break;
     case 4:
-        if (sub->hB0 & mask) {
+        if (sub->flags.events & mask) {
             th->yieldTicks = 1;
         } else {
             pc += 3;
         }
         break;
     case 5:
-        if (sub->hB0 & mask) {
+        if (sub->flags.events & mask) {
             pc += 3;
         } else {
             th->yieldTicks = 1;
@@ -171,7 +171,7 @@ u16 *func_0029DED8(ScriptThread *th, u16 *pc)
     case 6:
         n = opus_en_index(sub) + 1;
         if (owu_eff_status[sub->effectIndex].targetCount == n) {
-            sub->hB0 |= mask;
+            sub->flags.events |= mask;
         }
         pc += 3;
         break;
@@ -336,7 +336,6 @@ static inline void opusClearXYZ(float *xyz)
     xyz[2] = 0.0f;
 }
 
-extern OpusUpdateHandler jtbl_00373518[];
 
 u16 *func_0029E8F0(ScriptThread *th, u16 *pc)
 {
@@ -803,7 +802,7 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
         break;
     case 0x1000:
         {
-            u8 *base = (u8 *)sub + 0x30;
+            u8 *base = (u8 *)sub->v30;
             float *dst;
             dst = (float *)(base + ((s16)pc[1] << 2));
             y = func_002965F8(sub->characterId, th->b21E);
