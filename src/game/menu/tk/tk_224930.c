@@ -973,13 +973,13 @@ void func_00226290(int a, int b, int c)
     p->wC = 0x50000000 | (n - 1);
 }
 
-void func_00226350(int a, int b, int c, int d)
+void func_00226350(int a, int b, u8 *c, int d)
 {
     CmdRec *p = D_0069384C;
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = func_001F4260(p + 1, (void *)c, a, b, d, D_003257E8[0], D_003257F0[0], D_003257F8[0], D_00325800[0]);
+    D_0069384C = func_001F4260(p + 1, c, a, b, d, D_003257E8[0], D_003257F0[0], D_003257F8[0], D_00325800[0]);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;
@@ -989,13 +989,13 @@ void func_00226350(int a, int b, int c, int d)
     p->wC = 0x50000000 | (n - 1);
 }
 
-void func_00226400(int a, int b, int c, int d)
+void func_00226400(int a, int b, u8 *c, int d)
 {
     CmdRec *p = D_0069384C;
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = func_001F4350(p + 1, 0, (void *)c, a, b, d, D_003257E8[0], D_003257F0[0], D_003257F8[0], D_00325800[0]);
+    D_0069384C = func_001F4350(p + 1, 0, c, a, b, d, D_003257E8[0], D_003257F0[0], D_003257F8[0], D_00325800[0]);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;
@@ -1005,12 +1005,12 @@ void func_00226400(int a, int b, int c, int d)
     p->wC = 0x50000000 | (n - 1);
 }
 
-void TkMn2SetMacroParam(int a0, int a1, int a2) {
+void TkMn2SetMacroParam(int a0, int a1, MenuMacroValue a2) {
     TOMenuSetMacroCommandType(0, a0, a1);
     TOMenuSetMacroCommandValue(0, a0, a2);
 }
 
-void func_002264F8(int a, int b, int c, int d)
+void func_002264F8(int a, int b, u8 *c, int d)
 {
     CmdRec *p = D_0069384C;
     u32 n;
@@ -1033,7 +1033,7 @@ void func_002265A8(int x, int y, u8 *text, int d)
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = func_001F5918(p + 1, (int)text, x - w, y, d, D_003257E8[0], D_003257F0[0], D_003257F8[0], D_00325800[0]);
+    D_0069384C = func_001F5918(p + 1, text, x - w, y, d, D_003257E8[0], D_003257F0[0], D_003257F8[0], D_00325800[0]);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;

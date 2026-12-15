@@ -140,7 +140,8 @@ extern SaveData *D_0069A60C; /* backup copy of the save block taken before a men
 extern s16 D_00325878[2];
 void func_00226D88(int x, int y, int a);
 void func_00226E10(int x, int y, int a);
-void func_00226350(int x, int y, int v, int a);
+void func_00226350(int x, int y, u8 *text, int style);
+void func_00226400(int x, int y, u8 *text, int style);
 
 extern u8 D_0069BC70[]; /* GS image transfer context */
 void func_00264B20(void);

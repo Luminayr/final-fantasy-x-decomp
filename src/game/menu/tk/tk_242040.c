@@ -1443,7 +1443,7 @@ void func_00244F00(int flag)
             func_00225920();
             if (alpha == 0x40) {
                 if (flag != 0) {
-                    int msg = func_00220960(0x2032);
+                    u8 *msg = func_00220960(0x2032);
                     u32 wh = func_00226AF0(msg);
                     u32 x = 0x200U, y = 0x1A0U;
                     u32 w = wh & 0xFFFF, h = wh >> 16;

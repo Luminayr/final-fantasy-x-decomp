@@ -345,11 +345,16 @@ typedef struct {
     u8 b14;
 } EiParaEnt14;
 
+typedef union {
+    s32 address;
+    u8 *bytes;
+} AbmTextBase;
+
 void func_002614E0(int ch, int idx) __attribute__((register_precision(s3, 128)));
 void func_002614E0(int ch, int idx)
 {
     int out;
-    s32 pos;
+    AbmTextBase pos;
     EiParaEnt14 *ent = (EiParaEnt14 *)func_00256F08(lpamng->ents[idx].parameterId, &out);
     u16 f = ent->h10;
 
@@ -358,7 +363,7 @@ void func_002614E0(int ch, int idx)
     lpamng->notice.firstText = 0;
     lpamng->notice.amount = ent->b14;
     lpamng->notice.text = func_00256FA0(0x21);
-    lpamng->notice.firstText = TOGetSaveChrName(ch);
+    lpamng->notice.firstText = (u8 *)TOGetSaveChrName(ch);
     lpamng->notice.kind = 0;
     if (f & 1) {
         lpamng->notice.secondText = func_00257010(7);
@@ -383,9 +388,9 @@ void func_002614E0(int ch, int idx)
         lpamng->notice.secondText = func_00257010(1);
         lpamng->notice.amount *= 5;
     } else if (ent->h12 != 0) {
-        Pt16 *cmd = (Pt16 *)MsGetRomPlyCommand(ent->h12, &pos);
+        Pt16 *cmd = (Pt16 *)MsGetRomPlyCommand(ent->h12, &pos.address);
         lpamng->notice.text = func_00256FA0(0x20);
-        lpamng->notice.secondText = func_00256F58(pos, cmd);
+        lpamng->notice.secondText = func_00256F58(pos.bytes, cmd);
         lpamng->notice.kind = 1;
     }
 }
@@ -523,16 +528,16 @@ void func_00261C40(int ch, int idx)
 void func_00261DC8(int a, int b) __attribute__((register_precision(s3, 128)));
 void func_00261DC8(int a, int b)
 {
-    int out0, out1;
+    AbmTextBase out0, out1;
     Pt16 *p0, *p1;
 
-    p0 = func_00256F08(lpamng->ents[b].parameterId, &out0);
-    p1 = func_00256F08(a, &out1);
+    p0 = func_00256F08(lpamng->ents[b].parameterId, &out0.address);
+    p1 = func_00256F08(a, &out1.address);
     lpamng->notice.framesLeft = 0x78;
     lpamng->notice.amount = 0;
     lpamng->notice.text = func_00256FA0(0x22);
-    lpamng->notice.firstText = func_00256F58(out0, p0);
-    lpamng->notice.secondText = func_00256F58(out1, p1);
+    lpamng->notice.firstText = func_00256F58(out0.bytes, p0);
+    lpamng->notice.secondText = func_00256F58(out1.bytes, p1);
     lpamng->notice.kind = 2;
 }
 
@@ -1527,7 +1532,7 @@ void ATTR_REG_PREC_S3 func_00264418(int slot, int group)
             u16 id;
             MsGetRomPlyCommand(entry->id, &pos);
             id = entry->id;
-            func_0025B050(slot, id, id - 0x3000);
+            func_0025B050(slot, (int)id, id - 0x3000);
         }
     }
 }
@@ -1560,9 +1565,9 @@ void func_002645A8(ChrWork *menu, ChrSub *entry, int index, int x, int y)
 {
     x += 0xE;
     if (entry->off != 0) {
-        func_00257490(entry->id, x, y, 1);
+        func_00257490(entry->label.text, x, y, 1);
     } else {
-        func_00257108(entry->id, x, y);
+        func_00257108(entry->label.text, x, y);
     }
 }
 
@@ -1589,9 +1594,9 @@ void func_002645F8(ChrWork *menu, ChrSub *entry, s32 index, s32 x, s32 y) {
 void func_002646E0(ChrWork *menu, ChrSub *entry, int index, int x, int y)
 {
     if (entry->off != 0) {
-        func_00257490(entry->id, x, y, 1);
+        func_00257490(entry->label.text, x, y, 1);
     } else {
-        func_00257108(entry->id, x, y);
+        func_00257108(entry->label.text, x, y);
     }
 }
 
@@ -1601,13 +1606,13 @@ void func_00264708(ChrWork *menu, ChrSub *entry, int index)
     AbmSphereParam *tbl = func_00257E18(entry->arg.itemId, &arg);
 
     if (tbl != 0) {
-        func_00257288(func_00256F58(arg, tbl->text));
+        func_00257288(func_00256F58((u8 *)arg, tbl->text));
     }
 }
 
 void func_00264748(ChrWork *menu, ChrSub *entry, int index, int x, int y)
 {
-    func_002571B8(entry->id, x + 4, y - 4, 0, 0x80, 0x80, 0x80, lpamng->f11569);
+    func_002571B8(entry->label.text, x + 4, y - 4, 0, 0x80, 0x80, 0x80, lpamng->f11569);
 }
 
 #ifndef ATTR_REG_PREC_S3
@@ -1621,7 +1626,7 @@ void ATTR_REG_PREC_S3 func_00264780(ChrWork *menu, ChrSub *entry, s32 index, s32
 
     y = rowY - 4;
     player = MsGetSavePlayerPtr(lpamng->currentPlayer);
-    func_00257108(entry->id, x, y);
+    func_00257108(entry->label.text, x, y);
     /* Slot 1 registers exactly ten stat rows with indices 0 through 9. */
     stat = entry->arg.word;
     switch (stat) {
@@ -1666,7 +1671,7 @@ void ATTR_REG_PREC_S3 func_00264780(ChrWork *menu, ChrSub *entry, s32 index, s32
 void func_002648C0(ChrWork *menu, ChrSub *entry, int index, int x, int y)
 {
     if (entry->off == 0) {
-        func_00257720(entry->id, x - 0x1C, y - 4, 0);
+        func_00257720(entry->label.commandId, x - 0x1C, y - 4, 0);
     }
 }
 
@@ -1676,9 +1681,9 @@ void func_002648E8(ChrWork *menu, ChrSub *entry, int index, int x, int y)
         x -= 0x1C;
         if ((index & 3) == 3) {
             x -= 0x14;
-            func_00257720(entry->id, x, y - 4, 0);
+            func_00257720(entry->label.commandId, x, y - 4, 0);
         } else {
-            func_00257720(entry->id, x, y - 4, 0);
+            func_00257720(entry->label.commandId, x, y - 4, 0);
         }
     }
 }
@@ -1689,9 +1694,9 @@ void func_00264938(ChrWork *menu, ChrSub *entry, int index, int x, int y)
         x -= 0x1C;
         if ((index & 3) >= 2) {
             x += 0x10;
-            func_00257720(entry->id, x, y - 4, 0);
+            func_00257720(entry->label.commandId, x, y - 4, 0);
         } else {
-            func_00257720(entry->id, x, y - 4, 0);
+            func_00257720(entry->label.commandId, x, y - 4, 0);
         }
     }
 }

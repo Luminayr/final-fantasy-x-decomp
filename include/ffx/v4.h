@@ -124,7 +124,7 @@ extern s16 D_003238CE;
 
 void func_002040F8(int i);
 void func_00206860(int r, int c, int v);
-void func_00206888(int r, int c, int v);
+void func_00206888(int r, int c, MenuMacroValue v);
 int TkBtlEndGetText(int a);
 extern s32 D_003257A8;
 

@@ -239,7 +239,7 @@ void func_00233398(Task *a)
             msg = TOMenuGetNameMes(id);
         }
         w = func_00226AD0(msg);
-        func_00226350(tx, ty, (int)msg, 0);
+        func_00226350(tx, ty, msg, 0);
         if ((u16)p->y == D_00693E28) {
             func_00225BE8(0, tx, ty, w);
         }
@@ -813,7 +813,7 @@ void func_00234428(Task *unused)
                 ch[0] = c;
                 ch[1] = 0;
             }
-            func_00226350(sx, y, (int)ch, 0);
+            func_00226350(sx, y, ch, 0);
             sx += D_00693EEC;
         }
         idx++;

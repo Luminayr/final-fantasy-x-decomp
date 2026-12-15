@@ -352,13 +352,13 @@ void func_00230320(Task *t, int x, int y, int idx, int mode)
     func_00226E10(x + D_00325878[0] + 0x58, y + D_00325878[1], 0xD7);
     e = &table[idx];
     if (e->active != 0) {
-        int mes;
+        u8 *mes;
         switch (e->kind) {
         case 1:
             func_00226770(e->id, x, y, 0);
             break;
         case 2:
-            mes = (int)func_0014F1C0(e->id);
+            mes = (u8 *)func_0014F1C0(e->id);
             func_00226350(x + 0xC, y + 1, mes, 0);
             break;
         case 3:
@@ -422,10 +422,13 @@ void func_002305B8(Task *t, s32 unused)
 
 void func_00230700(Task *t)
 {
-    int text;
+    union {
+        s32 tableBase;
+        u8 *text;
+    } scratch;
     int w;
     int k = TkMenuGetCurrentPlayer();
-    MenuCommandEntry *e = MsMenuStatusNum(0, &text);
+    MenuCommandEntry *e = MsMenuStatusNum(0, &scratch.tableBase);
 
     e += TkMenuGetCommandOffset(e, 5, k, 0x48);
     func_002492F0();
@@ -434,9 +437,9 @@ void func_00230700(Task *t)
     V5_func_00225920_void();
     if (t->data.learn.active != 0) {
         func_00226FC0(&D_00693C18);
-        text = TkMn2GetCommandName(e->id);
-        w = func_00226AD0((u8 *)text);
-        func_00226350(D_00693C18.rect[0] + (D_00693C18.rect[2] - w) / 2, D_00693C18.rect[1] + 4, text, 0);
+        scratch.text = TkMn2GetCommandName(e->id);
+        w = func_00226AD0(scratch.text);
+        func_00226350(D_00693C18.rect[0] + (D_00693C18.rect[2] - w) / 2, D_00693C18.rect[1] + 4, scratch.text, 0);
     } else {
         func_00226210(D_00693C48[0], D_00693C48[1], 0);
     }
@@ -812,7 +815,7 @@ int TkMenuGetCurrentPlayerPos(void);
 int TkMenuGetPlayerListMax2(void);
 void func_00242930(int);
 int TkMenuGetPlayerFromIndex2(int);
-int func_00220A78(int);
+u8 *func_00220A78(int);
 u8 *func_00220CE0(int);
 void func_00237690(void);
 void func_00237790(int);
@@ -870,8 +873,8 @@ void func_00231348(s32 *a0, s32 a1)
     }
     func_00242930(cur);
     func_002253E8(0);
-    arr0[0] = (u8 *)func_00220A78(2);
-    arr0[1] = (u8 *)func_00220A78(3);
+    arr0[0] = func_00220A78(2);
+    arr0[1] = func_00220A78(3);
     arr1[0] = func_00220CE0(2);
     arr1[1] = func_00220CE0(3);
     func_002375F8(0, arr0, arr1, 2, 0);

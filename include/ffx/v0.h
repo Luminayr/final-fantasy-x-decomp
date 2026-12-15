@@ -138,7 +138,7 @@ void func_0013BCE0(Actor *a, float x, float y, float z); /* same as q1.h */
 void func_0014C9E8(int i, int a, int b);
 void func_0014CA20(s32 a, float x, float y);
 void func_00206860(int r, int c, int v);
-void func_00206888(int r, int c, int v);
+void func_00206888(int r, int c, MenuMacroValue v);
 void AtelSetEncountBattleEndStatus(s32 a, s32 b, s32 c);
 
 void func_0013B470(Actor *a, float v);

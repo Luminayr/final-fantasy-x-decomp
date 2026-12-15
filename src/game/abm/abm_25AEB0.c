@@ -91,7 +91,7 @@ ChrWork *func_0025B010(int slot, AbmMenuReqFn fn)
     return chr;
 }
 
-ChrSub *func_0025B050(int slot, int id, int arg)
+ChrSub *func_0025B050(int slot, AbmRowLabel label, int arg)
 {
     ChrWork *w = &D_006A391C[slot];
     ChrSub *e;
@@ -106,7 +106,7 @@ ChrSub *func_0025B050(int slot, int id, int arg)
         } else {
             w->f28 = 0;
         }
-        e->id = id;
+        e->label = label;
         e->arg.word = arg;
         e->off = 0;
         return e;
@@ -563,7 +563,7 @@ void func_0025C2B0(void) {
     int out;
     Pt16 *t = func_00256F08(lpamng->ents[lpamng->points[7].h44].parameterId, &out);
 
-    func_00257288(func_00256F58(out, t + 2));
+    func_00257288(func_00256F58((u8 *)out, t + 2));
 }
 
 void func_0025C308(void)
@@ -2844,7 +2844,7 @@ void func_00260370(void)
         pos = (lpamng->windowSide != 0) ? 0 : 0xA0;
     }
     if (pos > 0) {
-        int name;
+        u8 *name;
         int x = pos - 2;
         int x2 = pos - 0xD;
 
@@ -2852,8 +2852,8 @@ void func_00260370(void)
         func_00257090(0, 0xBF, x2, 0xE3);
         func_00256A90(D_0033B050, (float)x, 151.0f, 29440.0f);
         func_002600F8(pos - 0x82, 0x5A);
-        name = TOGetSaveChrName(lpamng->currentPlayer);
-        TOGetEasyMesWHFontL((u8 *)name, &w, &h);
+        name = (u8 *)TOGetSaveChrName(lpamng->currentPlayer);
+        TOGetEasyMesWHFontL(name, &w, &h);
         {
             int hw = w / 2 + 0x50;
             func_00257108(name, x - hw, 0x3B);
@@ -2861,7 +2861,7 @@ void func_00260370(void)
         func_00257810(func_001BE7B8(lpamng->currentPlayer) - lpamng->moveCost, pos - 0x16, 0xC6, 0);
     }
     if (pos < 0xA0) {
-        int name;
+        u8 *name;
         int x = pos + 0x169;
         int x2 = pos + 0x174;
 
@@ -2869,8 +2869,8 @@ void func_00260370(void)
         func_00257090(x2, 0xBF, 0x200, 0xE3);
         func_00256A90(D_0033B3D0, (float)x, 151.0f, 29440.0f);
         func_002600F8(pos + 0x18E, 0x5A);
-        name = TOGetSaveChrName(lpamng->currentPlayer);
-        TOGetEasyMesWHFontL((u8 *)name, &w, &h);
+        name = (u8 *)TOGetSaveChrName(lpamng->currentPlayer);
+        TOGetEasyMesWHFontL(name, &w, &h);
         {
             int hw = w / 2 - 0x52;
             func_00257108(name, x - hw, 0x3B);

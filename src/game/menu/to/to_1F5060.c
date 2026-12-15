@@ -141,34 +141,32 @@ void *func_001F5718(void *list)
     return p;
 }
 
-void func_001F5790(int a, int b, int c)
+void func_001F5790(u8 *a, int b, int c)
 {
     InvokedFromSelectCursor = func_001F5918(InvokedFromSelectCursor, a, b, c, 0, 0x80, 0x80, 0x80, 0x80);
     func_001EFA30();
 }
 
-void func_001F57E8(int a, int b, int c, int d)
+void func_001F57E8(u8 *a, int b, int c, int d)
 {
     InvokedFromSelectCursor = func_001F5918(InvokedFromSelectCursor, a, b, c, d, 0x80, 0x80, 0x80, 0x80);
     func_001EFA30();
 }
 
-void func_001F5848(int a, int b, int c, int d, int e)
+void func_001F5848(u8 *a, int b, int c, int d, int e)
 {
     InvokedFromSelectCursor = func_001F5918(InvokedFromSelectCursor, a, b, c, d, 0x80, 0x80, 0x80, e);
     func_001EFA30();
 }
 
-void func_001F58A8(int a, int b, int c, int d, int e, int f, int g, int h)
+void func_001F58A8(u8 *a, int b, int c, int d, int e, int f, int g, int h)
 {
     InvokedFromSelectCursor = func_001F5918(InvokedFromSelectCursor, a, b, c, d, e, f, g, h);
     func_001EFA30();
 }
 
-void *func_001F5918(void *list, int str, int x, int y, int a, int b, int c, int d, int e)
+void *func_001F5918(void *list, u8 *s, int x, int y, int a, int b, int c, int d, int e)
 {
-    u8 *s = (u8 *)str; /* DEBT(CAST): prototype takes the string as int */
-
     list = func_001F5718(list);
     while (*s != 0) {
         list = func_001F59F0(list, s, x, y, a, b, c, d, e);

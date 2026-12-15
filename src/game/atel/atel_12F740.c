@@ -429,7 +429,7 @@ void func_00130400(Actor *a, AtelOpState *st, ScriptCtx *ctx)
     text = TkBtlEndGetText(0x401D);
     if (BTLGET->bD0 != 0) {
         TkMsGetRomItem(BTLGET->hD4[0], &buf[0]);
-        func_00206888(win, 1, BTLGET->bE4[0]);
+        func_00206888(win, 1, (int)BTLGET->bE4[0]);
         if (BTLGET->bE4[0] == 1) {
             text = TkBtlEndGetText(0x4018);
         } else {

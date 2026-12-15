@@ -3640,9 +3640,21 @@ typedef struct ListNode {
     } u;
 } ListNode;
 
-/* Sphere Grid menu row. Slot 8 uses the low halfword for the item ID. */
+/* Macro type 0 stores text. Numeric types carry a value or lookup key. */
+typedef union {
+    s32 number;
+    void *text;
+} MenuMacroValue __attribute__((transparent_union));
+
+/* A row draws either a localized label or a battle command. */
+typedef union {
+    int commandId;
+    u8 *text;
+} AbmRowLabel __attribute__((transparent_union));
+
+/* Slot 8 uses the low halfword of arg for the item ID. */
 typedef struct ChrSub {
-    int id;
+    AbmRowLabel label;
     u8 off;
     u8 pad5[3];
     union {
@@ -3829,9 +3841,9 @@ typedef struct AbmGridVtx {
 
 /* Message shown temporarily in place of the selected row's help text. */
 typedef struct AbmNotice {
-    s32 text;
-    s32 firstText;
-    s32 secondText;
+    u8 *text;
+    u8 *firstText;
+    u8 *secondText;
     s32 amount;
     s16 kind;
     s16 framesLeft;

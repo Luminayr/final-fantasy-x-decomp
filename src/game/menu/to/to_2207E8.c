@@ -134,9 +134,9 @@ int func_00220928(int id)
     return MsMenuGetText(2, id, MsGetSaveConfigHiragana());
 }
 
-int func_00220960(int id)
+u8 *func_00220960(int id)
 {
-    return MsMenuGetText(3, id, MsGetSaveConfigHiragana());
+    return (u8 *)MsMenuGetText(3, id, MsGetSaveConfigHiragana());
 }
 
 int func_00220998(int id)
@@ -159,9 +159,9 @@ u8 *TOMenuGetNameMes(int id)
     return (u8 *)MsMenuGetText(10, id, MsGetSaveConfigHiragana());
 }
 
-int func_00220A78(int id)
+u8 *func_00220A78(int id)
 {
-    return MsMenuGetText(11, id, MsGetSaveConfigHiragana());
+    return (u8 *)MsMenuGetText(11, id, MsGetSaveConfigHiragana());
 }
 
 u8 *TOMenuGetSummonMes(int id)

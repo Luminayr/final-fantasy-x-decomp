@@ -284,14 +284,14 @@ void func_0023D750(Task *window)
 
     func_00124F08();
     TOMenuOpenPktBuffTmp();
-    _TOGetMessageWH(0, (u8 *)func_00220960(0x2000), &w0, &h0, 0, 0);
+    _TOGetMessageWH(0, func_00220960(0x2000), &w0, &h0, 0, 0);
     winW = w0;
     h0 += 10;
     totalH = h0;
-    _TOGetMessageWH(0, (u8 *)func_00220960(0x2001), &w1, &h1, 0, 0);
+    _TOGetMessageWH(0, func_00220960(0x2001), &w1, &h1, 0, 0);
     maxW = w1;
     totalH += 20;
-    _TOGetMessageWH(0, (u8 *)func_00220960(0x2002), &w1, &h1, 0, 0);
+    _TOGetMessageWH(0, func_00220960(0x2002), &w1, &h1, 0, 0);
     if (maxW < w1) {
         maxW = w1;
     }
@@ -307,10 +307,10 @@ void func_0023D750(Task *window)
     }
     func_001FA548(winX, winY, winW, totalH);
     TOMkpShapeXY(0x2B, winX + 8, winY + 8);
-    func_001F3808((void *)func_00220960(0x2000), winX + 0x2E, winY + 0xD, 0);
+    func_001F3808(func_00220960(0x2000), winX + 0x2E, winY + 0xD, 0);
     for (i = 0; i < 2; i++, textY += 20) {
         int gray = (D_0069A660[i] == 0);
-        func_001F3808((void *)func_00220960(0x2001 + i), textX, textY, gray);
+        func_001F3808(func_00220960(0x2001 + i), textX, textY, gray);
         if (i == D_0069A65C) {
             func_001FE7F8(0, textX, textY);
         }
@@ -327,7 +327,7 @@ void func_0023D990(Task *o)
 {
     s16 w;
     s16 h;
-    int text;
+    u8 *text;
     int i;
     int tw;
 
@@ -336,11 +336,11 @@ void func_0023D990(Task *o)
     } else {
         text = func_00220960(0x2000);
     }
-    _TOGetMessageWH(0, (u8 *)text, &w, &h, 0, 0);
+    _TOGetMessageWH(0, text, &w, &h, 0, 0);
     o->state = 0;
     D_0069A684 = 0;
     for (i = 0; i < 2; i++) {
-        tw = func_002454E0((u8 *)func_00220960(0x2001 + i));
+        tw = func_002454E0(func_00220960(0x2001 + i));
         if (D_0069A684 < tw) {
             D_0069A684 = tw;
         }

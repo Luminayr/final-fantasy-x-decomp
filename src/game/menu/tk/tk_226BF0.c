@@ -299,13 +299,13 @@ void TkMn2DumpPlate(FlagRec *a)
     func_002EF240(D_005713C0, a->x0C);
 }
 
-int TkMn2GetCommandName(int id) {
+u8 *TkMn2GetCommandName(int id) {
     s32 pos;
     int sel = func_0013A398() != 0;
     OfsTbl *t = MsGetRomPlyCommand(id, &pos);
 
     pos += t->a[sel].x;
-    return pos;
+    return (u8 *)pos;
 }
 
 u8 *TkMn2GetCommandHelp(int id) {

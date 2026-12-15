@@ -731,7 +731,7 @@ void func_002391C8(Task *o)
         case 2:
             MsGetSaveWeapon(MENU_SHOP(o)->inventoryIndex, &buf);
             func_002F072C(D_00694000, (char *)buf);
-            TkMn2SetMacroParam(0, 0, (int)D_00694000);
+            TkMn2SetMacroParam(0, 0, D_00694000);
             a = TkMenuMainMes(0x29);
             b = TkMenuMainMes(0x1C);
             func_00236940(a, b, TkMenuMainMes(0x1D));

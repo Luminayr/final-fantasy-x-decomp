@@ -1171,9 +1171,9 @@ void func_00206860(int r, int c, int v)
     D_0066AB00[r][c]->baseType = v;
 }
 
-void func_00206888(int r, int c, int v)
+void func_00206888(int r, int c, MenuMacroValue v)
 {
-    D_0066AB00[r][c]->value = v;
+    D_0066AB00[r][c]->value = v.number;
 }
 
 int TOBtlSetMacroCommandType(int r, int c, int v)
@@ -1182,9 +1182,9 @@ int TOBtlSetMacroCommandType(int r, int c, int v)
     D_0066AB00[r][c]->type = v;
 }
 
-void TOBtlSetMacroCommandValue(int r, int c, int v)
+void TOBtlSetMacroCommandValue(int r, int c, MenuMacroValue v)
 {
-    D_0066AB00[r][c]->value = v;
+    D_0066AB00[r][c]->value = v.number;
 }
 
 void TOMenuSetMacroCommandType(int r, int c, int v)
@@ -1192,9 +1192,9 @@ void TOMenuSetMacroCommandType(int r, int c, int v)
     D_0066AB00[r][c]->type = v;
 }
 
-void TOMenuSetMacroCommandValue(int r, int c, int v)
+void TOMenuSetMacroCommandValue(int r, int c, MenuMacroValue v)
 {
-    D_0066AB00[r][c]->value = v;
+    D_0066AB00[r][c]->value = v.number;
 }
 
 int func_00206958(int r, int c)

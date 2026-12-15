@@ -557,7 +557,7 @@ void func_00229F98(int chr, int x)
     {
         register int cy __asm__("t0");
         register int cx __asm__("a1");
-        int msg;
+        u8 *msg;
         func_00226E10(x + _fr_D_00693978.rect[0] + 0x58, _fr_D_00693978.rect[1], 0xD7);
         func_00226E10(x + _fr_D_006939C0.rect[0] + 0x58, _fr_D_006939C0.rect[1], 0xD7);
         cy = _fr_D_00693960.rect[1];

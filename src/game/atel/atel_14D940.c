@@ -971,7 +971,7 @@ char *func_0014F1C0(int id)
     char *s;
 
     if (id >= 15) {
-        s = (char *)TkMn2GetCommandName(0x30FF); /* DEBT(CAST): funcs.h declares an int result */
+        s = (char *)TkMn2GetCommandName(0x30FF);
     } else {
         s = MsGetSaveChrName(id);
         if (func_00138240() == 0) {

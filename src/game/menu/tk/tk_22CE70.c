@@ -322,7 +322,7 @@ void func_0022D790(Task *t)
     box.rect[0] = x;
     func_00226FE0(&box);
     ((int (*)(int, int, int))func_00226E10)(box.rect[0] + D_003258A0[0], box.rect[1] + D_003258A0[1], 0xF3);
-    func_00226350(box.rect[0] + D_003258A8[0], box.rect[1] + D_003258A8[1], (int)TOMenuGetSummonMes(5), 0);
+    func_00226350(box.rect[0] + D_003258A8[0], box.rect[1] + D_003258A8[1], TOMenuGetSummonMes(5), 0);
     func_002297A0(func_00228B80(), 1);
     func_00225B00();
 }
@@ -534,7 +534,7 @@ void func_0022DFD0(int a, int x, int y, int idx, int flg)
     func_00226D88(x, y, 0x10);
     func_00226E10(x + D_00325878[0] + 0x58, y + D_00325878[1], 0xD7);
     dis = ((D_00693BF0 >> idx) & 1) ^ 1;
-    func_00226350(x + 0x1D, y + 1, (int)TOMenuGetSummonMes(D_00325900[idx].w4), dis);
+    func_00226350(x + 0x1D, y + 1, TOMenuGetSummonMes(D_00325900[idx].w4), dis);
     val = func_0022DF88((u8 *)MsGetSavePlayerPtr(func_00242940()), (FieldDesc *)&D_00325900[idx], 1); /* DEBT(CAST): R5Rec1C is FieldDesc */
     func_00226C78(x + D_00693BE8[0], y + D_00693BE8[1], val, dis);
 }
@@ -766,7 +766,7 @@ int MsSetSaveCommand(int, int, int);
 void func_002377C8(void);
 void func_0022FA48(void);
 void func_0022FAD0(void);
-int func_00220A78(int);
+u8 *func_00220A78(int);
 int func_002EF240(const char *, ...);
 int _ret_TOMenuCloseYesNoWindow(void) __asm__("TOMenuCloseYesNoWindow");
 
@@ -904,7 +904,7 @@ again:
             Task *yn;
             e += D_00693B80->selection;
             TkMn2SetMacroParam(0, 0x13, func_00242940());
-            TkMn2SetMacroParam(1, 0x35, e->h0);
+            TkMn2SetMacroParam(1, 0x35, (int)e->h0);
             switch (e->b2) {
             case 4:
                 m0 = func_00249520(0xA);
@@ -1012,7 +1012,7 @@ again:
             Task *yn;
             TkMn2SetMacroParam(0, 0x13, func_00242940());
             TkMn2SetMacroParam(1, 0, func_00220A78(_tbl_D_00325900[idx].w8));
-            TkMn2SetMacroParam(2, 1, p[6]);
+            TkMn2SetMacroParam(2, 1, (int)p[6]);
             if ((D_00693BF0 >> idx) & 1) {
                 m0 = func_00249520(0xE);
                 m1 = func_00249520(0xB);
@@ -1064,7 +1064,7 @@ again:
             Task *yn;
             TkMn2SetMacroParam(0, 0x13, func_00242940());
             TkMn2SetMacroParam(1, 0, func_00220A78(_tbl_D_00325900[idx].w8));
-            TkMn2SetMacroParam(2, 1, p[6]);
+            TkMn2SetMacroParam(2, 1, (int)p[6]);
             func_00236940(func_00249520(0xF), 0, 0);
             yn = TOMenuGetYesNoWindow();
             yn->layer = 4;
@@ -1242,7 +1242,7 @@ void func_0022F5E8(int x, int y, int id)
     func_00226350(dx, dy, func_002494E8(0x18), 0x53);
     dx = D_00693BB8[0] + box.rect[0];
     dy = D_00693BB8[1] + box.rect[1];
-    TkMn2SetMacroParam(4, 1, ((u8 *)p)[0x3D]);
+    TkMn2SetMacroParam(4, 1, (int)((u8 *)p)[0x3D]);
     func_00226400(dx, dy, func_002494E8(0x19), 0);
 }
 

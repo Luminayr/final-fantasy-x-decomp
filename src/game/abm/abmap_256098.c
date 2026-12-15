@@ -407,24 +407,24 @@ AbmSphereParam *func_00256F30(int a, int *out)
     return MsGetExcelData(a, D_006A38F4, out);
 }
 
-int func_00256F58(int a, Pt16 *tbl)
+u8 *func_00256F58(u8 *base, Pt16 *tbl)
 {
-    return a + tbl[MsGetSaveConfigHiragana() & 1].x;
+    return base + tbl[MsGetSaveConfigHiragana() & 1].x;
 }
 
-int func_00256FA0(int a)
+u8 *func_00256FA0(int a)
 {
-    return MsMenuGetText(9, a, MsGetSaveConfigHiragana() & 1);
+    return (u8 *)MsMenuGetText(9, a, MsGetSaveConfigHiragana() & 1);
 }
 
-int func_00256FD8(int a)
+u8 *func_00256FD8(int a)
 {
-    return (int)MsMenuGetHelp(9, a, MsGetSaveConfigHiragana() & 1);
+    return MsMenuGetHelp(9, a, MsGetSaveConfigHiragana() & 1);
 }
 
-int func_00257010(int a)
+u8 *func_00257010(int a)
 {
-    return MsMenuGetText(0xB, a, MsGetSaveConfigHiragana() & 1);
+    return (u8 *)MsMenuGetText(0xB, a, MsGetSaveConfigHiragana() & 1);
 }
 
 void func_00257048(s64 a, s64 b) {
@@ -449,32 +449,32 @@ void func_00257090(int x0, int y0, int x1, int y1)
                   ((u64)a << 24) | 0x4B739E, 0x7300);
 }
 
-void func_00257108(int a, int b, int c)
+void func_00257108(u8 *text, int b, int c)
 {
     u8 *start = D_006A3BCC;
 
     if (lpamng->f11569 != 0x80) {
-        D_006A3BCC = func_001F4350(start + 0x10, 7, (void *)a, b, c, 0, 0x80, 0x80, 0x80, lpamng->f11569);
+        D_006A3BCC = func_001F4350(start + 0x10, 7, text, b, c, 0, 0x80, 0x80, 0x80, lpamng->f11569);
     } else {
-        D_006A3BCC = func_001F4178(start + 0x10, (void *)a, b, c);
+        D_006A3BCC = func_001F4178(start + 0x10, text, b, c);
     }
     func_002B2A80(start, (D_006A3BCC - start) >> 4, 1, 0);
 }
 
-void func_002571B8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
+void func_002571B8(u8 *text, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
     u8 *start;
     u8 *end;
 
     func_002606E0();
     start = D_006A3BCC;
-    end = func_001F4350(start + 0x10, 7, (void *)arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+    end = func_001F4350(start + 0x10, 7, text, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
     D_006A3BCC = end;
     func_002B2A80(start, (end - start) >> 4, 1, 0);
 }
 
-void func_00257288(s32 a) {
+void func_00257288(u8 *fallback) {
     s16 kind;
-    s32 text;
+    u8 *text;
 
     if (lpamng->notice.framesLeft > 0) {
         kind = lpamng->notice.kind;
@@ -505,20 +505,20 @@ void func_00257288(s32 a) {
         if (text != 0) {
             func_002571B8(text, 0x28, 4, 0, 0x80, 0x80, 0x80, lpamng->f11569);
         }
-    } else if (a != 0) {
-        func_00257108(a, 0x28, 4);
+    } else if (fallback != 0) {
+        func_00257108(fallback, 0x28, 4);
     }
 }
-void func_00257490(int a, int b, int c, int d)
+void func_00257490(u8 *text, int b, int c, int d)
 {
     u8 *start = D_006A3BCC;
-    u8 *end = func_001F4260(start + 0x10, (void *)a, b, c, d, 0x80, 0x80, 0x80, lpamng->f11569);
+    u8 *end = func_001F4260(start + 0x10, text, b, c, d, 0x80, 0x80, 0x80, lpamng->f11569);
 
     D_006A3BCC = end;
     func_002B2A80(start, (end - start) >> 4, 1, 0);
 }
 
-void func_00257518(int a, int b, int c)
+void func_00257518(u8 *a, int b, int c)
 {
     u8 *start = D_006A3BCC;
     u8 *end = func_001F5918(start + 0x10, a, b, c, 0, 0x80, 0x80, 0x80, lpamng->f11569);

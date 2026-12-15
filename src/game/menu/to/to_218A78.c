@@ -408,7 +408,7 @@ void func_00219798(int a, int x, int y)
     text = (u8 *)MsMenuGetText(1, D_00692508.h8[D_00692508.h4], 1);
     if (func_0020B850() == 0 && func_001BD360() == 0) {
         func_0020E788(text, &w[0]);
-        func_001F5790((int)text, x + (0xA9 - w[0]) / 2, y);
+        func_001F5790(text, x + (0xA9 - w[0]) / 2, y);
     } else {
         _TOGetMessageWH(0, text, (s16 *)&w[0], (s16 *)&w[1], 0, 0);
         func_001F37C8(text, x + (0xA9 - w[0]) / 2, y);
@@ -1756,7 +1756,7 @@ void TOBtlDrawStatusWin(void)
                         }
                     }
                     if (func_0020B850() == 0 && func_001BD360() == 0) {
-                        func_001F5790(MsMenuGetText(1, D_006926F0[i].st_buf[D_006926F0[i].pad3E], 1), p60[0], p70[1]);
+                        func_001F5790((u8 *)MsMenuGetText(1, D_006926F0[i].st_buf[D_006926F0[i].pad3E], 1), p60[0], p70[1]);
                     } else {
                         func_001F37C8((void *)MsMenuGetText(1, D_006926F0[i].st_buf[D_006926F0[i].pad3E], 1), p60[0], p70[1]);
                     }

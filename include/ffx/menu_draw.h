@@ -8,7 +8,7 @@ void *TOAdpMenuIconWeaponName2(void *list, Unk1BFED8 *it, int x, int y, int d);
 void *func_001F4260(void *list, void *a, int b, int c, int d, int e, int f, int g, int h);
 void *func_001F4350(void *list, int a, void *b, int c, int d, int e, int f, int g, int h, int i);
 void *func_001F4C58(void *list, int a, int b, int sel);
-void *func_001F5918(void *list, int str, int x, int y, int a, int b, int c, int d, int e);
+void *func_001F5918(void *list, u8 *s, int x, int y, int a, int b, int c, int d, int e);
 void *func_001F7798(void *list, u8 *a, int b, int c);
 void *func_001F7898(void *list, u8 *a, int b, int c);
 void *func_001F78F8(void *list, u8 *a, int b, int c, int d, int e);
