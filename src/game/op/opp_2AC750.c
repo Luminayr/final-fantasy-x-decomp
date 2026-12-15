@@ -1121,7 +1121,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
                     register float k16 __asm__("$f0"); /* DEBT(REG): Hold the conversion factor in f0. */
                     register float cv __asm__("$f20"); /* DEBT(REG): Convert the depth adjustment in f20. */
                     register u8 *a1m __asm__("$5"); /* DEBT(REG): Pass the projection matrix in a1. */
-                    register u8 *a2m __asm__("$6"); /* DEBT(REG): Pass the source matrix in a2. */
+                    u8 *a2m; /* DEBT(REG): Pass the source matrix in a2. */
                     s32 h;
                     float f1v;
                     th->result.shape.secondMatrix = m100;
@@ -1132,7 +1132,6 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
                     h = sub->data.draw.params.half[1];
                     a2m = a0m;
                     f1v = th->scratch.matrix[3][2];
-                    __asm__ volatile("" : "+r"(a2m), "+f"(f1v)); /* DEBT(ORDER): Prepare the source before reading the translation. */
                     cv = (float)h;
                     th->scratch.matrix[3][2] = f1v + cv * k16;
                     func_002B56D8(a0m, a1m, a2m);

@@ -857,7 +857,7 @@ void func_002B0228(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Scrip
 void func_002B0400(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, ScriptSub *sub, const s16 *args)
 {
     register OpusPool *lightPool __asm__("$23") = pool; /* DEBT(REG): retain the pool across light lookups */
-    register OpMdDrawReq *draw __asm__("$22") = req; /* DEBT(REG): retain the request across light lookups */
+    OpMdDrawReq *draw = req; /* DEBT(REG): retain the request across light lookups */
     ScriptSub *source = sub;
     Vec4 *colors = draw->lightColors;
     register Vec4 *positions __asm__("$17") = draw->lightPositions; /* DEBT(REG): advance the position vector in s1 */

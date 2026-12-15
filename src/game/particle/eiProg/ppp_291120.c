@@ -201,7 +201,6 @@ void pppKeOfsMatXYZ(ScriptWork *base, PropertyEvent *event, T6_PrEnt *ctx)
     scaleOffset += sizeof(ScriptWork);
     workOffset += sizeof(ScriptWork);
     /* DEBT(ORDER): compute both work offsets before adding the object base. */
-    __asm__("" : "+r"(scaleOffset), "+r"(workOffset), "+r"(angleOffset));
     scale = (Vec4 *)((char *)base + scaleOffset);
     angleOffset += sizeof(ScriptWork);
     /* DEBT(ORDER): form the rotation address in the delay slot of the call. */

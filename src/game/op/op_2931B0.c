@@ -283,7 +283,7 @@ void func_00293740(void)
         func_206C3F8(func_00293CD8((u8 *)D_00764A30.header.pool.heap), 0x60000, 0x800);
         heap = &D_006F2CB0.main;
         {
-            register int capacity __asm__("$5") = (int)heap->last; /* DEBT(REG): load the heap end through a1 before the start. */
+            int capacity = (int)heap->last; /* DEBT(REG): load the heap end through a1 before the start. */
             register int start __asm__("$2") = (int)heap->first; /* DEBT(REG): subtract the heap start from v0. */
             register int span __asm__("$18") = capacity - start; /* DEBT(REG): retain the heap span in s2 for signed division. */
             capacity = (u32)span >> 31;

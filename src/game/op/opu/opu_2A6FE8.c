@@ -679,7 +679,6 @@ u16 *func_002A81D0(ScriptThread *th, u16 *pc)
         sub->data.shadow.firstBone = pc[2];
         sub->data.shadow.secondBone = pc[3];
         pc += 4;
-        __asm__ volatile("" : "+r"(sz) : : "memory"); /* DEBT(ORDER): finish the size calculation before loading the pool heap. */
         p = op_malloc(th->pool.heap, sz);
         sub->work.trail = p;
         func_002A8460(p, 8, 16, sub->data.shadow.count);
@@ -770,7 +769,7 @@ void func_002A8460(OpWeaponTrail *l, int history, int subdivisions, int segments
 #define OP_COPY_TRAIL_EDGE(s, dst, idx, cnt, et, i, offset) do { \
     if (et > 0) { \
         do { \
-            register int sc __asm__("$4"); /* DEBT(REG): reuse a0 for the signed ring size and loop test. */ \
+            int sc; /* DEBT(REG): reuse a0 for the signed ring size and loop test. */ \
             __asm__ volatile("" : "+r"(cnt)); /* DEBT(ORDER): narrow the history capacity inside each iteration. */ \
             sc = (s16)cnt; \
             { \
@@ -817,11 +816,11 @@ void op_2point_shadow(OpWeaponTrail *s, void *a1, void *a2)
         int k;
         int idx;
         u_long128 *dst;
-        register int i __asm__("$17"); /* DEBT(REG): retain the spline step across interpolation calls. */
+        int i; /* DEBT(REG): retain the spline step across interpolation calls. */
         float t, dt;
         u8 *out;
         u32 u2;
-        register u32 u0 __asm__("$9"); /* DEBT(REG): keep the unsigned sample count live in t1. */
+        u32 u0; /* DEBT(REG): keep the unsigned sample count live in t1. */
         u32 w0;
         u16 u4, u6;
         int c0, c2, c6;
@@ -831,21 +830,18 @@ void op_2point_shadow(OpWeaponTrail *s, void *a1, void *a2)
         c6 = ((s16)s->segmentCapacity);
         n = c0 + 1;
         {
-            register int sh __asm__("$3") = c2 << 4; /* DEBT(REG): form the table offset in v1 before testing capacity. */
-            register int lt2 __asm__("$4") = c0 < c2; /* DEBT(REG): test the history limit in a0. */
-            register int lt6 __asm__("$5"); /* DEBT(REG): keep the segment limit test in a1 through the wrap branch. */
-            __asm__ volatile("" : "+r"(sh), "+r"(lt2)); /* DEBT(ORDER): compute the table offset and history test before reloading counts. */
+            int sh = c2 << 4; /* DEBT(REG): form the table offset in v1 before testing capacity. */
+            int lt2 = c0 < c2; /* DEBT(REG): test the history limit in a0. */
+            int lt6; /* DEBT(REG): keep the segment limit test in a1 through the wrap branch. */
             u2 = s->historyCapacity;
             lt6 = c0 < c6;
             u0 = s->sampleCount;
-            __asm__ volatile("" : "+r"(u0), "+r"(sh), "+r"(lt2), "+r"(lt6), "+r"(u2)); /* DEBT(ORDER): finish both capacity tests before choosing the spline length. */
             tbl = (float *)((u8 *)buf + sh);
             if (!lt2) {
                 n = c2;
             }
             if (!lt6) {
                 int r;
-                __asm__ volatile("" : "+r"(lt6)); /* DEBT(ORDER): keep the segment test before the remainder. */
                 r = c0 % c6;
                 k = r + 1;
             } else {
@@ -855,9 +851,9 @@ void op_2point_shadow(OpWeaponTrail *s, void *a1, void *a2)
         {
             u32 cnt = u2;
             register int prod __asm__("$4"); /* DEBT(REG): form the first pair index in a0. */
-            register int tt __asm__("$2"); /* DEBT(REG): sign extend the starting sample in v0. */
+            int tt; /* DEBT(REG): sign extend the starting sample in v0. */
             register int pos __asm__("$3"); /* DEBT(REG): keep the minimum index test in v1. */
-            register int et __asm__("$5"); /* DEBT(REG): test the shifted history size in a1. */
+            int et; /* DEBT(REG): test the shifted history size in a1. */
             prod = ((s16)s->subdivisions);
             tt = u0 - cnt;
             pos = -1;
@@ -2048,7 +2044,7 @@ void func_002B2730(s32);void op_ota_encount1_draw(void *arg0, void *slot)
 }
 
 /* func_002A9F10 (tier-1 VU0: one vsqrt sequence).
- * DEBT(REG): `register ... __asm__("$N")` variables pin temporaries to the registers of the original.
+ * DEBT(REG): `...` variables pin temporaries to the registers of the original.
  * DEBT(ORDER): every empty `__asm__ volatile("" ...)` / `__asm__("" ...)` statement is a code-free scheduling
  * barrier or allocation hint; none of them emits an instruction. */
 extern float eff_sin_t[];
@@ -2212,7 +2208,6 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
             /* DEBT(REG)/DEBT(ORDER): argument registers loaded in the order of the original */
             void *z = 0;
             float a15;
-            __asm__ volatile("" : "+r"(z));
             a15 = q[1].z;
             i = 0;
             {
@@ -3660,7 +3655,7 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
                 }
             }
             {
-                register int c __asm__("$3") = w->numParts; /* DEBT(REG): reload the part count into v1 for the loop test */
+                int c = w->numParts; /* DEBT(REG): reload the part count into v1 for the loop test */
                 c = i < c;
                 if (!c) break;
             }
