@@ -307,7 +307,7 @@
  * keeps its own copy of the pointer for these blocks). */
 #define VU0_FTOI0_CLAMP255_SB(dst, doff, src, soff) \
     __asm__ volatile( \
-        "lw $2, " #soff "(%1)\n" \
+        "lw $2, %3(%1)\n" \
         "lui $3, 0x437F\n" \
         "qmtc2.ni $2, $vf31\n" \
         "ctc2.ni $3, $vi21\n" \
@@ -316,17 +316,17 @@
         "vmax.xyzw $vf31, $vf31, $vf30\n" \
         "vftoi0.xyzw $vf31, $vf31\n" \
         "qmfc2.ni $2, $vf31\n" \
-        "sb $2, " #doff "(%0)" \
-        : : "r"(dst), "r"(src) : "$2", "$3", "memory")
+        "sb $2, %2(%0)" \
+        : : "r"(dst), "r"(src), "i"(doff), "i"(soff) : "$2", "$3", "memory")
 #define VU0_FTOI0_SHL16_SW(dst, doff, src, soff) \
     __asm__ volatile( \
-        "lw $2, " #soff "(%1)\n" \
+        "lw $2, %3(%1)\n" \
         "qmtc2.ni $2, $vf31\n" \
         "vftoi0.xyzw $vf31, $vf31\n" \
         "qmfc2.ni $2, $vf31\n" \
         "dsll $2, $2, 16\n" \
-        "sw $2, " #doff "(%0)" \
-        : : "r"(dst), "r"(src) : "$2", "$3", "memory")
+        "sw $2, %2(%0)" \
+        : : "r"(dst), "r"(src), "i"(doff), "i"(soff) : "$2", "$3", "memory")
 
 /* Tier 1.5: scalar VU0 helpers, one straight-line block each; operands are compiler-chosen GPRs (a float operand is
  * moved to/from its GPR by the compiler).
