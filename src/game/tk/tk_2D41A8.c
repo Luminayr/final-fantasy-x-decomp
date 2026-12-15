@@ -1,6 +1,8 @@
 /* tu_338 0x2d41a8-0x2d5b90: low; ~Tk (config/tu_map.tsv) */
 /* DEBT(NAME): module and names guessed: pad/vector helpers (see w10.h). */
 #include "common.h"
+
+float fabsf(float);
 #include "vu0.h"
 #include "ffx/r7.h"
 #include "ffx/q7.h"

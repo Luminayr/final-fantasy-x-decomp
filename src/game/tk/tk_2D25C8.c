@@ -603,7 +603,7 @@ void func_002D34E8(s32 port, s32 slot, W10PadInfo *info)
         break;
     case 2:
     case 6:
-        func_002D3468(port, slot, (s32)buf);
+        func_002D3468(port, slot, buf);
         if (st == 6 && func_002DE3C0(port, slot) == 1) {
             st = 1;
             break;

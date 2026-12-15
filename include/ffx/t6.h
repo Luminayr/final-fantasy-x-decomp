@@ -546,13 +546,13 @@ typedef struct T6TransformInput {
 
 extern PppPdt **D_00327980;
 
-/* DEBT(NAME): language-bearing resource configurations used by pc_fat_index_filename_set. */
-typedef struct T6LanguageConfig {
-    u8 pad0[0x16];
-    u8 language[2];
-} T6LanguageConfig;
-extern T6LanguageConfig D_00327080, D_003270B0, D_003270E0;
-extern CfgBlock D_00327110, D_00327138;
+/* Two-byte language codes embedded in writable host paths. */
+enum {
+    BATTLE_LANG_OFFSET = sizeof("host:/ffx/proj/battle/") - 1,
+    CDIDX_LANG_OFFSET = sizeof("host:/ffx/proj/prog/cdidx/") - 1
+};
+extern char D_00327080[], D_003270B0[], D_003270E0[];
+extern char D_00327110[], D_00327138[], D_00327160[], D_00327190[];
 extern s8 D_005661F4;
 /* DEBT(TYPE): the helper returns int; its shared declaration is still void. */
 #define CALL_MsSetCountryName_INT ((int (*)(void *))MsSetCountryName)

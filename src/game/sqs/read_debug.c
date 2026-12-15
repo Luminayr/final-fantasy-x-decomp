@@ -446,24 +446,23 @@ void pc_fat_index_filename_set(void)
     /* DEBT(ORDER): independent configuration writes retain original scheduling. */
     if (D_005661F4 == 0)
     {
-        D_00327080.language[0] = language[0];
-        D_00327080.language[1] = language[1];
-        D_003270B0.language[0] = language[0];
-        D_003270B0.language[1] = language[1];
-        D_003270E0.language[0] = language[0];
-        D_003270E0.language[1] = language[1];
-        /* DEBT(CAST): each T6LanguageConfig is the file path, patched with the language code */
-        D_0078E498.fat = (u32 *)func_00255020((const char *)&D_00327080, 0);
-        D_0078E498.groupOffsets = (s16 *)func_00255020((const char *)&D_003270B0, 0);
-        D_0078E498.fileNames = func_00255100((const char *)&D_003270E0, 0);
+        D_00327080[BATTLE_LANG_OFFSET] = language[0];
+        D_00327080[BATTLE_LANG_OFFSET + 1] = language[1];
+        D_003270B0[BATTLE_LANG_OFFSET] = language[0];
+        D_003270B0[BATTLE_LANG_OFFSET + 1] = language[1];
+        D_003270E0[BATTLE_LANG_OFFSET] = language[0];
+        D_003270E0[BATTLE_LANG_OFFSET + 1] = language[1];
+        D_0078E498.fat = (u32 *)func_00255020(D_00327080, 0);
+        D_0078E498.groupOffsets = (s16 *)func_00255020(D_003270B0, 0);
+        D_0078E498.fileNames = func_00255100(D_003270E0, 0);
         return;
     }
-    D_00327110.b1A = language[0];
-    D_00327110.b1B = language[1];
-    D_00327138.b1A = language[0];
-    D_00327138.b1B = language[1];
-    D_0078E498.fat = (u32 *)func_00255020(&D_00327110, 0);
-    D_0078E498.groupOffsets = (s16 *)func_00255020(&D_00327138, 0);
+    D_00327110[CDIDX_LANG_OFFSET] = language[0];
+    D_00327110[CDIDX_LANG_OFFSET + 1] = language[1];
+    D_00327138[CDIDX_LANG_OFFSET] = language[0];
+    D_00327138[CDIDX_LANG_OFFSET + 1] = language[1];
+    D_0078E498.fat = (u32 *)func_00255020(D_00327110, 0);
+    D_0078E498.groupOffsets = (s16 *)func_00255020(D_00327138, 0);
     D_0078E498.fileNames = 0;
 }
 
@@ -474,10 +473,10 @@ u8 *func_002558E0(void)
     MsSetCountryName(buf);
     {
         u8 first = buf[0];
-        D_00327160.b1A = first;
+        D_00327160[CDIDX_LANG_OFFSET] = first;
     }
-    D_00327160.b1B = buf[1];
-    return (u8 *)func_00255020((const char *)&D_00327160, 0);
+    D_00327160[CDIDX_LANG_OFFSET + 1] = buf[1];
+    return (u8 *)func_00255020(D_00327160, 0);
 }
 
 s32 func_00255920(void)
@@ -487,10 +486,10 @@ s32 func_00255920(void)
     MsSetCountryName(buf);
     {
         u8 first = buf[0];
-        D_00327190.b1A = first;
+        D_00327190[CDIDX_LANG_OFFSET] = first;
     }
-    D_00327190.b1B = buf[1];
-    return func_00255020((const char *)&D_00327190, 0);
+    D_00327190[CDIDX_LANG_OFFSET + 1] = buf[1];
+    return func_00255020(D_00327190, 0);
 }
 
 int func_00255960(int sector, u8 *dst, int size, CdCompletion callback, const CdReadArgs *args)

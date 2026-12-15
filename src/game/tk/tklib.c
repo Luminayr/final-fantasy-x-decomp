@@ -7,6 +7,8 @@
 #include "ffx/v0.h"
 #include "ffx/q1.h"
 
+int func_00124FE8(int a, u16 b);
+
 void func_00124440(void)
 {
     D_00580E68 = FFXGetLang();

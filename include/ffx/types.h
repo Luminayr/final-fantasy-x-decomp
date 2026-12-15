@@ -4786,13 +4786,6 @@ typedef struct SysIf {
     void (*fn)(void (*cb)(void), int a, int b);
 } SysIf;
 
-/* DEBT(NAME): guess, config block with two bytes at 0x1A/0x1B (D_00327160, D_00327190) */
-typedef struct CfgBlock {
-    u8 pad[0x1A];
-    u8 b1A;
-    u8 b1B;
-} CfgBlock;
-
 /* Each class definition ends in n property descriptors. Each live object
  * stores its current event pointers at the byte offset specified by eventTableOffset. */
 typedef struct T6_PrCls T6_PrCls;

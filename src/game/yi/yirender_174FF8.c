@@ -430,7 +430,9 @@ void func_00175468(Sys597F00 *s0, int a1, int a2, int a3)
     yiAnimInfo_init(&s->anim9F1FC);
     {
         u8 *pA = (u8 *)s + 0xA0000;
+        /* DEBT(REG): keep the low renderer base in v0 for the second clear. */
         register u8 *p6 __asm__("$2") = (u8 *)s + 0x60000;
+        /* DEBT(ORDER): materialize both bases before clearing the counters. */
         __asm__ volatile("" : "+r"(pA), "+r"(p6));
         *(u32 *)(pA + 0x108) = 0;
         *(u32 *)(p6 + 0x7F34) = 0;
@@ -477,9 +479,9 @@ void func_00175468(Sys597F00 *s0, int a1, int a2, int a3)
     s->w13B10 = 0;
     s->f6839C = s->f68398 = 2048.0f;
     s->f683A0 = 0.0f;
-    func_001765D0(s);
-    func_00188E88(s);
-    func_00188E98(s);
+    func_001765D0(s0);
+    func_00188E88(s0);
+    func_00188E98(s0);
     func_0018AA10(s->w67F38);
     yiClutAlloc_makepacket(s, 0, 0x48, s->w67F38);
 }

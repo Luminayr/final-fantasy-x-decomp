@@ -160,8 +160,6 @@ extern int *D_0032701C;
 extern int *D_00327020;
 extern int *D_00327024;
 extern void (*D_00327070[])(u8 *p, int a, int *out);
-extern CfgBlock D_00327160;
-extern CfgBlock D_00327190;
 extern s8 D_003271BC;
 extern T6_PrOps D_003271C0;
 extern int D_00327910;
