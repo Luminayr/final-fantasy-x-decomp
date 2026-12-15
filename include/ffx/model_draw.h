@@ -4,6 +4,14 @@
 #include "ffx/types.h"
 #include "ffx/mdc_model.h"
 
+/* The model and shape paths count input and emitted primitives separately. */
+typedef struct {
+    s32 submittedQuads, submittedTriangles, submittedShapes;
+    s32 drawnQuads, drawnTriangles, drawnShapes;
+} OpDrawStats;
+
+extern OpDrawStats D_006F2E60;
+
 /* Draw requests consume four rows. Light setup clears an absent row in one store. */
 typedef union ModelLightTable {
     Vec4 vectors[4];

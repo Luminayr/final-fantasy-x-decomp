@@ -3,6 +3,7 @@
 #include "common.h"
 #include "ffx/dma_channel.h"
 #include "ffx/gs_env.h"
+#include "ffx/model_draw.h"
 #include "vu0.h"
 #include "ffx/q7.h"
 #include "ffx/w10.h"
@@ -18,7 +19,6 @@ void func_002B1E08(void)
 }
 
 extern u64 D_006F2F58;
-extern s32 D_006F2E60[6];
 extern s32 D_003F3824;
 extern s32 D_003F3828;
 extern s16 D_00551C88;
@@ -143,12 +143,12 @@ void func_002B1F90(SgDBuff *base, int page)
     func_002B2970();
     func_002B2B30(&D_006F2CE0.dma, sizeof(D_006F2CE0) / sizeof(Qword), 0, 0);
     func_002B2B30(&D_006F2D90.dma, sizeof(D_006F2D90) / sizeof(Qword), 0x103A, 0);
-    D_006F2E60[0] = 0;
-    D_006F2E60[1] = 0;
-    D_006F2E60[2] = 0;
-    D_006F2E60[3] = 0;
-    D_006F2E60[4] = 0;
-    D_006F2E60[5] = 0;
+    D_006F2E60.submittedQuads = 0;
+    D_006F2E60.submittedTriangles = 0;
+    D_006F2E60.submittedShapes = 0;
+    D_006F2E60.drawnQuads = 0;
+    D_006F2E60.drawnTriangles = 0;
+    D_006F2E60.drawnShapes = 0;
 }
 
 void func_002B21E0(SgDBuff *base, int page) {

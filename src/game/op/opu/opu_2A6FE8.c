@@ -541,7 +541,6 @@ typedef struct {
 } MdcBreakScratch;
 
 extern u8 D_004F43A0[];
-extern s32 D_006F2E60[];
 void *func_002B3888(int size);
 void func_002B39C0(int size);
 void op_unit_m(void *m);
@@ -645,8 +644,8 @@ void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera
             func_002B56D8(ctx->viewPiece, ctx->viewLocal, ctx->viewPiece);
             OP_MDC_BREAK_DRAW_PIECE(e, ctx, spr);
         }
-        D_006F2E60[1] += ctx->processed;
-        D_006F2E60[4] += ctx->pieces;
+        D_006F2E60.submittedTriangles += ctx->processed;
+        D_006F2E60.drawnTriangles += ctx->pieces;
     }
 
     func_002DA610(0, 0);
@@ -1032,7 +1031,6 @@ void func_002B58B0(void *dst, void *mat, void *src);
 void func_002B2AD8(void *pkt, s32 qwc, s32 pri, s32 flag);
 extern float D_004F3FD0[4][4];
 extern float D_004F4010[4][4];
-extern s32 D_006F2E60[];
 
 typedef struct {
     u64 q0;
@@ -1199,8 +1197,8 @@ u8 *func_002A88F8(OpWeaponTrail *l, s32 prog, u8 *pkt_arg, u32 col0, u32 col1, s
     }
 
     func_002B2AD8(pkt, (cur - pkt) / 16, 0x3FF, 0);
-    D_006F2E60[0] += count;
-    D_006F2E60[3] += count;
+    D_006F2E60.submittedQuads += count;
+    D_006F2E60.drawnQuads += count;
     return cur;
 }
 
