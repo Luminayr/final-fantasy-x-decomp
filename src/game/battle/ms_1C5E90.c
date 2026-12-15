@@ -127,9 +127,7 @@ typedef struct {
     u8 padAAE[0x170];
     u8 bC1E;
     u8 padC1F;
-    s32 wC20;
-    u8 padC24[0x24];
-    void *pC48;
+    s32 overkillRemaining;
 } Chr1C6050;
 
 extern void MsMenuCloseTitleWindow(int);
@@ -207,10 +205,10 @@ int func_001C6050(int a0, int a1, int id, int *out, int flags)
                 chr->b27C = MsCheckRange(chr->b27C + v, 0, chr->b27D);
             }
             if (rec->b04 & 2) {
-                u16 *p = (u16 *)((Chr1C6050 *)MsGetChr(rec->b17))->pC48;
+                BtlItemSlot *p = MsGetChr(rec->b17)->items;
                 if (id == 3 && p != 0) {
-                    if (p[3] != 0) {
-                        int cmd = p[3];
+                    if (p->learnCommand != 0) {
+                        int cmd = p->learnCommand;
                         if (MsGetSaveCommand(3, cmd) == 0) {
                             MsSetSaveCommand(3, cmd, 1);
                             MsMessageCueRegist(6, 3, cmd, 0x1E, 0x32);
@@ -246,7 +244,7 @@ int func_001C6050(int a0, int a1, int id, int *out, int flags)
                         case 0:
                             hp_dmg += val;
                             func_001C7DC0(id, (BtlChr *)chr, val, sub->w20[1], st, b2, 0x81);
-                            chr->wC20 -= val;
+                            chr->overkillRemaining -= val;
                             break;
                         case 1:
                             MsSubMP(id, (BtlChr *)chr, val, sub->w20[0], st, b2, 0x81);
@@ -573,15 +571,15 @@ int MsDamageCheckDeath(int a, int b, int c, int d) {
         if (MsGetRamChrMonster(b) != 0 && c == 0) {
             u16 cap;
             MsSetMonsterCheck(cb->fE, MsGetSaveMonsterDefeat());
-            cap = *(u16 *)&cb->pad395[1];
+            cap = cb->captureId;
             if (cb->fA90 != 0) {
                 cb->fA90 = MsMonsterCapture(b, cap);
             }
             cb->fA91 = cb->fA90;
-            D_003172F0.pad211B[0]++;
+            D_003172F0.defeatedMonsters++;
             MsSaveAddInfoData(a, 1);
-            if (cb->fC20 <= 0 && D_003172F0.f44 == 0) {
-                cb->fC1F = 1;
+            if (cb->overkillRemaining <= 0 && D_003172F0.f44 == 0) {
+                cb->overkillAchieved = 1;
                 MsNumberRegist(b, 5, -1, -1, 0, 0, 0x81);
             }
         } else {
@@ -611,7 +609,7 @@ int MsDamageCheckDeath(int a, int b, int c, int d) {
             }
             MsActionRequest(b, a, 4, 0, 1, 0);
             if (c == 0) {
-                MsGetItem(a, cb, *(s32 *)cb->padC48, cb->fC1F, d6);
+                MsGetItem(a, cb, cb->items, cb->overkillAchieved, d6);
             }
             if (mode == 1) {
                 if (func_001C8C40(b, cb, a, d6) != 0) {
@@ -747,7 +745,7 @@ void MsRelife(int id, BtlChr *c, int full) {
     c->fDC = 1;
     c->fB4 = 0;
     c->fAAC = 0;
-    c->fC1F = 0;
+    c->overkillAchieved = 0;
     c->f31C = c->f31D;
     msSetChrBodyHit(c, 3, 1);
     if (full) {

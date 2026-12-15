@@ -441,7 +441,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
         if ((mask >> i) & 1) {
             BtlChr *c = MsGetChr(i);
             u8 *cp = (u8 *)c;
-            u8 *sub = *(u8 **)(cp + 0xC48);
+            BtlItemSlot *sub = c->items;
             switch (stat) {
             case 0:
                 sum += MsGetRamChrHP(i); cnt++;
@@ -813,16 +813,16 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += c->fACC;
                 break;
             case 129:
-                if (sub != 0) sum += *(u16 *)(sub + 0x24);
+                if (sub != 0) sum += sub->stealItems[0];
                 break;
             case 130:
-                if (sub != 0) sum += *(u8 *)(sub + 0x28);
+                if (sub != 0) sum += sub->stealQuantities[0];
                 break;
             case 131:
-                if (sub != 0) sum += *(u16 *)(sub + 0x26);
+                if (sub != 0) sum += sub->stealItems[1];
                 break;
             case 132:
-                if (sub != 0) sum += *(u8 *)(sub + 0x29);
+                if (sub != 0) sum += sub->stealQuantities[1];
                 break;
             case 133:
                 sum += *(s8 *)(cp + 0x111);
@@ -840,16 +840,16 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += *(u8 *)(cp + 0x3D8);
                 break;
             case 138:
-                if (sub != 0) sum += *(u8 *)(sub + 0x8);
+                if (sub != 0) sum += sub->dropRates[0];
                 break;
             case 139:
-                if (sub != 0) sum += *(u8 *)(sub + 0x9);
+                if (sub != 0) sum += sub->dropRates[1];
                 break;
             case 140:
-                if (sub != 0) sum += *(u8 *)(sub + 0xB);
+                if (sub != 0) sum += sub->equipmentRate;
                 break;
             case 141:
-                if (sub != 0) sum += *(u8 *)(sub + 0xA);
+                if (sub != 0) sum += sub->stealRate;
                 break;
             case 142:
                 sum += c->fA92;
@@ -1224,7 +1224,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += (c->flags278 >> 5) & 1;
                 break;
             case 266:
-                if (sub != 0) sum += *(u16 *)(sub + 0x6);
+                if (sub != 0) sum += sub->learnCommand;
                 break;
             case 267:
                 sum += (c->flags278 >> 9) & 1;
@@ -1251,7 +1251,7 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += D_003188B0;
                 break;
             case 275:
-                if (sub != 0 && sum < *(u8 *)(sub + 0x112)) sum = *(u8 *)(sub + 0x112);
+                if (sub != 0 && sum < sub->b112) sum = sub->b112;
                 break;
             case 276:
                 sum += *(u8 *)(cp + 0x39F);
@@ -1326,13 +1326,13 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 if (msCheckSameTarget(i, c, c->fA80) == 0) sum++;
                 break;
             case 299:
-                if (sub != 0) sum = *(u16 *)(sub + 0x2);
+                if (sub != 0) sum = sub->ap[0];
                 break;
             case 300:
-                if (sub != 0) sum = *(u16 *)(sub + 0x4);
+                if (sub != 0) sum = sub->ap[1];
                 break;
             case 301:
-                if (sub != 0) sum = *(u16 *)(sub + 0x0);
+                if (sub != 0) sum = sub->gil;
                 break;
             case 302:
                 sum += *(u8 *)(cp + 0x270);
@@ -1371,52 +1371,52 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
                 sum += *(u8 *)(cp + 0x390);
                 break;
             case 314:
-                if (sub != 0) sum += *(u16 *)(sub + 0xC);
+                if (sub != 0) sum += sub->drops[0].itemIds[0];
                 break;
             case 315:
-                if (sub != 0) sum += *(u16 *)(sub + 0xE);
+                if (sub != 0) sum += sub->drops[0].itemIds[1];
                 break;
             case 316:
-                if (sub != 0) sum += *(u16 *)(sub + 0x10);
+                if (sub != 0) sum += sub->drops[0].itemIds[2];
                 break;
             case 317:
-                if (sub != 0) sum += *(u16 *)(sub + 0x12);
+                if (sub != 0) sum += sub->drops[0].itemIds[3];
                 break;
             case 318:
-                if (sub != 0) sum += *(u16 *)(sub + 0x18);
+                if (sub != 0) sum += sub->drops[1].itemIds[0];
                 break;
             case 319:
-                if (sub != 0) sum += *(u16 *)(sub + 0x1A);
+                if (sub != 0) sum += sub->drops[1].itemIds[1];
                 break;
             case 320:
-                if (sub != 0) sum += *(u16 *)(sub + 0x1C);
+                if (sub != 0) sum += sub->drops[1].itemIds[2];
                 break;
             case 321:
-                if (sub != 0) sum += *(u16 *)(sub + 0x1E);
+                if (sub != 0) sum += sub->drops[1].itemIds[3];
                 break;
             case 322:
-                if (sub != 0) sum += *(u8 *)(sub + 0x14);
+                if (sub != 0) sum += sub->drops[0].quantities[0];
                 break;
             case 323:
-                if (sub != 0) sum += *(u8 *)(sub + 0x15);
+                if (sub != 0) sum += sub->drops[0].quantities[1];
                 break;
             case 324:
-                if (sub != 0) sum += *(u8 *)(sub + 0x16);
+                if (sub != 0) sum += sub->drops[0].quantities[2];
                 break;
             case 325:
-                if (sub != 0) sum += *(u8 *)(sub + 0x17);
+                if (sub != 0) sum += sub->drops[0].quantities[3];
                 break;
             case 326:
-                if (sub != 0) sum += *(u8 *)(sub + 0x20);
+                if (sub != 0) sum += sub->drops[1].quantities[0];
                 break;
             case 327:
-                if (sub != 0) sum += *(u8 *)(sub + 0x21);
+                if (sub != 0) sum += sub->drops[1].quantities[1];
                 break;
             case 328:
-                if (sub != 0) sum += *(u8 *)(sub + 0x22);
+                if (sub != 0) sum += sub->drops[1].quantities[2];
                 break;
             case 329:
-                if (sub != 0) sum += *(u8 *)(sub + 0x23);
+                if (sub != 0) sum += sub->drops[1].quantities[3];
                 break;
             case 330:
                 sum += c->fB9;
@@ -1519,7 +1519,7 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
             BtlChr *c = MsGetChr(i);
             u8 *cp = (u8 *)c;
             Chr *chr = c->chr;
-            u8 *sub = *(u8 **)(cp + 0xC48);
+            BtlItemSlot *sub = c->items;
             switch (stat) {
             case 0:
                 c->f290 = val; weak = 1; if ((c->f2C6 & 1) && val > 0) c->f2C6 &= ~1;
@@ -1888,16 +1888,16 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 c->fACC = val;
                 break;
             case 129:
-                if (sub != 0) *(u16 *)(sub + 0x24) = val;
+                if (sub != 0) sub->stealItems[0] = val;
                 break;
             case 130:
-                if (sub != 0) *(u8 *)(sub + 0x28) = val;
+                if (sub != 0) sub->stealQuantities[0] = val;
                 break;
             case 131:
-                if (sub != 0) *(u16 *)(sub + 0x26) = val;
+                if (sub != 0) sub->stealItems[1] = val;
                 break;
             case 132:
-                if (sub != 0) *(u8 *)(sub + 0x29) = val;
+                if (sub != 0) sub->stealQuantities[1] = val;
                 break;
             case 133:
                 c->f111 = val;
@@ -1915,16 +1915,16 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 *(u8 *)(cp + 0x3D8) = bit;
                 break;
             case 138:
-                if (sub != 0) *(u8 *)(sub + 0x8) = val;
+                if (sub != 0) sub->dropRates[0] = val;
                 break;
             case 139:
-                if (sub != 0) *(u8 *)(sub + 0x9) = val;
+                if (sub != 0) sub->dropRates[1] = val;
                 break;
             case 140:
-                if (sub != 0) *(u8 *)(sub + 0xB) = val;
+                if (sub != 0) sub->equipmentRate = val;
                 break;
             case 141:
-                if (sub != 0) *(u8 *)(sub + 0xA) = val;
+                if (sub != 0) sub->stealRate = val;
                 break;
             case 142:
                 *(u8 *)(cp + 0xA92) = bit;
@@ -2275,7 +2275,7 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 c->flags278 = (c->flags278 & ~(1 << 5)) | (bit << 5);
                 break;
             case 266:
-                if (sub != 0) *(u16 *)(sub + 0x6) = val;
+                if (sub != 0) sub->learnCommand = val;
                 break;
             case 267:
                 c->flags278 = (c->flags278 & ~(1 << 9)) | (bit << 9);
@@ -2302,7 +2302,7 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 D_003188B0 = val;
                 break;
             case 275:
-                if (sub != 0) *(u8 *)(sub + 0x112) = val;
+                if (sub != 0) sub->b112 = val;
                 break;
             case 276:
                 *(u8 *)(cp + 0x39F) = val;
@@ -2347,13 +2347,13 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 c->fB8 = bit;
                 break;
             case 299:
-                if (sub != 0) *(u16 *)(sub + 0x2) = val;
+                if (sub != 0) sub->ap[0] = val;
                 break;
             case 300:
-                if (sub != 0) *(u16 *)(sub + 0x4) = val;
+                if (sub != 0) sub->ap[1] = val;
                 break;
             case 301:
-                if (sub != 0) *(u16 *)(sub + 0x0) = val;
+                if (sub != 0) sub->gil = val;
                 break;
             case 302:
                 recalc = 1; *(u8 *)(cp + 0x270) = val;
@@ -2392,52 +2392,52 @@ int MsSetChrStatInfo(int a0, int stat, int a2, int val) {
                 *(u8 *)(cp + 0x390) = bit;
                 break;
             case 314:
-                if (sub != 0) *(u16 *)(sub + 0xC) = val;
+                if (sub != 0) sub->drops[0].itemIds[0] = val;
                 break;
             case 315:
-                if (sub != 0) *(u16 *)(sub + 0xE) = val;
+                if (sub != 0) sub->drops[0].itemIds[1] = val;
                 break;
             case 316:
-                if (sub != 0) *(u16 *)(sub + 0x10) = val;
+                if (sub != 0) sub->drops[0].itemIds[2] = val;
                 break;
             case 317:
-                if (sub != 0) *(u16 *)(sub + 0x12) = val;
+                if (sub != 0) sub->drops[0].itemIds[3] = val;
                 break;
             case 318:
-                if (sub != 0) *(u16 *)(sub + 0x18) = val;
+                if (sub != 0) sub->drops[1].itemIds[0] = val;
                 break;
             case 319:
-                if (sub != 0) *(u16 *)(sub + 0x1A) = val;
+                if (sub != 0) sub->drops[1].itemIds[1] = val;
                 break;
             case 320:
-                if (sub != 0) *(u16 *)(sub + 0x1C) = val;
+                if (sub != 0) sub->drops[1].itemIds[2] = val;
                 break;
             case 321:
-                if (sub != 0) *(u16 *)(sub + 0x1E) = val;
+                if (sub != 0) sub->drops[1].itemIds[3] = val;
                 break;
             case 322:
-                if (sub != 0) *(u8 *)(sub + 0x14) = val;
+                if (sub != 0) sub->drops[0].quantities[0] = val;
                 break;
             case 323:
-                if (sub != 0) *(u8 *)(sub + 0x15) = val;
+                if (sub != 0) sub->drops[0].quantities[1] = val;
                 break;
             case 324:
-                if (sub != 0) *(u8 *)(sub + 0x16) = val;
+                if (sub != 0) sub->drops[0].quantities[2] = val;
                 break;
             case 325:
-                if (sub != 0) *(u8 *)(sub + 0x17) = val;
+                if (sub != 0) sub->drops[0].quantities[3] = val;
                 break;
             case 326:
-                if (sub != 0) *(u8 *)(sub + 0x20) = val;
+                if (sub != 0) sub->drops[1].quantities[0] = val;
                 break;
             case 327:
-                if (sub != 0) *(u8 *)(sub + 0x21) = val;
+                if (sub != 0) sub->drops[1].quantities[1] = val;
                 break;
             case 328:
-                if (sub != 0) *(u8 *)(sub + 0x22) = val;
+                if (sub != 0) sub->drops[1].quantities[2] = val;
                 break;
             case 329:
-                if (sub != 0) *(u8 *)(sub + 0x23) = val;
+                if (sub != 0) sub->drops[1].quantities[3] = val;
                 break;
             case 330:
                 c->fB9 = bit;

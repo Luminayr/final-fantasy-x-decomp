@@ -363,17 +363,6 @@ typedef struct {
 
 MenuComInfo *_MenuInfo_MsGetComData(int, void *) __asm__("MsGetComData");
 
-typedef struct {
-    u8 pad00[0xC40];
-    u8 *pC40[2];
-} ChrMenuInfoPtr; /* DEBT(TYPE): array view of BtlChr::pC40 */
-
-typedef struct {
-    u32 pad0;
-    struct { u16 x, y; } a[2];
-    struct { u16 x, y; } b[2];
-} MonInfoTbl; /* DEBT(TYPE): monster text offset table */
-
 void *MsGetMenuChrInfo(int id, int kind)
 {
     void *res = 0;
@@ -419,15 +408,15 @@ void *MsGetMenuChrInfo(int id, int kind)
                 return res = base + p->b[hira].x;
             }
         } else if (chr != 0) {
-            u8 *tbl = ((ChrMenuInfoPtr *)chr)->pC40[func_001BD360()];
+            MonsterData *tbl = chr->monsterData[func_001BD360()];
 
             switch (kind) {
             case 0:
                 break;
             case 1:
-                return res = tbl + (((MonInfoTbl *)tbl)->a[hira].x + 0x80);
+                return res = tbl->text + tbl->info[hira].offset;
             case 2:
-                return res = tbl + (((MonInfoTbl *)tbl)->b[hira].x + 0x80);
+                return res = tbl->text + tbl->detail[hira].offset;
             }
         }
     }

@@ -90,9 +90,9 @@ void func_001E0A40(int id, int slot, int item) {
             if (slot == 0) {
                 MsEffectWeaponFree(id);
                 MsSEPchrClear(c, 1);
-                if (c->p48 != 0) {
-                    func_0011D590(c->p48, 5);
-                    c->p48 = 0;
+                if (c->file.buffer != 0) {
+                    func_0011D590(c->file.buffer, 5);
+                    c->file.buffer = 0;
                 }
             }
             w->f04 = new_mdl;

@@ -209,7 +209,7 @@ typedef struct {
     u8 b193;
     u8 b194;
     u8 pad195;
-    u16 h196;
+    u16 captureId;
     u8 b198;
     u8 b199;
     u8 pad19A[7];
@@ -273,7 +273,7 @@ typedef struct {
     u8 pad3A[6];
     float f40;
     float f44;
-    void *p48;
+    BattleMonsterFile *monsterFile;
     u8 pad4C[0x60 - 0x4C];
     float f60;
     float f64;
@@ -377,13 +377,13 @@ typedef struct {
     u8 padAD6[0xAEC - 0xAD6];
     s32 wAEC;
     u8 padAF0[0xC20 - 0xAF0];
-    s32 wC20;
+    s32 overkillRemaining;
     u8 padC24[0xC34 - 0xC24];
     u8 bC34;
     u8 bC35;
     u8 padC36[0xC40 - 0xC36];
-    void *pC40[2];
-    void *pC48;
+    MonsterData *monsterData[2];
+    BtlItemSlot *items;
 } BtlChrEx;
 
 typedef struct {
@@ -826,39 +826,6 @@ typedef struct {
     u8 b2B;
 } PlyExcelEx;
 
-typedef struct {
-    u8 pad00[0x14];
-    s32 w14;
-    s32 w18;
-    s32 w1C;
-    u8 b20;
-    u8 b21;
-    u8 b22;
-    u8 b23;
-    u8 b24;
-    u8 b25;
-    u8 b26;
-    u8 b27;
-    u16 h28;
-    u8 b2A;
-    u8 b2B;
-    u8 b2C;
-    u8 b2D;
-    u8 b2E;
-    u8 b2F[0x19];
-    u16 h48;
-    u16 h4A;
-    u16 h4C;
-    u16 h4E;
-    u16 h50[16];
-    u16 h70;
-    u8 pad72[2];
-    u16 h74;
-    u8 b76;
-    u8 b77;
-    u16 h78;
-} MonDataEx;
-
 void MsSetRamChr(int unused, int id)
 {
     BtlChrEx *c = (BtlChrEx *)MsGetChr(id);
@@ -885,7 +852,7 @@ void MsSetRamChr(int unused, int id)
         s->b7D = ps->b3A;
         s->b88 = 0;
         s->b89 = ex->b2A;
-        s->h196 = 0;
+        s->captureId = 0;
         s->b198 = ps->b3D;
         s->b199 = ex->b2B;
         s->w8C = ps->w14;
@@ -898,7 +865,7 @@ void MsSetRamChr(int unused, int id)
         s->b191 = 0xFF;
         s->b1A1 = 0x32;
         s->b1D9 = 0;
-        c->wC20 = s->w64;
+        c->overkillRemaining = s->w64;
         s->b82 = id;
         s->b83 = 0;
         s->f1CC = 1.0f;
@@ -913,7 +880,7 @@ void MsSetRamChr(int unused, int id)
             s->hD6 = 0;
             s->h186 = c3000;
             p = base + off;
-            c->pC48 = p;
+            c->items = p;
         }
         if (MsGetRamChrSummon(id) != 0) {
             s->h188 = 0;
@@ -936,9 +903,9 @@ void MsSetRamChr(int unused, int id)
             s->w90 = 1;
         }
     } else {
-        MonDataEx *m = (MonDataEx *)c->pC40[0];
-        u8 *lang = (u8 *)c->pC40[func_001BD360()];
-        u8 *m48 = (u8 *)c->p48;
+        MonsterData *m = c->monsterData[0];
+        MonsterData *lang = c->monsterData[func_001BD360()];
+        BattleMonsterFile *m48 = c->monsterFile;
         int cnt;
         int i;
 
@@ -952,11 +919,11 @@ void MsSetRamChr(int unused, int id)
                 c->w08 = w08;
                 __asm__("" : "+m"(c->w08), "+r"(m)); /* DEBT(ORDER) */
             }
-            m2F = m->b2F;
+            m2F = m->statusResist;
             __asm__("" : "+r"(m2F), "+r"(lang)); /* DEBT(ORDER) */
             {
-                int loff = *(u16 *)lang;
-                mname = lang + (loff + 0x80);
+                int loff = lang->name.offset;
+                mname = lang->text + loff;
             }
             {
                 register int j __asm__("$6"); /* DEBT(REG) */
@@ -975,20 +942,20 @@ void MsSetRamChr(int unused, int id)
                     *p52-- = ff;
                 }
             }
-            s->w54 = m->w14;
-            s->w58 = m->w18;
-            s->w5C = m->w14;
-            s->w60 = m->w18;
-            s->b68 = MsCheckRange(m->b20, 1, 0xFF);
-            s->b69 = MsCheckRange(m->b21, 1, 0xFF);
-            s->b6A = MsCheckRange(m->b22, 1, 0xFF);
-            s->b6B = MsCheckRange(m->b23, 1, 0xFF);
-            s->b6C = MsCheckRange(m->b24, 1, 0xFF);
-            s->b6D = MsCheckRange(m->b25, 1, 0xFF);
-            s->b6E = MsCheckRange(m->b26, 0, 0xFF);
-            s->b6F = MsCheckRange(m->b27, 1, 0xFF);
+            s->w54 = m->hp;
+            s->w58 = m->mp;
+            s->w5C = m->hp;
+            s->w60 = m->mp;
+            s->b68 = MsCheckRange(m->stats[0], 1, 0xFF);
+            s->b69 = MsCheckRange(m->stats[1], 1, 0xFF);
+            s->b6A = MsCheckRange(m->stats[2], 1, 0xFF);
+            s->b6B = MsCheckRange(m->stats[3], 1, 0xFF);
+            s->b6C = MsCheckRange(m->stats[4], 1, 0xFF);
+            s->b6D = MsCheckRange(m->stats[5], 1, 0xFF);
+            s->b6E = MsCheckRange(m->stats[6], 0, 0xFF);
+            s->b6F = MsCheckRange(m->stats[7], 1, 0xFF);
             s->b7A = MsCheckRange(m->b2A, 0, 0xFF);
-            s->h78 = m->h28;
+            s->h78 = m->flags;
             s->b81 = 1;
             s->b85 = 0xFF;
             s->b86 = 0xFF;
@@ -998,13 +965,13 @@ void MsSetRamChr(int unused, int id)
             s->b7C = 0;
             s->b88 = 0;
             s->b89 = m->b77;
-            s->h196 = m->h78;
+            s->captureId = m->captureId;
             s->b198 = 0;
             s->b199 = 0;
-            s->w90 = m->w14;
-            s->w94 = m->w18;
-            s->w64 = m->w1C;
-            c->wC20 = s->w64;
+            s->w90 = m->hp;
+            s->w94 = m->mp;
+            s->w64 = m->overkill;
+            c->overkillRemaining = s->w64;
             s->b191 = 0xFF;
             {
                 s32 hp = s->w90;
@@ -1016,10 +983,10 @@ void MsSetRamChr(int unused, int id)
             }
             s->b1A1 = 0;
             s->b99 = 0;
-            s->b9A = m->b2B;
-            s->b9B = m->b2C;
-            s->b9C = m->b2D;
-            s->b9D = m->b2E;
+            s->b9A = m->elements[0];
+            s->b9B = m->elements[1];
+            s->b9C = m->elements[2];
+            s->b9D = m->elements[3];
             s->bFC = 0;
             s->hEA = 0;
             s->hEE = 0;
@@ -1033,11 +1000,11 @@ void MsSetRamChr(int unused, int id)
             s->hF8 = 0;
             s->hFA = 0;
             {
-                register s32 soff __asm__("$5") = *(s32 *)(m48 + 0x14); /* DEBT(REG) */
-                BtlItemSlot *src = (BtlItemSlot *)(m48 + soff);
+                register s32 soff __asm__("$5") = m48->itemsOffset; /* DEBT(REG): keep the item section offset in a1 for the copy. */
+                BtlItemSlot *src = (BtlItemSlot *)((u8 *)m48 + soff);
                 dst = &D_006625E0[id];
                 *dst = *src;
-                c->pC48 = dst;
+                c->items = dst;
             }
             for (i = 0; i < 0x19; i++) {
                 s->b101[i] = MsCheckRange(s->b101[i] + m2F[i], 0, 0xFF);
@@ -1059,8 +1026,8 @@ void MsSetRamChr(int unused, int id)
         {
             int j;
             for (j = 0; j < 16; j++) {
-                if (cnt < 0x14 && m->h50[j] != 0) {
-                    btl_ply_win[id].commands[cnt++] = m->h50[j];
+                if (cnt < 0x14 && m->commands[j] != 0) {
+                    btl_ply_win[id].commands[cnt++] = m->commands[j];
                 }
             }
         }

@@ -39,9 +39,8 @@ void func_001C0D00(BtlDamageEntry *dst, BtlDamageEntry *src, BtlChr *c) {
 }
 
 int func_001C14F0(int a0, u8 *a1, u8 *a2, OfsTbl *a3, int a4, int *a5, int *a6);
-struct Unk1C55D0_A2;
-int func_001C55D0(BtlChr *a0, BtlChr *a1, struct Unk1C55D0_A2 *a2, BtlDamageSlot *a3, int a4);
-int func_001C5798(BtlChr *a0, BtlChr *a1, void *a2, BtlDamageSlot *a3, int a4);
+int func_001C55D0(BtlChr *a0, BtlChr *a1, BtlItemSlot *a2, BtlDamageSlot *a3, int a4);
+int func_001C5798(BtlChr *a0, BtlChr *a1, BtlItemSlot *a2, BtlDamageSlot *a3, int a4);
 
 int MsCalcCommand(BattleCommand *a0, int a1) {
     int ret = 0;
@@ -87,7 +86,7 @@ int MsCalcCommand(BattleCommand *a0, int a1) {
                         tgt = MsGetChr(last_tgt);
                         slot = func_001C0C98(tgt);
                         if (slot != 0) {
-                            tgt->fC20 = tgt->currentHp;
+                            tgt->overkillRemaining = tgt->currentHp;
                             MsCalcDamage(caster_id, caster, last_tgt, tgt, cmd, cmd_id, slot, drain_vals, &hit_cnt, &dmg_flag, reflect_flag[last_tgt]);
                             slot->b14 = cmd->b58;
                             slot->id = caster_id;
@@ -99,14 +98,14 @@ int MsCalcCommand(BattleCommand *a0, int a1) {
                                 slot->b6 = 1;
                             }
                             if ((cmd->flags >> 9) & 1) {
-                                func_001C55D0(caster, tgt, *(void **)((u8 *)tgt + 0xC48), slot, dmg_flag);
+                                func_001C55D0(caster, tgt, tgt->items, slot, dmg_flag);
                             } else {
                                 slot->b7 = 0;
                                 slot->h8 = 0;
                                 slot->hA = 0;
                             }
                             if ((cmd->flags20 >> 8) & 1) {
-                                func_001C5798(caster, tgt, *(void **)((u8 *)tgt + 0xC48), slot, dmg_flag);
+                                func_001C5798(caster, tgt, tgt->items, slot, dmg_flag);
                             } else {
                                 slot->bC = 0;
                                 slot->f10 = 0;
@@ -2065,24 +2064,16 @@ void func_001C5538(BtlChr *unused, BtlChr *chr, const OfsTbl *effect) {
     } while (i < 6);
 }
 
-typedef struct Unk1C55D0_A2 {
-    u8 pad0[0xA];
-    u8 bA;
-    u8 padB[0x24 - 0xB];
-    u16 h24[2];
-    u8 b28[2];
-} Unk1C55D0_A2;
-
 extern s8 D_00317331;
 
-int func_001C55D0(BtlChr *a0, BtlChr *a1, Unk1C55D0_A2 *a2, BtlDamageSlot *a3, int a4) {
+int func_001C55D0(BtlChr *a0, BtlChr *a1, BtlItemSlot *a2, BtlDamageSlot *a3, int a4) {
     if (a2 != 0) {
-        u8 bA = a2->bA;
+        u8 stealRate = a2->stealRate;
         int r;
         int lim;
 
-        if (bA == 0 || a2->b28[0] == 0 || (a2->h24[0] >> 12) != 2 || (u8)D_00319405 == (a2->h24[0] >> 12)) {
-            bA = 0;
+        if (stealRate == 0 || a2->stealQuantities[0] == 0 || (a2->stealItems[0] >> 12) != 2 || (u8)D_00319405 == (a2->stealItems[0] >> 12)) {
+            stealRate = 0;
             a3->h8 = 0;
         } else {
             a3->h8 = -1;
@@ -2096,25 +2087,25 @@ int func_001C55D0(BtlChr *a0, BtlChr *a1, Unk1C55D0_A2 *a2, BtlDamageSlot *a3, i
         } else if ((a0->f37E >> 7) & 1) {
             lim = 0x80;
         }
-        if ((r < bA || D_0031732A != 0) && a4 == 0) {
-            int v = a2->bA;
+        if ((r < stealRate || D_0031732A != 0) && a4 == 0) {
+            int v = a2->stealRate;
             int r2;
             int idx;
 
             v >>= 1;
-            a2->bA = v;
+            a2->stealRate = v;
             if (v == 0) {
-                a2->bA = 1;
+                a2->stealRate = 1;
             }
             r2 = brnd(11) & 0xFF;
             idx = 0;
             if (r2 < lim || D_00317331 != 0) {
-                if (a2->b28[1] != 0) {
-                    idx = (a2->h24[1] >> 12) == 2;
+                if (a2->stealQuantities[1] != 0) {
+                    idx = (a2->stealItems[1] >> 12) == 2;
                 }
             }
-            a3->h8 = a2->b28[idx];
-            a3->hA = a2->h24[idx];
+            a3->h8 = a2->stealQuantities[idx];
+            a3->hA = a2->stealItems[idx];
             if (a1 != 0) {
                 if (a1->padAAB[0] < 0xFF) {
                     a1->padAAB[0]++;
@@ -2127,34 +2118,24 @@ int func_001C55D0(BtlChr *a0, BtlChr *a1, Unk1C55D0_A2 *a2, BtlDamageSlot *a3, i
 }
 
 
-typedef struct {
-    u8 pad0[0x3A];
-    s8 b3A;
-    u8 pad3B[0x2115 - 0x3B];
-    u8 b2115;
-} GS5798;
-
-extern GS5798 _gs5798_D_003172F0 __asm__("D_003172F0");
-
-int func_001C5798(BtlChr *a0, BtlChr *a1, void *a2_p, BtlDamageSlot *a3, int a4) {
-    u8 *a2 = (u8 *)a2_p;
+int func_001C5798(BtlChr *a0, BtlChr *a1, BtlItemSlot *a2, BtlDamageSlot *a3, int a4) {
     if (a2 != 0) {
         a3->bC = 1;
-        if (a2[0x113] == 0 || _gs5798_D_003172F0.b2115 == 2) {
+        if (a2->gilStealBase == 0 || D_003172F0.f2115 == 2) {
             a3->f10 = -1;
         } else {
-            s16 r = *(u16 *)((u8 *)a1 + 0x3D2);
+            s16 r = a1->gilStealRate;
             a3->f10 = 0;
-            if (((brnd(10) % 255) < r || _gs5798_D_003172F0.b3A != 0) && a4 == 0) {
+            if (((brnd(10) % 255) < r || D_003172F0.forceHit != 0) && a4 == 0) {
                 int tmp = brnd(10);
-                int b113 = a2[0x113];
+                int baseGil = a2->gilStealBase;
                 int pct = ((tmp % 101) + 100) * 100;
-                int val = (b113 * pct / 200) * *(s16 *)((u8 *)a1 + 0x3D2) / 255;
+                int val = (baseGil * pct / 200) * a1->gilStealRate / 255;
                 r = r / 2;
                 if (r <= 0) {
                     r = 1;
                 }
-                *(s16 *)((u8 *)a1 + 0x3D2) = r;
+                a1->gilStealRate = r;
                 a3->f10 = val;
             }
         }

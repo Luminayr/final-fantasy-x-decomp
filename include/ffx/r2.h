@@ -45,7 +45,6 @@ void func_00190408(int a, float *v, int n, int b);
 
 
 /* ---- batch 7 ---- */
-typedef struct R2Hdr0 { int w0; int w4; int w8; int wC; u8 pad10[8]; int w18; int w1C; } R2Hdr0;
 typedef struct R2Mark { u8 pad0[0x3A]; s8 b3A; } R2Mark;
 typedef struct R2Obj3A { void *p0; u8 pad4[0x36]; s8 b3A; } R2Obj3A;
 int MsRegistSEdata(void *a, void *p);

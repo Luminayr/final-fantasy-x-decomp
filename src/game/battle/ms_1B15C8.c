@@ -240,7 +240,7 @@ MsAtelTarget *func_001B1C70(int a, int b, int c, int *out) {
         }
         {
             BtlChr *chr = MsGetChr(b);
-            if (MsBtlChrNumCheck(b) == 0 || chr->p48 == 0) {
+            if (MsBtlChrNumCheck(b) == 0 || chr->file.buffer == 0) {
                 return 0;
             }
             res = func_001B1BD8(chr->requests, c, &sp0);

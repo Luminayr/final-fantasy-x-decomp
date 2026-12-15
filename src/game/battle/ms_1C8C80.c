@@ -399,7 +399,7 @@ int MsGetEndBattleStatus(int unused) {
             }
         }
         if (allDead != 0) {
-            status = (D_003172F0.pad211B[0] != 0) ? 2 : 4;
+            status = (D_003172F0.defeatedMonsters != 0) ? 2 : 4;
         }
     }
     if ((u8)D_003172F0.f2121 != 0) {

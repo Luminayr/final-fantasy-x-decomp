@@ -2257,27 +2257,109 @@ typedef struct BtlPlyWin {
     u16 armor[200];
 } BtlPlyWin;
 
+typedef struct BattleDropTable {
+    u16 itemIds[4];
+    u8 quantities[4];
+} BattleDropTable;
+
 typedef struct BtlItemSlot {
-    u8 raw[0x118];
+    u16 gil;
+    u16 ap[2];
+    u16 learnCommand;
+    u8 dropRates[2];
+    u8 stealRate;
+    u8 equipmentRate;
+    BattleDropTable drops[2]; /* normal, overkill */
+    u16 stealItems[2];
+    u8 stealQuantities[2];
+    u16 bribeItem;
+    u8 bribeQuantity;
+    u8 slotRollBase;
+    u8 equipmentB8;
+    u8 equipmentBA;
+    u8 equipmentB9;
+    u8 abilityRollBase;
+    u16 equipmentAbilities[7][2][8]; /* owner, weapon/armor, ability */
+    u8 b112;
+    u8 gilStealBase;
+    u8 pad114[4];
 } BtlItemSlot;
 
+/* 532 group 11 overlays contain three sections with the script at +0x10.
+ * Overlay 09252 has a non-null pointer but a different payload layout. */
 typedef struct BattleEffectScript {
-    u32 word0;
+    u32 sectionCount;
     s32 scriptOffset;
     s32 requestTableOffset;
 } BattleEffectScript;
 
-/* Shared by character and event overlays loaded at 0x01B00000.
- * The resident code ignores callback return values. */
+/* Slots at +8, +0x14 and +0x18 include integer-returning and bare return stubs.
+ * The resident code does not establish a common call signature. */
+typedef union BattleEffectEntry {
+    int (*withResult)(void);
+    void (*withoutResult)(void);
+} BattleEffectEntry;
+
+/* Shared by character and event overlays loaded at 0x01B00000. */
 typedef struct BattleEffectOverlay {
     int (*start)(int effectId);
     int (*release)(int); /* DEBT(TYPE): event cleanup needs the int return convention, but ignores the result. */
-    u32 word08;
+    BattleEffectEntry callback08;
     void (*process0)(int);
     void (*process1)(int);
-    u32 words14[2];
+    BattleEffectEntry callbacks14[2];
     BattleEffectScript *script;
 } BattleEffectOverlay;
+
+typedef struct MonsterTextEntry {
+    u16 offset;
+    u16 metadata;
+} MonsterTextEntry;
+
+typedef struct MonsterData {
+    MonsterTextEntry name;
+    MonsterTextEntry info[2];
+    MonsterTextEntry detail[2];
+    s32 hp;
+    s32 mp;
+    s32 overkill;
+    u8 stats[8];
+    u16 flags;
+    u8 b2A;
+    u8 elements[4];
+    u8 statusResist[25];
+    u16 h48;
+    u16 h4A;
+    u16 h4C;
+    u16 h4E;
+    u16 commands[16];
+    u16 h70;
+    u8 pad72[2];
+    u16 h74;
+    u8 b76;
+    u8 b77;
+    u16 captureId;
+    u8 pad7A[6];
+    u8 text[1];
+} MonsterData;
+
+/* The same character slot owns a monster bundle or a sound bank. */
+typedef struct BattleSoundBank {
+    s32 sectionCount;
+    s32 soundOffset;
+    s32 extraOffset;
+} BattleSoundBank;
+
+typedef struct BattleMonsterFile {
+    s32 sectionCount;
+    s32 scriptOffset;
+    s32 requestsOffset;
+    s32 dataOffset;
+    s32 offset10;
+    s32 itemsOffset;
+    s32 soundOffset;
+    s32 alternateDataOffset;
+} BattleMonsterFile;
 
 typedef struct BtlChr {
     Chr *chr; /* 3D model character (Ch_GetWaitMotion/func_00110B78 take it) */
@@ -2328,7 +2410,11 @@ typedef struct BtlChr {
     u8 pad3F[0x1];
     float f40;
     float f44;
-    struct R2Hdr0 *p48;
+    union {
+        void *buffer;
+        BattleMonsterFile *monsterFile;
+        BattleSoundBank *soundBank;
+    } file;
     s32 f4C;
     float f50[3]; /* battle position copied by func_001E0410 */
     s32 f5C;
@@ -2579,7 +2665,8 @@ typedef struct BtlChr {
     u8 f392;
     u8 f393;
     u8 f394;
-    u8 pad395[0x3];
+    u8 pad395;
+    u16 captureId;
     u8 f398;
     u8 f399;
     u8 f39A;
@@ -2602,7 +2689,8 @@ typedef struct BtlChr {
     s32 bribeGil;
     s32 bribeThreshold;
     float apMultiplier;
-    u8 pad3D0[4];
+    u8 pad3D0[2];
+    s16 gilStealRate;
     u8 f3D4;
     u8 f3D5;
     u8 f3D6;
@@ -2727,8 +2815,8 @@ typedef struct BtlChr {
     s32 fC18;
     u16 fC1C;
     u8 fC1E;
-    u8 fC1F;
-    s32 fC20;
+    u8 overkillAchieved;
+    s32 overkillRemaining;
     u8 fC24;
     u8 fC25;
     s16 fC26;
@@ -2736,9 +2824,8 @@ typedef struct BtlChr {
     u16 fC36;
     ScrBlobQ *battleScript;
     MsAtelRequestTable *requests;
-    u8 *pC40;
-    u8 *pC44;
-    u8 padC48[0x4];
+    MonsterData *monsterData[2];
+    BtlItemSlot *items;
     BattleEffectOverlay *effectOverlay;
 } BtlChr;
 
@@ -3261,7 +3348,7 @@ typedef struct GameState {
     s8 f3C;
     u8 pad3D;
     s8 forceDamage1, forceDamage10000, forceDamage100000;
-    u8 pad41[3];
+    s8 forceRareDrop, multiplyAP100, multiplyGil100;
     s8 f44;
     u8 pad45[3];
     s8 f48;
@@ -3424,7 +3511,8 @@ typedef struct GameState {
     s8 f2118;
     s8 f2119;
     s8 f211A;
-    u8 pad211B[0x6];
+    u8 defeatedMonsters;
+    u8 pad211C[5];
     s8 f2121;
     u8 pad2122[3];
     u8 f2125;

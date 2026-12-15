@@ -121,9 +121,9 @@ int func_001B4350(int id, BtlChr *p, int flags) {
         if (m != 0 && (flags & 2) && p->f3E == 0) {
             ChN_DataDispose(m, 0);
         }
-        if (p->p48 != 0) {
-            func_0011D590(p->p48, 5);
-            p->p48 = 0;
+        if (p->file.buffer != 0) {
+            func_0011D590(p->file.buffer, 5);
+            p->file.buffer = 0;
         }
         if (id < 31) {
             MsSEPchrClear(p, 0);

@@ -364,7 +364,7 @@ extern s32 D_0058CEC0;
 extern struct W3Whole D_0065FD40; /* DEBT(NAME): guess: global object operated on by func_002DD0C0 */
 extern s32 D_0065FF40;
 extern s32 D_0065FF70;
-extern struct R2Hdr0 *D_0065FF74;
+extern BattleSoundBank *D_0065FF74;
 extern MsAtelRegistry D_0065FF88[3];
 extern s32 D_00661888;
 extern s8 D_00661910;

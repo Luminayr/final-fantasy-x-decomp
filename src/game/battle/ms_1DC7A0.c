@@ -98,30 +98,7 @@ int func_001DCAA0(int id)
     return -1;
 }
 
-typedef struct {
-    u16 gil;
-    u16 ap;
-    u16 ap_ok;
-    u8 pad6[2];
-    u8 rate[2];
-    u8 padA;
-    u8 wep_rate;
-    u16 item[4];
-    u8 cnt[4];
-    u16 item_ok[4];
-    u8 cnt_ok[4];
-    u8 pad24[6];
-    u16 bribe_item;
-    u8 bribe_cnt;
-    u8 b2D;
-    u8 b2E;
-    u8 b2F;
-    u8 b30;
-    u8 b31;
-    u16 h32[7][2][8];
-} MonDropData;
-
-int func_001DCAD8(int chr_id, MonDropData *tbl, BattleRewards *rewards)
+int func_001DCAD8(int chr_id, BtlItemSlot *tbl, BattleRewards *rewards)
 {
     int n = func_001DCA38(rewards);
 
@@ -145,7 +122,7 @@ int func_001DCAD8(int chr_id, MonDropData *tbl, BattleRewards *rewards)
         r->flags = 0;
         i = 0;
         is_ply = chr_id < 7;
-        abil_base = &tbl->h32[0][0][0];
+        abil_base = &tbl->equipmentAbilities[0][0][0];
         for (; i < 7; i++) {
             if (MsGetSavePlyJoined(i)) {
                 joined++;
@@ -171,14 +148,14 @@ int func_001DCAD8(int chr_id, MonDropData *tbl, BattleRewards *rewards)
         r->owner = owner;
         r->kind = brnd(12) & 1;
         r->equippedBy = 0xFF;
-        r->b8 = tbl->b2E;
-        r->b9 = tbl->b30;
-        r->bA = tbl->b2F;
+        r->b8 = tbl->equipmentB8;
+        r->b9 = tbl->equipmentB9;
+        r->bA = tbl->equipmentBA;
         r1 = (brnd(12) & 7) + 1;
         r2 = (brnd(12) & 7) + 1;
-        r->slots = MsCheckRange((tbl->b2D + r1 - 5) / 4, 1, 4);
+        r->slots = MsCheckRange((tbl->slotRollBase + r1 - 5) / 4, 1, 4);
         abil_tbl = abil_base + ((r->owner << 4) + (r->kind << 3));
-        num_abil = (tbl->b31 + r2 - 5) / 8;
+        num_abil = (tbl->abilityRollBase + r2 - 5) / 8;
         slots = 0;
         a = abil_tbl[0];
         if (slots < r->slots) {
@@ -245,16 +222,7 @@ int MsApUp(int idx, BtlChr *c, int v, int r) {
 
 float sqrtf(float x);
 
-typedef struct {
-    u8 pad0[0x3A];
-    s8 f3A;
-    u8 pad3B[6];
-    s8 f41;
-    s8 f42;
-    s8 f43;
-} ItemGS;
-
-void MsGetItem(int a0, BtlChr *a1, MonDropData *a2, int a3, int a4) {
+void MsGetItem(int a0, BtlChr *a1, BtlItemSlot *a2, int a3, int a4) {
     u16 *item_id;
     u8 *item_cnt;
     int ap;
@@ -264,40 +232,40 @@ void MsGetItem(int a0, BtlChr *a1, MonDropData *a2, int a3, int a4) {
 
     if (a2 != 0) {
         if (a3 != 0) {
-            ap = a2->ap_ok;
-            item_id = a2->item_ok;
-            item_cnt = a2->cnt_ok;
+            ap = a2->ap[1];
+            item_id = a2->drops[1].itemIds;
+            item_cnt = a2->drops[1].quantities;
         } else {
-            ap = a2->ap;
-            item_id = a2->item;
-            item_cnt = a2->cnt;
+            ap = a2->ap[0];
+            item_id = a2->drops[0].itemIds;
+            item_cnt = a2->drops[0].quantities;
         }
-        if (((ItemGS *)&D_003172F0)->f42 != 0) {
+        if (D_003172F0.multiplyAP100 != 0) {
             ap *= 100;
         }
         gil = a2->gil;
         r = 1;
-        if (((ItemGS *)&D_003172F0)->f43 != 0) {
+        if (D_003172F0.multiplyGil100 != 0) {
             gil *= 100;
         }
         for (i = 0; i < 18; i++) {
             r = MsApUp(i, MsGetChr(i), ap, r);
         }
-        if (((u8 *)a1)[0x3C1] == 2) {
+        if (a1->f3C1 == 2) {
             int r1 = brnd(MsGetRndChr(a0, 0));
             int r2 = brnd(MsGetRndChr(a0, 0));
-            int cnt = MsCheckRange((int)((a2->bribe_cnt * sqrtf((float)*(s32 *)((u8 *)a1 + 0x3C8)) * 0.0625f * ((r1 % 11) + 20)) / 25.0f + (r2 & 1)), 1, 99);
-            func_001DC968(a2->bribe_item, cnt, &btlgetdata);
+            int cnt = MsCheckRange((int)((a2->bribeQuantity * sqrtf((float)a1->bribeThreshold) * 0.0625f * ((r1 % 11) + 20)) / 25.0f + (r2 & 1)), 1, 99);
+            func_001DC968(a2->bribeItem, cnt, &btlgetdata);
         } else {
             BattleRewards *bg = &btlgetdata;
             bg->gil = MsCheckRange(bg->gil + gil * r, 0, 999999999);
             for (i = 0; i < 2; i++) {
-                if (brnd(10) % 255 < a2->rate[i] || (((ItemGS *)&D_003172F0)->f3A != 0 && a2->rate[i] != 0)) {
+                if (brnd(10) % 255 < a2->dropRates[i] || (D_003172F0.forceHit != 0 && a2->dropRates[i] != 0)) {
                     int rare;
                     int idx;
                     u16 id;
                     int cnt;
-                    if ((brnd(11) & 0xFF) < 0x20 || ((ItemGS *)&D_003172F0)->f41 != 0) {
+                    if ((brnd(11) & 0xFF) < 0x20 || D_003172F0.forceRareDrop != 0) {
                         rare = 1;
                     } else {
                         rare = 0;
@@ -319,7 +287,7 @@ void MsGetItem(int a0, BtlChr *a1, MonDropData *a2, int a3, int a4) {
                 }
             }
         }
-        if (brnd(10) % 255 < a2->wep_rate || (((ItemGS *)&D_003172F0)->f3A != 0 && a2->wep_rate != 0)) {
+        if (brnd(10) % 255 < a2->equipmentRate || (D_003172F0.forceHit != 0 && a2->equipmentRate != 0)) {
             func_001DCAD8(a0, a2, &btlgetdata);
         }
     }

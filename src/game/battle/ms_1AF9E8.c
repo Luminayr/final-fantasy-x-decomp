@@ -348,11 +348,11 @@ int func_001B0290(void) {
                 int j;
                 for (j = 0; j < i; j++) {
                     BtlChr *m2 = MsGetMon(j);
-                    void *p48;
-                    if (m2->fE == m->fE && (p48 = m2->p48) != 0) {
+                    void *sharedFile;
+                    if (m2->fE == m->fE && (sharedFile = m2->file.buffer) != 0) {
                         m->f11 = 0;
                         m->f14 = j + 20;
-                        buf = p48;
+                        buf = sharedFile;
                         break;
                     }
                 }
@@ -360,12 +360,12 @@ int func_001B0290(void) {
                     func_0011C348(0x40);
                     buf = user_malloc(sz, 5, D_0056E230, -1);
                     sp0.key = i;
-                    m->p48 = buf;
+                    m->file.buffer = buf;
                     D_003172F0.f5A = i + 1;
                     GetCD()->readFile(id, buf, func_001B0460, &sp0);
                     return -1;
                 } else {
-                    m->p48 = buf;
+                    m->file.buffer = buf;
                     func_001B0480(i);
                 }
             }
@@ -383,16 +383,16 @@ void func_001B0460(CdReadRequest *req) {
 
 void func_001B0480(int id) {
     BtlChr *c = MsGetMon(id);
-    R2Hdr0 *h = c->p48;
+    BattleMonsterFile *h = c->file.monsterFile;
     s8 se = c->f11;
-    int n = h->w0;
+    int n = h->sectionCount;
 
-    c->battleScript = (ScrBlobQ *)((u8 *)h + h->w4);
-    c->requests = (MsAtelRequestTable *)((u8 *)h + h->w8);
-    c->pC40 = (u8 *)h + h->wC;
-    c->pC44 = (u8 *)h + h->w1C;
+    c->battleScript = (ScrBlobQ *)((u8 *)h + h->scriptOffset);
+    c->requests = (MsAtelRequestTable *)((u8 *)h + h->requestsOffset);
+    c->monsterData[0] = (MonsterData *)((u8 *)h + h->dataOffset);
+    c->monsterData[1] = (MonsterData *)((u8 *)h + h->alternateDataOffset);
     if (se != 0) {
-        int off = h->w18;
+        int off = h->soundOffset;
 
         if (n >= 7 && off != 0) {
             MsRegistSEdata(c, (u8 *)h + off);
@@ -418,7 +418,7 @@ void func_001B0528(void) {
     do {
         BtlChr *c = MsGetMon(i);
 
-        if (c->p48 != 0) {
+        if (c->file.buffer != 0) {
             n++;
             func_002F0008(name, D_0056E240, c->fE & 0x3FF);
             MsAtelRegist(1, name, c->battleScript);
@@ -485,7 +485,7 @@ void func_001B07A8(CdReadRequest *req) {
 int MsCDreadWeapon(int id, BtlChr *c, int mode) {
     CdReadArgs sp0;
 
-    if (c->p48 == 0) {
+    if (c->file.buffer == 0) {
         int file;
         int sz;
         void *buf;
@@ -505,7 +505,7 @@ int MsCDreadWeapon(int id, BtlChr *c, int mode) {
         func_0011C348(0x40);
         buf = user_malloc(sz, 5, D_0056E248, id);
         sp0.key = id;
-        c->p48 = buf;
+        c->file.buffer = buf;
         sp0.value = mode;
         GetCD()->readFile(file, buf, func_001B07A8, &sp0);
         return 0;
@@ -533,14 +533,14 @@ int func_001B0940(void) {
 
 void func_001B09F0(int id) {
     BtlChr *c = MsGetChr(id);
-    R2Hdr0 *p = c->p48;
+    BattleSoundBank *p = c->file.soundBank;
     s8 f11 = c->f11;
-    int n = p->w0;
+    int n = p->sectionCount;
 
     if (f11 != 0) {
         int off;
         if (c->f4C == 0) {
-            off = p->w8;
+            off = p->extraOffset;
             if (n < 3 || off == 0) {
                 c->f4C = 0;
             } else {
@@ -549,7 +549,7 @@ void func_001B09F0(int id) {
                 func_001CCC78(ptr, id);
             }
         }
-        off = p->w4;
+        off = p->soundOffset;
         if (n >= 2 && off != 0) {
             MsRegistSEdata(c, (u8 *)p + off);
         }
@@ -569,10 +569,10 @@ void func_001B0AB0(int arg) {
 }
 
 void func_001B0B50(CdReadRequest *req) {
-    R2Hdr0 *p = D_0065FF74;
-    int off = p->w4;
+    BattleSoundBank *p = D_0065FF74;
+    int off = p->soundOffset;
 
-    if (p->w0 >= 2 && off != 0) {
+    if (p->sectionCount >= 2 && off != 0) {
         MsRegistSEdata(0, (u8 *)p + off);
     } else {
         MsBtlReadSceneFree();
