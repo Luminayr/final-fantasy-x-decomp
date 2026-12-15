@@ -57,7 +57,6 @@ void ovl_09124_1338(Ovl9124Eff *eff)
     void *m0[10];
     void **m16;
     /* DEBT(FAKE): pin s0/s1/s2/s6 for eff sub-objects and g_ovl_dat_868 */
-    register u8 *p384 __asm__("$22") = eff->b180;
     u8 *p288 = eff->b120;
     u8 *p336 = eff->b150;
     u8 *p868 = g_ovl_dat_868;
@@ -101,7 +100,7 @@ void ovl_09124_1338(Ovl9124Eff *eff)
         void **v0;
         __asm__("" : "+f"(f1) : "f"(f0));
         v0 = m0 + 4;
-        *(void *volatile *)&m0[4] = p384;
+        *(void *volatile *)&m0[4] = eff->b180;
         *(volatile float *)&eff->f148 = f0;
         {
             register void *p610 __asm__("$5") = g_ovl_dat_610;
@@ -127,7 +126,7 @@ void ovl_09124_1338(Ovl9124Eff *eff)
 
         m0[0] = eff->b20;
         m0[1] = g_ovl_dat_888;
-        m0[2] = p384;
+        m0[2] = eff->b180;
         m0[3] = g_ovl_ptr_b0dc;
         m0[4] = g_ovl_dat_b0b0;
         m0[5] = (void *)1;
@@ -142,7 +141,7 @@ void ovl_09124_1338(Ovl9124Eff *eff)
 
         m0[0] = eff->b20;
         m0[1] = g_ovl_dat_888;
-        m0[2] = p384;
+        m0[2] = eff->b180;
         m0[3] = g_ovl_ptr_b0dc;
         m0[4] = g_ovl_dat_b0b0;
         m0[5] = 0;
@@ -154,7 +153,7 @@ void ovl_09124_1338(Ovl9124Eff *eff)
     p8e0 = p8a8 + 56;
     m0[0] = p8a8;
     m0[1] = g_ovl_dat_868;
-    m0[2] = p384;
+    m0[2] = eff->b180;
     m0[3] = p5b0;
     m0[4] = g_ovl_ptr_488;
     m0[5] = 0;
@@ -166,7 +165,7 @@ void ovl_09124_1338(Ovl9124Eff *eff)
 
     m0[0] = p8e0;
     m0[1] = g_ovl_dat_868;
-    m0[2] = p384;
+    m0[2] = eff->b180;
     m0[3] = p5b0;
     m0[4] = g_ovl_ptr_488;
     m0[5] = (void *)1;
