@@ -18,6 +18,6 @@ void func_01B01AE0(MeshModel *mesh, float *matrix)
     draw = mdcRequest(&D_01B0B1F8->draw);
     draw->packet = D_01B0B200;
     draw->matrix = result;
-    draw->x44 = 0;
+    draw->secondMatrix = 0;
     D_01B0B200 = func_002B7B20(mesh, draw);
 }

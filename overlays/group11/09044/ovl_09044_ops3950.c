@@ -10,7 +10,7 @@ s16 *func_01B03950(P3Thread *th, s16 *pc)
 {
     int buf[8];
     ScriptSub *sub = th->sub;
-    int res = th->res[sub->b1E];
+    int res = th->res[sub->resourceIndex];
     ScriptSub *o;
     void *loc;
 

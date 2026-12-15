@@ -154,7 +154,7 @@ void func_01B00988(void)
     mdcRequest(p)->geometry.tables.points = 0;
     mdcRequest(p)->geometry.tables.normals = 0;
     p->x40 = 0;
-    mdcRequest(p)->x44 = 0;
+    mdcRequest(p)->secondMatrix = 0;
     mdcRequest(p)->x48 = 0;
 }
 
@@ -255,7 +255,7 @@ void func_01B00DD0(void *a0, u8 a1)
     p->color.channel[3] = a1;
     p->packet = D_01B06330;
     p->matrix = m0;
-    p->x44 = m0;
+    p->secondMatrix = m0;
     D_01B06330 = func_002B7B20(h, p);
 }
 
