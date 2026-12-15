@@ -980,7 +980,7 @@ int _TOSetNewPageMessageNamesp(MenuCmd *win)
     if (win->totalWords > 0) {
         win->h0E = 0;
     }
-    if (win->w1E == 1 && win->w1C > 0) {
+    if (win->w1E == 1 && win->inputMode > 0) {
         _TOScanSelecterWH(win->id, win->pageStart, win->h1A, 1);
     }
     win->state = 1;

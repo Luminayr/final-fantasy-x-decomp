@@ -18,7 +18,7 @@ int func_0012AFD0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     int id = AtelPopStackInteger(a, ctx);
     int r;
 
-    switch (AtelGetMesWinWork(id)->kind) {
+    switch (AtelGetMesWinWork(id)->status) {
     case 0:
     case 3:
     case 4:

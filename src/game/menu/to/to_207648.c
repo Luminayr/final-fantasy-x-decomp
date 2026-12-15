@@ -115,25 +115,25 @@ int TOIntToMes(int val, u8 *dst_arg, int width_arg, int mode_arg)
 void func_00207988(int id, int count, int x, int y, int width)
 {
     int i;
-    D_00668740[id]->w1C = 2;
-    D_00669AE0[id]->b1 = 0;
-    D_00669AE0[id]->b4 = 0;
-    D_00669AE0[id]->b5 = count;
-    D_00669AE0[id]->b2 = D_00669AE0[id]->b2 > count - 1 ? count - 1 : D_00669AE0[id]->b2 < 0 ? 0 : D_00669AE0[id]->b2;
-    D_00669AE0[id]->b3 = D_00669AE0[id]->b3 > count - 1 ? count - 1 : D_00669AE0[id]->b3 < 0 ? 0 : D_00669AE0[id]->b3;
+    D_00668740[id]->inputMode = MESSAGE_INPUT_NUMBER;
+    D_00669AE0[id]->state = 0;
+    D_00669AE0[id]->first = 0;
+    D_00669AE0[id]->limit = count;
+    D_00669AE0[id]->cursor = D_00669AE0[id]->cursor > count - 1 ? count - 1 : D_00669AE0[id]->cursor < 0 ? 0 : D_00669AE0[id]->cursor;
+    D_00669AE0[id]->cancelCursor = D_00669AE0[id]->cancelCursor > count - 1 ? count - 1 : D_00669AE0[id]->cancelCursor < 0 ? 0 : D_00669AE0[id]->cancelCursor;
     width /= count;
     for (i = 0; i < count; i++) {
-        D_00669AE0[id]->ent[i].h0 = 1;
-        D_00669AE0[id]->ent[i].h2 = width;
-        D_00669AE0[id]->ent[i].h4 = x;
-        D_00669AE0[id]->ent[i].h6 = y;
+        D_00669AE0[id]->entries[i].flag = 1;
+        D_00669AE0[id]->entries[i].width = width;
+        D_00669AE0[id]->entries[i].x = x;
+        D_00669AE0[id]->entries[i].y = y;
         x += width;
     }
 }
 
 int func_00207A80(int i)
 {
-    return D_00669AE0[i]->wC;
+    return D_00669AE0[i]->value;
 }
 
 void func_00207AA0(int id)
@@ -145,29 +145,29 @@ void func_00207AA0(int id)
 
 void TOFuncPadMessageSelect(int id)
 {
-    int previous = D_00669AE0[id]->b2;
+    int previous = D_00669AE0[id]->cursor;
     if (D_003238D0.h14 & 0x40) {
-        if (D_00669AE0[id]->b2 != D_00669AE0[id]->b3) {
-            D_00669AE0[id]->b2 = D_00669AE0[id]->b3;
+        if (D_00669AE0[id]->cursor != D_00669AE0[id]->cancelCursor) {
+            D_00669AE0[id]->cursor = D_00669AE0[id]->cancelCursor;
             func_002D70D8(4);
         }
         return;
     }
     if (D_003238D0.h14 & 0x20) {
-        D_00669AE0[id]->x18[D_00669AE0[id]->b7++] = D_00669AE0[id]->b2;
-        if (D_00669AE0[id]->b7 == D_00669AE0[id]->b6)
-            D_00669AE0[id]->b1 = 2;
+        D_00669AE0[id]->choices[D_00669AE0[id]->choiceCount++] = D_00669AE0[id]->cursor;
+        if (D_00669AE0[id]->choiceCount == D_00669AE0[id]->requiredChoices)
+            D_00669AE0[id]->state = 2;
         func_002D70D8(1);
         return;
     }
     {
-        if (D_003238D0.h16 & 0x6000) D_00669AE0[id]->b2++;
-        if (D_003238D0.h16 & 0x9000) D_00669AE0[id]->b2--;
-        if (D_00669AE0[id]->b2 >= D_00669AE0[id]->b5)
-            D_00669AE0[id]->b2 = D_00669AE0[id]->b4;
-        if (D_00669AE0[id]->b2 < D_00669AE0[id]->b4)
-            D_00669AE0[id]->b2 = D_00669AE0[id]->b5 - 1;
-        if (D_00669AE0[id]->b2 != previous) func_002D70D8(1);
+        if (D_003238D0.h16 & 0x6000) D_00669AE0[id]->cursor++;
+        if (D_003238D0.h16 & 0x9000) D_00669AE0[id]->cursor--;
+        if (D_00669AE0[id]->cursor >= D_00669AE0[id]->limit)
+            D_00669AE0[id]->cursor = D_00669AE0[id]->first;
+        if (D_00669AE0[id]->cursor < D_00669AE0[id]->first)
+            D_00669AE0[id]->cursor = D_00669AE0[id]->limit - 1;
+        if (D_00669AE0[id]->cursor != previous) func_002D70D8(1);
     }
 }
 
@@ -178,53 +178,53 @@ void TOFuncPadMessageInputValue(int id)
     int i;
 
     func_002EF0D0(digits, 0, 16);
-    val = D_00669AE0[id]->wC;
+    val = D_00669AE0[id]->value;
     for (i = 7; i >= 0; i--) {
         digits[i] = val / D_003236E0[i];
         val %= D_003236E0[i];
     }
     if (D_003238D0.h16 & 0x2000) {
-        D_00669AE0[id]->b2++;
+        D_00669AE0[id]->cursor++;
         func_002D70D8(1);
     }
     if (D_003238D0.h16 & 0x8000) {
-        D_00669AE0[id]->b2--;
+        D_00669AE0[id]->cursor--;
         func_002D70D8(1);
     }
     if (D_003238D0.h16 & 0x1000) {
-        int pos = D_00669AE0[id]->b2 + 1;
-        int idx = D_00669AE0[id]->b5 - pos;
+        int pos = D_00669AE0[id]->cursor + 1;
+        int idx = D_00669AE0[id]->limit - pos;
 
         if (digits[idx] == 9) {
-            D_00669AE0[id]->wC -= D_003236E0[idx] * 9;
+            D_00669AE0[id]->value -= D_003236E0[idx] * 9;
         } else {
-            D_00669AE0[id]->wC += D_003236E0[idx];
+            D_00669AE0[id]->value += D_003236E0[idx];
         }
         func_002D70D8(1);
     }
     if (D_003238D0.h16 & 0x4000) {
-        int pos = D_00669AE0[id]->b2 + 1;
-        int idx = D_00669AE0[id]->b5 - pos;
+        int pos = D_00669AE0[id]->cursor + 1;
+        int idx = D_00669AE0[id]->limit - pos;
 
         if (digits[idx] == 0) {
-            D_00669AE0[id]->wC += D_003236E0[idx] * 9;
+            D_00669AE0[id]->value += D_003236E0[idx] * 9;
         } else {
-            D_00669AE0[id]->wC -= D_003236E0[idx];
+            D_00669AE0[id]->value -= D_003236E0[idx];
         }
         func_002D70D8(1);
     }
-    D_00669AE0[id]->b2 = D_00669AE0[id]->b2 > D_00669AE0[id]->b5 - 1
-        ? (s8)(D_00669AE0[id]->b2 - (D_00669AE0[id]->b5 - D_00669AE0[id]->b4))
-        : (D_00669AE0[id]->b2 < D_00669AE0[id]->b4
-            ? (s8)(D_00669AE0[id]->b2 + (D_00669AE0[id]->b5 - D_00669AE0[id]->b4))
-            : D_00669AE0[id]->b2);
+    D_00669AE0[id]->cursor = D_00669AE0[id]->cursor > D_00669AE0[id]->limit - 1
+        ? (s8)(D_00669AE0[id]->cursor - (D_00669AE0[id]->limit - D_00669AE0[id]->first))
+        : (D_00669AE0[id]->cursor < D_00669AE0[id]->first
+            ? (s8)(D_00669AE0[id]->cursor + (D_00669AE0[id]->limit - D_00669AE0[id]->first))
+            : D_00669AE0[id]->cursor);
     if (D_003238D0.h14 & 0x40) {
-        D_00669AE0[id]->b2 = D_00669AE0[id]->b3;
-        D_00669AE0[id]->wC = D_00669AE0[id]->w10;
+        D_00669AE0[id]->cursor = D_00669AE0[id]->cancelCursor;
+        D_00669AE0[id]->value = D_00669AE0[id]->initialValue;
         func_002D70D8(4);
     }
     if (D_003238D0.h14 & 0x20) {
-        D_00669AE0[id]->b1 = 2;
+        D_00669AE0[id]->state = 2;
         func_002D70D8(1);
     }
 }

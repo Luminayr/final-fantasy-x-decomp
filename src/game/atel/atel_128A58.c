@@ -563,9 +563,9 @@ int func_00129F60(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int r = AtelPopStackInteger(a, ctx);
     AtelMessageWindow *e = AtelGetMesWinWork(AtelPopStackInteger(a, ctx));
 
-    e->b1C = p;
-    e->h00 = r;
-    e->h02 = q;
+    e->alignment = p;
+    e->x = r;
+    e->y = q;
     return 0;
 }
 
@@ -573,7 +573,7 @@ int func_00129FF8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
     int id = AtelPopStackInteger(a, ctx);
 
-    AtelGetMesWinWork(id)->b20 = v;
+    AtelGetMesWinWork(id)->mode = v;
     return id;
 }
 
@@ -581,6 +581,6 @@ int func_0012A058(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
     int id = AtelPopStackInteger(a, ctx);
 
-    AtelGetMesWinWork(id)->w18 = v;
+    AtelGetMesWinWork(id)->messageType = v;
     return id;
 }

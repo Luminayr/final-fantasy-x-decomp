@@ -38,13 +38,13 @@ ActorState *AtelGetPosWorkAdrs(Actor *a) {
 
 void func_0013A6D8(int id) {
     AtelMessageWindow *e = AtelGetMesWinWork(id);
-    int kind = e->kind;
+    int kind = e->status;
 
-    e->b1E = -1;
-    e->b1F = -1;
+    e->initialChoice = -1;
+    e->cancelChoice = -1;
     if (kind != 0) {
         if (kind != 3) {
-            e->kind = 3;
+            e->status = 3;
             TOCloseMessageWindow(id);
         }
     }
@@ -58,27 +58,27 @@ int AtelSetUpMesWin(AtelMessageWindow *q, int flags) {
         lo = q->options & 0xF;
         hi = q->options >> 8;
         if (lo == 0) {
-            q->b22 = 0;
+            q->initialDigit = 0;
             flags &= ~0x40;
-            q->b23 = 0;
+            q->cancelDigit = 0;
         } else {
-            if (q->b22 >= lo) {
-                q->b22 = lo - 1;
+            if (q->initialDigit >= lo) {
+                q->initialDigit = lo - 1;
             }
-            if (q->b23 >= lo) {
-                q->b23 = lo - 1;
+            if (q->cancelDigit >= lo) {
+                q->cancelDigit = lo - 1;
             }
         }
         if (hi == 0) {
-            q->b1E = 0;
+            q->initialChoice = 0;
             flags &= ~2;
-            q->b1F = 0;
+            q->cancelChoice = 0;
         } else {
-            if (q->b1E >= hi) {
-                q->b1E = hi - 1;
+            if (q->initialChoice >= hi) {
+                q->initialChoice = hi - 1;
             }
-            if (q->b1F >= hi) {
-                q->b1F = hi - 1;
+            if (q->cancelChoice >= hi) {
+                q->cancelChoice = hi - 1;
             }
         }
     }

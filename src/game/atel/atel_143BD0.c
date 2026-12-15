@@ -568,19 +568,19 @@ void func_001449D0(s32 mode) {
     func_00138C78(mode);
     for (i = 0; i < 8; i++) {
         win = AtelGetMesWinWork(i);
-        win->h00 = 0;
-        win->h02 = 0;
-        win->h04 = 0x200;
-        win->h06 = 0x1A0;
+        win->x = 0;
+        win->y = 0;
+        win->width = 0x200;
+        win->height = 0x1A0;
         win->col.w = 0x50000080;
-        win->w28 = 0;
+        win->extraTypeFlags = 0;
         win->message = D_0030B8C0;
-        win->kind = 0;
+        win->status = 0;
         win->options = 0;
-        win->b1C = 0;
-        win->b1D = 0;
-        win->b1E = 0;
-        win->b1F = 0;
+        win->alignment = 0;
+        win->flags = 0;
+        win->initialChoice = 0;
+        win->cancelChoice = 0;
     }
     func_00138C78(old);
 }
@@ -595,31 +595,31 @@ void func_00144A90(void) {
 }
 
 int func_00144AC8(int id) {
-    return AtelGetMesWinWork(id)->kind;
+    return AtelGetMesWinWork(id)->status;
 }
 
 
 void AtelUpdateWindowStatus(void)
 {
-    int v21 = 0;
-    int v19 = 0;
-    int v18 = 0;
+    int activeWindow = 0;
+    int refresh = 0;
+    int hasSelection = 0;
     int i;
 
     for (i = 0; i < 8; i++) {
-        AtelMessageWindow *eff = AtelGetMesWinWork(i);
-        eff->kind = TOGetWindowStatus(i);
-        if (eff->kind == 4) {
-            eff->kind = 0;
+        AtelMessageWindow *window = AtelGetMesWinWork(i);
+        window->status = TOGetWindowStatus(i);
+        if (window->status == 4) {
+            window->status = 0;
         }
-        if (eff->kind != 0) {
-            if (eff->b1D & 2) {
-                v18 = 1;
+        if (window->status != 0) {
+            if (window->flags & 2) {
+                hasSelection = 1;
             }
         }
-        if (eff->kind == 2) {
-            if (eff->b1D & 0x32) {
-                v21 = i;
+        if (window->status == 2) {
+            if (window->flags & 0x32) {
+                activeWindow = i;
             }
         }
     }
@@ -629,44 +629,44 @@ void AtelUpdateWindowStatus(void)
             c--;
             if (c == 0) {
                 D_0058E3D8->flags.init.b31 = 0;
-                v19 = 1;
+                refresh = 1;
             }
             if (c < 0) {
                 c = 0;
             }
             D_0058E3D8->b1EA = c;
         }
-        if (D_0058E3D8->flags.init.b10 != v18) {
+        if (D_0058E3D8->flags.init.b10 != hasSelection) {
             if (!(D_0058E3D8->flags.u & 0x800)) {
                 D_0058E3D8->flags.init.b10 = 0;
             } else {
-                D_0058E3D8->flags.init.b10 = v18;
+                D_0058E3D8->flags.init.b10 = hasSelection;
             }
-            v19 = 1;
+            refresh = 1;
         }
-        if (v19) {
+        if (refresh) {
             func_00145470();
         }
         D_0058E3D8->flags.init.b28 = ((D_0058E3D8->flags.u & 0x402) != 2);
     }
-    func_0020B6A8(v21);
+    func_0020B6A8(activeWindow);
 }
 
 int func_00144CD0(void)
 {
     int i;
-    AtelMessageWindow *effect;
+    AtelMessageWindow *window;
     u8 flags;
 
     for (i = 0; i < 8; i++)
     {
-        effect = AtelGetMesWinWork(i);
-        if ((u32)(effect->kind - 1) < 2U)
+        window = AtelGetMesWinWork(i);
+        if ((u32)(window->status - 1) < 2U)
         {
-            flags = effect->b1D;
+            flags = window->flags;
             if (flags & 0x22)
                 return 2;
-            if (effect->options)
+            if (window->options)
                 return 1;
             if (flags & 0x10)
                 return 1;

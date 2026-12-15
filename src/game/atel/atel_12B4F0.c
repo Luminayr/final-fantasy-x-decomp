@@ -9,7 +9,7 @@
 
 u16 func_0012B4F0(Actor *a, s32 unused, ScriptCtx *ctx)
 {
-    return AtelGetMesWinWork(AtelPopStackInteger(a, ctx))->kind;
+    return AtelGetMesWinWork(AtelPopStackInteger(a, ctx))->status;
 }
 
 int func_0012B518(Actor *a, AtelOpState *op, ScriptCtx *ctx)

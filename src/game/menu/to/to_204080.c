@@ -66,21 +66,17 @@ void func_00204168(int i)
     int j;
 
     func_002EF0D0(D_00668740[i], 0, 0x110);
-    func_002EF0D0(D_00669AE0[i], 0, 0x138);
+    func_002EF0D0(D_00669AE0[i], 0, sizeof(MessageInput));
     D_00668740[i]->slot = D_00669AE0[i];
     for (j = 0; j < 32; j++) {
         D_0066AB00[i][j]->type = D_0066AB00[i][j]->baseType;
     }
 }
 
-typedef struct {
-    u8 pad[0x138];
-} SlotZFull;
-
 extern MenuCmd D_00667640[];
 extern MenuCmd D_00667EC0[];
-extern SlotZFull D_00668760[];
-extern SlotZFull D_00669120[];
+extern MessageInput D_00668760[8];
+extern MessageInput D_00669120[8];
 extern MenuMacroArg D_00669B00[][32];
 extern MenuMacroArg D_0066A300[][32];
 
@@ -91,7 +87,7 @@ void TOSetExeMessageArea(s32 a)
     if (a == 0) {
         for (i = 0; i < 8; i++) {
             D_00668740[i] = &D_00667640[i];
-            D_00669AE0[i] = (SlotZ *)&D_00668760[i];
+            D_00669AE0[i] = &D_00668760[i];
         }
         for (i = 0; i < 8; i++) {
             for (j = 0; j < 32; j++) {
@@ -101,7 +97,7 @@ void TOSetExeMessageArea(s32 a)
     } else {
         for (i = 0; i < 8; i++) {
             D_00668740[i] = &D_00667EC0[i];
-            D_00669AE0[i] = (SlotZ *)&D_00669120[i];
+            D_00669AE0[i] = &D_00669120[i];
         }
         for (i = 0; i < 8; i++) {
             for (j = 0; j < 32; j++) {
@@ -127,7 +123,7 @@ MenuCmd *func_002043D0(s32 idx)
     return D_00668740[idx];
 }
 
-SlotZ *func_002043E8(s32 idx)
+MessageInput *func_002043E8(s32 idx)
 {
     return D_00669AE0[idx];
 }
@@ -174,7 +170,7 @@ void TODrawMessage(int id)
         return;
     }
     {
-        if (D_00668740[id]->w1E == 1 && TOGetWindowStatus(id) == 2 && D_00668740[id]->w1C == 2) {
+        if (D_00668740[id]->w1E == 1 && TOGetWindowStatus(id) == 2 && D_00668740[id]->inputMode == MESSAGE_INPUT_NUMBER) {
             TODrawSelectCursor(id);
         }
         if (TOGetMessageWindowMode() == 1) {
@@ -182,7 +178,7 @@ void TODrawMessage(int id)
         } else {
             D_00668740[id]->draw(D_00668740[id]);
         }
-        if (D_00668740[id]->w1E == 1 && TOGetWindowStatus(id) == 2 && D_00668740[id]->w1C == 1) {
+        if (D_00668740[id]->w1E == 1 && TOGetWindowStatus(id) == 2 && D_00668740[id]->inputMode == MESSAGE_INPUT_CHOICE) {
             TODrawSelectCursor(id);
         }
     }
@@ -197,20 +193,20 @@ void TODrawSelectCursor(int i)
 
     func_002EF0D0(p, 0, 0x14);
     if (D_00668740[i]->state == 2) {
-        if (D_00669AE0[i]->b1 == 0) {
-            D_00669AE0[i]->b1 = 1;
+        if (D_00669AE0[i]->state == 0) {
+            D_00669AE0[i]->state = 1;
         }
     }
-    if (D_00669AE0[i]->b1 == 1) {
+    if (D_00669AE0[i]->state == 1) {
         p->col.c[0] = 0x70;
         p->col.c[1] = 0x70;
         p->col.c[2] = 0x10;
         p->col.c[3] = 0x80;
-        p->box.x0 = D_00668740[i]->box.x0 + D_00669AE0[i]->ent[D_00669AE0[i]->b2].h4;
-        p->box.y0 = D_00668740[i]->box.y0 + D_00669AE0[i]->ent[D_00669AE0[i]->b2].h6 - 2;
-        p->box.x1 = p->box.x0 + D_00669AE0[i]->ent[D_00669AE0[i]->b2].h2;
+        p->box.x0 = D_00668740[i]->box.x0 + D_00669AE0[i]->entries[D_00669AE0[i]->cursor].x;
+        p->box.y0 = D_00668740[i]->box.y0 + D_00669AE0[i]->entries[D_00669AE0[i]->cursor].y - 2;
+        p->box.x1 = p->box.x0 + D_00669AE0[i]->entries[D_00669AE0[i]->cursor].width;
         p->box.y1 = p->box.y0 + 2;
-        if (D_00668740[i]->w1C == 2) {
+        if (D_00668740[i]->inputMode == MESSAGE_INPUT_NUMBER) {
             if (func_0020B850() == 0 && func_001BD360() == 0) {
                 func_001F0328(p->box.x0, p->box.y0 - 0x12, 0xC, 0x16, 0x80008080, 0x80008080);
             } else {
@@ -715,22 +711,22 @@ void graphicFontGetScreenWH(s16 *rect, int x, int y, int w, int h)
 
 int func_00205A68(int i)
 {
-    SlotZ *z = D_00669AE0[i];
+    MessageInput *z = D_00669AE0[i];
 
-    if (z->b1 != 2) {
+    if (z->state != 2) {
         return -1;
     }
-    return z->b7;
+    return z->choiceCount;
 }
 
 u8 *func_00205AA0(int i)
 {
-    SlotZ *z = D_00669AE0[i];
+    MessageInput *z = D_00669AE0[i];
 
-    if (z->b1 != 2) {
+    if (z->state != 2) {
         return 0;
     }
-    return z->x18;
+    return z->choices;
 }
 
 void TOGetPadStatus(void)
@@ -831,7 +827,7 @@ void func_00205D98(s32 i, s16 v)
 
 int func_00205DB8(int i)
 {
-    return D_00669AE0[i]->b1;
+    return D_00669AE0[i]->state;
 }
 
 void func_00205DD8(void) {
@@ -903,25 +899,6 @@ int TOGetEasyMesWHFontL(u8 *text, int *w, int *h)
 s32 func_002021F8(u8 *s, u8 *buf);
 void func_00207988(int a, int b, int c, int d, int e);
 s32 _TOIntToMes(int a, u8 *b, int c, int d) __asm__("TOIntToMes");
-
-typedef struct {
-    s16 flag;
-    s16 w;
-    s16 x;
-    s16 y;
-} SelEnt;
-
-typedef struct {
-    u8 pad00[4];
-    s8 b4;
-    s8 b5;
-    u8 pad06[2];
-    s16 h08;
-    u8 pad0A[2];
-    s32 w0C;
-    u8 pad10[0x28];
-    SelEnt ent[16];
-} SlotZSel;
 
 int _TOGetMessageWH(int id, u8 *s, s16 *outW, s16 *outH, int a4, int a5)
 {
@@ -1020,7 +997,7 @@ int _TOGetMessageWH(int id, u8 *s, s16 *outW, s16 *outH, int a4, int a5)
                 }
                 if (*s == 0x10 && id >= 0) {
                     if (s[1] >= 0x50 && s[1] < 0x60) {
-                        _TOIntToMes(((s32 *)D_00669AE0[id])[3], numBuf, s[1] - 0x4F, 1);
+                        _TOIntToMes(D_00669AE0[id]->value, numBuf, s[1] - 0x4F, 1);
                         _TOGetMessageWH(id, numBuf, &subW, &subH, a4, 0);
                         D_00668740[id]->w1E = 1;
                         curW += subW;
@@ -1052,7 +1029,7 @@ void _TOScanSelecterWH(int id, u8 *s, int a2, int a3)
     int mode = a3 & 0xF;
     int maxH = 0;
     int lineSp;
-    SelEnt *curEnt = 0;
+    MessageInputEntry *curEnt = 0;
     int curW = 0;
     int running = 1;
     int curH;
@@ -1063,8 +1040,8 @@ void _TOScanSelecterWH(int id, u8 *s, int a2, int a3)
     } else {
         lineSp = 2;
     }
-    ((SlotZSel *)D_00669AE0[id])->b4 = 0;
-    ((SlotZSel *)D_00669AE0[id])->b5 = 0;
+    D_00669AE0[id]->first = 0;
+    D_00669AE0[id]->limit = 0;
     curH = lineSp + 18;
     do {
         switch (TOGetGroup(*s)) {
@@ -1079,7 +1056,7 @@ void _TOScanSelecterWH(int id, u8 *s, int a2, int a3)
             break;
         case 1:
             if (curEnt != 0) {
-                curEnt->w = curW - (u16)curEnt->x;
+                curEnt->width = curW - (u16)curEnt->x;
                 curEnt = 0;
             }
             curW = 0;
@@ -1131,20 +1108,20 @@ void _TOScanSelecterWH(int id, u8 *s, int a2, int a3)
                 }
                 if (*s == 0x10) {
                     if (s[1] >= 0x50 && s[1] < 0x60) {
-                        _TOIntToMes(((SlotZSel *)D_00669AE0[id])->w0C, numBuf, s[1] - 0x4F, 1);
+                        _TOIntToMes(D_00669AE0[id]->value, numBuf, s[1] - 0x4F, 1);
                         _TOGetMessageWH(id, numBuf, &subW, &subH, a2, 0);
                         func_00207988(id, s[1] - 0x4F, curW, curH, subW);
                         curW += subW;
                     } else {
                         if (curEnt != 0) {
-                            curEnt->w = curW - (u16)curEnt->x;
+                            curEnt->width = curW - (u16)curEnt->x;
                             curEnt = 0;
                         }
                         if (s[1] != 0xFF) {
-                            ((SlotZSel *)D_00669AE0[id])->b5++;
-                            curEnt = &((SlotZSel *)D_00669AE0[id])->ent[s[1] - 0x30];
+                            D_00669AE0[id]->limit++;
+                            curEnt = &D_00669AE0[id]->entries[s[1] - 0x30];
                             curEnt->flag = 1;
-                            curEnt->w = 0;
+                            curEnt->width = 0;
                             curEnt->x = curW;
                             curEnt->y = curH;
                         }
@@ -1158,10 +1135,10 @@ void _TOScanSelecterWH(int id, u8 *s, int a2, int a3)
         }
         s = TOSkipCode(s);
     } while (running != 0);
-    ((SlotZSel *)D_00669AE0[id])->h08 = 0;
-    for (i = 0; i < ((SlotZSel *)D_00669AE0[id])->b5; i++) {
-        if (((SlotZSel *)D_00669AE0[id])->ent[i].w > ((SlotZSel *)D_00669AE0[id])->h08) {
-            ((SlotZSel *)D_00669AE0[id])->h08 = ((SlotZSel *)D_00669AE0[id])->ent[i].w;
+    D_00669AE0[id]->maxWidth = 0;
+    for (i = 0; i < D_00669AE0[id]->limit; i++) {
+        if (D_00669AE0[id]->entries[i].width > D_00669AE0[id]->maxWidth) {
+            D_00669AE0[id]->maxWidth = D_00669AE0[id]->entries[i].width;
         }
     }
 }
@@ -1359,7 +1336,7 @@ u8 *TOGetChangeMacroAddress(int id, u8 *s)
         break;
     case 0x10:
         if ((u8)(s[1] - 0x50) < 8) {
-            ((SlotZSel *)D_00669AE0[id])->w0C = _TOIntToMes(((SlotZSel *)D_00669AE0[id])->w0C, D_00667600, s[1] - 0x4F, 1);
+            D_00669AE0[id]->value = _TOIntToMes(D_00669AE0[id]->value, D_00667600, s[1] - 0x4F, 1);
             ret = D_00667600;
         } else {
             ret = 0;
@@ -1539,10 +1516,10 @@ char *func_00207538(U3NumFmt *f)
 int func_002075F8(int i)
 {
     if (D_00668740[i]->w1E == 1) {
-        SlotZ *z = D_00669AE0[i];
+        MessageInput *z = D_00669AE0[i];
 
-        if (z->b1 > 0) {
-            return z->b2;
+        if (z->state > 0) {
+            return z->cursor;
         }
     }
     return -1;

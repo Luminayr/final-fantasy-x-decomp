@@ -120,14 +120,14 @@ s32 func_0012E080(void)
 int func_0012E0A0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int w = AtelPopStackInteger(a, ctx);
-    int b23 = AtelPopStackInteger(a, ctx);
-    int b22 = AtelPopStackInteger(a, ctx);
+    int cancelDigit = AtelPopStackInteger(a, ctx);
+    int initialDigit = AtelPopStackInteger(a, ctx);
     int id = AtelPopStackInteger(a, ctx);
     AtelMessageWindow *e = AtelGetMesWinWork(id);
 
-    e->b22 = b22;
-    e->b23 = b23;
-    e->w24 = w;
+    e->initialDigit = initialDigit;
+    e->cancelDigit = cancelDigit;
+    e->initialValue = w;
     return id;
 }
 

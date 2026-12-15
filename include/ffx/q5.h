@@ -6,7 +6,7 @@
 #include "ffx/globals.h"
 #include "ffx/funcs.h"
 
-extern SlotZ *D_00669AE0[];
+extern MessageInput *D_00669AE0[];
 
 /* Each macro argument keeps the original type while the formatter edits its working copy. */
 typedef struct MenuMacroArg {

@@ -147,14 +147,14 @@ int func_00135950(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 int func_001359D0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
 
-    AtelGetMesWinWork(v)->w28 = 0x8000;
+    AtelGetMesWinWork(v)->extraTypeFlags = 0x8000;
     return v;
 }
 
 int func_00135A10(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
 
-    AtelGetMesWinWork(v)->w28 = 0;
+    AtelGetMesWinWork(v)->extraTypeFlags = 0;
     return v;
 }
 

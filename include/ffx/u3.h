@@ -178,7 +178,7 @@ extern s16 D_00693C48[];
 int func_001CCA60(int a, int b, int c, int d);
 struct MenuSlot *func_00209538(s32 idx);
 struct MenuCmd *func_002043D0(s32 idx);
-struct SlotZ *func_002043E8(s32 idx);
+struct MessageInput *func_002043E8(s32 idx);
 
 /* DEBT(TYPE): funcs.h declares MsActTargetSearch void, func_001EB048 uses its result */
 typedef int (*U3D5590Fn)(int a, int b, int c, int d, int e, int f, int g, int *out);

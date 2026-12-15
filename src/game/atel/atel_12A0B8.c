@@ -14,8 +14,8 @@ int func_0012A0B8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int q = AtelPopStackInteger(a, ctx);
     AtelMessageWindow *e = AtelGetMesWinWork(AtelPopStackInteger(a, ctx));
 
-    e->h04 = q;
-    e->h06 = p;
+    e->width = q;
+    e->height = p;
     return 0;
 }
 
@@ -33,8 +33,8 @@ int func_0012A1B8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int id = AtelPopStackInteger(a, ctx);
     AtelMessageWindow *e = AtelGetMesWinWork(id);
 
-    e->b1E = q;
-    e->b1F = p;
+    e->initialChoice = q;
+    e->cancelChoice = p;
     return id;
 }
 
@@ -65,11 +65,11 @@ int func_0012A238(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     id = AtelPopStackInteger(a, ctx);
     e = AtelGetMesWinWork(id);
 
-    e->kind = 1;
+    e->status = 1;
     flags = AtelSetUpMesWin(e, flags);
     w = e->col.w;
-    e->b21 = 1;
-    e->b1D = flags;
+    e->requiredChoices = 1;
+    e->flags = flags;
     b = e->col.c[2];
     g = e->col.c[1];
     r = w & 0xFF;
@@ -77,21 +77,21 @@ int func_0012A238(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     has40 = flags & 0x40;
     _w238_TOInitMessageWindow(id);
     func_00209760(id, b, g, r, al);
-    _w238_func_0020AEB8(id, e->b20, e->w18 | e->w28);
+    _w238_func_0020AEB8(id, e->mode, e->messageType | e->extraTypeFlags);
     if (has40) {
-        func_0020B478(id, e->b22, e->b23, e->w24);
+        func_0020B478(id, e->initialDigit, e->cancelDigit, e->initialValue);
     }
     TOSetMessageAuto(id, e->message, e->alternateMessage);
     __asm__ volatile("" ::: "$3"); /* DEBT(ORDER): keep the window flag test in v0. */
     if (flags & 8) {
-        TOSetMessageWindowPositionRect(id, e->b1C, e->h00, e->h02, e->h04, e->h06);
+        TOSetMessageWindowPositionRect(id, e->alignment, e->x, e->y, e->width, e->height);
     } else {
-        TOSetMessageWindowPosition(id, e->b1C, e->h00, e->h02);
+        TOSetMessageWindowPosition(id, e->alignment, e->x, e->y);
     }
     TOSetMessageWindowPriority(id, id);
     _w238_func_0020B6A8(id);
     if (!has40 && (flags & 2)) {
-        TOSetSelectMessageWindow(id, e->b1E, e->b1F, e->b21);
+        TOSetSelectMessageWindow(id, e->initialChoice, e->cancelChoice, e->requiredChoices);
     }
     _w238_TOOpenMessageWindow(id);
     return id;
@@ -114,7 +114,7 @@ void func_0012A408(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 }
 
 int func_0012A470(Actor *a, AtelOpState *op) {
-    int kind = AtelGetMesWinWork(op->args.v0)->kind;
+    int kind = AtelGetMesWinWork(op->args.v0)->status;
     int ret = 0;
 
     if (op->args.v1 == 0) {
@@ -156,7 +156,7 @@ void func_0012A4E8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
             message->count++;
         }
     }
-    AtelGetMesWinWork(n)->b1D |= 0x20;
+    AtelGetMesWinWork(n)->flags |= 0x20;
 }
 
 int func_0012A5D8(Actor *a, AtelOpState *op)
@@ -164,7 +164,7 @@ int func_0012A5D8(Actor *a, AtelOpState *op)
     int h = -1;
     int r = 0;
     int id = op->message.window;
-    int kind = AtelGetMesWinWork(id)->kind;
+    int kind = AtelGetMesWinWork(id)->status;
 
     switch (kind) {
     case 2:
@@ -211,7 +211,7 @@ void func_0012A750(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     n = (n < 0) ? 0 : (n < 8) ? n : 7;
     op->args.v0 = n;
     op->args.v1 = x;
-    AtelGetMesWinWork(n)->b1D |= 0x10;
+    AtelGetMesWinWork(n)->flags |= 0x10;
 }
 
 int func_0012A7E0(Actor *a, AtelOpState *op)
@@ -219,7 +219,7 @@ int func_0012A7E0(Actor *a, AtelOpState *op)
     int r = 0;
     int id = op->args.v0;
 
-    switch (AtelGetMesWinWork(id)->kind) {
+    switch (AtelGetMesWinWork(id)->status) {
     case 2:
         if (TOGetMessageStatus(id) == 3) {
             EvGameState *g = AtelGetCurCtrlWork();

@@ -1694,28 +1694,29 @@ typedef struct AtelOperation {
     AtelIntResult intResult;
 } AtelOperation;
 
-/* effect/particle record returned by AtelGetMesWinWork (DEBT(NAME): guess, member names too) */
+/* Script-side window settings. The low nibble of options counts input
+ * digits and the high byte counts choices (AtelSetUpMesWin). */
 typedef struct AtelMessageWindow {
-    /* 0x00 */ s16 h00;
-    /* 0x02 */ s16 h02;
-    /* 0x04 */ s16 h04;
-    /* 0x06 */ s16 h06;
+    /* 0x00 */ s16 x;
+    /* 0x02 */ s16 y;
+    /* 0x04 */ s16 width;
+    /* 0x06 */ s16 height;
     /* 0x08 */ char *message;
     /* 0x0C */ char *alternateMessage;
     /* 0x10 */ union { u32 w; u8 c[4]; } col;
-    /* 0x14 */ u16 kind;
+    /* 0x14 */ u16 status;
     /* 0x16 */ u16 options;
-    /* 0x18 */ int w18;
-    /* 0x1C */ u8 b1C;
-    /* 0x1D */ u8 b1D;
-    /* 0x1E */ s8 b1E;
-    /* 0x1F */ s8 b1F;
-    /* 0x20 */ s8 b20;
-    /* 0x21 */ s8 b21;
-    /* 0x22 */ u8 b22;
-    /* 0x23 */ u8 b23;
-    /* 0x24 */ int w24;
-    /* 0x28 */ int w28;
+    /* 0x18 */ int messageType;
+    /* 0x1C */ u8 alignment;
+    /* 0x1D */ u8 flags;
+    /* 0x1E */ s8 initialChoice;
+    /* 0x1F */ s8 cancelChoice;
+    /* 0x20 */ s8 mode;
+    /* 0x21 */ s8 requiredChoices;
+    /* 0x22 */ u8 initialDigit;
+    /* 0x23 */ u8 cancelDigit;
+    /* 0x24 */ int initialValue;
+    /* 0x28 */ int extraTypeFlags;
 } AtelMessageWindow;
 
 typedef struct CamInfo {
@@ -6592,6 +6593,8 @@ typedef s32 (*MenuFn)();
 struct MenuCmd;
 typedef s32 (*MessageHandler)(struct MenuCmd *window);
 typedef void (*MessagePadHandler)(int id);
+enum { MESSAGE_INPUT_CHOICE = 1, MESSAGE_INPUT_NUMBER = 2 };
+
 typedef struct MenuCmd {
     /* 0x00 */ s16 w00;
     /* 0x02 */ s16 h02;
@@ -6606,7 +6609,7 @@ typedef struct MenuCmd {
     /* 0x16 */ s16 h16;
     /* 0x18 */ s16 h18;
     /* 0x1A */ s16 h1A;
-    /* 0x1C */ s16 w1C;
+    /* 0x1C */ s16 inputMode;
     /* 0x1E */ s16 w1E;
     /* 0x20 */ s16 h20;
     /* 0x22 */ s16 creditName;
@@ -6647,7 +6650,7 @@ typedef struct MenuCmd {
     /* 0xA4 */ s32 xA4;
     /* 0xA8 */ TextItem pageItem;
     /* 0xBC */ TextItem nextItem;
-    /* 0xD0 */ struct SlotZ *slot;
+    /* 0xD0 */ struct MessageInput *slot;
     /* 0xD4 */ MessageHandler initText;
     /* 0xD8 */ MessageHandler initWindow;
     /* 0xDC */ MessagePadHandler handlePad;
@@ -6685,24 +6688,33 @@ typedef struct MenuSlot {
     /* 0x40 */ MenuFn fn[7];
 } MenuSlot;
 
-/* Slot object of D_00669AE0. DEBT(NAME): member names are offsets. */
-typedef struct SlotZ {
-    /* 0x00 */ s8 b0;
-    /* 0x01 */ s8 b1;
-    /* 0x02 */ s8 b2;
-    /* 0x03 */ s8 b3;
-    /* 0x04 */ s8 b4;
-    /* 0x05 */ s8 b5;
-    /* 0x06 */ s8 b6;
-    /* 0x07 */ s8 b7;
-    /* 0x08 */ u8 pad08[4];
-    /* 0x0C */ s32 wC;
-    /* 0x10 */ s32 w10;
-    /* 0x14 */ u8 pad14[4];
-    /* 0x18 */ u8 x18[8];
-    /* 0x20 */ u8 pad20[0x38 - 0x20];
-    /* 0x38 */ struct { s16 h0; s16 h2; s16 h4; s16 h6; } ent[1]; /* DEBT(TYPE): count unknown, indexed up to b5 */
-} SlotZ;
+typedef struct MessageInputEntry {
+    s16 flag;
+    s16 width;
+    s16 x;
+    s16 y;
+} MessageInputEntry;
+
+/* TOFuncPadMessageSelect and TOFuncPadMessageInputValue share the cursor.
+ * Each bank contains eight 0x138-byte records (func_00204168). */
+typedef struct MessageInput {
+    s8 b0;
+    s8 state;
+    s8 cursor;
+    s8 cancelCursor;
+    s8 first;
+    s8 limit;
+    s8 requiredChoices;
+    s8 choiceCount;
+    s16 maxWidth;
+    u8 pad0A[2];
+    s32 value;
+    s32 initialValue;
+    u8 pad14[4];
+    u8 choices[8];
+    u8 pad20[0x38 - 0x20];
+    MessageInputEntry entries[32];
+} MessageInput;
 
 typedef struct R4Ptrs {
     s16 w00;
@@ -6715,7 +6727,7 @@ typedef struct R4Ptrs {
     u8 pad0E[2];
     MenuSlot *p10;
     MenuCmd *p14;
-    SlotZ *p18;
+    MessageInput *input;
 } R4Ptrs;
 
 typedef void (*CdCallback)(int); /* libcdvd completion handler (sceCdCallback) */

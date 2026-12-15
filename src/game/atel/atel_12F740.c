@@ -470,7 +470,7 @@ void func_00130400(Actor *a, AtelOpState *st, ScriptCtx *ctx)
         }
     }
     func_00145400();
-    AtelGetMesWinWork(win)->b1D |= 0x10;
+    AtelGetMesWinWork(win)->flags |= 0x10;
 }
 
 int func_00130768(Actor *a, AtelOpState *op, ScriptCtx *ctx)
@@ -2346,7 +2346,7 @@ void func_00134360(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     op->learn.wait = 1;
     func_00145400();
     eff = AtelGetMesWinWork(win);
-    eff->b1D |= 0x10;
+    eff->flags |= 0x10;
 }
 
 int func_001345D0(Actor *a, AtelOpState *op) {

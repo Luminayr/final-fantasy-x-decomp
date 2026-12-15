@@ -625,10 +625,10 @@ void func_0020A7B8(void)
     for (i = 0; i < 8; i++) {
         R4PT(i)->p10->w00 = 0;
         R4PT(i)->p14->w00 = 0;
-        R4PT(i)->p18->b0 = 0;
+        R4PT(i)->input->b0 = 0;
         R4PT(i)->p10->state = 0;
         R4PT(i)->p14->state = 0;
-        R4PT(i)->p18->b1 = 0;
+        R4PT(i)->input->state = 0;
     }
 }
 
@@ -640,7 +640,7 @@ void TOInitMessageWindow(int i)
     func_002EF0D0(D_0068F0A8[i], 0, 0x1C);
     R4PT(i)->p10 = func_00209538(i);
     R4PT(i)->p14 = func_002043D0(i);
-    R4PT(i)->p18 = func_002043E8(i);
+    R4PT(i)->input = func_002043E8(i);
     func_002EF0D0(R4PT(i)->p10, 0, 0x5C);
     func_00204168(i);
     R4PT(i)->p10->h2 = i;
@@ -666,10 +666,10 @@ void func_0020A948(int i)
 {
     R4PT(i)->p10->w00 = 0;
     R4PT(i)->p14->w00 = 0;
-    R4PT(i)->p18->b0 = 0;
+    R4PT(i)->input->b0 = 0;
     R4PT(i)->p10->state = 0;
     R4PT(i)->p14->state = 0;
-    R4PT(i)->p18->b1 = 0;
+    R4PT(i)->input->state = 0;
 }
 
 void func_0020A998(void)
@@ -787,10 +787,10 @@ void func_0020AE58(void)
     for (i = 0; i < 8; i++) {
         R4PT(i)->p10->w00 = 0;
         R4PT(i)->p14->w00 = 0;
-        R4PT(i)->p18->b0 = 0;
+        R4PT(i)->input->b0 = 0;
         R4PT(i)->p10->state = 0;
         R4PT(i)->p14->state = 0;
-        R4PT(i)->p18->b1 = 0;
+        R4PT(i)->input->state = 0;
     }
 }
 
@@ -909,12 +909,12 @@ void func_0020B308(int id, int x, int y, int w, int h)
 
 void TOSetSelectMessageWindow(int i, int a, int b, int c)
 {
-    R4PT(i)->p14->w1C = 1;
-    R4PT(i)->p18->b1 = 0;
-    R4PT(i)->p18->b2 = a;
-    R4PT(i)->p18->b3 = b;
-    R4PT(i)->p18->b7 = 0;
-    R4PT(i)->p18->b6 = c;
+    R4PT(i)->p14->inputMode = MESSAGE_INPUT_CHOICE;
+    R4PT(i)->input->state = 0;
+    R4PT(i)->input->cursor = a;
+    R4PT(i)->input->cancelCursor = b;
+    R4PT(i)->input->choiceCount = 0;
+    R4PT(i)->input->requiredChoices = c;
     R4PT(i)->p14->handlePad = TOFuncPadMessageSelect;
 }
 
@@ -937,11 +937,11 @@ void func_0020B478(int i, int x, int y, int v)
     } else {
         y = 7;
     }
-    R4PT(i)->p18->b2 = n;
-    R4PT(i)->p18->b3 = y;
-    R4PT(i)->p18->w10 = v;
+    R4PT(i)->input->cursor = n;
+    R4PT(i)->input->cancelCursor = y;
+    R4PT(i)->input->initialValue = v;
     R4PT(i)->p14->handlePad = TOFuncPadMessageInputValue;
-    R4PT(i)->p18->wC = v;
+    R4PT(i)->input->value = v;
 }
 
 void TOSetMessageWindowPriority(int i, int v)
