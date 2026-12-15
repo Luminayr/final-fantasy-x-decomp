@@ -41,7 +41,6 @@ static inline void KeScaleRowXyz(Vec4 *dst, Vec4 *src, float f)
     VU0_KE_SCALE_XYZ(dst, src, f);
 }
 
-void func_002DCFB8(void *dst, void *a, float s);
 
 /* Draws the shape n times along the ring of recorded positions (see func_002889F0 and func_00289160 in
  * particle_288570.c), with 8-bit colours faded by the alpha of slot 1, an optional first copy and draw flags. */

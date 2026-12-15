@@ -212,13 +212,13 @@ void func_00285CF0(ScriptWork *base, PppTexFadeParam *key, T6_PrEnt *ctx) {
         value = w->value + velocity;
         w->velocity = velocity;
         w->value = value;
-        if (base->frameTime == key->triggerTime) {
-            w->value = value + key->value;
-            w->velocity = velocity + key->velocity;
-            w->acceleration = acceleration + key->acceleration;
+        if (base->frameTime == key->gradient.triggerTime) {
+            w->value = value + key->gradient.delta.value;
+            w->velocity = velocity + key->gradient.delta.velocity;
+            w->acceleration = acceleration + key->gradient.delta.acceleration;
         }
     }
-    id = key->resIdx;
+    id = key->gradient.resIdx;
     if (id != 0xFFFF) {
         off = key->palette * 4;
         tex = PARTICLE_RESOURCE(id)->tex0Hi;
@@ -226,10 +226,10 @@ void func_00285CF0(ScriptWork *base, PppTexFadeParam *key, T6_PrEnt *ctx) {
         func_002DA928(image, ((tex >> 5) & 0x3FFF) + off, 4, (tex >> 19) & 0xF, 0, 0, 0x10, 0x10);
         PARTICLE_SET_FADE_TAG(image);
         packet = (ParticleFadePacket *)D_006A3BCC;
-        func_00282B88(key->startColor, key->endColor, packet->colors, w->value);
+        func_00282B88(key->gradient.startColor, key->gradient.endColor, packet->colors, w->value);
         func_002B2A28((OpChain10 *)D_006A3BCC, PARTICLE_FADE_QWC, 0, 0);
         D_006A3BCC = (u8 *)(packet + 1);
-        func_00282E68(base, key->resIdx, SLOT_WORK(void, base, ctx, 0), off, 0, 0, 1, 0, ppvMng->scale, ppvMng->w78);
+        func_00282E68(base, key->gradient.resIdx, SLOT_WORK(void, base, ctx, 0), off, 0, 0, 1, 0, ppvMng->scale, ppvMng->w78);
     }
 }
 
@@ -257,10 +257,10 @@ void func_00285EC8(ScriptWork *base, PppTexFadeUvParam *key, T6_PrEnt *ctx) {
         w->uv.u += w->uv.vu;
         w->uv.vv += w->uv.av;
         w->uv.v += w->uv.vv;
-        if (base->frameTime == key->triggerTime) {
-            w->fade.value += key->value;
-            w->fade.velocity += key->velocity;
-            w->fade.acceleration += key->acceleration;
+        if (base->frameTime == key->gradient.triggerTime) {
+            w->fade.value += key->gradient.delta.value;
+            w->fade.velocity += key->gradient.delta.velocity;
+            w->fade.acceleration += key->gradient.delta.acceleration;
             w->uv.u += key->delta.u;
             w->uv.vu += key->delta.vu;
             w->uv.au += key->delta.au;
@@ -269,7 +269,7 @@ void func_00285EC8(ScriptWork *base, PppTexFadeUvParam *key, T6_PrEnt *ctx) {
             w->uv.av += key->delta.av;
         }
     }
-    id = key->resIdx;
+    id = key->gradient.resIdx;
     if (id != 0xFFFF) {
         off = key->palette * 4;
         tex = PARTICLE_RESOURCE(id)->tex0Hi;
@@ -277,10 +277,10 @@ void func_00285EC8(ScriptWork *base, PppTexFadeUvParam *key, T6_PrEnt *ctx) {
         func_002DA928(image, ((tex >> 5) & 0x3FFF) + off, 4, (tex >> 19) & 0xF, 0, 0, 0x10, 0x10);
         PARTICLE_SET_FADE_TAG(image);
         packet = (ParticleFadePacket *)D_006A3BCC;
-        func_00282B88(key->startColor, key->endColor, packet->colors, w->fade.value);
+        func_00282B88(key->gradient.startColor, key->gradient.endColor, packet->colors, w->fade.value);
         func_002B2A28((OpChain10 *)D_006A3BCC, PARTICLE_FADE_QWC, 0, 0);
         D_006A3BCC = (u8 *)(packet + 1);
-        func_00282E68(base, key->resIdx, SLOT_WORK(void, base, ctx, 0), off, (s32)w->uv.u, (s32)w->uv.v, 1, 0, ppvMng->scale, ppvMng->w78);
+        func_00282E68(base, key->gradient.resIdx, SLOT_WORK(void, base, ctx, 0), off, (s32)w->uv.u, (s32)w->uv.v, 1, 0, ppvMng->scale, ppvMng->w78);
     }
 }
 
@@ -306,13 +306,13 @@ void func_00286150(ScriptWork *base, PppTexFadeParam *key, T6_PrEnt *ctx) {
     if (D_006A3BC4 == 0) {
         w->velocity += w->acceleration;
         w->value += w->velocity;
-        if (base->frameTime == key->triggerTime) {
-            w->value += key->value;
-            w->velocity += key->velocity;
-            w->acceleration += key->acceleration;
+        if (base->frameTime == key->gradient.triggerTime) {
+            w->value += key->gradient.delta.value;
+            w->velocity += key->gradient.delta.velocity;
+            w->acceleration += key->gradient.delta.acceleration;
         }
     }
-    id = key->resIdx;
+    id = key->gradient.resIdx;
     if (id != 0xFFFF) {
         off = key->palette * 4;
         tex = PARTICLE_RESOURCE(id)->tex0Hi;
@@ -321,7 +321,7 @@ void func_00286150(ScriptWork *base, PppTexFadeParam *key, T6_PrEnt *ctx) {
         PARTICLE_SET_FADE_TAG(image);
         packet = (ParticleFadePacket *)D_006A3BCC;
         colors = packet->colors;
-        func_00282B88(key->startColor, key->endColor, colors, w->value);
+        func_00282B88(key->gradient.startColor, key->gradient.endColor, colors, w->value);
         if (key->flags[0] & 2) {
             func_002F8660(0);
             func_002DAC50(image, colors);
@@ -330,7 +330,7 @@ void func_00286150(ScriptWork *base, PppTexFadeParam *key, T6_PrEnt *ctx) {
             func_002B2A28((OpChain10 *)D_006A3BCC, PARTICLE_FADE_QWC, 0, 0);
             D_006A3BCC = (u8 *)(packet + 1);
         }
-        func_00282E68(base, key->resIdx, SLOT_WORK(void, base, ctx, 0), off, 0, 0, key->flags[0], 0, ppvMng->scale, ppvMng->w78);
+        func_00282E68(base, key->gradient.resIdx, SLOT_WORK(void, base, ctx, 0), off, 0, 0, key->flags[0], 0, ppvMng->scale, ppvMng->w78);
     }
 }
 
@@ -359,10 +359,10 @@ void func_00286368(ScriptWork *base, PppTexFadeUvParam *key, T6_PrEnt *ctx) {
         w->uv.u += w->uv.vu;
         w->uv.vv += w->uv.av;
         w->uv.v += w->uv.vv;
-        if (base->frameTime == key->triggerTime) {
-            w->fade.value += key->value;
-            w->fade.velocity += key->velocity;
-            w->fade.acceleration += key->acceleration;
+        if (base->frameTime == key->gradient.triggerTime) {
+            w->fade.value += key->gradient.delta.value;
+            w->fade.velocity += key->gradient.delta.velocity;
+            w->fade.acceleration += key->gradient.delta.acceleration;
             w->uv.u += key->delta.u;
             w->uv.vu += key->delta.vu;
             w->uv.au += key->delta.au;
@@ -371,7 +371,7 @@ void func_00286368(ScriptWork *base, PppTexFadeUvParam *key, T6_PrEnt *ctx) {
             w->uv.av += key->delta.av;
         }
     }
-    id = key->resIdx;
+    id = key->gradient.resIdx;
     if (id != 0xFFFF) {
         off = key->palette * 4;
         tex = PARTICLE_RESOURCE(id)->tex0Hi;
@@ -380,7 +380,7 @@ void func_00286368(ScriptWork *base, PppTexFadeUvParam *key, T6_PrEnt *ctx) {
         PARTICLE_SET_FADE_TAG(image);
         packet = (ParticleFadePacket *)D_006A3BCC;
         colors = packet->colors;
-        func_00282B88(key->startColor, key->endColor, colors, w->fade.value);
+        func_00282B88(key->gradient.startColor, key->gradient.endColor, colors, w->fade.value);
         if (key->flags[0] & 2) {
             func_002F8660(0);
             func_002DAC50(image, colors);
@@ -389,7 +389,7 @@ void func_00286368(ScriptWork *base, PppTexFadeUvParam *key, T6_PrEnt *ctx) {
             func_002B2A28((OpChain10 *)D_006A3BCC, PARTICLE_FADE_QWC, 0, 0);
             D_006A3BCC = (u8 *)(packet + 1);
         }
-        func_00282E68(base, key->resIdx, SLOT_WORK(void, base, ctx, 0), off, (s32)w->uv.u, (s32)w->uv.v, key->flags[0], 0, ppvMng->scale, ppvMng->w78);
+        func_00282E68(base, key->gradient.resIdx, SLOT_WORK(void, base, ctx, 0), off, (s32)w->uv.u, (s32)w->uv.v, key->flags[0], 0, ppvMng->scale, ppvMng->w78);
     }
 }
 

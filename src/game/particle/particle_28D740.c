@@ -10,12 +10,12 @@
 #include "ffx/u4.h"
 #include "ffx/v6.h"
 
-void func_0028D740(char *base, T6_PrEnt *ctx) {
-    Wkw0w4w8 *w = SLOT_WORK(Wkw0w4w8, base, ctx, 0);
+void func_0028D740(ScriptWork *base, T6_PrEnt *ctx) {
+    ParticleFadeWork *w = SLOT_WORK(ParticleFadeWork, base, ctx, 0);
 
-    w->w0 = 0;
-    w->w4 = 0;
-    w->w8 = 0;
+    w->value = 0.0f;
+    w->velocity = 0.0f;
+    w->acceleration = 0.0f;
 }
 
 void func_0028D760(ScriptWork *base, void *msg, T6_PrEnt *ctx)
@@ -723,13 +723,13 @@ void func_0028EEC8(ScriptWork *base, PppTexFadeParam *key, T6_PrEnt *ctx)
         float value = w->value + velocity;
         w->velocity = velocity;
         w->value = value;
-        if (base->frameTime == key->triggerTime) {
-            w->value = value + key->value;
-            w->velocity = velocity + key->velocity;
-            w->acceleration = acceleration + key->acceleration;
+        if (base->frameTime == key->gradient.triggerTime) {
+            w->value = value + key->gradient.delta.value;
+            w->velocity = velocity + key->gradient.delta.velocity;
+            w->acceleration = acceleration + key->gradient.delta.acceleration;
         }
     }
-    id = key->resIdx;
+    id = key->gradient.resIdx;
     if (id != 0xFFFF) {
         s32 off = key->palette * 4;
         u32 tex = PARTICLE_RESOURCE(id)->tex0Hi;
@@ -740,7 +740,7 @@ void func_0028EEC8(ScriptWork *base, PppTexFadeParam *key, T6_PrEnt *ctx)
         func_002DA928(image, ((tex >> 5) & 0x3FFF) + off, 4, (tex >> 19) & 0xF, 0, 0, 0x10, 0x10);
         packet = (ParticleFadePacket *)D_006A3BCC;
         colors = packet->colors;
-        func_00282B88(key->startColor, key->endColor, colors, w->value);
+        func_00282B88(key->gradient.startColor, key->gradient.endColor, colors, w->value);
         if (key->flags[0] & 2) {
             func_002F8660(0);
             func_002DAC50(image, colors);
@@ -749,7 +749,7 @@ void func_0028EEC8(ScriptWork *base, PppTexFadeParam *key, T6_PrEnt *ctx)
             func_002B2A28((OpChain10 *)D_006A3BCC, PARTICLE_FADE_QWC, 0, 0);
             D_006A3BCC = (u8 *)(packet + 1);
         }
-        func_00282E68(base, key->resIdx, SLOT_WORK(void, base, ctx, 0), off, 0, 0,
+        func_00282E68(base, key->gradient.resIdx, SLOT_WORK(void, base, ctx, 0), off, 0, 0,
                       ((key->flags[0] | key->flags[3]) | (key->flags[2] | key->flags[1])) | key->flags[4],
                       SLOT_WORK(void, base, ctx, 3), ppvMng->scale, ppvMng->w78);
     }
@@ -784,10 +784,10 @@ void func_0028F0F8(ScriptWork *base, PppTexFadeUvParam *key, T6_PrEnt *ctx)
         w->uv.u = u;
         w->uv.vv = vv;
         w->uv.v = v;
-        if (base->frameTime == key->triggerTime) {
-            w->fade.value = value + key->value;
-            w->fade.velocity = velocity + key->velocity;
-            w->fade.acceleration = acceleration + key->acceleration;
+        if (base->frameTime == key->gradient.triggerTime) {
+            w->fade.value = value + key->gradient.delta.value;
+            w->fade.velocity = velocity + key->gradient.delta.velocity;
+            w->fade.acceleration = acceleration + key->gradient.delta.acceleration;
             w->uv.u = u + key->delta.u;
             w->uv.vu = vu + key->delta.vu;
             w->uv.au = au + key->delta.au;
@@ -796,7 +796,7 @@ void func_0028F0F8(ScriptWork *base, PppTexFadeUvParam *key, T6_PrEnt *ctx)
             w->uv.av = av + key->delta.av;
         }
     }
-    id = key->resIdx;
+    id = key->gradient.resIdx;
     if (id != 0xFFFF) {
         s32 off = key->palette * 4;
         u32 tex = PARTICLE_RESOURCE(id)->tex0Hi;
@@ -807,7 +807,7 @@ void func_0028F0F8(ScriptWork *base, PppTexFadeUvParam *key, T6_PrEnt *ctx)
         PARTICLE_SET_FADE_TAG(image);
         packet = (ParticleFadePacket *)D_006A3BCC;
         colors = packet->colors;
-        func_00282B88(key->startColor, key->endColor, colors, w->fade.value);
+        func_00282B88(key->gradient.startColor, key->gradient.endColor, colors, w->fade.value);
         if (key->flags[0] & 2) {
             func_002F8660(0);
             func_002DAC50(image, colors);
@@ -818,7 +818,7 @@ void func_0028F0F8(ScriptWork *base, PppTexFadeUvParam *key, T6_PrEnt *ctx)
         }
         func_00282E68(
             base,
-            key->resIdx,
+            key->gradient.resIdx,
             SLOT_WORK(void, base, ctx, 0),
             off,
             (s32)w->uv.u,
@@ -1009,7 +1009,6 @@ static inline void KeScaleRowXyz(Vec4 *dst, Vec4 *src, float f)
     VU0_KE_SCALE_XYZ(dst, src, f);
 }
 
-void func_002DCFB8(void *dst, void *a, float s);
 
 /* Draws the shape n times along the ring of recorded positions, stepping a fixed distance back along the path for
  * each copy while the colour and the scale fade linearly, then advances the shape animation. */

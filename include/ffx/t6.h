@@ -229,6 +229,23 @@ typedef struct ParticleUvKey {
     ParticleModelOptions options;
 } ParticleUvKey;
 
+/* CLUT storage swaps the middle two groups of eight colors in
+ * each 32-entry block. The step table advances one logical color. */
+enum { PARTICLE_CLUT_COUNT = 256, PARTICLE_CLUT_BLOCK = 32 };
+
+typedef union ParticleClutSteps {
+    u_long128 quad[2];
+    s8 step[PARTICLE_CLUT_BLOCK];
+} ParticleClutSteps;
+
+extern ParticleClutSteps D_00373060;
+extern s8 D_00373080[PARTICLE_CLUT_BLOCK];
+
+typedef struct ParticleClutBuffer {
+    u32 colors[PARTICLE_CLUT_COUNT];
+    ParticleClutSteps steps;
+} ParticleClutBuffer;
+
 typedef struct ParticleFadeWork {
     float value, velocity, acceleration;
 } ParticleFadeWork;
@@ -244,7 +261,7 @@ typedef struct ParticleFadeUvWork {
 typedef struct ParticleFadePacket {
     OpChain10 chain;
     GsLoadImage image;
-    u32 colors[256];
+    u32 colors[PARTICLE_CLUT_COUNT];
     u8 reserved[0xC00];
 } ParticleFadePacket;
 
@@ -255,22 +272,24 @@ typedef struct ParticleFadePacket {
 enum { PARTICLE_FADE_QWC = sizeof(ParticleFadePacket) / 16 };
 void func_00282B88(u32 startColor, u32 endColor, u32 *colors, float value);
 
+/* The direct palette callback consumes only this prefix. */
+typedef struct ParticleClutKey {
+    s32 triggerTime;
+    s32 resIdx;
+    ParticleFadeWork delta;
+    u32 startColor, endColor;
+} ParticleClutKey;
+
 /* Fade keys use one flag byte or five combined bytes according to
  * the callback. UV keys place them after the two motion triples. */
 typedef struct PppTexFadeParam {
-    s32 triggerTime;
-    s32 resIdx;
-    float value, velocity, acceleration;
-    s32 startColor, endColor;
+    ParticleClutKey gradient;
     u8 palette;
     u8 flags[0];
 } PppTexFadeParam;
 
 typedef struct PppTexFadeUvParam {
-    s32 triggerTime;
-    s32 resIdx;
-    float value, velocity, acceleration;
-    s32 startColor, endColor;
+    ParticleClutKey gradient;
     u8 palette;
     u8 pad1D[3];
     ParticleUvMotion delta;

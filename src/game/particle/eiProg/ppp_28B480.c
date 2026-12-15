@@ -911,48 +911,14 @@ void func_0028D250(T6_MtxNode *o)
     func_002DD0B0(o->m[3], &pos);
 }
 
-typedef struct ClutGradWork {
-    float position;
-    float velocity;
-    float acceleration;
-} ClutGradWork;
-
-typedef struct ClutGradMsg {
-    s32 id;
-    u32 idx;
-    float positionDelta;
-    float velocityDelta;
-    float accelerationDelta;
-    u32 col1;
-    u32 col0;
-} ClutGradMsg;
-
-
-
-extern s32 D_006A3BC4;
-extern u_long128 D_00373060[2];
-extern s8 D_00373080[32];
-void *func_002B3888(s32 size);
-void func_002B39C0(s32 size);
-void func_002DCFB8(void *dst, void *a, float s);
 u32 func_002ECF38(float v);
 void func_002F8660(s32 mode);
 
-typedef union ClutTbl32 {
-    u_long128 q[2];
-    s8 b[32];
-} ClutTbl32;
-
-typedef struct ClutBuf {
-    u32 clut[256];
-    ClutTbl32 tbl;
-} ClutBuf;
-
-void func_0028D2F0(ScriptWork *base, void *p_v, T6_PrEnt *ctx)
+void func_0028D2F0(ScriptWork *base, ParticleClutKey *key, T6_PrEnt *ctx)
 {
-    ClutGradWork *w = SLOT_WORK(ClutGradWork, base, ctx, 0);
-    register ClutGradMsg *msg __asm__("$17") = p_v; /* DEBT(REG): preserve the gradient key in s1 across allocation. */
-    ClutBuf *buf;
+    ParticleFadeWork *w = SLOT_WORK(ParticleFadeWork, base, ctx, 0);
+    register ParticleClutKey *msg __asm__("$17") = key; /* DEBT(REG): preserve the gradient key in s1 across allocation. */
+    ParticleClutBuffer *buf;
     u32 *dst;
     s32 pos;
     s32 i;
@@ -961,48 +927,48 @@ void func_0028D2F0(ScriptWork *base, void *p_v, T6_PrEnt *ctx)
     float span;
     Vec4 delta;
     Vec4 cur;
-    Qword gs_img[6];
+    GsLoadImage image;
     V2Tex0 tex0;
 
     if (D_006A3BC4 == 0) {
         /* DEBT(ORDER): Read the key after checking the update flag. */
         __asm__("" : "+r"(msg));
         w->velocity += w->acceleration;
-        w->position += w->velocity;
-        if (base->frameTime == msg->id) {
-            w->position += msg->positionDelta;
-            w->velocity += msg->velocityDelta;
-            w->acceleration += msg->accelerationDelta;
+        w->value += w->velocity;
+        if (base->frameTime == msg->triggerTime) {
+            w->value += msg->delta.value;
+            w->velocity += msg->delta.velocity;
+            w->acceleration += msg->delta.acceleration;
         }
     }
-    if (msg->idx == 0xFFFF) {
+    if (msg->resIdx == 0xFFFF) {
         return;
     }
-    buf = (ClutBuf *)func_002B3888(sizeof(ClutBuf));
+    buf = (ParticleClutBuffer *)func_002B3888(sizeof(ParticleClutBuffer));
     {
-        u_long128 *src = D_00373060;
+        ParticleClutSteps *src = &D_00373060;
         register u_long128 q __asm__("$2"); /* DEBT(REG): load both palette stride quadwords through v0. */
         T6_LtRes *e;
         float f0;
         u32 idx;
 
-        f0 = w->position;
-        q = src[0];
+        f0 = w->value;
+        q = src->quad[0];
         /* DEBT(ORDER): Read the palette index after position and the first stride quadword. */
         __asm__("" : "+r"(msg) : "f"(f0), "r"(q));
-        idx = msg->idx;
-        buf->tbl.q[0] = q;
-        col1 = msg->col1;
+        idx = msg->resIdx;
+        buf->steps.quad[0] = q;
+        col1 = msg->startColor;
         /* DEBT(ORDER): Load the second stride quadword after the color and texture offset. */
         __asm__("" : "+r"(src) : "r"(col1), "r"(idx * sizeof(T6_LtRes)));
-        q = src[1];
+        q = src->quad[1];
         /* DEBT(ORDER): Convert the gradient position after the second stride load. */
         __asm__("" : "+f"(f0) : "r"(q));
         pos = (s32)f0;
         /* DEBT(ORDER): Read the first color after converting the position. */
         __asm__("" : "+r"(msg) : "r"(pos));
-        col0 = msg->col0;
-        buf->tbl.q[1] = q;
+        col0 = msg->endColor;
+        buf->steps.quad[1] = q;
         /* DEBT(ORDER): Store both stride quadwords before loading texture metadata. */
         __asm__("" : "+r"(col0) : "r"(q), "r"(pos) : "memory");
         e = &D_006A3924->res[idx];
@@ -1012,29 +978,29 @@ void func_0028D2F0(ScriptWork *base, void *p_v, T6_PrEnt *ctx)
         }
     }
     if (pos < 0) {
-        if (pos < -0x100) {
-            pos = -0x100;
+        if (pos < -PARTICLE_CLUT_COUNT) {
+            pos = -PARTICLE_CLUT_COUNT;
         }
-        pos += 0x100;
-        dst = buf->clut + ((pos & 0xE0) + D_00373080[pos & 0x1F]);
-        for (i = pos; i < 0x100; i++) {
+        pos += PARTICLE_CLUT_COUNT;
+        dst = buf->colors + ((pos & (PARTICLE_CLUT_COUNT - PARTICLE_CLUT_BLOCK)) + D_00373080[pos & (PARTICLE_CLUT_BLOCK - 1)]);
+        for (i = pos; i < PARTICLE_CLUT_COUNT; i++) {
             *dst = col1;
-            dst += buf->tbl.b[i & 0x1F];
+            dst += buf->steps.step[i & (PARTICLE_CLUT_BLOCK - 1)];
         }
         span = (float)pos;
         i = 0;
-        dst = buf->clut;
+        dst = buf->colors;
     } else {
-        if (pos >= 0x100) {
-            pos = 0xFF;
+        if (pos >= PARTICLE_CLUT_COUNT) {
+            pos = PARTICLE_CLUT_COUNT - 1;
         }
-        dst = buf->clut;
+        dst = buf->colors;
         for (i = 0; i < pos; i++) {
             *dst = col0;
-            dst += buf->tbl.b[i & 0x1F];
+            dst += buf->steps.step[i & (PARTICLE_CLUT_BLOCK - 1)];
         }
-        span = 256.0f - (float)pos;
-        pos = 0x100;
+        span = (float)PARTICLE_CLUT_COUNT - (float)pos;
+        pos = PARTICLE_CLUT_COUNT;
     }
     cur.x = (float)(s32)(col0 & 0xFF);
     cur.y = (float)(s32)((col0 >> 8) & 0xFF);
@@ -1055,11 +1021,11 @@ void func_0028D2F0(ScriptWork *base, void *p_v, T6_PrEnt *ctx)
         gb |= func_002ECF38(cur.z) << 16;
         *dst = c | gb;
         func_002DD020(&cur, &cur, &delta);
-        dst += buf->tbl.b[i & 0x1F];
+        dst += buf->steps.step[i & (PARTICLE_CLUT_BLOCK - 1)];
     }
-    func_002DA928(gs_img, (u16)tex0.cbp, 4, (u16)tex0.cpsm, 0, 0, 16, 16);
+    func_002DA928(&image, (u16)tex0.cbp, 4, (u16)tex0.cpsm, 0, 0, 16, 16);
     func_002F8660(0);
-    func_002DAC50(gs_img, buf);
+    func_002DAC50(&image, buf);
     func_002DA610(0, 0);
-    func_002B39C0(sizeof(ClutBuf));
+    func_002B39C0(sizeof(ParticleClutBuffer));
 }

@@ -2119,17 +2119,14 @@ void func_00282B40(IdPool *pool, u16 *next, u16 count) {
     *next = 0xFFFF;
 }
 
-extern u_long128 D_00373060[2];
-extern s8 D_00373080[32];
-void func_002DCFB8(Vec4 *dst, Vec4 *src, float s);
 
 void func_00282B88(u32 c0, u32 c1, u32 *dst, float f)
 {
     Vec4 step_col;
     Vec4 cur_col;
-    u32 col1 = c1;
-    u32 col0 = c0;
-    s8 *step;
+    ParticleDrawColor endColor;
+    ParticleDrawColor startColor;
+    ParticleClutSteps *steps;
     s32 n;
     s32 i;
     u32 *p;
@@ -2137,41 +2134,43 @@ void func_00282B88(u32 c0, u32 c1, u32 *dst, float f)
     u8 *p1;
     u8 *p0;
 
+    endColor.word = c1;
+    startColor.word = c0;
     n = (s32)f;
     {
-        register u_long128 *s __asm__("$4"); /* DEBT(REG): load the palette step table in a0 before saving the scratch address. */
-        step = (s8 *)func_002B3888(0x20);
-        s = D_00373060;
-        ((u_long128 *)step)[0] = s[0];
-        ((u_long128 *)step)[1] = s[1];
+        register ParticleClutSteps *s __asm__("$4"); /* DEBT(REG): load the palette step table in a0 before saving the scratch address. */
+        steps = func_002B3888(sizeof(*steps));
+        s = &D_00373060;
+        steps->quad[0] = s->quad[0];
+        steps->quad[1] = s->quad[1];
     }
     if (n < 0) {
-        if (n < -0x100) {
-            n = -0x100;
+        if (n < -PARTICLE_CLUT_COUNT) {
+            n = -PARTICLE_CLUT_COUNT;
         }
-        n += 0x100;
-        p = dst + (n & 0xE0) + D_00373080[n & 0x1F];
-        for (i = n; i < 0x100; i++) {
-            *p = col0;
-            p += step[i & 0x1F];
+        n += PARTICLE_CLUT_COUNT;
+        p = dst + (n & (PARTICLE_CLUT_COUNT - PARTICLE_CLUT_BLOCK)) + D_00373080[n & (PARTICLE_CLUT_BLOCK - 1)];
+        for (i = n; i < PARTICLE_CLUT_COUNT; i++) {
+            *p = startColor.word;
+            p += steps->step[i & (PARTICLE_CLUT_BLOCK - 1)];
         }
         cnt = (float)n;
         p = dst;
         i = 0;
     } else {
-        if (n >= 0x100) {
-            n = 0xFF;
+        if (n >= PARTICLE_CLUT_COUNT) {
+            n = PARTICLE_CLUT_COUNT - 1;
         }
         p = dst;
         for (i = 0; i < n; i++) {
-            *p = col1;
-            p += step[i & 0x1F];
+            *p = endColor.word;
+            p += steps->step[i & (PARTICLE_CLUT_BLOCK - 1)];
         }
-        cnt = 256.0f - (float)n;
-        n = 0x100;
+        cnt = (float)PARTICLE_CLUT_COUNT - (float)n;
+        n = PARTICLE_CLUT_COUNT;
     }
-    p1 = (u8 *)&col1;
-    p0 = (u8 *)&col0;
+    p1 = endColor.channel;
+    p0 = startColor.channel;
     cur_col.x = p1[0];
     cur_col.y = p1[1];
     cur_col.z = p1[2];
@@ -2187,9 +2186,9 @@ void func_00282B88(u32 c0, u32 c1, u32 *dst, float f)
         c |= ((u32)cur_col.y << 8) | ((u32)cur_col.z << 16);
         *p = c;
         func_002DD020(&cur_col, &cur_col, &step_col);
-        p += step[i & 0x1F];
+        p += steps->step[i & (PARTICLE_CLUT_BLOCK - 1)];
     }
-    func_002B39C0(0x20);
+    func_002B39C0(sizeof(*steps));
 }
 
 extern Vec4 D_006A3B30[4];

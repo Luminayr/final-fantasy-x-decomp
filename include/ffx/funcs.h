@@ -3311,6 +3311,7 @@ void func_00270C78(int *a); /* DEBT(TYPE): pointee type unknown */
 void func_00293D48(int a, int b);
 void func_00293DC8(int a);
 void op_et_tex_load_triger(int a);
+void func_002DCFB8(void *dst, const void *src, float divisor);
 void func_002B2A28(OpChain10 *packet, int qwc, int priority, int unused);
 void func_002B2A80(); /* DEBT(TYPE): asm reads (void *a, int b, int c); C callers c_2567F0.c:72,c_2567F0.c:81 pass 0 */
 void *func_002B3888(int a);
@@ -3455,7 +3456,7 @@ void func_0028CD58(void);
 void func_0028CDA8(void);
 void func_0028CEF8(char *base, T6_PrEnt *ctx);
 void func_0028D230(char *base, T6_PrEnt *ctx);
-void func_0028D740(char *base, T6_PrEnt *ctx);
+void func_0028D740(ScriptWork *base, T6_PrEnt *ctx);
 void func_0028F0D8(ScriptWork *base, T6_PrEnt *ctx);
 void func_0028F3E8(char *base, T6_PrEnt *ctx);
 void func_0028FDB0(char *base, T6_PrEnt *ctx);

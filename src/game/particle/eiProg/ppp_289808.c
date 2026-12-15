@@ -138,7 +138,6 @@ typedef struct TailBuf {
     Vec4 save[3]  ;     /* 0x100 */
 } TailBuf;
 
-void func_002DCFB8(void *dst, void *a, float s);
 extern float eff_sin_t[];
 
 void func_00289B68(ScriptWork *base, Ev289B68 *ev, T6_PrEnt *ctx)

@@ -200,7 +200,6 @@ void func_00288910(ScriptWork *base, void *ev, T6_PrEnt *ctx)
     }
 }
 
-void func_002DCFB8(void *dst, void *a, float s);
 
 /* Draws the shape n times along the ring of recorded positions, stepping a fixed distance back along the path for
  * each copy while the colour and the scale fade linearly, then advances the shape animation. */
