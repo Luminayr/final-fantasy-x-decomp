@@ -262,7 +262,7 @@ typedef struct {
     s32 wC;
 } Box16;
 
-void func_00226FE0(DrawArgs *a);
+void func_00226FE0(FlagRec *a);
 void func_002277F8(int x, int y, int id, int a3, int a4);
 void func_002274A0(int y, int h, int mode, int a3);
 void func_00225E88(int a, int b, int c, int d, int e, int f, int g);
@@ -312,7 +312,7 @@ void func_0022D790(Task *t)
     func_00225908();
     func_0022D768(t, D_00693BD0[0] + 0xC, D_00693BD0[1] + 1);
     func_00225E88(D_00693BF8[0], D_00693BF8[1], D_00693BF8[2], D_00693BF8[3], t->firstRow, t->extent, (u16)t->itemCount);
-    x = 0x1E0 - func_00226AD0((void *)TOMenuGetSummonMes(5));
+    x = 0x1E0 - func_00226AD0(TOMenuGetSummonMes(5));
     x -= D_003258A8[0];
     box.rect[1] = D_00325888.rect[1];
     box.rect[3] = D_00325888.rect[3];
@@ -320,9 +320,9 @@ void func_0022D790(Task *t)
     box.x08 = D_00325888.x08;
     box.x0C = D_00325888.x0C;
     box.rect[0] = x;
-    func_00226FE0((DrawArgs *)&box);
+    func_00226FE0(&box);
     ((int (*)(int, int, int))func_00226E10)(box.rect[0] + D_003258A0[0], box.rect[1] + D_003258A0[1], 0xF3);
-    func_00226350(box.rect[0] + D_003258A8[0], box.rect[1] + D_003258A8[1], TOMenuGetSummonMes(5), 0);
+    func_00226350(box.rect[0] + D_003258A8[0], box.rect[1] + D_003258A8[1], (int)TOMenuGetSummonMes(5), 0);
     func_002297A0(func_00228B80(), 1);
     func_00225B00();
 }
@@ -534,7 +534,7 @@ void func_0022DFD0(int a, int x, int y, int idx, int flg)
     func_00226D88(x, y, 0x10);
     func_00226E10(x + D_00325878[0] + 0x58, y + D_00325878[1], 0xD7);
     dis = ((D_00693BF0 >> idx) & 1) ^ 1;
-    func_00226350(x + 0x1D, y + 1, TOMenuGetSummonMes(D_00325900[idx].w4), dis);
+    func_00226350(x + 0x1D, y + 1, (int)TOMenuGetSummonMes(D_00325900[idx].w4), dis);
     val = func_0022DF88((u8 *)MsGetSavePlayerPtr(func_00242940()), (FieldDesc *)&D_00325900[idx], 1); /* DEBT(CAST): R5Rec1C is FieldDesc */
     func_00226C78(x + D_00693BE8[0], y + D_00693BE8[1], val, dis);
 }
@@ -767,7 +767,6 @@ void func_002377C8(void);
 void func_0022FA48(void);
 void func_0022FAD0(void);
 int func_00220A78(int);
-int func_00249520(int);
 int func_002EF240(const char *, ...);
 int _ret_TOMenuCloseYesNoWindow(void) __asm__("TOMenuCloseYesNoWindow");
 
@@ -899,9 +898,9 @@ again:
     case 19:
         {
             SysEntry *e = SYS_TBL;
-            int m0;
-            int m1;
-            int m2;
+            u8 *m0;
+            u8 *m1;
+            u8 *m2;
             Task *yn;
             e += D_00693B80->selection;
             TkMn2SetMacroParam(0, 0x13, func_00242940());
@@ -1007,9 +1006,9 @@ again:
         {
             int idx = D_00693B84->selection;
             u8 *p = (u8 *)func_0022E240(idx);
-            int m0;
-            int m1;
-            int m2;
+            u8 *m0;
+            u8 *m1;
+            u8 *m2;
             Task *yn;
             TkMn2SetMacroParam(0, 0x13, func_00242940());
             TkMn2SetMacroParam(1, 0, func_00220A78(_tbl_D_00325900[idx].w8));
@@ -1118,17 +1117,17 @@ void func_0022F1F8(Task *t)
     int n = 1;
 
     t->control.step = 0;
-    vals[0] = func_00249520(0);
+    vals[0] = (int)func_00249520(0);
     maxs[0] = func_002497A8(0);
     D_00693B88[0] = 0;
     if (MsImportantGet(0xA01E) != 0 || MsImportantGet(0xA022) != 0) {
-        vals[n] = func_00249520(1);
+        vals[n] = (int)func_00249520(1);
         maxs[n] = func_002497A8(1);
         D_00693B88[n] = 1;
         n++;
     }
     if (MsImportantGet(0xA01F) != 0) {
-        vals[n] = func_00249520(2);
+        vals[n] = (int)func_00249520(2);
         maxs[n] = func_002497A8(2);
         D_00693B88[n] = 2;
         n++;
@@ -1225,7 +1224,7 @@ void func_0022F3A8(Task *o)
     }
 }
 
-void func_00226FE0(DrawArgs *a);
+void func_00226FE0(FlagRec *a);
 u8 func_00242798(int i);
 
 void func_0022F5E8(int x, int y, int id)
@@ -1237,7 +1236,7 @@ void func_0022F5E8(int x, int y, int id)
     box = D_00693B90;
     box.rect[0] = D_00693BA8[0] + x;
     box.rect[1] = D_00693BA8[1] + y;
-    func_00226FE0((DrawArgs *)&box);
+    func_00226FE0(&box);
     dx = D_00693BB0[0] + box.rect[0];
     dy = D_00693BB0[1] + box.rect[1];
     func_00226350(dx, dy, func_002494E8(0x18), 0x53);

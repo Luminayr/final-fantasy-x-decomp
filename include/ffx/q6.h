@@ -143,11 +143,11 @@ extern u8 D_00571FA0[];
 extern int D_00693E38;
 extern int D_00693E34;
 extern int D_00693ED4;
-extern Pt16s D_00693F18;
+extern FlagRec D_00693F18;
 extern Pt16s D_00693ED0;
 extern s32 D_00693F6C; /* Word count; func_00235338 reads its low byte. */
 extern Pt16s D_003260C0;
-extern Pt16s D_003261E8;
+extern FlagRec D_003261E8;
 
 extern u8 D_0069A7E0[4];
 extern u8 D_0069A7E8[4];

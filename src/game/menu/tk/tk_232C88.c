@@ -189,8 +189,8 @@ void func_00233320(Task *window) {
 
 void func_00233328(Task *a, int x, int y) {
     if (D_00693E38 == 1) {
-        x += D_00693F18.x;
-        y += D_00693F18.y;
+        x += D_00693F18.rect[0];
+        y += D_00693F18.rect[1];
         func_002270F8(x + D_00693ED0.x, y + D_00693ED0.y + D_00693E34 * D_00693ED4, 0);
     }
 }
@@ -202,7 +202,7 @@ extern s32 D_00693E3C;
 
 void func_00233398(Task *a)
 {
-    DrawArgs box;
+    FlagRec box;
     int x;
     int y;
     Pt16 *p;
@@ -211,9 +211,9 @@ void func_00233398(Task *a)
     func_002492F0();
     func_00225A38();
     ((void (*)(void))func_00225920)();
-    x = D_00693F18.x;
-    y = D_00693F18.y;
-    box = *(DrawArgs *)&D_00693F18;
+    x = D_00693F18.rect[0];
+    y = D_00693F18.rect[1];
+    box = D_00693F18;
     p = func_00232D30();
     while ((u16)p->x != 0) {
         int tx;
@@ -223,8 +223,8 @@ void func_00233398(Task *a)
         int msg;
         int w;
 
-        box.x = x;
-        box.y = y;
+        box.rect[0] = x;
+        box.rect[1] = y;
         func_00226E90(&box);
         {
             /* DEBT(FAKE): register pins fix v0/v1/a1 allocation on D_00693ED0 */
@@ -620,9 +620,9 @@ void func_002338D0(Task *t)
         }
         break;
     case 7: {
-        int m0 = TOMenuGetNameMes(0x2008);
-        int m1 = TOMenuGetNameMes(0x2009);
-        int m2 = TOMenuGetNameMes(0x200A);
+        u8 *m0 = (u8 *)TOMenuGetNameMes(0x2008);
+        u8 *m1 = (u8 *)TOMenuGetNameMes(0x2009);
+        u8 *m2 = (u8 *)TOMenuGetNameMes(0x200A);
 
         func_00236940(m0, m1, m2);
         TOMenuGetYesNoWindow()->layer = 5;
@@ -730,7 +730,7 @@ void func_002341E8(Task *unused)
     info = (u16 *)func_00232C88();
     box = D_00693F48;
     __asm__("" : "+m"(box));
-    func_00226FE0((DrawArgs *)&box);
+    func_00226FE0(&box);
     off = ((10 - info[1]) * D_00693EEC) / 2;
     __asm__("" : "+r"(off));
     x = off + (D_00693EE8[0] + box.rect[0]);
@@ -823,7 +823,7 @@ void func_00234428(Task *unused)
 
 void func_00234628(Task *a)
 {
-    DrawArgs box;
+    FlagRec box;
 
     func_002492F0();
     func_002492F0();

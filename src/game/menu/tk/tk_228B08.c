@@ -462,8 +462,8 @@ void func_00229CE8(int dx, int dy, U3Box *dst, U3Box *src, int size)
 
 extern u16 D_00693A78[];
 
-extern void func_00226E90(DrawArgs *);
-extern void func_00226F28(DrawArgs *);
+extern void func_00226E90(FlagRec *);
+extern void func_00226F28(FlagRec *);
 extern void func_00227070(int, int, int, int);
 
 void func_00229D58(int x, int y, int chr)
@@ -476,11 +476,11 @@ void func_00229D58(int x, int y, int chr)
 
     if (chr < 8) {
         func_00229CE8(dx, dy, (U3Box *)&box, (U3Box *)&D_00693930, 0);
-        func_00226FC0((DrawArgs *)&box);
+        func_00226FC0(&box);
         func_00229CE8(dx, dy, (U3Box *)&box, (U3Box *)&D_00693918, 0);
-        func_00226FC0((DrawArgs *)&box);
+        func_00226FC0(&box);
         func_00229CE8(dx, dy, (U3Box *)&box, (U3Box *)&D_006938E8, 0);
-        func_00226E90((DrawArgs *)&box);
+        func_00226E90(&box);
         func_00226E10(D_00693918.rect[0] + D_00693A08[0] + dx,
                       D_00693918.rect[1] + D_00693A08[1] + dy, 0x109);
         {
@@ -492,7 +492,7 @@ void func_00229D58(int x, int y, int chr)
         off = 0xF;
         func_00229CE8(dx, dy, (U3Box *)&box, (U3Box *)&D_006938E8, 1);
         box.x08 = ((FlagRec *)&D_00693900)->x0C;
-        func_00226E90((DrawArgs *)&box);
+        func_00226E90(&box);
         {
             int tx = dx + 0x10;
             px = D_006938E8.rect[0] + D_00693A20[0] + tx;
@@ -524,35 +524,35 @@ void func_00229F98(int chr, int x)
 
     r = D_00693948;
     r.rect[0] += x;
-    func_00226FE0((DrawArgs *)&r);
+    func_00226FE0(&r);
 
     r = _fr_D_00693960;
     r.rect[0] += x;
-    func_00226E90((DrawArgs *)&r);
+    func_00226E90(&r);
 
     r = _fr_D_00693978;
     r.rect[0] += x;
-    func_00226FC0((DrawArgs *)&r);
+    func_00226FC0(&r);
 
     r = D_00693990;
     r.rect[0] += x;
-    func_00226FE0((DrawArgs *)&r);
+    func_00226FE0(&r);
 
     r = _fr_D_006939A8;
     r.rect[0] += x;
-    func_00226E90((DrawArgs *)&r);
+    func_00226E90(&r);
 
     r = _fr_D_006939C0;
     r.rect[0] += x;
-    func_00226FC0((DrawArgs *)&r);
+    func_00226FC0(&r);
 
     r = D_006939D8;
     r.rect[0] += x;
-    func_00226F28((DrawArgs *)&r);
+    func_00226F28(&r);
 
     r = D_006939F0;
     r.rect[0] += x;
-    func_00226F28((DrawArgs *)&r);
+    func_00226F28(&r);
 
     {
         register int cy __asm__("t0");
@@ -620,10 +620,10 @@ void func_0022A3F8(int x, int y, int idx)
     r1.rect[1] += dy;
     r2.rect[1] += dy;
     r3.rect[1] += dy;
-    func_00226FE0((DrawArgs *)&r0);
-    func_00226E90((DrawArgs *)&r1);
-    func_00226FC0((DrawArgs *)&r2);
-    func_00226F28((DrawArgs *)&r3);
+    func_00226FE0(&r0);
+    func_00226E90(&r1);
+    func_00226FC0(&r2);
+    func_00226F28(&r3);
     func_00226E10(r2.rect[0] + 0x58, r2.rect[1], 0xD7);
     func_00226350(r1.rect[0] + _s16_D_006938B8[0], r1.rect[1] + _s16_D_006938B8[1],
                   idx < D_00693A98 ? func_00220A78(0x15) : func_00220A78(0x16), 0);
@@ -751,7 +751,7 @@ void func_0022A9A0(int unused, int y, int chr, int t52)
     if ((lt18 = (chr < 0x12), !lt18) || chr < 0xE) {
         r = D_00325888;
         r.rect[1] += y;
-        func_00226FE0((DrawArgs *)&r);
+        func_00226FE0(&r);
         func_00226E10(D_00325888.rect[0] + D_003258A0[0], y + D_00325888.rect[1] + D_003258A0[1], 0xF3);
         func_00226350(D_00325888.rect[0] + D_003258A8[0], y + D_00325888.rect[1] + D_003258A8[1], func_00220A78(0x1A), 0);
     }

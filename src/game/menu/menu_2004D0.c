@@ -39,18 +39,18 @@ void *func_00200520(void *list, int tex, int x, int y, int w, int h)
     return cur;
 }
 
-void func_002006E0(int id, int x, int y, int z)
+void func_002006E0(u8 *id, int x, int y, int z)
 {
     TOMakePktBoxXYWHRGBA(x + 4, y + 4, D_00324234, D_00324236, 0, 0, 0, 0x80);
     func_001FF398(x, y, D_00324234, D_00324236, D_0032423C, D_00324240);
     func_001F3808(id, x + 15, y + 2, z);
 }
 
-void func_00200798(int text, int x, int y, int z)
+void func_00200798(u8 *text, int x, int y, int z)
 {
     s16 size[2];
 
-    _TOGetMessageWH(0, (u8 *)text, &size[0], &size[1], 0, 0); /* DEBT(CAST): message text comes as int */
+    _TOGetMessageWH(0, text, &size[0], &size[1], 0, 0);
     TOMakePktBoxXYWHRGBA(x + 4, y + 4, 0x1DE - size[0], D_00324236, 0, 0, 0, 0x80);
     func_001FF398(x, y, 0x1E2 - size[0], D_00324236, D_0032423C, D_00324240);
     func_001F3808(text, x + 0xF, y + 2, z);

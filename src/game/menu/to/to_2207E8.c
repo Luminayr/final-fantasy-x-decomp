@@ -164,9 +164,9 @@ int func_00220A78(int id)
     return MsMenuGetText(11, id, MsGetSaveConfigHiragana());
 }
 
-int TOMenuGetSummonMes(int id)
+u8 *TOMenuGetSummonMes(int id)
 {
-    return MsMenuGetText(12, id, MsGetSaveConfigHiragana());
+    return (u8 *)MsMenuGetText(12, id, MsGetSaveConfigHiragana());
 }
 
 int func_00220AE8(int id)

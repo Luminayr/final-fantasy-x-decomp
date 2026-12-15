@@ -3538,10 +3538,13 @@ typedef struct Task {
 #define MENU_RAW(window) (&(window)->data.raw)
 
 /* DEBT(TYPE): record whose word at 0x08 is a flag (func_00235230/func_002351F8); probably the same family as Task */
-typedef struct FlagRec { s16 rect[4]; s32 x08; s32 x0C; s32 x10; s32 x14; } FlagRec;
-
-/* argument block {x, y, w, h, p8, pC} handed to func_00225718. DEBT(NAME): field names guessed */
-typedef struct DrawArgs { s16 x, y, w, h; s32 p8, pC, p10, p14; } DrawArgs;
+typedef struct FlagRec {
+    s16 rect[4]; /* x, y, width, height */
+    s32 x08; /* plate color 1 */
+    s32 x0C; /* plate color 2 */
+    s32 x10;
+    s32 x14;
+} FlagRec;
 
 /* record with a slot list: count at 0x0B, u16 slots from 0x0E (0 or 0xFF = free) */
 typedef struct SlotRec {

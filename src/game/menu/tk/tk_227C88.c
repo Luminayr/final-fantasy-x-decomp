@@ -1,6 +1,7 @@
 /* tu_252 0x227c88-0x228b08: low; ~Tk (config/tu_map.tsv) */
 #include "common.h"
 #include "ffx/q5.h"
+#include "ffx/q6.h"
 #include "ffx/w7.h"
 #include "ffx/s5.h"
 #include "ffx/u3.h"
@@ -9,7 +10,6 @@
 #include "ffx/u4.h"
 
 extern void _tk_TOSeqGetPoint(int, const char *, s32 *, s32 *) __asm__("TOSeqGetPoint");
-extern void _tk_func_00226FE0(FlagRec *) __asm__("func_00226FE0");
 
 void func_00227C88(int p, int x, int y)
 {
@@ -201,7 +201,6 @@ void *func_00228220(int a0, int a1) {
     return MsGetExcelData(a0, a1, &buf);
 }
 
-extern FlagRec _tk_D_003261E8 __asm__("D_003261E8"); /* DEBT(TYPE): header declares Pt16s */
 extern void _tk_func_00226890(int, int, int, int) __asm__("func_00226890"); /* DEBT(TYPE): funcs.h declares int */
 
 void func_00228240(int x, int y, int item, int count, int max_count, int unit_price, int gil)
@@ -215,35 +214,35 @@ void func_00228240(int x, int y, int item, int count, int max_count, int unit_pr
 
     unit_price *= count;
 
-    plate = _tk_D_003261E8;
+    plate = D_003261E8;
     plate.rect[0] = x;
     plate.rect[1] = y;
-    _tk_func_00226FE0(&plate);
+    func_00226FE0(&plate);
 
     plate = D_00326200;
-    plate.rect[0] = D_00326200.rect[0] + x - _tk_D_003261E8.rect[0];
-    plate.rect[1] = D_00326200.rect[1] + y - _tk_D_003261E8.rect[1];
-    func_00226FE0((void *)&plate);
+    plate.rect[0] = D_00326200.rect[0] + x - D_003261E8.rect[0];
+    plate.rect[1] = D_00326200.rect[1] + y - D_003261E8.rect[1];
+    func_00226FE0(&plate);
 
     plate = D_00326218;
-    plate.rect[0] = D_00326218.rect[0] + x - _tk_D_003261E8.rect[0];
-    plate.rect[1] = D_00326218.rect[1] + y - _tk_D_003261E8.rect[1];
-    func_00226FE0((void *)&plate);
+    plate.rect[0] = D_00326218.rect[0] + x - D_003261E8.rect[0];
+    plate.rect[1] = D_00326218.rect[1] + y - D_003261E8.rect[1];
+    func_00226FE0(&plate);
 
-    px = x + D_00326218.rect[0] - _tk_D_003261E8.rect[0] + D_003261C0[0];
-    py = y + D_00326218.rect[1] - _tk_D_003261E8.rect[1] + D_003261C0[1];
+    px = x + D_00326218.rect[0] - D_003261E8.rect[0] + D_003261C0[0];
+    py = y + D_00326218.rect[1] - D_003261E8.rect[1] + D_003261C0[1];
     func_00226D88(px, py, 8);
     func_00226E10(px + D_00325878[0] + 0x58, py + D_00325878[1], 0xD7);
     _tk_func_00226890(item, px, py, 0);
 
-    px = x + D_00326218.rect[0] - _tk_D_003261E8.rect[0] + D_00326230[0];
-    py = y + D_00326218.rect[1] - _tk_D_003261E8.rect[1] + D_00326230[1];
+    px = x + D_00326218.rect[0] - D_003261E8.rect[0] + D_00326230[0];
+    py = y + D_00326218.rect[1] - D_003261E8.rect[1] + D_00326230[1];
     func_00226E10(px + 0x10, py, 0xFF);
     func_00226C78(px + D_00326258[0], py + D_00326258[1], count, 0);
     func_00226C78(px + D_00326260[0], py + D_00326260[1], max_count, 0);
 
-    px = x + D_00326240[0] - _tk_D_003261E8.rect[0];
-    py = y + D_00326240[1] - _tk_D_003261E8.rect[1];
+    px = x + D_00326240[0] - D_003261E8.rect[0];
+    py = y + D_00326240[1] - D_003261E8.rect[1];
     func_00226210(px, py, 0x14);
     _tk_TOSeqGetPoint(1, D_005713D0, &pt0, &pt1);
     func_00226E10(px + D_00326248[0] + 0x60, py + D_00326248[1], 0xD5);
@@ -252,15 +251,15 @@ void func_00228240(int x, int y, int item, int count, int max_count, int unit_pr
     func_00226E10(px + D_00326250[0] + 0x60 + pt0, py + D_00326250[1], 0xD6);
 
     func_00226D00(
-        x + D_00326240[0] - _tk_D_003261E8.rect[0] + D_00326248[0] + D_00326268[0],
-        y + D_00326240[1] - _tk_D_003261E8.rect[1] + D_00326248[1] + D_00326268[1],
+        x + D_00326240[0] - D_003261E8.rect[0] + D_00326248[0] + D_00326268[0],
+        y + D_00326240[1] - D_003261E8.rect[1] + D_00326248[1] + D_00326268[1],
         unit_price < 0 ? -unit_price : unit_price,
         0x25);
 
     rem = gil - unit_price;
     func_00226D00(
-        x + D_00326240[0] - _tk_D_003261E8.rect[0] + D_00326250[0] + D_00326270[0],
-        y + D_00326240[1] - _tk_D_003261E8.rect[1] + D_00326250[1] + D_00326270[1],
+        x + D_00326240[0] - D_003261E8.rect[0] + D_00326250[0] + D_00326270[0],
+        y + D_00326240[1] - D_003261E8.rect[1] + D_00326250[1] + D_00326270[1],
         rem > 999999999 ? 999999999 : rem,
         0x25);
 }
@@ -277,12 +276,12 @@ void TkMn2WeaponBuySellWindow(int x, int y, int item, int price, int gil)
     plate = D_00326118;
     plate.rect[0] = x;
     plate.rect[1] = y;
-    _tk_func_00226FE0(&plate);
+    func_00226FE0(&plate);
 
     plate = D_00326130;
     plate.rect[0] = D_00326130.rect[0] + x - D_00326118.rect[0];
     plate.rect[1] = D_00326130.rect[1] + y - D_00326118.rect[1];
-    func_00226FE0((void *)&plate);
+    func_00226FE0(&plate);
 
     px = x + D_00326130.rect[0] - D_00326118.rect[0] + D_00326100[0];
     py = y + D_00326130.rect[1] - D_00326118.rect[1] + D_00326100[1];

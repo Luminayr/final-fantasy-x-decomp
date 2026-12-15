@@ -244,8 +244,8 @@ extern u8 D_0069BC00[]; /* GS image transfer context */
 int func_002DAB10(void *ctx, s16 a, s16 b, s16 c, s16 d, s16 e, s16 f, s16 g);
 struct GsStoreImage;
 int func_002DADD0(struct GsStoreImage *sp, u_long128 *dstaddr);
-extern DrawArgs D_00693F30;
-void func_00226FE0(DrawArgs *a);
+extern FlagRec D_00693F30;
+void func_00226FE0(FlagRec *a);
 void func_002341E8(Task *a);
 void func_00234428(Task *a);
 void func_00234100(Task *a, int b, int c);

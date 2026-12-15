@@ -66,7 +66,7 @@ extern int D_00326D98, D_00326DA4;
 extern s16 D_00326DAE;
 void func_002362B8();
 void func_00230320(Task *a, int x, int y, int n, int b);
-void func_0023B838(int a, int x, int y, int n, int b);
+void func_0023B838(Task *t, int x, int y, int n, int b);
 void func_00237180();
 void func_00236090(Task *o);
 void *func_001F9138(void *list, int id, int x, int y, int z);

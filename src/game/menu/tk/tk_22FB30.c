@@ -1,7 +1,6 @@
 /* tu_256 0x22fb30-0x2315e8: high; ~Tk (config/tu_map.tsv) */
 #define func_002305B8 _hdr_func_002305B8
 #define func_00226AD0 _hdr_func_00226AD0
-#define func_00226FC0 _hdr_func_00226FC0
 #define func_0022FCE0 _hdr_func_0022FCE0
 #include "common.h"
 #include "ffx/r5.h"
@@ -13,7 +12,6 @@
 #include "ffx/v5.h"
 #include "ffx/q6.h"
 #undef func_0022FCE0
-#undef func_00226FC0
 #undef func_00226AD0
 #undef func_002305B8
 
@@ -21,7 +19,6 @@ char *func_0014F1C0(int id);
 
 void func_00226770(int id, int x, int y, int f);
 u16 func_00226AD0(u8 *text);
-void func_00226FC0(FlagRec *r);
 void func_00230700(Task *t);
 int func_00230820(Task *window);
 void func_00230830(Task *o);

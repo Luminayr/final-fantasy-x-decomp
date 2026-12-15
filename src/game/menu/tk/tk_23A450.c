@@ -1,5 +1,4 @@
 /* tu_264 0x23a450-0x23c658: medium; ~Tk (config/tu_map.tsv) */
-#define func_0023C4B8 _hdr_func_0023C4B8
 #include "common.h"
 #include "ffx/menu_transition.h"
 #include "ffx/r5.h"
@@ -10,7 +9,6 @@
 #include "ffx/u4.h"
 #include "ffx/u3.h"
 #include "ffx/v5.h"
-#undef func_0023C4B8
 
 void TkMn2GetIShopPos(void)
 {
@@ -69,9 +67,9 @@ void func_0023A8C8(void)
     int maxs[4];
 
     func_0023BDD0();
-    vals[0] = TkMenuMainMes(0x16);
-    vals[1] = TkMenuMainMes(0x17);
-    vals[2] = TkMenuMainMes(0x18);
+    vals[0] = (int)TkMenuMainMes(0x16);
+    vals[1] = (int)TkMenuMainMes(0x17);
+    vals[2] = (int)TkMenuMainMes(0x18);
     maxs[0] = TkMenuMainHelp(0x16);
     maxs[1] = TkMenuMainHelp(0x17);
     maxs[2] = TkMenuMainHelp(0x18);
@@ -104,12 +102,12 @@ extern int _D_00694114 __asm__("D_00694114");
 
 void func_0023AA00(void)
 {
-    u16 *p = func_00228220(D_00694110, D_0069411C);
+    U4IdList *p = func_00228220(D_00694110, D_0069411C);
     int n = 0;
     int i;
 
     for (i = 0; i < 16; i++) {
-        if (p[i + 1] != 0xFF && p[i + 1] != 0) {
+        if (p->ids[i] != 0xFF && p->ids[i] != 0) {
             n++;
         } else {
             break;
@@ -225,7 +223,7 @@ void func_0023ACD0(Task *t) {
     func_002492F0();
     func_00225A38();
     func_00225920();
-    func_00228240(D_003261E8.x, D_003261E8.y, MENU_SHOP(t)->item, t->selection, t->selection + MENU_SHOP(t)->owned, MENU_SHOP(t)->price, MENU_SHOP(t)->gil);
+    func_00228240(D_003261E8.rect[0], D_003261E8.rect[1], MENU_SHOP(t)->item, t->selection, t->selection + MENU_SHOP(t)->owned, MENU_SHOP(t)->price, MENU_SHOP(t)->gil);
     func_00225B00();
 }
 
@@ -234,7 +232,7 @@ int func_0023AD38(Task *window) { return 1; }
 Task *func_0023AD40(Task *src)
 {
     Task *t = func_00243400();
-    u16 *tbl = func_00228220(D_00694110, D_0069411C);
+    U4IdList *tbl = func_00228220(D_00694110, D_0069411C);
 
     t->layer = 4;
     t->group = 3;
@@ -242,8 +240,7 @@ Task *func_0023AD40(Task *src)
     t->update = func_0023AA90;
     t->draw = func_0023ACD0;
     t->canClose = func_0023AD38;
-    tbl += src->selection;
-    MENU_SHOP(t)->item = tbl[1];
+    MENU_SHOP(t)->item = tbl->ids[src->selection];
     MENU_SHOP(t)->price = func_0023A960(MENU_SHOP(t)->item);
     MENU_SHOP(t)->owned = func_001BFE30(MENU_SHOP(t)->item);
     MENU_SHOP(t)->gil = MsGetGIL();
@@ -367,7 +364,7 @@ void func_0023B040(Task *t) {
     func_00225920();
     a = -MENU_SHOP(t)->price;
     b = MENU_SHOP(t)->owned - t->selection;
-    func_00228240(D_003261E8.x, D_003261E8.y, MENU_SHOP(t)->item, t->selection, b, a, MENU_SHOP(t)->gil);
+    func_00228240(D_003261E8.rect[0], D_003261E8.rect[1], MENU_SHOP(t)->item, t->selection, b, a, MENU_SHOP(t)->gil);
     func_00225B00();
 }
 
@@ -411,13 +408,12 @@ void func_0023B198(void) {
 
 void func_0023B1C0(Task *t)
 {
-    u16 *p;
+    U4IdList *p;
 
     if (D_00326030->selectionStep > 0) {
         TkMenuCtrlSelFileWindow(t);
         p = func_00228220(D_00694110, D_0069411C);
-        p += t->selection;
-        TkMenuSetHelpMessage(TkMn2GetItemHelp(p[1]));
+        TkMenuSetHelpMessage(TkMn2GetItemHelp(p->ids[t->selection]));
     }
 }
 
@@ -434,7 +430,7 @@ int func_0023B238(int id)
 extern s16 D_003261DC;
 void func_00226E90(FlagRec *r);
 
-void func_0023B298(Task *t, int x, int y, int i, int b, u16 *tbl)
+void func_0023B298(Task *t, int x, int y, int i, int b, U4IdList *tbl)
 {
     u16 id;
     int price;
@@ -446,7 +442,7 @@ void func_0023B298(Task *t, int x, int y, int i, int b, u16 *tbl)
     if (i < 0 || i >= (u16)t->itemCount) {
         return;
     }
-    id = *(u16 *)((u8 *)tbl + (i << 1) + 2);
+    id = tbl->ids[i];
     price = func_0023A960(id);
     rec = D_003261A0;
     rec.rect[0] = x;
@@ -457,18 +453,18 @@ void func_0023B298(Task *t, int x, int y, int i, int b, u16 *tbl)
     func_00226890(id, x, y, func_0023B238(id) == 0);
 }
 
-void func_0023B3E0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
+void func_0023B3E0(Task *task, int mode, int firstRow, int dx, int dy, U4IdList *items)
 {
     s32 x;
     s32 i;
     s32 y;
 
-    x = arg3 + D_003261D8.x;
-    y = arg4 + D_003261D8.y;
+    x = dx + D_003261D8.x;
+    y = dy + D_003261D8.y;
     i = -1;
     do
     {
-        func_0023B298(arg0, x, y, i + arg2, arg1, arg5);
+        func_0023B298(task, x, y, i + firstRow, mode, items);
         i += 1;
         graphicUiRemapY2();
         y += 0x20;
@@ -488,14 +484,9 @@ extern Task *D_00326030;
 void func_002274A0(int, int, int, int);
 void func_00225E88(int, int, int, int, int, int, int);
 
-typedef struct TkShopList {
-    u16 h0;
-    u16 items[1];
-} TkShopList;
-
 void func_0023B4C8(Task *t)
 {
-    TkShopList *list;
+    U4IdList *list;
     int px, py;
     int y;
 
@@ -503,14 +494,14 @@ void func_0023B4C8(Task *t)
     func_002492F0();
     func_00225A38();
     V5_func_00225920_void();
-    list = (TkShopList *)func_00228220(D_00694110, D_0069411C);
+    list = func_00228220(D_00694110, D_0069411C);
     func_00226FE0(&D_00326188);
     func_00226290(D_00326170[0], D_00326170[1], 9);
     px = D_00326188.rect[0] + D_00326178[0];
     py = D_00326188.rect[1] + D_00326178[1];
     func_00226E10(px, py, 0xFD);
     if (t->selectionStep >= 0) {
-        int cnt = func_001BFE30(list->items[t->selection]);
+        int cnt = func_001BFE30(list->ids[t->selection]);
         func_00226C78(px + D_006940C8[0], py + D_006940C8[1], cnt, 0);
     }
     y = D_003261D8.y;
@@ -582,10 +573,9 @@ void func_0023B810(Task *a)
     }
 }
 
-void func_0023B838(int a, int x, int y, int n, int b)
+void func_0023B838(Task *t, int x, int y, int n, int b)
 {
-    U3Box box;
-    Task *t = (Task *)a;
+    U3Box box; /* DEBT(PADDING): preserve the unused plate slot in the shop row stack frame. */
     SysEntry *e = SYS_TBL;
 
     if (b == 0) {
@@ -603,7 +593,7 @@ void func_0023B838(int a, int x, int y, int n, int b)
     }
 }
 
-void func_0023B940(int a, int b, int page, int x, int y)
+void func_0023B940(Task *t, int b, int page, int x, int y)
 {
     int i;
     int r = page * 2 - 1;
@@ -611,9 +601,9 @@ void func_0023B940(int a, int b, int page, int x, int y)
 
     y += D_00694138[1];
     for (i = 0; i < 12; i++) {
-        func_0023B838(a, x + D_00694138[0], y, l, b);
+        func_0023B838(t, x + D_00694138[0], y, l, b);
         l += 2;
-        func_0023B838(a, x + D_00694140, y, r, b);
+        func_0023B838(t, x + D_00694140, y, r, b);
         graphicUiRemapY2();
         y += 0x20;
         r += 2;
@@ -868,8 +858,8 @@ again:
             break;
         }
         if (D_00694124->selectionStep != 0) {
-            TkShopList *p = (TkShopList *)func_00228220(D_00694110, (s32)_wshop_D_0069411C);
-            if (func_0023B238(p->items[D_00694124->selection]) != 0) {
+            U4IdList *p = func_00228220(D_00694110, (s32)_wshop_D_0069411C);
+            if (func_0023B238(p->ids[D_00694124->selection]) != 0) {
                 PLAY_SE(0x80000001);
                 st = 0xB;
                 goto again;
@@ -884,10 +874,10 @@ again:
         *state = 0xF;
         break;
     case 0xD: {
-        TkShopList *p = (TkShopList *)func_00228220(D_00694110, (s32)_wshop_D_0069411C);
-        int msg;
+        U4IdList *p = func_00228220(D_00694110, (s32)_wshop_D_0069411C);
+        u8 *msg;
 
-        if (func_001BFE30(p->items[D_00694124->selection]) >= 99) {
+        if (func_001BFE30(p->ids[D_00694124->selection]) >= 99) {
             msg = TkMenuMainMes(0x19);
         } else {
             msg = TkMenuMainMes(0x1A);

@@ -21,9 +21,9 @@ void func_00237888(void)
     int vals[4];
     int maxs[4];
 
-    vals[0] = TkMenuMainMes(0x16);
-    vals[1] = TkMenuMainMes(0x17);
-    vals[2] = TkMenuMainMes(0x18);
+    vals[0] = (int)TkMenuMainMes(0x16);
+    vals[1] = (int)TkMenuMainMes(0x17);
+    vals[2] = (int)TkMenuMainMes(0x18);
     maxs[0] = TkMenuMainHelp(0x16);
     maxs[1] = TkMenuMainHelp(0x17);
     maxs[2] = TkMenuMainHelp(0x18);
@@ -592,7 +592,7 @@ void func_00238EC0(Task *o)
     s32 *state = &o->state;
     Task *t;
     Task *cur;
-    int a, b;
+    u8 *a, *b;
     int st;
     int n;
     int q;
@@ -711,7 +711,7 @@ void func_002391C8(Task *o)
     s32 buf;
     Task *t;
     Task *cur;
-    int a, b;
+    u8 *a, *b;
     int st;
     int r;
     s16 shown;
@@ -1089,7 +1089,7 @@ again:
             *st_p = 0x11;
             return;
         case 0xF: {
-            int msg;
+            u8 *msg;
             if (D_00693FF4 != 0) {
                 msg = TkMenuMainMes(0x1A);
             } else {
@@ -1134,9 +1134,9 @@ again:
             return;
         case 0x15: {
             int r = func_00237C88(D_00693FF8);
-            int m1 = TkMenuMainMes(0x1C);
-            int m2 = TkMenuMainMes(0x1D);
-            int msg;
+            u8 *m1 = TkMenuMainMes(0x1C);
+            u8 *m2 = TkMenuMainMes(0x1D);
+            u8 *msg;
             switch (r) {
             case 1:
                 msg = TkMenuMainMes(0x31);
@@ -1221,7 +1221,7 @@ again:
             return;
         case 0x1C: {
             u16 id = *(u16 *)&SYS_TBL[D_00693FD4->selection];
-            int msg;
+            u8 *msg;
             if (id != 0) {
                 s32 buf;
                 Unk1BFED8 *w = MsGetSaveWeapon(id, &buf);

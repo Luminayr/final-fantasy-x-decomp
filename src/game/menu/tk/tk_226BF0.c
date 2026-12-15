@@ -88,13 +88,13 @@ void func_00226E10(int a, int b, int c)
     p->wC = 0x50000000 | (n - 1);
 }
 
-void func_00226E90(DrawArgs *a)
+void func_00226E90(FlagRec *a)
 {
     CmdRec *p = D_0069384C;
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = func_001FF020(p + 1, a->p10, a->p14, a->x, a->y, a->w, a->p8, a->pC);
+    D_0069384C = func_001FF020(p + 1, a->x10, a->x14, a->rect[0], a->rect[1], a->rect[2], a->x08, a->x0C);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;
@@ -104,13 +104,13 @@ void func_00226E90(DrawArgs *a)
     p->wC = 0x50000000 | (n - 1);
 }
 
-void func_00226F28(DrawArgs *a)
+void func_00226F28(FlagRec *a)
 {
     CmdRec *p = D_0069384C;
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = func_001FF0F8(p + 1, a->p10, a->p14, a->x, a->y, a->w, a->p8, a->pC);
+    D_0069384C = func_001FF0F8(p + 1, a->x10, a->x14, a->rect[0], a->rect[1], a->rect[2], a->x08, a->x0C);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;
@@ -120,15 +120,15 @@ void func_00226F28(DrawArgs *a)
     p->wC = 0x50000000 | (n - 1);
 }
 
-void func_00226FC0(DrawArgs *r) { func_00225718(r->x, r->y, r->w, r->h, r->p8, r->pC); }
+void func_00226FC0(FlagRec *r) { func_00225718(r->rect[0], r->rect[1], r->rect[2], r->rect[3], r->x08, r->x0C); }
 
-void func_00226FE0(DrawArgs *a)
+void func_00226FE0(FlagRec *a)
 {
     CmdRec *p = D_0069384C;
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = func_001FA320(p + 1, a->x, a->y, a->w, a->h, a->p8, a->pC);
+    D_0069384C = func_001FA320(p + 1, a->rect[0], a->rect[1], a->rect[2], a->rect[3], a->x08, a->x0C);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;
@@ -289,14 +289,14 @@ void func_002274A0(int y, int h, int mode, int ratio)
     func_00225800(0, y1, 0x200, h1 - 1);
 }
 
-void TkMn2DumpPlate(DrawArgs *a)
+void TkMn2DumpPlate(FlagRec *a)
 {
-    func_002EF240(D_00571390, a->x);
-    func_002EF240(D_00571398, a->y);
-    func_002EF240(D_005713A0, a->w);
-    func_002EF240(D_005713A8, a->h);
-    func_002EF240(D_005713B0, a->p8);
-    func_002EF240(D_005713C0, a->pC);
+    func_002EF240(D_00571390, a->rect[0]);
+    func_002EF240(D_00571398, a->rect[1]);
+    func_002EF240(D_005713A0, a->rect[2]);
+    func_002EF240(D_005713A8, a->rect[3]);
+    func_002EF240(D_005713B0, a->x08);
+    func_002EF240(D_005713C0, a->x0C);
 }
 
 int TkMn2GetCommandName(int id) {
@@ -347,7 +347,7 @@ int func_00227768(int id) {
     return pos;
 }
 
-int func_002277C0(int a0) { return MsMenuGetText(5, a0, MsGetSaveConfigHiragana()); }
+u8 *func_002277C0(int a0) { return (u8 *)MsMenuGetText(5, a0, MsGetSaveConfigHiragana()); }
 
 extern s16 D_00325878[2];
 
@@ -359,7 +359,7 @@ void func_002277F8(int x, int y, int id, int cost, int unused)
 
     plate.rect[0] = x;
     plate.rect[1] = y;
-    func_00226FE0((DrawArgs *)&plate);
+    func_00226FE0(&plate);
     px = x + D_00325A58[0];
     py = y + D_00325A58[1];
     func_00226D88(px, py, 8);
@@ -399,7 +399,7 @@ void func_00227A08(int x, int y, int id, int cost)
 
     plate.rect[0] = x;
     plate.rect[1] = y;
-    func_00226FE0((DrawArgs *)&plate);
+    func_00226FE0(&plate);
     func_00226210(plate.rect[0] - D_00325AC8[0], plate.rect[1] - D_00325AC8[1], 8);
     func_00226210(plate.rect[0] + D_00325AF0[0] - D_00325AD0.rect[0],
                   plate.rect[1] + D_00325AF0[1] - D_00325AD0.rect[1], 9);

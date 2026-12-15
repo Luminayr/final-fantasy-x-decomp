@@ -415,8 +415,8 @@ void func_0023DBF8(void) {
     }
 }
 
-void func_002006E0(int text, int x, int y, int a3);
-void func_00200798(int text, int x, int y, int a3);
+void func_002006E0(u8 *text, int x, int y, int a3);
+void func_00200798(u8 *text, int x, int y, int a3);
 
 void func_0023DC18(Task *o)
 {
@@ -434,7 +434,7 @@ void func_0023DC18(Task *o)
     if (func_0020B850() == 0 && func_001BD360() == 0) {
         x = (r * 0x19E + ((0x1000 - r) << 9)) / 4096;
     } else {
-        _TOGetMessageWH(0, (u8 *)func_002493D0(MENU_RAW(o)->words[0] + 0x2001), &w, &h, 0, 0);
+        _TOGetMessageWH(0, func_002493D0(MENU_RAW(o)->words[0] + 0x2001), &w, &h, 0, 0);
         x = ((0x1E2 - w) * r + ((0x1000 - r) << 9)) / 4096;
     }
     if (func_0020B850() == 0 && func_001BD360() == 0) {
@@ -863,9 +863,9 @@ Task *func_0023E938(s32 arg0)
 
     D_0069A644 = t;
     if (D_0069A688 != 0) {
-        TkMenuSetHelpMessage(func_002493D0(0x2004));
+        TkMenuSetHelpMessage((int)func_002493D0(0x2004));
     } else {
-        TkMenuSetHelpMessage(func_002493D0(0x201F));
+        TkMenuSetHelpMessage((int)func_002493D0(0x201F));
     }
     MENU_RAW(t)->words[0] = arg0;
     t->onRegister = func_0023E928;
@@ -1285,7 +1285,7 @@ loop:
         st = 9;
         goto loop;
     case 9:
-        TkMenuSetHelpMessage(func_002493D0(0x2000));
+        TkMenuSetHelpMessage((int)func_002493D0(0x2000));
         *state = 10;
         func_0023DA90((int)t);
         break;
@@ -1315,9 +1315,9 @@ loop:
         }
         break;
     case 0xB: {
-        int a = func_002493D0(0x202F);
-        int b = func_002493D0(0x2006);
-        int c = func_002493D0(0x2007);
+        u8 *a = func_002493D0(0x202F);
+        u8 *b = func_002493D0(0x2006);
+        u8 *c = func_002493D0(0x2007);
 
         TkMenuSetHelpMessage(0);
         func_00236940(a, b, c);
@@ -1341,7 +1341,7 @@ loop:
         break;
     }
     case 0xD: {
-        int msg;
+        u8 *msg;
 
         func_0023ED40();
         func_0023EA48();
@@ -1361,7 +1361,7 @@ loop:
         break;
     }
     case 0xE: {
-        int msg;
+        u8 *msg;
 
         func_0023ED40();
         TkMenuSetHelpMessage(0);
@@ -1395,7 +1395,7 @@ loop:
         func_00242620(0x200);
         func_0023ED58(D_0069A65C);
         func_0023DB10();
-        TkMenuSetHelpMessage(func_002493D0(0x2011));
+        TkMenuSetHelpMessage((int)func_002493D0(0x2011));
         *state = 0x14;
         break;
     }
@@ -1407,7 +1407,7 @@ loop:
         TOSeqStopScene(1, D_00572CE0);
         TOSeqStopScene(1, D_00572CE8);
         TOSeqStopScene(1, D_00572CF0);
-        TkMenuSetHelpMessage(func_002493D0(0x2011));
+        TkMenuSetHelpMessage((int)func_002493D0(0x2011));
         *state = 0x12;
         break;
     case 0x12: {
@@ -1594,7 +1594,7 @@ loop:
             }
             PLAY_SE(0x80000003);
             {
-                int msg = (D_0069A65C != 0) ? func_002493D0(0x202E) : func_002493D0(0x202B);
+                u8 *msg = (D_0069A65C != 0) ? func_002493D0(0x202E) : func_002493D0(0x202B);
 
                 func_00242620(-0x200);
                 func_00236940(msg, 0, 0);
@@ -1603,7 +1603,7 @@ loop:
             }
         } else {
             if (D_0069A670 == 0) {
-                int msg;
+                u8 *msg;
 
                 PLAY_SE(0x80000003);
                 msg = (D_0069A65C != 0) ? func_002493D0(0x2031) : func_002493D0(0x2013);
@@ -1656,9 +1656,9 @@ loop:
         func_002433B8(D_0069A644);
         func_0023ED40();
         if (D_0069A688 != 0) {
-            TkMenuSetHelpMessage(func_002493D0(0x2004));
+            TkMenuSetHelpMessage((int)func_002493D0(0x2004));
         } else {
-            TkMenuSetHelpMessage(func_002493D0(0x201F));
+            TkMenuSetHelpMessage((int)func_002493D0(0x201F));
         }
         *state = 0x25;
     case 0x25:
@@ -1690,7 +1690,7 @@ loop:
             int need = D_0069A7C8 - D_0069A6F8[D_0069A75C];
 
             if (D_0069A690[D_0069A75C] == 2 && D_0069A66C < need) {
-                int msg;
+                u8 *msg;
 
                 PLAY_SE(0x80000003);
                 msg = (D_0069A65C != 0) ? func_002493D0(0x202E) : func_002493D0(0x202B);
@@ -1698,9 +1698,9 @@ loop:
                 TkMenuSetHelpMessage(0);
                 *state = 0x26;
             } else {
-                int a = func_002493D0(0x2005);
-                int b = func_002493D0(0x2006);
-                int c = func_002493D0(0x2007);
+                u8 *a = func_002493D0(0x2005);
+                u8 *b = func_002493D0(0x2006);
+                u8 *c = func_002493D0(0x2007);
 
                 func_00236940(a, b, c);
                 *state = 0x28;
@@ -1828,9 +1828,9 @@ loop:
         }
         break;
     case 0x33: {
-        int a = func_002493D0(D_0069A65C + 0x200B);
-        int b = func_002493D0(0x2006);
-        int c = func_002493D0(0x2007);
+        u8 *a = func_002493D0(D_0069A65C + 0x200B);
+        u8 *b = func_002493D0(0x2006);
+        u8 *c = func_002493D0(0x2007);
 
         func_00236940(a, b, c);
         *state = 0x34;
@@ -1870,7 +1870,7 @@ loop:
         Task **p_d0 = &D_0069A7D0;
         int r = func_002D8EC8();
 
-        TkMenuSetHelpMessage(func_002493D0(0x200D));
+        TkMenuSetHelpMessage((int)func_002493D0(0x200D));
         *p_d0 = func_002369A0(func_002493D0(0x2010), 0, 0);
         if (r == 0) {
             *state = 0x3A;
@@ -1914,7 +1914,7 @@ loop:
     case 0x3F: {
         Task **p_d0 = &D_0069A7D0;
 
-        TkMenuSetHelpMessage(func_002493D0(0x2009));
+        TkMenuSetHelpMessage((int)func_002493D0(0x2009));
         *p_d0 = func_002369A0(func_002493D0(0x2010), 0, 0);
         func_0023EC50();
         *state = 0x40;
@@ -2392,7 +2392,7 @@ loop:
         char buf[0x80];
         int r;
 
-        TkMenuSetHelpMessage(func_002493D0(0x2008));
+        TkMenuSetHelpMessage((int)func_002493D0(0x2008));
         *p_d0 = func_002369A0(func_002493D0(0x2010), 0, 0);
         func_0023CBD0(buf, D_0069A75C);
         r = func_002D8D28(buf, 1);
@@ -2508,7 +2508,7 @@ loop:
         func_0023EA48();
         TOMenuCloseYesNoWindow();
         func_0023D190(func_00124828(), (SaveFile *)0x01D57B00);
-        TkMenuSetHelpMessage(func_002493D0(0x2008));
+        TkMenuSetHelpMessage((int)func_002493D0(0x2008));
         TkRefreshSoundMode();
         TkRefreshHDD();
         TOSeqStopScene(1, D_00572CE0);

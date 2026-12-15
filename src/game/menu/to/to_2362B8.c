@@ -223,13 +223,13 @@ void TOMenuCloseYesNoWindow(void)
     }
 }
 
-Task *func_00236940(int a0, int a1, int a2) { return func_00236560((u8 *)a0, (u8 *)a1, (u8 *)a2, 0); }
+Task *func_00236940(u8 *text, u8 *first, u8 *second) { return func_00236560(text, first, second, 0); }
 
-Task *func_00236960(int a0, int a1, int a2) { return func_00236640((u8 *)a0, (u8 *)a1, (u8 *)a2, 0); }
+Task *func_00236960(u8 *text, u8 *first, u8 *second) { return func_00236640(text, first, second, 0); }
 
-Task *func_00236980(int a0, int a1, int a2) { return func_00236720((u8 *)a0, (u8 *)a1, (u8 *)a2, 0); }
+Task *func_00236980(u8 *text, u8 *first, u8 *second) { return func_00236720(text, first, second, 0); }
 
-Task *func_002369A0(int a0, int a1, int a2) { return func_00236808((u8 *)a0, (u8 *)a1, (u8 *)a2, 0); }
+Task *func_002369A0(u8 *text, u8 *first, u8 *second) { return func_00236808(text, first, second, 0); }
 
 Task *func_002369C0(u8 *text, u8 *a, u8 *b, int c) { return func_00236560(text, a, b, c); }
 

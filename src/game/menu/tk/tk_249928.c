@@ -693,7 +693,6 @@ void func_0024AE90(Task *window)
 
 extern u8 D_00326D78[];
 extern s32 D_0069BCF0;
-int TkMenuMainMes(int id);
 int func_00138A98(void);
 int TkMenuSummonEnableMask(void);
 Task *func_00243400(void);
@@ -729,7 +728,7 @@ void func_0024AF68(int idx, int x, int y_unused, int dy_unused, int ratio)
                   (D_00324240 & 0xFFFFFF) | (alpha << 24));
     id = func_0024AE38(idx);
     disabled = func_0024AE50(idx) == 0;
-    func_001F3850((void *)TkMenuMainMes(id), x + D_00324230 + 0xF, py + 2, disabled, alpha);
+    func_001F3850(TkMenuMainMes(id), x + D_00324230 + 0xF, py + 2, disabled, alpha);
     if (idx == D_0069BCE8 && ratio == 0x1000) {
         func_001FE7F8(0, x + D_00324230 + 0xF, py + 2);
     }
@@ -892,7 +891,7 @@ void TkMenuAppearMainCmdWindow(int flag, int mode)
     t->close = 0;
     t->control.step = 0;
     for (i = 0; i < func_0024AE68(); i++) {
-        int w = func_002454E0((u8 *)TkMenuMainMes(func_0024AE38(i)));
+        int w = func_002454E0(TkMenuMainMes(func_0024AE38(i)));
         if (D_0069BCF0 < w) {
             D_0069BCF0 = w;
         }

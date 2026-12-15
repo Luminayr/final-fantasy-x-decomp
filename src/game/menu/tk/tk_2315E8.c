@@ -89,7 +89,10 @@ void func_00232A38(void);
 
 void func_00231840(Task *t)
 {
-    s32 buf;
+    union {
+        s32 weaponBase;
+        u8 *prompt;
+    } scratch;
     s32 name;
     s32 *state;
     int st;
@@ -122,13 +125,13 @@ loop:
                 Unk1BFED8 *p;
 
                 PLAY_SE(0x80000003);
-                p = MsGetSaveWeapon(D_00693D60[t->selection], &buf);
+                p = MsGetSaveWeapon(D_00693D60[t->selection], &scratch.weaponBase);
                 if (((p->b3 >> 2) & 1) || ((p->b3 >> 3) & 1)) {
-                    buf = TOMenuGetSummonMes(0x1A);
+                    scratch.prompt = TOMenuGetSummonMes(0x1A);
                 } else {
-                    buf = TOMenuGetSummonMes(0x1B);
+                    scratch.prompt = TOMenuGetSummonMes(0x1B);
                 }
-                func_00236940(buf, 0, 0);
+                func_00236940(scratch.prompt, 0, 0);
                 TOMenuGetYesNoWindow()->layer = 4;
                 st = 3;
                 goto loop;
@@ -164,7 +167,7 @@ loop:
         }
         if (D_00693D5C->selectionStep != 0) {
             SysEntry *slot = SYS_TBL;
-            int mes;
+            u8 *mes;
 
             slot += D_00693D5C->selection;
             ((int (*)(int, int, int))TkMn2SetMacroParam)(1, 0x35, slot->h0);
@@ -214,9 +217,9 @@ loop:
         break;
     }
     case 0xB: {
-        int m0 = TOMenuGetSummonMes(0x21);
-        int m1 = TOMenuGetSummonMes(0xB);
-        int m2 = TOMenuGetSummonMes(0xC);
+        u8 *m0 = TOMenuGetSummonMes(0x21);
+        u8 *m1 = TOMenuGetSummonMes(0xB);
+        u8 *m2 = TOMenuGetSummonMes(0xC);
         Task *yn;
 
         func_00236940(m0, m1, m2);
@@ -254,7 +257,7 @@ loop:
         SysEntry *slot = SYS_TBL;
         u8 *tbl;
         Unk1BFED8 *w;
-        int mes;
+        u8 *mes;
 
         slot += D_00693D5C->selection;
         tbl = (u8 *)func_00227ED0() + slot->b3 * 8;

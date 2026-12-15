@@ -370,7 +370,6 @@ int func_00242818(void);
 int func_002429D0(void);
 void func_002429F0(void);
 void func_00242980(void);
-int func_002277C0(int);
 void TkMenuSetHP(int, int);
 void TkMenuSetMP(int, int);
 Task *TOMenuGetYesNoWindow(void);
@@ -526,9 +525,9 @@ again:
         int type;
         int item;
         int flag;
-        int s_yes;
-        int s_no;
-        int s_msg;
+        u8 *s_yes;
+        u8 *s_no;
+        u8 *s_msg;
         SysEntry *e;
 
         switch (D_00693AB4) {
