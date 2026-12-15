@@ -466,10 +466,13 @@ void func_001A2CC0(Chr *arg0) {
 
 /* scale the xyz of one 16-byte matrix row by the x of $vf30 */
 #define RCEF_SCALE_ROW(row, s) \
-    VU0_LQC2(31, 0, row); \
-    VU0_QMTC2_NI(30, s); \
-    VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x"); \
-    VU0_SQC2(31, 0, row)
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"          \
+                     "qmtc2.ni %1, $vf30\n"             \
+                     "vmulx.xyz $vf31, $vf31, $vf30x\n" \
+                     "sqc2     $vf31, 0(%0)"            \
+                     :                                  \
+                     : "r"(row), "r"(s)                 \
+                     : "memory")
 
 void func_001A2CC8(float *matrix)
 {

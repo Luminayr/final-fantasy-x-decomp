@@ -5,8 +5,11 @@
 #include "vu0.h"
 
 #define VEC_COPY(dst, src) \
-    MMI_COPY_LQ_A3((dst), (src)); \
-    MMI_COPY_SQ_A3((dst))
+    __asm__ volatile("lq       $7, 0(%1)\n"   \
+                     "sq       $7, 0(%0)"     \
+                     :                        \
+                     : "r"((dst)), "r"((src)) \
+                     : "$7", "memory")
 
 typedef struct {
     int w00;
