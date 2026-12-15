@@ -1086,7 +1086,7 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
     SlotEntry *e = &owu_eff_status[sub->h14];
-    int w;
+    Chr *w;
     s16 id;
 
     switch (((s16)th->flags & 0xF000) >> 12) {
@@ -1163,7 +1163,7 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
         if (w == 0) {
             pc = SCRIPT_JUMP(pc);
         } else {
-            int idx = opus_get_chr_status_index((Chr *)w, 0, 0);
+            int idx = opus_get_chr_status_index(w, 0, 0);
             if (idx >= 0) {
                 register int off __asm__("$4") = idx << 5;
                 register ResEntry *re __asm__("$2") = (ResEntry *)((u8 *)owu_chr_status + off);
@@ -1210,16 +1210,16 @@ u16 *opu_en_on(ScriptThread *th, u16 *pc)
                 func_001B57F0(sub->b18, on);
             }
         } else {
-            func_00110718((int)owu_chr_hd[sub->b18], on);
+            func_00110718(owu_chr_hd[sub->b18], on);
         }
         pc += 1;
         break;
     case 0x2000:
-        func_00110718((int)owu_chr_hd[((u8 *)eff)[0x18]], 0);
+        func_00110718(owu_chr_hd[((u8 *)eff)[0x18]], 0);
         pc += 1;
         break;
     case 0x3000:
-        func_00110718((int)owu_chr_hd[((u8 *)eff)[0x18]], 1);
+        func_00110718(owu_chr_hd[((u8 *)eff)[0x18]], 1);
         pc += 1;
         break;
     case 0x4000:
@@ -1236,7 +1236,7 @@ u16 *opu_en_on(ScriptThread *th, u16 *pc)
             on = (on != 0);
             for (i = 0; i < 0x20; i++) {
                 if (owu_chr_hd[i] != 0) {
-                    func_00110718((int)owu_chr_hd[i], on);
+                    func_00110718(owu_chr_hd[i], on);
                 }
             }
         }

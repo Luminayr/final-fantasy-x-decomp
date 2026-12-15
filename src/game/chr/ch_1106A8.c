@@ -23,12 +23,12 @@ s32 graphicLevelGetNameHash(Chr *a, s32 b)
     return func_001106A8(a, b, 1);
 }
 
-s32 func_00110718(s32 a, s32 b)
+s32 func_00110718(Chr *a, s32 b)
 {
     return func_001106A8(a, b, 2);
 }
 
-s32 func_00110738(s32 a, s32 b)
+s32 func_00110738(Chr *a, s32 b)
 {
     return func_001106A8(a, b, 0x10);
 }

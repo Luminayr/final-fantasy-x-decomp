@@ -742,7 +742,7 @@ int MsExchangeChr(int a, int b, int mode, int arg3)
                     MsSetDirThetaMode(cb);
                     MsStatusEffectCheck(b);
                 } else {
-                    cb->f3D = 1;
+                    cb->normalCalc.bytes.temporary = 1;
                     cue_type = 6;
                 }
             }

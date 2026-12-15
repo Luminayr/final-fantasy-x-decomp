@@ -651,7 +651,7 @@ u16 *func_002A81D0(ScriptThread *th, u16 *pc)
         if (th->updatesPaused == 0) {
             Chr *c;
             if (sub->b18 < 0x14) {
-                c = (Chr *)MsGetWeaponHandle(sub->b18, 0);
+                c = MsGetWeaponHandle(sub->b18, 0);
             } else {
                 c = owu_chr_hd[sub->b18];
             }

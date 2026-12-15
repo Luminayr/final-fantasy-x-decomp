@@ -11,6 +11,8 @@
 #undef MsBtlChrRegist
 #undef MsBtlWeaponRegist
 
+void MsBtlChrInit(void);
+
 void func_001B4100(void) {
     D_00662570 = 0;
     D_00662574 = 0;
@@ -277,10 +279,10 @@ Chr *MsBtlChrRegist(int a, s32 model)
     return chr;
 }
 
-int func_001B4900(Obj4900 *p) {
-    int r = p->f3C != 0;
-    if (p->p0 != 0) {
-        func_00107C20(p->p0, r);
+int func_001B4900(BtlChr *p) {
+    int r = p->normalCalc.flags != 0;
+    if (p->chr != 0) {
+        func_00107C20(p->chr, r);
     }
     return r;
 }
@@ -290,10 +292,10 @@ int MsResetNormalCalc(void) {
     int i;
     for (i = 0; i < 31; i++) {
         BtlChr *c = MsGetChr(i);
-        if (c->f3D != 0) {
+        if (c->normalCalc.bytes.temporary != 0) {
             n++;
-            c->f3D = 0;
-            func_001B4900((Obj4900 *)c);
+            c->normalCalc.bytes.temporary = 0;
+            func_001B4900(c);
         }
     }
     return n;
@@ -328,34 +330,34 @@ extern int MsSetWeaponEffectAttribute(int, void *);
 void *MsBtlWeaponRegist(int chr_id, int a1, int slot)
 {
     float pos[4];
-    u8 *chr = (u8 *)MsGetChr(chr_id);
+    BtlChr *chr = MsGetChr(chr_id);
     int f2E;
     int f2B;
     int f175;
     int f34;
     int f32;
     int created = 0;
-    u8 *wep = (u8 *)MsGetWeapon(chr_id, slot);
-    int model = MsGetSaveWeaponModel((chr + slot)[0x252]);
-    void *hdl;
+    BtlChr *wep = MsGetWeapon(chr_id, slot);
+    int model = MsGetSaveWeaponModel(chr->item252[slot]);
+    Chr *hdl;
 
-    if (*(int *)(wep + 4) != model) {
-        *(int *)(wep + 4) = model;
-        if (*(void **)wep != 0) {
-            Ch_Dispose(*(void **)wep);
-            ChN_DataDispose(*(int *)(wep + 4), 0);
-            *(void **)wep = 0;
+    if (wep->f04 != model) {
+        wep->f04 = model;
+        if (wep->chr != 0) {
+            Ch_Dispose(wep->chr);
+            ChN_DataDispose(wep->f04, 0);
+            wep->chr = 0;
         }
     }
-    hdl = *(void **)wep;
+    hdl = wep->chr;
     func_001B4538(wep);
     if (model != 0 && hdl == 0) {
         created = 1;
         hdl = func_00102B98(model);
-        *(void **)wep = hdl;
+        wep->chr = hdl;
     }
     if (hdl != 0) {
-        u8 *sp = (u8 *)MsGetWeaponSpecial(chr_id, slot);
+        BtlChr *sp = MsGetWeaponSpecial(chr_id, slot);
 
         f175 = 1;
         f32 = 0;
@@ -364,53 +366,53 @@ void *MsBtlWeaponRegist(int chr_id, int a1, int slot)
         f2B = 0;
 
         if (sp != 0) {
-            u8 sp_id = sp[0xC];
-            *(void **)sp = hdl;
+            u8 sp_id = sp->f0C;
+            sp->chr = hdl;
             switch (sp_id) {
             case 0x1C:
                 f34 = 0;
                 break;
             case 0x1E:
-                sp[0x1BC] = 0;
-                sp[0x1BE] = chr_id;
-                sp[0x1BD] = 0xE;
+                sp->f1BC.a = 0;
+                sp->f1BC.c = chr_id;
+                sp->f1BC.b = 0xE;
                 f175 = 0;
                 MsPushBtlPos(sp);
                 MsGetChrBtlPos(0x1E, pos);
                 MsSetChrPosReset(0x1E, pos);
-                *(float *)(sp + 0x1D4) = *(float *)(chr + 0x1D4);
-                *(float *)(sp + 0x1D8) = *(float *)(chr + 0x1D8);
-                MsSetChrDirF(0x1E, ((BtlChr *)sp)->f1D4[((s8 *)sp)[0x1D1]]);
+                sp->f1D4[0] = chr->f1D4[0];
+                sp->f1D4[1] = chr->f1D4[1];
+                MsSetChrDirF(0x1E, sp->f1D4[sp->f1D1]);
             case 0x1D:
                 f2E = 1;
                 f2B = 1;
                 f32 = 1;
                 break;
             }
-            chr[0x13] = sp_id;
-            sp[0x14] = chr_id;
-            sp[0x12] = 1;
-            sp[0x15] = 1;
-            sp[0x2B] = f2B;
-            sp[0x2E] = f2E;
-            sp[0x32] = f32;
-            sp[0x34] = f34;
-            MsSetMotBinAddress(sp, sp[0x17B]);
+            chr->specialWeaponId = sp_id;
+            sp->f14 = chr_id;
+            sp->f12 = 1;
+            sp->f15 = 1;
+            sp->f2A[1] = f2B;
+            sp->f2E[0] = f2E;
+            sp->f32 = f32;
+            sp->f34 = f34;
+            MsSetMotBinAddress(sp, sp->f17B);
             Ch_SetBattleChrNum(hdl, sp_id);
-            Ch_SetWeight(hdl, *(float *)(sp + 0x19C));
-            if (*(int *)(wep + 8) != 0) {
-                sp[0x38] = 1;
+            Ch_SetWeight(hdl, sp->f19C);
+            if (wep->f08 != 0) {
+                sp->f38 = 1;
                 MsSetMotion(sp_id, 0x27, 0, 0, 1, 0, 0);
                 MsSetMotion(sp_id, 0, 0, 0, 1, 0, 0);
             }
         }
-        wep[0x2B] = f2B;
-        wep[0x2E] = f2E;
-        wep[0x32] = f32;
-        wep[0x34] = f34;
-        func_001B4D48((Chr *)hdl, (BtlChr *)wep);
-        chr[0x175] = f175;
-        if (f175 == 0 || ((s8 *)chr)[0x1D] == 0) {
+        wep->f2A[1] = f2B;
+        wep->f2E[0] = f2E;
+        wep->f32 = f32;
+        wep->f34 = f34;
+        func_001B4D48(hdl, wep);
+        chr->f175 = f175;
+        if (f175 == 0 || chr->weaponVisible == 0) {
             func_00110738(hdl, 1);
             func_00110718(hdl, 1);
         } else if (created != 0) {
@@ -458,7 +460,7 @@ Chr *MsGetChrHandle(int arg) {
     return r;
 }
 
-int MsGetWeaponHandle(int id, int n)
+Chr *MsGetWeaponHandle(int id, int n)
 {
     BtlChr *s;
     BtlChr *b;
@@ -482,7 +484,7 @@ int MsGetWeaponHandle(int id, int n)
             }
         }
     }
-    return (int)chr;
+    return chr;
 }
 
 int MsAttachWeapon(int id, int i)

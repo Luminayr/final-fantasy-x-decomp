@@ -1177,8 +1177,6 @@ float Ch_SetThickness(Chr *chr, float v);
 extern void _br_func_00117D58(void *, int) __asm__("func_00117D58");
 extern void _br_Ch_ClutEnable(void *, int) __asm__("Ch_ClutEnable");
 extern void _br_Ch_ClutDispose(void *) __asm__("Ch_ClutDispose");
-extern s32 _br_func_00110738(s32 a, s32 b) __asm__("func_00110738");
-extern s32 _br_func_00110718(s32 a, s32 b) __asm__("func_00110718");
 extern void _br_func_001B51A0(int, int) __asm__("func_001B51A0");
 extern int _br_AtelGetEventElemStatus(int, int) __asm__("AtelGetEventElemStatus");
 extern void _br_AtelSetEventElemHandleFromID(int a, int b, int c) __asm__("AtelSetEventElemHandleFromID");
@@ -1294,8 +1292,8 @@ void MsBtlBridgeBtl2Event(void) {
             _br_func_00117D58(h, 1);
             _br_Ch_ClutEnable(h, 0);
             _br_Ch_ClutDispose(h);
-            _br_func_00110738((s32)h, 0);
-            _br_func_00110718((s32)h, 0);
+            func_00110738(h, 0);
+            func_00110718(h, 0);
         }
     }
     _br_func_001B51A0(6, 0);

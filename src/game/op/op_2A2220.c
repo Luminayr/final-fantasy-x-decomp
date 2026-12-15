@@ -208,12 +208,12 @@ void func_002A2558(Chr *a0, int a1, s32 a2)
     Ch_SetShadeCol(a0, vec[0], vec[1], vec[2], 0);
     func_00110540(a0, vec[3], 0);
     if (a2 != 0 && h0e < 0x20) {
-        a0 = (Chr *)MsGetWeaponHandle(h0e, 0);
+        a0 = MsGetWeaponHandle(h0e, 0);
         if (a0 != 0) {
             Ch_SetShadeCol(a0, vec[0], vec[1], vec[2], 0);
             func_00110540(a0, vec[3], 0);
         }
-        a0 = (Chr *)MsGetWeaponHandle(h0e, 1);
+        a0 = MsGetWeaponHandle(h0e, 1);
         if (a0 != 0) {
             Ch_SetShadeCol(a0, vec[0], vec[1], vec[2], 0);
             func_00110540(a0, vec[3], 0);
@@ -255,12 +255,12 @@ void func_002A26B0(Chr *a0, int a1, s32 a2)
     VU0_OP("vmax.xyzw $vf31, $vf31, $vf30");
     VU0_SQC2(31, 0, vp);
     if (a2 != 0 && h0e < 0x20) {
-        h = (Chr *)MsGetWeaponHandle(h0e, 0);
+        h = MsGetWeaponHandle(h0e, 0);
         if (h != 0) {
             Ch_SetShadeCol(h, vec[0], vec[1], vec[2], 0);
             func_00110540(h, vec[3], 0);
         }
-        h = (Chr *)MsGetWeaponHandle(h0e, 1);
+        h = MsGetWeaponHandle(h0e, 1);
         if (h != 0) {
             Ch_SetShadeCol(h, vec[0], vec[1], vec[2], 0);
             func_00110540(h, vec[3], 0);
@@ -302,11 +302,11 @@ void opus_chara_status_rgb_set(Chr *a0, s32 a1)
     VU0_SQC2(31, 0, vp);
     func_00110530(a0, vec[0], vec[1], vec[2]);
     if (a1 != 0) {
-        a0 = (Chr *)MsGetWeaponHandle(h0e, 0);
+        a0 = MsGetWeaponHandle(h0e, 0);
         if (a0 != 0) {
             func_00110530(a0, vec[0], vec[1], vec[2]);
         }
-        a0 = (Chr *)MsGetWeaponHandle(h0e, 1);
+        a0 = MsGetWeaponHandle(h0e, 1);
         if (a0 != 0) {
             func_00110530(a0, vec[0], vec[1], vec[2]);
         }

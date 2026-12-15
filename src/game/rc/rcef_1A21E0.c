@@ -692,7 +692,7 @@ void func_001A33F0(s32 arg0, s32 arg1) {
 }
 
 void func_001A33F8(s32 arg0, s32 arg1) {
-    s32 temp_2;
+    Chr *temp_2;
 
     temp_2 = MsGetWeaponHandle(arg0, 0);
     if (temp_2 != 0) {
@@ -701,7 +701,7 @@ void func_001A33F8(s32 arg0, s32 arg1) {
 }
 
 void func_001A3438(s32 arg0, s32 arg1) {
-    s32 temp_2;
+    Chr *temp_2;
 
     temp_2 = MsGetWeaponHandle(arg0, 1);
     if (temp_2 != 0) {

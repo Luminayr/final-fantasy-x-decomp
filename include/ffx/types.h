@@ -2130,13 +2130,14 @@ typedef struct BtlChr {
     s8 f10;
     s8 f11;
     s8 f12;
-    u8 pad13[0x1];
+    u8 specialWeaponId;
     u8 f14;
     s8 f15;
     s8 f16[4];
     s8 f1A;
     u8 f1B;
-    u8 pad1C[0x2];
+    u8 pad1C;
+    s8 weaponVisible;
     s8 f1E; /* bind effect pending (MsBtlChrRegist) */
     u8 f1F;
     s8 f20;
@@ -2160,8 +2161,10 @@ typedef struct BtlChr {
     s8 f39;
     s8 f3A;
     u8 f3B;
-    u8 pad3C[0x1];
-    s8 f3D;
+    union {
+        u16 flags;
+        struct { u8 base; s8 temporary; } bytes;
+    } normalCalc;
     u8 f3E;
     u8 pad3F[0x1];
     float f40;
@@ -2955,9 +2958,6 @@ typedef struct Sub1C { u8 pad0[0x1C]; u32 f1C; } Sub1C;
 typedef struct Obj1A { u8 pad0[0x1A]; u16 f1A; } Obj1A;
 
 typedef struct Obj1CD860 { u8 padx[0xC4C]; Sub1C *fC4C; } Obj1CD860;
-
-typedef struct Obj4900 { void *p0; u8 pad4[0x3C - 4]; u16 f3C; } Obj4900;
-
 
 typedef struct PairU16 { u16 v; u16 pad; } PairU16;
 

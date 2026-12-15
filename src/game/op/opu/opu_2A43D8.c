@@ -934,7 +934,7 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
     }
     case 9:
         func_002967E8(th, pc);
-        chr = (Chr *)MsGetWeaponHandle(sub->b18, 0);
+        chr = MsGetWeaponHandle(sub->b18, 0);
         if (chr != 0) {
             f = *(float *)((u8 *)sub + (s16)pc[1]);
             f *= 0.00390625f;

@@ -198,14 +198,15 @@ int func_001B5860(int id, int idx, int v) {
         }
     }
     {
+        /* DEBT(REG): keep the effect handle in s0 across the visibility update. */
         register Chr *chr2 __asm__("$16") = chr;
-        ((s8 *)c)[0x15] = vis;
-        if (vis != 0 && ((s8 *)c)[0x36] != 0) {
+        c->f15 = vis;
+        if (vis != 0 && (s8)c->f36 != 0) {
             if (chr2 == 0) {
                 goto after_chr;
             }
-            ((s8 *)c)[0x36] = 0;
-            ((s8 *)c)[0x1F] = 1;
+            c->f36 = 0;
+            c->f1F = 1;
             op_et_bindeff(chr2);
         }
     }
@@ -213,8 +214,8 @@ int func_001B5860(int id, int idx, int v) {
         if (vis != 0) {
             func_00110738(chr, 0);
             func_00110718(chr, 0);
-            Ch_EnMapID(chr, ((s8 *)c)[0x32]);
-            Ch_SetCalcNorm(chr, ((s8 *)c)[0x33]);
+            Ch_EnMapID(chr, c->f32);
+            Ch_SetCalcNorm(chr, c->f33);
             func_001B6310(c, 1, -1);
         } else {
             func_00110738(chr, 1);
@@ -227,17 +228,17 @@ int func_001B5860(int id, int idx, int v) {
         r = 1;
     }
 after_chr:
-    if (((u8 *)c)[0x13] != 0xFF) {
-        func_001B5860(((u8 *)c)[0x13], idx, v);
+    if (c->specialWeaponId != 0xFF) {
+        func_001B5860(c->specialWeaponId, idx, v);
     }
-    if (((u8 *)c)[0x100] != 0) {
+    if (c->f100 != 0) {
         for (i = 0; i < 0x1F; i++) {
-            if (((u8 *)MsGetChr(i))[0xFF] == id) {
+            if (MsGetChr(i)->fFF == id) {
                 func_001B5860(i, idx, v);
             }
         }
     }
-    if (((s8 *)c)[0x1D] == 0) {
+    if (c->weaponVisible == 0) {
         vis = 0;
     }
     for (i = 0; i < 2; i++) {
@@ -248,8 +249,8 @@ after_chr:
                 if (vis != 0) {
                     func_00110738(wchr, 0);
                     func_00110718(wchr, 0);
-                    Ch_EnMapID(wchr, ((s8 *)s)[0x32]);
-                    Ch_SetCalcNorm(wchr, ((s8 *)s)[0x33]);
+                    Ch_EnMapID(wchr, s->f32);
+                    Ch_SetCalcNorm(wchr, s->f33);
                     func_001B6310(s, 1, -1);
                 } else {
                     func_00110738(wchr, 1);
