@@ -316,10 +316,9 @@ int TOBtlSetNextAction(int id, int cmd_arg)
         && ((s8 *)D_006906A0)[D_003252A4] == 1
         && (u16)(D_003249C0[1].commandId + 2) >= 2) {
         register int idx __asm__("$3") = D_00325020; /* DEBT(REG): index the saved cursor window through v1 */
-        __asm__ volatile("" : "+r"(idx)); /* DEBT(ORDER): materialize the index before computing the window address */
         {
             register BattleMenuWindow *r __asm__("$4") = &D_003249C0[idx]; /* DEBT(REG): test the window owner through a0 before restoring the cursor */
-            __asm__ volatile("" : "+r"(r)); /* DEBT(ORDER): keep the computed address live for the owner test */
+            __asm__ volatile("" : "+r"(idx), "+r"(r)); /* DEBT(ORDER): materialize the index before computing the window address */
             if (r->owner < 0x12) {
                 TOBtlSetDefaultCursorPos();
             }

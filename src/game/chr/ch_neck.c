@@ -217,7 +217,6 @@ void Ch_Neck(Chr *chr)
                 ang += NECK_PI * 2.0f;
             }
             base_deg = (ang * 180.0f) / NECK_PI;
-            __asm__("" : : "f"(base_deg));
         }
 
         Ch_OptposGet(chr, 9, dir);
@@ -231,7 +230,7 @@ void Ch_Neck(Chr *chr)
             double hd;
             float ang;
             dx = dir[0];
-            __asm__("" : : "f"(dx));
+            __asm__("" :  : "f"(base_deg), "f"(dx));
             {
                 float half = NECK_PI / 2.0f;
                 dz = dir[2];

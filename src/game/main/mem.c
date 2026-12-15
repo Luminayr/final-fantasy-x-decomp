@@ -131,11 +131,10 @@ void func_0011BB08(void *p, u8 *name, s32 line)
                 }
                 {
                     register char *t3 __asm__("$3") = slot; /* DEBT(REG): Advance the name slot via v1. */
-                    __asm__("" : "+r"(t3)); /* DEBT(ORDER): Keep the slot increment separate from the scan cursor. */
+                    __asm__("" : "+r"(t3), "+r"(i), "+r"(cur) : "r"(slot)); /* DEBT(ORDER): Keep the slot increment separate from the scan cursor. */
                     i++;
                     slot = t3 + 0x20;
                 }
-                __asm__("" : "+r"(i), "+r"(cur) : "r"(slot)); /* DEBT(ORDER): Advance the slot before incrementing the scan cursor. */
                 cur += 0x20;
             } while (i < 0x800);
         }

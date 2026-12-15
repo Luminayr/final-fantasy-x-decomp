@@ -887,7 +887,7 @@ void func_0018A5E0(Sys597F00 *s_arg)
             __asm__ volatile("" : "+r"(n_m1));
             YI_ST(&r6_q->w[0], (u32)v64);
             r2 = 0x20000;
-            __asm__ volatile("" : "+r"(r2));
+            __asm__ volatile("" : "+r"(r2), "+r"(s_c0));
             YI_ST(&r3_q->w[2], r9);
             YI_ST(&r3_q->w[0], r2);
             YI_ST(&r3_q->w[3], 0);
@@ -898,6 +898,5 @@ void func_0018A5E0(Sys597F00 *s_arg)
     }
 
     func_002DA610(0, 0);
-    __asm__("" : "+r"(s_c0));
     (*(s32 *)(s_c0 + 0xE10))++;
 }

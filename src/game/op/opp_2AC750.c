@@ -616,7 +616,6 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
             if (sub->data.draw.params.half[1] != 0) {
                 register float k16 __asm__("$f0"); /* DEBT(REG): Place the translation conversion factor in f0. */
                 register float cv __asm__("$f2"); /* DEBT(REG): Convert the translation adjustment in f2. */
-                __asm__ volatile("" : "+r"(a0m)); /* DEBT(ORDER): Prepare the destination before loading the translation. */
                 th->result.shape.secondMatrix = m100;
                 {
                     register u8 *a1m __asm__("$5"); /* DEBT(REG): Pass the projection matrix in a1. */
@@ -624,7 +623,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
                     s32 h;
                     float f1v;
                     k16 = 0.0625f;
-                    __asm__ volatile("" : "+f"(k16)); /* DEBT(ORDER): Load the scale factor before converting the translation. */
+                    __asm__ volatile("" : "+r"(a0m), "+f"(k16)); /* DEBT(ORDER): Prepare the destination before loading the translation. */
                     a1m = m2C0;
                     ACD_SEQ();
                     h = sub->data.draw.params.half[1];

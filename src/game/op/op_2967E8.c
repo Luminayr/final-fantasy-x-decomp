@@ -244,7 +244,7 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
         *p++ = 0;
     }
     /* DEBT(ORDER): keeps the table pointer arithmetic after the clear loop (gcse would hoist it) */
-    __asm__ volatile("" : "+r"(q0), "+r"(half), "+r"(sh));
+    __asm__ volatile("" : "+r"(q0), "+r"(half), "+r"(sh), "+r"(ones)); /* DEBT(ORDER): materialize the fill pattern before publishing the draw list. */
     q1 = q0 + half;
     cnt = sh & 0xFFFF;
     q2 = q1 + half;
@@ -255,7 +255,6 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
     obj->slots.lists[2] = (s16 *)q2;
     obj->slots.subs = (ScriptSub *)p;
     ones = -1;
-    __asm__ volatile("" : "+r"(ones)); /* DEBT(ORDER): materialize the fill pattern before publishing the draw list. */
     obj->slots.draw_list = (s16 *)q3;
     i = 0;
     if (cnt != 0) {
