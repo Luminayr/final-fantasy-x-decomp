@@ -3,6 +3,7 @@
 #include "common.h"
 #include "ffx/opus_operand.h"
 #include "ffx/dma_channel.h"
+#include "ffx/gs_env.h"
 #include "ffx/oef2_range.h"
 #include "ffx/model_draw.h"
 #include "vu0.h"
@@ -501,7 +502,44 @@ void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, MdcBreakWork *out, MdcBreakParams
 
 #include "opu_mdc_break_vu0.h"
 
-extern u8 D_006F2CE0[];
+/* OP_MDC_BREAK_DRAW_PIECE alternates two 0x800-byte DMA buffers. */
+typedef struct {
+    Vec4 viewLocal[4];
+    Vec4 viewPiece[4];
+    Vec4 identity[4];
+    u8 reservedC0[0x140];
+    s32 processed;
+    s32 pieces;
+    u32 batchPieces;
+    u8 reserved20C[0x34];
+    void *volatile base;
+    void *volatile cursor;
+    volatile u32 bufferIndex;
+} MdcBreakContext;
+
+typedef struct {
+    u64 dma[2];
+    u64 gif[2];
+    struct {
+        u32 value;
+        u32 high;
+        u64 reg;
+    } alpha;
+    u_long128 test;
+    u_long128 zbuf;
+    GsAdPacket clamp;
+} MdcBreakSetup;
+
+typedef struct {
+    Qword buffers[2][128];
+    MdcBreakSetup setup;
+    u8 reserved1060[0xA0];
+    Qword pieceTag;
+    u8 reserved1110[0x2F0];
+    MdcBreakContext context;
+    u8 reserved1650[0x1B0];
+} MdcBreakScratch;
+
 extern u8 D_004F43A0[];
 extern s32 D_006F2E60[];
 void *func_002B3888(int size);
@@ -511,14 +549,14 @@ void func_002B5348(void *dst, void *src, void *rot, void *pos);
 
 void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera, int paused)
 {
-    register u8 *spr __asm__("$19"); /* DEBT(REG): keep spr in $s3 and ctx in $s4 */
-    register u8 *ctx __asm__("$20");
+    register MdcBreakScratch *spr __asm__("$19"); /* DEBT(REG): keep spr in $s3 and ctx in $s4 */
+    register MdcBreakContext *ctx __asm__("$20"); /* DEBT(REG): VU0 block uses $s4 for context */
     int alive;
     int i;
     MdcBreakPiece *e;
 
-    spr = (u8 *)func_002B3888(0x1800);
-    ctx = spr + 0x1400;
+    spr = func_002B3888(sizeof(*spr));
+    ctx = &spr->context;
     if (paused == 0) {
         alive = 0;
         e = work->pieces;
@@ -544,7 +582,7 @@ void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera
                 }
                 e->framesLeft = frames;
                 i++;
-                __asm__("" : "+r"(i) : "r"(z0));
+                __asm__("" : "+r"(i) : "r"(z0)); /* DEBT(ORDER): keep the hoisted zero live across the loop increment */
                 frames <<= 3;
                 if (frames >= 0x80) {
                     frames = 0x80;
@@ -558,38 +596,38 @@ void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera
     if (alive == 0) {
         sub->hB0 |= work->params->completionFlags;
     } else {
-        u8 *env = D_006F2CE0;
-        u8 *unitMtx = ctx + 0x80;
+        /* Quadword loads preserve the order of the GS setup stores. */
+        u_long128 *env = (u_long128 *)&D_006F2CE0;
+        Vec4 *unitMtx = ctx->identity;
 
-        *(u64 *)(spr + 0x1000) = 0x70000005ULL;
-        *(u64 *)(spr + 0x1010) = 0x402DC00000008001ULL;
-        *(u64 *)(spr + 0x1018) = 0x0EEEEEEEULL;
-        *(u32 *)(spr + 0x1020) = 0x44;
-        *(u32 *)(spr + 0x1024) = 0;
-        *(u64 *)(spr + 0x1028) = 0x42ULL;
-        *(u_long128 *)(spr + 0x1030) = *(u_long128 *)(env + 0x60);
-        *(u_long128 *)(spr + 0x1040) = *(u_long128 *)(env + 0x30);
-        *(u64 *)(spr + 0x1050) = 0ULL;
-        *(u64 *)(spr + 0x1058) = 8ULL;
+        spr->setup.dma[0] = 0x70000005ULL;
+        spr->setup.gif[0] = 0x402DC00000008001ULL;
+        spr->setup.gif[1] = 0x0EEEEEEEULL;
+        spr->setup.alpha.value = 0x44;
+        spr->setup.alpha.high = 0;
+        spr->setup.alpha.reg = 0x42ULL;
+        spr->setup.test = env[offsetof(GsEnvPacket, test) / sizeof(*env)];
+        spr->setup.zbuf = env[offsetof(GsEnvPacket, zbuf) / sizeof(*env)];
+        spr->setup.clamp.data = 0ULL;
+        spr->setup.clamp.reg = 8ULL;
         func_002DA610(0, 0);
-        func_002DBA28(D_003F395C, DMA_SCRATCHPAD_CHAIN(spr + 0x1000));
+        func_002DBA28(D_003F395C, DMA_SCRATCHPAD_CHAIN(&spr->setup));
         func_002DA610(0, 0);
 
-        *(u64 *)(spr + 0x1100) = 0xA02DC00000008001ULL;
-        *(u64 *)(spr + 0x1108) = 0x0000412412412EULL;
-        func_002B56D8(ctx, camera, local);
+        spr->pieceTag.ul64[0] = 0xA02DC00000008001ULL;
+        spr->pieceTag.ul64[1] = 0x0000412412412EULL;
+        func_002B56D8(ctx->viewLocal, camera, local);
         op_unit_m(unitMtx);
 
         OP_MDC_BREAK_INIT_VU0(D_004F43A0, ctx);
         {
-            register u8 *p20 __asm__("$2") = spr + 0x20;
-            __asm__("" : "+r"(p20), "+r"(spr)); /* DEBT(ORDER): compute spr+0x20 before storing spr */
-            *(void *volatile *)(ctx + 0x240) = spr;
-            *(void *volatile *)(ctx + 0x244) = p20;
+            register Qword *cursor __asm__("$2") = &spr->buffers[0][2]; /* DEBT(REG): ee-gcc otherwise uses a0 for the packet cursor */
+            ctx->base = spr;
+            ctx->cursor = cursor;
             __asm__ volatile("" : "+r"(work)); /* DEBT(ORDER): place addiu $s0, $s5, 0x30 between 0x244 and 0x248 stores */
             e = work->pieces;
-            __asm__ volatile("" : "+r"(e));
-            *(volatile u32 *)(ctx + 0x248) = 0;
+            __asm__ volatile("" : "+r"(e)); /* DEBT(ORDER): form the first piece address before clearing bufferIndex */
+            ctx->bufferIndex = 0;
         }
 
         for (i = 0; i < work->count; i++, e++) {
@@ -603,16 +641,16 @@ void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera
             if (e->centroid[1] >= work->ground) {
                 e->verticalSpeed = -e->verticalSpeed;
             }
-            func_002B5348(ctx + 0x40, unitMtx, e->rotation, e->centroid);
-            func_002B56D8(ctx + 0x40, ctx, ctx + 0x40);
+            func_002B5348(ctx->viewPiece, unitMtx, e->rotation, e->centroid);
+            func_002B56D8(ctx->viewPiece, ctx->viewLocal, ctx->viewPiece);
             OP_MDC_BREAK_DRAW_PIECE(e, ctx, spr);
         }
-        D_006F2E60[1] += *(s32 *)(ctx + 0x200);
-        D_006F2E60[4] += *(s32 *)(ctx + 0x204);
+        D_006F2E60[1] += ctx->processed;
+        D_006F2E60[4] += ctx->pieces;
     }
 
     func_002DA610(0, 0);
-    func_002B39C0(0x1800);
+    func_002B39C0(sizeof(*spr));
 }
 
 void func_002A8460(OpWeaponTrail *l, int history, int subdivisions, int segments);
