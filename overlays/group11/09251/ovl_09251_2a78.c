@@ -312,7 +312,6 @@ retry:
             func_01B0CB78(a0p);
         }
         /* DEBT(ORDER): Keep s4 live across this scheduling point. */
-        __asm__ volatile("" : "+r"(s4));
 
         {
             s32 arg = D_01B00580_b;
@@ -335,7 +334,7 @@ retry:
             /* DEBT(ORDER): Keep ha1 live across this scheduling point. */
             s5->v.x = fm2000;
             /* DEBT(ORDER): Complete the store to s5->v.x before continuing setup. */
-            __asm__ volatile("" : "+r"(ha1) : "m"(s5->v.x));
+            __asm__ volatile("" : "+r"(s4), "+r"(ha1) : "m"(s5->v.x));
             p0 = (CharacterTransform *)(ha1 + 0x1B10);
             s5->v.z = fm1200;
             a0p = &msg;

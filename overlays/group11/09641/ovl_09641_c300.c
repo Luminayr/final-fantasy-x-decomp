@@ -536,11 +536,10 @@ static inline void do_case_92(void) {
     s4 = (VecObj *)(v1r + 20288);
     a0m = &m;
     v0r += 3952;
-    __asm__ volatile("" : "+r"(s4), "+r"(a0m), "+r"(v0r));
     m.a0 = s4;
     __asm__ volatile("" : : "m"(m.a0));
     s0 = a0m;
-    __asm__ volatile("" : "+r"(s0));
+    __asm__ volatile("" : "+r"(s4), "+r"(a0m), "+r"(v0r), "+r"(s0));
     a0m->a1 = (void *)v0r;
     func_01B13488(a0m);
     __asm__ volatile("");

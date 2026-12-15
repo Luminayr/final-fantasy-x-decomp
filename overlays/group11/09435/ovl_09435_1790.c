@@ -130,7 +130,6 @@ void func_01B01790(State9435_1790 *s1)
         register float *pvec2 __asm__("$23") = pvec2_0;
         float *pvec6;
         register float *pvec7 __asm__("$21");
-        __asm__("" : "+r"(pvec2));
         COPY_VEC4_B(pvec2, pvec1);
         {
             float d = ADD7(func_01B02F48(s2));
@@ -140,7 +139,7 @@ void func_01B01790(State9435_1790 *s1)
             vec6[0] = d;
             {
                 float one = 1.0f;
-                __asm__ volatile("" : "+f"(one));
+                __asm__ volatile("" : "+r"(pvec2), "+f"(one));
                 pvec6 = vec6;
                 vec6[1] = 0.0f;
                 {
@@ -313,7 +312,7 @@ void func_01B01790(State9435_1790 *s1)
                                 __asm__ volatile("" : "+f"(f1));
                                 a1 = p750;
                                 ten = 10.0f;
-                                __asm__ volatile("" : "+f"(ten));
+                                __asm__ volatile("" : "+f"(ten), "+r"(a1) :  : "memory");
                                 a2 = pvec6;
                                 __asm__ volatile("" : "+r"(a2));
                                 s1->v750[0] = f2;
@@ -332,7 +331,6 @@ void func_01B01790(State9435_1790 *s1)
                                 vec6[3] = f20;
                                 __asm__ volatile("" : : : "memory");
                                 a1 = p750;
-                                __asm__ volatile("" : "+r"(a1) : : "memory");
                                 a2 = pvec6;
                             do_6188:
                                 vec6[0] = 0.0f;

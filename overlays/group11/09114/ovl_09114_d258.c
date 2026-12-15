@@ -818,7 +818,7 @@ retry:
                     /* DEBT(ORDER): The five dependencies keep the index in v1 across scale and message setup. */
                     asm("" : "+r"(idx2));
                     asm("" : "+r"(idx2));
-                    asm("" : "+r"(idx2));
+                    asm("" : "+r"(idx2) : "r"(transform), "r"(particle));
                     asm("" : "+r"(idx2));
                     asm("" : "+r"(idx2) : "r"(transform), "r"(particle));
                     *(volatile float *)&scale->v.w = f025;
@@ -831,7 +831,6 @@ retry:
                 }
                 func_01B1C790(&m->particle);
                 /* DEBT(ORDER): Both barriers keep the transform and particle live past the constructor. */
-                asm("" : : "r"(transform), "r"(particle));
             }
             s8->stateFrames = 0;
             s8->state = 50;

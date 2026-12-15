@@ -697,13 +697,12 @@ again:
                     __asm__("" : "+r"(p4d40a), "+r"(p860));
                     p4d40a = (OrbitFollower *)((u8 *)p4d40a + 0x4D40);
                     /* DEBT(ORDER): Keep p4d40a live during pair creation. */
-                    __asm__("" : "+r"(p4d40a));
                     p860 = (u8 *)p860 + 0x0860;
                     __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling around p860. */
                     f0b = p4d40a->step;
                     p4d40b = (OrbitFollower *)0x01B00000;
                     /* DEBT(ORDER): Keep p4d40b live during pair creation. */
-                    __asm__ volatile("" : "+r"(p4d40b)); /* DEBT(ORDER): Preserve scheduling around a[1].p. */
+                    __asm__ volatile("" : "+r"(p4d40a), "+r"(p4d40b)); /* DEBT(ORDER): Preserve scheduling around a[1].p. */
                     a[1].p = pA88;
                     p4d40b = (OrbitFollower *)((u8 *)p4d40b + 0x4D40);
                     /* DEBT(ORDER): Keep p4d40b live during pair creation. */

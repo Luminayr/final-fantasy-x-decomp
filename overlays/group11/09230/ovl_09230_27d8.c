@@ -366,13 +366,12 @@ void func_01B027D8(Ctx27D8 *ctx)
           register u8 *v1_18e0c asm("$3") = OVL_HI;
           float f0_10;
           register float f1_05 asm("$f1");
-          asm("" : "+r"(v0_ac0), "+r"(v1_18e0c));
+          asm("" : "+r"(v0_ac0), "+r"(v1_18e0c) : "f"(f1_05), "r"(d17), "r"(d21), "r"(d23));
           f0_10 = 10.0f;
           v0_ac0 = v0_ac0 + 0xAC0;
           do {
             f1_05 = 0.5f;
             v1_18e0c = v1_18e0c + 0x18E0;
-            asm("" : "+r"(v1_18e0c) : "f"(f1_05), "r"(d17), "r"(d21), "r"(d23));
             *((u8 * volatile *) (&p_1c40->p50)) = v1_18e0c;
             asm __volatile__("" : : "m"(p_1c40->p50));
             v0_ac0 = v0_ac0 + 0x20;

@@ -428,7 +428,6 @@ tail:
 check_span:
             {
                 register int s __asm__("$3") = span;
-                __asm__("" : "+r"(s));
                 if (s >= 2)
                     goto last;
                 {
@@ -438,7 +437,7 @@ check_span:
                     CUR = q1;
                     {
                         int *lp = (int *)((u8 *)sz + off);
-                        __asm__("" : "+r"(lp));
+                        __asm__("" : "+r"(s), "+r"(lp));
                         left = *lp;
                     }
                 }
@@ -503,7 +502,6 @@ last:
         cz = center.z;
         sx *= pw;
         cy = center.y;
-        __asm__ volatile("" : "+f"(sx), "+f"(cy));
         sz *= pw;
         a0_o1 = out1;
         a1_ep = edgePtr;
@@ -511,7 +509,7 @@ last:
         cx += sx;
         faces = faces1;
         cz += sz;
-        __asm__ volatile("" : "+f"(cx), "+f"(cz), "+f"(cy), "+r"(faces));
+        __asm__ volatile("" : "+f"(sx), "+f"(cy), "+f"(cx), "+f"(cz), "+r"(faces));
         *((volatile float *)&edge.y) = cy;
         *((volatile float *)&edge.x) = cx;
         edge.z = cz;

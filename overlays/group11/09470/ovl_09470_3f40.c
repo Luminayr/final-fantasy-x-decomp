@@ -253,10 +253,9 @@ flush_cur_live:
             __asm__("" : "+r"(end_adj));
             {
                 u32 v_stat = 4;
-                register volatile u32 *r_stat __asm__("$2") = (volatile u32 *)0x1000E010;
                 volatile u32 *r_madr = (volatile u32 *)0x1000A010;
                 u32 v_madr = (u32)buf_start | 0x80000000U;
-                *r_stat = v_stat;
+                *((volatile u32 *)0x1000E010) = v_stat;
                 *r_madr = v_madr;
             }
             *(volatile u32 *)0x1000A020 = (u32)(cur - end_adj) >> 4;

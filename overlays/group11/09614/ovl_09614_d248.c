@@ -1216,7 +1216,6 @@ retry:
             register float x asm("$f1") = -10.0f;
             actor = D_01B00B84;
             /* DEBT(ORDER): Start the character ID load before materializing X. */
-            asm("" : "+r"(actor));
             /* DEBT(ORDER): Reserve v0 for the position after X so v1 loads the ID. */
             asm("" : "+f"(x) : : "$2");
             z = -60.0f;
@@ -1225,7 +1224,7 @@ retry:
             asm("" : "+r"(actor) : "r"(n), "f"(z));
             rotation = &D_01B051B0;
             /* DEBT(ORDER): Reuse v1 for the rotation after the ID load and before the vector stores. */
-            asm("" : "+r"(rotation) : "r"(actor) : "memory");
+            asm("" : "+r"(actor), "+r"(rotation) :  : "memory");
             n->vector[0] = x;
             n->vector[1] = 0.0f;
             n->vector[2] = z;
