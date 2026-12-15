@@ -607,16 +607,14 @@ static inline int init_ordered_packet(OpChain10 *pkt, int qwc, int prio)
     register int p __asm__("$3") = prio;
     /* DEBT(REG): The lower clamp updates the incoming priority in a2. */
     register int r_prio __asm__("$6") = prio;
-    /* DEBT(FAKE): Keep both priority copies live while setting the packet tag. */
     MMI_SQ_ZERO(0x0, pkt);
     pkt->tag = (qwc - 1) | 0x20000000;
-    /* DEBT(ORDER): Store the tag before clamping the bucket index. */
+    /* DEBT(ORDER): Keep both priority copies live until the packet tag has been stored. */
     __asm__ volatile("" : "+r"(p), "+r"(r_prio) :  : "memory");
     if (p <= 0) {
         r_prio = 0;
     }
     p = r_prio;
-    /* DEBT(FAKE): Preserve the separate lower and upper clamps. */
     return p;
 }
 

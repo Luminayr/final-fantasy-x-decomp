@@ -59,7 +59,6 @@ static inline void build_strip(Strip *s) {
     register u32 scale asm("$2");
     u32 c0, c1, c2;
 
-    /* DEBT(FAKE): keeps the colour reads off a separate copy of the strip pointer (retail s0) */
     p = s->backing;
     header = (TrailHeader *)p;
     p = (u8 *)(((u32)p + sizeof(TrailHeader) + 15) & ~15);
@@ -67,7 +66,7 @@ static inline void build_strip(Strip *s) {
     p += 10 * sizeof(P6Vec);
     primitive = (TrailPrim *)p;
     quad = (TrailQuad *)(primitive + 1);
-    /* DEBT(ORDER): Establish the quad cursor before writing blend alpha. */
+    /* DEBT(ORDER): Keep the strip pointer and quad cursor live before writing blend alpha. */
     __asm__("" : "+r"(sv), "+r"(quad));
     header->blend.b.alpha = 72;
     header->flag = 0;

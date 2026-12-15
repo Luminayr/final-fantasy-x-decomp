@@ -577,7 +577,6 @@ next_chr:
         func_01B0E5D0(&mA8);
         mAC = s0->p0;
         func_01B1A390(&mAC);
-        /* DEBT(FAKE): Keep p5310 live in a callee-saved register across cleanup. */
         break;
     }
     }

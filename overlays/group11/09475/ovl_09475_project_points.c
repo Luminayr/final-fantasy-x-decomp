@@ -1,7 +1,6 @@
 #include "point_projection.h"
 void func_01B019C0(float *matrix, float *src, float *dst, int n) {
     /* DEBT(REG): retail compares the hardware zero register as its first operand. */
-    /* DEBT(REG): Use the architectural zero register for the constant zero operand without loading an immediate. */
     register int zero __asm__("$0");
     VU0_LQC2(1, 0, matrix);
     VU0_LQC2(2, 16, matrix);
@@ -21,6 +20,5 @@ void func_01B019C0(float *matrix, float *src, float *dst, int n) {
         MIPS_ADDI(src, 16);
         /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for dst, 16. */
         MIPS_ADDI(dst, 16);
-        /* DEBT(FAKE): The empty template supplies zero without an instruction defining the output. */
     } while (zero != n);
 }

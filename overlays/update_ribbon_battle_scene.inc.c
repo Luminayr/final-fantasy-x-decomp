@@ -491,11 +491,9 @@ again:
             motion(leadActor, 1, 179);
             blend(leadActor, 0);
             for (i = 0; i < 4; i++) {
-                /* DEBT(FAKE): An extra use of i keeps gcc from reversing this loop into a count-down. */
                 call1_closeDraw(&w->a990[i]);
             }
             for (i = 0; i < 2; i++) {
-                /* DEBT(FAKE): Extra uses of i keep the loop counting up. */
                 call1_closeNode(&roots[i]);
                 call1_closeA(linksA[i]);
                 call1_closeB(linksB[i]);
@@ -772,13 +770,11 @@ again:
     case 55:
         {
             for (i = 0; i < 2; i++) {
-                /* DEBT(FAKE): An extra use of i keeps gcc from reversing this loop into a count-down. */
                 call1_unlinkTransform(w->pairTransforms[i]);
                 call1_stopEmitter(w->pairEmitters[i]);
             }
             if (!battleMode()) {
                 for (i = 0; i < 8; i++) {
-                    /* DEBT(FAKE): An extra use of i keeps gcc from reversing this loop into a count-down. */
                     call1_unlinkTransform(&w->burstTransforms[i]);
                     call1_stopEmitter(w->burstEmitters[i]);
                 }

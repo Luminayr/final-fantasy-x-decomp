@@ -2,7 +2,6 @@
 /* The transformation matrix is live in vf1 through vf4 on entry. */
 void func_01B00BE0(float *src, float *dst, int n, float *secondary, float *matrix) {
     /* DEBT(REG): retail compares the hardware zero register as its first operand. */
-    /* DEBT(REG): Use the architectural zero register for the constant zero operand without loading an immediate. */
     register int zero __asm__("$0");
     VU0_LQC2(9, 0, matrix);
     VU0_LQC2(10, 16, matrix);
@@ -24,6 +23,5 @@ void func_01B00BE0(float *src, float *dst, int n, float *secondary, float *matri
         MIPS_ADDI(dst, 16);
         /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for secondary, 16. */
         MIPS_ADDI(secondary, 16);
-        /* DEBT(FAKE): The empty template supplies zero without an instruction defining the output. */
     } while (zero != n);
 }

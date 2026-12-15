@@ -46,7 +46,6 @@ static __inline__ void submit(PacketWord *buffer, int count)
         /* DEBT(FAKE): MIPS_NOP explicitly selects the instruction at this position. */
         MIPS_NOP();
         busy &= 0x100;
-        /* DEBT(FAKE): The empty template supplies zero without an instruction defining the output. */
         buffer[1].b[0] = count;
     } while (zero != busy);
     /* DEBT(ORDER): Keep busy live across this point. */

@@ -321,13 +321,12 @@ void *RING_MESH_FUNCTION(const P2Wave *wv, const P2Ring *rg, const P2Texture *te
             /* DEBT(ORDER): the first three index stores precede the alpha ramp. */
             __asm__ volatile("");
             q = 128 - a4;
-            /* DEBT(FAKE): keeps the alpha ramp in its own register instead of folding it into the shift. */
             pr->normal[2] = n33;
             pr->normal[3] = n34;
             pr->vertex[2] = n33;
             pr->vertex[3] = n34;
             pr->normal[1] = n1;
-            /* DEBT(ORDER): the index stores finish before the alpha color is built. */
+            /* DEBT(ORDER): Finish the index stores and keep the alpha ramp separate from the shift. */
             __asm__ volatile("" : "+r"(q));
             {
                 register u64 al __asm__("$6"); /* DEBT(REG): the shifted alpha lives in $6 */

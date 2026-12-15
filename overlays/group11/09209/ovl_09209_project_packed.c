@@ -2,7 +2,6 @@
 /* The transformation matrix is live in vf1 through vf4 on entry. */
 void func_01B01548(short *src, float *dst, int unused, int count) {
     /* DEBT(REG): retail compares the hardware zero register as its first operand. */
-    /* DEBT(REG): Use the architectural zero register for the constant zero operand without loading an immediate. */
     register int zero __asm__("$0");
     int n = count;
     /* DEBT(REG): Keep one in $10 for the MMI_OP3V operands. */
@@ -35,6 +34,5 @@ void func_01B01548(short *src, float *dst, int unused, int count) {
         MIPS_ADDI(src, 6);
         /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for dst, 16. */
         MIPS_ADDI(dst, 16);
-        /* DEBT(FAKE): The empty template supplies zero without an instruction defining the output. */
     } while (zero != n);
 }

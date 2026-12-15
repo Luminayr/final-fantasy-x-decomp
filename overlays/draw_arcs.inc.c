@@ -88,7 +88,7 @@ static inline void load_angle(long angle, float *table)
     u_long128 packed;
     /* DEBT(REG): Keep sines in $4 for the MIPS_ADD operands. */
     register float *sines __asm__("$4") = table;
-    /* DEBT(FAKE): The empty template supplies x through the constrained inputs shifted. */
+    /* DEBT(FAKE): x reads the low word of shifted through their shared $2 pin. */
     x &= 0x3ffc;
     z = (x + 4096) & 0x3ffc;
     /* DEBT(FAKE): MIPS_ADD explicitly selects the instruction for x, x, sines. */
@@ -349,7 +349,6 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
             /* The empty retail marker preserves the sine table in a0. */
             VU0_OP_NR("nop");
             func_002B37A0();
-            /* DEBT(FAKE): The empty template supplies sines without an instruction defining the output. */
 #endif
             out = buf->cur;
             buf->last = out;

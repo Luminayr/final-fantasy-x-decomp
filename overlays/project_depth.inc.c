@@ -45,6 +45,5 @@ void PROJECT_DEPTH(float *matrix, float *src, float *dst, int count,
         MIPS_ADDI(secondary, 16);
         /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for depth, 4. */
         MIPS_ADDI(depth, 4);
-        /* DEBT(FAKE): The empty template supplies zero without an instruction defining the output. */
     } while (zero != n);
 }

@@ -319,8 +319,8 @@ void MsCameraProcess(void)
 
 float MsNearRag(float a, float b)
 {
-    /* DEBT(FAKE): register pins steer float allocation of the saved base and delta. */
     float base = a;
+    /* DEBT(REG): Keep the wrapped angle delta in f12 across both half-turn branches. */
     register float d __asm__("$f12");
     d = b - base;
     d -= (int)(d / 6.2831855f) * 6.2831855f;
