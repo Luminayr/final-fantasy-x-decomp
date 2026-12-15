@@ -152,6 +152,7 @@ static __inline__ DrawFrame *draw_frame(DrawFrame *frame)
 
 void func_01B02B28(Visitor *visitor)
 {
+    register u8 *r2_5_1 __asm__("$5");
     DrawFrame frame;
     Node *root = visitor->node;
     Node *node;
@@ -241,9 +242,9 @@ void func_01B02B28(Visitor *visitor)
                 do {
                     register s32 lo __asm__("$5") = D_00373080[j & 0x1F];
                     u8 *p = node->clut + ((j & 0xE0) << 2);
-                    register u8 *q __asm__("$5") = p + (lo << 2);
-                    __asm__("" : "+r"(q));
-                    q[3] = 0;
+                    r2_5_1 = p + (lo << 2);
+                    __asm__("" : "+r"(r2_5_1));
+                    r2_5_1[3] = 0;
                     zero_cnt++;
                     j++;
                 } while (j < 256);
@@ -371,7 +372,6 @@ void func_01B02B28(Visitor *visitor)
             {
                 unsigned long c6 = 6UL;
                 register u_long128 *t __asm__("$8");
-                register u8 *buf0 __asm__("$5");
                 unsigned long q08;
                 u8 *buf_end;
                 u_long128 q;
@@ -379,8 +379,8 @@ void func_01B02B28(Visitor *visitor)
                 __asm__ volatile("");
                 t = D_01B014C0;
                 __asm__("" : "+r"(spr) : "r"(t));
-                buf0 = spr->dma_buf[0];
-                __asm__("" : "+r"(buf0) : : "memory");
+                r2_5_1 = spr->dma_buf[0];
+                __asm__("" : "+r"(r2_5_1) : : "memory");
                 q08 = frame.ctx.q08;
                 __asm__("" : "+r"(spr) : "r"(q08));
                 buf_end = spr->dma_buf[1];
@@ -388,12 +388,12 @@ void func_01B02B28(Visitor *visitor)
                 q = *(volatile u_long128 *)t;
                 *(u8 *volatile *)&spr->buf_end = buf_end;
                 t--;
-                *(u8 *volatile *)&spr->cur = buf0;
+                *(u8 *volatile *)&spr->cur = r2_5_1;
                 *(volatile u_long128 *)&spr->gif_tag = q;
                 *(volatile unsigned long *)&spr->fog_tex0 = q08;
                 *(volatile unsigned long *)&spr->fog_reg = c6;
                 *(volatile u32 *)&spr->buf_toggle = 0;
-                *(u8 *volatile *)&spr->buf_start = buf0;
+                *(u8 *volatile *)&spr->buf_start = r2_5_1;
                 tbl = t;
             }
 

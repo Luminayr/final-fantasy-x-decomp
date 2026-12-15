@@ -977,18 +977,18 @@ retry:
             func_01B197B8(&m->component);
             {
                 /* DEBT(REG): Keep transform 6 in a1 through the activation store. */
-                register ComponentTransformNode *slotTransform asm("$5") = xf6;
                 /* DEBT(REG): Reuse a0 for slot 4 before passing the message address. */
                 register AnimationNode *node asm("$4") = &D_01B065D0;
                 AnimationPrograms *programs = D_01B1EB7C;
+                r_5_1 = xf6;
                 /* DEBT(ORDER): Prepare the transform address before finishing the slot address. */
-                asm("" : "+r"(programs) : "r"(slotTransform));
+                asm("" : "+r"(programs) : "r"(r_5_1));
                 /* DEBT(ORDER): Write the object before the transform and program index. */
                 ((volatile AnimationNodeInit *)&m60.particle)->object = node;
                 m60.particle.resource = programs;
-                ((volatile AnimationNodeInit *)&m60.particle)->transform = slotTransform;
+                ((volatile AnimationNodeInit *)&m60.particle)->transform = r_5_1;
                 ((volatile AnimationNodeInit *)&m->particle)->index = 3;
-                slotTransform->state = 1;
+                r_5_1->state = 1;
                 m->particle.data = eb50;
                 m->particle.parent = &D_01B00FB0;
             }
@@ -1039,11 +1039,11 @@ retry:
                 register P6RotNode30 *angle asm("$6") = &D_01B05150_c52b;
                 /* DEBT(REG): Reuse v0 for the scale address after storing the quarter turn. */
                 /* DEBT(REG): Materialize the quarter turn in v0 for the X rotation store. */
-                register s32 qturn asm("$2") = 0x4000;
+                d2 = 0x4000;
                 /* DEBT(REG): Keep the scale initialization message in a0 during the rotation stores. */
                 arg62b = m;
 
-                angle->v.x = qturn;
+                angle->v.x = d2;
                 /* DEBT(ORDER): Block v1 before the Y zero store so v0 forms the scale address in place. */
                 asm("" : "+m"(angle->v.y) : "r"(arg62b) : "$3");
                 *(volatile s32 *)&angle->v.y = 0;

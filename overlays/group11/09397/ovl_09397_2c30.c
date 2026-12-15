@@ -29,9 +29,9 @@ void func_01B02C30(void *task)
     remaining = effect->framesRemaining;
     if (remaining > 0) {
         /* DEBT(REG): Keep next in $2 for the assignment to effect->framesRemaining. */
-        register int next __asm__("$2") = remaining - 1;
-        effect->framesRemaining = next;
-        remaining = next;
+        durationAtCall = remaining - 1;
+        effect->framesRemaining = durationAtCall;
+        remaining = durationAtCall;
     }
 
     duration = 80;

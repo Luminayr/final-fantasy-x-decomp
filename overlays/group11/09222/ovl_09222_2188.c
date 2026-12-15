@@ -55,6 +55,7 @@ extern void func_01B0E6E8(void *);
 
 void func_01B02188(u8 *s1)
 {
+    register void *r2_4_1 __asm__("$4");
     register void *r_2_1 __asm__("$2");
     register u32 hv0 __asm__("$2");
     u32 r_5_1;
@@ -90,16 +91,16 @@ void func_01B02188(u8 *s1)
     u8 *volatile p2b0;
 
     {
-        register Param *a0m __asm__("$4") = p;
+        r2_4_1 = p;
         p160 = s1 + 0x160;
         p2f0 = s1 + 0x2F0;
         p320 = s1 + 0x320;
         p130 = s1 + 0x130;
         p350 = s1 + 0x350;
-        __asm__("" : "+r"(a0m) : "r"(p160), "r"(p2f0), "r"(p320), "r"(p130), "r"(p350) : "lo");
+        __asm__("" : "+r"(r2_4_1) : "r"(p160), "r"(p2f0), "r"(p320), "r"(p130), "r"(p350) : "lo");
         p->p[1] = D_01B007F8;
         u.s10.u10.p[0] = part_ptr;
-        func_01B06D88(a0m);
+        func_01B06D88(r2_4_1);
     }
 
     {
@@ -269,12 +270,11 @@ void func_01B02188(u8 *s1)
     {
         u8 *v0p = s1 + 0x500;
         float f2 = 0.63f;
-        register u8 *v1p __asm__("$3");
         Param *a0m;
         register float f1 __asm__("$f1");
         __asm__ volatile("" : "+r"(v0p), "+f"(f2));
         u.s10.u10.p[0] = v0p;
-        v1p = s1 + 0x824;
+        r_3_1 = s1 + 0x824;
         v0p = p550;
         a0m = p;
         f1 = 3.0f;
@@ -283,7 +283,7 @@ void func_01B02188(u8 *s1)
         u.s10.u10.p[2] = v0p;
         p->f[4] = f2;
         p->f[6] = f1;
-        u.s10.u10.p[7] = v1p;
+        u.s10.u10.p[7] = r_3_1;
         u.s10.u10.w[5] = 0;
         func_01B082E0(a0m);
     }
@@ -332,9 +332,9 @@ void func_01B02188(u8 *s1)
     }
 
     {
-        register u8 *a0b __asm__("$4") = p2b0;
+        r2_4_1 = p2b0;
         r_2_1 = D_01B007E0;
-        u.s10.u10.p[1] = a0b;
+        u.s10.u10.p[1] = r2_4_1;
         u.s10.u10.p[0] = r_2_1;
         func_01B0E6E8(p);
     }
@@ -377,10 +377,10 @@ void func_01B02188(u8 *s1)
 
         {
             void *v0c = D_01B00410_c;
-            register void *a0f __asm__("$4") = D_01B007F8_i;
             s32 v1c;
-            __asm__ volatile("" : "+r"(v0c), "+r"(a0f));
-            p->p[1] = a0f;
+            r2_4_1 = D_01B007F8_i;
+            __asm__ volatile("" : "+r"(v0c), "+r"(r2_4_1));
+            p->p[1] = r2_4_1;
             v1c = 2;
             u.s10.u10.p[2] = p160;
             a0m = p;

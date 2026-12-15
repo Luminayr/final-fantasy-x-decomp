@@ -292,12 +292,12 @@ case10_body:
                     func_01B03EE0(a0);
                 }
                 {
-                    register u32 hv1 __asm__("$3") = 0x01B00000;
                     Word *a0;
                     u32 p1000;
+                    hv1b = 0x01B00000;
                     a0 = &packet[0];
-                    __asm__ volatile("" : "+r"(hv1), "+r"(a0));
-                    p1000 = hv1 + 0x1000;
+                    __asm__ volatile("" : "+r"(hv1b), "+r"(a0));
+                    p1000 = hv1b + 0x1000;
                     packet[2].ptr = p4;
                     v1c = -0x71C;
                     packet[0].ptr = (void *)p1000;

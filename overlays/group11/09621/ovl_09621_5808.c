@@ -592,7 +592,6 @@ again:
                 register float f1 __asm__("$f0") = 1.0f;
                 float f4 = 4.0f;
                 void *tgt_p;
-                register float f30 __asm__("$f0");
                 r_f1_1 = 8.0f;
                 __asm__("" : "+f"(f1), "+f"(f4), "+f"(r_f1_1) : : "memory");
                 p->pulse.initialGain = f1;
@@ -603,12 +602,12 @@ again:
                 p->pulse.initialX = f4;
                 *(volatile float *)&p->pulse.finalX = r_f1_1;
                 __asm__("" : "=m"(*(u8 *)&a.pulse.finalGain) : "f"(f1), "m"(p->pulse.finalX) : "memory");
-                f30 = 30.0f;
-                __asm__("" : "+f"(f30) : : "memory");
+                f35 = 30.0f;
+                __asm__("" : "+f"(f35) : : "memory");
                 a.pulse.finalGain = 0.0f;
                 __asm__("" : "+r"(tgt_p) : "m"(a.pulse.finalGain));
                 a.pulse.target = tgt_p;
-                p->pulse.duration = f30;
+                p->pulse.duration = f35;
                 a.pulse.flags = 0;
             }
             func_01B0B758(&a.pulse);
@@ -711,12 +710,12 @@ again:
         w->target.offset[2] = w->base;
         w->speed *= 0.98f;
         if (w->delay <= 0) {
-            register float f600 __asm__("$f1") = 600.0f;
             float f95 = 0.95f;
+            r_f1_1 = 600.0f;
             r_2_1 = &w->camera;
             p100 = &a;
             a.depth.object = r_2_1;
-            p100->depth.depth = f600;
+            p100->depth.depth = r_f1_1;
             p100->depth.rate = f95;
             a.depth.mode = 0;
             func_01B0C1C0(p100);
@@ -844,7 +843,6 @@ again:
             s32 a1v;
             float fm80;
             register s32 a2v __asm__("$2");
-            register float fm200 __asm__("$f1");
             void *act;
             register Args *a0p __asm__("$4");
             w->focus.value[0] = 0.0f;
@@ -855,9 +853,9 @@ again:
             f35 = w->focus.value[0];
             __asm__ volatile("" : "=r"(a0p) : "f"(f35));
             a0p = p;
-            __asm__ volatile("" : "=f"(fm200) : "r"(a0p));
-            fm200 = -200.0f;
-            __asm__ volatile("" : "=r"(act) : "f"(fm200));
+            __asm__ volatile("" : "=f"(r_f1_1) : "r"(a0p));
+            r_f1_1 = -200.0f;
+            __asm__ volatile("" : "=r"(act) : "f"(r_f1_1));
             act = w->actor;
             __asm__("" : "+r"(act) : : "memory");
             *(volatile s32 *)&w->cameraRotation.angles[1] = a1v;
@@ -866,7 +864,7 @@ again:
             *(volatile float *)&w->focus.value[2] = 0.0f;
             *(volatile float *)&w->eye.offset[1] = fm80;
             *(volatile float *)&w->target.offset[1] = f35;
-            w->target.offset[2] = fm200;
+            w->target.offset[2] = r_f1_1;
             a.word.object = act;
             *(volatile float *)&w->focus.value[1] = fm80;
             *(volatile float *)&w->eye.offset[0] = f35;

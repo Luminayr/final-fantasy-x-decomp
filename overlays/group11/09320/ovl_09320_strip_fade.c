@@ -25,7 +25,7 @@ void func_01B00E58(int horizontalJitter, int verticalJitter, int maxHeight,
     /* DEBT(REG): Hold the upper screen bound in $16 for strip clipping. */
     register int screenTop __asm__("$16");
     /* DEBT(REG): Keep the final blit’s lower Y in $9 when writing the bottom-right vertex. */
-    register int bottomEdge __asm__("$9");
+    int bottomEdge;
     int textureWidth;
     u64 restoredTest;
     s32 info;
@@ -177,7 +177,6 @@ void func_01B00E58(int horizontalJitter, int verticalJitter, int maxHeight,
         int spread;
         int row, height, top;
         /* DEBT(REG): Keep the middle screen Y in $9 until both center vertices are written. */
-        register int mid __asm__("$9");
         int v0;
         int v2;
         /* DEBT(REG): Keep halfHeight in $2 while computing the middle screen and texture coordinates. */
@@ -206,7 +205,7 @@ void func_01B00E58(int horizontalJitter, int verticalJitter, int maxHeight,
         halfHeight = height / 2;
         top = ((row - upperDisplacement) << 4) - 8;
         middleBase = halfHeight + 0x730;
-        mid = ((row + middleBase) << 4) - 8;
+        bottomEdge = ((row + middleBase) << 4) - 8;
         v1 = (row + halfHeight) << 4;
         p->w[0] = 0;
         p->w[1] = v0;
@@ -221,22 +220,22 @@ void func_01B00E58(int horizontalJitter, int verticalJitter, int maxHeight,
         p->w[0] = 0;
         p->w[1] = v1;
         p += 2;
-        setWords(p, left, mid, 0, 0);
+        setWords(p, left, bottomEdge, 0, 0);
         p++;
         p->w[0] = textureWidth;
         p->w[1] = v1;
         p += 2;
-        setWords(p, right, mid, 0, 0);
+        setWords(p, right, bottomEdge, 0, 0);
         p += 2;
         p->w[0] = 0;
         p->w[1] = v1;
         p += 2;
-        setWords(p, left, mid, 0, 0);
+        setWords(p, left, bottomEdge, 0, 0);
         p++;
         p->w[0] = textureWidth;
         p->w[1] = v1;
         p += 2;
-        setWords(p, right, mid, 0, 0);
+        setWords(p, right, bottomEdge, 0, 0);
         p++;
         p->w[0] = 0;
         p->w[1] = v2;

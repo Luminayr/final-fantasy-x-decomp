@@ -47,6 +47,8 @@ extern void func_01B035E8(void *, void *, void *);
 extern void func_01B0F1F0(void *);
 
 void func_01B03760(TaskArg3760 *a0) {
+    register void *r2_2_1 __asm__("$2");
+    register float r2_f1_1 __asm__("$f1");
     register void *r_3_1 __asm__("$3");
     u8 *r_16_1;
     register u8 *t6c0 __asm__("$3");
@@ -152,10 +154,10 @@ loop:
             }
 
             {
-                register u8 *t730 __asm__("$2") = fp + 0x730;
+                r2_2_1 = fp + 0x730;
                 t6c0 = fp + 0x20;
-                __asm__("" : "+r"(t730), "+r"(t6c0) : "m"(a10.p[0]));
-                p730 = t730;
+                __asm__("" : "+r"(r2_2_1), "+r"(t6c0) : "m"(a10.p[0]));
+                p730 = r2_2_1;
                 *(float *)(fp + 0x66C) = 1.0f;
                 __asm__ volatile("");
                 p20 = t6c0;
@@ -455,7 +457,6 @@ loop:
                 void *p00;
                 float f12;
                 register float f5 __asm__("$f2");
-                register float f1 __asm__("$f1");
                 *(volatile float *)(fp + 0x754) = 0.0f;
                 __asm__ volatile("");
                 p00 = D_01B00A68;
@@ -470,11 +471,11 @@ loop:
                 f5 = 5.0f;
                 __asm__ volatile("" : "+r"(s1), "+f"(f5));
                 s3 = fp + 0xAB0;
-                f1 = 1.0f;
-                __asm__ volatile("" : "+r"(s3), "+f"(f1));
+                r2_f1_1 = 1.0f;
+                __asm__ volatile("" : "+r"(s3), "+f"(r2_f1_1));
                 *(float *)&((float *)p)[4] = f12;
                 *(float *)&((float *)p)[3] = f5;
-                *(float *)&((float *)p)[5] = f1;
+                *(float *)&((float *)p)[5] = r2_f1_1;
                 {
                     float f20 = 20.0f;
                     __asm__ volatile("" : "+f"(f20));
@@ -497,11 +498,11 @@ loop:
             {
                 void *d640 = D_01B00640;
                 void *v1 = D_01B00A28;
-                register void *v0 __asm__("$2") = D_01B00800;
                 void *k2;
+                r2_2_1 = D_01B00800;
                 p[1] = v1;
                 k2 = (void *)2;
-                *(volatile void **)&p[2] = v0;
+                *(volatile void **)&p[2] = r2_2_1;
                 a10.p[3] = s2;
                 a10.p[4] = d640;
                 *(volatile void **)&p[5] = k2;
@@ -527,13 +528,12 @@ loop:
         {
             u8 *v0 = D_01B00AB0;
             float f1 = 1.0f;
-            register float f02 __asm__("$f1");
             float *p;
-            f02 = 0.02f;
-            __asm__ volatile("" : "+f"(f02));
+            r2_f1_1 = 0.02f;
+            __asm__ volatile("" : "+f"(r2_f1_1));
             a10.m8b.p00 = v0;
             p = (float *)a10.p;
-            *(volatile float *)&p[2] = f02;
+            *(volatile float *)&p[2] = r2_f1_1;
             *(volatile float *)&p[3] = f1;
             *(volatile float *)(v0 + 0x6C) = f1;
             *(volatile float *)(v0 + 0x68) = f1;

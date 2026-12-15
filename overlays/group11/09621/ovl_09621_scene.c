@@ -161,6 +161,7 @@ static __inline__ void start_effect(SceneAnimationInit *f, SceneAnimationInit *e
 
 void func_01B07890(Task *task)
 {
+    register void *r2_4_1 __asm__("$4");
     Vec v;
     Args a;
     void *release0, *release1, *release2, *release3, *release4, *release5, *release6, *release7, *release8,
@@ -207,9 +208,8 @@ again:
         q = &a.attach.command;
         {
             /* DEBT(REG): Build the transform address in a0 before passing the message. */
-            register void *node asm("$4");
-            node = &w->transforms[0];
-            a.attach.command.object = node;
+            r2_4_1 = &w->transforms[0];
+            a.attach.command.object = r2_4_1;
             a.attach.command.position = &w->positionNode;
             w->rotation.angles[0] = x;
             w->rotation.angles[1] = y;
@@ -294,17 +294,16 @@ again:
 
         {
             /* DEBT(REG): Pass the ramp in a0 while s0 remains the base for the duration store. */
-            register Args *rampArgs asm("$4");
             /* DEBT(ORDER): Form the actor address before storing the initial ramp value. */
             asm volatile("" : : "r"(&w->actor));
             p->ramp.value = 1.0f;
-            asm volatile("" : "+r"(rampArgs));
+            asm volatile("" : "+r"(r2_4_1));
             /* DEBT(ORDER): Finish the object store before copying the argument pointer. */
             a.ramp.object = &w->actor;
             /* DEBT(ORDER): Set up a0 before the duration store in the call delay slot. */
-            rampArgs = p;
+            r2_4_1 = p;
             p->ramp.duration = 10;
-            func_01B0D840(rampArgs);
+            func_01B0D840(r2_4_1);
         }
         w->baseA = w->actorScale.value[3];
         w->baseB = w->scale.value[3];

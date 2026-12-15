@@ -85,6 +85,8 @@ static inline void section(Vec *delta, Vec *side, const Vec *next, const Vec *pr
 
 void func_01B1F7D8(TrailEffect *e)
 {
+    register void *r2_3_1 __asm__("$3");
+    register void *r2_4_1 __asm__("$4");
     float c100;
     register Vec *c_inc __asm__("$4");
     register Vec *v1 __asm__("$5");
@@ -255,9 +257,7 @@ void func_01B1F7D8(TrailEffect *e)
         Vec *olderPtr;
         {
             register Vec *dp __asm__("$2") = &delta;
-            register int *sz __asm__("$4");
             Draw *drp;
-            register Vec *ep __asm__("$3");
             register Vec *sp_ __asm__("$5");
             register Vec *op __asm__("$7");
             register Vec *f_delta __asm__("$17");
@@ -267,16 +267,16 @@ void func_01B1F7D8(TrailEffect *e)
             np = &next;
             __asm__ volatile("" : "+r"(dp), "+r"(np));
             deltaPtr = dp;
-            sz = counts;
+            r2_4_1 = counts;
             drp = &draw;
-            __asm__ volatile("" : "+r"(sz), "+r"(drp));
+            __asm__ volatile("" : "+r"(r2_4_1), "+r"(drp));
             nextPtr = np;
             drawPtr = drp;
             __asm__ volatile("" : : "r"(drp));
-            ep = &edge;
-            __asm__ volatile("" : "+r"(ep));
-            sizes = sz;
-            sz0 = sz;
+            r2_3_1 = &edge;
+            __asm__ volatile("" : "+r"(r2_3_1));
+            sizes = r2_4_1;
+            sz0 = r2_4_1;
             __asm__ volatile("" : "+r"(sz0));
             sp_ = &side;
             r_6_2 = &center;
@@ -287,8 +287,8 @@ void func_01B1F7D8(TrailEffect *e)
                 register int spn __asm__("$4");
                 c_inc = CUR;
                 __asm__ volatile("" : "+r"(sp_), "+r"(r_6_2), "+r"(op), "+r"(c_inc));
-                edgePtr = ep;
-                f_edge = ep;
+                edgePtr = r2_3_1;
+                f_edge = r2_3_1;
                 __asm__ volatile("" : "+r"(f_edge));
                 sidePtr = sp_;
                 z0 = 0;
@@ -527,7 +527,6 @@ last:
         s8 m1 = -1;
         register u8 mat asm("$7");
         u32 ctx;
-        register void *wp asm("$3");
         void *pkt;
         register void *lp asm("$7");
         Draw *dp;
@@ -538,13 +537,12 @@ last:
         mat = 0x44;
         __asm__ volatile("" : "+r"(mask), "+r"(va), "+r"(mat));
         {
-            register OmdH *hp asm("$4");
             ctx = *(volatile u32 *)&D_00303550;
             *((volatile u32 *)&draw.flags) = va;
             *((volatile u8 *)&draw.material) = mat;
             *((volatile u32 *)&draw.color) = mask;
-            hp = h;
-            wp = &world;
+            r2_4_1 = h;
+            r2_3_1 = &world;
             pkt = *(void * volatile *)&D_01B00048;
             r_6_3 = verts;
             lp = &view;
@@ -553,20 +551,20 @@ last:
             *((Vec * volatile *)&draw.vertices) = r_6_3;
             *((volatile u32 *)&draw.context) = ctx;
             *((void * volatile *)&draw.light) = lp;
-            *((void * volatile *)&draw.projection[3]) = wp;
+            *((void * volatile *)&draw.projection[3]) = r2_3_1;
             *((void * volatile *)&draw.packet) = pkt;
             *((volatile u32 *)&draw.zero1C) = 0;
             *((void * volatile *)&draw.normals) = 0;
             *((volatile u32 *)&draw.zeroC) = 0;
             *((volatile unsigned long *)&draw.offset) = 0;
             *((volatile u32 *)&draw.zero40) = 0;
-            *((void * volatile *)&draw.projection[0]) = wp;
+            *((void * volatile *)&draw.projection[0]) = r2_3_1;
             *((void * volatile *)&draw.override) = 0;
-            __asm__ volatile("" : "+r"(wp) : "m"(draw.override));
-            draw.projection[2] = wp;
-            draw.projection[1] = wp;
+            __asm__ volatile("" : "+r"(r2_3_1) : "m"(draw.override));
+            draw.projection[2] = r2_3_1;
+            draw.projection[1] = r2_3_1;
             {
-                register void *ret asm("$2") = (void *)op1_md_draw((int)hp, (struct OpMdDrawReq *)dp);
+                register void *ret asm("$2") = (void *)op1_md_draw((int)r2_4_1, (struct OpMdDrawReq *)dp);
                 register u32 d3 asm("$3"), d5 asm("$5"), d6 asm("$6"), d7 asm("$7");
                 __asm__ volatile("" : "=r"(d3), "=r"(d5), "=r"(d6), "=r"(d7), "+r"(ret));
                 D_01B00048 = ret;

@@ -1289,8 +1289,8 @@ retry:
                 func_01B18230(&command->link);
                 {
                     /* DEBT(REG): Use v0 for activation before loading the animation data address. */
-                    register int flag asm("$2") = 1;
-                    transform->state = flag;
+                    r_2_1 = 1;
+                    transform->state = r_2_1;
                 }
                 m60.h.particle.resource = D_01B1D5EC;
                 m60.h.particle.object = &D_01B061D0[5 + i];

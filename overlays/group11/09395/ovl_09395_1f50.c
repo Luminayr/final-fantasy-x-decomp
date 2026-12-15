@@ -57,6 +57,7 @@ static __inline__ void build_control_points(int count, float *output, void *poin
 
 int func_01B01F50(Slot80 *obj)
 {
+    register void *r2_2_1 __asm__("$2");
     int index = obj - D_01B00C90;
     register int scalar_offset = index * 4;
 
@@ -100,19 +101,18 @@ int func_01B01F50(Slot80 *obj)
         points = (u8 *)D_01B01110 + matrix_offset;
         {
             /* DEBT(REG): Keep handle in $2 to avoid an extra move. */
-            register void *handle __asm__("$2");
             ParticleGlobals *globals;
             EffectResources *page;
             /* DEBT(REG): Keep cfg in $5 to avoid an extra move. */
             register HeapCfg *cfg __asm__("$5");
             void *environment;
             PppPdt **args;
-            handle = MsGetChrHandle(target);
+            r2_2_1 = MsGetChrHandle(target);
             globals = PARTICLE_GLOBALS;
             page = EFFECT_RESOURCES;
-            /* DEBT(ORDER): Keep handle, actor_position live across this instruction boundary. */
-            __asm__("" : : "r"(handle), "r"(actor_position));
-            actor = handle;
+            /* DEBT(ORDER): Keep r2_2_1, actor_position live across this instruction boundary. */
+            __asm__("" : : "r"(r2_2_1), "r"(actor_position));
+            actor = r2_2_1;
             /* DEBT(ORDER): Keep curve live across this instruction boundary. */
             __asm__ volatile("" : "+r"(curve));
             cfg = page->config;
@@ -124,16 +124,15 @@ int func_01B01F50(Slot80 *obj)
         Ch_OptposGet(actor, 16, actor_position);
         {
             /* DEBT(REG): Keep page in $2 to avoid an extra move. */
-            register EffectResources *page __asm__("$2");
             /* DEBT(REG): Keep unit in $2 to avoid an extra move. */
             register int unit __asm__("$2");
             /* DEBT(ORDER): Keep vector_offset, obj->pose.angles[0] live across the preceding stores. */
             __asm__("" : "+r"(vector_offset) : "m"(obj->pose.angles[0]));
             /* DEBT(ORDER): Preserve the original memory access order during initialization. */
             ((volatile Slot80 *)obj)->pose.angles[0] = 0;
-            page = EFFECT_RESOURCES;
+            r2_2_1 = EFFECT_RESOURCES;
             /* DEBT(ORDER): Preserve the original memory access order during initialization. */
-            scale = ((volatile EffectResources *)page)->scale;
+            scale = ((volatile EffectResources *)r2_2_1)->scale;
             unit = 1;
             position = (float *)(vector_offset + (int)positions);
             /* DEBT(ORDER): Keep position live across this instruction boundary. */

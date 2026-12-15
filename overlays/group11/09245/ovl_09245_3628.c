@@ -161,6 +161,7 @@ typedef union {
 
 void func_01B03628(Ovl09245Arg3628 *arg)
 {
+    register void *r2_7_1 __asm__("$7");
     register s32 flag __asm__("$6");
     register u8 *a68 __asm__("$3");
     register u8 *r_17_1 __asm__("$17");
@@ -517,12 +518,12 @@ retry:
                     }
 
                     {
-                        register void *e3bc __asm__("$7") = D_01B0E3BC;
                         s32 one;
                         u8 *e390;
                         void **a0;
+                        r2_7_1 = D_01B0E3BC;
                         a68 = D_01B00A68;
-                        __asm__ volatile("" : "+r"(e3bc), "+r"(a68));
+                        __asm__ volatile("" : "+r"(r2_7_1), "+r"(a68));
                         one = 1;
                         *(u8 volatile *)&p1860->b14C = one;
                         e390 = D_01B0E390;
@@ -533,7 +534,7 @@ retry:
                         a0 = cmd;
                         __asm__ volatile("" : "+r"(a0));
                         st.s10.u10.p[2] = p1860;
-                        st.s10.u10.p[3] = e3bc;
+                        st.s10.u10.p[3] = r2_7_1;
                         cmd[4] = e390;
                         cmd[5] = (void *)flag;
                         func_01B0BFD0(a0);
@@ -559,11 +560,10 @@ retry:
                     }
                 }
                 {
-                    register u8 *a3 __asm__("$7");
                     register Ovl09245Table *a2 __asm__("$6");
-                    __asm__("" : "=r"(a3) : "0"(p1120));
+                    __asm__("" : "=r"(r2_7_1) : "0"(p1120));
                     a2 = pA90;
-                    func_01B03308(D_01B020E8, ctx->p1C, a2, a3);
+                    func_01B03308(D_01B020E8, ctx->p1C, a2, r2_7_1);
                 }
                 func_001B6210(D_01B00680, 0);
             } else {

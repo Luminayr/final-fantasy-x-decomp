@@ -141,6 +141,7 @@ extern int func_001CE050(s32, s32);
 extern void func_001AAC18(float, float);
 
 void ovl_09645_01b06780(Arg6780 *arg0) {
+    register void *r2_3_1 __asm__("$3");
     union {
         void *p[10];
         MsgFade6780 mf;
@@ -166,9 +167,9 @@ void ovl_09645_01b06780(Arg6780 *arg0) {
             func_001B6210(g_sym_0740, 0);
 
             {
-                register u8 *p26e0 __asm__("$3") = g_sym_26e0;
+                r2_3_1 = g_sym_26e0;
                 msg.p[0] = p2830;
-                msg.p[1] = p26e0;
+                msg.p[1] = r2_3_1;
                 fn_01b0a058(&msg);
             }
 
@@ -177,12 +178,12 @@ void ovl_09645_01b06780(Arg6780 *arg0) {
             fn_01b0fef0(&msg);
 
             {
-                register void *p180 __asm__("$3") = fp->f180;
                 u8 *p1d50 = g_sym_1d50;
                 u8 *p0860 = g_sym_0860;
                 register u8 *p0890 __asm__("$19") = g_sym_0890;
                 void **m = &msg.p[4];
-                msg.p[4] = p180;
+                r2_3_1 = fp->f180;
+                msg.p[4] = r2_3_1;
                 fp->f2F0 = 0;
                 fp->f2F4 = 0;
                 fp->f2F8 = 0;
