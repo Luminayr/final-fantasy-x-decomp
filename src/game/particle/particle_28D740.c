@@ -104,7 +104,6 @@ void func_0028DA50(ScriptWork *base, void *msg, T6_PrEnt *ctx)
     func_002DCE38(base->m50, D_006A3A70, base->m50);
 }
 
-extern u8 *func_002CBCC0(void *, void *, s32, u32);
 
 #define PARTICLE_MODEL_FLAGS(result, options, model) { \
     result = 0; \

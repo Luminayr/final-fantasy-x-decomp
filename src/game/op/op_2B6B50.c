@@ -627,7 +627,7 @@ u8 *op1_mdc_draw(MdcHdr *mdc, OpMdDrawReq *req, void *m2, void *m3, void *m4)
     for (; i > 0; i--, e++) {
         func_002B56D8(m80, m2, e->mat);
         func_002B56D8(m40, m0, m80);
-        func_002C9B78(e->pkt, req);
+        func_002C9B78(mdcModel(e), req);
     }
     req->matrix = saved_20;
     req->localMatrix = saved_2C;
@@ -660,7 +660,7 @@ int func_002B7CE8(MdcHdr *mdc, OpMdDrawReq *req, void *m2, void *m3, void *m4, c
         func_002B56D8(m80, m2, e->mat);
         func_002B56D8(m40, m0, m80);
         func_002B56D8(m80, m6, e->mat);
-        func_002CA930((OmdH *)e->pkt, req, envTex, f);
+        func_002CA930(mdcModel(e), req, envTex, f);
     }
     req->matrix = saved_20;
     req->localMatrix = saved_2C;
@@ -680,8 +680,7 @@ int func_002B7E18(MdcHdr *mdc)
         int stride = sizeof(MdcTriangle);
 
         do {
-            u8 *md = e->pkt;
-            MdcTriangleGroup *p = (MdcTriangleGroup *)((OmdH *)md)->prim;
+            MdcTriangleGroup *p = (MdcTriangleGroup *)mdcModel(e)->prim;
             register int tag __asm__("$3"); /* DEBT(REG): test the primitive type through v1 */
 
             e++;
@@ -908,10 +907,10 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
     register u32 keepS1 __asm__("$17");
     register OmdH *omd __asm__("$18");
     register u8 *spr2 __asm__("$19");
-    register u8 *vtxBuf __asm__("$20");
+    u8 *vtxBuf;
     register u8 *spr __asm__("$21");
     register OpMdDrawReq *reqBuf __asm__("$22");
-    register u8 *normBuf __asm__("$23");
+    register u8 *normBuf __asm__("$23"); /* DEBT(REG): keep the normal buffer in s7 so vertices use s4. */
     s32 count;
     OmdPrimH *prim;
     register u32 keepS0 __asm__("$16");
@@ -3211,7 +3210,7 @@ next_prim:
     return MODEL_RENDER(spr)->request.packet + 0x40;
 }
 
-u8 *func_002C9B78(void *omdArg, OpMdDrawReq *reqArg)
+u8 *func_002C9B78(OmdH *omdArg, OpMdDrawReq *reqArg)
 {
     u32 stackPad[8]; /* DEBT(PADDING): preserve original 0xC0 stack frame */
     register OmdH *omd __asm__("$16");
@@ -3548,7 +3547,7 @@ typedef struct {
 /* DEBT(CAST): a separate local pointer changes scheduling of the DMA setup. */
 #define MODEL_GS(spr) ((ModelGsScratch *)(spr))
 
-u8 *func_002CBCC0(void *omdArg, void *reqArg, s32 zValArg, u32 alphaRegArg)
+u8 *func_002CBCC0(OmdH *omdArg, OpMdDrawReq *reqArg, s32 zValArg, u32 alphaRegArg)
 {
     register OmdH *omd __asm__("$16");
     register s32 zVal __asm__("$17");

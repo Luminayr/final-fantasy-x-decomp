@@ -1137,7 +1137,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
             func_002B56D8(slot, slot, ent->mat);
             func_002B56D8(mC0, loc, slot);
             func_002B56D8(mC0, th->m2C0[0], mC0);
-            func_002C9B78(ent->pkt, m100);
+            func_002C9B78(mdcModel(ent), m100);
             break;
         }
     }

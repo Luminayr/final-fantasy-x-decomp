@@ -12,6 +12,12 @@ typedef struct MdcModelEntry {
     u32 padC;
 } MdcModelEntry;
 
+/* Character effect packets expose an OMD header after construction. */
+static inline struct OmdH *mdcModel(const MdcModelEntry *entry)
+{
+    return (struct OmdH *)entry->pkt;
+}
+
 typedef struct MdcHdr {
     struct Chr *chr;
     u16 count;

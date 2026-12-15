@@ -210,7 +210,7 @@ void func_002A74A8(void)
             next = cue + 1;
             nextIndex = i + 1;
             do {
-                OmdH *packet = (OmdH *)entry->pkt;
+                OmdH *packet = mdcModel(entry);
                 packet->va = func_00110C18(chr, entry->model_idx) - (s32)packet;
                 packet->na = func_00110C00(chr, entry->model_idx) - (s32)packet;
                 entry->mat = Ch_ModelGetBaseMatrix(chr, entry->model_idx, 0);
@@ -325,7 +325,7 @@ void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, MdcBreakWork *out, MdcBreakParams
         VU0_LQC2(17, 0x10, mtx);
         VU0_LQC2(18, 0x20, mtx);
         VU0_LQC2(19, 0x30, mtx);
-        obj = (OmdH *)ent->pkt;
+        obj = mdcModel(ent);
         w8 = obj->va;
         h = (MdcTriangleGroup *)obj->prim;
         {
@@ -3563,7 +3563,7 @@ void opp_mimic(ScriptThread *thread)
         nb = Ch_GetNbModel(chr2);
     }
     for (; k < nb;) {
-        OmdH *e = (OmdH *)slot->pkt;
+        OmdH *e = mdcModel(slot);
         slot++;
         {
             s32 d = func_00110C18(chr2, k) - (s32)e;
@@ -3631,7 +3631,7 @@ void opp_mimic(ScriptThread *thread)
                         func_002B56D8(a0v, rp, q);
                         func_002B56D8(mC0, t280, mC0);
                         func_002B56D8(mC0, t2C0, mC0);
-                        func_002C9B78(sl->pkt, req);
+                        func_002C9B78(mdcModel(sl), req);
                     }
                 }
             }

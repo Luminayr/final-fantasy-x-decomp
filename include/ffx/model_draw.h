@@ -115,7 +115,8 @@ void func_002B7590(void *model, void *matrix, void *local, void *transform, void
 struct Oef2Texture;
 void func_002CA930(OmdH *model, OpMdDrawReq *req, const struct Oef2Texture *envTex, float param);
 u8 *func_002BCB60(OmdH *model, OpMdDrawReq *req);
-u8 *func_002C9B78(void *model, OpMdDrawReq *req);
+u8 *func_002C9B78(OmdH *model, OpMdDrawReq *req);
+u8 *func_002CBCC0(OmdH *model, OpMdDrawReq *req, s32 zVal, u32 alphaReg);
 u8 *op1_md_draw(OmdH *model, OpMdDrawReq *req);
 
 #endif
