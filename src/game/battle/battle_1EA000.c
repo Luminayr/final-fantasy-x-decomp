@@ -800,17 +800,12 @@ int func_001EC350(Actor *a, AtelOpState *unused, ScriptCtx *ctx) {
     return MsSaveItemUse(y, x);
 }
 
-typedef struct {
-    u16 cmd[20];
-    u8 pad28[0x450];
-} BtlPlyWin;
-
 int func_001EC3A8(Actor *a) {
     u8 id = *func_00144158(a);
-    BtlPlyWin *win = &((BtlPlyWin *)btl_ply_win)[id];
+    BtlPlyWin *win = &btl_ply_win[id];
     int i;
     for (i = 0; i < 20; i++) {
-        win->cmd[i] = 0xFF;
+        win->commands[i] = 0xFF;
     }
     return 0;
 }
@@ -818,7 +813,7 @@ int func_001EC3A8(Actor *a) {
 int func_001EC410(Actor *a, AtelOpState *unused, ScriptCtx *ctx)
 {
     int v = AtelPopStackInteger(a, ctx);
-    u16 *list = (u16 *)(btl_ply_win + *func_00144158(a) * 0x478); /* DEBT(CAST): btl_ply_win holds the table address */
+    u16 *list = btl_ply_win[*func_00144158(a)].commands;
     int i;
 
     for (i = 0; i < 20; i++) {

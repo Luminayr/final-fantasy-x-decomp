@@ -94,8 +94,8 @@ void pppSetFpTex2(char *src, int n)
 extern s32 D_003708B8;
 extern s32 D_003708D8;
 extern s32 D_003708DC;
-extern s32 D_003708E8;
-extern s32 D_003708EC;
+extern void *D_003708E8;
+extern HBlk *D_003708EC;
 extern s32 D_006EA400;
 extern T6_PrOps D_0036F210[];
 extern u8 D_006A3BD0[];
@@ -116,8 +116,8 @@ void pppSetFpPdt(Ent50Tbl *pdt)
     if (D_003708EC == 0) {
         if (D_006E7BFC->header.heapPages != 0) {
             s32 sz = D_006E7BFC->header.heapPages << 13;
-            D_003708EC = (s32)user_malloc(sz, 8, D_00574000, 0);
-            pppCreateHeap(&D_006E7BD0.sub, (HBlk *)D_003708EC, sz);
+            D_003708EC = user_malloc(sz, 8, D_00574000, 0);
+            pppCreateHeap(&D_006E7BD0.sub, D_003708EC, sz);
         }
     }
 
@@ -164,7 +164,7 @@ void pppSetFpPdt(Ent50Tbl *pdt)
             D_003708D4 = 0xC0000;
             break;
         }
-        D_003708E8 = (s32)user_malloc(D_003708D4, 0xB, D_00574008, 0);
+        D_003708E8 = user_malloc(D_003708D4, 0xB, D_00574008, 0);
         D_003708D8 = D_003708DC = 0;
     }
 }
@@ -518,7 +518,7 @@ void pppFpLoop(void)
             func_00268CA8();
         }
     }
-    D_006A3BCC = (void *)D_003708E8;
+    D_006A3BCC = D_003708E8;
     D_006A3924 = &D_006E7BD0;
     func_0026A450();
     for (i = 0; i < D_006E7BFC->header.count; i++) {
@@ -584,7 +584,7 @@ void pppFpLoop(void)
     }
     pppFpPointLightProc();
     dbg = FFXIsDebug();
-    used = (s32)D_006A3BCC - D_003708E8;
+    used = (s32)D_006A3BCC - (s32)D_003708E8;
     if (dbg != 0 && used > D_003708D4) {
         func_002EF240(D_00574060, used / 1024);
         BREAK();
@@ -606,8 +606,8 @@ void pppFpLoop(void)
     }
 }
 
-extern s32 D_003708E8;
-extern s32 D_003708EC;
+extern void *D_003708E8;
+extern HBlk *D_003708EC;
 
 void func_002697B8(void) {
     s32 i;
@@ -1179,7 +1179,7 @@ void pppFpPointLightProc(void)
             Sg_PLightSetEnable(i, 0);
         }
         if (buf != 0) {
-            func_0011D590((int)buf, 0xB);
+            func_0011D590(buf, 0xB);
         }
     } else {
         for (i = D_003708BC; i < D_003708C0; i++) {

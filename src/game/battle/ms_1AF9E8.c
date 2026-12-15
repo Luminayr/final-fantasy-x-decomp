@@ -103,7 +103,7 @@ void MsBtlReadManage(void)
         D_003172F0.f10 = 5;
     case 5:
         {
-            void *p = (void *)s->handle;
+            void *p = s->handle;
             D_003172F0.f10 = 6;
             func_001AE4A8(D_003172F0.f2109, D_003172F0.f1C);
             GetCD()->readFile(D_003172F0.f1C, p, func_001B0100, 0);
@@ -281,7 +281,7 @@ void func_001B0460(CdReadRequest *req);
 int MsBtlReadSetScene(void) {
     s8 flag = D_003172F0.f2109;
     Gs32 *s = &D_003172F0.h32[1];
-    MsSceneHeader *p = (MsSceneHeader *)s->handle;
+    MsSceneHeader *p = s->handle;
     int off1;
     int off2;
     int next;

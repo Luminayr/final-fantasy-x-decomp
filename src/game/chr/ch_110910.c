@@ -179,12 +179,12 @@ s8 Ch_ModelGetHide(Chr *chr, s32 i)
 
 s32 func_00110C00(Chr *chr, s32 i)
 {
-    return chr->ents[i].w04;
+    return (s32)chr->ents[i].normals;
 }
 
 s32 func_00110C18(Chr *chr, s32 i)
 {
-    return chr->ents[i].w08;
+    return (s32)chr->ents[i].positions;
 }
 
 void func_00110C30(Chr *chr, s32 i, float v)

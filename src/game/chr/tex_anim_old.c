@@ -52,7 +52,7 @@ void func_00161B00(int idx, Chr *owner, ChrParamSub *sub)
     int cnt;
 
     w = (TexAnimWorkOld *)user_malloc(sizeof(TexAnimWorkOld), 10, D_0056B9B0, 0x69);
-    D_0078D898[idx].work = (s32)w;
+    D_0078D898[idx].work = w;
     D_0078D898[idx].animation = 0;
     ent = w->ent;
     for (i = 7; i >= 0; i--, ent++) {
@@ -143,7 +143,7 @@ void chr_texanim_main_sub_old(int idx)
     case 1:
         break;
     case 2:
-        w = (TexAnimWorkOld *)r->work;
+        w = r->work;
         tex_tbl = (TexAnimTexture *)((u8 *)hdr + hdr->texturesOffset);
         anim = r->animation;
         for (i = 0; i < w->count.w; i++) {
@@ -304,7 +304,7 @@ int chr_texanim_draw_sub_old(int index, int value)
         case 1:
             break;
         case 2:
-            w = (TexAnimWorkOld *)r->work;
+            w = r->work;
             for (i = 0; i < w->count.w; i++) {
                 if (w->map.b[i] != -1) {
                     TexAnimChannel *ent = &w->ent[i];
@@ -337,7 +337,7 @@ void func_00162488(ChrParamSub *sub, int idx)
     int i = 0;
 
     *(TaWord0 *)&D_0078D898[idx].header = *(TaWord0 *)&sub->animation;
-    w = (TexAnimWorkOld *)D_0078D898[idx].work;
+    w = D_0078D898[idx].work;
     if (sub->h0C != 0) {
         do {
             w->images[i] = *(TaWord0 *)&sub->ents[i].data;
@@ -351,7 +351,7 @@ void func_00162500(int a0, int a1, int a2)
     TexAnimSlot *r = &D_0078D898[a0];
 
     if (r->header != 0) {
-        TexAnimWorkOld *w = (TexAnimWorkOld *)r->work;
+        TexAnimWorkOld *w = r->work;
         TexAnimChannel *ent;
 
         if (a1 == 1) {

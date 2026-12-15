@@ -599,7 +599,7 @@ s32 func_0011C6E0(s32 a, s32 b, s32 c, s32 d) {
     }
     new_ptr = Sg_MemGet(0, a, hdr->flags & 0xF, (s32)aligned_sz, 0);
     func_002EEF1C(new_ptr, (void *)c, (s32)cur_sz);
-    func_0011CA28(c, hdr->flags & 0xF);
+    func_0011CA28((void *)c, hdr->flags & 0xF);
     return (s32)new_ptr;
 }
 
@@ -675,7 +675,7 @@ s32 func_0011CA08(void *p)
     return (h->flags & 0xF) == 0;
 }
 
-void func_0011CA28(s32 a, s32 kind)
+void func_0011CA28(void *a, s32 kind)
 {
     R0Blk *blk = (R0Blk *)a - 1;
 
@@ -686,7 +686,7 @@ void func_0011CA28(s32 a, s32 kind)
         if ((blk->flags & 0xF) != kind && (blk->flags & 0xF) != 0xE && kind != -1) {
             func_0011C140(blk, D_00569C50, 0);
         }
-        func_0011BA60((void *)a);
+        func_0011BA60(a);
         func_0011C838(blk);
     }
 }
@@ -1027,11 +1027,11 @@ void *func_0011D230(s32 size, u32 align, s32 heap, u8 *name, s32 line)
         void *tmp;
 
         func_002EF240(D_00569CE8, size, p, mask, rem, pad);
-        func_0011CA28((s32)p, heap1);
+        func_0011CA28(p, heap1);
         tmp = Sg_MemGet(0, 0, heap1, pad, 0);
         ((void (*)(void))Sg_MemDump)(); /* DEBT(TYPE): Sg_MemDump takes 0 args here */
         p = Sg_MemGet(0, 0, heap1, size, (char *)name);
-        func_0011CA28((s32)tmp, heap1);
+        func_0011CA28(tmp, heap1);
         func_002EF240(D_00569D18, p);
         func_002EF240(D_00569D28);
     }
@@ -1104,7 +1104,7 @@ s32 func_0011D568(s32 a, s32 b, s32 c)
     return func_0011C6E0(0, c, a, b);
 }
 
-void func_0011D590(s32 a, s32 b)
+void func_0011D590(void *payload, s32 heap)
 {
-    func_0011CA28(a, b + 1);
+    func_0011CA28(payload, heap + 1);
 }

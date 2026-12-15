@@ -251,7 +251,7 @@ void *_rcCalloc(int n, int size, const char *file, int line) {
 }
 
 void func_0018FC10(void *p) {
-    func_0011D590((s32)p, 11); /* DEBT(CAST): handle passed as s32 */
+    func_0011D590(p, 11);
 }
 
 void *_rcRealloc(void *p, int size, const char *file, int line)
@@ -266,7 +266,7 @@ void *_rcRealloc(void *p, int size, const char *file, int line)
             n = size < old ? size : old;
             q = user_malloc(size, 0xB, file, line);
             func_002EEF1C(q, p, n);
-            func_0011D590((s32)p, 0xB); /* DEBT(TYPE): funcs.h takes the block as s32 */
+            func_0011D590(p, 0xB);
             return q;
         }
         q = p;

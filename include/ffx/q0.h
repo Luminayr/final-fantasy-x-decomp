@@ -12,7 +12,7 @@
 /* Callees of q0 wrappers not yet declared in funcs.h. DEBT(TYPE): argument counts/types guessed from the callee's register use. */
 void func_00110F48(void);
 void func_00110FA8(void);
-void func_0011CA28(s32 a, s32 b);
+void func_0011CA28(void *payload, s32 kind);
 struct GuideSrc;
 void func_00120D18(struct GuideSrc *map);
 void func_0011EDD8(s32 a, s32 n);

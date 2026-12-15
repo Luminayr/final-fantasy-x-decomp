@@ -1740,7 +1740,7 @@ void printf_write(void)
                     idx++;
                     idx &= 0x7F;
                 }
-                func_0011D590((s32)buf, 10);
+                func_0011D590(buf, 10);
             }
             break;
         }

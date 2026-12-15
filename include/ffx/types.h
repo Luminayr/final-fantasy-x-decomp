@@ -305,7 +305,7 @@ typedef struct {
     u16 h02;
     u16 h04;
     s16 h06;
-    s32 w08;
+    const u16 *records;
 } ChrNormEntry;
 
 struct ChrHdr {
@@ -416,7 +416,7 @@ struct ChrParam {
     u8 b64;
     u8 b65;
     u8 pad66[2];
-    s32 w68;
+    void *work68;
     ParamTbl *tbl6C;
     union {
         s32 flagsWord; /* Word updates preserve the first three bytes of name. */
@@ -437,7 +437,7 @@ struct ChrParam {
     u8 pad112[2];
     ChrBoneRemap **p114;
     u8 pad118[4];
-    s32 w11C;
+    void *work11C;
     u8 *effectSource;
     void *residentEffect;
     s32 effectSize;
@@ -740,9 +740,9 @@ typedef struct { u16 h0; u8 pad2[2]; s32 w4; } ChrSlotData;
 
 struct ChrEnt { /* size 0x30 */
     ChrSlotData *data;
-    s32 w04; /* DEBT(NAME): saved by func_00123878. */
-    s32 w08; /* DEBT(NAME): saved by func_00123878. */
-    s32 w0C;
+    Vec4 *normals;
+    Vec4 *positions;
+    void *work0C;
     u8 pad10[4];
     float f14;
     s8 b18;
@@ -2145,6 +2145,24 @@ typedef struct BtlDamageSlot {
     BtlDamageEntry ent[16];
 } BtlDamageSlot;
 
+/* Each battle character owns a command window and two equipment lists. */
+typedef struct BtlPlyWin {
+    u16 commands[20];
+    u16 left[8];
+    u16 f38[8];
+    u16 f48[24];
+    u16 f78[24];
+    u16 fA8[32];
+    u16 fE8[32];
+    u16 f128[24];
+    u16 weapons[200];
+    u16 armor[200];
+} BtlPlyWin;
+
+typedef struct BtlItemSlot {
+    u8 raw[0x118];
+} BtlItemSlot;
+
 typedef struct BtlChr {
     Chr *chr; /* 3D model character (Ch_GetWaitMotion/func_00110B78 take it) */
     s32 f04;
@@ -3042,7 +3060,7 @@ typedef struct MsSceneHeader {
 typedef struct Gs32 { /* 32-byte record, copied as a whole by func_001AF990 */
     s8 actorCount;
     u8 pad1[3];
-    s32 handle;
+    void *handle;
     ScrBlobQ *script;
     u8 *data;
     MsAtelRequestTable *requests;
@@ -3183,7 +3201,7 @@ typedef struct GameState {
     u8 pad1568[0x15C0 - 0x1568];
     s32 f15C0;
     u8 pad15C4[0x4];
-    struct SysEnt { s32 handle; s32 w4; u8 pad8[2]; u8 fA; u8 padB; } ent[32]; /* DEBT(TYPE): count guessed */
+    struct SysEnt { void *handle; s32 w4; u8 pad8[2]; u8 fA; u8 padB; } ent[32]; /* DEBT(TYPE): count guessed */
     u8 pad1748[8];
     u8 f1750;
     u8 f1751;

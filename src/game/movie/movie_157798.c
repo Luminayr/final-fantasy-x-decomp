@@ -520,8 +520,8 @@ void func_00158768(void)
     } while (D_0058FE60->stop != 0);
     func_001600B8();
     if (D_0058FE60->ownsBuffers != 0) {
-        func_0011D590(D_0058FE5C, 10);
-        func_0011D590(D_0058FE58, 10);
+        func_0011D590((void *)D_0058FE5C, 10);
+        func_0011D590((void *)D_0058FE58, 10);
     }
     D_0030D418->leave.fn();
     D_0030D418 = 0;

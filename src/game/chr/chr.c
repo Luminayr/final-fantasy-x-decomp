@@ -638,24 +638,24 @@ void Ch_BlkDispose(ChrParam *r)
             ChN_DisposeSystemMGRP(r->w0, 3);
             func_00111500(1, r->w0);
             if (r->residentEffect != 0) {
-                func_0011D590((s32)r->residentEffect, 6);
+                func_0011D590(r->residentEffect, 6);
                 r->residentEffect = 0;
             }
         } else {
-            func_0011D590((s32)r->hdr, 6);
-            func_0011D590((s32)r->sub14, 6);
-            func_0011D590((s32)r->p10C, 6);
-            func_0011D590((s32)r->p108, 6);
+            func_0011D590(r->hdr, 6);
+            func_0011D590(r->sub14, 6);
+            func_0011D590(r->p10C, 6);
+            func_0011D590(r->p108, 6);
         }
         if ((r->identity.flagsWord & 3) == 3) {
-            func_0011D590((s32)r->tbl6C, 6);
+            func_0011D590(r->tbl6C, 6);
             if (r->identity.flagsWord & 4) {
-                func_0011D590((s32)r->sub14, 6);
+                func_0011D590(r->sub14, 6);
             }
         }
-        func_0011D590(r->w11C, 6);
-        func_0011D590(r->w68, 6);
-        func_0011D590((s32)r->viewer.clip.samples, 6);
+        func_0011D590(r->work11C, 6);
+        func_0011D590(r->work68, 6);
+        func_0011D590(r->viewer.clip.samples, 6);
         r->viewer.clip.samples = 0;
         r->w0 = -1;
     }
@@ -751,7 +751,7 @@ void Ch_ReadMotionViewer(Chr *chr, char *a1, char *a2, char *a3)
     }
     slot = &blk->viewer;
     if (slot->clip.samples != 0) {
-        func_0011D590((s32)slot->clip.samples, 6);
+        func_0011D590(slot->clip.samples, 6);
         slot->clip.samples = 0;
     }
     slot->clip.samples = (s16 *)p;
@@ -807,7 +807,7 @@ void Ch_DisposeAll(void)
                 Ch_Dispose(p);
             }
         }
-        func_0011D590((s32)D_00300664, 6);
+        func_0011D590(D_00300664, 6);
         D_00300664 = 0;
         D_00300668 = 0;
     }
@@ -1272,18 +1272,18 @@ void Ch_Dispose(Chr *chr)
         hdr = chr->hdr;
         for (i = 0; i < hdr->h06; i++) {
             ChrEnt *entry = &chr->ents[i];
-            func_0011D590(entry->w04, 6);
-            func_0011D590(entry->w08, 6);
-            func_0011D590(entry->w0C, 6);
+            func_0011D590(entry->normals, 6);
+            func_0011D590(entry->positions, 6);
+            func_0011D590(entry->work0C, 6);
         }
         if (chr->textureAnim != 0) {
             chr_texanim_del(chr->textureAnimSlot);
         }
-        func_0011D590((s32)chr->slots, 6);
-        func_0011D590((s32)chr->ents, 6);
-        func_0011D590((s32)chr->p754, 6);
-        func_0011D590((s32)chr->work6E8, 6);
-        func_0011D590((s32)chr->p324, 6);
+        func_0011D590(chr->slots, 6);
+        func_0011D590(chr->ents, 6);
+        func_0011D590(chr->p754, 6);
+        func_0011D590(chr->work6E8, 6);
+        func_0011D590(chr->p324, 6);
         func_001031F8();
     }
 }
@@ -1351,9 +1351,9 @@ s32 Ch_MemMove(void)
             int i;
             for (i = 0; i < c->hdr->h06; i++) {
                 ChrEnt *e = &c->ents[i];
-                func_0011CDE8(&e->w08, &moved);
-                func_0011CDE8(&e->w04, &moved);
-                func_0011CDE8(&e->w0C, &moved);
+                func_0011CDE8(&e->positions, &moved);
+                func_0011CDE8(&e->normals, &moved);
+                func_0011CDE8(&e->work0C, &moved);
             }
         }
         if (func_0011CDE8(&c->work6E8, &moved) != 0) {

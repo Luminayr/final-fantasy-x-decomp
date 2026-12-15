@@ -168,7 +168,7 @@ s32 func_00104B58(int mode, int b, int c)
         func_001049A0((s32)p);
         switch (mode) {
         default:
-            func_0011D590((s32)p, 6);
+            func_0011D590(p, 6);
             func_001031F8();
             break;
         case 0:

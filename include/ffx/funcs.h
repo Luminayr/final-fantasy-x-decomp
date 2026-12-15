@@ -1902,7 +1902,7 @@ int func_001D1BF0(int a, Sub1C *p);
 void Ch_ModelCreatePacket(void *);
 void Sg_Blur(int);
 void func_0011C348(int alignment);
-void func_0011D590(s32 handle, int v);
+void func_0011D590(void *payload, int heap);
 void AtelCtrlRemove(int);
 int func_001A6738(int a);
 /* Camera coordinates. The origin and each polar output may be null. */
@@ -3221,7 +3221,7 @@ void func_00251828(void);
 int func_002518C8(int a);
 int func_00254BB0(int a);
 s32 func_00255020(const char *name, s32 *size_out);
-s32 func_00255100(const char *name, s32 *size_out); /* DEBT(TYPE): returns the loaded buffer; kept as the int handle that func_0011D590 takes, real type is a pointer */
+void *func_00255100(const char *name, s32 *size_out);
 void func_00257108(u8 *text, int x, int y);
 void func_002606E0(void);
 void func_002571B8(u8 *text, int x, int y, int style, int r, int g, int b, int alpha);

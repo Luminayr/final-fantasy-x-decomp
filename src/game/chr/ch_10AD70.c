@@ -439,7 +439,7 @@ void Ch_ModelCreateEffectPacket(Chr *chr, s32 index, s32 value)
     ChrEnt *entry;
 
     entry = &chr->ents[index];
-    CALL_func_00123878_INT(entry->w08, entry->w04);
+    CALL_func_00123878_INT((s32)entry->positions, (s32)entry->normals);
     D_003036A8 = D_0057EA08 ? (s32)chr->w6EC : 0;
     func_0010B6D0(chr);
     Ch_EffectPacketSetPtr(value);
@@ -746,7 +746,7 @@ void func_0010BFA0(Chr *chr)
         ChrEnt *e = &chr->ents[i];
 
         for (j = 0; j < ((ChrSlotDataH4 *)e->data)->h4; j++) {
-            float y = ((Vec4 *)e->w08)[j].y;
+            float y = e->positions[j].y;
 
             max_y = (max_y < y) ? y : max_y;
         }

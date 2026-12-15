@@ -183,7 +183,7 @@ void func_00124748(int unused)
 
 void TkFree(void *buffer)
 {
-    func_0011D590((s32)buffer, 4);
+    func_0011D590(buffer, 4);
     func_0011C328(0, D_0056A080, 0x18E);
     func_0011C328(1, D_0056A080, 0x18F);
 }

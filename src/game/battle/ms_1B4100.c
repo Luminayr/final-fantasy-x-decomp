@@ -33,12 +33,11 @@ u8 *MsGetChrTop(void) {
 }
 
 void func_001B41A0(void) {
-    /* DEBT(TYPE): func_0011D590 takes the allocations as s32 handles */
     if (D_00662570 != 0) {
-        func_0011D590((s32)D_00662570, 5);
+        func_0011D590(D_00662570, 5);
     }
     if (D_00662578 != 0) {
-        func_0011D590((s32)D_00662578, 5);
+        func_0011D590(D_00662578, 5);
     }
     func_001B4100();
 }
@@ -123,7 +122,7 @@ int func_001B4350(int id, BtlChr *p, int flags) {
             ChN_DataDispose(m, 0);
         }
         if (p->p48 != 0) {
-            func_0011D590((s32)p->p48, 5); /* DEBT(CAST): p48 is a memory handle */
+            func_0011D590(p->p48, 5);
             p->p48 = 0;
         }
         if (id < 31) {

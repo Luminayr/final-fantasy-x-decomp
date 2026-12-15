@@ -136,7 +136,7 @@ void func_001CECA8(void) {
     GetCD()->readFile(6, buf, 0, 0);
     GetCD()->f8(0);
     ((void (*)(void *))func_002D0938)(buf); /* DEBT(TYPE): called with the buffer although defined without parameters */
-    func_0011D590((s32)buf, 5);
+    func_0011D590(buf, 5);
 }
 
 void MsEtEffectRead(void)
@@ -148,14 +148,14 @@ void MsEtEffectRead(void)
     }
     func_0011C348(0x40);
     D_00662624 = user_malloc(0x50FF0, 5, D_0056E970, -1);
-    GetCD()->readFile(7, (void *)D_00662624, 0, 0);
+    GetCD()->readFile(7, D_00662624, 0, 0);
     GetCD()->f8(0);
-    op_et_battle_init(D_00662624);
+    op_et_battle_init((s32)D_00662624);
 }
 
 void MsEtEffectSet(void) {
     op_et_battle_effect_init();
-    D_0031737C = D_00662624;
+    D_0031737C = (s32)D_00662624;
 }
 
 void MsEtEffectStop(void) {

@@ -12,7 +12,6 @@
 #include "ffx/g2.h"
 #include "ffx/g3.h"
 
-extern void *_ms_buf_2FE4 __asm__("D_00662FE4");
 extern int _ms_GetMonsterCapture(int) __asm__("MsGetMonsterCapture");
 extern int _ms_SystemMessageOpen(int) __asm__("MsSystemMessageOpen");
 
@@ -91,9 +90,9 @@ void func_001E0A40(int id, int slot, int item) {
             if (slot == 0) {
                 MsEffectWeaponFree(id);
                 MsSEPchrClear(c, 1);
-                if (*(s32 *)((u8 *)c + 0x48) != 0) {
-                    func_0011D590(*(s32 *)((u8 *)c + 0x48), 5);
-                    *(s32 *)((u8 *)c + 0x48) = 0;
+                if (c->p48 != 0) {
+                    func_0011D590(c->p48, 5);
+                    c->p48 = 0;
                 }
             }
             w->f04 = new_mdl;
@@ -228,7 +227,8 @@ void MsMemCheckRegist(void *handle, int size) {
 void MsMemCheckSum(int n) {
     int sz = n - D_00662FE0 - 0x10;
     if (sz > 0) {
-        D_00662FE4 = (s32)user_malloc(sz / 64 * 64, 5, D_0056F7F8, -1); /* DEBT(TYPE): handle/pointer kept as int */
+        /* DEBT(TYPE): storing the address as a word preserves the original allocation sequence. */
+        D_00662FE4 = (s32)user_malloc(sz / 64 * 64, 5, D_0056F7F8, -1);
     }
     if (n < D_00662FE0) {
         MsBattleError(D_0056F800);
@@ -237,7 +237,7 @@ void MsMemCheckSum(int n) {
 
 void MsMemCheckFree(void) {
     if (D_00662FE4 != 0) {
-        func_0011D590(D_00662FE4, 5);
+        func_0011D590((void *)D_00662FE4, 5);
         D_00662FE4 = 0;
     }
 }

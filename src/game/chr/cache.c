@@ -29,7 +29,7 @@ void func_00110D38(void *p)
     Handle *h = p;
 
     h->w0 = -1;
-    func_0011D590((s32)h->payload, 6);
+    func_0011D590(h->payload, 6);
     h->payload = 0;
 }
 

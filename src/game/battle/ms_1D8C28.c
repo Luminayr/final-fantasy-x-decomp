@@ -582,19 +582,19 @@ void MsBattleSpecialFree(void) {
     case 1:
         MsScreenResetShake(0);
         MsSetNormalUpVector(D_00662D28->up);
-        func_0011D590((s32)D_00662D28, 5); /* DEBT(TYPE): handle/pointer kept as int */
+        func_0011D590(D_00662D28, 5);
         D_00662D28 = 0;
         break;
     case 2:
         Yn_SeaResetMatrix();
         MsSetNormalUpVector(D_00662D28->up);
-        func_0011D590((s32)D_00662D28, 5); /* DEBT(TYPE): handle/pointer kept as int */
+        func_0011D590(D_00662D28, 5);
         D_00662D28 = 0;
         break;
     case 3:
         Yn_SeaResetMatrix();
         MsSetNormalUpVector(D_00662D28->up);
-        func_0011D590((s32)D_00662D28, 5); /* DEBT(TYPE): handle/pointer kept as int */
+        func_0011D590(D_00662D28, 5);
         D_00662D28 = 0;
         break;
     }

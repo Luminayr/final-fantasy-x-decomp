@@ -432,7 +432,7 @@ void Ch_ClutDispose(void *p)
 
     if (chr->cluts && op_get_chr_status_stone(chr) == 0) {
         Ch_ClutEnable(chr, 0);
-        func_0011D590((s32)chr->cluts, 6); /* DEBT(CAST): handle */
+        func_0011D590(chr->cluts, 6);
         chr->cluts = 0;
     }
 }

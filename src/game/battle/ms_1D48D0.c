@@ -274,13 +274,6 @@ typedef struct {
     u8 b3E2[4];
 } BtlChr38B;
 
-typedef struct {
-    u8 pad0[0x28];
-    u16 h28[8];
-    u8 pad38[0x478 - 0x38];
-} PlyWin478;
-
-extern PlyWin478 *_btl_ply_win __asm__("btl_ply_win");
 
 int func_001D5260(int id, int a, int b, int c) {
     int count = 0;
@@ -302,9 +295,9 @@ int func_001D5260(int id, int a, int b, int c) {
                 chr->b3E2[idx] = c;
                 chr->f38B++;
                 for (j = 7; c < j; j--) {
-                    _btl_ply_win[i].h28[j] = _btl_ply_win[i].h28[j - 1];
+                    btl_ply_win[i].left[j] = btl_ply_win[i].left[j - 1];
                 }
-                _btl_ply_win[i].h28[c] = a;
+                btl_ply_win[i].left[c] = a;
                 count++;
             }
         }
@@ -328,11 +321,11 @@ int func_001D53E0(int id, int a, int b) {
                     chr->h3DA[k] = 0xFF;
                     chr->f38B--;
                     for (m = 0; m < 8; m++) {
-                        if (_btl_ply_win[i].h28[m] == a) {
+                        if (btl_ply_win[i].left[m] == a) {
                             for (k = m; k < 7; k++) {
-                                _btl_ply_win[i].h28[k] = _btl_ply_win[i].h28[k + 1];
+                                btl_ply_win[i].left[k] = btl_ply_win[i].left[k + 1];
                             }
-                            _btl_ply_win[i].h28[k] = 0xFF;
+                            btl_ply_win[i].left[k] = 0xFF;
                             break;
                         }
                     }

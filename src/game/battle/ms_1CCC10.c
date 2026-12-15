@@ -75,7 +75,7 @@ extern char D_0056E8A0[];
 extern char D_0056E8F0[];
 extern s8 D_00576479;
 int MsStoneEffectCheck(void);
-int func_204E8D0(int a);
+void *func_204E8D0(int a);
 
 typedef struct {
     u8 pad0[0x20];
@@ -493,7 +493,7 @@ void MsEffectFree(int id) {
 void func_001CD860(Obj1CD860 *o) {
     Sub1C *p = o->fC4C;
     if (D_0066261C != 0) {
-        func_001B3278(D_0066261C);
+        func_001B3278((s32)D_0066261C);
     } else if (p != 0 && p->f1C != 0) {
         func_001B3278(p->f1C);
     }

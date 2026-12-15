@@ -323,17 +323,17 @@ void func_00107D80(void)
 }
 
 void func_002DCF48(void *dst, void *src);
-void func_00123EC4(s32 a, s32 b, void *m);
-void func_00123CD8(s32 a, s32 b, void *m);
-void func_00124260(s32 a, s32 b, void *m);
-void func_00124058(s32 a, s32 b, void *m);
+void func_00123EC4(const u16 *records, Vec4 *dst, const Vec4 *matrix);
+void func_00123CD8(const u16 *records, Vec4 *dst, const Vec4 *matrix);
+void func_00124260(const volatile u16 *records, Vec4 *dst, const Vec4 *matrix);
+void func_00124058(const volatile u16 *records, Vec4 *dst, const Vec4 *matrix);
 struct Vec4;
 void func_001243E8(struct Vec4 *vectors, int count);
 
 void func_00107EC8(Chr *chr)
 {
-    float m0[4][4];
-    float m1[4][4];
+    Vec4 m0[4];
+    Vec4 m1[4];
     s32 do_norm = 0;
     s32 prev;
     s32 i;
@@ -361,17 +361,17 @@ void func_00107EC8(Chr *chr)
         }
         func_002DCE38(m0, m1, chr->slots[e->h00].u90);
         if (e->h06 != 0) {
-            func_00123EC4(e->w08, chr->ents[e->h02].w08, m0);
+            func_00123EC4(e->records, chr->ents[e->h02].positions, m0);
         } else {
-            func_00123CD8(e->w08, chr->ents[e->h02].w08, m0);
+            func_00123CD8(e->records, chr->ents[e->h02].positions, m0);
         }
         if (do_norm != 0) {
             e = &chr->hdr->p24[i];
-            if (e->w08 != 0) {
+            if (e->records != 0) {
                 if (e->h06 != 0) {
-                    func_00124260(e->w08, chr->ents[e->h02].w04, m0);
+                    func_00124260(e->records, chr->ents[e->h02].normals, m0);
                 } else {
-                    func_00124058(e->w08, chr->ents[e->h02].w04, m0);
+                    func_00124058(e->records, chr->ents[e->h02].normals, m0);
                 }
             }
         }
@@ -380,7 +380,7 @@ void func_00107EC8(Chr *chr)
         for (i = 0; i < chr->hdr->h06; i++) {
             ChrEnt *ent = &chr->ents[i];
 
-            func_001243E8((struct Vec4 *)ent->w04, *(u16 *)((u8 *)ent->data + 0x16));
+            func_001243E8(ent->normals, *(u16 *)((u8 *)ent->data + 0x16));
         }
     }
 }
@@ -982,7 +982,6 @@ void func_00109430(void)
 }
 
 int Sg_MemGetSize(u8 *p);
-void func_0011D590(s32 a, s32 b);
 extern char D_005695F8[];
 
 void MoveChrBlk_(void)
@@ -998,7 +997,7 @@ void MoveChrBlk_(void)
             func_0011C348(0x80);
             mem = user_malloc(size, 6, D_005695F8, 0x4B8);
             func_002EEF1C(mem, old, size);
-            func_0011D590((s32)old, 6);
+            func_0011D590(old, 6);
             Ch_MoveChrBlk(mem, old);
         }
     }

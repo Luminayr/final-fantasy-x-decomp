@@ -417,11 +417,11 @@ void MsFieldItemRead(void) {
 
 void func_001DD520(void) {
     if (D_00662E00 != 0) {
-        func_0011D590((s32)D_00662E00, 5);
+        func_0011D590(D_00662E00, 5);
         D_00662E00 = 0;
     }
     if (D_00662E08 != 0) {
-        func_0011D590((s32)D_00662E08, 5);
+        func_0011D590(D_00662E08, 5);
         D_00662E08 = 0;
     }
 }

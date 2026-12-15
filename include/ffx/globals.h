@@ -126,7 +126,7 @@ extern u8 D_00319431;
 extern u8 D_00319432;
 extern s8 D_00319437;
 extern u16 D_00319468[];
-extern s32 btl_ply_win;
+extern BtlPlyWin *btl_ply_win;
 extern SaveData D_003194D0;
 extern u8 D_0031B6BC[];
 extern u8 D_0031C9DC[];
@@ -373,15 +373,15 @@ extern MsAtelRequestTable *D_00661918;
 extern u8 *D_00662570; /* 31 BtlChr records (0xC50 each), allocated by MsBtlChrGetMem */
 extern BtlChr *D_00662574;
 extern u8 *D_00662578; /* 0x50-byte weapon records (MsGetWeapon) */
-extern s32 D_006625E0;
+extern BtlItemSlot *D_006625E0;
 extern s32 D_006625E8;
 extern u8 D_006625F0[];
 extern s32 D_00662610;
 extern s32 D_00662614;
 extern s8 D_00662618;
-extern s32 D_0066261C;
+extern void *D_0066261C;
 extern s32 D_00662620;
-extern s32 D_00662624;
+extern void *D_00662624;
 extern void *InvokedFromSelectCursor; /* GS display-list write cursor: lw, store packet words, sw advanced pointer (238 loads, 413 stores) */
 extern Task *D_0069BE40;
 extern u8 D_0069BE54;

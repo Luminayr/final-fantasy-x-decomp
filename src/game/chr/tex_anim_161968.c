@@ -26,7 +26,7 @@ void func_00161968(int slot, int channel, int value)
     TexAnimSlot *r = &D_0078D898[slot];
 
     if (r->header) {
-        TexAnimChannels *work = (TexAnimChannels *)r->work;
+        TexAnimChannels *work = r->work;
         TexAnimChannel *entry;
 
         if (channel == 1) {
@@ -62,7 +62,7 @@ void func_00161A20(int a0, int a1, int a2, int a3) {
         if (r->header != 0) {
             r->flags[a2] = a3;
             if (r->animation == 0 || r->animation != a2) {
-                TexAnimChannel *ent = ((TexAnimWorkNew *)r->work)->ent; /* DEBT(CAST): slot stores the allocation address as a word */
+                TexAnimChannel *ent = ((TexAnimWorkNew *)r->work)->ent;
                 int i;
 
                 r->animation = a2;

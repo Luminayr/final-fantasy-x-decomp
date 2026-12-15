@@ -52,7 +52,7 @@ int func_001DBCB8(u32 i) {
             if (r->loading != 0) {
                 return -1;
             }
-            func_0011D590((s32)r->data, 5);
+            func_0011D590(r->data, 5);
             MsStructClear(&r, 0xC); /* clears the local pointer, not the record (as compiled) */
             return 0;
         }
@@ -330,12 +330,6 @@ typedef struct {
     u8 f26;
 } ComData26;
 
-typedef struct {
-    u8 pad0[0x28];
-    u16 cmd[8];
-    u8 pad38[0x478 - 0x38];
-} PlyWin478;
-
 OfsTbl *_CheckLeft_MsGetComData(int id, int *base) __asm__("MsGetComData");
 
 int MsCheckLeftWindow(int id)
@@ -345,7 +339,7 @@ int MsCheckLeftWindow(int id)
     int i;
 
     for (i = 0; i < 8; i++) {
-        u16 cmd = ((PlyWin478 *)btl_ply_win)[id].cmd[i];
+        u16 cmd = btl_ply_win[id].left[i];
         if (cmd != 0xFF) {
             ComData26 *com = (void *)_CheckLeft_MsGetComData(cmd, 0);
             if (MsGetCommandUse(id, cmd) == 0) {

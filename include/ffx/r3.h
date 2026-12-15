@@ -22,8 +22,8 @@ int MsNumberRegist(int chr, int kind, int val, int flag, int unused, int a5, int
 extern u8 D_00662CC8[];
 extern s32 D_00662CC0;
 extern s32 D_00662CBC;
-extern s32 D_00662D20;
-extern s32 *D_00662D24;
+extern struct BtlEvt *D_00662D20;
+extern struct BtlEvt **D_00662D24;
 extern char D_0056F6A8[];
 extern u8 D_00662D10[];
 extern char D_0056FA38[];

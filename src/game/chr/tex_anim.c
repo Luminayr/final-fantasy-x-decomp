@@ -167,7 +167,7 @@ void func_00160C38(int a0, int a1, int a2) {
     TexAnimSlot *r = &D_0078D898[a0];
 
     if (r->header != 0) {
-        TexAnimChannel *ent = &((TexAnimWorkNew *)r->work)->ent[a1]; /* DEBT(CAST): slot stores the allocation address as a word */
+        TexAnimChannel *ent = &((TexAnimWorkNew *)r->work)->ent[a1];
 
         ent->mode = a2;
         ent->keyIndex = 0;
@@ -192,7 +192,7 @@ void func_00160CB8(ChrParamSub *sub, int idx)
     int i = 0;
 
     *(TaWord0 *)&D_0078D898[idx].header = *(TaWord0 *)&sub->animation;
-    w = (TexAnimBindings *)D_0078D898[idx].work;
+    w = D_0078D898[idx].work;
     if (sub->h0C != 0) {
         do {
             w->images[i] = *(TaWord0 *)&sub->ents[i].data;
@@ -228,7 +228,7 @@ void func_00160D30(int idx, Chr *owner, ChrParamSub *sub)
     int cnt;
 
     w = (TexAnimWorkNew *)user_malloc(sizeof(TexAnimWorkNew), 10, D_0056B960, 0x90);
-    D_0078D898[idx].work = (s32)w;
+    D_0078D898[idx].work = w;
     D_0078D898[idx].animation = 0;
     for (i = 31; i >= 0; i--) {
         D_0078D898[idx].flags[i] = 0;
@@ -333,7 +333,7 @@ void chr_texanim_main_sub_new(int idx)
         return;
     }
     if ((u32)hdr > 0x1FFFFFFU) {
-        w = (TexAnimWorkNew *)r->work;
+        w = r->work;
         w->status = 1;
         return;
     }
@@ -376,7 +376,7 @@ void chr_texanim_main_sub_new(int idx)
                         break;
                     }
                 }
-                w = (TexAnimWorkNew *)r->work;
+                w = r->work;
                 if ((u32)w > 0x1FFFFFFU) {
                     w->status = 2;
                     return;
@@ -563,7 +563,7 @@ int chr_texanim_draw_sub_new(int index, int value)
         case 1:
             break;
         case 2:
-            w = (TexAnimWorkNew *)r->work;
+            w = r->work;
             if (w->status == 0) {
                 for (i = 0; i < w->count; i++) {
                     if (w->map.b[i] != -1) {

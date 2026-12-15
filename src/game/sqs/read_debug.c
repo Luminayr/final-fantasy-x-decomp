@@ -206,21 +206,21 @@ s32 func_00255020(const char *name, s32 *size_out) {
     return buf;
 }
 
-s32 func_00255100(const char *name, s32 *size_out) {
+void *func_00255100(const char *name, s32 *size_out) {
     s32 fd = func_002FC4E0(name, 1);
     s32 size;
-    s32 buf;
+    void *buf;
 
     func_00254FF8(fd, name);
     size = func_002FC8E8(fd, 0, 2);
     func_002FC8E8(fd, 0, 0);
     if (FFXIsPC() == 1 && ffx_debugmode == 0) {
-        buf = (s32)user_malloc((size + 3) / 4 * 4, 0xA, D_00573850, 0x188);
+        buf = user_malloc((size + 3) / 4 * 4, 0xA, D_00573850, 0x188);
     } else {
-        buf = (s32)func_0011D420((size + 3) / 4 * 4, 0xA, (u8 *)D_00573850, 0x18A);
+        buf = func_0011D420((size + 3) / 4 * 4, 0xA, (u8 *)D_00573850, 0x18A);
     }
     func_002F8660(0);
-    func_002FCB20(fd, (void *)buf, size);
+    func_002FCB20(fd, buf, size);
     func_002FC768(fd);
     func_002F8660(0);
     if (size_out != 0) {
@@ -434,9 +434,9 @@ void func_00255238(void)
 void PcFileTblSet(int name) /* DEBT(TYPE): funcs.h declares the path as int */
 {
     if (D_0078E498.fileNames != 0) {
-        func_0011D590((s32)D_0078E498.fileNames, 10);
+        func_0011D590(D_0078E498.fileNames, 10);
     }
-    D_0078E498.fileNames = (s32 *)func_00255100((const char *)name, 0);
+    D_0078E498.fileNames = func_00255100((const char *)name, 0);
 }
 
 void pc_fat_index_filename_set(void)
@@ -455,7 +455,7 @@ void pc_fat_index_filename_set(void)
         /* DEBT(CAST): each T6LanguageConfig is the file path, patched with the language code */
         D_0078E498.fat = (u32 *)func_00255020((const char *)&D_00327080, 0);
         D_0078E498.groupOffsets = (s16 *)func_00255020((const char *)&D_003270B0, 0);
-        D_0078E498.fileNames = (s32 *)func_00255100((const char *)&D_003270E0, 0);
+        D_0078E498.fileNames = func_00255100((const char *)&D_003270E0, 0);
         return;
     }
     D_00327110.b1A = language[0];

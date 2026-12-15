@@ -63,7 +63,7 @@ void func_001DD998(int i)
 
 int func_001DD9F0(void) {
     if (D_00662E10 != 0) {
-        func_0011D590((s32)D_00662E10, 5); /* DEBT(TYPE): func_0011D590 takes the allocation as an s32 handle */
+        func_0011D590(D_00662E10, 5);
         D_00662E10 = 0;
     }
     return 0;
@@ -91,7 +91,7 @@ void MsWeaponNameRead(void)
 
 void MsWeaponNameFree(void) {
     if (D_00662E18 != 0) {
-        func_0011D590((s32)D_00662E18, 5); /* DEBT(TYPE): func_0011D590 takes the allocation as an s32 handle */
+        func_0011D590(D_00662E18, 5);
         D_00662E18 = 0;
     }
 }

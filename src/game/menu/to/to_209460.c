@@ -165,11 +165,11 @@ void TOInit(void)
     D_0068EEE0 = 0;
     p = (void *)TODVDFileReadAuto(0x12, 0);
     TOFTCTransfer(p);
-    func_0011D590((int)p, 2);
+    func_0011D590(p, 2);
     if (TOGetFFXLangSwapFlag() == 1) {
         p = (void *)TODVDFileReadAuto(4, 0);
         TOFTCTransfer(p);
-        func_0011D590((int)p, 2);
+        func_0011D590(p, 2);
     }
     if (func_0020B850() == 0x11 || func_0020B850() == 0x12) {
         lang = 4;

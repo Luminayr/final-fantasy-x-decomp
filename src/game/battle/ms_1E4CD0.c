@@ -74,7 +74,7 @@ int func_001E4F20(int *out)
     if (out != 0) {
         *out = D_003172F0.ent[0].w4;
     }
-    return D_003172F0.ent[0].handle;
+    return (s32)D_003172F0.ent[0].handle;
 }
 
 int func_001E4F40(int unused)
@@ -1241,8 +1241,8 @@ int func_001E77B8(Actor *a, AtelOpState *unused, ScriptCtx *ctx) {
     if (g->ent[0].handle == 0) {
         g->ent[0].w4 = size;
         func_0011C348(0x40);
-        g->ent[0].handle = (s32)user_malloc(size, 5, D_0056FBA8, -1); /* DEBT(TYPE): handle/pointer kept as int */
-        MsMemCheckRegist((void *)g->ent[0].handle, size); /* DEBT(TYPE): handle/pointer kept as int */
+        g->ent[0].handle = user_malloc(size, 5, D_0056FBA8, -1);
+        MsMemCheckRegist(g->ent[0].handle, size);
     }
     return 0;
 }

@@ -48,7 +48,7 @@ typedef struct BattleExcelFile {
     void *data;
 } BattleExcelFile;
 extern BattleExcelFile D_00662D30[17];
-extern s32 D_00662D1C;
+extern struct BtlEvt *D_00662D1C;
 typedef struct Q4Node { u8 b0; u8 b1; u8 b2; u8 b3; s16 h4; s16 h6; s32 key; struct Q4Node *next; float pos[4]; } Q4Node; /* pos: DEBT(TYPE) length guessed (MsSEP3Dprocess) */ /* DEBT(NAME): list at D_00662FF0 */
 
 /* DEBT(NAME): battle-action style record seen through h14/h16/w1C/h20 by the c_1C3578 damage modifiers */

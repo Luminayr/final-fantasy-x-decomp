@@ -83,7 +83,7 @@ void MsSetSaveStartGame(void)
     GetCD()->readFile(3, buf, 0, 0);
     GetCD()->f8(0);
     SAVE1->b3D0C = *(Blk1C *)MsGetExcelData(0, buf, 0);
-    func_0011D590((s32)buf, 5);
+    func_0011D590(buf, 5);
 
     sz = GetCD()->f14(4);
     func_0011C348(0x40);
@@ -91,7 +91,7 @@ void MsSetSaveStartGame(void)
     GetCD()->readFile(4, buf, 0, 0);
     GetCD()->f8(0);
     SAVE1->b3D48 = *(Blk84 *)MsGetExcelData(0, buf, 0);
-    func_0011D590((s32)buf, 5);
+    func_0011D590(buf, 5);
 
     sz = GetCD()->f14(5);
     func_0011C348(0x40);
@@ -118,7 +118,7 @@ void MsSetSaveStartGame(void)
             }
         }
     }
-    func_0011D590((s32)buf, 5);
+    func_0011D590(buf, 5);
 
     sz = GetCD()->f14(1);
     func_0011C348(0x40);
@@ -136,7 +136,7 @@ void MsSetSaveStartGame(void)
             *name_dst++ = name_src[j];
         }
     }
-    func_0011D590((s32)buf, 5);
+    func_0011D590(buf, 5);
 
     sz = GetCD()->f14(0x1F);
     func_0011C348(0x40);
@@ -144,7 +144,7 @@ void MsSetSaveStartGame(void)
     GetCD()->readFile(0x1F, buf, 0, 0);
     GetCD()->f8(0);
     SAVE1->b3D28 = *(Blk20 *)MsGetExcelData(0, buf, 0);
-    func_0011D590((s32)buf, 5);
+    func_0011D590(buf, 5);
 
     func_001ACE18(SAVE2->w3D4C + (s32)func_002D4138());
 
@@ -224,7 +224,7 @@ void MsDebugFullCommand(void) {
             dst++;
         }
     }
-    func_0011D590((s32)buf, 5);
+    func_0011D590(buf, 5);
     for (i = 0; i < 0x83; i++) {
         D_003194D0.h3D6C[i / 16] |= (1 << (i & 15));
     }
@@ -503,35 +503,35 @@ void *MsGetSaveWindow(int id, int kind, int *out_cnt) {
         id = 0;
     }
     MsGetChr(id);
-    res = (u16 *)((u8 *)btl_ply_win + id * 0x478);
+    res = btl_ply_win[id].commands;
 
     switch (kind) {
     case 1:
-        res = (u16 *)((u8 *)btl_ply_win + id * 0x478 + 0x78);
+        res = btl_ply_win[id].f78;
         cnt = 0x18;
         break;
     case 2:
-        res = (u16 *)((u8 *)btl_ply_win + id * 0x478 + 0x48);
+        res = btl_ply_win[id].f48;
         cnt = 0x18;
         break;
     case 3:
-        res = (u16 *)((u8 *)btl_ply_win + id * 0x478 + 0xA8);
+        res = btl_ply_win[id].fA8;
         cnt = 0x20;
         break;
     case 14:
-        res = (u16 *)((u8 *)btl_ply_win + id * 0x478 + 0xE8);
+        res = btl_ply_win[id].fE8;
         cnt = 0x20;
         break;
     case 4:
-        res = (u16 *)((u8 *)btl_ply_win + id * 0x478 + 0x128);
+        res = btl_ply_win[id].f128;
         cnt = 0x18;
         break;
     case 12:
-        res = (u16 *)((u8 *)btl_ply_win + id * 0x478 + 0x28);
+        res = btl_ply_win[id].left;
         cnt = 8;
         break;
     case 13:
-        res = (u16 *)((u8 *)btl_ply_win + id * 0x478 + 0x38);
+        res = btl_ply_win[id].f38;
         cnt = 8;
         break;
     case 5:
@@ -695,11 +695,11 @@ void *MsGetSaveWindow(int id, int kind, int *out_cnt) {
         cnt = 0x70;
         break;
     case 7:
-        res = (u16 *)((u8 *)btl_ply_win + id * 0x478 + 0x158);
+        res = btl_ply_win[id].weapons;
         cnt = 0xC8;
         break;
     case 15:
-        res = (u16 *)((u8 *)btl_ply_win + id * 0x478 + 0x2E8);
+        res = btl_ply_win[id].armor;
         cnt = 0xC8;
         break;
     case 21:

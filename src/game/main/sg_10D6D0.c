@@ -15,7 +15,7 @@ void func_0010D6D0(void)
 
 s32 func_0010D6E8(void)
 {
-    func_0011D590((s32)D_0057EAFC, 6); /* DEBT(TYPE): handle passed as int */
+    func_0011D590(D_0057EAFC, 6);
     D_0057EAFC = 0;
     D_0057EB00 = 0;
     func_001031F8();

@@ -27,10 +27,10 @@ void MsAtelRegistFree(void) {
 
     for (i = 0; i < 2; i++) {
         if (D_0065FF88[i].actorWork) {
-            func_0011D590((s32)D_0065FF88[i].actorWork, 5); /* DEBT(TYPE): funcs.h takes the handle as s32 */
+            func_0011D590(D_0065FF88[i].actorWork, 5);
         }
         if (D_0065FF88[i].localWork) {
-            func_0011D590((s32)D_0065FF88[i].localWork, 5); /* DEBT(TYPE) */
+            func_0011D590(D_0065FF88[i].localWork, 5);
         }
     }
     MsAtelCamFree();

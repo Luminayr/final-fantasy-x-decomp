@@ -18,8 +18,8 @@ void MsNumberInit(void) {
 
 void MsNumberGetMem(void) {
     if (D_00662D1C == 0) {
-        D_00662D1C = (s32)user_malloc(0xA00, 5, D_0056F6A8, -1); /* DEBT(TYPE): handle kept as int */
-        MsStructClear((void *)D_00662D1C, 0xA00);
+        D_00662D1C = user_malloc(128 * sizeof(BtlEvt), 5, D_0056F6A8, -1);
+        MsStructClear(D_00662D1C, 128 * sizeof(BtlEvt));
         D_00662D20 = 0;
         D_00662D24 = &D_00662D20;
     }
@@ -154,9 +154,9 @@ void MsNumberCalcProcess(void) {
     BtlEvt **prev;
     int c2;
 
-    prev = (BtlEvt **)&D_00662D20;
+    prev = &D_00662D20;
     c1 = 0;
-    e = (BtlEvt *)D_00662D20;
+    e = D_00662D20;
     c2 = 0;
     total = 0;
     while (e != 0) {
@@ -181,7 +181,7 @@ void MsNumberCalcProcess(void) {
         }
         e = e->next;
     }
-    D_00662D24 = (s32 *)prev;
+    D_00662D24 = prev;
     D_003172F0.f2103 = c1;
     D_003172F0.f2104 = c2;
     D_003172F0.f2105 = total;
@@ -419,11 +419,11 @@ int MsNumberRegist(int chr, int kind, int val, int flag, int unused, int a5, int
 }
 
 int func_001D8B98(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9) {
-    BtlEvt *e = (BtlEvt *)D_00662D1C; /* DEBT(CAST): pool handle kept as int */
+    BtlEvt *e = D_00662D1C;
     int i;
     for (i = 0; i < 0x80; i++, e++) {
         if (e->b0 == 0) {
-            *D_00662D24 = (s32)e; /* DEBT(CAST): list links kept as int */
+            *D_00662D24 = e;
             e->b0 = p9;
             e->b1 = p8;
             e->b2 = p0;
@@ -436,7 +436,7 @@ int func_001D8B98(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7
             e->hA = p4;
             e->bC = p5;
             e->bD = p6;
-            D_00662D24 = (s32 *)&e->next;
+            D_00662D24 = &e->next;
             e->next = 0;
             return 1;
         }

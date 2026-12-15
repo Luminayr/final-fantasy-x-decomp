@@ -74,7 +74,7 @@ extern Rec16_119F30 *D_005804DC;
 extern char *D_005804E0;
 
 void *func_0011D598(s32);
-void func_0011D5E8(s32 h);
+void func_0011D5E8(void *h);
 void func_002EF340(void *, s32, s32, int (*)(R0Sort *, R0Sort *));
 
 void func_00119F90(char *filename)
@@ -169,8 +169,8 @@ void func_00119F90(char *filename)
         }
     }
 
-    func_0011D5E8((s32)shdr);
-    func_0011D5E8((s32)phdr);
+    func_0011D5E8(shdr);
+    func_0011D5E8(phdr);
 }
 
 char *func_0011A330(u32 a)

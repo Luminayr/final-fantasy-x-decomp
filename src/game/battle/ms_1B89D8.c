@@ -11,8 +11,6 @@
 #include "ffx/w4.h"
 #undef MsGetExcelData
 
-extern void *_ms_buf_25E0 __asm__("D_006625E0");
-extern void *_ms_btl_ply_win __asm__("btl_ply_win");
 extern S2BitChr *_ms_GetBitChr(int) __asm__("MsGetChr");
 
 float func_001B89D8(int a, int b) {
@@ -58,13 +56,13 @@ void func_001B8B20(void) {
 }
 
 void MsBtlGetItemMem(void) {
-    D_006625E0 = (s32)user_malloc(0x21E8, 5, D_0056E430, -1); /* DEBT(TYPE): D_006625E0 is declared s32 */
+    D_006625E0 = user_malloc(31 * sizeof(*D_006625E0), 5, D_0056E430, -1);
     if (D_006625E0) {
-        MsStructClear((void *)D_006625E0, 0x21E8);
+        MsStructClear(D_006625E0, 31 * sizeof(*D_006625E0));
     }
-    btl_ply_win = (s32)user_malloc(0x8A88, 5, D_0056E440, -1); /* DEBT(TYPE): btl_ply_win is declared s32 */
+    btl_ply_win = user_malloc(31 * sizeof(*btl_ply_win), 5, D_0056E440, -1);
     if (btl_ply_win) {
-        MsStructFill((u16 *)btl_ply_win, 0x8A88, 0xFF);
+        MsStructFill((u16 *)btl_ply_win, 31 * sizeof(*btl_ply_win), 0xFF);
     }
 }
 
@@ -802,10 +800,6 @@ void func_001B98A8(BtlChr *p) {
 }
 
 typedef struct {
-    u8 raw[0x118];
-} BtlItemSlot;
-
-typedef struct {
     u8 pad00[0x14];
     s32 w14;
     u8 pad18[4];
@@ -911,14 +905,14 @@ void MsSetRamChr(int unused, int id)
         s->h1D2 = 0xFF;
         MsSetRamChrParam(id);
         {
-            register s32 off __asm__("$2") = id * 0x118; /* DEBT(REG) */
-            register s32 base __asm__("$5") = D_006625E0; /* DEBT(REG) */
+            register s32 off __asm__("$2") = id * sizeof(BtlItemSlot); /* DEBT(REG): compute the item offset in v0 before loading the slot. */
+            register u8 *base __asm__("$5") = (u8 *)D_006625E0; /* DEBT(REG): load the item array in a1 while computing the slot offset. */
             u16 c3000 = 0x3000;
-            register void *p __asm__("$7"); /* DEBT(REG) */
+            register void *p __asm__("$7"); /* DEBT(REG): hold the item pointer in a3 across the parameter stores. */
             s->hC6 = 0;
             s->hD6 = 0;
             s->h186 = c3000;
-            p = (void *)(base + off);
+            p = base + off;
             c->pC48 = p;
         }
         if (MsGetRamChrSummon(id) != 0) {
@@ -1041,7 +1035,7 @@ void MsSetRamChr(int unused, int id)
             {
                 register s32 soff __asm__("$5") = *(s32 *)(m48 + 0x14); /* DEBT(REG) */
                 BtlItemSlot *src = (BtlItemSlot *)(m48 + soff);
-                dst = &((BtlItemSlot *)D_006625E0)[id];
+                dst = &D_006625E0[id];
                 *dst = *src;
                 c->pC48 = dst;
             }
@@ -1060,18 +1054,18 @@ void MsSetRamChr(int unused, int id)
         cnt = 0;
         {
             u16 cmd0 = 0x3001;
-            ((u16 *)((u8 *)btl_ply_win + id * 0x478))[cnt++] = cmd0;
+            btl_ply_win[id].commands[cnt++] = cmd0;
         }
         {
             int j;
             for (j = 0; j < 16; j++) {
                 if (cnt < 0x14 && m->h50[j] != 0) {
-                    ((u16 *)((u8 *)btl_ply_win + id * 0x478))[cnt++] = m->h50[j];
+                    btl_ply_win[id].commands[cnt++] = m->h50[j];
                 }
             }
         }
         for (; cnt < 0x14; cnt++) {
-            ((u16 *)((u8 *)btl_ply_win + id * 0x478))[cnt] = 0xFF;
+            btl_ply_win[id].commands[cnt] = 0xFF;
         }
         if (GS_EX->b4E != 0) {
             s->w90 = 1;
@@ -1087,18 +1081,6 @@ void MsSetRamChr(int unused, int id)
         c->bA8C = v2;
     }
 }
-
-typedef struct {
-    u16 f00[0x14];
-    u16 f28[0x8];
-    u16 f38[0x8];
-    u16 f48[0x18];
-    u16 f78[0x18];
-    u16 fA8[0x20];
-    u16 fE8[0x20];
-    u16 f128[0x18];
-    u8 pad158[0x478 - 0x158];
-} BtlPlyWin;
 
 typedef struct {
     u8 pad0[0x3D6C];
@@ -1247,35 +1229,35 @@ void MsSetRamChrAbility(int id, BtlChr *chr) {
         if ((cmd->b16 & 7) == 0) {
             switch (((u8 *)cmd)[0x18]) {
             case 1:
-                list = ((BtlPlyWin *)btl_ply_win)[id].f78;
+                list = btl_ply_win[id].f78;
                 max = 0x18;
                 break;
             case 2:
-                list = ((BtlPlyWin *)btl_ply_win)[id].f48;
+                list = btl_ply_win[id].f48;
                 max = 0x18;
                 break;
             case 3:
-                list = ((BtlPlyWin *)btl_ply_win)[id].fA8;
+                list = btl_ply_win[id].fA8;
                 max = 0x20;
                 break;
             case 14:
-                list = ((BtlPlyWin *)btl_ply_win)[id].fE8;
+                list = btl_ply_win[id].fE8;
                 max = 0x20;
                 break;
             case 4:
-                list = ((BtlPlyWin *)btl_ply_win)[id].f128;
+                list = btl_ply_win[id].f128;
                 max = 0x18;
                 break;
             }
         } else {
             if ((cmd->flags >> 12) & 1) {
-                list = ((BtlPlyWin *)btl_ply_win)[id].f28;
+                list = btl_ply_win[id].left;
                 max = 8;
             } else if ((cmd->flags >> 11) & 1) {
-                list = ((BtlPlyWin *)btl_ply_win)[id].f38;
+                list = btl_ply_win[id].f38;
                 max = 8;
             } else {
-                list = ((BtlPlyWin *)btl_ply_win)[id].f00;
+                list = btl_ply_win[id].commands;
                 max = 0x14;
             }
         }
@@ -1299,15 +1281,15 @@ void MsSetRamChrAbility(int id, BtlChr *chr) {
             }
         }
     }
-    MsSortCommand(&((BtlPlyWin *)btl_ply_win)[id]);
+    MsSortCommand(&btl_ply_win[id]);
     for (i = 0; i < ((u8 *)chr)[0x38B]; i++) {
         int pos;
         cmd_id = ((struct { u8 pad[0x3DA]; u16 f3DA[4]; u8 f3E2[4]; } *)chr)->f3DA[i];
         pos = ((struct { u8 pad[0x3DA]; u16 f3DA[4]; u8 f3E2[4]; } *)chr)->f3E2[i];
         for (j = 7; j > pos; j--) {
-            ((BtlPlyWin *)btl_ply_win)[id].f28[j] = ((BtlPlyWin *)btl_ply_win)[id].f28[j - 1];
+            btl_ply_win[id].left[j] = btl_ply_win[id].left[j - 1];
         }
-        ((BtlPlyWin *)btl_ply_win)[id].f28[pos] = cmd_id;
+        btl_ply_win[id].left[pos] = cmd_id;
     }
 }
 
@@ -1322,22 +1304,15 @@ typedef struct {
 
 extern EquipItem16 _arr_D_0031D96C[] __asm__("D_0031D96C");
 
-typedef struct {
-    u8 pad0[0x158];
-    u16 h158[0xC8];
-    u16 h2E8[0xC8];
-} PlyWin478;
-
-extern PlyWin478 *_pw_btl_ply_win __asm__("btl_ply_win");
 
 void func_001BA720(int id) {
-    register PlyWin478 *win __asm__("$5") = _pw_btl_ply_win;
+    register BtlPlyWin *win __asm__("$5") = btl_ply_win; /* DEBT(REG): keep the window in a1 across both equipment passes. */
     int k;
 
     win = &win[id];
     for (k = 0; k < 2; k++) {
-        u16 *h2 = win->h2E8;
-        u16 *dst = win->h158;
+        u16 *h2 = win->armor;
+        u16 *dst = win->weapons;
         int i;
 
         if (k != 0) {
@@ -1350,6 +1325,6 @@ void func_001BA720(int id) {
                 *dst++ = i + 0x5000;
             }
         }
-        __asm__("" : "+r"(win));
+        __asm__("" : "+r"(win)); /* DEBT(ORDER): recompute the destination for the armor pass. */
     }
 }

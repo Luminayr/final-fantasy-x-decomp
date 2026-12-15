@@ -151,7 +151,7 @@ void func_00171978(int n)
     SaTaskGroup *task = slot->group;
 
     if (task->owned != 0) {
-        func_0011D590((int)task, 0xA);
+        func_0011D590(task, 0xA);
     }
     slot->group = 0;
 }

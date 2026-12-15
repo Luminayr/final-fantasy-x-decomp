@@ -20,7 +20,7 @@ int func_00168B88(void);
 
 extern s8 D_005661F4;
 extern s8 D_0030DDFE;
-extern int D_0030DE84;
+extern u8 *D_0030DE84;
 extern int D_0030DE8C;
 extern u8 *D_0030E0BC;
 extern u8 *D_0030E0D0;
@@ -499,8 +499,8 @@ int func_00166AB0(char *path, int *cnt, FileOutEnt *out)
             (*cnt)++;
         }
     }
-    func_0011D590((int)tmp, 10);
-    func_0011D590((int)list, 10);
+    func_0011D590(tmp, 10);
+    func_0011D590(list, 10);
     return ret;
 }
 
@@ -674,7 +674,7 @@ typedef struct {
     u8 padC[0x6C - 0xC];
     int (*f6C)(int, int);
     u8 pad70[0x78 - 0x70];
-    void (*f78)(int, int, int, int, int);
+    void (*f78)(int, void *, int, int, int);
 } HddBgOps;
 
 void func_00167358(void)
@@ -704,7 +704,7 @@ void func_00167358(void)
     }
 }
 
-extern int D_0030DE88;
+extern u8 *D_0030DE88;
 extern void *dvd_hdd_copy_system_cnf_buff;
 extern Rec597490 _D_00597498[] __asm__("D_00597490+8");
 
@@ -757,9 +757,9 @@ int func_00167488(void)
         return 0;
     }
     {
-        void *b2 = (void *)D_0030DE88;
+        void *b2 = D_0030DE88;
         buf2 = b2;
-        buf1 = (void *)D_0030DE84;
+        buf1 = D_0030DE84;
     }
 
     i = 0;
@@ -768,7 +768,7 @@ int func_00167488(void)
     do {
         {
             s32 d2;
-            if (func_002EEE88((void *)D_0030DE84, dvd_hdd_copy_system_cnf_buff, 0x20) != 0) {
+            if (func_002EEE88(D_0030DE84, dvd_hdd_copy_system_cnf_buff, 0x20) != 0) {
                 i = 0;
                 goto restart_file;
             }
@@ -1241,7 +1241,7 @@ int func_002FC8E8(int, int, int);
 int func_00168090(int fd)
 {
     HddMetaHdr hdr;
-    u8 *buf = (u8 *)D_0030DE84;
+    u8 *buf = D_0030DE84;
     register int len __asm__("$17");
     int off2;
     int ret;
@@ -1320,7 +1320,7 @@ int func_00168090(int fd)
 
 extern s8 D_0030DE51;
 extern s32 D_0030DE58;
-extern int D_0030DE88;
+extern u8 *D_0030DE88;
 extern s8 D_0030DE94;
 extern char D_0056BEE0[];
 
@@ -1387,7 +1387,7 @@ void func_00168328(void)
 }
 
 extern char D_0056BE08[];
-extern int D_0030DE88;
+extern u8 *D_0030DE88;
 extern void func_00167358(void);
 extern void func_00168328(void);
 
@@ -1401,9 +1401,9 @@ void hdd_inst_start_sub(void)
     D_00597978 = 0;
     D_005979D8 = 0;
     func_0011C348(0x40);
-    D_0030DE84 = (int)user_malloc(0x100800, 10, D_0056BE08, 0x9B2);
+    D_0030DE84 = user_malloc(0x100800, 10, D_0056BE08, 0x9B2);
     func_0011C348(0x40);
-    D_0030DE88 = (int)user_malloc(0x100800, 10, D_0056BE08, 0x9B4);
+    D_0030DE88 = user_malloc(0x100800, 10, D_0056BE08, 0x9B4);
     func_0016BC80(func_00167358);
     TkRegistBGThreadFunc(func_00168328);
     TkSignalSemaBGThread();
@@ -1764,10 +1764,10 @@ int func_00168B88(void)
     while ((TkGetControlerTrigHist(0, 0, 0) & 0x40) == 0) {
         func_0017135C(1);
     }
-    func_0011D590((int)D_005979EC, 10);
-    func_0011D590((int)buf_hdd, 10);
-    func_0011D590((int)buf_dvd, 10);
-    func_0011D590((int)D_005979E8, 10);
+    func_0011D590(D_005979EC, 10);
+    func_0011D590(buf_hdd, 10);
+    func_0011D590(buf_dvd, 10);
+    func_0011D590(D_005979E8, 10);
     D_005979E8 = 0;
     return 0;
 }

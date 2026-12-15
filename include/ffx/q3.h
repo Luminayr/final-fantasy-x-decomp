@@ -263,7 +263,7 @@ typedef union ChrMovieBuf {
 
 typedef struct TexAnimSlot {
     TexAnimHeader *header;
-    s32 work; /* Address of ChrMovieBuf, TexAnimWorkOld or TexAnimWorkNew. */
+    void *work; /* Address of ChrMovieBuf, TexAnimWorkOld or TexAnimWorkNew. */
     s32 animation;
     s8 kind, version, speed;
     u8 flags[32];

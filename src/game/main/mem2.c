@@ -18,7 +18,7 @@ char *func_0011D5C0(s32 size)
     return func_0011D420(size, 6, D_00569D40, 0x71);
 }
 
-void func_0011D5E8(s32 h)
+void func_0011D5E8(void *h)
 {
     func_0011D590(h, 6);
 }
@@ -52,7 +52,7 @@ void *func_0011D678(s32 size)
     return Sg_MemGet(0, 0, 0xE, size, 0);
 }
 
-void func_0011D6C8(s32 a)
+void func_0011D6C8(void *a)
 {
     func_0011CA28(a, 0xE);
 }

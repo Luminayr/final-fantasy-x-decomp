@@ -2059,11 +2059,11 @@ void func_001600E0(ChrMovieBuf *arg)
 }
 
 int texanim_malloc_memory_get(int i) {
-    return D_0078D898[i].work;
+    return (s32)D_0078D898[i].work;
 }
 
 void texanim_malloc_memory_set(int i, int v) {
-    D_0078D898[i].work += v;
+    D_0078D898[i].work = (u8 *)D_0078D898[i].work + v;
 }
 
 void func_001603E0(ChrParamSub *a, int b) {
@@ -2152,7 +2152,7 @@ void chr_texanim_del(int i)
     }
     switch (D_0078D898[i].kind) {
     case 1:
-        p = (ChrMovieBuf *)D_0078D898[i].work;
+        p = D_0078D898[i].work;
         if (p != 0) {
             p->state.task->leave.fn();
             func_0011D590(D_0078D898[i].work, 0xA);
@@ -2175,7 +2175,7 @@ void chr_texanim_del(int i)
 
 void chr_movie_main(int i)
 {
-    ChrMovieBuf *p = (ChrMovieBuf *)D_0078D898[i].work;
+    ChrMovieBuf *p = D_0078D898[i].work;
     SaTaskGroup *t;
     SaTask *r;
 
@@ -2186,7 +2186,7 @@ void chr_movie_main(int i)
         p->state.task = t;
         p->state.file = D_0078D898[i].header;
         r = t->call.characterMovie(func_001600E0, 1, 0);
-        D_0078D898[i].work = (s32)p;
+        D_0078D898[i].work = p;
         r->args.characterMovie = p;
         p->state.stop = 0;
     }
