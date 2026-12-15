@@ -4,6 +4,18 @@
 #include "ffx/types.h"
 #include "ffx/mdc_model.h"
 
+/* VIF UNPACK at offset 0x0C uploads five quadwords. Both model paths
+ * also load the final three vectors directly into vf27..vf29. */
+typedef struct ModelClipData {
+    u32 vif[4];
+    Vec4 scale;
+    u32 parameters[4];
+    Vec4 bounds[3];
+    u8 packetData[0x1D0];
+} __attribute__((aligned(16))) ModelClipData;
+
+extern ModelClipData D_004F43A0;
+
 /* The model and shape paths count input and emitted primitives separately. */
 typedef struct {
     s32 submittedQuads, submittedTriangles, submittedShapes;

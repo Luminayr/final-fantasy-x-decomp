@@ -770,7 +770,6 @@ end:
 #include "op_md_vu0.h"
 
 extern u8 D_006F3B20[];
-extern u8 D_004F43A0[];
 extern u8 D_00703FA0[];
 extern u32 D_003F3900[];
 extern char D_00575E00[];
@@ -1066,7 +1065,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
             }
             {
                 u64 c8 = 8ULL;
-                register u8 *clipTab __asm__("$3") = D_004F43A0;
+                register ModelClipData *clipTab __asm__("$3") = &D_004F43A0; /* DEBT(REG): Pass the shared bounds address in the VU setup register. */
                 MODEL_FULL(spr)->clamp.reg = c8;
                 OP_MD_LOAD_CLIP_BOUNDS(clipTab);
                 MODEL_RENDER(spr)->orderingTable = D_006F3B20;
@@ -1402,7 +1401,7 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
     }
 
     {
-        register u8 *clipTab __asm__("$2") = D_004F43A0;
+        register ModelClipData *clipTab __asm__("$2") = &D_004F43A0; /* DEBT(REG): Pass the shared bounds address in the VU setup register. */
         OP_MD_LOAD_CLIP_BOUNDS(clipTab);
     }
     MODEL_RENDER(spr)->orderingTable = D_006F3B20;
@@ -1699,7 +1698,7 @@ u8 *func_002BCB60(OmdH *model, OpMdDrawReq *req)
     after_prim:
         vtxBuf = vbOut;
         normBuf = nbOut;
-        OP_MD_LOAD_CLIP_BOUNDS(D_004F43A0);
+        OP_MD_LOAD_CLIP_BOUNDS(&D_004F43A0);
     }
 
 next_prim:
@@ -2114,7 +2113,7 @@ u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
         MODEL_COMPACT(spr)->clamp.reg = 8ULL;
     }
 
-    OP_MD_LOAD_CLIP_BOUNDS(D_004F43A0);
+    OP_MD_LOAD_CLIP_BOUNDS(&D_004F43A0);
 
 next_prim:
     switch (prim->ptype) {
@@ -2420,7 +2419,7 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
             u64 six = 6ULL;
             GsEnvPacket *pCE0;
             GsEnvPacket *pD90;
-            u8 *clipTab;
+            ModelClipData *clipTab;
             __asm__ volatile("" : "+r"(primOfs), "+r"(dma75), "+r"(g40), "+r"(regE), "+r"(six)); /* DEBT(ORDER): keep constants and prim in setup_gs */
             prim = (OmdPrimH *)((u8 *)omd + primOfs);
             __asm__("" : "+r"(prim)); /* DEBT(ORDER): emit addu $t8 before addiu pCE0/pD90 */
@@ -2428,6 +2427,14 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
             pCE0 = &D_006F2CE0;
             pD90 = &D_006F2D90;
             MODEL_DRAW(spr)->dma[0] = dma75;
+            /* DEBT(ORDER): Three references raise the clip address priority above the scratch index. */
+            __asm__ volatile("" : : "m"(D_004F43A0.vif[0]), "m"(D_004F43A0.vif[0]),
+                                   "m"(D_004F43A0.vif[0]));
+            /* DEBT(FAKE): 31 empty statements extend the live range so GCC assigns fp to the clip address. */
+#define PAD10 __asm__ volatile(""); __asm__ volatile(""); __asm__ volatile(""); __asm__ volatile(""); __asm__ volatile(""); \
+              __asm__ volatile(""); __asm__ volatile(""); __asm__ volatile(""); __asm__ volatile(""); __asm__ volatile("");
+            PAD10 PAD10 PAD10 __asm__ volatile("");
+#undef PAD10
             MODEL_DRAW(spr)->gif[0] = g40;
             MODEL_DRAW(spr)->gif[1] = regE;
             MODEL_DRAW(spr)->tex0.reg = six;
@@ -2451,7 +2458,7 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
                 MODEL_COMPACT(spr)->clamp.data = 5ULL;
             }
             MODEL_COMPACT(spr)->clamp.reg = 8ULL;
-            clipTab = D_004F43A0;
+            clipTab = &D_004F43A0;
             OP_MD_LOAD_CLIP_BOUNDS(clipTab);
         }
     }
@@ -2479,13 +2486,6 @@ next_prim:
             st->submittedTriangles = c + count;
         }
         OP_MD_DRAW_CLIP_TRI_UNTEX(prim, count, spr2, rawVtxBuf);
-        /* DEBT(FAKE): 400 empty asm statements reproduce the switch length needed for GCC to keep the clip bounds in fp instead of the scratch index. */
-#define PAD10 __asm__ volatile(""); __asm__ volatile(""); __asm__ volatile(""); __asm__ volatile(""); __asm__ volatile(""); \
-              __asm__ volatile(""); __asm__ volatile(""); __asm__ volatile(""); __asm__ volatile(""); __asm__ volatile("");
-#define PAD50 PAD10 PAD10 PAD10 PAD10 PAD10
-        PAD50 PAD50 PAD50 PAD50 PAD50 PAD50 PAD50 PAD50
-#undef PAD50
-#undef PAD10
         goto next_prim;
 
     case OMD_GT3:
@@ -2793,7 +2793,7 @@ u8 *op_md_one8(OmdH *omdArg, OpMdDrawReq *reqArg)
                 register u64 g2e0 __asm__("$3") = 0x1000000000008001ULL;
                 u64 c8;
                 register u64 ce __asm__("$4");
-                u8 *clipTab;
+                ModelClipData *clipTab;
                 __asm__("" : "+r"(g2e0)); /* DEBT(ORDER): build g2e0 before c8 */
                 c8 = 8ULL;
                 __asm__("" : "+r"(c8)); /* DEBT(ORDER): build c8 before sd 0x2E0 */
@@ -2803,7 +2803,7 @@ u8 *op_md_one8(OmdH *omdArg, OpMdDrawReq *reqArg)
                 __asm__("" : "+r"(ce)); /* DEBT(ORDER): build ce before sd 0x168 */
                 MODEL_FULL(spr)->clamp.reg = c8;
                 __asm__ volatile("" : "+r"(ce) : : "memory"); /* DEBT(ORDER): sd 0x168 before clipTab */
-                clipTab = D_004F43A0;
+                clipTab = &D_004F43A0;
                 __asm__("" : "+r"(clipTab), "+r"(ce)); /* DEBT(ORDER): build clipTab before sd 0x2E8 */
                 MODEL_RENDER(spr)->adTag.registers = ce;
                 OP_MD_LOAD_CLIP_BOUNDS(clipTab);
@@ -3056,7 +3056,7 @@ u8 *op_md_one8_fog(OmdH *omdArg, OpMdDrawReq *reqArg)
         MODEL_RENDER(spr)->adTag.registers = 0xEULL;
     }
 
-    OP_MD_LOAD_CLIP_BOUNDS(D_004F43A0);
+    OP_MD_LOAD_CLIP_BOUNDS(&D_004F43A0);
     MODEL_RENDER(spr)->orderingTable = D_006F3B20;
     OP_MD_INIT_ONE8_OT(spr2);
 
@@ -3299,7 +3299,7 @@ u8 *func_002C9B78(OmdH *omdArg, OpMdDrawReq *reqArg)
         MODEL_COMPACT(spr)->clamp.reg = 8ULL;
     }
 
-    OP_MD_LOAD_CLIP_BOUNDS(D_004F43A0);
+    OP_MD_LOAD_CLIP_BOUNDS(&D_004F43A0);
 
 next_prim:
     {
@@ -3406,7 +3406,7 @@ void func_002CA930(OmdH *omdArg, OpMdDrawReq *reqArg, const Oef2Texture *envTexA
         normBuf = MODEL_RENDER(spr)->normals;
         prim = p;
     }
-    OP_MD_LOAD_CLIP_BOUNDS(D_004F43A0);
+    OP_MD_LOAD_CLIP_BOUNDS(&D_004F43A0);
 
 next_prim:
     switch (prim->ptype) {
@@ -3643,7 +3643,7 @@ u8 *func_002CBCC0(OmdH *omdArg, OpMdDrawReq *reqArg, s32 zValArg, u32 alphaRegAr
     vtxBuf = MODEL_RENDER(spr)->vertices;
     __asm__("" : "+r"(vtxBuf), "=r"(zVal)); /* DEBT(ORDER): load vtxBuf before normBuf */
     normBuf = MODEL_RENDER(spr)->normals;
-    OP_MD_LOAD_CLIP_BOUNDS(D_004F43A0);
+    OP_MD_LOAD_CLIP_BOUNDS(&D_004F43A0);
 
 next_prim:
     switch (prim->ptype) {
@@ -3760,7 +3760,6 @@ next_prim:
 
 #include "op_shape_vu0.h"
 
-extern u8 D_004F43A0[];
 extern u8 D_00703FA0[];
 extern u8 D_006F3B20[];
 extern u8 D_006F3960[];
@@ -3827,12 +3826,12 @@ void *func_002CD590(OpShapePacket *shapeArg, ShapeDrawParams *draw)
         register s32 attrOfs __asm__("$4"); /* DEBT(REG): load the attribute offset in a0 before the previous count */
         s32 prevCnt;
         s32 nextCnt;
-        u8 *clipTab;
+        ModelClipData *clipTab;
         attrOfs = shape->attrOffset;
         prevCnt = st->submittedShapes;
         __asm__ volatile("" : "+r"(attrOfs), "+r"(prevCnt)); /* DEBT(ORDER): load attrOfs & prevCnt before clipTab */
         attrs = (u8 *)shape + attrOfs;
-        clipTab = D_004F43A0;
+        clipTab = &D_004F43A0;
         __asm__("" : "+r"(attrs), "+r"(clipTab), "+r"(prevCnt)); /* DEBT(ORDER): finish attrs & clipTab before adding cnt0 */
         nextCnt = prevCnt + cnt0;
         __asm__("" : "+r"(nextCnt), "+r"(pkt)); /* DEBT(ORDER): add cnt0 before copying hdr = pkt */

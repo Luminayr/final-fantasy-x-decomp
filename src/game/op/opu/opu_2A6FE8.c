@@ -541,7 +541,6 @@ typedef struct {
     u8 reserved1650[0x1B0];
 } MdcBreakScratch;
 
-extern u8 D_004F43A0[];
 void *func_002B3888(int size);
 void func_002B39C0(int size);
 void op_unit_m(void *m);
@@ -619,7 +618,7 @@ void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera
         func_002B56D8(ctx->viewLocal, camera, local);
         op_unit_m(unitMtx);
 
-        OP_MDC_BREAK_INIT_VU0(D_004F43A0, ctx);
+        OP_MDC_BREAK_INIT_VU0(&D_004F43A0, ctx);
         {
             register Qword *cursor __asm__("$2") = &spr->buffers[0][2]; /* DEBT(REG): ee-gcc otherwise uses a0 for the packet cursor */
             ctx->base = spr;
