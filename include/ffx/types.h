@@ -595,7 +595,9 @@ struct Chr {
     float matrix120[4][4];
     float f160;
     float f164;
-    u8 pad168[0xC];
+    float f168;
+    float f16C;
+    float f170;
     float f174;
     float f178;
     float f17C;
@@ -712,7 +714,8 @@ struct Chr {
     float f818;
     s16 h81C;
     s16 h81E;
-    u8 pad820[0x8];
+    float f820;
+    float f824;
     union {
         u64 flags2;
         struct {

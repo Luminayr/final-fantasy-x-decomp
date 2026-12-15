@@ -909,32 +909,32 @@ Chr *AtelGetEventCharHandleFromID(int id);
 
 void func_00102288(Chr *dst, Chr *src)
 {
-    *(ChrVec16 *)((u8 *)dst + 0x10) = *(ChrVec16 *)((u8 *)src + 0x10);
-    *(ChrVec16 *)((u8 *)dst + 0x20) = *(ChrVec16 *)((u8 *)src + 0x20);
-    *(ChrVec16 *)((u8 *)dst + 0x30) = *(ChrVec16 *)((u8 *)src + 0x30);
-    *(ChrVec16 *)((u8 *)dst + 0x60) = *(ChrVec16 *)((u8 *)src + 0x60);
-    *(ChrVec16 *)((u8 *)dst + 0x70) = *(ChrVec16 *)((u8 *)src + 0x70);
-    *(ChrVec16 *)((u8 *)dst + 0x80) = *(ChrVec16 *)((u8 *)src + 0x80);
-    *(ChrVec16 *)((u8 *)dst + 0xC0) = *(ChrVec16 *)((u8 *)src + 0xC0);
+    dst->position = src->position;
+    dst->previousPosition = src->previousPosition;
+    dst->lastDrawPosition = src->lastDrawPosition;
+    *(ChrVec16 *)&dst->f60 = *(ChrVec16 *)&src->f60;
+    *(ChrVec16 *)&dst->f70 = *(ChrVec16 *)&src->f70;
+    *(ChrVec16 *)dst->normal = *(ChrVec16 *)src->normal;
+    *(ChrVec16 *)&dst->fC0 = *(ChrVec16 *)&src->fC0;
 
-    *(float *)((u8 *)dst + 0x164) = *(float *)((u8 *)src + 0x164);
-    *(float *)((u8 *)dst + 0x168) = *(float *)((u8 *)src + 0x168);
-    *(float *)((u8 *)dst + 0x16C) = *(float *)((u8 *)src + 0x16C);
-    *(float *)((u8 *)dst + 0x170) = *(float *)((u8 *)src + 0x170);
-    *(float *)((u8 *)dst + 0x174) = *(float *)((u8 *)src + 0x174);
-    *(float *)((u8 *)dst + 0x178) = *(float *)((u8 *)src + 0x178);
-    *(float *)((u8 *)dst + 0x17C) = *(float *)((u8 *)src + 0x17C);
-    *(float *)((u8 *)dst + 0x180) = *(float *)((u8 *)src + 0x180);
-    *(float *)((u8 *)dst + 0x188) = *(float *)((u8 *)src + 0x188);
+    dst->f164 = src->f164;
+    dst->f168 = src->f168;
+    dst->f16C = src->f16C;
+    dst->f170 = src->f170;
+    dst->f174 = src->f174;
+    dst->f178 = src->f178;
+    dst->f17C = src->f17C;
+    dst->f180 = src->f180;
+    dst->f188 = src->f188;
 
-    *((u8 *)dst + 0x18C) = *((u8 *)src + 0x18C);
-    *((u8 *)dst + 0x18D) = *((u8 *)src + 0x18D);
-    *((u8 *)dst + 0x18E) = *((u8 *)src + 0x18E);
-    *((u8 *)dst + 0x18F) = *((u8 *)src + 0x18F);
-    *((u8 *)dst + 0x191) = *((u8 *)src + 0x191);
-    *((u8 *)dst + 0x192) = *((u8 *)src + 0x192);
-    *((u8 *)dst + 0x193) = *((u8 *)src + 0x193);
-    *((u8 *)dst + 0x194) = *((u8 *)src + 0x194);
+    dst->b18C = src->b18C;
+    dst->b18D = src->b18D;
+    dst->b18E = src->b18E;
+    dst->b18F = src->b18F;
+    dst->b191 = src->b191;
+    dst->b192 = src->b192;
+    dst->b193 = src->b193;
+    dst->b194 = src->b194;
 
     COPY_FLAG_LO(dst, src, 0);
     COPY_FLAG_LO(dst, src, 1);
@@ -958,38 +958,35 @@ void func_00102288(Chr *dst, Chr *src)
     COPY_FLAG_HI(dst, src, 40);
     *(volatile s64 *)&dst->flags.raw = (dst->flags.raw & ~(1ULL << 41)) | ((s64)(((s32)((u64)src->flags.raw >> 41)) & 1) << 41);
 
-    {
-        s32 *d_1ac = (s32 *)((u8 *)dst + 0x1AC);
-        *d_1ac = *(volatile s32 *)((u8 *)src + 0x1AC);
-    }
-    *(ChrVec16 *)((u8 *)dst + 0x1B0) = *(ChrVec16 *)((u8 *)src + 0x1B0);
-    *(s32 *)((u8 *)dst + 0x1C4) = *(s32 *)((u8 *)src + 0x1C4);
-    *(float *)((u8 *)dst + 0x1C0) = *(float *)((u8 *)src + 0x1C0);
-    *(s32 *)((u8 *)dst + 0x404) = *(s32 *)((u8 *)src + 0x404);
+    dst->w1AC = *(volatile s32 *)&src->w1AC;
+    *(ChrVec16 *)dst->v1B0 = *(ChrVec16 *)src->v1B0;
+    dst->w1C4 = src->w1C4;
+    dst->f1C0 = src->f1C0;
+    dst->w404 = src->w404;
 
     *(ChrBlkD0 *)((u8 *)dst + 0x410) = *(ChrBlkD0 *)((u8 *)src + 0x410);
-    *(ChrBlk10 *)((u8 *)dst + 0x4E0) = *(ChrBlk10 *)((u8 *)src + 0x4E0);
+    *(ChrBlk10 *)&dst->b4E0 = *(ChrBlk10 *)&src->b4E0;
 
-    *(float *)((u8 *)dst + 0x4F0) = *(float *)((u8 *)src + 0x4F0);
-    *(s32 *)((u8 *)dst + 0x6E4) = *(s32 *)((u8 *)src + 0x6E4);
-    *(u16 *)((u8 *)dst + 0x75C) = *(u16 *)((u8 *)src + 0x75C);
-    *(float *)((u8 *)dst + 0x4F8) = *(float *)((u8 *)src + 0x4F8);
-    *(float *)((u8 *)dst + 0x4FC) = *(float *)((u8 *)src + 0x4FC);
-    *(float *)((u8 *)dst + 0x500) = *(float *)((u8 *)src + 0x500);
-    *(float *)((u8 *)dst + 0x504) = *(float *)((u8 *)src + 0x504);
-    *(float *)((u8 *)dst + 0x508) = *(float *)((u8 *)src + 0x508);
-    *(float *)((u8 *)dst + 0x50C) = *(float *)((u8 *)src + 0x50C);
-    *(float *)((u8 *)dst + 0x820) = *(float *)((u8 *)src + 0x820);
-    *(float *)((u8 *)dst + 0x824) = *(float *)((u8 *)src + 0x824);
-    *(float *)((u8 *)dst + 0x828) = *(float *)((u8 *)src + 0x828);
+    dst->f4F0 = src->f4F0;
+    dst->w6E4 = src->w6E4;
+    dst->h75C = src->h75C;
+    dst->f4F8 = src->f4F8;
+    dst->f4FC = src->f4FC;
+    dst->f500 = src->f500;
+    dst->f504 = src->f504;
+    dst->f508 = src->f508;
+    dst->f50C = src->f50C;
+    dst->f820 = src->f820;
+    dst->f824 = src->f824;
+    dst->u828.s.f828 = src->u828.s.f828;
 
-    *(ChrBlk54 *)((u8 *)dst + 0x328) = *(ChrBlk54 *)((u8 *)src + 0x328);
-    *(ChrBlk80 *)((u8 *)dst + 0x768) = *(ChrBlk80 *)((u8 *)src + 0x768);
+    *(ChrBlk54 *)dst->tweens = *(ChrBlk54 *)src->tweens;
+    *(ChrBlk80 *)dst->w768 = *(ChrBlk80 *)src->w768;
 
-    if (*(s32 *)((u8 *)dst + 0x1C4) == -1) {
+    if (dst->w1C4 == -1) {
         dst->p1A8 = 0;
     } else {
-        dst->p1A8 = AtelGetEventCharHandleFromID(*(s32 *)((u8 *)dst + 0x1C4));
+        dst->p1A8 = AtelGetEventCharHandleFromID(dst->w1C4);
     }
 }
 
