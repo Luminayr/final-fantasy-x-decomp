@@ -5408,4 +5408,49 @@ typedef struct R4Ptrs {
 
 typedef void (*CdCallback)(int); /* libcdvd completion handler (sceCdCallback) */
 
+/* Battle command windows in D_003249C0, stride 0xCC. */
+typedef struct BattleMenuWindow BattleMenuWindow;
+typedef int (*BattleMenuCallback)(BattleMenuWindow *window);
+struct BattleMenuWindow {
+    u8 b0;
+    s8 state;
+    s8 b2;
+    u8 pad03[3];
+    s16 kind;
+    s16 owner;
+    s8 selectionCount;
+    s8 selectionIndex;
+    u16 commandId;
+    u16 selectedRows[4];
+    u16 selectedItems[4];
+    u16 h1E;
+    /* 0x20 */ s16 *items;
+    s32 count;
+    s16 nfields;
+    s16 showZero;
+    u16 fields[6]; /* high byte is field kind, low byte is argument */
+    s16 cols, rows, h3C;
+    u8 pad3E[2];
+    s16 top, cursor, h44;
+    u8 pad46[0x56 - 0x46];
+    s16 posX, posY;
+    u8 pad5A[0x62 - 0x5A];
+    s16 colWidth, h64, nameWidth;
+    s16 frame[4], area[4];
+    /* 0x78 */ void (*draw)(BattleMenuWindow *);
+    BattleMenuCallback f7C;
+    BattleMenuCallback render;
+    BattleMenuCallback initialize;
+    BattleMenuCallback open;
+    BattleMenuCallback update;
+    BattleMenuCallback close;
+    s16 h94, h96;
+    u8 pad98[8];
+    s32 nlabels;
+    u8 *label[2];
+    u8 padAC[0xC4 - 0xAC];
+    s16 hC4, hC6;
+    s32 wC8;
+};
+
 #endif /* FFX_TYPES_H */

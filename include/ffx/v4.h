@@ -17,7 +17,7 @@ extern char D_00570D00[];
 
 /* same prototypes as in t4.h (not included by these chunks) */
 int MsCheckLeftWindow(int id);
-int func_00210898();
+int func_00210898(BattleMenuWindow *window);
 
 extern s8 D_003249AD;
 /* popup window rectangle (follows the four U3Popup records at D_00692560) */

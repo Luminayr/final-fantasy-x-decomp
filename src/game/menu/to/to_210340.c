@@ -18,143 +18,106 @@ int func_00210350(void)
     return -1;
 }
 
-void func_00210358(R4Task *o)
+void func_00210358(BattleMenuWindow *o)
 {
-    o->f88 = func_00212EB0;
-    o->f8C = func_00212ED8;
-    o->f90 = func_00212EF8;
-    o->f84 = 0;
-    o->f80 = func_00212F08;
+    o->open = func_00212EB0;
+    o->update = func_00212ED8;
+    o->close = func_00212EF8;
+    o->initialize = 0;
+    o->render = func_00212F08;
 }
 
-void TOBtlSetCallback(R4Task *o)
+void TOBtlSetCallback(BattleMenuWindow *o)
 {
-    switch (o->h6) {
+    switch (o->kind) {
     case 0:
-        if (MsCheckLeftWindow(o->h8) > 0 && D_00690298 == 1) {
-            o->f88 = func_00212F30;
+        if (MsCheckLeftWindow(o->owner) > 0 && D_00690298 == 1) {
+            o->open = func_00212F30;
         } else {
-            o->f88 = func_00210898;
+            o->open = func_00210898;
         }
-        o->f8C = func_002109C0;
-        o->f90 = func_00210A10;
-        o->f84 = 0;
-        o->f80 = func_00210A38;
+        o->update = func_002109C0;
+        o->close = func_00210A10;
+        o->initialize = 0;
+        o->render = func_00210A38;
         break;
     case 13:
-        o->f88 = func_002114A0;
-        o->f8C = func_002114D8;
-        o->f90 = func_002114F8;
-        o->f84 = 0;
-        o->f80 = func_00211520;
+        o->open = func_002114A0;
+        o->update = func_002114D8;
+        o->close = func_002114F8;
+        o->initialize = 0;
+        o->render = func_00211520;
         break;
     case 12:
-        o->f88 = func_00210D18;
-        o->f8C = func_00210D50;
-        o->f90 = func_00210D70;
-        o->f84 = 0;
-        o->f80 = func_00210D98;
+        o->open = func_00210D18;
+        o->update = func_00210D50;
+        o->close = func_00210D70;
+        o->initialize = 0;
+        o->render = func_00210D98;
         break;
     case 1:
     case 2:
     case 3:
     case 4:
     case 14:
-        o->f88 = func_00211C38;
-        o->f8C = func_00211C70;
-        o->f90 = func_00211C90;
-        o->f84 = 0;
-        o->f80 = func_00211CB8;
+        o->open = func_00211C38;
+        o->update = func_00211C70;
+        o->close = func_00211C90;
+        o->initialize = 0;
+        o->render = func_00211CB8;
         break;
     case 6:
     case 17:
-        o->f88 = func_00211C38;
-        o->f8C = func_00211C70;
-        o->f90 = func_00211C90;
-        o->f84 = 0;
-        o->f80 = func_00211CB8;
+        o->open = func_00211C38;
+        o->update = func_00211C70;
+        o->close = func_00211C90;
+        o->initialize = 0;
+        o->render = func_00211CB8;
         break;
     case 7:
     case 15:
-        o->f88 = func_002124F8;
-        o->f8C = func_00212530;
-        o->f90 = func_00212550;
-        o->f84 = 0;
-        o->f80 = func_00212578;
+        o->open = func_002124F8;
+        o->update = func_00212530;
+        o->close = func_00212550;
+        o->initialize = 0;
+        o->render = func_00212578;
         break;
     case 5:
-        o->f88 = func_00212338;
-        o->f8C = func_00212370;
-        o->f90 = func_00212390;
-        o->f84 = 0;
-        o->f80 = func_002123B8;
+        o->open = func_00212338;
+        o->update = func_00212370;
+        o->close = func_00212390;
+        o->initialize = 0;
+        o->render = func_002123B8;
         break;
     case 10:
-        o->f84 = func_00214210;
-        o->f88 = func_002142E8;
-        o->f8C = func_002142F0;
-        o->f90 = func_00214310;
-        o->f80 = func_00214320;
+        o->initialize = func_00214210;
+        o->open = func_002142E8;
+        o->update = func_002142F0;
+        o->close = func_00214310;
+        o->render = func_00214320;
         break;
     case 20:
-        o->f88 = func_00212640;
-        o->f8C = func_00212678;
-        o->f90 = func_00212698;
-        o->f84 = 0;
-        o->f80 = func_002126C0;
+        o->open = func_00212640;
+        o->update = func_00212678;
+        o->close = func_00212698;
+        o->initialize = 0;
+        o->render = func_002126C0;
         break;
     case 21:
     case 22:
-        if (o->hC == 0x3024) {
+        if (o->commandId == 0x3024) {
             func_00212888(100000);
         } else {
             func_00212888(-1);
         }
-        o->f88 = func_00212938;
-        o->f8C = func_00212970;
-        o->f90 = func_00212BD0;
-        o->f84 = 0;
-        o->f80 = func_00212BF8;
+        o->open = func_00212938;
+        o->update = func_00212970;
+        o->close = func_00212BD0;
+        o->initialize = 0;
+        o->render = func_00212BF8;
         break;
     }
 }
-
-typedef struct MenuListLocal {
-    u8 pad0[6];
-    s16 kind;
-    s16 owner;
-    s8 b0A;
-    s8 b0B;
-    u16 h0C;
-    u16 h0E[4];
-    u16 h16[4];
-    u16 h1E;
-    s16 *items;
-    s32 count;
-    s16 nfields;
-    s16 showZero;
-    u16 fields[6];
-    s16 cols;
-    s16 rows;
-    s16 h3C;
-    u8 pad3E[2];
-    s16 top;
-    s16 cursor;
-    s16 h44;
-    u8 pad46[0x56 - 0x46];
-    s16 posX;
-    s16 posY;
-    u8 pad5A[0x62 - 0x5A];
-    s16 colWidth;
-    s16 h64;
-    s16 nameWidth;
-    s16 frame[4];
-    s16 area[4];
-    void (*draw)(void *list);
-    u8 pad7C[0xA0 - 0x7C];
-    s32 nlabels;
-    s32 label[2];
-} MenuListLocal;
 
 extern int D_00307F2C;
 extern s16 D_00324300;
@@ -179,7 +142,7 @@ typedef struct {
 extern BtlCmdWorkLocal _cmd_D_003252A8 __asm__("D_003252A8");
 extern s32 _w_D_003250D8 __asm__("D_003250D8");
 extern s16 _h_D_003252A4 __asm__("D_003252A4");
-int _func_00211E80(MenuListLocal *o) __asm__("func_00211E80");
+int func_00211E80(BattleMenuWindow *o);
 void _func_0021F448(int a, s16 x, s16 y) __asm__("func_0021F448");
 void _func_001F0328(int x, int y, int w, int h, u32 c0, u32 c1) __asm__("func_001F0328");
 void _func_001FBFB8(int x, int y, int w, int h, int pages, int rows, int top) __asm__("func_001FBFB8");
@@ -195,7 +158,7 @@ int _MsSetBtlCommand(void *a, int b, int c) __asm__("MsSetBtlCommand");
 void _func_002184B8(void) __asm__("func_002184B8");
 void _func_0020DC78(int a) __asm__("func_0020DC78");
 
-void func_002105D0(MenuListLocal *o)
+void func_002105D0(BattleMenuWindow *o)
 {
     int w;
     int h;
@@ -271,8 +234,8 @@ void func_002105D0(MenuListLocal *o)
         break;
     case 21:
     case 22:
-        o->label[0] = MsGetRomBtlText(0x3014, 0);
-        o->label[1] = MsGetRomBtlText(0x3015, 0);
+        o->label[0] = (u8 *)MsGetRomBtlText(0x3014, 0);
+        o->label[1] = (u8 *)MsGetRomBtlText(0x3015, 0);
         o->nlabels = 2;
         o->nfields = 2;
         o->showZero = 1;
@@ -312,10 +275,10 @@ extern char D_00570BD8[];
 extern char D_00570BE8[];
 extern char D_00570BF8[];
 
-int func_00210898(R4Task *o)
+int func_00210898(BattleMenuWindow *o)
 {
     func_0020DC20(2);
-    switch (MsCheckLeftWindow(o->h8)) {
+    switch (MsCheckLeftWindow(o->owner)) {
     case 0:
         TOSeqStartScene(2, D_00570B90);
         TOSeqStartScene(2, D_00570B98);
@@ -340,7 +303,7 @@ int func_00210898(R4Task *o)
     return 1;
 }
 
-int func_002109C0(void *o)
+int func_002109C0(BattleMenuWindow *o)
 {
     if (D_00690298 == 1) {
         func_002D70D8(2);
@@ -350,7 +313,7 @@ int func_002109C0(void *o)
     return 1;
 }
 
-int func_00210A10(void)
+int func_00210A10(BattleMenuWindow *window)
 {
     func_0020DBC8(2);
     return 1;
@@ -361,7 +324,7 @@ int func_00210A30(void)
     return 0;
 }
 
-int func_00210A38(MenuListLocal *o)
+int func_00210A38(BattleMenuWindow *o)
 {
     s16 pages;
     int start;
@@ -399,8 +362,8 @@ int func_00210A38(MenuListLocal *o)
     for (i = start; i < end; i++) {
         s16 w;
         s16 h;
-        u8 *text;
-        u8 *com;
+        s32 text;
+        OfsTbl *com;
         u8 *text2;
         int res;
         int x;
@@ -413,8 +376,8 @@ int func_00210A38(MenuListLocal *o)
         if (res == -4) {
             continue;
         }
-        com = (u8 *)MsGetComData(o->items[i], &text);
-        text2 = text + *(u16 *)com;
+        com = MsGetComData(o->items[i], &text);
+        text2 = (u8 *)text + com->a[0].x;
         if (res < 0) {
             color = 1;
         } else {
@@ -440,20 +403,20 @@ int func_00210D10(void)
     return 0;
 }
 
-int func_00210D18(void)
+int func_00210D18(BattleMenuWindow *window)
 {
     TOSeqStartScene(2, D_00570C08);
     TOSeqStartScene(2, D_00570C10);
     return 1;
 }
 
-int func_00210D50(void *work)
+int func_00210D50(BattleMenuWindow *work)
 {
     _TOBtlGetLeftPad(work);
     return 0;
 }
 
-int func_00210D70(void)
+int func_00210D70(BattleMenuWindow *window)
 {
     func_0020DBC8(2);
     return 1;
@@ -464,19 +427,19 @@ int func_00210D90(void)
     return 0;
 }
 
-int func_00210D98(MenuListLocal *o)
+int func_00210D98(BattleMenuWindow *o)
 {
     int i;
     int x;
     int y;
 
-    _func_00211E80(o);
-    for (i = 0; i < o->b0B; i++) {
-        if (o->h0E[i] >= o->top && o->h0E[i] < o->top + o->rows * o->cols) {
-            if ((D_00307F2C & 1) && o->h0E[i] >= o->top && o->h0E[i] <= o->top + o->rows * o->cols) {
+    func_00211E80(o);
+    for (i = 0; i < o->selectionIndex; i++) {
+        if (o->selectedRows[i] >= o->top && o->selectedRows[i] < o->top + o->rows * o->cols) {
+            if ((D_00307F2C & 1) && o->selectedRows[i] >= o->top && o->selectedRows[i] <= o->top + o->rows * o->cols) {
                 x = o->area[0];
-                x += (o->h0E[i] % o->cols) * (o->colWidth + 0x10);
-                y = o->area[1] + ((o->h0E[i] - o->top) / o->cols) * 0x14;
+                x += (o->selectedRows[i] % o->cols) * (o->colWidth + 0x10);
+                y = o->area[1] + ((o->selectedRows[i] - o->top) / o->cols) * 0x14;
                 _func_0021F448(0, x, y);
             }
         }
@@ -495,20 +458,20 @@ int func_00210F58(void)
     return 0;
 }
 
-void _TOBtlGetLeftPad(MenuListLocal *o)
+void _TOBtlGetLeftPad(BattleMenuWindow *o)
 {
     s16 prev;
 
     if (_pad_D_003238D0.h14 & 0x20) {
-        if (TOCheckBtlCommandUse(o->owner, o->h16[o->b0B]) < 0) {
+        if (TOCheckBtlCommandUse(o->owner, o->selectedItems[o->selectionIndex]) < 0) {
             func_002D70D8(3);
             return;
         }
-        o->h16[o->b0B] = o->items[o->cursor];
-        o->h0E[o->b0B] = o->cursor;
-        o->b0B++;
-        if (o->b0B < o->b0A) {
-            _func_001BFEA8(o->h16[0]);
+        o->selectedItems[o->selectionIndex] = o->items[o->cursor];
+        o->selectedRows[o->selectionIndex] = o->cursor;
+        o->selectionIndex++;
+        if (o->selectionIndex < o->selectionCount) {
+            _func_001BFEA8(o->selectedItems[0]);
             func_002D70D8(1);
             return;
         }
@@ -553,12 +516,12 @@ void _TOBtlGetLeftPad(MenuListLocal *o)
         return;
     }
     if (_pad_D_003238D0.h14 & 0x2000) {
-        if (o->b0B > 0) {
-            o->h16[o->b0B] = 0xFF;
-            o->h0E[o->b0B] = 0xFF;
-            o->b0B--;
-            o->cursor = o->h0E[o->b0B];
-            o->h1E = o->h16[o->b0B];
+        if (o->selectionIndex > 0) {
+            o->selectedItems[o->selectionIndex] = 0xFF;
+            o->selectedRows[o->selectionIndex] = 0xFF;
+            o->selectionIndex--;
+            o->cursor = o->selectedRows[o->selectionIndex];
+            o->h1E = o->selectedItems[o->selectionIndex];
             _func_001BFEA8(0);
             func_002D70D8(4);
             return;
@@ -587,8 +550,8 @@ void _TOBtlGetLeftPad(MenuListLocal *o)
             o->cursor = o->h44 - 1;
         }
     }
-    o->h16[o->b0B] = o->items[o->cursor];
-    o->h0E[o->b0B] = o->cursor;
+    o->selectedItems[o->selectionIndex] = o->items[o->cursor];
+    o->selectedRows[o->selectionIndex] = o->cursor;
     if (o->cursor < o->top) {
         o->top -= o->cols;
     }
@@ -603,26 +566,26 @@ void _TOBtlGetLeftPad(MenuListLocal *o)
     }
     if (o->cursor != prev) {
         o->h1E = o->items[o->cursor];
-        o->h0E[o->b0B] = o->cursor;
-        o->h16[o->b0B] = o->items[o->cursor];
+        o->selectedRows[o->selectionIndex] = o->cursor;
+        o->selectedItems[o->selectionIndex] = o->items[o->cursor];
         func_002D70D8(1);
     }
 }
 
-int func_002114A0(void)
+int func_002114A0(BattleMenuWindow *window)
 {
     TOSeqStartScene(2, D_00570C20);
     TOSeqStartScene(2, D_00570C28);
     return 1;
 }
 
-int func_002114D8(void *work)
+int func_002114D8(BattleMenuWindow *work)
 {
     _TOBtlGetRightPad(work);
     return 0;
 }
 
-int func_002114F8(void)
+int func_002114F8(BattleMenuWindow *window)
 {
     func_0020DBC8(2);
     return 1;
@@ -633,19 +596,19 @@ int func_00211518(void)
     return 0;
 }
 
-int func_00211520(MenuListLocal *o)
+int func_00211520(BattleMenuWindow *o)
 {
     int i;
     int x;
     int y;
 
-    _func_00211E80(o);
-    for (i = 0; i < o->b0B; i++) {
-        if (o->h0E[i] >= o->top && o->h0E[i] < o->top + o->rows * o->cols) {
-            if ((D_00307F2C & 1) && o->h0E[i] >= o->top && o->h0E[i] <= o->top + o->rows * o->cols) {
+    func_00211E80(o);
+    for (i = 0; i < o->selectionIndex; i++) {
+        if (o->selectedRows[i] >= o->top && o->selectedRows[i] < o->top + o->rows * o->cols) {
+            if ((D_00307F2C & 1) && o->selectedRows[i] >= o->top && o->selectedRows[i] <= o->top + o->rows * o->cols) {
                 x = o->area[0];
-                x += (o->h0E[i] % o->cols) * (o->colWidth + 0x10);
-                y = o->area[1] + ((o->h0E[i] - o->top) / o->cols) * 0x14;
+                x += (o->selectedRows[i] % o->cols) * (o->colWidth + 0x10);
+                y = o->area[1] + ((o->selectedRows[i] - o->top) / o->cols) * 0x14;
                 _func_0021F448(0, x, y);
             }
         }
@@ -664,20 +627,20 @@ int func_002116E0(void)
     return 0;
 }
 
-void _TOBtlGetRightPad(MenuListLocal *o)
+void _TOBtlGetRightPad(BattleMenuWindow *o)
 {
     s16 prev;
 
     if (_pad_D_003238D0.h14 & 0x20) {
-        if (TOCheckBtlCommandUse(o->owner, o->h16[o->b0B]) < 0) {
+        if (TOCheckBtlCommandUse(o->owner, o->selectedItems[o->selectionIndex]) < 0) {
             func_002D70D8(3);
             return;
         }
-        o->h16[o->b0B] = o->items[o->cursor];
-        o->h0E[o->b0B] = o->cursor;
-        o->b0B++;
-        if (o->b0B < o->b0A) {
-            _func_001BFEA8(o->h16[0]);
+        o->selectedItems[o->selectionIndex] = o->items[o->cursor];
+        o->selectedRows[o->selectionIndex] = o->cursor;
+        o->selectionIndex++;
+        if (o->selectionIndex < o->selectionCount) {
+            _func_001BFEA8(o->selectedItems[0]);
             func_002D70D8(1);
             return;
         }
@@ -722,12 +685,12 @@ void _TOBtlGetRightPad(MenuListLocal *o)
         return;
     }
     if (_pad_D_003238D0.h14 & 0x8000) {
-        if (o->b0B > 0) {
-            o->h16[o->b0B] = 0xFF;
-            o->h0E[o->b0B] = 0xFF;
-            o->b0B--;
-            o->cursor = o->h0E[o->b0B];
-            o->h1E = o->h16[o->b0B];
+        if (o->selectionIndex > 0) {
+            o->selectedItems[o->selectionIndex] = 0xFF;
+            o->selectedRows[o->selectionIndex] = 0xFF;
+            o->selectionIndex--;
+            o->cursor = o->selectedRows[o->selectionIndex];
+            o->h1E = o->selectedItems[o->selectionIndex];
             _func_001BFEA8(0);
             func_002D70D8(4);
             return;
@@ -756,8 +719,8 @@ void _TOBtlGetRightPad(MenuListLocal *o)
             o->cursor = o->h44 - 1;
         }
     }
-    o->h16[o->b0B] = o->items[o->cursor];
-    o->h0E[o->b0B] = o->cursor;
+    o->selectedItems[o->selectionIndex] = o->items[o->cursor];
+    o->selectedRows[o->selectionIndex] = o->cursor;
     if (o->cursor < o->top) {
         o->top -= o->cols;
     }
@@ -772,8 +735,8 @@ void _TOBtlGetRightPad(MenuListLocal *o)
     }
     if (o->cursor != prev) {
         o->h1E = o->items[o->cursor];
-        o->h0E[o->b0B] = o->cursor;
-        o->h16[o->b0B] = o->items[o->cursor];
+        o->selectedRows[o->selectionIndex] = o->cursor;
+        o->selectedItems[o->selectionIndex] = o->items[o->cursor];
         func_002D70D8(1);
     }
 }
@@ -788,20 +751,20 @@ int func_00211C30(void)
     return 0;
 }
 
-int func_00211C38(void)
+int func_00211C38(BattleMenuWindow *window)
 {
     TOSeqStartScene(2, D_00570C38);
     TOSeqStartScene(2, D_00570C40);
     return 1;
 }
 
-int func_00211C70(void *work)
+int func_00211C70(BattleMenuWindow *work)
 {
     _TOBtlGetStdPad(work);
     return 0;
 }
 
-int func_00211C90(void)
+int func_00211C90(BattleMenuWindow *window)
 {
     func_0020DBC8(2);
     return 1;
@@ -812,19 +775,19 @@ int func_00211CB0(void)
     return 0;
 }
 
-int func_00211CB8(MenuListLocal *o)
+int func_00211CB8(BattleMenuWindow *o)
 {
     int i;
     int x;
     int y;
 
-    _func_00211E80(o);
-    for (i = 0; i < o->b0B; i++) {
-        if (o->h0E[i] >= o->top && o->h0E[i] < o->top + o->rows * o->cols) {
-            if ((D_00307F2C & 1) && o->h0E[i] >= o->top && o->h0E[i] <= o->top + o->rows * o->cols) {
+    func_00211E80(o);
+    for (i = 0; i < o->selectionIndex; i++) {
+        if (o->selectedRows[i] >= o->top && o->selectedRows[i] < o->top + o->rows * o->cols) {
+            if ((D_00307F2C & 1) && o->selectedRows[i] >= o->top && o->selectedRows[i] <= o->top + o->rows * o->cols) {
                 x = o->area[0];
-                x += (o->h0E[i] % o->cols) * (o->colWidth + 0x10);
-                y = o->area[1] + ((o->h0E[i] - o->top) / o->cols) * 0x14;
+                x += (o->selectedRows[i] % o->cols) * (o->colWidth + 0x10);
+                y = o->area[1] + ((o->selectedRows[i] - o->top) / o->cols) * 0x14;
                 _func_0021F448(0, x, y);
             }
         }
@@ -843,7 +806,7 @@ int func_00211E78(void)
     return 0;
 }
 
-int func_00211E80(MenuListLocal *o)
+int func_00211E80(BattleMenuWindow *o)
 {
     s16 pages;
     int start;
@@ -880,8 +843,8 @@ int func_00211E80(MenuListLocal *o)
         }
     }
     for (i = start; i < end; i++) {
-        u8 *text;
-        u8 *com;
+        s32 text;
+        OfsTbl *com;
         int x;
         int y;
         int j;
@@ -893,8 +856,8 @@ int func_00211E80(MenuListLocal *o)
         if (res == -4) {
             continue;
         }
-        com = (u8 *)MsGetComData(o->items[i], &text);
-        text2 = text + *(u16 *)com;
+        com = MsGetComData(o->items[i], &text);
+        text2 = (u8 *)text + com->a[0].x;
         x = o->area[0];
         x += (i % o->cols) * (o->colWidth + 16);
         y = o->area[1] + ((i - o->top) / o->cols) * 20;
@@ -906,7 +869,7 @@ int func_00211E80(MenuListLocal *o)
 
             switch (f >> 8) {
             case 1:
-                _func_001F3068(x, y, com[0x14]);
+                _func_001F3068(x, y, com->b14);
                 x += 20;
                 break;
             case 2:
@@ -969,20 +932,20 @@ void func_00212288(int p, int x, int y)
     TOBtlDrawParamPlate(p, x + D_0032436A, y + D_0032436C);
 }
 
-int func_00212338(void)
+int func_00212338(BattleMenuWindow *window)
 {
     TOSeqStartScene(2, D_00570C38);
     TOSeqStartScene(2, D_00570C40);
     return 1;
 }
 
-int func_00212370(void *work)
+int func_00212370(BattleMenuWindow *work)
 {
     _TOBtlGetStdPad(work);
     return 1;
 }
 
-int func_00212390(void)
+int func_00212390(BattleMenuWindow *window)
 {
     func_0020DBC8(2);
     return 1;
@@ -996,11 +959,11 @@ int func_002123B0(void)
 extern s16 D_00324358; /* parameter plate x */
 extern s16 D_00324360; /* parameter plate row pitch */
 
-s32 func_002123B8(MenuListLocal *o)
+s32 func_002123B8(BattleMenuWindow *o)
 {
     s16 id;
 
-    _func_00211E80(o);
+    func_00211E80(o);
     TODrawScissorXYWH(0, 0, 0x1FF, 0x19F);
     id = o->items[o->cursor];
     if (id == 0x30FF) {
@@ -1011,11 +974,10 @@ s32 func_002123B8(MenuListLocal *o)
         func_00212288(id, D_00324358, D_00324360 * 2 + 0xB4);
     }
     {
-        /* DEBT(REG): cols/top pinned to a3/a2 to reproduce the original allocation */
-        register s32 cols __asm__("$7") = o->cols;
+        register s32 cols __asm__("$7") = o->cols; /* DEBT(REG): keep the column count in a3 across cursor arithmetic */
         s16 cursor = o->cursor;
         s32 col = cursor % cols;
-        register s32 top __asm__("$6") = o->top;
+        register s32 top __asm__("$6") = o->top; /* DEBT(REG): keep the first visible row in a2 across cursor arithmetic */
         s32 x = o->area[0];
         s32 y = o->area[1];
 
@@ -1029,20 +991,20 @@ int func_002124F0(void)
     return 0;
 }
 
-int func_002124F8(void)
+int func_002124F8(BattleMenuWindow *window)
 {
     TOSeqStartScene(2, D_00570C38);
     TOSeqStartScene(2, D_00570C40);
     return 1;
 }
 
-int func_00212530(void *work)
+int func_00212530(BattleMenuWindow *work)
 {
     _TOBtlGetStdPad(work);
     return 1;
 }
 
-int func_00212550(void)
+int func_00212550(BattleMenuWindow *window)
 {
     func_0020DBC8(2);
     return 1;
@@ -1055,17 +1017,16 @@ int func_00212570(void)
 
 void TOBtlDrawWeaponAbilityWindow(int id, int x, int y);
 
-s32 func_00212578(MenuListLocal *o)
+s32 func_00212578(BattleMenuWindow *o)
 {
     s16 id;
 
-    _func_00211E80(o);
+    func_00211E80(o);
     {
-        /* DEBT(REG): cols/top pinned to a3/a2 to reproduce the original allocation */
-        register s32 cols __asm__("$7") = o->cols;
+        register s32 cols __asm__("$7") = o->cols; /* DEBT(REG): keep the column count in a3 across cursor arithmetic */
         s16 cursor = o->cursor;
         s32 col = cursor % cols;
-        register s32 top __asm__("$6") = o->top;
+        register s32 top __asm__("$6") = o->top; /* DEBT(REG): keep the first visible row in a2 across cursor arithmetic */
         s32 x = o->area[0];
         s32 y = o->area[1];
 
@@ -1083,20 +1044,20 @@ int func_00212638(void)
     return 0;
 }
 
-int func_00212640(void)
+int func_00212640(BattleMenuWindow *window)
 {
     TOSeqStartScene(2, D_00570C38);
     TOSeqStartScene(2, D_00570C40);
     return 1;
 }
 
-int func_00212678(void *work)
+int func_00212678(BattleMenuWindow *work)
 {
     _TOGetPadStatusPrepare(work);
     return 1;
 }
 
-int func_00212698(void)
+int func_00212698(BattleMenuWindow *window)
 {
     func_0020DBC8(2);
     return 1;
@@ -1107,19 +1068,19 @@ int func_002126B8(void)
     return 0;
 }
 
-int func_002126C0(MenuListLocal *o)
+int func_002126C0(BattleMenuWindow *o)
 {
     int i;
     int x;
     int y;
 
-    _func_00211E80(o);
-    for (i = 0; i < o->b0B; i++) {
-        if (o->h0E[i] >= o->top && o->h0E[i] < o->top + o->rows * o->cols) {
-            if ((D_00307F2C & 1) && o->h0E[i] >= o->top && o->h0E[i] <= o->top + o->rows * o->cols) {
+    func_00211E80(o);
+    for (i = 0; i < o->selectionIndex; i++) {
+        if (o->selectedRows[i] >= o->top && o->selectedRows[i] < o->top + o->rows * o->cols) {
+            if ((D_00307F2C & 1) && o->selectedRows[i] >= o->top && o->selectedRows[i] <= o->top + o->rows * o->cols) {
                 x = o->area[0] - 10;
-                x += (o->h0E[i] % o->cols) * (o->colWidth + 0x10);
-                y = o->area[1] + ((o->h0E[i] - o->top) / o->cols) * 0x14;
+                x += (o->selectedRows[i] % o->cols) * (o->colWidth + 0x10);
+                y = o->area[1] + ((o->selectedRows[i] - o->top) / o->cols) * 0x14;
                 _func_0021F448(0, x, y);
             }
         }
@@ -1160,7 +1121,7 @@ void func_00212888(int n)
     D_00325670 = 0;
 }
 
-int func_00212938(void)
+int func_00212938(BattleMenuWindow *window)
 {
     TOSeqStartScene(2, D_00570C38);
     TOSeqStartScene(2, D_00570C40);
@@ -1173,9 +1134,9 @@ typedef struct {
 
 extern Pow10Tbl D_00570C98;
 
-int func_00212970(void *work)
+int func_00212970(BattleMenuWindow *work)
 {
-    MenuListLocal *o = work;
+    BattleMenuWindow *o = work;
     Pow10Tbl pow10 = D_00570C98;
     u16 pad = D_003238E6;
 
@@ -1233,7 +1194,7 @@ int func_00212970(void *work)
     return 1;
 }
 
-int func_00212BD0(void)
+int func_00212BD0(BattleMenuWindow *window)
 {
     func_0020DBC8(2);
     return 1;
@@ -1244,11 +1205,11 @@ int func_00212BF0(void)
     return 0;
 }
 
-int func_00212BF8(MenuListLocal *o)
+int func_00212BF8(BattleMenuWindow *o)
 {
     int x;
     int y0;
-    register int y __asm__("$16");
+    register int y __asm__("$16"); /* DEBT(REG): preserve the row coordinate in s0 across font calls */
     s16 w;
     s16 h;
     int maxW;
@@ -1257,12 +1218,12 @@ int func_00212BF8(MenuListLocal *o)
 
     maxW = 0;
 
-    o->label[0] = MsGetRomBtlText(0x3014, 0);
+    o->label[0] = (u8 *)MsGetRomBtlText(0x3014, 0);
     _TOGetMessageWH(0, o->label[0], &w, &h, 0, 0);
     if (w > maxW) {
         maxW = w;
     }
-    o->label[1] = MsGetRomBtlText(0x3015, 0);
+    o->label[1] = (u8 *)MsGetRomBtlText(0x3015, 0);
     _TOGetMessageWH(0, o->label[1], &w, &h, 0, 0);
     if (w > maxW) {
         maxW = w;
@@ -1293,7 +1254,7 @@ int func_00212BF8(MenuListLocal *o)
     x = o->area[2];
     y0 = o->area[1];
     y = y0 + 4;
-    _func_001F37C8((void *)o->label[0], o->area[0] - 20, y);
+    _func_001F37C8(o->label[0], o->area[0] - 20, y);
     if (func_0020B850() == 0 && func_001BD360() == 0) {
         int off = D_006902A0.h4 * 12 + 12;
         _func_001F0328(x - off, y, 12, 20, 0x80008080, 0x80008080);
@@ -1303,7 +1264,7 @@ int func_00212BF8(MenuListLocal *o)
     }
     _func_001F35D0(9, D_006902A0.w10, x, y, 0);
     y = y0 + 0x22;
-    _func_001F37C8((void *)o->label[1], o->area[0] - 20, y);
+    _func_001F37C8(o->label[1], o->area[0] - 20, y);
     _func_001F35D0(9, D_006902A0.w14, x, y, 0);
     return 0;
 }

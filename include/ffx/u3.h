@@ -78,7 +78,7 @@ extern CmdRec *D_00693850;
 void TOMakePktSampleBlueWindowXY2(int x0, int y0, int x1, int y1);
 void TOMkpEasyMesFontLCenter(void *a, int b, int c);
 void TOBtlDrawParamPlate(int a, int b, int c);
-int func_0021F940(int a);
+u8 *func_0021F940(int a);
 int MsGetCommandTarget(int id, int v, int flag, int d);
 
 int func_002DAB10(void *ctx, s16 a, s16 b, s16 c, s16 d, s16 e, s16 f, s16 g);

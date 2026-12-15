@@ -135,7 +135,7 @@ void func_00218A78(int id, int x, int y)
         func_001F64A0(D_00570E30, x1 + 0x5A, y2);
         func_001F63B8(MsGetRamChrHPmax(id), x1 + 0xA0, y2, 0);
         {
-            register int tmp __asm__("$2") = y1 + 0x10;
+            register int tmp __asm__("$2") = y1 + 0x10; /* DEBT(REG): compute the lower edge in v0 before drawing */
             y1 = tmp;
         }
         if (f0 != 0) {
@@ -1013,7 +1013,7 @@ void TOBtlCtrlTidusLimitWindow(void)
             break;
         }
         if (t1 & 0x20) {
-            register S4PanelA *p __asm__("$4") = &D_00692690;
+            register S4PanelA *p __asm__("$4") = &D_00692690; /* DEBT(REG): pass the panel address in a0 */
             if (p->hE >= p->h8 && p->hE <= p->hA) {
                 D_00692690.state = 5;
                 break;
@@ -1022,7 +1022,7 @@ void TOBtlCtrlTidusLimitWindow(void)
             D_00692690.h10 = (D_00692690.h10 < 0) ? -D_00692690.h10 : D_00692690.h10;
             D_00692690.hE = D_00692690.h2;
         } else if (t0 & 0x20) {
-            register S4PanelA *p __asm__("$4") = &D_00692690;
+            register S4PanelA *p __asm__("$4") = &D_00692690; /* DEBT(REG): pass the panel address in a0 */
             if (p->hE >= p->h8 && p->hE <= p->hA) {
                 D_00692690.state = 5;
                 break;
@@ -1377,18 +1377,18 @@ void TOBtlDrawWakkaLimitWindow(void)
     }
 }
 
-void func_0021BDC0(R4Wk *wk) {
+void func_0021BDC0(BattleMenuWindow *wk) {
 }
 
-void func_0021BDC8(R4Wk *o)
+void func_0021BDC8(BattleMenuWindow *o)
 {
     R4Rgb3 t = D_00571140;
 
     o->h3C -= func_00208060();
-    o->f78 = func_0021BDC0;
+    o->draw = func_0021BDC0;
 }
 
-void func_0021BE28(R4Wk *o)
+void func_0021BE28(BattleMenuWindow *o)
 {
     R4Rgb3 t = D_00571140;
 
@@ -1396,7 +1396,7 @@ void func_0021BE28(R4Wk *o)
         D_00690674 = o->h3C;
     }
     o->h3C += func_00208060();
-    o->f78 = func_0021BDC0;
+    o->draw = func_0021BDC0;
 }
 
 void TODrawCommandValue(int owner, int id, int kind, int x, int y, int c)
@@ -1477,17 +1477,10 @@ void TOBtlInitStatusWin(void)
 }
 
 typedef struct {
-    u8 pad00[0xC];
-    u16 cmdId;
-    u8 pad0E[0xCC - 0xE];
-} BtlMenuSlot;
-
-typedef struct {
     u8 pad00[0x22];
     u8 statusWinFlags;
 } BtlComData;
 
-extern BtlMenuSlot _to_btl_menu_slots[] __asm__("D_003249C0");
 
 void func_0021D038(s8 v);
 s32 func_0021F960(int hp, int maxHp);
@@ -1502,7 +1495,7 @@ void TOBtlCtrlStatusWin(void)
     if (D_003252A4 == 0xFF) {
         func_0021D038(3);
     } else {
-        BtlComData *com = (BtlComData *)MsGetComData(((BtlMenuSlot *)D_003249C0)[D_00325020].cmdId, &dummy);
+        BtlComData *com = (BtlComData *)MsGetComData(D_003249C0[D_00325020].commandId, &dummy);
         u8 b = com->statusWinFlags;
         if (b & 1) {
             int mode = (b >> 1) & 3;

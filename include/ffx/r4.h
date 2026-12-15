@@ -26,28 +26,6 @@ typedef struct MenuCaption {
     s16 height;
 } MenuCaption;
 
-/* menu task object with handler slots at 0x7C..0x90. DEBT(NAME): guessed from use */
-typedef struct R4Task {
-    u8 pad00;
-    u8 b01;
-    u8 pad02[4];
-    s16 h6;
-    s16 h8;
-    u8 pad0A[2];
-    u16 hC;
-    u8 pad0E[0x20 - 0xE];
-    u16 *w20; /* from TOGetSaveWindow */
-    u8 pad24[0x42 - 0x24];
-    s16 h42;
-    u8 pad44[0x7C - 0x44];
-    int (*f7C)();
-    int (*f80)(void);
-    int (*f84)();
-    int (*f88)(void);
-    int (*f8C)(void *);
-    int (*f90)(void);
-} R4Task;
-
 /* Animation track (0x14 bytes, c_20F850): w0 is the track id (bit31 active, bit30 ...), h8/hA the
    current/previous command offset (in u16 units), h4 the frames left, h6 the frame count of the step. */
 typedef struct R4Anim {
@@ -161,14 +139,14 @@ void func_002096F0(int i, int x, int y, int w, int h);
 int TOGetInternationalBaseDicType(void);
 void TOSetEnvMovieMessage(void);
 u16 *func_0020FA18(u16 *pc, R4Anim *a, u8 *root, int pos, s32 *ofs, int flag);
-void func_00210358(R4Task *o);
-int func_002130C0(R4Task *o);
+void func_00210358(BattleMenuWindow *o);
+int func_002130C0(BattleMenuWindow *o);
 void func_00216FA0(int i);
 void func_001F3028(u8 *s, int b, int c);
 int func_00207EE0(int a);
 
-int func_00212EB0(void);
-int func_002109C0(void *o);
+int func_00212EB0(BattleMenuWindow *window);
+int func_002109C0(BattleMenuWindow *o);
 
 extern int D_006672D0;
 
@@ -261,27 +239,6 @@ void func_0020DD38(void);
 void TOSeqInitParam(void);
 int TOControlMessage(int i);
 
-/* Work object of the 0x2151F8 task callbacks. DEBT(NAME): guessed from use */
-typedef struct R4Wk {
-    u8 pad00[8];
-    s16 h8;
-    u8 pad0A[0x20 - 0x0A];
-    u16 *list;
-    s32 w24;
-    s16 h28;
-    u8 pad2A[2];
-    u16 ops[8];
-    s16 h3C;
-    u8 pad3E[0x62 - 0x3E];
-    s16 h62;
-    s16 h64;
-    s16 h66;
-    u8 pad68[0x78 - 0x68];
-    void (*f78)(struct R4Wk *);
-    u8 pad7C[0xA0 - 0x7C];
-    s32 wA0;
-    u8 *txt[1];
-} R4Wk;
 u16 *TOGetSaveWindow(int a, int b, s32 *out);
 void func_0020DC20(int a);
 
@@ -327,33 +284,7 @@ typedef struct R4Msg {
 #define R4PT(i) (D_0068F0A8[i])
 void TOFuncPadMessageSelect(int id);
 
-/* 0xCC-byte record of D_003249C0. DEBT(NAME): guessed */
-typedef struct R4Rec {
-    u8 pad00;
-    s8 state;
-    s8 b2;
-    u8 pad03[0x06 - 0x03];
-    s16 h6; /* command window kind (0xC/0xD, or the command record byte 0x17) */
-    u8 pad08[0x0A - 0x08];
-    u8 bA;
-    u8 bB;
-    u16 hC; /* command id */
-    u8 pad0E[0x20 - 0x0E];
-    s16 *p20; /* window entry list (TOGetSaveWindow) */
-    u8 pad24[0x42 - 0x24];
-    s16 h42;
-    u8 pad44[0x80 - 0x44];
-    void (*f80)(struct R4Rec *); /* draw */
-    int (*f84)(struct R4Rec *);
-    int (*f88)(struct R4Rec *);
-    int (*f8C)(struct R4Rec *);
-    int (*f90)(struct R4Rec *);
-    s16 h94;
-    u16 h96;
-    u8 pad98[0xC8 - 0x98];
-    s32 wC8;
-} R4Rec;
-extern R4Rec D_003249C0[];
+extern BattleMenuWindow D_003249C0[];
 
 /* Init block toTarget (0x134 bytes). DEBT(NAME): guessed */
 typedef struct R4Init {

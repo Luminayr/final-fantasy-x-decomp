@@ -37,43 +37,10 @@ extern char D_00571010[];
 extern char D_00571018[];
 extern char D_00571020[];
 
-/* Item list window (c_211C28): a grid of item ids drawn as rows of fields.
-   DEBT(NAME): member names come from how func_00211E80 uses them. */
-typedef struct MenuList {
-    /* 0x00 */ u8 pad0[6];
-    /* 0x06 */ s16 kind;
-    /* 0x08 */ s16 owner;
-    /* 0x0A */ u8 padA[0x20 - 0xA];
-    /* 0x20 */ s16 *items;
-    /* 0x24 */ s32 count;
-    /* 0x28 */ s16 nfields;
-    /* 0x2A */ s16 showZero;
-    /* 0x2C */ u16 fields[6]; /* hi byte: field kind, lo byte: argument */
-    /* 0x38 */ s16 cols;
-    /* 0x3A */ s16 rows;
-    /* 0x3C */ s16 h3C;
-    /* 0x3E */ u8 pad3E[2];
-    /* 0x40 */ s16 top;
-    /* 0x42 */ s16 cursor;
-    /* 0x44 */ s16 h44;
-    /* 0x46 */ u8 pad46[0x56 - 0x46];
-    /* 0x56 */ s16 posX;
-    /* 0x58 */ s16 posY;
-    /* 0x5A */ u8 pad5A[0x62 - 0x5A];
-    /* 0x62 */ s16 colWidth;
-    /* 0x64 */ s16 h64;
-    /* 0x66 */ s16 nameWidth;
-    /* 0x68 */ s16 frame[4];
-    /* 0x70 */ s16 area[4];
-    /* 0x78 */ void (*draw)(struct MenuList *list);
-    /* 0x7C */ u8 pad7C[0xA0 - 0x7C]; /* task handler slots, see R4Task */
-    /* 0xA0 */ s32 nlabels;
-    /* 0xA4 */ s32 label[2]; /* message texts */
-} MenuList;
 extern s16 D_00324300; /* default list position */
 extern s16 D_00324302;
 extern s16 D_00325022; /* minimum frame right edge */
-void TOBtlScanCommandWH(MenuList *list);
+void TOBtlScanCommandWH(BattleMenuWindow *list);
 
 extern int D_00324304;
 extern int D_00324308;
@@ -162,41 +129,41 @@ s32 TOGetMessageWindowMode(void);
 /* task handlers installed by TOBtlSetCallback */
 int MsCheckLeftWindow(int id);
 void func_00212888(int t);
-int func_00210898();
-int func_00210A38();
-int func_002114A0();
-int func_002114D8();
-int func_002114F8();
-int func_00211520();
-int func_00210D18();
-int func_00210D50();
-int func_00210D70();
-int func_00210D98();
-int func_00211C38();
-int func_00211C70();
-int func_00211C90();
-int func_00211CB8();
-int func_002124F8();
-int func_00212530();
-int func_00212550();
-int func_00212578();
-int func_00212338();
-int func_00212370();
-int func_00212390();
-int func_002123B8();
-int func_00214210();
-int func_002142E8();
-int func_002142F0();
-int func_00214310();
-int func_00214320();
-int func_00212640();
-int func_00212678();
-int func_00212698();
-int func_002126C0();
-int func_00212938();
-int func_00212970();
-int func_00212BF8();
-int func_00212F30();
+int func_00210898(BattleMenuWindow *window);
+int func_00210A38(BattleMenuWindow *window);
+int func_002114A0(BattleMenuWindow *window);
+int func_002114D8(BattleMenuWindow *window);
+int func_002114F8(BattleMenuWindow *window);
+int func_00211520(BattleMenuWindow *window);
+int func_00210D18(BattleMenuWindow *window);
+int func_00210D50(BattleMenuWindow *window);
+int func_00210D70(BattleMenuWindow *window);
+int func_00210D98(BattleMenuWindow *window);
+int func_00211C38(BattleMenuWindow *window);
+int func_00211C70(BattleMenuWindow *window);
+int func_00211C90(BattleMenuWindow *window);
+int func_00211CB8(BattleMenuWindow *window);
+int func_002124F8(BattleMenuWindow *window);
+int func_00212530(BattleMenuWindow *window);
+int func_00212550(BattleMenuWindow *window);
+int func_00212578(BattleMenuWindow *window);
+int func_00212338(BattleMenuWindow *window);
+int func_00212370(BattleMenuWindow *window);
+int func_00212390(BattleMenuWindow *window);
+int func_002123B8(BattleMenuWindow *window);
+int func_00214210(BattleMenuWindow *window);
+int func_002142E8(BattleMenuWindow *window);
+int func_002142F0(BattleMenuWindow *window);
+int func_00214310(BattleMenuWindow *window);
+int func_00214320(BattleMenuWindow *window);
+int func_00212640(BattleMenuWindow *window);
+int func_00212678(BattleMenuWindow *window);
+int func_00212698(BattleMenuWindow *window);
+int func_002126C0(BattleMenuWindow *window);
+int func_00212938(BattleMenuWindow *window);
+int func_00212970(BattleMenuWindow *window);
+int func_00212BF8(BattleMenuWindow *window);
+int func_00212F30(BattleMenuWindow *window);
 
 
 void func_00207F60(int text, int x, int y, u8 dim);

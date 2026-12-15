@@ -492,7 +492,7 @@ typedef struct FieldDesc {
     s32 kind;
 } FieldDesc;
 
-void _TOBtlGetMainPad(void *o);
+void _TOBtlGetMainPad(BattleMenuWindow *wk);
 
 extern u32 D_006930A8;
 

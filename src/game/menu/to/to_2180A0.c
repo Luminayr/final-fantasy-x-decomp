@@ -24,16 +24,6 @@ void func_002180A0(void)
     func_002EF0D0(D_00692480, 0, 0x80);
 }
 
-typedef struct {
-    u8 pad00[0xC];
-    u16 hC;
-    u8 pad0E[0x12];
-    s16 *p20;
-    u8 pad24[0x1E];
-    s16 h42;
-    u8 pad44[0xCC - 0x44];
-} HelpWinRec; /* DEBT(TYPE): partial view of R4Rec (0xCC bytes) */
-
 void func_00218470(void);
 void func_002184B8(void);
 void func_00218500(u16 id);
@@ -55,11 +45,11 @@ void TOBtlCtrlHelpWin(void)
         }
     }
     if (D_003249C0[D_00325020].b2 == 0) {
-        switch (((HelpWinRec *)D_003249C0)[D_00325020].hC) {
+        switch ((D_003249C0 + D_00325020)->commandId) {
         case 0x3002:
         case 0x3117:
         case 0x3118: {
-            s16 id = ((HelpWinRec *)D_003249C0)[D_00325020].p20[((HelpWinRec *)D_003249C0)[D_00325020].h42];
+            s16 id = (D_003249C0 + D_00325020)->items[(D_003249C0 + D_00325020)->cursor];
             if (id == 0xFF) {
                 func_002184B8();
                 return;
@@ -73,11 +63,11 @@ void TOBtlCtrlHelpWin(void)
             func_002188A0((void *)MsGetRomBtlText(0x3014, 0));
             break;
         default: {
-            if (((HelpWinRec *)D_003249C0)[D_00325020].p20[((HelpWinRec *)D_003249C0)[D_00325020].h42] == 0xFF) {
+            if ((D_003249C0 + D_00325020)->items[(D_003249C0 + D_00325020)->cursor] == 0xFF) {
                 func_002184B8();
                 return;
             }
-            func_00218500((u16)((HelpWinRec *)D_003249C0)[D_00325020].p20[((HelpWinRec *)D_003249C0)[D_00325020].h42]);
+            func_00218500((u16)(D_003249C0 + D_00325020)->items[(D_003249C0 + D_00325020)->cursor]);
             break;
         }
         }
@@ -85,7 +75,7 @@ void TOBtlCtrlHelpWin(void)
         return;
     }
     if (D_003249C0[D_00325020].b2 == 1) {
-        if (((HelpWinRec *)D_003249C0)[D_00325020].hC == 0x3056) {
+        if ((D_003249C0 + D_00325020)->commandId == 0x3056) {
             if (toTarget.wA8 & 0x38000) {
                 int base;
                 u16 *com = (u16 *)MsGetComData(0x30FF, &base);

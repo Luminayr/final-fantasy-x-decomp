@@ -14,19 +14,19 @@ int func_00212EA8(void)
     return 0;
 }
 
-int func_00212EB0(void)
+int func_00212EB0(BattleMenuWindow *window)
 {
     TOSeqStartScene(2, D_00570CC0);
     return 1;
 }
 
-int func_00212ED8(void *work)
+int func_00212ED8(BattleMenuWindow *work)
 {
     _TOBtlGetTargetPad(work);
     return 0;
 }
 
-int func_00212EF8(void)
+int func_00212EF8(BattleMenuWindow *window)
 {
     return 1;
 }
@@ -36,7 +36,7 @@ int func_00212F00(void)
     return 0;
 }
 
-int func_00212F08(void)
+int func_00212F08(BattleMenuWindow *window)
 {
     _TOBtlDrawTargetCursor();
     return 0;
@@ -47,52 +47,52 @@ int func_00212F28(void)
     return 0;
 }
 
-int func_00212F30(R4Task *o)
+int func_00212F30(BattleMenuWindow *o)
 {
     func_0020DC20(2);
-    if (MsCheckLeftWindow(o->h8) == 1) {
+    if (MsCheckLeftWindow(o->owner) == 1) {
         TOSeqStartScene(2, D_00570CC8);
         TOSeqStartScene(2, D_00570CD0);
     }
-    if (MsCheckLeftWindow(o->h8) == 2) {
+    if (MsCheckLeftWindow(o->owner) == 2) {
         TOSeqStartScene(2, D_00570CE0);
         TOSeqStartScene(2, D_00570CE8);
     }
-    if (MsCheckLeftWindow(o->h8) == 3) {
+    if (MsCheckLeftWindow(o->owner) == 3) {
         TOSeqStartScene(2, D_00570CF8);
         TOSeqStartScene(2, D_00570D00);
     }
-    o->f88 = func_00210898;
+    o->open = func_00210898;
     return 1;
 }
 
-int func_00213000(R4Task *o)
+int func_00213000(BattleMenuWindow *o)
 {
     func_0020DC20(2);
-    if (MsCheckLeftWindow(o->h8) == 1) {
+    if (MsCheckLeftWindow(o->owner) == 1) {
         TOSeqStartScene(2, D_00570CC8);
         TOSeqStartScene(2, D_00570CD0);
     }
-    if (MsCheckLeftWindow(o->h8) == 2) {
+    if (MsCheckLeftWindow(o->owner) == 2) {
         TOSeqStartScene(2, D_00570CE0);
         TOSeqStartScene(2, D_00570CE8);
     }
-    if (MsCheckLeftWindow(o->h8) == 3) {
+    if (MsCheckLeftWindow(o->owner) == 3) {
         TOSeqStartScene(2, D_00570CF8);
         TOSeqStartScene(2, D_00570D00);
     }
     return 1;
 }
 
-int func_002130C0(R4Task *o)
+int func_002130C0(BattleMenuWindow *o)
 {
-    o->b01 = 4;
+    o->state = 4;
     o->f7C = func_002109C0;
     o->f7C(o);
     return 0;
 }
 
-int func_002130F8(MenuList *o)
+int func_002130F8(BattleMenuWindow *o)
 {
     s16 start;
     s16 end;
@@ -535,38 +535,38 @@ void func_002140F8(int id, int x, int y)
     TOBtlDrawParamPlate(id, x + D_0032436A, y + D_0032436C);
 }
 
-int func_00214210(R4Task *o)
+int func_00214210(BattleMenuWindow *o)
 {
     func_002EF0D0(&D_00690640, 0, 0x18);
     D_00690640.h0 = 3;
-    D_00690640.h2 = o->h8;
-    o->h42 = 0;
-    o->w20 = TOGetSaveWindow(o->h8, 10, &D_00690640.wC);
+    D_00690640.h2 = o->owner;
+    o->cursor = 0;
+    o->items = TOGetSaveWindow(o->owner, 10, &D_00690640.wC);
     func_0020DC20(2);
     TOSeqStartScene(2, D_00570CC0);
     return 0;
 }
 
-int func_002142A0(R4Task *o)
+int func_002142A0(BattleMenuWindow *o)
 {
     func_0020DC20(2);
-    o->f80 = func_00214428;
+    o->render = func_00214428;
     o->f7C = func_00214310;
     return 0;
 }
 
-int func_002142E8(void)
+int func_002142E8(BattleMenuWindow *window)
 {
     return 1;
 }
 
-int func_002142F0(void *work)
+int func_002142F0(BattleMenuWindow *work)
 {
     _TOBtlGetChangePad(work);
     return 1;
 }
 
-int func_00214310(void)
+int func_00214310(BattleMenuWindow *window)
 {
     return 1;
 }
@@ -576,67 +576,51 @@ int func_00214318(void)
     return 0;
 }
 
-int func_00214320(R4Task *o)
+int func_00214320(BattleMenuWindow *o)
 {
     int i = 0;
 
-    TOMakePktBoxXYWHRGBA(0, D_0032435A + o->h42 * D_00324360, D_00324358 + D_0032435C + 16, D_0032435E, 0x80, 0x80, 0x80, 0x80);
+    TOMakePktBoxXYWHRGBA(0, D_0032435A + o->cursor * D_00324360, D_00324358 + D_0032435C + 16, D_0032435E, 0x80, 0x80, 0x80, 0x80);
     TOMkpShapeXY(0x1AC, D_00324358 + 36, D_0032435A);
     for (; i < D_00690640.wC; i++) {
-        func_002140F8(((s16 *)o->w20)[i], D_00324358, D_0032435A + i * D_00324360);
+        func_002140F8(((s16 *)o->items)[i], D_00324358, D_0032435A + i * D_00324360);
     }
     return 0;
 }
 
-int func_00214428(void)
+int func_00214428(BattleMenuWindow *window)
 {
     return 0;
 }
-
-typedef struct ChangeTask {
-    u8 b00;
-    u8 b01;
-    u8 pad02[6];
-    s16 h8;
-    u8 b0A;
-    s8 b0B;
-    u16 hC;
-    s16 h0E[4];
-    s16 h16[4];
-    u8 pad1E[2];
-    s16 *w20;
-    u8 pad24[0x42 - 0x24];
-    s16 h42;
-} ChangeTask;
 
 void TOBtlSetChangeHelpMes(int id);
 int TOBtlSetPrevAction(void);
 int TOBtlSetNextAction(int a, int b);
 
-void _TOBtlGetChangePad(ChangeTask *o)
+void _TOBtlGetChangePad(BattleMenuWindow *o)
 {
-    int prev = o->h42;
+    int prev = o->cursor;
 
     if (!((D_003238D0.h12 & 0x4004) && (D_003238D0.h12 & 0x1001))) {
         if ((D_003238D0.h12 & 0x4004) != 0x4004 && (D_003238D0.h16 & 0x4004)) {
-            o->h42++;
+            o->cursor++;
         }
         if (!((D_003238D0.h12 & 0x1000) && (D_003238D0.h12 & 1))) {
             if ((D_003238D0.h16 & 0x1000) || (D_003238D0.h16 & 1)) {
-                o->h42--;
+                o->cursor--;
             }
         }
     }
-    if (o->h42 >= D_00690640.wC) {
-        o->h42 = 0;
+    if (o->cursor >= D_00690640.wC) {
+        o->cursor = 0;
     }
-    if (o->h42 < 0) {
-        o->h42 = D_00690640.wC - 1;
+    if (o->cursor < 0) {
+        o->cursor = D_00690640.wC - 1;
     }
-    o->h16[o->b0B] = o->w20[o->h42];
-    o->h0E[o->b0B] = o->h42;
-    TOBtlSetChangeHelpMes(o->w20[o->h42]);
-    if (o->h42 != prev) {
+    o->selectedItems[o->selectionIndex] = o->items[o->cursor];
+    o->selectedRows[o->selectionIndex] = o->cursor;
+    TOBtlSetChangeHelpMes(o->items[o->cursor]);
+    if (o->cursor != prev) {
         func_002D70D8(1);
         return;
     }
@@ -644,15 +628,15 @@ void _TOBtlGetChangePad(ChangeTask *o)
         if (D_00325020 > 0) {
             u32 next;
             TOBtlSetPrevAction();
-            next = o->b01 + 1;
-            o->b01 = next;
+            next = (u8)o->state + 1;
+            o->state = next;
             func_002D70D8(4);
             return;
         }
     } else if (D_003238D0.h14 & 0x20) {
-        if (TOCheckBtlCommandUse(o->h8, (u16)o->h16[0]) >= 0) {
-            o->b01++;
-            TOBtlSetNextAction(o->h8, (u16)o->h16[0]);
+        if (TOCheckBtlCommandUse(o->owner, (u16)o->selectedItems[0]) >= 0) {
+            o->state++;
+            TOBtlSetNextAction(o->owner, (u16)o->selectedItems[0]);
             func_002D70D8(1);
             return;
         }
