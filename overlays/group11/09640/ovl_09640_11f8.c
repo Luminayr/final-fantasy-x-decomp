@@ -73,10 +73,10 @@ void ovl_09640_1250(void)
     {
         float f0 = s2->vD0.y;
         /* DEBT(REG): Use f2 for the vertical offset. */
-        register float f2 __asm__("$f2");
+        float f2;
         s32 n40;
         /* DEBT(REG): Hold rotation in f3 until the transform store. */
-        register float f3 __asm__("$f3");
+        float f3;
         float f9;
         a48c = &s1->sub48C;
         /* DEBT(ORDER): Form the blur address before the transform constants. */
@@ -86,9 +86,6 @@ void ovl_09640_1250(void)
         f3 = s1->f740;
         n50 = 50;
         /* DEBT(ORDER): Load the position and offset before the blur constants. */
-        __asm__("" : "+f"(f0), "+r"(a48c), "+f"(f2));
-        /* DEBT(ORDER): Keep both blur parameters live across the subtraction. */
-        __asm__("" : "+r"(n40), "+f"(f3), "+r"(n50));
         f0 = f0 - f2;
         f9 = 9.0f;
         s0 = &s1->sub4D8;

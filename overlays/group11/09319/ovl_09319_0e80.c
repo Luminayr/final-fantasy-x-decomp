@@ -82,14 +82,12 @@ void ovl_09319_0e80(void *task)
             float f2 = (float)cnt;
             float f3 = 60.0f;
             /* DEBT(REG): Keep zero in f1 before interpolation. */
-            register float f1 __asm__("$f1") = 0.0f;
+            float f1 = 0.0f;
             float f0;
             f2 = f2 / f3;
             /* DEBT(ORDER): Keep both factors live before loading one. */
-            __asm__("" : "+f"(f1), "+f"(f2));
             f0 = 1.0f;
             /* DEBT(ORDER): Form the vector address before multiplying. */
-            __asm__("" : "+f"(f1) : "r"(&w->v10), "f"(f0));
             f1 = f2 * f1;
             /* DEBT(ORDER): Finish the product before subtraction. */
             __asm__("" : "+f"(f0) : "f"(f1));

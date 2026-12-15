@@ -109,11 +109,8 @@ void func_01B03C58(TaskArg3C58 *a0)
         void *b58 = D_01B00B58;
         u8 one = 1;
         void *a0_sp;
-        __asm__("" : "+r"(one) : "r"(f20), "r"(b58));
         u.s.a0.b0C = one;
-        __asm__("" : : : "memory");
         a0_sp = &u.s.a0;
-        __asm__("" : "+r"(a0_sp) : : "memory");
         u.s.a0.p00 = f20;
         u.s.a0.p04 = b58;
         u.s.a0.p08 = 0;

@@ -25,6 +25,5 @@ void func_01B00BE0(float *src, float *dst, int n, float *secondary, float *matri
         /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for secondary, 16. */
         MIPS_ADDI(secondary, 16);
         /* DEBT(FAKE): The empty template supplies zero without an instruction defining the output. */
-        __asm__("" : "=r"(zero));
     } while (zero != n);
 }

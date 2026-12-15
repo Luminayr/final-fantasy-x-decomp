@@ -119,9 +119,7 @@ void ovl_09537_57d8(OvlTask *task)
                     int off;
                     u8 *p;
                     float f;
-                    __asm__("" : : "f"(r));
                     off = st->idx * sizeof(OvlSub420);
-                    __asm__("" : : "r"(off));
                     f = r * c8 - c4;
                     __asm__("" : : "f"(f));
                     p = (u8 *)st + off;

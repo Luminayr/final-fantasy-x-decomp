@@ -35,7 +35,7 @@ extern void func_01B0C938(void *m);
 
 void ovl_09556_01b05708(Obj5708 *s0, void *s3, void *s2, u32 a3)
 {
-    register u8 *s6c0 __asm__("$18");
+    u8 *s6c0;
     register u8 *sub2d0 = s0->sub2D0;
     union {
         void *m[10];
@@ -96,8 +96,6 @@ void ovl_09556_01b05708(Obj5708 *s0, void *s3, void *s2, u32 a3)
         *(void * volatile *)&u.m[9] = s0->sub300;
 
         p1r = u.m + 4;
-        __asm__("" : "+r"(p1r) : "r"(s6c0));
-        __asm__("" : "+r"(s6c0) : "m"(u.m[9]));
         *(volatile float *)&s0->v320[3] = f;
         {
             register void **a0r = p1r;

@@ -35,12 +35,8 @@ void ovl_09524_0ba0(void)
 
     {
         float f = -2.3911011f;
-        register Light9524 *a0_ __asm__("$4") = l;
-        __asm__("" : "+f"(zero));
-        __asm__("" : "+f"(zero));
-        __asm__("" : "=r"(vp) : "r"(a0_), "f"(zero));
+        Light9524 *a0_ = l;
         v0.x = zero;
-        __asm__("" : "+f"(f) : "r"(vp));
         v0.y = f;
         ovl_6bc8(a0_, 1, &v0.x, 1);
     }

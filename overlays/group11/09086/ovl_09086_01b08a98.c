@@ -98,10 +98,10 @@ void func_01B08A98(Ovl09086BCtx *arg0) {
         unsigned long f;
         s32 ox, oy;
         float *v20;
-        register float inv1024 __asm__("$f6");
+        float inv1024;
         float s0_u, t0_v, s1_u, t1_v;
         float *pos3d;
-        register float *pproj __asm__("$11");
+        float *pproj;
         s32 *pxy;
 
         func_002DCE38(mat, D_01B00AC0, (float (*)[4])(s2->p74 + 0xA0));
@@ -128,8 +128,6 @@ void func_01B08A98(Ovl09086BCtx *arg0) {
         p.xyoff = xyoff;
         pproj = proj;
         pxy = xyoff_i;
-        __asm__ volatile("" : "+r"(pos3d), "+r"(pproj), "+r"(pxy), "+f"(inv1024));
-
         VU0_LQC2(31, 0x0, pos3d);
         VU0_LQC2(1, 0x0, mat);
         VU0_LQC2(2, 0x10, mat);

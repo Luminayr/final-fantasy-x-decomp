@@ -47,7 +47,7 @@ void ovl_09468_2728(void *node, void *unused)
         register float *p_dst __asm__("$2") = o->dst40;
         int *p_tmp = tmp;
         /* DEBT(REG): Preserve the duration in v1 across the color load. */
-        register int e6 __asm__("$3") = o->duration;
+        int e6 = o->duration;
         float *p_col = o->col30;
         u16 t0 = (u16)o->framesLeft;
         /* DEBT(ORDER): preserve addiu/lh interleaving before VU0 block */

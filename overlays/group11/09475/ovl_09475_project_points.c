@@ -22,6 +22,5 @@ void func_01B019C0(float *matrix, float *src, float *dst, int n) {
         /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for dst, 16. */
         MIPS_ADDI(dst, 16);
         /* DEBT(FAKE): The empty template supplies zero without an instruction defining the output. */
-        __asm__("" : "=r"(zero));
     } while (zero != n);
 }

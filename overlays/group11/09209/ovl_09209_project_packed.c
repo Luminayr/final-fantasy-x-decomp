@@ -36,6 +36,5 @@ void func_01B01548(short *src, float *dst, int unused, int count) {
         /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for dst, 16. */
         MIPS_ADDI(dst, 16);
         /* DEBT(FAKE): The empty template supplies zero without an instruction defining the output. */
-        __asm__("" : "=r"(zero));
     } while (zero != n);
 }
