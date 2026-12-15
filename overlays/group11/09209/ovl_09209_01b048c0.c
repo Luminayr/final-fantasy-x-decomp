@@ -1,3 +1,4 @@
+#include "vu0.h"
 #include "common.h"
 
 extern u8 *D_01B0BD58;
@@ -6,12 +7,9 @@ extern void func_01B0B788(void *, s32);
 static inline void copy_vec128(void *dst, void *src)
 {
     u_long128 *d = (u_long128 *)dst;
-    register u_long128 *s __asm__("$3") = (u_long128 *)src;
-    register u_long128 v __asm__("$7");
-    __asm__ volatile("" : "+r"(d), "+r"(s));
-    v = *s;
-    *d = v;
-    __asm__ volatile("" : : "m"(*d));
+    u_long128 *s = (u_long128 *)src;
+    MMI_COPY_LQ_A3(d, s);
+    MMI_COPY_SQ_A3(d);
 }
 
 void ovl_09209_01b048c0(void)

@@ -1,3 +1,4 @@
+#include "vu0.h"
 #include "common.h"
 
 extern u8 *D_01B102F0;
@@ -12,7 +13,7 @@ extern void func_01B09AA8(int, int);
 
 void func_01B06800(void)
 {
-    register u8 *s0 __asm__("$16") = D_01B102F0;
+    u8 *s0 = D_01B102F0;
     u8 *s1 = D_01B00EE8;
     u8 *s2 = s0 + 0xC20;
     int r;
@@ -25,21 +26,15 @@ void func_01B06800(void)
     {
         register u_long128 *dst __asm__("$6") = (u_long128 *)(s0 + 0xC80);
         u_long128 *src = (u_long128 *)(s0 + 0xC60);
-        register u_long128 q __asm__("$7");
-        __asm__("" : "+r"(dst), "+r"(src));
-        q = *src;
-        *dst = q;
+        MMI_COPY_LQ_A3(dst, src);
+        MMI_COPY_SQ_A3(dst);
     }
-    __asm__ volatile("");
     {
         register u_long128 *src __asm__("$3") = (u_long128 *)(s0 + 0xC70);
-        register u_long128 *dst __asm__("$16") = (u_long128 *)(s0 + 0xC90);
-        register u_long128 q __asm__("$7");
-        __asm__("" : "+r"(src), "+r"(dst));
-        q = *src;
-        *dst = q;
+        u_long128 *dst = (u_long128 *)(s0 + 0xC90);
+        MMI_COPY_LQ_A3(dst, src);
+        MMI_COPY_SQ_A3(dst);
     }
-    __asm__ volatile("");
     func_01B0A560(0, s2);
     func_01B060C8();
     func_01B09AA8(0, 1);

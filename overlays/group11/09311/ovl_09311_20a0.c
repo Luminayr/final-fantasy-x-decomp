@@ -1,3 +1,4 @@
+#include "vu0.h"
 #include "common.h"
 
 typedef float sceVu0FMATRIX[4][4];
@@ -46,7 +47,7 @@ void ovl_09311_20a0(void *arg0, void *arg1)
     sceVu0FMATRIX m1;
     sceVu0FMATRIX m2;
     sceVu0FMATRIX m3;
-    register void *p_m2 __asm__("$20");
+    void *p_m2;
     void *res;
 
     if (D_01B06710 <= 0.0f) {
@@ -65,11 +66,8 @@ void ovl_09311_20a0(void *arg0, void *arg1)
         {
             u_long128 *dst = (u_long128 *)m0[3];
             u_long128 *src = (u_long128 *)&s0->pos;
-            register u_long128 _t __asm__("$7");
-            __asm__("" : "+r"(dst), "+r"(src) : : "memory");
-            _t = *src;
-            *dst = _t;
-            __asm__("" : : : "memory");
+            MMI_COPY_LQ_A3(dst, src);
+            MMI_COPY_SQ_A3(dst);
         }
     }
     p_m2 = m2;

@@ -1,3 +1,4 @@
+#include "vu0.h"
 #include "particle_step.h"
 /* Shared 09053-family ppp object update loop (TU rank 17, 912 B, 211 containers).
  * Pure-C u_long128 (TI-mode) vector copies emit native lq/sq with zero inline asm instructions. */
@@ -90,11 +91,10 @@ int ovl_09053_pppcalc(P8PppMgr *manager, void *arg1)
                         {
                             const u_long128 *_sp = &node->basis.mtx[1].q;
                             /* DEBT(REG): Keep _t in $7 to match the original register allocation. */
-                            register u_long128 _t __asm__("$7");
                             /* DEBT(ORDER): preserve the SDK vector copy boundary. */
                             __asm__ volatile("" : "+r"(_sp), "+r"(rm1) : : "memory");
-                            _t = *_sp;
-                            rm1->q = _t;
+                            MMI_COPY_LQ_A3(&(rm1->q), _sp);
+                            MMI_COPY_SQ_A3(&(rm1->q));
                             /* DEBT(ORDER): preserve the SDK vector copy boundary. */
                             __asm__ volatile("" : "+r"(m2), "+g"(m1), "+r"(m3) : "r"(mgr), "r"(list) : "memory");
                         }

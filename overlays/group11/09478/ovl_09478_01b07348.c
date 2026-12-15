@@ -1,3 +1,4 @@
+#include "vu0.h"
 #include "paired_scene.h"
 
 extern Scene9478 *D_01B102F0;
@@ -15,26 +16,20 @@ void func_01B07348(void)
         register u_long128 *dst __asm__("$6") = &s0->scene.poses[1].rotation.q;
         u_long128 *src = &s0->scene.poses[0].rotation.q;
         /* DEBT(REG): Carry the quadword between the vector load and store in a3. */
-        register u_long128 q __asm__("$7");
         /* DEBT(ORDER): Form both vector addresses before the quadword load. */
-        __asm__("" : "+r"(dst), "+r"(src));
-        q = *src;
-        *dst = q;
+        MMI_COPY_LQ_A3(dst, src);
+        MMI_COPY_SQ_A3(dst);
     }
     /* DEBT(ORDER): Finish this vector copy before the next memory access. */
-    __asm__ volatile("");
     {
         u_long128 *dst = &s0->scene.poses[1].position.q;
         u_long128 *src = &s0->scene.poses[0].position.q;
         /* DEBT(REG): Carry the quadword between the vector load and store in a3. */
-        register u_long128 q __asm__("$7");
         /* DEBT(ORDER): Form both vector addresses before the quadword load. */
-        __asm__("" : "+r"(dst), "+r"(src));
-        q = *src;
-        *dst = q;
+        MMI_COPY_LQ_A3(dst, src);
+        MMI_COPY_SQ_A3(dst);
     }
     /* DEBT(ORDER): Finish this vector copy before the next memory access. */
-    __asm__ volatile("");
     func_01B0A560(0, s0->scene.transforms[1].r);
     p = s0->scene.poseTask;
     if (p != 0) {

@@ -1,3 +1,4 @@
+#include "vu0.h"
 #include "p8_types.h"
 
 typedef struct {
@@ -44,15 +45,12 @@ void ovl_09476_1590(void)
         u_long128 *dst = (u_long128 *)&s0->fD0;
         u_long128 *src;
         /* DEBT(REG): Keep _t in $7 to avoid an extra move. */
-        register u_long128 _t __asm__("$7");
         /* DEBT(ORDER): Keep dst live at this point to preserve instruction scheduling. */
         src = &s1->vF70;
         /* DEBT(ORDER): Keep src live at this point to preserve instruction scheduling. */
-        __asm__("" : "+r"(dst), "+r"(src) :  : "memory");
-        _t = *src;
-        *dst = _t;
+        MMI_COPY_LQ_A3(dst, src);
+        MMI_COPY_SQ_A3(dst);
         /* DEBT(ORDER): Preserve the boundary between the preceding and following updates. */
-        __asm__("" : : : "memory");
     }
     s0->fC0 = -0.174532935f;
     ang = s1->f3380 + 3.45575213f;

@@ -1,3 +1,4 @@
+#include "vu0.h"
 #include "p8_types.h"
 
 typedef union {
@@ -26,15 +27,12 @@ static inline void copy_vec(void *dst, void *src)
 {
     u_long128 *d = (u_long128 *)dst;
     /* DEBT(REG): Keep s in $2 to avoid an extra move. */
-    register u_long128 *s __asm__("$2") = (u_long128 *)src;
+    u_long128 *s = (u_long128 *)src;
     /* DEBT(REG): Keep v in $7 to avoid an extra move. */
-    register u_long128 v __asm__("$7");
     /* DEBT(ORDER): Keep d, s live across this instruction boundary. */
-    __asm__ volatile("" : "+r"(d), "+r"(s));
-    v = *s;
-    *d = v;
+    MMI_COPY_LQ_A3(d, s);
+    MMI_COPY_SQ_A3(d);
     /* DEBT(ORDER): Prevent the compiler from moving adjacent memory accesses across this point. */
-    __asm__ volatile("" : : "m"(*d));
 }
 
 void func_01B032B0(void)

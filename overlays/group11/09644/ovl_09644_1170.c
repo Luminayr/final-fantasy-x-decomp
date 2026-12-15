@@ -1,3 +1,4 @@
+#include "vu0.h"
 #include "p8_motion.h"
 #include "p9_vm.h"
 #include "common.h"
@@ -59,41 +60,32 @@ void ovl_09644_1170(void *s2)
             u_long128 *dst = &s1->vB00;
             u_long128 *src = &s1->vC60;
             /* DEBT(REG): Carry the quadword between the vector load and store in a3. */
-            register u_long128 _t __asm__("$7");
             /* DEBT(ORDER): Materialize the destination address before the vector load. */
-            __asm__("" : "+r"(dst), "+r"(src) :  : "memory");
             /* DEBT(ORDER): Materialize the source address before the vector load. */
-            _t = *src;
-            *dst = _t;
+            MMI_COPY_LQ_A3(dst, src);
+            MMI_COPY_SQ_A3(dst);
             /* DEBT(ORDER): Finish this vector copy before the next memory access. */
-            __asm__("" : : : "memory");
         }
         {
             /* DEBT(REG): Keep the vector destination in a0 through the quadword copy. */
-            register u_long128 *dst __asm__("$4") = &s1->vB40;
+            u_long128 *dst = &s1->vB40;
             u_long128 *src = &s1->vC80;
             /* DEBT(REG): Carry the quadword between the vector load and store in a3. */
-            register u_long128 _t __asm__("$7");
             /* DEBT(ORDER): Materialize the destination address before the vector load. */
-            __asm__("" : "+r"(dst), "+r"(src) :  : "memory");
             /* DEBT(ORDER): Materialize the source address before the vector load. */
-            _t = *src;
-            *dst = _t;
+            MMI_COPY_LQ_A3(dst, src);
+            MMI_COPY_SQ_A3(dst);
             /* DEBT(ORDER): Finish this vector copy before the next memory access. */
-            __asm__("" : : : "memory");
         }
         {
             u_long128 *dst = &s1->vB80;
             u_long128 *src = &s1->vCA0;
             /* DEBT(REG): Carry the quadword between the vector load and store in a3. */
-            register u_long128 _t __asm__("$7");
             /* DEBT(ORDER): Materialize the destination address before the vector load. */
-            __asm__("" : "+r"(dst), "+r"(src) :  : "memory");
             /* DEBT(ORDER): Materialize the source address before the vector load. */
-            _t = *src;
-            *dst = _t;
+            MMI_COPY_LQ_A3(dst, src);
+            MMI_COPY_SQ_A3(dst);
             /* DEBT(ORDER): Finish this vector copy before the next memory access. */
-            __asm__("" : : : "memory");
         }
         {
             /* DEBT(REG): Keep the vector source in a0 through the quadword copy. */

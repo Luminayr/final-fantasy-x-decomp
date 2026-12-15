@@ -1,3 +1,4 @@
+#include "vu0.h"
 #include "common.h"
 
 extern u8 *D_01B102F0;
@@ -16,13 +17,10 @@ void func_01B06AB0(void)
         float f = *(float *)(s1 + 0x1B08);
         u_long128 *dst = (u_long128 *)(s1 + 0xD0);
         u_long128 *src = (u_long128 *)(s1 + 0xCA0);
-        register u_long128 q __asm__("$7");
         *(float *)(s1 + 0xC4) = f;
-        __asm__ volatile("" : "+f"(f), "+r"(dst), "+r"(src));
-        q = *src;
-        *dst = q;
+        MMI_COPY_LQ_A3(dst, src);
+        MMI_COPY_SQ_A3(dst);
     }
-    __asm__ volatile("");
     *(float *)(s1 + 0xE0) = 2.0f;
     *(float *)(s1 + 0xE8) = -11.5f;
     *(float *)(s1 + 0xD4) -= 0.5f;

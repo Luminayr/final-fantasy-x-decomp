@@ -1,3 +1,4 @@
+#include "vu0.h"
 #include "haze_scene.h"
 
 extern float func_01B05150(float, float, float, float, float);
@@ -44,13 +45,10 @@ void func_01B01090(P8Task *task)
                 register u_long128 *dst __asm__("$4") = &s0->trans.q;
                 u_long128 *src = &elem->control[3].q;
                 /* DEBT(REG): Carry the endpoint through a3 for the lq/sq pair. */
-                register u_long128 _t __asm__("$7");
                 /* DEBT(ORDER): Form both addresses before copying the endpoint. */
-                __asm__("" : "+r"(dst), "+r"(src));
-                _t = *src;
-                *dst = _t;
+                MMI_COPY_LQ_A3(dst, src);
+                MMI_COPY_SQ_A3(dst);
                 /* DEBT(ORDER): Finish the endpoint copy before loading the countdown. */
-                __asm__ volatile("" : : : "memory");
             }
             {
                 /* DEBT(REG): Hold the expired countdown in v1 across the yaw store. */

@@ -1,3 +1,4 @@
+#include "vu0.h"
 #include "common.h"
 
 typedef struct {
@@ -29,20 +30,14 @@ void ovl_09644_17b0(void)
     pCB0 = &s0->vCB0;
     {
         u_long128 *src = &s0->vC70;
-        register u_long128 _t __asm__("$7");
-        __asm__("" : "+r"(pCB0), "+r"(src));
-        _t = *src;
-        *pCB0 = _t;
-        __asm__("" : : : "memory");
+        MMI_COPY_LQ_A3(pCB0, src);
+        MMI_COPY_SQ_A3(pCB0);
     }
     {
         u_long128 *dst = (u_long128 *)&s0->fCC0;
         u_long128 *src = &s0->vC80;
-        register u_long128 _t __asm__("$7");
-        __asm__("" : "+r"(dst), "+r"(src));
-        _t = *src;
-        *dst = _t;
-        __asm__("" : : : "memory");
+        MMI_COPY_LQ_A3(dst, src);
+        MMI_COPY_SQ_A3(dst);
     }
     func_01B035F0(2, s1, pCB0);
     s0->fCC4 -= 5.0f;
