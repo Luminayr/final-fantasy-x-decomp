@@ -747,7 +747,7 @@ void func_002A8460(OpWeaponTrail *l, int history, int subdivisions, int segments
 }
 
 /* The quadword load needs a literal offset for each edge of the trail. */
-#define OP_COPY_TRAIL_EDGE(s, dst, idx, cnt, et, i, offset) do { \
+#define OP_COPY_TRAIL_EDGE(s, dst, idx, cnt, et, i, offset, reg3) do { \
     if (et > 0) { \
         do { \
             int sc; /* DEBT(REG): reuse a0 for the signed ring size and loop test. */ \
@@ -759,11 +759,10 @@ void func_002A8460(OpWeaponTrail *l, int history, int subdivisions, int segments
             } \
             { \
                 u8 *src = (u8 *)&s->history[idx]; \
-                register int nx __asm__("$3"); /* DEBT(REG): increment in v1 before narrowing the ring index. */ \
                 MMI_ASM_LQ_NM(2, offset, src); \
                 MMI_ASM_SQ_NM(2, 0, dst); \
-                nx = idx + 1; \
-                idx = (s16)nx; \
+                (reg3) = idx + 1; \
+                idx = (s16)(reg3); \
             } \
             i++; \
             sc = i < sc; \
@@ -809,6 +808,7 @@ void op_2point_shadow(OpWeaponTrail *s, void *a1, void *a2)
         u16 u4, u6;
         int c0, c2, c6;
         register int pr __asm__("$2"); /* DEBT(REG): scale the pair offset in v0. */
+        register int r3 __asm__("$3"); /* DEBT(REG): reuse v1 for minimum index test and ring increment. */
         register int rem __asm__("$4"); /* DEBT(REG): reuse a0 for first pair index and segment remainder. */
         register int rem2 __asm__("$6"); /* DEBT(REG): retain the signed segment index in a2 during multiplication. */
 
@@ -838,28 +838,26 @@ void op_2point_shadow(OpWeaponTrail *s, void *a1, void *a2)
         {
             u32 cnt = u2;
             int tt; /* DEBT(REG): sign extend the starting sample in v0. */
-            register int pos __asm__("$3"); /* DEBT(REG): keep the minimum index test in v1. */
             int et; /* DEBT(REG): test the shifted history size in a1. */
             rem = ((s16)s->subdivisions);
             tt = u0 - cnt;
-            pos = -1;
+            r3 = -1;
             rem = k * rem;
             tt += 1;
-            __asm__ volatile("" : "+r"(pos), "+r"(rem), "+r"(tt)); /* DEBT(ORDER): prepare the clamp and sample difference before the product. */
+            __asm__ volatile("" : "+r"(r3), "+r"(rem), "+r"(tt)); /* DEBT(ORDER): prepare the clamp and sample difference before the product. */
             tt <<= 16;
             dst = buf;
-            __asm__ volatile("" : "+r"(dst)); /* DEBT(ORDER): set the destination before sign extension. */
             idx = tt >> 16;
             et = cnt << 16;
-            pos = pos < idx;
+            r3 = r3 < idx;
             i = 0;
-            __asm__ volatile("" : "+r"(pos), "+r"(i)); /* DEBT(ORDER): set up the copy loop before publishing the first pair. */
+            __asm__ volatile("" : "+r"(r3), "+r"(i)); /* DEBT(ORDER): set up the copy loop before publishing the first pair. */
             s->firstPair = rem;
-            if (!pos) {
+            if (!r3) {
                 idx = 0;
             }
             /* DEBT(FAKE): for (i = 0; i < (s16)cnt; i++) with the entry test spelled out */
-            OP_COPY_TRAIL_EDGE(s, dst, idx, cnt, et, i, 0);
+            OP_COPY_TRAIL_EDGE(s, dst, idx, cnt, et, i, 0, r3);
         }
         op_spline_xyz_table(tbl, (float *)buf, n);
         {
@@ -917,7 +915,7 @@ void op_2point_shadow(OpWeaponTrail *s, void *a1, void *a2)
             if (!pos) {
                 idx = 0;
             }
-            OP_COPY_TRAIL_EDGE(s, dst, idx, cnt, et, i, 0x10);
+            OP_COPY_TRAIL_EDGE(s, dst, idx, cnt, et, i, 0x10, r3);
         }
         op_spline_xyz_table(tbl, (float *)buf, n);
         {
@@ -2033,8 +2031,8 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
     s32 n;
     float x1;
     u64 tex0;
-    register u32 t __asm__("$2"); /* DEBT(REG): reuse v0 for table indices and address hi-bits. */
-    register float *pc __asm__("$2"); /* DEBT(REG): reuse v0 for cosine table pointer loads. */
+    register u32 t __asm__("$2"); /* DEBT(REG): reuse v0 for table indices, cosine pointer, and vertex base. */
+    register u32 a4 __asm__("$4"); /* DEBT(REG): reuse a0 for wrapped cosine index. */
     register s32 idx __asm__("$6"); /* DEBT(REG): reuse a2 for wave angle mask and quad vertex index. */
 
     register s32 pointCount __asm__("$11") = ENC_POINT_COUNT; /* DEBT(REG): reuse t3 for both point counts. */
@@ -2071,7 +2069,6 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
          * (empty asm statements are scheduling barriers) */
         register s32 a8 __asm__("$3") = i << 8; /* DEBT(REG): hold the angular step in v1. */
         u32 po;
-        register u32 a4 __asm__("$4"); /* DEBT(REG): keep the wrapped cosine index in a0. */
         float *ps;
         po = i << 10;
         t = a8 + 0x400;
@@ -2083,13 +2080,13 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
         a4 <<= 2;
         __asm__ volatile("" : "+r"(a4));
         ps = (float *)((u8 *)eff_sin_t + po);
-        pc = (float *)((u8 *)eff_sin_t + a4);
+        t = (u32)((u8 *)eff_sin_t + a4);
         for (j = ENC_SEGMENTS; j >= 0; j--) {
-            r->x = *pc;
+            r->x = *(float *)t;
             r->y = *ps;
             r++;
             {
-                float tc = *pc;
+                float tc = *(float *)t;
                 float ts = *ps;
                 tc = tc * f9;
                 c = ts * f9;
@@ -2197,9 +2194,9 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
                 if (i == ENC_SEGMENTS) {
                     off = ENC_SEGMENTS * sizeof(Vec4);
                 } else {
-                    register u8 *bq __asm__("$2") = (u8 *)out + out->va; /* DEBT(REG): form the vertex base in v0 before indexing */
+                    t = (u32)((u8 *)out + out->va);
                     off = i << 4;
-                    q = (Vec4 *)(bq + off);
+                    q = (Vec4 *)((u8 *)t + off);
                     __asm__("" : "+r"(q)); /* DEBT(ORDER): hold the vertex address before loading the next point. */
                     deg = op_deg_get(0, q->x, q->z, q[1].x, q[1].z);
                 }
@@ -2296,7 +2293,6 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
                 /* DEBT(REG): table indices and pointers in the temporaries of the original */
                 s32 a8 = i << 8;
                 u32 po;
-                u32 ia;
                 u32 ib;
                 u32 ic;
                 float *pc0;
@@ -2313,26 +2309,25 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
                 __asm__ volatile("" : "+r"(t));
                 n = i * ringStride;
                 __asm__ volatile("" : "+r"(n));
-                ia = t & 0xFFF;
+                a4 = t & 0xFFF;
                 ib = a8 + 0x100;
-                ic = ia + 0x100;
+                ic = a4 + 0x100;
                 ib &= 0xFFF;
                 ic &= 0xFFF;
                 ib <<= 2;
                 __asm__ volatile("" : "+r"(ib));
-                ia <<= 2;
+                a4 <<= 2;
                 ic <<= 2;
-                pc0 = (float *)((u8 *)eff_sin_t + ia);
+                pc0 = (float *)((u8 *)eff_sin_t + a4);
                 ps0 = (float *)((u8 *)eff_sin_t + po);
-                pc = (float *)((u8 *)eff_sin_t + ic);
-                __asm__ volatile("" : "+r"(pc));
+                t = (u32)((u8 *)eff_sin_t + ic);
                 ps1 = (float *)((u8 *)eff_sin_t + ib);
                 c0 = *pc0;
                 inext = i + 1;
                 __asm__ volatile("" : "+r"(inext));
                 s0 = *ps0;
                 f8 = s;
-                c1 = *pc;
+                c1 = *(float *)t;
                 j = 0;
                 s1 = *ps1;
                 f9 = 0.0f;
@@ -2466,7 +2461,7 @@ void opus_encount4_init(EncModels *p_arg, Oef2Hdr *res, OpusPool *p324, ScriptSu
         register float f0 __asm__("$f0"); /* DEBT(REG): reuse f0 for W and Z scaling */
         do {
         OmdH *mdl;
-        register u32 nv1_u __asm__("$8"); /* DEBT(REG): hold the unsigned vertex count in t0 */
+        u32 nv1_u;
         T6_LtPt *vp;
         register float sx __asm__("$f2"); /* DEBT(REG): accumulate X in f2 */
         float sy; /* DEBT(REG): accumulate Y in f5 */
@@ -3390,7 +3385,9 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
     u8 *t2C0;
     int spd;
     register void *a0v __asm__("$4"); /* DEBT(REG): reuse a0 for motion speed and output matrix staging */
-    register u8 *r3p __asm__("$3"); /* DEBT(REG): reuse v1 for destination character and root matrix address */
+    register u32 r2 __asm__("$2"); /* DEBT(REG): reuse v0 for source character and base level */
+    register u8 *r3p __asm__("$3"); /* DEBT(REG): reuse v1 for destination character, root matrix, colour, and model base */
+    register u8 *r7p __asm__("$7"); /* DEBT(REG): reuse a3 for colour destination and MDC header */
 
     {
         u8 *a;
@@ -3410,13 +3407,12 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
         }
     }
     {
-        register OpCharacterStatus *h0 __asm__("$2") = w->srcEntry; /* DEBT(REG): load the source record in v0 */
-        register volatile OpCharacterStatus *h1 __asm__("$3") = w->dstEntry; /* DEBT(REG): read the destination in v1 after saving the source */
-        register void *c0 __asm__("$2"); /* DEBT(REG): reuse v0 for the source character */
-        c0 = h0->chr;
-        chr = c0;
-        a0v = c0;
-        r3p = (u8 *)h1->chr;
+        r2 = (u32)w->srcEntry;
+        r3p = (u8 *)w->dstEntry;
+        r2 = (u32)((OpCharacterStatus *)r2)->chr;
+        chr = (Chr *)r2;
+        a0v = (void *)r2;
+        r3p = (u8 *)((volatile OpCharacterStatus *)r3p)->chr;
         __asm__ volatile("" : "+r"(r3p)); /* DEBT(ORDER): load the destination character before saving its pointer */
         chr2 = (Chr *)r3p;
         spd = Ch_GetMotionSpeed(a0v);
@@ -3494,9 +3490,9 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
     thread->result.vectors[0].w = Ch_DrawGetModelAlpha(chr, -1);
     func_002B59A0(&thread->result.vectors[0], &thread->result.vectors[0], 128.0f);
     {
-        register ScriptSub *s __asm__("$7") = sub; /* DEBT(REG): keep the colour destination in a3 across the VU operations */
         u32 v;
-        __asm__ volatile("lqc2 $vf31, 0(%1)" : : "r"(s), "r"(thread), "r"(s) : "memory");
+        r7p = (u8 *)sub;
+        __asm__ volatile("lqc2 $vf31, 0(%1)" : : "r"(r7p), "r"(thread), "r"(r7p) : "memory");
         v = 0x437F0000;
         __asm__ volatile("ctc2.ni  %0, $vi21\n"
                          "vsub.xyzw $vf30, $vf0, $vf0\n"
@@ -3509,7 +3505,7 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
                          "ppach    %0, $0, %0\n"
                          "ppacb    %0, $0, %0"
                          : "=r"(v));
-        s->data.draw.color.word = v;
+        ((ScriptSub *)r7p)->data.draw.color.word = v;
     }
     {
         u8 *md = w->mdcBuf;
@@ -3527,9 +3523,9 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
         }
     }
     {
-        register MdcHdr *md __asm__("$7") = (MdcHdr *)mdc; /* DEBT(REG): load the MDC header through a3 before the model count call */
+        r7p = mdc;
         k = 0;
-        slot = md->entries;
+        slot = ((MdcHdr *)r7p)->entries;
         nb = Ch_GetNbModel(chr2);
     }
     for (; k < nb;) {
@@ -3562,21 +3558,20 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
             func_002B0DC8(req, thread, (OpusPool *)pool, partSub, buf);
             {
                 s32 c0 = 0x21C;
-                register s32 c1 __asm__("$2") = 0x80; /* DEBT(REG): keep the base level in v0 for the byte store */
                 u8 *q;
                 u8 *rp;
+                r2 = 0x80;
                 req->flags = c0;
                 __asm__ volatile(""); /* DEBT(ORDER): set flags before computing the part matrix address */
                 q = p->mat;
                 a0v = mC0;
                 {
                     ScriptSub *s = sub;
-                    register s32 col __asm__("$3"); /* DEBT(REG): carry the packed colour in v1 */
                     __asm__ volatile(""); /* DEBT(ORDER): read the script slot before the root matrix */
                     rp = rootp;
                     __asm__ volatile(""); /* DEBT(ORDER): load the root matrix before reading colour */
-                    col = s->data.draw.color.word;
-                    req->baseLevel = c1;
+                    r3p = (u8 *)s->data.draw.color.word;
+                    req->baseLevel = r2;
                     req->lightLevel = 0;
                     req->specular = 0;
                     req->matrix = mC0;
@@ -3586,15 +3581,15 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
                         u8 *m = m80;
                         register MdcModelEntry *sl __asm__("$18"); /* DEBT(REG): keep the entry in s2 across matrix calls */
                         p++;
-                        req->color.packed = col;
+                        req->color.packed = (u32)r3p;
                         __asm__ volatile(""); /* DEBT(ORDER): write the colour before scaling the entry index */
                         n *= sizeof(MdcModelEntry);
                         __asm__ volatile(""); /* DEBT(ORDER): scale the index before storing the local matrix */
                         *(u8 **)&req->localMatrix = m;
                         n += sizeof(MdcHdr);
                         {
-                            register MdcHdr *md __asm__("$3") = (MdcHdr *)mdc; /* DEBT(REG): load the model base through v1 */
-                            sl = (MdcModelEntry *)((u8 *)md + n);
+                            r3p = mdc;
+                            sl = (MdcModelEntry *)(r3p + n);
                             __asm__ volatile("" : "+r"(sl)); /* DEBT(ORDER): resolve the model entry before the matrix calls */
                         }
                         func_002B56D8(a0v, rp, q);
