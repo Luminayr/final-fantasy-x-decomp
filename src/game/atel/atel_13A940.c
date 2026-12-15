@@ -353,11 +353,11 @@ float func_0013B2D8(ScrBlobQ *bin) {
     return bin->data28.value;
 }
 
-int func_0013B2E0(Actor *a, int slot, int v) {
+void func_0013B2E0(Actor *a, int slot, int v) {
     a->movements[slot].frameLimit = v;
 }
 
-int func_0013B2F8(Actor *a, int slot, int v) {
+void func_0013B2F8(Actor *a, int slot, int v) {
     a->rotations[slot].frameLimit = v;
 }
 
@@ -373,18 +373,18 @@ void func_0013B328(Actor *a, int i, int v) {
     a->attachments.bindings.entries[i].value = v;
 }
 
-int func_0013B338(Actor *a, int v) {
+void func_0013B338(Actor *a, int v) {
     int i;
 
-    for (i = 0; i < 9; ) {
+    for (i = 0; i < ATEL_ACTOR_SLOTS; ) {
         func_0013B2E0(a, i++, v);
     }
 }
 
-int func_0013B398(Actor *a, int v) {
+void func_0013B398(Actor *a, int v) {
     int i;
 
-    for (i = 0; i < 9; ) {
+    for (i = 0; i < ATEL_ACTOR_SLOTS; ) {
         func_0013B2F8(a, i++, v);
     }
 }
@@ -393,16 +393,16 @@ void func_0013B3F8(Actor *a, int i, float f) {
     a->movements[i].arrivalRadius = f;
 }
 
-void func_0013B410(Actor *a, float f) {
+void func_0013B410(Actor *a, float arrivalRadius) {
     int i;
 
-    for (i = 8; i >= 0; i--) {
-        a->movements[i].arrivalRadius = f;
+    for (i = ATEL_ACTOR_SLOTS - 1; i >= 0; i--) {
+        a->movements[i].arrivalRadius = arrivalRadius;
     }
 }
 
-void func_0013B440(Actor *a, float f) {
-    a->movements[a->slotIdx].speed = f;
+void func_0013B440(Actor *a, float speed) {
+    a->movements[a->slotIdx].speed = speed;
 }
 
 void func_0013B458(Actor *a, ScriptSpline *data) {
@@ -417,15 +417,15 @@ void func_0013B488(Actor *a, float v) {
     a->movements[a->slotIdx].progress = v;
 }
 
-void func_0013B4A0(Actor *a, float f) {
-    a->movements[a->slotIdx].acceleration = f;
+void func_0013B4A0(Actor *a, float acceleration) {
+    a->movements[a->slotIdx].acceleration = acceleration;
 }
 
-void func_0013B4B8(Actor *a, float f) {
+void func_0013B4B8(Actor *a, float speed) {
     int i;
 
-    for (i = 8; i >= 0; i--) {
-        a->movements[i].speed = f;
+    for (i = ATEL_ACTOR_SLOTS - 1; i >= 0; i--) {
+        a->movements[i].speed = speed;
     }
 }
 
@@ -456,7 +456,7 @@ float func_0013B560(Actor *a, int i, float v) {
 void func_0013B578(Actor *a, float f) {
     int i;
 
-    for (i = 0; i < 9; ) {
+    for (i = 0; i < ATEL_ACTOR_SLOTS; ) {
         func_0013B4E8(a, i++, f);
     }
 }
@@ -465,7 +465,7 @@ float func_0013B5D8(Actor *a, float f)
 {
     int i;
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < ATEL_ACTOR_SLOTS; i++) {
         func_0013B530(a, i, f);
     }
     return f;
@@ -475,7 +475,7 @@ void func_0013B638(Actor *a, float f)
 {
     int i;
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < ATEL_ACTOR_SLOTS; i++) {
         func_0013B500(a, i, f);
     }
 }
@@ -484,7 +484,7 @@ void func_0013B698(Actor *a, float f)
 {
     int i;
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < ATEL_ACTOR_SLOTS; i++) {
         func_0013B518(a, i, f);
     }
 }
@@ -493,7 +493,7 @@ void func_0013B6F8(Actor *a, float f)
 {
     int i;
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < ATEL_ACTOR_SLOTS; i++) {
         func_0013B548(a, i, f);
     }
 }
@@ -502,7 +502,7 @@ void func_0013B758(Actor *a, float f)
 {
     int i;
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < ATEL_ACTOR_SLOTS; i++) {
         func_0013B560(a, i, f);
     }
 }
@@ -692,7 +692,7 @@ s32 func_0013BD70(Actor *actor, s32 slotIndex)
     i = 0;
     destination = actor->movements;
     /* DEBT(ORDER): retain the loop condition as the returned completion status. */
-    for (; (more = i < 9); i++)
+    for (; (more = i < ATEL_ACTOR_SLOTS); i++)
     {
         bind = func_0013C9C8(actor, i);
         if (bind->movement == source)
@@ -731,7 +731,7 @@ s32 func_0013BE58(Actor *actor, s32 slotIndex)
     destination = actor->rotations;
     source = func_0013C9C8(actor, selected)->rotation;
     /* DEBT(ORDER): retain the loop condition as the returned completion status. */
-    for (; (more = i < 9); i++)
+    for (; (more = i < ATEL_ACTOR_SLOTS); i++)
     {
         bind = func_0013C9C8(actor, i);
         if (bind->rotation == source)
@@ -1067,10 +1067,10 @@ ActorBind *func_0013C9C8(Actor *a, int slot) {
     t = a->hdr->type;
     if (t < 7) {
         if (t >= 5) {
-            slot = slot < 2 ? slot : 1;
+            slot = slot < ATEL_COMPACT_SLOTS ? slot : ATEL_COMPACT_SLOTS - 1;
             return &a->work.compact.bindings[slot];
         }
     }
-    slot = slot < 9 ? slot : 8;
+    slot = slot < ATEL_ACTOR_SLOTS ? slot : ATEL_ACTOR_SLOTS - 1;
     return &a->work.bindings[slot];
 }

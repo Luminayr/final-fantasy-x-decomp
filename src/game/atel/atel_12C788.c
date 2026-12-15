@@ -73,16 +73,16 @@ int func_0012C948(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     return 0;
 }
 
-void func_0012C9B8(Actor *a, void *op, ScriptCtx *ctx) {
+void func_0012C9B8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     a->movementDelayFrames = AtelPopStackInteger(a, ctx);
 }
 
-void func_0012C9E8(Actor *a, void *op, ScriptCtx *ctx) {
-    a->wAF0 = AtelPopStackInteger(a, ctx);
+void func_0012C9E8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
+    a->scriptValues.scalar = AtelPopStackInteger(a, ctx);
 }
 
 int func_0012CA18(Actor *a) {
-    return a->wAF0;
+    return a->scriptValues.scalar;
 }
 
 int func_0012CA20(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
@@ -133,7 +133,7 @@ s32 func_0012CC18(Actor *a, s32 *p, ScriptCtx *ctx)
     return 0;
 }
 
-void func_0012CC50(Actor *a, void *op, ScriptCtx *ctx) {
+void func_0012CC50(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     EvGameState *g = AtelGetCurCtrlWork();
 
     g->w214 = AtelPopStackInteger(a, ctx);

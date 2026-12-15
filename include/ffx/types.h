@@ -1473,11 +1473,13 @@ typedef struct AtelSignal {
 typedef union ObjPoolNode { NodeQ link; AtelSignal signal; } ObjPoolNode;
 typedef struct ObjPoolSlot { u16 id; u16 signalEntry; u8 flags; u8 pad5[3]; } ObjPoolSlot;
 typedef struct ObjExtraPool { ObjPoolSlot slot[8]; ObjPoolNode node[16]; } ObjExtraPool;
+enum { ATEL_ACTOR_SLOTS = 9, ATEL_COMPACT_SLOTS = 2 };
+
 /* Types 5 and 6 have two bindings and reuse the rest of the work area. */
 typedef union ActorWork {
-    ActorBind bindings[9];
+    ActorBind bindings[ATEL_ACTOR_SLOTS];
     struct {
-        ActorBind bindings[2];
+        ActorBind bindings[ATEL_COMPACT_SLOTS];
         ObjPoolNode signalNodes[8];
         ActorState position;
         u8 pad2D4[0x2E4 - 0x2D4];
@@ -1506,7 +1508,14 @@ typedef struct ActorAttachments {
     ActorClipFlags clipFlags[2];
 } ActorAttachments;
 
-enum { ATEL_INT_REGS = 4, ATEL_FLOAT_REGS = 10 };
+enum { ATEL_INT_REGS = 4, ATEL_FLOAT_REGS = 10, ATEL_ACTOR_ARGS = 4 };
+
+/* Type 1 actors clear these together. The script writes the four indexed
+ * words in one opcode and accesses the last word independently. */
+typedef struct ActorScriptValues {
+    s32 args[ATEL_ACTOR_ARGS];
+    s32 scalar;
+} ActorScriptValues;
 
 typedef struct Actor {
     /* 0x000 */ ActorHdr *hdr;
@@ -1584,11 +1593,10 @@ typedef struct Actor {
     /* 0x3D8 */ ObjPoolNode signalNodes[16];
     /* 0x558 */ ActorState st558; /* position work of the other actor types */
     /* 0x5A8 */ u8 pad5A8[0x5B8 - 0x5A8];
-    /* 0x5B8 */ ActorMovement movements[9];
-    /* 0x864 */ ActorRotation rotations[9];
+    /* 0x5B8 */ ActorMovement movements[ATEL_ACTOR_SLOTS];
+    /* 0x864 */ ActorRotation rotations[ATEL_ACTOR_SLOTS];
     /* 0xAC8 */ u8 padAC8[0xAE0 - 0xAC8];
-    /* 0xAE0 */ int arrAE0[4]; /* DEBT(TYPE): length guessed from next member */
-    /* 0xAF0 */ int wAF0;
+    /* 0xAE0 */ ActorScriptValues scriptValues;
     /* 0xAF4 */ ActorAttachments attachments;
     /* 0xB10 */ s32 recoveryFlags;
     /* 0xB14 */ u16 attachmentMask;

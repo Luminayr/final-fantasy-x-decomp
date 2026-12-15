@@ -14,7 +14,7 @@ int func_0012F740(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     return on;
 }
 
-u8 *func_0012F788(Actor *a, void *op, ScriptCtx *ctx)
+u8 *func_0012F788(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int k = AtelPopStackInteger(a, ctx) * 2;
     int id = AtelPopStackInteger(a, ctx);
@@ -164,7 +164,7 @@ s32 func_0012FBF0(Actor *a, AtelOpState *unused, ScriptCtx *ctx)
     return v;
 }
 
-u32 func_0012FC28(Actor *a, void *op, ScriptCtx *ctx)
+u32 func_0012FC28(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     u32 v = AtelPopStackInteger(a, ctx);
 
@@ -892,7 +892,7 @@ int func_00131540(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     return 0;
 }
 
-void func_001315A8(Actor *a, void *op, ScriptCtx *ctx) {
+void func_001315A8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     EvGameState *g = AtelGetCurCtrlWork();
 
     g->f1F0 = AtelPopStackFloat(a, ctx);
@@ -2091,7 +2091,7 @@ void func_00133B98(void) {
     __asm__ volatile(""); /* DEBT(ORDER): keep the call before the handler epilogue. */
 }
 
-void func_00133BB8(Actor *a, void *op, ScriptCtx *ctx) {
+void func_00133BB8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int id = AtelPopStackInteger(a, ctx);
     float z = AtelPopStackFloat(a, ctx);
     float y = AtelPopStackFloat(a, ctx);
@@ -2109,7 +2109,7 @@ int func_00133C48(void) {
     return 1;
 }
 
-void func_00133C68(Actor *a, void *op, ScriptCtx *ctx) {
+void func_00133C68(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int x = AtelPopStackInteger(a, ctx);
     int y = AtelPopStackInteger(a, ctx);
     int z = AtelPopStackInteger(a, ctx);
@@ -2706,7 +2706,7 @@ int func_001352E8(void) {
     return func_0014B240();
 }
 
-char *func_00135308(Actor *a, void *op, ScriptCtx *ctx) {
+char *func_00135308(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
 
     if (func_00138240()) {

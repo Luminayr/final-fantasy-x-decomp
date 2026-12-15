@@ -21,10 +21,10 @@ int func_0012C320(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     int c = AtelPopStackInteger(a, ctx);
     int b = AtelPopStackInteger(a, ctx);
 
-    a->arrAE0[0] = AtelPopStackInteger(a, ctx);
-    a->arrAE0[1] = b;
-    a->arrAE0[2] = c;
-    a->arrAE0[3] = d;
+    a->scriptValues.args[0] = AtelPopStackInteger(a, ctx);
+    a->scriptValues.args[1] = b;
+    a->scriptValues.args[2] = c;
+    a->scriptValues.args[3] = d;
     return 0;
 }
 
@@ -47,7 +47,7 @@ s32 func_0012C3B0(Actor *a) {
 }
 
 int func_0012C450(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
-    return a->arrAE0[AtelPopStackInteger(a, ctx)];
+    return a->scriptValues.args[AtelPopStackInteger(a, ctx)];
 }
 
 float fabsf(float x);

@@ -312,16 +312,16 @@ void AtelInitBasicWork(AtelBasicInitInfo *arg, int clearMyWork)
     {
         ActorHdr *h = a->hdr;
         int t;
-        for (i = 3; i >= 0; i--) {
+        for (i = ATEL_INT_REGS - 1; i >= 0; i--) {
             a->intRegs[i] = 0;
         }
-        for (i = 9; i >= 0; i--) {
+        for (i = ATEL_FLOAT_REGS - 1; i >= 0; i--) {
             a->floatRegs[i] = 0;
         }
         t = h->type;
         if (t < 7) {
             if (t >= 5) {
-                for (j = 0; j < 2; j++) {
+                for (j = 0; j < ATEL_COMPACT_SLOTS; j++) {
                     ActorBind *b = func_0013C9C8(a, j);
                     b->controller = p2;
                     b->bin = p3;
@@ -331,7 +331,7 @@ void AtelInitBasicWork(AtelBasicInitInfo *arg, int clearMyWork)
                 goto after_bind;
             }
         }
-        for (j = 0; j < 9; j++) {
+        for (j = 0; j < ATEL_ACTOR_SLOTS; j++) {
             bind = func_0013C9C8(a, j);
             bind->controller = p2;
             bind->bin = p3;
@@ -455,10 +455,10 @@ void AtelInitBasicWork(AtelBasicInitInfo *arg, int clearMyWork)
             pos->contactRadius = 1.5f;
             pos->halfHeight = 5.0f;
             a->movementDelayFrames = 10;
-            for (i = 3; i >= 0; i--) {
-                a->arrAE0[i] = 0;
+            for (i = ATEL_ACTOR_ARGS - 1; i >= 0; i--) {
+                a->scriptValues.args[i] = 0;
             }
-            a->wAF0 = 0;
+            a->scriptValues.scalar = 0;
         } else {
             pos->halfHeight = -1.0f;
             pos->contactRadius = 1.0f;

@@ -9,7 +9,7 @@
 
 struct ActorMovement *func_0013BCC8(Actor *a);
 
-void func_00127970(Actor *a, void *op, ScriptCtx *ctx) {
+void func_00127970(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     ActorMovement *s = &a->movements[a->slotIdx];
     float x = AtelPopStackFloat(a, ctx);
     float y = AtelPopStackFloat(a, ctx);
@@ -256,13 +256,13 @@ float func_001283D8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     return st->movePitch = AtelPopStackFloat(a, ctx);
 }
 
-void func_00128428(Actor *a, void *op, ScriptCtx *ctx) {
+void func_00128428(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     ActorMovement *s = &a->movements[a->slotIdx];
 
     s->f44 = func_002D4338(AtelPopStackFloat(a, ctx));
 }
 
-void func_00128470(Actor *a, void *op, ScriptCtx *ctx) {
+void func_00128470(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     ActorMovement *s = &a->movements[a->slotIdx];
 
     s->f48 = func_002D4338(AtelPopStackFloat(a, ctx));
