@@ -17,9 +17,6 @@ extern int D_007924C0[];
 /* ---- animation bytecode interpreter (0x2AE200) ---- */
 extern s16 D_00373720[];
 
-typedef struct Slot16 { int id; int pad[3]; } Slot16; /* DEBT(NAME) */
-extern Slot16 D_006F37E0[8];
-
 /* Each sample records the two bone positions at the edges of the trail.
  * The history ring follows this header, then the interpolated pairs. */
 typedef struct OpTrailPair {

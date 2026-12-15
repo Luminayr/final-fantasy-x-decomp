@@ -1229,7 +1229,6 @@ u16 *func_002A6878(ScriptThread *s2, u16 *s3)
     return s3;
 }
 
-void op_mdc_mem_transfer_cue_free(int id);
 float MsGetChrGround(int a);
 enum {
     MDC_BREAK_BASE = 0x1B00000,
@@ -1271,7 +1270,7 @@ u16 *opu_mdc_break(ScriptThread *th, u16 *pc)
             center = th->m40;
             Ch_TextureSetClutBase(chr, -1, 0x2EE0);
             func_002A7308((MdcHdr *)MDC_BREAK_MODEL, chr, 0, pool->slots.workBuffer);
-            op_mdc_mem_transfer_cue_free((int)chr);
+            op_mdc_mem_transfer_cue_free(chr);
             params = (MdcBreakParams *)((u8 *)pc + (s16)pc[1]);
             sub->a8.breakWork = work;
             opus_rt_m_chara(th, sub->characterId, sub->f3C, sub->v30, sub->pos, th->b21E);

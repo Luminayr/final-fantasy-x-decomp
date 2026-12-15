@@ -425,8 +425,6 @@ void func_002A3BD8(Chr *chr, OpPaletteSnapshot *snapshot);
 void op_chara_hsv(Chr *chr, OpPaletteSnapshot *snapshot, int hue, int saturation, int value, int blend);
 OpHsv *op_hsv_to_rgba(void *dst, OpHsv *src, long count, int hue, int saturation, int value, int blend);
 
-/* ---- func_002A7420 ---- */
-typedef struct T6_Slot16 { int id; int val; int w8; int wC; } T6_Slot16; /* DEBT(NAME): D_006F37E0 entries with their second word */
 extern char D_005756A0[];
 void func_002EA328(int a) __attribute__((noreturn)); /* exit(): never returns */
 

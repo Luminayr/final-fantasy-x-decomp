@@ -6,6 +6,7 @@
 #define MsEffectGetLastMagicNum2 _hdr_MsEffectGetLastMagicNum2
 #define MsGetEff2Chr _hdr_MsGetEff2Chr
 #include "common.h"
+#include "ffx/mdc_model.h"
 #include "ffx/w9.h"
 #include "ffx/q6.h"
 #include "ffx/t6.h"
@@ -648,7 +649,6 @@ extern char D_00574C08[];
 extern char D_00574C30[];
 extern char D_00574C60[];
 void func_002996E0(Chr *key);
-void op_mdc_mem_transfer_cue_free(int id);
 int func_00298A80(Chr *key);
 extern OpCharacterStatus _mfree_owu_chr_status[] __asm__("owu_chr_status.NON_MATCHING");
 extern char _mfree_D_00764A30[] __asm__("D_00764A30.NON_MATCHING");
@@ -676,7 +676,7 @@ void op_et_monster_free(Chr *key)
     op_et_bindeff_off(e->chr);
     func_002996E0(e->chr);
     op_et_astatus_effect_off(e->chr);
-    op_mdc_mem_transfer_cue_free((int)key);
+    op_mdc_mem_transfer_cue_free(key);
     func_00120108(D_00574C30, e->key, e->chr);
     if (func_00298A80(e->chr) < 3) {
         if (e->effect != 0) {
