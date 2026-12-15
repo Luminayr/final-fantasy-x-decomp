@@ -133,7 +133,7 @@ void *func_001E4A30(u32 i);
 
 /* c_1BF2B8, c_1CB4E0 */
 u16 *MsSaveItemTypeBuffer(int *n);
-int MsGetCursorTarget(int id, int kind, OfsTbl *t, int k, int arg);
+int MsGetCursorTarget(int id, int kind, BattleActionData *t, int k, int arg);
 int func_001CC7E8(int r);
 
 void MsEffectEndMotion(int id, int value);

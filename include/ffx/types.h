@@ -2214,18 +2214,23 @@ typedef struct BattleUpgrade {
     u8 isStat;
 } BattleUpgrade;
 
-typedef union AbilityTextPair {
+typedef union BattleTextPair {
     struct {
         u16 offset;
         u16 metadata;
     } parts[2];
     u32 packed[2];
-} AbilityTextPair;
+} BattleTextPair;
+
+typedef struct BattleText {
+    BattleTextPair name;
+    BattleTextPair help;
+} BattleText;
 
 /* Auto-ability record read through GameState.p74 (group 0x0D, file 9). */
 typedef struct BattleAutoAbility {
-    AbilityTextPair name;
-    AbilityTextPair help;
+    BattleTextPair name;
+    BattleTextPair help;
     u8 flags;
     u8 attackElements;
     u8 elements[4];
@@ -3926,16 +3931,15 @@ typedef struct MenuCommandEntry {
     u16 id;
 } MenuCommandEntry;
 
-/* DEBT(NAME)/DEBT(TYPE): command and item records share a text prefix.
- * MsGetComData also returns this prefix for BattleAutoAbility. */
-typedef struct OfsTbl {
-    /* 0x00 */ Pt16 a[2];
-    /* 0x08 */ Pt16 b[2];
+/* PAL group 13, tables 19 and 20. Player commands and items extend this record. */
+typedef struct BattleActionData {
+    /* 0x00 */ BattleTextPair name;
+    /* 0x08 */ BattleTextPair help;
     /* 0x10 */ u8 b10;
     /* 0x11 */ u8 pad11;
     /* 0x12 */ u8 b12;
     /* 0x13 */ u8 pad13;
-    /* 0x14 */ u8 b14;
+    /* 0x14 */ u8 icon;
     /* 0x15 */ u8 pad15;
     /* 0x16 */ u8 b16;
     /* 0x17 */ u8 b17;
@@ -3944,15 +3948,15 @@ typedef struct OfsTbl {
     /* 0x1A */ u16 h1A;
     /* 0x1C */ u32 flags;
     /* 0x20 */ u16 flags20;
-    /* 0x22 */ u8 b22;
+    /* 0x22 */ u8 targetFlags;
     /* 0x23 */ u8 damageFlags;
     /* 0x24 */ u8 b24;
-    /* 0x25 */ u8 b25;
-    /* 0x26 */ u8 b26;
+    /* 0x25 */ u8 mpCost;
+    /* 0x26 */ u8 overdriveCost;
     /* 0x27 */ u8 b27;
-    /* 0x28 */ u8 b28;
+    /* 0x28 */ u8 damageFormula;
     /* 0x29 */ u8 pad29;
-    /* 0x2A */ u8 b2A;
+    /* 0x2A */ u8 power;
     /* 0x2B */ u8 b2B;
     /* 0x2C */ u8 b2C;
     /* 0x2D */ u8 b2D;
@@ -3963,10 +3967,29 @@ typedef struct OfsTbl {
     /* 0x59 */ u8 statIncrement;
     /* 0x5A */ u8 b5A;
     /* 0x5B */ u8 pad5B;
-    /* 0x5C */ u8 commandOrder;
-    /* 0x5D */ u8 b5D;
-    /* 0x5E */ u8 pad5E[0x6C - 0x5E];
-} OfsTbl;
+} BattleActionData;
+
+typedef struct PlayerCommandData {
+    BattleActionData action;
+    u8 commandOrder;
+    u8 pad5D[3];
+} PlayerCommandData;
+
+typedef struct BattleItemData {
+    BattleActionData action;
+    u8 pad5C;
+    u8 sphereIndex;
+    u8 pad5E[2];
+} BattleItemData;
+
+typedef struct KeyItemData {
+    BattleTextPair name;
+    BattleTextPair help;
+    u8 category;
+    u8 pad11;
+    u8 icon;
+    u8 menuOrder;
+} KeyItemData;
 
 
 /* ======== types from the 0x24DCD0-0x276C38 (w8) ======== */

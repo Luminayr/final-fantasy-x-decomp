@@ -1403,7 +1403,7 @@ void TODrawCommandValue(int owner, int id, int kind, int x, int y, int c)
 {
     int base;
     int text;
-    OfsTbl *t = MsGetComData(id, &base);
+    BattleActionData *t = MsGetComData(id, &base);
 
     switch (kind) {
     case 0x100:

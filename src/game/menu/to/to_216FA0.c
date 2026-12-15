@@ -60,12 +60,12 @@ void TOBtlCloseSimpleHelpMes(void)
 int TOBtlOpenSignWindow(u16 id)
 {
     int base;
-    OfsTbl *t = MsGetComData(id, &base);
+    BattleActionData *t = MsGetComData(id, &base);
 
     if (!((t->flags >> 2) & 1)) {
         return 0;
     }
-    func_002170F8(1, base + t->a[0].x);
+    func_002170F8(1, base + t->name.parts[0].offset);
     return 1;
 }
 
@@ -158,13 +158,13 @@ int TOBtlDrawCaptureMonsterMessageWindow(int a, int b)
 int TOBtlDrawLearningMessageWindow(int a, int b)
 {
     int base;
-    OfsTbl *t;
+    BattleActionData *t;
     int ofs;
 
     TOBtlSetMacroCommandType(7, 0, 0);
     TOBtlSetMacroCommandValue(7, 0, TOGetSaveChrName(a));
     t = MsGetComData(b, &base);
-    ofs = base + t->a[0].x;
+    ofs = base + t->name.parts[0].offset;
     TOBtlSetMacroCommandType(7, 1, 0);
     TOBtlSetMacroCommandValue(7, 1, ofs);
     func_002170F8(0, MsGetRomBtlText(0x300D, 0));

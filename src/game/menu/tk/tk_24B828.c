@@ -516,7 +516,7 @@ int TkMenuItemRefresh(int mode)
     for (i = 0; i < max; i++) {
         u16 id = *typeBuf++;
         u8 num = *numBuf++;
-        OfsTbl *rom = TkMsGetRomItem(id, &buf);
+        BattleItemData *rom = TkMsGetRomItem(id, &buf);
         int idx = id & 0xFF;
 
         switch (mode) {
@@ -528,8 +528,8 @@ int TkMenuItemRefresh(int mode)
                 e++;
                 break;
             }
-            if (rom->flags & 1) {
-                if (!((rom->b22 >> 7) & 1) || ((rom->b22 >> 6) & 1) || TkMenuSummonEnableMask() != 0) {
+            if (rom->action.flags & 1) {
+                if (!((rom->action.targetFlags >> 7) & 1) || ((rom->action.targetFlags >> 6) & 1) || TkMenuSummonEnableMask() != 0) {
                     flag = 1;
                 } else {
                     flag = 0;
@@ -554,7 +554,7 @@ int TkMenuItemRefresh(int mode)
             break;
         }
         case 6:
-            if (num != 0 && rom->b5D != 0xFF) {
+            if (num != 0 && rom->sphereIndex != 0xFF) {
                 e->h0 = id;
                 e->b2 = num;
                 e->b3 = 0;
@@ -625,7 +625,7 @@ int TkCalcImportantListMax(void)
     int n = 0;
     int id = 0xA000;
 
-    while (MsImportantPtr(id, &pos)->b10 != 0xFF) {
+    while (MsImportantPtr(id, &pos)->category != 0xFF) {
         n++;
         id++;
     }
@@ -649,11 +649,11 @@ void TkMenuItemImportantRefresh(void)
         int id = i + 0xA000;
 
         if (TkMsImportantGet(id)) {
-            OfsTbl *t = MsImportantPtr(id, &pos);
+            KeyItemData *t = MsImportantPtr(id, &pos);
 
-            p[t->pad13] = id;
-            if (D_0069BE44 < t->pad13 + 1) {
-                D_0069BE44 = t->pad13 + 1;
+            p[t->menuOrder] = id;
+            if (D_0069BE44 < t->menuOrder + 1) {
+                D_0069BE44 = t->menuOrder + 1;
             }
         }
     }
@@ -667,7 +667,7 @@ int func_0024CD78(int p)
 {
     MenuCommandEntry *rec;
     SysEntry *e;
-    OfsTbl *t;
+    PlayerCommandData *t;
     s32 buf;
     int cnt = 0;
     int lim;
@@ -698,7 +698,7 @@ int func_0024CD78(int p)
                     e->h0 = id;
                     e->b2 = 1;
                     t = MsGetRomPlyCommand(id, &buf);
-                    if (((t->b22 >> 6) & 1) && !(lim < t->b25)) {
+                    if (((t->action.targetFlags >> 6) & 1) && !(lim < t->action.mpCost)) {
                         e->b3 = 1;
                         if (D_0069BE72 < 0) {
                             D_0069BE72 = cnt;
@@ -724,28 +724,28 @@ int func_0024CD78(int p)
 u8 func_0024CF20(int a0) {
     s32 buf;
 
-    return TkMsGetRomItem(a0, &buf)->b5D;
+    return TkMsGetRomItem(a0, &buf)->sphereIndex;
 }
 
 int func_0024CF40(int a, int b) { return a < b; }
 
 int func_0024CF48(int id, int idx, int flag) {
     s32 buf;
-    OfsTbl *t = TkMsGetRomItem(id, &buf);
+    BattleItemData *t = TkMsGetRomItem(id, &buf);
     int v = 0;
 
-    switch (t->b28) {
+    switch (t->action.damageFormula) {
     case 6:
-        v = t->b2A * 50;
+        v = t->action.power * 50;
         break;
     case 7:
-        v = ((MsGetSavePlayerPtr(idx)->stats[2] + t->b2A) >> 1) * t->b2A;
+        v = ((MsGetSavePlayerPtr(idx)->stats[2] + t->action.power) >> 1) * t->action.power;
         break;
     case 8:
         if (flag == 0) {
-            v = TkMenuGetMaxHP(idx) * t->b2A / 16;
+            v = TkMenuGetMaxHP(idx) * t->action.power / 16;
         } else {
-            v = TkMenuGetMaxMP(idx) * t->b2A / 16;
+            v = TkMenuGetMaxMP(idx) * t->action.power / 16;
         }
         break;
     }
@@ -754,18 +754,18 @@ int func_0024CF48(int id, int idx, int flag) {
 
 int func_0024D038(int id, int idx) {
     s32 buf;
-    OfsTbl *t = MsGetRomPlyCommand(id, &buf);
+    PlayerCommandData *t = MsGetRomPlyCommand(id, &buf);
     int v = 0;
 
-    switch (t->b28) {
+    switch (t->action.damageFormula) {
     case 6:
-        v = t->b2A * 50;
+        v = t->action.power * 50;
         break;
     case 7:
-        v = ((MsGetSavePlayerPtr(idx)->stats[2] + t->b2A) >> 1) * t->b2A;
+        v = ((MsGetSavePlayerPtr(idx)->stats[2] + t->action.power) >> 1) * t->action.power;
         break;
     case 8:
-        v = TkMenuGetMaxHP(idx) * t->b2A / 16;
+        v = TkMenuGetMaxHP(idx) * t->action.power / 16;
         break;
     }
     return v;
@@ -783,7 +783,7 @@ void func_0024D108(int a0, int a1) {
 void func_0024D168(s32 chr)
 {
     s32 buf[4];
-    OfsTbl *rec;
+    BattleItemData *rec;
     int i;
     int n;
     int v;
@@ -794,14 +794,14 @@ void func_0024D168(s32 chr)
         return;
     }
     rec = TkMsGetRomItem(D_0069BE6A, buf);
-    if (rec->b22 >> 7) {
+    if (rec->action.targetFlags >> 7) {
         n = TkMenuGetSummonListMax();
         for (i = 0; i < n; i++) {
             chr = func_00242798(i);
             func_0024D108(chr, func_0024CF48(D_0069BE6A, chr, 0));
         }
     }
-    if ((rec->b22 >> 6) & 1) {
+    if ((rec->action.targetFlags >> 6) & 1) {
         n = func_00242818();
         for (i = 0; i < n; i++) {
             chr = TkMenuGetPlayerFromIndex(i);
@@ -813,7 +813,7 @@ void func_0024D168(s32 chr)
 void func_0024D2B0(s32 chr, s32 idx)
 {
     s32 buf[4];
-    OfsTbl *rec;
+    PlayerCommandData *rec;
     int i;
     int n;
     int v;
@@ -824,14 +824,14 @@ void func_0024D2B0(s32 chr, s32 idx)
         return;
     }
     rec = MsGetRomPlyCommand(D_0069BE6A, buf);
-    if (rec->b22 >> 7) {
+    if (rec->action.targetFlags >> 7) {
         n = TkMenuGetSummonListMax();
         for (i = 0; i < n; i++) {
             chr = func_00242798(i);
             func_0024D108(chr, func_0024CF48(D_0069BE6A, chr, 0));
         }
     }
-    if ((rec->b22 >> 6) & 1) {
+    if ((rec->action.targetFlags >> 6) & 1) {
         n = func_00242818();
         for (i = 0; i < n; i++) {
             chr = TkMenuGetPlayerFromIndex(i);
@@ -852,7 +852,7 @@ void func_0024D3F0(int a0, int a1) {
 void func_0024D450(s32 chr)
 {
     s32 buf[4];
-    OfsTbl *rec;
+    BattleItemData *rec;
     int i;
     int n;
     int v;
@@ -863,14 +863,14 @@ void func_0024D450(s32 chr)
         return;
     }
     rec = TkMsGetRomItem(D_0069BE6A, buf);
-    if (rec->b22 >> 7) {
+    if (rec->action.targetFlags >> 7) {
         n = TkMenuGetSummonListMax();
         for (i = 0; i < n; i++) {
             chr = func_00242798(i);
             func_0024D3F0(chr, func_0024CF48(D_0069BE6A, chr, 1));
         }
     }
-    if ((rec->b22 >> 6) & 1) {
+    if ((rec->action.targetFlags >> 6) & 1) {
         n = func_00242818();
         for (i = 0; i < n; i++) {
             chr = TkMenuGetPlayerFromIndex(i);
@@ -907,7 +907,7 @@ extern u8 D_0069BE6D;
 int func_0024D6A0(int id)
 {
     s32 buf;
-    OfsTbl *t;
+    BattleItemData *t;
     int ret;
     u16 mask = 0;
     int i;
@@ -916,7 +916,7 @@ int func_0024D6A0(int id)
     D_0069BE6A = id;
     t = TkMsGetRomItem(id, &buf);
     ret = 0;
-    switch (t->damageFlags) {
+    switch (t->action.damageFlags) {
     case 1:
         D_0069BE6D = 0;
         break;
@@ -930,10 +930,10 @@ int func_0024D6A0(int id)
         D_0069BE6D = 0;
         break;
     }
-    if ((t->b22 >> 4) & 1) {
+    if ((t->action.targetFlags >> 4) & 1) {
         D_0069BE6D = 3;
     }
-    switch ((t->h1A >> 2) & 3) {
+    switch ((t->action.h1A >> 2) & 3) {
     case 0:
         D_0069BE6C = 1;
         break;
@@ -948,7 +948,7 @@ int func_0024D6A0(int id)
         D_0069BE6C = 1;
         break;
     }
-    if ((t->b22 >> 7) & 1) {
+    if ((t->action.targetFlags >> 7) & 1) {
         n = TkMenuGetSummonListMax();
         for (i = 0; i < n; i++) {
             int ch = func_00242798(i);
@@ -958,7 +958,7 @@ int func_0024D6A0(int id)
         }
         ret = 1;
     }
-    if ((t->b22 >> 6) & 1) {
+    if ((t->action.targetFlags >> 6) & 1) {
         n = func_00242818();
         for (i = 0; i < n; i++) {
             int ch = TkMenuGetPlayerFromIndex(i);
@@ -975,7 +975,7 @@ int func_0024D6A0(int id)
 int func_0024D888(int id)
 {
     s32 buf;
-    OfsTbl *t;
+    PlayerCommandData *t;
     int ret;
     int mask = 0;
     int i;
@@ -984,7 +984,7 @@ int func_0024D888(int id)
     D_0069BE6A = id;
     t = MsGetRomPlyCommand(id, &buf);
     ret = 0;
-    switch (t->damageFlags) {
+    switch (t->action.damageFlags) {
     case 1:
         D_0069BE6D = 0;
         break;
@@ -998,7 +998,7 @@ int func_0024D888(int id)
         D_0069BE6D = 0;
         break;
     }
-    switch ((t->h1A >> 2) & 3) {
+    switch ((t->action.h1A >> 2) & 3) {
     case 0:
         D_0069BE6C = 1;
         break;
@@ -1013,7 +1013,7 @@ int func_0024D888(int id)
         D_0069BE6C = 1;
         break;
     }
-    if ((t->b22 >> 7) & 1) {
+    if ((t->action.targetFlags >> 7) & 1) {
         n = TkMenuGetSummonListMax();
         for (i = 0; i < n; i++) {
             int ch = func_00242798(i);
@@ -1023,7 +1023,7 @@ int func_0024D888(int id)
         }
         ret = 1;
     }
-    if ((t->b22 >> 6) & 1) {
+    if ((t->action.targetFlags >> 6) & 1) {
         n = func_00242818();
         for (i = 0; i < n; i++) {
             int ch = TkMenuGetPlayerFromIndex(i);
@@ -1733,7 +1733,7 @@ void func_0024ECE8(Task *t, int x, int y, int idx, int mode)
 {
     s32 pos;
     SysEntry *e;
-    OfsTbl *cmd;
+    PlayerCommandData *cmd;
     int dim;
 
     switch (mode) {
@@ -1784,8 +1784,8 @@ void func_0024ECE8(Task *t, int x, int y, int idx, int mode)
             cmd = MsGetRomPlyCommand(e->h0, &pos);
             func_00226D88(x, y, 0x12);
             func_00226770(e->h0, x, y, dim);
-            if (cmd->b25 != 0) {
-                func_00226C78(x + 0xD3, y + 6, cmd->b25, dim);
+            if (cmd->action.mpCost != 0) {
+                func_00226C78(x + 0xD3, y + 6, cmd->action.mpCost, dim);
             }
             break;
         case 2:
@@ -2669,7 +2669,7 @@ loop:
     case 13: {
         int p = TkMenuGetCurrentPlayer();
         int mp = TkMenuGetMP(p);
-        int cost = MsGetRomPlyCommand(D_0069BE6A, &buf)->b25;
+        int cost = MsGetRomPlyCommand(D_0069BE6A, &buf)->action.mpCost;
         int target;
 
         mp -= cost;

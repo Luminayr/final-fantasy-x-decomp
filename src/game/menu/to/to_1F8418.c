@@ -204,17 +204,16 @@ void *func_001F8BD8(void *list, int x, int y, int w)
 void func_001F8D88(void *draw_list, s32 text_id, s32 x, s32 y, s32 style)
 {
     int base;
-    OfsTbl *table;
+    BattleActionData *table;
     int text;
     u16 offset;
     void *list;
 
     table = MsGetComData(text_id, &base);
-    /* DEBT(CAST): read the packed pair of 16-bit offsets through its word view. */
-    offset = (u16)*(u32 *)&table->a[0];
+    offset = (u16)table->name.packed[0];
     InvokedFromSelectCursor = draw_list;
     text = base + offset;
-    list = TOAddPktMenuIcon(draw_list, x + 3, y + 1, table->b14);
+    list = TOAddPktMenuIcon(draw_list, x + 3, y + 1, table->icon);
     InvokedFromSelectCursor = list;
     InvokedFromSelectCursor = func_001F41C0(list, text, x + 0x16, y, style);
 }
@@ -222,17 +221,16 @@ void func_001F8D88(void *draw_list, s32 text_id, s32 x, s32 y, s32 style)
 void func_001F8E30(void *draw_list, s32 text_id, s32 x, s32 y, s32 style)
 {
     int base;
-    OfsTbl *table;
+    BattleItemData *table;
     int text;
     u16 offset;
     void *list;
 
     table = MsGetRomItem(text_id, &base);
-    /* DEBT(CAST): read the packed pair of 16-bit offsets through its word view. */
-    offset = (u16)*(u32 *)&table->a[0];
+    offset = (u16)table->action.name.packed[0];
     InvokedFromSelectCursor = draw_list;
     text = base + offset;
-    list = TOAddPktMenuIcon(draw_list, x + 3, y + 1, table->b14);
+    list = TOAddPktMenuIcon(draw_list, x + 3, y + 1, table->action.icon);
     InvokedFromSelectCursor = list;
     InvokedFromSelectCursor = func_001F41C0(list, text, x + 0x16, y, style);
 }
@@ -272,17 +270,16 @@ void func_001F8FE8(void *draw_list, s32 text_id, s32 x, s32 y, s32 style)
 void func_001F9090(void *draw_list, s32 text_id, s32 x, s32 y, s32 style)
 {
     int base;
-    OfsTbl *table;
+    KeyItemData *table;
     int text;
     u16 offset;
     void *list;
 
     table = MsImportantPtr(text_id, &base);
-    /* DEBT(CAST): read the packed pair of 16-bit offsets through its word view. */
-    offset = (u16)*(u32 *)&table->a[0];
+    offset = (u16)table->name.packed[0];
     InvokedFromSelectCursor = draw_list;
     text = base + offset;
-    list = TOAddPktMenuIcon(draw_list, x + 3, y + 1, table->b12);
+    list = TOAddPktMenuIcon(draw_list, x + 3, y + 1, table->icon);
     InvokedFromSelectCursor = list;
     InvokedFromSelectCursor = func_001F78C8(list, text, x + 0x16, y, style);
 }

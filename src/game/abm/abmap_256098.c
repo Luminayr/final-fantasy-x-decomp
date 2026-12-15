@@ -756,13 +756,13 @@ void func_00257DC0(void)
 
 AbmSphereParam *func_00257E18(int a, int *out)
 {
-    OfsTbl *p = MsGetRomItem(a, out);
+    BattleItemData *p = MsGetRomItem(a, out);
     AbmSphereParam *r;
 
-    if (p->b5D == 0xFF) {
+    if (p->sphereIndex == 0xFF) {
         r = 0;
     } else {
-        r = func_00256F30(p->b5D, out);
+        r = func_00256F30(p->sphereIndex, out);
     }
     return r;
 }

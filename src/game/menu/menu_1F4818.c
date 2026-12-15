@@ -8,11 +8,11 @@
 
 void *func_001F4818(void *list, int x, int y, int w, int c, int d)
 {
-    OfsTbl *t;
+    TexRect *t;
 
     list = func_001FDDD8(list, 0xDA, x, y, 0, 0, c, c);
-    t = (OfsTbl *)func_001FD6F0(0x12); /* DEBT(CAST): prototype says int */
-    return func_001FDDD8(list, 0xDB, x + t->b[0].x, y, w - t->b[0].x, 0, c, d);
+    t = TEX_RECT0(0x12);
+    return func_001FDDD8(list, 0xDB, x + t->w, y, w - t->w, 0, c, d);
 }
 
 void *func_001F48C8(void *list, int x, int y, int w, int c0, int c1)

@@ -260,7 +260,7 @@ int TOBtlSetNextAction(int id, int cmd_arg)
         }
         if (D_003249A4 == 0x10000) {
             int buf;
-            OfsTbl *com = MsGetComData(D_003249C0[D_00325020].commandId, &buf);
+            BattleActionData *com = MsGetComData(D_003249C0[D_00325020].commandId, &buf);
             D_00692040[3] = MsGetCommandMP(D_003249C0[D_00325020].owner, com);
         }
     }
@@ -487,11 +487,11 @@ void func_002156C0(s8 v)
 
 extern u16 D_00692046;
 int MsGetCommandUse(int, int);
-int MsCheckUseCommand(int, OfsTbl *, int);
+int MsCheckUseCommand(int, BattleActionData *, int);
 int TOCheckBtlCommandUse(int owner, int item)
 {
     int output[2];
-    OfsTbl *cmd;
+    BattleActionData *cmd;
     int kind;
     if (item == 0xFE) {
         return 0;
@@ -660,7 +660,7 @@ void TOBtlScanCommandWH(BattleMenuWindow *o)
 
     for (i = 0; i < o->count; i++) {
         s16 cmd = o->items[i];
-        OfsTbl *com;
+        BattleActionData *com;
 
         if (cmd == 0xFF) {
             continue;
@@ -672,7 +672,7 @@ void TOBtlScanCommandWH(BattleMenuWindow *o)
                 continue;
             }
         }
-        _TOGetMessageWH(-1, (u8 *)strBase + com->a[0].x, &w0, &h0, 0, 0);
+        _TOGetMessageWH(-1, (u8 *)strBase + com->name.parts[0].offset, &w0, &h0, 0, 0);
         if (maxW < w0) {
             maxW = w0;
         }

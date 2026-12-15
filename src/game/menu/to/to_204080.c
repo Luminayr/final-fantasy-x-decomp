@@ -1336,8 +1336,8 @@ u8 *TOGetChangeMacroAddress(int id, u8 *s)
         break;
     case 0x16:
     case 0x17: {
-        OfsTbl *item = MsGetRomItem(idx, &base);
-        ret = (u8 *)(base + (u16)item->a[0].x);
+        BattleItemData *item = MsGetRomItem(idx, &base);
+        ret = (u8 *)(base + (u16)item->action.name.parts[0].offset);
         break;
     }
     case 0x19:

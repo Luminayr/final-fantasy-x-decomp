@@ -3,7 +3,7 @@
 #include "ffx/types.h"
 #include "ffx/q4.h"
 
-extern OfsTbl D_00662580;
+extern PlayerCommandData D_00662580;
 int MsImportantName(int a);
 void MsSetDamageMotion(int id, int v, int z);
 int func_001CF458();

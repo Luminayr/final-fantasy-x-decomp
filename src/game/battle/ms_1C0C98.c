@@ -38,7 +38,7 @@ void func_001C0D00(BtlDamageEntry *dst, BtlDamageEntry *src, BtlChr *c) {
     }
 }
 
-int func_001C14F0(int a0, u8 *a1, u8 *a2, OfsTbl *a3, int a4, int *a5, int *a6);
+int func_001C14F0(int a0, u8 *a1, u8 *a2, BattleActionData *a3, int a4, int *a5, int *a6);
 int func_001C55D0(BtlChr *a0, BtlChr *a1, BtlItemSlot *a2, BtlDamageSlot *a3, int a4);
 int func_001C5798(BtlChr *a0, BtlChr *a1, BtlItemSlot *a2, BtlDamageSlot *a3, int a4);
 
@@ -49,7 +49,7 @@ int MsCalcCommand(BattleCommand *a0, int a1) {
         int caster_id = a0->id;
         BtlChr *caster = MsGetChr(caster_id);
         int cmd_id;
-        OfsTbl *cmd = MsGetCommand(caster_id, 0, -1, &a0->actions[a1], &cmd_id);
+        BattleActionData *cmd = MsGetCommand(caster_id, 0, -1, &a0->actions[a1], &cmd_id);
 
         caster->fC1C = cmd_id;
         caster->fAA8 = MsCalcCostCTB(a0);
@@ -141,10 +141,10 @@ int MsCalcCommand(BattleCommand *a0, int a1) {
     return ret;
 }
 
-int func_001C1908(int a0, BtlChr *a1, int a2, BtlChr *a3, OfsTbl *a4, int a5, BtlDamageEntry *a6, int *drain, int *a8, int *a9, int *a10);
+int func_001C1908(int a0, BtlChr *a1, int a2, BtlChr *a3, BattleActionData *a4, int a5, BtlDamageEntry *a6, int *drain, int *a8, int *a9, int *a10);
 int func_001C7D60(int id);
 
-int MsCalcDamage(int a0, BtlChr *a1, int a2, BtlChr *a3, OfsTbl *a4, int a5, BtlDamageSlot *a6, int *drain, int *a8, int *a9, int count)
+int MsCalcDamage(int a0, BtlChr *a1, int a2, BtlChr *a3, BattleActionData *a4, int a5, BtlDamageSlot *a6, int *drain, int *a8, int *a9, int count)
 {
     int flag;
     int total = 0;
@@ -232,7 +232,7 @@ typedef struct {
     u8 b212B;
 } BtlWork14F0;
 
-int func_001C14F0(int a0, u8 *a1, u8 *a2, OfsTbl *a3, int a4, int *a5, int *a6) {
+int func_001C14F0(int a0, u8 *a1, u8 *a2, BattleActionData *a3, int a4, int *a5, int *a6) {
     int sp0;
     int hit_total = *a6;
     int tgt_mask = *a5;
@@ -367,41 +367,41 @@ typedef union BattleHitFailures {
     } byType;
 } BattleHitFailures;
 
-void func_001C3828(int unused, BtlChr *c, OfsTbl *act, BattleEffectCounts *unused2, BattleEffectCounts *cnt, BtlDamageEntry *b);
+void func_001C3828(int unused, BtlChr *c, BattleActionData *act, BattleEffectCounts *unused2, BattleEffectCounts *cnt, BtlDamageEntry *b);
 void func_001C3EE8(BtlChr *unused, BtlDamageEntry *a, int b, int *p, BattleEffectCounts *cnt, int *arr);
-int func_001C4368(int a0, BtlChr *caster, int a2, BtlChr *target, OfsTbl *cmd, BattleEffectCounts *applied, BattleEffectCounts *removed, BtlDamageEntry *res, int flags, int *p_dmg, int *pvar);
-int func_001C4F40(int id, BtlChr *caster, int arg2, BtlChr *c, OfsTbl *cmd, BattleEffectCounts *applied, BattleEffectCounts *cleared, BtlDamageEntry *out,
+int func_001C4368(int a0, BtlChr *caster, int a2, BtlChr *target, BattleActionData *cmd, BattleEffectCounts *applied, BattleEffectCounts *removed, BtlDamageEntry *res, int flags, int *p_dmg, int *pvar);
+int func_001C4F40(int id, BtlChr *caster, int arg2, BtlChr *c, BattleActionData *cmd, BattleEffectCounts *applied, BattleEffectCounts *cleared, BtlDamageEntry *out,
                   int ret_val, int *damage, int mask);
-s32 func_001C5340(int casterId, BtlChr *target, OfsTbl *command, BattleEffectCounts *counts, BtlDamageEntry *hit);
+s32 func_001C5340(int casterId, BtlChr *target, BattleActionData *command, BattleEffectCounts *counts, BtlDamageEntry *hit);
 int func_001C54A0(BtlChr *c, int *t, BattleEffectCounts *n, BattleEffectCounts *unused, int t0, int t1);
-int func_001C5B10(int casterId, int targetId, int mode, int critical, int defense, int magicDefense, int *damage, BattleEffectCounts *applied, BattleEffectCounts *removed, OfsTbl *command, int statusFlags, int sleepTurns, int hitFlags, int effectFlags, BattleHitFailures *failures);
+int func_001C5B10(int casterId, int targetId, int mode, int critical, int defense, int magicDefense, int *damage, BattleEffectCounts *applied, BattleEffectCounts *removed, BattleActionData *command, int statusFlags, int sleepTurns, int hitFlags, int effectFlags, BattleHitFailures *failures);
 int func_001C5E60(int a, BattleHitFailures *failures);
 int func_001C4320(BtlChr *target, BtlDamageEntry *act, u32 *flags, u32 mask, int t0, BattleHitFailures *cnt, int *t2);
 int func_001C3A38(BtlChr *c, int kind, u32 *flags, u32 mask, BattleHitFailures *cnt, int ret);
-int func_001C3E20(BtlChr *c, OfsTbl *act, u32 *flags, u32 mask, BattleHitFailures *cnt, int ret);
+int func_001C3E20(BtlChr *c, BattleActionData *act, u32 *flags, u32 mask, BattleHitFailures *cnt, int ret);
 int func_001C3688();
-int func_001C3578(OfsTbl *command, int mask, BtlDamageEntry *f);
-int func_001C4008(BtlChr *src, BtlChr *dst, OfsTbl *act, BtlDamageEntry *b, int mode);
+int func_001C3578(BattleActionData *command, int mask, BtlDamageEntry *f);
+int func_001C4008(BtlChr *src, BtlChr *dst, BattleActionData *act, BtlDamageEntry *b, int mode);
 int func_001C2758(BtlChr *c, u32 *flags, int dmg);
-int func_001C38A8(OfsTbl *act, u32 *flags, int *mode, BtlDamageEntry *f, int dmg);
-int func_001C38E8(OfsTbl *act, u32 *flags, int *mode, BtlDamageEntry *f, int dmg);
-int func_001C3930(BtlChr *c, BtlChr *c2, OfsTbl *act, u32 *flags, int dmg);
+int func_001C38A8(BattleActionData *act, u32 *flags, int *mode, BtlDamageEntry *f, int dmg);
+int func_001C38E8(BattleActionData *act, u32 *flags, int *mode, BtlDamageEntry *f, int dmg);
+int func_001C3930(BtlChr *c, BtlChr *c2, BattleActionData *act, u32 *flags, int dmg);
 int func_001C27C0(BtlChr *c, int v);
-int func_001C2800(BtlChr *c, OfsTbl *t, int kind, int *dmg);
-int func_001C2898(BtlChr *c, OfsTbl *act, int b, int kind, int dmg);
-int func_001C3F58(int a, int b, OfsTbl *act, int dmg);
-int func_001C3A88(BtlChr *c, OfsTbl *a, BtlDamageEntry *b, int dmg);
+int func_001C2800(BtlChr *c, BattleActionData *t, int kind, int *dmg);
+int func_001C2898(BtlChr *c, BattleActionData *act, int b, int kind, int dmg);
+int func_001C3F58(int a, int b, BattleActionData *act, int dmg);
+int func_001C3A88(BtlChr *c, BattleActionData *a, BtlDamageEntry *b, int dmg);
 int func_001C3AD0();
-int func_001C3C90(BtlChr *c, BtlChr *c2, OfsTbl *a2, BtlDamageEntry *a3, int *out, int dmg);
-int func_001C3D00(BtlChr *c, OfsTbl *a, u32 *flags, BtlDamageEntry *b, int dmg);
-int func_001C3DC0(BtlChr *c, OfsTbl *act, int dmg);
+int func_001C3C90(BtlChr *c, BtlChr *c2, BattleActionData *a2, BtlDamageEntry *a3, int *out, int dmg);
+int func_001C3D00(BtlChr *c, BattleActionData *a, u32 *flags, BtlDamageEntry *b, int dmg);
+int func_001C3DC0(BtlChr *c, BattleActionData *act, int dmg);
 int func_001C3EA0(BtlChr *c, int v);
-u32 func_001C4290(BtlChr *c, OfsTbl *act, u32 flags, int *t);
+u32 func_001C4290(BtlChr *c, BattleActionData *act, u32 flags, int *t);
 u32 func_001C54F8(BtlChr *unused, BtlDamageEntry *a, int b, u32 flags, int *out);
-void func_001C5538(BtlChr *unused, BtlChr *chr, const OfsTbl *effect);
-int func_001C2500(int unused, BtlChr *c, OfsTbl *act, int *q, int force);
+void func_001C5538(BtlChr *unused, BtlChr *chr, const BattleActionData *effect);
+int func_001C2500(int unused, BtlChr *c, BattleActionData *act, int *q, int force);
 
-int func_001C1908(int a0, BtlChr *caster, int a2, BtlChr *target, OfsTbl *cmd, int a5, BtlDamageEntry *a6, int *drainOut, int *a8, int *a9, int *statusOut) {
+int func_001C1908(int a0, BtlChr *caster, int a2, BtlChr *target, BattleActionData *cmd, int a5, BtlDamageEntry *a6, int *drainOut, int *a8, int *a9, int *statusOut) {
     BtlDamageEntry *res = a6;
     int *drain = drainOut;
     int *a10 = statusOut;
@@ -469,8 +469,8 @@ int func_001C1908(int a0, BtlChr *caster, int a2, BtlChr *target, OfsTbl *cmd, i
         status_mask = tmp_mask | w_stat;
     } else {
         status_mask = tmp_mask;
-        param_cc = cmd->b28;
-        param_d0 = cmd->b2A;
+        param_cc = cmd->damageFormula;
+        param_d0 = cmd->power;
         param_d4 = cmd->b2D;
     }
 
@@ -650,7 +650,7 @@ int func_001C1908(int a0, BtlChr *caster, int a2, BtlChr *target, OfsTbl *cmd, i
     return res->value[0];
 }
 
-int func_001C2500(int unused, BtlChr *c, OfsTbl *act, int *q, int force) {
+int func_001C2500(int unused, BtlChr *c, BattleActionData *act, int *q, int force) {
     int r = 0;
     if ((act->flags20 >> 4) & 1) {
         if (q[0] < 0 || q[1] < 0 || q[2] < 0) r = 1;
@@ -667,7 +667,7 @@ int MsCalcMagic(BattleCommand *e, int idx) {
     if (e != 0) {
         int id = e->id;
         BtlChr *c = MsGetChr(id);
-        OfsTbl *t;
+        BattleActionData *t;
         int mp;
         int lim;
 
@@ -685,10 +685,10 @@ int MsCalcMagic(BattleCommand *e, int idx) {
         lim = 0;
         if (D_0031732C == 0) {
             if (t != 0) {
-                lim = t->b26;
+                lim = t->overdriveCost;
             }
         }
-        if (t != 0 && t->b26 != 0) {
+        if (t != 0 && t->overdriveCost != 0) {
             c->params.f280 = 1;
         } else {
             c->params.f280 = 0;
@@ -734,7 +734,7 @@ int func_001C27C0(BtlChr *c, int v) {
     return v;
 }
 
-int func_001C2800(BtlChr *c, OfsTbl *t, int kind, int *dmg) {
+int func_001C2800(BtlChr *c, BattleActionData *t, int kind, int *dmg) {
     int r = 0;
     if (kind == 0x311F) {
         if (c->params.f28A != 0) {
@@ -752,7 +752,7 @@ int func_001C2800(BtlChr *c, OfsTbl *t, int kind, int *dmg) {
     return r;
 }
 
-int func_001C2898(BtlChr *c, OfsTbl *act, int b, int kind, int dmg) {
+int func_001C2898(BtlChr *c, BattleActionData *act, int b, int kind, int dmg) {
     if (((c->params.abilityFlags[0] >> 9) & 1) && (b >> 12) == 2 && ((act->flags20 >> 4) & 1)) {
         if (kind == 6 || kind == 8) {
             dmg <<= 1;
@@ -761,13 +761,13 @@ int func_001C2898(BtlChr *c, OfsTbl *act, int b, int kind, int dmg) {
     return dmg;
 }
 
-int MsCheckUseCommand(int id, OfsTbl *t, int add) {
+int MsCheckUseCommand(int id, BattleActionData *t, int add) {
     BtlChr *c;
     int v;
 
     if (t != 0) {
         c = MsGetChr(id);
-        if (t->b26 != 0 && (c->params.f27C < c->params.f27D || ((c->params.f2D6 >> 10) & 1)) && D_0031732C == 0) {
+        if (t->overdriveCost != 0 && (c->params.f27C < c->params.f27D || ((c->params.f2D6 >> 10) & 1)) && D_0031732C == 0) {
             return -1;
         }
         if (((t->flags >> 17) & 1) && c->params.statusTurns[BTL_SILENCE] != 0) {
@@ -783,7 +783,7 @@ int MsCheckUseCommand(int id, OfsTbl *t, int add) {
     return -1;
 }
 
-int MsGetCommandMP(int id, OfsTbl *t) {
+int MsGetCommandMP(int id, BattleActionData *t) {
     int mp = 0;
     if (t != 0) {
         BtlChr *c = MsGetChr(id);
@@ -792,7 +792,7 @@ int MsGetCommandMP(int id, OfsTbl *t) {
         int add;
 
         if (c->params.pad38E[0] == 0) {
-            mp = t->b25;
+            mp = t->mpCost;
         }
         mul = 1;
         div = 1;
@@ -820,15 +820,15 @@ int MsGetCommandMP(int id, OfsTbl *t) {
     return mp;
 }
 
-OfsTbl *MsGetCommand(int id, int a, int stop_cmd, const BattleAction *cmd_list, int *io_cmd) {
+BattleActionData *MsGetCommand(int id, int a, int stop_cmd, const BattleAction *cmd_list, int *io_cmd) {
     int count = (cmd_list != 0) ? 2 : 1;
     int found_cmd = 0;
     int i = 0;
-    OfsTbl *res = 0;
+    BattleActionData *res = 0;
 
     for (; i < count; i++) {
         int cmd;
-        OfsTbl *t;
+        BattleActionData *t;
         int sub;
 
         if (cmd_list != 0) {
@@ -843,7 +843,7 @@ OfsTbl *MsGetCommand(int id, int a, int stop_cmd, const BattleAction *cmd_list, 
         t = 0;
         switch (cmd >> 12) {
         case 3:
-            t = MsGetRomPlyCommand(sub, 0);
+            t = (BattleActionData *)MsGetRomPlyCommand(sub, 0);
             break;
         case 4:
             t = MsGetRomMonCommand1(sub, 0);
@@ -852,7 +852,7 @@ OfsTbl *MsGetCommand(int id, int a, int stop_cmd, const BattleAction *cmd_list, 
             t = MsGetRomMonCommand2(sub, 0);
             break;
         case 2:
-            t = MsGetRomItem(sub, 0);
+            t = (BattleActionData *)MsGetRomItem(sub, 0);
             break;
         }
         if (t != 0) {
@@ -879,7 +879,7 @@ OfsTbl *MsGetCommand(int id, int a, int stop_cmd, const BattleAction *cmd_list, 
 /* DEBT(CAST) */
 s32 func_001C2C98(s32 id, s32 a, s32 b) {
     BtlChr *temp_4;
-    OfsTbl *temp_2;
+    BattleActionData *temp_2;
     s32 var_17;
     s32 var_5;
     s32 var_6;
@@ -892,7 +892,7 @@ s32 func_001C2C98(s32 id, s32 a, s32 b) {
             var_6 = temp_4->params.f281;
             var_5 = temp_2->b2D | temp_4->params.f299;
         } else {
-            var_6 = temp_2->b28;
+            var_6 = temp_2->damageFormula;
             var_5 = temp_2->b2D;
         }
         switch (b) {
@@ -960,7 +960,7 @@ int MsSetChrImageDamageAttack(BtlChr *c) {
     return c->params.f3B4 = b;
 }
 
-int MsCalcDamageCommand(BtlChr *src, BtlChr *dst, const OfsTbl *cmd, int d, int e, int f, int g, int h, int *out_def, int *out_mdef, int k)
+int MsCalcDamageCommand(BtlChr *src, BtlChr *dst, const BattleActionData *cmd, int d, int e, int f, int g, int h, int *out_def, int *out_mdef, int k)
 {
     u16 flags = f;
     int cur_val = 0;
@@ -1136,7 +1136,7 @@ int MsCalcDamageCommand(BtlChr *src, BtlChr *dst, const OfsTbl *cmd, int d, int 
     return ret;
 }
 
-int func_001C3578(OfsTbl *command, int mask, BtlDamageEntry *f) {
+int func_001C3578(BattleActionData *command, int mask, BtlDamageEntry *f) {
     int r = 0;
     int e = 0;
     int g = 0;
@@ -1195,7 +1195,7 @@ int func_001C3578(OfsTbl *command, int mask, BtlDamageEntry *f) {
     return r;
 }
 
-int func_001C3688(int flag, int a, BtlChr *c, int b, BtlChr *c2, OfsTbl *act) {
+int func_001C3688(int flag, int a, BtlChr *c, int b, BtlChr *c2, BattleActionData *act) {
     int r = 0;
     int mode = act->flags20 & 3;
     if (((act->h1A >> 2) & 3) == 0) {
@@ -1241,7 +1241,7 @@ int func_001C3758(int id, BtlChr *c, int x, BtlChr *c2) {
     return r;
 }
 
-void func_001C3828(int unused, BtlChr *c, OfsTbl *act, BattleEffectCounts *unused2, BattleEffectCounts *cnt, BtlDamageEntry *b) {
+void func_001C3828(int unused, BtlChr *c, BattleActionData *act, BattleEffectCounts *unused2, BattleEffectCounts *cnt, BtlDamageEntry *b) {
     if ((act->flags20 & 3) == 1) {
         if (((b->statusFlags >> 8) & 1) && !((c->params.autoStatus.flags >> 8) & 1)) {
             b->statusFlags &= ~0x100;
@@ -1255,7 +1255,7 @@ void func_001C3828(int unused, BtlChr *c, OfsTbl *act, BattleEffectCounts *unuse
     }
 }
 
-int func_001C38A8(OfsTbl *act, u32 *flags, int *mode, BtlDamageEntry *f, int dmg) {
+int func_001C38A8(BattleActionData *act, u32 *flags, int *mode, BtlDamageEntry *f, int dmg) {
     int m = act->flags20 & 3;
     if (m == 2 && f->statusTurns[BTL_SHELL] != 0) {
         *mode = m;
@@ -1265,7 +1265,7 @@ int func_001C38A8(OfsTbl *act, u32 *flags, int *mode, BtlDamageEntry *f, int dmg
     return dmg;
 }
 
-int func_001C38E8(OfsTbl *act, u32 *flags, int *mode, BtlDamageEntry *f, int dmg) {
+int func_001C38E8(BattleActionData *act, u32 *flags, int *mode, BtlDamageEntry *f, int dmg) {
     if ((act->flags20 & 3) == 1 && f->statusTurns[BTL_PROTECT] != 0) {
         *mode = 2;
         dmg /= 2;
@@ -1274,7 +1274,7 @@ int func_001C38E8(OfsTbl *act, u32 *flags, int *mode, BtlDamageEntry *f, int dmg
     return dmg;
 }
 
-int func_001C3930(BtlChr *c, BtlChr *c2, OfsTbl *act, u32 *flags, int dmg) {
+int func_001C3930(BtlChr *c, BtlChr *c2, BattleActionData *act, u32 *flags, int dmg) {
     int r;
     int v;
 
@@ -1305,7 +1305,7 @@ int func_001C3A38(BtlChr *c, int kind, u32 *flags, u32 mask, BattleHitFailures *
     return ret;
 }
 
-int func_001C3A88(BtlChr *c, OfsTbl *a, BtlDamageEntry *b, int dmg) {
+int func_001C3A88(BtlChr *c, BattleActionData *a, BtlDamageEntry *b, int dmg) {
     int s = ((c->params.f2C6 >> 1) & 1) + ((b->statusFlags >> 1) & 1);
     if ((a->flags >> 8) & 1) {
         if (s == 1) {
@@ -1376,7 +1376,7 @@ int func_001C3AD0(BtlChr *c, int unused_a1, int mask, int dmg) {
     return dmg;
 }
 
-int func_001C3C90(BtlChr *c, BtlChr *c2, OfsTbl *a2, BtlDamageEntry *a3, int *out, int dmg) {
+int func_001C3C90(BtlChr *c, BtlChr *c2, BattleActionData *a2, BtlDamageEntry *a3, int *out, int dmg) {
     if (((a2->flags >> 16) & 1) == 0 && (c2->params.flags278 & 1) != 0) {
         if (((c->params.abilityFlags[0] >> 13) & 1) == 0 && ((a3->statusFlags >> 6) & 1) == 0) {
             dmg /= 3;
@@ -1386,7 +1386,7 @@ int func_001C3C90(BtlChr *c, BtlChr *c2, OfsTbl *a2, BtlDamageEntry *a3, int *ou
     return dmg;
 }
 
-int func_001C3D00(BtlChr *c, OfsTbl *a, u32 *flags, BtlDamageEntry *b, int dmg) {
+int func_001C3D00(BtlChr *c, BattleActionData *a, u32 *flags, BtlDamageEntry *b, int dmg) {
     if ((a->flags20 & 3) == 1 && (((b->statusFlags2 >> 11) & 1) || ((b->statusFlags2 >> 13) & 1))) {
         c->params.f39A = 1;
         dmg /= 2;
@@ -1399,14 +1399,14 @@ int func_001C3D00(BtlChr *c, OfsTbl *a, u32 *flags, BtlDamageEntry *b, int dmg) 
     return dmg;
 }
 
-int func_001C3D78(OfsTbl *a, BtlDamageEntry *b, int dmg) {
+int func_001C3D78(BattleActionData *a, BtlDamageEntry *b, int dmg) {
     if ((a->flags20 & 3) != 1 && ((b->statusFlags2 >> 7) & 1) != 0) {
         dmg /= 5;
     }
     return dmg;
 }
 
-int func_001C3DC0(BtlChr *c, OfsTbl *act, int dmg) {
+int func_001C3DC0(BtlChr *c, BattleActionData *act, int dmg) {
     int m = act->flags20 & 3;
     if (m == 1) {
         if ((c->params.f2C6 >> 4) & 1) {
@@ -1421,7 +1421,7 @@ int func_001C3DC0(BtlChr *c, OfsTbl *act, int dmg) {
     return dmg;
 }
 
-int func_001C3E20(BtlChr *c, OfsTbl *act, u32 *flags, u32 mask, BattleHitFailures *cnt, int ret) {
+int func_001C3E20(BtlChr *c, BattleActionData *act, u32 *flags, u32 mask, BattleHitFailures *cnt, int ret) {
     int r = 0;
     int m = act->flags20 & 3;
     if (m == 1 && ((c->params.flags278 >> 5) & 1)) r = 1;
@@ -1454,7 +1454,7 @@ void func_001C3EE8(BtlChr *unused, BtlDamageEntry *a, int b, int *p, BattleEffec
     }
 }
 
-int func_001C3F58(int a, int b, OfsTbl *act, int dmg) {
+int func_001C3F58(int a, int b, BattleActionData *act, int dmg) {
     BattleDamagePercent *p1 = &((BattleDamagePercent *)D_0031F988)[a];
     BattleDamagePercent *p2 = &((BattleDamagePercent *)D_0031F988)[b];
     int m = act->flags20 & 3;
@@ -1479,7 +1479,7 @@ int func_001C3F58(int a, int b, OfsTbl *act, int dmg) {
 
 extern s8 D_0031FA08[];
 
-int func_001C4008(BtlChr *src, BtlChr *dst, OfsTbl *act, BtlDamageEntry *b, int mode) {
+int func_001C4008(BtlChr *src, BtlChr *dst, BattleActionData *act, BtlDamageEntry *b, int mode) {
     u32 flags = act->flags;
     int type;
     int acc;
@@ -1573,7 +1573,7 @@ int func_001C4008(BtlChr *src, BtlChr *dst, OfsTbl *act, BtlDamageEntry *b, int 
     return 1;
 }
 
-u32 func_001C4290(BtlChr *c, OfsTbl *act, u32 flags, int *t) {
+u32 func_001C4290(BtlChr *c, BattleActionData *act, u32 flags, int *t) {
     int k;
     if ((act->flags >> 14) & 1) {
         k = 2;
@@ -1601,7 +1601,7 @@ int func_001C4320(BtlChr *target, BtlDamageEntry *act, u32 *flags, u32 mask, int
 extern s8 D_0031732A;
 
 /* Apply the command and weapon status rates to a single hit. */
-int func_001C4368(int a0, BtlChr *caster, int a2, BtlChr *target, OfsTbl *cmd, BattleEffectCounts *applied, BattleEffectCounts *removed, BtlDamageEntry *res, int flags, int *p_dmg, int *pvar)
+int func_001C4368(int a0, BtlChr *caster, int a2, BtlChr *target, BattleActionData *cmd, BattleEffectCounts *applied, BattleEffectCounts *removed, BtlDamageEntry *res, int flags, int *p_dmg, int *pvar)
 {
     int i;
     int did, undid, immune;
@@ -1894,7 +1894,7 @@ int func_001C4EF0(int x) {
     return 0;
 }
 
-int func_001C4F40(int id, BtlChr *caster, int arg2, BtlChr *c, OfsTbl *cmd, BattleEffectCounts *applied, BattleEffectCounts *cleared, BtlDamageEntry *out,
+int func_001C4F40(int id, BtlChr *caster, int arg2, BtlChr *c, BattleActionData *cmd, BattleEffectCounts *applied, BattleEffectCounts *cleared, BtlDamageEntry *out,
                   int ret_val, int *damage, int mask) {
     register BtlChr *c_r __asm__("$19") = c; /* DEBT(REG): keep the target in s3 across status checks */
     int i;
@@ -2003,7 +2003,7 @@ int func_001C4F40(int id, BtlChr *caster, int arg2, BtlChr *c, OfsTbl *cmd, Batt
     return ret_val;
 }
 
-s32 func_001C5340(int casterId, BtlChr *target, OfsTbl *command, BattleEffectCounts *counts, BtlDamageEntry *hit) {
+s32 func_001C5340(int casterId, BtlChr *target, BattleActionData *command, BattleEffectCounts *counts, BtlDamageEntry *hit) {
     int success = 0;
 
     if ((s32)command->flags < 0) {
@@ -2047,7 +2047,7 @@ u32 func_001C54F8(BtlChr *unused, BtlDamageEntry *a, int b, u32 flags, int *out)
     return flags;
 }
 
-void func_001C5538(BtlChr *unused, BtlChr *chr, const OfsTbl *effect) {
+void func_001C5538(BtlChr *unused, BtlChr *chr, const BattleActionData *effect) {
     int i = 0;
     u8 *stat = chr->params.statLevels;
     int mask = effect->statMask;
@@ -2143,7 +2143,7 @@ int func_001C5798(BtlChr *a0, BtlChr *a1, BtlItemSlot *a2, BtlDamageSlot *a3, in
     return 0;
 }
 
-void MsCalcDrainResult(int a0, BtlChr *a1, OfsTbl *a2, BtlDamageSlot *a3, int *a4, int a5) {
+void MsCalcDrainResult(int a0, BtlChr *a1, BattleActionData *a2, BtlDamageSlot *a3, int *a4, int a5) {
     if (a3->count < 0x10) {
         BattleEffectBuffer effects;
         BattleHitFailures failures;
@@ -2199,7 +2199,7 @@ int func_001C5A80(int a, int b) {
     return n;
 }
 
-int func_001C5B10(int casterId, int targetId, int mode, int critical, int defense, int magicDefense, int *damage, BattleEffectCounts *applied, BattleEffectCounts *removed, OfsTbl *command, int statusFlags, int sleepTurns, int hitFlags, int effectFlags, BattleHitFailures *failures)
+int func_001C5B10(int casterId, int targetId, int mode, int critical, int defense, int magicDefense, int *damage, BattleEffectCounts *applied, BattleEffectCounts *removed, BattleActionData *command, int statusFlags, int sleepTurns, int hitFlags, int effectFlags, BattleHitFailures *failures)
 {
     int i;
     int max_val;

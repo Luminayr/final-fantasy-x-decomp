@@ -151,7 +151,7 @@ void MsSetItemWindow(void) {
         if (k == 0xFF) {
             continue;
         }
-        f = MsGetRomItem(k, 0)->flags;
+        f = MsGetRomItem(k, 0)->action.flags;
         if ((f >> 1) & 1) {
             if ((f >> 10) & 1) {
                 D_003172F0.h1EC6[a++] = k;

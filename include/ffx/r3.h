@@ -104,7 +104,7 @@ int MsActTargetSearch(int a, int b, int c, int d, int e, int f, int g, int *out)
 float func_001D3B10(int id, int v);
 void func_0010A1F8(Chr *c, float *v);
 extern char D_0056FD18[];
-int MsCheckUseCommand(int id, OfsTbl *t, int v);
+int MsCheckUseCommand(int id, BattleActionData *t, int v);
 void MsMoveSpline(int a, int b, int c, float f, int d);
 extern s8 D_0031732B;
 extern char D_0056FB38[];

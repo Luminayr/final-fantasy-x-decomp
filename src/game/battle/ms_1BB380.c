@@ -312,7 +312,7 @@ void func_001BBDC0(int *a, int *b, int *c) {
     }
 }
 
-OfsTbl *MsGetComData(int id, int *base) {
+void *MsGetComData(int id, int *base) {
     void *r = &D_00662580;
     int type = id >> 12;
     int full = id;
@@ -467,19 +467,19 @@ int MsGetStatusThreat(int id) {
     return r;
 }
 
-OfsTbl *MsGetRomPlyCommand(int a, s32 *pos) {
+PlayerCommandData *MsGetRomPlyCommand(int a, s32 *pos) {
     return MsGetExcelData(a & 0xFFF, D_0031734C, pos);
 }
 
-OfsTbl *MsGetRomMonCommand1(int a, s32 *pos) {
+BattleActionData *MsGetRomMonCommand1(int a, s32 *pos) {
     return MsGetExcelData(a & 0xFFF, D_00317350, pos);
 }
 
-OfsTbl *MsGetRomMonCommand2(int a, s32 *pos) {
+BattleActionData *MsGetRomMonCommand2(int a, s32 *pos) {
     return MsGetExcelData(a & 0xFFF, D_00317354, pos);
 }
 
-OfsTbl *MsGetRomItem(int a, s32 *pos) {
+BattleItemData *MsGetRomItem(int a, s32 *pos) {
     return MsGetExcelData(a & 0xFFF, D_00317360, pos);
 }
 

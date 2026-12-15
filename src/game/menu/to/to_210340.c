@@ -351,7 +351,7 @@ int func_00210A38(BattleMenuWindow *o)
         s16 w;
         s16 h;
         s32 text;
-        OfsTbl *com;
+        BattleActionData *com;
         u8 *text2;
         int res;
         int x;
@@ -365,7 +365,7 @@ int func_00210A38(BattleMenuWindow *o)
             continue;
         }
         com = MsGetComData(o->items[i], &text);
-        text2 = (u8 *)text + com->a[0].x;
+        text2 = (u8 *)text + com->name.parts[0].offset;
         if (res < 0) {
             color = 1;
         } else {
@@ -832,7 +832,7 @@ int func_00211E80(BattleMenuWindow *o)
     }
     for (i = start; i < end; i++) {
         s32 text;
-        OfsTbl *com;
+        BattleActionData *com;
         int x;
         int y;
         int j;
@@ -845,7 +845,7 @@ int func_00211E80(BattleMenuWindow *o)
             continue;
         }
         com = MsGetComData(o->items[i], &text);
-        text2 = (u8 *)text + com->a[0].x;
+        text2 = (u8 *)text + com->name.parts[0].offset;
         x = o->area[0];
         x += (i % o->cols) * (o->colWidth + 16);
         y = o->area[1] + ((i - o->top) / o->cols) * 20;
@@ -857,7 +857,7 @@ int func_00211E80(BattleMenuWindow *o)
 
             switch (f >> 8) {
             case 1:
-                _func_001F3068(x, y, com->b14);
+                _func_001F3068(x, y, com->icon);
                 x += 20;
                 break;
             case 2:

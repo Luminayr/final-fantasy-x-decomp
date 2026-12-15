@@ -127,7 +127,7 @@ void MsCheckStatus(void) {
     }
 }
 
-extern u8 D_00662580[];
+extern PlayerCommandData D_00662580;
 void MsSetRamChrParam(int id);
 int MsSetChrImageDamageAttack(void *c);
 void MsSetRamChrAbility(int id, BtlChr *chr);
@@ -142,7 +142,7 @@ void MsSetRamChrData(void)
     BtlChr *c;
     BtlChr *w;
 
-    MsStructClear(D_00662580, 0x60);
+    MsStructClear(&D_00662580, sizeof(D_00662580));
     for (i = 0; i < 0x5D; i++) {
         int a;
         int b;
@@ -750,7 +750,7 @@ u8 *MsGetBattleList(int mode, int *out);
 void MsSetRamChrAbility(int id, BtlChr *chr) {
     u16 *dst = chr->params.knownCommands;
     PartySlot *ps = &D_0031EA9C[id];
-    OfsTbl *cmd;
+    PlayerCommandData *cmd;
     int is_yojimbo;
     int is_magus;
     int cmd_id;
@@ -774,13 +774,13 @@ void MsSetRamChrAbility(int id, BtlChr *chr) {
     for (i = 0; i < 0x140; i++) {
         int kind;
         cmd = MsGetRomPlyCommand(i, 0);
-        kind = cmd->b16 & 0xF8;
+        kind = cmd->action.b16 & 0xF8;
         if (kind == 8) {
             int has = 0;
-            int sub = cmd->b17;
+            int sub = cmd->action.b17;
             for (j = 0; j < 0x140; j++) {
-                OfsTbl *c2 = MsGetRomPlyCommand(j, 0);
-                if ((c2->b16 & 7) == 0 && c2->commandGroup == sub) {
+                PlayerCommandData *c2 = MsGetRomPlyCommand(j, 0);
+                if ((c2->action.b16 & 7) == 0 && c2->action.commandGroup == sub) {
                     if (func_001B93E8(id, j) & 1) {
                         has = 1;
                         break;
@@ -840,7 +840,7 @@ void MsSetRamChrAbility(int id, BtlChr *chr) {
             }
         }
         {
-            u8 owner = cmd->commandOwner;
+            u8 owner = cmd->action.commandOwner;
             if (owner == 0xFF) {
                 if (is_yojimbo != 0 || is_magus != 0) {
                     func_001B9458(id, i, 0);
@@ -860,8 +860,8 @@ void MsSetRamChrAbility(int id, BtlChr *chr) {
         cmd_id = i + 0x3000;
         list = 0;
         max = 0;
-        if ((cmd->b16 & 7) == 0) {
-            switch (cmd->commandGroup) {
+        if ((cmd->action.b16 & 7) == 0) {
+            switch (cmd->action.commandGroup) {
             case 1:
                 list = btl_ply_win[id].f78;
                 max = 0x18;
@@ -884,10 +884,10 @@ void MsSetRamChrAbility(int id, BtlChr *chr) {
                 break;
             }
         } else {
-            if ((cmd->flags >> 12) & 1) {
+            if ((cmd->action.flags >> 12) & 1) {
                 list = btl_ply_win[id].left;
                 max = 8;
-            } else if ((cmd->flags >> 11) & 1) {
+            } else if ((cmd->action.flags >> 11) & 1) {
                 list = btl_ply_win[id].f38;
                 max = 8;
             } else {

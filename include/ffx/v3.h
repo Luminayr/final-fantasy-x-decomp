@@ -54,7 +54,7 @@ int MsSetWeaponEffectAttribute(int id, BtlChr *c);
 
 typedef struct BtlEvt { s8 b0; u8 b1; u8 b2; u8 b3; u8 b4; s8 b5; s8 b6; s8 b7; u16 h8; u16 hA; u8 bC; u8 bD; u8 padE[2]; struct BtlEvt *next; } BtlEvt; /* DEBT(NAME): 0x14-byte records of the 0x80-entry pool at D_00662D1C, queued on D_00662D20 */
 
-int MsCalcDamageCommand(BtlChr *src, BtlChr *dst, const OfsTbl *cmd, int d, int e, int f, int g, int h, int *out_def, int *out_mdef, int k);
+int MsCalcDamageCommand(BtlChr *src, BtlChr *dst, const BattleActionData *cmd, int d, int e, int f, int g, int h, int *out_def, int *out_mdef, int k);
 extern char D_0056F7F8[];
 extern char D_0056F800[];
 
@@ -90,7 +90,7 @@ int MsEffectLimitStart(int a, int b);
 
 extern s8 D_00317346;
 
-int MsCheckWrongStatus(OfsTbl *act);
+int MsCheckWrongStatus(BattleActionData *act);
 
 int MsGetNextCTB(BtlChr *c, int a, int b, int d);
 extern char D_0056F710[];

@@ -49,9 +49,9 @@ int func_00208060(void)
 int func_00208068(int id)
 {
     int base;
-    OfsTbl *e = MsGetRomItem(id, &base);
+    BattleItemData *e = MsGetRomItem(id, &base);
 
-    return base + e->a[0].x;
+    return base + e->action.name.parts[0].offset;
 }
 
 int func_00208090(int id)
@@ -62,9 +62,9 @@ int func_00208090(int id)
 int func_002080B0(int id)
 {
     int base;
-    OfsTbl *e = MsGetComData(id, &base);
+    BattleActionData *e = MsGetComData(id, &base);
 
-    return base + e->a[0].x;
+    return base + e->name.parts[0].offset;
 }
 
 s32 func_002080D8(int a)

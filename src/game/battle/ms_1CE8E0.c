@@ -466,7 +466,7 @@ u8 MsCheckStat2(int i) {
     return D_0031FA88[i].flags;
 }
 
-int MsCheckWrongStatus(OfsTbl *p) {
+int MsCheckWrongStatus(BattleActionData *p) {
     BattleStatusEffect *e = D_0031FA18;
     int i;
     u8 *b1;

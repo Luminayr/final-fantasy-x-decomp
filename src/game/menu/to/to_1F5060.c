@@ -10,22 +10,22 @@
 void *func_001F5060(void *list, int id, int x, int y, int d)
 {
     int base;
-    OfsTbl *t = MsGetComData(id, &base);
-    u8 *text = (u8 *)base + t->a[0].x;
+    BattleActionData *t = MsGetComData(id, &base);
+    u8 *text = (u8 *)base + t->name.parts[0].offset;
 
     y++;
-    list = TOAddPktMenuIcon(list, x + 0xC, y, t->b14);
+    list = TOAddPktMenuIcon(list, x + 0xC, y, t->icon);
     return func_001F41C0(list, text, x + 0x1D, y, d);
 }
 
 void *func_001F50F8(void *list, int id, int x, int y, int d)
 {
     int base;
-    OfsTbl *t = MsGetRomItem(id, &base);
-    u8 *text = (u8 *)base + t->a[0].x;
+    BattleItemData *t = MsGetRomItem(id, &base);
+    u8 *text = (u8 *)base + t->action.name.parts[0].offset;
 
     y++;
-    list = TOAddPktMenuIcon(list, x + 0xC, y, t->b14);
+    list = TOAddPktMenuIcon(list, x + 0xC, y, t->action.icon);
     return func_001F41C0(list, text, x + 0x1D, y, d);
 }
 
@@ -69,11 +69,11 @@ void *func_001F5380(void *list, int id, int x, int y, int d)
 void *func_001F5418(void *list, int id, int x, int y, int d)
 {
     int base;
-    OfsTbl *t = MsImportantPtr(id, &base);
-    u8 *text = (u8 *)base + t->a[0].x;
+    KeyItemData *t = MsImportantPtr(id, &base);
+    u8 *text = (u8 *)base + t->name.parts[0].offset;
 
     y++;
-    list = TOAddPktMenuIcon(list, x + 0xC, y, t->b12);
+    list = TOAddPktMenuIcon(list, x + 0xC, y, t->icon);
     return func_001F41C0(list, text, x + 0x1D, y, d);
 }
 

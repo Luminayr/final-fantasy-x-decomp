@@ -31,9 +31,9 @@ void func_0024AF68(int a, int b, int c, int d, int e);
 u8 *TkMenuGetCommandHelp(int id) {
     s32 pos;
     int sel = func_0013A398() != 0;
-    OfsTbl *t = MsGetRomPlyCommand(id, &pos);
+    PlayerCommandData *t = MsGetRomPlyCommand(id, &pos);
 
-    pos += t->b[sel].x;
+    pos += t->action.help.parts[sel].offset;
     return (u8 *)pos;
 }
 

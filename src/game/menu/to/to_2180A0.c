@@ -136,7 +136,8 @@ void func_00218500(u16 id)
     int base;
     char *s;
 
-    s = (char *)(base + MsGetComData(id, &base)->a[2].x);
+    BattleText *text = MsGetComData(id, &base);
+    s = (char *)(base + text->help.parts[0].offset);
     _TOGetMessageWH(0, (u8 *)s, D_00692478, &D_0069247A, 0, 0);
     func_002EF0D0(D_00692480, 0, 0x80);
     func_002F072C(D_00692480, s);
@@ -203,9 +204,9 @@ void TOBtlSetChangeHelpMes(unsigned int id)
             text = MsGetMenuChrInfo(id, 0);
         }
         if (id == 0x30FF) {
-            OfsTbl *command = MsGetComData(0x30FF, &base);
+            BattleActionData *command = MsGetComData(0x30FF, &base);
 
-            text = (char *)base + command->b[0].x;
+            text = (char *)base + command->help.parts[0].offset;
         }
         func_002F072C((char *)D_00692480, text);
         _TOGetMessageWH(0, D_00692480, &D_00692478[0], &D_0069247A, 0, 0);

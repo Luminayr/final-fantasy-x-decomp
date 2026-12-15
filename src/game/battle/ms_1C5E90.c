@@ -1035,7 +1035,7 @@ void MsSubCTB(int a, BtlChr *c, int n, int x, int y, int z) {
 
 int MsCalcCostCTB(BattleCommand *e) {
     BattleAction sp0;
-    OfsTbl *t = 0;
+    BattleActionData *t = 0;
 
     if (e != 0) {
         BattleAction *p = e->actions;
@@ -1053,7 +1053,7 @@ int MsCalcCostCTB(BattleCommand *e) {
         for (i = 0; i < 2; i++, cmd_p++) {
             u16 cmd = *cmd_p;
             if (cmd != 0xFF) {
-                OfsTbl *res;
+                BattleActionData *res;
                 if (c->params.f39E != 0) {
                     cmd = 0x3028;
                 }
@@ -1092,7 +1092,7 @@ void MsCalcDamageCTB(BattleCommand *e, int *ctb, int arg2, u8 *p3, u8 *p4) {
     BtlChr *ca = MsGetChr(id);
 
     for (; i < e->actionCount; i++) {
-        OfsTbl *cmd = MsGetCommand(id, 0, -1, &e->actions[i], 0);
+        BattleActionData *cmd = MsGetCommand(id, 0, -1, &e->actions[i], 0);
         if (cmd != 0) {
             int flg;
             int v40;
@@ -1105,8 +1105,8 @@ void MsCalcDamageCTB(BattleCommand *e, int *ctb, int arg2, u8 *p3, u8 *p4) {
                 v44 = ca->params.f287;
             } else {
                 flg = 0;
-                v40 = cmd->b28;
-                v44 = cmd->b2A;
+                v40 = cmd->damageFormula;
+                v44 = cmd->power;
             }
             targets = e->actions[i].targets;
             for (j = 0; j < 31; j++) {

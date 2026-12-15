@@ -22,15 +22,14 @@ int MsImportantRead(void) {
     return 0;
 }
 
-OfsTbl *MsImportantPtr(int a, s32 *pos) {
+KeyItemData *MsImportantPtr(int a, s32 *pos) {
     return MsGetExcelData(a & 0xFFF, D_00662E10, pos);
 }
 
 int MsImportantName(int a) {
     s32 pos;
-    u8 *t = MsGetExcelData(a & 0xFFF, D_00662E10, &pos);
-    t += MsGetSaveConfigHiragana() * 4;
-    return pos + *(u16 *)t;
+    KeyItemData *t = MsGetExcelData(a & 0xFFF, D_00662E10, &pos);
+    return pos + t->name.parts[MsGetSaveConfigHiragana()].offset;
 }
 
 int MsImportantGet(int i) {

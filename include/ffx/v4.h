@@ -27,7 +27,7 @@ extern s16 D_006925BA;
 extern s16 D_006925BC;
 void func_001F1D60(int x0, int y0, int x1, int y1);
 
-int MsGetCommandMP(int owner, OfsTbl *ent); /* as in t4.h */
+int MsGetCommandMP(int owner, BattleActionData *ent); /* as in t4.h */
 void func_001F35D0(int a, int text, int x, int y, int c);
 
 struct MenuCmd;

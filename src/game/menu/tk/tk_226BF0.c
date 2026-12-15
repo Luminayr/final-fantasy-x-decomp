@@ -302,30 +302,30 @@ void TkMn2DumpPlate(FlagRec *a)
 u8 *TkMn2GetCommandName(int id) {
     s32 pos;
     int sel = func_0013A398() != 0;
-    OfsTbl *t = MsGetRomPlyCommand(id, &pos);
+    PlayerCommandData *t = MsGetRomPlyCommand(id, &pos);
 
-    pos += t->a[sel].x;
+    pos += t->action.name.parts[sel].offset;
     return (u8 *)pos;
 }
 
 u8 *TkMn2GetCommandHelp(int id) {
     s32 pos;
     int sel = func_0013A398() != 0;
-    OfsTbl *t = MsGetRomPlyCommand(id, &pos);
+    PlayerCommandData *t = MsGetRomPlyCommand(id, &pos);
 
-    pos += t->b[sel].x;
+    pos += t->action.help.parts[sel].offset;
     return (u8 *)pos;
 }
 
 u8 *TkMn2GetItemHelp(int id) {
     s32 pos;
     int sel = func_0013A398();
-    OfsTbl *t = MsGetRomItem(id, &pos);
+    BattleItemData *t = MsGetRomItem(id, &pos);
 
     if (sel != 0) {
         sel = 1;
     }
-    pos += t->b[sel].x;
+    pos += t->action.help.parts[sel].offset;
     return (u8 *)pos;
 }
 

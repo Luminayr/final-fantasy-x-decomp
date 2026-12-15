@@ -1503,7 +1503,7 @@ void ATTR_REG_PREC_S3 func_00264330(int slot, int filter)
     for (i = 0; i < count; i++) {
         int item = TOAmapGetItemType(i);
 
-        if (func_001BFE30(item) > 0 && MsGetRomItem(item, &pos)->b5D != 0xFF) {
+        if (func_001BFE30(item) > 0 && MsGetRomItem(item, &pos)->sphereIndex != 0xFF) {
             u16 id = item;
             packed = (packed & 0xFFFF0000U) | id;
             func_0025B050(slot, 0, packed);

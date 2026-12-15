@@ -695,12 +695,12 @@ void func_001EBF18(Actor *a, void *unused, ScriptCtx *ctx) {
     int target = AtelPopStackInteger(a, ctx);
     int user = AtelPopStackInteger(a, ctx);
     u8 id = *func_00144158(a);
-    OfsTbl *cmd;
+    BattleActionData *cmd;
 
     user = func_001B8198(id, user, 0, 1);
     target = func_001B8198(id, target, 0, 1);
     cmd = MsGetCommand(user, 0, -1, 0, &command);
-    MsCalcDamageCommand(MsGetChr(user), MsGetChr(target), cmd, cmd->b28, cmd->b2A, 0, cmd->damageFlags, 0, 0, 0, 0);
+    MsCalcDamageCommand(MsGetChr(user), MsGetChr(target), cmd, cmd->damageFormula, cmd->power, 0, cmd->damageFlags, 0, 0, 0, 0);
 }
 
 int func_001EC020(Actor *a)
@@ -744,7 +744,7 @@ int func_001EC118(Actor *a, void *unused, ScriptCtx *ctx) /* DEBT(TYPE): no retu
     u8 id = *func_00144158(a);
     BtlChr *c = MsGetChr(id);
     s32 v = AtelPopStackInteger(a, ctx);
-    OfsTbl *r = MsGetCommand(id, 0, -1, 0, &v);
+    BattleActionData *r = MsGetCommand(id, 0, -1, 0, &v);
 
     c->fA80 = MsGetCommandTarget(id, v, ((r->h1A >> 1) & 1) ^ 1, 1);
 }

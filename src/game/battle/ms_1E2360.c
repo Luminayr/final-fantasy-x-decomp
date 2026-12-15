@@ -432,9 +432,9 @@ int MsLimitCommandProcess(int id, BtlChr *chr, BattleCommand *ent, int idx) {
     int i;
     for (i = 0; i < 2; i++) {
         int cmd = ent->actions[idx].commandIds[i];
-        OfsTbl *t = MsGetCommand(id, 0, -1, 0, &cmd);
+        BattleActionData *t = MsGetCommand(id, 0, -1, 0, &cmd);
         if (t != 0) {
-            u8 v = t->b26;
+            u8 v = t->overdriveCost;
             if (v != 0) {
                 chr->params.f38D = v;
                 if (cmd == 0x3118) {
@@ -471,7 +471,7 @@ void MsSummonLimitLoad(BtlChr *c)
 int MsEffectLimitStart(int a, int b) { /* b: unused; callers pass 0 */
     u8 id = a;
     BtlChr *c = MsGetChr(id);
-    OfsTbl *t;
+    BattleActionData *t;
     int k;
 
     c->f9E4 = 1;
@@ -511,7 +511,7 @@ int func_001E3518(int arg, BtlChr *c) {
     int r = 0xB;
     int sel = 0;
     int k = c->fC1C;
-    OfsTbl *t = MsGetCommand(id, 0, -1, 0, &k);
+    BattleActionData *t = MsGetCommand(id, 0, -1, 0, &k);
     switch (t->b58) {
     case 0x20:
     case 0x30:
@@ -567,8 +567,8 @@ int func_001E3698(int id, BtlChr *chr, int flag, int unused)
     int kind;
     BattleCommand *cc;
     BtlDamageSlot *drain_rec;
-    OfsTbl *cmd;
-    OfsTbl *sub_cmd;
+    BattleActionData *cmd;
+    BattleActionData *sub_cmd;
     BtlDamageSlot *r;
     int i, j;
     int diff;
@@ -979,7 +979,7 @@ void MsSetReelResult(int id, u8 *reels, float f0, float f1)
     BtlChr *chr;
     u8 cmd_idx;
     BtlDamageSlot *slot;
-    OfsTbl *cmd;
+    BattleActionData *cmd;
     u8 *rec;
     u8 *hit_list;
 

@@ -124,13 +124,13 @@ void func_00242640(int idx, int v) { MsGetSavePlayerPtr(idx)->f3B = v; }
 
 void func_00242668(void) { func_00258B48(); }
 
-OfsTbl *TkMsGetRomItem(int id, s32 *out)
+BattleItemData *TkMsGetRomItem(int id, s32 *out)
 {
     s32 pos;
     int k = func_0013A398() != 0;
-    OfsTbl *t = MsGetRomItem(id, &pos);
+    BattleItemData *t = MsGetRomItem(id, &pos);
 
-    pos += t->a[k].x;
+    pos += t->action.name.parts[k].offset;
     *out = pos;
     return t;
 }
@@ -287,12 +287,12 @@ s8 func_00242B60(void) {
 u8 *TkMenuGetItemHelp(int id) {
     s32 pos;
     int sel = func_0013A398();
-    OfsTbl *t = MsGetRomItem(id, &pos);
+    BattleItemData *t = MsGetRomItem(id, &pos);
 
     if (sel != 0) {
         sel = 1;
     }
-    pos += t->b[sel].x;
+    pos += t->action.help.parts[sel].offset;
     return (u8 *)pos;
 }
 

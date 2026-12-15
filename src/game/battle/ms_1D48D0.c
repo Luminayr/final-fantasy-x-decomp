@@ -173,7 +173,7 @@ int MsActCommandAdd(int id, int cmd, int mask, int d, int e) {
     if (ZanmatoSep != -1) {
         if (id == D_00662CC8.id && D_00662CC8.actionCount < 4) {
             BattleAction *sub = &D_00662CC8.actions[D_00662CC8.actionCount];
-            OfsTbl *cmd_obj;
+            BattleActionData *cmd_obj;
             int valid_mask;
             int i;
             int allow_dead;

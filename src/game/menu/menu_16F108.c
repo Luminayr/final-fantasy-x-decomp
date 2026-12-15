@@ -8,10 +8,10 @@
 void *func_0016F108(int text_id)
 {
     int base;
-    OfsTbl *table;
+    BattleItemData *table;
     if (text_id == 0) return D_00597A08;
     table = MsGetRomItem(text_id, &base);
-    base += table->a[0].x;
+    base += table->action.name.parts[0].offset;
     /* DEBT(CAST): resource lookup returns the text base as an integer address. */
     return (void *)base;
 }

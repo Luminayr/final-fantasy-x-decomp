@@ -1511,7 +1511,7 @@ int func_001CB560(int id, BattleCommand *e, int idx, int *out_far)
     int targets;
     int allow_dead;
     int bit27;
-    OfsTbl *cmd;
+    BattleActionData *cmd;
 
     targets = e->actions[idx].targets;
     cmd = MsGetCommand(id, 0, -1, &e->actions[idx], 0);
@@ -1732,7 +1732,7 @@ int MsSetProvokingCommand(int id, BtlChr *c, BattleCommand *e, int arg) {
         }
         {
             register int kind __asm__("$17") = -15;
-            register OfsTbl *t __asm__("$16");
+            register BattleActionData *t __asm__("$16");
             int mask;
             if (MsGetRamChrMonster(prov_id) == 0) {
                 kind = -14;
@@ -1787,7 +1787,7 @@ int MsSetProvokingCommand(int id, BtlChr *c, BattleCommand *e, int arg) {
 }
 
 int MsGetCommandTarget(int id, int k, int mode, int arg) {
-    OfsTbl *t = MsGetComData(k, 0);
+    BattleActionData *t = MsGetComData(k, 0);
     int r;
     int out;
 
@@ -1819,7 +1819,7 @@ int MsGetCommandTarget(int id, int k, int mode, int arg) {
     return r;
 }
 
-int MsGetCursorTarget(int id, int kind, OfsTbl *t, int k, int arg) {
+int MsGetCursorTarget(int id, int kind, BattleActionData *t, int k, int arg) {
     int mask;
     int i;
     int fail;
@@ -1884,7 +1884,7 @@ int MsSetDeathSentence(int id, BtlChr *c, BattleCommand *e, int arg) {
     return r;
 }
 
-int func_001CC648(int mask, OfsTbl *command);
+int func_001CC648(int mask, BattleActionData *command);
 int func_001CC728(int a, int mask);
 
 int MsSetChrMimic(int id, BtlChr *c, BattleCommand *ent) {
@@ -1902,7 +1902,7 @@ int MsSetChrMimic(int id, BtlChr *c, BattleCommand *ent) {
                 break;
             }
             if (cmd_id != 0xFF) {
-                OfsTbl *cd = MsGetComData(cmd_id, 0);
+                BattleActionData *cd = MsGetComData(cmd_id, 0);
                 flag |= (cd->flags >> 28) & 1;
             }
         }
@@ -1937,7 +1937,7 @@ int MsSetChrMimic(int id, BtlChr *c, BattleCommand *ent) {
             for (i = 0; i < ent->actionCount; i++) {
                 BattleAction *sub = &ent->actions[i];
                 u32 targets = sub->targets;
-                OfsTbl *cmd = MsGetCommand(id, 0, -1, sub, &cmd_id);
+                BattleActionData *cmd = MsGetCommand(id, 0, -1, sub, &cmd_id);
                 if (((cmd->h1A >> 2) & 3) == 3) {
                     targets = 1 << id;
                 }
@@ -1964,7 +1964,7 @@ int MsSetChrMimic(int id, BtlChr *c, BattleCommand *ent) {
     return ret;
 }
 
-int func_001CC648(int mask, OfsTbl *command)
+int func_001CC648(int mask, BattleActionData *command)
 {
     int result;
     int valid = 0;
@@ -2010,7 +2010,7 @@ void func_001CC798(void) {
     MsStructClear(&D_00318858, sizeof(D_00318858));
 }
 
-int MsGetCommandFar(int a, OfsTbl *p) {
+int MsGetCommandFar(int a, BattleActionData *p) {
     int m = (p->h1A >> 7) & 3;
     if ((p->h1A >> 9) & 1) {
         if (a == 4 || a == 8 || a == 13) {
@@ -2070,7 +2070,7 @@ s32 func_001CC7E8(s32 r) {
 
 /* DEBT(FAKE) */ /* DEBT(GOTO) */
 s32 MsGetCommandTarget2(s32 id, s32 a, s32 b, s32 c) {
-    OfsTbl *temp_18;
+    BattleActionData *temp_18;
     s32 var_16;
     register s32 var_2 __asm__("$2");
     register s32 var_5 __asm__("$5");
@@ -2110,7 +2110,7 @@ block_4:
 }
 
 int func_001CCA60(int a, int b, int mask, int k) {
-    OfsTbl *t = MsGetComData(k, 0);
+    BattleActionData *t = MsGetComData(k, 0);
     int r;
     int v;
     int i;
