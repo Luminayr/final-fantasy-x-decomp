@@ -2261,6 +2261,24 @@ typedef struct BtlItemSlot {
     u8 raw[0x118];
 } BtlItemSlot;
 
+typedef struct BattleEffectScript {
+    u32 word0;
+    s32 scriptOffset;
+    s32 requestTableOffset;
+} BattleEffectScript;
+
+/* Shared by character and event overlays loaded at 0x01B00000.
+ * The resident code ignores callback return values. */
+typedef struct BattleEffectOverlay {
+    int (*start)(int effectId);
+    int (*release)(int); /* DEBT(TYPE): event cleanup needs the int return convention, but ignores the result. */
+    u32 word08;
+    void (*process0)(int);
+    void (*process1)(int);
+    u32 words14[2];
+    BattleEffectScript *script;
+} BattleEffectOverlay;
+
 typedef struct BtlChr {
     Chr *chr; /* 3D model character (Ch_GetWaitMotion/func_00110B78 take it) */
     s32 f04;
@@ -2656,9 +2674,9 @@ typedef struct BtlChr {
     s8 inputActionRequested; /* suppress duplicate requests while the input cue waits */
     s8 fAB8;
     u8 padAB9[0x2];
-    s8 fABB;
+    s8 effectState;
     u8 fABC;
-    s8 fABD;
+    s8 readPending;
     s8 fABE;
     s8 fABF;
     u8 fAC0;
@@ -2721,7 +2739,7 @@ typedef struct BtlChr {
     u8 *pC40;
     u8 *pC44;
     u8 padC48[0x4];
-    void *fC4C; /* effect object (U2Fx/EffStartCb/EffProcObj views) */
+    BattleEffectOverlay *effectOverlay;
 } BtlChr;
 
 /* Party slot record, stride 0x94, array inside SaveData (+0x55CC == D_0031EA9C); also returned by MsGetSavePlayerPtr(id).
@@ -3113,7 +3131,6 @@ typedef struct Unk314840 {
 
 typedef struct Sub1C { u8 pad0[0x1C]; u32 f1C; } Sub1C;
 
-typedef struct Obj1CD860 { u8 padx[0xC4C]; Sub1C *fC4C; } Obj1CD860;
 
 typedef struct MsScreen {
     float f00, f04, f08, f0C;
@@ -3233,7 +3250,8 @@ typedef struct GameState {
     s8 f2E;
     u8 pad2F;
     s8 f30;
-    u8 pad31[0x33 - 0x31];
+    u8 pad31;
+    s8 forceEffectZero;
     s8 f33;
     u8 pad34[0x35 - 0x34];
     s8 f35;
@@ -3248,12 +3266,16 @@ typedef struct GameState {
     u8 pad45[3];
     s8 f48;
     u8 f49;
-    u8 pad4A[0x4F - 0x4A];
+    u8 pad4A[2];
+    s8 f4C;
+    u8 pad4D[2];
     s8 f4F;
     u8 pad50[0x2];
     s8 f52;
     u8 f53;
-    u8 pad54[0x59 - 0x54];
+    u8 pad54;
+    s8 debugEffectScript;
+    u8 pad56[3];
     u8 f59;
     u8 f5A;
     u8 pad5B[0x1];
@@ -3349,7 +3371,7 @@ typedef struct GameState {
     s32 f1FFC;
     s32 f2000;
     s32 f2004;
-    u8 pad2008[0x200C - 0x2008];
+    s32 effectTitle;
     s32 f200C;
     s32 f2010;
     u32 w2014;
@@ -3420,7 +3442,7 @@ typedef struct GameState {
     s8 f2133;
     u8 pad2134[0x2136 - 0x2134];
     s8 f2136;
-    u8 pad2137[0x1];
+    s8 effectFadeStep;
     s8 f2138;
     u8 f2139;
     s8 f213A;
@@ -3430,7 +3452,9 @@ typedef struct GameState {
     u8 pad213E[1];
     s8 f213F;
     s8 f2140;
-    u8 pad2141[0x2147 - 0x2141];
+    u8 pad2141[3];
+    s8 f2144;
+    u8 pad2145[2];
     u8 f2147;
 } GameState;
 

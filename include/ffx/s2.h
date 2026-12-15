@@ -244,7 +244,6 @@ extern void func_001B3388(void);
 extern u8 *AtelGetBattleIdAdrs(int id);
 extern int *func_0013A468(Actor *a);
 extern int MsBindCamera(Actor *a, int kind, int i);
-typedef struct S2Hdr { int w0; int off4; int off8; } S2Hdr;
 extern void func_001B1700(int a);
 extern void MsAtelActorWorkInit(int a, int b, int c);
 extern int func_001B4350(int id, BtlChr *c, int flags);

@@ -61,7 +61,6 @@ extern char D_0056F800[];
 int MsInsertBtlCommand(BattleCommand *e, int a, int b, int c);
 extern s8 D_00319419;
 void MsEffectCameraEnd(int flag);
-typedef struct CbObj { void *f0; int (*f4)(int); } CbObj; /* DEBT(TYPE): callback result is unused; int matches the call site. */ /* DEBT(NAME): object behind the D_00662614 handle, callback at +4 */
 
 int MsEffectResetMotionDisable(BtlChr *c);
 int MsGetFileSize(int a, int b, int c);

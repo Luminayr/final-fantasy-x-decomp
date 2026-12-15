@@ -824,7 +824,7 @@ int func_001E3698(int id, BtlChr *chr, int flag, int unused)
 
 void func_001E3DA8(CdReadRequest *req)
 {
-    MsGetChr(req->user.character.id)->fABD = 0;
+    MsGetChr(req->user.character.id)->readPending = 0;
 }
 
 int MsCheckRikkuLimit(int id, BtlChr *c, BattleCommand *e) {
@@ -837,7 +837,7 @@ int MsCheckRikkuLimit(int id, BtlChr *c, BattleCommand *e) {
         msSetEndDir(c);
         arg.key = id;
         e->f4 = 4;
-        c->fABD = 1;
+        c->readPending = 1;
         c->f280 = 1;
         GetCD()->f10(0xD);
         GetCD()->f14(0x20);
@@ -855,7 +855,7 @@ int MsSetRikkuLimit(int id, BtlChr *c, BattleCommand *e)
     int tgt;
     int ret;
 
-    if (c->fABD != 0) {
+    if (c->readPending != 0) {
         ret = 1;
     } else if (c->pad3D7[0] != 0) {
         ret = (s8)c->fF5 != 0;

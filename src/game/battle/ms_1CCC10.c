@@ -45,29 +45,29 @@ void MsEffectWeaponFree(int id) {
 }
 
 void func_001CCD10(CdReadRequest *req) {
-    MsGetChr(req->user.character.id)->fABD = 0;
+    MsGetChr(req->user.character.id)->readPending = 0;
     D_003193F8 = 0;
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
 s32 func_001CCD38(s32 a, s32 b) {
-    s32 temp_6;
-    s32 var_7;
-    u16 *temp_4;
-    u16 temp_2;
+    s32 index;
+    s32 result;
+    u16 *entry;
+    u16 start;
 
-    var_7 = -1;
+    result = -1;
     if (a < 0x400) {
-        register u16 *base __asm__("$5") = D_00317370;
-        temp_6 = b + 1;
-        temp_4 = (u16 *)((u8 *)(a * 2) + (u32)base);
-        temp_2 = (*(u16 *)((u8 *)(temp_4) + (0)));
-        if (temp_6 < ((*(u16 *)((u8 *)(temp_4) + (2))) - temp_2)) {
-            var_7 = temp_2 + temp_6;
+        register u16 *base __asm__("$5") = D_00317370; /* DEBT(REG): reuse a1 for the table after copying the index to a2. */
+        index = b + 1;
+        /* DEBT(CAST): integer address arithmetic keeps the halfword loads based on a0. */
+        entry = (u16 *)((u32)a * sizeof(*base) + (u32)base);
+        start = entry[0];
+        if (index < entry[1] - start) {
+            result = start + index;
         }
-        __asm__ volatile("" : "+r"(temp_6));
+        __asm__ volatile("" : "+r"(index)); /* DEBT(ORDER): keep the incremented index live through the range check. */
     }
-    return var_7;
+    return result;
 }
 
 void op_ovl_effect_init(void);
@@ -76,30 +76,6 @@ extern char D_0056E8F0[];
 extern s8 D_00576479;
 int MsStoneEffectCheck(void);
 void *func_204E8D0(int a);
-
-typedef struct {
-    u8 pad0[0x20];
-    s32 f20;
-    u8 pad24[0x30 - 0x24];
-    s8 f30;
-    u8 pad31;
-    s8 f32;
-    u8 pad33[0x55 - 0x33];
-    s8 f55;
-    u8 pad56[0x1754 - 0x56];
-    s32 f1754;
-    u8 pad1758[0x2018 - 0x1758];
-    s32 f2018;
-    s32 f201C;
-    u8 pad2020[0x2028 - 0x2020];
-    s32 f2028;
-    u8 pad202C[0x2107 - 0x202C];
-    s8 f2107;
-    s8 f2108;
-    u8 pad2109[0x213C - 0x2109];
-    s8 f213C;
-} GameStateEffRead;
-extern GameStateEffRead _gs_eff_read __asm__("D_003172F0");
 
 int MsEffectRead(int chr_id, int eff_id)
 {
@@ -112,33 +88,33 @@ int MsEffectRead(int chr_id, int eff_id)
     chr_id = (u8)chr_id;
     err = 0;
     chr = MsGetChr(chr_id);
-    if (D_00662618 == 0 && chr->fABB == 0) {
-        _gs_eff_read.f201C = eff_id;
-        _gs_eff_read.f2018 = eff_id;
+    if (D_00662618 == 0 && chr->effectState == 0) {
+        D_003172F0.f201C = eff_id;
+        D_003172F0.f2018 = eff_id;
         if (MsStoneEffectCheck() != 0) {
-            chr->fABB = 0xE;
+            chr->effectState = 0xE;
         } else {
-            if (_gs_eff_read.f32 != 0) {
+            if (D_003172F0.forceEffectZero != 0) {
                 eff_id = 0;
             }
             MsAtelCamInit();
             chr->fABE = 0;
             chr->fACD = 0;
             D_0066261C = 0;
-            if (_gs_eff_read.f55 != 0 && D_00576479 == 1 && FFXIsDebug() != 0) {
+            if (D_003172F0.debugEffectScript != 0 && D_00576479 == 1 && FFXIsDebug() != 0) {
                 D_0066261C = func_204E8D0(eff_id);
             }
             GetCD()->f10(0x11);
-            chr->fABB = 1;
+            chr->effectState = 1;
             idx = func_001CCD38(eff_id, -1);
             sz = GetCD()->f14(idx);
-            if (_gs_eff_read.f30 != 0 || sz <= 0) {
-                chr->fABD = 0;
-                chr->fC4C = 0;
+            if (D_003172F0.f30 != 0 || sz <= 0) {
+                chr->readPending = 0;
+                chr->effectOverlay = 0;
             } else {
-                _gs_eff_read.f2108 = 1;
-                *(volatile s32 *)&chr->fC4C = 0x01B00000; /* DEBT(ORDER): keep sw before sb */
-                *(volatile s8 *)&chr->fABD = 1;
+                D_003172F0.f2108 = 1;
+                *(BattleEffectOverlay *volatile *)&chr->effectOverlay = (BattleEffectOverlay *)0x01B00000; /* DEBT(ORDER): keep sw before sb */
+                *(volatile s8 *)&chr->readPending = 1;
                 req.key = chr_id;
                 op_ovl_effect_init();
                 GetCD()->readFile(idx, (void *)0x01B00000, func_001CCD10, &req);
@@ -168,37 +144,9 @@ void func_001E0A40(int id, int a, int b);
 void MsSetChrMoveFlagAll(int flag);
 int func_001CD480(int unused, BtlChr *c);
 void func_001CD538(int a, BtlChr *c);
-void func_001CD860(Obj1CD860 *o);
+void func_001CD860(BtlChr *o);
 void func_001CD900(int id, BtlChr *c);
 void func_001CDB68(BtlChr *c, s32 target, s32 mode, s32 flag);
-
-typedef struct {
-    int (*f0)(int);
-} EffStartCb;
-
-typedef struct {
-    u8 pad0[0x14];
-    s8 f14;
-    s8 f15;
-    u8 pad16[0x2C - 0x16];
-    u8 f2C;
-    u8 f2D;
-    u8 pad2E[0x4C - 0x2E];
-    s8 f4C;
-    u8 pad4D[0x2008 - 0x4D];
-    s32 f2008;
-    u8 pad200C[0x201C - 0x200C];
-    s32 f201C;
-    u8 pad2020[0x2106 - 0x2020];
-    s8 f2106;
-    u8 pad2107[0x2111 - 0x2107];
-    s8 f2111;
-    u8 pad2112[0x2137 - 0x2112];
-    s8 f2137;
-    u8 pad2138[0x2144 - 0x2138];
-    s8 f2144;
-} GameStateEffStart;
-extern GameStateEffStart _gs_eff_start __asm__("D_003172F0");
 
 void MsEffectStart(void)
 {
@@ -207,7 +155,7 @@ void MsEffectStart(void)
     for (i = 0; i < 31; i++) {
         BtlChr *c = MsGetChr(i);
 
-        switch (c->fABB) {
+        switch (c->effectState) {
         case 0:
             break;
         case 1: {
@@ -222,7 +170,7 @@ void MsEffectStart(void)
                 break;
             case 2:
             case 3:
-                _gs_eff_start.f2144 = 1;
+                D_003172F0.f2144 = 1;
                 break;
             case 8:
                 if (MsCheckChrMotionAll(1) != 0) {
@@ -236,13 +184,13 @@ void MsEffectStart(void)
                 u8 k;
                 MsActionRequest(i, 0xFF, 7, 0, 2, 0);
                 MsSetVoiceCheck(i, 9, 1, 0, 0);
-                MsMenuOpenTitleWindow(_gs_eff_start.f2008, 0x3C);
-                c->fABB = 2;
+                MsMenuOpenTitleWindow(D_003172F0.effectTitle, 0x3C);
+                c->effectState = 2;
                 k = c->fAC0;
                 c->fB2 = 0xFF;
                 if (c->fD3 != 0) {
                     MsSetChrWeak(i, 0);
-                    if ((1 << i) != *(s32 *)((u8 *)c + 0xA80)) {
+                    if ((1 << i) != c->fA80) {
                         c->f110 = 1;
                     }
                 }
@@ -255,95 +203,95 @@ void MsEffectStart(void)
                     }
                 }
                 if (k == 0xFF) {
-                    c->fABB = 3;
+                    c->effectState = 3;
                 } else {
                     MsSetMotion(i, k, 1, 0, 1, 0, 0);
                 }
-                if (c->fC4C != 0) {
+                if (c->effectOverlay != 0) {
                     MsAtelRequestCamera(0, i, c->fAC4, c->fAC8, 0, 1, 0, 0);
                 }
             }
             break;
         }
         case 3:
-            if (c->fABD == 0) {
-                if (MsCheckStartEffect(i, *(s32 *)((u8 *)c + 0xA80)) == 0 && _gs_eff_start.f2106 == 0
+            if (c->readPending == 0) {
+                if (MsCheckStartEffect(i, c->fA80) == 0 && D_003172F0.f2106 == 0
                     && func_002D6730() == 0 && SndGetStreamState() == 0 && MsSystemMessageCheck() == 0
-                    && _gs_eff_start.f4C == 0) {
-                    if (_gs_eff_start.f14 != 0 && _gs_eff_start.f15 == 1) {
+                    && D_003172F0.f4C == 0) {
+                    if (D_003172F0.f14 != 0 && D_003172F0.f15 == 1) {
                         break;
                     }
-                    c->fABB = func_001E3518(i, c);
-                    func_001CD860((Obj1CD860 *)c);
+                    c->effectState = func_001E3518(i, c);
+                    func_001CD860(c);
                 }
             }
-            if (c->fABB != 11) {
+            if (c->effectState != 11) {
                 break;
             }
         case 11:
-            if (c->fC4C == 0) {
+            if (c->effectOverlay == 0) {
                 func_001CDB68(c, 0, c->fD3 != 0, 0);
-                c->fABB = 6;
+                c->effectState = 6;
             } else {
                 int eff_id;
-                EffStartCb *fx;
-                c->fABB = 4;
-                _gs_eff_start.f2111 = i;
-                _gs_eff_start.f2D = _gs_eff_start.f2C;
-                _gs_eff_start.f2C = 0;
-                fx = (EffStartCb *)c->fC4C;
+                BattleEffectOverlay *fx;
+                c->effectState = 4;
+                D_003172F0.f2111 = i;
+                D_003172F0.f2D = D_003172F0.f2C;
+                D_003172F0.f2C = 0;
+                fx = c->effectOverlay;
                 eff_id = MsGetEffID(*(u16 *)((u8 *)c + 0xADC), 2, i);
                 (*(u16 *)((u8 *)c + 0xADC))++;
                 MsSetChrMoveFlagAll(c->fD3);
                 func_001CFBC8(i);
                 func_002F8660(0);
                 func_002F8660(2);
-                fx->f0(eff_id);
+                fx->start(eff_id);
                 func_0011AB80(1);
             }
             break;
         case 12:
             if (((int (*)(int))MsEffectLimitSync)(i) < 0) {
-                if (_gs_eff_start.f2137 < 6) {
-                    _gs_eff_start.f2137++;
+                if (D_003172F0.effectFadeStep < 6) {
+                    D_003172F0.effectFadeStep++;
                 }
-                Sg_FilterSub(0, 0, 0, 0x80 - (_gs_eff_start.f2137 << 3));
+                Sg_FilterSub(0, 0, 0, 0x80 - (D_003172F0.effectFadeStep << 3));
             } else {
-                c->fABB = 13;
+                c->effectState = 13;
             }
             break;
         case 13:
-            if (_gs_eff_start.f2137 > 0) {
-                _gs_eff_start.f2137--;
-                Sg_FilterSub(0, 0, 0, 0x80 - (_gs_eff_start.f2137 << 3));
+            if (D_003172F0.effectFadeStep > 0) {
+                D_003172F0.effectFadeStep--;
+                Sg_FilterSub(0, 0, 0, 0x80 - (D_003172F0.effectFadeStep << 3));
             } else {
-                register int next __asm__("$3");
+                register int next __asm__("$3"); /* DEBT(REG): load state 11 into v1 after the filter reset. */
                 Sg_FilterReset();
                 next = 11;
-                c->fABB = next;
+                c->effectState = next;
             }
             break;
         case 5:
             func_001CD900(i, c);
             break;
         case 14:
-            c->fABB = 0;
-            MsEffectRead(i, _gs_eff_start.f201C);
+            c->effectState = 0;
+            MsEffectRead(i, D_003172F0.f201C);
             break;
         case 15:
             if (func_001CD480(i, c) != 0) {
-                c->fABB = 0;
+                c->effectState = 0;
                 func_001CD538(i, c);
             }
             break;
         case 7:
         case 8:
             if (func_001CD480(i, c) != 0) {
-                if (c->fABB == 7) {
-                    c->fABB = 0;
+                if (c->effectState == 7) {
+                    c->effectState = 0;
                     c->fC5 = 1;
                 } else {
-                    c->fABB = 9;
+                    c->effectState = 9;
                 }
                 func_001CD538(i, c);
             }
@@ -356,9 +304,9 @@ void MsEffectStart(void)
             }
             break;
         case 10:
-            if (c->fABD == 0) {
+            if (c->readPending == 0) {
                 func_001CDB68(c, 1, 1, 0);
-                c->fABB = 6;
+                c->effectState = 6;
             }
             break;
         }
@@ -388,19 +336,13 @@ void func_001CD538(int a, BtlChr *c) {
     MsAtelRequestMagicCamera(0, a, c->fC1C, c->fAC4, c->fAC8, 1, 1, 0, 0);
 }
 
-typedef struct {
-    u8 pad0[0xC];
-    void (*fC)(int);
-    void (*f10)(int);
-} EffProcObj;
-
 extern void (*D_003737AC)(int);
 extern void (*D_003737B0)(int);
 
 void MsEffectProcess(int mode) {
     int i;
     BtlChr *c;
-    EffProcObj *obj;
+    BattleEffectOverlay *obj;
 
     switch (mode) {
     case 0:
@@ -413,9 +355,9 @@ void MsEffectProcess(int mode) {
     if (MsGetChrTop() != 0) {
         for (i = 0; i < 0x1F; i++) {
             c = MsGetChr(i);
-            if ((u8)c->fABB == 4 || (u8)c->fABB == 5) {
+            if ((u8)c->effectState == 4 || (u8)c->effectState == 5) {
                 int one = 1;
-                obj = (EffProcObj *)c->fC4C;
+                obj = c->effectOverlay;
                 func_002F8660(0);
                 if (mode == 0) {
                     goto loop_c0;
@@ -425,16 +367,16 @@ void MsEffectProcess(int mode) {
                 }
                 continue;
             loop_c0:
-                obj->fC(0);
+                obj->process0(0);
                 continue;
             loop_c1:
-                obj->f10(0);
+                obj->process1(0);
             }
         }
     }
     if ((u8)D_00662618 == 4 || (u8)D_00662618 == 5) {
-        register int one __asm__("$19") = 1;
-        obj = (EffProcObj *)D_00662614;
+        register int one __asm__("$19") = 1; /* DEBT(REG): keep the event mode comparison in s3 across the call. */
+        obj = D_00662614;
         func_002F8660(0);
         if (mode == 0) {
             goto end_c0;
@@ -444,10 +386,10 @@ void MsEffectProcess(int mode) {
         }
         return;
     end_c0:
-        obj->fC(0);
+        obj->process0(0);
         return;
     end_c1:
-        obj->f10(0);
+        obj->process1(0);
     }
 }
 
@@ -457,7 +399,7 @@ void MsEffectFree(int id) {
 
     if (MsBtlChrNumCheck(id)) {
         c = MsGetChr(id);
-        if (c->fABB == 6) {
+        if (c->effectState == 6) {
             g = &D_003172F0;
             g->f2111 = 0xFF;
             g->f201C = -1;
@@ -472,35 +414,35 @@ void MsEffectFree(int id) {
                 func_0011D590(D_0066261C, 5);
                 D_0066261C = 0;
             }
-            if (c->fC4C != 0) {
+            if (c->effectOverlay != 0) {
                 g->f2C = g->f2D;
                 func_002F8660(0);
                 {
-                    U2Fx *fx = c->fC4C;
+                    BattleEffectOverlay *fx = c->effectOverlay;
 
-                    fx->f4(0);
+                    fx->release(0);
                 }
                 func_002F8660(0);
                 op_ovl_effect_free();
                 SndStopBattleStream();
-                c->fC4C = 0;
+                c->effectOverlay = 0;
             }
-            c->fABB = 0;
+            c->effectState = 0;
         }
     }
 }
 
-void func_001CD860(Obj1CD860 *o) {
-    Sub1C *p = o->fC4C;
+void func_001CD860(BtlChr *o) {
+    BattleEffectOverlay *p = o->effectOverlay;
     if (D_0066261C != 0) {
-        func_001B3278((s32)D_0066261C);
-    } else if (p != 0 && p->f1C != 0) {
-        func_001B3278(p->f1C);
+        func_001B3278(D_0066261C);
+    } else if (p != 0 && p->script != 0) {
+        func_001B3278(p->script);
     }
 }
 
 void func_001CD8A0(int a, BtlChr *c) {
-    if (c->fC4C != 0) {
+    if (c->effectOverlay != 0) {
         c->fABE = MsAtelRequestMagicCamera(0, a, c->fC1C, c->fAC6, c->fACA, 1, 1, 0, 0);
     }
     MsEffectCameraCall(-1, 1);
@@ -631,10 +573,10 @@ void MsEffectReady(int arg, int v) {
     switch (p[1]) {
     case 2: {
         BtlChr *c = MsGetChr(id);
-        if (c->fABB == 4) {
+        if (c->effectState == 4) {
             func_001CDB68(c, c->fD3 == 0, v, 0);
             MsEffectCameraCall(arg, 0);
-            c->fABB = 5;
+            c->effectState = 5;
         }
         break;
     }
@@ -679,10 +621,10 @@ void MsEffectTerminate(int arg) {
     }
     switch (p[1]) {
     case 2:
-        if (c->fABB != 5) {
+        if (c->effectState != 5) {
             MsBattleError(D_0056E8F0);
         } else {
-            c->fABB = 6;
+            c->effectState = 6;
         }
         break;
     case 0x80:
@@ -710,19 +652,19 @@ void MsEffectTerminate(int arg) {
         }
         break;
     case 10:
-        if (_gs_eff_read.f1754 != 0) {
-            _gs_eff_read.f1754 = 0;
+        if (D_003172F0.f1754 != 0) {
+            D_003172F0.f1754 = 0;
         }
         break;
     case 14:
-        if (_gs_eff_read.f2028 != 0) {
-            _gs_eff_read.f2028--;
+        if (D_003172F0.f2028 != 0) {
+            D_003172F0.f2028--;
         }
         break;
     case 15:
         if (c->fB7 != 0 && c->fF6 != 0) {
-            if (_gs_eff_read.f213C != 0) {
-                _gs_eff_read.f213C--;
+            if (D_003172F0.f213C != 0) {
+                D_003172F0.f213C--;
             }
             c->fB7 = 0;
             c->fAD7 = 1;
@@ -730,8 +672,8 @@ void MsEffectTerminate(int arg) {
         }
         break;
     }
-    if (_gs_eff_read.f2107 != 0 && _gs_eff_read.f20 == arg) {
-        _gs_eff_read.f2107 = 0;
+    if (D_003172F0.f2107 != 0 && D_003172F0.f20 == arg) {
+        D_003172F0.f2107 = 0;
     }
 }
 
@@ -739,7 +681,7 @@ int MsEffectCheck(void) {
     int i;
     int n = 0;
     for (i = 0; i < 0x1F; i++) {
-        if (MsGetChr(i)->fABB != 0) {
+        if (MsGetChr(i)->effectState != 0) {
             n++;
         }
     }
@@ -952,7 +894,7 @@ int MsEventEffectRead(int a) {
         GetCD()->f10(0x11);
         a = func_001CCD38(a, -1);
         if (GetCD()->f14(a) > 0) {
-            int addr = 0x1B00000;
+            BattleEffectOverlay *addr = (BattleEffectOverlay *)0x01B00000;
             D_00662618 = 1;
             D_00662614 = addr;
             op_ovl_effect_init();
@@ -964,13 +906,12 @@ int MsEventEffectRead(int a) {
     return D_00662618;
 }
 
-/* DEBT(CAST): D_00662614 remains declared as an integer callback-object handle. */
 void MsEventEffectProcess(void)
 {
     if (D_00662618 == 6) {
         if (D_00662614 != 0) {
             func_002F8660(0);
-            ((CbObj *)D_00662614)->f4(0);
+            D_00662614->release(0);
             func_002F8660(0);
             MsEffectCameraEnd(1);
             op_ovl_effect_free();
@@ -995,22 +936,18 @@ s8 MsEventEffectGetStat(void) {
     return D_00662618;
 }
 
-typedef struct {
-    int (*f0)(int);
-} Unk1CE800Cb;
-
 int MsEventEffectStart(int a) {
     if (D_00662618 == 3) {
         int id;
-        Unk1CE800Cb *cb;
+        BattleEffectOverlay *cb;
         D_00319419 = Sg_SetKeepFps(0);
         id = MsGetEffID(D_0031FA14, 0x80, a);
         D_00662620 = id;
         D_00662618 = 4;
-        cb = (Unk1CE800Cb *)D_00662614;
+        cb = D_00662614;
         func_002F8660(0);
         func_002F8660(2);
-        cb->f0(id);
+        cb->start(id);
         D_0031FA14++;
     }
     return D_00662618;

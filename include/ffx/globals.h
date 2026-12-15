@@ -377,9 +377,9 @@ extern BtlItemSlot *D_006625E0;
 extern s32 D_006625E8;
 extern u8 D_006625F0[];
 extern s32 D_00662610;
-extern s32 D_00662614;
+extern BattleEffectOverlay *D_00662614;
 extern s8 D_00662618;
-extern void *D_0066261C;
+extern BattleEffectScript *D_0066261C;
 extern s32 D_00662620;
 extern void *D_00662624;
 extern void *InvokedFromSelectCursor; /* GS display-list write cursor: lw, store packet words, sw advanced pointer (238 loads, 413 stores) */

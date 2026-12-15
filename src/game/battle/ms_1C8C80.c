@@ -946,7 +946,7 @@ void func_001CA480(void)
         if (c->fAB0 == 5) {
             func_001CA438(c);
         } else if (((s8 *)c)[0xAB2] == 0) {
-            if (c->fABB == 0 || c->fABB == 6) {
+            if (c->effectState == 0 || c->effectState == 6) {
                 if (_gs_ae.f2101 > 0 && _gs_ae.f2102 - 0x14 < _gs_ae.f2101) {
                     continue;
                 }
@@ -956,7 +956,7 @@ void func_001CA480(void)
                     }
                     _gs_ae.f2144 = 0;
                 }
-                if (i == _gs_ae.f2114 && ((*(s32 *)((u8 *)c + 0xA80) >> i) & 1) && _gs_ae.f2103 != 0) {
+                if (i == _gs_ae.f2114 && ((c->fA80 >> i) & 1) && _gs_ae.f2103 != 0) {
                     continue;
                 }
                 while (func_001C5E90(i, -5, 0x400) != 0) {
@@ -1325,7 +1325,7 @@ int func_001CAD60(void)
                 if (MsDefenseProcess() != 0) {
                     _gs_cp.f212B = 2;
                     ((u8 *)e)[4] = 1;
-                    *(s32 *)((u8 *)c + 0xA80) = e->actions[((u8 *)e)[2]].targets;
+                    c->fA80 = e->actions[((u8 *)e)[2]].targets;
                     c->fAB0 = 3;
                 }
                 break;
@@ -1340,7 +1340,7 @@ int func_001CAD60(void)
                     if (c->f1C8 != 0 || c->fF6 != 0) {
                         break;
                     }
-                    *(s32 *)((u8 *)c + 0xA80) = 0;
+                    c->fA80 = 0;
                     ((s8 *)c)[0xF5] = 1;
                     MsSetMotion(id, 0x1D, 1, 0, 1, 0, 0);
                     MsAtelRequestCamera(0, id, 0x46, 0xFFFF, 0, 1, 0, 0);
@@ -1411,13 +1411,13 @@ int func_001CAD60(void)
                         ok = 0;
                         ((u8 *)c)[0xAAA] = ((u8 *)e)[6];
                         if (mimic_fail == 0 && e->actionCount != 0 && MsCalcMagic(e, sub) != 0) {
-                            *(s32 *)((u8 *)c + 0xA80) = targets;
+                            c->fA80 = targets;
                             MsActionTarget(targets, id, (int)e, sub, 2, 1);
                             if (func_001CB560(id, e, sub, &far_cnt) != 0) {
-                                *(s32 *)((u8 *)c + 0xA84) = *(s32 *)((u8 *)c + 0xA80);
+                                *(s32 *)((u8 *)c + 0xA84) = c->fA80;
                                 MsCalcCommand(e, sub);
                                 {
-                                    int tgt = *(s32 *)((u8 *)c + 0xA80);
+                                    int tgt = c->fA80;
                                     if (tgt == 0 || e->actions[sub].targets != 0) {
                                         c->fAB0 = 3;
                                         MsPayGIL(_gs_cp.f15C0);
@@ -1670,14 +1670,14 @@ void MsBattleProcess(void)
         BtlChr *c = MsGetChr(D_003172F0.f2110);
         int y;
 
-        func_002F0008(buf, D_0056E848, c->fABB, D_003172F0.f201C);
+        func_002F0008(buf, D_0056E848, c->effectState, D_003172F0.f201C);
         y = line++ * 13 + 8;
         TODapsSetPos(0x104, y);
         TODapsString(buf);
         func_002F0008(buf, D_0056E858, MsCheckChrMotionAll(0), c->f1C8, c->fF6, c->fF2, c->fD2);
         TODapsSetPos(0x158, y);
         TODapsString(buf);
-        func_002F0008(buf, D_0056E870, c->fABD, MsCheckStartEffect(((u8 *)c)[0xC], *(s32 *)((u8 *)c + 0xA80)), D_003172F0.f2106, func_002D6730(), SndGetStreamState());
+        func_002F0008(buf, D_0056E870, c->readPending, MsCheckStartEffect(((u8 *)c)[0xC], c->fA80), D_003172F0.f2106, func_002D6730(), SndGetStreamState());
         TODapsSetPos(0x110, line++ * 13 + 8);
         TODapsString(buf);
     }

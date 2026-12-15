@@ -81,7 +81,6 @@ int MsAtelRequestCancel(int a, int b, int c);
 void func_001D2958(int id);
 
 void Ch_NeckSetTarget(Chr *chr, s32 v);
-typedef struct U2Fx { u8 pad0[4]; void (*f4)(int a); } U2Fx; /* DEBT(NAME): object behind BtlChr.fC4C, only the callback at +4 is known */
 
 /* MsGetChrAbilityMap fills the first ten values. The remaining four
  * correspond to the damage modifiers in the auto-ability percentage table. */

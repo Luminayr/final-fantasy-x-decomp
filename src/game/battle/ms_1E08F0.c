@@ -53,8 +53,8 @@ void MsWeaponDispose(int kind, int i, int flags, BtlChr *p) {
 }
 
 void func_001E0A18(BtlChr *c, int a, int b) {
-    if (c->fABB == 0) {
-        c->fABB = 8;
+    if (c->effectState == 0) {
+        c->effectState = 8;
         c->fC24 = a;
         c->fC26 = b & 0xFFF;
     }
@@ -68,7 +68,7 @@ void func_001E0A40(int id, int slot, int item) {
     id &= 0xFF;
     c = MsGetChr(id);
     item &= 0xFFF;
-    if (c->fABB == 9) {
+    if (c->effectState == 9) {
         u8 *wp = (u8 *)c + 0x252;
         int old_mdl;
         int new_mdl;
@@ -81,8 +81,8 @@ void func_001E0A40(int id, int slot, int item) {
         MsEquipSaveWeapon(id, slot, item);
         *wp = item;
         w = MsGetWeapon(id, slot);
-        *(s32 *)((u8 *)c + 0xC4C) = 0;
-        c->fABB = 10;
+        c->effectOverlay = 0;
+        c->effectState = 10;
         MsSetSaveParam(id);
         if (old_mdl != new_mdl) {
             *((s8 *)c + 0xABD) = 1;

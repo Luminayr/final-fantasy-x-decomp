@@ -587,11 +587,11 @@ int MsGetMotionNum(int arg)
 }
 
 void MsSetMotionReturn(int id) {
-    MsGetChr(id)->fABB = 7;
+    MsGetChr(id)->effectState = 7;
 }
 
 void MsSetMotionAttackWait(int id) {
-    MsGetChr(id)->fABB = 0xF;
+    MsGetChr(id)->effectState = 0xF;
 }
 
 void MsTerminateMotion(BtlChr *c)
@@ -601,8 +601,8 @@ void MsTerminateMotion(BtlChr *c)
     c->fFE = 0;
     c->fC4 = 0;
     c->fC5 = 0;
-    if (c->fABB == 2) {
-        c->fABB = 3;
+    if (c->effectState == 2) {
+        c->effectState = 3;
     }
 }
 

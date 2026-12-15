@@ -802,15 +802,13 @@ int MsAtelRequestCancel(s32 a, s32 b, s32 c)
     return result;
 }
 
-int func_001B3278(s32 arg) {
-    S2Hdr *o = (S2Hdr *)arg; /* DEBT(CAST): header address passed as s32 */
-
+int func_001B3278(BattleEffectScript *o) {
     if (o != 0) {
         MsAtelActorWorkInit(2, 0, 0);
         MsAtelActorWorkInit(2, 0, 1);
         MsAtelActorWorkInit(2, 0, 2);
-        D_00661914 = (ScrBlobQ *)((u8 *)o + o->off4);
-        D_00661918 = (MsAtelRequestTable *)((u8 *)o + o->off8);
+        D_00661914 = (ScrBlobQ *)((u8 *)o + o->scriptOffset);
+        D_00661918 = (MsAtelRequestTable *)((u8 *)o + o->requestTableOffset);
         MsAtelRegist(2, 0, D_00661914);
         func_001B1700(2);
         D_00661910 = -1;

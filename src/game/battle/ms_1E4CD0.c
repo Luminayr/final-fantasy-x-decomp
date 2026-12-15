@@ -880,11 +880,11 @@ int func_001E6A40(void) {
             BtlChr *c = MsGetChr(i);
             int hit = 0;
 
-            if (c->fA88 != 0 && (c->f1C8 != 0 || c->fF2 != 0 || c->fABB != 0)) {
+            if (c->fA88 != 0 && (c->f1C8 != 0 || c->fF2 != 0 || c->effectState != 0)) {
                 D_003172F0.f2139 = 0xDF;
                 D_003172F0.f2138 = i;
                 if (D_003172F0.f3B != 0) {
-                    func_002EF240(D_0056FAF0, i, c->f1C8, c->fF2, c->fABB);
+                    func_002EF240(D_0056FAF0, i, c->f1C8, c->fF2, c->effectState);
                 }
                 hit = 1;
             } else if (c->f10 != 0 && (c->fF6 != 0 || c->fAB0 != 0)) {
@@ -1315,9 +1315,9 @@ int func_001E79D8(Actor *ctx)
     if (id != 0xFF) {
         c = MsGetChr(id);
         c->fF5 = 0;
-        switch (c->fABB) {
+        switch (c->effectState) {
         case 2:
-            c->fABB = 3;
+            c->effectState = 3;
             break;
         case 9:
             c->fF2 = 0;
