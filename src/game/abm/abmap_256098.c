@@ -605,9 +605,9 @@ int abmap_check_getpanel_other(int skip, int i)
     return 0;
 }
 
-void func_00257958(void)
+void func_00257958(int parameterId, int nodeIndex)
 {
-    abmap_cheng_panel();
+    abmap_cheng_panel(parameterId, nodeIndex);
 }
 
 void func_00257960(int a, int b)
@@ -621,10 +621,10 @@ void func_002579A0(int ch, int i)
     lpamng->ents[i].flags &= ~(1 << ch);
 }
 
-void func_002579D0(void)
+void func_002579D0(int player, int nodeIndex)
 {
-    func_00261C40();
-    lpamng->f11577 = 1;
+    func_00261C40(player, nodeIndex);
+    lpamng->labelLayoutDirty = 1;
 }
 
 int func_00257A08(int ch)

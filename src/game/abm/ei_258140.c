@@ -223,7 +223,7 @@ void func_00258780(void)
 }
 
 int func_00257F20(int ch, int idx, int id);
-int abmap_para_get_special(int a, int idx, int ch);
+int abmap_para_get_special(int action, int nodeIndex, int player);
 void func_00257960(int ch, int idx);
 
 void func_002587A0(int ch, int idx, int item)

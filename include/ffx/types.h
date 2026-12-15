@@ -4772,9 +4772,9 @@ typedef struct GlobalWork {
     u8 windowSliding;
     u8 f11573;
     u8 f11574;
-    u8 f11575;
-    u8 f11576;
-    u8 f11577;
+    u8 pulseLevel;
+    u8 pulseScale;
+    u8 labelLayoutDirty;
     u8 f11578;
     u8 joinedMask;
     u8 f1157A;
@@ -4812,16 +4812,12 @@ typedef struct GlobalWork {
     u8 movingPlayer;
     u8 pad115E9[0x115F0 - 0x115E9];
     float moveStart[4];
+    /* The installed update callback determines which transition is active. */
     union {
-        u16 h11600;
-        struct {
-            u8 b11600;
-            u8 f11601;
-        } b;
-    } u11600;
-    u16 f11602;
-    u8 f11604;
-    u8 pad11605[3];
+        struct { u8 phase, frame; } move;
+        struct { u16 parameterId, nodeIndex; u8 frame; } panel;
+    } transition;             /* 0x11600 */
+    u8 pad11606[2];
     AbmNotice notice;
     AbmLinkSample *nextSample;
     AbmPad input;             /* 0x11620 */

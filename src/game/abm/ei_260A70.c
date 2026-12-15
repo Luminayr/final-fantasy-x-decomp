@@ -86,7 +86,7 @@ void func_00260C08(void)
     if (w->zoomFrames > 0) {
         if (--w->zoomFrames == 0) {
             float v = w->zoom.target;
-            w->f11577 = 1;
+            w->labelLayoutDirty = 1;
             w->scale[2] = v;
             w->scale[1] = v;
             w->scale[0] = v;
@@ -139,7 +139,7 @@ void func_00260DD8(void)
     w = lpamng;
     if (w->tiltFrames > 0) {
         if (--w->tiltFrames == 0) {
-            w->f11577 = 1;
+            w->labelLayoutDirty = 1;
             w->rotation[0] = (int)w->tilt.target;
         } else {
             int angle = ((30 - w->tiltFrames) * 0x4000) / 30;
@@ -412,26 +412,28 @@ void func_00261728(int ch, int idx)
 
 void func_002622D0(void);
 
+enum { ABM_MOVE_FADE_OUT, ABM_MOVE_TRAVEL, ABM_MOVE_FADE_IN };
+
 void func_002618E0(void)
 {
     float v0[4];
     float v1[4];
 
-    switch (lpamng->u11600.b.b11600) {
-    case 0:
-        lpamng->u11600.b.f11601++;
-        lpamng->f11576 = -0x80 - (lpamng->u11600.b.f11601 * 128) / 40;
-        if ((s8)lpamng->f11576 < 0) {
-            lpamng->f11576 = 0x80;
+    switch (lpamng->transition.move.phase) {
+    case ABM_MOVE_FADE_OUT:
+        lpamng->transition.move.frame++;
+        lpamng->pulseScale = -0x80 - (lpamng->transition.move.frame * 128) / 40;
+        if ((s8)lpamng->pulseScale < 0) {
+            lpamng->pulseScale = 0x80;
         }
         if (D_006A3610.slotIndex == 0) {
             s32 off = lpamng->movingPlayer * sizeof(AbmGridPoint) + offsetof(GlobalWork, points);
             ((AbmGridPoint *)((u8 *)lpamng + off))->radius = 0.0f;
-            lpamng->u11600.b.b11600 = 1;
-            lpamng->f11576 = 0;
+            lpamng->transition.move.phase = ABM_MOVE_TRAVEL;
+            lpamng->pulseScale = 0;
         }
         break;
-    case 1: {
+    case ABM_MOVE_TRAVEL: {
         WorkEnt *e = &lpamng->ents[lpamng->moveTarget];
 
         v0[0] = e->x;
@@ -440,8 +442,8 @@ void func_002618E0(void)
         v0[3] = 1.0f;
         lpamng->moveProgress += 1.0f / 12.0f;
         if (lpamng->moveProgress >= 1.0f) {
-            lpamng->u11600.b.b11600 = 2;
-            lpamng->u11600.b.f11601 = 0;
+            lpamng->transition.move.phase = ABM_MOVE_FADE_IN;
+            lpamng->transition.move.frame = 0;
             PLAY_SE(0x80000070);
             ABM_QUAD(lpamng->position) = ABM_QUAD(v0);
             pppCreateHeap(&D_006A3690->main, (HBlk *)0x1E81000, 0x7D000);
@@ -452,7 +454,7 @@ void func_002618E0(void)
             }
             func_0025A0C8(lpamng->movingPlayer);
             func_002599C0(lpamng->movingPlayer);
-            lpamng->f11577 = 1;
+            lpamng->labelLayoutDirty = 1;
             func_002622D0();
         } else {
             func_002DD968(v1, v0, lpamng->moveStart, lpamng->moveProgress);
@@ -461,14 +463,14 @@ void func_002618E0(void)
         }
         break;
     }
-    case 2:
-        lpamng->u11600.b.f11601++;
-        lpamng->f11576 = (lpamng->u11600.b.f11601 * 128) / 40;
-        if ((s8)lpamng->f11576 < 0) {
-            lpamng->f11576 = 0x80;
+    case ABM_MOVE_FADE_IN:
+        lpamng->transition.move.frame++;
+        lpamng->pulseScale = (lpamng->transition.move.frame * 128) / 40;
+        if ((s8)lpamng->pulseScale < 0) {
+            lpamng->pulseScale = 0x80;
         }
         if (D_006A3610.slotIndex == 0) {
-            lpamng->f11576 = 0x80;
+            lpamng->pulseScale = 0x80;
             lpamng->active.update = lpamng->resume.update;
             lpamng->active.draw = lpamng->resume.draw;
             lpamng->resume.update = 0;
@@ -480,9 +482,9 @@ void func_002618E0(void)
 
 void func_00261C08(void)
 {
-    u8 state = lpamng->u11600.b.b11600;
+    u8 state = lpamng->transition.move.phase;
 
-    if (state == 0 || state == 2) {
+    if (state == ABM_MOVE_FADE_OUT || state == ABM_MOVE_FADE_IN) {
         func_002614B8();
     }
 }
@@ -492,8 +494,8 @@ void func_00261C40(int ch, int idx)
     WorkEnt *e = &lpamng->ents[lpamng->points[ch].nodeIndex];
 
     PLAY_SE(0x80000070);
-    lpamng->u11600.b.b11600 = 0;
-    lpamng->u11600.b.f11601 = 0;
+    lpamng->transition.move.phase = ABM_MOVE_FADE_OUT;
+    lpamng->transition.move.frame = 0;
     lpamng->moveStart[0] = lpamng->position[0] = e->x;
     lpamng->moveStart[1] = lpamng->position[1] = e->y;
     lpamng->moveTarget = idx;
@@ -534,23 +536,23 @@ void func_00261E98(void)
     float r;
 
     p = lpamng->points;
-    r = lpamng->f11604 / 40.0f;
+    r = lpamng->transition.panel.frame / 40.0f;
     r = (lpamng->targetRadius - lpamng->startRadius) * r + lpamng->startRadius;
     for (i = 0; i < 8; i++, p++) {
-        if (p->radius > 0.0f && p->nodeIndex == lpamng->f11602) {
+        if (p->radius > 0.0f && p->nodeIndex == lpamng->transition.panel.nodeIndex) {
             p->radius = r;
             func_002599C0(i);
         }
     }
-    if (++lpamng->f11604 == 20) {
+    if (++lpamng->transition.panel.frame == 20) {
         func_00258780();
-        lpamng->ents[lpamng->f11602].parameterId = lpamng->u11600.h11600;
+        lpamng->ents[lpamng->transition.panel.nodeIndex].parameterId = lpamng->transition.panel.parameterId;
         func_00259678();
     }
     if (D_006A3610.slotIndex == 0) {
         p = lpamng->points;
         for (i = 0; i < 8; i++, p++) {
-            if (p->radius > 0.0f && p->nodeIndex == lpamng->f11602) {
+            if (p->radius > 0.0f && p->nodeIndex == lpamng->transition.panel.nodeIndex) {
                 p->radius = lpamng->targetRadius;
                 func_002599C0(i);
             }
@@ -562,9 +564,9 @@ void func_00261E98(void)
     }
 }
 
-void abmap_cheng_panel(int a0, int idx)
+void abmap_cheng_panel(int parameterId, int nodeIndex)
 {
-    WorkEnt *e = &lpamng->ents[idx];
+    WorkEnt *e = &lpamng->ents[nodeIndex];
     SaveMenu *menu = MsGetSaveMenu();
 
     pppCreateHeap(&D_006A3690->main, (HBlk *)0x1E81000, 0x7D000);
@@ -573,12 +575,12 @@ void abmap_cheng_panel(int a0, int idx)
     } else {
         func_002560D0(&D_006A3610, 5, e->x, e->y, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
     }
-    lpamng->startRadius = func_002596D8(idx);
-    lpamng->targetRadius = func_00259698(a0);
-    lpamng->f11604 = 0;
-    lpamng->u11600.h11600 = a0;
-    lpamng->f11602 = idx;
-    func_00261DC8(a0, idx);
+    lpamng->startRadius = func_002596D8(nodeIndex);
+    lpamng->targetRadius = func_00259698(parameterId);
+    lpamng->transition.panel.frame = 0;
+    lpamng->transition.panel.parameterId = parameterId;
+    lpamng->transition.panel.nodeIndex = nodeIndex;
+    func_00261DC8(parameterId, nodeIndex);
     if (lpamng->resume.draw == 0) {
         lpamng->resume.draw = lpamng->active.draw;
         lpamng->active.draw = func_002614B8;
@@ -596,8 +598,8 @@ void func_00262258(void)
     lpamng->pulseSine = f = eff_sin_t[(lpamng->frameCounter << 7) & 0xF80];
     f += 1.0f;
     f *= 8.0f;
-    lpamng->f11575 = (int)f + 0x70;
-    lpamng->f11575 = (lpamng->f11575 * lpamng->f11576) >> 7;
+    lpamng->pulseLevel = (int)f + 0x70;
+    lpamng->pulseLevel = (lpamng->pulseLevel * lpamng->pulseScale) >> 7;
 }
 
 void func_002622D0(void)
@@ -645,7 +647,7 @@ loop:
             if (lpamng->moveNode == lpamng->moveTarget) {
 finish:
                 *(u_long128 *)pt = ABM_QUAD(v0);
-                lpamng->f11577 = 1;
+                lpamng->labelLayoutDirty = 1;
                 lpamng->active.update = lpamng->resume.update;
                 lpamng->resume.update = 0;
                 return;
@@ -707,7 +709,7 @@ finish:
         func_00258C48((float *)pt, lpamng->moveStart, v0, v2, lpamng->moveProgress);
     }
     pt->radius = (lpamng->targetRadius - lpamng->startRadius) * lpamng->moveProgress + lpamng->startRadius;
-    lpamng->f11577 = 1;
+    lpamng->labelLayoutDirty = 1;
     func_002622D0();
 }
 
@@ -740,7 +742,7 @@ void func_00262740(void)
                 p->radius = mng->targetRadius;
             }
         }
-        lpamng->f11577 = 1;
+        lpamng->labelLayoutDirty = 1;
         lpamng->active.update = lpamng->resume.update;
         lpamng->resume.update = 0;
     } else {
@@ -758,7 +760,7 @@ void func_00262740(void)
                 p->radius = t;
             }
         }
-        lpamng->f11577 = 1;
+        lpamng->labelLayoutDirty = 1;
     }
 }
 
@@ -1139,7 +1141,7 @@ void func_002636B8(AbmMenuWindow *chr, AbmMenuEntry *sub, int sel, int ok)
         p->nodeIndex = lpamng->moveOrigin;
         func_0025A0C8(lpamng->movingPlayer);
         func_002599C0(lpamng->movingPlayer);
-        lpamng->f11577 = 1;
+        lpamng->labelLayoutDirty = 1;
         func_002622D0();
         func_00261430(p->nodeIndex, 0.5f);
     }
@@ -1701,7 +1703,7 @@ void func_00264988(void)
     ABM_QUAD(lpamng->previousPosition) = ABM_QUAD(lpamng->position);
     lpamng->scale[0] = lpamng->scale[1] = lpamng->scale[2] = lpamng->scale[3] = 1.0f;
     func_002628F0();
-    lpamng->f11576 = 0x80;
+    lpamng->pulseScale = 0x80;
     lpamng->currentPlayer = func_0024ACF8();
     lpamng->input.previous = 0xFFFF;
     lpamng->f1156A = lpamng->f1156B = 1;
@@ -1758,7 +1760,7 @@ void func_00264B20(void)
             func_002599C0(i);
         }
     }
-    lpamng->f11577 = 1;
+    lpamng->labelLayoutDirty = 1;
     func_00259708(7, lpamng->points[lpamng->currentPlayer].nodeIndex, 2.0f, 0x80808080, 0x80808080, 0x80FFFFFF);
     func_00260F60();
     func_00259678();
@@ -1995,9 +1997,9 @@ after_25B160:
     lpamng->transform.parts.translation[1] = -lpamng->transform.parts.translation[1];
     lpamng->transform.parts.translation[2] = -lpamng->transform.parts.translation[2] + 512.0f;
     func_002DCE38(lpamng->m113D0, lpamng->m11390, lpamng->transform.matrix);
-    if (lpamng->f11577 != 0) {
+    if (lpamng->labelLayoutDirty != 0) {
         func_00259E98();
-        lpamng->f11577 = 0;
+        lpamng->labelLayoutDirty = 0;
     }
     lpamng->f1156A = 0;
 }

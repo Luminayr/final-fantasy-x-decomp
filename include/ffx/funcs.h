@@ -3121,10 +3121,10 @@ u8 *func_00257010(int a);
 void func_002576B8(int a, int b, int c, int d);
 void func_00257720(int a, int b, int c, int d);
 int abmap_check_getpanel(int ch, int i);
-void func_00257958(); /* DEBT(TYPE): forwards (a, b) to abmap_cheng_panel untouched; defined with (void) in c_257810.c */
+void func_00257958(int parameterId, int nodeIndex);
 void func_00257960(int a, int b);
 void func_002579A0(int ch, int i);
-void func_002579D0(); /* DEBT(TYPE): forwards its arguments untouched */
+void func_002579D0(int player, int nodeIndex);
 void abmap_snd_chg_panel0(void);
 void abmap_snd_chg_panel1(void);
 AbmSphereParam *func_00257E18(int a, u8 **out);
@@ -3284,8 +3284,8 @@ void func_00260A70(struct PppMngFull *slot);
 void func_00261288(void);
 void func_002613B8(int id, float step);
 void func_00261728(int a, int b);
-void func_00261C40(); /* DEBT(TYPE): asm reads (int a, int b); C callers c_257810.c:31 pass 0 */
-void abmap_cheng_panel(); /* DEBT(TYPE): asm reads (int a, int b); C callers c_257810.c:15 pass 0 */
+void func_00261C40(int player, int nodeIndex);
+void abmap_cheng_panel(int parameterId, int nodeIndex);
 struct AbmMenuWindow;
 void func_00262C90(struct AbmMenuWindow *w);
 void func_00262ED8(AbmMenuWindow *chr, AbmMenuEntry *sub, int sel, int ok);

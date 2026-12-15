@@ -316,68 +316,68 @@ int abmap_special_sphere_select_check(int a, int b, AbmNodeParam *o, int ch)
     return 0;
 }
 
-int abmap_para_get_special(int a, int b, int c)
+int abmap_para_get_special(int action, int nodeIndex, int player)
 {
     int i;
 
-    switch (a) {
+    switch (action) {
     case 1:
     case 2:
     case 3:
     case 4:
-        func_00257958(1, b);
+        func_00257958(1, nodeIndex);
         abmap_snd_chg_panel1();
         return 1;
     case 5:
-        func_00257958(0x19, b);
+        func_00257958(0x19, nodeIndex);
         abmap_snd_chg_panel0();
         return 1;
     case 6:
-        func_00257958(0x23, b);
+        func_00257958(0x23, nodeIndex);
         abmap_snd_chg_panel0();
         return 1;
     case 7:
-        func_00257958(0x24, b);
+        func_00257958(0x24, nodeIndex);
         abmap_snd_chg_panel0();
         return 1;
     case 12:
     case 13:
     case 14:
     case 15:
-        func_002579D0(c, b);
+        func_002579D0(player, nodeIndex);
         return 1;
     case 16:
-        func_00257958(5, b);
+        func_00257958(5, nodeIndex);
         abmap_snd_chg_panel0();
         return 1;
     case 17:
-        func_00257958(9, b);
+        func_00257958(9, nodeIndex);
         abmap_snd_chg_panel0();
         return 1;
     case 18:
-        func_00257958(0xD, b);
+        func_00257958(0xD, nodeIndex);
         abmap_snd_chg_panel0();
         return 1;
     case 19:
-        func_00257958(0x11, b);
+        func_00257958(0x11, nodeIndex);
         abmap_snd_chg_panel0();
         return 1;
     case 20:
-        func_00257958(0x15, b);
+        func_00257958(0x15, nodeIndex);
         abmap_snd_chg_panel0();
         return 1;
     case 21:
-        func_00257958(0x1D, b);
+        func_00257958(0x1D, nodeIndex);
         abmap_snd_chg_panel0();
         return 1;
     case 22:
-        func_00257958(0x21, b);
+        func_00257958(0x21, nodeIndex);
         abmap_snd_chg_panel0();
         return 1;
     case 23:
-        func_00257958(1, b);
+        func_00257958(1, nodeIndex);
         for (i = 0; i < 7; i++) {
-            func_002579A0(i, b);
+            func_002579A0(i, nodeIndex);
         }
         abmap_snd_chg_panel1();
         return 1;
@@ -386,7 +386,7 @@ int abmap_para_get_special(int a, int b, int c)
     case 10:
     case 11:
     case 24:
-        func_00257960(c, b);
+        func_00257960(player, nodeIndex);
         return 1;
     }
     return 0;
