@@ -45,7 +45,7 @@ void EMIT_JOINT(void)
     float heightLimit;
     float (*point)[4];
     /* DEBT(REG): Keep i in $21 across particle allocation calls. */
-    register s32 i __asm__("$21");
+    s32 i;
 
     GET_JOINT(-1, 0x11, 0, joint11);
     GET_JOINT(-1, 0x37, 0, joint37);

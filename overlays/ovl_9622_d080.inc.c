@@ -19,8 +19,8 @@ typedef struct {
 void func_01B0D0B8(ArgD0B8 *a)
 {
     OvlObj *v1 = a->obj;
+    float f0;
     float d = (float)a->w04;
-    register float f0 __asm__("$f0");
     u16 h08;
     u16 v0;
 

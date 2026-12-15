@@ -130,7 +130,7 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
     /* DEBT(ORDER): Keep vertices live across this point. */
     {
         /* DEBT(REG): Keep model in $20 for the assignment to mesh. */
-        register Mesh *model __asm__("$20") = mesh;
+        Mesh *model = mesh;
         /* DEBT(ORDER): Keep model live across this point. */
         __asm__("" : "+r"(model), "+r"(bank_index));
         mesh = model;
@@ -362,7 +362,6 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
                         out -= 10;
                     } else {
                         /* DEBT(ORDER): Require normal_ptr at this point to constrain instruction scheduling. */
-                        __asm__("" : : "r"(normal_ptr));
                         __asm__ volatile("vsub.xyz $vf31, $vf23, $vf22\n"
                                          "vsub.xyz $vf30, $vf24, $vf22\n"
                                          "vopmula.xyz ACC, $vf31, $vf30\n"

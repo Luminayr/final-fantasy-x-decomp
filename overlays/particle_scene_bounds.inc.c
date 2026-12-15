@@ -61,7 +61,6 @@ void BUILD_BOUNDS(void)
         float *dst;
         dst = m0[3];
         /* DEBT(ORDER): Materialize the translation address before transferring the scale. */
-        __asm__ volatile("" : "+r"(dst));
         __asm__ volatile("mfc1     %0, %1\n"
                          "lqc2     $vf1, 0(%2)\n"
                          "qmtc2    %0, $vf2\n"
