@@ -1886,13 +1886,23 @@ typedef struct W3Obj { /* returned by func_0019D0C0; 0xE8+ bytes */
     u8 enableE4;
 } W3Obj;
 
-typedef struct W3Sub90 {
-    u32 flags;
-    u8 pad04[2];
-    s16 h6;
-    u16 h8;
-    u8 padA[0xA];
-} W3Sub90; /* 0x14 */
+typedef struct R2AnimFrame {
+    u8 cell;
+    u8 time;
+    u16 h2;
+} R2AnimFrame;
+
+typedef struct R2Anim {
+    u32 flags;      /* bit0: stopped, bit1: backwards, 0xF00: end mode (0 loop, 0x100 hold) */
+    s16 time;       /* 4: ticks spent in the current frame */
+    s16 cur;        /* 6: current frame */
+    s32 n;          /* 8: frame count */
+    R2AnimFrame *frames; /* C */
+    W3Img *img;     /* 10 */
+    s32 speed;      /* 14: 0x100 = one tick per update */
+    s32 frac;       /* 18 */
+    u8 pad1C[4];
+} R2Anim; /* 0x20 */
 
 typedef struct W3Voice {
     u32 flags;
@@ -1906,7 +1916,8 @@ typedef struct W3Voice {
     int i28;
     int i2C;
     int i30;
-    u8 pad34[4];
+    u16 tbp0;
+    u16 cbp;
     u64 d38;
     u8 rgba[3];
     u8 b43;
@@ -1927,9 +1938,7 @@ typedef struct W3Voice {
     int i7C;
     int i80;
     u8 pad84[0xC];
-    W3Sub90 sub90;
-    int iA4;
-    u8 padA8[8];
+    R2Anim sub90;
     W3Blk subB0; /* handled by func_00198CA8 */
 } W3Voice; /* 0xC0 */
 
@@ -1950,7 +1959,9 @@ typedef struct W3Pool {
     void *buf14;     /* released by rcbgSceneFini */
     s16 numItems;  /* 0x18 */
     s16 curItem;   /* 0x1A */
-    void *items[18]; /* 0x1C, indexed by numItems; no code bounds the count, 18 is the span up to i64 (0x1C..0x64) */
+    void *items[16]; /* 0x1C..0x5C, indexed by numItems */
+    int i5C;       /* 0x5C */
+    int i60;       /* 0x60 */
     int i64;       /* 0x64, read by rcbgSceneLoad */
     u8 pad68[8];
     u8 blk70[0x10]; /* 0x70..0x9F: three 16-byte blocks read by rcbgSceneLoad */
@@ -1959,7 +1970,8 @@ typedef struct W3Pool {
     u8 padA0[0x10];
     int iB0;       /* 0xB0 */
     float fB4;
-    u8 padB8[8];
+    float fB8;
+    float fBC;
     float fC0;
     float fC4;
     int iC8;
@@ -1976,9 +1988,13 @@ typedef struct W3Pool {
     int iF4;
     int iF8;
     float fFC;
-    u8 pad100[0xC];
+    int i100;
+    int i104;
+    float f108;
     int i10C;
-    u8 pad110[0x10]; /* the object is 0x120 bytes (rcbgSceneInit) */
+    u32 w110;
+    void *pktCur;  /* 0x114 */
+    u8 pad118[8];  /* the object is 0x120 bytes (rcbgSceneInit) */
 } W3Pool;
 
 typedef struct W3Core {

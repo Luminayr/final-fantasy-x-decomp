@@ -254,7 +254,7 @@ void func_00199630(W3Pool *p, int a1, int a2)
     if ((p->flags & 1) == 0) {
         return;
     }
-    if (a2 != 0 && *(float *)&p->pad100[8] == 0.0f) {
+    if (a2 != 0 && p->f108 == 0.0f) {
         return;
     }
     ((u64 *)&tag)[0] = 0x60ULL;
@@ -286,7 +286,7 @@ void func_00199630(W3Pool *p, int a1, int a2)
 
             v = &voices[best];
             if (a2 != 0) {
-                if (*(float *)&p->pad100[8] > v->z) {
+                if (p->f108 > v->z) {
                     mode = 0;
                     doDraw = 0;
                 } else {
@@ -333,12 +333,12 @@ void func_001998D0(W3Pool *p)
             Ch_GetPos(chr, &v[0], &v[1], &v[2]);
             v[3] = 1.0f;
             func_002DCE08(v, D_003142A0, v);
-            *(float *)&p->pad100[8] = (v[2] / v[3]) * 0.1f;
+            p->f108 = (v[2] / v[3]) * 0.1f;
         } else {
-            *(float *)&p->pad100[8] = 98.0f;
+            p->f108 = 98.0f;
         }
     } else {
-        *(float *)&p->pad100[8] = 0.0f;
+        p->f108 = 0.0f;
     }
     core = W3_CORE();
     core->w10 = 0;

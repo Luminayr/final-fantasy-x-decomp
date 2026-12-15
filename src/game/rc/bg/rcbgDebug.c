@@ -493,7 +493,7 @@ void func_00191BF8(int idx)
     }
     v = &pool->voices[idx];
     rcCalcTex0Prm(v->i04, v->i08, &tw, &th, &tbw);
-    func_0019A1A0(((R2Anim *)&v->sub90)->img, 0);
+    func_0019A1A0(v->sub90.img, 0);
     func_00198CA8(&v->subB0, 0);
     func_0018FCE0(&pkt);
     func_0018FD88(&pkt, D_00303550);
@@ -577,13 +577,13 @@ void func_00191ED0(void *unused0, void *unused1)
     q->d.hi = 0x3F;
     q++;
     q->d.lo = SCE_GS_SET_TEX0(
-        *(s32 *)((u8 *)dbg + 0xAF0),
-        *(s32 *)((u8 *)dbg + 0xAF4),
-        psm.v[*(s32 *)((u8 *)dbg + 0xAF8)],
-        *(s32 *)((u8 *)dbg + 0xAFC),
-        *(s32 *)((u8 *)dbg + 0xB00),
+        dbg->wAF0,
+        dbg->wAF4,
+        psm.v[dbg->wAF8],
+        dbg->wAFC,
+        dbg->wB00,
         1, 0,
-        *(s32 *)((u8 *)dbg + 0xB04),
+        dbg->wB04,
         0, 0, 0, 1);
     q->d.hi = 0x6;
     q++;
@@ -598,22 +598,22 @@ void func_00191ED0(void *unused0, void *unused1)
     q++;
     sh = 0;
     sw = 0;
-    switch (*(s32 *)((u8 *)dbg + 0xB10)) {
+    switch (dbg->wB10) {
     case 0:
-        sw = *(s32 *)((u8 *)dbg + 0xB08) << 4;
-        sh = *(s32 *)((u8 *)dbg + 0xB0C) << 4;
+        sw = dbg->wB08 << 4;
+        sh = dbg->wB0C << 4;
         break;
     case 1:
-        sw = (*(s32 *)((u8 *)dbg + 0xB08) << 4) + (*(s32 *)((u8 *)dbg + 0xB08) << 3);
-        sh = (*(s32 *)((u8 *)dbg + 0xB0C) << 4) + (*(s32 *)((u8 *)dbg + 0xB0C) << 3);
+        sw = (dbg->wB08 << 4) + (dbg->wB08 << 3);
+        sh = (dbg->wB0C << 4) + (dbg->wB0C << 3);
         break;
     case 2:
-        sw = *(s32 *)((u8 *)dbg + 0xB08) << 5;
-        sh = *(s32 *)((u8 *)dbg + 0xB0C) << 5;
+        sw = dbg->wB08 << 5;
+        sh = dbg->wB0C << 5;
         break;
     }
-    w = *(s32 *)((u8 *)dbg + 0xB08);
-    h = *(s32 *)((u8 *)dbg + 0xB0C);
+    w = dbg->wB08;
+    h = dbg->wB0C;
     {
         int uw;
         int uh;
@@ -746,7 +746,7 @@ float rcbgSetProjectionMatrixSub(void *out, int a1, float fov, float *out_f, flo
             pool = 0;
         }
         if (pool != 0) {
-            flag = *(int *)&pool->pad100[4];
+            flag = pool->i104;
         }
     }
     t = func_002E8AB0(fov * 0.5f * (3.14159265f / 180.0f));
@@ -945,7 +945,7 @@ int rcbgIDLoad(void)
 void func_00192990(W3Voice *v)
 {
     func_002EF0D0(v, 0, 0xC0);
-    func_00190E38((R2Anim *)&v->sub90); /* DEBT(CAST): W3Voice.sub90 is the R2Anim block of t2.h */
+    func_00190E38(&v->sub90);
     func_00198870(&v->subB0);
     v->i2C = v->i30 = 0x100;
     v->d38 = 0x44;
@@ -954,22 +954,21 @@ void func_00192990(W3Voice *v)
 }
 
 void rcbgLayerFini(W3Voice *v) {
-    /* DEBT(TYPE): W3Voice.sub90 is really an R2Anim block */
-    if (((R2Anim *)&v->sub90)->img != 0) {
-        func_00199F18(((R2Anim *)&v->sub90)->img);
-        ((R2Anim *)&v->sub90)->img = 0;
+    if (v->sub90.img != 0) {
+        func_00199F18(v->sub90.img);
+        v->sub90.img = 0;
     }
     if (v->subB0.img != 0) {
         func_00199F18(v->subB0.img);
         v->subB0.img = 0;
     }
-    func_00190E70((R2Anim *)&v->sub90);
+    func_00190E70(&v->sub90);
     func_00198880(&v->subB0);
 }
 
 void func_00192A68(W3Voice *v)
 {
-    R2Anim *anim = (R2Anim *)&v->sub90; /* DEBT(CAST): W3Voice.sub90 is the R2Anim block of t2.h */
+    R2Anim *anim = &v->sub90;
     R2AnimFrame *fr;
 
     fr = func_00190F20(anim);
@@ -1016,15 +1015,15 @@ void func_00192BC0(W3Voice *v, int mode)
     W3Pool *pool;
     s8 *off;
 
-    if (g_pMainWork != 0 && *(void **)g_pMainWork != 0) {
-        register void *p __asm__("$5") = *(void **)g_pMainWork;
-        pool = *(W3Pool **)((u8 *)p + 8);
+    if (g_pMainWork != 0 && g_pMainWork->core != 0) {
+        register W3Core *p __asm__("$5") = g_pMainWork->core;
+        pool = p->pool;
     } else {
         pool = 0;
     }
-    off = (s8 *)func_00191088(&v->sub90);
-    rect[0] = (float)v->i0C - (float)(*(int *)((u8 *)pool + 0x5C)) * (float)v->i2C * (1.0f / 256.0f);
-    rect[1] = (float)v->i10 - (float)(*(int *)((u8 *)pool + 0x60)) * (float)v->i30 * (1.0f / 256.0f);
+    off = (s8 *)func_00191088((Q3Tab *)&v->sub90);
+    rect[0] = (float)v->i0C - (float)pool->i5C * (float)v->i2C * (1.0f / 256.0f);
+    rect[1] = (float)v->i10 - (float)pool->i60 * (float)v->i30 * (1.0f / 256.0f);
     rect[2] = (float)v->i04;
     rect[3] = (float)v->i08;
     rect[4] = (float)v->i24;
@@ -1035,7 +1034,7 @@ void func_00192BC0(W3Voice *v, int mode)
         rect[0] += (float)off[2];
         rect[1] += (float)off[3];
     }
-    if (*(int *)((u8 *)pool + 0x100) == 0) {
+    if (pool->i100 == 0) {
         rect[1] *= 2.0f;
         rect[3] *= 2.0f;
     }
@@ -1052,10 +1051,10 @@ void func_00192BC0(W3Voice *v, int mode)
     if (mode == 0) {
         func_00192E00(v, pool, rect);
     } else {
-        if (*(int *)((u8 *)v + 0x98) >= 2) {
-            rcbgTrxDraw(*(void **)((u8 *)v + 0xA0));
+        if (v->sub90.n >= 2) {
+            rcbgTrxDraw(v->sub90.img);
         }
-        rcbgTrxDraw(*(void **)((u8 *)v + 0xBC));
+        rcbgTrxDraw(v->subB0.img);
         func_00193110(v, pool, rect);
     }
 }
@@ -1085,15 +1084,15 @@ void func_00192E00(W3Voice *v, W3Pool *pool, float *rect)
     }
     b2 = (s32)flags >> 2;
     b5 = (s32)flags >> 5;
-    img1 = ((R2Anim *)&v->sub90)->img;
+    img1 = v->sub90.img;
     img2 = v->subB0.img;
     rcCalcTex0Prm(v->i04, v->i08, &tw, &th, &tbw);
     b5 &= 1;
-    *(u64 *)((u8 *)img1 + 0x18) = 0x13003C0000000000ULL | ((u64)tbw << 48);
-    *(u64 *)((u8 *)img2 + 0x18) = 0x00012E0000000000ULL;
+    img1->reg18 = 0x13003C0000000000ULL | ((u64)tbw << 48);
+    img2->reg18 = 0x00012E0000000000ULL;
     tex0 = SCE_GS_SET_TEX0(0x3C00, tbw, 0x13, tw, th, 1, 0, 0x2E00, 0, 0, 0, 1);
     b2 &= 1;
-    base = func_0019A1F8(img1, *(R2Qw **)((u8 *)pool + 0x114));
+    base = func_0019A1F8(img1, pool->pktCur);
     base = func_0019A1F8(img2, base);
     q = base + 1;
     minu = (int)rect[4];
@@ -1147,9 +1146,9 @@ void func_00192E00(W3Voice *v, W3Pool *pool, float *rect)
         q++;
     }
     if (b2 == 0) {
-        q = func_001933D0(q, rect, (float *)((u8 *)v + 0x14), *(float *)((u8 *)pool + 0xB4), *(float *)((u8 *)pool + 0xB8), *(float *)((u8 *)pool + 0xBC));
+        q = func_001933D0(q, rect, &v->f14, pool->fB4, pool->fB8, pool->fBC);
     } else {
-        q = func_00193728(q, rect, (float *)((u8 *)v + 0x14), *(float *)((u8 *)pool + 0xB4), *(float *)((u8 *)pool + 0xB8), *(float *)((u8 *)pool + 0xBC));
+        q = func_00193728(q, rect, &v->f14, pool->fB4, pool->fB8, pool->fBC);
     }
     q->d.lo = 0x8000 | ((u64)1 << 60);
     q->d.hi = 0;
@@ -1158,9 +1157,9 @@ void func_00192E00(W3Voice *v, W3Pool *pool, float *rect)
     base->w[0] = (((u32)((u8 *)q - (u8 *)base) >> 4) - 1) | 0x70000000;
     ch = func_002DB6D8(2);
     func_002F8660(0);
-    func_002DBA28(ch, *(void **)((u8 *)pool + 0x114));
+    func_002DBA28(ch, pool->pktCur);
     func_002DBF78(ch, 0, 0);
-    *(R2Qw **)((u8 *)pool + 0x114) = q;
+    pool->pktCur = q;
 }
 
 void func_00193110(W3Voice *v, W3Pool *pool, float *rect)
@@ -1182,17 +1181,17 @@ void func_00193110(W3Voice *v, W3Pool *pool, float *rect)
     }
     b2 = (s32)flags >> 2;
     b5 = (s32)flags >> 5;
-    rcCalcTex0Prm(*(s32 *)((u8 *)v + 4), *(s32 *)((u8 *)v + 8), &tw, &th, &tbw);
+    rcCalcTex0Prm(v->i04, v->i08, &tw, &th, &tbw);
     b5 &= 1;
-    tex0 = (u64)*(u16 *)((u8 *)v + 0x34)
+    tex0 = (u64)v->tbp0
         | ((u64)tbw << 14)
         | (0x1BULL << 20)
         | ((u64)tw << 26)
         | ((u64)th << 30)
         | (1ULL << 34)
-        | ((u64)*(u16 *)((u8 *)v + 0x36) << 37)
+        | ((u64)v->cbp << 37)
         | (1ULL << 61);
-    base = *(R2Qw **)((u8 *)pool + 0x114);
+    base = pool->pktCur;
     q = base + 1;
     q->d.lo = 7 | ((u64)1 << 60);
     q->d.hi = 0xE;
@@ -1236,9 +1235,9 @@ void func_00193110(W3Voice *v, W3Pool *pool, float *rect)
     q->d.hi = 0x47;
     q++;
     if (b2 == 0) {
-        q = func_001933D0(q, rect, (float *)((u8 *)v + 0x14), *(float *)((u8 *)pool + 0xB4), *(float *)((u8 *)pool + 0xB8), *(float *)((u8 *)pool + 0xBC));
+        q = func_001933D0(q, rect, &v->f14, pool->fB4, pool->fB8, pool->fBC);
     } else {
-        q = func_00193728(q, rect, (float *)((u8 *)v + 0x14), *(float *)((u8 *)pool + 0xB4), *(float *)((u8 *)pool + 0xB8), *(float *)((u8 *)pool + 0xBC));
+        q = func_00193728(q, rect, &v->f14, pool->fB4, pool->fB8, pool->fBC);
     }
     q = func_00192848(q);
     q->d.lo = 0x8000 | ((u64)1 << 60);
@@ -1247,8 +1246,8 @@ void func_00193110(W3Voice *v, W3Pool *pool, float *rect)
     *(u_long128 *)base = 0;
     qwc = (u32)((u8 *)q - (u8 *)base) >> 4;
     base->w[0] = qwc | 0x70000000;
-    func_002B2AD8(base, qwc, func_00192508(*(float *)((u8 *)v + 0x14)), 0);
-    *(R2Qw **)((u8 *)pool + 0x114) = q;
+    func_002B2AD8(base, qwc, func_00192508(v->f14), 0);
+    pool->pktCur = q;
 }
 
 R2Qw *func_001933D0(R2Qw *q, float *rect, float *zp, float ang, float sx, float sy)

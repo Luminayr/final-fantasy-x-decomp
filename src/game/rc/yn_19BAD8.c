@@ -297,7 +297,7 @@ int func_0019C280(int idx)
     ret = 0;
     if (idx < count) {
         voice = W3_GetPool()->voices + idx;
-        ret = ((G2Sub90 *)&voice->sub90)->n; /* DEBT(CAST): W3Sub90 in types.h has u16 h8 + pad at +8 instead of s32 */
+        ret = voice->sub90.n;
     }
     return ret;
 }
@@ -308,7 +308,7 @@ void func_0019C2E8(int idx, int v)
 
     if (idx < func_0019BC08()) {
         voice = W3_GetPool()->voices + idx;
-        voice->sub90.h6 = v;
+        voice->sub90.cur = v;
     }
 }
 
@@ -527,19 +527,19 @@ void func_0019C810(int idx, int val)
 
     if (idx < func_0019BC08()) {
         voice = W3_GetPool()->voices + idx;
-        voice->iA4 = val;
+        voice->sub90.speed = val;
     }
 }
 
 void func_0019C878(int idx)
 {
     W3Voice *voice;
-    W3Sub90 *sub;
+    R2Anim *sub;
 
     if (idx < func_0019BC08()) {
         voice = W3_GetPool()->voices + idx;
         sub = &voice->sub90;
-        sub->h6 = sub->h8 - 1;
+        sub->cur = (u16)sub->n - 1;
     }
 }
 

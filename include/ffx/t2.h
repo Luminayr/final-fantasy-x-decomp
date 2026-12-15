@@ -316,18 +316,6 @@ extern char D_0056D7F8[];
 #define R2_DBGWORK (*(struct R2DbgWork **)0x02000088)
 void func_00192990(W3Voice *v);
 /* frame-animation block at W3Voice+0x90 (0x20 bytes, cleared by func_00190E38) */
-typedef struct R2AnimFrame { u8 cell; u8 time; u16 h2; } R2AnimFrame;
-typedef struct R2Anim {
-    u32 flags;      /* bit0: stopped, bit1: backwards, 0xF00: end mode (0 loop, 0x100 hold) */
-    s16 time;       /* 4: ticks spent in the current frame */
-    s16 cur;        /* 6: current frame */
-    s32 n;          /* 8: frame count */
-    R2AnimFrame *frames; /* C */
-    W3Img *img;     /* 10 */
-    s32 speed;      /* 14: 0x100 = one tick per update */
-    s32 frac;       /* 18 */
-    u8 pad1C[4];
-} R2Anim;
 void rcbgAnimeSetDataCnt(R2Anim *a, int n);
 void func_00190E38(R2Anim *a);
 void func_00190E70(R2Anim *a);

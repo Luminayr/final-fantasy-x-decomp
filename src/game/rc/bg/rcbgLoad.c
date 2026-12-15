@@ -169,7 +169,7 @@ void func_001941A0(void *owner, W3Reader *r) {
 }
 
 void rcbgLayerLoad(W3Voice *v, W3Reader *r) {
-    R2Anim *anim = (R2Anim *)&v->sub90; /* DEBT(TYPE): W3Voice.sub90 is really this 0x20-byte block */
+    R2Anim *anim = &v->sub90;
     W3Blk *tex = &v->subB0;
     int n;
 
