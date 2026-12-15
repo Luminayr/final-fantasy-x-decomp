@@ -740,7 +740,7 @@ int func_00294188(Oef2SoundCue *o, int flags)
         }
     done:
     }
-    bank = o->bank;
+    bank = o->bankRef.bank;
     if ((s32)bank <= 0) {
         return 0;
     }

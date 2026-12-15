@@ -12,21 +12,6 @@ extern char D_00575C50[];
 void func_00120108(char *fmt, ...);
 void func_002EA328(s32 status) __attribute__((noreturn));
 
-typedef struct {
-    u8 type;
-    u8 pad[7];
-    union {
-        s32 i;
-        u32 u;
-        u16 h[2];
-    } p8;
-    union {
-        s32 i;
-        u32 u;
-        u16 h[2];
-    } pC;
-} Oef2Ent6;
-
 void op_oef2_set(void *a, void *b)
 {
     Oef2Hdr *dst = a;
@@ -96,35 +81,35 @@ void op_oef2_set(void *a, void *b)
         }
     }
     if (src->cnt[6] != 0) {
-        Oef2Ent6 *base;
-        Oef2Ent6 *ep;
+        Oef2SoundCue *base;
+        Oef2SoundCue *ep;
         sp = (u32 *)(src->off[6] + (u32)src);
-        ep = (Oef2Ent6 *)(dst->off[6] + (u32)dst);
+        ep = (Oef2SoundCue *)(dst->off[6] + (u32)dst);
         for (i = 0; i < src->cnt[6]; i++, sp++, ep++) {
             if (*sp != 0) {
-                s32 w8 = ep->p8.i;
-                if (w8 <= 0xFFFFF) {
-                    if (ep->type == 1) {
+                s32 bankOffset = ep->data.offset;
+                if (bankOffset <= 0xFFFFF) {
+                    if (ep->type == OEF2_CUE_SEP) {
                         u32 v = *sp + (u32)src;
-                        s32 wC = ep->pC.i;
-                        ep->p8.u = v;
-                        if (wC > 0) {
-                            ep->pC.u = v + w8;
+                        s32 bankRef = ep->bankRef.encoded;
+                        ep->data.address = v;
+                        if (bankRef > 0) {
+                            ep->bankRef.address = v + bankOffset;
                         }
                     } else {
-                        ep->p8.u = *sp + (u32)src;
+                        ep->data.address = *sp + (u32)src;
                     }
                 }
             }
         }
-        base = (Oef2Ent6 *)(dst->off[6] + (u32)dst);
+        base = (Oef2SoundCue *)(dst->off[6] + (u32)dst);
         ep = base;
         for (i = 0; i < src->cnt[6]; i++, ep++) {
-            if (ep->type == 1) {
-                s32 wC = ep->pC.i;
-                if (wC < 0 && wC != (s32)0x80000000) {
-                    /* DEBT(CAST): base[wC & 0xFF].pC swaps the addu operands */
-                    ep->pC.i = *(s32 *)((u8 *)base + ((wC & 0xFF) << 4) + 0xC);
+            if (ep->type == OEF2_CUE_SEP) {
+                s32 bankRef = ep->bankRef.encoded;
+                if (bankRef < 0 && bankRef != (s32)0x80000000) {
+                    /* DEBT(CAST): Direct cue indexing reverses the EE address operands. */
+                    ep->bankRef.encoded = ((Oef2SoundCue *)((u8 *)base + ((bankRef & 0xFF) << 4)))->bankRef.encoded;
                 }
             }
         }
@@ -182,11 +167,11 @@ void *op_oef2_a_get(Oef2Hdr *base, int b, int c)
         return 0;
     }
     case 6: {
-        Oef2Ent6 *p;
+        Oef2SoundCue *p;
         /* DEBT(REG): materialize the pointer threshold in v0 before the comparison. */
         register s32 lim __asm__("$2") = 0xFFFFF;
-        p = (Oef2Ent6 *)(base->off[6] + (u32)base) + idx;
-        if (p->p8.i <= lim) {
+        p = (Oef2SoundCue *)(base->off[6] + (u32)base) + idx;
+        if (p->data.offset <= lim) {
             p = 0;
         }
         return p;
@@ -238,7 +223,7 @@ void *op_oef2_obj_a_get(Oef2Hdr *resource, int table, int index)
     return oef2ObjectAt(offsets, index);
 }
 
-/* DEBT(CAST): raw OEF2 table offsets */
+/* DEBT(CAST): Byte offsets preserve the EE address calculation order for counts and pointer slots. */
 s32 op_oef2_a_set(Oef2Hdr *base_, s32 kind_, s32 idx, void *val)
 {
     Oef2Hdr *base = base_;
@@ -265,7 +250,7 @@ s32 op_oef2_a_set(Oef2Hdr *base_, s32 kind_, s32 idx, void *val)
         p = (u8 *)base + off2;
         /* DEBT(ORDER): Keep p live here to preserve the original instruction order. */
         __asm__("" : "+r"(p));
-        n2 = *(s16 *)(p + 0x40);
+        n2 = *(s16 *)(p + offsetof(Oef2Hdr, cnt));
         if (n2 != 0) {
             /* DEBT(REG): Keep the bounds result in v1 across the branch to the store. */
             register s32 ok __asm__("$3") = idx < ((n2 + 3) & 0xFC);
@@ -281,22 +266,19 @@ ret0:
     return ret;
 set: {
     /* DEBT(REG): Compute the table index in v0 before adding the header pointer. */
-    register u32 koff __asm__("$2") = kind << 2;
-    u32 ioff = idx << 2;
+    register u32 koff __asm__("$2") = kind * sizeof(base->off[0]);
+    u32 ioff = idx * sizeof(void *);
     /* DEBT(REG): Reuse a1 for the location of the relative table offset. */
-    register u8 *ap __asm__("$5") = (u8 *)base + koff;
+    register u32 *ap __asm__("$5") = (u32 *)((u8 *)base->off + koff);
     /* DEBT(REG): Build the destination address in a1 before storing the pointer. */
-    register u32 p __asm__("$5");
+    register void **p __asm__("$5");
     s32 one;
     /* DEBT(ORDER): Keep ap live here to preserve the original instruction order. */
-    __asm__ volatile("" : "+r"(ap), "+r"(p), "+r"(one));
-    p = *(u32 *)ap;
-    /* DEBT(ORDER): Keep p live here to preserve the original instruction order. */
+    __asm__ volatile("" : "+r"(ap));
+    p = (void **)(*ap + (u32)base);
     one = 1;
-    /* DEBT(ORDER): Keep one live here to preserve the original instruction order. */
-    p += (u32)base;
-    p += ioff;
-    *(void **)p = val;
+    p = (void **)((u8 *)p + ioff);
+    *p = val;
     return one;
 }
 }
@@ -399,19 +381,19 @@ void func_002B4D78(Oef2Hdr *old_base, Oef2Hdr *new_base)
         }
     }
     if (hdr->cnt[6] != 0) {
-        Oef2Ent6 *ep;
+        Oef2SoundCue *ep;
         sp = (u32 *)(new_base->off[6] + (u32)new_base);
-        ep = (Oef2Ent6 *)sp;
+        ep = (Oef2SoundCue *)sp;
         for (i = 0; i < hdr->cnt[6]; i++, sp++, ep++) {
             if (*sp != 0) {
-                if (ep->type == 1) {
-                    s32 wC = ep->pC.i;
-                    ep->p8.u += diff;
-                    if (wC > 0) {
-                        ep->pC.i = wC + diff;
+                if (ep->type == OEF2_CUE_SEP) {
+                    s32 bankRef = ep->bankRef.encoded;
+                    ep->data.address += diff;
+                    if (bankRef > 0) {
+                        ep->bankRef.encoded = bankRef + diff;
                     }
                 } else {
-                    ep->p8.u += diff;
+                    ep->data.address += diff;
                 }
             }
         }
