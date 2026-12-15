@@ -29,7 +29,7 @@ int func_002F0840(const char *string)
             MMI_OP3V("pand", diff, diff, block);
             MMI_OP3V("pand", diff, diff, quadSigns);
             MMI_OP3V("pcpyud", high, diff, quadOnes);
-            __asm__("" : "=r"(low) : "0"(diff)); /* DEBT(FAKE): Expose low from diff without emitting a move. */
+            low = (unsigned long)diff;
             found = high | low;
             if (!found) {
                 unsigned long lower;
@@ -46,7 +46,7 @@ int func_002F0840(const char *string)
                     MMI_OP3V("pand", next, next, inverse);
                     MMI_OP3V("pand", result, next, quadSigns);
                     MMI_OP3V("pcpyud", high, result, found);
-                    __asm__("" : "=r"(lower) : "0"(result)); /* DEBT(FAKE): Expose lower from result without emitting a move. */
+                    lower = (unsigned long)result;
                     mask = high | lower;
                 } while (!mask);
                 __asm__("" : "+r"(cursor)); /* DEBT(ORDER): Keep the cursor increment in the branch-likely delay slot. */
