@@ -111,7 +111,7 @@ void func_001008D8(Chr *chr)
         p->data = res = func_00100178(i, hdr->w10, hdr->h04);
         p->f14 = 1.0f;
         flag = FLAGS_BIT(chr, 21);
-        if (*(u16 *)((u8 *)res + 0x18) != 0) {
+        if (res->h18 != 0) {
             flag |= 1;
         }
         FLAGS_SET(chr, 21, flag);

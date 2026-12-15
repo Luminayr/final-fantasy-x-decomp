@@ -52,13 +52,6 @@ void func_00113978(void)
 }
 
 typedef struct {
-    u16 v;
-    u16 n;
-    u16 u;
-    u16 t;
-} EffectVtx;
-
-typedef struct {
     u8 b00;
     u8 b01;
     u16 h02;

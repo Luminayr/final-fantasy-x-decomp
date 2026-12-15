@@ -561,13 +561,12 @@ void func_00118CD8(void)
     }
 }
 
-extern s32 _sg_func_0010E028(s32 addr) __asm__("func_0010E028");
 
 void func_00118DE0(void)
 {
     GsDmaPkt *buffer;
 
-    buffer = (GsDmaPkt *)Sg_GetSpadPtr();
+    buffer = Sg_GetSpadPtr();
     if (D_0058044F != 0)
     {
         Sg_GsSetPacket(buffer);
@@ -581,13 +580,13 @@ void func_00118DE0(void)
         {
             func_00118CD8();
         }
-        _sg_func_0010E028((s32)Sg_GsEnd2());
+        func_0010E028(Sg_GsEnd2());
     }
 }
 
 void func_00118E70(void)
 {
-    Sg_GsSetPacket((GsDmaPkt *)Sg_GetSpadPtr());
+    Sg_GsSetPacket(Sg_GetSpadPtr());
     func_0011D800();
     if (D_00580450) {
         Sg_GsFRAME_16(0xD0, 0);
@@ -595,14 +594,14 @@ void func_00118E70(void)
     } else {
         func_00118CD8();
     }
-    _sg_func_0010E028((s32)Sg_GsEnd2());
+    func_0010E028(Sg_GsEnd2());
 }
 
 void func_00118EE0(void)
 {
     GsDmaPkt *buffer;
 
-    buffer = (GsDmaPkt *)Sg_GetSpadPtr();
+    buffer = Sg_GetSpadPtr();
     if (D_0058044E != 0)
     {
         Sg_GsSetPacket(buffer);
@@ -611,7 +610,7 @@ void func_00118EE0(void)
         Sg_GsZBUF(1);
         func_00118A80(0x80);
         Sg_GsZBUF(0);
-        _sg_func_0010E028((s32)Sg_GsEnd2());
+        func_0010E028(Sg_GsEnd2());
     }
 }
 
@@ -737,14 +736,14 @@ void Sg_DrawSetEnvironment(void)
     s32 sp18;
     s32 sp1C;
     s32 pad[4];
-    s32 temp_16;
+    GsDmaPkt *temp_16;
     s8 temp_16_2;
 
     temp_16 = Sg_GetSpadPtr();
     D_0058044D = MsGetScreenData(&sp10, &sp14, &sp18, &sp1C, &D_00580454);
     sp18 += 1;
     sp1C += 1;
-    Sg_GsSetPacket((GsDmaPkt *)temp_16);
+    Sg_GsSetPacket(temp_16);
     func_0011D800();
     temp_16_2 = D_0058044D;
     func_00118CD8();

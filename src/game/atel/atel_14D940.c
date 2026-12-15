@@ -359,7 +359,6 @@ extern int func_0013AAD8(void);
 extern int func_0015A550(void);
 extern int AtelGetTotalActorNumber2(void);
 extern int get_hdd_err(void);
-extern void SaveDataIsScreenClosed(s32);
 
 void func_0014E1D8(void)
 {

@@ -5,31 +5,35 @@
 #include "ffx/s0.h"
 #include "ffx/u0.h"
 
-/* DEBT(FAKE) */
+/* DEBT(FAKE): reproduce duplicate address materialization for the scratchpad globals. */
 s32 func_0010DE98(s32 a) {
+    /* DEBT(REG): retain the first address base in a2 across the argument store. */
     register s32 hi2 __asm__("$6") = 0x580000;
+    /* DEBT(REG): the second clear uses a separate base in a1. */
     register s32 hi5 __asm__("$5");
     D_0057EB38 = 0;
+    /* DEBT(ORDER): keep the argument store between the two base loads. */
     __asm__ volatile("" : "+r"(hi2) : : "$2", "memory");
     D_0057EB34 = a;
     hi5 = 0x580000;
+    /* DEBT(FAKE): prevent folding the duplicate base into the first. */
     __asm__("" : "+r"(hi5));
     *(s32 *)(hi2 - 0x14d0) = 0;
     *(s32 *)(hi5 - 0x14c4) = 0;
     return 0x70000000;
 }
 
-s32 Sg_GetSpadPtr(void)
+void *Sg_GetSpadPtr(void)
 {
-    return D_0057EB30 ? 0x70002000 : 0x70000000;
+    return (void *)(D_0057EB30 ? 0x70002000 : 0x70000000);
 }
 
-s32 func_0010DEE0(void)
+void *func_0010DEE0(void)
 {
-    return D_0057EB30 ? 0x70000000 : 0x70002000;
+    return (void *)(D_0057EB30 ? 0x70000000 : 0x70002000);
 }
 
-s32 func_0010DF00(void)
+void *func_0010DF00(void)
 {
     return Sg_GetSpadPtr();
 }
@@ -56,14 +60,14 @@ s32 func_0010DFF8(s32 a)
     return (a - (D_0057EB30 ? 0x70002000 : 0x70000000)) >> 4;
 }
 
-s32 func_0010E028(s32 addr)
+void *func_0010E028(void *addr)
 {
     s32 qwc;
     u32 bytes;
     u32 free_bytes;
 
     if (D_0057EB30 != 0) {
-        qwc = (addr - 0x70002000) >> 4;
+        qwc = ((s32)addr - 0x70002000) >> 4;
         if (qwc == 0) {
             return addr;
         }
@@ -88,9 +92,9 @@ s32 func_0010E028(s32 addr)
         __asm__ volatile("sync.l; sync.p");
         *(volatile u32 *)0x1000D000 = 0x100;
         D_0057EB30 = 0;
-        return 0x70000000;
+        return (void *)0x70000000;
     } else {
-        qwc = (addr - 0x70000000) >> 4;
+        qwc = ((s32)addr - 0x70000000) >> 4;
         if (qwc == 0) {
             return addr;
         }
@@ -115,19 +119,19 @@ s32 func_0010E028(s32 addr)
         __asm__ volatile("sync.l; sync.p");
         *(volatile u32 *)0x1000D000 = 0x100;
         D_0057EB30 = 1;
-        return 0x70002000;
+        return (void *)0x70002000;
     }
 }
 
-s32 func_0010E260(void)
+void *func_0010E260(void)
 {
     return Sg_GetSpadPtr();
 }
 
-s32 func_0010E280(s32 a)
+void *func_0010E280(void *addr)
 {
-    if (a) {
-        return func_0010E028(a);
+    if (addr) {
+        return func_0010E028(addr);
     }
     return Sg_GetSpadPtr();
 }
@@ -141,11 +145,11 @@ void func_0010E2B0(void)
 
 void func_0010E2D0(void)
 {
-    u64 *p = (u64 *)Sg_GetSpadPtr(); /* DEBT(TYPE): getter returns s32 */
+    u64 *p = Sg_GetSpadPtr();
 
     p[0] = 0xF0000000;
     p[1] = 0;
-    func_0010E028((int)(p + 2)); /* DEBT(TYPE) */
+    func_0010E028(p + 2);
     func_0010E2B0();
 }
 
@@ -158,9 +162,8 @@ void func_0010E308(void)
 extern char D_00569628[];
 void func_00120108(char *fmt, ...);
 extern u16 D_0057EB2C;
-extern struct { u16 x0; u16 x2; u16 x4; u16 x6; } *D_0057EB28;
-extern struct { u16 x0; u16 x2; u16 x4; u16 x6; } D_0057EB10[];
-void Ch_EffectPacketStorePoly(void *a, void *b, void *c, int d);
+extern EffectVtx *D_0057EB28;
+extern EffectVtx D_0057EB10[3];
 
 void Sg_MFIFOSync(void)
 {
@@ -189,10 +192,10 @@ void func_0010E430(u16 *p)
         return;
     }
     D_0057EB28 = &D_0057EB10[D_0057EB2C % 3];
-    D_0057EB28->x0 = (p[0] & 0x8000) ? p[-((p[0] & 0x7FFF) * 4) / 3] : p[0];
-    D_0057EB28->x2 = (p[1] & 0x8000) ? p[-((p[1] & 0x7FFF) * 4) / 3 - 1] : p[1];
-    D_0057EB28->x4 = p[2];
-    D_0057EB28->x6 = p[3];
+    D_0057EB28->v = (p[0] & 0x8000) ? p[-((p[0] & 0x7FFF) * 4) / 3] : p[0];
+    D_0057EB28->n = (p[1] & 0x8000) ? p[-((p[1] & 0x7FFF) * 4) / 3 - 1] : p[1];
+    D_0057EB28->u = p[2];
+    D_0057EB28->t = p[3];
     if (D_0057EB2C >= 2) {
         if (D_0057EB2C & 1) {
             Ch_EffectPacketStorePoly(&D_0057EB10[(D_0057EB2C - 2) % 3], &D_0057EB10[(D_0057EB2C - 1) % 3], D_0057EB28, 3);
@@ -203,89 +206,61 @@ void func_0010E430(u16 *p)
     D_0057EB2C++;
 }
 
-typedef struct {
-    u16 x0;
-    u16 x2;
-    u16 x4;
-    u16 x6;
-} EffVtx;
+/* DEBT(CAST): the triangle list omits the unused count passed by the strip path. */
+typedef int (*StoreTriangle)(EffectVtx *, EffectVtx *, EffectVtx *);
 
-typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
-    u8 f3;
-    u16 f4;
-    u16 f6;
-    void *f8;
-} EffSub;
-
-typedef struct {
-    u8 pad0[6];
-    u16 count;
-    u8 pad8[8];
-    EffSub *subs;
-} EffHdr;
-
-typedef struct {
-    EffHdr *hdr;
-    void *p4;
-    void *p8;
-} EffArg;
-
-void Ch_EffectPacketCreateMain(ChrEnt *arg_p)
+void Ch_EffectPacketCreateMain(ChrEnt *arg)
 {
-    EffArg *arg = (EffArg *)arg_p;
     u8 prev[3];
-    EffVtx tri[3];
-    EffHdr *hdr;
+    EffectVtx tri[3];
+    ChrSlotData *hdr;
     s32 cur_mode;
     s32 prev_mode;
-    EffSub *sub;
+    ChrModelPart *sub;
     s32 i;
     s32 j;
     u16 *p;
 
-    hdr = arg->hdr;
+    hdr = arg->data;
     prev_mode = -1;
     cur_mode = 0;
-    sub = hdr->subs;
+    sub = hdr->parts;
     prev[1] = 0xFF;
     prev[2] = 0xFF;
     prev[0] = 0xFF;
-    ((int (*)(void *, void *))func_00123878)(arg->p8, arg->p4);
-    for (i = 0; i < hdr->count; i++, sub++) {
-        if (prev[1] != sub->f1) {
-            prev[1] = sub->f1;
+    func_00123878(arg->positions, arg->normals);
+    for (i = 0; i < hdr->partCount; i++, sub++) {
+        if (prev[1] != sub->material) {
+            prev[1] = sub->material;
             prev_mode = -1;
-            func_00113948(sub->f1);
+            func_00113948(sub->material);
         }
-        if (prev[2] != sub->f2) {
-            prev[2] = sub->f2;
+        if (prev[2] != sub->texture) {
+            prev[2] = sub->texture;
             prev_mode = -1;
-            func_00113938(sub->f2);
+            func_00113938(sub->texture);
         }
-        if (prev[0] != sub->f0) {
-            prev[0] = sub->f0;
-            func_00113968(sub->f0);
-            cur_mode = (sub->f0 >> 2) & 1;
+        if (prev[0] != sub->flags) {
+            prev[0] = sub->flags;
+            func_00113968(sub->flags);
+            cur_mode = (sub->flags >> 2) & 1;
         }
         if (prev_mode != cur_mode) {
             func_00113958(cur_mode);
-            __asm__ volatile("" : : : "memory");
+            __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): separate packet mode switch from cached mode update. */
             prev_mode = cur_mode;
-            __asm__ volatile("" : : : "memory");
+            __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): keep the next reload after the cached mode update. */
         }
         j = 0;
-        if (sub->f0 & 1) {
-            u8 *s = (u8 *)sub->f8;
+        if (sub->flags & 1) {
+            ChrStripBlock *s = (ChrStripBlock *)sub->data;
 
-            for (; j < sub->f4; j++) {
-                u8 *cnts = s + 4;
+            for (; j < sub->count; j++) {
+                u8 *cnts = s->lengths;
                 s32 k;
 
-                p = (u16 *)(s + s[1]);
-                for (k = 0; k < s[2]; k++) {
+                p = (u16 *)((u8 *)s + s->vertexOffset);
+                for (k = 0; k < s->stripCount; k++) {
                     s32 m;
 
                     func_0010E430(0);
@@ -294,27 +269,27 @@ void Ch_EffectPacketCreateMain(ChrEnt *arg_p)
                         p += 4;
                     }
                 }
-                s += s[0] * 16;
+                s = (ChrStripBlock *)((u8 *)s + s->quadwords * 16);
             }
         } else {
-            p = (u16 *)sub->f8;
-            for (; j < (s32)((u32)sub->f4 / 3); j++) {
-                tri[0].x0 = (p[0] & 0x8000) ? p[-((p[0] & 0x7FFF) * 4) / 3] : p[0];
-                tri[0].x2 = (p[1] & 0x8000) ? p[-((p[1] & 0x7FFF) * 4) / 3 - 1] : p[1];
-                tri[0].x4 = p[2];
-                tri[0].x6 = p[3];
+            p = (u16 *)sub->data;
+            for (; j < (s32)((u32)sub->count / 3); j++) {
+                tri[0].v = (p[0] & 0x8000) ? p[-((p[0] & 0x7FFF) * 4) / 3] : p[0];
+                tri[0].n = (p[1] & 0x8000) ? p[-((p[1] & 0x7FFF) * 4) / 3 - 1] : p[1];
+                tri[0].u = p[2];
+                tri[0].t = p[3];
                 p += 4;
-                tri[1].x0 = (p[0] & 0x8000) ? p[-((p[0] & 0x7FFF) * 4) / 3] : p[0];
-                tri[1].x2 = (p[1] & 0x8000) ? p[-((p[1] & 0x7FFF) * 4) / 3 - 1] : p[1];
-                tri[1].x4 = p[2];
-                tri[1].x6 = p[3];
+                tri[1].v = (p[0] & 0x8000) ? p[-((p[0] & 0x7FFF) * 4) / 3] : p[0];
+                tri[1].n = (p[1] & 0x8000) ? p[-((p[1] & 0x7FFF) * 4) / 3 - 1] : p[1];
+                tri[1].u = p[2];
+                tri[1].t = p[3];
                 p += 4;
-                tri[2].x0 = (p[0] & 0x8000) ? p[-((p[0] & 0x7FFF) * 4) / 3] : p[0];
-                tri[2].x2 = (p[1] & 0x8000) ? p[-((p[1] & 0x7FFF) * 4) / 3 - 1] : p[1];
-                tri[2].x4 = p[2];
-                tri[2].x6 = p[3];
+                tri[2].v = (p[0] & 0x8000) ? p[-((p[0] & 0x7FFF) * 4) / 3] : p[0];
+                tri[2].n = (p[1] & 0x8000) ? p[-((p[1] & 0x7FFF) * 4) / 3 - 1] : p[1];
+                tri[2].u = p[2];
+                tri[2].t = p[3];
                 p += 4;
-                ((int (*)(void *, void *, void *))Ch_EffectPacketStorePoly)(&tri[0], &tri[1], &tri[2]);
+                ((StoreTriangle)Ch_EffectPacketStorePoly)(&tri[0], &tri[1], &tri[2]);
             }
         }
     }

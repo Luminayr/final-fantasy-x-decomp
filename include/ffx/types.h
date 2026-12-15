@@ -677,7 +677,10 @@ struct Chr {
     ChrSlot * slots;
     void *p324;
     FloatTween tweens[CHR_TWEEN_COUNT];
-    u8 pad37C[0x88];
+    u8 pad37C[4];
+    float lightColors[4][4];
+    float lightDirections[4][4];
+    u8 pad400[4];
     s32 w404;
     u8 pad408[0x9];
     s8 neckMode;
@@ -777,7 +780,39 @@ struct Chr {
 
 typedef struct { s8 b0; s8 kind; s16 off; } RegEntry; /* DEBT(NAME): guessed 4-byte table record, only .off known */
 
-typedef struct { u16 h0; u8 pad2[2]; s32 w4; } ChrSlotData;
+typedef struct EffectVtx {
+    u16 v, n; /* position and normal indices */
+    u16 u, t;
+} EffectVtx;
+
+typedef struct ChrStripBlock {
+    u8 quadwords;
+    u8 vertexOffset;
+    u8 stripCount;
+    u8 vertexCount;
+    u8 lengths[0];
+} ChrStripBlock;
+
+typedef struct ChrModelPart {
+    u8 flags;
+    u8 material;
+    u8 texture;
+    u8 b3;
+    u16 count; /* strip blocks or individual vertices */
+    u16 h6;
+    u8 *data;
+} ChrModelPart;
+
+typedef struct ChrSlotData {
+    u16 boneIndex;
+    u16 h2;
+    u16 vertexCount;
+    u16 partCount;
+    u8 pad08[8];
+    ChrModelPart *parts;
+    u8 pad14[4];
+    u16 h18;
+} ChrSlotData;
 
 struct ChrEnt { /* size 0x30 */
     ChrSlotData *data;
@@ -828,17 +863,15 @@ typedef struct Handle { /* size 0x10 */
     void *payload;
 } Handle; /* DEBT(NAME): resource handle record, guessed from func_001111xx users */
 
-typedef struct {
-    /* 0x00 */ float x, y, z;
-    /* 0x0C */ u8 pad0C[4];
-    /* 0x10 */ float color[3]; /* DEBT(NAME): normalized RGB from func_0010D818. */
-    /* 0x1C */ u8 pad1C[4];
-    /* 0x20 */ float f20;
-    /* 0x24 */ float f24;
-    /* 0x28 */ s8 flag;
-    /* 0x29 */ s8 flag2;
-    /* 0x2A */ u8 pad2A[6];
-} TblEntry30; /* size 0x30 */
+typedef struct SgPointLight {
+    float x, y, z, positionW;
+    float color[3], colorW;
+    float radius;
+    float attenuation;
+    s8 enabled;
+    s8 light;
+    u8 pad2A[6];
+} SgPointLight; /* size 0x30 */
 
 
 /* ======== types from the 0x127880-0x13xxxx field-script opcode handlers (w1) ======== */

@@ -118,7 +118,7 @@ int func_00175270(YiRenderBCB *s)
     SYNC();
     SYNC_P();
     i = 0;
-    dst = (u_long128 *)func_0010E260();
+    dst = func_0010E260();
     src = s->pBCB30;
     while (i < s->wBCB3C) {
         n = s->wBCB3C - i;
@@ -129,7 +129,7 @@ int func_00175270(YiRenderBCB *s)
         for (j = 0; j < n; j++) {
             *dst++ = *src++;
         }
-        dst = (u_long128 *)func_0010E280((s32)dst);
+        dst = func_0010E280(dst);
     }
 }
 

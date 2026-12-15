@@ -392,14 +392,14 @@ void func_0010B7A8(Chr *chr, s32 i, void *dst)
     if (dst) {
         ChrSlotData *d = chr->ents[i].data;
 
-        func_002DCE38(dst, chr->rootBone.matrix10, chr->slots[d->h0].u90);
+        func_002DCE38(dst, chr->rootBone.matrix10, chr->slots[d->boneIndex].u90);
     }
 }
 
 void *Ch_ModelGetBaseMatrix(Chr *chr, s32 i, void *dst)
 {
     ChrSlotData *d = chr->ents[i].data;
-    u8 *p = chr->slots[d->h0].u90;
+    u8 *p = chr->slots[d->boneIndex].u90;
 
     if (dst) {
         func_002DD0C0(dst, p);
@@ -422,7 +422,7 @@ void Ch_ModelCreateEffectPacket(Chr *chr, s32 index, s32 value)
     ChrEnt *entry;
 
     entry = &chr->ents[index];
-    CALL_func_00123878_INT((s32)entry->positions, (s32)entry->normals);
+    func_00123878(entry->positions, entry->normals);
     D_003036A8 = D_0057EA08 ? chr->textureLinks : 0;
     func_0010B6D0(chr);
     Ch_EffectPacketSetPtr(value);
@@ -714,11 +714,6 @@ Pkt16 *func_0010BE38(Chr *chr, Pkt16 *pkt)
     return pkt;
 }
 
-typedef struct {
-    u16 h0;
-    u16 h2;
-    u16 h4;
-} ChrSlotDataH4;
 
 void func_0010BFA0(Chr *chr)
 {
@@ -728,7 +723,7 @@ void func_0010BFA0(Chr *chr)
     for (i = 0; i < chr->hdr->h06; i++) {
         ChrEnt *e = &chr->ents[i];
 
-        for (j = 0; j < ((ChrSlotDataH4 *)e->data)->h4; j++) {
+        for (j = 0; j < e->data->vertexCount; j++) {
             float y = e->positions[j].y;
 
             max_y = (max_y < y) ? y : max_y;
@@ -904,8 +899,7 @@ void Sg_CalcViewClipMatrix(void *, u64);
 void func_001201B0(float *, float, float);
 void func_002DD718(float *out, float *p, float x, float y, float z, int flag);
 struct QwPkt;
-struct Vu1Arg;
-struct QwPkt *Ch_CreateVu1Packet(struct Vu1Arg *arg);
+struct QwPkt *Ch_CreateVu1Packet(ChrEnt *arg);
 
 void func_0010C278(Chr *chr)
 {
@@ -1001,7 +995,7 @@ void func_0010C278(Chr *chr)
                 func_002DCE38(D_00303820, D_0057EA10, mat40);
                 func_002DCE38(D_003037E0, mat140, mat40);
             }
-            Ch_CreateVu1Packet((struct Vu1Arg *)ent);
+            Ch_CreateVu1Packet(ent);
         }
     }
 }
@@ -1080,7 +1074,7 @@ void func_0010C798(s32 use_spad)
     s32 qwc;
 
     if (use_spad != 0) {
-        base = (DmaQword *)Sg_GetSpadPtr();
+        base = Sg_GetSpadPtr();
         pkt = base + 5;
     } else {
         base = Sg_PacketGetPtr();
@@ -1136,7 +1130,7 @@ void func_0010C798(s32 use_spad)
             base++;
             base->q.q0 = 0x51001;
             base->q.q8 = 0x48;
-            func_0010E028((s32)pkt);
+            func_0010E028(pkt);
         }
     } else {
         if (qwc >= 5) {
@@ -1295,11 +1289,11 @@ void func_0010CA88(void)
         *treg = 0;
         timer = *treg;
     }
-    pkt = func_0010F060((void *)Sg_GetSpadPtr());
+    pkt = func_0010F060(Sg_GetSpadPtr());
     if (sum != 0 || D_003036A6 != 0) {
         pkt = func_00117700(pkt);
     }
-    func_0010E028((s32)pkt);
+    func_0010E028(pkt);
     {
         register s32 _s1 __asm__("$17");
         __asm__("" : "=r"(_s1));
@@ -1313,12 +1307,12 @@ void func_0010CA88(void)
     }
 
     for (; p != 0; p = *(Chr **)((u8 *)p + 8)) {
-        pkt = func_0010B978((s32)p, (R0Pkt *)Sg_GetSpadPtr());
+        pkt = func_0010B978((s32)p, Sg_GetSpadPtr());
         pkt = func_0010BA90(p, (Pkt16 *)pkt);
         if ((s32)((u64)p->flags.raw >> 39) & 1) {
             pkt = func_0010BE38(p, (Pkt16 *)pkt);
         }
-        pkt = (void *)func_0010E028((s32)pkt);
+        pkt = func_0010E028(pkt);
         func_0010F9E0(0);
         ((void (*)(Chr *, void *))func_0010C278)(p, pkt);
     }

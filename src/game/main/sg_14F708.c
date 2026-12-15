@@ -231,14 +231,14 @@ int func_0014FE78(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 
 int func_0014FF28(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
-    int v1;
-    int v2;
-    int v3;
+    float *z;
+    float *y;
+    float *x;
 
-    v1 = AtelPopStackInteger(a, ctx);
-    v2 = AtelPopStackInteger(a, ctx);
-    v3 = AtelPopStackInteger(a, ctx);
-    Sg_PLightGetPos(AtelPopStackInteger(a, ctx), v3, v2, v1);
+    z = (float *)AtelPopStackInteger(a, ctx);
+    y = (float *)AtelPopStackInteger(a, ctx);
+    x = (float *)AtelPopStackInteger(a, ctx);
+    Sg_PLightGetPos(AtelPopStackInteger(a, ctx), x, y, z);
     return 0;
 }
 
@@ -257,14 +257,14 @@ int func_0014FFC0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 
 int func_00150058(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
-    int v1;
-    int v2;
-    int v3;
+    s32 *blue;
+    s32 *green;
+    s32 *red;
 
-    v1 = AtelPopStackInteger(a, ctx);
-    v2 = AtelPopStackInteger(a, ctx);
-    v3 = AtelPopStackInteger(a, ctx);
-    Sg_PLightGetColor(AtelPopStackInteger(a, ctx), (s32 *)v3, (s32 *)v2, (s32 *)v1);
+    blue = (s32 *)AtelPopStackInteger(a, ctx);
+    green = (s32 *)AtelPopStackInteger(a, ctx);
+    red = (s32 *)AtelPopStackInteger(a, ctx);
+    Sg_PLightGetColor(AtelPopStackInteger(a, ctx), red, green, blue);
     return 0;
 }
 

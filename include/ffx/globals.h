@@ -234,7 +234,7 @@ extern u8 D_0057EAEC;
 extern u8 D_0057EAED;
 extern u8 D_0057EAEE;
 extern s8 D_0057EAF8;
-extern TblEntry30 *D_0057EAFC; /* entry array */
+extern SgPointLight *D_0057EAFC; /* entry array */
 extern s32 D_0057EB00; /* entry count */
 extern s32 D_0057EB30;
 extern s32 D_0057EB34;

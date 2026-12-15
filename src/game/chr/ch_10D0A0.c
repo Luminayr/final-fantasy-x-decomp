@@ -237,7 +237,7 @@ zero:
     return p[0xD2];
 }
 
-TblEntry30 **Sg_PLightGetPtr(void)
+SgPointLight **Sg_PLightGetPtr(void)
 {
     return &D_0057EAFC;
 }

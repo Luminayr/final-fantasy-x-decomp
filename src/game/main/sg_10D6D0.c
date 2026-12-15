@@ -1,11 +1,9 @@
 /* tu_011 0x10d6d0-0x10de98: medium; ~Sg (config/tu_map.tsv) */
-#define Sg_PLightGetColor _hdr_Sg_PLightGetColor
 #include "common.h"
 #include "ffx/q0.h"
 #include "ffx/r0.h"
 #include "ffx/s0.h"
 #include "ffx/u0.h"
-#undef Sg_PLightGetColor
 
 void func_0010D6D0(void)
 {
@@ -28,31 +26,23 @@ void func_0010D720(void)
 
 extern char D_00569620[];
 
-typedef struct PLightEntry {
-    float x, y, z, f0C;
-    float color[3], f1C;
-    float f20, f24;
-    s8 flag, flag2;
-    u8 pad2A[6];
-} PLightEntry;
-
 void Sg_PLightAllocate(s32 n)
 {
     s32 i;
 
     func_0010D720();
-    D_0057EAFC = user_malloc(n * sizeof(PLightEntry), 6, D_00569620, 0x56F);
+    D_0057EAFC = user_malloc(n * sizeof(SgPointLight), 6, D_00569620, 0x56F);
     D_0057EB00 = n;
     for (i = 0; i < n; i++) {
-        ((PLightEntry *)&D_0057EAFC[i])->flag = 0;
-        ((PLightEntry *)&D_0057EAFC[i])->f0C = 1.0f;
-        ((PLightEntry *)&D_0057EAFC[i])->f1C = 1.0f;
+        D_0057EAFC[i].enabled = 0;
+        D_0057EAFC[i].positionW = 1.0f;
+        D_0057EAFC[i].colorW = 1.0f;
     }
 }
 
 void func_0010D7C8(s32 idx, s32 mask, float x, float y, float z)
 {
-    TblEntry30 *e = &D_0057EAFC[idx];
+    SgPointLight *e = &D_0057EAFC[idx];
 
     if (D_0057EB00 >= idx) {
         if (mask & 1) {
@@ -69,7 +59,7 @@ void func_0010D7C8(s32 idx, s32 mask, float x, float y, float z)
 
 void func_0010D818(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 {
-    TblEntry30 *entry;
+    SgPointLight *entry;
     s32 outside;
 
     /* DEBT(ORDER): resolve entry before reading the independent limit. */
@@ -86,7 +76,7 @@ void func_0010D818(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 
 void Sg_PLightGetPos(s32 idx, float *x, float *y, float *z)
 {
-    TblEntry30 *e = &D_0057EAFC[idx];
+    SgPointLight *e = &D_0057EAFC[idx];
 
     if (D_0057EB00 >= idx) {
         if (x) {
@@ -102,7 +92,7 @@ void Sg_PLightGetPos(s32 idx, float *x, float *y, float *z)
 }
 
 void Sg_PLightGetColor(s32 arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
-    TblEntry30 *temp_10;
+    SgPointLight *temp_10;
 
     temp_10 = &D_0057EAFC[arg0];
     if (D_0057EB00 >= arg0) {
@@ -120,7 +110,7 @@ void Sg_PLightGetColor(s32 arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
 
 void Sg_PLightSetEnable(s32 idx, s32 flag) {
     if (D_0057EB00 >= idx) {
-        D_0057EAFC[idx].flag = flag;
+        D_0057EAFC[idx].enabled = flag;
     }
 }
 
@@ -129,13 +119,13 @@ s32 func_0010D9C0(s32 idx)
     if (D_0057EB00 < idx) {
         return 0;
     }
-    return D_0057EAFC[idx].flag;
+    return D_0057EAFC[idx].enabled;
 }
 
 void func_0010D9F8(s32 idx, float v)
 {
     if (D_0057EB00 >= idx) {
-        D_0057EAFC[idx].f20 = v;
+        D_0057EAFC[idx].radius = v;
     }
 }
 
@@ -144,13 +134,13 @@ float Sg_PLightGetRadius(s32 idx)
     if (D_0057EB00 < idx) {
         return 0.0f;
     }
-    return D_0057EAFC[idx].f20;
+    return D_0057EAFC[idx].radius;
 }
 
 void Sg_PLightSetAttenuation(s32 idx, float v)
 {
     if (D_0057EB00 >= idx) {
-        D_0057EAFC[idx].f24 = v;
+        D_0057EAFC[idx].attenuation = v;
     }
 }
 
@@ -159,13 +149,13 @@ float Sg_PLightGetAttenuation(s32 idx)
     if (D_0057EB00 < idx) {
         return 0.0f;
     }
-    return D_0057EAFC[idx].f24;
+    return D_0057EAFC[idx].attenuation;
 }
 
 void func_0010DAE8(s32 idx, s32 v)
 {
     if (D_0057EB00 >= idx) {
-        D_0057EAFC[idx].flag2 = v;
+        D_0057EAFC[idx].light = v;
     }
 }
 
@@ -174,7 +164,7 @@ s32 Sg_PLightGetLight(s32 idx)
     if (D_0057EB00 < idx) {
         return 0;
     }
-    return D_0057EAFC[idx].flag2;
+    return D_0057EAFC[idx].light;
 }
 
 void Sg_PLightDefine(s32 idx, float x, float y, float z, float w, s32 a, s32 b, s32 c, s32 d)
@@ -210,18 +200,18 @@ double func_002E8E60(double, double);
 
 void func_0010DC60(Chr *chr)
 {
-    PLightEntry *pl = (PLightEntry *)D_0057EAFC;
-    u8 *p = (u8 *)chr;
+    SgPointLight *pl = D_0057EAFC;
+    Chr *row = chr;
     s32 i;
 
-    for (i = 0; i < 4; i++, p += 0x10) {
-        *(float *)(p + 0x380) = *(float *)(p + 0x384) = *(float *)(p + 0x388) = 0.0f;
-        *(float *)(p + 0x38C) = 1.0f;
-        *(float *)(p + 0x3C0) = *(float *)(p + 0x3C4) = *(float *)(p + 0x3C8) = 0.0f;
-        *(float *)(p + 0x3CC) = 1.0f;
+    for (i = 0; i < 4; i++, row = (Chr *)((u8 *)row + sizeof(chr->lightColors[0]))) {
+        row->lightColors[0][0] = row->lightColors[0][1] = row->lightColors[0][2] = 0.0f;
+        row->lightColors[0][3] = 1.0f;
+        row->lightDirections[0][0] = row->lightDirections[0][1] = row->lightDirections[0][2] = 0.0f;
+        row->lightDirections[0][3] = 1.0f;
     }
     for (i = 0; i < D_0057EB00; i++, pl++) {
-        if (pl->flag != 0) {
+        if (pl->enabled != 0) {
             float v[4];
             float d;
             float att;
@@ -229,22 +219,22 @@ void func_0010DC60(Chr *chr)
             float *c;
             float *dr;
 
-            v[0] = *(float *)((u8 *)chr + 0x6D0) - pl->x;
-            v[1] = *(float *)((u8 *)chr + 0x6D4) - pl->y;
-            v[2] = *(float *)((u8 *)chr + 0x6D8) - pl->z;
+            v[0] = chr->v6D0.value.x - pl->x;
+            v[1] = chr->v6D0.value.y - pl->y;
+            v[2] = chr->v6D0.value.z - pl->z;
             d = sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
-            att = pl->f20 - d;
+            att = pl->radius - d;
             if (att < 0.0f) {
                 continue;
             }
-            if (pl->f24 != 0.0f) {
-                att = (float)(1.0 - func_002E8E60((double)(1.0f - att / pl->f20), (double)pl->f24));
+            if (pl->attenuation != 0.0f) {
+                att = (float)(1.0 - func_002E8E60((double)(1.0f - att / pl->radius), (double)pl->attenuation));
             } else {
                 att = 1.0f;
             }
-            idx = pl->flag2;
-            c = (float *)((u8 *)chr + 0x380 + idx * 16);
-            dr = (float *)((u8 *)chr + 0x3C0 + idx * 16);
+            idx = pl->light;
+            c = chr->lightColors[idx];
+            dr = chr->lightDirections[idx];
             c[0] += pl->color[0] * att;
             c[1] += pl->color[1] * att;
             c[2] += pl->color[2] * att;

@@ -59,7 +59,6 @@ void func_0014E068(void);
 void func_0014E028(void);
 void func_0014DCB8(int v);
 void func_0014DC70(int v);
-void SaveDataIsScreenClosed(s32 v);
 
 
 

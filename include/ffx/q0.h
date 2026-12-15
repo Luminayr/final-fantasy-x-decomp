@@ -212,9 +212,10 @@ extern char D_005699E8[], D_005699F0[];
 extern s32 D_003038F8;
 extern s32 D_005808B0;
 
-void func_00123878(s32 a, s32 b);
-/* DEBT(TYPE): this caller used the legacy implicit-int helper view; result unused. */
-#define CALL_func_00123878_INT ((int (*)(s32, s32))func_00123878)
+/* DEBT(TYPE): callers assume an integer result for register allocation.
+ * The assembly routine stores both addresses and leaves v0 unspecified. */
+int func_00123878(Vec4 *positions, Vec4 *normals);
+void Ch_EffectPacketStorePoly(EffectVtx *a, EffectVtx *b, EffectVtx *c, int count);
 
 void func_00112100(Chr *chr, int mode);
 
