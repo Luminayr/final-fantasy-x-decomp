@@ -5343,7 +5343,8 @@ typedef struct OppAnimList {
     AnimWork entries[0];
 } OppAnimList;
 
-typedef u8 *(*OppAnimHandler)(ScriptThread *, OpusPool *, u8 *, AnimWork *);
+typedef u8 *OppAnimCommand(ScriptThread *, OpusPool *, u8 *, AnimWork *);
+typedef OppAnimCommand *OppAnimHandler;
 
 /* Both RGBA factors default to 0x80 per channel. The renderer multiplies
  * their RGB components and divides by 128 squared. */

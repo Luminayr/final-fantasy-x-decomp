@@ -1884,22 +1884,24 @@ typedef struct OppAnmBlk {
     s32 tbl_off;
 } OppAnmBlk;
 
-s32 func_002AE200(ScriptThread *thread) {
+u8 *func_002AE200(ScriptThread *thread, OpusPool *b, u8 *pc, AnimWork *w) {
     thread->yieldTicks = 0xFF;
     return 0;
 }
 
-u16 *func_002AE210(ScriptThread *o, OpusPool *b, u16 *p)
+u8 *func_002AE210(ScriptThread *o, OpusPool *b, u8 *pc, AnimWork *w)
 {
     o->yieldTicks = o->flags >> 8;
-    return p + 1;
+    return pc + sizeof(u16);
 }
 
-char *func_002AE228(s32 a, s32 b, s16 *p) {
-    return (char *)p + p[1]; /* DEBT(CAST): s16 table whose second entry is a byte offset */
+u8 *func_002AE228(ScriptThread *o, OpusPool *b, u8 *pc, AnimWork *w)
+{
+    OppCmd16 *p = (OppCmd16 *)pc;
+    return pc + p->arg;
 }
 
-u8 *func_002AE238(ScriptThread *o, OpusPool *b, u8 *p)
+u8 *func_002AE238(ScriptThread *o, OpusPool *b, u8 *p, AnimWork *w)
 {
     register int v __asm__("$8") = o->flags >> 8; /* DEBT(REG): pass the opcode parameter to vf30 through t0. */
     register int out __asm__("$9"); /* DEBT(REG): receive the converted result in t1. */
@@ -1925,8 +1927,9 @@ u8 *func_002AE238(ScriptThread *o, OpusPool *b, u8 *p)
     return p + 2;
 }
 
-OppCmd16 *opp_anmm_anm(ScriptThread *o, OpusPool *r, OppCmd16 *p, AnimWork *w)
+u8 *opp_anmm_anm(ScriptThread *o, OpusPool *r, u8 *pc, AnimWork *w)
 {
+    OppCmd16 *p = (OppCmd16 *)pc;
     ScriptSub *sub = &r->slots.subs[w->subIndex];
     OppAnmBlk *blk = r->resources[sub->resourceIndex].animation;
 
@@ -1937,7 +1940,7 @@ OppCmd16 *opp_anmm_anm(ScriptThread *o, OpusPool *r, OppCmd16 *p, AnimWork *w)
     w->position.parts.color.word = 0x80808080;
     w->velocity.parts.colorStep.word = 0;
     w->acceleration.parts.angle.word = 0;
-    return p + 1;
+    return pc + sizeof(*p);
 }
 
 u8 *opp_anmm_f(ScriptThread *o, OpusPool *b, u8 *p, AnimWork *w)

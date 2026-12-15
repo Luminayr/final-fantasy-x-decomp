@@ -43,12 +43,13 @@ typedef struct {
     s16 count;
 } OppCmdFrameRange;
 
-OppCmd16 *opp_anmm_scale(ScriptThread *o, OpusPool *b, OppCmd16 *p, AnimWork *w)
+u8 *opp_anmm_scale(ScriptThread *o, OpusPool *b, u8 *pc, AnimWork *w)
 {
+    OppCmd16 *p = (OppCmd16 *)pc;
     u16 v = p->arg;
 
     *(u16 *)((u8 *)w + D_00373720[(o->flags & 0x7000) >> 12]) = v;
-    return p + 1;
+    return pc + sizeof(*p);
 }
 
 /* vf30.x holds the integer scale on entry and the signed random result on
@@ -109,13 +110,15 @@ static inline OppCmd16 *oppAddRandomScale(ScriptThread *o, OppCmd16 *p, AnimWork
     }
 }
 
-OppCmd16 *func_002AE620(ScriptThread *o, OpusPool *b, OppCmd16 *p, AnimWork *w)
+u8 *func_002AE620(ScriptThread *o, OpusPool *b, u8 *pc, AnimWork *w)
 {
-    return oppAddRandomScale(o, p, w);
+    OppCmd16 *p = (OppCmd16 *)pc;
+    return (u8 *)oppAddRandomScale(o, p, w);
 }
 
-OppCmdRgba *opp_anmm_rgba(ScriptThread *o, OpusPool *b, OppCmdRgba *p, AnimWork *w)
+u8 *opp_anmm_rgba(ScriptThread *o, OpusPool *b, u8 *pc, AnimWork *w)
 {
+    OppCmdRgba *p = (OppCmdRgba *)pc;
     if (o->flags & 0x1000) {
         w->velocity.parts.colorStep.half[0] = p->lo;
         w->velocity.parts.colorStep.half[1] = p->hi;
@@ -123,10 +126,10 @@ OppCmdRgba *opp_anmm_rgba(ScriptThread *o, OpusPool *b, OppCmdRgba *p, AnimWork 
         w->position.parts.color.half[0] = p->lo;
         w->position.parts.color.half[1] = p->hi;
     }
-    return p + 1;
+    return pc + sizeof(*p);
 }
 
-u16 *opp_anmm_fin(ScriptThread *o, OpusPool *b, u16 *p, AnimWork *w)
+u8 *opp_anmm_fin(ScriptThread *o, OpusPool *b, u8 *pc, AnimWork *w)
 {
     w->finishMode = (s16)o->flags >> 12;
     if (w->finishMode == 2) {
@@ -134,11 +137,12 @@ u16 *opp_anmm_fin(ScriptThread *o, OpusPool *b, u16 *p, AnimWork *w)
         w->finishArgs[1] = w->position.parts.xyz[1];
         w->finishArgs[2] = w->position.parts.xyz[2];
     }
-    return p + 1;
+    return pc + sizeof(u16);
 }
 
-u16 *func_002AE728(ScriptThread *o, OpusPool *b, u16 *p, AnimWork *w)
+u8 *func_002AE728(ScriptThread *o, OpusPool *b, u8 *pc, AnimWork *w)
 {
+    u16 *p = (u16 *)pc;
     u8 *q = w->position.parts.color.channel;
     u16 mask = 0x1000;
     int i;
@@ -151,20 +155,23 @@ u16 *func_002AE728(ScriptThread *o, OpusPool *b, u16 *p, AnimWork *w)
         }
         mask <<= 1;
     }
-    return p;
+    return (u8 *)p;
 }
 
-u8 *func_002AE770(ScriptThread *o, OpusPool *b, u8 *p, AnimWork *w) {
-    w->loopCount = p[2];
-    return p + 4;
-}
-
-u8 *opp_anmm_jloop(ScriptThread *o, OpusPool *b, OppCmd16 *p, AnimWork *w)
+u8 *func_002AE770(ScriptThread *o, OpusPool *b, u8 *pc, AnimWork *w)
 {
+    OppCmd8 *p = (OppCmd8 *)pc;
+    w->loopCount = p->arg;
+    return pc + sizeof(*p);
+}
+
+u8 *opp_anmm_jloop(ScriptThread *o, OpusPool *b, u8 *pc, AnimWork *w)
+{
+    OppCmd16 *p = (OppCmd16 *)pc;
     if (--w->loopCount != 0) {
-        return (u8 *)p + p->arg;
+        return pc + p->arg;
     }
-    return (u8 *)(p + 1);
+    return pc + sizeof(*p);
 }
 
 OppCmd16 *func_002AE7B0(ScriptThread *o, OpusPool *b, OppCmd16 *p, AnimWork *w)
@@ -172,8 +179,9 @@ OppCmd16 *func_002AE7B0(ScriptThread *o, OpusPool *b, OppCmd16 *p, AnimWork *w)
     return oppAddRandomScale(o, p, w);
 }
 
-u8 *func_002AE840(ScriptThread *o, OpusPool *b, OppCmdRandomJump *p, AnimWork *w)
+u8 *func_002AE840(ScriptThread *o, OpusPool *b, u8 *pc, AnimWork *w)
 {
+    OppCmdRandomJump *p = (OppCmdRandomJump *)pc;
     register s32 n256 __asm__("$7") = 0x100; /* DEBT(REG): n256 in $7 holds the 256-valued bound for the randomized command. */
     register s64 r __asm__("$6"); /* DEBT(REG): r in $6 holds the random vector result transferred into the integer assignment. */
     register s32 lim __asm__("$8"); /* DEBT(REG): lim in $8 holds the animation command scalar passed to the random vector calculation. */
@@ -190,11 +198,12 @@ u8 *func_002AE840(ScriptThread *o, OpusPool *b, OppCmdRandomJump *p, AnimWork *w
     if ((s16)rv < lim) {
         off = p->jump;
     }
-    return (u8 *)p + off;
+    return pc + off;
 }
 
-OppCmdColorStep *opp_anmm_rgba3(ScriptThread *o, OpusPool *b, OppCmdColorStep *p, AnimWork *w)
+u8 *opp_anmm_rgba3(ScriptThread *o, OpusPool *b, u8 *pc, AnimWork *w)
 {
+    OppCmdColorStep *p = (OppCmdColorStep *)pc;
     s16 off = p->channel;
     u8 target = p->target;
     s8 step = p->step;
@@ -214,16 +223,19 @@ OppCmdColorStep *opp_anmm_rgba3(ScriptThread *o, OpusPool *b, OppCmdColorStep *p
         diff = -diff;
     }
     o->yieldTicks = diff / (u8)step;
-    return p + 1;
+    return pc + sizeof(*p);
 }
 
-OppCmdCopy *func_002AE930(ScriptThread *o, OpusPool *r, OppCmdCopy *p, AnimWork *w)
+u8 *func_002AE930(ScriptThread *o, OpusPool *r, u8 *pc, AnimWork *w)
 {
+    OppCmdCopy *p = (OppCmdCopy *)pc;
     *(float *)((u8 *)w + p->dst) = *(float *)((u8 *)opusSlotAt(r, w->subIndex) + p->src);
-    return p + 1;
+    return pc + sizeof(*p);
 }
 
-OppCmdCopy *func_002AE960(ScriptThread *o, OpusPool *arg1, OppCmdCopy *p, AnimWork *w) {
+u8 *func_002AE960(ScriptThread *o, OpusPool *arg1, u8 *pc, AnimWork *w)
+{
+    OppCmdCopy *p = (OppCmdCopy *)pc;
     float *dst;
     float scale;
     u8 off = p->dst;
@@ -235,11 +247,12 @@ OppCmdCopy *func_002AE960(ScriptThread *o, OpusPool *arg1, OppCmdCopy *p, AnimWo
     }
     dst = (float *)((u8 *)w + off);
     *dst *= scale;
-    return p + 1;
+    return pc + sizeof(*p);
 }
 
-OppCmdFrameRange *func_002AE9E0(ScriptThread *o, OpusPool *r, OppCmdFrameRange *p, AnimWork *w)
+u8 *func_002AE9E0(ScriptThread *o, OpusPool *r, u8 *pc, AnimWork *w)
 {
+    OppCmdFrameRange *p = (OppCmdFrameRange *)pc;
     register OppCmdFrameRange *t0 __asm__("$8") = p; /* DEBT(REG): t0 in $8 holds the original command pointer retained for reading operands and returning the next command. */
     register AnimWork *a3 __asm__("$7") = w; /* DEBT(REG): a3 in $7 holds the animation work record updated by the command. */
     register int cnt __asm__("$6"); /* DEBT(REG): cnt in $6 holds the range used to choose the random index offset. */
@@ -286,12 +299,14 @@ OppCmdFrameRange *func_002AE9E0(ScriptThread *o, OpusPool *r, OppCmdFrameRange *
             register OppCmdFrameRange *ret __asm__("$2") = t0 + 1; /* DEBT(REG): ret in $2 holds the command-stream pointer advanced past three halfwords. */
             __asm__("" : "+r"(a3) : "r"(ret)); /* DEBT(ORDER): Keep a3, ret live here before the store to a3[0xB]. */
             a3->control.state.frame = sum;
-            return ret;
+            return (u8 *)ret;
         }
     }
 }
 
-OppCmd16 *opp_anmm_fin_en_bone5(ScriptThread *arg0, OpusPool *r, OppCmd16 *p, AnimWork *w) {
+u8 *opp_anmm_fin_en_bone5(ScriptThread *arg0, OpusPool *r, u8 *pc, AnimWork *w)
+{
+    OppCmd16 *p = (OppCmd16 *)pc;
     float parent_f;
     s16 *tbl;
     s16 count;
@@ -299,7 +314,7 @@ OppCmd16 *opp_anmm_fin_en_bone5(ScriptThread *arg0, OpusPool *r, OppCmd16 *p, An
     s16 idx;
     ScriptSub *sub;
 
-    tbl = (s16 *)((u8 *)p + p->arg);
+    tbl = (s16 *)(pc + p->arg);
     count = *tbl;
     sub = &r->slots.subs[w->subIndex];
     idx = func_002B3D68(count);
@@ -314,14 +329,15 @@ OppCmd16 *opp_anmm_fin_en_bone5(ScriptThread *arg0, OpusPool *r, OppCmd16 *p, An
     func_002B2298();
     w->finishArgs[2] = func_002B3DF8(1.0f);
     w->finishMode = 4;
-    return p + 1;
+    return pc + sizeof(*p);
 }
 
-OppCmd16 *opp_anmm_fin_en_bone3x(ScriptThread *o, OpusPool *b, OppCmd16 *p, AnimWork *w)
+u8 *opp_anmm_fin_en_bone3x(ScriptThread *o, OpusPool *b, u8 *pc, AnimWork *w)
 {
+    OppCmd16 *p = (OppCmd16 *)pc;
     w->finishArgs[0] = p->arg;
     w->finishMode = 5;
-    return p + 1;
+    return pc + sizeof(*p);
 }
 
 float opus_cscale_get(int id, int flag);
@@ -330,8 +346,9 @@ float opus_cwidth_scale_get(int id, int v);
 float opus_cscale_get(int id, int flag);
 float opus_cwidth_scale_get(int id, int v);
 
-s16 *opp_anmm_scale_cscale(ScriptThread *o, OpusPool *r, s16 *p, AnimWork *w)
+u8 *opp_anmm_scale_cscale(ScriptThread *o, OpusPool *r, u8 *pc, AnimWork *w)
 {
+    OppCmdScaleRange *p = (OppCmdScaleRange *)pc;
     ScriptSub *sub = &r->slots.subs[w->subIndex];
     int mode = o->flags & 0xE00;
     s16 *dst = (s16 *)((u8 *)w + D_00373720[(o->flags & 0x7000) >> 12]);
@@ -354,14 +371,14 @@ s16 *opp_anmm_scale_cscale(ScriptThread *o, OpusPool *r, s16 *p, AnimWork *w)
         break;
     }
     v = f;
-    if (v < p[1]) {
-        v = p[1];
+    if (v < p->minimum) {
+        v = p->minimum;
     }
-    if (p[2] < v) {
-        v = p[2];
+    if (p->maximum < v) {
+        v = p->maximum;
     }
     *dst = v;
-    return p + 3;
+    return pc + sizeof(*p);
 }
 
 u8 *func_002AECB8(ScriptThread *o, OpusPool *r, u8 *p, AnimWork *w)
@@ -386,12 +403,13 @@ u8 *func_002AECB8(ScriptThread *o, OpusPool *r, u8 *p, AnimWork *w)
 
 float opus_cwidth_scale_get(int id, int v);
 
-u8 *opp_anmm_gw_wscale(ScriptThread *o, OpusPool *r, u8 *p, AnimWork *w)
+u8 *opp_anmm_gw_wscale(ScriptThread *o, OpusPool *r, u8 *pc, AnimWork *w)
 {
-    u8 ofs = p[2];
+    OppCmd8 *p = (OppCmd8 *)pc;
+    u8 ofs = p->arg;
 
     *(float *)((u8 *)w + ofs) *= opus_cwidth_scale_get(opusSlotAt(r, w->subIndex)->characterId, o->inBattle);
-    return p + 4;
+    return pc + sizeof(*p);
 }
 
 /* The sprite writers share the payload. Only the standalone path supplies the DMA tag. */
