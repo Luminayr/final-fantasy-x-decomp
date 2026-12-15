@@ -412,10 +412,10 @@ s16 *opu_spl(ScriptThread *th, s16 *pc)
         buf = t->work.spline;
         f = sub->params[1].w;
         op_spline_xyz(th->result.values[0], f * (1.0f / 256.0f), buf->points, buf->table, buf->count);
-        if (sub->value[1][3] == 0.0f) {
+        if (sub->velocity[1].w == 0.0f) {
             f += 0.000001f;
         } else {
-            f += sub->value[1][3];
+            f += sub->velocity[1].w;
         }
         op_spline_xyz(th->result.values[1], f * (1.0f / 256.0f), buf->points, buf->table, buf->count);
         if (pc[2] == 0) {
@@ -700,7 +700,7 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
         /* DEBT(ORDER): Preserve the individual header stores before publishing the list. */
         register OppAnimList *mem __asm__("$7"); /* DEBT(REG): Keep the list base in a3 across header stores. */
 
-        sub->drawSelector = 9;
+        sub->drawSelector = OPUS_ANIM_LIST_DRAW;
         cnt = pc[1];
         {
             OppAnimList *p = op_malloc(th->pool.heap, cnt * sizeof(AnimWork) + sizeof(OppAnimList) + sizeof(AnimWork));
@@ -708,12 +708,12 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
             mem = p;
         }
         mem->count = cnt;
-        entry = (AnimWork *)mem->entries;
+        entry = mem->entries;
         mem->writeCursor = 0;
         mem->drawParams.half[0] = sub->data.draw.params.half[0];
         mem->drawParams.half[1] = sub->data.draw.params.half[1];
-        mem->color.word = ((ScriptSub *)sub)->data.draw.color.word;
-        sub->a8.animations = (OppAnimList *)mem;
+        mem->color.word = sub->data.draw.color.word;
+        sub->a8.animations = mem;
         while (cnt != 0) {
             entry->pc = 0;
             cnt--;
@@ -731,7 +731,7 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
         step = 4;
     common:
         if (th->updatesPaused == 0) {
-            if (sub->drawSelector == 9) {
+            if (sub->drawSelector == OPUS_ANIM_LIST_DRAW) {
                 register OppAnimList *hdr __asm__("$7") = sub->a8.animations; /* DEBT(REG): Keep the header in a3 during cursor wrap. */
                 u16 cur = hdr->writeCursor;
                 u16 max = hdr->count;
@@ -751,26 +751,26 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
                 MMI_SQ_ZERO(0x4C, entry);
                 {
                     register u32 d __asm__("$3") = ((u32)orig_sub - (u32)th->pool.slots.subs) / sizeof(ScriptSub); /* DEBT(REG): Compute the source slot in v1 before storing its low half. */
-                    ((AnimWork *)entry)->subIndex = d;
+                    entry->subIndex = d;
                 }
                 __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Commit the slot index before loading the motion vectors. */
-                *(u_long128 *)entry->velocity = *(u_long128 *)orig_sub->value[1];
+                entry->velocity.quad = OPUS_PARAM_QUAD(orig_sub->velocity[1]);
                 {
-                    register u_long128 q80 __asm__("$2") = *(u_long128 *)orig_sub->step[1]; /* DEBT(REG): Transfer the acceleration vector through v0. */
-                    *(u_long128 *)entry->acceleration = q80;
+                    register u_long128 q80 __asm__("$2") = OPUS_PARAM_QUAD(orig_sub->acceleration[1]); /* DEBT(REG): Transfer the acceleration vector through v0. */
+                    entry->acceleration.quad = q80;
                 }
                 {
                     register s32 fl __asm__("$3") = (s16)th->flags; /* DEBT(REG): Test the position flag in v1 before the scale call. */
                     if (fl & 0x8000) {
-                        func_002B5978(entry->position, orig_sub->pos, 16.0f);
+                        func_002B5978(entry->position.parts.xyz, orig_sub->pos, 16.0f);
                     } else {
-                        *(u_long128 *)entry->position = OPUS_PARAM_QUAD(orig_sub->params[1]);
+                        entry->position.quad = OPUS_PARAM_QUAD(orig_sub->params[1]);
                     }
                 }
             }
             /* DEBT(FAKE): Preserve the original unconditional store. If the target
              * lacks draw selector 9, entry is uninitialized on this path. */
-            entry->angle.word = 0;
+            entry->acceleration.parts.angle.word = 0;
         }
         pc = (u16 *)((u8 *)pc + step);
         break;

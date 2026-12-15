@@ -362,12 +362,12 @@ u16 *func_0029E8F0(ScriptThread *th, u16 *pc)
         MMI_SQ_ZERO(0x80, sub);
         break;
     case 0x5000:
-        opusClearXYZ(sub->value[1]);
-        opusClearXYZ(sub->step[1]);
+        opusClearXYZ(sub->velocity[1].xyz);
+        opusClearXYZ(sub->acceleration[1].xyz);
         break;
     case 0x6000:
-        opusClearXYZ(sub->value[0]);
-        opusClearXYZ(sub->step[0]);
+        opusClearXYZ(sub->velocity[0].xyz);
+        opusClearXYZ(sub->acceleration[0].xyz);
         break;
     }
     return pc + 1;
@@ -1046,30 +1046,30 @@ u16 *opu_s_div(ScriptThread *th, u16 *pc)
     switch (th->flags & 0xE00) {
     case 0x000:
         if (th->flags & 0x1000) {
-            sub->step[0][0] = -(sub->value[0][0] / n);
+            sub->acceleration[0].xyz[0] = -(sub->velocity[0].xyz[0] / n);
         }
         if (th->flags & 0x2000) {
-            sub->step[0][1] = -(sub->value[0][1] / n);
+            sub->acceleration[0].xyz[1] = -(sub->velocity[0].xyz[1] / n);
         }
         if (th->flags & 0x4000) {
-            sub->step[0][2] = -(sub->value[0][2] / n);
+            sub->acceleration[0].xyz[2] = -(sub->velocity[0].xyz[2] / n);
         }
         if (th->flags & 0x8000) {
-            sub->step[0][3] = -(sub->value[0][3] / n);
+            sub->acceleration[0].w = -(sub->velocity[0].w / n);
         }
         break;
     case 0x200:
         if (th->flags & 0x1000) {
-            sub->step[1][0] = -(sub->value[1][0] / n);
+            sub->acceleration[1].xyz[0] = -(sub->velocity[1].xyz[0] / n);
         }
         if (th->flags & 0x2000) {
-            sub->step[1][1] = -(sub->value[1][1] / n);
+            sub->acceleration[1].xyz[1] = -(sub->velocity[1].xyz[1] / n);
         }
         if (th->flags & 0x4000) {
-            sub->step[1][2] = -(sub->value[1][2] / n);
+            sub->acceleration[1].xyz[2] = -(sub->velocity[1].xyz[2] / n);
         }
         if (th->flags & 0x8000) {
-            sub->step[1][3] = -(sub->value[1][3] / n);
+            sub->acceleration[1].w = -(sub->velocity[1].w / n);
         }
         break;
     }

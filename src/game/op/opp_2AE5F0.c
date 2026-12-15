@@ -117,11 +117,11 @@ OppCmd16 *func_002AE620(ScriptThread *o, OpusPool *b, OppCmd16 *p, AnimWork *w)
 OppCmdRgba *opp_anmm_rgba(ScriptThread *o, OpusPool *b, OppCmdRgba *p, AnimWork *w)
 {
     if (o->flags & 0x1000) {
-        w->colorStep.half[0] = p->lo;
-        w->colorStep.half[1] = p->hi;
+        w->velocity.parts.colorStep.half[0] = p->lo;
+        w->velocity.parts.colorStep.half[1] = p->hi;
     } else {
-        w->color.half[0] = p->lo;
-        w->color.half[1] = p->hi;
+        w->position.parts.color.half[0] = p->lo;
+        w->position.parts.color.half[1] = p->hi;
     }
     return p + 1;
 }
@@ -130,16 +130,16 @@ u16 *opp_anmm_fin(ScriptThread *o, OpusPool *b, u16 *p, AnimWork *w)
 {
     w->finishMode = (s16)o->flags >> 12;
     if (w->finishMode == 2) {
-        w->finishArgs[0] = w->position[0];
-        w->finishArgs[1] = w->position[1];
-        w->finishArgs[2] = w->position[2];
+        w->finishArgs[0] = w->position.parts.xyz[0];
+        w->finishArgs[1] = w->position.parts.xyz[1];
+        w->finishArgs[2] = w->position.parts.xyz[2];
     }
     return p + 1;
 }
 
 u16 *func_002AE728(ScriptThread *o, OpusPool *b, u16 *p, AnimWork *w)
 {
-    u8 *q = w->color.channel;
+    u8 *q = w->position.parts.color.channel;
     u16 mask = 0x1000;
     int i;
 
@@ -201,11 +201,11 @@ OppCmdColorStep *opp_anmm_rgba3(ScriptThread *o, OpusPool *b, OppCmdColorStep *p
     u8 *curp;
     int diff;
 
-    *(off + w->colorStep.channel) = step;
+    *(off + w->velocity.parts.colorStep.channel) = step;
     if (step == 0) {
         step = 1;
     }
-    curp = &w->color.channel[off];
+    curp = &w->position.parts.color.channel[off];
     if (step < 0) {
         step = -step;
     }

@@ -1855,11 +1855,11 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, EncGrid *p_arg)
     void *m40;
     OpMdDrawReq *ctx = &th_arg->scratch.draw;
     EncGridCell *p = grid->cells;
-    float dx = sub->value[1][0];
-    float dy = sub->value[1][1];
-    float dz = sub->value[1][2];
-    float rx = sub->value[0][0];
-    float ry = sub->value[0][1];
+    float dx = sub->velocity[1].xyz[0];
+    float dy = sub->velocity[1].xyz[1];
+    float dz = sub->velocity[1].xyz[2];
+    float rx = sub->velocity[0].xyz[0];
+    float ry = sub->velocity[0].xyz[1];
     float rz;
     s32 span;
     s32 halfSpan;
@@ -1878,7 +1878,7 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, EncGrid *p_arg)
         *(volatile u64 *)&ctx->uv.packed = 0;
         sc = sub->params[0].w * k_sc;
         *(volatile u32 *)&ctx->flags = sub->data.draw.flags;
-        rz = sub->value[0][2];
+        rz = sub->velocity[0].xyz[2];
         {
             register u32 offsets __asm__("$2") = sub->data.draw.textureOffsets.packed; /* DEBT(REG): keep the draw parameter in v0 across the pool lookup */
             p4 = *(void *volatile *)&pool->slots.workBuffer; /* DEBT(ORDER): load the work buffer after the draw flags. */

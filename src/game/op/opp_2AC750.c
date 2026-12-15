@@ -139,7 +139,7 @@ void func_002B5978(float *dst, const Vec4 *src, float scale);
 void opp_anm(ScriptThread *thread, OpusPool *b)
 {
     ScriptSub *sub = thread->sub;
-    ShapeDrawParams *dst = (ShapeDrawParams *)thread;
+    ShapeDrawParams *dst = &thread->result.shape;
     s8 *t;
     float f0;
     s32 c;
@@ -292,7 +292,7 @@ typedef struct {
 
 /* The two callbacks keep the draw state in different saved registers.
  * Expand the VU blocks in place to preserve those operands. */
-#define DRAW_TRAIL_SEGMENT(result, w, sub, buffer, th) { \
+#define DRAW_TRAIL_SEGMENT(outPacket, w, sub, buffer, th) { \
     OpShapePacket *md; \
     register u8 *dst __asm__("$4"); /* DEBT(REG): Load the draw buffer into a0 before the VU transfer. */ \
     u32 c; \
@@ -317,7 +317,7 @@ typedef struct {
     MMI_OP2Z("ppacb", c, c); \
     MIPS_ASM_SW(c, 4, dst); \
     VU0_SQC2(28, 0x10, w); \
-    (result) = func_002CD590(md, (ShapeDrawParams *)(th)); \
+    (outPacket) = func_002CD590(md, &(th)->result.shape); \
 }
 
 #define INIT_TRAIL_COLOR(w, start, end, count, first) { \
@@ -526,14 +526,14 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
         th->result.words[2] = 0;
         ACD_SEQ();
         c80 = 0x80;
-        ((ShapeDrawParams *)th)->flags = c80;
+        th->result.shape.flags = c80;
         ACD_SEQ();
         m80 = (u8 *)th->m80;
         c4 = sub->data.draw.params.word;
         ACD_SEQ();
-        ((ShapeDrawParams *)th)->field18 = 0;
-        *(u8 **)&((ShapeDrawParams *)th)->matrix = m80;
-        *(u32 *)((u8 *)th + offsetof(ShapeDrawParams, params.otIndex)) = c4;
+        th->result.shape.field18 = 0;
+        *(u8 **)&th->result.shape.matrix = m80;
+        *(u32 *)&th->result.shape.params.otIndex = c4;
         idx = res->head;
         bb = ACD_V(u8 *, sp.b);
         pkt = ((OpusPool *)bb)->packetCursor;
@@ -617,7 +617,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
                 register float k16 __asm__("$f0"); /* DEBT(REG): Place the translation conversion factor in f0. */
                 register float cv __asm__("$f2"); /* DEBT(REG): Convert the translation adjustment in f2. */
                 __asm__ volatile("" : "+r"(a0m)); /* DEBT(ORDER): Prepare the destination before loading the translation. */
-                ((ShapeDrawParams *)th)->secondMatrix = m100;
+                th->result.shape.secondMatrix = m100;
                 {
                     register u8 *a1m __asm__("$5"); /* DEBT(REG): Pass the projection matrix in a1. */
                     u8 *a2m;
@@ -635,10 +635,10 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
                     func_002B56D8(a0m, a1m, a2m);
                 }
             } else {
-                ((ShapeDrawParams *)th)->secondMatrix = 0;
+                th->result.shape.secondMatrix = 0;
             }
         }
-        ((ShapeDrawParams *)th)->packet = pkt;
+        th->result.shape.packet = pkt;
         {
             DRAW_TRAIL_SEGMENT(rv, w, sub, sp.dst, th);
         }
@@ -1017,11 +1017,11 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
             op_m_copy(m40, l);
         }
         c80 = 0x80;
-        ((ShapeDrawParams *)th)->field18 = 0;
-        ((ShapeDrawParams *)th)->flags = c80;
+        th->result.shape.field18 = 0;
+        th->result.shape.flags = c80;
         m80 = (u8 *)th->m80;
         __asm__ volatile("" : "+r"(m80)); /* DEBT(ORDER): Set the matrix address before the next draw setup. */
-        *(u8 **)&((ShapeDrawParams *)th)->matrix = m80;
+        *(u8 **)&th->result.shape.matrix = m80;
         YOD_SEQ();
         c4 = res->capacity;
         th->result.words[2] = 0;
@@ -1126,7 +1126,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
                     register u8 *a2m __asm__("$6"); /* DEBT(REG): Pass the source matrix in a2. */
                     s32 h;
                     float f1v;
-                    ((ShapeDrawParams *)th)->secondMatrix = m100;
+                    th->result.shape.secondMatrix = m100;
                     k16 = 0.0625f;
                     __asm__ volatile("" : "+r"(a0m), "+f"(k16)); /* DEBT(ORDER): Prepare the destination before loading the depth adjustment. */
                     a1m = m2C0;
@@ -1139,10 +1139,10 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
                     th->scratch.matrix[3][2] = f1v + cv * k16;
                     func_002B56D8(a0m, a1m, a2m);
                 } else {
-                    ((ShapeDrawParams *)th)->secondMatrix = 0;
+                    th->result.shape.secondMatrix = 0;
                 }
             }
-            ((ShapeDrawParams *)th)->packet = sp.pkt;
+            th->result.shape.packet = sp.pkt;
             YOD_SEQ();
             {
                 DRAW_TRAIL_SEGMENT(rv, w, sub, sp.dst, th);
@@ -1420,7 +1420,7 @@ static inline void oppPolarPosition(ScriptThread *th, AnimWork *e)
     float f1;
     union { float angle; u32 bits; } input;
 
-    input.angle = e->position[2];
+    input.angle = e->position.parts.xyz[2];
     a = input.bits;
     VU0_QMTC2_NI(31, a);
     VU0_OP("vftoi0.xyzw $vf31, $vf31");
@@ -1430,7 +1430,7 @@ static inline void oppPolarPosition(ScriptThread *th, AnimWork *e)
     __asm__("" : "+r"(tb));
     a &= 0xFFF;
     ix = a * sizeof(*tb);
-    f0 = e->position[0];
+    f0 = e->position.parts.xyz[0];
     ix += (u32)tb;
     a += 0x400;
     f1 = *(float *)ix;
@@ -1443,10 +1443,10 @@ static inline void oppPolarPosition(ScriptThread *th, AnimWork *e)
     th->mC0[0][0] = f0;
     f1 = *(float *)ix;
     AMM_SEQ(); /* DEBT(ORDER): Read cosine before reloading the radius. */
-    f0 = e->position[0];
+    f0 = e->position.parts.xyz[0];
     f0 = f1 * f0;
     th->mC0[0][2] = f0;
-    f1 = e->position[1];
+    f1 = e->position.parts.xyz[1];
     th->mC0[0][1] = f1;
     AMM_SEQ(); /* DEBT(ORDER): Store height before loading the conversion constant. */
     k = 0x3D800000;
@@ -1490,7 +1490,7 @@ void opp_anmm(ScriptThread *th_, OpusPool *b_)
         }
     }
     {
-        ShapeDrawParams *draw = (ShapeDrawParams *)th;
+        ShapeDrawParams *draw = &th->result.shape;
         u32 c80;
         u8 *m80;
         register u32 h4 __asm__("$2"); /* DEBT(REG): Load the draw parameters into v0 before setting up the matrix pointers. */
@@ -1535,8 +1535,8 @@ top:
             f212 = th->updatesPaused;
             r = &slots[h];
             if (f212 != 0) {
-                u32 c = e->color.word;
-                ((ShapeDrawParams *)th)->color.word = c;
+                u32 c = e->position.parts.color.word;
+                th->result.shape.color.word = c;
                 AMM_LOAD(16, e, position);
                 n += 1;
                 next = e + 1;
@@ -1609,10 +1609,10 @@ top:
         AMM_LOAD(18, e, acceleration);
         h0 = e->scale.parts.value;
         h1 = e->scale.parts.step;
-        AMM_LOAD_COLOR(w0, e, color);
-        AMM_LOAD_COLOR(w1, e, colorStep);
-        g0 = e->angle.parts.value;
-        g1 = e->angle.parts.step;
+        AMM_LOAD_COLOR(w0, e, position.parts.color);
+        AMM_LOAD_COLOR(w1, e, velocity.parts.colorStep);
+        g0 = e->acceleration.parts.angle.parts.value;
+        g1 = e->acceleration.parts.angle.parts.step;
         VU0_OP("vadd.xyzw $vf17, $vf17, $vf18");
         VU0_OP("vadd.xyzw $vf16, $vf16, $vf17");
         MIPS_ADD(h0, h0, h1);
@@ -1621,10 +1621,10 @@ top:
         AMM_STORE(17, e, velocity);
         AMM_STORE(16, e, position);
         e->scale.parts.value = h0;
-        e->color.word = w0;
-        ((ShapeDrawParams *)th)->color.word = w0;
-        e->colorStep.word = w1;
-        e->angle.parts.value = g0;
+        e->position.parts.color.word = w0;
+        th->result.shape.color.word = w0;
+        e->velocity.parts.colorStep.word = w1;
+        e->acceleration.parts.angle.parts.value = g0;
     }
 dispatch:
     switch (e->finishMode) {
@@ -1711,7 +1711,7 @@ dispatch:
         MMI_OP3_Z2("pextlw", a1, v1);
         MIPS_ADDI0(t2, -0x1);
         MIPS_ASM_DSRL32(t2, 0);
-        a2 = e->angle.parts.value;
+        a2 = e->acceleration.parts.angle.parts.value;
         MIPS_ASM_DSLL(a2, 2);
         MIPS_ASM_ANDI(a2, 0x3FFC);
         MIPS_ADD(a3, a2, sin3);
@@ -1837,7 +1837,7 @@ dispatch:
             goto cont_reload;
         }
         an = e->animation;
-        tha = (ShapeDrawParams *)th;
+        tha = &th->result.shape;
         if (an == 0) {
             goto cont_reload;
         }
@@ -1849,7 +1849,7 @@ dispatch:
             __asm__ volatile("" : "+r"(offset)); /* DEBT(ORDER): Load the frame offset before reloading the packet cursor. */
             pk = AMM_V(u8 *, sp.pkt);
             packet = (OpShapePacket *)(offset + (s32)an);
-            ((ShapeDrawParams *)th)->packet = pk;
+            th->result.shape.packet = pk;
             sp.pkt = func_002CD590(packet, tha);
         }
         goto cont_reload;
@@ -1934,9 +1934,9 @@ OppCmd16 *opp_anmm_anm(ScriptThread *o, OpusPool *r, OppCmd16 *p, AnimWork *w)
     w->control.word = 0xFF010000;
     w->control.state.flags = sub->flags.drawOffMask;
     w->scale.word = 0x100;
-    w->color.word = 0x80808080;
-    w->colorStep.word = 0;
-    w->angle.word = 0;
+    w->position.parts.color.word = 0x80808080;
+    w->velocity.parts.colorStep.word = 0;
+    w->acceleration.parts.angle.word = 0;
     return p + 1;
 }
 

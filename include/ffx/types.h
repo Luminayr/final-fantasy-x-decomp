@@ -4972,6 +4972,7 @@ enum {
     OPUS_VISIBILITY_COUNT = 32,
     OPUS_ALT_MATRIX = 0x80,
     OPUS_PARTICLE_DRAW = 3,
+    OPUS_ANIM_LIST_DRAW = 9,
     OPUS_POOL_DRAW = 0x80
 };
 
@@ -5032,9 +5033,9 @@ typedef struct ScriptSub {
     u8 resourceIndex;           /* selects OpusPool.resources and scopes slot serials */
     u8 pad1F[1];
     u16 *returnPc[OPUS_TASK_COUNT]; /* one saved return address per task */
-    OpusParameterVector params[2]; /* 0x30 and 0x40, advanced by value on each tick */
-    float value[2][4];          /* opu_s_div computes steps toward zero */
-    float step[2][4];
+    OpusParameterVector params[2]; /* 0x30 and 0x40, advanced by velocity on each tick */
+    OpusParameterVector velocity[2];
+    OpusParameterVector acceleration[2]; /* opu_s_div ramps selected velocities to zero */
     float pos[4];
     union {
         s16 id[2];             /* slots resolved by opus_no_get */
@@ -5236,6 +5237,7 @@ typedef union OpusCommandResult {
     ScriptSub *unit;
     struct ScriptThread *self;
     s8 targeted[OPUS_VISIBILITY_COUNT];
+    ShapeDrawParams shape __attribute__((packed)); /* retain thread alignment */
 } OpusCommandResult;
 
 typedef struct ScriptThread {
@@ -5281,6 +5283,32 @@ typedef union {
     } parts;
 } OppAnimScalar;
 
+/* Each animation vector is transferred as one quadword. The VU integrates
+ * XYZ, then scalar and packed-byte operations restore the fourth lanes. */
+typedef union OppAnimPosition {
+    u_long128 quad;
+    struct {
+        float xyz[3];
+        OppAnimColor color;
+    } parts;
+} OppAnimPosition;
+
+typedef union OppAnimVelocity {
+    u_long128 quad;
+    struct {
+        float xyz[3];
+        OppAnimColor colorStep;
+    } parts;
+} OppAnimVelocity;
+
+typedef union OppAnimAcceleration {
+    u_long128 quad;
+    struct {
+        float xyz[3];
+        OppAnimScalar angle;
+    } parts;
+} OppAnimAcceleration;
+
 typedef struct AnimWork {
     u8 *pc;
     ShapeAnimation *animation;
@@ -5294,12 +5322,9 @@ typedef struct AnimWork {
         } state;
     } control;
     OppAnimScalar scale;
-    float position[3];
-    OppAnimColor color;
-    float velocity[3];
-    OppAnimColor colorStep;
-    float acceleration[3];
-    OppAnimScalar angle;
+    OppAnimPosition position;
+    OppAnimVelocity velocity;
+    OppAnimAcceleration acceleration;
     float finishArgs[3];         /* position or bone parameters, selected by finishMode */
     u16 subIndex;
     u8 finishMode;
