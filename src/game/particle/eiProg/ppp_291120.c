@@ -361,7 +361,7 @@ void name(V2Vec4 *pos, V2Vec4 *color, ScriptWorkRef *ref) \
     Vec4 *source; \
     s16 *channels; \
  \
-    if (ref->classIndex != 0xFFFFFFFF) { \
+    if (ref->classIndex != SCRIPT_CLASS_NONE) { \
         w = scriptWorkRef(ref); \
         channels = w->color; \
         source = w->pos; \
@@ -413,7 +413,7 @@ void func_00291DA8(ScriptWork *base, ModelEvent *param, T6_PrEnt *ctx)
     draw.geometry.tables.points = base->pts;
     draw.geometry.tables.normals = base->normals;
     idx = param->lights.levels.classIndex;
-    if (idx != 0xFFFFFFFFU) {
+    if (idx != SCRIPT_CLASS_NONE) {
         LightLevels *p = scriptWorkRef(&param->lights.levels);
         draw.lightLevel = func_002EC338(func_002EBC70(func_002ED038(p->light.value), 128.0));
         draw.baseLevel = func_002EC338(func_002EBC70(func_002ED038(p->base.value), 128.0));
@@ -464,7 +464,7 @@ void func_00292170(ScriptWork *base, ModelDrawEvent *param, T6_PrEnt *ctx)
     draw.geometry.tables.points = base->pts;
     draw.geometry.tables.normals = base->normals;
     idx = param->lights.levels.classIndex;
-    if (idx != 0xFFFFFFFFU) {
+    if (idx != SCRIPT_CLASS_NONE) {
         LightLevels *p = scriptWorkRef(&param->lights.levels);
         draw.lightLevel = func_002EC338(func_002EBC70(func_002ED038(p->light.value), 128.0));
         draw.baseLevel = func_002EC338(func_002EBC70(func_002ED038(p->base.value), 128.0));
@@ -542,7 +542,7 @@ void func_00292558(ScriptWork *base, ModelScrollEvent *param, T6_PrEnt *ctx)
     draw.geometry.tables.points = base->pts;
     draw.geometry.tables.normals = base->normals;
     idx = param->lights.levels.classIndex;
-    if (idx != 0xFFFFFFFFU) {
+    if (idx != SCRIPT_CLASS_NONE) {
         LightLevels *p = scriptWorkRef(&param->lights.levels);
         draw.lightLevel = func_002EC338(func_002EBC70(func_002ED038(p->light.value), 128.0));
         draw.baseLevel = func_002EC338(func_002EBC70(func_002ED038(p->base.value), 128.0));
@@ -582,12 +582,12 @@ void func_002928A0(ScriptWork *base, ScriptWorkRef *param, float *out)
     float dist;
     float r;
 
-    if (param->classIndex == 0xFFFFFFFF) {
+    if (param->classIndex == SCRIPT_CLASS_NONE) {
         return;
     }
     {
         register T6_ColMgr *mng __asm__("$4") = ppvMng; /* DEBT(REG): reuse a0 for the class table lookup after saving the object */
-        src = (PointLightWork *)(mng->classes[param->classIndex].first->data + param->offset);
+        src = SCRIPT_WORK_FIELD(mng->classes[param->classIndex].first, param);
     }
     b40 = &base->position.vector;
     p = src->pos;
@@ -647,7 +647,7 @@ void func_00292B20(ScriptWork *base, ShapeLightEvent *param, T6_PrEnt *ctx)
 
     {
         u32 idx = param->lights.levels.classIndex;
-        if (idx != 0xFFFFFFFFU) {
+        if (idx != SCRIPT_CLASS_NONE) {
             LightLevels *ref = scriptWorkRef(&param->lights.levels);
             u32 lightLevel = (u8)(u32)(ref->light.value * 128.0);
             u32 baseLevel = (u8)(u32)(ref->base.value * 128.0);
@@ -713,10 +713,10 @@ void func_00292B20(ScriptWork *base, ShapeLightEvent *param, T6_PrEnt *ctx)
 
 void func_00292E70(V2Vec4 *position, V2Vec4 *color, ScriptWorkRef *ref) {
     u32 idx = ref->classIndex;
-    if (idx != 0xFFFFFFFFU) {
+    if (idx != SCRIPT_CLASS_NONE) {
         float sp00[4];
         T6_ColMgr *mng = ppvMng;
-        PointLightWork *p = (PointLightWork *)(mng->classes[idx].first->data + ref->offset);
+        PointLightWork *p = SCRIPT_WORK_FIELD(mng->classes[idx].first, ref);
         Vec4 *src = p->pos;
         s16 *s = p->color;
         sp00[0] = src->x;
@@ -751,7 +751,7 @@ void func_00293010(ScriptWork *base, ModelEvent *event, T6_PrEnt *ctx) {
     s32 idx;
 
     idx = event->lights.levels.classIndex;
-    if (idx != 0xFFFFFFFF) {
+    if (idx != SCRIPT_CLASS_NONE) {
         work = SLOT_WORK(ModelLightWork, base, ctx, 0);
         if (work->enabled != 0) {
             levels = scriptWorkRef(&event->lights.levels);

@@ -328,11 +328,20 @@ void func_002670E0(T6_ColMgr *grp);
 void func_00267150(T6_ColMgr *grp);
 extern T6_ColMgr *ppvMng;
 
-/* Resolve a live reference after the caller handles the missing-class sentinel. */
-static inline void *scriptWorkRef(ScriptWorkRef *ref)
+#define SCRIPT_CLASS_NONE 0xFFFFFFFFU
+
+/* Check SCRIPT_CLASS_NONE before resolving the reference. */
+#define SCRIPT_WORK_CLASS(ref) (&ppvMng->classes[(ref)->classIndex])
+
+/* A spawned child may differ from the first live object of its class. */
+#define SCRIPT_WORK_FIELD(object, ref) ((void *)((object)->data + (ref)->offset))
+
+/* Readers use the first live object. */
+static inline void *scriptWorkRef(const ScriptWorkRef *ref)
 {
-    return ppvMng->classes[ref->classIndex].first->data + ref->offset;
+    return SCRIPT_WORK_FIELD(SCRIPT_WORK_CLASS(ref)->first, ref);
 }
+
 ScriptWork *func_00267320(T6_ColMgr *mgr, T6_PrCls *cls);
 void func_00282798(void *dst, void *src);
 void func_002DCE08(void *out, void *m, void *in);

@@ -22,7 +22,7 @@ void func_002856F0(ScriptWork *base, ParticleOrientationKey *ev, T6_PrEnt *ctx) 
                 w->remaining--;
             } else {
                 w->remaining = cnt;
-                if (ev->position.classIndex != 0xFFFFFFFF && ev->orientation.classIndex != 0xFFFFFFFF) {
+                if (ev->position.classIndex != SCRIPT_CLASS_NONE && ev->orientation.classIndex != SCRIPT_CLASS_NONE) {
                     if (func_0027F180(base, ev, func_00285540, &w->nextPoint,
                                     ev->groupIndex, ev->burst.randomOrder, ev->burst.count)) {
                         w->remaining--;
@@ -49,7 +49,7 @@ typedef struct {
 void func_00282830(void *a0, void *a1, void *a2);
 
 void KeBornPtCmlp(ScriptWork *base, ParticleInterpolateKey *p, T6_PrEnt *ctx, ScriptWork **out) {
-    T6_PrCls *e = &ppvMng->classes[p->position.classIndex];
+    T6_PrCls *e = SCRIPT_WORK_CLASS(&p->position);
     ScriptWork *m;
     Vec4 *position;
     ParticleInterpolationWork *work;
@@ -66,7 +66,7 @@ void KeBornPtCmlp(ScriptWork *base, ParticleInterpolateKey *p, T6_PrEnt *ctx, Sc
         }
         m->user = base;
     }
-    position = (Vec4 *)((*out)->data + p->position.offset);
+    position = SCRIPT_WORK_FIELD(*out, &p->position);
     func_00282798(position, SLOT_WORK(Vec4, base, ctx, 1));
     work = SLOT_WORK(ParticleInterpolationWork, base, ctx, 0);
     if (work->previous == 0) {
@@ -80,7 +80,7 @@ void KeBornPtCmlp(ScriptWork *base, ParticleInterpolateKey *p, T6_PrEnt *ctx, Sc
             Vec4 *sample;
             float t;
 
-            e = &ppvMng->classes[p->position.classIndex];
+            e = SCRIPT_WORK_CLASS(&p->position);
             if (e == 0) {
                 *out = 0;
             } else {
@@ -92,7 +92,7 @@ void KeBornPtCmlp(ScriptWork *base, ParticleInterpolateKey *p, T6_PrEnt *ctx, Sc
                 m->user = base;
             }
             t = step * remaining;
-            sample = (Vec4 *)((*out)->data + p->position.offset);
+            sample = SCRIPT_WORK_FIELD(*out, &p->position);
             remaining -= 1.0f;
             func_002DD068(&offset, &delta, t);
             func_00282830(sample, &previous, &offset);
@@ -105,7 +105,7 @@ void func_002859B8(ScriptWork *base, ParticleInterpolateKey *p, T6_PrEnt *ctx) {
     ScriptWork *out;
 
     if (D_006A3BC4 == 0) {
-        if (p->position.classIndex != 0xFFFFFFFF && p->w10 != 0xFFFFFFFF) {
+        if (p->position.classIndex != SCRIPT_CLASS_NONE && p->w10 != 0xFFFFFFFF) {
             KeBornPtCmlp(base, p, ctx, &out);
         }
     }
@@ -845,7 +845,7 @@ void func_00287058(ScriptWork *base, Ev287058 *arg, T6_PrEnt *ctx)
     if (arg->tri == 0xFFFF) {
         return;
     }
-    if (arg->target.classIndex != 0xFFFFFFFF) {
+    if (arg->target.classIndex != SCRIPT_CLASS_NONE) {
         dst = scriptWorkRef(&arg->target);
     } else {
         dst = D_006EA450.raw;

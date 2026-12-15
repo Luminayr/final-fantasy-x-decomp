@@ -620,7 +620,7 @@ void pppKeHmgEff(ScriptWork *base, HmgMsg *msg, T6_PrEnt *ctx)
 
     if (base->frameTime == msg->id) {
         w->blend = msg->blend;
-        if (msg->target.classIndex != 0xFFFFFFFF) {
+        if (msg->target.classIndex != SCRIPT_CLASS_NONE) {
             w->target = scriptWorkRef(&msg->target);
         } else {
             w->target = (void *)&D_006EA450;
@@ -694,7 +694,7 @@ void func_0028CC18(ScriptWork *object, PullMsg *msg, T6_PrEnt *ctx)
     s32 frame = base->frameTime;
 
     if (frame == msg->id) {
-        if (msg->target.classIndex != 0xFFFFFFFF) {
+        if (msg->target.classIndex != SCRIPT_CLASS_NONE) {
             wk->field = scriptWorkRef(&msg->target);
         } else {
             wk->field = (void *)&D_006EA450;
@@ -763,8 +763,8 @@ void func_0028CDB0(ScriptWork *base, ParticleHitMessage *msg, T6_PrEnt *ctx)
     }
     if (D_006A3BC4 == 0) {
         w = SLOT_WORK(ParticleHit, base, ctx, 1);
-        if ((w->flags & PARTICLE_HIT_FOUND) && msg->target.classIndex != 0xFFFFFFFF) {
-            e = &ppvMng->classes[msg->target.classIndex];
+        if ((w->flags & PARTICLE_HIT_FOUND) && msg->target.classIndex != SCRIPT_CLASS_NONE) {
+            e = SCRIPT_WORK_CLASS(&msg->target);
             if (e == 0) {
                 m = 0;
             } else {
@@ -775,7 +775,7 @@ void func_0028CDB0(ScriptWork *base, ParticleHitMessage *msg, T6_PrEnt *ctx)
                 m->user = base;
             }
             src = SLOT_WORK(Vec4, base, ctx, 0);
-            dst = m->data + msg->target.offset;
+            dst = SCRIPT_WORK_FIELD(m, &msg->target);
             if (!(*flags & PARTICLE_SPAWN_AT_SOURCE)) {
                 *flags |= PARTICLE_SPAWN_DONE;
                 func_00282798(dst, &w->position);
@@ -806,7 +806,7 @@ void pppKeHitChkPxB(ScriptWork *base, ParticleHitMessage *msg, T6_PrEnt *ctx)
         return;
     }
     if (base->frameTime == msg->frameTime) {
-        if (msg->target.classIndex != 0xFFFFFFFF) {
+        if (msg->target.classIndex != SCRIPT_CLASS_NONE) {
             hit->sphere = scriptWorkRef(&msg->target);
         } else {
             hit->sphere = (void *)&D_006EA450;

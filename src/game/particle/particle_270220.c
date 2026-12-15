@@ -249,12 +249,12 @@ void func_002709B0(ScriptWork *base, ConeForceEvent *param, T6_PrEnt *ctx)
     float dist;
     float dot;
 
-    if (param->cone.classIndex != 0xFFFFFFFF) {
+    if (param->cone.classIndex != SCRIPT_CLASS_NONE) {
         cone = scriptWorkRef(&param->cone);
     } else {
         cone = &D_006EA450.cone;
     }
-    if (param->origin.classIndex != 0xFFFFFFFF) {
+    if (param->origin.classIndex != SCRIPT_CLASS_NONE) {
         origin = scriptWorkRef(&param->origin);
     } else {
         origin = D_006EA450.vector;

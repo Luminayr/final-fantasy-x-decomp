@@ -54,8 +54,8 @@ void func_0026B338(ScriptWork *base, EvPointSpawn *ev, T6_LtPt *pt)
     R6Vec3 *dst;
     Vec4 v;
 
-    if (ev->destination.classIndex != 0xFFFFFFFF) {
-        e = &ppvMng->classes[ev->destination.classIndex];
+    if (ev->destination.classIndex != SCRIPT_CLASS_NONE) {
+        e = SCRIPT_WORK_CLASS(&ev->destination);
         if (e == 0) {
             m = 0;
         } else {
@@ -70,7 +70,7 @@ void func_0026B338(ScriptWork *base, EvPointSpawn *ev, T6_LtPt *pt)
         v.z = pt->z;
         v.w = 1.0f;
         func_002DCE08(&v, base->m10, &v);
-        dst = (R6Vec3 *)(m->data + ev->destination.offset);
+        dst = SCRIPT_WORK_FIELD(m, &ev->destination);
         dst->x = v.x;
         dst->y = v.y;
         dst->z = v.z;
@@ -88,17 +88,17 @@ void func_0026B430(ScriptWork *base, EvPointSpawn *ev, T6_PrEnt *ctx)
     if (D_006A3BC4 != 0) {
         return;
     }
-    if (ev->grp < 0) {
+    if (ev->groupIndex < 0) {
         return;
     }
     if (w->delay == 0) {
-        grp = &D_006A3924->grp[ev->grp];
+        grp = &D_006A3924->grp[ev->groupIndex];
         pts = base->pts;
         if (pts == 0) {
             pts = D_006A3924->res[grp->res].pts;
         }
-        i = ev->count;
-        switch (ev->mode) {
+        i = ev->burst.count;
+        switch (ev->burst.randomOrder) {
         case 0:
             while (i-- != 0) {
                 if (w->index >= grp->n) {
@@ -116,7 +116,7 @@ void func_0026B430(ScriptWork *base, EvPointSpawn *ev, T6_PrEnt *ctx)
             }
             break;
         }
-        w->delay = ev->wait;
+        w->delay = ev->burst.gate.interval;
     }
     w->delay--;
 }
@@ -139,8 +139,8 @@ void func_0026B678(ScriptWork *base, EvPointSpawn *ev, const T6_LtPt *point)
     T6_PrCls *entry;
     R6Vec3 *dst;
 
-    if (ev->destination.classIndex != 0xFFFFFFFF) {
-        entry = &ppvMng->classes[ev->destination.classIndex];
+    if (ev->destination.classIndex != SCRIPT_CLASS_NONE) {
+        entry = SCRIPT_WORK_CLASS(&ev->destination);
         if (entry == 0) {
             child = 0;
         } else {
@@ -150,7 +150,7 @@ void func_0026B678(ScriptWork *base, EvPointSpawn *ev, const T6_LtPt *point)
             }
             child->user = base;
         }
-        dst = (R6Vec3 *)(child->data + ev->destination.offset);
+        dst = SCRIPT_WORK_FIELD(child, &ev->destination);
         dst->x = point->x;
         dst->y = point->y;
         dst->z = point->z;
@@ -168,17 +168,17 @@ void func_0026B730(ScriptWork *base, EvPointSpawn *ev, T6_PrEnt *ctx)
     if (D_006A3BC4 != 0) {
         return;
     }
-    if (ev->grp < 0) {
+    if (ev->groupIndex < 0) {
         return;
     }
     if (w->delay == 0) {
-        grp = &D_006A3924->grp[ev->grp];
+        grp = &D_006A3924->grp[ev->groupIndex];
         pts = base->pts;
         if (pts == 0) {
             pts = D_006A3924->res[grp->res].pts;
         }
-        i = ev->count;
-        switch (ev->mode) {
+        i = ev->burst.count;
+        switch (ev->burst.randomOrder) {
         case 0:
             while (i-- != 0) {
                 if (w->index >= grp->n) {
@@ -196,7 +196,7 @@ void func_0026B730(ScriptWork *base, EvPointSpawn *ev, T6_PrEnt *ctx)
             }
             break;
         }
-        w->delay = ev->wait;
+        w->delay = ev->burst.gate.interval;
     }
     w->delay--;
 }
@@ -207,13 +207,14 @@ void func_0026B948(ScriptWork *base, T6_PrEnt *ctx) {
     w->delay = w->index = 0;
 }
 
-void func_0026B968(ScriptWork *base, EvPointSpawn *ev, u16 h)
+void func_0026B968(ScriptWork *base, EvPointSpawn *ev, u16 pointIndex)
 {
+    u16 *destination;
     T6_PrCls *e;
     ScriptWork *m;
 
-    if (ev->destination.classIndex != 0xFFFFFFFF) {
-        e = &ppvMng->classes[ev->destination.classIndex];
+    if (ev->destination.classIndex != SCRIPT_CLASS_NONE) {
+        e = SCRIPT_WORK_CLASS(&ev->destination);
         if (e == 0) {
             m = 0;
         } else {
@@ -223,7 +224,8 @@ void func_0026B968(ScriptWork *base, EvPointSpawn *ev, u16 h)
             }
             m->user = base;
         }
-        *(u16 *)(m->data + ev->destination.offset) = h; /* DEBT(CAST): work field of the other memory */
+        destination = SCRIPT_WORK_FIELD(m, &ev->destination);
+        *destination = pointIndex;
     }
 }
 
@@ -236,13 +238,13 @@ void func_0026B9F8(ScriptWork *base, EvPointSpawn *ev, T6_PrEnt *ctx)
     if (D_006A3BC4 != 0) {
         return;
     }
-    if (ev->grp < 0) {
+    if (ev->groupIndex < 0) {
         return;
     }
     if (w->delay == 0) {
-        grp = &D_006A3924->grp[ev->grp];
-        i = ev->count;
-        switch (ev->mode) {
+        grp = &D_006A3924->grp[ev->groupIndex];
+        i = ev->burst.count;
+        switch (ev->burst.randomOrder) {
         case 0:
             while (i-- != 0) {
                 if (w->index >= grp->n) {
@@ -258,7 +260,7 @@ void func_0026B9F8(ScriptWork *base, EvPointSpawn *ev, T6_PrEnt *ctx)
             }
             break;
         }
-        w->delay = ev->wait;
+        w->delay = ev->burst.gate.interval;
     }
     w->delay--;
 }

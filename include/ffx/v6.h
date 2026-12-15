@@ -111,11 +111,9 @@ void func_002EA328(int a) __attribute__((noreturn)); /* exit(), as in t6.h */
 void func_00120108(char *fmt, ...); /* debug print, as in t6.h */
 
 typedef struct EvPointSpawn {
-    s32 w0;
-    s16 grp;
-    u8 count;
-    u8 wait;
-    u8 mode;
+    s32 frameTime;
+    s16 groupIndex;
+    ParticlePointBurst burst;
     u8 pad9[3];
     ScriptWorkRef destination;
 } EvPointSpawn;

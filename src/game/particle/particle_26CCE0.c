@@ -35,7 +35,7 @@ void func_0026CD70(ScriptWork *base, ParentTransformKey *key) {
     Vec4 *v;
     Vec4 *m;
 
-    if (key->classIndex != 0xFFFFFFFF) {
+    if (key->classIndex != SCRIPT_CLASS_NONE) {
         v = &base->position.vector;
         m = base->user->m10;
         VU0_LQC2(27, 0, v);

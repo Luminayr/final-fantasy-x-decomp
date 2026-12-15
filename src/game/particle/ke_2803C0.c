@@ -2596,7 +2596,7 @@ void pppKeTh(u8 *base, KeThEv *ev, T6_PrEnt *ctx)
     if (*(s32 *)(base + 0xC) == ev->w00) {
         if (*(s32 *)(base + 0xC) == 0) {
             Pool *pool = SLOT_WORK(Pool, base, ctx, 1);
-            void *src = (ev->source.classIndex != 0xFFFFFFFFU) ? scriptWorkRef(&ev->source) : (void *)&D_006EA450;
+            void *src = (ev->source.classIndex != SCRIPT_CLASS_NONE) ? scriptWorkRef(&ev->source) : (void *)&D_006EA450;
             if (w->paths == (void *)&D_006EA450) {
                 return;
             }
@@ -2773,7 +2773,7 @@ void func_00283BA0(ScriptWork *base, Ke3BA0Key *k, T6_PrEnt *ctx)
         w->f10 = k->f8;
         w->f18 = k->f4;
         w->f14 = k->fC;
-        w->src = (k->source.classIndex != 0xFFFFFFFFU) ? scriptWorkRef(&k->source) : (void *)&D_006EA450;
+        w->src = (k->source.classIndex != SCRIPT_CLASS_NONE) ? scriptWorkRef(&k->source) : (void *)&D_006EA450;
         if (w->src == &D_006EA450) {
             w->src = 0;
         }
@@ -2961,14 +2961,14 @@ void func_00284138(ScriptWork *frame, KeTh4138Ev *ev, T6_PrEnt *ctx)
     if (D_006A3BC4 != 0) {
         return;
     }
-    if (ev->tailPosition.classIndex == 0xFFFFFFFFU) {
+    if (ev->tailPosition.classIndex == SCRIPT_CLASS_NONE) {
         return;
     }
     o = *SLOT_WORK(KeThBP *, frame, ctx, 0);
     if (*flag & 2) {
         while (o != 0) {
             if (o->flags & 0x800) {
-                T6_PrCls *e = &ppvMng->classes[ev->tailPosition.classIndex];
+                T6_PrCls *e = SCRIPT_WORK_CLASS(&ev->tailPosition);
                 ScriptWork *m;
                 if (e != 0) {
                     m = func_00267320(ppvMng, e);
@@ -2979,14 +2979,14 @@ void func_00284138(ScriptWork *frame, KeTh4138Ev *ev, T6_PrEnt *ctx)
                 } else {
                     m = 0;
                 }
-                func_00282798(m->data + ev->tailPosition.offset, o->v[o->tailIdx].pos);
+                func_00282798(SCRIPT_WORK_FIELD(m, &ev->tailPosition), o->v[o->tailIdx].pos);
             }
             o = o->next;
         }
     } else {
         while (o != 0) {
             if ((*(u64 *)&o->activeTail & 0x0840000000000000ULL) == 0x0800000000000000ULL) { /* DEBT(TYPE): 64-bit mask on activeTail..flags (bits 0x0840 of flags) */
-                T6_PrCls *e = &ppvMng->classes[ev->tailPosition.classIndex];
+                T6_PrCls *e = SCRIPT_WORK_CLASS(&ev->tailPosition);
                 ScriptWork *m;
                 if (e != 0) {
                     m = func_00267320(ppvMng, e);
@@ -2997,7 +2997,7 @@ void func_00284138(ScriptWork *frame, KeTh4138Ev *ev, T6_PrEnt *ctx)
                 } else {
                     m = 0;
                 }
-                func_00282798(m->data + ev->tailPosition.offset, o->v[o->tailIdx].pos);
+                func_00282798(SCRIPT_WORK_FIELD(m, &ev->tailPosition), o->v[o->tailIdx].pos);
             }
             o = o->next;
         }
@@ -3120,7 +3120,7 @@ void func_00284638(ScriptWork *base, Ke4638Ev *ev, T6_PrEnt *ctx)
     if ((r >> 8) & ev->b09) {
         return;
     }
-    if (ev->position.classIndex == 0xFFFFFFFFU || ev->direction.classIndex == 0xFFFFFFFFU) {
+    if (ev->position.classIndex == SCRIPT_CLASS_NONE || ev->direction.classIndex == SCRIPT_CLASS_NONE) {
         return;
     }
     res = D_006A3924;
@@ -3146,7 +3146,7 @@ void func_00284638(ScriptWork *base, Ke4638Ev *ev, T6_PrEnt *ctx)
     }
     cnt = ev->b08;
     for (; cnt > 0; cnt--) {
-        T6_PrCls *e = &ppvMng->classes[ev->position.classIndex];
+        T6_PrCls *e = SCRIPT_WORK_CLASS(&ev->position);
         u16 vi = entB->idx[idx];
         ScriptWork *m;
         void *dst1;
@@ -3161,9 +3161,9 @@ void func_00284638(ScriptWork *base, Ke4638Ev *ev, T6_PrEnt *ctx)
             m->user = base;
         }
         {
-            void *dst0 = m->data + ev->position.offset;
+            void *dst0 = SCRIPT_WORK_FIELD(m, &ev->position);
             T6_LtPt *vp = &ptrB[vi];
-            dst1 = m->data + ev->direction.offset;
+            dst1 = SCRIPT_WORK_FIELD(m, &ev->direction);
             v.x = vp->x;
             v.y = vp->y;
             v.z = vp->z;
@@ -3193,7 +3193,7 @@ void func_00284920(ScriptWork *base, T6_PrEnt *ctx) {
 
 static inline void spawnPointDirection(ScriptWork *base, ParticleDirectionKey *ev, const T6_LtPt *point, ScriptWork **out)
 {
-    T6_PrCls *e = &ppvMng->classes[ev->position.classIndex];
+    T6_PrCls *e = SCRIPT_WORK_CLASS(&ev->position);
     ScriptWork *m;
     char *dir;
     char *at;
@@ -3213,8 +3213,8 @@ static inline void spawnPointDirection(ScriptWork *base, ParticleDirectionKey *e
     v.y = point->y;
     v.z = point->z;
     v.w = 1.0f;
-    at = (*out)->data + ev->position.offset;
-    dir = (*out)->data + ev->direction.offset;
+    at = SCRIPT_WORK_FIELD(*out, &ev->position);
+    dir = SCRIPT_WORK_FIELD(*out, &ev->direction);
     func_002DCE08(&v, base->m10, &v);
     func_00282798(at, &v);
     func_002DD038(&v, &v, &base->position.vector);
@@ -3232,7 +3232,7 @@ int func_00284A60(ScriptWork *base, ParticleDirectionKey *ev, T6_PrEnt *ctx) {
     if (D_006A3BC4 == 0) {
         if (ev->burst.gate.randomMask != 0xFF) {
             if (!((func_00282628() >> 8) & ev->burst.gate.randomMask)) {
-                if (ev->position.classIndex != 0xFFFFFFFF && ev->direction.classIndex != 0xFFFFFFFF) {
+                if (ev->position.classIndex != SCRIPT_CLASS_NONE && ev->direction.classIndex != SCRIPT_CLASS_NONE) {
                     return func_0027F180(base, ev, func_00284938, SLOT_WORK(u16, base, ctx, 0),
                                     ev->groupIndex, ev->burst.randomOrder, ev->burst.count);
                 }
@@ -3248,7 +3248,7 @@ void func_00284B20(ScriptWork *base, T6_PrEnt *ctx) {
 void func_00284B38(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork **out)
 {
     ParticleOrientationKey *ev = p;
-    T6_PrCls *e = &ppvMng->classes[ev->position.classIndex];
+    T6_PrCls *e = SCRIPT_WORK_CLASS(&ev->position);
     ScriptWork *m;
     char *dir;
     char *at;
@@ -3268,8 +3268,8 @@ void func_00284B38(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork *
     v.y = point->y;
     v.z = point->z;
     v.w = 1.0f;
-    at = (*out)->data + ev->position.offset;
-    dir = (*out)->data + ev->orientation.offset;
+    at = SCRIPT_WORK_FIELD(*out, &ev->position);
+    dir = SCRIPT_WORK_FIELD(*out, &ev->orientation);
     func_002DCE08(&v, base->m10, &v);
     func_00282798(at, &v);
     func_002DD038(&v, &v, &base->position.vector);
@@ -3281,7 +3281,7 @@ int func_00284C50(ScriptWork *base, ParticleOrientationKey *ev, T6_PrEnt *ctx) {
     if (D_006A3BC4 == 0) {
         if (ev->burst.gate.randomMask != 0xFF) {
             if (!((func_00282628() >> 8) & ev->burst.gate.randomMask)) {
-                if (ev->position.classIndex != 0xFFFFFFFF && ev->orientation.classIndex != 0xFFFFFFFF) {
+                if (ev->position.classIndex != SCRIPT_CLASS_NONE && ev->orientation.classIndex != SCRIPT_CLASS_NONE) {
                     return func_0027F180(base, ev, func_00284B38, SLOT_WORK(u16, base, ctx, 0),
                                     ev->groupIndex, ev->burst.randomOrder, ev->burst.count);
                 }
@@ -3309,7 +3309,7 @@ typedef struct ParticleNormalKey {
 void func_00284D28(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork **out)
 {
     ParticleNormalKey *ev = p;
-    T6_PrCls *e = &ppvMng->classes[ev->position.classIndex];
+    T6_PrCls *e = SCRIPT_WORK_CLASS(&ev->position);
     ScriptWork *m;
     char *dir;
     char *at;
@@ -3330,9 +3330,9 @@ void func_00284D28(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork *
     v.y = point->y;
     v.z = point->z;
     v.w = 1.0f;
-    at = (*out)->data + ev->position.offset;
-    dir = (*out)->data + ev->direction.offset;
-    norm = (*out)->data + ev->normal.offset;
+    at = SCRIPT_WORK_FIELD(*out, &ev->position);
+    dir = SCRIPT_WORK_FIELD(*out, &ev->direction);
+    norm = SCRIPT_WORK_FIELD(*out, &ev->normal);
     func_002DCE08(&v, base->m10, &v);
     func_00282798(at, &v);
     func_002DD038(&v, &v, &base->position.vector);
@@ -3357,7 +3357,7 @@ void func_00284E70(ScriptWork *base, ParticleNormalKey *ev, T6_PrEnt *ctx)
     if (D_006A3BC4 == 0) {
         if (ev->burst.gate.randomMask != 0xFF) {
             if (!((func_00282628() >> 8) & ev->burst.gate.randomMask)) {
-                if (ev->position.classIndex == 0xFFFFFFFFU || ev->direction.classIndex == 0xFFFFFFFFU || ev->normal.classIndex == 0xFFFFFFFFU) {
+                if (ev->position.classIndex == SCRIPT_CLASS_NONE || ev->direction.classIndex == SCRIPT_CLASS_NONE || ev->normal.classIndex == SCRIPT_CLASS_NONE) {
                     return;
                 }
                 if (func_0027F180(base, ev, func_00284D28, SLOT_WORK(u16, base, ctx, 0),
@@ -3376,7 +3376,7 @@ void func_00284E70(ScriptWork *base, ParticleNormalKey *ev, T6_PrEnt *ctx)
         if ((r >> 8) & ev->burst.gate.randomMask) {
             return;
         }
-        if (ev->position.classIndex == 0xFFFFFFFFU || ev->direction.classIndex == 0xFFFFFFFFU || ev->normal.classIndex == 0xFFFFFFFFU) {
+        if (ev->position.classIndex == SCRIPT_CLASS_NONE || ev->direction.classIndex == SCRIPT_CLASS_NONE || ev->normal.classIndex == SCRIPT_CLASS_NONE) {
             return;
         }
         res = D_006A3924;
@@ -3394,7 +3394,7 @@ void func_00284E70(ScriptWork *base, ParticleNormalKey *ev, T6_PrEnt *ctx)
         }
         cnt = ev->burst.count;
         for (; cnt > 0; cnt--) {
-            T6_PrCls *e = &ppvMng->classes[ev->position.classIndex];
+            T6_PrCls *e = SCRIPT_WORK_CLASS(&ev->position);
             ScriptWork *m;
             u16 vi;
             T6_LtPt *vp;
@@ -3412,9 +3412,9 @@ void func_00284E70(ScriptWork *base, ParticleNormalKey *ev, T6_PrEnt *ctx)
                 m->user = base;
             }
             vi = ent->idx[idx];
-            at = m->data + ev->position.offset;
-            dir = m->data + ev->direction.offset;
-            norm = m->data + ev->normal.offset;
+            at = SCRIPT_WORK_FIELD(m, &ev->position);
+            dir = SCRIPT_WORK_FIELD(m, &ev->direction);
+            norm = SCRIPT_WORK_FIELD(m, &ev->normal);
             vp = &ptr[vi];
             v.x = vp->x;
             v.y = vp->y;
@@ -3461,7 +3461,7 @@ void func_00285300(ScriptWork *base, ParticleDirectionKey *ev, T6_PrEnt *ctx) {
                 w->remaining--;
             } else {
                 w->remaining = cnt;
-                if (ev->position.classIndex != 0xFFFFFFFF && ev->direction.classIndex != 0xFFFFFFFF) {
+                if (ev->position.classIndex != SCRIPT_CLASS_NONE && ev->direction.classIndex != SCRIPT_CLASS_NONE) {
                     if (func_0027F180(base, ev, func_002851D8, &w->nextPoint,
                                     ev->groupIndex, ev->burst.randomOrder, ev->burst.count)) {
                         w->remaining--;
@@ -3495,7 +3495,7 @@ int func_002EC2A0(double a);
 void func_00285540(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork **out)
 {
     ParticleOrientationKey *ev = p;
-    T6_PrCls *e = &ppvMng->classes[ev->position.classIndex];
+    T6_PrCls *e = SCRIPT_WORK_CLASS(&ev->position);
     ScriptWork *m;
     int *rot;
     char *at;
@@ -3518,10 +3518,10 @@ void func_00285540(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork *
     v.y = point->y;
     v.z = point->z;
     v.w = 1.0f;
-    at = (*out)->data + ev->position.offset;
+    at = SCRIPT_WORK_FIELD(*out, &ev->position);
     func_00282798(at, &v);
     vy = v.y;
-    rot = (int *)((*out)->data + ev->orientation.offset);
+    rot = SCRIPT_WORK_FIELD(*out, &ev->orientation);
     vx = v.x;
     v.y = vx;
     v.x = -vy;

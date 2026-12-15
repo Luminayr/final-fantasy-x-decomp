@@ -23,7 +23,7 @@ void func_0026DAD8(ScriptWork *base, VectorSourceEvent *k, T6_PrEnt *ctx)
     if (D_006A3BC4 == 0) {
         w = SLOT_WORK(U4VecSrc, base, ctx, 0);
         if (k->frameTime == base->frameTime) {
-            if (k->source.classIndex != 0xFFFFFFFF) {
+            if (k->source.classIndex != SCRIPT_CLASS_NONE) {
                 w->src = scriptWorkRef(&k->source);
             } else {
                 w->src = D_006EA450.vector;
@@ -35,82 +35,81 @@ void func_0026DAD8(ScriptWork *base, VectorSourceEvent *k, T6_PrEnt *ctx)
     }
 }
 
-typedef struct Db88Flags {
-    u8 b0;
-    u8 b1;
-} Db88Flags;
+typedef struct ParticleSpawnTimer {
+    u8 pad0;
+    u8 remaining;
+} ParticleSpawnTimer;
 
 void func_0026DB70(ScriptWork *base, T6_PrEnt *ctx)
 {
-    SLOT_WORK(Db88Flags, base, ctx, 1)->b1 = 0;
+    SLOT_WORK(ParticleSpawnTimer, base, ctx, 1)->remaining = 0;
 }
 
-typedef struct Db88Key {
+typedef struct ParticleCopyPositionKey {
     s32 frameTime;
     ScriptWorkRef destination;
     u8 interval;
-} Db88Key;
+} ParticleCopyPositionKey;
 
-void func_0026DB88(ScriptWork *base, Db88Key *k, T6_PrEnt *ctx)
+void func_0026DB88(ScriptWork *base, ParticleCopyPositionKey *k, T6_PrEnt *ctx)
 {
-    float *w0 = SLOT_WORK(float, base, ctx, 0);
-    Db88Flags *w1 = SLOT_WORK(Db88Flags, base, ctx, 1);
-    T6_PrCls *ent;
-    ScriptWork *mem;
-    float *dst;
+    R6Vec3 *origin = SLOT_WORK(R6Vec3, base, ctx, 0);
+    ParticleSpawnTimer *timer = SLOT_WORK(ParticleSpawnTimer, base, ctx, 1);
+    T6_PrCls *spawnClass;
+    ScriptWork *child;
+    R6Vec3 *dst;
 
     if (D_006A3BC4 != 0) {
         return;
     }
-    if (w1->b1 == 0) {
-        if (k->destination.classIndex == 0xFFFFFFFF) {
+    if (timer->remaining == 0) {
+        if (k->destination.classIndex == SCRIPT_CLASS_NONE) {
             return;
         }
-        ent = &ppvMng->classes[k->destination.classIndex];
-        if (ent == 0) {
-            mem = 0;
+        spawnClass = SCRIPT_WORK_CLASS(&k->destination);
+        if (spawnClass == 0) {
+            child = 0;
         } else {
-            mem = func_00267320(ppvMng, ent);
-            if (mem == 0) {
+            child = func_00267320(ppvMng, spawnClass);
+            if (child == 0) {
                 return;
             }
-            mem->user = base;
+            child->user = base;
         }
-        dst = (float *)(mem->data + k->destination.offset);
-        dst[0] = w0[0];
-        dst[1] = w0[1];
-        dst[2] = w0[2];
-        w1->b1 = k->interval;
+        dst = SCRIPT_WORK_FIELD(child, &k->destination);
+        dst->x = origin->x;
+        dst->y = origin->y;
+        dst->z = origin->z;
+        timer->remaining = k->interval;
     }
-    w1->b1--;
+    timer->remaining--;
 }
 
 void func_0026DC70(ScriptWork *base, T6_PrEnt *ctx)
 {
-    SLOT_WORK(Db88Flags, base, ctx, 1)->b1 = 0;
+    SLOT_WORK(ParticleSpawnTimer, base, ctx, 1)->remaining = 0;
 }
 
-typedef struct Dc88Key {
+typedef struct ParticleRadialSpawnKey {
     s32 frameTime;
     float radius;
     float speed;
     ScriptWorkRef destination;
-    int pad14;
-    int velocityOffset;
+    ScriptWorkRef velocity; /* Written on the position child using just the offset. */
     u8 interval;
-} Dc88Key;
+} ParticleRadialSpawnKey;
 
 #define DC88_SIN(a) (*(float *)((u8 *)eff_sin_t + (((u32)(a) >> 2) & 0x3FFC)))
 #define DC88_COS(a) (*(float *)((u8 *)eff_sin_t + (((u32)((a) + 0x4000) >> 2) & 0x3FFC)))
 
-void func_0026DC88(ScriptWork *base, Dc88Key *k, T6_PrEnt *ctx)
+void func_0026DC88(ScriptWork *base, ParticleRadialSpawnKey *k, T6_PrEnt *ctx)
 {
-    Db88Flags *w1 = SLOT_WORK(Db88Flags, base, ctx, 1);
-    float *w0;
-    T6_PrCls *ent;
-    ScriptWork *mem;
-    float *pos;
-    float *vel;
+    ParticleSpawnTimer *timer = SLOT_WORK(ParticleSpawnTimer, base, ctx, 1);
+    R6Vec3 *origin;
+    T6_PrCls *spawnClass;
+    ScriptWork *child;
+    R6Vec3 *pos;
+    R6Vec3 *vel;
     float ra, rc;
     float y, h, x, z;
     int ang;
@@ -118,20 +117,20 @@ void func_0026DC88(ScriptWork *base, Dc88Key *k, T6_PrEnt *ctx)
     if (D_006A3BC4 != 0) {
         return;
     }
-    if (w1->b1 == 0) {
-        w0 = SLOT_WORK(float, base, ctx, 0);
-        if (k->destination.classIndex == 0xFFFFFFFF) {
+    if (timer->remaining == 0) {
+        origin = SLOT_WORK(R6Vec3, base, ctx, 0);
+        if (k->destination.classIndex == SCRIPT_CLASS_NONE) {
             return;
         }
-        ent = &ppvMng->classes[k->destination.classIndex];
-        if (ent == 0) {
-            mem = 0;
+        spawnClass = SCRIPT_WORK_CLASS(&k->destination);
+        if (spawnClass == 0) {
+            child = 0;
         } else {
-            mem = func_00267320(ppvMng, ent);
-            if (mem == 0) {
+            child = func_00267320(ppvMng, spawnClass);
+            if (child == 0) {
                 return;
             }
-            mem->user = base;
+            child->user = base;
         }
         VU0_RAND_UNIT(ra);
         ang = ra * 32768.0f - 16384.0f;
@@ -140,19 +139,19 @@ void func_0026DC88(ScriptWork *base, Dc88Key *k, T6_PrEnt *ctx)
         VU0_RAND_UNIT(ra); /* the same variable takes both random numbers */
         rc = ra * 32768.0f;
         ang = rc + rc;
-        pos = (float *)(mem->data + k->destination.offset);
-        vel = (float *)(mem->data + k->velocityOffset);
+        pos = SCRIPT_WORK_FIELD(child, &k->destination);
+        vel = SCRIPT_WORK_FIELD(child, &k->velocity);
         x = DC88_SIN(ang) * h;
         z = h * DC88_COS(ang);
-        pos[0] = w0[0] + x;
-        pos[1] = w0[1] + y;
-        pos[2] = w0[2] + z;
-        vel[0] = x * k->speed;
-        vel[1] = y * k->speed;
-        vel[2] = z * k->speed;
-        w1->b1 = k->interval;
+        pos->x = origin->x + x;
+        pos->y = origin->y + y;
+        pos->z = origin->z + z;
+        vel->x = x * k->speed;
+        vel->y = y * k->speed;
+        vel->z = z * k->speed;
+        timer->remaining = k->interval;
     }
-    w1->b1--;
+    timer->remaining--;
 }
 
 
