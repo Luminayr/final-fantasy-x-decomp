@@ -9,138 +9,57 @@
 #include "ffx/t6.h"
 #include "ffx/v6.h"
 #include "ffx/q6.h"
+#include "../particle_tail.h"
 
-extern s32 D_006A3BC4;
-void func_002DD0B0(void *, void *);
-void func_00282798(void *, void *);
-
-typedef struct {
-    u16 v0[4];
-    u16 v1[4];
-    u16 dv0[4];
-    u16 ddv0[4];
-    u16 dv1[4];
-    u16 ddv1[4];
-    float pos[28][4];
-    s32 w1F0;
-    s16 h1F4;
-    s16 h1F6;
-    u8 idx;
-} PppTailWork28;
-
-typedef struct {
-    s32 frame;
-    u8 pad04[0x1C];
-    u16 d0[4];
-    u16 d1[4];
-    u16 d2[4];
-    u16 d3[4];
-    u16 d4[4];
-    u16 d5[4];
-} PppTailArg28;
-
-void func_00289808(u8 *base, PppTailArg28 *arg, T6_PrEnt *ctx)
+void func_00289808(ScriptWork *base, TailKey *arg, T6_PrEnt *ctx)
 {
-    PppTailWork28 *w;
-    float tmp[4];
+    TailWork *w;
+    Vec4 tmp;
     s32 i;
-    u8 idx;
 
     if (D_006A3BC4 != 0) {
         return;
     }
-    w = SLOT_WORK(PppTailWork28, base, ctx, 0);
-    if (*(s32 *)(base + 0x0C) == 0) {
-        float (*p)[4] = w->pos;
-        func_002DD0B0(tmp, base + 0x40);
-        tmp[3] = 1.0f;
+    w = SLOT_WORK(TailWork, base, ctx, 0);
+    if (base->frameTime == 0) {
+        Vec4 *p = w->points;
+        func_002DD0B0(&tmp, &base->position);
+        tmp.w = 1.0f;
         for (i = 28; i > 0; i--, p++) {
-            func_002DD0B0(p, tmp);
+            func_002DD0B0(p, &tmp);
         }
     }
-    if (w->idx == 0) {
-        w->idx = 28;
+    if (w->index == 0) {
+        w->index = 28;
     }
-    w->idx--;
-    func_00282798(w->pos[w->idx], base + 0x40);
+    w->index--;
+    func_00282798(&w->points[w->index], &base->position);
 
-    w->v0[0] += w->dv0[0];
-    w->dv0[0] += w->ddv0[0];
-    w->v0[1] += w->dv0[1];
-    w->dv0[1] += w->ddv0[1];
-    w->v0[2] += w->dv0[2];
-    w->dv0[2] += w->ddv0[2];
-    w->v0[3] += w->dv0[3];
-    w->dv0[3] += w->ddv0[3];
+    /* This variant applies acceleration after advancing each color channel. */
+    w->colors.start[0] += w->colors.startVelocity[0];
+    w->colors.startVelocity[0] += w->colors.startAcceleration[0];
+    w->colors.start[1] += w->colors.startVelocity[1];
+    w->colors.startVelocity[1] += w->colors.startAcceleration[1];
+    w->colors.start[2] += w->colors.startVelocity[2];
+    w->colors.startVelocity[2] += w->colors.startAcceleration[2];
+    w->colors.start[3] += w->colors.startVelocity[3];
+    w->colors.startVelocity[3] += w->colors.startAcceleration[3];
 
-    w->v1[0] += w->dv1[0];
-    w->dv1[0] += w->ddv1[0];
-    w->v1[1] += w->dv1[1];
-    w->dv1[1] += w->ddv1[1];
-    w->v1[2] += w->dv1[2];
-    w->dv1[2] += w->ddv1[2];
-    w->v1[3] += w->dv1[3];
-    w->dv1[3] += w->ddv1[3];
+    w->colors.end[0] += w->colors.endVelocity[0];
+    w->colors.endVelocity[0] += w->colors.endAcceleration[0];
+    w->colors.end[1] += w->colors.endVelocity[1];
+    w->colors.endVelocity[1] += w->colors.endAcceleration[1];
+    w->colors.end[2] += w->colors.endVelocity[2];
+    w->colors.endVelocity[2] += w->colors.endAcceleration[2];
+    w->colors.end[3] += w->colors.endVelocity[3];
+    w->colors.endVelocity[3] += w->colors.endAcceleration[3];
 
-    if (*(s32 *)(base + 0x0C) == arg->frame) {
-        w->v0[0] += arg->d0[0];
-        w->v0[1] += arg->d0[1];
-        w->v0[2] += arg->d0[2];
-        w->v0[3] += arg->d0[3];
-        w->dv0[0] += arg->d2[0];
-        w->dv0[1] += arg->d2[1];
-        w->dv0[2] += arg->d2[2];
-        w->dv0[3] += arg->d2[3];
-        w->ddv0[0] += arg->d3[0];
-        w->ddv0[1] += arg->d3[1];
-        w->ddv0[2] += arg->d3[2];
-        w->ddv0[3] += arg->d3[3];
-        w->v1[0] += arg->d1[0];
-        w->v1[1] += arg->d1[1];
-        w->v1[2] += arg->d1[2];
-        w->v1[3] += arg->d1[3];
-        w->dv1[0] += arg->d4[0];
-        w->dv1[1] += arg->d4[1];
-        w->dv1[2] += arg->d4[2];
-        w->dv1[3] += arg->d4[3];
-        w->ddv1[0] += arg->d5[0];
-        w->ddv1[1] += arg->d5[1];
-        w->ddv1[2] += arg->d5[2];
-        w->ddv1[3] += arg->d5[3];
+    if (base->frameTime == arg->frame) {
+        tailApplyDelta(w, arg);
     }
 }
 
-/* Event record of func_00289B68. DEBT(NAME): field names are guesses. */
-typedef struct Ev289B68 {
-    u8 pad0[4];
-    u32 id;         /* 0x04 */
-    s32 rate;       /* 0x08 */
-    float fC;       /* scale of the first copy */
-    float f10;      /* scale of the last copy */
-    float f14;      /* random scale variation */
-    float f18;      /* distance between copies */
-    u8 n;           /* 0x1C */
-    u8 b1D;         /* draw the first copy */
-    u16 h1E;        /* random roll */
-} Ev289B68;
-
-/* Shape set header as read here: per frame the offset of the shape. */
-
-
-/* Scratch block of the tail drawers (0x180 bytes from func_002B3888): the two matrices, the scaled axes, the
- * matrix handed to func_002CD590 and the VU0 registers saved around that call. */
-typedef struct TailBuf {
-    Vec4 view[4]  ;     /* 0x00 */
-    Vec4 proj[4]  ;     /* 0x40 */
-    Vec4 ax[2]  ;       /* 0x80 */
-    u8 padA0[0x20];
-    Vec4 out[4]  ;      /* 0xC0 */
-    Vec4 save[3]  ;     /* 0x100 */
-} TailBuf;
-
-extern float eff_sin_t[];
-
-void func_00289B68(ScriptWork *base, Ev289B68 *ev, T6_PrEnt *ctx)
+void func_00289B68(ScriptWork *base, TailKey *ev, T6_PrEnt *ctx)
 {
     struct {
         Vec4 m0[4];
@@ -156,7 +75,7 @@ void func_00289B68(ScriptWork *base, Ev289B68 *ev, T6_PrEnt *ctx)
         u8 padDraw[16];
     } wk;
     T6_ColMgr *mng = ppvMng;
-    PppTailWork28 *w;
+    TailWork *w;
     TailBuf *buf;
     Vec4 *pts;
     ShapeAnimation *anm;
@@ -201,28 +120,28 @@ void func_00289B68(ScriptWork *base, Ev289B68 *ev, T6_PrEnt *ctx)
     if (D_006A3BC4 != 0) {
         return;
     }
-    if (ev->id == 0xFFFF) {
+    if (ev->animation == 0xFFFF) {
         return;
     }
     /* DEBT(REG): acc doubles as the colour scale here so that the constant lands in $f23 */
     acc = 1.0f / 524288.0f;
-    w = SLOT_WORK(PppTailWork28, base, ctx, 0);
-    buf = func_002B3888(0x180);
+    w = SLOT_WORK(TailWork, base, ctx, 0);
+    buf = func_002B3888(sizeof(*buf));
     step = SLOT_WORK(s16, base, ctx, 1)[3] * (1.0f / 16384.0f);
-    wk.col.x = ((s16)w->v0[0] * ppvMng->scale[0]) * acc;
-    wk.col.y = ((s16)w->v0[1] * ppvMng->scale[1]) * acc;
-    wk.col.z = ((s16)w->v0[2] * ppvMng->scale[2]) * acc;
-    wk.col.w = ((s16)w->v0[3] * ppvMng->scale[3]) * acc * step;
-    wk.cur.x = ((s16)w->v1[0] * ppvMng->scale[0]) * acc;
-    wk.cur.y = ((s16)w->v1[1] * ppvMng->scale[1]) * acc;
-    wk.cur.z = ((s16)w->v1[2] * ppvMng->scale[2]) * acc;
-    wk.cur.w = ((s16)w->v1[3] * ppvMng->scale[3]) * acc * step;
-    n = ev->n - 1;
+    wk.col.x = ((s16)w->colors.start[0] * ppvMng->scale[0]) * acc;
+    wk.col.y = ((s16)w->colors.start[1] * ppvMng->scale[1]) * acc;
+    wk.col.z = ((s16)w->colors.start[2] * ppvMng->scale[2]) * acc;
+    wk.col.w = ((s16)w->colors.start[3] * ppvMng->scale[3]) * acc * step;
+    wk.cur.x = ((s16)w->colors.end[0] * ppvMng->scale[0]) * acc;
+    wk.cur.y = ((s16)w->colors.end[1] * ppvMng->scale[1]) * acc;
+    wk.cur.z = ((s16)w->colors.end[2] * ppvMng->scale[2]) * acc;
+    wk.cur.w = ((s16)w->colors.end[3] * ppvMng->scale[3]) * acc * step;
+    n = ev->count - 1;
     seg = n;
     func_002DD038(&wk.prev, &wk.col, &wk.cur);
     func_002DCFB8(&wk.dcol, &wk.prev, seg);
     /* DEBT(ORDER): the table slot's address in a variable puts the x18 store before the load */
-    ref = &D_006A3924->tbl[ev->id];
+    ref = &D_006A3924->tbl[ev->animation];
     wk.draw.field18 = 0;
     anm = *ref;
     wk.draw.matrix = buf->out;
@@ -234,16 +153,16 @@ void func_00289B68(ScriptWork *base, Ev289B68 *ev, T6_PrEnt *ctx)
     wk.draw.secondMatrix = 0;
     func_002DD0C0(wk.m0, base->m10);
     func_002DD128(wk.m1);
-    t = ev->fC;
-    step = ev->f18;
-    dt = (t - ev->f10) / seg;
+    t = ev->startScale;
+    step = ev->spacing;
+    dt = (t - ev->endScale) / seg;
     dstep = step * (dt / t);
     if (step == 0.0f) {
         n = -1;
     }
-    idx = w->idx;
+    idx = w->index;
     idx0 = idx;
-    pts = (Vec4 *)w->pos;
+    pts = w->points;
     func_002DD0B0(&wk.cur, &pts[idx]);
     idx++;
     func_002DD0B0(&wk.prev, &wk.cur);
@@ -255,13 +174,13 @@ void func_00289B68(ScriptWork *base, Ev289B68 *ev, T6_PrEnt *ctx)
     func_002DD038(&wk.diff, &wk.next, &wk.prev);
     acc = KeVu0VecLen(&wk.diff);
     seg = acc;
-    time = w->w1F0;
+    time = w->time;
     div = anm->frames[0].duration;
     frames = anm->packetCount;
-    seed = (u16)w->h1F6;
+    seed = w->seed;
     setup();
     VU0_TAIL_LOAD_RING(&wk.cur, &wk.prev, &wk.diff, &wk.next);
-    if (ev->b1D == 0) {
+    if (ev->drawFirst == 0) {
         goto skip;
     }
     for (;;) {
@@ -270,10 +189,10 @@ void func_00289B68(ScriptWork *base, Ev289B68 *ev, T6_PrEnt *ctx)
         shape = (u8 *)anm + anm->frames[((time + seed) / div) % frames].offset;
         VU0_KE_FTOI0_SB4(&wk.draw.color.channel[0], &wk.col);
         /* DEBT(REG): r reused for the factor keeps the original's $f0/$f1/$f2 assignment */
-        r = 1.0f - r * ev->f14;
+        r = 1.0f - r * ev->scaleVariation;
         wk.tmp.x = t * r;
         VU0_TAIL_AXES_POS(&wk.tmp);
-        if (ev->h1E != 0) {
+        if (ev->randomRoll != 0) {
             wk.tmp.x = eff_sin_t[seed >> 4];
             wk.tmp.y = eff_sin_t[((seed + 0x4000) >> 4) & 0xFFF];
             VU0_TAIL_ROLL_AXES(&wk.tmp);
@@ -320,149 +239,107 @@ void func_00289B68(ScriptWork *base, Ev289B68 *ev, T6_PrEnt *ctx)
         n--;
     }
 done:
-    func_002B39C0(0x180);
+    func_002B39C0(sizeof(*buf));
     if (D_006A3BC4 == 0) {
-        w->w1F0 += ev->rate;
+        w->time += ev->rate;
     }
 }
 
 
-void func_0028A2F8(char *base, T6_PrEnt *ctx)
+void func_0028A2F8(ScriptWork *base, T6_PrEnt *ctx)
 {
-    Wkq0q8q10q18q20q28w1F0h1F4b1F8 *w = SLOT_WORK(Wkq0q8q10q18q20q28w1F0h1F4b1F8, base, ctx, 0);
+    TailStorage *w = SLOT_WORK(TailStorage, base, ctx, 0);
 
-    w->b1F8 = 0;
-    w->h1F4 = 0;
-    w->w1F0 = 0;
-    w->h1F6 = func_002EFD78();
-    w->q0 = 0;
-    w->q8 = 0;
-    w->q10 = 0;
-    w->q18 = 0;
-    w->q20 = 0;
-    w->q28 = 0;
+    w->trail.index = 0;
+    w->trail.unk1F4 = 0;
+    w->trail.time = 0;
+    w->trail.seed = func_002EFD78();
+    tailClearColors(w);
 }
 
-void func_0028A350(char *base, T6_PrEnt *ctx) {
-    Wkq0q8q10q18q20q28w1F0h1F4b1F8 *w = SLOT_WORK(Wkq0q8q10q18q20q28w1F0h1F4b1F8, base, ctx, 0);
+void func_0028A350(ScriptWork *base, T6_PrEnt *ctx) {
+    TailStorage *w = SLOT_WORK(TailStorage, base, ctx, 0);
 
-    w->b1F8 = 0;
-    w->h1F4 = 0;
-    w->w1F0 = 0;
-    w->q0 = 0;
-    w->q8 = 0;
-    w->q10 = 0;
-    w->q18 = 0;
-    w->q20 = 0;
-    w->q28 = 0;
+    w->trail.index = 0;
+    w->trail.unk1F4 = 0;
+    w->trail.time = 0;
+    tailClearColors(w);
 }
 
-typedef struct {
-    u16 v0[4];
-    u16 v1[4];
-    u16 dv0[4];
-    u16 ddv0[4];
-    u16 dv1[4];
-    u16 ddv1[4];
-    float pos[27][4];
-    float f1E0;
-    float f1E4;
-    float f1E8;
-    s32 w1EC;
-    s16 h1F0;
-    s16 h1F2;
-    u8 idx;
-} PppTailWork27;
-
-typedef struct {
-    s32 frame;
-    u8 pad04[0x18];
-    float df0;
-    float df1;
-    float df2;
-    u8 pad28[0x08];
-    u16 d0[4];
-    u16 d1[4];
-    u16 d2[4];
-    u16 d3[4];
-    u16 d4[4];
-    u16 d5[4];
-} PppTailArg27;
-
-void func_0028A388(u8 *base, PppTailArg27 *arg, T6_PrEnt *ctx)
+void func_0028A388(ScriptWork *base, TailHazeKey *arg, T6_PrEnt *ctx)
 {
-    PppTailWork27 *w;
-    float tmp[4];
+    TailHazeWork *w;
+    Vec4 tmp;
     s32 i;
-    u8 idx;
 
     if (D_006A3BC4 != 0) {
         return;
     }
-    w = SLOT_WORK(PppTailWork27, base, ctx, 0);
-    if (*(s32 *)(base + 0x0C) == 0) {
-        float (*p)[4] = w->pos;
-        func_002DD0B0(tmp, base + 0x40);
-        tmp[3] = 1.0f;
+    w = SLOT_WORK(TailHazeWork, base, ctx, 0);
+    if (base->frameTime == 0) {
+        Vec4 *p = w->points;
+        func_002DD0B0(&tmp, &base->position);
+        tmp.w = 1.0f;
         for (i = 27; i > 0; i--, p++) {
-            func_002DD0B0(p, tmp);
+            func_002DD0B0(p, &tmp);
         }
     }
-    if (w->idx == 0) {
-        w->idx = 27;
+    if (w->index == 0) {
+        w->index = 27;
     }
-    w->idx--;
-    func_00282798(w->pos[w->idx], base + 0x40);
+    w->index--;
+    func_00282798(&w->points[w->index], &base->position);
 
-    w->dv0[0] += w->ddv0[0];
-    w->v0[0] += w->dv0[0];
-    w->dv0[1] += w->ddv0[1];
-    w->v0[1] += w->dv0[1];
-    w->dv0[2] += w->ddv0[2];
-    w->v0[2] += w->dv0[2];
-    w->dv0[3] += w->ddv0[3];
-    w->v0[3] += w->dv0[3];
+    w->colors.startVelocity[0] += w->colors.startAcceleration[0];
+    /* This variant applies acceleration after advancing each color channel. */
+    w->colors.start[0] += w->colors.startVelocity[0];
+    w->colors.startVelocity[1] += w->colors.startAcceleration[1];
+    w->colors.start[1] += w->colors.startVelocity[1];
+    w->colors.startVelocity[2] += w->colors.startAcceleration[2];
+    w->colors.start[2] += w->colors.startVelocity[2];
+    w->colors.startVelocity[3] += w->colors.startAcceleration[3];
+    w->colors.start[3] += w->colors.startVelocity[3];
 
-    w->dv1[0] += w->ddv1[0];
-    w->v1[0] += w->dv1[0];
-    w->dv1[1] += w->ddv1[1];
-    w->v1[1] += w->dv1[1];
-    w->dv1[2] += w->ddv1[2];
-    w->v1[2] += w->dv1[2];
-    w->dv1[3] += w->ddv1[3];
-    w->v1[3] += w->dv1[3];
+    w->colors.endVelocity[0] += w->colors.endAcceleration[0];
+    w->colors.end[0] += w->colors.endVelocity[0];
+    w->colors.endVelocity[1] += w->colors.endAcceleration[1];
+    w->colors.end[1] += w->colors.endVelocity[1];
+    w->colors.endVelocity[2] += w->colors.endAcceleration[2];
+    w->colors.end[2] += w->colors.endVelocity[2];
+    w->colors.endVelocity[3] += w->colors.endAcceleration[3];
+    w->colors.end[3] += w->colors.endVelocity[3];
 
-    w->f1E4 += w->f1E8;
-    w->f1E0 += w->f1E4;
+    w->offset.velocity += w->offset.acceleration;
+    w->offset.value += w->offset.velocity;
 
-    if (*(s32 *)(base + 0x0C) == arg->frame) {
-        w->v0[0] += arg->d0[0];
-        w->v0[1] += arg->d0[1];
-        w->v0[2] += arg->d0[2];
-        w->v0[3] += arg->d0[3];
-        w->dv0[0] += arg->d2[0];
-        w->dv0[1] += arg->d2[1];
-        w->dv0[2] += arg->d2[2];
-        w->dv0[3] += arg->d2[3];
-        w->ddv0[0] += arg->d3[0];
-        w->ddv0[1] += arg->d3[1];
-        w->ddv0[2] += arg->d3[2];
-        w->ddv0[3] += arg->d3[3];
-        w->v1[0] += arg->d1[0];
-        w->v1[1] += arg->d1[1];
-        w->v1[2] += arg->d1[2];
-        w->v1[3] += arg->d1[3];
-        w->dv1[0] += arg->d4[0];
-        w->f1E0 += arg->df0;
-        w->dv1[1] += arg->d4[1];
-        w->f1E4 += arg->df1;
-        w->dv1[2] += arg->d4[2];
-        w->dv1[3] += arg->d4[3];
-        w->f1E8 += arg->df2;
-        w->ddv1[0] += arg->d5[0];
-        w->ddv1[1] += arg->d5[1];
-        w->ddv1[2] += arg->d5[2];
-        w->ddv1[3] += arg->d5[3];
+    if (base->frameTime == arg->frame) {
+        w->colors.start[0] += arg->delta.start[0];
+        w->colors.start[1] += arg->delta.start[1];
+        w->colors.start[2] += arg->delta.start[2];
+        w->colors.start[3] += arg->delta.start[3];
+        w->colors.startVelocity[0] += arg->delta.startVelocity[0];
+        w->colors.startVelocity[1] += arg->delta.startVelocity[1];
+        w->colors.startVelocity[2] += arg->delta.startVelocity[2];
+        w->colors.startVelocity[3] += arg->delta.startVelocity[3];
+        w->colors.startAcceleration[0] += arg->delta.startAcceleration[0];
+        w->colors.startAcceleration[1] += arg->delta.startAcceleration[1];
+        w->colors.startAcceleration[2] += arg->delta.startAcceleration[2];
+        w->colors.startAcceleration[3] += arg->delta.startAcceleration[3];
+        w->colors.end[0] += arg->delta.end[0];
+        w->colors.end[1] += arg->delta.end[1];
+        w->colors.end[2] += arg->delta.end[2];
+        w->colors.end[3] += arg->delta.end[3];
+        w->colors.endVelocity[0] += arg->delta.endVelocity[0];
+        w->offset.value += arg->offset.value;
+        w->colors.endVelocity[1] += arg->delta.endVelocity[1];
+        w->offset.velocity += arg->offset.velocity;
+        w->colors.endVelocity[2] += arg->delta.endVelocity[2];
+        w->colors.endVelocity[3] += arg->delta.endVelocity[3];
+        w->offset.acceleration += arg->offset.acceleration;
+        w->colors.endAcceleration[0] += arg->delta.endAcceleration[0];
+        w->colors.endAcceleration[1] += arg->delta.endAcceleration[1];
+        w->colors.endAcceleration[2] += arg->delta.endAcceleration[2];
+        w->colors.endAcceleration[3] += arg->delta.endAcceleration[3];
     }
 }
 
@@ -470,29 +347,9 @@ void func_0028A388(u8 *base, PppTailArg27 *arg, T6_PrEnt *ctx)
 void func_002DCE08(void *, void *, void *);
 void func_002B2AD8(void *, u32, int, int);
 
-/* Event record of pppKeShpTailPhtDraw. DEBT(NAME): field names are guesses. */
-typedef struct EvTailPht {
-    u8 pad0[4];
-    u32 id;         /* 0x04 */
-    s32 rate;       /* 0x08 */
-    float fC;       /* scale of the first copy */
-    float f10;      /* scale of the last copy */
-    float f14;      /* random scale variation */
-    float f18;      /* distance between copies */
-    u8 pad1C[0xC];
-    float f28;      /* size of the refraction quad */
-    float f2C;
-    u8 pad30[0x30];
-    u8 n;           /* 0x60 */
-    u8 b61;         /* draw the first copy */
-    u8 b62;         /* random roll */
-    u8 b63;
-    u8 b64;
-} EvTailPht;
-
 /* The trail drawer of func_00289B68 with a refraction ("Pht") quad drawn behind every copy: draws the shape n times
  * along the ring of recorded positions with fading colour and scale, each copy optionally rolled by a random angle. */
-void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, T6_PrEnt *ctx)
+void pppKeShpTailPhtDraw(ScriptWork *base, TailHazeKey *ev, T6_PrEnt *ctx)
 {
     /* DEBT(FAKE): the work data is one struct, so that each member address is a single frame-pointer sum (see
      * func_00289160 in particle_288570.c). */
@@ -519,11 +376,11 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, T6_PrEnt *ctx)
     u32 time;
     int div;
     T6_ColMgr *mng = ppvMng;
-    u8 *w2 = SLOT_WORK(u8, base, ctx, 2);
+    ParticleModelMatrix *w2 = SLOT_WORK(ParticleModelMatrix, base, ctx, 2);
     u16 *c;
-    u16 *q;         /* second colour of the work area (w->v1) */
+    u16 *q;         /* second colour of the work area (w->colors.end) */
     float al;
-    PppTailWork27 *w;
+    TailHazeWork *w;
     ShapeAnimation **ref;
     u8 *shape;
     SgDBuffDc *dbuf;
@@ -546,31 +403,31 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, T6_PrEnt *ctx)
     float sn;
     float cs;
 
-    if (ev->id == 0xFFFF) {
+    if (ev->animation == 0xFFFF) {
         return;
     }
     c = SLOT_WORK(u16, base, ctx, 1);
-    w = SLOT_WORK(PppTailWork27, base, ctx, 0);
+    w = SLOT_WORK(TailHazeWork, base, ctx, 0);
     wk.ctx.color[0] = (s16)c[0] >> 7;
     wk.ctx.color[1] = (s16)c[1] >> 7;
     wk.ctx.color[2] = (s16)c[2] >> 7;
     al = (s16)c[3] >> 7;
     step = al * (1.0f / 128.0f);
-    wk.col.x = (s16)w->v0[0] >> 7;
-    wk.col.y = (s16)w->v0[1] >> 7;
-    wk.col.z = (s16)w->v0[2] >> 7;
-    wk.col.w = ((s16)w->v0[3] >> 7) * step;
-    q = w->v1;
+    wk.col.x = (s16)w->colors.start[0] >> 7;
+    wk.col.y = (s16)w->colors.start[1] >> 7;
+    wk.col.z = (s16)w->colors.start[2] >> 7;
+    wk.col.w = ((s16)w->colors.start[3] >> 7) * step;
+    q = w->colors.end;
     wk.cur.x = (s16)q[0] >> 7;
     wk.cur.y = (s16)q[1] >> 7;
     wk.cur.z = (s16)q[2] >> 7;
     wk.cur.w = ((s16)q[3] >> 7) * step;
     wk.ctx.color[3] = al;
-    n = ev->n - 1;
+    n = ev->count - 1;
     seg = n;
     func_002DD038(&wk.prev, &wk.col, &wk.cur);
     func_002DCFB8(&wk.dcol, &wk.prev, seg);
-    ref = &D_006A3924->tbl[ev->id];
+    ref = &D_006A3924->tbl[ev->animation];
     wk.draw.field18 = 0;
     wk.draw.flags = 0x80;
     anm = *ref;
@@ -584,12 +441,12 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, T6_PrEnt *ctx)
     func_002DD128(wk.m1);
     wk.ctx.mtx = D_006A3A70;
     wk.ctx.tbl = D_006A3A70;
-    wk.sx = ev->f28 * mng->pose.scale[0];
-    wk.sy = ev->f2C * mng->pose.scale[1];
+    wk.sx = ev->width * mng->pose.scale[0];
+    wk.sy = ev->height * mng->pose.scale[1];
     dbuf = Sg_GetDBuffDC(&dbIdx);
     wk.ctx.offset[0] = wk.ctx.offset[2] = *(float *)&wk.ctx.flags = 0.0f; /* DEBT(CAST): Zero the fourth lane as a float before the vector transform overwrites it. */
-    wk.ctx.offset[1] = -w->f1E0;
-    ent = (SgDrawPackets *)((u8 *)dbuf + SG_DRAW_OFFSET((dbIdx + ev->b63) & 1));
+    wk.ctx.offset[1] = -w->offset.value;
+    ent = (SgDrawPackets *)((u8 *)dbuf + SG_DRAW_OFFSET((dbIdx + ev->bufferOffset) & 1));
     fbp = ent->frame.data;
     {
         u64 t0 = ((fbp & 0xFF) << 5) | (10ULL << 30);
@@ -599,17 +456,17 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, T6_PrEnt *ctx)
     wk.ctx.scissor = ent->scissor.data;
     wk.ctx.xyoffset = ent->xyoffset.data;
     func_002DCE08(wk.ctx.offset, w2, wk.ctx.offset);
-    wk.ctx.flags = ev->b64;
-    t = ev->fC;
-    step = ev->f18;
-    dt = (t - ev->f10) / seg;
+    wk.ctx.flags = ev->flags;
+    t = ev->startScale;
+    step = ev->spacing;
+    dt = (t - ev->endScale) / seg;
     dstep = step * (dt / t);
     if (step == 0.0f) {
         n = -1;
     }
-    idx = w->idx;
+    idx = w->index;
     idx0 = idx;
-    pts = (Vec4 *)w->pos;
+    pts = w->points;
     func_002DD0B0(&wk.cur, &pts[idx]);
     idx++;
     func_002DD0B0(&wk.prev, &wk.cur);
@@ -622,7 +479,7 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, T6_PrEnt *ctx)
     acc = KeVu0VecLen(&wk.diff);
     seg = acc;
     div = anm->frames[0].duration;
-    time = w->w1EC;
+    time = w->time;
     frames = anm->packetCount;
     /* roll matrix: the z/w part is constant, the 2x2 rotation is filled in per copy.
      * DEBT(FAKE): the two 1.0 stores go through a block-scope pointer, as in the original (register-relative stores,
@@ -643,8 +500,8 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, T6_PrEnt *ctx)
         wk.rot[3].z = 0.0f;
         rot[3].w = 1.0f;
     }
-    seed = (u16)w->h1F2;
-    if (ev->b61 == 0) {
+    seed = w->seed;
+    if (ev->drawFirst == 0) {
         goto skip;
     }
     for (;;) {
@@ -652,12 +509,12 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, T6_PrEnt *ctx)
         r = (float)seed / 65535.0f;
         shape = (u8 *)anm + anm->frames[((time + seed) / div) % frames].offset;
         VU0_KE_FTOI0_SB4(&wk.draw.color.channel[0], &wk.col);
-        r = 1.0f - r * ev->f14;
+        r = 1.0f - r * ev->scaleVariation;
         VU0_KE_SCALE_XYZ(&wk.m1[0], &wk.m0[0], t * mng->pose.scale[0] * r);
         VU0_KE_SCALE_XYZ(&wk.m1[1], &wk.m0[1], t * mng->pose.scale[1] * r);
         VU0_KE_APPLY_MATRIX(&wk.m1[3], D_006A39B0, &wk.cur);
         *(u_long128 *)wk.ctx.pos = *(u_long128 *)&wk.m1[3];
-        if (ev->b62 != 0) {
+        if (ev->randomRoll != 0) {
             sn = eff_sin_t[seed >> 4];
             cs = eff_sin_t[((seed + 0x4000) >> 4) & 0xFFF];
             wk.rot[0].y = sn;
@@ -716,40 +573,30 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, T6_PrEnt *ctx)
         n--;
     }
 done:
-    w->w1EC += ev->rate;
+    w->time += ev->rate;
 }
 
-void func_0028B050(char *base, T6_PrEnt *ctx)
+void func_0028B050(ScriptWork *base, T6_PrEnt *ctx)
 {
-    Wkq0q8q10q18q20q28f1E0f1E4f1E8w1ECh1F0b1F4 *w = SLOT_WORK(Wkq0q8q10q18q20q28f1E0f1E4f1E8w1ECh1F0b1F4, base, ctx, 0);
+    TailStorage *w = SLOT_WORK(TailStorage, base, ctx, 0);
 
-    w->b1F4 = 0;
-    w->h1F0 = 0;
-    w->w1EC = 0;
-    w->h1F2 = func_002EFD78();
-    w->q0 = 0;
-    w->q8 = 0;
-    w->q10 = 0;
-    w->q18 = 0;
-    w->q20 = 0;
-    w->q28 = 0;
-    w->f1E0 = w->f1E4 = w->f1E8 = 0.0f;
+    w->haze.index = 0;
+    w->haze.unk1F0 = 0;
+    w->haze.time = 0;
+    w->haze.seed = func_002EFD78();
+    tailClearColors(w);
+    w->haze.offset.value = w->haze.offset.velocity = w->haze.offset.acceleration = 0.0f;
 }
 
-void func_0028B0B8(char *base, T6_PrEnt *ctx)
+void func_0028B0B8(ScriptWork *base, T6_PrEnt *ctx)
 {
-    Wkq0q8q10q18q20q28f1E0f1E4f1E8w1ECh1F0b1F4 *w = SLOT_WORK(Wkq0q8q10q18q20q28f1E0f1E4f1E8w1ECh1F0b1F4, base, ctx, 0);
+    TailStorage *w = SLOT_WORK(TailStorage, base, ctx, 0);
 
-    w->b1F4 = 0;
-    w->h1F0 = 0;
-    w->w1EC = 0;
-    w->q0 = 0;
-    w->q8 = 0;
-    w->q10 = 0;
-    w->q18 = 0;
-    w->q20 = 0;
-    w->q28 = 0;
-    w->f1E0 = w->f1E4 = w->f1E8 = 0.0f;
+    w->haze.index = 0;
+    w->haze.unk1F0 = 0;
+    w->haze.time = 0;
+    tailClearColors(w);
+    w->haze.offset.value = w->haze.offset.velocity = w->haze.offset.acceleration = 0.0f;
 }
 
 void func_0028B100(void) {
@@ -771,66 +618,69 @@ void func_0028B110(char *base, T6_PrEnt *ctx) {
 void func_0028B140(void) {
 }
 
-typedef struct {
-    s32 w0;
-    float f4;
-    float f8;
-    float fC;
-    float f10;
-    float f14;
-    u8 b18;
-    u8 b19;
-} Ppp28B148Arg;
+typedef union HazeOffsetWork {
+    ParticleFadeWork motion;
+    struct {
+        u64 valueAndVelocity;
+        u32 acceleration;
+    } reset;
+} HazeOffsetWork;
 
-void func_0028B148(char *base, Ppp28B148Arg *arg, T6_PrEnt *ctx)
+typedef struct HazeKey {
+    s32 frame;
+    ParticleFadeWork offset;
+    float width, height;
+    u8 bufferOffset, flags;
+} HazeKey;
+
+void func_0028B148(ScriptWork *base, HazeKey *arg, T6_PrEnt *ctx)
 {
     KeHazeArg sp;
     s32 dbIdx;
-    s32 *slots = ctx->slot;
-    u8 *mng = (u8 *)ppvMng;
-    u8 *w2 = SLOT_WORK(u8, base, ctx, 2);
-    float *w0 = SLOT_WORK(float, base, ctx, 0);
-    s16 *w1;
+    T6_ColMgr *mng = ppvMng;
+    ParticleModelMatrix *w2 = SLOT_WORK(ParticleModelMatrix, base, ctx, 2);
+    ParticleFadeWork *offset = &SLOT_WORK(HazeOffsetWork, base, ctx, 0)->motion;
+    ParticleColor16 *color;
     SgDBuffDc *dbuf;
     SgDrawPackets *ent;
     u64 fbp;
 
     if (D_006A3BC4 == 0) {
-        w0[1] += w0[2];
-        w0[0] += w0[1];
-        if (*(s32 *)(base + 0xC) == arg->w0) {
-            w0[0] += arg->f4;
-            w0[1] += arg->f8;
-            w0[2] += arg->fC;
+        offset->velocity += offset->acceleration;
+        offset->value += offset->velocity;
+        if (base->frameTime == arg->frame) {
+            offset->value += arg->offset.value;
+            offset->velocity += arg->offset.velocity;
+            offset->acceleration += arg->offset.acceleration;
         }
     }
-    w1 = SLOT_WORK(s16, base, ctx, 1);
+    color = SLOT_WORK(ParticleColor16, base, ctx, 1);
     {
-        u8 *m = (u8 *)ppvMng;
-        sp.color[0] = (float)(w1[0] * *(u16 *)(m + 0x70)) * (1.0f / 524288.0f);
-        sp.color[1] = (float)(w1[1] * *(u16 *)(m + 0x72)) * (1.0f / 524288.0f);
-        sp.color[2] = (float)(w1[2] * *(u16 *)(m + 0x74)) * (1.0f / 524288.0f);
-        sp.color[3] = (float)(w1[3] * *(u16 *)(m + 0x76)) * (1.0f / 524288.0f);
+        T6_ColMgr *m = ppvMng;
+        sp.color[0] = (float)((s16)color->channel[0] * m->scale[0]) * (1.0f / 524288.0f);
+        sp.color[1] = (float)((s16)color->channel[1] * m->scale[1]) * (1.0f / 524288.0f);
+        sp.color[2] = (float)((s16)color->channel[2] * m->scale[2]) * (1.0f / 524288.0f);
+        sp.color[3] = (float)((s16)color->channel[3] * m->scale[3]) * (1.0f / 524288.0f);
     }
-    if (arg->b19 & 2) {
-        float *w3 = SLOT_WORK(float, base, ctx, 3);
+    if (arg->flags & 2) {
+        Vec4 *w3 = SLOT_WORK(Vec4, base, ctx, 3);
         sp.pos[2] = 512.0f;
-        sp.pos[0] = w3[0];
-        sp.pos[1] = w3[1];
+        sp.pos[0] = w3->x;
+        sp.pos[1] = w3->y;
         sp.pos[3] = 1.0f;
         sp.mtx = D_006A3A70;
     } else {
-        *(u_long128 *)sp.pos = *(u_long128 *)(w2 + 0x30);
+        *(u_long128 *)sp.pos = *(u_long128 *)&w2->x;
         sp.mtx = D_006A3A70;
     }
     sp.tbl = D_006A3A70;
     sp.out = (u8 *)D_006A3BCC + 0x10;
-    sp.width = arg->f10 * *(float *)(mng + 0x60);
-    sp.height = arg->f14 * *(float *)(mng + 0x64);
+    sp.width = arg->width * mng->pose.scale[0];
+    sp.height = arg->height * mng->pose.scale[1];
     dbuf = Sg_GetDBuffDC(&dbIdx);
     sp.offset[0] = sp.offset[2] = *(float *)&sp.flags = 0.0f; /* DEBT(CAST): Zero the fourth lane as a float before the vector transform overwrites it. */
-    sp.offset[1] = -w0[0];
-    ent = (SgDrawPackets *)((u8 *)dbuf + SG_DRAW_OFFSET((dbIdx + arg->b18) & 1));
+    sp.offset[1] = -offset->value;
+    ent = (SgDrawPackets *)((u8 *)dbuf + SG_DRAW_OFFSET((dbIdx + arg->bufferOffset) & 1));
     fbp = ent->frame.data;
     {
         u64 t0 = ((fbp & 0xFF) << 5) | (10ULL << 30);
@@ -840,10 +690,10 @@ void func_0028B148(char *base, Ppp28B148Arg *arg, T6_PrEnt *ctx)
     sp.scissor = ent->scissor.data;
     sp.xyoffset = ent->xyoffset.data;
     func_002DCE08(sp.offset, w2, sp.offset);
-    sp.flags = arg->b19;
+    sp.flags = arg->flags;
     func_002830A0(&sp);
     if (func_002832F0(&sp) != 0) {
-        if (arg->b19 & 2) {
+        if (arg->flags & 2) {
             func_002B2A28((OpChain10 *)D_006A3BCC, (u32)(sp.out - (u8 *)D_006A3BCC) >> 4, 4, 0);
         } else {
             func_002B2AD8(D_006A3BCC, (u32)(sp.out - (u8 *)D_006A3BCC) >> 4, sp.depth / 0x3000, 0);
@@ -852,9 +702,9 @@ void func_0028B148(char *base, Ppp28B148Arg *arg, T6_PrEnt *ctx)
     }
 }
 
-void func_0028B460(char *base, T6_PrEnt *ctx) {
-    Wkq0w8 *w = SLOT_WORK(Wkq0w8, base, ctx, 0);
+void func_0028B460(ScriptWork *base, T6_PrEnt *ctx) {
+    HazeOffsetWork *w = SLOT_WORK(HazeOffsetWork, base, ctx, 0);
 
-    w->q0 = 0;
-    w->w8 = 0;
+    w->reset.valueAndVelocity = 0;
+    w->reset.acceleration = 0;
 }

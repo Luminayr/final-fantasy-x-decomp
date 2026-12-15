@@ -3427,7 +3427,7 @@ void func_0028B100(void);
 void func_0028B108(void);
 void func_0028B110(char *base, T6_PrEnt *ctx);
 void func_0028B140(void);
-void func_0028B460(char *base, T6_PrEnt *ctx);
+void func_0028B460(ScriptWork *base, T6_PrEnt *ctx);
 void func_0028B578(char *base, T6_PrEnt *ctx);
 void func_0028B5B8(char *base, T6_PrEnt *ctx);
 void func_0028B5D8(ScriptWork *base, ScriptMsg *msg, T6_PrEnt *ctx);
