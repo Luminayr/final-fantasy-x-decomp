@@ -524,9 +524,7 @@ retry:
                 a2p = *(void **)(hv0 + 0x0618);
                 v1p = (void *)(hv1 + 0x0A38);
                 a1p = (void *)(ha1 + 0x0780);
-                __asm__ volatile("" : "+r"(a2p), "+r"(v1p), "+r"(a1p), "+r"(s0));
                 s0[1] = v1p;
-                __asm__ volatile("" : "+r"(a2p), "+r"(a1p) : : "memory");
                 s0[3] = a1p;
                 v0c = 2;
                 st.a.m10.w[4] = a2p;
