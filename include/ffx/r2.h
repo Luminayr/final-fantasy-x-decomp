@@ -47,7 +47,7 @@ void func_00190408(int a, float *v, int n, int b);
 /* ---- batch 7 ---- */
 typedef struct R2Mark { u8 pad0[0x3A]; s8 b3A; } R2Mark;
 typedef struct R2Obj3A { void *p0; u8 pad4[0x36]; s8 b3A; } R2Obj3A;
-int MsRegistSEdata(void *a, void *p);
+int MsRegistSEdata(BtlChr *chr, u8 *data);
 int func_001B0940(void);
 MsAtelTarget *func_001B1BD8(MsAtelRequestTable *table, int idx, int *out);
 MsAtelTarget *func_001B1C70(int a, int b, int c, int *out);

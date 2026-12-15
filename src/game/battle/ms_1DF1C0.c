@@ -1,11 +1,9 @@
 /* tu_207 0x1df1c0-0x1dfc50: low; ~Ms (config/tu_map.tsv) */
-#define MsSEPtransRegist _hdr_MsSEPtransRegist
 #include "common.h"
 #include "ffx/q4.h"
 #include "ffx/r3.h"
 #include "ffx/u2.h"
 #include "ffx/v3.h"
-#undef MsSEPtransRegist
 
 void func_001DF1C0(void) {
     int i;
@@ -26,58 +24,58 @@ int MsSEPtransCheck(void) {
 int MsSEPtransCheckWave(void) {
     int r = 0;
     if (D_00662EE4 > 0) {
-        Q4Ent12 *e = &D_00662E20[D_00662EE0];
+        BattleSoundTransfer *e = &D_00662E20[D_00662EE0];
         r = 2;
-        if (e->f8 == 0) {
+        if (e->status.fields.wave == 0) {
             r = 1;
         }
     }
     return r;
 }
 
-void MsSEPtransRegist(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    Q4Ent12 *temp_3_2;
-    s32 temp_3;
+void MsSEPtransRegist(s32 owner, void *data, s32 size, s32 wave) {
+    BattleSoundTransfer *entry;
+    s32 tail;
 
     while (D_00662EE4 >= 0x10) {
         MsSEPtransProcess();
     }
-    temp_3 = D_00662EE0 + D_00662EE4;
+    tail = D_00662EE0 + D_00662EE4;
     D_00662EE4 += 1;
-    temp_3_2 = &D_00662E20[temp_3 % 16];
-    temp_3_2->w0 = arg1;
-    temp_3_2->w4 = arg2;
-    temp_3_2->chr = arg0;
-    temp_3_2->f8 = arg3;
-    temp_3_2->state = 0;
+    entry = &D_00662E20[tail % 16];
+    entry->data = data;
+    entry->size = size;
+    entry->status.fields.owner = owner;
+    entry->status.fields.wave = wave;
+    entry->status.fields.state = 0;
 }
 
 int MsSEPtransProcess(void)
 {
     if (D_00662EE4 > 0) {
-        Q4Ent12 *e = &D_00662E20[D_00662EE0];
-        if (e->state == 0) {
-            e->state = 1;
-            if (e->f8 == 0) {
-                SndSepTransSepOnly(e->w0, e->w4);
+        BattleSoundTransfer *e = &D_00662E20[D_00662EE0];
+        if (e->status.fields.state == 0) {
+            e->status.fields.state = 1;
+            if (e->status.fields.wave == 0) {
+                SndSepTransSepOnly(e->data, e->size);
             } else {
-                SndStandbyBattleWave(e->w0, e->w4);
+                SndStandbyBattleWave(e->data, e->size);
             }
             return -1;
         }
         if (SndSyncWaveTrans(0) != 0) {
             return -1;
         }
-        if ((*(u32 *)&e->f8 & 0xFF00FF) == 0x10001) { /* DEBT(CAST): matches combined byte test for f8==1 && state==1 */
-            e->state = 2;
+        if ((e->status.flags & 0xFF00FF) == 0x10001) { /* wave == 1 and state == 1 */
+            e->status.fields.state = 2;
             SndStandbySepWave();
             return -1;
         }
         D_00662EE4--;
-        if (e->chr != 0xFF) {
-            BtlChr *c = MsGetChr(e->chr);
-            if (--c->fBED == 0) {
-                c->fBEC = 1;
+        if (e->status.fields.owner != 0xFF) {
+            BtlChr *c = MsGetChr(e->status.fields.owner);
+            if (--c->pendingSoundTransfers == 0) {
+                c->soundReady = 1;
             }
         } else {
             if (--D_003172F0.f175A == 0) {
@@ -92,14 +90,13 @@ int MsSEPtransProcess(void)
     return 0;
 }
 
-extern s32 func_002D8030(void *);
-
 int MsRegistSEdata(BtlChr *chr, u8 *data) {
     int count;
     int i;
     u32 off;
 
     if (data != 0) {
+        /* Both tables start with a count. All offsets are relative to data. */
         count = *(int *)data;
         for (i = 0; i < count; i++) {
             off = ((u32 *)data)[1 + i];
@@ -116,14 +113,14 @@ int MsRegistSEdata(BtlChr *chr, u8 *data) {
                     for (j = 0; j < sub_cnt; j++) {
                         off = sub[1 + j];
                         if (off != 0) {
-                            u8 *p = data + off;
+                            SepHeader *p = (SepHeader *)(data + off);
                             if (first == 0) {
                                 first = off;
                             }
                             found++;
                             if (chr != 0) {
                                 if (j < 0x20) {
-                                    chr->fB6C[j] = func_002D8030(p);
+                                    chr->sepIds[j] = func_002D8030(p);
                                 }
                             } else {
                                 if (j < 0x80) {
@@ -135,12 +132,12 @@ int MsRegistSEdata(BtlChr *chr, u8 *data) {
                     if (found != 0) {
                         off = sub[1 + j];
                         if (chr != 0) {
-                            chr->fBEE++;
-                            chr->fBED++;
-                            MsSEPtransRegist(chr->f0C, (s32)(data + first), off - first, i);
+                            chr->soundTransferCount++;
+                            chr->pendingSoundTransfers++;
+                            MsSEPtransRegist(chr->f0C, data + first, off - first, i);
                         } else {
                             D_003172F0.f175A++;
-                            MsSEPtransRegist(0xFF, (s32)(data + first), off - first, i);
+                            MsSEPtransRegist(0xFF, data + first, off - first, i);
                         }
                     }
                 } else {
@@ -158,12 +155,12 @@ int MsRegistSEdata(BtlChr *chr, u8 *data) {
                     if (found != 0) {
                         off = sub[1 + j];
                         if (chr != 0) {
-                            chr->fBEE++;
-                            chr->fBED++;
-                            MsSEPtransRegist(chr->f0C, (s32)(data + first), off - first, i);
+                            chr->soundTransferCount++;
+                            chr->pendingSoundTransfers++;
+                            MsSEPtransRegist(chr->f0C, data + first, off - first, i);
                         } else {
                             D_003172F0.f175A++;
-                            MsSEPtransRegist(0xFF, (s32)(data + first), off - first, i);
+                            MsSEPtransRegist(0xFF, data + first, off - first, i);
                         }
                     }
                 }
@@ -198,7 +195,7 @@ void MsSEPchrClear(BtlChr *c, int clr) {
     if (clr) {
         me = c->f0C;
         for (i = 0; i < 32; i++) {
-            h = c->fB6C[i];
+            h = c->sepIds[i];
             if (h == 0) {
                 continue;
             }
@@ -208,24 +205,24 @@ void MsSEPchrClear(BtlChr *c, int clr) {
                 }
                 d = MsGetChr(j);
                 for (k = 0; k < 32; k++) {
-                    if (h == d->fB6C[k]) {
+                    if (h == d->sepIds[k]) {
                         goto found; /* DEBT(GOTO): leaves both search loops */
                     }
                 }
             }
             continue;
         found:
-            c->fB6C[i] = 0;
+            c->sepIds[i] = 0;
         }
     }
     for (i = 0; i < 32; i++) {
-        h = c->fB6C[i];
+        h = c->sepIds[i];
         if (h != 0) {
             SndSepClear(h);
-            c->fB6C[i] = 0;
+            c->sepIds[i] = 0;
         }
     }
-    c->fBEC = 0;
+    c->soundReady = 0;
 }
 
 void func_001DF8E0(void)

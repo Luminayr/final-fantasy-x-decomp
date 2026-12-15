@@ -2925,10 +2925,10 @@ typedef struct BtlChr {
     int fB60;
     s32 reflectEffectKey;
     int fB68; /* handle later passed to func_00297CE8 (int there; DEBT(TYPE) in that file) */
-    s32 fB6C[32]; /* DEBT(NAME): resource handles released with SndSepClear */
-    u8 fBEC;
-    u8 fBED; /* pending sound transfers of this character (MsSEPtransProcess) */
-    u8 fBEE;
+    s32 sepIds[32];
+    u8 soundReady;
+    u8 pendingSoundTransfers; /* pending sound transfers of this character (MsSEPtransProcess) */
+    u8 soundTransferCount;
     u8 padBEF[0xD];
     s32 fBFC;
     s32 fC00;
@@ -5862,12 +5862,20 @@ typedef struct W11Ring {
     char data[1];
 } W11Ring;
 
-typedef struct {
+/* Bank header prefix. SQS rounds the word table up to four entries for DMA. */
+typedef struct SqsBankHdr {
     int w0;
-    u8 *base;
-    int cols;
-    int rows;
-} W11Grid;
+    int dataBytes;
+    int wordCount;
+    int recordCount;
+} SqsBankHdr;
+
+typedef struct SepHeader {
+    int w0;
+    int w4;
+    int id;
+    int size;
+} SepHeader;
 
 /* DEBT(PADDING)/DEBT(NAME): layout inferred from two accessors only */
 typedef struct {

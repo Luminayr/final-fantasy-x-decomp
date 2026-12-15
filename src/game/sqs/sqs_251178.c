@@ -370,18 +370,12 @@ void func_00251DC8(void)
     SqsIopCommandSend();
 }
 
-typedef struct SqsBankHdr {
-    int w0;
-    int w4;
-    int w8;
-    int wC;
-} SqsBankHdr;
 extern char D_005736A8[];
 extern char D_005736F0[];
 extern char D_005736F8[];
 extern int D_0069BFC4;
 
-void func_00251E08(SqsBankHdr *p)
+void func_00251E08(SqsBankHdr *p, int unusedSize)
 {
     int w8;
     int bf;
@@ -390,9 +384,9 @@ void func_00251E08(SqsBankHdr *p)
     int size;
 
     func_002519A0();
-    w8 = (p->w8 + 3) & 0xFFFFFFFC;
+    w8 = (p->wordCount + 3) & 0xFFFFFFFC;
     bf = D_0069BF74;
-    w4 = p->w4 + (p->wC << 5);
+    w4 = p->dataBytes + (p->recordCount << 5);
     v0 = w8 * 4 + 0x20;
     size = w4 + v0;
     D_0069BF74 = bf | 1;

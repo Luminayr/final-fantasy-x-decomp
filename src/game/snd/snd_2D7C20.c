@@ -76,11 +76,11 @@ void SndStandbySepWave(void)
     func_00251DC8();
 }
 
-void SndStandbyBattleWaveBlock(s32 handle, u8 *end)
+void SndStandbyBattleWaveBlock(SqsBankHdr *bank, int size)
 {
     D_0078BA1C = 1;
     D_0078BA18 = 1;
-    if ((s32)end <= 0x2FFFF)
+    if (size <= 0x2FFFF)
     {
         if ((D_0078BA10 | D_0078BA0C) != 0)
         {
@@ -90,20 +90,19 @@ void SndStandbyBattleWaveBlock(s32 handle, u8 *end)
                 CALL_func_002D3FF0_INT(0);
             } while ((D_0078BA10 | D_0078BA0C) != 0);
         }
-        func_00251E08((void *)handle, (s32)end);
+        func_00251E08(bank, size);
         func_002D5DB8();
         SndSyncWaveTrans(1);
     }
 }
 
 /* DEBT(ORDER): the two busy flags share the original chained assignment. */
-/* DEBT(CAST): the sound handle carries the 32-bit address passed to the transfer helper. */
-void SndStandbyBattleWave(s32 handle, u8 *end)
+void SndStandbyBattleWave(SqsBankHdr *bank, int size)
 {
     u32 pending;
 
     D_0078BA18 = D_0078BA1C = 1;
-    if ((s32)end <= 0x2FFFF)
+    if (size <= 0x2FFFF)
     {
         if ((D_0078BA10 | D_0078BA0C) != 0)
         {
@@ -113,7 +112,7 @@ void SndStandbyBattleWave(s32 handle, u8 *end)
                 CALL_func_002D3FF0_INT(0);
             } while ((D_0078BA10 | D_0078BA0C) != 0);
         }
-        func_00251E08((void *) handle, (s32)end);
+        func_00251E08(bank, size);
         func_002D5DB8();
         pending = D_0078BB70.pend | 1;
         D_0078BB70.pend = pending;
@@ -152,23 +151,23 @@ void func_002D8008(void *p)
     func_002D7F88(p);
 }
 
-int func_002D8030(int *p)
+int func_002D8030(SepHeader *sep)
 {
-    return p[2];
+    return sep->id;
 }
 
-int func_002D8038(int *p)
+int func_002D8038(SepHeader *sep)
 {
-    return p[3];
+    return sep->size;
 }
 
-u8 *func_002D8040(W11Grid *g)
+int func_002D8040(SqsBankHdr *bank)
 {
-    u8 *p = g->base;
+    int size = bank->dataBytes;
 
-    p += g->cols * 4;
-    p += g->rows * 32;
-    return p + 0x20;
+    size += bank->wordCount * 4;
+    size += bank->recordCount * 32;
+    return size + 0x20;
 }
 
 /* DEBT(ORDER): independent event-word clears retain the original schedule. */

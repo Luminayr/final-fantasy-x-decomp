@@ -52,8 +52,22 @@ extern struct BtlEvt *D_00662D1C;
 typedef struct Q4Node { u8 b0; u8 b1; u8 b2; u8 b3; s16 h4; s16 h6; s32 key; struct Q4Node *next; float pos[4]; } Q4Node; /* pos: DEBT(TYPE) length guessed (MsSEP3Dprocess) */ /* DEBT(NAME): list at D_00662FF0 */
 
 
-typedef struct Q4Ent12 { s32 w0; s32 w4; u8 f8; u8 chr; u8 state; u8 padB; } Q4Ent12; /* sound transfer queue at D_00662E20 (MsSEPtransRegist): w0/w4 SndSepTrans args, f8 battle-wave flag, chr owner or 0xFF, state 0..2 */
-extern Q4Ent12 D_00662E20[];
+typedef struct BattleSoundTransfer {
+    void *data;
+    int size;
+    union {
+        struct {
+            u8 wave;
+            u8 owner;
+            u8 state;
+            u8 padB;
+        } fields;
+        u32 flags;
+    } status;
+} BattleSoundTransfer;
+
+extern BattleSoundTransfer D_00662E20[16];
+int MsSEPtransProcess(void);
 extern s32 D_00662EE0;
 extern u16 D_00663288[];
 u32 func_001DFD60(u32 id, int b);

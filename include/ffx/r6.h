@@ -143,7 +143,7 @@ void func_002607D8(int a, int b);
 typedef struct R6Ent8 { int w0; int w4; } R6Ent8;
 extern R6Ent8 D_006EA550[32];
 
-typedef struct R6W8 { u8 pad0[8]; int *p8; int hC; } R6W8;
+typedef struct Oef2SoundCue { u8 pad0[8]; SepHeader *sep; SqsBankHdr *bank; } Oef2SoundCue;
 
 extern u8 D_006A3A70[];
 

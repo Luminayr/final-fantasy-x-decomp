@@ -1386,8 +1386,8 @@ int func_001ED990(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     if (target >= 0) {
         owner = MsGetChr(target)->f14;
         c = MsGetChr(owner);
-        if (c->fBEC != 0 && slot >= 0 && slot < 0x20) {
-            h = c->fB6C[slot];
+        if (c->soundReady != 0 && slot >= 0 && slot < 0x20) {
+            h = c->sepIds[slot];
             if (D_003172F0.f3B != 0) {
                 func_002EF240(D_0056FD48, h, target, owner);
             }
@@ -1459,8 +1459,8 @@ int func_001EDCD8(Actor *a) {
         if (c->f11 == 0) {
             c = MsGetChr(c->f14);
         }
-        if (c->fBEC == 0) {
-            if (c->fBEE != 0) {
+        if (c->soundReady == 0) {
+            if (c->soundTransferCount != 0) {
                 r = 0;
             }
         }

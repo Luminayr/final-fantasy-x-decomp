@@ -347,11 +347,10 @@ typedef float T6_Row[4]; /* one matrix row / vector */
 extern s8 D_00703FF3;
 
 /* ---- func_00294188 ---- */
-void SndStandbyBattleWave(int h, u8 *p);
-int func_00294130(R6W8 *o);
+int func_00294130(Oef2SoundCue *o);
 
 /* ---- op_oef2_sep_wave_load_all ---- */
-int func_00294188(R6W8 *o, int flags);
+int func_00294188(Oef2SoundCue *o, int flags);
 
 /* ---- op_oef2_sound_cue_multi ---- */
 int func_00294408(QueueReq *ent, int arg);

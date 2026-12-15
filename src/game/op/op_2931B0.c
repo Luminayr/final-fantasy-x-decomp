@@ -37,7 +37,7 @@ void func_002CEFF0(void);
 void func_00294038(void);
 void func_00293E08(void);
 void SndStandbySepWave(void);
-int func_00294188(R6W8 *o, int flags);
+int func_00294188(Oef2SoundCue *o, int flags);
 
 extern s32 D_003730F0;
 extern u8 D_004F8620[];
@@ -708,14 +708,14 @@ void func_00294038(void)
     s->f2C = 1.0f / 24.0f;
 }
 
-int func_00294130(R6W8 *o) {
+int func_00294130(Oef2SoundCue *o) {
     int i;
     int key;
 
-    if ((u32)o->p8 <= 0x100000) {
+    if ((u32)o->sep <= 0x100000) {
         return 0;
     }
-    key = o->p8[2];
+    key = o->sep->id;
     for (i = 0; i < 32; i++) {
         if (D_006EA550[i].w0 == key) {
             return 1;
@@ -728,31 +728,31 @@ int func_00294180(void) {
     return 0;
 }
 
-int func_00294188(R6W8 *o, int flags)
+int func_00294188(Oef2SoundCue *o, int flags)
 {
     R6Ent8 *e;
-    int *p;
+    SepHeader *p;
     int i;
-    int h;
+    SqsBankHdr *bank;
 
     if (func_00294130(o) == 0) {
-        p = o->p8;
+        p = o->sep;
         e = D_006EA550;
         for (i = 0; i < 32; i++, e++) {
             if (e->w0 == 0) {
-                e->w0 = p[2];
+                e->w0 = p->id;
                 e->w4 |= flags;
-                SndSepTransSepOnly(p, p[3]);
+                SndSepTransSepOnly(p, p->size);
                 goto done; /* DEBT(GOTO): break gives a different loop layout */
             }
         }
     done:
     }
-    h = o->hC;
-    if (h <= 0) {
+    bank = o->bank;
+    if ((s32)bank <= 0) {
         return 0;
     }
-    SndStandbyBattleWave(h, func_002D8040((W11Grid *)h)); /* DEBT(CAST): handle doubles as grid pointer */
+    SndStandbyBattleWave(bank, func_002D8040(bank));
     return 1;
 }
 
@@ -760,7 +760,7 @@ void op_oef2_sep_wave_load_all(Oef2Hdr *res, int flags)
 {
     int n = res->cnt[6];
     int i;
-    R6W8 *o;
+    Oef2SoundCue *o;
 
     for (i = 0; i < n; i++) {
         o = op_oef2_a_get(res, 6, i);
@@ -920,7 +920,7 @@ void op_oef2_sound_cue_loop(void)
     PtrSlots *q = &D_006EA790;
     s8 state;
     int idx;
-    R6W8 *obj;
+    Oef2SoundCue *obj;
 
     if (q->count != 0) {
         state = *(s8 *)q->pad104;
