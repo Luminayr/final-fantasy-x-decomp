@@ -314,7 +314,7 @@ void _pppStartPart(T6_ColMgr *mng, s32 a1, PppPdt *part, s32 a3)
         void *mem = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, cnt * sizeof(T6_PrCls));
         mng->classes = mem;
         if (mem == 0) {
-            mng->status = -0x1000;
+            mng->status = PPP_SLOT_IDLE;
             return;
         }
     } else {
@@ -325,7 +325,7 @@ void _pppStartPart(T6_ColMgr *mng, s32 a1, PppPdt *part, s32 a3)
         mng->p2C = 0;
     }
     mng->currentTime = 0;
-    mng->stopMode = 0;
+    mng->stopMode = PPP_STOP_NONE;
     if (mng->count == 0) {
         mng->p2C = 0;
     } else {
@@ -564,7 +564,7 @@ static inline void advanceProperties(T6_ColMgr *m, int fp)
         ScriptWork *next = obj->next;
         T6_PrDef *def = obj->cls->def;
 
-        if (m->stopMode == 0 && obj->frameTime >= def->loopEnd) {
+        if (m->stopMode == PPP_STOP_NONE && obj->frameTime >= def->loopEnd) {
             obj->frameTime = def->loopStart;
             func_002671C0(obj);
         } else {
@@ -580,7 +580,7 @@ static inline void advanceProperties(T6_ColMgr *m, int fp)
     next_obj:
         obj = next;
     }
-    if (m->stopMode != 0 && mask == 0x70000000) {
+    if (m->stopMode != PPP_STOP_NONE && mask == 0x70000000) {
         obj = m->list;
         while (obj != 0) {
             ScriptWork *del = obj;
@@ -623,7 +623,7 @@ static inline int advanceManagerTime(T6_ColMgr *m)
     m->previousTime = m->currentTime;
     m->currentTime += m->step;
     if (m->looping != 0) {
-        if (m->stopMode != 0) {
+        if (m->stopMode != PPP_STOP_NONE) {
             return m->list == 0;
         }
         if (m->currentTime > 0x6FFFFFFF) {

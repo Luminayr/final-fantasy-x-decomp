@@ -61,8 +61,6 @@ int func_00174E28();
 
 int Yn_GuideMapSetMapNo();
 
-int pppFpLoadStat();
-
 void AtelRecoverPreBgPage(void);
 
 int func_00139538();
@@ -71,7 +69,7 @@ extern s32 D_0058E418;
 
 extern s32 D_0058E428;
 
-extern char D_0058E490[];
+extern FieldParticleSnapshot D_0058E490;
 
 extern s32 D_0058E3E4;
 

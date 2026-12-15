@@ -72,12 +72,12 @@ int func_0018D310(Actor *a, AtelOpState *op) {
     int ret = ATEL_POLL_DONE | ATEL_POLL_CONTINUE;
 
     switch (func_00269BA8(op->particle.effect.id)) {
-    case 0:
+    case FP_STATE_INACTIVE:
         break;
-    case 1:
+    case FP_STATE_ACTIVE:
         ret = 0;
         break;
-    case 2:
+    case FP_STATE_STOPPING:
         if (op->particle.wait != 0) {
             ret = 0;
         }

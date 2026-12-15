@@ -13,6 +13,33 @@ typedef struct ParticlePose {
 
 typedef struct ScriptWork ScriptWork;
 
+/* A nonnegative status counts down to startup. Negative slots run unless idle. */
+enum {
+    PPP_SLOT_IDLE = -0x1000,
+    PPP_STOP_NONE = 0,
+    PPP_STOP_REQUESTED = 1,
+    PPP_STOP_AFTER_START = 2
+};
+
+enum {
+    FP_STATE_MISSING = -1,
+    FP_STATE_INACTIVE = 0,
+    FP_STATE_ACTIVE = 1,
+    FP_STATE_STOPPING = 2
+};
+
+/* Only nonzero effect IDs consume bits, in PDT order. The writer clears
+ * the next byte as soon as the current byte fills. */
+enum {
+    FP_SAVE_ACTIVE_BIT = 0,
+    FP_SAVE_HIDDEN_BIT = 1,
+    FP_SAVE_BITS_PER_EFFECT = 2
+};
+
+typedef struct FieldParticleSnapshot {
+    u8 packed[0x100];
+} FieldParticleSnapshot;
+
 typedef struct PppMngFull {
     s32 status;
     s32 duration;

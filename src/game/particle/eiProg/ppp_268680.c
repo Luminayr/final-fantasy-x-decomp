@@ -528,7 +528,7 @@ void pppFpLoop(void)
         if (attachment->flags & FP_HIDDEN) {
             continue;
         }
-        if (s80->status == -0x1000) {
+        if (s80->status == PPP_SLOT_IDLE) {
             continue;
         }
         ent = &D_006E7BFC->ents[i];
@@ -562,20 +562,20 @@ void pppFpLoop(void)
             if (_pppRunPartFp(s80, 0x30) != 0) {
                 D_006A3924 = &D_006E7BD0;
                 _pppAllFreePObject(s80);
-                s80->status = -0x1000;
+                s80->status = PPP_SLOT_IDLE;
             }
         } else {
             s32 t = s80->status - 1;
             s80->status = t;
             if (t < 0) {
-                s32 is_2 = (s80->stopMode == 2);
+                s32 stopAfterStart = (s80->stopMode == PPP_STOP_AFTER_START);
                 D_006A3924 = &D_006E7BD0;
                 _pppAllFreePObject(s80);
                 D_006A3924 = &D_006E7BD0;
                 ent = &D_006E7BFC->ents[i];
                 _pppStartPart(s80, 0x1000, D_006E7BFC->header.parts[ent->partIndex], 1);
-                if (is_2) {
-                    s80->stopMode = 1;
+                if (stopAfterStart) {
+                    s80->stopMode = PPP_STOP_REQUESTED;
                 }
                 goto run_part;
             }
@@ -600,8 +600,8 @@ void pppFpLoop(void)
         D_003708E4 = tot;
     }
     if (dbg != 0) {
-        ((void (*)(s32, s32, s32))func_00293DA8)(used, D_003708D4, 0x601);
-        ((void (*)(s32, s32, s32))func_00293DA8)(tot, sz, 0x603);
+        func_00293DA8(used, D_003708D4, 0x601);
+        func_00293DA8(tot, sz, 0x603);
     }
 }
 
@@ -646,7 +646,7 @@ void pppFpIDon(int arg)
         while (--n != -1) {
             if (e->effectId == id) {
                 s->status = 0;
-                s->stopMode = 0;
+                s->stopMode = PPP_STOP_NONE;
             }
             e++;
             s++;
@@ -667,7 +667,7 @@ void pppFpIDoff(u16 id)
         s = D_006E3BD0;
         while (--n != -1) {
             if (e->effectId == id) {
-                s->stopMode = 1;
+                s->stopMode = PPP_STOP_REQUESTED;
             }
             e++;
             s++;
@@ -691,7 +691,7 @@ void func_00269978(u16 id)
             if (e->effectId == id) {
                 D_006A3924 = &D_006E7BD0;
                 _pppAllFreePObject(s);
-                s->status = -0x1000;
+                s->status = PPP_SLOT_IDLE;
             }
             e++;
             s++;
@@ -757,7 +757,7 @@ void func_00269B08(u16 id)
         while (--n != -1) {
             if (e->effectId == id) {
                 s->status = 0;
-                s->stopMode = 2;
+                s->stopMode = PPP_STOP_AFTER_START;
             }
             e++;
             s++;
@@ -774,13 +774,13 @@ int func_00269B78(Slot80 *s)
 {
     int r;
 
-    if (s->status == -0x1000) {
-        r = 0;
+    if (s->status == PPP_SLOT_IDLE) {
+        r = FP_STATE_INACTIVE;
     } else {
-        if (s->stopMode != 0) {
-            r = 2;
+        if (s->stopMode != PPP_STOP_NONE) {
+            r = FP_STATE_STOPPING;
         } else {
-            r = 1;
+            r = FP_STATE_ACTIVE;
         }
     }
     return r;
@@ -805,7 +805,7 @@ int func_00269BA8(u16 id)
             s++;
         }
     }
-    return -1;
+    return FP_STATE_MISSING;
 }
 
 void pppFpGetMngPtr(int id, Slot80 **ps, ParticleAttachment **pe)
@@ -947,7 +947,7 @@ void func_00269EC0(void)
             if (e->effectId != 0) {
                 D_006A3924 = &D_006E7BD0;
                 _pppAllFreePObject(s);
-                s->status = -0x1000;
+                s->status = PPP_SLOT_IDLE;
             }
             e++;
             s++;
@@ -955,74 +955,74 @@ void func_00269EC0(void)
     }
 }
 
-void pppFpSaveStat(u8 *buf)
+void pppFpSaveStat(FieldParticleSnapshot *snapshot)
 {
     u8 *out;
-    FpPdtEntry *e;
-    ParticleAttachment *w;
+    FpPdtEntry *entry;
+    ParticleAttachment *attachment;
     int n;
     int bit;
 
-    if (buf != 0 && D_006E7BFC != 0) {
-        out = buf;
-        w = D_006E7C00;
-        e = D_006E7BFC->ents;
+    if (snapshot != 0 && D_006E7BFC != 0) {
+        out = snapshot->packed;
+        attachment = D_006E7C00;
+        entry = D_006E7BFC->ents;
         bit = 0;
         n = D_006E7BFC->header.count;
         *out = 0;
         while (--n != -1) {
-            if (e->effectId != 0) {
-                if (func_00269BA8(e->effectId) == 1) {
-                    *out |= 1 << bit;
+            if (entry->effectId != 0) {
+                if (func_00269BA8(entry->effectId) == FP_STATE_ACTIVE) {
+                    *out |= 1 << (bit + FP_SAVE_ACTIVE_BIT);
                 }
-                if (w->flags & FP_HIDDEN) {
-                    *out |= 1 << (bit + 1);
+                if (attachment->flags & FP_HIDDEN) {
+                    *out |= 1 << (bit + FP_SAVE_HIDDEN_BIT);
                 }
-                bit += 2;
+                bit += FP_SAVE_BITS_PER_EFFECT;
                 if (bit >= 8) {
                     out++;
                     bit = 0;
                     *out = 0;
                 }
             }
-            e++;
-            w++;
+            entry++;
+            attachment++;
         }
     }
 }
 
-void pppFpLoadStat(u8 *buf)
+void pppFpLoadStat(const FieldParticleSnapshot *snapshot)
 {
-    u8 *in;
-    FpPdtEntry *e;
-    ParticleAttachment *w;
+    const u8 *in;
+    FpPdtEntry *entry;
+    ParticleAttachment *attachment;
     int n;
     int bit;
 
-    if (buf != 0 && D_006E7BFC != 0) {
-        w = D_006E7C00;
+    if (snapshot != 0 && D_006E7BFC != 0) {
+        attachment = D_006E7C00;
         n = D_006E7BFC->header.count;
-        e = D_006E7BFC->ents;
-        in = buf;
+        entry = D_006E7BFC->ents;
+        in = snapshot->packed;
         bit = 0;
         while (--n != -1) {
-            if (e->effectId != 0) {
-                if ((*in >> bit) & 1) {
-                    pppFpIDon(e->effectId);
+            if (entry->effectId != 0) {
+                if ((*in >> (bit + FP_SAVE_ACTIVE_BIT)) & 1) {
+                    pppFpIDon(entry->effectId);
                 }
-                if ((*in >> (bit + 1)) & 1) {
-                    w->flags |= FP_HIDDEN;
+                if ((*in >> (bit + FP_SAVE_HIDDEN_BIT)) & 1) {
+                    attachment->flags |= FP_HIDDEN;
                 } else {
-                    w->flags &= ~FP_HIDDEN;
+                    attachment->flags &= ~FP_HIDDEN;
                 }
-                bit += 2;
+                bit += FP_SAVE_BITS_PER_EFFECT;
                 if (bit >= 8) {
                     bit = 0;
                     in++;
                 }
             }
-            e++;
-            w++;
+            entry++;
+            attachment++;
         }
     }
 }
@@ -1215,7 +1215,7 @@ void func_0026A6B8(u16 id)
         while (--n != -1) {
             if (e->secondaryId == id) {
                 s->status = 0;
-                s->stopMode = 0;
+                s->stopMode = PPP_STOP_NONE;
             }
             e++;
             s++;
@@ -1236,7 +1236,7 @@ void func_0026A710(u16 id)
         s = D_006E3BD0;
         while (--n != -1) {
             if (e->secondaryId == id) {
-                s->stopMode = 1;
+                s->stopMode = PPP_STOP_REQUESTED;
             }
             e++;
             s++;
@@ -1260,7 +1260,7 @@ void func_0026A770(u16 id)
             if (e->secondaryId == id) {
                 D_006A3924 = &D_006E7BD0;
                 _pppAllFreePObject(s);
-                s->status = -0x1000;
+                s->status = PPP_SLOT_IDLE;
             }
             e++;
             s++;

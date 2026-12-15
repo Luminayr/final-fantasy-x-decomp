@@ -3195,6 +3195,8 @@ void pppFpIDdispOn(int id);
 void pppFpIDdispOff(int id);
 void func_00269B08(u16 id);
 void func_00269B68(int a0);
+void pppFpSaveStat(FieldParticleSnapshot *snapshot);
+void pppFpLoadStat(const FieldParticleSnapshot *snapshot);
 int func_00269B78(Slot80 *s);
 int func_00269BA8(u16 id);
 void pppFpSetStickChr(int id, Chr *character, int boneIndex);
@@ -3477,7 +3479,7 @@ struct HHead;
 void *func_00293170(struct HHead *h, int size);
 void func_00293190(void);
 void func_00293198(void);
-void func_00293DA8(void);
+void func_00293DA8(s32 used, s32 capacity, s32 label);
 void func_00293DE8(void);
 int func_00294180(void);
 int func_002943B8(Oef2SoundCue *h);
@@ -3621,7 +3623,7 @@ int func_002D0570(int a);
 void func_002DD038(Vec4 *out, Vec4 *a, Vec4 *b);
 void func_206C380(void);
 void func_206C3B8(int a);
-void func_206C3F8(void);
+int func_206C3F8(s32 used, s32 capacity, s32 label);
 
 /* ---- functions of the w10 chunks, 0x2A2168-0x2D70D8 ---- */
 void func_002A2168(void);

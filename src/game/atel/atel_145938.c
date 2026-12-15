@@ -438,7 +438,6 @@ extern int MsBattleGetChrDisposeFlag(void);
 extern void Yn_BattleBegin(void);
 extern void func_0019CE30(int);
 extern int yiGetDrawMask(void);
-extern void pppFpSaveStat(void *);
 extern void func_001382F0(void);
 extern int Yn_GuideMapGetMapNo(void);
 extern int func_00145188(int);
@@ -458,8 +457,8 @@ void AtelEventRemoveForBattle(int v)
     Yn_BattleBegin();
     func_0019CE30(0);
     D_0058E428 = yiGetDrawMask();
-    func_002EF0D0(D_0058E490, 0, 0x100);
-    pppFpSaveStat(D_0058E490);
+    func_002EF0D0(&D_0058E490, 0, sizeof(D_0058E490));
+    pppFpSaveStat(&D_0058E490);
     func_001382F0();
     D_0058E418 = Yn_GuideMapGetMapNo();
     if (func_00145188(0) == 0) {
@@ -711,6 +710,9 @@ void func_00146E48(void)
     AtelRegistCallbackQue2(0, func_00146CB8, D_0056AE08);
 }
 
+/* DEBT(TYPE): ATEL reserves v0 after the void loader as if it returned int. */
+extern int loadFieldParticles(const FieldParticleSnapshot *) __asm__("pppFpLoadStat");
+
 int func_00146E60(s32 *state)
 {
     int busy = 0;
@@ -744,7 +746,7 @@ int func_00146E60(s32 *state)
         func_00174E28();
         func_002F8660(0);
         Yn_GuideMapSetMapNo(D_0058E418);
-        pppFpLoadStat(D_0058E490);
+        loadFieldParticles(&D_0058E490);
         *state = 5;
     case 5:
         busy = 1;
@@ -768,7 +770,7 @@ void func_00146FB8(int a)
         func_00174E28();
         func_0014D890(func_00124C88());
         Yn_GuideMapSetMapNo(D_0058E418);
-        pppFpLoadStat(D_0058E490);
+        loadFieldParticles(&D_0058E490);
         yiSetDrawMask(D_0058E428);
         func_00139538();
         Yn_Dummy();

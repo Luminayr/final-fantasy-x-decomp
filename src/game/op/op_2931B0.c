@@ -280,18 +280,17 @@ void func_00293740(void)
         D_00551C90 = sync;
         func_002D41E8(3);
         __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_002D41E8. */
-        ((int (*)(int, int, int))func_206C3F8)(func_00293CD8((u8 *)D_00764A30.header.pool.heap), 0x60000, 0x800);
+        func_206C3F8(func_00293CD8((u8 *)D_00764A30.header.pool.heap), 0x60000, 0x800);
         heap = &D_006F2CB0.main;
         {
-            register int q2 __asm__("$5") = (int)heap->last; /* DEBT(REG): load the end address in a1 before the start address. */
-            register int q1 __asm__("$2") = (int)heap->first; /* DEBT(REG): subtract the heap start from v0. */
-            register int diff __asm__("$18"); /* DEBT(REG): keep the heap span in s2 until division. */
-            register int sign __asm__("$5"); /* DEBT(REG): reuse a1 for the signed division adjustment. */
-            diff = q2 - q1;
-            sign = (u32)diff >> 31;
-            ((int (*)(int, int, int))func_206C3F8)(heap->used, (diff + sign) >> 1, 0x801);
+            register int capacity __asm__("$5") = (int)heap->last; /* DEBT(REG): load the heap end through a1 before the start. */
+            register int start __asm__("$2") = (int)heap->first; /* DEBT(REG): subtract the heap start from v0. */
+            register int span __asm__("$18") = capacity - start; /* DEBT(REG): retain the heap span in s2 for signed division. */
+            capacity = (u32)span >> 31;
+            capacity = (span + capacity) >> 1;
+            func_206C3F8(heap->used, capacity, 0x801);
         }
-        ((int (*)(int, int, int))func_206C3F8)(D_003F3944 - D_003F3940, 0xC0000, 0x802);
+        func_206C3F8(D_003F3944 - D_003F3940, 0xC0000, 0x802);
         if (hw->b1 != 0) {
             if (D_00764990.b0C == 0) {
                 if (hw->b3 != 0) {
@@ -537,9 +536,9 @@ void func_00293D48(int a, int b) {
     }
 }
 
-void func_00293DA8(void) {
+void func_00293DA8(s32 used, s32 capacity, s32 label) {
     if (D_007649A0 != 0) {
-        func_206C3F8();
+        func_206C3F8(used, capacity, label);
     }
 }
 

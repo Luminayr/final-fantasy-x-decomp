@@ -100,9 +100,6 @@ void func_002992B8(Chr *key, u16 v);
 /* ---- func_0025B050 ---- */
 extern char D_005739D0[]; /* "addMenuPrim error!!!  menu->mprimn >= MAXMENUPRIM\n" */
 
-/* ---- pppFpSaveStat ---- */
-int func_00269BA8(u16 id);
-
 /* ---- func_0026FAF0 ---- */
 float func_0026FA98(u8 range);
 float func_0026FA88(float a, float b);
@@ -131,8 +128,6 @@ void Sg_PLightDefine(int idx, float x, float y, float z, float w, int a, int b, 
 
 /* ---- func_00279080 ---- */
 void func_00279008(ParticleFloatVectorKey *key, ParticleFloatVectorWork *v);
-
-/* ---- pppFpLoadStat ---- */
 
 /* ---- pppFpDispDebug ---- */
 extern char D_00574088[];   /* "---- FP Disp Status Start\n\n" */
