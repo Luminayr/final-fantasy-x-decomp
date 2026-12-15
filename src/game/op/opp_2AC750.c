@@ -1923,7 +1923,7 @@ u8 *func_002AE238(ScriptThread *o, OpusPool *b, u8 *p)
 OppCmd16 *opp_anmm_anm(ScriptThread *o, OpusPool *r, OppCmd16 *p, AnimWork *w)
 {
     ScriptSub *sub = &r->slots.subs[w->subIndex];
-    OppAnmBlk *blk = r->resources[sub->b1E].animation;
+    OppAnmBlk *blk = r->resources[sub->resourceIndex].animation;
 
     w->animation = ((ShapeAnimation **)(blk->tbl_off + (s32)blk))[p->arg];
     w->control.word = 0xFF010000;

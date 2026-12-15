@@ -238,7 +238,7 @@ u16 *func_002A4AA0(ScriptThread *thread, u16 *op)
     ScriptSub *state;
 
     state = thread->sub;
-    entry = op_oef2_a_get(thread->pool.resources[state->b1E].effect, 4, op[1]);
+    entry = op_oef2_a_get(thread->pool.resources[state->resourceIndex].effect, 4, op[1]);
     state->bBB = 2;
     state->data.draw.playback.resource = entry;
     state->data.draw.flags = 0x80;
@@ -277,7 +277,7 @@ static inline u64 opuReadTex0(const s16 *words)
 u16 *func_002A4B40(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
-    Oef2Hdr *res = th->pool.resources[sub->b1E].effect;
+    Oef2Hdr *res = th->pool.resources[sub->resourceIndex].effect;
     OmdH *md = op_oef2_a_get(res, 4, pc[1]);
     u64 tex0;
 
@@ -394,7 +394,7 @@ u16 *ope_draw(ScriptThread *th, u16 *pc)
 u16 *opu_part_init(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
-    Oef2Hdr *res = th->pool.resources[sub->b1E].effect;
+    Oef2Hdr *res = th->pool.resources[sub->resourceIndex].effect;
     OpusPoolCallbacks *ops;
     float h, w;
     int v;
@@ -986,7 +986,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
 {
     OpusPool *pool = &th->pool;
     ScriptSub *sub = th->sub;
-    Oef2Hdr *resource = pool->resources[sub->b1E].effect;
+    Oef2Hdr *resource = pool->resources[sub->resourceIndex].effect;
     void *slot;
     Chr *chr = owu_chr_hd[sub->characterId];
     void *m80;

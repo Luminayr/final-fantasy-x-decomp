@@ -489,7 +489,8 @@ extern char D_005745F0[];
 void func_002D8508(int v);
 
 /* ---- opu_end ---- */
-void func_00295EB8(void *obj300, s16 id);
+int func_00295E28(OpusPool *pool, s16 id, int key);
+void func_00295EB8(OpusPool *pool, s16 id);
 void func_2069EB8(int id); /* DEBT(NAME): jal target outside the image (address 0x2069EB8) */
 
 /* ---- opu_et_end ---- */

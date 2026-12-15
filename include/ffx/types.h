@@ -4968,7 +4968,7 @@ typedef struct ScriptSub {
     u8 b19;
     u16 serial;
     u16 parentIndex;
-    u8 b1E;                     /* index into OpusPool.resources (opu_vibration) */
+    u8 resourceIndex;           /* selects OpusPool.resources and scopes slot serials */
     u8 pad1F[1];
     u16 *stk[4];                /* NAME guess: return-address stack; depth guessed (members from 0x30 on are used by 0x29CBD0) */
     float v30[3];               /* NAME guess: vectors/angles handed to the 0x1A7840 family by func_0029CBD0 */
@@ -5349,11 +5349,6 @@ typedef struct HwRegs2008250 {
 } HwRegs2008250;
 
 typedef ListNode ObjTable;
-
-typedef struct SysObj {
-    u8 pad0[0x320];
-    int w320;
-} SysObj;
 
 /* D_00703FF0. DEBT(NAME): merged from w9 "SysFlags" (b[1], b[5], h20) and w10 "W10Mgr" (flag8, val9, flagF, buf). */
 typedef struct SysFlags {

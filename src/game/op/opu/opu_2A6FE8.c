@@ -1219,16 +1219,16 @@ extern int SndGetNowPlayMusic(void);
 s16 *func_002A8D08(ScriptThread *th, s16 *pc)
 {
     ScriptSub *sub = th->sub;
-    u8 b1e = sub->b1E;
+    u8 resourceIndex = sub->resourceIndex;
     u16 pc1 = (u16)pc[1];
-    Oef2Hdr *res = th->pool.resources[b1e].effect;
+    Oef2Hdr *res = th->pool.resources[resourceIndex].effect;
     int mask = 8;
     int i;
 
     if (!(th->flags & 0x800)) {
         mask = 0x10000;
-        if (b1e != 0) {
-            i = b1e;
+        if (resourceIndex != 0) {
+            i = resourceIndex;
             do {
                 mask <<= 1;
                 i--;
@@ -1315,7 +1315,7 @@ s16 *opu_vibration(ScriptThread *th, s16 *pc)
     AtelRumbleBank *bank;
 
     if (((s16)th->flags & 0xF000) == 0) {
-        bank = op_oef2_a_get(th->pool.resources[sub->b1E].effect, 5, pc[1]);
+        bank = op_oef2_a_get(th->pool.resources[sub->resourceIndex].effect, 5, pc[1]);
         func_0014D468(7);
         func_0014D3F0(7, pc[2], bank);
         pc += 3;
@@ -1681,7 +1681,7 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
     ScriptSub *sub = th->sub;
     register s16 *pc __asm__("$19") = pc_arg; /* DEBT(REG): keep the opcode pointer in s3 across mode-specific calls */
     s16 mode = pc[1];
-    Oef2Hdr *res = th->pool.resources[sub->b1E].effect;
+    Oef2Hdr *res = th->pool.resources[sub->resourceIndex].effect;
     u8 stack_pad[0x20];
 
     switch (mode) {
@@ -2971,7 +2971,7 @@ void func_002AB178(void *models, void *command)
     func_002B0400(ctx, 0, pool, source, lightArgs);
 
     {
-        register u32 idx __asm__("$3") = source->b1E; /* DEBT(REG): load the resource index in v1 */
+        register u32 idx __asm__("$3") = source->resourceIndex; /* DEBT(REG): load the resource index in v1 */
         tex = op_oef2_a_get(pool->resources[idx].effect, 2, 1);
     }
 

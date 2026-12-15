@@ -142,7 +142,7 @@ int func_002B1AB8(ScriptSub *o)
     m->tbl = c->tbl;
     m->grp = c->grp;
     D_006A3924 = m;
-    key = (o->b1E << 16) + o->serial;
+    key = (o->resourceIndex << 16) + o->serial;
     for (i = 0; i < OP_PARTICLE_SLOTS; i++) {
         if (D_006EA8B0[i] == key) {
             D_006A3924 = &D_006F2CB0;

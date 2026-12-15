@@ -1,7 +1,6 @@
 /* tu_316 0x2967e8-0x29a8a8: medium; ~op (config/tu_map.tsv) */
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
 #define op_et_bindeff2 _hdr_op_et_bindeff2
-#define func_00295EB8 _hdr_func_00295EB8
 #define func_002967E8 _hdr_func_002967E8
 #define MsEffectGetLastMagicNum2 _hdr_MsEffectGetLastMagicNum2
 #define MsGetEff2Chr _hdr_MsGetEff2Chr
@@ -18,15 +17,12 @@
 #undef MsGetEff2Chr
 #undef MsEffectGetLastMagicNum2
 #undef func_002967E8
-#undef func_00295EB8
 #undef op_et_bindeff2
 
 int MsEffectGetLastMagicNum2(int id);
 u8 *MsGetTargetRandomList(int id, int *cnt, int mode);
 u8 *MsGetTargetList(int id, int *cnt);
 int MsGetEff2Chr(int id);
-
-void func_00295EB8(void *obj300, s16 id);
 
 extern s8 D_00373550;
 extern void *D_00303550;
@@ -341,7 +337,7 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
             sub->serial = 0;
             c0 = effectKey;
             __asm__ volatile("" : "+r"(c0)); /* DEBT(ORDER): prepare the lookup key before the resource index store. */
-            sub->b1E = idx;
+            sub->resourceIndex = idx;
             c2 = 1;
             sub->tasks.pc[0] = w;
             st_i = opus_get_eff_status_index(c0, c1, c2);
@@ -387,7 +383,7 @@ u32 opu_et_unit(struct Oef2Hdr *a0, int a1, int a2, int a3)
     sub = &obj->slots.subs[func_00295D58(obj, 0)];
     func_00295C50(sub);
     D_00551F00 = sub;
-    sub->b1E = idx;
+    sub->resourceIndex = idx;
     p = (u8 *)op_oef2_a_get(obj->resources[idx].effect, 1, a1);
     sub->tasks.pc[0] = (u16 *)(p + ((s32 *)p)[a2] + (a2 << 2));
     {
@@ -414,13 +410,13 @@ u32 opu_et_unit(struct Oef2Hdr *a0, int a1, int a2, int a3)
         for (;;) {
             for (i = 0; (v = D_00764B30[i]) >= 0; i++) {
                 ScriptSub *e = &obj->slots.subs[v];
-                if (e->serial == id && e->b1E == idx) {
+                if (e->serial == id && e->resourceIndex == idx) {
                     goto bump;
                 }
             }
             for (i = 0; (v = D_00764F30[i]) >= 0; i++) {
                 ScriptSub *e = &obj->slots.subs[v];
-                if (e->serial == id && e->b1E == idx) {
+                if (e->serial == id && e->resourceIndex == idx) {
                     goto bump;
                 }
             }
@@ -477,21 +473,21 @@ void func_00297210(OpusPool *obj, struct Oef2Hdr *a)
         }
         func_00299EE0(o, a);
         for (p = o->slots.lists[0]; (idx = *p) >= 0; p++) {
-            if (opusSlotAt(o, idx)->b1E == eff) {
+            if (opusSlotAt(o, idx)->resourceIndex == eff) {
                 func_00295EB8(o, idx);
                 p--;
                 opus_draw_off(&o->slots, idx);
             }
         }
         for (p = o->slots.lists[1]; (idx = *p) >= 0; p++) {
-            if (opusSlotAt(o, idx)->b1E == eff) {
+            if (opusSlotAt(o, idx)->resourceIndex == eff) {
                 func_00295EB8(o, idx);
                 p--;
                 opus_draw_off(&o->slots, idx);
             }
         }
         for (p = o->slots.lists[2]; (idx = *p) >= 0; p++) {
-            if (opusSlotAt(o, idx)->b1E == eff) {
+            if (opusSlotAt(o, idx)->resourceIndex == eff) {
                 func_00295EB8(o, idx);
                 p--;
                 opus_draw_off(&o->slots, idx);
@@ -1520,13 +1516,13 @@ void func_00298EB0(Chr *key) {
 }
 
 void func_00298EE0(Chr *key) {
-    SysObj *obj = D_0054D5E0;
+    ScriptThread *active = D_0054D5E0;
 
-    if (obj != 0 && obj->w320 > 0x1AFFFFF) {
+    if (active != 0 && (int)active->pool.slots.subs > 0x1AFFFFF) {
         D_0054D5E0 = 0;
     }
     func_00298EB0(key);
-    D_0054D5E0 = obj;
+    D_0054D5E0 = active;
 }
 
 extern char D_00575110[];

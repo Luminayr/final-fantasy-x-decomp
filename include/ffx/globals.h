@@ -181,7 +181,7 @@ extern struct YanagiGridWork *D_00372FF4;
 extern u32 D_00373050;
 extern u8 D_003730E4;
 extern OpCharacterStatus owu_chr_status[0xF0];
-extern SysObj *D_0054D5E0;
+extern ScriptThread *D_0054D5E0; /* active script thread during command execution */
 extern OpEffectStatus owu_eff_status[OP_EFFECT_STATUS_COUNT];
 extern Chr *owu_chr_hd[0xF0];
 extern u8 owu_chr_drawoff_back[];

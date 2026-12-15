@@ -5,14 +5,11 @@
 #include "ffx/r6.h"
 #include "ffx/w9.h"
 #include "ffx/q6.h"
-#define func_00295EB8 _proto_func_00295EB8
 #include "ffx/t6.h"
-#undef func_00295EB8
 #include "ffx/u4.h"
 #include "ffx/v6.h"
 #include "ffx/g4.h"
 
-void func_00295EB8(void *obj300, s16 id);
 void op_free(void *heap, void *p);
 
 #include "vu0.h"
@@ -68,7 +65,7 @@ void func_00294CD8(int id_, int chr_)
         /* DEBT(REG): Form the pool table address after the call result. */
         register OpusPool **tab __asm__("$2");
         OpusPool **slot;
-        D_0054D5E0 = (SysObj *)th;
+        D_0054D5E0 = th;
         tab = D_0054D5E8;
         slot = &tab[id];
         s = (u8 *)D_004F3FD0;
@@ -780,7 +777,7 @@ void func_00295CA0(OpusPool *p, ScriptSub *b, ScriptSub *parent)
     b->parentIndex = (u32)((u8 *)parent - (u8 *)p->slots.subs) / sizeof(*parent);
     *(u_long128 *)b->v40 = *(u_long128 *)parent->v40;
     *(u_long128 *)b->pos = *(u_long128 *)parent->pos;
-    b->b1E = parent->b1E;
+    b->resourceIndex = parent->resourceIndex;
     b->effectIndex = parent->effectIndex;
     b->characterId = parent->characterId;
     b->bBA = parent->bBA;
@@ -821,7 +818,7 @@ int func_00295D58(OpusPool *pool, int key)
     return -1;
 found_slot:
     for (j = 0; j < max; j++) {
-        if (*(int *)((u8 *)o->slots.subs + (j << 8)) == 0) {
+        if (opusSlotAt(o, j)->tasks.tagged[0] == 0) {
             goto found_blk;
         }
     }
@@ -867,16 +864,16 @@ found_slot:
     return j;
 }
 
-void func_00295EB8(void *obj300, s16 id)
+void func_00295EB8(OpusPool *pool, s16 id)
 {
     OpusPool *o;
     s16 *p;
     int v;
 
     if (D_0054D5E0 != 0) {
-        o = (OpusPool *)((u8 *)D_0054D5E0 + 0x300);
+        o = &D_0054D5E0->pool;
     } else {
-        o = (OpusPool *)obj300;
+        o = pool;
     }
     p = o->slots.lists[1];
     while ((v = *p) >= 0) {
@@ -909,7 +906,10 @@ found:
         }
         *p = -1;
         sub = &o->slots.subs[id];
-        *(u_long128 *)sub = 0;
+        {
+            u_long128 *tasks = &sub->tasks.packed;
+            *tasks = 0;
+        }
         if (sub->pBC != 0) {
             if (sub->bBB != 3) {
                 op_free(o->heap, sub->pBC);
@@ -974,7 +974,7 @@ ScriptSub *opus_no_get(OpusPool *o, ScriptSub *sub, s16 id)
             cur = &o->slots.subs[idx];
             p++;
             h1a = cur->serial;
-            if (h1a == id && cur->b1E == sub->b1E) {
+            if (h1a == id && cur->resourceIndex == sub->resourceIndex) {
                 return cur;
             }
         }
@@ -984,7 +984,7 @@ ScriptSub *opus_no_get(OpusPool *o, ScriptSub *sub, s16 id)
             cur = &o->slots.subs[idx];
             p++;
             h1a = cur->serial;
-            if (h1a == id && cur->b1E == sub->b1E) {
+            if (h1a == id && cur->resourceIndex == sub->resourceIndex) {
                 return cur;
             }
         }
@@ -994,7 +994,7 @@ ScriptSub *opus_no_get(OpusPool *o, ScriptSub *sub, s16 id)
             cur = &o->slots.subs[idx];
             p++;
             h1a = cur->serial;
-            if (h1a == id && cur->b1E == sub->b1E) {
+            if (h1a == id && cur->resourceIndex == sub->resourceIndex) {
                 return cur;
             }
         }
@@ -1050,11 +1050,11 @@ found:
     return cur;
 start:
     p = o->slots.draw_list;
-    id = sub->b1E;
+    id = sub->resourceIndex;
     for (; (idx = *p) >= 0; p++) {
         cur = &o->slots.subs[idx];
         if (cur->bBB == type) {
-            if (any != 0 || cur->b1E == id) {
+            if (any != 0 || cur->resourceIndex == id) {
                 goto found;
             }
         }
