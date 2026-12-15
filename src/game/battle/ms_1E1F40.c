@@ -99,7 +99,7 @@ int MsSEP3Dregist(int mode, int id, int key, int flag, int pos)
             } else {
                 found->b1 = 0;
             }
-            pan = op_3d_vol_pan_get((int)found->pos, 0x100, &vol);
+            pan = op_3d_vol_pan_get(found->pos, 0x100, &vol);
         }
         SndSepPlay(key, pan, vol);
         return 0;
@@ -139,7 +139,7 @@ int MsSEP3Dprocess(void) {
                 }
                 func_001E1F58(node->b1, node->b2, node->pos);
                 prev = &node->next;
-                r = op_3d_vol_pan_get((int)node->pos, scale, &out); /* DEBT(CAST): takes the position as int */
+                r = op_3d_vol_pan_get(node->pos, scale, &out);
                 SndSepVolumeDirect(h, out);
                 SndSepPanDirect(h, r);
             }

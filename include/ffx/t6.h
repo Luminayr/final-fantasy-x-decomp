@@ -473,16 +473,16 @@ int func_00294130(Oef2SoundCue *o);
 int func_00294188(Oef2SoundCue *o, int flags);
 
 /* ---- op_oef2_sound_cue_multi ---- */
-int func_00294408(QueueReq *ent, int arg);
+int func_00294408(Oef2SoundCue *ent, int arg);
 
 /* ---- op_oef2_sound_cue_check ---- */
 /* DEBT(CAST): SndDataSendSync is void but this caller tests the value left in v0 (SqsDataSendingCompleted's result) */
 #define T6_D85A8(a) (((int (*)(int))SndDataSendSync)(a))
 
 /* ---- op_oef2_se_3d_on ---- */
-int op_3d_vol_pan_get(int a, int b, int *pan);
+int op_3d_vol_pan_get(const float *position, int volumeScale, int *outVolume);
 void func_00120108(char *fmt, ...); /* DEBT(NAME): debug print */
-extern PtrHolder8 *D_006EA8A0[2]; /* DEBT(NAME): the two entries currently on the streaming channels */
+extern Oef2SoundCue *D_006EA8A0[2]; /* DEBT(NAME): the two entries currently on the streaming channels */
 extern char D_005745F0[];
 
 /* ---- op_oef2_se_3d_move ---- */

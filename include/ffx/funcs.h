@@ -3477,7 +3477,7 @@ void func_00293198(void);
 void func_00293DA8(void);
 void func_00293DE8(void);
 int func_00294180(void);
-int func_002943B8(PtrHolder8 *h);
+int func_002943B8(Oef2SoundCue *h);
 int func_002943E0(PtrHolderC *h);
 int func_00294618(void);
 void op_oef2_sound_cue_trans(int a);

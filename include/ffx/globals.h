@@ -423,7 +423,7 @@ extern HeapMgr D_006E7BD0;
 extern HeapMgr D_006F2CB0;
 extern Ent50Tbl *D_006E7BFC;
 extern Slot50 D_006E7C00[];
-extern PtrSlots D_006EA790;
+extern Oef2SoundQueue D_006EA790;
 extern s8 D_006F2F60[]; /* per bank: ordered list of active record ids, -1 = end */
 extern OpTimedCallback D_006F2FE0[OP_TIMED_CAPACITY]; /* records, bank * 0x20 + id */
 extern HandlePool D_00703E20;

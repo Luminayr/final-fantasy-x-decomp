@@ -1,5 +1,6 @@
 /* tu_170 0x1a21e0-0x1a43b0: low; ~rcef (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/oef2_sound.h"
 #include "ffx/model_draw.h"
 #include "ffx/r2.h"
 #include "ffx/w3.h"
@@ -20,8 +21,6 @@ void MsSetMove(int id, int mode, int target, float speed, int frames, int d0, in
 int MsSetChrPos(int id, float *pos);
 struct Oef2Hdr;
 void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
-int op_oef2_se_on(PtrHolder8 *ent, int vol, int b);
-int op_oef2_stream_cue(void *o, int i, int c);
 extern s32 D_00313E48;
 
 void func_001A21E0(W3Task *t)
@@ -1130,7 +1129,7 @@ void func_001A4210(float *m, float *rot)
 }
 
 void func_001A4288(s32 id) {
-    PtrHolder8 *se = op_oef2_a_get(D_00313CB0.res, 6, id);
+    Oef2SoundCue *se = op_oef2_a_get(D_00313CB0.res, 6, id);
 
     func_002943B8(se);
     op_oef2_se_on(se, 0x40, 0x100);

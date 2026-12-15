@@ -29,8 +29,6 @@ typedef struct Wkb2 {
 } Wkb2;
 
 
-typedef struct QueueReq { u8 type; u8 pad1[7]; int w8; } QueueReq;
-
 /*W9STRUCTS*/
 typedef struct Wkh0h2 {
     s16 h0;

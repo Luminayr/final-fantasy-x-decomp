@@ -1,6 +1,7 @@
 /* tu_322 0x2a6fe8-0x2ac750: low; ~op_mdc_size_get_main (config/tu_map.tsv) */
 /* DEBT(NAME): module and names guessed: script call wrappers (see w10.h). */
 #include "common.h"
+#include "ffx/oef2_sound.h"
 #include "ffx/opus_operand.h"
 #include "ffx/dma_channel.h"
 #include "ffx/gs_env.h"
@@ -1201,15 +1202,8 @@ u8 *func_002A88F8(OpWeaponTrail *l, s32 prog, u8 *pkt_arg, u32 col0, u32 col1, s
     return cur;
 }
 
-extern int op_oef2_se_on(void *, int, int);
 extern void op_oef2_sep_free_all(int);
 extern int op_oef2_sound_cue_check(int);
-struct PtrHolder8;
-extern int op_oef2_se_3d_on(struct PtrHolder8 *ent, int a, int b);
-struct PtrHolder8;
-extern int op_oef2_se_3d_move(struct PtrHolder8 *ent, int a, int b);
-extern int op_oef2_stream_cue(void *, int, int);
-extern void op_oef2_se_fade_out(void *, int);
 extern void _2A8D08_MsChrSEfoot(int, int) __asm__("MsChrSEfoot"); /* DEBT(TYPE): int arg 1 */
 extern int SndGetNowPlayMusic(void);
 
@@ -1255,11 +1249,11 @@ s16 *func_002A8D08(ScriptThread *th, s16 *pc)
             break;
         case 0x4000:
             pc += 3;
-            op_oef2_se_3d_on(op_oef2_a_get(res, 6, pc1), (int)sub->pos, 0x100);
+            op_oef2_se_3d_on(op_oef2_a_get(res, 6, pc1), sub->pos, 0x100);
             break;
         case 0x5000:
             pc += 3;
-            op_oef2_se_3d_move(op_oef2_a_get(res, 6, pc1), (int)sub->pos, 0x100);
+            op_oef2_se_3d_move(op_oef2_a_get(res, 6, pc1), sub->pos, 0x100);
             break;
         case 0x6000:
             op_oef2_stream_cue(op_oef2_a_get(res, 6, pc1), pc[2], mask);

@@ -84,10 +84,6 @@ extern char D_00573670[];   /* "rect_abscroll" */
 extern s16 D_0069BEE0[4];
 extern s16 D_0069BEE8[4];
 
-typedef struct R6TypedObj {
-    u8 type;
-} R6TypedObj;
-
 typedef struct R6HeapRef2 {
     u8 pad0[4];
     void *p4;
@@ -115,10 +111,8 @@ typedef struct R6Ptr0 { void *p0; } R6Ptr0;
 
 void func_002607D8(int a, int b);
 
-typedef struct R6Ent8 { int w0; int w4; } R6Ent8;
-extern R6Ent8 D_006EA550[32];
-
-typedef struct Oef2SoundCue { u8 pad0[8]; SepHeader *sep; SqsBankHdr *bank; } Oef2SoundCue;
+typedef struct Oef2SoundRef { int id; int flags; } Oef2SoundRef;
+extern Oef2SoundRef D_006EA550[OEF2_CUE_CAPACITY];
 
 extern u8 D_006A3A70[];
 

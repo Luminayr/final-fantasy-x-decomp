@@ -5,6 +5,7 @@
 #define op_deg_get _hdr_op_deg_get
 #define func_002D41E8 _hdr_func_002D41E8
 #include "common.h"
+#include "ffx/oef2_sound.h"
 #include "ffx/oef2_range.h"
 #include "vu0.h"
 #include "ffx/w9.h"
@@ -329,7 +330,7 @@ void func_00293740(void)
         if (cue != 0) {
             p += func_002F0008(p, D_005744C8);
             p += func_002F0008(p, D_005744D8, D_006EA790.count);
-            p += func_002F0008(p, D_005744F0, *(s8 *)D_006EA790.pad104);
+            p += func_002F0008(p, D_005744F0, D_006EA790.phase);
             if (cue & 0x1000) {
                 if (cue & 1) {
                     p += func_002F0008(p, D_00574508);
@@ -636,71 +637,80 @@ void op_dvd_debug_print2(int a)
 typedef struct {
     float f00;
     float f04;
-    float f08;
-    float f0C;
+    float maxVolume;
+    float minVolume;
     float f10;
     float f14;
-    float f18;
-    float f1C;
-    float f20;
-    float f24;
+    float maxPan;
+    float minPan;
+    float volumeIntercept;
+    float volumeSlope;
     float f28;
-    float f2C;
+    float panScale;
 } Op3dSoundParam;
 
 extern Op3dSoundParam D_006EA750;
 
-extern R6Ent8 D_006EA650[32];
+enum {
+    CUE_IDLE = 0,
+    CUE_START_TRANSFER = 1,
+    CUE_WAIT_SEP = 2,
+    CUE_WAIT_WAVE = 3
+};
+
+#define CUE_STREAM_PENDING ((Oef2SoundCue *)-1)
+
+extern Oef2SoundRef D_006EA650[OEF2_CUE_CAPACITY];
 
 void func_00294038(void)
 {
-    PtrSlots *q = &D_006EA790;
+    Oef2SoundQueue *q = &D_006EA790;
     Op3dSoundParam *s;
-    R6Ent8 *e0 = D_006EA550;
-    R6Ent8 *e1 = D_006EA650;
+    Oef2SoundRef *e0 = D_006EA550;
+    Oef2SoundRef *e1 = D_006EA650;
     int i;
 
-    for (i = 0; i < 32; i++) {
-        e0->w4 = 0;
-        e0->w0 = 0;
-        e1->w4 = 0;
-        e1->w0 = 0;
+    for (i = 0; i < OEF2_CUE_CAPACITY; i++) {
+        e0->flags = 0;
+        e0->id = 0;
+        e1->flags = 0;
+        e1->id = 0;
         e0++;
         e1++;
-        q->objs[i] = 0;
-        q->args[i] = 0;
+        q->pending[i] = 0;
+        q->flags[i] = 0;
     }
     s = &D_006EA750;
     q->head = 0;
     q->count = 0;
-    q->slot[1] = 0;
-    q->slot[0] = 0;
-    q->pad104[0] = 0;
-    /* DEBT(ORDER): f0C/f10 stores placed early to match the original store schedule */
+    q->streams[1] = 0;
+    q->streams[0] = 0;
+    q->phase = CUE_IDLE;
+    /* DEBT(ORDER): minVolume/f10 stores placed early to match the original store schedule */
     s->f00 = 32.0f;
-    s->f0C = 96.0f;
+    s->minVolume = 96.0f;
     s->f10 = 64.0f;
     s->f04 = 512.0f;
-    s->f08 = 127.0f;
+    s->maxVolume = 127.0f;
     s->f14 = 768.0f;
-    s->f18 = 96.0f;
-    s->f1C = 32.0f;
+    s->maxPan = 96.0f;
+    s->minPan = 32.0f;
     s->f28 = 64.0f;
-    s->f24 = -0.06458333134651184f;
-    s->f20 = 129.06666564941406f;
-    s->f2C = 1.0f / 24.0f;
+    s->volumeSlope = -0.06458333134651184f;
+    s->volumeIntercept = 129.06666564941406f;
+    s->panScale = 1.0f / 24.0f;
 }
 
 int func_00294130(Oef2SoundCue *o) {
     int i;
     int key;
 
-    if ((u32)o->sep <= 0x100000) {
+    if ((u32)o->data.sep <= 0x100000) {
         return 0;
     }
-    key = o->sep->id;
-    for (i = 0; i < 32; i++) {
-        if (D_006EA550[i].w0 == key) {
+    key = o->data.sep->id;
+    for (i = 0; i < OEF2_CUE_CAPACITY; i++) {
+        if (D_006EA550[i].id == key) {
             return 1;
         }
     }
@@ -713,18 +723,18 @@ int func_00294180(void) {
 
 int func_00294188(Oef2SoundCue *o, int flags)
 {
-    R6Ent8 *e;
+    Oef2SoundRef *e;
     SepHeader *p;
     int i;
     SqsBankHdr *bank;
 
     if (func_00294130(o) == 0) {
-        p = o->sep;
+        p = o->data.sep;
         e = D_006EA550;
-        for (i = 0; i < 32; i++, e++) {
-            if (e->w0 == 0) {
-                e->w0 = p->id;
-                e->w4 |= flags;
+        for (i = 0; i < OEF2_CUE_CAPACITY; i++, e++) {
+            if (e->id == 0) {
+                e->id = p->id;
+                e->flags |= flags;
                 SndSepTransSepOnly(p, p->size);
                 goto done; /* DEBT(GOTO): break gives a different loop layout */
             }
@@ -753,13 +763,13 @@ void op_oef2_sep_wave_load_all(Oef2Hdr *res, int flags)
     }
 }
 
-void func_002942B8(PtrHolder8 *ent, int ch, int unused)
+void func_002942B8(Oef2SoundCue *ent, int ch, int unused)
 {
-    IntBox *p;
+    void *p;
 
     if (ent != 0) {
-        p = ent->p8;
-        if (ent->type == 2) {
+        p = ent->data.stream;
+        if (ent->type == OEF2_CUE_STREAM) {
             D_00704013 = 1;
             if (ch == 0) {
                 V6_D76F0((int)p, 0);
@@ -774,31 +784,31 @@ void func_002942B8(PtrHolder8 *ent, int ch, int unused)
 
 void op_oef2_sep_free_all(int flags)
 {
-    R6Ent8 *e = D_006EA550;
+    Oef2SoundRef *e = D_006EA550;
     int i;
     int rest;
     int key;
 
-    for (i = 0; i < 32; i++, e++) {
-        if (e->w4 & flags) {
-            e->w4 &= ~flags;
-            rest = e->w4;
+    for (i = 0; i < OEF2_CUE_CAPACITY; i++, e++) {
+        if (e->flags & flags) {
+            e->flags &= ~flags;
+            rest = e->flags;
             if (rest == 0) {
-                key = e->w0;
+                key = e->id;
                 SndSepStop(key);
                 SndSepClear(key);
-                e->w0 = 0;
+                e->id = 0;
             }
         }
     }
 }
 
-/* NAME guess: read field of heap object, -1 if pointer is not a valid address */
-int func_002943B8(PtrHolder8 *h) {
-    if ((u32)h->p8 <= 0x100000) {
+/* Only relocated SEP pointers carry a readable sound ID. */
+int func_002943B8(Oef2SoundCue *h) {
+    if ((u32)h->data.sep <= 0x100000) {
         return -1;
     }
-    return h->p8->v8;
+    return h->data.sep->id;
 }
 
 int func_002943E0(PtrHolderC *h) {
@@ -808,33 +818,33 @@ int func_002943E0(PtrHolderC *h) {
     return h->pC->v2;
 }
 
-int func_00294408(QueueReq *ent, int arg)
+int func_00294408(Oef2SoundCue *ent, int arg)
 {
-    PtrSlots *q = &D_006EA790;
+    Oef2SoundQueue *q = &D_006EA790;
     u16 count = q->count;
     int idx;
 
-    if (count >= 32 || ent->type != 1) {
+    if (count >= OEF2_CUE_CAPACITY || ent->type != OEF2_CUE_SEP) {
 fail:
         return -1;
     }
-    if (ent->w8 == 0) {
+    if (ent->data.sep == 0) {
         goto fail; /* DEBT(GOTO): shares early return block across second check */
     }
     q->count = count + 1;
-    idx = (q->head + count) & 0x1F;
-    q->objs[idx] = ent;
-    q->args[idx] = arg;
+    idx = (q->head + count) & (OEF2_CUE_CAPACITY - 1);
+    q->pending[idx] = ent;
+    q->flags[idx] = arg;
 }
 
-int op_oef2_stream_cue(R6TypedObj *o, int i, int unusedMask) {
-    if (o->type != 2) {
+int op_oef2_stream_cue(Oef2SoundCue *o, int i, int unusedMask) {
+    if (o->type != OEF2_CUE_STREAM) {
         return -1;
     }
-    if (D_006EA790.slot[i & 1] != 0) {
+    if (D_006EA790.streams[i & 1] != 0) {
         return -1;
     }
-    D_006EA790.slot[i & 1] = o;
+    D_006EA790.streams[i & 1] = o;
     return 0;
 }
 
@@ -842,7 +852,7 @@ int op_oef2_sound_cue_multi(Oef2Hdr *res, u16 from, u16 to, int arg)
 {
     u16 end;
     int i;
-    QueueReq *p;
+    Oef2SoundCue *p;
 
     if (res->cnt[6] == 0) {
         return 0;
@@ -853,7 +863,7 @@ int op_oef2_sound_cue_multi(Oef2Hdr *res, u16 from, u16 to, int arg)
     }
     for (i = from; i < end; i++) {
         p = op_oef2_a_get(res, 6, i);
-        if (p != 0 && p->type == 1) {
+        if (p != 0 && p->type == OEF2_CUE_SEP) {
             func_00294408(p, arg);
         }
     }
@@ -861,26 +871,26 @@ int op_oef2_sound_cue_multi(Oef2Hdr *res, u16 from, u16 to, int arg)
 
 int op_oef2_sound_cue_check(int unused)
 {
-    PtrSlots *q = &D_006EA790;
+    Oef2SoundQueue *q = &D_006EA790;
     u16 n = 0;
 
-    if (q->slot[0] != 0) {
-        if (q->slot[0] != (void *)-1) {
+    if (q->streams[0] != 0) {
+        if (q->streams[0] != CUE_STREAM_PENDING) {
             return 0x2000;
         }
         if (T6_D85A8(0)) {
             return 0x1000;
         }
-        q->slot[0] = 0;
+        q->streams[0] = 0;
     }
-    if (q->slot[1] != 0) {
-        if (q->slot[1] != (void *)-1) {
+    if (q->streams[1] != 0) {
+        if (q->streams[1] != CUE_STREAM_PENDING) {
             return 0x2001;
         }
         if (T6_D85A8(0)) {
             return 0x1001;
         }
-        q->slot[1] = 0;
+        q->streams[1] = 0;
     }
     if (q->count != 0) {
         n = q->count;
@@ -900,60 +910,60 @@ void op_oef2_sound_cue_trans(int a) {
 
 void op_oef2_sound_cue_loop(void)
 {
-    PtrSlots *q = &D_006EA790;
+    Oef2SoundQueue *q = &D_006EA790;
     s8 state;
     int idx;
     Oef2SoundCue *obj;
 
     if (q->count != 0) {
-        state = *(s8 *)q->pad104;
-        if (state == 2) {
+        state = q->phase;
+        if (state == CUE_WAIT_SEP) {
             if (SndSyncTrans(0) != 0) {
                 return;
             }
-            *(s8 *)q->pad104 = 3;
+            q->phase = CUE_WAIT_WAVE;
             SndStandbySepWave();
             return;
         }
-        if (state == 3) {
+        if (state == CUE_WAIT_WAVE) {
             if (SndSyncWaveTrans(0) != 0) {
                 return;
             }
-            *(s8 *)q->pad104 = 0;
+            q->phase = CUE_IDLE;
             q->head++;
             if (--q->count != 0) {
                 goto do_next;
             }
             goto check_slots;
         }
-        if (state != 1) {
+        if (state != CUE_START_TRANSFER) {
         do_next:
-            *(s8 *)q->pad104 = 2;
-            idx = q->head & 0x1F;
-            obj = q->objs[idx];
+            q->phase = CUE_WAIT_SEP;
+            idx = q->head & (OEF2_CUE_CAPACITY - 1);
+            obj = q->pending[idx];
             if (obj == 0) {
                 return;
             }
-            if (func_00294188(obj, q->args[idx]) == 0) {
-                *(s8 *)q->pad104 = 3;
+            if (func_00294188(obj, q->flags[idx]) == 0) {
+                q->phase = CUE_WAIT_WAVE;
             }
             return;
         }
-        *(s8 *)q->pad104 = 2;
+        q->phase = CUE_WAIT_SEP;
         return;
     }
 check_slots:
-    if (q->slot[0] != 0) {
-        if (q->slot[0] != (void *)-1) {
-            func_002942B8(q->slot[0], 0, 0);
-            q->slot[0] = (void *)-1;
+    if (q->streams[0] != 0) {
+        if (q->streams[0] != CUE_STREAM_PENDING) {
+            func_002942B8(q->streams[0], 0, 0);
+            q->streams[0] = CUE_STREAM_PENDING;
         }
         return;
     }
-    if (q->slot[1] != 0) {
-        if (q->slot[1] != (void *)-1) {
-            func_002942B8(q->slot[1], 1, 0);
-            q->slot[1] = (void *)-1;
+    if (q->streams[1] != 0) {
+        if (q->streams[1] != CUE_STREAM_PENDING) {
+            func_002942B8(q->streams[1], 1, 0);
+            q->streams[1] = CUE_STREAM_PENDING;
         }
     }
 }
@@ -964,7 +974,7 @@ void func_002B5880(struct Vec4 *dst, const struct Vec4 *matrix, const struct Vec
 float op_length_get(float *, float *);
 float op_deg_get(int, float, float, float, float);
 
-int op_3d_vol_pan_get(int pos, int vol, int *out_vol)
+int op_3d_vol_pan_get(const float *pos, int vol, int *out_vol)
 {
     float v0[4];
     float v1[4];
@@ -982,14 +992,14 @@ int op_3d_vol_pan_get(int pos, int vol, int *out_vol)
     MMI_SQ_ZERO(0x10, vp);
     {
         float len = op_length_get(v0, v1);
-        register float f24 __asm__("$f1") = s->f24;
-        f = len * f24 + s->f20;
+        register float volumeSlope __asm__("$f1") = s->volumeSlope; /* DEBT(REG): reuse f1 for the distance coefficient. */
+        f = len * volumeSlope + s->volumeIntercept;
     }
-    if (f > s->f08) {
-        f = s->f08;
+    if (f > s->maxVolume) {
+        f = s->maxVolume;
     }
-    if (f < s->f0C) {
-        f = s->f0C;
+    if (f < s->minVolume) {
+        f = s->minVolume;
     }
     v = (int)f;
     v = (v * vol) / 256;
@@ -1000,57 +1010,57 @@ int op_3d_vol_pan_get(int pos, int vol, int *out_vol)
     deg = op_deg_get(0, 0.0f, 0.0f, v0[0], v0[2]);
     if (deg > 1024.0f && deg < 3072.0f) {
         if (deg < 2048.0f) {
-            pan = (2048.0f - deg) * s->f2C;
+            pan = (2048.0f - deg) * s->panScale;
         } else {
-            pan = -((deg - 2048.0f) * s->f2C);
+            pan = -((deg - 2048.0f) * s->panScale);
         }
     } else {
         if (deg < 1024.0f) {
-            pan = deg * s->f2C;
+            pan = deg * s->panScale;
         } else {
-            pan = -((4096.0f - deg) * s->f2C);
+            pan = -((4096.0f - deg) * s->panScale);
         }
     }
     pan += 64.0f;
-    if (pan < s->f1C) {
-        pan = s->f1C;
+    if (pan < s->minPan) {
+        pan = s->minPan;
     }
-    if (pan > s->f18) {
-        pan = s->f18;
+    if (pan > s->maxPan) {
+        pan = s->maxPan;
     }
     return (int)pan;
 }
 
-int op_oef2_se_3d_on(PtrHolder8 *ent, int a, int b)
+int op_oef2_se_3d_on(Oef2SoundCue *ent, const float *position, int volumeScale)
 {
-    int vol;
     int pan;
+    int vol;
     int h;
     int n;
 
-    if (a != 0) {
-        vol = op_3d_vol_pan_get(a, b, &pan);
+    if (position != 0) {
+        pan = op_3d_vol_pan_get(position, volumeScale, &vol);
     } else {
-        pan = b * 127 / 256;
-        vol = 64;
+        vol = volumeScale * 127 / 256;
+        pan = 64;
     }
-    if (ent->type == 1) {
+    if (ent->type == OEF2_CUE_SEP) {
         h = func_002943B8(ent);
         if (h >= 0) {
-            SndSepPlay(h, vol, pan);
+            SndSepPlay(h, pan, vol);
         }
         return 1;
     }
-    if (ent->type == 2) {
+    if (ent->type == OEF2_CUE_STREAM) {
         n = 0;
         D_00704013 = 1;
         SndStopBattleStream();
         if (D_006EA8A0[0] == ent) {
-            SndStartBattleStream(0, vol, pan);
+            SndStartBattleStream(0, pan, vol);
             n++;
         }
         if (D_006EA8A0[1] == ent) {
-            SndStartBattleStream(1, vol, pan);
+            SndStartBattleStream(1, pan, vol);
             n++;
         }
         if (n == 0) {
@@ -1061,60 +1071,60 @@ int op_oef2_se_3d_on(PtrHolder8 *ent, int a, int b)
     return 0;
 }
 
-int op_oef2_se_3d_move(PtrHolder8 *ent, int a, int b)
+int op_oef2_se_3d_move(Oef2SoundCue *ent, const float *position, int volumeScale)
 {
-    int vol;
     int pan;
+    int vol;
     int h;
 
-    if (a != 0) {
-        vol = op_3d_vol_pan_get(a, b, &pan);
+    if (position != 0) {
+        pan = op_3d_vol_pan_get(position, volumeScale, &vol);
     } else {
-        pan = b * 127 / 256;
-        vol = 64;
+        vol = volumeScale * 127 / 256;
+        pan = 64;
     }
-    if (ent->type == 1) {
+    if (ent->type == OEF2_CUE_SEP) {
         h = func_002943B8(ent);
         if (h >= 0) {
             if (SndIsSepPlay(h) == 0) {
                 return 0;
             }
-            SndSepPanDirect(h, vol);
-            SndSepVolumeDirect(h, pan);
+            SndSepPanDirect(h, pan);
+            SndSepVolumeDirect(h, vol);
             return 1;
         }
     }
-    if (ent->type == 2) {
-        SndVagStreamVolumeDirect(pan);
-        func_002D8508(vol);
+    if (ent->type == OEF2_CUE_STREAM) {
+        SndVagStreamVolumeDirect(vol);
+        func_002D8508(pan);
         return 1;
     }
     return 0;
 }
 
-int op_oef2_se_on(PtrHolder8 *ent, int vol, int b)
+int op_oef2_se_on(Oef2SoundCue *ent, int pan, int volumeScale)
 {
-    int pan = b * 127 / 256;
+    int vol = volumeScale * 127 / 256;
     int h;
     int n;
 
-    if (ent->type == 1) {
+    if (ent->type == OEF2_CUE_SEP) {
         h = func_002943B8(ent);
         if (h >= 0) {
-            SndSepPlay(h, vol, pan);
+            SndSepPlay(h, pan, vol);
         }
         return 1;
     }
-    if (ent->type == 2) {
+    if (ent->type == OEF2_CUE_STREAM) {
         n = 0;
         D_00704013 = 1;
         SndStopBattleStream();
         if (D_006EA8A0[0] == ent) {
-            SndStartBattleStream(0, vol, pan);
+            SndStartBattleStream(0, pan, vol);
             n++;
         }
         if (D_006EA8A0[1] == ent) {
-            SndStartBattleStream(1, vol, pan);
+            SndStartBattleStream(1, pan, vol);
             n++;
         }
         if (n == 0) {
@@ -1125,9 +1135,9 @@ int op_oef2_se_on(PtrHolder8 *ent, int vol, int b)
     return 0;
 }
 
-void op_oef2_se_fade_out(PtrHolder8 *h, int a)
+void op_oef2_se_fade_out(Oef2SoundCue *h, int a)
 {
-    if (h->type == 1) {
+    if (h->type == OEF2_CUE_SEP) {
         SndSepVolumeTranslate(func_002943B8(h), a, 0);
     }
 }

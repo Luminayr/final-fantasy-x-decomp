@@ -5352,14 +5352,32 @@ typedef struct HandlePool {
     struct Oef2Clut *clut[8][2];   /* 0xC0 */
 } HandlePool;
 
-typedef struct PtrSlots {
-    void *objs[32];             /* NAME guess: pending request queue (ring) */
-    int args[32];
+enum {
+    OEF2_CUE_SEP = 1,
+    OEF2_CUE_STREAM = 2,
+    OEF2_CUE_CAPACITY = 32
+};
+
+/* OEF2 table 6. Keep the struct tag used in overlay forward declarations. */
+typedef struct PtrHolder8 {
+    u8 type;
+    u8 pad01[7];
+    union {
+        struct SepHeader *sep;
+        void *stream;
+    } data;
+    struct SqsBankHdr *bank;
+} Oef2SoundCue;
+
+typedef struct Oef2SoundQueue {
+    Oef2SoundCue *pending[OEF2_CUE_CAPACITY];
+    int flags[OEF2_CUE_CAPACITY];
     u16 head;
     u16 count;
-    u8 pad104[4];
-    void *slot[2];
-} PtrSlots;
+    s8 phase;
+    u8 pad105[3];
+    Oef2SoundCue *streams[2];   /* NULL is idle, -1 waits for the channel */
+} Oef2SoundQueue;
 
 /* NAME guess: 0x2008250 region, read by the key/pad input code */
 typedef struct HwRegs2008250 {
@@ -5771,11 +5789,7 @@ typedef struct ParticleInterpolateKey {
     u32 w10;
 } ParticleInterpolateKey;
 
-typedef struct IntBox { int pad[2]; int v8; } IntBox;
-
 typedef struct HalfBox { short pad; short v2; } HalfBox;
-
-typedef struct PtrHolder8 { u8 type; u8 pad[7]; IntBox *p8; } PtrHolder8;
 
 typedef struct PtrHolderC { int pad[3]; HalfBox *pC; } PtrHolderC;
 
