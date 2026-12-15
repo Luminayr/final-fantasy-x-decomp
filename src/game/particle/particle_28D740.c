@@ -505,7 +505,7 @@ void func_0028E6B0(ScriptWork *base, ParticleModelKey *param, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     float mat[16];
-    register OmdH *mdl __asm__("$17"); /* DEBT(REG): retain the model in s1 across the optional matrix call. */
+    OmdH *mdl; /* DEBT(REG): retain the model in s1 across the optional matrix call. */
 
     if (param->resIdx == 0xFFFF) {
         return;
@@ -874,7 +874,7 @@ void func_0028F408(P28List *a0, P28Arg1 *a1, P28Arg2 *a2, s32 a3)
             do {
                 u8 **slot = (u8 **)((u8 *)node + a1->ofs20 + a3 * 4);
                 /* DEBT(REG): preserve the per-node state in s1 across shape draws. */
-                register u8 *p __asm__("$17") = *slot;
+                u8 *p = *slot;
                 u8 *next = p + a2->step4;
                 s32 *info;
                 Wk28F408 *w;

@@ -48,9 +48,8 @@ compare:
                     register unsigned long firstDiff __asm__("$3"); /* DEBT(REG): firstDiff in $3 holds the difference mask deciding whether scalar comparison must locate the first mismatch. */
                     unsigned long low;
                     MMI_OP3V("pcpyud", high, value, left);
-                    __asm__("" : "=r"(low) : "0"(value)); /* DEBT(FAKE): Expose low from value without emitting a move. */
                     second = right;
-                    __asm__("" : "+r"(second) : "r"(high)); /* DEBT(ORDER): Keep the right-hand input and upper mismatch flags live until the scalar mismatch test. */
+                    __asm__("" : "=r"(low), "+r"(second) : "0"(value), "r"(high)); /* DEBT(FAKE): Expose low from value without emitting a move. */
                     firstDiff = high | low;
                     if (firstDiff)
                         goto scalar;

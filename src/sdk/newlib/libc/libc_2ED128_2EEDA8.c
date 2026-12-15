@@ -15,10 +15,8 @@ void *func_002EEDA8(const void *src, int value, int size)
         register u_long128 half __asm__("$8"), pattern __asm__("$9"), signs __asm__("$8"); /* DEBT(REG): half in $8 holds the partially replicated search byte used to build the packed needle and pattern in $9 holds the search byte repeated across all quadword lanes and signs in $8 holds the repeated 0x80 mask selecting each byte's borrow bit. */
 
         shifted = ch << 8;
-        __asm__ volatile("" : "+r"(shifted)); /* DEBT(ORDER): Keep shifted live here before the update of initial. */
         initial = 0x0101010101010101UL;
-        __asm__("" : "+r"(initial)); /* DEBT(ORDER): Materialize the repeated 0x01 lanes before replicating the search byte. */
-        __asm__("" : "+r"(shifted) : "r"(initial)); /* DEBT(ORDER): Materialize both the shifted needle byte and repeated 0x01 constant before completing the two-byte pattern. */
+        __asm__ volatile("" : "+r"(shifted), "+r"(initial)); /* DEBT(ORDER): Keep shifted live here before the update of initial. */
         pair = shifted + ch;
         signBits = 0x8080808080808080UL;
         MMI_OP2V("pcpyh", half, pair);
@@ -28,7 +26,7 @@ void *func_002EEDA8(const void *src, int value, int size)
         do {
             u_long128 x = *cursor;
             register u_long128 inverse __asm__("$3"), onePerByte __asm__("$10"); /* DEBT(REG): inverse in $3 holds the complemented input used to discard false byte matches and onePerByte in $10 holds the repeated 0x01 lanes subtracted to detect zero bytes. */
-            register unsigned long high __asm__("$3"), any __asm__("$2"); /* DEBT(REG): high in $3 holds the upper doubleword folded into the scalar mask and any in $2 holds the folded mask controlling the transition to the byte scan. */
+            unsigned long high, any __asm__("$2"); /* DEBT(REG): high in $3 holds the upper doubleword folded into the scalar mask and any in $2 holds the folded mask controlling the transition to the byte scan. */
             unsigned long low;
 
             /* After XOR, (x - 1) & ~x has its high bit set in each zero byte. */

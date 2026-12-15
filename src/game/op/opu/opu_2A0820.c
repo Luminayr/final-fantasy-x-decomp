@@ -294,7 +294,7 @@ u16 *opu_unit_etc(ScriptThread *th, u16 *pc)
             register ScriptSub *base __asm__("$2") = (ScriptSub *)((u8 *)first + sh); /* DEBT(REG): Keep the target slot base in v0 for both task fields. */
             register int *wp __asm__("$3") = &base->tasks.tagged[slot]; /* DEBT(REG): Address the tagged command pointer through v1. */
             register u8 *bp __asm__("$6"); /* DEBT(REG): Keep the per-task byte address in a2 until the final store. */
-            register u32 old __asm__("$4"); /* DEBT(REG): Retain the previous task tag in a0 during the branch update. */
+            u32 old; /* DEBT(REG): Retain the previous task tag in a0 during the branch update. */
             int one;
             u32 nv;
             __asm__("" : "+r"(wp)); /* DEBT(ORDER): Compute the command address before the counter address. */

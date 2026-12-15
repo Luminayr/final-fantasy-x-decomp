@@ -86,11 +86,10 @@ void *func_002EEFCC(void *dst, const void *source, int count)
         int repeat;
 
         int overlap;
-        __asm__("" : "+r"(endSrc)); /* DEBT(ORDER): Compute the one-past-last source address before checking for overlap. */
         overlap = (u32)result < (u32)endSrc;
         if (overlap) {
             end = -1;
-            __asm__ volatile("" : "+r"(end)); /* DEBT(ORDER): Keep end live here before the update of bytes. */
+            __asm__ volatile("" : "+r"(endSrc), "+r"(end)); /* DEBT(ORDER): Compute the one-past-last source address before checking for overlap. */
             bytes = (u8 *)result + remaining;
             remaining--;
             src = endSrc;

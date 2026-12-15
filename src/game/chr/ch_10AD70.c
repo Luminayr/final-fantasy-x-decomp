@@ -571,9 +571,8 @@ Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
                     s32 cur = D_0057EAD4;
                     ChrTextureUpload *tp;
                     register u16 sz __asm__("$3"); /* DEBT(REG): retain the palette block count in v1 while loading its base. */
-                    register u16 tbp __asm__("$5"); /* DEBT(REG): keep the previous palette base in a1 for the upload record. */
+                    u16 tbp; /* DEBT(REG): keep the previous palette base in a1 for the upload record. */
                     tp = t;
-                    __asm__("" : "+r"(t), "+r"(pkt) : "r"(cur), "r"(tp), "m"(D_0057EAD4)); /* DEBT(ORDER): read the palette cursor before taking the upload pointer. */
                     sz = *(volatile u16 *)&t->blocks;
                     tbp = *(volatile u16 *)&D_0057EAD4;
                     cur = cur + (s32)sz;
@@ -622,7 +621,7 @@ Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
                     register u16 tbp __asm__("$7"); /* DEBT(REG): keep the image base in a3 until the halfword store. */
                     register s32 sz2 __asm__("$5"); /* DEBT(REG): copy the block count to a1 for the range end. */
                     register s32 nxt __asm__("$2"); /* DEBT(REG): reuse v0 for the next image allocation. */
-                    register s32 le __asm__("$3"); /* DEBT(REG): retain the range end in v1 separately from the next base. */
+                    s32 le; /* DEBT(REG): retain the range end in v1 separately from the next base. */
                     __asm__("" : "+r"(neg1) : "r"(sz)); /* DEBT(ORDER): load the block count before testing the first allocation. */
                     cond = first ^ neg1;
                     tbp = D_0057EAC0;

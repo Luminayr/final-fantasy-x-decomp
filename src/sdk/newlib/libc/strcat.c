@@ -18,9 +18,8 @@ char *func_002F032C(char *dst, const char *src)
         /* The caller can hold a quadword in $s0. Give the saved destination
          * its ABI width, then use its low word for pointer arithmetic. */
         register u_long128 savedDestination __asm__("$16"); /* DEBT(REG): savedDestination in $16 holds the full-width saved destination, retaining the caller's $s0 while the append cursor advances. */
-        __asm__("" : "=r"(savedDestination) : "0"(dst)); /* DEBT(FAKE): Expose savedDestination from dst without emitting a move. */
+        __asm__("" : "=r"(savedDestination), "+r"(ones), "+r"(highBits) : "0"(dst), "r"(misaligned)); /* DEBT(FAKE): Expose savedDestination from dst without emitting a move. */
         __asm__("" : "=r"(dst) : "0"(savedDestination)); /* DEBT(FAKE): Expose dst from savedDestination without emitting a move. */
-        __asm__("" : "+r"(ones), "+r"(highBits) : "r"(misaligned)); /* DEBT(ORDER): Materialize the zero-byte masks and alignment predicate before fetching the first destination word. */
         word = *(const unsigned long *)dst;
         if (!misaligned) {
             u_long128 quadOnes, quadHighBits __asm__("$8"); /* DEBT(REG): quadHighBits in $8 holds the repeated 0x80 mask selecting each byte's borrow bit. */
@@ -75,8 +74,7 @@ char *func_002F032C(char *dst, const char *src)
 
             unsigned long firstMask;
             register unsigned long complement __asm__("$2"); /* DEBT(REG): complement in $2 holds the complemented input used to discard false byte matches. */
-            __asm__ volatile("" : "+r"(loopOnes)); /* DEBT(ORDER): Materialize the repeated subtraction constant before the word scan uses it. */
-            __asm__ volatile("" : "+r"(loopHighBits), "+r"(word) : "r"(loopOnes)); /* DEBT(ORDER): Retain the current word and both per-byte masks for the first terminator check. */
+            __asm__ volatile("" : "+r"(loopOnes), "+r"(loopHighBits), "+r"(word)); /* DEBT(ORDER): Materialize the repeated subtraction constant before the word scan uses it. */
             firstMask = word - ones;
             complement = ~word;
             firstMask &= complement;

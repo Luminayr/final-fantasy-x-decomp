@@ -18,11 +18,10 @@ char *func_002F0C10(char *dst, const char *source, unsigned rawCount)
     unsigned long signs;
     unsigned long word;
 
-    __asm__("" : "+r"(result), "+r"(alignment)); /* DEBT(ORDER): Preserve the return address and joint alignment bits while selecting the copy width. */
     {
         unsigned offset8 = alignment & 7;
         width = 8;
-        __asm__("" : "+r"(offset8), "+r"(quadWidth)); /* DEBT(ORDER): Materialize the quadword threshold before testing whether either pointer needs the byte path. */
+        __asm__("" : "+r"(result), "+r"(alignment), "+r"(offset8), "+r"(quadWidth)); /* DEBT(ORDER): Preserve the return address and joint alignment bits while selecting the copy width. */
         if (!offset8) {
             register unsigned offset16 __asm__("$2") = alignment & 15; /* DEBT(REG): offset16 in $2 holds the address alignment test selecting the bulk-copy or scalar path. */
             if (!offset16)
@@ -134,7 +133,6 @@ bytes:
         unsigned byte;
         do {
             register unsigned long remaining __asm__("$6"); /* DEBT(REG): remaining in $6 holds the number of bytes still available to the bounded copy. */
-            __asm__("" : "=r"(remaining) : "0"(count)); /* DEBT(FAKE): Expose remaining from count without emitting a move. */
             if (!remaining) {
                 before = count;
                 goto done;

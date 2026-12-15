@@ -456,7 +456,6 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
         p1 = OPUS_FLOAT_AT(tgt, op1 & 0xFF);
         tmp0 = *source;
         pc += 2;
-        __asm__("" : "+r"(pc), "+r"(p1) : "f"(tmp0)); /* DEBT(ORDER): Read the first value before advancing the cursor. */
         temp = *p1;
         *p1 = tmp0;
         *source = temp;

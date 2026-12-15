@@ -24,7 +24,7 @@ char *func_002F0458(const char *string, int c)
         unsigned misaligned;
 
         ones = 0x0101010101010101UL;
-        __asm__("" : "+r"(shifted), "+r"(ones)); /* DEBT(ORDER): Separate the shifted search byte and subtraction mask from the next replication step. */
+        __asm__("" : "+r"(shifted), "+r"(ones), "+r"(pattern)); /* DEBT(ORDER): Separate the shifted search byte and subtraction mask from the next replication step. */
         half = shifted + target;
         misaligned = (u32)p & 15;
         word = half << 16;
@@ -32,13 +32,12 @@ char *func_002F0458(const char *string, int c)
         word += half;
         half = word << 32;
         pattern = word + half;
-        __asm__("" : "+r"(pattern)); /* DEBT(ORDER): Complete the replicated search pattern before selecting the doubleword or quadword scan. */
         if (!misaligned) {
             do {
                 u_long128 block;
                 register u_long128 quadOnes __asm__("$10"), quadSigns __asm__("$6"); /* DEBT(REG): quadOnes in $10 holds the 16 one-byte lanes subtracted by psubb in the terminator test and quadSigns in $6 holds the 16 sign bits selecting zero-byte candidates after psubb. */
                 register u_long128 needles __asm__("$8"); /* DEBT(REG): needles in $8 holds the search byte replicated across the word compared by XOR. */
-                register u_long128 diff __asm__("$2"), inverse __asm__("$3"); /* DEBT(REG): diff in $2 holds the per-byte subtraction used to form the match mask and inverse in $3 holds the complemented input used to discard false byte matches. */
+                u_long128 diff, inverse __asm__("$3"); /* DEBT(REG): diff in $2 holds the per-byte subtraction used to form the match mask and inverse in $3 holds the complemented input used to discard false byte matches. */
                 register unsigned long high __asm__("$3"); /* DEBT(REG): high in $3 holds the upper doubleword folded into the scalar mask. */
                 unsigned long low;
                 unsigned long matchHigh;

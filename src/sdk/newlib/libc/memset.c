@@ -20,11 +20,10 @@ void *func_002EF0D0(void *dst, int value, int count)
             register u_long128 quad __asm__("$8"); /* DEBT(REG): quad in $8 holds the replicated 128-bit fill value used for paired stores. */
             register int small __asm__("$10"); /* DEBT(REG): small in $10 holds the 32-byte minimum for a pair of quadword stores. */
 
-            __asm__("" : "+r"(remaining)); /* DEBT(ORDER): Keep remaining live here before the update of byte. */
             byte = (u8)value;
             small = remaining < 32;
             half = byte;
-            __asm__ volatile("" : "+r"(half)); /* DEBT(ORDER): Keep half live here before the update of shifted. */
+            __asm__ volatile("" : "+r"(remaining), "+r"(half)); /* DEBT(ORDER): Keep remaining live here before the update of byte. */
             shifted = half << 8;
             half = shifted | byte;
             __asm__ volatile("pcpyh %0, %1" : "=r"(pattern) : "r"(half));

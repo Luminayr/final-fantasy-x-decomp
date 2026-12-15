@@ -21,7 +21,7 @@ char *func_002F072C(char *dst, const char *source)
 {
     const char *src = source;
     char *result = dst;
-    register char *tail __asm__("$3"); /* DEBT(REG): tail in $3 holds the advancing destination cursor. */
+    char *tail; /* DEBT(REG): tail in $3 holds the advancing destination cursor. */
     register unsigned alignment __asm__("$8"); /* DEBT(REG): alignment in $8 holds the source and destination alignment bits selecting the widest safe copy. */
     unsigned char byte;
     unsigned nonzero;
@@ -32,7 +32,7 @@ char *func_002F072C(char *dst, const char *source)
         register unsigned offset16 __asm__("$2") = alignment & 15; /* DEBT(REG): offset16 in $2 holds the source and destination alignment bits selecting the widest safe copy. */
         register unsigned long ones __asm__("$9") = 0x0101010101010101UL; /* DEBT(REG): ones in $9 holds the repeated 0x01 lanes subtracted to detect zero bytes. */
         unsigned long signs = 0x8080808080808080UL;
-        register char *out __asm__("$6"); /* DEBT(REG): out in $6 holds the advancing destination cursor. */
+        char *out; /* DEBT(REG): out in $6 holds the advancing destination cursor. */
 
         if (!offset16) {
             register u_long128 quadOnes __asm__("$10"), quadSigns __asm__("$8"); /* DEBT(REG): quadOnes in $10 holds the 16 one-byte lanes subtracted by psubb in the terminator test and quadSigns in $8 holds the 16 sign bits selecting zero-byte candidates after psubb. */
@@ -60,7 +60,6 @@ char *func_002F072C(char *dst, const char *source)
             unsigned long again;
             unsigned long mask = (word - ones) & ~word & signs;
 
-            __asm__("" : "+r"(result) : "r"(mask)); /* DEBT(ORDER): Retain the original return pointer across the terminator test and output-cursor selection. */
             out = result;
             if (!mask) {
                 do {
@@ -77,15 +76,13 @@ char *func_002F072C(char *dst, const char *source)
                 } while (!again);
             }
         }
-        __asm__("" : "+r"(out)); /* DEBT(ORDER): Keep out live here before the update of tail. */
         tail = out;
     }
 byte_tail:
-    __asm__("" : "+r"(tail), "+r"(src)); /* DEBT(ORDER): Keep both input and output cursors available at the start of the copy loop. */
     do {
         byte = *src++;
         *tail = byte;
-        __asm__("" : "+r"(tail) : "m"(*tail)); /* DEBT(ORDER): Keep tail live here before the update of tail. */
+        __asm__("" : "+r"(tail), "+r"(src) : "m"(*tail)); /* DEBT(ORDER): Keep both input and output cursors available at the start of the copy loop. */
         tail++;
         nonzero = (unsigned)byte << 24;
         __asm__("" : "+r"(nonzero)); /* DEBT(ORDER): Keep the last copied byte live through the return path. */

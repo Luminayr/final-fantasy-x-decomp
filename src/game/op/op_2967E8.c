@@ -310,8 +310,8 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
         u8 *base;
         u32 ff;
         register int st_i __asm__("$4"); /* DEBT(REG): reuse a0 for the lookup result. */
-        register OpEffectStatus *st __asm__("$3"); /* DEBT(REG): reuse v1 for the scaled status address. */
-        register u32 b __asm__("$2"); /* DEBT(REG): select the target or source byte in v0. */
+        OpEffectStatus *st; /* DEBT(REG): reuse v1 for the scaled status address. */
+        u32 b; /* DEBT(REG): select the target or source byte in v0. */
         /* DEBT(FAKE): D_00551F00 = sub, with the load of obj->slots.entryPc between the two halves of the store */
         MIPS_LUI_HI(hi, D_00551F00);
         w = obj->slots.entryPc;
@@ -335,7 +335,6 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
         st = (OpEffectStatus *)(st_i * sizeof(*st));
         st = (OpEffectStatus *)((u32)st + (u32)base);
         ff = 0xFF;
-        __asm__ volatile("" : "+r"(st), "+r"(ff)); /* DEBT(ORDER): prepare the fallback comparison before reading the target. */
         b = st->targets[0];
         st->sub = sub;
         if (b == ff) {
