@@ -3410,6 +3410,7 @@ void func_002840D8(ScriptWork *base, T6_PrEnt *ctx);
 void func_002840F8(ScriptWork *base, T6_PrEnt *ctx);
 void func_00284118(ScriptWork *base, T6_PrEnt *ctx);
 void func_00284310(ScriptWork *base, T6_PrEnt *ctx);
+void func_00284638(ScriptWork *base, const ParticlePairedPointKey *ev, T6_PrEnt *ctx);
 void func_00284920(ScriptWork *base, T6_PrEnt *ctx);
 int func_00284A60(ScriptWork *base, const ParticlePointEvent *event, T6_PrEnt *ctx);
 void func_00284B20(ScriptWork *base, T6_PrEnt *ctx);
@@ -3421,7 +3422,7 @@ void func_00285300(ScriptWork *base, const ParticlePointEvent *event, T6_PrEnt *
 void func_002853A0(ScriptWork *base, T6_PrEnt *ctx);
 void func_002856F0(ScriptWork *base, const ParticlePointEvent *event, T6_PrEnt *ctx);
 void func_00285790(ScriptWork *base, T6_PrEnt *ctx);
-void func_002859B8(ScriptWork *base, ParticleInterpolateKey *p, T6_PrEnt *ctx);
+void func_002859B8(ScriptWork *base, const ParticleInterpolateKey *p, T6_PrEnt *ctx);
 void func_00285A00(ScriptWork *base, T6_PrEnt *ctx);
 void func_00285EA8(ScriptWork *base, T6_PrEnt *ctx);
 void func_00286348(ScriptWork *base, T6_PrEnt *ctx);
@@ -3595,7 +3596,7 @@ void func_00284B38(ScriptWork *base, const ParticlePointEvent *event, const T6_L
 void func_00284D28(ScriptWork *base, const ParticlePointEvent *event, const T6_LtPt *point, ScriptWork **out);
 void func_002851D8(ScriptWork *base, const ParticlePointEvent *event, const T6_LtPt *point, ScriptWork **out);
 void func_00285540(ScriptWork *base, const ParticlePointEvent *event, const T6_LtPt *point, ScriptWork **out);
-void KeBornPtCmlp(ScriptWork *base, ParticleInterpolateKey *p, T6_PrEnt *ctx, ScriptWork **out);
+void KeBornPtCmlp(ScriptWork *base, const ParticleInterpolateKey *p, T6_PrEnt *ctx, ScriptWork **out);
 void func_0028BD28(void *context, int index, int frame);
 void func_0028C310(void *context, int index, int frame);
 void func_0028C4C0(void *context, int index, int frame);

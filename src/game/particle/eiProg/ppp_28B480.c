@@ -609,7 +609,6 @@ typedef union {
 void func_002DCEC8(void *dst, void *src);
 void func_002DCFF8(void *dst, void *a, void *b, float t);
 int func_00282628(void);
-void func_00282830(void *dst, void *a, void *b);
 
 void pppKeHmgEff(ScriptWork *base, HmgMsg *msg, T6_PrEnt *ctx)
 {
@@ -791,7 +790,6 @@ void func_0028CEF8(char *base, T6_PrEnt *ctx) {
 }
 
 extern float D_005744A8;
-void func_00282810(void *a, void *b, void *c);
 
 void pppKeHitChkPxB(ScriptWork *base, ParticleHitMessage *msg, T6_PrEnt *ctx)
 {

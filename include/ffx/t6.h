@@ -344,6 +344,8 @@ static inline void *scriptWorkRef(const ScriptWorkRef *ref)
 
 ScriptWork *func_00267320(T6_ColMgr *mgr, T6_PrCls *cls);
 void func_00282798(void *dst, void *src);
+void func_00282810(Vec4 *dst, const Vec4 *lhs, const Vec4 *rhs);
+void func_00282830(Vec4 *dst, const Vec4 *lhs, const Vec4 *rhs);
 void func_002DCE08(void *out, void *m, void *in);
 void func_002DD068(void *dst, void *v, float s);
 /* ---- func_002853C0 ---- */

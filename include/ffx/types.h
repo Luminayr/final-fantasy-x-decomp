@@ -5975,6 +5975,17 @@ typedef struct ParticleTimedPoints {
     u8 remaining;
 } ParticleTimedPoints;
 
+/* Both point arrays use the vertex index from the position group. */
+typedef struct ParticlePairedPointKey {
+    s32 frame;
+    s16 positionGroup;
+    s16 directionGroup;
+    ParticlePointBurst burst;
+    u8 pad0B;
+    ScriptWorkRef position;
+    ScriptWorkRef direction;
+} ParticlePairedPointKey;
+
 typedef struct ParticleDirectionKey {
     s32 frame;
     s16 groupIndex;

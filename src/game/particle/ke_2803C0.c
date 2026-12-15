@@ -3082,74 +3082,62 @@ void func_00284600(ScriptWork *base, T6_PrEnt *ctx) {
     w->reset.channelGroups[3] = 0;
 }
 
-typedef struct Ke4638Ev {
-    s32 w00;
-    s16 h04;
-    s16 h06;
-    u8 b08;
-    u8 b09;
-    u8 b0A;
-    u8 pad0B;
-    ScriptWorkRef position;
-    ScriptWorkRef direction;
-} Ke4638Ev;
-
-void func_00284638(ScriptWork *base, Ke4638Ev *ev, T6_PrEnt *ctx)
+void func_00284638(ScriptWork *base, const ParticlePairedPointKey *ev, T6_PrEnt *ctx)
 {
     u8 mat[0x40];
     Vec4 v;
-    u16 *wk;
-    T6_LtPt *ptrA;
-    u32 mode;
-    void *base10;
+    u16 *nextPoint;
+    T6_LtPt *directionPoints;
+    u32 randomOrder;
+    void *transform;
     HeapMgr *res;
-    T6_LtGrp *entA;
-    T6_LtGrp *entB;
-    T6_LtPt *ptrB;
+    T6_LtGrp *directionGroup;
+    T6_LtGrp *positionGroup;
+    T6_LtPt *positionPoints;
     s32 r;
     s32 idx;
-    s32 cnt;
+    s32 count;
 
     if (D_006A3BC4 != 0) {
         return;
     }
     r = func_00282628();
-    if (ev->b09 == 0xFF) {
+    if (ev->burst.gate.randomMask == 0xFF) {
         return;
     }
-    if ((r >> 8) & ev->b09) {
+    if ((r >> 8) & ev->burst.gate.randomMask) {
         return;
     }
     if (ev->position.classIndex == SCRIPT_CLASS_NONE || ev->direction.classIndex == SCRIPT_CLASS_NONE) {
         return;
     }
     res = D_006A3924;
-    entA = (T6_LtGrp *)(ev->h06 * sizeof(T6_LtGrp) + (u32)res->grp); /* DEBT(CAST): preserve the EE add operand order for the source group */
-    wk = SLOT_WORK(u16, base, ctx, 0);
-    ptrA = res->res[entA->res].pts;
-    entB = &res->grp[ev->h04];
-    ptrB = base->pts;
-    if (entB->n != entA->n) {
+    directionGroup = (T6_LtGrp *)(ev->directionGroup * sizeof(T6_LtGrp) + (u32)res->grp); /* DEBT(CAST): preserve the EE add operand order for the direction group */
+    nextPoint = SLOT_WORK(u16, base, ctx, 0);
+    directionPoints = res->res[directionGroup->res].pts;
+    positionGroup = &res->grp[ev->positionGroup];
+    positionPoints = base->pts;
+    if (positionGroup->n != directionGroup->n) {
         return;
     }
-    if (ptrB == 0) {
-        ptrB = res->res[entB->res].pts;
+    if (positionPoints == 0) {
+        positionPoints = res->res[positionGroup->res].pts;
     }
-    base10 = base->m10;
-    mode = ev->b0A;
+    transform = base->m10;
+    randomOrder = ev->burst.randomOrder;
     v.w = 1.0f;
-    func_002DD0C0(mat, base10);
-    if (mode != 0) {
-        idx = r % entB->n;
+    func_002DD0C0(mat, transform);
+    if (randomOrder != 0) {
+        idx = r % positionGroup->n;
     } else {
-        idx = *wk;
+        idx = *nextPoint;
     }
-    cnt = ev->b08;
-    for (; cnt > 0; cnt--) {
+    count = ev->burst.count;
+    for (; count > 0; count--) {
         T6_PrCls *e = SCRIPT_WORK_CLASS(&ev->position);
-        u16 vi = entB->idx[idx];
+        u16 vertex = positionGroup->idx[idx];
         ScriptWork *m;
-        void *dst1;
+        Vec4 *direction;
 
         if (e == 0) {
             m = 0;
@@ -3161,30 +3149,30 @@ void func_00284638(ScriptWork *base, Ke4638Ev *ev, T6_PrEnt *ctx)
             m->user = base;
         }
         {
-            void *dst0 = SCRIPT_WORK_FIELD(m, &ev->position);
-            T6_LtPt *vp = &ptrB[vi];
-            dst1 = SCRIPT_WORK_FIELD(m, &ev->direction);
+            Vec4 *position = SCRIPT_WORK_FIELD(m, &ev->position);
+            T6_LtPt *vp = &positionPoints[vertex];
+            direction = SCRIPT_WORK_FIELD(m, &ev->direction);
             v.x = vp->x;
             v.y = vp->y;
             v.z = vp->z;
-            func_002DCE08(dst0, base10, &v);
-            vp = &ptrA[vi];
+            func_002DCE08(position, transform, &v);
+            vp = &directionPoints[vertex];
             v.x = vp->x;
             v.y = vp->y;
             v.z = vp->z;
         }
         func_002DCE08(&v, mat, &v);
-        func_00282810(dst1, &v, &base->position.vector);
-        if (mode != 0) {
-            idx = func_00282628() % entB->n;
+        func_00282810(direction, &v, &base->position.vector);
+        if (randomOrder != 0) {
+            idx = func_00282628() % positionGroup->n;
         } else {
             idx++;
-            if (idx >= entB->n) {
+            if (idx >= positionGroup->n) {
                 idx = 0;
             }
         }
     }
-    *wk = idx;
+    *nextPoint = idx;
 }
 
 void func_00284920(ScriptWork *base, T6_PrEnt *ctx) {

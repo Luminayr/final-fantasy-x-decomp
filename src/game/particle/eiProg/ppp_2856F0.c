@@ -47,9 +47,7 @@ typedef struct {
     float step;
 } ParticleInterpolationWork;
 
-void func_00282830(void *a0, void *a1, void *a2);
-
-void KeBornPtCmlp(ScriptWork *base, ParticleInterpolateKey *p, T6_PrEnt *ctx, ScriptWork **out) {
+void KeBornPtCmlp(ScriptWork *base, const ParticleInterpolateKey *p, T6_PrEnt *ctx, ScriptWork **out) {
     T6_PrCls *e = SCRIPT_WORK_CLASS(&p->position);
     ScriptWork *m;
     Vec4 *position;
@@ -102,7 +100,7 @@ void KeBornPtCmlp(ScriptWork *base, ParticleInterpolateKey *p, T6_PrEnt *ctx, Sc
     work->previous = position;
 }
 
-void func_002859B8(ScriptWork *base, ParticleInterpolateKey *p, T6_PrEnt *ctx) {
+void func_002859B8(ScriptWork *base, const ParticleInterpolateKey *p, T6_PrEnt *ctx) {
     ScriptWork *out;
 
     if (D_006A3BC4 == 0) {
