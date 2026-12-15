@@ -148,9 +148,9 @@ s16 *func_002A2220(ScriptThread *th, s16 *pc)
     case 0x4000:
         {
             u32 rgba;
-            Ch_DrawCalcShade(chr, &th->result.v00[0], &th->result.v00[1], &th->result.v00[2]);
-            th->result.v00[3] = Ch_DrawGetModelAlpha(chr, 0);
-            func_002B5978((float *)th, (float *)th, 256.0f);
+            Ch_DrawCalcShade(chr, &th->result.vectors[0].x, &th->result.vectors[0].y, &th->result.vectors[0].z);
+            th->result.vectors[0].w = Ch_DrawGetModelAlpha(chr, 0);
+            func_002B5978(th->result.values[0], th->result.values[0], 256.0f);
             OP_CLAMP_RGBA(rgba, th, 0);
             sub->data.draw.color.word = rgba;
             pc += 1;

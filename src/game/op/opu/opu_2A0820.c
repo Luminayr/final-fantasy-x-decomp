@@ -390,11 +390,11 @@ s16 *opu_spl(ScriptThread *th, s16 *pc)
             t = sub;
         }
         buf = t->work.spline;
-        op_spline_xyz(th->result.v00, sub->f4C * (1.0f / 256.0f), buf->points, buf->table, buf->count);
+        op_spline_xyz(th->result.values[0], sub->f4C * (1.0f / 256.0f), buf->points, buf->table, buf->count);
         if (pc[2] == 0) {
-            func_002B5978(sub->v40, th->result.v00, 1.0f);
+            func_002B5978(sub->v40, th->result.values[0], 1.0f);
         } else {
-            func_002B5978(sub->v40, th->result.v00, 16.0f);
+            func_002B5978(sub->v40, th->result.values[0], 16.0f);
         }
         func_002B5978(sub->pos, sub->v40, 0.0625f);
         pc += 3;
@@ -411,22 +411,22 @@ s16 *opu_spl(ScriptThread *th, s16 *pc)
         }
         buf = t->work.spline;
         f = sub->f4C;
-        op_spline_xyz(th->result.v00, f * (1.0f / 256.0f), buf->points, buf->table, buf->count);
+        op_spline_xyz(th->result.values[0], f * (1.0f / 256.0f), buf->points, buf->table, buf->count);
         if (sub->value[1][3] == 0.0f) {
             f += 0.000001f;
         } else {
             f += sub->value[1][3];
         }
-        op_spline_xyz(th->v10, f * (1.0f / 256.0f), buf->points, buf->table, buf->count);
+        op_spline_xyz(th->result.values[1], f * (1.0f / 256.0f), buf->points, buf->table, buf->count);
         if (pc[2] == 0) {
-            func_002B5978(sub->v40, th->result.v00, 1.0f);
+            func_002B5978(sub->v40, th->result.values[0], 1.0f);
         } else {
-            func_002B5978(sub->v40, th->result.v00, 16.0f);
-            func_002B5978(th->v10, th->v10, 16.0f);
+            func_002B5978(sub->v40, th->result.values[0], 16.0f);
+            func_002B5978(th->result.values[1], th->result.values[1], 16.0f);
         }
         func_002B5978(sub->pos, sub->v40, 0.0625f);
-        func_002B5978(th->v10, th->v10, 0.0625f);
-        func_002B6358(th->m40, sub->pos, th->v10);
+        func_002B5978(th->result.values[1], th->result.values[1], 0.0625f);
+        func_002B6358(th->m40, sub->pos, th->result.values[1]);
         func_002B56D8(sub->data.localMatrix, th->localMatrix, th->m40);
         pc += 3;
         break;
@@ -872,16 +872,16 @@ u16 *opu_rgba_map(ScriptThread *th, u16 *pc)
     case 0x2000:
         yiRenderDisable(4);
         yiRenderEnable(1);
-        th->result.v00[0] = th->result.v00[1] = th->result.v00[2] = th->result.v00[3] = 1.0f;
-        func_00173720(th->result.v00);
+        th->result.vectors[0].x = th->result.vectors[0].y = th->result.vectors[0].z = th->result.vectors[0].w = 1.0f;
+        func_00173720(th->result.values[0]);
         ((void (*)(void *))func_002A2168)(sub->v40);
         return pc + 1;
     case 0x3000:
         yiRenderEnable(4);
         yiRenderDisable(1);
         MMI_SQ_ZERO(0, th);
-        func_00173720(th->result.v00);
-        func_002A21A8(th->result.v00);
+        func_00173720(th->result.values[0]);
+        func_002A21A8(th->result.values[0]);
         return pc + 1;
     case 0x4000:
         func_001750A8(4);
@@ -945,7 +945,7 @@ u16 *opu_rgba_map(ScriptThread *th, u16 *pc)
         VU0_SQC2(31, 0, th);
     }
     yiRenderEnable(4);
-    func_00173720(th->result.v00);
+    func_00173720(th->result.values[0]);
     return pc;
 }
 

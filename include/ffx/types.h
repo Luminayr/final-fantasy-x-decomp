@@ -673,7 +673,7 @@ struct Chr {
     s8 b18E;
     s8 b18F;
     s8 b190;
-    s8 b191;
+    s8 fieldMode;              /* Ch_SetFieldMode */
     s8 b192;
     s8 b193;
     s8 b194;
@@ -4969,6 +4969,7 @@ typedef union OppAnimColor {
 enum {
     OPUS_TASK_COUNT = 4,
     OPUS_EXEC_LIST_COUNT = 3,
+    OPUS_VISIBILITY_COUNT = 32,
     OPUS_ALT_MATRIX = 0x80,
     OPUS_PARTICLE_DRAW = 3,
     OPUS_POOL_DRAW = 0x80
@@ -5221,16 +5222,20 @@ typedef struct OpusResidentStorage {
 
 extern OpusResidentStorage D_00764A30;
 
+/* Commands share the first three vectors. The visibility command clears
+ * the first two quadwords and marks one byte for each targeted actor. */
+typedef union OpusCommandResult {
+    Vec4 vectors[3];
+    float values[3][4];
+    u32 bits[4];
+    s32 words[4];
+    ScriptSub *unit;
+    struct ScriptThread *self;
+    s8 targeted[OPUS_VISIBILITY_COUNT];
+} OpusCommandResult;
+
 typedef struct ScriptThread {
-    union {
-        Vec4 vector;
-        float v00[4];
-        s32 words[4];
-        ScriptSub *unit;
-        struct ScriptThread *self;
-    } result;
-    float v10[4];
-    float v20[4];
+    OpusCommandResult result;
     float translation[4];
     float m40[4][4];
     float m80[4][4];            /* matrices built by opu_mdmap */
@@ -5322,7 +5327,7 @@ typedef struct OpCharacterStatus {
     u16 characterIndex;
     u32 primaryRgba;
     u8 mdcSlot[2];              /* low and overlay heaps, 0xFF if unassigned */
-    u8 b16;
+    u8 previousFieldMode;      /* last mode sampled for script transitions */
     u8 statusFlags;
     u32 secondaryRgba;
     u8 pad1C[4];

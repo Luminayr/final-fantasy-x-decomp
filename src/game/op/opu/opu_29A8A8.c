@@ -646,7 +646,7 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
         }
         break;
     case 0x3000:
-        if (((s8 *)th)[0x21E] != 0 && func_001B8548(sub->characterId) != 0) {
+        if (th->inBattle != 0 && func_001B8548(sub->characterId) != 0) {
             ofs = (s16)pc[1];
             goto do_jump;
         } else {
@@ -654,7 +654,7 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
         }
         break;
     case 0x4000:
-        if (((s8 *)th)[0x21E] != 0 && func_001B85B0(sub->characterId) != 0) {
+        if (th->inBattle != 0 && func_001B85B0(sub->characterId) != 0) {
             ofs = (s16)pc[1];
             goto do_jump;
         } else {
@@ -683,7 +683,7 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
         break;
     case 0x6000:
         v = 0;
-        if (((s8 *)th)[0x21E] != 0) {
+        if (th->inBattle != 0) {
             v = func_001AEBD8();
         }
         goto cmp_u32;
@@ -750,10 +750,10 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
         pc += 1;
         break;
     set_wait:
-        ((s8 *)th)[0x210] = 1;
+        th->yieldTicks = 1;
         break;
     case 0xB000:
-        func_00109590(owu_chr_hd[sub->characterId], (float *)th);
+        func_00109590(owu_chr_hd[sub->characterId], th->result.values[0]);
         VU0_LQC2(31, 0, th);
         VU0_OP("vmul.xyz $vf31, $vf31, $vf31");
         VU0_OP("vaddy.x $vf31, $vf31, $vf31y");
@@ -762,7 +762,7 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
         VU0_OP("vwaitq");
         VU0_OP("vaddq.x $vf31, $vf0, Q");
         VU0_SQC2(31, 0x10, th);
-        f = th->v10[0];
+        f = th->result.vectors[1].x;
         switch (th->flags & 0xF00) {
         case 0x000:
             if (f < 0.4f) {
@@ -793,7 +793,7 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
     case 0xC000:
         f = Sg_GetSuimen();
         Ch_OptposGet((Chr *)owu_chr_hd[sub->characterId], 1, th);
-        if (f <= ((float *)th)[1]) {
+        if (f <= th->result.vectors[0].y) {
             ofs = (s16)pc[1];
             goto do_jump;
         } else {
@@ -802,14 +802,14 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
         break;
     case 0xD000:
         if (th->flags & 0x800) {
-            if ((owu_chr_drawoff_back[sub->characterId] & ((u8 *)sub)[0xB3]) != 0) {
+            if ((owu_chr_drawoff_back[sub->characterId] & sub->flags.drawOffMask) != 0) {
                 pc += 2;
             } else {
                 ofs = (s16)pc[1];
                 goto do_jump;
             }
         } else {
-            if ((owu_chr_drawoff_back[sub->characterId] & ((u8 *)sub)[0xB3]) != 0) {
+            if ((owu_chr_drawoff_back[sub->characterId] & sub->flags.drawOffMask) != 0) {
                 ofs = (s16)pc[1];
                 goto do_jump;
             } else {
@@ -819,7 +819,7 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
         break;
     case 0xE000: {
         OpEffectStatus *e = &owu_eff_status[sub->effectIndex];
-        if (((u8 *)e)[0x18] == sub->characterId) {
+        if (e->sources[0] == sub->characterId) {
             ofs = (s16)pc[1];
             goto do_jump;
         } else {
@@ -883,7 +883,7 @@ u16 *opu_jump_etc2(ScriptThread *th, u16 *pc)
         break;
     case 0x1000:
         func_002967E8(th, pc);
-        if (MsGetDamageResult(e->key, sub->characterId, 0, 0, (int *)th) == 1) {
+        if (MsGetDamageResult(e->key, sub->characterId, 0, 0, th->result.words) == 1) {
             pc = opusJumpAt(pc, 1);
         } else {
             pc += 2;
@@ -907,22 +907,22 @@ u16 *opu_jump_etc2(ScriptThread *th, u16 *pc)
                 u8 prev;
                 re = (OpCharacterStatus *)((u8 *)owu_chr_status + tmp);
                 cur = func_00110560(chr);
-                prev = re->b16;
+                prev = re->previousFieldMode;
                 if (cur != prev) {
                     if (cur == 2) {
                         if (prev == 0) {
                             pc = opusJumpAt(pc, 1);
                         }
-                        re->b16 = cur;
+                        re->previousFieldMode = cur;
                         break;
                     } else if (cur == 0) {
                         if (prev == 2) {
                             pc = opusJumpAt(pc, 2);
                         }
-                        re->b16 = 0;
+                        re->previousFieldMode = 0;
                         break;
                     } else {
-                        re->b16 = 0;
+                        re->previousFieldMode = 0;
                     }
                 }
             }
@@ -1193,7 +1193,7 @@ u16 *opu_en_on(ScriptThread *th, u16 *pc)
     case 0xD000:
         on = (th->flags & 0x1000);
         on = (on != 0);
-        if (((s8 *)th)[0x21E] != 0 && sub->characterId < 0x20) {
+        if (th->inBattle != 0 && sub->characterId < 0x20) {
             if (on != 0) {
                 on = 0;
             } else {
@@ -1209,16 +1209,16 @@ u16 *opu_en_on(ScriptThread *th, u16 *pc)
         pc += 1;
         break;
     case 0x2000:
-        func_00110718(owu_chr_hd[((u8 *)eff)[0x18]], 0);
+        func_00110718(owu_chr_hd[eff->sources[0]], 0);
         pc += 1;
         break;
     case 0x3000:
-        func_00110718(owu_chr_hd[((u8 *)eff)[0x18]], 1);
+        func_00110718(owu_chr_hd[eff->sources[0]], 1);
         pc += 1;
         break;
     case 0x4000:
     case 0x5000:
-        if (((s8 *)th)[0x21E] != 0) {
+        if (th->inBattle != 0) {
             if (th->flags & 0x1000) {
                 func_001B56A0(0);
             } else {
@@ -1274,11 +1274,11 @@ u16 *opu_en_on(ScriptThread *th, u16 *pc)
         func_002967E8(th, pc);
         MMI_SQ_ZERO(0, th);
         MMI_SQ_ZERO(0x10, th);
-        for (i = 0; i < ((u8 *)eff)[8]; i++) {
-            ((u8 *)th)[eff->targets[i]] = 1;
+        for (i = 0; i < eff->targetCount; i++) {
+            th->result.targeted[eff->targets[i]] = 1;
         }
-        for (i = 0; i < 0x20; i++) {
-            if (owu_chr_hd[i] != 0 && ((s8 *)th)[i] == 0 && sub->characterId != i) {
+        for (i = 0; i < OPUS_VISIBILITY_COUNT; i++) {
+            if (owu_chr_hd[i] != 0 && th->result.targeted[i] == 0 && sub->characterId != i) {
                 MsSetChrVisible(i, 0);
             }
         }
@@ -1306,14 +1306,14 @@ u16 *func_0029CBD0(ScriptThread *arg0, u16 *pc)
     s1 = (s16)pc[1];
     switch (sw) {
     case 0:
-        func_002B5978(th->result.v00, sub->pos, 1.0f);
+        func_002B5978(th->result.values[0], sub->pos, 1.0f);
         if (s1 == 0) {
-            func_002B5978(th->v10, sub->v30, 0.0625f);
+            func_002B5978(th->result.values[1], sub->v30, 0.0625f);
         } else {
-            func_002B5978(th->v10, opus_no_get(&th->pool, sub, s1)->pos, 1.0f);
+            func_002B5978(th->result.values[1], opus_no_get(&th->pool, sub, s1)->pos, 1.0f);
         }
-        MsCameraSetRect(cam, 1, th->result.v00);
-        MsCameraSetRect(cam, 0, th->v10);
+        MsCameraSetRect(cam, 1, th->result.values[0]);
+        MsCameraSetRect(cam, 0, th->result.values[1]);
         MsCameraSetRoll(cam, sub->f4C * 3.141592f * 0.00048828125f);
         MsCameraSetScrDpt(cam, sub->f3C + 1024.0f);
         break;
@@ -1360,13 +1360,13 @@ u16 *func_0029CBD0(ScriptThread *arg0, u16 *pc)
         break;
     }
     case 7:
-        func_002B5978(th->result.v00, sub->pos, 1.0f);
+        func_002B5978(th->result.values[0], sub->pos, 1.0f);
         if (s1 == 0) {
-            func_002B5978(th->v10, sub->v30, 0.0625f);
+            func_002B5978(th->result.values[1], sub->v30, 0.0625f);
         } else {
-            func_002B5978(th->v10, opus_no_get(&th->pool, sub, s1)->pos, 1.0f);
+            func_002B5978(th->result.values[1], opus_no_get(&th->pool, sub, s1)->pos, 1.0f);
         }
-        func_001AA360(th->v10, th->result.v00, sub->f3C + 1024.0f, sub->f4C * 3.141592f * 0.00048828125f);
+        func_001AA360(th->result.values[1], th->result.values[0], sub->f3C + 1024.0f, sub->f4C * 3.141592f * 0.00048828125f);
         break;
     case 8:
         func_001AA3A8();
@@ -1470,7 +1470,7 @@ u16 *opu_mfifo(ScriptThread *th, u16 *pc)
             idx = 0;
         } else {
             self = 0;
-            idx = (u32)((u8 *)sub - (u8 *)o->slots.subs) >> 8;
+            idx = (u32)((u8 *)sub - (u8 *)o->slots.subs) / sizeof(*sub);
         }
         if (th->updatesPaused == 0) {
             op_mfifo_set(tgt->work.fifo, sub->pos, self, (u16)idx);

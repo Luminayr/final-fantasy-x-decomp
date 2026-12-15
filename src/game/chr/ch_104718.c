@@ -425,7 +425,7 @@ void Ch_SetSysMotion(Chr *chr, int grp, int idx)
 
 void func_00105320(Chr *c)
 {
-    Ch_SetSysMotion(c, c->b191, 0);
+    Ch_SetSysMotion(c, c->fieldMode, 0);
 }
 
 void func_00105330(void)

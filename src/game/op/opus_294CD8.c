@@ -654,7 +654,7 @@ u8 *func_00295890(ScriptThread *th, u8 *pc)
     {
         register u32 f400 __asm__("$3") = flags & 0x400;
         if (flags & 0x200) {
-            ((u8 *)th)[0x210] = 1;
+            th->yieldTicks = 1;
             if (f400) {
                 return p - 2;
             }

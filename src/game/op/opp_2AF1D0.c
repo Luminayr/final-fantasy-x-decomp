@@ -666,7 +666,7 @@ void opp_md_point4(void *arg0, OpusPool *arg1)
     OmdH *ret;
 
     __asm__ volatile("" : "+f"(sc)); /* DEBT(ORDER): load the scale before the vector copy. */
-    *(u_long128 *)o->result.v00 = *(u_long128 *)(t->v30);
+    *(u_long128 *)o->result.values[0] = *(u_long128 *)(t->v30);
     __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): finish the quadword copy before zeroing the first component. */
     o->result.words[0] = 0;
     p100 = &o->scratch.draw;
@@ -973,7 +973,7 @@ void opp_mdc_parallel4(void *arg0, OpusPool *arg1)
     MdcHdr *ret;
 
     __asm__ volatile("" : "+r"(pA8), "+r"(pC0), "+r"(p100)); /* DEBT(ORDER): retain command, matrix and request pointers across the vector copy */
-    *(u_long128 *)o->result.v00 = *(u_long128 *)(t->v30);
+    *(u_long128 *)o->result.values[0] = *(u_long128 *)(t->v30);
     __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): finish the vector copy before clearing its first word */
     o->result.words[0] = 0;
     opus_rt_m_chara(p80, t->characterId, t->f3C, arg0, t->pos, o->inBattle);
@@ -995,7 +995,7 @@ void opp_mdc_point4(void *arg0, OpusPool *arg1)
     MdcHdr *ret;
 
     __asm__ volatile("" : "+r"(pA8), "+r"(pC0), "+r"(p100)); /* DEBT(ORDER): retain command, matrix and request pointers across the vector copy */
-    *(u_long128 *)o->result.v00 = *(u_long128 *)(t->v30);
+    *(u_long128 *)o->result.values[0] = *(u_long128 *)(t->v30);
     __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): finish the vector copy before clearing its first word */
     o->result.words[0] = 0;
     opus_rt_m_chara(p80, t->characterId, t->f3C, arg0, t->pos, o->inBattle);

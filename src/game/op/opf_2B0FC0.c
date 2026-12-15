@@ -309,11 +309,11 @@ int func_002B15B0(ScriptThread *th, int a1)
     end = target->pos;
     factor = sub->v40;
     __asm__ volatile("" : "+r"(end), "+r"(factor)); /* DEBT(ORDER): Prepare the factor and endpoint before staging XYZ. */
-    th->result.v00[0] = x;
-    th->result.v00[1] = sub->v40[1];
-    th->result.v00[2] = sub->v40[2];
+    th->result.vectors[0].x = x;
+    th->result.vectors[0].y = sub->v40[1];
+    th->result.vectors[0].z = sub->v40[2];
     __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): Publish all three components before the VU load. */
-    q = opfLerp(factor, th->result.v00, end);
+    q = opfLerp(factor, th->result.values[0], end);
     opfStorePosition(dst, q);
     return a1;
 }
@@ -332,10 +332,10 @@ void opf_spl_gw(ScriptThread *th)
         func_00120108(D_00575AC0);
         func_002EA328(1);
     }
-    op_spline_xyz(th->result.v00, *OPUS_FLOAT_AT(sub, sub->motion.offset[2]) * (1.0f / 256.0f), sp->points, sp->table, sp->count);
+    op_spline_xyz(th->result.values[0], *OPUS_FLOAT_AT(sub, sub->motion.offset[2]) * (1.0f / 256.0f), sp->points, sp->table, sp->count);
     if (sp->local != 0) {
-        func_002B5978(sub->pos, th->result.v00, 16.0f);
+        func_002B5978(sub->pos, th->result.values[0], 16.0f);
     } else {
-        func_002B5978(sub->pos, th->result.v00, 1.0f);
+        func_002B5978(sub->pos, th->result.values[0], 1.0f);
     }
 }

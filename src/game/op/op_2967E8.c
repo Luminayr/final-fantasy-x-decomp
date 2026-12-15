@@ -1234,7 +1234,7 @@ void func_00298740(s32 i) {
         MMI_SQ_ZERO(0x10, temp_3);
         temp_3->statusFlags = 0;
         temp_3->mdcSlot[0] = 0xFF;
-        temp_3->b16 = 0;
+        temp_3->previousFieldMode = 0;
         temp_3->primaryRgba = 0x80808080;
         temp_3->mdcSlot[1] = 0xFF;
         temp_3->secondaryRgba = 0x80808080;
@@ -1949,7 +1949,7 @@ void func_00299CE8(void) {
         Chr *chr = owu_chr_status[i].chr;
 
         if (chr != 0) {
-            owu_chr_status[i].b16 = func_00110560(chr);
+            owu_chr_status[i].previousFieldMode = func_00110560(chr);
         }
     }
 }

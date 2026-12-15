@@ -711,7 +711,10 @@ u16 *func_002A81D0(ScriptThread *th, u16 *pc)
         OpusPool *pool;
         int r = op_et_weapon_afterimage(owu_chr_hd[sub->characterId], 0, 0, 0, 0, 0, 0);
         pool = &th->pool;
-        *(int *)((u8 *)sub + offsetof(ScriptSub, a8.afterimageId)) = r;
+        {
+            int *afterimageId = &sub->a8.afterimageId;
+            *afterimageId = r;
+        }
         if (pool->slots.owner == D_0054D5E8[0]) {
             pool->cur_used++;
             if (pool->slots.max_used < pool->cur_used) {
@@ -1364,7 +1367,7 @@ u16 *opu_et_etc(ScriptThread *th, u16 *pc)
         break;
     case 3:
         MMI_SQ_ZERO(0, th);
-        th->result.v00[1] = sub->v30[1];
+        th->result.vectors[0].y = sub->v30[1];
         pc += 2;
         op_et_weapon_effect_on(sub->characterId, sub->pos, th);
         break;
@@ -1767,7 +1770,7 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
         MMI_SQ_ZERO(0, th);
         th->result.words[0] = 0;
         th->result.words[1] = 0;
-        func_002AB3F8((EncRayWork *)ENC_RAY_ADDRESS, th->result.v00);
+        func_002AB3F8((EncRayWork *)ENC_RAY_ADDRESS, th->result.values[0]);
         pc += 1;
         break;
     case 13: {
@@ -1782,10 +1785,10 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
         __asm__ volatile("" : "+r"(a0)); /* DEBT(ORDER): prepare the thread before the script slot */
         a1 = sub;
         a2 = (EncRayWork *)ENC_RAY_ADDRESS;
-        th->result.v00[1] = f;
+        th->result.vectors[0].y = f;
         a3 = a1->pos;
         __asm__ volatile("" : "+r"(a0), "+r"(a1), "+r"(a2), "+f"(f), "+r"(a3)); /* DEBT(ORDER): prepare the buffer before initializing the center */
-        th->result.v00[0] = f;
+        th->result.vectors[0].x = f;
         pc += 1;
         func_002AB678(a0, a1, a2, a3, a0->pool.slots.workBuffer);
         break;
@@ -1913,18 +1916,18 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, EncGrid *p_arg)
             register s32 r __asm__("$2") = x % span; /* DEBT(REG): collect remainders in v0 */
             __asm__("" : "+r"(r)); /* DEBT(ORDER): finish X remainder before correcting its sign */
             x = (r >= 0) ? r : r + span;
-            th->result.v00[0] = (float)(x - halfSpan);
+            th->result.vectors[0].x = (float)(x - halfSpan);
             x = (s32)p->position[1];
             r = x % span;
             __asm__("" : "+r"(r)); /* DEBT(ORDER): finish Y remainder before correcting its sign */
             x = (r >= 0) ? r : r + span;
-            th->result.v00[1] = (float)(x - halfSpan);
+            th->result.vectors[0].y = (float)(x - halfSpan);
             x = (s32)p->position[2];
             r = x % span;
             __asm__("" : "+r"(r)); /* DEBT(ORDER): finish Z remainder before correcting its sign */
             x = (r >= 0) ? r : r + span;
-            th->result.v00[2] = (float)(x - halfSpan);
-            th->result.v00[3] = 1.0f;
+            th->result.vectors[0].z = (float)(x - halfSpan);
+            th->result.vectors[0].w = 1.0f;
         }
 
         func_002B5348(th->m80, m40, p->rotation, th);
@@ -3515,9 +3518,9 @@ void opp_mimic(ScriptThread *thread)
         Ch_TextureLoadImage(h->chr, -1);
     }
     func_0010D4D8(w->srcEntry->chr, -1);
-    Ch_DrawCalcShade(chr, &thread->result.v00[0], &thread->result.v00[1], &thread->result.v00[2]);
-    thread->result.vector.w = Ch_DrawGetModelAlpha(chr, -1);
-    func_002B59A0(&thread->result.vector, &thread->result.vector, 128.0f);
+    Ch_DrawCalcShade(chr, &thread->result.vectors[0].x, &thread->result.vectors[0].y, &thread->result.vectors[0].z);
+    thread->result.vectors[0].w = Ch_DrawGetModelAlpha(chr, -1);
+    func_002B59A0(&thread->result.vectors[0], &thread->result.vectors[0], 128.0f);
     {
         register ScriptSub *s __asm__("$7") = sub; /* DEBT(REG): keep the colour destination in a3 across the VU operations */
         u32 v;

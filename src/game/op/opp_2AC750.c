@@ -1291,13 +1291,13 @@ void opp_dtt(ScriptThread *th, OpusPool *b)
     q = *(u_long128 *)th->m80[3];
     w->pos[3] = one;
     *(u_long128 *)w->pos = q;
-    op_unit_m(th->result.v00);
+    op_unit_m(th->result.values[0]);
     func_002B52C0(th, th, sub->v30);
     MMI_SQ_ZERO(0x40, th);
     th->m40[0][2] = sub->f4C * k;
-    func_002B5880(m40, &th->result.vector, m40);
+    func_002B5880(m40, &th->result.vectors[0], m40);
     MMI_SQ_ZERO(0xB0, th);
-    func_002B5880(&th->result.vector, m80, m40);
+    func_002B5880(&th->result.vectors[0], m80, m40);
     {
         u8 *v0p;
         u64 v0q;
@@ -1316,7 +1316,7 @@ void opp_dtt(ScriptThread *th, OpusPool *b)
         DTT_SEQ();
         f2 = (float)(s32)v1;
         f4 = 0.00390625f;
-        f0 = th->result.v00[0];
+        f0 = th->result.vectors[0].x;
         f2 *= k;
         DTT_SEQ();
         v1 = tp[2];
@@ -1324,7 +1324,7 @@ void opp_dtt(ScriptThread *th, OpusPool *b)
         f1 = (float)(s32)v1;
         DTT_SEQ();
         v0q = g->frame.ad.data;
-        f0 = th->result.v00[1];
+        f0 = th->result.vectors[0].y;
         v0q &= 0x1FF;
         v1 = tp[0];
         w->offset[1] = f0;
@@ -1332,7 +1332,7 @@ void opp_dtt(ScriptThread *th, OpusPool *b)
         f1 *= k;
         fl = (s32)v0q;
         __asm__ volatile("" : "+r"(fl)); /* DEBT(ORDER): Mask the framebuffer index before reading the Z offset. */
-        f3 = th->result.v00[2];
+        f3 = th->result.vectors[0].z;
         w->offset[3] = 0.0f;
         w->offset[2] = f3;
         f0 = sub->f3C;

@@ -427,54 +427,54 @@ u16 *opu_v_en(ScriptThread *th, u16 *pc)
 
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
-        func_002A06A0(sub->characterId, th->result.v00);
-        func_002B5978(sub->v40, th->result.v00, 16.0f);
+        func_002A06A0(sub->characterId, th->result.values[0]);
+        func_002B5978(sub->v40, th->result.values[0], 16.0f);
         break;
     case 0x1000:
         h = func_002965F8(sub->characterId, th->inBattle) * 0.5f;
-        func_002A06A0(sub->characterId, th->result.v00);
+        func_002A06A0(sub->characterId, th->result.values[0]);
         __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_002A06A0. */
         if (th->inBattle != 0 && MsGetChrFly(sub->characterId) == 0 && func_001ADA00() == 0) {
-            th->result.v00[1] -= h;
+            th->result.vectors[0].y -= h;
         }
-        opus_get_bone_vertex((Vec4 *)th->v10, owu_chr_hd[sub->characterId], 0x8003);
-        th->result.v00[0] = th->v10[0];
-        th->result.v00[2] = th->v10[2];
-        func_002B5978(sub->v40, th->result.v00, 16.0f);
+        opus_get_bone_vertex(&th->result.vectors[1], owu_chr_hd[sub->characterId], 0x8003);
+        th->result.vectors[0].x = th->result.vectors[1].x;
+        th->result.vectors[0].z = th->result.vectors[1].z;
+        func_002B5978(sub->v40, th->result.values[0], 16.0f);
         break;
     case 0x2000:
         func_002967E8(th, pc);
-        opus_v_en_all(&owu_eff_status[sub->effectIndex], th->result.v00, 0);
-        func_002B5978(sub->v40, th->result.v00, 16.0f);
+        opus_v_en_all(&owu_eff_status[sub->effectIndex], th->result.values[0], 0);
+        func_002B5978(sub->v40, th->result.values[0], 16.0f);
         break;
     case 0x3000:
         func_002967E8(th, pc);
-        MsGetChrBtlPos(sub->characterId, th->result.v00);
-        func_002B5978(sub->v40, th->result.v00, 16.0f);
+        MsGetChrBtlPos(sub->characterId, th->result.values[0]);
+        func_002B5978(sub->v40, th->result.values[0], 16.0f);
         break;
     case 0x4000:
-        func_002A06A0(sub->characterId, th->result.v00);
+        func_002A06A0(sub->characterId, th->result.values[0]);
         h = func_002965F8(sub->characterId, th->inBattle) * 0.5f;
         if (_opu_func_002966E8(sub->characterId) != 0) {
-            th->result.v00[1] += h;
+            th->result.vectors[0].y += h;
         }
-        func_002B5978(sub->v40, th->result.v00, 16.0f);
+        func_002B5978(sub->v40, th->result.values[0], 16.0f);
         break;
     case 0x5000:
         func_002967E8(th, pc);
-        opus_v_en_all(&owu_eff_status[sub->effectIndex], th->result.v00, 1);
-        func_002B5978(sub->v40, th->result.v00, 16.0f);
+        opus_v_en_all(&owu_eff_status[sub->effectIndex], th->result.values[0], 1);
+        func_002B5978(sub->v40, th->result.values[0], 16.0f);
         break;
     case 0x6000:
     case 0x7000:
         bone = (th->flags & 0x1000) ? 0x11 : 0x10;
-        opus_get_bone_vertex(&th->result.vector, owu_chr_hd[sub->characterId], bone | 0x8000);
-        func_002B5978(sub->v40, th->result.v00, 16.0f);
+        opus_get_bone_vertex(&th->result.vectors[0], owu_chr_hd[sub->characterId], bone | 0x8000);
+        func_002B5978(sub->v40, th->result.values[0], 16.0f);
         break;
     case 0x8000:
         func_002967E8(th, pc);
-        opus_v_chara_all(th->result.v00);
-        func_002B5978(sub->v40, th->result.v00, 16.0f);
+        opus_v_chara_all(th->result.values[0]);
+        func_002B5978(sub->v40, th->result.values[0], 16.0f);
         break;
     }
     func_002B5978(sub->pos, sub->v40, 0.0625f);
@@ -532,8 +532,8 @@ u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
     case 0x5000:
         func_002967E8(th, pc);
         pc += 1;
-        MsGetChrBtlPos(sub->characterId, th->result.v00);
-        opus_set_chr_pos(sub->characterId, th->result.v00);
+        MsGetChrBtlPos(sub->characterId, th->result.values[0]);
+        opus_set_chr_pos(sub->characterId, th->result.values[0]);
         dir = MsGetChrBtlDir(sub->characterId);
         _opu_opus_set_chr_dirf(sub->characterId, func_002ED038(dir));
         break;
@@ -693,8 +693,8 @@ u16 *opu_r_en(ScriptThread *th, u16 *pc)
     u8 ofs1;
     u8 ofs2;
 
-    func_002A06D0(sub->characterId, th->result.v00);
-    dir = func_002A0618(th->result.v00[0]);
+    func_002A06D0(sub->characterId, th->result.values[0]);
+    dir = func_002A0618(th->result.vectors[0].x);
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
         sub->v30[1] = dir;
@@ -717,13 +717,13 @@ u16 *opu_r_en(ScriptThread *th, u16 *pc)
         break;
     case 0x4000:
         func_002967E8(th, pc);
-        opus_v_en_all(&owu_eff_status[sub->effectIndex], th->result.v00, 0);
-        dir = op_deg_get(th->v10, sub->pos[0], sub->pos[2], th->result.v00[0], th->result.v00[2]);
+        opus_v_en_all(&owu_eff_status[sub->effectIndex], th->result.values[0], 0);
+        dir = op_deg_get(th->result.values[1], sub->pos[0], sub->pos[2], th->result.vectors[0].x, th->result.vectors[0].z);
         ofs1 = ((u8 *)pc)[2];
         ofs2 = ((u8 *)pc)[3];
         *OPUS_FLOAT_AT(sub, ofs1) = dir;
         if (th->flags & 0x800) {
-            *OPUS_FLOAT_AT(sub, ofs2) = th->v10[0];
+            *OPUS_FLOAT_AT(sub, ofs2) = th->result.vectors[1].x;
         }
         pc += 2;
         break;
@@ -746,7 +746,7 @@ u16 *func_0029F5F8(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
     ScriptSub *tgt = opus_no_get(&th->pool, sub, (s16)pc[1]);
-    float deg = op_deg_get(th->result.v00, sub->pos[0], sub->pos[2], tgt->pos[0], tgt->pos[2]);
+    float deg = op_deg_get(th->result.values[0], sub->pos[0], sub->pos[2], tgt->pos[0], tgt->pos[2]);
     u8 ofs1 = ((u8 *)pc)[4];
     u8 ofs2 = ((u8 *)pc)[5];
 
@@ -763,7 +763,7 @@ u16 *func_0029F5F8(ScriptThread *th, u16 *pc)
             deg += 2048.0f;
         }
         *OPUS_FLOAT_AT(sub, ofs1) = deg;
-        *OPUS_FLOAT_AT(sub, ofs2) = th->result.v00[0] * 16.0f;
+        *OPUS_FLOAT_AT(sub, ofs2) = th->result.vectors[0].x * 16.0f;
         pc += 3;
         break;
     }
@@ -797,8 +797,8 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
         func_002967E8(th, pc);
         pc += 1;
         func_001AF2E8(th);
-        sub->v40[1] = th->result.v00[1] * 16.0f;
-        sub->pos[1] = th->result.v00[1];
+        sub->v40[1] = th->result.vectors[0].y * 16.0f;
+        sub->pos[1] = th->result.vectors[0].y;
         break;
     case 0x1000:
         {
@@ -826,20 +826,20 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
             float *p2 = OPUS_FLOAT_AT(sub, cmd->rotation[2]);
             float *q0, *q1, *q2;
             s16 s0, s1, s2;
-            th->result.v00[0] = *p0;
-            th->result.v00[1] = *p1;
-            th->result.v00[2] = *p2;
+            th->result.vectors[0].x = *p0;
+            th->result.vectors[0].y = *p1;
+            th->result.vectors[0].z = *p2;
             MMI_SQ_ZERO(0x10, th);
             m40 = th->m40;
             op_unit_m(m40[0]);
-            op_rt_m_6(m40, m40, th->result.v00, th->v10, cmd->order);
+            op_rt_m_6(m40, m40, th->result.values[0], th->result.values[1], cmd->order);
             s0 = cmd->delta[0];
             s1 = cmd->delta[1];
             s2 = cmd->delta[2];
-            th->v20[0] = (float)s0;
-            th->v20[1] = (float)s1;
-            th->v20[2] = (float)s2;
-            func_002B5880((Vec4 *)th->translation, (const Vec4 *)m40, (const Vec4 *)th->v20);
+            th->result.vectors[2].x = (float)s0;
+            th->result.vectors[2].y = (float)s1;
+            th->result.vectors[2].z = (float)s2;
+            func_002B5880((Vec4 *)th->translation, (const Vec4 *)m40, &th->result.vectors[2]);
             q0 = OPUS_FLOAT_AT(sub, cmd->destination[0]);
             q1 = OPUS_FLOAT_AT(sub, cmd->destination[1]);
             q2 = OPUS_FLOAT_AT(sub, cmd->destination[2]);
@@ -894,7 +894,7 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
             *(u32 *)&sub->pos[2] = w;
             __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): store Z before preparing the scale argument. */
             pc += 1;
-            func_002B5978(sub->v40, th->result.v00, 16.0f);
+            func_002B5978(sub->v40, th->result.values[0], 16.0f);
         }
         break;
     case 0x7000:
@@ -907,11 +907,11 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
         {
             OpEffectStatus *eff = &owu_eff_status[sub->effectIndex];
             register s32 n __asm__("$3"); /* DEBT(REG): load the distance threshold in v1 after the position call. */
-            func_002A06A0(eff->targets[0], th->result.v00);
+            func_002A06A0(eff->targets[0], th->result.values[0]);
             n = (s16)pc[1];
             y = (float)n;
             y *= 0.0625f;
-            if (op_length_get(sub->pos, th->result.v00) >= y) {
+            if (op_length_get(sub->pos, th->result.values[0]) >= y) {
                 pc = opusJumpAt(pc, 2);
             } else {
                 pc += 3;
@@ -973,8 +973,8 @@ u16 *opu_v_scale(ScriptThread *th, u16 *pc)
         break;
     case 0x2000:
         if (th->inBattle != 0) {
-            MsGetChrScale(sub->characterId, th->result.v00);
-            s = th->result.v00[1];
+            MsGetChrScale(sub->characterId, th->result.values[0]);
+            s = th->result.vectors[0].y;
             if (s < 0.0f) {
                 s = -s;
             }
@@ -1127,26 +1127,26 @@ u16 *func_002A0010(ScriptThread *th, u16 *pc)
     case 0x0000: {
         int idx;
         float *v30;
-        op_unit_m(th->result.v00);
+        op_unit_m(th->result.values[0]);
         th->m80[0][0] = func_002B3DB0(4096.0f);
         th->m80[0][1] = func_002B3DB0(4096.0f);
         th->m80[0][2] = func_002B3DB0(4096.0f);
-        func_002B5348(th->result.v00, th->result.v00, th->m80, sub->v40);
+        func_002B5348(th->result.values[0], th->result.values[0], th->m80, sub->v40);
         idx = pc[1] & 0xF;
         v30 = sub->v30;
         MMI_SQ_ZERO(0x90, th);
         th->m80[1][2] = v30[idx];
         pc += 2;
-        func_002B5880((Vec4 *)sub->v40, &th->result.vector, (const Vec4 *)th->m80[1]);
+        func_002B5880((Vec4 *)sub->v40, &th->result.vectors[0], (const Vec4 *)th->m80[1]);
         func_002B5978(sub->pos, sub->v40, 0.0625f);
         break;
     }
     case 0x1000:
-        th->result.v00[0] = func_002B3DB0(sub->v30[0]) + sub->v40[0];
+        th->result.vectors[0].x = func_002B3DB0(sub->v30[0]) + sub->v40[0];
         pc += 1;
-        th->result.v00[1] = func_002B3DB0(sub->v30[1]) + sub->v40[1];
-        th->result.v00[2] = func_002B3DB0(sub->v30[2]) + sub->v40[2];
-        func_002B5978(sub->pos, th->result.v00, 0.0625f);
+        th->result.vectors[0].y = func_002B3DB0(sub->v30[1]) + sub->v40[1];
+        th->result.vectors[0].z = func_002B3DB0(sub->v30[2]) + sub->v40[2];
+        func_002B5978(sub->pos, th->result.values[0], 0.0625f);
         break;
     case 0x2000: {
         float r0 = (float)(s16)pc[4] * 0.00390625f;
@@ -1155,14 +1155,14 @@ u16 *func_002A0010(ScriptThread *th, u16 *pc)
         u64 v;
         u32 v32;
 
-        th->result.v00[0] = func_002B3E38((float)(s16)pc[1], r0);
-        th->result.v00[1] = func_002B3E38((float)(s16)pc[2], r1);
-        th->result.v00[2] = func_002B3E38((float)(s16)pc[3], r2);
+        th->result.vectors[0].x = func_002B3E38((float)(s16)pc[1], r0);
+        th->result.vectors[0].y = func_002B3E38((float)(s16)pc[2], r1);
+        th->result.vectors[0].z = func_002B3E38((float)(s16)pc[3], r2);
         {
             u16 ofs;
-            void *a0 = th->result.v00;
+            void *a0 = th->result.values[0];
             void *a1;
-            a1 = th->result.v00;
+            a1 = th->result.values[0];
             ofs = pc[7];
             func_002B6440(a0, a1, *OPUS_FLOAT_AT(sub, ofs));
         }
@@ -1215,7 +1215,7 @@ u16 *opu_v_2d(ScriptThread *th, u16 *pc)
         func_002B56D8(th->mC0, th->m2C0, th->m80);
         MMI_SQ_ZERO(0x0, th);
         pc += 2;
-        func_002B58B0((u_long128 *)th->result.words, (const Vec4 *)th->mC0, &th->result.vector);
+        func_002B58B0((u_long128 *)th->result.words, (const Vec4 *)th->mC0, &th->result.vectors[0]);
         sub->pos[0] = (float)((projected[0] - 0x8000) >> 4) * sub->v40[0] * 0.00390625f;
         sub->pos[1] = (float)((projected[1] - 0x8000) >> 4) * sub->v40[0] * 0.00390625f;
     }

@@ -931,7 +931,7 @@ void func_00102288(Chr *dst, Chr *src)
     dst->b18D = src->b18D;
     dst->b18E = src->b18E;
     dst->b18F = src->b18F;
-    dst->b191 = src->b191;
+    dst->fieldMode = src->fieldMode;
     dst->b192 = src->b192;
     dst->b193 = src->b193;
     dst->b194 = src->b194;

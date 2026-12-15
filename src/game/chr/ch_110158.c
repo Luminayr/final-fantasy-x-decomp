@@ -200,12 +200,12 @@ void Ch_SetMotionType(Chr *chr, int v)
 
 void Ch_SetFieldMode(Chr *chr, int v)
 {
-    chr->b191 = v;
+    chr->fieldMode = v;
 }
 
 s8 func_00110560(Chr *chr)
 {
-    return chr->b191;
+    return chr->fieldMode;
 }
 
 void func_00110568(Chr *chr, float v)
