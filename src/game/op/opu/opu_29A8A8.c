@@ -227,7 +227,7 @@ do_reload:
                 s8 saved = DBG.b15;
                 DBG.b15 = 0;
                 pool->f4C(0);
-                vt->init(DBG.w34);
+                vt->effect.start(DBG.w34);
                 pool->f5C(0);
                 DBG.b15 = saved;
             }

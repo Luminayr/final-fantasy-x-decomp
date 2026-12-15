@@ -114,7 +114,7 @@ void op_init_ffx(void)
         int (*fn)(s32);
         s32 b10_2;
         opu_et_init();
-        fn = D_003737A0.init;
+        fn = D_003737A0.effect.start;
         fn(0);
         D_00703E20.encounter = (struct Oef2Hdr *)D_004F8620;
         b10_2 = D_00764990.mirror;

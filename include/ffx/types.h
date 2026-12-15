@@ -2474,7 +2474,8 @@ typedef union BattleEffectEntry {
     void (*withoutResult)(void);
 } BattleEffectEntry;
 
-/* Shared by character and event overlays loaded at 0x01B00000. */
+/* Shared by the resident effect dispatcher and character and event overlays.
+ * The script pointer separates two runs of callback vectors. */
 typedef struct BattleEffectOverlay {
     int (*start)(int effectId);
     int (*release)(int); /* DEBT(TYPE): event cleanup needs the int return convention, but ignores the result. */
@@ -2483,6 +2484,7 @@ typedef struct BattleEffectOverlay {
     void (*process1)(int);
     BattleEffectEntry callbacks14[2];
     BattleEffectScript *script;
+    BattleEffectEntry callbacks20[8]; /* optional vectors at 0x20 through 0x3c */
 } BattleEffectOverlay;
 
 typedef struct MonsterTextEntry {
@@ -4967,6 +4969,7 @@ typedef union OppAnimColor {
 enum {
     OPUS_TASK_COUNT = 4,
     OPUS_ALT_MATRIX = 0x80,
+    OPUS_PARTICLE_DRAW = 3,
     OPUS_POOL_DRAW = 0x80
 };
 
@@ -5145,14 +5148,15 @@ typedef struct OpusPoolCallbacks {
  * The initializer, start and bulk release use the int dispatch ABI
  * but leave the return register unspecified. */
 typedef struct OpusCallbacks {
-    int (*init)(int);
-    u8 pad04[0x3C];
+    BattleEffectOverlay effect;
     OpusPoolCallbacks pool;
     u8 pad64[0x10];
     OpTimedHandler timed;
     OpusDrawHandler *draw;         /* slot draw selector has bit 7 set */
     OpusCommandHandler *commands;  /* opcode has bit 8 set */
 } OpusCallbacks;
+
+extern OpusCallbacks D_003737A0;
 
 /* Three execution lists and one draw list share the same 0x100-byte slots. */
 typedef struct IdList {

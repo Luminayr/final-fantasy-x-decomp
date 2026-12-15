@@ -409,7 +409,7 @@ u16 *opu_part_init(ScriptThread *th, u16 *pc)
         ops = &th->pool.callbacks->pool;
         ops->prepareParticle(sub);
         ops->startParticle(sub);
-        sub->drawSelector = 3;
+        sub->drawSelector = OPUS_PARTICLE_DRAW;
         break;
     case 0x1000:
         func_002967E8(th, pc);
@@ -461,7 +461,7 @@ u16 *opu_part_run(ScriptThread *th, u16 *pc)
     void *loc;
     register u8 *base __asm__("$3"); /* DEBT(REG): form the entry address from v1 */
 
-    if (sub->drawSelector == 3) {
+    if (sub->drawSelector == OPUS_PARTICLE_DRAW) {
         if (th->updatesPaused != 0) {
             D_006A3BC4 = -1;
         } else {

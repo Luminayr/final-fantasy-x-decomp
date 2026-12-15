@@ -338,9 +338,6 @@ void func_001CD538(int a, BtlChr *c) {
     MsAtelRequestMagicCamera(0, a, c->currentCommandId, c->presentation.camera[0], c->presentation.cameraArg[0], 1, 1, 0, 0);
 }
 
-extern void (*D_003737AC)(int);
-extern void (*D_003737B0)(int);
-
 void MsEffectProcess(int mode) {
     int i;
     BtlChr *c;
@@ -348,10 +345,10 @@ void MsEffectProcess(int mode) {
 
     switch (mode) {
     case 0:
-        D_003737AC(0);
+        D_003737A0.effect.process0(0);
         break;
     case 1:
-        D_003737B0(0);
+        D_003737A0.effect.process1(0);
         break;
     }
     if (MsGetChrTop() != 0) {

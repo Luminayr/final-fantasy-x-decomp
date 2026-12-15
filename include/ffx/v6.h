@@ -130,7 +130,6 @@ enum { OP_PARTICLE_SLOTS = 0x100 };
 extern int D_006EA8B0[OP_PARTICLE_SLOTS];
 extern Slot80 D_006EACB0[OP_PARTICLE_SLOTS];
 extern OpusCallbacks *D_00764A80;
-extern OpusCallbacks D_003737A0;
 extern u8 D_00373820[];
 
 

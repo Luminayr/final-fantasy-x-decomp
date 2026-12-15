@@ -206,7 +206,7 @@ int func_002B1CF8(int unused)
 
 void func_002B1D88(ScriptSub *sub)
 {
-    if (sub->drawSelector == 3) {
+    if (sub->drawSelector == OPUS_PARTICLE_DRAW) {
         Slot80 **particle = &sub->work.particle;
         Slot80 *slot = *particle;
         if (slot != 0) {
