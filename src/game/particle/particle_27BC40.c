@@ -62,19 +62,19 @@ void func_0027BCB8(char *base, R6Src *k, T6_PrEnt *ctx)
     u8 *mdl;
 
     w = SLOT_WORK(R6Dst, base, ctx, 2);
-    if (*(u32 *)((u8 *)k + 4) == 0xFFFF) {
+    if (k->resIdx == 0xFFFF) {
         return;
     }
-    mdl = ((u8 ***)((u8 *)D_006A3924 + 0x20))[0][(*(u32 *)((u8 *)k + 4) << 3) + 7];
+    mdl = (u8 *)D_006A3924->res[k->resIdx].shape;
     if (w->src == 0) {
         func_0027BC40(k, w);
     }
     if (D_006A3BC4 == 0) {
-        if (*(u32 *)k == *(u32 *)(base + 0xC)) {
-            w->f8 += *(float *)((u8 *)k + 0xC);
-            w->fC += *(float *)((u8 *)k + 0x10);
-            w->f14 += *(float *)((u8 *)k + 0x18);
-            w->f18 += *(float *)((u8 *)k + 0x1C);
+        if (k->triggerTime == *(u32 *)(base + 0xC)) {
+            w->f8 += k->fC;
+            w->fC += k->f10;
+            w->f14 += k->f18;
+            w->f18 += k->f1C;
         }
         w->f8 += w->fC;
         w->f4 += w->f8;
@@ -88,9 +88,9 @@ void func_0027BCB8(char *base, R6Src *k, T6_PrEnt *ctx)
         return;
     }
     draw.flags = 0;
-    if (*(u8 *)((u8 *)k + 0x22) & 2) {
+    if (k->flags22 & 2) {
         draw.flags = 4;
-    } else if (*(u8 *)((u8 *)k + 0x22) & 1) {
+    } else if (k->flags22 & 1) {
         draw.flags = 0x80;
     }
     if (!(*(u32 *)mdl & 1)) {
@@ -99,13 +99,13 @@ void func_0027BCB8(char *base, R6Src *k, T6_PrEnt *ctx)
     if (!(*(u32 *)mdl & 2)) {
         draw.flags |= 0x10;
     }
-    if (*(u8 *)((u8 *)k + 0x23) != 0) {
+    if (k->b23 != 0) {
         draw.flags |= 0x200;
     }
-    if (*(u8 *)((u8 *)k + 0x24) != 0) {
+    if (k->b24 != 0) {
         draw.flags |= 0x100;
     }
-    if (*(u8 *)((u8 *)k + 0x25) != 0) {
+    if (k->b25 != 0) {
         draw.flags = (draw.flags & ~0x10) | 0x2000;
         draw.x30 = mat;
         func_002DCE38(mat, D_006A39B0, base + 0x10);
@@ -113,16 +113,16 @@ void func_0027BCB8(char *base, R6Src *k, T6_PrEnt *ctx)
         draw.x30 = 0;
     }
     draw.workBuffer = D_00303550;
-    if (*(u8 *)((u8 *)k + 0x20) == 0xFF) {
+    if (k->u20.drawIdByte == 0xFF) {
         draw.drawId = *(u16 *)(mdl + 0x16);
     } else {
-        draw.drawId = *(u16 *)((u8 *)k + 0x20);
+        draw.drawId = k->u20.drawId;
     }
     draw.x0A = 0;
     draw.x0C.word = 0;
     draw.uv.offset.u = (s32)(w->f4 * 65536.0f);
     draw.uv.offset.v = (s32)(w->f10 * 65536.0f);
-    if (*(u8 *)((u8 *)k + 0x26) != 0) {
+    if (k->b26 != 0) {
         draw.x44 = SLOT_WORK(u8, base, ctx, 3);
     } else {
         draw.x44 = 0;
@@ -174,19 +174,19 @@ void func_0027C0A0(char *base, R6Src *k, T6_PrEnt *ctx)
     u8 *mdl;
 
     w = SLOT_WORK(R6Dst, base, ctx, 2);
-    if (*(u32 *)((u8 *)k + 4) == 0xFFFF) {
+    if (k->resIdx == 0xFFFF) {
         return;
     }
-    mdl = ((u8 ***)((u8 *)D_006A3924 + 0x20))[0][(*(u32 *)((u8 *)k + 4) << 3) + 7];
+    mdl = (u8 *)D_006A3924->res[k->resIdx].shape;
     if (w->src == 0) {
         func_0027C028(k, w);
     }
     if (D_006A3BC4 == 0) {
-        if (*(u32 *)k == *(u32 *)(base + 0xC)) {
-            w->f8 += *(float *)((u8 *)k + 0xC);
-            w->fC += *(float *)((u8 *)k + 0x10);
-            w->f14 += *(float *)((u8 *)k + 0x18);
-            w->f18 += *(float *)((u8 *)k + 0x1C);
+        if (k->triggerTime == *(u32 *)(base + 0xC)) {
+            w->f8 += k->fC;
+            w->fC += k->f10;
+            w->f14 += k->f18;
+            w->f18 += k->f1C;
         }
         w->f8 += w->fC;
         w->f4 += w->f8;
@@ -207,9 +207,9 @@ void func_0027C0A0(char *base, R6Src *k, T6_PrEnt *ctx)
     func_002DCE38(mat0, mat2, base + 0x10);
     func_002DCE38(mat1, D_006A3AB0, mat0);
     draw.flags = 0;
-    if (*(u8 *)((u8 *)k + 0x22) & 2) {
+    if (k->flags22 & 2) {
         draw.flags = 4;
-    } else if (*(u8 *)((u8 *)k + 0x22) & 1) {
+    } else if (k->flags22 & 1) {
         draw.flags = 0x80;
     }
     if (!(*(u32 *)mdl & 1)) {
@@ -218,13 +218,13 @@ void func_0027C0A0(char *base, R6Src *k, T6_PrEnt *ctx)
     if (!(*(u32 *)mdl & 2)) {
         draw.flags |= 0x10;
     }
-    if (*(u8 *)((u8 *)k + 0x23) != 0) {
+    if (k->b23 != 0) {
         draw.flags |= 0x200;
     }
-    if (*(u8 *)((u8 *)k + 0x24) != 0) {
+    if (k->b24 != 0) {
         draw.flags |= 0x100;
     }
-    if (*(u8 *)((u8 *)k + 0x25) != 0) {
+    if (k->b25 != 0) {
         draw.flags = (draw.flags & ~0x10) | 0x2000;
         draw.x30 = mat3;
         func_002DCE38(mat3, D_006A39B0, mat0);
@@ -232,16 +232,16 @@ void func_0027C0A0(char *base, R6Src *k, T6_PrEnt *ctx)
         draw.x30 = 0;
     }
     draw.workBuffer = D_00303550;
-    if (*(u8 *)((u8 *)k + 0x20) == 0xFF) {
+    if (k->u20.drawIdByte == 0xFF) {
         draw.drawId = *(u16 *)(mdl + 0x16);
     } else {
-        draw.drawId = *(u16 *)((u8 *)k + 0x20);
+        draw.drawId = k->u20.drawId;
     }
     draw.x0A = 0;
     draw.x0C.word = 0;
     draw.uv.offset.u = (s32)(w->f4 * 65536.0f);
     draw.uv.offset.v = (s32)(w->f10 * 65536.0f);
-    if (*(u8 *)((u8 *)k + 0x26) != 0) {
+    if (k->b26 != 0) {
         draw.x44 = SLOT_WORK(u8, base, ctx, 3);
     } else {
         draw.x44 = 0;

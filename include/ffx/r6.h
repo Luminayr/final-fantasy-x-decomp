@@ -9,10 +9,24 @@ extern char D_005737F8[];   /* build date string */
 
 /* Source/destination pair copied by the 0x27BC40 family. DEBT(NAME): guessed */
 typedef struct R6Src {
-    u8 pad0[8];
+    u32 triggerTime;
+    u32 resIdx;
     float f8;
-    u8 padC[8];
+    float fC;
+    float f10;
     float f14;
+    float f18;
+    float f1C;
+    union {
+        u16 drawId;
+        u8 drawIdByte;
+    } u20;
+    u8 flags22;
+    u8 b23;
+    u8 b24;
+    u8 b25;
+    u8 b26;
+    u8 pad27;
 } R6Src;
 
 typedef struct R6Dst {
