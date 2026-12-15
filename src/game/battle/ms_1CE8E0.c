@@ -13,9 +13,9 @@ s32 func_001CE8E0(void) {
     return D_00319308;
 }
 
-int MsEffectGetLastMagicNum2(BattleEffectKey key) {
+int MsEffectGetLastMagicNum2(int id) {
     int r = -1;
-    if (key.kind == 2) {
+    if (((u8 *)&id)[offsetof(BattleEffectKey, kind)] == 2) {
         r = D_00319308;
     }
     return r;

@@ -1,9 +1,6 @@
 /* tu_316 0x2967e8-0x29a8a8: medium; ~op (config/tu_map.tsv) */
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
-#define op_et_bindeff2 _hdr_op_et_bindeff2
 #define func_002967E8 _hdr_func_002967E8
-#define MsEffectGetLastMagicNum2 _hdr_MsEffectGetLastMagicNum2
-#define MsGetEff2Chr _hdr_MsGetEff2Chr
 #include "common.h"
 #include "ffx/mdc_model.h"
 #include "ffx/w9.h"
@@ -14,15 +11,10 @@
 #include "ffx/g4.h"
 #include "ffx/v6.h"
 #include "ffx/u5.h"
-#undef MsGetEff2Chr
-#undef MsEffectGetLastMagicNum2
 #undef func_002967E8
-#undef op_et_bindeff2
 
-int MsEffectGetLastMagicNum2(int id);
 u8 *MsGetTargetRandomList(int id, int *cnt, int mode);
 u8 *MsGetTargetList(int id, int *cnt);
-int MsGetEff2Chr(int id);
 
 extern s8 D_00373550;
 extern void *D_00303550;
@@ -76,17 +68,17 @@ extern char D_00574A28[];
 extern char D_00574A48[];
 extern char D_00574A60[];
 
-void func_002967E8(void *a0, u16 *b)
+void func_002967E8(void *thread, u16 *pc)
 {
     int low;
     int mid;
     int hi;
     HwRegs2008250 *hw = &D_2008250;
 
-    if (0 && &a0) {
+    if (0 && &thread) { /* DEBT(ORDER): Taking the argument address keeps the original stack frame. */
     }
     if (D_007649A0 != 0 && hw->b0A != 0) {
-        u16 v = *b;
+        u16 v = *pc;
         mid = v & 0xE00;
         low = v & 0x1FF;
         hi = (s16)(v & 0xF000);
@@ -223,7 +215,8 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
     u16 kind = poolKind;
     u16 n = capacity;
     /* DEBT(FAKE): reproduce the handwritten four-list clear with explicit MMI stores, trapping increments and two nops per iteration. */
-    u8 *p;
+    OpusPoolHeader *header = (OpusPoolHeader *)obj;
+    u_long128 *p;
     register u8 *q0 __asm__("$11"); /* DEBT(REG): retain the first list base across the header clear. */
     register u8 *q1 __asm__("$8"); /* DEBT(REG): advance the second list in t0. */
     register u8 *q2 __asm__("$7"); /* DEBT(REG): advance the third list in a3. */
@@ -243,13 +236,12 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
     if (kind == 1) {
         D_00704014 = effectKey;
     }
-    p = (u8 *)obj;
-    q0 = (u8 *)obj + sizeof(OpusPoolHeader);
+    p = header->clear;
+    q0 = (u8 *)(header + 1);
     half = n * sizeof(s16);
     sh = n / (sizeof(u_long128) / sizeof(s16));
     for (i = sizeof(OpusPoolHeader) / sizeof(u_long128) - 1; i >= 0; i--) {
-        *(u_long128 *)p = 0;
-        p += sizeof(u_long128);
+        *p++ = 0;
     }
     /* DEBT(ORDER): keeps the table pointer arithmetic after the clear loop (gcse would hoist it) */
     __asm__ volatile("" : "+r"(q0), "+r"(half), "+r"(sh));
@@ -259,7 +251,7 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
     obj->slots.lists[0] = (s16 *)q0;
     q3 = q2 + half;
     obj->slots.lists[1] = (s16 *)q1;
-    p = q3 + half;
+    p = (u_long128 *)(q3 + half);
     obj->slots.lists[2] = (s16 *)q2;
     obj->slots.subs = (ScriptSub *)p;
     ones = -1;
@@ -305,7 +297,7 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
         __asm__ volatile(""); /* DEBT(ORDER): separate the max-used and serial stores. */
         obj->slots.serial = m;
         obj->slots.entryPc = entryPc;
-        *(u_long128 *)obj->initialVector = k;
+        header->clear[offsetof(OpusPool, initialVector) / sizeof(u_long128)] = k;
         obj->cur_used = one;
         idx = func_00299E68(c0, effect, c2);
     }
@@ -1113,14 +1105,12 @@ int func_002984F8(Chr *key) {
     return func_00298438(key, 1);
 }
 
-/* DEBT(FAKE) */
+/* DEBT(FAKE): The restore path keeps two copies of the same index to reproduce separate read and clear addresses. */
 int func_00298518(Chr *key, int off)
 {
     int i = opus_get_chr_status_index(key, 0, 0);
     register OpCharacterStatus *e __asm__("$2"); /* DEBT(REG): form the character status address in v0. */
-    u8 *drawoff;
-    u16 hE_u16;
-    register int hE;
+    int characterIndex;
     u8 *p;
     u8 old;
 
@@ -1128,31 +1118,29 @@ int func_00298518(Chr *key, int off)
         return 0;
     }
     e = owu_chr_status;
-    i <<= 5;
-    drawoff = owu_chr_drawoff;
+    i *= sizeof(*e);
     e = (OpCharacterStatus *)(i + (int)e);
-    hE_u16 = e->characterIndex;
-    hE = hE_u16;
-    p = (u8 *)(hE + (int)drawoff);
+    characterIndex = e->characterIndex;
+    p = &owu_chr_drawoff[characterIndex];
     old = *p;
     if (off == 0) {
-        register int hE2 __asm__("$4") = hE; /* DEBT(REG): keep a second character index in a0 for clearing the backup. */
+        register int clearIndex __asm__("$4") = characterIndex; /* DEBT(REG): keep a second character index in a0 for clearing the backup. */
         register u8 *back __asm__("$3") = owu_chr_drawoff_back; /* DEBT(REG): keep the backup table base in v1. */
-        u8 *p1;
-        register u8 *p2 __asm__("$4"); /* DEBT(REG): reuse a0 as the destination of the clear. */
+        u8 *restore;
+        register u8 *clear __asm__("$4"); /* DEBT(REG): reuse a0 as the destination of the clear. */
         register u8 bval __asm__("$2"); /* DEBT(REG): load the backup byte into v0 before restoring visibility. */
-        __asm__ volatile("" : "+r"(hE2), "+r"(back)); /* DEBT(ORDER): keep the two character indices distinct until address calculation. */
-        p1 = (u8 *)(hE + (int)back);
-        p2 = (u8 *)(hE2 + (int)back);
-        __asm__ volatile("" : "+r"(p1), "+r"(p2)); /* DEBT(ORDER): retain separate read and clear addresses for the backup byte. */
-        bval = *p1;
-        *p2 = 0;
+        __asm__ volatile("" : "+r"(clearIndex), "+r"(back)); /* DEBT(ORDER): keep the two character indices distinct until address calculation. */
+        restore = (u8 *)(characterIndex + (int)back);
+        clear = (u8 *)(clearIndex + (int)back);
+        __asm__ volatile("" : "+r"(restore), "+r"(clear)); /* DEBT(ORDER): retain separate read and clear addresses for the backup byte. */
+        bval = *restore;
+        *clear = 0;
         *p = bval | 0x80;
     } else {
         u8 *back = owu_chr_drawoff_back;
         u8 m = old & 0x7F;
         *p = 0;
-        *(u8 *)(hE + (int)back) = m;
+        back[characterIndex] = m;
     }
     return old;
 }

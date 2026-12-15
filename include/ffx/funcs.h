@@ -1891,7 +1891,7 @@ void MsEventEffectInit(void);
 void func_001CE5F0(CdReadRequest *req);
 s8 MsEventEffectGetStat(void);
 s32 func_001CE8E0(void);
-int MsEffectGetLastMagicNum2(BattleEffectKey key);
+int MsEffectGetLastMagicNum2(int id);
 s8 MsEffectGetTargetFlag(u8 id);
 int MsGetSummonerNum(int id);
 s8 func_001CE960(void);
