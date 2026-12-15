@@ -101,10 +101,8 @@ retry:
                 u8 *v0 = (u8 *)0x01B00000;
                 void *c73c;
                 __asm__ volatile("" : "+r"(v0));
-                s1 = (u8 *)0x01B00000;
-                __asm__ volatile("" : "+r"(s1));
+                s1 = D_01B00B18;
                 p = &arg.p;
-                s1 += 0xB18;
                 __asm__ volatile("" : "+r"(s1));
                 c73c = *(void **)(v0 + 0x73C);
                 s3 = s + 0x30;

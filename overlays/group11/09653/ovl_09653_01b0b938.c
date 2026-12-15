@@ -111,6 +111,7 @@ extern void func_01B19338(AnimationNodeInit *);
 extern void func_01B19388(AnimationNode **);
 extern void func_01B19490(AnimationNode **);
 extern void func_01B1A390(void *);
+extern u8 D_01B07400[];
 
 typedef union {
     ColorTransitionInit colorInit;
@@ -553,10 +554,9 @@ retry:
                 register float f012 asm("$f1");
                 *(void *volatile *)&m50.transform.object = obj40;
                 asm("" : "+m"(m50) : : "$7");
-                n40 = (u8 *)0x01B00000;
-                asm("" : "+r"(n40), "+m"(m50) :  : "$f0");
+                n40 = D_01B07400;
+                __asm__("" : "+m"(m50) :  : "$f0");
                 m->transform.componentData = c40;
-                n40 += 0x7400;
                 f1 = 1.0f;
                 asm("" : "+f"(f1), "+m"(m50) : : "$2");
                 pos40 = (u8 *)0x01B00000;

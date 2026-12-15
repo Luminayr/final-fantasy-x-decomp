@@ -694,10 +694,8 @@ void func_01B0CE38(EffectUpdate *update)
         tv1 = -0x800;
         p9030->f34 = f2;
         __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `p9030->f34 = f2`. */
-        ta1 = (u8 *)0x01B00000;
-        __asm__("" : "+r"(ta1)); /* DEBT(ORDER): Keep ta1 live in a register at this instruction boundary. */
+        ta1 = D_01B07100;
         p9030->f38 = 0.0f;
-        ta1 += 0x7100;
         __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `ta1 += 0x7100`. */
         f1 = -50.0f;
         ta0 = (u8 *)m0_152;
@@ -827,10 +825,9 @@ void func_01B0CE38(EffectUpdate *update)
             obj->f3C = tv0;
             f4 = 200.0f;
             __asm__ volatile("" : "+f"(f4)); /* DEBT(ORDER): Preserve scheduling after `obj->f3C = tv0`. */
-            pv0 = (u8 *)0x01B00000;
+            pv0 = D_01B07100;
             f5 = 80.0f;
-            __asm__ volatile("" : "+r"(pv0), "+f"(f5)); /* DEBT(ORDER): Keep pv0 live in a register at this instruction boundary. */
-            pv0 += 0x7100;
+            __asm__ volatile("" : "+f"(f5)); /* DEBT(ORDER): Keep pv0 live in a register at this instruction boundary. */
             p9230->f20 = 0.0f;
             __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `p9230->f20 = 0.0f`. */
             f20 = 100.0f;
@@ -920,14 +917,11 @@ void func_01B0CE38(EffectUpdate *update)
     case 410: {
         CallMsg *m0;
         {
-            u8 *tv1 = (u8 *)0x01B10000;
+            u8 *tv1 = D_01B09EF0;
             register u8 *tv0 __asm__("$2"); /* DEBT(REG): Keep tv0 in $2 to reproduce the original temporary-register allocation. */
             u8 *ta1;
             u8 *ta0;
-            tv0 = (u8 *)0x01B00000;
-            __asm__ volatile("" : "+r"(tv1), "+r"(tv0)); /* DEBT(ORDER): Keep tv1 live in a register at this instruction boundary. */
-            tv1 -= 0x6110;
-            tv0 += 0xAB0;
+            tv0 = D_01B00AB0;
             *(s8 *)(tv1 + 0x14C) = 0;
             ta1 = p70c0 + 0x20;
             __asm__ volatile("" : "+r"(tv1), "+r"(ta1)); /* DEBT(ORDER): Keep tv1 live in a register at this instruction boundary. */
@@ -954,10 +948,8 @@ void func_01B0CE38(EffectUpdate *update)
             tv1 = 0x1000;
             p9230->f24 = f1;
             __asm__ volatile("" : "+r"(m0)); /* DEBT(ORDER): Keep m0 live in a register at this instruction boundary. */
-            pa1 = (u8 *)0x01B00000;
-            __asm__("" : "+r"(pa1)); /* DEBT(ORDER): Keep pa1 live in a register at this instruction boundary. */
+            pa1 = D_01B07100;
             p9230->f28 = 0.0f;
-            pa1 += 0x7100;
             __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `pa1 += 0x7100`. */
             p9230->f20 = 0.0f;
             arg0 = m0;
@@ -1171,10 +1163,8 @@ void func_01B0CE38(EffectUpdate *update)
             register u8 *tv0 __asm__("$2"); /* DEBT(REG): Keep tv0 in $2 to reproduce the original temporary-register allocation. */
             void *arg0;
             f20 = 50.0f;
-            tv0 = (u8 *)0x01B10000;
-            __asm__("" : "+r"(tv0)); /* DEBT(ORDER): Keep tv0 live in a register at this instruction boundary. */
+            tv0 = D_01B08C00;
             arg0 = dst;
-            tv0 -= 0x7400;
             __asm__("" : "+r"(tv0)); /* DEBT(ORDER): Keep tv0 live in a register at this instruction boundary. */
             func_002DD0B0(arg0, tv0 + 0x20);
         }

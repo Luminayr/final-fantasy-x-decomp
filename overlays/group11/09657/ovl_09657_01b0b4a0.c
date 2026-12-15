@@ -132,6 +132,8 @@ extern void func_01B19040(AnimationNodeInit *);
 extern void func_01B19090(AnimationNode **);
 extern void func_01B19198(AnimationNode **);
 extern void func_01B1A098(void *);
+extern u8 D_01B07A70[];
+extern u8 D_01B07410[];
 
 typedef union {
     BlurNodeInit blur;
@@ -514,10 +516,8 @@ retry:
                 register float f048 asm("$f0");
                 register u8 *pos32 asm("$2");
                 register u8 *rot32 asm("$3");
-                obj32 = (u8 *)0x01B00000;
-                asm("" : "+r"(obj32));
+                obj32 = D_01B07A70;
                 m->transform.parent = D_01B00D00;
-                obj32 += 0x7A70;
                 asm("" : "+r"(obj32) : : "$2");
                 c32 = &D_01B00AC0;
                 asm("" : "+r"(obj32) : "r"(c32));
@@ -610,10 +610,9 @@ retry:
                 register float f012 asm("$f1");
                 *(void *volatile *)&m50.transform.object = obj40;
                 asm("" : "+m"(m50) : : "$7");
-                n40 = (u8 *)0x01B00000;
-                asm("" : "+r"(n40), "+m"(m50) :  : "$f0");
+                n40 = D_01B07410;
+                __asm__("" : "+m"(m50) :  : "$f0");
                 m->transform.componentData = c40;
-                n40 += 0x7410;
                 f1 = 1.0f;
                 asm("" : "+f"(f1), "+m"(m50) : : "$2");
                 pos40 = (u8 *)0x01B00000;
