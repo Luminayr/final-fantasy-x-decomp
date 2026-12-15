@@ -38,7 +38,6 @@ void func_01B015A0(Mesh *mesh, Particle *p)
             {
                 float first = vertex->x;
                 /* DEBT(FAKE): MIPS_MFC1 explicitly selects the instruction for bits, divisor. */
-                __asm__ volatile("mfc1 %0, %1" : "=r"(bits) : "f"(divisor));
                 xyz[0][0] = first;
             }
             xyz[0][1] = vertex->y;
@@ -63,7 +62,7 @@ void func_01B015A0(Mesh *mesh, Particle *p)
                              "vmulq.xyz $vf1, $vf1, Q\n"
                              "sqc2     $vf1, 0(%0)"
                              :
-                             : "r"(p->center), "r"(bits)
+                             : "r"(p->center), "r"(divisor)
                              : "memory");
             p->offset[0] = 0;
             p->offset[1] = 0;

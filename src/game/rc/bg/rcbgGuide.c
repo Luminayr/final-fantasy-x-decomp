@@ -256,11 +256,9 @@ void rcbgModelFToS0(void *dst, Vec4 *src, int n, float scale)
     float fv[4];
     int iv[4];
     float inv;
-    int ki;
     int i;
 
     inv = 1.0f / scale;
-    __asm__ volatile("mfc1 %0, %1" : "=r"(ki) : "f"(inv));
     for (i = 0; i < n; i++) {
         __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                          "qmtc2.ni %1, $vf30\n"
@@ -270,7 +268,7 @@ void rcbgModelFToS0(void *dst, Vec4 *src, int n, float scale)
                          "vftoi0.xyzw $vf31, $vf31\n"
                          "sqc2     $vf31, 0(%3)"
                          :
-                         : "r"(src), "r"(ki), "r"(fv), "r"(iv)
+                         : "r"(src), "r"(inv), "r"(fv), "r"(iv)
                          : "memory");
         ((s16 *)dst)[0] = iv[0];
         ((s16 *)dst)[1] = iv[1];

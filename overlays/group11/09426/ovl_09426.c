@@ -367,11 +367,9 @@ void func_01B01228(W3Task *t)
     o->pos[3] = 0;
     VEC3_COPY(q, D_01B01740->vel);
     {
-        int ki;
 
-        __asm__ volatile("mfc1 %0, %1" : "=r"(ki) : "f"(-0.2f));
         __asm__ volatile(".set push\n\t.set noreorder\n\tlqc2 $vf31, 0(%0)\n\tqmtc2.ni %1, $vf30\n\tvmulx.xyz $vf31, $vf31, $vf30x\n\tsqc2 $vf31, 0(%0)\n\t.set pop"
-                         : : "r"(q), "r"(ki) : "memory");
+                         : : "r"(q), "r"(-0.2f) : "memory");
     }
     q[0] += (float)func_002EFD78() * k * c12 - c06;
     q[1] += (float)func_002EFD78() * k * c12 - c06;
