@@ -152,7 +152,11 @@ static __inline__ DrawFrame *draw_frame(DrawFrame *frame)
 
 void func_01B02B28(Visitor *visitor)
 {
-    register u8 *r2_5_1 __asm__("$5");
+    register s32 r_3 __asm__("$3");
+    register s32 r_5 __asm__("$5");
+    register s32 r_6 __asm__("$6");
+    register s32 r_7 __asm__("$7");
+    register s32 r_8 __asm__("$8");
     DrawFrame frame;
     Node *root = visitor->node;
     Node *node;
@@ -214,54 +218,51 @@ void func_01B02B28(Visitor *visitor)
     }
 
     if (node->flags & 8) {
-        register s32 start_i __asm__("$8");
-        register s32 i __asm__("$6");
         s32 zero_cnt;
         s32 width;
         if (D_01B00040 == 0) {
             node->fA4 -= node->fA8;
         }
-        start_i = (s32)(node->fA4 * 256.0f);
-        i = start_i;
-        __asm__("" : "+r"(i));
-        if (i < 0) {
-            i = 0;
+        r_8 = (s32)(node->fA4 * 256.0f);
+        r_6 = r_8;
+        __asm__("" : "+r"(r_6));
+        if (r_6 < 0) {
+            r_6 = 0;
         }
         width = node->ramp_width;
-        for (; i < 256 && i < start_i + width; i++) {
-            u8 *p = node->clut + ((i & 0xE0) << 2);
-            p += D_00373080[i & 0x1F] << 2;
-            p[3] = (u8)(s32)(((float)(i - start_i) / (float)width) * 128.0f);
+        for (; r_6 < 256 && r_6 < r_8 + width; r_6++) {
+            u8 *p = node->clut + ((r_6 & 0xE0) << 2);
+            p += D_00373080[r_6 & 0x1F] << 2;
+            p[3] = (u8)(s32)(((float)(r_6 - r_8) / (float)width) * 128.0f);
         }
         {
-            register s32 j __asm__("$7") = i;
             s32 cond;
-            cond = (j < 256);
+            r_7 = r_6;
+            cond = (r_7 < 256);
             zero_cnt = 0;
             if (cond) {
                 do {
-                    register s32 lo __asm__("$5") = D_00373080[j & 0x1F];
-                    u8 *p = node->clut + ((j & 0xE0) << 2);
-                    r2_5_1 = p + (lo << 2);
-                    __asm__("" : "+r"(r2_5_1));
-                    r2_5_1[3] = 0;
+                    u8 *p;
+                    r_5 = D_00373080[r_7 & 0x1F];
+                    p = node->clut + ((r_7 & 0xE0) << 2);
+                    r_5 = (s32)(p + (r_5 << 2));
+                    __asm__("" : "+r"(r_5));
+                    ((u8 *)r_5)[3] = 0;
                     zero_cnt++;
-                    j++;
-                } while (j < 256);
+                    r_7++;
+                } while (r_7 < 256);
             }
         }
         func_002DA928(node->tex_buf, node->hB0, 4, node->bBC, 0, 0, 16, 16);
         func_002F8660(0);
         func_002DAC50(node->tex_buf, node->clut);
-        {
-            register s32 ok __asm__("$3") = (zero_cnt < 256);
-            if (!ok) {
-                frame.arg3 = node;
-                func_01B03920(&frame.arg3);
-                frame.arg4 = node;
-                func_01B02AE0(&frame.arg4);
-                return;
-            }
+        r_3 = (zero_cnt < 256);
+        if (!r_3) {
+            frame.arg3 = node;
+            func_01B03920(&frame.arg3);
+            frame.arg4 = node;
+            func_01B02AE0(&frame.arg4);
+            return;
         }
     }
 
@@ -309,110 +310,55 @@ void func_01B02B28(Visitor *visitor)
     frame.v130.values[3] = scale;
 
     {
-        register float (*colors)[4] __asm__("$8");
-        register Vec *v120 __asm__("$6");
-        register Vec *v130 __asm__("$7");
-        register unsigned long q58 __asm__("$4");
-        u8 *ctx;
-        float (*dirs)[4];
-        register float f94_r __asm__("$f2");
-        float f98_r;
-        register float ten __asm__("$f3");
-        unsigned long q80_r;
-        void *pl;
-
-        q58 = D_006F2D10;
-        ten = 10.0f;
-        v120 = &frame.v120;
-        f94_r = node->f94;
-        v130 = &frame.v130;
-        __asm__("" : "+r"(v120), "+f"(f94_r), "+r"(v130) : "f"(ten));
-        colors = frame.light_col;
-        __asm__("" : "+r"(colors), "+f"(f94_r), "+r"(node) : "r"(q58));
-        f94_r *= scale;
-        q80_r = *(unsigned long *)&node->q80;
-        pl = *(void**)&node->payload;
-        __asm__ volatile("" : "+r"(pl) : "r"(q80_r));
-        dirs = frame.light_dir;
-        frame.ctx.q58 = q58;
-        ctx = (u8 *)&frame.ctx;
-        f94_r *= ten;
-        __asm__ volatile("" : "+r"(ctx), "+f"(f94_r));
-        frame.ctx.q08 = q80_r;
-        *(void**)&frame.ctx.payload = pl;
-        __asm__ volatile("" : "+r"(v120));
+        u8 *ctx = (u8 *)&frame.ctx;
+        frame.ctx.q08 = node->q80;
+        frame.ctx.payload = node->payload;
+        frame.ctx.q58 = D_006F2D10;
+        frame.ctx.vector30 = &frame.v120;
+        f94 = node->f94 * scale * 10.0f;
+        frame.ctx.f54 = f94;
+        frame.ctx.vector4C = &frame.v130;
+        frame.ctx.light_colors = frame.light_col;
+        frame.ctx.light_directions = frame.light_dir;
+        frame.ctx.matrix = frame.mtx;
+        frame.ctx.f50 = f94 + node->f98 * scale * 10.0f;
         {
-            s32 sz = 0x39F0;
-            __asm__("" : "+r"(v120), "+r"(sz));
-            *(Vec *volatile *)&frame.ctx.vector30 = v120;
-            *(volatile float *)&frame.ctx.f54 = f94_r;
-            *(Vec *volatile *)&frame.ctx.vector4C = v130;
-            *(void *volatile *)&frame.ctx.light_colors = colors;
-            f98_r = *(volatile float *)&node->f98;
-            *(void *volatile *)&frame.ctx.light_directions = dirs;
-            f98_r *= scale;
-            *(void *volatile *)&frame.ctx.matrix = frame.mtx;
-            f98_r *= ten;
-            f94_r += f98_r;
-            frame.ctx.f50 = f94_r;
+            ChrSpr *spr;
+            u8 *nrm_base;
+            ChrTri *tri;
+            register ChrPrim *prim __asm__("$9");
+            ChrTri *next_tri;
+            u_long128 *tbl;
+            u32 init_cnt;
+            u32 mesh_cnt;
+
+            spr = func_002B3888(0x39F0);
 
             {
-                ChrSpr *spr;
-                u8 *nrm_base;
-                register u8 *cur __asm__("$8");
-                ChrTri *tri;
-                register ChrPrim *prim __asm__("$9");
-                ChrTri *next_tri;
-                u_long128 *tbl;
-                u32 init_cnt;
-                u32 mesh_cnt;
-
-                spr = func_002B3888(sz);
-
-            {
-                unsigned long c6 = 6UL;
-                register u_long128 *t __asm__("$8");
-                unsigned long q08;
-                u8 *buf_end;
-                u_long128 q;
-                spr->tex0_reg = c6;
-                __asm__ volatile("");
-                t = D_01B014C0;
-                __asm__("" : "+r"(spr) : "r"(t));
-                r2_5_1 = spr->dma_buf[0];
-                __asm__("" : "+r"(r2_5_1) : : "memory");
-                q08 = frame.ctx.q08;
-                __asm__("" : "+r"(spr) : "r"(q08));
-                buf_end = spr->dma_buf[1];
-                __asm__("" : "+r"(t) : "r"(buf_end));
-                q = *(volatile u_long128 *)t;
-                *(u8 *volatile *)&spr->buf_end = buf_end;
-                t--;
-                *(u8 *volatile *)&spr->cur = r2_5_1;
-                *(volatile u_long128 *)&spr->gif_tag = q;
-                *(volatile unsigned long *)&spr->fog_tex0 = q08;
-                *(volatile unsigned long *)&spr->fog_reg = c6;
-                *(volatile u32 *)&spr->buf_toggle = 0;
-                *(u8 *volatile *)&spr->buf_start = r2_5_1;
-                tbl = t;
-            }
-
-            __asm__("" : "+r"(spr) : : "memory");
-            {
-                register void *scl __asm__("$5") = frame.ctx.vector4C;
-                register void *mtx __asm__("$9") = frame.ctx.matrix;
-                void *col = frame.ctx.vector30;
-                CHR_VU0_INIT_STATE(spr, ctx, tbl, mtx, scl, col);
+                r_8 = (s32)D_01B014C0;
+                spr->tex0_reg = 6UL;
+                spr->buf_toggle = 0;
+                spr->buf_start = spr->dma_buf[0];
+                spr->buf_end = spr->dma_buf[1];
+                spr->cur = spr->dma_buf[0];
+                spr->gif_tag = *(u_long128 *)r_8;
+                r_8 -= 16;
+                spr->fog_tex0 = frame.ctx.q08;
+                spr->fog_reg = 6UL;
+                tbl = (u_long128 *)r_8;
+                r_5 = (s32)frame.ctx.vector4C;
+                prim = (ChrPrim *)frame.ctx.matrix;
+                CHR_VU0_INIT_STATE(spr, ctx, tbl, prim, (void *)r_5, frame.ctx.vector30);
             }
 
             {
-                register ChrPayload *pl __asm__("$7") = frame.ctx.payload;
-                spr->mesh = pl->meshes;
-                init_cnt = (spr->mesh_cnt = pl->mesh_cnt);
+                r_7 = (s32)frame.ctx.payload;
+                spr->mesh = ((ChrPayload *)r_7)->meshes;
+                init_cnt = (spr->mesh_cnt = ((ChrPayload *)r_7)->mesh_cnt);
             }
 
             if (init_cnt != 0) {
-                cur = spr->cur;
+                r_8 = (s32)spr->cur;
                 do {
                     ChrMesh *mesh = spr->mesh;
                     ChrModel *model;
@@ -446,11 +392,10 @@ void func_01B02B28(Visitor *visitor)
                             goto tri_loop_entry;
                             do {
                                 prim = spr->prim;
-                                cur = spr->cur;
+                                r_8 = (s32)spr->cur;
                             tri_loop_entry:
                                 {
                                     u8 *lim = spr->buf_end - 0x10;
-                                    register u8 *vtx_base __asm__("$6");
                                     register u32 i0 __asm__("$24");
                                     register u32 i1 __asm__("$11");
                                     u32 i2;
@@ -463,16 +408,15 @@ void func_01B02B28(Visitor *visitor)
                                     ChrVtx *vp0;
                                     ChrVtx *vp1;
                                     ChrVtx *vp2;
-                                    if ((u32)(lim - cur) < 0x160U) {
+                                    if ((u32)(lim - (u8 *)r_8) < 0x160U) {
                                         u8 *buf_start;
                                         u32 toggle;
                                         u8 *new_buf;
-                                        register u8 *end_adj __asm__("$3");
-                                        *(unsigned long *)cur = 0x8000UL;
+                                        *(unsigned long *)r_8 = 0x8000UL;
                                         next_tri = tri + 1;
                                         buf_start = spr->buf_start;
                                         i0 = tri->i0;
-                                        vtx_base = spr->vtx_base;
+                                        r_6 = (s32)spr->vtx_base;
                                         i1 = tri->i1;
                                         i2 = tri->i2;
                                         u0 = tri->u0;
@@ -483,27 +427,26 @@ void func_01B02B28(Visitor *visitor)
                                         v2 = tri->v2;
                                         while (*(volatile u32 *)0x1000A000 & 0x100) {
                                         }
-                                        __asm__("" : "+r"(buf_start), "+r"(i0), "+r"(i1), "+r"(i2), "+r"(vtx_base) :  : "memory");
-                                        end_adj = buf_start - 0x10;
-                                        __asm__ volatile("" : "+r"(end_adj));
+                                        __asm__("" : "+r"(buf_start), "+r"(i0), "+r"(i1), "+r"(i2), "+r"(r_6) :  : "memory");
+                                        r_3 = (s32)(buf_start - 0x10);
+                                        __asm__ volatile("" : "+r"(r_3));
                                         {
                                             u32 madr = 0x80000000U;
                                             u32 qwc;
                                             u32 c256;
-                                            register u32 c7168 __asm__("$5");
                                             *d_stat = c4;
                                             madr = (u32)buf_start | madr;
-                                            qwc = (u32)(cur - end_adj);
+                                            qwc = (u32)((u8 *)r_8 - (u8 *)r_3);
                                             *d2_madr = madr;
                                             qwc >>= 4;
                                             c256 = 0x100;
                                             *d2_qwc = qwc;
-                                            c7168 = 0x1C00;
-                                            __asm__ volatile("" : "+r"(qwc), "+r"(c256) : "r"(c7168));
+                                            r_5 = 0x1C00;
+                                            __asm__ volatile("" : "+r"(qwc), "+r"(c256) : "r"(r_5));
                                             *d2_chcr = c256;
                                             toggle = spr->buf_toggle + 1;
                                             spr->buf_toggle = toggle;
-                                            new_buf = (u8 *)spr + ((toggle & 1) * c7168 + 0x1E0);
+                                            new_buf = (u8 *)spr + ((toggle & 1) * (u32)r_5 + 0x1E0);
                                         }
                                         spr->cur = new_buf;
                                         spr->buf_start = new_buf;
@@ -511,7 +454,7 @@ void func_01B02B28(Visitor *visitor)
                                     } else {
                                         i0 = tri->i0;
                                         next_tri = tri + 1;
-                                        vtx_base = spr->vtx_base;
+                                        r_6 = (s32)spr->vtx_base;
                                         i1 = tri->i1;
                                         i2 = tri->i2;
                                         u0 = tri->u0;
@@ -524,36 +467,25 @@ void func_01B02B28(Visitor *visitor)
                                     {
                                         register u32 o0 __asm__("$2") = i0 << 4;
                                         register u32 o1 __asm__("$4") = i1 << 4;
-                                        register u32 o2 __asm__("$3");
-                                        float f0;
-                                        register float f1 __asm__("$f1");
-                                        vp0 = (ChrVtx *)(vtx_base + o0);
-                                        vp1 = (ChrVtx *)(vtx_base + o1);
-                                        f0 = vp0->x;
-                                        __asm__("" : "+r"(i2) : "r"(vp1), "f"(f0));
-                                        o2 = i2 << 4;
-                                        vp2 = (ChrVtx *)(vtx_base + o2);
-                                        __asm__("" : "+r"(u0) : "r"(vp2));
-                                        *(volatile u32 *)&spr->st[0].u = u0;
-                                        *(volatile float *)&spr->vtx[0].x = f0;
-                                        *(volatile u32 *)&spr->st[0].v = v0;
-                                        f0 = vp0->y;
-                                        *(volatile u32 *)&spr->st[1].u = u1;
-                                        *(volatile float *)&spr->vtx[0].y = f0;
-                                        *(volatile u32 *)&spr->st[1].v = v1;
-                                        f0 = *(volatile float *)&vp0->z;
-                                        *(volatile u32 *)&spr->st[2].u = u2;
-                                        *(volatile float *)&spr->vtx[0].z = f0;
-                                        *(volatile u32 *)&spr->st[2].v = v2;
-                                        f1 = vp1->x;
-                                        *(ChrVtx *volatile *)&spr->vp2_save = vp2;
-                                        spr->vtx[1].x = f1;
+                                        r_3 = (s32)(i2 << 4);
+                                        vp0 = (ChrVtx *)((u8 *)r_6 + o0);
+                                        vp1 = (ChrVtx *)((u8 *)r_6 + o1);
+                                        vp2 = (ChrVtx *)((u8 *)r_6 + (u32)r_3);
+                                        spr->st[0].u = u0;
+                                        spr->st[0].v = v0;
+                                        spr->st[1].u = u1;
+                                        spr->st[1].v = v1;
+                                        spr->st[2].u = u2;
+                                        spr->st[2].v = v2;
+                                        spr->vtx[0].x = vp0->x;
+                                        spr->vtx[0].y = vp0->y;
+                                        spr->vtx[0].z = vp0->z;
+                                        spr->vp2_save = vp2;
+                                        spr->vtx[1].x = vp1->x;
                                         spr->vtx[1].y = vp1->y;
-                                        f1 = vp1->z;
-                                        spr->vtx[1].z = f1;
+                                        spr->vtx[1].z = vp1->z;
                                         spr->vtx[2].x = vp2->x;
-                                        f1 = vp2->y;
-                                        spr->vtx[2].y = f1;
+                                        spr->vtx[2].y = vp2->y;
                                         spr->vtx[2].z = vp2->z;
                                     }
                                     spr->tex0 = ((unsigned long)prim->tex0_hi << 32) | (unsigned long)prim->tex0_lo;
@@ -566,7 +498,7 @@ void func_01B02B28(Visitor *visitor)
                                     tri_cnt = tc;
                                 }
                             } while ((tri_cnt << 16) > 0);
-                            cur = spr->cur;
+                            r_8 = (s32)spr->cur;
                         }
                         spr->prim = (ChrPrim *)tri;
                     } while (((ChrPrim *)tri)->type != -1);
@@ -578,20 +510,19 @@ void func_01B02B28(Visitor *visitor)
                     }
                 } while (mesh_cnt != 0);
             } else {
-                cur = spr->cur;
+                r_8 = (s32)spr->cur;
             }
 
         flush_cur_live:
             {
                 u8 *buf_start = spr->buf_start;
-                if (cur != buf_start) {
-                    register u8 *end_adj __asm__("$6");
-                    *(unsigned long *)cur = 0x8000UL;
+                if ((u8 *)r_8 != buf_start) {
+                    *(unsigned long *)r_8 = 0x8000UL;
                     while (*(volatile u32 *)0x1000A000 & 0x100) {
                     }
                     __asm__("" : "+r"(buf_start) : : "memory");
-                    end_adj = buf_start - 0x10;
-                    __asm__("" : "+r"(end_adj));
+                    r_6 = (s32)(buf_start - 0x10);
+                    __asm__("" : "+r"(r_6));
                     {
                         u32 v_stat = 4;
                         volatile u32 *r_madr = (volatile u32 *)0x1000A010;
@@ -599,14 +530,13 @@ void func_01B02B28(Visitor *visitor)
                         *((volatile u32 *)0x1000E010) = v_stat;
                         *r_madr = v_madr;
                     }
-                    *(volatile u32 *)0x1000A020 = (u32)(cur - end_adj) >> 4;
+                    *(volatile u32 *)0x1000A020 = (u32)((u8 *)r_8 - (u8 *)r_6) >> 4;
                     *(volatile u32 *)0x1000A000 = 0x100;
                     while (*(volatile u32 *)0x1000A000 & 0x100) {
                     }
                 }
             }
             func_002B39C0(sizeof(ChrSpr));
-            }
         }
     }
 }
