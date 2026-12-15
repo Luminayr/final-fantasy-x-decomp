@@ -186,40 +186,40 @@ extern Chr *TkCh_Allocate(int id);
 extern void TkCh_BindToElem(int a, Chr *b, Chr *c, int d, int e);
 
 s32 func_00127260(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
-    int v22 = AtelPopStackInteger(a, ctx);
-    int v21 = AtelPopStackInteger(a, ctx);
-    u32 v20 = AtelPopStackInteger(a, ctx);
-    Chr *tmp;
-    ActorAttachment *pchr;
-    ActorAttachment *pval;
+    int elementId = AtelPopStackInteger(a, ctx);
+    int modelId = AtelPopStackInteger(a, ctx);
+    u32 slot = AtelPopStackInteger(a, ctx);
+    Chr *character;
+    ActorAttachment *characterEntry;
+    ActorAttachment *elementEntry;
 
-    AtelPushStackInteger(a, ctx, v20);
+    AtelPushStackInteger(a, ctx, slot);
     func_00126D68(a, op, ctx);
     if (a->ptr9C == 0) {
         return 0;
     }
-    if (v21 == 0) {
+    if (modelId == 0) {
         return 0;
     }
-    tmp = TkCh_Allocate(v21);
+    character = TkCh_Allocate(modelId);
     {
-        ActorAttachment *chr_arr = a->attachments.entries;
-        ActorAttachment *val_arr = a->attachments.entries + 2;
-        pchr = &chr_arr[v20];
-        pval = &val_arr[v20];
-        pchr->character = tmp;
-        pval->value = v22;
+        ActorAttachment *characters = a->attachments.bindings.entries;
+        ActorAttachment *elements = a->attachments.bindings.entries + 2;
+        characterEntry = &characters[slot];
+        elementEntry = &elements[slot];
+        characterEntry->character = character;
+        elementEntry->value = elementId;
     }
-    CALL_Ch_SoundSetId_U8(pchr->character, 0xF);
-    if (pchr->character != 0) {
-        TkCh_BindToElem(a->hA8, pchr->character, a->ptr9C, pval->value, v20);
-        Ch_SetGravMode(pchr->character, 0);
-        Ch_EnMapID(pchr->character, 0);
-        func_001108B8(pchr->character, 0);
-        Ch_EnClip(pchr->character, a->clipFlags[v20].enabled);
-        Ch_Vu1SetClipmode(pchr->character, a->clipFlags[v20].mode);
-        a->hB14 |= 1 << v20;
-        a->hB04[v20] = v21;
+    CALL_Ch_SoundSetId_U8(characterEntry->character, 0xF);
+    if (characterEntry->character != 0) {
+        TkCh_BindToElem(a->hA8, characterEntry->character, a->ptr9C, elementEntry->value, slot);
+        Ch_SetGravMode(characterEntry->character, 0);
+        Ch_EnMapID(characterEntry->character, 0);
+        func_001108B8(characterEntry->character, 0);
+        Ch_EnClip(characterEntry->character, a->attachments.clipFlags[slot].enabled);
+        Ch_Vu1SetClipmode(characterEntry->character, a->attachments.clipFlags[slot].mode);
+        a->attachmentMask |= 1 << slot;
+        a->attachments.modelIds[slot] = modelId;
     }
     return 1;
 }

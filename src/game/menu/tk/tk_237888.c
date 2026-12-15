@@ -1,7 +1,4 @@
 /* tu_263 0x237888-0x23a450: low; ~Tk (config/tu_map.tsv) */
-#define func_0023A298 _hdr_func_0023A298
-#define func_00238718 _hdr_func_00238718
-#define func_00238C48 _hdr_func_00238C48
 #include "common.h"
 #include "ffx/r5.h"
 #include "ffx/w7.h"
@@ -12,9 +9,6 @@
 #include "ffx/menu_transition.h"
 #include "ffx/s6.h"
 #include "ffx/u3.h"
-#undef func_00238718
-#undef func_00238C48
-#undef func_0023A298
 
 void func_00237888(void)
 {

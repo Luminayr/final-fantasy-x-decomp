@@ -1,5 +1,4 @@
 /* tu_253 0x228b08-0x22b9f8: medium; ~Tk (config/tu_map.tsv) */
-#define func_0022B598 _hdr_func_0022B598
 #include "common.h"
 #include "ffx/r5.h"
 #include "ffx/q5.h"
@@ -8,7 +7,6 @@
 #include "ffx/u3.h"
 #include "ffx/u4.h"
 #include "ffx/v5.h"
-#undef func_0022B598
 
 Task *func_0022ADB0(void);
 

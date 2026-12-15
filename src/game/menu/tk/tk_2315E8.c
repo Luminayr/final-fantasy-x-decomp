@@ -1,6 +1,4 @@
 /* tu_257 0x2315e8-0x232c88: medium; ~Tk (config/tu_map.tsv) */
-#define func_00232180 _hdr_func_00232180
-#define D_00693D64 _hdr_D_00693D64
 #include "common.h"
 #include "ffx/r5.h"
 #include "ffx/w7.h"
@@ -9,10 +7,7 @@
 #include "ffx/v5.h"
 #include "ffx/s5.h"
 #include "ffx/u3.h"
-#undef func_00232180
-#undef D_00693D64
 
-extern int D_00693D64;
 
 void func_002315E8(void)
 {

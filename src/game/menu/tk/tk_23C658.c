@@ -1,5 +1,4 @@
 /* tu_265 0x23c658-0x23cbd0: medium; ~TOClearMessageWindowForMenu (config/tu_map.tsv) */
-#define TkMenuSetDummyControlerFlag _hdr_TkMenuSetDummyControlerFlag
 #include "common.h"
 #include "ffx/menu_transition.h"
 #include "ffx/r5.h"
@@ -8,7 +7,6 @@
 #include "ffx/s5.h"
 #include "ffx/u4.h"
 #include "ffx/v5.h"
-#undef TkMenuSetDummyControlerFlag
 
 void TkMenuSetDummyControlerFlag(int a);
 

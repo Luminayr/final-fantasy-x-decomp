@@ -1164,7 +1164,7 @@ void func_0014B0B0(Actor *actor, s32 index)
 
     /* DEBT(ORDER): calculate the slot displacement before resolving its base. */
     offset = index * sizeof(Chr *);
-    base = actor->attachments.parts.characters;
+    base = actor->attachments.bindings.parts.characters;
     /* DEBT(CAST): byte displacement; indexing base[index] schedules the address add differently. */
     entry = (Chr **)((u8 *)base + offset);
     chr = *entry;
@@ -1178,7 +1178,7 @@ void func_0014B0B0(Actor *actor, s32 index)
             graphicCharacterInstanceSetMeshSegmentAlpha(attached, 1, 0);
         }
     }
-    actor->hB14 &= ~(1 << index);
+    actor->attachmentMask &= ~(1 << index);
 }
 
 void func_0014B150(s32 a, s32 b, s32 c, s32 d)

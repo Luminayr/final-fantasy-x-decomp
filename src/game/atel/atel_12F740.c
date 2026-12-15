@@ -398,13 +398,13 @@ void func_00130400(Actor *a, AtelOpState *st, ScriptCtx *ctx)
     s32 win;
     s32 text;
 
-    u32 *ctrl;
+    EvGameState *ctrl;
 
     wpn = 0;
     SndSepPlaySimple(0x80000026);
-    ctrl = (u32 *)AtelGetCurCtrlWork();
+    ctrl = AtelGetCurCtrlWork();
     buf[1] = 0;
-    *ctrl |= 0x04000000;
+    ctrl->flags.w |= 0x04000000;
     box_id = AtelPopStackInteger(a, ctx);
     win = AtelPopStackInteger(a, ctx);
     func_001DD578(box_id);
@@ -1866,12 +1866,12 @@ int func_00133280(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     if (x != 0) {
         x = 1;
     }
-    if (a->attachments.parts.characters[i] != 0) {
-        if ((a->hB14 >> i) & 1) {
-            Ch_EnClip(a->attachments.parts.characters[i], x);
+    if (a->attachments.bindings.parts.characters[i] != 0) {
+        if ((a->attachmentMask >> i) & 1) {
+            Ch_EnClip(a->attachments.bindings.parts.characters[i], x);
         }
     }
-    a->clipFlags[i].enabled = x;
+    a->attachments.clipFlags[i].enabled = x;
     return x;
 }
 
@@ -1882,12 +1882,12 @@ int func_00133328(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     if (x != 0) {
         x = 1;
     }
-    if (a->attachments.parts.characters[i] != 0) {
-        if ((a->hB14 >> i) & 1) {
-            Ch_Vu1SetClipmode(a->attachments.parts.characters[i], x);
+    if (a->attachments.bindings.parts.characters[i] != 0) {
+        if ((a->attachmentMask >> i) & 1) {
+            Ch_Vu1SetClipmode(a->attachments.bindings.parts.characters[i], x);
         }
     }
-    a->clipFlags[i].mode = x;
+    a->attachments.clipFlags[i].mode = x;
     return x;
 }
 

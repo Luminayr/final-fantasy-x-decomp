@@ -1,5 +1,4 @@
 /* tu_255 0x22ce70-0x22fb30: high; ~Tk (config/tu_map.tsv) */
-#define func_0022F720 _hdr_func_0022F720
 #include "common.h"
 #include "ffx/r5.h"
 #include "ffx/q5.h"
@@ -8,7 +7,6 @@
 #include "ffx/menu_transition.h"
 #include "ffx/u3.h"
 #include "ffx/v5.h"
-#undef func_0022F720
 
 void func_0022CE70(void)
 {

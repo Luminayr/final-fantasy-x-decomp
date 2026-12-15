@@ -126,7 +126,7 @@ void func_002040F8(int i);
 void func_00206860(int r, int c, int v);
 void func_00206888(int r, int c, MenuMacroValue v);
 int TkBtlEndGetText(int a);
-extern s32 D_003257A8;
+extern u8 *D_003257A8;
 
 /* icon tables copied to the stack by func_00219688 */
 extern V4Rect4 D_00570E38;

@@ -1,7 +1,5 @@
 /* tu_272 0x249928-0x24b828: low; ~Tk (config/tu_map.tsv) */
-#define D_0069BCE4 _hdr_D_0069BCE4
 #define SndSepPlaySimple _hdr_SndSepPlaySimple
-#define TkMenuGetCurrentPlayer _hdr_TkMenuGetCurrentPlayer
 #include "common.h"
 #include "ffx/menu_packet.h"
 #include "ffx/menu_transition.h"
@@ -12,10 +10,7 @@
 #include "ffx/u4.h"
 #include "ffx/r5.h"
 #include "ffx/v5.h"
-#undef D_0069BCE4
 #undef SndSepPlaySimple
-#undef TkMenuGetCurrentPlayer
-extern s16 D_0069BCE4;
 int SndSepPlaySimple(u32 id);
 void func_00241FB0(int a);
 int TkMenuGetCurrentPlayer(void);

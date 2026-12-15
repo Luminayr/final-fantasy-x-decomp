@@ -1354,6 +1354,20 @@ typedef union ActorAttachment {
     int value;
 } ActorAttachment;
 
+/* The menu uses the two attachment slots for weapon and armor. Script
+ * accessors also address the character and binding arrays as four words. */
+typedef struct ActorAttachments {
+    union {
+        ActorAttachment entries[4];
+        struct {
+            Chr *characters[2];
+            int elementIds[2];
+        } parts;
+    } bindings;
+    u16 modelIds[2];
+    ActorClipFlags clipFlags[2];
+} ActorAttachments;
+
 enum { ATEL_INT_REGS = 4, ATEL_FLOAT_REGS = 10 };
 
 typedef struct Actor {
@@ -1437,17 +1451,9 @@ typedef struct Actor {
     /* 0xAC8 */ u8 padAC8[0xAE0 - 0xAC8];
     /* 0xAE0 */ int arrAE0[4]; /* DEBT(TYPE): length guessed from next member */
     /* 0xAF0 */ int wAF0;
-    /* 0xAF4 */ union {
-        ActorAttachment entries[4];
-        struct {
-            Chr *characters[2];
-            int values[2];
-        } parts;
-    } attachments;
-    /* 0xB04 */ u16 hB04[2]; /* data ids of chrAF4[] */
-    /* 0xB08 */ ActorClipFlags clipFlags[2];
+    /* 0xAF4 */ ActorAttachments attachments;
     /* 0xB10 */ s32 wB10;
-    /* 0xB14 */ u16 hB14;
+    /* 0xB14 */ u16 attachmentMask;
     /* 0xB16 */ s16 hB16;
     /* 0xB18 */ struct ActorFp { u16 id; u16 h2; float x, y, z; } fp[4]; /* particles bound by AtelBindFp; id bit 15 = position set */
 } Actor;

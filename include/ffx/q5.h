@@ -471,9 +471,9 @@ extern Rec12 D_0068F740[];
 
 extern s32 D_0068F8C0;
 
-extern s32 D_003257B0;
+extern u8 *D_003257B0;
 
-extern s32 D_003257AC;
+extern u8 *D_003257AC;
 
 extern s16 D_00693310;
 

@@ -127,7 +127,7 @@ extern u8 D_00574D88[];
 extern u8 D_00574DA8[];
 extern u8 D_00703FFB;
 
-extern u16 D_0069BCE4;
+extern s16 D_0069BCE4;
 
 void func_00262B28(ChrWork *w); /* a ChrWork f34 callback */
 

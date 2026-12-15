@@ -173,7 +173,7 @@ int AtelGetEventElemHandleFromID(int id, int i)
 int AtelGetEventElemStatus(int id, int bit)
 {
     EvGameState *saved = AtelChangeCurrentCtrl(0);
-    int status = AtelGetBasicWork(id)->hB14 & (1 << bit);
+    int status = AtelGetBasicWork(id)->attachmentMask & (1 << bit);
 
     AtelSetCurrentCtrl(saved);
     if (status == 0) {
@@ -191,11 +191,11 @@ void AtelSetEventElemStatus(int id, int bit, int on)
     saved = AtelChangeCurrentCtrl(0);
     actor = AtelGetBasicWork(id);
     if (on != 0) {
-        flags = actor->hB14 | (1 << bit);
+        flags = actor->attachmentMask | (1 << bit);
     } else {
-        flags = actor->hB14 & ~(1 << bit);
+        flags = actor->attachmentMask & ~(1 << bit);
     }
-    actor->hB14 = flags;
+    actor->attachmentMask = flags;
     AtelSetCurrentCtrl(saved);
 }
 
@@ -224,7 +224,7 @@ void AtelSetEventElemPosFromID(int id, int index, int value)
     Actor *actor;
     saved = AtelChangeCurrentCtrl(0);
     actor = AtelGetBasicWork(id);
-    actor->attachments.parts.values[index] = value;
+    actor->attachments.bindings.parts.elementIds[index] = value;
     AtelSetCurrentCtrl(saved);
 }
 
@@ -233,7 +233,7 @@ u16 func_00148D78(s32 arg0, s32 arg1) {
     u16 temp_17;
 
     temp_17_2 = AtelChangeCurrentCtrl(0);
-    temp_17 = (((struct { u8 _pad[0xB04]; u16 a[1]; } *)(AtelGetBasicWork(arg0)))->a[arg1]);
+    temp_17 = AtelGetBasicWork(arg0)->attachments.modelIds[arg1];
     AtelSetCurrentCtrl(temp_17_2);
     return temp_17;
 }
@@ -242,7 +242,7 @@ void AtelSetEventElemCharIDFromID(int id, int idx, int val)
 {
     EvGameState *old = AtelChangeCurrentCtrl(0);
 
-    AtelGetBasicWork(id)->hB04[idx] = val;
+    AtelGetBasicWork(id)->attachments.modelIds[idx] = val;
     AtelSetCurrentCtrl(old);
 }
 

@@ -412,14 +412,14 @@ void AtelInitBasicWork(AtelBasicInitInfo *arg, int clearMyWork)
         break;
     case 1:
         for (i = 0; i < 2; i++) {
-            a->attachments.parts.characters[i] = 0;
-            a->attachments.parts.values[i] = 0;
-            a->hB04[i] = 0;
-            a->clipFlags[i].enabled = 1;
-            a->clipFlags[i].mode = 0;
-            a->clipFlags[i].rest = 0;
+            a->attachments.bindings.parts.characters[i] = 0;
+            a->attachments.bindings.parts.elementIds[i] = 0;
+            a->attachments.modelIds[i] = 0;
+            a->attachments.clipFlags[i].enabled = 1;
+            a->attachments.clipFlags[i].mode = 0;
+            a->attachments.clipFlags[i].rest = 0;
         }
-        a->hB14 = 0;
+        a->attachmentMask = 0;
         a->flags34.bits.b7 = 1;
         for (i = 0; i < 4; i++) {
             a->fp[i].x = 0;

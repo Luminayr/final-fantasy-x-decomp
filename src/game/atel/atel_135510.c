@@ -110,10 +110,10 @@ int func_00135850(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     if (x != 0) {
         x = 1;
     }
-    if ((a->hB14 >> i) & 1) {
-        if (a->hB04[i] != 0xFF) {
-            if (a->attachments.parts.characters[i] != 0) {
-                graphicLevelGetNameHash(a->attachments.parts.characters[i], x);
+    if ((a->attachmentMask >> i) & 1) {
+        if (a->attachments.modelIds[i] != 0xFF) {
+            if (a->attachments.bindings.parts.characters[i] != 0) {
+                graphicLevelGetNameHash(a->attachments.bindings.parts.characters[i], x);
             }
         }
     }

@@ -7,7 +7,7 @@
 
 int MsVoiceStatus(void);
 
-extern s32 D_003257A4;
+extern u8 *D_003257A4;
 extern u8 D_00693B88[];
 
 /* 24-byte layout record copied by func_00229CE8 (2-byte aligned: copied with ldl/ldr). DEBT(NAME): guessed */

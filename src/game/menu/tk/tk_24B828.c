@@ -1,7 +1,4 @@
 /* tu_273 0x24b828-0x250d00: low; ~Tk (config/tu_map.tsv) */
-#define TkMenuGetArmor _hdr_TkMenuGetArmor
-#define TkMenuGetWeapon _hdr_TkMenuGetWeapon
-#define func_002346D8 _hdr_func_002346D8
 #include "common.h"
 #include "ffx/r5.h"
 #include "ffx/w7.h"
@@ -13,9 +10,6 @@
 #include "ffx/w8.h"
 #include "ffx/r6.h"
 #include "ffx/s6.h"
-#undef func_002346D8
-#undef TkMenuGetWeapon
-#undef TkMenuGetArmor
 Task *func_002346D8(int a, int b);
 int TkMenuGetArmor(int idx);
 u8 TkMenuGetPlayerFromIndex(int i); /* also in t6.h, which conflicts with s5.h here */

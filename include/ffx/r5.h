@@ -67,7 +67,7 @@ extern char D_00326EF0[];
 extern int D_00693FF4;
 extern s16 D_00693A74;
 extern s16 D_00693A76;
-extern u16 D_0069BCE4;
+extern s16 D_0069BCE4;
 int func_002381F0(SaveEquipment *w);
 extern int TODapsPrintf();
 void TODapsSetPos(int x, int y);
@@ -144,7 +144,7 @@ extern void func_0023BD68(Task *window);
 extern void func_00243800(Task *window);
 extern void func_00243880(Task *window);
 
-extern u16 D_00693D64;
+extern int D_00693D64;
 extern u16 D_00693FF0;
 extern u16 D_00694114;
 extern Task *D_0069BB88;

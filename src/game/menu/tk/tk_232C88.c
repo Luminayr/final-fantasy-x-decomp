@@ -1,6 +1,5 @@
 /* tu_258 0x232c88-0x234910: low; ~Tk (config/tu_map.tsv) */
 #define func_00225E70 _hdr_func_00225E70
-#define func_002346D8 _hdr_func_002346D8
 #include "common.h"
 #include "ffx/r5.h"
 #include "ffx/w7.h"
@@ -9,7 +8,6 @@
 #include "ffx/u4.h"
 #include "ffx/v5.h"
 #undef func_00225E70
-#undef func_002346D8
 
 extern U4Id4 D_00325BA8;
 extern U4Id4 D_00325BB0;

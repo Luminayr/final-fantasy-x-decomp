@@ -1,10 +1,4 @@
 /* tu_254 0x22b9f8-0x22ce70: high; ~Tk (config/tu_map.tsv) */
-#define MsGetSaveWeapon _hdr_MsGetSaveWeapon
-#define func_0022BA70 _hdr_func_0022BA70
-#define func_0022BC18 _hdr_func_0022BC18
-#define TkMenuGetArmor _hdr_TkMenuGetArmor
-#define TkMenuGetWeapon _hdr_TkMenuGetWeapon
-#define TkMenuMainActiveMenu _hdr_TkMenuMainActiveMenu
 #include "common.h"
 #include "ffx/r5.h"
 #include "ffx/q5.h"
@@ -13,33 +7,10 @@
 #include "ffx/u3.h"
 #include "ffx/u4.h"
 #include "ffx/v5.h"
-#undef MsGetSaveWeapon
-#undef func_0022BA70
-#undef func_0022BC18
-#undef TkMenuGetArmor
-#undef TkMenuGetWeapon
-#undef TkMenuMainActiveMenu
 
-typedef struct {
-    u16 h0;
-    u8 b2;
-    u8 b3;
-    u8 b4;
-    u8 b5;
-    u8 b6;
-    u8 pad7[4];
-    u8 bB;
-    u16 fC;
-    u16 fE[4];
-} WeaponRec;
-
-WeaponRec *MsGetSaveWeapon(int a0, s32 *buf);
 void func_00226800(int id, int x, int y, int a);
 void func_002269B0(int id, int x, int y, int a);
 void func_002274A0(int a, int b, int c, int d);
-void func_0022BC18(Task *t, int x, int y, int i, int b);
-int TkMenuGetArmor(int idx);
-int TkMenuGetWeapon(int idx);
 extern s32 D_00693B30[];
 extern s32 D_00693B50[];
 extern s32 D_00693AA4;
@@ -63,7 +34,7 @@ void func_0022BAA0(void)
 {
     s32 buf;
     int i;
-    WeaponRec *w;
+    SaveEquipment *w;
     int x;
     int y;
 
@@ -72,14 +43,14 @@ void func_0022BAA0(void)
         w = MsGetSaveWeapon(D_00693AC0, &buf);
         x = D_00693AE0[0];
         y = D_00693AE0[1];
-        for (; i < w->bB; i++, y += 0x20) {
+        for (; i < w->slots; i++, y += 0x20) {
             func_00226D88(x, y, 0x10);
             func_00226E10(x + D_00325878[0] + 0x58, y + D_00325878[1], 0xD7);
         }
         x = D_00693AE0[0];
         y = D_00693AE0[1];
         for (i = 0; i < 4; i++, y += 0x20) {
-            int id = w->fE[i];
+            int id = w->abilities[i];
 
             if (id != 0 && id != 0xFF) {
                 func_00226800(id, x, y, 0);
@@ -241,7 +212,7 @@ again:
         if (D_00693B70 < total) {
             Actor *w = AtelGetBasicWork(D_00693B70);
             int id = func_0013B068(w);
-            register int ok __asm__("$5") = 0;
+            register int ok __asm__("$5") = 0; /* DEBT(REG): keep the eligibility flag in a1 and actor ID in a0. */
             if (w->stateAA == 1 && w->ptr9C != 0) {
                 ok = (u32)id < 7;
             }
@@ -264,15 +235,15 @@ again:
     case 3: {
         Actor *w = AtelGetBasicWork(D_00693B70);
         int id = func_0013B068(w);
-        if (w->hB14 & 1) {
+        if (w->attachmentMask & 1) {
             if (D_00693AF0[id] != TkMenuGetWeapon(id)) {
-                if (w->attachments.parts.characters[0] != 0) {
-                    TkCh_Dispose(w->attachments.parts.characters[0]);
+                if (w->attachments.bindings.parts.characters[0] != 0) {
+                    TkCh_Dispose(w->attachments.bindings.parts.characters[0]);
                 }
-                ChN_DataDispose(w->hB04[0], 0);
-                w->attachments.parts.characters[0] = 0;
-                w->hB04[0] = MsGetSaveChrWeaponModel(id);
-                Ch_DataRead(w->hB04[0]);
+                ChN_DataDispose(w->attachments.modelIds[0], 0);
+                w->attachments.bindings.parts.characters[0] = 0;
+                w->attachments.modelIds[0] = MsGetSaveChrWeaponModel(id);
+                Ch_DataRead(w->attachments.modelIds[0]);
                 *stp = 4;
                 goto case_4;
             }
@@ -285,7 +256,7 @@ again:
     case 4:
     case_4: {
         Actor *w = AtelGetBasicWork(D_00693B70);
-        if (Ch_DataReadSync(w->hB04[0]) == 1) {
+        if (Ch_DataReadSync(w->attachments.modelIds[0]) == 1) {
             break;
         }
         st = 5;
@@ -293,30 +264,30 @@ again:
     }
     case 5: {
         Actor *w = AtelGetBasicWork(D_00693B70);
-        Chr *ch = TkCh_Allocate(w->hB04[0]);
-        w->attachments.parts.characters[0] = ch;
+        Chr *ch = TkCh_Allocate(w->attachments.modelIds[0]);
+        w->attachments.bindings.parts.characters[0] = ch;
         Ch_SoundSetId(ch, 0xF);
-        TkCh_BindToElem(w->hA8, w->attachments.parts.characters[0], w->ptr9C, w->attachments.parts.values[0], 0);
-        Ch_EnClip(w->attachments.parts.characters[0], w->clipFlags[0].enabled);
-        Ch_Vu1SetClipmode(w->attachments.parts.characters[0], w->clipFlags[0].mode);
+        TkCh_BindToElem(w->hA8, w->attachments.bindings.parts.characters[0], w->ptr9C, w->attachments.bindings.parts.elementIds[0], 0);
+        Ch_EnClip(w->attachments.bindings.parts.characters[0], w->attachments.clipFlags[0].enabled);
+        Ch_Vu1SetClipmode(w->attachments.bindings.parts.characters[0], w->attachments.clipFlags[0].mode);
         st = 6;
         goto again;
     }
     case 6: {
         Actor *w = AtelGetBasicWork(D_00693B70);
         int id = func_0013B068(w);
-        if (w->hB14 & 2) {
+        if (w->attachmentMask & 2) {
             if (D_00693B10[id] != TkMenuGetArmor(id)) {
-                if (w->attachments.parts.characters[1] != 0) {
-                    TkCh_Dispose(w->attachments.parts.characters[1]);
+                if (w->attachments.bindings.parts.characters[1] != 0) {
+                    TkCh_Dispose(w->attachments.bindings.parts.characters[1]);
                 }
-                if (w->hB04[1] != 0) {
-                    ChN_DataDispose(w->hB04[1], 0);
+                if (w->attachments.modelIds[1] != 0) {
+                    ChN_DataDispose(w->attachments.modelIds[1], 0);
                 }
-                w->attachments.parts.characters[1] = 0;
-                w->hB04[1] = MsGetSaveChrArmorModel(id);
-                if (w->hB04[1] != 0) {
-                    Ch_DataRead(w->hB04[1]);
+                w->attachments.bindings.parts.characters[1] = 0;
+                w->attachments.modelIds[1] = MsGetSaveChrArmorModel(id);
+                if (w->attachments.modelIds[1] != 0) {
+                    Ch_DataRead(w->attachments.modelIds[1]);
                     *stp = 7;
                     break;
                 }
@@ -331,7 +302,7 @@ again:
     }
     case 7: {
         Actor *w = AtelGetBasicWork(D_00693B70);
-        if (Ch_DataReadSync(w->hB04[1]) == 1) {
+        if (Ch_DataReadSync(w->attachments.modelIds[1]) == 1) {
             break;
         }
         st = 8;
@@ -339,12 +310,12 @@ again:
     }
     case 8: {
         Actor *w = AtelGetBasicWork(D_00693B70);
-        Chr *ch = TkCh_Allocate(w->hB04[1]);
-        w->attachments.parts.characters[1] = ch;
+        Chr *ch = TkCh_Allocate(w->attachments.modelIds[1]);
+        w->attachments.bindings.parts.characters[1] = ch;
         Ch_SoundSetId(ch, 0xF);
-        TkCh_BindToElem(w->hA8, w->attachments.parts.characters[1], w->ptr9C, w->attachments.parts.values[1], 1);
-        Ch_EnClip(w->attachments.parts.characters[1], w->clipFlags[1].enabled);
-        Ch_Vu1SetClipmode(w->attachments.parts.characters[1], w->clipFlags[1].mode);
+        TkCh_BindToElem(w->hA8, w->attachments.bindings.parts.characters[1], w->ptr9C, w->attachments.bindings.parts.elementIds[1], 1);
+        Ch_EnClip(w->attachments.bindings.parts.characters[1], w->attachments.clipFlags[1].enabled);
+        Ch_Vu1SetClipmode(w->attachments.bindings.parts.characters[1], w->attachments.clipFlags[1].mode);
         st = 9;
         goto again;
     }
@@ -376,7 +347,6 @@ Task *TOMenuGetYesNoWindow(void);
 void TOMenuCloseYesNoWindow(void);
 void TkMsSetSaveParamAll(void);
 void TkMenuMainSleepMenu(int);
-int TkMenuMainActiveMenu(int, int);
 
 void TkMenuCtrlEquip(Task *t)
 {
@@ -521,7 +491,7 @@ again:
         }
         break;
     case 20: {
-        register int chr __asm__("$19") = TkMenuGetCurrentPlayer();
+        register int chr __asm__("$19") = TkMenuGetCurrentPlayer(); /* DEBT(REG): preserve the player index in s3 across menu calls. */
         int type;
         int item;
         int flag;
@@ -649,7 +619,6 @@ again:
     }
 }
 
-/* DEBT(CAST): integer-width views follow the existing shared interfaces. */
 void func_0022CC20(void)
 {
     func_002492F0();
@@ -657,8 +626,8 @@ void func_0022CC20(void)
     func_00225A38();
     func_00225920();
     CALL_func_0022A768_INT(0, 0, TkMenuGetCurrentPlayer(), 0, &D_003258C8, &D_003258CC, &D_003258D0, &D_003258D4, D_00693AA0);
-    func_00226210((s32) D_00693AC8[0], (s32) D_00693AC8[1], 6);
-    func_00226210((s32) D_00693AD8[0], (s32) D_00693AD8[1], 7);
+    func_00226210(D_00693AC8[0], D_00693AC8[1], 6);
+    func_00226210(D_00693AD8[0], D_00693AD8[1], 7);
     CALL_func_0022BBC8_INT();
     func_0022BAA0();
     func_00225B00();

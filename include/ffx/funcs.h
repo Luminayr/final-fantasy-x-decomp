@@ -2892,7 +2892,7 @@ void func_0022B9F8(void);
 void func_0022CE70(void);
 void func_0022FB30(void);
 void TkMn2DrawSelItemsHelp(Task *t);
-void func_0022FCE0(void *a);
+void func_0022FCE0(Task *a);
 void func_002315E8(void);
 Pt16 *func_00232D30(void);
 FlagRec *func_00235320(int a0);
@@ -2917,7 +2917,7 @@ int TkMenuGetCurrentPlayerPos(void);
 /* Callees below are partly INCLUDE_ASM. For those, argument count, void/int return and pointer-vs-int were read from the disassembly; widths stay `int` (narrowing parameters to u8/u16 changes caller codegen, tested). Prototypes that still disagree with the asm carry their own DEBT(TYPE). */
 int func_00242C58(int id);
 int func_00242D00(int a);
-int func_00243088(); /* callee asm reads no argument register but C callers pass arguments: c_244608.c:56 pass 0 */
+void func_00243088(int mode);
 void TkMenuMainRemoveMenu(int a);
 void TkMenuMainSleepMenu(int a);
 int TkMenuMainActiveMenu(int a, int b);

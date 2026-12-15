@@ -210,11 +210,11 @@ void func_00145EC0(Actor *a, int v)
     int i;
 
     for (i = 0; i < 2; i++) {
-        if ((a->hB14 >> i) & 1) {
-            if (a->hB04[i] != 0xFF) {
-                if (a->attachments.parts.characters[i]) {
-                    graphicLevelGetNameHash(a->attachments.parts.characters[i], v);
-                    func_001108B8(a->attachments.parts.characters[i], 0);
+        if ((a->attachmentMask >> i) & 1) {
+            if (a->attachments.modelIds[i] != 0xFF) {
+                if (a->attachments.bindings.parts.characters[i]) {
+                    graphicLevelGetNameHash(a->attachments.bindings.parts.characters[i], v);
+                    func_001108B8(a->attachments.bindings.parts.characters[i], 0);
                 }
             }
         }
@@ -532,12 +532,12 @@ void AtelEventRemoveForBattle(int v)
         }
         if (w->b33 & 0x10) {
             if (!(w->flags34.w & 0x400000)) {
-                if (w->attachments.parts.characters[0] != 0) {
-                    TkCh_Dispose(w->attachments.parts.characters[0]);
+                if (w->attachments.bindings.parts.characters[0] != 0) {
+                    TkCh_Dispose(w->attachments.bindings.parts.characters[0]);
                     if (dispose != 0) {
-                        ChN_DataDispose(w->hB04[0], 0);
+                        ChN_DataDispose(w->attachments.modelIds[0], 0);
                     }
-                    w->attachments.parts.characters[0] = 0;
+                    w->attachments.bindings.parts.characters[0] = 0;
                 }
             }
             w->b33 &= ~0x10;
@@ -547,12 +547,12 @@ void AtelEventRemoveForBattle(int v)
         }
         if (w->b33 & 0x20) {
             if (!(w->flags34.w & 0x400000)) {
-                if (w->attachments.parts.characters[1] != 0) {
-                    TkCh_Dispose(w->attachments.parts.characters[1]);
+                if (w->attachments.bindings.parts.characters[1] != 0) {
+                    TkCh_Dispose(w->attachments.bindings.parts.characters[1]);
                     if (dispose != 0) {
-                        ChN_DataDispose(w->hB04[1], 0);
+                        ChN_DataDispose(w->attachments.modelIds[1], 0);
                     }
-                    w->attachments.parts.characters[1] = 0;
+                    w->attachments.bindings.parts.characters[1] = 0;
                 }
             }
             w->b33 &= ~0x20;
@@ -564,12 +564,12 @@ void AtelEventRemoveForBattle(int v)
             int j;
             w->b33 &= ~1;
             for (j = 0; j < 2; j++) {
-                if (w->attachments.parts.characters[j] != 0) {
-                    TkCh_Dispose(w->attachments.parts.characters[j]);
+                if (w->attachments.bindings.parts.characters[j] != 0) {
+                    TkCh_Dispose(w->attachments.bindings.parts.characters[j]);
                     if (dispose != 0) {
-                        ChN_DataDispose(w->hB04[j], 0);
+                        ChN_DataDispose(w->attachments.modelIds[j], 0);
                     }
-                    w->attachments.parts.characters[j] = 0;
+                    w->attachments.bindings.parts.characters[j] = 0;
                 }
             }
             TkCh_Dispose(w->ptr9C);
@@ -822,7 +822,7 @@ void func_00147048(Actor *a, s32 arg1) {
             TkChPatchM160(a->ptr9C, 1);
         }
         if (a->hA8 == 7 && a->ptr9C != 0) {
-            if (a->hB14 & 1) {
+            if (a->attachmentMask & 1) {
                 graphicCharacterInstanceSetMeshSegmentAlpha(a->ptr9C, 1, 1);
             } else {
                 graphicCharacterInstanceSetMeshSegmentAlpha(a->ptr9C, 1, 0);
@@ -902,17 +902,17 @@ again:
             func_0014B0B0(a, 0);
             a->flags38.raw &= ~0x200;
         }
-        if (a->attachments.parts.characters[0] != 0 || !(a->hB14 & 1)) {
+        if (a->attachments.bindings.parts.characters[0] != 0 || !(a->attachmentMask & 1)) {
             s = 6;
             goto again;
         }
-        Ch_DataRead(a->hB04[0]);
+        Ch_DataRead(a->attachments.modelIds[0]);
         *st = 5;
         s = 5;
         goto again;
     }
     case 5:
-        if (Ch_DataReadSync(AtelGetBasicWork(D_0058D434)->hB04[0]) == 1) {
+        if (Ch_DataReadSync(AtelGetBasicWork(D_0058D434)->attachments.modelIds[0]) == 1) {
             break;
         }
         s = 6;
@@ -923,8 +923,8 @@ again:
             func_0014B0B0(a, 1);
             a->flags38.raw &= ~0x400;
         }
-        if (a->attachments.parts.characters[1] == 0 && (a->hB14 & 2) && a->hB04[1] != 0) {
-            Ch_DataRead(a->hB04[1]);
+        if (a->attachments.bindings.parts.characters[1] == 0 && (a->attachmentMask & 2) && a->attachments.modelIds[1] != 0) {
+            Ch_DataRead(a->attachments.modelIds[1]);
             *st = 7;
             s = 7;
             goto again;
@@ -933,7 +933,7 @@ again:
         goto again;
     }
     case 7:
-        if (Ch_DataReadSync(AtelGetBasicWork(D_0058D434)->hB04[1]) == 1) {
+        if (Ch_DataReadSync(AtelGetBasicWork(D_0058D434)->attachments.modelIds[1]) == 1) {
             break;
         }
         s = 8;
@@ -994,17 +994,17 @@ again:
         }
         a->b33 &= ~4;
         for (i = 0; i < 2; i++) {
-            if (a->attachments.parts.characters[i] == 0 && ((a->hB14 >> i) & 1)) {
-                a->hB04[i] = AtelGetElemId(a->w40, i);
-                if (a->hB04[i] != 0) {
-                    a->attachments.parts.characters[i] = TkCh_Allocate(a->hB04[i]);
-                    Ch_SoundSetId(a->attachments.parts.characters[i], 0xF);
-                    TkCh_BindToElem(a->hA8, a->attachments.parts.characters[i], a->ptr9C, a->attachments.parts.values[i], i);
+            if (a->attachments.bindings.parts.characters[i] == 0 && ((a->attachmentMask >> i) & 1)) {
+                a->attachments.modelIds[i] = AtelGetElemId(a->w40, i);
+                if (a->attachments.modelIds[i] != 0) {
+                    a->attachments.bindings.parts.characters[i] = TkCh_Allocate(a->attachments.modelIds[i]);
+                    Ch_SoundSetId(a->attachments.bindings.parts.characters[i], 0xF);
+                    TkCh_BindToElem(a->hA8, a->attachments.bindings.parts.characters[i], a->ptr9C, a->attachments.bindings.parts.elementIds[i], i);
                 }
             }
-            if (a->attachments.parts.characters[i] != 0) {
-                Ch_EnClip(a->attachments.parts.characters[i], a->clipFlags[i].enabled);
-                Ch_Vu1SetClipmode(a->attachments.parts.characters[i], a->clipFlags[i].mode);
+            if (a->attachments.bindings.parts.characters[i] != 0) {
+                Ch_EnClip(a->attachments.bindings.parts.characters[i], a->attachments.clipFlags[i].enabled);
+                Ch_Vu1SetClipmode(a->attachments.bindings.parts.characters[i], a->attachments.clipFlags[i].mode);
             }
         }
         if (!(a->flags34.w & 0x400000) && a->ptr9C != 0 && !(a->wB10 & 1)) {

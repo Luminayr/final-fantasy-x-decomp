@@ -1,5 +1,4 @@
 /* tu_269 0x242040-0x2454c0: low; ~Tk (config/tu_map.tsv) */
-#define func_00243088 _hdr_func_00243088
 #include "common.h"
 #include "ffx/menu_transition.h"
 #include "ffx/w7.h"
@@ -8,7 +7,6 @@
 #include "ffx/u4.h"
 #include "ffx/v5.h"
 #include "ffx/r5.h"
-#undef func_00243088
 
 int func_00242040(void) {
     return D_0069A804;

@@ -366,11 +366,11 @@ Chr *AtelGetCharHandle(Actor *a) {
 }
 
 int func_0013B318(Actor *a, int i) {
-    return a->attachments.entries[i].value;
+    return a->attachments.bindings.entries[i].value;
 }
 
 void func_0013B328(Actor *a, int i, int v) {
-    a->attachments.entries[i].value = v;
+    a->attachments.bindings.entries[i].value = v;
 }
 
 int func_0013B338(Actor *a, int v) {
@@ -539,7 +539,7 @@ int AtelIsBind(int id) {
 int func_0013B8C0(int id, int idx) {
     Actor *a = AtelGetBasicWork(id);
 
-    if (a->stateAA == 1 && a->ptr9C && a->attachments.entries[idx].value) {
+    if (a->stateAA == 1 && a->ptr9C && a->attachments.bindings.entries[idx].value) {
         return 1;
     }
     return 0;
