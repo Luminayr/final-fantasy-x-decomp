@@ -1,5 +1,4 @@
-/* PAL 0x01B042E8: motion node update. The empty "=r" asm after each use of `combined` ends
- * CSE's knowledge of the sp+64 address, so every use recomputes it as in the original. */
+/* PAL 0x01B042E8: motion node update. */
 #include "common.h"
 
 typedef float Vector[4];
@@ -61,7 +60,7 @@ static __inline__ float tenth(void)
 }
 void func_01B042E8(Update *ctx)
 {
-    Matrix temp, combined;
+    Vector mats[8];
     Vector scale;
     Update pos, rotation, scaling;
     Node *self = ctx->node;
@@ -104,47 +103,35 @@ void func_01B042E8(Update *ctx)
         func_002DD0B0(m->scale, m->scaling->pos);
         if (m->relative) {
             func_002DD0B0(m->local[3], m->origin);
-            func_002DD068(temp[0], m->local[0], tenth());
-            func_002DD068(temp[1], m->local[1], tenth());
-            func_002DD068(temp[2], m->local[2], tenth());
-            func_002DD0B0(temp[3], m->local[3]);
-            func_002DCE08(m->local[3], temp, m->position->pos);
+            func_002DD068(mats[0], m->local[0], tenth());
+            func_002DD068(mats[1], m->local[1], tenth());
+            func_002DD068(mats[2], m->local[2], tenth());
+            func_002DD0B0(mats[3], m->local[3]);
+            func_002DCE08(m->local[3], mats, m->position->pos);
         } else {
             m->local[3][0] = m->position->pos[0];
             m->local[3][1] = m->position->pos[1];
             m->local[3][2] = m->position->pos[2];
         }
         {
-            void *q = combined;
+            void *q = mats[4];
             func_002DCE38(q, m->local, m->orientation);
             __asm__("" : "=r"(q));
         }
         func_002DD068(scale, m->scaling->pos, m->scaling->pos[3]);
         {
-            void *q = combined[0];
+            void *q = mats[4];
             func_002DCEC8(m->unit[0], q);
             __asm__("" : "=r"(q));
         }
         func_002DD068(m->transform[0], m->unit[0], scale[0]);
-        {
-            void *q = combined;
-            func_002DCEC8(m->unit[1], ((Vector *)q)[1]);
-            __asm__("" : "=r"(q));
-        }
+        func_002DCEC8(m->unit[1], mats[5]);
         func_002DD068(m->transform[1], m->unit[1], scale[1]);
-        {
-            void *q = combined;
-            func_002DCEC8(m->unit[2], ((Vector *)q)[2]);
-            __asm__("" : "=r"(q));
-        }
+        func_002DCEC8(m->unit[2], mats[6]);
         func_002DD068(m->transform[2], m->unit[2], scale[2]);
-        {
-            void *q = combined;
-            func_002DD0B0(m->transform[3], ((Vector *)q)[3]);
-            __asm__("" : "=r"(q));
-        }
-        func_002DCF48(temp, Ch_GetRootGlobalMatrix((struct Chr *)m->actor, 0));
-        func_002DCE38(m->world, temp, combined);
+        func_002DD0B0(m->transform[3], mats[7]);
+        func_002DCF48(mats, Ch_GetRootGlobalMatrix((struct Chr *)m->actor, 0));
+        func_002DCE38(m->world, mats, mats[4]);
         m->world[3][0] *= 1000000.0f;
         m->world[3][1] *= 1000000.0f;
         m->world[3][2] *= 1000000.0f;

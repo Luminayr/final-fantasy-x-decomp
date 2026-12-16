@@ -115,14 +115,10 @@ void ovl_09294_0ec8(P8CharacterPath *arg)
             p->angle = func_002B3DB0(3.1415927f);
             p->angularVelocity = 0.0f;
             p->scale = (func_002B3DF8(0.4f) + f1) * 0.006f;
-            {
-                /* DEBT(ORDER): Store alpha before the three frame counters. */
-                volatile BounceParticle *fade = p;
-                fade->endColor.rgba[3] = 0;
-                fade->life = six;
-                fade->colorDuration = six;
-                fade->colorFrame = 0;
-            }
+            p->life = six;
+            p->colorDuration = six;
+            p->colorFrame = 0;
+            p->endColor.rgba[3] = 0;
         } while (i < 4);
 
         {
@@ -150,11 +146,10 @@ void ovl_09294_0ec8(P8CharacterPath *arg)
                 i++;
                 func_01B054C0(&p->animation, func_002B49A0(D_01B0D2E0, 9, 2));
                 {
-                    /* DEBT(REG): Keep the position load in f1 before the height adjustment. */
-                    register float x10 __asm__("$f1") = v10[0];
+                    float x10 = v10[0];
                     float f4 = 4.0f;
                     /* DEBT(ORDER): Delay the constant until the particle allocation. */
-                    __asm__("" : "+f"(f10), "+f"(f4) : "r"(p));
+                    __asm__("" : "+f"(f10), "+f"(f4), "+f"(x10) : "r"(p));
                     p->position[0] = x10;
                     p->position[1] = v00[1] - f4;
                 }
@@ -165,14 +160,10 @@ void ovl_09294_0ec8(P8CharacterPath *arg)
                 p->velocity[2] = func_002B3DB0(f2_b);
                 p->angle = func_002B3DB0(3.1415927f);
                 p->scale = (func_002B3DF8(0.4f) + f1_b) * 0.05f;
-                {
-                    /* DEBT(ORDER): Store alpha before the three frame counters. */
-                    volatile ShapeParticle *fade = p;
-                    fade->endColor.rgba[3] = 0;
-                    fade->life = six;
-                    fade->colorDuration = six;
-                    fade->colorFrame = 0;
-                }
+                p->life = six;
+                p->colorDuration = six;
+                p->colorFrame = 0;
+                p->endColor.rgba[3] = 0;
             } while (i < 3);
         }
     }

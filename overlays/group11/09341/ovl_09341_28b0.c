@@ -23,9 +23,9 @@ typedef struct {
     void *w04;
     u32 w08;
     u32 w0C;
-    u32 w10;
+    void *w10;
     u32 w14;
-    u32 w18;
+    void *w18;
     s32 w1C;
 } Arg28B0;
 
@@ -50,20 +50,14 @@ void ovl_09341_28b0(Arg28B0 *s0)
 
     v1->w90 = a0;
     s1 = v0->p58;
-    __asm__ __volatile__("" : "+r"(s1));
-    {
-        u32 w10 = s0->w10;
-        u32 w18 = s0->w18;
-        __asm__ __volatile__("" : "+r"(w18));
-        s0->w1C = func_002A7120((int)s1, w10, w18);
-    }
+    s0->w1C = func_002A7120((int)s1, (int)s0->w10, (int)s0->w18);
     func_0010D380(s1, -1, s0->w08 >> 6);
     func_0010D3A8(s1, -1, s0->w0C >> 6);
     if (s0->w18 != 0) {
-        func_002A7308(s0->w04, s1, s0->w10, 0);
+        func_002A7308(s0->w04, s1, (s32)s0->w10, 0);
         __asm__("");
     } else {
-        func_002A72F8(s0->w04, s1, s0->w10, 0);
+        func_002A72F8(s0->w04, s1, (s32)s0->w10, 0);
         __asm__("");
     }
 }
