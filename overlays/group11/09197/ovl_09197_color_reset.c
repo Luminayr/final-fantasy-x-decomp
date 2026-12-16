@@ -11,17 +11,6 @@ extern void yiRenderDisable(int);
 /* DEBT(REG): Keep the packed-color destination in $3 across the instrumentation hook to avoid a spill. */
 register int *packedColorDestination __asm__("$3");
 
-#define NEUTRAL_COLOR(packed) \
-    /* DEBT(FAKE): The handwritten template fixes the encoding or placement of lui. */ \
-    __asm__ volatile( \
-        "lui $2, 0x4300\n\t" \
-        "qmtc2 $2, $vf28\n\t" \
-        "vmr32.xyzw $vf28, $vf28\n\t" \
-        "vaddw.xyz $vf28, $vf0, $vf28w\n\t" \
-        "vftoi0.xyzw $vf28, $vf28\n\t" \
-        "sqc2 $vf28, 0(%0)" \
-        : : "r"(packed) : "$2", "memory")
-
 void func_01B0C3D8(void **command)
 {
     int packed[4] __attribute__((aligned(16)));
@@ -31,8 +20,14 @@ void func_01B0C3D8(void **command)
     func_002B37A8();
     /* DEBT(FAKE): Handwritten template uses nop to control the emitted instructions. */
     __asm__ volatile("nop");
-    /* DEBT(FAKE): NEUTRAL_COLOR supplies the handwritten lui sequence at this use. */
-    NEUTRAL_COLOR(packedColorDestination);
+    /* Broadcast 128.0f to all four channels before converting to integers. */
+    __asm__ volatile(
+        "qmtc2 %1, $vf28\n\t"
+        "vmr32.xyzw $vf28, $vf28\n\t"
+        "vaddw.xyz $vf28, $vf0, $vf28w\n\t"
+        "vftoi0.xyzw $vf28, $vf28\n\t"
+        "sqc2 $vf28, 0(%0)"
+        : : "r"(packedColorDestination), "r"(0x43000000) : "memory");
     func_00173740(packed);
     yiRenderDisable(4);
 }
