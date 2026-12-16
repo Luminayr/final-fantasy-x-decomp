@@ -73,11 +73,8 @@ void func_00294CD8(int id_, int chr_)
         O4_M_COPY(d, 0, s, 0);
     }
     {
-        u8 *d;
-        u8 *s;
-        __asm__("lui %0, %%hi(D_004F4010)" : "=r"(s)); /* DEBT(FAKE) */
-        d = (u8 *)th->m2C0;
-        __asm__("addiu %0, %1, %%lo(D_004F4010)" : "=r"(s) : "r"(s));
+        u8 *s = (u8 *)D_004F4010;
+        u8 *d = (u8 *)th->m2C0;
         O4_M_COPY(d, 0, s, 0);
     }
     pool = (u8 *)&th->pool;

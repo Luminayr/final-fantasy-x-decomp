@@ -149,90 +149,54 @@ void func_001AC290(float *dst, float *a, float *b, float weightA, float weightB)
     __asm__ volatile("sqc2 $vf4, 0(%0)" : : "r"(dst) : "memory");
 }
 
+/* vf4 holds the displacement. Planar distances omit the Y component. */
+static __inline__ float vectorLength(int includeY)
+{
+    float result;
+    volatile float saved; /* DEBT(FAKE): Both reads of the stacked VU result occur in the original. */
+
+    if (includeY) {
+        VU0_OP("vmul.xyz $vf5, $vf4, $vf4");
+        VU0_OP("vaddy.x $vf5, $vf5, $vf5y");
+    } else {
+        VU0_OP("vmul.xz $vf5, $vf4, $vf4");
+    }
+    VU0_OP("vaddz.x $vf5, $vf5, $vf5z");
+    VU0_OP("vsqrt Q, $vf5x");
+    VU0_OP("vwaitq");
+    VU0_OP("vaddq.xyzw $vf5, $vf0, Q");
+    VU0_QMFC2_NI(result, 5);
+    saved = result;
+    saved;
+    return saved;
+}
+
 float func_001AC2D0(float *v)
 {
-    float r;
-    volatile float t; /* DEBT(FAKE): original reads the stack copy twice */
-
-    __asm__ volatile("lqc2     $vf4, 0(%1)\n"
-                     "vmul.xyz $vf5, $vf4, $vf4\n"
-                     "vaddy.x  $vf5, $vf5, $vf5y\n"
-                     "vaddz.x  $vf5, $vf5, $vf5z\n"
-                     "vsqrt    Q, $vf5x\n"
-                     "vwaitq\n"
-                     "vaddq.xyzw $vf5, $vf0, Q\n"
-                     "qmfc2.ni %0, $vf5"
-                     : "=r"(r)
-                     : "r"(v)
-                     : "memory");
-    t = r;
-    t;
-    return t;
+    VU0_LQC2(4, 0, v);
+    return vectorLength(1);
 }
 
 float func_001AC310(float *v)
 {
-    float r;
-    volatile float t; /* DEBT(FAKE): original reads the stack copy twice */
-
-    __asm__ volatile("lqc2     $vf4, 0(%1)\n"
-                     "vmul.xz  $vf5, $vf4, $vf4\n"
-                     "vaddz.x  $vf5, $vf5, $vf5z\n"
-                     "vsqrt    Q, $vf5x\n"
-                     "vwaitq\n"
-                     "vaddq.xyzw $vf5, $vf0, Q\n"
-                     "qmfc2.ni %0, $vf5"
-                     : "=r"(r)
-                     : "r"(v)
-                     : "memory");
-    t = r;
-    t;
-    return t;
+    VU0_LQC2(4, 0, v);
+    return vectorLength(0);
 }
 
 float func_001AC348(float *a, float *b)
 {
-    float r;
-    volatile float t; /* DEBT(FAKE): original reads the stack copy twice */
-
-    __asm__ volatile("lqc2     $vf4, 0(%1)\n"
-                     "lqc2     $vf6, 0(%2)\n"
-                     "vsub.xz  $vf4, $vf4, $vf6\n"
-                     "vmul.xz  $vf5, $vf4, $vf4\n"
-                     "vaddz.x  $vf5, $vf5, $vf5z\n"
-                     "vsqrt    Q, $vf5x\n"
-                     "vwaitq\n"
-                     "vaddq.xyzw $vf5, $vf0, Q\n"
-                     "qmfc2.ni %0, $vf5"
-                     : "=r"(r)
-                     : "r"(a), "r"(b)
-                     : "memory");
-    t = r;
-    t;
-    return t;
+    VU0_LQC2(4, 0, a);
+    VU0_LQC2(6, 0, b);
+    VU0_OP("vsub.xz $vf4, $vf4, $vf6");
+    return vectorLength(0);
 }
 
 float func_001AC388(float *a, float *b)
 {
-    float r;
-    volatile float t; /* DEBT(FAKE): original reads the stack copy twice */
-
-    __asm__ volatile("lqc2     $vf4, 0(%1)\n"
-                     "lqc2     $vf6, 0(%2)\n"
-                     "vsub.xyz $vf4, $vf4, $vf6\n"
-                     "vmul.xyz $vf5, $vf4, $vf4\n"
-                     "vaddy.x  $vf5, $vf5, $vf5y\n"
-                     "vaddz.x  $vf5, $vf5, $vf5z\n"
-                     "vsqrt    Q, $vf5x\n"
-                     "vwaitq\n"
-                     "vaddq.xyzw $vf5, $vf0, Q\n"
-                     "qmfc2.ni %0, $vf5"
-                     : "=r"(r)
-                     : "r"(a), "r"(b)
-                     : "memory");
-    t = r;
-    t;
-    return t;
+    VU0_LQC2(4, 0, a);
+    VU0_LQC2(6, 0, b);
+    VU0_OP("vsub.xyz $vf4, $vf4, $vf6");
+    return vectorLength(1);
 }
 
 void func_001AC3D0(float *dst, float *a, float *b)

@@ -357,16 +357,13 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
     s0 = (u8 *)(line + 1);
     func_002B2AD8(pool->packetCursor, (s32)(s0 - pool->packetCursor) / 16, 0, 0);
     {
-        /* DEBT(FAKE)/DEBT(ORDER): the high half of &D_00551BD0 is loaded before the store and reused by both reads */
-        u32 *hi;
         u32 dv;
         float four;
         float tf;
-        __asm__("lui %0, %%hi(D_00551BD0)" : "=r"(hi)); /* DEBT(FAKE) */
         pool->packetCursor = s0;
-        __asm__ volatile("lw %0, %%lo(D_00551BD0)(%1)" : "=r"(dv) : "r"(hi) : "memory");
+        dv = D_00551BD0;
         tf = (float)dv;
-        __asm__ volatile("lw %0, %%lo(D_00551BD0)(%1)" : "=r"(dv) : "r"(hi) : "memory");
+        dv = D_00551BD0;
         four = 4.0f;
         dv &= 0x1F;
         ang = tf * four;
