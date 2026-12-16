@@ -43,60 +43,31 @@ retry:
     case 1:
         if (o->timer <= 0) {
             if (o->w1C != 0) {
-                void **p0;
-                u8 *s0908;
-                u8 *s1cb0;
-                void *sub480;
+                void *(*new_var)[6];
+                void **p0 = *(new_var = &m0);
                 float f;
-                {
-                    void *sub380 = o->sub380;
-                    register void *ptr __asm__("$6") = g_ptr_1cdc;
-                    register void *sub30 __asm__("$3") = o->sub30;
-                    register void *c4 __asm__("$5");
-                    void **a0r;
-                    s0908 = (u8 *)0x01B00000;
-                    s1cb0 = (u8 *)0x01B10000;
-                    p0 = m0;
-                    __asm__ volatile("" : "+r"(s0908), "+r"(s1cb0), "+r"(p0));
-                    m0[0] = sub380;
-                    m0[2] = sub30;
-                    __asm__ volatile("" : "+r"(s0908) : "m"(m0[2]));
-                    s0908 += 0x908;
-                    m0[3] = ptr;
-                    s1cb0 += 0x1CB0;
-                    c4 = (void *)4;
-                    a0r = p0;
-                    __asm__ volatile("" : "+r"(s1cb0), "+r"(c4), "+r"(a0r));
-                    *(void * volatile *)&p0[5] = c4;
-                    sub480 = o->sub480;
-                    *(void * volatile *)&p0[1] = s0908;
-                    p0[4] = s1cb0;
-                    func_01B0F910(a0r);
-                }
 
-                {
-                    void *ptr = g_ptr_1cdc;
-                    void *sub190 = o->sub190;
-                    void *c6;
-                    void **a0r;
-                    p0[1] = s0908;
-                    c6 = (void *)6;
-                    m0[2] = sub190;
-                    a0r = p0;
-                    __asm__ volatile("" : "+r"(a0r));
-                    m0[3] = ptr;
-                    p0[4] = s1cb0;
-                    p0[5] = c6;
-                    m0[0] = sub480;
-                    func_01B0F910(a0r);
-                }
+                m0[0] = o->sub380;
+                m0[2] = o->sub30;
+                m0[3] = g_ptr_1cdc;
+                p0[5] = (void *)4;
+                p0[1] = g_sym_0908;
+                p0[4] = g_sym_1cb0;
+                func_01B0F910(p0);
+
+                p0[1] = g_sym_0908;
+                m0[2] = o->sub190;
+                m0[3] = g_ptr_1cdc;
+                p0[4] = g_sym_1cb0;
+                p0[5] = (void *)6;
+                m0[0] = o->sub480;
+                func_01B0F910(p0);
 
                 {
                     void *c1 = (void *)1;
-                    __asm__ volatile("" : "+r"(c1));
-                    m0[0] = sub480;
+                    m0[0] = o->sub480;
                     p0[1] = c1;
-                    __asm__ volatile("" : : "m"(p0[1]));
+                    __asm__("" : : "m"(p0[1]));
                     func_01B0F830(p0);
                 }
 
@@ -105,18 +76,13 @@ retry:
                 if (f < 0.0f) {
                     col[3] = 0.0f;
                 }
-                {
-                    float f2 = *(volatile float *)&col[3];
-                    float c4096;
-                    c4096 = 4096.0f;
-                    o->h556 = (s16)(f2 * c4096);
-                }
+                o->h556 = (s16)(col[3] * 4096.0f);
             } else {
-                register void *ptr __asm__("$8") = g_ptr_1cdc;
+                void *ptr = g_ptr_1cdc;
                 void *sub380 = o->sub380;
                 u8 *s0908;
                 register void **p0 __asm__("$2");
-                register void *sub30 __asm__("$6");
+                void *sub30;
                 u8 *s1cb0;
                 register void *c3 __asm__("$7");
                 void **a0r;
@@ -136,7 +102,7 @@ retry:
                 a0r = p0;
                 __asm__ volatile("" : "+r"(a0r));
                 p0[4] = s1cb0;
-                __asm__ volatile("" : "+r"(c3) : "m"(p0[4]));
+                __asm__ volatile("" : "+r"(c3) : "m"(p0[4]), "r"(s0908), "r"(sub30), "r"(ptr));
                 p0[5] = c3;
                 func_01B0F910(a0r);
             }

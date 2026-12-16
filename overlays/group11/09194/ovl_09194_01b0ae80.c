@@ -159,20 +159,14 @@ void func_01B0AE80(P6Iter *visit)
                             frame.delta[0] = 1.0f / func_00110AF0(trail->character->p58);
                             {
                                 float *dest;
-                                float c100;
                                 float v100_0;
-                                /* DEBT(REG): Keep the input matrix in a1 through the scale calculation. */
-                                register float *a1m __asm__("$5");
                                 f = func_001107C0(trail->character->p58);
-                                c100 = 100.0f;
                                 dest = frame.inverse;
                                 v100_0 = frame.delta[0];
-                                a1m = mat;
                                 /* DEBT(ORDER): Load the original X value before scaling the character extent. */
-                                __asm__ volatile("" : : "f"(v100_0), "r"(a1m));
-                                f *= c100;
-                                frame.delta[0] = v100_0 * f;
-                                func_002DCF48(dest, a1m);
+                                __asm__("" : "+r"(dest) : "f"(v100_0));
+                                frame.delta[0] = v100_0 * (f * 100.0f);
+                                func_002DCF48(dest, mat);
                             }
                             func_002DCE08(trail_frame(&frame)->endpoint, trail_frame(&frame)->inverse,
                                           trail_frame(&frame)->point);
@@ -183,15 +177,12 @@ void func_01B0AE80(P6Iter *visit)
                             }
                             {
                                 TrailTransform *pos = trail->tip;
-                                /* DEBT(REG): Pass the transformed tip destination in a0 before setting W. */
-                                register u8 *dest __asm__("$4") = (u8 *)(trail_frame(&frame)->origin);
+                                u8 *dest = (u8 *)(trail_frame(&frame)->origin);
                                 u8 *matr;
-                                /* DEBT(ORDER): Load the tip and destination before writing the homogeneous coordinate. */
-                                __asm__ volatile("" : : "r"(pos), "r"(dest));
-                                frame.endpoint[3] = 1.0f;
+                                trail_frame(&frame)->endpoint[3] = 1.0f;
                                 matr = (u8 *)(trail_frame(&frame)->inverse);
                                 /* DEBT(ORDER): Prepare the matrix before taking the translation row. */
-                                __asm__("" : "+r"(pos) : "r"(matr));
+                                __asm__("" : "+r"(pos) : "r"(matr), "m"(frame.endpoint[3]));
                                 func_002DCE08(dest, matr, pos->world[3]);
                             }
                             {

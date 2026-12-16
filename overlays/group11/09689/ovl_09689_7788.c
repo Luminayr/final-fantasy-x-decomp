@@ -41,6 +41,7 @@ void func_01B07788(Ovl9689Ctx *a0)
     void *arg130;
     void *arg134;
     Ovl9689State *st = a0->st;
+    int i, idx;
     /* DEBT(REG): Keep the message address in v1 while filling its matrix slot. */
     register void **pmsg __asm__("$3") = msg;
     /* DEBT(REG): Pass the completed request in a0. */
@@ -73,14 +74,19 @@ loop:
             goto loop;
         }
         {
-            int i = st->batch.count;
             /* DEBT(REG): Preserve the spawn limit in s7 across random samples. */
-            register int end __asm__("$23") = i + 1;
+            register int end __asm__("$23");
             /* DEBT(REG): Carry the next spawn index in s0 across calls. */
             register int next __asm__("$16");
+            i = st->batch.count;
+            end = i + 1;
             next = end;
             st->batch.count = end;
             if (i < end) {
+                int off4;
+                float *vptr;
+                u8 *fbase = (u8 *)&st->batch.frames[0].timer;
+                vptr = vec;
                 goto loop_body;
             loop_top:
                 next = i + 1;
@@ -90,18 +96,11 @@ loop:
                 u8 *cursorBase;
                 SpriteFrameCursor *pa;
                 float r;
-                /* DEBT(REG): Keep the wrapped slot in s5 through initialization. */
-                register int idx __asm__("$21");
-                {
-                    /* DEBT(REG): Compute the remainder in v1 before copying to s5. */
-                    register int rem __asm__("$3") = i % 96;
-                    /* DEBT(ORDER): Separate the wrap calculation from the slot assignment. */
-                    __asm__("" : "+r"(rem));
-                    idx = rem;
-                }
+                idx = i % 96;
                 i = next;
 
-                cursorBase = (u8 *)((__SIZE_TYPE__)(idx * sizeof(SpriteFrameCursor)) + (__SIZE_TYPE__)st);
+                off4 = idx * sizeof(SpriteFrameCursor);
+                cursorBase = (u8 *)((__SIZE_TYPE__)off4 + (__SIZE_TYPE__)st);
                 pa = (SpriteFrameCursor *)(cursorBase + SPRITE_BATCH_OFFSET(frames));
                 pa->timer = 0;
                 /* DEBT(ORDER): Clear the timer before the frame index. */
@@ -109,33 +108,18 @@ loop:
                 pa->frame = 0;
                 p = (u8 *)st + idx * 16;
                 r = func_001ACED8() - 0.99f;
-                st->batch.frames[idx].timer = func_001ACEA0();
+                *(s16 *)(fbase + off4) = func_001ACEA0();
                 vec[0] = (0.5f - (func_001ACED8() - 0.99f)) * 8.0f * 1000.0f;
                 vec[1] = (0.5f - (func_001ACED8() - 0.99f)) * 8.0f * 1000.0f;
                 vec[2] = 0.0f;
                 vec[3] = 1.0f;
-                func_002DCE08(st->batch.pos[idx], m1, vec);
+                func_002DCE08(st->batch.pos[idx], m1, vptr);
                 SPRITE_VELOCITY(p)[0] = 0.5f - (func_001ACED8() - 0.99f);
                 SPRITE_VELOCITY(p)[1] = 0.5f - (func_001ACED8() - 0.99f);
                 SPRITE_VELOCITY(p)[2] = 0.5f - (func_001ACED8() - 0.99f);
-                st->batch.angle[idx] = st->batch.frames[idx].timer;
-                {
-                    float w = r * 0.75f;
-                    /* DEBT(REG): Keep the loop condition in a0 while scaling the particle. */
-                    register int cont __asm__("$4") = (i < end);
-                    /* DEBT(ORDER): Finish the indexed angle store before scaling. */
-                    __asm__("" : "+f"(w) : "r"(idx));
-                    /* DEBT(ORDER): Keep the scale product live across the EE multiply latency. */
-                    __asm__("" : "+f"(w));
-                    /* DEBT(ORDER): Preserve the second scheduling slot before scaling. */
-                    __asm__("" : "+f"(w));
-                    /* DEBT(ORDER): Preserve the third scheduling slot before scaling. */
-                    __asm__("" : "+f"(w));
-                    /* DEBT(ORDER): Test continuation after the scale product is ready. */
-                    __asm__("" : "+r"(cont));
-                    SPRITE_VELOCITY(p)[3] = (w + 0.15f) * 1.6f * 0.5f;
-                    if (cont) goto loop_top;
-                }
+                st->batch.angle[idx] = *(s16 *)(fbase + off4);
+                SPRITE_VELOCITY(p)[3] = (r * 0.75f + 0.15f) * 1.6f * 0.5f;
+                if (i < end) goto loop_top;
                 }
             }
         }
@@ -143,9 +127,6 @@ loop:
 
     case 11:
         {
-            int n;
-            /* DEBT(REG): Carry the draw index in s4 across matrix and sprite calls. */
-            register int i __asm__("$20");
             param.field18 = 0;
             param.flags = 0x80;
             param.matrix = m1;
@@ -167,15 +148,13 @@ loop:
             {
                 int lim = 95;
                 int cnt;
-                n = 96;
-                /* DEBT(ORDER): Materialize capacity before loading the live count. */
-                __asm__("" : "+r"(n));
+                idx = 96;
                 cnt = st->batch.count;
                 if (cnt <= lim) {
-                    n = cnt;
+                    idx = cnt;
                 }
             }
-            for (i = 0; i < n; i++) {
+            for (i = 0; i < idx; i++) {
                 int off = i * 16;
                 int off2;
                 float sc;
