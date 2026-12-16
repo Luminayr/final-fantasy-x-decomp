@@ -1,3 +1,4 @@
+#include "effect_vector_copy.h"
 #include "vu0.h"
 #include "particle_step.h"
 /* Shared 09053-family ppp object update loop (TU rank 17, 912 B, 211 containers).
@@ -17,12 +18,9 @@ static __inline__ void copy_vec(P8Vec *dst, const P8Vec *src)
 {
     const u_long128 *sp = &src->q;
     u_long128 *dp = &dst->q;
-    /* DEBT(REG): Keep t in $7 to match the original register allocation. */
-    register u_long128 t __asm__("$7");
     /* DEBT(ORDER): preserve the SDK vector copy boundary. */
     __asm__ volatile("" : "+r"(sp) : "r"(dp) : "memory");
-    t = *sp;
-    *dp = t;
+    copyEffectVector(dp, sp);
     /* DEBT(ORDER): preserve the SDK vector copy boundary. */
     __asm__ volatile("" : : : "memory");
 }

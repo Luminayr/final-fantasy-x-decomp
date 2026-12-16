@@ -1,3 +1,4 @@
+#include "effect_vector_copy.h"
 #include "common.h"
 
 typedef struct {
@@ -26,7 +27,6 @@ extern void func_01B05EF0(void *, void *);
 
 void ovl_09493_1120(void)
 {
-    register u_long128 _t __asm__("$7");
     struct {
         u_long128 sp00;
         float sp10[4];
@@ -37,8 +37,7 @@ void ovl_09493_1120(void)
     {
         u_long128 *src = &s0->vF70;
         __asm__("" : "+r"(src) : : "$2");
-        _t = *(u_long128 *)src;
-        s.sp00 = _t;
+        copyEffectVector(&s.sp00, (const u_long128 *)src);
         __asm__("" : : : "memory");
     }
     s.sp20[0] = 0.0f;
@@ -57,8 +56,7 @@ void ovl_09493_1120(void)
         u_long128 *dst;
         dst = &s0->vFA0;
         __asm__ volatile("" : "+r"(n), "+r"(dst) :  : "memory");
-        _t = s.sp00;
-        *(u_long128 *)dst = _t;
+        copyEffectVector((u_long128 *)dst, &s.sp00);
         __asm__("" : : : "memory");
         s0->w5720 = n;
         s0->w5724 = n;

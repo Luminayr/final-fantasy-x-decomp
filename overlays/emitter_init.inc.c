@@ -1,3 +1,4 @@
+#include "effect_vector_copy.h"
 #include "blur_track.h"
 #include "color_track.h"
 #include "vu0.h"
@@ -38,12 +39,8 @@ void INIT_EMITTER(void)
 {
     float angle[4], offset[4];
     Effect *s = EFFECT_STATE;
-    /* DEBT(REG): retain the aligned copy and blur register allocation. */
-    /* DEBT(REG): Keep dst in $5 for the assignment from quad. */
     Vector *dst = &s->position;
     Vector *src = &s->source;
-    /* DEBT(REG): Keep quad in $7 for the update quad = src->quad. */
-    register u_long128 quad __asm__("$7");
     ColorTrack *emitter;
     BlurTrack *blur;
     float y, delta;
@@ -54,8 +51,7 @@ void INIT_EMITTER(void)
 
     /* DEBT(ORDER): Keep dst, src live across this point. */
     __asm__("" : "+r"(dst), "+r"(src));
-    quad = src->quad;
-    dst->quad = quad;
+    copyEffectVector(&dst->quad, &src->quad);
     /* DEBT(ORDER): Prevent memory operations from moving across this point. */
     __asm__ volatile("" ::: "memory");
     angle[0] = 0.0f;

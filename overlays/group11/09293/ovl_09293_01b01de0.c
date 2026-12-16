@@ -1,3 +1,4 @@
+#include "effect_vector_copy.h"
 #include "ffx/model_work.h"
 #include "p8_motion.h"
 #include "p8_types.h"
@@ -173,9 +174,7 @@ void func_01B02178(void)
     u_long128 *s = D_01B00690;
 
     for (i = 0; i < 6; i++) {
-        /* DEBT(REG): Keep q in $7 to avoid an extra move. */
-        register u_long128 q __asm__("$7") = *s;
-        d->q00 = q;
+        copyEffectVector(&d->q00, s);
         /* DEBT(ORDER): Keep d live at this point to preserve instruction scheduling. */
         __asm__ volatile("" : "+r"(d));
         d->w28 = 1;

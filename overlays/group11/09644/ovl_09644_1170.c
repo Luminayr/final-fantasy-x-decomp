@@ -1,3 +1,4 @@
+#include "effect_vector_copy.h"
 #include "vu0.h"
 #include "p8_motion.h"
 #include "p9_vm.h"
@@ -91,12 +92,9 @@ void ovl_09644_1170(void *s2)
             u_long128 *dst = &s1->vBC0;
             /* DEBT(REG): Keep the vector source in a0 through the quadword copy. */
             register u_long128 *src __asm__("$4") = &s1->vCC0;
-            /* DEBT(REG): Carry the quadword between the vector load and store in a3. */
-            register u_long128 _t __asm__("$7");
             /* DEBT(ORDER): Materialize both vector addresses before the vector load. */
             __asm__("" : "+r"(src), "+r"(dst) : : "memory");
-            _t = *src;
-            *dst = _t;
+            copyEffectVector(dst, src);
             /* DEBT(ORDER): Finish this vector copy before the next memory access. */
             __asm__("" : : : "memory");
         }

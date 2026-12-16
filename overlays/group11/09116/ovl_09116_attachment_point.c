@@ -1,5 +1,5 @@
+#include "effect_vector_copy.h"
 #include "vu0.h"
-
 typedef union {
     float vector[4];
     u_long128 quad;
@@ -37,12 +37,9 @@ void func_01B01830(AttachmentEffect *effect)
     saved = &origin;
     {
         QuadVector *source = &transform[3];
-        /* DEBT(REG): Keep quad in $7 for the update quad = source->quad. */
-        register u_long128 quad __asm__("$7");
         /* DEBT(ORDER): Keep saved, source live across this point. */
         __asm__("" : "+r"(saved), "+r"(source));
-        quad = source->quad;
-        saved->quad = quad;
+        copyEffectVector(&saved->quad, &source->quad);
         /* DEBT(ORDER): Prevent memory operations from moving across this point. */
         __asm__ volatile("" ::: "memory");
     }
