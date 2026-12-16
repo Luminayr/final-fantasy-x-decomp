@@ -78,21 +78,23 @@ void *func_002EEFCC(void *dst, const void *source, int count)
 
     int forwardCount;
 
+    register u_long128 *out __asm__("$7"); /* DEBT(REG): out in $7 holds the backward source cursor and forward quadword output cursor. */
+
     bytes = result;
 
     if ((u32)src < (u32)result) {
-        register const u8 *endSrc __asm__("$7") = src + remaining; /* DEBT(REG): endSrc in $7 holds the backward source cursor for the overlapping ranges. */
         register int end __asm__("$2"); /* DEBT(REG): end in $2 holds the -1 sentinel for the decrementing byte-tail count. */
         int repeat;
 
         int overlap;
-        overlap = (u32)result < (u32)endSrc;
+        out = (u_long128 *)(src + remaining);
+        overlap = (u32)result < (u32)out;
         if (overlap) {
             end = -1;
-            __asm__ volatile("" : "+r"(endSrc), "+r"(end)); /* DEBT(ORDER): Compute the one-past-last source address before checking for overlap. */
+            __asm__ volatile("" : "+r"(out), "+r"(end)); /* DEBT(ORDER): Compute the one-past-last source address before checking for overlap. */
             bytes = (u8 *)result + remaining;
             remaining--;
-            src = endSrc;
+            src = (const u8 *)out;
 
             if (remaining == end)
                 goto done;
@@ -113,12 +115,12 @@ void *func_002EEFCC(void *dst, const void *source, int count)
     __asm__("" : "+r"(src), "+r"(remaining)); /* DEBT(ORDER): Hold the source cursor and byte count at entry to the forward-copy path. */
     forwardCount = remaining;
     if ((unsigned)forwardCount >= 32 && !(((u32)src | (u32)bytes) & 15)) {
-        register u_long128 *out __asm__("$7") = (u_long128 *)bytes; /* DEBT(REG): out in $7 holds the quadword output cursor in the paired 32-byte copy. */
         const u_long128 *in = (const u_long128 *)src;
         int small;
         unsigned long long *out64;
         const unsigned long long *in64;
 
+        out = (u_long128 *)bytes;
         do {
             register u_long128 first __asm__("$3") = *in; /* DEBT(REG): first in $3 holds the first quadword held across the count comparison until its store. */
             forwardCount -= 32;

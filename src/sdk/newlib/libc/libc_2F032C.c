@@ -38,11 +38,9 @@ char *func_002F0458(const char *string, int c)
                 u_long128 block;
                 register u_long128 quadOnes __asm__("$10"), quadSigns __asm__("$6"); /* DEBT(REG): quadOnes in $10 holds the 16 one-byte lanes subtracted by psubb in the terminator test and quadSigns in $6 holds the 16 sign bits selecting zero-byte candidates after psubb. */
                 register u_long128 needles __asm__("$8"); /* DEBT(REG): needles in $8 holds the search byte replicated across the word compared by XOR. */
-                u_long128 diff, inverse __asm__("$3"); /* DEBT(REG): diff in $2 holds the per-byte subtraction used to form the match mask and inverse in $3 holds the complemented input used to discard false byte matches. */
-                register unsigned long high __asm__("$3"); /* DEBT(REG): high in $3 holds the upper doubleword folded into the scalar mask. */
+                u_long128 diff, inverse;
                 unsigned long low;
                 unsigned long matchHigh;
-                register unsigned long matchLow __asm__("$3"); /* DEBT(REG): matchLow in $3 holds the halves of the character-match mask folded before deciding to scan bytes. */
 
                 __asm__("" : "+r"(ones) : "r"(p)); /* DEBT(ORDER): Keep the input address and repeated subtraction constant live at the start of the packed-byte test. */
                 block = *(const u_long128 *)p;
@@ -53,10 +51,10 @@ char *func_002F0458(const char *string, int c)
                 __asm__ volatile("pand %0, %1, %2" : "=r"(diff) : "r"(diff), "r"(inverse));
                 __asm__ volatile("pcpyld %0, %1, %2" : "=r"(needles) : "r"(pattern), "r"(pattern));
                 __asm__ volatile("pand %0, %1, %2" : "=r"(diff) : "r"(diff), "r"(quadSigns));
-                __asm__ volatile("pcpyud %0, %1, %2" : "=r"(high) : "r"(diff), "r"(pattern));
+                __asm__ volatile("pcpyud %0, %1, %2" : "=r"(shifted) : "r"(diff), "r"(pattern));
                 low = quadwordLow(diff);
-                high = low | high;
-                if (high)
+                shifted = low | shifted;
+                if (shifted)
                     goto bytes;
                 __asm__ volatile("pxor %0, %1, %2" : "=r"(diff) : "r"(block), "r"(needles));
                 __asm__ volatile("psubb %0, %1, %2" : "=r"(inverse) : "r"(diff), "r"(quadOnes));
@@ -66,9 +64,9 @@ char *func_002F0458(const char *string, int c)
                 __asm__ volatile("pand %0, %1, %2" : "=r"(inverse) : "r"(inverse), "r"(quadSigns));
                 ones = 0x0101010101010101UL;
                 __asm__ volatile("pcpyud %0, %1, %2" : "=r"(matchHigh) : "r"(inverse), "r"(target));
-                matchLow = quadwordLow(inverse);
-                matchLow = matchHigh | matchLow;
-                if (matchLow)
+                shifted = quadwordLow(inverse);
+                shifted = matchHigh | shifted;
+                if (shifted)
                     break;
                 p += 16;
             } while (1);
@@ -76,7 +74,6 @@ char *func_002F0458(const char *string, int c)
             register unsigned long first __asm__("$9") = *(const volatile unsigned long *)p; /* DEBT(REG): first in $9 holds the source word being tested for a terminator. */
             unsigned long delta;
             unsigned long inverse = ~first;
-            register unsigned long loopOnes __asm__("$9"); /* DEBT(REG): loopOnes in $9 holds the repeated 0x01 lanes subtracted to detect zero bytes. */
 
             delta = first - ones;
             if ((delta & inverse & signs) == 0) {
@@ -86,12 +83,12 @@ char *func_002F0458(const char *string, int c)
                 inverse &= delta;
                 inverse &= signs;
                 if (!inverse) {
-                    loopOnes = ones;
+                    first = ones;
                     do {
                         unsigned long value;
                         p += 8;
                         value = *(const unsigned long *)p;
-                        delta = value - loopOnes;
+                        delta = value - first;
                         inverse = ~value;
                         {
                             unsigned long hasZero = delta & inverse & signs;
@@ -100,7 +97,7 @@ char *func_002F0458(const char *string, int c)
                             delta = value ^ pattern;
                         }
                         inverse = ~delta;
-                        delta -= loopOnes;
+                        delta -= first;
                     } while (!(delta & inverse & signs));
                 }
             }

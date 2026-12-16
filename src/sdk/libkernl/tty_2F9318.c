@@ -346,15 +346,10 @@ int func_002F9B08(void)
 
 int func_002F9BC8(int c)
 {
-    u32 p;
-    int ret;
     while (*(volatile u32 *)0x1000F130 & 0x8000) {
     }
-    p = 0x10000000;
-    ret = c;
-    __asm__ volatile("" : "+r"(p), "+r"(ret));
-    *(u8 *)(p | 0xF180) = c;
-    return ret;
+    *(volatile u8 *)0x1000F180 = c;
+    return c;
 }
 
 void func_002F9C00(int c)

@@ -11,14 +11,14 @@ void *func_002EEDA8(const void *src, int value, int size)
 
     if (n >= 16 && !((u32)p & 15)) {
         const u_long128 *cursor = (const u_long128 *)p;
-        register unsigned long pair __asm__("$10"), signBits __asm__("$3"), ones __asm__("$4"); /* DEBT(REG): pair in $10 holds the partially replicated search byte used to build the packed needle and signBits in $3 holds the repeated 0x80 mask selecting each byte's borrow bit and ones in $4 holds the repeated 0x01 lanes subtracted to detect zero bytes. */
-        register unsigned long initial __asm__("$2"), shifted __asm__("$3"); /* DEBT(REG): initial in $2 holds the repeated 0x01 subtraction constant before it is moved into the packed-byte test and shifted in $3 holds the partially replicated search byte used to build the packed needle. */
-        register u_long128 half __asm__("$8"), pattern __asm__("$9"), signs __asm__("$8"); /* DEBT(REG): half in $8 holds the partially replicated search byte used to build the packed needle and pattern in $9 holds the search byte repeated across all quadword lanes and signs in $8 holds the repeated 0x80 mask selecting each byte's borrow bit. */
+        register unsigned long pair __asm__("$10"), signBits, ones __asm__("$4"); /* DEBT(REG): pair in $10 holds the partially replicated search byte used to build the packed needle and ones in $4 holds the repeated 0x01 lanes subtracted to detect zero bytes. */
+        register unsigned long initial __asm__("$2"); /* DEBT(REG): initial in $2 holds the repeated 0x01 subtraction constant before it is moved into the packed-byte test. */
+        register u_long128 half __asm__("$8"), pattern __asm__("$9"), signs; /* DEBT(REG): half in $8 holds the partially replicated search byte used to build the packed needle and pattern in $9 holds the search byte repeated across all quadword lanes. */
 
-        shifted = ch << 8;
+        signBits = ch << 8;
         initial = 0x0101010101010101UL;
-        __asm__ volatile("" : "+r"(shifted), "+r"(initial)); /* DEBT(ORDER): Keep shifted live here before the update of initial. */
-        pair = shifted + ch;
+        __asm__ volatile("" : "+r"(signBits), "+r"(initial)); /* DEBT(ORDER): Keep shifted live here before the update of initial. */
+        pair = signBits + ch;
         signBits = 0x8080808080808080UL;
         __asm__ volatile("pcpyh    %0, %2\n"
                          "pcpyld   %1, %0, %0"
@@ -28,8 +28,8 @@ void *func_002EEDA8(const void *src, int value, int size)
         __asm__ volatile("pcpyld %0, %1, %2" : "=r"(signs) : "r"(signBits), "r"(signBits));
         do {
             u_long128 x = *cursor;
-            register u_long128 inverse __asm__("$3"), onePerByte __asm__("$10"); /* DEBT(REG): inverse in $3 holds the complemented input used to discard false byte matches and onePerByte in $10 holds the repeated 0x01 lanes subtracted to detect zero bytes. */
-            unsigned long high, any __asm__("$2"); /* DEBT(REG): high in $3 holds the upper doubleword folded into the scalar mask and any in $2 holds the folded mask controlling the transition to the byte scan. */
+            register u_long128 inverse, onePerByte __asm__("$10"); /* DEBT(REG): onePerByte in $10 holds the repeated 0x01 lanes subtracted to detect zero bytes. */
+            unsigned long high, any;
             unsigned long low;
 
             /* After XOR, (x - 1) & ~x has its high bit set in each zero byte. */
