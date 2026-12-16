@@ -36,8 +36,6 @@ extern void func_01B0C6C0(void *);
 extern void func_01B0D670(void *);
 extern void func_01B0DA78(void *);
 
-extern float func_001ACED8_f(void) __asm__("func_001ACED8");
-
 void func_01B030F0(Work30F0 *w, void *a1, float *a2, int a3, float f12)
 {
     union {
@@ -75,13 +73,13 @@ void func_01B030F0(Work30F0 *w, void *a1, float *a2, int a3, float f12)
 
         {
             float f0 = f12 * 0.56f;
-            register float f1 __asm__("$f1") = 1.0f;
+            float f1 = 1.0f;
             void **v0 = u.s.c4;
             u8 *d8a0 = D_01B008A0;
             register u8 *d8d0 __asm__("$17");
             void *ca0;
             u.s.c4[0] = sub180;
-            __asm__("" : "+f"(f1) : "f"(f0));
+            __asm__("" : "+f"(f0), "+f"(f1));
             w->scale170[2] = f1;
             *(void *volatile *)&v0[4] = d8a0;
             __asm__("" : "+f"(f0) : : "$17", "$4");
@@ -121,9 +119,9 @@ void func_01B030F0(Work30F0 *w, void *a1, float *a2, int a3, float f12)
     func_01B0BE18(u.c);
 
     if (a3 == 0) {
-        w->pos140[0] += (func_001ACED8_f() - 0.99f) * 80.0f + -40.0f;
-        w->pos140[1] += (func_001ACED8_f() - 0.99f) * 40.0f + -20.0f;
-        w->pos140[2] += (func_001ACED8_f() - 0.99f) * 80.0f + -40.0f;
+        w->pos140[0] += (func_001ACED8() - 0.99f) * 80.0f + -40.0f;
+        w->pos140[1] += (func_001ACED8() - 0.99f) * 40.0f + -20.0f;
+        w->pos140[2] += (func_001ACED8() - 0.99f) * 80.0f + -40.0f;
     }
 
     w->f2D0 = f12;

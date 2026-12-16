@@ -35,8 +35,8 @@ void ovl_09493_1120(void)
     OvlWork *s0 = D_01B08E28;
 
     {
-        register u_long128 *src __asm__("$3") = &s0->vF70;
-        __asm__("" : "+r"(src));
+        u_long128 *src = &s0->vF70;
+        __asm__("" : "+r"(src) : : "$2");
         _t = *(u_long128 *)src;
         s.sp00 = _t;
         __asm__("" : : : "memory");

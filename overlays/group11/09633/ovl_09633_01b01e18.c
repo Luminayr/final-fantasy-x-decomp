@@ -422,7 +422,7 @@ void func_01B02AB8(void)
 
 void func_01B02C48(void)
 {
-    register float *d __asm__("$3");
+    float *d;
     float rot[4];
     float ofs[4];
     Ovl09633Work *w = D_01B0A270;
@@ -460,10 +460,9 @@ void func_01B02C48(void)
     s = &w->sub2[3];
     func_01B05C08(D_01B0A0E8, s, 0xD, 0x13, 0, 0, 0.015f);
     {
-        /* DEBT(REG): Keep the position destination in v1. */
         d = s->pos;
-        /* DEBT(ORDER): Form the destination before loading the vector. */
-        __asm__ volatile("" : "+r"(d));
+        /* DEBT(ORDER): Form the destination in v1 before loading the vector. */
+        __asm__ volatile("" : "+r"(d) : : "$2");
         copy_vec(d, w->q1A40[0]);
     }
     s->fC4 = w->f2270;
@@ -472,10 +471,9 @@ void func_01B02C48(void)
     s = &w->sub2[4];
     func_01B05C08(D_01B0A0E8, s, 0xD, 0x1B, 0, 0, 0.015f);
     {
-        /* DEBT(REG): Keep the position destination in v1. */
         d = s->pos;
-        /* DEBT(ORDER): Form the destination before loading the vector. */
-        __asm__ volatile("" : "+r"(d));
+        /* DEBT(ORDER): Form the destination in v1 before loading the vector. */
+        __asm__ volatile("" : "+r"(d) : : "$2");
         copy_vec(d, w->q1A40[1]);
     }
     s->fC4 = w->f2270;
@@ -489,12 +487,10 @@ void func_01B02E40(void)
     /* DEBT(REG): Use a0 for the source vector. */
     register float *dp __asm__("$4") = D_01B007C0;
     float *v1 = v[1];
-    float *p1950 = w->q1950;
-    /* DEBT(REG): Keep the first work vector in t1. */
-    register float *p1970 __asm__("$9") = w->q1970;
-    /* DEBT(REG): Keep the second work vector in t2. */
-    register float *p1990 __asm__("$10") = w->q1990;
-    /* DEBT(REG): Use t0 for the third vector. */
+    /* DEBT(REG): Keep the first destination vector in t3. */
+    register float *p1950 __asm__("$11") = w->q1950;
+    float *p1970 = w->q1970;
+    float *p1990 = w->q1990;
     float *v2 = v[2];
     float (*vp)[4] = v;
     int i;

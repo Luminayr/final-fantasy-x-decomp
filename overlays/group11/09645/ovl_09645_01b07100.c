@@ -157,23 +157,22 @@ again:
         {
             float f10 = 1.0f;
             void **p;
-            register float f035 __asm__("$f1");
+            float f035;
             u8 *t8f0;
             u8 *t8c0;
             u8 *c50 = s5->fC50;
             p = &msg[4];
             f035 = 0.35f;
-            __asm__("" : "+r"(p), "+f"(f035) : "f"(f10), "r"(c50));
+            __asm__("" : "+r"(p) : "f"(f10), "f"(f035), "r"(c50));
             t8f0 = D_01B008F0;
-            __asm__ volatile("" : "+r"(t8f0), "+f"(f035));
+            __asm__ volatile("" : "+r"(t8f0), "+f"(f10) : "f"(f035));
             *(void * volatile *)&msg[4] = c50;
             t8c0 = D_01B008C0;
             *(volatile float *)&s5->fDF0[2] = f10;
             *(volatile float *)&s5->fDF0[3] = f035;
-            __asm__ volatile("" : "+r"(t8c0));
             {
-                register void **a0p __asm__("$4") = p;
-                __asm__ volatile("" : "+r"(a0p));
+                void **a0p = p;
+                __asm__ volatile("" : "+r"(t8c0), "+r"(a0p));
                 p[1] = D_01B00B30;
                 p[2] = t8f0;
                 msg[7] = s5->fDA0;

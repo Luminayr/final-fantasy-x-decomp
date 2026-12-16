@@ -47,25 +47,22 @@ void func_01B20968(Arg20968 *arg)
     }
     {
         Node20968 *n = arg->node;
-        u32 col;
+        u32 col = 0x80800000;
         u32 w08;
         u8 *vt;
         u32 w0C;
-        col = 0x80800000;
-        __asm__("" : "+r"(col) : "r"(n));
+        __asm__("" : "+r"(col), "+r"(n));
         w08 = arg->w08;
         __asm__("" : "+r"(arg) : "r"(w08), "r"(col));
         vt = (u8 *)0x01B20000;
         w0C = arg->w0C;
-        __asm__("" : "+r"(vt) : "r"(w0C));
+        __asm__("" : "+r"(vt), "+r"(col), "+r"(w08), "+r"(n) : "r"(w0C));
         vt -= 0x65C0;
-        __asm__("" : "+r"(col) : "r"(vt));
         col |= 0x8080;
-        __asm__("" : "+r"(vt) : "r"(col));
-        *(void * volatile *)&n->p00 = vt;
-        *(volatile u32 *)&node->w24 = col;
-        *(volatile u32 *)&node->w1C = w08;
-        __asm__("" : "+r"(w0C) : "m"(node->w1C));
+        n->p00 = vt;
+        node->w24 = col;
+        node->w1C = w08;
+        __asm__("" : "+r"(w0C) : "m"(node->w1C), "m"(node->w24), "m"(n->p00));
         node->w20 = w0C;
     }
 }
