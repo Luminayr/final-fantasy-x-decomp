@@ -298,14 +298,14 @@ s32 func_0010B358(Chr *chr, void *m)
         dy = dx;
     }
     d = dy;
-    *(u32 *)((u8 *)chr + 0x6E0) = min_z;
-    *(float *)((u8 *)chr + 0x524) = (float)d;
+    chr->w6E0 = min_z;
+    chr->f524 = (float)d;
 
     vis = 0;
     if (max_x <= 0x918F && min_x >= 0x6E71 && max_y <= 0x8E3F && min_y >= 0x71C1) {
         vis = 1;
     }
-    *(u64 *)((u8 *)chr + 0x1A0) = (*(u64 *)((u8 *)chr + 0x1A0) & 0xFFFFFFFFEFFFFFFFULL) | (vis << 28);
+    chr->flags.raw = (chr->flags.raw & 0xFFFFFFFFEFFFFFFFULL) | (vis << 28);
 
     if (max_x < 0x6E70) {
         return 6;
@@ -928,7 +928,7 @@ void func_0010C278(Chr *chr)
     if (mode == 2 || mode == 3) {
         func_0010EA80(1);
         __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0010EA80. */
-        func_0010EAC0(((u8 *)chr->param)[0x65]);
+        func_0010EAC0(chr->param->b65);
         __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0010EAC0. */
         func_0010EAA0(D_0057EAEC, D_0057EAED, D_0057EAEE);
         __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0010EAA0. */
@@ -945,13 +945,13 @@ void func_0010C278(Chr *chr)
             func_0010EAD0(0);
             func_0010EAE0(0);
         } else {
-            func_0010EAF0(*(float *)((u8 *)chr->param + 0x58));
-            func_0010EB00(*(float *)((u8 *)chr->param + 0x5C));
+            func_0010EAF0(chr->param->f58);
+            func_0010EB00(chr->param->f5C);
             func_0010EB10(
-                (s32)((float)((u8 *)chr->param)[0x60] * f),
-                (s32)((float)((u8 *)chr->param)[0x61] * f),
-                (s32)((float)((u8 *)chr->param)[0x62] * f),
-                ((u8 *)chr->param)[0x63]
+                (s32)((float)chr->param->b60 * f),
+                (s32)((float)chr->param->b61 * f),
+                (s32)((float)chr->param->b62 * f),
+                chr->param->b63
             );
         }
     }
@@ -959,7 +959,7 @@ void func_0010C278(Chr *chr)
     camMat = func_00106450();
     Ch_DrawCalcShade(chr, &shadeX, &shadeY, &shadeZ);
     func_0010EB90(shadeX, shadeY, shadeZ);
-    func_0010EB60(((s32 *)chr->hdr)[6]);
+    func_0010EB60(chr->hdr->w18);
     Sg_CalcViewClipMatrix(mat180, ((u64)chr->flags.raw >> 35) & 1);
     func_002DCE38(mat140, mat180, func_00106420());
     if (mode == 2 || mode == 3) {
@@ -1085,7 +1085,7 @@ void func_0010C798(s32 use_spad)
             continue;
         }
         {
-            s32 v = ((s8 *)p)[0x192];
+            s32 v = p->b192;
             if (v == 2) {
                 continue;
             }
@@ -1095,13 +1095,13 @@ void func_0010C798(s32 use_spad)
                 if (D_0057EAEA != 0) {
                     mode = D_0057EAEA - 1;
                 } else {
-                    mode = ((s8 *)p)[0x18F];
+                    mode = p->b18F;
                 }
                 if (mode == 3) {
                     continue;
                 }
                 if (mode == 1) {
-                    pkt = (DmaQword *)func_0010B230(p, (u8 *)p + 0x120, pkt);
+                    pkt = (DmaQword *)func_0010B230(p, p->matrix120, pkt);
                 }
             }
         }
@@ -1255,13 +1255,13 @@ void func_0010CA88(void)
         }
         ((void * volatile *)list)[count++] = p;
         {
-            u8 *param = (u8 *)p->param;
+            ChrParam *param = p->param;
             u64 fl = *(volatile u64 *)&p->flags.raw;
             u32 b64;
             fl |= (1ULL << 36);
             fl |= (1ULL << 38);
             p->flags.raw = fl;
-            b64 = param[0x64];
+            b64 = param->b64;
             sum += b64;
         }
     }
@@ -1272,10 +1272,10 @@ void func_0010CA88(void)
 
     func_002EF340(list, count, 4, func_0010C768);
     for (i = 0; i < count - 1; i++) {
-        *(Chr **)((u8 *)list[i] + 8) = list[i + 1];
+        ((Chr *)list[i])->drawNext = list[i + 1];
     }
     p = list[0];
-    *(Chr **)((u8 *)list[count - 1] + 8) = 0;
+    ((Chr *)list[count - 1])->drawNext = 0;
 
     func_00107D80();
     {
@@ -1300,7 +1300,7 @@ void func_0010CA88(void)
         __asm__("" : "+r"(p) : "r"(_s1));
     }
 
-    for (; p != 0; p = *(Chr **)((u8 *)p + 8)) {
+    for (; p != 0; p = p->drawNext) {
         pkt = func_0010B978((s32)p, Sg_GetSpadPtr());
         pkt = func_0010BA90(p, (Pkt16 *)pkt);
         if ((s32)((u64)p->flags.raw >> 39) & 1) {

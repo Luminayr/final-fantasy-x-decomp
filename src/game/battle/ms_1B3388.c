@@ -420,7 +420,7 @@ void MsGetSummonerPos(BtlChr *chr, int id, int mode, float *out)
             }
             dir /= 3.0f;
             func_001ACB28(out, 3.0f);
-            *(float *)((u8 *)chr + 0x1D8) = dir;
+            chr->f1D4[1] = dir;
             dir -= 3.9269909858703613f;
             if (mode != 0) {
                 dist = 10.0f;
@@ -479,14 +479,14 @@ void MsSetChrPosAfterSummon(int summoner, int unusedId, int unusedFlag)
     chr = MsGetChr(summoner);
     msSetChrBodyHit(chr, 3, 0);
     msSetEndDir(chr);
-    ((u8 *)chr)[0x1BD] = 0xD;
+    chr->battlePosition.kind = 0xD;
     MsPushBtlPos(chr);
-    MsRegSEfade(summoner, *(u16 *)((u8 *)chr + 0xC36), 0x14);
+    MsRegSEfade(summoner, chr->fC36, 0x14);
     func_001B7498(summoner, 1);
     if (flag != 0) {
         MsSetMotion(summoner, 1, 1, 0, 1, 0, 0);
     } else {
-        ((u8 *)chr)[0xDC] = 1;
+        chr->fDC = 1;
         MsGetChrBtlPos(summoner, pos);
         MsSetChrPosReset(summoner, pos);
         MsSetMotion(summoner, 0, 1, 0, 1, 0, 0);

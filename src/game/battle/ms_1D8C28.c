@@ -193,9 +193,9 @@ int MsDeleteCommandCue(int id, int idx, int flag)
                 }
                 chr->params.f39E = 0;
                 deleted++;
-                ((u8 *)chr)[0x3D7] = 0;
+                chr->params.mixResolved = 0;
                 chr->fAA7--;
-                ((u8 *)chr)[0x106] = 0;
+                chr->f106 = 0;
             } else {
             keep:
                 if (i != dst) {
@@ -930,9 +930,9 @@ int MsCheckStatusBeforeAction(int id, BtlChr *c)
             if (d->params.statusTurns[BTL_REGEN] != 0 && d->participation.bytes.active != 0 && d->params.currentHp > 0 && (d->condition.packed & BATTLE_DEATH_OR_STONE_MASK) == 0) {
                 int val = ((u32)(d->params.maxHp * d->params.f392) >> 8) + 100;
                 if (val > 0) {
-                    ((u8 *)d)[0xA90] = 0;
+                    d->captureOnDeath = 0;
                     if ((d->params.statusFlags >> 1) & 1) {
-                        ((u8 *)d)[0xAAD] = i;
+                        d->fAAD = i;
                         func_001C7DC0(i, d, val, val, 0, 1, d->fA9B != 0 ? 0x81 : 1);
                         MsSetChrWeak(i, -1);
                         MsCheckAutoStatus(i, d);
@@ -965,23 +965,23 @@ int MsCheckStatusBeforeAction(int id, BtlChr *c)
         }
     }
 
-    if (((*(u16 *)((u8 *)c + 0x2D6) >> 11) & 1) && !((*(u16 *)((u8 *)c + 0x2EE) >> 11) & 1)) {
-        *(u16 *)((u8 *)c + 0x2D6) &= ~0x800;
+    if (((c->params.statusFlags2 >> 11) & 1) && !((c->params.autoStatus.flags2 >> 11) & 1)) {
+        c->params.statusFlags2 &= ~0x800;
         func_001DB008(id, c);
     }
-    if (((*(u16 *)((u8 *)c + 0x2D6) >> 12) & 1) && !((*(u16 *)((u8 *)c + 0x2EE) >> 12) & 1)) {
-        *(u16 *)((u8 *)c + 0x2D6) &= ~0x1000;
+    if (((c->params.statusFlags2 >> 12) & 1) && !((c->params.autoStatus.flags2 >> 12) & 1)) {
+        c->params.statusFlags2 &= ~0x1000;
     }
-    if (((*(u16 *)((u8 *)c + 0x2D6) >> 13) & 1) && !((*(u16 *)((u8 *)c + 0x2EE) >> 13) & 1)) {
-        *(u16 *)((u8 *)c + 0x2D6) &= ~0x2000;
+    if (((c->params.statusFlags2 >> 13) & 1) && !((c->params.autoStatus.flags2 >> 13) & 1)) {
+        c->params.statusFlags2 &= ~0x2000;
         func_001DB008(id, c);
     }
-    if (((*(u16 *)((u8 *)c + 0x2D6) >> 6) & 1) && !((*(u16 *)((u8 *)c + 0x2EE) >> 6) & 1)) {
-        *(u16 *)((u8 *)c + 0x2D6) &= ~0x40;
+    if (((c->params.statusFlags2 >> 6) & 1) && !((c->params.autoStatus.flags2 >> 6) & 1)) {
+        c->params.statusFlags2 &= ~0x40;
         func_001DB008(id, c);
     }
-    if (((*(u16 *)((u8 *)c + 0x2D6) >> 7) & 1) && !((*(u16 *)((u8 *)c + 0x2EE) >> 7) & 1)) {
-        *(u16 *)((u8 *)c + 0x2D6) &= ~0x80;
+    if (((c->params.statusFlags2 >> 7) & 1) && !((c->params.autoStatus.flags2 >> 7) & 1)) {
+        c->params.statusFlags2 &= ~0x80;
     }
 
     MsThreatOff(id, c);

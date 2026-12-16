@@ -334,7 +334,7 @@ struct ChrHdr {
     u8 pad0C[0x4];
     s32 w10;
     ChrNormEntry *p14;
-    u8 pad18[4];
+    s32 w18;
     ChrBoneInit *boneInit;
     u8 pad20[4];
     ChrNormEntry *p24;
@@ -633,7 +633,8 @@ struct Chr {
     s8 active;
     u8 pad03[0x1];
     s32 w04;
-    u8 pad08[0x8];
+    Chr *drawNext;
+    u8 pad0C[0x4];
     ChrVector position;
     ChrVector previousPosition;
     ChrVector lastDrawPosition;
@@ -699,7 +700,8 @@ struct Chr {
     float lightDirections[4][4];
     u8 pad400[4];
     s32 w404;
-    u8 pad408[0x9];
+    u8 pad408[0x8];
+    u8 b410;
     s8 neckMode;
     u8 pad412[0x12];
     float f424;
@@ -728,7 +730,7 @@ struct Chr {
     u8 pad514[8];
     float optHeight;
     float f520;
-    u8 pad524[4];
+    float f524;
     float f528;
     float collisionTop;
     ChrVector optPositions[22];
@@ -4674,7 +4676,7 @@ typedef struct BattleActionData {
     /* 0x26 */ u8 overdriveCost;
     /* 0x27 */ u8 b27;
     /* 0x28 */ u8 damageFormula;
-    /* 0x29 */ u8 pad29;
+    /* 0x29 */ u8 accuracy;
     /* 0x2A */ u8 power;
     /* 0x2B */ u8 b2B;
     /* 0x2C */ u8 b2C;

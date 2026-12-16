@@ -788,14 +788,14 @@ void func_001CA480(void)
         BtlChr *c = MsGetChr(i);
         int done;
         int ret_sum;
-        u8 *cmd;
+        BattleCommand *cmd;
 
         if (c->fAB0 == 0 || c->fAB0 == 4) {
             continue;
         }
         if (c->fAB0 == 5) {
             func_001CA438(c);
-        } else if (((s8 *)c)[0xAB2] == 0) {
+        } else if ((s8)c->fAB2 == 0) {
             if (c->effectState == 0 || c->effectState == 6) {
                 if (D_003172F0.f2101 > 0 && D_003172F0.f2102 - 0x14 < D_003172F0.f2101) {
                     continue;
@@ -811,8 +811,8 @@ void func_001CA480(void)
                 }
                 while (func_001C5E90(i, -5, 0x400) != 0) {
                 }
-                cmd = (u8 *)MsGetChrCommand2(i);
-                if (cmd[2] + 1 >= cmd[3]) {
+                cmd = MsGetChrCommand2(i);
+                if (cmd->actionIndex + 1 >= cmd->actionCount) {
                     MsPoisonProcess(i, c);
                 }
                 func_001CA438(c);
@@ -826,13 +826,13 @@ void func_001CA480(void)
         MsEffectFree(i);
         MsMenuCloseTitleWindow(0);
         MsStructClear(&c->f3EC, sizeof(c->f3EC));
-        cmd = (u8 *)MsGetChrCommand2(i);
+        cmd = MsGetChrCommand2(i);
         if (cmd != 0) {
-            cmd[2]++;
-            if (cmd[2] < cmd[3]) {
+            cmd->actionIndex++;
+            if (cmd->actionIndex < cmd->actionCount) {
                 done = 0;
                 c->fAB0 = 4;
-                cmd[4] = 0;
+                cmd->f4 = 0;
             }
         }
         MsEffectCameraCall(-1, 0);
@@ -883,19 +883,19 @@ void func_001CA480(void)
         MsCommandReturnChrStatusAll(-1);
         MsBattleSpecialCameraFree();
         MsResetAfterImage(c);
-        ((s8 *)c)[0xACF] = 1;
-        *(s16 *)((u8 *)c + 0xADA) = -1;
+        c->fACF = 1;
+        c->fADA = -1;
         c->fAAA = 0;
-        ((s8 *)c)[0xC1E] = 0;
+        c->fC1E = 0;
         c->fAA9 = 0;
-        if (*(s32 *)((u8 *)c + 0x16C) & 0x10000) {
+        if (c->flags & 0x10000) {
             func_001B7498(i, 1);
         }
         if (done != 0) {
             c->fAB0 = 0;
-            ((s8 *)c)[0x390] = 0;
+            c->params.doublecast = 0;
             D_003172F0.doublecastActions = 0;
-            ((s8 *)c)[0x110] = 0;
+            c->f110 = 0;
             MsDeleteCommandCue(i, c->fAA5, 0);
             MsSetChrWeak(i, -1);
         }
@@ -1198,7 +1198,7 @@ int func_001CAD60(void)
                             c->fA80 = targets;
                             MsActionTarget(targets, id, (int)e, sub, 2, 1);
                             if (func_001CB560(id, e, sub, &far_cnt) != 0) {
-                                *(s32 *)((u8 *)c + 0xA84) = c->fA80;
+                                c->fA84 = c->fA80;
                                 MsCalcCommand(e, sub);
                                 {
                                     int tgt = c->fA80;
@@ -1229,7 +1229,7 @@ int func_001CAD60(void)
                                 if (far_cnt != 0 && (s8)c->fAB4 == 0) {
                                     retry = 1;
                                     MsMessageCueRegist(BTL_MSG_COMMAND, id, 0x300E, 0x1B, 0x23);
-                                } else if (((u8 *)c)[0x3D7] != 0) {
+                                } else if (c->params.mixResolved != 0) {
                                     retry = 0;
                                     MsMessageCueRegist(BTL_MSG_COMMAND, id, 0x3017, 0x1B, 0x23);
                                     MsSetMotion(id, 0x22, 1, 1, 1, 0, 0);
@@ -1242,9 +1242,9 @@ int func_001CAD60(void)
                                     MsDeleteCommandCue(id, c->fAA5, 0);
                                 }
                             }
-                            ((s8 *)c)[0x38C] = 0;
-                            ((s8 *)c)[0x38D] = 0;
-                            ((s8 *)c)[0xAB2] = 0;
+                            c->params.f38C = 0;
+                            c->params.f38D = 0;
+                            c->fAB2 = 0;
                         }
                         if (c->params.f3A0 != 0) {
                             func_001DBB30(c);
@@ -1461,7 +1461,7 @@ void MsBattleProcess(void)
         func_002F0008(buf, D_0056E858, MsCheckChrMotionAll(0), c->f1C8, c->fF6, c->fF2, c->fD2);
         TODapsSetPos(0x158, y);
         TODapsString(buf);
-        func_002F0008(buf, D_0056E870, c->readPending, MsCheckStartEffect(((u8 *)c)[0xC], c->fA80), D_003172F0.f2106, func_002D6730(), SndGetStreamState());
+        func_002F0008(buf, D_0056E870, c->readPending, MsCheckStartEffect(c->f0C, c->fA80), D_003172F0.f2106, func_002D6730(), SndGetStreamState());
         TODapsSetPos(0x110, line++ * 13 + 8);
         TODapsString(buf);
     }

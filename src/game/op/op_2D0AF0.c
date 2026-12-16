@@ -5,6 +5,13 @@
 #include "ffx/r7.h"
 #include "ffx/q7.h"
 #include "ffx/w10.h"
+#include "ffx/model_draw_types.h"
+
+typedef struct OpRenderScratch {
+    u8 pad0[0x390];
+    u8 *normals;
+    u8 *vertices;
+} OpRenderScratch;
 
 #define OP_VECTOR_RECIPROCAL_LENGTH(in, tmp) ({ \
     VU0_OP("vmul.xyz $vf" #tmp ", $vf" #in ", $vf" #in); \
@@ -169,14 +176,14 @@ void func_002D0F50(void) {
 /* DEBT(ORDER): empty asm statement that keeps the original statement order */
 #define ORD_0F58(x) __asm__ volatile("" : : "r"(x))
 
-void func_002D0F58(u8 *a0, u8 *a1, u8 *a2)
+void func_002D0F58(OmdH *a0, OpMdDrawReq *a1, OpRenderScratch *a2)
 {
-    u8 *w = *(u8 **)(a2 + 0x390);
+    u8 *w = a2->normals;
     u8 *w_c0 = w + 0xC0;
 
     func_002B7208(w + 0x80, w_c0, w + 0x100);
-    func_002D0AF0((Vec4 *)(w + 0x40), *(Vec4 **)(a1 + 0x28), *(Vec4 **)(a1 + 0x2C));
-    func_002D0AF0((Vec4 *)w_c0, (Vec4 *)w_c0, *(Vec4 **)(a1 + 0x2C));
+    func_002D0AF0((Vec4 *)(w + 0x40), a1->lightPositions, (Vec4 *)a1->localMatrix);
+    func_002D0AF0((Vec4 *)w_c0, (Vec4 *)w_c0, (Vec4 *)a1->localMatrix);
     {
         /* DEBT(REG): the original is one asm block working in fixed scratch registers */
         register u32 scratch __asm__("$4");
@@ -188,7 +195,7 @@ void func_002D0F58(u8 *a0, u8 *a1, u8 *a2)
 
         scratch = 0x70003F00;
         ORD_0F58(scratch);
-        v0 = *(u32 *)(a1 + 0x24);
+        v0 = (u32)a1->lightColors;
         VU0_LQC2(20, 0x0, v0);
         VU0_LQC2(21, 0x10, v0);
         VU0_LQC2(22, 0x20, v0);
@@ -205,8 +212,8 @@ void func_002D0F58(u8 *a0, u8 *a1, u8 *a2)
         VU0_LQC2(17, 0xD0, w);
         VU0_LQC2(18, 0xE0, w);
         VU0_LQC2(19, 0xF0, w);
-        v0 = *(volatile u8 *)(a1 + 0x4C);
-        v1 = *(volatile u8 *)(a1 + 0x4C);
+        v0 = *(volatile u8 *)&a1->baseLevel;
+        v1 = *(volatile u8 *)&a1->baseLevel;
         MMI_OP3("pextlw", v0, v1, v0);
         v1 = 0x3C000000;
         VU0_QMTC2_NI(11, v0);
@@ -214,9 +221,9 @@ void func_002D0F58(u8 *a0, u8 *a1, u8 *a2)
         VU0_OP("vitof0.xyzw $vf11, $vf11");
         VU0_OP("vmulx.xyzw $vf11, $vf11, $vf31x");
         VU0_OP("vsub.xyzw $vf10, $vf10, $vf10");
-        n = *(u16 *)(a0 + 0x14);
-        src = *(u8 **)(a1 + 0x3C);
-        dst = *(u8 **)(a2 + 0x390);
+        n = (u16)a0->nc;
+        src = (u8 *)a1->geometry.tables.normals;
+        dst = a2->normals;
     loop:
         VU0_LQC2(30, 0x0, src);
         if (n != 0) {
@@ -268,12 +275,12 @@ extern u_long128 _func_002D10D8_env[] __asm__("D_00703FA0");
 #define ORD(x) __asm__ volatile("" : : "r"(x))
 #define OPQ(x) __asm__ volatile("" : "+r"(x))
 
-void func_002D10D8(u8 *p0, u8 *p1, u8 *p2)
+void func_002D10D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
 {
     u_long128 unused[16];
-    u8 *q1;
-    register u8 *q0 __asm__("$19");
-    register u8 *q2 __asm__("$18");
+    OpMdDrawReq *q1;
+    register OmdH *q0 __asm__("$19");
+    register OpRenderScratch *q2 __asm__("$18");
     u32 envp;
     /* DEBT(REG): the second half is one asm block in the original, working in fixed registers; every register it
      * names is pinned */
@@ -299,20 +306,20 @@ void func_002D10D8(u8 *p0, u8 *p1, u8 *p2)
     q0 = p0;
     q2 = p2;
     __asm__("" : "+r"(q1), "+r"(q0), "+r"(q2));
-    s1 = *(u32 *)(q2 + 0x390);
+    s1 = (u32)q2->normals;
     s0 = s1 + 0xC0;
     func_002B7208((u8 *)(s1 + 0x80), (u8 *)s0, (u32 *)(s1 + 0x100));
-    func_002D0AF0((Vec4 *)s0, (Vec4 *)s0, *(Vec4 **)(q1 + 0x2C));
+    func_002D0AF0((Vec4 *)s0, (Vec4 *)s0, (Vec4 *)q1->localMatrix);
     envp = (u32)_func_002D10D8_env; OPQ(envp);
     MMI_ASM_LQ(2, 0x10, envp);
     MMI_ASM_SQ(2, 0x280, q2);
     MMI_ASM_LQ(2, 0x40, envp);
     MMI_ASM_SQ(2, 0x290, q2);
-    s0 = *(u32 *)(q0 + 0x1C); OPQ(s0);
+    s0 = (u32)q0->vna; OPQ(s0);
     s0 = s0 + (u32)q0; OPQ(s0);
     s0 += 0x10; OPQ(s0);
-    v0 = *(u8 *)(q1 + 0x4C); OPQ(v0);
-    v1 = *(u8 *)(q1 + 0x4D); OPQ(v1);
+    v0 = q1->baseLevel; OPQ(v0);
+    v1 = q1->lightLevel; OPQ(v1);
     a0 = 0xFF; OPQ(a0);
     a0 = a0 << 32; OPQ(a0); /* dsll32 */
     v1 = v1 | a0; OPQ(v1);
@@ -323,7 +330,7 @@ void func_002D10D8(u8 *p0, u8 *p1, u8 *p2)
     VU0_OP("vitof0.xyzw $vf3, $vf3");
     VU0_OP("vmulx.xy $vf3, $vf3, $vf31x");
     VU0_OP("vsub.xyzw $vf2, $vf2, $vf2");
-    v0 = *(s32 *)(q1 + 0x20); OPQ(v0);
+    v0 = (s32)q1->matrix; OPQ(v0);
     VU0_LQC2(16, 0x0, v0);
     VU0_LQC2(17, 0x10, v0);
     VU0_LQC2(18, 0x20, v0);
@@ -332,17 +339,17 @@ void func_002D10D8(u8 *p0, u8 *p1, u8 *p2)
     VU0_SQC2(17, 0x250, q2);
     VU0_SQC2(18, 0x260, q2);
     VU0_SQC2(19, 0x270, q2);
-    v0 = *(s32 *)(q1 + 0x24); OPQ(v0);
+    v0 = (s32)q1->lightColors; OPQ(v0);
     VU0_LQC2(20, 0x0, v0);
     VU0_LQC2(21, 0x10, v0);
     VU0_LQC2(22, 0x20, v0);
     VU0_LQC2(23, 0x30, v0);
-    v0 = *(s32 *)(q1 + 0x28); OPQ(v0);
+    v0 = (s32)q1->lightPositions; OPQ(v0);
     VU0_LQC2(24, 0x0, v0);
     VU0_LQC2(25, 0x10, v0);
     VU0_LQC2(26, 0x20, v0);
     VU0_LQC2(27, 0x30, v0);
-    v0 = *(s32 *)(q1 + 0x2C); OPQ(v0);
+    v0 = (s32)q1->localMatrix; OPQ(v0);
     VU0_LQC2(28, 0x0, v0);
     VU0_LQC2(29, 0x10, v0);
     VU0_LQC2(30, 0x20, v0);
@@ -364,11 +371,11 @@ void func_002D10D8(u8 *p0, u8 *p1, u8 *p2)
     VU0_SQC2(12, 0x200, q2);
     VU0_SQC2(13, 0x210, q2);
     VU0_SQC2(14, 0x220, q2);
-    t3 = *(u16 *)(q0 + 0x12); OPQ(t3);
-    t4 = *(u32 *)(q1 + 0x3C); OPQ(t4);
-    t5 = *(u32 *)(q2 + 0x390); OPQ(t5);
-    t6 = *(u32 *)(q1 + 0x38); OPQ(t6);
-    t7 = *(u32 *)(q2 + 0x394); OPQ(t7);
+    t3 = (u16)q0->vc; OPQ(t3);
+    t4 = (u32)q1->geometry.tables.normals; OPQ(t4);
+    t5 = (u32)q2->normals; OPQ(t5);
+    t6 = (u32)q1->geometry.tables.points; OPQ(t6);
+    t7 = (u32)q2->vertices; OPQ(t7);
 L_002D1288:
     if ((s32)t3 <= 0) {
         goto L_002D14B4;
@@ -467,13 +474,13 @@ L_002D1288:
     VU0_OP("vmulax.xyzw ACC, $vf16, $vf14x");
     VU0_OP("vmadday.xyzw ACC, $vf17, $vf14y");
     VU0_OP("vmaddz.xyzw $vf14, $vf18, $vf14z");
-    t2 = *(u16 *)((u8 *)s0 + 0x0); OPQ(t2);
+    t2 = *(u16 *)s0; OPQ(t2);
     s0 += 0x2; /* delay slot */
     if (t2 == 0) {
         goto L_002D14A4;
     }
 L_002D1414:
-    v0 = *(u16 *)((u8 *)s0 + 0x0); OPQ(v0);
+    v0 = *(u16 *)s0; OPQ(v0);
     v0 = v0 << 4; OPQ(v0); /* dsll */
     MIPS_ADD(v1, v0, t4);
     VU0_LQC2(1, 0x0, v1);
@@ -530,7 +537,7 @@ L_002D14B4:
 #define ORD(x) __asm__ volatile("" : : "r"(x))
 #define OPQ(x) __asm__ volatile("" : "+r"(x))
 
-void func_002D14D8(u8 *p0, u8 *p1, u8 *p2)
+void func_002D14D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
 {
     /* DEBT(REG): the original is one asm block working in fixed registers; every register it names is pinned */
     register u32 v0 __asm__("$2");
@@ -544,40 +551,40 @@ void func_002D14D8(u8 *p0, u8 *p1, u8 *p2)
     register u64 t2 __asm__("$10");
     register u64 t3 __asm__("$11");
     u32 t4;
-    register u32 t5 __asm__("$13");
+    register OpMdDrawReq *t5 __asm__("$13");
     register u32 t6 __asm__("$14");
-    register u32 t7 __asm__("$15");
-    register u32 s0 __asm__("$16");
+    register T6_LtPt *t7 __asm__("$15");
+    register T6_LtPt *s0 __asm__("$16");
     register u32 s1 __asm__("$17");
 
 
-    t5 = (u32)p1;
+    t5 = p1;
     /* DEBT(REG): the original asm block clobbers the scratch registers, which moves the first argument to $s2 */
     __asm__ volatile("" : : "r"(t5) : "$4", "$5", "$7", "$8", "$9", "$12", "$24", "$25");
-    v0 = *(u32 *)((u8 *)t5 + 0x20); OPQ(v0);
+    v0 = (u32)t5->matrix; OPQ(v0);
     VU0_LQC2(16, 0x0, v0);
     VU0_LQC2(17, 0x10, v0);
     VU0_LQC2(18, 0x20, v0);
     VU0_LQC2(19, 0x30, v0);
-    v1 = *(u32 *)((u8 *)t5 + 0x24); OPQ(v1);
+    v1 = (u32)t5->lightColors; OPQ(v1);
     VU0_LQC2(20, 0x0, v1);
     VU0_LQC2(21, 0x10, v1);
     VU0_LQC2(22, 0x20, v1);
     VU0_LQC2(23, 0x30, v1);
-    v0 = *(u32 *)((u8 *)t5 + 0x28); OPQ(v0);
+    v0 = (u32)t5->lightPositions; OPQ(v0);
     VU0_LQC2(24, 0x0, v0);
     VU0_LQC2(25, 0x10, v0);
     VU0_LQC2(26, 0x20, v0);
     VU0_LQC2(27, 0x30, v0);
-    v1 = *(u32 *)((u8 *)t5 + 0x2C); OPQ(v1);
+    v1 = (u32)t5->localMatrix; OPQ(v1);
     VU0_LQC2(28, 0x0, v1);
     VU0_LQC2(29, 0x10, v1);
     VU0_LQC2(30, 0x20, v1);
     VU0_LQC2(31, 0x30, v1);
-    s1 = *(u32 *)((u8 *)p2 + 0x390); OPQ(s1);
-    s0 = *(u32 *)((u8 *)t5 + 0x38); OPQ(s0);
-    t7 = *(u32 *)((u8 *)t5 + 0x3C); OPQ(t7);
-    t6 = *(u32 *)((u8 *)p2 + 0x394); OPQ(t6);
+    s1 = (u32)p2->normals; OPQ(s1);
+    s0 = t5->geometry.tables.points; OPQ(s0);
+    t7 = (T6_LtPt *)t5->geometry.tables.normals; OPQ(t7);
+    t6 = (u32)p2->vertices; OPQ(t6);
     OP_VECTOR_RECIPROCAL_LENGTH(28, 1);
     VU0_OP("vsub.xyzw $vf2, $vf0, $vf0");
     OP_SCALE_DIRECTION(12, 28);
@@ -587,8 +594,8 @@ void func_002D14D8(u8 *p0, u8 *p1, u8 *p2)
     OP_VECTOR_RECIPROCAL_LENGTH(30, 1);
     VU0_OP("vsub.xyzw $vf2, $vf0, $vf0");
     OP_SCALE_DIRECTION(14, 30);
-    v0 = *(u8 *)((u8 *)t5 + 0x4C); OPQ(v0);
-    v1 = *(u8 *)((u8 *)t5 + 0x4D); OPQ(v1);
+    v0 = t5->baseLevel; OPQ(v0);
+    v1 = t5->lightLevel; OPQ(v1);
     MMI_OP3V("pextlw", v0, v1, v0);
     v1 = (s32)0x3C000000; OPQ(v1);
     VU0_QMTC2_NI(15, v0);
@@ -599,15 +606,15 @@ void func_002D14D8(u8 *p0, u8 *p1, u8 *p2)
     t3 = t3 >> 32; OPQ(t3); /* dsrl32 */
     t2 = 0x1; OPQ(t2);
     t2 = t2 << 32; OPQ(t2); /* dsll32 */
-    t4 = *(u16 *)(p0 + 0x12); OPQ(t4);
+    t4 = (u16)p0->vc; OPQ(t4);
 L_002D15FC:
     if ((s32)t4 <= 0) {
         goto L_002D17D8;
     }
     MIPS_ADDI(t4, -0x1);
-    a2 = *(s16 *)((u8 *)s0 + 0x4); OPQ(a2);
-    a3 = *(s16 *)((u8 *)s0 + 0x2); OPQ(a3);
-    t0 = *(s16 *)((u8 *)s0 + 0x0); OPQ(t0);
+    a2 = s0->z; OPQ(a2);
+    a3 = s0->y; OPQ(a3);
+    t0 = s0->x; OPQ(t0);
     a2 = a2 & t3; OPQ(a2);
     a2 = t2 | a2; OPQ(a2);
     t0 = t0 & t3; OPQ(t0);
@@ -691,9 +698,9 @@ L_002D15FC:
     VU0_OP("vmulq.xyz $vf2, $vf2, Q");
     VU0_OP("vmulq.w $vf2, $vf0, Q");
     VU0_SQC2(2, 0x0, t6);
-    a2 = *(s16 *)((u8 *)t7 + 0x4); OPQ(a2);
-    a3 = *(s16 *)((u8 *)t7 + 0x2); OPQ(a3);
-    t0 = *(s16 *)((u8 *)t7 + 0x0); OPQ(t0);
+    a2 = t7->z; OPQ(a2);
+    a3 = t7->y; OPQ(a3);
+    t0 = t7->x; OPQ(t0);
     a2 = a2 & t3; OPQ(a2);
     a2 = t2 | a2; OPQ(a2);
     t0 = t0 & t3; OPQ(t0);
@@ -716,9 +723,9 @@ L_002D15FC:
     VU0_OP("vmuly.xyzw $vf1, $vf1, $vf15y");
     VU0_OP("vaddx.xyzw $vf1, $vf1, $vf15x");
     VU0_SQC2(1, 0x0, s1);
-    s0 += 0x6; OPQ(s0);
+    s0++; OPQ(s0);
     t6 += 0x10; OPQ(t6);
-    t7 += 0x6; OPQ(t7);
+    t7++; OPQ(t7);
     s1 += 0x10; /* delay slot */
     goto L_002D15FC;
 L_002D17D8:
@@ -735,7 +742,7 @@ L_002D17D8:
 #define ORD(x) __asm__ volatile("" : : "r"(x))
 #define OPQ(x) __asm__ volatile("" : "+r"(x))
 
-void func_002D17F0(u8 *p0, u8 *p1, u8 *p2)
+void func_002D17F0(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
 {
     /* DEBT(REG): the original is one asm block working in fixed registers; every register it names is pinned */
     register u32 v0 __asm__("$2");
@@ -749,40 +756,40 @@ void func_002D17F0(u8 *p0, u8 *p1, u8 *p2)
     register u64 t2 __asm__("$10");
     register u64 t3 __asm__("$11");
     register u32 t4 __asm__("$12");
-    register u32 t5 __asm__("$13");
+    register OpMdDrawReq *t5 __asm__("$13");
     register u32 t6 __asm__("$14");
     register u32 t7 __asm__("$15");
     register u32 s0 __asm__("$16");
     register u32 s1 __asm__("$17");
 
 
-    t5 = (u32)p1;
+    t5 = p1;
     /* DEBT(REG): the original asm block clobbers the scratch registers, which moves the first argument to $s2 */
     __asm__ volatile("" : : "r"(t5) : "$4", "$5", "$7", "$8", "$9", "$12", "$24", "$25");
-    v0 = *(u32 *)((u8 *)t5 + 0x20); OPQ(v0);
+    v0 = (u32)t5->matrix; OPQ(v0);
     VU0_LQC2(16, 0x0, v0);
     VU0_LQC2(17, 0x10, v0);
     VU0_LQC2(18, 0x20, v0);
     VU0_LQC2(19, 0x30, v0);
-    v1 = *(u32 *)((u8 *)t5 + 0x24); OPQ(v1);
+    v1 = (u32)t5->lightColors; OPQ(v1);
     VU0_LQC2(20, 0x0, v1);
     VU0_LQC2(21, 0x10, v1);
     VU0_LQC2(22, 0x20, v1);
     VU0_LQC2(23, 0x30, v1);
-    v0 = *(u32 *)((u8 *)t5 + 0x28); OPQ(v0);
+    v0 = (u32)t5->lightPositions; OPQ(v0);
     VU0_LQC2(24, 0x0, v0);
     VU0_LQC2(25, 0x10, v0);
     VU0_LQC2(26, 0x20, v0);
     VU0_LQC2(27, 0x30, v0);
-    v1 = *(u32 *)((u8 *)t5 + 0x2C); OPQ(v1);
+    v1 = (u32)t5->localMatrix; OPQ(v1);
     VU0_LQC2(28, 0x0, v1);
     VU0_LQC2(29, 0x10, v1);
     VU0_LQC2(30, 0x20, v1);
     VU0_LQC2(31, 0x30, v1);
-    s1 = *(u32 *)((u8 *)p2 + 0x390); OPQ(s1);
-    s0 = *(u32 *)((u8 *)t5 + 0x38); OPQ(s0);
-    t7 = *(u32 *)((u8 *)t5 + 0x3C); OPQ(t7);
-    t6 = *(u32 *)((u8 *)p2 + 0x394); OPQ(t6);
+    s1 = (u32)p2->normals; OPQ(s1);
+    s0 = (u32)t5->geometry.vectors.points; OPQ(s0);
+    t7 = (u32)t5->geometry.vectors.normals; OPQ(t7);
+    t6 = (u32)p2->vertices; OPQ(t6);
     OP_VECTOR_RECIPROCAL_LENGTH(28, 1);
     VU0_OP("vsub.xyzw $vf2, $vf0, $vf0");
     OP_SCALE_DIRECTION(12, 28);
@@ -792,8 +799,8 @@ void func_002D17F0(u8 *p0, u8 *p1, u8 *p2)
     OP_VECTOR_RECIPROCAL_LENGTH(30, 1);
     VU0_OP("vsub.xyzw $vf2, $vf0, $vf0");
     OP_SCALE_DIRECTION(14, 30);
-    v0 = *(u8 *)((u8 *)t5 + 0x4C); OPQ(v0);
-    v1 = *(u8 *)((u8 *)t5 + 0x4D); OPQ(v1);
+    v0 = t5->baseLevel; OPQ(v0);
+    v1 = t5->lightLevel; OPQ(v1);
     MMI_OP3V("pextlw", v0, v1, v0);
     v1 = (s32)0x3C000000; OPQ(v1);
     VU0_QMTC2_NI(15, v0);
@@ -804,7 +811,7 @@ void func_002D17F0(u8 *p0, u8 *p1, u8 *p2)
     t3 = t3 >> 32; OPQ(t3); /* dsrl32 */
     t2 = 0x1; OPQ(t2);
     t2 = t2 << 32; OPQ(t2); /* dsll32 */
-    t4 = *(u16 *)(p0 + 0x12); OPQ(t4);
+    t4 = (u16)p0->vc; OPQ(t4);
 L_002D1914:
     if ((s32)t4 <= 0) {
         goto L_002D1AA4;
@@ -926,7 +933,7 @@ void func_002B56D8(void *a, void *b, void *c);
 #define OPQ(x) __asm__ volatile("" : "+r"(x))
 
 /* DEBT(FAKE): This C reconstruction reproduces handwritten assembly for explicit nop padding. */
-void func_002D1AB8(u8 *p0, u8 *p1, u8 *p2, u8 *p3, int p4, u32 p5, u32 p6)
+void func_002D1AB8(OmdH *p0, OpMdDrawReq *p1, u8 *p2, Vec4 *p3, int p4, u32 p5, u32 p6)
 {
     /* DEBT(REG): the second half is one asm block in the original, working in fixed registers; every register it
      * names is pinned */
@@ -943,7 +950,7 @@ void func_002D1AB8(u8 *p0, u8 *p1, u8 *p2, u8 *p3, int p4, u32 p5, u32 p6)
     register u32 t6 __asm__("$14");
     register u32 t7 __asm__("$15");
     register u32 s0 __asm__("$16");
-    register u32 s1 __asm__("$17");
+    register Vec4 *s1 __asm__("$17");
     float f;
 
     {
@@ -951,22 +958,22 @@ void func_002D1AB8(u8 *p0, u8 *p1, u8 *p2, u8 *p3, int p4, u32 p5, u32 p6)
          * delay slot); the empty asm statements keep that order and the prologue order */
         void *a1;
         __asm__ volatile("");
-        a1 = *(void **)(p1 + 0x2C);
-        s0 = (u32)p3 + 0x40;
+        a1 = p1->localMatrix;
+        s0 = (u32)&p3[4];
         func_002DCEC8(p3, a1);
     }
-    func_002DCEC8(p3 + 0x10, *(u8 **)(p1 + 0x2C) + 0x10);
-    func_002DCEC8(p3 + 0x20, *(u8 **)(p1 + 0x2C) + 0x20);
+    func_002DCEC8(&p3[1], (Vec4 *)p1->localMatrix + 1);
+    func_002DCEC8(&p3[2], (Vec4 *)p1->localMatrix + 2);
     op_unit_m_scale((void *)s0, (float)p4 * 0.000244140625f);
     func_002B56D8((void *)s0, p3, (void *)s0);
     __asm__ volatile(""); /* DEBT(ORDER): the copy below stays after the calls */
     /* DEBT(REG): the asm block of the original works on its own copy of these arguments */
-    s1 = (u32)p3;
+    s1 = p3;
     f = 1048576.0f;
     __asm__ volatile("" : "+f"(f));
     s0 = 0x70003F00; OPQ(s0);
-    *(float *)((u8 *)s1 + 0x70) = f;
-    *(float *)((u8 *)s1 + 0x74) = f;
+    s1[7].x = f;
+    s1[7].y = f;
     /* DEBT(FAKE): keep the unused third argument in a register (it is an input of the original asm block) and
      * steer the allocation order of the fifth */
     VU0_LQC2(28, 0x0, s1);
@@ -991,15 +998,15 @@ void func_002D1AB8(u8 *p0, u8 *p1, u8 *p2, u8 *p3, int p4, u32 p5, u32 p6)
     MMI_OP3V("pextlw", v0, v0, v0);
     MMI_IN2V("pdivw", v0, t6);
     MMI_OUT1V("pmflo", t7);
-    t1 = *(u32 *)(p1 + 0x38); OPQ(t1);
-    t3 = *(u32 *)(p1 + 0x3C); OPQ(t3);
-    t4 = *(u32 *)(p0 + 0x1C); OPQ(t4);
+    t1 = (u32)p1->geometry.tables.points; OPQ(t1);
+    t3 = (u32)p1->geometry.tables.normals; OPQ(t3);
+    t4 = (u32)p0->vna; OPQ(t4);
     if (t4 == 0) {
         goto L_002D1C9C;
     }
     MIPS_ADD(t4, t4, p0);
     t4 += 0x10; OPQ(t4);
-    t0 = *(u16 *)(p0 + 0x12); OPQ(t0);
+    t0 = (u16)p0->vc; OPQ(t0);
 L_002D1BE4:
     if ((s32)t0 <= 0) {
         goto L_002D1D38;
@@ -1023,13 +1030,13 @@ L_002D1BE4:
     MMI_OP3V("pmultw", t5, t5, t7);
     MMI_OUT1V("pmflo", t5);
     MMI_OP2V("pexcw", t5, t5);
-    t2 = *(u16 *)((u8 *)t4 + 0x0); OPQ(t2);
+    t2 = *(u16 *)t4; OPQ(t2);
     t4 += 0x2; /* delay slot */
     if (t2 == 0) {
         goto L_002D1C90;
     }
 L_002D1C44:
-    v0 = *(u16 *)((u8 *)t4 + 0x0); OPQ(v0);
+    v0 = *(u16 *)t4; OPQ(v0);
     v0 = v0 << 4; OPQ(v0); /* dsll */
     MIPS_ADD(v1, v0, t3);
     VU0_LQC2(1, 0x0, v1);
@@ -1056,7 +1063,7 @@ L_002D1C90:
     goto L_002D1BE4;
 L_002D1C9C:
     ORD(t4); /* DEBT(FAKE): keeps the load below out of the delay slot of the branch to here */
-    t0 = *(u16 *)(p0 + 0x12); OPQ(t0);
+    t0 = (u16)p0->vc; OPQ(t0);
 L_002D1CA0:
     if ((s32)t0 <= 0) {
         goto L_002D1D38;
@@ -1092,7 +1099,7 @@ L_002D1CA0:
     VU0_QMFC2_NI(a0, 17);
     MMI_OP3V("paddw", a0, a0, t5);
     MMI_ASM_SQ(4, 0x0, s1);
-    s1 += 0x10; OPQ(s1);
+    s1++; OPQ(s1);
     t1 += 0x10; OPQ(t1);
     t3 += 0x10; /* delay slot */
     /* DEBT(FAKE): the original has an unreachable nop after this loop's closing `b`; branching on $zero == 0 gives

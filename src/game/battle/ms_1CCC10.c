@@ -162,7 +162,7 @@ void MsEffectStart(void)
             break;
         case 1: {
             int ok = -1;
-            switch (((s8 *)c)[0xAAA]) {
+            switch (c->fAAA) {
             case 1:
                 if (MsCheckChrMotionAll(1) != 0) {
                     ok = 0;
@@ -182,7 +182,7 @@ void MsEffectStart(void)
                 }
                 break;
             }
-            if (ok != 0 && c->f1C8 == 0 && (*(u32 *)((u8 *)c + 0xF4) & 0xFFFF00) == 0) {
+            if (ok != 0 && c->f1C8 == 0 && (*(u32 *)&c->fF4 & 0xFFFF00) == 0) {
                 u8 k;
                 MsActionRequest(i, 0xFF, 7, 0, 2, 0);
                 MsSetVoiceCheck(i, 9, 1, 0, 0);
@@ -299,10 +299,10 @@ void MsEffectStart(void)
             }
             break;
         case 9:
-            if (((u8 *)c)[0xC25] != 0) {
-                ((u8 *)c)[0xC25]--;
+            if (c->fC25 != 0) {
+                c->fC25--;
             } else if (c->fF2 == 0) {
-                func_001E0A40(i, ((u8 *)c)[0xC24], *(u16 *)((u8 *)c + 0xC26));
+                func_001E0A40(i, c->fC24, (u16)c->fC26);
             }
             break;
         case 10:

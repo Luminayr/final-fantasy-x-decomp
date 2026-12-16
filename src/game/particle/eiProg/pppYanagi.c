@@ -1689,10 +1689,10 @@ void func_00274FB0(ScriptWork *base, YanagiFieldKey *k, T6_PrEnt *ctx)
     func_00270CD8(&m1);
     func_002DCE38(&m1, &m1, D_006A3970);
     func_002DCE38(&m2, D_006A3A70, D_006A3970);
-    col[0] = (c[0] * *(u16 *)((u8 *)ppvMng + 0x70)) >> 19;
-    col[1] = (c[1] * *(u16 *)((u8 *)ppvMng + 0x72)) >> 19;
-    col[2] = (c[2] * *(u16 *)((u8 *)ppvMng + 0x74)) >> 19;
-    col[3] = (c[3] * *(u16 *)((u8 *)ppvMng + 0x76)) >> 19;
+    col[0] = (c[0] * ppvMng->scale[0]) >> 19;
+    col[1] = (c[1] * ppvMng->scale[1]) >> 19;
+    col[2] = (c[2] * ppvMng->scale[2]) >> 19;
+    col[3] = (c[3] * ppvMng->scale[3]) >> 19;
     q->ul64[0] = 0x1000000000000001ULL;
     q->ul64[1] = 0xE;
     q++;
@@ -1986,7 +1986,7 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
         scale[3] = one;
     }
     func_002DD128(matA);
-    MUL_COL_275500(draw.color.channel, SLOT_WORK(s16, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    MUL_COL_275500(draw.color.channel, SLOT_WORK(s16, base, ctx, 0), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }

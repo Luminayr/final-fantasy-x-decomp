@@ -136,7 +136,7 @@ int MsCalcCommand(BattleCommand *a0, int a1) {
                 }
             }
         }
-        *((u8 *)caster + 0x39B) = ret;
+        caster->params.f39B = ret;
     }
     return ret;
 }
@@ -249,8 +249,8 @@ int func_001C14F0(int a0, u8 *a1, u8 *a2, BattleActionData *a3, int a4, int *a5,
         a1[i] = 0;
     }
 
-    hits = *((u8 *)a3 + 0x2B);
-    if ((*(u32 *)((u8 *)a3 + 0x1C) >> 15) & 1) {
+    hits = a3->b2B;
+    if ((a3->flags >> 15) & 1) {
         int tmp_total = hit_total + hits;
         for (i = 0; i < 0x1F; i++) {
             a2[i] = 0;
@@ -273,8 +273,8 @@ int func_001C14F0(int a0, u8 *a1, u8 *a2, BattleActionData *a3, int a4, int *a5,
         }
     }
 
-    sub = (*(u16 *)((u8 *)a3 + 0x1A) >> 2) & 3;
-    if ((*(u16 *)((u8 *)a3 + 0x20) & 3) == 1 && sub == 0) {
+    sub = (a3->targeting >> 2) & 3;
+    if ((a3->flags20 & 3) == 1 && sub == 0) {
         new_mask = 0;
         for (i = 0; i < 0x1F; i++) {
             if ((tgt_mask >> i) & 1) {
@@ -304,7 +304,7 @@ int func_001C14F0(int a0, u8 *a1, u8 *a2, BattleActionData *a3, int a4, int *a5,
 
     reflect_mask = 0;
     new_mask = 0;
-    can_reflect = ((*(u32 *)((u8 *)a3 + 0x1C) >> 7) & 1);
+    can_reflect = ((a3->flags >> 7) & 1);
     is_monster = MsGetRamChrMonster(a0);
     for (i = 0; i < 0x1F; i++) {
         if ((tgt_mask >> i) & 1) {
@@ -328,7 +328,7 @@ int func_001C14F0(int a0, u8 *a1, u8 *a2, BattleActionData *a3, int a4, int *a5,
             if (sp0 != 0xFF) {
                 new_mask |= 1 << sp0;
                 a1[sp0]++;
-                *((u8 *)MsGetChr(sp0) + 0xAAD) = a0;
+                MsGetChr(sp0)->fAAD = a0;
             }
         }
     }
@@ -455,9 +455,9 @@ int func_001C1908(int a0, BtlChr *caster, int a2, BtlChr *target, BattleActionDa
     mode_flag = 0;
     if (flag18) {
         u32 w_stat;
-        param_cc = *((u8 *)caster + 0x281);
-        param_d4 = cmd->b2D | *((u8 *)caster + 0x299);
-        param_d0 = *((u8 *)caster + 0x287);
+        param_cc = caster->params.f281;
+        param_d4 = cmd->b2D | caster->params.f299;
+        param_d0 = caster->params.f287;
         w_stat = caster->params.attackStatusFlags;
         if (((tmp_mask >> 1) & 1) || ((tmp_mask >> 2) & 1) || ((tmp_mask >> 3) & 1) || ((tmp_mask >> 4) & 1) || ((tmp_mask >> 5) & 1)) {
             w_stat &= ~2U;
@@ -533,8 +533,8 @@ int func_001C1908(int a0, BtlChr *caster, int a2, BtlChr *target, BattleActionDa
                     dmg = MsCalcDamageCommand(caster, target, cmd, param_cc, param_d0, res->statusFlags, 2, 1 - D_003172F0.f38, 0, 0, 0);
                     func_001C2800(caster, cmd, a5, &dmg);
                     dmg = func_001C2898(caster, cmd, a5, param_cc, dmg);
-                    if (dmg > 0 && dmg > *(s32 *)((u8 *)target + 0x3A8)) {
-                        dmg = *(s32 *)((u8 *)target + 0x3A8);
+                    if (dmg > 0 && dmg > target->params.f3A8) {
+                        dmg = target->params.f3A8;
                     }
                     dmg = func_001C3A88(caster, cmd, res, dmg);
                     dmg_arr[1] = dmg;
@@ -591,13 +591,13 @@ int func_001C1908(int a0, BtlChr *caster, int a2, BtlChr *target, BattleActionDa
             }
         }
     }
-    max_dmg = ((*(u16 *)((u8 *)caster + 0x37E) >> 11) & 1) ? 99999 : 9999;
+    max_dmg = ((caster->params.abilityFlags[1] >> 11) & 1) ? 99999 : 9999;
     if ((cmd->flags20 >> 7) & 1) {
         max_dmg = 99999;
     } else if ((cmd->flags20 >> 6) & 1) {
         max_dmg = 9999;
     }
-    if (((*((u8 *)caster + 0x300) >> 3) & 1) && (hit_flags & 1)) {
+    if (((caster->params.f300 >> 3) & 1) && (hit_flags & 1)) {
         dmg = dmg_arr[0];
         if (dmg > 0 && dmg < 9999) {
             dmg_arr[0] = 9999;
@@ -606,8 +606,8 @@ int func_001C1908(int a0, BtlChr *caster, int a2, BtlChr *target, BattleActionDa
         }
     }
     {
-        s32 *p_9f4 = (s32 *)((u8 *)target + 0x9F4);
-        s32 *p_3a4 = (s32 *)((u8 *)target + 0x3A4);
+        s32 *p_9f4 = &target->f9F4;
+        s32 *p_3a4 = &target->params.f3A4;
         s32 *p_res = res->value;
         for (i = 0; i < 3; i++) {
             dmg = p_dmg[i];
@@ -642,7 +642,7 @@ int func_001C1908(int a0, BtlChr *caster, int a2, BtlChr *target, BattleActionDa
     res->b4 = applied.counts.withFlag80;
     func_001C2500(a0, caster, cmd, res->value, applied.counts.changed);
     if (removed.counts.death != 0) {
-        *((u8 *)caster + 0xAAA) = 7;
+        caster->fAAA = 7;
     }
     if (a10 != 0) {
         *a10 = applied.counts.changed;
@@ -876,7 +876,6 @@ BattleActionData *MsGetCommand(int id, int a, int stop_cmd, const BattleAction *
     return res;
 }
 
-/* DEBT(CAST) */
 s32 func_001C2C98(s32 id, s32 a, s32 b) {
     BtlChr *temp_4;
     BattleActionData *temp_2;
@@ -900,7 +899,7 @@ s32 func_001C2C98(s32 id, s32 a, s32 b) {
             var_17 = var_6;
             break;
         case 1:
-            var_17 = (*(u16 *)((u8 *)(temp_2) + (0x20))) & 3;
+            var_17 = temp_2->flags20 & 3;
             break;
         case 10:
             var_17 = ((u16) temp_2->targeting >> 2) & 3;
@@ -977,15 +976,15 @@ int MsCalcDamageCommand(BtlChr *src, BtlChr *dst, const BattleActionData *cmd, i
     mdef = dst->params.magicDefense;
     switch (g) {
     case 1:
-        cur_val = *(s32 *)((u8 *)dst + 0x3A4);
+        cur_val = dst->params.f3A4;
         max_val = dst->params.maxHp;
         break;
     case 2:
-        cur_val = *(s32 *)((u8 *)dst + 0x3A8);
+        cur_val = dst->params.f3A8;
         max_val = dst->params.maxMp;
         break;
     case 4:
-        cur_val = *(s32 *)((u8 *)dst + 0x3AC);
+        cur_val = dst->params.f3AC;
         max_val = dst->params.f31D;
         break;
     }
@@ -1062,10 +1061,10 @@ int MsCalcDamageCommand(BtlChr *src, BtlChr *dst, const BattleActionData *cmd, i
         ret = dst->params.f31D * e / 16;
         break;
     case 12:
-        ret = *(s32 *)((u8 *)dst + 0x3A8) * e / 16;
+        ret = dst->params.f3A8 * e / 16;
         break;
     case 13:
-        ret = *(s32 *)((u8 *)dst + 0x3AC) * e / 16;
+        ret = dst->params.f3AC * e / 16;
         break;
     case 14:
         s = src->params.strength;
@@ -1496,7 +1495,7 @@ int func_001C4008(BtlChr *src, BtlChr *dst, BattleActionData *act, BtlDamageEntr
         return 0;
     case 1:
     case 2:
-        acc = ((u8 *)act)[0x29];
+        acc = act->accuracy;
         break;
     case 3:
     case 4:
