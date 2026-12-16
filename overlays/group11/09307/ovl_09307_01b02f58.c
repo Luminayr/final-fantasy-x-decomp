@@ -375,7 +375,6 @@ case10_body:
                     Word *a0;
                     r_2_1 = *(s32 *)D_01B00690;
                     p2010 = D_01B02010[0];
-                    __asm__ volatile("" : "+r"(p2010), "+r"(r_2_1));
                     packet[8].ptr = p2010;
                     p07C0 = D_01B007C0;
                     packet[12].i = r_2_1;
