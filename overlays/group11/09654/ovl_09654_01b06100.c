@@ -24,32 +24,14 @@ void func_01B06158(void)
 {
     float v[4];
     Vec3_6158 *p;
-    float x;
-    float y;
-    float z;
-    register float c1 __asm__("$f3");
-    register float y1 __asm__("$f1");
-    register float c4 __asm__("$f4");
-    float y2;
 
     func_01B06100(v);
     p = g_vec_08e0;
-    x = v[0];
-    c1 = 5.9999f;
-    y = v[1];
-    x = x + c1;
-    z = v[2];
-    c1 = 6.4552f;
-    y1 = 15.0f;
-    z = z - c1;
-    c4 = 40.0f;
-    y1 = y - y1;
-    p->x = x;
-    y2 = y - c4;
-    p->z = z;
-    p->y = y1;
+    p->x = v[0] + 5.9999f;
+    p->y = v[1] - 15.0f;
+    p->z = v[2] - 6.4552f;
     p++;
-    p->x = x;
-    p->y = y2;
-    p->z = z;
+    p->x = v[0] + 5.9999f;
+    p->y = v[1] - 40.0f;
+    p->z = v[2] - 6.4552f;
 }

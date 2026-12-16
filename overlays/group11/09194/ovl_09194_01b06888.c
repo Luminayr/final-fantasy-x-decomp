@@ -63,23 +63,13 @@ void func_01B06888(TaskArg6888 *s2)
     case 0: {
         void *tex;
         if (D_01B011E0 == 1) {
-            void *p668;
-            s32 a1, a2;
             if (D_01B011E4 == 0x1071) {
-                p668 = D_01B00668;
-                a1 = 5;
-                a2 = 1;
+                func_0014D3F0(7, 0, (int)func_002B49A0(D_01B00668, 5, 1));
             } else {
-                p668 = D_01B00668;
-                a1 = 5;
-                __asm__ volatile("" : "+r"(p668), "+r"(a1));
-                a2 = 2;
+                func_0014D3F0(7, 0, (int)func_002B49A0(D_01B00668, 5, 2));
             }
-            tex = func_002B49A0(p668, a1, a2);
-            func_0014D3F0(7, 0, (int)tex);
         } else {
-            tex = func_002B49A0(D_01B00668, 5, 0);
-            func_0014D3F0(7, 0, (int)tex);
+            func_0014D3F0(7, 0, (int)func_002B49A0(D_01B00668, 5, 0));
         }
         *(float *)(s5 + 0x18) = 0.0f;
         *(u8 *)(s5 + 0x1C) = 1;
