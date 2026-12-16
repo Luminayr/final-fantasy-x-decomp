@@ -246,6 +246,7 @@ static __inline__ void call_d0f8(void *p0)
 void func_01B03BF8(Arg3BF8 *a0)
 {
     register void *r_3_1 __asm__("$3");
+    register void *r_5_1 __asm__("$5");
     union {
         struct {
             u8 pad00[0x10];
@@ -312,37 +313,20 @@ retry:
         {
             register void *s2p __asm__("$18");
             {
-                void **v0;
-                register void **a0m __asm__("$4");
-                register u8 *sp_ __asm__("$29");
-                r_3_1 = fp->sub1F0;
-                __asm__("" : "+r"(r_3_1));
-                __asm__("" : "+r"(sp_));
-                v0 = (void **)(sp_ + 32);
-                __asm__("" : "+r"(r_3_1));
-                __asm__("" : "+r"(r_3_1));
-                st.m20.w[0] = r_3_1;
-                __asm__("" : "+r"(r_3_1) : "m"(st.m20.w[0]));
-                __asm__("" : "+r"(r_3_1));
+                void **v0 = st.m20.w;
+                void *t = fp->sub1F0;
                 s2p = D_01B00810;
-                __asm__("" : "+r"(v0));
-                __asm__("" : "+r"(v0), "+r"(s2p));
-                a0m = v0;
-                __asm__("" : "+r"(a0m) : "r"(r_3_1), "m"(st.m20.w[0]));
+                st.m20.w[0] = t;
+                __asm__("" : "+r"(s2p) : "r"(v0), "r"(&fp->sub100), "m"(st.m20.w[0]));
                 st.m20.w[3] = p0d0;
                 st.m20.w[4] = p190;
                 st.m20.w[5] = &fp->sub100;
                 v0[1] = D_01B00A38;
-                __asm__("" : "+r"(s2p) : "m"(v0[1]));
                 v0[2] = s2p;
-                func_01B09F40(a0m);
+                func_01B09F40(v0);
             }
 
-            {
-                register void *v0p __asm__("$2") = &fp->sub130;
-                __asm__("" : "+r"(v0p));
-                st.a.m10.w[0] = v0p;
-            }
+            st.a.m10.w[0] = &fp->sub130;
             s0[1] = D_01B00A38;
             func_01B08DB8(s0);
             {
@@ -366,21 +350,21 @@ retry:
             s0[1] = D_01B00A38;
             func_01B08DB8(s0);
             {
-                register void *a1p __asm__("$5") = D_01B00618;
                 float f0 = 8.0f;
                 void *v1p;
-                __asm__("" : "+f"(f0), "+r"(a1p));
+                r_5_1 = D_01B00618;
+                __asm__("" : "+f"(f0), "+r"(r_5_1));
                 v1p = D_01B00780;
                 s0[2] = s2p;
-                __asm__("" : "+f"(f20) : "r"(a1p), "m"(s0[2]));
+                __asm__("" : "+f"(f20) : "r"(r_5_1), "m"(s0[2]));
                 fp->sub160.f28 = f20;
                 fp->sub160.f20 = f20;
                 fp->sub160.f24 = f20;
-                __asm__("" : "+f"(f20), "+f"(f0), "+r"(a1p) : "m"(fp->sub160.f20), "m"(fp->sub160.f24));
+                __asm__("" : "+f"(f20), "+f"(f0), "+r"(r_5_1) : "m"(fp->sub160.f20), "m"(fp->sub160.f24));
                 fp->sub160.f2C = f0;
                 __asm__("" : "+r"(v1p) : "m"(fp->sub160.f2C));
                 s0[3] = v1p;
-                st.a.m10.w[4] = a1p;
+                st.a.m10.w[4] = r_5_1;
                 st.a.m10.w[0] = &fp->sub590;
                 s0[1] = D_01B00A38;
                 st.a.m10.w[5] = 0;
@@ -510,61 +494,34 @@ retry:
         if (fp->cnt <= 0) {
             void **s0;
             {
-                u32 hv0 = 0x01B00000;
-                register u32 hv1 __asm__("$3");
-                register u32 ha1 __asm__("$5");
                 register void *a2p __asm__("$6");
-                void *v1p;
-                void *a1p;
-                s32 v0c;
-                void **a0m;
-                hv1 = 0x01B00000;
-                ha1 = 0x01B00000;
+                void *sub5c8 = fp->sub5C8;
+                void *sub340 = fp->sub340;
                 s0 = st.a.m10.w;
-                __asm__ volatile("" : "+r"(hv0), "+r"(hv1), "+r"(ha1), "+r"(s0));
-                a2p = *(void **)(hv0 + 0x0618);
-                v1p = (void *)(hv1 + 0x0A38);
-                a1p = (void *)(ha1 + 0x0780);
-                s0[1] = v1p;
-                s0[3] = a1p;
-                v0c = 2;
+                r_3_1 = D_01B00A38;
+                r_5_1 = D_01B00780;
+                a2p = D_01B00618;
+                s0[1] = r_3_1;
+                s0[3] = r_5_1;
                 st.a.m10.w[4] = a2p;
-                {
-                    void *sub5c8 = fp->sub5C8;
-                    s0[5] = (void *)v0c;
-                    {
-                        void *sub340 = fp->sub340;
-                        a0m = s0;
-                        __asm__ volatile("" : "+r"(sub5c8), "+r"(sub340), "+r"(a0m) : : "memory");
-                        st.a.m10.w[0] = sub5c8;
-                        st.a.m10.w[2] = sub340;
-                        func_01B0B830(a0m);
+                s0[5] = (void *)2;
+                st.a.m10.w[0] = sub5c8;
+                st.a.m10.w[2] = sub340;
+                func_01B0B830(s0);
 
-                        st.a.m10.w[0] = sub5c8;
-                        st.a.m10.w[1] = 0;
-                        func_01B0B7F8(s0);
+                st.a.m10.w[0] = sub5c8;
+                st.a.m10.w[1] = 0;
+                func_01B0B7F8(s0);
 
-                        {
-                            register void *a2q __asm__("$6") = D_01B0E49C;
-                            void *v0p = D_01B00A58;
-                            register u32 ha1q __asm__("$5");
-                            void *a1q;
-                            s0[1] = v0p;
-                            r_3_1 = fp->sub490;
-                            ha1q = 0x01B10000;
-                            __asm__ volatile("" : "+r"(a2q), "+r"(r_3_1), "+r"(ha1q) : : "memory");
-                            st.a.m10.w[0] = r_3_1;
-                            a1q = (void *)(ha1q - 0x1B90);
-                            st.a.m10.w[2] = sub340;
-                            __asm__ volatile("" : "+r"(a2q), "+r"(a1q) : : "memory");
-                            st.a.m10.w[3] = a2q;
-                            a0m = s0;
-                            s0[4] = a1q;
-                            st.a.m10.w[5] = 0;
-                            func_01B0C0A0(a0m);
-                        }
-                    }
-                }
+                a2p = D_01B0E49C;
+                s0[1] = D_01B00A58;
+                st.a.m10.w[0] = fp->sub490;
+                r_5_1 = D_01B0E470;
+                st.a.m10.w[2] = sub340;
+                st.a.m10.w[3] = a2p;
+                s0[4] = r_5_1;
+                st.a.m10.w[5] = 0;
+                func_01B0C0A0(s0);
             }
 
             func_01B03020(fp->sub600, fp->sub030);
