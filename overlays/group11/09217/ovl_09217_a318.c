@@ -55,18 +55,14 @@ void ovl_09217_a318(InitArgsA *args)
     }
 
     {
-        register OvlNodeA *p44r __asm__("$3") = args->p44;
-        OvlNodeA *p40;
-        __asm__("" : "+r"(p44r));
-        p40 = args->p40;
-        node->p44 = p44r;
+        OvlNodeA *p40 = args->p40;
+        p44 = args->p44;
+        node->p44 = p44;
         node->p40 = p40;
-        if (p44r != 0) {
-            register void *p3c __asm__("$2") = p44r->f20;
-            node->p3C = p3c;
+        if (p44 != 0) {
+            node->p3C = p44->f20;
             return;
         }
-        __asm__("" : "+r"(p44r));
         node->p3C = 0;
     }
 }

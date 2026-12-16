@@ -43,11 +43,10 @@ s32 func_01B01DF0(Slot80 *a0)
     *(volatile float *)&a0->pose.scale[3] = 1.0f;
     a0->pose.position.w = 1.0f;
     {
-        void *p = D_01B00B34;
-        /* DEBT(REG): Keep one in $2 to avoid an extra move. */
-        register s32 one __asm__("$2") = 1;
+        void *p;
         float sc = 0.04f;
-        a0->pose.angles[3] = one;
+        a0->pose.angles[3] = 1;
+        p = D_01B00B34;
         /* DEBT(ORDER): Keep a0, p live across this instruction boundary. */
         __asm__("" : "+r"(a0) : "r"(p));
         /* DEBT(ORDER): Preserve the original memory access order during initialization. */

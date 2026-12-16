@@ -27,14 +27,12 @@ void func_01B02090(void *a0)
     func_01B0ABF8(&D_01B0BCD8);
     if (r == 0) {
         {
-            u_long128 *src = (u_long128 *)(s1 + 0x9D0);
             u_long128 *dst = (u_long128 *)(s1 + 0x9B0);
+            u_long128 *src = (u_long128 *)(s1 + 0x9D0);
             /* DEBT(REG): Carry the quadword between the vector load and store in a3. */
             register u_long128 q __asm__("$7");
-            /* DEBT(ORDER): Materialize the source address before the vector load. */
-            __asm__("" : "+r"(src));
-            /* DEBT(ORDER): Materialize the destination address before the vector load. */
-            __asm__("" : "+r"(dst));
+            /* DEBT(ORDER): Materialize both addresses before the vector load. */
+            __asm__("" : "+r"(src), "+r"(dst));
             q = *src;
             *dst = q;
         }

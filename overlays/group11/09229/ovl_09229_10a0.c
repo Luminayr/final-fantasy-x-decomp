@@ -40,17 +40,10 @@ s32 func_01B010A0(void) {
 
     {
         s32 f = D_01D01C00;
-        u8 *p = D_01C01C00;
-        /* DEBT(REG): Keep the particle window offset in $6 across the packet setup. */
-        register u32 d __asm__("$6") = (u32)(f - 0x28);
-        s32 ok;
-        /* DEBT(ORDER): Form the packet address before testing the frame range. */
-        __asm__("" : "+r"(d) : "r"(p));
-        ok = (d < 0x43);
-        /* DEBT(ORDER): Publish the packet pointer after the range check. */
-        __asm__("" : "+r"(p) : "r"(ok), "r"(d));
-        D_006A3BCC = p;
-        if (ok) {
+        u32 d = (u32)(f - 0x28);
+        D_006A3BCC = D_01C01C00;
+        if (d < 0x43) {
+            __asm__("" : : "r"(d));
             func_002DD0C0(D_006A39B0, D_006A3970);
             func_01B00BA8();
             f = D_01D01C00;

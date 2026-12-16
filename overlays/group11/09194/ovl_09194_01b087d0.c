@@ -84,17 +84,10 @@ void ovl_09194_01b087d0(Ovl09194Ctx87D0 *ctx) {
                          : "=r"(len)
                          : "r"(vec)
                          : "memory");
-        {
-            register float f32k __asm__("$f21") = 32768.0f;
-            __asm__ volatile("" : : "f"(len), "f"(f32k));
-            {
-                register float *p __asm__("$4") = vec;
-                __asm__ volatile("" : : "r"(p));
-                vec[3] = len;
-                ang[0] = (s32)(fn_01b17470(p) * f32k / 3.1415927410125732421875f);
-            }
-            ang[1] = (s32)((4.7123889923095703125f - fn_01b16f08(vec)) * f32k / 3.1415927410125732421875f);
-        }
+        __asm__ volatile("" : : "f"(len));
+        vec[3] = len;
+        ang[0] = (s32)(fn_01b17470(vec) * 32768.0f / 3.1415927410125732421875f);
+        ang[1] = (s32)((4.7123889923095703125f - fn_01b16f08(vec)) * 32768.0f / 3.1415927410125732421875f);
         ang[2] = 0;
 
         for (i = 2; i >= 0; i--) {

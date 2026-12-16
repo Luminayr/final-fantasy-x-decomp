@@ -27,7 +27,6 @@ void func_01B00E10(W3Task *t)
     float a;
     register float g __asm__("$f2");
     register float dy __asm__("$f3");
-    register float old __asm__("$f2");
     int i;
     int n;
     register int v __asm__("$7");
@@ -77,14 +76,14 @@ void func_01B00E10(W3Task *t)
         n = (int)((x - D_01B013A4) * 32768.0f / ((float)D_01B01398 - D_01B013A4));
         y = -eff_sin_t[(n & 0xFFFF) >> 4] * 15.0f;
     }
-    old = *(float *)&t->frame[t->sp].arg2;
+    g = *(float *)&t->frame[t->sp].arg2;
     *(float *)&t->frame[t->sp].arg2 = y;
     __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                      "sqc2     $vf31, 0(%1)"
                      :
                      : "r"(o->pos), "r"(p)
                      : "memory");
-    dy = y - old;
+    dy = y - g;
     p[1] += dy;
     o->pos[0] = p[0];
     o->pos[2] = p[2];

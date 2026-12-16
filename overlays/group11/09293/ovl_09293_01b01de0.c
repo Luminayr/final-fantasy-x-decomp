@@ -87,10 +87,10 @@ void func_01B01EA0(Ovl09293Sub *a0)
         return;
     }
     {
-        /* DEBT(REG): Keep v in $2 to avoid an extra move. */
-        register int v __asm__("$2") = (u16)a0->h16 - 1;
-        /* DEBT(REG): Keep t in $3 to avoid an extra move. */
-        register int t __asm__("$3") = v << 16;
+        int v = (u16)a0->h16 - 1;
+        int t = v << 16;
+        /* DEBT(ORDER): Keep v separate from t so sh fills the branch delay slot. */
+        __asm__("" : : "r"(v));
         a0->h16 = v;
         if (t == 0) {
             func_01B04E00();
