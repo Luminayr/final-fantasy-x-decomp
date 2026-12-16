@@ -259,11 +259,14 @@ void DRAW_TEXTURED_MESH(int unused, MdcHdr *mesh, Matrix model, Matrix texture, 
         multiply_matrix(transform, CAMERA, transform);
         multiply_matrix(transform, screen, transform);
         VU0_LOAD_MATRIX_ROWS(transform);
+#ifdef DRAW_FIRST_ENTRY_ONLY
+        do {
+            projected = func_001038F8();
+            PROJECT_VERTICES(vertices, projected, sub->points);
+        } while (0);
+#else
         projected = func_001038F8();
         PROJECT_VERTICES(vertices, projected, sub->points);
-#ifdef DRAW_FIRST_ENTRY_ONLY
-        /* DEBT(REG): an extra use ranks the projected vertices above the source vertices, as in retail. */
-        __asm__ volatile("" : : "r"(projected));
 #endif
         for (left = sub->faces; left > 0; left -= grp->count, grp = (Group *)tri) {
             tri = (Triangle *)(grp + 1);

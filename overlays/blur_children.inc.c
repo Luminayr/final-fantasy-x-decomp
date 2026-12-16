@@ -42,21 +42,22 @@ void BLUR_DRAW(P6Iter *arg0) {
     s32 xyoff_i[4];             /* 0xC0 */
     s32 col[4];                 /* 0xD0 */
     s32 dbIdx;                  /* 0xE0 */
-    register BlurNode *s2 __asm__("$17");
-
-    s2 = (BlurNode *)arg0->cur;
-    if (s2->node.mark == arg0->mark) {
-        arg0->done = 0;
-    } else {
-        P6Node *s0 = s2->node.last;
-        while (s0 != &s2->node) {
-            arg0->cur = s0;
-            s0 = s0->prev;
-            ((void (*)(P6Iter *))arg0->cur->vt->fn[7])(arg0);
+    BlurNode *s2;
+    {
+        P6Node *parent = arg0->cur;
+        if (parent->mark == arg0->mark) {
+            arg0->done = 0;
+        } else {
+            P6Node *s0 = parent->last;
+            while (s0 != parent) {
+                arg0->cur = s0;
+                s0 = s0->prev;
+                ((void (*)(P6Iter *))arg0->cur->vt->fn[7])(arg0);
+            }
+            arg0->cur = parent;
+            parent->mark = arg0->mark;
+            arg0->done = 1;
         }
-        arg0->cur = &s2->node;
-        s2->node.mark = arg0->mark;
-        arg0->done = 1;
     }
 
     if (!(arg0->done & 1)) {
