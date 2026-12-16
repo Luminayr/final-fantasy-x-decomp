@@ -2273,17 +2273,12 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
             y2 = 0.0f - y2;
         }
         {
-            register float ta __asm__("$f1"); /* DEBT(REG): accumulate the vertical extent in f1. */
-            register float tb __asm__("$f2"); /* DEBT(REG): accumulate the horizontal extent in f2. */
-            float den;
-            ta = y1 + y2;
-            den = acc + acc;
-            tb = x2 + x1;
-            y1 = ta / den;
-            x2 = tb / den;
+            float den = acc + acc;
+            x2 = (x2 + x1) / den;
+            y1 = (y1 + y2) / den;
         }
-        sy = y1;
         sx = x2;
+        sy = y1;
         {
             float s = A->params[0].xyz[0];
             float d = A->params[0].xyz[1];

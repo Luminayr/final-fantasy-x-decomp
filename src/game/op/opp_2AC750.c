@@ -396,7 +396,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
     register u32 r2 __asm__("$2");
     register u32 r3 __asm__("$3");
     register u32 a0 __asm__("$4");
-    register float f0 __asm__("$f0");
+    float f0;
     float f2;
 
     sub = TRAIL_SLOT(th);
@@ -452,9 +452,6 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
         float s;
         float k;
         register float zero __asm__("$f4"); /* DEBT(REG): Keep zero in f4 for the sample step test. */
-        float f1;
-        float fa;
-        u32 e4;
 
         x = res->head;
         w = (OppTrailDrawState *)(th->scratch.bytes + 0x40);
@@ -481,18 +478,9 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
         } else {
             dt = zero;
         }
-        f1 = other->params[0].w;
-        fa = (float)a1;
-        f0 = sub->params[0].w;
-        e4 = sub->data.draw.playback.yodare.phase;
-        f1 -= f0;
-        w->phase = e4;
-        f1 /= f3;
-        w->scaleStep = f1;
-        f1 *= fa;
-        f0 = other->params[0].w;
-        f0 -= f1;
-        w->scale = f0;
+        w->phase = sub->data.draw.playback.yodare.phase;
+        w->scaleStep = (other->params[0].w - sub->params[0].w) / f3;
+        w->scale = other->params[0].w - w->scaleStep * (float)a1;
     }
     {
         INIT_TRAIL_COLOR(w, other, sub, a2, a1, r3);
@@ -916,27 +904,14 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         }
         {
             ScriptSub *o;
-            u32 x;
-            float k;
-            register float f0 __asm__("$f0"); /* DEBT(REG): Use f0 for the initial scale interpolation. */
             float zero;
-            float fa;
-            float f1;
-            u32 e4;
 
             o = YOD_V(ScriptSub *, sp.other);
-            YOD_SEQ();
-            x = a2 * sizeof(*s3);
-            k = 0.0625f;
-            __asm__ volatile("" : "+f"(k)); /* DEBT(ORDER): Prepare the unit conversion before the point lookup. */
-            s3 = TRAIL_POINT_AT(base, x);
-            f0 = o->params[0].xyz[1];
+            s3 = &base[a2];
             w = (OppTrailDrawState *)(th->scratch.bytes + 0x40);
             zero = 0.0f;
-            __asm__ volatile("" : "+f"(zero)); /* DEBT(ORDER): Prepare zero before dividing the distance. */
-            f0 /= f3;
             lim = s3->point.distance.value;
-            dt = f0 * k;
+            dt = (o->params[0].xyz[1] / f3) * 0.0625f;
             t = dt * f3;
             if (zero < dt) {
                 if (lim < t) {
@@ -946,18 +921,9 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
                 dt = zero;
             }
             o6 = sp.other;
-            fa = (float)(s32)p4;
-            f1 = sub->params[0].w;
-            f0 = o6->params[0].w;
-            e4 = sub->data.draw.playback.yodare.phase;
-            f1 -= f0;
-            w->phase = e4;
-            f1 /= f3;
-            w->scaleStep = f1;
-            f1 *= fa;
-            f0 = sub->params[0].w;
-            f0 -= f1;
-            w->scale = f0;
+            w->phase = sub->data.draw.playback.yodare.phase;
+            w->scaleStep = (sub->params[0].w - o6->params[0].w) / f3;
+            w->scale = sub->params[0].w - w->scaleStep * (float)(s32)p4;
             {
                 INIT_TRAIL_COLOR(w, sub, o6, c1, (s32)p4, r3);
             }
@@ -1246,9 +1212,8 @@ void opp_dtt(ScriptThread *th, OpusPool *b)
 
         v0p = (u8 *)th->m2C0;
         v1 = tp[1];
-        w->mtx = v0p;
-        DTT_SEQ();
         w->tbl = v0p;
+        w->mtx = v0p;
         DTT_SEQ();
         f2 = (float)(s32)v1;
         f4 = 0.00390625f;
