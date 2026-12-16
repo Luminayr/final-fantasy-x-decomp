@@ -1352,8 +1352,8 @@ u16 *func_0029CBD0(ScriptThread *arg0, u16 *pc)
         func_002B5978(sub->params[1].xyz, sub->pos, 16.0f);
         break;
     case 6: {
-        register float d __asm__("$f1") = (s16)pc[1];
-        register float pi __asm__("$f12");
+        float d = (s16)pc[1];
+        float pi;
         MsCameraSetScrDpt(cam, d + 1024.0f);
         pi = 3.141592f;
         d = (s16)pc[2];

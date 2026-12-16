@@ -46,7 +46,7 @@ void func_00135C80(int i, AtelQueueCallback fn) {
 s32 AtelExecCallbackQue(s32 i) {
     AtelCallbackEntry *dst = D_0058CF48[i].entries;
     int n;
-    register AtelQueueCallback head __asm__("$3"); /* DEBT(REG): test the next callback in v1 while v0 holds the queue address */
+    s32 ret;
 
     if (dst->fn != 0) {
         if (dst->fn(&D_0058CF48[i].entries[0].state) != 0) {
@@ -61,11 +61,11 @@ s32 AtelExecCallbackQue(s32 i) {
             }
             D_0058CF48[i].entries[ATEL_QUEUE_CAPACITY].fn = 0;
         }
-        head = D_0058CF48[i].entries[0].fn;
-        __asm__("" : "+r"(head)); /* DEBT(ORDER): keep the head load separate from the boolean result */
-        return head == 0;
+        ret = (D_0058CF48[i].entries[0].fn == 0);
+    } else {
+        ret = 1;
     }
-    return 1;
+    return ret;
 }
 
 int AtelCheckCallbackQue(int i) {

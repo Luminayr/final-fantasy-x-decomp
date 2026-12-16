@@ -19,31 +19,13 @@ void func_00279F40(ScriptWork *base, ParticleModelKey *key, T6_PrEnt *ctx)
 {
     float s[4];
     Vec4 *mat = base->m10;
-    s32 *ofs = ctx->slot;
-    s32 scaleOffset = ofs[2];
-    register s32 flipOffset __asm__("$2") = ofs[5]; /* DEBT(REG): retain the flip slot offset in v0 until the header adjustment. */
-    register s32 positionOffset __asm__("$6") = ofs[0]; /* DEBT(REG): reuse a2 for the position offset after reading the slot table. */
-    s32 rotationOffset;
-    register ParticleModelFlip *fl __asm__("$18"); /* DEBT(REG): preserve the flip state in s2 across the rotation call. */
-    Vec4 *sc;
-    Vec4 *pos;
-    s32 *rot;
+    ParticleModelFlip *fl = SLOT_WORK(ParticleModelFlip, base, ctx, 5);
+    Vec4 *pos = SLOT_WORK(Vec4, base, ctx, 0);
+    s32 *rot = SLOT_WORK(s32, base, ctx, 1);
+    Vec4 *sc = SLOT_WORK(Vec4, base, ctx, 2);
     Vec4 *row1;
     Vec4 *row2;
 
-    __asm__("" : "+r"(scaleOffset), "+r"(flipOffset), "+r"(positionOffset) : "r"(ofs)); /* DEBT(ORDER): load scale, flip and position offsets before adding the script header. */
-    scaleOffset += sizeof(ScriptWork);
-    __asm__("" : "+r"(scaleOffset), "+r"(ofs) : "r"(flipOffset), "r"(positionOffset)); /* DEBT(ORDER): adjust the scale offset before loading rotation. */
-    rotationOffset = ofs[1];
-    __asm__("" : "+r"(rotationOffset), "+r"(flipOffset), "+r"(positionOffset)); /* DEBT(ORDER): load rotation before adjusting flip and position. */
-    flipOffset += sizeof(ScriptWork);
-    positionOffset += sizeof(ScriptWork);
-    fl = (ParticleModelFlip *)((char *)base + flipOffset);
-    __asm__("" : "+r"(fl), "+r"(rotationOffset), "+r"(scaleOffset), "+r"(positionOffset)); /* DEBT(ORDER): form the flip pointer before adjusting rotation. */
-    rotationOffset += sizeof(ScriptWork);
-    sc = (Vec4 *)((char *)base + scaleOffset);
-    pos = (Vec4 *)((char *)base + positionOffset);
-    rot = (s32 *)((char *)base + rotationOffset);
     pppGetRotMatrixXYZ(mat, rot);
     {
         float t0;
@@ -51,7 +33,7 @@ void func_00279F40(ScriptWork *base, ParticleModelKey *key, T6_PrEnt *ctx)
         float t1;
         u32 f3;
         float t2;
-        flipOffset = fl->x;
+        s32 flipOffset = fl->x;
         t0 = sc->x;
         if (flipOffset != 0) t0 = -t0;
         f2 = fl->y;
