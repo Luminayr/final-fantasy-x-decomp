@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vu0.h"
+#include "quadword.h"
 
 INCLUDE_HASM("sdk/newlib/libc/libc_2F032C", func_002F05E8);
 
@@ -13,7 +14,7 @@ INCLUDE_HASM("sdk/newlib/libc/libc_2F032C", func_002F05E8);
     MMI_OP3V("pand", mask, mask, inverted); \
     MMI_OP3V("pand", mask, mask, highBits); \
     MMI_OP3V("pcpyud", high, mask, value); \
-    __asm__("" : "=r"(low) : "0"(mask)); /* DEBT(FAKE): Expose low from mask without emitting a move. */ \
+    low = quadwordLow(mask); \
     (result) = low | high; \
 } while (0)
 

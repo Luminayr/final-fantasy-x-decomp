@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vu0.h"
+#include "quadword.h"
 
 /* Combine both halves to test a quadword for any nonzero lane. */
 static inline unsigned long foldQuadword(u_long128 value, const char *left)
@@ -7,7 +8,7 @@ static inline unsigned long foldQuadword(u_long128 value, const char *left)
     unsigned long high;
     unsigned long low;
     __asm__ volatile("pcpyud %0, %1, %2" : "=r"(high) : "r"(value), "r"(left));
-    __asm__("" : "=r"(low) : "0"(value)); /* DEBT(FAKE): Expose low from value without emitting a move. */
+    low = quadwordLow(value);
     return high | low;
 }
 

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vu0.h"
+#include "quadword.h"
 
 extern char *func_002F072C(char *, const char *);
 
@@ -40,7 +41,7 @@ char *func_002F032C(char *dst, const char *src)
                 __asm__ volatile("pand %0, %1, %2" : "=r"(difference) : "r"(difference), "r"(inverse));
                 __asm__ volatile("pand %0, %1, %2" : "=r"(difference) : "r"(difference), "r"(quadHighBits));
                 __asm__ volatile("pcpyud %0, %1, %2" : "=r"(high) : "r"(difference), "r"(difference));
-                __asm__("" : "=r"(low) : "0"(difference)); /* DEBT(FAKE): Expose low from difference without emitting a move. */
+                low = quadwordLow(difference);
                 found = high | low;
                 end = dst;
                 if (!found) {
@@ -62,7 +63,7 @@ char *func_002F032C(char *dst, const char *src)
                         __asm__ volatile("pand %0, %1, %2" : "=r"(block) : "r"(block), "r"(inverted));
                         __asm__ volatile("pand %0, %1, %2" : "=r"(block) : "r"(block), "r"(quadHighBits));
                         __asm__ volatile("pcpyud %0, %1, %2" : "=r"(upper) : "r"(block), "r"(block));
-                        __asm__("" : "=r"(lower) : "0"(block)); /* DEBT(FAKE): Expose lower from block without emitting a move. */
+                        lower = quadwordLow(block);
                         match = lower | upper;
                     } while (!match);
                     __asm__("" : "+r"(cursor)); /* DEBT(ORDER): Keep cursor live here before the update of end. */

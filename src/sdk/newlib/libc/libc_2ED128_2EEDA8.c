@@ -1,6 +1,7 @@
 /* newlib memchr and memcmp */
 #include "common.h"
 #include "vu0.h"
+#include "quadword.h"
 
 void *func_002EEDA8(const void *src, int value, int size)
 {
@@ -39,7 +40,7 @@ void *func_002EEDA8(const void *src, int value, int size)
             __asm__ volatile("pand %0, %1, %2" : "=r"(x) : "r"(x), "r"(inverse));
             __asm__ volatile("pand %0, %1, %2" : "=r"(x) : "r"(x), "r"(signs));
             __asm__ volatile("pcpyud %0, %1, %2" : "=r"(high) : "r"(x), "r"(pattern));
-            __asm__("" : "=r"(low) : "0"(x)); /* DEBT(FAKE): Expose low from x without emitting a move. */
+            low = quadwordLow(x);
             any = low | high;
             if (any)
                 break;
@@ -80,7 +81,7 @@ int func_002EEE88(const void *src1, const void *src2, int size)
             next = b + 16;
             /* PCPYUD places the upper doubleword of differing in high. */
             __asm__ volatile("pcpyud %0, %1, %2" : "=r"(high) : "r"(differing), "r"(last));
-            __asm__("" : "=r"(low) : "0"(differing)); /* DEBT(FAKE): Expose low from differing without emitting a move. */
+            low = quadwordLow(differing);
             different = high | low;
             if (!different)
                 b = next;

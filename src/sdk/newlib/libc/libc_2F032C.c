@@ -1,6 +1,7 @@
 /* tu_365 0x2f032c-0x2f0840: high; unk_2F032C (config/tu_map.tsv) */
 #include "common.h"
 #include "vu0.h"
+#include "quadword.h"
 #include "ffx/r7.h"
 #include "ffx/q7.h"
 #include "ffx/w11.h"
@@ -53,7 +54,7 @@ char *func_002F0458(const char *string, int c)
                 __asm__ volatile("pcpyld %0, %1, %2" : "=r"(needles) : "r"(pattern), "r"(pattern));
                 __asm__ volatile("pand %0, %1, %2" : "=r"(diff) : "r"(diff), "r"(quadSigns));
                 __asm__ volatile("pcpyud %0, %1, %2" : "=r"(high) : "r"(diff), "r"(pattern));
-                __asm__("" : "=r"(low) : "0"(diff)); /* DEBT(FAKE): Expose low from diff without emitting a move. */
+                low = quadwordLow(diff);
                 high = low | high;
                 if (high)
                     goto bytes;
@@ -65,7 +66,7 @@ char *func_002F0458(const char *string, int c)
                 __asm__ volatile("pand %0, %1, %2" : "=r"(inverse) : "r"(inverse), "r"(quadSigns));
                 ones = 0x0101010101010101UL;
                 __asm__ volatile("pcpyud %0, %1, %2" : "=r"(matchHigh) : "r"(inverse), "r"(target));
-                __asm__("" : "=r"(matchLow) : "0"(inverse)); /* DEBT(FAKE): Expose matchLow from inverse without emitting a move. */
+                matchLow = quadwordLow(inverse);
                 matchLow = matchHigh | matchLow;
                 if (matchLow)
                     break;
