@@ -67,8 +67,6 @@ extern void func_01B0D3B0(void *);
 void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
 {
     register u8 *p050 __asm__("$23") = obj->s050;
-    register u8 *p0B0 __asm__("$22") = obj->s0B0;
-    register u8 *p230 __asm__("$30") = obj->s230;
     float f20;
     union {
         Param6 p;
@@ -105,7 +103,7 @@ void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
         obj->f078 += (func_001ACED8() - 1.49f) * 70.0f;
         obj->f07C = f20;
 
-        u.p.f0 = p0B0;
+        u.p.f0 = obj->s0B0;
         u.p.f4 = D_01B00C38;
         func_01B0A598(&u.p);
 
@@ -113,26 +111,24 @@ void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
         obj->w0D4 = a2 - 16384;
         {
             int r = func_001ACEA0() & 0x400;
-            register u8 *pA10 __asm__("$5");
+            u8 *pA10;
             register Param6 *q __asm__("$3");
             register u8 *p9B0 __asm__("$6");
             pA10 = (u8 *)0x01B00000;
-            __asm__("" : "+r"(p050), "+r"(pA10) : "r"(r), "m"(u.s.q.fc) : "$3");
+            __asm__("" : "+r"(p050), "+r"(pA10) : "r"(r), "m"(u.s.q.fc) : "$3", "$4");
             u.s.q.fc = p050;
             q = &u.s.q;
-            __asm__("" : "+r"(q), "+r"(p230) : "m"(u.s.q.fc));
-            u.s.q.f0 = p230;
-            __asm__("" : "+r"(r) : "m"(u.s.q.f0));
+            __asm__("" : "+r"(q), "=m"(u.s.q.f0) : "m"(u.s.q.fc));
+            u.s.q.f0 = obj->s230;
+            __asm__("" : "+r"(r), "+r"(pA10) : "m"(u.s.q.f0));
             r += 1308;
-            __asm__("" : "+r"(pA10) : "r"(r));
             pA10 += 0xA10;
-            __asm__("" : "+r"(r) : "r"(pA10));
             *(volatile int *)&obj->w0D8 = r;
             ((volatile Param6 *)q)->f8 = pA10;
             __asm__("" : "+r"(q) : "m"(((volatile Param6 *)q)->f8) : "$6");
             p9B0 = (u8 *)0x01B00000;
-            __asm__("" : "+r"(p9B0), "+r"(p0B0), "+r"(q) : "m"(u.s.q.f10));
-            u.s.q.f10 = p0B0;
+            __asm__("" : "+r"(p9B0), "+r"(q) : "m"(u.s.q.f10));
+            u.s.q.f10 = obj->s0B0;
             p9B0 += 0x9B0;
             ((volatile Param6 *)q)->f4 = D_01B00C38;
             q->f14 = p9B0;
@@ -155,35 +151,22 @@ void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
         u.p.f4 = D_01B00C38;
         func_01B0A0C8(&u.p);
 
+        obj->f0A0 = f20;
+        obj->f0A4 = f20;
+        obj->f0A8 = f20;
         {
-            float f0 = obj->f488;
+            float f0 = obj->f488 * 1.5f + 0.5f;
+            void *pC38 = D_01B00C38;
             u8 *p9E0 = D_01B009E0;
-            float f1 = 1.5f;
-            float f2 = 0.5f;
-            register Param6 *pp __asm__("$4");
-            __asm__("" : "+f"(f1) : "f"(f0));
-            __asm__("" : "+f"(f2) : "r"(p9E0), "f"(f1));
-            pp = &u.p;
-            __asm__("" : "+r"(pp), "+f"(f0) : "f"(f2));
-            f0 *= f1;
-            __asm__("" : "+f"(f20) : "f"(f0), "r"(pp));
-            *(volatile float *)&obj->f0A0 = f20;
-            *(volatile float *)&obj->f0A4 = f20;
-            *(volatile float *)&obj->f0A8 = f20;
-            __asm__("" : "+f"(f0) : "m"(obj->f0A8));
-            f0 += f2;
-            {
-                void *pC38 = D_01B00C38;
-                __asm__("" : "+r"(pC38), "+r"(p9E0) : "f"(f0), "m"(u.p.f0));
-                *(void * volatile *)&u.p.f4 = pC38;
-            }
-            *(void * volatile *)&u.p.f8 = p230;
+            __asm__("" : "+r"(pC38), "+r"(p9E0) : "f"(f0), "m"(obj->f0A0), "m"(obj->f0A4), "m"(obj->f0A8));
+            *(void * volatile *)&u.p.f4 = pC38;
+            *(void * volatile *)&u.p.f8 = obj->s230;
             *(void * volatile *)&u.p.fc = p020;
             *(volatile float *)&obj->f0AC = f0;
             *(void * volatile *)&u.p.f14 = p080;
             *(void * volatile *)&u.p.f0 = obj->s0E0;
             u.p.f10 = p9E0;
-            func_01B0B250(pp);
+            func_01B0B250(&u.p);
         }
     }
 
