@@ -45,7 +45,10 @@ extern u8 D_01B08100_c[];
 extern u8 D_01B077A0_b[];
 extern u8 D_01B077A0_c[];
 extern u8 D_01B05450_b[];
+extern u8 D_01B05450_c[];
 extern u8 D_01B071A0_b[];
+extern u8 D_01B06E10_a[];
+extern u8 D_01B08100_d[];
 extern float D_01B1B3F8;
 
 extern int func_001AF358(void);
@@ -234,10 +237,11 @@ void func_01B0AA28(ControllerTask *a0)
             {
                 u8 *c_r1;
                 {
-                    u8 *ta0 = D_01B05450_b;
-                    c_r1 = D_01B00D00;
+                    u8 *ta0;
+                    r2_4_1 = D_01B05450_b;
                     r2_2_1 = D_01B00908;
-                    frame.u.m0.p[0] = ta0;
+                    c_r1 = D_01B00D00;
+                    frame.u.m0.p[0] = r2_4_1;
                     m->p[1] = c_r1;
                     ta0 = (u8 *)m;
                     frame.u.m0.w[2] = r2_2_1;
@@ -247,11 +251,8 @@ void func_01B0AA28(ControllerTask *a0)
                 }
 
                 {
-                    r2_5_1 = (u8 *)0x01B00000; /* DEBT(REG): Keep t1 in $5 to reproduce the original argument-register allocation. */
-                    r2_6_1 = (u8 *)0x01B00000;
-                    __asm__ volatile("" : "+r"(r2_5_1), "+r"(r2_6_1)); /* DEBT(ORDER): Keep r2_5_1 live in a register at this instruction boundary. */
-                    r2_5_1 += 0x6E10;
-                    r2_6_1 += 0x5450;
+                    r2_5_1 = D_01B06E10_a;
+                    r2_6_1 = D_01B05450_c;
                     frame.u.m0.p[0] = r2_5_1;
                     m->p[1] = c_r2;
                     frame.u.m0.p[2] = r2_6_1;
@@ -394,10 +395,9 @@ void func_01B0AA28(ControllerTask *a0)
                 float f1;
                 float f2;
                 r2_f0_1 = 11.155029296875f;
-                r2_6_1 = (u8 *)0x01B10000;
-                __asm__ volatile("" : "+f"(r2_f0_1), "+r"(r2_6_1));
-                r2_6_1 -= 0x7F00;
-                __asm__("" : "+r"(r2_6_1));
+                __asm__ volatile("" : "+f"(r2_f0_1));
+                r2_6_1 = D_01B08100_d;
+                __asm__ volatile("" : "+r"(r2_6_1));
                 f3 = -2.0453100204467773f;
                 second->translation[2] = r2_f0_1;
                 __asm__ volatile("");

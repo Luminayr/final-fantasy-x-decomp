@@ -134,7 +134,6 @@ void func_01B021B0(Work09464 *work)
         /* DEBT(REG): Keep the next node address available while filling the argument block. */
         u32 hv1;
         void *v1;
-        Param *v0;
         float f0;
         u32 hs2;
         u.s20.u20.p[0] = primaryModel;
@@ -144,7 +143,7 @@ void func_01B021B0(Work09464 *work)
         /* DEBT(ORDER): Keep r_5, hv1 separate from the following address calculation. */
         __asm__ volatile("" : "+r"(r_5), "+r"(hv1));
         effect = r_5;
-        v0 = &u.s20.u20;
+        r_2 = (u8 *)&u.s20.u20;
         work->scale.value.f[1] = f20;
         r_5 = (u8 *)&work->reference;
         /* DEBT(ORDER): Keep r_5 live across the adjacent argument stores. */
@@ -156,25 +155,20 @@ void func_01B021B0(Work09464 *work)
         f0 = 0.6f;
         hs2 = 0x01B00000;
         /* DEBT(ORDER): Keep r_5, f0, hs2 separate from the following address calculation. */
-        __asm__ volatile("" : "+r"(r_5), "+f"(f0), "+r"(hs2));
+        __asm__ volatile("" : "+r"(r_5), "+f"(f0), "+r"(hs2), "+r"(r_2));
         link = r_5;
         d5d0 = (u8 *)(hs2 + 0x05D0);
         work->scale.value.f[3] = f0;
         {
-            Param *a0m = v0;
+            r_4 = r_2;
             u.s20.u20.p[3] = position;
-            /* DEBT(ORDER): Keep v0 live across the adjacent argument stores. */
-            __asm__ volatile("" : "+r"(v0));
-            v0->p[4] = v1;
-            hv1 = 0x01B00000;
-            /* DEBT(ORDER): Keep hv1 separate from the following address calculation. */
+            __asm__ volatile("" : "+r"(r_2));
+            ((Param *)r_2)->p[4] = v1;
             u.s20.u20.p[5] = scale;
-            __asm__ volatile("" : "+r"(hv1), "+r"(v0));
-            v1 = (void *)(hv1 + 0x07F8);
-            v0->p[2] = d5d0;
-            /* DEBT(ORDER): Keep v0 live across the adjacent argument stores. */
-            v0->p[1] = v1;
-            func_01B0AB38(a0m);
+            r_3 = D_01B007F8_c;
+            ((Param *)r_2)->p[2] = d5d0;
+            ((Param *)r_2)->p[1] = r_3;
+            func_01B0AB38(r_4);
         }
     }
 

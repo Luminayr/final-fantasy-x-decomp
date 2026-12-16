@@ -134,6 +134,7 @@ extern void func_01B19198(AnimationNode **);
 extern void func_01B1A098(void *);
 extern u8 D_01B07A70[];
 extern u8 D_01B07410[];
+extern u8 D_01B07E60_a[];
 
 typedef union {
     BlurNodeInit blur;
@@ -613,13 +614,9 @@ retry:
                 func_01B16068(&m->transform);
             }
             {
-                u32 mk40;
-                r_a0 = (u8 *)0x01B00000;
-                asm volatile("" : "+r"(r_a0));
-                mk40 = 0xFF;
-                r_a0 += 0x7E60;
-                *(volatile u8 *)&m50.nodeValue.value = (u8)mk40;
-                *(void *volatile *)&m->nodeValue.node = r_a0;
+                r_a0 = D_01B07E60_a;
+                m->nodeValue.node = (ComponentTransformNode *)r_a0;
+                m50.nodeValue.value = 0xFF;
                 func_01B160F0(&m->nodeValue);
             }
             {

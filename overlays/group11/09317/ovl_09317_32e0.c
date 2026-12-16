@@ -29,6 +29,7 @@ extern unsigned char D_01B016C0[];
 extern unsigned char D_01B01E00[];
 extern unsigned char D_01B0EE70[];
 extern void *D_01B0EE9C;
+extern unsigned char D_01B01140_a[];
 void func_01B047A8(Args *);
 void func_01B06508(Args *);
 void func_01B065E8(Args *);
@@ -160,22 +161,18 @@ loop_1:
             register u8 *sc;
             float f20;
             {
-                r_2_1 = 0x01B00000;
-                ha0 = 0x01B00000;
-                __asm__ volatile("" : "+r"(r_2_1), "+r"(ha0));
-                p12A0 = (u8 *)(r_2_1 + 0x12A0);
-                ha0 = ha0 + 0x1E00;
+                p12A0 = D_01B012A0;
+                ha0 = (u32)D_01B01E00;
                 p8 = &frame[8];
                 p09A8 = D_01B009A8;
                 p1E00 = (u8 *)ha0;
                 frame[8].p = p12A0;
-                hv1 = 0x01B00000;
-                r_2_1 = 0x01B00000;
-                p1140 = (u8 *)0x01B00000;
-                __asm__ volatile("" : "+r"(hv1), "+r"(r_2_1), "+r"(p1140));
-                p0FE0 = (u8 *)(r_2_1 + 0xFE0);
-                p16C0 = (u8 *)(hv1 + 0x16C0);
-                p1140 += 0x1140;
+                __asm__ volatile("" : "+r"(ha0));
+                hv1 = (u32)D_01B016C0;
+                r_2_1 = (u32)D_01B00FE0;
+                p0FE0 = (u8 *)r_2_1;
+                p16C0 = (u8 *)hv1;
+                p1140 = D_01B01140_a;
             }
             ((void **)p8)[1] = p09A8;
             f20 = 1.0f;
@@ -246,7 +243,7 @@ loop_1:
                 r_5_1 = 0x01B10000;
                 a3 = *(void **)(r_5_1 - 0x1164);
                 ha0 = 0x01B00000;
-                __asm__ volatile("" : "+r"(r_5_1), "+r"(v0), "+r"(a3), "+r"(ha0));
+                __asm__ volatile("" : "+r"(r_5_1), "+r"(v0), "+r"(a3), "+r"(ha0), "+r"(p16C0));
                 *(u8 *)(p16C0 + 0x14C) = v0;
                 hv1 = ha0 + 0x9C8;
                 ((void **)p8)[1] = (void *)hv1;
@@ -332,7 +329,7 @@ loop_1:
                         a0 = p8;
                         *(float *)(sc + 0x28) = f0;
                         *(float *)(sc + 0x2C) = f1;
-                        __asm__ volatile("" : "+r"(a0) : "m"(frame[8].p), "m"(*(float *)(sc + 0x2C)));
+                        __asm__ volatile("" : "+r"(a0) : "m"(frame[8].p), "m"(*(float *)(sc + 0x2C)), "r"(p0FE0), "r"(p0FE0), "r"(p0FE0));
                         *(float *)(sc + 0x24) = f0;
                         *(float *)(sc + 0x20) = f0;
                         ((void **)p8)[1] = D_01B009A8;
