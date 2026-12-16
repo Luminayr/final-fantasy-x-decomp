@@ -144,6 +144,7 @@ void func_01B02280(void)
         CurvedPath *path;
         int dispatch;
         int mode;
+        register int r3 __asm__("$3");
         int currentMode;
         /* DEBT(REG): Keep expectedMode in $3 for the assignment from 2. */
         int expectedMode;
@@ -168,11 +169,11 @@ void func_01B02280(void)
             MAKE_PATH(1, 1, 1, "$2", "$3", "$2");
             {
                 /* DEBT(REG): Keep flag in $3 for the assignment to spline->center. */
-                register int flag __asm__("$3") = 1;
+                r3 = 1;
                 spline->mode = 0;
                 /* DEBT(ORDER): Require spline->mode at this point to constrain instruction scheduling. */
                 __asm__("" : : "m"(spline->mode));
-                spline->center = flag;
+                spline->center = r3;
             }
             break;
         case 1:
@@ -189,11 +190,11 @@ void func_01B02280(void)
             MAKE_PATH(0, 1, 0, "$2", "$3", "$2");
             {
                 /* DEBT(REG): Keep mode in $3 for the update spline->mode = mode. */
-                register int mode __asm__("$3") = i;
+                r3 = i;
                 spline->center = 0;
                 /* DEBT(ORDER): Require spline->center at this point to constrain instruction scheduling. */
                 __asm__("" : : "m"(spline->center));
-                spline->mode = mode;
+                spline->mode = r3;
             }
             break;
         default:

@@ -33,9 +33,8 @@ static inline s32 div_alpha(s32 x, s32 d)
     r_t2 = 1; \
      \
     r_a3 = _p[0]; \
-    __asm__("" : "+r"(r_a3) : "r"(r_t2)); \
     r_t0 = _p[1]; \
-    __asm__("" : "+r"(r_t0) : "r"(r_a3)); \
+    __asm__("" : "+r"(r_a3), "+r"(r_t0) : "r"(r_t2)); \
     r_t1 = _p[2]; \
      \
     MMI_OP3("pextlw", r_a3, r_t1, r_a3); \
@@ -63,9 +62,8 @@ static inline s32 div_alpha(s32 x, s32 d)
     r_t2 = 1; \
      \
     r_a3 = r_v1[0]; \
-    __asm__("" : "+r"(r_a3) : "r"(r_t2)); \
     r_t0 = r_v1[1]; \
-    __asm__("" : "+r"(r_t0) : "r"(r_a3)); \
+    __asm__("" : "+r"(r_a3), "+r"(r_t0) : "r"(r_t2)); \
     r_t1 = r_v1[2]; \
      \
     MMI_OP3("pextlw", r_a3, r_t1, r_a3); \
@@ -107,9 +105,8 @@ static inline s32 div_alpha(s32 x, s32 d)
     r_t2 = 0x1000; \
      \
     r_a3 = pvar[0]; \
-    __asm__("" : "+r"(r_a3) : "r"(r_t2)); \
     r_t0 = pvar[1]; \
-    __asm__("" : "+r"(r_t0) : "r"(r_a3)); \
+    __asm__("" : "+r"(r_a3), "+r"(r_t0) : "r"(r_t2)); \
     r_t1 = pvar[2]; \
      \
     MMI_OP3("pextlw", r_a3, r_t1, r_a3); \
@@ -239,10 +236,9 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                         *(u_long64 *)(s2 + 0) = 0x8000000044ULL;
                         *(u_long64 *)(s2 + 8) = 0x42ULL;
                         stride6 = 6;
-                        __asm__("" : "+r"(stride6));
                         s2 += 0x10;
                         s5 = 0;
-                        __asm__("" : "+r"(stride6) : "r"(s5));
+                        __asm__("" : "+r"(stride6), "+r"(s5));
                         *(u_long64 *)(s2 + 0) = tex_mode;
                         s2 += 0x10;
                         *(u_long64 *)(s2 + 0) = ((u_long64)*(u32 *)(s3 + 0xC) << 32) | *(u32 *)(s3 + 0x8);
