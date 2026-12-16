@@ -1148,7 +1148,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
                 func_002B0DC8(_a0, _a1, _a2, sub, _t0);
             }
             {
-                register float *fp_v1 __asm__("$3") = OPUS_FLOAT_AT(sub, (s16)pc[6]); /* DEBT(REG): address the model index through v1 */
+                float *fp_v1 = OPUS_FLOAT_AT(sub, (s16)pc[6]);
                 float fv, fv2;
                 m100->matrix = mC0;
                 __asm__("" : "+r"(m100) : "r"(fp_v1)); /* DEBT(ORDER): load the index address between matrix stores */

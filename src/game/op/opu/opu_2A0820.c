@@ -709,7 +709,7 @@ u16 *ope_anm_sippo(ScriptThread *th, u16 *pc)
         pc += 3;
         break;
     case 0x1000: {
-        register u8 *base __asm__("$3"); /* DEBT(REG): Stage the ring base in v1. */
+        u8 *base;
         sub->drawSelector = 17;
         func_002B3ED0(sub->work.fifo, sub->pos, 0);
         base = sub->work.bytes;

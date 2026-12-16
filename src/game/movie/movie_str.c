@@ -645,11 +645,7 @@ void func_0015D730(void)
         ((void (*)(int, int))func_0011A5A0)(_mov2_D_0030DDF0->b5075F, 0); /* DEBT(TYPE): movie calls clear a1 */
         func_00159640(_mov2_D_0030DDF0->b5075F);
         func_0020D468();
-        {
-            register MovieStrView *mv __asm__("$3") = _mov2_D_0030DDF0; /* DEBT(REG): ee-gcc picks $v0 instead of $v1 */
-
-            TOInitMovieMessage(mv->w5051C, mv->w50520);
-        }
+        TOInitMovieMessage(_mov2_D_0030DDF0->w5051C, _mov2_D_0030DDF0->w50520);
         func_0015C9F0();
     }
     func_0015F338();

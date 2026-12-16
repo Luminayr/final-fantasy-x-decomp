@@ -113,7 +113,7 @@ extern s8 _to_D_003238C8 __asm__("D_003238C8");
 extern s8 _to_D_003238C9 __asm__("D_003238C9");
 extern s8 _to_D_003238CA __asm__("D_003238CA");
 
-void func_0020D468(void)
+int func_0020D468(void)
 {
     ToGsPmode pmode;
 

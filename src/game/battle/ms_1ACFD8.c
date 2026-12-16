@@ -474,7 +474,7 @@ extern char D_0056E140[];
 extern int MsEventEffectFree(void);
 extern int func_001B34B8(int, int *, int *);
 extern int func_001AE4A8(int, int);
-extern void Sg_Blur(int);
+extern int Sg_Blur(int);
 extern void MsScreenFocusResetAll(void);
 extern void func_00117E38(int);
 extern void func_00116030(int);

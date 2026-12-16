@@ -898,7 +898,7 @@ void func_001CA480(void)
         }
         Sg_Blur(0);
         {
-            register int f1753 __asm__("$3") = D_003172F0.f1753;
+            int f1753 = D_003172F0.f1753;
             if (f1753 != 0 && (MsGetEndBattleStatus(0) == 0 || D_003172F0.commandQueue.inputCount != 0 || ret_sum != 0 || D_003172F0.f2143 != 0)) {
                 D_003172F0.f2030 = 0;
                 D_003172F0.f1753 = 0;

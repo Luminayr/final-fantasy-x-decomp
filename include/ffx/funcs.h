@@ -1916,7 +1916,7 @@ int func_001D1BF0(int a, BattleActionData *p);
 int MsGetMagicEffNum(int id, int cmd, BattleActionData *p);
 /* Callees below are partly INCLUDE_ASM. For those, argument count, void/int return and pointer-vs-int were read from the disassembly; widths stay `int` (narrowing parameters to u8/u16 changes caller codegen, tested). Prototypes that still disagree with the asm carry their own DEBT(TYPE). */
 void Ch_ModelCreatePacket(void *);
-void Sg_Blur(int);
+int Sg_Blur(int);
 void func_0011C348(int alignment);
 void func_0011D590(void *payload, int heap);
 void AtelCtrlRemove(int);

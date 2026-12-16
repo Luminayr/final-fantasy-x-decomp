@@ -147,7 +147,7 @@ extern int D_0058FE68;
 extern int D_0058FE6C;
 extern int D_0030DE54;
 int hdd_rmode_get(int i);
-void func_0020D468(void);
+int func_0020D468(void);
 extern SaTaskGroup *D_0030D418;
 extern char D_0056BEA8[]; /* "hdd_format_check_in" */
 extern char D_0056BEC8[]; /* "hdd_format_check_out" */

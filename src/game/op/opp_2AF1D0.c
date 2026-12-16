@@ -1124,7 +1124,7 @@ void func_002B0BF0(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Scrip
 }
 
 
-void func_002B0DC8(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, ScriptSub *sub, const s16 *args)
+int func_002B0DC8(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, ScriptSub *sub, const s16 *args)
 {
     register OpusPool *lightPool __asm__("$23") = pool; /* DEBT(REG): retain the pool across light lookups */
     OpMdDrawReq *draw = req;

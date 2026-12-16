@@ -118,7 +118,7 @@ s16 func_00117E48(void)
     return D_005803EE;
 }
 
-void Sg_Blur(int a)
+int Sg_Blur(int a)
 {
     D_005803E8.b0 = 1;
     D_00580428 |= 2;

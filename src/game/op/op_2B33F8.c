@@ -525,7 +525,7 @@ void func_002B3EA8(OpPointFifo *fifo, u16 type, u16 flags, s32 capacity)
     fifo->head = 0xFFFF;
 }
 
-void func_002B3ED0(OpPointFifo *fifo, const float *point, u16 parameter)
+int func_002B3ED0(OpPointFifo *fifo, const float *point, u16 parameter)
 {
     int i;
 
