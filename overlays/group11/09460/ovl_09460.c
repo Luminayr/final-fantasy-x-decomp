@@ -258,7 +258,6 @@ void func_01B00EA8(W3Task *t)
     float e;
     /* DEBT(REG): Keep k in $f1 to avoid a register copy during setup. */
     register float k __asm__("$f1");
-    register float a __asm__("$f1");
     /* DEBT(REG): Keep g in $f2 to avoid a register copy during setup. */
     register float g __asm__("$f2");
     float dy;
@@ -267,8 +266,8 @@ void func_01B00EA8(W3Task *t)
     int n;
     float *po;
 
-    a = (float)t->frame[t->sp].arg1;
-    e = D_01B01520 * a / 255.0f;
+    k = (float)t->frame[t->sp].arg1;
+    e = D_01B01520 * k / 255.0f;
     g = D_01B01524;
     i = t->frame[t->sp].count;
     k = g + e;

@@ -48,9 +48,8 @@ void func_01B03200(void) {
         {
             /* DEBT(REG): Load vertex zero through a0 before the VU sum. */
             register float *p0 __asm__("$4") = (*selection->points[0]);
-            /* DEBT(REG): Keep vertex one in v0 for the second load. */
-            register float *p1 __asm__("$2") = (*selection->points[1]);
-            __asm__ volatile("lqc2 $vf1, 0(%0)" : : "r"(p0) : "memory");
+            float *p1 = (*selection->points[1]);
+            __asm__ volatile("lqc2 $vf1, 0(%0)" : : "r"(p0), "r"(p1) : "memory");
             __asm__ volatile("lqc2 $vf2, 0(%0)" : : "r"(p1) : "memory");
             __asm__ volatile("vadd.xyz $vf1, $vf1, $vf2");
             __asm__ volatile("sqc2 $vf1, 0(%0)" : : "r"(center) : "memory");

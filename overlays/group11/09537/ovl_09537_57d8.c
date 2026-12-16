@@ -112,25 +112,10 @@ void ovl_09537_57d8(OvlTask *task)
                 args[1] = p768;
                 func_01B0A7E8(args);
 
-                *(float *)((u8 *)st + st->idx * sizeof(OvlSub420) + 0x440) = (func_001ACED8() - 1.0f) * c8 - c4;
-                *(float *)((u8 *)st + st->idx * sizeof(OvlSub420) + 0x444) = 2.5f - (func_001ACED8() - 1.0f) * 7.0f;
-                {
-                    float r = func_001ACED8() - 1.0f;
-                    int off;
-                    u8 *p;
-                    float f;
-                    off = st->idx * sizeof(OvlSub420);
-                    f = r * c8 - c4;
-                    __asm__("" : : "f"(f));
-                    p = (u8 *)st + off;
-                    __asm__("" : "+r"(off));
-                    {
-                        u8 *q = (u8 *)(off + (int)st) + 0x440;
-                        __asm__("" : : "r"(q));
-                        *(float *)(p + 0x448) = f;
-                        func_002DD068(q, q, st->fB14);
-                    }
-                }
+                st->arr420[st->idx].v20[0] = (func_001ACED8() - 1.0f) * c8 - c4;
+                st->arr420[st->idx].v20[1] = 2.5f - (func_001ACED8() - 1.0f) * 7.0f;
+                st->arr420[st->idx].v20[2] = (func_001ACED8() - 1.0f) * c8 - c4;
+                func_002DD068(st->arr420[st->idx].v20, st->arr420[st->idx].v20, st->fB14);
                 func_002DD020((u8 *)st + st->idx * sizeof(OvlSub420) + 0x440, (u8 *)st + st->idx * sizeof(OvlSub420) + 0x440, st->v5C0);
                 *(float *)((u8 *)st + st->idx * sizeof(OvlSub420) + 0x44C) = 1.0f;
 
@@ -141,16 +126,10 @@ void ovl_09537_57d8(OvlTask *task)
                 {
                     int off = st->idx * sizeof(OvlSub420);
                     u8 *p = (u8 *)st + off;
+                    *(float *)(p + 0x500) = 1.0f;
+                    *(float *)(p + 0x504) = 1.0f;
                     *(float *)(p + 0x508) = 1.0f;
-                    __asm__("" : "+r"(off));
-                    {
-                        u8 *q = (u8 *)(off + (int)st);
-                        *(float *)(p + 0x500) = 1.0f;
-                        q += 0x500;
-                        __asm__("" : : "r"(q));
-                        *(float *)(p + 0x504) = 1.0f;
-                        func_002DD068(q, q, st->fB14);
-                    }
+                    func_002DD068(st->arr4E0[st->idx].v20, st->arr4E0[st->idx].v20, st->fB14);
                 }
                 {
                     float f = (func_001ACED8() - 1.0f) * 0.6f + 0.9f;
