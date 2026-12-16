@@ -243,7 +243,6 @@ retry:
             flags &= 0xfc;
             resource += 0x0B60;
             w200 = 0x1c78;
-            __asm__ volatile("" : "+r"(w200) : "r"(resource), "r"(state) : "$4");
             w204 = 0x400;
             {
                 register u32 hs1 __asm__("$17") = 0x01B00000;

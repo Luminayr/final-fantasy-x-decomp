@@ -149,6 +149,7 @@ static __inline__ void start_effect(SceneAnimationInit *f, SceneAnimationInit *e
     e->index = index;
 }
 
+
 /* DEBT(FAKE): The dummy output keeps the X store ahead of the scale pointer.
  * The caller writes the actual pointer before submitting the transform. */
 #define PREPARE_SCALE(node, message, factor) { \
@@ -472,8 +473,7 @@ again:
         break;
     case 10: {
         Args *p;
-        /* DEBT(REG): Reuse s0 for the tracking node once p holds the message. */
-        register TrackingTransform *tracking asm("$16");
+        TrackingTransform *tracking;
         /* DEBT(REG): Use the EE stack pointer to address the actor scratch vector. */
         register u8 *stack asm("$29");
         /* DEBT(REG): Use s7 for the reference vector in the final center calculation. */
@@ -491,10 +491,8 @@ again:
         int limit;
 
         tracking = (TrackingTransform *)&a;
-        /* DEBT(ORDER): Materialize the stack address before s0 is reused. */
         asm("" : : "r"(tracking));
         p = (Args *)tracking;
-        /* DEBT(ORDER): Materialize both the message and parent addresses before the stores. */
         asm("" : : "r"(p), "r"(D_01B00970));
         tracking = &w->tracking;
         p->reparent.parent = D_01B00970;
@@ -537,8 +535,6 @@ again:
         if (limit > 0) {
             do {
                 if (func_001CE920(D_01B007C8[i])) {
-                    /* DEBT(FAKE): In this EE frame v starts at sp and a.v[0] follows
-                     * at sp+16. The call computes its address independently of p. */
                     func_001B72F0(D_01B007C8[i], stack + sizeof(Vec));
                     OVL_VEC3_OP("vsub", p->v[0], p->v[0], p->v[2]);
                     sum = a.v[1];
