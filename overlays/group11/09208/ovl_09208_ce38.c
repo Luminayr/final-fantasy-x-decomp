@@ -236,9 +236,9 @@ void func_01B0CE38(EffectUpdate *update)
         }
 
         func_01B0C710(D_01B0B9D8, p8ea0);
-        R10(obj); R1(obj); R1(obj); R1(obj); R1(obj); R1(obj); R1(obj); R1(obj); /* DEBT(FAKE): Weight this pointer during register allocation. */
+        R10(obj); /* DEBT(FAKE): Weight this pointer during register allocation. */
         R1(p8ea0); /* DEBT(FAKE): Weight this pointer during register allocation. */
-        R1(p9560); R1(p9560); /* DEBT(FAKE): Weight this pointer during register allocation. */
+        R1(p9560); /* DEBT(FAKE): Weight this pointer during register allocation. */
 
         {
             r_5_1 = (u8 *)0x01B10000; /* DEBT(REG): Keep ta1 in $5 to reproduce the original argument-register allocation. */
