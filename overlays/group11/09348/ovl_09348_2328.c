@@ -23,9 +23,8 @@ static __inline__ void copy_middle_position(float *dest, float *src)
 
 static __inline__ void copy_last_position(P8PObj *part, float *src)
 {
-    /* DEBT(REG): Keep the last position source in fp. */
-    register float *rs __asm__("$30") = src;
-    __asm__ volatile("lq $7, 0(%1)" : : "r"(rs), "r"(rs) : "$7", "memory");
+    float *rs = src;
+    __asm__ volatile("lq $7, 0(%0)" : : "r"(rs) : "$7", "memory");
     /* DEBT(ORDER): Consume the source before storing the last position. */
     __asm__ volatile("sq $7, 0(%0)" : : "r"(part->trans.f) : "memory");
 }

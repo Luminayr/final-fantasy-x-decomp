@@ -16,7 +16,7 @@ extern u8 *D_01B07B68;
 extern void func_01B00FB0(void);
 
 float func_01B00EF0(void);
-void func_01B04488(void *, void *, int, int, float, int, void *);
+int func_01B04488(void *, void *, int, int, float, int, void *);
 
 void func_01B00FC0(void)
 {
@@ -24,9 +24,6 @@ void func_01B00FC0(void)
     float sc = func_01B00EF0() * 0.008f;
 
     func_01B04488(D_01B07AA0, ctx, 5, 0, sc, 0, 0);
-    {
-        register int two __asm__("$2") = 2;
-        ctx->b126 = two;
-    }
+    ctx->b126 = 2;
     ctx->p104 = func_01B00FB0;
 }

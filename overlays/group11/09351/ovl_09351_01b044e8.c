@@ -9,7 +9,7 @@ extern ParticleModel D_01B0D960[];
 extern ParticleScene9351 *D_01B0E828;
 
 extern void func_01B079E8(s32, void *, void *);
-extern void func_01B08B18(void *, void *, s32, s32, s32, s32, float);
+extern int func_01B08B18(void *, void *, s32, s32, s32, s32, float);
 extern void func_01B0C758(ParticleShake *, s32);
 extern void func_01B0D208(Burst *, s32);
 extern P8Task *func_01B087B8(P8TaskFn);
@@ -42,11 +42,7 @@ void func_01B044E8(void)
 
     s0 = D_01B0D960;
     func_01B08B18(D_01B0D6B8, s0, 2, 0x11, 0, 0, 0.12f);
-    {
-        /* DEBT(REG): Keep the model position in v1 for the quadword store. */
-        register float *v1 __asm__("$3") = s0->position;
-        COPY_VEC(v1, s2->rear);
-    }
+    COPY_VEC(s0->position, s2->rear);
     s0->pitch = s2->facing[0];
     s0->heading = s2->facing[1];
     s0->position[1] -= 1.0f;

@@ -66,8 +66,6 @@ int ovl_09343_0988(void)
     P8PObj *ctx;
     OvlLight *l;
     BlurTrack *f;
-    /* DEBT(REG): Keep sub in $16 to avoid an extra move. */
-    register u8 *sub __asm__("$16");
     int i;
 
     g_ovl_ptr_6070 = p;
@@ -81,9 +79,8 @@ int ovl_09343_0988(void)
     fn_ovl_1160(-1, ctx->trans.f, 3);
     ctx->rot.v.y = fn_ovl_1038(-1);
     ctx->trans.f[1] -= 8.0f;
-    sub = p + 0x140000;
-    fn_ovl_3208(sub, g_ovl_res, g_ovl_dat_0508);
-    ctx->attachment = sub;
+    fn_ovl_3208(p + 0x140000, g_ovl_res, g_ovl_dat_0508);
+    ctx->attachment = p + 0x140000;
 
     __asm__ volatile("lq       $7, 0(%1)\n"
                      "sq       $7, 0(%0)"
@@ -101,9 +98,8 @@ int ovl_09343_0988(void)
         fn_ovl_1160(i, ctx->trans.f, 1);
         ctx->rot.v.y = vec[1];
         ctx->param.chr = fn_ovl_0f10(i);
-        sub = p + ((i << 6) + 0x140040);
-        fn_ovl_3208(sub, g_ovl_res, g_ovl_dat_0520);
-        ctx->attachment = sub;
+        fn_ovl_3208(p + ((i << 6) + 0x140040), g_ovl_res, g_ovl_dat_0520);
+        ctx->attachment = p + ((i << 6) + 0x140040);
     }
 
     l = g_ovl_5cf0;

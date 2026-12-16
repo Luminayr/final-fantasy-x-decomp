@@ -30,7 +30,7 @@ extern float func_01B01AB0(s32);
 extern Node14 *func_01B04198(void *);
 extern void func_01B04360(void *);
 extern s32 func_01B01988(s32);
-extern void func_01B02F38(s32, s32);
+extern s32 func_01B02F38(s32, s32);
 extern void func_01B02EE8(s32, s32, s32);
 
 void ovl_09314_1720(ObjC4 *s0)
@@ -52,10 +52,7 @@ void ovl_09314_1788(Arg2C *s2)
     Node14 *n;
 
     func_01B02F38(func_01B01988(s1), 0);
-    {
-        register Pair8 *tbl __asm__("$3") = D_01B085B0;
-        s0 = &tbl[s1];
-    }
+    s0 = &D_01B085B0[s1];
     s0->w00 = s1;
     s0->w04 = s2->w30;
     n = func_01B04198(D_01B01368);

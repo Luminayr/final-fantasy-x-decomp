@@ -49,15 +49,13 @@ void func_01B026A0(void)
 
     s->velocity[1] = -2.0f;
     s->acceleration[1] = 0.066666603f;
-    s->velocity[0] = 0;
     s->transform[3][1] = s->front[1] - 60.0f;
     s->velocity[2] = 0;
     s->velocity[3] = 0;
     s->acceleration[0] = 0;
     s->acceleration[2] = 0;
-    /* DEBT(ORDER): Keep the W store after the Z reset. */
-    __asm__ volatile("" : : "m"(s->acceleration[2]));
     s->acceleration[3] = 0;
+    s->velocity[0] = 0;
 }
 
 void func_01B026F8(void)

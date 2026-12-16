@@ -17,11 +17,10 @@ typedef struct {
 extern void func_0010D380(void *, int, int);
 extern int func_0010D3A8(void *, int, int);
 
-void ovl_09341_2ae0(Arg4 *a)
+int ovl_09341_2ae0(Arg4 *a)
 {
     void *s0 = a->obj->sub->p58;
 
     func_0010D380(s0, -1, -1);
-    func_0010D3A8(s0, -1, -1);
-    __asm__("" : : : "memory");
+    return func_0010D3A8(s0, -1, -1);
 }

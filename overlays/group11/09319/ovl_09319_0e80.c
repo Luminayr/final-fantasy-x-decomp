@@ -36,7 +36,7 @@ extern void func_01B018B0(int, P8Vec *, int);
 extern void func_01B030A0(int, P8Vec *, Work09319 *);
 extern void func_01B03958(void *, void *, void *);
 extern void func_01B03EF0(void *);
-extern void func_01B041D0(void *, P8PObj *, int, float, int, int, void *);
+extern int func_01B041D0(void *, P8PObj *, int, float, int, int, void *);
 
 void ovl_09319_0e80(void *task)
 {
@@ -63,11 +63,7 @@ void ovl_09319_0e80(void *task)
         if (cnt == 0) {
             eff = &D_01B05740[3];
             func_01B041D0(D_01B056F8, eff, 3, 0.1f, 85, 0, 0);
-            {
-                /* DEBT(REG): Keep the translation destination in v1. */
-                register P8Vec *v1 __asm__("$3") = &eff->trans;
-                VEC_COPY(v1, &w->v10);
-            }
+            VEC_COPY(&eff->trans, &w->v10);
             *(eff->trans.f + 1) -= 4.5f;
             *(eff->rot.f + 1) = w->f04;
             eff = &D_01B05740[0];

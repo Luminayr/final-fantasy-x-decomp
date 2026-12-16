@@ -1,5 +1,4 @@
 #include "rcef_overlay.h"
-#include "target_spread.h"
 
 extern float D_01B01B00[3];
 extern float D_01B01B0C;
@@ -18,9 +17,11 @@ extern void func_01B007D0(W3Task *);
 extern void func_001A2698(int, int, int, int);
 extern float func_001A2A08(int);
 extern float func_001A2A28(void);
+extern float func_001A2A38(int);
 extern float func_001A2A58(int);
 extern void func_001A2F50(int, int, float *, float *);
 extern void func_001A3040(int, int, float *);
+extern float func_001A3360(float, float);
 extern void *func_002EF0D0(void *, int, int);
 
 void func_01B00580(W3Task *t)
@@ -49,7 +50,10 @@ void func_01B00580(W3Task *t)
             D_01B01B1C = (int)(dist / 3.0f);
             D_01B01B10 = func_001A2A58(i);
         }
-        max_ang = targetSpread(i, base_ang, max_ang);
+        dist = func_001A3360(func_001A2A38(i), base_ang);
+        if (max_ang < dist) {
+            max_ang = dist;
+        }
         func_001A3040(D_00313CB0.targets[i], 0, D_01B01B30[i]);
     }
     if (max_ang < 0.436332315f) {
