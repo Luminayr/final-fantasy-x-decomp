@@ -19,7 +19,7 @@ typedef struct DomeMdHdr {
 
 typedef struct DomePrimHdr {
     u8 b0;
-    u8 b1;
+    s8 b1;
     u16 nprim;
     u32 w4;
     unsigned long tex0;
@@ -54,20 +54,45 @@ typedef struct DomeReq {
     void *w44;
 } DomeReq;
 
+typedef struct DomeModel {
+    DomeMdHdr hdr;
+    DomePrimHdr prim;
+    DomeQuad quads[0x200];
+    DomePrimHdr end_prim;
+    s16 vtx[0x4000];
+} DomeModel;
+
+typedef struct DomeSub {
+    u8 pad00[0xC2];
+    u16 hC2;
+    u32 wC4;
+} DomeSub;
+
+typedef struct DomeObj300 {
+    u8 pad00[0x54];
+    u32 w54;
+} DomeObj300;
+
+typedef struct DomeTh {
+    u8 pad00[0x100];
+    DomeReq req;
+} DomeTh;
+
 void func_01B05870(P1Th *th, P1Sub *sub)
 {
     void *vtx_end;
     P1Obj300 *obj300 = &th->obj300;
     u8 *md = obj300->model;
-    DomeMdHdr *mh = (DomeMdHdr *)md;
-    DomePrimHdr *ph = (DomePrimHdr *)(md + 0x20);
-    DomeQuad *q = (DomeQuad *)(md + 0x30);
-    s16 *vtx = (s16 *)(md + 0x5040);
-    DomeReq *req = (DomeReq *)((u8 *)th + 0x100);
+    DomeModel *model = (DomeModel *)md;
+    DomeMdHdr *mh = &model->hdr;
+    DomePrimHdr *ph = &model->prim;
+    DomeQuad *q = model->quads;
+    s16 *vtx = model->vtx;
+    DomeReq *req = (DomeReq *)th->pad100;
     int y, x;
     float z0, z0sq, scale;
 
-    vtx_end = (u8 *)vtx + 0x8000;
+    vtx_end = vtx + 0x4000;
     mh->prim_off = (u8 *)ph - md;
     mh->vtx_off = (u8 *)vtx - md;
     mh->nprim = 0x200;
@@ -105,7 +130,7 @@ void func_01B05870(P1Th *th, P1Sub *sub)
             q->rgba[3] = 0x80808080;
         }
     }
-    ((s8 *)q)[1] = -1;
+    ((DomePrimHdr *)q)->b1 = -1;
 
     z0 = sub->pos[0];
     z0sq = z0 * z0;
@@ -126,21 +151,21 @@ void func_01B05870(P1Th *th, P1Sub *sub)
     }
 
     req->w18 = *(u32 *)&sub->color;
-    *(u32 *)((u8 *)th + 0x100) = 0x90;
+    ((DomeTh *)th)->req.w0 = 0x90;
     req->wC = 0;
     req->w1C = 0;
     req->q10 = 0;
     req->p4 = vtx_end;
     req->q38 = 0;
     req->p20 = th->mC0;
-    req->h8 = *(u16 *)((u8 *)sub + 0xC2);
+    req->h8 = ((DomeSub *)sub)->hC2;
     req->w44 = 0;
-    req->w40 = *(u32 *)((u8 *)sub + 0xC4);
+    req->w40 = ((DomeSub *)sub)->wC4;
 
     op_unit_m_scale(th->m80, sub->f3C * (1.0f / 2097152.0f));
     func_002B5318(th->m80, th->m80, sub->rot);
     func_002B56D8(th->m80, opus_local_get(th, sub), th->m80);
     func_002B56D8(th->mC0, th->m2C0, th->m80);
-    req->w34 = *(u32 *)((u8 *)obj300 + 0x54);
-    *(u32 *)((u8 *)obj300 + 0x54) = op1_md_draw((int)md, (struct OpMdDrawReq *)req);
+    req->w34 = ((DomeObj300 *)obj300)->w54;
+    ((DomeObj300 *)obj300)->w54 = op1_md_draw((int)md, (struct OpMdDrawReq *)req);
 }

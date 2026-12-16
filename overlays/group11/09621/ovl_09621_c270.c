@@ -15,10 +15,31 @@ typedef struct Node {
     u16 child_count;
     u8 flags1A;
     u8 flags1B;
+    u8 pad1C[4];
+    u8 vec20[0x48];
+    float f68;
+    float f6C;
+    u8 pad70[0x0C];
+    u32 u7C;
+    u8 pad80[0x0C];
+    u32 u8C;
+    u8 pad90[0x0C];
+    u16 u9C;
+    u8 pad9E[0x2E];
+    float fCC;
+    u8 padD0[0x1C];
+    u32 uEC;
+    u8 padF0[0x38];
+    u32 u128;
+    u32 u12C;
+    u32 u130;
+    s32 s134;
+    u8 pad138[3];
+    u8 b13B;
 } Node;
 
 typedef struct {
-    u8 *obj;
+    Node *obj;
     Node *parent;
     float f8;
 } ArgC270;
@@ -26,7 +47,7 @@ typedef struct {
 #define ZERO_VF0(p, off) __asm__ volatile("sqc2 $vf0, " #off "(%0)" : : "r"(p) : "memory")
 
 void func_01B0C270(ArgC270 *arg) {
-    Node *s0 = (Node *)arg->obj;
+    Node *s0 = arg->obj;
     Node *parent = arg->parent;
     u8 *p;
     float f;
@@ -50,7 +71,7 @@ void func_01B0C270(ArgC270 *arg) {
         parent->child_count++;
     }
 
-    p = (u8 *)s0 + 0x20;
+    p = s0->vec20;
     ZERO_VF0(p, 0x0);
     ZERO_VF0(p, 0x10);
     ZERO_VF0(p, 0x20);
@@ -60,28 +81,28 @@ void func_01B0C270(ArgC270 *arg) {
     ZERO_VF0(p, 0xA0);
     ZERO_VF0(p, 0xC0);
 
-    *(u32 *)((u8 *)s0 + 0x12C) = 0;
-    *(u32 *)((u8 *)s0 + 0x128) = 0;
-    *(u32 *)((u8 *)s0 + 0x130) = 0;
-    *(u32 *)((u8 *)s0 + 0x8C) = 0;
-    *(u32 *)((u8 *)s0 + 0x7C) = 0;
-    *((u8 *)s0 + 0x13B) = 0;
-    *(u16 *)((u8 *)s0 + 0x9C) = 0;
+    s0->u12C = 0;
+    s0->u128 = 0;
+    s0->u130 = 0;
+    s0->u8C = 0;
+    s0->u7C = 0;
+    s0->b13B = 0;
+    s0->u9C = 0;
 
-    *(s32 *)((u8 *)s0 + 0x134) = func_001CEA70(1, 0, 7);
-    *(float *)((u8 *)s0 + 0x6C) = func_001AA038();
+    s0->s134 = func_001CEA70(1, 0, 7);
+    s0->f6C = func_001AA038();
 
     {
         int a1 = 0;
-        s32 a0 = *(s32 *)((u8 *)s0 + 0x134);
+        s32 a0 = s0->s134;
         int r;
         f = arg->f8;
-        *(u32 *)((u8 *)s0 + 0xEC) = 0;
-        *(float *)((u8 *)s0 + 0xCC) = f;
-        __asm__("" : "+r"(a1), "+r"(a0), "+f"(f) : "m"(*(u32 *)((u8 *)s0 + 0xEC)), "m"(*(float *)((u8 *)s0 + 0xCC)) : "memory");
-        *(float *)((u8 *)s0 + 0x68) = f;
+        s0->uEC = 0;
+        s0->fCC = f;
+        __asm__("" : "+r"(a1), "+r"(a0), "+f"(f) : "m"(s0->uEC), "m"(s0->fCC) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        s0->f68 = f;
         func_001A9DB8(a0, a1);
-        r = func_001A9DB8(*(s32 *)((u8 *)s0 + 0x134), 1);
-        __asm__("" : : "r"(r));
+        r = func_001A9DB8(s0->s134, 1);
+        __asm__("" : : "r"(r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     }
 }

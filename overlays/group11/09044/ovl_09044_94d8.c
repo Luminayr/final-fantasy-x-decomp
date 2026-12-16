@@ -68,8 +68,40 @@ typedef struct F7Node {
     } v90;
 } F7Node;
 
+typedef struct F7SetupPkt {
+    u_long64 dma_lo;
+    u_long64 dma_hi;
+    u_long64 gif_lo;
+    u_long64 gif_hi;
+    u32 alpha_lo;
+    u32 alpha_hi;
+    u_long64 alpha_reg;
+    u_long128 reg30;
+    u_long64 test_val;
+    u_long64 test_reg;
+} F7SetupPkt;
+
+typedef struct F7VertPkt {
+    union {
+        u_long128 q;
+        struct {
+            u8 pad[12];
+            u8 a;
+            u8 pad2[3];
+        } b;
+    } rgba;
+    struct {
+        u32 xyz[3];
+        u32 pad;
+    } xyz2;
+} F7VertPkt; /* size 0x20 */
+
 typedef struct F7Buf {
-    u8 data[0x1020];
+    union {
+        F7SetupPkt setup;
+        u8 bank[2][0x800];
+        u8 data[0x1020];
+    } pkt;
     u32 u1020;
     u32 total_verts;
     u32 u1028;
@@ -82,7 +114,13 @@ typedef struct F7Buf {
     u32 pkt_cur;
     u32 last_giftag;
     u8 pad104C[0xB4];
-    u_long128 tag0;
+    union {
+        u_long128 q;
+        struct {
+            u_long64 lo;
+            u_long64 hi;
+        } u64;
+    } tag0;
 } F7Buf;
 
 extern u_long128 D_006F2CE0[];
@@ -90,7 +128,7 @@ extern float D_004F4610[];
 extern u32 D_006F2E60[];
 
 void *func_002B3888(s32 size);
-u32 func_002DA610(s32 a0, s32 a1);
+int func_002DA610(s32 a0, s32 a1);
 float func_002B3DB0(float a0);
 float func_002B6190(float *a0, float f0, float f1, float f2, float f3);
 void func_002B21E8(void);
@@ -154,16 +192,19 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
     s32 nvert;
 
     buf = (F7Buf *)func_002B3888(0x1300);
-    *(u_long64 *)((u8 *)buf + 0x00) = 0x70000004ULL;
-    *(u_long64 *)((u8 *)buf + 0x08) = 0;
-    *(u_long64 *)((u8 *)buf + 0x10) = 0x3000000000008001ULL;
-    *(u_long64 *)((u8 *)buf + 0x18) = 0xEEEEEEEEULL;
-    *(u32 *)((u8 *)buf + 0x20) = sub->bC2;
-    *(u32 *)((u8 *)buf + 0x24) = sub->bC3;
-    *(u_long64 *)((u8 *)buf + 0x28) = 0x42ULL;
-    *(u_long128 *)((u8 *)buf + 0x30) = D_006F2CE0[3];
-    *(u_long64 *)((u8 *)buf + 0x40) = 0x3000DULL;
-    *(u_long64 *)((u8 *)buf + 0x48) = 0x47ULL;
+    {
+        F7SetupPkt *setup = &buf->pkt.setup;
+        setup->dma_lo = 0x70000004ULL;
+        setup->dma_hi = 0;
+        setup->gif_lo = 0x3000000000008001ULL;
+        setup->gif_hi = 0xEEEEEEEEULL;
+        setup->alpha_lo = sub->bC2;
+        setup->alpha_hi = sub->bC3;
+        setup->alpha_reg = 0x42ULL;
+        setup->reg30 = D_006F2CE0[3];
+        setup->test_val = 0x3000DULL;
+        setup->test_reg = 0x47ULL;
+    }
     {
         u32 d0 = func_002DA610(0, 0);
         u32 a1_hi = 0x80000000;
@@ -177,9 +218,9 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
         u_long64 t_hi = 0x41ULL;
         /* DEBT(REG): Use v0 for the origin vector passed to the VU load. */
         register void *v90p __asm__("$2");
-        *(u_long64 *)((u8 *)buf + 0x1100) = t_lo;
+        buf->tag0.u64.lo = t_lo;
         v90p = &node->v90;
-        *(u_long64 *)((u8 *)buf + 0x1108) = t_hi;
+        buf->tag0.u64.hi = t_hi;
 
         VU0_LQC2(12, 0x00, mtx1);
         VU0_LQC2(13, 0x10, mtx1);
@@ -227,6 +268,7 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
 
                             /* DEBT(ORDER): Take the remainder before computing the particle address. */
                             __asm__("" : "+r"(rem));
+                            /* DEBT(CAST): Preserve explicit multiply by pinned stride register $a1. */
                             pt = (F7Particle *)((u8 *)p_base + rem * stride);
                             pt->f10 = e->f70 + func_002B3DB0(f2);
                             pt->f14 = sub->f40 * f256;
@@ -268,13 +310,13 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
         register u32 nvert_r __asm__("$12");
 
         {
-            buf->pkt_cur = (u32)((u8 *)buf + 0x10);
+            buf->pkt_cur = (u32)&buf->pkt.setup.gif_lo;
             /* DEBT(ORDER): Publish the packet cursor before fetching the particle base. */
             __asm__ volatile("" : : : "memory");
             pr = pool->ents;
             /* DEBT(ORDER): Fetch the particle base before publishing the bank start. */
             __asm__ volatile("" : "+r"(pr) : : "memory");
-            buf->pkt_start = (u32)((u8 *)buf + 0x10);
+            buf->pkt_start = (u32)&buf->pkt.setup.gif_lo;
         }
         nvert_r = 0;
         if (pool->count != 0) {
@@ -329,7 +371,7 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                     ang = pr->h1C;
                     /* DEBT(ORDER): Read the angle before copying the GIF tag. */
                     __asm__ volatile("" : "+r"(ang) : : "memory");
-                    *(u_long128 *)t1 = buf->tag0;
+                    *(u_long128 *)t1 = buf->tag0.q;
                     /* DEBT(ORDER): Write the template before advancing the packet cursor. */
                     __asm__ volatile("" : "+r"(t1) : : "memory");
                     t1 += 0x10;
@@ -364,18 +406,18 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                     VU0_OP("vmulq.xyz $vf31xyz, $vf31xyz, Q");
                     VU0_OP("vftoi4.xyz $vf31xyz, $vf31xyz");
                     VU0_SQC2(31, 0x10, t1);
-                    *(u32 *)(t1 + 0x1C) = 0;
+                    ((F7VertPkt *)t1)->xyz2.pad = 0;
                     /* DEBT(ORDER): Store XYZ and clear its last lane before emitting color. */
                     __asm__ volatile("" : : : "memory");
 
                     v0 = 0x80808080;
                     MMI_OP2Z("pextlb", qcol, v0);
                     MMI_OP2Z("pextlh", qcol, qcol);
-                    *(u_long128 *)t1 = qcol;
+                    ((F7VertPkt *)t1)->rgba.q = qcol;
                     b02 = *(s8 *)&pr->b02;
                     /* DEBT(ORDER): Read the signed alpha byte before overwriting the packed alpha. */
                     __asm__ volatile("" : "+r"(b02));
-                    t1[0x0C] = b02;
+                    ((F7VertPkt *)t1)->rgba.b.a = b02;
                     t1 += 0x20;
                     /* DEBT(ORDER): Form the next packet address before updating the scratch cursor. */
                     __asm__ volatile("" : "+r"(t1));
@@ -435,7 +477,7 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                             }
                             buf->buf_idx = idx;
                             {
-                                register u32 next = (u32)((u8 *)buf + (idx << 11));
+                                register u32 next = (u32)buf->pkt.bank[idx];
                                 nvert_r = 0;
                                 buf->pkt_start = next;
                                 /* DEBT(ORDER): Store the next bank start before the next packet cursor. */
