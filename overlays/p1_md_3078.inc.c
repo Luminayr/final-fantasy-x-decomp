@@ -12,13 +12,9 @@ extern u8 D_004F43A0[];
 extern P1MdEnv D_006F2D90[];
 extern s32 D_006F2E60[];
 
-void P1_MD_3078_FUNC(void *omdArg, void *reqArg, void *arg2, void *arg3Arg, void *arg4Arg)
+void P1_MD_3078_FUNC(P1MdOmd *omd, u8 *req_in, void *arg2, P1MdArg3 *arg3, P1MdArg4Range *arg4)
 {
     u8 stack_pad[0xA0];
-    u8 *req_in;
-    P1MdArg4Range *arg4;
-    P1MdArg3 *arg3;
-    P1MdOmd *omd;
     P1MdSpr *spr;
     P1MdReq *req;
     register void *nrm_buf __asm__("$22");
@@ -28,8 +24,6 @@ void P1_MD_3078_FUNC(void *omdArg, void *reqArg, void *arg2, void *arg3Arg, void
     P1MdEnv *env;
 
     (void)arg2;
-    __asm__("" : "=r"(omd), "=r"(arg3), "=r"(arg4), "=r"(req_in)
-            : "0"(omdArg), "1"(arg3Arg), "2"(arg4Arg), "3"(reqArg));
     __asm__ volatile(""); /* DEBT(ORDER): place sd ra after move s0, a1 and before sd s6..s4 */
 
     spr = func_002B3888(0x1800);
@@ -57,12 +51,9 @@ void P1_MD_3078_FUNC(void *omdArg, void *reqArg, void *arg2, void *arg3Arg, void
         spr->f428 = f0;
         spr->f420 = f0;
         f1 -= f2;
-        {
-            register float hi __asm__("$f2") = f1 + f0;
-            spr->f414 = f1;
-            spr->f418 = hi;
-            spr->f410 = f1 - f0;
-        }
+        spr->f414 = f1;
+        spr->f410 = f1 - f0;
+        spr->f418 = f1 + f0;
     }
 
     {
@@ -141,22 +132,20 @@ next_prim:
         }
 #endif
         {
-            register u32 *uv_tab __asm__("$19") = D_003F3900;
+            register s32 s3_tmp __asm__("$19") = (s32)D_003F3900;
             register s32 uv_u __asm__("$9") = req->uv_u;
-            register s32 uv_v __asm__("$8") = req->uv_v;
-            P1_MD_UV_SCROLL_AND_KICK_STATE(spr, uv_tab, uv_u, uv_v);
-        }
-        {
-            register s32 count __asm__("$19") = prim->tri_cnt;
-            register s32 *st __asm__("$8") = D_006F2E60;
+            register s32 t0_tmp __asm__("$8") = req->uv_v;
             register s32 prev __asm__("$2");
+            P1_MD_UV_SCROLL_AND_KICK_STATE(spr, (u32 *)s3_tmp, uv_u, t0_tmp);
+            s3_tmp = prim->tri_cnt;
+            t0_tmp = (s32)D_006F2E60;
             prim++;
-            prev = st[1];
-            st[1] = prev + count;
+            prev = ((s32 *)t0_tmp)[1];
+            ((s32 *)t0_tmp)[1] = prev + s3_tmp;
 #ifdef P1_MD_3078_UNPACK_PRIM_COLOR
-            P1_MD_DRAW_TRIS_3078(prim, count, vtx_buf, nrm_buf, spr);
+            P1_MD_DRAW_TRIS_3078(prim, s3_tmp, vtx_buf, nrm_buf, spr);
 #else
-            P1_MD_DRAW_TRIS_2FE0(prim, count, vtx_buf, nrm_buf, spr);
+            P1_MD_DRAW_TRIS_2FE0(prim, s3_tmp, vtx_buf, nrm_buf, spr);
 #endif
         }
         goto next_prim;

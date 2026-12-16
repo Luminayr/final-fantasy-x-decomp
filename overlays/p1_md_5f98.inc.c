@@ -13,9 +13,9 @@ extern s32 D_006F2E60[];
 
 u16 P1_MD_5F98_FUNC(void *omdArg, void *reqArg, void *arg2, void *arg3Arg)
 {
-    P1MdOmd *omd;
-    P1MdArg3 *arg3;
-    register P1MdReq *req __asm__("$18");
+    register P1MdReq *req __asm__("$18") = reqArg;
+    P1MdArg3 *arg3 = arg3Arg;
+    P1MdOmd *omd = omdArg;
     P1MdSpr *spr;
     register void *nrm_buf __asm__("$21");
     register P1MdPrim *prim __asm__("$24");
@@ -23,8 +23,6 @@ u16 P1_MD_5F98_FUNC(void *omdArg, void *reqArg, void *arg2, void *arg3Arg)
     s32 fog;
 
     (void)arg2;
-    __asm__("" : "=r"(req), "=r"(arg3), "=r"(omd)
-            : "0"(reqArg), "1"(arg3Arg), "2"(omdArg));
     __asm__ volatile(""); /* DEBT(ORDER): place sd ra after move s0, a0 and before sd s5..s3 */
 
     spr = func_002B3888(0x1800);
@@ -94,39 +92,36 @@ next_prim:
         {
             u32 c128 = 0x43000000;
             register unsigned long tag0 __asm__("$4") = 0x903DC00000008001UL;
-            unsigned long reglist;
+            unsigned long reglist = 0x0000000412412412UL;
             register u32 t8 __asm__("$3");
-            *(u32 *)&spr->prim_col[3] = c128;
-            reglist = 0x0000000412412412UL;
-            __asm__ volatile("" : "+r"(c128) : "r"(reglist) : "memory"); /* DEBT(ORDER): sw 0x2EC before building reglist */
-            *(volatile u32 *)&spr->prim_col[0] = c128;
-            *(volatile u32 *)&spr->prim_col[1] = c128;
-            *(u32 *)&spr->prim_col[2] = c128;
-            *(volatile unsigned long *)&spr->tag0 = tag0;
+            spr->prim_col[0] = c128;
+            spr->prim_col[1] = c128;
+            spr->prim_col[2] = c128;
+            spr->prim_col[3] = c128;
+            spr->tag0 = tag0;
             t8 = prim->tex0_lo;
-            *(volatile unsigned long *)&spr->reglist0 = reglist;
-            *(u32 *)&spr->tex0_lo = t8;
+            spr->reglist0 = reglist;
+            spr->tex0_lo = t8;
             c_2_0 = prim->tex0_hi;
-            *(u32 *)&spr->tex0_hi = c_2_0;
+            spr->tex0_hi = c_2_0;
         }
 #else
         {
             u32 t8 = prim->tex0_lo;
-            *(unsigned long *)&spr->tag0 = 0x902DC00000008001UL;
-            *(u32 *)&spr->tex0_lo = t8;
-            *(unsigned long *)&spr->reglist0 = 0x0000000412412412UL;
+            spr->tag0 = 0x902DC00000008001UL;
+            spr->tex0_lo = t8;
+            spr->reglist0 = 0x0000000412412412UL;
             c_2_0 = prim->tex0_hi;
-            *(u32 *)&spr->tex0_hi = c_2_0;
+            spr->tex0_hi = c_2_0;
         }
 #endif
         P1_MD_KICK_STATE_ZERO_UV(spr);
         {
             register s32 count __asm__("$19") = prim->tri_cnt;
             register s32 *st __asm__("$8") = D_006F2E60;
-            register s32 prev __asm__("$2");
             prim++;
-            prev = st[1];
-            st[1] = prev + count;
+            c_2_0 = st[1];
+            st[1] = c_2_0 + count;
 #ifdef P1_MD_5F98_HAS_FOG
             P1_MD_DRAW_TRIS_3078(prim, count, vtx_buf, nrm_buf, spr);
 #else

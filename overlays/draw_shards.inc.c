@@ -77,7 +77,6 @@ extern void func_002B52C0(void *dst, void *src, void *rotation);
 void DRAW_SHARDS_FUNC(P4Thread *thread, P4List *argument)
 {
     P4List *list = argument;
-    /* DEBT(REG): Keep the effect parameters in s5 from matrix setup through completion. */
     register P4Prm *prm __asm__("$21") = thread->prm;
     void *local = thread->local;
     Scratch *s;
@@ -183,8 +182,6 @@ void DRAW_SHARDS_FUNC(P4Thread *thread, P4List *argument)
     s->drawn = 0;
     s->count = count;
     {
-        /* DEBT(REG): The packet loop is handwritten assembly that names its registers: t2 UV mask, t3 XYZ mask,
-         * t4 the constant 1.0 (fixed 12), t5 drawn count, t6 remaining shards, a3 packet cursor. */
         register u_long64 uvMask __asm__("$10");
         register u_long128 xyzMask __asm__("$11");
         register int one __asm__("$12");
@@ -227,10 +224,9 @@ void DRAW_SHARDS_FUNC(P4Thread *thread, P4List *argument)
                 if (life > 0) {
                     u_long128 a;
                     u_long128 b;
-                    u_long128 c;
+                    int c;
                     register int depth __asm__("$2");
-                    register OpChain10 *head __asm__("$2");
-                    register OpChain10 *prev __asm__("$3");
+                    u32 prev;
                     /* DEBT(FAKE): Explicit padding nop of the handwritten loop. */
                     __asm__ volatile("nop");
                     /* Alpha scale = remaining life, fixed 12. */
@@ -344,9 +340,8 @@ void DRAW_SHARDS_FUNC(P4Thread *thread, P4List *argument)
                          * delay-slot nop.  C below says the >= 4096 path falls through to 0, the hardware runs
                          * the 4095 load in the delay slot and branches. */
                         register int zero __asm__("$0");
-                        register int negative __asm__("$4");
-                        __asm__ volatile("slt %0, %1, $0" : "=r"(negative) : "r"(depth));
-                        if (negative)
+                        __asm__ volatile("slt %0, %1, $0" : "=r"(c) : "r"(depth));
+                        if (c)
                             goto negative_depth;
 #ifdef DRAW_SHARDS_NO_DELAY_SLOTS
                         __asm__ volatile("addiu %0, $0, 4095" : "=r"(depth));
@@ -369,13 +364,14 @@ void DRAW_SHARDS_FUNC(P4Thread *thread, P4List *argument)
                 bucket:
                     /* DEBT(FAKE): The handwritten loop links the packet with trapping `add` and fixed order. */
                     __asm__ volatile("sll %0, %0, 4" : "+r"(depth));
-                    __asm__ volatile("add %0, %1, %2" : "=r"(head) : "r"(s->buckets), "r"(depth));
+                    prev = s->buckets;
+                    __asm__ volatile("add %0, %1, %0" : "+r"(depth) : "r"(prev));
                     /* Append this DMA packet to the bucket and link to the next bucket. */
-                    __asm__ volatile("lw %0, 8(%1)" : "=r"(prev) : "r"(head) : "memory");
-                    __asm__ volatile("sw %0, 8(%1)" : : "r"(out), "r"(head) : "memory");
-                    __asm__ volatile("addiu %0, %0, 16" : "+r"(head));
+                    __asm__ volatile("lw %0, 8(%1)" : "=r"(prev) : "r"(depth) : "memory");
+                    __asm__ volatile("sw %0, 8(%1)" : : "r"(out), "r"(depth) : "memory");
+                    __asm__ volatile("addiu %0, %0, 16" : "+r"(depth));
                     __asm__ volatile("sw %0, 4(%1)" : : "r"(out), "r"(prev) : "memory");
-                    __asm__ volatile("sw %0, 4(%1)" : : "r"(head), "r"(out) : "memory");
+                    __asm__ volatile("sw %0, 4(%1)" : : "r"(depth), "r"(out) : "memory");
                     __asm__ volatile("addiu %0, %0, 1" : "+r"(drawn));
                     __asm__ volatile("addiu %0, %0, 224" : "+r"(out));
                 }
