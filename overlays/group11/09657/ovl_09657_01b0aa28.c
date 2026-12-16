@@ -82,9 +82,7 @@ extern void func_01B1A098(void *);
 void func_01B0AA28(ControllerTask *a0)
 {
     register int r2_2_1 __asm__("$2");
-    register float r2_f1_1 __asm__("$f1");
     register float r2_f0_1 __asm__("$f0");
-    register float r2_f2_1 __asm__("$f2");
     register u8 *r2_3_1 __asm__("$3");
     register u8 *r2_6_1 __asm__("$6");
     register u8 *r2_5_1 __asm__("$5");
@@ -289,13 +287,13 @@ void func_01B0AA28(ControllerTask *a0)
             }
 
             {
-                r2_f1_1 = -10.0f;
-                r2_f2_1 = D_01B1B3F8;
+                float fx = -10.0f;
+                float fz = D_01B1B3F8;
                 r2_6_1 = (u8 *)&D_01B077A0;
                 r2_f0_1 = -18.0f;
-                position->v.x = r2_f1_1;
+                position->v.x = fx;
                 position->v.y = r2_f0_1;
-                position->v.z = r2_f2_1;
+                position->v.z = fz;
                 position->v.w = f20;
                 frame.u.m0.p[0] = r2_6_1;
                 m->p[1] = c_r2;
@@ -340,12 +338,13 @@ void func_01B0AA28(ControllerTask *a0)
 
             {
                 float f2 = position->v.x;
+                float fz;
                 r2_3_1 = D_01B08100_b;
                 r2_f0_1 = position->v.y;
-                r2_f1_1 = position->v.z;
+                fz = position->v.z;
                 second->translation[0] = f2;
                 second->translation[1] = r2_f0_1;
-                second->translation[2] = r2_f1_1;
+                second->translation[2] = fz;
                 frame.u.m0.p[0] = first;
                 m->p[1] = c_r2;
                 frame.u.m0.p[2] = r2_3_1;
@@ -387,32 +386,34 @@ void func_01B0AA28(ControllerTask *a0)
             }
 
             {
-                float f0 = 11.155029296875f;
-                register float f3 __asm__("$f3");
+                float f3;
                 int tv1;
                 int tv0;
                 int arg0;
                 int *arg1;
+                float f1;
+                float f2;
+                r2_f0_1 = 11.155029296875f;
                 r2_6_1 = (u8 *)0x01B10000;
-                __asm__ volatile("" : "+f"(f0), "+r"(r2_6_1));
+                __asm__ volatile("" : "+f"(r2_f0_1), "+r"(r2_6_1));
                 r2_6_1 -= 0x7F00;
                 __asm__("" : "+r"(r2_6_1));
                 f3 = -2.0453100204467773f;
-                second->translation[2] = f0;
+                second->translation[2] = r2_f0_1;
                 __asm__ volatile("");
                 tv1 = -0x3000;
                 ((P6Obj150 *)r2_6_1)->order = 0;
                 tv0 = 0x1000;
-                r2_f1_1 = -35.29838562011719f;
-                __asm__ volatile("" : "+r"(tv0), "+f"(r2_f1_1));
+                f1 = -35.29838562011719f;
+                __asm__ volatile("" : "+r"(tv0), "+f"(f1) : "f"(r2_f0_1));
                 r2_6_1 = D_01B07FB0_b;
-                r2_f2_1 = -14.0f;
-                __asm__ volatile("");
+                f2 = -14.0f;
+                __asm__ volatile("" : "+f"(f1), "+f"(f2) : "f"(r2_f0_1));
                 second->translation[0] = f3;
                 arg0 = 16;
-                second->translation[1] = r2_f1_1;
+                second->translation[1] = f1;
                 arg1 = &frame.count;
-                position->v.y = r2_f2_1;
+                position->v.y = f2;
                 position->v.z = 0.0f;
                 __asm__ volatile("" : "+r"(arg0), "+r"(arg1));
                 second->source = (ComponentTransformNode *)r2_6_1;

@@ -239,19 +239,10 @@ static inline void call_14ca8_2(RotObj *s0, void *a0, void *a1, void *a2, void *
 
 static inline void call_d738_p(void *a0, void *a1, float a2) {
     struct { void *a0; void *a1; float a2; } m;
-    register u32 hi __asm__("$4") = 0x01B00000;
-    register void *v0r __asm__("$2");
-    void *a0r;
-    (void)a0;
-    __asm__("" : "+r"(hi));
-    v0r = (void *)(hi + 0x43B0);
-    m.a0 = v0r;
-    __asm__ volatile("" : : "m"(m.a0));
-    a0r = &m;
-    __asm__ volatile("" : "+r"(a0r));
+    m.a0 = D_01B043B0;
     m.a2 = a2;
     m.a1 = a1;
-    func_01B0D738(a0r);
+    func_01B0D738(&m);
 }
 
 static inline void call_d648_p(void *a0, void *a1, float a2) {
@@ -572,32 +563,25 @@ void func_01B0B828(ArgB828 *arg)
         p4D70->z -= 1.2f;
         if (w->w38 >= 70) {
             float one = 1.0f;
-            register float m70 __asm__("$f21") = -70.0f;
-            float *s1p;
-            float f1;
-            register float f0 __asm__("$f0");
-            void *a1;
-            float *a0;
-            float *a2;
-            f1 = -12.0f;
-            s1p = vec1;
-            __asm__("" : "+f"(m70), "+f"(f1) : "f"(one));
-            f0 = -25.0f;
-            __asm__("" : "+f"(f0) : "f"(f1), "r"(s1p));
-            a0 = s1p;
-            a1 = p5600_loc->mtx;
-            __asm__("" : "+r"(a1), "+r"(a0) : "f"(f0));
-            a2 = s1p;
-            __asm__("" : "+r"(a2), "+f"(f1) : "r"(a0));
-            vec1[0] = f1;
-            __asm__("" : "+f"(f0) : "m"(vec1[0]));
-            vec1[1] = f0;
-            __asm__("" : "+f"(m70), "+f"(one) : "m"(vec1[1]), "m"(vec1[2]));
-            vec1[2] = m70;
-            vec1[3] = one;
-            func_002DCE08(a0, a1, a2);
+            float m70 = -70.0f;
+            float f1 = -12.0f;
+            float f0 = -25.0f;
+            __asm__("" : "+f"(f1) : "f"(one), "f"(one), "f"(m70));
+            __asm__("" : "+f"(f0) : "f"(f1), "r"(vec1));
+            {
+                void *a1 = p5600_loc->mtx;
+                float *a0 = vec1;
+                float *a2 = vec1;
+                __asm__("" : "+r"(a1), "+r"(a0) : "f"(f0));
 
-            call_func_01B0D648_r(p43B0, s1p, 0.01f);
+                vec1[0] = f1;
+                vec1[1] = f0;
+                vec1[2] = m70;
+                vec1[3] = one;
+                func_002DCE08(a0, a1, a2);
+            }
+
+            call_func_01B0D648_r(p43B0, vec1, 0.01f);
             set_902_cam(p5060, p51E0, p4D70, p43B0, one, m70);
             call_pi(func_01B0D518, p43B0, -2048);
 

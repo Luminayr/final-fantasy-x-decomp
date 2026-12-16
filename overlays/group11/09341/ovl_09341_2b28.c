@@ -106,7 +106,7 @@ extern float func_00110AF0(Chr *);
 extern void *func_002B3888(s32 size);
 extern void func_002B39C0(s32 size);
 extern void func_002DA928(void *, s32, s32, s32, s32, s32, s32, s32);
-extern void func_002DAC50(void *, void *);
+extern s32 func_002DAC50(void *, void *);
 extern void func_002DCE08(float *, float (*)[4], float *);
 extern void func_002DCE38(float (*)[4], float (*)[4], float (*)[4]);
 extern void func_002DCEC8(float *, float *);
@@ -256,8 +256,7 @@ void func_01B02B28(Visitor *visitor)
         func_002DA928(node->tex_buf, node->hB0, 4, node->bBC, 0, 0, 16, 16);
         func_002F8660(0);
         func_002DAC50(node->tex_buf, node->clut);
-        r_3 = (zero_cnt < 256);
-        if (!r_3) {
+        if (zero_cnt >= 256) {
             frame.arg3 = node;
             func_01B03920(&frame.arg3);
             frame.arg4 = node;
@@ -397,7 +396,7 @@ void func_01B02B28(Visitor *visitor)
                                 {
                                     u8 *lim = spr->buf_end - 0x10;
                                     register u32 i0 __asm__("$24");
-                                    register u32 i1 __asm__("$11");
+                                    u32 i1;
                                     u32 i2;
                                     u32 u0;
                                     u32 v0;

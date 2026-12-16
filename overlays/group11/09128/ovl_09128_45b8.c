@@ -131,8 +131,7 @@ static inline s32 div_alpha(s32 x, s32 d)
 
 void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s32 arg4)
 {
-    register float r_f1_1 __asm__("$f1");
-    register s16 *r_v0 __asm__("$2");
+    s16 *r_v0;
     register s16 *r_v1 __asm__("$3");
     register s32 r_a3 __asm__("$7");
     register s32 r_t0 __asm__("$8");
@@ -229,6 +228,7 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                         register s32 s5 __asm__("$21");
                         u32 stride6;
                         Qword *q;
+                        float zero_f;
 
                         s2 += 0x10;
                         q = (Qword *)s2;
@@ -265,11 +265,10 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                         LOAD_VTX_UV(s0 + 0x14, 22, s2, r_v1);
                         s2 += 0x10;
                         LOAD_VTX_NORM(s6 + *(u16 *)(s0 + 0x20) * stride6, 22, n_out, t3, r_v0);
-                        {
-                            float zero_f = 0.0f;
-                            if (n_out[2] > zero_f) {
-                                s5 = 1;
-                            }
+                        zero_f = 0.0f;
+                        __asm__ volatile("" : "+f"(zero_f));
+                        if (n_out[2] > zero_f) {
+                            s5 = 1;
                         }
                         t3 += 0x10;
                         *(u32 *)(s2 + 0) = s0[0];
@@ -298,11 +297,8 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                         LOAD_VTX_UV(s0 + 0x18, 23, s2, r_v0);
                         s2 += 0x10;
                         LOAD_VTX_NORM(s6 + *(u16 *)(s0 + 0x22) * stride6, 23, n_out, t3, r_v1);
-                        {
-                            __asm__("" : "=f"(r_f1_1));
-                            if (n_out[2] > r_f1_1) {
-                                s5 = 1;
-                            }
+                        if (n_out[2] > zero_f) {
+                            s5 = 1;
                         }
                         t3 += 0x10;
                         *(u32 *)(s2 + 0) = s0[4];
@@ -334,10 +330,8 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                         LOAD_VTX_UV(s0 + 0x1C, 24, s2, r_v0);
                         s2 += 0x10;
                         LOAD_VTX_NORM(s6 + *(u16 *)(s0 + 0x24) * stride6, 24, n_out, t3, r_v1);
-                        {
-                            if (n_out[2] > r_f1_1) {
-                                s5 = 1;
-                            }
+                        if (n_out[2] > zero_f) {
+                            s5 = 1;
                         }
                         t3 += 0x10;
                         *(u32 *)(s2 + 0) = s0[8];
