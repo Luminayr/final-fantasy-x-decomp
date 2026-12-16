@@ -778,48 +778,35 @@ extern s32 D_0032793C;
 extern s32 D_00327940;
 extern s32 D_00327944;
 extern s32 D_00327948;
-extern u16 D_0032794C;
-extern u16 D_00327950;
-extern u16 D_00327954;
-extern u16 D_00327958;
+extern s32 D_0032794C;
+extern s32 D_00327950;
+extern s32 D_00327954;
+extern s32 D_00327958;
 
 extern s32 D_0032792C;
 extern s32 D_00327930;
 extern s32 D_00327934;
 
-typedef union {
-    s32 w;
-    u16 h;
-} WordHalf; /* DEBT(TYPE): word and low-half view of D_00327938 */
-
-typedef union {
-} Pad0; /* DEBT(FAKE): a type of size zero, see func_002598C8 */
-
 void func_002598C8(AbmGridPoint *h)
 {
     s32 w = 14;
-    s32 x = h->nameWidth;
+    /* DEBT(REG): Keep the name width in s5 so the height store uses s4 for its address. */
+    register s32 x __asm__("$21") = h->nameWidth;
     s32 y = h->nameHeight;
 
-    /* DEBT(FAKE): not the original construct, which is not known. The statement assigns an object of
-     * size zero and generates no instruction. It works only through ee-gcc 2.9-991111-01 (GNU C): for
-     * the constructor of a union the compiler emits a clobber, which takes one place in its first
-     * scheduling pass and in register allocation and is deleted before code is emitted. Without it the
-     * base registers of three stores come out rotated. */
-    *(Pad0 *)h = (Pad0){};
     D_0032792C = x;
     D_00327938 = y + 2;
-    h->labelHeight = ((WordHalf *)&D_00327938)->h; /* DEBT(TYPE): re-read of the low half through the union */
+    h->labelHeight = (s16)D_00327938;
     D_00327930 = y;
-    D_00327934 = x + 14;
+    D_00327934 = x + w;
     D_0032793C = 0;
     D_00327940 = 0;
     D_00327944 = ((y + 4) / 2) << 4;
     D_00327948 = (y + 4) << 4;
-    *(s32 *)&D_0032794C = 11; /* DEBT(CAST): these four are declared u16 in this unit and stored as words here */
-    *(s32 *)&D_00327950 = 10;
-    *(s32 *)&D_00327954 = -18;
-    *(s32 *)&D_00327958 = 0;
+    D_0032794C = 11;
+    D_00327950 = 10;
+    D_00327954 = -18;
+    D_00327958 = 0;
     h->halfLabelHeight = D_00327938 >> 1;
     h->labelPadding = w;
 }
