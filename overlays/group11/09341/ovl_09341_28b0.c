@@ -36,35 +36,35 @@ typedef struct {
 } Arg2960;
 
 extern int func_002A7120(int a, int b, int c);
-extern void func_0010D380(void *, s32, u32);
+extern s32 func_0010D380(void *, s32, u32);
 extern s32 func_0010D3A8(void *, s32, u32);
 struct Chr;
 struct Chr;
 
 void ovl_09341_28b0(Arg28B0 *s0)
 {
-    register OvlObj *v1 __asm__("$3") = s0->obj;
-    register void *a0 __asm__("$4") = s0->w04;
+    register OvlObj *v1 __asm__("$3") = s0->obj; /* DEBT(REG): pin to match ee-gcc register allocation */
+    register void *a0 __asm__("$4") = s0->w04; /* DEBT(REG): pin to match ee-gcc register allocation */
     OvlSub *v0 = v1->p88;
     void *s1;
 
     v1->w90 = a0;
     s1 = v0->p58;
-    __asm__ __volatile__("" : "+r"(s1));
+    __asm__ __volatile__("" : "+r"(s1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     {
         u32 w10 = s0->w10;
         u32 w18 = s0->w18;
-        __asm__ __volatile__("" : "+r"(w18));
+        __asm__ __volatile__("" : "+r"(w18)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         s0->w1C = func_002A7120((int)s1, w10, w18);
     }
     func_0010D380(s1, -1, s0->w08 >> 6);
     func_0010D3A8(s1, -1, s0->w0C >> 6);
     if (s0->w18 != 0) {
         func_002A7308(s0->w04, s1, s0->w10, 0);
-        __asm__("");
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     } else {
         func_002A72F8(s0->w04, s1, s0->w10, 0);
-        __asm__("");
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     }
 }
 

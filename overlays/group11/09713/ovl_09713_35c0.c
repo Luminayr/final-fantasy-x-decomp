@@ -45,7 +45,7 @@ s32 func_01B035C0(float *a0, float *a1, unsigned long a2)
     func_002DD0B0(frame.p0, a0);
     func_002DD0B0(frame.p1, a1);
     {
-        register struct vector_frame *vectors __asm__("$29") = &frame;
+        register struct vector_frame *vectors __asm__("$29") = &frame; /* DEBT(REG): pin to match ee-gcc register allocation */
 
         vectors->p0[3] = 1.0f;
         vectors->p1[3] = 1.0f;
@@ -105,7 +105,7 @@ s32 func_01B035C0(float *a0, float *a1, unsigned long a2)
         float a;
         double d;
         float d1[4];
-        register const char *fmt __asm__("$20");
+        register const char *fmt __asm__("$20"); /* DEBT(REG): pin to match ee-gcc register allocation */
         const char *out;
 
         out = D_01B04BC0;
@@ -124,9 +124,9 @@ s32 func_01B035C0(float *a0, float *a1, unsigned long a2)
         }
         t = (float)d;
         {
-            register struct vector_frame *vectors __asm__("$29") = &frame;
+            register struct vector_frame *vectors __asm__("$29") = &frame; /* DEBT(REG): pin to match ee-gcc register allocation */
 
-            __asm__("" : "+r"(vectors));
+            __asm__("" : "+r"(vectors)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             func_002DD038(d1, vectors->c0, vectors->c1);
         }
         func_002DD068(d1, d1, t);

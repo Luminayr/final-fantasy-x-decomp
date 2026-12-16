@@ -41,7 +41,7 @@ void func_01B03470(Arg3470 *a)
         }
         n->parent = 0;
         n->prev = n;
-        __asm__ volatile("" ::: "memory");
+        __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         n->next = n;
     }
 }

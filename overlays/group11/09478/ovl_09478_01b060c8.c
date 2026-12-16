@@ -4,8 +4,8 @@
 extern void *D_01B10300;
 
 extern int func_01B08BB8(int);
-extern void func_0010D380(int, int, int);
-extern void func_0010D3A8(int, int, int);
+extern s32 func_0010D380(int, int, int);
+extern s32 func_0010D3A8(int, int, int);
 struct Chr;
 extern void func_01B09E60(int, int);
 

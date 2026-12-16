@@ -15,7 +15,7 @@ extern char D_01B023C0[];
 extern char D_01B023D8[];
 extern char D_01B023F0[];
 
-extern u16 func_002D28E8(int, int, int);
+extern int func_002D28E8(int, int, int);
 extern void func_002DCE08(float *, float *, float *);
 extern void func_002DCF48(float *, void *);
 extern int func_002EF240(const char *, ...);

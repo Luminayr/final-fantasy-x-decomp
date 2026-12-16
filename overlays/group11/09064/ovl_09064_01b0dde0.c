@@ -36,7 +36,7 @@ typedef struct PktDDE0 {
 
 extern u128 D_006F2CE0[];
 
-extern u8 *func_0011A538(s32 *out);
+extern void *func_0011A538(s32 *out);
 extern void func_002F8660(s32 a0);
 extern int func_002DA610(s32 a0, s32 a1);
 

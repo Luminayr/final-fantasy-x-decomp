@@ -55,7 +55,7 @@ void ovl_09622_d3f8(InitArgsD3F8 *args)
         void *p40;
         p40 = args->p40;
         node->p44 = p44;
-        __asm__ volatile("" : : "m"(node->p44));
+        __asm__ volatile("" : : "m"(node->p44)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         node->p40 = p40;
     }
 }

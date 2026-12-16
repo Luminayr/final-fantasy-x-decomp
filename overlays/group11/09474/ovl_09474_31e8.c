@@ -8,8 +8,8 @@ typedef struct {
 
 extern OvlWork *D_01B0A480;
 
-extern void func_0010D380(void *, int, int);
-extern void func_0010D3A8(void *, int, int);
+extern s32 func_0010D380(void *, int, int);
+extern s32 func_0010D3A8(void *, int, int);
 extern void func_0010D4A0(void *, int);
 extern void func_0010D4D8(void *, int);
 extern void *func_01B035F8(int);

@@ -39,7 +39,7 @@ void ovl_09556_01b03e58(Arg3E58 *arg)
     Obj3E58 *o = arg->obj;
     Sub3E58 *sub = o->p20;
     s32 tmr;
-    register u32 st __asm__("$3");
+    register u32 st __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
     u8 pad0[0x10];      /* sp+0x00 */
     void *m0[4];        /* sp+0x10 */
     void *m1[6];        /* sp+0x20 */
@@ -50,7 +50,7 @@ void ovl_09556_01b03e58(Arg3E58 *arg)
     case 0:
         func_001CE050((int)sub->p54, 0xB8);
         st = o->state;
-        __asm__ volatile("" : "+r"(st));
+        __asm__ volatile("" : "+r"(st)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         tmr = o->timer;
         goto inc_state;
     case 1:
@@ -64,9 +64,9 @@ void ovl_09556_01b03e58(Arg3E58 *arg)
     case 10000:
         func_001CE050((int)sub->p54, 0xBA);
         st = o->state;
-        __asm__ volatile("" : "+r"(st));
+        __asm__ volatile("" : "+r"(st)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         *(s32 *)&o->timer = 0x40;
-        __asm__ volatile("" : : "m"(o->timer));
+        __asm__ volatile("" : : "m"(o->timer)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         tmr = 0x40;
 inc_state:
         o->state = st + 1;
@@ -76,7 +76,7 @@ inc_state:
         if (tmr <= 0) {
             void **p0 = m0;
             u8 *sub30 = o->sub30;
-            register u8 *sub60 __asm__("$19");
+            register u8 *sub60 __asm__("$19"); /* DEBT(REG): pin to match ee-gcc register allocation */
             m0[0] = sub30;
             p0[1] = g_sym_08e8;
             func_01B0B7B0(p0);
@@ -90,14 +90,14 @@ inc_state:
                 void *ptr500 = g_ptr_0500;
                 float f1 = 1.0f;
                 u8 *s6c0 = (u8 *)0x01B00000;
-                register void **p1 __asm__("$2");
+                register void **p1 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
                 p1 = m1;
-                __asm__ volatile("" : "+r"(ptr500), "+f"(f1), "+r"(s6c0), "+r"(p1));
+                __asm__ volatile("" : "+r"(ptr500), "+f"(f1), "+r"(s6c0), "+r"(p1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 s6c0 += 0x6C0;
                 o->v50[3] = f1;
                 {
                     void **a0r = p1;
-                    __asm__ volatile("" : "+r"(a0r) : "m"(o->v50[3]));
+                    __asm__ volatile("" : "+r"(a0r) : "m"(o->v50[3])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     p1[1] = g_sym_08e8;
                     p1[2] = s6c0;
                     m1[3] = sub30;

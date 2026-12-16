@@ -156,7 +156,7 @@ retry:
 
 void ovl_09470_3628(Obj34E8 *s0, void *s2, void *s7, void *fp)
 {
-    register u8 *s1 __asm__("$17");
+    register u8 *s1 __asm__("$17"); /* DEBT(REG): pin to match ee-gcc register allocation */
     u8 *s6 = s0->sub140;
     u8 *s5 = s0->sub110;
     u8 *s4 = s0->subE0;
@@ -204,7 +204,7 @@ void ovl_09470_3628(Obj34E8 *s0, void *s2, void *s7, void *fp)
     {
         Call6 *p;
         void *r8 = &D_01B00670;
-        register void *r14 __asm__("$5");
+        register void *r14 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
         u.s6.c6.p0C = s4;
         p = &u.s6.c6;
         p->p04 = s1;

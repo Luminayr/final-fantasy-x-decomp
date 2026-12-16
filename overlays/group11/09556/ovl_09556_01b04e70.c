@@ -28,7 +28,7 @@ extern void func_01B0C938(void *msg);
 void ovl_09556_01b04e70(Obj4E70 *o, void *a1)
 {
     void *m[10];        /* sp+0x00, sp+0x10 */
-    register void *fn __asm__("$2") = g_fn_4d68;
+    register void *fn __asm__("$2") = g_fn_4d68; /* DEBT(REG): pin to match ee-gcc register allocation */
 
     m[0] = o;
     m[1] = fn;
@@ -60,11 +60,11 @@ void ovl_09556_01b04e70(Obj4E70 *o, void *a1)
     {
         float f = 300.0f;
         void *sub20;
-        register void **p1r __asm__("$3");
+        register void **p1r __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
         sub20 = o->sub20;
         o->v1C0[2] = 1.0f;
         p1r = m + 4;
-        __asm__ volatile("" : "+r"(p1r) : "m"(o->v1C0[0]));
+        __asm__ volatile("" : "+r"(p1r) : "m"(o->v1C0[0])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         *(volatile float *)&o->v1C0[0] = 1.0f;
         {
             void **a0r = p1r;

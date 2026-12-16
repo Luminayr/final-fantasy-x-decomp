@@ -68,29 +68,29 @@ void ovl_09431_1c2b0(Event *ctx)
     int target;
     int random;
     int useWeights;
-    register int finished __asm__("$16");
-    register int side __asm__("$16");
+    register int finished __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    register int side __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
     int angle;
     int doubled;
     void *particle;
     float strength;
     float probability;
 
-    register u8 *part __asm__("$16");
+    register u8 *part __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
 again:
     switch (obj->state) {
     case 0: {
         void **args;
-        register u8 *control __asm__("$17");
+        register u8 *control __asm__("$17"); /* DEBT(REG): pin to match ee-gcc register allocation */
         u8 *style;
-        register u8 *kind __asm__("$2");
-        register u8 *type __asm__("$5");
+        register u8 *kind __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
+        register u8 *type __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
         void *value;
         int variant;
         u8 *page;
 
-        register void **packet __asm__("$4");
-        register Resources *assets __asm__("$2");
+        register void **packet __asm__("$4"); /* DEBT(REG): pin to match ee-gcc register allocation */
+        register Resources *assets __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
         if (obj->wait > 0)
             break;
         assets = EFFECT_RESOURCES;
@@ -113,7 +113,7 @@ again:
         page = (u8 *)obj + 0x8000;
         packet = msg;
         *(int *)(page + 0xC5C) |= 6;
-        __asm__("" : : "r"(packet));
+        __asm__("" : : "r"(packet)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         msg[1] = 0;
         func_01B2B3F0(packet);
         obj->state = 10;
@@ -169,7 +169,7 @@ again:
     case 10000: {
         u8 *cursor;
         int word;
-        register int mask __asm__("$2");
+        register int mask __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
 
         finished = 0x2000;
         cursor = (u8 *)&obj->slots[0].state;

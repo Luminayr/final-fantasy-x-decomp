@@ -18,10 +18,10 @@ extern s32 func_01B06D28(s32);
 extern void func_01B06D60(s32, Unk46D8 *, s32);
 
 void func_01B046D8(s32 arg0) {
-    register Unk46D8 *p __asm__("$16") = &D_01B00D28;
-    register s32 s1 __asm__("$17") = arg0;
+    register Unk46D8 *p __asm__("$16") = &D_01B00D28; /* DEBT(REG): pin to match ee-gcc register allocation */
+    register s32 s1 __asm__("$17") = arg0; /* DEBT(REG): pin to match ee-gcc register allocation */
 
-    __asm__("" : "+r"(s1), "+r"(p));
+    __asm__("" : "+r"(s1), "+r"(p)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     p->unk0C = 0;
     D_01B00D28.unk00 = func_001CE048();
     p->unk10 = func_01B06D28(D_01B00D28.unk00);

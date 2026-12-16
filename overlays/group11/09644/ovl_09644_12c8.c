@@ -45,7 +45,7 @@ static __inline__ void copy_q(void *dst, void *src)
 
 void func_01B012C8(void)
 {
-    register Work8A90 *w __asm__("$16") = D_01B08A90;
+    register Work8A90 *w __asm__("$16") = D_01B08A90; /* DEBT(REG): pin to match ee-gcc register allocation */
     QVec v0;
     QVec v1;
 
@@ -58,7 +58,7 @@ void func_01B012C8(void)
         void *pC50 = &w->vC50;
         QVec *p1;
         v1.f[2] = 0.0f;
-        __asm__("" : "+r"(pC50) :  : "memory");
+        __asm__("" : "+r"(pC50) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         p1 = &v1;
         v1.f[3] = 0.0f;
         copy_q(pC50, &p1->q);

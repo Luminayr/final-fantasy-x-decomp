@@ -24,7 +24,7 @@ extern HeapCfg *D_01B1488C;
 extern u8 D_01B9CAE0[];
 extern u8 D_01C9CAE0[];
 
-extern void func_00294468(void *, int, int);
+extern int func_00294468(void *, int, int);
 extern int func_002944B0(void *, u16, u16, int);
 extern void func_002B4980(void *);
 extern int func_002D02E8(void *, unsigned short, unsigned short, int);

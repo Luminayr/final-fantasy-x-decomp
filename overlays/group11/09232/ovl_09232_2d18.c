@@ -32,7 +32,7 @@ void func_01B02D18(float *pos, s32 *rot, float *scale)
     }
     {
         u16 trig = D_01B00BF4;
-        __asm__("" : "+r"(trig) : : "memory");
+        __asm__("" : "+r"(trig) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         if (D_01B00BF6 < 2) {
             if (trig & 0x4) {
             if (pos != 0) {

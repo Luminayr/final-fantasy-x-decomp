@@ -20,10 +20,10 @@ void func_01B02DA8(void)
     float sp0[4];
     float sp10[4];
     float sp20[4];
-    register u8 *s4 __asm__("$20") = D_01B0A5F0;
-    register u8 *s3 __asm__("$19");
-    register u8 *s2 __asm__("$18");
-    register u8 *s0 __asm__("$16");
+    register u8 *s4 __asm__("$20") = D_01B0A5F0; /* DEBT(REG): pin to match ee-gcc register allocation */
+    register u8 *s3 __asm__("$19"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    register u8 *s2 __asm__("$18"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    register u8 *s0 __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
 
     func_01B06858(D_01B0A508, s4 + 0x5F0);
     if (func_01B04408(0) == 0) {
@@ -35,7 +35,7 @@ void func_01B02DA8(void)
 
     s3 = s4 + 0x1C40;
     copy_vec(s3, sp0);
-    __asm__ volatile("");
+    __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     sp0[1] = *(float *)(s4 + 0x1BA4);
     sp10[0] = 0.0f;
     sp10[1] = *(float *)(s4 + 0x1F10);
@@ -49,7 +49,7 @@ void func_01B02DA8(void)
 
     s2 = s4 + 0x1C30;
     copy_vec(s2, sp0);
-    __asm__ volatile("");
+    __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     {
         float f = *(float *)(s4 + 0x1F10);
         s0 = s4 + 0x1BB0;
@@ -63,8 +63,8 @@ void func_01B02DA8(void)
     copy_vec(s4 + 0x1BE0, sp0);
     copy_vec(s4 + 0x1C00, sp0);
     {
-        register u8 *a1 __asm__("$5") = s0;
-        __asm__("" : "+r"(a1));
+        register u8 *a1 __asm__("$5") = s0; /* DEBT(REG): pin to match ee-gcc register allocation */
+        __asm__("" : "+r"(a1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         func_01B04D38(1, a1);
     }
 
@@ -73,7 +73,7 @@ void func_01B02DA8(void)
     func_01B07118(sp10, s2, s3);
 
     {
-        register void *a0 __asm__("$4") = s4 + 0x1C50;
+        register void *a0 __asm__("$4") = s4 + 0x1C50; /* DEBT(REG): pin to match ee-gcc register allocation */
         *(float *)(s0 + 0xC0) = sp10[0];
         *(void **)(s0 + 0x104) = D_01B02D88;
         *(float *)(s0 + 0xC4) = sp10[1];
@@ -85,6 +85,6 @@ void func_01B02DA8(void)
         s32 v0 = 1;
         *(volatile s32 *)(s4 + 0x1F28) = v0;
         *(volatile s32 *)(s4 + 0x1F24) = v1;
-        __asm__ volatile("" : : : "memory");
+        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     }
 }

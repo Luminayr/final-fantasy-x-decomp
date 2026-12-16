@@ -14,7 +14,7 @@ float func_01B01C80(int a0);
 
 void func_01B018E8(float a0)
 {
-    register float c __asm__("$f1") = 4.712389f;
+    register float c __asm__("$f1") = 4.712389f; /* DEBT(REG): pin to match ee-gcc register allocation */
     float f = c - a0;
 
     if (f > 3.1415927f) {

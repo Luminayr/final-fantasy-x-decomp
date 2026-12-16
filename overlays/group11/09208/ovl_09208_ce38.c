@@ -273,7 +273,7 @@ void func_01B0CE38(EffectUpdate *update)
 
         {
             u8 *ta0 = (u8 *)0x01B10000;
-            register u8 *ta1 __asm__("$5"); /* DEBT(REG): Keep ta1 in $5 to reproduce the original argument-register allocation. */
+            u8 *ta1;
             u8 *tv1;
             register CallMsg *m1 __asm__("$2"); /* DEBT(REG): Keep m1 in $2 to reproduce the original temporary-register allocation. */
             __asm__("" : "+r"(ta0)); /* DEBT(ORDER): Keep ta0 live in a register at this instruction boundary. */
@@ -559,7 +559,7 @@ void func_01B0CE38(EffectUpdate *update)
         {
             float f20 = 1.0f;
             float f0;
-            register void *arg0 __asm__("$4"); /* DEBT(REG): Keep arg0 in $4 to reproduce the original argument-register allocation. */
+            void *arg0;
             float f1;
             float f2;
             f0 = 128.0f;
@@ -644,7 +644,7 @@ void func_01B0CE38(EffectUpdate *update)
         register u8 *ta1 __asm__("$5"); /* DEBT(REG): Keep ta1 in $5 to reproduce the original argument-register allocation. */
         register CallMsg *m0 __asm__("$2"); /* DEBT(REG): Keep m0 in $2 to reproduce the original temporary-register allocation. */
         float *vp;
-        register void *arg0 __asm__("$4"); /* DEBT(REG): Keep arg0 in $4 to reproduce the original argument-register allocation. */
+        void *arg0;
         frame.vec[0] = 0.0f;
         f0 = func_001ACED8();
         f1 = 0.99f;
@@ -738,7 +738,7 @@ void func_01B0CE38(EffectUpdate *update)
         vec_152 = frame.vec;
     case_152_body: {
         int tv1;
-        register void *arg0 __asm__("$4"); /* DEBT(REG): Keep arg0 in $4 to reproduce the original argument-register allocation. */
+        void *arg0;
         register int tv0 __asm__("$2"); /* DEBT(REG): Keep tv0 in $2 to reproduce the original temporary-register allocation. */
         float f1;
         u8 *pv1;
@@ -855,7 +855,7 @@ void func_01B0CE38(EffectUpdate *update)
             {
                 int w = obj->f3C;
                 register u8 *tv1b __asm__("$3"); /* DEBT(REG): Keep tv1b in $3 to reproduce the original temporary-register allocation. */
-                register void *arg0b __asm__("$4"); /* DEBT(REG): Keep arg0b in $4 to reproduce the original argument-register allocation. */
+                void *arg0b;
                 tv1b = (u8 *)0x01B00000;
                 __asm__ volatile("" : "+r"(w), "+r"(tv1b)); /* DEBT(ORDER): Keep w live in a register at this instruction boundary. */
                 tv1b += 0x7100;
@@ -945,9 +945,9 @@ void func_01B0CE38(EffectUpdate *update)
         }
 
         {
-            register float f0 __asm__("$f0") = -40.0f; /* DEBT(REG): Keep f0 in $f0 to reproduce the original temporary-register allocation. */
+            float f0 = -40.0f;
             register float *ta1 __asm__("$5"); /* DEBT(REG): Keep ta1 in $5 to reproduce the original argument-register allocation. */
-            register float f1 __asm__("$f1"); /* DEBT(REG): Keep f1 in $f1 to reproduce the original temporary-register allocation. */
+            float f1;
             register int tv0 __asm__("$2"); /* DEBT(REG): Keep tv0 in $2 to reproduce the original temporary-register allocation. */
             register int tv1 __asm__("$3"); /* DEBT(REG): Keep tv1 in $3 to reproduce the original temporary-register allocation. */
             u8 *pa1;

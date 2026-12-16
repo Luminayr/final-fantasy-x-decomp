@@ -4,7 +4,7 @@ extern u16 D_01B12E90[];
 extern u16 D_01B12E98[];
 extern u16 D_01B12EA0[];
 
-extern u16 func_002D28E8(s32, s32, s32);
+extern int func_002D28E8(s32, s32, s32);
 extern u16 func_002D2938(s32, s32, s32);
 extern u16 func_002D2978(s32, s32, s32);
 extern s32 func_002D4128(void);

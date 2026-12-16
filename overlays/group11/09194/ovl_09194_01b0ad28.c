@@ -49,7 +49,7 @@ typedef struct {
 } ArgAd28;
 
 extern u8 g_vtbl_ad28[];
-extern u32 func_001B4E18(s32);
+extern s32 func_001B4E18(s32);
 struct Chr;
 
 void ovl_09194_01b0ad28(ArgAd28 *a0) {
@@ -79,7 +79,7 @@ void ovl_09194_01b0ad28(ArgAd28 *a0) {
         u16 c = a0->f0C;
         u16 one = 1;
         NodeAd28 *v0 = a0->obj;
-        register void *v1 __asm__("$3") = a0->f10;
+        register void *v1 __asm__("$3") = a0->f10; /* DEBT(REG): pin to match ee-gcc register allocation */
         v0->f20 = c;
         {
             void *f8 = a0->f08;
@@ -88,7 +88,7 @@ void ovl_09194_01b0ad28(ArgAd28 *a0) {
             e = a0->f0E;
             n->fE0 = v1;
             a2 = a0->f18;
-            __asm__ volatile("" :  : "r"(e), "r"(v1), "r"(f8), "r"(v0), "r"(a2) : "memory");
+            __asm__ volatile("" :  : "r"(e), "r"(v1), "r"(f8), "r"(v0), "r"(a2) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             v0->f1C = f8;
             v0->f22 = e;
             v0->f24 = 0;
@@ -97,7 +97,7 @@ void ovl_09194_01b0ad28(ArgAd28 *a0) {
             {
                 void *f14 = a0->f14;
                 s32 arg0;
-                __asm__ volatile("" :  : "r"(v0), "r"(a2), "r"(one), "r"(f14) : "memory");
+                __asm__ volatile("" :  : "r"(v0), "r"(a2), "r"(one), "r"(f14) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 arg0 = a2->f54;
                 n->fE8 = 0;
                 n->f28 = 0;

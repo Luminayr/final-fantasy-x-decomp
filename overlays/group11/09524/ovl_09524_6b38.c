@@ -25,7 +25,7 @@ typedef struct {
     LightTask *task;
 } LightMgr;
 
-extern void func_00106508(int, void *);
+extern s32 func_00106508(int, void *);
 extern void func_00106610(int, void *);
 extern void ovl_36b0(LightTask *);
 extern void func_002DD128(void *);

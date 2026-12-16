@@ -17,7 +17,7 @@ extern float D_01B011D0[];
 extern s32 D_01B011EC;
 extern s32 D_01B011F0;
 
-extern void func_00294B70(void *, s32, s32);
+extern int func_00294B70(void *, s32, s32);
 extern void func_00117F58(s32, s32, s32, s32);
 extern void func_002DCE38(void *, void *, void *);
 

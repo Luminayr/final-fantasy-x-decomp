@@ -120,8 +120,8 @@ extern void func_01B03920(Node **);
 /* Keep repeated stack addresses local to each vector-library call. */
 static __inline__ DrawFrame *draw_frame(DrawFrame *frame)
 {
-    register DrawFrame *base __asm__("$29") = frame;
-    __asm__("" : "+r"(base));
+    register DrawFrame *base __asm__("$29") = frame; /* DEBT(REG): pin to match ee-gcc register allocation */
+    __asm__("" : "+r"(base)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     return base;
 }
 
@@ -134,9 +134,9 @@ static __inline__ DrawFrame *draw_frame(DrawFrame *frame)
 #define NEGATE_ROW(stack, index)                                                                   \
     {                                                                                              \
         float *row = draw_frame(stack)->mtx[index];                         \
-        __asm__("" : "+r"(row) : : "$f12");                                                        \
+        __asm__("" : "+r"(row) : : "$f12");                                                        /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
         {                                                                                          \
-            register float factor __asm__("$f12") = -1.0f;                                         \
+            register float factor __asm__("$f12") = -1.0f;                                         /* DEBT(REG): pin to match ee-gcc register allocation */ \
                                                       \
             func_002DD068(row, row, factor);                                                       \
         }                                                                                          \
@@ -146,7 +146,7 @@ static __inline__ DrawFrame *draw_frame(DrawFrame *frame)
     {                                                                                              \
         float *row = draw_frame(stack)->light_dir[index];                   \
         DrawFrame *fm = (stack);                                           \
-        __asm__("" : "+r"(row) : "r"(fm) : "$5");                                                  \
+        __asm__("" : "+r"(row) : "r"(fm) : "$5");                                                  /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
         func_002DCE08(row, fm->mtx, row);                                                          \
     }
 
@@ -204,7 +204,7 @@ void func_01B02B28(Visitor *visitor)
     }
 
     frame.v130.copy = D_01B0DEF0;
-    __asm__("" : : "m"(frame.v130));
+    __asm__("" : : "m"(frame.v130)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     frame.v120.copy = frame.v130.copy;
 
     if (node->flags & 2) {
@@ -213,8 +213,8 @@ void func_01B02B28(Visitor *visitor)
     }
 
     if (node->flags & 8) {
-        register s32 start_i __asm__("$8");
-        register s32 i __asm__("$6");
+        register s32 start_i __asm__("$8"); /* DEBT(REG): pin to match ee-gcc register allocation */
+        register s32 i __asm__("$6"); /* DEBT(REG): pin to match ee-gcc register allocation */
         s32 zero_cnt;
         s32 width;
         if (D_01B00040 == 0) {
@@ -222,7 +222,7 @@ void func_01B02B28(Visitor *visitor)
         }
         start_i = (s32)(node->fA4 * 256.0f);
         i = start_i;
-        __asm__("" : "+r"(i));
+        __asm__("" : "+r"(i)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         if (i < 0) {
             i = 0;
         }
@@ -233,16 +233,16 @@ void func_01B02B28(Visitor *visitor)
             p[3] = (u8)(s32)(((float)(i - start_i) / (float)width) * 128.0f);
         }
         {
-            register s32 j __asm__("$7") = i;
+            register s32 j __asm__("$7") = i; /* DEBT(REG): pin to match ee-gcc register allocation */
             s32 cond;
             cond = (j < 256);
             zero_cnt = 0;
             if (cond) {
                 do {
-                    register s32 lo __asm__("$5") = D_00373080[j & 0x1F];
+                    register s32 lo __asm__("$5") = D_00373080[j & 0x1F]; /* DEBT(REG): pin to match ee-gcc register allocation */
                     u8 *p = node->clut + ((j & 0xE0) << 2);
-                    register u8 *q __asm__("$5") = p + (lo << 2);
-                    __asm__("" : "+r"(q));
+                    register u8 *q __asm__("$5") = p + (lo << 2); /* DEBT(REG): pin to match ee-gcc register allocation */
+                    __asm__("" : "+r"(q)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     q[3] = 0;
                     zero_cnt++;
                     j++;
@@ -253,7 +253,7 @@ void func_01B02B28(Visitor *visitor)
         func_002F8660(0);
         func_002DAC50(node->tex_buf, node->clut);
         {
-            register s32 ok __asm__("$3") = (zero_cnt < 256);
+            register s32 ok __asm__("$3") = (zero_cnt < 256); /* DEBT(REG): pin to match ee-gcc register allocation */
             if (!ok) {
                 frame.arg3 = node;
                 func_01B03920(&frame.arg3);
@@ -266,7 +266,7 @@ void func_01B02B28(Visitor *visitor)
 
     {
         int index = 0;
-        register DrawFrame *fm __asm__("$29") = &frame;
+        register DrawFrame *fm __asm__("$29") = &frame; /* DEBT(REG): pin to match ee-gcc register allocation */
         Sg_LightGetColor(index, fm->light_col[0]);
     }
     Sg_LightGetColor(1, draw_frame(&frame)->light_col[1]);
@@ -275,10 +275,10 @@ void func_01B02B28(Visitor *visitor)
 
     Sg_LightGetDir(0, draw_frame(&frame)->light_dir[0]);
     draw_frame(&frame)->light_dir[0][3] = 0.0f;
-    __asm__("" : : "m"(frame.light_dir[0][3]) : "$4");
+    __asm__("" : : "m"(frame.light_dir[0][3]) : "$4"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     Sg_LightGetDir(1, draw_frame(&frame)->light_dir[1]);
     draw_frame(&frame)->light_dir[1][3] = 0.0f;
-    __asm__("" : : "m"(frame.light_dir[1][3]) : "$4");
+    __asm__("" : : "m"(frame.light_dir[1][3]) : "$4"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     Sg_LightGetDir(2, draw_frame(&frame)->light_dir[2]);
     draw_frame(&frame)->light_dir[2][3] = 0.0f;
 
@@ -287,7 +287,7 @@ void func_01B02B28(Visitor *visitor)
     NORMALIZE_ROW(&frame, 0);
     {
         float factor = -1.0f;
-        __asm__("" : "+f"(factor));
+        __asm__("" : "+f"(factor)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         {
             float *row = draw_frame(&frame)->mtx[0];
             func_002DD068(row, row, factor);
@@ -308,15 +308,15 @@ void func_01B02B28(Visitor *visitor)
     frame.v130.values[3] = scale;
 
     {
-        register float (*colors)[4] __asm__("$8");
-        register Vec *v120 __asm__("$6");
-        register Vec *v130 __asm__("$7");
-        register unsigned long q58 __asm__("$4");
+        register float (*colors)[4] __asm__("$8"); /* DEBT(REG): pin to match ee-gcc register allocation */
+        register Vec *v120 __asm__("$6"); /* DEBT(REG): pin to match ee-gcc register allocation */
+        register Vec *v130 __asm__("$7"); /* DEBT(REG): pin to match ee-gcc register allocation */
+        register unsigned long q58 __asm__("$4"); /* DEBT(REG): pin to match ee-gcc register allocation */
         u8 *ctx;
         float (*dirs)[4];
-        register float f94_r __asm__("$f2");
+        register float f94_r __asm__("$f2"); /* DEBT(REG): pin to match ee-gcc register allocation */
         float f98_r;
-        register float ten __asm__("$f3");
+        register float ten __asm__("$f3"); /* DEBT(REG): pin to match ee-gcc register allocation */
         unsigned long q80_r;
         void *pl;
 
@@ -325,24 +325,24 @@ void func_01B02B28(Visitor *visitor)
         v120 = &frame.v120;
         f94_r = node->f94;
         v130 = &frame.v130;
-        __asm__("" : "+r"(v120), "+f"(f94_r), "+r"(v130) : "f"(ten));
+        __asm__("" : "+r"(v120), "+f"(f94_r), "+r"(v130) : "f"(ten)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         colors = frame.light_col;
-        __asm__("" : "+r"(colors), "+f"(f94_r), "+r"(node) : "r"(q58));
+        __asm__("" : "+r"(colors), "+f"(f94_r), "+r"(node) : "r"(q58)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         f94_r *= scale;
         q80_r = *(unsigned long *)&node->q80;
         pl = *(void**)&node->payload;
-        __asm__ volatile("" : "+r"(pl) : "r"(q80_r));
+        __asm__ volatile("" : "+r"(pl) : "r"(q80_r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         dirs = frame.light_dir;
         frame.ctx.q58 = q58;
         ctx = (u8 *)&frame.ctx;
         f94_r *= ten;
-        __asm__ volatile("" : "+r"(ctx), "+f"(f94_r));
+        __asm__ volatile("" : "+r"(ctx), "+f"(f94_r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         frame.ctx.q08 = q80_r;
         *(void**)&frame.ctx.payload = pl;
-        __asm__ volatile("" : "+r"(v120));
+        __asm__ volatile("" : "+r"(v120)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         {
             s32 sz = 0x39F0;
-            __asm__("" : "+r"(v120), "+r"(sz));
+            __asm__("" : "+r"(v120), "+r"(sz)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             *(Vec *volatile *)&frame.ctx.vector30 = v120;
             *(volatile float *)&frame.ctx.f54 = f94_r;
             *(Vec *volatile *)&frame.ctx.vector4C = v130;
@@ -358,9 +358,9 @@ void func_01B02B28(Visitor *visitor)
             {
                 ChrSpr *spr;
                 u8 *nrm_base;
-                register u8 *cur __asm__("$8");
+                register u8 *cur __asm__("$8"); /* DEBT(REG): pin to match ee-gcc register allocation */
                 ChrTri *tri;
-                register ChrPrim *prim __asm__("$9");
+                register ChrPrim *prim __asm__("$9"); /* DEBT(REG): pin to match ee-gcc register allocation */
                 ChrTri *next_tri;
                 u_long128 *tbl;
                 u32 init_cnt;
@@ -370,21 +370,21 @@ void func_01B02B28(Visitor *visitor)
 
             {
                 unsigned long c6 = 6UL;
-                register u_long128 *t __asm__("$8");
-                register u8 *buf0 __asm__("$5");
+                register u_long128 *t __asm__("$8"); /* DEBT(REG): pin to match ee-gcc register allocation */
+                register u8 *buf0 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
                 unsigned long q08;
                 u8 *buf_end;
                 u_long128 q;
                 spr->tex0_reg = c6;
-                __asm__ volatile("");
+                __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 t = D_01B014C0;
-                __asm__("" : "+r"(spr) : "r"(t));
+                __asm__("" : "+r"(spr) : "r"(t)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 buf0 = spr->dma_buf[0];
-                __asm__("" : "+r"(buf0) : : "memory");
+                __asm__("" : "+r"(buf0) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 q08 = frame.ctx.q08;
-                __asm__("" : "+r"(spr) : "r"(q08));
+                __asm__("" : "+r"(spr) : "r"(q08)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 buf_end = spr->dma_buf[1];
-                __asm__("" : "+r"(t) : "r"(buf_end));
+                __asm__("" : "+r"(t) : "r"(buf_end)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 q = *(volatile u_long128 *)t;
                 *(u8 *volatile *)&spr->buf_end = buf_end;
                 t--;
@@ -397,16 +397,16 @@ void func_01B02B28(Visitor *visitor)
                 tbl = t;
             }
 
-            __asm__("" : "+r"(spr) : : "memory");
+            __asm__("" : "+r"(spr) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             {
-                register void *scl __asm__("$5") = frame.ctx.vector4C;
-                register void *mtx __asm__("$9") = frame.ctx.matrix;
+                register void *scl __asm__("$5") = frame.ctx.vector4C; /* DEBT(REG): pin to match ee-gcc register allocation */
+                register void *mtx __asm__("$9") = frame.ctx.matrix; /* DEBT(REG): pin to match ee-gcc register allocation */
                 void *col = frame.ctx.vector30;
                 CHR_VU0_INIT_STATE(spr, ctx, tbl, mtx, scl, col);
             }
 
             {
-                register ChrPayload *pl __asm__("$7") = frame.ctx.payload;
+                register ChrPayload *pl __asm__("$7") = frame.ctx.payload; /* DEBT(REG): pin to match ee-gcc register allocation */
                 spr->mesh = pl->meshes;
                 init_cnt = (spr->mesh_cnt = pl->mesh_cnt);
             }
@@ -438,10 +438,10 @@ void func_01B02B28(Visitor *visitor)
                         tri_cnt = prim->tri_cnt;
                         spr->tri_cnt = tri_cnt;
                         if ((tri_cnt << 16) > 0) {
-                            register volatile u32 *d_stat __asm__("$22") = (volatile u32 *)0x1000E010;
-                            register volatile u32 *d2_madr __asm__("$21") = (volatile u32 *)0x1000A010;
-                            register volatile u32 *d2_qwc __asm__("$20") = (volatile u32 *)0x1000A020;
-                            register volatile u32 *d2_chcr __asm__("$19") = (volatile u32 *)0x1000A000;
+                            register volatile u32 *d_stat __asm__("$22") = (volatile u32 *)0x1000E010; /* DEBT(REG): pin to match ee-gcc register allocation */
+                            register volatile u32 *d2_madr __asm__("$21") = (volatile u32 *)0x1000A010; /* DEBT(REG): pin to match ee-gcc register allocation */
+                            register volatile u32 *d2_qwc __asm__("$20") = (volatile u32 *)0x1000A020; /* DEBT(REG): pin to match ee-gcc register allocation */
+                            register volatile u32 *d2_chcr __asm__("$19") = (volatile u32 *)0x1000A000; /* DEBT(REG): pin to match ee-gcc register allocation */
                             u32 c4 = 4;
                             goto tri_loop_entry;
                             do {
@@ -450,16 +450,16 @@ void func_01B02B28(Visitor *visitor)
                             tri_loop_entry:
                                 {
                                     u8 *lim = spr->buf_end - 0x10;
-                                    register u8 *vtx_base __asm__("$6");
-                                    register u32 i0 __asm__("$24");
-                                    register u32 i1 __asm__("$11");
+                                    register u8 *vtx_base __asm__("$6"); /* DEBT(REG): pin to match ee-gcc register allocation */
+                                    register u32 i0 __asm__("$24"); /* DEBT(REG): pin to match ee-gcc register allocation */
+                                    register u32 i1 __asm__("$11"); /* DEBT(REG): pin to match ee-gcc register allocation */
                                     u32 i2;
                                     u32 u0;
                                     u32 v0;
                                     u32 u1;
                                     u32 v1;
-                                    register u32 u2 __asm__("$17");
-                                    register u32 v2 __asm__("$18");
+                                    register u32 u2 __asm__("$17"); /* DEBT(REG): pin to match ee-gcc register allocation */
+                                    register u32 v2 __asm__("$18"); /* DEBT(REG): pin to match ee-gcc register allocation */
                                     ChrVtx *vp0;
                                     ChrVtx *vp1;
                                     ChrVtx *vp2;
@@ -467,7 +467,7 @@ void func_01B02B28(Visitor *visitor)
                                         u8 *buf_start;
                                         u32 toggle;
                                         u8 *new_buf;
-                                        register u8 *end_adj __asm__("$3");
+                                        register u8 *end_adj __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
                                         *(unsigned long *)cur = 0x8000UL;
                                         next_tri = tri + 1;
                                         buf_start = spr->buf_start;
@@ -483,14 +483,14 @@ void func_01B02B28(Visitor *visitor)
                                         v2 = tri->v2;
                                         while (*(volatile u32 *)0x1000A000 & 0x100) {
                                         }
-                                        __asm__("" : "+r"(buf_start), "+r"(i0), "+r"(i1), "+r"(i2), "+r"(vtx_base) :  : "memory");
+                                        __asm__("" : "+r"(buf_start), "+r"(i0), "+r"(i1), "+r"(i2), "+r"(vtx_base) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                                         end_adj = buf_start - 0x10;
-                                        __asm__ volatile("" : "+r"(end_adj));
+                                        __asm__ volatile("" : "+r"(end_adj)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                                         {
                                             u32 madr = 0x80000000U;
                                             u32 qwc;
                                             u32 c256;
-                                            register u32 c7168 __asm__("$5");
+                                            register u32 c7168 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
                                             *d_stat = c4;
                                             madr = (u32)buf_start | madr;
                                             qwc = (u32)(cur - end_adj);
@@ -499,7 +499,7 @@ void func_01B02B28(Visitor *visitor)
                                             c256 = 0x100;
                                             *d2_qwc = qwc;
                                             c7168 = 0x1C00;
-                                            __asm__ volatile("" : "+r"(qwc), "+r"(c256) : "r"(c7168));
+                                            __asm__ volatile("" : "+r"(qwc), "+r"(c256) : "r"(c7168)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                                             *d2_chcr = c256;
                                             toggle = spr->buf_toggle + 1;
                                             spr->buf_toggle = toggle;
@@ -507,7 +507,7 @@ void func_01B02B28(Visitor *visitor)
                                         }
                                         spr->cur = new_buf;
                                         spr->buf_end = new_buf + 0x1C00;
-                                        __asm__("" : "+r"(new_buf));
+                                        __asm__("" : "+r"(new_buf)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                                         spr->buf_start = new_buf;
                                     } else {
                                         i0 = tri->i0;
@@ -523,18 +523,18 @@ void func_01B02B28(Visitor *visitor)
                                         v2 = tri->v2;
                                     }
                                     {
-                                        register u32 o0 __asm__("$2") = i0 << 4;
-                                        register u32 o1 __asm__("$4") = i1 << 4;
-                                        register u32 o2 __asm__("$3");
+                                        register u32 o0 __asm__("$2") = i0 << 4; /* DEBT(REG): pin to match ee-gcc register allocation */
+                                        register u32 o1 __asm__("$4") = i1 << 4; /* DEBT(REG): pin to match ee-gcc register allocation */
+                                        register u32 o2 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
                                         float f0;
-                                        register float f1 __asm__("$f1");
+                                        register float f1 __asm__("$f1"); /* DEBT(REG): pin to match ee-gcc register allocation */
                                         vp0 = (ChrVtx *)(vtx_base + o0);
                                         vp1 = (ChrVtx *)(vtx_base + o1);
                                         f0 = vp0->x;
-                                        __asm__("" : "+r"(i2) : "r"(vp1), "f"(f0));
+                                        __asm__("" : "+r"(i2) : "r"(vp1), "f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                                         o2 = i2 << 4;
                                         vp2 = (ChrVtx *)(vtx_base + o2);
-                                        __asm__("" : "+r"(u0) : "r"(vp2));
+                                        __asm__("" : "+r"(u0) : "r"(vp2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                                         *(volatile u32 *)&spr->st[0].u = u0;
                                         *(volatile float *)&spr->vtx[0].x = f0;
                                         *(volatile u32 *)&spr->st[0].v = v0;
@@ -586,13 +586,13 @@ void func_01B02B28(Visitor *visitor)
             {
                 u8 *buf_start = spr->buf_start;
                 if (cur != buf_start) {
-                    register u8 *end_adj __asm__("$6");
+                    register u8 *end_adj __asm__("$6"); /* DEBT(REG): pin to match ee-gcc register allocation */
                     *(unsigned long *)cur = 0x8000UL;
                     while (*(volatile u32 *)0x1000A000 & 0x100) {
                     }
-                    __asm__("" : "+r"(buf_start) : : "memory");
+                    __asm__("" : "+r"(buf_start) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     end_adj = buf_start - 0x10;
-                    __asm__("" : "+r"(end_adj));
+                    __asm__("" : "+r"(end_adj)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     {
                         u32 v_stat = 4;
                         volatile u32 *r_madr = (volatile u32 *)0x1000A010;

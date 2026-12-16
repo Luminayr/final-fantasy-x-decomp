@@ -30,7 +30,7 @@ static __inline__ void call_b408(void *a, u8 b) { struct { void *a; u8 pad; u8 b
 static __inline__ void call_c038(void *a, void *b, void *c, void *d, void *e, void *f)
 {
     void *m[6];
-    register void **v0 __asm__("$2") = m;
+    register void **v0 __asm__("$2") = m; /* DEBT(REG): pin to match ee-gcc register allocation */
     m[0] = a;
     v0[1] = b;
     v0[2] = c;

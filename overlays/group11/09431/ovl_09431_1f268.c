@@ -47,7 +47,7 @@ static inline void link_node(P6Node *n, P6Node *parent)
 
 void ovl_09431_1f268(RingInit *message)
 {
-    register RingInit *msg __asm__("$9") = message;
+    register RingInit *msg __asm__("$9") = message; /* DEBT(REG): pin to match ee-gcc register allocation */
     RingNode *n = msg->obj;
 
     link_node(&n->node, msg->parent);

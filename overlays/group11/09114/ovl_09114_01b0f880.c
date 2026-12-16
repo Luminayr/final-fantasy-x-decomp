@@ -56,7 +56,7 @@ void ovl_09114_01b0f880(CtxF880 *a0) {
     }
     if (a0->dirty & 1) {
         fn_00103788(*(u32 *)&a0->node->f1C);
-        __asm__("");
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     }
 }
 

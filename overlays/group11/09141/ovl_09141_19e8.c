@@ -53,7 +53,7 @@ extern void func_01B09300(void *);
 extern void func_002B4980(void *);
 extern int func_002D02E8(void *, unsigned short, unsigned short, int);
 extern int func_002944B0(void *, u16, u16, int);
-extern void func_00294468(void *, int, int);
+extern int func_00294468(void *, int, int);
 extern void func_01B01778(void *);
 
 static __inline__ void call_c760(void *a0)

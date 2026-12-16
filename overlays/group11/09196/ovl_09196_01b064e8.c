@@ -43,7 +43,7 @@ loop:
     case 10000:
         Sg_AccSetAlpha(0, 30);
         {
-            register int st __asm__("$3") = s0->state;
+            register int st __asm__("$3") = s0->state; /* DEBT(REG): pin to match ee-gcc register allocation */
             s0->timer = 40;
             s0->state = st + 1;
         }

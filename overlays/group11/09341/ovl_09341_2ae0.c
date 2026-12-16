@@ -14,7 +14,7 @@ typedef struct {
     OvlObj *obj;
 } Arg4;
 
-extern void func_0010D380(void *, int, int);
+extern s32 func_0010D380(void *, int, int);
 extern int func_0010D3A8(void *, int, int);
 
 void ovl_09341_2ae0(Arg4 *a)
@@ -23,5 +23,5 @@ void ovl_09341_2ae0(Arg4 *a)
 
     func_0010D380(s0, -1, -1);
     func_0010D3A8(s0, -1, -1);
-    __asm__("" : : : "memory");
+    __asm__("" : : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
 }

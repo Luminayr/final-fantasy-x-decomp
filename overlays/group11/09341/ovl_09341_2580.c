@@ -57,15 +57,13 @@ void ovl_09341_2580(Arg2580 *a)
         u32 *r790 = &D_01B00790;
         u32 *r1490 = &D_01B01490;
         a2->b14C = 0;
-        __asm__("" : "+r"(r790), "+r"(r1490));
+        __asm__("" : "+r"(r790), "+r"(r1490)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         a2->p12C = r790;
         a->obj->vtable = r1490;
         a2->p150 = p08;
-        __asm__ __volatile__("");
         a2->w140 = 0;
-        __asm__ __volatile__("");
         a2->w148 = 0;
-        __asm__ __volatile__("");
+        __asm__ __volatile__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         a2->w144 = 0.0f;
     }
 }

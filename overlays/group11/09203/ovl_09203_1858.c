@@ -86,7 +86,7 @@ extern void func_01B06648(void *);
 extern void func_01B03368(void *);
 extern void func_01B07300(void *);
 extern void func_01B07388(void *);
-extern int func_001B4E58(int);
+extern void *func_001B4E58(int);
 struct Chr;
 extern float func_00110AF0(struct Chr *chr);
 extern void func_01B02CD8(void *);

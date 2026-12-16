@@ -72,7 +72,7 @@ void func_01B06888(TaskArg6888 *s2)
             } else {
                 p668 = D_01B00668;
                 a1 = 5;
-                __asm__ volatile("" : "+r"(p668), "+r"(a1));
+                __asm__ volatile("" : "+r"(p668), "+r"(a1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 a2 = 2;
             }
             tex = func_002B49A0(p668, a1, a2);
@@ -215,7 +215,7 @@ void func_01B06888(TaskArg6888 *s2)
             *(volatile float *)(s5 + 0xC8) = 1.0f;
             v1_c = 1;
             a0_p = p;
-            __asm__ volatile("" : "+r"(v1_c), "+r"(a0_p));
+            __asm__ volatile("" : "+r"(v1_c), "+r"(a0_p)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             p[1] = a78;
             p[2] = p140;
             p[3] = d7A0;

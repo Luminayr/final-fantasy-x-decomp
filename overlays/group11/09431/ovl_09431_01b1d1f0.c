@@ -57,7 +57,7 @@ extern void func_01B2CCC8(void *m);
 void ovl_09431_01b1d1f0(ArgD1F0 *arg)
 {
     ObjD1F0 *o = arg->obj;
-    register s32 tmr __asm__("$2");
+    register s32 tmr __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
     s32 w20;
     float col[4];       /* sp+0x00 */
     union {
@@ -81,30 +81,30 @@ retry:
     switch (o->state) {
     case 0:
         if (o->uBF8 >= 0x50) {
-            register void *ptr __asm__("$8") = g_ptr_2e0d4;
+            register void *ptr __asm__("$8") = g_ptr_2e0d4; /* DEBT(REG): pin to match ee-gcc register allocation */
             void *sub5c0 = o->sub5C0;
             u8 *s0b28 = (u8 *)0x01B00000;
-            register void **p1 __asm__("$2");
-            register void *sub470 __asm__("$6");
+            register void **p1 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
+            register void *sub470 __asm__("$6"); /* DEBT(REG): pin to match ee-gcc register allocation */
             u8 *s2e0a8;
-            register void *c1 __asm__("$7");
+            register void *c1 __asm__("$7"); /* DEBT(REG): pin to match ee-gcc register allocation */
             p1 = u.m0;
-            __asm__ volatile("" : "+r"(ptr), "+r"(sub5c0), "+r"(s0b28), "+r"(p1));
+            __asm__ volatile("" : "+r"(ptr), "+r"(sub5c0), "+r"(s0b28), "+r"(p1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             u.m0[0] = sub5c0;
             s0b28 += 0xB28;
             sub470 = o->sub470;
             p1[1] = s0b28;
             s2e0a8 = (u8 *)0x01B30000;
-            __asm__ volatile("" : "+r"(s2e0a8));
+            __asm__ volatile("" : "+r"(s2e0a8)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             *(void * volatile *)&u.m0[2] = sub470;
             s2e0a8 -= 0x1F58;
             *(void * volatile *)&u.m0[3] = ptr;
             c1 = (void *)1;
             {
                 void **a0r = p1;
-                __asm__ volatile("" : "+r"(a0r), "+r"(c1));
+                __asm__ volatile("" : "+r"(a0r), "+r"(c1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 p1[4] = s2e0a8;
-                __asm__ volatile("" : "+r"(c1) : "m"(p1[4]));
+                __asm__ volatile("" : "+r"(c1) : "m"(p1[4])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 p1[5] = c1;
                 func_01B2BC98(a0r);
             }
@@ -216,7 +216,7 @@ done_w20:
 done:
     {
         s32 tmr_m1 = tmr - 1;
-        register s32 w20_m1 __asm__("$2") = w20 - 1;
+        register s32 w20_m1 __asm__("$2") = w20 - 1; /* DEBT(REG): pin to match ee-gcc register allocation */
         o->timer = tmr_m1;
         o->w20 = w20_m1;
     }

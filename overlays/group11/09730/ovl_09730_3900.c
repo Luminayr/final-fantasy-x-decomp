@@ -29,7 +29,7 @@ int func_01B03900(Elem3900 *p)
     D_01B032C4 = 1;
     i = 0;
     if (D_01B032C0 > 0) {
-        register int n __asm__("$3");
+        register int n __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
         do {
             int id = D_01B00A7C[i];
             int a = D_01B007A0;

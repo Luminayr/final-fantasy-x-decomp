@@ -310,7 +310,7 @@ void *ovl_09654_01b00fa8(
                     case 0:
                     {
                         s32 iwA, w0, w1, w2;
-                        register s32 iwB __asm__("$5");
+                        register s32 iwB __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
                         TriDst *t0, *t1, *t2;
                         hit[0] = intersect_edge(v0, v1, triB, triC, iv0, &t0_val);
                         hit[1] = intersect_edge(v1, v2, triB, triC, iv1, &t1_val);

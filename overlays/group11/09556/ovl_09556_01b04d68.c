@@ -47,38 +47,38 @@ retry:
     goto done;
 
 state0:
-    __asm__("" : "+r"(st));
+    __asm__("" : "+r"(st)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     st = st + 1;
-    __asm__ volatile("" : "+r"(st));
+    __asm__ volatile("" : "+r"(st)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     *(volatile s32 *)&o->timer = 8;
     *(volatile s32 *)&o->state = st;
 state1:
     if (o->timer <= 0) {
-        register void *ptr __asm__("$8") = g_ptr_1cdc;
+        register void *ptr __asm__("$8") = g_ptr_1cdc; /* DEBT(REG): pin to match ee-gcc register allocation */
         void *sub200 = o->sub200;
         u8 *s0908;
-        register void **p0 __asm__("$2");
-        register void *sub20 __asm__("$6");
+        register void **p0 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
+        register void *sub20 __asm__("$6"); /* DEBT(REG): pin to match ee-gcc register allocation */
         u8 *s1cb0;
-        register void *c5 __asm__("$7");
+        register void *c5 __asm__("$7"); /* DEBT(REG): pin to match ee-gcc register allocation */
         void **a0r;
         s0908 = (u8 *)0x01B00000;
         p0 = m0;
-        __asm__ volatile("" : "+r"(s0908), "+r"(p0));
+        __asm__ volatile("" : "+r"(s0908), "+r"(p0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         m0[0] = sub200;
         s0908 += 0x908;
         sub20 = o->sub20;
         p0[1] = s0908;
         s1cb0 = (u8 *)0x01B10000;
-        __asm__ volatile("" : "+r"(s1cb0) : "m"(p0[1]));
+        __asm__ volatile("" : "+r"(s1cb0) : "m"(p0[1])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         *(void * volatile *)&m0[2] = sub20;
         s1cb0 += 0x1CB0;
         *(void * volatile *)&m0[3] = ptr;
         c5 = (void *)5;
         a0r = p0;
-        __asm__ volatile("" : "+r"(a0r));
+        __asm__ volatile("" : "+r"(a0r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         p0[4] = s1cb0;
-        __asm__ volatile("" : "+r"(c5) : "m"(p0[4]));
+        __asm__ volatile("" : "+r"(c5) : "m"(p0[4])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         p0[5] = c5;
         func_01B0F910(a0r);
         o->state++;

@@ -121,12 +121,12 @@ void ovl_09537_57d8(OvlTask *task)
                     float f;
                     off = st->idx * sizeof(OvlSub420);
                     f = r * c8 - c4;
-                    __asm__("" : : "f"(f));
+                    __asm__("" : : "f"(f)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     p = (u8 *)st + off;
-                    __asm__("" : "+r"(off));
+                    __asm__("" : "+r"(off)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     {
                         u8 *q = (u8 *)(off + (int)st) + 0x440;
-                        __asm__("" : : "r"(q));
+                        __asm__("" : : "r"(q)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         *(float *)(p + 0x448) = f;
                         func_002DD068(q, q, st->fB14);
                     }
@@ -142,12 +142,12 @@ void ovl_09537_57d8(OvlTask *task)
                     int off = st->idx * sizeof(OvlSub420);
                     u8 *p = (u8 *)st + off;
                     *(float *)(p + 0x508) = 1.0f;
-                    __asm__("" : "+r"(off));
+                    __asm__("" : "+r"(off)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     {
                         u8 *q = (u8 *)(off + (int)st);
                         *(float *)(p + 0x500) = 1.0f;
                         q += 0x500;
-                        __asm__("" : : "r"(q));
+                        __asm__("" : : "r"(q)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         *(float *)(p + 0x504) = 1.0f;
                         func_002DD068(q, q, st->fB14);
                     }

@@ -9,7 +9,7 @@ extern char D_01B04628[];
 
 extern void func_002B4980(void *);
 extern int func_002D02E8(void *, unsigned short, unsigned short, int);
-extern void func_002944B0(void *, int, int, int);
+extern int func_002944B0(void *, int, int, int);
 extern int func_002EF240(const char *, ...);
 
 void func_01B01E68(void *res)

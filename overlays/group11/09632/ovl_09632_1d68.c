@@ -11,7 +11,7 @@ typedef struct {
 
 extern ObjB60 D_01B00B60;
 
-extern void func_00110648(void *, int);
+extern s32 func_00110648(void *, int);
 extern void func_01B03748(int, int);
 extern void *func_01B04018(int);
 
@@ -24,7 +24,7 @@ void func_01B01D68(void)
     o->b15 = 0x20;
     func_00110648(p, 0);
     {
-        register int v __asm__("$3") = 2;
+        register int v __asm__("$3") = 2; /* DEBT(REG): pin to match ee-gcc register allocation */
         o->w04 = v;
     }
     func_01B03748(1, 1);

@@ -211,7 +211,7 @@ void func_01B00D18(W3Task *t)
     float a[4];
     float b[4];
     float c[4];
-    register float *cp __asm__("$16");
+    register float *cp __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
     float m;
     float c0;
     float c1;

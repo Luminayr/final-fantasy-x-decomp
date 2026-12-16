@@ -30,8 +30,8 @@ int func_002DA518(DBuff *, int);
 void func_01B022A8(void);
 int func_01B023D8(int);
 int func_01B02408(int);
-int func_002D2978(int, int, int);
-int func_002D2938(int, int, int);
+u16 func_002D2978(int, int, int);
+u16 func_002D2938(int, int, int);
 
 void func_01B01768(int a0, int a1, int a2) {
     DBuff db;

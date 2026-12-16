@@ -2,7 +2,7 @@
 #include "vu0.h"
 
 extern int func_001B6790(int id, float *pos);
-extern void func_001B6BB0(int, P8Point *);
+extern int func_001B6BB0(int, P8Point *);
 extern void func_002DD020(P8Point *, P8Point *, P8Point *);
 extern void func_002DD038(P8Point *, P8Point *, P8Point *);
 extern void func_002DD068(P8Point *, P8Point *, float);

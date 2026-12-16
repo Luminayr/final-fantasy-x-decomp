@@ -6,7 +6,7 @@ extern void *D_01B00760;
 
 extern int abs(int);
 extern void func_00108910(void *, int, float *);
-extern void func_00107378(void *, float (*)[4]);
+extern void *func_00107378(void *, float (*)[4]);
 extern void func_002DD0B0(float *, float *);
 extern void func_00294968(void *, float *, int);
 

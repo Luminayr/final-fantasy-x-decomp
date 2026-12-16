@@ -43,7 +43,7 @@ extern QWord D_006F2D40;
 TaskObj *func_01B07B20(void (*fn)(TaskObj *));
 void func_01B07CE8(TaskObj *t);
 void func_01B07BA0(TaskObj *t);
-void func_0011A538(u32 *out);
+void *func_0011A538(u32 *out);
 void func_01B0C598(BlurObj *obj);
 float func_01B08968(float a0, float a1, float a2, float a3);
 void func_002B2A80(BlurObj *obj, s32 a1, s32 a2, s32 a3);

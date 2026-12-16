@@ -94,7 +94,7 @@ void ovl_09222_1f00(Arg8 *ctx)
         {
             void **p = u.m30;
             u8 *u670 = w->u670;
-            register u8 *d7f8 __asm__("$18") = D_01B007F8;
+            register u8 *d7f8 __asm__("$18") = D_01B007F8; /* DEBT(REG): pin to match ee-gcc register allocation */
             u8 *u6a0;
             u8 *u6d0;
 
@@ -113,9 +113,9 @@ void ovl_09222_1f00(Arg8 *ctx)
             func_01B08DF0(p);
 
             {
-                register Data880 *d880 __asm__("$5") = &D_01B00880;
+                register Data880 *d880 __asm__("$5") = &D_01B00880; /* DEBT(REG): pin to match ee-gcc register allocation */
                 u8 *d5d0 = D_01B005D0;
-                register u8 *dc70 __asm__("$7") = D_01B00C70;
+                register u8 *dc70 __asm__("$7") = D_01B00C70; /* DEBT(REG): pin to match ee-gcc register allocation */
                 void **p2 = u.s40.m40;
                 w->w6C0 = d880->w20;
                 u.s40.m40[3] = u670;
@@ -134,9 +134,9 @@ void ovl_09222_1f00(Arg8 *ctx)
             }
 
             {
-                register void *fc __asm__("$6") = D_01B0F6FC;
+                register void *fc __asm__("$6") = D_01B0F6FC; /* DEBT(REG): pin to match ee-gcc register allocation */
                 u8 *u570;
-                register u8 *f6d0 __asm__("$5");
+                register u8 *f6d0 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
                 p[1] = D_01B00818;
                 u570 = w->u570;
                 f6d0 = D_01B0F6D0;
@@ -150,9 +150,9 @@ void ovl_09222_1f00(Arg8 *ctx)
 
             {
                 s32 d410 = D_01B00410;
-                register u8 *b20 __asm__("$3") = D_01B00B20;
-                register s32 one __asm__("$5") = 1;
-                register u8 *e50 __asm__("$17") = D_01B00E50;
+                register u8 *b20 __asm__("$3") = D_01B00B20; /* DEBT(REG): pin to match ee-gcc register allocation */
+                register s32 one __asm__("$5") = 1; /* DEBT(REG): pin to match ee-gcc register allocation */
+                register u8 *e50 __asm__("$17") = D_01B00E50; /* DEBT(REG): pin to match ee-gcc register allocation */
                 sub[8] *= -0.2f;
                 sub[10] *= -0.2f;
                 p[1] = d7f8;

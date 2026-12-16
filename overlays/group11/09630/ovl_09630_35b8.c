@@ -9,7 +9,7 @@ extern MeshEffect09630 *D_01B0C0B0;
 extern int D_01B0C0B8;
 extern int D_01B0C0BC;
 
-extern void func_0010D380(int, int, int);
+extern s32 func_0010D380(int, int, int);
 extern int func_0010D3A8(int, int, int);
 extern void func_001CDDD8(int);
 struct Chr;

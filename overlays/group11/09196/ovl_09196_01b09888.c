@@ -69,14 +69,14 @@ extern u8 D_01C4B540[];
 extern u8 D_01D4B540[];
 
 void func_00105018(s32, s32);
-void func_001134A8(s32);
+s32 func_001134A8(s32);
 void func_00118F70(s32, s32, s32, s32);
-s32 func_001B4E58(s32);
+void *func_001B4E58(s32);
 void func_001B6B40(s32, void *);
 int func_001B6E48(s32, float *);
 void func_001B72F0(s32, void *);
 void func_001D9F08(s32);
-void func_00294468(void *, s32, s32);
+int func_00294468(void *, s32, s32);
 int func_002944B0(struct Oef2Hdr *, u16, u16, int);
 void func_002B4980(struct Oef2Hdr *);
 struct Oef2Hdr;

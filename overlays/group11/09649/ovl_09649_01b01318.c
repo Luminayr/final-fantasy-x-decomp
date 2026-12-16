@@ -67,7 +67,7 @@ void ovl_09649_01b01318(void)
         float sc = 0.100000001f;
         float *dst;
         dst = m0[3];
-        __asm__ volatile("" : "+r"(dst));
+        __asm__ volatile("" : "+r"(dst)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         MIPS_MFC1(bits, sc);
         VU0_LQC2(1, 0, v0);
         VU0_QMTC2(2, bits);

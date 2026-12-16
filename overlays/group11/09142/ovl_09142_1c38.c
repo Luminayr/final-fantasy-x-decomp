@@ -12,7 +12,7 @@ extern u8 D_01B00E78[];
 
 extern void func_00105050(s32, s32);
 struct Chr;
-extern struct Chr *func_00102B98(s32 id);
+extern void *func_00102B98(s32 id);
 extern void func_00110550(s32, s32);
 extern void func_00110558(s32, s32);
 extern void func_00110810(s32, s32);

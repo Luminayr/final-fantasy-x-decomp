@@ -27,9 +27,9 @@ void func_01B06158(void)
     float x;
     float y;
     float z;
-    register float c1 __asm__("$f3");
-    register float y1 __asm__("$f1");
-    register float c4 __asm__("$f4");
+    register float c1 __asm__("$f3"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    register float y1 __asm__("$f1"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    register float c4 __asm__("$f4"); /* DEBT(REG): pin to match ee-gcc register allocation */
     float y2;
 
     func_01B06100(v);

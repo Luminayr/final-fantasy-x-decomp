@@ -24,11 +24,11 @@ loop:
     }
     goto done;
 case_0:
-    __asm__("" : "+r"(st));
+    __asm__("" : "+r"(st)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     st += 1;
-    __asm__ volatile("" : "+r"(st));
+    __asm__ volatile("" : "+r"(st)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     *(s32 *)(s + 0x40) = 90;
-    __asm__ volatile("" : "+r"(st));
+    __asm__ volatile("" : "+r"(st)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     *(s32 *)(s + 0x18) = st;
     goto done;
 case_1:

@@ -42,7 +42,7 @@ void ovl_09432_4428(OvlObj4428 *obj, void *a1, float f12)
         } s;
     } msg;
     u32 v940;
-    register u32 v910 __asm__("$5");
+    register u32 v910 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
     u8 *p170 = obj->sub170;
     u8 *p1a0 = obj->sub1A0;
     u8 *p20 = obj->sub20;

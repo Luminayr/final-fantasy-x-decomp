@@ -61,7 +61,7 @@ void ovl_09431_1cfc0(u8 *obj, void *source, void *target)
         void **q;
         float *scaleVector;
         float value;
-        register u8 *transformType __asm__("$3");
+        register u8 *transformType __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
 
         scaleVector = (float *)(scale + 0x20);
         value = 0.4f;

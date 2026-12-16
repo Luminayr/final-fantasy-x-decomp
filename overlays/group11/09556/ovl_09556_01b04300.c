@@ -31,7 +31,7 @@ void ovl_09556_01b04300(Obj4300 *o, void *a1, s32 a2)
 {
     void *m[10];        /* sp+0x00, sp+0x10 */
     register u8 *psub1B0 = o->sub1B0;
-    register void *fn __asm__("$2") = g_fn_40d0;
+    register void *fn __asm__("$2") = g_fn_40d0; /* DEBT(REG): pin to match ee-gcc register allocation */
 
     m[0] = o;
     m[1] = fn;
@@ -64,7 +64,7 @@ void ovl_09556_01b04300(Obj4300 *o, void *a1, s32 a2)
     {
         register float scale = (float)a2;
         register float alpha = 0.2f;
-        register void *sub30 __asm__("$2");
+        register void *sub30 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
         register void **msg;
         register void **arg;
         register float fade;
@@ -72,7 +72,7 @@ void ovl_09556_01b04300(Obj4300 *o, void *a1, s32 a2)
         sub30 = o->sub30;
         o->v1D0[1] = 1.0f;
         msg = m + 4;
-        __asm__ volatile("" : "+r"(sub30), "+r"(msg));
+        __asm__ volatile("" : "+r"(sub30), "+r"(msg)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         scale += scale;
         *(float volatile *)&o->v1D0[3] = alpha;
         *(void * volatile *)&m[4] = sub30;

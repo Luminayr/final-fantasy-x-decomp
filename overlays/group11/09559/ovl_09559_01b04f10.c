@@ -1,7 +1,7 @@
 /* Overlay 09559: rank 595 actor flag batch setter (0x01B04F10..0x01B04F88). */
 #include "scene_objects.h"
 
-void func_001B5810(int, int);
+int func_001B5810(int, int);
 
 void func_01B04F10(SceneActor *a0, int a1, int a2) {
     while (a1-- != 0) {

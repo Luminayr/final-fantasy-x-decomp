@@ -21,7 +21,7 @@ void func_01B05118(void *);
 void func_002B4980(void *);
 int func_002D02E8(void *, unsigned short, unsigned short, int);
 int func_002944B0(void *, u16, u16, int);
-void func_00294468(void *, int, int);
+int func_00294468(void *, int, int);
 void func_01B03F20(void *);
 
 int func_01B03F78(void)

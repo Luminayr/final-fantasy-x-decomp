@@ -11,7 +11,7 @@ typedef struct {
 
 extern OvlEA8 D_01B00EA8;
 
-extern void func_00110648(void *, int);
+extern s32 func_00110648(void *, int);
 extern void func_01B044E8(int, int);
 extern void func_01B04D48(int);
 extern void *func_01B04DB8(int);
@@ -30,7 +30,7 @@ void func_01B02228(void)
     s0->b16 = 0x20;
     func_00110648(v0, 0);
     {
-        register int three __asm__("$3") = 3;
+        register int three __asm__("$3") = 3; /* DEBT(REG): pin to match ee-gcc register allocation */
         s0->w04 = three;
     }
     func_01B044E8(2, 1);

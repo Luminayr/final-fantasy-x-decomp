@@ -73,13 +73,13 @@ void func_01B0D7C0(CtxD7C0 *s1) {
     }
 
     {
-        register u8 *sp_p1 __asm__("$29") = (u8 *)pad00;
+        register u8 *sp_p1 __asm__("$29") = (u8 *)pad00; /* DEBT(REG): pin to match ee-gcc register allocation */
         if (s1->flag4 & 1) {
             NodeD7C0 *s0 = s1->node;
             func_002DD068(sp_p1 + 0x40, s0->p48 + 0xC0, -1.0f);
             {
-                register u8 *sp_p2 __asm__("$29") = (u8 *)pad00;
-                __asm__("" : "+r"(sp_p2));
+                register u8 *sp_p2 __asm__("$29") = (u8 *)pad00; /* DEBT(REG): pin to match ee-gcc register allocation */
+                __asm__("" : "+r"(sp_p2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 func_002DCEC8(sp_p2 + 0x40, sp_p2 + 0x40);
             }
             vec40.f[3] = 1.0f;
@@ -94,7 +94,7 @@ void func_01B0D7C0(CtxD7C0 *s1) {
             }
 
             {
-                register void *f30 __asm__("$17") = s0->f30;
+                register void *f30 __asm__("$17") = s0->f30; /* DEBT(REG): pin to match ee-gcc register allocation */
                 void *a1 = s0->p4C + 0x20;
                 void *a4 = s0->p44 + 0x20;
                 void *a3 = s0->p50;

@@ -4,7 +4,7 @@ extern u8 *g_state_db20;
 extern u8 g_sym_0aa8[];
 
 extern void *g_fn_7ba8(int);
-extern void func_00110648(void *, int);
+extern s32 func_00110648(void *, int);
 extern void g_fn_7810(int, void *);
 extern void g_fn_7d90(int, void *, void *);
 extern void g_fn_72d8(int, int);
@@ -30,7 +30,7 @@ void func_01B04A48(void)
     MMI_COPY_LQ_A3(dst, src);
     MMI_COPY_SQ_A3(dst);
     {
-        register u8 *src2 __asm__("$3") = st + 0xC70;
+        register u8 *src2 __asm__("$3") = st + 0xC70; /* DEBT(REG): pin to match ee-gcc register allocation */
         st = st + 0xC90;
         MMI_COPY_LQ_A3(st, src2);
         MMI_COPY_SQ_A3(st);

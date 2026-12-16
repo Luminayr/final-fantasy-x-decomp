@@ -153,7 +153,7 @@ void func_01B008A8(W3Task *t)
     int steps;
     int ki;
     int chr;
-    register int spx __asm__("$2");
+    register int spx __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
 
     chr = D_00313CB0.targets[t->frame[t->sp].count];
     func_001A2F00(D_00313CB0.caster, 15, p);

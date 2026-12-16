@@ -6,7 +6,7 @@ extern u16 D_01B00BE2;
 extern u16 D_01B00BE4;
 extern u8 D_01B00BE6;
 
-extern u16 func_002D28E8(int, int, int);
+extern int func_002D28E8(int, int, int);
 extern void func_002DCE08(float *, float *, float *);
 extern void func_002DCF48(float *, void *);
 
@@ -22,7 +22,7 @@ void func_01B02BC8(float *pos, s32 *rot, float *scale)
     speed = 1.0f;
     {
         u16 t = D_01B00BE2 & D_01B00BE0;
-        register int mask __asm__("$4");
+        register int mask __asm__("$4"); /* DEBT(REG): pin to match ee-gcc register allocation */
         D_01B00BE2 = t;
         D_01B00BE4 = t;
         mask = t & 0x40;
@@ -38,7 +38,7 @@ void func_01B02BC8(float *pos, s32 *rot, float *scale)
     }
     {
         u16 trig = D_01B00BE4;
-        __asm__("" : "+r"(trig) : : "memory");
+        __asm__("" : "+r"(trig) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         if (D_01B00BE6 < 2) {
             if (trig & 0x4) {
             if (pos != 0) {

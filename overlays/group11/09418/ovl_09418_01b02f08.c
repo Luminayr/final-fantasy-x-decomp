@@ -12,7 +12,7 @@ extern char D_01B0E410[];
 extern char D_01B0E428[];
 extern char D_01B0E440[];
 
-extern u16 func_002D28E8(int, int, int);
+extern int func_002D28E8(int, int, int);
 extern void func_002DCE08(float *, float *, float *);
 extern void func_002DCF48(float *, void *);
 extern int func_002EF240(const char *, ...);
@@ -29,7 +29,7 @@ u16 func_01B02F08(float *pos, s32 *rot, float *scale)
     speed = 1.0f;
     {
         u16 t = D_01B00052 & D_01B00050;
-        register int mask __asm__("$4");
+        register int mask __asm__("$4"); /* DEBT(REG): pin to match ee-gcc register allocation */
         D_01B00052 = t;
         D_01B00054 = t;
         mask = t & 0x40;

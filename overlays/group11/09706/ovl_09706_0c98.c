@@ -4,7 +4,7 @@ extern int D_01B00400, D_01B003D8, D_01B00648, D_01B00424, D_01B00420, D_01B004E
 extern void *D_01B00530, *D_01B00408, *D_006A3924, *D_006A3BCC;
 extern void D_01B00658(void *arg0, void *arg1);
 extern u8 D_01B00430[], D_006A3A70[], D_006A3970[], D_01B00538[];
-extern void *func_002D28E8(int, int, int);
+extern int func_002D28E8(int, int, int);
 extern void func_001AACA0(void *);
 extern void func_001A9EE0(void *);
 extern int func_0014AA50(int);

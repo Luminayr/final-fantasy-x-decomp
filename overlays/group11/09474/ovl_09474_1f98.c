@@ -28,8 +28,8 @@ extern void func_0029A878(void);
 void func_01B01F98(void) {
     float v0[4];
     float v1[4];
-    register u8 *s __asm__("$17") = D_01B0A480;
-    register float *v1_p __asm__("$18");
+    register u8 *s __asm__("$17") = D_01B0A480; /* DEBT(REG): pin to match ee-gcc register allocation */
+    register float *v1_p __asm__("$18"); /* DEBT(REG): pin to match ee-gcc register allocation */
 
     func_01B037B0(0, v0, 0);
     copy_vec(s + 0xCD0, v0);
@@ -62,7 +62,7 @@ void func_01B01F98(void) {
     *(float *)(s + 0xEC4) = 0.0f;
     *(float *)(s + 0xEC0) = 0.0f;
     {
-        register s32 one __asm__("$2") = 1;
+        register s32 one __asm__("$2") = 1; /* DEBT(REG): pin to match ee-gcc register allocation */
         D_01B0A414 = one;
         D_01B0A434 = one;
         D_01B0A454 = one;

@@ -8,7 +8,7 @@ extern void *D_01B00640;
 extern float func_001ACED8(void);
 extern int func_001ACEA0(void);
 extern int func_001C5E90(int a, int v, int z);
-extern int func_001C69C8(void *, int, int);
+extern void func_001C69C8(void *, int, int);
 extern void func_002DCE08(void *, void *, void *);
 extern void func_01B261F0(void *);
 extern void func_01B28CC0(void *);
@@ -63,7 +63,7 @@ void ovl_09431_1d718(Update *ctx)
     void *drop[12];
     Effect *obj = ctx->object;
     u8 *effect = (u8 *)obj;
-    register int next __asm__("$5");
+    register int next __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
     int i;
     float size;
 again:
@@ -81,16 +81,16 @@ again:
         if (obj->timer > 0)
             break;
         {
-            register void **matrixArgs __asm__("$2");
-            register void **updateArgs __asm__("$19");
-            register void **createArgs __asm__("$18");
+            register void **matrixArgs __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
+            register void **updateArgs __asm__("$19"); /* DEBT(REG): pin to match ee-gcc register allocation */
+            register void **createArgs __asm__("$18"); /* DEBT(REG): pin to match ee-gcc register allocation */
             u8 *first;
-            register u8 *resourceTemplate __asm__("$21");
+            register u8 *resourceTemplate __asm__("$21"); /* DEBT(REG): pin to match ee-gcc register allocation */
             u8 *matrixType;
             int slotStride;
             int matrixStride;
-            register int index __asm__("$5");
-            register u8 *slot __asm__("$3");
+            register int index __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
+            register u8 *slot __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
             float amount;
 
             int initialIndex;
@@ -99,10 +99,10 @@ again:
             int scaleIndex;
 
             createArgs = msg.p;
-            __asm__("" : "+r"(createArgs));
+            __asm__("" : "+r"(createArgs)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             initialIndex = obj->index;
             resourceTemplate = EFFECT_OVERLAY_BASE;
-            __asm__("" : "+r"(resourceTemplate));
+            __asm__("" : "+r"(resourceTemplate)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             first = resourceTemplate + 0xB08;
             createArgs[1] = first;
             slotStride = 0x30;
@@ -135,26 +135,26 @@ again:
 
             {
                 u8 *joint;
-                register u8 *position __asm__("$5");
+                register u8 *position __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
                 u8 *defaultNode;
-                register u8 *sizeNode __asm__("$6");
-                register u8 *page __asm__("$2");
+                register u8 *sizeNode __asm__("$6"); /* DEBT(REG): pin to match ee-gcc register allocation */
+                register u8 *page __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
                 matrixStride = 0x150;
                 slotStride = 0x30;
                 defaultNode = D_01B008B0;
-                __asm__("" : "+r"(resourceTemplate));
+                __asm__("" : "+r"(resourceTemplate)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 resourceTemplate += 0xB08;
                 joint = index * matrixStride + effect + 0x330;
                 msg.p[4] = joint;
                 sizeNode = index * slotStride + effect;
-                __asm__("" : "+r"(sizeNode)::"memory");
+                __asm__("" : "+r"(sizeNode)::"memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 page = EFFECT_OVERLAY_BASE;
-                __asm__("" : "+r"(page));
+                __asm__("" : "+r"(page)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 position = sizeNode;
                 matrixType = page + 0x8E0;
                 sizeNode += 0xF0;
                 matrixArgs = msg.p + 4;
-                __asm__("" : "+r"(matrixArgs));
+                __asm__("" : "+r"(matrixArgs)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 position += 0x60;
                 matrixArgs[4] = defaultNode;
                 msg.p[7] = position;
@@ -166,7 +166,7 @@ again:
             {
                 int j;
                 u8 *node;
-                register u8 *type __asm__("$4");
+                register u8 *type __asm__("$4"); /* DEBT(REG): pin to match ee-gcc register allocation */
                 u8 *joint;
                 u8 *resource;
                 u8 *descriptor;
@@ -214,7 +214,7 @@ again:
 
                 u8 *binding;
                 u8 *handle;
-                register void *variant __asm__("$2");
+                register void *variant __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
                 handle = D_01B00640;
                 binding = effect + 0x30;
                 control = effect + 0xB80;
@@ -233,7 +233,7 @@ again:
             }
         }
         {
-            register int incremented __asm__("$2");
+            register int incremented __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
             int ready;
             incremented = next + 1;
             obj->index = incremented;
@@ -270,9 +270,9 @@ again:
         }
         break;
     case 0x1000: {
-        register int flags __asm__("$18");
+        register int flags __asm__("$18"); /* DEBT(REG): pin to match ee-gcc register allocation */
         int right;
-        register int left __asm__("$2");
+        register int left __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
         left = *(int *)(effect + 0xBD8);
         right = *(int *)(effect + 0x4C38);
         flags = left & 0x2000;

@@ -76,7 +76,7 @@ extern void func_01B03C20(int, void *);
 extern void func_01B04F20(int, void *);
 extern void func_01B04F80(void *);
 extern int func_01B03518(int);
-extern void func_0010D380(int, int, int);
+extern s32 func_0010D380(int, int, int);
 extern int func_0010D3A8(int, int, int);
 extern void func_01B01848(int, void *, void *, void *, void *, void *, int);
 extern void func_01B05D10(void *);

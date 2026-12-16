@@ -16,7 +16,7 @@ extern char D_01B022E8[];
 extern void func_01B010B8(const char *, int);
 extern void func_01B01438(float *, int, int);
 extern void func_01B01FA0(float *, float);
-extern void func_00107BE8(void *, int);
+extern s32 func_00107BE8(void *, int);
 extern void func_0010D720(void);
 extern void func_0010D728(int);
 extern void func_0010DB58(int, int, int, int, int, float, float, float, float);

@@ -65,7 +65,7 @@ extern int func_001CE050(int id, int b);
 extern void func_01B0BF88(P6FadeModel *, P6PairActor *, P6Obj150 *, void *, s32);
 extern s32 func_001CE1A8(void *);
 extern void func_001CE2F0(void *, s32);
-extern void func_001B5810(s32, s32);
+extern int func_001B5810(s32, s32);
 extern void func_01B0F138(void *);
 extern void func_01B0F030(void *);
 extern void func_01B17580(void *);

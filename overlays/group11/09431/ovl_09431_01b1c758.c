@@ -113,9 +113,9 @@ void ovl_09431_01b1c758(ObjC758 *s3, SubC758_S6 *s6, SubC758_S5 *s5, void *s7)
 
         {
             void **p1r = m + 4;
-            register u8 *sub8ae0 __asm__("$3") = s3->sub8AE0;
-            register u8 *s8e0 __asm__("$5") = g_sym_08e0;
-            register u8 *s880 __asm__("$6") = g_sym_0880;
+            register u8 *sub8ae0 __asm__("$3") = s3->sub8AE0; /* DEBT(REG): pin to match ee-gcc register allocation */
+            register u8 *s8e0 __asm__("$5") = g_sym_08e0; /* DEBT(REG): pin to match ee-gcc register allocation */
+            register u8 *s880 __asm__("$6") = g_sym_0880; /* DEBT(REG): pin to match ee-gcc register allocation */
             *(void * volatile *)&m[4] = sub8ae0;
             *(void * volatile *)&m[7] = sub8a90;
             p1r[1] = s0b08;

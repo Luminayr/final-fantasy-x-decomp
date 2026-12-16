@@ -110,7 +110,7 @@ void func_01B045A8(Ctx45A8 *a0)
                 v10[2] = z;
                 {
                     float r = func_001ACED8();
-                    __asm__("" : : "f"(r));
+                    __asm__("" : : "f"(r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     func_01B04428(p0, vp10, r);
                 }
 
@@ -119,7 +119,7 @@ void func_01B045A8(Ctx45A8 *a0)
                 v10[2] = v00[2] + (-60.0f) + func_001ACED8() * 40.0f;
                 {
                     float r = func_001ACED8();
-                    __asm__("" : : "f"(r));
+                    __asm__("" : : "f"(r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     func_01B04428(p1, vp10, r);
                 }
 
@@ -128,7 +128,7 @@ void func_01B045A8(Ctx45A8 *a0)
                 v10[2] = v00[2] + (-60.0f) + func_001ACED8() * 40.0f;
                 {
                     float r = func_001ACED8();
-                    __asm__("" : : "f"(r));
+                    __asm__("" : : "f"(r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     func_01B04428(p2, vp10, r);
                 }
 
@@ -145,11 +145,11 @@ void func_01B045A8(Ctx45A8 *a0)
             {
                 float c128 = 128.0f;
                 float c0 = 0.0f;
-                register float t __asm__("$f2");
+                register float t __asm__("$f2"); /* DEBT(REG): pin to match ee-gcc register allocation */
                 int one = 1;
                 void *a0_arg;
                 a0_arg = q;
-                __asm__ volatile("" : "+r"(a0_arg));
+                __asm__ volatile("" : "+r"(a0_arg)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 s->f58 = c128;
                 s->f54 = c128;
                 s->f50 = c128;
@@ -207,18 +207,18 @@ void func_01B045A8(Ctx45A8 *a0)
             func_01B04428(&s->sub[s->cnt20], v00, func_001ACED8() + 0.3f);
 
             {
-                register float c96 __asm__("$f0") = 96.0f;
-                register float c0 __asm__("$f1");
-                register float c128 __asm__("$f2");
-                register float t __asm__("$f3");
+                register float c96 __asm__("$f0") = 96.0f; /* DEBT(REG): pin to match ee-gcc register allocation */
+                register float c0 __asm__("$f1"); /* DEBT(REG): pin to match ee-gcc register allocation */
+                register float c128 __asm__("$f2"); /* DEBT(REG): pin to match ee-gcc register allocation */
+                register float t __asm__("$f3"); /* DEBT(REG): pin to match ee-gcc register allocation */
                 u8 *sub30;
                 void *a0_arg;
                 sub30 = s->sub30;
                 c0 = 0.0f;
-                __asm__("" : "+r"(sub30), "+f"(c0) : "f"(c96));
+                __asm__("" : "+r"(sub30), "+f"(c0) : "f"(c96)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 a0_arg = q;
                 c128 = 128.0f;
-                __asm__("" : "+r"(a0_arg), "+f"(c128) : "f"(c0));
+                __asm__("" : "+r"(a0_arg), "+f"(c128) : "f"(c0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 s->f58 = c96;
                 s->f54 = c96;
                 s->f5C = c128;
@@ -230,7 +230,7 @@ void func_01B045A8(Ctx45A8 *a0)
                 t = 0.1f;
                 u20.s20.p00 = sub30;
                 ((float *)q)[1] = t;
-                __asm__ volatile("" : : : "memory");
+                __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 q[2] = (void *)1;
                 func_01B05B08(a0_arg);
             }
@@ -258,20 +258,20 @@ void func_01B045A8(Ctx45A8 *a0)
             func_01B04428(&s->sub[s->cnt20], v00, func_001ACED8() + 0.3f);
 
             {
-                register float c96 __asm__("$f0") = 96.0f;
-                register float c0 __asm__("$f1");
-                register float c128 __asm__("$f2");
-                register float t __asm__("$f3");
+                register float c96 __asm__("$f0") = 96.0f; /* DEBT(REG): pin to match ee-gcc register allocation */
+                register float c0 __asm__("$f1"); /* DEBT(REG): pin to match ee-gcc register allocation */
+                register float c128 __asm__("$f2"); /* DEBT(REG): pin to match ee-gcc register allocation */
+                register float t __asm__("$f3"); /* DEBT(REG): pin to match ee-gcc register allocation */
                 u8 *sub30;
                 int one;
-                register void *a0_arg __asm__("$4");
+                register void *a0_arg __asm__("$4"); /* DEBT(REG): pin to match ee-gcc register allocation */
                 sub30 = s->sub30;
                 c0 = 0.0f;
                 one = 1;
                 c128 = 128.0f;
-                __asm__("" : "+r"(sub30), "+f"(c0), "+r"(one), "+f"(c128) : "f"(c96));
+                __asm__("" : "+r"(sub30), "+f"(c0), "+r"(one), "+f"(c128) : "f"(c96)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 a0_arg = q;
-                __asm__("" : "+r"(a0_arg) : "f"(c128));
+                __asm__("" : "+r"(a0_arg) : "f"(c128)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 s->f58 = c96;
                 s->f54 = c96;
                 s->f5C = c128;
@@ -283,7 +283,7 @@ void func_01B045A8(Ctx45A8 *a0)
                 t = 0.1f;
                 u20.s20.p00 = sub30;
                 ((float *)q)[1] = t;
-                __asm__ volatile("" : "+f"(t) :  : "memory");
+                __asm__ volatile("" : "+f"(t) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 q[2] = (void *)one;
                 func_01B05B58(a0_arg);
             }

@@ -87,5 +87,5 @@ void func_01B0CEE0(MsgCEE0 *a0)
     }
     func_0010D380(s1, -1, -1);
     func_0010D3A8(s1, -1, -1);
-    __asm__("");
+    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
 }

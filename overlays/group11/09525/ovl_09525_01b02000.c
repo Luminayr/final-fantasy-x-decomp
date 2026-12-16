@@ -29,7 +29,7 @@ void func_01B02000(float *pos, s32 *ang, float *scl) {
     D_01B00568 = TkGetControlerHist(1, 0, 0);
     spd = 1.0f;
     {
-        register u16 btn __asm__("$4");
+        register u16 btn __asm__("$4"); /* DEBT(REG): pin to match ee-gcc register allocation */
         D_01B0056A &= D_01B00568;
         D_01B0056C = D_01B0056A;
         btn = D_01B0056C & 0x40;

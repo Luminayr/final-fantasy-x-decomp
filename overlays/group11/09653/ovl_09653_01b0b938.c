@@ -514,13 +514,13 @@ retry:
                 u8 *pos;
                 register u8 *comp asm("$2");
                 register u32 st asm("$2");
-                (*(volatile u32 *)&D_01B09E08.state) = 10;
+                (D_01B09E08.state) = 10;
                 pos = (u8 *)0x01B00000;
                 asm volatile("" : "+r"(pos));
                 pos += 0x7140;
                 asm volatile("" : "+r"(pos));
                 (*(volatile float *)&p73d0->v.z) = 1.0f;
-                st = (*(volatile u32 *)&s4->state);
+                st = (s4->state);
                 (*(volatile float *)&p73d0->v.w) = w;
                 st++;
                 (*(volatile float *)&p73d0->v.x) = 1.0f;
@@ -939,7 +939,7 @@ retry:
             break;
         case 10000:
             /* DEBT(ORDER): Keep the 9DD0 shutdown store last in the EE schedule. */
-            *(volatile u32 *)&D_01B09DD0.state = 10000;
+            D_01B09DD0.state = 10000;
             D_01B09BD8.state = 10000;
             D_01B09E08.state = 10000;
             D_01B09E50.state = 10000;

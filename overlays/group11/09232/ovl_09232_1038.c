@@ -6,7 +6,7 @@ extern float D_01B007B4;
 extern s32 D_01B00A40;
 extern s32 D_01B00A48;
 
-extern void func_00107378(void *, void *);
+extern void *func_00107378(void *, void *);
 extern void func_002DD0B0(void *, void *);
 extern s32 func_01B00F80(s32);
 extern void func_002DCEC8(void *, void *);

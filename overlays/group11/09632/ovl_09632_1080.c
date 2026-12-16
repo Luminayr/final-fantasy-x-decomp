@@ -21,7 +21,7 @@ void func_01B01080(float *out, float arg)
         int j;
 
         for (j = 0; j < 33; j++) {
-            register float sx __asm__("$f21") = func_002E89C0(x * 3.1415927410125732f);
+            register float sx __asm__("$f21") = func_002E89C0(x * 3.1415927410125732f); /* DEBT(REG): pin to match ee-gcc register allocation */
             float t1 = lerp(0.0f, 0.7853981852531433f, sx);
             float w;
 

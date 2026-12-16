@@ -83,7 +83,7 @@ void func_01B027F8(Task *task)
                 register u8 *first = D_01B01320;
                 register u8 *obj0A78 = D_01B00A78;
                 register u8 *obj16D0 = D_01B016D0;
-                register u8 *obj1460 __asm__("$16") = D_01B01460;
+                register u8 *obj1460 __asm__("$16") = D_01B01460; /* DEBT(REG): pin to match ee-gcc register allocation */
                 register u8 *obj1130 = D_01B01130;
                 register u8 *obj1000 = D_01B01000;
                 p.word[2] = first;
@@ -134,7 +134,7 @@ void func_01B027F8(Task *task)
     case 20: {
         int randomStep;
         {
-            register u8 *obj1520 __asm__("$16") = D_01B01520;
+            register u8 *obj1520 __asm__("$16") = D_01B01520; /* DEBT(REG): pin to match ee-gcc register allocation */
 
             register u8 *source = D_01B012D0;
             u8 *obj1360 = D_01B01360;
@@ -152,7 +152,7 @@ void func_01B027F8(Task *task)
             {
                 register float zero = 0.0f;
                 register u8 *data = D_01B00A78;
-                register float scale __asm__("$f1") = 0.95f;
+                register float scale __asm__("$f1") = 0.95f; /* DEBT(REG): pin to match ee-gcc register allocation */
                 register float fade = 0.4f;
                 F32(obj1520, 0x4C) = zero;
                 F32(obj1520, 0x48) = fade;
@@ -236,8 +236,8 @@ void func_01B027F8(Task *task)
                 obj14C0 = D_01B014C0;
                 obj0A78 = D_01B00A78;
                 obj14F0 = obj14C0 + 0x30;
-                __asm__ volatile("");
-                __asm__("" : "+r"(obj14F0));
+                __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" : "+r"(obj14F0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 obj1F10 = D_01B01F10;
                 obj1AC0 = D_01B01AC0;
 

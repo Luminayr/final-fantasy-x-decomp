@@ -7,7 +7,7 @@ extern float D_01B009F0[16];
 extern float D_01B00A30[16];
 extern float eff_sin_t[4096];
 
-extern u32 func_001ACEA0(void);
+extern int func_001ACEA0(void);
 extern float func_001ACED8(void);
 extern void func_01B0A928(P6Reservation *arg);
 extern void func_01B0B1A0(AnchorEmitter **arg);

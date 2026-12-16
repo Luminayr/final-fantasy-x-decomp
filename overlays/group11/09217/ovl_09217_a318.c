@@ -55,18 +55,18 @@ void ovl_09217_a318(InitArgsA *args)
     }
 
     {
-        register OvlNodeA *p44r __asm__("$3") = args->p44;
+        register OvlNodeA *p44r __asm__("$3") = args->p44; /* DEBT(REG): pin to match ee-gcc register allocation */
         OvlNodeA *p40;
-        __asm__("" : "+r"(p44r));
+        __asm__("" : "+r"(p44r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         p40 = args->p40;
         node->p44 = p44r;
         node->p40 = p40;
         if (p44r != 0) {
-            register void *p3c __asm__("$2") = p44r->f20;
+            register void *p3c __asm__("$2") = p44r->f20; /* DEBT(REG): pin to match ee-gcc register allocation */
             node->p3C = p3c;
             return;
         }
-        __asm__("" : "+r"(p44r));
+        __asm__("" : "+r"(p44r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         node->p3C = 0;
     }
 }

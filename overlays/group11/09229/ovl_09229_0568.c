@@ -26,7 +26,7 @@ typedef struct {
 } Pkt1930;
 
 extern Pkt1930 D_01B01930;
-extern u8 *func_0011A538(s32 *);
+extern void *func_0011A538(s32 *);
 extern void func_002B2A80(void *, s32, s32, s32);
 extern void func_01B004F8(void);
 

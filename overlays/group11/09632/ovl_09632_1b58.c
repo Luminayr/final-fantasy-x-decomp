@@ -46,7 +46,7 @@ void func_01B01B58(void)
 
     v1[0] = 0.0f;
     v1[1] = func_01B028E8(-1);
-    __asm__("" : : "m"(v1[1]));
+    __asm__("" : : "m"(v1[1])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     {
         float *dst = s->vecBD0;
         float *p;

@@ -145,7 +145,7 @@ extern void Ch_MotionSetHokan(void *, s32);
 extern signed char Ch_GetWaitMotion(void *);
 extern s32 op_oef2_sound_cue_check(s32);
 extern void func_0014D3F0(int a, int b, int c);
-extern u32 func_001ACEA0(void);
+extern int func_001ACEA0(void);
 extern float func_001ACED8(void);
 struct Oef2Hdr;
 extern int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);

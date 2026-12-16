@@ -271,8 +271,8 @@ void func_01B00D80(W3Task *t)
         func_001A3848(2, 64, 30);
         func_001A2E80(caster, 0, m);
         k = -100.0f;
-        __asm__ volatile("" : : "f"(k));
-        __asm__ volatile("" : : "f"(k));
+        __asm__ volatile("" : : "f"(k)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__ volatile("" : : "f"(k)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         VEC3_SCALEF(D_01B01480, m + 8, k, ki);
         D_01B01490[0] = D_01B01490[1] = D_01B01490[2] = D_01B01490[3] = 0;
         func_001A4310(1);

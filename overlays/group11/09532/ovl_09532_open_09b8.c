@@ -31,7 +31,7 @@ extern void func_01B01988(void *);
 extern AnimatedParticle *func_01B01AC0(void *, void *);
 extern void *func_01B01B20(void *, void *, void *, float);
 extern void func_01B01BF8(void *, int, float, float);
-extern void func_00107378(int, void *);
+extern void *func_00107378(int, void *);
 extern void *func_002B49A0(void *, int, int);
 extern float func_002D56C0(float);
 extern void func_002DCE38(void *, void *, void *);

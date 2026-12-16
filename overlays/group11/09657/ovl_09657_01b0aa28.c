@@ -591,8 +591,8 @@ void func_01B0AA28(ControllerTask *a0)
             func_01B0E138(arg0);
         } else {
             float f1;
-            register float f0 __asm__("$f0"); /* DEBT(REG): Keep f0 in $f0 to reproduce the original temporary-register allocation. */
-            register void *arg0 __asm__("$4"); /* DEBT(REG): Keep arg0 in $4 to reproduce the original argument-register allocation. */
+            float f0;
+            void *arg0;
             m = &frame.u.m0;
             f1 = -80.0f;
             f0 = -14.0f;

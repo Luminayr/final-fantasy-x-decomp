@@ -30,7 +30,7 @@ void func_01B02470(Effect *effect)
     void *task[3];
     NodeMessage message;
     {
-        register void *callback __asm__("$2") = (void *)func_01B01F48;
+        register void *callback __asm__("$2") = (void *)func_01B01F48; /* DEBT(REG): pin to match ee-gcc register allocation */
         void **args = task;
         task[1] = callback;
         task[0] = effect;
@@ -43,14 +43,14 @@ void func_01B02470(Effect *effect)
     func_01B0EE08(task);
 
     {
-        register void *data __asm__("$6");
-        register int active __asm__("$5");
+        register void *data __asm__("$6"); /* DEBT(REG): pin to match ee-gcc register allocation */
+        register int active __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
         P6Node *node;
 
         data = D_01B005A4;
         set_parent(&message, &D_01B00988);
         node = &D_01B009D0;
-        __asm__ volatile("" : : "r"(node), "m"(message.parent) : "$5");
+        __asm__ volatile("" : : "r"(node), "m"(message.parent) : "$5"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         active = 1;
         message.node = node;
         message.data = data;

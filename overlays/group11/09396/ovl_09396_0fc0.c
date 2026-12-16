@@ -25,7 +25,7 @@ void func_01B00FC0(void)
 
     func_01B04488(D_01B07AA0, ctx, 5, 0, sc, 0, 0);
     {
-        register int two __asm__("$2") = 2;
+        register int two __asm__("$2") = 2; /* DEBT(REG): pin to match ee-gcc register allocation */
         ctx->b126 = two;
     }
     ctx->p104 = func_01B00FB0;

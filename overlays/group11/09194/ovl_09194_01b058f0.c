@@ -204,8 +204,8 @@ retry:
         {
             Msg58F0 *p = &u10.m;
             float half = 0.5f;
-            register FogObj58F0 *fog __asm__("$2") = &D_01B01220;
-            register float denom __asm__("$f1") = D_01B0121C;
+            register FogObj58F0 *fog __asm__("$2") = &D_01B01220; /* DEBT(REG): pin to match ee-gcc register allocation */
+            register float denom __asm__("$f1") = D_01B0121C; /* DEBT(REG): pin to match ee-gcc register allocation */
             float angle = 0.02f;
             fog->f30 = half;
             invScale = 1.0f / denom;
@@ -223,49 +223,49 @@ retry:
         {
             float prod = invScale * -90000.0f;
             CamObj58F0 *cam = &D_01B00D10;
-            register unsigned int flags __asm__("$6") = cam->b264;
-            register u32 hv1 __asm__("$3") = 0x01B00000;
+            register unsigned int flags __asm__("$6") = cam->b264; /* DEBT(REG): pin to match ee-gcc register allocation */
+            register u32 hv1 __asm__("$3") = 0x01B00000; /* DEBT(REG): pin to match ee-gcc register allocation */
             float offset = -12.0f;
             float height;
-            register u32 ha1 __asm__("$5");
+            register u32 ha1 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
             int state;
-            register u8 *resource __asm__("$5");
+            register u8 *resource __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
             int w200;
-            register int w204 __asm__("$8");
+            register int w204 __asm__("$8"); /* DEBT(REG): pin to match ee-gcc register allocation */
             u8 *p12e0;
             Msg2_58F0 *p;
-            register u32 ht1 __asm__("$9");
+            register u32 ht1 __asm__("$9"); /* DEBT(REG): pin to match ee-gcc register allocation */
             void *a0p;
-            __asm__ volatile("" : "+f"(prod), "+f"(offset), "+r"(hv1), "+r"(flags));
+            __asm__ volatile("" : "+f"(prod), "+f"(offset), "+r"(hv1), "+r"(flags)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             height = *(float *)(hv1 + 0x0670);
             ha1 = 0x01B00000;
             state = D_01B01574;
-            __asm__ volatile("" : "+f"(height), "+r"(ha1), "+r"(state));
+            __asm__ volatile("" : "+f"(height), "+r"(ha1), "+r"(state)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             flags &= 0xfc;
             resource = (u8 *)(ha1 + 0x0B60);
             w200 = 0x1c78;
-            __asm__ volatile("" : "+r"(w200));
+            __asm__ volatile("" : "+r"(w200)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             w204 = 0x400;
             {
-                register u32 hs1 __asm__("$17") = 0x01B00000;
-                __asm__ volatile("" : "+r"(hs1));
+                register u32 hs1 __asm__("$17") = 0x01B00000; /* DEBT(REG): pin to match ee-gcc register allocation */
+                __asm__ volatile("" : "+r"(hs1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 cam->b264 = flags;
                 p12e0 = (u8 *)(hs1 + 0x12E0);
             }
             cam->w200 = w200;
-            __asm__ volatile("" : : "m"(cam->w200));
+            __asm__ volatile("" : : "m"(cam->w200)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             p = &u20.m2;
             cam->w204 = w204;
-            __asm__ volatile("" : : "m"(cam->w204));
+            __asm__ volatile("" : : "m"(cam->w204)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             state++;
             cam->f1DC = height;
             ht1 = 0x01B00000;
-            __asm__ volatile("" : "+r"(ht1));
+            __asm__ volatile("" : "+r"(ht1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             cam->p15C = resource;
             a0p = p;
             cam->f1A4 = offset;
             cam->f238 = prod;
-            __asm__ volatile("" : "+r"(a0p) : "m"(cam->f1A4), "m"(cam->f238));
+            __asm__ volatile("" : "+r"(a0p) : "m"(cam->f1A4), "m"(cam->f238)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             u20.m2.p0 = p12e0;
             *(s32 *)(ht1 + 0x1578) = 0;
             D_01B01574 = state;

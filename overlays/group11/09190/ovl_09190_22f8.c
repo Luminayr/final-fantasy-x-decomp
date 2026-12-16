@@ -97,7 +97,7 @@ extern u8 D_01B0E2B0[];
 
 extern int func_001ACEA0(void);
 extern int func_001B4E18(int);
-extern void func_001B5810(int, int);
+extern int func_001B5810(int, int);
 extern int func_001B5D38(int, int, float);
 extern int func_001B6210(int, int);
 extern u8 *func_001E4F58(int, int *);

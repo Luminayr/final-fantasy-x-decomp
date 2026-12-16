@@ -30,7 +30,7 @@ extern void func_001B6898(s32 a0, void *a1);
 struct Chr;
 extern float func_00110950(struct Chr *chr);
 extern float func_001109B0(s32 a0);
-extern void func_00107378(s32 a0, float *a1);
+extern void *func_00107378(s32 a0, float *a1);
 extern void func_002DD0B0(float *a0, float *a1);
 extern void func_002DCEC8(float *a0, float *a1);
 extern void func_002DD998(float *a0, float *a1, float a2);

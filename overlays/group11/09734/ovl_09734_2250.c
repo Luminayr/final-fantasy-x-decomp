@@ -2,7 +2,7 @@
 
 int func_00116068(void);
 int func_0029B830(int);
-int func_001CDC58(int, int);
+void func_001CDC58(int, int);
 int func_001CDAF8(int);
 
 extern int D_01B007D4;

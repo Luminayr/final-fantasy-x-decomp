@@ -24,7 +24,7 @@ extern void func_01B04720(void *, EffObj *, int, int, int, int, float);
 
 static __inline__ void copy_q(void *dst, void *src)
 {
-    register void *d __asm__("$3") = dst;
+    register void *d __asm__("$3") = dst; /* DEBT(REG): pin to match ee-gcc register allocation */
     __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
     __asm__ volatile("sq $7, 0(%0)" : : "r"(d) : "memory");
 }

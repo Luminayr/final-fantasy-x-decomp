@@ -7,7 +7,7 @@ extern SceneActor D_01B0D510[];
 
 int func_002994D8(struct Chr *key);
 int func_002994B8(struct Chr *key);
-void func_001B5810(int, int);
+int func_001B5810(int, int);
 int func_001B6210(int, int);
 float func_002E94A0(float y, float x);
 

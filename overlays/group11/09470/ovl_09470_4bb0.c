@@ -99,8 +99,8 @@ typedef struct {
 /* Keep repeated stack addresses local to each vector-library call. */
 static __inline__ DrawFrame *draw_frame(DrawFrame *frame)
 {
-    register DrawFrame *base __asm__("$29") = frame;
-    __asm__("" : "+r"(base));
+    register DrawFrame *base __asm__("$29") = frame; /* DEBT(REG): pin to match ee-gcc register allocation */
+    __asm__("" : "+r"(base)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     return base;
 }
 /* Keep the in-place vector calls in their original argument registers. */
@@ -113,9 +113,9 @@ static __inline__ DrawFrame *draw_frame(DrawFrame *frame)
 #define NEGATE_ROW(stack, index)                                                                   \
     {                                                                                              \
         float *row = draw_frame(stack)->mtx[index];                         \
-        __asm__("" : "+r"(row) : : "$f12");                                                        \
+        __asm__("" : "+r"(row) : : "$f12");                                                        /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
         {                                                                                          \
-            register float factor __asm__("$f12") = -1.0f;                                         \
+            register float factor __asm__("$f12") = -1.0f;                                         /* DEBT(REG): pin to match ee-gcc register allocation */ \
                                                       \
             func_002DD068(row, row, factor);                                                       \
         }                                                                                          \
@@ -125,7 +125,7 @@ static __inline__ DrawFrame *draw_frame(DrawFrame *frame)
     {                                                                                              \
         float *row = draw_frame(stack)->light_dir[index];                   \
         DrawFrame *fm = (stack);                                           \
-        __asm__("" : "+r"(row) : "r"(fm) : "$5");                                                  \
+        __asm__("" : "+r"(row) : "r"(fm) : "$5");                                                  /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
         func_002DCE08(row, fm->mtx, row);                                                          \
     }
 
@@ -179,7 +179,7 @@ void func_01B04BB0(Visitor *visitor)
 
     {
         int index = 0;
-        register DrawFrame *fm __asm__("$29") = &frame;
+        register DrawFrame *fm __asm__("$29") = &frame; /* DEBT(REG): pin to match ee-gcc register allocation */
         Sg_LightGetColor(index, fm->light_col[0]);
     }
     Sg_LightGetColor(1, draw_frame(&frame)->light_col[1]);
@@ -188,10 +188,10 @@ void func_01B04BB0(Visitor *visitor)
 
     Sg_LightGetDir(0, draw_frame(&frame)->light_dir[0]);
     draw_frame(&frame)->light_dir[0][3] = 0.0f;
-    __asm__("" : : "m"(frame.light_dir[0][3]) : "$4");
+    __asm__("" : : "m"(frame.light_dir[0][3]) : "$4"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     Sg_LightGetDir(1, draw_frame(&frame)->light_dir[1]);
     draw_frame(&frame)->light_dir[1][3] = 0.0f;
-    __asm__("" : : "m"(frame.light_dir[1][3]) : "$4");
+    __asm__("" : : "m"(frame.light_dir[1][3]) : "$4"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     Sg_LightGetDir(2, draw_frame(&frame)->light_dir[2]);
     draw_frame(&frame)->light_dir[2][3] = 0.0f;
 
@@ -200,7 +200,7 @@ void func_01B04BB0(Visitor *visitor)
     NORMALIZE_ROW(&frame, 0);
     {
         float factor = -1.0f;
-        __asm__("" : "+f"(factor));
+        __asm__("" : "+f"(factor)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         {
             float *row = draw_frame(&frame)->mtx[0];
             func_002DD068(row, row, factor);
@@ -221,10 +221,10 @@ void func_01B04BB0(Visitor *visitor)
     frame.v130.values[3] = scale;
 
     {
-        register float (*colors)[4] __asm__("$7");
-        register Vec *v120 __asm__("$9");
-        register Vec *v130 __asm__("$6");
-        register unsigned long q58 __asm__("$8");
+        register float (*colors)[4] __asm__("$7"); /* DEBT(REG): pin to match ee-gcc register allocation */
+        register Vec *v120 __asm__("$9"); /* DEBT(REG): pin to match ee-gcc register allocation */
+        register Vec *v130 __asm__("$6"); /* DEBT(REG): pin to match ee-gcc register allocation */
+        register unsigned long q58 __asm__("$8"); /* DEBT(REG): pin to match ee-gcc register allocation */
         v120 = &frame.v120;
 
         f94 = node->f94 * scale * 10.0f;
@@ -239,7 +239,7 @@ void func_01B04BB0(Visitor *visitor)
         frame.ctx.f54 = f94;
         frame.ctx.vector4C = v130;
         frame.ctx.light_colors = colors;
-        __asm__("" : "+m"(node->f98));
+        __asm__("" : "+m"(node->f98)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         f98 = node->f98;
         frame.ctx.light_directions = frame.light_dir;
         f98 *= scale;

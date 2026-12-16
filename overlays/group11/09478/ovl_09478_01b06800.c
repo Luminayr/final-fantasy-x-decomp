@@ -5,7 +5,7 @@ extern u8 *D_01B102F0;
 extern u8 D_01B00EE8[];
 
 extern int func_01B0A378(int);
-extern void func_00110648(int, int);
+extern s32 func_00110648(int, int);
 extern void func_01B09FE0(int, void *);
 extern void func_01B0A560(int, void *);
 extern void func_01B060C8(void);
@@ -24,13 +24,13 @@ void func_01B06800(void)
     func_00110648(r, 0);
     func_01B09FE0(0, s2);
     {
-        register u_long128 *dst __asm__("$6") = (u_long128 *)(s0 + 0xC80);
+        register u_long128 *dst __asm__("$6") = (u_long128 *)(s0 + 0xC80); /* DEBT(REG): pin to match ee-gcc register allocation */
         u_long128 *src = (u_long128 *)(s0 + 0xC60);
         MMI_COPY_LQ_A3(dst, src);
         MMI_COPY_SQ_A3(dst);
     }
     {
-        register u_long128 *src __asm__("$3") = (u_long128 *)(s0 + 0xC70);
+        register u_long128 *src __asm__("$3") = (u_long128 *)(s0 + 0xC70); /* DEBT(REG): pin to match ee-gcc register allocation */
         u_long128 *dst = (u_long128 *)(s0 + 0xC90);
         MMI_COPY_LQ_A3(dst, src);
         MMI_COPY_SQ_A3(dst);

@@ -73,25 +73,25 @@ retry:
             void *ptr = g_ptr_1cdc;
             void *sub210 = o->sub210;
             void **p0;
-            register void *s0908 __asm__("$4");
-            register void *sub30 __asm__("$6");
-            register void *s1cb0 __asm__("$5");
-            register void **a0r __asm__("$4");
-            __asm__ volatile("" : "+r"(ptr), "+r"(sub210));
+            register void *s0908 __asm__("$4"); /* DEBT(REG): pin to match ee-gcc register allocation */
+            register void *sub30 __asm__("$6"); /* DEBT(REG): pin to match ee-gcc register allocation */
+            register void *s1cb0 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
+            register void **a0r __asm__("$4"); /* DEBT(REG): pin to match ee-gcc register allocation */
+            __asm__ volatile("" : "+r"(ptr), "+r"(sub210)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             s0908 = g_sym_0908;
             p0 = u.m0;
-            __asm__ volatile("" : "+r"(s0908), "+r"(p0));
+            __asm__ volatile("" : "+r"(s0908), "+r"(p0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             u.m0[0] = sub210;
             sub30 = o->sub30;
             p0[1] = s0908;
-            __asm__ volatile("" : : "m"(p0[1]));
+            __asm__ volatile("" : : "m"(p0[1])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             s1cb0 = g_sym_1cb0;
-            __asm__ volatile("" : "+r"(s1cb0));
+            __asm__ volatile("" : "+r"(s1cb0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             *(void * volatile *)&u.m0[2] = sub30;
             *(void * volatile *)&u.m0[3] = ptr;
-            __asm__ volatile("" : : "m"(u.m0[3]));
+            __asm__ volatile("" : : "m"(u.m0[3])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             a0r = p0;
-            __asm__ volatile("" : "+r"(a0r));
+            __asm__ volatile("" : "+r"(a0r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             p0[4] = s1cb0;
             u.m0[5] = 0;
             func_01B0F910(a0r);

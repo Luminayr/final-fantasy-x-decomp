@@ -165,29 +165,29 @@ static inline void call_5e38(void *a0, void *a1)
 static inline void call_aba0(void *a0, void *a1, void *a3, Obj2A40 *pb, float f2C)
 {
     Call6 c;
-    register Call6 *p __asm__("$2");
-    register void *r2 __asm__("$3");
+    register Call6 *p __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    register void *r2 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
     void *r4;
     float half = f2C;
-    __asm__ __volatile__("" : "+f"(half));
+    __asm__ __volatile__("" : "+f"(half)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     r2 = g_6c0;
     c.a0 = a0;
     p = &c;
     pb->f28 = 1.0f;
-    __asm__ __volatile__("" : "+f"(half) : : "memory");
+    __asm__ __volatile__("" : "+f"(half) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     pb->f2C = half;
-    __asm__ __volatile__("" : "+r"(r2) : : "memory");
+    __asm__ __volatile__("" : "+r"(r2) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     r4 = g_690;
     p->a1 = a1;
-    __asm__ __volatile__("" : "+r"(r2), "+r"(r4) : : "memory");
+    __asm__ __volatile__("" : "+r"(r2), "+r"(r4) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     p->a2 = r2;
     {
         Call6 *a0r = p;
-        __asm__ __volatile__("" : "+r"(a0r) : : "memory");
+        __asm__ __volatile__("" : "+r"(a0r) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         c.a3 = a3;
         p->a4 = r4;
         c.a5 = pb;
-        __asm__ __volatile__("" : : : "memory");
+        __asm__ __volatile__("" : : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         pb->f24 = 1.0f;
         pb->f20 = 1.0f;
         func_1B0ABA0(a0r);

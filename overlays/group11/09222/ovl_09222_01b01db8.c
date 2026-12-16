@@ -10,8 +10,8 @@ s32 ovl_09222_01b01db8(float c, float a, float b, s32 pickMax, float *out)
     float disc = b * b - (halfA * f40) * (-c);
     float sd;
     float inv2a;
-    register float t1 __asm__("$f4");
-    register float t2 __asm__("$f1");
+    register float t1 __asm__("$f4"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    register float t2 __asm__("$f1"); /* DEBT(REG): pin to match ee-gcc register allocation */
 
     if (disc < 0.0f) {
         return 0;

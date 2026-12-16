@@ -17,7 +17,7 @@ void func_01B02810(void)
     func_01B06268(D_01B0A0B8, s1, 4, 0, 0, 0, 0.8f);
     {
         u8 *dst = s0 + 0x590;
-        register u8 *src __asm__("$2") = s0 + 0xA60;
+        register u8 *src __asm__("$2") = s0 + 0xA60; /* DEBT(REG): pin to match ee-gcc register allocation */
         MMI_COPY_LQ_A3_V0(src, dst);
         MMI_COPY_SQ_A3_V1(dst);
     }

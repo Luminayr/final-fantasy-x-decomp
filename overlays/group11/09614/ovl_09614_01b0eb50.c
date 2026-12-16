@@ -39,10 +39,10 @@ extern int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);
 extern int func_002944B0(struct Oef2Hdr *, u16, u16, int);
 extern int func_00294468(void *, int, int);
 extern int func_001B57F0(int, int);
-extern void func_001B5810(int, int);
+extern int func_001B5810(int, int);
 extern void g_fn_eaf0(void *);
 extern void g_fn_d1e8(void *);
-extern int func_001B4E58(int);
+extern void *func_001B4E58(int);
 extern void func_0010C790(int, int);
 
 int func_01B0EB50(void)

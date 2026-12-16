@@ -64,19 +64,19 @@ DEF_CALL3(fn_01b12fe0)
 
 static __inline__ void call_fn_01b14ac8_x(Obj6638 *s0, void *a, void *b, void *c, void *d, void *e, void *f) {
     void *m[6];
-    register void **p __asm__("$5");
+    register void **p __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
     void **a0;
     s32 c1000 = 0x1000;
     s32 cm1000 = -0x1000;
-    __asm__("" : "+r"(cm1000), "=m"(s0->f158), "+r"(c1000));
+    __asm__("" : "+r"(cm1000), "=m"(s0->f158), "+r"(c1000)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     s0->f158 = 0;
-    __asm__("" : "+r"(c1000) : "m"(s0->f158) : "$5");
+    __asm__("" : "+r"(c1000) : "m"(s0->f158) : "$5"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     p = m;
     s0->f150 = c1000;
     a0 = p;
-    __asm__("" : "+r"(cm1000) : "r"(a0));
+    __asm__("" : "+r"(cm1000) : "r"(a0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     s0->f154 = cm1000;
-    __asm__("" : "=m"(m[3]), "=m"(m[4]), "=m"(m[5]), "=m"(m[0]), "+r"(p) : "m"(s0->f154));
+    __asm__("" : "=m"(m[3]), "=m"(m[4]), "=m"(m[5]), "=m"(m[0]), "+r"(p) : "m"(s0->f154)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     m[3] = d;
     m[4] = e;
     m[5] = f;

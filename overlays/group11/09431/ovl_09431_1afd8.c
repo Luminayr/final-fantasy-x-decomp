@@ -16,17 +16,17 @@ extern void func_01B2BC98(void *);
 void ovl_09431_1afd8(u8 *obj, void *source, void *target, void *parent)
 {
     void *msg[12];
-    register u8 *rotation __asm__("$19") = obj + 0x6440;
+    register u8 *rotation __asm__("$19") = obj + 0x6440; /* DEBT(REG): pin to match ee-gcc register allocation */
     u8 *base = obj + 0x64A0;
-    register u8 *first __asm__("$16");
-    register u8 *matrix __asm__("$21") = obj + 0x6620;
+    register u8 *first __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    register u8 *matrix __asm__("$21") = obj + 0x6620; /* DEBT(REG): pin to match ee-gcc register allocation */
     u8 *basis = obj + 0x68C0;
     u8 *common;
-    register u8 *model __asm__("$23") = obj + 0x6A10;
+    register u8 *model __asm__("$23") = obj + 0x6A10; /* DEBT(REG): pin to match ee-gcc register allocation */
     u8 *owner = parent;
-    register u8 *scale __asm__("$18");
+    register u8 *scale __asm__("$18"); /* DEBT(REG): pin to match ee-gcc register allocation */
     float *angles;
-    register int angleOffset __asm__("$16");
+    register int angleOffset __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
     u8 *pos;
     int i;
 
@@ -49,8 +49,8 @@ void ovl_09431_1afd8(u8 *obj, void *source, void *target, void *parent)
     func_01B22728(msg);
     {
         void **q;
-        register u8 *type __asm__("$3");
-        register u8 *defaultScale __asm__("$5");
+        register u8 *type __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
+        register u8 *defaultScale __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
 
         type = D_01B008E0;
         msg[7] = owner;
@@ -85,7 +85,7 @@ void ovl_09431_1afd8(u8 *obj, void *source, void *target, void *parent)
         func_01B27870(msg);
         {
             int angle;
-            register int *angleEntry __asm__("$16");
+            register int *angleEntry __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
             angle = -0x700;
             *(int *)(rotation + 0x20) = angle;
             *(int *)(rotation + 0x24) = 0;

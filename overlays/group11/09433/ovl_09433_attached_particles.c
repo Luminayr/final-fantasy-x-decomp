@@ -23,7 +23,7 @@ extern float D_01B00810[16];
 extern float D_01B00850[16];
 extern float eff_sin_t[4096];
 
-extern u32 func_001ACEA0(void);
+extern int func_001ACEA0(void);
 extern float func_001ACED8(void);
 extern void func_01B041C8(P6Reservation *arg);
 extern void func_01B04B40(P6Node **arg);

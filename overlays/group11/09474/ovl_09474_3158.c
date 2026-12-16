@@ -24,12 +24,12 @@ void func_01B03158(void) {
     func_01B04A20(2, pb90);
     copy_vec(s + 0xCB0, s + 0xC70);
     {
-        register u8 *src2 __asm__("$3") = s + 0xC80;
+        register u8 *src2 __asm__("$3") = s + 0xC80; /* DEBT(REG): pin to match ee-gcc register allocation */
         u8 *dst2 = s + 0xCC0;
         copy_vec_m(dst2, src2);
     }
     {
-        register u8 *a1 __asm__("$5") = pb90;
+        register u8 *a1 __asm__("$5") = pb90; /* DEBT(REG): pin to match ee-gcc register allocation */
         func_01B04FA0(2, a1, s + 0xCB0);
     }
     func_01B044E8(2, 0);

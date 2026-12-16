@@ -15,7 +15,7 @@ extern void func_002DD0B0(void *, void *);
 void ovl_09431_1dc80(u8 *obj, u8 *src, float *position, int arg3, int arg4)
 {
     void *msg[12];
-    register u8 *translation __asm__("$21") = obj + 0x30;
+    register u8 *translation __asm__("$21") = obj + 0x30; /* DEBT(REG): pin to match ee-gcc register allocation */
     u8 *rotation = obj + 0x180;
     u8 *turn = obj + 0x1B0;
     u8 *matrix = obj + 0x1E0;
@@ -42,7 +42,7 @@ void ovl_09431_1dc80(u8 *obj, u8 *src, float *position, int arg3, int arg4)
     func_01B22728(msg);
     {
         void **q;
-        register u8 *transformType __asm__("$3");
+        register u8 *transformType __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
         u8 *defaultScale;
         transformType = D_01B008E0;
         q = msg + 4;

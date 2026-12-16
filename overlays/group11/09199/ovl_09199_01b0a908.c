@@ -60,7 +60,7 @@ void func_01B0A908(MsgA908 *a0)
     u8 *p1680 = base + 0x1680;
     u8 *p16E0 = base + 0x16E0;
     u32 state = fp->state;
-    register u32 k20 __asm__("$3") = 20;
+    register u32 k20 __asm__("$3") = 20; /* DEBT(REG): pin to match ee-gcc register allocation */
 
     if (state == k20) {
         goto case_20;
@@ -155,12 +155,12 @@ case_21:
             if (((fp->f34 >> i) & 1) && *(s16 *)(s6 + 0x284) != 0) {
                 u8 *s0 = D_01B07450 + i * 0x30;
                 u8 *s1 = D_01B07450 + 0x180 + i * 0x30;
-                register int off2 __asm__("$18") = i * 0x150;
+                register int off2 __asm__("$18") = i * 0x150; /* DEBT(REG): pin to match ee-gcc register allocation */
                 u8 *s2 = off2 + D_01B08230;
                 u8 *p92B0 = D_01B092B0 + (i << 8);
                 int stride;
                 int one;
-                register u8 *s4 __asm__("$20") = D_01B00CF0;
+                register u8 *s4 __asm__("$20") = D_01B00CF0; /* DEBT(REG): pin to match ee-gcc register allocation */
 
                 u.m0[0] = s0;
                 u.m0[1] = s4;
@@ -174,7 +174,7 @@ case_21:
                     void **a0_1 = u.m0;
                     *(float *)(s0 + 0x24) -= 1.0f;
                     *(float *)(s0 + 0x2C) = 1.0f;
-                    __asm__("" : "+r"(one), "+r"(a0_1) : "m"(*(float *)(s0 + 0x2C)));
+                    __asm__("" : "+r"(one), "+r"(a0_1) : "m"(*(float *)(s0 + 0x2C))); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     stride = 0x38;
 
                     u.m0[0] = s1;
@@ -188,25 +188,25 @@ case_21:
                 {
                     float w = MsGetChrWidth(*(int *)(s6 + 0x54));
                     float inv60 = (1.0f / 60.0f);
-                    register Msg6A908 *p __asm__("$3");
+                    register Msg6A908 *p __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
                     u8 *d750;
                     Msg6A908 *a0_p;
-                    __asm__("" : "+f"(w), "+f"(inv60) : : "memory");
+                    __asm__("" : "+f"(w), "+f"(inv60) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     p = &u.s.m1;
                     u.s.m1.w[0] = s2;
                     w = w * inv60;
                     {
                         u8 *ab0 = D_01B00AB0;
-                        __asm__("" : "+f"(w) : "r"(ab0) : "$6");
+                        __asm__("" : "+f"(w) : "r"(ab0) : "$6"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         p->w[2] = ab0;
                     }
-                    __asm__("" : "+f"(w) : "m"(p->w[2]) : "$2", "$4", "$5");
+                    __asm__("" : "+f"(w) : "m"(p->w[2]) : "$2", "$4", "$5"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     u.s.m1.w[3] = s0;
                     d750 = D_01B07750;
-                    __asm__("" : "+r"(d750), "+r"(p), "+f"(w) : "m"(u.s.m1.w[3]), "r"(s0));
+                    __asm__("" : "+r"(d750), "+r"(p), "+f"(w) : "m"(u.s.m1.w[3]), "r"(s0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     *(float *)(s1 + 0x2C) = w;
                     a0_p = p;
-                    __asm__("" : "+r"(d750), "+r"(a0_p), "+r"(p) : "m"(*(float *)(s1 + 0x2C)), "r"(s0) : "memory");
+                    __asm__("" : "+r"(d750), "+r"(a0_p), "+r"(p) : "m"(*(float *)(s1 + 0x2C)), "r"(s0) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     u.s.m1.w[5] = s1;
                     p->w[1] = s4;
                     u.s.m1.w[4] = d750;
@@ -229,7 +229,7 @@ case_21:
                 u.m0[5] = (void *)4;
                 func_01B19500(u.m0);
 
-                __asm__("" : "+r"(stride));
+                __asm__("" : "+r"(stride)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 u.m0[0] = (u8 *)fp + i * stride + 0x38;
                 u.m0[1] = 0;
                 func_01B194C8(u.m0);

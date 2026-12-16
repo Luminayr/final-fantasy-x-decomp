@@ -25,7 +25,7 @@ extern float D_01B00960[16], D_01B009A0[16], eff_sin_t[4096];
 extern void *D_01B00048;
 extern void func_01B05E20(Query *);
 extern void func_01B0D0F8(void **), func_01B0D0D0(void **);
-extern u32 func_001ACEA0(void);
+extern int func_001ACEA0(void);
 extern float func_001ACED8(void);
 extern void func_002DD038(void *, void *, void *);
 extern void func_002DD020(void *, void *, void *);

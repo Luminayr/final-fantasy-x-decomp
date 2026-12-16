@@ -56,7 +56,7 @@ typedef struct {
 } Arg1168;
 
 extern u8 g_vtable_1168[];
-extern void *func_001CEA70(int, int, int);
+extern int func_001CEA70(int, int, int);
 extern float func_001AA038(void);
 extern void func_001D9F08(int);
 extern int func_001A9DB8(void *, int);
@@ -134,15 +134,15 @@ void func_01B11168(Arg1168 *a)
         int arg1 = 1;
         int r;
         f = a->f08;
-        __asm__("" : "+r"(arg1), "+f"(f) : : "memory");
+        __asm__("" : "+r"(arg1), "+f"(f) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         n->wEC = 0;
-        __asm__("" : : "m"(n->wEC));
+        __asm__("" : : "m"(n->wEC)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         n->fCC = f;
-        __asm__("" : : "m"(n->fCC));
+        __asm__("" : : "m"(n->fCC)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         n->f68 = f;
         func_001D9F08(arg1);
         func_001A9DB8(n->p134, 0);
         r = func_001A9DB8(n->p134, 1);
-        __asm__("" : : "r"(r));
+        __asm__("" : : "r"(r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     }
 }

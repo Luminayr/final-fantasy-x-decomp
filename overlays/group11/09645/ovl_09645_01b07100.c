@@ -71,15 +71,15 @@ extern void *D_01B150CC;
 
 extern void func_00105050(s32, s32);
 struct Chr;
-extern struct Chr *func_00102B98(s32 id);
+extern void *func_00102B98(s32 id);
 extern s8 func_001108B8(struct Chr *chr, int v);
 extern void func_00110378(s32);
-extern void func_00110648(s32, s32);
+extern s32 func_00110648(s32, s32);
 extern int func_00110718(s32, s32);
 extern void func_00110830(s32, void *);
 extern void func_001051A0(s32, s32, s32);
 extern void func_00110A88(s32, s32);
-extern void func_001B5810(s32, s32);
+extern int func_001B5810(s32, s32);
 extern void func_002DD0B0(void *, void *);
 extern s32 func_002D02E8(void *, unsigned short, unsigned short, s32);
 extern void func_00298F38(s32);
@@ -157,23 +157,23 @@ again:
         {
             float f10 = 1.0f;
             void **p;
-            register float f035 __asm__("$f1");
+            register float f035 __asm__("$f1"); /* DEBT(REG): pin to match ee-gcc register allocation */
             u8 *t8f0;
             u8 *t8c0;
             u8 *c50 = s5->fC50;
             p = &msg[4];
             f035 = 0.35f;
-            __asm__("" : "+r"(p), "+f"(f035) : "f"(f10), "r"(c50));
+            __asm__("" : "+r"(p), "+f"(f035) : "f"(f10), "r"(c50)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             t8f0 = D_01B008F0;
-            __asm__ volatile("" : "+r"(t8f0), "+f"(f035));
+            __asm__ volatile("" : "+r"(t8f0), "+f"(f035)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             *(void * volatile *)&msg[4] = c50;
             t8c0 = D_01B008C0;
             *(volatile float *)&s5->fDF0[2] = f10;
             *(volatile float *)&s5->fDF0[3] = f035;
-            __asm__ volatile("" : "+r"(t8c0));
+            __asm__ volatile("" : "+r"(t8c0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             {
-                register void **a0p __asm__("$4") = p;
-                __asm__ volatile("" : "+r"(a0p));
+                register void **a0p __asm__("$4") = p; /* DEBT(REG): pin to match ee-gcc register allocation */
+                __asm__ volatile("" : "+r"(a0p)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 p[1] = D_01B00B30;
                 p[2] = t8f0;
                 msg[7] = s5->fDA0;

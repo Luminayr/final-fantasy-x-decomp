@@ -15,7 +15,7 @@ extern SceneResources D_01B00628;
 extern u8 D_01B0FCB0[];
 
 extern void *func_001038F8(void);
-extern void func_00110648(s32, s32);
+extern s32 func_00110648(s32, s32);
 extern u64 *func_002B49A0(void *, s32, s32);
 extern void func_002DCE38(float (*)[4], float (*)[4], float (*)[4]);
 extern void func_002DD128(float (*)[4]);

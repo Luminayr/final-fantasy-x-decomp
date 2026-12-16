@@ -86,18 +86,18 @@ void func_002B5978(void *p40, void *p90, float f);
 
 void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
 {
-    register S0fb8Obj *obj __asm__("$18") = obj_arg;
+    register S0fb8Obj *obj __asm__("$18") = obj_arg; /* DEBT(REG): pin to match ee-gcc register allocation */
     S0fb8Ctx *ctx = ctx_arg;
     S0fb8Node *node;
     S0fb8SubA8 *sub;
-    register S0fb8Node *tmp __asm__("$17");
+    register S0fb8Node *tmp __asm__("$17"); /* DEBT(REG): pin to match ee-gcc register allocation */
     S0fb8Curve *curve;
     s32 count;
     float step;
     float t;
     s32 i;
     float (*pts)[4];
-    register void *matC0 __asm__("$22");
+    register void *matC0 __asm__("$22"); /* DEBT(REG): pin to match ee-gcc register allocation */
     S0fb8Node *node2;
     void *p40;
     S0fb8Res *res;
@@ -148,7 +148,7 @@ void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
         void *res_r = res;
         s32 h10 = ((S0fb8Res *)res_r)->h10;
         u16 c128 = 128;
-        register void *m40_init __asm__("$6");
+        register void *m40_init __asm__("$6"); /* DEBT(REG): pin to match ee-gcc register allocation */
         void *rd;
         obj->h02 = c128;
         m40_init = obj->mat40;
@@ -158,15 +158,15 @@ void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
             void *a1_tmp = node;
             void *a0_tmp;
             a0_tmp = obj;
-            __asm__ volatile("" : "+r"(a1_tmp), "+r"(a0_tmp));
+            __asm__ volatile("" : "+r"(a1_tmp), "+r"(a0_tmp)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             {
                 u32 uc8 = node->uC8;
                 void *p54 = ctx->p54;
                 obj->u08 = 0;
-                __asm__ volatile("" : : : "memory");
+                __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 obj->u04 = uc8;
                 obj->p10 = m40_init;
-                __asm__ volatile("" : : : "memory");
+                __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 obj->p14 = p54;
                 obj->p1C = m40_init;
             }
@@ -176,7 +176,7 @@ void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
 
     pts = ctx->p28;
     if (count > 0) {
-        register void *pos __asm__("$21") = (u8 *)obj + 0xB0;
+        register void *pos __asm__("$21") = (u8 *)obj + 0xB0; /* DEBT(REG): pin to match ee-gcc register allocation */
         p40 = (u8 *)node2 + 0x40;
         do {
             VU0_LQC2(27, 0, pts);
@@ -201,8 +201,8 @@ void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
                 float sc = node->f3C;
                 float c4096 = (1.0f / 4096.0f);
                 u32 sc_bits;
-                register u32 one_bits __asm__("$2");
-                __asm__ volatile("" : "+r"(m80), "+f"(sc), "+f"(c4096));
+                register u32 one_bits __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
+                __asm__ volatile("" : "+r"(m80), "+f"(sc), "+f"(c4096)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 sc *= c4096;
                 MIPS_MFC1(sc_bits, sc);
                 one_bits = 0x3F800000;
@@ -212,12 +212,12 @@ void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
                 MMI_SQ_ZERO(0x30, m80);
                 m80[0] = sc_bits;
                 m80[5] = sc_bits;
-                __asm__ volatile("" : "+r"(obj) : "r"(p40) : "memory");
+                __asm__ volatile("" : "+r"(obj) : "r"(p40) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 m80[10] = sc_bits;
                 m80[15] = one_bits;
 
                 {
-                    register void *mr __asm__("$2") = mtx_ret;
+                    register void *mr __asm__("$2") = mtx_ret; /* DEBT(REG): pin to match ee-gcc register allocation */
                     VU0_LQC2(27, 0, pts);
                     VU0_LQC2(28, 0, mr);
                     VU0_LQC2(29, 0x10, mr);
@@ -231,7 +231,7 @@ void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
                 }
 
                 {
-                    register void *m40 __asm__("$3");
+                    register void *m40 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
                     void *m2C0;
                     m40 = obj->mat40;
                     m2C0 = obj->mat2C0;

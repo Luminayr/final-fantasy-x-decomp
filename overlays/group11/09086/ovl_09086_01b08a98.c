@@ -181,9 +181,9 @@ void func_01B08A98(Ovl09086BCtx *arg0) {
         t1[3].f[0] = 1.0f;
 
         *(u_long128 *)&t1[4] = *(u_long128 *)col;
-        __asm__("" : "+r"(t1), "+m"(xyoff_i[0]) : "m"(*(u_long128 *)&t1[4]));
+        __asm__("" : "+r"(t1), "+m"(xyoff_i[0]) : "m"(*(u_long128 *)&t1[4])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         {
-            register s32 rx0 __asm__("$3") = xyoff_i[0];
+            register s32 rx0 __asm__("$3") = xyoff_i[0]; /* DEBT(REG): pin to match ee-gcc register allocation */
             t1[6].w[0] = rx0;
         }
         t1[6].w[1] = xyoff_i[1];
@@ -216,7 +216,7 @@ void func_01B08A98(Ovl09086BCtx *arg0) {
 
     if (s2->flags & 2) {
         float *v30 = s2->v30;
-        register float *v50 __asm__("$2") = s2->v50;
+        register float *v50 __asm__("$2") = s2->v50; /* DEBT(REG): pin to match ee-gcc register allocation */
         float f60;
         float f64;
         VU0_LQC2(31, 0x0, s2->v20);
@@ -237,7 +237,7 @@ void func_01B08A98(Ovl09086BCtx *arg0) {
             VU0_SQC2(31, 0x0, s2->v20);
         } else {
             float *v40 = s2->v40;
-            register float *v50 __asm__("$2") = s2->v50;
+            register float *v50 __asm__("$2") = s2->v50; /* DEBT(REG): pin to match ee-gcc register allocation */
             VU0_LQC2(31, 0x0, s2->v20);
             VU0_LQC2(30, 0x0, v40);
             VU0_LQC2(29, 0x0, v50);

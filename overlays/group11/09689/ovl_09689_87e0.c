@@ -20,7 +20,7 @@ void func_01B087E0(u8 *a0, void *a1) {
     float vec[4];
     Args3 arg;
     s32 i;
-    register u8 *sp_ __asm__("$29");
+    register u8 *sp_ __asm__("$29"); /* DEBT(REG): pin to match ee-gcc register allocation */
 
     {
         Args3 *p = &arg;
@@ -44,7 +44,7 @@ void func_01B087E0(u8 *a0, void *a1) {
         float f1;
         void *a0p;
         f0 = 1.0f;
-        __asm__ volatile("" : "+r"(sp_), "+f"(f0) : "r"(i));
+        __asm__ volatile("" : "+r"(sp_), "+f"(f0) : "r"(i)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         f1 = *(float *)(v0 + 0x2CF0);
         a0p = sp_ + 80;
         *(void * volatile *)(sp_ + 80) = a1;

@@ -572,13 +572,13 @@ retry:
                 u8 *pos;
                 register u8 *comp asm("$2");
                 register u32 st asm("$2");
-                (*(volatile s32 *)&D_01B09C38) = 10;
+                (D_01B09C38) = 10;
                 pos = (u8 *)0x01B00000;
                 asm volatile("" : "+r"(pos));
                 pos += 0x7150;
                 asm volatile("" : "+r"(pos));
                 (*(volatile float *)&p73e0->v.z) = 1.0f;
-                st = (*(volatile u32 *)&s4->state);
+                st = (s4->state);
                 (*(volatile float *)&p73e0->v.w) = w;
                 st++;
                 (*(volatile float *)&p73e0->v.x) = 1.0f;

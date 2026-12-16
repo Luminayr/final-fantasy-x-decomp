@@ -21,7 +21,7 @@ void func_001A2608(void *obj);
 void func_00110B80(int h, int a1);
 struct Chr;
 void func_00299218(struct Chr *chr);
-void func_001B5810(int chr, int a1);
+int func_001B5810(int chr, int a1);
 void func_001CE2F0(int chr, int a1);
 void func_0019FDF0(RcefMainCtx *ctx);
 

@@ -35,7 +35,7 @@ void func_01B0AA80(ArgAA80 *arg) {
     }
 
     *(s32 *)(s0 + 0xE0) = 0;
-    __asm__("" : : "r"(s0) : "memory");
+    __asm__("" : : "r"(s0) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     *(float *)(s0 + 0xE4) = arg->f8;
     *(u32 *)(s0 + 0xE8) |= 8;
 }

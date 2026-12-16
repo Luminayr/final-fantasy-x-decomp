@@ -56,7 +56,7 @@ extern void func_00108DA0(struct Chr *chr, s32 i, s32 v);
 static __inline__ float tenth(void)
 {
     float scale = 0.1f;
-    __asm__("" : "+f"(scale));
+    __asm__("" : "+f"(scale)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     return scale;
 }
 void func_01B042E8(Update *ctx)
@@ -117,31 +117,31 @@ void func_01B042E8(Update *ctx)
         {
             void *q = combined;
             func_002DCE38(q, m->local, m->orientation);
-            __asm__("" : "=r"(q));
+            __asm__("" : "=r"(q)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         }
         func_002DD068(scale, m->scaling->pos, m->scaling->pos[3]);
         {
             void *q = combined[0];
             func_002DCEC8(m->unit[0], q);
-            __asm__("" : "=r"(q));
+            __asm__("" : "=r"(q)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         }
         func_002DD068(m->transform[0], m->unit[0], scale[0]);
         {
             void *q = combined;
             func_002DCEC8(m->unit[1], ((Vector *)q)[1]);
-            __asm__("" : "=r"(q));
+            __asm__("" : "=r"(q)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         }
         func_002DD068(m->transform[1], m->unit[1], scale[1]);
         {
             void *q = combined;
             func_002DCEC8(m->unit[2], ((Vector *)q)[2]);
-            __asm__("" : "=r"(q));
+            __asm__("" : "=r"(q)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         }
         func_002DD068(m->transform[2], m->unit[2], scale[2]);
         {
             void *q = combined;
             func_002DD0B0(m->transform[3], ((Vector *)q)[3]);
-            __asm__("" : "=r"(q));
+            __asm__("" : "=r"(q)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         }
         func_002DCF48(temp, Ch_GetRootGlobalMatrix((struct Chr *)m->actor, 0));
         func_002DCE38(m->world, temp, combined);

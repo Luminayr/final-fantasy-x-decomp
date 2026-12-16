@@ -86,7 +86,7 @@ retry:
                 func_001CE050((int)(*(void **)(*(u8 **)(s + 0x48) + 0x54)), 0xE5);
                 {
                     s32 a = -0xE00;
-                    register s32 b __asm__("$2") = 0x10000;
+                    register s32 b __asm__("$2") = 0x10000; /* DEBT(REG): pin to match ee-gcc register allocation */
                     *(s32 *)(s + 0x34) = a;
                     *(s32 *)(s + 0x30) = b;
                 }

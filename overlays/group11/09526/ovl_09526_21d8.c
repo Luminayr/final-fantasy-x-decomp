@@ -322,7 +322,7 @@ top:
             float f1 = 0.15f;
             *(volatile float *)&s->f668 = f0;
             *(volatile float *)&s->f66C = f1;
-            __asm__("" : "+f"(f0) : "f"(f1) : "memory");
+            __asm__("" : "+f"(f0) : "f"(f1) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             s->f664 = f0;
             s->f660 = f0;
         }
@@ -357,7 +357,7 @@ top:
             s->f694 = 1.0f;
             s->f698 = 1.0f;
             s->f69C = f204;
-            __asm__("" : "+r"(p6A0) : "f"(f204) : "memory");
+            __asm__("" : "+r"(p6A0) : "f"(f204) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             { void *p610 = s->s610; call_2a90(s->sA00, D_01B00A98, p610, s->s670, p6A0); }
         }
         call_c678_b(s->sC60, D_01B00AB8, s->sA00, D_01B0EA3C, D_01B0EA10, 0);

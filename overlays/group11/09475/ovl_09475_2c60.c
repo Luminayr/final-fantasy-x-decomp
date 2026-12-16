@@ -2,8 +2,8 @@
 
 extern void func_01B03EF8(s32, float (*)[4]);
 extern void *func_01B037F0(s32);
-extern void func_0010D380(void *, s32, s32);
-extern void func_0010D3A8(void *, s32, s32);
+extern s32 func_0010D380(void *, s32, s32);
+extern s32 func_0010D3A8(void *, s32, s32);
 extern void func_0010D4A0(void *, s32);
 extern void func_0010D4D8(void *, s32);
 extern void func_002DD128(float (*)[4]);

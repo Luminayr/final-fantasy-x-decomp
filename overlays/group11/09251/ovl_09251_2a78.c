@@ -245,8 +245,7 @@ retry:
         register u32 hs3 __asm__("$19");
         P6Node30 *s0;
         P6RotNode30 *s3;
-        /* DEBT(REG): Keep the node address in $18 while filling the message. */
-        register CharacterTransform *s2 __asm__("$18");
+        CharacterTransform *s2;
         P6Node30 *s4;
         P6Node30 *s5;
         /* DEBT(REG): Keep the node address in $17 while filling the message. */

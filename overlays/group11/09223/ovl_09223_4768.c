@@ -46,12 +46,12 @@ void func_01B04768(Arg4768 *a0) {
 
     s0->unk18 += 1.0f / 30.0f;
     if (s0->unk18 >= s0->unk1C) {
-        register u32 idx __asm__("$3") = s0->unk20;
+        register u32 idx __asm__("$3") = s0->unk20; /* DEBT(REG): pin to match ee-gcc register allocation */
         void *d = D_01B0D1F4;
         Args6 *q = &p;
         void *c = s0->unk890;
-        register void *e __asm__("$5") = D_01B0D1C8;
-        register s32 f __asm__("$7") = 1;
+        register void *e __asm__("$5") = D_01B0D1C8; /* DEBT(REG): pin to match ee-gcc register allocation */
+        register s32 f __asm__("$7") = 1; /* DEBT(REG): pin to match ee-gcc register allocation */
         p.a = (void *)(((idx << 8) + (u32)s0) + 0x30);
         q->b = D_01B008E8;
         p.c = c;

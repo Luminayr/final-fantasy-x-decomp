@@ -43,7 +43,7 @@ int ovl_09227_09a8(void)
     float pad70[16];
     int t;
     float *p0;
-    register float *p1 __asm__("$5");
+    register float *p1 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
     float *p2;
     float f;
 

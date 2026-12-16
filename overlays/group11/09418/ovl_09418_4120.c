@@ -143,17 +143,17 @@ void func_01B04120(Arg4120 *a0)
                 float y = Sg_GetSuimen();
                 u32 v1 = s7->w24;
                 float c = 0.1f;
-                register u32 b5e0 __asm__("$2");
-                register u32 b5d8 __asm__("$5");
+                register u32 b5e0 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
+                register u32 b5d8 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
                 v1 *= 0x30;
-                __asm__("" : "+r"(v1) : : "memory");
+                __asm__("" : "+r"(v1) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 b5e0 = D_01B005E0;
                 b5d8 = D_01B005D8;
-                __asm__("" : "+r"(b5d8), "+f"(y) : "r"(b5e0));
+                __asm__("" : "+r"(b5d8), "+f"(y) : "r"(b5e0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 y -= c;
-                __asm__("" : "+r"(b5d8), "+r"(b5e0) : "f"(y) : "memory");
+                __asm__("" : "+r"(b5d8), "+r"(b5e0) : "f"(y) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 u.s.a0.p04 = D_01B00B58;
-                __asm__("" : "+r"(b5e0) : : "memory");
+                __asm__("" : "+r"(b5e0) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 b5e0 = v1 + b5e0;
                 v1 = v1 + b5d8;
                 *(float *)(v1 + 0x24) = y;
@@ -162,9 +162,9 @@ void func_01B04120(Arg4120 *a0)
             }
             {
                 int idx = s7->w24;
-                register u_long128 q __asm__("$3") = D_01B006A0[idx];
+                register u_long128 q __asm__("$3") = D_01B006A0[idx]; /* DEBT(REG): pin to match ee-gcc register allocation */
                 void *p930 = D_01B00930;
-                __asm__("" : "+r"(q), "+r"(p930));
+                __asm__("" : "+r"(q), "+r"(p930)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 u.p.p04 = D_01B00B58;
                 *(u_long128 *)(idx * 0x30 + D_01B005E0 + 0x20) = q;
                 u.p.p08 = p930;

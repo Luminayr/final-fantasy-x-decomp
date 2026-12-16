@@ -62,13 +62,13 @@ void func_01B024C0(u8 *a0, u8 *a1, void *a2) {
 
     {
         u8 *d_6e0 = D_01B006E0;
-        register Param2 *pp2 __asm__("$2");
-        register u8 *d_680 __asm__("$5");
+        register Param2 *pp2 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
+        register u8 *d_680 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
         p2.fc = p_50;
         p2.f0 = p_e0;
         pp2 = &p2;
-        __asm__("" : "+r"(pp2));
-        __asm__("" : "+r"(d_6e0));
+        __asm__("" : "+r"(pp2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__("" : "+r"(d_6e0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         *(volatile float *)(a0 + 0x7C) = 1.0f;
         ((volatile Param2 *)pp2)->f4 = D_01B00908;
         d_680 = D_01B00680;

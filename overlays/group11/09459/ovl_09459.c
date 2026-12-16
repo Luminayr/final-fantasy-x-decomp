@@ -91,10 +91,10 @@ void func_01B00638(W3Task *t)
 
 void func_01B006B0(W3Task *t)
 {
-    register int caster __asm__("$16");
+    register int caster __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
     int idx;
     int *cp;
-    register RcefMainCtx *cx __asm__("$3");
+    register RcefMainCtx *cx __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
     int cnt;
 
     cp = &D_01B011B0;
@@ -158,7 +158,7 @@ void func_01B00898(W3Task *t)
     float c[4];
     int n;
     float k;
-    register int ki __asm__("$2");
+    register int ki __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
     W3Frame *fp;
     int cn;
     int tgt;

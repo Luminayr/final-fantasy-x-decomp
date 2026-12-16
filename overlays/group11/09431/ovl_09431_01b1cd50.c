@@ -78,7 +78,7 @@ loop:
     case 0x80:
         s4->timer = 8;
         {
-            register u8 *a __asm__("$3") = s4->f3380;
+            register u8 *a __asm__("$3") = s4->f3380; /* DEBT(REG): pin to match ee-gcc register allocation */
             MsgBC28 *p = &m1;
             int t;
             col[0] = 1.0f;

@@ -53,7 +53,7 @@ extern void func_002DD0B0(void *, void *);
 static inline float load_1e6(void)
 {
     float f = 1000000.0f;
-    __asm__("" : "+f"(f));
+    __asm__("" : "+f"(f)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     return f;
 }
 
@@ -93,15 +93,15 @@ void func_01B04178(Arg4178 *a0)
         n->f1FC = 0;
         n->f1F0 = y;
         n->f1F4 = 0;
-        __asm__ volatile("" : "+r"(a2));
+        __asm__ volatile("" : "+r"(a2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         {
             float one = 1.0f;
             int z;
             int fC;
-            register int f10 __asm__("$3");
+            register int f10 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
             z = arg->f1C;
             fC = arg->fC;
-            __asm__("" : "+r"(z), "+r"(fC));
+            __asm__("" : "+r"(z), "+r"(fC)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             f10 = arg->f10;
             n->f1E8 = one;
             n->f148 = fC;

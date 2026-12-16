@@ -14,7 +14,7 @@ typedef struct {
     float x[12], y[12], z[12];
 } Coefficients;
 
-extern void func_002DA610(int, int);
+extern int func_002DA610(int, int);
 extern void RIBBON_MATRICES(RibbonVector *, RibbonVector *), func_002DD128(RibbonVector *);
 extern void func_002DCE38(RibbonVector *, RibbonVector *, RibbonVector *);
 extern void *func_001038F8(void);

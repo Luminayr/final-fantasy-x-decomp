@@ -1,8 +1,8 @@
 #include "ffx/model_work.h"
 #include "trail_scene.h"
 
-extern void func_0010D380(struct Chr *, s32, s32);
-extern void func_0010D3A8(struct Chr *, s32, s32);
+extern s32 func_0010D380(struct Chr *, s32, s32);
+extern s32 func_0010D3A8(struct Chr *, s32, s32);
 extern struct Chr *func_01B04908(s32, s32);
 
 struct Chr *func_01B03CD8(void) {

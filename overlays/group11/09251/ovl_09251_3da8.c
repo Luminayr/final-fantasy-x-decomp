@@ -6,7 +6,7 @@ extern void func_003002C8(void);
 void func_01B03DA8(void *dst, void *m1, void *m2)
 {
     void *b = m2;
-    register void *a __asm__("$17") = m1;
+    register void *a __asm__("$17") = m1; /* DEBT(REG): pin to match ee-gcc register allocation */
     void *d = dst;
     func_00300280();
     VU0_LQC2(31, 0x0, b);

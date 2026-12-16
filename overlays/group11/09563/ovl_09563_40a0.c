@@ -24,7 +24,7 @@ void func_01B040A0(void)
             D_01B07CD8 = 0;
             D_01B07CDC++;
             func_01B03FB0(p + 1);
-            __asm__ volatile("");
+            __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         }
     }
 }

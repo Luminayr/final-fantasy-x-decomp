@@ -123,8 +123,8 @@ void ovl_09190_1ee8(OvlTask *task)
         break;
     case 1:
         {
-            register u8 *sFC0 __asm__("$18") = st->sFC0;
-            __asm__("" : "+r"(sFC0));
+            register u8 *sFC0 __asm__("$18") = st->sFC0; /* DEBT(REG): pin to match ee-gcc register allocation */
+            __asm__("" : "+r"(sFC0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             sp00[0] = sFC0;
             func_01B03148(sp00);
             if (sp00[1] != 0) {
@@ -140,8 +140,8 @@ void ovl_09190_1ee8(OvlTask *task)
                 func_01B08510(a);
 
                 {
-                    register u8 *s090 __asm__("$18") = st->s090;
-                    register u8 *s1C0 __asm__("$21") = st->s1C0;
+                    register u8 *s090 __asm__("$18") = st->s090; /* DEBT(REG): pin to match ee-gcc register allocation */
+                    register u8 *s1C0 __asm__("$21") = st->s1C0; /* DEBT(REG): pin to match ee-gcc register allocation */
                     u8 *s0C0 = st->s0C0;
 
                     func_00282798(&st->s060[0x20], p + (p[0x36] * 0x30 + 0x40));
@@ -155,7 +155,7 @@ void ovl_09190_1ee8(OvlTask *task)
                         func_01B08510(a);
                     }
 
-                    __asm__("" : "+r"(s090), "+r"(s1C0));
+                    __asm__("" : "+r"(s090), "+r"(s1C0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     *(float *)(s090 + 0x20) = 1.0f;
                     *(float *)(s090 + 0x24) = 1.0f;
                     *(float *)(s090 + 0x28) = 1.0f;

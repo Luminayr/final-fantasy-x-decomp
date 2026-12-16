@@ -234,10 +234,10 @@ static __inline__ void call_4d60(void *a0, void *a1) {
 
 static __inline__ void call_99b0_0(void *a0, void *a1, void *a2, void *a3, void *a4, void *a5) {
     Msg6 m;
-    register Msg6 *a0r __asm__("$4");
+    register Msg6 *a0r __asm__("$4"); /* DEBT(REG): pin to match ee-gcc register allocation */
     m.a0 = a0;
     a0r = &m;
-    __asm__("" : "+r"(a0r) : "r"(a2), "r"(a5));
+    __asm__("" : "+r"(a0r) : "r"(a2), "r"(a5)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     m.a1 = a1;
     m.a2 = a2;
     m.a3 = a3;
@@ -283,11 +283,11 @@ static __inline__ void call_4a18(void *a0, void *a1) {
 
 static __inline__ void call_b2a0_10(void *a0, void *a1, void *a2, void *a3, void *a4, int a5) {
     Msg6I m;
-    register Msg6I *mp __asm__("$16") = &m;
+    register Msg6I *mp __asm__("$16") = &m; /* DEBT(REG): pin to match ee-gcc register allocation */
     Msg6I *a0r;
     mp->a1 = a1;
     a0r = mp;
-    __asm__("" : "+r"(a0r) : "m"(m));
+    __asm__("" : "+r"(a0r) : "m"(m)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     mp->a2 = a2;
     mp->a3 = a3;
     m.a0 = a0;
@@ -313,18 +313,18 @@ static __inline__ void call_b2a0_11(void *a0, void *a1, void *a2, void *a3, void
     void *r1 = a1;
     void *r3 = a3;
     void *r2;
-    register Msg6I *mp __asm__("$16");
-    register int r5 __asm__("$6");
-    __asm__("" : "+r"(r4) : : "$4", "$6");
+    register Msg6I *mp __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    register int r5 __asm__("$6"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    __asm__("" : "+r"(r4) : : "$4", "$6"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     r2 = a2;
     mp = &m;
-    __asm__("" : "+r"(r3) : "r"(r1));
+    __asm__("" : "+r"(r3) : "r"(r1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     mp->a1 = r1;
     mp->a2 = r2;
     r5 = a5;
-    __asm__("" : "+r"(r5) : "m"(mp->a1), "m"(mp->a2));
+    __asm__("" : "+r"(r5) : "m"(mp->a1), "m"(mp->a2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     mp->a3 = r3;
-    __asm__("" : "+r"(r4) : "r"(r3));
+    __asm__("" : "+r"(r4) : "r"(r3)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     m.a4 = r4;
     mp->a5 = r5;
     m.a0 = a0;
@@ -441,7 +441,7 @@ top:
             void *p4d8 = D_01B004D8;
             u8 *p690 = D_01B00690;
             D_01B01030[0].v.w = 1.0f;
-            __asm__("" : "+r"(p690) : "r"(&D_01B01030[0]));
+            __asm__("" : "+r"(p690) : "r"(&D_01B01030[0])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             do {} while (0);
             call_b2a0_10(se10, D_01B008B8, p690, &D_01B01030[0], p4d8, 0);
         }
@@ -521,7 +521,7 @@ top:
         int any_alive = 0;
         {
             Ovl9361B00 *b14 = b00;
-            register int cnt14 __asm__("$3") = b14->count;
+            register int cnt14 __asm__("$3") = b14->count; /* DEBT(REG): pin to match ee-gcc register allocation */
             i = 0;
             if (cnt14 > 0) {
                 do {
@@ -567,7 +567,7 @@ top:
         {
             u8 *h = (u8 *)0x01B00000;
             P6RotNode30 *p;
-            __asm__("" : "+r"(h));
+            __asm__("" : "+r"(h)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             p = (P6RotNode30 *)(h + 0x0E40);
             p->v.y -= 0x1000;
         }

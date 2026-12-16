@@ -109,10 +109,10 @@ void ovl_09194_01b05008(TaskCtx5008 *s7) {
 
                 if (g_sym_11e0 == state) {
                     float f = func_001ACED8() - 1.0f;
-                    register s32 idx __asm__("$3") = s6->f2C94;
+                    register s32 idx __asm__("$3") = s6->f2C94; /* DEBT(REG): pin to match ee-gcc register allocation */
                     float c1 = 0.4f;
                     float c2 = 0.2f;
-                    register void *p0 __asm__("$4");
+                    register void *p0 __asm__("$4"); /* DEBT(REG): pin to match ee-gcc register allocation */
                     void *a1;
                     void *a2;
                     void *a3;

@@ -51,7 +51,7 @@ void func_01B02E20(Ctx2E20 *ctx) {
         while (cur != n) {
             Node2E20 *next;
             Node2E20 *p;
-            register void (*fn)(Ctx2E20 *) __asm__("$5");
+            register void (*fn)(Ctx2E20 *) __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
             ctx->node = cur;
             next = cur->next;
             p = *(Node2E20 *volatile *)&ctx->node;

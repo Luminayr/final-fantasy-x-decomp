@@ -7,7 +7,7 @@ extern float D_01B00A00[4];
 extern float D_01B00A90[4];
 extern int D_01B00AA8;
 
-extern void func_00107BE8(int, int);
+extern s32 func_00107BE8(int, int);
 extern void func_0010D720(void);
 extern void func_0010D728(int);
 extern void func_0010DB58(int, float, float, float, int, int, int, int, float);

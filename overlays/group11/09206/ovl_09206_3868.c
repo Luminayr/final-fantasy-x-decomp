@@ -4,7 +4,7 @@
 extern int D_01B0C0B8;
 extern int D_01B0C0BC;
 
-extern void func_0010D380(int, int, int);
+extern s32 func_0010D380(int, int, int);
 extern int func_0010D3A8(int, int, int);
 struct Chr;
 extern int func_01B04BF0(int);

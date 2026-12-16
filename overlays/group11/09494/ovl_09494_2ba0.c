@@ -55,18 +55,18 @@ void func_01B02BA0(void)
     float v20[4];
     Work2BA0 *s0 = D_01B0A310;
     u8 *s2 = D_01B0A228;
-    register float *s5 __asm__("$21");
-    register float *s4 __asm__("$20");
-    register u_long128 _q __asm__("$7");
+    register float *s5 __asm__("$21"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    register float *s4 __asm__("$20"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    register u_long128 _q __asm__("$7"); /* DEBT(REG): pin to match ee-gcc register allocation */
     Ctx2BA0 *ctx;
 
     func_01B06578(s2, s0->unk5F0);
     s5 = s0->vec1C40;
     func_01B037E8(0, v00, 4);
-    __asm__ volatile("" : "+r"(s5));
+    __asm__ volatile("" : "+r"(s5)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     _q = *(u_long128 *)v00;
     *(u_long128 *)s5 = _q;
-    __asm__ volatile("");
+    __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     v00[1] = s0->f1BA4;
     v10[0] = 0.0f;
     v10[1] = s0->f1F10;
@@ -78,10 +78,10 @@ void func_01B02BA0(void)
     v20[3] = 1.0f;
     s4 = s0->vec1C30;
     func_01B06F40(v10, v00, v20);
-    __asm__ volatile("" : "+r"(s4));
+    __asm__ volatile("" : "+r"(s4)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     _q = *(u_long128 *)v00;
     *(u_long128 *)s4 = _q;
-    __asm__ volatile("");
+    __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     s0->vec1BF0[0] = 0.0f;
     s0->vec1BF0[1] = s0->f1F10;
     s0->vec1BF0[2] = 0.0f;

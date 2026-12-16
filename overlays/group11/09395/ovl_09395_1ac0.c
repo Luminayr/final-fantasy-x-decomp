@@ -27,7 +27,7 @@ void func_01B01AC0(void)
     *(s16 *)(D_01B00EA0 + 2) = 0x80;
     s0 = D_01B00EE0;
     a1 = D_01B00ED0;
-    __asm__("" : "+r"(a1) : "r"(s0));
+    __asm__("" : "+r"(a1) : "r"(s0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     func_01B04238(s0, a1, 1000);
     func_01B04540(s0, 0, 0.0f, 0.0f);
 }

@@ -11,5 +11,5 @@ void ovl_09644_0e60(int a0)
     func_01B03C30(0);
     func_01B03B80();
     func_01B00FC8(a0);
-    __asm__("" : : : "memory");
+    __asm__("" : : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
 }

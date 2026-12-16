@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern int func_0029B830(int);
-extern int func_001CDC58(int, int);
+extern void func_001CDC58(int, int);
 extern int func_001CDAF8(int);
 
 extern int D_01B006A0;

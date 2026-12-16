@@ -595,8 +595,7 @@ again:
                     /* DEBT(REG): Reserve $3 for v1 during pair creation. */
                     register u8 *v1 __asm__("$3");
                     u8 *a1;
-                    /* DEBT(REG): Reserve $2 for v0 during pair creation. */
-                    register u8 *v0 __asm__("$2");
+                    u8 *v0;
                     /* DEBT(REG): Pass the message in $4 while its fields are still being filled. */
                     register u8 *a0 __asm__("$4");
                     s32 c336;

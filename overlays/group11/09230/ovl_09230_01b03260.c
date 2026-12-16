@@ -20,7 +20,7 @@ extern void func_01B055B8(void *);
 extern void func_002B4980(void *);
 extern int func_002D02E8(void *, unsigned short, unsigned short, int);
 extern int func_002944B0(void *, u16, u16, int);
-extern void func_00294468(void *, int, int);
+extern int func_00294468(void *, int, int);
 extern void func_01B03208(void *);
 
 static __inline__ void call_f608(void *a) { void *m[1]; m[0] = a; func_01B0F608(m); }

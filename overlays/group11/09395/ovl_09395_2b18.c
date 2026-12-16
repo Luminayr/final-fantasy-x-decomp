@@ -13,7 +13,7 @@ extern HeapCfg *D_01B009D0;
 extern HeapMgr D_01B009D8;
 extern float D_01B00F70[4];
 
-extern void func_00294B70(void *, s32, s32);
+extern int func_00294B70(void *, s32, s32);
 extern void func_002DD0B0(void *, void *);
 extern void func_002DD128(void *);
 extern void func_01B038B8(void *, float);

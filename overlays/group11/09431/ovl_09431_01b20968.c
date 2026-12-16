@@ -52,20 +52,20 @@ void func_01B20968(Arg20968 *arg)
         u8 *vt;
         u32 w0C;
         col = 0x80800000;
-        __asm__("" : "+r"(col) : "r"(n));
+        __asm__("" : "+r"(col) : "r"(n)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         w08 = arg->w08;
-        __asm__("" : "+r"(arg) : "r"(w08), "r"(col));
+        __asm__("" : "+r"(arg) : "r"(w08), "r"(col)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         vt = (u8 *)0x01B20000;
         w0C = arg->w0C;
-        __asm__("" : "+r"(vt) : "r"(w0C));
+        __asm__("" : "+r"(vt) : "r"(w0C)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         vt -= 0x65C0;
-        __asm__("" : "+r"(col) : "r"(vt));
+        __asm__("" : "+r"(col) : "r"(vt)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         col |= 0x8080;
-        __asm__("" : "+r"(vt) : "r"(col));
+        __asm__("" : "+r"(vt) : "r"(col)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         *(void * volatile *)&n->p00 = vt;
         *(volatile u32 *)&node->w24 = col;
         *(volatile u32 *)&node->w1C = w08;
-        __asm__("" : "+r"(w0C) : "m"(node->w1C));
+        __asm__("" : "+r"(w0C) : "m"(node->w1C)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         node->w20 = w0C;
     }
 }

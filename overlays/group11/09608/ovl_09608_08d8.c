@@ -30,7 +30,7 @@ extern u8 *g_ptr_4ae4;
 extern u8 g_buf_a130[];
 extern u8 g_buf_01B39900[];
 
-extern u32 func_001B4E58(s32);
+extern void *func_001B4E58(s32);
 extern s32 func_001B6508(s32);
 
 extern s32 func_01B00F00(s32);

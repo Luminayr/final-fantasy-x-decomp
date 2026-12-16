@@ -112,7 +112,7 @@ void ovl_09140_1818(Arg09140 *arg0)
     {
         float one = 1.0f;
         void *c730 = D_01B00730;
-        register void *c9e0 __asm__("$5") = D_01B009E0;
+        register void *c9e0 __asm__("$5") = D_01B009E0; /* DEBT(REG): pin to match ee-gcc register allocation */
         *(void * volatile *)&a.m0[4] = arg0->sub180;
         {
             void **v0 = a.m0 + 4;

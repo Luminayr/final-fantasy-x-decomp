@@ -11,7 +11,7 @@ extern int D_01B033F4;
 
 extern void *D_00303550;
 
-extern void func_00107BE8(int, int);
+extern s32 func_00107BE8(int, int);
 extern int func_002A7120(int, int, int);
 struct Chr;
 extern int func_002DA610(int, int);

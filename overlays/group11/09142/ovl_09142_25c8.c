@@ -34,7 +34,7 @@ extern float D_01B00B60, D_01B00B64, D_01B00C40;
 extern float D_01B00AC0[4], D_01B00AE0[4], D_01B00B40[4], D_01B00B50[4], D_01B00C00[4], D_01B00C10[4], D_01B00C20[4], D_01B00C30[4];
 extern u8 D_01B00AF0[], D_01B00D58[], D_01B00720[];
 extern u8 *func_001E53D0(int, int *);
-extern void func_00107378(void *, void *);
+extern void *func_00107378(void *, void *);
 extern void func_002DD0B0(void *, void *);
 extern void func_002DCEC8(void *, void *);
 extern void func_002DD998(void *, void *, float);

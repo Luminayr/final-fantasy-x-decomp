@@ -22,7 +22,7 @@ int func_01B04110(void)
     {
         void *p = D_01B00658;
         float v = D_01B00AC0;
-        __asm__("" : : "r"(p), "f"(v) : "memory");
+        __asm__("" : : "r"(p), "f"(v) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         func_00110540(p, v, 0);
     }
     func_01B034F8(D_01B00AC0);

@@ -83,7 +83,7 @@ void ovl_09190_2eb0(Ovl2eb0Args *args)
         sub.b0C = 0;
         sub.p00 = (u8 *)((int)node + i * 0xA0) + 0x20;
         func_01B04AB8(&sub);
-        __asm__("" : "+r"(i));
+        __asm__("" : "+r"(i)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         if (*p == node->p528[i]) {
             node->p520 = (u8 *)node + (i * 0xA0 + 0x20);
         }
