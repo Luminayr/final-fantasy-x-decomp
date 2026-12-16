@@ -6,8 +6,7 @@
 
 static inline void copy_vec(void *dst, void *src)
 {
-    __asm__ volatile("lq $7, 0(%1)" : : "r"(dst), "r"(src) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
+    __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory");
 }
 
 extern u8 D_01B0DC20[];
@@ -30,7 +29,6 @@ void ovl_09295_1130(P8CharacterPath *arg)
     float v30[4];
     s32 i;
     float ang;
-    float f10;
 
     if (arg->remaining >= 19) {
         return;
@@ -75,96 +73,67 @@ void ovl_09295_1130(P8CharacterPath *arg)
         p->endColor.rgba[3] = 0;
     }
 
-    {
-        float f1 = 1.0f;
-        float f2;
-        /* DEBT(REG): Keep the frame count in s5 across allocator calls. */
-        register s32 six __asm__("$21");
-        i = 0;
-        f2 = 2.0f;
-        /* DEBT(ORDER): Keep floating constants live across the burst loop. */
-        __asm__ volatile("" : "+f"(f2));
-        six = 6;
-        do {
-            BounceParticle *p = func_01B061F8();
-            if (p == 0) {
-                return;
-            }
-            f10 = 10.0f;
-            v20[0] = func_002B3DB0(20.0f);
-            v20[1] = 0.0f;
-            v20[2] = func_002B3DB0(5.0f) - f10;
-            copy_vec(v10, v00);
-            func_01B05118(v30, v10, v20);
-            i++;
-            func_01B056A8(&p->animation, func_002B49A0(D_01B0DC20, 9, 1));
-            p->pos.x = v10[0];
-            p->update = 0;
-            p->pos.y = v00[1] - 4.0f;
-            p->pos.z = v10[2];
-            p->pos.w = f1;
-            p->vx = func_002B3DB0(f2);
-            p->vy = -5.0f;
-            p->vz = func_002B3DB0(f2);
-            p->fallSpeed = 0.0f;
-            p->gravity = f1;
-            p->gravityFactor = f2;
-            p->floorY = v00[1];
-            p->angle = func_002B3DB0(3.1415927f);
-            p->angularVelocity = 0.0f;
-            p->scale = (func_002B3DF8(0.4f) + f1) * 0.006f;
-            {
-                /* DEBT(ORDER): Store alpha before the three frame counters. */
-                volatile BounceParticle *fade = p;
-                fade->endColor.rgba[3] = 0;
-                fade->life = six;
-                fade->colorDuration = six;
-                fade->colorFrame = 0;
-            }
-        } while (i < 4);
+    for (i = 0; i < 4; i++) {
+        BounceParticle *p = func_01B061F8();
+        if (p == 0) {
+            return;
+        }
+        v20[0] = func_002B3DB0(20.0f);
+        v20[1] = 0.0f;
+        v20[2] = func_002B3DB0(5.0f) - 10.0f;
+        copy_vec(v10, v00);
+        func_01B05118(v30, v10, v20);
+        func_01B056A8(&p->animation, func_002B49A0(D_01B0DC20, 9, 1));
+        p->pos.x = v10[0];
+        p->update = 0;
+        p->pos.y = v00[1] - 4.0f;
+        p->pos.z = v10[2];
+        p->pos.w = 1.0f;
+        p->vx = func_002B3DB0(2.0f);
+        p->vy = -5.0f;
+        p->vz = func_002B3DB0(2.0f);
+        p->fallSpeed = 0.0f;
+        p->gravity = 1.0f;
+        p->gravityFactor = 2.0f;
+        p->floorY = v00[1];
+        p->angle = func_002B3DB0(3.1415927f);
+        p->angularVelocity = 0.0f;
+        p->scale = (func_002B3DF8(0.4f) + 1.0f) * 0.006f;
+        {
+            volatile BounceParticle *fade = p;
+            fade->endColor.rgba[3] = 0;
+            fade->life = 6;
+            fade->colorDuration = 6;
+            fade->colorFrame = 0;
+        }
+    }
 
-        f1 = 1.0f;
-        /* DEBT(ORDER): Keep floating constants live across the burst loop. */
-        __asm__ volatile("" : "+f"(f1), "+r"(i));
-        i = 0;
-        /* DEBT(ORDER): Keep the loop index live across particle initialization. */
-        six = 6;
-        do {
-            ShapeParticle *p = func_01B05DB0();
-            if (p == 0) {
-                return;
-            }
-            v20[0] = func_002B3DB0(20.0f);
-            v20[1] = 0.0f;
-            v20[2] = func_002B3DB0(5.0f) - f10;
-            copy_vec(v10, v00);
-            func_01B05118(v30, v10, v20);
-            i++;
-            func_01B056A8(&p->animation, func_002B49A0(D_01B0DC20, 9, 2));
-            {
-                /* DEBT(REG): Keep the position load in f1 before the height adjustment. */
-                register float x10 __asm__("$f1") = v10[0];
-                float f4 = 4.0f;
-                /* DEBT(ORDER): Delay the constant until the particle allocation. */
-                __asm__("" : "+f"(f4) : "r"(p));
-                p->position[0] = x10;
-                p->position[1] = v00[1] - f4;
-            }
-            p->position[2] = v10[2];
-            p->position[3] = f1;
-            p->velocity[0] = func_002B3DB0(f2);
-            p->velocity[1] = -2.0f;
-            p->velocity[2] = func_002B3DB0(f2);
-            p->angle = func_002B3DB0(3.1415927f);
-            p->scale = (func_002B3DF8(0.4f) + f1) * 0.05f;
-            {
-                /* DEBT(ORDER): Store alpha before the three frame counters. */
-                volatile ShapeParticle *fade = p;
-                fade->endColor.rgba[3] = 0;
-                fade->life = six;
-                fade->colorDuration = six;
-                fade->colorFrame = 0;
-            }
-        } while (i < 3);
+    for (i = 0; i < 3; i++) {
+        ShapeParticle *p = func_01B05DB0();
+        if (p == 0) {
+            return;
+        }
+        v20[0] = func_002B3DB0(20.0f);
+        v20[1] = 0.0f;
+        v20[2] = func_002B3DB0(5.0f) - 10.0f;
+        copy_vec(v10, v00);
+        func_01B05118(v30, v10, v20);
+        func_01B056A8(&p->animation, func_002B49A0(D_01B0DC20, 9, 2));
+        p->position[0] = v10[0];
+        p->position[1] = v00[1] - 4.0f;
+        p->position[2] = v10[2];
+        p->position[3] = 1.0f;
+        p->velocity[0] = func_002B3DB0(2.0f);
+        p->velocity[1] = -2.0f;
+        p->velocity[2] = func_002B3DB0(2.0f);
+        p->angle = func_002B3DB0(3.1415927f);
+        p->scale = (func_002B3DF8(0.4f) + 1.0f) * 0.05f;
+        {
+            volatile ShapeParticle *fade = p;
+            fade->endColor.rgba[3] = 0;
+            fade->life = 6;
+            fade->colorDuration = 6;
+            fade->colorFrame = 0;
+        }
     }
 }

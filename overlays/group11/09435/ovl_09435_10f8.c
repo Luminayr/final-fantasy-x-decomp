@@ -10,7 +10,6 @@ int func_01B010F8(float *out, float *p1, float *p2, float radius)
     float ab2;
     float ac, bc;
     float disc1, disc2;
-    /* DEBT(FAKE): pin float temporaries for exact register allocation */
     register float x1 __asm__("$f22");
     register float z1 __asm__("$f21");
     float x2;
@@ -75,19 +74,13 @@ int func_01B010F8(float *out, float *p1, float *p2, float radius)
     out[3] = 1.0f;
 
     {
-        float f6 = out[1];
-        register float f2 __asm__("$f2") = p1[0];
-        float f0 = p2[0];
-        register float f3 __asm__("$f3") = x1 - f2;
-        float f5 = p1[2];
-        float f1;
-        f0 = f0 - f2;
-        f1 = p2[2];
-        f0 = f0 * f3;
-        f1 = f1 - f5;
-        if (f0 >= f6) {
-            f0 = z1 - f5;
-            if (f1 * f0 >= f6) {
+        float dx = p2[0] - p1[0];
+        register float rx __asm__("$f3") = x1 - p1[0];
+        float dz = p2[2] - p1[2];
+        float t = dx * rx;
+        if (t >= 0.0f) {
+            t = z1 - p1[2];
+            if (dz * t >= 0.0f) {
                 goto done;
             }
         }

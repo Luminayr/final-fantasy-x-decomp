@@ -19,31 +19,14 @@ void func_01B0A870(AnchorEmitterInit *a)
 
     {
         P6RingNode *ring = &ap->object->ring;
-        u16 capacity = ap->capacity;
-        SpriteAnchor *transform = ap->transform;
-        /* DEBT(REG): Hold the storage pointer in a0 until stride and origin are loaded. */
-        register SpriteParticle *storage __asm__("$4");
-        u16 stride;
-        /* DEBT(REG): Keep the origin in a1 across the ring stores. */
-        register SpriteOrigin *origin __asm__("$5");
-        /* DEBT(ORDER): Load the transform before publishing capacity. */
-        __asm__ volatile("" : "+r"(transform));
-        ring->capacity = capacity;
-        storage = ap->storage;
-        /* DEBT(ORDER): Load storage before the stride and origin. */
-        __asm__ volatile("" : "+r"(storage));
-        stride = ap->stride;
-        origin = ap->origin;
-        ring->storage = (u8 *)storage;
-        ring->stride = stride;
-        ring->writeIndex = 0;
-        /* DEBT(ORDER): Reset the write index before storing the anchors. */
-        __asm__ volatile("");
-        o->origin = origin;
-        o->transform = transform;
-        o->age = 0.0f;
-        ring->usedCount = 0;
-        /* DEBT(ORDER): Reset the read index before the count. */
+        ring->capacity = ap->capacity;
+        ring->storage = (u8 *)ap->storage;
+        ring->stride = ap->stride;
         ring->readIndex = 0;
+        ring->usedCount = 0;
+        ring->writeIndex = 0;
+        o->origin = ap->origin;
+        o->transform = ap->transform;
+        o->age = 0.0f;
     }
 }

@@ -71,33 +71,29 @@ void ovl_09209_01b021a8(void)
 
     func_01B04D28(-1, v0, 0);
     {
-        register float *p9e0 __asm__("$20") = w->f9E0;
-        register u8 *p9c0 __asm__("$22") = w->f9C0;
-        register float *pv1 __asm__("$18") = v1;
-        register u8 *p9d0 __asm__("$19") = w->f9D0;
-        register u8 *p980 __asm__("$16") = w->f980;
-        float *p9f0 = w->f9F0;
-
         __asm__ volatile("lq       $7, 0(%1)\n"
                          "sq       $7, 0(%0)"
                          :
-                         : "r"(p9e0), "r"(v0)
+                         : "r"(w->f9E0), "r"(v0)
                          : "$7", "memory");
         v1[0] = 0.0f;
         v1[1] = func_01B04C00(-1);
         v1[2] = 0.0f;
         v1[3] = 0.0f;
         __asm__ volatile("lq       $7, 0(%1)\n"
-                         "sq       $7, 0(%0)\n"
-                         "lq       $7, 0(%3)\n"
-                         "sq       $7, 0(%2)"
+                         "sq       $7, 0(%0)"
                          :
-                         : "r"(p9c0), "r"(pv1), "r"(p9d0), "r"(v0)
+                         : "r"(w->f9C0), "r"(v1)
                          : "$7", "memory");
-        func_01B05F98(-1, p980);
-        func_01B06518(-1, p980, pv1);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(w->f9D0), "r"(v0)
+                         : "$7", "memory");
+        func_01B05F98(-1, w->f980);
+        func_01B06518(-1, w->f980, v1);
         func_01B05968(-1, 0);
-        ret = func_01B05458(p9f0);
+        ret = func_01B05458(w->f9F0);
     }
     if (s7 == 0x018B0046) {
         w->f9F0[1] = w->f9E0[1];
