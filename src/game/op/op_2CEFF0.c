@@ -189,23 +189,18 @@ void func_002CF388(u8 *addr, int n_, int tbp_, int flag)
         __asm__ volatile("" : "+r"(p));
         func_002DA610(0, 0);
         {
-            u64 c_e;
-            /* DEBT(REG): Keep the tag in a0 for the packet store. */
-            register u64 c_tag __asm__("$4");
             int i;
-            c_e = 0xE;
             if (n > 0) {
                 i = n;
-                c_tag = 0x1000000000008001;
                 do {
                     u_long128 q;
                     __asm__ volatile("sq $0, 0(%0)" : : "r"(p) : "memory");
                     k = 0x10000003;
                     p->count.tag = k;
                     q = buf[1].ul128;
-                    p->gif.tag = c_tag;
+                    p->gif.tag = 0x1000000000008001ULL;
                     p->buffer.quad = q;
-                    p->gif.registers = c_e;
+                    p->gif.registers = 0xE;
                     p->buffer.bitblt.destination = tbp;
                     q = buf[5].ul128;
                     p->image.ul128 = q;
