@@ -19,7 +19,7 @@ typedef struct Work64E8 {
     int f154;       /* 0x154 */
 } Work64E8;
 
-extern void Sg_AccSetAlpha(int, int);
+extern int Sg_AccSetAlpha(int, int);
 extern void MsSetScreenInfo(int, int, int);
 extern int MsCameraFree(int id);
 extern void MsCameraSetRect(int h, int which, void *v);
@@ -42,11 +42,8 @@ loop:
         break;
     case 10000:
         Sg_AccSetAlpha(0, 30);
-        {
-            register int st __asm__("$3") = s0->state;
-            s0->timer = 40;
-            s0->state = st + 1;
-        }
+        s0->timer = 40;
+        s0->state++;
     case 10001:
         if (s0->timer <= 0) {
             void *arg[1];

@@ -35,7 +35,7 @@ extern const P8MotCmd D_01B004A0[];
 
 extern void func_01B04208(void *, void *, void *, s32);
 extern void func_01B02008(void *);
-extern void func_01B042E0(void *, void *, s32, s32, s32, void *, float);
+extern P8PObj *func_01B042E0(void *, void *, s32, s32, s32, void *, float);
 extern float func_01B01898(s32);
 extern void func_01B06768(P8CharacterPath *, s32, float *, s32, float, float, float);
 extern void func_01B033A8(s32, P8Motion *, const P8MotCmd *);
@@ -77,8 +77,7 @@ s32 ovl_09295_0940(void)
     func_01B02008(v00);
     {
         P8PObj *e0 = &D_01B08520;
-        /* DEBT(REG): Keep dst in $3 to avoid an extra move. */
-        register float *dst __asm__("$3");
+        float *dst;
         func_01B042E0(mgr, e0, 1, 0x1D, 0, 0, 0.5f);
         dst = e0->trans.f;
         __asm__ volatile("lq       $7, 0(%1)\n"

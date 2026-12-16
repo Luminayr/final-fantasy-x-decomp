@@ -47,7 +47,7 @@ extern void func_01B03ED0(void);
 float func_002B3DB0(float);
 void func_01B03828(void *, void *, void *, int);
 void func_01B00FE0(int, void *, int);
-void func_01B03900(void *, void *, int, int, float, int, void *);
+void *func_01B03900(void *, void *, int, int, float, int, void *);
 int func_01B00D90(int);
 void func_01B04630(void *, void *, void *);
 void func_01B04738(void *, void *, void *);
@@ -80,8 +80,7 @@ int func_01B00820(void)
         func_01B03900(mgr, ctx, 0, D_01B00388[i], 0.15f, 0,
                       (i == 3) ? func_01B03EC0 : func_01B03ED0);
         {
-            /* DEBT(REG): Keep vp in $3 to match the original register allocation. */
-            register Vec4 *vp __asm__("$3") = &ctx->pos;
+            Vec4 *vp = &ctx->pos;
             __asm__ volatile("lq       $7, 0(%1)\n"
                              "sq       $7, 0(%0)"
                              :

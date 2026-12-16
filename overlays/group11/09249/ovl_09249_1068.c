@@ -33,7 +33,7 @@ extern const P8MotCmd D_01B00560[];
 extern u8 D_01B0BA10[];
 
 extern s32 func_01B02D00(s32);
-extern void func_00110648(s32, s32);
+extern s32 func_00110648(s32, s32);
 extern float func_01B015D0(s32);
 extern void func_01B016F8(s32, void *, s32);
 extern void func_01B02968(s32, void *);
@@ -57,8 +57,7 @@ void ovl_09249_1068(void)
     s0->wC4 = id;
     func_00110648(id, 0);
     {
-        /* DEBT(REG): Keep next in $3 while advancing the index. */
-        register s32 next __asm__("$3") = s0->w04;
+        s32 next = s0->w04;
         s1->w3D0 = 0;
         s0->w04 = next + 1;
     }

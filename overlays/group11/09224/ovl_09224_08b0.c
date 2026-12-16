@@ -69,10 +69,10 @@ s32 ovl_09224_08b0(void)
 
     w = &D_01B05D50;
     {
-        /* DEBT(REG): Keep pos in $21 to avoid an extra move. */
-        register P9Vec *pos __asm__("$21") = &w->pos;
-        __asm__ volatile("lq $7, 0(%1)" : : "r"(pos), "r"(&s0->trans.f) : "$7", "memory");
-        __asm__ volatile("sq $7, 0(%0)" : : "r"(pos) : "memory");
+        P9Vec *pos = &w->pos;
+        __asm__ volatile("lq $7, 0(%1)\n"
+                         "sq $7, 0(%0)"
+                         : : "r"(pos), "r"(&s0->trans.f) : "$7", "memory");
         __asm__ volatile("lq $7, 0(%1)" : : "r"(&w->target), "r"(&v10) : "$7", "memory");
         __asm__ volatile("sq $7, 0(%0)" : : "r"(&w->target) : "memory");
         w->flags = 1;

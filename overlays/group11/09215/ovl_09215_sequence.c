@@ -57,8 +57,6 @@ void ovl_09215_sequence(void)
 {
     Sequence *state = &D_01B06108;
     int index, frames;
-    /* DEBT(REG): Transfer the VU distance through a3 before mtc1. */
-    register int bits __asm__("$7");
     float delta[4] __attribute__((aligned(16)));
     float distance;
     Effect *effect;
@@ -137,11 +135,10 @@ void ovl_09215_sequence(void)
             "vsqrt Q, $vf1x\n\t"
             "vwaitq\n\t"
             "vaddq.x $vf1, $vf0, Q\n\t"
-            "qmfc2 %0, $vf1"
-            : "=&r"(bits)
-            : "r"(delta) : "memory");
-        /* DEBT(FAKE): Handwritten template uses mtc1 to control the emitted instructions. */
-        __asm__ volatile("mtc1 %1, %0" : "=f"(distance) : "r"(bits));
+            "qmfc2 $7, $vf1\n\t"
+            "mtc1 $7, %0"
+            : "=f"(distance)
+            : "r"(delta) : "$7", "memory");
         frames = (int)(distance / 6.0f);
         if (frames >= 2)
             frames--;
