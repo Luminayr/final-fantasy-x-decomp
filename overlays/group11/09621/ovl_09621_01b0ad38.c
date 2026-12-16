@@ -76,34 +76,35 @@ void func_01B0AD38(Ovl9621Ctx *ctx) {
 
         if (n->flags & 1) {
             float *v30;
-            register float *vD0 __asm__("$3");
-            register float *v60 __asm__("$2");
+            float *vD0;
+            float *v60;
             v20 = n->v20;
             v30 = n->v30;
             vD0 = n->vD0;
             v50 = n->v50;
             v60 = n->v60;
-            __asm__ volatile("" : "+r"(v20), "+r"(v30), "+r"(vD0), "+r"(v50), "+r"(v60));
-            __asm__ volatile("lqc2 $vf31, 0x0(%0)" : : "r"(v20) : "memory");
-            __asm__ volatile("lqc2 $vf30, 0x0(%0)" : : "r"(v30) : "memory");
-            __asm__ volatile("lqc2 $vf29, 0x0(%0)" : : "r"(vD0) : "memory");
-            __asm__ volatile("vsub.xyzw $vf30, $vf30, $vf31");
-            __asm__ volatile("vmulx.xyzw $vf30, $vf30, $vf29x");
-            __asm__ volatile("vadd.xyzw $vf31, $vf31, $vf30");
-            __asm__ volatile("sqc2 $vf31, 0x0(%0)" : : "r"(v20) : "memory");
-
-            __asm__ volatile("lqc2 $vf31, 0x0(%0)" : : "r"(v50) : "memory");
-            __asm__ volatile("lqc2 $vf30, 0x0(%0)" : : "r"(v60) : "memory");
-            __asm__ volatile("vsub.xyzw $vf30, $vf30, $vf31");
-            __asm__ volatile("vmulx.xyzw $vf30, $vf30, $vf29x");
-            __asm__ volatile("vadd.xyzw $vf31, $vf31, $vf30");
-            __asm__ volatile("sqc2 $vf31, 0x0(%0)" : : "r"(v50) : "memory");
-
-            __asm__ volatile("vsuby.w $vf31, $vf0, $vf29y");
-            __asm__ volatile("vmulw.x $vf31, $vf29, $vf31w");
-            __asm__ volatile("vaddx.y $vf29, $vf29, $vf31x");
-            __asm__ volatile("sqc2 $vf29, 0x0(%0)" : : "r"(vD0) : "memory");
-            __asm__ volatile("nop");
+            __asm__ volatile(
+                "lqc2 $vf31, 0x0(%0)\n"
+                "lqc2 $vf30, 0x0(%1)\n"
+                "lqc2 $vf29, 0x0(%2)\n"
+                "vsub.xyzw $vf30, $vf30, $vf31\n"
+                "vmulx.xyzw $vf30, $vf30, $vf29x\n"
+                "vadd.xyzw $vf31, $vf31, $vf30\n"
+                "sqc2 $vf31, 0x0(%0)\n"
+                "lqc2 $vf31, 0x0(%3)\n"
+                "lqc2 $vf30, 0x0(%4)\n"
+                "vsub.xyzw $vf30, $vf30, $vf31\n"
+                "vmulx.xyzw $vf30, $vf30, $vf29x\n"
+                "vadd.xyzw $vf31, $vf31, $vf30\n"
+                "sqc2 $vf31, 0x0(%3)\n"
+                "vsuby.w $vf31, $vf0, $vf29y\n"
+                "vmulw.x $vf31, $vf29, $vf31w\n"
+                "vaddx.y $vf29, $vf29, $vf31x\n"
+                "sqc2 $vf29, 0x0(%2)\n"
+                "nop"
+                :
+                : "r"(v20), "r"(v30), "r"(vD0), "r"(v50), "r"(v60)
+                : "memory");
         } else {
             n->vD0[1] += n->vD0[0];
             if (n->vD0[1] >= 1.0f) {
@@ -114,37 +115,39 @@ void func_01B0AD38(Ovl9621Ctx *ctx) {
                 v30 = n->v30;
                 v50 = n->v50;
                 v60 = n->v60;
-                __asm__ volatile("" : "+r"(v20), "+r"(v30), "+r"(v50), "+r"(v60));
-                __asm__ volatile("lqc2 $vf31, 0x0(%0)" : : "r"(v30) : "memory");
-                __asm__ volatile("lqc2 $vf30, 0x0(%0)" : : "r"(v60) : "memory");
-                __asm__ volatile("sqc2 $vf31, 0x0(%0)" : : "r"(v20) : "memory");
-                __asm__ volatile("sqc2 $vf30, 0x0(%0)" : : "r"(v50) : "memory");
-                __asm__ volatile("nop");
+                __asm__ volatile(
+                    "lqc2 $vf31, 0x0(%1)\n"
+                    "lqc2 $vf30, 0x0(%3)\n"
+                    "sqc2 $vf31, 0x0(%0)\n"
+                    "sqc2 $vf30, 0x0(%2)\n"
+                    "nop"
+                    :
+                    : "r"(v20), "r"(v30), "r"(v50), "r"(v60)
+                    : "memory");
             } else {
                 float *v40;
-                register float *vD0 __asm__("$3");
-                register float *v70 __asm__("$2");
+                float *vD0;
+                float *v70;
                 v20 = n->v20;
                 v40 = n->v40;
                 vD0 = n->vD0;
                 v50 = n->v50;
                 v70 = n->v70;
-                __asm__ volatile("" : "+r"(v20), "+r"(v40), "+r"(vD0), "+r"(v50), "+r"(v70));
-                __asm__ volatile("lqc2 $vf31, 0x0(%0)" : : "r"(v20) : "memory");
-                __asm__ volatile("lqc2 $vf30, 0x0(%0)" : : "r"(v40) : "memory");
-                __asm__ volatile("lqc2 $vf29, 0x0(%0)" : : "r"(vD0) : "memory");
-                __asm__ volatile("vmulx.xyzw $vf30, $vf30, $vf29x");
-                __asm__ volatile("vadd.xyzw $vf31, $vf31, $vf30");
-                __asm__ volatile("sqc2 $vf31, 0x0(%0)" : : "r"(v20) : "memory");
-
-                __asm__ volatile("lqc2     $vf31, 0x0(%0)\n"
-                                 "lqc2     $vf30, 0x0(%1)\n"
-                                 "vmulx.xyzw $vf30, $vf30, $vf29x\n"
-                                 "vadd.xyzw $vf31, $vf31, $vf30\n"
-                                 "sqc2     $vf31, 0x0(%0)"
-                                 :
-                                 : "r"(v50), "r"(v70)
-                                 : "memory");
+                __asm__ volatile(
+                    "lqc2 $vf31, 0x0(%0)\n"
+                    "lqc2 $vf30, 0x0(%1)\n"
+                    "lqc2 $vf29, 0x0(%2)\n"
+                    "vmulx.xyzw $vf30, $vf30, $vf29x\n"
+                    "vadd.xyzw $vf31, $vf31, $vf30\n"
+                    "sqc2 $vf31, 0x0(%0)\n"
+                    "lqc2 $vf31, 0x0(%3)\n"
+                    "lqc2 $vf30, 0x0(%4)\n"
+                    "vmulx.xyzw $vf30, $vf30, $vf29x\n"
+                    "vadd.xyzw $vf31, $vf31, $vf30\n"
+                    "sqc2 $vf31, 0x0(%3)"
+                    :
+                    : "r"(v20), "r"(v40), "r"(vD0), "r"(v50), "r"(v70)
+                    : "memory");
             }
         }
 

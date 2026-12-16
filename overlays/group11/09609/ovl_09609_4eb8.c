@@ -75,7 +75,7 @@ void func_01B04F38(BounceFlight *arg0, float *arg1) {
 }
 
 void func_01B05058(P8Task *arg0) {
-    register float t __asm__("$f4");
+    float t;
     P9Vec prev;
     BounceFlight *obj;
     FlightScene *s;
@@ -113,10 +113,7 @@ void func_01B05058(P8Task *arg0) {
 
     floorY = s->origin.v.y - 2.0f;
     if (obj->position.y >= floorY) {
-        /* DEBT(REG): Transfer the VU length through a3 before mtc1. */
-        register u32 lenBits __asm__("$7");
-        /* DEBT(REG): Receive the speed in f3 before normalizing the rebound. */
-        register float len __asm__("$f3");
+        float len;
 
         obj->motion.rebound.y = obj->velocity.y * -0.75f;
         obj->motion.rebound.x = obj->velocity.x * 0.95f;
@@ -150,8 +147,8 @@ void func_01B05058(P8Task *arg0) {
                          : "$7", "memory");
 
         if (obj->motion.rebound.y > 0.0f) {
-            /* DEBT(REG): Keep the floor intersection fraction in f4 for both axes. */
-            t = (obj->position.y - floorY) / (obj->position.y - prev.y);
+            t = obj->position.y - floorY;
+            t /= (obj->position.y - prev.y);
             obj->position.x = prev.x + (obj->position.x - prev.x) * t;
             obj->position.z = prev.z + (obj->position.z - prev.z) * t;
         }
@@ -164,20 +161,15 @@ void func_01B05058(P8Task *arg0) {
                          "vsqrt    Q, $vf1x\n"
                          "vwaitq\n"
                          "vaddq.x  $vf1, $vf0, Q\n"
-                         "qmfc2    %0, $vf1"
-                         : "=r"(lenBits)
+                         "qmfc2    $7, $vf1\n"
+                         "mtc1     $7, %0"
+                         : "=f"(len)
                          : "r"(vel)
-                         : "memory");
-        __asm__ volatile("mtc1 %1, %0" : "=f"(len) : "r"(lenBits));
+                         : "$7", "memory");
 
-        {
-            /* DEBT(REG): Load the previous speed into f2 before division. */
-            register float w __asm__("$f2") = obj->motion.rebound.w;
-            /* DEBT(REG): Keep the speed ratio in f4 during angular damping. */
-            t = len / w;
-            obj->angularVelocity.x *= t;
-            obj->angularVelocity.y *= t;
-        }
+        t = len / obj->motion.rebound.w;
+        obj->angularVelocity.x *= t;
+        obj->angularVelocity.y *= t;
     }
 
     {
@@ -324,10 +316,6 @@ void func_01B05530(P8Task *arg0) {
             func_01B07AF8(-1, 0xB, v260);
             arg0->top->fn = func_01B053A0;
         } else {
-            /* DEBT(REG): Preserve the random rotation in f3 through the clamp. */
-            register float rz __asm__("$f3");
-            /* DEBT(REG): Transfer the VU length through a3 before mtc1. */
-            register u32 lenBits __asm__("$7");
             float len;
 
             __asm__ volatile("lq       $7, 0(%1)\n"
@@ -348,15 +336,11 @@ void func_01B05530(P8Task *arg0) {
 
             pos.x = func_002B3DB0(1.0f);
             pos.y = -(func_002B3DB0(1.0f) + 3.0f);
-            rz = func_002B3DB0(0.2f) + 0.1f;
-            if (rz < 0.05f && rz > -0.05f) {
-                rz = 0.1f;
+            t = func_002B3DB0(0.2f) + 0.1f;
+            if (t < 0.05f && t > -0.05f) {
+                t = 0.1f;
             }
-            {
-                /* DEBT(REG): Keep the scaled Z coordinate in f0 until the vector store. */
-                register float pz __asm__("$f0") = rz * 10.0f;
-                pos.z = -pz;
-            }
+            pos.z = -(t * 10.0f);
             pos.w = 1.0f;
             func_01B0AEC8(v280, &obj->velocity, &pos);
             func_01B0ADC0(&rot, &zero, &pos);
@@ -385,11 +369,11 @@ void func_01B05530(P8Task *arg0) {
                              "vsqrt    Q, $vf1x\n"
                              "vwaitq\n"
                              "vaddq.x  $vf1, $vf0, Q\n"
-                             "qmfc2    %0, $vf1"
-                             : "=r"(lenBits)
+                             "qmfc2    $7, $vf1\n"
+                             "mtc1     $7, %0"
+                             : "=f"(len)
                              : "r"(&obj->velocity)
-                             : "memory");
-            __asm__ volatile("mtc1 %1, %0" : "=f"(len) : "r"(lenBits));
+                             : "$7", "memory");
             obj->motion.rebound.w = len;
 
             obj->angularVelocity.x = (func_002B3DB0(0.1f) + 0.05f) * 3.1415927f;

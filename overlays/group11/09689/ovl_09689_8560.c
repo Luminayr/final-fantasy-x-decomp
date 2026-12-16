@@ -74,12 +74,11 @@ void func_01B08560(u8 *a0, void *a1) {
             __asm__("" : "+r"(e) : "f"(f20));
             *(float *)(a0 + 0x1C4) = f20;
             e += 0x7A0;
-            __asm__("" : "+f"(f0) : "r"(e));
+            __asm__("" : "+r"(q), "+f"(f0) : "r"(e), "m"(*(float *)(a0 + 0x1C4)));
             *(float *)(a0 + 0x1CC) = f0;
-            __asm__("" : "+r"(q) : "m"(*(float *)(a0 + 0x1CC)));
             {
                 Args6 *a0q = q;
-                __asm__("" : "+r"(q) : "r"(a0q));
+                __asm__("" : "+r"(q) : "r"(a0q), "m"(*(float *)(a0 + 0x1CC)));
                 q->b = D_01B009F8;
                 q->c = c;
                 arg.u.q.d = s3;
