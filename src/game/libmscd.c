@@ -222,14 +222,10 @@ void func_00162CD8(u8 v) {
     D_0030DE25 = v;
 }
 
-extern char _cd_file_name[] __asm__("D_0056BB20");
-
 void func_00162CE8(void) {
-    HddInstallEntry **p = &D_00595F6C; /* DEBT(FAKE): local pointer so gcc keeps %hi(D_00595F6C) in s0 across the call */
-
     D_0030DE30 = 0;
-    *p = user_malloc(512 * sizeof(HddInstallEntry), 10, _cd_file_name, 0x203);
-    func_002EF0D0(*p, 0, 512 * sizeof(HddInstallEntry));
+    D_00595F6C = user_malloc(512 * sizeof(HddInstallEntry), 10, D_0056BB20, 0x203);
+    func_002EF0D0(D_00595F6C, 0, 512 * sizeof(HddInstallEntry));
 }
 
 void func_00162D38(void) {
