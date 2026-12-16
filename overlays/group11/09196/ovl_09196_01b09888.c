@@ -76,7 +76,7 @@ void func_001B6B40(s32, void *);
 int func_001B6E48(s32, float *);
 void func_001B72F0(s32, void *);
 void func_001D9F08(s32);
-void func_00294468(void *, s32, s32);
+s32 func_00294468(void *, s32, s32);
 int func_002944B0(struct Oef2Hdr *, u16, u16, int);
 void func_002B4980(struct Oef2Hdr *);
 struct Oef2Hdr;
@@ -105,20 +105,6 @@ DEF_CALL2(func_01B11270)
 DEF_CALL4(func_01B11740)
 DEF_CALL4(func_01B12258)
 DEF_CALL2(func_01B13678)
-static __inline__ void call_func_01B11270_store(void *a, void *b, s32 *dst, s32 val)
-{
-    void *m[2];
-    /* DEBT(ORDER): materialize the first argument before writing slot 1 */
-    __asm__("" : "=r"(val), "=m"(m[1]) : "0"(val), "r"(a));
-    m[1] = b;
-    /* DEBT(ORDER): write slot 1 before slot 0 and free a0 for the call */
-    __asm__("" : "=r"(val), "=m"(m[0]) : "0"(val), "m"(m[1]) : "$4");
-    m[0] = a;
-    /* DEBT(ORDER): finish the message before updating the destination */
-    __asm__("" : "+r"(val) : "m"(m[0]));
-    *dst = val;
-    func_01B11270(m);
-}
 
 static __inline__ void call_func_01B14AC8_a(void *a, void *b, void *c, void *d, void *e, void *f)
 {
@@ -132,22 +118,6 @@ static __inline__ void call_func_01B14AC8_a(void *a, void *b, void *c, void *d, 
     m[3] = d;
     m[5] = f;
     func_01B14AC8(m);
-}
-
-static __inline__ void call_func_01B14AC8_c(void *a, void *b, void *c, void *d, void *e, void *f)
-{
-    void *m[6];
-    /* DEBT(REG): form the stack message address in a0 */
-    register void **a0_sp __asm__("$4") = m;
-    /* DEBT(ORDER): form the stack argument before filling the message */
-    __asm__("" : "+r"(a0_sp));
-    m[3] = d;
-    m[4] = e;
-    m[0] = a;
-    m[1] = b;
-    m[2] = c;
-    m[5] = f;
-    func_01B14AC8(a0_sp);
 }
 
 DEF_CALL6(func_01B14AC8)
@@ -168,11 +138,7 @@ s32 func_01B09888(void)
     func_00294468(func_002B49A0(D_01B00734, 6, 6), 0, 2);
     func_00294468(func_002B49A0(D_01B00734, 6, 7), 1, 2);
 
-    {
-        /* DEBT(REG): stage the node address in v1 before building the message */
-        register void *v1 __asm__("$3") = D_01B00B00;
-        call_func_01B18650(v1);
-    }
+    call_func_01B18650(D_01B00B00);
     call_func_01B18650(D_01B00B18);
 
     call_func_01B0C9E8(&D_01B00B30, 0);
@@ -216,22 +182,17 @@ s32 func_01B09888(void)
 
     call_func_01B13678(&D_01B01CD0, &D_01B00B30);
     {
+        s32 x = D_01B02480.v20.w[0];
         s32 y = D_01B02480.v20.w[1];
         s32 z = D_01B02480.v20.w[2];
-        /* DEBT(REG): use v1 for the middle store of the Y/X/Z copy */
-        register s32 x __asm__("$3");
-        /* DEBT(ORDER): load Y and Z before X */
-        __asm__("" : "+r"(y), "+r"(z));
-        x = D_01B02480.v20.w[0];
-        /* DEBT(ORDER): finish loading the vector before storing Y */
-        __asm__("" : "+r"(y), "+r"(z) : "r"(x));
-        D_01B01CD0.v20.w[1] = y;
         D_01B01CD0.v20.w[0] = x;
+        D_01B01CD0.v20.w[1] = y;
         D_01B01CD0.v20.w[2] = z;
     }
-    call_func_01B14AC8_c(D_01B01D60, &D_01B00B30, D_01B008F0, &D_01B00E10, &D_01B01CD0, D_01B00890);
+    call_func_01B14AC8(D_01B01D60, &D_01B00B30, D_01B008F0, &D_01B00E10, &D_01B01CD0, D_01B00890);
 
-    call_func_01B11270_store(&D_01B02690, &D_01B00B30, &D_01B02650, func_001B4E58(D_01B00750));
+    D_01B02650 = func_001B4E58(D_01B00750);
+    call_func_01B11270(&D_01B02690, &D_01B00B30);
     D_01B02690.v20.f[3] = 1.0f;
     D_01B02690.v20.w[0] = 0;
     D_01B02690.v20.w[1] = 0;

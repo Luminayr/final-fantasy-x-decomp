@@ -76,7 +76,6 @@ retry:
             register void *s0908 __asm__("$4");
             register void *sub30 __asm__("$6");
             register void *s1cb0 __asm__("$5");
-            register void **a0r __asm__("$4");
             __asm__ volatile("" : "+r"(ptr), "+r"(sub210));
             s0908 = g_sym_0908;
             p0 = u.m0;
@@ -84,17 +83,12 @@ retry:
             u.m0[0] = sub210;
             sub30 = o->sub30;
             p0[1] = s0908;
-            __asm__ volatile("" : : "m"(p0[1]));
             s1cb0 = g_sym_1cb0;
-            __asm__ volatile("" : "+r"(s1cb0));
-            *(void * volatile *)&u.m0[2] = sub30;
-            *(void * volatile *)&u.m0[3] = ptr;
-            __asm__ volatile("" : : "m"(u.m0[3]));
-            a0r = p0;
-            __asm__ volatile("" : "+r"(a0r));
+            u.m0[2] = sub30;
+            u.m0[3] = ptr;
             p0[4] = s1cb0;
             u.m0[5] = 0;
-            func_01B0F910(a0r);
+            func_01B0F910(p0);
             o->state++;
             o->timer = o->w20 + 30;
         }

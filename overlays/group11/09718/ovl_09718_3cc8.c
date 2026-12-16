@@ -155,32 +155,17 @@ void ovl_09718_3cc8(Work9718 *w, P5Chr *target, float scale)
         p[1] = p8c8;
         fn_ovl_9730(p);
 
-        {
-            float f1 = 1.0f;
-            void *p670;
-            /* DEBT(REG): Keep p6a0 in $3 to match the original register allocation. */
-            register void *p6a0 __asm__("$3");
-            p670 = g_ovl_dat_670;
-            *(volatile float *)&w->scale2A0.w = scale;
-            *(volatile float *)&w->scale2A0.z = f1;
-            p6a0 = g_ovl_dat_6a0;
-            /* DEBT(ORDER): Keep p6a0, p670 live at this point to preserve instruction scheduling. */
-            __asm__("" : "+r"(p6a0) : "r"(p670));
-            *(void *volatile *)&p[1] = p8c8;
-            {
-                void **a0_ = p;
-                /* DEBT(ORDER): Keep a0_, p6a0 live at this point to preserve instruction scheduling. */
-                __asm__("" : "+r"(a0_) : "r"(p6a0) : "memory");
-                *(void *volatile *)&p[2] = p6a0;
-                *(void *volatile *)&p[4] = p670;
-                *(void *volatile *)&p[5] = sub280;
-                *(volatile float *)&w->scale2A0.x = f1;
-                w->scale2A0.y = f1;
-                *(void *volatile *)&p[0] = sub2E0;
-                p[3] = sub220;
-                fn_ovl_a8b8(a0_);
-            }
-        }
+        w->scale2A0.x = 1.0f;
+        w->scale2A0.y = 1.0f;
+        w->scale2A0.z = 1.0f;
+        w->scale2A0.w = scale;
+        p[0] = sub2E0;
+        p[1] = p8c8;
+        p[2] = g_ovl_dat_6a0;
+        p[3] = sub220;
+        p[4] = g_ovl_dat_670;
+        p[5] = sub280;
+        fn_ovl_a8b8(p);
 
         p[0] = w->sub20;
         p[1] = g_ovl_dat_8e8;
