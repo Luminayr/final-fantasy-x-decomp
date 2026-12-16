@@ -679,13 +679,12 @@ int MsAtelRequestMagicCamera(int a, int b, int c, int d, int e, int f, int g, Ac
 }
 
 s32 MsGetVoiceEventFlag(void) {
-    register s32 var_2 __asm__("$2"); /* DEBT(REG): share v0 between the disabled default and the voice flag result. */
-
-    var_2 = 0;
     if (D_003172F0.sceneBanks[1].scene->flags != 0) {
-        var_2 = D_003172F0.f20FE == 0;
+        if (D_003172F0.f20FE == 0) {
+            return 1;
+        }
     }
-    return var_2;
+    return 0;
 }
 
 extern u8 D_00317305;

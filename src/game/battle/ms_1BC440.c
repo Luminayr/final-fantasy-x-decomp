@@ -194,71 +194,24 @@ void MsDebugFullCommand(void) {
 }
 
 void func_001BCE30(void) {
-    register int dummy_a1 __asm__("$5");
-    int i = 0;
-    SaveData *s = &D_003194D0;
-    register int c99 __asm__("$11") = 99;
-    u8 *b_arr = s->itemCounts;
-    register u16 *h_arr __asm__("$24") = s->itemIds;
-    register SaveData *s2 __asm__("$15") = s;
-    register int j __asm__("$6");
-    register int next_i __asm__("$10");
-
-    do {
-        u32 h0 = s->itemIds[0];
-        register int id __asm__("$8") = 0x2000 + i;
-        if (h0 == (u32)id) {
-            s->itemCounts[0] = c99;
-            next_i = i + 1;
-        } else {
-            u16 *h_arr2;
-            j = 0;
-            next_i = i + 1;
-            __asm__("" : "+r"(next_i), "+r"(j), "+r"(s2));
-            j++;
-            h_arr2 = s2->itemIds;
-            {
-inner_loop:
-                {
-                    register int tmp __asm__("$2") = j << 1;
-                    register int off __asm__("$7");
-                    register int cond __asm__("$2");
-                    register u16 *p __asm__("$3");
-                    u32 val;
-                    __asm__("" : "+r"(i), "+r"(s), "+r"(c99), "+r"(tmp) : "r"(dummy_a1));
-                    off = tmp;
-                    __asm__("" : "+r"(h_arr2), "+r"(off));
-                    cond = (j < 0x70);
-                    if (!cond) {
-                        goto after_inner;
-                    }
-                    p = (u16 *)((u8 *)off + (u32)h_arr2);
-                    __asm__("" : "+r"(p));
-                    val = *p;
-                    if (val != (u32)id) {
-                        goto inner_cont;
-                    }
-                }
-                {
-                    register u8 *q __asm__("$2") = (u8 *)j + (u32)b_arr;
-                    __asm__("" : "+r"(q));
-                    *q = c99;
-                    goto after_inner;
-                }
-inner_cont:
-                j++;
-                goto inner_loop;
+    int i, j;
+    for (i = 0; i < 0x70; i++) {
+        int empty = -1;
+        for (j = 0; j < 0x70; j++) {
+            if (D_003194D0.itemIds[j] == 0x2000 + i) {
+                D_003194D0.itemCounts[j] = 99;
+                break;
+            }
+            if (D_003194D0.itemIds[j] == 0xFF && empty < 0) {
+                empty = j;
             }
         }
-after_inner:
-        if (i >= 0) {
-            u8 *bp = (u8 *)i + (u32)b_arr;
-            u16 *hp = (u16 *)((u8 *)(i << 1) + (u32)h_arr);
-            *hp = id;
-            *bp = c99;
+        empty = i;
+        if (empty >= 0) {
+            D_003194D0.itemIds[empty] = 0x2000 + i;
+            D_003194D0.itemCounts[empty] = 99;
         }
-        i = next_i;
-    } while (i < 0x70);
+    }
 }
 
 void func_001BCED0(void) {

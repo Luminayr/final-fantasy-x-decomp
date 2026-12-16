@@ -1,4 +1,8 @@
 /* tu_263 0x237888-0x23a450: low; ~Tk (config/tu_map.tsv) */
+#define TkMenuCtrlSelFileWindow _hdr_TkMenuCtrlSelFileWindow
+#define TkMenuRestartSelFileWindow _hdr_TkMenuRestartSelFileWindow
+#define SndSepPlaySimple _hdr_SndSepPlaySimple
+#define TODapsPrintf _hdr_TODapsPrintf
 #include "common.h"
 #include "ffx/r5.h"
 #include "ffx/w7.h"
@@ -9,6 +13,15 @@
 #include "ffx/menu_transition.h"
 #include "ffx/s6.h"
 #include "ffx/u3.h"
+#undef TkMenuCtrlSelFileWindow
+#undef TkMenuRestartSelFileWindow
+#undef SndSepPlaySimple
+#undef TODapsPrintf
+
+s32 TkMenuCtrlSelFileWindow(Task *);
+s32 TkMenuRestartSelFileWindow(Task *);
+s32 SndSepPlaySimple(u32);
+void TODapsPrintf(const char *, ...);
 
 void func_00237888(void)
 {
@@ -259,7 +272,7 @@ int func_002382D0(SaveEquipment *w)
 {
     register int sum __asm__("$18") = 0; /* DEBT(REG): ee-gcc permutes s0/s1/s3/s4 (same as func_002381F0) */
     int i = 0;
-    register int empty __asm__("$16") = w->slots; /* DEBT(REG): keep the empty slot count in s0 across ability lookups. */
+    int empty = w->slots;
     int slots = empty;
     int price;
     int flags;
@@ -277,8 +290,8 @@ int func_002382D0(SaveEquipment *w)
             i++;
         } while (i < slots);
     }
-    price = func_002664D8(sum, slots, empty < 0 ? 0 : empty);
-    price = func_00266DC8(D_00694080, price);
+    empty = func_002664D8(sum, slots, empty < 0 ? 0 : empty);
+    price = func_00266DC8(D_00694080, empty);
     flags = w->flags;
     if ((((u8)flags >> 2) & 1) || (((u8)flags >> 3) & 1) || (flags & 1)) {
         price = 0;
@@ -300,7 +313,6 @@ void func_00238440(Task *t)
     D_00694084 = -1;
     if (D_00326030->selectionStep > 0 && D_00326030->selection != 2) {
         TkMenuCtrlSelFileWindow(t);
-        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): reload the task field in v1. */
         if (t->selection >= 0) {
             ShopStock *l = func_00228220(D_00694080, D_0069408C);
 
@@ -835,7 +847,6 @@ void func_002395F8(void)
 
     if (D_00693FD0 != 0) {
         TkMenuRestartSelFileWindow(D_00693FD0);
-        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after TkMenuRestartSelFileWindow. */
         t = D_00693FD0;
         t->state = 0;
         t->selectionStep = 0;
@@ -859,7 +870,6 @@ void func_00239638(void)
         }
         D_00693FD4->targetRow = D_00693FD4->firstRow;
         TkMenuRestartSelFileWindow(D_00693FD4);
-        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after TkMenuRestartSelFileWindow. */
         D_00693FD4->state = 0;
         D_00693FD4->selectionStep = 0;
     }
@@ -1139,7 +1149,6 @@ again:
                 _tk_TOMenuCloseYesNoWindow();
                 if (sel == 0) {
                     SndSepPlaySimple(0x80000038);
-                    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after SndSepPlaySimple. */
                     func_00237D88(D_00693FF8);
                 } else {
                     SndSepPlaySimple(0x80000001);
@@ -1232,7 +1241,6 @@ again:
             int price;
             SysEntry *tbl;
             SndSepPlaySimple(0x8000000E);
-            __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after SndSepPlaySimple. */
             tbl = SYS_TBL;
             id = *(u16 *)&tbl[D_00693FD4->selection];
             price = func_002382D0(MsGetSaveWeapon(id, &buf));
@@ -1329,13 +1337,11 @@ void func_0023A298(void)
         TODapsPrintf(D_005726D8, func_00224930());
         TODapsPrintf(D_005726E8, func_00243450());
         TODapsPrintf(D_005726F8, func_00242040());
-        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): splits the reload round-robin of the global address regs */
         TODapsPrintf(D_00572708, D_00694080);
         TODapsPrintf(D_00572718, func_0014B0A0());
         TODapsPrintf(D_00572728, pad);
         TODapsPrintf(D_00572738, rep);
         TODapsPrintf(D_00572748, trg);
-        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): splits the reload round-robin of the global address regs */
         func_0023A1F8(D_00572758, D_00326030);
         func_0023A1F8(D_00572760, D_00693FD0);
         func_0023A1F8(D_00572768, D_00693FD4);
