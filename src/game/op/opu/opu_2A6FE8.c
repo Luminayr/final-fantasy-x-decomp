@@ -1659,9 +1659,8 @@ typedef struct EncWork {
 
 u16 *opu_encount(ScriptThread *th, u16 *instruction)
 {
-    s16 *pc_arg = (s16 *)instruction;
+    s16 *pc = (s16 *)instruction;
     ScriptSub *sub = th->sub;
-    register s16 *pc __asm__("$19") = pc_arg; /* DEBT(REG): keep the opcode pointer in s3 across mode-specific calls */
     s16 mode = pc[1];
     Oef2Hdr *res = th->pool.resources[sub->resourceIndex].effect;
     u8 stack_pad[0x20];
@@ -2310,7 +2309,6 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
                 ib &= 0xFFF;
                 ic &= 0xFFF;
                 ib <<= 2;
-                __asm__ volatile("" : "+r"(ib));
                 a4 <<= 2;
                 ic <<= 2;
                 pc0 = (float *)((u8 *)eff_sin_t + a4);

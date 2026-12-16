@@ -41,7 +41,7 @@ void func_0015BBF8(u32 tag, u32 data_arg, int x0, int y0, int w, int h, int bw, 
         stride = 0x300;
     }
     {
-        register int bw_adj __asm__("$3") = (bw >= 0) ? bw : (bw + 63);
+        int bw_adj = (bw >= 0) ? bw : (bw + 63);
         __asm__ volatile("" : "+r"(bw_adj));
         tbw = bw_adj >> 6;
         __asm__("" : "+r"(tbw));
@@ -72,20 +72,16 @@ void func_0015BBF8(u32 tag, u32 data_arg, int x0, int y0, int w, int h, int bw, 
         a0_p = (int *)p;
         __asm__ volatile("" : "+r"(a0_p));
         a1_t = tbp;
-        __asm__ volatile("" : "+r"(a1_t));
         r6 = tbw;
-        __asm__ volatile("" : "+r"(r6));
         a3_m = psm;
         __asm__ volatile("" : "+r"(a3_m));
         func_0015BFD0(a0_p, a1_t, r6, a3_m, r8);
         p += 0x10;
         y = 0;
-        __asm__ volatile("" : "+r"(y));
         func_0015C040((int *)p, 16, 16);
         p += 0x10;
         p2 = p + 0x10;
         if (mbh > 0) {
-            register int cond __asm__("$2");
             do {
                 for (x = 0; x < mbw; ) {
                     eop = 0;
@@ -120,15 +116,11 @@ void func_0015BBF8(u32 tag, u32 data_arg, int x0, int y0, int w, int h, int bw, 
                     __asm__ volatile("" : "+r"(p2));
                     p2 += 0x60;
                 }
-                cond = step_y;
-                __asm__("" : "+r"(cond));
-                if (cond != 0) {
+                if (step_y != 0) {
                     cur_y += 16;
                 }
                 y++;
-                cond = (y < mbh);
-                __asm__("" : "+r"(cond));
-            } while (cond);
+            } while (y < mbh);
         }
     }
     __asm__("" : : "g"(pad));
