@@ -149,11 +149,10 @@ void func_01B09360(void *node, void *unused)
     ((volatile TrailHeader *)pkt_v0)->pc = (u16)r2_4_1;
     prim_v1 = (TrailPrim *) (((u8 *) n_a2) + 0x110);
     /* DEBT(ORDER): Set the primitive address before dividing the slope. */
-    asm volatile("" : "+r"(prim_v1));
     f2_div = f2_div / sample;
     a0_vtx = *((float * volatile *) (&vtx_base));
     /* DEBT(ORDER): Reload the vertex pointer before clearing the model flags. */
-    asm volatile("" : "+r"(a0_vtx));
+    __asm__("" : "+r"(prim_v1), "+r"(a0_vtx));
     ((volatile TrailHeader *)&D_01B17B90)->flag = 0;
     {
       /* DEBT(REG): Reserve t0 during primitive offset calculation. */

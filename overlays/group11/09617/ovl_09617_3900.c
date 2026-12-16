@@ -68,6 +68,7 @@ typedef struct {
 } Args3H;
 
 void func_01B03900(Ctx3900 *a0) {
+    register u8 *r3 __asm__("$3");
     register u8 *v0_ __asm__("$2");
     register void *r6 __asm__("$6");
     register void *r5 __asm__("$5");
@@ -164,10 +165,9 @@ retry:
                     arg.p.c = c;
                     p->d = d;
                     {
-                        register void *t __asm__("$3");
                         __asm__ volatile("" : "+r"(a0p) : "m"(*(u32 *)(s + 0x530)), "m"(p->d) : "$21", "$23");
-                        t = pf50;
-                        *(void * volatile *)&arg.p.a = t;
+                        r3 = pf50;
+                        *(void * volatile *)&arg.p.a = r3;
                         p->b = s1;
                         func_01B09178(a0p);
                     }
@@ -212,7 +212,6 @@ retry:
                 u8 *p590;
                 register u8 *s5 __asm__("$21");
                 u8 *s3;
-                register u8 *r3 __asm__("$3");
 
                 {
                     v0_ = (u8 *)0x01B00000;
@@ -482,12 +481,12 @@ retry:
                 func_01B08CA8(p);
 
                 {
-                    register void *c __asm__("$3") = s + 0x3E0;
+                    r3 = s + 0x3E0;
                     r5 = s + 0x170;
                     *(volatile float *)(s + 0x228) = 1.0f;
                     *(volatile float *)(s + 0x22C) = 0.17f;
                     p->b = D_01B00B18;
-                    arg.p.c = c;
+                    arg.p.c = r3;
                     arg.p.d = r5;
                     p->e = D_01B008C0;
                     arg.p.f = s2;

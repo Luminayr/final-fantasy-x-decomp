@@ -285,9 +285,8 @@ void func_01B027D8(Ctx27D8 *ctx)
           Pkt27D8 *a0r = &p;
           v1_hi = D_01B106CC;
           *((void * volatile *) (&p.w[0].p)) = p_1d40;
-          asm("" : "+r"(v1_hi), "+r"(a0r) : : "memory");
           r_2_1 = 3;
-          asm("" : "+r"(r_2_1));
+          __asm__ volatile("" : "+r"(v1_hi), "+r"(a0r), "+r"(r_2_1) :  : "memory");
           *((void * volatile *) (&p.w[3].p)) = v1_hi;
           *((volatile s32 *) (&p.w[5].i)) = r_2_1;
           v1_hi = D_01B009F8_11;

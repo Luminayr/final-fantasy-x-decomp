@@ -158,6 +158,9 @@ typedef union {
 
 void func_01B02500(Arg2500 *a0)
 {
+    register s32 r6 __asm__("$6");
+    register void *r5 __asm__("$5");
+    register void *r2 __asm__("$2");
     StackBuf st;
     Obj2500 *fp = a0->p04;
 
@@ -206,11 +209,11 @@ void func_01B02500(Arg2500 *a0)
         func_01B08658(st.a.m0.w);
 
         {
-            register s32 r2 __asm__("$2") = (s32)MsGetChrHandle(D_01B005A8);
-            st.a.m0.m7b18.c = (void *)r2;
+            r2 = MsGetChrHandle(D_01B005A8);
+            st.a.m0.m7b18.c = r2;
             st.a.m0.m7b18.a = D_01B011E0;
-            r2 = 0xC;
-            st.a.m0.m7b18.d = r2;
+            r2 = (void *)0xC;
+            st.a.m0.m7b18.d = (s32)r2;
             st.a.m0.m7b18.b = D_01B00988;
             func_01B07B18(&st.a.m0.m7b18);
         }
@@ -239,15 +242,16 @@ void func_01B02500(Arg2500 *a0)
         float z;
         func_001CE050(D_01B005A8, 0xB2);
         {
-            register void *a44 __asm__("$5") = D_01B00A44;
-            void *f10 = &D_01B00F10;
-            register s32 cneg __asm__("$6") = -0x71C;
+            void *f10;
             void *a0m;
+            r5 = D_01B00A44;
+            f10 = &D_01B00F10;
+            r6 = -0x71C;
 
             st.a.m0.m42c0.p00 = f10;
             a0m = st.a.m0.w;
-            st.a.m0.m42c0.p08 = a44;
-            st.a.m0.m42c0.w0C = cneg;
+            st.a.m0.m42c0.p08 = r5;
+            st.a.m0.m42c0.w0C = r6;
             func_01B042C0(a0m);
         }
         {
@@ -269,11 +273,10 @@ void func_01B02500(Arg2500 *a0)
             st.a.m1.f[1] = f04;
 
             st.a.m1.f[3] = z;
-            __asm__ volatile("" : "+f"(z), "+r"(p00), "+r"(mp), "+r"(a0m) : : "memory");
             st.a.m1.f[2] = z;
             st.b.m2.m4250.a = p00;
             mp->b = (u8 *)vp;
-            __asm__ volatile("" : "+f"(f02), "+r"(mp), "+r"(a0m) : : "memory");
+            __asm__("" : "+f"(z), "+r"(p00), "+r"(mp), "+r"(a0m), "+f"(f02) :  : "memory");
             mp->c = f02;
             func_01B04250(a0m);
         }
@@ -351,33 +354,31 @@ void func_01B02500(Arg2500 *a0)
             }
 
             {
-                register void *fe1c __asm__("$6");
                 void *d9a8;
-                register u8 one __asm__("$2");
-                register void *fdf0 __asm__("$5");
                 st.b.m2.w[0] = s1640;
-                fe1c = D_01B0FE1C;
+                r6 = (s32)D_01B0FE1C;
                 d9a8 = D_01B009A8;
-                one = 1;
-                s13a0->b14C = one;
-                fdf0 = D_01B0FDF0;
+                r2 = (void *)1;
+                s13a0->b14C = (u8)(u32)r2;
+                r5 = D_01B0FDF0;
                 s1[1] = d9a8;
-                st.b.m2.w[3] = fe1c;
-                s1[4] = fdf0;
+                st.b.m2.w[3] = (void *)r6;
+                s1[4] = r5;
                 st.b.m2.w[2] = s13a0;
                 st.b.m2.w[5] = 0;
                 func_01B0DA50(s1);
             }
 
             {
-                register void *re __asm__("$2") = D_01B005A0;
-                Sub1740 *p0 = &D_01B01740[0];
+                Sub1740 *p0;
                 u8 *d6d0;
-                __asm__("" : "+r"(p0) : "r"(re));
+                r2 = D_01B005A0;
+                p0 = &D_01B01740[0];
+                __asm__("" : "+r"(p0) : "r"(r2));
                 st.b.m2.w[0] = &p0[0];
                 __asm__("" : : "m"(st.b.m2.w[0]));
                 d6d0 = D_01B006D0;
-                st.b.m2.w[4] = re;
+                st.b.m2.w[4] = r2;
                 __asm__("" : : "m"(st.b.m2.w[4]));
                 s1[1] = D_01B00988_d;
                 st.b.m2.w[2] = s13a0;
@@ -390,12 +391,13 @@ void func_01B02500(Arg2500 *a0)
                 func_01B0D1A8(s1);
 
                 {
-                    register void *re2 __asm__("$2") = D_01B005A0_b;
-                    register void *rb2 __asm__("$4") = D_01B00988_e;
+                    register void *rb2 __asm__("$4");
+                    r2 = D_01B005A0_b;
+                    rb2 = D_01B00988_e;
                     s1[1] = rb2;
                     st.b.m2.w[2] = s13a0;
                     s1[3] = d6d0;
-                    st.b.m2.w[4] = re2;
+                    st.b.m2.w[4] = r2;
                     s1[5] = (void *)1;
                     st.b.m2.w[0] = &p0[1];
                     func_01B0D1E0(s1);
