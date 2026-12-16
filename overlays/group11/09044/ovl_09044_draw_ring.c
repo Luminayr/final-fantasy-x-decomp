@@ -126,13 +126,7 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
     func_002DA610(0, 0);
     {
         u32 segment = 0x80000000;
-        /* DEBT(REG): Keep slot in $3 for the MIPS_LUI_HI operands. */
-        register void **slot __asm__("$3");
-        DmaChannel *context;
-        /* DEBT(FAKE): MIPS_LUI_HI explicitly selects the instruction for slot, D_003F395C. */
-        __asm__("lui %0, %%hi(D_003F395C)" : "=r"(slot));
-        /* DEBT(FAKE): Handwritten template uses lw to control the emitted instructions. */
-        __asm__("lw %0,%%lo(D_003F395C)(%1)" : "=r"(context) : "r"(slot) : "memory");
+        DmaChannel *context = D_003F395C;
         func_002DBA28(context, (void *)((u32)setup | segment));
     }
     {
@@ -174,8 +168,7 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
         batch = 0;
     next_batch:
         offset = batch & 1;
-        /* DEBT(FAKE): MIPS_ASM_DSLL explicitly selects the instruction for offset, 11. */
-        __asm__ volatile("dsll %0, %0, 11" : "+r"(offset));
+        offset <<= 11;
         /* DEBT(FAKE): MIPS_ADD explicitly selects the instruction for buffer, offset, work. */
         __asm__ volatile("add %0, %1, %2" : "=r"(buffer) : "r"(offset), "r"(work));
         out = buffer + 2;
