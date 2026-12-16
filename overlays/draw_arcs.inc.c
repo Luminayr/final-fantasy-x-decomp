@@ -56,42 +56,6 @@ static inline void scale_arc(void)
                      "vmulw.xz $vf31, $vf31, $vf31w");
 }
 
-/* Project the arc vertex and expand its packed color to GS register lanes. */
-static inline void write_vertex(u8 *out_arg, Arc *arc_arg, ArcBuffer *buf)
-{
-    /* DEBT(REG): Keep out in $9 for the VU0_SQC2 operands. */
-    register u8 *out __asm__("$9") = out_arg;
-    /* DEBT(REG): Keep arc in ARC_REG for the MMI_OP2Z operands. */
-    register Arc *arc __asm__(ARC_REG) = arc_arg;
-    /* DEBT(REG): Keep col in $2 for the MMI_OP2Z operands. */
-    register u_long128 col __asm__("$2");
-    /* DEBT(ORDER): Require out, arc at this point to constrain instruction scheduling. */
-    __asm__ volatile("vmulax.xyzw ACC, $vf16, $vf31x\n"
-                     "vmadday.xyzw ACC, $vf17, $vf31y\n"
-                     "vmaddaz.xyzw ACC, $vf18, $vf31z\n"
-                     "vmaddw.xyzw $vf31, $vf19, $vf0w\n"
-                     "vdiv     Q, $vf0w, $vf31w\n"
-                     "vwaitq\n"
-                     "vmulq.xyz $vf31, $vf31, Q\n"
-                     "vftoi4.xyz $vf31, $vf31\n"
-                     "sqc2     $vf31, 16(%0)"
-                     :
-                     : "r"(out)
-                     : "memory");
-    *(s32 *)(out + 28) = 0;
-    __asm__ volatile("pextlb   %0, $0, %1\n"
-                     "pextlh   %0, $0, %0"
-                     : "=r"(col)
-                     : "r"(arc->color));
-    *(u_long128 *)out = col;
-    {
-        /* DEBT(REG): Keep alpha in $2 for the assignment to out[12]. */
-        int alpha = *(s8 *)&buf->alpha;
-        /* DEBT(ORDER): Keep alpha live across this point. */
-        out[12] = alpha;
-    }
-}
-
 /* Finalize the GIF packet and submit its DMA chain. Full buffers alternate between scratch pages. */
 static inline void flush(ArcBuffer *buf, int vertex_count, int swap_buffers)
 {
@@ -183,6 +147,8 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
     register u32 arc_index __asm__(ARC_INDEX_REG);
     /* DEBT(REG): Keep vertex_count in VERTEX_COUNT_REG for the assignment from 0. */
     int vertex_count;
+    /* DEBT(REG): Keep tags/angle_step in $7. */
+    register s32 r7 __asm__("$7");
     /* DEBT(REG): Keep arc in ARC_REG for the assignment from list->arcs. */
     register Arc *arc __asm__(ARC_REG);
     __asm__ volatile("lqc2     $vf16, 0(%0)\n"
@@ -209,22 +175,21 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
         u_long64 line;
         /* DEBT(REG): Keep reglist in $4 for the assignment from 0x41. */
         u_long64 reglist;
-        /* DEBT(REG): Keep tags in $7 for the assignment from reglist. */
-        register u_long64 *tags __asm__("$7") = (u_long64 *)&buf->point_tag;
+        r7 = (s32)&buf->point_tag;
         /* DEBT(ORDER): Keep point, tags live across this point. */
         *(u_long64 *)&buf->point_tag = point;
         reglist = 0x41;
         /* DEBT(ORDER): Keep reglist live across this point. */
-        __asm__ volatile("" : "+r"(point), "+r"(tags), "+r"(reglist));
+        __asm__ volatile("" : "+r"(point), "+r"(r7), "+r"(reglist));
         line = 0x2025400000000001UL;
         /* DEBT(ORDER): Keep line live across this point. */
         __asm__ volatile("" : "+r"(line));
-        /* DEBT(ORDER): Preserve the compiler-visible volatile access in the assignment to ((volatile u_long64 *)tags)[3]. */
-        ((volatile u_long64 *)tags)[3] = reglist;
-        /* DEBT(ORDER): Preserve the compiler-visible volatile access in the assignment to ((volatile u_long64 *)tags)[2]. */
-        ((volatile u_long64 *)tags)[2] = line;
-        /* DEBT(ORDER): Preserve the compiler-visible volatile access in the assignment to ((volatile u_long64 *)tags)[1]. */
-        ((volatile u_long64 *)tags)[1] = reglist;
+        /* DEBT(ORDER): Preserve the compiler-visible volatile access in the assignment to ((volatile u_long64 *)r7)[3]. */
+        ((volatile u_long64 *)r7)[3] = reglist;
+        /* DEBT(ORDER): Preserve the compiler-visible volatile access in the assignment to ((volatile u_long64 *)r7)[2]. */
+        ((volatile u_long64 *)r7)[2] = line;
+        /* DEBT(ORDER): Preserve the compiler-visible volatile access in the assignment to ((volatile u_long64 *)r7)[1]. */
+        ((volatile u_long64 *)r7)[1] = reglist;
     }
     __asm__ volatile("sq       $0, 0x1020(%0)\n"
                      "sq       $0, 0x1030(%0)"
@@ -249,10 +214,10 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
             int sweep;
             /* DEBT(REG): Keep sines in $4 for the assignment from D_004F4610. */
             register float *sines __asm__("$4");
-            /* DEBT(REG): Keep out in $9 for the assignment from buf->cur. */
             register u8 *out __asm__("$9");
             register unsigned long shifted __asm__("$2");
             register s32 x __asm__("$2");
+            u_long128 col;
             if (arc->fade_in) {
                 buf->alpha = (8 - arc->fade_in) * 16;
                 if (!paused)
@@ -333,15 +298,13 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
                 out[0] = segments;
                 out += 16;
                 {
-                    /* DEBT(REG): Keep angle_step in $7 for the update angle_step = buf->angle_step. */
-                    register int angle_step __asm__("$7");
                     __asm__ volatile("lqc2 $vf28, 0(%0)" : : "r"(arc) : "memory");
-                    angle_step = buf->angle_step;
+                    r7 = buf->angle_step;
                     /* DEBT(ORDER): Keep angle_step live across this point. */
                     do {
                         int alpha;
                         /* DEBT(ORDER): Keep angle live across this point with angle_step available. */
-                        __asm__ volatile("" : "+r"(angle) : "r"(angle_step));
+                        __asm__ volatile("" : "+r"(angle) : "r"(r7));
                         {
                             s32 z;
                             u_long128 packed;
@@ -357,13 +320,36 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
                         }
                         __asm__ volatile("vmove.xyzw $vf31, $vf28");
                         scale_arc();
-                        write_vertex(out, arc, buf);
+                        {
+                            __asm__ volatile("vmulax.xyzw ACC, $vf16, $vf31x\n"
+                                             "vmadday.xyzw ACC, $vf17, $vf31y\n"
+                                             "vmaddaz.xyzw ACC, $vf18, $vf31z\n"
+                                             "vmaddw.xyzw $vf31, $vf19, $vf0w\n"
+                                             "vdiv     Q, $vf0w, $vf31w\n"
+                                             "vwaitq\n"
+                                             "vmulq.xyz $vf31, $vf31, Q\n"
+                                             "vftoi4.xyz $vf31, $vf31\n"
+                                             "sqc2     $vf31, 16(%0)"
+                                             :
+                                             : "r"(out)
+                                             : "memory");
+                            *(s32 *)(out + 28) = 0;
+                            __asm__ volatile("pextlb   %0, $0, %1\n"
+                                             "pextlh   %0, $0, %0"
+                                             : "=r"(col)
+                                             : "r"(arc->color));
+                            *(u_long128 *)out = col;
+                            {
+                                int alpha = *(s8 *)&buf->alpha;
+                                out[12] = alpha;
+                            }
+                        }
                         out += 32;
                         /* DEBT(ORDER): Keep out live across this point. */
                         __asm__ volatile("" : "+r"(out));
                         vertex_count++;
                         /* DEBT(FAKE): MIPS_ADD explicitly selects the instruction for angle, angle, angle_step. */
-                        __asm__ volatile("add %0, %1, %2" : "=r"(angle) : "r"(angle), "r"(angle_step));
+                        __asm__ volatile("add %0, %1, %2" : "=r"(angle) : "r"(angle), "r"(r7));
                         {
                             /* DEBT(REG): Keep strength in $2 for the MIPS_ADD operands. */
                             int delta;
@@ -406,7 +392,30 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
                 /* DEBT(ORDER): Keep out live across this point. */
                 __asm__ volatile("" : "+r"(out));
                 out += 16;
-                write_vertex(out, arc, buf);
+                {
+                    __asm__ volatile("vmulax.xyzw ACC, $vf16, $vf31x\n"
+                                     "vmadday.xyzw ACC, $vf17, $vf31y\n"
+                                     "vmaddaz.xyzw ACC, $vf18, $vf31z\n"
+                                     "vmaddw.xyzw $vf31, $vf19, $vf0w\n"
+                                     "vdiv     Q, $vf0w, $vf31w\n"
+                                     "vwaitq\n"
+                                     "vmulq.xyz $vf31, $vf31, Q\n"
+                                     "vftoi4.xyz $vf31, $vf31\n"
+                                     "sqc2     $vf31, 16(%0)"
+                                     :
+                                     : "r"(out)
+                                     : "memory");
+                    *(s32 *)(out + 28) = 0;
+                    __asm__ volatile("pextlb   %0, $0, %1\n"
+                                     "pextlh   %0, $0, %0"
+                                     : "=r"(col)
+                                     : "r"(arc->color));
+                    *(u_long128 *)out = col;
+                    {
+                        int alpha = *(s8 *)&buf->alpha;
+                        out[12] = alpha;
+                    }
+                }
                 out += 32;
                 /* DEBT(ORDER): Keep out live across this point. */
                 __asm__ volatile("" : "+r"(out));
@@ -414,8 +423,8 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
             }
             /* DEBT(ORDER): Prevent memory operations from moving across this point. */
             __asm__ volatile("" : : : "memory");
-            /* DEBT(ORDER): Keep arc_index live across this point. */
-            __asm__("" : "+r"(arc_index));
+            /* DEBT(ORDER): Keep arc_index and arc live across this point. */
+            __asm__("" : "+r"(arc_index), "+r"(arc));
             buf->cur = out;
             /* DEBT(ORDER): Prevent memory operations from moving across this point. */
             {

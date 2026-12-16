@@ -51,31 +51,6 @@ static inline Word *packet_bank(int index)
     out += 2; \
 }
 
-/* Accumulate the VU status flags for the three projected vertices. */
-static inline unsigned clip_flags(void)
-{
-    /* DEBT(REG): Keep flags in $7 for the VU0_CFC2 operands. */
-    register unsigned flags __asm__("$7");
-    __asm__ volatile("vnop\n"
-                     "ctc2.ni  $0, $vi16");
-#define CHECK_VERTEX(reg) { \
-    VU0_OP("vsub.xyw $vf30, $vf" #reg ", $vf21"); \
-    VU0_OP("vsub.xy $vf30, $vf20, $vf" #reg); \
-}
-    CHECK_VERTEX(22);
-    CHECK_VERTEX(23);
-    CHECK_VERTEX(24);
-#undef CHECK_VERTEX
-    __asm__ volatile("vnop\n"
-                     "vnop\n"
-                     "vnop\n"
-                     "vnop\n"
-                     "vnop\n"
-                     "cfc2     %0, $vi16"
-                     : "=r"(flags));
-    return flags;
-}
-
 /* A back-facing vertex gets a flat color and a bias in its packed depth. */
 static inline void shade_back(Word *rgba, const Word *color)
 {
@@ -86,7 +61,7 @@ static inline void shade_back(Word *rgba, const Word *color)
     /* DEBT(REG): Keep shade in $7 for the assignment from back->q. */
     register u_long128 shade __asm__("$7");
     /* DEBT(REG): Keep depth in $2 for the assignment from dst->w[2]. */
-    register u32 depth __asm__("$2");
+    u32 depth;
     /* DEBT(ORDER): Keep dst live across this point. */
     __asm__("" : "+r"(dst));
     /* DEBT(ORDER): Require color at this point to constrain instruction scheduling. */
@@ -122,9 +97,11 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
     float uv_scale;
     /* DEBT(REG): Keep the active packet bank index in s7 across both flush paths. */
     register int side __asm__("$23");
+    register u32 reg3 __asm__("$3");
     register u32 reg4 __asm__("$4");
     register u_long128 emptyGif __asm__("$9");
     register int reg5 __asm__("$5");
+    register unsigned long reg7 __asm__("$7");
     /* DEBT(REG): Carry the element index in $21 through the draw loop. */
     /* DEBT(REG): Keep the mesh element count in $22 during iteration. */
     register int i __asm__("$21") = 0, count;
@@ -206,12 +183,10 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
                     Word rgba0, xyz0, stq1, rgba1, xyz1, stq2, rgba2, xyz2;
                     Word next_tag, next_stq0;
                 } PacketSlot;
-                /* DEBT(REG): Keep row in $3 for the assignment to address. */
-                register PacketSlot *row __asm__("$3") = (PacketSlot *)(setup + 3);
-                /* DEBT(REG): Keep address in $2 for the assignment from (u32)row. */
                 u32 address;
+                reg3 = (u32)(setup + 3);
                 /* DEBT(ORDER): Keep row live across this point. */
-                address = (u32)row;
+                address = reg3;
                 /* DEBT(ORDER): Keep address live across this point. */
                 slots = 19;
                 do {
@@ -222,12 +197,12 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
                     gif_tag->q = 0;
                     gif_tag->d[0] = header;
                     gif_tag->d[1] = regs;
-                    row->rgba0.w[3] = alpha;
-                    row->rgba1.w[3] = alpha;
+                    ((PacketSlot *)reg3)->rgba0.w[3] = alpha;
+                    ((PacketSlot *)reg3)->rgba1.w[3] = alpha;
                     ((PacketSlot *)address)->rgba2.w[3] = alpha;
                     /* DEBT(ORDER): Keep address live across this point. */
-                    address += sizeof(*row);
-                    row = (PacketSlot *)address;
+                    address += sizeof(PacketSlot);
+                    reg3 = address;
                 } while (slots >= 0);
                 /* DEBT(ORDER): Keep next live across this point with row, slots available. */
             }
@@ -258,10 +233,10 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
     /* DEBT(ORDER): Require stq[2] at this point to constrain instruction scheduling. */
     __asm__ volatile("" : : "m"(stq[2]) : "$7");
     {
-        register unsigned long v __asm__("$7") = 0x437f0000;
-        VU0_CTC2(21, v);
-        v = 0x4580000045800000ULL;
-        VU0_QMTC2(20, v);
+        reg7 = 0x437f0000;
+        VU0_CTC2(21, reg7);
+        reg7 = 0x4580000045800000ULL;
+        VU0_QMTC2(20, reg7);
     }
     __asm__ volatile("vsub.xyzw $vf21, $vf0, $vf0\n"
                      "lqc2     $vf17, 0(%0)\n"
@@ -348,12 +323,29 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
                 coords = stq;
                 do {
                     /* DEBT(REG): Keep clipped in $2 for the assignment from clip_flags() & 0xC0. */
-                    register unsigned clipped __asm__("$2");
+                    register unsigned long clipped __asm__("$2");
                     out++;
                     PROJECT_VERTEX(22, 0);
                     PROJECT_VERTEX(23, 1);
                     PROJECT_VERTEX(24, 2);
-                    clipped = clip_flags() & 0xC0;
+                    __asm__ volatile("vnop\n"
+                                     "ctc2.ni  $0, $vi16");
+#define CHECK_VERTEX(reg) { \
+    VU0_OP("vsub.xyw $vf30, $vf" #reg ", $vf21"); \
+    VU0_OP("vsub.xy $vf30, $vf20, $vf" #reg); \
+}
+                    CHECK_VERTEX(22);
+                    CHECK_VERTEX(23);
+                    CHECK_VERTEX(24);
+#undef CHECK_VERTEX
+                    __asm__ volatile("vnop\n"
+                                     "vnop\n"
+                                     "vnop\n"
+                                     "vnop\n"
+                                     "vnop\n"
+                                     "cfc2     %0, $vi16"
+                                     : "=r"(reg7));
+                    clipped = reg7 & 0xC0;
                     if (clipped) {
                         out -= 10;
                     } else {
@@ -420,13 +412,12 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
             bank->q = zero;
             /* DEBT(FAKE): The empty template supplies wait_arg through the constrained inputs zero. */
             {
-                /* DEBT(REG): Keep type in $3 for the assignment to size |. */
-                register u32 type __asm__("$3") = 0x70000000;
                 /* DEBT(REG): Keep first in $9 for the test (!side) out = first;. */
                 register Word *first __asm__("$9") = base_bank;
+                reg3 = 0x70000000;
                 out = SETUP;
                 /* DEBT(ORDER): Keep out live across this point with type available. */
-                __asm__("" : "=r"(reg4), "+r"(out) : "0"(zero), "r"(type));
+                __asm__("" : "=r"(reg4), "+r"(out) : "0"(zero), "r"(reg3));
                 /* DEBT(ORDER): Keep first live across this point with wait_arg available. */
                 side ^= 1;
                 /* DEBT(ORDER): Toggle banks before forming the partial packet tag. */
@@ -435,7 +426,7 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
                 /* DEBT(ORDER): Keep the bank selection ahead of the tag merge. */
                 __asm__ volatile("" : "+r"(wait_mode) : "r"(side));
                 /* DEBT(ORDER): Keep wait_mode live across this point. */
-                size |= type;
+                size |= reg3;
                 if (!side) out = first;
                 bank->w[0] = size;
             }
