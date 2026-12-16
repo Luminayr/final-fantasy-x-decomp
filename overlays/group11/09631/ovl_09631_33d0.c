@@ -9,14 +9,22 @@ extern u8 D_01B0A0B8[];
 void func_00118098(int a0, int a1);
 void func_01B066D8(void *a0, void *a1);
 void func_01B05138(int a0, void *a1, void *a2);
-void func_01B06268(void *a0, void *a1, int a2, int a3, int a4, void *a5, float f0);
+int func_01B06268(void *a0, void *a1, int a2, int a3, int a4, void *a5, float f0);
 void func_01B09A88(BlurTrack *a0, int a1);
 void func_01B09B90(ParticleShake *a0, int a1);
 void func_01B057B8(int a0);
 
+static inline void copy_vec(void *dst, void *src)
+{
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
+}
+
 void func_01B033D0(void)
 {
-    register u8 *dst __asm__("$3");
     u8 *s0;
     u8 *s2;
     u8 *s3;
@@ -34,27 +42,11 @@ void func_01B033D0(void)
     *(float *)(s0 + 0xA54) = *(float *)(s0 + 0xA64);
     func_01B05138(-1, s0 + 0x980, s0 + 0xA40);
     func_01B06268(D_01B0A0B8, s2, 2, 0x15, 0, 0, 0.15f);
-    {
-        /* DEBT(REG): Keep the third object translation destination in v1. */
-        dst = s0 + 0x330;
-        __asm__ volatile("lq       $7, 0(%1)\n"
-                         "sq       $7, 0(%0)"
-                         :
-                         : "r"(dst), "r"(s3)
-                         : "$7", "memory");
-    }
+    copy_vec(s0 + 0x330, s3);
     *(float *)(s2 + 0xC4) = *(float *)(s0 + 0x3148);
     *(float *)(s2 + 0xD4) = *(float *)(s0 + 0xA54) - 120.0f;
     func_01B06268(D_01B0A0B8, s0, 0, 0x3A, 0, 0, 0.22500001f);
-    {
-        /* DEBT(REG): Keep the first object translation destination in v1. */
-        dst = s0 + 0xD0;
-        __asm__ volatile("lq       $7, 0(%1)\n"
-                         "sq       $7, 0(%0)"
-                         :
-                         : "r"(dst), "r"(s3)
-                         : "$7", "memory");
-    }
+    copy_vec(s0 + 0xD0, s3);
     *(float *)(s0 + 0xC4) = *(float *)(s0 + 0x3148);
     *(float *)(s0 + 0xD4) -= 1.0f;
     v0 = (BlurTrack *)(s0 + 0xBFC);

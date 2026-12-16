@@ -11,7 +11,7 @@ typedef struct {
 
 extern OvlA90 D_01B00A90;
 
-extern void func_00110648(void *, int);
+extern int func_00110648(void *, int);
 extern void func_01B02B38(int, int);
 extern void *func_01B03408(int);
 
@@ -23,9 +23,6 @@ void ovl_09644_1520(void)
     s0->pC4 = v0;
     s0->b16 = 0x20;
     func_00110648(v0, 0);
-    {
-        register int three __asm__("$3") = 3;
-        s0->w04 = three;
-    }
+    s0->w04 = 3;
     func_01B02B38(2, 1);
 }

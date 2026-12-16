@@ -12,7 +12,7 @@ extern void *g_fn_8b60(void *);
 extern void g_fn_8d28(void *);
 extern u8 *g_fn_d4a8(void);
 extern float func_002B3DF8(float);
-extern void g_fn_8ec0(void *, void *, int, int, int, int, float);
+extern int g_fn_8ec0(void *, void *, int, int, int, int, float);
 extern void g_fn_6a40(int, u32, int, void *);
 extern float g_fn_69f0(int);
 extern void *g_fn_63e8(int);
@@ -55,11 +55,7 @@ void func_01B04CC0(void *a0, int a1)
         if (obj != 0) {
             float r = func_002B3DF8(1.0f);
             g_fn_8ec0(g_sym_d9d8, obj, 4, 0, 0, 0, (r + 0.5f) * 0.01f);
-            {
-                /* DEBT(REG): Keep the effect lookup table in v1 across argument setup. */
-                register u32 *tbl __asm__("$3") = g_tbl_0770;
-                g_fn_6a40(-1, tbl[a1], 0, obj + 0xD0);
-            }
+            g_fn_6a40(-1, g_tbl_0770[a1], 0, obj + 0xD0);
             *(float *)(obj + 0xC4) = *(float *)(st + 0x1B08);
             *(float *)(obj + 0xD4) = g_fn_69f0(-1);
         }

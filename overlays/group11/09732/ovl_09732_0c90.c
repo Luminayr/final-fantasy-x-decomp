@@ -25,7 +25,7 @@ extern u8 g_7818[];
 extern u8 g_res_data[];
 extern int g_510[];
 
-extern void ovl_3bc0(void *, void *, int, int, float, int, int);
+extern int ovl_3bc0(void *, void *, int, int, float, int, int);
 extern AnimatedParticleSlot *ovl_7308(void);
 extern void ovl_4f88(ShapePlayer *, ShapeAnimation *);
 extern float func_002B3DB0(float);
@@ -37,8 +37,7 @@ P8PObj *ovl_09732_0c90(int idx)
 {
     SpawnTbl9732 *e = &g_4f0[idx];
     P8PObj *ctx = &g_78bc[idx];
-    /* DEBT(REG): Keep dst in $3 to avoid an extra move. */
-    register P8Vec *dst __asm__("$3");
+    P8Vec *dst;
 
     ovl_3bc0(g_7818, ctx, e->w18, 0, e->f10, 0, 0);
     dst = &ctx->trans;

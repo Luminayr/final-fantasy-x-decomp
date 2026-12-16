@@ -4,7 +4,7 @@ extern u8 *g_state_db20;
 extern u8 g_sym_d9d8[];
 
 extern float g_fn_4a18(void);
-extern void g_fn_8ec0(void *, void *, int, int, int, int, float);
+extern int g_fn_8ec0(void *, void *, int, int, int, int, float);
 extern void g_fn_5028(void *);
 extern void g_fn_cad0(void *, int);
 
@@ -16,12 +16,8 @@ void func_01B05110(void)
     float s = g_fn_4a18() * 0.0018f;
 
     g_fn_8ec0(g_sym_d9d8, sub, 6, 0, 0, 0, s);
-    {
-        u32 two = 2;
-        register void *fn __asm__("$3") = g_fn_5028;
-        sub[0x126] = two;
-        *(void **)(sub + 0x104) = fn;
-    }
+    sub[0x126] = 2;
+    *(void **)(sub + 0x104) = g_fn_5028;
 
     p = st + 0x1490;
     p[0x86] = 0xFF;

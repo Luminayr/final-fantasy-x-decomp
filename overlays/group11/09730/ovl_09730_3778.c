@@ -9,12 +9,11 @@ extern void func_002DD0B0(void *, void *);
 
 int func_01B03778(Slot80 *p, void *pos)
 {
-    PppPdt **arr = D_01B007B0->parts;
-    /* DEBT(REG): Keep h in $3 to avoid an extra move. */
-    register HeapMgr *h __asm__("$3") = &D_01B007B8;
+    HeapCfg *cfg = D_01B007B0;
+    PppPdt **arr = cfg->parts;
     float s;
 
-    D_006A3924 = h;
+    SelectParticleHeap(&D_01B007B8);
     func_00267658(p, 0x1000, arr[1], 1);
     func_002DD0B0(&p->pose.position.x, pos);
     p->pose.angles[0] = 0;

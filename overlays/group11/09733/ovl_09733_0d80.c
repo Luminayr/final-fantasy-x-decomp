@@ -37,14 +37,13 @@ extern OvlCtx *g_ovl_work;
 extern SpawnTbl g_ovl_tbl[];
 extern u8 g_ovl_mgr[];
 
-extern void fn_ovl_3b88(void *, void *, int, int, float, int, int);
+extern int fn_ovl_3b88(void *, void *, int, int, float, int, int);
 
 OvlCtx *ovl_09733_0d80(int idx)
 {
     SpawnTbl *e = &g_ovl_tbl[idx];
     OvlCtx *ctx = &g_ovl_work[idx];
-    /* DEBT(FAKE): pin dst to v1 to match register allocation */
-    register Vec4 *dst __asm__("$3");
+    Vec4 *dst;
 
     fn_ovl_3b88(g_ovl_mgr, ctx, e->w18, 0, e->f10, 0, 0);
     dst = &ctx->vD0;

@@ -20,13 +20,12 @@ extern Work8A90 *D_01B08A90;
 extern u8 D_01B08948[];
 
 extern EffObj *func_01B088B0(void);
-extern void func_01B04720(void *, EffObj *, int, int, int, int, float);
+extern int func_01B04720(void *, EffObj *, int, int, int, int, float);
 
 static __inline__ void copy_q(void *dst, void *src)
 {
-    register void *d __asm__("$3") = dst;
     __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(d) : "memory");
+    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
 }
 
 void func_01B01620(void)

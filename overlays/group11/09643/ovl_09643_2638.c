@@ -13,14 +13,22 @@ void func_00118098(int a0, int a1);
 void func_01B05980(void *a0, void *a1);
 void func_01B06348(void *a0, void *a1, void *a2);
 void func_01B043E0(int a0, void *a1, void *a2);
-void func_01B05510(void *a0, void *a1, int a2, int a3, int a4, void *a5, float f0);
+int func_01B05510(void *a0, void *a1, int a2, int a3, int a4, void *a5, float f0);
 void func_01B08D30(BlurTrack *a0, int a1);
 void func_01B08E38(ParticleShake *a0, int a1);
 void func_01B04A60(int a0);
 
+static inline void copy_vec(void *dst, void *src)
+{
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
+}
+
 void func_01B02638(void)
 {
-    register u8 *dst __asm__("$3");
     float rot[4];
     float ofs[4];
     u8 *s0;
@@ -49,27 +57,11 @@ void func_01B02638(void)
     *(float *)(s0 + 0xAB4) = *(float *)(s0 + 0xAC4);
     func_01B043E0(-1, s0 + 0x9C0, s0 + 0xAA0);
     func_01B05510(D_01B09360, s2, 2, 0x15, 0, 0, 0.15f);
-    {
-        /* DEBT(REG): Keep the third object translation destination in v1. */
-        dst = s0 + 0x330;
-        __asm__ volatile("lq       $7, 0(%1)\n"
-                         "sq       $7, 0(%0)"
-                         :
-                         : "r"(dst), "r"(s3)
-                         : "$7", "memory");
-    }
+    copy_vec(s0 + 0x330, s3);
     *(float *)(s2 + 0xC4) = *(float *)(s0 + 0x31C8);
     *(float *)(s2 + 0xD4) = *(float *)(s0 + 0xAB4) - 120.0f;
     func_01B05510(D_01B09360, s0, 0, 0x3A, 0, 0, 0.22500001f);
-    {
-        /* DEBT(REG): Keep the first object translation destination in v1. */
-        dst = s0 + 0xD0;
-        __asm__ volatile("lq       $7, 0(%1)\n"
-                         "sq       $7, 0(%0)"
-                         :
-                         : "r"(dst), "r"(s3)
-                         : "$7", "memory");
-    }
+    copy_vec(s0 + 0xD0, s3);
     *(float *)(s0 + 0xC4) = *(float *)(s0 + 0x31C8);
     *(float *)(s0 + 0xD4) -= 1.0f;
     v0 = (BlurTrack *)(s0 + 0xC5C);

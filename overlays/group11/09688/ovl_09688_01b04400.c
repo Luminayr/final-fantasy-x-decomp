@@ -1,7 +1,11 @@
 #include "scene.h"
 #include "vu0.h"
 
-#define COPY_VEC(dst, src) { MMI_COPY_LQ_A3(dst, src); MMI_COPY_SQ_A3(dst); }
+static inline void copy_vec(void *dst, void *src)
+{
+    __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory");
+}
+#define COPY_VEC(dst, src) copy_vec((dst), (src))
 
 extern void func_01B04018(s32 a0, float *a1);
 extern void func_01B06CD8(float *a0, float *a1, s32 a2);
@@ -22,8 +26,6 @@ void func_01B04400(P8Task *a0)
     }
 
     if (ent->remaining >= 0) {
-        /* DEBT(REG): Preserve the rotation pointer across the interpolation loop. */
-        register float *v280 __asm__("$21") = ent->rotation;
         float t = (float)ent->remaining / (float)ent->duration;
         float omt = 1.0f - t;
         s32 i;
@@ -32,11 +34,11 @@ void func_01B04400(P8Task *a0)
         }
         v40[3] = 1.0f;
         func_01B04018(sub->mode, v40);
-        func_01B06CD8(v280, v40, 0x80);
+        func_01B06CD8(ent->rotation, v40, 0x80);
         COPY_VEC(ent->object.trans.f, v40);
         if (ent->remaining == 0) {
             s32 mode;
-            func_01B04308(ent, v280, sub->mode);
+            func_01B04308(ent, ent->rotation, sub->mode);
             func_01B0A0B8(&D_01B0DBE0, &ent->object);
             mode = sub->mode;
             if (mode == 0) {
