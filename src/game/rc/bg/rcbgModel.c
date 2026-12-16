@@ -128,8 +128,7 @@ void func_001950B0(S2Vt *o, RcModelDesc *desc) {
             s8 neg1 = -1;
             s32 c1c;
             void *p30;
-            u8 *p04_hi;
-            register void *p20 __asm__("$6"); /* DEBT(REG): retain the matrix pointer in a2 until the draw state stores */
+            void *p20;
             register s32 p04 __asm__("$5"); /* DEBT(REG): keep the packet address in a1 through the color setup */
             u8 c44;
             u8 c80;
@@ -138,15 +137,10 @@ void func_001950B0(S2Vt *o, RcModelDesc *desc) {
             __asm__ volatile("" : "+r"(c1c) : "r"(neg1)); /* DEBT(ORDER): materialize the flags between the two sentinel stores */
             ph->type = neg1;
             sub = &o->drawState.setup;
-            p30 = D_00313890;
             sub->w00 = c1c;
-            /* DEBT(FAKE): reproduce the split address loads for D_003138D0 and D_00303550. */
-            v0_tmp = 0x310000;
-            __asm__ volatile("" : "+r"(v0_tmp)); /* DEBT(ORDER): separate the matrix base load from the low half addition */
-            p04_hi = (u8 *)0x300000;
-            p20 = (u8 *)v0_tmp + 0x38D0;
-            __asm__ volatile("" : "+r"(p20)); /* DEBT(ORDER): finish the matrix address before fetching the packet pointer */
-            p04 = *(s32 *)(p04_hi + 0x3550);
+            p20 = D_003138D0;
+            p04 = (s32)D_00303550;
+            p30 = D_00313890;
             c44 = 0x44;
             o->data = hdr;
             c80 = 0x80;
