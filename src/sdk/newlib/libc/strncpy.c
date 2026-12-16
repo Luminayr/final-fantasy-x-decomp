@@ -7,36 +7,35 @@
 char *func_002F0C10(char *dst, const char *source, unsigned rawCount)
 {
     unsigned shortCopy;
-    register unsigned count __asm__("$6") = rawCount; /* DEBT(REG): count in $6 holds the number of bytes still available to the bounded copy. */
-    register u_long128 payload __asm__("$3"); /* DEBT(REG): payload in $3 holds the 16-byte load whose low doubleword feeds the eight-byte copy loop. */
+    register unsigned count __asm__("$6") = rawCount;
+    register u_long128 payload __asm__("$3");
     unsigned before;
-    register char *result __asm__("$8") = dst; /* DEBT(REG): result in $8 holds the original destination address preserved for return as the write cursor advances. */
-    register unsigned alignment __asm__("$7") = (u32)source | (u32)dst; /* DEBT(REG): alignment in $7 holds the address alignment test selecting the bulk-copy or scalar path. */
-    register unsigned width __asm__("$9"); /* DEBT(REG): width in $9 holds the 8- or 16-byte copy threshold selected by pointer alignment. */
-    register unsigned quadWidth __asm__("$10") = 16; /* DEBT(REG): quadWidth in $10 holds the 16-byte threshold for the quadword copy path. */
-    register char *out __asm__("$7"); /* DEBT(REG): out in $7 holds the advancing destination cursor. */
+    register char *result __asm__("$8") = dst;
+    register u32 r7 __asm__("$7") = (u32)source | (u32)dst;
+    register unsigned width __asm__("$9");
+    register unsigned quadWidth __asm__("$10") = 16;
+    register unsigned long r2 __asm__("$2");
     unsigned long ones;
     unsigned long signs;
     unsigned long word;
 
     {
-        unsigned offset8 = alignment & 7;
+        unsigned offset8 = r7 & 7;
         width = 8;
-        __asm__("" : "+r"(result), "+r"(alignment), "+r"(offset8), "+r"(quadWidth)); /* DEBT(ORDER): Preserve the return address and joint alignment bits while selecting the copy width. */
+        __asm__("" : "+r"(result), "+r"(r7), "+r"(offset8), "+r"(quadWidth));
         if (!offset8) {
-            register unsigned offset16 __asm__("$2") = alignment & 15; /* DEBT(REG): offset16 in $2 holds the address alignment test selecting the bulk-copy or scalar path. */
-            if (!offset16)
+            r2 = r7 & 15;
+            if (!r2)
                 width = quadWidth;
-            __asm__("" : "+r"(width), "+r"(offset16)); /* DEBT(ORDER): Finish choosing the copy threshold before branching to the aligned quadword scan. */
-            if (!offset16) {
+            __asm__("" : "+r"(width), "+r"(r2));
+            if (!r2) {
                 unsigned long bytePattern;
-                register u_long128 quadOnes __asm__("$9"), quadSigns __asm__("$10"); /* DEBT(REG): quadOnes in $9 holds the 16 one-byte lanes subtracted by psubb in the terminator test and quadSigns in $10 holds the 16 sign bits selecting zero-byte candidates after psubb. */
+                register u_long128 quadOnes __asm__("$9"), quadSigns __asm__("$10");
                 u_long128 mask;
-                register unsigned long upper __asm__("$3"); /* DEBT(REG): upper in $3 holds the upper doubleword folded into the scalar mask. */
                 unsigned long lower;
 
                 {
-                    shortCopy = count < width; /* DEBT(REG): shortCopy in $2 holds the count check that selects scalar handling when a full payload would overrun the bound. */
+                    shortCopy = count < width;
                     if (shortCopy)
                         goto bytes;
                 }
@@ -49,10 +48,10 @@ char *func_002F0C10(char *dst, const char *source, unsigned rawCount)
                 __asm__ volatile("pcpyld %0, %1, %2" : "=r"(quadSigns) : "r"(bytePattern), "r"(bytePattern));
                 __asm__ volatile("pand %0, %1, %2" : "=r"(mask) : "r"(mask), "r"(payload));
                 __asm__ volatile("pand %0, %1, %2" : "=r"(mask) : "r"(mask), "r"(quadSigns));
-                __asm__ volatile("pcpyud %0, %1, %2" : "=r"(upper) : "r"(mask), "r"(dst));
-                __asm__("" : "=r"(lower) : "0"(mask)); /* DEBT(FAKE): Expose lower from mask without emitting a move. */
-                out = result;
-                if (!(lower | upper)) {
+                __asm__ volatile("pcpyud %0, %1, %2" : "=r"(payload) : "r"(mask), "r"(dst));
+                __asm__("" : "=r"(lower) : "0"(mask));
+                r7 = (u32)result;
+                if (!(lower | (unsigned long)payload)) {
                     u_long128 next;
                     u_long128 inverse;
                     payload = *(const u_long128 *)source;
@@ -60,25 +59,25 @@ char *func_002F0C10(char *dst, const char *source, unsigned rawCount)
                     source += 16;
                     {
                         unsigned short16 = count < 16;
-                        *(u_long128 *)out = payload;
-                        out += 16;
+                        *(u_long128 *)r7 = payload;
+                        r7 += 16;
                         if (!short16) {
                             next = *(const u_long128 *)source;
                             __asm__ volatile("pnor %0, $0, %1" : "=r"(inverse) : "r"(next));
                             __asm__ volatile("psubb %0, %1, %2" : "=r"(next) : "r"(next), "r"(quadOnes));
                             __asm__ volatile("pand %0, %1, %2" : "=r"(next) : "r"(next), "r"(inverse));
                             __asm__ volatile("pand %0, %1, %2" : "=r"(next) : "r"(next), "r"(quadSigns));
-                            __asm__ volatile("pcpyud %0, %1, %2" : "=r"(upper) : "r"(next), "r"(dst));
-                            __asm__("" : "=r"(lower) : "0"(next)); /* DEBT(FAKE): Expose lower from next without emitting a move. */
+                            __asm__ volatile("pcpyud %0, %1, %2" : "=r"(payload) : "r"(next), "r"(dst));
+                            __asm__("" : "=r"(lower) : "0"(next));
                             {
-                                register unsigned long found __asm__("$2") = lower | upper; /* DEBT(REG): found in $2 holds the folded mask controlling the transition to the byte scan. */
-                                if (!found) {
+                                r2 = lower | (unsigned long)payload;
+                                if (!r2) {
                                     ones = (unsigned long)quadOnes;
                                     signs = (unsigned long)quadSigns;
                                     goto read_quad;
                                 }
-                                __asm__("" : "+r"(out)); /* DEBT(ORDER): Keep out live here before the update of dst. */
-                                dst = out;
+                                __asm__("" : "+r"(r7));
+                                dst = (char *)r7;
                                 goto bytes;
                             }
                         }
@@ -86,16 +85,16 @@ char *func_002F0C10(char *dst, const char *source, unsigned rawCount)
                 }
             } else {
                 {
-                    shortCopy = count < width; /* DEBT(REG): shortCopy in $2 holds the count check that selects scalar handling when a full block would overrun the bound. */
+                    shortCopy = count < width;
                     if (shortCopy)
                         goto bytes;
                 }
                 word = *(const unsigned long *)source;
                 ones = 0x0101010101010101UL;
                 signs = 0x8080808080808080UL;
-                out = result;
+                r7 = (u32)result;
                 if (!((word - ones) & ~word & signs)) {
-                    __asm__("" : "+r"(source)); /* DEBT(ORDER): Keep the doubleword read cursor at its current position on entry to the copy loop. */
+                    __asm__("" : "+r"(source));
                     for (;;) {
                         word = *(const unsigned long *)source;
                         goto copy_word;
@@ -108,31 +107,31 @@ char *func_002F0C10(char *dst, const char *source, unsigned rawCount)
                         source += 8;
                         {
                             unsigned short8 = count < 8;
-                            *(unsigned long *)out = word;
-                            out += 8;
+                            *(unsigned long *)r7 = word;
+                            r7 += 8;
                             if (short8)
                                 break;
                         }
                         {
-                            register unsigned long loaded __asm__("$2") = /* DEBT(REG): loaded in $2 holds the next eight input bytes tested for a terminator before copying. */
-                                *(const unsigned long *)source;
-                            unsigned long inv = ~loaded;
-                            loaded -= ones;
-                            loaded = loaded & inv & signs;
-                            if (loaded)
+                            unsigned long inv;
+                            r2 = *(const unsigned long *)source;
+                            inv = ~r2;
+                            r2 -= ones;
+                            r2 = r2 & inv & signs;
+                            if (r2)
                                 break;
                         }
                     }
                 }
             }
-            dst = out;
+            dst = (char *)r7;
         }
     }
 bytes:
     {
         unsigned byte;
         do {
-            register unsigned long remaining __asm__("$6"); /* DEBT(REG): remaining in $6 holds the number of bytes still available to the bounded copy. */
+            register unsigned long remaining __asm__("$6");
             if (!remaining) {
                 before = count;
                 goto done;
