@@ -19,7 +19,9 @@ typedef struct {
 } Task;
 #define FIELD(base, type, off) (*(type *)((u8 *)(base) + (off)))
 extern u8 D_01B00690[];
+extern u8 D_01B00690_b[];
 extern u8 D_01B0069C[];
+extern u8 D_01B0069C_b[];
 extern u8 D_01B007C0[];
 extern u8 D_01B007E0[];
 extern u8 D_01B007F0[];
@@ -190,10 +192,9 @@ void func_01B02F58(Task *task)
         packet[1].ptr = pA78;
         func_01B09A60(&packet[0]);
         {
-            u32 h69c = 0x01B00000;
             Word *a0d = &packet[0];
+            r_2_1 = *D_01B0069C_b;
             __asm__ volatile("" : "+r"(a0d));
-            r_2_1 = *(u8 *)(h69c + 0x69C);
             packet[2].ptr = p1130;
             FIELD(p1130, u8, 0x34) = r_2_1;
             packet[0].ptr = p10a0;
@@ -390,19 +391,17 @@ case10_body:
                 packet[9].i = 0;
                 func_01B0D930(p8);
                 {
-                    u32 hv1 = 0x01B00000;
-                    Word *a0 = p8;
-                    s32 v1;
-                    __asm__ volatile("" : "+r"(a0));
-                    r_2_1 = *(s32 *)(hv1 + 0x690);
-                    __asm__ volatile("" : "+r"(r_2_1));
+                    Word *a0;
+                    r_2_1 = *(s32 *)D_01B00690_b;
+                    a0 = p8;
+                    __asm__ volatile("" : "+r"(a0), "+r"(r_2_1));
                     p8[1].ptr = p0A78;
-                    v1 = 1;
-                    __asm__ volatile("" : "+r"(v1) : "m"(p8[1].ptr), "m"(p8[5].i));
+                    hv1b = 1;
+                    __asm__ volatile("" : "+r"(hv1b) : "m"(p8[1].ptr), "m"(p8[5].i));
                     packet[10].ptr = p1580;
                     p8[3].ptr = p07C0;
                     packet[12].i = r_2_1;
-                    p8[5].i = v1;
+                    p8[5].i = hv1b;
                     packet[8].ptr = p2048;
                     func_01B0D968(a0);
                 }

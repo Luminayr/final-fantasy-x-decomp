@@ -35,6 +35,8 @@ typedef struct {
 } SubB00;
 
 extern u32 D_01B00578;
+extern u32 D_01B00578_b;
+extern u32 D_01B00578_c;
 extern u8 D_01B00730[];
 extern u8 D_01B00760[];
 extern u8 D_01B00790[];
@@ -174,7 +176,7 @@ again:
             func_01B02960(a0p);
         }
 
-        msg.w[1] = (u32)func_002B49A0(*(u32 *)(D_01B009B8 - 0x440), 3, 6);
+        msg.w[1] = (u32)func_002B49A0(D_01B00578_b, 3, 6);
         msg.w[0] = (u32)p1240;
         func_01B029B8(&msg);
 
@@ -193,11 +195,9 @@ again:
         {
             u32 d578;
             u32 h11d0;
-            r_2_1 = 0x01B00000;
-            __asm__ volatile("" : "+r"(r_2_1));
             msg.w[1] = (u32)p9b8;
-            d578 = *(u32 *)(r_2_1 + 0x578);
-            __asm__ volatile("" : "+r"(d578));
+            d578 = D_01B00578_c;
+            __asm__ volatile("" : "+r"(d578) : "m"(msg.w[1]));
             h11d0 = 0x01B00000;
             r_2_1 = 0x01B00000;
             msg.w[3] = (u32)pB00;
@@ -322,7 +322,7 @@ again:
             p1[2] = h790;
             __asm__ volatile("" : : "m"(p1[2]));
             msg.s1.w1[4] = (u32)p1210;
-            r_3_1 = (u32)(D_01B010D0 - 0x9A0);
+            r_3_1 = (u32)D_01B00730;
             a0p = p1;
             p1[5] = r_3_1;
             __asm__ volatile("" : : "m"(p1[5]));
@@ -468,18 +468,15 @@ again:
         }
 
         {
-            register u32 deec __asm__("$6");
-            u32 h4;
-            deec = *(u32 *)(D_01B010D0 + 0xCE1C);
+            register u32 deec __asm__("$6") = D_01B0DEEC;
             r_2_1 = (u32)D_01B009D8;
             msg.s1.w1[0] = (u32)p10D0;
-            h4 = (u32)((u8 *)&D_01B00A00 + 0xD4C0);
             p1[1] = r_2_1;
             msg.s1.w1[2] = (u32)pD30;
             r_3_1 = 1;
             msg.s1.w1[3] = deec;
             a0p = p1;
-            p1[4] = h4;
+            p1[4] = (u32)D_01B0DEC0;
             p1[5] = r_3_1;
             func_01B0BB18(a0p);
         }

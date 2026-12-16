@@ -298,24 +298,20 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                 msg.w[1] = ad8;
                 __asm__ volatile("" : : "m"(msg.w[1]));
                 {
-                    u32 ha0_2 = 0x01B00000;
                     u32 hv0_2 = 0x01B10000;
-                    u32 a1c;
                     u32 v0_8190;
                     void *a0p;
-                    __asm__ volatile("" : "+r"(ha0_2), "+r"(hv0_2), "+r"(hv1_a));
-                    hv1_a = ha0_2 + 0x08B0;
-                    a1c = 1;
-                    __asm__ volatile("" : "+r"(a1c));
+                    hv1_a = (u32)D_01B008B0;
+                    ha1 = 1;
+                    __asm__ volatile("" : "+r"(hv0_2), "+r"(hv1_a), "+r"(ha1));
                     v0_8190 = hv0_2 - 0x7E70;
                     msg.w[2] = hv1_a;
-                    __asm__ volatile("" : "+r"(hv1_a), "+r"(v0_8190) : "m"(msg.w[2]));
                     a0p = &msg;
-                    __asm__("" : "+r"(a0p), "+r"(v0_8190), "+r"(d690), "+r"(a1c));
+                    __asm__("" : "+r"(a0p), "+r"(v0_8190), "+r"(d690), "+r"(p90e8) : "r"(ha1), "m"(msg.w[2]));
                     msg.w[3] = v0_8190;
                     msg.w[4] = d690;
-                    __asm__("" : "+r"(d690), "+r"(a1c), "+r"(p90e8) : "m"(msg.w[3]), "m"(msg.w[4]), "m"(msg.w[5]));
-                    msg.w[5] = a1c;
+                    __asm__("" : "+r"(ha1), "+r"(p90e8) : "m"(msg.w[3]), "m"(msg.w[4]));
+                    msg.w[5] = ha1;
                     msg.w[0] = (u32)p90e8;
                     func_01B12F58(a0p);
                 }
