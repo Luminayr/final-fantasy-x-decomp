@@ -83,6 +83,7 @@ void SCENE_54A0_FUNC(Obj54A0 *s1_arg, void *a1)
     Msg54A0 *p;
     void **q;
     register s32 s5_val __asm__("$21");
+    register s32 r5 __asm__("$5");
     u8 *s3_400;
     register u8 *s7_2980 __asm__("$23");
     u8 *s8_29b0;
@@ -150,12 +151,11 @@ void SCENE_54A0_FUNC(Obj54A0 *s1_arg, void *a1)
     { float f1 = 1.0f;
       __asm__("" : "+f"(f1), "=m"(u.m.p00));
       u.m.p00 = s8_29b0;
-      *(void *volatile *)&p->p04 = D_01B00A78;
-      *(float volatile *)&s1->v29A0[3] = f1;
-      *(float volatile *)&s1->v29A0[0] = f1;
-      *(float volatile *)&s1->v29A0[1] = f1;
-      __asm__("" : "+f"(f1) : "m"(s1->v29A0[1]));
-      s1->v29A0[2] = f1; }
+      p->p04 = D_01B00A78;
+      s1->v29A0[0] = f1;
+      s1->v29A0[1] = f1;
+      s1->v29A0[2] = f1;
+      s1->v29A0[3] = f1; }
     func_01B107A0(p);
 
     q = u.b.w;
@@ -169,11 +169,11 @@ void SCENE_54A0_FUNC(Obj54A0 *s1_arg, void *a1)
     func_01B12030(q);
 
     {
-        register s32 a1_16 __asm__("$5") = 16;
         void *a2_a40 = D_01B00A40;
         register s32 v0_64 __asm__("$2");
         void *a0p;
-        __asm__("" : "+r"(a1_16), "+r"(a2_a40) : : "$2");
+        r5 = 16;
+        __asm__("" : "+r"(r5), "+r"(a2_a40) : : "$2");
         p->p04 = D_01B00A78;
         v0_64 = 64;
         *(u16 volatile *)&u.m.u0C.h.h0 = v0_64;
@@ -181,7 +181,7 @@ void SCENE_54A0_FUNC(Obj54A0 *s1_arg, void *a1)
         __asm__("" : "+r"(p) : "m"(u.m.p10));
         a0p = p;
         __asm__("" : "+r"(a0p), "=m"(u.m.u0C.h.h2) : "m"(u.m.p10));
-        *(u16 volatile *)&u.m.u0C.h.h2 = a1_16;
+        *(u16 volatile *)&u.m.u0C.h.h2 = r5;
         *(void *volatile *)&p->p18 = D_01B01380;
         c_3_0 = *(void *volatile *)&sp.a1;
         {
@@ -211,13 +211,12 @@ void SCENE_54A0_FUNC(Obj54A0 *s1_arg, void *a1)
     r4 = func_002B49A0(D_01B00668, 4, 0);
     {
         void *v1_540;
-        register void *a1_ab8 __asm__("$5");
         void *v0_fl;
         p->p08 = s6_830;
         v1_540 = s1->sub540;
-        a1_ab8 = D_01B00AB8;
+        r5 = (s32)D_01B00AB8;
         u.m.p00 = v1_540;
-        p->p04 = a1_ab8;
+        p->p04 = (void *)r5;
         u.m.p18 = r4;
         v1_540 = *(void *volatile *)&sp.sub430;
         v0_fl = (void *)*(s32 volatile *)&sp.flag;
