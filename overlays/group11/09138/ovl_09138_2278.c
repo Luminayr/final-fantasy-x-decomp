@@ -103,7 +103,8 @@ void ovl_09138_2278(Work9138 *w)
 
     {
         void *p9e0 = D_01B009E0;
-        register void **v0 __asm__("$2");
+        void *pc90;
+        void **v0;
         p[4] = sub440;
         v0 = &p[4];
         __asm__("" : "+f"(f1) : "r"(v0) : "memory");
@@ -111,21 +112,19 @@ void ovl_09138_2278(Work9138 *w)
         __asm__("" : "+r"(p9e0));
         __asm__("" : "+r"(p9e0));
         __asm__("" : "+f"(f1) : "r"(p9e0) : "memory");
+        pc90 = D_01B00C90;
+        w->scale3D0.y = f1;
+        w->scale3D0.z = f1;
+        __asm__("" : "+r"(v0) : "f"(f1) : "memory");
         {
-            void *pc90 = D_01B00C90;
-            w->scale3D0.y = f1;
-            w->scale3D0.z = f1;
-            __asm__("" : "+r"(v0) : "f"(f1) : "memory");
-            {
-                void **a0_ = v0;
-                __asm__("" : "+r"(a0_) : : "memory");
-                v0[2] = p9e0;
-                p[7] = sub380;
-                v0[4] = pc90;
-                p[9] = sub3B0;
-                v0[1] = pc08;
-                func_01B09ED0(a0_);
-            }
+            void **a0_ = v0;
+            __asm__("" : "+r"(a0_), "+r"(v0) : : "memory");
+            v0[2] = p9e0;
+            p[7] = sub380;
+            v0[4] = pc90;
+            p[9] = sub3B0;
+            v0[1] = pc08;
+            func_01B09ED0(a0_);
         }
     }
 
