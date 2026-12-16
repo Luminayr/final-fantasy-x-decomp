@@ -266,9 +266,7 @@ retry:
             func_01B0E1F0(a0r);
         }
         {
-            /* DEBT(REG): Keep w5f8 in $3 to carry the source value through the timer store. */
             s32 w5f8 = o->w5F8;
-            /* DEBT(REG): Keep subb30 in $5 to prepare the next packet argument. */
             void *subb30 = o->subB30;
             /* DEBT(ORDER): Keep w5f8 live across the next packet setup step. */
             __asm__("" : "+r"(w5f8));
@@ -409,24 +407,21 @@ retry:
         /* fallthrough */
     case 61:
         if (o->timer <= 0) {
-            /* DEBT(REG): Keep obj in $2 to address the effect state without an extra move. */
-            register Obj0930 *obj __asm__("$2") = &D_01B00930;
+            Obj0930 *obj = &D_01B00930;
             float f1 = 1.0f;
             float f02 = 0.02f;
             void **p1;
             u.m1[0] = obj;
-            /* DEBT(ORDER): Complete the u.m1[0] store before preparing the next argument. */
-            __asm__ volatile("" : : "m"(u.m1[0]));
             p1 = u.m1;
-            *(volatile float *)&((float *)p1)[2] = f02;
-            *(volatile float *)&((float *)p1)[3] = f1;
-            *(volatile float *)&obj->f6C = f1;
-            *(volatile float *)&obj->f68 = f1;
-            *(volatile float *)&obj->f64 = f1;
-            *(volatile float *)&obj->f60 = f1;
-            *(volatile float *)&obj->f38 = f1;
-            *(volatile float *)&obj->f34 = f1;
-            *(volatile float *)&obj->f30 = f1;
+            ((float *)p1)[2] = f02;
+            ((float *)p1)[3] = f1;
+            obj->f68 = f1;
+            obj->f64 = f1;
+            obj->f60 = f1;
+            obj->f38 = f1;
+            obj->f34 = f1;
+            obj->f30 = f1;
+            obj->f6C = f1;
             u.m1[1] = 0;
             func_01B0AD08(p1);
             o->state = 10000;

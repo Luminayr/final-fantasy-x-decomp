@@ -153,7 +153,7 @@ extern void func_01B040D8(s32, float);
 extern void func_00118098(s32, s32);
 extern void func_01B08AA0(void *, s32, s32, float, float);
 extern void func_01B056A8(void *, void *);
-extern void func_01B05238(void *, void *, s32, s32, s32, s32, float);
+extern s32 func_01B05238(void *, void *, s32, s32, s32, s32, float);
 extern void func_01B088E8(void *, s32);
 extern void func_01B09270(void *, s32);
 
@@ -636,7 +636,6 @@ void ovl_09646_20e8(void)
 
 void ovl_09646_2278(void)
 {
-    register float *d __asm__("$3");
     float v00[4];
     float v10[4];
     Work9646 *w = D_01B098A0;
@@ -673,25 +672,13 @@ void ovl_09646_2278(void)
 
     s = &w->sub2[0];
     func_01B05238(&D_01B09718, s, 0xD, 0x13, 0, 0, 0.015f);
-    {
-        /* DEBT(REG): Keep d in $3 to avoid an extra move. */
-        d = s->pos;
-        /* DEBT(ORDER): Keep d live across this instruction boundary. */
-        __asm__ volatile("" : "+r"(d));
-        copy_vec(d, w->v1AA0[0]);
-    }
+    copy_vec(s->pos, w->v1AA0[0]);
     s->fC4 = w->f22F0;
     s->pos[1] -= 0.5f;
 
     s = &w->sub2[1];
     func_01B05238(&D_01B09718, s, 0xD, 0x1B, 0, 0, 0.015f);
-    {
-        /* DEBT(REG): Keep d in $3 to avoid an extra move. */
-        d = s->pos;
-        /* DEBT(ORDER): Keep d live across this instruction boundary. */
-        __asm__ volatile("" : "+r"(d));
-        copy_vec(d, w->v1AA0[1]);
-    }
+    copy_vec(s->pos, w->v1AA0[1]);
     s->fC4 = w->f22F0;
     s->pos[1] -= 0.5f;
 }
@@ -707,7 +694,6 @@ void ovl_09646_2470(void)
     float *p19D0 = w->v19D0;
     /* DEBT(REG): Keep p19F0 in $9 to avoid an extra move. */
     register float *p19F0 __asm__("$9") = w->v19F0;
-    /* DEBT(REG): Keep v2 in $8 to avoid an extra move. */
     float *v2 = v[2];
     float (*vp)[4] = v;
     s32 i;
