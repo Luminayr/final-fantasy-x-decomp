@@ -85,13 +85,13 @@ void func_01B045A8(Ctx45A8 *a0)
         {
             void **q = (void **)&u20;
             void *p24 = s->p24;
-            int id = 0x70;
             Sub45A8 *p0;
             Sub45A8 *p1;
             Sub45A8 *p2;
             Sub45A8 *p3;
             u8 *sub30;
             u8 *sub90;
+            id = 0x70;
             u20.s20.p08 = v00;
             u20.s20.p00 = p24;
             q[1] = (void *)id;
@@ -111,29 +111,17 @@ void func_01B045A8(Ctx45A8 *a0)
                 float z = v00[2] + (-60.0f) + func_001ACED8() * 40.0f;
                 float *vp10 = v10;
                 v10[2] = z;
-                {
-                    float r = func_001ACED8();
-                    __asm__("" : : "f"(r));
-                    func_01B04428(p0, vp10, r);
-                }
+                func_01B04428(p0, vp10, func_001ACED8());
 
                 v10[0] = v00[0] + (func_001ACED8() - 0.99f) * 50.0f;
                 v10[1] = v00[1] - (func_001ACED8() - 0.99f) * 50.0f;
                 v10[2] = v00[2] + (-60.0f) + func_001ACED8() * 40.0f;
-                {
-                    float r = func_001ACED8();
-                    __asm__("" : : "f"(r));
-                    func_01B04428(p1, vp10, r);
-                }
+                func_01B04428(p1, vp10, func_001ACED8());
 
                 v10[0] = v00[0] - (func_001ACED8() - 0.99f) * 50.0f;
                 v10[1] = v00[1] - (func_001ACED8() - 0.99f) * 50.0f;
                 v10[2] = v00[2] + (-60.0f) + func_001ACED8() * 40.0f;
-                {
-                    float r = func_001ACED8();
-                    __asm__("" : : "f"(r));
-                    func_01B04428(p2, vp10, r);
-                }
+                func_01B04428(p2, vp10, func_001ACED8());
 
                 v10[0] = v00[0] - (func_001ACED8() - 0.99f) * 50.0f;
                 v10[1] = v00[1] + (func_001ACED8() - 0.99f) * 50.0f;
@@ -149,9 +137,6 @@ void func_01B045A8(Ctx45A8 *a0)
                 float c128 = 128.0f;
                 float c0 = 0.0f;
                 int one = 1;
-                void *a0_arg;
-                a0_arg = q;
-                __asm__ volatile("" : "+r"(a0_arg));
                 s->f58 = c128;
                 s->f54 = c128;
                 s->f50 = c128;
@@ -164,7 +149,7 @@ void func_01B045A8(Ctx45A8 *a0)
                 u20.s20.p00 = sub30;
                 ((float *)q)[1] = t;
                 q[2] = (void *)one;
-                func_01B05B08(a0_arg);
+                func_01B05B08(q);
 
                 {
                     void **p = (void **)&u20.s30.p00;

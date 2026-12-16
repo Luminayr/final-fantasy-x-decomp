@@ -105,16 +105,8 @@ void func_01B09360(void *node, void *unused)
     }
     world = worldMatrix;
     func_002DCE38(world, D_01B00A00, trailWorldMatrix(effect));
-    {
-      u32 d2;
-      /* DEBT(FAKE): Occupy temporary registers between matrix calls. */
-      asm volatile("" : "=r"(d2), "=r"(r2_4_1));
-      view = viewMatrix;
-      r2_4_1 = (u32)view;
-      /* DEBT(ORDER): Keep the view destination live until the second transform. */
-      asm("" : "+r"(r2_4_1) : "r"(d2) : "memory");
-      func_002DCE38((void *)r2_4_1, D_01B00980, trailWorldMatrix(effect));
-    }
+    view = viewMatrix;
+    func_002DCE38(view, D_01B00980, trailWorldMatrix(effect));
   }
   header = &D_01B17B90;
   {

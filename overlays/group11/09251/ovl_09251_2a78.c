@@ -460,10 +460,9 @@ retry:
             }
 
             {
-                void *v0 = D_01B1065C;
                 P6Obj150 *p1860;
                 void *a0p;
-                s32 c3;
+                r_2_1 = D_01B1065C;
                 r_5_1 = 0x01B00000;
                 __asm__ volatile("" : "+r"(r_5_1));
                 p1860 = (P6Obj150 *)(r_5_1 + 0x1860);
@@ -471,13 +470,12 @@ retry:
                 __asm__ volatile("" : "+r"(a0p));
                 msg.part.obj = s0;
                 __asm__ volatile("" : : "m"(msg.part.obj));
-                msg.part.res = v0;
-                __asm__ volatile("" : : "m"(msg.part.res));
-                c3 = 3;
+                msg.part.res = r_2_1;
+                r_2_1 = (void *)3;
                 msg.part.parent = s4;
                 msg.part.transform = p1860;
                 msg.part.heap = s5;
-                msg.part.idx = c3;
+                msg.part.idx = (s32)r_2_1;
                 func_01B0E298(a0p);
             }
 
@@ -567,7 +565,6 @@ retry:
                 msg.w[2] = s4;
                 s0->v.x = fm15;
                 msg.w[3] = s0;
-                __asm__ volatile("" : "+r"(a0p) : "m"(msg.w[3]));
                 msg.w[4] = s1;
                 s0->v.z = 0.0f;
                 s0->v.w = f20;
