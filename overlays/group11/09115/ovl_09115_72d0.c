@@ -53,7 +53,7 @@ void func_01B072D0(P6Iter *arg)
         for (k = 0; k < 2; k++) {
             SpriteParticle *p = SpriteSegment(spawn.segments[k]);
             for (i = 0; i < (s32)spawn.lengths[k]; i++, p++) {
-                float r, size;
+                float r;
                 /* DEBT(REG): Keep rnd in $3 for the assignment from func_001ACEA0(). */
                 register u32 rnd __asm__("$3");
                 p->anim.frame = 0;
@@ -63,21 +63,13 @@ void func_01B072D0(P6Iter *arg)
                 p->anim.timer = rnd;
                 p->animationIndex = ((rnd & 3) == 0);
                 if (p->animationIndex) {
-                    /* DEBT(REG): Keep bias in $f1 for the assignment to size. */
-                    register float bias __asm__("$f1") = 0.05f;
-                    float term = r * scale;
-                    size = term + bias;
                     p->c.color = 0x80808080;
                     p->rot = 0;
-                    p->baseScale = (size * 0.2f + 0.2f) * 0.6f;
+                    p->baseScale = ((r * scale + 0.05f) * 0.2f + 0.2f) * 0.6f;
                 } else {
-                    /* DEBT(REG): Keep product in $f0 for the assignment from r * 0.75f. */
-                    register float product __asm__("$f0");
                     p->c.color = 0x40808080;
-                    product = r * 0.75f;
-                    size = product + 0.15f;
                     p->rot = p->anim.timer;
-                    p->baseScale = (size * 0.2f + 0.2f) * 0.6f;
+                    p->baseScale = ((r * 0.75f + 0.15f) * 0.2f + 0.2f) * 0.6f;
                 }
                 p->growth = 0.0f;
                 p->active = 1;

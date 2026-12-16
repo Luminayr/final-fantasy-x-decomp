@@ -23,17 +23,6 @@ static __inline__ void wrap_ang_9649(float *p, float d) {
     *p = v;
 }
 
-static __inline__ void wrap_ang_9649_f1(float *p, float d) {
-    float v = *p;
-    v += d;
-    if (v > 3.1415927f) {
-        v -= 6.2831855f;
-    } else if (v < -3.1415927f) {
-        v += 6.2831855f;
-    }
-    *p = v;
-}
-
 void func_01B01D38(P8Task *task) {
     float mat[16];
     float v0[4];
@@ -60,37 +49,12 @@ void func_01B01D38(P8Task *task) {
             continue;
         }
         if (elem->remaining > 0) {
-            float t;
-            float sixty;
-            /* DEBT(REG): Keep the updated velocity in $f5 through the position update. */
-            register float velocityY __asm__("$f5");
-            /* DEBT(REG): Load acceleration in $f0 before the radius interpolation. */
-            register float accelerationY __asm__("$f0");
-            /* DEBT(REG): Use $f2 for the vertical position while $f5 holds velocity. */
-            register float positionY __asm__("$f2");
-            /* DEBT(REG): Preserve the angular step in $f4 across both motion stores. */
-            register float angularStep __asm__("$f4");
-            /* DEBT(REG): Keep the end radius in $f3 for the weighted sum. */
-            register float endRadius __asm__("$f3");
-            float one;
-            t = (float)elem->remaining;
-            sixty = 60.0f;
-            t /= sixty;
+            float t = (float)elem->remaining / 60.0f;
             elem->remaining--;
-            velocityY = elem->velocity[1];
-            accelerationY = elem->acceleration[1];
-            angularStep = elem->angularVelocity;
-            /* DEBT(ORDER): Load the angular step before updating velocity. */
-            __asm__("" : "+f"(angularStep));
-            velocityY += accelerationY;
-            elem->velocity[1] = velocityY;
-            positionY = elem->position[1];
-            positionY += velocityY;
-            elem->position[1] = positionY;
-            one = 1.0f;
-            endRadius = elem->endRadius;
-            dist = endRadius * (one - t) + elem->startRadius * t;
-            wrap_ang_9649_f1(&elem->angle, angularStep);
+            dist = elem->endRadius * (1.0f - t) + elem->startRadius * t;
+            elem->velocity[1] += elem->acceleration[1];
+            elem->position[1] += elem->velocity[1];
+            wrap_ang_9649(&elem->angle, elem->angularVelocity);
         } else {
             dist = elem->endRadius;
         }
