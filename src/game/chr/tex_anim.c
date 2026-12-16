@@ -107,12 +107,8 @@ void func_001609B0(s32 x, s32 y, s32 c, s32 a3, s32 a4)
     tbl[0] = 0x1A0;
     tbl[1] = 0;
     if (a4 == 0) {
-        Sg_GetDBuffDC(&idx);
-        {
-            /* DEBT(REG): reuse v0 for the buffer index once the environment pointer is dead. */
-            register s32 index __asm__("$2") = idx;
-            idx = index & 1;
-        }
+        ((void (*)(s32 *))Sg_GetDBuffDC)(&idx);
+        idx &= 1;
         func_0015A568((u8 *)a3, c);
         func_0015BBF8(p2, a3, x, y + tbl[idx], 0x10, 0x10, 0x200, 0, 0, 0, 0);
         func_0015C068(p2);

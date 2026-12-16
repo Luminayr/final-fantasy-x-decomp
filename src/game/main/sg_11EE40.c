@@ -285,8 +285,7 @@ void func_0011F658(char *name)
     u8 *buf1;
     u8 *buf2;
     u8 *line;
-    /* DEBT(FAKE): register pins align inner-loop pointer allocation. */
-    register u8 *dst __asm__("$5");
+    u8 *dst;
     u8 *src;
     int y;
     int x;
@@ -307,27 +306,31 @@ void func_0011F658(char *name)
     func_002FCD90(fd, D_00307FA8, 0x36);
     for (y = 0x1A0; y >= 0; y--) {
         dst = line;
-        src = buf1 + (y << 11) + 1;
-        for (x = 0; x < 0x200; x++) {
-            /* DEBT(FAKE): register pin aligns z temporary to $a0. */
-            register int t __asm__("$4") = src[-1];
-            int z = (t | (src[0] << 8) | (src[1] << 16)) >> 10;
-            src += 4;
-            dst[0] = z;
-            dst[1] = z;
-            dst[2] = z;
-            dst += 3;
+        {
+            u8 *s1 = buf1 + (y << 11) + 1;
+            for (x = 0; x < 0x200; x++) {
+                /* DEBT(FAKE): register pin aligns z temporary to $a0. */
+                register int t __asm__("$4") = s1[-1];
+                int z = (t | (s1[0] << 8) | (s1[1] << 16)) >> 10;
+                s1 += 4;
+                dst[0] = z;
+                dst[1] = z;
+                dst[2] = z;
+                dst += 3;
+            }
         }
-        src = buf2 + (y << 11) + 1;
-        for (x = 0; x < 0x200; x++) {
-            /* DEBT(FAKE): register pin aligns z temporary to $a0. */
-            register int t __asm__("$4") = src[-1];
-            int z = (t | (src[0] << 8) | (src[1] << 16)) >> 10;
-            src += 4;
-            dst[0] = z;
-            dst[1] = z;
-            dst[2] = z;
-            dst += 3;
+        {
+            u8 *s2 = buf2 + (y << 11) + 1;
+            for (x = 0; x < 0x200; x++) {
+                /* DEBT(FAKE): register pin aligns z temporary to $a0. */
+                register int t __asm__("$4") = s2[-1];
+                int z = (t | (s2[0] << 8) | (s2[1] << 16)) >> 10;
+                s2 += 4;
+                dst[0] = z;
+                dst[1] = z;
+                dst[2] = z;
+                dst += 3;
+            }
         }
         func_002FCD90(fd, line, 0xC00);
     }

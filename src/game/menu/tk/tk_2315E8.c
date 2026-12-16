@@ -109,8 +109,7 @@ loop:
         st = 2;
         goto loop;
     case 2:
-        TkMenuCtrlSelFileWindow(t);
-        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): reload the task field in v1. */
+        ((int (*)(Task *))TkMenuCtrlSelFileWindow)(t);
         if (t->selectionStep > 0) {
             if (func_002317C0(D_00693D60[t->selection], 0) != 0) {
                 PLAY_SE(0x80000001);
@@ -505,7 +504,6 @@ void func_00232560(Task *task, int x, int y, int index, int page)
 void func_00232660(Task *o, int a1, int a2) { func_002270F8(a1, a2 + ((o->selection - o->firstRow) << 5), 0); }
 
 void func_00232688(Task *task, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    register s32 _cond __asm__("$3"); /* DEBT(REG): keep the row loop test in v1 after graphicUiRemapY2. */
     s32 temp_19;
     s32 temp_7;
     s32 var_16;
@@ -521,9 +519,9 @@ void func_00232688(Task *task, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         func_00232560(task, temp_19, var_6, temp_7, arg1);
         var_16 += 1;
         var_17 += 0x20;
-        graphicUiRemapY2();
+        graphicUiRemapY2_int();
         var_6 = var_17;
-    } while ((_cond = (var_16 < 0xA)) != 0);
+    } while (var_16 < 0xA);
 }
 
 void func_002274A0(int, int, int, int);

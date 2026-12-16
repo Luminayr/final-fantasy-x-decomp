@@ -361,14 +361,13 @@ int func_001630B0(int i)
 int func_00163110(int i)
 {
     u32 *p = (u32 *)((D_0078E498.groupBase + i) * 4 + (int)D_0078E498.fat);
-    register int ret __asm__("$2") = 0;
 
     if (!(*p & 0x800000)) {
         if (*p & 0x400000) {
-            ret = 1;
+            return 1;
         }
     }
-    return ret;
+    return 0;
 }
 
 
@@ -1577,6 +1576,8 @@ void func_00165828(char *fmt, va_list ap)
 {
     char buf[0x200];
     char *slot;
+    int matched;
+    int i;
 
     func_002F46B0(buf, fmt, ap);
     slot = _log_D_00596070[_log_D_0030DE48];
@@ -1587,8 +1588,8 @@ void func_00165828(char *fmt, va_list ap)
         if (D_00597470[0] == 0) {
             func_001715C0(buf);
         } else {
-            int matched = 0;
-            int i = 0;
+            matched = 0;
+            i = 0;
             while (slot[i] != 0) {
                 if (D_00597470[i] == 0) {
                     matched = 1;
@@ -1607,8 +1608,8 @@ void func_00165828(char *fmt, va_list ap)
         if (D_00597470[0] == 0) {
             func_001715C0(buf);
         } else {
-            register int matched __asm__("$6") = 0; /* DEBT(REG): matches $a2 for prefix-match flag */
-            int i = 0;
+            matched = 0;
+            i = 0;
             while (slot[i] != 0) {
                 if (D_00597470[i] == 0) {
                     matched = 1;

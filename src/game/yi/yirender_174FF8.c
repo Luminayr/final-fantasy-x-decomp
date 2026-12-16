@@ -418,16 +418,9 @@ void func_00175468(Sys597F00 *s0, int a1, int a2, int a3)
     s->w9F1F4 = 0;
     s->f68250[0] = s->f68250[1] = s->f68250[2] = 0.0f;
     s->f68250[3] = 1.0f;
-    yiAnimInfo_init(&s->anim9F1FC);
-    {
-        u8 *pA = (u8 *)s + 0xA0000;
-        /* DEBT(REG): keep the low renderer base in v0 for the second clear. */
-        register u8 *p6 __asm__("$2") = (u8 *)s + 0x60000;
-        /* DEBT(ORDER): materialize both bases before clearing the counters. */
-        __asm__ volatile("" : "+r"(pA), "+r"(p6));
-        *(u32 *)(pA + 0x108) = 0;
-        *(u32 *)(p6 + 0x7F34) = 0;
-    }
+    ((int (*)(YiAnimInfo *))yiAnimInfo_init)(&s->anim9F1FC);
+    *(u32 *)((u8 *)s + 0xA0108) = 0;
+    *(u32 *)((u8 *)s + 0x67F34) = 0;
     yiImage_GSSInit(0, 0);
     if (a1 != 0) {
         s->pBCB10 = (u8 *)func_0017DBA0(a1 << 4);
@@ -845,7 +838,7 @@ void _r778_func_00175C08(void *) __asm__("func_00175C08");
 void _r778_func_00176138(float, float) __asm__("func_00176138");
 /* seen as returning int here, like func_00175270: after a call whose int result is unused the allocator
  * starts the next temporaries in $v1, as the original does */
-void func_0018B680(void *);
+s32 func_0018B680(void *);
 void _r778_func_00178608(void *, void *) __asm__("func_00178608");
 void _r778_func_001766D0(void *) __asm__("func_001766D0");
 void _r778_func_00176368(void *, u32, void *, u32) __asm__("func_00176368");
@@ -1072,7 +1065,6 @@ void func_00176778(void *p, int v)
     r778_ref(s, s->pkt27630, 0x4008);
     if (s->w67F20 & 0x100) {
         func_0018B680(s);
-        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0018B680. */
         r778_ref(s, s->pkt13B20, s->w13B10);
     } else {
         r778_ref(s, s, s->w13B10);
