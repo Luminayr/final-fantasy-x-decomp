@@ -3,7 +3,7 @@
 
 typedef struct SubAd28 {
     u8 pad0[0x54];
-    s32 f54;
+    void *f54;
     s32 f58;
 } SubAd28;
 
@@ -49,7 +49,7 @@ typedef struct {
 } ArgAd28;
 
 extern u8 g_vtbl_ad28[];
-extern u32 func_001B4E18(s32);
+extern u32 func_001B4E18(void *);
 struct Chr;
 
 void ovl_09194_01b0ad28(ArgAd28 *a0) {
@@ -91,20 +91,19 @@ void ovl_09194_01b0ad28(ArgAd28 *a0) {
             __asm__ volatile("" :  : "r"(e), "r"(v1), "r"(f8), "r"(v0), "r"(a2) : "memory");
             v0->f1C = f8;
             v0->f22 = e;
-            v0->f24 = 0;
             v0->f28 = 0;
             v0->f26 = 0;
+            v0->f24 = 0;
             {
-                void *f14 = a0->f14;
-                s32 arg0;
-                __asm__ volatile("" :  : "r"(v0), "r"(a2), "r"(one), "r"(f14) : "memory");
+                void *arg0;
+                v1 = a0->f14;
                 arg0 = a2->f54;
                 n->fE8 = 0;
                 n->f28 = 0;
                 n->f26 = 0;
                 n->fF0 = 0;
                 n->fEC = 0;
-                n->fE4 = f14;
+                n->fE4 = v1;
                 n->fF2 = one;
                 n->fF4 = a2;
                 id = func_001B4E18(arg0);

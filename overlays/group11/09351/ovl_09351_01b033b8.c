@@ -40,8 +40,7 @@ void func_01B033B8(void)
     ParticleScene9351 *g = D_01B0E828;
     ParticleTarget *e = g->targets;
     s32 n = D_01B011F0.count;
-    /* DEBT(REG): Keep max_dist in $f22 to avoid an extra move. */
-    register float max_dist __asm__("$f22") = 0.0f;
+    float max_dist = 0.0f;
     s32 i;
     P8Task *t;
 
@@ -98,7 +97,7 @@ void func_01B033B8(void)
         __asm__ volatile("" : "+r"(p));
         max_dist = 35.0f / max_dist;
         /* DEBT(ORDER): Keep max_dist, p live at this point to preserve instruction scheduling. */
-        __asm__ volatile("" : "+f"(max_dist) : "r"(p));
+        __asm__ volatile("" : : "f"(max_dist), "r"(p));
         cnt = p->count;
         e = g->targets;
         for (i = 0; i < cnt; i++, e++) {

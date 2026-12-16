@@ -129,10 +129,8 @@ int func_01B00D38(void)
             dz = ta2 - tb2;
             q = dx * dx + dz * dz;
             D_01D01514 = q;
-            /* DEBT(ORDER): finish the matrix stores before issuing the VU calculation. */
-            __asm__ volatile("" : : : "memory");
             __asm__ volatile("mfc1 %1, %2\n\tqmtc2 %1, $vf2\n\t.word 0x4A0203BD\n\tvwaitq\n\tvaddq.x $vf2, $vf0, Q\n\tqmfc2 %1, $vf2\n\tmtc1 %1, %0"
-                             : "=f"(q), "=&r"(tmp) : "f"(q));
+                             : "=f"(q), "=&r"(tmp) : "f"(q), "m"(D_01D01514));
             D_01D01514 = q;
         }
         hm = &D_01B013D0;

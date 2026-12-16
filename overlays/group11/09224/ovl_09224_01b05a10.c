@@ -38,8 +38,7 @@ void func_01B05AB8(P8Task *task)
     float diff[4];
     /* DEBT(REG): Preserve the flight in s0 across movement and draw callbacks. */
     register Flight *s __asm__("$16") = task->arg.work;
-    /* DEBT(REG): Keep the destination in s3 across the distance check. */
-    register P9Vec *target __asm__("$19");
+    P9Vec *target;
     /* DEBT(REG): Transfer the VU distance through a3 before mtc1. */
     register u32 len_i __asm__("$7");
     float len;

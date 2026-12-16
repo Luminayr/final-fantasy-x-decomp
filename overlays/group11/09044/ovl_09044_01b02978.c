@@ -82,8 +82,7 @@ void func_01B02978(P3EdgeOwner *th, ScriptSub *sub, P3Edge *ed, float *pos, P3Ed
     pkt->d50 = 0x264A21A00LL;
     pkt->d58 = 6;
     {
-        /* DEBT(REG): The descending particle count and final DMA tag share a1. */
-        register int i __asm__("$5") = 0x73F;
+        int i = 0x73F;
         int paused = th->paused;
         do {
             if (paused == 0) {
@@ -133,19 +132,19 @@ void func_01B02978(P3EdgeOwner *th, ScriptSub *sub, P3Edge *ed, float *pos, P3Ed
             p++;
             q++;
         } while (--i >= 0);
-        i = (u_long128 *)q - (u_long128 *)pkt;
+        i = (int)((u8 *)q - (u8 *)pkt);
+        i >>= 4;
         i += 0x6FFFFFFF;
         pkt->tag = i;
         {
-            /* DEBT(REG): Keep the high GIF tag bits in a2 while deriving its loop count. */
-            register u64 hi __asm__("$6") = 0x602CC00000000000LL;
             int qv;
+            u64 tag;
             i &= 0xFFFF;
             i -= 7;
             qv = 6;
-            qv = (i / qv) | 0x8000;
+            tag = (i / qv) | 0x8000;
             pkt->d78 = 0x412412;
-            pkt->d70 = hi | qv;
+            pkt->d70 = tag | 0x602CC00000000000LL;
         }
     }
     func_002DA610(0, 0);

@@ -19,7 +19,7 @@ typedef struct {
 } ObjEff;
 
 typedef struct {
-    s32 w00;
+    float w00;
     float f04;
     s32 w08;
     s32 w0C;
@@ -109,9 +109,7 @@ int ovl_09319_0b50(void)
         ang += 3.1415927f;
         y = eff->vD0.y - 1.0f;
         eff->vD0.y = y;
-        /* DEBT(ORDER): Keep w live through the access to eff->vD0.y. */
-        __asm__("" : "+r"(w) : "m"(eff->vD0.y));
-        w->w00 = 0;
+        w->w00 = 0.0f;
     }
     if (ang > 3.1415927f) {
         ang -= 6.2831855f;
