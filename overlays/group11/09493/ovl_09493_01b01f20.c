@@ -134,11 +134,6 @@ void func_01B01F20(void) {
     obj->attachment = work->unk56D0;
 
     fade = &work->fade;
-    {
-        /* DEBT(REG): Reset opacity through a1. */
-        register u8 c48 __asm__("$5") = 0x48;
-        fade->unk98 = c48;
-    }
     fade->a0 = 0x80;
     fade->b0 = 0x80;
     fade->g0 = 0x80;
@@ -148,6 +143,7 @@ void func_01B01F20(void) {
     fade->b1 = 0x80;
     fade->a1 = 0;
     fade->dur = 0;
+    fade->unk98 = 0x48;
     fade->unk99 = 0;
     func_01B086C8(fade, 20);
 

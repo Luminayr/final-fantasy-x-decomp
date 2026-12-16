@@ -88,8 +88,7 @@ void func_01B03800(void) {
         float *p2;
         int w;
         int a;
-        /* DEBT(REG): Keep m in $10 for the assignment from local. */
-        register void *m __asm__("$10");
+        void *m;
         float (*src)[4];
         p1 = screen[1];
         p2 = screen[2];
@@ -104,8 +103,8 @@ void func_01B03800(void) {
             p->w[2] = p->w[1] = p->w[0] = w;
             p->w[3] = a;
             p++;
-            /* DEBT(ORDER): Require m, src at this point to constrain instruction scheduling. */
-            __asm__ volatile("" :  : "r"(m), "r"(src), "r"(i));
+            /* DEBT(ORDER): Require src, i at this point to keep the loop up-counting. */
+            __asm__ volatile("" :  : "r"(src), "r"(i));
             PROJECT_POINT(dst, m, src);
             PACK_XYZ(p, dst);
             /* DEBT(ORDER): Require i at this point to constrain instruction scheduling. */
