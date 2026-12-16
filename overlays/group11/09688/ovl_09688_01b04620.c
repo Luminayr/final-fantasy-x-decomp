@@ -2,12 +2,9 @@
 #include "ffx/chr_shade.h"
 #include "vu0.h"
 
-#define COPY_VEC(dst, src) { MMI_COPY_LQ_A3(dst, src); MMI_COPY_SQ_A3(dst); }
-
 static inline void copy_vec(void *dst, void *src)
 {
-    __asm__ volatile("lq $7, 0(%1)" : : "r"(dst), "r"(src) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
+    __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory");
 }
 
 extern s32 D_01B00C78[];
@@ -79,16 +76,6 @@ void func_01B047F0(void)
     Scene9688 *g = D_01B0DCA8;
     P8PObj *it = &g->items[16];
     func_01B09C48(&D_01B0DBE0, it, 16, 0, 0, 0, 0.1f);
-    {
-        /* DEBT(REG): Keep the vector destination in a0 through the quadword copy. */
-        register void *dst __asm__("$4") = g->items[16].trans.f;
-        COPY_VEC(dst, g->origin);
-    }
-    {
-        /* DEBT(REG): Keep the high work offset in v1 for the address calculation. */
-        register u32 off __asm__("$3") = 0x8000;
-        u8 *hi;
-        hi = (u8 *)g + off;
-        it->rot.v.y = *(float *)(hi + (offsetof(Scene9688, heading) - 0x8000));
-    }
+    copy_vec(g->items[16].trans.f, g->origin);
+    it->rot.v.y = g->heading;
 }

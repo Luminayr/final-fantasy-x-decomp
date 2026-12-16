@@ -162,8 +162,6 @@ void func_01B00938(W3Task *t)
     float d[4];
     int n;
     float k;
-    register int ki __asm__("$2");
-    W3Frame *fp;
     register int cn __asm__("$3");
     int tgt;
     float z = 0;
@@ -171,16 +169,14 @@ void func_01B00938(W3Task *t)
     d[2] = z;
     d[1] = z;
     d[0] = z;
-    fp = (W3Frame *)((char *)t + t->sp * 16);
-    cn = *(int *)((char *)fp + 0x2C);
+    cn = t->frame[t->sp].count;
     tgt = D_00313CB0.targets[cn];
     func_001A2F50(D_00313CB0.caster, 0x48, d, a);
     func_001A3000(tgt, 6, b);
     VEC3_SUB(c, b, a);
     n = (int)(rcVec3fLength((Vec4 *)c) / 6.0f);
     k = 1.0f / (float)n;
-    __asm__ volatile("mfc1 %0, %1" : "=r"(ki) : "f"(k));
-    VEC3_SCALE(c, c, ki);
+    VEC3_SCALE(c, c, k);
     o->pos[0] = a[0];
     o->pos[1] = a[1];
     o->pos[2] = a[2];

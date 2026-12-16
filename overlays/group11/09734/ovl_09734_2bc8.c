@@ -33,12 +33,11 @@ void func_01B02BC8(float *pos, s32 *rot, float *scale)
             }
         }
     }
-    if (D_01B00BE0 & 0x8) {
-        speed /= 10.0f;
-    }
     {
         u16 trig = D_01B00BE4;
-        __asm__("" : "+r"(trig) : : "memory");
+        if (D_01B00BE0 & 0x8) {
+            speed /= 10.0f;
+        }
         if (D_01B00BE6 < 2) {
             if (trig & 0x4) {
             if (pos != 0) {

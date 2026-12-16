@@ -4,8 +4,7 @@
 
 static __inline__ void copy_vec4_a3(void *dst, void *src)
 {
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
+    __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory");
 }
 
 extern void *D_01B00BC4;
@@ -35,16 +34,7 @@ void func_01B01058(P8Task *a0)
     if (r == 0) {
         copy_vec4_a3(w->transforms[0].r[3].f, w->poses[0].position.f);
         copy_vec4_a3(w->transforms[1].r[3].f, w->poses[1].position.f);
-        {
-            void *src = w->poses[2].position.f;
-            /* DEBT(REG): Use v0 for the translation destination. */
-            register void *dst __asm__("$2");
-            /* DEBT(ORDER): Materialize the source before the destination. */
-            __asm__("" : "+r"(src));
-            dst = w->transforms[2].r[3].f;
-            __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
-            __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
-        }
+        copy_vec4_a3(w->transforms[2].r[3].f, w->poses[2].position.f);
         func_01B03B78(&D_01B090E8);
         func_01B03B78(&D_01B09108);
         func_01B03B78(&D_01B09128);

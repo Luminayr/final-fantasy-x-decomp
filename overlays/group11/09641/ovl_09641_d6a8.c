@@ -37,7 +37,7 @@ struct Node1168 {
     u8 pad9E[0x2E];
     float fCC;
     u8 padD0[0x1C];
-    u32 wEC;
+    float fEC;
     u8 padF0[0x38];
     u32 w128;
     u32 w12C;
@@ -133,17 +133,14 @@ void func_01B11168(Arg1168 *a)
     n->h9C = 0;
     n->p134 = func_001CEA70(1, 0, 7);
     n->f6C = func_001AA038();
+    f = a->f08;
+    n->f68 = f;
+    n->fEC = 0.0f;
+    n->fCC = f;
+    func_001D9F08(1);
+    func_001A9DB8(n->p134, 0);
     {
-        int arg1 = 1;
-        int r;
-        f = a->f08;
-        __asm__("" : "+r"(arg1), "+f"(f) : : "memory");
-        n->f68 = f;
-        n->wEC = 0;
-        n->fCC = f;
-        func_001D9F08(arg1);
-        func_001A9DB8(n->p134, 0);
-        r = func_001A9DB8(n->p134, 1);
+        int r = func_001A9DB8(n->p134, 1);
         __asm__("" : : "r"(r));
     }
 }

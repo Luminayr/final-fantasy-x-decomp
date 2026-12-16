@@ -2,17 +2,9 @@
 #include "p9_vm.h"
 #include "common.h"
 
-static inline void copy_vec(void *src, void *dst)
+static inline void copy_vec(void *dst, void *src)
 {
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
-}
-
-static inline void copy_vec_a0(void *src, void *dst)
-{
-    void *s = src;
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(s) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
+    __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory");
 }
 
 typedef struct {
@@ -58,17 +50,8 @@ void func_01B01A20(void *a0)
     r = func_01B088E0(&D_01B095A0);
     func_01B088E0(&D_01B09600);
     if (r == 0) {
-        copy_vec(s->vecBE0, s->vecB00);
-        {
-            /* DEBT(REG): Keep the vector source in a0 through the quadword copy. */
-            register void *src __asm__("$4") = s->vecC00;
-            void *dst;
-            /* DEBT(ORDER): Materialize the source address before the vector load. */
-            __asm__("" : "+r"(src));
-            dst = s->vecB40;
-            __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
-            __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
-        }
+        copy_vec(s->vecB00, s->vecBE0);
+        copy_vec(s->vecB40, s->vecC00);
         func_01B044B0(&D_01B09660);
         func_01B044B0(&D_01B09680);
         func_01B06EE0();
