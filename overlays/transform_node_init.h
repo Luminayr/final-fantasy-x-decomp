@@ -47,4 +47,14 @@ typedef struct {
     void *scale;
 } ComponentTransformInit;
 
+/* Scene controllers reuse the command buffer. The component constructor
+ * receives the six words following the first four scratch words. */
+typedef union {
+    void *words[10];
+    struct {
+        void *prefix[4];
+        ComponentTransformInit transform;
+    } setup;
+} ComponentCommandBuffer;
+
 #endif
