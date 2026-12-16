@@ -403,12 +403,12 @@ void func_00269050(Slot80 *s80, ParticleAttachment *attachment, FpPdtEntry *ent)
         }
         if (attachment->flags & FP_EXTRACT_SCALE) {
             u8 *gm = (u8 *)D_006A3930;
-            register float *out __asm__("$3"); /* DEBT(REG): keep the length result address in v1 */
+            float *out;
             register u8 *r1 __asm__("$4"); /* DEBT(REG): address the second basis vector through a0 */
             float v;
 
             func_002DD0C0(gm, attachment->mtx);
-            func_002DCE38(gm, m, gm);
+            ((s32 (*)(void *, void *, void *))func_002DCE38)(gm, m, gm);
             out = tmp;
             __asm__ volatile("lqc2     $vf10, 0(%0)\n"
                              "vmul.xyz $vf10, $vf10, $vf10\n"
@@ -456,7 +456,7 @@ void func_00269050(Slot80 *s80, ParticleAttachment *attachment, FpPdtEntry *ent)
         } else {
             u8 *gm = (u8 *)D_006A3930;
             func_002DCE38(gm, attachment->mtx, gm);
-            func_002DCE38(gm, m, gm);
+            ((s32 (*)(void *, void *, void *))func_002DCE38)(gm, m, gm);
         }
     } else if (attachment->flags & FP_USE_MATRIX) {
         func_002DD0C0(D_006A3930, attachment->mtx);
@@ -487,9 +487,9 @@ void pppFpInfPrint(void)
     } else {
         ply_pos.x = ply_pos.y = ply_pos.z = ply_pos.w = 0.0f;
     }
-    func_002DD038(&diff, &ply_pos, &cam_pos);
+    ((s32 (*)(void *, void *, void *))func_002DD038)(&diff, &ply_pos, &cam_pos);
     {
-        register Vec4 *out __asm__("$3") = &len_vec; /* DEBT(REG): use v1 for the VU length result */
+        Vec4 *out = &len_vec;
         __asm__ volatile("lqc2     $vf10, 0(%0)\n"
                          "vmul.xyz $vf10, $vf10, $vf10\n"
                          "vmove.xyz $vf9, $vf10\n"
@@ -535,12 +535,9 @@ void pppFpLoop(void)
         return;
     }
     func_001AACA0(D_006A3A70);
-    func_001A9EE0(D_006A3970);
-    {
-        register s32 bill __asm__("$2") = D_006EA400; /* DEBT(REG): test the billboard flag in v0 */
-        if (bill != 0) {
-            func_00268CA8();
-        }
+    ((s32 (*)(void *))func_001A9EE0)(D_006A3970);
+    if (D_006EA400 != 0) {
+        func_00268CA8();
     }
     D_006A3BCC = D_003708E8;
     D_006A3924 = &D_006E7BD0;

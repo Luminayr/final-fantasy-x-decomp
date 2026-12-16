@@ -52,7 +52,7 @@ void func_00124690(s32);
 void func_002B4220(s32);
 void func_2069D88(void);
 void opu_et_init(void);
-void opu_test_data_read(s32);
+s32 opu_test_data_read(s32);
 void op_et_battle_init(struct Oef2Hdr *);
 void func_00297578(struct Oef2Hdr *);
 void func_002B4340(void);
@@ -120,10 +120,8 @@ void op_init_ffx(void)
         D_00703E20.encounter = (struct Oef2Hdr *)D_004F8620;
         b10_2 = D_00764990.mirror;
         if (b10_2 != 0) {
-            register s32 b0d __asm__("$3"); /* DEBT(REG): branch on the second flag in v1 */
             opu_test_data_read(0);
-            b0d = D_00764990.userNameMatch;
-            if (b0d != 0) {
+            if (D_00764990.userNameMatch != 0) {
                 if (d2->h40 & OP_TEST_BATTLE) {
                     struct Oef2Hdr *v = d2->battle.header;
                     D_00703E20.cur = v;
@@ -253,7 +251,7 @@ extern char D_00574568[];
 extern char D_00574578[];
 void func_002D41F0(int);
 int TkGetSyncH(int);
-void func_002D41E8(int);
+int func_002D41E8(int);
 int func_00293CD8(u8 *p);
 void func_2068188(void);
 void func_2068988(void);
@@ -271,6 +269,7 @@ void func_00293740(void)
 {
     char buf[0x400];
     HwRegs2008250 *hw = &D_2008250;
+    int cue;
 
     if (D_00764990.mirror != 0) {
         HHead *heap;
@@ -280,17 +279,10 @@ void func_00293740(void)
         sync = TkGetSyncH(3);
         D_00551C90 = sync;
         func_002D41E8(3);
-        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_002D41E8. */
         func_206C3F8(func_00293CD8((u8 *)D_00764A30.header.pool.heap), 0x60000, 0x800);
         heap = &D_006F2CB0.main;
-        {
-            int capacity = (int)heap->last; /* DEBT(REG): load the heap end through a1 before the start. */
-            register int start __asm__("$2") = (int)heap->first; /* DEBT(REG): subtract the heap start from v0. */
-            register int span __asm__("$18") = capacity - start; /* DEBT(REG): retain the heap span in s2 for signed division. */
-            capacity = (u32)span >> 31;
-            capacity = (span + capacity) >> 1;
-            func_206C3F8(heap->used, capacity, 0x801);
-        }
+        cue = (int)heap->last - (int)heap->first;
+        func_206C3F8(heap->used, cue / 2, 0x801);
         func_206C3F8(D_003F3944 - D_003F3940, 0xC0000, 0x802);
         if (hw->b1 != 0) {
             if (D_00764990.b0C == 0) {
@@ -321,8 +313,7 @@ void func_00293740(void)
         }
     }
     if (D_00703FF0.b[0xA] != 0 && func_0020D540() != 0) {
-        register char *p __asm__("$17");
-        int cue;
+        char *p;
 
         p = buf + func_002F0008(buf, D_005744B8);
         cue = op_oef2_sound_cue_check(0xFFFF);
@@ -981,19 +972,13 @@ int op_3d_vol_pan_get(const float *pos, int vol, int *out_vol)
     Op3dSoundParam *s = &D_006EA750;
     float *vp = v0;
     float d;
-    /* DEBT(FAKE): register pin fixes $f0/$f1 swap in volume clamp */
-    register float f __asm__("$f1");
+    float f;
     int v;
     float deg;
-    float pan;
 
     func_002B5880((struct Vec4 *)v0, (const struct Vec4 *)D_004F3FD0, (const struct Vec4 *)pos);
     __asm__ volatile("sq $0, 0x10(%0)" : : "r"(vp) : "memory");
-    {
-        float len = op_length_get(v0, v1);
-        register float volumeSlope __asm__("$f1") = s->volumeSlope; /* DEBT(REG): reuse f1 for the distance coefficient. */
-        f = len * volumeSlope + s->volumeIntercept;
-    }
+    f = op_length_get(v0, v1) * s->volumeSlope + s->volumeIntercept;
     if (f > s->maxVolume) {
         f = s->maxVolume;
     }
@@ -1009,25 +994,25 @@ int op_3d_vol_pan_get(const float *pos, int vol, int *out_vol)
     deg = op_deg_get(0, 0.0f, 0.0f, v0[0], v0[2]);
     if (deg > 1024.0f && deg < 3072.0f) {
         if (deg < 2048.0f) {
-            pan = (2048.0f - deg) * s->panScale;
+            f = (2048.0f - deg) * s->panScale;
         } else {
-            pan = -((deg - 2048.0f) * s->panScale);
+            f = -((deg - 2048.0f) * s->panScale);
         }
     } else {
         if (deg < 1024.0f) {
-            pan = deg * s->panScale;
+            f = deg * s->panScale;
         } else {
-            pan = -((4096.0f - deg) * s->panScale);
+            f = -((4096.0f - deg) * s->panScale);
         }
     }
-    pan += 64.0f;
-    if (pan < s->minPan) {
-        pan = s->minPan;
+    f += 64.0f;
+    if (f < s->minPan) {
+        f = s->minPan;
     }
-    if (pan > s->maxPan) {
-        pan = s->maxPan;
+    if (f > s->maxPan) {
+        f = s->maxPan;
     }
-    return (int)pan;
+    return (int)f;
 }
 
 int op_oef2_se_3d_on(Oef2SoundCue *ent, const float *position, int volumeScale)

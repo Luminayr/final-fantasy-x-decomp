@@ -324,8 +324,6 @@ void func_0024C238(Task *t, int x, int y, int i, int b)
 }
 
 void func_0024C398(Task *task, s32 mode, s32 firstRow, s32 dx, s32 dy) {
-    /* DEBT(REG): keep the loop test in v1 after graphicUiRemapY2 to preserve register allocation. */
-    register s32 more __asm__("$3");
     s32 x;
     s32 index;
     s32 row;
@@ -341,9 +339,9 @@ void func_0024C398(Task *task, s32 mode, s32 firstRow, s32 dx, s32 dy) {
         func_0024C238(task, x, y, index, mode);
         row += 1;
         nextY += 0x20;
-        graphicUiRemapY2();
+        ((int (*)(void))graphicUiRemapY2)();
         y = nextY;
-    } while ((more = (row < 10)) != 0);
+    } while (row < 10);
 }
 
 void func_0024C438(Task *o) {
@@ -1937,7 +1935,7 @@ void func_0024F400(void)
 
 extern Task *D_0069BE64;
 int TkMenuMainGetMenuActiveMask(void);
-void func_00237858(int a);
+int func_00237858(int a);
 int func_00237870(int a);
 void func_002377F0(void);
 void func_002377C8(void);
@@ -2209,7 +2207,6 @@ loop:
     case 52:
         func_002377C8();
         func_00237858(0x199);
-        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_00237858. */
         *state = 53;
         break;
     case 53:

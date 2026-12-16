@@ -246,10 +246,8 @@ void Ch_EffectPacketCreateMain(ChrEnt *arg)
             cur_mode = (sub->flags >> 2) & 1;
         }
         if (prev_mode != cur_mode) {
-            func_00113958(cur_mode);
-            __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): separate packet mode switch from cached mode update. */
             prev_mode = cur_mode;
-            __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): keep the next reload after the cached mode update. */
+            func_00113958(cur_mode);
         }
         j = 0;
         if (sub->flags & 1) {
