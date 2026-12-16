@@ -570,11 +570,9 @@ int func_002B6358(float *a, void *b, void *c)
 }
 
 int op_deg_in_check(float v, float lo, float hi) {
-    /* DEBT(REG): Keep the integer lower bound in v1 through the angle comparisons. */
-    register int temp_3 __asm__("$3");
+    int temp_3;
     int temp_5;
     int temp_4;
-    int var_2;
 
     temp_3 = (int)lo;
     temp_5 = (int)hi;
@@ -584,17 +582,14 @@ int op_deg_in_check(float v, float lo, float hi) {
     temp_4 &= 0xFFF;
     if (temp_5 < temp_3) {
         if ((temp_4 >= temp_3) || (temp_5 >= temp_4)) {
-            /* DEBT(ORDER): Keep the converted lower bound live on this comparison path. */
-            __asm__ volatile("" : "+r"(temp_3));
             return 1;
         }
         return 0;
     }
-    var_2 = 0;
-    if (temp_4 >= temp_3) {
-        var_2 = temp_5 >= temp_4;
+    if ((temp_4 >= temp_3) && (temp_5 >= temp_4)) {
+        return 1;
     }
-    return var_2;
+    return 0;
 }
 
 /* distance between the xyz of two points */

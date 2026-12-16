@@ -202,10 +202,12 @@ static inline u16 *opfCircle(ScriptThread *th, u16 *pc, int xy)
     float scale = 0.0625f;
     float cosineBase = s->params[1].xyz[cosineAxis];
     float heightBase = s->params[1].xyz[heightAxis];
-    register float sine __asm__("$f0") = eff_sin_t[ang]; /* DEBT(REG): Use f0 for the sine while the cosine is fetched. */
+    float t;
 
-    s->pos[sineAxis] = (sine * radius + sineBase) * scale;
-    s->pos[cosineAxis] = (eff_sin_t[(ang + 0x400) & 0xFFF] * radius + cosineBase) * scale;
+    t = eff_sin_t[ang];
+    s->pos[sineAxis] = (t * radius + sineBase) * scale;
+    t = eff_sin_t[(ang + 0x400) & 0xFFF];
+    s->pos[cosineAxis] = (t * radius + cosineBase) * scale;
     s->pos[heightAxis] = (heightBase + height) * scale;
     return pc;
 }

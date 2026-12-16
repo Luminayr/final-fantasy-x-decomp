@@ -499,29 +499,21 @@ u16 *ope_anm(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
     ShapeAnimation *a = (ShapeAnimation *)op_oef2_a_get(th->pool.resources[sub->resourceIndex].effect, 4, pc[1]);
-    int c80 = 0x80;
-    int c1 = 1;
-    register int c48 __asm__("$4") = 0x48; /* DEBT(REG): load the initial draw parameter in a0. */
-    register int c100 __asm__("$5") = 0x100; /* DEBT(REG): keep the scale in a1 through the flag store. */
-    u8 *p;
-    IdList *slots;
 
-    __asm__ volatile("" : "+r"(c80), "+r"(c1), "+r"(c48), "+r"(c100)); /* DEBT(ORDER): materialize the four initial values before the stores. */
-    sub->data.draw.mode.drawId = c48;
+    sub->drawSelector = 1;
+    sub->data.draw.flags = 0x80;
+    sub->data.draw.mode.drawId = 0x48;
     sub->data.draw.playback.anim.animation = a;
-    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): store the resource before computing the argument address. */
-    p = sub->a8.ub;
-    __asm__ volatile("" : "+r"(p)); /* DEBT(ORDER): keep one base register for the two byte stores. */
-    sub->drawSelector = c1;
-    slots = &th->pool.slots;
-    sub->data.draw.flags = c80;
-    sub->data.draw.playback.anim.scale = c100;
+    sub->data.draw.playback.anim.scale = 0x100;
     sub->data.draw.playback.anim.rotation = 0;
     sub->data.draw.params.word = 0;
-    sub->a8.ub[0] = ((s16)th->flags & 0xE000) >> 13;
-    p[1] = (th->flags & 0xE00) >> 9;
-    p[2] = *(u8 *)&th->flags - 0x24;
-    opus_draw_on(slots, th->slotIndex);
+    {
+        u8 *p = sub->a8.ub;
+        p[0] = ((s16)th->flags & 0xE000) >> 13;
+        p[1] = (th->flags & 0xE00) >> 9;
+        p[2] = *(u8 *)&th->flags - 0x24;
+    }
+    opus_draw_on(&th->pool.slots, th->slotIndex);
     sub->data.draw.playback.anim.current = a->frames;
     sub->data.draw.playback.anim.packet = (OpShapePacket *)(a->frames[0].offset + (s32)a);
     sub->data.draw.playback.anim.index = 0xFFFF;
@@ -761,12 +753,8 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
             cnt--;
             entry++;
         }
-        {
-            register u16 *npc __asm__("$18") = pc + 2; /* DEBT(REG): Save the next command in s2 across opus_draw_on. */
-            __asm__("" : "+r"(npc)); /* DEBT(ORDER): Advance the command pointer before enabling drawing. */
-            pc = npc;
-        }
         opus_draw_on(&th->pool.slots, th->slotIndex);
+        pc += 2;
         break;
     }
     case 0x1000:
