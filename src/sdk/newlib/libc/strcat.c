@@ -23,7 +23,7 @@ char *func_002F032C(char *dst, const char *src)
         __asm__("" : "=r"(dst) : "0"(savedDestination)); /* DEBT(FAKE): Expose dst from savedDestination without emitting a move. */
         word = *(const unsigned long *)dst;
         if (!misaligned) {
-            u_long128 quadOnes, quadHighBits __asm__("$8"); /* DEBT(REG): quadHighBits in $8 holds the repeated 0x80 mask selecting each byte's borrow bit. */
+            u_long128 quadOnes, quadHighBits;
             u_long128 first = *(const u_long128 *)dst;
             register const u_long128 *cursor __asm__("$6"); /* DEBT(REG): cursor in $6 holds the advancing scan address. */
 
@@ -33,7 +33,7 @@ char *func_002F032C(char *dst, const char *src)
                              : "r"(ones), "r"(highBits));
             {
                 register unsigned long found __asm__("$3"); /* DEBT(REG): found in $3 holds the folded zero-byte mask that identifies the last destination block. */
-                u_long128 difference, inverse __asm__("$2"); /* DEBT(REG): inverse in $2 holds the complemented input used to discard false byte matches. */
+                u_long128 difference, inverse;
                 unsigned long high;
                 unsigned long low;
                 __asm__ volatile("psubb %0, %1, %2" : "=r"(difference) : "r"(first), "r"(quadOnes));

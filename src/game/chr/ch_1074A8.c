@@ -1212,7 +1212,7 @@ extern u8 D_00303640[];
 void Ch_Mouth(Chr *chr)
 {
     register float prod __asm__("$f0");
-    register float a __asm__("$f1");
+    float a;
     MouthWork *m = (MouthWork *)&chr->b4E0;
     s32 elem_idx;
 

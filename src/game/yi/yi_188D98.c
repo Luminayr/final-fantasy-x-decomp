@@ -590,8 +590,7 @@ void func_0018A5E0(Sys597F00 *s)
     yi_gif_ad(p++, 0, 0x45);
     yi_gif_ad(p++, 0x20000, 0x47);
     {
-        /* DEBT(REG): keep RGBAQ register number 1 in s3 across func_00188F10 calls */
-        register int c1 __asm__("$19") = 1;
+        int c1 = 1;
         func_00188F10(0x200);
         func_00188F10(0x1A0);
         yi_gif_ad(p++, 0x68000800005LL, 8);

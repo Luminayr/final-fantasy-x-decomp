@@ -122,13 +122,10 @@ void func_002CF258(OpTim2 *tim2)
         int tbp = pic->gsTex0Lo & 0x3FFF;
 
         tim2->bF = 0x6F;
-        data = tim2->data;
         bw = pic->b28;
         func_002DA928(&li1, tbp, bw / 4, psm,
                       pic->b2A << 4, pic->b2B << 4, pic->width, pic->height);
-        /* DEBT(FAKE): keep tim2 live across call so it is allocated to $s0 */
-        /* DEBT(ORDER): Keep tim2 live here to preserve the original instruction order. */
-        __asm__("" : : "r"(tim2));
+        data = tim2->data;
         func_002DA610(0, 0);
         func_002F8660(0);
         func_002DAC50(&li1, data);
@@ -481,8 +478,6 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
         u64 k68;
         u64 k78;
         u64 k88;
-        /* DEBT(ORDER): the extra reference to tex keeps it in $s7 (x and y stay in caller-saved $t6/$t7) */
-        __asm__ volatile("" : : "r"(r20), "r"(r30), "r"(tex));
         k10 = 0xC02B400000000001;
         k18 = 0x42412EEEEEEE;
         k28 = 0x4C;

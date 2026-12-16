@@ -913,10 +913,12 @@ void func_001A3A40(s32 id, float *src, float *dst)
                          : "f"(f), "r"(d)
                          : "memory");
         f = s[1];
-        p1 = d + 4;
-        __asm__("" : "+r"(p1) : "f"(f)); /* DEBT(ORDER): load the Y scale before advancing to the second row. */
-        __asm__ volatile("mfc1 %0, %1" : "=r"(k1) : "f"(f));
-        __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(p1) : "memory");
+        p1 = 4 + d;
+        __asm__ volatile("mfc1     %0, %1\n"
+                         "lqc2     $vf31, 0(%2)"
+                         : "=&r"(k1)
+                         : "f"(f), "r"(p1)
+                         : "memory");
         __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(k1));
         __asm__ volatile("vmulx.xyz $vf31, $vf31, $vf30x");
         __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(p1) : "memory");
