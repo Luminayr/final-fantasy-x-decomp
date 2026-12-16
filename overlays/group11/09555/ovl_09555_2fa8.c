@@ -54,7 +54,7 @@ extern float D_01B007C0[];
 extern u8 D_01B0AA60[];
 extern Work9555 *D_01B0ABE8;
 
-extern void func_01B06580(void *, void *, s32, s32, s32, s32, float);
+extern int func_01B06580(void *, void *, s32, s32, s32, s32, float);
 extern void func_01B069F0(void *, void *);
 extern void func_01B073B8(void *, void *, void *);
 extern void func_01B09C30(void *, s32);
@@ -247,7 +247,6 @@ void func_01B03430(void)
 
 void func_01B035C0(void)
 {
-    register float *d __asm__("$3");
     float v00[4];
     float v10[4];
     Work9555 *w = D_01B0ABE8;
@@ -284,25 +283,13 @@ void func_01B035C0(void)
 
     s = &w->sub2[0];
     func_01B06580(D_01B0AA60, s, 0xD, 0x13, 0, 0, 0.015f);
-    {
-        /* DEBT(REG): Keep the position destination in v1. */
-        d = s->pos;
-        /* DEBT(ORDER): Form the destination before loading the vector. */
-        __asm__ volatile("" : "+r"(d));
-        copy_vec(d, w->v1AA0[0]);
-    }
+    copy_vec(s->pos, w->v1AA0[0]);
     s->fC4 = w->f22F0;
     s->pos[1] -= 0.5f;
 
     s = &w->sub2[1];
     func_01B06580(D_01B0AA60, s, 0xD, 0x1B, 0, 0, 0.015f);
-    {
-        /* DEBT(REG): Keep the position destination in v1. */
-        d = s->pos;
-        /* DEBT(ORDER): Form the destination before loading the vector. */
-        __asm__ volatile("" : "+r"(d));
-        copy_vec(d, w->v1AA0[1]);
-    }
+    copy_vec(s->pos, w->v1AA0[1]);
     s->fC4 = w->f22F0;
     s->pos[1] -= 0.5f;
 }

@@ -71,7 +71,7 @@ extern void func_01B2CC48(void *m);
 extern void func_01B2D050(void *m);
 extern void func_01B266C0(void *m);
 extern void func_01B27870(void *m);
-extern void func_01B22728(void *m);
+extern int func_01B22728(void *m);
 extern void func_01B28CC0(void *m);
 extern s32 func_001BB3F0(void *a0, s32 a1, void *a2, void *a3, void *t0);
 
@@ -113,7 +113,7 @@ void ovl_09431_01b1c758(ObjC758 *s3, SubC758_S6 *s6, SubC758_S5 *s5, void *s7)
 
         {
             void **p1r = m + 4;
-            register u8 *sub8ae0 __asm__("$3") = s3->sub8AE0;
+            u8 *sub8ae0 = s3->sub8AE0;
             register u8 *s8e0 __asm__("$5") = g_sym_08e0;
             register u8 *s880 __asm__("$6") = g_sym_0880;
             *(void * volatile *)&m[4] = sub8ae0;
