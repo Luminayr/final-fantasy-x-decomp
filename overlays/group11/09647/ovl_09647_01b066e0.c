@@ -79,34 +79,24 @@ void ovl_09647_01b066e0(Obj66E0 *s0) {
     msg.p[3] = g_sym_0b00;
     fn_01b08028(&msg);
 
+    p12e0 = g_sym_12e0;
+    p0a78 = g_sym_0a78;
     {
-        MsgC1E0 *a0;
         float f01 = 0.1f;
-        s32 cm2000 = -0x2000;
-        float fm3 = -3.0f;
-        register u8 one_b __asm__("$2") = 1;
-        register s32 one_i __asm__("$3") = 1;
-        __asm__("" : "+r"(cm2000), "+r"(one_b) : "f"(f01), "f"(fm3));
-        p12e0 = g_sym_12e0;
-        p0a78 = g_sym_0a78;
         s0->f610 = 0;
         s0->f64 = 0;
         s0->f6C = 0;
+        s0->f58 = -0x2000;
+        s0->f71 = 1;
+        s0->f614 = -3.0f;
         s0->f68 = f01;
-        __asm__("" : "+f"(f01), "+r"(cm2000), "+r"(one_b) : "r"(p12e0), "r"(p0a78), "r"(one_i), "m"(s0->f68) : "memory", "$4");
-        a0 = &msg.c;
-        __asm__("" : "+r"(cm2000), "+r"(one_b) : "r"(a0), "m"(s0->f58));
-        s0->f58 = cm2000;
-        s0->f71 = one_b;
-        __asm__("" : "+f"(fm3) : : "memory");
-        s0->f614 = fm3;
-
-        msg.c.a = p12e0;
-        msg.c.b = p0a78;
-        msg.c.c = one_i;
-        msg.c.d = 0;
-        fn_01b0c1e0(a0);
     }
+
+    msg.c.a = p12e0;
+    msg.c.b = p0a78;
+    msg.c.c = 1;
+    msg.c.d = 0;
+    fn_01b0c1e0(&msg.c);
     msg.c.a = p12e0 + 0xA0;
     msg.c.b = p0a78;
     msg.c.c = g_sym_0688;

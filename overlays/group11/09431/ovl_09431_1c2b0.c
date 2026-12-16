@@ -68,7 +68,7 @@ void ovl_09431_1c2b0(Event *ctx)
     int target;
     int random;
     int useWeights;
-    register int side __asm__("$16");
+    int side;
     register u32 tmp_v0 __asm__("$2");
     int angle;
     int doubled;
@@ -79,12 +79,10 @@ again:
     switch (obj->state) {
     case 0: {
         void **args;
+        void *value;
         u8 *control;
         u8 *style;
-        void *value;
-        u8 *page;
         register u8 *type __asm__("$5");
-        register void **packet __asm__("$4");
 
         if (obj->wait > 0)
             break;
@@ -103,12 +101,9 @@ again:
         msg[0] = control;
         func_01B2B428(args);
         msg[0] = control;
-        page = (u8 *)obj + 0x8000;
-        packet = msg;
-        *(int *)(page + 0xC5C) |= 6;
-        __asm__("" : : "r"(packet));
-        msg[1] = 0;
-        func_01B2B3F0(packet);
+        *(u32 *)(obj->controller + 0x2C) |= 6;
+        *(u32 *)&msg[1] = 0;
+        func_01B2B3F0(args);
         obj->state = 10;
         goto again;
     }
@@ -165,27 +160,25 @@ again:
         side = 0x2000;
         cursor = (u8 *)&obj->slots[0].state;
         for (i = 15; i >= 0; i--) {
-            int word = *(u32 *)cursor;
+            int word;
             tmp_v0 = side & 0x2000;
+            word = *(u32 *)cursor;
             side = (int)tmp_v0 & word;
             cursor += sizeof(obj->slots[0]);
         }
     }
         if (side) {
-            side = (int)obj->binding;
-            cleanup[0] = (void *)side;
+            cleanup[0] = obj->binding;
             func_01B268E8(&cleanup[0]);
-            cleanup[1] = (void *)side;
+            cleanup[1] = obj->binding;
             func_01B26778(&cleanup[1]);
-            side = (int)obj->rotation;
-            cleanup[2] = (void *)side;
+            cleanup[2] = obj->rotation;
             func_01B27968(&cleanup[2]);
-            cleanup[3] = (void *)side;
+            cleanup[3] = obj->rotation;
             func_01B278C0(&cleanup[3]);
-            side = (int)obj->matrix;
-            cleanup[4] = (void *)side;
+            cleanup[4] = obj->matrix;
             func_01B28DB8(&cleanup[4]);
-            cleanup[5] = (void *)side;
+            cleanup[5] = obj->matrix;
             func_01B28D10(&cleanup[5]);
             cleanup[6] = event->node;
             func_01B2CCF0(&cleanup[6]);
