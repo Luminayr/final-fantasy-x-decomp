@@ -367,7 +367,6 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
         four = 4.0f;
         dv &= 0x1F;
         ang = tf * four;
-        __asm__ volatile("" : "+f"(ang)); /* DEBT(ORDER): compute the angle before testing the blink phase */
         {
             /* DEBT(FAKE): the original computes this blink condition and then uses the same colour either way */
             int blink = (s32)dv < 0x10;

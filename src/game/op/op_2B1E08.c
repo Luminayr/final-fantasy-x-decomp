@@ -405,7 +405,7 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
         {
             /* DEBT(REG)/DEBT(ORDER): DMA channel kick of the original asm block: registers and order pinned,
              * including its unused `li $3, 4` */
-            register u32 addr __asm__("$5");
+            u32 addr;
             volatile u32 *d;
             u32 chcr;
             k = 0x70000000;

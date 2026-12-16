@@ -656,8 +656,7 @@ u16 *ope_anm_sippo(ScriptThread *th, u16 *pc)
     int cnt;
     int extra;
     int base_sz;
-    register u8 *cur __asm__("$8"); /* DEBT(REG): Advance the packet/point cursor in t0. */
-    register int r3 __asm__("$3"); /* DEBT(REG): Stage the signed division bias / ring base in v1. */
+    u8 *cur;
 
     opus_draw_on(&th->pool.slots, th->slotIndex);
     sub->data.draw.flags = 0x80;
@@ -669,26 +668,15 @@ u16 *ope_anm_sippo(ScriptThread *th, u16 *pc)
         ShapeFrame *p = a->frames;
         ShapeFrame *p0 = p;
         int sum = 0;
-        register int n __asm__("$5"); /* DEBT(REG): Carry the tick count into the allocation size in a1. */
-        int mask;
         int sz;
 
         for (i = 0; i < a->packetCount; i++) {
             sum += p->duration;
             p++;
         }
-        /* Signed 8.8 durations truncate toward zero. */
-        {
-            int minusOne = -1;
-            r3 = sum + 255;
-            if (minusOne < sum) {
-                r3 = sum;
-            }
-        }
-        mask = 0x7FFFFFF0;
-        n = r3 >> 8;
-        sub->data.draw.playback.yodare.count = n;
-        sz = (n * (int)sizeof(OpShapePacket *) + 0xF) & mask;
+        sum /= 256;
+        sub->data.draw.playback.yodare.count = sum;
+        sz = (sum * (int)sizeof(OpShapePacket *) + 0xF) & 0x7FFFFFF0;
         cnt = (s16)pc[2];
         extra = cnt * (int)sizeof(OpFifoPoint);
         base_sz = extra + sizeof(OpPointFifo);
@@ -698,7 +686,7 @@ u16 *ope_anm_sippo(ScriptThread *th, u16 *pc)
         sub->work.fifo = op_malloc(th->pool.heap, base_sz + sz + extra);
         func_002B3EA8(sub->work.fifo, 0, 0x8001, cnt);
         {
-            register u8 *base __asm__("$2") = sub->work.bytes; /* DEBT(REG): Add both ring sizes in v0 before setting the packet cursor. */
+            u8 *base = sub->work.bytes;
             p = p0;
             i = 0;
             cur = (base + base_sz) + extra;
@@ -721,10 +709,11 @@ u16 *ope_anm_sippo(ScriptThread *th, u16 *pc)
         pc += 3;
         break;
     case 0x1000: {
+        register u8 *base __asm__("$3"); /* DEBT(REG): Stage the ring base in v1. */
         sub->drawSelector = 17;
         func_002B3ED0(sub->work.fifo, sub->pos, 0);
-        r3 = (int)sub->work.bytes;
-        cur = (u8 *)r3 + base_sz;
+        base = sub->work.bytes;
+        cur = base + base_sz;
         for (i = 0; i < cnt; i++) {
             *(u_long128 *)cur = *(u_long128 *)sub->pos;
             cur += sizeof(u_long128);
@@ -745,7 +734,7 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
     ScriptSub *orig_sub = sub;
-    register OppAnimList *list __asm__("$7"); /* DEBT(REG): Keep the list header in a3 across header stores and cursor wrap. */
+    OppAnimList *list;
     AnimWork *entry;
     s32 step;
 
