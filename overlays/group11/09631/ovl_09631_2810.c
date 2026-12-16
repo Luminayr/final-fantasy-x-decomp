@@ -15,11 +15,6 @@ void func_01B02810(void)
     u8 *s1 = s0 + 0x4C0;
 
     func_01B06268(D_01B0A0B8, s1, 4, 0, 0, 0, 0.8f);
-    {
-        u8 *dst = s0 + 0x590;
-        register u8 *src __asm__("$2") = s0 + 0xA60;
-        MMI_COPY_LQ_A3_V0(src, dst);
-        MMI_COPY_SQ_A3_V1(dst);
-    }
+    __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(s0 + 0x590), "r"(s0 + 0xA60) : "$7", "memory");
     *(float *)(s1 + 0xC4) = *(float *)(s0 + 0x3148);
 }

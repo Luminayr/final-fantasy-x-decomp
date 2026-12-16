@@ -30,10 +30,8 @@ void func_01B05C68(void)
     float model[4][4], projected[4][4], depth[4][4], point[4];
     Trail *trail = D_01B10B90;
     int i = 512;
-    /* DEBT(REG): Keep the projected matrix address in s7 across trail draw calls. */
-    register float (*out)[4] __asm__("$23") = projected;
     draw.flags = 4;
-    draw.matrix = out;
+    draw.matrix = projected;
     draw.matrix1C = depth;
     draw.flags08 = 0;
     draw.flags18 = 0;
@@ -64,7 +62,7 @@ void func_01B05C68(void)
                 point[3] = 1.0f;
                 model[0][0] = model[1][1] = model[2][2] = trail->scale;
                 TRANSFORM_POINT(model[3], D_006A3970, point);
-                VU0_ABM_MUL_MATRIX(out, D_006A3A70, model);
+                VU0_ABM_MUL_MATRIX(projected, D_006A3A70, model);
                 depth[3][2] = projected[3][2] + 10000000.0f;
                 depth[3][3] = projected[3][3];
                 func_002CD590(trail->shape, &draw);

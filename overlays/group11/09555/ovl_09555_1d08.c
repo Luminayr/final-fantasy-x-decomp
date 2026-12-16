@@ -249,12 +249,10 @@ void func_01B02078(void)
     t = (float)w->w22F4 / 40.0f;
     sc = (1.0f - t) * 0.0165f + t * 0.0055f;
     s = &w->sub[12];
-    /* DEBT(ORDER): Materialize the subobject pointer before the scale stores. */
-    __asm__ volatile("" : "+r"(s));
-    s->scale[2] = sc;
-    s->scale[0] = sc;
-    s->scale[1] = sc;
     s->scale[3] = sc;
+    s->scale[2] = sc;
+    s->scale[1] = sc;
+    s->scale[0] = sc;
 }
 
 void func_01B020F8(void)

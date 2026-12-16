@@ -28,8 +28,6 @@ int ovl_09514_0a00(void)
     u8 *p = g_ovl_buf;
     P8PppMgr *mgr = &g_ovl_mgr;
     P8PObj *ctx;
-    /* DEBT(REG): pin q to s1 to match original s1/s2 allocation with g_ovl_res. */
-    register u8 *q __asm__("s1");
     float ang;
 
     g_ovl_ptr_46c4 = p + 0x40000;
@@ -49,16 +47,20 @@ int ovl_09514_0a00(void)
     ctx->offset.v.x = -400.0f;
     ctx->trans.v.y += 150.0f;
     ctx->offset.v.z = 200.0f;
-    q = p + 0x140000;
-    fn_ovl_30a8(q, g_ovl_res, g_ovl_dat_0540);
-    ctx->attachment = q;
+    {
+        u8 *q1 = p + 0x140000;
+        fn_ovl_30a8(q1, g_ovl_res, g_ovl_dat_0540);
+        ctx->attachment = q1;
+    }
     ctx++;
     fn_ovl_3920(mgr, ctx, 1, 0, 2.0f, 0, 0);
     ctx->rot.v.y = fn_ovl_0ed8(-1);
     ctx->on_tick = fn_ovl_0c28;
-    q = p + 0x140040;
-    fn_ovl_30a8(q, g_ovl_res, g_ovl_dat_0558);
-    ctx->attachment = q;
+    {
+        u8 *q2 = p + 0x140040;
+        fn_ovl_30a8(q2, g_ovl_res, g_ovl_dat_0558);
+        ctx->attachment = q2;
+    }
     fn_ovl_2e30(1);
     fn_ovl_3788(fn_ovl_35c0(fn_ovl_09a8));
     return 0;

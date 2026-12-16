@@ -9,7 +9,7 @@ extern u8 *D_01B0A1E0;
 extern u8 D_01B0A0B8[];
 
 void func_01B066D8(void *a0, void *a1);
-void func_01B06268(void *a0, void *a1, int a2, int a3, int a4, void *a5, float f0);
+int func_01B06268(void *a0, void *a1, int a2, int a3, int a4, void *a5, float f0);
 void func_01B05138(int a0, void *a1, void *a2);
 void **func_01B067F8(void *a0, int a1);
 void func_01B01CA8(ModelTrail *trail, TrailRes *resource);
@@ -30,8 +30,7 @@ void func_01B02888(void)
     func_01B066D8(D_01B0A0B8, s3 + 0x5F0);
     func_01B06268(D_01B0A0B8, s1, 3, 0, 0, 0, 0.8f);
     {
-        /* DEBT(REG): Keep the actor position in v1 across the quadword copy. */
-        register u8 *dst __asm__("$3") = s3 + 0x460;
+        u8 *dst = s3 + 0x460;
         __asm__ volatile("lq       $7, 0(%1)\n"
                          "sq       $7, 0(%0)"
                          :

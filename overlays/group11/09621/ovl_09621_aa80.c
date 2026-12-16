@@ -34,8 +34,7 @@ void func_01B0AA80(ArgAA80 *arg) {
         func_002DD038(s0 + 0xA0, arg->p4, sp);
     }
 
-    *(s32 *)(s0 + 0xE0) = 0;
-    __asm__("" : : "r"(s0) : "memory");
+    *(float *)(s0 + 0xE0) = 0.0f;
     *(float *)(s0 + 0xE4) = arg->f8;
     *(u32 *)(s0 + 0xE8) |= 8;
 }

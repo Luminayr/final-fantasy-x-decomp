@@ -59,10 +59,11 @@ static inline float horizontal_length(float *v)
                      "vsqrt    Q, $vf31x\n"
                      "vwaitq\n"
                      "vaddq.x  $vf31, $vf0, Q\n"
-                     "qmfc2    %0, $vf31"
-                     : "=r"(len)
+                     "qmfc2    $2, $vf31\n"
+                     "mtc1     $2, %0"
+                     : "=f"(len)
                      : "r"(v)
-                     : "memory");
+                     : "$2", "memory");
     return len;
 }
 
@@ -93,9 +94,6 @@ void func_01B06468(Update *ctx)
         func_002DCEC8(v, v);
         if (n->horizontal) {
             length *= horizontal_length(v);
-            /* Preserve the projected length before normalizing the horizontal vector. */
-            /* DEBT(ORDER): Require length at this point to constrain instruction scheduling. The memory clobber also constrains loads and stores. */
-            __asm__ volatile("" : : "f"(length) : "memory");
             v[1] = 0;
             func_002DCEC8(v, v);
         }
