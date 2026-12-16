@@ -243,7 +243,6 @@ case_21:
                     b = (u8 *)(1 << i);
                     frame.saved_mask = (int)b;
                     walk = (u8 *)~(int)b;
-                    __asm__("" : "+r"(walk) : "m"(frame.saved_mask) : "memory", "$3");
                     {
                         int bits = s5->f34 & (int)walk;
                         s5->f34 = bits;

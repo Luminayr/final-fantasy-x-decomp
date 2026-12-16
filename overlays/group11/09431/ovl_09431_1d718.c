@@ -60,7 +60,7 @@ void ovl_09431_1d718(Update *ctx)
 {
     register int r2 __asm__("$2");
     register int r5 __asm__("$5");
-    register int r18 __asm__("$18");
+    int r18;
     float point[4], unused[4];
     Work msg;
     void *drop[12];
@@ -87,7 +87,6 @@ again:
             u8 *first;
             register u8 *resourceTemplate __asm__("$21");
             u8 *matrixType;
-            int slotStride;
             int matrixStride;
             u8 *slot;
             float amount;
@@ -96,29 +95,25 @@ again:
             int positionIndex;
             int scaleIndex;
 
-            r18 = (int)msg.p;
-            __asm__("" : "+r"(r18));
             initialIndex = obj->index;
-            resourceTemplate = EFFECT_OVERLAY_BASE;
-            __asm__("" : "+r"(resourceTemplate));
-            first = resourceTemplate + 0xB08;
+            first = (u8 *)D_01B006A0 + 0x468;
+            r18 = (int)msg.p;
             ((void **)r18)[1] = first;
-            slotStride = 0x30;
-            msg.p[0] = effect + initialIndex * slotStride + 0x60;
-            updateArgs = (void **)r18;
+            msg.p[0] = effect + initialIndex * 0x30 + 0x60;
             func_01B261F0((void **)r18);
             positionIndex = obj->index;
             point[0] = D_01B00720[positionIndex];
             point[1] = 0.0f;
             point[2] = 0.0f;
             point[3] = 1.0f;
-            func_002DCE08(effect + positionIndex * slotStride + 0x80, effect + 0x280, point);
+            func_002DCE08(effect + positionIndex * 0x30 + 0x80, effect + 0x280, point);
             ((void **)r18)[1] = first;
             scaleIndex = obj->index;
-            msg.p[0] = effect + scaleIndex * slotStride + 0xF0;
+            msg.p[0] = effect + scaleIndex * 0x30 + 0xF0;
             func_01B261F0((void **)r18);
+            updateArgs = (void **)r18;
             r5 = obj->index;
-            slot = effect + r5 * slotStride;
+            slot = effect + r5 * 0x30;
             *(float *)(slot + 0x110) = 1.0f;
             *(float *)(slot + 0x114) = 1.0f;
             *(float *)(slot + 0x118) = 1.0f;
@@ -127,7 +122,7 @@ again:
             else {
                 amount = (func_001ACED8() * 0.3f + 0.0f) * 0.8f;
                 r5 = obj->index;
-                *(float *)(effect + r5 * slotStride + 0x11C) = amount;
+                *(float *)(effect + r5 * 0x30 + 0x11C) = amount;
             }
 
             {
@@ -135,13 +130,11 @@ again:
                 u8 *defaultNode;
                 register u8 *sizeNode __asm__("$6");
                 matrixStride = 0x150;
-                slotStride = 0x30;
                 defaultNode = D_01B008B0;
-                __asm__("" : "+r"(resourceTemplate));
-                resourceTemplate += 0xB08;
+                resourceTemplate = (u8 *)D_01B006A0 + 0x468;
                 joint = r5 * matrixStride + effect + 0x330;
                 msg.p[4] = joint;
-                sizeNode = r5 * slotStride + effect;
+                sizeNode = r5 * 0x30 + effect;
                 __asm__("" : "+r"(sizeNode)::"memory");
                 r2 = (int)EFFECT_OVERLAY_BASE;
                 __asm__("" : "+r"(r2));
@@ -186,7 +179,7 @@ again:
                 float y;
                 float z;
                 float w;
-                size = *(float *)(effect + obj->index * slotStride + 0x11C);
+                size = *(float *)(effect + obj->index * 0x30 + 0x11C);
                 msg.p[0] = obj->source;
 
                 ((float *)updateArgs)[5] = 25.0f;
