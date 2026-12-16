@@ -276,7 +276,7 @@ void func_002B58F0(Vec4 *dst, const Vec4 *src)
 
 void func_002B5978(float *dst, const Vec4 *src, float scale)
 {
-    register u32 bits __asm__("$3"); /* DEBT(REG): bits in $3 holds the scalar float bits transferred to the vector unit. */
+    u32 bits;
     register u64 xyz __asm__("$2"); /* DEBT(REG): xyz in $2 holds the vector-unit result before extracting its scalar component. */
     register u32 z __asm__("$2"); /* DEBT(REG): z in $2 holds the packed component selected from the vector result. */
     __asm__ volatile("lqc2     $vf30, 0(%2)\n"
@@ -284,7 +284,7 @@ void func_002B5978(float *dst, const Vec4 *src, float scale)
                      "qmtc2.ni %0, $vf31\n"
                      "vmulx.xyz $vf30, $vf30, $vf31x\n"
                      "qmfc2.ni %1, $vf30"
-                     : "=r"(bits), "=r"(xyz)
+                     : "=&r"(bits), "=r"(xyz)
                      : "r"(src), "f"(scale)
                      : "memory");
     *(u64 *)dst = xyz;
