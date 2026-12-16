@@ -2272,11 +2272,9 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
             tmp3 = vcnt << 4;
             sh5 = vcnt << 5;
             q1 = *(u_long128 *)(mvp + 0x10);
-            __asm__ volatile("" : "+r"(q1) : : "memory"); /* DEBT(ORDER): lq 0x10 before addu */
             r2_6_1 = scrBuf + tmp3;
             clipBuf = scrBuf + sh5;
             MODEL_RENDER(spr)->vertices = r2_6_1;
-            __asm__ volatile("" : "+r"(q1) : "r"(r2_6_1) : "memory"); /* DEBT(ORDER): sw 0x394 before sq 0x250 */
             *(u_long128 *)(spr + offsetof(ModelRenderScratch, modelMatrix.row[1])) = q1;
             MODEL_RENDER(spr)->clip = clipBuf;
         }

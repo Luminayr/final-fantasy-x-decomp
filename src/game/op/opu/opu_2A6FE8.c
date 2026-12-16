@@ -2319,7 +2319,6 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
                 ps1 = (float *)((u8 *)eff_sin_t + ib);
                 c0 = *pc0;
                 inext = i + 1;
-                __asm__ volatile("" : "+r"(inext));
                 s0 = *ps0;
                 f8 = s;
                 c1 = *(float *)t;
@@ -2451,7 +2450,7 @@ void opus_encount4_init(EncModels *p_arg, Oef2Hdr *res, OpusPool *p324, ScriptSu
     idx = w->first;
     i = 0;
     if (w->count != 0) {
-        register s32 r2 __asm__("$2"); /* DEBT(REG): reuse v0 for loop bound and signed counts */
+        s32 r2; /* DEBT(REG): reuse v0 for loop bound and signed counts */
         register s32 tmp __asm__("$5"); /* DEBT(REG): reuse a1 for vertex and normal coordinates */
         register float f0 __asm__("$f0"); /* DEBT(REG): reuse f0 for W and Z scaling */
         do {

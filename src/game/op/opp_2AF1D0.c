@@ -319,6 +319,7 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
     register int i __asm__("$17"); /* DEBT(REG): reuse s1 for both marker counters */
     int n;
     register int col __asm__("$23"); /* DEBT(REG): keep the circle colour in s7 across rotation calls */
+    register s32 r4 __asm__("$4"); /* DEBT(REG): reuse a0 for rotated point address and blend mode */
 
     targets[0].endpoint = opus_no_get(pool, t, pA8[1]);
     {
@@ -376,12 +377,12 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
     s0 = pool->packetCursor;
     {
         /* DEBT(REG)/DEBT(ORDER): loop set-up in the original's registers and order */
-        register u8 *a __asm__("$4") = (u8 *)o->scratch.matrix[1]; /* DEBT(REG): form the rotated point address in a0 */
         u64 k;
         u64 k2;
         float sc;
         float step;
-        targets[2].scratch = a;
+        r4 = (s32)o->scratch.matrix[1];
+        targets[2].scratch = (u8 *)r4;
         k = 0x4003400000008040ULL;
         *(u64 *)(s0 + 0x10) = k;
         k2 = 0x441EULL;
@@ -487,9 +488,9 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
         do {
             OppMarker *marker = (OppMarker *)s0;
             {
-                register s32 m78 __asm__("$4") = -0x78; /* DEBT(REG): load the blend mode through a0 */
+                r4 = -0x78;
                 marker->high.bytes[4] = 0;
-                marker->alpha.signedByte[0] = m78;
+                marker->alpha.signedByte[0] = r4;
             }
             {
                 void *x1 = o;
@@ -664,12 +665,11 @@ void *func_002B0178(OpMdDrawReq *d, ScriptThread *arg1, OpusPool *p2, ScriptSub 
     ScriptThread *p1 = arg1;
     u32 c80 = 0x80;
     void *pC0 = p1->mC0;
-    register void *p40 __asm__("$9") = p1->m40; /* DEBT(REG): keep light positions in t1 */
-    register void *p80 __asm__("$7") = p1->m80; /* DEBT(REG): retain the local matrix in a3 */
+    void *p40 = p1->m40; /* DEBT(REG): keep light positions in t1 */
+    void *p80 = p1->m80; /* DEBT(REG): retain the local matrix in a3 */
     register u32 v0 __asm__("$2"); /* DEBT(REG): alternate colour and packet loads through v0 */
     register u32 v1 __asm__("$3"); /* DEBT(REG): pair draw flags and ID loads in v1 */
 
-    __asm__("" : "+r"(pC0) : "r"(c80)); /* DEBT(ORDER): prepare the matrix after the level constant */
     v0 = p3->data.draw.color.word;
     d->specular = 0;
     d->color.packed = v0;
@@ -684,7 +684,6 @@ void *func_002B0178(OpMdDrawReq *d, ScriptThread *arg1, OpusPool *p2, ScriptSub 
     v1 = *(u16 *)&p3->data.draw.mode.drawId;
     *(u32 *)&d->packet = v0;
     d->drawId = v1;
-    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): finish the ID before writing matrices */
     *(volatile void **)&d->lightPositions = (Vec4 *)p40;
     *(volatile void **)&d->localMatrix = p80;
     *(volatile void **)&d->matrix = pC0;
@@ -1092,11 +1091,9 @@ void *opps_mdc_init_notc(OpMdDrawReq *a0, ScriptThread *a1, OpusPool *a2, Script
     a0->flags = flg;
     wb = (u32)r_a2->slots.workBuffer;
     params = r_a3->data.draw.params.word;
-    a0->lightLevel = c80;
-    __asm__ volatile("" : "+r"(flg) : : "memory"); /* DEBT(ORDER): write light level before the pool word */
     {
-        /* DEBT(ORDER): write the scratch address before the base level. */
         volatile OpMdDrawReq *draw = a0;
+        draw->lightLevel = c80;
         draw->workBuffer = (void *)wb;
         draw->baseLevel = c80;
     }
