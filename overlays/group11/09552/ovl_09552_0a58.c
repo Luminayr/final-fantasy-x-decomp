@@ -149,72 +149,34 @@ int ovl_09552_0a58(void)
     }
 
     {
-        int n83 = 83;
-        u8 *res2;
-        /* DEBT(ORDER): Keep n83 live across this instruction boundary. */
-        __asm__("" : "+r"(n83));
+        u8 *res2 = D_01B0B9B0;
         func_01B055B8(&D_01B05C10, 20);
-        res2 = D_01B0B9B0;
-        {
-            ParticleShake *c = &D_01B05C10;
-            /* DEBT(REG): Keep h in $6 to avoid an extra move. */
-            register u16 h __asm__("$6") = *(volatile u16 *)&c->flags;
-            ColorTrack *b;
-            float f2;
-            float f1;
-            /* DEBT(REG): Keep f0 in $f0 to avoid an extra move. */
-            register float f0 __asm__("$f0");
-            u8 c128;
-            /* DEBT(REG): Keep c72 in $7 to avoid an extra move. */
-            register u8 c72 __asm__("$7");
-            /* DEBT(REG): Keep a0b in $4 to avoid an extra move. */
-            register ColorTrack *a0b __asm__("$4");
-            int c20;
-            /* DEBT(ORDER): Keep h live across this instruction boundary. */
-            __asm__ volatile("" : "+r"(h));
-            b = &D_01B05B70;
-            f2 = 1.0f;
-            f1 = 0.5f;
-            h |= 3;
-            f0 = 3.0f;
-            c128 = 128;
-            c->delay = n83;
-            c72 = 72;
-            /* DEBT(ORDER): Keep c72 live across this instruction boundary. */
-            __asm__ volatile("" : "+r"(c72));
-            c->curve[0][1] = f1;
-            a0b = b;
-            /* DEBT(ORDER): Keep a0b live across this instruction boundary. */
-            c->curve[1][0] = f0;
-            c20 = 20;
-            /* DEBT(ORDER): Keep c20 live across this instruction boundary. */
-            __asm__ volatile("" : "+r"(a0b), "+r"(c20));
-            *(volatile float *)&c->curve[1][1] = f2;
-            *(volatile u16 *)&c->flags = h;
-            *(volatile u8 *)&b->start[3] = c128;
-            *(volatile u8 *)&b->blend = c72;
-            *(volatile float *)&c->curve[0][0] = f2;
-            *(volatile float *)&c->curve[0][2] = 0.0f;
-            *(volatile float *)&c->curve[1][2] = 0.0f;
-            *(volatile s32 *)&b->delay = delay;
-            *(volatile u8 *)&b->start[2] = c128;
-            *(volatile u8 *)&b->start[1] = c128;
-            b->start[0] = c128;
-            b->end[3] = 0;
-            /* DEBT(ORDER): Preserve the order of writes to the effect state. */
-            *(volatile u8 *)&b->end[2] = 0;
-            b->end[1] = 0;
-            b->end[0] = 0;
-            /* DEBT(ORDER): Prevent the compiler from moving adjacent memory accesses across this point. */
-            __asm__ volatile("");
-            b->fix = 0;
-            func_01B05448(a0b, c20);
-        }
+        D_01B05C10.curve[0][0] = 1.0f;
+        D_01B05C10.curve[0][1] = 0.5f;
+        D_01B05C10.curve[1][0] = 3.0f;
+        D_01B05C10.curve[1][1] = 1.0f;
+        D_01B05C10.curve[0][2] = 0.0f;
+        D_01B05C10.curve[1][2] = 0.0f;
+        D_01B05C10.flags |= 3;
+        D_01B05C10.delay = 83;
+
+        D_01B05B70.delay = delay;
+        D_01B05B70.start[2] = 128;
+        D_01B05B70.start[1] = 128;
+        D_01B05B70.start[0] = 128;
+        D_01B05B70.start[3] = 128;
+        D_01B05B70.end[3] = 0;
+        D_01B05B70.end[2] = 0;
+        D_01B05B70.end[1] = 0;
+        D_01B05B70.end[0] = 0;
+        D_01B05B70.blend = 72;
+        D_01B05B70.fix = 0;
+        func_01B05448(&D_01B05B70, 20);
 
         func_01B05850(&D_01B05C40, res2, D_01B005B8, 1);
         D_01B05C40.target = -1;
         D_01B05CA0 = func_00297C28(func_01B012C0(-1), 0, 0, 0, 0, 0, 0);
-        D_01B05CA4 = n83;
+        D_01B05CA4 = 83;
         if (func_01B01E78(-1) == 1) {
             func_01B03728(res2, 0, 0);
         }

@@ -102,40 +102,35 @@ void ovl_09120_19f8(Ovl9120Task *task) {
         }
         {
             float r = (func_001ACED8() - 1.0f) * 0.6f + 0.9f;
-            /* DEBT(FAKE): pin v1/a2/a1/v0/a0 for 7408 message at 16(sp) */
+            /* DEBT(FAKE): pin v1/a2/a3/t0 for 7408 message at 16(sp) */
             /* DEBT(ORDER): stores and empty asm barriers preserve 7408 sw/swc1 schedule */
             register int idx __asm__("$3") = eff->wB14;
             register void *p540 __asm__("$6") = g_ovl_dat_0540;
             void *p510;
             Ovl9120Eff *e;
-            void **m16;
             void **v0;
             __asm__("" : "+r"(p540));
             p510 = g_ovl_dat_0510;
             m0[4] = &EFF_OFF336(eff, idx)->c[0];
             e = EFF_OFF48(eff, idx);
             v0 = m0 + 4;
-            *(volatile float *)&e->b[0].f2C = r;
+            e->b[0].f2C = r;
             v0[1] = p768;
             __asm__("" : "+r"(v0), "+r"(p540), "+r"(p510), "+r"(e) : "m"(m0[4]), "m"(v0[1]));
             {
                 register void *ea __asm__("$7") = &e->a[0];
+                register void *eb __asm__("$8");
+                void **a0;
                 __asm__("" : "+r"(ea), "+r"(v0), "+r"(e) : "m"(v0[2]));
                 v0[2] = p540;
-                {
-                    register void *eb __asm__("$8") = &e->b[0];
-                    m0[7] = ea;
-                    __asm__ volatile("" : "+r"(eb), "+r"(ea), "+r"(v0) : "m"(m0[7]));
-                    {
-                        void **a0 = v0;
-                        __asm__("" : "+r"(v0) : "r"(a0));
-                        *(void *volatile *)&v0[4] = p510;
-                        m0[9] = eb;
-                        m16 = a0;
-                    }
-                }
+                eb = &e->b[0];
+                m0[7] = ea;
+                a0 = v0;
+                __asm__("" : "+r"(eb), "+r"(v0) : "r"(a0), "m"(m0[7]));
+                v0[4] = p510;
+                m0[9] = eb;
+                fn_ovl_7408(a0);
             }
-            fn_ovl_7408(m16);
         }
 
         {
