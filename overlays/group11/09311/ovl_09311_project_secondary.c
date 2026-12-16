@@ -15,13 +15,9 @@ void func_01B00BE0(float *src, float *dst, int n, float *secondary, float *matri
         PROJECT_SECONDARY(secondary);
         PROJECT_DIVIDE();
         VU0_SQC2(30, 0, dst);
-        /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for n, -1. */
-        MIPS_ADDI(n, -1);
-        /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for src, 16. */
-        MIPS_ADDI(src, 16);
-        /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for dst, 16. */
-        MIPS_ADDI(dst, 16);
-        /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for secondary, 16. */
-        MIPS_ADDI(secondary, 16);
+        n = remainingProjectionPoints(n);
+        src = nextProjectionPoint(src);
+        dst = nextProjectionPoint(dst);
+        secondary = nextProjectionPoint(secondary);
     } while (zero != n);
 }

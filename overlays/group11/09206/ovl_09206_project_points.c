@@ -10,11 +10,8 @@ void func_01B02AF0(float *src, float *dst, int n) {
         VU0_OP("vdiv Q, $vf0w, $vf30w");
         PROJECT_DIVIDE();
         VU0_SQC2(30, 0, dst);
-        /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for n, -1. */
-        MIPS_ADDI(n, -1);
-        /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for src, 16. */
-        MIPS_ADDI(src, 16);
-        /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for dst, 16. */
-        MIPS_ADDI(dst, 16);
+        n = remainingProjectionPoints(n);
+        src = nextProjectionPoint(src);
+        dst = nextProjectionPoint(dst);
     } while (zero != n);
 }

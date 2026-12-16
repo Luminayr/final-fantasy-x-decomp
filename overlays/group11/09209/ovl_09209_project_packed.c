@@ -28,11 +28,9 @@ void func_01B01548(short *src, float *dst, int unused, int count) {
         VU0_OP("vdiv Q, $vf0w, $vf30w");
         PROJECT_DIVIDE();
         VU0_SQC2(30, 0, dst);
-        /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for n, -1. */
-        MIPS_ADDI(n, -1);
+        n = remainingProjectionPoints(n);
         /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for src, 6. */
         MIPS_ADDI(src, 6);
-        /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for dst, 16. */
-        MIPS_ADDI(dst, 16);
+        dst = nextProjectionPoint(dst);
     } while (zero != n);
 }
